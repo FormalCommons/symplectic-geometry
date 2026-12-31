@@ -2494,14 +2494,21 @@ a radius `ρ₀ > 0` below which the discs about the special points of
 each component are pairwise disjoint, a frame of `TM` at the value of
 `x.u` at each bubble node, and frames along the map on the cores and the
 necks, in which sections and one-forms are read as vector-valued
-functions. `Gluing/Pregluing.lean` takes `ρ₀ = x.motionRadius / 2` and,
-at each node, the frame of the chart of its flattening;
+functions. `Gluing/Pregluing.lean` takes `ρ₀ = x.motionRadius / 2`,
+which meets this condition at a special point at `∞` as at the finite
+ones, since the clearance of `x.motionRadius` below includes the disc
+about `∞`; and, at each node, the frame of the chart of its flattening;
 `Gluing/Section.lean` passes the glued frames of the cylinders and the
 bundle atlases on the spheres.
 
 - *Cores.* At the value `ρ₀ = x.motionRadius / 2` that the later files
   use, for `y` with `|a'_f - a_f| < ρ₀` the core contains the annuli
-  where the motion acts. The core of a component
+  where the motion acts: with `ρ = x.motionRadius`, the closed disc of
+  radius `ρ₀` about a moved finite flag point lies in the open disc of
+  radius `ρ` about its old position, and the closed disc of radius `ρ₀`
+  about a special point at `∞`, the set `|z| ≥ 2 / ρ`, misses the closed
+  discs of radius `2 ρ` about the finite ones, which hold these annuli.
+  The core of a component
   `v` of `x.domain` is `v` minus the open discs of radius `ρ₀` about
   its special points, in their circular coordinates, centred at the
   moved positions of `g.deformDomain` (for a cylinder, also minus its
@@ -2584,11 +2591,15 @@ diffeomorphisms of the components,
 of `OnePoint ℂ` for each component `v`:
 
 - `ρ = x.motionRadius > 0` is fixed by `x`: on each component, the open
-  discs of radius `2 ρ` about the finite special points of `x.domain` are
+  discs of radius `2 ρ` about the special points of `x.domain` are
   pairwise disjoint, and the closed ones contain no extra mark of any
   datum (the marking of a datum keeps its extra marks off the nodes, and
   they are finitely many), so that every extra mark lies at distance
-  more than `2 ρ` from each finite special point of its component;
+  more than `2 ρ` from each finite special point of its component. The
+  disc about a special point at `∞` is taken in its coordinate `1/z`, so
+  it is `|z| > 1 / (2 ρ)`, so on a component with such a point every
+  finite special point `a` has `|a| + 2 ρ ≤ 1 / (2 ρ)`. These are
+  finitely many conditions, each true for small `ρ`;
 - the motion is `z ↦ z + Σ_f χ (z - a_f) (a'_f - a_f)`, the sum over the
   finite flag points `a_f` of `v` with moved positions `a'_f` in
   `g.deformDomain`, for one smooth bump `χ` (`ContDiffBump` at `0` of
