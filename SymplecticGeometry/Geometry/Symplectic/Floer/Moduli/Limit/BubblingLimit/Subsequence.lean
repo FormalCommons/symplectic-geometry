@@ -404,13 +404,11 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     (fun j z hz X ↦ ((hU j z hz).contMDiff X).continuous)
     (fun j z ↦ by
       rw [hTc]
-      simpa only [Finset.filter_univ_mem] using
-        (hQZ j z).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
-          (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d))
-    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1, by
-      simpa only [Finset.filter_univ_mem] using
-        (hQP j z hz).hasSphereSum_sigma_subtype_sigma_subtype
-          (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
+      exact (hQZ j z).hasSphereSum_sumElim_sigma_finset_sigma_subtype
+        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d))
+    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1,
+      (hQP j z hz).hasSphereSum_sigma_finset_sigma_subtype
+        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
     fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
       fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c).hasSphereSum_sigma_subtype
   -- 5. The energies.

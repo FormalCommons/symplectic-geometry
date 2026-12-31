@@ -51,7 +51,7 @@ with their descendants, tend to the total energies of their limits.
   `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_of_mem_P`,
   `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_empty`: the sums over the
   spheres of the trees of `B`, read off the identification of their non-constant spheres
-  (`HasSameSpheres.hasSphereSum_sumElim_sigma_subtype_sigma_subtype`).
+  (`HasSameSpheres.hasSphereSum_sumElim_sigma_finset_sigma_subtype`).
 * `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.setOf_notMem_Z_subset`: the points of a level
   of `B` off its points of attachment lie off the translates of the bubbling points `Z i`, where
   the level converges (`ChainLimit.isCylinderLevelLimit`).
@@ -269,10 +269,9 @@ theorem hasSphereSum_of_mem_Z (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i)
     (hz : z ∈ h.Z q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSphereSum.{0} (B.sphere q) fun φ ↦ ∑ X, φ ((h.T q.1 ⟨z, hz⟩).sphere X) +
       ∑ a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z,
-        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) := by
-  simpa only [Finset.filter_univ_mem] using
-    (h.hasSameSpheres_of_mem_Z q z hz hq).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
-      (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
+        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
+  (h.hasSameSpheres_of_mem_Z q z hz hq).hasSphereSum_sumElim_sigma_finset_sigma_subtype
+    (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
 
 open Classical in
 /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the sums over the spheres of the
@@ -282,10 +281,9 @@ theorem hasSphereSum_of_mem_P (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i)
     (hz : z ∈ h.P q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSphereSum.{0} (B.sphere q) fun φ ↦
       ∑ a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z,
-        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) := by
-  simpa only [Finset.filter_univ_mem] using
-    (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_subtype_sigma_subtype
-      (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
+        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
+  (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_finset_sigma_subtype
+    (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
 
 open Classical in
 /-- A root component attached at no point of attachment of `B` leaves no spheres: the sums over
