@@ -249,9 +249,10 @@ theorem baseHomeomorph_atlasCore :
 @[simp]
 theorem kuranishi_atlasCore :
     haveI := hc.t2Space_thickened
-    -- Stated at the type of the right side: the codomain `UnfoldableDatum.E` of the left side
-    -- is that of the right side only up to unfolding, so `simp` could not close the `a = a` it
-    -- leaves at that type.
+    -- Stated at the type of the right side: its codomain applies the coercion of
+    -- `Function.Embedding.subtype _` to `α`, which `simp` does not reduce to `Subtype.val`
+    -- (cf. `Function.Embedding.coe_subtype`), so at the left side's type `simp` could not close
+    -- the `a = a` it leaves.
     @Eq (∀ (J : Finset (UnfoldableDatum I M 𝒰)) (α : J),
         thickened Jfam g n β (J.map (Function.Embedding.subtype _)) →
           ULift.{1} (Function.Embedding.subtype _ (α : UnfoldableDatum I M 𝒰)).E)
@@ -340,9 +341,10 @@ theorem baseHomeomorph_atlas :
 @[simp]
 theorem kuranishi_atlas :
     haveI := hc.t2Space_thickened
-    -- Stated at the type of the right side: the codomain `UnfoldableDatum.E` of the left side
-    -- is that of the right side only up to unfolding, so `simp` could not close the `a = a` it
-    -- leaves at that type.
+    -- Stated at the type of the right side: its codomain applies the coercion of
+    -- `Function.Embedding.subtype _` to `α`, which `simp` does not reduce to `Subtype.val`
+    -- (cf. `Function.Embedding.coe_subtype`), so at the left side's type `simp` could not close
+    -- the `a = a` it leaves.
     @Eq (∀ (J : Finset (UnfoldableDatum I M 𝒰)) (α : J),
         thickened Jfam g n β (J.map (Function.Embedding.subtype _)) →
           ULift.{1} (Function.Embedding.subtype _ (α : UnfoldableDatum I M 𝒰)).E)
@@ -444,9 +446,10 @@ theorem baseHomeomorph_atlasWithBoundary :
 @[simp]
 theorem kuranishi_atlasWithBoundary :
     haveI := hc.t2Space_thickened
-    -- Stated at the type of the right side: the codomain `UnfoldableDatum.E` of the left side
-    -- is that of the right side only up to unfolding, so `simp` could not close the `a = a` it
-    -- leaves at that type.
+    -- Stated at the type of the right side: its codomain applies the coercion of
+    -- `Function.Embedding.subtype _` to `α`, which `simp` does not reduce to `Subtype.val`
+    -- (cf. `Function.Embedding.coe_subtype`), so at the left side's type `simp` could not close
+    -- the `a = a` it leaves.
     @Eq (∀ (J : Finset (UnfoldableDatum I M 𝒰)) (α : J),
         thickened Jfam g n β (J.map (Function.Embedding.subtype _)) →
           ULift.{1} (Function.Embedding.subtype _ (α : UnfoldableDatum I M 𝒰)).E)
