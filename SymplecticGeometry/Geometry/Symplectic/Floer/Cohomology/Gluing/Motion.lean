@@ -8,7 +8,10 @@ module
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation.OnePoint
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation.Family
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation.Limit
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
 # The motion of the domain by a gluing parameter
@@ -64,6 +67,20 @@ inverse is; and it is the identity when `g.y = 0`. Its inverse maps
 the punctured moved domain into the punctured domain of `x`
 (`Floer.ThickenedTrajectory.GluingParam.mk_domainMotion_symm_mem_punctured`).
 
+The last sections study the motion as a function of the parameter `y` of the slice. Each moved
+special point is a fixed Möbius transformation of a point affine in `y`
+(`TreeCurve.stratumPoint_def`), so the displacements are holomorphic in `y` where the finite special
+points stay finite (`Floer.ThickenedTrajectory.contDiffOn_motionDisplacement`). On the open set
+`x.motionParams v` of the parameters of small motion of `v`, the inverse
+`x.motionSymm y v` of the cut-off translation is then jointly smooth in `(y, z)`, as an instance of
+`SymplecticGeometry.contDiffOn_invFun_add_cutoffDisplacement`; for a small motion `g` it is the
+inverse of `g.domainMotion hy v` on `ℂ`. On `OnePoint ℂ` the inverse of the domain motion is
+jointly continuous in `(g.y, p)`; at `∞` because, for every small motion `g`, it fixes each
+point off the closed discs of radius `2 ρ` about the finite special points. Along small gluing
+parameters it tends to the identity in `C¹`, uniformly on `ℂ`
+(`SymplecticGeometry.eventually_forall_norm_cutoffTranslation_symm_sub_lt` and its companion for
+the derivative, with the displacements tending to `0`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.motionBump`,
@@ -77,6 +94,9 @@ the punctured moved domain into the punctured domain of `x`
   gluing parameter for the cut-off translation.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.domainMotion`: the domain motion of
   a small motion on a component.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.motionParams`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.motionSymm`: the open set of parameters of small
+  motion of a component, and the inverse of the motion on `ℂ` as a function of the parameter.
 
 ## Main results
 
@@ -100,6 +120,18 @@ the punctured moved domain into the punctured domain of `x`
 * `Floer.ThickenedTrajectory.eventually_disjoint_closedBall_motionRadius_div_two_nearZero`:
   for small gluing parameters, the discs of radius `ρ / 2` about the moved special points are
   pairwise disjoint and miss the annuli where the motion acts.
+* `Floer.ThickenedTrajectory.contDiffOn_motionDisplacement`: the displacements are holomorphic in
+  the parameter where the special points stay finite.
+* `Floer.ThickenedTrajectory.contDiffOn_motionSymm`: the inverse of the motion is jointly smooth
+  in the parameter and the point on the parameters of small motion; and
+  `Floer.ThickenedTrajectory.GluingParam.domainMotion_symm_coe_eq`: it is the inverse of the domain
+  motion on `ℂ`.
+* `Floer.ThickenedTrajectory.GluingParam.tendsto_domainMotion_symm`: the inverse of the domain
+  motion is jointly continuous in `(g.y, p)` on `OnePoint ℂ`.
+* `Floer.ThickenedTrajectory.GluingParam.eventually_forall_norm_motionSymm_sub_lt_nearZero`,
+  `ThickenedTrajectory.GluingParam.eventually_forall_norm_fderiv_motionSymm_sub_id_lt_nearZero`:
+  along small gluing parameters the inverse and its derivative tend to the identity, uniformly on
+  `ℂ`.
 
 ## References
 
@@ -110,7 +142,7 @@ the punctured moved domain into the punctured domain of `x`
 public noncomputable section
 
 open Set Filter Topology Metric TauCeti
-open scoped OnePoint NNReal
+open scoped OnePoint NNReal MatrixGroups Manifold
 
 namespace SymplecticGeometry
 
@@ -265,6 +297,20 @@ theorem motionDisplacement_zero (v : x.domain.V) (i : x.motionIndices v) :
   rw [motionDisplacement_of_stratumPoint_eq_coe (w := x.motionCenter v i), sub_self]
   rw [StableCurve.TreeCurve.stratumPoint_zero, specialPoint_eq_motionCenter]
 
+variable (x) in
+/-- **The parameters of small motion of a component** `v`: those `y` at which every finite special
+point of `v` stays finite and the displacements `d` satisfy `L * Σ i, ‖d i‖ < 1 / 2`, for
+`L = x.motionLipschitz`. A gluing parameter `g` is a small motion, `g.IsSmallMotion`, when `g.y`
+lies in it for every `v`. -/
+def motionParams (v : x.domain.V) : Set (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) :=
+  {y | (∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞) ∧
+    x.motionLipschitz * ∑ i, ‖x.motionDisplacement y v i‖ < 1 / 2}
+
+theorem mem_motionParams_iff {v : x.domain.V} {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ} :
+    y ∈ x.motionParams v ↔ (∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞) ∧
+      x.motionLipschitz * ∑ i, ‖x.motionDisplacement y v i‖ < 1 / 2 :=
+  Iff.rfl
+
 namespace GluingParam
 
 variable (g : x.GluingParam)
@@ -280,35 +326,38 @@ theorem coe_motionCenter_add_motionDisplacement_mem_specialPoints_deformDomain
 
 /-! ### Small motions -/
 
-/-- **A small motion**: every finite special point of `x.domain` stays finite in
-`g.deformDomain`, and on each component `v` the displacements `d = x.motionDisplacement g.y v`
-satisfy `L * Σ i, ‖d i‖ < 1 / 2` for `L = x.motionLipschitz`, the smallness under which the
-cut-off translation `cutoffTranslation x.motionBump (x.motionCenter v) d` is defined. -/
+/-- **A small motion**: on each component `v`, `g.y` is a parameter of small motion
+(`motionParams`), that is, every finite special point of `v` stays finite in `g.deformDomain` and
+the displacements `d = x.motionDisplacement g.y v` satisfy `L * Σ i, ‖d i‖ < 1 / 2` for
+`L = x.motionLipschitz`, the smallness under which the cut-off translation
+`cutoffTranslation x.motionBump (x.motionCenter v) d` is defined. -/
 def IsSmallMotion : Prop :=
-  (∀ (v : x.domain.V) (i : x.motionIndices v), x.domain.stratumPoint g.y i ≠ ∞) ∧
-    ∀ v : x.domain.V, x.motionLipschitz * ∑ i, ‖x.motionDisplacement g.y v i‖ < 1 / 2
+  ∀ v : x.domain.V, g.y ∈ x.motionParams v
 
 variable {g}
 
-theorem isSmallMotion_iff : g.IsSmallMotion ↔
-    (∀ (v : x.domain.V) (i : x.motionIndices v), x.domain.stratumPoint g.y i ≠ ∞) ∧
-      ∀ v : x.domain.V, x.motionLipschitz * ∑ i, ‖x.motionDisplacement g.y v i‖ < 1 / 2 :=
+theorem isSmallMotion_iff : g.IsSmallMotion ↔ ∀ v : x.domain.V, g.y ∈ x.motionParams v :=
   Iff.rfl
+
+/-- The parameter of a small motion is a parameter of small motion of each component. -/
+theorem IsSmallMotion.y_mem_motionParams (hy : g.IsSmallMotion) (v : x.domain.V) :
+    g.y ∈ x.motionParams v :=
+  isSmallMotion_iff.1 hy v
 
 /-- Under a small motion, each finite special point of `x.domain` stays finite. -/
 theorem IsSmallMotion.stratumPoint_ne_infty (hy : g.IsSmallMotion) {v : x.domain.V}
     (i : x.motionIndices v) : x.domain.stratumPoint g.y i ≠ ∞ :=
-  hy.1 v i
+  (mem_motionParams_iff.1 (hy.y_mem_motionParams v)).1 i
 
 /-- Under a small motion, the displacements on each component meet the smallness condition of
 `cutoffTranslation`. -/
 theorem IsSmallMotion.mul_sum_norm_lt (hy : g.IsSmallMotion) (v : x.domain.V) :
     x.motionLipschitz * ∑ i, ‖x.motionDisplacement g.y v i‖ < 1 / 2 :=
-  hy.2 v
+  (mem_motionParams_iff.1 (hy.y_mem_motionParams v)).2
 
 /-- A gluing parameter that moves no special point, `g.y = 0`, is a small motion. -/
 theorem isSmallMotion_of_y_eq_zero (hg : g.y = 0) : g.IsSmallMotion := by
-  refine ⟨fun v i ↦ ?_, fun v ↦ ?_⟩
+  refine isSmallMotion_iff.2 fun v ↦ mem_motionParams_iff.2 ⟨fun i ↦ ?_, ?_⟩
   · rw [hg, StableCurve.TreeCurve.stratumPoint_zero, specialPoint_eq_motionCenter]
     exact OnePoint.coe_ne_infty _
   · simp [hg]
@@ -352,7 +401,7 @@ theorem eventually_isSmallMotion_nearZero : ∀ᶠ g in nearZero x, g.IsSmallMot
       ((isOpen_setOf_mul_sum_norm_lt (x.motionLipschitz : ℝ)).mem_nhds (by simp))
   filter_upwards [eventually_forall_norm_motionDisplacement_lt_nearZero x one_pos,
     eventually_all.2 hopen] with g hg hs
-  exact ⟨fun v i ↦ (hg v i).1, hs⟩
+  exact isSmallMotion_iff.2 fun v ↦ mem_motionParams_iff.2 ⟨fun i ↦ (hg v i).1, hs v⟩
 
 /-! ### The domain motion -/
 
@@ -694,6 +743,226 @@ theorem eventually_disjoint_closedBall_motionRadius_div_two_nearZero :
     fun hinf ↦ ⟨fun i ↦
       disjoint_image_closedBall_motionCenter_add_motionDisplacement_invChart hinf (hg v i).2,
       disjoint_invChart_closedBall_motionRadius_div_two_sdiff hinf⟩⟩
+
+/-! ### The displacements as functions of the parameter -/
+
+variable {x}
+
+variable (x) in
+/-- The parameters at which every finite special point of the component `v` stays finite form an
+open set. -/
+theorem isOpen_setOf_forall_stratumPoint_ne_infty (v : x.domain.V) :
+    IsOpen {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ |
+      ∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞} := by
+  simp only [ofPred_forall]
+  exact isOpen_iInter_of_finite fun i ↦
+    isOpen_ne_fun (x.domain.continuous_stratumPoint _) continuous_const
+
+variable (x) in
+/-- **The displacements are smooth in the parameter** on the set of parameters at which every
+finite special point of the component `v` stays finite: there each moved point is a fixed Möbius
+transformation of a point affine in the parameter (`TreeCurve.stratumPoint_def`). They are even
+holomorphic, so `C^m` over `ℂ`. -/
+theorem contDiffOn_motionDisplacement {m : WithTop ℕ∞} (v : x.domain.V) :
+    ContDiffOn ℂ m (fun y ↦ x.motionDisplacement y v)
+      {y | ∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞} := by
+  refine contDiffOn_pi.2 fun i y hy ↦ ContDiffAt.contDiffWithinAt ?_
+  have hp : ContDiffAt ℂ m (fun y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ ↦
+      x.domain.stratumCoord (i : x.domain.Flag × Bool ⊕ Fin 2) + y i) y :=
+    contDiffAt_const.add (contDiffAt_apply ℂ (fun _ ↦ ℂ) (i : x.domain.Flag × Bool ⊕ Fin 2) y)
+  set k : PSL(2, ℂ) :=
+    (x.domain.stratumChart (x.domain.marking.specialPoint (i : x.domain.Flag × Bool ⊕ Fin 2)).1)⁻¹
+  set w : ℂ := x.domain.stratumCoord (i : x.domain.Flag × Bool ⊕ Fin 2) + y i
+  have hw : k • (w : OnePoint ℂ) ≠ ∞ := by
+    rw [← StableCurve.TreeCurve.stratumPoint_def]; exact hy i
+  -- The Möbius transformation `k`, read in the affine chart, is analytic where it is finite
+  -- (Tau Ceti's `OnePoint.instContMDiffConstSMulPSL`).
+  have hc : ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ⊤
+      (fun w' : ℂ ↦ OnePoint.affineChart (k • (w' : OnePoint ℂ))) w :=
+    (contMDiffAt_of_mem_maximalAtlas OnePoint.affineChart_mem_maximalAtlas
+      (by rwa [OnePoint.affineChart_source])).comp w
+      ((contMDiff_const_smul k).contMDiffAt.comp w OnePoint.contMDiff_coe.contMDiffAt)
+  have hk : ContDiffAt ℂ m
+      (fun w' : ℂ ↦ (k • (w' : OnePoint ℂ)).elim (x.motionCenter v i) id) w := by
+    refine ((contMDiffAt_iff_contDiffAt.1 hc).of_le le_top).congr_of_eventuallyEq ?_
+    filter_upwards [((continuous_const_smul k).comp OnePoint.continuous_coe).continuousAt
+      |>.eventually_ne hw] with w' hw'
+    obtain ⟨u, hu⟩ := OnePoint.ne_infty_iff_exists.1 hw'
+    simp only [Function.comp_apply] at hu
+    rw [← hu, OnePoint.elim_some, id_eq, OnePoint.affineChart_coe]
+  simp only [motionDisplacement, StableCurve.TreeCurve.stratumPoint_def]
+  exact (hk.comp y hp).sub contDiffAt_const
+
+variable (x) in
+/-- The displacements are continuous in the parameter on the set of parameters at which every
+finite special point of the component `v` stays finite. -/
+theorem continuousOn_motionDisplacement (v : x.domain.V) :
+    ContinuousOn (fun y ↦ x.motionDisplacement y v)
+      {y | ∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞} :=
+  (x.contDiffOn_motionDisplacement (m := 0) v).continuousOn
+
+/-! ### The inverse of the motion as a function of the parameter -/
+
+variable (x) in
+/-- The parameters of small motion of a component form an open set. -/
+theorem isOpen_motionParams (v : x.domain.V) : IsOpen (x.motionParams v) :=
+  (x.continuousOn_motionDisplacement v).isOpen_inter_preimage
+    (x.isOpen_setOf_forall_stratumPoint_ne_infty v)
+    (isOpen_setOf_mul_sum_norm_lt (x.motionLipschitz : ℝ))
+
+variable (x) in
+/-- **The inverse of the motion of the component `v` at the parameter `y`**, on `ℂ`: the inverse
+`Function.invFun` of the cut-off translation `z ↦ z + Σ i, χ (z - a i) • d i` with the bump
+`χ = x.motionBump`, the centres `a = x.motionCenter v` and the displacements
+`d = x.motionDisplacement y v`. It is defined at every `y`; at a parameter of small motion it is
+the inverse of the cut-off translation (`motionSymm_eq_cutoffTranslation_symm`), and for a small
+motion `g` it is the domain motion's inverse on `ℂ` (`GluingParam.domainMotion_symm_coe_eq`). -/
+def motionSymm (y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ) (v : x.domain.V) (z : ℂ) : ℂ :=
+  Function.invFun
+    (fun w ↦ w + cutoffDisplacement x.motionBump (x.motionCenter v) (x.motionDisplacement y v) w) z
+
+theorem motionSymm_def (y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ) (v : x.domain.V) (z : ℂ) :
+    x.motionSymm y v z = Function.invFun
+      (fun w ↦ w + cutoffDisplacement x.motionBump (x.motionCenter v) (x.motionDisplacement y v) w)
+      z :=
+  (rfl)
+
+/-- At a parameter of small motion, `x.motionSymm y v` is the inverse of the cut-off translation
+by the displacements. -/
+theorem motionSymm_eq_cutoffTranslation_symm {v : x.domain.V}
+    {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ} (hy : y ∈ x.motionParams v) {m : ℕ∞} (hm : 1 ≤ m) :
+    x.motionSymm y v = ⇑(cutoffTranslation x.motionBump (x.motionCenter v)
+      (x.motionDisplacement y v) x.lipschitzWith_motionBump
+        (mem_motionParams_iff.1 hy).2 hm).symm := by
+  ext z
+  rw [motionSymm_def, cutoffTranslation_symm_apply_eq_invFun]
+
+/-- At a parameter of small motion, `x.motionSymm y v` fixes each point of `ℂ` outside the open
+discs of radius `2 ρ`, `ρ = x.motionRadius`, about the finite special points of `v`. -/
+theorem motionSymm_eq_self {v : x.domain.V} {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ}
+    (hy : y ∈ x.motionParams v) {z : ℂ}
+    (hz : z ∉ ⋃ i, ball (x.motionCenter v i) (2 * x.motionRadius)) :
+    x.motionSymm y v z = z := by
+  rw [motionSymm_eq_cutoffTranslation_symm hy (m := 1) le_rfl,
+    cutoffTranslation_symm_apply_of_notMem _ _ _ (by rwa [motionBump_rOut])]
+
+variable (x) in
+/-- **The inverse of the motion is jointly smooth** in the parameter and the point, on the open
+set of parameters of small motion of the component `v` times `ℂ`. It is `C^m` for `ℂ` as a real
+vector space: the cut-off translation is not holomorphic. -/
+theorem contDiffOn_motionSymm {m : ℕ∞} (hm : 1 ≤ m) (v : x.domain.V) :
+    ContDiffOn ℝ m (fun q : (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) × ℂ ↦ x.motionSymm q.1 v q.2)
+      (x.motionParams v ×ˢ univ) := by
+  have hinv := contDiffOn_invFun_add_cutoffDisplacement (a := x.motionCenter v)
+    x.lipschitzWith_motionBump hm
+  have hd : ContDiffOn ℝ m (fun q : (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) × ℂ ↦
+      (x.motionDisplacement q.1 v, q.2)) (x.motionParams v ×ˢ univ) :=
+    (((x.contDiffOn_motionDisplacement (m := m) v).restrict_scalars ℝ).comp contDiffOn_fst
+      fun q hq ↦ (mem_motionParams_iff.1 (mem_prod.1 hq).1).1).prodMk contDiffOn_snd
+  exact hinv.comp hd fun q hq ↦ ⟨(mem_motionParams_iff.1 (mem_prod.1 hq).1).2, mem_univ _⟩
+
+variable (x) in
+/-- The inverse of the motion is jointly continuous in the parameter and the point, on the set of
+parameters of small motion of the component `v` times `ℂ`. -/
+theorem continuousOn_motionSymm (v : x.domain.V) :
+    ContinuousOn (fun q : (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) × ℂ ↦ x.motionSymm q.1 v q.2)
+      (x.motionParams v ×ˢ univ) :=
+  (x.contDiffOn_motionSymm le_rfl v).continuousOn
+
+namespace GluingParam
+
+/-- **On `ℂ`, the inverse of the domain motion is the inverse of the motion at `g.y`.** -/
+theorem domainMotion_symm_coe_eq {g : x.GluingParam} (hy : g.IsSmallMotion) (v : x.domain.V)
+    (z : ℂ) : (g.domainMotion hy v).symm z = ↑(x.motionSymm g.y v z) := by
+  rw [domainMotion_symm_coe, motionSymm_eq_cutoffTranslation_symm (hy.y_mem_motionParams v) le_rfl]
+
+variable (x) in
+/-- **The inverse of the domain motion is jointly continuous in `(g.y, p)`**, on `OnePoint ℂ`:
+at every small motion `g₀` and point `p₀`, the inverse of the domain motion of the component `v`
+of a small motion `g` at a point `p` tends to its value at `(g₀, p₀)` as `(g.y, p)` tends to
+`(g₀.y, p₀)`. At `∞` it is the identity near `∞` for all small motions together. -/
+theorem tendsto_domainMotion_symm (v : x.domain.V) (g₀ : {g : x.GluingParam // g.IsSmallMotion})
+    (p₀ : OnePoint ℂ) :
+    Tendsto (fun q : {g : x.GluingParam // g.IsSmallMotion} × OnePoint ℂ ↦
+        (q.1.val.domainMotion q.1.property v).symm q.2)
+      (comap (fun q ↦ (q.1.val.y, q.2)) (𝓝 (g₀.val.y, p₀)))
+      (𝓝 ((g₀.val.domainMotion g₀.property v).symm p₀)) := by
+  -- The inverse read on `(y, p)`, with `∞` fixed.
+  set H : (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) × OnePoint ℂ → OnePoint ℂ :=
+    fun q ↦ q.2.elim ∞ fun z ↦ (x.motionSymm q.1 v z : OnePoint ℂ) with hH
+  have hHq (q : {g : x.GluingParam // g.IsSmallMotion} × OnePoint ℂ) :
+      (q.1.val.domainMotion q.1.property v).symm q.2 = H (q.1.val.y, q.2) := by
+    induction q.2 using OnePoint.rec with
+    | infty => simp only [domainMotion_symm_infty, hH, OnePoint.elim_infty]
+    | coe z => simp only [domainMotion_symm_coe_eq, hH, OnePoint.elim_some]
+  simp only [hHq]
+  rw [hHq (g₀, p₀)]
+  refine (ContinuousAt.tendsto ?_).comp tendsto_comap
+  have hy₀ := g₀.property.y_mem_motionParams v
+  have hS := (x.isOpen_motionParams v).mem_nhds hy₀
+  induction p₀ using OnePoint.rec with
+  | infty =>
+    -- Near `∞`, outside the compact union of the closed discs of radius `2 ρ`, `H` is the
+    -- second projection.
+    set K : Set ℂ := ⋃ i, closedBall (x.motionCenter v i) (2 * x.motionRadius)
+    have hK : IsCompact K := isCompact_iUnion fun i ↦ isCompact_closedBall _ _
+    have hN : ((↑) '' K : Set (OnePoint ℂ))ᶜ ∈ 𝓝 (∞ : OnePoint ℂ) :=
+      (hK.image OnePoint.continuous_coe).isClosed.isOpen_compl.mem_nhds
+        (by simp)
+    have heq : H =ᶠ[𝓝 (g₀.val.y, ∞)] Prod.snd := by
+      filter_upwards [prod_mem_nhds hS hN] with ⟨y, p⟩ hq
+      obtain ⟨hy, hp⟩ := mem_prod.1 hq
+      induction p using OnePoint.rec with
+      | infty => simp only [hH, OnePoint.elim_infty]
+      | coe z =>
+        have hz : z ∉ ⋃ i, ball (x.motionCenter v i) (2 * x.motionRadius) := fun h ↦
+          hp (mem_image_of_mem _ (iUnion_mono (fun i ↦ ball_subset_closedBall) h))
+        simp only [hH, OnePoint.elim_some, motionSymm_eq_self hy hz]
+    exact (continuousAt_snd.congr heq.symm)
+  | coe z₀ =>
+    have hemb : Topology.IsOpenEmbedding (Prod.map id ((↑) : ℂ → OnePoint ℂ) :
+        (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) × ℂ → _) :=
+      Topology.IsOpenEmbedding.id.prodMap OnePoint.isOpenEmbedding_coe
+    have hc : ContinuousAt (fun q : (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) × ℂ ↦
+        (x.motionSymm q.1 v q.2 : OnePoint ℂ)) (g₀.val.y, z₀) :=
+      OnePoint.continuous_coe.continuousAt.comp
+        ((x.continuousOn_motionSymm v).continuousAt (prod_mem_nhds hS univ_mem))
+    exact (hemb.continuousAt_iff (g := H) (x := (g₀.val.y, z₀))).1 hc
+
+variable (x) in
+/-- **The inverse of the domain motion tends to the identity uniformly** along small gluing
+parameters: for every `ε > 0` and every small enough gluing parameter `g`, the inverse
+`x.motionSymm g.y v` of the motion of the component `v` on `ℂ`, which is that of the domain
+motion when `g` is a small motion (`domainMotion_symm_coe_eq`), moves every point by less than
+`ε`. -/
+theorem eventually_forall_norm_motionSymm_sub_lt_nearZero (v : x.domain.V) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∀ᶠ g in nearZero x, ∀ z : ℂ, ‖x.motionSymm g.y v z - z‖ < ε := by
+  filter_upwards [eventually_isSmallMotion_nearZero x,
+    (tendsto_motionDisplacement_nearZero x v).eventually
+      (eventually_forall_norm_cutoffTranslation_symm_sub_lt (x.motionCenter v)
+        x.lipschitzWith_motionBump (n := 1) le_rfl hε)] with g hy h z
+  rw [motionSymm_eq_cutoffTranslation_symm (hy.y_mem_motionParams v) le_rfl]
+  exact h _ z
+
+variable (x) in
+/-- **The derivative of the inverse of the domain motion tends to the identity uniformly** along
+small gluing parameters: for every `ε > 0` and every small enough gluing parameter `g`, the
+derivative of the inverse `x.motionSymm g.y v` of the motion of the component `v` on `ℂ` is
+within `ε` of the identity at every point. With
+`eventually_forall_norm_motionSymm_sub_lt_nearZero`, the inverse tends to the identity in `C¹`. -/
+theorem eventually_forall_norm_fderiv_motionSymm_sub_id_lt_nearZero (v : x.domain.V) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∀ᶠ g in nearZero x, ∀ z : ℂ,
+      ‖fderiv ℝ (x.motionSymm g.y v) z - ContinuousLinearMap.id ℝ ℂ‖ < ε := by
+  filter_upwards [eventually_isSmallMotion_nearZero x,
+    (tendsto_motionDisplacement_nearZero x v).eventually
+      (eventually_forall_norm_fderiv_cutoffTranslation_symm_sub_id_lt (x.motionCenter v)
+        x.lipschitzWith_motionBump (n := 1) le_rfl hε)] with g hy h z
+  rw [motionSymm_eq_cutoffTranslation_symm (hy.y_mem_motionParams v) le_rfl]
+  exact h _ z
+
+end GluingParam
 
 end ThickenedTrajectory
 
