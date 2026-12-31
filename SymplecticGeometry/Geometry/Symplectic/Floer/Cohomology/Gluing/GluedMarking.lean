@@ -47,6 +47,8 @@ All in the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
 ## Main results
 
 * `gluedMarking_point_inl`, `gluedMarking_point_inr`: the marks.
+* `reindex_inl_gluedMarking`, `specialPoints_gluedMarking`: forgetting the extra marks gives back
+  the marking of the glued segment, and the special points of a component.
 * `restrictGluedIncl_mk_gluedMarking_point_inr`: the class of an extra mark in the glued domain is
   the image of its position under `TrajectoryDomain.glueIncl`.
 
@@ -342,6 +344,29 @@ theorem gluedMarking_point_inr (α : A) {r : ℕ}
       OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
     (g.gluedMarking hr α w hw).point (.inr j) = g.gluedSegmentPoint hr α (w j) :=
   Marking.point_sumElim_inr ..
+
+/-- Forgetting the extra marks of `gluedMarking` gives back the marking of the glued segment. -/
+@[simp]
+theorem reindex_inl_gluedMarking (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
+    (g.gluedMarking hr α w hw).reindex .inl = (g.gluedSegment hr α).marking :=
+  Marking.reindex_eq_iff.2 fun _ ↦ gluedMarking_point_inl ..
+
+/-- The special points of a component for `gluedMarking` are those for the marking of the glued
+segment, together with the extra marks that lie on that component. -/
+@[simp]
+theorem specialPoints_gluedMarking (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (i : (g.gluedSegment hr α).V) :
+    (g.gluedMarking hr α w hw).specialPoints i =
+      (g.gluedSegment hr α).marking.specialPoints i ∪
+        Sigma.mk (β := fun _ ↦ OnePoint ℂ) i ⁻¹'
+          Set.range fun j ↦ g.gluedSegmentPoint hr α (w j) := by
+  ext y
+  simp only [Marking.mem_specialPoints_iff, Sum.exists, gluedMarking_point_inl,
+    gluedMarking_point_inr, Set.mem_union, Set.mem_preimage, Set.mem_range]
+  tauto
 
 /-- **The class of the mark `inr j` in the glued domain.** The class of the mark `inr j` of
 `gluedMarking` in the glued curve of the glued segment, read in the glued curve of
