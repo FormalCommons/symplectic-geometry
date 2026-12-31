@@ -24,15 +24,6 @@ same comparison on the side of the inverse equivalence, which builds a sheaf fro
 `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso` identifies `f_*` of the sheaf of a K-sheaf
 `F` on `X` with the sheaf of the K-sheaf `f_* F` on `Y`, naturally in `F`.
 
-For a sheaf `F`, Tau Ceti's `TopCat.Presheaf.toKPresheafPushforwardIso` at the presheaf of `F` has
-as source the K-presheaf of the presheaf pushforward of that presheaf, which is the presheaf of
-the sheaf `f_* F` only after unfolding the pushforward of sheaves. Its sheaf form
-`TopCat.Sheaf.toKPresheafPushforwardIso`, which needs no hypothesis on the spaces, has as source
-the K-presheaf of the presheaf of `f_* F`, so that it composes with the maps that morphisms of
-sheaves on `Y` induce, and `reassoc` gives the `_assoc` forms of such composites. It is natural in
-the sheaf
-(`TopCat.Sheaf.toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom`).
-
 It is the vertical inverse (Mathlib's `CategoryTheory.CatCommSq.vInv`) of the square of functors
 that Tau Ceti's comparison makes commute. Applying the functor of the equivalence on `Y` to its
 components gives Tau Ceti's comparison followed by the counits of the two equivalences
@@ -55,6 +46,15 @@ Both comparisons are compatible with composition and identities:
 the identity are identities. Tau Ceti's comparison is checked on germs along compact sets
 (`TopCat.Presheaf.kGerm_toKPresheafPushforwardIso_hom_app`); the library's follows by the
 naturality of Tau Ceti's.
+
+For a sheaf `F`, Tau Ceti's `TopCat.Presheaf.toKPresheafPushforwardIso` at the presheaf of `F` has
+as source the K-presheaf of the presheaf pushforward of that presheaf, which is the presheaf of
+the sheaf `f_* F` only after unfolding the pushforward of sheaves. Its sheaf form
+`TopCat.Sheaf.toKPresheafPushforwardIso`, which needs no hypothesis on the spaces, has as source
+the K-presheaf of the presheaf of `f_* F`, so that it composes with the maps that morphisms of
+sheaves on `Y` induce, and `reassoc` gives the `_assoc` forms of such composites. It is natural in
+the sheaf
+(`TopCat.Sheaf.toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom`).
 
 **Pushforward of K-presheaves.** Mathlib's `TopCat.KSheaf.pushforwardComp` compares pushforward
 along a composite with the composite of pushforwards for K-sheaves only. This file gives the same
@@ -495,11 +495,23 @@ theorem toKPresheafPushforwardIso_def (F : Sheaf C X) :
 /-- `toKPresheafPushforwardIso` sends the germ along `K` of a section of `f_* F` over `U` to the
 germ along `f⁻¹(K)` of the same section of `F` over `f⁻¹(U)`. -/
 -- Not `@[simp]`: `simp` rewrites the presheaf of `f_* F` on the left to a presheaf pushforward
--- (Mathlib's `TopCat.Sheaf.pushforward_obj_val`).
+-- (Mathlib's `TopCat.Sheaf.pushforward_obj_val`); the simp form is
+-- `kGerm_presheafPushforward_toKPresheafPushforwardIso_hom_app`.
 @[reassoc]
 theorem kGerm_toKPresheafPushforwardIso_hom_app (F : Sheaf C X) (K : Compacts Y) (U : Opens Y)
     (h : (K : Set Y) ⊆ U) :
     Presheaf.kGerm ((pushforward C f).obj F).obj K U h ≫
+        (toKPresheafPushforwardIso f hf F).hom.app (op K) =
+      Presheaf.kGerm F.obj (Compacts.properPreimage hf K) ((Opens.map f).obj U)
+        (Set.preimage_mono h) :=
+  Presheaf.kGerm_toKPresheafPushforwardIso_hom_app f hf F.obj K U h
+
+/-- `kGerm_toKPresheafPushforwardIso_hom_app` with the germ taken in the presheaf pushforward of
+the presheaf of `F`, the form to which `simp` rewrites the presheaf of `f_* F`. -/
+@[simp, reassoc]
+theorem kGerm_presheafPushforward_toKPresheafPushforwardIso_hom_app (F : Sheaf C X)
+    (K : Compacts Y) (U : Opens Y) (h : (K : Set Y) ⊆ U) :
+    Presheaf.kGerm ((Presheaf.pushforward C f).obj F.obj) K U h ≫
         (toKPresheafPushforwardIso f hf F).hom.app (op K) =
       Presheaf.kGerm F.obj (Compacts.properPreimage hf K) ((Opens.map f).obj U)
         (Set.preimage_mono h) :=
@@ -520,7 +532,7 @@ theorem toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom
     Presheaf.toKPresheafFunctor_map, Presheaf.pushforwardToKPresheafFunctorIso_hom_app,
     Presheaf.pushforwardToKPresheafFunctorIso_hom_app, ← pushforward_map] at h
   rw [toKPresheafPushforwardIso_def, toKPresheafPushforwardIso_def]
-  exact h
+  simpa only [pushforward_obj_val] using h
 
 end TopCat.Sheaf
 
