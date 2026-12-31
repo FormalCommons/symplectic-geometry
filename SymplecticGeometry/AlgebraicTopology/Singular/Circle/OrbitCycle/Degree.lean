@@ -228,9 +228,8 @@ theorem orbitCycleDegree_ulift (w : circle.orientation ⊤) :
     ((congrArg ULift.down
       (ModuleCat.uliftIntCastToRestrictScalars_apply.{0, u} (ULift.{u} ℤ) _)).trans ?_)
   rw [ULift.down_intCast]
-  -- `(ModuleCat.uliftFunctor R).map f (ULift.up y)` is `ULift.up (f y)` by the definition of
-  -- `ModuleCat.uliftFunctor`, which Mathlib states only through `ULift.moduleEquiv`.
-  rfl
+  exact congrArg (fun x : ULift.{u} (ULift.{0} ℤ) ↦ x.down.down)
+    (ModuleCat.uliftFunctor_map_up (Circle.uliftSingularHomologyOneIso.{0} _).hom z)
 
 end SymplecticGeometry
 
