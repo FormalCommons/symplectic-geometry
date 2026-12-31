@@ -79,6 +79,9 @@ component and for the levels of the trees at its bubbling points.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isConstLevelsEmbedding_hangConst`: the constant
   levels of each `P p` embed in `hang` below `i`, by the embedding that `replaceLeaves` gives,
   carried along the graft at `p`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.isPlacedConstLevelsMap_hangConst`: these images keep
+  the special points of their levels in `P p` (`IsPlacedConstLevelsMap`): their only children are
+  the images of their children in `P p` and the roots of the trees `S b` in place of leaves.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft`: the trees
   `S b` hung on the level `i` of `T` at the limits of the points `y b`.
 
@@ -587,6 +590,48 @@ theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
     ((congrArg _ (graftInrEmbedding_apply ..)).trans (graft_parent_graftInr_root ..))
     ((congrArg _ (graftInrEmbedding_apply ..)).trans ((graft_w_graftInr ..).trans (w_root _)))
 
+/-- **The constant levels of `P p` in `hang`, with their special points.** Under the hypotheses
+of `isConstLevelsEmbedding_hangConst`, the constant levels of `P p` also go into `hang` through
+`hangConst p` as `IsPlacedConstLevelsMap` says, below the level `i` of `T`, with the constant map
+at the value of `u i` at `p`: every child in `hang` of the image of a constant level `x` is the
+image of a constant child of `x`, or the root of a tree `S b` whose leaf `e p b` is a child of `x`.
+This is the placement of the constant levels of `P p` at the root of its tree with replaced leaves
+(`IsReplaceLeavesEmbedding.isPlacedConstLevelsMap`), carried along the graft at `p`
+(`IsPlacedConstLevelsMap.exists_map_isFullSubtreeEmbedding`). -/
+theorem isPlacedConstLevelsMap_hangConst (u : T.ι → OnePoint ℂ → M)
+    (V : ∀ b, (S b).ι → OnePoint ℂ → M) (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}})
+    (h2 : ∀ x, x ∉ range (e p) → 2 ≤ Nat.card {r // (P p).parent r = some x}) :
+    (T.hang i q hqw S P e hl hleaf).IsPlacedConstLevelsMap
+      (T.hangSphere i q hqw S P e hl hleaf u V) (P p) (e p)
+      (some (T.hangInl i q hqw S P e hl hleaf i)) (u i (equivRealProdCLM.symm p.val : ℂ))
+      (fun b ↦ T.hangInr i q hqw S P e hl hleaf b (S b).root)
+      (T.hangConst i q hqw S P e hl hleaf p) := by
+  rw [funext fun b ↦ hangInr_apply_of_eq T i q hqw S P e hl hleaf p b (S b).root,
+    funext (hangConst_apply T i q hqw S P e hl hleaf p), hangInl_apply]
+  -- `hang` and `hangSphere` are, by definition, the graft of the trees with replaced leaves onto
+  -- `hangSingles` and its spheres
+  have h := (isReplaceLeavesEmbedding_replaceLeaves (P p) (e p) (hl p) (hleaf p)
+    (fun b ↦ S b.val) (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))
+    h2).isPlacedConstLevelsMap (hleaf p)
+  simp only [replaceLeavesInrEmbedding_apply] at h
+  -- the levels of `P p` with replaced leaves sit in `hang` through `graftInrEmbedding p`
+  simp only [← graftInrEmbedding_apply]
+  obtain ⟨A, hA⟩ := h.exists_map_isFullSubtreeEmbedding
+    (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S)
+      (site := fun _ ↦ T.graftInl _ _ _ _ _ i)
+      (hpt := fun _ _ _ h ↦ Subtype.ext h)
+      (hw := fun p _ hx ↦ T.hangSingles_w_ne i q hqw S p.property hx)
+      (graftSphere (site := fun _ : {b // ∀ b', q b' = q b → b' = b} ↦ i) (pt := fun k ↦ q k.val)
+        (S := fun k ↦ (S k.val).recenter (q k.val)) u fun k ↦ V k.val)
+      (fun p ↦ replaceLeavesSphere (T := P p) (l := e p) (hl := hl p) (hleaf := hleaf p)
+        (S := fun b ↦ S b.val) (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ))
+        fun b ↦ V b.val) p)
+  -- `A` is the parent of the image of the root of `P p`, the root of the grafted tree
+  obtain rfl : A = _ := by
+    rw [← hA.parent_eq_of_parent_eq_none ⟨(P p).root, (P p).root_notMem_range (e p) (hl p)⟩
+      (parent_root _), graftInrEmbedding_apply, ← replaceLeaves_root, graft_parent_graftInr_root]
+  exact hA
+
 variable {T i q hqw S P e hl hleaf}
 
 /-- **The spheres of `hang` are attached** when those of `T` and of every tree `S b` are, and the
@@ -688,7 +733,9 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   through `ιP p` (`IsConstLevelsEmbedding`): its root as a child of `i`, found at `p`, with its
   parents and bubbling points, each with the constant sphere at the value of `u i` at `p` and
   with at least two children; and the root of each `S b` with `q b = p` takes the place of the
-  leaf of `b` in `P p`;
+  leaf of `b` in `P p`; moreover `ιP p` places these levels as `IsPlacedConstLevelsMap` says,
+  so that the children in `R` of the image of a constant level `x` are the images of the
+  constant children of `x` and the roots of the `S b` whose leaf is a child of `x`;
 * every level of `R` is the image of a level of `T` under `ιT`, of a level of some `S b` under
   `ιS b`, or of a constant level of some `P p` under `ιP p`;
 * a level `x` of `R` with a constant sphere has at least two children when this holds in every
@@ -713,6 +760,8 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
         (∀ p, (P p).IsRescalingTree (fun (b : {b // q b = p.val}) ν ↦ y b ν) p.val φ (e p) (c p)
             (ε p) ∧
           R.IsConstLevelsEmbedding U (P p) (e p) (some (ιT i))
+            (u i (equivRealProdCLM.symm p.val : ℂ)) (fun b ↦ ιS b (S b).root) (ιP p) ∧
+          R.IsPlacedConstLevelsMap U (P p) (e p) (some (ιT i))
             (u i (equivRealProdCLM.symm p.val : ℂ)) (fun b ↦ ιS b (S b).root) (ιP p)) ∧
         ∀ x, (∃ a, ιT a = x) ∨ (∃ b j, ιS b j = x) ∨ ∃ p z, ιP p z = x) ∧
       ((∀ b, (S b).IsStable (V b)) →
@@ -741,6 +790,8 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
       hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
     ⟨P, e, c, ε, fun p ↦ T.hangConst i q hqw S P e hroot hleaf p, fun p ↦ ⟨hR p,
       isConstLevelsEmbedding_hangConst T i q hqw S P e hroot hleaf u V p fun _ hx ↦
+        (hR p).two_le_natCard hx,
+      isPlacedConstLevelsMap_hangConst T i q hqw S P e hroot hleaf u V p fun _ hx ↦
         (hR p).two_le_natCard hx⟩, fun x ↦ ?_⟩,
     fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
