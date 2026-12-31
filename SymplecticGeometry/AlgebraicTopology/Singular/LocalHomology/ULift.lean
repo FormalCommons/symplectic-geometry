@@ -545,29 +545,18 @@ theorem map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomol
     ← Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- `TauCeti.uliftLocalHomologyMap` on classes of the ambient space: on the lift of the image of
-a class of `Hₙ(X; ULift.{v} ℤ)` in `Hₙ(X, X ∖ S)`, it is the comparison
-`TopCat.uliftSingularHomologyIso` of the class, with coefficients changed to `ULift.{max v u} ℤ`,
-mapped to `Hₙ(ULift X, ULift X ∖ ULift.down ⁻¹' S)`. -/
+a class of `Hₙ(X; ULift.{v} ℤ)` in `Hₙ(X, X ∖ S)`, it is the map
+`TopCat.uliftSingularHomologyMap` of the identity of `ULift X` on the class, mapped to
+`Hₙ(ULift X, ULift X ∖ ULift.down ⁻¹' S)`. -/
 theorem map_singularHomologyπ_comp_uliftLocalHomologyMap (S : Set X) (n : ℕ) :
     (ModuleCat.uliftFunctor.{u} ℤ).map
         ((TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{v} ℤ)) n) ≫ uliftLocalHomologyMap.{v, u} S n =
-      (TopCat.uliftSingularHomologyIso.{0, v, u} (TopCat.of X)
-          (ModuleCat.of ℤ (ULift.{v} ℤ)) n).hom ≫
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} ℤ) n).map
-          (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom).app (TopCat.of (ULift.{u} X)) ≫
+      TopCat.uliftSingularHomologyMap (k := ℤ) (𝟙 (TopCat.uliftFunctor.{u}.obj (TopCat.of X))) n ≫
         (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X)))).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n := by
-  rw [uliftLocalHomologyMap_def, TopPair.map_singularHomologyπ_comp_uliftSingularHomologyMap]
-  have hid : SSet.homologyMap
-      (TopCat.toSSet.map (TopPair.Hom.fst (uliftLocalHomologyPairHom.{v, u} S)))
-      ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) n = 𝟙 _ := by
-    rw [uliftLocalHomologyPairHom_fst]
-    exact (congrArg (SSet.homologyMap · _ n) (TopCat.toSSet.map_id _)).trans
-      (SSet.homologyMap_id _ _ n)
-  rw [hid]
-  -- The homology groups on both sides of the identity agree only up to unfolding.
-  erw [Category.id_comp]
+  rw [uliftLocalHomologyMap_def, TopPair.map_singularHomologyπ_comp_uliftSingularHomologyMap,
+    uliftLocalHomologyPairHom_fst]
   -- The ambient space of `TopPair.ofSubset` is the space itself by the structure projection, for
   -- which no lemma is stated, so the two sides agree by unfolding.
   rfl
@@ -581,10 +570,7 @@ theorem map_singularHomologyπ_comp_uliftLocalHomologyMap_assoc (S : Set X) (n :
     (ModuleCat.uliftFunctor.{u} ℤ).map
         ((TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{v} ℤ)) n) ≫ uliftLocalHomologyMap.{v, u} S n ≫ h =
-      (TopCat.uliftSingularHomologyIso.{0, v, u} (TopCat.of X)
-          (ModuleCat.of ℤ (ULift.{v} ℤ)) n).hom ≫
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} ℤ) n).map
-          (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom).app (TopCat.of (ULift.{u} X)) ≫
+      TopCat.uliftSingularHomologyMap (k := ℤ) (𝟙 (TopCat.uliftFunctor.{u}.obj (TopCat.of X))) n ≫
         (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X)))).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n ≫ h := by
   apply reassoc_of% @map_singularHomologyπ_comp_uliftLocalHomologyMap

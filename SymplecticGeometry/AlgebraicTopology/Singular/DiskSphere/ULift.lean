@@ -29,9 +29,9 @@ larger universe is the universe lift of the generator in universe `v`, carried b
 sign is `+1` in every dimension.
 
 Its consequence on the boundary sphere,
-`TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`, compares the
-images of the two generators under the connecting maps of the disc pairs, through
-`TopCat.uliftSingularHomologyIso` and the unwrapping map of the boundary spheres.
+`TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyMap`, compares the
+images of the two generators under the connecting maps of the disc pairs, through the map
+`TopCat.uliftSingularHomologyMap` of the unwrapping map of the boundary spheres.
 
 The proof in dimension `m = 0` follows the class of the centre of the disc, which
 `TopPair.uliftSingularHomologyMap_up_singularHomology₀Section_singularHomologyπ_apply` carries
@@ -51,7 +51,7 @@ This follows the proof of
   the disc pair of the larger universe.
 * `TauCeti.diskFundamentalClass_eq_uliftSingularHomologyMap`: the fixed generator of the disc
   pair is the universe lift of the one of a smaller universe.
-* `TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`: the same for
+* `TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyMap`: the same for
   their images in the homology of the boundary sphere.
 
 ## References
@@ -197,20 +197,13 @@ theorem diskFundamentalClass_eq_uliftSingularHomologyMap (m : ℕ) :
 /-- **The boundary of the fixed generator across universes.** For every `m`, the image of
 `TauCeti.diskFundamentalClass.{max v u} (m + 1)` under the connecting map of the disc pair, in the
 homology of the boundary sphere `Sᵐ`, is the universe lift of the image of
-`TauCeti.diskFundamentalClass.{v} (m + 1)`, carried by the comparison
-`TopCat.uliftSingularHomologyIso`, the map of the boundary spheres that unwraps the two layers of
-`ULift`, and the change of coefficients from `ULift.{u} (ULift.{v} ℤ)` to `ULift.{max v u} ℤ`. -/
-theorem singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom (m : ℕ) :
+`TauCeti.diskFundamentalClass.{v} (m + 1)`, carried by the map `TopCat.uliftSingularHomologyMap`
+of the map of the boundary spheres that unwraps the two layers of `ULift`. -/
+theorem singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyMap (m : ℕ) :
     ((diskBoundaryPair.{max v u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{max v u} ℤ))
         (m + 1) m) (diskFundamentalClass.{max v u} (m + 1)) =
-      ((TopCat.uliftSingularHomologyIso.{0, v, u} (diskBoundaryPair.{v} (m + 1)).snd
-          (ModuleCat.of ℤ (ULift.{v} ℤ)) m).hom ≫
-        SSet.homologyMap (TopCat.toSSet.map
-          (TopPair.Hom.snd (diskBoundaryPairULiftHom.{v, u} (m + 1))))
-          ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) m ≫
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} ℤ) m).map
-          (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom).app
-          (diskBoundaryPair.{max v u} (m + 1)).snd)
+      TopCat.uliftSingularHomologyMap
+          (TopPair.Hom.snd (diskBoundaryPairULiftHom.{v, u} (m + 1))) m
         (ULift.up.{u} (((diskBoundaryPair.{v} (m + 1)).singularHomologyδ
           (ModuleCat.of ℤ (ULift.{v} ℤ)) (m + 1) m) (diskFundamentalClass.{v} (m + 1)))) := by
   rw [diskFundamentalClass_eq_uliftSingularHomologyMap.{v, u} (m + 1)]

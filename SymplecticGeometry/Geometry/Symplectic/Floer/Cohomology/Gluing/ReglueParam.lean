@@ -227,16 +227,15 @@ theorem pt_branchCoord (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) (w : �
 /-- **The Möbius matrices of the tree isomorphism of a datum.** The isomorphism `x.φ α` from the
 segment of `α` onto the curve over `x.b α`, followed by the arrow `c.fibreTreeIso (x.b α)` onto
 its tree of spheres, acts on the sphere of each component `v` of the segment by a Möbius
-transformation; this is its matrix there (`TreeCurve.componentMatrix`). -/
+transformation; this is its matrix there (`TauCeti.NodalGluing.Iso.componentMatrix`). -/
 def fibreTreeMatrix (v : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V) :
     GL (Fin 2) ℂ :=
-  StableCurve.TreeCurve.componentMatrix (C := x.markedSegment α)
-    ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso v
+  ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.componentMatrix v
 
 theorem fibreTreeMatrix_def
     (v : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V) :
-    x.fibreTreeMatrix α v = StableCurve.TreeCurve.componentMatrix (C := x.markedSegment α)
-      ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso v :=
+    x.fibreTreeMatrix α v =
+      ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.componentMatrix v :=
   (rfl)
 
 /-- The isomorphism `x.φ α` followed by `c.fibreTreeIso (x.b α)` carries the point `z` of the
@@ -247,8 +246,7 @@ theorem apply_mk_eq_fibreTreeMatrix_smul
     ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso ⟨v, z⟩ =
       ⟨((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.vertexEquiv v,
         x.fibreTreeMatrix α v • z⟩ := by
-  rw [fibreTreeMatrix_def,
-    StableCurve.TreeCurve.apply_mk_eq_componentMatrix_smul (C := x.markedSegment α)]
+  rw [fibreTreeMatrix_def, Iso.apply_mk_eq_componentMatrix_smul]
 
 /-- **The Möbius matrices of the branch coordinates of a datum, through the tree isomorphism.**
 At each branch `e` of the segment of `α`, the Möbius matrix of `x.branchCoord α` read through

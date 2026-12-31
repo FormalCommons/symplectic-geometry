@@ -486,12 +486,6 @@ theorem pushforwardComp_inv_app_intervalDiagramTotal {Z : TopCat.{w}} {g : Y ⟶
         intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardComp pf pg).inv) ≫
         (intervalDiagramTotalPushforwardIso g pg (D ⋙ pushforward f pf) N).hom ≫
         (pushforward g pg).map (intervalDiagramTotalPushforwardIso f pf D N).hom := by
-  -- `pushforwardComp` is the precomposition with the identity of the functor `K ↦ f⁻¹(g⁻¹(K))`.
-  have hc : (pushforwardComp (A := CochainComplex C ℤ) pf pg).inv =
-      (Functor.whiskeringLeft _ _ _).map
-        (𝟙 (Compacts.properPreimage_mono (pg.comp pf)).functor.op) := by
-    ext P K
-    simp
   have hiso : (intervalDiagramTotalPushforwardIso g pg (D ⋙ pushforward f pf) N).hom ≫
       (pushforward g pg).map (intervalDiagramTotalPushforwardIso f pf D N).hom =
       (intervalDiagramTotalPushforwardIso (f ≫ g) (pg.comp pf) D N).hom := by
@@ -501,7 +495,7 @@ theorem pushforwardComp_inv_app_intervalDiagramTotal {Z : TopCat.{w}} {g : Y ⟶
     -- The three identities are typed through the values at `K` of the flag totals of the diagrams
     -- pushed forward along `f` and `g` and along `f ≫ g`, which agree by definition.
     exact Category.comp_id _
-  rw [hc, Iso.eq_inv_comp, hiso]
+  rw [pushforwardComp_eq, Functor.mapIso_inv, Iso.eq_inv_comp, hiso]
   exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N _).symm
 
 end Pushforward
@@ -586,18 +580,8 @@ theorem pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal (e : X ≃ₜ Y)
       (intervalDiagramTotalPushforwardIso _ e.isProperMap D N).inv ≫
         intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardIsoPullbackSymm e).hom) ≫
         (intervalDiagramTotalPullbackIso _ D N).hom := by
-  -- `pushforwardIsoPullbackSymm e` is the precomposition with the equalities of compact sets
-  -- `e⁻¹(K) = e.symm(K)`.
-  let τ : (Compacts.properPreimage_mono e.isProperMap).functor.op ⟶
-      (Compacts.map_mono _ (ofHom e.symm.toContinuousMap).hom.continuous).functor.op :=
-    { app K := eqToHom (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop))
-      naturality _ _ _ := Subsingleton.elim _ _ }
-  have hτ : (pushforwardIsoPullbackSymm (A := CochainComplex C ℤ) e).hom =
-      (Functor.whiskeringLeft _ _ _).map τ := by
-    ext P K
-    simp [τ]
-  rw [hτ, Iso.eq_inv_comp]
-  exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N τ).symm
+  rw [pushforwardIsoPullbackSymm_def, Functor.mapIso_hom, Iso.eq_inv_comp]
+  exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N _).symm
 
 end Pullback
 
