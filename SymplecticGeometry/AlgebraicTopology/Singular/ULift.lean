@@ -725,11 +725,11 @@ lemma uliftSingularHomologyMap_up_singularHomology₀Section_singularHomologyπ_
         (ULift.up r) := by
   -- The universe lift of a linear map acts on `ULift.up y` as the map on `y`, by definition, and
   -- the two sides meet the lifted module in two definitionally equal forms, which `rw` does not
-  -- identify, so the steps are composed as terms.
-  exact (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
+  -- identify, so the first step is composed as a term.
+  refine (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
     (map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyMap f x)
-    (ULift.up (ULift.up r))).trans ((ConcreteCategory.comp_apply _ _ _).trans
-      (congrArg _ (ModuleCat.uliftFunctorObjULiftIso_hom_apply k r))))
+    (ULift.up (ULift.up r))).trans ?_)
+  simp
 
 end ULiftCoefficients
 
