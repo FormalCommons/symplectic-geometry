@@ -366,7 +366,8 @@ theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
   refine Iso.ext (TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_)
   rw [germ_orientationSheafStalkIsoOfMemInterior_hom,
     germ_orientationSheafStalkLocalHomologyIso_hom, orientationKSheafKRestrictSingleton_def,
-    orientationKSheafKRestrictSingleton_def, orientationSheafIso_def]
+    orientationKSheafKRestrictSingleton_def, orientationSheafIso_def,
+    orientationSheafIsoOfBoundarylessManifold_def]
   simp only [Iso.trans_hom, eqToIso.hom]
   -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
   -- only by unfolding the full subcategory of sheaves
