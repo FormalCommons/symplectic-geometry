@@ -2489,8 +2489,19 @@ that norm of order one, and the estimate fails in it. As in
 from its ends with its own metric, the norms below keep each old
 component at its own scale.
 
-- *Cores.* Fix `ρ₀ ≤ x.motionRadius / 2`, by `x`, so that for `y` with
-  `|a'_f - a_f| < ρ₀` the core contains the annuli where the motion acts. The core of a component
+The file uses nothing of the later steps: the norms take as parameters
+a radius `ρ₀ > 0` below which the discs about the special points of
+each component are pairwise disjoint, a frame of `TM` at the value of
+`x.u` at each bubble node, and frames along the map on the cores and the
+necks, in which sections and one-forms are read as vector-valued
+functions. `Gluing/Pregluing.lean` takes `ρ₀ = x.motionRadius / 2` and,
+at each node, the frame of the chart of its flattening;
+`Gluing/Section.lean` passes the glued frames of the cylinders and the
+bundle atlases on the spheres.
+
+- *Cores.* At the value `ρ₀ = x.motionRadius / 2` that the later files
+  use, for `y` with `|a'_f - a_f| < ρ₀` the core contains the annuli
+  where the motion acts. The core of a component
   `v` of `x.domain` is `v` minus the open discs of radius `ρ₀` about
   its special points, in their circular coordinates, centred at the
   moved positions of `g.deformDomain` (for a cylinder, also minus its
@@ -2498,15 +2509,16 @@ component at its own scale.
   the plumbings it lies in the glued domain for small `τ`; there a
   section and a one-form are read back in the coordinate of `v`, by the
   plumbing maps, which are holomorphic and so carry `(0,1)`-forms to
-  `(0,1)`-forms, and get the norms of `x.sobolevDomain` and of its
-  codomain on that core. The cores of absorbed spheres are among them,
+  `(0,1)`-forms, and get, in the given frames, the `W^{1,r}` and `L^r`
+  norms of that core, as `x.sobolevDomain` and its codomain measure
+  them there. The cores of absorbed spheres are among them,
   at any depth of the tree.
 - *Bubble necks.* On the neck of a bubble node with `τ ≠ 0`, between
   the two circles of radius `ρ₀`, take `s = -log (|w| / ρ₀)` in the
   circular coordinate `w` of one side, so that `s ∈ [0, L]` with
   `L = log (ρ₀² / ‖τ‖)`, and `L - s` is the same function for the other
-  side. Values are read in the trivialization at `x.u` of the node that
-  the flattening below uses, one frame for both sides. With
+  side. Values are read in the given frame at the node, one frame for
+  both sides. With
   `δ_b = 1 - 2/r`, `m` the mean of `ξ` over the middle circle
   `s = L/2`, and the weight `e^{δ_b min (s, L - s)}`, the neck
   contributes `|m|` plus the weighted `L^r(ds dt)` norms of `ξ - m`,
@@ -2521,7 +2533,7 @@ component at its own scale.
   section*); the cores of the glued cylinders are translates, already
   at their own scale.
 
-The file proves three things about these norms. First, the Hardy
+The file proves two things about these norms. First, the Hardy
 bound, in an `Analysis/` file of its own
 (`Analysis/Sobolev/Cylinder/Anchored.lean`): on an end,
 `‖e^{δ_b s} (ξ - ξ(∞))‖_r ≤ δ_b⁻¹ ‖e^{δ_b s} ∂_s ξ‖_r`, integrating
@@ -2529,19 +2541,20 @@ bound, in an `Analysis/` file of its own
 first, then density and the continuity of point evaluation for
 `2 < r`); on a neck, the same towards the middle circle on each half,
 plus a Morrey bound on a unit annulus about that circle for `ξ` there
-minus `m`, with a constant independent of `L`. Second, for each fixed
-`g` the norms are equivalent to those of the glued `sobolevDomain` and
-of its codomain, so that the spaces, their completeness and the
-Fredholm property are unchanged; the constants may depend on `g`, so
-that the uniform statements below are made in these norms and not in
-the others. Third, at `g = 0` no node is smoothed: on a disc about a
+minus `m`, with a constant independent of `L`. Second, at `g = 0`, in
+the frames of `x`, no node is smoothed: on a disc about a
 node, `z = ρ₀ e^{-s - i t}` turns the weighted `L^r(ds dt)` norms of the
 derivatives and of the one-forms into the flat `L^r` norms on the disc
 (this is why `δ_b = 1 - 2/r`), and with the Hardy bound the norm at
 `g = 0` is equivalent to that of `x.sobolevDomain`, with constants that
 depend on `x` and `r` only. So nothing changes at `g = 0`: `sobolevL`,
 its kernel and `surjective_gluingSectionDeriv_iff` are the same in
-either norm.
+either norm. That for each fixed `g` the norms are equivalent to those
+of the glued `sobolevDomain` and of its codomain, so that the spaces,
+their completeness and the Fredholm property are unchanged, is proved in
+`Gluing/Section.lean`, which builds that space from the glued frames;
+its constants may depend on `g`, so the uniform statements below are
+made in these norms and not in the others.
 
 In these norms the test above does not defeat the estimate: the motion
 acts only on fixed annuli of the cores, where its defect is `O(d)`. On a
@@ -2661,7 +2674,8 @@ values are carried back to `u_g` by the frames: the glued frames of the
 cylinders, which on a neck are `d κ_t` after the unitary loop frame of the
 chart, the same on both sides, and the bundle atlases on the spheres. The
 domain is the glued `sobolevDomain`, with the norms of
-`Gluing/Norm.lean`, whose break necks carry the glued admissible weight
+`Gluing/Norm.lean` in these frames, equivalent to its own for each
+fixed `g` (proved here), whose break necks carry the glued admissible weight
 (on a neck, `κ'` is `δ` on the side of the cylinder `j` and `-δ` on the
 other, as Pardon's weights on the necks), so that on each cylinder the
 weighted coefficient field is Tau Ceti's `TauCeti.gluedCoeff` of the two
@@ -2905,7 +2919,9 @@ The building issues of issue 7, in order; each waits for building issue
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
    to `Gluing/Domain.lean`. Waits for 1, 2, 3 and 11.
-5. `Gluing/Section.lean`: the based section, the mark displacements and
+5. `Gluing/Section.lean`: the based section, the mark displacements,
+   the equivalence for fixed `g` of the norms of `Gluing/Norm.lean` with
+   those of the glued `sobolevDomain`, and
    `surjective_gluingSectionDeriv_iff`. Waits for 4.
 6. `Gluing/RightInverse.lean`: the uniform right inverse. Waits for 5;
    split again: breaks, from Tau Ceti's theorems on the unweighted
@@ -2920,7 +2936,8 @@ The building issues of issue 7, in order; each waits for building issue
    into membership of `regLocus`.
 10. `Gluing/Surjectivity.lean`: `eventually_exists_glue_iso`. Waits for 8.
 11. `Gluing/Norm.lean`: the norms of the glued domain, with the Hardy
-    bound in `Analysis/Sobolev/Cylinder/Anchored.lean`. Waits for 1. It
+    bound in `Analysis/Sobolev/Cylinder/Anchored.lean`, with `ρ₀` and
+    the frames as parameters. Waits for 1. It
     comes before 4 in the order of building; it is numbered last so
     that the numbers of the issues already opened stay.
 
