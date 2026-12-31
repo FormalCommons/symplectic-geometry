@@ -252,6 +252,7 @@ part adds these.
   $X^{\le s}$ lies in the boundary $X^{<t}$ of $X^{\le t}$, and the
   thickenings $X_I^{\le s}$ form a subthickening of the boundary atlas of
   `σ.restrictAtlas t`. The map of degree one is
+  `virtualComplexBoundaryIicInclusion`, the pushforward form of
   `virtualComplexInclusion` for that subthickening, followed by the boundary
   chain map `boundaryPartialVirtualDiagramι` on totals and the reindexing
   `virtualComplexReindexIso` from virtual dimension $\dim t-1$ to $\dim t$,
