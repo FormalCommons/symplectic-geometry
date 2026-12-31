@@ -118,6 +118,22 @@ lemma p_mapEquiv_heq (x : t.Place) : (mapEquiv f t x).p ≍ x.p := Generators.ca
 lemma q_mapEquiv_heq (x : t.Place) : (mapEquiv f t x).q ≍ x.q := Generators.cast_heq ..
 
 @[simp]
+lemma a_p_mapEquiv (x : t.Place) : P.a (mapEquiv f t x).p = P.a x.p := by
+  dsimp only [mapEquiv, Equiv.coe_fn_mk]; exact Generators.a_cast _ _
+
+@[simp]
+lemma a_q_mapEquiv (x : t.Place) : P.a (mapEquiv f t x).q = P.a x.q := by
+  dsimp only [mapEquiv, Equiv.coe_fn_mk]; exact Generators.a_cast _ _
+
+@[simp]
+lemma gr_p_mapEquiv (x : t.Place) : P.gr (mapEquiv f t x).p = P.gr x.p := by
+  dsimp only [mapEquiv, Equiv.coe_fn_mk]; exact Generators.gr_cast _ _
+
+@[simp]
+lemma gr_q_mapEquiv (x : t.Place) : P.gr (mapEquiv f t x).q = P.gr x.q := by
+  dsimp only [mapEquiv, Equiv.coe_fn_mk]; exact Generators.gr_cast _ _
+
+@[simp]
 lemma k_mapEquiv_symm (x : (t.map f).Place) : ((mapEquiv f t).symm x).k = x.k := (rfl)
 
 @[simp]
@@ -130,6 +146,24 @@ lemma p_mapEquiv_symm_heq (x : (t.map f).Place) : ((mapEquiv f t).symm x).p ≍ 
 
 lemma q_mapEquiv_symm_heq (x : (t.map f).Place) : ((mapEquiv f t).symm x).q ≍ x.q :=
   Generators.cast_heq ..
+
+@[simp]
+lemma a_p_mapEquiv_symm (x : (t.map f).Place) : P.a ((mapEquiv f t).symm x).p = P.a x.p := by
+  dsimp only [mapEquiv, Equiv.coe_fn_symm_mk]; exact Generators.a_cast _ _
+
+@[simp]
+lemma a_q_mapEquiv_symm (x : (t.map f).Place) : P.a ((mapEquiv f t).symm x).q = P.a x.q := by
+  dsimp only [mapEquiv, Equiv.coe_fn_symm_mk]; exact Generators.a_cast _ _
+
+@[simp]
+lemma gr_p_mapEquiv_symm (x : (t.map f).Place) :
+    P.gr ((mapEquiv f t).symm x).p = P.gr x.p := by
+  dsimp only [mapEquiv, Equiv.coe_fn_symm_mk]; exact Generators.gr_cast _ _
+
+@[simp]
+lemma gr_q_mapEquiv_symm (x : (t.map f).Place) :
+    P.gr ((mapEquiv f t).symm x).q = P.gr x.q := by
+  dsimp only [mapEquiv, Equiv.coe_fn_symm_mk]; exact Generators.gr_cast _ _
 
 /-- The triple at the image of a place of `t` is the image under `Triple.map f` of the triple at
 the place. -/
@@ -201,6 +235,7 @@ lemma place_map (s : Stratum t) (i : Fin s.m) :
         ((congrArg s.j (Fin.ext rfl)).trans (e_place_mk s i x _).symm)))
 
 /-- A place of `t` lies above a stratum `s` exactly when its image lies above `s.map f`. -/
+@[simp]
 lemma mapEquiv_mem_placesAbove_map_iff {s : Stratum t} {x : t.Place} :
     Triple.Place.mapEquiv f t x ∈ (s.map f).placesAbove ↔ x ∈ s.placesAbove := by
   refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
