@@ -45,7 +45,10 @@ reverse holds. So, at a point that lies past the windows, on the right of the ne
 cylinder `i` and on the left of those after it, the translates fall by at least `2 ε` from each
 to the next up to the cylinder `i` and then rise so; the chain is then the translate by `c_i`
 (`smoothedMaxChain_eventuallyEq_of_le`). For the first and the last cylinder of the run this
-describes the glued weight on the two ends.
+describes the glued weight on the two ends. Inside the window of the neck of a break `l`, at a
+point past the windows of the other necks, the translates fall so up to the cylinder `l` and rise
+so from the cylinder `l + 1` on; the chain is then the smoothed minimum of the translates by `c_l`
+and `c_{l+1}` (`smoothedMaxChain_eventuallyEq_smoothedMax_of_lt`).
 
 ## Main definitions
 
@@ -77,6 +80,9 @@ describes the glued weight on the two ends.
   glued breaks, all of them long, the glued weight agrees with the translate of the weight of each
   cylinder off the middles of the necks, with derivative `δ` and `-δ` on the two sides of each
   neck.
+* `TrajectoryDomain.glueWeight_eventuallyEq_smoothedMin`: on such a class, on the neck of each
+  glued break, past the windows of the other necks, the glued weight is the smoothed minimum of the
+  translates of the weights of the two cylinders of the break.
 
 ## References
 
@@ -313,6 +319,74 @@ private theorem exists_glueRunShift_eq {j : ℕ}
   · rw [D.glueRunShift_of_lt a t c (by omega)]
     congr 1
 
+/-- Near a point that lies on the right of the middles of the necks of the breaks of the run of
+`c` before the offset `p`, and on the left of those of the breaks from the offset `q` on, past the
+windows, the negated translates of the weight rise by at least `ε` from each to the next up to the
+offset `p`, and fall so from the offset `q` on. -/
+private theorem eventually_neg_comp_add_glueRunShift_le (hδ : 0 < δ) (hε : 0 < ε)
+    (hκ : Differentiable ℝ κ) (hκδ : ∀ s, |deriv κ s| ≤ δ) (hbot : ∀ s ≤ -R₀, deriv κ s = -δ)
+    (htop : ∀ s, R₀ ≤ s → deriv κ s = δ)
+    (hR : ∀ l : Fin D.length, D.glueRunStart a t c ≤ l.castSucc → l.succ ≤ D.glueRunEnd a t c →
+      R₀ + |(κ (-R₀) - κ R₀) / (2 * δ)| + ε / δ ≤ -Real.log (a l) / 2)
+    {p q : ℕ} (hpn : p ≤ (D.glueRunEnd a t c : ℕ) - D.glueRunStart a t c) {s : ℝ}
+    (hleft : ∀ l : Fin D.length, D.glueRunStart a t c ≤ l.castSucc →
+      (l : ℕ) < D.glueRunStart a t c + p →
+      (κ (-R₀) - κ R₀) / (2 * δ) + ε / δ ≤
+        s + (D.glueShift a t c l.castSucc + D.glueShift a t c l.succ) / 2)
+    (hright : ∀ l : Fin D.length, (D.glueRunStart a t c : ℕ) + q ≤ l →
+      l.succ ≤ D.glueRunEnd a t c →
+      s + (D.glueShift a t c l.castSucc + D.glueShift a t c l.succ) / 2 ≤
+        (κ (-R₀) - κ R₀) / (2 * δ) - ε / δ) :
+    ∀ᶠ s' in 𝓝 s,
+      (∀ j < p, -κ (s' + D.glueRunShift a t c j) + ε ≤ -κ (s' + D.glueRunShift a t c (j + 1))) ∧
+      ∀ j, q ≤ j → j < (D.glueRunEnd a t c : ℕ) - D.glueRunStart a t c →
+        -κ (s' + D.glueRunShift a t c (j + 1)) + ε ≤ -κ (s' + D.glueRunShift a t c j) := by
+  have hcont (r : ℝ) : ContinuousAt (fun s ↦ κ (s + r)) s :=
+    (hκ.continuous.comp (continuous_id.add continuous_const)).continuousAt
+  set n := (D.glueRunEnd a t c : ℕ) - D.glueRunStart a t c
+  refine Filter.Eventually.and ?_ ?_
+  · have h := (eventually_all_finset (Finset.range p) (l := 𝓝 s)
+      (p := fun j s' ↦ -κ (s' + D.glueRunShift a t c j) + ε ≤
+        -κ (s' + D.glueRunShift a t c (j + 1)))).2 fun j hj ↦ by
+      rw [Finset.mem_range] at hj
+      obtain ⟨l, hl₁, hl₂, hlv, hj₀, hj₁⟩ := exists_glueRunShift_eq (c := c) (j := j) (by omega)
+      have h := comp_add_glueShift_succ_sub_le_neg_two_mul hδ hε hκ hκδ hbot htop hl₂
+        (hR l hl₁ hl₂) (hleft l hl₁ (by omega))
+      rw [hj₀, hj₁]
+      filter_upwards [((hcont _).add continuousAt_const).eventually_lt (hcont _)
+        (by linarith : κ (s + D.glueShift a t c l.succ) + ε <
+          κ (s + D.glueShift a t c l.castSucc))] with s' hs'
+      simp only [Pi.add_apply] at hs'
+      linarith
+    exact h.mono fun s' hs' j hj ↦ hs' j (Finset.mem_range.2 hj)
+  · have h := (eventually_all_finset (Finset.range n) (l := 𝓝 s)
+      (p := fun j s' ↦ q ≤ j → -κ (s' + D.glueRunShift a t c (j + 1)) + ε ≤
+        -κ (s' + D.glueRunShift a t c j))).2 fun j hj ↦ by
+      rw [Finset.mem_range] at hj
+      by_cases hqj : q ≤ j
+      · obtain ⟨l, hl₁, hl₂, hlv, hj₀, hj₁⟩ := exists_glueRunShift_eq (c := c) hj
+        have h := two_mul_le_comp_add_glueShift_succ_sub hδ hε hκ hκδ hbot htop hl₂
+          (hR l hl₁ hl₂) (hright l (by omega) hl₂)
+        rw [hj₀, hj₁]
+        filter_upwards [((hcont _).add continuousAt_const).eventually_lt (hcont _)
+          (by linarith : κ (s + D.glueShift a t c l.castSucc) + ε <
+            κ (s + D.glueShift a t c l.succ))] with s' hs' _
+        simp only [Pi.add_apply] at hs'
+        linarith
+      · exact Eventually.of_forall fun _ h ↦ absurd h hqj
+    exact h.mono fun s' hs' j hqj hj ↦ hs' j (Finset.mem_range.2 hj) hqj
+
+/-- A shift of a run, at an offset that stays within the run, is the shift of that cylinder. -/
+private theorem glueRunShift_sub_glueRunStart {i : Fin (D.length + 1)}
+    (hi₁ : D.glueRunStart a t c ≤ i) (hi₂ : i ≤ D.glueRunEnd a t c) :
+    D.glueRunShift a t c ((i : ℕ) - D.glueRunStart a t c) = D.glueShift a t c i := by
+  rw [Fin.le_def] at hi₁ hi₂
+  rw [D.glueRunShift_of_lt a t c (by omega)]
+  congr 1
+  ext
+  simp only
+  omega
+
 /-- **The glued weight is the translate of the weight of each cylinder off the middles of the
 necks.** Let `κ` be differentiable with `|κ'| ≤ δ`, `κ' = -δ` on `(-∞, -R₀]` and `κ' = δ` on
 `[R₀, ∞)`, let `0 < δ`, `0 < ε`, and put `s₀ = (κ (-R₀) - κ R₀) / (2 δ)`. Let every glued break
@@ -336,56 +410,55 @@ theorem glueWeight_eventuallyEq_comp_add_glueShift (hδ : 0 < δ) (hε : 0 < ε)
       s + (D.glueShift a t c l.castSucc + D.glueShift a t c l.succ) / 2 ≤
         (κ (-R₀) - κ R₀) / (2 * δ) - ε / δ) :
     D.glueWeight a t κ ε c =ᶠ[𝓝 s] fun s ↦ κ (s + D.glueShift a t c i) := by
+  have hshift := glueRunShift_sub_glueRunStart hi₁ hi₂
   rw [Fin.le_def] at hi₁ hi₂
-  have hcont (r : ℝ) : ContinuousAt (fun s ↦ κ (s + r)) s :=
-    (hκ.continuous.comp (continuous_id.add continuous_const)).continuousAt
-  set n := (D.glueRunEnd a t c : ℕ) - D.glueRunStart a t c
-  set p := (i : ℕ) - D.glueRunStart a t c
-  have hev : ∀ᶠ s' in 𝓝 s,
-      (∀ j < p, -κ (s' + D.glueRunShift a t c j) + ε ≤ -κ (s' + D.glueRunShift a t c (j + 1))) ∧
-      ∀ j, p ≤ j → j < n →
-        -κ (s' + D.glueRunShift a t c (j + 1)) + ε ≤ -κ (s' + D.glueRunShift a t c j) := by
-    refine Filter.Eventually.and ?_ ?_
-    · have h := (eventually_all_finset (Finset.range p) (l := 𝓝 s)
-        (p := fun j s' ↦ -κ (s' + D.glueRunShift a t c j) + ε ≤
-          -κ (s' + D.glueRunShift a t c (j + 1)))).2 fun j hj ↦ by
-        rw [Finset.mem_range] at hj
-        obtain ⟨l, hl₁, hl₂, hlv, hj₀, hj₁⟩ := exists_glueRunShift_eq (c := c) (j := j) (by omega)
-        have h := comp_add_glueShift_succ_sub_le_neg_two_mul hδ hε hκ hκδ hbot htop hl₂
-          (hR l hl₁ hl₂) (hleft l hl₁ (by rw [Fin.le_def, Fin.val_succ]; omega))
-        rw [hj₀, hj₁]
-        filter_upwards [((hcont _).add continuousAt_const).eventually_lt (hcont _)
-          (by linarith : κ (s + D.glueShift a t c l.succ) + ε <
-            κ (s + D.glueShift a t c l.castSucc))] with s' hs'
-        simp only [Pi.add_apply] at hs'
-        linarith
-      exact h.mono fun s' hs' j hj ↦ hs' j (Finset.mem_range.2 hj)
-    · have h := (eventually_all_finset (Finset.range n) (l := 𝓝 s)
-        (p := fun j s' ↦ p ≤ j → -κ (s' + D.glueRunShift a t c (j + 1)) + ε ≤
-          -κ (s' + D.glueRunShift a t c j))).2 fun j hj ↦ by
-        rw [Finset.mem_range] at hj
-        by_cases hpj : p ≤ j
-        · obtain ⟨l, hl₁, hl₂, hlv, hj₀, hj₁⟩ := exists_glueRunShift_eq (c := c) hj
-          have h := two_mul_le_comp_add_glueShift_succ_sub hδ hε hκ hκδ hbot htop hl₂
-            (hR l hl₁ hl₂) (hright l (by rw [Fin.le_def, Fin.val_castSucc]; omega) hl₂)
-          rw [hj₀, hj₁]
-          filter_upwards [((hcont _).add continuousAt_const).eventually_lt (hcont _)
-            (by linarith : κ (s + D.glueShift a t c l.castSucc) + ε <
-              κ (s + D.glueShift a t c l.succ))] with s' hs' _
-          simp only [Pi.add_apply] at hs'
-          linarith
-        · exact Eventually.of_forall fun _ h ↦ absurd h hpj
-      exact h.mono fun s' hs' j hpj hj ↦ hs' j (Finset.mem_range.2 hj) hpj
-  have hshift : D.glueRunShift a t c p = D.glueShift a t c i := by
-    rw [D.glueRunShift_of_lt a t c (by omega)]
-    congr 1
-    ext
-    simp only
-    omega
-  have h := smoothedMaxChain_eventuallyEq_of_le hε (by omega : p ≤ n) hev
+  have hev := eventually_neg_comp_add_glueRunShift_le (p := (i : ℕ) - D.glueRunStart a t c)
+    (q := (i : ℕ) - D.glueRunStart a t c) hδ hε hκ hκδ hbot htop hR (by omega)
+    (fun l hl₁ hl ↦ hleft l hl₁ (by rw [Fin.le_def, Fin.val_succ]; omega))
+    (fun l hl hl₂ ↦ hright l (by rw [Fin.le_def, Fin.val_castSucc]; omega) hl₂)
+  have h := smoothedMaxChain_eventuallyEq_of_le hε (by omega) hev
   rw [glueWeight_def]
   filter_upwards [h] with s' hs'
   rw [hs', neg_neg, hshift]
+
+/-- **The glued weight on the neck of a glued break**, on a class with any number of glued
+breaks. Under the hypotheses on `κ`, `δ`, `ε` and the breaks of
+`TrajectoryDomain.glueWeight_eventuallyEq_comp_add_glueShift`, let `l` be a glued break of the
+run of `c`, and let `s` lie at least `s₀ + ε / δ` to the right of the middle of the neck of each
+break before `l`, and at most `s₀ - ε / δ` to the right of that of each break after `l`. Then the
+glued weight agrees near `s` with `s ↦ smoothedMin ε (κ (s + c_l)) (κ (s + c_{l+1}))`, the
+smoothed minimum of the translates of the weights of the two cylinders of the break. -/
+theorem glueWeight_eventuallyEq_smoothedMin (hδ : 0 < δ) (hε : 0 < ε)
+    (hκ : Differentiable ℝ κ) (hκδ : ∀ s, |deriv κ s| ≤ δ) (hbot : ∀ s ≤ -R₀, deriv κ s = -δ)
+    (htop : ∀ s, R₀ ≤ s → deriv κ s = δ)
+    (hR : ∀ l : Fin D.length, D.glueRunStart a t c ≤ l.castSucc → l.succ ≤ D.glueRunEnd a t c →
+      R₀ + |(κ (-R₀) - κ R₀) / (2 * δ)| + ε / δ ≤ -Real.log (a l) / 2)
+    {l : Fin D.length} (hl₁ : D.glueRunStart a t c ≤ l.castSucc)
+    (hl₂ : l.succ ≤ D.glueRunEnd a t c) {s : ℝ}
+    (hleft : ∀ l' : Fin D.length, D.glueRunStart a t c ≤ l'.castSucc → l'.succ ≤ l.castSucc →
+      (κ (-R₀) - κ R₀) / (2 * δ) + ε / δ ≤
+        s + (D.glueShift a t c l'.castSucc + D.glueShift a t c l'.succ) / 2)
+    (hright : ∀ l' : Fin D.length, l.succ ≤ l'.castSucc → l'.succ ≤ D.glueRunEnd a t c →
+      s + (D.glueShift a t c l'.castSucc + D.glueShift a t c l'.succ) / 2 ≤
+        (κ (-R₀) - κ R₀) / (2 * δ) - ε / δ) :
+    D.glueWeight a t κ ε c =ᶠ[𝓝 s] fun s ↦
+      smoothedMin ε (κ (s + D.glueShift a t c l.castSucc)) (κ (s + D.glueShift a t c l.succ)) := by
+  have hl := Fin.castSucc_le_succ l
+  have hshift₀ := glueRunShift_sub_glueRunStart hl₁ (hl.trans hl₂)
+  have hshift₁ := glueRunShift_sub_glueRunStart (hl₁.trans hl) hl₂
+  rw [Fin.le_def, Fin.val_castSucc] at hl₁
+  rw [Fin.le_def, Fin.val_succ] at hl₂
+  rw [Fin.val_castSucc] at hshift₀
+  rw [Fin.val_succ, show (l : ℕ) + 1 - D.glueRunStart a t c =
+    (l : ℕ) - D.glueRunStart a t c + 1 by omega] at hshift₁
+  have hev := eventually_neg_comp_add_glueRunShift_le (p := (l : ℕ) - D.glueRunStart a t c)
+    (q := (l : ℕ) - D.glueRunStart a t c + 1) hδ hε hκ hκδ hbot htop hR (by omega)
+    (fun l' hl₁' hl ↦ hleft l' hl₁' (by rw [Fin.le_def, Fin.val_succ, Fin.val_castSucc]; omega))
+    (fun l' hl hl₂' ↦ hright l' (by rw [Fin.le_def, Fin.val_castSucc, Fin.val_succ]; omega) hl₂')
+  have h := smoothedMaxChain_eventuallyEq_smoothedMax_of_lt hε (by omega) hev
+  rw [glueWeight_def]
+  filter_upwards [h] with s' hs'
+  rw [hs', hshift₀, hshift₁, smoothedMin_def]
 
 /-- **The derivative of the glued weight off the middles of the necks.** Under the hypotheses of
 `TrajectoryDomain.glueWeight_eventuallyEq_comp_add_glueShift`, the derivative of the glued weight
@@ -407,7 +480,8 @@ theorem deriv_glueWeight_eq_deriv_comp_add_glueShift (hδ : 0 < δ) (hε : 0 < �
   rw [(glueWeight_eventuallyEq_comp_add_glueShift hδ hε hκ hκδ hbot htop hR hi₁ hi₂ hleft
     hright).deriv_eq, deriv_comp_add_const]
 
-/-- **The slope of the glued weight on the side of a neck towards its first cylinder.** Under the
+/-- **The slope `δ` of the glued weight on the right of the core of a cylinder**: on the side of
+the next neck towards its first cylinder, or on the positive end for the last cylinder. Under the
 hypotheses of `TrajectoryDomain.glueWeight_eventuallyEq_comp_add_glueShift`, if moreover
 `R₀ ≤ s + c_i`, the derivative of the glued weight at `s` is `δ`. -/
 theorem deriv_glueWeight_eq_of_le_add_glueShift (hδ : 0 < δ) (hε : 0 < ε)
@@ -429,8 +503,9 @@ theorem deriv_glueWeight_eq_of_le_add_glueShift (hδ : 0 < δ) (hε : 0 < ε)
     hright]
   exact htop _ hs
 
-/-- **The slope of the glued weight on the side of a neck towards its second cylinder.** Under
-the hypotheses of `TrajectoryDomain.glueWeight_eventuallyEq_comp_add_glueShift`, if moreover
+/-- **The slope `-δ` of the glued weight on the left of the core of a cylinder**: on the side
+of the previous neck towards its second cylinder, or on the negative end for the first cylinder.
+Under the hypotheses of `TrajectoryDomain.glueWeight_eventuallyEq_comp_add_glueShift`, if moreover
 `s + c_i ≤ -R₀`, the derivative of the glued weight at `s` is `-δ`. -/
 theorem deriv_glueWeight_eq_neg_of_add_glueShift_le (hδ : 0 < δ) (hε : 0 < ε)
     (hκ : Differentiable ℝ κ) (hκδ : ∀ s, |deriv κ s| ≤ δ) (hbot : ∀ s ≤ -R₀, deriv κ s = -δ)
