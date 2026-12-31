@@ -15,6 +15,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import TauCeti.Geometry.Manifold.ModelTransport.Finrank
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 public import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
@@ -109,6 +110,10 @@ the choice does not matter.
   `h'` and `h` and `SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph` of the restriction
   of `φ` to the manifold boundaries and of `ψ`
   (`TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph_restrictModelWithCornersBoundary_apply`).
+* `isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`: in the namespace
+  `TauCeti.IsManifoldBoundaryPair`, for actions of a monoid on `Y'` and `Y` that `φ`
+  intertwines, the pair-to-pair transport is a morphism of equivariant sheaves, by
+  `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom`.
 
 ## References
 
@@ -1235,6 +1240,45 @@ theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality
 
 end Homeomorph
 
+section Equivariant
+
+/-! ### Equivariance of the transport between manifolds with boundary -/
+
+variable {X' : Type w} [TopologicalSpace X'] {Y' B' : Set X'} [T2Space Y']
+
+/-- **The transport between manifolds with boundary is equivariant.** Let `(Y', B')` and `(Y, B)`
+be Hausdorff manifolds with boundary of the same dimension `n`, let a monoid `G` act on `Y'`
+through `σ` and on `Y` through `ρ`, and let `φ : Y' ≃ₜ Y` be a homeomorphism that intertwines the
+two actions. The transport `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`
+of `φ`, read in the orientation sheaves for the charts `h'.chartedSpace` and `h.chartedSpace`
+through `orientationSheaf_def`, is a morphism of equivariant sheaves: from the pushforward along
+`φ` of the equivariant structure of the orientation sheaf of `Y'` for `σ` to that of `Y` for `ρ`.
+This is `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom` for those
+charts. -/
+theorem isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) {G : Type*}
+    [Monoid G] (σ : G →* (Y' ≃ₜ Y')) (ρ : G →* (Y ≃ₜ Y)) (φ : Y' ≃ₜ Y)
+    (hφ : ∀ g x, φ (σ g x) = ρ g (φ x)) :
+    letI := h'.chartedSpace
+    letI := h.chartedSpace
+    EquivariantStructure.IsHom
+      ((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+        σ).pushforward (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom hφ)
+      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) ρ)
+      ((TopCat.Sheaf.pushforward _
+          (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).map
+          (eqToHom (h'.orientationSheaf_def k).symm) ≫
+        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom ≫
+        eqToHom (h.orientationSheaf_def k)) := by
+  rw [orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
+    eqToHom_refl, Category.comp_id, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id,
+    Category.id_comp]
+  let := h'.chartedSpace
+  let := h.chartedSpace
+  exact isHom_orientationSheafPushforwardIsoOfHomeomorph_hom k _ _ _ _ _ hφ
+
+end Equivariant
 
 end TauCeti.IsManifoldBoundaryPair
 
