@@ -185,11 +185,12 @@ theorem orbitCycleDegree_ulift (w : circle.orientation ⊤) :
 /-- **The degree of the orbit cycle of the standard generator.** In every universe, the orbit
 cycle of the standard generator `PLCell.circleOrientation` of the model circle has degree `-1`:
 its class in `H₁(ULift Circle; ULift ℤ)` is minus the generator that
-`Circle.uliftSingularHomologyOneIso` fixes. By `orbitCycleDegree_ulift` it suffices to work in
-universe `0`, where this is `liftCycles_orbitCycle_one_circleOrientation`, carried from `Circle`
-to `ULift Circle` along `Homeomorph.ulift`
-(`Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`). -/
+`Circle.uliftSingularHomologyOneIso` fixes. -/
+@[simp]
 theorem orbitCycleDegree_circleOrientation : orbitCycleDegree.{u} circleOrientation = -1 := by
+  -- By `orbitCycleDegree_ulift` it suffices to work in universe `0`, where this is
+  -- `liftCycles_orbitCycle_one_circleOrientation`, carried from `Circle` to `ULift Circle` along
+  -- `Homeomorph.ulift` (`Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`).
   rw [orbitCycleDegree_ulift]
   set e : TopCat.of (ULift.{0} Circle) ≅ TopCat.of Circle := TopCat.isoOfHomeo Homeomorph.ulift
   have key : (Circle.uliftSingularHomologyOneIso.{0}
