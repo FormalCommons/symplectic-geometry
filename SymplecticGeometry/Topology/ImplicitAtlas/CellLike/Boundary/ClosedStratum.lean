@@ -30,6 +30,9 @@ regular locus `X_I^reg` of `𝒜` consist of the same points of `T I`: a point o
 * `boundaryRegStratumIioHomeomorph I s`: the same for the boundaries `σ'.regStratumIio I s` and
   `σ.regStratumIio I s` of the closed strata, the restriction of `boundaryRegStratumIicHomeomorph`
   (`inclusion_boundaryRegStratumIioHomeomorph`);
+* `ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`: followed by the inclusion of `Y_I^s` in
+  `X_I^reg`, the homeomorphism is the inclusion of the closed stratum of `s` of the boundary
+  stratification followed by `regLocusBoundaryAtlasInclusion I`, as a square in `TopCat`;
 * `inclusion_boundaryRegStratumIicHomeomorph`: for `s ≤ t` in `∂S`, the homeomorphisms commute
   with the inclusions of the closed strata of `s` in those of `t`, also as a square in `TopCat`
   (`ofHom_inclusion_comp_boundaryRegStratumIicHomeomorph`);
@@ -41,6 +44,9 @@ regular locus `X_I^reg` of `𝒜` consist of the same points of `T I`: a point o
   manifolds with boundary of dimension `dim s + m_I`, but each has charts of its own, so it is
   the transport between two such pairs, in the namespace `TauCeti.IsManifoldBoundaryPair`,
   `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`.
+* `boundaryOrientationSheafPullbackIso I k s`: the same comparison through the inverse image
+  along `boundaryRegStratumIicHomeomorph I s`, the transpose of the inverse of
+  `boundaryRegStratumIicOrientationSheafIso I k s` under the pullback-pushforward adjunction.
 * `isHom_boundaryRegStratumIicOrientationSheafIso_hom`: that isomorphism, read in the orientation
   sheaves for the charts of the closed strata, is a morphism of `Γ_I`-equivariant sheaves, by
   `isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` in the namespace
@@ -215,6 +221,22 @@ theorem ofHom_inclusion_comp_boundaryRegStratumIicHomeomorph {s t : bdS} (hst : 
           (I := I) (Subtype.coe_le_coe.2 hst))) :=
   congrArg TopCat.ofHom (σ.inclusion_comp_boundaryRegStratumIicHomeomorph I hst).symm
 
+open _root_.CategoryTheory in
+/-- `boundaryRegStratumIicHomeomorph` is compatible with the inclusions into the regular loci, as
+a commutative square in `TopCat`: the inclusion of the closed stratum of `s` of the boundary
+stratification in the regular locus of the boundary atlas, followed by
+`regLocusBoundaryAtlasInclusion I`, is `boundaryRegStratumIicHomeomorph I s` followed by the
+inclusion of `Y_I^s` in `X_I^reg`. -/
+theorem ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion (s : bdS) :
+    TopCat.ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic I s)) ≫
+        TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) =
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.boundaryRegStratumIicHomeomorph I s)).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)) := by
+  ext y
+  simp only [TopCat.hom_comp, ContinuousMap.comp_apply, TopCat.hom_ofHom, TopCat.isoOfHomeo_hom]
+  exact congrArg Subtype.val (σ.coe_boundaryRegStratumIicHomeomorph_apply I s y).symm
+
 /-- **The boundaries of the closed strata of the boundary stratification.** For a boundary face
 `s ∈ ∂S`, the boundary of the closed stratum of `s` of the regular locus at `I` of the boundary
 stratification is homeomorphic to the boundary `∂Y_I^s` of the closed stratum of `σ`: both
@@ -344,6 +366,38 @@ theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
   open IsManifoldBoundaryPair in
   exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
     k _ _ _ _ _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
+
+/-- **The orientation sheaves of the closed strata of the boundary stratification, by inverse
+image.** For a boundary face `s` and `φ = boundaryRegStratumIicHomeomorph I s`, the inverse image
+along `φ` of the orientation sheaf of `Y_I^s` is isomorphic to the orientation sheaf of the closed
+stratum of `s` of the boundary stratification: the transpose, under the adjunction `φ^* ⊣ φ_*`, of
+the inverse of `boundaryRegStratumIicOrientationSheafIso I k s`
+(`boundaryOrientationSheafPullbackIso_hom`). The transpose is an isomorphism because `φ_*` is
+fully faithful for a homeomorphism `φ`, so that the counit of the adjunction is one. -/
+def boundaryOrientationSheafPullbackIso :
+    (TopCat.Sheaf.pullback (ModuleCat.{u} k)
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.boundaryRegStratumIicHomeomorph I s)).hom).obj
+        ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) ≅
+      (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
+  have : IsIso (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k)
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.boundaryRegStratumIicHomeomorph I s)).hom).homEquiv _ _).symm
+      (σ.boundaryRegStratumIicOrientationSheafIso I k s).inv) := by
+    rw [Adjunction.homEquiv_counit]
+    infer_instance
+  asIso (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k)
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.boundaryRegStratumIicHomeomorph I s)).hom).homEquiv _ _).symm
+      (σ.boundaryRegStratumIicOrientationSheafIso I k s).inv)
+
+theorem boundaryOrientationSheafPullbackIso_hom :
+    (σ.boundaryOrientationSheafPullbackIso I k s).hom =
+      ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k)
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.boundaryRegStratumIicHomeomorph I s)).hom).homEquiv _ _).symm
+        (σ.boundaryRegStratumIicOrientationSheafIso I k s).inv :=
+  (rfl)
 
 end OrientationSheaf
 
