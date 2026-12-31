@@ -104,8 +104,7 @@ the square `ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion`, and `ψ^*` 
 `regStratumBoundaryMap` of `I` (`regStratumSliceFootprintOrientationSheafMap_def`). -/
 def regStratumSliceFootprintOrientationSheafMap {I J : Finset A} (h : I ⊆ J) {s t : S}
     (hst : s < t) (hdim : dim t = dim s + 1) :
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+    (sheafCompose _ 𝕆[k, E] I J).obj
         ((Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).obj
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
@@ -114,14 +113,12 @@ def regStratumSliceFootprintOrientationSheafMap {I J : Finset A} (h : I ⊆ J) {
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).obj
         ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) :=
-  (sheafCompose _ (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+  (sheafCompose _ 𝕆[k, E] I J).map
       ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
         (ofHom_preimageValInclusionOfSubset_comp_subtypeVal
           (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hst.le)
           (𝒜.regLocusSlice h))).inv.app _) ≫
-    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
       (ofHom (σ.regStratumIicSliceInclusionOfLE h hst.le))).inv.app _ ≫
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumIicSliceInclusionOfLE h hst.le))).map
       (σ.regStratumSliceNormalOrientationIso k h t).hom ≫
@@ -138,14 +135,12 @@ the identification of the square of footprint maps and `ψ^*` of the boundary ma
 theorem regStratumSliceFootprintOrientationSheafMap_def {I J : Finset A} (h : I ⊆ J) {s t : S}
     (hst : s < t) (hdim : dim t = dim s + 1) :
     σ.regStratumSliceFootprintOrientationSheafMap k h hst hdim =
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
             (ofHom_preimageValInclusionOfSubset_comp_subtypeVal
               (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hst.le)
               (𝒜.regLocusSlice h))).inv.app _) ≫
-        (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (ofHom (σ.regStratumIicSliceInclusionOfLE h hst.le))).inv.app _ ≫
         (Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (σ.regStratumIicSliceInclusionOfLE h hst.le))).map
@@ -166,8 +161,7 @@ the slice comparison `regStratumSliceNormalOrientationIso` of `D`
 (`regStratumSliceBoundaryOrientationSheafMap_def`). -/
 def regStratumSliceBoundaryOrientationSheafMap {I J : Finset A} (h : I ⊆ J) {s t : S}
     (hst : s < t) (hdim : dim t = dim s + 1) :
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+    (sheafCompose _ 𝕆[k, E] I J).obj
         ((Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).obj
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
@@ -176,8 +170,7 @@ def regStratumSliceBoundaryOrientationSheafMap {I J : Finset A} (h : I ⊆ J) {s
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).obj
         ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) :=
-  (sheafCompose _ (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+  (sheafCompose _ 𝕆[k, E] I J).map
       ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
         (σ.regStratumBoundaryMap J k hst hdim)) ≫
@@ -188,8 +181,7 @@ def regStratumSliceBoundaryOrientationSheafMap {I J : Finset A} (h : I ⊆ J) {s
 theorem regStratumSliceBoundaryOrientationSheafMap_def {I J : Finset A} (h : I ⊆ J) {s t : S}
     (hst : s < t) (hdim : dim t = dim s + 1) :
     σ.regStratumSliceBoundaryOrientationSheafMap k h hst hdim =
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
             (σ.regStratumBoundaryMap J k hst hdim)) ≫
@@ -236,14 +228,12 @@ private theorem regStratumSliceFootprintOrientationSheafMap_eq_comp {I J : Finse
     {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
     letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
     σ.regStratumSliceFootprintOrientationSheafMap k h hst hdim =
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
             (ofHom_preimageValInclusionOfSubset_comp_subtypeVal
               (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hst.le)
               (𝒜.regLocusSlice h))).inv.app _) ≫
-        (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (ofHom (σ.regStratumIicSliceInclusionOfLE h hst.le))).inv.app _ ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
           (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion h
@@ -308,14 +298,12 @@ private theorem regStratumSliceBoundaryOrientationSheafMap_eq_comp {I J : Finset
     {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
     letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
     σ.regStratumSliceBoundaryOrientationSheafMap k h hst hdim =
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
             (ofHom_preimageValInclusionOfSubset_comp_subtypeVal
               (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hst.le)
               (𝒜.regLocusSlice h))).inv.app _) ≫
-        (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (ofHom (σ.regStratumIicSliceInclusionOfLE h hst.le))).inv.app _ ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
           (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion h
