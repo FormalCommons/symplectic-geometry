@@ -408,6 +408,7 @@ flag totals of `φ`, the change of truncation degree from `N` to `N'` and the id
 flag total of the pushed-forward diagram with the pushforward of the flag total, is the component
 of `φ` at `m` followed by the pushforward of the inclusion of `m` into the flag total of `D`
 formed at `N'`. -/
+@[reassoc]
 theorem intervalDiagramTotalVertexι_comp_totalMap_truncIso_pushforwardIso_hom
     [Finite S] (N' : ℤ) [∀ I K, (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N]
     [∀ I K, (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N']
@@ -551,6 +552,7 @@ the inclusion of a vertex `m` into the flag total of `D'`, followed by the map o
 `φ` and the identification of the flag total of the pulled-back diagram with the pullback of the
 flag total, is the component of `φ` at `m` followed by the pullback of the inclusion of `m` into
 the flag total of `D`. -/
+@[reassoc]
 theorem intervalDiagramTotalVertexι_comp_totalMap_pullbackIso_hom
     {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)} (φ : D' ⟶ D ⋙ pullback f)
     (m : S) :
