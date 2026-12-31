@@ -84,11 +84,6 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   and with the exchange of two twists
   (`CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`).
 
-## Notation
-
-* `𝕆[k, E] I J`, scoped in `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`: the twist
-  `Hom(k ⊗ o(E_(J∖I)), -)`.
-
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -105,17 +100,6 @@ open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Not
 universe u
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
-
-/-- `𝕆[k, E] I J` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
-the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. The slice comparisons of the
-cell-like stratifications twist by it. -/
--- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
--- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
--- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
--- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
-scoped notation3:max "𝕆[" k ", " E "] " I:max J:max =>
-  ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
-    ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))
 
 section Slice
 
@@ -273,8 +257,7 @@ followed by the inverse of the identification
 `C_IJ ∩ Y_J^s` with the pullback of that of `Y_I^s` along the local homeomorphism `ψ`
 (`isLocalHomeomorph_regLocusSliceInterFootprint`). -/
 def regStratumSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) (s : S) :
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+    (sheafCompose _ 𝕆[k, E] I J).obj
         ((Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).obj
           ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf k)) ≅
@@ -284,8 +267,7 @@ def regStratumSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) (s : S) :
   letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
   letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
   letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-  (sheafCompose _ (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+  (sheafCompose _ 𝕆[k, E] I J).mapIso
       ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).mapIso
         (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k))) ≪≫
@@ -305,8 +287,7 @@ theorem regStratumSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) (
       letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
       letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+      (sheafCompose _ 𝕆[k, E] I J).mapIso
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).mapIso
             (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k))) ≪≫
@@ -331,8 +312,7 @@ theorem regStratumSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J) (
       letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
       letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
             (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k))) ≫
@@ -535,8 +515,7 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
             (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ⟶
       (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) :
     letI := 𝒜.regLocusChartedSpace I
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))).map
+    (sheafCompose _ 𝕆[k, E] I I).map
         ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] L)))
             (ofHom (ContinuousMap.subtypeVal
               (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))).inv.app _ ≫

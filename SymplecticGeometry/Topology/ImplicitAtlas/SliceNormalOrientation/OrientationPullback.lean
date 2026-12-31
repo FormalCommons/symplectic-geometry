@@ -129,12 +129,10 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
         (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regLocusSliceFootprint h))).map
         (𝒜'.regLocusOrientationPullbackIso 𝒜 k hI hφI).hom =
-    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (ofHom g)).hom.app
         (𝒜.regLocusSliceOrientationSheaf k h) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := ofHom g) (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
             (h := ofHom (ContinuousMap.subtypeVal (𝒜'.regLocusSlice h)) ≫ ofHom φJ)
@@ -246,12 +244,10 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
             (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) ≫
         (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regLocusSliceFootprint h))).map
           (𝒜'.regLocusOrientationPullbackIso 𝒜 k hI hφI).hom =
-      (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (ofHom gC)).hom.app
           (𝒜.regLocusSliceOrientationSheaf k h) ≫
-        (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) hi).hom.app
               (orientationSheaf k (𝒜.regLocus J)
                 (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))) ≫
@@ -270,14 +266,12 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
         (𝒜.regZeroSetOrientationSheaf k I) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
         (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hI hψI hφI).hom =
-    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (ofHom gW)).hom.app
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
           (𝒜.regZeroSetOrientationSheaf k J)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
         ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hw.symm).hom.app
             (𝒜.regZeroSetOrientationSheaf k J) ≫
           (Sheaf.pullback (ModuleCat.{w} k)
