@@ -41,7 +41,7 @@ homeomorphism. This file transports the orientation sheaf relative to the bounda
   `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`.
 
 The components lemma and the functoriality are those of
-`TauCeti.localHomologySheafPushforwardIso`, read through `orientationRelBoundarySheaf_def`. The
+`TauCeti.localHomologySheafPushforwardIso`. The
 naturality is checked on the stalks at the interior points of `N`
 (`SymplecticGeometry.orientationSheaf_hom_ext`), read in local homology: there both sides send
 the germ at `y` of a section to the image under the map of `φ` of its component at `φ⁻¹(y)`.
@@ -79,46 +79,34 @@ def orientationRelBoundarySheafPushforwardIso (φ : C(M, N)) (hφ : IsHomeomorph
       orientationRelBoundarySheaf k N hf :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
-  (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ)).mapIso
-      (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
-    TauCeti.localHomologySheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E)
-      (orientationRelBoundaryKSheaf_obj k M hf) (orientationRelBoundaryKSheaf_obj k N hf) ≪≫
-    eqToIso (orientationRelBoundarySheaf_def k N hf).symm
+  TauCeti.localHomologySheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E)
+    (orientationRelBoundaryKSheaf_obj k M hf) (orientationRelBoundaryKSheaf_obj k N hf)
 
-/-- The isomorphism `orientationRelBoundarySheafPushforwardIso` writes the relative orientation
-sheaves as the sheaves of their K-sheaves (`orientationRelBoundarySheaf_def`), whose K-presheaves
-are the local homology K-presheaves in the dimension of `E`
-(`orientationRelBoundaryKSheaf_obj`), and applies to them the transport
-`TauCeti.localHomologySheafPushforwardIso` of sheaves of local homology K-sheaves. -/
+/-- The isomorphism `orientationRelBoundarySheafPushforwardIso` is the transport
+`TauCeti.localHomologySheafPushforwardIso` of sheaves of local homology K-sheaves, for the
+K-sheaves whose sheaves the relative orientation sheaves are (`orientationRelBoundarySheaf_def`),
+which are the local homology K-presheaves in the dimension of `E`
+(`orientationRelBoundaryKSheaf_obj`). -/
 theorem orientationRelBoundarySheafPushforwardIso_def (φ : C(M, N)) (hφ : IsHomeomorph φ) :
     orientationRelBoundarySheafPushforwardIso k hf φ hφ =
       haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
       haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
-      (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ)).mapIso
-          (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
-        TauCeti.localHomologySheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E)
-          (orientationRelBoundaryKSheaf_obj k M hf) (orientationRelBoundaryKSheaf_obj k N hf) ≪≫
-        eqToIso (orientationRelBoundarySheaf_def k N hf).symm :=
+      TauCeti.localHomologySheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E)
+        (orientationRelBoundaryKSheaf_obj k M hf) (orientationRelBoundaryKSheaf_obj k N hf) :=
   (rfl)
 
 /-- For a homeomorphism `φ : M → N` of Hausdorff spaces charted on the half-space
 `{x | 0 ≤ f x}`, `f ≠ 0`, an open `U ⊆ N`, a compact `K ⊆ U` and a compact `L ⊆ φ⁻¹(U)` that
 contains `φ⁻¹(K)`, the isomorphism `orientationRelBoundarySheafPushforwardIso` followed by the
 component at `K` is the component at `L` followed by the map `Hₙ(M, M ∖ L; k) → Hₙ(N, N ∖ K; k)`
-of `φ`, `n = dim E`. The components are read in `orientationRelBoundaryKSheaf` through
-`orientationRelBoundarySheaf_def`. -/
+of `φ`, `n = dim E`. The components are those of `orientationRelBoundaryKSheaf`. -/
 @[reassoc]
 theorem orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict (φ : C(M, N))
     (hφ : IsHomeomorph φ) (U : Opens N) (K : Compacts N) (hK : (K : Set N) ⊆ U) (L : Compacts M)
     (hL : (L : Set M) ⊆ (Opens.map (TopCat.ofHom φ)).obj U) (hKL : φ ⁻¹' K ⊆ L) :
     (orientationRelBoundarySheafPushforwardIso k hf φ hφ).hom.hom.app (Opposite.op U) ≫
-        eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
-          (orientationRelBoundarySheaf_def k N hf)) ≫
         (orientationRelBoundaryKSheaf k N hf).obj.kRestrict U K hK =
-      eqToHom (congrArg
-          (fun F ↦ F.presheaf.obj (Opposite.op ((Opens.map (TopCat.ofHom φ)).obj U)))
-          (orientationRelBoundarySheaf_def k M hf)) ≫
-        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
+      (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
           ((Opens.map (TopCat.ofHom φ)).obj U) L hL ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) φ hKL (Module.finrank ℝ E) := by
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
@@ -126,22 +114,11 @@ theorem orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict (φ : C(M, N
   have h := TauCeti.localHomologySheafPushforwardIso_hom_app_kRestrict (ModuleCat.of k k) φ hφ
     (Module.finrank ℝ E) (orientationRelBoundaryKSheaf_obj k M hf)
     (orientationRelBoundaryKSheaf_obj k N hf) U K hK L hL hKL
-  rw [orientationRelBoundarySheafPushforwardIso_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
-    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, eqToHom_map,
-    ObjectProperty.eqToHom_hom, eqToHom_app, Category.assoc]
-  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
-    TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
-    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp] at h
   -- `erw`: the `eqToHom`s of `orientationRelBoundaryKSheaf_obj` are identities, between objects
   -- that agree only by unfolding `orientationRelBoundaryKSheaf`
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id] at h
-  refine (eqToHom_comp_iff _ _ _).2 ?_
-  -- `erw`: the `eqToHom`s of `orientationRelBoundarySheaf_def` and of
-  -- `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` compose to identities, between objects that
-  -- agree only by unfolding `orientationRelBoundarySheaf`
-  erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  exact h.trans ((eqToHom_trans_assoc _ _ _).trans (Category.id_comp _)).symm
+  rw [orientationRelBoundarySheafPushforwardIso_def]
+  exact h
 
 /-- **`orientationRelBoundarySheafPushforwardIso` respects composition.** For homeomorphisms
 `φ : M → N`, `ψ : N → P` and `a : M → P` of Hausdorff spaces charted on the half-space
@@ -159,23 +136,11 @@ theorem orientationRelBoundarySheafPushforwardIso_hom_comp {P : Type w} [Topolog
         (TopCat.Sheaf.pushforward _ (TopCat.ofHom ψ)).map
           (orientationRelBoundarySheafPushforwardIso k hf φ hφ).hom ≫
         (orientationRelBoundarySheafPushforwardIso k hf ψ hψ).hom := by
-  obtain rfl : a = ψ.comp φ := congrArg TopCat.Hom.hom e.symm
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} P
-  simp only [orientationRelBoundarySheafPushforwardIso_def, Iso.trans_hom, Functor.mapIso_hom,
-    eqToIso.hom, Functor.map_comp, eqToHom_map, Category.assoc]
-  rw [TauCeti.localHomologySheafPushforwardIso_hom_comp _ φ hφ ψ hψ (ψ.comp φ) ha e _
-    (orientationRelBoundaryKSheaf_obj k M hf) (orientationRelBoundaryKSheaf_obj k N hf)
-    (orientationRelBoundaryKSheaf_obj k P hf)]
-  -- `erw`: the `eqToHom`s are between the pushforward along `ψ.comp φ` and the iterated
-  -- pushforward, which are equal by definition
-  erw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app,
-    eqToHom_refl, eqToHom_refl, Category.id_comp, Category.id_comp]
-  simp only [eqToHom_trans_assoc]
-  -- the remaining `eqToHom` in the middle is an identity, between objects that agree only by
-  -- unfolding the pushforward along `ψ`
-  exact whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ (Category.id_comp _).symm))
+  simp only [orientationRelBoundarySheafPushforwardIso_def]
+  exact TauCeti.localHomologySheafPushforwardIso_hom_comp _ φ hφ ψ hψ a ha e _ _ _ _
 
 /-- **`orientationRelBoundarySheafPushforwardIso` respects the identity.** The isomorphism for the
 identity of `M` is the identity. -/
@@ -185,11 +150,9 @@ theorem orientationRelBoundarySheafPushforwardIso_hom_id
     (hid : IsHomeomorph (ContinuousMap.id M)) :
     (orientationRelBoundarySheafPushforwardIso k hf (ContinuousMap.id M) hid).hom = 𝟙 _ := by
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  simp only [orientationRelBoundarySheafPushforwardIso_def, Iso.trans_hom, Functor.mapIso_hom,
-    eqToIso.hom, eqToHom_map, TauCeti.localHomologySheafPushforwardIso_hom_id]
-  -- the two `eqToHom`s compose to an identity, between the pushforward along the identity of the
-  -- relative orientation sheaf and that sheaf, which agree by definition
-  exact (whisker_eq _ (Category.id_comp _)).trans ((eqToHom_trans _ _).trans (eqToHom_refl _ _))
+  rw [orientationRelBoundarySheafPushforwardIso_def]
+  exact TauCeti.localHomologySheafPushforwardIso_hom_id (ModuleCat.of k k) hid _
+    (orientationRelBoundaryKSheaf_obj k M hf)
 
 /-- **Naturality of `orientationRelBoundarySheafToOrientationSheaf` for transport along a
 homeomorphism.** For a homeomorphism `φ : M → N` of Hausdorff spaces charted on the half-space

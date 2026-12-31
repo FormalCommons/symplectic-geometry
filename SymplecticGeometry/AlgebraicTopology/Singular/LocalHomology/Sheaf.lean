@@ -34,6 +34,8 @@ charted on a half-space. Their transports along homeomorphisms,
 
 ## Main results
 
+* `TauCeti.localHomologySheafPushforwardIso_hom_app`: the map of germs along a compact `K ⊆ Y` is
+  the map `Hₖ(X, X ∖ f⁻¹(K)) → Hₖ(Y, Y ∖ K)` of `f`.
 * `TauCeti.localHomologySheafPushforwardIso_hom_app_kRestrict`: on components at compact sets,
   the transported section has at a compact `K ⊆ Y` the image under the map
   `Hₖ(X, X ∖ L) → Hₖ(Y, Y ∖ K)` of `f` of the component of the section at any compact `L` that
@@ -93,10 +95,8 @@ theorem localHomologySheafPushforwardIso_def (f : C(X, Y)) (hf : IsHomeomorph f)
 
 /-- For an open `U ⊆ Y`, a compact `K ⊆ U` and a compact `L ⊆ f⁻¹(U)` that contains `f⁻¹(K)`,
 the isomorphism `localHomologySheafPushforwardIso` followed by the component at `K` is the
-component at `L` followed by the map `Hₖ(X, X ∖ L) → Hₖ(Y, Y ∖ K)` of `f`. The sections of the
-sheaves of `F` and of `G` are read as in
-`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict`, and the
-values of `F` and `G` as local homology through `hF` and `hG`. -/
+component at `L` followed by the map `Hₖ(X, X ∖ L) → Hₖ(Y, Y ∖ K)` of `f`, with the values of `F`
+and `G` read as local homology through `hF` and `hG`. -/
 theorem localHomologySheafPushforwardIso_hom_app_kRestrict (f : C(X, Y)) (hf : IsHomeomorph f)
     (k : ℕ) {F : TopCat.KSheaf (ModuleCat.{w} Λ) (TopCat.of X)}
     (hF : F.obj = localHomologyKPresheaf R X k) {G : TopCat.KSheaf (ModuleCat.{w} Λ) (TopCat.of Y)}
@@ -104,19 +104,21 @@ theorem localHomologySheafPushforwardIso_hom_app_kRestrict (f : C(X, Y)) (hf : I
     (hK : (K : Set Y) ⊆ U) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map (TopCat.ofHom f)).obj U) (hKL : f ⁻¹' K ⊆ L) :
     (localHomologySheafPushforwardIso R f hf k hF hG).hom.hom.app (Opposite.op U) ≫
-        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _ G U) ≫ G.obj.kRestrict U K hK =
-      eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom f)
-          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of X)).inverse.obj F) U) ≫
-        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _ F
-          ((Opens.map (TopCat.ofHom f)).obj U)) ≫
-        F.obj.kRestrict ((Opens.map (TopCat.ofHom f)).obj U) L hL ≫
+        G.obj.kRestrict U K hK =
+      F.obj.kRestrict ((Opens.map (TopCat.ofHom f)).obj U) L hL ≫
         eqToHom (congrArg (fun P ↦ P.obj (Opposite.op L)) hF) ≫
         localHomologyMap R f hKL k ≫
         eqToHom (congrArg (fun P ↦ P.obj (Opposite.op K)) hG).symm := by
-  rw [localHomologySheafPushforwardIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
-    TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict
-      (TopCat.ofHom f) hf.isProperMap _ U K hK L hL hKL]
-  refine whisker_eq _ (whisker_eq _ (whisker_eq _ ?_))
+  have h := TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict
+    (TopCat.ofHom f) hf.isProperMap (localHomologyKSheafPushforwardIso R f hf k hF hG).hom U K hK
+    L hL hKL
+  -- the `eqToHom`s of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` and
+  -- `TopCat.Sheaf.pushforward_obj_obj_obj` are identities
+  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp] at h
+  rw [localHomologySheafPushforwardIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, h]
+  refine whisker_eq _ ?_
   rw [localHomologyKSheafPushforwardIso_hom_hom]
   obtain ⟨F, hF'⟩ := F
   obtain ⟨G, hG'⟩ := G
@@ -130,6 +132,51 @@ theorem localHomologySheafPushforwardIso_hom_app_kRestrict (f : C(X, Y)) (hf : I
   -- homology restriction only by unfolding the pushforward
   erw [localHomologyKPresheafPushforwardIso_hom_app, localHomologyKPresheaf_map]
   exact localHomologyRestriction_comp_localHomologyMap _ f _ _ _
+
+/-- At a compact set `K ⊆ Y`, the map of germs along `K` that `localHomologySheafPushforwardIso`
+induces is the map `Hₖ(X, X ∖ f⁻¹K) → Hₖ(Y, Y ∖ K)` that the homeomorphism `f` induces, read
+through Tau Ceti's comparison of germs of a pushforward
+(`TopCat.Presheaf.toKPresheafPushforwardIso`), through the counits of the equivalences of
+sheaves and K-sheaves on `X` and on `Y`, and through `hF` and `hG`. -/
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
+theorem localHomologySheafPushforwardIso_hom_app (f : C(X, Y)) (hf : IsHomeomorph f) (k : ℕ)
+    {F : TopCat.KSheaf (ModuleCat.{w} Λ) (TopCat.of X)} (hF : F.obj = localHomologyKPresheaf R X k)
+    {G : TopCat.KSheaf (ModuleCat.{w} Λ) (TopCat.of Y)}
+    (hG : G.obj = localHomologyKPresheaf R Y k) (K : Compacts (TopCat.of Y)) :
+    TopCat.Presheaf.toKPresheafFunctorMapApp
+        (localHomologySheafPushforwardIso R f hf k hF hG).hom.hom K =
+      (TopCat.Presheaf.toKPresheafPushforwardIso _ hf.isProperMap
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of X)).inverse.obj F).obj).hom.app
+          (Opposite.op K) ≫
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of X)).counitIso.hom.app F).hom.app
+          (Opposite.op (Compacts.properPreimage hf.isProperMap K)) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (Compacts.properPreimage hf.isProperMap K)))
+          hF) ≫
+        eqToHom (localHomologyKPresheaf_obj R X k
+          (Opposite.op (Compacts.properPreimage hf.isProperMap K))) ≫
+        localHomologyMap R f (S := f ⁻¹' (K : Set Y)) subset_rfl k ≫
+        eqToHom (localHomologyKPresheaf_obj R Y k (Opposite.op K)).symm ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op K)) hG).symm ≫
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of Y)).counitIso.inv.app G).hom.app
+          (Opposite.op K) := by
+  rw [← TopCat.Presheaf.toKPresheafFunctorMap_app _ (Opposite.op K),
+    ← TopCat.sheafEquivKSheaf_functor_map_hom, localHomologySheafPushforwardIso_def, Iso.trans_hom,
+    Functor.map_comp, Iso.app_hom,
+    TopCat.Sheaf.sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app,
+    Functor.mapIso_hom, Equivalence.fun_inv_map]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc,
+    ObjectProperty.FullSubcategory.comp_hom, localHomologyKSheafPushforwardIso_hom_hom,
+    TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_hom]
+  -- `erw`: these compositions are of the natural transformations underlying morphisms of
+  -- K-sheaves, which `rw` does not see as compositions in the functor category
+  erw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
+    TopCat.KSheaf.pushforward_map_hom_app, NatTrans.comp_app, NatTrans.comp_app]
+  simp only [eqToHom_app]
+  erw [localHomologyKPresheafPushforwardIso_hom_app]
+  -- the two sides differ only in how `TopCat.ofHom f` and the inverse of the counit are written,
+  -- and in the proofs of the equalities in `eqToHom`
+  rfl
 
 /-- **`localHomologySheafPushforwardIso` respects composition.** For homeomorphisms `f : X → Y`,
 `g : Y → Z` and `a : X → Z` with `a = g ∘ f`, the isomorphism for `a` is the identification

@@ -85,7 +85,7 @@ of a section over `U ⊇ K` is the image under the map of `f` of its component o
 `TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward along `a` with the iterated one, then the
 pushforward along `g` of the one for `f`, then the one for `g`, and
 `orientationSheafPushforwardIso_hom_id` says that the one for the identity is the identity. The
-lemmas on sections, composition and the identity are those of
+lemmas on germs, sections, composition and the identity are those of
 `TauCeti.localHomologySheafPushforwardIso`. `orientationSheafPushforwardIso_congr` moves
 the isomorphism along an equality of homeomorphisms.
 
@@ -215,6 +215,9 @@ variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
 `{x | 0 ≤ f x}` of a real normed space `E` of dimension `n`, with `f ≠ 0`: the sheaf of
 `k`-modules that corresponds, under the equivalence of sheaves and K-sheaves, to the K-sheaf
 `K ↦ Hₙ(M, M ∖ K; k)` of local homology along compact sets. -/
+-- Exposed so that the transport `orientationRelBoundarySheafPushforwardIso`, a definition in
+-- another file, can be `TauCeti.localHomologySheafPushforwardIso` with no `eqToIso` around it.
+@[expose]
 def orientationRelBoundarySheaf (hf : f ≠ 0) : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
   (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
@@ -402,24 +405,10 @@ theorem orientationSheafPushforwardIso_hom_app (f : C(M, N)) (hf : IsHomeomorph 
             (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)).hom.app (Opposite.op K) := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
-  rw [← TopCat.Presheaf.toKPresheafFunctorMap_app _ (Opposite.op K),
-    ← TopCat.sheafEquivKSheaf_functor_map_hom, orientationSheafPushforwardIso_def]
-  dsimp only
-  rw [TauCeti.localHomologySheafPushforwardIso_def, Iso.trans_hom, Functor.map_comp, Iso.app_hom,
-    TopCat.Sheaf.sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app,
-    Functor.mapIso_hom, Equivalence.fun_inv_map]
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc,
-    ObjectProperty.FullSubcategory.comp_hom, TauCeti.localHomologyKSheafPushforwardIso_hom_hom,
-    TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_hom]
-  -- `erw`: these compositions are of the natural transformations underlying morphisms of
-  -- K-sheaves, which `rw` does not see as compositions in the functor category
-  erw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
-    TopCat.KSheaf.pushforward_map_hom_app, NatTrans.comp_app, NatTrans.comp_app]
-  simp only [eqToHom_app]
-  erw [TauCeti.localHomologyKPresheafPushforwardIso_hom_app]
-  -- the two sides differ only in how `TopCat.ofHom f` and the inverse of the counit are written,
-  -- and in the proofs of the equalities in `eqToHom`
-  rfl
+  rw [orientationSheafPushforwardIso_def]
+  exact TauCeti.localHomologySheafPushforwardIso_hom_app (ModuleCat.of k k) f hf _
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E) K
 
 /-- For a homeomorphism `f : M → N` of Hausdorff spaces charted on `E`, an open `U ⊆ N`, a compact
 `K ⊆ U` and a compact `L ⊆ f⁻¹(U)` that contains `f⁻¹(K)`, the isomorphism
@@ -441,15 +430,10 @@ theorem orientationSheafPushforwardIso_hom_app_kRestrict (f : C(M, N)) (hf : IsH
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E)).symm := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
-  have h := TauCeti.localHomologySheafPushforwardIso_hom_app_kRestrict (ModuleCat.of k k) f hf
+  rw [orientationSheafPushforwardIso_def]
+  exact TauCeti.localHomologySheafPushforwardIso_hom_app_kRestrict (ModuleCat.of k k) f hf
     (Module.finrank ℝ E) (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)
     (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E) U K hK L hL hKL
-  rw [orientationSheafPushforwardIso_def]
-  -- the `eqToHom`s of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj` and
-  -- `TopCat.Sheaf.pushforward_obj_obj_obj` are identities
-  rwa [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
-    TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
-    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp] at h
 
 /-- `orientationSheafPushforwardIso_hom_app_kRestrict` followed by a morphism `h` out of the value
 of the orientation K-sheaf of `N` on `K`, with both composites associated to the right. -/
