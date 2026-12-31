@@ -227,11 +227,13 @@ private theorem exists_levels_of_join {T : BubbleLevelTree 0} {u : T.ι → OneP
     (hfull : ∀ i : A, R.IsFullSubtreeEmbedding U (i.val.elim R₀ fun k ↦ S k)
       (optionSpheres R₀ (fun k : {k // k ∉ s} ↦ S k) U₀ (fun k ↦ V k) i.val) (ιS i))
     {φ' : ℕ → ℕ} (hφ' : StrictMono φ')
-    (hcov : ∀ X, (∃ i j, ιS i j = X) ∨ R.IsConstRescaledLevel U (Φ ∘ φ') Y X) :
+    (hcov : ∀ X, (∃ i j, ιS i j = X) ∨
+      R.IsConstRescaledLevel U (Φ ∘ φ') Y (fun _ _ _ ↦ True) X) :
     ∃ (D : Set T.ι) (ιT : D ↪ R.ι) (ιK : ∀ k, (S k).ι ↪ R.ι),
       (∀ c, U (ιT c) = u c) ∧ (∀ c ∉ D, c = T.root ∧ (c ∉ C.D ∨ none ∉ A)) ∧
       (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ιK k)) ∧
-      ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨ R.IsConstRescaledLevel U (Φ ∘ φ') Y X := by
+      ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨
+        R.IsConstRescaledLevel U (Φ ∘ φ') Y (fun _ _ _ ↦ True) X := by
   classical
   -- A child whose point does not tend to `∞` makes the merged tree more than one constant
   -- level, so that tree is joined.
@@ -289,7 +291,7 @@ private theorem exists_levels_of_join {T : BubbleLevelTree 0} {u : T.ι → OneP
   -- tree of rescaled differences of `C`, whose points are read along `φ₁` and which stays such a
   -- tree along `φ₁ ∘ ψ₁ ∘ φ'`.
   have hSij (i : A) (j) : (∃ c, ιT c = ιS i j) ∨ (∃ k j', ιK k j' = ιS i j) ∨
-      R.IsConstRescaledLevel U (Φ ∘ φ') Y (ιS i j) := by
+      R.IsConstRescaledLevel U (Φ ∘ φ') Y (fun _ _ _ ↦ True) (ιS i j) := by
     obtain ⟨_ | k, hi⟩ := i
     · rcases C.exists_eq j with ⟨c, rfl⟩ | ⟨k, j', rfl⟩ | ⟨k, x, rfl⟩
       · exact .inl ⟨⟨c, c.property, hi⟩, rfl⟩
@@ -297,8 +299,9 @@ private theorem exists_levels_of_join {T : BubbleLevelTree 0} {u : T.ι → OneP
         rw [hιK_mem k k.property]
         rfl
       · subst hΦ
-        exact .inr (.inr ((((C.isConstRescaledLevel_ιP k x).of_comp hφ₁.injective Option.some
-          hZ).comp_strictMono hφ').map_isFullSubtreeEmbedding (hfull_none hi)))
+        exact .inr (.inr ((((C.isConstRescaledLevel_ιP (V := fun _ _ _ ↦ True) k trivial x).of_comp
+          hφ₁.injective Option.some hZ fun _ _ _ _ ↦ trivial).comp_strictMono
+          hφ').map_isFullSubtreeEmbedding (hfull_none hi)))
     · refine .inr (.inl ⟨k, j, ?_⟩)
       rw [hιK_not k k.property]
       rfl
@@ -664,7 +667,7 @@ structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
   of_notMem_D : ∀ c ∉ D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z'
   isFullSubtreeEmbedding_ιK : ∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ιK k)
   levels : ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨
-    R.IsConstRescaledLevel U Φ (T.IsMergedLevelPoint y Rd q) X
+    R.IsConstRescaledLevel U Φ (T.IsMergedLevelPoint y Rd q) (fun _ _ _ ↦ True) X
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
@@ -884,11 +887,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
           isMergedLevelPoint_some_iff.2 (.inr ⟨c', hc', rfl⟩)⟩)
       hsomeA (fun h ↦ ⟨(hnoneA h).1, (hnoneA h).2.1 ▸ (hnoneA h).2.2⟩) hfull hφ' fun X ↦
         (hcov X).imp_right fun h ↦ h.of_comp (hΨ.comp hφ).injective (fun _ ↦ none)
-          fun _ _ ⟨⟨i, _⟩, h⟩ ↦ by
+          (fun _ _ ⟨⟨i, _⟩, h⟩ ↦ by
             subst h
             cases i with
             | none => exact ⟨fun _ ↦ 0, rfl, isMergedLevelPoint_none_iff.2 (.inl rfl)⟩
-            | some k => exact ⟨w k, rfl, isMergedLevelPoint_none_iff.2 (.inr ⟨k.val, rfl⟩)⟩
+            | some k => exact ⟨w k, rfl, isMergedLevelPoint_none_iff.2 (.inr ⟨k.val, rfl⟩)⟩)
+          fun _ _ _ _ ↦ trivial
     refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨{
       t := s
       R₀ := R

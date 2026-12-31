@@ -320,17 +320,17 @@ theorem isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
     {σ' κ κ' : Type*} {A A' : σ' → (ℕ → ℝ × ℝ) → Prop} {r : κ → Fin k} {r' : κ' → Fin k}
     {ψ χ' χ : ℕ → ℕ}
     (hX : R.IsConstRescaledLevel U ψ (Sum.elim A fun s : Σ _ : κ, MergedTreeSource T ↦
-      IsMergedTreePoint x p f g L T u (r s.1) s.2) X)
+      IsMergedTreePoint x p f g L T u (r s.1) s.2) (fun _ _ _ ↦ True) X)
     (hχ' : StrictMono χ') (hχ : StrictMono χ) (hψχ : ψ ∘ χ' = χ)
     (hA : ∀ s w, A s w → A' s fun ν ↦ w (χ ν)) (ρ : κ → κ') (hρ : ∀ a, r' (ρ a) = r a) :
     R.IsConstRescaledLevel U id (Sum.elim A' fun s : Σ _ : κ', MergedTreeSource T ↦
       IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
-        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) X := by
+        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) (fun _ _ _ ↦ True) X := by
   subst hψχ
   -- The level holds along `ψ ∘ χ'`; it is read in the indexing of `ψ ∘ χ'`, with the sources
   -- read along `ψ ∘ χ'`.
   refine (hX.comp_strictMono hχ').reindex (χ := ψ ∘ χ') (φ := id)
-    (Sum.map id fun s ↦ ⟨ρ s.1, s.2.comp (ψ ∘ χ')⟩) fun s w hw ↦ ?_
+    (Sum.map id fun s ↦ ⟨ρ s.1, s.2.comp (ψ ∘ χ')⟩) (fun s w hw ↦ ?_) fun _ _ _ _ ↦ trivial
   rcases s with s | s
   · exact hA s w hw
   · rw [Sum.map_inr, Sum.elim_inr, hρ]
@@ -427,7 +427,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
           R.IsMergedTree (σ.J (L a).b₀) U ((L a).w₀ ∞) p a u (fun d ↦ (L d).w₀) D ι ∧
           ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
             R.IsConstRescaledLevel U φ
-              (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) X) ∨
+              (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) (fun _ _ _ ↦ True) X) ∨
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
@@ -524,11 +524,11 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         exact .inl ⟨d, hab.trans hbd, c', hc'⟩
       · exact .inr (((hj.comp_strictMono hφ).map_isFullSubtreeEmbedding
           (m.isFullSubtreeEmbedding_ιK ⟨b, hb, hPb⟩)).mono id
-          fun _ _ h ↦ h.of_isAncestor hab)
+          (fun _ _ h ↦ h.of_isAncestor hab) fun _ _ _ _ ↦ trivial)
     · -- A constant level of a tree of rescaled differences at `a`.
-      exact .inr (hX.mono (fun s ↦ ⟨a, s.map fun c ↦ (c, m.Rd, m.q)⟩) fun _ _ hz ↦
+      exact .inr (hX.mono (fun s ↦ ⟨a, s.map fun c ↦ (c, m.Rd, m.q)⟩) (fun _ _ hz ↦
         isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val) (fun b ↦ b.property.1) .rfl
-          m.isLevelReadings hz)
+          m.isLevelReadings hz) fun _ _ _ _ ↦ trivial)
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
       hU.hasSphereSum_sigma_subtype⟩
