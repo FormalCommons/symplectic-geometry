@@ -25,10 +25,10 @@ that every `g` fixes.
 The action on germs along `p⁻¹(K)` is the action of `G` on the germs of `p_* F` along `K`,
 carried over by Tau Ceti's identification `TopCat.Presheaf.toKPresheafPushforwardIso` of the
 germs of `p_* F` along `K` with the germs of `F` along `p⁻¹(K)`, in its sheaf form
-`TopCat.Sheaf.toKPresheafPushforwardIso`, whose source is written with the sheaf `p_* F` as the
-target of `EquivariantStructure.pushforwardAction` is. The sheaf of invariant sections
-is by definition the sheaf of fixed sections of `p_* F` for the endomorphisms
-`EquivariantStructure.pushforwardAction`, so the result follows from
+`TopCat.Sheaf.toKPresheafPushforwardIso`, whose source is the K-presheaf of the target of
+`EquivariantStructure.pushforwardAction`. The sheaf of invariant sections is by definition the
+sheaf of fixed sections of `p_* F` for the endomorphisms `EquivariantStructure.pushforwardAction`,
+so the result follows from
 `TopCat.Sheaf.toKPresheafFixedPointsIso`, which needs a finite family of endomorphisms.
 
 On locally compact Hausdorff spaces the K-presheaf of a sheaf is its K-sheaf
