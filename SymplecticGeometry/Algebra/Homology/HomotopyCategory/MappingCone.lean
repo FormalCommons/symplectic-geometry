@@ -55,7 +55,9 @@ themselves this gives `CochainComplex.mappingCone.limMapIso φ`, from the mappin
 The map of mapping cones induced by a commutative square is a monomorphism in a degree when
 its two vertical maps are monomorphisms in the relevant degrees
 (`CochainComplex.mappingCone.mono_map_f`), as Tau Ceti's `CochainComplex.mappingCone.isIso_map_f`
-says for isomorphisms.
+says for isomorphisms. It is additive in the square (`CochainComplex.mappingCone.map_add`), which
+completes Tau Ceti's `CochainComplex.mappingCone.map_sub` and `map_zsmul`; its proof is that of
+`map_sub`.
 
 The file also makes Tau Ceti's mapping cone functor `CategoryTheory.NatTrans.mappingConeFunctor τ`
 of a natural transformation `τ : F ⟶ G`, with values in cochain complexes, functorial in
@@ -64,7 +66,9 @@ commutative squares of natural transformations:
 * `CategoryTheory.NatTrans.mappingConeFunctorMap`: for a commutative square `τ ≫ β = α ≫ τ'`,
   the natural transformation `mappingConeFunctor τ ⟶ mappingConeFunctor τ'` given at each object
   by `mappingCone.map`, compatible with identities and with vertical composition of squares
-  (`CategoryTheory.NatTrans.mappingConeFunctorMap_id`, `mappingConeFunctorMap_comp`). Tau Ceti
+  (`CategoryTheory.NatTrans.mappingConeFunctorMap_id`, `mappingConeFunctorMap_comp`), and
+  additive in the square (`CategoryTheory.NatTrans.mappingConeFunctorMap_add`,
+  `mappingConeFunctorMap_zsmul`). Tau Ceti
   builds its special case `α = 𝟙` by hand, as a local definition in the proof of
   `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
 * `CategoryTheory.NatTrans.mappingConeFunctorRetract`: a retract `τ → τ'` in the category of
@@ -266,6 +270,21 @@ lemma mono_map_f (p q : ℤ) (hpq : p + 1 = q) [Mono (a.f q)] [Mono (b.f p)] :
       reassoc_of% hg, zero_comp, zero_comp]
 
 end Mono
+
+section Additive
+
+variable {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂)
+  (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂)
+
+/-- The map of mapping cones is additive in the commutative square: the sum of two squares
+between the same horizontal maps induces the sum of their maps. -/
+protected lemma map_add (a' : K₁ ⟶ K₂) (b' : L₁ ⟶ L₂) (comm' : φ₁ ≫ b' = a' ≫ φ₂) :
+    map φ₁ φ₂ (a + a') (b + b') (by rw [Preadditive.comp_add, Preadditive.add_comp, comm, comm'])
+      = map φ₁ φ₂ a b comm + map φ₁ φ₂ a' b' comm' := by
+  ext n
+  apply ext_from φ₁ (n + 1) n rfl <;> simp [Preadditive.comp_add]
+
+end Additive
 
 section Triangle
 
@@ -471,6 +490,25 @@ lemma mappingConeFunctorMap_comp {F'' G'' : D ⥤ CochainComplex C ℤ} {τ'' : 
   ext X : 2
   simp only [mappingConeFunctorMap_app, NatTrans.comp_app]
   exact mappingCone.map_comp ..
+
+/-- The map of mapping cone functors is additive in the commutative square: the sum of two
+squares between `τ` and `τ'` induces the sum of their maps. -/
+lemma mappingConeFunctorMap_add (α' : F ⟶ F') (β' : G ⟶ G') (comm' : τ ≫ β' = α' ≫ τ') :
+    mappingConeFunctorMap (α + α') (β + β')
+        (by rw [Preadditive.comp_add, Preadditive.add_comp, comm, comm']) =
+      mappingConeFunctorMap α β comm + mappingConeFunctorMap α' β' comm' := by
+  ext X : 2
+  simp only [mappingConeFunctorMap_app, NatTrans.app_add]
+  exact CochainComplex.mappingCone.map_add ..
+
+/-- The map of mapping cone functors commutes with integer multiples of the commutative square. -/
+lemma mappingConeFunctorMap_zsmul (m : ℤ) :
+    mappingConeFunctorMap (m • α) (m • β)
+        (by rw [Preadditive.comp_zsmul, Preadditive.zsmul_comp, comm]) =
+      m • mappingConeFunctorMap α β comm := by
+  ext X : 2
+  simp only [mappingConeFunctorMap_app, NatTrans.app_zsmul]
+  exact CochainComplex.mappingCone.map_zsmul ..
 
 /-- **Mapping cones of a retract.** If `τ : F ⟶ G` is a retract of `τ' : F' ⟶ G'` in the category
 of arrows, the mapping cone functor of `τ` is a retract of that of `τ'`: the section and the
