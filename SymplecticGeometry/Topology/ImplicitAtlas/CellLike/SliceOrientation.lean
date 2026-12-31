@@ -136,17 +136,16 @@ abbrev regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J) (s : S) :
 
 /-- The footprint map `ψ_IJ : C_IJ → X_I^reg` after the inclusion `Y_J^s ↓∩ C_IJ → C_IJ` is the
 inclusion `Y_I^s → X_I^reg` after the footprint map `Y_J^s ↓∩ C_IJ → Y_I^s`, as a commutative
-square of `TopCat`. -/
+square of `TopCat`: the case `Y = Y_J^s`, `Y' = Y_I^s` of
+`TauCeti.ImplicitAtlasWithBoundary.ofHom_preimageValInclusion_comp_regLocusSliceFootprint`. -/
 theorem regLocusSliceFootprint_comp_regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J)
     (s : S) :
     ofHom (σ.regStratumIicSliceInclusion h s) ≫ ofHom (𝒜.regLocusSliceFootprint h) =
       ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)) := by
-  ext x
-  exact (congrArg Subtype.val
-    (𝒜.coe_regLocusSliceInterFootprint_apply h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) x)).symm
+        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)) :=
+  𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h
+    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
 
 /-- **Product charts on a union of strata.** Let `I ⊆ J`, let `P` and `Q` be sets of strata, and
 let `n` be an integer such that for every cell-like stratification `τ` of a space by `S`, for the
