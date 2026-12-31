@@ -24,12 +24,12 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 (`Transport.lean`) has the thickenings, actions, Kuranishi maps, regular loci, footprint maps and
 boundaries `∂X_I` of `𝒜`, and the transported stratification `σ.transport e hbd`
 (`CellLike/Relabel.lean`) has the strata maps of `σ`. The orientation data of Pardon's
-Definition 6.1.6 (`CellLikeStratification.Orientation`, `CellLike/Orientation/Basic.lean`) mention the
-base `X` only through these data: the regular loci and their charts, the closed strata `Y_I^s`,
-the equivariant structures of their orientation sheaves, the slice comparisons and the boundary
-maps of the closed strata are all those of `σ`, by definition. So orientation data of `σ` are
-orientation data of `σ.transport e hbd`, with the same lines, coboundaries and isomorphisms of
-condition 3.
+Definition 6.1.6 (`CellLikeStratification.Orientation`, `CellLike/Orientation/Basic.lean`)
+mention the base `X` only through these data: the regular loci and their charts, the closed
+strata `Y_I^s`, the equivariant structures of their orientation sheaves, the slice comparisons
+and the boundary maps of the closed strata are all those of `σ`, by definition. So orientation
+data of `σ` are orientation data of `σ.transport e hbd`, with the same lines, coboundaries and
+isomorphisms of condition 3.
 
 ## Main definitions
 
