@@ -83,7 +83,11 @@ first map of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`
 with the map of mapping cone functors is a simp lemma
 (`CategoryTheory.NatTrans.mappingConeInr_comp_mappingConeFunctorMap`). Along an equality
 `τ = τ'`, the inclusions of the targets agree through the identification of the mapping cone
-functors (`CategoryTheory.NatTrans.mappingConeInr_comp_eqToHom`).
+functors (`CategoryTheory.NatTrans.mappingConeInr_comp_eqToHom`). Tau Ceti's comparison
+`CategoryTheory.NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` of the mapping cone
+functor with an additive functor applied termwise is natural in commutative squares
+(`CategoryTheory.NatTrans.mappingConeFunctorCompMapHomologicalComplexIso_hom_map`),
+by Tau Ceti's `CochainComplex.mappingCone.mapHomologicalComplexIso_hom_map` at each object.
 
 An isomorphism of arrows of functors induces an isomorphism of their mapping cone functors
 (`CategoryTheory.NatTrans.mappingConeFunctorMapIso`). For a natural transformation `τ : A ⟶ B` of
@@ -559,6 +563,25 @@ lemma mappingConeInr_comp_mappingConeFunctorMap :
   ext X p
   exact mappingCone.inr_f_map_f (τ.app X) (τ'.app X) (α.app X) (β.app X)
     (by simpa using congr_app comm X) p
+
+/-- Tau Ceti's comparison `mappingConeFunctorCompMapHomologicalComplexIso`, which commutes the
+mapping cone functor with an additive functor `H` applied termwise, is natural in commutative
+squares: it takes the map of mapping cone functors of a square `τ ≫ β = α ≫ τ'`, mapped by `H`, to
+the map of mapping cone functors of the square mapped by `H`. -/
+@[reassoc]
+lemma mappingConeFunctorCompMapHomologicalComplexIso_hom_map
+    {E : Type*} [Category* E] [Preadditive E] [HasBinaryBiproducts E] (H : C ⥤ E) [H.Additive] :
+    Functor.whiskerRight (mappingConeFunctorMap α β comm) (H.mapHomologicalComplex _) ≫
+        (τ'.mappingConeFunctorCompMapHomologicalComplexIso H).hom =
+      (τ.mappingConeFunctorCompMapHomologicalComplexIso H).hom ≫
+        mappingConeFunctorMap (Functor.whiskerRight α _) (Functor.whiskerRight β _)
+          (by rw [← Functor.whiskerRight_comp, comm, Functor.whiskerRight_comp]) := by
+  ext X : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerRight_app,
+    mappingConeFunctorCompMapHomologicalComplexIso_hom_app,
+    mappingConeFunctorCompMapHomologicalComplexIso_hom_app]
+  exact mappingCone.mapHomologicalComplexIso_hom_map (F := H) (τ.app X) (τ'.app X) (α.app X)
+    (β.app X) (by simpa using congr_app comm X)
 
 /-- The values of the mapping cone functor of `τ : F ⟶ G` are strictly supported in degrees `≤ N`
 when those of `F` and `G` are. -/
