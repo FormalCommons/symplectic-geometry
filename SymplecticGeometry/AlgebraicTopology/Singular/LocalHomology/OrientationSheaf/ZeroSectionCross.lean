@@ -19,6 +19,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.FlatCoefficients
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.TensorRightIso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
@@ -93,7 +94,8 @@ maps of the coefficients, as soon as `e` intertwines the maps of the coefficient
 automorphism of `L` induced by `A` acting on `Hom(L, H)`
 (`SymplecticGeometry.orientationLineCrossTensorIso_hom_app_naturality`); this rests on the
 naturality of the cross product under `A × g`, written as an equality of morphisms
-(`SymplecticGeometry.localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app`).
+(`SymplecticGeometry.localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app`), and is
+deduced from it by `CategoryTheory.MonoidalClosed.comp_tensorHom_eq_comp_of_tensorRight_iso`.
 
 For a Hausdorff space `Y` modelled on a real normed space `E'` of dimension `a`, both K-presheaves
 are K-sheaves: the source is the orientation K-sheaf of `Y` (`TauCeti.orientationKSheaf`), and the
@@ -653,52 +655,20 @@ theorem orientationLineCrossTensorIso_hom_app_naturality {Y' : Type w} [Topologi
     rw [Iso.inv_comp_eq, ← Category.assoc, ← Category.assoc, Iso.eq_comp_inv, Category.assoc,
       Category.assoc, localHomologyTensorIso_hom_naturality_right,
       localHomologyTensorIso_hom_naturality_assoc]
-  have hE : (localHomologyMap (𝟙_ (ModuleCat.{w} k))
-      ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g) hS (finrank ℝ F + a) ▷ M) ≫
-        e.hom.app _ =
-      e.hom.app _ ≫ ((ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-        (localHomologyMap (𝟙_ (ModuleCat.{w} k))
-          ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g) hS (finrank ℝ F + a)) ▷ N) :=
-    e.hom.naturality _
-  -- The components of the two isomorphisms and of the two cross products are morphisms between
-  -- values of functors, which are local homology groups only by unfolding; the computation is
-  -- done for arbitrary morphisms between the local homology groups.
-  have key : ∀ (φ : localHomology M ({(0 : F)} ×ˢ Z K) (finrank ℝ F + a) ⟶
-        localHomology (𝟙_ (ModuleCat.{w} k)) (Z K) a ⊗ N)
-      (φ' : localHomology M' ({(0 : F)} ×ˢ Z' K) (finrank ℝ F + a) ⟶
-        localHomology (𝟙_ (ModuleCat.{w} k)) (Z' K) a ⊗ N')
-      (C : localHomology (𝟙_ (ModuleCat.{w} k)) (Z K) a ⟶
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj
-          (localHomology (𝟙_ (ModuleCat.{w} k)) ({(0 : F)} ×ˢ Z K) (finrank ℝ F + a)))
-      (C' : localHomology (𝟙_ (ModuleCat.{w} k)) (Z' K) a ⟶
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj
-          (localHomology (𝟙_ (ModuleCat.{w} k)) ({(0 : F)} ×ˢ Z' K) (finrank ℝ F + a))),
-      IsIso C' →
-      φ ≫ (C ▷ N) =
-        (localHomologyTensorIso M ({(0 : F)} ×ˢ Z K) (finrank ℝ F + a)).inv ≫ e.hom.app _ →
-      φ' ≫ (C' ▷ N') =
-        (localHomologyTensorIso M' ({(0 : F)} ×ˢ Z' K) (finrank ℝ F + a)).inv ≫ e'.hom.app _ →
-      localHomologyMap (𝟙_ (ModuleCat.{w} k)) g (hg K) a ≫ C' =
-        C ≫ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-          (localHomologyMap (𝟙_ (ModuleCat.{w} k))
-            ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g) hS (finrank ℝ F + a)) ≫
-        (pre (ModuleCat.ofHom
-          (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap)).app _ →
-      φ ≫ (localHomologyMap (𝟙_ (ModuleCat.{w} k)) g (hg K) a ⊗ₘ v) =
-        localHomologyMap M ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g) hS
-            (finrank ℝ F + a) ≫
-          TopPair.singularHomologyCoefficientMap u
-            (TopPair.ofSubset (({(0 : F)} ×ˢ Z' K)ᶜ : Set (TopCat.of (F × Y')))) (finrank ℝ F + a) ≫
-            φ' := by
-    intro φ φ' C C' _ hT hT' hC
-    refine (cancel_mono (C' ▷ N')).1 ?_
-    rw [Category.assoc, tensorHom_comp_whiskerRight, hC, ← whiskerRight_comp_tensorHom,
-      reassoc_of% hT, ← whiskerRight_comp_tensorHom, ← reassoc_of% hE, ← he, reassoc_of% hcoef,
-      Category.assoc, Category.assoc, hT']
   have hT := orientationLineCrossTensorIso_hom_app_comp k F Y a Z e hZ (op K)
   have hT' := orientationLineCrossTensorIso_hom_app_comp k F Y' a Z' e' hZ' (op K)
   rw [localHomologyTensorNatIso_inv_app] at hT hT'
-  exact key _ _ _ _ this hT hT' hC
+  -- The components of the two isomorphisms and of the cross products are morphisms between values
+  -- of functors, which are local homology groups only by unfolding: the changes of coefficients
+  -- are given explicitly, and the monomorphism is found here, where its objects are still written
+  -- as values of functors, as in `this`.
+  have hm : Mono ((orientationLineCrossKPresheafHomOf k F Y' a Z').app (op K) ▷ N') :=
+    inferInstance
+  refine (MonoidalClosed.comp_tensorHom_eq_comp_of_tensorRight_iso
+    (γ := (localHomologyTensorIso M ({(0 : F)} ×ˢ Z K) (finrank ℝ F + a)).inv)
+    (γ' := (localHomologyTensorIso M' ({(0 : F)} ×ˢ Z' K) (finrank ℝ F + a)).inv)
+    (hc' := hm) _ u v e e' he _ _ _ _ _ _ _ hT hT' hC
+    hcoef).trans (Category.assoc _ _ _)
 
 end FlatCoefficients
 
