@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
-public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face
@@ -501,19 +501,17 @@ theorem deformationSliceBoundaryPairInclusion_comp_deformationSlicePairHom {I J 
     (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     𝒜.deformationSliceBoundaryPairInclusion hIJ hJB ≫ 𝒜.deformationSlicePairHom hIJ hJB =
       𝒜.deformationSliceBoundaryPairHom hIJ hJB ≫ 𝒜.boundaryPairInclusion I hJB := by
-  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun Y ↦
-    TopPair.hom_ext_of_fst _ ?_))
-  rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
-    TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, deformationSliceBoundaryPairInclusion_app_app,
-    deformationSlicePairHom_app_app, deformationSliceBoundaryPairHom_app_app,
-    TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
-  -- Both sides send `q` to `deformationSlice q`; the points of the pairs have the types of the
-  -- spaces of `TopPair.ofSubset` only by definition, so the lemma on the inclusion of the
-  -- physical boundary is applied as a term.
-  exact ConcreteCategory.hom_ext _ _ fun q ↦
-    (𝒜.boundaryPairInclusion_app_app_fst_apply I hJB K Y
-      ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
-        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q)).symm
+  rw [deformationSliceBoundaryPairInclusion_def, deformationSlicePairHom_def,
+    deformationSliceBoundaryPairHom_def, boundaryPairInclusion_eq_supportPairPresheafHom]
+  let := 𝒜.deformationSliceMulAction hIJ hJB
+  have := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  let := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  have := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  -- Both sides are induced by the slice on the boundary slice.
+  refine (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
+    (ContinuousMap.ext fun q ↦ ?_)).trans supportPairPresheafHom_comp_supportPairPresheafHom.symm
+  exact (ContinuousMap.coe_restrictMapsTo_apply _
+    (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q).symm
 
 /-- **The slice is a quasi-isomorphism onto the physical boundary pairs.** On a Hausdorff `X`, for
 every compact `K ⊆ X`, the slice restricted to the boundary slice `N`, as the map of pairs

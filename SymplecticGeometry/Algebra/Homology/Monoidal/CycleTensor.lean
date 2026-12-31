@@ -14,6 +14,7 @@ import TauCeti.CategoryTheory.Monoidal.Preadditive
 public import TauCeti.Algebra.Homology.Embedding.Add
 public import TauCeti.Algebra.Homology.Monoidal.Homology.Cross
 import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
+import SymplecticGeometry.Algebra.Homology.ComplexShapeSigns
 
 /-!
 # Tensoring with a cycle as a chain map
@@ -122,8 +123,7 @@ private lemma cycleTensorX_comp_d (n : ℕ) :
         zero_add]
     · rw [ιTensorObj_d_of_not_rel_left K L _ h hq (Nat.add_comm b n)]
   rw [hd]
-  simp only [ComplexShape.ε_down_ℕ, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
-    Units.val_one, Preadditive.comp_zsmul]
+  simp only [ComplexShape.ε_down_ℕ_smul, Preadditive.comp_zsmul]
   congr 1
   rw [← whisker_exchange_assoc, ← leftUnitor_inv_naturality_assoc]
 
@@ -262,9 +262,8 @@ private lemma tensorHomotopyX_succ_comp_d (n : ℕ) :
   rw [tensorHomotopyX_def, tensorHomotopyX_def, cycleTensorX_def, Category.assoc, Category.assoc,
     ιTensorObj_d_of_rel K L _ (show (ComplexShape.down ℕ).Rel (b + 1) b from rfl)
       (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl) (Nat.add_comm b (n + 1))]
-  simp only [ComplexShape.ε_down_ℕ, comp_whiskerRight, Category.assoc, Units.smul_def,
-    Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Preadditive.comp_zsmul,
-    Preadditive.comp_add]
+  simp only [ComplexShape.ε_down_ℕ_smul, comp_whiskerRight, Category.assoc,
+    Preadditive.comp_zsmul, Preadditive.comp_add]
   congr 2
   rw [← whisker_exchange_assoc, ← leftUnitor_inv_naturality_assoc]
 

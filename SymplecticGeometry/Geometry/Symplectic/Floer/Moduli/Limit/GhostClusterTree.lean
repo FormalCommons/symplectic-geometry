@@ -91,6 +91,9 @@ its limit configuration has two points at distance one.
   points near the centres of two constant levels, at rescaled positions whose limits are not
   places of children, are eventually distinct, unless the levels and the limits agree; on one
   level, points at eventually distinct rescaled positions are eventually distinct.
+* `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`: a point near the
+  centres of a constant level, at a rescaled position whose limit is not the place of a child of
+  the level, is eventually none of the points `z a`.
 
 ## References
 
@@ -714,6 +717,32 @@ theorem eventually_center_add_smul_ne_of_eventually_ne (h : T.IsRescalingTree z 
     {x : T.ι} (hx : x ∉ range e) {w v : ℕ → ℝ × ℝ} (hwv : ∀ᶠ ν in atTop, w ν ≠ v ν) :
     ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ c x (φ ν) + ε x (φ ν) • v ν :=
   hwv.mono fun _ hν hwv ↦ hν (smul_right_injective _ (h.scale_pos hx _).ne' (add_left_cancel hwv))
+
+/-- **Rescaled points off the places of the children are eventually not the points `z a`.** Let
+`x` be a constant level and `w ν → w'` points of the plane, where `w'` is not the place `T.w b`
+of any child `b` of `x`. Then for every `a : s`, the point `c x + ε x • w` eventually differs
+from `z a` along `φ`. This is `eventually_center_add_smul_ne` for `x` and the parent `j` of
+`e a`, since `z a` is `c j` plus `ε j` times a rescaled difference that tends to `T.w (e a)`. -/
+theorem eventually_center_add_smul_ne_apply (h : T.IsRescalingTree z q φ e c ε) {x : T.ι}
+    (hx : x ∉ range e) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, T.parent b = some x → T.w b ≠ w') (a : s) :
+    ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ z a (φ ν) := by
+  obtain ⟨j, hj⟩ := T.exists_parent_eq_some (h.apply_ne_root a)
+  have hj' := h.notMem_range_of_parent_apply_eq_some hj
+  -- A child of `j` above `x` is not `e a`, which has no children, so its place is not that
+  -- of `e a`.
+  have hv' (b : T.ι) (hb : T.parent b = some j) (hbx : IsAncestor T.parent b x) :
+      T.w (e a) ≠ T.w b := by
+    intro hab
+    obtain rfl := T.injOn_w j hj hb hab
+    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hbx with rfl | ⟨d, hd, -⟩
+    exacts [hx ⟨a, rfl⟩, h.parent_ne_some_apply a d hd]
+  have hne : x ≠ j ∨ w' ≠ T.w (e a) := by
+    rcases eq_or_ne x j with rfl | hxj
+    exacts [.inr (hw' _ hj).symm, .inl hxj]
+  refine (h.eventually_center_add_smul_ne hx hj' hw (h.tendsto_point hj)
+    (fun b hb _ ↦ (hw' b hb).symm) hv' hne).mono fun ν hν ↦ ?_
+  rwa [smul_inv_smul₀ (h.scale_pos hj' _).ne', add_sub_cancel] at hν
 
 end IsRescalingTree
 

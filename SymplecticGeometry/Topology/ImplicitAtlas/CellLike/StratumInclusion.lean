@@ -1215,7 +1215,7 @@ theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion
   (Functor.whiskerRight_comp _ _ _).symm.trans
     (congrArg (Functor.whiskerRight · (ImplicitAtlas.invariantChainsFunctor ρ k B _))
       (ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
-        _ _ _ _ _ _ _ _ _ (σ.deformationIicInclusion_comp_deformationIicInclusion h htw I hJB)))
+        (σ.deformationIicInclusion_comp_deformationIicInclusion h htw I hJB)))
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
