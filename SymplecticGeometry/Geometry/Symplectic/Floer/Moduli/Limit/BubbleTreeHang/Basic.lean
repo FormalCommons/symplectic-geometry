@@ -590,17 +590,16 @@ theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
     ((congrArg _ (graftInrEmbedding_apply ..)).trans (graft_parent_graftInr_root ..))
     ((congrArg _ (graftInrEmbedding_apply ..)).trans ((graft_w_graftInr ..).trans (w_root _)))
 
-/-- **The constant levels of `P p` in `hang`, with their special points.** Under the hypotheses
-of `isConstLevelsEmbedding_hangConst`, the constant levels of `P p` also go into `hang` through
-`hangConst p` as `IsPlacedConstLevelsMap` says, below the level `i` of `T`, with the constant map
-at the value of `u i` at `p`: every child in `hang` of the image of a constant level `x` is the
-image of a constant child of `x`, or the root of a tree `S b` whose leaf `e p b` is a child of `x`.
-This is the placement of the constant levels of `P p` at the root of its tree with replaced leaves
-(`IsReplaceLeavesEmbedding.isPlacedConstLevelsMap`), carried along the graft at `p`
-(`IsPlacedConstLevelsMap.exists_map_isFullSubtreeEmbedding`). -/
+/-- **The constant levels of `P p` in `hang`, with their special points.** The constant levels of
+`P p` go into `hang` through `hangConst p` as `IsPlacedConstLevelsMap` says, below the level `i` of
+`T`, with the constant map at the value of `u i` at `p`: every child in `hang` of the image of a
+constant level `x` is the image of a constant child of `x`, or the root of a tree `S b` whose leaf
+`e p b` is a child of `x`. Unlike `isConstLevelsEmbedding_hangConst`, this asks nothing of the
+number of children of the levels of `P p`. This is the placement of the constant levels of `P p`
+at the root of its tree with replaced leaves (`isPlacedConstLevelsMap_replaceLeaves`), carried
+along the graft at `p` (`IsPlacedConstLevelsMap.map_isFullSubtreeEmbedding`). -/
 theorem isPlacedConstLevelsMap_hangConst (u : T.ι → OnePoint ℂ → M)
-    (V : ∀ b, (S b).ι → OnePoint ℂ → M) (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}})
-    (h2 : ∀ x, x ∉ range (e p) → 2 ≤ Nat.card {r // (P p).parent r = some x}) :
+    (V : ∀ b, (S b).ι → OnePoint ℂ → M) (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) :
     (T.hang i q hqw S P e hl hleaf).IsPlacedConstLevelsMap
       (T.hangSphere i q hqw S P e hl hleaf u V) (P p) (e p)
       (some (T.hangInl i q hqw S P e hl hleaf i)) (u i (equivRealProdCLM.symm p.val : ℂ))
@@ -610,27 +609,13 @@ theorem isPlacedConstLevelsMap_hangConst (u : T.ι → OnePoint ℂ → M)
     funext (hangConst_apply T i q hqw S P e hl hleaf p), hangInl_apply]
   -- `hang` and `hangSphere` are, by definition, the graft of the trees with replaced leaves onto
   -- `hangSingles` and its spheres
-  have h := (isReplaceLeavesEmbedding_replaceLeaves (P p) (e p) (hl p) (hleaf p)
+  have h := isPlacedConstLevelsMap_replaceLeaves (P p) (e p) (hl p) (hleaf p)
     (fun b ↦ S b.val) (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))
-    h2).isPlacedConstLevelsMap (hleaf p)
-  simp only [replaceLeavesInrEmbedding_apply] at h
   -- the levels of `P p` with replaced leaves sit in `hang` through `graftInrEmbedding p`
   simp only [← graftInrEmbedding_apply]
-  obtain ⟨A, hA⟩ := h.exists_map_isFullSubtreeEmbedding
-    (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S)
-      (site := fun _ ↦ T.graftInl _ _ _ _ _ i)
-      (hpt := fun _ _ _ h ↦ Subtype.ext h)
-      (hw := fun p _ hx ↦ T.hangSingles_w_ne i q hqw S p.property hx)
-      (graftSphere (site := fun _ : {b // ∀ b', q b' = q b → b' = b} ↦ i) (pt := fun k ↦ q k.val)
-        (S := fun k ↦ (S k.val).recenter (q k.val)) u fun k ↦ V k.val)
-      (fun p ↦ replaceLeavesSphere (T := P p) (l := e p) (hl := hl p) (hleaf := hleaf p)
-        (S := fun b ↦ S b.val) (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ))
-        fun b ↦ V b.val) p)
-  -- `A` is the parent of the image of the root of `P p`, the root of the grafted tree
-  obtain rfl : A = _ := by
-    rw [← hA.parent_eq_of_parent_eq_none ⟨(P p).root, (P p).root_notMem_range (e p) (hl p)⟩
-      (parent_root _), graftInrEmbedding_apply, ← replaceLeaves_root, graft_parent_graftInr_root]
-  exact hA
+  exact h.map_isFullSubtreeEmbedding
+    (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S) _ _ p)
+    ((congrArg _ (graftInrEmbedding_apply ..)).trans (graft_parent_graftInr_root ..))
 
 variable {T i q hqw S P e hl hleaf}
 
@@ -791,8 +776,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
     ⟨P, e, c, ε, fun p ↦ T.hangConst i q hqw S P e hroot hleaf p, fun p ↦ ⟨hR p,
       isConstLevelsEmbedding_hangConst T i q hqw S P e hroot hleaf u V p fun _ hx ↦
         (hR p).two_le_natCard hx,
-      isPlacedConstLevelsMap_hangConst T i q hqw S P e hroot hleaf u V p fun _ hx ↦
-        (hR p).two_le_natCard hx⟩, fun x ↦ ?_⟩,
+      isPlacedConstLevelsMap_hangConst T i q hqw S P e hroot hleaf u V p⟩, fun x ↦ ?_⟩,
     fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
     hasSameSpheres_hangSphere u V⟩

@@ -195,8 +195,7 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   -- ends with moves across (`comp_eqToHom_iff`) and joins the `eqToHom`s merged below
   refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     (eq_whisker ((comp_eqToHom_iff _ _ _).1 ((Category.assoc _ _ _).trans hS.symm)) _))) ?_
-  refine Eq.trans ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    (Presheaf.stalkSpecializes_stalkFunctor_map _ _) _).trans (Category.assoc _ _ _))) ?_
+  refine Eq.trans (Presheaf.stalkSpecializes_stalkFunctor_map_assoc _ _ _) ?_
   refine whisker_eq _ ?_
   rw [← TopCat.Presheaf.eqToHom_congrArg_stalk _ (ConcreteCategory.congr_hom hφ y').symm,
     eqToHom_trans_assoc]

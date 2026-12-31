@@ -11,7 +11,7 @@ public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.CategoryTheory.Limits.Preserves.Limits
 
 /-!
@@ -763,6 +763,22 @@ theorem pullbackSheafComposeIso_hom
     [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] :
     (pullbackSheafComposeIso G f).hom = pullbackSheafComposeComparison G f :=
   (rfl)
+
+/-- The isomorphism `f^* (G ∘ F) ≅ G ∘ f^* F` of `pullbackSheafComposeIso` respects a change of
+the map along an equality `f = f'`: the equality `f^* (G ∘ F) = f'^* (G ∘ F)` followed by the
+isomorphism for `f'` is the isomorphism for `f` followed by `G` applied to the equality
+`f^* F = f'^* F`. -/
+@[reassoc]
+theorem eqToHom_comp_pullbackSheafComposeIso_hom_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] {f' : X ⟶ Y} (hf : f = f')
+    (F : Y.Sheaf A) :
+    eqToHom (congrArg (fun f ↦ (pullback B f).obj ((sheafCompose _ G).obj F)) hf) ≫
+        (pullbackSheafComposeIso G f').hom.app F =
+      (pullbackSheafComposeIso G f).hom.app F ≫
+        (sheafCompose _ G).map (eqToHom (congrArg (fun f ↦ (pullback A f).obj F) hf)) := by
+  subst hf
+  simp
 
 /-- On stalks at `x`, read through Tau Ceti's `stalkPullbackIso` and through
 `TopCat.Presheaf.stalkCompIso`, the inverse `G ∘ f^* F ⟶ f^* (G ∘ F)` of

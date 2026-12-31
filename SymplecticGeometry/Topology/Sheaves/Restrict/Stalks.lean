@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.Sheaves.Stalks
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!

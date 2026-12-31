@@ -8,7 +8,7 @@ module
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Sign
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice.Boundary
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
 # The sign of the slice comparison at the boundary of a closed stratum

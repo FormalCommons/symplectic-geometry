@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Lift
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Punctures
 import Mathlib.Geometry.Manifold.ContMDiff.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 
@@ -130,15 +131,6 @@ variable {hr h ha Φ}
 
 include hΦ
 
-/-- The hypothesis of the lift to the smoothed tree: `Φ` takes the same value at two points off
-the necks with the same image under `TreeCurve.smoothingIncl`. -/
-private theorem smoothingIncl_hyp (p) (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
-    (q) (hq : q ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
-    (e : D.toTreeCurve.smoothingIncl (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero p =
-      D.toTreeCurve.smoothingIncl (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero q) :
-    Φ p = Φ q :=
-  hΦ p hp q hq (by rw [glueIncl_def, glueIncl_def, e])
-
 /-- **The lift sends the image of a point off the necks to its value.** If `Φ` takes the same
 value at two points off the necks with the same image in the glued domain, the lift sends
 `glueIncl h ha p` to `Φ p` for each point `p` off the necks. -/
@@ -146,7 +138,8 @@ theorem glueLift_glueIncl {p : Σ _ : D.V, OnePoint ℂ}
     (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r) :
     glueLift hr h ha Φ (glueIncl h ha p) = Φ p := by
   rw [glueLift_def, Function.comp_apply, glueIncl_def, Homeomorph.symm_apply_apply]
-  exact TreeCurve.NeckDiscs.smoothingLift_smoothingIncl (smoothingIncl_hyp hΦ) hp
+  exact TreeCurve.NeckDiscs.smoothingLift_smoothingIncl
+    (by simpa only [glueIncl_eq_glueIncl_iff] using hΦ) hp
 
 /-- **Uniqueness of the lift.** If `Φ` takes the same value at two points off the necks with the
 same image in the glued domain, a map on the glued domain that sends `glueIncl h ha p` to `Φ p`
@@ -163,7 +156,8 @@ same value at two points off the necks with the same image in the glued domain. 
 theorem continuous_glueLift [TopologicalSpace M]
     (hc : ContinuousOn Φ (D.offNecks D.centeredCoord (D.glueParam a t) r)) :
     Continuous (glueLift hr h ha Φ) :=
-  (TreeCurve.NeckDiscs.continuous_smoothingLift (smoothingIncl_hyp hΦ) hc).comp
+  (TreeCurve.NeckDiscs.continuous_smoothingLift
+      (by simpa only [glueIncl_eq_glueIncl_iff] using hΦ) hc).comp
     (glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.symm.continuous
 
 /-- **The lift is continuous at a point where `Φ` is continuous at its preimages.** If `Φ` takes
@@ -175,13 +169,12 @@ theorem continuousAt_glueLift_quotient_mk [TopologicalSpace M]
     (hc : ∀ p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r,
       glueIncl h ha p = Quotient.mk _ x → ContinuousAt Φ p) :
     ContinuousAt (fun x' ↦ glueLift hr h ha Φ (Quotient.mk _ x')) x := by
-  have he := TreeCurve.Iso.contMDiff_restrictScalars (glueSmoothingIso h ha).symm
-    (𝕜 := ℂ) (n := 0)
   simp_rw [glueLift_quotient_mk]
   exact ContinuousAt.comp (f := (glueSmoothingIso h ha).symm)
-    (TreeCurve.NeckDiscs.continuousAt_smoothingLift_quotient_mk (smoothingIncl_hyp hΦ)
+    (TreeCurve.NeckDiscs.continuousAt_smoothingLift_quotient_mk
+      (by simpa only [glueIncl_eq_glueIncl_iff] using hΦ)
       fun p hp hpx ↦ hc p hp ((glueIncl_eq_mk_iff h ha).2 hpx))
-    he.continuous.continuousAt
+    (glueSmoothingIso h ha).symm.continuous.continuousAt
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ] {E H : Type*}
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
@@ -197,9 +190,10 @@ theorem contMDiffAt_glueLift_quotient_mk {x : Σ _ : (D.glue a t h ha).V, OnePoi
     ContMDiffAt 𝓘(𝕜, ℂ) I n (fun x' ↦ glueLift hr h ha Φ (Quotient.mk _ x')) x := by
   simp_rw [glueLift_quotient_mk]
   exact ContMDiffAt.comp (f := (glueSmoothingIso h ha).symm) x
-    (TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk (smoothingIncl_hyp hΦ)
+    (TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk
+      (by simpa only [glueIncl_eq_glueIncl_iff] using hΦ)
       fun p hp hpx ↦ hs p hp ((glueIncl_eq_mk_iff h ha).2 hpx))
-    (TreeCurve.Iso.contMDiff_restrictScalars (glueSmoothingIso h ha).symm x)
+    ((glueSmoothingIso h ha).symm.contMDiff_restrictScalars x)
 
 /-- **The lift is `C^n` on the normalization of the glued domain** when `Φ` is `C^n` on the
 points off the necks and takes the same value at two points off the necks with the same image in
@@ -208,8 +202,9 @@ theorem contMDiff_glueLift_quotient_mk
     (hs : ContMDiffOn 𝓘(𝕜, ℂ) I n Φ (D.offNecks D.centeredCoord (D.glueParam a t) r)) :
     ContMDiff 𝓘(𝕜, ℂ) I n (fun x ↦ glueLift hr h ha Φ (Quotient.mk _ x)) := by
   simp_rw [glueLift_quotient_mk]
-  exact (TreeCurve.NeckDiscs.contMDiff_smoothingLift_quotient_mk (smoothingIncl_hyp hΦ) hs).comp
-    (TreeCurve.Iso.contMDiff_restrictScalars (glueSmoothingIso h ha).symm)
+  exact (TreeCurve.NeckDiscs.contMDiff_smoothingLift_quotient_mk
+      (by simpa only [glueIncl_eq_glueIncl_iff] using hΦ) hs).comp
+    (glueSmoothingIso h ha).symm.contMDiff_restrictScalars
 
 /-- **Off the flag points, the lift is `C^n` where `Φ` is `C^n` off the necks and off the flag
 points of the nodes with vanishing gluing parameter.** If `Φ` takes the same value at two points
@@ -228,8 +223,9 @@ theorem contMDiffAt_glueLift_quotient_mk_of_notMem_flagPointSet
   simp_rw [glueLift_quotient_mk]
   exact ContMDiffAt.comp (f := (glueSmoothingIso h ha).symm) x
     (TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk_of_notMem_flagPointSet
-      (smoothingIncl_hyp hΦ) (fun _ ↦ D.specialVector_ne_zero _) hs hx')
-    (TreeCurve.Iso.contMDiff_restrictScalars (glueSmoothingIso h ha).symm x)
+      (by simpa only [glueIncl_eq_glueIncl_iff] using hΦ) (fun _ ↦ D.specialVector_ne_zero _)
+      hs hx')
+    ((glueSmoothingIso h ha).symm.contMDiff_restrictScalars x)
 
 end Lift
 

@@ -427,19 +427,10 @@ theorem bijective_localHomologyLinearCrossProd {E : Type w} [NormedAddCommGroup 
     Function.Bijective (localHomologyLinearCrossProd k {x} T (finrank ℝ E) a).hom := by
   have hcross := bijective_singularHomologyCrossRelPair_complSingleton (k := k) φ hx
     (TopCat.of Y) hT.isOpen_compl rfl a _ rfl
-  have hpair := (ConcreteCategory.isIso_iff_bijective _).1 (Iso.isIso_hom
-    (TopPair.singularHomologyMapIso (𝟙_ (ModuleCat.{w} k) ⊗ 𝟙_ (ModuleCat.{w} k) : ModuleCat k)
-      (TopPair.prodComplIso {x} T) (finrank ℝ E + a)))
-  rw [TopPair.singularHomologyMapIso_hom] at hpair
-  -- The change of coefficients along the left unitor `k ⊗ k ≅ k` is an isomorphism.
-  have hcoeff := (ConcreteCategory.isIso_iff_bijective _).1
-    (Iso.isIso_hom
-      { hom := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom
-          (TopPair.ofSubset (({x} ×ˢ T)ᶜ : Set (TopCat.of (X × Y)))) (finrank ℝ E + a)
-        inv := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).inv _ _ })
-  rw [localHomologyLinearCrossProd_def, localHomologyMulCross_def,
-    ← TopPair.prodComplIso_hom]
-  exact hcoeff.comp (hpair.comp hcross)
+  rw [localHomologyLinearCrossProd_def,
+    localHomologyMulCross_eq_comp_singularHomologyProdComplIso (λ_ (𝟙_ (ModuleCat.{w} k))),
+    ModuleCat.hom_comp, LinearMap.coe_comp]
+  exact ((ConcreteCategory.isIso_iff_bijective _).1 inferInstance).comp hcross
 
 /-- **Local homology along a point with a chart times a closed set vanishes below the chart
 dimension.** Let `x` be a point of a `T₁` space `X` with a chart to a finite-dimensional real
@@ -466,8 +457,7 @@ theorem isZero_localHomology_singleton_prod_of_lt_finrank {E : Type w} [NormedAd
       (asIso
         (TopCat.singularHomologyKunnethRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ Tᶜ R R j)).symm
   -- Pass to the complement of `{x} × T`, and change coefficients along the unitor `k ⊗ k ≅ k`.
-  exact hpair.of_iso (TopPair.singularHomologyMapIso (R ⊗ R) (TopPair.prodComplIso {x} T) j ≪≫
-    TopPair.singularHomologyCoefficientIso (λ_ R) _ j).symm
+  exact hpair.of_iso (singularHomologyProdComplIso (λ_ R) {x} T j).symm
 
 /-- **The cross product of local homology with coefficients in `k` is bijective** at a point `x`
 of a `T₁` space `X` with a chart to a finite-dimensional real normed space `E` and at any point

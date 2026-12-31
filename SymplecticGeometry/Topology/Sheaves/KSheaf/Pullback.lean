@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 
 /-!
