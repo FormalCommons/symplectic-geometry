@@ -348,19 +348,20 @@ corrects the lines above. Then, for critical points `p`, `q`, orientations
 
 ### `Cochain/Coboundary.lean`
 
-- `rigidTrajectoryPoints g hf p q : Set M`, the points of
+- `negGradientTrajectorySlice g hf p q : Set M`, the points of
   $W^u(p)\cap W^s(q)$ on the level $(f(p)+f(q))/2$, one on each
   trajectory (`existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet`).
-  `IsMorseSmaleGradient.finite_rigidTrajectoryPoints` for
-  `ind p = ind q + 1`: a compact zero-dimensional slice, by
-  `isCompact_brokenTrajectorySpace_negGradientFlow`,
-  `brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords` and
-  `exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`.
-  `rigidTrajectoryPoints_eq_of_level`: any other level between $f(q)$
-  and $f(p)$ gives the same trajectories, through
-  `negGradientFlowLevelSliceDiffeomorph`.
+  `IsMorseSmaleGradient.finite_negGradientTrajectorySlice` for
+  `ind p = ind q + 1`: on a level that is not a critical value the slice
+  is closed, by `isClosed_brokenTrajectoryRecords_negGradientFlow` and
+  `brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords`, and
+  discrete, by `exists_isSliceChart_unstableSet_inter_stableSet_level`.
+  `bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice` and
+  `finsum_mem_negGradientTrajectorySlice_eq_of_level`: any other level
+  between $f(q)$ and $f(p)$ gives the same trajectories, through
+  `Flow.bijOn_flow_levelCrossingTime`.
 - `morseCoboundary g hf R : morseCochains g hf R →ₗ[R] morseCochains g hf R`,
-  `(morseCoboundary c) p = ∑ q with ind q + 1 = ind p, ∑ᶠ z ∈ rigidTrajectoryPoints g hf p q, trajectoryLineMap g hf p q z (c q)`;
+  `(morseCoboundary c) p = ∑ q with ind q + 1 = ind p, ∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, trajectoryLineMap g hf p q z (c q)`;
   `morseCoboundary_apply`, `morseCoboundary_mem_morseCochainsAt`.
 - `morseCoboundaryAt g hf R k : morseCochainsAt g hf R k →ₗ[R] morseCochainsAt g hf R (k + 1)`
   and `coe_morseCoboundaryAt_apply`.
