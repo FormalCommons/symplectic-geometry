@@ -19,8 +19,15 @@ This file shows that its adjoint transpose for `H.hom^* ⊣ H.hom_*` is the iden
 (`homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforwardHom_hom_app`, in the
 namespace `TopCat.Sheaf`).
 
-The proof compares the two sides on stalks, where each of the maps is an identification of
-stalks of `F` at equal points.
+For a commutative square `f ≫ g = H.hom ≫ ι`, with `f : X ⟶ W` and `g : W ⟶ Z`, the pushforward
+along `H.hom` of `f^* g^* ≅ (f ≫ g)^*` followed by these identifications, read backwards, is a
+natural isomorphism `H.hom_* f^* g^* ≅ ι^*` (`TopCat.Sheaf.pullbackCompPushforwardIsoOfComm`). The
+adjoint transpose of its inverse is the inverse of the identification `f^* g^* F ≅ H.hom^* ι^* F`
+of `TopCat.Sheaf.pullbackCompIsoOfComm`
+(`TopCat.Sheaf.homEquiv_symm_pullbackCompPushforwardIsoOfComm_inv_app`).
+
+The proof of the first lemma compares the two sides on stalks, where each of the maps is an
+identification of stalks of `F` at equal points.
 -/
 
 public section
@@ -75,6 +82,66 @@ theorem homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforward
     rintro x' rfl r h₁ h₂
     rw [Presheaf.stalkSpecializes_refl, Category.comp_id]
   exact key _ (by simp) _ _ _
+
+variable (A) {W : TopCat.{v}}
+
+/-- For an isomorphism `H : X ≅ Y` and a commutative square `f ≫ g = H.hom ≫ ι`, with
+`f : X ⟶ W`, `g : W ⟶ Z` and `ι : Y ⟶ Z`, the natural isomorphism `H.hom_* f^* g^* ≅ ι^*` of
+functors from sheaves on `Z` to sheaves on `Y`. It is the pushforward along `H.hom` of
+`f^* g^* ≅ (f ≫ g)^*` (`TopCat.Sheaf.pullbackCompIsoOfEq`), then the inverse of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom : H.inv^* ≅ H.hom_*`, then
+`H.inv^* (f ≫ g)^* ≅ ι^*` (`TopCat.Sheaf.pullbackCompIsoOfEq` for `H.inv ≫ f ≫ g = ι`). -/
+noncomputable def pullbackCompPushforwardIsoOfComm (H : X ≅ Y) {f : X ⟶ W} {g : W ⟶ Z}
+    {ι : Y ⟶ Z} (w : f ≫ g = H.hom ≫ ι) :
+    pullback A g ⋙ pullback A f ⋙ pushforward A H.hom ≅ pullback A ι :=
+  Functor.isoWhiskerRight (pullbackCompIsoOfEq A rfl) (pushforward A H.hom) ≪≫
+    Functor.isoWhiskerLeft (pullback A (f ≫ g)) (pullbackInvIsoPushforwardHom A H).symm ≪≫
+    pullbackCompIsoOfEq A ((Iso.inv_comp_eq H).2 w)
+
+theorem pullbackCompPushforwardIsoOfComm_def (H : X ≅ Y) {f : X ⟶ W} {g : W ⟶ Z}
+    {ι : Y ⟶ Z} (w : f ≫ g = H.hom ≫ ι) :
+    pullbackCompPushforwardIsoOfComm A H w =
+      Functor.isoWhiskerRight (pullbackCompIsoOfEq A rfl) (pushforward A H.hom) ≪≫
+        Functor.isoWhiskerLeft (pullback A (f ≫ g)) (pullbackInvIsoPushforwardHom A H).symm ≪≫
+        pullbackCompIsoOfEq A ((Iso.inv_comp_eq H).2 w) :=
+  (rfl)
+
+/-- The component at a sheaf `F` of `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm`, as the
+composite of the components of its three steps. -/
+theorem pullbackCompPushforwardIsoOfComm_hom_app (H : X ≅ Y) {f : X ⟶ W} {g : W ⟶ Z}
+    {ι : Y ⟶ Z} (w : f ≫ g = H.hom ≫ ι) (F : Z.Sheaf A) :
+    (pullbackCompPushforwardIsoOfComm A H w).hom.app F =
+      (pushforward A H.hom).map ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).hom.app F) ≫
+        (pullbackInvIsoPushforwardHom A H).inv.app ((pullback A (f ≫ g)).obj F) ≫
+        (pullbackCompIsoOfEq A ((Iso.inv_comp_eq H).2 w)).hom.app F :=
+  (rfl)
+
+/-- The inverse form of `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm_hom_app`. -/
+theorem pullbackCompPushforwardIsoOfComm_inv_app (H : X ≅ Y) {f : X ⟶ W} {g : W ⟶ Z}
+    {ι : Y ⟶ Z} (w : f ≫ g = H.hom ≫ ι) (F : Z.Sheaf A) :
+    (pullbackCompPushforwardIsoOfComm A H w).inv.app F =
+      (pullbackCompIsoOfEq A ((Iso.inv_comp_eq H).2 w)).inv.app F ≫
+        (pullbackInvIsoPushforwardHom A H).hom.app ((pullback A (f ≫ g)).obj F) ≫
+        (pushforward A H.hom).map ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).inv.app F) := by
+  rw [pullbackCompPushforwardIsoOfComm_def]
+  simp only [Iso.trans_inv, NatTrans.comp_app, Functor.isoWhiskerRight_inv,
+    Functor.whiskerRight_app, Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app, Iso.symm_inv,
+    Category.assoc]
+
+/-- The adjoint transpose for `H.hom^* ⊣ H.hom_*` of the inverse of the isomorphism
+`H.hom_* f^* g^* F ≅ ι^* F` of `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm` is the inverse of
+the identification `f^* g^* F ≅ H.hom^* ι^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the
+same square. -/
+theorem homEquiv_symm_pullbackCompPushforwardIsoOfComm_inv_app (H : X ≅ Y) {f : X ⟶ W}
+    {g : W ⟶ Z} {ι : Y ⟶ Z} (w : f ≫ g = H.hom ≫ ι) (F : Z.Sheaf A) :
+    ((pullbackPushforwardAdjunction A H.hom).homEquiv _ _).symm
+        ((pullbackCompPushforwardIsoOfComm A H w).inv.app F) =
+      (pullbackCompIsoOfComm A w).inv.app F := by
+  rw [pullbackCompPushforwardIsoOfComm_inv_app, ← Category.assoc,
+    Adjunction.homEquiv_naturality_right_symm,
+    homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforwardHom_hom_app _ w.symm,
+    ← pullbackCompIsoOfComm_hom_app, ← Iso.app_hom, ← pullbackCompIsoOfComm_symm_app, Iso.app_hom,
+    Iso.symm_hom]
 
 end TopCat.Sheaf
 

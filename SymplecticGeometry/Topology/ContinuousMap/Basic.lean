@@ -53,6 +53,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `id × f` sends only `(a, x)` to `(a, y)`.
 * `ContinuousMap.prodMap_smul_of_smul_eq_self`: the product of a map that commutes with an action
   of `G` and a map between spaces on which `G` acts trivially commutes with the action.
+* `ContinuousMap.mapsTo_prodMap_univ_prod`: if `g` sends `s` into `t`, then `f × g` sends
+  `univ ×ˢ s` into `univ ×ˢ t`.
 
 ## Implementation notes
 
@@ -155,6 +157,12 @@ theorem prodMap_smul_of_smul_eq_self {G X X₁ X' X₁' : Type*}
     (hX' : ∀ (c : G) (x : X'), c • x = x) (hX₁' : ∀ (c : G) (x : X₁'), c • x = x) (c : G)
     (x : X × X') : φ.prodMap ψ (c • x) = c • φ.prodMap ψ x :=
   Prod.ext (hφ c x.1) ((congrArg ψ (hX' c x.2)).trans (hX₁' c (ψ x.2)).symm)
+
+/-- If `g` sends `s` into `t`, then `f × g` sends `univ ×ˢ s` into `univ ×ˢ t`. -/
+theorem mapsTo_prodMap_univ_prod {γ δ : Type*} [TopologicalSpace γ] [TopologicalSpace δ]
+    (f : C(α, β)) {g : C(γ, δ)} {s : Set γ} {t : Set δ} (h : Set.MapsTo g s t) :
+    Set.MapsTo (f.prodMap g) (Set.univ ×ˢ s) (Set.univ ×ˢ t) :=
+  (Set.mapsTo_univ f Set.univ).prodMap h
 
 /-- The restriction `C(s, t)` of a continuous map `f : C(α, β)` that maps `s` into `t`: the
 continuous map underlying `Set.MapsTo.restrict`. Unlike Mathlib's `ContinuousMap.restrictPreimage`,

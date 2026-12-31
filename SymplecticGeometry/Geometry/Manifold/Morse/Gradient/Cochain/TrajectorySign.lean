@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.LinearAlgebra.Orientation.IntersectionLine
 import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
 import TauCeti.LinearAlgebra.Orientation.Prod
 
@@ -52,6 +53,21 @@ that [Mescher2016, Appendix A.1] uses for the signs of rigid trajectories, with 
 `T_z W^s(q)` read from Weber's coorientation and a pointwise orientation of `T_z M` in place of an
 orientation of `M`.
 
+The two signs differ by `(-1) ^ (k * (n - k))`, where `k = ind q` and `n = dim M`
+(`SymplecticGeometry.mescherSign_eq_neg_one_pow_mul_weberSign`). In Weber's convention
+[Weber2006, Proposition 3.10] the tangent space of `W^u(p)` is compared with the velocity
+followed by lifts of the normal space of `W^s(q)`; in Mescher's [Mescher2016, Appendix A.1] the
+velocity spans the kernel of the sum map, oriented against the product orientation of
+`T_z W^u(p) × T_z W^s(q)`. Comparing the two bases transposes a block of `k` lifted normal vectors
+with a basis of `T_z W^s(q)`, of `n - k` vectors, which gives the factor. Neither source states the
+relation itself. Both signs vanish where `W^u(p)` and `W^s(q)` are not transverse at `z`, so it
+holds without a Morse–Smale hypothesis, and at a minimum `q` it holds for both orientations of the
+zero space, both signs reversing with `oq`. The linear algebra is
+`Orientation.linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul`, applied to
+`U = T_z W^u(p)`, `S = T_z W^s(q)`, the form `-df_z` and the vector `-∇f z`. With
+`SymplecticGeometry.weberSign_negGradientFlow` it shows that Mescher's sign is constant along each
+trajectory (`SymplecticGeometry.mescherSign_negGradientFlow`).
+
 ## Main definitions
 
 * `SymplecticGeometry.weberSign`: Weber's sign of a point of `W^u(p) ∩ W^s(q)`.
@@ -75,10 +91,17 @@ orientation of `M`.
   negative gradient, Mescher's sign is `±1`;
 * `SymplecticGeometry.mescherSign_of_surjective`: where the sets meet transversally, it is `1`
   exactly when the velocity is a positive basis of the kernel of the sum map;
+* `SymplecticGeometry.mescherSign_of_not_surjective`,
+  `SymplecticGeometry.weberSign_of_not_surjective`: where the sets are not transverse at `z`, both
+  signs are `0`;
 * `SymplecticGeometry.mescherSign_eq_of_orientation`: it does not depend on the orientation of
   `T_z M`;
 * `SymplecticGeometry.mescherSign_neg_left`, `SymplecticGeometry.mescherSign_neg_right`: it
-  reverses with `op` and with `oq`.
+  reverses with `op` and with `oq`;
+* `SymplecticGeometry.mescherSign_eq_neg_one_pow_mul_weberSign`: Mescher's sign is
+  `(-1) ^ (ind q * (n - ind q))` times Weber's;
+* `SymplecticGeometry.mescherSign_negGradientFlow`: Mescher's sign is constant along each
+  trajectory.
 
 ## Implementation notes
 
@@ -564,6 +587,15 @@ theorem mescherSign_of_not_surjective
     mescherSign g hf hp hq op oq hpq hz = 0 := by
   simp only [mescherSign_def, h, ↓reduceDIte]
 
+/-- Where the sets do not meet transversally, Weber's sign is `0`. -/
+theorem weberSign_of_not_surjective
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (h : ¬Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    weberSign g hf hp hq op oq hpq hz = 0 := by
+  rw [weberSign_def, negGradientTrajectoryComparison_eq_prod hf p q z,
+    Orientation.linearMapSign_prod_mkQ_comp_subtype_of_sup_ne_top _ _
+      (mt (surjective_unstableStableTangentSum_iff hf p q z).2 h)]
+
 /-- **Reversing the orientation of `p` reverses Mescher's sign.** -/
 @[simp]
 theorem mescherSign_neg_left
@@ -587,6 +619,47 @@ theorem mescherSign_neg_right
       rw [Fintype.card_fin, finrank_ker_unstableStableTangentSum hf hp hq hpq hz h])
   · rw [mescherSign_of_not_surjective hf hp hq op _ hpq hz h,
       mescherSign_of_not_surjective hf hp hq op _ hpq hz h, neg_zero]
+
+/-! ### Mescher's sign through Weber's -/
+
+/-- **Mescher's sign through Weber's.** At a point `z` of `W^u(p) ∩ W^s(q)`, with
+`k = ind q` and `n = dim M`, Mescher's sign is `(-1) ^ (k * (n - k))` times Weber's sign. Where
+`W^u(p)` and `W^s(q)` are not transverse at `z`, both signs are `0`, so the relation needs no
+Morse–Smale hypothesis. At a minimum `q` (`k = 0`) it holds for both orientations `oq` of the
+zero space. This compares the sign convention of [Mescher2016, Appendix A.1] with Weber's
+characteristic sign [Weber2006, Definition 4.2]. -/
+theorem mescherSign_eq_neg_one_pow_mul_weberSign
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    mescherSign g hf hp hq op oq hpq hz =
+      (-1) ^ (manifoldMorseIndex 𝓘(ℝ, E) f q *
+          (Module.finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f q)) *
+        weberSign g hf hp hq op oq hpq hz := by
+  by_cases h : Function.Surjective (unstableStableTangentSum g hf p q z)
+  · have hne : p ≠ q := by rintro rfl; omega
+    have hx : 0 < (LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z)
+        (mescherVelocity g hf hz).val.1 := by
+      rw [LinearMap.comp_apply, negGradientTrajectoryComparison_apply, LinearMap.fst_apply,
+        coe_fst_mescherVelocity]
+      exact neg_pos.2
+        (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+          g hf hne hz)
+    simp only [mescherSign_def, h, ↓reduceDIte]
+    rw [mescherOrientation, stableSetOrientation, weberSign_def,
+      negGradientTrajectoryComparison_eq_prod hf p q z]
+    exact Orientation.linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul _ _ _ _ h _
+      hx _ _ _ _ (finrank_ker_unstableStableTangentSum hf hp hq hpq hz h) _ _ _
+  · rw [mescherSign_of_not_surjective hf hp hq op oq hpq hz h,
+      weberSign_of_not_surjective hf hp hq op oq hpq hz h, mul_zero]
+
+/-- **Mescher's sign is constant along a trajectory.** The sign at the image of `z` under the
+negative gradient flow at any time `t` is the sign at `z`. -/
+theorem mescherSign_negGradientFlow
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (t : ℝ) :
+    mescherSign g hf hp hq op oq hpq (Flow.isInvariant_unstableSet_inter_stableSet _ p q t hz) =
+      mescherSign g hf hp hq op oq hpq hz := by
+  rw [mescherSign_eq_neg_one_pow_mul_weberSign, mescherSign_eq_neg_one_pow_mul_weberSign,
+    weberSign_negGradientFlow]
 
 namespace IsMorseSmaleGradient
 
