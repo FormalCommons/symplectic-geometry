@@ -142,7 +142,8 @@ theorem b₀_eq_curve_of_cylinderCoord_eq {δ η : ℝ} {χ : ℕ → ℕ} (hχ 
     (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0))) :
     L.b₀ = ℓ.curve z.1 :=
   L.b₀_eq_curve_of_tendsto_sub (fun k ↦ hi (χ k)) (hℓ.comp hχ)
-    (((hyz.comp hχ).fst_nhds).congr fun k ↦ by simp [hy])
+    ((TrajectoryDomain.IsAttachmentLift.tendsto_cylinderCoord_fst_sub
+      (D := fun k ↦ (x k).domain) ⟨hyz, hy⟩).comp hχ)
 
 end Trajectory.SphereBubbleTreeLimit
 

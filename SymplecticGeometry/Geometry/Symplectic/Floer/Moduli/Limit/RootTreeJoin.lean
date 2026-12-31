@@ -162,19 +162,10 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       ∀ X, (∃ a c, ιS a c = X) ∨
         R.IsConstRescaledLevel U φ (fun (_ : Unit) z ↦ ∃ a, P a ∧ y a = z) X := by
   classical
-  -- The shifted attachment coordinates converge to `(s₀, t₁)`.
-  have hs₀ (a : s) : Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 -
-      τ k) atTop (𝓝 s₀) := by
-    simpa only [(hy a).cylinderCoord_eq, add_sub_cancel_left] using (hy a).tendsto.fst_nhds
-  have ht₀ (a : s) : Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2)
-      atTop (𝓝 (t₁ : AddCircle (1 : ℝ))) := by
-    refine (((AddCircle.continuous_mk' 1).tendsto t₁).comp (hy a).tendsto.snd_nhds).congr
-      fun k ↦ ?_
-    rw [comp_apply, QuotientAddGroup.mk'_apply, (hy a).cylinderCoord_eq]
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
-    (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he he_inj
-      hw rfl hZ
+    (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a)
+      (hy a).tendsto_cylinderCoord_fst_sub (hy a).tendsto_cylinderCoord_snd he he_inj hw rfl hZ
   have : Nonempty {a // P a} := let ⟨a, ha⟩ := hP; ⟨⟨a, ha⟩⟩
   have hSW : HasSameSpheres (Sigma.uncurry V) (Sigma.uncurry W) :=
     (HasSameSpheres.sigma fun a ↦ (hS a).2.2).trans
