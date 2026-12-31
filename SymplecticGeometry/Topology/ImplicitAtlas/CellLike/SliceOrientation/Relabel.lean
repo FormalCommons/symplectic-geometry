@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.RegStratumRelabel
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 
 /-!
@@ -19,13 +19,14 @@ stratification of `𝒜.relabel f hf` (`CellLike/Relabel.lean`). For `I ⊆ J` i
 for those of `σ`, `C'` and `C` for the slices of the regular loci, and `W' = Y'_J ↓∩ C'`,
 `W = Y_(f J) ↓∩ C`.
 
-* `pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationIso`:
-  the slice comparison `regStratumSliceNormalOrientationIso` of `σ.relabel f hf` at `I ⊆ J` and
-  that of `σ` at `f I ⊆ f J` agree under the homeomorphism `W' ≃ₜ W`
-  (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterRelabelHomeomorph`), the comparisons
-  `relabelRegStratumIicOrientationSheafIso` of the orientation sheaves of the closed strata at `J`
-  and `I`, and the identification of the normal factors along `LinearEquiv.piFinsetMap` and
-  `LinearEquiv.piFinsetCongr`.
+The main theorem,
+`pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationSheafIso`,
+says that the slice comparison `regStratumSliceNormalOrientationIso` of `σ.relabel f hf` at
+`I ⊆ J` and that of `σ` at `f I ⊆ f J` agree under the homeomorphism `W' ≃ₜ W`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterRelabelHomeomorph`), the comparisons
+`relabelRegStratumIicOrientationSheafIso` of the orientation sheaves of the closed strata at `J`
+and `I`, and the identification of the normal factors along `LinearEquiv.piFinsetMap` and
+`LinearEquiv.piFinsetCongr`.
 
 The statement and its proof follow
 `TauCeti.ImplicitAtlasWithBoundary`
@@ -89,7 +90,8 @@ footprint maps into the closed strata at `f I` and `I`, `R_J`, `R_I` for
   of the pullbacks along the two factorizations of `W' → Y_(f J)^s`, followed by `i'^*` of
   `R_J`; then the precomposition with `M`, and `regStratumSliceNormalOrientationIso` of
   `σ.relabel f hf` at `I ⊆ J` and `s`. -/
-theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationIso
+theorem
+  pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationSheafIso
     {I J : Finset A'} (h : I ⊆ J) (s : S) :
     (Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h
@@ -104,7 +106,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStra
           ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)))
         (g' := ofHom (σ.relabelRegStratumIicHomeomorph f hf I s).toContinuousMap)
         (by
-          rw [← σ.regLocusSubtypeRelabelHomeomorph_regStratumIic f hf I s]
+          rw [σ.relabelRegStratumIicHomeomorph_def f hf I s]
           exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h
             ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)
             (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)
@@ -131,7 +133,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStra
                 ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)) ≫
               ofHom (σ.relabelRegStratumIicHomeomorph f hf J s).toContinuousMap)
             (by
-              rw [← σ.regLocusSubtypeRelabelHomeomorph_regStratumIic f hf J s]
+              rw [σ.relabelRegStratumIicHomeomorph_def f hf J s]
               exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal f hf h
                 (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s))).hom.app
             ((σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k) ≫
@@ -184,7 +186,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStra
     ((𝒜.relabel f hf).isLocalHomeomorph_regLocusSliceInterFootprint h
       ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s))
     (fun x ↦ by
-      rw [← σ.regLocusSubtypeRelabelHomeomorph_regStratumIic f hf I s]
+      rw [σ.relabelRegStratumIicHomeomorph_def f hf I s]
       exact ConcreteCategory.congr_hom
         (𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h
           ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)

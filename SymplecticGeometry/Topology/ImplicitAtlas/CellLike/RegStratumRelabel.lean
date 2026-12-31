@@ -28,9 +28,9 @@ file states this, and compares their orientation sheaves, equivariantly:
   with the inclusions `Y^s ⊆ Y^t` for `s ≤ t` and `∂Y^s ⊆ Y^s`
   (`inclusion_relabelRegStratumIicHomeomorph_inclusion`,
   `ofHom_inclusion_comp_relabelRegStratumIicHomeomorph`,
-  `inclusion_relabelRegStratumIioHomeomorph`). On the closed strata, the restriction
-  `TauCeti.ImplicitAtlasWithBoundary.regLocusSubtypeRelabelHomeomorph` of that identity is
-  `relabelRegStratumIicHomeomorph` (`regLocusSubtypeRelabelHomeomorph_regStratumIic`).
+  `inclusion_relabelRegStratumIioHomeomorph`). The first is
+  `TauCeti.ImplicitAtlasWithBoundary.regLocusSubtypeRelabelHomeomorph` for the closed strata
+  (`relabelRegStratumIicHomeomorph_def`).
 * `relabelRegStratumIicHomeomorph_restrictAction`: it intertwines the action of
   `g ∈ ∏_(α ∈ I) Γ_(f α)` with that of `MulEquiv.piFinsetMap Γ f I g`.
 * `relabelRegStratumIicOrientationSheafIso k f hf I s`: the pullback along it of the orientation
@@ -94,16 +94,24 @@ most `s`, and the homeomorphism, the restriction of `Homeomorph.setCongr` of `re
 is the identity on them. -/
 def relabelRegStratumIicHomeomorph :
     (σ.relabel f hf).regStratumIic I s ≃ₜ σ.regStratumIic (I.map f) s :=
-  (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).subtype fun y ↦
-    (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s y).symm
+  𝒜.regLocusSubtypeRelabelHomeomorph f hf I
+    (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s)
+
+/-- `relabelRegStratumIicHomeomorph` is `regLocusSubtypeRelabelHomeomorph` for the closed strata
+of `s` of `σ.relabel f hf` at `I` and of `σ` at `f I`. -/
+theorem relabelRegStratumIicHomeomorph_def :
+    σ.relabelRegStratumIicHomeomorph f hf I s =
+      𝒜.regLocusSubtypeRelabelHomeomorph f hf I
+        (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s) :=
+  (rfl)
 
 /-- The homeomorphism `relabelRegStratumIicHomeomorph` is the identity on the points of
 `X_(f I)`. -/
 @[simp]
 theorem coe_coe_relabelRegStratumIicHomeomorph_apply (y : (σ.relabel f hf).regStratumIic I s) :
     ((σ.relabelRegStratumIicHomeomorph f hf I s y : 𝒜.regLocus (I.map f)) : T (I.map f)) =
-      ((y : (𝒜.relabel f hf).regLocus I) : T (I.map f)) :=
-  (rfl)
+      ((y : (𝒜.relabel f hf).regLocus I) : T (I.map f)) := by
+  rw [relabelRegStratumIicHomeomorph_def, coe_coe_regLocusSubtypeRelabelHomeomorph_apply]
 
 /-- The inverse of `relabelRegStratumIicHomeomorph` is the identity on the points of
 `X_(f I)`. -/
@@ -111,8 +119,8 @@ theorem coe_coe_relabelRegStratumIicHomeomorph_apply (y : (σ.relabel f hf).regS
 theorem coe_coe_relabelRegStratumIicHomeomorph_symm_apply (z : σ.regStratumIic (I.map f) s) :
     (((σ.relabelRegStratumIicHomeomorph f hf I s).symm z : (𝒜.relabel f hf).regLocus I) :
         T (I.map f)) =
-      ((z : 𝒜.regLocus (I.map f)) : T (I.map f)) :=
-  (rfl)
+      ((z : 𝒜.regLocus (I.map f)) : T (I.map f)) := by
+  rw [relabelRegStratumIicHomeomorph_def, coe_coe_regLocusSubtypeRelabelHomeomorph_symm_apply]
 
 /-- **The boundaries of the closed strata of the relabelled stratification.** The boundary of the
 closed stratum of `s` of the regular locus at `I` of `σ.relabel f hf` is homeomorphic to the
@@ -146,7 +154,9 @@ stratification and for `σ`. -/
 theorem inclusion_relabelRegStratumIioHomeomorph (z : (σ.relabel f hf).regStratumIio I s) :
     inclusion regStratumIio_subset_regStratumIic (σ.relabelRegStratumIioHomeomorph f hf I s z) =
       σ.relabelRegStratumIicHomeomorph f hf I s (inclusion regStratumIio_subset_regStratumIic z) :=
-  (rfl)
+  Subtype.ext <| Subtype.ext <| by
+    simp only [coe_coe_relabelRegStratumIicHomeomorph_apply,
+      coe_coe_relabelRegStratumIioHomeomorph_apply]
 
 /-- `relabelRegStratumIicHomeomorph` commutes with the inclusions of closed strata: for `s ≤ t`,
 with the inclusions of the closed strata of `s` in those of `t`, for the relabelled
@@ -157,7 +167,8 @@ theorem inclusion_relabelRegStratumIicHomeomorph_inclusion {s t : S} (hst : s �
         (σ.relabelRegStratumIicHomeomorph f hf I s y) =
       σ.relabelRegStratumIicHomeomorph f hf I t
         (inclusion (regStratumIic_subset_regStratumIic hst) y) :=
-  (rfl)
+  Subtype.ext <| Subtype.ext <| by
+    simp only [coe_coe_relabelRegStratumIicHomeomorph_apply]
 
 /-- `relabelRegStratumIicHomeomorph` commutes with the inclusions of closed strata, as a
 commutative square in `TopCat`: for `s ≤ t`, the inclusion of the closed strata of the relabelled
@@ -173,16 +184,6 @@ theorem ofHom_inclusion_comp_relabelRegStratumIicHomeomorph {s t : S} (hst : s �
   ext y : 1
   exact (σ.inclusion_relabelRegStratumIicHomeomorph_inclusion f hf I hst y).symm
 
-/-- On the closed strata, the restriction
-`TauCeti.ImplicitAtlasWithBoundary.regLocusSubtypeRelabelHomeomorph` of the identity
-`X_I^reg → X_(f I)^reg` is `relabelRegStratumIicHomeomorph`. -/
-theorem regLocusSubtypeRelabelHomeomorph_regStratumIic :
-    𝒜.regLocusSubtypeRelabelHomeomorph f hf I
-        (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s) =
-      σ.relabelRegStratumIicHomeomorph f hf I s := by
-  ext y
-  rw [coe_coe_regLocusSubtypeRelabelHomeomorph_apply, coe_coe_relabelRegStratumIicHomeomorph_apply]
-
 /-- The square of the inclusions of the closed strata in the regular loci, the identity
 `X_I^reg → X_(f I)^reg` and `relabelRegStratumIicHomeomorph` commutes. -/
 theorem ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel :
@@ -190,10 +191,8 @@ theorem ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel :
         TopCat.ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap =
       TopCat.ofHom (σ.relabelRegStratumIicHomeomorph f hf I s).toContinuousMap ≫
         TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic (I.map f) s)) := by
-  ext y
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
-    ContinuousMap.subtypeVal_apply, Homeomorph.setCongr_apply]
-  exact (σ.coe_coe_relabelRegStratumIicHomeomorph_apply f hf I s y).symm
+  rw [relabelRegStratumIicHomeomorph_def]
+  exact 𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel_of_iff f hf I _
 
 /-- **`relabelRegStratumIicHomeomorph` is equivariant.** It intertwines the action of
 `g ∈ ∏_(α ∈ I) Γ_(f α)` on the closed stratum of the relabelled stratification, restricted from
