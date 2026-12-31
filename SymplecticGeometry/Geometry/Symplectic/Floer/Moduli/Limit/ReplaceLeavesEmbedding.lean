@@ -446,9 +446,9 @@ theorem isReplaceLeavesEmbedding_replaceLeaves {t : Type} [Fintype t] (P : Bubbl
     | inr a j => exact .inl ⟨a, j, (replaceLeavesInrEmbedding_apply ..).symm⟩
 
 /-- **The levels of `P` in a tree with its leaves replaced, with their special points.** When
-`R` is the tree `P` with each leaf `e a` replaced by `S a` (`IsReplaceLeavesEmbedding`), the
-leaves of `P` are not its root and have no children, the constant levels of `P` go into `R` at its
-root as `IsPlacedConstLevelsMap` says, the root of `S a` taking the place of the leaf `e a`. -/
+`R` is the tree `P` with each leaf `e a` replaced by `S a` (`IsReplaceLeavesEmbedding`), and the
+leaves of `P` are not its root and have no children, then the constant levels of `P` go into `R` at
+its root as `IsPlacedConstLevelsMap` says, the root of `S a` taking the place of the leaf `e a`. -/
 theorem IsReplaceLeavesEmbedding.isPlacedConstLevelsMap {R : BubbleLevelTree w₀}
     {U : R.ι → OnePoint ℂ → M} {p : ℝ × ℝ} {P : BubbleLevelTree p} {t : Type*} {e : t ↪ P.ι}
     {m : M} {w₁ : ℝ × ℝ} {S : t → BubbleLevelTree w₁} {V : ∀ a, (S a).ι → OnePoint ℂ → M}
