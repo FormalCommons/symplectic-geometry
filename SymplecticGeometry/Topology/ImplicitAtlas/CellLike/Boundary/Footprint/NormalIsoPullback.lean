@@ -31,7 +31,7 @@ condition `normalIso_footprintMap` of the boundary orientation data (Pardon, Def
 
 The twist is moved past the composite pullbacks of the square by
 `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`, and the sign
-`boundarySignIso` is read as a scalar by
+`boundarySignIso` is read as a scalar (`sheafComposeMapIso_boundarySignIso_hom_app`) by
 `CategoryTheory.Sheaf.sheafCompose_map_pre_zsmul_app`.
 
 ## References
