@@ -87,11 +87,11 @@ trajectories `y ν`, all with `L + 1` cylinders (`hL`), along the levels given b
 the cylinder `r` of `y ν`, read through `hL ν`. The data are:
 
 * a numbering `lev` of the levels of `B` by the levels `(r, i)` of the chains, a threshold
-  `δ > 0`, finite sets `Z i` (the bubbling points) and `P i` of the strip `ℝ × [0, 1)`, and
-  masses `m i`, such that the cylinders of the level `lev i`, shifted by `c (lev i)`, converge to
-  the level `i` of `B` with the bubbling points `Z i` and masses `m i` (`IsCylinderLevelLimit`),
-  no energy is lost away from the levels, and the points of attachment of the level `i` of `B`
-  are the images in `ℝ × ℝ/ℤ` of `Z i ∪ P i`;
+  `δ > 0`, disjoint finite sets `Z i` (the bubbling points) and `P i` of the strip
+  `ℝ × [0, 1)`, and masses `m i`, such that the cylinders of the level `lev i`, shifted by
+  `c (lev i)`, converge to the level `i` of `B` with the bubbling points `Z i` and masses `m i`
+  (`IsCylinderLevelLimit`), no energy is lost away from the levels, and the points of attachment
+  of the level `i` of `B` are the images in `ℝ × ℝ/ℤ` of `Z i ∪ P i`;
 * the limits of the sphere components, `spheres` (`Trajectory.SphereComponentLimits`, with
   threshold `δS > 0`): a forest `p` on `Fin k` and numberings `f ν` of the sphere components of
   `y ν` by `Fin k` that carry `p` to their parent maps; the component `a` is attached to the
@@ -138,7 +138,8 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   δ : ℝ
   /-- The bubbling points of the levels, in the strip `ℝ × [0, 1)`. -/
   Z : Fin (B.k + 1) → Finset (ℝ × ℝ)
-  /-- The points of attachment of the levels that are not bubbling points, in the strip. -/
+  /-- The points of attachment of the levels that are not bubbling points, in the strip
+  (`ChainLimit.disjoint_Z_P`). -/
   P : Fin (B.k + 1) → Finset (ℝ × ℝ)
   /-- The masses of the bubbling points. -/
   m : Fin (B.k + 1) → ℝ × ℝ → ℝ
@@ -158,6 +159,8 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   /-- The bubbling points and the other points of attachment lie in the strip `ℝ × [0, 1)`. -/
   subset_univ_prod_Ico (i : Fin (B.k + 1)) :
     ((Z i ∪ P i : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1
+  /-- No point of `P i` is a bubbling point of the level `i`. -/
+  disjoint_Z_P (i : Fin (B.k + 1)) : Disjoint (Z i) (P i)
   /-- The points of attachment of the level `i` of `B` are the images of `Z i ∪ P i`. -/
   Z_eq (i : Fin (B.k + 1)) : B.Z i = (Z i ∪ P i).image fun z ↦ (z.1, (z.2 : AddCircle (1 : ℝ)))
   /-- The threshold of the convergence of the sphere components. -/
