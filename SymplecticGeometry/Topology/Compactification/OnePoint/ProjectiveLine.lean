@@ -56,6 +56,9 @@ A quotient `projDiv a b` of finite points is `∞` exactly when `b = 0`
 normed field with `g` continuous at `x`, if `projDiv (f x) (g x)` is finite, then near `x` the
 affine chart `OnePoint.affineChart` reads `projDiv (f y) (g y)` as `f y / g y`
 (`OnePoint.eventuallyEq_affineChart_coe_projDiv_coe`).
+
+Two invertible matrices act alike on `OnePoint K` exactly when one is a nonzero multiple of the
+other (`Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff`).
 -/
 
 public section
@@ -368,5 +371,31 @@ theorem exists_contMDiffAt_toHomogeneous_eq_smul {𝕜 : Type*} [NontriviallyNor
 
 
 end OnePoint
+
+namespace Matrix.GeneralLinearGroup
+
+/-- **Invertible matrices with the same Möbius transformation differ by a scalar.** Two elements
+of `GL (Fin 2) K` act alike on the projective line `OnePoint K` exactly when one is a nonzero
+multiple of the other, since the scalar matrices are the kernel of the action (Tau Ceti's
+`TauCeti.ker_toPermHom_onePoint_eq_center`, through the faithful action of `PGL(2, K)`). -/
+theorem forall_smul_onePoint_eq_iff {K : Type*} [Field K] [DecidableEq K]
+    {g g' : GL (Fin 2) K} :
+    (∀ x : OnePoint K, g • x = g' • x) ↔
+      ∃ k : K, k ≠ 0 ∧ (g' : Matrix (Fin 2) (Fin 2) K) = k • (g : Matrix (Fin 2) (Fin 2) K) := by
+  constructor
+  · intro h
+    obtain ⟨u, hu⟩ := ProjGenLinGroup.mk_eq_mk_iff.1
+      (FaithfulSMul.eq_of_smul_eq_smul (α := OnePoint K) fun x ↦ by
+        simpa using h x : ProjGenLinGroup.mk g = ProjGenLinGroup.mk g')
+    refine ⟨u, u.ne_zero, ?_⟩
+    rw [← hu, Units.val_mul, coe_scalar, scalar_apply, ← smul_eq_mul_diagonal]
+  · rintro ⟨k, hk, h⟩ x
+    have hg' : g' = g * scalar (Fin 2) (Units.mk0 k hk) := by
+      ext : 1
+      rw [h, Units.val_mul, coe_scalar, Matrix.scalar_apply, ← smul_eq_mul_diagonal,
+        Units.val_mk0]
+    rw [hg', mul_smul, TauCeti.scalar_smul_onePoint_eq_self]
+
+end Matrix.GeneralLinearGroup
 
 end
