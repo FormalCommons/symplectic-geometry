@@ -66,7 +66,7 @@ onto a fibre of the universal curve ([Pardon2016], Appendix C, §C.1).
   lift of the normalization of that fibre is smooth off the flag points
   (`SymplecticGeometry.CurveChart.contMDiffOn_normalizationLift_comp`).
 * `SymplecticGeometry.CurveChart.BranchCoordinates.isCompact_thickDomain`: the thick domain is
-  compact.
+  compact, so it is a compact space.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.exists_mem_thickDomain_of_mem_plumbedDomain`:
   for `‖σ e‖ < 1` and `‖τ f‖ < 1`, every point of the plumbed domain is a point of the thick
   domain or related to one by the plumbing relation.
@@ -538,6 +538,11 @@ over `b₀`. -/
 theorem isCompact_thickDomain (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
     IsCompact (ζ.thickDomain σ τ) :=
   (ζ.isClosed_thickDomain σ τ).isCompact
+
+/-- The thick domain, with the subspace topology, is a compact space. -/
+instance (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
+    CompactSpace (ζ.thickDomain σ τ) :=
+  isCompact_iff_compactSpace.1 (ζ.isCompact_thickDomain σ τ)
 
 /-- **The nodes that stay** at the parameters `(σ, τ)`: the moved points `pt e (σ e)` of the
 branches `e` whose node is not glued, `τ e.1 = 0`. -/
