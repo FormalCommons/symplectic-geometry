@@ -49,10 +49,11 @@ The connecting map of the pair sends the class of $z^{\mathbb C}_R(w)$ in
 $H_2(\mathbb C, \mathbb C \setminus 0; R)$ to the class of the orbit cycle $a$, read in
 $\mathbb C \setminus 0$ along the inclusion `circleChains.unitCircleToCompl`, with sign `+1`
 (`circleChains.singularHomologyδ_modelThomCycle`). The chain $-H(a) + c_* \beta$ on the ambient
-space lifts $z^{\mathbb C}_R(w)$, and by the homotopy formula its boundary is the image of $a$;
-Tau Ceti's description of the connecting map of a short exact sequence of complexes of modules
-(`CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ`) takes the class of the boundary
-of a lift, with no sign. Radial projection onto the unit circle
+space lifts $z^{\mathbb C}_R(w)$, and by the homotopy formula on absolute chains
+(`TopCat.Homotopy.d_neg_hom_add_singularChainComplexFunctor_map_f`) its boundary is the image of
+$a$; Tau Ceti's description of the connecting map of a short exact sequence of complexes
+of modules (`CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ`) takes the class of the
+boundary of a lift, with no sign. Radial projection onto the unit circle
 (`circleChains.complRadialProjection`, which is `Circle.radialProjection` read through `ULift`)
 is the identity on the unit circle, so after it the class is that of $a$ in $H_1(S; R)$
 (`circleChains.complRadialProjection_singularHomologyδ_modelThomCycle`).
@@ -340,46 +341,33 @@ theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
   set P := TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))
   set a := orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w
   set β := orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w
-  -- The lift of the model cycle to the absolute chains of `ULift ℂ`. The `show` reads the chain
-  -- homotopy's value, a chain of `TopCat.toSSet.obj P.fst`, as a singular chain, so that the sum
-  -- is formed in one module.
+  -- The lift of the model cycle to the absolute chains of `ULift ℂ`.
   set z : ((singularChains R).obj P.fst).X 2 :=
-    -(show ((singularChains R).obj P.fst).X 2 from
-      (unitCircleHomotopy.{u}.fst.toSSet.chainComplexMap (ModuleCat.of R R)).hom 1 2 a) +
+    -(unitCircleHomotopy.{u}.fst.singularChainComplexFunctorObjMap (ModuleCat.of R R)).hom 1 2 a +
     ((singularChains R).map (TopPair.Hom.fst pointToZero.{u})).f 2 β
   have hz : (P.singularChainComplexπ (ModuleCat.of R R)).f 2 z = modelThomCycle R w := by
     rw [modelThomCycle_apply]
     refine (map_add _ _ _).trans ?_
     refine congrArg₂ (· + ·) ((map_neg _ _).trans (congrArg _ ?_)) ?_
-    · exact (ConcreteCategory.congr_hom (TopPair.Homotopy.singularChainComplexMap_hom
+    · -- Mathlib defines the chain homotopy of a homotopy of spaces as that of its `toSSet`.
+      rw [TopCat.Homotopy.singularChainComplexFunctorObjMap]
+      exact (ConcreteCategory.congr_hom (TopPair.Homotopy.singularChainComplexMap_hom
         unitCircleHomotopy.{u} (ModuleCat.of R R) 1 2) a).symm
     · exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
         (TopPair.singularChainComplexπ_pair_naturality pointToZero.{u} (ModuleCat.of R R)) 2) β
-  -- The homotopy formula at the cycle `a`: `d H(a) = c_* (pt_* a) - ι_* a`.
-  have hH : ((singularChains R).obj P.fst).d 2 1
-      ((unitCircleHomotopy.{u}.fst.toSSet.chainComplexMap (ModuleCat.of R R)).hom 1 2 a) =
-      ((singularChains R).map (TopPair.Hom.fst pointToZero.{u})).f 1
-        (((singularChains R).map (TopPair.Hom.fst unitCircleToPoint.{u})).f 1 a) -
-      ((singularChains R).map (TopPair.Hom.fst unitCircleIncl.{u})).f 1 a := by
-    -- The second terms differ only in how the chain map of the inclusion is written, as
-    -- `SSet.chainComplexMap` or as `(singularChains R).map`, which agree by definition.
-    refine ((unitCircleHomotopy.{u}.fst.toSSet.chainComplexMap
-      (ModuleCat.of R R)).d_hom_apply_of_d_eq_zero a
-      (singularChains_d_orbitCycle (Y := TopCat.of (ULift.{u} Circle)) (R := R) ⟨1⟩ w)).trans
-      (congrArg₂ _ ?_ rfl)
-    rw [← TauCeti.singularChainComplexFunctor_obj_map, TopPair.Hom.fst_comp, Functor.map_comp,
-      comp_f]
-    exact ModuleCat.comp_apply _ _ _
+  -- By the homotopy formula, the boundary of the lift is `ι_* a`. The source of the homotopy,
+  -- `Hom.fst (unitCircleToPoint ≫ pointToZero)`, is the composite of the two maps on ambient
+  -- spaces by definition (`TopPair.Hom.fst_comp`), so `p` and `s` are given explicitly.
   have hd : ((singularChains R).map P.map).f 1
       (((singularChains R).map unitCircleToCompl.{u}).f 1 a) =
       ((singularChains R).obj P.fst).d 2 1 z := by
-    rw [map_add, map_neg, Hom.comm_apply]
-    -- `erw`: `singularChains_d_orbitCyclePointChain` is stated over `(TopPair.ofSubset ∅).fst`,
-    -- which matches the goal only after unfolding.
-    erw [hH, singularChains_d_orbitCyclePointChain (Y := TopCat.of (ULift.{u} Circle)) (R := R)
-      (P := TopCat.of PUnit.{u + 1}) (TopPair.Hom.fst unitCircleToPoint.{u}) ⟨1⟩ w]
-    rw [← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp, unitCircleToCompl_comp_map, neg_sub]
-    exact (sub_add_cancel _ _).symm
+    rw [← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp, unitCircleToCompl_comp_map]
+    exact (unitCircleHomotopy.{u}.fst.d_neg_hom_add_singularChainComplexFunctor_map_f
+      (ModuleCat.of R R) (p := TopPair.Hom.fst unitCircleToPoint.{u})
+      (s := TopPair.Hom.fst pointToZero.{u}) a β
+      (singularChains_d_orbitCycle (Y := TopCat.of (ULift.{u} Circle)) (R := R) ⟨1⟩ w)
+      (singularChains_d_orbitCyclePointChain (Y := TopCat.of (ULift.{u} Circle)) (R := R)
+        (P := TopCat.of PUnit.{u + 1}) (TopPair.Hom.fst unitCircleToPoint.{u}) ⟨1⟩ w)).symm
   exact ((TopPair.toSSetPair.obj P).shortExact_chainComplexShortComplex
     (ModuleCat.of R R)).moduleCat_δ_homologyπ 2 1 rfl _ z
     (hz.trans (iCycles_moduleCatCyclesMk _ _ _ _ _ _).symm) _

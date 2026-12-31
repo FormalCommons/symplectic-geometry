@@ -59,6 +59,9 @@ Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
   follows that of Tau Ceti's
   `TauCeti.IsAdaptedPseudoGradient.continuousWithinAt_mvfderiv_comp_unstableFrame`, which reads
   a derivative in a chart in the same way;
+* `ContMDiffAt.tendsto_mvfderiv_apply_of_tendsto_mfderiv_chart_apply`: so, along points
+  `y a → z₀` and tangent vectors `X a` at `y a` whose readings in `q` converge to that of `X₀`,
+  `df_{y a} (X a)` tends to `df_{z₀} X₀`;
 * `ContMDiffAt.continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart`: the same for the
   differential of a composite `f ∘ k`, written as `df_{k z} ∘ dk_z`, when `k` is `C¹` at `z₀` and
   `f` at `k z₀`;
@@ -229,6 +232,30 @@ theorem ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart {z₀ : M}
   (((hf.contDiffAt_comp_symm_of_mem_maximalAtlas hq hz₀).continuousAt_fderiv one_ne_zero).comp
     (q.continuousAt hz₀)).congr <| Filter.eventually_of_mem (q.open_source.mem_nhds hz₀)
       fun _ hz ↦ (mfderiv_comp_inverse_mfderiv_chart_eq_fderiv_comp_symm hq hz).symm
+
+/-- Let `f` be `C¹` at a point `z₀` of the source of a chart `q` of the maximal `C¹` atlas of a
+manifold modelled on `E`. If `y a → z₀` and the readings through the differential of `q` of
+tangent vectors `X a` at `y a` tend to the reading of a tangent vector `X₀` at `z₀`, then
+`df_{y a} (X a)` tends to `df_{z₀} X₀`. -/
+theorem ContMDiffAt.tendsto_mvfderiv_apply_of_tendsto_mfderiv_chart_apply {z₀ : M}
+    (hf : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, F) 1 f z₀) (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M)
+    (hz₀ : z₀ ∈ q.source) {α : Type*} {l : Filter α} {y : α → M}
+    (hy : Filter.Tendsto y l (𝓝 z₀)) {X : ∀ a, TangentSpace 𝓘(𝕜, E) (y a)}
+    {X₀ : TangentSpace 𝓘(𝕜, E) z₀}
+    (hX : Filter.Tendsto (fun a ↦ mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q (y a) (X a)) l
+      (𝓝 (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z₀ X₀))) :
+    Filter.Tendsto (fun a ↦ mvfderiv 𝓘(𝕜, E) f (y a) (X a)) l (𝓝 (mvfderiv 𝓘(𝕜, E) f z₀ X₀)) := by
+  -- On the source of `q`, `df_z v` is `df_z ∘ dq_z⁻¹` applied to the reading `dq_z v`.
+  have hread {z : M} (hz : z ∈ q.source) (v : TangentSpace 𝓘(𝕜, E) z) :
+      (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) f z ∘L (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z).inverse : E →L[𝕜] F)
+        (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z v) = mvfderiv 𝓘(𝕜, E) f z v := by
+    rw [mvfderiv_eq_mfderiv_apply]
+    exact congrArg (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) f z)
+      ((TauCeti.isInvertible_mfderiv_chart hq hz).inverse_apply_self v)
+  have hlim := (isBoundedBilinearMap_apply.continuous.tendsto _).comp
+    (((hf.continuousAt_mfderiv_comp_inverse_mfderiv_chart hq hz₀).tendsto.comp hy).prodMk_nhds hX)
+  rw [hread hz₀] at hlim
+  exact hlim.congr' ((hy.eventually (q.open_source.mem_nhds hz₀)).mono fun a ha ↦ hread ha (X a))
 
 /-- If `k : M → M'` is `C¹` at a point `z₀` of the source of a chart `q` of the maximal `C¹` atlas
 of a manifold modelled on `E`, and `f : M' → F` is `C¹` at `k z₀`, then the differential of `k`

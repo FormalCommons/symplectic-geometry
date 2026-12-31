@@ -589,11 +589,11 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     k _ _ e] at h
   -- on `∂M`, the stalk map of the isomorphism for `e` as a local homeomorphism inverts the stalk
   -- isomorphism of `∂e`
-  have hB :=
-    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph
+  have hB {Z : ModuleCat.{w} k} (g : _ ⟶ Z) :=
+    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_assoc
       k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
       (e.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
-        (f.halfSpaceModelWithCorners hf) rfl) z
+        (f.halfSpaceModelWithCorners hf) rfl) z g
   have hid := ((sheafToPresheaf _ _).mapIso (orientationSheafPushforwardIsoOfHomeomorph k
     (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) e)).hom_inv_id_app (op V)
   -- term steps: the sections of `𝔬_M` over `e⁻¹ V` are typed in the pushforward `e_* 𝔬_M` in `h`,
@@ -602,7 +602,7 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   -- depending on the map
   exact ((Category.id_comp _).symm.trans (eq_whisker hid.symm _)).trans
     ((Category.assoc _ _ _).trans (whisker_eq _ (((reassoc_of% h) _).trans (whisker_eq _
-      ((whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker hB _))).trans
+      ((whisker_eq _ (hB _)).trans
         ((whisker_eq _ (Iso.inv_hom_id _)).trans (Category.comp_id _)))))))
 
 /-- `orientationSheafBoundaryMap_germ_homeomorph` followed by a further morphism `h`. -/
