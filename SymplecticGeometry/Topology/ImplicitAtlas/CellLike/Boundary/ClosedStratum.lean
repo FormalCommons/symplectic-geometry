@@ -43,8 +43,9 @@ regular locus `X_I^reg` of `𝒜` consist of the same points of `T I`: a point o
   manifolds with boundary of dimension `dim s + m_I`, but each has charts of its own, so it is
   the transport between two such pairs, in the namespace `TauCeti.IsManifoldBoundaryPair`,
   `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`.
-* `isHom_boundaryRegStratumIicOrientationSheafIso_hom`: that isomorphism, read in the orientation
-  sheaves for the charts of the closed strata, is a morphism of `Γ_I`-equivariant sheaves, by
+* `isHom_boundaryRegStratumIicOrientationSheafIso_hom`: that isomorphism is a morphism of
+  `Γ_I`-equivariant sheaves, for the equivariant structures
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of the closed strata, by
   `isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` in the namespace
   `TauCeti.IsManifoldBoundaryPair` and the equivariance of the homeomorphism.
 * `pushforward_map_regStratumBoundaryMap_boundaryStratification`: for `t < t'` in `∂S` with
@@ -330,18 +331,16 @@ theorem boundaryRegStratumIicOrientationSheafIso_def :
   (rfl)
 
 /-- **`boundaryRegStratumIicOrientationSheafIso` is `Γ_I`-equivariant.** For a boundary face `s`,
-the transport `boundaryRegStratumIicOrientationSheafIso I k s` of orientation sheaves, read in the
-orientation sheaves of the two closed strata of `s` for their charts through
-`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`, is a morphism of equivariant sheaves: from
-the pushforward along `boundaryRegStratumIicHomeomorph I s` of the equivariant structure of the
-orientation sheaf of the closed stratum of `s` of the boundary stratification, for the action of
-`Γ_I` restricted from the regular locus of the boundary atlas, to the equivariant structure of the
-orientation sheaf of `Y_I^s` for the action restricted from `X_I^reg`. -/
+the transport `boundaryRegStratumIicOrientationSheafIso I k s` of orientation sheaves is a morphism
+of equivariant sheaves: from the pushforward along `boundaryRegStratumIicHomeomorph I s` of the
+equivariant structure of the orientation sheaf of the closed stratum of `s` of the boundary
+stratification, for the action of `Γ_I` restricted from the regular locus of the boundary atlas,
+to the equivariant structure of the orientation sheaf of `Y_I^s` for the action restricted from
+`X_I^reg`. -/
 theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
-    letI := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
     EquivariantStructure.IsHom
-      ((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      (((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
+          s).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I)
           (σ.boundaryStratification.regStratumIic I s)
@@ -349,20 +348,22 @@ theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
         (TopCat.isoOfHomeo (X := TopCat.of (σ.boundaryStratification.regStratumIic I s))
           (Y := TopCat.of (σ.regStratumIic I s)) (σ.boundaryRegStratumIicHomeomorph I s)).hom
         (σ.boundaryRegStratumIicHomeomorph_restrictAction I s))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I s)
           (σ.mapsTo_regLocusAct_regStratumIic I s)))
-      ((TopCat.Sheaf.pushforward _ (TopCat.isoOfHomeo
-          (X := TopCat.of (σ.boundaryStratification.regStratumIic I s))
-          (Y := TopCat.of (σ.regStratumIic I s)) (σ.boundaryRegStratumIicHomeomorph I s)).hom).map
-          (eqToHom ((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
-            s).orientationSheaf_def k).symm) ≫
-        (σ.boundaryRegStratumIicOrientationSheafIso I k s).hom ≫
-        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)) := by
-  rw [boundaryRegStratumIicOrientationSheafIso_def]
+      (σ.boundaryRegStratumIicOrientationSheafIso I k s).hom := by
   open IsManifoldBoundaryPair in
-  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    k _ _ _ _ _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
+  rw [← isHom_comp_eqToHom_orientationSheaf_def_iff]
+  have h := (((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
+      s).isHom_eqToHom_orientationSheaf_def k _).pushforward _
+    (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)).comp
+    (isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k
+      (σ.isManifoldBoundaryPair_regStratumIic I s)
+      (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) _ _ _
+      (σ.boundaryRegStratumIicHomeomorph_restrictAction I s))
+  rw [boundaryRegStratumIicOrientationSheafIso_def]
+  simpa only [← Functor.map_comp_assoc, eqToHom_trans, eqToHom_refl,
+    CategoryTheory.Functor.map_id, Category.id_comp] using h
 
 end OrientationSheaf
 

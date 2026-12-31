@@ -39,7 +39,9 @@ identifies the orientation sheaf of `Y_I^t` with the inverse image along the inc
 * `isHom_regStratumIicOrientationIso_hom`: the isomorphism `regStratumIicOrientationIso` is
   `Γ_I`-equivariant, from the restriction to `Y_I^t` of the equivariant structure
   `regLocusOrientationSheafEquivariantStructure` of `o_(X_I^reg)` to the equivariant structure of
-  `o_(Y_I^t)` for the restricted action. The target is that of the field `normalIso_isHom` of
+  `o_(Y_I^t)` for the restricted action
+  (`TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure`). Through
+  `orientationSheaf_def`, the target is that of the field `normalIso_isHom` of
   `CellLikeStratification.Orientation`; the source is that field's source before its twist by
   `k ⊗ o_t` with the trivial action. It is the case of `Y_I^t`
   inside `X_I^reg` of `TauCeti.IsManifoldBoundaryPair.isHom_pullbackOrientationSheafIso_hom`.
@@ -117,20 +119,18 @@ theorem regStratumIicOrientationIso_def (hdim : dim t = d) :
   (rfl)
 
 /-- **The orientation sheaf of a closed stratum of full dimension, equivariantly.** For a stratum
-`t` with `dim t = d`, the isomorphism `regStratumIicOrientationIso`, read in the library's
-orientation sheaf of `Y_I^t` through `orientationSheaf_def`, is `Γ_I`-equivariant: from the
+`t` with `dim t = d`, the isomorphism `regStratumIicOrientationIso` is `Γ_I`-equivariant: from the
 restriction to `Y_I^t` of the equivariant structure of the orientation sheaf of `X_I^reg` to the
 equivariant structure of the orientation sheaf of `Y_I^t` for the restricted action of `Γ_I`. -/
 theorem isHom_regStratumIicOrientationIso_hom (hdim : dim t = d) :
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
     EquivariantStructure.IsHom
       ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (σ.regStratumIic I t)
         (σ.mapsTo_regLocusAct_regStratumIic I t))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafEquivariantStructure k
         (TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
           (σ.regStratumIic I t) (σ.mapsTo_regLocusAct_regStratumIic I t)))
-      ((regStratumIicOrientationIso I k hdim).hom ≫
-        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k)) := by
+      (regStratumIicOrientationIso I k hdim).hom := by
+  rw [← IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff]
   let := 𝒜.regLocusChartedSpace I
   rw [regLocusOrientationSheafEquivariantStructure_def, EquivariantStructure.restrict_def,
     regStratumIicOrientationIso_def]
