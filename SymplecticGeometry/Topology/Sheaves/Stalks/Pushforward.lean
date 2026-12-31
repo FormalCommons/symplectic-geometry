@@ -70,12 +70,13 @@ The stalks of a sheaf pullback, and the criteria that read morphisms of sheaves 
   `α : φ_* F ≅ G` of sheaves, the pushforward taken along `(TopCat.isoOfHomeo φ).hom`, the
   isomorphism `F_x ≅ G_{φ x}`, the stalk isomorphism of `α` followed by an explicit `eqToIso` from
   the stalk at `(TopCat.isoOfHomeo φ).hom x`, so that its uses need not unfold
-  `TopCat.isoOfHomeo`; with its germ lemma `TopCat.Sheaf.germ_stalkIsoOfHomeomorph_hom`, its
-  comparison `TopCat.Sheaf.stalkIsoOfHomeomorph_hom_comp_eqToHom` with the stalk isomorphism, its
-  forms `TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom` and
+  `TopCat.isoOfHomeo`; with its comparison
+  `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom` with the stalk
+  isomorphism, by which that `eqToIso` is the identity, its germ lemma
+  `TopCat.Sheaf.germ_stalkIsoOfHomeomorph_hom`, its forms
+  `TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom` and
   `TopCat.Sheaf.stalkIsoOfHomeomorph_trans_eqToIso_hom` for `α` composed with an `eqToIso`, and
-  `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom`, which drops that
-  `eqToIso`, and `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, which
+  `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, which
   reads `φ_* S ≫ α` on stalks, with its form
   `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph` for a pushforward
   along a composite `φ ≫ g`, which is also the form for homeomorphisms of
@@ -503,21 +504,21 @@ theorem stalkIsoOfHomeomorph_def (φ : X ≃ₜ Y) {F : Sheaf C X} {G : Sheaf C 
         eqToIso (congrArg G.presheaf.stalk (by simp)) :=
   (rfl)
 
-/-- `stalkIsoOfHomeomorph` followed by the identification of the stalks of `G` at `φ x` and at
-`(TopCat.isoOfHomeo φ).hom x` is `TopCat.Presheaf.stalkIsoOfPushforwardIso` along
-`(TopCat.isoOfHomeo φ).hom`. -/
-theorem stalkIsoOfHomeomorph_hom_comp_eqToHom (φ : X ≃ₜ Y) {F : Sheaf C X} {G : Sheaf C Y}
-    (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G) (x : X)
-    (h : G.presheaf.stalk (φ x) = G.presheaf.stalk ((isoOfHomeo φ).hom x)) :
-    (stalkIsoOfHomeomorph φ α x).hom ≫ eqToHom h =
-      (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (isoOfHomeo φ).hom)
-        ((forget C Y).mapIso α) x).hom := by
+/-- `TopCat.Presheaf.stalkIsoOfPushforwardIso` along `(TopCat.isoOfHomeo φ).hom` is
+`stalkIsoOfHomeomorph`: the stalks of `G` at `(TopCat.isoOfHomeo φ).hom x` and at `φ x` agree by
+unfolding, so the identification between them that `stalkIsoOfHomeomorph` ends with is the
+identity. -/
+theorem stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom (φ : X ≃ₜ Y) {F : Sheaf C X}
+    {G : Sheaf C Y} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G) (x : X) :
+    (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (isoOfHomeo φ).hom)
+        ((forget C Y).mapIso α) x).hom =
+      (stalkIsoOfHomeomorph φ α x).hom := by
   rw [stalkIsoOfHomeomorph_def, Iso.trans_hom]
   -- `exact`, not `rw`: `(forget C Y).mapIso α` has the type that
   -- `TopCat.Presheaf.stalkIsoOfPushforwardIso` asks for only up to unfolding `TopCat.Sheaf.forget`,
   -- so `rw` cannot abstract the composite
-  exact (Category.assoc _ _ _).trans ((whisker_eq _ ((eq_whisker (eqToIso.hom _) _).trans
-    ((eqToHom_trans _ _).trans (eqToHom_refl _ _)))).trans (Category.comp_id _))
+  exact (Category.comp_id _).symm.trans
+    (whisker_eq _ ((eqToHom_refl _ _).symm.trans (eqToIso.hom _).symm))
 
 /-- For an equality `F₁ = F₂` of sheaves on `X` and an isomorphism `α : φ_* F₂ ≅ G`,
 `stalkIsoOfHomeomorph` at `x` of the pushforward of that equality followed by `α` is the
@@ -569,18 +570,6 @@ theorem germ_stalkIsoOfHomeomorph_hom_assoc (φ : X ≃ₜ Y) {F : Sheaf C X} {G
       α.hom.hom.app (Opposite.op V) ≫ G.presheaf.germ V (φ x) hx ≫ k :=
   (Category.assoc _ _ _).symm.trans
     ((eq_whisker (germ_stalkIsoOfHomeomorph_hom φ α V x hx) k).trans (Category.assoc _ _ _))
-
-/-- `TopCat.Presheaf.stalkIsoOfPushforwardIso` along `(TopCat.isoOfHomeo φ).hom` is
-`stalkIsoOfHomeomorph`: the stalks of `G` at `(TopCat.isoOfHomeo φ).hom x` and at `φ x` agree by
-unfolding, so the identification between them that `stalkIsoOfHomeomorph` ends with is the
-identity. -/
-theorem stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom (φ : X ≃ₜ Y) {F : Sheaf C X}
-    {G : Sheaf C Y} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G) (x : X) :
-    (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (isoOfHomeo φ).hom)
-        ((forget C Y).mapIso α) x).hom =
-      (stalkIsoOfHomeomorph φ α x).hom :=
-  (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x rfl).symm.trans
-    ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _))
 
 /-- The form of `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` for a homeomorphism
 `φ : X ≃ₜ Y`: for an isomorphism `α : φ_* F ≅ G'`, with the pushforward taken along
