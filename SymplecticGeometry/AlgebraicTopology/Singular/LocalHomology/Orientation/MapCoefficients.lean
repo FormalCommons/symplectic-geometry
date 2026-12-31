@@ -135,11 +135,13 @@ theorem singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_natur
         (ModuleCat.restrictScalars f).map
           (singularHomologyComplSingletonIsoOfOrientation N₂ φ hx o hE).hom =
       (singularHomologyComplSingletonIsoOfOrientation N₁ φ hx o hE).hom ≫ g := by
-  rw [SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
-    Category.assoc, ← TopPair.singularHomologyMapCoefficientsIso_def,
-    ← singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality, Iso.inv_hom_id_assoc,
-    ← singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality,
-    TopPair.singularHomologyCoefficientMap_def]
+  refine SSetPair.restrictScalarsHomologyMap_comp_map_eq_of_naturality f g
+    (e' := (singularHomologyComplSingletonIsoOfOrientation ((ModuleCat.restrictScalars f).obj N₂)
+      φ hx o hE).hom) ?_ ?_
+  · rw [← TopPair.singularHomologyMapCoefficientsIso_def]
+    exact singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality _ N₂ φ hx o hE
+  · rw [← TopPair.singularHomologyCoefficientMap_def]
+    exact singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality g φ hx o hE
 
 /-- **Inverse form of the change-of-rings naturality of the oriented local homology isomorphism.**
 For a ring homomorphism `f : R →+* S` and an `R`-linear map `g : N₁ ⟶ f^* N₂`, the inverse of the
@@ -181,17 +183,9 @@ theorem singularHomologyComplSingletonIsoOfOrientation_hom_intCastHomologyMap
           (TopPair.toSSetPair.obj (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))) (n + 1) z) =
       (((singularHomologyComplSingletonIsoOfOrientation (ModuleCat.of ℤ (ULift.{w} ℤ)) φ hx o
         hE).hom z).down : K) := by
-  have h := ConcreteCategory.congr_hom
-    (singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_naturality
-      (algebraMap ℤ K) (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ K)) φ hx o hE) z
   rw [SSetPair.intCastHomologyMap_def]
-  refine ((ConcreteCategory.comp_apply _ _ _).symm.trans h).trans
-    ((ConcreteCategory.comp_apply _ _ _).trans ?_)
-  -- The goal is an equation in the carrier of the restriction of scalars, which has no `Ring`
-  -- instance: elaborate the two lemmas without the goal as expected type, so that the cast in
-  -- `eq_intCast` is the one of `K`.
-  exact ((ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans
-    (eq_intCast (algebraMap ℤ K) _) :)
+  exact ModuleCat.apply_eq_intCast_of_comp_eq
+    (singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_naturality _ _ φ hx o hE) z
 
 end TauCeti
 

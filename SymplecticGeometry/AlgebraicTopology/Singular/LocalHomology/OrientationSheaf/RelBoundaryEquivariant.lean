@@ -37,7 +37,7 @@ the only structure for which `orientationRelBoundarySheafIso` is equivariant
 The isomorphism of `g` is also the transport
 `SymplecticGeometry.orientationRelBoundarySheafPushforwardIsoOfHomeomorph` of the relative
 orientation sheaf along the homeomorphism `ρ g`
-(`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso`).
+(`orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIsoOfHomeomorph`).
 Both are followed by the morphism `𝔬_rel ⟶ 𝔬_M`, a monomorphism, to the same morphism: the
 pushforward of `𝔬_rel ⟶ 𝔬_M` followed by the isomorphism of `g` of `𝔬_M`. For the first, this
 says that `𝔬_rel ⟶ 𝔬_M` is equivariant
@@ -186,7 +186,8 @@ theorem eq_orientationRelBoundarySheafEquivariantStructure_of_isHom
 action.** The isomorphism of `g` of `orientationRelBoundarySheafEquivariantStructure` is the
 transport `orientationRelBoundarySheafPushforwardIsoOfHomeomorph` of the relative orientation sheaf
 along the homeomorphism `ρ g`. -/
-theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso (g : G) :
+theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIsoOfHomeomorph
+    (g : G) :
     ((orientationRelBoundarySheafEquivariantStructure k M hf ρ).iso g).hom =
       (orientationRelBoundarySheafPushforwardIsoOfHomeomorph k hf (ρ g)).hom.hom := by
   -- both sides followed by the monomorphism `𝔬_rel ⟶ 𝔬_M` are the pushforward of
@@ -230,7 +231,8 @@ theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_app_kRestrict (g
   -- of presheaves and of sheaves, which agree by definition but not syntactically, so `rw` cannot
   -- match them
   exact (eq_whisker (NatTrans.congr_app
-    (orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso k M hf ρ g)
+    (orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIsoOfHomeomorph
+      k M hf ρ g)
       (op V)) _).trans
     (orientationRelBoundarySheafPushforwardIsoOfHomeomorph_hom_app_kRestrict k hf (ρ g) V K hK L
       hL hKL)

@@ -38,11 +38,11 @@ latter with the square of linear maps `(c.f n).hom ∘ₗ φ = ψ ∘ₗ TensorP
 (b.f q).hom` on each summand.
 
 The morphism is built summand by summand by `HomologicalComplex.mapBifunctorDesc`, and the check
-of the differentials splits the differential of the tensor product into its two parts
-`HomologicalComplex.mapBifunctor.D₁` and `HomologicalComplex.mapBifunctor.D₂`, computed on a
-summand by Tau Ceti's `ChainComplex.ιTensorObj_D₁_succ`, `ChainComplex.ιTensorObj_D₂_succ`,
-`ChainComplex.ιTensorObj_D₁_zero` and `ChainComplex.ιTensorObj_D₂_zero`. This is the argument of
-the proof that Tau Ceti's `cubicalCrossProduct`
+of the differentials is done on each summand, with Tau Ceti's formulas for the differential of
+the tensor product there: `HomologicalComplex.ιTensorObj_d_of_rel` when both degrees are
+positive, and `HomologicalComplex.ιTensorObj_d_of_not_rel_left` and
+`HomologicalComplex.ιTensorObj_d_of_not_rel_right` when one of them is `0`. This is the argument
+of the proof that Tau Ceti's `cubicalCrossProduct`
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`) commutes with the
 differentials, for any family satisfying the Leibniz rule. The proof of naturality is that of
 Tau Ceti's `cubicalCrossProduct_naturality` (same file), for any two such families.
@@ -78,24 +78,22 @@ def tensorDesc (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n))
   comm' := by
     rintro _ n rfl
     refine mapBifunctor.hom_ext fun p q h => ?_
-    have hd : (tensorObj K L).d (n + 1) n =
-        mapBifunctor.D₁ K L (curriedTensor C) (ComplexShape.down ℕ) (n + 1) n +
-          mapBifunctor.D₂ K L (curriedTensor C) (ComplexShape.down ℕ) (n + 1) n :=
-      mapBifunctor.d_eq _ _ _ _ _ _
     have h' : p + q = n + 1 := h
-    rw [ι_mapBifunctorDesc_assoc, hd, Preadditive.add_comp, Preadditive.comp_add]
+    rw [ι_mapBifunctorDesc_assoc]
     rcases p with _ | p <;> rcases q with _ | q
     · omega
     · obtain rfl : q = n := by omega
-      rw [ιTensorObj_D₁_zero_assoc, zero_comp, zero_add, ιTensorObj_D₂_succ_assoc, pow_zero,
-        one_smul, Category.assoc, ι_mapBifunctorDesc]
+      rw [ιTensorObj_d_of_not_rel_left_assoc K L _ (by simp) rfl (zero_add q),
+        ComplexShape.ε_down_ℕ, pow_zero, one_smul, Category.assoc, ι_mapBifunctorDesc]
       exact hφ₀ q q h'
     · obtain rfl : p = n := by omega
-      rw [ιTensorObj_D₂_zero_assoc, zero_comp, add_zero, ιTensorObj_D₁_succ_assoc,
+      rw [ιTensorObj_d_of_not_rel_right_assoc K L _ rfl (by simp) (add_zero p),
         ι_mapBifunctorDesc]
       exact hφ₀' p p h'
-    · rw [ιTensorObj_D₁_succ_assoc, ιTensorObj_D₂_succ_assoc, Preadditive.zsmul_comp,
-        Category.assoc, ι_mapBifunctorDesc, ι_mapBifunctorDesc]
+    · rw [ιTensorObj_d_of_rel_assoc K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ,
+        Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+        Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc, Category.assoc,
+        ι_mapBifunctorDesc, ι_mapBifunctorDesc]
       exact hφ p q n h'
 
 /-- On the summand of degrees `(p, q)` of the tensor product, `ChainComplex.tensorDesc` is the

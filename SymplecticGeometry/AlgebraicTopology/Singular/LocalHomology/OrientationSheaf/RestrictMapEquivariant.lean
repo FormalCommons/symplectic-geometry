@@ -88,9 +88,10 @@ theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
     (hρσ : ∀ g y, ContinuousMap.inclusion hYN (σ g y) = ρ g (ContinuousMap.inclusion hYN y)) :
     letI := h.chartedSpace
     EquivariantStructure.IsHom
-      ((orientationSheafEquivariantStructure k I ρ).pullback
+      ((SymplecticGeometry.orientationSheafEquivariantStructure k I ρ).pullback
         (TopCat.ofHom (ContinuousMap.inclusion hYN)) hρσ)
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ)
+      (SymplecticGeometry.orientationSheafEquivariantStructure k
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ)
       (h.orientationSheafRestrictMap k I hYN hopen hE ≫ eqToHom (h.orientationSheaf_def k)) := by
   let := h.chartedSpace
   let f := TopCat.ofHom (ContinuousMap.inclusion hYN)
@@ -99,10 +100,12 @@ theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
   -- the two sides of the square of `g`, as morphisms of sheaves into the orientation sheaf of `Y`
   suffices key : (ObjectProperty.homMk ((TopCat.Presheaf.pushforward _
         (TopCat.actionHom (Y := TopCat.of Y) σ g)).map ψ.hom ≫
-      ((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        σ).iso g).hom) : (TopCat.Sheaf.pushforward _ (TopCat.actionHom (Y := TopCat.of Y) σ g)).obj
+      ((SymplecticGeometry.orientationSheafEquivariantStructure k
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ).iso g).hom) :
+        (TopCat.Sheaf.pushforward _ (TopCat.actionHom (Y := TopCat.of Y) σ g)).obj
           ((TopCat.Sheaf.pullback _ f).obj (SymplecticGeometry.orientationSheaf k N I)) ⟶ _) =
-      ObjectProperty.homMk ((((orientationSheafEquivariantStructure k I ρ).pullback f hρσ).iso
+      ObjectProperty.homMk
+        ((((SymplecticGeometry.orientationSheafEquivariantStructure k I ρ).pullback f hρσ).iso
         g).hom ≫ ψ.hom) from congrArg (·.hom) key
   refine SymplecticGeometry.orientationSheaf_hom_ext k Y _ fun ⟨y, hy⟩ ↦ ?_
   obtain ⟨x, rfl⟩ := (σ g).surjective y
@@ -112,7 +115,7 @@ theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
     (SymplecticGeometry.orientationSheaf k N I) x).hom).1 ?_
   refine Eq.trans ?_
     (EquivariantStructure.stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom_assoc
-    (orientationSheafEquivariantStructure k I ρ) f hρσ g x _).symm
+    (SymplecticGeometry.orientationSheafEquivariantStructure k I ρ) f hρσ g x _).symm
   simp only [stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom]
   have hx : (x : X) ∉ B :=
     (h.coe_apply_mem_iff_of_isLocalHomeomorph h (σ g).isLocalHomeomorph x).not.1
@@ -149,9 +152,10 @@ theorem isHom_pullbackOrientationSheafIso_hom [T2Space X] [ChartedSpace H X] {G 
     (hρσ : ∀ g y, ContinuousMap.subtypeVal Y (σ g y) = ρ g (ContinuousMap.subtypeVal Y y)) :
     letI := h.chartedSpace
     EquivariantStructure.IsHom
-      ((orientationSheafEquivariantStructure k I ρ).pullback
+      ((SymplecticGeometry.orientationSheafEquivariantStructure k I ρ).pullback
         (TopCat.ofHom (ContinuousMap.subtypeVal Y)) hρσ)
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ)
+      (SymplecticGeometry.orientationSheafEquivariantStructure k
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ)
       ((h.pullbackOrientationSheafIso k I hopen hE).hom ≫ eqToHom (h.orientationSheaf_def k)) := by
   let := h.chartedSpace
   let : ChartedSpace H ((⊤ : Opens X) : Set X) := Opens.instChartedSpace ⊤
@@ -166,7 +170,7 @@ theorem isHom_pullbackOrientationSheafIso_hom [T2Space X] [ChartedSpace H X] {G 
       g (ContinuousMap.inclusion (Set.subset_univ Y) y)).symm)
   -- the comparison of the inverse images along `Y → X` and `Y → ⊤ → X`
   have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
-    (e'' := orientationSheafEquivariantStructure k I ρ) (π := MonoidHom.id G)
+    (e'' := SymplecticGeometry.orientationSheafEquivariantStructure k I ρ) (π := MonoidHom.id G)
     (π' := MonoidHom.id G) (p := TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Y)))
     (p' := TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X)))
     (q := TopCat.ofHom (ContinuousMap.subtypeVal Y)) hYT hT hρσ rfl
