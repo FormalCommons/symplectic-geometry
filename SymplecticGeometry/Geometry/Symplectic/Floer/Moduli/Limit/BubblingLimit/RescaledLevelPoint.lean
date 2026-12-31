@@ -1,0 +1,113 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.LevelPoint
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
+import TauCeti.MeasureTheory.Measure.BubblingSet
+import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
+
+/-!
+# The maps at the rescaled points of a constant level, on a level of a bubbling limit
+
+Let `h : B.ChainLimit e E₀ y hL c` exhibit the bubbling limit `B` as the limit of the trajectories
+`y ν`, and let `i` be a level of `B`. Let `Q` be a tree of rescaled differences along `id`
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`) of points of the plane that tend to
+`wQ`, with centres `cQ` and scales `εQ`, and let `x` be a constant level of `Q`. The points of
+`x` at `w` are the points `ChainLimit.levelPoint h i p ν` of `y ν` at `p = cQ x ν + εQ x ν • w`.
+This is how the constant levels of the trees of rescaled differences at a point of attachment
+`z ∈ h.P i` of the level `i` are read (`ChainLimit.isLevelSourceOfNotMem_of_mem_P`): their
+points are lifts to the plane of the shifted points of attachment of the roots attached at `z`,
+which tend to `z`.
+
+This file treats the case where `wQ` does not lie over a bubbling point of the level `i`, that is
+`(wQ.1, Int.fract wQ.2) ∉ h.Z i`; it need not avoid the other points of attachment `h.P i`. The
+centres of every constant level of `Q` tend to `wQ`
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_center_of_notMem_range`) and
+its scales tend to `0`. Near `wQ` the shifted cylinders of the level `i` converge to the map
+`B.cylinderMap i` of the level, locally uniformly (`ChainLimit.isCylinderLevelLimit`), so the maps
+at the points of `x` converge to the constant value `B.cylinderMap i wQ`, locally uniformly on
+the whole plane, by Tau Ceti's `TendstoLocallyUniformlyOn.tendstoLocallyUniformly_comp_add_smul`.
+So no place of a child of `x` in `Q` needs to be left out. The proofs follow those of
+`ChainLimit.tendsto_u_sourcePoint_inl_center_add_smul` and
+`ChainLimit.tendstoLocallyUniformly_u_sourcePoint_inl_center_add_smul`, which treat the points
+of a level of a tree of spheres at a bubbling point in place of the points of a level of `B`.
+
+## Main results
+
+* `ChainLimit.tendstoLocallyUniformly_u_levelPoint_center_add_smul`: after `e`, the maps of the
+  `y ν` at the points of `x` converge to the constant `B.cylinderMap i wQ`, locally uniformly in
+  `w` on the whole plane.
+* `ChainLimit.tendsto_u_levelPoint_center_add_smul`: for `w ν → w'`, the maps of the `y ν` at the
+  points of `x` at `w ν` tend to `B.cylinderMap i wQ`.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Chapter 5, the ghost components in the proof of Theorem 5.3.1.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for Floer trajectories and their limits.
+-/
+
+public section
+
+open Filter Set Topology TauCeti
+
+namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)} {F : Type*}
+  [NormedAddCommGroup F] {e : M → F} {E₀ : ℝ} {y : ℕ → Trajectory σ γx γy β} {L : ℕ}
+  {hL : ∀ ν, (y ν).domain.length = L} {K : Fin (L + 1) → ℕ} {c : ∀ r, Fin (K r + 1) → ℕ → ℝ}
+  {B : BubblingLimit σ γx γy β}
+  {w₁ : ℝ × ℝ} {s : Type*} {Q : BubbleLevelTree w₁} {zQ : s → ℕ → ℝ × ℝ} {wQ : ℝ × ℝ}
+  {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+
+variable (h : B.ChainLimit e E₀ y hL c)
+
+/-- **The maps at the rescaled points of a constant level converge locally uniformly.** Let `e`
+be continuous, let `Q` be a tree of rescaled differences along `id` of points that tend to `wQ`,
+with centres `cQ` and scales `εQ`, and let `x` be a constant level of `Q`. If `wQ` does not lie
+over a bubbling point of the level `i` of `B`, then after `e` the maps
+`w ↦ (y ν).u (h.levelPoint i (cQ x ν + εQ x ν • w) ν)` converge to the constant value
+`B.cylinderMap i wQ`, locally uniformly on the whole plane. -/
+theorem tendstoLocallyUniformly_u_levelPoint_center_add_smul (he : Continuous e)
+    {i : Fin (B.k + 1)} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι} (hx : x ∉ range eQ)
+    (hwQ : (wQ.1, Int.fract wQ.2) ∉ h.Z i) :
+    TendstoLocallyUniformly (fun ν w ↦ e ((y ν).u (h.levelPoint i (cQ x ν + εQ x ν • w) ν)))
+      (fun _ ↦ e (B.cylinderMap i wQ)) atTop := by
+  have hU : {p : ℝ × ℝ | (p.1, Int.fract p.2) ∉ h.Z i} ∈ 𝓝 wQ :=
+    (isOpen_setOf_fract_snd_notMem (h.Z i)).mem_nhds hwQ
+  have hv : ContinuousAt (fun p ↦ e (B.cylinderMap i p)) wQ :=
+    (he.comp (B.contMDiff_cylinderMap i).continuous).continuousAt
+  simp only [u_levelPoint]
+  exact (h.isCylinderLevelLimit i).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp
+    |>.tendstoLocallyUniformly_comp_add_smul hU hv (hQ.tendsto_center_of_notMem_range hx)
+      (hQ.tendsto_scale hx)
+
+/-- **The maps at moving rescaled points of a constant level.** Let `e` be inducing, let `Q` be a
+tree of rescaled differences along `id` of points that tend to `wQ`, with centres `cQ` and scales
+`εQ`, and let `x` be a constant level of `Q`. If `wQ` does not lie over a bubbling point of the
+level `i` of `B`, then for points `w ν → w'` the maps of the `y ν` at the points
+`h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` tend to `B.cylinderMap i wQ`. -/
+theorem tendsto_u_levelPoint_center_add_smul (he : IsInducing e) {i : Fin (B.k + 1)}
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι} (hx : x ∉ range eQ)
+    (hwQ : (wQ.1, Int.fract wQ.2) ∉ h.Z i) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ}
+    (hw : Tendsto w atTop (𝓝 w')) :
+    Tendsto (fun ν ↦ (y ν).u (h.levelPoint i (cQ x ν + εQ x ν • w ν) ν)) atTop
+      (𝓝 (B.cylinderMap i wQ)) := by
+  rw [he.tendsto_nhds_iff]
+  exact (h.tendstoLocallyUniformly_u_levelPoint_center_add_smul he.continuous hQ hx
+    hwQ).tendsto_comp continuousAt_const hw
+
+end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
+
+end
