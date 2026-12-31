@@ -129,6 +129,11 @@ of the square of pullback isomorphisms.
   at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfHomeomorph`.
 * `SymplecticGeometry.stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom`: its
   stalk isomorphisms are those of the transports along the homeomorphisms `ρ g`.
+* `SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_kRestrict`: for `M`
+  without boundary, with its sections read in the orientation K-sheaf through
+  `SymplecticGeometry.orientationSheafIsoOfBoundarylessManifold`, `g` acts on components at
+  compact sets by the maps of local homology of `ρ g`, from
+  `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
   of orientation sheaves along an equivariant local homeomorphism is equivariant.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` and
@@ -319,6 +324,45 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   exact (TopCat.Sheaf.stalkIsoOfHomeomorph_hom_comp_eqToHom (X := TopCat.of M) (Y := TopCat.of M)
     (ρ g) (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) x rfl).symm.trans
     (Category.comp_id _)
+
+/-- **The action of the equivariant structure of the orientation sheaf on components at compact
+sets.** For `M` without boundary, also charted on `E`, read the sections of the orientation sheaf
+in the orientation K-sheaf `K ↦ Hₙ(M, M ∖ K; k)`, `n = dim E`, through
+`orientationSheafIsoOfBoundarylessManifold`. For `g : G`, an open `V ⊆ M`, a compact `K ⊆ V` and
+a compact `L ⊆ (ρ g)⁻¹(V)` that contains `(ρ g)⁻¹(K)`, such as `(ρ g)⁻¹(K)` itself, the
+isomorphism of `g` of `orientationSheafEquivariantStructure` over `V`, which maps sections over
+`(ρ g)⁻¹(V)` to sections over `V`, followed by the component at `K`, is the component at `L`
+followed by the map `Hₙ(M, M ∖ L; k) → Hₙ(M, M ∖ K; k)` of local homology of `ρ g`. -/
+-- Not `@[reassoc]`: the map of local homology and the `eqToHom` after it would stay grouped as
+-- `(_ ≫ _) ≫ h` in the generated form, as the sources and targets at that junction agree only by
+-- unfolding.
+theorem orientationSheafEquivariantStructure_iso_hom_app_kRestrict [BoundarylessManifold I M]
+    [ChartedSpace E M] {G : Type*} [Monoid G] (ρ : G →* (M ≃ₜ M)) (g : G) (V : Opens M)
+    (K : Compacts M) (hK : (K : Set M) ⊆ V) (L : Compacts M)
+    (hL : (L : Set M) ⊆ (Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)
+    (hKL : ρ g ⁻¹' K ⊆ L) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    ((orientationSheafEquivariantStructure k I ρ).iso g).hom.app (Opposite.op V) ≫
+        (orientationSheafIsoOfBoundarylessManifold k M I).hom.hom.app (Opposite.op V) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) V) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict V K hK =
+      (orientationSheafIsoOfBoundarylessManifold k M I).hom.hom.app
+          (Opposite.op ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) _) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+          ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) L hL ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op L))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) (ρ g).toContinuousMap hKL
+          (Module.finrank ℝ E) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op K))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)).symm := by
+  rw [orientationSheafEquivariantStructure_iso_hom]
+  -- `exact`: `actionHom ρ g` is `(TopCat.isoOfHomeo (ρ g)).hom` by unfolding, so `rw` cannot match
+  -- the preimages of `V` under the two
+  exact orientationSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict k I I (ρ g) V K hK L hL hKL
 
 section LocalHomeomorph
 

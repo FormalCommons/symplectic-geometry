@@ -10,6 +10,7 @@ public import TauCeti.LinearAlgebra.Orientation.Prod
 public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import Mathlib.LinearAlgebra.Determinant
 import SymplecticGeometry.LinearAlgebra.Orientation.Basis
+import TauCeti.Algebra.Ring.NegOnePow
 import TauCeti.GroupTheory.Perm.Inversion
 import TauCeti.LinearAlgebra.Basis.Exact
 import TauCeti.LinearAlgebra.Basis.Fin
@@ -305,8 +306,8 @@ theorem linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul {m c k N
       (LinearMap.exact_subtype_ker_map _) hsum hL hN
       (reindex K (U × S) (finCongr hidx) (BU.orientation.prod BS.orientation hU hS))
       BV.orientation = (-1 : Kˣ) ^ ((c + 1) * k) • BL.orientation := by
-    rw [shortExactLeft_eq_iff, shortExact_units_smul_left, hBX, hXP, smul_smul, ← mul_pow,
-      neg_one_mul, neg_neg, one_pow, one_smul]
+    rw [shortExactLeft_eq_iff, shortExact_units_smul_left, hBX, hXP,
+      TauCeti.neg_one_pow_smul_neg_one_pow_smul]
   have hmes : linearMapSign (Basis.singleton (Fin 1) K).orientation
       (shortExactLeft (LinearMap.ker (U.subtype.coprod S.subtype)).injective_subtype
         (LinearMap.exact_subtype_ker_map _) hsum hL hN

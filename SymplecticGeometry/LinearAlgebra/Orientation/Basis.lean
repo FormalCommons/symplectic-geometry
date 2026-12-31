@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.LinearAlgebra.Orientation.Basis
+import TauCeti.Algebra.Ring.Parity
 import TauCeti.GroupTheory.Perm.Fin
 import TauCeti.LinearAlgebra.Orientation.Basic
 
@@ -121,9 +122,8 @@ theorem exists_coe_eq_snoc_cons_append_and_orientation_eq {m₁ m₂ : ℕ}
         i.cycleRange).reindex (Fin.last _).cycleRange.symm from
         eq_of_apply_eq fun _ ↦ by simp [σ, reindex_apply],
       orientation_reindex_cycleRange_symm, orientation_reindex_cycleRange,
-      orientation_reindex_cycleRange, smul_smul, smul_smul, mul_right_comm, ← pow_add,
-      ← two_mul, pow_mul]
-    simp [i]
+      orientation_reindex_cycleRange, smul_smul, smul_smul, mul_right_comm,
+      TauCeti.neg_one_pow_mul_neg_one_pow, one_mul]
 
 end Module.Basis
 
