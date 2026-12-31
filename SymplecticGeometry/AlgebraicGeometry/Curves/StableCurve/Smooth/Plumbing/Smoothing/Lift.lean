@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Cover
+public import SymplecticGeometry.Data.Set.UnionLift
 import Mathlib.Geometry.Manifold.ContMDiff.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.LocalInverse
 import TauCeti.Geometry.Manifold.Complex.Analytic
@@ -26,17 +27,19 @@ Pardon's §C.1.
 
 Every point of the glued curve is the image of a point off the necks
 (`TreeCurve.NeckDiscs.surjective_domRestrict_smoothingIncl`), and the lift takes at a point the
-value of `Φ` at a chosen such preimage (`Function.surjInv`). It sends the image of a point `p` off
-the necks to `Φ p` (`TreeCurve.NeckDiscs.smoothingLift_smoothingIncl`), and is the only map that
-does (`TreeCurve.NeckDiscs.eq_smoothingLift`).
+value of `Φ` at a chosen such preimage: it is `Set.liftCoverRange` for the single map `Φ` along
+the restriction of `TreeCurve.smoothingIncl` to the points off the necks. It sends the image of a
+point `p` off the necks to `Φ p` (`TreeCurve.NeckDiscs.smoothingLift_smoothingIncl`), and is the
+only map that does (`TreeCurve.NeckDiscs.eq_smoothingLift`).
 
 Its regularity comes from the holomorphic local inverses of `TreeCurve.smoothingIncl`
 (`TreeCurve.NeckDiscs.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq`): near each point
 `x` of the normalization of the smoothed tree, the lift composed with the quotient map is `Φ`
-composed with a holomorphic map into the points off the necks. So that composite is `C^n` at `x`
-when `Φ` is `C^n` on the points off the necks
-(`TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk`), or, away from the flag points of
-the smoothed tree, on the points off the necks that are not flag points of a node with `τ f = 0`
+composed with a holomorphic map into the points off the necks. So that composite is `C^n`
+everywhere when `Φ` is `C^n` on the points off the necks
+(`TreeCurve.NeckDiscs.contMDiff_smoothingLift_quotient_mk`), and `C^n` at each point that is not
+a flag point of the smoothed tree when `Φ` is `C^n` on the points off the necks that are not flag
+points of a node with `τ f = 0`
 (`TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk_of_notMem_flagPointSet`). The lift
 is continuous when `Φ` is continuous on the points off the necks
 (`TreeCurve.NeckDiscs.continuous_smoothingLift`), since the glued curve carries the quotient
@@ -56,9 +59,11 @@ holomorphic ones.
 * `TreeCurve.NeckDiscs.eq_smoothingLift`: it is the only map that does.
 * `TreeCurve.NeckDiscs.continuous_smoothingLift`: it is continuous when `Φ` is continuous off the
   necks.
-* `TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk`,
-  `TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk_of_notMem_flagPointSet`: on the
-  normalization of the smoothed tree it is `C^n` where `Φ` is `C^n` off the necks.
+* `TreeCurve.NeckDiscs.contMDiff_smoothingLift_quotient_mk`: on the normalization of the smoothed
+  tree it is `C^n` when `Φ` is `C^n` off the necks.
+* `TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk_of_notMem_flagPointSet`: away from
+  the flag points of the smoothed tree it is `C^n` when `Φ` is `C^n` off the necks and off the
+  flag points of the nodes with `τ f = 0`.
 
 All names above are in the namespace `SymplecticGeometry.StableCurve`.
 
@@ -91,15 +96,22 @@ variable (hr : C.NeckDiscs Z y τ r) (h : ∃ r, C.NeckDiscs Z y τ r)
 
 /-- **The map on the smoothed tree given by a map off the necks.** If the radii `r` fit the necks,
 the map on the glued curve of `C.smoothing τ h hy` that takes at a point the value of `Φ` at a
-point off the necks that `TreeCurve.smoothingIncl` sends there. When `Φ` takes the same value at
-two points off the necks with the same image, it sends the image of each point `p` off the necks
-to `Φ p` (`TreeCurve.NeckDiscs.smoothingLift_smoothingIncl`). -/
+point off the necks that `TreeCurve.smoothingIncl` sends there: the map that `Set.liftCoverRange`
+glues from the single map `Φ` along the restriction of `TreeCurve.smoothingIncl` to the points
+off the necks. When `Φ` takes the same value at two points off the necks with the same image, it
+sends the image of each point `p` off the necks to `Φ p`
+(`TreeCurve.NeckDiscs.smoothingLift_smoothingIncl`). -/
 noncomputable def smoothingLift : GluedCurve (C.smoothing τ h hy).data → M :=
-  fun x ↦ Φ (Function.surjInv hr.surjective_domRestrict_smoothingIncl x).val
+  Set.liftCoverRange (fun _ : Unit ↦ (C.offNecks Z τ r).domRestrict (C.smoothingIncl τ h hy))
+    (fun _ ↦ (C.offNecks Z τ r).domRestrict Φ)
+    (by rw [Set.iUnion_const]; exact hr.surjective_domRestrict_smoothingIncl.range_eq)
 
-theorem smoothingLift_def (x : GluedCurve (C.smoothing τ h hy).data) :
-    hr.smoothingLift h hy Φ x =
-      Φ (Function.surjInv (hr.surjective_domRestrict_smoothingIncl (h := h) (hy := hy)) x).val :=
+theorem smoothingLift_def :
+    hr.smoothingLift h hy Φ =
+      Set.liftCoverRange
+        (fun _ : Unit ↦ (C.offNecks Z τ r).domRestrict (C.smoothingIncl τ h hy))
+        (fun _ ↦ (C.offNecks Z τ r).domRestrict Φ)
+        (by rw [Set.iUnion_const]; exact hr.surjective_domRestrict_smoothingIncl.range_eq) :=
   (rfl)
 
 variable {hr h hy Φ}
@@ -114,12 +126,9 @@ the lift sends the image of a point `p` off the necks to `Φ p`. -/
 theorem smoothingLift_smoothingIncl {p : Σ _ : C.V, OnePoint ℂ} (hp : p ∈ C.offNecks Z τ r) :
     hr.smoothingLift h hy Φ (C.smoothingIncl τ h hy p) = Φ p := by
   rw [smoothingLift_def]
-  set q := Function.surjInv (hr.surjective_domRestrict_smoothingIncl (h := h) (hy := hy))
-    (C.smoothingIncl τ h hy p)
-  refine hΦ _ q.property _ hp ?_
-  have := Function.surjInv_eq (hr.surjective_domRestrict_smoothingIncl (h := h) (hy := hy))
-    (C.smoothingIncl τ h hy p)
-  rwa [Set.domRestrict_apply] at this
+  refine Set.liftCoverRange_apply (X := fun _ : Unit ↦ C.offNecks Z τ r) _ ?_ () ⟨p, hp⟩
+  rintro - - ⟨x, hx⟩ ⟨x', hx'⟩ e
+  exact hΦ x hx x' hx' e
 
 /-- **Uniqueness of the lift.** If `Φ` takes the same value at two points off the necks with the
 same image in the glued curve of the smoothed tree, a map on that glued curve that sends the
@@ -127,10 +136,12 @@ image of each point `p` off the necks to `Φ p` is the lift. -/
 theorem eq_smoothingLift {u : GluedCurve (C.smoothing τ h hy).data → M}
     (hu : ∀ p ∈ C.offNecks Z τ r, u (C.smoothingIncl τ h hy p) = Φ p) :
     u = hr.smoothingLift h hy Φ := by
-  funext x
-  obtain ⟨⟨p, hp⟩, rfl⟩ := hr.surjective_domRestrict_smoothingIncl (h := h) (hy := hy) x
-  rw [Set.domRestrict_apply, hu p hp, smoothingLift_smoothingIncl hΦ hp]
-
+  rw [smoothingLift_def]
+  refine Set.eq_liftCoverRange _ ?_ ?_
+  · rintro - - ⟨x, hx⟩ ⟨x', hx'⟩ e
+    exact hΦ x hx x' hx' e
+  · rintro - ⟨x, hx⟩
+    exact hu x hx
 
 /-- **The lift through a local inverse.** Near a point `x` of the normalization of the smoothed
 tree, the lift composed with the quotient map is `Φ ∘ g`, for a map `g` that near `x` takes values
@@ -181,11 +192,11 @@ theorem contMDiffAt_smoothingLift_quotient_mk_of_eventually
 /-- **The lift is `C^n` on the normalization of the smoothed tree** when `Φ` is `C^n` on the
 points off the necks and takes the same value at two points off the necks with the same image in
 the glued curve: the lift composed with the quotient map from the normalization of the smoothed
-tree is `C^n` at every point. -/
-theorem contMDiffAt_smoothingLift_quotient_mk
-    (hs : ContMDiffOn 𝓘(𝕜, ℂ) I n Φ (C.offNecks Z τ r))
-    (x : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) :
-    ContMDiffAt 𝓘(𝕜, ℂ) I n (fun x' ↦ hr.smoothingLift h hy Φ (Quotient.mk _ x')) x := by
+tree is `C^n`. -/
+theorem contMDiff_smoothingLift_quotient_mk
+    (hs : ContMDiffOn 𝓘(𝕜, ℂ) I n Φ (C.offNecks Z τ r)) :
+    ContMDiff 𝓘(𝕜, ℂ) I n (fun x' ↦ hr.smoothingLift h hy Φ (Quotient.mk _ x')) := by
+  intro x
   obtain ⟨g, hgc, -, hev⟩ := hr.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq x
   have hgx := hev.self_of_nhds.1
   exact contMDiffAt_smoothingLift_quotient_mk_of_eventually hΦ hgc hev
