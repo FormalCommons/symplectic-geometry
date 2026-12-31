@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
-public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Mathlib.CategoryTheory.Sites.Whiskering
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
+import TauCeti.CategoryTheory.Linear.FullSubcategory
 
 /-!
 # Composing sheaves with integer multiples of a natural transformation
@@ -31,14 +31,13 @@ variable {C : Type*} [Category* C] {J : GrothendieckTopology C} {A B : Type*} [C
 
 /-- Composing sheaves with an integer multiple `n • η` of a natural transformation into a
 preadditive category is `n` times composing them with `η`. -/
+@[simp]
 theorem sheafCompose_map_zsmul {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasSheafCompose G']
     (n : ℤ) (η : G ⟶ G') :
     sheafCompose_map J (n • η) = n • sheafCompose_map J η := by
   ext F : 2
   refine ObjectProperty.hom_ext _ ?_
-  -- the morphism of presheaves of `n • f` is `n • f.hom`, since `sheafToPresheaf` is additive
-  rw [NatTrans.app_zsmul, show ∀ {P Q : Sheaf J B} (f : P ⟶ Q), (n • f).hom = n • f.hom
-      from fun f ↦ (sheafToPresheaf _ _).map_zsmul (f := f) (r := n)]
+  rw [NatTrans.app_zsmul, ObjectProperty.zsmul_hom]
   ext U
   rw [sheafCompose_map_app_hom, Functor.whiskerLeft_app, NatTrans.app_zsmul, NatTrans.app_zsmul,
     sheafCompose_map_app_hom, Functor.whiskerLeft_app]

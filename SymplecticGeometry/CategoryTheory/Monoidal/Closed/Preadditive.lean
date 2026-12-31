@@ -11,6 +11,7 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.IsoUnit
+import TauCeti.CategoryTheory.Monoidal.Closed.Preadditive
 import TauCeti.CategoryTheory.Monoidal.Preadditive
 
 /-!
@@ -28,7 +29,9 @@ When `X` is isomorphic to the unit `𝟙_ C`, the functor `ihom X` is isomorphic
 complexes.
 
 Precomposition `MonoidalClosed.pre f` is additive in `f` too: it commutes with integer multiples
-(`CategoryTheory.MonoidalClosed.pre_zsmul`), as one sees after uncurrying.
+(`CategoryTheory.MonoidalClosed.pre_zsmul`): this is Tau Ceti's
+`CategoryTheory.MonoidalClosed.pre_app_smul` for its `ℤ`-linear structure
+`CategoryTheory.MonoidalPreadditive.monoidalLinearInt`, stated for natural transformations.
 
 ## Main declarations
 
@@ -53,13 +56,13 @@ instance ihom_additive (X : C) : (ihom X).Additive :=
   (ihom.adjunction X).right_adjoint_additive
 
 /-- Precomposition with an integer multiple `n • f` is `n` times precomposition with `f`. -/
+@[simp]
 theorem MonoidalClosed.pre_zsmul {A B : C} (n : ℤ) (f : B ⟶ A) :
     pre (n • f) = n • pre f := by
+  let := MonoidalPreadditive.monoidalLinearInt (C := C)
   ext X : 2
-  refine uncurry_injective ?_
-  rw [NatTrans.app_zsmul, uncurry_eq, uncurry_eq, whiskerLeft_zsmul, Preadditive.zsmul_comp,
-    ← uncurry_eq, ← uncurry_eq, uncurry_pre, uncurry_pre, zsmul_whiskerRight,
-    Preadditive.zsmul_comp]
+  rw [NatTrans.app_zsmul]
+  exact pre_app_smul n f X
 
 /-- For an object `X` isomorphic to the unit, the image of a short complex `S` under `ihom X` is
 exact if and only if `S` is, since `ihom X` is then isomorphic to the identity functor. -/
