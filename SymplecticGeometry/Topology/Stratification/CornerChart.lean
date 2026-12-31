@@ -651,9 +651,7 @@ the covers of `τ x`, an `N` with `Nat.card ι + N = n`, and a homeomorphism `χ
 neighbourhood `O ⊆ U` of `x` onto a corner ball `[0, δ)^ι × B(0, δ)` in `(ι → ℝ) × ℝᴺ`, such as
 `TauCeti.exists_homeomorph_cornerBall_of_injOn` gives, through which `τ` reads the strata off the
 positive coordinates: for `ρ ∈ O`, `τ x ≤ τ ρ`, and an element `u ≥ τ x` lies above `τ ρ` exactly
-when it lies above `σ i` for every `i` at which `χ ρ` has a positive coordinate. The chart at `x`
-is the one of `exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall`, with its orthant
-coordinates reindexed along `σ` by `isCornerChartedOn_of_equiv`. -/
+when it lies above `σ i` for every `i` at which `χ ρ` has a positive coordinate. -/
 theorem isCornerChartedOn_of_homeomorph_cornerBall {τ : L → S} {U : Set L} {n : ℕ}
     (h : ∀ x ∈ U, ∃ (ι : Type v) (_ : Finite ι) (σ : ι ≃ {u : S // τ x ⋖ u}) (N : ℕ),
       Nat.card ι + N = n ∧
