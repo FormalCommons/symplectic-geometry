@@ -149,12 +149,8 @@ variable (𝒜) in
 /-- The map of deformation pairs of the identity shrinking is the identity. -/
 @[simp]
 theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    (refl 𝒜).deformationPairHom I hJB = 𝟙 _ := by
-  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
-    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_)))
-  rw [NatTrans.id_app, NatTrans.id_app, TopPair.Hom.fst_id, ConcreteCategory.id_apply]
-  exact ((refl 𝒜).deformationPairHom_app_app_fst_apply I hJB K y p).trans
-    (DFunLike.congr_fun (refl_deformationEmbedding 𝒜 I hJB) p)
+    (refl 𝒜).deformationPairHom I hJB = 𝟙 _ :=
+  supportPairPresheafHom_eq_id _ _ _ (refl_deformationEmbedding 𝒜 I hJB)
 
 /-- The map of deformation pairs of a composite of shrinkings is the composite of their maps. -/
 @[simp]
@@ -163,15 +159,9 @@ theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, Topological
     {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X} (S' : 𝒜''.Shrinking 𝒜') (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) :
     (S'.trans S).deformationPairHom I hJB =
-      S'.deformationPairHom I hJB ≫ S.deformationPairHom I hJB := by
-  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
-    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_)))
-  rw [NatTrans.comp_app, NatTrans.comp_app, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
-  -- Both sides are `ι_J (ι'_J x)`, the composite of the embeddings of deformation spaces.
-  exact ((S'.trans S).deformationPairHom_app_app_fst_apply I hJB K y p).trans
-    ((DFunLike.congr_fun (S.trans_deformationEmbedding S' I hJB) p).trans
-      ((S.deformationPairHom_app_app_fst_apply I hJB K y _).symm.trans
-        (congrArg _ (S'.deformationPairHom_app_app_fst_apply I hJB K y p).symm)))
+      S'.deformationPairHom I hJB ≫ S.deformationPairHom I hJB :=
+  (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq _ _ _ _ _ _ _ _ _
+    (S.trans_deformationEmbedding S' I hJB).symm).symm
 
 /-- **The map of deformation pairs commutes with the comparisons** of deformation pairs
 `D_(I,J,B) → D_(I',J',B)` (`TauCeti.ImplicitAtlas.Core.deformationPairArrow`), for
@@ -224,9 +214,10 @@ variable (𝒜 k d) in
 @[simp]
 theorem refl_partialVirtualComplexHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     (refl 𝒜).partialVirtualComplexHom k d I hJB = 𝟙 _ := by
-  refine NatTrans.ext (funext fun K ↦ ?_)
-  rw [partialVirtualComplexHom_app, refl_deformationPairHom, NatTrans.id_app]
-  exact (invariantChainsFunctor ρ k B _).map_id _
+  rw [partialVirtualComplexHom, refl_deformationPairHom]
+  -- The identity of `partialVirtualComplex` is that of the composite of functors that Tau Ceti
+  -- exposes as its body.
+  exact Functor.whiskerRight_id' _
 
 /-- The map of partial virtual complexes of a composite of shrinkings is the composite of their
 maps. -/
@@ -237,10 +228,9 @@ theorem trans_partialVirtualComplexHom {T'' : Finset A → Type u} [∀ I, Topol
     {J B : Finset A} (hJB : J ⊆ B) :
     (S'.trans S).partialVirtualComplexHom k d I hJB =
       S'.partialVirtualComplexHom k d I hJB ≫ S.partialVirtualComplexHom k d I hJB := by
-  refine NatTrans.ext (funext fun K ↦ ?_)
-  rw [NatTrans.comp_app, partialVirtualComplexHom_app, partialVirtualComplexHom_app,
-    partialVirtualComplexHom_app, trans_deformationPairHom, NatTrans.comp_app]
-  exact (invariantChainsFunctor ρ k B _).map_comp _ _
+  rw [partialVirtualComplexHom, trans_deformationPairHom]
+  -- The partial virtual complexes are, by Tau Ceti's exposed body, composites of functors.
+  exact Functor.whiskerRight_comp _ _ _
 
 /-- **The map of partial virtual complexes commutes with their comparisons** `R_IJ ⟶ R_I'J'`
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`), for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/

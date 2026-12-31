@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.ReducedMapCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
 import SymplecticGeometry.AlgebraicTopology.Singular.SphereMapCoefficients
@@ -124,11 +124,8 @@ theorem uliftSingularHomologyOneIso_hom_restrictScalars_naturality :
       (uliftSingularHomologyOneIso.{w} M).hom ≫ g := by
   have hF := uliftSingularHomologyOneIso_hom_functor_naturality.{w} (ModuleCat.restrictScalars f) N
   rw [Functor.singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom] at hF
-  have hF' := (Iso.inv_comp_eq _).2 hF.symm
-  rw [SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
-    Category.assoc]
-  refine (congrArg (_ ≫ ·) hF').trans ?_
-  exact uliftSingularHomologyOneIso_hom_coefficient_naturality g
+  exact SSet.restrictScalarsHomologyMap_comp_map_eq_of_naturality f g hF
+    (uliftSingularHomologyOneIso_hom_coefficient_naturality g)
 
 end RestrictScalars
 
@@ -166,19 +163,14 @@ theorem uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap
       (((uliftSingularHomologyOneIso.{w} (ModuleCat.of ℤ (ULift.{w} ℤ))).hom
         (((TopCat.toSSet.obj (TopCat.of (ULift.{w} Circle))).chainComplex
           (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ 1 a)).down : K) := by
-  have h := ConcreteCategory.congr_hom
-    ((SSet.homologyπ_intCastHomologyMap_assoc _ 1 _).symm.trans
-      (congrArg (_ ≫ ·) (uliftSingularHomologyOneIso_hom_intCast_naturality K))) a
-  -- The composites in `h` pass through `H₁` written both through the singular homology functor
-  -- and through the singular simplicial set, so `rw` cannot apply `ConcreteCategory.comp_apply`;
-  -- applied as terms, the lemmas unify up to the definition of the singular homology functor.
-  refine h.trans <| (ConcreteCategory.comp_apply _ _ a).trans <|
-    (ConcreteCategory.comp_apply _ _ _).trans ?_
-  -- The goal is an equation in the carrier of the restriction of scalars, which has no `Ring`
-  -- instance, while the two lemmas are equations in `K`: elaborate them without the goal as
-  -- expected type, so that the cast in `eq_intCast` is the one of `K`.
-  exact ((ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans
-    (eq_intCast (algebraMap ℤ K) _) :)
+  have h := (ConcreteCategory.comp_apply _ _ a).symm.trans
+    ((ConcreteCategory.congr_hom (SSet.homologyπ_intCastHomologyMap (k := K) _ 1) a).trans
+      ((ConcreteCategory.comp_apply _ _ a).trans (ModuleCat.restrictScalars.map_apply _ _ _)))
+  -- The identification is stated on `H₁` written through the singular homology functor, which
+  -- `congrArg` matches with the homology of the singular simplicial set up to its definition.
+  refine (congrArg (uliftSingularHomologyOneIso.{w} (ModuleCat.of K K)).hom h).symm.trans ?_
+  exact ModuleCat.apply_eq_intCast_of_comp_eq
+    (uliftSingularHomologyOneIso_hom_intCast_naturality K) _
 
 end IntCast
 

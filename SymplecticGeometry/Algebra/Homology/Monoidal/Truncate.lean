@@ -31,10 +31,10 @@ It becomes one after a morphism `f : M ⟶ truncate.obj K` with `f.f 0 ≫ K.d 1
 
 These are the comparisons through which products of complexes that raise degrees by one, such as
 the product of equivariant chains of circle MF-sets, are composed. Both are built by
-`ChainComplex.tensorDesc`, and the Leibniz rule is checked on the two parts of the differential of
-the tensor product with Tau Ceti's `ChainComplex.ιTensorObj_D₁_succ`,
-`ChainComplex.ιTensorObj_D₂_succ`, `ChainComplex.ιTensorObj_D₁_zero` and
-`ChainComplex.ιTensorObj_D₂_zero`, as in the proof of `ChainComplex.tensorDesc`.
+`ChainComplex.tensorDesc`, and the Leibniz rule is checked on each summand with Tau Ceti's
+formulas for the differential of the tensor product, `HomologicalComplex.ιTensorObj_d_of_rel`,
+`HomologicalComplex.ιTensorObj_d_of_not_rel_left` and
+`HomologicalComplex.ιTensorObj_d_of_not_rel_right`, as in the proof of `ChainComplex.tensorDesc`.
 
 Both comparisons are natural (`ChainComplex.tensorTruncateDescLeft_naturality`,
 `ChainComplex.tensorTruncateDescRight_naturality`): for morphisms of complexes `a`, `b` and a
@@ -78,8 +78,9 @@ def tensorTruncateDescLeft (f : M ⟶ truncate.obj K) (hf : f.f 0 ≫ K.d 1 0 = 
     (fun p q n h => by
       have hc := f.comm (p + 1) p
       rw [truncate_obj_d] at hc
-      rw [truncate_obj_d, mapBifunctor.d_eq, Preadditive.zsmul_comp, Category.assoc,
-        Preadditive.comp_add, ιTensorObj_D₁_succ, ιTensorObj_D₂_succ, Preadditive.comp_add,
+      rw [truncate_obj_d, Preadditive.zsmul_comp, Category.assoc,
+        ιTensorObj_d_of_rel K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ, Units.smul_def,
+        Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Preadditive.comp_add,
         ← comp_whiskerRight_assoc, hc, comp_whiskerRight_assoc]
       simp only [Preadditive.comp_zsmul, smul_add, smul_smul, whisker_exchange_assoc]
       rw [show (-1 : ℤ) ^ (p + 1) * (-1) ^ q = (-1) ^ (q + 1) * (-1) ^ (p + 1 + 1) by ring]
@@ -90,9 +91,11 @@ def tensorTruncateDescLeft (f : M ⟶ truncate.obj K) (hf : f.f 0 ≫ K.d 1 0 = 
       -- `curriedTensor C`, which is additive.
       have h0 : (0 : M.X 0 ⟶ K.X 0) ▷ L.X (q + 1) = 0 :=
         NatTrans.congr_app ((curriedTensor C).map_zero _ _) _
-      rw [truncate_obj_d, mapBifunctor.d_eq, Preadditive.zsmul_comp, Category.assoc,
-        Preadditive.comp_add, ιTensorObj_D₁_succ, ιTensorObj_D₂_succ, Preadditive.comp_add,
-        ← comp_whiskerRight_assoc, hf, h0, zero_comp, zero_add,
+      -- The formula for the differential writes `K.d 1 0` as `K.d (0 + 1) 0`, hence the `show`.
+      rw [truncate_obj_d, Preadditive.zsmul_comp, Category.assoc,
+        ιTensorObj_d_of_rel K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ, Units.smul_def,
+        Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Preadditive.comp_add,
+        ← comp_whiskerRight_assoc, show f.f 0 ≫ K.d (0 + 1) 0 = 0 from hf, h0, zero_comp, zero_add,
         Preadditive.comp_zsmul]
       simp only [Preadditive.comp_zsmul, smul_smul, whisker_exchange_assoc]
       rw [show (-1 : ℤ) ^ q = (-1) ^ (q + 1) * (-1) ^ (0 + 1) by ring]
@@ -102,8 +105,8 @@ def tensorTruncateDescLeft (f : M ⟶ truncate.obj K) (hf : f.f 0 ≫ K.d 1 0 = 
       obtain rfl : p = n := by omega
       have hc := f.comm (p + 1) p
       rw [truncate_obj_d] at hc
-      rw [truncate_obj_d, mapBifunctor.d_eq, Preadditive.zsmul_comp, Category.assoc,
-        Preadditive.comp_add, ιTensorObj_D₁_succ, ιTensorObj_D₂_zero, add_zero,
+      rw [truncate_obj_d, Preadditive.zsmul_comp, Category.assoc,
+        ιTensorObj_d_of_not_rel_right K L _ rfl (by simp) (by omega),
         ← comp_whiskerRight_assoc, hc, comp_whiskerRight_assoc, pow_zero, one_smul, one_smul])
 
 /-- On the summand of degrees `(p, q)`, `ChainComplex.tensorTruncateDescLeft f hf` is `(-1) ^ q`
@@ -177,8 +180,9 @@ def tensorTruncateDescRight (g : M ⟶ truncate.obj L) (hg : g.f 0 ≫ L.d 1 0 =
     (fun p q n h => by
       have hc := g.comm (q + 1) q
       rw [truncate_obj_d] at hc
-      rw [truncate_obj_d, mapBifunctor.d_eq, Category.assoc, Preadditive.comp_add,
-        ιTensorObj_D₁_succ, ιTensorObj_D₂_succ, Preadditive.comp_add, ← whisker_exchange_assoc,
+      rw [truncate_obj_d, Category.assoc, ιTensorObj_d_of_rel K L _ rfl rfl (by omega),
+        ComplexShape.ε_down_ℕ, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
+        Units.val_one, Preadditive.comp_add, ← whisker_exchange_assoc,
         Preadditive.comp_zsmul, ← whiskerLeft_comp_assoc, hc, whiskerLeft_comp_assoc]
       -- The two sides differ only in writing `L.X (q + 1 + 1)` as `(truncate.obj L).X (q + 1)`.
       rfl)
@@ -186,17 +190,20 @@ def tensorTruncateDescRight (g : M ⟶ truncate.obj L) (hg : g.f 0 ≫ L.d 1 0 =
       obtain rfl : q = n := by omega
       have hc := g.comm (q + 1) q
       rw [truncate_obj_d] at hc
-      rw [truncate_obj_d, mapBifunctor.d_eq, Category.assoc, Preadditive.comp_add,
-        ιTensorObj_D₁_zero, ιTensorObj_D₂_succ, zero_add, pow_zero, one_smul,
+      rw [truncate_obj_d, Category.assoc,
+        ιTensorObj_d_of_not_rel_left K L _ (by simp) rfl (by omega), ComplexShape.ε_down_ℕ,
+        pow_zero, one_smul,
         ← whiskerLeft_comp_assoc, hc, whiskerLeft_comp_assoc])
     (fun p n h => by
       -- Left whiskering by `K.X (p + 1)` is the image under `(curriedTensor C).obj (K.X (p + 1))`,
       -- which is additive.
       have h0 : K.X (p + 1) ◁ (0 : M.X 0 ⟶ L.X 0) = 0 :=
         ((curriedTensor C).obj (K.X (p + 1))).map_zero _ _
-      rw [truncate_obj_d, mapBifunctor.d_eq, Category.assoc, Preadditive.comp_add,
-        ιTensorObj_D₁_succ, ιTensorObj_D₂_succ, Preadditive.comp_add, ← whisker_exchange_assoc,
-        Preadditive.comp_zsmul, ← whiskerLeft_comp_assoc, hg, h0, zero_comp,
+      -- The formula for the differential writes `L.d 1 0` as `L.d (0 + 1) 0`, hence the `show`.
+      rw [truncate_obj_d, Category.assoc, ιTensorObj_d_of_rel K L _ rfl rfl (by omega),
+        ComplexShape.ε_down_ℕ, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
+        Units.val_one, Preadditive.comp_add, ← whisker_exchange_assoc, Preadditive.comp_zsmul,
+        ← whiskerLeft_comp_assoc, show g.f 0 ≫ L.d (0 + 1) 0 = 0 from hg, h0, zero_comp,
         smul_zero, add_zero]
       -- The two sides differ only in writing `L.X (0 + 1)` as `(truncate.obj L).X 0`.
       rfl)
