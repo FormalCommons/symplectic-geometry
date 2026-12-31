@@ -56,8 +56,10 @@ equal to `1`, the hypotheses say that the data agree, as for `TreeCurve.smoothin
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.smoothing_mk`: the isomorphism acts by `M v` on
   the class of a component `v`.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.vertexEquiv_smoothing`,
-  `SymplecticGeometry.StableCurve.TreeCurve.Iso.edgeEquiv_smoothing`: the isomorphism sends the
-  class of `v` to the class of `e v`, and the node of `f` to the node of `e f`.
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.edgeEquiv_smoothing`,
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.branchEquiv_smoothing`: the isomorphism sends the
+  class of `v` to the class of `e v`, the node of `f` to the node of `e f`, and each branch of a
+  node to the branch on the side that `e` gives.
 
 ## References
 
@@ -87,6 +89,18 @@ theorem Iso.edgeEquiv_mem_setOf_ne_zero_iff (hτ : ∀ f, τ' (e.toIso.edgeEquiv
     (f : C.Flag) : e.toIso.edgeEquiv f ∈ {f | τ' f ≠ 0} ↔ f ∈ {f | τ f ≠ 0} := by
   simp only [Set.mem_ofPred_eq, hτ]
 
+/-- If the coordinate matrices `Z` are invertible and the coordinate matrix of `C'` at the image
+of each branch `p` is a nonzero multiple of `M (src p) * Z p`, then the coordinate matrices `Z'`
+are invertible. -/
+theorem Iso.det_ne_zero_of_branchEquiv_eq_smul (hZ0 : ∀ p, (Z p).det ≠ 0)
+    (hZ : ∀ p, ∃ c : ℂ, c ≠ 0 ∧ Z' (e.toIso.branchEquiv p) =
+      c • ((M ((serreGraph C.data).src p) : Matrix (Fin 2) (Fin 2) ℂ) * Z p))
+    (q : (serreGraph C'.data).E) : (Z' q).det ≠ 0 := by
+  obtain ⟨p, rfl⟩ := e.toIso.branchEquiv.surjective q
+  obtain ⟨c, hc, hZc⟩ := hZ p
+  rw [hZc, Matrix.det_smul, Matrix.det_mul]
+  exact mul_ne_zero (pow_ne_zero _ hc) (mul_ne_zero (M _).det_ne_zero (hZ0 p))
+
 /-- **The Möbius transformations onto the classes along an isomorphism.** Let `e : C.Iso C'`,
 `M v` invertible matrices on the components of `C`, the coordinate matrices `Z` invertible, the
 gluing parameters agree along `e`, and the coordinate matrix of `C'` at the image of each branch
@@ -104,15 +118,9 @@ theorem Iso.smoothingMoebius_mul_smul_smoothingMoebius_smul (hZ0 : ∀ p, (Z p).
       M (C.data.contractBase _ (C.data.contractClass {f | τ f ≠ 0} v))) •
         (C.smoothingMoebius Z τ v • z) =
       C'.smoothingMoebius Z' τ' (e.toIso.vertexEquiv v) • (M v • z) := by
+  have hZ0' := e.det_ne_zero_of_branchEquiv_eq_smul M hZ0 hZ
   choose c hc hZc using hZ
   set b := C.data.contractBase _ (C.data.contractClass {f | τ f ≠ 0} v)
-  have hN (w : C.V) : (M w : Matrix (Fin 2) (Fin 2) ℂ).det ≠ 0 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply]
-    exact Units.ne_zero _
-  have hZ0' (q : (serreGraph C'.data).E) : (Z' q).det ≠ 0 := by
-    obtain ⟨p, rfl⟩ := e.toIso.branchEquiv.surjective q
-    rw [hZc, Matrix.det_smul, Matrix.det_mul]
-    exact mul_ne_zero (pow_ne_zero _ (hc p)) (mul_ne_zero (hN _) (hZ0 p))
   -- The images of `b` and `v` lie in one class of `C'`.
   have hcl : C'.data.contractClass {f | τ' f ≠ 0} (e.toIso.vertexEquiv b) =
       C'.data.contractClass {f | τ' f ≠ 0} (e.toIso.vertexEquiv v) := by
@@ -123,7 +131,8 @@ theorem Iso.smoothingMoebius_mul_smul_smoothingMoebius_smul (hZ0 : ∀ p, (Z p).
     e.toIso.toSerreGraphIso (Z := Z) (Z' := Z') (τ := τ) (τ' := τ')
     (N := fun w ↦ (M w : Matrix (Fin 2) (Fin 2) ℂ))
     (fun p ↦ by rw [NodalGluing.Iso.toSerreGraphIso_equivE, NodalGluing.Iso.fst_branchEquiv, hτ])
-    (fun p ↦ by rw [NodalGluing.Iso.toSerreGraphIso_equivE, hZc]) hc hN b v
+    (fun p ↦ by rw [NodalGluing.Iso.toSerreGraphIso_equivE, hZc]) hc (fun w ↦ (M w).det_ne_zero)
+    b v
   rw [NodalGluing.Iso.toSerreGraphIso_equivV] at h₁
   obtain ⟨a₂, ha₂, h₂⟩ := exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq
     (C := C') hZ0' (fun _ hf ↦ hf)
@@ -158,7 +167,7 @@ private theorem Iso.contractClassEquiv_contractClass_specialPoint
 /-- The Möbius transformation of the class of a special point of `C` carries its position to the
 position of its image under `e`. -/
 private theorem Iso.smul_smoothingPoint (hZ0 : ∀ p, (Z p).det ≠ 0)
-    (hZ0' : ∀ p, (Z' p).det ≠ 0) (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
+    (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
     (hZ : ∀ p, ∃ c : ℂ, c ≠ 0 ∧ Z' (e.toIso.branchEquiv p) =
       c • ((M ((serreGraph C.data).src p) : Matrix (Fin 2) (Fin 2) ℂ) * Z p))
     (hyM : ∀ p, ∃ a : ℂ, a ≠ 0 ∧ y' (Sum.map e.toIso.branchEquiv id p) =
@@ -170,17 +179,69 @@ private theorem Iso.smul_smoothingPoint (hZ0 : ∀ p, (Z p).det ≠ 0)
         C.smoothingPoint Z y τ q =
       C'.smoothingPoint Z' y' τ' (Sum.map e.toIso.branchEquiv id q) := by
   obtain ⟨a, ha, hya⟩ := hyM q
-  have hN : (M (C.marking.specialPoint q).1 : Matrix (Fin 2) (Fin 2) ℂ).det ≠ 0 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply]
-    exact Units.ne_zero _
   have hy' : y' (Sum.map e.toIso.branchEquiv id q) ≠ 0 := by
     rw [hya]
-    exact smul_ne_zero ha fun h0 ↦ hy0 q (Matrix.eq_zero_of_mulVec_eq_zero hN h0)
+    exact smul_ne_zero ha fun h0 ↦ hy0 q (Matrix.eq_zero_of_mulVec_eq_zero (M _).det_ne_zero h0)
   rw [← C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ0 (hy0 q),
     e.smoothingMoebius_mul_smul_smoothingMoebius_smul M hZ0 hτ hZ,
     ← OnePoint.ofHomogeneous_gl_smul _ (hy0 q), Units.smul_def, Matrix.smul_eq_mulVec,
     ← OnePoint.ofHomogeneous_smul_of_ne_zero ha, ← hya, e.vertexEquiv_fst_specialPoint,
-    C'.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ' hZ0' hy']
+    C'.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ'
+      (e.det_ne_zero_of_branchEquiv_eq_smul M hZ0 hZ) hy']
+
+/-- The map that defines `TreeCurve.Iso.smoothing`, sending the point `z` of a component `c` of the
+smoothing of `C` to the point `smoothingMoebius'(e b) * M b • z` of the corresponding component of
+the smoothing of `C'`, `b` being the base component of the class `c`, carries the special point of
+an index `q` of the smoothing of `C` to the special point of each index `q'` of the smoothing of
+`C'` that names the image under `e` of the special point of `C` named by `q`. -/
+private theorem Iso.sigma_mk_specialPoint_smoothing (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
+    (hZ : ∀ p, ∃ c : ℂ, c ≠ 0 ∧ Z' (e.toIso.branchEquiv p) =
+      c • ((M ((serreGraph C.data).src p) : Matrix (Fin 2) (Fin 2) ℂ) * Z p))
+    (hyM : ∀ p, ∃ a : ℂ, a ≠ 0 ∧ y' (Sum.map e.toIso.branchEquiv id p) =
+      a • ((M (C.marking.specialPoint p).1 : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ y p))
+    (hy0 : ∀ p, y p ≠ 0) (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C'.NeckDiscs Z' y' τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hy' : ∀ p q, (C'.marking.specialPoint p).1 = (C'.marking.specialPoint q).1 →
+      (Matrix.of ![y' p, y' q]).det = 0 → p = q)
+    (q : (C.smoothing τ h hy).Flag × Bool ⊕ L) (q' : (C'.smoothing τ' h' hy').Flag × Bool ⊕ L)
+    (hq : C'.smoothingSpecialPointIndex τ' h' hy' q' =
+      Sum.map e.toIso.branchEquiv id (C.smoothingSpecialPointIndex τ h hy q)) :
+    (⟨(C'.smoothingComponentEquiv τ' h' hy').symm
+        (e.toIso.contractClassEquiv (e.edgeEquiv_mem_setOf_ne_zero_iff hτ)
+          (C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).marking.specialPoint q).1)),
+      (C'.smoothingMoebius Z' τ' (e.toIso.vertexEquiv (C.data.contractBase _
+          (C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).marking.specialPoint q).1))) *
+        M (C.data.contractBase _
+          (C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).marking.specialPoint q).1))) •
+        ((C.smoothing τ h hy).marking.specialPoint q).2⟩ :
+      Σ _ : (C'.smoothing τ' h' hy').V, OnePoint ℂ) =
+      (C'.smoothing τ' h' hy').marking.specialPoint q' := by
+  rw [specialPoint_smoothing, specialPoint_smoothing, hq]
+  refine Sigma.ext ?_ (heq_of_eq ?_)
+  · simp only [Equiv.apply_symm_apply, e.contractClassEquiv_contractClass_specialPoint hτ]
+  · simp only [Equiv.apply_symm_apply]
+    exact e.smul_smoothingPoint M h.choose_spec.det_ne_zero hτ hZ hyM hy0 _
+
+/-- Take a branch `p` of a node of the smoothing of `C`, the node of the smoothing of `C'` matched
+with its node, and on that node the side to which `e` sends the branch of `C` that `p` names. That
+branch of the smoothing of `C'` names the image under `e` of the branch of `C` that `p` names. -/
+private theorem Iso.smoothingSpecialPointIndex_inl_branchEquiv
+    (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f) (h : ∃ r, C.NeckDiscs Z y τ r)
+    (h' : ∃ r, C'.NeckDiscs Z' y' τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hy' : ∀ p q, (C'.marking.specialPoint p).1 = (C'.marking.specialPoint q).1 →
+      (Matrix.of ![y' p, y' q]).det = 0 → p = q)
+    (p : (C.smoothing τ h hy).Flag × Bool) :
+    C'.smoothingSpecialPointIndex τ' h' hy' (.inl
+        ((C'.smoothingNodeEquiv τ' h' hy').symm
+          (e.toIso.edgeEquiv.subtypeEquiv (fun f ↦ by rw [hτ]) (C.smoothingNodeEquiv τ h hy p.1)),
+        (e.toIso.branchEquiv ((C.smoothingNodeEquiv τ h hy p.1 : C.Flag), p.2)).2)) =
+      Sum.map e.toIso.branchEquiv id (C.smoothingSpecialPointIndex τ h hy (.inl p)) := by
+  rw [smoothingSpecialPointIndex_inl, smoothingSpecialPointIndex_inl, Sum.map_inl,
+    Equiv.apply_symm_apply, Equiv.subtypeEquiv_apply]
+  exact congrArg Sum.inl (Prod.ext (by rw [NodalGluing.Iso.fst_branchEquiv]) rfl)
 
 /-- **Smoothing two trees of spheres along an isomorphism of their trees.** Let `e : C.Iso C'`
 and `M v` invertible matrices on the components of `C`. Suppose that the gluing parameters agree
@@ -188,9 +249,9 @@ along `e`, that the coordinate matrix of `C'` at the image of each branch `p` is
 of `M (src p) * Z p`, and that the vector of `C'` at the image of each special point `p`, on the
 component `v`, is a nonzero multiple of `M v *ᵥ y p`, the vectors `y p` being nonzero. Then the
 smoothings `C.smoothing τ h hy` and `C'.smoothing τ' h' hy'` are isomorphic. The isomorphism sends
-the class of a component `v` to the class of `e v`, and the node of a node `f` with `τ f = 0` to
-that of `e f`; on the class of `v` it acts by `M v` in the coordinates of the two classes
-(`TreeCurve.Iso.smoothing_mk`).
+the class of a component `v` to the class of `e v`, the node of a node `f` with `τ f = 0` to
+that of `e f`, and each branch of a node to the branch on the side that `e` gives; on the class of
+`v` it acts by `M v` in the coordinates of the two classes (`TreeCurve.Iso.smoothing_mk`).
 
 The scalars do not change the smoothings: a multiple of a whole coordinate matrix leaves the
 affine coordinate at its flag point, and so the plumbing relation `u * u' = τ`, unchanged, and a
@@ -218,37 +279,17 @@ noncomputable def Iso.smoothing (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
       ((e.toIso.edgeEquiv.subtypeEquiv fun f ↦ by rw [hτ]).trans
         (C'.smoothingNodeEquiv τ' h' hy').symm))
     (fun p ↦ ⟨(e.toIso.branchEquiv ((C.smoothingNodeEquiv τ h hy p.1 : C.Flag), p.2)).2, by
-      have hψ : Sum.map e.toIso.branchEquiv (id : L → L)
-          (.inl ((C.smoothingNodeEquiv τ h hy p.1 : C.Flag), p.2)) =
-          (.inl (e.toIso.edgeEquiv (C.smoothingNodeEquiv τ h hy p.1),
-            (e.toIso.branchEquiv ((C.smoothingNodeEquiv τ h hy p.1 : C.Flag), p.2)).2) :
-              C'.Flag × Bool ⊕ L) := by
-        rw [Sum.map_inl]
-        exact congrArg Sum.inl (Prod.ext (NodalGluing.Iso.fst_branchEquiv _ _) rfl)
       rw [← Marking.specialPoint_inl (C.smoothing τ h hy).marking,
-        ← Marking.specialPoint_inl (C'.smoothing τ' h' hy').marking, specialPoint_smoothing,
-        specialPoint_smoothing]
-      refine Sigma.ext ?_ (heq_of_eq ?_)
-      · simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inl,
-          e.contractClassEquiv_contractClass_specialPoint hτ, hψ]
-        simp
-      · simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inl,
-          Diffeomorph.constSmul_apply]
-        rw [e.smul_smoothingPoint M h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero hτ hZ
-          hyM hy0, hψ]
-        simp⟩)
+        ← Marking.specialPoint_inl (C'.smoothing τ' h' hy').marking]
+      simp only [Equiv.trans_apply]
+      exact e.sigma_mk_specialPoint_smoothing M hτ hZ hyM hy0 h h' hy hy' (.inl p) _
+        (e.smoothingSpecialPointIndex_inl_branchEquiv hτ h h' hy hy' p)⟩)
     (fun l ↦ by
       rw [← Marking.specialPoint_inr (C.smoothing τ h hy).marking,
-        ← Marking.specialPoint_inr (C'.smoothing τ' h' hy').marking, specialPoint_smoothing,
-        specialPoint_smoothing]
-      refine Sigma.ext ?_ (heq_of_eq ?_)
-      · simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inr,
-          e.contractClassEquiv_contractClass_specialPoint hτ, Sum.map_inr, id_eq]
-      · simp only [Equiv.apply_symm_apply, smoothingSpecialPointIndex_inr,
-          Diffeomorph.constSmul_apply]
-        exact e.smul_smoothingPoint M h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero hτ hZ
-          hyM hy0 (.inr l))
-
+        ← Marking.specialPoint_inr (C'.smoothing τ' h' hy').marking]
+      simp only [Equiv.trans_apply]
+      exact e.sigma_mk_specialPoint_smoothing M hτ hZ hyM hy0 h h' hy hy' (.inr l) (.inr l) (by
+        rw [smoothingSpecialPointIndex_inr, smoothingSpecialPointIndex_inr, Sum.map_inr, id_eq]))
 
 section Smoothing
 
@@ -299,6 +340,22 @@ theorem Iso.edgeEquiv_smoothing (f : (C.smoothing τ h hy).Flag) :
       e.toIso.edgeEquiv (C.smoothingNodeEquiv τ h hy f) := by
   rw [Iso.smoothing, TreeCurve.Iso.edgeEquiv_ofMatching]
   simp only [Equiv.trans_apply, Equiv.apply_symm_apply, Equiv.subtypeEquiv_apply]
+
+/-- The isomorphism of smoothings sends a branch `(f, b)` of a node of the smoothing of `C` to the
+branch of the node of `e f` on the side to which `e` sends the branch `(f, b)` of `C`. -/
+theorem Iso.branchEquiv_smoothing (p : (C.smoothing τ h hy).Flag × Bool) :
+    (e.smoothing M hτ hZ hyM hy0 h h' hy hy').toIso.branchEquiv p =
+      ((e.smoothing M hτ hZ hyM hy0 h h' hy hy').toIso.edgeEquiv p.1,
+        (e.toIso.branchEquiv ((C.smoothingNodeEquiv τ h hy p.1 : C.Flag), p.2)).2) := by
+  have h₁ := (e.smoothing M hτ hZ hyM hy0 h h' hy hy').apply_specialPoint (.inl p)
+  rw [Sum.map_inl] at h₁
+  refine Sum.inl_injective ((C'.smoothing τ' h' hy').marking.specialPoint_injective ?_)
+  rw [← h₁, ← e.sigma_mk_specialPoint_smoothing M hτ hZ hyM hy0 h h' hy hy' (.inl p) _ ?_]
+  · rw [Iso.smoothing, TreeCurve.Iso.ofMatching_apply]
+    simp only [Equiv.trans_apply, Diffeomorph.constSmul_apply]
+  · rw [smoothingSpecialPointIndex_inl, smoothingSpecialPointIndex_inl, Sum.map_inl,
+      Iso.edgeEquiv_smoothing]
+    exact congrArg Sum.inl (Prod.ext (by rw [NodalGluing.Iso.fst_branchEquiv]) rfl)
 
 end Smoothing
 end TreeCurve
