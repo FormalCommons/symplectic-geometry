@@ -52,7 +52,12 @@ point and a collar `D × [0, 1) → X` of the inclusion of `D`, with values in t
 meeting `B` only at depth `0`. So the inclusion of `B` is locally collared in M. Brown's sense
 (`TauCeti.IsManifoldBoundaryPair.isLocallyCollared_subtypeVal`). Both come from a half-space chart
 at the point, through `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds` in
-`SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`.
+`SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`. For a manifold with boundary
+`(Y, B)` inside `X`, read in the subspace `Y`, this gives every point of `B` an open neighbourhood
+`G` in `X` such that `O ∩ B` is collared in `Y` for every open `O ⊆ G`
+(`TauCeti.IsManifoldBoundaryPair.exists_isOpen_forall_isCollar_inclusion`).
+A collar is the collared map at every point of depth `0`
+(`TauCeti.IsCollar.apply_eq_of_coe_eq_zero`).
 
 Manifolds with boundary pull back along local homeomorphisms that respect the boundaries
 (`TauCeti.IsManifoldBoundaryPair.of_isLocalHomeomorph`), as Tau Ceti's
@@ -164,6 +169,14 @@ theorem isOpen_preimage_diff {Y₁ B₁ Y₂ B₂ : Set X} (h₁ : IsManifoldBou
       (Filter.mem_of_superset self_mem_nhdsWithin hY)).2
 
 end IsManifoldBoundaryPair
+
+/-- A collar takes the value of the map it collars at every point of depth `0`. -/
+theorem IsCollar.apply_eq_of_coe_eq_zero {M N : Type*} [TopologicalSpace M] [TopologicalSpace N]
+    {f : N → M} {c : N × Ico (0 : ℝ) 1 → M} (h : IsCollar f c) {q : N × Ico (0 : ℝ) 1}
+    (hq : (q.2 : ℝ) = 0) : c q = f q.1 := by
+  obtain ⟨x, t⟩ := q
+  obtain rfl : t = ⟨0, by norm_num⟩ := Subtype.ext hq
+  exact h.apply_zero x
 
 namespace IsManifoldBoundaryPair
 

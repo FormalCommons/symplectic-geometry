@@ -35,9 +35,23 @@ neighbourhoods `U`, inside any given neighbourhood, on which `bF`, `C` and `bF'`
 subset of `U`, in particular to the neighbourhood `U ∩ B` of `y` in `B`. Nothing depends on the
 dimension: for `d = 0` the boundaries `bF`, `bF'`, and so `C`, are empty.
 
+Near `y` the corner is then bicollared in `B`, with one half of the bicollar in each face
+(`TauCeti.IsManifoldBoundaryPair.exists_isBicollar_inclusion`): a part `D` of `C` around `y`,
+open in `C`, has a bicollar `b : D × ℝ → B` inside any given neighbourhood of `y`, whose points of
+nonnegative depth are those in `F` and whose points of nonpositive depth are those in `F'`. Take
+collars of `bF` in `F` and of `bF'` in `F'` inside `U`
+(`TauCeti.IsManifoldBoundaryPair.exists_isOpen_forall_isCollar_inclusion`) on a common base `D`.
+Their points of positive depth form two disjoint sets that are open in `B`, since `F` and `F'` are
+closed in `U` and cover `U ∩ B`, and together with `D` they form an open set of `B`. So Tau
+Ceti's gluing of two one-sided collars into a bicollar, `TauCeti.exists_isBicollar_of_isCollar`
+(copied from `TauCeti/Geometry/Manifold/LocallyFlat/TwoSided.lean`, where it is `private`),
+applies to them.
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*, Theorem 2B.3 (invariance of domain)][Hatcher2002]
+* [M. Brown, *Locally flat imbeddings of topological manifolds*, Ann. of Math. 75 (1962),
+  331–341][Brown1962]
 -/
 
 public section
@@ -116,9 +130,7 @@ theorem exists_isOpen_boundary_inter_eq [T2Space X] (hB : IsManifoldBoundaryPair
 private theorem coe_apply_of_coe_eq_zero {D : Set X} (hDF : D ⊆ F)
     {c : D × Ico (0 : ℝ) 1 → F} (hc : IsCollar (inclusion hDF) c) {q : D × Ico (0 : ℝ) 1}
     (hq : (q.2 : ℝ) = 0) : (c q : X) = q.1 := by
-  obtain ⟨x, t⟩ := q
-  obtain rfl : t = ⟨0, by norm_num⟩ := Subtype.ext hq
-  exact congrArg Subtype.val (hc.apply_zero x)
+  rw [hc.apply_eq_of_coe_eq_zero hq, coe_inclusion]
 
 /-- A collar `c` of the inclusion of `D ⊆ C` into `F ⊆ B` that meets `C` only at depth `0` is a
 collar of the inclusion of `D` into `B`, read in the union of `D` with the side `A`, the points
