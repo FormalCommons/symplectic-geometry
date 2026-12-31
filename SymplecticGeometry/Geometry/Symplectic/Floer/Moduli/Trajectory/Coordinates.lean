@@ -74,7 +74,9 @@ read off as a map on the glued curve.
   cylinder, attached at the shifted coordinates `(c + (y l).1, (y l).2)`, have distinct `y l`.
 * `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`: for sequences of such roots
   whose shifted coordinates converge, the points `y l` can be chosen in `ℝ × ℝ` so that they
-  converge too, as lifts in the sense of `TrajectoryDomain.IsAttachmentLift`; conversely,
+  converge too, as lifts in the sense of `TrajectoryDomain.IsAttachmentLift`.
+* `TrajectoryDomain.exists_isAttachmentLift_of_tendsto`: attachment points whose shifted
+  coordinates converge have such lifts; conversely,
   `TrajectoryDomain.IsAttachmentLift.tendsto_cylinderCoord_fst_sub` and
   `TrajectoryDomain.IsAttachmentLift.tendsto_cylinderCoord_snd`: along such lifts the shifted
   coordinates of the attachment points converge.
@@ -498,6 +500,22 @@ theorem IsAttachmentLift.tendsto_cylinderCoord_snd {D : ℕ → TrajectoryDomain
   refine (((AddCircle.continuous_mk' 1).tendsto z.2).comp h.tendsto.snd_nhds).congr fun ν ↦ ?_
   rw [Function.comp_apply, QuotientAddGroup.mk'_apply, h.cylinderCoord_eq]
 
+open Filter Topology in
+/-- **Lifts of attachment points from the convergence of their coordinates.** If the first
+cylinder coordinate of the attachment point of `w ν`, shifted by `c ν`, tends to `z.1`, and the
+second tends to the class of `z.2` on the circle, then these attachment points have lifts that
+tend to `z`. This is the converse of `IsAttachmentLift.tendsto_cylinderCoord_fst_sub` and
+`IsAttachmentLift.tendsto_cylinderCoord_snd`. -/
+theorem exists_isAttachmentLift_of_tendsto {D : ℕ → TrajectoryDomain}
+    {w : ∀ ν, {v // v ∉ range (D ν).cylinders}} {c : ℕ → ℝ} {z : ℝ × ℝ}
+    (hs : Tendsto (fun ν ↦ (OnePoint.cylinderCoord ((D ν).attachmentPoint (w ν))).1 - c ν) atTop
+      (𝓝 z.1))
+    (ht : Tendsto (fun ν ↦ (OnePoint.cylinderCoord ((D ν).attachmentPoint (w ν))).2) atTop
+      (𝓝 (z.2 : AddCircle (1 : ℝ)))) :
+    ∃ y, IsAttachmentLift D w c z y :=
+  let ⟨y, hy, hlim⟩ := AddCircle.exists_eq_add_coe_tendsto_of_tendsto hs ht
+  ⟨y, hlim, hy⟩
+
 /-- Lifts of attachment points tending to `z`, translated by `z' - z`, are lifts of the same
 attachment points tending to `z'`, when `z'` has the first coordinate of `z` and a second
 coordinate with the same class on the circle. -/
@@ -528,10 +546,10 @@ theorem exists_injective_tendsto_lift_of_parent_eq_none {D : ℕ → TrajectoryD
     {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) :
     ∃ y : s → ℕ → ℝ × ℝ, (∀ a, IsAttachmentLift D (v a) τ (s₀, t₁) (y a)) ∧
       ∀ k, Function.Injective (y · k) := by
-  choose y hy hlim using fun a ↦
-    AddCircle.exists_eq_add_coe_tendsto_of_tendsto (hs₀ a) (ht₁ ▸ ht₀ a)
-  exact ⟨y, fun a ↦ ⟨hlim a, hy a⟩, fun k ↦ (D k).injective_of_cylinderCoord_attachmentPoint_eq
-    (hv k) (hroot · k) (hj · k) fun a ↦ hy a k⟩
+  choose y hy using fun a ↦
+    exists_isAttachmentLift_of_tendsto (w := v a) (z := (s₀, t₁)) (hs₀ a) (ht₁ ▸ ht₀ a)
+  exact ⟨y, hy, fun k ↦ (D k).injective_of_cylinderCoord_attachmentPoint_eq
+    (hv k) (hroot · k) (hj · k) fun a ↦ (hy a).cylinderCoord_eq k⟩
 
 /-- **A tree of spheres is joined to its cylinder in the punctured domain.** For a component `v`
 that is not a cylinder, every point of `v` is joined by a path in the punctured domain to every

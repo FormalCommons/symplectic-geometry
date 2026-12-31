@@ -254,12 +254,16 @@ def sublevelChainComplexIsoSignedMorseComplexReverse :
 
 /-- In degree `n`, the isomorphism of the sublevel complex with the integral Morse complex of
 `𝔬.reverse {p | Odd (ind p / 2)}` is the cell basis `TauCeti.MorseOrientation.sublevelCellEquiv`. -/
+-- The equation is at the chains, not at the term of `signedMorseComplex`, which is that module
+-- only by definition and which `simp` does not reduce: at that term, `simp` would rewrite the
+-- left side but not close `a = a`.
 @[simp]
 theorem sublevelChainComplexIsoSignedMorseComplexReverse_hom_f_apply (n : ℕ)
     (c : (sublevelChainComplex f (a := fun j : ℤ ↦ (j : ℝ) + 1 / 2)
         (Int.cast_mono.add_const (1 / 2 : ℝ)) (ModuleCat.of ℤ (ULift.{u} ℤ))).X n) :
-    (h.sublevelChainComplexIsoSignedMorseComplexReverse hf 𝔬 hself).hom.f n c =
-      MorseOrientation.sublevelCellEquiv 𝔬 hf hself n c :=
+    @Eq ({p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ ℤ)
+      ((h.sublevelChainComplexIsoSignedMorseComplexReverse hf 𝔬 hself).hom.f n c)
+      (MorseOrientation.sublevelCellEquiv 𝔬 hf hself n c) :=
   (rfl)
 
 /-- In degree `n`, the inverse isomorphism of the integral Morse complex of
@@ -291,17 +295,20 @@ def sublevelChainComplexIsoSignedMorseComplex
 /-- In degree `n`, the isomorphism of the sublevel complex with the integral Morse complex of `𝔬`
 is the cell basis `TauCeti.MorseOrientation.sublevelCellEquiv` followed by the negation of the
 coefficients of the critical points where `𝔬.reverse {p | Odd (ind p / 2)}` and `𝔬` differ. -/
+-- The equation is at the chains, for the reason given at
+-- `sublevelChainComplexIsoSignedMorseComplexReverse_hom_f_apply`.
 @[simp]
 theorem sublevelChainComplexIsoSignedMorseComplex_hom_f_apply
     [DecidablePred (· ∈ (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}).reversalSet
       𝔬)] (n : ℕ)
     (c : (sublevelChainComplex f (a := fun j : ℤ ↦ (j : ℝ) + 1 / 2)
         (Int.cast_mono.add_const (1 / 2 : ℝ)) (ModuleCat.of ℤ (ULift.{u} ℤ))).X n) :
-    (h.sublevelChainComplexIsoSignedMorseComplex hf 𝔬 hself).hom.f n c =
-      Finsupp.signReversal ℤ
+    @Eq ({p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ ℤ)
+      ((h.sublevelChainComplexIsoSignedMorseComplex hf 𝔬 hself).hom.f n c)
+      (Finsupp.signReversal ℤ
         {p : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} |
           ↑p ∈ (𝔬.reverse {p | Odd (manifoldMorseIndex 𝓘(ℝ, E) f (p : M) / 2)}).reversalSet 𝔬}
-        (MorseOrientation.sublevelCellEquiv 𝔬 hf hself n c) := by
+        (MorseOrientation.sublevelCellEquiv 𝔬 hf hself n c)) := by
   rw [sublevelChainComplexIsoSignedMorseComplex, Iso.trans_hom, HomologicalComplex.comp_f,
     CategoryTheory.comp_apply, sublevelChainComplexIsoSignedMorseComplexReverse_hom_f_apply]
   -- The terms of `signedMorseComplex` are the free modules only by definition, so the component

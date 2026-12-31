@@ -120,7 +120,10 @@ theorem toFamily_curve : (toFamily p x).curve = x.curve :=
   (rfl)
 
 @[simp]
-theorem toFamily_u : (toFamily p x).u = x.u :=
+theorem toFamily_u :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `toFamily`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq ((Σ i, x.curve.X i) → M) (toFamily p x).u x.u :=
   (rfl)
 
 @[simp]
@@ -132,7 +135,10 @@ theorem toFamily_e : (toFamily p x).e = x.e :=
   (rfl)
 
 @[simp]
-theorem toFamily_presentation (α : A) : (toFamily p x).presentation α = x.presentation α :=
+theorem toFamily_presentation (α : A) :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `toFamily`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (α.val.chart.Presentation x.curve) ((toFamily p x).presentation α) (x.presentation α) :=
   (rfl)
 
 /-- The image in the charts of `toFamily p x` is that of `x`. -/
@@ -192,7 +198,10 @@ theorem ofFamily_e (x : ThickenedMap Jfam β A) (hx : x.p = p) : (ofFamily p x h
 
 @[simp]
 theorem ofFamily_presentation (x : ThickenedMap Jfam β A) (hx : x.p = p) (α : A) :
-    (ofFamily p x hx).presentation α = x.presentation α :=
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `ofFamily`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (α.val.chart.Presentation x.curve) ((ofFamily p x hx).presentation α)
+      (x.presentation α) :=
   (rfl)
 
 /-- A thickened map of the family with parameter `p` is the image under `toFamily p` of its
@@ -213,7 +222,10 @@ variable {p} {x y : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A}
 is that of `f`. -/
 @[simp]
 theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = ((𝟭 _).obj x).toElements)
-    (f : x ⟶ y) : keepCurveHom h f = homToElements f := by
+    (f : x ⟶ y) :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `toFamily`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (x.toElements ⟶ y.toElements) (keepCurveHom h f :) (homToElements f) := by
   rw [keepCurveHom_def, Functor.id_map]
   -- `eqToHom_refl` applies only up to unfolding `toFamily`, whose curve is that of `x`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
@@ -557,7 +569,10 @@ def toFamilyHom (f : x ⟶ y) : toFamily p x ⟶ toFamily p y :=
   homMk rfl (homToElements f : x.toElements ⟶ y.toElements)
 
 @[simp]
-theorem homToElements_toFamilyHom (f : x ⟶ y) : homToElements (toFamilyHom f) = homToElements f :=
+theorem homToElements_toFamilyHom (f : x ⟶ y) :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `toFamily`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (x.toElements ⟶ y.toElements) (homToElements (toFamilyHom f) :) (homToElements f) :=
   homToElements_homMk _ _
 
 /-- An arrow between the images under `toFamily p` of two stable maps of the constant family is
@@ -568,7 +583,10 @@ def homOfToFamilyHom (f : toFamily p x ⟶ toFamily p y) : x ⟶ y :=
 
 @[simp]
 theorem homToElements_homOfToFamilyHom (f : toFamily p x ⟶ toFamily p y) :
-    homToElements (homOfToFamilyHom f) = homToElements f :=
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `toFamily`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq ((toFamily p x).toElements ⟶ (toFamily p y).toElements)
+      (homToElements (homOfToFamilyHom f) :) (homToElements f) :=
   homToElements_homMk _ _
 
 @[simp]

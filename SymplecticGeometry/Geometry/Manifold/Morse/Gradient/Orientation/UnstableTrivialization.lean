@@ -55,7 +55,10 @@ the box-chart isomorphism, and the time is chosen with the confinement lemma of
   as a formula through the differentials of `q` and of the flow at time `-s`;
 * `SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet`: the isomorphisms
   `τ_y`, their compatibility with `SymplecticGeometry.unstableSetOrientation`, and their
-  continuity at `y₀` read through any chart of the maximal `C¹` atlas at `y₀`.
+  continuity at `y₀` read through any chart of the maximal `C¹` atlas at `y₀`;
+* `SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet_of_tendsto`: the same
+  along a sequence `yₙ → y₀` of `W^u(p)`, as isomorphisms `τ₀` at `y₀` and `τ n` at every `yₙ`,
+  oriented and read through a given chart `e₀` at `y₀` for all large `n`.
 
 ## References
 
@@ -65,7 +68,7 @@ the box-chart isomorphism, and the time is chosen with the confinement lemma of
 
 public section
 
-open Bundle TauCeti TauCeti.Manifold
+open Bundle Filter TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold Topology
 
 namespace SymplecticGeometry
@@ -184,6 +187,60 @@ theorem exists_trivialization_span_mtangentConeAt_unstableSet
       ((hφ (-s)).mdifferentiable one_ne_zero _), hy']
     -- The right side is a composite of continuous linear maps, applied to `v`.
     rfl
+
+/-- **The oriented trivialization along a sequence.** Let `p` be a nondegenerate critical point of
+`f`, `o` an orientation of `unstableTangent g hf p`, `yₙ` a sequence of points of `W^u(p)` that
+tends to `y₀ ∈ W^u(p)`, and `e₀` a chart of the maximal `C¹` atlas with `y₀` in its source. There
+are linear isomorphisms `τ₀` and `τ n` from `unstableTangent g hf p` onto the tangent spaces of
+`W^u(p)` at `y₀` and at `yₙ`, and a map `F : M → (unstableTangent g hf p →L[ℝ] E)`, continuous at
+`y₀`, such that
+
+* `τ₀` sends `o` to `SymplecticGeometry.unstableSetOrientation g hf hp o` at `y₀`, and for all
+  large `n`, `τ n` sends `o` to it at `yₙ`;
+* `de₀ ∘ τ₀` is `F y₀`, and for all large `n`, `de₀ ∘ τ n` is `F yₙ` (on `unstableTangent g hf p`).
+
+This is `SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet` read along the
+sequence: `τ n` is the trivialization at `yₙ` once `yₙ` lies in its neighbourhood of `y₀`, and an
+arbitrary isomorphism for the finitely many other `n`. -/
+theorem exists_trivialization_span_mtangentConeAt_unstableSet_of_tendsto
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (o : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    {y₀ : M} (hy₀ : y₀ ∈ (negGradientFlow g hf).unstableSet p) {y : ℕ → M}
+    (hyn : ∀ n, y n ∈ (negGradientFlow g hf).unstableSet p) (hy : Tendsto y atTop (𝓝 y₀))
+    {e₀ : OpenPartialHomeomorph M E} (he₀ : e₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hy₀e : y₀ ∈ e₀.source) :
+    ∃ (τ₀ : unstableTangent g hf p ≃ₗ[ℝ]
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀))
+      (τ : ∀ n, unstableTangent g hf p ≃ₗ[ℝ]
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n)))
+      (F : M → (unstableTangent g hf p →L[ℝ] E)),
+      Orientation.map _ τ₀ o = unstableSetOrientation g hf hp o hy₀ ∧
+      (∀ᶠ n in atTop, Orientation.map _ (τ n) o = unstableSetOrientation g hf hp o (hyn n)) ∧
+      ContinuousAt F y₀ ∧ (∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ (τ₀ v : E) = F y₀ v) ∧
+      ∀ᶠ n in atTop, ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) (τ n v : E) = F (y n) v := by
+  obtain ⟨U, hU, τ', hτ'o, hτ'F⟩ := exists_trivialization_span_mtangentConeAt_unstableSet hp o hy₀
+  obtain ⟨F, hF, hFτ'⟩ := hτ'F e₀ he₀ hy₀e
+  have hy₀U : y₀ ∈ U ∩ (negGradientFlow g hf).unstableSet p := ⟨mem_of_mem_nhds hU, hy₀⟩
+  -- Every tangent space of `W^u(p)` is isomorphic to `unstableTangent g hf p`.
+  have hex (n : ℕ) : Nonempty (unstableTangent g hf p ≃ₗ[ℝ]
+      Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n))) := by
+    obtain ⟨U', hU', τ'', -⟩ := exists_trivialization_span_mtangentConeAt_unstableSet hp o (hyn n)
+    exact ⟨τ'' (y n) ⟨mem_of_mem_nhds hU', hyn n⟩⟩
+  classical
+  let τ (n : ℕ) : unstableTangent g hf p ≃ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n)) :=
+    if hn : y n ∈ U then τ' (y n) ⟨hn, hyn n⟩ else (hex n).some
+  have hτU : ∀ᶠ n in atTop, ∃ hn : y n ∈ U, τ n = τ' (y n) ⟨hn, hyn n⟩ := by
+    filter_upwards [hy.eventually hU] with n hn
+    exact ⟨hn, dite_eq_left hn⟩
+  refine ⟨τ' y₀ hy₀U, τ, F, hτ'o y₀ hy₀U, ?_, hF, hFτ' y₀ hy₀U hy₀e, ?_⟩
+  · filter_upwards [hτU] with n ⟨hn, hτn⟩
+    rw [hτn]
+    exact hτ'o _ _
+  · filter_upwards [hτU, hy.eventually (e₀.open_source.mem_nhds hy₀e)] with n ⟨hn, hτn⟩ hne
+    rw [hτn]
+    exact hFτ' _ _ hne
 
 end SymplecticGeometry
 
