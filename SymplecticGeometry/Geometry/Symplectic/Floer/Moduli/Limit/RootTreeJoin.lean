@@ -160,7 +160,8 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       R.IsStableAttached U (w (s₀, t₁)) ∧ (∀ X, Q (U X)) ∧ HasSameSpheres U (Sigma.uncurry W) ∧
       (∀ a, R.IsFullSubtreeEmbedding U (S a) (V a) (ιS a)) ∧
       ∀ X, (∃ a c, ιS a c = X) ∨
-        R.IsConstRescaledLevel U φ (fun (_ : Unit) z ↦ ∃ a, P a ∧ y a = z) X := by
+        R.IsConstRescaledLevel U φ (fun (_ : Unit) z ↦ ∃ a, P a ∧ y a = z) (fun _ _ _ ↦ True)
+          X := by
   classical
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
@@ -186,7 +187,8 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
   · -- `Q` passes to the joined tree: each of its spheres is a sphere of a component or constant.
     rcases hlev X with ⟨a, i, h⟩ | h <;> rw [h]
     exacts [(hS a).2.1 i, hQ _]
-  · exact (hcov X).imp_right (·.mono id fun _ _ ⟨a, h⟩ ↦ ⟨a.val, a.property, h⟩)
+  · exact (hcov X).imp_right
+      (·.mono id (fun _ _ ⟨a, h⟩ ↦ ⟨a.val, a.property, h⟩) fun _ _ _ _ ↦ trivial)
 
 /-- **The given trees of the root components joined at every lift of a point that does not
 bubble, along one refinement.** Take the setting of
@@ -224,7 +226,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
     {Ψ : ℕ → ℕ} (hΨ : StrictMono Ψ) {Q' : ∀ a, (S a).ι → Prop} {ρ : {a // P a} → Type*}
     {Y : ∀ a, ρ a → (ℕ → ℝ × ℝ) → Prop}
     (hS : ∀ a, (S a).IsStableAttached (V a) ((L a).w₀ ∞) ∧ (∀ X, Q (V a X)) ∧
-      HasSameSpheres (V a) (W a) ∧ ∀ X, Q' a X ∨ (S a).IsConstRescaledLevel (V a) Ψ (Y a) X)
+      HasSameSpheres (V a) (W a) ∧
+        ∀ X, Q' a X ∨ (S a).IsConstRescaledLevel (V a) Ψ (Y a) (fun _ _ _ ↦ True) X)
     (hS0 : ∀ a, ¬P a → ∀ c, ∃ m, W a c = fun _ ↦ m) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ z : ℝ × ℝ, z.1 = s₀ → (z.2 : AddCircle (1 : ℝ)) = t₁ →
       ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M) (ιS : ∀ a, (S a).ι ↪ R.ι),
@@ -233,7 +236,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
       ∀ X, (∃ a c, Q' a c ∧ ιS a c = X) ∨
         R.IsConstRescaledLevel U (Ψ ∘ φ) (Sum.elim
           (fun (_ : Unit) z' ↦ ∃ a, P a ∧ (fun k ↦ y a k + (z - (s₀, t₁))) = z')
-          fun r : Σ a, ρ a ↦ Y r.1 r.2) X := by
+          fun r : Σ a, ρ a ↦ Y r.1 r.2) (fun _ _ _ ↦ True) X := by
   have hΨ' : Tendsto Ψ atTop atTop := hΨ.tendsto_atTop
   obtain ⟨φ, hφ, R₀, U, ιS, hR, hUQ, hUW, hfull, hcov⟩ :=
     exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none (x := fun k ↦ x (Ψ k))
@@ -261,14 +264,16 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
     · exact .inl ⟨a, c, hc, rfl⟩
     · exact .inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff z).2
         (((hc.map_isFullSubtreeEmbedding (hfull a)).comp_strictMono hφ).mono
-          (fun r ↦ Sum.inr ⟨a, r⟩) fun _ _ h ↦ h))
+          (fun r ↦ Sum.inr ⟨a, r⟩) (fun _ _ h ↦ h) fun _ _ _ _ ↦ trivial))
   · -- A constant level of the tree of rescaled differences of the lifts read along `Ψ`: the
     -- same level for the translated lifts, read along `x`.
     exact .inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff z).2
       ((hX.add_const id (z - (s₀, t₁))
         (Y' := fun (_ : Unit) z' ↦ ∃ a, P a ∧ (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = z')
-        fun _ _ ⟨a, ha, h⟩ ↦ ⟨a, ha, h ▸ rfl⟩).of_comp hΨ.injective (fun _ ↦ Sum.inl ())
-        fun _ _ ⟨a, ha, h⟩ ↦ ⟨fun k ↦ y a k + (z - (s₀, t₁)), h ▸ rfl, a, ha, rfl⟩))
+        (V' := fun _ _ _ ↦ True) (fun _ _ ⟨a, ha, h⟩ ↦ ⟨a, ha, h ▸ rfl⟩)
+        fun _ _ _ _ ↦ trivial).of_comp hΨ.injective (fun _ ↦ Sum.inl ())
+        (fun _ _ ⟨a, ha, h⟩ ↦ ⟨fun k ↦ y a k + (z - (s₀, t₁)), h ▸ rfl, a, ha, rfl⟩)
+        fun _ _ _ _ ↦ trivial))
 
 end Trajectory
 
