@@ -290,6 +290,15 @@ theorem ne_of_manifoldMorseIndex_eq_add_one_add {k : ℕ}
   rintro rfl
   omega
 
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M] in
+/-- A Morse index exceeded by another one is less than the dimension: if
+`ind p = k + 1 + ind q`, then `ind q < dim E`. -/
+theorem manifoldMorseIndex_lt_finrank_of_eq_add_one_add {k : ℕ}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q) :
+    manifoldMorseIndex 𝓘(ℝ, E) f q < Module.finrank ℝ E := by
+  have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := p)
+  omega
+
 variable (g) in
 /-- The target `ℝ × T_z M ⧸ T_z W^s(q)` of the comparison map at a point `z` of `W^s(q)`, for a
 nondegenerate critical point `q`, has dimension `1 + ind q`. -/

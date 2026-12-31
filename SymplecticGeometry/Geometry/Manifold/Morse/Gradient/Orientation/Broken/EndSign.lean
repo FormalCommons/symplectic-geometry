@@ -273,40 +273,12 @@ theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDi
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The box chart at `r`.
   obtain ⟨B, ρ, hρ, hB⟩ := exists_negGradientBoxChart_readsInvariantSets g hf hf₃ hr
-  -- The oriented trivialization of the tangent spaces of `W^u(p)` near `y₀`, extended to the
-  -- finitely many `yₙ` outside its domain by any isomorphism.
-  obtain ⟨U, hU, τ', hτ'o, hτ'F⟩ :=
-    exists_trivialization_span_mtangentConeAt_unstableSet hp op hy₀.1
-  have hy₀U : y₀ ∈ U ∩ (negGradientFlow g hf).unstableSet p := ⟨mem_of_mem_nhds hU, hy₀.1⟩
-  have hex (n : ℕ) : Nonempty (unstableTangent g hf p ≃ₗ[ℝ]
-      Submodule.span ℝ
-        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n))) := by
-    obtain ⟨U', hU', τ'', -⟩ :=
-      exists_trivialization_span_mtangentConeAt_unstableSet hp op (hyn n).1
-    exact ⟨τ'' (y n) ⟨mem_of_mem_nhds hU', (hyn n).1⟩⟩
-  classical
-  let τ (n : ℕ) : unstableTangent g hf p ≃ₗ[ℝ]
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n)) :=
-    if hn : y n ∈ U then τ' (y n) ⟨hn, (hyn n).1⟩ else (hex n).some
-  have hτU : ∀ᶠ n in atTop, ∃ hn : y n ∈ U, τ n = τ' (y n) ⟨hn, (hyn n).1⟩ := by
-    filter_upwards [hy.eventually hU] with n hn
-    exact ⟨hn, dite_eq_left hn⟩
-  have hτ : ∀ᶠ n in atTop,
-      Orientation.map _ (τ n) op = unstableSetOrientation g hf hp op (hyn n).1 := by
-    filter_upwards [hτU] with n ⟨hn, hτn⟩
-    rw [hτn]
-    exact hτ'o _ _
-  -- Its reading in a chart at `y₀`.
-  obtain ⟨F, hF, hFτ'⟩ := hτ'F (chartAt E y₀) (IsManifold.chart_mem_maximalAtlas y₀)
-    (mem_chart_source E y₀)
-  have hFτ : ∀ᶠ n in atTop, ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E y₀) (y n) (τ n v : E) =
-      F (y n) v := by
-    filter_upwards [hτU, hy.eventually ((chartAt E y₀).open_source.mem_nhds
-      (mem_chart_source E y₀))] with n ⟨hn, hτn⟩ hne
-    rw [hτn]
-    exact hFτ' _ _ hne
+  -- The oriented trivialization of the tangent spaces of `W^u(p)` along `yₙ → y₀`, read in a
+  -- chart at `y₀`.
+  obtain ⟨τ₀, τ, F, hτ₀, hτ, hF, hFτ₀, hFτ⟩ :=
+    exists_trivialization_span_mtangentConeAt_unstableSet_of_tendsto hp op hy₀.1
+      (fun n ↦ (hyn n).1) hy (IsManifold.chart_mem_maximalAtlas y₀) (mem_chart_source E y₀)
   -- A complement of the vectors at `y₀` mapped into the tangent space of `W^s(r)`.
-  set τ₀ := τ' y₀ hy₀U
   obtain ⟨C', hC'⟩ := Submodule.exists_isCompl (LinearMap.ker
       (((Submodule.span ℝ
         (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
@@ -327,27 +299,19 @@ theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDi
     rwa [LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _), Submodule.range_subtype]
   -- The gluing vectors, tending to `-∇f(z₀)` in a chart at `z₀`.
   have hrq : r ≠ q := ne_of_manifoldMorseIndex_eq_add_one_add hk₂
-  have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
-  have hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E := by
-    have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := p)
-    omega
-  have hι₀ := h.bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl
+  have hι₀ :=
+    h.bijective_mkQ_comp_toContinuousLinearMap_subtype_unstableSet_comp_of_isCompl
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
-    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀ τ₀ jC
-    hjC hCr
-  rw [← LinearMap.coe_toContinuousLinearMap ((Submodule.span ℝ
-    (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
-      τ₀.toLinearMap ∘ₗ jC)] at hι₀
-  obtain ⟨c, hcS, hc⟩ := h.exists_tendsto_mfderiv_negGradientFlow_of_broken B hr hind hind' hρ hB
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀ τ₀ jC hjC hCr
+  obtain ⟨c, hcS, hc⟩ := h.exists_tendsto_mfderiv_negGradientFlow_of_broken B hr (by omega)
+    (manifoldMorseIndex_lt_finrank_of_eq_add_one_add hk₁) hρ hB
     hq hy₀.2 hz₀ (fun n ↦ (hyn n).2) hy hT hyz _ hι₀ (IsManifold.chart_mem_maximalAtlas y₀)
-    (mem_chart_source E y₀) (tendsto_mfderiv_chart_comp_unstableSet_comp hy hF
-      (fun v ↦ hFτ' y₀ hy₀U (mem_chart_source E y₀) v) hFτ jC)
+    (mem_chart_source E y₀) (tendsto_mfderiv_chart_comp_unstableSet_comp hy hF hFτ₀ hFτ jC)
     (IsManifold.chart_mem_maximalAtlas z₀) (mem_chart_source E z₀) (κ := Unit)
     (fun _ ↦ ⟨_, neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz₀⟩)
   exact h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken B hp hr hq op or oq hk₁
-    hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz hTf τ₀ (hτ'o y₀ hy₀U) τ hτ
-    (IsManifold.chart_mem_maximalAtlas y₀) (mem_chart_source E y₀) hF
-    (fun v ↦ hFτ' y₀ hy₀U (mem_chart_source E y₀) v) hFτ jC hjC hCr
+    hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz hTf τ₀ hτ₀ τ hτ
+    (IsManifold.chart_mem_maximalAtlas y₀) (mem_chart_source E y₀) hF hFτ₀ hFτ jC hjC hCr
     (IsManifold.chart_mem_maximalAtlas z₀) (mem_chart_source E z₀)
     (neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz₀)
     (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
