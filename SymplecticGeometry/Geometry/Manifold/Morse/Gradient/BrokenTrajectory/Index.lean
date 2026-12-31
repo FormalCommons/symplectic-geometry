@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import TauCeti.Data.Fin.StrictAnti
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
@@ -113,7 +114,7 @@ theorem manifoldMorseIndex_pos_and_lt_of_chain (h : IsMorseSmaleGradient g f)
     · exact (Nat.zero_le _).trans_lt (hanti (Fin.lt_last_iff_ne_last.2 hil'))
   · by_cases hi₀' : i = 0
     · exact hi₀' ▸ hi₀ hi₀'
-    · exact (hanti (Fin.pos_iff_ne_zero.2 hi₀')).trans_le manifoldMorseIndex_le_finrank
+    · exact manifoldMorseIndex_lt_finrank_of_lt (hanti (Fin.pos_iff_ne_zero.2 hi₀'))
 
 /-- **A broken trajectory from `p` to `r` has at most `ind p - ind r` components.** Let `f` be a
 Morse function whose negative gradient for `g` is Morse–Smale. A chain `p = x 0, …, x k = r` as in
