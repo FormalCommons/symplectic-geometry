@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Compact
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import TauCeti.Data.Fin.StrictAnti
@@ -22,7 +24,8 @@ Riemannian metric on `M` for which the negative gradient of `f` is Morse–Smale
 the Morse index drops strictly (`SymplecticGeometry.IsMorseSmaleGradient.manifoldMorseIndex_lt`).
 So the Morse indices of the chain of critical points of a broken trajectory decrease strictly, a
 broken trajectory from `p` to `r` has at most `ind p - ind r` components, and when
-`ind p ≤ ind r + 1` every broken trajectory from `p` to `r` is unbroken.
+`ind p ≤ ind r + 1` every broken trajectory from `p` to `r` is unbroken. When `ind p = ind r + 1`,
+every level slice of `Wᵘ(p) ∩ Wˢ(r)` is finite.
 
 The proofs follow those of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.strictAnti_manifoldMorseIndex_of_chain`,
@@ -47,7 +50,21 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   `manifoldMorseIndex_lt_of_mem_brokenTrajectorySpace`: a broken trajectory from `x` to `y` gives
   `ind y < ind x`;
 * `brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords`: when `ind p ≤ ind r + 1`,
-  broken trajectories from `p` to `r` are unbroken.
+  broken trajectories from `p` to `r` are unbroken;
+* `finite_unstableSet_inter_stableSet_inter_level`: when `ind p = ind r + 1`, every level slice
+  `Wᵘ(p) ∩ Wˢ(r) ∩ {f = c}` is finite.
+
+The finiteness adapts the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.finite_unstableSet_inter_stableSet_inter_level`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Breaking.lean`): outside `(f r, f p)` the slice is
+empty, and inside it is closed, hence compact, and discrete, hence finite. It differs in how the
+closedness is obtained. The closedness of the records of broken trajectories
+(`SymplecticGeometry.isClosed_brokenTrajectoryRecords_negGradientFlow`) holds only on levels that
+are not critical values, so the slice is shown closed, and finite, on such a level `c'` in
+`(f r, f p)`, where by `brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords` it is the
+preimage of those records; following the flow
+(`SymplecticGeometry.bijOn_negGradientFlow_levelCrossingTime`) then carries the finiteness to
+every level in `(f r, f p)`.
 
 ## References
 
@@ -175,6 +192,66 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
   rintro ⟨k, x, z, hx0, hxk, -, hxne, hz, -⟩
   have := h.add_manifoldMorseIndex_le_of_chain hf hmorse hx0 hxk hxne hz
   omega
+
+/-- In consecutive index, a level slice on a level that is not a critical value is closed: it is
+the preimage of the closed set of records of broken trajectories on that one level. -/
+private theorem isClosed_unstableSet_inter_stableSet_inter_level_of_forall_ne
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hmorse : IsMorse 𝓘(ℝ, E) f) (hpr : p ≠ r)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f p ≤ manifoldMorseIndex 𝓘(ℝ, E) f r + 1) {c : ℝ}
+    (hcrit : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, c ≠ f y) :
+    IsClosed ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+      {x | f x = c}) := by
+  have hset : (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+      {x | f x = c} = (fun x (_ : Unit) ↦ x) ⁻¹'
+        (negGradientFlow g hf).brokenTrajectoryRecords f p r fun _ ↦ c := by
+    rw [h.brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords hf hmorse hpr hind]
+    ext x
+    simp only [mem_preimage, Flow.mem_trajectoryRecords, mem_inter_iff, mem_ofPred_eq,
+      forall_const]
+    constructor
+    · rintro ⟨hx, hxc⟩
+      exact ⟨x, hx, hxc, 0, Flow.map_zero_apply _ x⟩
+    · rintro ⟨y, hy, hxc, t, rfl⟩
+      exact ⟨(negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet p r t
+        ⟨hy.1, hy.2⟩, hxc⟩
+  rw [hset]
+  exact (isClosed_brokenTrajectoryRecords_negGradientFlow g hf hmorse.finite_criticalPoints
+    fun _ ↦ hcrit).preimage (continuous_pi fun _ ↦ continuous_id)
+
+/-- **Finiteness of the index-one trajectories on a level.** Let `f` be a Morse function whose
+negative gradient for `g` is Morse–Smale, and `p`, `r` points of `M` with `ind p = ind r + 1`.
+Then for every value `c` the level slice `Wᵘ(p) ∩ Wˢ(r) ∩ {f = c}` is finite. -/
+theorem finite_unstableSet_inter_stableSet_inter_level (h : IsMorseSmaleGradient g f)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f r + 1) (c : ℝ) :
+    ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+      {x | f x = c}).Finite := by
+  have hpr : p ≠ r := by rintro rfl; omega
+  by_cases hc : f r < c ∧ c < f p
+  swap
+  · -- Outside `(f r, f p)` the slice is empty.
+    refine finite_empty.subset fun y hy ↦ hc ?_
+    exact hy.2 ▸ mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpr hy.1
+  rcases eq_empty_or_nonempty ((negGradientFlow g hf).unstableSet p ∩
+    (negGradientFlow g hf).stableSet r ∩ {x | f x = c}) with he | ⟨z, hz⟩
+  · rw [he]
+    exact finite_empty
+  -- The ends of a trajectory are critical points, hence nondegenerate.
+  have hp := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+    (mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hz.1.1)
+  have hr := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+    (mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf hz.1.2)
+  -- Choose a level `c'` between `f r` and `f p` that is not a critical value.
+  obtain ⟨c', hc', hc'crit⟩ := (Ioo_infinite (hc.1.trans hc.2)).exists_notMem_finite
+    (hmorse.finite_criticalPoints.image f)
+  have hfin : ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+      {x | f x = c'}).Finite :=
+    (h.isClosed_unstableSet_inter_stableSet_inter_level_of_forall_ne hf hmorse hpr hind.le
+      fun y hy hy' ↦ hc'crit ⟨y, hy, hy'.symm⟩).isCompact.finite
+      (h.isDiscrete_unstableSet_inter_stableSet_level hf hp hr hind c')
+  -- Following the flow to the level `c'` is a bijection from the slice at `c`.
+  exact (bijOn_negGradientFlow_levelCrossingTime g hf hpr hc hc').finite_iff_finite.2 hfin
 
 end IsMorseSmaleGradient
 
