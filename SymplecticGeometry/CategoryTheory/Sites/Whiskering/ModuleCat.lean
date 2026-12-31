@@ -21,7 +21,9 @@ the isomorphisms of `SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic` t
 * `CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_app_hom_app_apply`: the identification of
   `Hom(R, F)` with `F` sends a section `φ : R ⟶ F(U)` to `φ 1`.
 * `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply`: for `e : L ≅ R`, the
-  identification of `Hom(L, F)` with `F` evaluates a section at `e⁻¹ 1`.
+  identification of `Hom(L, F)` with `F` evaluates a section at `e⁻¹ 1`. Changing `e⁻¹` to its
+  negative changes the identification to its negative
+  (`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_of_inv_eq_neg`).
 * `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`:
   swapping two twists and then removing the inner one, by a module isomorphic to `R`, removes it
   directly.
@@ -58,6 +60,30 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply {L : ModuleCat.{w} R}
       (φ : L ⟶ F.obj.obj U).hom (e.inv.hom (1 : R)) := by
   rw [sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app, ConcreteCategory.comp_apply]
   exact ModuleCat.pre_app_hom_apply e.inv _ φ 1
+
+/-- For sheaves of `R`-modules and two isomorphisms `e e' : L ≅ R` with `e'⁻¹ = -e⁻¹`, the
+identification of `Hom(L, F)` with `F` given by `e'` is minus the one given by `e`. -/
+theorem sheafComposeIhomIsoOfIsoUnit_hom_app_of_inv_eq_neg {L : ModuleCat.{w} R}
+    {e e' : L ≅ 𝟙_ (ModuleCat.{w} R)} (h : e'.inv = -e.inv) [J.HasSheafCompose (ihom L)]
+    (F : Sheaf J (ModuleCat.{w} R)) :
+    (sheafComposeIhomIsoOfIsoUnit e').hom.app F = -(sheafComposeIhomIsoOfIsoUnit e).hom.app F := by
+  refine eq_neg_of_add_eq_zero_left (ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_)))
+  refine ModuleCat.hom_ext (LinearMap.ext fun φ ↦ ?_)
+  rw [Sheaf.Hom.add_app, ModuleCat.hom_add, LinearMap.add_apply,
+    sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply,
+    sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply, h, ModuleCat.hom_neg, LinearMap.neg_apply,
+    map_neg, neg_add_cancel]
+  simp
+
+/-- For sheaves of `R`-modules and two isomorphisms `e e' : L ≅ R` with `e'⁻¹ = -e⁻¹`, the inverse
+of the identification of `Hom(L, F)` with `F` given by `e'` is minus the one given by `e`. -/
+theorem sheafComposeIhomIsoOfIsoUnit_inv_app_of_inv_eq_neg {L : ModuleCat.{w} R}
+    {e e' : L ≅ 𝟙_ (ModuleCat.{w} R)} (h : e'.inv = -e.inv) [J.HasSheafCompose (ihom L)]
+    (F : Sheaf J (ModuleCat.{w} R)) :
+    (sheafComposeIhomIsoOfIsoUnit e').inv.app F = -(sheafComposeIhomIsoOfIsoUnit e).inv.app F := by
+  refine ((Iso.hom_comp_eq_id ((sheafComposeIhomIsoOfIsoUnit e').app F)).1 ?_).symm
+  rw [Iso.app_hom, sheafComposeIhomIsoOfIsoUnit_hom_app_of_inv_eq_neg h,
+    Preadditive.neg_comp_neg, Iso.hom_inv_id_app]
 
 /-- For sheaves of `R`-modules, an `R`-module `L` and an isomorphism `e : L' ≅ R`, the exchange
 `sheafComposeIhomCompIhomIso L L' : Hom(L', Hom(L, F)) ≅ Hom(L, Hom(L', F))` followed by

@@ -44,8 +44,8 @@ The orientation data of the boundary stratification are not part of this file ye
 
 * `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.coe_stratum_boundaryStratification`
   and `coe_baseStratum_boundaryStratification`: the strata of the boundary stratification are
-  those of `σ`.
-
+  those of `σ`; `stratum_boundaryStratification_le_iff` and
+  `baseStratum_boundaryStratification_le_iff` compare them with a boundary face.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -141,6 +141,20 @@ theorem coe_stratum_boundaryStratification (I : Finset A) (x : 𝒜.boundary I) 
 theorem coe_baseStratum_boundaryStratification (y : bd) :
     (σ.boundaryStratification.baseStratum y : S) = σ.baseStratum y := by
   simp [baseStratum_apply]
+
+/-- A point of `∂X_I` has boundary stratum at most a boundary face `u` exactly when its stratum
+for `σ` is at most `u`. -/
+@[simp]
+theorem stratum_boundaryStratification_le_iff {I : Finset A} {x : 𝒜.boundary I} {u : bdS} :
+    σ.boundaryStratification.stratum I x ≤ u ↔ σ.stratum I x ≤ u := by
+  rw [← Subtype.coe_le_coe, coe_stratum_boundaryStratification]
+
+/-- A point of `∂X` has boundary stratum at most a boundary face `u` exactly when its stratum
+for `σ` is at most `u`. -/
+@[simp]
+theorem baseStratum_boundaryStratification_le_iff {y : bd} {u : bdS} :
+    σ.boundaryStratification.baseStratum y ≤ u ↔ σ.baseStratum y ≤ u := by
+  rw [← Subtype.coe_le_coe, coe_baseStratum_boundaryStratification]
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 
