@@ -36,6 +36,8 @@ the choice does not matter.
   coefficients `k`, for the charts `h.chartedSpace` and the model
   `SymplecticGeometry.modelWithCornersHalfSpaceOrSelf n.toNat`; `Y` is assumed Hausdorff, since
   an `IsManifoldBoundaryPair` is only T₁.
+* `TauCeti.IsManifoldBoundaryPair.orientationSheaf_isLocallyConstant`: the orientation sheaf of a
+  manifold with boundary is locally constant with value `k`.
 * `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_of_finrank_eq_of_interior_eq`: any charted
   structure on `Y`, on a model whose vector space has dimension `n.toNat` and with manifold
   interior the points of `Y` outside `B`, gives the same sheaf. This is
@@ -156,6 +158,17 @@ theorem orientationSheaf_def (h : IsManifoldBoundaryPair Y B n) :
       letI := h.chartedSpace
       SymplecticGeometry.orientationSheaf k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) :=
   (rfl)
+
+/-- **The orientation sheaf of a manifold with boundary is locally constant.** For a Hausdorff
+manifold with boundary `(Y, B)` of dimension `n`, the orientation sheaf `h.orientationSheaf k` is
+locally constant with value `k`: this is `SymplecticGeometry.orientationSheaf_isLocallyConstant`
+for the charts `h.chartedSpace`. -/
+theorem orientationSheaf_isLocallyConstant (h : IsManifoldBoundaryPair Y B n) :
+    (h.orientationSheaf k).IsLocallyConstantIn (Opens.grothendieckTopology (TopCat.of Y))
+      (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
+  let := h.chartedSpace
+  rw [h.orientationSheaf_def k]
+  exact SymplecticGeometry.orientationSheaf_isLocallyConstant k Y _
 
 /-- **The orientation sheaf of a manifold with boundary does not depend on the charts.** For a
 Hausdorff manifold with boundary `(Y, B)` of dimension `n`, any charted structure on `Y`, on a

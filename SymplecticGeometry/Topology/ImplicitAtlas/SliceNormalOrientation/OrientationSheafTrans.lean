@@ -117,9 +117,7 @@ theorem regZeroSetSliceOrientationIso_trans_hom_eq :
         (𝒜.regZeroSetOrientationSheaf k K))
   dsimp only at hN hC
   rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
-    regZeroSetSliceOrientationIso_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
+    regZeroSetSliceOrientationIso_hom]
   refine Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_trans
     (LK := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α)))
     (LJ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α)))

@@ -118,9 +118,8 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
                   h t)))
               (g := ofHom (ContinuousMap.subtypeVal
                 ((σ.restrictCellLikeStratification s).regStratumIic I t)))
-              (by
-                ext x : 1
-                exact (σ.restrictAtlas s).coe_regLocusSliceInterFootprint_apply h _ x)).app
+              ((σ.restrictCellLikeStratification
+                  s).regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm).app
               _).inv) ≫
       (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
@@ -219,9 +218,8 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
       (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s t).symm)
     (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)
     (σ.ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion h s t)
-    (by
-      ext x : 1
-      exact (σ.restrictAtlas s).coe_regLocusSliceInterFootprint_apply h _ x)
+    ((σ.restrictCellLikeStratification
+        s).regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm
     (orientationSheaf k ((σ.restrictAtlas s).regLocus I)
       (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I)))
   have h956 :=
