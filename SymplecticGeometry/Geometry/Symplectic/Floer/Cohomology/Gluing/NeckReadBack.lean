@@ -116,13 +116,8 @@ theorem sideMoebius_def (e : x.domain.Flag × Bool) :
 theorem neckSidePoint_eq_smul (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
     g.neckSidePoint ρ₀ e s t =
       g.deformDomain.centeredMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ) := by
-  -- `e` is a branch of `x.domain`, which is a branch of `g.deformDomain` only up to unfolding
-  -- `deformDomain`, so `TreeCurve.coe_centeredMoebius` is restated at `e` before rewriting.
-  have h : (g.deformDomain.centeredMoebius e : Matrix (Fin 2) (Fin 2) ℂ) =
-      g.deformDomain.centeredCoord e :=
-    g.deformDomain.coe_centeredMoebius e
-  rw [neckSidePoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous, h,
-    OnePoint.toHomogeneous_coe, Complex.neckExp_mk]
+  rw [Complex.neckExp_mk, neckSidePoint_def, ← g.deformDomain.snd_centeredPoint e]
+  exact congrArg Sigma.snd (g.deformDomain.centeredPoint_def e _).symm
 
 variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
