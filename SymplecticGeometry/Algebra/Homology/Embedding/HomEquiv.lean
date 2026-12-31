@@ -26,7 +26,11 @@ the differential of `K` out of `e.f j` vanishes. It holds for every `φ` when `e
 (`ComplexShape.Embedding.hasDesc_of_isTruncGE`), the dual of Tau Ceti's
 `ComplexShape.Embedding.hasLift_of_isTruncLE`. For `embeddingUpIntLE p : n ↦ p - n` it says that
 the degree `0` component of `φ` followed by the differential of `K` from degree `p` to `p + 1` is
-zero (`ComplexShape.Embedding.hasDesc_embeddingUpIntLE_iff`).
+zero (`ComplexShape.Embedding.hasDesc_embeddingUpIntLE_iff`). The condition is stable under
+composition on either side (`ComplexShape.Embedding.HasDesc.comp`,
+`ComplexShape.Embedding.HasDesc.precomp`) and, over a preadditive category, under sums, negation,
+differences and integer multiples (`ComplexShape.Embedding.HasDesc.add`, `HasDesc.neg`,
+`HasDesc.sub`, `HasDesc.zsmul`).
 
 A chain map out of `L.extend e` is determined by its components in the degrees `e.f i`
 (`ComplexShape.Embedding.eq_descExtend_iff`), and `descExtend` is natural on both sides
@@ -305,16 +309,44 @@ noncomputable def homEquiv' (L : HomologicalComplex C c) (K : HomologicalComplex
 
 end ComplexShape.Embedding
 
-/-! ### Additivity of `descExtend` -/
+/-! ### Additivity of `HasDesc` and `descExtend` -/
 
 namespace ComplexShape.Embedding
 
 variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'} (e : Embedding c c')
   [e.IsRelIff]
 
-variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C]
+variable {C : Type*} [Category* C] [Preadditive C]
   {K : HomologicalComplex C c'} {L : HomologicalComplex C c}
-  (φ : L ⟶ K.restriction e) (hφ : e.HasDesc φ)
+
+variable {e}
+
+/-- `HasDesc` is stable under sums. -/
+lemma HasDesc.add {φ φ' : L ⟶ K.restriction e} (hφ : e.HasDesc φ) (hφ' : e.HasDesc φ') :
+    e.HasDesc (φ + φ') := by
+  refine (e.hasDesc_iff _).2 fun j hj k' hjk' ↦ ?_
+  simp [Preadditive.add_comp, (e.hasDesc_iff φ).1 hφ j hj k' hjk',
+    (e.hasDesc_iff φ').1 hφ' j hj k' hjk']
+
+/-- `HasDesc` is stable under negation. -/
+lemma HasDesc.neg {φ : L ⟶ K.restriction e} (hφ : e.HasDesc φ) : e.HasDesc (-φ) := by
+  refine (e.hasDesc_iff _).2 fun j hj k' hjk' ↦ ?_
+  simp [Preadditive.neg_comp, (e.hasDesc_iff φ).1 hφ j hj k' hjk']
+
+/-- `HasDesc` is stable under differences. -/
+lemma HasDesc.sub {φ φ' : L ⟶ K.restriction e} (hφ : e.HasDesc φ) (hφ' : e.HasDesc φ') :
+    e.HasDesc (φ - φ') := by
+  refine (e.hasDesc_iff _).2 fun j hj k' hjk' ↦ ?_
+  simp [Preadditive.sub_comp, (e.hasDesc_iff φ).1 hφ j hj k' hjk',
+    (e.hasDesc_iff φ').1 hφ' j hj k' hjk']
+
+/-- `HasDesc` is stable under integer multiples. -/
+lemma HasDesc.zsmul {φ : L ⟶ K.restriction e} (hφ : e.HasDesc φ) (m : ℤ) :
+    e.HasDesc (m • φ) := by
+  refine (e.hasDesc_iff _).2 fun j hj k' hjk' ↦ ?_
+  simp [(e.hasDesc_iff φ).1 hφ j hj k' hjk']
+
+variable (e) [HasZeroObject C] (φ : L ⟶ K.restriction e) (hφ : e.HasDesc φ)
 
 /-- `descExtend` is additive: `descExtend` of a sum `φ + φ'` is the sum of the two `descExtend`. -/
 lemma descExtend_add (φ' : L ⟶ K.restriction e) (hφ' : e.HasDesc φ')

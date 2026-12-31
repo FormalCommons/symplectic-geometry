@@ -131,9 +131,7 @@ lemma relativeConeKPresheafOfMap_id (hN : MapsTo (ContinuousMap.id M) N N)
   refine Eq.trans ?_
     (NatTrans.mappingConeFunctorMap_id (τ := relativeConeInclusion R N Z p) (by simp))
   congr 1
-  · -- the restriction of the identity from `N` to `N` is the identity of `N`
-    have h : (ContinuousMap.id M).restrictMapsTo hN = ContinuousMap.id N := rfl
-    simp only [h, localChainKPresheafMap_id]
+  · simp only [ContinuousMap.restrictMapsTo_id, localChainKPresheafMap_id]
   · exact localChainKPresheafMap_id R hZ p
 
 /-- The morphisms of relative cones induced by `g` and `g'` compose to the one induced by
@@ -149,10 +147,7 @@ lemma relativeConeKPresheafOfMap_comp {M'' : Type w} [TopologicalSpace M''] (g' 
     relativeConeKPresheafOfMap_def]
   refine (NatTrans.mappingConeFunctorMap_comp _ _ _ _ _ _).symm.trans ?_
   congr 1
-  · -- the restrictions of `g` and `g'` compose to the restriction of `g' ∘ g`
-    have h : (g'.restrictMapsTo hN').comp (g.restrictMapsTo hN) =
-        (g'.comp g).restrictMapsTo (fun _ hx ↦ hN' (hN hx)) := rfl
-    simp only [localChainKPresheafMap_comp, h]
+  · simp only [localChainKPresheafMap_comp, ← ContinuousMap.restrictMapsTo_comp]
   · exact localChainKPresheafMap_comp R g g' hZ hZ' p
 
 end Map

@@ -161,6 +161,13 @@ of the closed stratum of `s` in that of `t`:
   Tau Ceti's `TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso`:
   `partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualComplexReindexIso_hom` and
   `partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom`.
+* For `s ≤ t ≤ w`, the inclusions for `s ≤ t` and for `t ≤ w` compose to the one for `s ≤ w`,
+  both for deformation spaces (`deformationIicInclusion_deformationIicInclusion` and
+  `deformationIicInclusion_comp_deformationIicInclusion`, since all three are
+  `(e, t, x) ↦ (e, t, x)`) and for partial virtual complexes
+  (`partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion`, by
+  `TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq`
+  whiskered by the invariant chains functor).
 
 Nothing here needs `dim t = dim s + 1`; that hypothesis enters when the virtual dimension
 `dim t - 1` of the boundary atlas is compared with the virtual dimension `dim s` of
@@ -1101,6 +1108,39 @@ theorem partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagra
   -- the component of the whiskered map is the shift of `partialVirtualComplexIicInclusion`
   exact σ.partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualComplexReindexIso_hom
     h (k := k) _ _ m hd
+
+variable {w : S} (htw : t ≤ w)
+
+/-- For `s ≤ t ≤ w`, applying the inclusion of deformation spaces for `s ≤ t` and then the one
+for `t ≤ w` to a point gives its image under the one for `s ≤ w`. -/
+@[simp]
+theorem deformationIicInclusion_deformationIicInclusion (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (p) :
+    σ.deformationIicInclusion htw I hJB (σ.deformationIicInclusion h I hJB p) =
+      σ.deformationIicInclusion (h.trans htw) I hJB p :=
+  Subtype.ext (by simp)
+
+/-- For `s ≤ t ≤ w`, the inclusion of deformation spaces for `s ≤ t` followed by the one for
+`t ≤ w` is the one for `s ≤ w`. -/
+theorem deformationIicInclusion_comp_deformationIicInclusion (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) :
+    (σ.deformationIicInclusion htw I hJB).comp (σ.deformationIicInclusion h I hJB) =
+      σ.deformationIicInclusion (h.trans htw) I hJB :=
+  ContinuousMap.ext (σ.deformationIicInclusion_deformationIicInclusion h htw I hJB)
+
+/-- **The inclusions of partial virtual complexes of nested closed strata compose.** For
+`s ≤ t ≤ w`, intervals `I ⊆ J ⊆ B` and a virtual dimension `n`, the inclusion of partial virtual
+complexes for `s ≤ t` followed by the one for `t ≤ w` is the one for `s ≤ w`. -/
+@[reassoc (attr := simp)]
+theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) :
+    σ.partialVirtualComplexIicInclusion h k n I hJB ≫
+        σ.partialVirtualComplexIicInclusion htw k n I hJB =
+      σ.partialVirtualComplexIicInclusion (h.trans htw) k n I hJB :=
+  (Functor.whiskerRight_comp _ _ _).symm.trans
+    (congrArg (Functor.whiskerRight · (ImplicitAtlas.invariantChainsFunctor ρ k B _))
+      (ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
+        _ _ _ _ _ _ _ _ _ (σ.deformationIicInclusion_comp_deformationIicInclusion h htw I hJB)))
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

@@ -136,7 +136,8 @@ The subsequences are taken in this order.
 * `Trajectory.SphereComponentLimits.IsLevelSourceOfMem`,
   `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem`: where each level of a tree at a
   bubbling point, or at a point that does not bubble, comes from; they are carried along
-  bijective maps of levels (`map_isLevelMap`) and along subsequences (`compStrictMono`).
+  surjective full subtree embeddings (`map_isFullSubtreeEmbedding`) and along subsequences
+  (`compStrictMono`).
 * `Trajectory.SphereComponentTrees`: the data above along one subsequence, with its properties as
   named fields; its field `toLimits` is a `Trajectory.SphereComponentLimits`.
 
@@ -549,40 +550,39 @@ theorem IsLevelSourceOfNotMem.compStrictMono {R : BubbleLevelTree 0} {U : R.ι �
   rintro _ _ ⟨a, rfl⟩
   exact ⟨a, rfl⟩
 
-/-- **Along a bijective map of levels.** Where the levels of a tree `R` at a bubbling point come
-from holds for a tree `R'` whose levels a bijective map `φ` that keeps bubbling points, parents and
-spheres (`BubbleLevelTree.IsLevelMap`) matches with those of `R`. -/
-theorem IsLevelSourceOfMem.map_isLevelMap
+/-- **Along a full subtree that covers the tree.** Where the levels of a tree `R` at a bubbling
+point come from holds for a tree `R'` whose levels a surjective embedding `ι` of `R` into `R'` as
+a full subtree (`BubbleLevelTree.IsFullSubtreeEmbedding`) matches with those of `R`. -/
+theorem IsLevelSourceOfMem.map_isFullSubtreeEmbedding
     {T : SmoothTwoForm.BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m} {R R' : BubbleLevelTree 0}
     {U : R.ι → OnePoint ℂ → M} {U' : R'.ι → OnePoint ℂ → M} (hR : h.IsLevelSourceOfMem j z T R U)
-    {φ : R.ι → R'.ι} (hφ : R'.IsLevelMap U' R U φ) (hφb : Bijective φ) :
+    {ι : R.ι ↪ R'.ι} (hι : R'.IsFullSubtreeEmbedding U' R U ι) (hιs : Surjective ι) :
     h.IsLevelSourceOfMem j z T R' U' := by
   obtain ⟨Y, hY, ιT, hιT, E, ιE, hιE, hX⟩ := (isLevelSourceOfMem_def ..).1 hR
-  let ι : R.ι ↪ R'.ι := ⟨φ, hφb.1⟩
-  refine (isLevelSourceOfMem_def ..).2 ⟨Y, hY, ιT.trans ι, fun c ↦ (hφ.sphere_eq _).trans (hιT c),
-    E, fun a d ↦ (ιE a d).trans ι, fun a d had c ↦ (hφ.sphere_eq _).trans (hιE a d had c),
+  refine (isLevelSourceOfMem_def ..).2 ⟨Y, hY, ιT.trans ι, fun c ↦ (hι.sphere_eq _).trans (hιT c),
+    E, fun a d ↦ (ιE a d).trans ι, fun a d had c ↦ (hι.sphere_eq _).trans (hιE a d had c),
     fun X ↦ ?_⟩
-  obtain ⟨X, rfl⟩ := hφb.2 X
+  obtain ⟨X, rfl⟩ := hιs X
   rcases hX X with ⟨c, rfl⟩ | ⟨a, d, had, c, rfl⟩ | h₃
   · exact .inl ⟨c, rfl⟩
   · exact .inr (.inl ⟨a, d, had, c, rfl⟩)
-  · exact .inr (.inr (BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap (ι := ι) hφ h₃))
+  · exact .inr (.inr (h₃.map_isFullSubtreeEmbedding hι))
 
-/-- **Along a bijective map of levels.** Where the levels of a tree `R` at a point that does not
-bubble come from holds for a tree `R'` whose levels a bijective map `φ` that keeps bubbling points,
-parents and spheres (`BubbleLevelTree.IsLevelMap`) matches with those of `R`. -/
-theorem IsLevelSourceOfNotMem.map_isLevelMap {R R' : BubbleLevelTree 0}
+/-- **Along a full subtree that covers the tree.** Where the levels of a tree `R` at a point that
+does not bubble come from holds for a tree `R'` whose levels a surjective embedding `ι` of `R`
+into `R'` as a full subtree (`BubbleLevelTree.IsFullSubtreeEmbedding`) matches with those of
+`R`. -/
+theorem IsLevelSourceOfNotMem.map_isFullSubtreeEmbedding {R R' : BubbleLevelTree 0}
     {U : R.ι → OnePoint ℂ → M} {U' : R'.ι → OnePoint ℂ → M} (hR : h.IsLevelSourceOfNotMem j z R U)
-    {φ : R.ι → R'.ι} (hφ : R'.IsLevelMap U' R U φ) (hφb : Bijective φ) :
+    {ι : R.ι ↪ R'.ι} (hι : R'.IsFullSubtreeEmbedding U' R U ι) (hιs : Surjective ι) :
     h.IsLevelSourceOfNotMem j z R' U' := by
   obtain ⟨Y, hY, E, ιE, hιE, hX⟩ := (isLevelSourceOfNotMem_def ..).1 hR
-  let ι : R.ι ↪ R'.ι := ⟨φ, hφb.1⟩
   refine (isLevelSourceOfNotMem_def ..).2 ⟨Y, hY, E, fun a d ↦ (ιE a d).trans ι,
-    fun a d had c ↦ (hφ.sphere_eq _).trans (hιE a d had c), fun X ↦ ?_⟩
-  obtain ⟨X, rfl⟩ := hφb.2 X
+    fun a d had c ↦ (hι.sphere_eq _).trans (hιE a d had c), fun X ↦ ?_⟩
+  obtain ⟨X, rfl⟩ := hιs X
   rcases hX X with ⟨a, d, had, c, rfl⟩ | h₂
   · exact .inl ⟨a, d, had, c, rfl⟩
-  · exact .inr (BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap (ι := ι) hφ h₂)
+  · exact .inr (h₂.map_isFullSubtreeEmbedding hι)
 
 end LevelSource
 

@@ -94,14 +94,15 @@ So a post-lemma for the value of such a map at a point states the coercion at th
 `DFunLike.coe (F := C(Y.cell i, X)) σ x`, with `i` as `simp` leaves it, and types the point in
 that cell. These value lemmas of generators are stated this way:
 `SymplecticGeometry.MFSet.CellMapFamily.prod_val_apply`,
-`SymplecticGeometry.MFSet.simplicialGenerator_val_apply` and
-`SymplecticGeometry.MFSet.cellGenerator_val_apply` at the index of the generator as written, and
+`SymplecticGeometry.MFSet.simplicialGenerator_val_apply`,
+`SymplecticGeometry.MFSet.cellGenerator_val_apply` and
+`SymplecticGeometry.MFSet.CellMapFamily.apply_preimage_val_apply` at the index of the generator
+as written, and
 `SymplecticGeometry.MFSet.CellMapFamily.pushforward_val_apply` at `C(Z.cell (f.map g.idx), X)`,
 the form that `simp` reaches with `pushforward_idx`, so that it is used as
 `simp only [pushforward_idx, pushforward_val_apply]`. A value lemma `foo` that cannot be stated
 this way is a pre-lemma (`@[simp↓]`), stated as it is written and used as `simp only [↓foo]`;
 `simp only [foo]` would add it as a post-lemma, which does not fire.
-`SymplecticGeometry.MFSet.CellMapFamily.apply_preimage_val_apply` is one.
 `SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply` and
 `SymplecticGeometry.MFSet.CellMapFamily.face_val_apply` are pre-lemmas for another reason: under
 plain `simp`, `SymplecticGeometry.MFSet.Family.Generator.faceAt_val` and

@@ -5,10 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Sign
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Swap
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The slice comparison of the boundary atlas after the swap of the twists
@@ -191,7 +192,7 @@ theorem
     (TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_comp_pullback_map_assoc
       _ _ _ _ _ _))
   rw [← Functor.map_comp, Category.assoc, Category.assoc, ← step _ ?_ ?_ H, Functor.map_zsmul,
-    Preadditive.comp_zsmul, smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
+    Preadditive.comp_zsmul, TauCeti.neg_one_pow_smul_neg_one_pow_smul]
   · simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp, Iso.inv_hom_id,
       CategoryTheory.Functor.map_id]
   · exact Iso.inv_hom_id_app _ _
