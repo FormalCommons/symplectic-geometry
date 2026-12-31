@@ -10,6 +10,7 @@ public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.PartOrd
 public import Mathlib.Order.UpperLower.Principal
 public import Mathlib.Order.UpperLower.Prod
 public import TauCeti.CategoryTheory.Monoidal.ListTensor
+import TauCeti.Order.Interval.Set.Prod
 
 /-!
 # Flow modules along a stratum
@@ -362,6 +363,12 @@ lemma codim_iicFaceOrderIso_apply (h : t.IsFace k t') (s : W.strata empty t') (x
     ((iicFaceOrderIso h s x : W.strata empty t) : Stratum t).codim = x.val.val.codim + 1 := by
   rw [coe_coe_iicFaceOrderIso_apply, Stratum.codim_face]
 
+/-- `FlowModule.iicFaceOrderIso h s` sends the top `s` of `Set.Iic s` to the top of the strata
+below the face of `s`, which is that face. -/
+lemma iicFaceOrderIso_top (h : t.IsFace k t') (s : W.strata empty t') :
+    iicFaceOrderIso h s ⊤ = ⊤ :=
+  map_top _
+
 /-- `FlowModule.iicFaceOrderIso h s` sends the strata below `s` other than `s` to the strata below
 the face of `s` other than that face. -/
 theorem preimage_iicFaceOrderIso_Iio (h : t.IsFace k t') (s : W.strata empty t') :
@@ -369,7 +376,8 @@ theorem preimage_iicFaceOrderIso_Iio (h : t.IsFace k t') (s : W.strata empty t')
       Set.Iio ⟨s, Set.self_mem_Iic⟩ := by
   rw [OrderIso.preimage_Iio]
   refine congrArg Set.Iio ((OrderIso.symm_apply_eq _).2 ?_)
-  exact Subtype.ext (Subtype.ext (coe_coe_iicFaceOrderIso_apply h s ⟨s, Set.self_mem_Iic⟩).symm)
+  rw [(Set.Iic.eq_top_iff (x := ⟨s, Set.self_mem_Iic⟩)).2 rfl, iicFaceOrderIso_top]
+  exact Set.Iic.eq_top_iff.2 rfl
 
 /-- The product of strata along a product map `h : t.IsProd t₁ t₂`, from pairs of strata of `W`
 below `s₁` and below `s₂`, with Mathlib's product order, to the strata of `W` below
@@ -415,6 +423,12 @@ lemma codim_iicProdOrderIso_apply (h : t.IsProd t₁ t₂) (s₁ : W.strata empt
       x.1.val.val.codim + x.2.val.val.codim + 1 := by
   rw [coe_coe_iicProdOrderIso_apply, Stratum.codim_prod]
 
+/-- `FlowModule.iicProdOrderIso h s₁ s₂` sends the pair `(s₁, s₂)` of tops to the top
+`Stratum.prod h s₁ s₂` of the strata below the product. -/
+lemma iicProdOrderIso_top (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) : iicProdOrderIso h s₁ s₂ ⊤ = ⊤ :=
+  map_top _
+
 /-- `FlowModule.iicProdOrderIso h s₁ s₂` sends the pairs other than `(s₁, s₂)` to the strata
 below `Stratum.prod h s₁ s₂` other than the product itself. Those pairs are the lower set
 `∂S₁ × S₂ ∪ S₁ × ∂S₂` of pairs whose first or second entry lies strictly below `s₁` or `s₂`. -/
@@ -423,15 +437,13 @@ theorem preimage_iicProdOrderIso_Iio (h : t.IsProd t₁ t₂) (s₁ : W.strata e
     iicProdOrderIso h s₁ s₂ ⁻¹' Set.Iio ⟨strataProdMk h s₁ s₂, Set.self_mem_Iic⟩ =
       ↑(LowerSet.Iio (⟨s₁, Set.self_mem_Iic⟩ : Set.Iic s₁) ×ˢ (⊤ : LowerSet (Set.Iic s₂)) ⊔
         (⊤ : LowerSet (Set.Iic s₁)) ×ˢ LowerSet.Iio (⟨s₂, Set.self_mem_Iic⟩ : Set.Iic s₂)) := by
-  have e : (⟨strataProdMk h s₁ s₂, Set.self_mem_Iic⟩ : Set.Iic (strataProdMk h s₁ s₂)) =
-      iicProdOrderIso h s₁ s₂ (⟨s₁, Set.self_mem_Iic⟩, ⟨s₂, Set.self_mem_Iic⟩) :=
-    Subtype.ext (Subtype.ext
-      (coe_coe_iicProdOrderIso_apply h s₁ s₂ (⟨s₁, Set.self_mem_Iic⟩, ⟨s₂, Set.self_mem_Iic⟩)).symm)
-  ext x
-  rw [e, Set.mem_preimage, Set.mem_Iio, OrderIso.lt_iff_lt, Prod.lt_iff, LowerSet.coe_sup,
-    LowerSet.coe_prod, LowerSet.coe_prod, LowerSet.coe_Iio, LowerSet.coe_top, LowerSet.coe_top]
-  simp only [Set.mem_union, Set.mem_prod, Set.mem_Iio, Set.mem_univ, and_true, true_and]
-  exact or_congr (and_iff_left x.2.prop) (and_iff_right x.1.prop)
+  rw [(Set.Iic.eq_top_iff (x := ⟨s₁, Set.self_mem_Iic⟩)).2 rfl,
+    (Set.Iic.eq_top_iff (x := ⟨s₂, Set.self_mem_Iic⟩)).2 rfl,
+    (Set.Iic.eq_top_iff (x := ⟨strataProdMk h s₁ s₂, Set.self_mem_Iic⟩)).2 rfl,
+    OrderIso.preimage_Iio, ← iicProdOrderIso_top h s₁ s₂, OrderIso.symm_apply_apply,
+    Set.Iio_prod_eq]
+  simp only [LowerSet.coe_sup, LowerSet.coe_prod, LowerSet.coe_Iio, LowerSet.coe_top,
+    Prod.fst_top, Prod.snd_top, Set.Iic_top]
 
 end iicOrderIso
 
