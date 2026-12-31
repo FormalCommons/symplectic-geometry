@@ -41,6 +41,11 @@ the flag points of the nodes with `τ f = 0`, at the points of their vectors
 `Z e *ᵥ ![0, 1]`, the flag points of the nodes with `τ f ≠ 0` are not off the necks
 (`TreeCurve.NeckDiscs.mk_specialPoint_inl_notMem_offNecks`).
 
+`TreeCurve.offSqrtCores C Z τ` is the smaller set of points whose coordinates at every such branch
+satisfy `‖τ f‖ * ‖b‖ ^ 2 < ‖a‖ ^ 2`, outside the disc of radius `√‖τ f‖`. It does not mention
+the radii, and since `‖τ f‖ < r f ^ 2` it lies off the necks for all radii that fit them
+(`TreeCurve.NeckDiscs.offSqrtCores_subset_offNecks`).
+
 `TreeCurve.smoothingIncl C τ h hy` sends a point `⟨u, z⟩` of the normalization to the glued curve
 of the smoothed tree `C.smoothing τ h hy` of `Smoothing/Basic.lean`: to the class of `u`, at the
 image of `z` under the Möbius transformation `TreeCurve.smoothingMoebius C Z τ u`, by which
@@ -61,8 +66,9 @@ the points of their vectors. If the radii fit the necks and no vector `y p` vani
 restricted to the points of one component off the necks and outside
 `TreeCurve.zeroFlagPoints C y τ` is an open embedding
 (`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`): by the plumbing relation
-below such a point is never sent to a flag point of the smoothed tree, and off the flag points the
-quotient map onto the glued curve is an open embedding
+below such a point is never sent to a flag point of the smoothed tree
+(`TreeCurve.NeckDiscs.smoothingNormalizationMap_notMem_flagPointSet`), and off the flag points
+the quotient map onto the glued curve is an open embedding
 (`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). So the map restricted to all
 these points is open (`TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`).
 
@@ -79,11 +85,15 @@ necks on another component lands in the open disc at the first neck towards it, 
 unless it lies on the next component (`TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`).
 By `adjugate_mulVec_branchMatrix_mulVec`, the branch matrix of `e` sends the coordinates
 `![a', b']` at the reverse of `e` to `det (Z e) • ![τ f * b', a']` at `e`, which gives the
-relation above.
+relation above. Two points off the square-root cores never satisfy this relation, since
+`‖τ f * b * b'‖ < ‖a * a'‖` for them; so the map is injective on the points off the square-root
+cores outside `TreeCurve.zeroFlagPoints C y τ` (`TreeCurve.injOn_smoothingIncl`).
 
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.offNecks`: the points off the necks.
+* `SymplecticGeometry.StableCurve.TreeCurve.offSqrtCores`: the points off the square-root cores
+  of the necks.
 * `SymplecticGeometry.StableCurve.TreeCurve.zeroFlagPoints`: the flag points of the nodes with
   vanishing gluing parameter.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl`: their map into the glued curve of the
@@ -106,6 +116,9 @@ relation above.
   from those flag points, the map is open.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`: the
   points off the necks that the map identifies.
+* `SymplecticGeometry.StableCurve.TreeCurve.injOn_smoothingIncl`: the map is injective on the
+  points off the square-root cores, away from the flag points of the nodes with vanishing gluing
+  parameter.
 * `TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_specialPoint_iff`: the points off the necks
   that the map sends to the image of a surviving special point.
 
@@ -223,6 +236,44 @@ theorem NeckDiscs.mk_specialPoint_inl_notMem_offNecks (h : C.NeckDiscs Z y τ r)
   simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one, mul_zero, norm_zero, mul_one] at hlt
   exact hlt.not_ge (by positivity)
+
+/-- **The points off the square-root cores.** The points `⟨u, z⟩` of the normalization of `C` such
+that, for every branch `e` out of `u` over a node with `τ e.1 ≠ 0`, the coordinates
+`![a, b] = adjugate (Z e) *ᵥ OnePoint.toHomogeneous z` of `z` at `e` satisfy
+`‖τ e.1‖ * ‖b‖ ^ 2 < ‖a‖ ^ 2`: the point `(Z e)⁻¹ • z` lies outside the closed disc of radius
+`√‖τ e.1‖` around `0`. Unlike `TreeCurve.offNecks`, this set does not depend on radii; it lies off
+the necks for all radii that fit them (`TreeCurve.NeckDiscs.offSqrtCores_subset_offNecks`). -/
+def offSqrtCores : Set (Σ _ : C.V, OnePoint ℂ) :=
+  {p | ∀ e : (serreGraph C.data).E, τ e.1 ≠ 0 → (C.marking.specialPoint (.inl e)).1 = p.1 →
+    ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1‖ ^ 2 <
+      ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0‖ ^ 2}
+
+variable {C Z τ} in
+theorem mem_offSqrtCores_iff {p : Σ _ : C.V, OnePoint ℂ} :
+    p ∈ C.offSqrtCores Z τ ↔ ∀ e : (serreGraph C.data).E, τ e.1 ≠ 0 →
+      (C.marking.specialPoint (.inl e)).1 = p.1 →
+        ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1‖ ^ 2 <
+          ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0‖ ^ 2 :=
+  Iff.rfl
+
+variable {C Z y τ r} in
+/-- **The points off the square-root cores lie off the necks.** If the radii fit the necks, then
+`‖τ f‖ < r f ^ 2`, so the disc of radius `√‖τ f‖` contains the core of radius `‖τ f‖ / r f`. -/
+theorem NeckDiscs.offSqrtCores_subset_offNecks (h : C.NeckDiscs Z y τ r) :
+    C.offSqrtCores Z τ ⊆ C.offNecks Z τ r := fun p hp e he hu ↦ by
+  have hlt := hp e he hu
+  have hτ := h.norm_lt_sq e.1
+  have hr := h.pos e.1
+  set a := ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0‖
+  set b := ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1‖
+  have ha : 0 < a := lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) (by
+    rw [zero_pow two_ne_zero]; exact (by positivity : 0 ≤ ‖τ e.1‖ * b ^ 2).trans_lt hlt)
+  -- `(‖τ‖ * b) ^ 2 ≤ ‖τ‖ * a ^ 2 < (r * a) ^ 2`.
+  refine lt_of_pow_lt_pow_left₀ 2 (by positivity) ?_
+  calc (‖τ e.1‖ * b) ^ 2 = ‖τ e.1‖ * (‖τ e.1‖ * b ^ 2) := by ring
+    _ ≤ ‖τ e.1‖ * a ^ 2 := mul_le_mul_of_nonneg_left hlt.le (norm_nonneg _)
+    _ < r e.1 ^ 2 * a ^ 2 := mul_lt_mul_of_pos_right hτ (by positivity)
+    _ = (r e.1 * a) ^ 2 := by ring
 
 /-- **The flag points that survive the smoothing.** The points `⟨u, z⟩` of the normalization of
 `C` at the flag points `e` of the nodes with `τ e.1 = 0`, on their components `u`, at the points
@@ -559,6 +610,20 @@ theorem smoothingNormalizationMap_mem_flagPointSet {p : Σ _ : C.V, OnePoint ℂ
   rw [C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ h.choose_spec.det_ne_zero
     (hy0 _)]
 
+/-- **The points off the necks miss the flag points of the smoothed tree.** If the radii `r` fit
+the necks and the vectors `y p` do not vanish, a point off the necks that is not a flag point of a
+node with `τ f = 0` goes to no flag point of the normalization of `C.smoothing τ h hy` under
+`TreeCurve.smoothingNormalizationMap`: by the plumbing relation, a point off the necks sent to such
+a flag point is the flag point of a node with `τ f = 0`, at the point of its vector. -/
+theorem NeckDiscs.smoothingNormalizationMap_notMem_flagPointSet (hr : C.NeckDiscs Z y τ r)
+    (hy0 : ∀ p, y p ≠ 0) {p : Σ _ : C.V, OnePoint ℂ}
+    (hp : p ∈ C.offNecks Z τ r \ C.zeroFlagPoints y τ) :
+    C.smoothingNormalizationMap τ h hy p ∉ flagPointSet (C.smoothing τ h hy).data := by
+  rw [flagPointSet_eq_range]
+  rintro ⟨g, hg⟩
+  exact hp.2 ⟨_, (C.smoothingNodeEquiv τ h hy g.1).property,
+    eq_flagPoint_of_mk_eq h hy hr hy0 hp.1 g hg.symm⟩
+
 /-- **On each component, the map off the necks is an open embedding.** If the radii `r` fit the
 necks and the vectors `y p` do not vanish, then for each component `u` of `C`, the map into the
 smoothed tree, restricted to the points of `u` off the necks that are not flag points of a node
@@ -579,13 +644,8 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
   set c := (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ u)
   have hk (z : D) : (⟨c, g • z.val⟩ : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) ∉
       flagPointSet (C.smoothing τ h hy).data := by
-    -- A point off the necks sent to a flag point of the smoothed tree is a flag point of `C` at
-    -- the point of its vector, of a node with `τ f = 0`.
-    rw [flagPointSet_eq_range]
-    rintro ⟨g, hg⟩
-    exact z.property.2 ⟨_, (C.smoothingNodeEquiv τ h hy g.1).property,
-      eq_flagPoint_of_mk_eq h hy hr hy0 z.property.1 g
-        (by rw [smoothingNormalizationMap_def]; exact hg.symm)⟩
+    have := hr.smoothingNormalizationMap_notMem_flagPointSet (h := h) (hy := hy) hy0 z.property
+    rwa [smoothingNormalizationMap_def] at this
   let k := (flagPointSet (C.smoothing τ h hy).data)ᶜ.codRestrict
     (fun z : D ↦ (⟨c, g • z.val⟩ : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ)) hk
   have hkemb : IsOpenEmbedding k := (IsOpenEmbedding.sigmaMk.comp
@@ -722,6 +782,52 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_specialPoint_iff (hr : C.NeckDi
   · exact .inl h'
   · exact .inr h'
   · exact (not_mul_eq_of_specialPoint hr hp hσ e ht hs htg hrel).elim
+
+/-- Two points off the square-root cores on the two ends of a branch `e` with `τ e.1 ≠ 0` are in
+no plumbing relation: with coordinates `![a, b]` at `e` and `![a', b']` at its reverse,
+`‖τ e.1‖ * ‖b‖ ^ 2 < ‖a‖ ^ 2` and `‖τ e.1‖ * ‖b'‖ ^ 2 < ‖a'‖ ^ 2` give
+`‖τ e.1 * b * b'‖ < ‖a * a'‖`. -/
+private theorem not_mul_eq_of_mem_offSqrtCores {p q : Σ _ : C.V, OnePoint ℂ}
+    (hp : p ∈ C.offSqrtCores Z τ) (hq : q ∈ C.offSqrtCores Z τ) (e : (serreGraph C.data).E)
+    (ht : τ e.1 ≠ 0) (hs : (serreGraph C.data).src e = p.1)
+    (htg : (serreGraph C.data).tgt e = q.1)
+    (hrel : ((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0 *
+        ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ OnePoint.toHomogeneous q.2) 0 =
+      τ e.1 * ((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1 *
+        ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ OnePoint.toHomogeneous q.2) 1) : False := by
+  have h1 := hp e ht (by rw [Marking.fst_specialPoint_inl, hs])
+  have h2 := hq ((serreGraph C.data).rev e) (by rwa [serreGraph_rev_fst])
+    (by rw [Marking.fst_specialPoint_inl, SerreGraph.src_rev, htg])
+  rw [serreGraph_rev_fst] at h2
+  have hn := congrArg (‖·‖ ^ 2) hrel
+  simp only [norm_mul, mul_pow] at hn
+  set a := ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0‖
+  set b := ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1‖
+  set a' := ‖((Z ((serreGraph C.data).rev e)).adjugate *ᵥ OnePoint.toHomogeneous q.2) 0‖
+  set b' := ‖((Z ((serreGraph C.data).rev e)).adjugate *ᵥ OnePoint.toHomogeneous q.2) 1‖
+  have ha : 0 < a ^ 2 := (by positivity : 0 ≤ ‖τ e.1‖ * b ^ 2).trans_lt h1
+  -- `(‖τ‖ * b * b') ^ 2 = (‖τ‖ * b ^ 2) * (‖τ‖ * b' ^ 2) < a ^ 2 * a' ^ 2`.
+  have : ‖τ e.1‖ ^ 2 * b ^ 2 * b' ^ 2 < a ^ 2 * a' ^ 2 :=
+    calc ‖τ e.1‖ ^ 2 * b ^ 2 * b' ^ 2 = (‖τ e.1‖ * b ^ 2) * (‖τ e.1‖ * b' ^ 2) := by ring
+      _ ≤ a ^ 2 * (‖τ e.1‖ * b' ^ 2) := mul_le_mul_of_nonneg_right h1.le (by positivity)
+      _ < a ^ 2 * a' ^ 2 := mul_lt_mul_of_pos_left h2 ha
+  exact this.ne hn.symm
+
+/-- **The map is injective off the square-root cores.** If the radii fit the necks and the
+vectors `y p` do not vanish, the map into the glued curve of the smoothed tree is injective on the
+points off the square-root cores (`TreeCurve.offSqrtCores`) that are not flag points of a node
+with `τ f = 0`. Such points lie off the necks, and no two of them satisfy the plumbing relation of
+`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`. -/
+theorem injOn_smoothingIncl (hy0 : ∀ p, y p ≠ 0) :
+    InjOn (C.smoothingIncl τ h hy) (C.offSqrtCores Z τ \ C.zeroFlagPoints y τ) := by
+  intro p hp q hq heq
+  have hr := h.choose_spec
+  rcases (hr.smoothingIncl_eq_smoothingIncl_iff hy0 (hr.offSqrtCores_subset_offNecks hp.1)
+    (hr.offSqrtCores_subset_offNecks hq.1)).1 heq with
+      hpq | ⟨f, s, hf, rfl, -⟩ | ⟨e, ht, hs, htg, hrel⟩
+  · exact hpq
+  · exact (hp.2 ⟨_, hf, rfl⟩).elim
+  · exact (not_mul_eq_of_mem_offSqrtCores hp.1 hq.1 e ht hs htg hrel).elim
 
 end Relation
 

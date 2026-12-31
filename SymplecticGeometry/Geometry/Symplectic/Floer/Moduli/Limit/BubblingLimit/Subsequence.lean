@@ -204,9 +204,8 @@ private theorem exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
         ((TF j z).compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ)).IsLevelOrNeckLimit
           (TF j z).toBubbleLevelTree (TF j z).sphere id φ (Y l) (q l)) :
     ∃ χ₂ : ℕ → ℕ, ∃ hχ₂ : StrictMono χ₂, ∀ j (z : Zs j) (a : Fin Hl.k), Hl.p a = none →
-      Hl.i a = j → ∀ Y : ℕ → ℝ × ℝ, (∀ ν, OnePoint.cylinderCoord
-        ((y (χ₂ ν)).domain.attachmentPoint (Hl.f (χ₂ ν) a)) =
-          (τ (χ₂ ν) j + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) → Tendsto Y atTop (𝓝 z.val) →
+      Hl.i a = j → ∀ Y : ℕ → ℝ × ℝ, TrajectoryDomain.IsAttachmentLift
+        (fun ν ↦ (y (χ₂ ν)).domain) (fun ν ↦ Hl.f (χ₂ ν) a) (fun ν ↦ τ (χ₂ ν) j) z.val Y →
       ((TF j z).compStrictMono hχ₂ (IsConvergentRoot.comp_strictMono hχ₂)).IsLevelOrNeckLimit
         (TF j z).toBubbleLevelTree (TF j z).sphere id id Y ((Hl.L a).w₀ ∞) := by
   -- The shifted points of attachment of the root components at `z`, lifted to the plane.
@@ -215,8 +214,7 @@ private theorem exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
         (fun ν ↦ Hl.f ν a.val) (fun ν ↦ τ ν j) z.val Y := by
     rintro j z ⟨a, ha⟩
     obtain ⟨-, rfl, hs, ht⟩ := mem_rootComponentsAt.1 ha
-    obtain ⟨Y, hY, hYz⟩ := Hl.exists_lift_attachmentPoint a hs ht
-    exact ⟨Y, hYz, hY⟩
+    exact Hl.exists_lift_attachmentPoint a hs ht
   choose Y hY using hlift
   have hP (z : ℝ × ℝ) {χ : ℕ → ℕ} (hχ : StrictMono χ) :=
     IsConvergentRoot.comp_strictMono (c₀ := z) hχ
@@ -239,7 +237,7 @@ private theorem exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
       exact ⟨φ, hφ, fun a ↦ (SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff
         hχ (hP z.val hχ)).1 (hpl a)⟩)
     fun _ _ _ hχ' h a ↦ (h a).comp hχ'.tendsto_atTop
-  refine ⟨χ₂, hχ₂, fun j z a ha hai Y' hY' hY'z ↦ ?_⟩
+  refine ⟨χ₂, hχ₂, fun j z a ha hai Y' ⟨hY'z, hY'⟩ ↦ ?_⟩
   subst hai
   -- The component is attached at `z`, since `Y'` tends to `z`.
   have hs : Hl.s₀ a = z.val.1 := by
