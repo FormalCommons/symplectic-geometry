@@ -355,7 +355,7 @@ part adds these.
 
 Under `Topology/ImplicitAtlas/`:
 
-- `CellLike/Orientation.lean`. The structure
+- `CellLike/Orientation/Basic.lean`. The structure
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
   over a commutative ring `k`,
   with fields `line : S → ModuleCat ℤ`, `invertible_line`,
@@ -540,7 +540,7 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
 
 Each is a few hundred lines; each is blocked by the issues it names.
 
-1. **Orientation data.** `CellLike/Orientation.lean`. About 400 lines.
+1. **Orientation data.** `CellLike/Orientation/Basic.lean`. About 400 lines.
    Blocked by the issue of *Virtual fundamental class* that builds
    `chartOrientationSheafIso` in `Topology/ImplicitAtlas/OverlapOrientation.lean`
    and `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` (its issue 3, after those
