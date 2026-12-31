@@ -249,10 +249,7 @@ theorem eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ
       (h t) V,
     ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k I I
       (h t₀) V] at hgerm
-  -- not `simpa [Category.assoc]`: the goal's morphisms start at `(orientationSheaf k M I).presheaf`
-  -- and those of `hgerm` at `(orientationSheaf k M I).obj`, the same presheaf, so `simp` does not
-  -- reassociate both alike
-  exact (Category.assoc _ _ _).symm.trans (hgerm.trans (Category.assoc _ _ _))
+  simpa using hgerm
 
 section HalfSpaceOrSelf
 
