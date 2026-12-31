@@ -531,8 +531,7 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
   simp only [Functor.map_comp] at key
   rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
     regZeroSetOrientationSheafBoundaryMap_def, regZeroSetOrientationSheafBoundaryMap_def]
-  simp only [Functor.map_comp, Category.assoc,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
+  simp only [Functor.map_comp, Category.assoc]
   -- on the left, move the boundary map at `I` and the base change morphism inside the twist,
   -- where `key` applies; the sign then comes out of both sides
   rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
