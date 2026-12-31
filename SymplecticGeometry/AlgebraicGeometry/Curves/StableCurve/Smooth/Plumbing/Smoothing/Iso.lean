@@ -28,7 +28,7 @@ does not change the affine coordinate at the flag point of the branch, nor the r
 `u * u' = τ` between the coordinates at the two ends of a node; and a scalar multiple of a vector
 has the same point. So the two smoothings `C.smoothing τ h hy` and `C'.smoothing τ' h' hy'` of
 `Smoothing/Basic.lean` are isomorphic (`TreeCurve.Iso.smoothing`). The classes of components
-correspond along `e` (`TauCeti.NodalGluing.Iso.contractClassEquiv`), and on the class of a
+correspond along `e` (`TauCeti.SerreGraph.Iso.contractClassEquiv`), and on the class of a
 component `v` the isomorphism acts by `M v`, read in the coordinates of the two classes: it sends
 the point `C.smoothingMoebius Z τ v • z` of the class of `v` to the point
 `C'.smoothingMoebius Z' τ' (e v) • (M v • z)` of the class of `e v`
@@ -83,12 +83,13 @@ variable {L : Type*} {C C' : TreeCurve L} (e : C.Iso C')
   {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   {Z' : (serreGraph C'.data).E → Matrix (Fin 2) (Fin 2) ℂ} {τ : C.Flag → ℂ} {τ' : C'.Flag → ℂ}
   (M : C.V → GL (Fin 2) ℂ)
-
-/-- If the gluing parameters of `C` and `C'` agree along `e`, the node map of `e` sends a node
-to a node with nonzero gluing parameter exactly when the node has a nonzero one. -/
-theorem Iso.edgeEquiv_mem_setOf_ne_zero_iff (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
-    (f : C.Flag) : e.toIso.edgeEquiv f ∈ {f | τ' f ≠ 0} ↔ f ∈ {f | τ f ≠ 0} := by
-  simp only [Set.mem_ofPred_eq, hτ]
+/-- If the gluing parameters of `C` and `C'` agree along `e`, the branch map of `e` sends a branch
+to a branch over a node with nonzero gluing parameter exactly when the branch lies over a node with
+a nonzero one. -/
+theorem Iso.fst_equivE_mem_setOf_ne_zero_iff (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
+    (p : (serreGraph C.data).E) :
+    (e.toIso.toSerreGraphIso.equivE p).1 ∈ {f | τ' f ≠ 0} ↔ p.1 ∈ {f | τ f ≠ 0} :=
+  e.toIso.fst_toSerreGraphIso_equivE_mem_iff (fun f ↦ by simp only [Set.mem_ofPred_eq, hτ]) p
 
 /-- If the coordinate matrices `Z` are invertible and the coordinate matrix of `C'` at the image
 of each branch `p` is a nonzero multiple of `M (src p) * Z p`, then the coordinate matrices `Z'`
@@ -125,8 +126,9 @@ theorem Iso.smoothingMoebius_mul_smul_smoothingMoebius_smul (hZ0 : ∀ p, (Z p).
   -- The images of `b` and `v` lie in one class of `C'`.
   have hcl : C'.data.contractClass {f | τ' f ≠ 0} (e.toIso.vertexEquiv b) =
       C'.data.contractClass {f | τ' f ≠ 0} (e.toIso.vertexEquiv v) := by
-    rw [← e.toIso.contractClassEquiv_contractClass (e.edgeEquiv_mem_setOf_ne_zero_iff hτ),
-      ← e.toIso.contractClassEquiv_contractClass (e.edgeEquiv_mem_setOf_ne_zero_iff hτ),
+    rw [← NodalGluing.Iso.toSerreGraphIso_equivV,
+      ← SerreGraph.Iso.contractClassEquiv_contractClass _ (e.fst_equivE_mem_setOf_ne_zero_iff hτ),
+      ← SerreGraph.Iso.contractClassEquiv_contractClass _ (e.fst_equivE_mem_setOf_ne_zero_iff hτ),
       FlagPairData.contractClass_contractBase]
   obtain ⟨a₁, ha₁, h₁⟩ := exists_transitionMatrix_branchMatrix_equivV_mul_eq_smul
     e.toIso.toSerreGraphIso (Z := Z) (Z' := Z') (τ := τ) (τ' := τ')
@@ -160,10 +162,11 @@ variable {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ} {y' : C'.Flag × Bool ⊕ 
 component of its image. -/
 private theorem Iso.contractClassEquiv_contractClass_specialPoint
     (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f) (q : C.Flag × Bool ⊕ L) :
-    e.toIso.contractClassEquiv (e.edgeEquiv_mem_setOf_ne_zero_iff hτ)
+    e.toIso.toSerreGraphIso.contractClassEquiv (e.fst_equivE_mem_setOf_ne_zero_iff hτ)
         (C.data.contractClass _ (C.marking.specialPoint q).1) =
       C'.data.contractClass _ (C'.marking.specialPoint (Sum.map e.toIso.branchEquiv id q)).1 := by
-  rw [NodalGluing.Iso.contractClassEquiv_contractClass, e.vertexEquiv_fst_specialPoint]
+  rw [SerreGraph.Iso.contractClassEquiv_contractClass, NodalGluing.Iso.toSerreGraphIso_equivV,
+    e.vertexEquiv_fst_specialPoint]
 
 /-- The Möbius transformation of the class of a special point of `C` carries its position to the
 position of its image under `e`. -/
@@ -209,7 +212,7 @@ private theorem Iso.sigma_mk_specialPoint_smoothing (hτ : ∀ f, τ' (e.toIso.e
     (hq : C'.smoothingSpecialPointIndex τ' h' hy' q' =
       Sum.map e.toIso.branchEquiv id (C.smoothingSpecialPointIndex τ h hy q)) :
     (⟨(C'.smoothingComponentEquiv τ' h' hy').symm
-        (e.toIso.contractClassEquiv (e.edgeEquiv_mem_setOf_ne_zero_iff hτ)
+        (e.toIso.toSerreGraphIso.contractClassEquiv (e.fst_equivE_mem_setOf_ne_zero_iff hτ)
           (C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).marking.specialPoint q).1)),
       (C'.smoothingMoebius Z' τ' (e.toIso.vertexEquiv (C.data.contractBase _
           (C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).marking.specialPoint q).1))) *
@@ -270,7 +273,8 @@ noncomputable def Iso.smoothing (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
     (C.smoothing τ h hy).Iso (C'.smoothing τ' h' hy') :=
   TreeCurve.Iso.ofMatching
     ((C.smoothingComponentEquiv τ h hy).trans
-      ((e.toIso.contractClassEquiv (e.edgeEquiv_mem_setOf_ne_zero_iff hτ)).trans
+      ((e.toIso.toSerreGraphIso.contractClassEquiv
+          (e.fst_equivE_mem_setOf_ne_zero_iff hτ)).trans
         (C'.smoothingComponentEquiv τ' h' hy').symm))
     (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞
       (C'.smoothingMoebius Z' τ' (e.toIso.vertexEquiv
@@ -318,7 +322,7 @@ theorem Iso.smoothing_mk (v : C.V) (z : OnePoint ℂ) :
   rw [Iso.smoothing, TreeCurve.Iso.ofMatching_apply]
   refine Sigma.ext ?_ (heq_of_eq ?_)
   · simp only [Equiv.trans_apply, Equiv.apply_symm_apply,
-      NodalGluing.Iso.contractClassEquiv_contractClass]
+      SerreGraph.Iso.contractClassEquiv_contractClass, NodalGluing.Iso.toSerreGraphIso_equivV]
   · simp only [Equiv.apply_symm_apply, Diffeomorph.constSmul_apply]
     exact e.smoothingMoebius_mul_smul_smoothingMoebius_smul M h.choose_spec.det_ne_zero hτ hZ v z
 
@@ -331,7 +335,7 @@ theorem Iso.vertexEquiv_smoothing (v : C.V) :
         (C'.data.contractClass _ (e.toIso.vertexEquiv v)) := by
   rw [Iso.smoothing, TreeCurve.Iso.vertexEquiv_ofMatching]
   simp only [Equiv.trans_apply, Equiv.apply_symm_apply,
-    NodalGluing.Iso.contractClassEquiv_contractClass]
+    SerreGraph.Iso.contractClassEquiv_contractClass, NodalGluing.Iso.toSerreGraphIso_equivV]
 
 /-- The isomorphism of smoothings sends the node of a node `f` of `C` with `τ f = 0` to the node
 of `e f`. -/
