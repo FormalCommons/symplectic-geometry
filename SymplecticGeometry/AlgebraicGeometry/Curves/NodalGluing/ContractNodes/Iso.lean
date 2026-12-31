@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.Basic
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Collapse
 
 /-!
@@ -19,10 +18,6 @@ joined by nodes of `S` bijectively onto those of `d'` joined by nodes of `S'`, t
 component `i` going to the class of `φ.equivV i` (`TauCeti.SerreGraph.Iso.contractClassEquiv`).
 The classes are the vertices of collapses of the Serre graphs, and the bijection is the map on
 vertices of the isomorphism of collapses `TauCeti.SerreGraph.Iso.collapse` induced by `φ`.
-
-An isomorphism `e` of nodal curves with connected components enters through its isomorphism of
-Serre graphs `e.toSerreGraphIso`: if its node map matches `S` with `S'`, then so does its branch
-map (`TauCeti.NodalGluing.Iso.fst_toSerreGraphIso_equivE_mem_iff`).
 
 When the contracted nodes are the nodes that are smoothed, the classes are the components of the
 smoothed curve, as in McDuff–Salamon [McDuffSalamon2012, Appendix D]. The bijection here is the
@@ -40,8 +35,6 @@ combinatorial part of carrying such a smoothing along an isomorphism.
 -/
 
 public noncomputable section
-
-open scoped ContDiff
 
 open TauCeti.NodalGluing
 
@@ -81,18 +74,14 @@ theorem contractClassEquiv_symm (φ : (serreGraph d).Iso (serreGraph d'))
     (h : ∀ p, (φ.equivE p).1 ∈ S' ↔ p.1 ∈ S) :
     (φ.contractClassEquiv h).symm =
       φ.symm.contractClassEquiv fun p ↦ by rw [← h, symm_equivE, Equiv.apply_symm_apply] := by
-  ext c
-  obtain ⟨j, rfl⟩ := d'.contractClass_surjective S' c
-  rw [contractClassEquiv_symm_contractClass, contractClassEquiv_contractClass, symm_equivV]
+  rw [contractClassEquiv, contractClassEquiv, ← symm_equivV, collapse_symm]
 
 /-- The identity isomorphism induces the identity bijection of classes. -/
 @[simp]
 theorem contractClassEquiv_refl
     (h : ∀ p, ((Iso.refl (serreGraph d)).equivE p).1 ∈ S ↔ p.1 ∈ S) :
     (Iso.refl (serreGraph d)).contractClassEquiv h = Equiv.refl _ := by
-  ext c
-  obtain ⟨i, rfl⟩ := d.contractClass_surjective S c
-  rw [contractClassEquiv_contractClass, refl_equivV, Equiv.refl_apply, Equiv.refl_apply]
+  rw [contractClassEquiv, collapse_refl, refl_equivV]
 
 /-- The bijection of classes induced by a composite isomorphism is the composite of the induced
 bijections. -/
@@ -103,29 +92,10 @@ theorem contractClassEquiv_trans {ι'' Flag'' : Type*} {X'' : ι'' → Type*}
     (h'' : ∀ p, ((φ.trans ψ).equivE p).1 ∈ S'' ↔ p.1 ∈ S) :
     (φ.trans ψ).contractClassEquiv h'' =
       (φ.contractClassEquiv h).trans (ψ.contractClassEquiv h') := by
-  ext c
-  obtain ⟨i, rfl⟩ := d.contractClass_surjective S c
-  rw [contractClassEquiv_contractClass, Equiv.trans_apply, contractClassEquiv_contractClass,
-    contractClassEquiv_contractClass, trans_equivV, Equiv.trans_apply]
+  rw [contractClassEquiv, contractClassEquiv, contractClassEquiv,
+    collapse_trans (rev_mem_setOf_fst_mem d S) (rev_mem_setOf_fst_mem d' S')
+      (rev_mem_setOf_fst_mem d'' S'') φ ψ h h', trans_equivV]
 
 end TauCeti.SerreGraph.Iso
-
-namespace TauCeti.NodalGluing.Iso
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
-  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
-  [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)] [∀ i, ConnectedSpace (X i)]
-  [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace H (X' i)] [∀ i, ConnectedSpace (X' i)]
-
-/-- An isomorphism of nodal curves whose node map matches the nodes of `S` with those of `S'`
-maps the branches over `S` exactly onto the branches over `S'`, so that its isomorphism of Serre
-graphs induces a bijection of classes (`TauCeti.SerreGraph.Iso.contractClassEquiv`). -/
-theorem fst_toSerreGraphIso_equivE_mem_iff (e : Iso I n d d')
-    (h : ∀ f, e.edgeEquiv f ∈ S' ↔ f ∈ S) (p : (serreGraph d).E) :
-    (e.toSerreGraphIso.equivE p).1 ∈ S' ↔ p.1 ∈ S := by
-  rw [toSerreGraphIso_equivE, fst_branchEquiv]
-  exact h p.1
-
-end TauCeti.NodalGluing.Iso
 
 end

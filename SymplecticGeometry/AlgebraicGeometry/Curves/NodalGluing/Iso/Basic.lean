@@ -29,7 +29,9 @@ An isomorphism also gives an isomorphism of Serre graphs, `e.toSerreGraphIso`, b
 map on the vertices and the branch map on the darts. This extends Tau Ceti's
 `TauCeti.NodalGluing.Aut.toSerreGraphAut` from automorphisms to isomorphisms between two curves:
 it takes identities, inverses and composites to the same, and on an automorphism it is
-`toSerreGraphAut` (`TauCeti.NodalGluing.Aut.toSerreGraphAut_apply`).
+`toSerreGraphAut` (`TauCeti.NodalGluing.Aut.toSerreGraphAut_apply`). Where the node map matches
+two sets of nodes, the darts over them correspond too
+(`TauCeti.NodalGluing.Iso.fst_toSerreGraphIso_equivE_mem_iff`).
 
 ## Main definitions
 
@@ -148,6 +150,14 @@ theorem toSerreGraphIso_equivV (e : Iso I n d d') : e.toSerreGraphIso.equivV = e
 @[simp]
 theorem toSerreGraphIso_equivE (e : Iso I n d d') : e.toSerreGraphIso.equivE = e.branchEquiv :=
   (rfl)
+
+/-- If the node map of an isomorphism matches the nodes of `S` with those of `S'`, then its
+isomorphism of Serre graphs sends the branches over `S` exactly onto the branches over `S'`. -/
+theorem fst_toSerreGraphIso_equivE_mem_iff {S : Set Flag} {S' : Set Flag'} (e : Iso I n d d')
+    (h : ∀ f, e.edgeEquiv f ∈ S' ↔ f ∈ S) (p : (serreGraph d).E) :
+    (e.toSerreGraphIso.equivE p).1 ∈ S' ↔ p.1 ∈ S := by
+  rw [toSerreGraphIso_equivE]
+  exact (congrArg (· ∈ S') (e.fst_branchEquiv p)).to_iff.trans (h p.1)
 
 /-- The identity of a curve induces the identity of its Serre graph. -/
 @[simp]
