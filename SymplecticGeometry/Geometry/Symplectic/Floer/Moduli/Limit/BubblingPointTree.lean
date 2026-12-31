@@ -412,13 +412,15 @@ along every further subsequence (`BubbleLevelTree.IsRescalingTree.comp_strictMon
   (`BubbleLevelTree.IsFullSubtreeEmbedding`);
 * for each `k` of `K₁`, the non-leaf levels of a tree `P₁ k`, pinned at a point `w₁ k`, of
   rescaled differences of the readings `T.levelCoord (j₁ k) ν (y l (χ ν))` at a level `j₁ k` of
-  `T` of the points of the components `l = l₁ k b`, go in by `ι₁ k`, injectively and keeping
-  parents, with the constant sphere at the value of `T.sphere (j₁ k)` at `w₁ k`;
+  `T` of the points of the components `l = l₁ k b`, go in by `ι₁ k`, injectively, keeping parents
+  and placing the special points of the images, the level `ρ₁ k b` taking the place of the leaf
+  `e₁ k b` (`BubbleLevelTree.IsPlacedConstLevelsMap`), with the constant sphere at the value of
+  `T.sphere (j₁ k)` at `w₁ k`;
 * for each `k` of `K₂`, the non-leaf levels of a tree `P₂ k`, pinned at `T.w (n₂ k)`, of rescaled
   differences of the centre `T.s' (n₂ k) ν` of a level `n₂ k` of `T` and of the points
   `y l (χ ν)` of the components `l = l₂ k b`, read at the parent of `n₂ k` or, if `n₂ k` is the
-  root of `T`, on the cylinder itself, go in by `ι₂ k` in the same way, with the constant sphere
-  at the value of `T.sphere (n₂ k)` at `∞`;
+  root of `T`, on the cylinder itself, go in by `ι₂ k` in the same way, the levels `ρ₂ k x` taking
+  the places of the leaves, with the constant sphere at the value of `T.sphere (n₂ k)` at `∞`;
 * every level is in the image of `ιT`, of some `ιS l`, of some `ι₁ k` or of some `ι₂ k`. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
@@ -479,23 +481,24 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
           (K₁ : Type) (j₁ : K₁ → T.ι) (w₁ : K₁ → ℝ × ℝ) (A₁ : K₁ → Type) (l₁ : ∀ k, A₁ k → κ)
           (P₁ : ∀ k, BubbleLevelTree (w₁ k)) (e₁ : ∀ k, A₁ k ↪ (P₁ k).ι)
           (c₁ : ∀ k, (P₁ k).ι → ℕ → ℝ × ℝ) (ε₁ : ∀ k, (P₁ k).ι → ℕ → ℝ)
-          (ι₁ : ∀ k, {x // x ∉ range (e₁ k)} → R.ι)
+          (ι₁ : ∀ k, {x // x ∉ range (e₁ k)} → R.ι) (ρ₁ : ∀ k, A₁ k → R.ι)
           (K₂ : Type) (n₂ : K₂ → T.ι) (w₂ : K₂ → ℝ × ℝ) (A₂ : K₂ → Type) (l₂ : ∀ k, A₂ k → κ)
           (P₂ : ∀ k, BubbleLevelTree (w₂ k)) (e₂ : ∀ k, Option (A₂ k) ↪ (P₂ k).ι)
           (c₂ : ∀ k, (P₂ k).ι → ℕ → ℝ × ℝ) (ε₂ : ∀ k, (P₂ k).ι → ℕ → ℝ)
-          (ι₂ : ∀ k, {x // x ∉ range (e₂ k)} → R.ι),
+          (ι₂ : ∀ k, {x // x ∉ range (e₂ k)} → R.ι) (ρ₂ : ∀ k, Option (A₂ k) → R.ι),
           (∀ j, U (ιT j) = T.sphere j) ∧
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           (∀ k, (P₁ k).IsRescalingTree (fun b ν ↦ T.levelCoord (j₁ k) ν (y (l₁ k b) (χ ν)))
               (w₁ k) φ (e₁ k) (c₁ k) (ε₁ k) ∧
-            ∃ B, R.IsConstLevelsMap U (P₁ k) (e₁ k) B
-              (T.sphere (j₁ k) (equivRealProdCLM.symm (w₁ k) : ℂ)) (ι₁ k)) ∧
+            ∃ B, R.IsPlacedConstLevelsMap U (P₁ k) (e₁ k) B
+              (T.sphere (j₁ k) (equivRealProdCLM.symm (w₁ k) : ℂ)) (ρ₁ k) (ι₁ k)) ∧
           (∀ k, w₂ k = T.w (n₂ k)) ∧
           (∀ k, (P₂ k).IsRescalingTree (fun x ν ↦ x.elim (T.s' (n₂ k) ν) fun b ↦
                 (T.parent (n₂ k)).elim (y (l₂ k b) (χ ν)) fun j ↦
                   T.levelCoord j ν (y (l₂ k b) (χ ν)))
               (T.w (n₂ k)) φ (e₂ k) (c₂ k) (ε₂ k) ∧
-            ∃ B, R.IsConstLevelsMap U (P₂ k) (e₂ k) B (T.sphere (n₂ k) ∞) (ι₂ k)) ∧
+            ∃ B, R.IsPlacedConstLevelsMap U (P₂ k) (e₂ k) B (T.sphere (n₂ k) ∞) (ρ₂ k)
+              (ι₂ k)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨ (∃ k x, ι₁ k x = X) ∨
             ∃ k x, ι₂ k x = X := by
   classical
@@ -531,8 +534,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
       (fun _ ↦ T.isStable_sphere hT.isStable)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
-  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, φ₂, hφ₂, D, ιT, ιS, ιN, Pc, eP, cP, εP, ιP, wn, Rn,
-      en, cn, εn, ιR, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov, hPc, -, hRc, -⟩ :=
+  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, φ₂, hφ₂, D, ιT, ιS, ιN, Pc, eP, cP, εP, ιP, ρP, wn,
+      Rn, en, cn, εn, ιR, ρn, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov, hPc, -, hRc, -⟩ :=
     BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
@@ -596,9 +599,9 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   refine ⟨R, U, ⟨⟨hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS⟩,
     fun X ↦ (hreg X).1, fun X ↦ (hreg X).2⟩, ?_, hsame, hsum, φ₁ ∘ φ₂, hφ₁.comp hφ₂, ιT', ιS',
     _, j₁, _, _, fun k b ↦ b.val.val.val.val, Pc, eP, fun k i ν ↦ cP k i (invFun φ₁ ν),
-    fun k i ν ↦ εP k i (invFun φ₁ ν), ιP, _, fun a ↦ n₂ a.val, wn, _,
+    fun k i ν ↦ εP k i (invFun φ₁ ν), ιP, ρP, _, fun a ↦ n₂ a.val, wn, _,
     fun k a ↦ ιn a.val.val, Rn, en, fun k i ν ↦ cn k i (invFun φ₁ ν),
-    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, fun j₀ ↦ ?_, hιS', fun k ↦ ⟨?_, ?_⟩,
+    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, ρn, fun j₀ ↦ ?_, hιS', fun k ↦ ⟨?_, ?_⟩,
     fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩, fun X ↦ ?_⟩
   · rw [hsum.sum_energy, ← T.eq_sum_energy]
   · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
@@ -714,8 +717,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
     α W P S V hS hS0 ↦ ?_⟩
-  obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, n₂, _, _,
-      l₂, _, _, _, _, ι₂, hιT, hιS, h₁, hw₂, h₂, hcov⟩ :=
+  obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, _, n₂, _,
+      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, h₁, hw₂, h₂, hcov⟩ :=
     H hη hχ hz T hT ha hpar hidx hy hq L hS hS0
   refine ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
   rcases hcov X with h | h | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩

@@ -55,6 +55,11 @@ complexes and the reindexing. It rests on the statement that, on the top summand
 chain maps on flag totals are the boundary chain map of the top partial complexes
 (`Topology/ImplicitAtlas/Boundary/VirtualComplex.lean`).
 
+A stratum `s` whose closed stratum `X^≤s` in the base is empty contributes nothing: its piece
+vanishes on every compact set (`isZero_stratumVirtualComplex_obj`). This is the case when no
+regular locus `X_I^reg` meets the closed stratum `X_I^≤s`, by
+`preimage_baseStratum_Iic_eq_empty` (`Topology/ImplicitAtlas/CellLike/ClosedStratum.lean`).
+
 ## Conventions
 
 The pieces are not shifted: the piece of `s` has in degree `q` the term of degree `q` of the
@@ -260,6 +265,21 @@ theorem stratumVirtualComplex_map (s : S)
             (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
             ).functor.op.map f)) :=
   (rfl)
+
+/-- **The piece of a stratum with empty closed stratum vanishes.** If the closed stratum `X^≤s`
+of the base is empty, then the piece of `s` is zero on every compact set: the virtual complex of
+`σ.restrictAtlas s` vanishes (`TauCeti.ImplicitAtlas.Core.isZero_virtualComplex_obj_of_isEmpty`),
+and so does its tensor product with `k ⊗[ℤ] o_s`. By `preimage_baseStratum_Iic_eq_empty`, the
+hypothesis holds when no regular locus `X_I^reg` meets the closed stratum `X_I^≤s`. -/
+theorem isZero_stratumVirtualComplex_obj {s : S} (hs : σ.baseStratum ⁻¹' Iic s = ∅)
+    (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
+    Limits.IsZero ((stratumVirtualComplex o hΓ B s).obj K) := by
+  have : IsEmpty (σ.baseStratum ⁻¹' Iic s) := by
+    rw [hs]
+    infer_instance
+  rw [stratumVirtualComplex_obj]
+  exact Functor.map_isZero _
+    ((σ.restrictAtlas s).isZero_virtualComplex_obj_of_isEmpty k hΓ _ B _)
 
 /-- **The stratum map.** For `s < t` with `dim t = dim s + 1`, the map of degree one from the
 piece of `s` to the shift by `1` of the piece of `t`: the untwisted stratum map

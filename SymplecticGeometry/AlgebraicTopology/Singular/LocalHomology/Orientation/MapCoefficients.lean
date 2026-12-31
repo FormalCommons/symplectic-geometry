@@ -38,6 +38,11 @@ shows that it also commutes with the changes of coefficients that leave the cate
   `TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_intCastHomologyMap`: the oriented
   isomorphism commutes with an exact functor of coefficients, with a change of rings and with the
   cast of integral coefficients.
+* `TauCeti.singularHomologyComplSingletonIsoOfOrientation_inv_functor_naturality` and
+  `TauCeti.singularHomologyComplSingletonIsoOfOrientation_inv_restrictScalars_naturality`: the
+  inverse forms of the first two, as Tau Ceti's
+  `TauCeti.singularHomologyComplSingletonIsoOfOrientation_inv_coefficient_naturality` is of its
+  same-category naturality.
 
 The functor case follows Tau Ceti's proof of
 `TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality`: the
@@ -94,6 +99,23 @@ theorem singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality
       (o.finOrthonormalBasis_orientation (Nat.succ_pos n) hE),
     reducedSingularHomologySphereIso_hom_functor_naturality]
 
+/-- **Inverse form of the functor naturality of the oriented local homology isomorphism.** For a
+chart `φ` at `x` into a real inner product space `E` of dimension `n + 1` with an orientation `o`,
+`F` applied to the inverse of the identification `Hₙ₊₁(M, M ∖ {x}; R) ≅ R` selected by `o`,
+followed by the comparison `F (Hₙ₊₁(M, M ∖ {x}; R)) ≅ Hₙ₊₁(M, M ∖ {x}; F R)`, is the inverse of
+the identification `Hₙ₊₁(M, M ∖ {x}; F R) ≅ F R` selected by `o`. -/
+@[reassoc]
+theorem singularHomologyComplSingletonIsoOfOrientation_inv_functor_naturality
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ}
+    (o : Orientation ℝ E (Fin (n + 1))) (hE : finrank ℝ E = n + 1) :
+    F.map (singularHomologyComplSingletonIsoOfOrientation R φ hx o hE).inv ≫
+        ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyMapCoefficientsIso F R
+          (n + 1)).hom =
+      (singularHomologyComplSingletonIsoOfOrientation (F.obj R) φ hx o hE).inv := by
+  rw [← cancel_mono (singularHomologyComplSingletonIsoOfOrientation (F.obj R) φ hx o hE).hom,
+    Category.assoc, singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality,
+    ← F.map_comp, Iso.inv_hom_id, F.map_id, Iso.inv_hom_id]
+
 section RestrictScalars
 
 variable {R : Type v} {S : Type w'} [Ring R] [Ring S] (f : R →+* S) {N₁ : ModuleCat.{w} R}
@@ -118,6 +140,27 @@ theorem singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_natur
     ← singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality, Iso.inv_hom_id_assoc,
     ← singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality,
     TopPair.singularHomologyCoefficientMap_def]
+
+/-- **Inverse form of the change-of-rings naturality of the oriented local homology isomorphism.**
+For a ring homomorphism `f : R →+* S` and an `R`-linear map `g : N₁ ⟶ f^* N₂`, the inverse of the
+identification `Hₙ₊₁(M, M ∖ {x}; N₁) ≅ N₁` selected by an orientation `o`, followed by the change
+of coefficients `Hₙ₊₁(M, M ∖ {x}; N₁) ⟶ f^* Hₙ₊₁(M, M ∖ {x}; N₂)` along `g`, is `g` followed by
+the restriction of scalars of the inverse of the identification `Hₙ₊₁(M, M ∖ {x}; N₂) ≅ N₂`
+selected by `o`. -/
+@[reassoc]
+theorem singularHomologyComplSingletonIsoOfOrientation_inv_restrictScalars_naturality
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ}
+    (o : Orientation ℝ E (Fin (n + 1))) (hE : finrank ℝ E = n + 1) :
+    (singularHomologyComplSingletonIsoOfOrientation N₁ φ hx o hE).inv ≫
+        SSetPair.restrictScalarsHomologyMap f g
+          (TopPair.toSSetPair.obj (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))) (n + 1) =
+      g ≫ (ModuleCat.restrictScalars f).map
+        (singularHomologyComplSingletonIsoOfOrientation N₂ φ hx o hE).inv := by
+  rw [← cancel_mono ((ModuleCat.restrictScalars f).map
+      (singularHomologyComplSingletonIsoOfOrientation N₂ φ hx o hE).hom), Category.assoc,
+    singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_naturality,
+    Iso.inv_hom_id_assoc, Category.assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
 
 end RestrictScalars
 

@@ -46,7 +46,8 @@ restricts on `M°` to the isomorphism of the restrictions
 states this comparison in the docstring of `TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace`
 without proving it. The composite is the morphism
 `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf` from the relative orientation
-sheaf to the orientation sheaf, an isomorphism on the stalks at the points of `M°`.
+sheaf to the orientation sheaf, a monomorphism (an instance) and an isomorphism on the stalks at
+the points of `M°`.
 
 ## References
 
@@ -376,6 +377,17 @@ lemma orientationRelBoundarySheafToOrientationSheaf_def :
         (Opens.extendByZeroAdjunction _ (ModuleCat.{w} k)).counit.app
           (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) :=
   (rfl)
+
+/-- The morphism `𝔬_rel ⟶ 𝔬_M` is a monomorphism of sheaves: it is an isomorphism followed by the
+counit of `j_! ⊣ j^*` at `𝔬_M`. -/
+instance : Mono (orientationRelBoundarySheafToOrientationSheaf k M hf) := by
+  rw [orientationRelBoundarySheafToOrientationSheaf_def]
+  infer_instance
+
+/-- The morphism `𝔬_rel ⟶ 𝔬_M` is a monomorphism of presheaves. -/
+instance : Mono (orientationRelBoundarySheafToOrientationSheaf k M hf).hom := by
+  rw [orientationRelBoundarySheafToOrientationSheaf_def, ObjectProperty.FullSubcategory.comp_hom]
+  infer_instance
 
 /-- At a point of the interior, `orientationRelBoundarySheafToOrientationSheaf` is an
 isomorphism on stalks. -/

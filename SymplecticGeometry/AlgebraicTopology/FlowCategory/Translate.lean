@@ -31,12 +31,11 @@ flow category diagram needs.
   (`Stratum.mapsTo_translate_placesAbove`).
 * `Stratum.atlasIndex.translate Abar a a_vadd h eA s`: for equivalences
   `eA t : Abar t ≃ Abar (t.translate a a_vadd h)`, the embedding of the index set over `s` into
-  that over the translate of `s`, when every `h +ᵥ ·` is injective. It commutes with
+  that over the translate of `s`, when every `h +ᵥ ·` is injective: the relabelling
+  `Stratum.atlasIndex.relabel` along `Triple.Place.translate`. It commutes with
   `atlasIndex.inclusion` (`atlasIndex.translate_inclusion`), `atlasIndex.faceInclusion`
   (`atlasIndex.translate_faceInclusion`) and `atlasIndex.prodInclusion`
-  (`atlasIndex.translate_prodInclusion`). Indices with places of the same triple and the same
-  index of `Abar` have translates with the same index of `Abar`
-  (`atlasIndex.snd_translate_heq_snd_translate`).
+  (`atlasIndex.translate_prodInclusion`).
 * For an action, translating by `0` and by a sum obeys the laws of an action, on places
   (`Triple.Place.translate_zero`, `Triple.Place.translate_translate`) and on indices
   (`Stratum.atlasIndex.translate_zero`, `Stratum.atlasIndex.translate_translate`).
@@ -47,12 +46,15 @@ The translate of a triple by `0` is equal to the triple, but not definitionally,
 strata and indices over the two have different types. The laws of the action, and the
 commutation with the face and product inclusions (whose targets are strata that agree only up
 to `Stratum.translate_face` and `Stratum.translate_prod`), are stated as heterogeneous
-equalities. They are proved from `Triple.Place.heq_of_triple_eq` and
+equalities. The laws of the action are proved from `Triple.Place.heq_of_triple_eq` and
 `Stratum.atlasIndex.heq_of_stratum_heq` (`Stratum/AtlasIndex.lean`), which compare places and
 indices over equal triples by their components, and from the laws of the action on strata
-(`Stratum.translate_zero`, `Stratum.translate_translate`) and the commutation of translating
-strata with face and product maps (`Stratum.translate_face`, `Stratum.translate_prod`) in
-`FlowCategory/Basic.lean`.
+(`Stratum.translate_zero`, `Stratum.translate_translate`) in `FlowCategory/Basic.lean`. The
+commutation with the three inclusions is that of `Stratum.atlasIndex.relabel`
+(`atlasIndex.relabel_inclusion`, `atlasIndex.relabel_faceInclusion`,
+`atlasIndex.relabel_prodInclusion`), applied to the commutation of translating places with
+carrying them along face and product maps, and of translating strata with face and product maps
+(`Stratum.translate_face`, `Stratum.translate_prod`, in `FlowCategory/Basic.lean`).
 
 ## References
 
@@ -239,47 +241,40 @@ variable (Abar) in
 /-- For equivalences `eA t : Abar t ≃ Abar (t.translate a a_vadd h)`, the index set over a
 stratum `s` embeds into that over the translate of `s`: a place is translated
 (`Triple.Place.translate`), and its index of `Abar` is mapped by `eA` at its triple, the triple
-of the translated place being the translate of that triple (`Triple.Place.triple_translate`). -/
+of the translated place being the translate of that triple (`Triple.Place.triple_translate`).
+It is the relabelling `Stratum.atlasIndex.relabel` along `Triple.Place.translate`. -/
 def translate (eA : ∀ t, Abar t ≃ Abar (t.translate a a_vadd h)) (s : Stratum t) :
     atlasIndex Abar s ↪ atlasIndex Abar (s.translate a a_vadd h) :=
-  .sigmaMap (Function.Embedding.subtypeMap ⟨_, Triple.Place.translate_injective a a_vadd h⟩
-    (mapsTo_translate_placesAbove a a_vadd h s)) fun x ↦
-      ((eA x.val.triple).trans (Equiv.cast (congrArg Abar
-        (Triple.Place.triple_translate a a_vadd h x.val).symm))).toEmbedding
+  relabel (Triple.Place.translate a a_vadd h) (Triple.Place.translate_injective a a_vadd h)
+    (mapsTo_translate_placesAbove a a_vadd h s) (Triple.Place.triple_translate a a_vadd h)
+    fun T ↦ (eA T).toEmbedding
 
 variable (eA : ∀ t, Abar t ≃ Abar (t.translate a a_vadd h))
+
+lemma translate_def (s : Stratum t) :
+    translate Abar a a_vadd h eA s =
+      relabel (Triple.Place.translate a a_vadd h) (Triple.Place.translate_injective a a_vadd h)
+        (mapsTo_translate_placesAbove a a_vadd h s) (Triple.Place.triple_translate a a_vadd h)
+        fun T ↦ (eA T).toEmbedding :=
+  (rfl)
 
 @[simp]
 lemma place_translate {s : Stratum t} (x : atlasIndex Abar s) :
     (translate Abar a a_vadd h eA s x).place = x.place.translate a a_vadd h := by
-  rw [place_def, place_def]
-  -- the place of `translate Abar a a_vadd h eA s x` is the translate of that of `x` by definition
-  rfl
+  rw [translate_def, place_relabel]
 
 /-- The index of `Abar` of a translated index is the image under `eA` of that of the index. -/
 lemma snd_translate_heq {s : Stratum t} (x : atlasIndex Abar s) :
-    (translate Abar a a_vadd h eA s x).snd ≍ eA _ x.snd :=
-  cast_heq _ _
-
-/-- Indices with places of the same triple and the same index of `Abar` have translates with the
-same index of `Abar`. -/
-lemma snd_translate_heq_snd_translate {t' : Triple P} {s : Stratum t} {s' : Stratum t'}
-    {x : atlasIndex Abar s} {y : atlasIndex Abar s'} (hT : x.place.triple = y.place.triple)
-    (hsnd : x.snd ≍ y.snd) :
-    (translate Abar a a_vadd h eA s x).snd ≍ (translate Abar a a_vadd h eA s' y).snd := by
-  rw [place_def, place_def] at hT
-  exact (snd_translate_heq ..).trans
-    ((congr_arg₂_heq (fun T (z : Abar T) ↦ eA T z) hT hsnd).trans (snd_translate_heq ..).symm)
+    (translate Abar a a_vadd h eA s x).snd ≍ eA _ x.snd := by
+  rw [translate_def]
+  exact (snd_relabel_heq ..).trans (heq_of_eq (congrFun (Equiv.coe_toEmbedding _) _))
 
 /-- Translating indices commutes with the inclusions for larger strata. -/
 lemma translate_inclusion {s s' : Stratum t} (hss' : s ≤ s') (x : atlasIndex Abar s') :
     translate Abar a a_vadd h eA s (inclusion Abar hss' x) =
       inclusion Abar (translate_mono a a_vadd h hss') (translate Abar a a_vadd h eA s' x) := by
-  refine atlasIndex.ext (by rw [place_translate, place_inclusion, place_inclusion,
-    place_translate]) ?_
-  rw [snd_inclusion]
-  exact (snd_translate_heq_snd_translate a a_vadd h eA (by rw [place_inclusion])
-    ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _))).trans (cast_heq _ _).symm
+  rw [translate_def, translate_def]
+  exact relabel_inclusion ..
 
 variable {t' t₁ t₂ : Triple P} {k : ℕ}
 
@@ -289,13 +284,9 @@ lemma translate_faceInclusion (hf : t.IsFace k t') (s : Stratum t') (x : atlasIn
     translate Abar a a_vadd h eA (s.face hf) (faceInclusion Abar hf s x) ≍
       faceInclusion Abar (hf.translate a a_vadd h) (s.translate a a_vadd h)
         (translate Abar a a_vadd h eA s x) := by
-  refine heq_of_stratum_heq rfl (heq_of_eq (translate_face a a_vadd h hf s))
-    (heq_of_eq (by rw [place_translate, place_faceInclusion, place_faceInclusion,
-      place_translate, Triple.Place.translate_face])) ?_
-  rw [snd_faceInclusion]
-  exact (snd_translate_heq_snd_translate a a_vadd h eA
-    (by rw [place_faceInclusion, Triple.Place.triple_face])
-    ((heq_of_eq (snd_faceInclusion ..)).trans (cast_heq _ _))).trans (cast_heq _ _).symm
+  rw [translate_def, translate_def]
+  exact relabel_faceInclusion (Triple.Place.translate_face a a_vadd h hf) _ _
+    (translate_face a a_vadd h hf s) x
 
 /-- Translating indices commutes with the inclusion along a product map, whose target over the
 translate is `Stratum.translate_prod`. -/
@@ -305,21 +296,9 @@ lemma translate_prodInclusion (hp : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s
       prodInclusion Abar (hp.translate a a_vadd h) (s₁.translate a a_vadd h)
         (s₂.translate a a_vadd h)
         (Sum.map (translate Abar a a_vadd h eA s₁) (translate Abar a a_vadd h eA s₂) x) := by
-  refine heq_of_stratum_heq rfl (heq_of_eq (translate_prod a a_vadd h hp s₁ s₂)) ?_ ?_
-  · rcases x with x | x
-    · exact heq_of_eq (by rw [prodInclusion_inl, place_translate, place_prodLeft, Sum.map_inl,
-        prodInclusion_inl, place_prodLeft, place_translate, Triple.Place.translate_prodLeft])
-    · exact heq_of_eq (by rw [prodInclusion_inr, place_translate, place_prodRight, Sum.map_inr,
-        prodInclusion_inr, place_prodRight, place_translate, Triple.Place.translate_prodRight])
-  · rcases x with x | x
-    · rw [prodInclusion_inl, Sum.map_inl, prodInclusion_inl, snd_prodLeft]
-      exact (snd_translate_heq_snd_translate a a_vadd h eA
-        (by rw [place_prodLeft, Triple.Place.triple_prodLeft])
-        ((heq_of_eq (snd_prodLeft ..)).trans (cast_heq _ _))).trans (cast_heq _ _).symm
-    · rw [prodInclusion_inr, Sum.map_inr, prodInclusion_inr, snd_prodRight]
-      exact (snd_translate_heq_snd_translate a a_vadd h eA
-        (by rw [place_prodRight, Triple.Place.triple_prodRight])
-        ((heq_of_eq (snd_prodRight ..)).trans (cast_heq _ _))).trans (cast_heq _ _).symm
+  rw [translate_def, translate_def, translate_def]
+  exact relabel_prodInclusion (Triple.Place.translate_prodLeft a a_vadd h hp)
+    (Triple.Place.translate_prodRight a a_vadd h hp) _ _ _ (translate_prod a a_vadd h hp s₁ s₂) x
 
 end VAdd
 
