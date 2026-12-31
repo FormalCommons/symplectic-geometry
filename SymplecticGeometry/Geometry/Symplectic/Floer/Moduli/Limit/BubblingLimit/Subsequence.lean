@@ -291,13 +291,11 @@ private theorem exists_pos_forall_exists_strictMono_forall_isLevelOrNeckLimit
           z.val Y →
         ((TF j z).compStrictMono hχ₂ (IsConvergentRoot.comp_strictMono hχ₂)).IsLevelOrNeckLimit
           (TF j z).toBubbleLevelTree (TF j z).sphere id id Y ((Hl.L a).w₀ ∞) := by
-  have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
   choose η₂ hη₂ Hroot using fun j ↦
     exists_pos_forall_exists_strictMono_level_of_parent_eq_none he he_inj
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := y) (i := fun ν ↦ cyl ν j) (c := fun ν ↦ τ ν j)
       (hcyl j).subset_univ_prod_Ico (hcyl j).periodic (hcyl j).integrableOn
-      (hcyl j).tendsto_setIntegral_ball fun w hw ↦ hind.tendsto_nhds_iff.2
-        ((hcyl j).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.tendsto_at hw)
+      (hcyl j).tendsto_setIntegral_ball (hcyl j).tendstoLocallyC1On.tendsto_apply
   refine ⟨η₂, hη₂, fun δS ψ hψ Hl hη TF hTF ↦ ?_⟩
   exact exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono Hl TF
     fun j z χ hχ _ _ _ hpar hidx _ hY ↦
@@ -595,7 +593,6 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
       tendsto_energy := by
         rw [BubblingLimit.energy_toTrajectory_ofLevels]; exact hEn.comp hχ₂.tendsto_atTop },
     fun _ ↦ rfl⟩
-
 
 omit [T2Space M] in
 /-- The trees of the sphere components of `exists_strictMono_bubblingLimit_tendsto_energy`: the
