@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Basic
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Basic
 public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
