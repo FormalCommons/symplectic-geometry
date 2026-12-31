@@ -1190,13 +1190,11 @@ theorem isHom_restrictNormalIso_hom :
         (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.restrictLine s t))))
       ((eX.restrict _ hYt).twist (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line t)))
       ((sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _) := by
-    -- precomposition with the inverse of `restrictLineBaseChangeIso`, which intertwines the
-    -- trivial actions
-    exact isHom_twist_sheafCompose_map_pre_app (eX.restrict _ hYt)
-      ((o.restrictLineBaseChangeIso s t).inv.hom.intertwiningMap_of_isIntertwiningMap _ _
-        fun g v ↦ by
-          rw [Representation.trivial_tprod_trivial, Representation.trivial_apply]
-          exact (Representation.trivial_apply ..).symm)
+    -- precomposition with the inverse of `restrictLineBaseChangeIso`, a map between trivial
+    -- representations
+    rw [Representation.trivial_tprod_trivial]
+    exact isHom_twist_trivial_sheafCompose_map_pre_app (eX.restrict _ hYt)
+      (o.restrictLineBaseChangeIso s t).inv.hom
   have h8 := o.normalIso_isHom I t
   have h9 := IsHom.inv (φ := (TopCat.Sheaf.pushforward _ (TopCat.isoOfHomeo
           (X := TopCat.of ((σ.restrictCellLikeStratification s).regStratumIic I t))
