@@ -296,13 +296,14 @@ theorem parent_ne_of_forall_p_ne (h : SphereComponentLimits e δ y c τ) {w : Fi
 /-- **The attachment points of a component, lifted to the plane.** For a component `a` whose
 attachment limits `(s₀ a, t₀ a)` are the point `z` of the plane, read on the cylinder, there are
 points `Y ν` of the plane that tend to `z` and give the attachment point of `f ν a` in cylinder
-coordinates, shifted by `τ ν (i a)`. -/
+coordinates, shifted by `τ ν (i a)` (`TrajectoryDomain.IsAttachmentLift`). -/
 theorem exists_lift_attachmentPoint (h : SphereComponentLimits e δ y c τ) (a : Fin h.k)
     {z : ℝ × ℝ} (hs : h.s₀ a = z.1) (ht : h.t₀ a = z.2) :
-    ∃ Y : ℕ → ℝ × ℝ, (∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.f ν a)) =
-      (τ ν (h.i a) + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) ∧ Tendsto Y atTop (𝓝 z) :=
-  AddCircle.exists_eq_add_coe_tendsto_of_tendsto (hs ▸ h.tendsto_attachmentPoint_fst a)
-    (ht ▸ h.tendsto_attachmentPoint_snd a)
+    ∃ Y : ℕ → ℝ × ℝ, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
+      (fun ν ↦ h.f ν a) (fun ν ↦ τ ν (h.i a)) z Y :=
+  let ⟨Y, hY, hYz⟩ := AddCircle.exists_eq_add_coe_tendsto_of_tendsto
+    (hs ▸ h.tendsto_attachmentPoint_fst a) (ht ▸ h.tendsto_attachmentPoint_snd a)
+  ⟨Y, hYz, hY⟩
 
 open Classical in
 /-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be

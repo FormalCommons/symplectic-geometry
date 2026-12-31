@@ -75,7 +75,7 @@ universe u
 /-- **The Thom generator of `ULift ℂ` pairs with a local class to its degree.** Orient
 `ULift.{u} ℂ` by `Complex.orientation` carried along `ContinuousLinearEquiv.ulift`, and let `x` be
 a class of `H₂(ULift ℂ, ULift ℂ ∖ {0}; ℤ)` that the connecting morphism of the pair, followed by
-radial projection `z ↦ ⟨Circle.radialProjection z.down⟩` onto `ULift Circle` and
+radial projection `Circle.uliftRadialProjection` onto `ULift Circle` and
 `Circle.uliftSingularHomologyOneIso`, sends to `k`. Then the generator of
 `H²(ULift ℂ, ULift ℂ ∖ {0}; ℤ)` selected by this orientation pairs with `x` to `k`. -/
 theorem singularKronecker_modelThomGenerator_ulift_complexOrientation
@@ -83,10 +83,7 @@ theorem singularKronecker_modelThomGenerator_ulift_complexOrientation
       (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ)) (k : ℤ)
     (hx : ((Circle.uliftSingularHomologyOneIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ))).hom
       (((singularHomologyFunctor (ModuleCat.{u} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{u} ℤ))).map
-        (TopCat.ofHom ⟨fun z ↦ ⟨Circle.radialProjection
-            ⟨z.val.down, fun h ↦ z.property (ULift.ext h)⟩⟩, by fun_prop⟩ :
-          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd ⟶
-            TopCat.of (ULift.{u} Circle))
+        (TopCat.ofHom Circle.uliftRadialProjection.{u})
         ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ
           (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 1 rfl x))).down = k) :
     (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularKronecker ℤ 2

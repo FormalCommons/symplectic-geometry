@@ -22,7 +22,7 @@ excision along the open set `M° ⊆ M` (`TauCeti.localHomologyIsoOfIsOpenEmbedd
 `SymplecticGeometry.germ_orientationSheafStalkIsoOfMemInterior_hom` says what it does to the germ
 at `x` of a section over an open `U ∋ x`. For a manifold without boundary, with the model
 `𝓘(ℝ, E)`, this is the isomorphism `SymplecticGeometry.orientationSheafStalkLocalHomologyIso`
-that reads the stalk through `orientationSheafIso`
+that reads the stalk through `orientationSheafIsoOfBoundarylessManifold`
 (`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf`): both send a
 germ to the image of its component on `{x}` under the map of the inclusion `M° → M`. So there
 `orientationSheafInteriorStalkIso` is `orientationSheafStalkLocalHomologyIso` followed by the
@@ -356,18 +356,17 @@ variable {M} [ChartedSpace E M]
 /-- For a manifold `M` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, the two
 readings of the stalk of the orientation sheaf at `x` as `Hₙ(M, M ∖ {x}; k)`, `n = dim E`, agree:
 `orientationSheafStalkIsoOfMemInterior`, through the interior `M°`, and
-`orientationSheafStalkLocalHomologyIso`, through `orientationSheafIso`. -/
+`orientationSheafStalkLocalHomologyIso`, through `orientationSheafIsoOfBoundarylessManifold`. -/
 theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
     (x : 𝓘(ℝ, E).interior M) :
     orientationSheafStalkIsoOfMemInterior k M 𝓘(ℝ, E) x =
-      orientationSheafStalkLocalHomologyIso k M x.val := by
+      orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x.val := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
   refine Iso.ext (TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_)
   rw [germ_orientationSheafStalkIsoOfMemInterior_hom,
     germ_orientationSheafStalkLocalHomologyIso_hom, orientationKSheafKRestrictSingleton_def,
-    orientationKSheafKRestrictSingleton_def, orientationSheafIso_def,
-    orientationSheafIsoOfBoundarylessManifold_def]
+    orientationKSheafKRestrictSingleton_def, orientationSheafIsoOfBoundarylessManifold_def]
   simp only [Iso.trans_hom, eqToIso.hom]
   -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
   -- only by unfolding the full subcategory of sheaves
@@ -390,7 +389,7 @@ to `Hₙ(M, M ∖ {x}; k)`, `n = dim E`, followed by the inverse of the isomorph
 theorem orientationSheafInteriorStalkIso_hom_modelWithCornersSelf
     (x : 𝓘(ℝ, E).interior M) :
     (orientationSheafInteriorStalkIso k M 𝓘(ℝ, E) x).hom =
-      (orientationSheafStalkLocalHomologyIso k M x.val).hom ≫
+      (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x.val).hom ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           (𝓘(ℝ, E).isOpenEmbedding_subtypeVal_interior M) x (finrank ℝ E)).inv := by
   rw [← orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf,

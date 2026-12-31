@@ -286,14 +286,14 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_zeroSliceProdChartCrossBoundary
           (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))
           ((orientationSheafStalkLocalHomologyIso k
             {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
-            (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) x).hom t))
+            (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) x).hom t))
     (s : (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
       𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.stalk
         (x : (f.halfSpaceModelWithCorners hf).boundary T))
     (hs : letI := h.chartedSpace
       haveI : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
       (orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary T)
-          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) x).hom s =
+          (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) x).hom s =
         (zeroSliceProdChartCrossBoundary k h he hr hK hDK (finrank ℝ F)
             (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))
             (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
