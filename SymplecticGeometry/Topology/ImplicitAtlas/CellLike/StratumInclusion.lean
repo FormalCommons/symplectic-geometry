@@ -646,16 +646,13 @@ theorem partialVirtualDiagramBoundaryIicInclusion_app (x : (NonemptyInterval (Se
       ((σ.partialVirtualDiagramBoundaryIicInclusion hst k hΓ n B).app x)
       (σ.partialVirtualComplexBoundaryIicInclusion hst k n B x.unop.fst.val
         x.unop.snd.property) := by
-  have transport := congrArg Iso.inv (CategoryTheory.Iso.ext
-    (ImplicitAtlas.Core.partialVirtualDiagramTransportIso_hom_app
-      (𝒜 := (σ.restrictAtlas s).toCore) (e := σ.boundaryBaseIicHomeomorph hst) (k := k) (hΓ := hΓ)
-      (d := n) B x) : ((σ.restrictAtlas s).toCore.partialVirtualDiagramTransportIso
-        (σ.boundaryBaseIicHomeomorph hst) k hΓ n B).app x = _)
-  rw [Iso.app_inv] at transport
   -- `partialVirtualComplexBoundaryIicInclusion` has no public `_def` lemma (see the module
   -- docstring), so it is unfolded here
   unfold partialVirtualComplexBoundaryIicInclusion
-  rw [← transport, ← ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom_app (hΓ := hΓ),
+  rw [← ImplicitAtlas.Core.partialVirtualDiagramTransportIso_inv_app
+      (𝒜 := (σ.restrictAtlas s).toCore) (e := σ.boundaryBaseIicHomeomorph hst) (k := k) (hΓ := hΓ)
+      (d := n) B x,
+    ← ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom_app (hΓ := hΓ),
     ← ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion_app
       (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
       (hC := (σ.restrictCellLikeStratification t).boundaryStratification
