@@ -21,7 +21,7 @@ strata of `e⁻¹ ∘ σ_I` are those of `σ_I`, so the cell-like conditions car
 (`TauCeti.IsCellLikeOn.orderIso_comp`, `TauCeti.IsCellLike.orderIso_comp`).
 
 The construction takes the dimensions `dim'` and boundary faces `∂S'` of the new poset as
-arguments, with proofs that `dim' = dim ∘ e` and `e⁻¹(∂S) = ∂S'`, rather than fixing them as
+arguments, with proofs that `dim ∘ e = dim'` and `e⁻¹(∂S) = ∂S'`, rather than fixing them as
 `dim ∘ e` and a lower set built from `e⁻¹(∂S)`. A user can then name them as it needs, such as
 `LowerSet.Iio ⊤`, without a cast. It also makes the laws along the identity and along a composite
 equalities (`comap_refl`, `comap_comap`), since both sides have the same type.
@@ -58,10 +58,10 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 
 /-- The **change of poset** of a cell-like stratification `σ` along an order isomorphism
 `e : S' ≃o S`: the cell-like stratification of the same atlas by `S'` with strata `e⁻¹ ∘ σ_I`, for
-dimensions `dim'` with `dim' = dim ∘ e` and boundary faces `∂S'` with `e⁻¹(∂S) = ∂S'`. Its
+dimensions `dim'` with `dim ∘ e = dim'` and boundary faces `∂S'` with `e⁻¹(∂S) = ∂S'`. Its
 cell-like local product models are those of `σ`, with the stratification of the first factor
 composed with `e⁻¹`. -/
-def comap (e : S' ≃o S) (hdim : ∀ s', dim' s' = dim (e s'))
+def comap (e : S' ≃o S) (hdim : ∀ s', dim (e s') = dim' s')
     (hbdS : e ⁻¹' (bdS : Set S) = bdS') : 𝒜.CellLikeStratification S' dim' bdS' where
   stratum I := e.symm ∘ σ.stratum I
   isStratification_stratum I := (σ.isStratification_stratum I).orderIso_comp e.symm
@@ -72,15 +72,15 @@ def comap (e : S' ≃o S) (hdim : ∀ s', dim' s' = dim (e s'))
   stratum_footprintMap I J h x := by
     rw [Function.comp_apply, Function.comp_apply, σ.stratum_footprintMap]
   isCellLikeOn_regLocus I :=
-    (σ.isCellLikeOn_regLocus I).orderIso_comp e.symm fun s ↦ by rw [hdim, e.apply_symm_apply]
+    (σ.isCellLikeOn_regLocus I).orderIso_comp e.symm fun s ↦ by rw [← hdim, e.apply_symm_apply]
   exists_openPartialHomeomorph_stratum I J h x hx := by
     obtain ⟨F, _, τ, hτ, φ, hxφ, hφ, hστ⟩ := σ.exists_openPartialHomeomorph_stratum h x hx
     refine ⟨F, inferInstance, e.symm ∘ τ,
-      hτ.orderIso_comp e.symm fun s ↦ by rw [hdim, e.apply_symm_apply], φ, hxφ, hφ,
+      hτ.orderIso_comp e.symm fun s ↦ by rw [← hdim, e.apply_symm_apply], φ, hxφ, hφ,
       fun y hy ↦ ?_⟩
     rw [Function.comp_apply, Function.comp_apply, hστ y hy]
 
-variable (e : S' ≃o S) (hdim : ∀ s', dim' s' = dim (e s')) (hbdS : e ⁻¹' (bdS : Set S) = bdS')
+variable (e : S' ≃o S) (hdim : ∀ s', dim (e s') = dim' s') (hbdS : e ⁻¹' (bdS : Set S) = bdS')
 
 @[simp]
 theorem stratum_comap (I : Finset A) (x : T I) :
@@ -95,7 +95,7 @@ theorem baseStratum_comap (y : X) :
 
 /-- The change of poset along the identity of `S` is `σ`. -/
 @[simp]
-theorem comap_refl (hdim : ∀ s, dim s = dim (OrderIso.refl S s))
+theorem comap_refl (hdim : ∀ s, dim (OrderIso.refl S s) = dim s)
     (hbdS : OrderIso.refl S ⁻¹' (bdS : Set S) = bdS) :
     σ.comap (OrderIso.refl S) hdim hbdS = σ := by
   ext I x
@@ -103,10 +103,12 @@ theorem comap_refl (hdim : ∀ s, dim s = dim (OrderIso.refl S s))
 
 /-- Changing the poset along `e : S' ≃o S` and then along `e' : S'' ≃o S'` is changing it along
 the composite `e'.trans e`. -/
-theorem comap_comap (e' : S'' ≃o S') (hdim' : ∀ s'', dim'' s'' = dim' (e' s''))
-    (hbdS' : e' ⁻¹' (bdS' : Set S') = bdS'') (hdim'' : ∀ s'', dim'' s'' = dim (e'.trans e s''))
-    (hbdS'' : e'.trans e ⁻¹' (bdS : Set S) = bdS'') :
-    (σ.comap e hdim hbdS).comap e' hdim' hbdS' = σ.comap (e'.trans e) hdim'' hbdS'' := by
+@[simp]
+theorem comap_comap (e' : S'' ≃o S') (hdim' : ∀ s'', dim' (e' s'') = dim'' s'')
+    (hbdS' : e' ⁻¹' (bdS' : Set S') = bdS'') :
+    (σ.comap e hdim hbdS).comap e' hdim' hbdS' =
+      σ.comap (e'.trans e) (fun s'' ↦ by rw [OrderIso.trans_apply, hdim, hdim'])
+        (by rw [OrderIso.coe_trans, preimage_comp, hbdS, hbdS']) := by
   ext I x
   rw [stratum_comap, stratum_comap, stratum_comap, OrderIso.symm_trans_apply]
 
@@ -115,7 +117,7 @@ the order isomorphism `e`. -/
 def comapIso : (σ.comap e hdim hbdS).Iso σ where
   toIso := ImplicitAtlas.Core.Iso.refl 𝒜.toCore
   orderIso := e
-  dim_orderIso s' := (hdim s').symm
+  dim_orderIso s' := hdim s'
   preimage_orderIso_bdS := hbdS
   stratum_thickeningHomeomorph I x := by
     rw [ImplicitAtlas.Core.Iso.refl_thickeningHomeomorph, Homeomorph.refl_apply, id_eq,
