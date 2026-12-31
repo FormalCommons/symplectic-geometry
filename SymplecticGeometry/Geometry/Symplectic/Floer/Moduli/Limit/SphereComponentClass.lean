@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentsAt
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Class
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
@@ -91,9 +92,10 @@ bubble at `∞`, with trees of spheres `(S a, u a)` (`IsBubbleLevelTreeOf`). Let
 `a` have levels `i a : Fin N` and points `(s₀ a, t₀ a)`. Let `Z j` be finite sets of the strip
 `ℝ × [0, 1)`, and `P j` finite sets of the strip off `Z j`. At each `z`, let `U j z` be the
 spheres of a tree `R j z`, continuous at the points of `Z j ∪ P j`, and at each `z ∈ Z j` let
-`V j z` be a finite family of continuous spheres. Writing `A j z` for the set of root components
-`a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of `z.2`, suppose that, for every function
-`φ` on maps of the sphere that vanishes on constant maps (`HasSphereSum`):
+`V j z` be a finite family of continuous spheres. Writing `A j z` for the set
+`rootComponentsAt p i s₀ t₀ j z` of root components `a` with `i a = j`, `s₀ a = z.1` and `t₀ a`
+the class of `z.2`, suppose that, for every function `φ` on maps of the sphere that vanishes on
+constant maps (`HasSphereSum`):
 
 * at `z ∈ Z j`, the sum of `φ` over the spheres `U j z` is its sum over the spheres `V j z` plus
   its sums over the spheres `u d` of the `a ∈ A j z` and of their descendants `d`;
@@ -136,11 +138,11 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
           ⦃κ : ∀ j, Z j → Type⦄ [∀ j z, Fintype (κ j z)] (V : ∀ j z, κ j z → OnePoint ℂ → M)
           (hV : ∀ j z q, Continuous (V j z q)),
         (∀ j (z : Z j), HasSphereSum.{0} (U j z) fun φ ↦ ∑ q, φ (V j z q) +
-          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.val.1 ∧ t₀ a = z.val.2,
+          ∑ a ∈ rootComponentsAt p i s₀ t₀ j z.val,
             ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) →
         (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧
           HasSphereSum.{0} (U j z) fun φ ↦
-            ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+            ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
               ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) →
         (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
           (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
@@ -165,7 +167,7 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
   have hlevel (j : Fin N) :
       ∑ z : ↥(Z j ∪ P j), ∑ X, sphericalClass ⟨U j z X, hU j z z.property X⟩ =
         ∑ z : Z j, ∑ q, sphericalClass ⟨V j z q, hV j z q⟩ +
-          ∑ z ∈ Z j ∪ P j, ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+          ∑ z ∈ Z j ∪ P j, ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
             ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c) := by
     calc ∑ z : ↥(Z j ∪ P j), ∑ X, sphericalClass ⟨U j z X, hU j z z.property X⟩
         = ∑ z ∈ Z j ∪ P j, ∑ X, sphericalClassFun (U j z X) := by
@@ -176,9 +178,9 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
             ∑ z ∈ P j, ∑ X, sphericalClassFun (U j z X) := by
           rw [Finset.sum_union (hdisj j), ← Finset.sum_coe_sort (Z j)]
       _ = ∑ z : Z j, (∑ q, sphericalClassFun (V j z q) +
-            ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.val.1 ∧ t₀ a = z.val.2,
+            ∑ a ∈ rootComponentsAt p i s₀ t₀ j z.val,
               ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c)) +
-          ∑ z ∈ P j, ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+          ∑ z ∈ P j, ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
             ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c) := by
           congr 1
           · exact Finset.sum_congr rfl fun z _ ↦ (hRZ j z).sum_eq _ sphericalClassFun_const
@@ -186,13 +188,13 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
               (hP j z hz).2.2.sum_eq _ sphericalClassFun_const
       _ = _ := by
           rw [Finset.sum_add_distrib, add_assoc, Finset.sum_union (hdisj j),
-            ← Finset.sum_coe_sort (Z j) (fun z ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧
-              t₀ a = z.2, ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c))]
+            ← Finset.sum_coe_sort (Z j) (fun z ↦ ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
+              ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c))]
           congr 1
           exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q _ ↦
             sphericalClassFun_of_continuous _
   filter_upwards [eventually_all.2 hcl] with ν hν
-  simp only [hlevel, add_sub_cancel_left]
+  simp only [hlevel, add_sub_cancel_left, rootComponentsAt_def]
   rw [Finset.sum_congr rfl fun a _ ↦ (hν a).trans
       (Finset.sum_congr rfl fun c _ ↦ (sphericalClassFun_of_continuous _).symm),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf,

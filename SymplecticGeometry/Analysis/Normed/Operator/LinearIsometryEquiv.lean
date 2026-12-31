@@ -17,7 +17,8 @@ equivalence is `R`-linear when the scalar actions are compatible, which gives
 `LinearIsometryEquiv.restrictScalars`. This is the isometric version of
 `LinearEquiv.restrictScalars`, and follows `ContinuousLinearEquiv.restrictScalars`.
 `LinearIsometryEquiv.ulift_apply` and `LinearIsometryEquiv.ulift_symm_apply` say how Mathlib's
-`LinearIsometryEquiv.ulift : ULift E ≃ₗᵢ[R] E` and its inverse act.
+`LinearIsometryEquiv.ulift : ULift E ≃ₗᵢ[R] E` and its inverse act, and
+`LinearIsometryEquiv.toContinuousLinearEquiv_ulift` says that it is `ContinuousLinearEquiv.ulift`.
 
 ## Main definitions
 
@@ -102,6 +103,12 @@ theorem ulift_apply (x : ULift E) : ulift R E x = x.down :=
 /-- The inverse of `LinearIsometryEquiv.ulift` lifts a vector to the larger universe. -/
 @[simp]
 theorem ulift_symm_apply (x : E) : (ulift R E).symm x = ULift.up x :=
+  (rfl)
+
+/-- As a continuous linear equivalence, `LinearIsometryEquiv.ulift` is
+`ContinuousLinearEquiv.ulift`. -/
+theorem toContinuousLinearEquiv_ulift :
+    (ulift R E).toContinuousLinearEquiv = ContinuousLinearEquiv.ulift :=
   (rfl)
 
 end ULift
