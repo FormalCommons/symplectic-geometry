@@ -394,10 +394,8 @@ theorem eLpNorm_smul_sub_sliceAverage_le [CompleteSpace E] {r : ℝ≥0∞} (hr 
     eLpNorm (fun z ↦ w z.1 • (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0))) r
         (μ.prod (volume.restrict (Icc 0 1))) ≤
       eLpNorm (fun z ↦ w z.1 • fderiv ℝ ξ z (0, 1)) r (μ.prod (volume.restrict (Icc 0 1))) := by
-  have hm : Continuous fun z : ℝ × ℝ ↦ TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) := by
-    simp only [TauCeti.StripSobolev.sliceAverage_apply]
-    exact (hξ.parametric_intervalIntegral (μ := volume) (a := 0) (b := 1)).continuous.comp
-      continuous_fst
+  have hm : Continuous fun z : ℝ × ℝ ↦ TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) :=
+    (TauCeti.StripSobolev.contDiff_sliceAverage hξ 0).continuous.comp continuous_fst
   have hw' : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ w z.1) (μ.prod (volume.restrict (Icc 0 1))) :=
     (hw.comp measurable_fst).aestronglyMeasurable
   have hF : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ w z.1 •
