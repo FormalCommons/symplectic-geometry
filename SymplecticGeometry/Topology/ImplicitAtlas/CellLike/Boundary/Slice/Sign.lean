@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientation.BoundaryMap
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.OrientationSheaf
@@ -20,7 +20,7 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 `C'` for the slices `regLocusSlice h` of `𝒜` and `𝒜'`, `Y_J^s`, `Y_I^s` for the closed strata of
 `s` of `σ` and `Y'_J`, `Y'_I` for those of `σ'`, and
 `φ = boundaryRegStratumSliceHomeomorph h s : Y'_J ↓∩ C' ≃ₜ Y_J^s ↓∩ C`
-(`CellLike/Boundary/Slice.lean`).
+(`CellLike/Boundary/Slice/Basic.lean`).
 
 This file proves
 `pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryIso`:
@@ -30,7 +30,7 @@ isomorphism `regLocusOrientationSheafBoundaryIso k I` of the regular loci at `I`
 times the boundary isomorphism `regLocusOrientationSheafBoundaryIso k J` inside the twist,
 followed by the slice comparison `regLocusSliceInterNormalOrientationIso` of `𝒜'` on
 `Y'_J ↓∩ C'`. Both are read between the identifications of iterated pullbacks of the squares of
-`CellLike/Boundary/Slice.lean` and `CellLike/Boundary/ClosedStratum.lean`.
+`CellLike/Boundary/Slice/Basic.lean` and `CellLike/Boundary/ClosedStratum.lean`.
 
 It is the same statement on the slices of the regular loci,
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryIso`
