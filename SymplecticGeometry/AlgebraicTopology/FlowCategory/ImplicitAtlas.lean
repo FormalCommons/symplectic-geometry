@@ -80,7 +80,7 @@ public section
 
 open CategoryTheory MonoidalCategory Set TauCeti TauCeti.ImplicitAtlasWithBoundary TensorProduct
 
-universe w v u
+universe w₁ w v u
 
 namespace SymplecticGeometry
 
@@ -109,6 +109,7 @@ lemma atlasDim_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t
   omega
 
 /-- The atlas dimension of a product of strata is the sum of those of the factors. -/
+@[simp]
 lemma atlasDim_prod {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
     (prod h s₁ s₂).atlasDim = s₁.atlasDim + s₂.atlasDim := by
   have hn := h.n_eq
@@ -124,18 +125,16 @@ end Stratum
 
 namespace FlowCategoryDiagram
 
-variable {Z : SemiSSet.{w}} {D : FlowCategoryDiagram.{w, w, w} Z} {t : Triple D.P}
+section supporting
 
-/-- The boundary of the closed stratum `X t ^≤ s`: the points whose stratum is not `s`. -/
-abbrev closedStratumBoundary (s : D.strata t) : Set (D.stratum t ⁻¹' Iic s) :=
-  (Iic s).restrictPreimage (D.stratum t) ⁻¹' Iio ⟨s, self_mem_Iic⟩
+variable {Z : SemiSSet.{u}} {D : FlowCategoryDiagram.{w, v, u} Z} {t : Triple D.P}
 
 section restrict
 
-variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+variable {A : Type w₁} [DecidableEq A] {Γ : A → Type w₁} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w₁} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {T : Finset A → Type w₁} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)} {s s' : D.strata t} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act (D.stratum t ⁻¹' Iic s')
     (closedStratumBoundary s') d} {dim : Iic s' → ℤ} {bdS : LowerSet (Iic s')}
@@ -166,27 +165,20 @@ lemma boundary_eq_preimage_restrictHomeomorph
     Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio ⟨s, h⟩) =
       restrictHomeomorph hσ h ⁻¹' closedStratumBoundary s := by
   ext x
-  simp [hσ, ← Subtype.coe_lt_coe]
+  simp [hσ]
 
 end restrict
-
-/-- The product homeomorphism `prodHomeomorph h s₁ s₂` carries the boundary of the product of the
-closed strata, the pairs of which one point is on the boundary, onto the boundary of the closed
-stratum of the product. -/
-lemma boundary_prod_eq_preimage_prodHomeomorph {t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂)
-    (s₁ : D.strata t₁) (s₂ : D.strata t₂) :
-    closedStratumBoundary s₁ ×ˢ univ ∪ univ ×ˢ closedStratumBoundary s₂ =
-      D.prodHomeomorph h s₁ s₂ ⁻¹' closedStratumBoundary (FlowModule.strataProdMk h s₁ s₂) := by
-  rw [closedStratumBoundary, preimage_prodHomeomorph_Iio]
-  ext x
-  simp [← Subtype.coe_lt_coe]
 
 /-- The dimension of the top stratum `s` of the poset of the strata below `s` is `atlasDim s`. -/
 lemma atlasDim_top (s : D.strata t) :
     (⊤ : Iic s).val.val.atlasDim = s.val.atlasDim :=
   (rfl)
 
+end supporting
+
 /-! ### Implicit atlases on a diagram -/
+
+variable {Z : SemiSSet.{w}}
 
 open Classical in
 /-- An **implicit atlas on a flow category diagram** `D` [Pardon2016, Definition 7.2.4], with
@@ -295,7 +287,8 @@ structure ImplicitAtlas (D : FlowCategoryDiagram.{w, w, w} Z) (k : Type w) [Comm
   transported along the face map, is the atlas of `s.face h` relabelled along the inclusion of
   index sets. -/
   isoFace {t t' : Triple D.P} {k : ℕ} (h : t.IsFace k t') (s : D.strata t') :
-    ((strat t' s).transport (D.faceHomeomorph h s) (D.preimage_faceHomeomorph_Iio h s).symm).Iso
+    ((strat t' s).transport (D.faceHomeomorph h s)
+        (D.boundary_eq_preimage_faceHomeomorph h s)).Iso
       ((strat t ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩).relabel
         (Stratum.atlasIndex.faceInclusion Abar h s.val) (iUnion_footprint_faceInclusion h s))
   /-- For a product map and strata `s₁`, `s₂`, the regular footprints of the index sets over
@@ -310,7 +303,7 @@ structure ImplicitAtlas (D : FlowCategoryDiagram.{w, w, w} Z) (k : Type w) [Comm
   relabelled along the inclusion of index sets. -/
   isoProd {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (s₂ : D.strata t₂) :
     (((strat t₁ s₁).prod (strat t₂ s₂)).transport (D.prodHomeomorph h s₁ s₂)
-        (boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).Iso
+        (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).Iso
       ((strat t (FlowModule.strataProdMk h s₁ s₂)).relabel
         (Stratum.atlasIndex.prodInclusion Abar h s₁.val s₂.val)
         (iUnion_footprint_prodInclusion h s₁ s₂))
