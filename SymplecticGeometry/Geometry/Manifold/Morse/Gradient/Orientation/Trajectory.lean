@@ -131,7 +131,10 @@ comparison map read in Morse charts, for an adapted pseudo-gradient. The charact
 positive bases adapt the proof of
 `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_eq_orientation_iff`, and the
 reversal lemmas those of `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_neg_left`
-and `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_neg_right`. Here the sequences
+and `TauCeti.IsAdaptedPseudoGradient.trajectorySpaceOrientation_neg_right`. The proof of
+`SymplecticGeometry.IsMorseSmaleGradient.bijective_negGradientTrajectoryComparison` adapts that of
+`TauCeti.IsAdaptedPseudoGradient.bijective_trajectoryComparison`
+(`TauCeti.Geometry.Manifold.Morse.Boundary.Sign`). Here the sequences
 are those of the tangent spaces themselves, and the line of the flow is read through `-df_z`, as
 said above.
 
@@ -253,6 +256,27 @@ theorem snd_comp_negGradientTrajectoryComparison (p q z : M) :
         (Submodule.span ℝ
           (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype :=
   LinearMap.snd_comp_prod _ _
+
+variable (g) in
+/-- **The quotient component of the comparison map commutes with the flow.** Composing the map
+`v ↦ [v]` at the image of `z` under the time-`t` negative gradient flow with the derivative of the
+flow on the tangent spaces of `W^u(p)` (`unstableSetTangentEquiv`) gives the map `v ↦ [v]` at `z`
+followed by the derivative of the flow on the quotients by the tangent spaces of `W^s(q)`
+(`Flow.mfderivQuotientEquiv`). -/
+theorem mkQ_comp_subtype_unstableSet_comp_unstableSetTangentEquiv (t : ℝ) :
+    ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
+          (negGradientFlow g hf t z))).mkQ ∘ₗ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p) (negGradientFlow g hf t z))).subtype) ∘ₗ
+        (unstableSetTangentEquiv g hf p t z).toLinearMap =
+      (Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf)
+          one_ne_zero (Flow.isInvariant_stableSet _ q) t rfl).toLinearMap ∘ₗ
+        ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ ∘ₗ
+          (Submodule.span ℝ
+            (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) := by
+  refine LinearMap.ext fun v ↦ ?_
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+    Submodule.subtype_apply, Submodule.mkQ_apply, unstableSetTangentEquiv_apply]
+  exact (Flow.mfderivQuotientEquiv_mk _ _ _ t rfl _).symm
 
 /-- The comparison map is the pairing of its first component, `v ↦ -df_z v`, with the quotient
 map. -/
@@ -500,18 +524,8 @@ theorem orientation_map_unstableSetInterStableSetOrientation
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.coe_toLinearMap, Submodule.coe_inclusion, Flow.spanMTangentConeAtEquiv_apply,
       unstableSetTangentEquiv_apply, Submodule.coe_inclusion]
-  have h₂ : ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
-          (negGradientFlow g hf t z))).mkQ ∘ₗ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-          ((negGradientFlow g hf).unstableSet p) (negGradientFlow g hf t z))).subtype) ∘ₗ
-        eV.toLinearMap =
-      eW.toLinearMap ∘ₗ
-        ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ ∘ₗ
-          (Submodule.span ℝ
-            (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) := by
-    refine LinearMap.ext fun v ↦ ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
-      Submodule.subtype_apply, Submodule.mkQ_apply, eV, unstableSetTangentEquiv_apply]
-    exact (Flow.mfderivQuotientEquiv_mk _ _ _ t rfl _).symm
+  have h₂ :=
+    mkQ_comp_subtype_unstableSet_comp_unstableSetTangentEquiv (p := p) (q := q) (z := z) g hf t
   rw [eq_comm, unstableSetInterStableSetOrientation_def, Orientation.shortExactLeft_eq_iff,
     ← stableCoorientation_negGradientFlow g hf hq oq hz.2 t,
     ← orientation_map_unstableSetTangentEquiv_unstableSetOrientation g hf hp op hz.1 t,

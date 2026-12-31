@@ -53,8 +53,15 @@ zero space at a minimum `q`, and Weber's sign is the one for the positive orient
 
 ## Implementation notes
 
-Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.trajectorySign` is the analogous sign for an adapted
-pseudo-gradient, read in Morse charts and through `df`; it is not used here. The proof of
+The definition follows Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.trajectorySign`
+(`TauCeti.Geometry.Manifold.Morse.Boundary.Sign`), the sign for an adapted pseudo-gradient read in
+Morse charts and through `df`: the same `Orientation.linearMapSign` of a comparison map, with
+the line `ℝ` first in the product orientation of the target. Its basic lemmas follow Tau Ceti's:
+`weberSign_def`, `weberSign_of_bijective`, `weberSign_of_not_bijective`,
+`IsMorseSmaleGradient.weberSign_eq_one_or_eq_neg_one`, `weberSign_neg_left` and
+`weberSign_neg_right` those of `trajectorySign_def`, `trajectorySign_of_bijective`,
+`trajectorySign_of_not_bijective`, `trajectorySign_eq_one_or_eq_neg_one`,
+`trajectorySign_neg_left` and `trajectorySign_neg_right`. The proof of
 `SymplecticGeometry.weberSign_negGradientFlow` follows that of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.trajectorySign_flow`: the derivative of the flow carries the
 orientations at `z` to those at its image, and the two comparison maps then differ only in their
@@ -119,7 +126,32 @@ theorem weberSign_def
         (negGradientTrajectoryComparison g hf p q z) :=
   (rfl)
 
+open scoped Classical in
+/-- Where the comparison map is an isomorphism, Weber's sign is `1` if the isomorphism carries
+the orientation of the tangent space of `W^u(p)` to that of `ℝ × T_z M ⧸ T_z W^s(q)`, and `-1`
+otherwise. -/
+theorem weberSign_of_bijective
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (hL : Function.Bijective (negGradientTrajectoryComparison g hf p q z)) :
+    weberSign g hf hp hq op oq hpq hz =
+      if Orientation.map _ (LinearEquiv.ofBijective _ hL)
+          (Orientation.reindex ℝ _ (finCongr (hpq.trans (add_comm _ _)))
+            (unstableSetOrientation g hf hp op hz.1)) =
+        (Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+          (stableCoorientation g hf hq oq hz.2) (Module.finrank_self ℝ)
+          (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.2)
+      then 1 else -1 :=
+  Orientation.linearMapSign_of_bijective hL
+
+/-- Where the comparison map is not an isomorphism, Weber's sign is `0`. -/
+theorem weberSign_of_not_bijective
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (hL : ¬Function.Bijective (negGradientTrajectoryComparison g hf p q z)) :
+    weberSign g hf hp hq op oq hpq hz = 0 :=
+  Orientation.linearMapSign_of_not_bijective hL
+
 /-- **Reversing the orientation of `p` reverses Weber's sign.** -/
+@[simp]
 theorem weberSign_neg_left
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
     weberSign g hf hp hq (-op) oq hpq hz = -weberSign g hf hp hq op oq hpq hz := by
@@ -128,6 +160,7 @@ theorem weberSign_neg_left
       rw [Fintype.card_fin, finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.2])]
 
 /-- **Reversing the orientation of `q` reverses Weber's sign.** -/
+@[simp]
 theorem weberSign_neg_right
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
     weberSign g hf hp hq op (-oq) hpq hz = -weberSign g hf hp hq op oq hpq hz := by
@@ -154,14 +187,8 @@ theorem weberSign_negGradientFlow
     negGradientTrajectoryComparison g hf p q (negGradientFlow g hf t z)) ∘ₗ eV.toLinearMap
   -- The comparison map at the image of `z`, read through the derivative of the flow, keeps the
   -- second component of the comparison map at `z`.
-  have h₂ : ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
-          (negGradientFlow g hf t z))).mkQ ∘ₗ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-          ((negGradientFlow g hf).unstableSet p) (negGradientFlow g hf t z))).subtype) ∘ₗ
-        eV.toLinearMap = eW.toLinearMap ∘ₗ n := by
-    refine LinearMap.ext fun v ↦ ?_
-    simp only [n, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
-      Submodule.subtype_apply, Submodule.mkQ_apply, eV, unstableSetTangentEquiv_apply]
-    exact (Flow.mfderivQuotientEquiv_mk _ _ _ t rfl _).symm
+  have h₂ : _ = eW.toLinearMap ∘ₗ n :=
+    mkQ_comp_subtype_unstableSet_comp_unstableSetTangentEquiv (p := p) (q := q) (z := z) g hf t
   have hL (v : Submodule.span ℝ
       (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
       negGradientTrajectoryComparison g hf p q (negGradientFlow g hf t z) (eV v) =
