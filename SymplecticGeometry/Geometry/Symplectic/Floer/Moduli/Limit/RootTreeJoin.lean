@@ -106,7 +106,8 @@ namespace Trajectory
 /-- **The given trees of the root components at a point that does not bubble, joined, with the
 source of every level.** Let `v a k`, for `a` in a finite type `s`, be distinct components of `x k`
 without parent, all attached to the cylinder `j k`, at points with coordinates
-`(τ k + (y a k).1, (y a k).2)`, for points `y a k ∈ ℝ × ℝ` that tend to `(s₀, t₁)`. Read `v a k`
+`(τ k + (y a k).1, (y a k).2)`, for points `y a k ∈ ℝ × ℝ` that tend to `(s₀, t₁)`
+(`TrajectoryDomain.IsAttachmentLift`). Read `v a k`
 through `g a k`, which takes `∞` to the node of `v a k` toward the cylinder, with a limit `L a`
 that does not bubble at `∞`. Let the shifted cylinders
 `(s, t) ↦ (x k).cylinderMap (j k) (τ k + s, t)` converge to `w` off the translates `Z + (0, m)`
@@ -142,10 +143,8 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
     (hg : ∀ a k, g a k ∞ = (flagPoint (x k).domain.data ((x k).domain.parentDart (v a k))).2)
     (hv : ∀ k, Injective (v · k)) (hroot : ∀ a k, (x k).domain.parent (v a k) = none)
     {j : ∀ k, Fin ((x k).domain.length + 1)} (hj : ∀ a k, (x k).domain.attachedIndex (v a k) = j k)
-    {τ : ℕ → ℝ} {y : s → ℕ → ℝ × ℝ}
-    (hy : ∀ a k, cylinderCoord ((x k).domain.attachmentPoint (v a k)) =
-      (τ k + (y a k).1, ((y a k).2 : AddCircle (1 : ℝ))))
-    {s₀ t₁ : ℝ} (hlim : ∀ a, Tendsto (y a) atTop (𝓝 (s₀, t₁)))
+    {τ : ℕ → ℝ} {y : s → ℕ → ℝ × ℝ} {s₀ t₁ : ℝ}
+    (hy : ∀ a, TrajectoryDomain.IsAttachmentLift (fun k ↦ (x k).domain) (v a) τ (s₀, t₁) (y a))
     (he : Continuous e) (he_inj : Injective e) {Z : Finset (ℝ × ℝ)} {w : ℝ × ℝ → M}
     (hw : TendstoLocallyUniformlyOn
       (fun k ↦ e ∘ fun y : ℝ × ℝ ↦ (x k).cylinderMap (j k) (τ k + y.1, y.2)) (e ∘ w) atTop
@@ -166,11 +165,12 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
   -- The shifted attachment coordinates converge to `(s₀, t₁)`.
   have hs₀ (a : s) : Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 -
       τ k) atTop (𝓝 s₀) := by
-    simpa only [hy, add_sub_cancel_left] using (hlim a).fst_nhds
+    simpa only [(hy a).cylinderCoord_eq, add_sub_cancel_left] using (hy a).tendsto.fst_nhds
   have ht₀ (a : s) : Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2)
       atTop (𝓝 (t₁ : AddCircle (1 : ℝ))) := by
-    refine (((AddCircle.continuous_mk' 1).tendsto t₁).comp (hlim a).snd_nhds).congr fun k ↦ ?_
-    rw [comp_apply, QuotientAddGroup.mk'_apply, hy]
+    refine (((AddCircle.continuous_mk' 1).tendsto t₁).comp (hy a).tendsto.snd_nhds).congr
+      fun k ↦ ?_
+    rw [comp_apply, QuotientAddGroup.mk'_apply, (hy a).cylinderCoord_eq]
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
     (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he he_inj
@@ -185,12 +185,12 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
   have hinj (k : ℕ) : Injective fun a : {a // P a} ↦ y a k :=
     (x k).domain.injective_of_cylinderCoord_attachmentPoint_eq
       (a := fun a : {a // P a} ↦ v a k) ((hv k).comp Subtype.val_injective) (fun a ↦ hroot a k)
-      (fun a ↦ hj a k) fun a ↦ hy a k
+      (fun a ↦ hj a k) fun a ↦ (hy a).cylinderCoord_eq k
   -- A single tree is pinned at `(s₀, t₁)`; several trees replace the leaves of the tree of
   -- rescaled differences of their points, whose other levels are constant levels.
   obtain ⟨φ, hφ, R, U, ιS, hR, hsame, hlev, hfull, -, hcov⟩ :=
     BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding (.of_forall hinj)
-      (fun a ↦ hlim a) (s₀, t₁) hVm
+      (fun a ↦ (hy a).tendsto) (s₀, t₁) hVm
   refine ⟨φ, hφ, R, U, ιS, hR, fun X ↦ ?_, hsame.trans hSW, hfull, fun X ↦ ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is a sphere of a component or constant.
     rcases hlev X with ⟨a, i, h⟩ | h <;> rw [h]
@@ -220,10 +220,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
     (hg : ∀ a k, g a k ∞ = (flagPoint (x k).domain.data ((x k).domain.parentDart (v a k))).2)
     (hv : ∀ k, Injective (v · k)) (hroot : ∀ a k, (x k).domain.parent (v a k) = none)
     {j : ∀ k, Fin ((x k).domain.length + 1)} (hj : ∀ a k, (x k).domain.attachedIndex (v a k) = j k)
-    {τ : ℕ → ℝ} {y : s → ℕ → ℝ × ℝ}
-    (hy : ∀ a k, cylinderCoord ((x k).domain.attachmentPoint (v a k)) =
-      (τ k + (y a k).1, ((y a k).2 : AddCircle (1 : ℝ))))
-    {s₀ t₁ : ℝ} (hlim : ∀ a, Tendsto (y a) atTop (𝓝 (s₀, t₁)))
+    {τ : ℕ → ℝ} {y : s → ℕ → ℝ × ℝ} {s₀ t₁ : ℝ}
+    (hy : ∀ a, TrajectoryDomain.IsAttachmentLift (fun k ↦ (x k).domain) (v a) τ (s₀, t₁) (y a))
     (he : Continuous e) (he_inj : Injective e) {Z : Finset (ℝ × ℝ)} {w : ℝ × ℝ → M}
     (hw : TendstoLocallyUniformlyOn
       (fun k ↦ e ∘ fun y : ℝ × ℝ ↦ (x k).cylinderMap (j k) (τ k + y.1, y.2)) (e ∘ w) atTop
@@ -251,8 +249,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
       (v := fun a k ↦ v a (Ψ k)) (g := fun a k ↦ g a (Ψ k)) (fun a ↦ (L a).compStrictMono hΨ)
       (fun a ↦ by simpa using hL a) (fun a k ↦ hg a (Ψ k)) (fun k ↦ hv (Ψ k))
       (fun a k ↦ hroot a (Ψ k)) (j := fun k ↦ j (Ψ k)) (fun a k ↦ hj a (Ψ k))
-      (τ := fun k ↦ τ (Ψ k)) (y := fun a k ↦ y a (Ψ k)) (fun a k ↦ hy a (Ψ k))
-      (fun a ↦ (hlim a).comp hΨ') he he_inj (hw.comp_tendsto hΨ') hZ hQ hP
+      (τ := fun k ↦ τ (Ψ k)) (y := fun a k ↦ y a (Ψ k)) (fun a ↦ (hy a).comp_strictMono hΨ) he
+      he_inj (hw.comp_tendsto hΨ') hZ hQ hP
       (fun a ↦ ⟨by simpa only [SphereBubbleTreeLimit.compStrictMono_w₀] using (hS a).1,
         (hS a).2.1, (hS a).2.2.1⟩) hS0
   refine ⟨φ, hφ, fun z hz₁ hz₂ ↦ ?_⟩
