@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.OverlapSl
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationBoundary
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ExtensionByZero
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelBoundaryEquivariant
 public import SymplecticGeometry.Topology.Sheaves.Pullback.ExtensionByZero
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.ExtensionByZero
 public import SymplecticGeometry.Topology.Sheaves.Restrict.ExtensionByZero
@@ -48,6 +49,13 @@ inclusion, and `φ = regZeroSetOverlapFootprint h : L → W` for the footprint m
   (`regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit`) and its value on stalks
   (`stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSliceRelBoundaryIso_apply`)
   are the twisted pullback of `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf`.
+* `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetOverlapSliceRelBoundaryIso_hom`: this
+  isomorphism is `Γ_J`-equivariant, from the twisted pullback of
+  `SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure` to the structure
+  `SymplecticGeometry.EquivariantStructure.extendByZeroRestrict` on `j_! j^* 𝓞_IJ`. Its composite
+  with the counit of `L°`, an equivariant monomorphism, is the twisted pullback of an equivariant
+  morphism (`SymplecticGeometry.isHom_orientationRelBoundarySheafToOrientationSheaf`), so it is
+  equivariant by `SymplecticGeometry.EquivariantStructure.IsHom.of_comp_of_mono`.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceVirtualRelBoundaryIso k h`: the
   isomorphism from the sheaf on `W` of `Γ_J`-invariant sections of `φ_* (j_! j^* 𝓞_IJ)`, for the
   extension by zero from `L°` with the equivariant structure
@@ -366,6 +374,41 @@ theorem mapsTo_restrictAction_regZeroSetOverlapInteriorOpens {I J : Finset A} (h
       (𝒜.regZeroSetOverlapInteriorOpens I J : Set _) (𝒜.regZeroSetOverlapInteriorOpens I J) := by
   rw [← 𝒜.map_regZeroSetOverlapFootprint_baseInteriorOpens h]
   exact mapsTo_map_obj_of_apply_eq _ (𝒜.regZeroSetOverlapFootprint_restrictAction h) _ g
+
+/-- **The isomorphism `regZeroSetOverlapSliceRelBoundaryIso` is `Γ_J`-equivariant**, for `I ⊆ J`
+with `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. On its source
+`Hom(k ⊗ o(E_I), c^* o_(Y_IJ rel ∂Y_IJ))`, `Γ_J` acts by the structure
+`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure` of the relative orientation
+sheaf of `Y_IJ`, for the action of `Γ_J` on `Y_IJ` restricted from `X_J^reg`, pulled back along
+`c = regZeroSetOverlapSliceMap h` and twisted by `k ⊗ o(E_I)` with `Γ_J` acting through
+`Γ_J → Γ_I`, as in `regZeroSetOverlapSliceOrientationEquivariantStructure`. On its target
+`j_! j^* 𝓞_IJ`, it acts by the structure
+`SymplecticGeometry.EquivariantStructure.extendByZeroRestrict` induced from that of `𝓞_IJ`. -/
+theorem isHom_regZeroSetOverlapSliceRelBoundaryIso_hom {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    IsHom
+      (((orientationRelBoundarySheafEquivariantStructure k (𝒜.regLocusSlice h) hf
+          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+            (𝒜.mapsTo_regLocusAct_regLocusSlice h))).pullback
+          (𝒜.regZeroSetOverlapSliceMap h) (𝒜.regZeroSetOverlapSliceMap_restrictAction h)).twist
+        (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+          (Finset.restrict₂MonoidHom Γ h)))
+      ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).extendByZeroRestrict
+        (𝒜.regZeroSetOverlapInteriorOpens I J)
+        (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h))
+      (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom := by
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  -- the isomorphism followed by the counit, an equivariant monomorphism, is the twisted pullback
+  -- of the equivariant morphism from the relative orientation sheaf to the orientation sheaf
+  refine IsHom.of_comp_of_mono ?_ (isHom_extendByZeroRestrict_counit _ _ _)
+  rw [𝒜.regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit k h hf,
+    regZeroSetOverlapSliceOrientationEquivariantStructure_def]
+  exact ((isHom_orientationRelBoundarySheafToOrientationSheaf k _ hf _).comp
+    (isHom_eqToHom_orientationSheafEquivariantStructure k _ _ rfl
+      (by rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf]) _)).pullback _ _ |>.twist _
 
 /-- **The extension by zero of `𝓞_IJ` from `L°` as the virtual orientation sheaf relative to the
 boundary on `V_I ∩ V_J`**, for `I ⊆ J`. With `W = V_I ⊓ V_J` the open

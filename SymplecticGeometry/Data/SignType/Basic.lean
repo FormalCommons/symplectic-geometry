@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Basic.Sign.Basic
+import TauCeti.Algebra.Ring.Parity
 
 /-!
 # The sign of an element known up to a power of `-1`
@@ -34,7 +35,7 @@ theorem sign_eq_neg_one_pow_of_pos (h : 0 < (-1) ^ n * d) : SignType.sign d = (-
   have h1 : (-1 : SignType) ^ n * SignType.sign d = 1 := by
     simpa [sign_mul, sign_pow] using sign_pos h
   calc SignType.sign d = ((-1 : SignType) ^ n * (-1) ^ n) * SignType.sign d := by
-        rw [← mul_pow, neg_one_mul, neg_neg, one_pow, one_mul]
+        rw [TauCeti.neg_one_pow_mul_neg_one_pow, one_mul]
     _ = (-1) ^ n := by rw [mul_assoc, h1, mul_one]
 
 /-- In a linearly ordered ring, if `(-1) ^ n * d` is positive, then the sign of `d`, cast into a

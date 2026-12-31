@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.LocalHomology
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Cross.Section
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The boundary-slice map at a point of `∂C`, through a boundary class
@@ -236,7 +237,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
       singularHomologyMap_ofSubsetInnerPairMap_zeroSliceProdChartCrossBoundary_tmul k h he
         hr.le hK hDK hpq hq hpq' a α γ hγ
     have hβ := congrArg (((-1 : ℤ) ^ p) • ·) hsign
-    simp only [smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul] at hβ
+    rw [TauCeti.neg_one_pow_smul_neg_one_pow_smul] at hβ
     rw [← map_zsmul] at hβ
     have hG := orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset k T hf hn (t u)
       (subset_union_left (s := K'ᶜ) (t := (f.halfSpaceModelWithCorners hf).boundary T))
