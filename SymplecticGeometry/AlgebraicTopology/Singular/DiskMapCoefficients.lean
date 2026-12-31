@@ -114,11 +114,12 @@ theorem singularHomologyDiskBoundaryPairIso_hom_restrictScalars_naturality (m : 
     SSetPair.restrictScalarsHomologyMap f g (TopPair.toSSetPair.obj (diskBoundaryPair.{w} m)) m ≫
         (ModuleCat.restrictScalars f).map (singularHomologyDiskBoundaryPairIso N m).hom =
       (singularHomologyDiskBoundaryPairIso M m).hom ≫ g := by
-  rw [SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
-    Category.assoc, ← TopPair.singularHomologyMapCoefficientsIso_def,
-    ← singularHomologyDiskBoundaryPairIso_hom_functor_naturality, Iso.inv_hom_id_assoc,
-    ← singularHomologyDiskBoundaryPairIso_hom_coefficient_naturality,
-    TopPair.singularHomologyCoefficientMap_def]
+  refine SSetPair.restrictScalarsHomologyMap_comp_map_eq_of_naturality f g
+    (e' := (singularHomologyDiskBoundaryPairIso ((ModuleCat.restrictScalars f).obj N) m).hom) ?_ ?_
+  · rw [← TopPair.singularHomologyMapCoefficientsIso_def]
+    exact singularHomologyDiskBoundaryPairIso_hom_functor_naturality _ N m
+  · rw [← TopPair.singularHomologyCoefficientMap_def]
+    exact singularHomologyDiskBoundaryPairIso_hom_coefficient_naturality g m
 
 end RestrictScalars
 

@@ -39,6 +39,9 @@ modules and of the simplicial sets.
   writes it as the coefficient map of `g` followed by `SSet.homologyMapCoefficientsIso`.
   `SSet.restrictScalarsHomologyMap_naturality` says that it commutes with the maps induced on
   homology by maps of simplicial sets.
+  `SSet.restrictScalarsHomologyMap_comp_map_eq_of_naturality`: maps `Hₙ(X; -) ⟶ -` to the
+  coefficients, at `M`, `N` and `f^* N`, that commute with the map induced by `g` and with
+  `SSet.homologyMapCoefficientsIso` also commute with the change of coefficients along `g`.
 * `SSet.restrictScalarsChainIso f e X`: for an isomorphism `e : M ≅ f^* N`, the isomorphism
   `C(X; M) ≅ f^* C(X; N)` whose forward map is `SSet.restrictScalarsChainMap f e.hom X`, with
   `SSet.ιChainComplex_restrictScalarsChainIso_hom_f` and
@@ -225,6 +228,25 @@ theorem restrictScalarsHomologyMap_naturality {X Y : SSet.{u}} (h : X ⟶ Y) (n 
     restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
     Category.assoc, homologyMap_coefficient_naturality_assoc,
     homologyMapCoefficientsIso_inv_naturality]
+
+/-- **A change of rings from the two naturalities of a map to the coefficients.** Let
+`eM : Hₙ(X; M) ⟶ M`, `eN : Hₙ(X; N) ⟶ N` and `e' : Hₙ(X; f^* N) ⟶ f^* N` be maps such that
+`e'` composed after `SSet.homologyMapCoefficientsIso` for the restriction of scalars along `f` is
+the restriction of scalars of `eN`, and such that the map `Hₙ(X; M) ⟶ Hₙ(X; f^* N)` induced by
+`g` followed by `e'` is `eM` followed by `g`. Then the change of coefficients
+`Hₙ(X; M) ⟶ f^* Hₙ(X; N)` along `g`, followed by the restriction of scalars of `eN`, is `eM`
+followed by `g`. -/
+theorem restrictScalarsHomologyMap_comp_map_eq_of_naturality {X : SSet.{u}} {n : ℕ}
+    {eM : X.homology M n ⟶ M} {eN : X.homology N n ⟶ N}
+    {e' : X.homology ((ModuleCat.restrictScalars f).obj N) n ⟶
+      (ModuleCat.restrictScalars f).obj N}
+    (hF : (homologyMapCoefficientsIso (ModuleCat.restrictScalars f) N X n).hom ≫ e' =
+      (ModuleCat.restrictScalars f).map eN)
+    (hg : HomologicalComplex.homologyMap (((chainComplexFunctor _).map g).app X) n ≫ e' =
+      eM ≫ g) :
+    restrictScalarsHomologyMap f g X n ≫ (ModuleCat.restrictScalars f).map eN = eM ≫ g := by
+  rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    Category.assoc, ← hF, Iso.inv_hom_id_assoc, hg]
 
 section Iso
 
