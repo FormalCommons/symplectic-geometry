@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.InteriorUnion
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Interior.Union
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.OnePoint
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 
