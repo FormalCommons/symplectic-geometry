@@ -2573,16 +2573,25 @@ of the file is the error estimate,
 `nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`. On the compact pieces
 the moved flow lines tend to those of `x` as `c → 0`
 (`SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_sub` and its `add`
-version). The motion adds a term only on the annuli
-`ρ ≤ |z - a_f| ≤ 2 ρ`, which are fixed, lie off the necks for small `τ`,
-and on which the weights are bounded: there the motion and its inverse
-differ from the identity in `C¹` by at most a constant fixed by `x` and
-`χ` times `max_f |a'_f - a_f|`, so the new term, with the domain data
-read at the moved point, is at most such a constant times
-`max_f |a'_f - a_f| (1 + |d(x.u)|)`. On
-the discs of radius `ρ` the motion is a translation, hence holomorphic,
-and near the breaking punctures it is the identity, so it adds nothing
-there. The linearization `D_g` below is taken at fixed `g`, and the
+version). The motion changes the error in two ways. On the annuli
+`ρ ≤ |z - a_f| ≤ 2 ρ`, fixed in the coordinate of each component, the
+motion and its inverse differ from the identity in `C¹` by at most a
+constant fixed by `x` and `χ` times `max_f |a'_f - a_f|`, so the new
+term, with the domain data read at the moved point, is pointwise at
+most such a constant times `max_f |a'_f - a_f| (1 + |d(x.u)|)` in the
+original metric of that component. On the discs of radius `ρ` the
+motion is a translation, hence holomorphic, so the `∂̄_J` part gains no
+derivative term; but `J`, the Hamiltonian term and the thickening terms
+of `cylinderOperatorOfTerms` are read at the translated point, which
+adds a term of order zero, pointwise at most such a constant times
+`max_f |a'_f - a_f|`. Near the breaking punctures the motion is the
+identity. These pointwise bounds make the error small only in a norm
+that keeps each old compact core at its own scale, the cores of bubbles
+absorbed into a cylinder among them: in the plain norm of the glued
+coordinate, the term of a flag moved on a sphere plumbed with parameter
+`τ` need not tend to `0` (#31966). So the norm of this estimate on the
+bubble necks and on absorbed bubbles is to be chosen before it is
+stated, as #31966 asks. The linearization `D_g` below is taken at fixed `g`, and the
 motion is the identity at `g.y = 0`, so the block form of `D_g` at
 `g = 0` does not see it.
 
