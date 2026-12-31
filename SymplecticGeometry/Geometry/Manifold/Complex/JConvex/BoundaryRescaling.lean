@@ -8,12 +8,12 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Smoothing
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Topology.Order.Compact
@@ -129,10 +129,9 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
   set X := dCLiouvilleField φ
   have hXc {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) {x : M} (hx : x ∈ U) :
       ContinuousAt (fun y ↦ mvfderiv 𝓘(ℝ, E) f y (X y)) x :=
-    ContMDiffAt.continuousAt_mvfderiv_apply (g := id) (hf x)
-      ((contMDiffAt_dCLiouvilleField
+    ((hf x).mvfderiv (m := 0) ((contMDiffAt_dCLiouvilleField
         (isInvertible_flat_mextDerivₗ_covectorComplexStructure (hφ x hx))).of_le (by simp))
-      (by simp)
+      (by simp)).continuousAt
   -- The open set `O` of the points of `U` at which the collar's conditions hold.
   set O : Set M := {x | x ∈ U ∧ IsManifoldStrictlyPlurisubharmonicAt E φ₂ x ∧
     0 < 1 + C * F x ∧ 0 < mvfderiv 𝓘(ℝ, E) φ₂ x (X x) ∧ 0 < mvfderiv 𝓘(ℝ, E) φ x (X x)}
