@@ -8,6 +8,8 @@ module
 public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Normed.Ring.Lemmas
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
@@ -40,7 +42,12 @@ coordinates taken through a `2 × 2` matrix `A`, as `A *ᵥ v`:
 * for invertible `A` and `p ≠ 0`, with `a = adjugate (A * !![1, σ; 0, 1]) *ᵥ p`, the point of
   `p` lies in the closed disc of radius `ρ` about `A • σ` exactly when `‖a 0‖ ≤ ρ * ‖a 1‖`
   (`Matrix.exists_norm_sub_le_det_eq_zero_iff`), and in the open disc exactly when
-  `‖a 0‖ < ρ * ‖a 1‖` (`Matrix.exists_norm_sub_lt_det_eq_zero_iff`).
+  `‖a 0‖ < ρ * ‖a 1‖` (`Matrix.exists_norm_sub_lt_det_eq_zero_iff`);
+* a matrix `N` close to a nonzero multiple of the identity sends a closed disc of radius `ρ`
+  into the open disc of a radius `ρ' > ρ` (`Matrix.norm_mulVec_lt_of_norm_le`); so for `A` near
+  an invertible `A₀`, a nonzero vector whose coordinates under `A` lie in the closed disc of
+  radius `ρ` has coordinates under `A₀` in the open disc of radius `ρ'`
+  (`Matrix.eventually_norm_mulVec_lt_of_norm_le`).
 -/
 
 public section
@@ -221,5 +228,65 @@ theorem Matrix.exists_norm_sub_lt_det_eq_zero_iff {K : Type*} [NormedField K]
       simp only [h1, norm_zero, mul_zero] at h
       exact (norm_nonneg _).not_gt h
     exact ⟨_, by rwa [add_sub_cancel_left, norm_div, div_lt_iff₀ (norm_pos_iff.2 h1)], h1, rfl⟩
+
+/-- **A matrix near a multiple of the identity sends a closed disc into a larger open disc.**
+If the entries of a `2 × 2` matrix `N` satisfy
+`‖N 0 0‖ * ρ + ‖N 0 1‖ < ρ' * (‖N 1 1‖ - ‖N 1 0‖ * ρ)` with `0 ≤ ρ'`, then `N` sends each vector
+`X` with `X 1 ≠ 0` in the closed disc of radius `ρ`, `‖X 0‖ ≤ ρ * ‖X 1‖`, into the open disc of
+radius `ρ'`. -/
+theorem Matrix.norm_mulVec_lt_of_norm_le {K : Type*} [NormedDivisionRing K]
+    {N : Matrix (Fin 2) (Fin 2) K} {X : Fin 2 → K} {ρ ρ' : ℝ} (hρ' : 0 ≤ ρ')
+    (hN : ‖N 0 0‖ * ρ + ‖N 0 1‖ < ρ' * (‖N 1 1‖ - ‖N 1 0‖ * ρ))
+    (hX : ‖X 0‖ ≤ ρ * ‖X 1‖) (hX1 : X 1 ≠ 0) :
+    ‖(N *ᵥ X) 0‖ < ρ' * ‖(N *ᵥ X) 1‖ := by
+  have hX1 := norm_pos_iff.2 hX1
+  -- The entry bounds are those above, for `N` with its rows swapped.
+  have h0 : ‖(N *ᵥ X) 0‖ ≤ ‖N 0 0‖ * ‖X 0‖ + ‖N 0 1‖ * ‖X 1‖ :=
+    (N.submatrix (Equiv.swap 0 1) id).norm_mulVec_one_le X
+  have h1 : ‖N 1 1‖ * ‖X 1‖ - ‖N 1 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 1‖ :=
+    (N.submatrix (Equiv.swap 0 1) id).norm_mul_sub_norm_mul_le_norm_mulVec_zero X
+  nlinarith [mul_le_mul_of_nonneg_left hX (norm_nonneg (N 0 0)),
+    mul_le_mul_of_nonneg_left hX (norm_nonneg (N 1 0)), mul_lt_mul_of_pos_right hN hX1,
+    mul_le_mul_of_nonneg_left h1 hρ']
+
+open Filter Topology Matrix in
+/-- **A closed disc in nearby coordinates lies in a larger open disc.** Let `A₀` be an
+invertible `2 × 2` matrix and `0 ≤ ρ < ρ'`. For every matrix `A` near `A₀` and every nonzero
+vector `v`, if the coordinates `A *ᵥ v` lie in the closed disc of radius `ρ`, then the
+coordinates `A₀ *ᵥ v` lie in the open disc of radius `ρ'`. -/
+theorem Matrix.eventually_norm_mulVec_lt_of_norm_le {K : Type*} [NormedField K]
+    {A₀ : Matrix (Fin 2) (Fin 2) K} (hA₀ : A₀.det ≠ 0) {ρ ρ' : ℝ} (hρ : 0 ≤ ρ) (hρρ' : ρ < ρ') :
+    ∀ᶠ A in 𝓝 A₀, ∀ v : Fin 2 → K, v ≠ 0 → ‖(A *ᵥ v) 0‖ ≤ ρ * ‖(A *ᵥ v) 1‖ →
+      ‖(A₀ *ᵥ v) 0‖ < ρ' * ‖(A₀ *ᵥ v) 1‖ := by
+  -- `N = A₀ * adjugate A` carries the coordinates under `A` to `det A` times those under `A₀`,
+  -- and `A₀ * adjugate A₀ = det A₀ • 1`.
+  have hN : Continuous fun A : Matrix (Fin 2) (Fin 2) K ↦ A₀ * A.adjugate :=
+    continuous_const.mul continuous_id.matrix_adjugate
+  have hg : Continuous fun A : Matrix (Fin 2) (Fin 2) K ↦
+      ‖(A₀ * A.adjugate) 0 0‖ * ρ + ‖(A₀ * A.adjugate) 0 1‖ -
+        ρ' * (‖(A₀ * A.adjugate) 1 1‖ - ‖(A₀ * A.adjugate) 1 0‖ * ρ) := by
+    have := fun i j ↦ (hN.matrix_elem i j).norm
+    fun_prop
+  have hg₀ : ‖(A₀ * A₀.adjugate) 0 0‖ * ρ + ‖(A₀ * A₀.adjugate) 0 1‖ -
+      ρ' * (‖(A₀ * A₀.adjugate) 1 1‖ - ‖(A₀ * A₀.adjugate) 1 0‖ * ρ) < 0 := by
+    have := norm_pos_iff.2 hA₀
+    simp only [mul_adjugate, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
+      one_apply_ne (show (0 : Fin 2) ≠ 1 by decide), one_apply_ne (show (1 : Fin 2) ≠ 0 by decide),
+      mul_zero, norm_zero]
+    nlinarith
+  filter_upwards [(hg.tendsto A₀).eventually_lt_const hg₀,
+    (continuous_id.matrix_det.tendsto A₀).eventually_ne hA₀] with A hA hdet v hv hle
+  set X := A *ᵥ v
+  have hX : X ≠ 0 := fun hX ↦ hdet (exists_mulVec_eq_zero_iff.1 ⟨v, hv, hX⟩)
+  have hX1 : X 1 ≠ 0 := fun h1 ↦ hX <| by
+    have h0 : X 0 = 0 := by simpa [h1] using hle
+    ext i
+    fin_cases i <;> assumption
+  have key := norm_mulVec_lt_of_norm_le (hρ.trans hρρ'.le) (by linarith) hle hX1
+  have hNX : (A₀ * A.adjugate) *ᵥ X = A.det • (A₀ *ᵥ v) := by
+    rw [mulVec_mulVec, mul_assoc, adjugate_mul, mul_smul_comm, mul_one, smul_mulVec]
+  rw [hNX, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, norm_mul, norm_mul,
+    mul_left_comm] at key
+  exact lt_of_mul_lt_mul_left key (norm_nonneg _)
 
 end

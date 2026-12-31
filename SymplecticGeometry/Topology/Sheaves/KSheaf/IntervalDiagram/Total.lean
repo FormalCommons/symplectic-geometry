@@ -48,7 +48,9 @@ continuous map.
   (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
   maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`). These are
-  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`.
+  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`. A degree bound on the values
+  of a diagram holds for the pushed-forward diagram
+  (`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`).
 * **The pullback.** For a continuous map `f : Y ⟶ X`, the flag total of the diagram pulled back
   along `f` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the pullback of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPullbackIso`, whose components are identities. It is
@@ -356,6 +358,21 @@ theorem intervalDiagramTotalDesc_pushforward (K : (Compacts Y)ᵒᵖ) {T : Cocha
     intervalDiagramTotalDesc (D ⋙ pushforward f pf) N K g hg =
       intervalDiagramTotalDesc D N (op (Compacts.properPreimage pf K.unop)) g hg :=
   intervalDiagramTotalDesc_precomp _ D N K g hg
+
+/-- A degree bound on the values of a diagram `D` of K-presheaves of cochain complexes on `X`
+holds for the values of `D` pushed forward along a proper map `f : X ⟶ Y`: the value of
+`D ⋙ pushforward f pf` at `I` on a compact set `K` of `Y` is that of `D` on `f⁻¹(K)`. -/
+-- The spaces are `TopCat.of` of types, not variables of `TopCat`: instance search indexes
+-- `Compacts (TopCat.of Y')` with `Y'` a wildcard, which matches a concrete target such as `X/S¹`,
+-- whereas the carrier of a variable of `TopCat` is not matched by the unfolded carrier of
+-- `TopCat.of _`.
+instance isStrictlyLE_pushforward_obj_obj {X' Y' : Type w} [TopologicalSpace X']
+    [TopologicalSpace Y'] {J : Type*} [Category J] {C' : Type*} [Category C']
+    [HasZeroMorphisms C'] (D : J ⥤ KPresheaf (CochainComplex C' ℤ) (TopCat.of X'))
+    (f : TopCat.of X' ⟶ TopCat.of Y') (pf : IsProperMap f) (N : ℤ)
+    [∀ I K, ((D.obj I).obj K).IsStrictlyLE N] (I : J) (K : (Compacts (TopCat.of Y'))ᵒᵖ) :
+    (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N :=
+  inferInstanceAs (((D.obj I).obj _).IsStrictlyLE N)
 
 end Pushforward
 

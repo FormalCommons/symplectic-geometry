@@ -156,6 +156,21 @@ def neckMeasure (L : ℝ) : Measure (ℝ × ℝ) :=
 theorem neckMeasure_def (L : ℝ) : neckMeasure L = volume.restrict (Icc 0 L ×ˢ Icc 0 1) :=
   (rfl)
 
+/-- The neck measure is the product of Lebesgue measure on `[0, L]` and on `[0, 1]`. -/
+theorem neckMeasure_eq_prod (L : ℝ) :
+    neckMeasure L = (volume.restrict (Icc 0 L)).prod (volume.restrict (Icc (0 : ℝ) 1)) := by
+  rw [neckMeasure_def, Measure.volume_eq_prod, Measure.prod_restrict]
+
+/-- The `Lʳ` norm on the neck of a function of `s` alone is its `Lʳ` norm on `[0, L]`, since the
+circle has length one. -/
+theorem eLpNorm_comp_fst_neckMeasure {F : Type*} [NormedAddCommGroup F] {L : ℝ} {g : ℝ → F}
+    (hg : AEStronglyMeasurable g (volume.restrict (Icc 0 L))) (r : ℝ≥0∞) :
+    eLpNorm (fun z : ℝ × ℝ ↦ g z.1) r (neckMeasure L) =
+      eLpNorm g r (volume.restrict (Icc 0 L)) := by
+  have : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
+  rw [neckMeasure_eq_prod]
+  exact eLpNorm_comp_measurePreserving hg measurePreserving_fst
+
 /-- The weight `e^{δ min (s, L - s)}` on the neck `[0, L] × S¹`, largest at the middle circle
 `s = L / 2`. -/
 def neckWeight (δ L s : ℝ) : ℝ :=
@@ -166,6 +181,12 @@ theorem neckWeight_def (δ L s : ℝ) : neckWeight δ L s = Real.exp (δ * min s
 
 theorem neckWeight_pos (δ L s : ℝ) : 0 < neckWeight δ L s :=
   Real.exp_pos _
+
+/-- The neck weight is continuous in `s`. -/
+@[continuity, fun_prop]
+theorem continuous_neckWeight (δ L : ℝ) : Continuous (neckWeight δ L) := by
+  simp only [funext (neckWeight_def δ L)]
+  fun_prop
 
 /-- The weight is symmetric about the middle circle. -/
 theorem neckWeight_sub (δ L s : ℝ) : neckWeight δ L (L - s) = neckWeight δ L s := by
