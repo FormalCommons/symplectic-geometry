@@ -708,9 +708,10 @@ stalk map at `(TopCat.isoOfHomeo φ).hom y` of the pushforward of `S` along
 `(TopCat.isoOfHomeo φ).hom` followed by
 `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` is the comparison map
 `TopCat.Presheaf.stalkPushforward` from the stalk of the pushforward of `G` at that point to that
-of `G` at `y`, followed by the stalk map of `S` at `y`, the stalk isomorphism
-`orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` at `y` and the identification of
-the stalks of `h.orientationSheaf k` at `φ y` and at `(TopCat.isoOfHomeo φ).hom y`. -/
+of `G` at `y`, followed by the stalk map of `S` at `y` and the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` at `y`. The stalks of
+`h.orientationSheaf k` at `φ y` and at `(TopCat.isoOfHomeo φ).hom y` agree by unfolding, so no
+identification between them is needed. -/
 theorem stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
     (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
     {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y')} (S : G ⟶ h'.orientationSheaf k) (y : Y') :
@@ -722,10 +723,9 @@ theorem stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsMani
       G.presheaf.stalkPushforward (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom y ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map S.hom ≫
-        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom ≫
-        eqToHom (congrArg (h.orientationSheaf k).presheaf.stalk (by simp)) := by
+        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph
+  exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph'
     (X := TopCat.of Y') (Y := TopCat.of Y) φ
     (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ) S y
 

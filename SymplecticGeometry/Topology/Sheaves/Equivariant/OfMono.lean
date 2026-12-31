@@ -19,7 +19,9 @@ equivariant structure; they are isomorphisms, since each `φ g` is a monomorphis
 condition for `g * g⁻¹ = 1` splits it. This gives a `G`-equivariant structure on `F₁`
 (`SymplecticGeometry.EquivariantStructure.ofMono`), the only one for which `c` is equivariant
 (`SymplecticGeometry.EquivariantStructure.isHom_ofMono`,
-`SymplecticGeometry.EquivariantStructure.eq_ofMono_of_isHom`).
+`SymplecticGeometry.EquivariantStructure.eq_ofMono_of_isHom`). Along an isomorphism `φ : F₁ ≅ F₂`
+this transports `e` to `F₁` (`SymplecticGeometry.EquivariantStructure.ofIso`,
+`SymplecticGeometry.EquivariantStructure.isHom_ofIso`).
 
 For an action of a monoid, a morphism whose composite with an equivariant monomorphism is
 equivariant is itself equivariant
@@ -125,6 +127,43 @@ theorem eq_ofMono_of_isHom {e₁ : EquivariantStructure ρ F₁} (h : IsHom e₁
   rw [← cancel_mono c.hom, ofMono_iso_hom, hφ, h.comm]
 
 end OfMono
+
+section OfIso
+
+variable {G : Type*} [Group G] {Y : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {C : Type*} [Category* C]
+  {F₁ F₂ : Y.Sheaf C} (e : EquivariantStructure ρ F₂) (φ : F₁ ≅ F₂)
+
+/-- The `G`-equivariant structure on `F₁` transported from a `G`-equivariant structure `e` on
+`F₂` along an isomorphism `φ : F₁ ≅ F₂`, the structure induced along the monomorphism `φ`. Its
+isomorphism of `g` is the pushforward of `φ` along `ρ g`, followed by the isomorphism of `g` of
+`e` and by `φ⁻¹` (`EquivariantStructure.ofIso_iso_hom`), and `φ` is equivariant for it
+(`EquivariantStructure.isHom_ofIso`). -/
+noncomputable def ofIso : EquivariantStructure ρ F₁ :=
+  ofMono e φ.hom (hc := fun _ ↦ inferInstance)
+    (fun g ↦ (Presheaf.pushforward C (actionHom ρ g)).map φ.hom.hom ≫ (e.iso g).hom ≫ φ.inv.hom)
+    fun g ↦ by
+      rw [Category.assoc, Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom,
+        Iso.inv_hom_id, ObjectProperty.FullSubcategory.id_hom, Category.comp_id]
+
+@[simp]
+theorem ofIso_iso_hom (g : G) :
+    ((ofIso e φ).iso g).hom =
+      (Presheaf.pushforward C (actionHom ρ g)).map φ.hom.hom ≫ (e.iso g).hom ≫ φ.inv.hom := by
+  rw [ofIso, ofMono_iso_hom]
+
+/-- On sections over an open `V`, the isomorphism of `g` of the transported structure is `φ` over
+`ρ(g)⁻¹ V`, followed by the isomorphism of `g` of `e` over `V` and by `φ⁻¹` over `V`. -/
+theorem ofIso_iso_hom_app (g : G) (V : Opens Y) :
+    ((ofIso e φ).iso g).hom.app (op V) =
+      φ.hom.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫ (e.iso g).hom.app (op V) ≫
+        φ.inv.hom.app (op V) := by
+  rw [ofIso_iso_hom, NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app]
+
+/-- The isomorphism `φ` is equivariant from the transported structure to `e`. -/
+theorem isHom_ofIso : IsHom (ofIso e φ) e φ.hom :=
+  isHom_ofMono e φ.hom (hc := fun _ ↦ inferInstance) _ _
+
+end OfIso
 
 section Cancel
 
