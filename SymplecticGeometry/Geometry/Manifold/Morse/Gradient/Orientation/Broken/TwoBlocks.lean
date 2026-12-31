@@ -476,8 +476,7 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
     omega
   have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
   have hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E := by
-    have h1 : Module.finrank ℝ (unstableTangent g hf p) ≤ Module.finrank ℝ E :=
-      Submodule.finrank_le (unstableTangent g hf p)
+    have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := p)
     omega
   -- The vectors of `C` in the tangent spaces at `yₙ` and `y₀`, and the orientation `oC` of `C`.
   let ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n) := fun n ↦ LinearMap.toContinuousLinearMap
