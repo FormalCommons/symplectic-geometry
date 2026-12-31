@@ -92,6 +92,9 @@ Nothing here is specific to circle actions; it is part of the general chain-mode
   `SymplecticGeometry.PLCell.d_fundamentalSingularChain`: the boundary of the fundamental chain,
   simplicial or singular, of `z` is the sum of the fundamental chains of the images of `z` under
   the incidence maps to the strata of codimension one.
+* `SymplecticGeometry.PLCell.fundamentalChain_circleOrientation`: the fundamental chain of the
+  standard generator of the model circle is `[0,1] + [1,2] - [0,2]`, with the edges
+  `AbstractSimplicialComplex.RealizationCell.edge`.
 * `SymplecticGeometry.PLCell.d_circle_fundamentalSingularChain`: the fundamental singular chain
   of the model circle is a cycle, and so is its image under any continuous map
   (`SymplecticGeometry.PLCell.singularChains_d_map_fundamentalSingularChain`).
@@ -205,6 +208,20 @@ theorem boundary_fundamentalChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
   obtain ⟨t, ⟨hts, hσt⟩, -⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσF) hσc
   have hdim := X.dim_add_one_eq_of_lt_of_mem_subcomplex hts hσt hσc
   exact ⟨⟨t, hts, by omega⟩, hσt⟩
+
+/-- The fundamental chain of the standard generator `circleOrientation` of the orientation module
+of the model circle is `[0,1] + [1,2] - [0,2]`, read in the triangulating complex
+`circle.triangulation.K`. -/
+theorem fundamentalChain_circleOrientation :
+    circle.fundamentalChain ⊤ circleOrientation =
+      Finsupp.single (RealizationCell.edge (a := 0) (b := 1)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 +
+        Finsupp.single (RealizationCell.edge (a := 1) (b := 2)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 -
+        Finsupp.single (RealizationCell.edge (a := 0) (b := 2)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 := by
+  refine OrderedSimplicialChain.toFinsetFinsupp_injective ?_
+  simp [toFinsetFinsupp_circleOrientation, OrderedSimplicialChain.toFinsetFinsupp_single]
 
 /-! ### The fundamental singular chain -/
 
