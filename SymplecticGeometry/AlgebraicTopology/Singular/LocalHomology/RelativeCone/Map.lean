@@ -147,7 +147,7 @@ lemma relativeConeKPresheafOfMap_comp {M'' : Type w} [TopologicalSpace M''] (g' 
     relativeConeKPresheafOfMap_def]
   refine (NatTrans.mappingConeFunctorMap_comp _ _ _ _ _ _).symm.trans ?_
   congr 1
-  · simp only [localChainKPresheafMap_comp, ContinuousMap.restrictMapsTo_comp]
+  · simp only [localChainKPresheafMap_comp, ← ContinuousMap.restrictMapsTo_comp]
   · exact localChainKPresheafMap_comp R g g' hZ hZ' p
 
 end Map

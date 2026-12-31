@@ -42,8 +42,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   continuous map `C(s, t)` whose value at `x` is `f x` by definition, with
   `ContinuousMap.mk_restrict_eq_restrictMapsTo`: it is the map built by hand from
   `Set.MapsTo.restrict`; `ContinuousMap.restrictMapsTo_id` and
-  `ContinuousMap.restrictMapsTo_comp`: it takes the identity to the identity and composites to
-  composites;
+  `ContinuousMap.restrictMapsTo_comp`: it takes the identity to the identity, and the restriction
+  of a composite is the composite of the restrictions;
   `ContinuousMap.subtypeVal_comp_restrictMapsTo`: followed by the inclusion of `t`, it is the
   inclusion of `s` followed by `f`; and `ContinuousMap.isEmbedding_restrictMapsTo`: the restriction
   of an embedding is an embedding. For `f` a homeomorphism and `s` the whole preimage of
@@ -197,11 +197,11 @@ theorem restrictMapsTo_id {s : Set α} (h : Set.MapsTo (ContinuousMap.id α) s s
     (ContinuousMap.id α).restrictMapsTo h = ContinuousMap.id s :=
   (rfl)
 
-/-- The restriction of `f` from `s` to `t`, followed by the restriction of `g` from `t` to `u`, is
-the restriction of `g ∘ f` from `s` to `u`. -/
+/-- The restriction of `g ∘ f` from `s` to `u` is the restriction of `f` from `s` to `t`, followed
+by the restriction of `g` from `t` to `u`. -/
 theorem restrictMapsTo_comp {γ : Type*} [TopologicalSpace γ] {f : C(α, β)} {g : C(β, γ)}
     {s : Set α} {t : Set β} {u : Set γ} (hf : Set.MapsTo f s t) (hg : Set.MapsTo g t u) :
-    (g.restrictMapsTo hg).comp (f.restrictMapsTo hf) = (g.comp f).restrictMapsTo (hg.comp hf) :=
+    (g.comp f).restrictMapsTo (hg.comp hf) = (g.restrictMapsTo hg).comp (f.restrictMapsTo hf) :=
   (rfl)
 
 /-- The restriction of `f` from `s` to `t`, followed by the inclusion of `t`, is the inclusion
