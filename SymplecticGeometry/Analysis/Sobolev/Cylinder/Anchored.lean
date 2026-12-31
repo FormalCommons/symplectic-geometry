@@ -58,7 +58,7 @@ same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ =
   `w = SymplecticGeometry.neckWeight δ L`, with a constant independent of `L`.
 * `SymplecticGeometry.eLpNorm_smul_sub_sliceAverage_le`: Poincaré's inequality on each circle,
   `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}` with `∂t ξ = fderiv ℝ ξ (s, t) (0, 1)`, for any
-  measurable weight `w` of `s` alone and any s-finite measure in `s`, such as that of a neck.
+  measurable weight `w` of `s` alone and any measure in `s`, such as that of a neck.
 * `SymplecticGeometry.eLpNorm_neckWeight_smul_sub_neckMean_le`: the Hardy bound on the neck,
   `‖w(s) (ξ - m (L / 2))‖_{Lʳ} ≤ 2 δ⁻¹ ‖w(s) ∂s ξ‖_{Lʳ} + ‖w(s) ∂t ξ‖_{Lʳ}`, with constants
   independent of `L`.
@@ -391,10 +391,10 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
 omit [FiniteDimensional ℝ E] in
 /-- **Poincaré bound on circles**: for `1 ≤ r ≤ ∞`, a measurable weight `w` of `s` alone and a `C¹`
 map `ξ` with circle means `m s = ∫₀¹ ξ (s, t) dt`, `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}`,
-with `∂t ξ = fderiv ℝ ξ (s, t) (0, 1)`, for the product of any s-finite measure `μ` in `s` with
+with `∂t ξ = fderiv ℝ ξ (s, t) (0, 1)`, for the product of any measure `μ` in `s` with
 the Lebesgue measure on `[0, 1]` in `t`. -/
 theorem eLpNorm_smul_sub_sliceAverage_le [CompleteSpace E] {r : ℝ≥0∞} (hr : 1 ≤ r) (μ : Measure ℝ)
-    [SFinite μ] {w : ℝ → ℝ} (hw : Measurable w) {ξ : ℝ × ℝ → E} (hξ : ContDiff ℝ 1 ξ) :
+    {w : ℝ → ℝ} (hw : Measurable w) {ξ : ℝ × ℝ → E} (hξ : ContDiff ℝ 1 ξ) :
     eLpNorm (fun z ↦ w z.1 • (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0))) r
         (μ.prod (volume.restrict (Icc 0 1))) ≤
       eLpNorm (fun z ↦ w z.1 • fderiv ℝ ξ z (0, 1)) r (μ.prod (volume.restrict (Icc 0 1))) := by
