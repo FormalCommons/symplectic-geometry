@@ -426,10 +426,10 @@ the shifted cylinders of the level `j` at a bubbling point `z`, and `R` a tree w
 The predicate says that there are lifts `Y a` to the plane, tending to `z`, of the shifted points
 of attachment of the root components `a` attached at `z` on the level `j` (`rootComponentsAt`,
 `TrajectoryDomain.IsAttachmentLift`); an embedding `ιT` of the levels of `T` into those of `R`
-that keeps the spheres; and embeddings `ιE a d` of sets of
-levels of the trees `S d` into those of `R` that keep the spheres `u d` for `d` a descendant of
-`a`; such that every level of `R` is a level `ιT c`, a level `ιE a d c` with `d` a descendant of
-`a`, or a constant level of a tree of rescaled differences along the whole sequence
+that keeps the spheres; and embeddings `ιE a d` of sets of levels of the trees `S d` into those of
+`R` that keep the spheres `u d` for `d` a descendant of `a`; such that every level of `R` is a
+level `ιT c`, a level `ιE a d c` with `d` a descendant of `a`, or a constant level of a tree of
+rescaled differences along the whole sequence
 (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come from one source: the readings of
 the `Y a` at a level or in a neck of `T`
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), or the points of the merged tree
@@ -478,9 +478,9 @@ theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
 with spheres `U`. The predicate says that there are lifts `Y a` to the plane, tending to `z`, of
 the shifted points of attachment of the root components `a` attached at `z` on the level `j`
 (`rootComponentsAt`, `TrajectoryDomain.IsAttachmentLift`), and embeddings `ιE a d` of sets of
-levels of the trees `S d` into those of `R` that keep the spheres
-`u d` for `d` a descendant of `a`, such that every level of `R` is a level `ιE a d c` with `d` a
-descendant of `a`, or a constant level of a tree of rescaled differences along the whole sequence
+levels of the trees `S d` into those of `R` that keep the spheres `u d` for `d` a descendant of
+`a`, such that every level of `R` is a level `ιE a d c` with `d` a descendant of `a`, or a
+constant level of a tree of rescaled differences along the whole sequence
 (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come from one source: the `Y a`
 themselves, or the points of the merged tree of one of the `a` (`Trajectory.IsMergedTreePoint`).
 
