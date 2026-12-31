@@ -27,6 +27,8 @@ that miss `k`, and that each of them comes from a single stratum of `t'`.
 * `Stratum.face_injective`: `Stratum.face h` is injective.
 * `Stratum.exists_face_eq_iff`: a stratum of `t` is `s₀.face h` for a stratum `s₀` of `t'`
   exactly when none of its vertices is `k`.
+* `Stratum.exists_face_eq_of_ℓ_lt`: a stratum of `t` that misses a vertex of `t.σ` is the image
+  of a stratum along a face map into `t`.
 
 ## References
 
@@ -160,6 +162,16 @@ exactly when none of its vertices is `k`. -/
 theorem exists_face_eq_iff (s : Stratum t) :
     (∃ s₀ : Stratum t', s₀.face h = s) ↔ ∀ x, (s.j x : ℕ) ≠ k :=
   ⟨fun ⟨s₀, e⟩ ↦ e ▸ val_j_face_ne h s₀, fun hs ↦ ⟨s.unface h hs, face_unface h hs⟩⟩
+
+/-- A stratum of `t` that keeps fewer than all `t.n + 1` vertices of `t.σ` comes, along the face
+map of `t` at a vertex that it misses, from a stratum of the source of that face map. -/
+theorem exists_face_eq_of_ℓ_lt {s : Stratum t} (hℓ : s.ℓ < t.n) :
+    ∃ (t' : Triple P) (k : ℕ) (h : t.IsFace k t') (s₀ : Stratum t'), s₀.face h = s := by
+  obtain ⟨v, hv⟩ := s.exists_notMem_vertices_of_ℓ_lt hℓ
+  have hf := Triple.isFace_face t v (Fin.pos_iff_ne_zero.2 (s.ne_zero_of_notMem_vertices hv))
+    (Fin.val_lt_last (s.ne_last_of_notMem_vertices hv))
+  exact ⟨_, _, hf, (exists_face_eq_iff hf s).2 fun x hx ↦
+    hv ((mem_vertices _).2 ⟨x, Fin.ext hx⟩)⟩
 
 end Stratum
 
