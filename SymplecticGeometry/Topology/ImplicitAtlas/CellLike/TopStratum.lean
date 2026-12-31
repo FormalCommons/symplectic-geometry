@@ -39,8 +39,9 @@ identifies the orientation sheaf of `Y_I^t` with the inverse image along the inc
 * `isHom_regStratumIicOrientationIso_hom`: the isomorphism `regStratumIicOrientationIso` is
   `Γ_I`-equivariant, from the restriction to `Y_I^t` of the equivariant structure
   `regLocusOrientationSheafEquivariantStructure` of `o_(X_I^reg)` to the equivariant structure of
-  `o_(Y_I^t)` for the restricted action. These are the two structures that the field
-  `normalIso_isHom` of `CellLikeStratification.Orientation` compares. It is the case of `Y_I^t`
+  `o_(Y_I^t)` for the restricted action. The target is that of the field `normalIso_isHom` of
+  `CellLikeStratification.Orientation`; the source is that field's source before its twist by
+  `k ⊗ o_t` with the trivial action. It is the case of `Y_I^t`
   inside `X_I^reg` of `TauCeti.IsManifoldBoundaryPair.isHom_pullbackOrientationSheafIso_hom`.
 
 ## References

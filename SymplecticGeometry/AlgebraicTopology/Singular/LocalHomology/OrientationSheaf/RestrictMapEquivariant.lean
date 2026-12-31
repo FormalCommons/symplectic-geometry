@@ -181,20 +181,7 @@ theorem isHom_pullbackOrientationSheafIso_hom [T2Space X] [ChartedSpace H X] {G 
     (MonoidHom.id G) _ hloc hT).pullback
     (TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Y))) hYT
   simp only [EquivariantStructure.comap_id] at h2
-  -- `pullbackOrientationSheafIso_hom`, with the proof `hloc` of `IsLocalHomeomorph` for the map
-  -- `ContinuousMap.subtypeVal ⊤` as written, so that `rw` can rewrite inside the result
-  have key : (h.pullbackOrientationSheafIso k I hopen hE).hom =
-      ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-          (f := TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Y)))
-          (g := TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X)))
-          (h := TopCat.ofHom (ContinuousMap.subtypeVal Y)) rfl).app _).inv ≫
-        (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Y)))).map
-          (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I _ hloc).hom ≫
-        h.orientationSheafRestrictMap k I (N := ((⊤ : Opens X) : Set X)) (Set.subset_univ Y)
-          (hopen.preimage continuous_subtypeVal) hE :=
-    pullbackOrientationSheafIso_hom k I h hopen hE
-  rw [key, Category.assoc, Category.assoc]
+  simp only [pullbackOrientationSheafIso_hom]
   exact h1.comp (h2.comp (isHom_orientationSheafRestrictMap k I h (Set.subset_univ Y)
     (hopen.preimage continuous_subtypeVal) hE ρ' σ hYT))
 
