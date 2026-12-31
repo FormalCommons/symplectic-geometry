@@ -166,6 +166,12 @@ theorem restrictNormalIso_footprintMap :
     o.pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom s
       h t, restrictLineSliceNormalOrientationHom_def]
   conv_rhs => rw [o.sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv s h t]
+  -- the slice comparisons restricted to the strata of `t` and of `s`, written out for the steps
+  -- below, which move their first step
+  rw [𝒜.regLocusSliceInterNormalOrientationIso_hom k h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t),
+    𝒜.regLocusSliceInterNormalOrientationIso_hom k h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)]
   -- both sides end with `ψ^* N_I`, for the footprint map `ψ : Y_J^t ↓∩ C_IJ → Y_I^t`; the
   -- cancellations go through `comp4_comp_eq_comp5_comp` and `comp3_comp_eq_comp4_comp`, as a
   -- reassociation of the whole goal is slow
