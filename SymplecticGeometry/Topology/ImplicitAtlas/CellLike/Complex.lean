@@ -52,7 +52,12 @@ and `stratumVirtualComplexMap_app_f` gives the stratum map in each degree as the
 of flag totals, of `partialVirtualDiagramBoundaryIicInclusion` followed by the pushed-forward
 boundary chain maps, between the identifications of flag totals with pushforwards
 (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`), followed by the reindexing; it follows
-from `virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap`. On the top summand `R_BB`
+from `virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap`. Since that map of interval
+diagrams is the inclusion of closed strata `partialVirtualDiagramIicInclusion` for `s ≤ t`
+(`partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι`),
+`virtualComplexStratumMap_eq_intervalDiagramTotalMap_partialVirtualDiagramIicInclusion` writes
+`virtualComplexStratumMap` without the boundary atlas, as the map of flag totals of that
+inclusion followed by the reindexing. On the top summand `R_BB`
 of the virtual complex of `σ.restrictAtlas s`,
 `pushforward_map_virtualComplexTopι_comp_virtualComplexStratumMap` writes
 `virtualComplexStratumMap` as the map of top partial complexes
@@ -231,6 +236,31 @@ theorem virtualComplexStratumMap_eq_intervalDiagramTotalMap :
   exact congrArg (_ ≫ ·) ((congrArg (· ≫ _)
     (σ.virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap hst k hΓ (dim t - 1) B)).trans
       (key _ _ _ _ _ _ _ _ _ _))
+
+open KPresheaf in
+/-- **The untwisted stratum map through the inclusion of closed strata.** After the virtual complex
+of `σ.restrictAtlas s` is read in the virtual dimension `dim t - 1`, the untwisted stratum map is
+the map of flag totals of the map of interval diagrams `partialVirtualDiagramIicInclusion` for
+`s ≤ t`, between the identifications of flag totals with pushforwards along `X^≤s → X` and
+`X^≤t → X` (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`), followed by the pushforward of
+the reindexing from the virtual dimension `dim t - 1` to `dim t`. The boundary atlas of
+`σ.restrictAtlas t` no longer appears. -/
+theorem virtualComplexStratumMap_eq_intervalDiagramTotalMap_partialVirtualDiagramIicInclusion :
+    σ.virtualComplexStratumMap hst hdim k hΓ B =
+      (pushforward _ _).map
+          (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas s).virtualComplex k hΓ n B)
+            (by rw [hdim]; ring))) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas s).partialVirtualDiagram k hΓ (dim t - 1) B) _).inv ≫
+        intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion hst.le k hΓ (dim t - 1) B) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas t).partialVirtualDiagram k hΓ (dim t - 1) B) _).hom ≫
+        (pushforward _ _).map
+          ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B (-1) (by ring)).hom := by
+  rw [virtualComplexStratumMap_eq_intervalDiagramTotalMap,
+    partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι]
 
 /-- **The untwisted stratum map on the top summand.** On the pushforward of the summand `R_BB`
 of the virtual complex of `σ.restrictAtlas s` (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`),

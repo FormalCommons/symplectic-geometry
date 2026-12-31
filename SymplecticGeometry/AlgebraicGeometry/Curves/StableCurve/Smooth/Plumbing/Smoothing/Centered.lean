@@ -74,7 +74,7 @@ Möbius transformation `TreeCurve.smoothingMoebius` of its component
 public noncomputable section
 
 open Filter Topology TauCeti NodalGluing
-open scoped Matrix
+open scoped Matrix OnePoint
 
 namespace SymplecticGeometry.StableCurve
 
@@ -206,6 +206,25 @@ theorem snd_centeredPoint (e : (serreGraph C.data).E) (w : ℂ) :
     (C.centeredPoint e w).2 = C.centeredMoebius e • (w : OnePoint ℂ) := by
   rw [centeredPoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous, coe_centeredMoebius,
     OnePoint.toHomogeneous_coe]
+
+/-- At a finite flag point `a`, the point at the centred coordinate `w` is `w + a`. -/
+theorem snd_centeredPoint_of_eq_coe {e : (serreGraph C.data).E} {a : ℂ}
+    (ha : (flagPoint C.data e).2 = a) (w : ℂ) :
+    (C.centeredPoint e w).2 = ↑(w + a) := by
+  have hv : !![(1 : ℂ), a; 0, 1] *ᵥ ![w, 1] = ![w + a, 1] := by
+    ext i; fin_cases i <;> simp
+  rw [centeredPoint_def, centeredCoord_def, ha, OnePoint.centeredMatrix_coe, hv,
+    OnePoint.ofHomogeneous_vecCons_one]
+
+/-- At a flag point at `∞`, the point at a nonzero centred coordinate `w` is `1 / w`. -/
+theorem snd_centeredPoint_of_eq_infty {e : (serreGraph C.data).E}
+    (ha : (flagPoint C.data e).2 = ∞) {w : ℂ} (hw : w ≠ 0) :
+    (C.centeredPoint e w).2 = ↑(1 / w) := by
+  have hv : !![(0 : ℂ), 1; 1, 0] *ᵥ ![w, 1] = ![1, w] := by
+    ext i; fin_cases i <;> simp
+  rw [centeredPoint_def, centeredCoord_def, ha, OnePoint.centeredMatrix_infty, hv,
+    OnePoint.ofHomogeneous_eq_coe_div (by simpa using hw)]
+  simp
 
 /-- The point at the centred coordinate `0` is the flag point. -/
 @[simp]
