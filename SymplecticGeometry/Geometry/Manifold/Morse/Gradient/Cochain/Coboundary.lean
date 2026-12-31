@@ -207,8 +207,8 @@ theorem morseCoboundary_def :
 
 variable {g hf R}
 
-/-- The trajectory maps from `q` to `p` vanish unless `ind p = ind q + 1`, and so does their sum
-over the middle-level slice. -/
+/-- The sum over the middle-level slice of the trajectory maps from `q` to `p` vanishes unless
+`ind p = ind q + 1`, since each of them does. -/
 theorem finsum_mem_trajectoryLineMap_of_ne {p q : M}
     (hpq : manifoldMorseIndex 𝓘(ℝ, E) f p ≠ manifoldMorseIndex 𝓘(ℝ, E) f q + 1) :
     ∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, trajectoryLineMap (R := R) g hf p q z = 0 := by
