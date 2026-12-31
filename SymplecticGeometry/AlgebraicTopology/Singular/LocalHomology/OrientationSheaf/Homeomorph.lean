@@ -155,6 +155,18 @@ and `orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHom
 of `φ` is read in the same way as the endomorphism of `Hₙ(M, M ∖ {x})` that `φ` induces
 (`orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom`).
 
+For such manifolds, the transport `orientationSheafPushforwardIsoOfIsHomeomorph` of the
+orientation sheaves and the transport `orientationSheafPushforwardIso` of the sheaves of the
+orientation K-sheaves commute with `orientationSheafIsoOfBoundarylessManifold`
+(`orientationSheafIsoOfBoundarylessManifold_naturality`): both sides are
+`orientationSheafPushforwardIso` for the composite `M° → N`, by
+`orientationSheafPushforwardIso_hom_comp` applied to `M° → N° → N` and to `M° → M → N`. So, with
+the sections read in the orientation K-sheaves `K ↦ Hₙ(M, M ∖ K; k)`, the transport sends the
+component at a compact `L ⊇ f⁻¹(K)` to the component at `K` by the map of local homology of `f`
+(`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict`, from
+`orientationSheafPushforwardIso_hom_app_kRestrict`, and
+`orientationSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict` for `φ : M ≃ₜ N`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -1274,6 +1286,135 @@ theorem orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomo
     ← orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom_assoc
       k I I, hnat]
 
+
+/-- **The transport and `orientationSheafIsoOfBoundarylessManifold` commute.** For a
+homeomorphism `f : M → N` of manifolds without boundary, the transport
+`orientationSheafPushforwardIsoOfIsHomeomorph` of the orientation sheaves followed by
+`orientationSheafIsoOfBoundarylessManifold` for `N` is the pushforward along `f` of
+`orientationSheafIsoOfBoundarylessManifold` for `M` followed by the transport
+`orientationSheafPushforwardIso` of the sheaves of the orientation K-sheaves. -/
+theorem orientationSheafIsoOfBoundarylessManifold_naturality (f : C(M, N)) (hf : IsHomeomorph f) :
+    (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom ≫
+        (orientationSheafIsoOfBoundarylessManifold k N I').hom =
+      (TopCat.Sheaf.pushforward _ (TopCat.ofHom f)).map
+          (orientationSheafIsoOfBoundarylessManifold k M I).hom ≫
+        (orientationSheafPushforwardIso k (E := E) f hf).hom := by
+  have := ChartedSpace.locallyCompactSpace E (I.interior M)
+  have := ChartedSpace.locallyCompactSpace E (I'.interior N)
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  -- both sides are `orientationSheafPushforwardIso` for `M° → N`, the restriction `M° → N°` of
+  -- `f` followed by `N° → N` on the left and `M° → M` followed by `f` on the right, by
+  -- `orientationSheafPushforwardIso_hom_comp`
+  set f' := (hf.homeomorph f).restrictModelWithCornersInterior I I' rfl
+  have hf' : IsHomeomorph f'.toContinuousMap := by
+    rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _
+  have e₁ : TopCat.ofHom f'.toContinuousMap ≫
+      TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)) =
+      TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (I.interior M))) := by
+    ext; simp [f']
+  have e₂ : TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)) ≫ TopCat.ofHom f =
+      TopCat.ofHom (f.comp (ContinuousMap.subtypeVal (I.interior M))) := rfl
+  have h₁ := orientationSheafPushforwardIso_hom_comp k (E := E) _ hf' _
+    (I'.isHomeomorph_subtypeVal_interior (M := N)) _
+    (hf.comp (I.isHomeomorph_subtypeVal_interior (M := M))) e₁
+  have h₂ := orientationSheafPushforwardIso_hom_comp k (E := E) _
+    (I.isHomeomorph_subtypeVal_interior (M := M)) _ hf _
+    (hf.comp (I.isHomeomorph_subtypeVal_interior (M := M))) e₂
+  rw [← Iso.app_inv] at h₁ h₂
+  have h₁' := ((Iso.eq_inv_comp _).1 h₁).symm
+  have h₂' := ((Iso.eq_inv_comp _).1 h₂).symm
+  rw [Iso.app_hom, TopCat.Sheaf.pushforwardCompIsoOfEq_hom_app] at h₁' h₂'
+  rw [orientationSheafPushforwardIsoOfIsHomeomorph_def,
+    orientationSheafIsoOfBoundarylessManifold_def, orientationSheafIsoOfBoundarylessManifold_def]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
+    Category.assoc, eqToHom_trans_assoc]
+  rw [h₂']
+  -- `erw`: the `eqToHom`s left are between sheaves that agree only by unfolding
+  -- `orientationSheaf` and the pushforwards, so they are identities that `rw` cannot see as such
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.id_comp, h₁']
+  -- the two sides differ only in the proofs of the equalities in `eqToHom`
+  rfl
+
+/-- **The transport on components at compact sets.** For a homeomorphism `f : M → N` of
+manifolds without boundary, an open `U ⊆ N`, a compact `K ⊆ U` and a compact `L ⊆ f⁻¹(U)` that
+contains `f⁻¹(K)`, such as `f⁻¹(K)` itself, read the sections of the orientation sheaves in the
+orientation K-sheaves `K ↦ Hₙ(M, M ∖ K; k)` and `K ↦ Hₙ(N, N ∖ K; k)`, `n = dim E`, through
+`orientationSheafIsoOfBoundarylessManifold`. Then `orientationSheafPushforwardIsoOfIsHomeomorph`
+followed by the component at `K` is the component at `L` followed by the map
+`Hₙ(M, M ∖ L; k) → Hₙ(N, N ∖ K; k)` of `f`. -/
+theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict (f : C(M, N))
+    (hf : IsHomeomorph f) (U : Opens N) (K : Compacts N) (hK : (K : Set N) ⊆ U) (L : Compacts M)
+    (hL : (L : Set M) ⊆ (Opens.map (TopCat.ofHom f)).obj U) (hKL : f ⁻¹' K ⊆ L) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom.hom.app (Opposite.op U) ≫
+        (orientationSheafIsoOfBoundarylessManifold k N I').hom.hom.app (Opposite.op U) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) U) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict U K hK =
+      (orientationSheafIsoOfBoundarylessManifold k M I).hom.hom.app
+          (Opposite.op ((Opens.map (TopCat.ofHom f)).obj U)) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) _) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+          ((Opens.map (TopCat.ofHom f)).obj U) L hL ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op L))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) f hKL (Module.finrank ℝ E) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op K))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E)).symm := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  have h := NatTrans.congr_app (congrArg InducedCategory.Hom.hom
+    (orientationSheafIsoOfBoundarylessManifold_naturality k I I' f hf)) (Opposite.op U)
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, NatTrans.comp_app] at h
+  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+  -- the sections over `U` of the pushforward along `f` are those over `f⁻¹ U` only by unfolding,
+  -- so `reassoc_of% h` does not match the left side
+  refine (Category.assoc _ _ _).symm.trans ((eq_whisker h _).trans ?_)
+  exact (Category.assoc _ _ _).trans
+    (whisker_eq _ (orientationSheafPushforwardIso_hom_app_kRestrict k f hf U K hK L hL hKL))
+
+/-- For a homeomorphism `φ : M ≃ₜ N` of manifolds without boundary, an open `U ⊆ N`, a compact
+`K ⊆ U` and a compact `L ⊆ φ⁻¹(U)` that contains `φ⁻¹(K)`, read the sections of the orientation
+sheaves in the orientation K-sheaves through `orientationSheafIsoOfBoundarylessManifold`. Then
+`orientationSheafPushforwardIsoOfHomeomorph` followed by the component at `K` is the component at
+`L` followed by the map `Hₙ(M, M ∖ L; k) → Hₙ(N, N ∖ K; k)` of `φ`, `n = dim E`. -/
+theorem orientationSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict (φ : M ≃ₜ N) (U : Opens N)
+    (K : Compacts N) (hK : (K : Set N) ⊆ U) (L : Compacts M)
+    (hL : (L : Set M) ⊆
+      (Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U)
+    (hKL : φ ⁻¹' K ⊆ L) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom.hom.app (Opposite.op U) ≫
+        (orientationSheafIsoOfBoundarylessManifold k N I').hom.hom.app (Opposite.op U) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) U) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict U K hK =
+      (orientationSheafIsoOfBoundarylessManifold k M I).hom.hom.app
+          (Opposite.op
+            ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U)) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) _) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+          ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U)
+          L hL ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op L))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) φ.toContinuousMap hKL (Module.finrank ℝ E) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op K))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E)).symm := by
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: the preimages of `U` under `(TopCat.isoOfHomeo φ).hom` and
+  -- `TopCat.ofHom φ.toContinuousMap` agree by unfolding `TopCat.isoOfHomeo`, and the proof
+  -- `φ.isHomeomorph` has the type `IsHomeomorph φ.toContinuousMap` by unfolding the coercion; this
+  -- lemma states the components once, so that its uses need no unfolding
+  exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict k I I' φ.toContinuousMap
+    φ.isHomeomorph U K hK L hL hKL
 end Boundaryless
 
 end SymplecticGeometry
