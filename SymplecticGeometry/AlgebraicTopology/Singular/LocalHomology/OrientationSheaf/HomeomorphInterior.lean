@@ -138,7 +138,7 @@ theorem
           eqToHom (congrArg (fun f ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).obj
             (h.orientationSheaf k))
             (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ).symm) ≫
-          (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom ≫
+          (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' rfl φ).hom ≫
           eqToHom (h'.orientationSheaf_def k)) ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k
         𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
@@ -170,7 +170,7 @@ theorem
       eqToHom (congrArg (fun f ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).obj
         (h.orientationSheaf k))
         (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ).symm) ≫
-      (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom ≫
+      (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' rfl φ).hom ≫
       eqToHom (h'.orientationSheaf_def k) =
       (orientationSheafPullbackIsoOfFinrankEq k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
         (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) rfl φ).hom := by
