@@ -18,7 +18,7 @@ import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
 # Equivariant sheaves and invariant sections of a pushforward

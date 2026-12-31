@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pullback
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
 # The action on the stalk at a fixed point of an equivariant sheaf

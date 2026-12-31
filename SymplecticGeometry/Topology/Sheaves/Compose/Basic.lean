@@ -11,7 +11,7 @@ public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.CategoryTheory.Limits.Preserves.Limits
 
 /-!

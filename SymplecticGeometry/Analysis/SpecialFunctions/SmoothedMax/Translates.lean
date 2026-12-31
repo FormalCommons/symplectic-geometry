@@ -39,6 +39,9 @@ no offset that depends on `R`.
 * `smoothedMin_comp_add_comp_sub_eventuallyEq_left`,
   `smoothedMin_comp_add_comp_sub_eventuallyEq_right`: the glued function agrees with the left
   translate near every `s ≤ s₀ - ε / δ`, and with the right one near every `s₀ + ε / δ ≤ s`.
+* `deriv_smoothedMin_comp_add_comp_sub_eq_of_le`,
+  `deriv_smoothedMin_comp_add_comp_sub_eq_neg_of_le`: so its derivative is `δ` between `R₀ - R`
+  and `s₀ - ε / δ`, and `-δ` between `s₀ + ε / δ` and `R - R₀`.
 * `abs_deriv_smoothedMin_comp_add_comp_sub_sub_ite_le`: its derivative differs from the sharp
   splice of the derivatives of the two translates at `s₀` by `0` off
   `[s₀ - ε / δ, s₀ + ε / δ]`, and by at most `2 δ` on it.
@@ -186,6 +189,32 @@ theorem smoothedMin_comp_add_comp_sub_eventuallyEq_right (hδ : 0 < δ) (hε : 0
   exact smoothedMin_eventuallyEq_right_of_continuousAt hε
     (hκ.continuous.comp (continuous_id.add continuous_const)).continuousAt
     (hκ.continuous.comp (continuous_id.sub continuous_const)).continuousAt (by linarith)
+
+/-- **The slope of the glued weight on the left of the neck.** Under the hypotheses of
+`smoothedMin_comp_add_comp_sub_eventuallyEq_left`, the derivative of the smoothed minimum of the
+translates `κ (· + R)` and `κ (· - R)` is `δ` at every `s` with `R₀ - R ≤ s ≤ s₀ - T`. -/
+theorem deriv_smoothedMin_comp_add_comp_sub_eq_of_le (hδ : 0 < δ) (hε : 0 < ε)
+    (hκ : Differentiable ℝ κ) (hκδ : ∀ s, |deriv κ s| ≤ δ) (hbot : ∀ s ≤ -R₀, deriv κ s = -δ)
+    (htop : ∀ s, R₀ ≤ s → deriv κ s = δ)
+    (hR : R₀ + |(κ (-R₀) - κ R₀) / (2 * δ)| + ε / δ ≤ R) {s : ℝ} (hs₁ : R₀ - R ≤ s)
+    (hs₂ : s ≤ (κ (-R₀) - κ R₀) / (2 * δ) - ε / δ) :
+    deriv (fun s ↦ smoothedMin ε (κ (s + R)) (κ (s - R))) s = δ := by
+  rw [(smoothedMin_comp_add_comp_sub_eventuallyEq_left hδ hε hκ hκδ hbot htop hR hs₂).deriv_eq,
+    deriv_comp_add_const]
+  exact htop _ (by linarith)
+
+/-- **The slope of the glued weight on the right of the neck.** Under the hypotheses of
+`smoothedMin_comp_add_comp_sub_eventuallyEq_left`, the derivative of the smoothed minimum of the
+translates `κ (· + R)` and `κ (· - R)` is `-δ` at every `s` with `s₀ + T ≤ s ≤ R - R₀`. -/
+theorem deriv_smoothedMin_comp_add_comp_sub_eq_neg_of_le (hδ : 0 < δ) (hε : 0 < ε)
+    (hκ : Differentiable ℝ κ) (hκδ : ∀ s, |deriv κ s| ≤ δ) (hbot : ∀ s ≤ -R₀, deriv κ s = -δ)
+    (htop : ∀ s, R₀ ≤ s → deriv κ s = δ)
+    (hR : R₀ + |(κ (-R₀) - κ R₀) / (2 * δ)| + ε / δ ≤ R) {s : ℝ}
+    (hs₁ : (κ (-R₀) - κ R₀) / (2 * δ) + ε / δ ≤ s) (hs₂ : s ≤ R - R₀) :
+    deriv (fun s ↦ smoothedMin ε (κ (s + R)) (κ (s - R))) s = -δ := by
+  rw [(smoothedMin_comp_add_comp_sub_eventuallyEq_right hδ hε hκ hκδ hbot htop hR hs₁).deriv_eq,
+    deriv_comp_sub_const]
+  exact hbot _ (by linarith)
 
 /-- **The weight term of the glued weight against the sharp splice.** Under the hypotheses of
 `smoothedMin_comp_add_comp_sub_eventuallyEq_left`, the derivative of the smoothed minimum of the

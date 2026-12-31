@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Adjunction.Mates
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import Mathlib.Topology.IsLocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Category.TopCat.Opens

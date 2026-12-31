@@ -15,6 +15,8 @@ A bump function `f : ContDiffBump c` is `0` on a neighbourhood of every point `x
 `f.rOut < dist x c` (`ContDiffBump.eventuallyEq_zero_of_rOut_lt_dist`), since such a point lies
 outside `tsupport f = closedBall c f.rOut`. This complements Mathlib's
 `ContDiffBump.eventuallyEq_one_of_mem_ball` and the pointwise `ContDiffBump.zero_of_le_dist`.
+In a nontrivial space, a Lipschitz constant `L` of `f` satisfies `1 ≤ L * (f.rOut - f.rIn)`
+(`ContDiffBump.one_le_mul_sub_of_lipschitzWith`).
 
 At finitely many distinct points, bump functions of a common small radius give smooth cutoffs
 with values in `[0, 1]`, each equal to `1` near its point and to `0` near each of the other
@@ -25,7 +27,7 @@ points, supported in a given neighbourhood of its point, and with pairwise disjo
 public section
 
 open Filter Metric
-open scoped Topology ContDiff
+open scoped Topology ContDiff NNReal
 
 namespace ContDiffBump
 
@@ -36,6 +38,22 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [HasContDiffBump
 theorem eventuallyEq_zero_of_rOut_lt_dist (h : f.rOut < dist x c) : f =ᶠ[𝓝 x] 0 :=
   notMem_tsupport_iff_eventuallyEq.1 <| by
     rwa [f.tsupport_eq, mem_closedBall, not_le]
+
+/-- A Lipschitz constant `L` of a bump function `f` is at least `1 / (f.rOut - f.rIn)` in a
+nontrivial space: along a ray from `c`, `f` falls from `1` to `0` over a segment of length
+`f.rOut - f.rIn`. -/
+theorem one_le_mul_sub_of_lipschitzWith [Nontrivial E] {L : ℝ≥0} (hL : LipschitzWith L f) :
+    1 ≤ L * (f.rOut - f.rIn) := by
+  obtain ⟨v, hv⟩ := exists_norm_eq E zero_le_one
+  have h1 : f (c + f.rIn • v) = 1 :=
+    f.one_of_mem_closedBall (by simp [dist_eq_norm, norm_smul, hv, abs_of_pos f.rIn_pos])
+  have h0 : f (c + f.rOut • v) = 0 :=
+    f.zero_of_le_dist (by simp [dist_eq_norm, norm_smul, hv, abs_of_pos f.rOut_pos])
+  have := hL.dist_le_mul (c + f.rIn • v) (c + f.rOut • v)
+  rw [h1, h0, dist_add_left, dist_eq_norm, dist_eq_norm, ← sub_smul, norm_smul, hv, mul_one,
+    Real.norm_eq_abs, Real.norm_eq_abs, abs_sub_comm f.rIn,
+    abs_of_pos (sub_pos.2 f.rIn_lt_rOut)] at this
+  simpa using this
 
 end ContDiffBump
 
