@@ -107,6 +107,9 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   of subspaces `(t, s) ⟶ (t', s')` given by an embedding, when `t'` is covered by an open set in
   its range and an open set in `s'`; a case of Tau Ceti's
   `TopPair.isIso_singularHomologyMap_of_open_cover` in which `s'` need not be open.
+* `TopPair.isIso_singularHomologyMap_ofInclusionMap_of_isOpenEmbedding`: excision of a pair
+  `(G, A)` of subsets of `B` to its preimage under an open embedding `b : Z → B`, when `G ∖ K ⊆ A`
+  for a closed subset `K` of the range of `b`.
 * `TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`: the inverse of the excision
   isomorphism, followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`: the excision
@@ -599,6 +602,40 @@ theorem isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding {X Y : TopCat.{w
   · right
     rw [ofInclusionMap_fst]
     exact hOg
+
+/-- **Excision of a pair of subsets to its preimage under an open embedding.** Let `b : Z → B` be
+an open embedding into a subspace `B` of `X`, let `(G, A)` be a pair of subsets of `B` and
+`(t, u)` a pair of subsets of `Z` whose points `b` sends into `G`, respectively `A`, exactly
+when they lie in `t`, respectively `u`, and let `g : t → G` be the restriction of `b`. If `K`
+is a closed subset of the range of `b` with `G ∖ K ⊆ A`, then the map of pairs `(t, u) ⟶ (G, A)`
+induced by `g` is an isomorphism on relative singular homology. -/
+theorem isIso_singularHomologyMap_ofInclusionMap_of_isOpenEmbedding {X Z : Type w}
+    [TopologicalSpace X] [TopologicalSpace Z] {B G A K : Set X} {b : Z → B} {t u : Set Z}
+    (hut : u ⊆ t) (hAG : A ⊆ G) (hGB : G ⊆ B) (g : C(t, G)) (hgb : ∀ p, (g p : X) = b p)
+    (hg : ∀ p : t, (p : Z) ∈ u → (g p : X) ∈ A) (hb : Topology.IsOpenEmbedding b)
+    (hKb : K ⊆ Set.range fun p ↦ (b p : X)) (hKc : IsClosed K)
+    (ht : ∀ p, (b p : X) ∈ G → p ∈ t) (hgu : ∀ p ∈ t, (b p : X) ∈ A → p ∈ u)
+    (hGA : G \ K ⊆ A) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of Z)
+      (Y := TopCat.of X) hut hAG g hg) R n) := by
+  refine isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding (X := TopCat.of Z)
+    (Y := TopCat.of X) R hut hAG g hg ?_ (fun p hp ↦ hgu p p.property (hgb p ▸ hp))
+    (O := Set.inclusion hGB ⁻¹' Set.range b) (W := Subtype.val ⁻¹' Kᶜ)
+    (hb.isOpen_range.preimage (continuous_inclusion hGB)) ?_
+    (hKc.isOpen_compl.preimage continuous_subtypeVal) (fun x hx ↦ hGA ⟨x.property, hx⟩) ?_ n
+  · have hg' : Subtype.val ∘ g = (fun p ↦ (b p : X)) ∘ Subtype.val := funext hgb
+    refine (Topology.IsEmbedding.of_comp_iff Topology.IsEmbedding.subtypeVal).1 ?_
+    rw [hg']
+    exact (Topology.IsEmbedding.subtypeVal.comp hb.isEmbedding).comp
+      Topology.IsEmbedding.subtypeVal
+  · rintro x ⟨p, hp⟩
+    have hpx : (b p : X) = x := congrArg Subtype.val hp
+    exact ⟨⟨p, ht p (hpx ▸ x.property)⟩, Subtype.ext ((hgb _).trans hpx)⟩
+  · refine Set.eq_univ_of_forall fun x ↦ ?_
+    by_cases hxK : (x : X) ∈ K
+    · obtain ⟨p, hp⟩ := hKb hxK
+      exact Or.inl ⟨p, Subtype.ext hp⟩
+    · exact Or.inr hxK
 
 /-- For a subset `S` of `X` with `A ∩ B ⊆ S ⊆ B`, the inverse of the excision isomorphism
 `Hₙ(A, A ∩ B) ≅ Hₙ(X, B)`, followed by the maps induced by the inclusions of pairs

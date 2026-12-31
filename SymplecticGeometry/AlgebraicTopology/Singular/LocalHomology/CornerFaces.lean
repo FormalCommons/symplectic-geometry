@@ -31,8 +31,8 @@ Near `y` the corner has a bicollar `b : D × ℝ → B` whose two halves lie in 
 (`TauCeti.IsManifoldBoundaryPair.exists_isBicollar_inclusion`). Take `K` to be the image under `b`
 of `L ×ˢ [-1, 1]` for a compact neighbourhood `L` of `y` in `D`. Each of the three pairs is then
 excised to its part in the range of `b`, which `b` identifies with the corresponding pair of the
-model `D × ℝ`, by the excision for maps of pairs given by an embedding,
-`TopPair.isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding`, of
+model `D × ℝ`, by the excision of a pair to its preimage under an open embedding,
+`TopPair.isIso_singularHomologyMap_ofInclusionMap_of_isOpenEmbedding`, of
 `SymplecticGeometry/AlgebraicTopology/Singular/PairMap.lean`. In the model, the map is an
 isomorphism (`TopPair.isIso_biprodDesc_singularHomologyMap_halfSpaces`), and so it is in `B`
 (`TopPair.isIso_biprodDesc_singularHomologyMap_halfSpaces_of_isOpenEmbedding`).
@@ -60,36 +60,6 @@ variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
   {X : Type w} [TopologicalSpace X] {B F F' bF bF' Cr K : Set X} {V : Type w}
   [TopologicalSpace V] {b : V × ℝ → B} {L : Set V} {s : ℝ}
 
-/-- Excision of a pair `(G, A)` of subsets of `B` to its part in the range of `b`, read in the
-model through `b`: if `G ∖ K ⊆ A` and `K` is a closed subset of the range of `b`, then the map of
-pairs `(t, u) ⟶ (G, A)` given by `b` is an isomorphism, where `t` and `u` are the preimages of `G`
-and `A`. -/
-private theorem isIso_singularHomologyMap_of_isOpenEmbedding_of_subset_range {G A : Set X}
-    {t u : Set (V × ℝ)} (hut : u ⊆ t) (hAG : A ⊆ G) (hGB : G ⊆ B) (g : C(t, G))
-    (hgb : ∀ p, (g p : X) = b p) (hg : ∀ p : t, (p : V × ℝ) ∈ u → (g p : X) ∈ A)
-    (hb : IsOpenEmbedding b) (hKb : K ⊆ range fun p ↦ (b p : X)) (hKc : IsClosed K)
-    (ht : ∀ p, (b p : X) ∈ G → p ∈ t) (hgu : ∀ p ∈ t, (b p : X) ∈ A → p ∈ u)
-    (hGA : G \ K ⊆ A) (n : ℕ) :
-    IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
-      (Y := TopCat.of X) hut hAG g hg) R n) := by
-  refine isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding (X := TopCat.of (V × ℝ))
-    (Y := TopCat.of X) R hut hAG g hg ?_ (fun p hp ↦ hgu p p.property (hgb p ▸ hp))
-    (O := inclusion hGB ⁻¹' range b) (W := Subtype.val ⁻¹' Kᶜ)
-    (hb.isOpen_range.preimage (continuous_inclusion hGB)) ?_
-    (hKc.isOpen_compl.preimage continuous_subtypeVal) (fun x hx ↦ hGA ⟨x.property, hx⟩) ?_ n
-  · have hg' : Subtype.val ∘ g = (fun p ↦ (b p : X)) ∘ Subtype.val := funext hgb
-    refine (IsEmbedding.of_comp_iff IsEmbedding.subtypeVal).1 ?_
-    rw [hg']
-    exact (IsEmbedding.subtypeVal.comp hb.isEmbedding).comp IsEmbedding.subtypeVal
-  · rintro x ⟨p, hp⟩
-    have hpx : (b p : X) = x := congrArg Subtype.val hp
-    exact ⟨⟨p, ht p (hpx ▸ x.property)⟩, Subtype.ext ((hgb _).trans hpx)⟩
-  · refine eq_univ_of_forall fun x ↦ ?_
-    by_cases hxK : (x : X) ∈ K
-    · obtain ⟨p, hp⟩ := hKb hxK
-      exact Or.inl ⟨p, Subtype.ext hp⟩
-    · exact Or.inr hxK
-
 /-- Excision of one face `(G, (G ∖ K) ∪ bG)` to its part in the range of `b`, read in the model
 through `b` as the pair `(Hᵥ, (Hᵥ ∖ K') ∪ V × {0})`, where `Hᵥ = V × H` is the preimage of `G`
 and `K' = L ×ˢ [-s, s]` is the preimage of `K`. -/
@@ -105,7 +75,7 @@ private theorem isIso_singularHomologyMap_face_of_isOpenEmbedding {G bG : Set X}
         (g p : X) ∈ (G \ K) ∪ bG) (n : ℕ) :
     IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
       (Y := TopCat.of X) hu (union_subset sdiff_subset hbGG) g hg) R n) := by
-  refine isIso_singularHomologyMap_of_isOpenEmbedding_of_subset_range R _ _ hGB g hgb hg hb hKb hKc
+  refine isIso_singularHomologyMap_ofInclusionMap_of_isOpenEmbedding R _ _ hGB g hgb hg hb hKb hKc
     (fun p hp ↦ (hbG p).1 hp) ?_ (fun x hx ↦ Or.inl hx) n
   rintro p hp (⟨-, h⟩ | h)
   · exact Or.inl ⟨hp, fun hpK ↦ h ((hmemK p).2 hpK)⟩
@@ -188,7 +158,7 @@ theorem isIso_biprodDesc_singularHomologyMap_halfSpaces_of_isOpenEmbedding (hFB 
   have hL : IsIso fL := isIso_singularHomologyMap_face_of_isOpenEmbedding R hF'B hbF'F' hb
     hbF' hbC hKb hmemK hKc hbF'K hsL gL (fun _ ↦ by simp [gL]) hgL n
   have hB : IsIso fB := by
-    refine isIso_singularHomologyMap_of_isOpenEmbedding_of_subset_range R _ hsB subset_rfl gB
+    refine isIso_singularHomologyMap_ofInclusionMap_of_isOpenEmbedding R _ hsB subset_rfl gB
       (fun _ ↦ by simp [gB]) hgB hb hKb hKc (fun p _ ↦ mem_univ p) ?_
       (fun x hx ↦ Or.inl hx) n
     intro p _ hp
