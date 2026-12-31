@@ -2493,7 +2493,7 @@ isomorphism of Serre graphs, not of trees of spheres.
   `TreeCurve.exists_transitionMatrix_branchMatrix_equivV_mul_eq_smul`
   already takes `φ`. The classes correspond by the collapse of `φ`
   (`TauCeti.SerreGraph.Iso.collapse`), as in
-  `NodalGluing.Iso.contractClassEquiv`. It replaces
+  `SerreGraph.Iso.contractClassEquiv`. It replaces
   `TreeCurve.Iso.smoothing`, `Iso.smoothing_mk` and the lemmas on the
   maps of classes, nodes and branches, which nothing else uses; an
   `e : C.Iso C'` enters through `e.toIso.toSerreGraphIso` and
