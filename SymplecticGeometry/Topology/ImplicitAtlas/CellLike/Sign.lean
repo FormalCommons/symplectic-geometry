@@ -489,10 +489,12 @@ theorem deformationTopLineSign_deformationAction (b : Module.Basis Unit ℤ (o.l
       o.deformationTopLineSign I hdim hJB b p := by
   rw [deformationTopLineSign_apply, deformationTopLineSign_apply,
     ← o.topLineSign_restrictAction_apply J hdim b (Finset.restrict₂ hJB g)
-      (σ.restrictRegLocusHomeomorph J t ⟨_, mem_regLocus_of_mem_deformationSpace p.property⟩),
+      (σ.restrictRegLocusHomeomorph J t
+        ((σ.restrictAtlas t).deformationSpaceToRegLocus I hJB p)),
     ← restrictRegLocusHomeomorph_regLocusAct]
   congr 2
-  exact Subtype.ext (by simp only [coe_regLocusAct_apply, val_deformationAction_apply])
+  exact Subtype.ext (by simp only [coe_regLocusAct_apply, coe_deformationSpaceToRegLocus_apply,
+    val_deformationAction_apply])
 
 /-- **`deformationTopLineSign` is `Γ_B`-invariant**, as locally constant functions: its pullback
 along `deformationAction g` is itself, for each `g ∈ Γ_B`. -/
