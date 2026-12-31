@@ -28,6 +28,11 @@ homogeneous coordinates of the special points); so some radii fit all gluing par
 points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = τ f`, as in Pardon's
 §C.1.
 
+Moving the special points, by `TreeCurve.moveSpecialPoints` or along the stratum by
+`TreeCurve.stratumDeform`, moves the centred coordinates and the special vectors with them
+(`TreeCurve.centeredCoord_moveSpecialPoints`, `TreeCurve.specialVector_moveSpecialPoints`,
+`TreeCurve.centeredCoord_stratumDeform`, `TreeCurve.specialVector_stratumDeform`).
+
 With the vectors `TreeCurve.specialVector` and any invertible coordinate matrices, the position
 `TreeCurve.smoothingPoint` of a special point on its class is the image of its point under the
 Möbius transformation `TreeCurve.smoothingMoebius` of its component
@@ -84,6 +89,28 @@ theorem centeredCoord_withMarking {L' : Type*} (m : Marking C.data L') :
     (C.withMarking m).centeredCoord = C.centeredCoord :=
   (rfl)
 
+variable {C} in
+/-- The centred coordinates of the tree with moved special points are centred at the moved flag
+points. -/
+@[simp]
+theorem centeredCoord_moveSpecialPoints {x : C.Flag × Bool ⊕ L → OnePoint ℂ}
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      x p = x q → p = q) :
+    (C.moveSpecialPoints x hx).centeredCoord = fun e ↦ OnePoint.centeredMatrix (x (.inl e)) :=
+  funext fun e ↦ ((C.moveSpecialPoints x hx).centeredCoord_def e).trans <|
+    congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ OnePoint.centeredMatrix z.2)
+      (flagPoint_data_moveSpecialPoints hx e)
+
+variable {C} in
+/-- The centred coordinates of the deformation along the stratum are centred at the moved flag
+points. -/
+@[simp]
+theorem centeredCoord_stratumDeform [Finite L] (s : C.Flag × Bool ⊕ L → ℂ)
+    (hs : s ∈ C.stratumParams) :
+    (C.stratumDeform s hs).centeredCoord =
+      fun e ↦ OnePoint.centeredMatrix (C.stratumPoint s (.inl e)) :=
+  centeredCoord_moveSpecialPoints _
+
 /-- The homogeneous coordinates `OnePoint.toHomogeneous` of the position of a special point. -/
 def specialVector (p : C.Flag × Bool ⊕ L) : Fin 2 → ℂ :=
   OnePoint.toHomogeneous (C.marking.specialPoint p).2
@@ -91,6 +118,28 @@ def specialVector (p : C.Flag × Bool ⊕ L) : Fin 2 → ℂ :=
 theorem specialVector_def (p : C.Flag × Bool ⊕ L) :
     C.specialVector p = OnePoint.toHomogeneous (C.marking.specialPoint p).2 :=
   (rfl)
+
+variable {C} in
+/-- The special vectors of the tree with moved special points are the homogeneous coordinates of
+the moved special points. -/
+@[simp]
+theorem specialVector_moveSpecialPoints {x : C.Flag × Bool ⊕ L → OnePoint ℂ}
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      x p = x q → p = q) :
+    (C.moveSpecialPoints x hx).specialVector = fun p ↦ OnePoint.toHomogeneous (x p) :=
+  funext fun p ↦ ((C.moveSpecialPoints x hx).specialVector_def p).trans <|
+    congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ OnePoint.toHomogeneous z.2)
+      (specialPoint_moveSpecialPoints hx p)
+
+variable {C} in
+/-- The special vectors of the deformation along the stratum are the homogeneous coordinates of
+the moved special points. -/
+@[simp]
+theorem specialVector_stratumDeform [Finite L] (s : C.Flag × Bool ⊕ L → ℂ)
+    (hs : s ∈ C.stratumParams) :
+    (C.stratumDeform s hs).specialVector =
+      fun p ↦ OnePoint.toHomogeneous (C.stratumPoint s p) :=
+  specialVector_moveSpecialPoints _
 
 /-- The homogeneous coordinates of a special point are nonzero. -/
 theorem specialVector_ne_zero (p : C.Flag × Bool ⊕ L) : C.specialVector p ≠ 0 := by
