@@ -27,6 +27,8 @@ the fixed submodules `LinearMap.fixedSubmodule` of the maps `(φ i).app c`. By n
   inclusion `CategoryTheory.Functor.fixedSubfunctorι G φ` into `G`, which every `φ i` fixes, and
   `CategoryTheory.Functor.fixedSubfunctorLift`: a natural transformation to `G` that every `φ i`
   fixes factors through it.
+* `CategoryTheory.Functor.fixedSubfunctorIso`: a natural isomorphism `G ≅ G'` that intertwines
+  two families of endomorphisms restricts to their subfunctors of fixed elements.
 -/
 
 public section
@@ -135,6 +137,36 @@ theorem fixedSubfunctorLift_comp_fixedSubfunctorι {H : C ⥤ ModuleCat.{v} k} (
     (hf : ∀ i, f ≫ φ i = f) : fixedSubfunctorLift f hf ≫ G.fixedSubfunctorι φ = f := by
   ext c x
   simp
+
+/-- A natural isomorphism `α : G ≅ G'` that intertwines each `φ i` with `φ' i` restricts to a
+natural isomorphism from `G.fixedSubfunctor φ` to `G'.fixedSubfunctor φ'`. -/
+def fixedSubfunctorIso {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')} (α : G ≅ G')
+    (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) : G.fixedSubfunctor φ ≅ G'.fixedSubfunctor φ' where
+  hom := fixedSubfunctorLift (G.fixedSubfunctorι φ ≫ α.hom) fun i ↦ by
+    rw [Category.assoc, ← hα, fixedSubfunctorι_comp_assoc]
+  inv := fixedSubfunctorLift (G'.fixedSubfunctorι φ' ≫ α.inv) fun i ↦ by
+    have h : α.inv ≫ φ i = φ' i ≫ α.inv := by
+      rw [Iso.eq_comp_inv, Category.assoc, hα, Iso.inv_hom_id_assoc]
+    rw [Category.assoc, h, fixedSubfunctorι_comp_assoc]
+  hom_inv_id := by
+    ext c x
+    exact Subtype.ext (by simp)
+  inv_hom_id := by
+    ext c x
+    exact Subtype.ext (by simp)
+
+@[simp]
+theorem coe_fixedSubfunctorIso_hom_app_apply {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')}
+    (α : G ≅ G') (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) {c : C} (x : (G.fixedSubfunctor φ).obj c) :
+    (((fixedSubfunctorIso α hα).hom.app c).hom x).val = α.hom.app c x.val := by
+  simp [fixedSubfunctorIso]
+
+@[simp]
+theorem coe_fixedSubfunctorIso_inv_app_apply {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')}
+    (α : G ≅ G') (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) {c : C}
+    (x : (G'.fixedSubfunctor φ').obj c) :
+    (((fixedSubfunctorIso α hα).inv.app c).hom x).val = α.inv.app c x.val := by
+  simp [fixedSubfunctorIso]
 
 end CategoryTheory.Functor
 
