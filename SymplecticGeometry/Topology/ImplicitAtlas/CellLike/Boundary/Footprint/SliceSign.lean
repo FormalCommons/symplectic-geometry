@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Sign
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Swap
