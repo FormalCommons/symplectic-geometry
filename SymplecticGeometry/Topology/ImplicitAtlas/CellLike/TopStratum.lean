@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapEquivariant
 
 /-!
 # The orientation sheaf of a closed stratum of full dimension
@@ -34,6 +36,12 @@ identifies the orientation sheaf of `Y_I^t` with the inverse image along the inc
   `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from the open subset `⊤` of
   `X_I^reg`, after the identification of the orientation sheaf of `⊤` with the inverse image of
   `o_(X_I^reg)` (`TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom`).
+* `isHom_regStratumIicOrientationIso_hom`: the isomorphism `regStratumIicOrientationIso` is
+  `Γ_I`-equivariant, from the restriction to `Y_I^t` of the equivariant structure
+  `regLocusOrientationSheafEquivariantStructure` of `o_(X_I^reg)` to the equivariant structure of
+  `o_(Y_I^t)` for the restricted action. These are the two structures that the field
+  `normalIso_isHom` of `CellLikeStratification.Orientation` compares. It is the case of `Y_I^t`
+  inside `X_I^reg` of `TauCeti.IsManifoldBoundaryPair.isHom_pullbackOrientationSheafIso_hom`.
 
 ## References
 
@@ -44,7 +52,7 @@ identifies the orientation sheaf of `Y_I^t` with the inverse image along the inc
 
 public section
 
-open Set SymplecticGeometry
+open Set SymplecticGeometry CategoryTheory
 
 universe u
 
@@ -106,6 +114,28 @@ theorem regStratumIicOrientationIso_def (hdim : dim t = d) :
         (isOpen_regStratumIic_diff_regStratumIio_of_dim_eq I hdim)
         (by rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def, hdim]) :=
   (rfl)
+
+/-- **The orientation sheaf of a closed stratum of full dimension, equivariantly.** For a stratum
+`t` with `dim t = d`, the isomorphism `regStratumIicOrientationIso`, read in the library's
+orientation sheaf of `Y_I^t` through `orientationSheaf_def`, is `Γ_I`-equivariant: from the
+restriction to `Y_I^t` of the equivariant structure of the orientation sheaf of `X_I^reg` to the
+equivariant structure of the orientation sheaf of `Y_I^t` for the restricted action of `Γ_I`. -/
+theorem isHom_regStratumIicOrientationIso_hom (hdim : dim t = d) :
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    EquivariantStructure.IsHom
+      ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (σ.regStratumIic I t)
+        (σ.mapsTo_regLocusAct_regStratumIic I t))
+      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+        (TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
+          (σ.regStratumIic I t) (σ.mapsTo_regLocusAct_regStratumIic I t)))
+      ((regStratumIicOrientationIso I k hdim).hom ≫
+        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k)) := by
+  let := 𝒜.regLocusChartedSpace I
+  rw [regLocusOrientationSheafEquivariantStructure_def, EquivariantStructure.restrict_def,
+    regStratumIicOrientationIso_def]
+  exact (σ.isManifoldBoundaryPair_regStratumIic I t).isHom_pullbackOrientationSheafIso_hom k _ _
+    _ (𝒜.regLocusAct I) _ (TopCat.ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I))
+      (𝒜.regLocusAct I) (σ.regStratumIic I t) (σ.mapsTo_regLocusAct_regStratumIic I t))
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
