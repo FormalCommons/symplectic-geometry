@@ -31,9 +31,9 @@ is also `ψ` on `Y^t ⊆ ∂Y^t'`.
   term, since these transports ask for the same dimension on both sides.
 
 The proof compares stalks at the points outside `∂Y₁^t`; a homeomorphism of manifolds with
-boundary of the same dimension keeps the interior
-(`IsLocalHomeomorph.mem_modelWithCorners_interior_iff`), so these are the points that `φ_t`
-sends outside `∂Y₂^{e t}`. There both boundary maps are read on stalks
+boundary of the same dimension keeps the boundary
+(`TauCeti.IsManifoldBoundaryPair.coe_homeomorph_apply_mem_iff`), so these are the points that
+`φ_t` sends outside `∂Y₂^{e t}`. There both boundary maps are read on stalks
 (`stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap`), and the claim is the
 naturality of `orientationSheafRestrictMap` and `orientationSheafBoundaryIso` under
 homeomorphisms.
@@ -78,24 +78,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 /-- The model with corners of the charts of a closed stratum or of its boundary, of dimension
 `n`. -/
 local notation "𝕄 " n:max => modelWithCornersHalfSpaceOrSelf (Int.toNat n)
-
-/-- A homeomorphism `φ : Y₁^t ≃ₜ Y₂^{e t}` of closed strata of the same dimension keeps the
-interior: a point that `φ` sends outside `∂Y₂^{e t}` lies outside `∂Y₁^t`. -/
-private theorem coe_notMem_regStratumIio_of_homeomorph
-    (σ₁ : 𝒜₁.CellLikeStratification S₁ (fun t ↦ dim (e t)) bdS₁)
-    (σ₂ : 𝒜₂.CellLikeStratification S₂ dim bdS₂) (I : Finset A) {t : S₁}
-    (φ : σ₁.regStratumIic I t ≃ₜ σ₂.regStratumIic I (e t)) (y : σ₁.regStratumIic I t)
-    (hy : (φ y : 𝒜₂.regLocus I) ∉ σ₂.regStratumIio I (e t)) :
-    (y : 𝒜₁.regLocus I) ∉ σ₁.regStratumIio I t := by
-  have h₁ := σ₁.isManifoldBoundaryPair_regStratumIic I t
-  have h₂ := σ₂.isManifoldBoundaryPair_regStratumIic I (e t)
-  let := h₁.chartedSpace
-  let := h₂.chartedSpace
-  have hi := (φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff
-    (𝕄 (dim (e t) + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)))
-    (𝕄 (dim (e t) + ∑ α ∈ I, (finrank ℝ (E α) : ℤ))) rfl y).1
-  rw [h₁.interior_chartedSpace, h₂.interior_chartedSpace] at hi
-  exact hi hy
 
 /-- The step of `pushforward_map_regStratumBoundaryMap_of_homeomorph` after both boundary maps are
 read at stalks: at a point `y'` outside `∂Y₁^t`, the stalk map of `σ₁.regStratumBoundaryMap` at
@@ -332,7 +314,9 @@ theorem pushforward_map_regStratumBoundaryMap_of_homeomorph
   obtain ⟨y', rfl⟩ := (ConcreteCategory.bijective_of_isIso
     (isoOfHomeo (X := of _) (Y := of _) φ).hom).2 y
   exact stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeomorph σ₁ σ₂ I k htt' hett'
-    hdim φ φ' ψ hφ hψ y' (coe_notMem_regStratumIio_of_homeomorph σ₁ σ₂ I φ y' hy)
+    hdim φ φ' ψ hφ hψ y' (((σ₂.isManifoldBoundaryPair_regStratumIic I
+      (e t)).coe_homeomorph_apply_mem_iff (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ y').not.1
+      hy)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

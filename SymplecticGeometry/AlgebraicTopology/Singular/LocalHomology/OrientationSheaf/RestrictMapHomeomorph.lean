@@ -28,8 +28,9 @@ and the transports are the maps of local homology induced by `Φ` and `φ`. The 
 by the naturality of the local homology isomorphisms of local homeomorphisms,
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyMap`, applied to the restriction
 `Y'° → Y°` of `φ`. The points of `Y'` outside `B'` are sent by `φ` to points of `Y` outside `B` by
-the topological invariance of the boundary (`IsLocalHomeomorph.mapsTo_modelWithCorners_interior`),
-so no hypothesis on `φ` and the boundaries is needed.
+the topological invariance of the boundary
+(`TauCeti.IsManifoldBoundaryPair.coe_homeomorph_apply_mem_iff`), so no hypothesis on `φ` and the
+boundaries is needed.
 
 ## Main results
 
@@ -216,8 +217,9 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
   have hy' : y ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y' := by
     rw [h'.interior_chartedSpace]
     exact hy
-  have hφy : φ y ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y :=
-    φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior _ _ rfl hy'
+  have hφy : φ y ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := by
+    rw [h.interior_chartedSpace]
+    exact (h.coe_homeomorph_apply_mem_iff h' φ y).not.2 hy
   let p : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y' := ⟨y, hy'⟩
   let q : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := ⟨φ y, hφy⟩
   -- read the target stalk in `Hₙ(Y, Y ∖ {φ y}; k)`

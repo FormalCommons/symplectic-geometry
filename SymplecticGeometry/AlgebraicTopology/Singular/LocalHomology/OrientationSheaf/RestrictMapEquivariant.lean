@@ -114,12 +114,8 @@ theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
     (EquivariantStructure.stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom_assoc
     (orientationSheafEquivariantStructure k I ρ) f hρσ g x _).symm
   simp only [stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom]
-  have hx : (x : X) ∉ B := by
-    have hx' := (σ g).symm.isLocalHomeomorph.mapsTo_modelWithCorners_interior
-      (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-      rfl hy
-    rw [Homeomorph.symm_apply_apply, h.interior_chartedSpace] at hx'
-    exact hx'
+  have hx : (x : X) ∉ B :=
+    (h.coe_homeomorph_apply_mem_iff h (σ g) x).not.1 (by simpa [h.interior_chartedSpace] using hy)
   have hψ : ∀ z : Y, (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map ψ.hom =
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
         (h.orientationSheafRestrictMap k I hYN hopen hE).hom ≫
