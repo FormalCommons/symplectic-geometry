@@ -6,12 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
 public import SymplecticGeometry.LinearAlgebra.TensorProduct.Basis
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.LocallyConstant.Units
 import SymplecticGeometry.LinearAlgebra.Basis.Int
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceTopStratum
+import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pullback
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
+import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 
 /-!
 # The signs of the top strata on the regular loci
@@ -45,6 +50,14 @@ multiplication by a locally constant function on `Y_I^t` with values in the unit
 * `Orientation.topLineSign_of_apply_eq_neg`: the other generator, `-b ()`, gives `-topLineSign`.
 * `Orientation.topLineSign_eq_or_eq_neg`: any two generators give the same function or opposite
   ones, as the generators of `o_t` are `± b ()`.
+* `Orientation.topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint`: the
+  compatibility with the footprint maps. For `I ⊆ J`, on the part `D = Y_J^t ↓∩ C_IJ` of the
+  slice, `topLineSign` at `J`, read through the inclusion `D → Y_J^t`, is `topLineSign` at `I`,
+  read through the footprint map `D → Y_I^t`; pointwise,
+  `Orientation.topLineSign_apply_eq_topLineSign_regLocusSliceInterFootprint`. It comes from the
+  field `normalIso_footprintMap` of the orientation data and the compatibility
+  `sliceNormalOrientationIso_regStratumIicOrientationIso` of the slice comparisons with the
+  orientation isomorphisms of the closed strata.
 
 The same construction for a boundary stratum of dimension `d - 1` needs the orientation data of
 the boundary stratification, which is not here.
@@ -63,6 +76,7 @@ noncomputable section
 universe u
 
 open CategoryTheory MonoidalCategory MonoidalClosed TopCat SymplecticGeometry TensorProduct
+  Set.Notation
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
 
@@ -213,6 +227,80 @@ theorem topLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.line t)) :
   rcases b.apply_unit_eq_or_eq_neg b' with h | h
   · exact .inl (by rw [show b' = b from Module.Basis.eq_of_apply_eq fun _ ↦ h])
   · exact .inr (o.topLineSign_of_apply_eq_neg I hdim h)
+
+/-- **`topLineSign` is compatible with the footprint maps.** For `I ⊆ J` and a stratum `t` of full
+dimension, write `D = Y_J^t ↓∩ C_IJ` for the part of the slice `C_IJ` in the closed stratum
+`Y_J^t`, `i : D → Y_J^t` for its inclusion and `ψ : D → Y_I^t` for its footprint map
+(`regLocusSliceInterFootprint`). For any generator `b ()` of `o_t`, the function `topLineSign` at
+`J`, read on `D` through `i`, is the function `topLineSign` at `I`, read on `D` through `ψ`.
+
+This follows from the compatibility `normalIso_footprintMap` of condition 3 with the footprint
+maps, once both sides are written with `normalIso_hom_eq_topLineSign` and the slice comparisons
+are matched by `sliceNormalOrientationIso_regStratumIicOrientationIso`: the two functions then
+multiply the locally constant sheaf `ψ^* o_(Y_I^t)` in the same way. -/
+theorem topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint {I J : Finset A}
+    (h : I ⊆ J) (b : Module.Basis Unit ℤ (o.line t)) :
+    (o.topLineSign J hdim b).comap
+        (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) =
+      (o.topLineSign I hdim b).comap (𝒜.regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)) := by
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.regLocusChartedSpace I
+  -- `normalIso_hom_eq_topLineSign` with the sheaf at which the twist is removed written out:
+  -- elaborated from its `_`, that sheaf is a projection that `rw` and `simp` cannot match below
+  have hN : ∀ K : Finset A, (o.normalIso K t).hom =
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app
+          ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic K t)))).obj
+            (letI := 𝒜.regLocusChartedSpace K
+             orientationSheaf k (𝒜.regLocus K)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K)))) ≫
+        (σ.regStratumIicOrientationIso K k hdim).hom ≫
+        ((σ.isManifoldBoundaryPair_regStratumIic K t).orientationSheaf k).locallyConstantSMulEnd
+          (o.topLineSign K hdim b) := fun K ↦ o.normalIso_hom_eq_topLineSign K hdim b
+  have hf := o.normalIso_footprintMap h t
+  rw [hN I, hN J, regLocusSliceInterNormalOrientationIso_hom] at hf
+  simp only [Functor.map_comp, Category.assoc, TopCat.Sheaf.pullback_map_locallyConstantSMulEnd]
+    at hf
+  -- remove the twist by `k ⊗ o_t` on both sides: past the inverse images, then past the
+  -- slice comparison of the regular loci and the exchange of the two twists
+  rw [← Functor.map_comp_assoc,
+    TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app,
+    Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
+    at hf
+  simp only [NatTrans.naturality_assoc, Functor.id_map,
+    Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc] at hf
+  -- the space `D` is given explicitly: unified from the goal, it is not the one of `hf`
+  rw [cancel_epi, TopCat.Sheaf.sheafCompose_ihom_map_locallyConstantSMulEnd
+      (X := TopCat.of (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)),
+    TopCat.Sheaf.locallyConstantSMulEnd_comp
+      (X := TopCat.of (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)),
+    reassoc_of% (σ.sliceNormalOrientationIso_regStratumIicOrientationIso (k := k) h hdim)] at hf
+  simp only [Functor.map_comp, Category.assoc, cancel_epi] at hf
+  -- the two identifications `ι^* ψ_IJ^* ≅ ψ^* j_I^*` of the square of footprint maps agree
+  have hU := congrArg Iso.hom (TopCat.Sheaf.pullbackCompIsoOfComm_symm_app (A := ModuleCat.{u} k)
+    (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).symm
+    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
+  simp only [Iso.app_hom, Iso.symm_hom, TopCat.Sheaf.pullbackCompIsoOfComm_inv_app,
+    TopCat.Sheaf.pullbackCompIsoOfComm_hom_app] at hU
+  simp only [Iso.app_hom, Iso.app_inv] at hf
+  rw [reassoc_of% hU] at hf
+  simp only [cancel_epi] at hf
+  exact (((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_isLocallyConstant
+    k).pullback _).locallyConstantSMulEnd_injective hf
+
+/-- **`topLineSign` is compatible with the footprint maps**, pointwise: for `I ⊆ J`, a stratum
+`t` of full dimension and a point `y` of `Y_J^t ↓∩ C_IJ`, the value of `topLineSign` at `J` at `y`
+is its value at `I` at the footprint of `y` (`regLocusSliceInterFootprint`). -/
+theorem topLineSign_apply_eq_topLineSign_regLocusSliceInterFootprint {I J : Finset A}
+    (h : I ⊆ J) (b : Module.Basis Unit ℤ (o.line t))
+    (y : σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :
+    o.topLineSign J hdim b y =
+      o.topLineSign I hdim b (𝒜.regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) y) := by
+  simpa using DFunLike.congr_fun
+    (o.topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint hdim h b) y
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
 
