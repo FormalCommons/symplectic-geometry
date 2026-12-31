@@ -116,6 +116,15 @@ The proof of `contMDiffAt_negGradientFlow_levelCrossingTime` follows that of the
 (`SymplecticGeometry.Geometry.Manifold.Morse.Stable.LevelSlice`), for the negative gradient of an
 arbitrary metric in place of an adapted pseudo-gradient.
 
+## Implementation notes
+
+A level slice that is only a set, as in `bijOn_negGradientFlow_levelCrossingTime`, is written
+`Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`. A level slice that is a type, carrying a topology or a charted space
+structure, is written with `{x | f x = c}`, the form of Tau Ceti's
+`Flow.orbitQuotientHomeomorphLevelSlice` and `Flow.levelSliceDiffeomorph`: the two forms are
+equal only after unfolding the membership in `{c}`, so instance search does not identify the two
+subtypes.
+
 ## References
 
 * [A. Banyaga and D. Hurtubise, *Lectures on Morse Homology*][BanyagaHurtubise2004], Chapter 6
@@ -241,15 +250,15 @@ theorem exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice
 
 /-- **Following the flow is a bijection between level slices of trajectories.** For
 two values `c`, `c'` strictly between `f b` and `f a`, sending a point of
-`Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` to the point of its orbit under the negative gradient flow on the level
-`{f = c'}` is a bijection onto `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c'}`. -/
+`Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}` to the point of its orbit under the negative gradient flow on the level
+`{f = c'}` is a bijection onto `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c'}`. -/
 theorem bijOn_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {c' : ℝ} (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a) :
     BijOn (fun x ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' x) x)
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-        {x | f x = c})
+        f ⁻¹' {c})
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-        {x | f x = c'}) :=
+        f ⁻¹' {c'}) :=
   have hab : a ≠ b := ne_of_apply_ne f (hc.1.trans hc.2).ne'
   Flow.bijOn_flow_levelCrossingTime
     ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
