@@ -92,13 +92,25 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   pushforward form of the map that Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexInclusion`
   gives in pullback form: the stratum maps need the value at a compact set `K ⊆ X`, not at
   `K ∩ X^<t`.
+* `partialVirtualDiagramBoundaryIicInclusion hst k hΓ n B`: the maps
+  `partialVirtualComplexBoundaryIicInclusion` on the intervals `I ⊆ J ⊆ B`, as one map from the
+  pushforward along `X^≤s → X` of the interval diagram of partial virtual complexes of
+  `σ.restrictAtlas s` to the pushforward along `X^<t → X^≤t` and `X^≤t → X` of that of the
+  boundary atlas. It is the same composite, of whiskered natural transformations, with the maps of
+  diagrams `TauCeti.ImplicitAtlas.Core.partialVirtualDiagramTransportIso`,
+  `TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom` and
+  `TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion` in place of the maps of
+  partial complexes, so that it commutes with the weighted interval arrows by construction; its
+  component at an interval is `partialVirtualComplexBoundaryIicInclusion`
+  (`partialVirtualDiagramBoundaryIicInclusion_app`).
 
-The two maps are composites through the cut, which is Tau Ceti's restriction of the boundary
+The three maps are composites through the cut, which is Tau Ceti's restriction of the boundary
 atlas to a subthickening, with the same regular loci, only by definition. This file therefore
 imports with `import all` the modules of Tau Ceti that define `restrictAtlas`, `boundaryAtlas`,
 `ImplicitAtlas.toImplicitAtlasWithBoundary` and `ImplicitAtlas.Core.restrictRegLocus`. For the same
-reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma is how
-other files use them.
+reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma and the
+component lemma `partialVirtualDiagramBoundaryIicInclusion_app` are how other files use
+them.
 
 Nothing here needs `dim t = dim s + 1`; that hypothesis enters when the virtual dimension
 `dim t - 1` of the boundary atlas is compared with the virtual dimension `dim s` of
@@ -453,6 +465,102 @@ noncomputable def partialVirtualComplexBoundaryIicInclusion (I : Finset A) {J : 
             _)
           k n I hJB) ≫
     (σ.pushforwardBaseBoundaryIso t).inv.app _
+
+/-- **The map of interval diagrams of partial virtual complexes from a closed stratum to the
+boundary of a larger one.** For `s < t`, a finite set `B` of indices and a virtual dimension `n`,
+a map from the pushforward along `X^≤s → X` of the interval diagram of partial virtual complexes
+of `σ.restrictAtlas s` to the pushforward along `X^<t → X^≤t` and then `X^≤t → X` of that of the
+boundary atlas of `σ.restrictAtlas t`. It is the composite of whiskered natural transformations in
+the order of `partialVirtualComplexBoundaryIicInclusion`: `pushforwardBoundaryIicIso hst`, the
+inverse of the isomorphism of diagrams of the transport
+(`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramTransportIso`), the map of diagrams of the
+isomorphism of atlases `restrictAtlasBoundaryIicIso hst`
+(`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom`), the inclusion of the cut in the
+boundary atlas (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion`), and the
+inverse of `pushforwardBaseBoundaryIso t`. Its component at an interval `I ⊆ J ⊆ B` is
+`partialVirtualComplexBoundaryIicInclusion hst k n I hJB`
+(`partialVirtualDiagramBoundaryIicInclusion_app`). -/
+noncomputable def partialVirtualDiagramBoundaryIicInclusion :
+    (σ.restrictAtlas s).partialVirtualDiagram k hΓ n B ⋙
+        TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal ⟶
+      (σ.restrictAtlas t).boundaryAtlas.partialVirtualDiagram k hΓ n B ⋙
+        TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+            (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))))
+          (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal ⋙
+        TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal :=
+  Functor.whiskerLeft _ (σ.pushforwardBoundaryIicIso hst).hom ≫
+    Functor.whiskerRight
+      (Functor.whiskerRight
+          (((σ.restrictAtlas s).toCore.partialVirtualDiagramTransportIso
+              (σ.boundaryBaseIicHomeomorph hst) k hΓ n B).inv ≫
+            (ImplicitAtlas.Core.Shrinking.ofIso (σ.restrictAtlasBoundaryIicIso hst)
+              (σ.restrictAtlasBoundaryIicIso_groupEquiv hst)
+              (σ.restrictAtlasBoundaryIicIso_obstructionEquiv hst)).partialVirtualDiagramHom
+              k hΓ n B) _ ≫
+        -- as in `partialVirtualComplexBoundaryIicInclusion`
+        ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion
+          (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
+          (hC := (σ.restrictCellLikeStratification t).boundaryStratification
+            |>.isSubthickening_preimage_Iic _)
+          (hY := (σ.restrictCellLikeStratification t).boundaryStratification
+            |>.preimage_stratum_empty_Iic _)
+          (σ.restrictAtlasBoundaryIic hst).toCore.isRegLocusShrinking_regLocus
+          (isStratification_iff.1
+            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+            _)
+          k hΓ n B)
+      (TopCat.KPresheaf.pushforward _ (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)) ≫
+    Functor.whiskerLeft _ (σ.pushforwardBaseBoundaryIso t).inv
+
+-- Not `@[simp]`, for the reason given at `TauCeti.ImplicitAtlas.Core.Shrinking.
+-- partialVirtualDiagramHom_app`.
+/-- The component at an interval `I ⊆ J` of the map of interval diagrams from a closed stratum to
+the boundary of a larger one is the map of partial virtual complexes
+`partialVirtualComplexBoundaryIicInclusion`. -/
+theorem partialVirtualDiagramBoundaryIicInclusion_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    Eq (α := (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+          (isStratification_iff.1 σ.isStratification_baseStratum s
+            |>.isProperMap_ofHom_subtypeVal)).obj
+        ((σ.restrictAtlas s).partialVirtualComplex k n x.unop.fst.val x.unop.snd.property) ⟶
+      (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+          (isStratification_iff.1 σ.isStratification_baseStratum t
+            |>.isProperMap_ofHom_subtypeVal)).obj
+        ((TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+            (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))))
+            (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal).obj
+          ((σ.restrictAtlas t).boundaryAtlas.partialVirtualComplex k n x.unop.fst.val
+            x.unop.snd.property)))
+      ((σ.partialVirtualDiagramBoundaryIicInclusion hst k hΓ n B).app x)
+      (σ.partialVirtualComplexBoundaryIicInclusion hst k n B x.unop.fst.val
+        x.unop.snd.property) := by
+  have transport := congrArg Iso.inv (CategoryTheory.Iso.ext
+    (ImplicitAtlas.Core.partialVirtualDiagramTransportIso_hom_app
+      (𝒜 := (σ.restrictAtlas s).toCore) (e := σ.boundaryBaseIicHomeomorph hst) (k := k) (hΓ := hΓ)
+      (d := n) B x) : ((σ.restrictAtlas s).toCore.partialVirtualDiagramTransportIso
+        (σ.boundaryBaseIicHomeomorph hst) k hΓ n B).app x = _)
+  rw [Iso.app_inv] at transport
+  -- `partialVirtualComplexBoundaryIicInclusion` has no public `_def` lemma (see the module
+  -- docstring), so it is unfolded here
+  unfold partialVirtualComplexBoundaryIicInclusion
+  rw [← transport, ← ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom_app (hΓ := hΓ),
+    ← ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion_app
+      (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
+      (hC := (σ.restrictCellLikeStratification t).boundaryStratification
+        |>.isSubthickening_preimage_Iic _)
+      (hY := (σ.restrictCellLikeStratification t).boundaryStratification
+        |>.preimage_stratum_empty_Iic _)
+      (σ.restrictAtlasBoundaryIic hst).toCore.isRegLocusShrinking_regLocus
+      (hYc := isStratification_iff.1
+        (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum _)
+      (k := k) (hΓ := hΓ) (d := n) B x]
+  -- what is left are the components of whiskered and composed natural transformations
+  rfl
 
 /-- **The map of virtual cochain complexes from a closed stratum to the boundary of a larger
 one.** For `s < t`, a finite set `B` of indices and a virtual dimension `n`, a map of K-presheaves
