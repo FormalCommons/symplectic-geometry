@@ -31,7 +31,7 @@ trajectories are represented by their points on one level. This file takes the m
 ## Main results
 
 * `SymplecticGeometry.bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice`: for a
-  level `c` strictly between `f q` and `f p`, following the flow to the level `c` is a bijection
+  level `c` with `f q < c < f p`, following the flow to the level `c` is a bijection
   from the slice onto `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`: every such level sees the same trajectories.
   So a sum over the slice of a function that is constant along orbits is the same sum over any
   such level (`SymplecticGeometry.finsum_mem_negGradientTrajectorySlice_eq_of_level`).
@@ -104,8 +104,8 @@ theorem negGradientTrajectorySlice_subset (p q : M) :
   rw [negGradientTrajectorySlice_def]
   exact inter_subset_left
 
-/-- **The level of the slice does not matter.** For `p ≠ q` and a value `c` strictly between
-`f q` and `f p`, sending a point of the middle-level slice from `p` to `q` to the point of its
+/-- **The level of the slice does not matter.** For `p ≠ q` and a value `c` with
+`f q < c < f p`, sending a point of the middle-level slice from `p` to `q` to the point of its
 orbit under the negative gradient flow on the level `{f = c}` is a bijection onto
 `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`. -/
 theorem bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice (hpq : p ≠ q)
@@ -118,8 +118,8 @@ theorem bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice (hpq 
   exact bijOn_negGradientFlow_levelCrossingTime g hf hpq
     ⟨by linarith [hc.1, hc.2], by linarith [hc.1, hc.2]⟩ hc
 
-/-- **Sums over the trajectories do not depend on the level.** For `p ≠ q`, a value `c` strictly
-between `f q` and `f p`, and a function `F` that is constant along the orbits of the points of the
+/-- **Sums over the trajectories do not depend on the level.** For `p ≠ q`, a value `c` with
+`f q < c < f p`, and a function `F` that is constant along the orbits of the points of the
 middle-level slice, the sum of `F` over the middle-level slice from `p` to `q` is its sum over
 `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`. -/
 theorem finsum_mem_negGradientTrajectorySlice_eq_of_level {N : Type*} [AddCommMonoid N]
@@ -136,7 +136,7 @@ namespace IsMorseSmaleGradient
 variable {g}
 
 /-- In consecutive index, a level slice on a level that is not a critical value is closed: it is
-the set of records of broken trajectories on that one level. -/
+the preimage of the closed set of records of broken trajectories on that one level. -/
 private theorem isClosed_unstableSet_inter_stableSet_inter_level_of_forall_ne
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f) (hpq : p ≠ q)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p ≤ manifoldMorseIndex 𝓘(ℝ, E) f q + 1)
@@ -162,8 +162,7 @@ private theorem isClosed_unstableSet_inter_stableSet_inter_level_of_forall_ne
 
 /-- **Finiteness of the index-one trajectories on a level.** Let `f` be a Morse function whose
 negative gradient for `g` is Morse–Smale, and `p`, `q` points of `M` with `ind p = ind q + 1`.
-Then for every value `c` the level slice `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}` is finite. It is empty unless
-`c` lies strictly between `f q` and `f p`. -/
+Then for every value `c` the level slice `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}` is finite. -/
 theorem finite_unstableSet_inter_stableSet_inter_level (h : IsMorseSmaleGradient g f)
     (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1) (c : ℝ) :
