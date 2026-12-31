@@ -129,6 +129,7 @@ isomorphism `regLocusSliceNormalOrientationIso` of these two steps on the whole 
 (`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic`), for the regular zero
 sets `Z_J` and `Z_I` (`regLocusSliceFootprint_mem_regZeroSet_iff`), so that the footprint map
 `regZeroSetSliceFootprint h` is `regLocusSliceInterFootprint` for these sets
+(`regZeroSetSlice_def`, `regZeroSetSliceFootprint_def`), and so is the comparison
 (`regZeroSetSliceNormalOrientationIso_def`). Unfolded, as
 `regZeroSetSliceNormalOrientationIso_eq`, the pullbacks along the two ways around the squares of
 inclusions and footprint maps are matched by
@@ -356,10 +357,18 @@ theorem regLocusSliceFootprint_regLocusAct {I J : Finset A} (h : I ⊆ J) (g : (
 /-- The part `W_IJ` of the regular zero set `Z_J` that lies in the slice `regLocusSlice h` of
 `X_J^reg` over `X_I^reg`, for `I ⊆ J`: the points of `Z_J` whose footprint `ψ_IJ` lies in
 `X_I^reg`. -/
--- Exposed: `regZeroSetSliceNormalOrientationIso_def` states that the slice comparison on this
--- set is the general one on `Z_J ↓∩ regLocusSlice h`, which needs this set to unfold to that one.
+-- Exposed: `regZeroSetSlice_def` states it as `Z_J ↓∩ regLocusSlice h`, and
+-- `regZeroSetSliceNormalOrientationIso_def` states that the slice comparison on this set is the
+-- general one on `Z_J ↓∩ regLocusSlice h`, which needs this set to unfold to that one.
 @[expose] def regZeroSetSlice {I J : Finset A} (h : I ⊆ J) : Set (𝒜.regZeroSet J) :=
   {x | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}
+
+open Set.Notation in
+/-- The part `W_IJ` of the regular zero set `Z_J` is its preimage `Z_J ↓∩ C` of the slice
+`C = regLocusSlice h` under the inclusion `Z_J → X_J^reg`. -/
+theorem regZeroSetSlice_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetSlice h = 𝒜.regZeroSet J ↓∩ 𝒜.regLocusSlice h :=
+  (rfl)
 
 @[simp]
 theorem mem_regZeroSetSlice {I J : Finset A} {h : I ⊆ J} {x : 𝒜.regZeroSet J} :
@@ -421,10 +430,19 @@ theorem regLocusSliceFootprint_mem_regZeroSet_iff {I J : Finset A} (h : I ⊆ J)
 (`regLocusSliceFootprint_mem_regZeroSet_iff`). It is the footprint map
 `regLocusSliceInterFootprint` of the part `Z_J ↓∩ C` of the slice `C = regLocusSlice h`, which is
 `W_IJ`. -/
--- Exposed, for `regZeroSetSliceNormalOrientationIso_def`, as `regZeroSetSlice` is.
+-- Exposed, for `regZeroSetSliceFootprint_def` and `regZeroSetSliceNormalOrientationIso_def`, as
+-- `regZeroSetSlice` is.
 @[expose] def regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
     C(𝒜.regZeroSetSlice h, 𝒜.regZeroSet I) :=
   𝒜.regLocusSliceInterFootprint h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)
+
+/-- The footprint map `ψ_IJ : W_IJ → Z_I` is the footprint map `regLocusSliceInterFootprint` of
+the part `Z_J ↓∩ C` of the slice `C = regLocusSlice h`, for the regular zero sets `Z_J` and
+`Z_I`. -/
+theorem regZeroSetSliceFootprint_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetSliceFootprint h =
+      𝒜.regLocusSliceInterFootprint h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h) :=
+  (rfl)
 
 /-- The footprint maps of `W_IJ` and of the slice commute with the inclusions `W_IJ → C` and
 `Z_I → X_I^reg`. -/
@@ -432,15 +450,17 @@ theorem regLocusSliceFootprint_mem_regZeroSet_iff {I J : Finset A} (h : I ⊆ J)
 theorem coe_regZeroSetSliceFootprint_apply {I J : Finset A} (h : I ⊆ J)
     (x : 𝒜.regZeroSetSlice h) :
     (𝒜.regZeroSetSliceFootprint h x : 𝒜.regLocus I) =
-      𝒜.regLocusSliceFootprint h (𝒜.regZeroSetSliceInclusion h x) :=
-  𝒜.coe_regLocusSliceInterFootprint_apply h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h) x
+      𝒜.regLocusSliceFootprint h (𝒜.regZeroSetSliceInclusion h x) := by
+  rw [regZeroSetSliceFootprint_def]
+  exact 𝒜.coe_regLocusSliceInterFootprint_apply h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h) x
 
 /-- For `I ⊆ J`, the footprint map `ψ_IJ : W_IJ → Z_I` is a local homeomorphism, as the
 footprint map of the part `Z_J ↓∩ C` of the slice `C = regLocusSlice h`
 (`isLocalHomeomorph_regLocusSliceInterFootprint`). -/
 theorem isLocalHomeomorph_regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
-    IsLocalHomeomorph (𝒜.regZeroSetSliceFootprint h) :=
-  𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+    IsLocalHomeomorph (𝒜.regZeroSetSliceFootprint h) := by
+  rw [regZeroSetSliceFootprint_def]
+  exact 𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
     (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)
 
 /-- The action of `g ∈ Γ_J` on the regular zero set `Z_J` maps `W_IJ` into itself. -/
