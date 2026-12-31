@@ -25,19 +25,21 @@ prove for posets apply to it.
 * `TauCeti.IsStratification.toAntisymmetrization`,
   `TauCeti.IsCellLikeOn.toAntisymmetrization`: the composite with `toAntisymmetrization` is a
   stratification, and is cell-like on `U` for the dimension `dim ∘ ofAntisymmetrization`.
-* `TauCeti.IsCellLikeOn.dim_eq_of_antisymmRel`: two equivalent strata `r` and `r'` have the same
-  closed stratum, so where that closed stratum meets `U`, invariance of dimension
-  (`TauCeti.IsManifoldBoundaryPair.le_of_mem_nhdsWithin`) gives `dim r = dim r'`. Hence the
-  dimension `dim ∘ ofAntisymmetrization` does not depend on the choice of representatives there
-  (`TauCeti.IsCellLikeOn.dim_ofAntisymmetrization_toAntisymmetrization`).
+* `TauCeti.IsCellLikeOn.dim_ofAntisymmetrization_toAntisymmetrization`: the dimension
+  `dim ∘ ofAntisymmetrization` does not depend on the choice of representatives where the closed
+  stratum meets `U`, since equivalent strata then have the same dimension
+  (`TauCeti.IsCellLikeOn.dim_eq_of_antisymmRel`, in
+  `SymplecticGeometry/Topology/Stratification/CellLike.lean`).
+* `TauCeti.IsCellLikeOn.ncard_Ioo_toAntisymmetrization_eq_two`: **the diamond property for a
+  preorder, counting.** For `x ∈ U` and `u` above `σ x` with `dim u = dim (σ x) + 2`, the strata
+  strictly between `σ x` and `u` form exactly two equivalence classes. This is
+  `TauCeti.IsCellLikeOn.ncard_Ioo_eq_two` read in the antisymmetrization; the dimension half,
+  `TauCeti.IsCellLikeOn.dim_eq_add_one_of_mem_Ioo`, holds for a preorder as it stands.
 * `TauCeti.IsCellLikeOn.antisymmRel_or_antisymmRel_of_mem_Ioo`,
-  `TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`: **the diamond property for a preorder.** For
-  `x ∈ U` and `u` above `σ x` with `dim u = dim (σ x) + 2`, two strata `t` and `t'` strictly
-  between `σ x` and `u` with `¬ t ≤ t'` are, up to equivalence, the only ones there, and
-  `¬ t' ≤ t` too. This is `TauCeti.IsCellLikeOn.ncard_Ioo_eq_two` and
-  `TauCeti.IsCellLikeOn.dim_eq_add_one_of_mem_Ioo` read in the antisymmetrization. In a preorder
-  the hypothesis `t ≠ t'` would not do: a stratum equivalent to `t` but distinct from it has the
-  same closed stratum as `t`.
+  `TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`: two strata `t` and `t'` strictly between `σ x` and
+  `u` as above, with `¬ t ≤ t'`, are, up to equivalence, the only ones there, and `¬ t' ≤ t` too.
+  In a preorder the hypothesis `t ≠ t'` would not do: a stratum equivalent to `t` but distinct
+  from it has the same closed stratum as `t`.
 
 ## References
 
@@ -77,21 +79,6 @@ theorem toAntisymmetrization (h : IsCellLikeOn σ U dim) :
       preimage_toAntisymmetrization_Iio]
     exact isCellLikeOn_iff.1 h _
 
-/-- In a stratification by a preorder, cell-like on `U` for `dim`, two equivalent strata `r` and
-`r'` (`r ≤ r'` and `r' ≤ r`) have the same dimension as soon as their common closed stratum
-meets `U`. -/
-theorem dim_eq_of_antisymmRel (h : IsCellLikeOn σ U dim) {x : X} (hx : x ∈ U) {r r' : S}
-    (hxr : σ x ≤ r) (hr : AntisymmRel (· ≤ ·) r r') : dim r = dim r' := by
-  have h₁ := isCellLikeOn_iff.1 h r
-  have h₂ : IsManifoldBoundaryPair (U ∩ σ ⁻¹' Iic r) (U ∩ σ ⁻¹' Iio r) (dim r') := by
-    have hIic : σ ⁻¹' Iic r = σ ⁻¹' Iic r' := by ext; simp [hr.le_congr_right]
-    have hIio : σ ⁻¹' Iio r = σ ⁻¹' Iio r' := by ext; simp [hr.lt_congr_right]
-    rw [hIic, hIio]
-    exact isCellLikeOn_iff.1 h r'
-  have hxY : x ∈ U ∩ σ ⁻¹' Iic r := ⟨hx, hxr⟩
-  exact le_antisymm (h₁.le_of_mem_nhdsWithin h₂ hxY self_mem_nhdsWithin)
-    (h₂.le_of_mem_nhdsWithin h₁ hxY self_mem_nhdsWithin)
-
 /-- In a stratification by a preorder, cell-like on `U` for `dim`, the representative of the class
 of a stratum `r` whose closed stratum meets `U` has the dimension of `r`. -/
 theorem dim_ofAntisymmetrization_toAntisymmetrization (h : IsCellLikeOn σ U dim) {x : X}
@@ -102,6 +89,21 @@ theorem dim_ofAntisymmetrization_toAntisymmetrization (h : IsCellLikeOn σ U dim
 
 variable [Finite S] {x : X} {t t' u : S}
 
+/-- **The diamond property for a preorder, counting.** In a stratification by a finite preorder,
+cell-like on `U` for `dim`, let `x ∈ U` and let `u` lie above `σ x` with
+`dim u = dim (σ x) + 2`. Then the strata strictly between `σ x` and `u` fall into exactly two
+equivalence classes: the interval between the classes of `σ x` and `u` in the antisymmetrization
+has two elements. -/
+theorem ncard_Ioo_toAntisymmetrization_eq_two (h : IsCellLikeOn σ U dim)
+    (hσ : IsStratification σ) (hx : x ∈ U) (hu : σ x < u) (hdim : dim u = dim (σ x) + 2) :
+    (Ioo (_root_.toAntisymmetrization (· ≤ ·) (σ x))
+      (_root_.toAntisymmetrization (· ≤ ·) u)).ncard = 2 := by
+  refine h.toAntisymmetrization.ncard_Ioo_eq_two hσ.toAntisymmetrization hx
+    (toAntisymmetrization_lt_toAntisymmetrization_iff.2 hu) ?_
+  simp only [Function.comp_apply]
+  rw [h.dim_ofAntisymmetrization_toAntisymmetrization hx hu.le,
+    h.dim_ofAntisymmetrization_toAntisymmetrization hx le_rfl, hdim]
+
 /-- **The diamond property for a preorder.** In a stratification by a finite preorder, cell-like on
 `U` for `dim`, let `x ∈ U`, let `u` lie above `σ x` with `dim u = dim (σ x) + 2`, and let `t`
 and `t'` lie strictly between `σ x` and `u` with `¬ t ≤ t'`. Then every stratum strictly
@@ -111,20 +113,14 @@ theorem antisymmRel_or_antisymmRel_of_mem_Ioo (h : IsCellLikeOn σ U dim)
     (htt' : ¬t ≤ t') (hdim : dim u = dim (σ x) + 2) {r : S} (hr : r ∈ Ioo (σ x) u) :
     AntisymmRel (· ≤ ·) r t ∨ AntisymmRel (· ≤ ·) r t' := by
   let q : S → Antisymmetrization S (· ≤ ·) := _root_.toAntisymmetrization (· ≤ ·)
-  have h' : IsCellLikeOn (q ∘ σ) U (dim ∘ ofAntisymmetrization (· ≤ ·)) := h.toAntisymmetrization
-  have hq {r : S} (hr : r ∈ Ioo (σ x) u) : q r ∈ Ioo ((q ∘ σ) x) (q u) :=
+  have hq {r : S} (hr : r ∈ Ioo (σ x) u) : q r ∈ Ioo (q (σ x)) (q u) :=
     ⟨toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.1,
       toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.2⟩
-  have hdimq : (dim ∘ ofAntisymmetrization (· ≤ ·)) (q u) =
-      (dim ∘ ofAntisymmetrization (· ≤ ·)) ((q ∘ σ) x) + 2 := by
-    simp only [Function.comp_apply]
-    rw [h.dim_ofAntisymmetrization_toAntisymmetrization hx (ht.1.trans ht.2).le,
-      h.dim_ofAntisymmetrization_toAntisymmetrization hx le_rfl, hdim]
   have hne : q t ≠ q t' := fun he ↦ htt' ((toAntisymmetrization_eq _ _ _).1 he).le
   -- The two classes of `t` and `t'` fill the interval, which has two elements.
-  have hIoo : ({q t, q t'} : Set _) = Ioo ((q ∘ σ) x) (q u) :=
+  have hIoo : ({q t, q t'} : Set _) = Ioo (q (σ x)) (q u) :=
     eq_of_subset_of_ncard_le (insert_subset (hq ht) (singleton_subset_iff.2 (hq ht')))
-      (by rw [h'.ncard_Ioo_eq_two hσ.toAntisymmetrization hx ((hq ht).1.trans (hq ht).2) hdimq,
+      (by rw [h.ncard_Ioo_toAntisymmetrization_eq_two hσ hx (ht.1.trans ht.2) hdim,
         ncard_pair hne])
   have hr' := hq hr
   rw [← hIoo, mem_insert_iff, mem_singleton_iff] at hr'
@@ -137,28 +133,12 @@ and `u` with `¬ t ≤ t'`. Then `¬ t' ≤ t` as well: both have dimension `dim
 theorem not_le_of_mem_Ioo (h : IsCellLikeOn σ U dim) (hx : x ∈ U) (ht : t ∈ Ioo (σ x) u)
     (ht' : t' ∈ Ioo (σ x) u) (htt' : ¬t ≤ t') (hdim : dim u = dim (σ x) + 2) : ¬t' ≤ t := by
   intro hle
-  let q : S → Antisymmetrization S (· ≤ ·) := _root_.toAntisymmetrization (· ≤ ·)
-  have h' : IsCellLikeOn (q ∘ σ) U (dim ∘ ofAntisymmetrization (· ≤ ·)) := h.toAntisymmetrization
-  -- The dimension of a stratum strictly between `σ x` and `u` is `dim (σ x) + 1`.
-  have hdim₁ {r : S} (hr : r ∈ Ioo (σ x) u) : dim r = dim (σ x) + 1 := by
-    have := h'.dim_eq_add_one_of_mem_Ioo hx (t := q r) (u := q u)
-      ⟨toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.1,
-        toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.2⟩ (by
-        simp only [Function.comp_apply]
-        rw [h.dim_ofAntisymmetrization_toAntisymmetrization hx (ht.1.trans ht.2).le,
-          h.dim_ofAntisymmetrization_toAntisymmetrization hx le_rfl, hdim])
-    simp only [Function.comp_apply] at this
-    rwa [h.dim_ofAntisymmetrization_toAntisymmetrization hx hr.1.le,
-      h.dim_ofAntisymmetrization_toAntisymmetrization hx le_rfl] at this
-  -- A point `z` of `U` in the stratum of the class of `t'` would have `dim t' < dim t`.
-  have hxt' : x ∈ (q ∘ σ) ⁻¹' Iic (q t') :=
-    mem_preimage.2 (toAntisymmetrization_le_toAntisymmetrization_iff.2 ht'.1.le)
-  obtain ⟨z, hzU, hz⟩ := h'.inter_preimage_singleton_nonempty_iff.2 ⟨x, hx, hxt'⟩
-  have hzt' : AntisymmRel (· ≤ ·) (σ z) t' := (toAntisymmetrization_eq _ _ _).1 hz
-  have hlt := h.dim_lt_of_lt hzU (lt_of_le_of_lt hzt'.le (lt_of_le_not_ge hle htt'))
+  -- A point `z` of `U` in a stratum equivalent to `t'` would have `dim t' < dim t`.
+  obtain ⟨z, hzU, hzt'⟩ := h.exists_mem_antisymmRel_of_le hx ht'.1.le
+  have hlt := h.dim_lt_of_lt hzU (hzt'.le.trans_lt (lt_of_le_not_ge hle htt'))
   have := h.dim_eq_of_antisymmRel hzU le_rfl hzt'
-  have := hdim₁ ht
-  have := hdim₁ ht'
+  have := h.dim_eq_add_one_of_mem_Ioo hx ht hdim
+  have := h.dim_eq_add_one_of_mem_Ioo hx ht' hdim
   omega
 
 end IsCellLikeOn
