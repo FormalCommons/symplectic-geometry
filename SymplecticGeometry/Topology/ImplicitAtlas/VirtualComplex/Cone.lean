@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 public import Mathlib.Data.Finset.Interval
 
@@ -41,9 +42,10 @@ induced by the identification of Tau Ceti's absolute diagram with the cone diagr
 mapping cones, `TopCat.KPresheaf.intervalDiagramTotalMappingConeIso`, which rests on Tau Ceti's
 `HomologicalComplex₂.totalMappingConeIso`. The bound `≤ d + m_B` on the degrees of the values that
 the latter needs comes from the instances
-`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj` and
+`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj` of
+`SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram` and
 `TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` of
-`SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram`.
+`SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic`.
 
 ## References
 
