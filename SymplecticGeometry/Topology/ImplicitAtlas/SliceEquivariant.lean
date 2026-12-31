@@ -169,42 +169,30 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
     (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h)
   have hzI := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
     (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I)
-  have h1 := (EquivariantStructure.IsHom.pullbackCompIsoOfEq_hom_app_of_eq
-      (e'' := orientationSheafEquivariantStructure k
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
-      (π := MonoidHom.id _) (π' := MonoidHom.id _) hw hzJ
-      (TopCat.comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ hr hc)
-      (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).comp
-    (EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
-      (e'' := orientationSheafEquivariantStructure k
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
-      (π := MonoidHom.id _) (π' := MonoidHom.id _) hr hc
-      (TopCat.comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ hr hc) rfl)
+  have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app
+    (e'' := orientationSheafEquivariantStructure k
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
+    (πf := MonoidHom.id _) (πg := MonoidHom.id _) (πf' := MonoidHom.id _)
+    (πg' := MonoidHom.id _) hw hzJ hr hc (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h) rfl
+  rw [Sheaf.pullbackCompIsoOfComm_hom_app] at h1
   simp only [EquivariantStructure.comap_id] at h1
-  have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_hom_app_of_eq
+  have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app
     (e'' := orientationSheafEquivariantStructure k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
-    (π := MonoidHom.id _) (π' := Finset.restrict₂MonoidHom Γ h) hr hψC
-    (TopCat.comp_apply_eq_of_semiconj_of_semiconj _ _ _ _ hr hψC) rfl
+    (πf := Finset.restrict₂MonoidHom Γ h) (πg := MonoidHom.id _) (πf' := MonoidHom.id _)
+    (πg' := Finset.restrict₂MonoidHom Γ h) (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h)
+    hzI hr hψC (𝒜.ofHom_regZeroSetSliceFootprint_comp h) rfl
+  rw [Sheaf.pullbackCompIsoOfComm_inv_app] at h4
   simp only [EquivariantStructure.comap_id] at h4
-  have h5 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
-    (e'' := orientationSheafEquivariantStructure k
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
-    (π := Finset.restrict₂MonoidHom Γ h) (π' := MonoidHom.id _)
-    (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h) hzI
-    (TopCat.comp_apply_eq_of_semiconj_of_semiconj (MonoidHom.id _)
-      (Finset.restrict₂MonoidHom Γ h) _ _ hr hψC)
-    (𝒜.ofHom_regZeroSetSliceFootprint_comp h)
-  simp only [EquivariantStructure.comap_id] at h5
   -- Unfold the isomorphism into its steps and compose their equivariance: the identification
-  -- `h1`, the move of the twist past the pullback to `W_IJ`, the middle `hM`, then `h4` and `h5`.
+  -- `h1`, the move of the twist past the pullback to `W_IJ`, the middle `hM`, then `h4`.
   rw [regLocusOrientationSheafEquivariantStructure_def,
     regLocusOrientationSheafEquivariantStructure_def, regZeroSetSliceNormalOrientationIso_def]
   simp only [EquivariantStructure.restrict_def] at hM ⊢
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom,
     regLocusSliceNormalOrientationIso_hom]
   exact (h1.twist _).comp ((EquivariantStructure.IsHom.pullbackSheafComposeIso_inv_app_twist _ _
-    hr).comp (hM.comp (h4.comp h5)))
+    hr).comp (hM.comp h4))
 
 /-- **The comparison of the twisted orientation sheaves over the regular zeros is
 `Γ_J`-equivariant**, for `I ⊆ J`: the isomorphism `regZeroSetSliceOrientationIso` intertwines the
