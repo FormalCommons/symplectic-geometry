@@ -10,7 +10,6 @@ public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import SymplecticGeometry.Analysis.SpecialFunctions.ImproperIntegrals
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
 import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
 import TauCeti.Analysis.SpecialFunctions.ImproperIntegrals
@@ -119,7 +118,8 @@ theorem eLpNorm_ofReal_exp_mul_setLIntegral_Iic_le {δ : ℝ} (hδ : 0 < δ) (b 
   have key := eLpNorm_setLIntegral_comp_sub_mul_le hh
     ((by fun_prop : Measurable fun u ↦ ENNReal.ofReal (rexp (δ * (b - u)))).aemeasurable.mul
       hg) hp
-  rw [lintegral_indicator measurableSet_Iic, _root_.lintegral_Iic_ofReal_exp_mul hδ] at key
+  rw [lintegral_indicator measurableSet_Iic, TauCeti.lintegral_Iic_ofReal_exp_mul hδ 0, mul_zero,
+    exp_zero, one_div] at key
   refine le_of_eq_of_le ?_ key
   congr 1
   ext s
