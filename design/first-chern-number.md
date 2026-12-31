@@ -1099,7 +1099,7 @@ issues, in an order where each issue's blockers come before it.
      (`ContinuousMap.singularHomologyOneIso_hom_map_map_inv_one`). These give
      `boundaryDegree_mul` and `boundaryDegree_eq_sum_degree`.
    - `AlgebraicTopology/Singular/Circle/Basic.lean`, used by
-     `Complex.lean`:
+     `Complex/Basic.lean`:
      `Circle.singularHomologyOneIso_inv_eq_complexOrientation`, the
      generator of `Circle.singularHomologyOneIso` is the one of the unit
      circle of `ℂ` selected by `Complex.orientation`.
@@ -1110,7 +1110,7 @@ issues, in an order where each issue's blockers come before it.
      is `γ + δ - γ.trans δ`
      (`SymplecticGeometry.TopCat.ιChainComplex_transSimplex_d`).
    - `Analysis/Complex/RadialProjection.lean`, used by
-     `Complex.lean` and `BoundaryDegree.lean`:
+     `Complex/Basic.lean` and `BoundaryDegree.lean`:
      `Circle.radialProjection : C(ℂ ∖ {0}, Circle)`, `z ↦ z / |z|`, Tau
      Ceti's `complSingletonHomotopyEquivSphere 0` read in `Circle`.
    - `Analysis/Normed/Module/Ball/Collar.lean`, used by
@@ -1143,7 +1143,7 @@ issues, in an order where each issue's blockers come before it.
      `AlgebraicTopology/Singular/LocalHomology/Orientation/Linear/Basic.lean`
      (`Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl`,
      on an inner product space the local orientation that an orientation
-     selects is the one of the identity chart; used by `Complex.lean` and
+     selects is the one of the identity chart; used by `Complex/Basic.lean` and
      `EulerNumber.lean`). The library had copies of these from Tau Ceti's
      main branch, which the move to `c9d170eed5a8` (#2025) deleted.
    - `AlgebraicTopology/Singular/LocalHomology/BoundaryClass.lean`, imported
@@ -1158,14 +1158,14 @@ issues, in an order where each issue's blockers come before it.
      `n`-manifold (`finrank ℝ F = n`), the two agree
      (`boundaryClass_eq_fundamentalClass_boundary`).
    - `AlgebraicTopology/Singular/LocalHomology/Orientation/Plane.lean`, used
-     by `Complex.lean` and by `Orientation/StdSimplex.lean` of part
+     by `Complex/Basic.lean` and by `Orientation/StdSimplex.lean` of part
      *Energy of pseudoholomorphic curves*: on a plane `E` oriented by `o`,
      with a linear isometry `φ : E ≃ₗᵢ[ℝ] ℂ` carrying `o` to
      `Complex.orientation`, the oriented local homology isomorphism of the
      identity chart at `p` is the connecting morphism, then radial
      projection after `y ↦ φ (y - p)`, then `Circle.singularHomologyOneIso`
      (`TauCeti.singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProjection`).
-   - `AlgebraicTopology/Singular/LocalHomology/Complex.lean`, used by
+   - `AlgebraicTopology/Singular/LocalHomology/Complex/Basic.lean`, used by
      `DiscBoundaryClass.lean` and `BoundaryDegree.lean`: radial projection
      sends the local orientation of `ℂ` at `0` selected by
      `Complex.orientation` to the generator of `H₁(Circle)`
