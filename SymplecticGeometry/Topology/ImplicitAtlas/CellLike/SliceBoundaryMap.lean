@@ -270,11 +270,9 @@ private theorem regStratumSliceFootprintOrientationSheafMap_eq_comp {I J : Finse
   simp only [Functor.map_comp, Category.assoc]
   congr 2
   -- move the slice comparison of `D_t` past the identification `ι^* ≅ ι'^* ι_t^*`
-  have hN := (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion h
-      hst)).inv.naturality (σ.regStratumSliceNormalOrientationIso k h t).hom
-  simp only [Functor.comp_map] at hN
-  rw [← reassoc_of% hN]
+  rw [← Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc
+    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion h hst)
+    (σ.regStratumSliceNormalOrientationIso k h t).hom]
   congr 1
   -- move the boundary isomorphism of `Y_I^t` past the square of footprint maps
   rw [Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc
