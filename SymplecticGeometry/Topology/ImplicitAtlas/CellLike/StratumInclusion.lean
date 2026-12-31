@@ -176,13 +176,20 @@ of the closed stratum of `s` in that of `t`:
   along supports:
   `partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualComplexReindexIso_hom` and
   `partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom`.
+* `partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι`:
+  for `s < t`, the map of interval diagrams to the boundary atlas followed by Tau Ceti's boundary
+  chain maps `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualDiagramι` of
+  `σ.restrictAtlas t` is `partialVirtualDiagramIicInclusion hst.le`, by
+  `partialVirtualComplexBoundaryIicInclusion_comp_pushforward_map_boundaryPartialVirtualComplexι`
+  on each interval.
 * For `s ≤ t ≤ w`, the inclusions for `s ≤ t` and for `t ≤ w` compose to the one for `s ≤ w`,
   both for deformation spaces (`deformationIicInclusion_deformationIicInclusion` and
   `deformationIicInclusion_comp_deformationIicInclusion`, since all three are
-  `(e, t, x) ↦ (e, t, x)`) and for partial virtual complexes
+  `(e, t, x) ↦ (e, t, x)`), for partial virtual complexes
   (`partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion`, by
   `TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq`
-  whiskered by the invariant chains functor).
+  whiskered by the invariant chains functor) and, interval by interval, for their maps of
+  interval diagrams (`partialVirtualDiagramIicInclusion_comp_partialVirtualDiagramIicInclusion`).
 
 Nothing here needs `dim t = dim s + 1`; that hypothesis enters when the virtual dimension
 `dim t - 1` of the boundary atlas is compared with the virtual dimension `dim s` of
@@ -896,11 +903,10 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
     intro _ _ _ _ h c pc b pb _ _ _ _ ψ₁ ψ₂ χ
     rw [Category.assoc, ← Functor.map_comp_assoc, Category.assoc, ← Functor.map_comp_assoc,
       Category.assoc, Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
-      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
-      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap]
-    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap_assoc, Iso.hom_inv_id_assoc,
+      Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
+      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap_assoc,
+      Iso.hom_inv_id, Category.comp_id]
     -- the two identifications are for the same diagram, grouped differently
     exact Iso.hom_inv_id_assoc _ _
   have reassoc : ∀ {a b c d e f g h : TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
@@ -1416,6 +1422,33 @@ theorem partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagra
   exact partialVirtualDiagramSupportHom_comp_partialVirtualDiagramReindexIso_hom_app_app _ _ _ _
     hΓ m hd x K
 
+/-- **From a closed stratum through the boundary of a larger one, as maps of interval diagrams.**
+For `s < t` and a finite set `B` of indices, the map of interval diagrams
+`partialVirtualDiagramBoundaryIicInclusion hst`, in the virtual dimension `dim t - 1` of the
+boundary atlas of `σ.restrictAtlas t`, followed by Tau Ceti's boundary chain maps
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualDiagramι` of `σ.restrictAtlas t` pushed
+forward along `X^≤t → X`, is the map of interval diagrams `partialVirtualDiagramIicInclusion` for
+`s ≤ t` in the same virtual dimension. -/
+@[reassoc]
+theorem partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι
+    (hst : s < t) (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A) :
+    σ.partialVirtualDiagramBoundaryIicInclusion hst k hΓ (dim t - 1) B ≫
+        Functor.whiskerRight ((σ.restrictAtlas t).boundaryPartialVirtualDiagramι k hΓ B)
+          (TopCat.KPresheaf.pushforward
+            (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1 σ.isStratification_baseStratum t
+              |>.isProperMap_ofHom_subtypeVal)) =
+      σ.partialVirtualDiagramIicInclusion hst.le k hΓ (dim t - 1) B := by
+  -- the target of `partialVirtualDiagramBoundaryIicInclusion` is the source of the whiskered
+  -- boundary chain maps only after unfolding `boundaryPartialVirtualDiagram`, so `rw` sees an
+  -- ill-typed motive at the composite, and its two components are taken apart by unification
+  refine NatTrans.ext (funext fun x ↦ (NatTrans.comp_app _ _ _).trans ?_)
+  rw [Functor.whiskerRight_app, ImplicitAtlasWithBoundary.boundaryPartialVirtualDiagramι_app,
+    partialVirtualDiagramIicInclusion_app]
+  exact (congrArg (· ≫ _) (σ.partialVirtualDiagramBoundaryIicInclusion_app hst k hΓ _ B x)).trans
+    (σ.partialVirtualComplexBoundaryIicInclusion_comp_pushforward_map_boundaryPartialVirtualComplexι
+      hst _ _)
+
 variable {w : S} (htw : t ≤ w)
 
 /-- For `s ≤ t ≤ w`, applying the inclusion of deformation spaces for `s ≤ t` and then the one
@@ -1448,6 +1481,20 @@ theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion
     (congrArg (Functor.whiskerRight · (ImplicitAtlas.invariantChainsFunctor ρ k B _))
       (ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
         (σ.deformationIicInclusion_comp_deformationIicInclusion h htw I hJB)))
+
+/-- **The maps of interval diagrams of nested closed strata compose.** For `s ≤ t ≤ w`, a finite
+set `B` of indices and a virtual dimension `n`, the map of pushed-forward interval diagrams for
+`s ≤ t` followed by the one for `t ≤ w` is the one for `s ≤ w`. -/
+@[reassoc (attr := simp)]
+theorem partialVirtualDiagramIicInclusion_comp_partialVirtualDiagramIicInclusion
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A) :
+    σ.partialVirtualDiagramIicInclusion h k hΓ n B ≫
+        σ.partialVirtualDiagramIicInclusion htw k hΓ n B =
+      σ.partialVirtualDiagramIicInclusion (h.trans htw) k hΓ n B := by
+  refine NatTrans.ext (funext fun x ↦ ?_)
+  rw [NatTrans.comp_app, partialVirtualDiagramIicInclusion_app,
+    partialVirtualDiagramIicInclusion_app, partialVirtualDiagramIicInclusion_app]
+  exact σ.partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion h htw _ _
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

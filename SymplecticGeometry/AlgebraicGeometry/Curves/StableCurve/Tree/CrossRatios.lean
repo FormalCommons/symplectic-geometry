@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.PointToward
 public import SymplecticGeometry.Data.Set.Function
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.ComponentMatrix
 import SymplecticGeometry.Data.Fin.Tuple.Injective
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
 # Cross ratios of a tree of spheres
@@ -40,8 +40,9 @@ contracting a tail, isomorphisms and clutching all follow from this one comparis
 An isomorphism of trees of spheres acts on each component by a biholomorphism of the sphere,
 which carries the projections of the marks onto the component to their projections onto its image
 (`TreeCurve.Iso.pointToward_vertexEquiv`). Every biholomorphism of the sphere is a Möbius
-transformation (`Diffeomorph.exists_coe_eq_smul`), so isomorphic trees of spheres have the same
-cross ratios by the previous paragraph.
+transformation (`Diffeomorph.exists_coe_eq_smul`); `NodalGluing.Iso.componentMatrix f.toIso v`
+chooses a matrix for an isomorphism `f` on the component `v`, so isomorphic trees of spheres have
+the same cross ratios by the previous paragraph.
 
 ## Main definitions
 
@@ -279,12 +280,11 @@ variable {C} {C' : TreeCurve L}
 
 /-- **Isomorphic trees of spheres have the same cross ratios.** -/
 theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
-  -- The isomorphism acts on each component by a Möbius transformation.
-  choose g hg using fun v ↦ (e.toIso.componentDiffeomorph v).exists_coe_eq_smul (by simp)
+  -- The isomorphism acts on each component by the Möbius transformation of its matrix there.
   ext q
   refine (C.crossRatios_eq_of_pointToward_eq_smul e.toIso.vertexEquiv
-    (fun v ↦ Matrix.ProjGenLinGroup.mk (g v)) fun v k ↦ ?_).symm
-  rw [Iso.pointToward_vertexEquiv, hg]
+    (fun v ↦ Matrix.ProjGenLinGroup.mk (e.toIso.componentMatrix v)) fun v k ↦ ?_).symm
+  rw [Iso.pointToward_vertexEquiv, e.toIso.componentDiffeomorph_eq_componentMatrix_smul]
   simp
 
 end Iso

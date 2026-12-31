@@ -100,12 +100,6 @@ section replaceLeaves
 
 variable {s : Type} (l : s ↪ T.ι)
 
-/-- When no `l a` is a parent, a level that is a parent is not one of the `l a`. -/
-theorem notMem_range_of_parent_eq_some (hleaf : ∀ a b, T.parent b ≠ some (l a)) {i j : T.ι}
-    (h : T.parent i = some j) : j ∉ range l := by
-  rintro ⟨a, rfl⟩
-  exact hleaf a i h
-
 /-- When no `l a` is the root, the root is not one of the `l a`. -/
 theorem root_notMem_range (hl : ∀ a, l a ≠ T.root) : T.root ∉ range l := by
   rintro ⟨a, ha⟩
