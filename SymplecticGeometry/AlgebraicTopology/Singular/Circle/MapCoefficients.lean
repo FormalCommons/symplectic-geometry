@@ -24,7 +24,9 @@ import TauCeti.AlgebraicTopology.Singular.Coefficients.Disk
 * with a change of rings `f : R →+* S` along an `R`-linear map `g : M ⟶ f^* N`
   (`Circle.uliftSingularHomologyOneIso_hom_restrictScalars_naturality`).
 
-The case of interest is the cast of integral coefficients to a ring `K`: an integral `1`-cycle of
+The case of interest is the cast of integral coefficients to a ring `K`. On homology, casting to
+`K` (`SSet.intCastHomologyMap`) corresponds under the identifications to the cast of integers
+(`Circle.uliftSingularHomologyOneIso_hom_intCast_naturality`). On cycles: an integral `1`-cycle of
 `ULift Circle` whose class is the integer `m` has, once its coefficients are cast to `K`
 (`SSet.intCastCyclesMap`), a class that the identification over `K` sends to `(m : K)`
 (`Circle.uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap`). This holds for every ring
@@ -135,10 +137,25 @@ section IntCast
 variable (K : Type w) [Ring K]
 
 /-- **The identification `H₁(ULift Circle) ≅ coefficients` commutes with the cast of integers to a
-ring.** Let `a` be an integral singular `1`-cycle of `ULift Circle`, with coefficients in the
-`ℤ`-module `ULift ℤ`, whose class `Circle.uliftSingularHomologyOneIso` sends to the integer `m`.
-Then the class of `a` with its coefficients cast to the ring `K` (`SSet.intCastCyclesMap`) is sent
-by the identification `H₁(ULift Circle; K) ≅ K` to `(m : K)`. -/
+ring.** Casting integral first homology classes of `ULift Circle` to the ring `K`
+(`SSet.intCastHomologyMap`), followed by the restriction of scalars of the identification
+`H₁(ULift Circle; K) ≅ K`, is the identification `H₁(ULift Circle; ULift ℤ) ≅ ULift ℤ` followed by
+the cast of integers to `K`. -/
+@[reassoc]
+theorem uliftSingularHomologyOneIso_hom_intCast_naturality :
+    SSet.intCastHomologyMap K (TopCat.toSSet.obj (TopCat.of (ULift.{w} Circle))) 1 ≫
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ K)).map
+          (uliftSingularHomologyOneIso.{w} (ModuleCat.of K K)).hom =
+      (uliftSingularHomologyOneIso.{w} (ModuleCat.of ℤ (ULift.{w} ℤ))).hom ≫
+        ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ K) := by
+  rw [SSet.intCastHomologyMap_def]
+  exact uliftSingularHomologyOneIso_hom_restrictScalars_naturality _ _
+
+/-- **The identification `H₁(ULift Circle) ≅ coefficients` commutes with the cast of integers to a
+ring, on cycles.** Let `a` be an integral singular `1`-cycle of `ULift Circle`, with coefficients
+in the `ℤ`-module `ULift ℤ`, whose class `Circle.uliftSingularHomologyOneIso` sends to the integer
+`m`. Then the class of `a` with its coefficients cast to the ring `K` (`SSet.intCastCyclesMap`) is
+sent by the identification `H₁(ULift Circle; K) ≅ K` to `(m : K)`. -/
 theorem uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap
     (a : ((TopCat.toSSet.obj (TopCat.of (ULift.{w} Circle))).chainComplex
       (ModuleCat.of ℤ (ULift.{w} ℤ))).cycles 1) :
@@ -150,11 +167,8 @@ theorem uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap
         (((TopCat.toSSet.obj (TopCat.of (ULift.{w} Circle))).chainComplex
           (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ 1 a)).down : K) := by
   have h := ConcreteCategory.congr_hom
-    ((SSet.homologyπ_restrictScalarsHomologyMap_assoc (algebraMap ℤ K)
-      (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ K)) _ 1 _).symm.trans
-      (congrArg (_ ≫ ·) (uliftSingularHomologyOneIso_hom_restrictScalars_naturality
-        (algebraMap ℤ K) (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ K))))) a
-  rw [SSet.intCastCyclesMap_def]
+    ((SSet.homologyπ_intCastHomologyMap_assoc _ 1 _).symm.trans
+      (congrArg (_ ≫ ·) (uliftSingularHomologyOneIso_hom_intCast_naturality K))) a
   -- The composites in `h` pass through `H₁` written both through the singular homology functor
   -- and through the singular simplicial set, so `rw` cannot apply `ConcreteCategory.comp_apply`;
   -- applied as terms, the lemmas unify up to the definition of the singular homology functor.

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Logic.Equiv.Basic
 
 /-!
 # Matrices of continuous endomorphisms of a Euclidean space
@@ -48,9 +49,9 @@ variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [RCLike 𝕜]
 theorem toEuclideanCLM_symm_toContinuousLinearMap
     (f : EuclideanSpace 𝕜 n →ₗ[𝕜] EuclideanSpace 𝕜 n) :
     (toEuclideanCLM (n := n) (𝕜 := 𝕜)).symm (LinearMap.toContinuousLinearMap f) =
-      toEuclideanLin.symm f := by
-  rw [LinearEquiv.eq_symm_apply, ← coe_toEuclideanCLM_eq_toEuclideanLin,
-    StarAlgEquiv.apply_symm_apply, LinearMap.coe_toContinuousLinearMap]
+      toEuclideanLin.symm f :=
+  (Equiv.symm_apply_comm_of_apply_comm (i := id) toEuclideanLin.toEquiv toEuclideanCLM.toEquiv
+    (fun _ ↦ by ext; simp) f).symm
 
 /-- `Matrix.toEuclideanCLM` as a continuous linear equivalence from the matrices, with their
 product topology, to the continuous linear endomorphisms of `EuclideanSpace 𝕜 n`. Both spaces are
