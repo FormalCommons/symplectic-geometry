@@ -159,14 +159,11 @@ theorem pushforward_map_virtualComplexTopι_comp_virtualComplexPushforwardInclus
   rw [virtualComplexTopι_eq_intervalDiagramTotalVertexι,
     virtualComplexTopι_eq_intervalDiagramTotalVertexι, virtualComplexPushforwardInclusion_def]
   -- The vertex inclusions and the map of totals are typed through the values of the diagrams,
-  -- which are the partial virtual complexes only by definition, so `rw` cannot go on; the two
-  -- squares are pasted by unification. The component at `[⊤, ⊤]` of the map of diagrams is
-  -- `partialVirtualComplexPushforwardInclusion` (`partialVirtualDiagramPushforwardInclusion_app`).
-  exact (Category.assoc _ _ _).symm.trans
-    (((Iso.comp_inv_eq _).2
-      (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom
-        _ _ _ _ ⊤).symm =≫ _).trans
-      (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap _ ⊤ _))
+  -- which are the partial virtual complexes only by definition, so `rw` cannot go on; the
+  -- square of a vertex inclusion with the map of totals is applied by unification. The component
+  -- at `[⊤, ⊤]` of the map of diagrams is `partialVirtualComplexPushforwardInclusion`
+  -- (`partialVirtualDiagramPushforwardInclusion_app`).
+  exact TopCat.KPresheaf.pushforward_map_intervalDiagramTotalVertexι_comp _ _ _ _ _ ⊤
 
 end TauCeti.ImplicitAtlas.Core
 
