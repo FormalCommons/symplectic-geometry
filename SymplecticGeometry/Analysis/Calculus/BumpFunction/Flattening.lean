@@ -76,7 +76,8 @@ the two annuli (`norm_mul_norm_fderiv_annulusFlatten_sub_le`), whatever `τ`. Bo
 second is the one that does not depend on `τ`. For `μ = TauCeti.complexMultHaar`, the measure
 `2 ‖z‖⁻² dz`, both annuli have mass `4π log 2`: the first by
 `TauCeti.complexMultHaar_setOf_norm_mem_Icc`, and the second, the preimage of the first under
-`z ↦ τ / z`, because that map preserves the measure (`TauCeti.map_complexMultHaar_const_div`).
+`z ↦ τ / z`, because that map preserves the measure
+(`TauCeti.measurePreserving_complexMultHaar_div_left`).
 This is the map on the neck of a bubble node in the pregluing of [Pardon2016], §C.6.
 
 ## References

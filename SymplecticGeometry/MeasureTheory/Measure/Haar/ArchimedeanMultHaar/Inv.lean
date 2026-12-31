@@ -15,9 +15,10 @@ Tau Ceti's `TauCeti.complexMultHaar` is the measure `2 ‖z‖⁻² dz` on `ℂ`
 measure `‖z‖⁻² dz`. Tau Ceti shows that it is invariant under `z ↦ a z` for `a ≠ 0`
 (`TauCeti.map_complexMultHaar_mul_left`) and that it gives the annulus `a ≤ ‖z‖ ≤ b`, for
 `0 < a ≤ b`, the mass `4π (log b - log a)` (`TauCeti.complexMultHaar_setOf_norm_mem_Icc`). This
-file adds its invariance under the inversion `z ↦ z⁻¹` (`TauCeti.map_complexMultHaar_inv`), and
-hence under `z ↦ τ / z` for `τ ≠ 0` (`TauCeti.map_complexMultHaar_const_div`), which exchanges
-the two branches of a plumbing of nodal curves with parameter `τ`.
+file adds its invariance under the inversion `z ↦ z⁻¹`, as an instance of Mathlib's class
+`MeasureTheory.Measure.IsInvInvariant`, and hence under `z ↦ τ / z` for `τ ≠ 0`
+(`TauCeti.map_complexMultHaar_div_left`, `TauCeti.measurePreserving_complexMultHaar_div_left`),
+which exchanges the two branches of a plumbing of nodal curves with parameter `τ`.
 
 The proof goes through the units: the pullback `TauCeti.complexUnitsMultHaar` of the measure to
 `ℂˣ` is a Haar measure of a commutative locally compact group, so Mathlib's
@@ -36,7 +37,9 @@ instance : complexUnitsMultHaar.IsInvInvariant :=
   IsHaarMeasure.isInvInvariant_of_innerRegular complexUnitsMultHaar
 
 /-- `2 dx dy / (x² + y²)` on `ℂ` is invariant under the inversion `z ↦ z⁻¹`. -/
-theorem map_complexMultHaar_inv : complexMultHaar.map (·⁻¹) = complexMultHaar := by
+instance : complexMultHaar.IsInvInvariant := by
+  refine ⟨?_⟩
+  rw [inv_def]
   have hval : (fun z : ℂ ↦ z⁻¹) ∘ ((↑) : ℂˣ → ℂ) = (↑) ∘ fun u : ℂˣ ↦ u⁻¹ :=
     funext fun u ↦ (Units.val_inv_eq_inv_val u).symm
   rw [← map_val_complexUnitsMultHaar, map_map measurable_inv Units.continuous_val.measurable,
@@ -44,11 +47,16 @@ theorem map_complexMultHaar_inv : complexMultHaar.map (·⁻¹) = complexMultHaa
     map_inv_eq_self]
 
 /-- `2 dx dy / (x² + y²)` on `ℂ` is invariant under `z ↦ τ / z` for `τ ≠ 0`. -/
-theorem map_complexMultHaar_const_div {τ : ℂ} (hτ : τ ≠ 0) :
+theorem map_complexMultHaar_div_left {τ : ℂ} (hτ : τ ≠ 0) :
     complexMultHaar.map (τ / ·) = complexMultHaar := by
   have h : (τ / · : ℂ → ℂ) = (τ * ·) ∘ (·⁻¹) := funext fun z ↦ div_eq_mul_inv τ z
-  rw [h, ← map_map (measurable_const_mul τ) measurable_inv, map_complexMultHaar_inv,
+  rw [h, ← map_map (measurable_const_mul τ) measurable_inv, map_inv_eq_self,
     map_complexMultHaar_mul_left hτ]
+
+/-- The map `z ↦ τ / z` preserves `2 dx dy / (x² + y²)` on `ℂ` for `τ ≠ 0`. -/
+theorem measurePreserving_complexMultHaar_div_left {τ : ℂ} (hτ : τ ≠ 0) :
+    MeasurePreserving (τ / · : ℂ → ℂ) complexMultHaar complexMultHaar :=
+  ⟨measurable_const.div measurable_id, map_complexMultHaar_div_left hτ⟩
 
 end TauCeti
 
