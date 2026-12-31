@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.RestrictSeminorm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ReadBack
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
+import SymplecticGeometry.Analysis.Sobolev.Strip.LevelSet
+import TauCeti.Analysis.Sobolev.Cylinder.W1p
 
 /-!
 # The seminorms of the cylinder cores of the glued domain
@@ -35,8 +37,9 @@ element of `Lp F r stripMeasure` measures a one-form `η` when it agrees there w
 `q ↦ (Φ q)⁻¹ (g.cylinderCoreForm hr ρ₀ i η q (1, 0))`, the value of the read-back on `∂_s` (for
 a `(0,1)`-form its value on `∂_t` follows, by `GluingParam.cylinderCoreForm_apply_zero_one`). Two
 such elements have the same seminorm (`lpRestrictSeminorm_cylinderCore_eq_of_cylinderCoreForm`),
-and for `W1p` so do two whose derivatives also agree on the core
-(`w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`).
+and so do two elements of `W1p` (`w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`):
+their derivatives then agree almost everywhere on the core too, by Stampacchia's theorem
+(`TauCeti.StripSobolev.ae_snd_eq_of_fst_eq`).
 
 Following [Pardon2016], §C.4, each old component of the glued curve keeps its own scale: the later
 steps sum these seminorms, and those of the sphere cores, into the norms of the glued domain.
@@ -108,8 +111,7 @@ theorem lpRestrictSeminorm_cylinderCore_eq_of_cylinderCoreForm
 /-- **The `W^{1,r}` seminorm on the core of a cylinder measures the read-back of a section**: two
 elements `ζ`, `ζ'` of `W1p F r` whose values both agree almost everywhere on the core with the
 read-back `q ↦ (Φ q)⁻¹ (g.cylinderCoreSection hr ρ₀ i ξ q)` of a section `ξ` of the glued domain
-with values in `E`, read in the frame `Φ`, and whose derivatives `(∂_s, ∂_t)` agree almost
-everywhere on the core, have the same seminorm. -/
+with values in `E`, read in the frame `Φ`, have the same seminorm. -/
 theorem w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection
     {ξ : NodalGluing.GluedCurve (g.glueDomain hr).data → E} {ζ ζ' : CylinderSobolev.W1p F r}
     (hζ : ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i), ∀ hq : q ∈ g.cylinderCore ρ₀ i,
@@ -117,15 +119,18 @@ theorem w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection
         (Φ.toEquiv q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩))
     (hζ' : ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i), ∀ hq : q ∈ g.cylinderCore ρ₀ i,
       ((ζ' : Lp (F × F × F) r stripMeasure) q).1 =
-        (Φ.toEquiv q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩))
-    (hd : ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i),
-      ((ζ : Lp (F × F × F) r stripMeasure) q).2 = ((ζ' : Lp (F × F × F) r stripMeasure) q).2) :
+        (Φ.toEquiv q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩)) :
     CylinderSobolev.W1p.restrictSeminorm F r (g.cylinderCore ρ₀ i) ζ =
       CylinderSobolev.W1p.restrictSeminorm F r (g.cylinderCore ρ₀ i) ζ' := by
+  have := Φ.finiteDimensional
+  have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
   refine CylinderSobolev.W1p.restrictSeminorm_congr ?_
-  filter_upwards [hζ, hζ', hd,
+  filter_upwards [hζ, hζ', ae_restrict_of_ae (StripSobolev.ae_snd_eq_of_fst_eq
+    (CylinderSobolev.W1p_le_stripW1p (V := F) (p := r) ζ.property)
+    (CylinderSobolev.W1p_le_stripW1p (V := F) (p := r) ζ'.property)),
     ae_restrict_mem (g.measurableSet_cylinderCore ρ₀ i)] with q h h' hd hq
-  exact Prod.ext ((h hq).trans (h' hq).symm) hd
+  have h₀ := (h hq).trans (h' hq).symm
+  exact Prod.ext h₀ (hd h₀)
 
 end ReadBack
 

@@ -50,7 +50,7 @@ with the local orientation carried across universes as in
 the universe-`0` statement and moves each map across universes: the boundary of the disc generator
 is `TauCeti.diskBoundarySphereClass` carried to universe `u`
 (`TauCeti.singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass`, from
-`TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`), and the
+`TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyMap`), and the
 quotient map, the excision and the push-forward are moved by the comparison
 `TauCeti.uliftLocalHomologyMap` and its naturality.
 
@@ -136,28 +136,25 @@ theorem diskBoundarySphereClass_def (m : ℕ) :
 
 /-- **The sphere class in any universe.** In universe `u`, the boundary of the disc generator
 `TauCeti.diskFundamentalClass.{u} (m + 1)`, a class of `Hₘ(ULift S; ULift.{u} ℤ)`, is the universe
-lift of `TauCeti.diskBoundarySphereClass m` sent by the comparison `TopCat.uliftSingularHomologyIso`
-to the homology of `ULift S`, with coefficients changed from `ULift.{u} (ULift.{0} ℤ)` to
-`ULift.{u} ℤ`. -/
+lift of `TauCeti.diskBoundarySphereClass m` sent to the homology of `ULift S` by the map
+`TopCat.uliftSingularHomologyMap` of the identity of `ULift S`. -/
 theorem singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass (m : ℕ) :
     ((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
         (m + 1) m) (diskFundamentalClass.{u} (m + 1)) =
-      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
-          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
-          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))
-        ((TopCat.uliftSingularHomologyIso.{0, 0, u}
-          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom (ULift.up (diskBoundarySphereClass m))) := by
+      TopCat.uliftSingularHomologyMap (k := ℤ)
+          (𝟙 (TopCat.uliftFunctor.{u}.obj
+            (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))) m
+        (ULift.up (diskBoundarySphereClass m)) := by
   have hc := ConcreteCategory.congr_hom
-    (TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom.{0, 0, u}
+    (TopCat.map_homologyMap_comp_uliftSingularHomologyMap (k := ℤ)
       (TopCat.ofHom (Homeomorph.ulift.{0, 0}
-        (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap)
-      (ModuleCat.of ℤ (ULift.{0} ℤ)) m)
+        (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap) (𝟙 _) m)
     (ULift.up (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
       (m + 1) m) (diskFundamentalClass.{0} (m + 1))))
-  rw [singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom.{0, u} m,
+  rw [Category.comp_id] at hc
+  rw [singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyMap.{0, u} m,
     diskBoundaryPairULiftHom_snd, diskBoundarySphereClass_def]
-  exact congrArg _ hc.symm
+  exact hc.symm.trans (ConcreteCategory.comp_apply _ _ _)
 
 /-- The class `TauCeti.diskBoundarySphereClass m` is a fundamental class of the sphere
 `S ⊆ EuclideanSpace ℝ (Fin (m + 1))`, for every `m`. -/
@@ -326,12 +323,9 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
             (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
             ).toLinearIsometry.uliftComplZeroPairHom
           m =
-      (TopCat.uliftSingularHomologyIso.{0, 0, u}
-          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom ≫
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
-          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
-          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))) ≫
+      TopCat.uliftSingularHomologyMap (k := ℤ)
+          (𝟙 (TopCat.uliftFunctor.{u}.obj
+            (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))) m ≫
         (TopPair.ofSubset ((ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))ᶜ :
             Set (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))))
           ).singularHomologyπ

@@ -46,7 +46,9 @@ universe lift of `P : TopPair.{v}` to `Q : TopPair.{max v u}` induces
 composes with maps of pairs on both sides, commutes in every degree with the maps from the homology
 of the ambient spaces (`TopPair.map_singularHomologyπ_comp_uliftSingularHomologyMap`) and with the
 connecting maps to the homology of the subspaces
-(`TopPair.uliftSingularHomologyMap_comp_singularHomologyδ`), and carries
+(`TopPair.uliftSingularHomologyMap_comp_singularHomologyδ`), the homology of the ambient spaces
+and of the subspaces being compared by `TopCat.uliftSingularHomologyMap` of the ambient and
+subspace maps of `f`, and carries
 the class of a point `x` of `P` to the class
 of the image of `x` under `f`
 (`TopPair.uliftSingularHomologyMap_up_singularHomology₀Section_singularHomologyπ_apply`).
@@ -712,20 +714,17 @@ lemma uliftSingularHomologyMap_comp_singularHomologyMap (f : uliftFunctor.{v, u}
     TopPair.singularHomologyMap_comp_assoc]
 
 /-- `TopPair.uliftSingularHomologyMap` on classes of the ambient space: after the universe lift of
-the map from `Hₙ(P.fst; ULift.{v} k)` to `Hₙ(P; ULift.{v} k)`, it is the comparison
-`TopCat.uliftSingularHomologyIso` of the ambient space, the map in homology of the ambient map of
-`f`, the change of coefficients `ModuleCat.uliftFunctorObjULiftIso`, and the map from
+the map from `Hₙ(P.fst; ULift.{v} k)` to `Hₙ(P; ULift.{v} k)`, it is the map
+`TopCat.uliftSingularHomologyMap` of the ambient map of `f`, followed by the map from
 `Hₙ(Q.fst; ULift.{max v u} k)` to `Hₙ(Q; ULift.{max v u} k)`. -/
 lemma map_singularHomologyπ_comp_uliftSingularHomologyMap (f : uliftFunctor.{v, u}.obj P ⟶ Q)
     (n : ℕ) :
     (ModuleCat.uliftFunctor.{u} k).map (P.singularHomologyπ (ModuleCat.of k (ULift.{v} k)) n) ≫
         uliftSingularHomologyMap f n =
-      (TopCat.uliftSingularHomologyIso.{0, v, u} P.fst (ModuleCat.of k (ULift.{v} k)) n).hom ≫
-        SSet.homologyMap (TopCat.toSSet.map (Hom.fst f)) _ n ≫
-          ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} k) n).map
-            (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.fst ≫
-            Q.singularHomologyπ (ModuleCat.of k (ULift.{max v u} k)) n := by
-  rw [uliftSingularHomologyMap_def, map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc]
+      TopCat.uliftSingularHomologyMap (Hom.fst f) n ≫
+        Q.singularHomologyπ (ModuleCat.of k (ULift.{max v u} k)) n := by
+  rw [uliftSingularHomologyMap_def, TopCat.uliftSingularHomologyMap_def,
+    map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc]
   -- The singular homology of the lifted ambient space is the source of `singularHomologyπ` only up
   -- to unfolding, so the two naturality squares are composed as terms.
   exact congrArg (_ ≫ ·) (((Category.assoc _ _ _).symm.trans
@@ -741,28 +740,21 @@ lemma map_singularHomologyπ_comp_uliftSingularHomologyMap_assoc (f : uliftFunct
     (n : ℕ) {Z : _} (g' : _ ⟶ Z) :
     (ModuleCat.uliftFunctor.{u} k).map (P.singularHomologyπ (ModuleCat.of k (ULift.{v} k)) n) ≫
         uliftSingularHomologyMap f n ≫ g' =
-      (TopCat.uliftSingularHomologyIso.{0, v, u} P.fst (ModuleCat.of k (ULift.{v} k)) n).hom ≫
-        SSet.homologyMap (TopCat.toSSet.map (Hom.fst f)) _ n ≫
-          ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} k) n).map
-            (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.fst ≫
-            Q.singularHomologyπ (ModuleCat.of k (ULift.{max v u} k)) n ≫ g' := by
+      TopCat.uliftSingularHomologyMap (Hom.fst f) n ≫
+        Q.singularHomologyπ (ModuleCat.of k (ULift.{max v u} k)) n ≫ g' := by
   apply reassoc_of% @map_singularHomologyπ_comp_uliftSingularHomologyMap
 
 /-- `TopPair.uliftSingularHomologyMap` followed by the connecting map of `Q`: it is the universe
 lift of the connecting map of `P`, from `Hₙ(P; ULift.{v} k)` to `Hₘ(P.snd; ULift.{v} k)`, followed
-by the comparison `TopCat.uliftSingularHomologyIso` of the subspace, the map in homology of the
-subspace map of `f`, and the change of coefficients `ModuleCat.uliftFunctorObjULiftIso`. -/
+by the map `TopCat.uliftSingularHomologyMap` of the subspace map of `f`. -/
 lemma uliftSingularHomologyMap_comp_singularHomologyδ (f : uliftFunctor.{v, u}.obj P ⟶ Q)
     (n m : ℕ) (h : m + 1 = n) :
     uliftSingularHomologyMap f n ≫ Q.singularHomologyδ (ModuleCat.of k (ULift.{max v u} k)) n m h =
       (ModuleCat.uliftFunctor.{u} k).map
           (P.singularHomologyδ (ModuleCat.of k (ULift.{v} k)) n m h) ≫
-        (TopCat.uliftSingularHomologyIso.{0, v, u} P.snd (ModuleCat.of k (ULift.{v} k)) m).hom ≫
-          SSet.homologyMap (TopCat.toSSet.map (Hom.snd f)) _ m ≫
-            ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} k) m).map
-              (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.snd := by
-  rw [uliftSingularHomologyMap_def, Category.assoc, Category.assoc,
-    ← TopPair.singularHomologyδ_coefficient_naturality]
+        TopCat.uliftSingularHomologyMap (Hom.snd f) m := by
+  rw [uliftSingularHomologyMap_def, TopCat.uliftSingularHomologyMap_def, Category.assoc,
+    Category.assoc, ← TopPair.singularHomologyδ_coefficient_naturality]
   -- The connecting maps land in the singular homology of the subspaces, which is the homology of
   -- their singular simplicial sets only up to unfolding, so the naturality squares are composed
   -- as terms. Tau Ceti's generated `singularHomologyδ_naturality_assoc` keeps both sides as
@@ -783,10 +775,7 @@ lemma uliftSingularHomologyMap_comp_singularHomologyδ_assoc (f : uliftFunctor.{
         Q.singularHomologyδ (ModuleCat.of k (ULift.{max v u} k)) n m h ≫ g' =
       (ModuleCat.uliftFunctor.{u} k).map
           (P.singularHomologyδ (ModuleCat.of k (ULift.{v} k)) n m h) ≫
-        (TopCat.uliftSingularHomologyIso.{0, v, u} P.snd (ModuleCat.of k (ULift.{v} k)) m).hom ≫
-          SSet.homologyMap (TopCat.toSSet.map (Hom.snd f)) _ m ≫
-            ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} k) m).map
-              (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.snd ≫ g' := by
+        TopCat.uliftSingularHomologyMap (Hom.snd f) m ≫ g' := by
   apply reassoc_of% @uliftSingularHomologyMap_comp_singularHomologyδ
 
 /-- `TopPair.uliftSingularHomologyMap` carries the universe lift of the class in

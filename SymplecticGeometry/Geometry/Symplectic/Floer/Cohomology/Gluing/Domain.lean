@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.MoveSpecialPoints
@@ -74,7 +75,11 @@ coordinates are those of `x.domain` read at the moved positions
 (`Floer.ThickenedTrajectory.GluingParam.specialPoint_deformDomain`,
 `Floer.ThickenedTrajectory.GluingParam.centeredCoord_deformDomain`), and along `nearZero` the moved
 positions tend to the unmoved ones
-(`Floer.ThickenedTrajectory.GluingParam.tendsto_stratumPoint_nearZero`). Radii that fit the necks
+(`Floer.ThickenedTrajectory.GluingParam.tendsto_stratumPoint_nearZero`). So, for small gluing
+parameters, the centred coordinate of the moved domain at each branch is that of `x.domain`
+followed by a translation, by the affine coordinate of the moved flag point
+(`Floer.ThickenedTrajectory.GluingParam.eventually_centeredCoord_deformDomain`): a flag point at
+`∞` stays there, and a finite one stays finite. Radii that fit the necks
 exist for all small gluing parameters at once
 (`Floer.ThickenedTrajectory.GluingParam.exists_eventually_neckDiscs_deformDomain`), by the result
 `StableCurve.TreeCurve.exists_eventually_neckDiscs_stratumDeform` on the tree of spheres of
@@ -560,6 +565,36 @@ theorem centeredCoord_deformDomain (e : x.domain.Flag × Bool) :
       OnePoint.centeredMatrix (x.domain.stratumPoint g.y (.inl e)) :=
   congrFun (StableCurve.TreeCurve.centeredCoord_stratumDeform _
     (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice)) e
+
+variable (x) in
+/-- **For small gluing parameters, the centred coordinates of the moved domain are translates of
+those of `x.domain`.** Eventually along `nearZero x`, at every branch `e` of `x.domain`, the
+centred coordinate of the moved domain is the centred coordinate of `x.domain` followed by the
+translation by the affine coordinate `s` of the moved flag point at `e`, and the moved flag point
+is not the pole of the centred coordinate of `x.domain` at `e`. A flag point at `∞` does not move
+and has `s = 0`; a finite flag point `a` stays finite, moved to `a'`, and `s = a' - a`. -/
+theorem eventually_centeredCoord_deformDomain :
+    ∀ᶠ g in nearZero x, ∀ e : x.domain.Flag × Bool,
+      g.deformDomain.centeredCoord e = x.domain.centeredCoord e *
+        !![1, x.domain.branchAffineCoord x.domain.centeredCoord 0 e
+          (OnePoint.toHomogeneous (x.domain.stratumPoint g.y (.inl e))); 0, 1] ∧
+      x.domain.branchCoord x.domain.centeredCoord 0 e
+        (OnePoint.toHomogeneous (x.domain.stratumPoint g.y (.inl e))) 1 ≠ 0 := by
+  suffices h : ∀ᶠ g in nearZero x, ∀ e : x.domain.Flag × Bool,
+      (x.domain.stratumPoint g.y (.inl e) = ∞ ↔ (NodalGluing.flagPoint x.domain.data e).2 = ∞) by
+    filter_upwards [h] with g hg e
+    exact ⟨(g.centeredCoord_deformDomain e).trans
+        (x.domain.centeredMatrix_eq_centeredCoord_mul e (hg e)),
+      x.domain.branchCoord_centeredCoord_toHomogeneous_apply_one_ne_zero e (hg e)⟩
+  refine eventually_all.2 fun e ↦ ?_
+  rcases eq_or_ne (NodalGluing.flagPoint x.domain.data e).2 ∞ with he | he
+  · refine Eventually.of_forall fun g ↦ iff_of_true ?_ he
+    refine TrajectoryDomain.stratumPoint_of_mem_stratumSlice_of_eq_infty g.y_mem_stratumSlice ?_
+    rwa [NodalGluing.Marking.specialPoint_inl]
+  · have he' : (x.domain.marking.specialPoint (.inl e)).2 ≠ ∞ := by
+      rwa [NodalGluing.Marking.specialPoint_inl]
+    filter_upwards [(tendsto_stratumPoint_nearZero x (.inl e)).eventually_ne he'] with g hg
+    exact iff_of_false hg he
 
 /-- At the parameter `0`, each component of the moved domain has the special points that it has
 in `x.domain`. Unlike `deformDomain_zero`, this is stated for a component of `x.domain`. -/

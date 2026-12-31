@@ -68,6 +68,11 @@ zero space, both signs reversing with `oq`. The linear algebra is
 `SymplecticGeometry.weberSign_negGradientFlow` it shows that Mescher's sign is constant along each
 trajectory (`SymplecticGeometry.mescherSign_negGradientFlow`).
 
+Mescher's sign gives the map of orientation lines `o(q) → o(p)` along the trajectory through `z`
+(`SymplecticGeometry.trajectoryLineMap`), in the direction of a coboundary: it sends `a` to the
+function `op ↦ ε(op, oq) • a oq`, which does not depend on `oq` since both factors change sign
+with it. Outside the hypotheses above it is `0`, so that it can be summed over all points `z`.
+
 ## Main definitions
 
 * `SymplecticGeometry.weberSign`: Weber's sign of a point of `W^u(p) ∩ W^s(q)`.
@@ -76,6 +81,8 @@ trajectory (`SymplecticGeometry.mescherSign_negGradientFlow`).
 * `SymplecticGeometry.unstableStableTangentSum`, `SymplecticGeometry.mescherOrientation`: the sum
   map `T_z W^u(p) × T_z W^s(q) → T_z M` and Mescher's orientation of its kernel.
 * `SymplecticGeometry.mescherSign`: Mescher's sign of a point of `W^u(p) ∩ W^s(q)`.
+* `SymplecticGeometry.trajectoryLineMap`: the map of orientation lines `o(q) → o(p)` at a point of
+  `W^u(p) ∩ W^s(q)`, given by Mescher's sign.
 
 ## Main results
 
@@ -101,7 +108,10 @@ trajectory (`SymplecticGeometry.mescherSign_negGradientFlow`).
 * `SymplecticGeometry.mescherSign_eq_neg_one_pow_mul_weberSign`: Mescher's sign is
   `(-1) ^ (ind q * (n - ind q))` times Weber's;
 * `SymplecticGeometry.mescherSign_negGradientFlow`: Mescher's sign is constant along each
-  trajectory.
+  trajectory;
+* `SymplecticGeometry.trajectoryLineMap_apply`: the trajectory map, read with any orientations
+  at both ends;
+* `SymplecticGeometry.trajectoryLineMap_negGradientFlow`: it is constant along each trajectory.
 
 ## Implementation notes
 
@@ -119,6 +129,13 @@ the line `ℝ` first in the product orientation of the target. Its basic lemmas 
 orientations at `z` to those at its image, and the two comparison maps then differ only in their
 first component, which is positive on the velocity at both points, so that they have the same
 sign (`Orientation.linearMapSign_prod_eq_of_mul_pos`).
+
+`SymplecticGeometry.trajectoryLineMap` is built as Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.trajectoryLineMap`
+(`TauCeti.Geometry.Manifold.Morse.Boundary.OrientationLine.Basic`) is, with the direction
+reversed and Mescher's sign in place of a signed count of trajectories: the value is computed
+with one fixed orientation, and `SymplecticGeometry.trajectoryLineMap_apply` follows the proof of
+`TauCeti.IsAdaptedPseudoGradient.trajectoryLineMap_apply`, comparing any orientation with it.
 
 ## References
 
@@ -660,6 +677,91 @@ theorem mescherSign_negGradientFlow
       mescherSign g hf hp hq op oq hpq hz := by
   rw [mescherSign_eq_neg_one_pow_mul_weberSign, mescherSign_eq_neg_one_pow_mul_weberSign,
     weberSign_negGradientFlow]
+
+/-! ### The trajectory map of orientation lines -/
+
+section TrajectoryLineMap
+
+variable {R : Type*} [Ring R]
+
+variable (g) in
+open scoped Classical in
+/-- **The trajectory map of orientation lines** `o(q) → o(p)` at a point `z`, in the direction of
+a coboundary. When `p` and `q` are nondegenerate critical points with `ind p = ind q + 1` and `z`
+lies in `W^u(p) ∩ W^s(q)`, it sends `a` to the function `op ↦ ε(op, oq) • a oq`, `ε` being
+Mescher's sign `mescherSign` of `z`; the value does not depend on the orientation `oq` of
+`unstableTangent g hf q` (`SymplecticGeometry.trajectoryLineMap_apply`), and the definition uses
+some fixed one. Otherwise it is `0`. -/
+noncomputable def trajectoryLineMap (p q z : M) :
+    unstableOrientationLine g hf q R →ₗ[R] unstableOrientationLine g hf p R :=
+  if h : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
+      z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q then
+    let oq := (Orientation.nonempty_of_card_eq_finrank
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) h.2.1)).some
+    { toFun a := ⟨fun op ↦ mescherSign g hf h.1 h.2.1 op oq h.2.2.1 h.2.2.2 • (a : _ → R) oq,
+        mem_orientationLine_iff.2 fun op ↦ by rw [mescherSign_neg_left, neg_smul]⟩
+      map_add' a b := by ext; simp [smul_add]
+      map_smul' r a := by ext; simpa using (Int.cast_commute _ r).left_comm _ }
+  else 0
+
+/-- **The trajectory map, read with any orientations**: for orientations `op` of
+`unstableTangent g hf p` and `oq` of `unstableTangent g hf q`, the image of `a` takes at `op` the
+value `ε(op, oq) • a oq`, `ε` being Mescher's sign `mescherSign` of `z`. -/
+theorem trajectoryLineMap_apply
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (a : unstableOrientationLine g hf q R) :
+    (trajectoryLineMap g hf p q z a : _ → R) op =
+      mescherSign g hf hp hq op oq hpq hz • (a : _ → R) oq := by
+  have h : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
+      z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q :=
+    ⟨hp, hq, hpq, hz⟩
+  simp only [trajectoryLineMap, h, and_self, ↓reduceDIte, LinearMap.coe_mk, AddHom.coe_mk]
+  rcases Orientation.eq_or_eq_neg_of_card_eq_finrank oq
+    (Orientation.nonempty_of_card_eq_finrank
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hq)).some
+    (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent hq) with h' | h' <;>
+    simp [h']
+
+/-- **Outside its hypotheses, the trajectory map is `0`**: unless `p` and `q` are nondegenerate
+critical points with `ind p = ind q + 1` and `z` lies in `W^u(p) ∩ W^s(q)`. -/
+theorem trajectoryLineMap_of_not
+    (h : ¬(IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
+      z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)) :
+    trajectoryLineMap (R := R) g hf p q z = 0 := by
+  simp only [trajectoryLineMap, h, ↓reduceDIte]
+
+/-- **The trajectory map is constant along a trajectory**: it is the same at `z` and at the image
+of `z` under the negative gradient flow at any time `t`. This needs no hypothesis: where those of
+the map fail at `z`, they fail at the image too, and both sides are `0`. -/
+theorem trajectoryLineMap_negGradientFlow (t : ℝ) :
+    trajectoryLineMap (R := R) g hf p q (negGradientFlow g hf t z) =
+      trajectoryLineMap g hf p q z := by
+  by_cases h : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
+      z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q
+  · obtain ⟨hp, hq, hpq, hz⟩ := h
+    obtain ⟨op⟩ := Orientation.nonempty_of_card_eq_finrank
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hp)
+    obtain ⟨oq⟩ := Orientation.nonempty_of_card_eq_finrank
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hq)
+    refine LinearMap.ext fun a ↦ orientationLine_ext
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent hp) op ?_
+    rw [trajectoryLineMap_apply hf hp hq op oq hpq
+        (Flow.isInvariant_unstableSet_inter_stableSet _ p q t hz),
+      trajectoryLineMap_apply hf hp hq op oq hpq hz, mescherSign_negGradientFlow]
+  · refine (trajectoryLineMap_of_not hf ?_).trans (trajectoryLineMap_of_not hf h).symm
+    rintro ⟨hp, hq, hpq, hz⟩
+    exact h ⟨hp, hq, hpq,
+      ((Flow.isInvariant_unstableSet_inter_stableSet _ p q).flow_apply_mem_iff t).1 hz⟩
+
+end TrajectoryLineMap
 
 namespace IsMorseSmaleGradient
 
