@@ -106,8 +106,6 @@ theorem unit_comp_pullbackSheafComposeComparison_comp_map_germ_stalkCompIso_hom
 section Ihom
 
 variable {k : Type u} [CommRing k] (L : ModuleCat.{u} k) {X Y : TopCat.{u}}
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
-  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L)]
 
 /-- For a morphism `α : f^* F ⟶ F'` of sheaves of `k`-modules, an open set `V` of `Y`, a point
 `x` of `f⁻¹ V` and a section `s : L ⟶ F(V)` of the twist `Hom(L, F)` over `V`: the germ at `x`
