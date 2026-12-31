@@ -1075,6 +1075,7 @@ virtual dimension**: for `d + m = d'`, the reindexings of the interval diagrams 
 `σ.restrictAtlas s` and of `σ.restrictAtlas t`
 (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramReindexIso`), pushed forward to `X`, carry the
 map formed in dimension `d'` to the shift by `-m` of the one formed in dimension `d`. -/
+@[reassoc]
 theorem partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom
     (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A) {d d' : ℤ} (m : ℤ)
     (hd : d + m = d') :
