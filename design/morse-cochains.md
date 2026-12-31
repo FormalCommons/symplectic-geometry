@@ -499,7 +499,7 @@ Issues 1 and 2 can start at once.
 
 ## References
 
-* [M. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on
+* [S. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on
   Morse cochain complexes*, arXiv:1611.07916][Mescher2016], Definition 1.2,
   Theorem 5.26 and Appendix A.1.
 * [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math.
