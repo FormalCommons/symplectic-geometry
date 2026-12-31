@@ -75,7 +75,7 @@ Below the chart dimension the local homology of the product along `{x} × T` van
 `X` at `x` is projective in every degree (`TauCeti.projective_singularHomology_complSingleton`),
 and `{x}ᶜ` and `Tᶜ` are open, so the Künneth map of the pairs
 (`TopCat.singularHomologyKunnethRelPair`) is an isomorphism
-(`TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left`); in degree `j` each of its
+(`TopCat.isIso_singularHomologyKunnethRelPair_of_projective`); in degree `j` each of its
 summands has a factor `Hₚ(X, X ∖ {x}; k)` with `p < dim E`, which is zero
 (`TauCeti.isZero_singularHomology_complSingleton_of_ne`).
 
@@ -454,7 +454,7 @@ theorem isZero_localHomology_singleton_prod_of_lt_finrank {E : Type w} [NormedAd
   have (p : ℕ) :
       Projective ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularHomology R p) :=
     projective_singularHomology_complSingleton R φ hx p
-  have := TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left (TopCat.of X)
+  have := TopCat.isIso_singularHomologyKunnethRelPair_of_projective (TopCat.of X)
     (TopCat.of Y) {x}ᶜ Tᶜ R R (by
       rw [(TopCat.isOpen_subtypeVal_preimage_preimage_fst_union
           isClosed_singleton.isOpen_compl).interior_eq,
