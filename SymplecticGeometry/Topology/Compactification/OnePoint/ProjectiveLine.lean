@@ -44,9 +44,6 @@ Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneo
 `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`),
 and near each point the points have homogeneous coordinates that are `C^n` in the point and
 proportional to `OnePoint.toHomogeneous` (`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`).
-Over a nontrivially normed field, a Möbius transformation of `PSL(2, 𝕜)`, read in `𝕜`, is `C^n`
-at each finite point that it does not send to `∞` (`OnePoint.contDiffAt_elim_psl_smul_coe`), as
-the quotient `(a w + b) / (c w + d)` that Mathlib's `OnePoint.smul_some_eq_ite` gives there.
 Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
 for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
 (`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`), and the point of any `u` lies in the open
@@ -369,26 +366,6 @@ theorem exists_contMDiffAt_toHomogeneous_eq_smul {𝕜 : Type*} [NontriviallyNor
   rwa [(equivProjectivization 𝕜).injective
     ((equivProjectivization_ofHomogeneous hb).trans hbe.symm)] at hce
 
-/-- **A Möbius transformation read in `𝕜` is smooth where it is finite**: for `k : PSL(2, 𝕜)` and
-a point `w ∈ 𝕜` that `k` does not send to `∞`, the map `w' ↦ k • w'`, with values read in `𝕜`
-(and any value `c` put at the points sent to `∞`), is `C^n` at `w` over `𝕜`. -/
-theorem contDiffAt_elim_psl_smul_coe {𝕜 : Type*} [NontriviallyNormedField 𝕜] [DecidableEq 𝕜]
-    {n : WithTop ℕ∞} (k : PSL(2, 𝕜)) (c : 𝕜) {w : 𝕜} (hw : k • (w : OnePoint 𝕜) ≠ ∞) :
-    ContDiffAt 𝕜 n (fun w' : 𝕜 ↦ (k • (w' : OnePoint 𝕜)).elim c id) w := by
-  obtain ⟨M, rfl⟩ := QuotientGroup.mk_surjective k
-  set g : GL (Fin 2) 𝕜 := Matrix.SpecialLinearGroup.toGL M
-  have hpsl (w' : 𝕜) :
-      (QuotientGroup.mk M : PSL(2, 𝕜)) • (w' : OnePoint 𝕜) = g • (w' : OnePoint 𝕜) :=
-    pslMk_smul M w'
-  have hd : g 1 0 * w + g 1 1 ≠ 0 := fun h ↦ hw (by rw [hpsl, smul_some_eq_ite]; simp [h])
-  have hq : Continuous fun w' : 𝕜 ↦ g 1 0 * w' + g 1 1 := by fun_prop
-  have heq : (fun w' : 𝕜 ↦ ((QuotientGroup.mk M : PSL(2, 𝕜)) • (w' : OnePoint 𝕜)).elim c id) =ᶠ[𝓝 w]
-      fun w' ↦ (g 0 0 * w' + g 0 1) / (g 1 0 * w' + g 1 1) := by
-    filter_upwards [hq.continuousAt.eventually_ne hd] with w' hw'
-    rw [hpsl, smul_some_eq_ite, ite_eq_right_iff.2 fun h ↦ absurd h hw', elim_some, id_eq]
-  refine ContDiffAt.congr_of_eventuallyEq ?_ heq
-  exact (contDiffAt_const.mul contDiffAt_id |>.add contDiffAt_const).div
-    (contDiffAt_const.mul contDiffAt_id |>.add contDiffAt_const) hd
 
 end OnePoint
 

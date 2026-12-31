@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation.Family
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation.Limit
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
 # The motion of the domain by a gluing parameter
@@ -128,8 +129,10 @@ the derivative, with the displacements tending to `0`).
   motion on `ℂ`.
 * `Floer.ThickenedTrajectory.GluingParam.tendsto_domainMotion_symm`: the inverse of the domain
   motion is jointly continuous in `(g.y, p)` on `OnePoint ℂ`.
-* `Floer.ThickenedTrajectory.GluingParam.eventually_forall_norm_motionSymm_sub_lt_nearZero`: along
-  small gluing parameters the inverse tends to the identity in `C¹`, uniformly on `ℂ`.
+* `Floer.ThickenedTrajectory.GluingParam.eventually_forall_norm_motionSymm_sub_lt_nearZero`,
+  `ThickenedTrajectory.GluingParam.eventually_forall_norm_fderiv_motionSymm_sub_id_lt_nearZero`:
+  along small gluing parameters the inverse and its derivative tend to the identity, uniformly on
+  `ℂ`.
 
 ## References
 
@@ -140,7 +143,7 @@ the derivative, with the displacements tending to `0`).
 public noncomputable section
 
 open Set Filter Topology Metric TauCeti
-open scoped OnePoint NNReal MatrixGroups
+open scoped OnePoint NNReal MatrixGroups Manifold
 
 namespace SymplecticGeometry
 
@@ -295,6 +298,20 @@ theorem motionDisplacement_zero (v : x.domain.V) (i : x.motionIndices v) :
   rw [motionDisplacement_of_stratumPoint_eq_coe (w := x.motionCenter v i), sub_self]
   rw [StableCurve.TreeCurve.stratumPoint_zero, specialPoint_eq_motionCenter]
 
+variable (x) in
+/-- **The parameters of small motion of a component** `v`: those `y` at which every finite special
+point of `v` stays finite and the displacements `d` satisfy `L * Σ i, ‖d i‖ < 1 / 2`, for
+`L = x.motionLipschitz`. A gluing parameter `g` is a small motion, `g.IsSmallMotion`, when `g.y`
+lies in it for every `v`. -/
+def motionParams (v : x.domain.V) : Set (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) :=
+  {y | (∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞) ∧
+    x.motionLipschitz * ∑ i, ‖x.motionDisplacement y v i‖ < 1 / 2}
+
+theorem mem_motionParams_iff {v : x.domain.V} {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ} :
+    y ∈ x.motionParams v ↔ (∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞) ∧
+      x.motionLipschitz * ∑ i, ‖x.motionDisplacement y v i‖ < 1 / 2 :=
+  Iff.rfl
+
 namespace GluingParam
 
 variable (g : x.GluingParam)
@@ -310,35 +327,38 @@ theorem coe_motionCenter_add_motionDisplacement_mem_specialPoints_deformDomain
 
 /-! ### Small motions -/
 
-/-- **A small motion**: every finite special point of `x.domain` stays finite in
-`g.deformDomain`, and on each component `v` the displacements `d = x.motionDisplacement g.y v`
-satisfy `L * Σ i, ‖d i‖ < 1 / 2` for `L = x.motionLipschitz`, the smallness under which the
-cut-off translation `cutoffTranslation x.motionBump (x.motionCenter v) d` is defined. -/
+/-- **A small motion**: on each component `v`, `g.y` is a parameter of small motion
+(`motionParams`), that is, every finite special point of `v` stays finite in `g.deformDomain` and
+the displacements `d = x.motionDisplacement g.y v` satisfy `L * Σ i, ‖d i‖ < 1 / 2` for
+`L = x.motionLipschitz`, the smallness under which the cut-off translation
+`cutoffTranslation x.motionBump (x.motionCenter v) d` is defined. -/
 def IsSmallMotion : Prop :=
-  (∀ (v : x.domain.V) (i : x.motionIndices v), x.domain.stratumPoint g.y i ≠ ∞) ∧
-    ∀ v : x.domain.V, x.motionLipschitz * ∑ i, ‖x.motionDisplacement g.y v i‖ < 1 / 2
+  ∀ v : x.domain.V, g.y ∈ x.motionParams v
 
 variable {g}
 
-theorem isSmallMotion_iff : g.IsSmallMotion ↔
-    (∀ (v : x.domain.V) (i : x.motionIndices v), x.domain.stratumPoint g.y i ≠ ∞) ∧
-      ∀ v : x.domain.V, x.motionLipschitz * ∑ i, ‖x.motionDisplacement g.y v i‖ < 1 / 2 :=
+theorem isSmallMotion_iff : g.IsSmallMotion ↔ ∀ v : x.domain.V, g.y ∈ x.motionParams v :=
   Iff.rfl
+
+/-- The parameter of a small motion is a parameter of small motion of each component. -/
+theorem IsSmallMotion.y_mem_motionParams (hy : g.IsSmallMotion) (v : x.domain.V) :
+    g.y ∈ x.motionParams v :=
+  isSmallMotion_iff.1 hy v
 
 /-- Under a small motion, each finite special point of `x.domain` stays finite. -/
 theorem IsSmallMotion.stratumPoint_ne_infty (hy : g.IsSmallMotion) {v : x.domain.V}
     (i : x.motionIndices v) : x.domain.stratumPoint g.y i ≠ ∞ :=
-  hy.1 v i
+  (mem_motionParams_iff.1 (hy.y_mem_motionParams v)).1 i
 
 /-- Under a small motion, the displacements on each component meet the smallness condition of
 `cutoffTranslation`. -/
 theorem IsSmallMotion.mul_sum_norm_lt (hy : g.IsSmallMotion) (v : x.domain.V) :
     x.motionLipschitz * ∑ i, ‖x.motionDisplacement g.y v i‖ < 1 / 2 :=
-  hy.2 v
+  (mem_motionParams_iff.1 (hy.y_mem_motionParams v)).2
 
 /-- A gluing parameter that moves no special point, `g.y = 0`, is a small motion. -/
 theorem isSmallMotion_of_y_eq_zero (hg : g.y = 0) : g.IsSmallMotion := by
-  refine ⟨fun v i ↦ ?_, fun v ↦ ?_⟩
+  refine isSmallMotion_iff.2 fun v ↦ mem_motionParams_iff.2 ⟨fun i ↦ ?_, ?_⟩
   · rw [hg, StableCurve.TreeCurve.stratumPoint_zero, specialPoint_eq_motionCenter]
     exact OnePoint.coe_ne_infty _
   · simp [hg]
@@ -384,7 +404,7 @@ theorem eventually_isSmallMotion_nearZero : ∀ᶠ g in nearZero x, g.IsSmallMot
       ((isOpen_setOf_mul_sum_norm_lt (x.motionLipschitz : ℝ)).mem_nhds (by simp))
   filter_upwards [eventually_forall_norm_motionDisplacement_lt_nearZero x one_pos,
     eventually_all.2 hopen] with g hg hs
-  exact ⟨fun v i ↦ (hg v i).1, hs⟩
+  exact isSmallMotion_iff.2 fun v ↦ mem_motionParams_iff.2 ⟨fun i ↦ (hg v i).1, hs v⟩
 
 /-! ### The domain motion -/
 
@@ -753,10 +773,26 @@ theorem contDiffOn_motionDisplacement {m : WithTop ℕ∞} (v : x.domain.V) :
   have hp : ContDiffAt ℂ m (fun y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ ↦
       x.domain.stratumCoord (i : x.domain.Flag × Bool ⊕ Fin 2) + y i) y :=
     contDiffAt_const.add (contDiffAt_apply ℂ (fun _ ↦ ℂ) (i : x.domain.Flag × Bool ⊕ Fin 2) y)
-  have hk := OnePoint.contDiffAt_elim_psl_smul_coe (n := m)
+  set k : PSL(2, ℂ) :=
     (x.domain.stratumChart (x.domain.marking.specialPoint (i : x.domain.Flag × Bool ⊕ Fin 2)).1)⁻¹
-    (x.motionCenter v i) (w := x.domain.stratumCoord (i : x.domain.Flag × Bool ⊕ Fin 2) + y i)
-    (by rw [← StableCurve.TreeCurve.stratumPoint_def]; exact hy i)
+  set w : ℂ := x.domain.stratumCoord (i : x.domain.Flag × Bool ⊕ Fin 2) + y i
+  have hw : k • (w : OnePoint ℂ) ≠ ∞ := by
+    rw [← StableCurve.TreeCurve.stratumPoint_def]; exact hy i
+  -- The Möbius transformation `k`, read in the affine chart, is analytic where it is finite
+  -- (Tau Ceti's `OnePoint.instContMDiffConstSMulPSL`).
+  have hc : ContMDiffAt 𝓘(ℂ) 𝓘(ℂ) ⊤
+      (fun w' : ℂ ↦ OnePoint.affineChart (k • (w' : OnePoint ℂ))) w :=
+    (contMDiffAt_of_mem_maximalAtlas OnePoint.affineChart_mem_maximalAtlas
+      (by rwa [OnePoint.affineChart_source])).comp w
+      ((contMDiff_const_smul k).contMDiffAt.comp w OnePoint.contMDiff_coe.contMDiffAt)
+  have hk : ContDiffAt ℂ m
+      (fun w' : ℂ ↦ (k • (w' : OnePoint ℂ)).elim (x.motionCenter v i) id) w := by
+    refine ((contMDiffAt_iff_contDiffAt.1 hc).of_le le_top).congr_of_eventuallyEq ?_
+    filter_upwards [((continuous_const_smul k).comp OnePoint.continuous_coe).continuousAt
+      |>.eventually_ne hw] with w' hw'
+    obtain ⟨u, hu⟩ := OnePoint.ne_infty_iff_exists.1 hw'
+    simp only [Function.comp_apply] at hu
+    rw [← hu, OnePoint.elim_some, id_eq, OnePoint.affineChart_coe]
   simp only [motionDisplacement, StableCurve.TreeCurve.stratumPoint_def]
   exact (hk.comp y hp).sub contDiffAt_const
 
@@ -771,30 +807,11 @@ theorem continuousOn_motionDisplacement (v : x.domain.V) :
 /-! ### The inverse of the motion as a function of the parameter -/
 
 variable (x) in
-/-- **The parameters of small motion of a component** `v`: those `y` at which every finite special
-point of `v` stays finite and the displacements `d` satisfy `L * Σ i, ‖d i‖ < 1 / 2`, for
-`L = x.motionLipschitz`. A gluing parameter `g` with `g.IsSmallMotion` has `g.y` in it for every
-`v` (`GluingParam.IsSmallMotion.y_mem_motionParams`). -/
-def motionParams (v : x.domain.V) : Set (x.domain.Flag × Bool ⊕ Fin 2 → ℂ) :=
-  {y | (∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞) ∧
-    x.motionLipschitz * ∑ i, ‖x.motionDisplacement y v i‖ < 1 / 2}
-
-theorem mem_motionParams_iff {v : x.domain.V} {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ} :
-    y ∈ x.motionParams v ↔ (∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞) ∧
-      x.motionLipschitz * ∑ i, ‖x.motionDisplacement y v i‖ < 1 / 2 :=
-  Iff.rfl
-
-variable (x) in
 /-- The parameters of small motion of a component form an open set. -/
 theorem isOpen_motionParams (v : x.domain.V) : IsOpen (x.motionParams v) :=
   (x.continuousOn_motionDisplacement v).isOpen_inter_preimage
     (x.isOpen_setOf_forall_stratumPoint_ne_infty v)
     (isOpen_setOf_mul_sum_norm_lt (x.motionLipschitz : ℝ))
-
-/-- The parameter of a small motion is a parameter of small motion of each component. -/
-theorem GluingParam.IsSmallMotion.y_mem_motionParams {g : x.GluingParam} (hy : g.IsSmallMotion)
-    (v : x.domain.V) : g.y ∈ x.motionParams v :=
-  ⟨hy.1 v, hy.2 v⟩
 
 variable (x) in
 /-- **The inverse of the motion of the component `v` at the parameter `y`**, on `ℂ`: the inverse
@@ -916,23 +933,37 @@ theorem tendsto_domainMotion_symm (v : x.domain.V) (g₀ : {g : x.GluingParam //
     exact (hemb.continuousAt_iff (g := H) (x := (g₀.val.y, z₀))).1 hc
 
 variable (x) in
-/-- **The inverse of the domain motion tends to the identity in `C¹`** along small gluing
+/-- **The inverse of the domain motion tends to the identity uniformly** along small gluing
 parameters: for every `ε > 0` and every small enough gluing parameter `g`, the inverse
 `x.motionSymm g.y v` of the motion of the component `v` on `ℂ`, which is that of the domain
 motion when `g` is a small motion (`domainMotion_symm_coe_eq`), moves every point by less than
-`ε`, and its derivative is within `ε` of the identity at every point. -/
+`ε`. -/
 theorem eventually_forall_norm_motionSymm_sub_lt_nearZero (v : x.domain.V) {ε : ℝ}
     (hε : 0 < ε) :
-    ∀ᶠ g in nearZero x, ∀ z : ℂ, ‖x.motionSymm g.y v z - z‖ < ε ∧
-      ‖fderiv ℝ (x.motionSymm g.y v) z - ContinuousLinearMap.id ℝ ℂ‖ < ε := by
-  have h := tendsto_motionDisplacement_nearZero x v
+    ∀ᶠ g in nearZero x, ∀ z : ℂ, ‖x.motionSymm g.y v z - z‖ < ε := by
   filter_upwards [eventually_isSmallMotion_nearZero x,
-    h.eventually (eventually_forall_norm_cutoffTranslation_symm_sub_lt (x.motionCenter v)
-      x.lipschitzWith_motionBump (n := 1) le_rfl hε),
-    h.eventually (eventually_forall_norm_fderiv_cutoffTranslation_symm_sub_id_lt
-      (x.motionCenter v) x.lipschitzWith_motionBump (n := 1) le_rfl hε)] with g hy h₀ h₁ z
+    (tendsto_motionDisplacement_nearZero x v).eventually
+      (eventually_forall_norm_cutoffTranslation_symm_sub_lt (x.motionCenter v)
+        x.lipschitzWith_motionBump (n := 1) le_rfl hε)] with g hy h z
   rw [motionSymm_eq_cutoffTranslation_symm (hy.y_mem_motionParams v) le_rfl]
-  exact ⟨h₀ _ z, h₁ _ z⟩
+  exact h _ z
+
+variable (x) in
+/-- **The derivative of the inverse of the domain motion tends to the identity uniformly** along
+small gluing parameters: for every `ε > 0` and every small enough gluing parameter `g`, the
+derivative of the inverse `x.motionSymm g.y v` of the motion of the component `v` on `ℂ` is
+within `ε` of the identity at every point. With
+`eventually_forall_norm_motionSymm_sub_lt_nearZero`, the inverse tends to the identity in `C¹`. -/
+theorem eventually_forall_norm_fderiv_motionSymm_sub_id_lt_nearZero (v : x.domain.V) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∀ᶠ g in nearZero x, ∀ z : ℂ,
+      ‖fderiv ℝ (x.motionSymm g.y v) z - ContinuousLinearMap.id ℝ ℂ‖ < ε := by
+  filter_upwards [eventually_isSmallMotion_nearZero x,
+    (tendsto_motionDisplacement_nearZero x v).eventually
+      (eventually_forall_norm_fderiv_cutoffTranslation_symm_sub_id_lt (x.motionCenter v)
+        x.lipschitzWith_motionBump (n := 1) le_rfl hε)] with g hy h z
+  rw [motionSymm_eq_cutoffTranslation_symm (hy.y_mem_motionParams v) le_rfl]
+  exact h _ z
 
 end GluingParam
 
