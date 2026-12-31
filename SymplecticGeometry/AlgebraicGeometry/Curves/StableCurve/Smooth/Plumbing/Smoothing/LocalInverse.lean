@@ -28,7 +28,7 @@ inclusion of the component `u`; it is holomorphic everywhere. The points off the
 open set (`TreeCurve.isOpen_offNecks`), and on the component `v` the map
 `TreeCurve.smoothingIncl` undoes `M⁻¹` (`TreeCurve.smoothingIncl_def`). If `x` is not a flag
 point, the point `g x` is not a flag point of a node with `τ f = 0`, since those go to flag points
-of the smoothed tree (`TreeCurve.mk_smoothingMoebius_smul_mem_flagPointSet`), and these finitely
+of the smoothed tree (`TreeCurve.smoothingNormalizationMap_mem_flagPointSet`), and these finitely
 many points form a closed set (`TreeCurve.finite_zeroFlagPoints`).
 
 ## Main results
@@ -64,16 +64,13 @@ variable {L : Type*} {C : TreeCurve L} {Z : (serreGraph C.data).E → Matrix (Fi
 /-- **Holomorphic local inverses of the map into the smoothed tree, at every point.** If the
 radii `r` fit the necks, then for each point `x` of the normalization of `C.smoothing τ h hy` there
 is a holomorphic map `g` from that normalization to the normalization of `C` such that `g x` gives
-back `x` (its class, at its image under the Möbius transformation of its component, is `x`), and,
-for every `x'` near `x`, the point `g x'` is off the necks and is sent by
-`TreeCurve.smoothingIncl` to the class of `x'`. -/
+back `x` under `TreeCurve.smoothingNormalizationMap`, and, for every `x'` near `x`, the point
+`g x'` is off the necks and is sent by `TreeCurve.smoothingIncl` to the class of `x'`. -/
 theorem NeckDiscs.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq
     (hr : C.NeckDiscs Z y τ r) (x : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) :
     ∃ g : (Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) → Σ _ : C.V, OnePoint ℂ,
       ContMDiff 𝓘(ℂ) 𝓘(ℂ) ∞ g ∧
-        (⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (g x).1),
-          C.smoothingMoebius Z τ (g x).1 • (g x).2⟩ : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) =
-          x ∧
+        C.smoothingNormalizationMap τ h hy (g x) = x ∧
         ∀ᶠ x' in 𝓝 x, g x' ∈ C.offNecks Z τ r ∧
           C.smoothingIncl τ h hy (g x') = Quotient.mk _ x' := by
   obtain ⟨v, w⟩ := x
@@ -93,7 +90,7 @@ theorem NeckDiscs.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq
     dsimp only
     rw [ContinuousMap.sigmaRetraction_sigmaMk]
   refine ⟨g, hgc, ?_, ?_⟩
-  · rw [hgv]
+  · rw [hgv, smoothingNormalizationMap_def]
     dsimp only
     rw [smul_inv_smul, hu]
   have hgS : g ⟨v, w⟩ ∈ C.offNecks Z τ r := by
@@ -105,7 +102,7 @@ theorem NeckDiscs.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq
     with x' ⟨w', hw'⟩ hx'
   subst hw'
   refine ⟨hx', ?_⟩
-  rw [hgv, smoothingIncl_def]
+  rw [hgv, smoothingIncl_def, smoothingNormalizationMap_def]
   dsimp only
   rw [smul_inv_smul, hu]
 
@@ -126,7 +123,7 @@ theorem NeckDiscs.exists_contMDiff_eventually_smoothingIncl_eq (hr : C.NeckDiscs
   -- `g x` is not a flag point of a node with `τ f = 0`: those go to flag points of the smoothed
   -- tree.
   have hgZ : g x ∉ C.zeroFlagPoints y τ := fun hz ↦
-    hx (hgx ▸ mk_smoothingMoebius_smul_mem_flagPointSet (h := h) (hy := hy) hz hy0)
+    hx (hgx ▸ smoothingNormalizationMap_mem_flagPointSet (h := h) (hy := hy) hz hy0)
   refine ⟨g, hgc, ?_⟩
   filter_upwards [hev, hgc.continuous.continuousAt.preimage_mem_nhds
     ((C.finite_zeroFlagPoints y τ).isClosed.isOpen_compl.mem_nhds hgZ)] with x' h1 h2

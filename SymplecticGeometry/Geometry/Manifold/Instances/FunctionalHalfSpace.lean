@@ -723,6 +723,14 @@ boundaryless. -/
 instance : (modelWithCornersHalfSpaceOrSelf.{w} 0).Boundaryless :=
   ⟨by rw [coe_modelWithCornersHalfSpaceOrSelf, Subtype.range_coe]; ext; simp⟩
 
+/-- The model of a dimension `n` equal to `0` is boundaryless. Unlike the instance for the literal
+`0`, this applies to a dimension that is only known to be `0`, such as the dimension of a regular
+locus. -/
+theorem modelWithCornersHalfSpaceOrSelf_boundaryless_of_eq_zero {n : ℕ} (hn : n = 0) :
+    (modelWithCornersHalfSpaceOrSelf.{w} n).Boundaryless := by
+  subst hn
+  infer_instance
+
 /-- A space charted on the model space `HalfSpaceOrSelf N` has a boundary point only if `N ≠ 0`,
 since the model of dimension `0` is boundaryless. -/
 theorem ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf {N : ℕ} {M : Type*}

@@ -99,13 +99,14 @@ lemma iicProdEmbedding_top (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
   rfl
 
 /-- Every stratum of `W` below `Stratum.prod h s₁ s₂` is the product of strata of `W` below `s₁`
-and below `s₂` (`FlowModule.Iic_prod_inter_strata`). -/
+and below `s₂`, since `FlowModule.iicProdOrderIso` is onto. -/
 lemma exists_iicProdEmbedding_eq (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
     (s₂ : W.strata empty t₂) (r : Set.Iic (strataProdMk h s₁ s₂)) :
     ∃ x, iicProdEmbedding h s₁ s₂ x = r := by
-  obtain ⟨a, ⟨ha, ha'⟩, b, ⟨hb, hb'⟩, e⟩ :=
-    (W.Iic_prod_inter_strata empty h s₁.val s₂.val).subset ⟨r.prop, r.val.prop⟩
-  exact ⟨PosetProd.mk ⟨⟨a, ha'⟩, ha⟩ ⟨⟨b, hb'⟩, hb⟩, Subtype.ext (Subtype.ext e)⟩
+  refine ⟨PosetProd.mk ((iicProdOrderIso h s₁ s₂).symm r).1 ((iicProdOrderIso h s₁ s₂).symm r).2,
+    Subtype.ext (Subtype.ext ?_)⟩
+  rw [coe_coe_iicProdEmbedding_apply, PosetProd.fst_mk, PosetProd.snd_mk,
+    prod_coe_coe_iicProdOrderIso_symm_apply]
 
 /-- If the strata of `W` below `Stratum.prod h s₁ s₂` are finitely many, so are those below `s₁`:
 `s₁' ↦ Stratum.prod h s₁' s₂` injects them into the former, through

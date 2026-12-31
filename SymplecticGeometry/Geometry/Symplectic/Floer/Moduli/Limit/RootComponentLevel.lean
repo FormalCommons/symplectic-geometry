@@ -100,8 +100,9 @@ Let `η < η₁`, `χ` a subsequence, `z ∈ Z` and `T` a tree of spheres of the
 point `z` and the mass `m z`, balanced for `η`, whose spheres are attached to each other. Let
 `a l k`, for `l` in a countable type, be sphere components of `x (χ k)` with no parent, attached
 to the cylinder `i (χ k)`, whose attachment points have the coordinates `(c_{χ k} + s, t)` for
-some `y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`, and whose values at their node
-toward the cylinder tend to `q l`.
+some `y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`
+(`TrajectoryDomain.IsAttachmentLift`), and whose values at their node toward the cylinder tend to
+`q l`.
 
 Then `v` tends at `z` to the value of the root sphere at `∞`, and there is one subsequence `φ`
 along which, for every `l`, the points `y l` with the limit `q l` are placed in `T` with its
@@ -146,10 +147,8 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
         ⦃a : κ → ∀ k, {v // v ∉ range (x (χ k)).domain.cylinders}⦄,
       (∀ l k, (x (χ k)).domain.parent (a l k) = none) →
       (∀ l k, (x (χ k)).domain.attachedIndex (a l k) = i (χ k)) →
-      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
-        ((x (χ k)).domain.attachmentPoint (a l k)) =
-          (c (χ k) + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
-      (∀ l, Tendsto (y l) atTop (𝓝 z)) →
+      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l, TrajectoryDomain.IsAttachmentLift
+        (fun k ↦ (x (χ k)).domain) (a l) (fun k ↦ c (χ k)) z (y l)) →
       ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x (χ k)).sphereMap (a l k).property
         (flagPoint (x (χ k)).domain.data ((x (χ k)).domain.parentDart (a l k))).2) atTop
           (𝓝 (q l))) →
@@ -161,15 +160,16 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
     exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap he he_inj hZ hvper hvint hm hv
   -- The limit of `v` at `z` is the value of the root sphere at `∞`.
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa ↦ ⟨(hneck hη hχ hz T hTb).1,
-    fun κ _ a hpar hidx y hy hyz q hq ↦ ?_⟩⟩
+    fun κ _ a hpar hidx y hy q hq ↦ ?_⟩⟩
   -- The values of the root components at their node toward the cylinder are the values of the
   -- shifted cylinders at the shifted attachment coordinates.
   have hq' (l : κ) : Tendsto (fun k ↦ (x (χ k)).cylinderMap (i (χ k))
       (c (χ k) + (y l k).1, (y l k).2)) atTop (𝓝 (q l)) :=
     (hq l).congr fun k ↦
       (PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hpar l k)
-        (p := (c (χ k) + (y l k).1, (y l k).2)) (hy l k)).trans (by rw [hidx l k])
-  exact T.exists_strictMono_level_and_eq_sphere hind hTb hTa hyz hq'
+        (p := (c (χ k) + (y l k).1, (y l k).2)) ((hy l).cylinderCoord_eq k)).trans
+        (by rw [hidx l k])
+  exact T.exists_strictMono_level_and_eq_sphere hind hTb hTa (fun l ↦ (hy l).tendsto) hq'
     (fun φ hφ T' hT' _ hy' hr ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.1 hy' hr)
     (fun φ hφ T' hT' _ _ hij _ hi hj ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.2 hij hi hj)
 
