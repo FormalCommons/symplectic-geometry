@@ -264,6 +264,10 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   conv_rhs => rw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{u} k)
     (ofHom (𝒜.regLocusSliceInterFootprint h hfp))), ← Functor.map_comp, eqToHom_trans,
     eqToHom_refl, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  -- what is left is `key`: its preimage of `D'` under `Y_J^s → ∂Y_J^t` is `D` and its
+  -- restriction of that inclusion is `ι`, both by definition
+  -- (`preimage_inclusion_comp_regStratumIio_inter_regLocusSlice` is `rfl`, and
+  -- `regStratumSliceToRegStratumIioSlice` is an `abbrev`)
   exact key
 
 end RestrictMap
