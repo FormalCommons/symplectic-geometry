@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.Topology.ContinuousMap.Basic
+import TauCeti.Topology.Homeomorph.ULift
 
 /-!
 # The generator of the first homology of the circle
@@ -118,7 +119,7 @@ theorem singularHomologyOneIso_inv_eq_complexOrientation :
           (LinearIsometryEquiv.ulift ℝ ℂ).toLinearIsometry.continuous_unitSphereMap⟩ ≫
         TopCat.ofHom homeomorphSphere.symm.toContinuousMap := by
     ext x
-    simp [Homeomorph.ulift]
+    simp
   rw [singularHomologyOneIso_eq_uliftSingularHomologyOneIso, Iso.trans_inv,
     uliftSingularHomologyOneIso_inv_eq_complexOrientation, ← hφ]
   simp only [Functor.mapIso_inv, Iso.symm_inv, Category.assoc]

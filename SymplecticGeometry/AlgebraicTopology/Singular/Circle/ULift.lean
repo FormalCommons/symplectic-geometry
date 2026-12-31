@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Circle.ULift
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Analysis.InnerProductSpace.TwoDim
+import TauCeti.Topology.Homeomorph.ULift
 
 /-!
 # The first homology of the circle in every universe
@@ -193,8 +194,7 @@ theorem singularHomologyOneIso_eq_uliftSingularHomologyOneIso {C : Type u} [Cate
     ext x
     rw [sphereOneIsoCircleUnlifted_hom_apply, TopCat.comp_app, sphereOneIsoCircle_hom_apply,
       TopCat.isoOfHomeo_hom, ConcreteCategory.hom_ofHom]
-    -- `Homeomorph.ulift` has no lemma for its value; it is `ULift.down` by definition.
-    exact congrArg _ (sphereOneHomeomorphCircle_apply_down x).symm
+    simp [sphereOneHomeomorphCircle_apply_down]
   refine Iso.ext ?_
   rw [← Iso.inv_eq_inv, Iso.trans_inv, singularHomologyOneIso_inv,
     uliftSingularHomologyOneIso_inv, h]
