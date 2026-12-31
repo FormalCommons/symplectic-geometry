@@ -32,8 +32,8 @@ homeomorphism, and no smooth structure on `OnePoint E` is used here.
 * `SymplecticGeometry.cutoffTranslationOnePoint_coe`, `cutoffTranslationOnePoint_infty`,
   `cutoffTranslationOnePoint_symm_coe`, `cutoffTranslationOnePoint_symm_infty`: its values and
   those of its inverse.
-* `SymplecticGeometry.cutoffTranslation_eventuallyEq_id_cocompact`: on a proper space, the cut-off
-  translation is the identity outside a compact set.
+* `SymplecticGeometry.cutoffTranslation_eventuallyEq_id_coclosedCompact`: on a proper space,
+  the cut-off translation is the identity outside a compact set.
 * `SymplecticGeometry.cutoffTranslationOnePoint_eventuallyEq_id`,
   `cutoffTranslationOnePoint_symm_eventuallyEq_id`: on a proper space, the extension and its
   inverse are the identity near `∞`.
@@ -104,7 +104,7 @@ variable [ProperSpace E]
 
 /-- On a proper space, the cut-off translation is the identity outside the compact set
 `⋃ i, closedBall (a i) χ.rOut`. -/
-theorem cutoffTranslation_eventuallyEq_id_cocompact {n : ℕ∞} (hn : 1 ≤ n) :
+theorem cutoffTranslation_eventuallyEq_id_coclosedCompact {n : ℕ∞} (hn : 1 ≤ n) :
     cutoffTranslation χ a d hL hd hn =ᶠ[coclosedCompact E] id := by
   have hK : IsCompact (⋃ i, closedBall (a i) χ.rOut) :=
     isCompact_iUnion fun i ↦ isCompact_closedBall (a i) χ.rOut
@@ -118,7 +118,7 @@ near `∞`. -/
 theorem cutoffTranslationOnePoint_eventuallyEq_id :
     cutoffTranslationOnePoint χ a d hL hd =ᶠ[𝓝 ∞] id := by
   have h := OnePoint.map_eventuallyEq_map_nhds_infty
-    (cutoffTranslation_eventuallyEq_id_cocompact (a := a) hL hd (n := 1) le_rfl)
+    (cutoffTranslation_eventuallyEq_id_coclosedCompact (a := a) hL hd (n := 1) le_rfl)
   rwa [coe_cutoffTranslation, OnePoint.map_id, ← coe_cutoffTranslationOnePoint] at h
 
 /-- On a proper space, the inverse of the extension of the cut-off translation to `OnePoint E` is
