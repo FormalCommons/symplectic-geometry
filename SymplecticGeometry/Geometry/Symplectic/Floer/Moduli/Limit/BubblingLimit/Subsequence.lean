@@ -371,11 +371,9 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (Z := fun j ↦ Z (lev j).1 (lev j).2) (v := fun j ↦ v' (lev j).1 (lev j).2)
       (m := fun j ↦ m (lev j).1 (lev j).2) (D := fun d ↦ (H.toLimits.L d).totalEnergy)
       (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) H.exists_of_mem H.of_notMem
-  -- The sources of the levels, read back through the root components at a point.
-  have hLZ' j z := (H.toLimits.isLevelSourceOfMem_def j z.val (TF j z) (R j z) (U j z)).2 (by
-    rw [funext fun a ↦ propext (mem_rootComponentsAt (a := a))]; exact hLZ j z)
-  have hLP' j z hz := (H.toLimits.isLevelSourceOfNotMem_def j z (R j z) (U j z)).2 (by
-    rw [funext fun a ↦ propext (mem_rootComponentsAt (a := a))]; exact hLP j z hz)
+  -- The sources of the levels, folded back into `IsLevelSourceOfMem` and `IsLevelSourceOfNotMem`.
+  have hLZ' j z := (H.toLimits.isLevelSourceOfMem_def j z.val (TF j z) (R j z) (U j z)).2 (hLZ j z)
+  have hLP' j z hz := (H.toLimits.isLevelSourceOfNotMem_def j z (R j z) (U j z)).2 (hLP j z hz)
   classical
   -- The trees of the shifted cylinders, read on the chains of the cylinders.
   obtain ⟨Tc, hTc⟩ : ∃ Tc : ∀ a : Σ r, Fin (K r + 1), ∀ z : Z a.1 a.2,
@@ -408,9 +406,15 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     H.η_lt H.toLimits.zero_notMem_atInfty_Z H.toLimits.S H.toLimits.u
     H.toLimits.isBubbleLevelTreeOf lev H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ P R U
     (fun j z hz X ↦ ((hU j z hz).contMDiff X).continuous)
-    (fun j z ↦ by rw [hTc]; exact (hQZ j z).hasSphereSum_sumElim_sigma_subtype_sigma_subtype)
-    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1,
-      (hQP j z hz).hasSphereSum_sigma_subtype_sigma_subtype⟩)
+    (fun j z ↦ by
+      rw [hTc]
+      simpa only [Finset.filter_univ_mem] using
+        (hQZ j z).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
+          (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d))
+    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1, by
+      simpa only [Finset.filter_univ_mem] using
+        (hQP j z hz).hasSphereSum_sigma_subtype_sigma_subtype
+          (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
     fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
       fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c).hasSphereSum_sigma_subtype
   -- 5. The energies.
