@@ -116,18 +116,12 @@ identification at `F`: on sections, both send a map `φ : L ⟶ Hom(L', F(U))` t
 @[reassoc]
 theorem sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app
     (L : ModuleCat.{w} R) {L' : ModuleCat.{w} R} (e : L' ≅ 𝟙_ (ModuleCat.{w} R))
-    [J.HasSheafCompose (ihom L)] [J.HasSheafCompose (ihom L')] (F : Sheaf J (ModuleCat.{w} R)) :
+    (F : Sheaf J (ModuleCat.{w} R)) :
     (sheafComposeIhomCompIhomIso L' L).hom.app F ≫
         (sheafComposeIhomIsoOfIsoUnit e).hom.app ((sheafCompose J (ihom L)).obj F) =
       (sheafCompose J (ihom L)).map ((sheafComposeIhomIsoOfIsoUnit e).hom.app F) := by
-  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
-  refine ModuleCat.hom_ext (LinearMap.ext fun φ ↦ ?_)
-  refine ModuleCat.hom_ext (LinearMap.ext fun a ↦ ?_)
-  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ModuleCat.hom_comp,
-    LinearMap.comp_apply, sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply, sheafCompose_map_hom,
-    Functor.whiskerRight_app, ModuleCat.ihom_map_hom_apply,
-    sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply, sheafComposeIhomCompIhomIso_hom_app_hom_app]
-  exact ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply φ _ a
+  rw [← sheafComposeIhomCompIhomIso_inv, ← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom,
+    sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit]
 
 end CategoryTheory.Sheaf
 

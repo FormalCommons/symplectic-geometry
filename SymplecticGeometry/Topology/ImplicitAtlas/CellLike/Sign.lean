@@ -271,8 +271,7 @@ theorem topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint {I J :
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
   have hf := o.normalIso_footprintMap h t
-  rw [o.normalIso_hom_eq_topLineSign I hdim b, o.normalIso_hom_eq_topLineSign J hdim b,
-    regLocusSliceInterNormalOrientationIso_hom] at hf
+  rw [o.normalIso_hom_eq_topLineSign I hdim b, o.normalIso_hom_eq_topLineSign J hdim b] at hf
   simp only [Functor.map_comp, Category.assoc, TopCat.Sheaf.pullback_map_locallyConstantSMulEnd]
     at hf
   -- remove the twist by `k ⊗ o_t` on both sides: past the inverse images, then past the
@@ -289,16 +288,6 @@ theorem topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint {I J :
     TopCat.Sheaf.locallyConstantSMulEnd_comp
       (X := TopCat.of (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)),
     reassoc_of% (σ.sliceNormalOrientationIso_regStratumIicOrientationIso (k := k) h hdim)] at hf
-  simp only [Functor.map_comp, Category.assoc, cancel_epi] at hf
-  -- the two identifications `ι^* ψ_IJ^* ≅ ψ^* j_I^*` of the square of footprint maps agree
-  have hU := congrArg Iso.hom (TopCat.Sheaf.pullbackCompIsoOfComm_symm_app (A := ModuleCat.{u} k)
-    (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).symm
-    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
-  simp only [Iso.app_hom, Iso.symm_hom, TopCat.Sheaf.pullbackCompIsoOfComm_inv_app,
-    TopCat.Sheaf.pullbackCompIsoOfComm_hom_app] at hU
-  simp only [Iso.app_hom, Iso.app_inv] at hf
-  rw [reassoc_of% hU] at hf
   simp only [cancel_epi] at hf
   exact (((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_isLocallyConstant
     k).pullback _).locallyConstantSMulEnd_injective hf

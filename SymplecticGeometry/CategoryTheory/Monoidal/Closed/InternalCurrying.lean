@@ -73,6 +73,8 @@ curries of the left unitor.
   `CategoryTheory.MonoidalClosed.uncurry_uncurry_comp_ihomCompIhomIso_hom_app`: uncurrying twice
   the exchange `ihomCompIhomIso A B`, alone or after a map `f`, braids `B` past `A` and evaluates
   at `B`, then at `A`; after a map `f`, it first whiskers `f` by `B` and `A`.
+* `CategoryTheory.MonoidalClosed.ihomCompIhomIso_symm`: in a symmetric category, the exchanges
+  `ihomCompIhomIso A B` and `ihomCompIhomIso B A` are inverse to each other.
 
 The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
@@ -457,6 +459,43 @@ theorem ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry (x₁ x₂ y z : C) [Clo
   monoidal
 
 end Braided
+
+section Symmetric
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
+
+/-- In a symmetric monoidal category, exchanging the internal homs `C(B, C(A, X))` to
+`C(A, C(B, X))` and back is the identity. -/
+@[reassoc (attr := simp)]
+theorem ihomCompIhomIso_hom_app_comp_ihomCompIhomIso_hom_app (A B X : C) [Closed A] [Closed B] :
+    (ihomCompIhomIso A B).hom.app X ≫ (ihomCompIhomIso B A).hom.app X = 𝟙 _ := by
+  apply uncurry_injective
+  apply uncurry_injective
+  rw [uncurry_uncurry_comp_ihomCompIhomIso_hom_app, associator_inv_naturality_right_assoc,
+    whisker_exchange_assoc, associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
+    ← uncurry_eq ((ihomCompIhomIso A B).hom.app X), ← uncurry_eq (uncurry _),
+    uncurry_uncurry_ihomCompIhomIso_hom_app]
+  simp only [Functor.comp_obj, uncurry_eq, Iso.hom_inv_id_assoc, ← comp_whiskerRight_assoc,
+    SymmetricCategory.symmetry, id_whiskerRight, Category.id_comp, whiskerLeft_id,
+    Iso.inv_hom_id_assoc]
+
+/-- In a symmetric monoidal category, the inverse of the exchange of internal homs
+`ihomCompIhomIso A B` is the exchange `ihomCompIhomIso B A`. -/
+@[simp]
+theorem ihomCompIhomIso_inv (A B : C) [Closed A] [Closed B] :
+    (ihomCompIhomIso A B).inv = (ihomCompIhomIso B A).hom :=
+  Iso.inv_ext (NatTrans.ext (funext fun X ↦
+    ihomCompIhomIso_hom_app_comp_ihomCompIhomIso_hom_app A B X))
+
+/-- In a symmetric monoidal category, the exchanges of internal homs `ihomCompIhomIso A B` and
+`ihomCompIhomIso B A` are inverse to each other. This is the internal form of Tau Ceti's
+`CategoryTheory.MonoidalClosed.ihomSwapEquiv_symm`. -/
+@[simp]
+theorem ihomCompIhomIso_symm (A B : C) [Closed A] [Closed B] :
+    (ihomCompIhomIso A B).symm = ihomCompIhomIso B A :=
+  Iso.ext (ihomCompIhomIso_inv A B)
+
+end Symmetric
 
 end CategoryTheory.MonoidalClosed
 
