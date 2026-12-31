@@ -36,6 +36,9 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   `TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`; it needs only a preorder on `S`, unlike
   `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`. Where `Y_I^t` has dimension at
   most `0`, its boundary is empty, and so is `Y_I^s` (`isEmpty_regStratumIic_of_lt_of_eq_zero`).
+* `preimage_baseStratum_Iic_eq_empty`: if no regular locus meets the closed stratum `X_I^≤s`,
+  then the closed stratum `X^≤s` of the base is empty, since every point of `X` is the footprint
+  of a regular point.
 * `regStratumBoundaryMap I k hst hdim`: the boundary map of Pardon's square for condition 3 of
   Definition 6.1.6, a morphism from the inverse image along `Y_I^s → Y_I^t` of the orientation
   sheaf of `Y_I^t` to the orientation sheaf of `Y_I^s`. It is the inverse image along
@@ -152,6 +155,20 @@ theorem isEmpty_regStratumIic_of_lt_of_eq_zero (I : Finset A) (hst : s < t)
   have hB := IsManifoldBoundaryPair.boundary_eq_empty_of_halfSpaceFunctionalOrZero_eq_zero
     (σ.isManifoldBoundaryPair_regStratumIic I t) hf
   exact ⟨fun y ↦ by simpa [hB] using regStratumIic_subset_regStratumIio hst y.property⟩
+
+/-- **A closed stratum without regular points is empty in the base.** If no regular locus
+`X_I^reg` meets the closed stratum `X_I^≤s`, then the closed stratum `X^≤s` of the base is empty,
+since every point of `X` is the footprint of a regular zero of some `X_I`
+(`exists_footprintMap_eq`) and has the same stratum (`baseStratum_footprintMap`). When `S` is a
+partial order, the hypothesis holds as soon as no regular locus meets the stratum `s` itself, since
+the regular loci are cell-like (`TauCeti.IsCellLikeOn.inter_preimage_singleton_nonempty_iff`). -/
+theorem preimage_baseStratum_Iic_eq_empty (σ : 𝒜.CellLikeStratification S dim bdS)
+    (hs : ∀ I : Finset A, 𝒜.regLocus I ∩ σ.stratum I ⁻¹' Iic s = ∅) :
+    σ.baseStratum ⁻¹' Iic s = ∅ := by
+  refine eq_empty_of_forall_notMem fun y hy ↦ ?_
+  obtain ⟨I, x, hx, rfl⟩ := 𝒜.exists_footprintMap_eq y
+  rw [mem_preimage, mem_Iic, baseStratum_footprintMap] at hy
+  exact (hs I).subset ⟨hx, hy⟩
 
 /-- **The interior of a closed stratum is open in the boundary of the next one.** For `s < t`
 with `dim t = dim s + 1`, the points of the closed stratum `Y_I^s` outside its boundary `∂Y_I^s`

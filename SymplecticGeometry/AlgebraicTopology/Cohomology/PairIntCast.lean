@@ -155,10 +155,9 @@ theorem iCycles_apply_intCastChainMap_f_iCycles
       (((P.singularKronecker ℤ n x).hom
         ((P.singularChainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ n z)).down : K) := by
   rw [← singularKronecker_singularCohomologyIntCast_intCastHomologyMap, ← hφ]
-  have h₁ := ConcreteCategory.congr_hom
-    (SSetPair.homologyπ_intCastHomologyMap (k := K) (toSSetPair.obj P) n) z
+  have h₁ := SSetPair.homologyπ_intCastHomologyMap_apply (k := K) (toSSetPair.obj P) n z
   have h₂ := SSetPair.intCastCyclesMap_iCycles_apply (k := K) (toSSetPair.obj P) n z
-  simp only [ModuleCat.comp_apply, ModuleCat.restrictScalars.map_apply] at h₁ h₂
+  simp only [ModuleCat.restrictScalars.map_apply] at h₁ h₂
   -- `h₁` and the pairing lemma are stated for the relative chains of `toSSetPair.obj P` and of `P`,
   -- which agree only up to unfolding `TopPair.singularChainComplex`.
   erw [h₁, ConcreteCategory.congr_hom (singularKronecker_homologyπ P K n φ)]

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End.Basic
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Level
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Level.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Direction
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.TwoBlocks
@@ -49,7 +49,7 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 The proof combines two results on the projected gluing vector `πₙ γₙ` with `m₁ = m₂ = 0`:
 its orientation is `-1` times `unstableSetInterStableSetLevelOrientation`
 (`eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`, in
-`Orientation/Broken/Level.lean`), and the derivative of the time to the level along it is
+`Orientation/Broken/Level/Basic.lean`), and the derivative of the time to the level along it is
 negative (`eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken`, in
 `Orientation/Broken/Direction.lean`). The first asks for positive bases of the two pieces, which
 are empty bases: it is applied to the orientations `εᵤ • or` and `(εᵤ εᵥ) • oq`, for which the
