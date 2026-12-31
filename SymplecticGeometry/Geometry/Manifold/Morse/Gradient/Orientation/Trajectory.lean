@@ -17,6 +17,7 @@ import SymplecticGeometry.LinearAlgebra.LinearMap.Exact
 import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Quotient.Basic
+import TauCeti.LinearAlgebra.Ray
 
 /-!
 # Orientations of the transverse intersections of unstable and stable manifolds
@@ -112,6 +113,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   followed by a vector along which `f` decreases, is a positive basis of `W^u(p) ∩ W^s(q)`;
 * `unstableSetInterStableSetLevelOrientation_neg_left`,
   `unstableSetInterStableSetLevelOrientation_neg_right`: it reverses with `op` and with `oq`;
+* `unstableSetInterStableSetLevelOrientation_units_smul_left`,
+  `unstableSetInterStableSetLevelOrientation_units_smul_right`: scaling `op` or `oq` by a unit
+  scales it by the same unit;
 * `unstableSetInterStableSetLevelOrientation_eq_positiveOrientation_iff`,
   `unstableSetInterStableSetLevelOrientation_eq_neg_positiveOrientation_iff`: when
   `ind p = 0 + 1 + ind q`, the orientation of a level slice is the sign of the comparison map.
@@ -766,6 +770,26 @@ theorem unstableSetInterStableSetLevelOrientation_neg_right
       -h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz := by
   rw [unstableSetInterStableSetLevelOrientation_def, unstableSetInterStableSetLevelOrientation_def,
     stableCoorientation_neg, Orientation.prod_neg_right, Orientation.shortExactLeft_neg_right]
+
+/-- **Scaling the orientation at `p` by a unit scales the orientation of a level slice by it.** -/
+theorem unstableSetInterStableSetLevelOrientation_units_smul_left (u : ℝˣ)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq (u • op) oq hk₁ hz =
+      u • h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz :=
+  Module.Ray.units_smul_of_map_neg
+    (F := fun o ↦ h.unstableSetInterStableSetLevelOrientation hf hp hq o oq hk₁ hz)
+    (fun _ ↦ unstableSetInterStableSetLevelOrientation_neg_left ..) u op
+
+/-- **Scaling the orientation at `q` by a unit scales the orientation of a level slice by it.** -/
+theorem unstableSetInterStableSetLevelOrientation_units_smul_right (u : ℝˣ)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq op (u • oq) hk₁ hz =
+      u • h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz :=
+  Module.Ray.units_smul_of_map_neg
+    (F := fun o ↦ h.unstableSetInterStableSetLevelOrientation hf hp hq op o hk₁ hz)
+    (fun _ ↦ unstableSetInterStableSetLevelOrientation_neg_right ..) u oq
 
 /-- **The orientation of `W^u(p) ∩ W^s(q)` splits off the flow direction.** At a point `z` of
 the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, with `ind p = k + 1 + ind q`, the orientation of

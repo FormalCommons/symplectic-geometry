@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Direction
+import TauCeti.LinearAlgebra.Determinant.Basic
 import TauCeti.LinearAlgebra.Orientation.Basis
-import TauCeti.LinearAlgebra.Ray
 
 /-!
 # The sign of the derivative of the time to the level near a once-broken trajectory
@@ -27,7 +27,7 @@ unbroken trajectories `yₙ` tending to the broken one, the derivative of the ti
 
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
-* `eventually_pos_units_mul_mvfderiv_levelCrossingTime_of_broken`: eventually, for every basis
+* `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken`: eventually, for every basis
   `(x)` of the tangent space of the level slice of `W^u(p) ∩ W^s(q)` at `yₙ` positive for
   `unstableSetInterStableSetLevelOrientation`, `εᵤ εᵥ dt_{yₙ} x > 0`.
 
@@ -38,8 +38,10 @@ its orientation is `-1` times `unstableSetInterStableSetLevelOrientation`
 negative (`eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken`, in
 `Orientation/Broken/Direction.lean`). The first asks for positive bases of the two pieces, which
 are empty bases: it is applied to the orientations `εᵤ • or` and `(εᵤ εᵥ) • oq`, for which the
-orientations of the pieces are positive (`Module.Ray.units_smul_of_map_neg`, with
-`unstableSetInterStableSetLevelOrientation_neg_left` and `_neg_right`).
+orientations of the pieces are positive
+(`unstableSetInterStableSetLevelOrientation_units_smul_left` and `_units_smul_right`). In the
+line, the vector of a basis `b` is `bn.det b` times that of a basis `bn`
+(`Module.Basis.det_unique_smul`), so their orientations compare the signs along them.
 
 ## References
 
@@ -79,8 +81,8 @@ to `εᵤ • positiveOrientation`, and that of `r`, `q` at `z₀` equal to `ε�
 Then eventually, for every basis `b` of the line tangent to the level slice of `W^u(p) ∩ W^s(q)`
 at `yₙ` whose orientation is `unstableSetInterStableSetLevelOrientation` of `p`, `q`, the
 derivative of `Flow.levelCrossingTime φ f (f z₀)` at `yₙ` along `b 0` is nonzero, with the sign
-of `εᵤ εᵥ`: the constant sign in front of `εᵤ εᵥ` is `1`. -/
-theorem eventually_pos_units_mul_mvfderiv_levelCrossingTime_of_broken
+of `εᵤ εᵥ`. -/
+theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken
     (h : IsMorseSmaleGradient g f) {p r q : M} (B : NegGradientBoxChart g hf r)
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
@@ -144,23 +146,18 @@ theorem eventually_pos_units_mul_mvfderiv_levelCrossingTime_of_broken
           (b 0).val := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The orientations `εᵤ • or` and `(εᵤ εᵥ) • oq` make both pieces positive.
-  set or' := εu • or
-  set oq' := (εu * εv) • oq
+  set or' := εu • or with hor'
+  set oq' := (εu * εv) • oq with hoq'
   have hu : h.unstableSetInterStableSetLevelOrientation hf hp hr op or' hk₁ ⟨hy₀, rfl⟩ =
       positiveOrientation := by
-    rw [Module.Ray.units_smul_of_map_neg (F := fun o ↦
-        h.unstableSetInterStableSetLevelOrientation hf hp hr op o hk₁ ⟨hy₀, rfl⟩)
-      (fun o ↦ unstableSetInterStableSetLevelOrientation_neg_right ..), hεu, smul_smul,
-      Module.Ray.units_smul_of_pos _ (by simp)]
+    rw [hor', unstableSetInterStableSetLevelOrientation_units_smul_right (hz := ⟨hy₀, rfl⟩), hεu,
+      smul_smul, Module.Ray.units_smul_of_pos _ (by simp)]
   have hv : h.unstableSetInterStableSetLevelOrientation hf hr hq or' oq' hk₂ ⟨hz₀, rfl⟩ =
       positiveOrientation := by
-    rw [Module.Ray.units_smul_of_map_neg (F := fun o ↦
-        h.unstableSetInterStableSetLevelOrientation hf hr hq or' o hk₂ ⟨hz₀, rfl⟩)
-      (fun o ↦ unstableSetInterStableSetLevelOrientation_neg_right ..),
-      Module.Ray.units_smul_of_map_neg (F := fun o ↦
-        h.unstableSetInterStableSetLevelOrientation hf hr hq o oq hk₂ ⟨hz₀, rfl⟩)
-      (fun o ↦ unstableSetInterStableSetLevelOrientation_neg_left ..), hεv, smul_smul,
-      smul_smul, Module.Ray.units_smul_of_pos _ (by
+    rw [hor', hoq',
+      unstableSetInterStableSetLevelOrientation_units_smul_right (hz := ⟨hz₀, rfl⟩),
+      unstableSetInterStableSetLevelOrientation_units_smul_left (hz := ⟨hz₀, rfl⟩), hεv,
+      smul_smul, smul_smul, Module.Ray.units_smul_of_pos _ (by
         have := mul_self_pos.2 εu.ne_zero
         have := mul_self_pos.2 εv.ne_zero
         push_cast
@@ -169,11 +166,8 @@ theorem eventually_pos_units_mul_mvfderiv_levelCrossingTime_of_broken
       h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1) (by omega)
         ⟨hyn n, rfl⟩ = (εu * εv) • h.unstableSetInterStableSetLevelOrientation hf hp hq op oq'
           (k := 1) (by omega) ⟨hyn n, rfl⟩ := by
-    rw [Module.Ray.units_smul_of_map_neg (F := fun o ↦
-        h.unstableSetInterStableSetLevelOrientation hf hp hq op o (k := 1) (by omega)
-          ⟨hyn n, rfl⟩)
-      (fun o ↦ unstableSetInterStableSetLevelOrientation_neg_right ..), smul_smul,
-      Module.Ray.units_smul_of_pos _ (by simp)]
+    rw [hoq', unstableSetInterStableSetLevelOrientation_units_smul_right (hz := ⟨hyn n, rfl⟩),
+      smul_smul, Module.Ray.units_smul_of_pos _ (by simp)]
   -- The empty positive bases of the two pieces.
   have hu₀ := h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hr hk₁
     (⟨hy₀, rfl⟩ : y₀ ∈ _ ∩ _ ∩ f ⁻¹' {f y₀})
@@ -196,10 +190,7 @@ theorem eventually_pos_units_mul_mvfderiv_levelCrossingTime_of_broken
   rw [Fin.cons_zero] at hbn0
   rw [← hbn0] at hdn
   -- In the line, `b 0` is `bn.det b` times `bn 0`.
-  have hb0 : b 0 = bn.det b • bn 0 := by
-    rw [bn.det_apply, Matrix.det_fin_one, Module.Basis.toMatrix_apply]
-    conv_lhs => rw [← bn.sum_repr (b 0)]
-    simp
+  have hb0 : b 0 = bn.det b • bn 0 := (Module.Basis.det_unique_smul (ι := Fin 1) bn b).symm
   have hdt : mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f (f z₀)) (y n)
       (b 0).val = bn.det b *
         mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f (f z₀)) (y n)
