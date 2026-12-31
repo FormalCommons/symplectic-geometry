@@ -10,8 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.MobiusBranchCoord
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Restrict
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
 
 /-!
 # The branch coordinates and the regluing parameter of a datum
@@ -358,9 +358,8 @@ theorem pt_branchCoord_reglueNodePos (y : x.domain.Flag × Bool ⊕ Fin 2 → �
         x.domain.stratumPoint y (.inl (x.domainBranch α e))⟩ := by
   have hc : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).centeredCoord
       ((x.φ α).toIso.branchEquiv.symm e) = x.domain.centeredCoord (x.domainBranch α e) :=
-    congrFun (x.domain.toTreeCurve.centeredCoord_restrict
-      (x.domain.isConvex_segmentSet (x.start_lt_stop α))
-      ⟨_, x.domain.cylinders_castPred_mem_segmentSet (x.start_lt_stop α)⟩ _) _
+    (TrajectoryDomain.centeredCoord_segment (x.start_lt_stop α) _).trans
+      (congrArg x.domain.centeredCoord (x.domainBranch_def α e).symm)
   have hp := (x.domain.ofHomogeneous_eq_ofHomogeneous_mulVec_iff x.domain.centeredCoord 0
     (x.domainBranch α e) (x.domain.det_centeredCoord_ne_zero _)
     (OnePoint.toHomogeneous_ne_zero _) _).2 ⟨h, rfl⟩
