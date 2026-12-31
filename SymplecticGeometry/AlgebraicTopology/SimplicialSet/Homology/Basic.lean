@@ -47,13 +47,13 @@ with the maps induced by a coefficient morphism `g : S ⟶ S'`. -/
 lemma homologyMap_coefficient_naturality {C : Type u} [Category.{v} C] [Preadditive C]
     [HasCoproducts.{w} C] [CategoryWithHomology C] {X Y : SSet.{w}} (f : X ⟶ Y)
     {S S' : C} (g : S ⟶ S') (n : ℕ) :
-    HomologicalComplex.homologyMap (((chainComplexFunctor C).map g).app X) n ≫
-        SSet.homologyMap f S' n =
-      SSet.homologyMap f S n ≫
-        HomologicalComplex.homologyMap (((chainComplexFunctor C).map g).app Y) n := by
+    SSet.homologyMap f S n ≫
+        HomologicalComplex.homologyMap (((chainComplexFunctor C).map g).app Y) n =
+      HomologicalComplex.homologyMap (((chainComplexFunctor C).map g).app X) n ≫
+        SSet.homologyMap f S' n := by
   rw [SSet.homologyMap, SSet.homologyMap, ← HomologicalComplex.homologyMap_comp,
     ← HomologicalComplex.homologyMap_comp, SSet.chainComplexMap, SSet.chainComplexMap,
-    ((chainComplexFunctor C).map g).naturality]
+    ((chainComplexFunctor C).map g).naturality f]
 
 /-- If maps `g : A ⟶ B` and `g' : A' ⟶ B'` of simplicial sets correspond under isomorphisms
 `e : A ≅ A'` and `e' : B ≅ B'`, then the chain map of `g` is that of `g'` conjugated by the chain
