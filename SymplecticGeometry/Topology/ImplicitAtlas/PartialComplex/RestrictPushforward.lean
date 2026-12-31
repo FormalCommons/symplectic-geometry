@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict
+import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 
 /-!
 # The pushed-forward partial virtual complexes of a closed subthickening
@@ -143,11 +144,9 @@ theorem partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexArro
           (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualComplexArrow k hΓ d
             hII' hI'J' hJ'J hJB) ≫
         partialVirtualComplexPushforwardInclusion hR hYc k d I' (hJ'J.trans hJB) := by
-  rw [partialVirtualComplexArrow_def, partialVirtualComplexArrow_def, Linear.comp_smul,
+  rw [partialVirtualComplexArrow_def, partialVirtualComplexArrow_def,
+    TopCat.KPresheaf.pushforward_map_smul, Linear.comp_smul, Linear.smul_comp,
     partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexMap]
-  ext K : 2
-  simp only [NatTrans.app_smul, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
-    Linear.smul_comp]
 
 end TauCeti.ImplicitAtlas.Core
 

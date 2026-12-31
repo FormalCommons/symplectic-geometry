@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Complement
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.LinearAlgebra.LinearMap.Surjective
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import TauCeti.Analysis.Normed.Module.Orientation
@@ -24,8 +25,8 @@ Let `yₙ ∈ W^u(p) ∩ W^s(q)` tend to `y₀ ∈ W^u(p) ∩ W^s(r)`, and `zₙ
 Identify the tangent spaces of `W^u(p)` at `yₙ` and at `y₀` with the fixed space
 `unstableTangent g hf p` by isomorphisms `τₙ`, `τ₀` that carry `op` to
 `unstableSetOrientation` and converge in a chart at `y₀`, such as those of
-`SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet`. Let `K'` be the
-subspace that `τ₀` sends onto the tangent space of `W^u(p) ∩ W^s(r)` at `y₀` (the kernel of the
+`SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet_of_tendsto`. Let `K'` be
+the subspace that `τ₀` sends onto the tangent space of `W^u(p) ∩ W^s(r)` at `y₀` (the kernel of the
 map to the normal space of `W^s(r)`), and `jC : C → unstableTangent g hf p` an injective linear
 map onto a complement of `K'`; `C` is a normed space of its own, since `unstableTangent g hf p`
 carries no norm. This file proves that the orientation of `W^u(p) ∩ W^s(q)` at `yₙ` is read on
@@ -45,7 +46,9 @@ two blocks of vectors:
   tangent space of `W^u(p) ∩ W^s(q)` at `yₙ` that is positive for
   `unstableSetInterStableSetOrientation`. No sign appears.
 * `bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl` (same namespace): the complement `C`
-  maps isomorphically onto the normal space of `W^s(r)` at `y₀`.
+  maps isomorphically onto the normal space of `W^s(r)` at `y₀`;
+  `bijective_mkQ_comp_toContinuousLinearMap_subtype_unstableSet_comp_of_isCompl` states it for
+  the continuous linear map that the box-chart lemmas take.
 * `SymplecticGeometry.tendsto_mfderiv_chart_comp_unstableSet_comp`: the images of `C` in the
   tangent spaces at `yₙ`, read in the chart at `y₀`, tend to its image at `y₀`.
 
@@ -360,6 +363,33 @@ theorem bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl (h : IsMorseSmale
   exact ((LinearEquiv.ofInjective jC hjC).trans ((π₀.kerComplementEquivRange hC.symm).trans
     (LinearEquiv.ofTop _ (LinearMap.range_eq_top.2 hπ₀s)))).bijective
 
+/-- `bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl` for a finite-dimensional normed space
+`C`, with `c ↦ τ₀ (jC c)` as a continuous linear map into the tangent space at `y₀`: followed by
+the quotient map onto the normal space of `W^s(r)` at `y₀`, it is bijective. This is the form in
+which the lemmas of `Orientation/BoxBroken.lean` take the vectors at `y₀`. -/
+theorem bijective_mkQ_comp_toContinuousLinearMap_subtype_unstableSet_comp_of_isCompl
+    (h : IsMorseSmaleGradient g f)
+    (hp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0) (hr : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f r = 0) {y₀ : M}
+    (hy₀ : y₀ ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r)
+    (τ₀ : unstableTangent g hf p ≃ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀))
+    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C] [FiniteDimensional ℝ C]
+    (jC : C →ₗ[ℝ] unstableTangent g hf p) (hjC : Function.Injective jC)
+    (hC : IsCompl (LinearMap.ker
+      (((Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+        (Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
+        τ₀.toLinearMap)) (LinearMap.range jC)) :
+    Function.Bijective ((Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+        ((LinearMap.toContinuousLinearMap ((Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
+            τ₀.toLinearMap ∘ₗ jC) : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀) :
+          C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)) := by
+  rw [LinearMap.coe_toContinuousLinearMap]
+  exact h.bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl hp hr hy₀ τ₀ jC hjC hC
+
 variable (h : IsMorseSmaleGradient g f) (B : NegGradientBoxChart g hf r)
   (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
   (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
@@ -475,9 +505,8 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
     rw [hfinK', hfinW, hk₁] at h1
     omega
   have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
-  have hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E := by
-    have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := p)
-    omega
+  have hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E :=
+    manifoldMorseIndex_lt_finrank_of_lt (p := p) (by omega)
   -- The vectors of `C` in the tangent spaces at `yₙ` and `y₀`, and the orientation `oC` of `C`.
   let ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n) := fun n ↦ LinearMap.toContinuousLinearMap
     ((Submodule.span ℝ
@@ -489,9 +518,9 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
         τ₀.toLinearMap ∘ₗ jC)
   have hι₀ : Function.Bijective ((Submodule.span ℝ
       (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) r) y₀)).mkQ ∘ₗ
-        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)) := by
-    rw [LinearMap.coe_toContinuousLinearMap]
-    exact h.bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl hp0 hr0 hy₀ τ₀ jC hjC hC
+        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)) :=
+    h.bijective_mkQ_comp_toContinuousLinearMap_subtype_unstableSet_comp_of_isCompl hp0 hr0 hy₀ τ₀
+      jC hjC hC
   have hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
       (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)) :=
     tendsto_mfderiv_chart_comp_unstableSet_comp hy hF hFτ₀ hFτ jC
