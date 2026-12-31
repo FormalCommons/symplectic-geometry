@@ -962,7 +962,7 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
     Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc]
   -- move the reading of the orientation sheaf of the restricted `Y_I^t` in its charts past the
   -- base change isomorphism of the footprint square
-  have hnat := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+  rw [← Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_naturality_assoc (ModuleCat.{u} k)
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
     (f' := ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
@@ -970,12 +970,9 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
     (f := ofHom (𝒜.regLocusSliceInterFootprint h
       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
     (congrArg ofHom
-      (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s
-        t).symm)).inv.naturality
+      (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s t).symm)
     (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-      t).orientationSheaf_def k))
-  simp only [Functor.comp_map] at hnat
-  rw [reassoc_of% hnat.symm]
+      t).orientationSheaf_def k)) rfl]
   simp only [← Functor.map_comp_assoc, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
     CategoryTheory.Functor.map_id, Category.id_comp]
   simp only [Functor.map_comp, Category.assoc]
@@ -990,20 +987,12 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
         (σ.restrictAtlas s).regLocusSlice h)))).map
       (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
         t).orientationSheaf_def k)))).symm
-  have hnatJ := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t))
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
-    (f' := ofHom (ContinuousMap.subtypeVal
-      ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
-        (σ.restrictAtlas s).regLocusSlice h)))
-    (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
-    (congrArg ofHom
-      (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm)).inv.naturality
-    (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
-      t).orientationSheaf_def k))
-  simp only [Functor.comp_map] at hnatJ
   rw [reassoc_of% hJ]
-  rw [← Functor.map_comp_assoc (sheafCompose _ _), hnatJ]
+  rw [← Functor.map_comp_assoc (sheafCompose _ _),
+    Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_naturality _ _ _
+      (congrArg ofHom (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm)
+      (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
+        t).orientationSheaf_def k)) rfl]
   simp only [Functor.map_comp, Category.assoc]
 
 /-- **The slice comparison of the restricted atlas on a closed stratum.** For `I ⊆ J` and
