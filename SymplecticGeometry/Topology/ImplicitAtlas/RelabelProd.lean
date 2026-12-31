@@ -9,7 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Prod
 public import TauCeti.Topology.Homeomorph.Cast
 public import SymplecticGeometry.Data.Finset.Sum
-import all TauCeti.Topology.ImplicitAtlas.Subatlas
+import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
 
 /-!
 # Relabelling a product of implicit atlases along `Sum.map`
@@ -33,11 +33,12 @@ isomorphism identifies them by `Homeomorph.cast`. Its isotropy groups and obstru
 
 The casts carry the Kuranishi maps, the regular loci and the footprint maps of a core along an
 equality of finite sets of indices (`TauCeti.ImplicitAtlas.Core.kuranishi_cast`,
-`TauCeti.ImplicitAtlas.Core.cast_mem_regLocus_iff`, `TauCeti.ImplicitAtlas.Core.footprintMap_cast`).
-These lemmas, and the construction of `TauCeti.ImplicitAtlas.Core.relabelProdIso`, adapt to cores
-Tau Ceti's lemmas of the same names for implicit atlases, which its module keeps private, and its
-`TauCeti.ImplicitAtlas.relabelRelabelIso`, with the same proofs. The equivariance of the casts is
-Tau Ceti's private `TauCeti.ImplicitAtlas.cast_act`, which this file imports with `import all`.
+`TauCeti.ImplicitAtlas.Core.cast_mem_regLocus_iff`, `TauCeti.ImplicitAtlas.Core.footprintMap_cast`,
+in `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas`), and they are equivariant
+(`TauCeti.ImplicitAtlas.cast_act`, the public copy of Tau Ceti's `private` lemma in
+`SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`). The construction of
+`TauCeti.ImplicitAtlas.Core.relabelProdIso` adapts to cores and products Tau Ceti's
+`TauCeti.ImplicitAtlas.relabelRelabelIso`, with the same proofs.
 
 ## References
 
@@ -52,38 +53,6 @@ open Set
 open Finset hiding range
 
 namespace TauCeti.ImplicitAtlas.Core
-
-section Cast
-
-variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)} {X : Type*} [TopologicalSpace X]
-  (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
-
-/-- The cast `X_I ≃ₜ X_I'` along `I = I'` carries the Kuranishi maps at `I` to those at `I'`. -/
-theorem kuranishi_cast {I I' : Finset A} (h : I = I') (a : A) (ha : a ∈ I) (ha' : a ∈ I')
-    (x : T I) : 𝒜.kuranishi I' ⟨a, ha'⟩ (Homeomorph.cast T h x) = 𝒜.kuranishi I ⟨a, ha⟩ x := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-/-- The cast `X_I ≃ₜ X_I'` along `I = I'` carries the regular locus at `I` onto that at `I'`. -/
-theorem cast_mem_regLocus_iff {I I' : Finset A} (h : I = I') (x : T I) :
-    Homeomorph.cast T h x ∈ 𝒜.regLocus I' ↔ x ∈ 𝒜.regLocus I := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-/-- The casts `X_I ≃ₜ X_I'` and `X_J ≃ₜ X_J'` along `I = I'` and `J = J'` intertwine the
-footprint maps. -/
-theorem footprintMap_cast {I I' J J' : Finset A} (hI : I = I') (hJ : J = J') (h : I ⊆ J)
-    (h' : I' ⊆ J') (x : kuranishiZeroSet 𝒜.kuranishi I J)
-    (hx : Homeomorph.cast T hJ x ∈ kuranishiZeroSet 𝒜.kuranishi I' J') :
-    𝒜.footprintMap h' ⟨Homeomorph.cast T hJ x, hx⟩ = Homeomorph.cast T hI (𝒜.footprintMap h x) := by
-  subst hI hJ
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-end Cast
 
 universe u v
 

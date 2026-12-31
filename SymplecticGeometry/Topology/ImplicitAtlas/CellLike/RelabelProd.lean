@@ -43,24 +43,6 @@ open Set
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
-section Cast
-
-variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)} {X : Type*} [TopologicalSpace X]
-  {bd : Set X} {d : ℤ} {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*}
-  [Preorder S] {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
-
-/-- The cast `X_I ≃ₜ X_I'` along `I = I'` carries the stratum map `σ_I` to `σ_I'`. -/
-theorem stratum_cast {I I' : Finset A} (hI : I = I') (x : T I) :
-    σ.stratum I' (Homeomorph.cast T hI x) = σ.stratum I x := by
-  subst hI
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-end Cast
-
 universe u v
 
 variable {A₁ A₂ A₁' A₂' : Type*} [DecidableEq A₁] [DecidableEq A₂] [DecidableEq A₁']
