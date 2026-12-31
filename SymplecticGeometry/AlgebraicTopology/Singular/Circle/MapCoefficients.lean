@@ -158,9 +158,13 @@ theorem uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap
   -- The composites in `h` pass through `H₁` written both through the singular homology functor
   -- and through the singular simplicial set, so `rw` cannot apply `ConcreteCategory.comp_apply`;
   -- applied as terms, the lemmas unify up to the definition of the singular homology functor.
-  exact h.trans <| (ConcreteCategory.comp_apply _ _ a).trans <|
-    (ConcreteCategory.comp_apply _ _ _).trans <|
-      (ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans (eq_intCast (algebraMap ℤ K) _)
+  refine h.trans <| (ConcreteCategory.comp_apply _ _ a).trans <|
+    (ConcreteCategory.comp_apply _ _ _).trans ?_
+  -- The goal is an equation in the carrier of the restriction of scalars, which has no `Ring`
+  -- instance, while the two lemmas are equations in `K`: elaborate them without the goal as
+  -- expected type, so that the cast in `eq_intCast` is the one of `K`.
+  exact ((ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans
+    (eq_intCast (algebraMap ℤ K) _) :)
 
 end IntCast
 
