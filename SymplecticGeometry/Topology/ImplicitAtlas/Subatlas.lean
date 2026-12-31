@@ -14,6 +14,7 @@ import all TauCeti.Topology.ImplicitAtlas.Subatlas
 public import SymplecticGeometry.Algebra.Group.Pi.Finset
 import SymplecticGeometry.Topology.Homeomorph.Cast
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
 import TauCeti.Topology.Homeomorph.SetCongr
 import Mathlib.Topology.Maps.Strict.Basic
@@ -113,6 +114,11 @@ and Tau Ceti does not expose them to statements.
 * `TauCeti.ImplicitAtlas.piCongrLeft_symm_kuranishiSdiff_relabelKuranishi`: the same, with the
   coordinates read through `Finset.sdiffMapEquiv`, as the local product models of the relabelling
   read them.
+* `TauCeti.ImplicitAtlas.Core.transport_relabel`, `TauCeti.ImplicitAtlas.transport_relabel`,
+  `TauCeti.ImplicitAtlasWithBoundary.transport_relabel`: relabelling commutes with transport along
+  a homeomorphism of the base, by definition. The footprints `V_(f I)` of the transport cover the
+  new base (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_transport_map`,
+  `TauCeti.ImplicitAtlasWithBoundary.iUnion_footprint_transport_map`).
 
 ## References
 
@@ -265,6 +271,28 @@ theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
     classical
     obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
     exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
+
+section Transport
+
+variable {X' : Type*} [TopologicalSpace X'] (e : X ≃ₜ X')
+
+omit [DecidableEq A'] in
+include hf in
+/-- The regular footprints `V_(f I)` of the transport along `e : X ≃ₜ X'` cover `X'` when those
+of `𝒜` cover `X`, being their images under `e`. -/
+theorem iUnion_footprint_transport_map :
+    ⋃ I : Finset A', (𝒜.transport e).footprint (I.map f) = univ := by
+  simp only [footprint_transport, ← image_iUnion, hf, image_univ, EquivLike.range_eq_univ]
+
+/-- **Relabelling commutes with transport.** Relabelling the core along `f : A' ↪ A` and then
+transporting it along `e : X ≃ₜ X'` gives the same core as transporting it along `e` and then
+relabelling it along `f`. -/
+theorem transport_relabel :
+    (𝒜.relabel f hf).transport e =
+      (𝒜.transport e).relabel f (𝒜.iUnion_footprint_transport_map f hf e) :=
+  (rfl)
+
+end Transport
 
 section Iso
 
@@ -517,6 +545,16 @@ theorem ImplicitAtlas.toCore_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T a
     (𝒜.relabel f hf).toCore = 𝒜.toCore.relabel f hf :=
   (rfl)
 
+/-- **Relabelling commutes with transport.** Relabelling an implicit atlas along `f : A' ↪ A`
+and then transporting it along `e : X ≃ₜ X'` gives the same atlas as transporting it along `e`
+and then relabelling it along `f`. -/
+theorem ImplicitAtlas.transport_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T act X d)
+    (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) {X' : Type*} [TopologicalSpace X']
+    (e : X ≃ₜ X') :
+    (𝒜.relabel f hf).transport e =
+      (𝒜.transport e).relabel f (𝒜.toCore.iUnion_footprint_transport_map f hf e) :=
+  ImplicitAtlas.toCore_injective (rfl)
+
 namespace ImplicitAtlasWithBoundary
 
 variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
@@ -610,6 +648,29 @@ theorem iUnion_footprint_boundaryAtlas_map :
     ⋃ I : Finset A', 𝒜.boundaryAtlas.footprint (I.map f) = univ := by
   simp only [footprint_boundaryAtlas, ← preimage_iUnion, hf, Set.preimage_univ]
 
+section Transport
+
+variable {X' : Type*} [TopologicalSpace X'] (e : X ≃ₜ X') {bd' : Set X'} (hbd : bd = e ⁻¹' bd')
+
+omit [DecidableEq A'] in
+include hf in
+/-- The regular footprints `V_(f I)` of the transport along `e : X ≃ₜ X'` cover `X'` when those
+of `𝒜` cover `X`, being their images under `e`. -/
+theorem iUnion_footprint_transport_map :
+    ⋃ I : Finset A', (𝒜.transport e hbd).footprint (I.map f) = univ := by
+  rw [toCore_transport]
+  exact 𝒜.toCore.iUnion_footprint_transport_map f hf e
+
+/-- **Relabelling commutes with transport.** Relabelling the atlas along `f : A' ↪ A` and then
+transporting it along `e : X ≃ₜ X'` gives the same atlas as transporting it along `e` and then
+relabelling it along `f`. -/
+theorem transport_relabel :
+    (𝒜.relabel f hf).transport e hbd =
+      (𝒜.transport e hbd).relabel f (𝒜.iUnion_footprint_transport_map f hf e hbd) :=
+  (rfl)
+
+end Transport
+
 /-- **The boundary atlas of the relabelling is the relabelling of the boundary atlas**, up to the
 isomorphism whose pieces are identities: both have thickenings `∂X_(f I)`, and the same Kuranishi
 maps, regular loci and footprint maps. -/
@@ -658,7 +719,7 @@ theorem ImplicitAtlas.toImplicitAtlasWithBoundary_relabel {d : ℤ}
     (𝒜 : ImplicitAtlas Γ E ρ T act X d) (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
     (𝒜.relabel f hf).toImplicitAtlasWithBoundary =
       𝒜.toImplicitAtlasWithBoundary.relabel f (by simpa using hf) := by
-  ext I
+  refine ImplicitAtlasWithBoundary.ext ?_ fun I ↦ ?_
   · rw [ImplicitAtlasWithBoundary.toCore_relabel,
       (𝒜.relabel f hf).toCore_toImplicitAtlasWithBoundary, toCore_relabel]
     congr 1
