@@ -71,10 +71,9 @@ theorem isIso_orientationSheafRestrictMap {N : Set X} [T2Space N] [ChartedSpace 
   let := h.chartedSpace
   have hfin : (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure ≤ ModuleCat.isFG k :=
     ObjectProperty.isoClosure_singleton_le_iff.2 ((ModuleCat.isFG_iff _).2 (.self k))
-  have hF := (orientationSheaf_isLocallyConstant k N I).pullback
+  have hF := (SymplecticGeometry.orientationSheaf_isLocallyConstant k N I).pullback
     (TopCat.ofHom (ContinuousMap.inclusion hYN))
-  have hG := orientationSheaf_isLocallyConstant k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-  rw [← h.orientationSheaf_def k] at hG
+  have hG := h.orientationSheaf_isLocallyConstant k
   refine Sheaf.IsLocallyConstantIn.isIso_of_dense (hF.mono hfin) (hG.mono hfin) _
     ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).dense_interior_of_finiteDimensional (M := Y))
     fun y hy ↦ ?_
