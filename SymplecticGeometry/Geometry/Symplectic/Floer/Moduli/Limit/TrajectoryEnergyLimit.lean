@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentsAt
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 import SymplecticGeometry.Algebra.BigOperators.Finprod
 import SymplecticGeometry.Combinatorics.ParentForest
@@ -146,9 +147,9 @@ theorem tendsto_energy_of_chain (hω : ω.IsClosed) (x : ℕ → Trajectory σ �
     (hp : ∀ ν a, (x (ψ ν)).domain.parent (f ν a) = (p a).map (f ν))
     (i : Fin k → Fin N) (s₀ : Fin k → ℝ) (t₀ : Fin k → AddCircle (1 : ℝ)) (D : Fin k → ℝ)
     (hD : ∀ j (z : ℝ × ℝ),
-      Tendsto (fun ν ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+      Tendsto (fun ν ↦ ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (x (ψ ν)).sphereEnergy (f ν d).property) atTop
-        (𝓝 (∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+        (𝓝 (∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, D d))) :
     Tendsto (fun ν ↦ (x (ψ ν)).energy) atTop
       (𝓝 (∑ j, ((∫ y in univ ×ˢ Ico 0 1,
@@ -161,23 +162,22 @@ theorem tendsto_energy_of_chain (hω : ω.IsClosed) (x : ℕ → Trajectory σ �
   -- `p` has no cycles, since `f 0` carries it to the parent map of a trajectory.
   have hwf : WellFounded fun a b : Fin k ↦ p a = some b :=
     wellFounded_parent_of_parent_eq_map (f 0) (hp 0) (x (ψ 0)).domain.wellFounded_parent
-  -- The roots, grouped by their level and the point at which they fall.
-  set κ : Fin k → Fin N × ℝ × AddCircle (1 : ℝ) := fun a ↦ (i a, s₀ a, t₀ a)
+  -- The roots, grouped by their level and their point of the strip `ℝ × [0, 1)`.
+  set κ : Fin k → Fin N × ℝ × ℝ := fun a ↦ (i a, s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))
   have hgroup (G : Fin k → ℝ) : ∑ a with p a = none, G a =
       ∑ b ∈ ({a | p a = none} : Finset (Fin k)).image κ,
-        ∑ a with p a = none ∧ i a = b.1 ∧ s₀ a = b.2.1 ∧ t₀ a = b.2.2, G a := by
+        ∑ a ∈ rootComponentsAt p i s₀ t₀ b.1 b.2, G a := by
     rw [← Finset.sum_fiberwise_of_maps_to (g := κ) fun a ha ↦ Finset.mem_image_of_mem κ ha]
-    refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr ?_ fun _ _ ↦ rfl
+    refine Finset.sum_congr rfl fun b hb ↦ Finset.sum_congr ?_ fun _ _ ↦ rfl
+    obtain ⟨a₀, -, rfl⟩ := Finset.mem_image.1 hb
     ext a
-    simp [κ, Prod.ext_iff]
+    simp [κ, Prod.ext_iff, Subtype.val_inj]
   -- The sphere energies, root by root.
   have hsph : Tendsto (fun ν ↦ ∑ a with p a = none,
       ∑ d with IsAncestor p a d, (x (ψ ν)).sphereEnergy (f ν d).property) atTop
       (𝓝 (∑ a with p a = none, ∑ d with IsAncestor p a d, D d)) := by
     simp only [hgroup]
-    refine tendsto_finsetSum _ fun b _ ↦ ?_
-    obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective b.2.2
-    convert hD b.1 (b.2.1, t) using 3 <;> simp [ht]
+    exact tendsto_finsetSum _ fun b _ ↦ hD b.1 b.2
   refine (hcyl.add hsph).congr fun ν ↦ ?_
   rw [comp_apply, energy_def, finsum_cond_eq_sum_of_equiv _ (f ν),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf]
@@ -186,9 +186,9 @@ open Classical in
 /-- **The energies of trajectories with a chain of levels tend to those of the limit cylinders
 and of the trees of spheres.** Take the hypotheses of `tendsto_energy_of_chain`. Let `R j z` be
 trees of levels with spheres `U j z`, and `P j` finite sets of points of the strip `ℝ × [0, 1)`
-off `Z j`, such that, writing `A j z` for the set of root components `a` with `i a = j`,
-`s₀ a = z.1` and `t₀ a` the class of `z.2`, and `G a` for the sum of `D` over `a` and its
-descendants:
+off `Z j`, such that, writing `A j z` for the set `rootComponentsAt p i s₀ t₀ j z` of root
+components `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of `z.2`, and `G a` for the sum
+of `D` over `a` and its descendants:
 
 * at `z ∈ Z j`, the energies of the spheres `U j z`, for the almost complex structure
   `σ.J ((ℓ j).curve z.1)`, add up to `m j z + ∑ a ∈ A j z, G a`;
@@ -233,19 +233,19 @@ theorem tendsto_energy_of_chain_of_bubbleLevelTree (hω : ω.IsClosed)
     (hp : ∀ ν a, (x (ψ ν)).domain.parent (f ν a) = (p a).map (f ν))
     (i : Fin k → Fin N) (s₀ : Fin k → ℝ) (t₀ : Fin k → AddCircle (1 : ℝ)) (D : Fin k → ℝ)
     (hD : ∀ j (z : ℝ × ℝ),
-      Tendsto (fun ν ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+      Tendsto (fun ν ↦ ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (x (ψ ν)).sphereEnergy (f ν d).property) atTop
-        (𝓝 (∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+        (𝓝 (∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, D d)))
     (R : Fin N → ℝ × ℝ → BubbleLevelTree 0) (U : ∀ j z, (R j z).ι → OnePoint ℂ → M)
     (P : Fin N → Finset (ℝ × ℝ))
     (hRZ : ∀ j, ∀ z ∈ Z j, ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
         OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =
-      m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+      m j z + ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
         ∑ d with IsAncestor p a d, D d)
     (hP : ∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧ ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
         OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =
-      ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, ∑ d with IsAncestor p a d, D d)
+      ∑ a ∈ rootComponentsAt p i s₀ t₀ j z, ∑ d with IsAncestor p a d, D d)
     (hroot : ∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
       (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
       ∑ d with IsAncestor p a d, D d = 0) :
@@ -263,9 +263,10 @@ theorem tendsto_energy_of_chain_of_bubbleLevelTree (hω : ω.IsClosed)
   -- The roots, grouped by their level and their point of the strip; the roots placed off
   -- `Z j ∪ P j` give `0`.
   have hroots : ∑ a with p a = none, G a =
-      ∑ j, ∑ z ∈ Z j ∪ P j, ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, G a := by
-    refine Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero _ i s₀ t₀ 0
-      (fun j ↦ Z j ∪ P j) (fun j z hz ↦ ?_) G fun a ha haQ ↦ ?_
+      ∑ j, ∑ z ∈ Z j ∪ P j, ∑ a ∈ rootComponentsAt p i s₀ t₀ j z, G a := by
+    simp only [rootComponentsAt_def]
+    refine Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero (fun a ↦ p a = none) i s₀ t₀
+      0 (fun j ↦ Z j ∪ P j) (fun j z hz ↦ ?_) G fun a ha haQ ↦ ?_
     · rw [zero_add]
       exact (Finset.mem_union.1 hz).elim (fun h ↦ (hZ j h).2) fun h ↦ (hP j z h).1.2
     · rw [Finset.mem_union, not_or] at haQ
@@ -274,7 +275,7 @@ theorem tendsto_energy_of_chain_of_bubbleLevelTree (hω : ω.IsClosed)
       ∑ z ∈ Z j ∪ P j, ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
           OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =
         ∑ z ∈ Z j, m j z +
-          ∑ z ∈ Z j ∪ P j, ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, G a := by
+          ∑ z ∈ Z j ∪ P j, ∑ a ∈ rootComponentsAt p i s₀ t₀ j z, G a := by
     rw [Finset.sum_union (hdisj j), Finset.sum_congr rfl (hRZ j),
       Finset.sum_congr rfl fun z hz ↦ (hP j z hz).2.2, Finset.sum_add_distrib, add_assoc,
       ← Finset.sum_union (hdisj j)]
