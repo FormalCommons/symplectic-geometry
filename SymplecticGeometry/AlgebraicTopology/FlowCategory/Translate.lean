@@ -46,10 +46,11 @@ The translate of a triple by `0` is equal to the triple, but not definitionally,
 strata and indices over the two have different types. The laws of the action, and the
 commutation with the face and product inclusions (whose targets are strata that agree only up
 to `Stratum.translate_face` and `Stratum.translate_prod`), are stated as heterogeneous
-equalities. The laws of the action are proved from `Triple.Place.heq_of_triple_eq` and
-`Stratum.atlasIndex.heq_of_stratum_heq` (`Stratum/AtlasIndex.lean`), which compare places and
-indices over equal triples by their components, and from the laws of the action on strata
-(`Stratum.translate_zero`, `Stratum.translate_translate`) in `FlowCategory/Basic.lean`. The
+equalities. On places, the laws of the action are proved from `Triple.Place.heq_of_triple_eq`
+(`Stratum/AtlasIndex.lean`), which compares places over equal triples by their components. On
+indices, they follow from those on places and on strata (`Stratum.translate_zero`,
+`Stratum.translate_translate`, in `FlowCategory/Basic.lean`) by the laws of relabelling
+(`atlasIndex.relabel_id`, `atlasIndex.relabel_relabel` and `atlasIndex.relabel_heq_relabel`). The
 commutation with the three inclusions is that of `Stratum.atlasIndex.relabel`
 (`atlasIndex.relabel_inclusion`, `atlasIndex.relabel_faceInclusion`,
 `atlasIndex.relabel_prodInclusion`), applied to the commutation of translating places with
@@ -310,10 +311,13 @@ variable [AddMonoid H] [∀ z, AddAction H (P.P z)] [∀ z, IsLeftCancelVAdd H (
 /-- Translating indices by `0` gives them back, when the equivalences `eA` at `0` do. -/
 lemma translate_zero (eA : ∀ t, Abar t ≃ Abar (t.translate a a_vadd 0))
     (heA : ∀ t (y : Abar t), eA t y ≍ y) {s : Stratum t} (x : atlasIndex Abar s) :
-    translate Abar a a_vadd 0 eA s x ≍ x :=
-  heq_of_stratum_heq (Triple.translate_zero ..) (Stratum.translate_zero ..)
-    (by rw [place_translate]; exact Triple.Place.translate_zero ..)
-    ((snd_translate_heq ..).trans (heA _ _))
+    translate Abar a a_vadd 0 eA s x ≍ x := by
+  rw [translate_def]
+  refine (relabel_heq_relabel (F'' := id) (φ'' := id) (hφ'' := Function.injective_id)
+    (hF'' := fun _ ↦ rfl) (eA'' := fun _ ↦ .refl _) (Triple.translate_zero ..)
+    (Stratum.translate_zero ..) (Triple.Place.translate_zero a a_vadd) (fun T y ↦ heA T y) _
+    (Set.mapsTo_id _) x).trans ?_
+  rw [relabel_id, Function.Embedding.refl_apply]
 
 /-- Translating indices by `h₂` and then by `h₁` is translating them by `h₁ + h₂`, when the
 equivalences `eA₂` followed by `eA₁` are `eA₁₂`. -/
@@ -325,14 +329,9 @@ lemma translate_translate (h₁ h₂ : H) (eA₁ : ∀ t, Abar t ≃ Abar (t.tra
     translate Abar a a_vadd h₁ eA₁ (s.translate a a_vadd h₂)
         (translate Abar a a_vadd h₂ eA₂ s x) ≍
       translate Abar a a_vadd (h₁ + h₂) eA₁₂ s x := by
-  refine heq_of_stratum_heq (Triple.translate_translate ..) (Stratum.translate_translate ..)
-    (by rw [place_translate, place_translate, place_translate]
-        exact Triple.Place.translate_translate ..) ((snd_translate_heq ..).trans ?_)
-  have hT : (translate Abar a a_vadd h₂ eA₂ s x).fst.val.triple =
-      x.fst.val.triple.translate a a_vadd h₂ := by
-    rw [← place_def, ← place_def, place_translate, Triple.Place.triple_translate]
-  refine (congr_arg₂_heq (fun T (y : Abar T) ↦ eA₁ T y) hT (snd_translate_heq ..)).trans ?_
-  exact (heA _ _).trans (snd_translate_heq ..).symm
+  rw [translate_def, translate_def, translate_def, relabel_relabel]
+  exact relabel_heq_relabel (Triple.translate_translate ..) (Stratum.translate_translate ..)
+    (Triple.Place.translate_translate a a_vadd h₁ h₂) (fun T y ↦ heA T y) _ _ x
 
 end AddAction
 
