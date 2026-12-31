@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum.Basic
 import SymplecticGeometry.Topology.Stratification.Antisymmetrization
 import SymplecticGeometry.Topology.Stratification.CellLike
 
@@ -16,7 +16,7 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 `S` with dimension function `dim`, and let `I` be a finite set of indices. Take strata `s < t < u`
 and `s < t' < u` with `¬ t ≤ t'` and `dim u = dim s + 2`. Write `Y_I^r` for the closed stratum
 `σ.regStratumIic I r` of the regular locus `X_I^reg` and `∂Y_I^r` for its boundary
-`σ.regStratumIio I r` (`CellLike/ClosedStratum.lean`).
+`σ.regStratumIio I r` (`CellLike/ClosedStratum/Basic.lean`).
 
 * `exists_mem_nhds_inter_regStratumIio_subset_union`: every point `y` of the interior
   `Y_I^s ∖ ∂Y_I^s` has a neighbourhood `W` in `X_I^reg` on which `∂Y_I^u` is covered by the two

@@ -28,10 +28,11 @@ This file treats the case where `wQ` does not lie over a bubbling point of the l
 centres of every constant level of `Q` tend to `wQ`
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_center_of_notMem_range`) and
 its scales tend to `0`. Near `wQ` the shifted cylinders of the level `i` converge to the map
-`B.cylinderMap i` of the level, locally uniformly (`ChainLimit.isCylinderLevelLimit`), so the maps
-at the points of `x` converge to the constant value `B.cylinderMap i wQ`, locally uniformly on
-the whole plane, by Tau Ceti's `TendstoLocallyUniformlyOn.tendstoLocallyUniformly_comp_add_smul`.
-So no place of a child of `x` in `Q` needs to be left out. The proofs follow those of
+`B.cylinderMap i` of the level, locally uniformly
+(`ChainLimit.tendstoLocallyUniformlyOn_u_levelPoint`), so the maps at the points of `x` converge
+to the constant value `B.cylinderMap i wQ`, locally uniformly on the whole plane, by Tau Ceti's
+`TendstoLocallyUniformlyOn.tendstoLocallyUniformly_comp_add_smul`. So no place of a child of `x`
+in `Q` needs to be left out. The proofs follow those of
 `ChainLimit.tendsto_u_sourcePoint_inl_center_add_smul` and
 `ChainLimit.tendstoLocallyUniformly_u_sourcePoint_inl_center_add_smul`, which treat the points
 of a level of a tree of spheres at a bubbling point in place of the points of a level of `B`.
@@ -88,10 +89,8 @@ theorem tendstoLocallyUniformly_u_levelPoint_center_add_smul (he : Continuous e)
     (isOpen_setOf_fract_snd_notMem (h.Z i)).mem_nhds hwQ
   have hv : ContinuousAt (fun p ↦ e (B.cylinderMap i p)) wQ :=
     (he.comp (B.contMDiff_cylinderMap i).continuous).continuousAt
-  simp only [u_levelPoint]
-  exact (h.isCylinderLevelLimit i).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp
-    |>.tendstoLocallyUniformly_comp_add_smul hU hv (hQ.tendsto_center_of_notMem_range hx)
-      (hQ.tendsto_scale hx)
+  exact (h.tendstoLocallyUniformlyOn_u_levelPoint i).tendstoLocallyUniformly_comp_add_smul hU hv
+    (hQ.tendsto_center_of_notMem_range hx) (hQ.tendsto_scale hx)
 
 /-- **The maps at moving rescaled points of a constant level.** Let `e` be inducing, let `Q` be a
 tree of rescaled differences along `id` of points that tend to `wQ`, with centres `cQ` and scales

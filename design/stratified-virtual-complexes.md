@@ -387,7 +387,7 @@ Under `Topology/ImplicitAtlas/`:
   of dimension `n` inside a manifold of dimension `n` without boundary,
   with `Y ∖ B` open in it, and its stalks at the points of `Y ∖ B`. No
   atlas here.
-- `CellLike/ClosedStratum.lean`. In the namespace
+- `CellLike/ClosedStratum/Basic.lean`. In the namespace
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`: the closed
   strata of the regular loci `σ.regStratumIic I s` and their boundaries
   `σ.regStratumIio I s`, as sets of `𝒜.regLocus I`, with
@@ -579,7 +579,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
     `IsManifoldBoundaryPair`.**
     `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair/Basic.lean`.
     About 350 lines. Blocked by 11.
-13. **The closed strata of the regular loci.** `CellLike/ClosedStratum.lean`.
+13. **The closed strata of the regular loci.** `CellLike/ClosedStratum/Basic.lean`.
     About 250 lines. Blocked by 12.
 14. **The closed strata along the footprint maps.**
     `CellLike/SliceOrientation/Basic.lean`. About 350 lines. Blocked by 13.
