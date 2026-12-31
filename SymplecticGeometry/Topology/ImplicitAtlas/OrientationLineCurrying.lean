@@ -9,7 +9,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.Dua
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
-import TauCeti.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 
 /-!
@@ -245,21 +245,13 @@ theorem whiskerLeft_map_comp_orientationSplittingKoszulTensorDualNatIso_hom_app
   have hL : (L.toLinearEquiv : _ →ₗ[ℝ] _) =
       externalPi (fun α : (B \ I : Finset A) ↦ ρ α) (Finset.restrict₂ Finset.sdiff_subset g) :=
     LinearMap.ext fun x ↦ toContinuousLinearEquiv_apply _ _ x
-  -- `λ⁻¹` is multiplication by the sign of the determinant on `E_(B∖I)`.
-  have hF : ModuleCat.ofHom
-      (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap =
-      (SignType.sign (LinearMap.det (externalPi (fun α : (B \ I : Finset A) ↦ ρ α)
-        (Finset.restrict₂ Finset.sdiff_subset g))) : ℤ) •
-        𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (B \ I : Finset A), E α))) := by
-    refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    rw [ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap,
-      LinearEquiv.baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul, hL,
-      ModuleCat.hom_zsmul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
   have hdet := congrArg SignType.sign (det_externalPi_sdiff_mul ρ h g)
   rw [sign_mul] at hdet
   let := MonoidalPreadditive.monoidalLinearInt (C := ModuleCat.{w} k)
-  rw [dualOrientationLine_map_eq_sign_det_smul, dualOrientationLine_map_eq_sign_det_smul, hF,
-    MonoidalClosed.pre_app_smul, pre_id, NatTrans.id_app]
+  -- `λ⁻¹` is multiplication by the sign of the determinant on `E_(B∖I)`.
+  rw [dualOrientationLine_map_eq_sign_det_smul, dualOrientationLine_map_eq_sign_det_smul,
+    LinearEquiv.ofHom_baseChange_orientationModuleEquiv_symm_eq_sign_det_smul, hL,
+    MonoidalClosed.pre_zsmul, pre_id, NatTrans.app_zsmul, NatTrans.id_app]
   -- The objects of the components of the natural isomorphism are values of functors, which are
   -- monoidal products only by unfolding.
   erw [zsmul_tensorHom, tensorHom_zsmul, id_tensorHom_id, smul_smul]
