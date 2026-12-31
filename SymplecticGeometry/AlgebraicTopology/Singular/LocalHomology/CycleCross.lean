@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainM
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import SymplecticGeometry.Data.Set.Prod
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains.Shuffle
+import SymplecticGeometry.Algebra.Homology.Monoidal.DescTensor
 
 /-!
 # The cross product of relative chains with a relative cycle
@@ -37,9 +38,18 @@ is Tau Ceti's `TopPair.shufflePairMap` (`SymplecticGeometry.localChainCross`), w
 The chain map is natural in maps of the second pair
 (`SymplecticGeometry.localChainMap_comp_localChainCycleCross`): for a continuous map
 `j : Y → Y'` with `j ⁻¹' S' ⊆ S`, it commutes with `TauCeti.localChainMap R j` and with the chain
-map induced by `id × j`. The restriction maps `TauCeti.localChainRestriction` are the case of the
-identity of `Y` (`SymplecticGeometry.localChainRestriction_comp_localChainCycleCross`). In degree
-`0` it lands in the cycles of `X × Y`
+map induced by `id × j`. It is natural in maps of the first pair too, once the cycle is moved
+along: for `f : X → X'` with `f ⁻¹' T' ⊆ T`, the image `f_* c` of `c` under
+`TauCeti.localChainMap R₀ f` is a relative cycle of `(X', X' ∖ T')`
+(`SymplecticGeometry.comp_localChainMap_f_comp_d`), and the cross product with `c` followed by the
+chain map induced by `f × j` is `TauCeti.localChainMap R j` followed by the cross product with
+`f_* c` (`SymplecticGeometry.localChainMap_comp_localChainCycleCross_prodMap`). This comes from
+the naturality of the cross product of relative chains in maps of both pairs
+(`SymplecticGeometry.tensorHom_localChainMap_comp_localChainCross`) and from
+that of `ChainComplex.cycleTensor` in each factor. The restriction maps
+`TauCeti.localChainRestriction` are the case of the identity of `Y`
+(`SymplecticGeometry.localChainRestriction_comp_localChainCycleCross`). In degree `0` it lands
+in the cycles of `X × Y`
 (`SymplecticGeometry.localChainCycleCross_f_zero_comp_d`).
 
 For a finite-dimensional real normed space `F` of dimension `b`, `T = {0}` and a relative cycle of
@@ -59,7 +69,9 @@ library's `ComplexShape.Embedding.descExtend`, from the chain map above composed
 `HomologicalComplex.extendRestrictionIso`; the condition it needs in degree `0` is that the cross
 product lands in the cycles there. The morphism is natural in maps of spaces
 (`SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross`), with
-`TauCeti.localChainKPresheafMap`. For `T = {0}` in `F` and `Z = Compacts.coeOrderHom`, its target
+`TauCeti.localChainKPresheafMap`, and in maps of both factors with the cycle moved along
+(`SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross_prodMap`). For
+`T = {0}` in `F` and `Z = Compacts.coeOrderHom`, its target
 is the pullback along the zero section `TopCat.zeroSectionProd F Y` of the K-presheaf of relative
 chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSectionProd`).
 
@@ -76,10 +88,14 @@ chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSec
   degree.
 * `SymplecticGeometry.localChainCycleCross_f_zero_comp_d`: in degree `0` it lands in the cycles.
 * `SymplecticGeometry.localChainMap_comp_localChainCycleCross`: naturality in maps of pairs.
+* `SymplecticGeometry.localChainMap_comp_localChainCycleCross_prodMap`: naturality in maps of both
+  pairs.
 * `SymplecticGeometry.localChainKPresheafCycleCross_app_f`: the components of the morphism of
   K-presheaves.
 * `SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross`: its naturality
   in maps of spaces.
+* `SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross_prodMap`: its
+  naturality in maps of both factors.
 
 ## References
 
@@ -105,7 +121,8 @@ variable {C : Type*} [Category* C] [Abelian C] [MonoidalCategory C] [MonoidalPre
   [HasCoproducts.{u} C]
   [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
   [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorRight T)]
-  {X Y Y' : Type u} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Y']
+  {X X' Y Y' : Type u} [TopologicalSpace X] [TopologicalSpace X'] [TopologicalSpace Y]
+  [TopologicalSpace Y']
   {R₀ R : C} (μ : R₀ ⊗ R ⟶ R) {T : Set X} {b : ℕ} (c : 𝟙_ C ⟶ (localChainComplex R₀ T).X b)
   (hc : ∀ j, c ≫ (localChainComplex R₀ T).d b j = 0)
 
@@ -125,6 +142,39 @@ lemma localChainCross_def (T : Set X) (S : Set Y) :
           (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod T S)) :=
   (rfl)
 
+/-- **Naturality of the cross product of relative chains** in maps of both pairs: for
+`f : X → X'` with `f ⁻¹' T' ⊆ T` and `j : Y → Y'` with `j ⁻¹' S' ⊆ S`,
+`f_* c × j_* x = (f × j)_* (c × x)`. -/
+@[reassoc]
+lemma tensorHom_localChainMap_comp_localChainCross (f : C(X, X')) {T' : Set X'}
+    (hf : f ⁻¹' T' ⊆ T) (j : C(Y, Y')) {S : Set Y} {S' : Set Y'} (h : j ⁻¹' S' ⊆ S) :
+    (localChainMap R₀ f hf ⊗ₘ localChainMap R j h) ≫ localChainCross μ T' S' =
+      localChainCross μ T S ≫
+        localChainMap R (f.prodMap j) (Set.preimage_prodMap_prod_subset hf h) := by
+  rw [localChainCross_def, localChainCross_def,
+    localChainMap_def (j := f.prodMap j) (h := Set.preimage_prodMap_prod_subset hf h),
+    localChainMap_def, localChainMap_def]
+  -- `refine` against the goal runs out of heartbeats; elaborating the lemma first does not
+  have key := TopPair.shufflePairMap_naturality (X₁ := TopCat.of X) (X₂ := TopCat.of Y)
+    (S₁ := Tᶜ) (S₂ := Sᶜ) (S₁' := T'ᶜ) (S₂' := S'ᶜ) (TopCat.ofHom f) (fun _ hx hx' ↦ hx (hf hx'))
+    (TopCat.ofHom j) (fun _ hy hy' ↦ hy (h hy')) μ
+    (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
+      (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod T S))
+    (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X' Y').hom
+      (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod T' S'))
+    (TopPair.ofSubsetMap (X := TopCat.of (X × Y)) (Y := TopCat.of (X' × Y'))
+      (TopCat.ofHom (f.prodMap j))
+      (B := (T ×ˢ S)ᶜ) (B' := (T' ×ˢ S')ᶜ)
+      ((Set.mapsTo_preimage _ _).mono_left (Set.compl_subset_compl.2
+        (Set.preimage_prodMap_prod_subset hf h)))) ?_
+  · exact key
+  refine TopPair.hom_ext_of_fst _ ?_
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst,
+    TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopCat.tensorObjIsoProd_hom_eq_id,
+    TopCat.tensorObjIsoProd_hom_eq_id]
+  -- both sides are `(x, y) ↦ (f x, j y)` on `X × Y`
+  exact TopCat.ext fun _ ↦ rfl
+
 /-- **Naturality of the cross product of relative chains** in maps of the second pair: for
 `j : Y → Y'` with `j ⁻¹' S' ⊆ S`, `c × j_* x = (id × j)_* (c × x)`. -/
 @[reassoc]
@@ -134,29 +184,11 @@ lemma id_tensorHom_localChainMap_comp_localChainCross (j : C(Y, Y')) {S : Set Y}
       localChainCross μ T S ≫
         localChainMap R ((ContinuousMap.id X).prodMap j)
           (Set.preimage_prodMap_prod_subset Set.preimage_id.subset h) := by
-  rw [localChainCross_def, localChainCross_def,
-    localChainMap_def (j := (ContinuousMap.id X).prodMap j)
-      (h := Set.preimage_prodMap_prod_subset Set.preimage_id.subset h),
-    localChainMap_def, ← localChainRestriction_refl R₀ T, localChainRestriction_def]
-  -- `refine` against the goal runs out of heartbeats; elaborating the lemma first does not
-  have key := TopPair.shufflePairMap_naturality (X₁ := TopCat.of X) (X₂ := TopCat.of Y)
-    (S₁ := Tᶜ) (S₂ := Sᶜ) (S₁' := Tᶜ) (S₂' := S'ᶜ) (𝟙 _) (Set.compl_subset_compl.2 subset_rfl)
-    (TopCat.ofHom j) (fun _ hy hy' ↦ hy (h hy')) μ
-    (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
-      (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod T S))
-    (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y').hom
-      (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod T S'))
-    (TopPair.ofSubsetMap (X := TopCat.of (X × Y)) (Y := TopCat.of (X × Y'))
-      (TopCat.ofHom ((ContinuousMap.id X).prodMap j))
-      ((Set.mapsTo_preimage _ _).mono_left (Set.compl_subset_compl.2
-        (Set.preimage_prodMap_prod_subset Set.preimage_id.subset h)))) ?_
-  · exact key
-  refine TopPair.hom_ext_of_fst _ ?_
-  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst,
-    TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopCat.tensorObjIsoProd_hom_eq_id,
-    TopCat.tensorObjIsoProd_hom_eq_id]
-  -- both sides are `(x, y) ↦ (x, j y)` on `X × Y`
-  exact TopCat.ext fun _ ↦ rfl
+  have key := tensorHom_localChainMap_comp_localChainCross μ (ContinuousMap.id X)
+    (Set.preimage_id.subset : _ ⊆ T) j h
+  have hid : localChainMap R₀ (ContinuousMap.id X) (Set.preimage_id.subset : _ ⊆ T) = 𝟙 _ :=
+    (localChainMap_id R₀ _).trans (localChainRestriction_refl R₀ T)
+  rwa [hid] at key
 
 /-- **The cross product with a relative cycle**, as a chain map. For a relative cycle
 `c : 𝟙_ C ⟶ C_b(X, X ∖ T; R₀)` of degree `b` and a map of coefficients `μ : R₀ ⊗ R ⟶ R`, the chain
@@ -218,6 +250,36 @@ theorem localChainMap_comp_localChainCycleCross (j : C(Y, Y')) {S : Set Y} {S' :
   congr 2
   exact id_tensorHom_localChainMap_comp_localChainCross μ j h
 
+omit [MonoidalPreadditive C]
+  [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
+  [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorRight T)] in
+include hc in
+/-- The image `f_* c` of the relative cycle `c` of `(X, X ∖ T)` under the chain map induced by a
+continuous map `f : X → X'` with `f ⁻¹' T' ⊆ T` is a relative cycle of `(X', X' ∖ T')`. -/
+lemma comp_localChainMap_f_comp_d (f : C(X, X')) {T' : Set X'} (hf : f ⁻¹' T' ⊆ T) (j : ℕ) :
+    (c ≫ (localChainMap R₀ f hf).f b) ≫ (localChainComplex R₀ T').d b j = 0 := by
+  rw [Category.assoc, Hom.comm, reassoc_of% hc j, zero_comp]
+
+/-- **Naturality of the cross product with a relative cycle** in maps of both pairs: for
+continuous maps `f : X → X'` with `f ⁻¹' T' ⊆ T` and `j : Y → Y'` with `j ⁻¹' S' ⊆ S`, the cross
+product with `c` followed by the chain map induced by `f × j` is the chain map induced by `j`
+followed by the cross product with the relative cycle `f_* c` of `(X', X' ∖ T')`. -/
+@[reassoc]
+theorem localChainMap_comp_localChainCycleCross_prodMap (f : C(X, X')) {T' : Set X'}
+    (hf : f ⁻¹' T' ⊆ T) (j : C(Y, Y')) {S : Set Y} {S' : Set Y'} (h : j ⁻¹' S' ⊆ S) :
+    localChainMap R j h ≫ localChainCycleCross μ (c ≫ (localChainMap R₀ f hf).f b)
+        (comp_localChainMap_f_comp_d c hc f hf) S' =
+      localChainCycleCross μ c hc S ≫
+        restrictionMap (localChainMap R (f.prodMap j) (Set.preimage_prodMap_prod_subset hf h))
+          _ := by
+  rw [localChainCycleCross_def, localChainCycleCross_def,
+    ← ChainComplex.cycleTensor_comp_restrictionMap_tensorHom_id _ c hc]
+  simp only [Category.assoc]
+  rw [ChainComplex.cycleTensor_naturality_assoc, ← restrictionMap_comp, ← restrictionMap_comp,
+    ← restrictionMap_comp, ← Category.assoc, id_tensorHom_comp_tensorHom_id]
+  -- `HomologicalComplex.tensorHom` is `⊗ₘ` of Mathlib's monoidal structure on complexes
+  exact congrArg (_ ≫ restrictionMap · _) (tensorHom_localChainMap_comp_localChainCross μ f hf j h)
+
 /-- **The cross product with a relative cycle commutes with restriction**: for `S ⊆ S'`, it
 commutes with the restriction maps `C(Y, Y ∖ S') ⟶ C(Y, Y ∖ S)` and
 `C(X × Y, X × Y ∖ T × S') ⟶ C(X × Y, X × Y ∖ T × S)`. -/
@@ -254,6 +316,14 @@ omit [TopologicalSpace X] [TopologicalSpace Y] in
 lemma prodSupportOf_apply (T : Set X) (Z : Compacts W →o Set Y) (K : Compacts W) :
     prodSupportOf T Z K = T ×ˢ Z K :=
   (rfl)
+
+/-- If `f ⁻¹' T' ⊆ T` and `j ⁻¹' Z' K ⊆ Z K` for every `K`, then `f × j` pulls `T' × Z' K` back
+into `T × Z K`. -/
+lemma preimage_prodMap_prodSupportOf_subset {f : C(X, X')} {T' : Set X'} (hf : f ⁻¹' T' ⊆ T)
+    {j : C(Y, Y')} {Z : Compacts W →o Set Y} {Z' : Compacts W →o Set Y'}
+    (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (K : Compacts W) :
+    f.prodMap j ⁻¹' prodSupportOf T' Z' K ⊆ prodSupportOf T Z K :=
+  Set.preimage_prodMap_prod_subset hf (hZ K)
 
 omit [TopologicalSpace X] in
 /-- The support map `K ↦ z(K)` on `Y`, the image of `K` under the zero section `z : y ↦ (0, y)`
@@ -343,6 +413,20 @@ lemma localChainMap_comp_localChainCycleCrossRestriction (j : C(Y, Y')) {S : Set
     localChainMap_comp_localChainCycleCross_assoc, Category.assoc,
     restrictionMap_comp_extendRestrictionIso_inv]
 
+/-- `SymplecticGeometry.localChainCycleCrossRestriction` is natural in maps of both pairs, with
+the relative cycle `c` replaced by its image `f_* c`. -/
+@[reassoc]
+lemma localChainMap_comp_localChainCycleCrossRestriction_prodMap (f : C(X, X')) {T' : Set X'}
+    (hf : f ⁻¹' T' ⊆ T) (j : C(Y, Y')) {S : Set Y} {S' : Set Y'} (h : j ⁻¹' S' ⊆ S) (p : ℤ) :
+    localChainMap R j h ≫ localChainCycleCrossRestriction μ (c ≫ (localChainMap R₀ f hf).f b)
+        (comp_localChainMap_f_comp_d c hc f hf) S' p =
+      localChainCycleCrossRestriction μ c hc S p ≫
+        restrictionMap (extendMap (localChainMap R (f.prodMap j)
+          (Set.preimage_prodMap_prod_subset hf h)) _) _ := by
+  rw [localChainCycleCrossRestriction_def, localChainCycleCrossRestriction_def,
+    localChainMap_comp_localChainCycleCross_prodMap_assoc, Category.assoc,
+    restrictionMap_comp_extendRestrictionIso_inv]
+
 /-- **The cross product with a relative cycle, as a morphism of K-presheaves.** For a relative
 cycle `c` of degree `b` of `(X, X ∖ T)`, a monotone map `Z` from the compact subsets of `W` to
 the subsets of `Y`, and `p : ℤ`, the morphism from the K-presheaf `K ↦ C_(p - •)(Y, Y ∖ Z K; R)`
@@ -430,6 +514,32 @@ theorem localChainKPresheafMap_comp_localChainKPresheafCycleCross (j : C(Y, Y'))
     (Eq.trans ?_ (ComplexShape.Embedding.descExtend_comp _ _ _ _).symm)
   congr 1
   exact localChainMap_comp_localChainCycleCrossRestriction μ c hc j (hZ K.unop) p
+
+/-- **Naturality of the cross product with a relative cycle, as a morphism of K-presheaves**, in
+maps of both factors: for continuous maps `f : X → X'` with `f ⁻¹' T' ⊆ T` and `j : Y → Y'`, and
+monotone maps `Z`, `Z'` with `j ⁻¹' Z' K ⊆ Z K` for every `K`, the cross product with `c` followed
+by the morphism of K-presheaves of relative chains induced by `f × j` is the morphism induced by
+`j` followed by the cross product with the relative cycle `f_* c` of `(X', X' ∖ T')`. -/
+@[reassoc]
+theorem localChainKPresheafMap_comp_localChainKPresheafCycleCross_prodMap (f : C(X, X'))
+    {T' : Set X'} (hf : f ⁻¹' T' ⊆ T) (j : C(Y, Y')) {Z : Compacts W →o Set Y}
+    {Z' : Compacts W →o Set Y'} (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) :
+    localChainKPresheafMap R j hZ p ≫
+        localChainKPresheafCycleCross μ (c ≫ (localChainMap R₀ f hf).f b)
+          (comp_localChainMap_f_comp_d c hc f hf) Z' p =
+      localChainKPresheafCycleCross μ c hc Z p ≫
+        localChainKPresheafMap R (f.prodMap j) (preimage_prodMap_prodSupportOf_subset hf hZ)
+          (b + p) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app]
+  refine (congrArg₂ (· ≫ ·) (localChainKPresheafMap_app R j hZ p K)
+    (localChainKPresheafCycleCross_app μ _ _ Z' p K)).trans (Eq.trans ?_ (congrArg₂ (· ≫ ·)
+      (localChainKPresheafCycleCross_app μ c hc Z p K)
+      (localChainKPresheafMap_app R _ _ (b + p) K)).symm)
+  refine (ComplexShape.Embedding.extendMap_comp_descExtend _ _ _ _).trans
+    (Eq.trans ?_ (ComplexShape.Embedding.descExtend_comp _ _ _ _).symm)
+  congr 1
+  exact localChainMap_comp_localChainCycleCrossRestriction_prodMap μ c hc f hf j (hZ K.unop) p
 
 end KPresheaf
 
