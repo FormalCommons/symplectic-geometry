@@ -41,10 +41,10 @@ For `F = - ⊗ V`, which is exact since `V` is flat (Tau Ceti's
 `TauCeti.ModuleCat.preservesHomology_tensorRight`), the functor commutes with cohomology
 (`Functor.mapHomologicalComplexCompHomologyFunctorIso`), and the left unitor `k ⊗ V ≅ V` changes
 the coefficients to `V`, as in `TopPair.singularHomologyTensorIso`. The identification is natural
-in the flat module `V` (`SymplecticGeometry.relativeConeHomologyZeroTensorIso_hom_naturality_right`),
-as `TauCeti.localHomologyTensorIso` is (`TauCeti.localHomologyTensorIso_hom_naturality_right`).
-The comparison with local
-homology is the square on local chains
+in the flat module `V`
+(`SymplecticGeometry.relativeConeHomologyZeroTensorIso_hom_naturality_right`), as
+`TauCeti.localHomologyTensorIso` is (`TauCeti.localHomologyTensorIso_hom_naturality_right`). The
+comparison with local homology is the square on local chains
 `TauCeti.whiskerRight_localChainKPresheafHomologyIsoOf_hom_comp_localHomologyTensorNatIso_hom`.
 
 ## References
