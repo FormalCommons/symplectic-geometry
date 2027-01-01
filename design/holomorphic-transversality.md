@@ -308,11 +308,16 @@ Runge approximation on a Stein manifold, from the weighted $L^2$ theory.
 - `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `c < c₁`, `H`
   holomorphic on `{x | φ x < c₁}` and `ε > 0`, some `f` with
   `MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f` is within `ε` of `H` on
-  `{x | φ x ≤ c}`;
-- `IsCompact.exists_levelCovectorNorm_mfderiv_le` or a chart form of it:
-  Cauchy's estimate on a compact set, a bound by `C * ε` on the derivative
-  along $\xi$ of a function holomorphic and bounded by `ε` on an open
-  neighbourhood, `C` depending on the two sets.
+  `{x | φ x ≤ c}`.
+
+Cauchy's estimate on a compact set is not in this file: for a function
+holomorphic and bounded by `ε` on an open neighbourhood, the bound by
+`C * ε` on its derivative, `C` depending on the two sets, is
+`IsCompact.exists_norm_fderiv_le_mul` in `Analysis/Complex/CauchyEstimate.lean`,
+and read in charts, `IsCompact.exists_norm_fderiv_comp_extChartAt_symm_le` and
+`IsCompact.exists_finset_norm_fderiv_comp_extChartAt_symm_le` in
+`Geometry/Manifold/Complex/CauchyEstimate.lean`. `Global.lean` derives the
+bound on `levelCovectorNorm` from them.
 
 The first is Hörmander's argument ([Hormander1990], the proof of
 Theorem 4.3.2, adapted to the manifold): cut `H` off near
@@ -427,7 +432,8 @@ theorem exists_mdifferentiable_lt_norm_add_levelCovectorNorm (n : ℕ) :
   `IsSteinFunction.exists_mdifferentiable_norm_sub_lt` with $c=1$, $c_1=3$
   and $\varepsilon$ at most $\frac12e^{k\min\phi/2}$ and less than
   $\eta/(1+C)$, for the constant $C$ of the Cauchy estimate of
-  `RungeApproximation.lean` on `Y`; then, for $k\ge1$,
+  `Geometry/Manifold/Complex/CauchyEstimate.lean` on `Y`, turned into a
+  bound on `levelCovectorNorm`; then, for $k\ge1$,
   $|f-H|+k^{-1/2}$`levelCovectorNorm` of $d(f-H)$ is less than $\eta$ on
   `Y`, and $|f|\le e^{k\phi/2}$ on `{φ ≤ 1}`.
 
@@ -476,7 +482,7 @@ In order; each waits only for those it names. The sizes are estimates.
 4. **`Geometry/Manifold/Complex/Transversality/Chart.lean`**: the
    coordinates and Lemma 2.6. Waits for issue 3.
 5. **`Geometry/Manifold/Complex/RungeApproximation.lean`**: Runge
-   approximation and Cauchy's estimate along $\xi$. Waits for issue 3.
+   approximation. Waits for nothing.
 6. **`Geometry/Manifold/Complex/Transversality/Net.lean`**: nets,
    counts and colourings of the level. Waits for issue 4.
 7. **`Geometry/Manifold/Complex/Transversality/PeakFunction.lean`**: the
