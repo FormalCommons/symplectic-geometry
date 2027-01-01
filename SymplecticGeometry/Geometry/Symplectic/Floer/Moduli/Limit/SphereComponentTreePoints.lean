@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentPoints
 import SymplecticGeometry.Topology.Separation.Hausdorff
@@ -204,10 +205,9 @@ theorem eventually_prodMk_val_f_g_coe_levelRescale_ne_invChart_symm {a a' : Fin 
       ((S.f ν a' : (y ν).domain.V),
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) := by
   refine S.eventually_prodMk_val_f_g_ne_of_tendsto
-    ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T.tendsto_levelRescale_of_isConvergentRoot j w))
-    ((OnePoint.continuous_invChart_symm.comp
-      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w')) ?_
   rcases eq_or_ne a a' with rfl | h
   · exact .inr (SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ hz hz')
@@ -228,7 +228,7 @@ theorem eventually_prodMk_val_f_g_coe_levelRescale_ne_coe {a a' : Fin S.k}
         S.g ν a (equivRealProdCLM.symm (T.levelRescale j ν w))) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' w') := by
   refine S.eventually_prodMk_val_f_g_ne_of_tendsto (q := fun _ ↦ (w' : OnePoint ℂ))
-    ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T.tendsto_levelRescale_of_isConvergentRoot j w)) tendsto_const_nhds ?_
   rcases eq_or_ne a a' with rfl | h
   · refine .inr fun e ↦ hw' ?_
@@ -251,14 +251,13 @@ theorem eventually_prodMk_val_f_g_invChart_symm_levelRescale_ne_coe {a a' : Fin 
         S.g ν a (invChart.symm (equivRealProdCLM.symm (T.levelRescale j ν w)))) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' w') := by
   refine S.eventually_prodMk_val_f_g_ne_of_tendsto (q := fun _ ↦ (w' : OnePoint ℂ))
-    ((OnePoint.continuous_invChart_symm.comp
-      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T.tendsto_levelRescale_of_isConvergentRoot j w)) tendsto_const_nhds ?_
   rcases eq_or_ne a a' with rfl | h
   · refine .inr fun e ↦ ?_
     have hz0 := SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ
       (S.zero_notMem_atInfty_Z a) hz
-    rw [Function.comp_apply, OnePoint.invChart_symm_of_ne_zero hz0, OnePoint.coe_eq_coe] at e
+    rw [OnePoint.invChart_symm_of_ne_zero hz0, OnePoint.coe_eq_coe] at e
     subst e
     exact hw' (inv_ne_zero hz0) (by rwa [inv_inv, ContinuousLinearEquiv.apply_symm_apply])
   · exact .inl h
@@ -312,7 +311,7 @@ theorem eventually_g_coe_levelRescale_notMem_specialPoints
   -- The points tend to `z`, read in the affine chart.
   have hx : Tendsto (fun ν ↦ (equivRealProdCLM.symm ((SA z).levelRescale j ν w) : OnePoint ℂ))
       atTop (𝓝 (equivRealProdCLM.symm z.val : OnePoint ℂ)) :=
-    (OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    OnePoint.tendsto_coe_equivRealProdCLM_symm
       ((SA z).tendsto_levelRescale_of_isConvergentRoot j w)
   have hsep {q : ℕ → OnePoint ℂ} {l : OnePoint ℂ} (hq : Tendsto q atTop (𝓝 l))
       (hl : l ≠ (equivRealProdCLM.symm z.val : OnePoint ℂ)) :
@@ -377,8 +376,7 @@ theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
   -- The points tend to `z`, read in the chart at `∞`, that is to the point `1 / z` of `ℂ`.
   have hx : Tendsto (fun ν ↦ invChart.symm (equivRealProdCLM.symm ((SB z).levelRescale j ν w)))
       atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z.val))) :=
-    (OnePoint.continuous_invChart_symm.comp
-      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       ((SB z).tendsto_levelRescale_of_isConvergentRoot j w)
   have hsep {q : ℕ → OnePoint ℂ} {l : OnePoint ℂ} (hq : Tendsto q atTop (𝓝 l))
       (hl : l ≠ invChart.symm (equivRealProdCLM.symm z.val)) :

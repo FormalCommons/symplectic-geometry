@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Basic
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 
 /-!
 # Sorting points onto the levels and into the necks of a tree of levels
@@ -249,8 +250,7 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
   rw [not_or] at hst
   have hc' : Tendsto (fun ν ↦ (equivRealProdCLM.symm (Y l (φ (ν + N))) : OnePoint ℂ)) atTop
       (𝓝 (equivRealProdCLM.symm (c l) : OnePoint ℂ)) :=
-    ((continuous_coe.comp equivRealProdCLM.symm.continuous).tendsto _).comp
-      ((hc l).comp hshift)
+    tendsto_coe_equivRealProdCLM_symm ((hc l).comp hshift)
   exact coe_ne_infty _ (tendsto_nhds_unique hc' (hD.tendsto_infty l hst.1 hst.2))
 
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
