@@ -607,6 +607,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symm
   have h := ((Bundle.Pullback.contMDiffWithinAt_iff f (hf x)).1
     ((J.pullbackComplexStructure f).contMDiffWithinAt_section_fiberEquiv G
       (hJ x).contMDiffWithinAt hs)).2
+  -- `by exact` postpones the membership proof until the map read in `e'` is known.
   refine ((e'.contMDiffWithinAt_iff (IB := I) (by exact e'.mem_source.2 hx.2)).1 h).2.congr_of_mem
     (fun y hy ↦ (e'.continuousLinearMapAt_apply_of_mem ℝ hy.2 _).trans ?_) hx
   -- The two sides differ only by the unfolding of `pullbackFiberEquivModel`, of the composition,
