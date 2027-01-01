@@ -30,7 +30,7 @@ that set. This file gives the limits of all the levels along one subsequence, wi
 The theorems on chains of levels take some of these conclusions, along the sequence itself, as
 separate `∀ j` clauses:
 `exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`), `tendsto_sum_cylinderEnergy_of_chain`
+(`Limit/SphereComponentTrees/Basic.lean`), `tendsto_sum_cylinderEnergy_of_chain`
 (`Limit/ChainEnergy.lean`) and
 `exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass`
 (`Limit/ChainClass.lean`).
