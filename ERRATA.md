@@ -3366,6 +3366,30 @@ GinzburgGurel2016, Weinstein1991.
   same in `D7YBY@5`, `6XYWZ@2`, `EZVVT@3` and `ZZGDX@2`.
 - **Issue:** #21999, #22018, #28414.
 
+### Giroux–Pardon's passage from Stein to Weinstein deformations only for families of sublevels
+
+- **Kind:** `difference`.
+- **Where:** `WRB03` *Stein domain*, statement `GDV1F@1`;
+  [GirouxPardon2017], §6.1.
+- **Difference:** in §6.1 the source says that a deformation of Stein
+  domains whose functions are all generalized Morse induces a deformation
+  of the associated Weinstein domains, and that any deformation can be
+  perturbed so that its functions are generalized Morse. The design of
+  *Stein domains* (`design/stein-domains.md`) proves both only for the
+  deformations given by a smooth family of regular sublevels of functions
+  on one complex manifold, in
+  `SymplecticGeometry.IsSteinDomainFunction.weinsteinDeformationEquivalent_of_isRegularValue`
+  and
+  `SymplecticGeometry.IsSteinDomainFunction.exists_weinsteinDeformationEquivalent_of_isRegularValue`,
+  and not for every deformation in the sense of the plan's definition,
+  with integrable structures $J_t$ on a fixed manifold with boundary. The
+  deformations that the later parts use are of the first kind. The
+  definitions of the released statement are formalized as stated; this
+  entry concerns only the source's remark on them.
+- **Compared with:** [GirouxPardon2017], read in the TeX source of the
+  arXiv e-print arXiv:1411.6176v3.
+- **Issue:** #33648.
+
 ### Gromov compactness of stable maps is a hypothesis
 
 - **Kind:** `difference`.
