@@ -32,8 +32,8 @@ along `h` by `subst`.
 
 * `Orientation.line_castDim`, `Orientation.coboundary_castDim`: the lines and coboundaries are
   those of `o`.
-* `Orientation.normalIso_castDim`: `normalIso I s` of the new data is that of `o`, between the
-  identifications `eqToIso` of the sheaves that the equality `h` gives.
+* `Orientation.normalIso_castDim`: `normalIso I s` of the new data is that of `o`, preceded by
+  the identification `eqToIso`, given by `h`, of the orientation sheaves of the regular loci.
 * `Orientation.castDim_rfl`, `Orientation.castDim_castDim`: the change along `rfl` gives `o`, and
   two changes compose.
 * `Orientation.castDim_normalIso_eq_of_normalIso_eq`, `Orientation.exists_castDim_normalIso_eq`:
@@ -97,17 +97,16 @@ theorem coboundary_castDim {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
     (o.castDim h).coboundary hst hdim = o.coboundary hst hdim :=
   (rfl)
 
-/-- The isomorphism `normalIso I s` of `o.castDim h` is that of `o`, preceded and followed by the
-identifications `eqToIso` of the sheaves of the two atlases that `h` gives: those of the
-orientation sheaves of the regular loci, whose models `regLocusDim` agree only through `h`, and of
-the orientation sheaves of the closed strata. -/
+/-- The isomorphism `normalIso I s` of `o.castDim h` is that of `o`, preceded by the
+identification `eqToIso` that `h` gives of the orientation sheaves of the regular loci of the two
+atlases, whose models `regLocusDim` agree only through `h`. The target, the orientation sheaf of
+the closed stratum, is the same for both. -/
 theorem normalIso_castDim (I : Finset A) (s : S) :
-    (o.castDim h).normalIso I s =
-      eqToIso (by subst h; rfl) ≪≫ o.normalIso I s ≪≫ eqToIso (by subst h; rfl) := by
+    (o.castDim h).normalIso I s = eqToIso (by subst h; rfl) ≪≫ o.normalIso I s := by
   subst h
-  -- Along `rfl`, the two sides have the same type and the two `eqToIso`s are identities only
-  -- after unfolding `castDim`, which no rewrite does; `exact` checks the statement up to that.
-  exact ((CategoryTheory.Iso.refl_trans _).trans (CategoryTheory.Iso.trans_refl _)).symm
+  -- Along `rfl`, the `eqToIso` is an identity and `normalIso` is that of `o` only after
+  -- unfolding `castDim`, which no rewrite does; `exact` checks the statement up to that.
+  exact (CategoryTheory.Iso.refl_trans _).symm
 
 /-- The change of dimension along `rfl` gives the same orientation data. -/
 @[simp]
