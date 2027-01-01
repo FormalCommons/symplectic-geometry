@@ -87,6 +87,11 @@ under `Γ_B` (`smul_mem_deformationSliceBoundary_iff`). The inclusion of slices 
 with values in `∂ₓD_(I,J,B)`, is the slice of the boundary atlas followed by
 `deformationBoundaryHomeomorph`
 (`restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph`).
+Both homeomorphisms are `Γ_B`-equivariant (`deformationBoundaryHomeomorph_smul`,
+`deformationSliceBoundaryHomeomorph_smul`), and both are homeomorphisms of pairs over `K ∩ ∂X`:
+they pull the supports of `K ⊆ X`, on `∂ₓD_(I,J,B)` and on the boundary slice, back to those of
+`K ∩ ∂X` for the boundary atlas (`preimage_deformationBoundaryHomeomorph_deformationSupport`,
+`preimage_deformationSliceBoundaryHomeomorph_deformationSupport`).
 
 The definitions of `D⁺` and the lemmas that do not use the slice `Y_IJ` hold for any
 `TauCeti.ImplicitAtlas.Core`; the slice and the homeomorphism need an atlas with boundary.
@@ -618,6 +623,29 @@ theorem coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice {I J B 
     val_deformationSlice_apply]
   simp [coe_regLocusSliceBoundaryAtlasInclusion_apply, coe_regLocusBoundaryAtlasInclusion_apply]
 
+/-- **Tau Ceti's homeomorphism onto the physical boundary is `Γ_B`-equivariant**: the
+homeomorphism `deformationBoundaryHomeomorph` from the deformation space of the boundary atlas
+onto `∂ₓD_(I,J,B)` intertwines the actions of `Γ_B`, as the inclusion
+`deformationBoundaryInclusion` does. -/
+theorem deformationBoundaryHomeomorph_smul {I J B : Finset A} {hJB : J ⊆ B} (g : (α : B) → Γ α)
+    (p : 𝒜.boundaryAtlas.deformationSpace I hJB) :
+    𝒜.deformationBoundaryHomeomorph I hJB (g • p) = g • 𝒜.deformationBoundaryHomeomorph I hJB p :=
+  Subtype.ext <| by
+    rw [SubMulAction.val_smul, val_deformationBoundaryHomeomorph,
+      val_deformationBoundaryHomeomorph, deformationSpace_smul_def, deformationSpace_smul_def,
+      deformationBoundaryInclusion_deformationAction]
+
+/-- **The supports on the physical boundary are those of the boundary atlas.** The preimage under
+`deformationBoundaryHomeomorph` of the support `Z_K ∩ ∂ₓD_(I,J,B)` of `K ⊆ X` is the support of
+`K ∩ ∂X` in the deformation space of the boundary atlas. -/
+theorem preimage_deformationBoundaryHomeomorph_deformationSupport (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (K : Set X) :
+    𝒜.deformationBoundaryHomeomorph I hJB ⁻¹' (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K) =
+      𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K) := by
+  ext p
+  rw [mem_preimage, mem_preimage, val_deformationBoundaryHomeomorph,
+    deformationBoundaryInclusion_mem_deformationSupport_iff]
+
 /-! ### The boundary slice -/
 
 variable (𝒜) in
@@ -788,6 +816,42 @@ theorem restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph 
     Homeomorph.coe_toContinuousMap, coe_deformationSliceBoundaryHomeomorph_apply,
     ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
     coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice]
+
+/-- **The homeomorphism onto the boundary slice is `Γ_B`-equivariant**, for the action
+`deformationSliceMulAction` of the boundary atlas on `E_(B ∖ I)` times its slice, by the
+representations on `E_(B ∖ I)` and through `Γ_B → Γ_J` on the slice, and for the action
+`deformationSliceBoundaryMulAction` on the boundary slice. -/
+theorem deformationSliceBoundaryHomeomorph_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α)
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
+    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceMulAction hIJ hJB
+    letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+    𝒜.deformationSliceBoundaryHomeomorph hIJ hJB (g • q) =
+      g • 𝒜.deformationSliceBoundaryHomeomorph hIJ hJB q := by
+  let := 𝒜.deformationSliceMulAction hIJ hJB
+  let := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  refine Subtype.ext ?_
+  rw [coe_deformationSliceBoundaryMulAction_smul, coe_deformationSliceBoundaryHomeomorph_apply,
+    coe_deformationSliceBoundaryHomeomorph_apply, deformationSliceMulAction_smul_def,
+    deformationSliceMulAction_smul_def]
+  refine Prod.ext rfl (Subtype.ext (Subtype.ext ?_))
+  simp
+
+/-- **The supports on the boundary slice are those of the boundary atlas.** The preimage under
+`deformationSliceBoundaryHomeomorph` of the support `{0} × L_K` of `K ⊆ X` on the boundary slice,
+the preimage under the slice of `Z_K`, is the preimage under the slice of the boundary atlas of
+the support of `K ∩ ∂X` in its deformation space. -/
+theorem preimage_deformationSliceBoundaryHomeomorph_deformationSupport {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : Set X) :
+    𝒜.deformationSliceBoundaryHomeomorph hIJ hJB ⁻¹'
+        (Subtype.val ⁻¹' (𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K)) =
+      𝒜.boundaryAtlas.deformationSlice hIJ hJB ⁻¹'
+        𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K) := by
+  ext q
+  rw [mem_preimage, mem_preimage, mem_preimage, coe_deformationSliceBoundaryHomeomorph_apply,
+    ← coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice,
+    ← preimage_deformationBoundaryHomeomorph_deformationSupport, mem_preimage, mem_preimage,
+    mem_preimage]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
