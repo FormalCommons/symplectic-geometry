@@ -21,8 +21,8 @@ critical points squares to zero, and so does the unary operation
 `SymplecticGeometry.morseUnaryAt g hf R`, and builds the two cochain complexes that they give.
 
 The coefficient of `r` in `δ (δ c)` at `p`, for `ind p = ind r + 2`, is the sum over the critical
-points `q` with `ind q = ind r + 1` and the pairs of rigid trajectories from `p` to `q` and from
-`q` to `r` of the products of Mescher's signs. By
+points `q` with `ind q = ind r + 1`, and over the rigid trajectories `u : p → q` and `v : q → r`,
+of Mescher's sign of `u` times that of `v`. By
 `SymplecticGeometry.mescherSign_eq_neg_one_pow_mul_weberSign` each such product is the product of
 Weber's signs times a sign that depends only on `ind r` and the dimension `n`, and the sum of the
 products of Weber's signs vanishes by
