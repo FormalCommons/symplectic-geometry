@@ -281,9 +281,7 @@ theorem injOn_neckExp {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) : InjOn (neckExp ρ�
   obtain ⟨n, hn⟩ := exp_eq_exp_iff_exists_int.1 (mul_left_cancel₀ (ofReal_ne_zero.2 hρ₀) h)
   have hre := congrArg re hn
   have him := congrArg im hn
-  simp only [neg_add_rev, add_re, neg_re, mul_re, re_ofNat, ofReal_re, im_ofNat, ofReal_im,
-    mul_zero, sub_zero, mul_im, zero_mul, add_zero, I_re, I_im, mul_one, sub_self, neg_zero,
-    zero_add, intCast_re, intCast_im, neg_inj, add_im, neg_im] at hre him
+  simp at hre him
   have hnt : (n : ℝ) = t' - t := by
     have := pi_pos
     nlinarith
@@ -305,8 +303,7 @@ theorem neckExp_image_Ici_prod_Ico {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) :
   constructor
   · rintro ⟨q, ⟨hs, -⟩, rfl⟩
     refine ⟨?_, ?_⟩
-    · rw [mem_closedBall_zero_iff, norm_neckExp, abs_of_pos hρ₀]
-      exact mul_le_of_le_one_right hρ₀.le (exp_le_one_iff.2 (neg_nonpos.2 hs))
+    · exact neckExp_mem_closedBall hρ₀.le hs
     · rw [mem_singleton_iff, ← norm_eq_zero, norm_neckExp]
       positivity
   · rintro ⟨hw, hw0⟩
