@@ -552,7 +552,8 @@ noncomputable def relabelRelabelSymmIso :
     (𝒜.relabelCongrIso _ (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e) _).trans
       𝒜.relabelReflIso
 
-/-- `relabelRelabelSymmIso` is `relabelRelabelIso`, then `relabelCongrIso`, then `relabelReflIso`. -/
+/-- `relabelRelabelSymmIso` is `relabelRelabelIso`, then `relabelCongrIso`, then
+`relabelReflIso`. -/
 theorem relabelRelabelSymmIso_def :
     𝒜.relabelRelabelSymmIso e =
       (𝒜.relabelRelabelIso e.toEmbedding e.symm.toEmbedding
