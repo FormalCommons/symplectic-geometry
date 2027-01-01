@@ -20,7 +20,7 @@ function `f ∈ Lᵖ(μ)` with `p < ∞`, the dilates `f (c • ·)` tend to `f`
 factor `c` tends to `1` (`MeasureTheory.MemLp.tendsto_eLpNorm_comp_smul_sub`).
 
 The proof is by density. A continuous compactly supported function `g` has dilates that converge
-pointwise and, for `c` near `1`, are supported in a fixed ball and bounded, so dominated
+pointwise and, for `c` near `1`, are supported in a fixed compact set and bounded, so dominated
 convergence applies (`HasCompactSupport.tendsto_eLpNorm_comp_smul_sub`). For `c` near `1` the
 dilation multiplies the `Lᵖ` seminorm by a bounded factor
 (`MeasureTheory.Measure.eLpNorm_comp_inv_smul`), which controls `f - g` after dilation, so the
@@ -43,37 +43,34 @@ law in place of the invariance of the measure under translation.
 public section
 
 open Filter Module Topology
-open scoped ENNReal
+open scoped ENNReal Pointwise
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
-  [BorelSpace E] [FiniteDimensional ℝ E] {μ : MeasureTheory.Measure E} [μ.IsAddHaarMeasure]
-  [NormedAddCommGroup F] {p : ℝ≥0∞}
+  [BorelSpace E] {μ : MeasureTheory.Measure E} [NormedAddCommGroup F] {p : ℝ≥0∞}
 
 namespace HasCompactSupport
 
 open MeasureTheory
 
-/-- Let `E` be a real normed space of finite dimension and `p < ∞`. For a continuous compactly
-supported function `g` on `E`, the dilates `g (c • ·)` tend to `g` in `Lᵖ` of an additive Haar
-measure as `c → 1`. -/
-theorem tendsto_eLpNorm_comp_smul_sub {g : E → F} (hg : HasCompactSupport g) (hgc : Continuous g)
-    (hp : p ≠ ∞) :
+/-- Let `μ` be a measure on a real normed space `E` that is finite on compact sets, and `p < ∞`.
+For a continuous compactly supported function `g` on `E`, the dilates `g (c • ·)` tend to `g` in
+`Lᵖ(μ)` as `c → 1`. -/
+theorem tendsto_eLpNorm_comp_smul_sub [IsFiniteMeasureOnCompacts μ] {g : E → F}
+    (hg : HasCompactSupport g) (hgc : Continuous g) (hp : p ≠ ∞) :
     Tendsto (fun c : ℝ ↦ eLpNorm (fun x ↦ g (c • x) - g x) p μ) (𝓝 1) (𝓝 0) := by
-  obtain ⟨R, hR⟩ := hg.isCompact.isBounded.subset_closedBall (0 : E)
   obtain ⟨C, hC⟩ := hgc.bounded_above_of_compact_support hg
-  have hzero {y : E} (hy : R < ‖y‖) : g y = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h ↦ by
-      have := hR h
-      rw [Metric.mem_closedBall, dist_zero_right] at this
-      linarith
-  set K := Metric.closedBall (0 : E) (2 * |R|)
+  -- For `1 / 2 < c`, the supports of `g` and of `g (c • ·)` lie in `K`.
+  set K := Set.Icc (0 : ℝ) 2 • tsupport g
+  have hK : IsCompact K := isCompact_Icc.smul_set hg.isCompact
   have hb : MemLp (K.indicator fun _ ↦ 2 * C) p μ :=
-    memLp_indicator_const p Metric.isClosed_closedBall.measurableSet.nullMeasurableSet _
-      (Or.inr measure_closedBall_lt_top.ne)
+    memLp_indicator_const p hK.measurableSet.nullMeasurableSet _ (Or.inr hK.measure_lt_top.ne)
   have hnear : ∀ᶠ c : ℝ in 𝓝 1, 1 / 2 < c := eventually_gt_nhds (by norm_num)
+  have hmeas : ∀ᶠ c : ℝ in 𝓝 1, AEStronglyMeasurable (fun x ↦ g (c • x)) μ :=
+    hnear.mono fun c hc ↦
+      ((hgc.comp (continuous_const_smul c)).stronglyMeasurable_of_hasCompactSupport
+        (hg.comp_smul (by linarith))).aestronglyMeasurable
   have h := TauCeti.tendsto_eLpNorm_sub_of_ae_tendsto (m := μ) (C := 1) hp
-    (f := fun (c : ℝ) (x : E) ↦ g (c • x)) (g := g)
-    (.of_forall fun c ↦ (hgc.comp (continuous_const_smul c)).aestronglyMeasurable) hb
+    (f := fun (c : ℝ) (x : E) ↦ g (c • x)) (g := g) hmeas hb
     (hnear.mono fun c hc ↦ .of_forall fun x ↦ ?_)
     (.of_forall fun x ↦ ?_)
   · exact h.congr fun c ↦ rfl
@@ -84,17 +81,22 @@ theorem tendsto_eLpNorm_comp_smul_sub {g : E → F} (hg : HasCompactSupport g) (
       rw [Real.norm_eq_abs, abs_of_nonneg (by linarith [(norm_nonneg _).trans (hC x)])]
       exact (norm_sub_le _ _).trans (by linarith [hC (c • x), hC x])
     · rw [Set.indicator_of_notMem hx, eNorm_zero, nonpos_iff_eq_zero, eNorm_eq_zero, sub_eq_zero]
-      rw [Metric.mem_closedBall, dist_zero_right, not_le] at hx
-      have hx' : R < ‖x‖ := by linarith [le_abs_self R, abs_nonneg R]
-      rw [hzero hx', hzero]
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith)]
-      nlinarith [le_abs_self R, abs_nonneg R]
+      have hc0 : 0 < c := by linarith
+      have hx₁ : x ∉ tsupport g := fun h ↦
+        hx ⟨1, ⟨zero_le_one, one_le_two⟩, x, h, one_smul ℝ x⟩
+      have hx₂ : c • x ∉ tsupport g := fun h ↦ by
+        refine hx ⟨c⁻¹, ⟨(inv_pos.2 hc0).le, ?_⟩, c • x, h, inv_smul_smul₀ hc0.ne' x⟩
+        rw [inv_le_comm₀ hc0 two_pos]
+        linarith
+      rw [image_eq_zero_of_notMem_tsupport hx₁, image_eq_zero_of_notMem_tsupport hx₂]
   · have hcont : Continuous fun c : ℝ ↦ g (c • x) := hgc.comp (continuous_id.smul continuous_const)
     simpa using hcont.tendsto 1
 
 end HasCompactSupport
 
 namespace MeasureTheory
+
+variable [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
 
 /-- If `f` is approximated arbitrarily well in `Lᵖ` by functions whose dilates `g (c • ·)` tend
 to `g` in `Lᵖ` as `c → 1`, then the dilates of `f` tend to `f` in `Lᵖ` as `c → 1`. Near
