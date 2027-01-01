@@ -6,6 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 
 /-!
 # Coordinates centred at the flag points of a tree of spheres
@@ -21,12 +25,14 @@ For a tree of spheres `C`, `TreeCurve.centeredCoord C e` is the Möbius coordina
 at the flag point of the branch `e`, and `TreeCurve.specialVector C p` the homogeneous coordinates
 of the special point `p`. The point of the component of `e` at the value `w` of that coordinate
 is `TreeCurve.centeredPoint C e w`; it is the flag point at `w = 0`
-(`TreeCurve.centeredPoint_zero`), and its class in the glued curve moves continuously with `w`
-(`TreeCurve.continuous_mk_centeredPoint`). Two special points of one component have dependent
-vectors only if they are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`), since the special
-points of a component are distinct (`TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq` says this
-for any nonzero homogeneous coordinates of the special points); so some radii fit all gluing
-parameters near `0` (`TreeCurve.exists_eventually_neckDiscs_centeredCoord`, from
+(`TreeCurve.centeredPoint_zero`), it moves smoothly with `w` on its component
+(`TreeCurve.contMDiff_centeredPoint_snd`), and its class in the glued curve moves continuously
+with `w` (`TreeCurve.continuous_mk_centeredPoint`). Two special points of one component
+have dependent vectors only if they are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`),
+since the special points of a component are distinct
+(`TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq` says this for any nonzero homogeneous
+coordinates of the special points); so some radii fit all gluing parameters near `0`
+(`TreeCurve.exists_eventually_neckDiscs_centeredCoord`, from
 `TreeCurve.exists_eventually_neckDiscs`). In these coordinates the plumbing at a node with flag
 points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = τ f`, as in Pardon's
 §C.1.
@@ -49,6 +55,9 @@ Möbius transformation `TreeCurve.smoothingMoebius` of its component
   special points.
 * `SymplecticGeometry.StableCurve.TreeCurve.centeredPoint`: the point of the component of a
   branch at a given value of the coordinate centred at its flag point.
+* `SymplecticGeometry.StableCurve.TreeCurve.centeredMoebius`: the centred coordinate as a Möbius
+  transformation, which sends `w` to the point at the centred coordinate `w`
+  (`TreeCurve.snd_centeredPoint`).
 
 ## Main results
 
@@ -61,6 +70,8 @@ Möbius transformation `TreeCurve.smoothingMoebius` of its component
   that fit the necks of all small gluing parameters in these coordinates.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingPoint_specialVector`: the position of a
   special point on its class.
+* `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_centeredPoint_snd`: the point at a centred
+  coordinate is smooth in the coordinate.
 
 ## References
 
@@ -71,7 +82,7 @@ Möbius transformation `TreeCurve.smoothingMoebius` of its component
 public noncomputable section
 
 open Filter Topology TauCeti NodalGluing
-open scoped Matrix OnePoint
+open scoped Matrix Manifold OnePoint
 
 namespace SymplecticGeometry.StableCurve
 
@@ -187,6 +198,23 @@ theorem fst_centeredPoint (e : (serreGraph C.data).E) (w : ℂ) :
     (C.centeredPoint e w).1 = (flagPoint C.data e).1 :=
   (rfl)
 
+/-- **The centred coordinate as a Möbius transformation**: the invertible matrix
+`C.centeredCoord e` of the branch `e`, as an element of `GL (Fin 2) ℂ`. -/
+def centeredMoebius (e : (serreGraph C.data).E) : GL (Fin 2) ℂ :=
+  Matrix.GeneralLinearGroup.mkOfDetNeZero _ (C.det_centeredCoord_ne_zero e)
+
+@[simp]
+theorem coe_centeredMoebius (e : (serreGraph C.data).E) :
+    (C.centeredMoebius e : Matrix (Fin 2) (Fin 2) ℂ) = C.centeredCoord e :=
+  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
+
+/-- The point at the centred coordinate `w` is the image of `w` under the Möbius transformation
+`C.centeredMoebius e`. -/
+theorem snd_centeredPoint (e : (serreGraph C.data).E) (w : ℂ) :
+    (C.centeredPoint e w).2 = C.centeredMoebius e • (w : OnePoint ℂ) := by
+  rw [centeredPoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous, coe_centeredMoebius,
+    OnePoint.toHomogeneous_coe]
+
 /-- At a finite flag point `a`, the point at the centred coordinate `w` is `w + a`. -/
 theorem snd_centeredPoint_of_eq_coe {e : (serreGraph C.data).E} {a : ℂ}
     (ha : (flagPoint C.data e).2 = a) (w : ℂ) :
@@ -225,11 +253,21 @@ theorem continuous_mk_centeredPoint (e : (serreGraph C.data).E) :
     Continuous fun w : ℂ ↦ (Quotient.mk _ (C.centeredPoint e w) : GluedCurve C.data) := by
   refine continuous_quot_mk.comp (continuous_sigmaMk.comp ?_)
   refine continuous_iff_continuousAt.2 fun w ↦ ?_
-  have hw : C.centeredCoord e *ᵥ ![w, 1] ≠ 0 := fun h ↦ by
-    simpa using congrFun (Matrix.eq_zero_of_mulVec_eq_zero (C.det_centeredCoord_ne_zero e) h) 1
+  have hw : C.centeredCoord e *ᵥ ![w, 1] ≠ 0 :=
+    Matrix.mulVec_vecCons_one_ne_zero (C.det_centeredCoord_ne_zero e) w
   exact ContinuousAt.comp (g := OnePoint.ofHomogeneous)
     (f := fun w : ℂ ↦ C.centeredCoord e *ᵥ ![w, 1]) (OnePoint.continuousAt_ofHomogeneous hw)
     (by fun_prop)
+
+/-- **The point at a centred coordinate is smooth in the coordinate.** On the component of the
+branch `e`, the point `(C.centeredPoint e w).2` of the sphere `OnePoint ℂ` is `C^n` in `w`,
+for `ℂ` and the sphere regarded as real surfaces, also where it passes through `∞`. -/
+theorem contMDiff_centeredPoint_snd (e : (serreGraph C.data).E) {n : WithTop ℕ∞} :
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) n fun w ↦ (C.centeredPoint e w).2 := by
+  refine ((contMDiff_const_smul (Matrix.GeneralLinearGroup.mkOfDetNeZero _
+    (C.det_centeredCoord_ne_zero e))).comp OnePoint.contMDiff_coe_real).congr fun w ↦ ?_
+  simp [centeredPoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous,
+    OnePoint.toHomogeneous_coe]
 
 /-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
 homogeneous coordinates of the position of each special point `p`. Two special points of one
