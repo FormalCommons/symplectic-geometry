@@ -29,7 +29,11 @@ the children that already have a tree are merged with the limit of `a` by the me
 `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`
 (`AllChildren.lean`), whose data `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge` this file
 reads by their fields; a child without a tree is left out, as all the spheres of the fixed trees
-of its descendants are constant. The trees of the children are pseudoholomorphic for the structure
+of its descendants are constant. The merge step places every child it is given, since the points
+of the children of `a` on `a`, read through `g ν a`, lie in the open unit disc of the affine
+chart: the theorem here assumes this, as
+`Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
+provides it. The trees of the children are pseudoholomorphic for the structure
 at the limit point of the simplex of the child, which is that of `a`, since a component and each
 component below it are attached at the same point of the same cylinder
 (`Trajectory.SphereBubbleTreeLimit.b₀_eq_of_isAncestor`).
@@ -65,10 +69,12 @@ Where the levels of the merged tree of `a` come from needs one. Every level of t
 then the image of a level of the fixed tree of `a` or of one of its descendants, or a constant
 level of a tree of rescaled differences along a subsequence
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`), whose points are those of the
-children of a component `d` below `a` on `d`, read in the chart at `∞` of `d` or at one level
-of the fixed tree of `d`. The merge step at `a` refines a given subsequence, so the subsequence is
-threaded through the induction: at `a`, it is first refined for the children of `a` in turn, and
-then by the merge step at `a`, and in the end for all the components
+children of a component `d` below `a` on `d`, read at one level of the fixed tree of `d`; the
+statement also allows the source `none` of
+`SymplecticGeometry.Floer.BubbleLevelTree.IsMergedLevelPoint`, points read in the chart at `∞` of
+`d`, which the merge step does not use. The merge step at `a` refines a given subsequence, so the
+subsequence is threaded through the induction: at `a`, it is first refined for the children of `a`
+in turn, and then by the merge step at `a`, and in the end for all the components
 (`WellFounded.exists_strictMono_forall_of_forall_exists_comp`). This works since a constant level
 of a tree of rescaled differences stays one along a further subsequence
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). The levels of
@@ -746,7 +752,9 @@ function `δ₀` on the simplex with the following property. Let `x ν` be traje
 components form the forest `Fin k` with parent map `p`, through equivalences `f ν`; let `g ν a` be
 pseudoholomorphic Möbius maps sending `∞` to the node of `f ν a` toward its parent; and let `L a`
 be a limit of the components `f ν a` read through `g ν a`, for gaps `η a < δ₀ (L a).b₀`, that does
-not bubble at `∞`, such that the values of `f ν a` at that node tend to `(L a).w₀ ∞`. Then
+not bubble at `∞`, such that the point of every child of `f ν a` on `f ν a`, read through
+`g ν a`, lies in the open unit disc of the affine chart, and the values of `f ν a` at its node
+toward its parent tend to `(L a).w₀ ∞`. Then
 there are, for every component `d`, a tree `T d` of `L d` with spheres `u d`, with its trees at the
 bubbling points (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), and a strictly increasing `φ`, such
 that, for every component `a`, one of the following holds:
@@ -799,6 +807,8 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       ∀ ⦃δ : ℝ⦄ ⦃η : Fin k → ℝ⦄ (L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx)
         (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ (η a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a)),
       (∀ a, η a < δ₀ (L a).b₀) → (∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z) →
+      (∀ ν a b, p b = Option.some a → ∃ z : ℂ, ‖z‖ < 1 ∧
+        (g ν a).symm ((x ν).domain.flagPointToward (f ν a) (f ν b)) = z) →
       (∀ a, Tendsto (fun ν ↦ (x ν).sphereMap (f ν a).property (g ν a ∞)) atTop
         (𝓝 ((L a).w₀ ∞))) →
       ∃ (T : Fin k → BubbleLevelTree 0) (u : ∀ d, (T d).ι → OnePoint ℂ → M),
@@ -816,7 +826,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   obtain ⟨δ₀, hδ₀, H⟩ :=
     exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const σ
       (γx := γx) (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
+  refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hdisc hL ↦ ?_⟩
   have hpar {ν : ℕ} {a b : Fin k} (hab : p b = Option.some a) :
       (x ν).domain.parent (f ν b) = Option.some (f ν a) := by
     rw [hp, hab, Option.map_some]
@@ -842,12 +852,13 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       fun h ↦ b.property.2 h.1
   obtain ⟨φ, hφ, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
-    (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2) (fun ν ↦ (hg ν a).1)
+    (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2)
     (g' := fun b ν ↦ g ν b.val)
     (fun b ν ↦ (hg ν b.val).1)
     (v := fun b ↦ (L b.val).w₀ ∞) (fun b ↦ hL b.val) (L a) (hη a) (hL0 a)
     (y := fun b ν ↦ (g ν a).symm ((x ν).domain.flagPointToward (f ν a) (f ν b.val)))
     (fun b ↦ .of_forall fun ν ↦ (g ν a).apply_symm_apply _)
+    (fun b ↦ .of_forall fun ν ↦ hdisc ν a b.val b.property.1)
     (S := S) (V := V)
     (fun b ↦ hb₀ b.property.1 ▸ (hV b).toIsStablePseudoholomorphic) (hTu a) hΨ
   refine ⟨φ, hφ, ?_⟩
