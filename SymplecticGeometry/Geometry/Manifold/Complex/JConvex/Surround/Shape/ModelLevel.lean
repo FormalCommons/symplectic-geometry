@@ -51,7 +51,8 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   and `TauCeti.Analysis.Calculus.Morse.NormSq` then give: its only critical point is `0`
   (`SymplecticGeometry.criticalPoints_modelHandle`, from Tau Ceti's
   `TauCeti.criticalPoints_neg_norm_sq_add_norm_sq` through
-  `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`), it is nondegenerate
+  `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`), so every `c ≠ 0` is a regular value
+  (`SymplecticGeometry.isRegularValue_modelHandle`), it is nondegenerate
   (`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`), and its Morse index there
   is `k` (`SymplecticGeometry.manifoldMorseIndex_modelHandle`). Both survive composing on the
   left with `k₁ : ℝ → ℝ`, `C²` at `0`, and reading the function through a local diffeomorphism
@@ -550,6 +551,15 @@ theorem criticalPoints_modelHandle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rw [ContinuousLinearEquiv.coe_toDiffeomorph, criticalPoints_neg_norm_sq_add_norm_sq] at h
   rw [modelHandle_eq_comp ha hb, h]
   simp
+
+/-- For `0 < a` and `0 < b`, every nonzero `c` is a regular value of the model handle function
+`b t - a s` on `ℂᵏ × ℂᵐ`. -/
+theorem isRegularValue_modelHandle {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : c ≠ 0) :
+    IsRegularValue 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ) (modelHandle k m a b) c := by
+  rw [isRegularValue_iff_notMem_image_criticalPoints, criticalPoints_modelHandle ha hb,
+    Set.image_singleton, modelHandle_apply_zero, Set.mem_singleton_iff]
+  exact hc
 
 /-- The point `0` is a nondegenerate critical point of Tau Ceti's quadratic model
 `(u, v) ↦ -‖u‖² + ‖v‖²`, written at the image of `0` under the splitting. -/
