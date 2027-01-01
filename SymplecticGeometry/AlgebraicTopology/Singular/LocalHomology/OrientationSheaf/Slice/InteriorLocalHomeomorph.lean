@@ -71,11 +71,6 @@ variable (k : Type u) [CommRing k]
   {HZ' : Type*} [TopologicalSpace HZ'] {IZ' : ModelWithCorners ℝ EZ' HZ'}
   {Z' : Type u} [TopologicalSpace Z'] [T2Space Z'] [ChartedSpace HZ' Z']
 
-/-- Proves `I.interior M = I'.interior M` for two models of a manifold without boundary: both
-interiors are all of `M`. -/
-local macro "interior_tac" : tactic =>
-  `(tactic| exact ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
-
 /-- **The slice comparisons commute with comparison maps of orientation sheaves that are local
 homeomorphisms on the manifold interiors.** Let `f : Y → Z`, `f' : Y' → Z'` be continuous maps
 whose restrictions to the manifold interiors are local homeomorphisms, with
@@ -118,7 +113,7 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
           (orientationSheaf k Z IZ) ≫
         (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, EZ) IZ _ hf).hom ≫
         eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, EZ) 𝓘(ℝ, EY) hEY
-          (by interior_tac)))
+          ModelWithCorners.interior_eq_interior_of_boundaryless))
     (hθ' : letI := cY'
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (IY'.interior Y')))).map
           θ' ≫
@@ -131,7 +126,7 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
           (orientationSheaf k Z' IZ') ≫
         (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, EZ') IZ' _ hf').hom ≫
         eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, EZ') 𝓘(ℝ, EY') hEY'
-          (by interior_tac)))
+          ModelWithCorners.interior_eq_interior_of_boundaryless))
     {ν : Z → F} {C : Set Z} (hN' : IsNormalCoordinate IZ IZ' ν C)
     (hN : IsNormalCoordinate IY IY' (ν ∘ f) (f ⁻¹' C))
     (ψC : C(C, Z')) (hψC : IsLocalHomeomorph ψC) (ψ : C(f ⁻¹' C, Y')) (hψ : IsLocalHomeomorph ψ)
@@ -253,10 +248,12 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   let := hνJ.chartedSpace
   let := hν'.chartedSpace
   rw [pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph k
-    𝓘(ℝ, EZ') 𝓘(ℝ, EY') IZ' IY' hEY' (by interior_tac) φC φJ φ' hφJ hφ' (by ext; rfl)]
+    𝓘(ℝ, EZ') 𝓘(ℝ, EY') IZ' IY' hEY' ModelWithCorners.interior_eq_interior_of_boundaryless φC φJ φ'
+    hφJ hφ' (by ext; rfl)]
   -- on the left, the comparison of the two charted structures of `Y°` is the identity, up to the
   -- equality of their orientation sheaves
-  rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ (by interior_tac)]
+  rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _
+    ModelWithCorners.interior_eq_interior_of_boundaryless]
   -- on the left, move the equality of the two orientation sheaves of `Y°` forward, past the
   -- identifications of iterated pullbacks, where it meets its inverse and cancels
   rw [Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (sheafCompose _ 𝕆ᵥ[k] F) _ (eqToHom _),
@@ -273,7 +270,9 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   -- structures of `Y'°`, past the comparison along `ψ°`
   let := cY'
   rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
-    𝓘(ℝ, EZ') 𝓘(ℝ, EY') 𝓘(ℝ, EZ') 𝓘(ℝ, EY') hEY' (by interior_tac) (by interior_tac)]
+    𝓘(ℝ, EZ') 𝓘(ℝ, EY') 𝓘(ℝ, EZ') 𝓘(ℝ, EY') hEY'
+    ModelWithCorners.interior_eq_interior_of_boundaryless
+    ModelWithCorners.interior_eq_interior_of_boundaryless]
   -- on the right, the identifications of iterated pullbacks between the comparison along `ψ_C`
   -- and the one along `f' ∘ j'` are the identification around the square
   -- `ψ_C ∘ ι ∘ j = f' ∘ j' ∘ ψ°`
@@ -340,7 +339,7 @@ theorem sliceOrientationSheafIso_comm_of_homeomorph
           (f.isLocalHomeomorph.comp
             (IY.isOpenEmbedding_subtypeVal_interior Y).isLocalHomeomorph)).hom ≫
         eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, EZ) 𝓘(ℝ, EY) hEY
-          (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)))
+          ModelWithCorners.interior_eq_interior_of_boundaryless))
     (hθ' : letI := cY'
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (IY'.interior Y')))).map
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom f'.toContinuousMap)).map
@@ -359,7 +358,7 @@ theorem sliceOrientationSheafIso_comm_of_homeomorph
           (f'.isLocalHomeomorph.comp
             (IY'.isOpenEmbedding_subtypeVal_interior Y').isLocalHomeomorph)).hom ≫
         eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, EZ') 𝓘(ℝ, EY') hEY'
-          (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)))
+          ModelWithCorners.interior_eq_interior_of_boundaryless))
     {ν : Z → F} {C : Set Z} (hN' : IsNormalCoordinate IZ IZ' ν C)
     {ν' : Y → F} (hν' : ν' = ν ∘ f) {D : Set Y} (hD : D = f.toContinuousMap ⁻¹' C)
     (hN : IsNormalCoordinate IY IY' ν' D)
