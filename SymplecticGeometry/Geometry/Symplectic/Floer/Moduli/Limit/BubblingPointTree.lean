@@ -103,7 +103,9 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   sum over the spheres of the tree of the bubbling point plus its sums over the trees of the
   components; along a subsequence, each of its levels is a level of the tree of the bubbling
   point, a level of the tree of a component, or a constant level of a tree of rescaled differences
-  of the points of the components at a level or in a neck of the tree of the bubbling point.
+  of the points of the components at a level or in a neck of the tree of the bubbling point; each
+  such tree is indexed by every component with a tree whose points tend, along some further
+  subsequence, to the place of that level or neck.
 * `Trajectory.exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`:
   the same tree, with the last claim stated for each level on its own: a level of the tree of the
   bubbling point with its sphere, a level of the tree of a component, or a level that
@@ -337,6 +339,33 @@ theorem HasNeckCentre.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
   · have h' := hasNeckCentre_inr_iff.1 h
     rw [compStrictMono_s'] at h'
     exact ⟨_, h', hL n rfl⟩
+
+/-- A step of `Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`: let the
+points `Y l` whose readings at the root of `T` diverge along `φ ∘ ψ`, for some strictly increasing
+`ψ`, be in `r`, and let those whose readings along `φ ∘ ψ` at the parent `p` of a level `o` tend
+to `T.w o` and at `o` diverge be in `t`, with `n' a = o`. Then a point `Y l` whose readings
+along `φ ∘ ψ` at the parent of `o`, or `Y l` itself when `o` is the root, tend to `T.w o`, and
+whose readings at `o` diverge, is indexed by some `a` of `t ⊕ r` placed above `o`. -/
+private theorem exists_sum_elim_eq_of_tendsto {r : Set κ} {t : Set {l // l ∉ r}} {n' : t → T.ι}
+    {Y : κ → ℕ → ℝ × ℝ} {φ : ℕ → ℕ}
+    (hroot : ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l,
+      Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ (ψ ν)) (Y l (φ (ψ ν)))‖) atTop atTop → l ∈ r)
+    (hneck : ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o p : T.ι), T.parent o = Option.some p →
+      Tendsto (fun ν ↦ T.levelCoord p (φ (ψ ν)) (Y l (φ (ψ ν)))) atTop (𝓝 (T.w o)) →
+      Tendsto (fun ν ↦ ‖T.levelCoord o (φ (ψ ν)) (Y l (φ (ψ ν)))‖) atTop atTop →
+      ∃ (hl : l ∉ r) (ht : ⟨l, hl⟩ ∈ t), n' ⟨_, ht⟩ = o)
+    {ψ : ℕ → ℕ} (hψ : StrictMono ψ) {l : κ} {o : T.ι}
+    (hp : Tendsto (fun ν ↦ (T.parent o).elim (Y l (φ (ψ ν))) fun j ↦
+      T.levelCoord j (φ (ψ ν)) (Y l (φ (ψ ν)))) atTop (𝓝 (T.w o)))
+    (hd : Tendsto (fun ν ↦ ‖T.levelCoord o (φ (ψ ν)) (Y l (φ (ψ ν)))‖) atTop atTop) :
+    ∃ a : t ⊕ r, Sum.elim (fun a ↦ a.val.val) (fun a ↦ a.val) a = l ∧
+      Sum.elim n' (fun _ ↦ T.root) a = o := by
+  rcases hpo : T.parent o with _ | p
+  · obtain rfl := (T.parent_eq_none_iff _).1 hpo
+    exact ⟨.inr ⟨l, hroot ψ hψ l hd⟩, rfl, rfl⟩
+  · rw [hpo] at hp
+    obtain ⟨hl, ht, rfl⟩ := hneck ψ hψ l o p hpo hp hd
+    exact ⟨.inl ⟨⟨l, hl⟩, ht⟩, rfl, rfl⟩
 
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
@@ -572,6 +601,28 @@ private theorem exists_addRootEmb_eq_forall_eq {w w₁ : ℝ × ℝ} {T : Bubble
   obtain ⟨⟨b, hb, -⟩⟩ := hk
   exact ⟨j b, hb, fun b' ↦ (T.addRootEmb w₁).injective (b'.property.1.trans hb.symm)⟩
 
+-- The setting of the two theorems below: shifted cylinder maps that converge off a finite set.
+variable
+  (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+  {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
+  {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)}
+  {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
+  {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
+  (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
+  (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
+  (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
+    (univ ×ˢ Ico 0 1))
+  (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+      ω.floerEnergyDensity (fun _ _ ↦ 0)
+        (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
+        (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
+    (𝓝 (m z + ∫ y in ball z ε \ {z},
+      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
+  (hv : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
+    Tendsto (fun k ↦ (x k).cylinderMap (i k) (c k + y.1, y.2)) atTop (𝓝 (v y)))
+include he he_inj hℓ hZ hvper hvint hm hv
+
 /-- **The tree of a bubbling point of the limit cylinder, with the trees of the root components
 that fall at it.** Take the setting of
 `exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot`: shifted cylinder maps
@@ -620,34 +671,21 @@ along every further subsequence (`BubbleLevelTree.IsRescalingTree.comp_strictMon
   `e₁ k b` (`BubbleLevelTree.IsPlacedConstLevelsMap`), with the constant sphere at the value of
   `T.sphere (j₁ k)` at `w₁ k`, where `w₁ k` is not a bubbling point of `j₁ k`
   (`w₁ k ∉ T.Z (j₁ k)`), since it is the limit of level data on `j₁ k`
-  (`BubbleLevelTree.IsLevelData.w_ne`);
+  (`BubbleLevelTree.IsLevelData.w_ne`); the indices `l₁ k b` run over all the components `l`
+  with `P l` whose readings at `j₁ k` tend to `w₁ k` along `φ ∘ ψ` for some strictly
+  increasing `ψ`;
 * for each `k` of `K₂`, the non-leaf levels of a tree `P₂ k`, pinned at `T.w (n₂ k)`, of rescaled
   differences of the centre `T.s' (n₂ k) ν` of a level `n₂ k` of `T` and of the points
   `y l (χ ν)` of the components `l = l₂ k b`, read at the parent of `n₂ k` or, if `n₂ k` is the
   root of `T`, on the cylinder itself, go in by `ι₂ k` in the same way, the levels `ρ₂ k x` taking
   the places of the leaves, with the constant sphere at the value of `T.sphere (n₂ k)` at `∞`; the
   readings `T.levelCoord (n₂ k) ν (y l (χ ν))` at `n₂ k` of the points of these components tend
-  to `∞` along `φ`;
+  to `∞` along `φ`; and the indices `l₂ k b` run over all the components `l` with `P l` whose
+  points, read at the parent of `n₂ k` or on the cylinder when `n₂ k` is the root, tend to
+  `T.w (n₂ k)` along `φ ∘ ψ` for some strictly increasing `ψ`, and whose readings at `n₂ k`
+  tend to `∞` in norm along `φ ∘ ψ`;
 * every level is in the image of `ιT`, of some `ιS l`, of some `ι₁ k` or of some `ι₂ k`. -/
-theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-    {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
-    {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)}
-    {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
-    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
-    (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
-    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
-    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
-      (univ ×ˢ Ico 0 1))
-    (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0)
-          (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
-          (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
-      (𝓝 (m z + ∫ y in ball z ε \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
-    (hv : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
-      Tendsto (fun k ↦ (x k).cylinderMap (i k) (c k + y.1, y.2)) atTop (𝓝 (v y))) :
+theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none :
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, η < η₁ → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z →
       ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
           (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
@@ -700,6 +738,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
               (w₁ k) φ (e₁ k) (c₁ k) (ε₁ k) ∧
             ∃ B, R.IsPlacedConstLevelsMap U (P₁ k) (e₁ k) B
               (T.sphere (j₁ k) (equivRealProdCLM.symm (w₁ k) : ℂ)) (ρ₁ k) (ι₁ k)) ∧
+          (∀ k (ψ : ℕ → ℕ), StrictMono ψ → ∀ l, P l →
+            Tendsto (fun ν ↦ T.levelCoord (j₁ k) (φ (ψ ν)) (y l (χ (φ (ψ ν))))) atTop
+              (𝓝 (w₁ k)) →
+            ∃ b, l₁ k b = l) ∧
           (∀ k, w₂ k = T.w (n₂ k)) ∧
           (∀ k, (P₂ k).IsRescalingTree (fun x ν ↦ x.elim (T.s' (n₂ k) ν) fun b ↦
                 (T.parent (n₂ k)).elim (y (l₂ k b) (χ ν)) fun j ↦
@@ -709,6 +751,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
               (ι₂ k)) ∧
           (∀ k b, Tendsto (fun ν ↦ ‖T.levelCoord (n₂ k) (φ ν) (y (l₂ k b) (χ (φ ν)))‖) atTop
             atTop) ∧
+          (∀ k (ψ : ℕ → ℕ), StrictMono ψ → ∀ l, P l →
+            Tendsto (fun ν ↦ (T.parent (n₂ k)).elim (y l (χ (φ (ψ ν)))) fun j ↦
+              T.levelCoord j (φ (ψ ν)) (y l (χ (φ (ψ ν))))) atTop (𝓝 (T.w (n₂ k))) →
+            Tendsto (fun ν ↦ ‖T.levelCoord (n₂ k) (φ (ψ ν)) (y l (χ (φ (ψ ν))))‖) atTop atTop →
+            ∃ b, l₂ k b = l) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨ (∃ k x, ι₁ k x = X) ∨
             ∃ k x, ι₂ k x = X := by
   classical
@@ -719,8 +766,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     α W P S V hS hS0 ↦ ?_⟩
   -- The components, given for every `k`, are taken along `χ`.
   have H' := (H hη hχ hz T hT.isBalanced hT.isAttached).2
-  obtain ⟨φ₁, hφ₁, r, -, -, s, t, hdisj, hst, ⟨j, q', hj, -⟩, n', m', p', hp', hpar', hval,
-      hneck, hdiv, -⟩ :=
+  obtain ⟨φ₁, hφ₁, r, -, hroot, s, t, hdisj, hst, ⟨j, q', hj, hlev⟩, n', m', p', hp', hpar',
+      hval, hneck, hdiv, hnsort⟩ :=
     H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
       (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
       (fun l ↦ (hy l).comp_strictMono hχ) (fun l ↦ (hq l).comp hχ.tendsto_atTop)
@@ -783,6 +830,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   choose j₁ hj₁ hj₁' using fun k : {k : (T.addRoot z).ι × (ℝ × ℝ) // 1 < Nat.card
       {b : {b : ↑s // P b.val.val} // T.addRootEmb z (j b.val) = k.1 ∧ q' b.val = k.2}} ↦
     exists_addRootEmb_eq_forall_eq _ (Nat.card_pos_iff.1 k.prop.le).1
+  -- The limit `k.val.2` of a cluster of level data is not a bubbling point of its level.
+  have hw₁Z : ∀ k, (Subtype.val k).2 ∉ T.Z (j₁ k) := fun k hk ↦
+    (Nat.card_pos_iff.1 k.prop.le).1.elim fun b ↦ (T.surjOn_w (j₁ k) hk).elim
+      fun j' ⟨hj', hw⟩ ↦ hl.w_ne_of_addRoot (by rw [hj₁' k b]) hj' (hw.trans b.property.2.symm)
   -- The levels of `T` above which the neck data sit, and the parents of those of `t`.
   let n₂ (a : ↑t ⊕ ↑r) : T.ι := Sum.elim n' (fun _ ↦ T.root) a
   have hn₂ (a : ↑t ⊕ ↑r) : Sum.elim (fun a ↦ T.addRootEmb z (n' a))
@@ -803,16 +854,19 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     _, j₁, _, _, fun k b ↦ b.val.val.val.val, Pc, eP, fun k i ν ↦ cP k i (invFun φ₁ ν),
     fun k i ν ↦ εP k i (invFun φ₁ ν), ιP, ρP, _, fun a ↦ n₂ a.val, wn, _,
     fun k a ↦ ιn a.val.val, Rn, en, fun k i ν ↦ cn k i (invFun φ₁ ν),
-    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, ρn, fun j₀ ↦ ?_, hιS', fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩,
-    fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩, fun k b ↦ ?_, fun X ↦ ?_⟩
+    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, ρn, fun j₀ ↦ ?_, hιS', hw₁Z, fun k ↦ ⟨?_, ?_⟩,
+    fun k ψ hψ l hl hld ↦ ?_, fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩, fun k b ↦ ?_,
+    fun k ψ hψ l hl hlp hld ↦ ?_, fun X ↦ ?_⟩
   · rw [hsum.sum_energy, ← T.eq_sum_energy]
   · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
-  · exact fun hk ↦ (Nat.card_pos_iff.1 k.prop.le).1.elim fun b ↦ (T.surjOn_w (j₁ k) hk).elim
-      fun j' ⟨hj', hw⟩ ↦ hl.w_ne_of_addRoot (by rw [hj₁' k b]) hj' (hw.trans b.property.2.symm)
   · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
     convert hP k using 2 with b ν
     rw [hj₁' k b]
   · exact ⟨_, by simpa only [← hj₁ k, BubbleLevelTree.addRootSphere_addRootEmb] using hPc k⟩
+  · -- A component with a tree whose readings at `j₁ k` tend to `w₁ k` is one of the level data
+    -- of the cluster of `k`.
+    obtain ⟨hl', hs, hjo, hqw⟩ := hlev (φ₂ ∘ ψ) (hφ₂.comp hψ) l (j₁ k) _ (hw₁Z k) hld
+    exact ⟨⟨⟨⟨⟨l, hl'⟩, hs⟩, hl⟩, (congrArg (T.addRootEmb z) hjo).trans (hj₁ k), hqw⟩, rfl⟩
   · rw [hwn, hn₂, BubbleLevelTree.addRoot_w_addRootEmb]
   · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
     have h := hRn k
@@ -833,6 +887,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (T.addRootEmb z).injective (by rw [← hn₂, ← hn₂]; exact b.property)
     simp only [← h]
     exact (hdiv b.val.val).comp hφ₂.tendsto_atTop
+  · -- A component with a tree in the neck above `n₂ k` is one of the neck data of `k`: in `r`
+    -- when `n₂ k` is the root of `T`, in `t` otherwise.
+    obtain ⟨a, rfl, ha⟩ := T.exists_sum_elim_eq_of_tendsto (Y := fun l k ↦ y l (χ k))
+      (o := n₂ k.val) hroot hnsort (hφ₂.comp hψ) hlp hld
+    exact ⟨⟨⟨a, hl⟩, (hn₂ _).trans ((congrArg (T.addRootEmb z) ha).trans (hn₂ _).symm)⟩, rfl⟩
   · rcases hcov X with ⟨a, rfl⟩ | ⟨b, j₀, rfl⟩ | ⟨a, j₀, rfl⟩ | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
     · obtain h | ⟨j₀, hj₀⟩ := BubbleLevelTree.eq_root_or_exists_addRootEmb_eq _ z a.val
       · exact (hrD (h ▸ a.property)).elim
@@ -873,25 +932,7 @@ A level of the third kind stays one along every further subsequence of `φ`
 (`BubbleLevelTree.IsConstRescaledLevelWithPoints.comp_strictMono`), and its points in a neck
 keep the divergence along it
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.comp_tendsto`). -/
-theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
-    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-    {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
-    {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)}
-    {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
-    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
-    (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
-    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
-    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
-      (univ ×ˢ Ico 0 1))
-    (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0)
-          (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
-          (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
-      (𝓝 (m z + ∫ y in ball z ε \ {z},
-        ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
-    (hv : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
-      Tendsto (fun k ↦ (x k).cylinderMap (i k) (c k + y.1, y.2)) atTop (𝓝 (v y))) :
+theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none :
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, η < η₁ → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z →
       ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
           (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
@@ -939,7 +980,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
     α W P S V hS hS0 ↦ ?_⟩
   obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, _, n₂, _,
-      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, hw₁, h₁, hw₂, h₂, hdiv, hcov⟩ :=
+      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, hw₁, h₁, -, hw₂, h₂, hdiv, -, hcov⟩ :=
     H hη hχ hz T hT ha hpar hidx hy hq L hS hS0
   refine ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
   rcases hcov X with h | h | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
