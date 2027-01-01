@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 import SymplecticGeometry.Analysis.ODE.Linear
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
@@ -180,11 +181,8 @@ omit [IsManifold I 2 M] in
 /-- On a manifold modelled on a zero-dimensional space, every vector field is a Liouville field of
 every two-form, since both `L_X σ` and `σ` are two-forms on zero tangent spaces. -/
 theorem isLiouvilleVectorField_of_subsingleton [Subsingleton E] (σ : RoughForm I M ℝ 2)
-    (X : (x : M) → TangentSpace I x) : IsLiouvilleVectorField σ X := by
-  refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
-  ext v
-  exact ((mlieDerivForm X σ x).map_coord_zero 0 (Subsingleton.elim (α := E) _ 0)).trans
-    ((σ x).map_coord_zero 0 (Subsingleton.elim (α := E) _ 0)).symm
+    (X : (x : M) → TangentSpace I x) : IsLiouvilleVectorField σ X :=
+  isLiouvilleVectorField_iff.2 (Subsingleton.elim _ _)
 
 omit [IsManifold I 2 M] in
 open scoped Topology in
