@@ -520,6 +520,211 @@ theorem whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone {a : ℕ}
     simp
   exact key _ _ hP _ _ huv _ _ _ _
 
+/-- **The invariant twisted `H⁰` of the relative cone of the slice as the virtual orientation
+sheaf, in positive dimension.** Let `I ⊆ J ⊆ B`, `W = V_I ⊓ V_J` and `a = d + dim E_I` with
+`halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. The K-presheaf on `W` of the `Γ_J`-invariants
+`(H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨)^(Γ_J)`, the pullback to `W` along the inclusion of
+the limit of `regLocusSliceTwistedRelativeConeHomology`, is isomorphic to the K-presheaf of the
+restriction to `W` of the virtual orientation sheaf `virtualOrientationSheaf 𝒜 k`.
+
+It is `CategoryTheory.Functor.limTensorDualIsoFixedSubfunctor`, then the identification
+`regLocusSliceRelativeConeHomology_ihom_eq` of the fixed elements, then the inverse of
+`regZeroSetOverlapSliceRelativeConeInvariantKIso`. On sections it is described by
+`regLocusSliceTwistedRelativeConeHomologyLimIso_hom_app_apply`. -/
+noncomputable def regLocusSliceTwistedRelativeConeHomologyLimIso {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    (KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).subtypeVal)).obj
+        (𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a ⋙ lim) ≅
+      Presheaf.toKPresheaf ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).sheafRestrict.obj (𝒜.virtualOrientationSheaf k)).obj :=
+  letI := 𝒜.regLocusChartedSpace J
+  letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+  letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice hIJ)
+  haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+    (𝒜.regLocusSlice hIJ)
+  ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).subtypeVal)).obj
+      (𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a)).limTensorDualIsoFixedSubfunctor
+        (σ := ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+          (Finset.restrict₂MonoidHom Γ hIJ)) (e := Iso.refl _)
+        (Representation.dualOrientationLine_map_mapHom_comm k _ _) ≪≫
+    Functor.fixedSubfunctorIso
+      (eqToIso (𝒜.regLocusSliceRelativeConeHomology_ihom_eq k hIJ hJB ha hf))
+      (𝒜.whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone k hIJ hJB ha hf) ≪≫
+    (𝒜.regZeroSetOverlapSliceRelativeConeInvariantKIso k hIJ hf).symm
+
+theorem regLocusSliceTwistedRelativeConeHomologyLimIso_def {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regLocusSliceTwistedRelativeConeHomologyLimIso k hIJ hJB ha hf =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+      letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+        (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+        (𝒜.regLocusSlice hIJ)
+      haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+        (𝒜.regLocusSlice hIJ)
+      ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+            Opens (TopCat.of X)).subtypeVal)).obj
+          (𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a)).limTensorDualIsoFixedSubfunctor
+            (σ := ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+              (Finset.restrict₂MonoidHom Γ hIJ)) (e := Iso.refl _)
+            (Representation.dualOrientationLine_map_mapHom_comm k _ _) ≪≫
+        Functor.fixedSubfunctorIso
+          (eqToIso (𝒜.regLocusSliceRelativeConeHomology_ihom_eq k hIJ hJB ha hf))
+          (𝒜.whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone k hIJ hJB ha hf) ≪≫
+        (𝒜.regZeroSetOverlapSliceRelativeConeInvariantKIso k hIJ hf).symm :=
+  (rfl)
+
+/-- **`regLocusSliceTwistedRelativeConeHomologyLimIso` on sections.** An invariant `x`, with image
+`∑ mᵢ ⊗ λᵢ` in `H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨`, goes to the section over `K` whose
+image under `regZeroSetOverlapSliceRelativeConeInvariantKIso` is the homomorphism
+`v ↦ ∑ λᵢ(v) • mᵢ` from `o_I` (Mathlib's `dualTensorHom`), read through
+`regLocusSliceRelativeConeHomology_ihom_eq`. Together with
+`coe_regZeroSetOverlapSliceRelativeConeInvariantKIso_hom_app_kGerm_apply`, this computes the
+isomorphism on germs of sections. -/
+theorem regLocusSliceTwistedRelativeConeHomologyLimIso_hom_app_apply
+    {a : ℕ} (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
+    (K : (Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X)))))ᵒᵖ)
+    (x : ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).subtypeVal)).obj
+        (𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a ⋙ lim)).obj K) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice hIJ)
+    haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (𝒜.regLocusSlice hIJ)
+    ((𝒜.regZeroSetOverlapSliceRelativeConeInvariantKIso k hIJ hf).hom.app K
+        ((𝒜.regLocusSliceTwistedRelativeConeHomologyLimIso k hIJ hJB ha hf).hom.app K x)).val =
+      (eqToHom (Functor.congr_obj
+          (𝒜.regLocusSliceRelativeConeHomology_ihom_eq k hIJ hJB ha hf) K)).hom
+        (ModuleCat.ofHom (dualTensorHom k (k ⊗[ℤ] orientationModule ((α : I) → E α)) _
+          (TensorProduct.comm _ _ _ (limit.π (((KPresheaf.pullback (TopCat.ofHom
+            (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).subtypeVal)).obj
+              (𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a)).obj K)
+                (SingleObj.star _) x)))) := by
+  rw [regLocusSliceTwistedRelativeConeHomologyLimIso_def, Iso.trans_hom, Iso.trans_hom,
+    Iso.symm_hom, NatTrans.comp_app, NatTrans.comp_app]
+  -- `rw` cannot rewrite inside the composite: abstracting it gives an ill-typed motive, since the
+  -- twist hypothesis types `Iso.refl _` only up to unfolding `partialVirtualCoefficients`.
+  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, Iso.inv_hom_id_app_apply,
+    Functor.coe_fixedSubfunctorIso_hom_app_apply]
+  rw [eqToIso.hom, eqToHom_app]
+  congr 1
+  refine ModuleCat.hom_ext ?_
+  erw [Functor.limTensorDualIsoFixedSubfunctor_hom_app_apply, Iso.refl_hom, ModuleCat.hom_id,
+    LinearMap.lTensor_id]
+  -- The sides differ only by `LinearMap.id_apply` at the same ill-typed position.
+  rfl
+
+/-- **The invariant twisted `H⁰` of the relative cone of the slice as the virtual orientation
+sheaf, in every degree.** Let `I ⊆ J ⊆ B`, `W = V_I ⊓ V_J` and `a = d + dim E_I` a natural
+number. The K-presheaf on `W` of the `Γ_J`-invariants
+`(H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨)^(Γ_J)`, the pullback to `W` along the inclusion of
+the limit of `regLocusSliceTwistedRelativeConeHomology`, is isomorphic to the K-presheaf of the
+restriction to `W` of `virtualOrientationSheaf 𝒜 k`.
+
+Since `regLocusDim I = a`, the cases `a = 0` and `a > 0` are those where
+`halfSpaceFunctionalOrZero (regLocusDim I)` vanishes or not. For `a = 0` the isomorphism is
+`regLocusSliceTwistedRelativeConeHomologyZeroLimIso`
+(`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_zero`), and for `a > 0` it is
+`regLocusSliceTwistedRelativeConeHomologyLimIso`
+(`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_eq`). On sections it is described
+by `regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_zero_hom_app_apply` and
+`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_hom_app_apply`. -/
+noncomputable def regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) :
+    (KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).subtypeVal)).obj
+        (𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a ⋙ lim) ≅
+      Presheaf.toKPresheaf ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).sheafRestrict.obj (𝒜.virtualOrientationSheaf k)).obj :=
+  match a, ha with
+  | 0, ha => 𝒜.regLocusSliceTwistedRelativeConeHomologyZeroLimIso k hIJ hJB
+    (𝒜.regLocusDim_eq_of_natCast_eq ha)
+  | a + 1, ha => 𝒜.regLocusSliceTwistedRelativeConeHomologyLimIso k hIJ hJB ha (by
+      rw [𝒜.regLocusDim_eq_of_natCast_eq ha]
+      exact halfSpaceFunctionalOrZero_succ_ne_zero a)
+
+/-- In degree `0`, `regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso` is
+`regLocusSliceTwistedRelativeConeHomologyZeroLimIso`. -/
+theorem regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_zero
+    (ha : ((0 : ℕ) : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) (h0 : 𝒜.regLocusDim I = 0) :
+    𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha =
+      𝒜.regLocusSliceTwistedRelativeConeHomologyZeroLimIso k hIJ hJB h0 :=
+  (rfl)
+
+/-- When `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, that is in positive degree,
+`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso` is
+`regLocusSliceTwistedRelativeConeHomologyLimIso`. -/
+theorem regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_eq {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha =
+      𝒜.regLocusSliceTwistedRelativeConeHomologyLimIso k hIJ hJB ha hf := by
+  cases a with
+  | zero =>
+    rw [𝒜.regLocusDim_eq_of_natCast_eq ha, halfSpaceFunctionalOrZero_zero] at hf
+    exact absurd rfl hf
+  | succ a => rfl
+
+/-- **`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso` on sections, in positive
+degree.** For `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, an invariant `x`, with image
+`∑ mᵢ ⊗ λᵢ` in `H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨`, goes to the section over `K` whose
+image under `regZeroSetOverlapSliceRelativeConeInvariantKIso` is `v ↦ ∑ λᵢ(v) • mᵢ`, read through
+`regLocusSliceRelativeConeHomology_ihom_eq`. -/
+theorem regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_hom_app_apply {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
+    (K : (Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X)))))ᵒᵖ)
+    (x : ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).subtypeVal)).obj
+        (𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a ⋙ lim)).obj K) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice hIJ)
+    haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (𝒜.regLocusSlice hIJ)
+    ((𝒜.regZeroSetOverlapSliceRelativeConeInvariantKIso k hIJ hf).hom.app K
+        ((𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha).hom.app K
+          x)).val =
+      (eqToHom (Functor.congr_obj
+          (𝒜.regLocusSliceRelativeConeHomology_ihom_eq k hIJ hJB ha hf) K)).hom
+        (ModuleCat.ofHom (dualTensorHom k (k ⊗[ℤ] orientationModule ((α : I) → E α)) _
+          (TensorProduct.comm _ _ _ (limit.π (((KPresheaf.pullback (TopCat.ofHom
+            (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).subtypeVal)).obj
+              (𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a)).obj K)
+                (SingleObj.star _) x)))) := by
+  rw [regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_eq _ _ _ _ _ hf]
+  exact 𝒜.regLocusSliceTwistedRelativeConeHomologyLimIso_hom_app_apply k hIJ hJB ha hf K x
+
+/-- **`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso` on sections, in degree
+`0`.** It is `regLocusSliceTwistedRelativeConeHomologyZeroLimIso`, which
+`regLocusSliceTwistedRelativeConeHomologyZeroLimIso_hom_app_apply` describes. -/
+theorem regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_zero_hom_app_apply
+    (ha : ((0 : ℕ) : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) (h0 : 𝒜.regLocusDim I = 0)
+    (K : (Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X)))))ᵒᵖ)
+    (x : ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).subtypeVal)).obj
+        (𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB 0 ⋙ lim)).obj K) :
+    (𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha).hom.app K x =
+      (Presheaf.toKPresheafFunctor.map ((sheafToPresheaf _ _).map
+        ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.map
+          (𝒜.virtualOrientationRelBoundaryι k)))).app K
+        ((𝒜.regLocusSliceTwistedLocalHomologyZeroLimIso k hIJ hJB h0).hom.app K
+          (lim.map ((𝒜.regLocusSliceTwistedRelativeConeLocalHomologyIso k hIJ hJB h0).hom.app
+            (op (K.unop.map Subtype.val continuous_subtypeVal))) x)) :=
+  𝒜.regLocusSliceTwistedRelativeConeHomologyZeroLimIso_hom_app_apply k hIJ hJB h0 K x
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
