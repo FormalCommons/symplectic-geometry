@@ -256,8 +256,9 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
           mul_le_mul_of_nonneg_right (le_abs_self C₁) (by positivity)
       _ ≤ |C₁| * (K + 1) * (η + ((d : ℝ) + 1) / 2 ^ d) :=
           (mul_le_mul_of_nonneg_left hY (abs_nonneg C₁)).trans_eq (mul_assoc _ _ _).symm
-  exact (Real.lt_div_mul_pow_of_mul_pow_mul_lt (e := d') (N := d + 1) hC₂ (by positivity)
-    (by simp [d']) (by positivity) hE hlt).not_ge (hfar.trans hdist)
+  have hd' : (d' : ℝ) = ((D₀ : ℝ) + 1) * ((d : ℝ) + 1) := by simp [d']
+  exact (Real.lt_div_mul_pow_of_mul_pow_mul_lt hC₂ (by positivity) hd'.le (by positivity) hE
+    (by rw [mul_pow]; convert hlt using 1; ring)).not_ge (hfar.trans hdist)
 
 end SymplecticGeometry
 

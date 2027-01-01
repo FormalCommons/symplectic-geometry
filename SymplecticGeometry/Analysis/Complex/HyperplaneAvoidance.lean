@@ -171,8 +171,9 @@ theorem exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le (i₀ : σ) {R
     rw [abs_of_nonneg hB]
     nlinarith [mul_nonneg hK hu, mul_nonneg hB hu, mul_nonneg hB hv, mul_nonneg hK hv,
       mul_nonneg (mul_nonneg hK hB) hu]
-  have hmain := Real.lt_div_mul_pow_of_mul_pow_mul_lt (M := 1) (N := d + 1) hC₂ (Nat.cast_pos.2 hd1)
-    (by linarith) (by positivity) hE (by rw [one_pow, mul_one, ← mul_assoc]; exact hlt)
+  have hmain := Real.lt_div_mul_pow_of_mul_pow_mul_lt hC₂ (Nat.cast_pos.2 hd1)
+    (le_add_of_nonneg_right zero_le_one) (by positivity) hE
+    (by rw [Nat.succ_eq_add_one] at hlt; convert hlt using 1; ring_nf)
   have hne : (F '' (closedBall 0 1 ∩ {z | (z i₀).re = 0})).Nonempty :=
     ⟨F 0, 0, ⟨mem_closedBall_self zero_le_one, by simp⟩, rfl⟩
   refine lt_of_lt_of_le (b := δ / (C₂ * d ^ a) - τ) (by rw [hτ]; linarith) ?_
