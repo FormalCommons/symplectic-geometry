@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # A class of the boundary with a given connecting image and a given local image
@@ -42,14 +43,8 @@ The first of these is the hypothesis on `β` of
 * `TauCeti.TopTriple.isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion`: the map
   `H_n(bF, B') ⟶ H_n(P, Q)` of the pairs of subsets of `F` and `bF` is an isomorphism when the
   map of the corresponding pairs of subsets of `X` is one.
-* `TauCeti.TopTriple.isIso_localHomologyMap_codRestrict_inclusion`: the inclusion `bF → P`
-  induces an isomorphism of local homology at a point near which `P` lies in `bF`.
 * `TauCeti.TopTriple.exists_singularHomologyMap_ofSubsetInnerPairMap_eq_singularHomologyδOfSubset`:
   the class `β` near a corner point.
-
-Along the way, `ContinuousMap.preimage_codRestrict_singleton` says that corestricting a continuous
-map does not change which points it sends to the image of a given point, the form in which the
-local homology maps above take that hypothesis.
 
 ## References
 
@@ -62,17 +57,6 @@ public section
 open CategoryTheory Limits Set Topology
 
 universe u
-
-namespace ContinuousMap
-
-/-- The corestriction of `f` to `s` takes a point `y` to the image of `x` exactly when
-`f y = f x`. -/
-theorem preimage_codRestrict_singleton {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
-    (f : C(α, β)) (s : Set β) (h : ∀ x, f x ∈ s) (x : α) :
-    f.codRestrict s h ⁻¹' {f.codRestrict s h x} = f ⁻¹' {f x} :=
-  Set.ext fun y ↦ by simp [codRestrict_apply, Subtype.ext_iff]
-
-end ContinuousMap
 
 namespace TauCeti.TopTriple
 
@@ -138,29 +122,22 @@ theorem isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion (hbF : bF ⊆ F
     IsIso (TopPair.singularHomologyMap (ofSubsetInnerPairMap hQP
       (TopCat.ofHom (ContinuousMap.inclusion hbF)) (fun b ↦ (hP _).2 (Or.inr b.property))
       fun b hb ↦ (hQ _).2 ((hB' b).1 hb)) M n) := by
-  have hPX : ∀ x : ↥((F \ K) ∪ bF), (x : X) ∈ F := fun x ↦ x.property.elim (·.1) (hbF ·)
+  have hPX : (F \ K) ∪ bF ⊆ F := union_subset sdiff_subset hbF
   -- the pair `(P, Q)` of subsets of `F` is the pair `((F ∖ K) ∪ bF, F ∖ K)` of subsets of `X`
   let e : TopPair.ofInclusion (X := TopCat.of X) (subset_union_left : F \ K ⊆ (F \ K) ∪ bF) ≅
       innerPair.obj (ofSubset (X := TopCat.of F) hQP) :=
-    { hom := TopPair.ofHom
-        (TopCat.ofHom ⟨fun x ↦ ⟨⟨x, hPX x⟩, (hP _).2 (x.property.imp (·.2) id)⟩, by fun_prop⟩)
-        (TopCat.ofHom ⟨fun x ↦ ⟨⟨x, x.property.1⟩, (hQ _).2 x.property.2⟩, by fun_prop⟩)
-      inv := TopPair.ofHom
-        (TopCat.ofHom ⟨fun x ↦ ⟨x.val.val,
-          ((hP _).1 x.property).imp (fun h ↦ ⟨x.val.property, h⟩) id⟩, by fun_prop⟩)
-        (TopCat.ofHom ⟨fun x ↦ ⟨x.val.val, x.val.property, (hQ _).1 x.property⟩, by fun_prop⟩)
-      hom_inv_id := by ext : 2 <;> rfl
-      inv_hom_id := by ext : 2 <;> rfl }
+    (TopPair.ofSubsetPreimageValIso (X := TopCat.of X) subset_union_left).symm ≪≫
+      TopPair.ofSubsetIso ((Homeomorph.Set.preimageVal hPX).symm.trans
+        (Homeomorph.setCongr (Set.ext fun x ↦ by simp [hP, or_comm]))) (fun x ↦ by
+          rw [Homeomorph.trans_apply, Homeomorph.Set.preimageVal_symm_apply,
+            Homeomorph.setCongr_apply]; simpa [hQ] using fun _ ↦ hPX x.property) ≪≫
+      TopPair.ofSubsetPreimageValIso hQP
   -- the pair `(bF, B')` is the pair `(bF, bF ∖ K)` of subsets of `X`
   let e' : TopPair.ofSubset (X := TopCat.of bF) B' ≅
       TopPair.ofInclusion (X := TopCat.of X) (sdiff_subset : bF \ K ⊆ bF) :=
-    { hom := TopPair.ofHom (𝟙 _)
-        (TopCat.ofHom ⟨fun x ↦ ⟨x.val.val, x.val.property, (hB' _).1 x.property⟩, by fun_prop⟩)
-      inv := TopPair.ofHom (𝟙 _)
-        (TopCat.ofHom ⟨fun x : ↥(bF \ K) ↦ ⟨⟨x.val, x.property.1⟩, (hB' _).2 x.property.2⟩,
-          by fun_prop⟩)
-      hom_inv_id := by ext : 2 <;> rfl
-      inv_hom_id := by ext : 2 <;> rfl }
+    TopPair.ofSubsetIsoOfEq (X := TopCat.of bF) (B := Subtype.val ⁻¹' (bF \ K))
+        (Set.ext fun b ↦ by simp [hB']) ≪≫
+      TopPair.ofSubsetPreimageValIso (X := TopCat.of X) (sdiff_subset : bF \ K ⊆ bF)
   have hfac : ofSubsetInnerPairMap hQP (TopCat.ofHom (ContinuousMap.inclusion hbF))
       (fun b ↦ (hP _).2 (Or.inr b.property)) (fun b hb ↦ (hQ _).2 ((hB' b).1 hb)) =
       e'.hom ≫ TopPair.ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X) (s := bF \ K)
@@ -169,45 +146,21 @@ theorem isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion (hbF : bF ⊆ F
     refine TopPair.hom_ext_of_fst _ (TopCat.hom_ext (ContinuousMap.ext fun x ↦
       Subtype.ext (Subtype.ext ?_)))
     refine (congrArg Subtype.val (ofSubsetInnerPairMap_fst_apply hQP _ _ _ x)).trans ?_
-    exact (congrArg (fun y : ↥((F \ K) ∪ bF) ↦ (y : X)) (TopPair.ofInclusionMap_fst_apply
-      (X := TopCat.of X) (Y := TopCat.of X) (s := bF \ K) (t := bF) (s' := F \ K)
-      (t' := (F \ K) ∪ bF) (ContinuousMap.inclusion subset_union_right)
-      (fun _ hx ↦ ⟨hbF hx.1, hx.2⟩) x)).symm
+    simp only [e, e', Iso.trans_hom, Iso.symm_hom, TopPair.Hom.fst_comp,
+      ConcreteCategory.comp_apply]
+    rw [TopPair.ofSubsetPreimageValIso_hom_fst_apply, TopPair.ofSubsetPreimageValIso_hom_fst_apply,
+      TopPair.ofSubsetPreimageValIso_inv_fst_apply, TopPair.ofSubsetIso_hom_fst_apply,
+      TopPair.ofSubsetIsoOfEq_hom_fst_apply, Homeomorph.trans_apply,
+      Homeomorph.Set.preimageVal_symm_apply, Homeomorph.setCongr_apply]
+    exact (congrArg Subtype.val (TopPair.ofInclusionMap_fst_apply (X := TopCat.of X)
+      (Y := TopCat.of X) (s := bF \ K) (s' := F \ K) (t' := (F \ K) ∪ bF)
+      (ContinuousMap.inclusion subset_union_right) (fun _ hx ↦ ⟨hbF hx.1, hx.2⟩) x)).symm
   have : IsIso (TopPair.singularHomologyMap e.hom M n) := by
     rw [← TopPair.singularHomologyMapIso_hom]; infer_instance
   have : IsIso (TopPair.singularHomologyMap e'.hom M n) := by
     rw [← TopPair.singularHomologyMapIso_hom]; infer_instance
   rw [hfac, TopPair.singularHomologyMap_comp, TopPair.singularHomologyMap_comp]
   infer_instance
-
-/-- Let `bF ⊆ F` be subsets of a `T₁` space `X`, let `P` be the subset `(F ∖ K) ∪ bF` of `F`,
-and let `b ∈ bF` be a point of which `K` is a neighbourhood within `F`. Then the inclusion
-`bF → P` induces an isomorphism `H_n(bF, bF ∖ {b}) ≅ H_n(P, P ∖ {b})`: near `b`, the points of
-`P` lie in `bF`. -/
-theorem isIso_localHomologyMap_codRestrict_inclusion [T1Space X] (hbF : bF ⊆ F)
-    (hP : ∀ x : F, x ∈ P ↔ (x : X) ∉ K ∨ (x : X) ∈ bF) (b : bF) (hK : K ∈ 𝓝[F] (b : X))
-    (n : ℕ) :
-    IsIso (localHomologyMap M ((ContinuousMap.inclusion hbF).codRestrict P
-        fun b ↦ (hP _).2 (Or.inr b.property)) (S := {b})
-      (T := {((ContinuousMap.inclusion hbF).codRestrict P
-        (fun b ↦ (hP _).2 (Or.inr b.property)) b)})
-      (((ContinuousMap.inclusion hbF).preimage_codRestrict_singleton _ _ _).subset.trans
-        (ContinuousMap.preimage_inclusion_singleton hbF _).le) n) := by
-  refine isIso_localHomologyMap_singleton_of_isEmbedding M ?_ ?_ _ n
-  · rw [ContinuousMap.coe_codRestrict]
-    exact (IsEmbedding.inclusion hbF).codRestrict _ _
-  · have h1 : (Subtype.val ⁻¹' K : Set F) ∈ 𝓝 (Set.inclusion hbF b) :=
-      preimage_coe_mem_nhds_subtype.2 hK
-    have h2 : (Subtype.val ⁻¹' (Subtype.val ⁻¹' K : Set F) : Set P) ∈
-        𝓝 ((ContinuousMap.inclusion hbF).codRestrict P
-          (fun b ↦ (hP _).2 (Or.inr b.property)) b) := by
-      refine ContinuousAt.preimage_mem_nhds (f := (Subtype.val : P → F))
-        continuous_subtypeVal.continuousAt ?_
-      rw [ContinuousMap.coe_codRestrict_apply]
-      exact h1
-    refine Filter.mem_of_superset h2 fun p hp ↦ ?_
-    have hpb : ((p : F) : X) ∈ bF := ((hP _).1 p.property).resolve_left (not_not.2 hp)
-    exact ⟨⟨p, hpb⟩, Subtype.ext ((ContinuousMap.coe_codRestrict_apply _ _ _ _).trans rfl)⟩
 
 end Corner
 
