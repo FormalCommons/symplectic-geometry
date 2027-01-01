@@ -1210,7 +1210,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
               exact .inl ⟨a.val, d, had, c', hc'⟩
             · refine .inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff 0).2
                 (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
-                  h hχ₂' hχ₂ rfl ?_ Subtype.val (fun _ ↦ rfl)
+                  h.isConstRescaledLevel hχ₂' hχ₂ rfl ?_ Subtype.val (fun _ ↦ rfl)
                   (Sum.forall.2 ⟨fun _ _ _ hV ↦ hV, fun _ _ _ _ ↦ trivial⟩)))
               rintro _ _ ⟨a, -, rfl⟩
               exact ⟨a, rfl⟩⟩⟩)
