@@ -22,14 +22,31 @@ isomorphisms `o.relabelNormalIso f hf I s` and `o.relabelNormalIso f hf J s` sat
 of the field `normalIso_footprintMap` of orientation data of `σ.relabel f hf`, with the line
 `o.line s`.
 
-The proof transports the field `o.normalIso_footprintMap` at `f I ⊆ f J` along the homeomorphism
-`regLocusSliceInterRelabelHomeomorph` of the slices, with the comparisons of the slice
-isomorphisms under relabelling:
-`pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationSheafIso`
-for the closed strata and
-`pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso` for
-the regular loci. It follows the proof of `Orientation.restrictNormalIso_footprintMap`
-(`CellLike/Restrict/NormalIsoFootprint.lean`) for the restriction to a closed stratum.
+Write `e : W' ≃ₜ W` for `regLocusSliceInterRelabelHomeomorph`, from the part `W'` of the slice of
+the relabelled atlas at `I ⊆ J` in the closed stratum of `s` to the part `W` of the slice of `𝒜`
+at `f I ⊆ f J` in `Y_(f J)^s`. The proof composes both sides of the equation on the left with an
+isomorphism of their sources: the moves of the twists past `e^*`, the squares of `e` with the
+inclusions of the closed strata and of `relabelRegStratumIicHomeomorph` with the identity of the
+regular loci, the comparison `regLocusRelabelOrientationIso` at `J`, and the precomposition with
+the identification of the normal factors along `LinearEquiv.piFinsetMap` and
+`LinearEquiv.piFinsetCongr`. The two composites are then the pullbacks along `e` of the two sides
+of the field `o.normalIso_footprintMap` at `f I ⊆ f J`, followed by the square of the footprint
+maps and `relabelRegStratumIicOrientationSheafIso` at `I`.
+
+For the left sides, this is the comparison of the slice isomorphisms of the closed strata under
+relabelling,
+`pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationSheafIso`.
+For the right sides, it is that of the regular loci, restricted to the closed strata,
+`pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`, with
+the naturality of the swap of the twists in the precomposition
+(`CategoryTheory.Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`) and its
+pullback along `e`
+(`TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app`).
+
+Both use `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app` for the
+moves of the twist by `k ⊗ o_s` around the squares of `e`. The proof of the same field for the
+restriction to a closed stratum, `Orientation.restrictNormalIso_footprintMap`
+(`CellLike/Restrict/NormalIsoFootprint.lean`), is of the same kind.
 
 ## References
 
