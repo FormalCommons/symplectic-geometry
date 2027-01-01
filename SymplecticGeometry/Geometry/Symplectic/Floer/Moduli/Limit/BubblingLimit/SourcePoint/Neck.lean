@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClu
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
-# The maps at the rescaled points of a constant level in the neck above a non-root level
+# The maps at the rescaled points of a constant level in the neck above a level
 
 Let `h : B.ChainLimit e E₀ y hL c` exhibit the bubbling limit `B` as the limit of the trajectories
 `y ν`, let `z ∈ h.Z i` be a bubbling point of a level `i` of `B`, and let `n` be a level of the
@@ -37,6 +37,14 @@ records (`ChainLimit.tendsto_sphere_of_parent_eq_some_T`), gives the limit
 The convergence is locally uniform off the places of the children of `x`, since it holds along
 moving points (`tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp`).
 
+The file also treats the neck above the root of `T`. There the points `zQ a` are in the plane of
+the level `i` of `B` itself, they tend to the place `T.w T.root` of the root, which is `z`,
+`zQ a₀` is the centre `T.s' T.root` of the root, and the readings at the root of the others tend
+to infinity in norm. The point named by `p` in the neck above the root is the point of `p` on the
+level `i` (`ChainLimit.sourcePoint_inr_root`), and the same argument, with the convergence in the
+neck between the level `i` and the root (`ChainLimit.tendsto_u_levelPoint_sphere_root`) in place
+of the neck between `c₀` and `n`, gives the limit `T.sphere T.root ∞`.
+
 ## Main results
 
 * `ChainLimit.tendsto_comp_u_sourcePoint_inr_center_add_smul`: for `w ν → w'`, with `w'` not the
@@ -46,6 +54,10 @@ moving points (`tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp`).
 * `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul`: after `e`, the maps
   at the points of `x` converge to that constant locally uniformly in `w` off the places of the
   children of `x`.
+* `ChainLimit.tendsto_comp_u_sourcePoint_inr_root_center_add_smul`,
+  `ChainLimit.tendsto_u_sourcePoint_inr_root_center_add_smul` and
+  `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inr_root_center_add_smul`: the same in the
+  neck above the root, with the limit `T.sphere T.root ∞`.
 
 ## References
 
@@ -153,6 +165,79 @@ theorem tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul {i : Fin (B.
       (fun _ ↦ e ((h.T i z).sphere n ∞)) atTop {w' | ∀ b, Q.parent b = some x → Q.w b ≠ w'} :=
   tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp fun _ hw' _ hw ↦
     h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ hzQ hx
+      (tendsto_nhds_of_tendsto_nhdsWithin hw) hw'
+
+/-! ### The neck above the root -/
+
+/-- **The maps at moving points of a constant level in the neck above the root.** Let `Q` be a
+tree of rescaled differences along `id` of points `zQ a` of the plane of the level `i` of `B`
+that tend to the place `T.w T.root` of the root of the tree `T = h.T i z`, which is the bubbling
+point `z`, with centres `cQ` and scales `εQ`, where `zQ a₀` is the centre `T.s' T.root` of the
+root and the readings at the root of the other points tend to infinity in norm. Let `x` be a
+constant level of `Q` and `w ν → w'`, where `w'` is not the place of a child of `x`. Then after
+`e`, the maps of `y ν` at the points named by `cQ x ν + εQ x ν • w ν` in the neck above the root,
+which are their points on the level `i`, tend to `e` of the value of the root sphere at `∞`. -/
+theorem tendsto_comp_u_sourcePoint_inr_root_center_add_smul {i : Fin (B.k + 1)} {z : h.Z i}
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) (hwQ : wQ = (h.T i z).w (h.T i z).root) {a₀ : s}
+    (ha₀ : zQ a₀ = (h.T i z).s' (h.T i z).root)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦ ‖(h.T i z).levelCoord (h.T i z).root ν (zQ a ν)‖) atTop
+      atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ e ((y ν).u
+      (h.sourcePoint i z (.inr (h.T i z).root) (cQ x ν + εQ x ν • w ν) ν))) atTop
+      (𝓝 (e ((h.T i z).sphere (h.T i z).root ∞))) := by
+  -- The root has the centres `0` and the scales `1` of the identity rescaling, so the reading at
+  -- the root is the difference with the centre of the root, divided by its scale.
+  have hcoord (ν : ℕ) (p : ℝ × ℝ) : (h.T i z).levelCoord (h.T i z).root ν p =
+      ((h.T i z).ε' (h.T i z).root ν)⁻¹ • (p - (h.T i z).s' (h.T i z).root ν) := by
+    simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, (h.T i z).s_root,
+      (h.T i z).ε_root, one_mul, one_smul, zero_add]
+  have hδ (a : s) (ha : a ≠ a₀) : Tendsto (fun ν ↦
+      ‖((h.T i z).ε' (h.T i z).root (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop := by
+    simpa only [hcoord, ha₀, id_eq] using hzQ a ha
+  have hp := hQ.tendsto_center_add_smul hx hw
+  simp only [hwQ, (h.T i z).w_root, id_eq] at hp
+  have hp' := hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw'
+  simpa only [sourcePoint_inr_root] using
+    h.tendsto_u_levelPoint_sphere_root i z hp (by simpa only [hcoord, ha₀, id_eq] using hp')
+
+/-- **The maps at moving points of a constant level in the neck above the root, in `M`.** In the
+setting of `tendsto_comp_u_sourcePoint_inr_root_center_add_smul`, with `e` inducing, the maps of
+`y ν` at the points named by `cQ x ν + εQ x ν • w ν` in the neck above the root tend to the value
+of the root sphere at `∞`. -/
+theorem tendsto_u_sourcePoint_inr_root_center_add_smul (he : IsInducing e) {i : Fin (B.k + 1)}
+    {z : h.Z i} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hwQ : wQ = (h.T i z).w (h.T i z).root) {a₀ : s}
+    (ha₀ : zQ a₀ = (h.T i z).s' (h.T i z).root)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦ ‖(h.T i z).levelCoord (h.T i z).root ν (zQ a ν)‖) atTop
+      atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ (y ν).u
+      (h.sourcePoint i z (.inr (h.T i z).root) (cQ x ν + εQ x ν • w ν) ν)) atTop
+      (𝓝 ((h.T i z).sphere (h.T i z).root ∞)) :=
+  he.tendsto_nhds_iff.2
+    (h.tendsto_comp_u_sourcePoint_inr_root_center_add_smul hQ hwQ ha₀ hzQ hx hw hw')
+
+/-- **The maps at the points of a constant level in the neck above the root converge locally
+uniformly.** In the setting of `tendsto_comp_u_sourcePoint_inr_root_center_add_smul`, after `e`,
+the maps `w ↦ (y ν).u (h.sourcePoint i z (.inr T.root) (cQ x ν + εQ x ν • w) ν)` converge to `e`
+of the value of the root sphere of `T = h.T i z` at `∞`, locally uniformly on the points that are
+not the places of the children of `x`. -/
+theorem tendstoLocallyUniformlyOn_u_sourcePoint_inr_root_center_add_smul {i : Fin (B.k + 1)}
+    {z : h.Z i} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hwQ : wQ = (h.T i z).w (h.T i z).root) {a₀ : s}
+    (ha₀ : zQ a₀ = (h.T i z).s' (h.T i z).root)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦ ‖(h.T i z).levelCoord (h.T i z).root ν (zQ a ν)‖) atTop
+      atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) :
+    TendstoLocallyUniformlyOn
+      (fun ν w ↦ e ((y ν).u (h.sourcePoint i z (.inr (h.T i z).root) (cQ x ν + εQ x ν • w) ν)))
+      (fun _ ↦ e ((h.T i z).sphere (h.T i z).root ∞)) atTop
+      {w' | ∀ b, Q.parent b = some x → Q.w b ≠ w'} :=
+  tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp fun _ hw' _ hw ↦
+    h.tendsto_comp_u_sourcePoint_inr_root_center_add_smul hQ hwQ ha₀ hzQ hx
       (tendsto_nhds_of_tendsto_nhdsWithin hw) hw'
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
