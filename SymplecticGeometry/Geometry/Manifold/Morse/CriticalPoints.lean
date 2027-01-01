@@ -44,6 +44,10 @@ that agrees with a Morse function near each of its own critical points is Morse
 (`TauCeti.IsMorse.of_forall_eventuallyEq`), the counterpart for Morse functions of
 `SymplecticGeometry.IsGeneralizedMorse.of_forall_eventuallyEq`.
 
+On a manifold modelled on a zero-dimensional space, every point is a nondegenerate critical point
+of every function (`TauCeti.isManifoldNondegenerateCriticalPoint_of_subsingleton`), from Tau
+Ceti's `TauCeti.isMorse_of_subsingleton`.
+
 A point where the derivative of `f` along some tangent vector is nonzero, or positive, is not a
 critical point (`TauCeti.notMem_criticalPoints_of_mvfderiv_apply_ne_zero`,
 `TauCeti.notMem_criticalPoints_of_mvfderiv_apply_pos`).
@@ -127,6 +131,14 @@ theorem IsMorse.isDiscrete_criticalPoints (hf : IsMorse I f) : IsDiscrete (criti
   isDiscrete_iff_nhdsNE.2 fun _ hx ↦ inf_principal_eq_bot.2
     (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
       hx).eventually_notMem_criticalPoints
+
+omit [IsManifold I 1 M] in
+/-- On a manifold modelled on a zero-dimensional space, every point is a nondegenerate critical
+point of every function: every point is critical (`TauCeti.criticalPoints_eq_univ_of_subsingleton`)
+and every function is Morse (`TauCeti.isMorse_of_subsingleton`). -/
+theorem isManifoldNondegenerateCriticalPoint_of_subsingleton [Subsingleton E] (x : M) :
+    IsManifoldNondegenerateCriticalPoint I f x :=
+  isMorse_of_subsingleton.isManifoldNondegenerateCriticalPoint (Subsingleton.elim _ _)
 
 /-- A Morse function whose band `f⁻¹[a, b]` is compact has finitely many critical points on each
 level `c ∈ [a, b]`. -/
