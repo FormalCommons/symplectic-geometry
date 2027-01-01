@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ReadingsAndCentres
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentPoints
 import SymplecticGeometry.Topology.Separation.Hausdorff
 
@@ -279,8 +280,7 @@ theorem tendsto_symm_ghostLevelPoint_none (d : Fin S.k) {c : ℕ → ℝ × ℝ}
     Tendsto (fun ν ↦ (S.g ν d).symm (S.ghostLevelPoint ⟨d, none⟩ c ε w ν)) atTop
       (𝓝 (invChart.symm (equivRealProdCLM.symm p))) := by
   simp only [ghostLevelPoint_none, Diffeomorph.symm_apply_apply]
-  exact (OnePoint.continuous_invChart_symm.comp equivRealProdCLM.symm.continuous).continuousAt
-    |>.tendsto.comp h
+  exact OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm h
 
 /-- **The limit of the points of a ghost level from the root of a component's tree.** For
 readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree `S.S d`, and centres `c ν`,
@@ -294,8 +294,7 @@ theorem tendsto_symm_ghostLevelPoint_some_root (D : (S.S d).ReadingsAndCentres S
         (S.ghostLevelPoint ⟨d, some ((S.S d).root, D.R, q)⟩ c ε w ν)) atTop
       (𝓝 ↑(equivRealProdCLM.symm p)) := by
   simp only [ghostLevelPoint_some_root, Diffeomorph.symm_apply_apply]
-  exact (OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt
-    |>.tendsto.comp h
+  exact OnePoint.tendsto_coe_equivRealProdCLM_symm h
 
 /-- **The limit of the points of a ghost level from a tree at a bubbling point of the affine
 chart.** Let `D` be readings and centres of the tree `S.S d` whose trees `TA z` at the bubbling
@@ -315,12 +314,11 @@ theorem tendsto_symm_ghostLevelPoint_some_fA
     Tendsto (fun ν ↦ (S.g ν d).symm
         (S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ c ε w ν)) atTop
       (𝓝 ↑(equivRealProdCLM.symm (zA z))) := by
-  refine ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+  refine (OnePoint.tendsto_coe_equivRealProdCLM_symm
     ((TA z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto i h)).congr' ?_
   filter_upwards [(TA z).eventually_ε_mul_ε'_ne_zero
     ((TA z).eventually_ε_ne_zero_of_isConvergentRoot i)] with ν hν
-  simp only [Function.comp_apply, S.ghostLevelPoint_some_fA D q z i c ε w hν,
-    Diffeomorph.symm_apply_apply]
+  simp only [S.ghostLevelPoint_some_fA D q z i c ε w hν, Diffeomorph.symm_apply_apply]
 
 /-- **The limit of the points of a ghost level from a tree at a bubbling point of the chart at
 `∞`.** Let `D` be readings and centres of the tree `S.S d` whose trees `TB z` at the bubbling
@@ -346,11 +344,10 @@ theorem tendsto_symm_ghostLevelPoint_some_fB
         (S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ c ε w ν)) atTop
       (𝓝 (invChart.symm (equivRealProdCLM.symm (zB z)))) := by
   have hlim := (TB z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto i h
-  refine ((OnePoint.continuous_invChart_symm.comp
-    equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp hlim).congr' ?_
+  refine (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm hlim).congr' ?_
   filter_upwards [(TB z).eventually_ε_mul_ε'_ne_zero
     ((TB z).eventually_ε_ne_zero_of_isConvergentRoot i), hlim.eventually_ne hz] with ν hν h0
-  simp only [Function.comp_apply, S.ghostLevelPoint_some_fB_of_ne_zero D q z i c ε w hν h0,
+  simp only [S.ghostLevelPoint_some_fB_of_ne_zero D q z i c ε w hν h0,
     Diffeomorph.symm_apply_apply]
 
 /-! ### The points of a ghost level from the children of a component avoid its special points -/
@@ -425,8 +422,7 @@ theorem eventually_ghostLevelPoint_none_notMem_specialPoints {d : Fin S.k} {s : 
       have hl' : Tendsto r atTop (𝓝 l) := hl
       have hp : Tendsto (fun ν ↦ invChart.symm (equivRealProdCLM.symm (cQ x ν + εQ x ν • w)))
           atTop (𝓝 (invChart.symm (equivRealProdCLM.symm wQ))) :=
-        (OnePoint.continuous_invChart_symm.comp
-          equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp hX
+        OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm hX
       exact hl'.eventually_ne_of_ne hp fun e ↦ hch b hz (e ▸ hl')
 
 /-! ### The points of a ghost level from a level of a component's tree avoid its special points -/
