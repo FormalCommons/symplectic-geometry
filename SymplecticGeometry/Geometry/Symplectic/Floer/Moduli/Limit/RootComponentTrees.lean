@@ -302,7 +302,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
       (T := T.toBubbleTreeLevels) hΨ (hPΨ z) (fun l ν ↦ y l (χ ν)) φ
     exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl Lw hLw
       (fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).1)
-      fun s _ hs ↦ hs.of_compStrictMono hΨ (hPΨ z) fun n hn ↦ hn ▸ hLc n))
+      fun s _ hs ↦ hs.hasNeckCentre.of_compStrictMono hΨ (hPΨ z) fun n hn ↦ hn ▸ hLc n))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **The root components at a point of a level.** In the setting of
