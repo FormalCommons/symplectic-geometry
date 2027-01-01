@@ -12,10 +12,10 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Br
 import SymplecticGeometry.Geometry.Manifold.Boundary.EndpointCoordinate
 import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Charts
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Compact
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.IndexTwo
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Coordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.Topology.Bases
 import TauCeti.Geometry.Manifold.Boundary.EndpointCoordinate
 public import TauCeti.Geometry.Manifold.Boundary.OrientingCoordinates
@@ -94,7 +94,8 @@ on the unbroken points through `π` by Tau Ceti's
 `TauCeti.exists_extend_pullback_orientingCoordinates`;
 `π` is continuous, the unbroken points are those it sends into the slice, they form an open set,
 and `π` is injective on them (`Morse/Gradient/BrokenTrajectory/`). Every other point is broken
-exactly once (`IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton`), and
+exactly once (`IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton`,
+`Morse/Gradient/Corners.lean`), and
 there `IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace` gives a coordinate,
 with the signs `εᵤ`, `εᵥ` of the two pieces taken to be their Weber signs through
 `IsMorseSmaleGradient.weberSign_eq_one_iff` and `IsMorseSmaleGradient.weberSign_eq_neg_one_iff`
@@ -113,7 +114,8 @@ minimum when the product of the Weber signs of its pieces is `-1` and a local ma
 A point `x` broken at `r` only has `ind p = ind r + 1 = ind q + 2`, its point on the level `a` in
 `W^u(p) ∩ W^s(r)` and its point on the level `b` in `W^u(r) ∩ W^s(q)`
 (`IsMorseSmaleGradient.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryLevelPoint_mem`, from
-the index drop `IsMorseSmaleGradient.manifoldMorseIndex_lt` along each piece). The product of
+the index drop `IsMorseSmaleGradient.manifoldMorseIndex_lt` along each piece;
+`Morse/Gradient/BrokenTrajectory/IndexTwo.lean`). The product of
 Weber's signs of the pieces is then `1` or `-1`, and Tau Ceti's
 `TauCeti.IsOrientingCoordinates.isLocalMax_iff_and_isLocalMin_iff_of_forall_exists_homeomorph_Ico`
 turns the two implications of
@@ -126,24 +128,6 @@ points of product `-1` are as many as those of product `1`. The steps are those 
 `ncard_sep_brokenTrajectorySign_and_eq_of_levels` and of
 `IsMorseSmale.ncard_sep_brokenTrajectorySign_eq_neg_one_eq_ncard_sep_brokenTrajectorySign_eq_one`
 of the same Tau Ceti file.
-
-## The broken points as pairs of rigid trajectories
-
-With `a` and `b` as above, the points `x` broken at `r` only are, through their points on the
-levels `a` and `b`, the pairs `(u, v)` with `u ∈ W^u(p) ∩ W^s(r) ∩ f ⁻¹' {a}` and
-`v ∈ W^u(r) ∩ W^s(q) ∩ f ⁻¹' {b}`
-(`IsMorseSmaleGradient.bijOn_brokenTrajectoryLevelPoint_of_breaks_eq_singleton`). Two such points
-agree above `f r` and below it, by `brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq`, and the
-record `Flow.brokenRecordThrough` through the chain `p, r, q` and the points `u`, `v` is one
-with the given pair. Over all `r` of index `ind q + 1`
-(`IsMorseSmaleGradient.bijOn_break_brokenTrajectoryLevelPoint`), and with each point with a break
-paired with its single break
-(`IsMorseSmaleGradient.bijOn_snd_setOf_negGradientBrokenTrajectoryBreaks_eq_singleton`), this
-identifies the points with a break of the space with the triples `(r, u, v)`, as Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.image_levelPoint_morseBrokenTrajectorySet` and
-`TauCeti.IsAdaptedPseudoGradient.injOn_levelPoint_morseBrokenTrajectorySet`
-(`TauCeti/Geometry/Manifold/Morse/Boundary/Compactification.lean`) do for the broken pairs of the
-closure of the pairs of points on two levels.
 
 ## References
 
@@ -577,256 +561,6 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace
   rcases hε with rfl | hε
   · norm_num
   · exact absurd (hεneg.1 hε) (not_lt.2 hpos.le)
-
-/-- **A point with a break of a one-dimensional space of broken trajectories is broken once.**
-Under the hypotheses of `IsMorseSmaleGradient.exists_homeomorph_Ico_brokenTrajectorySpace`, a
-broken trajectory `γ` from `x` to `y` with a break has exactly one break: in a chart of
-`IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace` with values in the
-half-line, its number of breaks is the depth of a point of `ℝ¹`, at most `1`. -/
-theorem IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton
-    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
-    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
-    (hk : manifoldMorseIndex 𝓘(ℝ, E) f x = manifoldMorseIndex 𝓘(ℝ, E) f y + 2)
-    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
-    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i)
-    (γ : (negGradientFlow g hf).brokenTrajectorySpace f lv x y)
-    (hbr : (negGradientBrokenTrajectoryBreaks g hf lv x y
-      (γ : lv ⁻¹' Ioo (f y) (f x) → M)).Nonempty) :
-    ∃ r, negGradientBrokenTrajectoryBreaks g hf lv x y (γ : lv ⁻¹' Ioo (f y) (f x) → M) = {r} := by
-  obtain ⟨e, he, hdep⟩ := hMS.exists_openPartialHomeomorph_brokenTrajectorySpace hmorse hg hf
-    (n := 1) (by omega) hdense hlv γ
-  have hle := (𝓡c 1).depthAt_le_finrank ((𝓡c 1) (e γ))
-  rw [hdep γ he, finrank_euclideanSpace_fin, negGradientBrokenTrajectoryNumBreaks_def] at hle
-  have hpos := (negGradientBrokenTrajectoryNumBreaks_pos_iff g hf
-    (fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q) _).2 hbr
-  rw [negGradientBrokenTrajectoryNumBreaks_def] at hpos
-  exact Set.ncard_eq_one.1 (by omega)
-
-/-- **The pieces of a once-broken trajectory of index difference two.** Let the negative gradient
-of a Morse function `f` for `g` be Morse–Smale, let `p`, `q` be points with `ind p = ind q + 2`,
-`c` levels dense in `(f q, f p)`, and `b`, `a` levels in `(f q, f p)` with every critical value of
-`(f q, f p)` in `(b, a)`. If a broken trajectory `x` from `p` to `q` is broken at `r` only, then
-`ind p = ind r + 1` and `ind r = ind q + 1`, its point on the level `a` lies in
-`W^u(p) ∩ W^s(r)`, and its point on the level `b` lies in `W^u(r) ∩ W^s(q)`. -/
-theorem IsMorseSmaleGradient.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryLevelPoint_mem
-    (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q r : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
-    {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
-    {a b : ℝ} (ha : a < f p) (hb : f q < b)
-    (hab : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ∈ Ioo (f q) (f p) → f s ∈ Ioo b a)
-    (x : (negGradientFlow g hf).brokenTrajectorySpace f c p q)
-    (hxr : negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r}) :
-    manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f r + 1 ∧
-      manifoldMorseIndex 𝓘(ℝ, E) f r = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
-      (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x a ∈
-        (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∧
-      (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
-        (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q := by
-  obtain ⟨hrc, hrp, hrq, hr₀⟩ := (mem_negGradientBrokenTrajectoryBreaks g hf).1
-    (hxr ▸ mem_singleton r)
-  have hr := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hrc
-  have hrI := mem_Ioo_of_mem_negGradientBrokenTrajectoryBreaks g hf
-    (Flow.mem_brokenTrajectorySpace.1 x.property).2 (hxr ▸ mem_singleton r)
-  have honce (s : M) := eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton g hf hxr (s := s)
-  have hrab := hab r hrc hrI
-  have hu := brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet_inter_stableSet_of_lt g hf
-    hdense x.property hr₀ hrc hrI.1.le ⟨hrab.2, ha⟩ fun s hs hs₀ hsI ↦
-      hsI.1.ne' (by rw [honce s hs hs₀ ⟨hrI.1.trans hsI.1, hsI.2⟩])
-  have hv := brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet_inter_stableSet_of_gt g hf
-    hdense x.property hr₀ hrc hrI.2.le ⟨hb, hrab.1⟩ fun s hs hs₀ hsI ↦
-      hsI.2.ne (by rw [honce s hs hs₀ ⟨hsI.1, hsI.2.trans hrI.2⟩])
-  have h₁ := h.manifoldMorseIndex_lt hf hp hr (Ne.symm hrp) hu
-  have h₂ := h.manifoldMorseIndex_lt hf hr hq hrq hv
-  exact ⟨by omega, by omega, hu, hv⟩
-
-/-- **The points broken at one critical point are the pairs of rigid trajectories through it.**
-Let the negative gradient of a Morse function `f` for `g` be Morse–Smale, let `p`, `q` be points
-with `ind p = ind q + 2`, `c` levels dense in `(f q, f p)`, none of which is a critical value, and
-`b < a` levels in `(f q, f p)` with every critical value of `(f q, f p)` in `(b, a)`. For a
-critical point `r` with `ind r = ind q + 1`, the map sending a broken trajectory `x` from `p` to `q`
-to its points on the levels `a` and `b` is a bijection from the broken trajectories broken at `r`
-only onto `(W^u(p) ∩ W^s(r) ∩ f ⁻¹' {a}) × (W^u(r) ∩ W^s(q) ∩ f ⁻¹' {b})`.
-
-Its inverse sends `(u, v)` to the record through the chain `p, r, q` and the points `u`, `v`
-(`Flow.brokenRecordThrough`). Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.injOn_levelPoint_morseBrokenTrajectorySet` and
-`TauCeti.IsAdaptedPseudoGradient.image_levelPoint_morseBrokenTrajectorySet` say the same of the
-triples `(r, z₁, z₂)` that it takes as broken trajectories, rather than of the points of the space
-of broken trajectories. -/
-theorem IsMorseSmaleGradient.bijOn_brokenTrajectoryLevelPoint_of_breaks_eq_singleton
-    (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q r : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
-    {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
-    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ≠ c i)
-    {a b : ℝ} (ha : a < f p) (hb : f q < b) (hba : b < a)
-    (hab : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ∈ Ioo (f q) (f p) → f s ∈ Ioo b a)
-    (hr : r ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hrk : manifoldMorseIndex 𝓘(ℝ, E) f r = manifoldMorseIndex 𝓘(ℝ, E) f q + 1) :
-    BijOn (fun x : (negGradientFlow g hf).brokenTrajectorySpace f c p q ↦
-        ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x a,
-        (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b))
-      {x | negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r}}
-      (((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
-          f ⁻¹' {a}) ×ˢ
-        ((negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q ∩
-          f ⁻¹' {b})) := by
-  have haI : a ∈ Icc (f q) (f p) := ⟨(hb.trans hba).le, ha.le⟩
-  have hbI : b ∈ Icc (f q) (f p) := ⟨hb.le, (hba.trans ha).le⟩
-  refine ⟨fun x hxr ↦ ?_, fun x hxr x' _ hxx' ↦ ?_, fun uv ⟨hu, hv⟩ ↦ ?_⟩
-  · -- Into: the pieces lie on the right sets, and the points on their levels.
-    obtain ⟨-, -, hu, hv⟩ :=
-      h.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryLevelPoint_mem hmorse hp hq hk hdense
-        ha hb hab x hxr
-    exact ⟨⟨hu, apply_brokenTrajectoryLevelPoint_negGradientFlow g hf x.property haI⟩,
-      ⟨hv, apply_brokenTrajectoryLevelPoint_negGradientFlow g hf x.property hbI⟩⟩
-  · -- Injective: two such points agree above `f r` by their points on `a`, and below `f r` by
-    -- their points on `b`.
-    obtain ⟨-, -, hu, hv⟩ :=
-      h.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryLevelPoint_mem hmorse hp hq hk hdense
-        ha hb hab x hxr
-    obtain ⟨hua, hvb⟩ := Prod.ext_iff.1 hxx'
-    refine Subtype.ext (funext fun i ↦ ?_)
-    rw [← brokenTrajectoryLevelPoint_negGradientFlow_apply_level g hf hdense x.property,
-      ← brokenTrajectoryLevelPoint_negGradientFlow_apply_level g hf hdense x'.property]
-    rcases (hc i r hr).lt_or_gt with hlt | hgt
-    · exact brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq g hf hdense x.property
-        x'.property hua hu ⟨hlt, i.property.2⟩
-    · exact brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq g hf hdense x.property
-        x'.property hvb hv ⟨i.property.1, hgt⟩
-  · -- Onto: the record through the chain `p, r, q` and the points `u`, `v`.
-    have hpr : p ≠ r := fun h ↦ by rw [h] at hk; omega
-    have hrq : r ≠ q := fun h ↦ by rw [h] at hrk; omega
-    have hpc := hp.mem_criticalPoints
-    have hqc := hq.mem_criticalPoints
-    set ch : Fin 3 → M := ![p, r, q]
-    set z : Fin 2 → M := ![uv.1, uv.2]
-    have hchc : ∀ j, ch j ∈ criticalPoints 𝓘(ℝ, E) f := by
-      intro j; fin_cases j <;> assumption
-    have hchne : ∀ s : Fin 2, ch s.castSucc ≠ ch s.succ := by
-      intro s; fin_cases s
-      exacts [hpr, hrq]
-    have hz : ∀ s, z s ∈ (negGradientFlow g hf).unstableSet (ch s.castSucc) ∩
-        (negGradientFlow g hf).stableSet (ch s.succ) := by
-      intro s; fin_cases s
-      exacts [hu.1, hv.1]
-    have hch : ∀ i : c ⁻¹' Ioo (f (ch (Fin.last 2))) (f (ch 0)), ∀ j, c i ≠ f (ch j) := by
-      intro i j
-      fin_cases j
-      exacts [i.property.2.ne, (hc i r hr).symm, i.property.1.ne']
-    have hmem := Flow.brokenRecordThrough_mem_brokenTrajectorySpace (hf.continuous (n := 2))
-      (fun y ↦ strictAnti_negGradientFlow g hf (x := y)) hchne
-      (fun j ↦ negGradientFlow_eq_self g hf (hchc j)) hz hch
-    refine ⟨⟨_, hmem⟩, ?_, Prod.ext ?_ ?_⟩
-    · have hbr := negGradientBrokenTrajectoryBreaks_brokenRecordThrough g hf hchc hchne hz hdense
-        hch
-      exact hbr.trans (range_unique.trans rfl)
-    · have := Flow.brokenTrajectoryLevelPoint_brokenRecordThrough_value_point
-        (hf.continuous (n := 2)) (fun y ↦ strictAnti_negGradientFlow g hf (x := y)) hchne hdense
-        (fun j ↦ negGradientFlow_eq_self g hf (hchc j)) hz hch 0
-      have h0 : f (z 0) = a := hu.2
-      rw [h0] at this
-      exact this
-    · have := Flow.brokenTrajectoryLevelPoint_brokenRecordThrough_value_point
-        (hf.continuous (n := 2)) (fun y ↦ strictAnti_negGradientFlow g hf (x := y)) hchne hdense
-        (fun j ↦ negGradientFlow_eq_self g hf (hchc j)) hz hch 1
-      have h1 : f (z 1) = b := hv.2
-      rw [h1] at this
-      exact this
-
-/-- **The broken points of a one-dimensional space of broken trajectories are the pairs of rigid
-trajectories.** Under the hypotheses of
-`IsMorseSmaleGradient.bijOn_brokenTrajectoryLevelPoint_of_breaks_eq_singleton`, the map sending a
-pair `(r, x)`, with `x` a broken trajectory from `p` to `q` broken at `r` only, to `r` and the
-points of `x` on the levels `a` and `b` is a bijection onto the triples `(r, u, v)` with `r` a
-critical point of index `ind q + 1`, `u ∈ W^u(p) ∩ W^s(r) ∩ f ⁻¹' {a}` and
-`v ∈ W^u(r) ∩ W^s(q) ∩ f ⁻¹' {b}`. By
-`IsMorseSmaleGradient.bijOn_snd_setOf_negGradientBrokenTrajectoryBreaks_eq_singleton`, these
-pairs are the points with a break of the space of broken trajectories, each with its break. -/
-theorem IsMorseSmaleGradient.bijOn_break_brokenTrajectoryLevelPoint
-    (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
-    {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
-    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ≠ c i)
-    {a b : ℝ} (ha : a < f p) (hb : f q < b) (hba : b < a)
-    (hab : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ∈ Ioo (f q) (f p) → f s ∈ Ioo b a) :
-    BijOn (fun rx : M × (negGradientFlow g hf).brokenTrajectorySpace f c p q ↦
-        (rx.1, (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) rx.2 a,
-        (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) rx.2 b))
-      {rx | negGradientBrokenTrajectoryBreaks g hf c p q
-        (rx.2 : c ⁻¹' Ioo (f q) (f p) → M) = {rx.1}}
-      {t | t.1 ∈ criticalPoints 𝓘(ℝ, E) f ∧
-        manifoldMorseIndex 𝓘(ℝ, E) f t.1 = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
-        t.2 ∈ ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet t.1 ∩
-            f ⁻¹' {a}) ×ˢ
-          ((negGradientFlow g hf).unstableSet t.1 ∩ (negGradientFlow g hf).stableSet q ∩
-            f ⁻¹' {b})} := by
-  have hbij (r : M) (hr : r ∈ criticalPoints 𝓘(ℝ, E) f)
-      (hrk : manifoldMorseIndex 𝓘(ℝ, E) f r = manifoldMorseIndex 𝓘(ℝ, E) f q + 1) :=
-    h.bijOn_brokenTrajectoryLevelPoint_of_breaks_eq_singleton (hf := hf) hmorse hp hq hk hdense hc
-      ha hb hba hab hr hrk
-  -- The break of a point broken once is a critical point of the middle index.
-  have hbreak (r : M) (x : (negGradientFlow g hf).brokenTrajectorySpace f c p q)
-      (hxr : negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r}) :
-      r ∈ criticalPoints 𝓘(ℝ, E) f ∧
-        manifoldMorseIndex 𝓘(ℝ, E) f r = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 :=
-    ⟨((mem_negGradientBrokenTrajectoryBreaks g hf).1 (hxr ▸ mem_singleton r)).1,
-      (h.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryLevelPoint_mem hmorse hp hq hk hdense
-        ha hb hab x hxr).2.1⟩
-  refine ⟨fun ⟨r, x⟩ hxr ↦ ?_, fun ⟨r, x⟩ hxr ⟨r', x'⟩ hx'r heq ↦ ?_,
-    fun ⟨r, u, v⟩ ⟨hr, hrk, huv⟩ ↦ ?_⟩
-  · obtain ⟨hr, hrk⟩ := hbreak r x hxr
-    exact ⟨hr, hrk, (hbij r hr hrk).mapsTo hxr⟩
-  · obtain rfl : r = r' := congrArg Prod.fst heq
-    obtain ⟨hr, hrk⟩ := hbreak r x hxr
-    exact Prod.ext rfl ((hbij r hr hrk).injOn hxr hx'r (congrArg Prod.snd heq))
-  · obtain ⟨x, hxr, hx⟩ := (hbij r hr hrk).surjOn huv
-    exact ⟨(r, x), hxr, Prod.ext rfl hx⟩
-
-/-- **The points with a break of a one-dimensional space of broken trajectories, with their
-break.** Under the hypotheses of
-`IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton`, the second
-projection is a bijection from the pairs `(r, γ)` with `γ` broken at `r` only onto the broken
-trajectories `γ` from `x` to `y` with a break. -/
-theorem IsMorseSmaleGradient.bijOn_snd_setOf_negGradientBrokenTrajectoryBreaks_eq_singleton
-    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
-    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
-    (hk : manifoldMorseIndex 𝓘(ℝ, E) f x = manifoldMorseIndex 𝓘(ℝ, E) f y + 2)
-    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
-    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i) :
-    BijOn (Prod.snd : M × (negGradientFlow g hf).brokenTrajectorySpace f lv x y → _)
-      {rγ | negGradientBrokenTrajectoryBreaks g hf lv x y
-        (rγ.2 : lv ⁻¹' Ioo (f y) (f x) → M) = {rγ.1}}
-      {γ | (negGradientBrokenTrajectoryBreaks g hf lv x y
-        (γ : lv ⁻¹' Ioo (f y) (f x) → M)).Nonempty} := by
-  refine ⟨fun rγ hrγ ↦ ?_, fun rγ hrγ rγ' hrγ' heq ↦ ?_, fun γ hγ ↦ ?_⟩
-  · simp only [mem_ofPred_eq] at hrγ ⊢
-    rw [hrγ]
-    exact singleton_nonempty _
-  · simp only [mem_ofPred_eq] at hrγ hrγ'
-    rw [heq, hrγ', singleton_eq_singleton_iff] at hrγ
-    exact Prod.ext hrγ.symm heq
-  · obtain ⟨r, hr⟩ := hMS.exists_negGradientBrokenTrajectoryBreaks_eq_singleton hmorse hg hf hk
-      hdense hlv γ hγ
-    exact ⟨(r, γ), hr, rfl⟩
 
 /-- In index difference one, the orientation of the zero-dimensional level slice at a point `y`
 is `ε` times the positive one, for the unit `ε` that is Weber's sign at `y`; the unit is chosen
