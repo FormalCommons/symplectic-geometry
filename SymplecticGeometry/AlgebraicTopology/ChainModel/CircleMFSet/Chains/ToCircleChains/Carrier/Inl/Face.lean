@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Inl.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Inr.Face
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
@@ -40,8 +41,9 @@ chain homotopies of the two radial homotopies commute with $(\Phi_t)_*$ and the 
 the face rotation (`TopPair.Homotopy.singularChainComplexMap_hom_comm`). The face rotation lies
 over $\varphi_t$, and pulls the cocycle $K_\sigma^*\tau$ back to $K_{\sigma_t}^*\tau$
 (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_faceRotation`), so that the naturality
-of the cap product and push-forward, `TopPair.absolutePushforwardCapChainMap_naturality`, moves
-the face rotation through the cap product.
+of the cap product and push-forward along maps over maps of base cells,
+`SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality`,
+moves the face rotation through the cap product.
 
 For the standard simplicial circle MF-set `simplicial hE`, a generator `g` of degree `n + 1` with
 index a singular simplex `f` and a vertex `i` of $\Delta^{n+1}$, the face map of the bases at the
@@ -133,13 +135,6 @@ private def totalCellFacePairMap (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
     (TopCat.ofHom (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)))
     (Set.mapsTo_empty _ _)
 
-variable (Y) in
-/-- The face rotation at `t`, as a map of pairs with empty subspaces. -/
-private def faceRotationPairMap (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell (Y.base.faceIdx i t) × ℂ))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) :=
-  TopPair.ofSubsetMap (TopCat.ofHom (faceRotation Y i t)) (Set.mapsTo_empty _ _)
-
 /-! ### The naturality of `radialThomCapChain` along the face maps -/
 
 variable (P : CirclePair.{0})
@@ -163,52 +158,22 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
         (((singularChains R).map (TopCat.ofHom
           (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)))).f (m + 1)
           x) := by
-  -- The face rotation pulls the cocycle of `σ` back to that of its restriction.
-  have hK : faceRotationPairMap Y i t ≫ lineBundleModelPairMap P e σ =
-      lineBundleModelPairMap P e
-        ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) := by
-    refine TopPair.hom_ext_of_fst _ ?_
-    rw [TopPair.Hom.fst_comp, lineBundleModelPairMap_fst, lineBundleModelPairMap_fst,
-      faceRotationPairMap, TopPair.ofSubsetMap_fst]
-    exact TopCat.hom_ext (lineBundleModelMap_comp_faceRotation P e σ t)
-  have hcoch : (SSet.chainComplexMap (TopCat.toSSet.map
-        (TopPair.Hom.fst (faceRotationPairMap Y i t))) (ModuleCat.of R R)).f _ ≫
-        (SSet.chainComplexMap (TopCat.toSSet.map
-          (TopPair.Hom.fst (lineBundleModelPairMap P e σ))) (ModuleCat.of R R)).f _ ≫
-          thomCochain R P =
-      (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e
-        ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ))))
-          (ModuleCat.of R R)).f _ ≫ thomCochain R P := by
-    rw [← Category.assoc, ← HomologicalComplex.comp_f, ← Functor.map_comp,
-      ← Functor.map_comp, ← TopPair.Hom.fst_comp, hK]
-  -- The face rotation lies over the face map of the bases.
-  have hf : faceRotationPairMap Y i t ≫ TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ =
-      TopPair.ofSubsetEmptyFst (Y.base.cell (Y.base.faceIdx i t)) ℂ ≫
-        cellFacePairMap Y i t := by
-    refine TopPair.hom_ext_of_fst _ ?_
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, faceRotationPairMap, TopPair.ofSubsetMap_fst,
-      TopPair.ofSubsetEmptyFst_fst, TopPair.ofSubsetEmptyFst_fst, cellFacePairMap_fst]
-    ext x
-    rw [TopCat.comp_app, TopCat.comp_app, TopCat.ofHom_apply, TopCat.ofHom_apply,
-      TopCat.ofHom_apply, TopCat.ofHom_apply, faceRotation_apply]
-    rw [ContinuousMap.fst_apply, ContinuousMap.fst_apply]
-  have hnat := TopPair.absolutePushforwardCapChainMap_naturality
-    (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ) (ModuleCat.of R R) _ (faceRotationPairMap Y i t)
-    (TopPair.ofSubsetEmptyFst (Y.base.cell (Y.base.faceIdx i t)) ℂ)
-    (cellFacePairMap Y i t) hf
-    ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
-      (ModuleCat.of R R)).f _ ≫ thomCochain R P)
-    (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))
-  simp only [hcoch] at hnat
+  -- The face rotation lies over the face map of the bases and pulls the cocycle of `σ` back to
+  -- that of its restriction, so it moves through the cap product.
+  have hnat := absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality
+    P R e σ ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) (faceRotation Y i t)
+    (Y.base.cellFaceMap i t) (lineBundleModelMap_comp_faceRotation P e σ t) fun x ↦ by
+      rw [faceRotation_apply, MFSet.cellFaceMap_apply]
   -- The face map of total cells and the face rotation intertwine the radial homotopies.
   have huv : TopPair.Hom.fst (totalCellFacePairMap Y i t) ▷ TopCat.I ≫
       (totalCellRadialPairHomotopy Y i).fst.h =
         (totalCellRadialPairHomotopy Y (Y.base.faceIdx i t)).fst.h ≫
-          TopPair.Hom.fst (faceRotationPairMap Y i t) := by
+          TopPair.Hom.fst (TopPair.ofSubsetMap (TopCat.ofHom (faceRotation Y i t))
+            (Set.mapsTo_empty _ _)) := by
     ext p
     rw [TopCat.comp_app, TopCat.comp_app, TopCat.Homotopy.h_hom_apply,
       TopCat.Homotopy.h_hom_apply, TopCat.whiskerRight_apply, totalCellRadialPairHomotopy_fst_apply,
-      totalCellRadialPairHomotopy_fst_apply, totalCellFacePairMap, faceRotationPairMap,
+      totalCellRadialPairHomotopy_fst_apply, totalCellFacePairMap,
       TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopCat.ofHom_apply, TopCat.ofHom_apply]
     exact totalCellRadialHomotopy_toMFSet_cellFaceMap Y i t (TopCat.I.homeomorph p.2, p.1)
   have hcomm := TopPair.Homotopy.singularChainComplexMap_hom_comm
@@ -223,22 +188,15 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
         (((TopPair.ofSubset
           (∅ : Set (TopCat.of (Y.circleCell (Y.base.faceIdx i t)).total))).singularChainComplexπ
             (ModuleCat.of R R)).f (m + 1) x) := by
-    have hΦ : TopCat.ofHom
-        (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)) =
-        TopPair.Hom.fst (totalCellFacePairMap Y i t) :=
-      (TopPair.ofSubsetMap_fst _ _).symm
-    have h := ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-      (TopPair.singularChainComplexπ_pair_naturality (totalCellFacePairMap Y i t)
-        (ModuleCat.of R R)) (m + 1)) x
-    simp only [HomologicalComplex.comp_f] at h
-    rw [hΦ]
-    exact h
+    rw [← TopPair.ofSubsetMap_fst (TopCat.ofHom _) (Set.mapsTo_empty _ _)]
+    exact TopPair.singularChainComplexπ_f_singularChains_map_f_apply (totalCellFacePairMap Y i t) x
   have h2 : (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ))).f m = m + 2 := by simp
-  rw [radialThomCapChain_apply, radialThomCapChain_apply, hx,
+  rw [cellFacePairMap, radialThomCapChain_apply, radialThomCapChain_apply, hx,
     ← ConcreteCategory.comp_apply _ (((totalCellRadialPairHomotopy Y i).singularChainComplexMap
       (ModuleCat.of R R)).hom (m + 1) (m + 2)), hcomm, ConcreteCategory.comp_apply,
     ← ConcreteCategory.comp_apply
-      ((TopPair.singularChainComplexMap (faceRotationPairMap Y i t) (ModuleCat.of R R)).f (m + 2)),
+      ((TopPair.singularChainComplexMap (TopPair.ofSubsetMap (TopCat.ofHom (faceRotation Y i t))
+        (Set.mapsTo_empty _ _)) (ModuleCat.of R R)).f (m + 2)),
     ← HomologicalComplex.comp_f, hnat, HomologicalComplex.comp_f, extendMap_f _ _ h2]
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
 
