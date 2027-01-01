@@ -3366,6 +3366,30 @@ GinzburgGurel2016, Weinstein1991.
   same in `D7YBY@5`, `6XYWZ@2`, `EZVVT@3` and `ZZGDX@2`.
 - **Issue:** #21999, #22018, #28414.
 
+### Giroux–Pardon's passage from Stein to Weinstein deformations only for families of sublevels
+
+- **Kind:** `difference`.
+- **Where:** `WRB03` *Stein domain*, statement `GDV1F@1`;
+  [GirouxPardon2017], §6.1.
+- **Difference:** in §6.1 the source says that a deformation of Stein
+  domains whose functions are all generalized Morse induces a deformation
+  of the associated Weinstein domains, and that any deformation can be
+  perturbed so that its functions are generalized Morse. The design of
+  *Stein domains* (`design/stein-domains.md`) proves both only for the
+  deformations given by a smooth family of regular sublevels of functions
+  on one complex manifold, in
+  `SymplecticGeometry.IsSteinDomainFunction.weinsteinDeformationEquivalent_of_isRegularValue`
+  and
+  `SymplecticGeometry.IsSteinDomainFunction.exists_weinsteinDeformationEquivalent_of_isRegularValue`,
+  and not for every deformation in the sense of the plan's definition,
+  with integrable structures $J_t$ on a fixed manifold with boundary. The
+  deformations that the later parts use are of the first kind. The
+  definitions of the released statement are formalized as stated; this
+  entry concerns only the source's remark on them.
+- **Compared with:** [GirouxPardon2017], read in the TeX source of the
+  arXiv e-print arXiv:1411.6176v3.
+- **Issue:** #33648.
+
 ### Giroux–Pardon's Lemma 6.6 only over an interval
 
 - **Kind:** `difference`.
@@ -3393,6 +3417,25 @@ GinzburgGurel2016, Weinstein1991.
 - **Compared with:** [GirouxPardon2017] itself, in the authors' arXiv
   version 1411.6176v3.
 - **Issue:** #33651.
+
+### Vanishing cycles in the interior of the central fibre
+
+- **Kind:** `difference`.
+- **Where:** `38Z5X` *Abstract Weinstein Lefschetz fibration*, statement
+  `1JFZD@1`; [GirouxPardon2017], Definition 1.9;
+  `SymplecticGeometry.IsVanishingCycle` in
+  `Geometry/Symplectic/Weinstein/Lefschetz/Basic.lean`.
+- **Difference:** Giroux and Pardon ask only that each vanishing cycle be an
+  exact parametrized Lagrangian sphere contained in the central fibre
+  $W_0$. The plan, and the library with it, ask that the sphere lie in the
+  interior of $W_0$: `IsVanishingCycle` asks for $f_0<0$ on the sphere,
+  where the fibre is $\{f_0\le0\}$ and $0$ is a regular value. So a sphere
+  of $W_0$ that meets $\partial W_0$ is a vanishing cycle for the source's
+  wording but not for the library's. Nothing is claimed about whether such
+  spheres occur.
+- **Compared with:** [GirouxPardon2017] itself, in the authors' arXiv
+  version 1411.6176v3.
+- **Issue:** #33796.
 
 ### Gromov compactness of stable maps is a hypothesis
 
@@ -3736,6 +3779,32 @@ GinzburgGurel2016, Weinstein1991.
   (`virtualClass_restrict`); but the two atlases are not the same.
 - **Compared with:** the plan and [Pardon2016], arXiv:1309.2370.
 - **Issue:** #17334.
+
+### Integrable structures on a manifold with boundary read as a vanishing Nijenhuis tensor
+
+- **Kind:** `difference`.
+- **Where:** `WRB03` *Stein domain*, statement `GDV1F@1`, and `DDVFM`
+  *Integrable almost complex structure — definition*.
+- **Difference:** the deformation relation of Stein domains in `GDV1F@1`
+  asks for integrable almost complex structures $J_t$ on a compact
+  manifold `W` with boundary, and `DDVFM` defines integrability by charts
+  to $\mathbb C^n$ that carry $J$ to the standard structure, as the
+  library's `TauCeti.SmoothAlmostComplexStructure.IsIntegrable` does. At a
+  boundary point such a chart is not defined, so the plan's wording can be
+  read in two ways: charts from neighbourhoods of boundary points into
+  $\mathbb C^n$ that carry $J_t$ to the standard structure, or the
+  vanishing of the Nijenhuis tensor. The design of *Stein domains*
+  (`design/stein-domains.md`) takes the second, with the field
+  `nijenhuis_eq_zero` of `SymplecticGeometry.IsSteinDeformation`. It is a
+  priori weaker, so the relation `SymplecticGeometry.SteinDeformationEquivalent`
+  may be larger than the one of the first reading. The gap would be
+  closed by the Newlander–Nirenberg theorem in the interior together
+  with its version up to a strictly pseudoconvex boundary (Catlin; Hanges and
+  Jacobowitz), which gives such charts near the boundary; neither the
+  library nor Tau Ceti has these results.
+- **Compared with:** the plan alone, and what is generally known of the
+  Newlander–Nirenberg theorem up to the boundary.
+- **Issue:** #33648.
 
 ### The map $s_*$ of the virtual complexes needs weights
 
