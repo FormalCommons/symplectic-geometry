@@ -26,6 +26,11 @@ As in Tau Ceti's `TauCeti.Geometry.Manifold.Morse.Prod`, the product `M × N` ca
 charts with values in `E × E'` (`TauCeti.chartedSpaceProd`, a local instance), so that
 birth–death charts and generalized Morse functions are read for the model `𝓘(ℝ, E × E')`.
 
+`BirthDeathChart.prodMorseChart` and the proof of `BirthDeathChart.index_prodMorseChart` are
+adapted from `TauCeti.MorseChart.prod` in `TauCeti.Geometry.Manifold.Morse.Prod`: the same product
+of Morse–Bott charts, the same split of the weights along `TauCeti.MorseBottChart.prodIndexEquiv`
+and the same count of negative weights, with a birth–death chart in place of the first Morse chart.
+
 ## Main declarations
 
 In this list, names without the prefix `TauCeti.` are in the namespace `SymplecticGeometry`.
@@ -94,7 +99,7 @@ part of `φ` and of `g`, and its cubic coordinate is that of `φ`. -/
       rcases h : MorseBottChart.prodIndexEquiv E E' i with j | j
       · refine φ.weight_ne_zero j fun hj ↦ hi ?_
         rw [← hj, ← h, Equiv.symm_apply_apply]
-      · rcases ψ.weight_eq_neg_one_or_eq_one j with hj | hj <;> simp [hj]
+      · exact ψ.weight_ne_zero j
     eq_add p := by
       simp only [Pi.add_apply, comp_apply, MorseBottChart.prod_toChart,
         OpenPartialHomeomorph.prod_apply, MorseBottChart.prod_coord_apply, Equiv.apply_symm_apply,
@@ -127,6 +132,7 @@ theorem prodMorseChart_cubicIndex [FiniteDimensional ℝ E] [FiniteDimensional �
 
 /-- The index of the product of a birth–death chart and a Morse chart is the index of the
 birth–death chart plus the Morse index of `g` at `y`. -/
+@[simp]
 theorem index_prodMorseChart :
     (φ.prodMorseChart ψ).index = φ.index + manifoldMorseIndex 𝓘(ℝ, E') g y := by
   classical
