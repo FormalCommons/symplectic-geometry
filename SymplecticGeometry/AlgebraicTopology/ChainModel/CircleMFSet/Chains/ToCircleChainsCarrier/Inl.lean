@@ -60,7 +60,7 @@ $(-1)^{n+1} r\, \psi_* x_f$ (`SymplecticGeometry.CircleMFSet.transferTriangulati
 `SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`), and the comparison map
 `SymplecticGeometry.circleChains.thomComparison` is the extended homotopy on the component
 `SymplecticGeometry.circleChains.inl` of the cone
-(`SymplecticGeometry.circleChains.inl_v_thomComparison_app_f`, `Homotopy.extend_hom_eq`), the
+(`SymplecticGeometry.circleChains.inl_v_thomComparison_app_f_apply`, `Homotopy.extend_hom_eq`), the
 main result
 `SymplecticGeometry.CircleMFSet.thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof`
 gives the image of `r • g` in cochain degree $-(n+1)$ of the chains of the Borel base pair:
@@ -359,12 +359,7 @@ theorem thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof
                 (ModuleCat.of R R)).f n (radialThomCapFundamentalChain P R e τ hτ w f σ)))) := by
   subst hpq
   have hj : (ComplexShape.embeddingUpIntLE 1).f (n + 2) = p := by simp at hp ⊢; omega
-  have hl (x) : ((circleChains.thomComparison R).app P).f p
-      ((circleChains.inl R P).v (p + 1) p (by omega) x) =
-      ((circleChains.thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom
-        (p + 1) p x :=
-    ConcreteCategory.congr_hom (circleChains.inl_v_thomComparison_app_f R P p) x
-  rw [hl, Homotopy.extend_hom_eq _ _ hq hj,
+  rw [circleChains.inl_v_thomComparison_app_f_apply R P, Homotopy.extend_hom_eq _ _ hq hj,
     transferTriangulationCocycle_v P R e τ hτ w n hp hq rfl]
   simp only [Units.smul_def, ModuleCat.hom_zsmul,
     LinearMap.smul_apply, map_zsmul, ModuleCat.hom_comp, LinearMap.comp_apply,
