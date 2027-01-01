@@ -8,10 +8,15 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.RegularValue
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.Topology.Order.OrderClosed
+import TauCeti.Analysis.Calculus.Deriv.Slope
+import TauCeti.Analysis.Calculus.DerivativeTest
 import TauCeti.Geometry.Manifold.Corners.TransverseCut
 import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.PartitionOfUnity.MVFDeriv
+import TauCeti.LinearAlgebra.Dual.Lemmas
 import SymplecticGeometry.Topology.Closure
 import SymplecticGeometry.Topology.Order.Sublevel
 
@@ -45,6 +50,12 @@ Nothing here is complex: a complex manifold enters through its underlying real m
   inequalities whose active differentials are independent is a domain with corners.
 * `SymplecticGeometry.IsDomainWithBoundary.of_finrank_eq_zero`: in dimension zero every set is a
   domain with boundary.
+* `SymplecticGeometry.IsDomainWithBoundary.exists_isRegularValue_preimage_Iic_eq`: on a
+  Hausdorff σ-compact manifold, a domain with boundary is the sublevel `{ρ ≤ 0}` of a smooth
+  function `ρ` with regular value `0`.
+* `SymplecticGeometry.mvfderiv_apply_pos_of_eventually_pos_imp_pos`: if near a point `g₂` is
+  positive wherever `g₁` is, with `g₁ ≥ 0 ≥ g₂` there and `g₂` regular there, then the
+  differential of `g₂` is positive on each vector on which that of `g₁` is.
 
 The local description of the interior and frontier follows Tau Ceti's
 `TauCeti.IsRegularValue.interior_setOfPred_le` and `TauCeti.IsRegularValue.frontier_setOfPred_le`
@@ -54,6 +65,15 @@ the topological `inter_interior_eq_of_inter_eq_preimage_Iic` and
 density of the interior of a domain with corners uses Tau Ceti's chart
 `TauCeti.exists_transverseCutChart` for the functions `-g i`, in which the constraints are
 coordinates.
+
+The global function glues local defining functions at frontier points with the constants `-1`
+on the interior and `1` off the domain, by a smooth partition of unity. This adapts Tau Ceti's
+`TauCeti.isBoundaryDefiningFunctionOn_finsum_smul` to domains of a boundaryless manifold: as there,
+`SmoothPartitionOfUnity.mvfderiv_finsum_smul_pos` shows that the glued differential is positive
+on one vector at each frontier point. That vector is any one on which a single local function
+increases; the other local functions increase on it too, by
+`SymplecticGeometry.mvfderiv_apply_pos_of_eventually_pos_imp_pos`, which is proved on the line
+through the point in a chart.
 
 ## References
 
@@ -268,6 +288,161 @@ theorem IsDomainWithBoundary.of_finrank_eq_zero [FiniteDimensional ℝ E] (hE : 
   have : Subsingleton E := finrank_zero_iff.1 hE
   have := I.discreteTopology M
   exact ⟨isClosed_discrete V, by simp⟩
+
+/-- Let `g₁` and `g₂` be real functions on a boundaryless manifold, differentiable at `x`, with
+`g₁ x ≥ 0 ≥ g₂ x`, and such that near `x`, `g₂` is positive wherever `g₁` is. Then the
+differential of `g₂` at `x` is nonnegative on every vector on which that of `g₁` is positive. -/
+theorem mvfderiv_apply_nonneg_of_eventually_pos_imp_pos [I.Boundaryless] {x : M}
+    {g₁ g₂ : M → ℝ} (h₁ : MDifferentiableAt I 𝓘(ℝ) g₁ x) (h₂ : MDifferentiableAt I 𝓘(ℝ) g₂ x)
+    (hx₁ : 0 ≤ g₁ x) (hx₂ : g₂ x ≤ 0) (h : ∀ᶠ y in 𝓝 x, 0 < g₁ y → 0 < g₂ y)
+    {v : TangentSpace I x} (hv : 0 < mvfderiv I g₁ x v) : 0 ≤ mvfderiv I g₂ x v := by
+  obtain ⟨e₀, he₀, hxe₀⟩ : ∃ e₀, (extChartAt I x).symm e₀ = x ∧ extChartAt I x x = e₀ :=
+    ⟨_, extChartAt_to_inv x, rfl⟩
+  let w : E := v
+  -- In the chart at `x`, restrict both functions to the line through `x` in the direction `v`.
+  let c : ℝ → M := fun t ↦ (extChartAt I x).symm (e₀ + t • w)
+  have hline : HasDerivAt (fun t : ℝ ↦ e₀ + t • w) w 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const w).const_add e₀
+  have hderiv {g : M → ℝ} (hg : MDifferentiableAt I 𝓘(ℝ) g x) :
+      HasDerivAt (g ∘ c) (mvfderiv I g x v) 0 := by
+    have hd := hg.differentiableWithinAt_writtenInExtChartAt
+    rw [I.range_eq_univ, differentiableWithinAt_univ, hxe₀] at hd
+    rw [hg.mvfderiv, I.range_eq_univ, fderivWithin_univ, hxe₀]
+    have := hd.hasFDerivAt.comp_hasDerivAt_of_eq (0 : ℝ) hline (by simp)
+    convert this using 1
+    simp [c, writtenInExtChartAt, Function.comp_def]
+  have hc : Tendsto c (𝓝 0) (𝓝 x) := by
+    have h0 : Tendsto (fun t : ℝ ↦ e₀ + t • w) (𝓝 0) (𝓝 e₀) := by
+      simpa using hline.continuousAt.tendsto
+    have hs : ContinuousAt (extChartAt I x).symm e₀ := hxe₀ ▸ continuousAt_extChartAt_symm x
+    have := hs.tendsto.comp h0
+    rwa [he₀] at this
+  have hc0 : c 0 = x := by
+    simp only [c, zero_smul, add_zero, he₀]
+  have hpos₁ := ((hderiv h₁).hasDerivWithinAt (s := Ioi 0)).eventually_nhdsGT_lt_of_pos hv
+  have hmin : IsLocalMinOn (g₂ ∘ c) (Ici 0) 0 := by
+    have hev := (hc.eventually h).filter_mono (nhdsWithin_le_nhds (s := Ioi 0))
+    have : ∀ᶠ t in 𝓝[>] (0 : ℝ), (g₂ ∘ c) 0 ≤ (g₂ ∘ c) t := by
+      filter_upwards [hpos₁, hev] with t ht1 ht2
+      simp only [Function.comp_apply, hc0] at ht1 ⊢
+      exact hx₂.trans (ht2 (hx₁.trans_lt ht1)).le
+    rw [IsLocalMinOn, IsMinFilter, ← insert_Ioi]
+    exact mem_nhdsWithin_insert.2 ⟨by simp, this⟩
+  exact hmin.hasDerivWithinAt_Ici_nonneg (hderiv h₂).hasDerivWithinAt
+
+/-- Let `g₁` and `g₂` be real functions on a boundaryless manifold, differentiable at `x`, with
+`g₁ x ≥ 0 ≥ g₂ x`, and such that near `x`, `g₂` is positive wherever `g₁` is. If `g₂` is regular
+at `x`, then its differential at `x` is positive on every vector on which that of `g₁` is
+positive. -/
+theorem mvfderiv_apply_pos_of_eventually_pos_imp_pos [I.Boundaryless] {x : M}
+    {g₁ g₂ : M → ℝ} (h₁ : MDifferentiableAt I 𝓘(ℝ) g₁ x) (h₂ : MDifferentiableAt I 𝓘(ℝ) g₂ x)
+    (hx₁ : 0 ≤ g₁ x) (hx₂ : g₂ x ≤ 0) (hreg : IsRegularPoint I 𝓘(ℝ) g₂ x)
+    (h : ∀ᶠ y in 𝓝 x, 0 < g₁ y → 0 < g₂ y) {v : TangentSpace I x}
+    (hv : 0 < mvfderiv I g₁ x v) : 0 < mvfderiv I g₂ x v := by
+  have hne : (mvfderiv I g₁ x).toLinearMap ≠ 0 := fun h0 ↦ by
+    have := congrArg (· v) h0
+    simp only [ContinuousLinearMap.coe_coe, LinearMap.zero_apply] at this
+    exact hv.ne this.symm
+  -- The differential of `g₂` is a nonnegative multiple of that of `g₁`.
+  obtain ⟨c, hc, hcb⟩ := Module.Dual.exists_nonpos_smul_eq_of_max_nonneg
+    (φ := (mvfderiv I g₁ x).toLinearMap)
+    (ψ := -(mvfderiv I g₂ x).toLinearMap) hne fun y ↦ by
+      rcases le_or_gt 0 (mvfderiv I g₁ x y) with hy | hy
+      · exact le_max_of_le_left hy
+      · refine le_max_of_le_right ?_
+        have := mvfderiv_apply_nonneg_of_eventually_pos_imp_pos h₁ h₂ hx₁ hx₂ h
+          (v := -y) (by simpa using hy)
+        simpa using this
+  have hb := congrArg (· v) hcb
+  simp only [LinearMap.neg_apply, ContinuousLinearMap.coe_coe, LinearMap.smul_apply,
+    smul_eq_mul] at hb
+  rcases hc.lt_or_eq with hc | rfl
+  · nlinarith
+  · refine absurd ?_ (isRegularPoint_iff_mvfderiv_ne_zero.1 hreg)
+    ext y
+    have := congrArg (· y) hcb
+    simpa using this
+
+/-- Around every point of a domain with boundary there is a smooth function on an open set
+whose sublevel and strict sublevel are the domain and its interior there, and which is regular at
+each of its zeros: a local defining function near a frontier point, and a constant elsewhere. -/
+private theorem IsDomainWithBoundary.exists_isOpen_localDefiningFunction [IsManifold I ∞ M]
+    [I.Boundaryless] (hV : IsDomainWithBoundary I V) (x : M) :
+    ∃ U, IsOpen U ∧ x ∈ U ∧ ∃ g : M → ℝ, ContMDiffOn I 𝓘(ℝ) ∞ g U ∧
+      (∀ y ∈ U, g y = 0 → IsRegularPoint I 𝓘(ℝ) g y) ∧
+      U ∩ V = U ∩ g ⁻¹' Iic 0 ∧ U ∩ interior V = U ∩ g ⁻¹' Iio 0 := by
+  by_cases hx : x ∈ frontier V
+  · obtain ⟨U, hU, hxU, g, hg, -, hreg, hUV⟩ := hV.exists_isOpen_forall_isRegularPoint hx
+    exact ⟨U, hU, hxU, g, hg, hreg, hUV,
+      inter_interior_eq_of_inter_eq_preimage_Iic hU hg.continuousOn
+        (fun y hy h0 ↦ (hreg y hy h0).not_isLocalMax BoundarylessManifold.isInteriorPoint) hUV⟩
+  by_cases hxV : x ∈ V
+  · have hxi : x ∈ interior V := by
+      rw [hV.isClosed.frontier_eq] at hx
+      by_contra h
+      exact hx ⟨hxV, h⟩
+    refine ⟨interior V, isOpen_interior, hxi, fun _ ↦ -1, contMDiffOn_const, by simp, ?_, ?_⟩
+    · simp [inter_eq_left.2 interior_subset]
+    · simp
+  · refine ⟨Vᶜ, hV.isClosed.isOpen_compl, hxV, fun _ ↦ 1, contMDiffOn_const, by simp, ?_, ?_⟩
+    · simp
+    · simp [(disjoint_compl_left.mono_right interior_subset).inter_eq]
+
+/-- A domain with boundary of a Hausdorff, σ-compact, finite-dimensional boundaryless manifold is
+the sublevel `{ρ ≤ 0}` of a smooth function `ρ` with regular value `0`. -/
+theorem IsDomainWithBoundary.exists_isRegularValue_preimage_Iic_eq [FiniteDimensional ℝ E]
+    [IsManifold I ∞ M] [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+    (hV : IsDomainWithBoundary I V) :
+    ∃ ρ : M → ℝ, ContMDiff I 𝓘(ℝ) ∞ ρ ∧ IsRegularValue I 𝓘(ℝ) ρ 0 ∧ ρ ⁻¹' Iic 0 = V := by
+  choose U hU hxU g hg hreg hUV hUi using hV.exists_isOpen_localDefiningFunction
+  obtain ⟨φ, hφ⟩ := SmoothPartitionOfUnity.exists_isSubordinate (I := I) isClosed_univ U hU
+    fun x _ ↦ mem_iUnion.2 ⟨x, hxU x⟩
+  have key {i y : M} (hy : y ∈ U i) : (y ∈ V ↔ g i y ≤ 0) ∧ (y ∈ interior V ↔ g i y < 0) := by
+    have h1 := congrArg (y ∈ ·) (hUV i)
+    have h2 := congrArg (y ∈ ·) (hUi i)
+    simp only [mem_inter_iff, mem_preimage, mem_Iic, mem_Iio, hy, true_and, eq_iff_iff] at h1 h2
+    exact ⟨h1, h2⟩
+  have hmem {i y : M} (h : φ i y ≠ 0) : y ∈ U i := hφ i (subset_tsupport _ h)
+  refine ⟨fun y ↦ ∑ᶠ i, φ i y • g i y, hφ.contMDiff_finsum_smul hU hg, ?_, ?_⟩
+  · rw [isRegularValue_iff]
+    intro x hx
+    have hxV : x ∈ V := by
+      by_contra hxV
+      have := φ.finsum_smul_mem_convex (g := g) (t := Ioi 0) (mem_univ x)
+        (fun i hi ↦ not_le.1 fun h ↦ hxV ((key (hmem hi)).1.2 h)) (convex_Ioi 0)
+      exact (ne_of_gt this) hx
+    have hxi : x ∉ interior V := fun hxi ↦ by
+      have := φ.finsum_smul_mem_convex (g := g) (t := Iio 0) (mem_univ x)
+        (fun i hi ↦ (key (hmem hi)).2.1 hxi) (convex_Iio 0)
+      exact (ne_of_lt this) hx
+    have hzero {i : M} (hi : x ∈ U i) : g i x = 0 :=
+      le_antisymm ((key hi).1.1 hxV) (not_lt.1 fun h ↦ hxi ((key hi).2.2 h))
+    have hd {i : M} (hi : x ∈ U i) : MDifferentiableAt I 𝓘(ℝ) (g i) x :=
+      ((hg i).contMDiffAt ((hU i).mem_nhds hi)).mdifferentiableAt (by simp)
+    -- A direction in which the function of the cover at `x` increases; every other function of
+    -- the cover at `x` increases in it too.
+    obtain ⟨v, hv⟩ : ∃ v, 0 < mvfderiv I (g x) x v := by
+      obtain ⟨w, hw⟩ := DFunLike.ne_iff.1
+        (isRegularPoint_iff_mvfderiv_ne_zero.1 (hreg x x (hxU x) (hzero (hxU x))))
+      rcases lt_or_gt_of_ne hw with hw | hw
+      · exact ⟨-w, by simpa using hw⟩
+      · exact ⟨w, hw⟩
+    have hpos := φ.mvfderiv_finsum_smul_pos hφ (mem_univ x) (v := v) (fun i hi ↦ hd hi)
+      (fun i hi ↦ hzero hi) fun i hi ↦ by
+        refine mvfderiv_apply_pos_of_eventually_pos_imp_pos (hd (hxU x)) (hd hi)
+          (hzero (hxU x)).ge (hzero hi).le (hreg i x hi (hzero hi)) ?_ hv
+        filter_upwards [(hU x).mem_nhds (hxU x), (hU i).mem_nhds hi] with y hyx hyi hy
+        exact not_le.1 fun h ↦ (not_le.2 hy) ((key hyx).1.1 ((key hyi).1.2 h))
+    refine isRegularPoint_iff_mvfderiv_ne_zero.2 fun h ↦ hpos.ne' ?_
+    simpa [smul_eq_mul] using congrArg (· v) h
+  · ext y
+    refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
+    · by_contra hyV
+      have := φ.finsum_smul_mem_convex (g := g) (t := Ioi 0) (mem_univ y)
+        (fun i hi ↦ not_le.1 fun h ↦ hyV ((key (hmem hi)).1.2 h)) (convex_Ioi 0)
+      exact not_le.2 this (mem_Iic.1 (mem_preimage.1 hy))
+    · exact φ.finsum_smul_mem_convex (g := g) (t := Iic 0) (mem_univ y)
+        (fun i hi ↦ (key (hmem hi)).1.1 hy) (convex_Iic 0)
 
 end SymplecticGeometry
 
