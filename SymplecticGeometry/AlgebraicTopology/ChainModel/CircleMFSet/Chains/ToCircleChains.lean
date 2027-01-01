@@ -344,8 +344,9 @@ theorem δ_fibreFillingCochain_add_comp_borelChainMap :
     · exact Or.inr h
   swap
   · -- In the cochain degrees `p ≥ 0` the extended equivariant chains are zero.
-    exact (HomologicalComplex.isZero_extend_X _ _ p fun n hn => by
-      rw [embeddingUpIntLE_f] at hn; omega).eq_of_src _ _
+    rw [ChainComplex.cochain_v_extend_embeddingUpIntLE_src (a := -1) (p := p) _ _ (by omega),
+      ChainComplex.cochain_v_extend_embeddingUpIntLE_src (a := -1) (p := p) _ _ (by omega),
+      add_zero]
   rw [← cancel_epi (((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso _ hp).inv,
     Limits.comp_zero]
   refine MFSet.Family.chains_hom_ext_of_span_eq_top (fun _ => PLCell.stdSimplexOrientation ⊤)
