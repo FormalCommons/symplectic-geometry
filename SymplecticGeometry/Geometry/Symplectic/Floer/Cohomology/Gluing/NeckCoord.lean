@@ -125,20 +125,15 @@ theorem neckSide_def (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
 
 /-- **The side map in the coordinate of the glued domain**: the point at `(s, t)` on the side of
 `e` goes to the class `g.coreClass hr v` of the source `v` of `e`, at the point
-`g.coreMoebius v • g.neckSidePoint ρ₀ e s t` of its coordinate (`TrajectoryDomain.glueIncl_mk`),
+`g.coreMoebius v • g.neckSidePoint ρ₀ e s t` of its coordinate (`GluingParam.glueIncl_eq_mk`),
 as the points of the core of `v` do (`GluingParam.coreIncl_apply`). -/
 theorem neckSide_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
     g.neckSide hr ρ₀ e s t = Quotient.mk _
       (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
         g.coreMoebius ((serreGraph g.deformDomain.data).src e) • g.neckSidePoint ρ₀ e s t⟩ :
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
-  -- The source of `e` is a component of `x.domain`, at which `glueIncl_mk` reads the map.
-  have key (v : x.domain.V) (z : OnePoint ℂ) :
-      TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg ⟨v, z⟩ = Quotient.mk _
-        (⟨g.coreClass hr v, g.coreMoebius v • z⟩ : Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
-    rw [coreClass_def, coreMoebius_def]
-    exact TrajectoryDomain.glueIncl_mk hr g.glueBreakParam_nonneg v z
-  exact key _ _
+  rw [neckSide_def]
+  exact g.glueIncl_eq_mk hr _ _
 
 /-- **The side map is continuous** in `(s, t)`. -/
 theorem continuous_neckSide (ρ₀ : ℝ) (e : x.domain.Flag × Bool) :
