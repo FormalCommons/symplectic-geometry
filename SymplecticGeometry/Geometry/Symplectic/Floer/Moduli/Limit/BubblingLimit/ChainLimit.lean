@@ -283,14 +283,9 @@ theorem fract_notMem_Z_of_mem_P (h : B.ChainLimit e E₀ y hL c) {i : Fin (B.k +
 /-- **The points of `h.Z i ∪ h.P i` are told apart in `ℝ × ℝ/ℤ`.** They lie in the strip
 `ℝ × [0, 1)`, on which the map `(s, t) ↦ (s, t mod 1)` is injective. -/
 theorem injOn_Z_union_P (h : B.ChainLimit e E₀ y hL c) (i : Fin (B.k + 1)) :
-    InjOn (fun z : ℝ × ℝ ↦ (z.1, (z.2 : AddCircle (1 : ℝ)))) ↑(h.Z i ∪ h.P i) := by
-  have hI {z : ℝ × ℝ} (hz : z ∈ (↑(h.Z i ∪ h.P i) : Set (ℝ × ℝ))) :
-      z.2 ∈ Ico (0 : ℝ) (0 + 1) := by
-    rw [zero_add]
-    exact (mem_prod.1 (h.subset_univ_prod_Ico i hz)).2
-  intro z hz z' hz' hzz'
-  obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 hzz'
-  exact Prod.ext h₁ ((AddCircle.coe_eq_coe_iff_of_mem_Ico (hI hz) (hI hz')).1 h₂)
+    InjOn (fun z : ℝ × ℝ ↦ (z.1, (z.2 : AddCircle (1 : ℝ)))) ↑(h.Z i ∪ h.P i) :=
+  ((injOn_id univ).prodMap (by simpa using AddCircle.injOn_coe_Ico (p := (1 : ℝ)) 0)).mono
+    (h.subset_univ_prod_Ico i)
 
 open Classical in
 /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
