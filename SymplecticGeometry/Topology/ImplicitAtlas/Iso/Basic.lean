@@ -25,7 +25,11 @@ compatibilities with the base homeomorphisms and the footprint maps.
   `ofThickeningHomeomorph_obstructionEquiv`). These are the hypotheses that the virtual complex
   of an isomorphism and the shrinking of an isomorphism ask for.
 * `TauCeti.ImplicitAtlas.Core.Iso.ofEq`: equal atlases are isomorphic by identities, which
-  identifies atlases that are equal by a theorem and not by definition.
+  identifies atlases that are equal by a theorem and not by definition. The composite of an
+  isomorphism with it, on either side, has the same isomorphisms of groups and of obstruction
+  spaces and the same homeomorphisms of thickenings as the isomorphism
+  (`TauCeti.ImplicitAtlas.Core.Iso.ofEq_trans_groupEquiv`,
+  `TauCeti.ImplicitAtlas.Core.Iso.trans_ofEq_groupEquiv` and their analogues).
 * `TauCeti.ImplicitAtlas.Core.Iso.symm_groupEquiv_eq_refl`,
   `TauCeti.ImplicitAtlas.Core.Iso.trans_groupEquiv_eq_refl` and their analogues for obstruction
   spaces: the inverse of such an isomorphism, and the composite of two, are again identities on
@@ -108,6 +112,48 @@ variable (𝒜) in
 @[simp]
 theorem ofEq_rfl : ofEq (rfl : 𝒜 = 𝒜) = refl 𝒜 := by
   ext <;> simp
+
+/-! Composing with `ofEq` on either side changes none of the isomorphisms of groups and
+obstruction spaces, nor the homeomorphisms of thickenings. The atlas `𝒜₁` at the other end may
+have other isotropy groups and obstruction spaces. These lemmas are not `@[simp]`: `simp` first
+rewrites their left sides by `trans_groupEquiv` and its analogues into composites with
+identities. They serve where an isomorphism of atlases is read through equalities of atlases that
+hold only by a theorem. -/
+
+variable {Γ₁ : A → Type*} [∀ α, Group (Γ₁ α)] [∀ α, Finite (Γ₁ α)]
+  {E₁ : A → Type*} [∀ α, NormedAddCommGroup (E₁ α)] [∀ α, NormedSpace ℝ (E₁ α)]
+  [∀ α, FiniteDimensional ℝ (E₁ α)] {ρ₁ : ∀ α, Representation ℝ (Γ₁ α) (E₁ α)}
+  {T₁ : Finset A → Type*} [∀ I, TopologicalSpace (T₁ I)] [∀ I, T2Space (T₁ I)]
+  {act₁ : ∀ I : Finset A, ((α : I) → Γ₁ α) →* (T₁ I ≃ₜ T₁ I)}
+  {𝒜₁ : ImplicitAtlas.Core Γ₁ E₁ ρ₁ T₁ act₁ X}
+
+theorem ofEq_trans_groupEquiv (h : 𝒜 = 𝒜₀) (Φ : 𝒜₀.Iso 𝒜₁) (α : A) :
+    ((ofEq h).trans Φ).groupEquiv α = Φ.groupEquiv α := by
+  ext
+  simp
+
+theorem ofEq_trans_obstructionEquiv (h : 𝒜 = 𝒜₀) (Φ : 𝒜₀.Iso 𝒜₁) (α : A) :
+    ((ofEq h).trans Φ).obstructionEquiv α = Φ.obstructionEquiv α := by
+  rw [trans_obstructionEquiv, ofEq_obstructionEquiv, LinearEquiv.refl_trans]
+
+theorem ofEq_trans_thickeningHomeomorph (h : 𝒜 = 𝒜₀) (Φ : 𝒜₀.Iso 𝒜₁) (I : Finset A) :
+    ((ofEq h).trans Φ).thickeningHomeomorph I = Φ.thickeningHomeomorph I := by
+  ext
+  simp
+
+theorem trans_ofEq_groupEquiv (Φ : 𝒜₁.Iso 𝒜) (h : 𝒜 = 𝒜₀) (α : A) :
+    (Φ.trans (ofEq h)).groupEquiv α = Φ.groupEquiv α := by
+  ext
+  simp
+
+theorem trans_ofEq_obstructionEquiv (Φ : 𝒜₁.Iso 𝒜) (h : 𝒜 = 𝒜₀) (α : A) :
+    (Φ.trans (ofEq h)).obstructionEquiv α = Φ.obstructionEquiv α := by
+  rw [trans_obstructionEquiv, ofEq_obstructionEquiv, LinearEquiv.trans_refl]
+
+theorem trans_ofEq_thickeningHomeomorph (Φ : 𝒜₁.Iso 𝒜) (h : 𝒜 = 𝒜₀) (I : Finset A) :
+    (Φ.trans (ofEq h)).thickeningHomeomorph I = Φ.thickeningHomeomorph I := by
+  ext
+  simp
 
 end OfEq
 

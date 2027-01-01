@@ -115,65 +115,41 @@ theorem relabelProdIso_toIso_thickeningHomeomorph (I : Finset (A₁' ⊕ A₂'))
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.thickeningHomeomorph I =
       (Homeomorph.cast T₁ (Finset.toLeft_map_sumMap I f₁ f₂)).prodCongr
         (Homeomorph.cast T₂ (Finset.toRight_map_sumMap I f₁ f₂)) := by
-  ext x
-  all_goals
-    rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
-      ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
-      ImplicitAtlas.Core.Iso.ofEq_thickeningHomeomorph,
-      ImplicitAtlas.Core.Iso.ofEq_thickeningHomeomorph,
-      ImplicitAtlas.Core.relabelProdIso_thickeningHomeomorph]
-    simp only [Homeomorph.trans_apply, Homeomorph.refl_apply, Homeomorph.coe_prodCongr,
-      Prod.map_fst, Prod.map_snd, id_eq]
+  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_thickeningHomeomorph,
+    ImplicitAtlas.Core.Iso.trans_ofEq_thickeningHomeomorph,
+    ImplicitAtlas.Core.relabelProdIso_thickeningHomeomorph]
 
 /-- The groups of `relabelProdIso` are identified by the identity at a left index. -/
 @[simp]
 theorem relabelProdIso_toIso_groupEquiv_inl (a : A₁') :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv (.inl a) = MulEquiv.refl _ := by
-  ext
-  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv,
-    ImplicitAtlas.Core.Iso.trans_groupEquiv, ImplicitAtlas.Core.Iso.ofEq_groupEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_groupEquiv, ImplicitAtlas.Core.relabelProdIso_groupEquiv_inl]
-  -- Composites with identities, over the groups `Sum.elim Γ₁ Γ₂ (.inl (f₁ a))`, which are
-  -- `Γ₁ (f₁ a)` by definition.
-  rfl
+  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_groupEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_groupEquiv, ImplicitAtlas.Core.relabelProdIso_groupEquiv_inl]
 
 /-- The groups of `relabelProdIso` are identified by the identity at a right index. -/
 @[simp]
 theorem relabelProdIso_toIso_groupEquiv_inr (b : A₂') :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv (.inr b) = MulEquiv.refl _ := by
-  ext
-  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv,
-    ImplicitAtlas.Core.Iso.trans_groupEquiv, ImplicitAtlas.Core.Iso.ofEq_groupEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_groupEquiv, ImplicitAtlas.Core.relabelProdIso_groupEquiv_inr]
-  -- As for `relabelProdIso_toIso_groupEquiv_inl`.
-  rfl
+  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_groupEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_groupEquiv, ImplicitAtlas.Core.relabelProdIso_groupEquiv_inr]
 
 /-- The obstruction spaces of `relabelProdIso` are identified by the identity at a left index. -/
 @[simp]
 theorem relabelProdIso_toIso_obstructionEquiv_inl (a : A₁') :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.obstructionEquiv (.inl a) =
       LinearEquiv.refl ℝ _ := by
-  ext
-  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.trans_obstructionEquiv, ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
+  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_obstructionEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_obstructionEquiv,
     ImplicitAtlas.Core.relabelProdIso_obstructionEquiv_inl]
-  -- Composites with identities, over the spaces `Sum.elim E₁ E₂ (.inl (f₁ a))`, which are
-  -- `E₁ (f₁ a)` by definition.
-  rfl
 
 /-- The obstruction spaces of `relabelProdIso` are identified by the identity at a right index. -/
 @[simp]
 theorem relabelProdIso_toIso_obstructionEquiv_inr (b : A₂') :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.obstructionEquiv (.inr b) =
       LinearEquiv.refl ℝ _ := by
-  ext
-  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.trans_obstructionEquiv, ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
+  rw [relabelProdIso_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_obstructionEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_obstructionEquiv,
     ImplicitAtlas.Core.relabelProdIso_obstructionEquiv_inr]
-  -- As for `relabelProdIso_toIso_obstructionEquiv_inl`.
-  rfl
 
 /-- The order isomorphism of `relabelProdIso` is the identity of `S₁ × S₂`. -/
 @[simp]

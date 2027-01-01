@@ -134,46 +134,28 @@ theorem Iso.prod_toIso_thickeningHomeomorph (I : Finset (A₁ ⊕ A₂)) :
 @[simp]
 theorem Iso.prod_toIso_groupEquiv_inl (a : A₁) :
     (Φ₁.prod Φ₂).toIso.groupEquiv (.inl a) = Φ₁.toIso.groupEquiv a := by
-  ext
-  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv,
-    ImplicitAtlas.Core.Iso.trans_groupEquiv, ImplicitAtlas.Core.Iso.ofEq_groupEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_groupEquiv, ImplicitAtlas.Core.Iso.prod_groupEquiv_inl]
-  -- Composites with identities, over the groups `Sum.elim Γ₁ Γ₂ (.inl a)`, which are `Γ₁ a` by
-  -- definition.
-  rfl
+  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_groupEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_groupEquiv, ImplicitAtlas.Core.Iso.prod_groupEquiv_inl]
 
 @[simp]
 theorem Iso.prod_toIso_groupEquiv_inr (b : A₂) :
     (Φ₁.prod Φ₂).toIso.groupEquiv (.inr b) = Φ₂.toIso.groupEquiv b := by
-  ext
-  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv,
-    ImplicitAtlas.Core.Iso.trans_groupEquiv, ImplicitAtlas.Core.Iso.ofEq_groupEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_groupEquiv, ImplicitAtlas.Core.Iso.prod_groupEquiv_inr]
-  -- As for `Iso.prod_toIso_groupEquiv_inl`.
-  rfl
+  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_groupEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_groupEquiv, ImplicitAtlas.Core.Iso.prod_groupEquiv_inr]
 
 @[simp]
 theorem Iso.prod_toIso_obstructionEquiv_inl (a : A₁) :
     (Φ₁.prod Φ₂).toIso.obstructionEquiv (.inl a) = Φ₁.toIso.obstructionEquiv a := by
-  ext
-  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.trans_obstructionEquiv, ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
+  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_obstructionEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_obstructionEquiv,
     ImplicitAtlas.Core.Iso.prod_obstructionEquiv_inl]
-  -- Composites with identities, over the spaces `Sum.elim E₁ E₂ (.inl a)`, which are `E₁ a` by
-  -- definition.
-  rfl
 
 @[simp]
 theorem Iso.prod_toIso_obstructionEquiv_inr (b : A₂) :
     (Φ₁.prod Φ₂).toIso.obstructionEquiv (.inr b) = Φ₂.toIso.obstructionEquiv b := by
-  ext
-  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.trans_obstructionEquiv, ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
-    ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv,
+  rw [Iso.prod_toIso, ImplicitAtlas.Core.Iso.ofEq_trans_obstructionEquiv,
+    ImplicitAtlas.Core.Iso.trans_ofEq_obstructionEquiv,
     ImplicitAtlas.Core.Iso.prod_obstructionEquiv_inr]
-  -- As for `Iso.prod_toIso_obstructionEquiv_inl`.
-  rfl
 
 variable (σ₁ σ₂) in
 /-- The product of the identity isomorphisms is the identity isomorphism of the product. -/
