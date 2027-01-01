@@ -214,6 +214,44 @@ theorem IsLevelOrNeckPoint.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono �
     · exact .inl (T.compStrictMono_s' hχ hP n).symm
     · exact .inr ⟨l, by simp, by simpa only [levelCoord_compStrictMono, comp_apply] using hl⟩
 
+/-- **One lift for all the points read along a subsequence, fixing the centres.** There is a map
+`L` that lifts every point `w` of the moving points `y l ∘ χ` at a level or in a neck of `T` read
+along a strictly increasing `χ`, for the subsequence `φ`, to a point `L s w` of the `y l` at that
+level or in that neck of `T`, for the subsequence `χ ∘ φ`, whose reading along `χ` is `w`
+(`IsLevelOrNeckPoint.of_compStrictMono`), and that sends the reading `fun ν ↦ T.s' n (χ ν)` of
+the centre of the neck above a level `n` back to `T.s' n`, as `HasNeckCentre.of_compStrictMono`
+asks. -/
+theorem exists_lift_isLevelOrNeckPoint_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    (y : κ → ℕ → ℝ × ℝ) (φ : ℕ → ℕ) :
+    ∃ L : T.ι ⊕ T.ι → (ℕ → ℝ × ℝ) → ℕ → ℝ × ℝ,
+      (∀ s w, (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) φ s w →
+        w = (fun ν ↦ L s w (χ ν)) ∧ T.IsLevelOrNeckPoint y (χ ∘ φ) s (L s w)) ∧
+      ∀ n, L (.inr n) (fun ν ↦ T.s' n (χ ν)) = T.s' n := by
+  classical
+  -- A lift of each point, chosen from `IsLevelOrNeckPoint.of_compStrictMono`.
+  let L₀ s w : ℕ → ℝ × ℝ :=
+    if hw : (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) φ s w then
+      (hw.of_compStrictMono hχ hP).choose else w
+  have hL₀ s w (hw : (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) φ s w) :
+      w = (fun ν ↦ L₀ s w (χ ν)) ∧ T.IsLevelOrNeckPoint y (χ ∘ φ) s (L₀ s w) := by
+    simpa only [L₀, hw, dite_true] using (hw.of_compStrictMono hχ hP).choose_spec
+  -- The reading of a centre is lifted to the centre itself.
+  let Lc n w : ℕ → ℝ × ℝ := if w = (fun ν ↦ T.s' n (χ ν)) then T.s' n else L₀ (.inr n) w
+  have hLc n w (hw : (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) φ
+      (.inr n) w) :
+      w = (fun ν ↦ Lc n w (χ ν)) ∧ T.IsLevelOrNeckPoint y (χ ∘ φ) (.inr n) (Lc n w) := by
+    by_cases hc : w = fun ν ↦ T.s' n (χ ν)
+    · simp only [Lc, hc, ↓reduceIte, true_and]
+      exact isLevelOrNeckPoint_inr_iff.2 (.inl rfl)
+    · simp only [Lc, hc, ↓reduceIte]
+      exact hL₀ _ w hw
+  have hLc' n : Lc n (fun ν ↦ T.s' n (χ ν)) = T.s' n := by simp only [Lc, ↓reduceIte]
+  refine ⟨Sum.elim (fun c ↦ L₀ (.inl c)) Lc, ?_, hLc'⟩
+  rintro (c | n) w hw
+  · exact hL₀ _ w hw
+  · exact hLc n w hw
+
 variable (T) in
 /-- **The centre of a neck among a set of points.** A relation between the sources of
 `IsLevelOrNeckPoint` and sets `Z` of sequences of points: for a level `c` of `T` (the source
