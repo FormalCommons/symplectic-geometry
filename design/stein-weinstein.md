@@ -20689,12 +20689,12 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_sub
       (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
       (κ : unitInterval → ℝ) (c₀ : ℝ) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (g : M → ℝ)
       (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
-      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ) (c₁ : ℝ),
-      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₁ < c ∧
-      (∀ x, c₁ ≤ f x → X' x = X x) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁ ∧
+      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ),
+      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₀ < c ∧
+      (∀ x, c₀ < f x → X' x = X x) ∧
+      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iic c₀ ∧
       ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite) ∧
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₀ < c₁ ∧
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
       ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
       (∀ t x, c₀ ≤ f x →
         (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
@@ -20710,7 +20710,7 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_sub
 ```
 
 The form is `ω` itself, on all of `M`; the field is `X` on
-`{f ≥ c₁}`, since `Φ 1` is the identity on the open set off `K`; the
+`{f > c₀}`, since `Φ 1` is the identity on the open set off `K`; the
 critical points are those of `ft 1` moved by `(Φ 1)⁻¹`, which maps `K`
 onto itself, so they are finite when those of `f` are (27b: no step
 creates one). `φ` is not `f` near `{f = c}`: the end function changes
