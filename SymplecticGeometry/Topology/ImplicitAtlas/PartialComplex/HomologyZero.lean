@@ -31,13 +31,15 @@ extension by zero of its restriction to `W` (`TopologicalSpace.Opens.isoExtendBy
 remains to compare the restrictions to `W`,
 `TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexHomologyZeroSheafRestrictIso`:
 
-* if `a = d + dim E_I` is not negative, the restriction of `𝓗⁰` to `W` is the sheaf of the
-  pullback to `W` of its K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), and
-  that pullback is identified with the K-presheaf of the restriction of `𝔬_(X rel ∂X)` by
+* if `a = d + dim E_I` is not negative
+  (`TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg`),
+  the restriction of `𝓗⁰` to `W` is the sheaf of the pullback to `W` of its K-sheaf
+  (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), and that pullback is identified with
+  the K-presheaf of the restriction of `𝔬_(X rel ∂X)` by
   `partialVirtualComplexHomologyZeroOverlapIso`;
-* if `a < 0`, the regular locus `X_I^reg` is empty (`regLocus_eq_empty_of_neg`), so is the
-  footprint `V_I` (`TauCeti.ImplicitAtlas.Core.footprint_eq_empty_of_regLocus_eq_empty`), hence
-  so is `W`, and any two sheaves on `W` are isomorphic (`TopCat.Sheaf.isTerminalOfIsEmpty`).
+* if `a < 0`, the footprint `V_I` is empty (`footprintOpens_eq_bot_of_neg`), since the regular
+  locus `X_I^reg` is, hence so is `W`, and any two sheaves on `W` are isomorphic
+  (`TopCat.Sheaf.isTerminalOfIsEmpty`).
 
 ## Main definitions
 
@@ -75,13 +77,36 @@ variable {I J B : Finset A}
 
 variable [T2Space X] [LocallyCompactSpace X]
 
+/-- The restrictions to `W = V_I ⊓ V_J` of the sheaf `𝓗⁰` of the pure partial virtual complex
+`R_IJ` and of `virtualOrientationRelBoundary 𝒜 k` are isomorphic when `d + dim E_I` is not
+negative: this is `partialVirtualComplexHomologyZeroOverlapIso`, for `a` the natural number
+`d + dim E_I`, read as an isomorphism of sheaves on `W`. -/
+def partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (ha : 0 ≤ d + Module.finrank ℝ ((α : I) → E α)) :
+    (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
+        (𝒜.isPure_partialVirtualComplex k hΓ hIJ hJB).homologyZeroSheaf ≅
+      (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
+        (𝒜.virtualOrientationRelBoundary k) :=
+  let W : Opens (TopCat.of X) := 𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J
+  let hF := 𝒜.isPure_partialVirtualComplex k hΓ hIJ hJB
+  W.sheafRestrict.mapIso (eqToIso hF.homologyZeroSheaf_def) ≪≫
+    (Sheaf.sheafEquivKSheafInverseSheafRestrictIso W).app hF.homologyZeroKSheaf ≪≫
+    (sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of W)).inverse.mapIso
+      (ObjectProperty.isoMk _
+        (eqToIso (congrArg (KPresheaf.pullback _).obj hF.homologyZeroKSheaf_obj) ≪≫
+          𝒜.partialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB
+            (a := (d + Module.finrank ℝ ((α : I) → E α)).toNat) (Int.toNat_of_nonneg ha) ≪≫
+          eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
+    ((sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of W)).unitIso.app _).symm
+
 /-- **`H⁰` of the partial complex and the relative virtual orientation sheaf agree on
 `V_I ∩ V_J`.** Let `𝒜` be an implicit atlas with boundary on a Hausdorff, locally compact space
 `X`, `k` a commutative ring where each isotropy group `Γ_α` has invertible order, `I ⊆ J ⊆ B`
 and `W = V_I ⊓ V_J`. The restriction to `W` of the sheaf `𝓗⁰` of the pure partial virtual
 complex `R_IJ` is isomorphic to the restriction to `W` of `virtualOrientationRelBoundary 𝒜 k`.
-If `d + dim E_I` is not negative, this is the sheaf form of
-`partialVirtualComplexHomologyZeroOverlapIso`; otherwise `W` is empty. -/
+If `d + dim E_I` is not negative, this is
+`partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg`; otherwise `W` is empty. -/
 def partialVirtualComplexHomologyZeroSheafRestrictIso (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
     (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
@@ -89,47 +114,19 @@ def partialVirtualComplexHomologyZeroSheafRestrictIso (hΓ : ∀ α, IsUnit (Nat
       (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
         (𝒜.virtualOrientationRelBoundary k) :=
   if ha : 0 ≤ d + Module.finrank ℝ ((α : I) → E α) then
-    let W : Opens (TopCat.of X) := 𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J
-    let hF := 𝒜.isPure_partialVirtualComplex k hΓ hIJ hJB
-    W.sheafRestrict.mapIso (eqToIso hF.homologyZeroSheaf_def) ≪≫
-      (Sheaf.sheafEquivKSheafInverseSheafRestrictIso W).app hF.homologyZeroKSheaf ≪≫
-      (sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of W)).inverse.mapIso
-        (ObjectProperty.isoMk _
-          (eqToIso (congrArg (KPresheaf.pullback _).obj hF.homologyZeroKSheaf_obj) ≪≫
-            𝒜.partialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB
-              (a := (d + Module.finrank ℝ ((α : I) → E α)).toNat) (Int.toNat_of_nonneg ha) ≪≫
-            eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
-      ((sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of W)).unitIso.app _).symm
+    𝒜.partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg k hΓ hIJ hJB ha
   else
     haveI : IsEmpty (TopCat.of (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))) :=
-      ⟨fun x ↦ by
-        have hI := not_le.1 ha
-        rw [Module.natCast_finrank_pi_finset] at hI
-        simpa [𝒜.footprint_eq_empty_of_regLocus_eq_empty (𝒜.regLocus_eq_empty_of_neg hI)] using
-          x.property.1⟩
+      ⟨fun x ↦ by simpa [𝒜.footprintOpens_eq_bot_of_neg (not_le.1 ha)] using x.property.1⟩
     (Sheaf.isTerminalOfIsEmpty _).uniqueUpToIso (Sheaf.isTerminalOfIsEmpty _)
 
-/-- If `d + dim E_I` is not negative, `partialVirtualComplexHomologyZeroSheafRestrictIso` compares
-the restriction to `W = V_I ⊓ V_J` of the sheaf `𝓗⁰` with the sheaf of the pullback to `W` of its
-K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), applies the sheaf functor to
-`partialVirtualComplexHomologyZeroOverlapIso`, for `a` the natural number `d + dim E_I`, and
-comes back by the unit of the equivalence of sheaves and K-sheaves. -/
+/-- If `d + dim E_I` is not negative, `partialVirtualComplexHomologyZeroSheafRestrictIso` is
+`partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg`. -/
 theorem partialVirtualComplexHomologyZeroSheafRestrictIso_of_nonneg
     (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (hIJ : I ⊆ J) (hJB : J ⊆ B)
     (ha : 0 ≤ d + Module.finrank ℝ ((α : I) → E α)) :
     𝒜.partialVirtualComplexHomologyZeroSheafRestrictIso k hΓ hIJ hJB =
-      (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.mapIso
-          (eqToIso (𝒜.isPure_partialVirtualComplex k hΓ hIJ hJB).homologyZeroSheaf_def) ≪≫
-        (Sheaf.sheafEquivKSheafInverseSheafRestrictIso _).app
-          (𝒜.isPure_partialVirtualComplex k hΓ hIJ hJB).homologyZeroKSheaf ≪≫
-        (sheafEquivKSheaf (ModuleCat.{w} k) _).inverse.mapIso
-          (ObjectProperty.isoMk _
-            (eqToIso (congrArg (KPresheaf.pullback _).obj
-                (𝒜.isPure_partialVirtualComplex k hΓ hIJ hJB).homologyZeroKSheaf_obj) ≪≫
-              𝒜.partialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB
-                (a := (d + Module.finrank ℝ ((α : I) → E α)).toNat) (Int.toNat_of_nonneg ha) ≪≫
-              eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
-        ((sheafEquivKSheaf (ModuleCat.{w} k) _).unitIso.app _).symm :=
+      𝒜.partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg k hΓ hIJ hJB ha :=
   dite_eq_left ha
 
 /-- **`H⁰` of the partial complex as the relative virtual orientation sheaf.** Let `𝒜` be an
