@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Bub
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderCoreSeminorm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderNeckSeminorm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereCore
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 
 /-!
 # The norms of the glued domain
@@ -46,8 +47,9 @@ of the glued domain themselves: a section or a one-form is measured through a fa
 representatives, one on each piece, which agree almost everywhere on the piece with its read-back,
 read in the frames of the piece and weighted as the piece says. On the bubble necks and at the
 unsmoothed bubble nodes, a one-form is measured by its framed read-back itself. The seminorm of a
-family depends only on its values on each piece (`GluingParam.gluedSectionSeminorm_congr`,
-`GluingParam.gluedFormSeminorm_congr`); with the lemmas of the files above that read the
+family depends only on its values on each piece, up to null sets
+(`GluingParam.gluedSectionSeminorm_congr`, `GluingParam.gluedFormSeminorm_congr`); with the lemmas
+of the files above that read the
 read-backs on each piece (such as `GluingParam.sphereCoreSeminorm_congr_coreSection`,
 `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`,
 `GluingParam.w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection`,
@@ -76,13 +78,15 @@ necks carry exponential weights as in §C.6.
 * `GluingParam.gluedSectionSeminorm_apply`, `GluingParam.gluedFormSeminorm_apply`: the seminorms
   are the sums of the seminorms of the pieces.
 * `GluingParam.sphereCoreSeminorm_le_gluedSectionSeminorm`,
-  `GluingParam.cylinderCoreSeminorm_le_gluedSectionSeminorm`,
-  `GluingParam.glueCylinderEndsSeminorm_le_gluedSectionSeminorm`,
+  `GluingParam.w1pRestrictSeminorm_cylinderCore_le_gluedSectionSeminorm`,
+  `GluingParam.w1pRestrictSeminorm_glueCylinderEnds_le_gluedSectionSeminorm`,
   `GluingParam.anchoredNeckSeminorm_le_gluedSectionSeminorm`,
   `GluingParam.anchoredNodeSeminorm_le_gluedSectionSeminorm` and their analogues for
-  `(0,1)`-forms: the seminorm of each piece is at most the seminorm of the glued domain.
+  `(0,1)`-forms, such as `GluingParam.lpRestrictSeminorm_cylinderCore_le_gluedFormSeminorm` and
+  `GluingParam.lpRestrictSeminorm_glueCylinderEnds_le_gluedFormSeminorm`: the seminorm of each
+  piece is at most the seminorm of the glued domain.
 * `GluingParam.gluedSectionSeminorm_congr`, `GluingParam.gluedFormSeminorm_congr`: the seminorms
-  depend only on the values of the representatives on each piece.
+  depend only on the values of the representatives on each piece, up to null sets.
 
 ## References
 
@@ -124,6 +128,13 @@ variable (g : x.GluingParam)
   [∀ a z, Module ℂ (V a z)] [∀ a z, TopologicalSpace (V a z)] [∀ a, FiberBundle G (V a)]
   [∀ a, VectorBundle ℂ G (V a)]
   (𝒜 : ∀ a, FiniteBundleAtlas ℂ (OnePoint ℂ) G (V a)) (r : ℝ≥0∞) [Fact (1 ≤ r)] (δ ρ₀ : ℝ)
+
+/-- The step shared by the bounds of the pieces below: a real number that is at most one of five
+nonnegative reals is at most their sum. -/
+private theorem le_add_add_add_add_of_le {t a b c d e : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hd : 0 ≤ d) (he : 0 ≤ e) (h : t ≤ a ∨ t ≤ b ∨ t ≤ c ∨ t ≤ d ∨ t ≤ e) :
+    t ≤ a + b + c + d + e := by
+  rcases h with h | h | h | h | h <;> linarith
 
 /-! ### Sections -/
 
@@ -190,48 +201,50 @@ theorem sphereCoreSeminorm_le_gluedSectionSeminorm (w : g.GluedSectionProduct F 
     (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) :
     g.sphereCoreSeminorm (𝒜 a) r ρ₀ a.val (w.1 a) ≤ g.gluedSectionSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedSectionSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_le_of_nonneg (le_add_of_le_of_nonneg
-    (le_add_of_le_of_nonneg ?_ (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)
-  exact Finset.single_le_sum (f := fun b ↦ g.sphereCoreSeminorm (𝒜 b) r ρ₀ b.val (w.1 b))
+  have hk := Finset.single_le_sum (f := fun b ↦ g.sphereCoreSeminorm (𝒜 b) r ρ₀ b.val (w.1 b))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ a)
+  rw [gluedSectionSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The `W^{1,r}` seminorm on the core of a cylinder `i` is at most the seminorm of the glued
 domain. -/
-theorem cylinderCoreSeminorm_le_gluedSectionSeminorm (w : g.GluedSectionProduct F 𝒜 r δ ρ₀)
+theorem w1pRestrictSeminorm_cylinderCore_le_gluedSectionSeminorm
+    (w : g.GluedSectionProduct F 𝒜 r δ ρ₀)
     (i : Fin (x.domain.length + 1)) :
     CylinderSobolev.W1p.restrictSeminorm F r (g.cylinderCore ρ₀ i) (w.2.1 i) ≤
       g.gluedSectionSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedSectionSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_le_of_nonneg (le_add_of_le_of_nonneg
-    (le_add_of_nonneg_of_le (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _) ?_)
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)
-  exact Finset.single_le_sum
+  have hk := Finset.single_le_sum
     (f := fun j ↦ CylinderSobolev.W1p.restrictSeminorm F r (g.cylinderCore ρ₀ j) (w.2.1 j))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ i)
+  rw [gluedSectionSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The weighted `W^{1,r}` seminorm on the necks and ends of a cylinder of the glued domain is at
 most the seminorm of the glued domain. -/
-theorem glueCylinderEndsSeminorm_le_gluedSectionSeminorm (w : g.GluedSectionProduct F 𝒜 r δ ρ₀)
+theorem w1pRestrictSeminorm_glueCylinderEnds_le_gluedSectionSeminorm
+    (w : g.GluedSectionProduct F 𝒜 r δ ρ₀)
     (i : {i : Fin (x.domain.length + 1) // g.deformCylinderIndex i =
       g.deformDomain.glueRunStart g.glueBreakParam g.nodeParam (g.cylinderClass i)}) :
     CylinderSobolev.W1p.restrictSeminorm F r (g.glueCylinderEnds ρ₀ i.val) (w.2.2.1 i) ≤
       g.gluedSectionSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedSectionSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_le_of_nonneg
-    (le_add_of_nonneg_of_le (add_nonneg (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)
-      (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) ?_)
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)
-  exact Finset.single_le_sum (f := fun j : {i : Fin (x.domain.length + 1) //
+  have hk := Finset.single_le_sum (f := fun j : {i : Fin (x.domain.length + 1) //
       g.deformCylinderIndex i =
         g.deformDomain.glueRunStart g.glueBreakParam g.nodeParam (g.cylinderClass i)} ↦
       CylinderSobolev.W1p.restrictSeminorm F r (g.glueCylinderEnds ρ₀ j.val) (w.2.2.1 j))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ i)
+  rw [gluedSectionSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The anchored seminorm of the neck of a bubble node `f` with `g.nodeParam f ≠ 0` is at most the
 seminorm of the glued domain. -/
@@ -240,15 +253,15 @@ theorem anchoredNeckSeminorm_le_gluedSectionSeminorm (w : g.GluedSectionProduct 
     anchoredNeckSeminorm r δ (g.neckLength ρ₀ f) (w.2.2.2.1 f) ≤
       g.gluedSectionSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedSectionSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_nonneg_of_le (add_nonneg (add_nonneg
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) ?_)
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)
-  exact Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
+  have hk := Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
       f ∉ range x.domain.breakNode ∧ g.nodeParam f ≠ 0} ↦
       anchoredNeckSeminorm r δ (g.neckLength ρ₀ e) (w.2.2.2.1 e))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ f)
+  rw [gluedSectionSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The anchored seminorm of a bubble node `f` with `g.nodeParam f = 0` is at most the seminorm of
 the glued domain. -/
@@ -256,14 +269,14 @@ theorem anchoredNodeSeminorm_le_gluedSectionSeminorm (w : g.GluedSectionProduct 
     (f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ g.nodeParam f = 0}) :
     anchoredNodeSeminorm r δ (w.2.2.2.2 f) ≤ g.gluedSectionSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedSectionSeminorm_apply]
-  refine le_add_of_nonneg_of_le (add_nonneg (add_nonneg (add_nonneg
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    ?_
-  exact Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
+  have hk := Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
       f ∉ range x.domain.breakNode ∧ g.nodeParam f = 0} ↦ anchoredNodeSeminorm r δ (w.2.2.2.2 e))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ f)
+  rw [gluedSectionSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- **The seminorm of the glued domain on sections depends only on the values on each piece**:
 two families `w`, `w'` of representatives have the same seminorm if their Sobolev sections on
@@ -336,23 +349,9 @@ abbrev GluedFormProduct :=
     ({f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ g.nodeParam f = 0} →
       endFormSpace F r δ × endFormSpace F r δ)
 
-/-! The instance search for the algebraic structure of a product over the spheres of spaces of
-Sobolev `(0,1)`-forms, each over its own bundle, does not end within the default limits when it
-goes under the binder over the spheres, although it does for each sphere. The instances below
-give that structure componentwise, as `Pi.addCommGroup` and `Pi.module` do, from the instances of
-each sphere, and then on the whole product. -/
-
-instance instAddCommGroupPiZeroOneSobolevSections :
-    AddCommGroup (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) :=
-  @Pi.addCommGroup _ _ fun _ ↦ inferInstance
-
-instance instModulePiZeroOneSobolevSections :
-    Module ℝ (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) :=
-  @Pi.module _ _ _ _ (fun _ ↦ inferInstance) fun _ ↦ inferInstance
-
-instance instSMulPiZeroOneSobolevSections :
-    SMul ℝ (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) :=
-  (instModulePiZeroOneSobolevSections 𝒜 r).toSMul
+/-! The additive group and real module structures of the product are those of its factors. They
+are stated here, since the search for them through the product and the family over the spheres
+does not end within the default limits when it starts from the seminorms below. -/
 
 instance : AddCommGroup (g.GluedFormProduct F 𝒜 r δ ρ₀) := inferInstance
 
@@ -366,6 +365,9 @@ of the `f i`, of the `L^r` seminorms on the necks and ends of the glued cylinder
 of the weighted neck seminorms of the `υ e`, and of the weighted end seminorms of the two
 components of each `υ' e`. -/
 def gluedFormSeminorm : Seminorm ℝ (g.GluedFormProduct F 𝒜 r δ ρ₀) :=
+  -- The identity fixes the domain of each composite of projections as the product, with the
+  -- instances above; with the domain left to unification, the search for its additive group
+  -- structure goes through the factors and does not end within the default limits.
   let idL : g.GluedFormProduct F 𝒜 r δ ρ₀ →ₗ[ℝ] g.GluedFormProduct F 𝒜 r δ ρ₀ := LinearMap.id
   (∑ a, (g.sphereCoreFormSeminorm (𝒜 a) r ρ₀ a.val).comp
       (LinearMap.proj a ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ idL)) +
@@ -407,48 +409,49 @@ theorem sphereCoreFormSeminorm_le_gluedFormSeminorm (w : g.GluedFormProduct F �
     (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) :
     g.sphereCoreFormSeminorm (𝒜 a) r ρ₀ a.val (w.1 a) ≤ g.gluedFormSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedFormSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_le_of_nonneg (le_add_of_le_of_nonneg
-    (le_add_of_le_of_nonneg ?_ (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ add_nonneg (apply_nonneg _ _) (apply_nonneg _ _))
-  exact Finset.single_le_sum (f := fun b ↦ g.sphereCoreFormSeminorm (𝒜 b) r ρ₀ b.val (w.1 b))
+  have hk := Finset.single_le_sum (f := fun b ↦ g.sphereCoreFormSeminorm (𝒜 b) r ρ₀ b.val (w.1 b))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ a)
+  rw [gluedFormSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The `L^r` seminorm on the core of a cylinder `i` is at most the seminorm of the glued domain
 on `(0,1)`-forms. -/
-theorem cylinderCoreFormSeminorm_le_gluedFormSeminorm (w : g.GluedFormProduct F 𝒜 r δ ρ₀)
+theorem lpRestrictSeminorm_cylinderCore_le_gluedFormSeminorm
+    (w : g.GluedFormProduct F 𝒜 r δ ρ₀)
     (i : Fin (x.domain.length + 1)) :
     Lp.restrictSeminorm ℝ (g.cylinderCore ρ₀ i) (w.2.1 i) ≤ g.gluedFormSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedFormSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_le_of_nonneg (le_add_of_le_of_nonneg
-    (le_add_of_nonneg_of_le (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _) ?_)
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ add_nonneg (apply_nonneg _ _) (apply_nonneg _ _))
-  exact Finset.single_le_sum
+  have hk := Finset.single_le_sum
     (f := fun j ↦ Lp.restrictSeminorm ℝ (g.cylinderCore ρ₀ j) (w.2.1 j))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ i)
+  rw [gluedFormSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The weighted `L^r` seminorm on the necks and ends of a cylinder of the glued domain is at most
 the seminorm of the glued domain on `(0,1)`-forms. -/
-theorem glueCylinderEndsFormSeminorm_le_gluedFormSeminorm (w : g.GluedFormProduct F 𝒜 r δ ρ₀)
+theorem lpRestrictSeminorm_glueCylinderEnds_le_gluedFormSeminorm
+    (w : g.GluedFormProduct F 𝒜 r δ ρ₀)
     (i : {i : Fin (x.domain.length + 1) // g.deformCylinderIndex i =
       g.deformDomain.glueRunStart g.glueBreakParam g.nodeParam (g.cylinderClass i)}) :
     Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ i.val) (w.2.2.1 i) ≤
       g.gluedFormSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedFormSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_le_of_nonneg
-    (le_add_of_nonneg_of_le (add_nonneg (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)
-      (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) ?_)
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ add_nonneg (apply_nonneg _ _) (apply_nonneg _ _))
-  exact Finset.single_le_sum (f := fun j : {i : Fin (x.domain.length + 1) //
+  have hk := Finset.single_le_sum (f := fun j : {i : Fin (x.domain.length + 1) //
       g.deformCylinderIndex i =
         g.deformDomain.glueRunStart g.glueBreakParam g.nodeParam (g.cylinderClass i)} ↦
       Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ j.val) (w.2.2.1 j))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ i)
+  rw [gluedFormSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The weighted seminorm of the neck of a bubble node `e` with `g.nodeParam e ≠ 0` is at most the
 seminorm of the glued domain on `(0,1)`-forms. -/
@@ -457,15 +460,15 @@ theorem neckFormSeminorm_le_gluedFormSeminorm (w : g.GluedFormProduct F 𝒜 r �
     neckFormSeminorm r δ (g.neckLength ρ₀ e) (w.2.2.2.1 e) ≤
       g.gluedFormSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedFormSeminorm_apply]
-  refine le_add_of_le_of_nonneg (le_add_of_nonneg_of_le (add_nonneg (add_nonneg
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) ?_)
-    (Finset.sum_nonneg fun _ _ ↦ add_nonneg (apply_nonneg _ _) (apply_nonneg _ _))
-  exact Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
+  have hk := Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
       f ∉ range x.domain.breakNode ∧ g.nodeParam f ≠ 0} ↦
       neckFormSeminorm r δ (g.neckLength ρ₀ e) (w.2.2.2.1 e))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ e)
+  rw [gluedFormSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- The sum of the weighted seminorms of the two ends of a bubble node `e` with
 `g.nodeParam e = 0` is at most the seminorm of the glued domain on `(0,1)`-forms. -/
@@ -474,24 +477,26 @@ theorem endFormSeminorm_add_le_gluedFormSeminorm (w : g.GluedFormProduct F 𝒜 
     endFormSeminorm r δ (w.2.2.2.2 e).1 + endFormSeminorm r δ (w.2.2.2.2 e).2 ≤
       g.gluedFormSeminorm F 𝒜 r δ ρ₀ w := by
   classical
-  rw [gluedFormSeminorm_apply]
-  refine le_add_of_nonneg_of_le (add_nonneg (add_nonneg (add_nonneg
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _)) (Finset.sum_nonneg fun _ _ ↦ apply_nonneg _ _))
-    ?_
-  exact Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
+  have hk := Finset.single_le_sum (f := fun e : {f : x.domain.Flag //
       f ∉ range x.domain.breakNode ∧ g.nodeParam f = 0} ↦
       endFormSeminorm r δ (w.2.2.2.2 e).1 + endFormSeminorm r δ (w.2.2.2.2 e).2)
     (fun _ _ ↦ add_nonneg (apply_nonneg _ _) (apply_nonneg _ _)) (Finset.mem_univ e)
+  rw [gluedFormSeminorm_apply]
+  exact le_add_add_add_add_of_le (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity)
+    (by tauto)
 
 /-- **The seminorm of the glued domain on `(0,1)`-forms depends only on the values on each
 piece**: two families `w`, `w'` of representatives have the same seminorm if their Sobolev
 `(0,1)`-forms on each sphere `a` are represented by one-forms that agree on its core, if on the
 core of each cylinder, and on the necks and ends of each cylinder of the glued domain, their
-elements of `Lp F r stripMeasure` agree almost everywhere, and if their one-forms on the bubble
-necks and at the unsmoothed bubble nodes are the same. On these last pieces the weighted norms
-integrate over the piece only, so a one-form of the glued domain is measured there by its framed
-read-back itself, and two families that measure one one-form agree there. -/
+elements of `Lp F r stripMeasure` agree almost everywhere, if their one-forms on each bubble neck
+agree almost everywhere on it for the neck measure, and if at each unsmoothed bubble node their
+one-forms on each branch agree almost everywhere on the end. On these last pieces the weighted
+norms integrate over the piece only, so a one-form of the glued domain is measured there by its
+framed read-back itself, and two families that measure one one-form agree there up to null
+sets. -/
 theorem gluedFormSeminorm_congr {w w' : g.GluedFormProduct F 𝒜 r δ ρ₀}
     {η η' : ∀ a z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V a z}
     (hη : ∀ a, ((w.1 a : zeroOneSobolevSections (𝒜 a) volume r 0) :
@@ -503,16 +508,24 @@ theorem gluedFormSeminorm_congr {w w' : g.GluedFormProduct F 𝒜 r δ ρ₀}
     (hends : ∀ i : {i : Fin (x.domain.length + 1) // g.deformCylinderIndex i =
         g.deformDomain.glueRunStart g.glueBreakParam g.nodeParam (g.cylinderClass i)},
       ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i.val), w.2.2.1 i q = w'.2.2.1 i q)
-    (hnodes : w.2.2.2 = w'.2.2.2) :
+    (hneck : ∀ e : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ g.nodeParam f ≠ 0},
+      (w.2.2.2.1 e : ℝ × ℝ → (ℝ × ℝ →L[ℝ] F)) =ᵐ[neckMeasure (g.neckLength ρ₀ e)] w'.2.2.2.1 e)
+    (hnode₁ : ∀ e, ((w.2.2.2.2 e).1 : ℝ × ℝ → (ℝ × ℝ →L[ℝ] F)) =ᵐ[cylinderEndMeasure]
+      (w'.2.2.2.2 e).1)
+    (hnode₂ : ∀ e, ((w.2.2.2.2 e).2 : ℝ × ℝ → (ℝ × ℝ →L[ℝ] F)) =ᵐ[cylinderEndMeasure]
+      (w'.2.2.2.2 e).2) :
     g.gluedFormSeminorm F 𝒜 r δ ρ₀ w = g.gluedFormSeminorm F 𝒜 r δ ρ₀ w' := by
   classical
-  rw [gluedFormSeminorm_apply, gluedFormSeminorm_apply, hnodes]
+  rw [gluedFormSeminorm_apply, gluedFormSeminorm_apply]
   refine congrArg₂ (· + ·) (congrArg₂ (· + ·) (congrArg₂ (· + ·) (congrArg₂ (· + ·)
     (Finset.sum_congr rfl fun a _ ↦ sphereCoreFormSeminorm_congr (hη a) (hη' a) (hηη' a))
     (Finset.sum_congr rfl fun i _ ↦ Lp.restrictSeminorm_eq_of_ae_eq ℝ (hcore i)
       (ae_of_all _ fun _ ↦ rfl)))
     (Finset.sum_congr rfl fun i _ ↦ Lp.restrictSeminorm_eq_of_ae_eq ℝ (hends i)
-      (ae_of_all _ fun _ ↦ rfl))) rfl) rfl
+      (ae_of_all _ fun _ ↦ rfl)))
+    (Finset.sum_congr rfl fun e _ ↦ neckFormSeminorm_congr_ae (hneck e)))
+    (Finset.sum_congr rfl fun e _ ↦ congrArg₂ (· + ·) (endFormSeminorm_congr_ae (hnode₁ e))
+      (endFormSeminorm_congr_ae (hnode₂ e)))
 
 end GluingParam
 

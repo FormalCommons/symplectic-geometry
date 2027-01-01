@@ -2518,7 +2518,8 @@ the two segments have different types of components and of nodes
 their combinatorics, and is then the comparison above along the
 isomorphism of Serre graphs of the two segments, with every `M v = 1`.
 
-**The norms of the glued domain** (`Gluing/Norm.lean`). The error
+**The norms of the glued domain** (`Gluing/GluedNorm.lean`; the glued
+admissible weight is in `Gluing/Norm.lean`). The error
 estimate, the based section, the right inverse and the quadratic
 estimate are uniform statements in `g`, so they are made in one family
 of norms, fixed here before the preglued map. These are not the norms
@@ -2535,13 +2536,16 @@ that norm of order one, and the estimate fails in it. As in
 from its ends with its own metric, the norms below keep each old
 component at its own scale.
 
-The file uses nothing of the later steps: the norms take as parameters
+The file uses nothing of the later steps: the norms take as parameter
 a radius `ρ₀ > 0` below which the discs about the special points of
-each component are pairwise disjoint, at each bubble node a frame
-`Ψ : GluedCurve _ → F ≃L[ℝ] E` on the glued domain, one for both sides
-(a trivialization of `TM` near the value of `x.u` at the node, composed
-with the map), and frames along the map on the cores and the necks,
-in which sections and one-forms are read as vector-valued functions.
+each component are pairwise disjoint. The frames in which sections and
+one-forms are read as vector-valued functions, at each bubble node a
+frame `Ψ : GluedCurve _ → F ≃L[ℝ] E` on the glued domain, one for both
+sides (a trivialization of `TM` near the value of `x.u` at the node,
+composed with the map), and frames along the map on the cores and the
+necks, are not parameters of the norms: they enter only through the
+relation that a family of representatives represents a section or a
+one-form.
 `Gluing/Pregluing.lean` takes `ρ₀ = x.motionRadius / 2`,
 which meets this condition at a special point at `∞` as at the finite
 ones, since the clearance of `x.motionRadius` below includes the disc
@@ -2584,7 +2588,7 @@ bundle atlases on the spheres.
   `s ∈ [0, ∞)` with the weight `e^{δ_b s}`, the anchor is the value at
   the node, counted once for the two branches.
 - *Breaks.* The necks and ends of the cylinders carry the glued
-  admissible weight, defined in this file too (see *The based
+  admissible weight, defined in `Gluing/Norm.lean` (see *The based
   section*); the cores of the glued cylinders are translates, already
   at their own scale.
 
@@ -2785,7 +2789,7 @@ values are carried back to `u_g` by the frames: the glued frames of the
 cylinders, which on a neck are `d κ_t` after the unitary loop frame of the
 chart, the same on both sides, and the bundle atlases on the spheres. The
 domain is the glued `sobolevDomain`, with the norms of
-`Gluing/Norm.lean` in these frames, equivalent to its own for each
+`Gluing/GluedNorm.lean` in these frames, equivalent to its own for each
 fixed `g` (proved here), whose break necks carry the glued admissible weight
 (on a neck, `κ'` is `δ` on the side of the cylinder `j` and `-δ` on the
 other, as Pardon's weights on the necks), so that on each cylinder the
@@ -2908,7 +2912,7 @@ has the constants in its kernel, so the weight cannot be taken off as
 on a break, and the weighted ends differ by `2 δ`. Bubble necks
 therefore get their own linear gluing, which Tau Ceti does not state.
 It follows [Pardon2016] §C.7: the domain is cut into compact parts and
-cylindrical ends, the norms are those of `Gluing/Norm.lean` (each core
+cylindrical ends, the norms are those of `Gluing/GluedNorm.lean` (each core
 at its own scale, the anchored weight `e^{δ_b min (s, L - s)}` on the
 neck), with which the norms of the pieces are compared on the neck, and an approximate right inverse is patched from
 the right inverses of the pieces by cutoffs on the neck. That patching
@@ -2921,7 +2925,7 @@ which the file credits by name.
 remainder `N_g ζ = Ŝ_g ζ - Ŝ_g 0 - D_g ζ` of the map with the affine
 incidence rows satisfies
 `‖N_g ζ₁ - N_g ζ₂‖ ≤ (L / 2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` on a ball of radius
-independent of `g`, in the norms of `Gluing/Norm.lean`, the hypothesis
+independent of `g`, in the norms of `Gluing/GluedNorm.lean`, the hypothesis
 of Tau Ceti's
 `TauCeti.exists_mem_range_norm_le_add_add_eq_zero`. Its incidence part
 vanishes, so the estimate is one for the equation rows `F_g`, which
@@ -3031,7 +3035,7 @@ The building issues of issue 7, in order; each waits for building issue
    `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
    to `Gluing/Motion.lean`. Waits for 1, 2, 3 and 11.
 5. `Gluing/Section.lean`: the based section, the mark displacements,
-   the equivalence for fixed `g` of the norms of `Gluing/Norm.lean` with
+   the equivalence for fixed `g` of the norms of `Gluing/GluedNorm.lean` with
    those of the glued `sobolevDomain`, and
    `surjective_gluingSectionDeriv_iff`. Waits for 4.
 6. `Gluing/RightInverse.lean`: the uniform right inverse. Waits for 5;
@@ -3046,9 +3050,9 @@ The building issues of issue 7, in order; each waits for building issue
    trajectories* (#28427), which turns the surjectivity in `W^{1,r}`
    into membership of `regLocus`.
 10. `Gluing/Surjectivity.lean`: `eventually_exists_glue_iso`. Waits for 8.
-11. `Gluing/Norm.lean`: the norms of the glued domain, with the Hardy
-    bound in `Analysis/Sobolev/Cylinder/Anchored.lean`, with `ρ₀` and
-    the frames as parameters. Waits for 1. It
+11. `Gluing/GluedNorm.lean`: the norms of the glued domain, with the
+    Hardy bound in `Analysis/Sobolev/Cylinder/Anchored.lean`, with `ρ₀`
+    as parameter and the frames only in the representatives. Waits for 1. It
     comes before 4 in the order of building; it is numbered last so
     that the numbers of the issues already opened stay.
 
