@@ -454,7 +454,8 @@ level `ιT c`, a level `ιE a d c` with `d` a descendant of `a`, or a constant l
 rescaled differences along the whole sequence
 (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come from one source: the readings of
 the `Y a` at a level or in a neck of `T`
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), or the points of the merged tree
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`, whose readings of a `Y a` in the neck
+above a level `n` tend to infinity in norm at `n`), or the points of the merged tree
 of one of the `a` (`Trajectory.IsMergedTreePoint`), all read through one pair of readings and
 centres when the source carries a level of a tree `S d` (`Trajectory.MergedTreeSource`). For the
 readings at a level `c` of `T`, the constant sphere takes the value
@@ -477,7 +478,7 @@ def IsLevelSourceOfMem (j : Fin N) (z : ℝ × ℝ)
     ∀ X, (∃ c, ιT c = X) ∨
       (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
         IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
-      R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
+      R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y id)
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
           (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) X
@@ -496,7 +497,7 @@ theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
       ∀ X, (∃ c, ιT c = X) ∨
         (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
           IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
-        R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
+        R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y id)
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
             (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) X :=
@@ -564,7 +565,8 @@ theorem IsLevelSourceOfMem.compStrictMono
   · exact .inl h₁
   · exact .inr (.inl h₂)
   · exact .inr (.inr (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint h₃ hχ hχ
-      (id_comp χ) (fun _ _ hw ↦ hw.compStrictMono hχ hP) id (fun _ ↦ rfl) (Sum.forall.2
+      (id_comp χ) (fun _ _ hw ↦ (hw.comp_tendsto hχ.tendsto_atTop).compStrictMono hχ hP) id
+      (fun _ ↦ rfl) (Sum.forall.2
         ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2,
           fun _ _ _ _ ↦ trivial⟩)))
 
@@ -966,8 +968,9 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
         exact .inr (.inl ⟨a.val, d, had, c', hc'⟩)
       · exact .inr (.inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff 0).2
           (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
-            h hχ₂' hχ₂ rfl (fun _ _ hw ↦ hw.compStrictMono hχ₂ (hP z)) Subtype.val
-            (fun _ ↦ rfl) (Sum.forall.2
+            h hχ₂' hχ₂ rfl
+            (fun _ _ hw ↦ (hw.comp_tendsto hχ₂'.tendsto_atTop).compStrictMono hχ₂ (hP z))
+            Subtype.val (fun _ ↦ rfl) (Sum.forall.2
               ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2,
                 fun _ _ _ _ ↦ trivial⟩))))
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
