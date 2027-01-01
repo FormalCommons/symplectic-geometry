@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Analysis.Complex.CauchyEstimate
+import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
@@ -24,7 +25,8 @@ of `f` read in charts on `K` by `C * ε`, with `C` depending only on `K`, `U` an
 
 The bound in one chart is the estimate on a compact subset of `E`,
 `IsCompact.exists_norm_fderiv_le_mul`, applied to `f` read in the chart, on the image of `K`; the
-second applies it to the compact pieces of `K` that `IsCompact.finite_compact_cover` gives.
+second applies it to the compact pieces of `K` that
+`IsCompact.exists_finset_isCompact_subset_chartAt_source` gives.
 -/
 
 public section
@@ -68,17 +70,11 @@ theorem IsCompact.exists_finset_norm_fderiv_comp_extChartAt_symm_le [T2Space M] 
       ∀ x ∈ s, ∀ y ∈ L x, ∀ (f : M → F) (ε : ℝ), MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, F) f U →
         (∀ z ∈ U, ‖f z‖ ≤ ε) →
           ‖fderiv ℂ (f ∘ (extChartAt 𝓘(ℂ, E) x).symm) (extChartAt 𝓘(ℂ, E) x y)‖ ≤ C * ε := by
-  obtain ⟨t, -, hKt⟩ := hK.elim_nhds_subcover (fun x ↦ (chartAt E x).source)
-    fun x _ ↦ chart_source_mem_nhds E x
-  obtain ⟨L, hLc, hLs, hKL⟩ := hK.finite_compact_cover t (fun x ↦ (chartAt E x).source)
-    (fun x _ ↦ (chartAt E x).open_source) hKt
-  have hLKc : ∀ x, IsCompact (L x ∩ K) := fun x ↦ (hLc x).inter_right hK.isClosed
+  obtain ⟨t, L, hLc, hLK, hLs, hKL⟩ := hK.exists_finset_isCompact_subset_chartAt_source E
   choose C hC0 hC using fun x ↦
-    (hLKc x).exists_norm_fderiv_comp_extChartAt_symm_le (F := F) hU
-      (inter_subset_right.trans hKU) (inter_subset_left.trans (hLs x))
-  refine ⟨t, fun x ↦ L x ∩ K, ∑ x ∈ t, C x, Finset.sum_nonneg fun x _ ↦ hC0 x, ?_,
-    fun x ↦ ⟨hLKc x, inter_subset_left.trans (hLs x)⟩, fun x hx y hy f ε hf hfε ↦ ?_⟩
-  · rw [← iUnion₂_inter, ← hKL, inter_self]
+    (hLc x).exists_norm_fderiv_comp_extChartAt_symm_le (F := F) hU ((hLK x).trans hKU) (hLs x)
+  refine ⟨t, L, ∑ x ∈ t, C x, Finset.sum_nonneg fun x _ ↦ hC0 x, hKL,
+    fun x ↦ ⟨hLc x, hLs x⟩, fun x hx y hy f ε hf hfε ↦ ?_⟩
   refine (hC x f ε hf hfε y hy).trans ?_
   exact mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun i _ ↦ hC0 i) hx)
-    ((norm_nonneg _).trans (hfε y (hKU hy.2)))
+    ((norm_nonneg _).trans (hfε y (hKU (hLK x hy))))
