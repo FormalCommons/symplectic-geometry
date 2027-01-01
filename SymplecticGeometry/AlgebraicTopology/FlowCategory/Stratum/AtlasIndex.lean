@@ -1137,14 +1137,8 @@ lemma restrict_trans_restrict (C : ∀ T, Set (B T)) (s : Stratum t) :
       (Equiv.sigmaCongrRight fun x : s.placesAbove ↦
           Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).toEmbedding.trans
         (restrict Abar (fun T ↦ Subtype.val '' C T) s) :=
-  DFunLike.ext _ _ fun a ↦ by
-    rw [Function.Embedding.trans_apply, Function.Embedding.trans_apply]
-    -- `Equiv.sigmaCongrRight` keeps the place of `a` by definition; so does `restrict`, which reads
-    -- the index through a cast along an equality of types that holds by definition. Both sides
-    -- are the element `a.snd.val.val` of `Abar` at the place of `a`.
-    refine atlasIndex.ext (by rw [place_restrict, place_restrict, place_restrict]; rfl) <|
-      (snd_restrict_heq _ _).trans (HEq.trans ?_ (snd_restrict_heq _ _).symm)
-    rfl
+  DFunLike.ext _ _ fun _ ↦ atlasIndex.ext (place_restrict ..) <|
+    (snd_restrict_heq _ _).trans (snd_restrict_heq _ _).symm
 
 end restrict
 
