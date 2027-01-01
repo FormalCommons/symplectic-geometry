@@ -4749,7 +4749,9 @@ handles [Weinstein1991].
     homotopy that joins $(\sigma,Y,f)$ to $(\sigma,X_\psi,\psi)$. The Stein
     side calls
     `IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
-    on its own, and that theorem keeps only the form.
+    on its own, and that theorem returns, besides the form, the
+    homotopy, the Stein structure at its end and the Moser diffeotopy
+    that it builds.
   - *The missing step, new in this part.* A theorem in
     `Geometry/Symplectic/Weinstein/Stein/Deformation.lean`: every
     compact Weinstein domain is deformation equivalent, in the sense of

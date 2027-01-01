@@ -524,9 +524,8 @@ for a Stein domain $V$ with a Morse function $\psi$. The route of
   whose compact-support hypothesis the pulled-back homotopy meets. This is
   chosen over an argument that the functions have no interior maximum,
   because the lemma exists.
-- *Second half.* A variant of
-  `IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
-  (`Stein/Domain.lean`) that also returns the Stein structure
+- *Second half.* `IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
+  (`Stein/Domain.lean`), which also returns the Stein structure
   of its call to `exists_isSteinStructureOn_top_smul` at the end of the
   finite homotopy. With `isWeinsteinHomotopy_one_sub_mul_add_mul` this
   joins the end of the first half to that Stein structure. The remaining
@@ -609,8 +608,8 @@ including what it names of parts 77 and 79.
    `Weinstein/Deformation.lean`.
 9. `Lefschetz/TotalSpace.lean`. Needs 4, 7, 8, and part 77's
    `Weinstein/Deformation.lean`.
-10. `IsWeinsteinHomotopy.inv_smul` and the variant of
-    `exists_isSteinFunction_preimage_Iic_eq_range` that returns its
+10. `IsWeinsteinHomotopy.inv_smul` and
+    `exists_isSteinFunction_preimage_Iic_eq_range` returning its
     witnesses: a refactor issue of its own for `Stein/Domain.lean`.
 11. `Stein/Level.lean`: `isWeinsteinHomotopy_mpullbackDCSegment`.
 12. `Stein/Deformation.lean`. Needs 10, 11 and part 77.
