@@ -188,6 +188,34 @@ theorem restrict_orderIso :
     (Φ.restrict s).orderIso = Φ.orderIso.restrictIic s :=
   (rfl)
 
+variable {s} in
+omit [Finite S] [Finite S'] in
+/-- `preimage_baseStratum_Iic` at a stratum `t` of `S'` equal to `Φ.orderIso s`. -/
+theorem preimage_baseStratum_Iic_of_eq {t : S'} (ht : Φ.orderIso s = t) :
+    σ.baseStratum ⁻¹' Iic s = τ.baseStratum ⁻¹' Iic t :=
+  ht ▸ Φ.preimage_baseStratum_Iic s
+
+variable {s} in
+omit [Finite S] [Finite S'] in
+/-- `preimage_restrictAtlas_boundary` at a stratum `t` of `S'` equal to `Φ.orderIso s`. -/
+theorem preimage_restrictAtlas_boundary_of_eq {t : S'} (ht : Φ.orderIso s = t) :
+    Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio s) =
+      Homeomorph.setCongr (Φ.preimage_baseStratum_Iic_of_eq ht) ⁻¹'
+        (Subtype.val ⁻¹' (τ.baseStratum ⁻¹' Iio t)) := by
+  subst ht
+  exact Φ.preimage_restrictAtlas_boundary s
+
+variable {s} in
+/-- **Restriction to a closed stratum along an isomorphism**, at a stratum `t` of `S'` equal to
+the image `Φ.orderIso s` of `s`: `Iso.restrict` with its target the restriction of `τ` to `t`
+itself. This is useful where `Φ.orderIso s` and `t` are equal but not by definition. -/
+def restrictOfEq {t : S'} (ht : Φ.orderIso s = t) :
+    ((σ.restrictCellLikeStratification s).transport
+      (Homeomorph.setCongr (Φ.preimage_baseStratum_Iic_of_eq ht))
+      (Φ.preimage_restrictAtlas_boundary_of_eq ht)).Iso (τ.restrictCellLikeStratification t) := by
+  subst ht
+  exact Φ.restrict s
+
 end Iso
 
 /-! ### Restriction along a transport -/
