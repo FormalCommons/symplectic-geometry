@@ -9,6 +9,8 @@ public import Mathlib.MeasureTheory.Covering.Differentiation
 public import TauCeti.MeasureTheory.Function.MemLpLoc
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
+import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.WithDensity
+import SymplecticGeometry.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
@@ -78,26 +80,9 @@ theorem ae_tendsto_lintegral_eNorm_sub_rpow_div {p : ℝ≥0∞} (hp0 : p ≠ 0)
     ∀ᵐ x ∂μ, Tendsto (fun a => (∫⁻ y in a, ‖f y - f x‖ₑ ^ p.toReal ∂μ) / μ a)
       (v.filterAt x) (𝓝 0) := by
   have hp' : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
-  -- `f` is a.e. strongly measurable, since it is so on a countable cover by open sets.
-  have hmeas : AEStronglyMeasurable f μ := by
-    choose s hs hfs using hf
-    obtain ⟨T, hTc, hT⟩ := TopologicalSpace.countable_cover_nhds hs
-    have : Countable T := hTc.to_subtype
-    rw [← Measure.restrict_univ (μ := μ), ← hT, biUnion_eq_iUnion]
-    exact AEStronglyMeasurable.iUnion fun x => (hfs x).aestronglyMeasurable
-  -- For each `c`, the integral of `‖f - c‖ₑ ^ p` is finite near every point.
-  have hfin (c : E) :
-      IsLocallyFiniteMeasure (μ.withDensity fun y => ‖f y - c‖ₑ ^ p.toReal) := by
-    refine ⟨fun x => ?_⟩
-    obtain ⟨s, hs, hfs⟩ := hf x
-    obtain ⟨t, ht, htμ⟩ := μ.finiteAt_nhds x
-    refine ⟨s ∩ t, inter_mem hs ht, ?_⟩
-    have : IsFiniteMeasure (μ.restrict (s ∩ t)) :=
-      isFiniteMeasure_restrict.2 ((measure_mono inter_subset_right).trans_lt htμ).ne
-    have hm : MemLp (fun y => f y - c) p (μ.restrict (s ∩ t)) :=
-      (hfs.mono_measure (Measure.restrict_mono inter_subset_left le_rfl)).sub (memLp_const c)
-    rw [withDensity_apply']
-    exact lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp hm.eLpNorm_lt_top
+  have hmeas : AEStronglyMeasurable f μ :=
+    aestronglyMeasurable_of_forall_nhds fun x =>
+      (hf x).imp fun _ ⟨hs, hfs⟩ => ⟨hs, hfs.aestronglyMeasurable⟩
   obtain ⟨t, ht_sep, ht⟩ := hmeas.isSeparable_ae_range
   obtain ⟨u, u_count, hu⟩ := ht_sep
   have main : ∀ᵐ x ∂μ, ∀ c ∈ u,
@@ -105,7 +90,7 @@ theorem ae_tendsto_lintegral_eNorm_sub_rpow_div {p : ℝ≥0∞} (hp0 : p ≠ 0)
         (𝓝 (‖f x - c‖ₑ ^ p.toReal)) := by
     rw [ae_ball_iff u_count]
     intro c _
-    have := hfin c
+    have := isLocallyFiniteMeasure_withDensity_eNorm_sub_rpow hp0 hp hf c
     exact v.ae_tendsto_lintegral_div_of_isLocallyFiniteMeasure
       ((hmeas.sub aestronglyMeasurable_const).eNorm.pow_const _)
   filter_upwards [main, ht, v.ae_eventually_measure_pos] with x hx hxt h'x
