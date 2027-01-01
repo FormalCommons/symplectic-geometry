@@ -13,6 +13,7 @@ public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.IsoUnit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCrossHomology
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
@@ -308,7 +309,7 @@ def relativeConeOrientationLineCrossOf :
       (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
           (finrank ℝ F + p) ⋙
         homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0) ⋙
-        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) where
+        𝕆ᵥ[k] F where
   app K := ((-1 : ℤ) ^ (finrank ℝ F * p)) •
     ((relativeConeOrientationCycleCrossOf k F N p Z).app K ≫
       (unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.app _)
@@ -397,7 +398,7 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCrossOf :
           Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k)
             (univ ×ˢ N) (prodSupportOf {(0 : F)} Z) (finrank ℝ F + p)))
             (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0))
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) := by
+        𝕆ᵥ[k] F := by
   ext K : 2
   refine (NatTrans.comp_app _ _ K).trans ?_
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, homologyFunctor_map]
@@ -453,13 +454,13 @@ so the two compose without a transport. -/
 theorem relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app (q : ℕ)
     (K : (Compacts W)ᵒᵖ) :
     (relativeConeOrientationLineCrossOf k F N (q + 1) Z).app K ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+        (𝕆ᵥ[k] F).map
           ((relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
             (finrank ℝ F + q)).app K) =
       ((-1 : ℤ) ^ finrank ℝ F) •
         ((relativeConeHomologyZeroδ (ModuleCat.of k k) N Z q).app K ≫
           (orientationLineCrossKPresheafHomOf k F N q (relativeConeSupportOf N Z)).app K ≫
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+          (𝕆ᵥ[k] F).map
             (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
               (preimage_relativeConeSupportOf_prodSupportOf_subset N Z K.unop)
               (finrank ℝ F + q))) := by
@@ -515,13 +516,13 @@ def relativeConeOrientationLineCross :
           (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
             (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p)) ⋙
         homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0) ⋙
-        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) :=
+        𝕆ᵥ[k] F :=
   relativeConeOrientationLineCrossOf k F N p (Compacts.coeOrderHom (TopCat.of M)) ≫
     Functor.whiskerRight (Functor.whiskerRight
         (eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd (ModuleCat.of k k) F
           (finrank ℝ F + p) (univ ×ˢ N)).symm)
         (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0))
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      𝕆ᵥ[k] F
 
 /-- `SymplecticGeometry.relativeConeOrientationLineCross` is
 `SymplecticGeometry.relativeConeOrientationLineCrossOf` along `Compacts.coeOrderHom`, followed by
@@ -533,7 +534,7 @@ lemma relativeConeOrientationLineCross_def :
             (eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd (ModuleCat.of k k) F
               (finrank ℝ F + p) (univ ×ˢ N)).symm)
             (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0))
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) :=
+          𝕆ᵥ[k] F :=
   (rfl)
 
 omit [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
@@ -598,7 +599,7 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
           Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k)
             (univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p)))
             (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)))
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) := by
+        𝕆ᵥ[k] F := by
   ext K : 2
   -- On local homology, `orientationLineCrossKPresheafHom` is `orientationLineCrossKPresheafHomOf`
   -- along `Compacts.coeOrderHom` followed by the restriction from `{0} ×ˢ K` to `z(K)`.
@@ -674,7 +675,7 @@ degrees `b + (q + 1)` and `(b + q) + 1` agree by unfolding, so no transport is n
 theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q : ℕ)
     (K : (Compacts (TopCat.of M))ᵒᵖ) :
     (relativeConeOrientationLineCross k F N (q + 1)).app K ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+        (𝕆ᵥ[k] F).map
           ((relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
             (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)).app
             (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
@@ -684,14 +685,14 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
             (Compacts.coeOrderHom (TopCat.of M)) q).app K ≫
           (orientationLineCrossKPresheafHomOf k F N q
             (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))).app K ≫
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+          (𝕆ᵥ[k] F).map
             (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
               (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
                 K.unop)
               (finrank ℝ F + q))) := by
   -- the identification of the pullback along `z` and the connecting morphism at `z(K)` are those
   -- of the cone along `K ↦ {0} ×ˢ K`, followed by the identification of local homology groups
-  have hz := congrArg (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+  have hz := congrArg (𝕆ᵥ[k] F).map
     (homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd k F N q K)
   have hOf := relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app k F N
     (Compacts.coeOrderHom (TopCat.of M)) q K

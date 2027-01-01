@@ -439,14 +439,6 @@ theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
                     (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
                 σ))).f (n + 1)).hom
               (projectedFundamentalChain τ hτ R w f))) := by
-  -- The identification of `X × F` with the Borel total space, followed by the Borel projection,
-  -- is the orbit projection of `X × F`; `eqToHom` of an equality of equal objects is the
-  -- identity by definition.
-  have hmk : eqToHom (forget_obj_total_fst P).symm ≫ TopPair.Hom.fst (circleBorel.app P) =
-      TopCat.orbitRelQuotientMk Circle
-        ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) := by
-    rw [app_fst, quotientMap_def]
-    exact Category.id_comp _
   rw [Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
     transferTriangulationCocycle_v P R e τ hτ w n hp hq hpq, Units.smul_def,
     Preadditive.zsmul_comp, ModuleCat.hom_zsmul, LinearMap.smul_apply, Units.smul_def]
@@ -455,9 +447,10 @@ theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
     HomologicalComplex.extendMap_f _ _ hq, ConcreteCategory.comp_apply]
   rw [circleChains.chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv,
     ← ConcreteCategory.comp_apply (((singularChains R).map (eqToHom _)).f (n + 1)),
-    ← HomologicalComplex.comp_f, ← Functor.map_comp, hmk]
+    ← HomologicalComplex.comp_f, ← Functor.map_comp, eqToHom_comp_app_fst]
   -- The goal applies the maps of modules by `ConcreteCategory.hom`, the lemma by
-  -- `ModuleCat.Hom.hom`, and the chains of `B(X)` as those of `(X × F)/S¹`.
+  -- `ModuleCat.Hom.hom`, and the chains of `B(X)` as those of `(X × F)/S¹`; the map of chains of
+  -- the cast `eqToHom (base_obj_fst P).symm` after the orbit map is the identity by definition.
   refine (congrArg (fun y => ((circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q).hom
     ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom y))
     (transferTriangulation_f_map_orbitRelQuotientMk_chainsLof R _ e τ hτ w f σ r)).trans ?_

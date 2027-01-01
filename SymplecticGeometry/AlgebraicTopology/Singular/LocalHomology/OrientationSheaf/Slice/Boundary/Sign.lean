@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Basic
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Topology.Sheaves.Abelian
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.SliceIso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Cross.BoundarySliceMap
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarNeighbourhood
@@ -111,14 +112,14 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
       (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
     (s : letI := h.chartedSpace
       ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
               (orientationSheaf k T (f.halfSpaceModelWithCorners hf)))).obj
         (h.boundarySliceHomeomorph x : C)))
     (ht : letI := h.chartedSpace
       t ≫ (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.germ U _ hzU =
-        (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
           (X := TopCat.of C) (h.boundarySliceHomeomorph x : C)
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
@@ -282,7 +283,7 @@ theorem sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap
   -- A linear map `t` into sections over an open `U ∋ z` that gives the germ `s`.
   obtain ⟨U, -, hzU, t, ht⟩ := TopCat.Presheaf.exists_le_comp_germ_eq_of_finitePresentation
     (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf (x := (zC : T))
-    ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    ((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
           (X := TopCat.of C) zC
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj

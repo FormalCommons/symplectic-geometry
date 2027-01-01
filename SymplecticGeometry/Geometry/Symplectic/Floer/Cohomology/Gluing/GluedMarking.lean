@@ -26,7 +26,10 @@ the same components (`deformSegmentPoint`, `mem_segmentSet_deformDomain_iff`), t
 normalization of the gluing of that segment by `TreeCurve.smoothingNormalizationMap` and
 `TrajectoryDomain.glueSmoothingIso`, and into the glued segment by `gluedSegmentIso`
 (`gluedSegmentPoint`). Its class in the glued domain is the image of `p` under
-`TrajectoryDomain.glueIncl` of the moved domain (`restrictGluedIncl_mk_gluedSegmentPoint`).
+`TrajectoryDomain.glueIncl` of the moved domain (`restrictGluedIncl_mk_gluedSegmentPoint`). At
+the gluing parameter `0`, where the glued domain is `x.domain` (`glueDomainZeroIso`), that class
+is the class of the point of `x.domain` with the component and coordinate of `p`
+(`gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint`).
 
 For these images to form a `Marking`, the positions `w` must be admissible (`admissibleMarks`):
 each `w j` lies off the square-root cores of the necks (`TreeCurve.offSqrtCores`), no `w j` is a
@@ -363,6 +366,29 @@ theorem restrictGluedIncl_mk_gluedSegmentPoint (α : A)
   erw [h1]
   rw [restrictGluedIncl_gluedCurveHomeomorph_gluedSegmentIso_glueIncl,
     segmentIncl_deformSegmentPoint]
+
+/-- **At the gluing parameter `0`, a point of the segment is itself in the glued domain.** At the
+gluing parameter `0`, the class of `gluedSegmentPoint hr α p` in the glued curve of the glued
+segment, read in the glued curve of `glueDomain hr` and carried to `x.domain` by the
+homeomorphism of glued curves of `glueDomainZeroIso`, is the class of the point of `x.domain` of
+the same component and coordinate as `p`. -/
+theorem gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint (α : A)
+    (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
+      (0 : x.GluingParam).deformDomain.centeredCoord (0 : x.GluingParam).deformDomain.specialVector
+      ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
+        (0 : x.GluingParam).nodeParam) r)
+    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    (glueDomainZeroIso hr).toIso.gluedCurveHomeomorph
+        (((0 : x.GluingParam).glueDomain hr).data.restrictGluedIncl
+          (((0 : x.GluingParam).glueDomain hr).segmentSet ((0 : x.GluingParam).glueStart hr α)
+            ((0 : x.GluingParam).glueStop hr α))
+          (Quotient.mk _ ((0 : x.GluingParam).gluedSegmentPoint hr α p))) =
+      Quotient.mk _ (⟨p.1.val, p.2⟩ : Σ _ : x.domain.V, OnePoint ℂ) := by
+  rw [restrictGluedIncl_mk_gluedSegmentPoint, glueDomainZeroIso_def]
+  -- Composed as a term: the nodes of `x.domain` are those of the moved domain only up to
+  -- unfolding `deformDomain`, so `rw` cannot use the lemma; the cast along `deformDomain_zero`
+  -- is then the identity.
+  exact TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl _ _ _ _ _ _
 
 /-- An admissible position of an extra mark, read in the segment of the moved domain, lies off the
 square-root cores of that segment and is no flag point of a node with vanishing gluing

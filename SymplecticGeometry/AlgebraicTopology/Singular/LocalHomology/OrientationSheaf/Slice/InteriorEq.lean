@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
@@ -343,7 +344,7 @@ theorem sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq [T2Space T']
     [c₁ : ChartedSpace H₀₁ T'] [c₂ : ChartedSpace H₀₂ T'] (h₁ : IsNormalCoordinate J₁ I₁ ν' C')
     (h₂ : IsNormalCoordinate J₂ I₂ ν' C') (h : J₁.interior T' = J₂.interior T')
     (hE₀ : finrank ℝ E₀₁ = finrank ℝ E₀₂) (hE : finrank ℝ E₁ = finrank ℝ E₂) :
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+    (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).map
           (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k J₁ J₂ hE₀ h))) ≫
       (letI := h₂.chartedSpace; (h₂.sliceOrientationSheafIso k).hom) ≫

@@ -632,6 +632,19 @@ lemma app_fst_apply (x : ((total ⋙ forget).obj P).fst) :
     TopPair.Hom.fst (circleBorel.app P) x = quotientMap P x :=
   ConcreteCategory.congr_hom (app_fst P) x
 
+variable (P) in
+/-- The identification of $Y \times ES^1$ with the ambient space of the total Borel pair of `P`
+(`forget_obj_total_fst`), followed by the ambient map of the Borel projection, is the quotient map
+of $Y \times ES^1$ to its orbit space, followed by the identification of that orbit space with the
+ambient space of the Borel pair (`base_obj_fst`), as `eqToHom_comp_proj_app_fst` is for the
+projection to `Y`. The last cast keeps the two sides at the same type, so that `rw` and `simp`
+use the lemma. -/
+lemma eqToHom_comp_app_fst :
+    eqToHom (forget_obj_total_fst P).symm ≫ TopPair.Hom.fst (circleBorel.app P) =
+      TopCat.orbitRelQuotientMk Circle ((forget.obj P).fst × ULift.{u} circleUniversalSpace) ≫
+        eqToHom (base_obj_fst P).symm :=
+  ConcreteCategory.hom_ext _ _ fun x ↦ app_fst_apply x
+
 /-- The Borel projection $E(Y) \to B(Y)$ is constant on the orbits of `Circle` in $E(Y)$. -/
 lemma app_fst_smul (g : Circle) (x : (forget.obj (total.obj P)).fst) :
     TopPair.Hom.fst (circleBorel.app P) (g • x) = TopPair.Hom.fst (circleBorel.app P) x := by
@@ -682,7 +695,7 @@ lemma proj_app_fst :
 
 variable (P) in
 /-- The identification of $Y \times ES^1$ with the ambient space of the total Borel pair of `P`
-(`forget_obj_total_fst`), followed by the ambient map of the Borel projection, is the projection
+(`forget_obj_total_fst`), followed by the ambient map of `proj.app P`, is the projection
 $Y \times ES^1 \to Y$ to the first factor. -/
 lemma eqToHom_comp_proj_app_fst :
     eqToHom (forget_obj_total_fst P).symm ≫ TopPair.Hom.fst (forget.map (proj.app P)) =
