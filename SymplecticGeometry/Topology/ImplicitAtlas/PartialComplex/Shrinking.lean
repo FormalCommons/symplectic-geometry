@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation
 
@@ -489,9 +490,8 @@ def absolutePartialVirtualComplexHom (I : Finset A) {J B : Finset A} (hJB : J �
   naturality K L h := by
     -- Both composites are the map of mapping cones induced by the composite squares.
     rw [absolutePartialVirtualComplex_map, absolutePartialVirtualComplex_map]
-    refine (CochainComplex.mappingCone.map_comp ..).symm.trans
-      (Eq.trans ?_ (CochainComplex.mappingCone.map_comp ..))
-    congr 1 <;> exact NatTrans.naturality _ _
+    exact CochainComplex.mappingCone.map_comp_map _ _ _ _ (NatTrans.naturality _ _)
+      (NatTrans.naturality _ _)
 
 variable {k}
 
@@ -535,13 +535,11 @@ theorem absolutePartialVirtualComplexHom_comp_absolutePartialVirtualComplexArrow
   rw [NatTrans.comp_app, NatTrans.comp_app, absolutePartialVirtualComplexHom_app,
     absolutePartialVirtualComplexHom_app, absolutePartialVirtualComplexArrow_app,
     absolutePartialVirtualComplexArrow_app]
-  refine (CochainComplex.mappingCone.map_comp ..).symm.trans
-    (Eq.trans ?_ (CochainComplex.mappingCone.map_comp ..))
-  congr 1
-  · exact NatTrans.congr_app
-      (S.boundaryPartialComplexHom_comp_boundaryPartialComplexArrow hΓ hII' hI'J' hJ'J hJB) K
-  · exact NatTrans.congr_app (S.partialVirtualComplexHom_comp_partialVirtualComplexArrow hΓ
-      hII' hI'J' hJ'J hJB) K
+  exact CochainComplex.mappingCone.map_comp_map _ _ _ _
+    (NatTrans.congr_app
+      (S.boundaryPartialComplexHom_comp_boundaryPartialComplexArrow hΓ hII' hI'J' hJ'J hJB) K)
+    (NatTrans.congr_app (S.partialVirtualComplexHom_comp_partialVirtualComplexArrow hΓ
+      hII' hI'J' hJ'J hJB) K)
 
 end Complexes
 
