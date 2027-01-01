@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NotBubbling
+import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import TauCeti.Order.Filter.AtTopBot
 import TauCeti.Topology.Compactification.OnePoint.Nhds
@@ -286,13 +287,11 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
     exact ⟨L, hLθ, h0, L.tendsto_sphereMap_infty h0⟩
   choose L hLθ hL0 hL using hinfty
   -- The limits of the nodes toward the children lie in the closed unit disc, which misses `∞`.
-  have hζinf (a b : Fin k) (h : p b = Option.some a) : ζ (a, b) ≠ ∞ := by
-    have hK : IsClosed (((↑) : ℂ → OnePoint ℂ) '' Metric.closedBall 0 1) :=
-      ((isCompact_closedBall (0 : ℂ) 1).image continuous_coe).isClosed
-    obtain ⟨z, -, hz⟩ := hK.mem_of_tendsto (hζ (a, b)) (.of_forall fun ν ↦ by
-      obtain ⟨z, hz, hzr⟩ := hGdisc (χ ν) a ⟨b, h⟩
-      exact ⟨z, mem_closedBall_zero_iff.2 hz.le, hzr.symm⟩)
-    exact hz ▸ coe_ne_infty z
+  have hζinf (a b : Fin k) (h : p b = Option.some a) : ζ (a, b) ≠ ∞ :=
+    ne_infty_of_tendsto_of_eventually_mem_image
+      (isCompact_closedBall (0 : ℂ) 1).closure (hζ (a, b)) (.of_forall fun ν ↦ by
+        obtain ⟨z, hz, hzr⟩ := hGdisc (χ ν) a ⟨b, h⟩
+        exact ⟨z, mem_closedBall_zero_iff.2 hz.le, hzr.symm⟩)
   have hχψ := (hχ.comp hψ).tendsto_atTop
   exact ⟨φ₀ ∘ χ ∘ ψ, k, p, fun ν ↦ f₀ (χ (ψ ν)), i, s₀, t₀, fun ν ↦ G (χ (ψ ν)),
     fun a b ↦ ζ (a, b), η, hφ₀.comp (hχ.comp hψ), fun ν ↦ hp _,
