@@ -483,7 +483,8 @@ and Hausdorff, and `F` a smooth family `ℝ × M → ℝ` (a
   (`Morse/BirthDeath/OfCubic.lean`), which turns Tau Ceti's birth–death
   points into the charts of `IsGeneralizedMorse`. Tau Ceti needs
   differentiability class `n ≥ 4`; the families here are smooth.
-- `isOpen_setOf_forall_mem_isManifoldStrictlyPlurisubharmonicAt`: on a
+- `isOpen_setOf_forall_mem_isManifoldStrictlyPlurisubharmonicAt`, in its
+  own file `Geometry/Manifold/Complex/Pseudoconvex/Family.lean`: on a
   complex manifold, for `K ⊆ ℝ × M` compact, the families `F` with `F t`
   strictly plurisubharmonic at `x` for every `(t, x) ∈ K` form a weak
   Whitney open set. In a chart the condition is that the 2-jet in `x`
