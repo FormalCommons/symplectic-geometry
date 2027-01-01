@@ -223,6 +223,18 @@ instance instInvertibleObjDualOrientationLine (ρ : Representation ℝ G E)
     Module.Invertible k ((dualOrientationLine k ρ).obj Y) :=
   inferInstanceAs (Module.Invertible k (Dual k (k ⊗[ℤ] orientationModule E)))
 
+open CategoryTheory in
+/-- Along a group homomorphism `f : H →* G`, an element `h ∈ H` acts on the dual orientation line
+`(k ⊗ o_E)^∨` by the contragredient of the orientation representation composed with `f`. -/
+theorem dualOrientationLine_map_mapHom {H : Type*} [Group H] (ρ : Representation ℝ G E)
+    (f : H →* G) (h : H) :
+    ((SingleObj.mapHom H G f ⋙ dualOrientationLine k ρ).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h).hom =
+      Representation.dual ((ρ.orientation.baseChange k).comp f) h := by
+  rw [Functor.comp_map, dualOrientationLine_map]
+  ext
+  simp [Representation.dual_apply]
+
 end Representation
 
 end

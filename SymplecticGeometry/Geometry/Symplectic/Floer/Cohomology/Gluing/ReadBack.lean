@@ -307,10 +307,11 @@ cylinder, at the image `g.coreMoebius (x.domain.cylinders i) • z` of the point
 `z = e^{2π(s + i t)}` of the core, on the image of `a` under `OnePoint.cylinderExpDeriv` and then
 under the derivative at `z` of the Möbius transformation.
 
-`simp` does not reach this through `cylinderCoreForm_apply_eq_coreForm`, `coreForm_def` and
-`classForm_apply`: the tangent vector `OnePoint.cylinderExpDeriv q a` lies in the tangent space at
-`e^{2π(s + i t)}`, which is that at `g.cylinderCorePoint q` only by unfolding
-`cylinderCorePoint`, so `classForm_apply` does not match. -/
+Through `cylinderCoreForm_apply_eq_coreForm`, `coreForm_def` and `classForm_apply`, `simp`
+reaches this only after rewriting `OnePoint.cylinderExpDeriv q a` to a complex number by
+`OnePoint.cylinderExpDeriv_apply`, which `OnePoint.apply_eq_apply_tangentSpaceCastModel_symm` then
+retypes as a tangent vector at `g.cylinderCorePoint q`; this lemma keeps the vector
+`OnePoint.cylinderExpDeriv q a`. -/
 @[simp]
 theorem cylinderCoreForm_apply (ρ₀ : ℝ) (i : Fin (x.domain.length + 1))
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (q : g.cylinderCore ρ₀ i) (a : ℝ × ℝ) :

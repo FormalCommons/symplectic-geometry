@@ -9,6 +9,7 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPair
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Charts on the regular loci of an implicit atlas with boundary
@@ -104,6 +105,11 @@ noncomputable def regLocusDim (_𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X
 theorem regLocusDim_def (I : Finset A) :
     𝒜.regLocusDim I = (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :=
   (rfl)
+
+/-- The dimension `regLocusDim I` is `a` for a natural number `a = d + dim E_I`. -/
+theorem regLocusDim_eq_of_natCast_eq {I : Finset A} {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) : 𝒜.regLocusDim I = a := by
+  rw [regLocusDim_def, ← Module.natCast_finrank_pi_finset (R := ℝ), ← ha, Int.toNat_natCast]
 
 /-- The dimension of the regular locus grows with the set of indices: for `I ⊆ J`,
 `regLocusDim I ≤ regLocusDim J`. -/
