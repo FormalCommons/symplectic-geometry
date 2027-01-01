@@ -601,8 +601,7 @@ theorem ghostLevelPoint_none_eq_iff {d : Fin S.k} {c c' : ℕ → ℝ × ℝ} {�
       c ν + ε ν • w = c' ν + ε' ν • w' := by
   rw [ghostLevelPoint_none, ghostLevelPoint_none]
   exact (S.g ν d).injective.eq_iff.trans <|
-    OnePoint.isOpenEmbedding_invChart_symm.injective.eq_iff.trans
-      equivRealProdCLM.symm.injective.eq_iff
+    OnePoint.isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.injective.eq_iff
 
 /-- For the source `⟨d, some (c₀, Rd, q)⟩`, at a step `ν` at which every point of the plane is
 the reading `Rd c₀ ν` of a point of `ℂ`, two points of ghost levels agree exactly when their
@@ -880,7 +879,7 @@ theorem eventually_ghostLevelPoint_none_ne_none
       S.ghostLevelPoint ⟨d, none⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_none d h)
     (S.tendsto_symm_ghostLevelPoint_none d h') rfl
-    (OnePoint.isOpenEmbedding_invChart_symm.injective.ne (equivRealProdCLM.symm.injective.ne hp))
+    (OnePoint.isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.injective.ne hp)
 
 /-- **Points of ghost levels from the children of a component and from the root of its tree.**
 For readings and centres `D` of the tree `S.S d` (`BubbleLevelTree.ReadingsAndCentres`), if the
@@ -913,7 +912,7 @@ theorem eventually_ghostLevelPoint_some_root_ne_some_root
       S.ghostLevelPoint ⟨d, some ((S.S d).root, D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_root D q h)
     (S.tendsto_symm_ghostLevelPoint_some_root D' q' h') rfl
-    (OnePoint.coe_injective.ne (equivRealProdCLM.symm.injective.ne hp))
+    (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne hp)
 
 /-! #### Ghost levels from the trees at the bubbling points -/
 
@@ -986,7 +985,7 @@ theorem eventually_ghostLevelPoint_none_ne_some_fB (D : (S.S d).ReadingsAndCentr
       S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_none d h)
     (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D q z i h') rfl
-    (OnePoint.isOpenEmbedding_invChart_symm.injective.ne (equivRealProdCLM.symm.injective.ne hp))
+    (OnePoint.isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.injective.ne hp)
 
 /-- **Points of ghost levels from the root of a component's tree and from a tree at a bubbling
 point of the affine chart.** For readings and centres `D` and `D'` of the tree `S.S d`
@@ -1005,7 +1004,7 @@ theorem eventually_ghostLevelPoint_some_root_ne_some_fA
       S.ghostLevelPoint ⟨d, some (gA' z i, D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_root D q h)
     (S.tendsto_symm_ghostLevelPoint_some_fA D' q' z i h') rfl
-    (OnePoint.coe_injective.ne (equivRealProdCLM.symm.injective.ne hp))
+    (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne hp)
 
 /-- **Points of ghost levels from the root of a component's tree and from a tree at a bubbling
 point of the chart at `∞`.** For readings and centres `D` and `D'` of the tree `S.S d`
@@ -1045,7 +1044,8 @@ theorem eventually_ghostLevelPoint_some_fA_ne_some_fA
       S.ghostLevelPoint ⟨d, some (gA' z' i', D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h)
     (S.tendsto_symm_ghostLevelPoint_some_fA D' q' z' i' h') rfl
-    (OnePoint.coe_injective.ne (equivRealProdCLM.symm.injective.ne (Subtype.val_injective.ne hz)))
+    (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne
+      (Subtype.val_injective.ne hz))
 
 /-- **Points of ghost levels from trees at bubbling points of the two charts.** For readings and
 centres `D` and `D'` of the tree `S.S d` (`BubbleLevelTree.ReadingsAndCentres`), with trees
@@ -1086,8 +1086,8 @@ theorem eventually_ghostLevelPoint_some_fB_ne_some_fB
   S.eventually_ghostLevelPoint_ne_of_tendsto
     (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D q z i h)
     (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D' q' z' i' h') rfl
-    (OnePoint.isOpenEmbedding_invChart_symm.injective.ne
-      (equivRealProdCLM.symm.injective.ne (Subtype.val_injective.ne hz)))
+    (OnePoint.isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.injective.ne
+      (Subtype.val_injective.ne hz))
 
 section
 
@@ -1138,8 +1138,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_none_ne_g_invChart_symm_levelRes
     (S.tendsto_symm_ghostLevelPoint_none d h)
     (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
-    (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective
-      (OnePoint.isOpenEmbedding_invChart_symm.injective e)))
+    (hne.imp_right OnePoint.isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.injective.ne)
 
 /-- **The points of a ghost level from the root of a component's tree are eventually not those of
 a tree at a bubbling point of the affine chart.** Let `D` be readings and centres of the tree
@@ -1163,7 +1162,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_root_ne_g_coe_levelRescale
     (S.tendsto_symm_ghostLevelPoint_some_root D q h)
     (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
-    (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective (OnePoint.coe_injective e)))
+    (hne.imp_right OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne)
 
 /-- **The points of a ghost level from the root of a component's tree are eventually not those of
 a tree at a bubbling point of the chart at `∞`.** Let `D` be readings and centres of the tree
@@ -1215,7 +1214,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fA_ne_g_coe_levelRescale
     (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h)
     (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
-    (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective (OnePoint.coe_injective e)))
+    (hne.imp_right OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne)
 
 /-- **The points of a ghost level from a tree at a bubbling point of the affine chart are
 eventually not those of a tree at a bubbling point of the chart at `∞`.** Let `D` be readings and
@@ -1310,8 +1309,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fB_ne_g_invChart_symm_level
     (S.tendsto_symm_ghostLevelPoint_some_fB D q z hz i h)
     (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
-    (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective
-      (OnePoint.isOpenEmbedding_invChart_symm.injective e)))
+    (hne.imp_right OnePoint.isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.injective.ne)
 
 end
 
@@ -1342,7 +1340,7 @@ theorem eventually_ghostLevelPoint_some_fA_ne_g_coe_levelRescale
       tendsto_const_nhds hij hp (fun _ hc _ e ↦ hw' (e ▸ (TA z).mapsTo_w j hc)),
     (TA z).eventually_ε_mul_ε'_ne_zero (hε i)] with ν hν hn e
   rw [S.ghostLevelPoint_some_fA D q z i c ε w hn] at e
-  exact hν (equivRealProdCLM.symm.injective (OnePoint.coe_injective ((S.g ν d).injective e)))
+  exact hν (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective ((S.g ν d).injective e))
 
 /-- **The points of a ghost level from a tree at a bubbling point of the chart at `∞` are
 eventually not the points of the same tree.** Let `D` be readings and centres of the tree `S.S d`
