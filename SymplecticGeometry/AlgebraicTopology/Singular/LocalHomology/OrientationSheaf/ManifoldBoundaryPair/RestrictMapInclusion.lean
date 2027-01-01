@@ -17,8 +17,9 @@ Let `(Y, B)` be a Hausdorff manifold with boundary of dimension `n` inside a Hau
 charted with corners on a model of dimension `n.toNat`, with `Y ∖ B` open in `N`, and let `y` be a
 point of the manifold interior `Y°` of `Y`. The stalk at `y` of
 `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` goes from `Hₙ(N, N ∖ {y}; k)` to
-`Hₙ(Y, Y ∖ {y}; k)`, both stalks being read in local homology through
-`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`. The library's
+`Hₙ(Y, Y ∖ {y}; k)`. The stalk of the orientation sheaf of `N` is read in local homology through
+`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`, and the stalk of `h.orientationSheaf k`
+through `TauCeti.IsManifoldBoundaryPair.orientationSheafStalkLocalHomologyIso`. The library's
 `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom` identifies it through
 the isomorphisms of local homology of the open embeddings `Y° → N` and `Y° → Y`. This file reads it
 instead through the map of local homology of the inclusion `Y → N`: the stalk map is the inverse
@@ -83,9 +84,9 @@ theorem isIso_localHomologyMap_inclusion (h : IsManifoldBoundaryPair Y B n)
 inclusion.** Let `y` be a point of the manifold interior `Y°` of `(Y, B)`. Read the stalk at `y` of
 the inverse image of the orientation sheaf of `N` as its stalk at `y`
 (`TopCat.Sheaf.stalkPullbackIso`), and the stalk at `y` of `h.orientationSheaf k` in
-`H_d(Y, Y ∖ {y}; k)` (`orientationSheafStalkIsoOfMemInterior`, with the change of degree from
-`dim (ULift ℝⁿ)` to `d`). Then the stalk map of `orientationSheafRestrictMap` at `y`, followed by
-the map `H_d(Y, Y ∖ {y}; k) ⟶ H_d(N, N ∖ {y}; k)` of local homology induced by the inclusion, is
+`H_d(Y, Y ∖ {y}; k)`, `d = n.toNat`, through `orientationSheafStalkLocalHomologyIso`. Then the
+stalk map of `orientationSheafRestrictMap` at `y`, followed by the map
+`H_d(Y, Y ∖ {y}; k) ⟶ H_d(N, N ∖ {y}; k)` of local homology induced by the inclusion, is
 the reading of the stalk of the orientation sheaf of `N` in `H_d(N, N ∖ {y}; k)`
 (`orientationSheafStalkIsoOfMemInterior`, with the change of degree from `dim E` to `d`). So the
 stalk map is the inverse of the excision isomorphism given by the inclusion
@@ -95,25 +96,21 @@ stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat)
     (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
-    {d : ℕ} (hd : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = d)
-    (hd' : finrank ℝ E = d) :
+    {d : ℕ} (hd : n.toNat = d) :
     letI := h.chartedSpace
     (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion hYN))
         (SymplecticGeometry.orientationSheaf k N I) y.val).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
         (h.orientationSheafRestrictMap k I hYN hopen hE).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
-        (eqToHom (h.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        y).hom ≫
-      eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y.val} : Set Y)) hd) ≫
+      (h.orientationSheafStalkLocalHomologyIso k hd y).hom ≫
       TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hYN)
         (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset d =
     (orientationSheafStalkIsoOfMemInterior k N I
         ⟨_, inclusion_mem_interior I h hYN hopen hE y⟩).hom ≫
       eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k)
-        ({ContinuousMap.inclusion hYN y.val} : Set N)) hd') := by
+        ({ContinuousMap.inclusion hYN y.val} : Set N)) (hE.trans hd)) := by
   let := h.chartedSpace
+  have hd' := hE.trans hd
   subst hd'
   have hj := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y
   have key := stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_assoc k I
@@ -121,8 +118,7 @@ stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_
     ((TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj y (finrank ℝ E)).hom ≫
       TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hYN)
         (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset (finrank ℝ E))
-  rw [Iso.inv_hom_id_assoc, orientationSheafStalkLocalHomologyIso_hom_def] at key
-  simp only [Category.assoc] at key
+  rw [Iso.inv_hom_id_assoc] at key
   refine key.trans ?_
   congr 1
   rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _
@@ -144,8 +140,8 @@ contain `y`, and `α ∈ Hₙ(Y, P; k)`, `n = dim E`. Let `s` be a section of th
 `(Y, P) ⟶ (N, N ∖ {y})`. Then the germ of `s` at `y`, sent to the stalk at `y` of the inverse
 image along `Y → N` (`TopCat.Sheaf.stalkPullbackIso`), then by the stalk map of
 `orientationSheafRestrictMap`, and read in `Hₙ(Y, Y ∖ {y}; k)` through
-`orientationSheafStalkIsoOfMemInterior` for the charts `h.chartedSpace`, is the image of `α`
-under the inclusion `(Y, P) ⟶ (Y, Y ∖ {y})`. -/
+`orientationSheafStalkLocalHomologyIso`, is the image of `α` under the inclusion
+`(Y, P) ⟶ (Y, Y ∖ {y})`. -/
 theorem orientationSheafRestrictMap_germ_eq_of_singularHomologyMap
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat) {U : Opens N}
@@ -169,12 +165,7 @@ theorem orientationSheafRestrictMap_germ_eq_of_singularHomologyMap
         (SymplecticGeometry.orientationSheaf k N I) y.val).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
         (h.orientationSheafRestrictMap k I hYN hopen hE).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
-        (eqToHom (h.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        y).hom ≫
-      eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y.val} : Set Y))
-        finrank_ulift_euclideanSpace_fin)) s =
+      (h.orientationSheafStalkLocalHomologyIso k rfl y).hom) s =
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (𝟙 (TopCat.of Y)) (Set.subset_compl_singleton_iff.2 hyP))
         (ModuleCat.of k k) n.toNat α := by
@@ -187,7 +178,7 @@ theorem orientationSheafRestrictMap_germ_eq_of_singularHomologyMap
   simp only [Category.assoc]
   rw [
     stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
-    k I h hYN hopen hE y finrank_ulift_euclideanSpace_fin hE]
+    k I h hYN hopen hE y rfl]
   refine hs.trans ?_
   rw [TauCeti.localHomologyMap_def, ← ConcreteCategory.comp_apply,
     ← TopPair.singularHomologyMap_comp]
@@ -236,7 +227,7 @@ theorem orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap
           (TopPair.ofSubsetMap (𝟙 (TopCat.of Y)) (Set.subset_compl_singleton_iff.2 hxP))
           (ModuleCat.of k k) n.toNat α := by
   intro x hxU hxP
-  rw [orientationSheafGermLocalHomology_def, orientationSheafStalkLocalHomologyIso_hom_def]
+  rw [orientationSheafGermLocalHomology_def]
   have hx := orientationSheafRestrictMap_germ_eq_of_singularHomologyMap k I h hYN hopen hE s α x
     hxU hxP (hs x hxU hxP)
   simp only [ConcreteCategory.comp_apply] at hx ⊢
