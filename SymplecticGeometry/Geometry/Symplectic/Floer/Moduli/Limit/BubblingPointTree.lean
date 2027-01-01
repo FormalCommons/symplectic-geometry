@@ -361,8 +361,8 @@ predicate `p` on their indices and a subsequence `φ`:
   `y l`, read at the parent of `n` (or `y l` itself when `n` is the root), tend to `T.w n` and
   their readings at `n` tend to infinity in norm, then `y l` read at the parent of `n` is in `Z`.
 
-So a set `Z` of sequences that all tend to one point along `φ` holds every such lift that tends
-there too. Quantifying over `ψ` keeps the relation along every further subsequence of `φ`
+So a nonempty set `Z` of sequences that all tend to one point along `φ` holds every such lift
+that tends there too. Quantifying over `ψ` keeps the relation along every further subsequence of `φ`
 (`HasPlacedLifts.comp_strictMono`). It is the relation on the set of points of the witnessing
 tree in `BubbleLevelTree.IsConstRescaledLevelWithPoints` for the ghost levels of a tree of a
 bubbling point, and it implies `HasNeckCentre` (`HasPlacedLifts.hasNeckCentre`). -/
@@ -446,6 +446,31 @@ theorem HasPlacedLifts.comp_strictMono {ψ : ℕ → ℕ} (hψ : StrictMono ψ) 
   rcases s with c | n
   · exact fun l hl ψ' hψ' ↦ h l hl (ψ ∘ ψ') (hψ.comp hψ')
   · exact ⟨h.1, fun l hl ψ' hψ' ↦ h.2 l hl (ψ ∘ ψ') (hψ.comp hψ')⟩
+
+/-- **Along a subsequence.** The tree of levels read along a strictly increasing `χ` has the
+levels `T.levelCoord c (χ ν)` and the centres `T.s' n ∘ χ`, so a set `Z` has the placed lifts of
+the moving points `y l ∘ χ` at a source of it, for the subsequence `φ`, exactly when the set of
+the sequences whose readings along `χ` lie in `Z` has the placed lifts of the moving points `y l`
+at that source of `T`, for the subsequence `χ ∘ φ`. -/
+theorem hasPlacedLifts_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {s : T.ι ⊕ T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
+    (T.compStrictMono hχ hP).HasPlacedLifts (fun l ν ↦ y l (χ ν)) p φ s Z ↔
+      T.HasPlacedLifts y p (χ ∘ φ) s ((fun w ν ↦ w (χ ν)) ⁻¹' Z) := by
+  rcases s with c | n
+  · refine ⟨fun h l hl ψ hψ z hz w hzw hlw ↦ ?_, fun h l hl ψ hψ z hz w hzw hlw ↦ ?_⟩
+    · have h' := h l hl ψ hψ _ hz w hzw
+      simp only [levelCoord_compStrictMono] at h'
+      exact h' hlw
+    · have hz' (ν : ℕ) : extend χ z 0 (χ ν) = z ν := hχ.injective.extend_apply z 0 ν
+      simp only [levelCoord_compStrictMono] at hlw ⊢
+      refine h l hl ψ hψ (extend χ z 0) ?_ w ?_ hlw
+      · simpa only [mem_preimage, hz'] using hz
+      · simpa only [comp_apply, hz'] using hzw
+  · refine and_congr ?_ (forall₂_congr fun l _ ↦ forall₂_congr fun ψ _ ↦ ?_)
+    · rw [compStrictMono_s', mem_preimage, comp_def]
+    · simp only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree, mem_preimage,
+        comp_apply]
 
 /-- **Read along a subsequence.** If a set `Z` has the placed lifts of the moving points `y l` at
 a source of `T`, for the subsequence `χ ∘ φ`, then the readings along a strictly increasing `χ`
