@@ -24,6 +24,15 @@ It commutes with the maps induced by a continuous map `g : M → M'`
 on the cone, the morphism `SymplecticGeometry.relativeConeKPresheafOfMap`, and on local homology,
 Tau Ceti's `TauCeti.localHomologyMap`.
 
+The same holds at a single compact set `L` with `Z L` disjoint from `N`, for the isomorphism
+`SymplecticGeometry.relativeConeKPresheafOfHomologyIsoOfDisjoint` alone, with no condition on the
+other compact sets
+(`SymplecticGeometry.relativeConeKPresheafOfHomologyIsoOfDisjoint_hom_naturality`).
+
+That isomorphism depends only on the set `Z L`: for another support map `Z'` and a compact set `L'`
+with `Z' L' = Z L`, it agrees with the one for `Z'` at `L'` through the equality of the two cones
+(`SymplecticGeometry.homologyMap_eqToHom_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -112,8 +121,93 @@ lemma relativeConeKPresheafOfHomologyNatIsoOfDisjoint_hom_app (hN : ∀ L, Disjo
       hi) (op L)).trans ((localChainKPresheafHomologyIsoOf_hom_app R Z p m hi (op L)).trans
       (homologyMap_inr_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom R p (hN L) m hi).symm)
 
+/-- `relativeConeKPresheafOfHomologyIsoOfDisjoint` depends only on the subset `Z L` of `M`: for
+support maps `Z` on `Y` and `Z'` on `Y'` and compact sets `L`, `L'` with `Z L = Z' L'` disjoint
+from `N`, the isomorphism for `Z'` at `L'`, read on the cone for `Z` at `L` through an equality of
+the two cones (such as `relativeConeKPresheafOf_obj_eq_of_eq`), is that for `Z` at `L`, followed
+by the identification of `Hₘ(M, M ∖ Z L)` with `Hₘ(M, M ∖ Z' L')`. -/
+theorem homologyMap_eqToHom_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom
+    {Y' : TopCat.{w}} {Z' : Compacts Y' →o Set M} {L : Compacts Y} {L' : Compacts Y'}
+    (h : Z L = Z' L') (hL : Disjoint N (Z L)) (hL' : Disjoint N (Z' L'))
+    (e : (relativeConeKPresheafOf R N Z p).obj (op L) =
+      (relativeConeKPresheafOf R N Z' p).obj (op L')) (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    homologyMap (eqToHom e) i ≫ (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL' m hi).hom =
+      (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL m hi).hom ≫
+        eqToHom (congrArg (localHomology R · m) h) := by
+  have hinr := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL
+  have hinr' := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL'
+  rw [relativeConeKPresheafOfHomologyIsoOfDisjoint_hom,
+    relativeConeKPresheafOfHomologyIsoOfDisjoint_hom]
+  -- the two cones are mapping cones of the same map of relative chains, once the sets are equal
+  have key : ∀ (S S' : Set N) (U U' : Set M) (_ : S = S') (hU : U = U')
+      (j : ContinuousMap.subtypeVal N ⁻¹' U ⊆ S) (j' : ContinuousMap.subtypeVal N ⁻¹' U' ⊆ S')
+      (f : (localChainComplex R S).extend (ComplexShape.embeddingUpIntLE p) ⟶
+        (localChainComplex R U).extend (ComplexShape.embeddingUpIntLE p))
+      (f' : (localChainComplex R S').extend (ComplexShape.embeddingUpIntLE p) ⟶
+        (localChainComplex R U').extend (ComplexShape.embeddingUpIntLE p))
+      (_ : f = extendMap (localChainMap R (ContinuousMap.subtypeVal N) j) _)
+      (_ : f' = extendMap (localChainMap R (ContinuousMap.subtypeVal N) j') _)
+      (_ : IsIso (CochainComplex.mappingCone.inr f)) (_ : IsIso (CochainComplex.mappingCone.inr f'))
+      (e : CochainComplex.mappingCone f = CochainComplex.mappingCone f'),
+      homologyMap (eqToHom e) i ≫ homologyMap (inv (CochainComplex.mappingCone.inr f')) i ≫
+          ((localChainComplex R U').extendHomologyIso (ComplexShape.embeddingUpIntLE p) hi).hom =
+        (homologyMap (inv (CochainComplex.mappingCone.inr f)) i ≫
+          ((localChainComplex R U).extendHomologyIso (ComplexShape.embeddingUpIntLE p) hi).hom) ≫
+          eqToHom (congrArg (localHomology R · m) hU) := by
+    intro S S' U U' hS hU j j' f f' hf hf' _ _ e
+    subst hS hU hf hf'
+    simp only [eqToHom_refl, homologyMap_id, Category.id_comp, Category.comp_id]
+  exact key _ _ _ _ (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h]) h
+    (subtypeVal_preimage_subset_relativeConeSupportOf N Z L)
+    (subtypeVal_preimage_subset_relativeConeSupportOf N Z' L') _ _
+    (relativeConeInclusion_app R N Z p (op L)) (relativeConeInclusion_app R N Z' p (op L')) hinr
+    hinr' e
+
 variable {M' : Type w} [TopologicalSpace M'] (g : C(M, M')) {N' : Set M'} (hN : MapsTo g N N')
   {Z' : Compacts Y →o Set M'} (hZ : ∀ K, g ⁻¹' Z' K ⊆ Z K)
+
+/-- **`relativeConeKPresheafOfHomologyIsoOfDisjoint` commutes with maps.** For a continuous map
+`g : M → M'` that sends `N` into `N'`, with `g ⁻¹' Z' K ⊆ Z K`, and a compact set `L` with `Z L`
+disjoint from `N` and `Z' L` disjoint from `N'`, the map on cohomology at `L` of the morphism of
+relative cones induced by `g`, read in local homology at both ends, is the map
+`Hₘ(M, M ∖ Z L) ⟶ Hₘ(M', M' ∖ Z' L)` induced by `g`. -/
+@[reassoc]
+theorem relativeConeKPresheafOfHomologyIsoOfDisjoint_hom_naturality {L : Compacts Y}
+    (hL : Disjoint N (Z L)) (hL' : Disjoint N' (Z' L)) (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    homologyMap ((relativeConeKPresheafOfMap g hN hZ p R).app (op L)) i ≫
+        (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL' m hi).hom =
+      (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL m hi).hom ≫
+        localHomologyMap R g (hZ L) m := by
+  have := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL
+  have : IsIso ((NatTrans.mappingConeInr (relativeConeInclusion R N Z p)).app (op L)) := by
+    rwa [NatTrans.mappingConeInr_app]
+  refine (cancel_epi (homologyMap ((NatTrans.mappingConeInr
+    (relativeConeInclusion R N Z p)).app (op L)) i)).1 ?_
+  have h₁ : homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion R N Z p)).app (op L)) i ≫
+      (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL m hi).hom =
+        ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE p) hi).hom :=
+    homologyMap_inr_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom R p hL m hi
+  have h₂ : homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion R N' Z' p)).app (op L))
+      i ≫ (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL' m hi).hom =
+        ((localChainComplex R (Z' L)).extendHomologyIso (ComplexShape.embeddingUpIntLE p)
+          hi).hom :=
+    homologyMap_inr_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom R p hL' m hi
+  have h₃ : (NatTrans.mappingConeInr (relativeConeInclusion R N Z p)).app (op L) ≫
+      (relativeConeKPresheafOfMap g hN hZ p R).app (op L) =
+        (localChainKPresheafMap R g hZ p).app (op L) ≫
+          (NatTrans.mappingConeInr (relativeConeInclusion R N' Z' p)).app (op L) :=
+    congr_app (mappingConeInr_comp_relativeConeKPresheafOfMap g hN hZ p R) (op L)
+  have h₄ : homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion R N Z p)).app (op L)) i ≫
+      homologyMap ((relativeConeKPresheafOfMap g hN hZ p R).app (op L)) i ≫
+        (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL' m hi).hom =
+      homologyMap ((localChainKPresheafMap R g hZ p).app (op L)) i ≫
+        ((localChainComplex R (Z' L)).extendHomologyIso (ComplexShape.embeddingUpIntLE p)
+          hi).hom := by
+    refine (homologyMap_comp_assoc _ _ _ _).symm.trans ?_
+    rw [h₃]
+    exact (homologyMap_comp_assoc _ _ _ _).trans (congrArg (_ ≫ ·) h₂)
+  exact h₄.trans ((homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom R g hZ p m
+    hi (op L)).trans ((congrArg (· ≫ _) h₁.symm).trans (Category.assoc _ _ _)))
 
 /-- **`relativeConeKPresheafOfHomologyNatIsoOfDisjoint` commutes with maps.** For a continuous
 map `g : M → M'` that sends `N` into `N'`, with `g ⁻¹' Z' K ⊆ Z K`, where `N` meets no `Z L` and
@@ -127,42 +221,10 @@ theorem relativeConeKPresheafOfHomologyNatIsoOfDisjoint_hom_naturality
         (relativeConeKPresheafOfHomologyNatIsoOfDisjoint R p h₀' m hi).hom.app K =
       (relativeConeKPresheafOfHomologyNatIsoOfDisjoint R p h₀ m hi).hom.app K ≫
         localHomologyMap R g (hZ K.unop) m := by
-  have := isIso_mappingConeInr_relativeConeInclusion_of_disjoint R p h₀
-  refine (cancel_epi (homologyMap ((NatTrans.mappingConeInr
-    (relativeConeInclusion R N Z p)).app K) i)).1 ?_
-  have h₁ : homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion R N Z p)).app K) i ≫
-      (relativeConeKPresheafOfHomologyNatIsoOfDisjoint R p h₀ m hi).hom.app K =
-        (localChainKPresheafHomologyIsoOf R Z p m hi).hom.app K :=
-    congr_app (whiskerRight_mappingConeInr_comp_relativeConeKPresheafOfHomologyNatIsoOfDisjoint_hom
-      R p h₀ m hi) K
-  have h₂ : homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion R N' Z' p)).app K) i ≫
-      (relativeConeKPresheafOfHomologyNatIsoOfDisjoint R p h₀' m hi).hom.app K =
-        (localChainKPresheafHomologyIsoOf R Z' p m hi).hom.app K :=
-    congr_app (whiskerRight_mappingConeInr_comp_relativeConeKPresheafOfHomologyNatIsoOfDisjoint_hom
-      R p h₀' m hi) K
-  have h₃ : (NatTrans.mappingConeInr (relativeConeInclusion R N Z p)).app K ≫
-      (relativeConeKPresheafOfMap g hN hZ p R).app K =
-        (localChainKPresheafMap R g hZ p).app K ≫
-          (NatTrans.mappingConeInr (relativeConeInclusion R N' Z' p)).app K :=
-    congr_app (mappingConeInr_comp_relativeConeKPresheafOfMap g hN hZ p R) K
-  -- the values of the cones appear both as values of `relativeConeKPresheafOf` and as mapping
-  -- cones, so the steps are joined by `Eq.trans` rather than rewritten
-  have h₄ : homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion R N Z p)).app K) i ≫
-      homologyMap ((relativeConeKPresheafOfMap g hN hZ p R).app K) i ≫
-        (relativeConeKPresheafOfHomologyNatIsoOfDisjoint R p h₀' m hi).hom.app K =
-      homologyMap ((localChainKPresheafMap R g hZ p).app K) i ≫
-        (localChainKPresheafHomologyIsoOf R Z' p m hi).hom.app K := by
-    refine (homologyMap_comp_assoc _ _ _ _).symm.trans ?_
-    rw [h₃]
-    exact (homologyMap_comp_assoc _ _ _ _).trans (congrArg (_ ≫ ·) h₂)
-  have h₅ : homologyMap ((localChainKPresheafMap R g hZ p).app K) i ≫
-      (localChainKPresheafHomologyIsoOf R Z' p m hi).hom.app K =
-        (localChainKPresheafHomologyIsoOf R Z p m hi).hom.app K ≫
-          localHomologyMap R g (hZ K.unop) m :=
-    (congrArg (_ ≫ ·) (localChainKPresheafHomologyIsoOf_hom_app R Z' p m hi K)).trans
-      ((homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom R g hZ p m hi K).trans
-        (congrArg (· ≫ _) (localChainKPresheafHomologyIsoOf_hom_app R Z p m hi K).symm))
-  exact h₄.trans (h₅.trans ((congrArg (· ≫ _) h₁.symm).trans (Category.assoc _ _ _)))
+  rw [relativeConeKPresheafOfHomologyNatIsoOfDisjoint_hom_app,
+    relativeConeKPresheafOfHomologyNatIsoOfDisjoint_hom_app]
+  exact relativeConeKPresheafOfHomologyIsoOfDisjoint_hom_naturality R p g hN hZ (h₀ K.unop)
+    (h₀' K.unop) m hi
 
 end SymplecticGeometry
 

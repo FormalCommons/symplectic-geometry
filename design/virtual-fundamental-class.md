@@ -1003,10 +1003,7 @@ them fails.
        further sign, since exchanging the factors gives the Koszul sign
        (`baseChangeOrientationModuleCrossEquiv_symm_comm`); it cancels
        $\mathfrak o_{E_{B\setminus I}}$ and leaves $\mathfrak
-       o_{E_I}^\vee$. The relative boundary form of the cross product on
-       the compacts of $Y_{IJ}$, `orientationLineCrossRelBoundaryKSheafIso`,
-       is not used on this route; it is kept, as the relative counterpart
-       of the absolute form below;
+       o_{E_I}^\vee$;
      - in the absolute case, `absolutePartialVirtualSliceComplexHomologyZeroIso`
        (`PartialComplex/AbsoluteSliceConeHomologyZero.lean`), which
        identifies $\mathcal H^0$ of `absolutePartialVirtualSliceComplex`
@@ -1023,10 +1020,7 @@ them fails.
        the orientation line of $F$ on relative cones along the closed sets
        $L_K$ (`relativeConeOrientationLineCrossTensorIso`), composed with
        the same Koszul-signed splitting. Like the relative case, it uses
-       only that each $L_K$ is closed, so $a=0$ needs no case of its own.
-       The K-sheaf form on the compacts of $Y_{IJ}$,
-       `relativeConeOrientationLineCrossBoundaryKSheafIso`, is not used on
-       this route;
+       only that each $L_K$ is closed, so $a=0$ needs no case of its own;
      - the local homology of $Y_{IJ}$ along $L_K$ in degree $a$, read only
        at the compacts $K\subseteq W_{IJ}$, since the gluing below compares
        the two sides on $W_{IJ}$. For such `K`, $L_K$ is the image, under
