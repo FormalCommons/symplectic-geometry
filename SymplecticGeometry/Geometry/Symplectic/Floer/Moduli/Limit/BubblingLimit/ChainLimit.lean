@@ -259,12 +259,17 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   and `wQ` is then `T.w n`, the readings at `n` of its points other than the centre of `n`
   tend to infinity in norm, and the centre `T.s' n` of `n` is one of these points
   (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`). For such a level from a level or a
-  neck of `T`, the tree of rescaled differences also has among its points the reading there of
-  the lift of every root component attached at `z` that is placed there and below which some
-  sphere of the trees of the components is not constant
-  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`). When `ω` is closed and every `y ν`
-  is stable, every root component has such a sphere below it, so the tree has the reading of
-  every lift placed at its source among its points: this is
+  neck of `T`, the tree of rescaled differences also has among its points some readings of the
+  lifts of the points of attachment of the root components attached at `z`
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`, which implies the fact on the centre
+  of a neck): for a level `c`, the reading at `c` of each lift whose readings at `c` tend to the
+  base point `wQ` along some subsequence; for the neck above `n`, the reading at the parent of
+  `n` (the lift itself when `n` is the root) of each lift whose readings there tend to `T.w n`,
+  and whose readings at `n` tend to infinity in norm, along some subsequence. This is asserted
+  only of the lifts of root components below which some sphere of the trees of the components
+  is not constant. When `ω` is closed and every `y ν` is stable, every root component has such a
+  sphere below it, so the tree has among its points the reading of every lift that meets the
+  condition above: this is
   `Trajectory.SphereComponentLimits.IsLevelSourceOfMem.exists_forall_mem_of_isStable` applied to
   this field. -/
   isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
