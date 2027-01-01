@@ -10,10 +10,15 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasInd
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.TopStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Prod
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Stratification.CornerChart
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Prod
+import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
 
 /-!
 # Implicit atlases on a flow category diagram
@@ -343,6 +348,183 @@ noncomputable def empty (k : Type w) [CommRing k] :
   isoFace {t} := t.p.elim
   iUnion_footprint_prodInclusion {t} := t.p.elim
   isoProd {t} := t.p.elim
+
+/-! ### Restriction to sub-index-sets -/
+
+section restrict
+
+variable {D : FlowCategoryDiagram.{w, w, w} Z} {k : Type w} [CommRing k] (𝒜 : D.ImplicitAtlas k)
+  (B : ∀ t, Set (𝒜.Abar t))
+
+open Classical in
+/-- The **covering axiom** for sub-index-sets `B t ⊆ Abar t`: for every triple `t` and every
+stratum `s` of `D` at `t`, the regular footprints of the atlas over `s` at the finite sets of
+indices of `B` (`Stratum.atlasIndex.restrict`) cover `X t ^≤ s`. -/
+@[expose] def Covers : Prop :=
+  ∀ (t : Triple D.P) (s : D.strata t), ⋃ I : Finset (Stratum.atlasIndex (fun T ↦ B T) s.val),
+    (𝒜.atlas t s).footprint (I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)) = univ
+
+/-- The classical decidable equality of the sub-index-sets `B T`: the one that
+`FlowCategoryDiagram.ImplicitAtlas` puts on the index sets of its atlases. -/
+noncomputable abbrev decidableEqSubIndex (T : Triple D.P) : DecidableEq (B T) :=
+  fun a b ↦ Classical.propDecidable (a = b)
+
+attribute [local instance high] decidableEqSubIndex
+
+variable {𝒜 B} (hB : 𝒜.Covers B)
+
+open Classical in
+include hB in
+/-- Under the covering axiom, for strata `s ≤ s'`, the regular footprints of the atlas over `s`
+at the finite sets of indices of `B` above `s'` cover `X t ^≤ s`: through `isoLE`, they are the
+traces on `X t ^≤ s` of those of the atlas over `s'`. -/
+lemma iUnion_footprint_restrict_inclusion {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s') :
+    ⋃ I : Finset (Stratum.atlasIndex (fun T ↦ B T) s'.val),
+      ((𝒜.atlas t s).relabel (Stratum.atlasIndex.restrict 𝒜.Abar B s.val) (hB t s)).footprint
+        (I.map (Stratum.atlasIndex.inclusion _ h)) = univ := by
+  have := (𝒜.isoLE h).toIso.iUnion_footprint_eq_univ
+    (s := fun I : Finset (Stratum.atlasIndex (fun T ↦ B T) s'.val) ↦
+      I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s'.val))
+    (((𝒜.strat t s').restrictAtlas ⟨s, h⟩).iUnion_footprint_transport_map _
+      ((𝒜.strat t s').iUnion_footprint_restrictAtlas_map _ (hB t s') ⟨s, h⟩) _ _)
+  simpa only [footprint_relabel, Finset.map_map, Stratum.atlasIndex.inclusion_trans_restrict]
+    using this
+
+open Classical in
+include hB in
+/-- Under the covering axiom, for a face map `h` and a stratum `s` of the face, the regular
+footprints of the atlas over `s.face h` at the finite sets of indices of `B` above `s` cover the
+closed stratum of `s.face h`: through `isoFace`, they are the images of those of the atlas over
+`s`. -/
+lemma iUnion_footprint_restrict_faceInclusion {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t')
+    (s : D.strata t') :
+    ⋃ I : Finset (Stratum.atlasIndex (fun T ↦ B T) s.val),
+      ((𝒜.atlas t ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩).relabel
+          (Stratum.atlasIndex.restrict 𝒜.Abar B (s.val.face h))
+          (hB t ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩)).footprint
+        (I.map (Stratum.atlasIndex.faceInclusion _ h s.val)) = univ := by
+  have := (𝒜.isoFace h s).toIso.iUnion_footprint_eq_univ
+    (s := fun I : Finset (Stratum.atlasIndex (fun T ↦ B T) s.val) ↦
+      I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s.val))
+    ((𝒜.atlas t' s).iUnion_footprint_transport_map _ (hB t' s) _ _)
+  simpa only [footprint_relabel, Finset.map_map, Stratum.atlasIndex.faceInclusion_trans_restrict]
+    using this
+
+open Classical in
+include hB in
+/-- Under the covering axiom, for a product map `h` and strata `s₁`, `s₂`, the regular footprints
+of the atlas over `Stratum.prod h s₁ s₂` at the finite sets of indices of `B` above `s₁` and `s₂`
+cover its closed stratum: through `isoProd`, they are the images of the products of those of the
+atlases over `s₁` and `s₂`. -/
+lemma iUnion_footprint_restrict_prodInclusion {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂)
+    (s₁ : D.strata t₁) (s₂ : D.strata t₂) :
+    ⋃ I : Finset (Stratum.atlasIndex (fun T ↦ B T) s₁.val ⊕
+        Stratum.atlasIndex (fun T ↦ B T) s₂.val),
+      ((𝒜.atlas t (FlowModule.strataProdMk h s₁ s₂)).relabel
+          (Stratum.atlasIndex.restrict 𝒜.Abar B (Stratum.prod h s₁.val s₂.val))
+          (hB t (FlowModule.strataProdMk h s₁ s₂))).footprint
+        (I.map (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val)) = univ := by
+  have := (𝒜.isoProd h s₁ s₂).toIso.iUnion_footprint_eq_univ
+    (s := fun I : Finset (Stratum.atlasIndex (fun T ↦ B T) s₁.val ⊕
+        Stratum.atlasIndex (fun T ↦ B T) s₂.val) ↦
+      I.map ((Stratum.atlasIndex.restrict 𝒜.Abar B s₁.val).sumMap
+        (Stratum.atlasIndex.restrict 𝒜.Abar B s₂.val)))
+    (((𝒜.atlas t₁ s₁).prod (𝒜.atlas t₂ s₂)).iUnion_footprint_transport_map _
+      (iUnion_footprint_map_sumMap_eq_univ _ _ _ _ (hB t₁ s₁) (hB t₂ s₂)) _ _)
+  simpa only [footprint_relabel, Finset.map_map, Stratum.atlasIndex.prodInclusion_trans_restrict]
+    using this
+
+open Classical in
+/-- The **restriction** of an implicit atlas `𝒜` on `D` to sub-index-sets `B t ⊆ Abar t` that
+satisfy the covering axiom `𝒜.Covers B`: the implicit atlas on `D` with index sets `B t`, whose
+atlas over a stratum `s` is the subatlas of that of `𝒜` on the indices of `B`, the relabelling of
+`𝒜.atlas t s` along `Stratum.atlasIndex.restrict`, with the stratification, local model and
+orientation data of `𝒜` carried along. Its three compatibilities are those of `𝒜`, relabelled and
+composed with the identifications of successive relabellings. -/
+@[expose]
+noncomputable def restrict : D.ImplicitAtlas k where
+  Abar t := B t
+  Γ t s a := 𝒜.Γ t s (Stratum.atlasIndex.restrict 𝒜.Abar B s.val a)
+  group t s _ := 𝒜.group t s _
+  finite t s _ := 𝒜.finite t s _
+  E t s a := 𝒜.E t s (Stratum.atlasIndex.restrict 𝒜.Abar B s.val a)
+  normedAddCommGroup t s _ := 𝒜.normedAddCommGroup t s _
+  normedSpace t s _ := 𝒜.normedSpace t s _
+  finiteDimensional t s _ := 𝒜.finiteDimensional t s _
+  ρ t s a := 𝒜.ρ t s (Stratum.atlasIndex.restrict 𝒜.Abar B s.val a)
+  T t s I := 𝒜.T t s (I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s.val))
+  topologicalSpace t s _ := 𝒜.topologicalSpace t s _
+  t2Space t s _ := 𝒜.t2Space t s _
+  act t s :=
+    TauCeti.ImplicitAtlas.relabelAct (Stratum.atlasIndex.restrict 𝒜.Abar B s.val) (𝒜.act t s)
+  atlas t s := (𝒜.atlas t s).relabel _ (hB t s)
+  strat t s := (𝒜.strat t s).relabel _ (hB t s)
+  baseStratum_strat t s := by
+    ext y : 1
+    rw [CellLikeStratification.baseStratum_relabel, 𝒜.baseStratum_strat]
+  isCornerChartedOn_regLocus t s I := by
+    have hσ : ((𝒜.strat t s).relabel _ (hB t s)).stratum I =
+        (𝒜.strat t s).stratum (I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)) :=
+      funext fun x ↦ CellLikeStratification.stratum_relabel _ _ _ I x
+    rw [regLocusDim_relabel, regLocus_relabel, hσ]
+    exact 𝒜.isCornerChartedOn_regLocus t s _
+  orientation t s := (𝒜.orientation t s).relabel _ (hB t s)
+  orientation_model t s :=
+    (𝒜.orientation t s).exists_relabel_normalIso_eq _ (hB t s) (atlasDim_top s)
+      (𝒜.orientation_model t s)
+  iUnion_footprint_inclusion h := iUnion_footprint_restrict_inclusion hB h
+  isoLE {t s s'} h :=
+    let σ' := 𝒜.strat t s'
+    let ι' := Stratum.atlasIndex.restrict 𝒜.Abar B s'.val
+    let e := restrictHomeomorph (𝒜.baseStratum_strat t s') h
+    let hbd := boundary_eq_preimage_restrictHomeomorph (𝒜.baseStratum_strat t s') h
+    (CellLikeStratification.Iso.transportCongr _ _ _
+      (e' := (Homeomorph.setCongr
+        (σ'.preimage_baseStratum_relabel_Iic ι' (hB t s') ⟨s, h⟩)).trans e)
+      (Homeomorph.ext fun x ↦ Subtype.ext (by simp [e, Homeomorph.setCongr_apply]))
+      ((σ'.preimage_restrictAtlas_relabel_boundary ι' (hB t s') ⟨s, h⟩).trans
+        (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
+    ((σ'.restrictCellLikeStratificationRelabelIso ι' (hB t s') ⟨s, h⟩).transport e hbd hbd).trans <|
+      (CellLikeStratification.Iso.ofEq (CellLikeStratification.transport_relabel
+        (σ'.restrictCellLikeStratification ⟨s, h⟩) ι'
+        (σ'.iUnion_footprint_restrictAtlas_map ι' (hB t s') ⟨s, h⟩) e hbd)).trans <|
+      ((𝒜.isoLE h).relabel ι' ((σ'.restrictAtlas ⟨s, h⟩).iUnion_footprint_transport_map ι'
+        (σ'.iUnion_footprint_restrictAtlas_map ι' (hB t s') ⟨s, h⟩) e hbd)).trans <|
+      ((𝒜.strat t s).relabelRelabelIso _ _ _ _).trans <|
+      ((𝒜.strat t s).relabelCongrIso _ (Stratum.atlasIndex.inclusion_trans_restrict h).symm _).trans
+      ((𝒜.strat t s).relabelRelabelIso _ _ (hB t s) _).symm
+  iUnion_footprint_faceInclusion h s := iUnion_footprint_restrict_faceInclusion hB h s
+  isoFace {t t'} _ h s :=
+    (CellLikeStratification.Iso.ofEq (CellLikeStratification.transport_relabel (𝒜.strat t' s)
+      (Stratum.atlasIndex.restrict 𝒜.Abar B s.val) (hB t' s) (D.faceHomeomorph h s)
+      (D.boundary_eq_preimage_faceHomeomorph h s))).trans <|
+    ((𝒜.isoFace h s).relabel _ _).trans <|
+      ((𝒜.strat _ _).relabelRelabelIso _ _ _ _).trans <|
+      ((𝒜.strat _ _).relabelCongrIso _
+        (Stratum.atlasIndex.faceInclusion_trans_restrict h s.val).symm _).trans
+      ((𝒜.strat _ _).relabelRelabelIso _ _ (hB _ _) _).symm
+  iUnion_footprint_prodInclusion h s₁ s₂ := iUnion_footprint_restrict_prodInclusion hB h s₁ s₂
+  isoProd {t t₁ t₂} h s₁ s₂ :=
+    let hprod := iUnion_footprint_map_sumMap_eq_univ _ _ _ _ (hB t₁ s₁) (hB t₂ s₂)
+    ((CellLikeStratification.relabelProdIso _ _ (𝒜.strat t₁ s₁) (𝒜.strat t₂ s₂) (hB t₁ s₁)
+        (hB t₂ s₂) hprod).symm.transport
+        (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)
+        (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans <|
+      (CellLikeStratification.Iso.ofEq (CellLikeStratification.transport_relabel
+        ((𝒜.strat t₁ s₁).prod (𝒜.strat t₂ s₂))
+        ((Stratum.atlasIndex.restrict 𝒜.Abar B s₁.val).sumMap
+          (Stratum.atlasIndex.restrict 𝒜.Abar B s₂.val))
+        hprod (D.prodHomeomorph h s₁ s₂)
+        (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂))).trans <|
+      ((𝒜.isoProd h s₁ s₂).relabel _
+        (((𝒜.atlas t₁ s₁).prod (𝒜.atlas t₂ s₂)).iUnion_footprint_transport_map _ hprod _
+          _)).trans <|
+      ((𝒜.strat t _).relabelRelabelIso _ _ _ _).trans <|
+      ((𝒜.strat t _).relabelCongrIso _
+        (Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val).symm _).trans
+      ((𝒜.strat t _).relabelRelabelIso _ _ (hB t _) _).symm
+
+end restrict
 
 end ImplicitAtlas
 

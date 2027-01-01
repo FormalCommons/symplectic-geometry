@@ -261,6 +261,21 @@ theorem self_trans_symm (Φ : σ.Iso σ') : Φ.trans Φ.symm = refl σ := by
 theorem symm_trans_self (Φ : σ.Iso σ') : Φ.symm.trans Φ = refl σ' := by
   ext1 <;> simp
 
+/-- Equal cell-like stratifications are isomorphic, by the identity: the isomorphism `refl σ`
+carried along `h : σ = τ`. -/
+def ofEq {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) : σ.Iso τ :=
+  h ▸ refl σ
+
+@[simp]
+theorem ofEq_rfl : ofEq (rfl : σ = σ) = refl σ :=
+  (rfl)
+
+@[simp]
+theorem ofEq_orderIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) :
+    (ofEq h).orderIso = OrderIso.refl S := by
+  subst h
+  rfl
+
 /-! ### Relabelling and transport -/
 
 section Relabel
@@ -316,6 +331,20 @@ theorem transport_toIso (Φ : σ.Iso σ') :
 @[simp]
 theorem transport_orderIso (Φ : σ.Iso σ') : (Φ.transport e hbd hbd').orderIso = Φ.orderIso :=
   (rfl)
+
+variable (σ) in
+/-- Transports of `σ` along equal homeomorphisms are isomorphic, by the identity: the isomorphism
+`refl` once `e'` is replaced by `e`. -/
+def transportCongr {e' : X ≃ₜ X'} (he : e = e') (hbd'' : bd = e' ⁻¹' bdY) :
+    (σ.transport e hbd).Iso (σ.transport e' hbd'') := by
+  subst he
+  exact refl _
+
+@[simp]
+theorem transportCongr_orderIso {e' : X ≃ₜ X'} (he : e = e') (hbd'' : bd = e' ⁻¹' bdY) :
+    (transportCongr σ e hbd he hbd'').orderIso = OrderIso.refl S := by
+  subst he
+  rfl
 
 end Transport
 
@@ -379,6 +408,23 @@ theorem relabelRelabelIso_toIso :
 theorem relabelRelabelIso_orderIso :
     (σ.relabelRelabelIso f g hf hg).orderIso = OrderIso.refl S :=
   (rfl)
+
+variable {f} in
+/-- **Relabellings along equal embeddings** are isomorphic, by the identity of `S`: the
+embeddings `f` and `f'` being equal, the isomorphism is the identity once `f'` is replaced by
+`f`. -/
+noncomputable def relabelCongrIso {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) :
+    (σ.relabel f hf).Iso (σ.relabel f' hf') := by
+  subst h
+  exact Iso.refl _
+
+@[simp]
+theorem relabelCongrIso_orderIso {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) :
+    (σ.relabelCongrIso hf h hf').orderIso = OrderIso.refl S := by
+  subst h
+  rfl
 
 end RelabelReflTrans
 
