@@ -267,14 +267,10 @@ theorem eventually_g_coe_notMem_specialPoints {a : Fin S.k} {w : ℂ}
       rw [← coe_injective e, ContinuousLinearEquiv.apply_symm_apply]
       exact z.property
     · refine ⟨_, fun e ↦ ?_, hz⟩
-      by_cases h0 : equivRealProdCLM.symm z.val = 0
-      · rw [h0, invChart_symm_zero] at e
-        exact infty_ne_coe w e
-      · rw [invChart_symm_of_ne_zero h0] at e
-        obtain rfl := coe_injective e
-        refine hw' (inv_ne_zero h0) ?_
-        rw [inv_inv, ContinuousLinearEquiv.apply_symm_apply]
-        exact z.property
+      have h1 := invChart_symm_eq_coe_iff.1 e
+      refine hw' (right_ne_zero_of_mul_eq_one h1) ?_
+      rw [← eq_inv_of_mul_eq_one_left h1, ContinuousLinearEquiv.apply_symm_apply]
+      exact z.property
   refine S.eventually_g_notMem_specialPoints (p := fun _ ↦ (w : OnePoint ℂ))
     (.of_forall fun ν ↦ S.g_coe_ne_flagPoint_parentDart ν a w) fun b ↦ ?_
   obtain ⟨l, hl, h⟩ := hlim b
