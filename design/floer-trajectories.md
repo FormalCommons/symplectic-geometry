@@ -1812,8 +1812,8 @@ treatment of kernels and cokernels. No file of the subsection above
 changes, and nothing in `Floer/Cohomology/Gluing/` waits for these files.
 Nor do these files import anything under `Floer/Cohomology/`, since
 *Hamiltonian Floer cohomology* builds on this part: the single-trajectory
-lemmas of `Gluing/Linear/Exponent/` that `HigherOrder/H1.lean` uses move
-first to `Regular/Sobolev/`, by an issue of their own (issue 8 below).
+lemmas that `HigherOrder/H1.lean` uses, once in `Gluing/Linear/Exponent/`,
+sit in `Regular/Sobolev/Weighted/` since issue 8 below moved them.
 
 **Conventions.** As in Tau Ceti's `sobolevSuccL`, the index `k` of a
 declaration below is the order of the codomain: the realization of index
@@ -1979,9 +1979,9 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   first `IsAdmissibleWeight.exists_mem_H1_of_weightedOperatorL_mem`, an
   element of `W1p F r` whose image lies also in `L²` is in `H¹`, the
   inhomogeneous form of `exists_mem_H1_of_weightedOperatorL_eq_zero`
-  (in `Gluing/Linear/Exponent/Kernel/Regularity.lean` until issue 8
-  moves it): the image is in the closed range of the `H¹` operator, since by
-  `weightedAnnihilatorEquiv` (`Exponent/Cokernel.lean`, moved likewise)
+  (`Regular/Sobolev/Weighted/KernelRegularity.lean`): the image is in
+  the closed range of the `H¹` operator, since by
+  `weightedAnnihilatorEquiv` (`Weighted/Cokernel.lean`)
   it is killed by every `L²` annihilator, and the difference of the two preimages is a
   solution of the homogeneous equation in `W^{1,2}_loc` whose window
   norms tend to zero, so it decays exponentially
