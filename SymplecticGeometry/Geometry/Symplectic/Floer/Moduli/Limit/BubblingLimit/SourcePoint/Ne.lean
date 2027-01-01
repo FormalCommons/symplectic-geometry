@@ -41,6 +41,13 @@ eventually distinct on the level `i`
   `ChainLimit.eventually_sourcePoint_center_add_smul_ne_of_ne`: on one tree `Q`, the points of
   distinct pairs of a constant level and a point off the places of its children, fixed or moving,
   are eventually distinct.
+* `ChainLimit.eventually_treePoint_ne_treePoint_of_tendsto`: on one tree `h.T i z`, the points of
+  two levels at converging moving points are eventually distinct when the tree tells their limits
+  apart.
+* `ChainLimit.eventually_sourcePoint_inl_center_add_smul_ne_treePoint`: at a level `j'` of the
+  tree, the points of a constant level at `w ν` are eventually not the points of that tree at a
+  fixed point off the bubbling points of its level, provided that `wQ` is off the bubbling points
+  of `j'` and that the fixed point is not `wQ` when its level is `j'`.
 * `ChainLimit.tendsto_sourceRescale_of_tendsto`: the rescalings at a source of a sequence
   `q ν → q₀` tend to `z`, provided that `q₀ = z` when the source is the neck above the root.
 * `ChainLimit.eventually_sourcePoint_ne_treePoint_of_ne` and
@@ -188,6 +195,56 @@ theorem eventually_sourcePoint_center_add_smul_ne_of_ne (hQ : Q.IsRescalingTree 
     (hQ.tendsto_center_add_smul hx tendsto_const_nhds)
     (hQ.tendsto_center_add_smul hx' tendsto_const_nhds)
     (hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne)
+
+/-! ### The points at a level of a tree are eventually not the tree points of that tree -/
+
+/-- **Moving points of one tree at a bubbling point are eventually distinct.** Let `j` and `j'` be
+levels of the tree `h.T i z`, and let `w ν → w'` and `v ν → v'` in the plane. Suppose that
+`w' ≠ v'` if `j = j'`, that `w'` is not the place of a child of `j` that is an ancestor of `j'`,
+and that `v'` is not the place of a child of `j'` that is an ancestor of `j`. Then the point of
+`w ν` on the level `j` and that of `v ν` on the level `j'` are eventually distinct: their
+rescalings tend to `z` and are eventually distinct
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`). -/
+theorem eventually_treePoint_ne_treePoint_of_tendsto {i : Fin (B.k + 1)} {z : h.Z i}
+    {j j' : (h.T i z).ι} (hw : Tendsto w atTop (𝓝 w')) (hv : Tendsto v atTop (𝓝 v'))
+    (hjj : j = j' → w' ≠ v')
+    (hw' : ∀ c, (h.T i z).parent c = some j → IsAncestor (h.T i z).parent c j' →
+      (h.T i z).w c ≠ w')
+    (hv' : ∀ c, (h.T i z).parent c = some j' → IsAncestor (h.T i z).parent c j →
+      (h.T i z).w c ≠ v') :
+    ∀ᶠ ν in atTop, h.treePoint i z j (w ν) ν ≠ h.treePoint i z j' (v ν) ν := by
+  simp only [treePoint_def]
+  exact h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
+    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto j hw)
+    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto j' hv)
+    ((h.T i z).eventually_levelRescale_ne_of_tendsto
+      (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot hw hv hjj hw' hv')
+
+/-- **Points of a constant level at a level of the tree are eventually not its tree points.** Let
+`Q` be a tree of rescaled differences along `id` of points that tend to `wQ`, with centres `cQ`
+and scales `εQ`, let `x` be a constant level of `Q`, and let `w ν → w'`. Let `j` and `j'` be
+levels of the tree `h.T i z` such that `wQ` is not a bubbling point of `j'`, and let `w''` be a
+point that is not a bubbling point of `j`, with `w'' ≠ wQ` if `j = j'`. Then the point of `y ν`
+named by `cQ x ν + εQ x ν • w ν` at the level `j'` is eventually not the point of `w''` on the
+level `j`: the first point is read at `j'` at points that tend to `wQ`.
+
+The hypothesis `w'' ≠ wQ` for `j = j'` cannot be dropped. Let `Q` have a root with centres `wQ`
+and scales `(ν + 1)⁻¹`, and two leaves at the points `wQ ± (ν + 1)⁻¹ • (1, 0)`, found at the
+places `±(1, 0)` of the root. The point `w = 0` is the place of no child of the root, and
+`cQ x ν + εQ x ν • 0 = wQ` for every `ν`, so the point of the root at `0` is the point of `wQ` on
+the level `j'` for every `ν`. -/
+theorem eventually_sourcePoint_inl_center_add_smul_ne_treePoint
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι} (hx : x ∉ range eQ)
+    (hw : Tendsto w atTop (𝓝 w')) {i : Fin (B.k + 1)} {z : h.Z i} {j j' : (h.T i z).ι}
+    (hwQ : wQ ∉ (h.T i z).Z j') {w'' : ℝ × ℝ} (hw'' : w'' ∉ (h.T i z).Z j)
+    (hjj : j = j' → w'' ≠ wQ) :
+    ∀ᶠ ν in atTop, h.sourcePoint i z (.inl j') (cQ x ν + εQ x ν • w ν) ν ≠
+      h.treePoint i z j w'' ν := by
+  simp only [sourcePoint_inl]
+  exact h.eventually_treePoint_ne_treePoint_of_tendsto (hQ.tendsto_center_add_smul hx hw)
+    tendsto_const_nhds (fun e ↦ (hjj e.symm).symm)
+    (fun c hc _ e ↦ hwQ (e ▸ (h.T i z).mapsTo_w j' hc))
+    (fun c hc _ e ↦ hw'' (e ▸ (h.T i z).mapsTo_w j hc))
 
 /-! ### The points at a source are eventually not the points of other trees and levels -/
 
