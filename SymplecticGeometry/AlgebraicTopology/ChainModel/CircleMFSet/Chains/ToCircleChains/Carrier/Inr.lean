@@ -246,7 +246,7 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
   -- The quotient maps onto relative chains commute with the pushforwards along `k_σ` and `ι₀`
   -- (`TopPair.singularChainComplexπ_f_singularChains_map_f_apply`). The intermediate modules of the
   -- two sides are written as singular chains of a space or as the ambient chains of a pair, which
-  -- `singularChains`, so the rewrites are up to instances.
+  -- agree only up to unfolding `singularChains`, so the rewrites are up to instances.
   rw [← pairSectionBorelPairMap_fst]
   erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply, elementwise_of% hs,
     elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp),
