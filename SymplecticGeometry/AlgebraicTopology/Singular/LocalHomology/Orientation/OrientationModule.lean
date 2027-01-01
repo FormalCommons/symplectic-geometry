@@ -235,6 +235,24 @@ theorem dualOrientationLine_map_mapHom {H : Type*} [Group H] (ρ : Representatio
   ext
   simp [Representation.dual_apply]
 
+open CategoryTheory in
+/-- `dualOrientationLine_map_mapHom` as a commuting square with the identity of the dual
+orientation line `(k ⊗ o_E)^∨` on both sides: along `f : H →* G`, the action of `h ∈ H` on
+`(k ⊗ o_E)^∨` agrees with the contragredient of the orientation representation composed with
+`f`. It is the compatibility that `CategoryTheory.Functor.limTensorDualIsoFixedSubfunctor` asks
+for, with `e = Iso.refl _`. -/
+theorem dualOrientationLine_map_mapHom_comm {H : Type*} [Group H] (ρ : Representation ℝ G E)
+    (f : H →* G) (h : H) :
+    (SingleObj.mapHom H G f ⋙ dualOrientationLine k ρ).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h ≫
+        (Iso.refl (ModuleCat.of k (Dual k (k ⊗[ℤ] orientationModule E)))).hom =
+      (Iso.refl _).hom ≫
+        ModuleCat.ofHom (Representation.dual ((ρ.orientation.baseChange k).comp f) h) := by
+  -- `rw [Iso.refl_hom, Category.comp_id]` fails: the value of `dualOrientationLine` is the
+  -- module `Dual k (k ⊗ o_E)` only by definition, so `Category.comp_id` applies up to unfolding
+  refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
+  exact ModuleCat.hom_ext (dualOrientationLine_map_mapHom k ρ f h)
+
 end Representation
 
 end
