@@ -96,7 +96,7 @@ noncomputable def tensorDualIsoIhom :
 theorem tensorDualIsoIhom_hom_app (F : SingleObj G ⥤ ModuleCat.{u} k) :
     (tensorDualIsoIhom e).hom.app F = F.obj (SingleObj.star G) ◁ e.hom ≫
       (β_ _ _).hom ≫ (dualTensorIhomIso L _).hom := by
-  simp [tensorDualIsoIhom, tensorDualIhomNatIso_hom_app]
+  simp [tensorDualIsoIhom]
 
 theorem tensorDualIsoIhom_hom_app_tmul_apply (F : SingleObj G ⥤ ModuleCat.{u} k)
     (m : F.obj (SingleObj.star G)) (d : D.obj (SingleObj.star G)) (v : L) :

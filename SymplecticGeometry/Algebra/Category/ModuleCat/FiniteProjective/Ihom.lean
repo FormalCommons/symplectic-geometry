@@ -52,11 +52,13 @@ theorem tensorDualIhomNatIso_def :
       (BraidedCategory.tensorLeftIsoTensorRight _).symm ≪≫ dualTensorIhomNatIso L :=
   (rfl)
 
+@[simp]
 theorem tensorDualIhomNatIso_hom_app (N : ModuleCat.{u} R) :
     (tensorDualIhomNatIso L).hom.app N = (β_ N _).hom ≫ (dualTensorIhomIso L N).hom := by
   simp [tensorDualIhomNatIso_def, BraidedCategory.tensorLeftIsoTensorRight,
     ← SymmetricCategory.braiding_swap_eq_inv_braiding]
 
+@[simp]
 theorem tensorDualIhomNatIso_inv_app (N : ModuleCat.{u} R) :
     (tensorDualIhomNatIso L).inv.app N = (dualTensorIhomIso L N).inv ≫ (β_ _ N).hom := by
   simp [tensorDualIhomNatIso_def, BraidedCategory.tensorLeftIsoTensorRight]
