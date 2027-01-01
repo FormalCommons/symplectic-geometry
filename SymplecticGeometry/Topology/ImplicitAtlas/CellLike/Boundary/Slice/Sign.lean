@@ -146,17 +146,14 @@ theorem
   simp only [Iso.app_hom, Iso.app_inv]
   -- read the squares in the orientation of the restriction lemma
   -- `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id`
-  have hc {P Q R Z : TopCat.{u}} {f : P ⟶ Q} {g : Q ⟶ Z} {f' : P ⟶ R} {g' : R ⟶ Z}
-      (w : f ≫ g = f' ≫ g') (F : Z.Sheaf (ModuleCat.{u} k)) :
-      (Sheaf.pullbackCompIsoOfComm _ w).inv.app F =
-        (Sheaf.pullbackCompIsoOfComm _ w.symm).hom.app F :=
-    congrArg Iso.hom (Sheaf.pullbackCompIsoOfComm_symm_app w F)
-  rw [hc (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s),
-    hc (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s),
+  rw [← Sheaf.pullbackCompIsoOfComm_symm_hom_app
+      (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s),
+    ← Sheaf.pullbackCompIsoOfComm_symm_hom_app
+      (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s),
     ← Sheaf.pullbackCompIsoOfComm_inv_app (w := ofHom_preimageValInclusion_comp_subtypeVal _ _),
     ← Sheaf.pullbackCompIsoOfComm_inv_app (w := ofHom_preimageValInclusion_comp_subtypeVal _ _),
-    hc (ofHom_preimageValInclusion_comp_subtypeVal _ _),
-    hc (ofHom_preimageValInclusion_comp_subtypeVal _ _),
+    ← Sheaf.pullbackCompIsoOfComm_symm_hom_app (ofHom_preimageValInclusion_comp_subtypeVal _ _),
+    ← Sheaf.pullbackCompIsoOfComm_symm_hom_app (ofHom_preimageValInclusion_comp_subtypeVal _ _),
     Sheaf.pullbackCompIsoOfComm_hom_app
       (w := (ofHom_preimageValInclusion_comp_subtypeVal _ _).symm),
     Sheaf.pullbackCompIsoOfComm_hom_app
