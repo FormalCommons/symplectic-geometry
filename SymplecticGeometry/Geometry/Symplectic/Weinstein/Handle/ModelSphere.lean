@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Contact.Isotropic
-public import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -16,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import TauCeti.Geometry.Manifold.Immersion.Differential
+import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
@@ -51,7 +51,8 @@ model directly.
 * `SymplecticGeometry.exists_isLegendrianEmbedding_modelHandle`: for `m = 0`, that is the standard
   handle of index `k + 1` in `ℂᵏ⁺¹`, the lift is a Legendrian embedding, in the sense of Tau
   Ceti's `TauCeti.IsLegendrianEmbedding`: the level has dimension `2k + 1` and the sphere
-  dimension `k`. For `k = 0` the sphere is two points on a circle.
+  dimension `k`. For `k = 0` the level is the hyperbola `{b y² - a x² = -c}` in `ℂ` and the sphere
+  is one point on each of its two branches.
 
 The horizontality proof follows the library's
 `IsWeinsteinStructure.isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stableSet`
@@ -86,9 +87,10 @@ theorem isRegularValue_modelHandle {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc :
 /-- **The regular sublevels of the standard handle are strong fillings.** On `ℂᵏ × ℂᵐ` of
 dimension `n + 1`, for `0 < a`, `0 < b` and `c ≠ 0`, the sublevel `{b t - a s ≤ c}`, with its atlas
 `TauCeti.scalarRegularSublevelChartedSpace`, the pull-back of the constant form
-`Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` and the pull-back of the handle field, is a strong filling whose field
-is Liouville everywhere. In particular `fillingContactForm` of it is a contact form on the level
-`{b t - a s = c}` (`IsStrongFilling.isContactForm_fillingContactForm`). -/
+`Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` and the pull-back of the handle field, is a strong filling, with
+the field Liouville on all of the sublevel (`U = univ`). In particular `fillingContactForm` of
+it is a contact form on the level `{b t - a s = c}`
+(`IsStrongFilling.isContactForm_fillingContactForm`). -/
 theorem isStrongFilling_modelHandle {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : c ≠ 0) {n : ℕ}
     (hn : finrank ℝ (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) = n + 1) :
     letI := scalarRegularSublevelChartedSpace
@@ -210,6 +212,8 @@ theorem isHorizontalMap_kerDistribution_fillingContactForm_modelHandle {a b c : 
     (g := Subtype.val ∘ Subtype.val ∘ γ) hs y v
   rw [mfderiv_comp_apply y hιw hbγ, mfderiv_comp_apply y hbw hγ, Function.comp_apply,
     Function.comp_apply, ← mpullback_apply_one] at h0
+  -- `erw`: the handle field enters the statement as a function typed in `ℂᵏ × ℂᵐ` rather than
+  -- in its tangent spaces, so `rw` cannot match the pattern of `mpullback_interior_at`.
   erw [mpullback_interior_at _ _ _ _
     (VectorField.mfderiv_apply_mpullback (hinv w) _)] at h0
   rw [SmoothForm.mem_kerDistribution, coe_fillingContactForm, Pi.neg_apply,
@@ -301,7 +305,7 @@ for `0 < a`, `0 < b` and `0 < c`, let `∂W` be the boundary of the sublevel
 `2k + 1`, with the contact form `α = fillingContactForm σ Y` of the strong filling
 `isStrongFilling_modelHandle`. The map `u ↦ ι₀ (√(c / a) • u)` of the unit sphere of `ℝᵏ⁺¹`
 lifts to a Legendrian embedding into `∂W` for the kernel distribution of `α`. For `k = 0` the
-sphere is two points on a circle.
+level is a hyperbola in `ℂ` and the sphere is one point on each of its two branches.
 
 See [CieliebakEliashberg2012], Lemma 11.13 (a), for the attaching spheres of Weinstein
 cobordisms, of which this is the local model. -/
