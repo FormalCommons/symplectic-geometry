@@ -24,6 +24,11 @@ by `SymplecticGeometry.relativeConeKPresheafOfMap_homeomorph_hom_inv_id` of `Rel
 identify the pushforward along `φ` of the relative cone K-presheaf of `(M, N)` with that of
 `(M', N')` (`SymplecticGeometry.relativeConeKPresheafOfPushforwardIsoOfHomeomorph`).
 
+For a self-homeomorphism `φ` of `M`, the component at a compact set of the map of relative cones
+that `φ` induces along any support map is a restriction of the cone of `(M, N)` followed by a
+component of this identification
+(`SymplecticGeometry.relativeConeKPresheafOfMap_app_eq_comp_pushforwardIsoOfHomeomorph`).
+
 For tame boundary subsets `N` and `N'` of Hausdorff `(n + 1)`-manifolds with boundary, taking the
 cohomology in degree `0` gives the transport of the K-sheaf
 `SymplecticGeometry.relativeConeHomologyZeroKSheaf` along `φ`
@@ -181,6 +186,49 @@ lemma relativeConeKPresheafOfPushforwardIsoOfHomeomorph_inv (φ : M ≃ₜ M') (
           (Y' := TopCat.of M') φ.toContinuousMap φ.isProperMap).symm :=
   (rfl)
 
+/-- For a self-homeomorphism `φ` of `M` that keeps `N`, a compact `C ⊆ M` with `φ⁻¹(C) ⊆ C`, and
+a support map `Z₂` on `Y₂` with `φ⁻¹(Z₂ K) ⊆ Z₂ K` for all `K` and `Z₂ K₂ = C`, the component at
+`K₂` of the map of relative cones along `Z₂` induced by `φ` is the restriction of the cone of
+`(M, N)` from `C` to `φ⁻¹(C)`, followed by the component at `C` of
+`relativeConeKPresheafOfPushforwardIsoOfHomeomorph`, read through
+`relativeConeKPresheafOf_obj_eq_of_eq`. -/
+theorem relativeConeKPresheafOfMap_app_eq_comp_pushforwardIsoOfHomeomorph (φ : M ≃ₜ M)
+    (hN : MapsTo φ N N) (hN' : MapsTo φ.symm N N) {C : Compacts M}
+    (hC : φ ⁻¹' (C : Set M) ⊆ C) {Y₂ : TopCat.{w}} {Z₂ : Compacts Y₂ →o Set M}
+    (hZ₂ : ∀ K, φ ⁻¹' Z₂ K ⊆ Z₂ K) {K₂ : (Compacts Y₂)ᵒᵖ} (hK₂ : Z₂ K₂.unop = C) :
+    (relativeConeKPresheafOfMap φ.toContinuousMap hN hZ₂ p R).app K₂ =
+      eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N)
+        (Z := Compacts.coeOrderHom (TopCat.of M)) (K := op C) hK₂.symm) ≫
+        (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p).map
+          (homOfLE (show Compacts.properPreimage φ.isProperMap C ≤ C from hC)).op ≫
+        (relativeConeKPresheafOfPushforwardIsoOfHomeomorph R p φ hN hN').hom.app (op C) ≫
+        eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N) (Z := Z₂) (K := K₂)
+          (Z' := Compacts.coeOrderHom (TopCat.of M)) (K' := op C) hK₂) := by
+  let Z₃ : Compacts Y₂ →o Set M := ⟨fun K ↦ φ ⁻¹' Z₂ K, fun _ _ h ↦ preimage_mono (Z₂.monotone h)⟩
+  have hZ₃ : Z₃ K₂.unop = φ ⁻¹' Z₂ K₂.unop := rfl
+  have h3 : Z₃ K₂.unop = ((Compacts.coeOrderHom (TopCat.of M)).comp
+      (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap)) C := by
+    rw [hZ₃, hK₂]
+    rfl
+  rw [relativeConeKPresheafOfPushforwardIsoOfHomeomorph_hom, NatTrans.comp_app, eqToHom_app,
+    relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app (p := p) (R := R)
+      (Z₂ := Z₂) (Z₂' := Z₃) (Set.mapsTo_id N) hZ₂ _ (K₂ := K₂) hK₂.symm h3.symm,
+    relativeConeKPresheafOfMap_app_eq_of_eq φ.toContinuousMap hN (Y := TopCat.of M)
+      (Z := (Compacts.coeOrderHom (TopCat.of M)).comp
+        (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap))
+      (Z' := Compacts.coeOrderHom (TopCat.of M)) (fun _ ↦ Subset.rfl) p R (Z₂ := Z₃) (Z₂' := Z₂)
+      (fun _ ↦ subset_rfl) (K := op C) (K₂ := K₂) h3.symm hK₂.symm]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  have key : ∀ {P Q Q' S S' : CochainComplex A ℤ} (a : P ⟶ Q) (b : Q ⟶ S) (e₁ : Q = Q')
+      (e₂ : Q' = Q) (e₃ : S = S') (e₄ : S' = S),
+      a ≫ eqToHom e₁ ≫ (eqToHom e₂ ≫ b ≫ eqToHom e₃) ≫ eqToHom e₄ = a ≫ b := by
+    intro P Q Q' S S' a b e₁ e₂ e₃ e₄
+    subst e₁ e₃
+    simp
+  refine Eq.trans ?_ (key _ _ _ _ _ _).symm
+  rw [← NatTrans.comp_app]
+  exact (congr_app (relativeConeKPresheafOfMap_comp (ContinuousMap.id M) (Set.mapsTo_id N)
+    (Z' := Z₃) hZ₂ p R φ.toContinuousMap hN (fun _ ↦ subset_rfl)) K₂).symm
 /-- For a homeomorphism `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, and a compact set
 `K ⊆ M'` disjoint from `N'` whose preimage `φ⁻¹(K)` is disjoint from `N`, the map on `H⁰` of the
 component at `K` of `relativeConeKPresheafOfPushforwardIsoOfHomeomorph`, from the cone of `(M, N)`
