@@ -300,7 +300,8 @@ theorem coe_regZeroSetOverlapSliceRelBoundaryInvariantKIso_hom_app_kGerm_apply {
   -- `erw`: the K-presheaf maps are applied to germs of sheaves on `W` and on `L`, the same only
   -- after unfolding `sheafToPresheaf`
   erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
-  erw [EquivariantStructure.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply]
+  refine (EquivariantStructure.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply
+    _ _ _ _ _ K U hU _).trans ?_
   -- the two sides differ only in how the extension by zero and the inverse of
   -- `regZeroSetOverlapSliceVirtualRelBoundaryIso` are written
   rfl
@@ -566,7 +567,8 @@ theorem coe_regZeroSetOverlapSliceInvariantKIso_hom_app_kGerm_apply {I J : Finse
   -- `erw`: the K-presheaf maps are applied to germs of sheaves on `W` and on `L`, the same only
   -- after unfolding `sheafToPresheaf`
   erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
-  erw [EquivariantStructure.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply]
+  refine (EquivariantStructure.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply
+    _ _ _ _ _ K U hU _).trans ?_
   have e : ((sheafToPresheaf _ _).mapIso
       (𝒜.sheafRestrictVirtualOrientationRelBoundaryIso k
           (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h h0) ≪≫
