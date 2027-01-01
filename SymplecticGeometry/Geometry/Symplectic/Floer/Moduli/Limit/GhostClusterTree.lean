@@ -109,6 +109,8 @@ its limit configuration has two points at distance one.
 * `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`: a point near the
   centres of a constant level, at a rescaled position whose limit is not the place of a child of
   the level, is eventually none of the points `z a`.
+* `BubbleLevelTree.IsRescalingTree.eventually_apply_ne`: distinct points `z a` and `z a'` of
+  such a tree are eventually distinct.
 * `BubbleLevelTree.IsRescalingTree.tendsto_norm_smul_center_add_smul_sub_apply`: if the points
   `z a` other than `z a₀` are far from `z a₀` at a scale `δ`, that is, their differences with
   `z a₀` divided by `δ` tend to infinity in norm, then so are the points near the centres of a
@@ -821,6 +823,26 @@ theorem tendsto_smul_apply_sub_center_of_isAncestor (h : T.IsRescalingTree z q �
   · exact h.tendsto_point hb
   exact h.tendsto_smul_sub_center_of_isAncestor hb hbj
     (T.notMem_range_of_parent_eq_some e h.parent_ne_some_apply hj) (h.tendsto_point hj)
+
+/-- **Distinct points of the tree are eventually distinct.** For `a ≠ a'`, the points `z a` and
+`z a'` eventually differ along `φ`. Neither of the leaves `e a` and `e a'` lies below the other,
+since leaves have no children, so they lie below distinct children `b` and `b'` of a common
+level `m`; rescaled at `m`, the two points tend to the distinct places `T.w b` and `T.w b'`. -/
+theorem eventually_apply_ne (h : T.IsRescalingTree z q φ e c ε) {a a' : s} (haa' : a ≠ a') :
+    ∀ᶠ ν in atTop, z a (φ ν) ≠ z a' (φ ν) := by
+  -- A leaf lies below no other leaf.
+  have hleaf {b b' : s} (hbb : IsAncestor T.parent (e b) (e b')) : b = b' := by
+    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hbb with hb | ⟨d, hd, -⟩
+    exacts [e.injective hb, absurd hd (h.parent_ne_some_apply b d)]
+  rcases (T.isAncestor_root (e a)).isAncestor_or_isAncestor_or_exists_parent_eq_some
+      (T.isAncestor_root (e a')) with hab | hab | ⟨m, b, b', hb, hb', hbb', hba, hb'a'⟩
+  · exact absurd (hleaf hab) haa'
+  · exact absurd (hleaf hab).symm haa'
+  · have hne : T.w b - T.w b' ≠ 0 := sub_ne_zero.2 fun hw ↦ hbb' (T.injOn_w m hb hb' hw)
+    refine (((h.tendsto_smul_apply_sub_center_of_isAncestor hb hba).sub
+      (h.tendsto_smul_apply_sub_center_of_isAncestor hb' hb'a')).eventually_ne hne).mono
+      fun ν hν hz ↦ hν ?_
+    rw [hz, sub_self]
 
 /-- **Far from a point, at a level that separates it from another point.** Let `m` be a level
 with two distinct children `b` and `b'`, where `e a₀` lies below `b'` or is `b'`, and let the

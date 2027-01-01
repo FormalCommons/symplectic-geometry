@@ -45,6 +45,19 @@ level `i` (`ChainLimit.sourcePoint_inr_root`), and the same argument, with the c
 neck between the level `i` and the root (`ChainLimit.tendsto_u_levelPoint_sphere_root`) in place
 of the neck between `c₀` and `n`, gives the limit `T.sphere T.root ∞`.
 
+The last section states the convergence for the ghost levels of `B.tree q` that
+`ChainLimit.isLevelSourceOfMem_of_mem_Z` gives through the neck above a level `n`. There the
+points satisfy `T.IsLevelOrNeckPoint Y id (.inr n)`, the centre `T.s' n` is one of them
+(`T.HasNeckCentre`), and `T.IsLevelOrNeckValue (.inr n) wQ m` gives `wQ = T.w n` and
+`m = T.sphere n ∞`. The points of a tree of rescaled differences are eventually distinct
+(`BubbleLevelTree.IsRescalingTree.eventually_apply_ne`), so no point but one is the centre, and
+the others have readings at `n` that tend to infinity
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr`).
+These are the hypotheses of the results above, at the root or at a level with a parent, and the
+limit is then written as the sphere of the image `ιQ x` of `x` under a map `ιQ` of the constant
+levels of `Q` as `BubbleLevelTree.IsConstLevelsMap` says, as `SourcePoint/Rescaled.lean` does
+for the ghost levels from a level.
+
 ## Main results
 
 * `ChainLimit.tendsto_comp_u_sourcePoint_inr_center_add_smul`: for `w ν → w'`, with `w'` not the
@@ -58,6 +71,12 @@ of the neck between `c₀` and `n`, gives the limit `T.sphere T.root ∞`.
   `ChainLimit.tendsto_u_sourcePoint_inr_root_center_add_smul` and
   `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inr_root_center_add_smul`: the same in the
   neck above the root, with the limit `T.sphere T.root ∞`.
+* `ChainLimit.tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere`,
+  `ChainLimit.tendsto_u_sourcePoint_inr_center_add_smul_sphere` and
+  `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul_sphere`: the same for
+  the ghost levels of `B.tree q` from the neck above any level `n`, with the facts that
+  `ChainLimit.isLevelSourceOfMem_of_mem_Z` records as hypotheses, and the limit written as the
+  sphere of the image `ιQ x` of `x`.
 
 ## References
 
@@ -71,6 +90,43 @@ public section
 
 open Filter Set Topology TauCeti
 open scoped OnePoint
+open Complex (equivRealProdCLM)
+
+namespace TauCeti.SmoothTwoForm.BubbleTreeLevels
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {F : Type*} [NormedAddCommGroup F] {M : Type*} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M}
+  {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M} {e : M → F}
+  {u : ℕ → ℝ × ℝ → M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ}
+  {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ} (T : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+  {κ : Type*}
+
+/-- **The points of a tree of rescaled differences in a neck, with its centre among them.** Let
+`Q` be a tree of rescaled differences along `φ` of points `zQ a`, each of them a point of the
+moving points `Y l` in the neck above a level `n` of `T` (`IsLevelOrNeckPoint`), with the centre
+`T.s' n` among them (`HasNeckCentre`). Then `zQ a₀ = T.s' n` for some `a₀`, and every other
+`zQ a` is the reading of some `Y l` at the parent of `n` (or `Y l` itself when `n` is the root),
+whose readings at `n` tend to infinity in norm along `φ`: the points of `Q` are eventually
+distinct (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eventually_apply_ne`), so no
+other point is the centre. -/
+theorem exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr {w₁ : ℝ × ℝ}
+    {Q : SymplecticGeometry.Floer.BubbleLevelTree w₁} {s : Type*} {zQ : s → ℕ → ℝ × ℝ}
+    {wQ : ℝ × ℝ} {φ : ℕ → ℕ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+    (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ) {Y : κ → ℕ → ℝ × ℝ} {n : T.ι}
+    (hY : ∀ a, T.IsLevelOrNeckPoint Y φ (.inr n) (zQ a))
+    (hc : T.HasNeckCentre (.inr n) (range zQ)) :
+    ∃ a₀, zQ a₀ = T.s' n ∧ ∀ a ≠ a₀, ∃ l,
+      (zQ a = fun ν ↦ (T.parent n).elim (Y l ν) fun c ↦ T.levelCoord c ν (Y l ν)) ∧
+        Tendsto (fun ν ↦ ‖T.levelCoord n (φ ν) (Y l (φ ν))‖) atTop atTop := by
+  obtain ⟨a₀, ha₀⟩ := hasNeckCentre_inr_iff.1 hc
+  refine ⟨a₀, ha₀, fun a ha ↦ ?_⟩
+  rcases isLevelOrNeckPoint_inr_iff.1 (hY a) with hs | hl
+  · obtain ⟨ν, hν⟩ := (hQ.eventually_apply_ne ha).exists
+    exact (hν (by rw [hs, ha₀])).elim
+  · exact hl
+
+end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
@@ -239,6 +295,97 @@ theorem tendstoLocallyUniformlyOn_u_sourcePoint_inr_root_center_add_smul {i : Fi
   tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp fun _ hw' _ hw ↦
     h.tendsto_comp_u_sourcePoint_inr_root_center_add_smul hQ hwQ ha₀ hzQ hx
       (tendsto_nhds_of_tendsto_nhdsWithin hw) hw'
+
+
+/-! ### Ghost levels of the tree of `B` from a neck -/
+
+section Ghost
+
+variable {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {A : Option R.ι}
+  {m : M} {ιQ : {x // x ∉ range eQ} → R.ι} {κ : Type*} {Y : κ → ℕ → ℝ × ℝ}
+
+/-- **The maps at moving points of a ghost level from a neck converge to its sphere.** Let `Q` be
+a tree of rescaled differences along `id` of points `zQ a`, with centres `cQ` and scales `εQ`, and
+let `ιQ` map the constant levels of `Q` into the levels of a tree `R` with spheres `U`, with
+constant value `m` (`BubbleLevelTree.IsConstLevelsMap`). Let the points, the base point `wQ` and
+`m` come from the neck above a level `n` of the tree `T = h.T i z` as
+`ChainLimit.isLevelSourceOfMem_of_mem_Z` records it: each point satisfies
+`T.IsLevelOrNeckPoint Y id (.inr n)`, the centre `T.s' n` is one of them
+(`T.HasNeckCentre (.inr n)`), and `T.IsLevelOrNeckValue (.inr n) wQ m`. Then for each constant
+level `x` of `Q` and points `w ν → w'`, where `w'` is not the place of a child of `x`, after `e`,
+the maps of `y ν` at the points named by `cQ x ν + εQ x ν • w ν` in the neck above `n` tend to
+`e` of the sphere of `ιQ x` at `w'`, read in `ℂ` through `Complex.equivRealProdCLM`; this sphere
+is constant, with value `m = T.sphere n ∞`. -/
+theorem tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere {i : Fin (B.k + 1)} {z : h.Z i}
+    {n : (h.T i z).ι} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hR : R.IsConstLevelsMap U Q eQ A m ιQ)
+    (hY : ∀ a, (h.T i z).IsLevelOrNeckPoint Y id (.inr n) (zQ a))
+    (hc : (h.T i z).HasNeckCentre (.inr n) (range zQ))
+    (hm : (h.T i z).IsLevelOrNeckValue (.inr n) wQ m) (x : {x // x ∉ range eQ})
+    {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w ν) ν))) atTop
+      (𝓝 (e (U (ιQ x) (equivRealProdCLM.symm w')))) := by
+  obtain ⟨hwQ, rfl⟩ := SmoothTwoForm.BubbleTreeSpheres.isLevelOrNeckValue_inr_iff.1 hm
+  obtain ⟨a₀, ha₀, hzQ⟩ := (h.T i z).exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr hQ hY hc
+  rw [hR.sphere_eq x]
+  rcases hn : (h.T i z).parent n with _ | c₀
+  · -- The neck above the root: the points other than the centre are the `Y l` themselves.
+    obtain rfl := ((h.T i z).parent_eq_none_iff n).1 hn
+    refine h.tendsto_comp_u_sourcePoint_inr_root_center_add_smul hQ hwQ ha₀ (fun a ha ↦ ?_)
+      x.property hw hw'
+    obtain ⟨l, hl, hd⟩ := hzQ a ha
+    simpa only [hl, hn, Option.elim_none, id_eq] using hd
+  · -- The neck above a level with a parent `c₀`: the points other than the centre are the
+    -- readings of the `Y l` at `c₀`, which the rescaling of `c₀` sends back to the `Y l`.
+    refine h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ (fun a ha ↦ ?_)
+      x.property hw hw'
+    obtain ⟨l, hl, hd⟩ := hzQ a ha
+    have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
+      (h.T i z).eventually_ε_mul_ε'_ne_zero
+        (((h.T i z).prop c₀).eventually_pos.mono fun _ hε ↦ hε.ne')
+    refine hd.congr' (hε.mono fun ν hν ↦ ?_)
+    simp only [hl, hn, Option.elim_some, id_eq,
+      SmoothTwoForm.BubbleTreeLevels.levelRescale_levelCoord _ hν]
+
+/-- **The maps at moving points of a ghost level from a neck converge to its sphere, in `M`.** In
+the setting of `tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere`, with `e` inducing, the
+maps of `y ν` at the points named by `cQ x ν + εQ x ν • w ν` in the neck above `n` tend to the
+sphere of `ιQ x` at `w'`, read in `ℂ` through `Complex.equivRealProdCLM`. -/
+theorem tendsto_u_sourcePoint_inr_center_add_smul_sphere (he : IsInducing e)
+    {i : Fin (B.k + 1)} {z : h.Z i} {n : (h.T i z).ι} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hR : R.IsConstLevelsMap U Q eQ A m ιQ)
+    (hY : ∀ a, (h.T i z).IsLevelOrNeckPoint Y id (.inr n) (zQ a))
+    (hc : (h.T i z).HasNeckCentre (.inr n) (range zQ))
+    (hm : (h.T i z).IsLevelOrNeckValue (.inr n) wQ m) (x : {x // x ∉ range eQ})
+    {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ (y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w ν) ν)) atTop
+      (𝓝 (U (ιQ x) (equivRealProdCLM.symm w'))) :=
+  he.tendsto_nhds_iff.2
+    (h.tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere hQ hR hY hc hm x hw hw')
+
+/-- **The maps at the points of a ghost level from a neck converge to its sphere, locally
+uniformly.** In the setting of `tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere`, after
+`e`, the maps `w ↦ (y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w) ν)` converge to
+`e` of the sphere of `ιQ x`, read on the plane through `Complex.equivRealProdCLM`, locally
+uniformly on the points that are not the places of the children of `x`. -/
+theorem tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul_sphere {i : Fin (B.k + 1)}
+    {z : h.Z i} {n : (h.T i z).ι} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hR : R.IsConstLevelsMap U Q eQ A m ιQ)
+    (hY : ∀ a, (h.T i z).IsLevelOrNeckPoint Y id (.inr n) (zQ a))
+    (hc : (h.T i z).HasNeckCentre (.inr n) (range zQ))
+    (hm : (h.T i z).IsLevelOrNeckValue (.inr n) wQ m) (x : {x // x ∉ range eQ}) :
+    TendstoLocallyUniformlyOn
+      (fun ν w ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w) ν)))
+      (fun w ↦ e (U (ιQ x) (equivRealProdCLM.symm w))) atTop
+      {w' | ∀ b, Q.parent b = some x.val → Q.w b ≠ w'} := by
+  simp only [hR.sphere_eq x]
+  refine tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp fun w' hw' w hw ↦ ?_
+  simpa only [hR.sphere_eq x] using h.tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere hQ hR
+    hY hc hm x (w' := w') (tendsto_nhds_of_tendsto_nhdsWithin hw) hw'
+
+end Ghost
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
