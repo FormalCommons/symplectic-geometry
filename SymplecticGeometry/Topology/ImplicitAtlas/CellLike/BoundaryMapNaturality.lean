@@ -37,7 +37,8 @@ The proof compares stalks at the points outside `∂Y₁^t`; a homeomorphism of 
 boundary of the same dimension keeps the boundary
 (`TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph`), so these are the
 points that `φ_t` sends outside `∂Y₂^{e t}`. There both boundary maps are read on stalks
-(`stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap`), and the claim is the
+(`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap` of
+`TauCeti.IsManifoldBoundaryPair`), and the claim is the
 naturality of `orientationSheafRestrictMap` and `orientationSheafBoundaryIso` under
 homeomorphisms.
 
@@ -150,11 +151,21 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
     ψ φ hφψ y' hy'
   -- read both boundary maps on stalks
-  refine Eq.trans ?_ (whisker_eq _ (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
-    I₂ k hett' hdim₂ _).symm)
+  rw [regStratumBoundaryMap_def, regStratumBoundaryMap_def]
+  open IsManifoldBoundaryPair in
+  refine Eq.trans ?_ (whisker_eq _
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap
+      k (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t'))
+      (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t)) (by omega)
+      (regStratumIic_subset_regStratumIio hett')
+      (isOpen_regStratumIic_diff_regStratumIio hett' hdim₂) _).symm)
+  open IsManifoldBoundaryPair in
   refine Eq.trans (whisker_eq _
-    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_assoc I₁ k htt' hdim₁ y'
-      _)) ?_
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap_assoc
+      k (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t')
+      (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) (by omega)
+      (regStratumIic_subset_regStratumIio htt')
+      (isOpen_regStratumIic_diff_regStratumIio htt' hdim₁) y' _)) ?_
   -- `Eq.trans (whisker_eq …)` in place of `rw` from here on: the stalk at `i₁ y'` of the
   -- pushforward along `φ'` is that of the presheaf pushforward only by unfolding, so the goal is
   -- not type correct at reducible transparency and `rw` finds no instance of the left sides

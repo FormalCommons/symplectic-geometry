@@ -119,7 +119,7 @@ theorem mem_range_regLocusBoundaryAtlasInclusion_of_mem_regStratumIic {s : bdS}
     {z : 𝒜.regLocus I} (hz : z ∈ σ.regStratumIic I s) :
     z ∈ range (𝒜.regLocusBoundaryAtlasInclusion I) := by
   rw [range_regLocusBoundaryAtlasInclusion]
-  exact σ.mem_boundary_iff.2 (bdS.lower (mem_regStratumIic_iff.1 hz) s.property)
+  exact σ.preimage_stratum_Iic_subset_boundary s.property I (mem_regStratumIic_iff.1 hz)
 
 /-- The image of the closed stratum of a boundary face `s` for the boundary stratification under
 the inclusion `regLocusBoundaryAtlasInclusion I` is the closed stratum `Y_I^s` of `σ`. -/
