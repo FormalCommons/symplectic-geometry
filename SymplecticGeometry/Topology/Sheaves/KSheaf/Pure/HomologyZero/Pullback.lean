@@ -218,7 +218,7 @@ theorem sheafRestrictStalkMap_sheafRestrictHomologyZeroSheafIso_hom (U : Opens X
   refine Eq.trans (whisker_eq _ hR) ?_
   simp only [ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom, Iso.trans_hom, NatTrans.comp_app,
     eqToIso.hom, eqToHom_app, eqToHom_map, ObjectProperty.eqToHom_hom, eqToHom_trans_assoc]
-  -- the component on the image `Subtype.val  {x}` of `{x}` is the component on `{(x : X)}`
+  -- the component on the image `Subtype.val '' {x}` of `{x}` is the component on `{(x : X)}`
   -- followed by the map of the K-presheaf along the equality of the two compact sets
   refine (whisker_eq _ (whisker_eq _ (eq_whisker (hF.homologyZeroKSheaf.obj.kRestrict_map _
     (eqToHom (congrArg op (Compacts.map_singleton continuous_subtypeVal x).symm))

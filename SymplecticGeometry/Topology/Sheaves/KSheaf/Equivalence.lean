@@ -117,6 +117,7 @@ theorem kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc {F : She
 /-- For a sheaf `F`, the inverse of the unit of `TopCat.sheafEquivKSheaf` at `F` sends a section
 over `U` of the sheaf of the K-sheaf of `F` to the section of `F` whose germ along each compact
 `K ⊆ U` is the component of the given section on `K`. -/
+@[reassoc]
 theorem sheafEquivKSheaf_unitIso_inv_app_hom_app_comp_kGerm (F : Sheaf C X) (U : Opens X)
     (K : Compacts X) (h : (K : Set X) ⊆ U) :
     ((sheafEquivKSheaf C X).unitIso.inv.app F).hom.app (op U) ≫ Presheaf.kGerm F.obj K U h =
