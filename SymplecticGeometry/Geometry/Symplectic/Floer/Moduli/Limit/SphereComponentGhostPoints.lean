@@ -750,7 +750,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_root_ne_coe
       ((S.f ν a' : (y ν).domain.V), S.g ν a' w') :=
   S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, some ((S.S d).root, D.R, q)⟩)
     (S.tendsto_symm_ghostLevelPoint_some_root D q h) (tendsto_const_nhds (x := (w' : OnePoint ℂ)))
-    (.inr fun e ↦ hw' (by rw [← OnePoint.coe_eq_coe.1 e, ContinuousLinearEquiv.apply_symm_apply]))
+    (.inr (OnePoint.coe_equivRealProdCLM_symm_ne_coe hw'.symm))
 
 /-- **The points of a ghost level from a tree at a bubbling point of the affine chart are
 eventually not those of a root level.** Let `D` be readings and centres of the tree `S.S d` whose
@@ -776,8 +776,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fA_ne_coe
     (s := ⟨d, some (gA z i, D.R, q)⟩) (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h)
     (tendsto_const_nhds (x := (w' : OnePoint ℂ))) ?_
   rcases eq_or_ne d a' with rfl | hd
-  · refine .inr fun e ↦ hw' ?_
-    rwa [← OnePoint.coe_eq_coe.1 e, ContinuousLinearEquiv.apply_symm_apply]
+  · exact .inr (OnePoint.coe_equivRealProdCLM_symm_ne_coe fun e ↦ hw' (e ▸ hz))
   · exact .inl hd
 
 /-- **The points of a ghost level from a tree at a bubbling point of the chart at `∞` are
