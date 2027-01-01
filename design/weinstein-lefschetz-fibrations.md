@@ -295,31 +295,31 @@ $\Lambda_j'$ in $\partial W$.
 ### `Geometry/Symplectic/Weinstein/Handle/Domain.lean`
 
 Attaching critical Weinstein handles to a compact Weinstein domain
-$(W,\sigma,Y,f,c)$ of dimension $2n$ along
-`Λ : Fin m → sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → W`, disjoint
+$(W,\sigma,Y,f,c)$ of dimension $2(k+1)$ along
+`Λ : Fin m → sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → W`, disjoint
 smooth embeddings into $\partial W$, horizontal for the kernel of
 `fillingContactForm`.
 
 - `IsCriticalHandleAttachment σ Y f c Λ ω' X' F' c₀ c₁ e`: $(\omega',X',F')$
-  is a Weinstein structure on a boundaryless $M'$ of dimension $2n$;
+  is a Weinstein structure on a boundaryless $M'$ of dimension $2(k+1)$;
   $c_0<c_1$ are regular values, and $(\omega',X',F')$ is an elementary
   Weinstein cobordism between them (`IsElementaryWeinsteinCobordism`,
   `Handle/Cobordism.lean`); $e:W\to M'$ is a smooth embedding onto
   $\{F'\le c_0\}$, with $e^*\omega'=\sigma$, $de(Y)=X'\circ e$, mapping the critical points of $f$ onto those of
-  $F'$ in $\{F'\le c_0\}$ with the same indices (the functions
+  $F'$ in $\{F'\le c_0\}$ with the same nondegeneracy and indices (the functions
   themselves need not correspond: the construction uses the completion,
   whose function differs from $f$ on a collar); the critical points of $F'$ in
-  $\{c_0\le F'\le c_1\}$ are $m$ nondegenerate points $p_j$ of index $n$,
+  $\{c_0\le F'\le c_1\}$ are $m$ nondegenerate points $p_j$ of index $k+1$,
   indexed bijectively by `Fin m`; the stable set of $p_j$ meets
-  $\{F'=c_0\}$ in $e(\Lambda_j(S^{n-1}))$; and $e\circ\Lambda_j$ is
-  isotopic, through embeddings onto that sphere, to $\gamma_j\circ A_j$ for
-  an element $A_j$ of the orthogonal group, where $\gamma_j$ is the
-  attaching sphere of $p_j$ of `Handle/AttachingSphere.lean`
-  (`comp_smul_coe_sphere` of a local stable disc and a linear isometry onto
-  the stable subspace, carried down to the level). The new domain is
+  $\{F'=c_0\}$ in $e(\Lambda_j(S^k))$; and $e\circ\Lambda_j$ is a
+  smooth embedding that defines the same framing (`FramingRel`,
+  `DehnTwist/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$: the
+  sphere of radius $s$ of a local stable disc, parametrized by a linear
+  isometry onto the stable subspace, carried down to the level along the
+  flow. The new domain is
   $\{F'\le c_1\}$, a Weinstein domain by
   `isWeinsteinDomain_scalarRegularSublevel`.
-- `IsCriticalHandleAttachment.isMorse`: if $f$ is Morse on the interior,
+- `IsCriticalHandleAttachment.isMorseOn`: if $f$ is Morse on the interior,
   so is $F'$ on $\{F'<c_1\}$.
 - `IsCriticalHandleAttachment.comp_orthogonal`: the predicate for
   $\Lambda_j\circ A$ is the predicate for $\Lambda_j$.
