@@ -195,8 +195,8 @@ private theorem cast_res_cylinderLift_atZero_top (i : Y.ι) (x : C(Y.cell i, X))
   refine (cast_continuousMap_eq_iff ((triangulationCylinder_faceIdx_cyl_atZero a i ⊤).trans
     (congrArg zero (Y.faceIdx_top i))) _ _).mpr fun y => ?_
   rw [cellMapFamily_res_apply, cylinderLift_apply,
-    inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe, PLCell.fst_cylinderAtZero,
-    τ.inv_faceIso_apply_coe, inv_faceIso_top_apply_coe, PLCell.PLTriangulation.isoToPLCell_apply]
+    ← inv_cellIso_fst_inv_triangulationCylinder_faceIso_cyl_atZero_top_apply,
+    PLCell.PLTriangulation.inv_isoToPLCell_apply]
 
 /-- The **cylinder data of the families of continuous maps** from the cells to a space `X`, for
 the map `cellMapFamilyHomAlong X a` along `a`: the morphisms over the two ends are the cell-map

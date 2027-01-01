@@ -224,8 +224,7 @@ theorem faceAt_map_apply_mk_zero {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
       (-Y.faceShift i t (inv (Y.base.faceIso i t) q)).toCircle •
         σ.map (((inv (Y.base.faceIso i t) q).val, (0 : AddCircle (1 : ℝ))) :
           (Y.circleCell i).total) := by
-  rw [faceAt_map_apply_mk, ← σ.map_add, zero_add]
-  exact congrArg σ.map (Prod.ext rfl (zero_sub (G := AddCircle (1 : ℝ)) _))
+  rw [faceAt_map_apply_mk, map_mk_eq_smul, zero_sub]
 
 /-- The restriction of an equivariant map to the face at the greatest stratum of the base cell,
 cast along `MFSet.faceIdx_top`, is the map itself. -/

@@ -40,6 +40,8 @@ elements.
   `SymplecticGeometry.bijective_pointSingularChains_d`: the differential from degree `2` to degree
   `1` sends `r • pointSingularChain R P 2` to `r • pointSingularChain R P 1`, and, more generally,
   the differential out of each positive even degree is bijective.
+* `SymplecticGeometry.singularChains_map_eq_zero_of_d_eq_zero`: so a chain of a positive even
+  degree pushed forward from `P` to any space vanishes when its boundary does.
 
 ## References
 
@@ -223,6 +225,26 @@ theorem bijective_pointSingularChains_d {n : ℕ} (hn : Even (n + 1)) :
     Function.Bijective (((singularChains R).obj P).d (n + 1) n) :=
   (ConcreteCategory.isIso_iff_bijective _).1
     (isIso_pointSingularChainComplex_d (ModuleCat.of R R) P (n + 1) hn n.succ_ne_zero)
+
+/-- **A chain pushed forward from a point is determined by its boundary.** For a one-point space
+`P`, a map `c : P ⟶ Z` and an `(n + 1)`-chain `x` of `P` with `n + 1` even, if the pushforward of
+`x` along `c` is a cycle, it is zero. The map `c` has a left inverse, so the boundary of `x` is
+zero, and the differential of the chains of a point out of an even positive degree is
+injective. -/
+theorem singularChains_map_eq_zero_of_d_eq_zero {Z : TopCat.{u}} (c : P ⟶ Z) {n : ℕ}
+    (hn : Even (n + 1)) {x : ((singularChains R).obj P).X (n + 1)}
+    (h : ((singularChains R).obj Z).d (n + 1) n (((singularChains R).map c).f (n + 1) x) = 0) :
+    ((singularChains R).map c).f (n + 1) x = 0 := by
+  have hc : c ≫ TopCat.ofHom (ContinuousMap.const Z (default : P)) = 𝟙 P := by
+    ext; exact Subsingleton.elim _ _
+  have hx : ((singularChains R).obj P).d (n + 1) n x = 0 := by
+    have := congrArg (((singularChains R).map
+      (TopCat.ofHom (ContinuousMap.const Z (default : P)))).f n) h
+    rwa [map_zero, ← ModuleCat.comp_apply, ← HomologicalComplex.Hom.comm, ModuleCat.comp_apply,
+      ← ModuleCat.comp_apply (((singularChains R).map c).f (n + 1)),
+      ← HomologicalComplex.comp_f, ← Functor.map_comp, hc, CategoryTheory.Functor.map_id,
+      HomologicalComplex.id_f, ModuleCat.id_apply] at this
+  rw [(bijective_pointSingularChains_d hn).1 (hx.trans (map_zero _).symm), map_zero]
 
 end SymplecticGeometry
 
