@@ -19,18 +19,18 @@ coordinate matrices. This file reads that description in the coordinates
 of `Smoothing/Centered.lean`, where the plumbing at a node is `w * w' = τ f`, as in Pardon's
 §C.1.
 
-A point of the source of a branch `e` whose coordinates `![a, b]` at `e` have `b ≠ 0` is the
-point at the centred coordinate `a / b` (`TreeCurve.eq_centeredPoint_div`), and a point at the
-centred coordinate `w` at `e` that lies off the necks satisfies `‖τ e.1‖ < r e.1 * ‖w‖` when
-`τ e.1 ≠ 0` (`TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks`).
+A point at the centred coordinate `w` at a branch `e` that lies off the necks satisfies
+`‖τ e.1‖ < r e.1 * ‖w‖` when `τ e.1 ≠ 0`
+(`TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks`).
 
 So, when the radii `r` fit the necks, two points `p` and `q` off the necks on the source and the
 target of a branch `e` with `τ e.1 ≠ 0` have the same image exactly when they are the points at
 centred coordinates `w` at `e` and `w'` at its reverse with `w * w' = τ e.1`
 (`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff_centeredPoint`): the other cases of the
 plumbing relation cannot occur, since a tree has no loops and no two branches with the same ends,
-and off the necks neither coordinate `b` nor `b'` vanishes. Then both coordinates lie in the
-annulus `‖τ e.1‖ / r e.1 < ‖w‖ < r e.1`
+and off the necks neither coordinate `b` nor `b'` vanishes, so the points are at the centred
+coordinates `a / b` and `a' / b'` (`TreeCurve.eq_centeredPoint_div`). Then both coordinates lie
+in the annulus `‖τ e.1‖ / r e.1 < ‖w‖ < r e.1`
 (`TreeCurve.NeckDiscs.exists_centeredPoint_of_smoothingIncl_eq`). This is the converse of
 `TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq_centered`.
 
@@ -59,30 +59,6 @@ namespace SymplecticGeometry.StableCurve
 namespace TreeCurve
 
 variable {L : Type*} {C : TreeCurve L}
-
-variable (C) in
-/-- **A point in the centred coordinate of its branch.** A point `p` of the source of the branch
-`e` whose coordinates `![a, b] = adjugate (C.centeredCoord e) *ᵥ OnePoint.toHomogeneous p.2` at
-`e` have `b ≠ 0` is the point at the centred coordinate `a / b`. -/
-theorem eq_centeredPoint_div {e : (serreGraph C.data).E} {p : Σ _ : C.V, OnePoint ℂ}
-    (hs : (serreGraph C.data).src e = p.1)
-    (hb : ((C.centeredCoord e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1 ≠ 0) :
-    p = C.centeredPoint e (((C.centeredCoord e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0 /
-      ((C.centeredCoord e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1) := by
-  set u := (C.centeredCoord e).adjugate *ᵥ OnePoint.toHomogeneous p.2
-  have hu : ![u 0 / u 1, 1] = (u 1)⁻¹ • u := by
-    ext i
-    fin_cases i
-    · simp [div_eq_inv_mul]
-    · simp [inv_mul_cancel₀ hb]
-  obtain ⟨v, z⟩ := p
-  rw [centeredPoint_def]
-  refine Sigma.ext (by rw [← serreGraph_src]; exact hs.symm) (heq_of_eq ?_)
-  dsimp only at u hu ⊢
-  rw [hu, Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec,
-    Matrix.one_mulVec, smul_smul, OnePoint.ofHomogeneous_smul_of_ne_zero
-      (mul_ne_zero (inv_ne_zero hb) (C.det_centeredCoord_ne_zero e)),
-    OnePoint.ofHomogeneous_toHomogeneous]
 
 /-- **The point at a centred coordinate off the necks.** If the point at the centred coordinate
 `w` at a branch `e` with `τ e.1 ≠ 0` lies off the necks of the radii `r`, then
