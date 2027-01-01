@@ -79,6 +79,12 @@ definitions here adapt those to cores with the same proofs. Tau Ceti's `private`
 `TauCeti.ImplicitAtlas.cast_act`, which does not involve the atlas, is copied in
 `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`.
 
+For an equivalence `e : A' ≃ A` of index types, relabelling a core along `e` and then back along
+`e.symm` gives a core isomorphic to `𝒜` (`TauCeti.ImplicitAtlas.Core.relabelRelabelSymmIso`). It is
+built from the three isomorphisms above; the covering hypotheses of both relabellings hold since
+`e` and `e.symm` are onto (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_of_surjective`). Tau
+Ceti has no relabelling along an equivalence.
+
 The boundary atlas of the relabelling is the relabelling of the boundary atlas, up to the
 isomorphism `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`, whose pieces are
 identities. The two cores agree by definition, but an equality between them cannot be stated in
@@ -97,6 +103,8 @@ and Tau Ceti does not expose them to statements.
   relabelling a core along the identity and along a composite, up to isomorphism.
 * `TauCeti.ImplicitAtlas.Core.relabelCongrIso`: relabellings of a core along equal embeddings
   are isomorphic.
+* `TauCeti.ImplicitAtlas.Core.relabelRelabelSymmIso`: relabelling a core along an equivalence of
+  index types and back, up to isomorphism.
 * `TauCeti.ImplicitAtlasWithBoundary.relabel`: the relabelling of an implicit atlas with boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.restrict`: the subatlas on a set of indices.
 * `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`: the boundary atlas of the
@@ -273,6 +281,16 @@ theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
     classical
     obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
     exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
+
+omit [DecidableEq A'] in
+/-- The regular footprints `V_(f I)` cover `X` when the embedding `f : A' ↪ A` is onto, since
+every finite set of indices of `A` is then the image of one of `A'`. -/
+theorem iUnion_footprint_map_of_surjective (hsurj : Function.Surjective f) :
+    ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ :=
+  eq_univ_of_forall fun y ↦ by
+    obtain ⟨I, hy⟩ := mem_iUnion.1 (𝒜.iUnion_footprint.ge (mem_univ y))
+    refine mem_iUnion.2 ⟨I.preimage f f.injective.injOn, ?_⟩
+    rwa [map_eq_image, image_preimage_of_bijective I ⟨f.injective, hsurj⟩]
 
 section Transport
 
@@ -518,6 +536,39 @@ theorem relabelCongrIso_thickeningHomeomorph {f' : A' ↪ A} (h : f = f')
   subst h
   rw [Homeomorph.cast_refl (X := T)]
   exact Iso.refl_thickeningHomeomorph _ I
+
+variable (e : A' ≃ A)
+
+/-- **Relabelling along an equivalence and back** changes a core only up to isomorphism: for
+`e : A' ≃ A`, relabelling along `e` and then along `e.symm` gives a core indexed by `A` again,
+whose thickening `X_((I.map e.symm).map e)` is identified with `X_I` by `Homeomorph.cast`
+(`relabelRelabelSymmIso_thickeningHomeomorph`). It is `relabelRelabelIso`, followed by
+`relabelCongrIso` along `e.symm.trans e = .refl A` and by `relabelReflIso`. -/
+noncomputable def relabelRelabelSymmIso :
+    ((𝒜.relabel e.toEmbedding (𝒜.iUnion_footprint_map_of_surjective _ e.surjective)).relabel
+      e.symm.toEmbedding
+        (iUnion_footprint_map_of_surjective _ _ e.symm.surjective)).Iso 𝒜 :=
+  (𝒜.relabelRelabelIso _ _ _ _).trans <|
+    (𝒜.relabelCongrIso _ (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e) _).trans
+      𝒜.relabelReflIso
+
+/-- `relabelRelabelSymmIso` is `relabelRelabelIso`, then `relabelCongrIso`, then `relabelReflIso`. -/
+theorem relabelRelabelSymmIso_def :
+    𝒜.relabelRelabelSymmIso e =
+      (𝒜.relabelRelabelIso e.toEmbedding e.symm.toEmbedding
+          (𝒜.iUnion_footprint_map_of_surjective _ e.surjective)
+          (iUnion_footprint_map_of_surjective _ _ e.symm.surjective)).trans
+        ((𝒜.relabelCongrIso _ (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e)
+          (by simpa only [map_refl] using 𝒜.iUnion_footprint)).trans 𝒜.relabelReflIso) :=
+  (rfl)
+
+@[simp]
+theorem relabelRelabelSymmIso_thickeningHomeomorph (I : Finset A) :
+    (𝒜.relabelRelabelSymmIso e).thickeningHomeomorph I =
+      Homeomorph.cast T (e.finset_map_map_symm I) := by
+  rw [relabelRelabelSymmIso_def, Iso.trans_thickeningHomeomorph, Iso.trans_thickeningHomeomorph,
+    relabelRelabelIso_thickeningHomeomorph, relabelCongrIso_thickeningHomeomorph,
+    relabelReflIso_thickeningHomeomorph, Homeomorph.cast_trans, Homeomorph.cast_trans]
 
 end RelabelIso
 
