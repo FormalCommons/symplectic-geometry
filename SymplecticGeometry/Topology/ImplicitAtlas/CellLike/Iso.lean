@@ -604,6 +604,17 @@ noncomputable def relabelRelabelRelabelSymmIso (h : g.trans f = e'.toEmbedding.t
     (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e'.surjective) h
 
 @[simp]
+theorem relabelRelabelRelabelSymmIso_toIso (h : g.trans f = e'.toEmbedding.trans f') :
+    (σ.relabelRelabelRelabelSymmIso hf hg hf' h).toIso =
+      (ImplicitAtlas.Core.Iso.relabelCore e'.symm.toEmbedding
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e'.symm.surjective)
+          (σ.relabelRelabelCongrIso hf hg hf'
+            (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e'.surjective)
+            h).toIso).trans
+        ((𝒜.relabel f' hf').toCore.relabelRelabelSymmIso e') := by
+  rw [relabelRelabelRelabelSymmIso, Iso.relabelSymm_toIso]
+
+@[simp]
 theorem relabelRelabelRelabelSymmIso_orderIso (h : g.trans f = e'.toEmbedding.trans f') :
     (σ.relabelRelabelRelabelSymmIso hf hg hf' h).orderIso = OrderIso.refl S := by
   rw [relabelRelabelRelabelSymmIso, Iso.relabelSymm_orderIso, relabelRelabelCongrIso_orderIso]
