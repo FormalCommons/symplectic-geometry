@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Order.Interval.Set.IicCongr
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
+public import TauCeti.Order.Hom.Set
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 import TauCeti.Topology.Homeomorph.SetCongr
 
@@ -29,7 +29,7 @@ base.
   of atlases `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrictAtlas` from the
   restriction of `σ` to `s`, transported along the identity of points of `X^≤s`, to the
   restriction of `τ` to `e s`. With the order isomorphism `Iic s ≃o Iic (e s)` induced by `e`
-  (`OrderIso.IicCongr`), it is an isomorphism of cell-like stratified atlases
+  (`OrderIso.subtypeEquiv`), it is an isomorphism of cell-like stratified atlases
   (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrict`).
 * For a homeomorphism `e : X ≃ₜ X'`, restricting the transport `σ.transport e hbd` to `s` gives
   the thickenings `X_I^≤s` of `σ`, over the closed stratum `e(X^≤s)` of `X'`. So it is
@@ -133,24 +133,10 @@ def restrictAtlas :
   obstructionEquiv := Φ.toIso.obstructionEquiv
   obstructionEquiv_rep := Φ.toIso.obstructionEquiv_rep
   thickeningHomeomorph := Φ.restrictThickeningHomeomorph s
-  thickeningHomeomorph_act I g x := Subtype.ext <| by
-    simp only [coe_restrictThickeningHomeomorph_apply,
-      ImplicitAtlas.coe_restrictAct_apply, ImplicitAtlas.Core.Iso.thickeningHomeomorph_act]
-  baseHomeomorph_thickeningHomeomorph x := Subtype.ext <| by
-    rw [coe_baseHomeomorph_restrictAtlas, coe_restrictThickeningHomeomorph_apply,
-      ImplicitAtlas.Core.Iso.baseHomeomorph_thickeningHomeomorph,
-      ImplicitAtlasWithBoundary.toCore_transport, ImplicitAtlas.Core.baseHomeomorph_transport,
-      Homeomorph.trans_apply, Homeomorph.setCongr_apply, coe_baseHomeomorph_restrictAtlas]
-  kuranishi_thickeningHomeomorph I α x := by
-    rw [kuranishi_restrictAtlas, coe_restrictThickeningHomeomorph_apply,
-      ImplicitAtlas.Core.Iso.kuranishi_thickeningHomeomorph,
-      ImplicitAtlasWithBoundary.toCore_transport, ImplicitAtlas.Core.kuranishi_transport,
-      kuranishi_restrictAtlas]
-  thickeningHomeomorph_mem_regLocus_iff I x := by
-    rw [ImplicitAtlasWithBoundary.toCore_transport, ImplicitAtlas.Core.regLocus_transport,
-      regLocus_restrictAtlas, regLocus_restrictAtlas, mem_preimage, mem_preimage,
-      coe_restrictThickeningHomeomorph_apply,
-      ImplicitAtlas.Core.Iso.thickeningHomeomorph_mem_regLocus_iff]
+  thickeningHomeomorph_act I g x := Subtype.ext <| by simp
+  baseHomeomorph_thickeningHomeomorph x := Subtype.ext <| by simp [Homeomorph.setCongr_apply]
+  kuranishi_thickeningHomeomorph I α x := by simp
+  thickeningHomeomorph_mem_regLocus_iff I x := by simp
   footprintMap_thickeningHomeomorph I J h x hx := Subtype.ext <| by
     refine (coe_footprintMap_restrictAtlas τ (Φ.orderIso s) h _).trans ?_
     refine (Φ.toIso.footprintMap_thickeningHomeomorph h
@@ -184,22 +170,25 @@ def restrict :
       (Φ.preimage_restrictAtlas_boundary s)).Iso
       (τ.restrictCellLikeStratification (Φ.orderIso s)) where
   toIso := Φ.restrictAtlas s
-  orderIso := Φ.orderIso.IicCongr s
-  dim_orderIso t := by rw [OrderIso.coe_IicCongr_apply, Φ.dim_orderIso]
+  orderIso := Φ.orderIso.subtypeEquiv (p := (· ∈ Iic s)) (q := (· ∈ Iic (Φ.orderIso s)))
+    fun _ ↦ Φ.orderIso.le_iff_le.symm
+  dim_orderIso t := by
+    rw [OrderIso.subtypeEquiv_apply_coe (p := (· ∈ Iic s)) (q := (· ∈ Iic (Φ.orderIso s))),
+      Φ.dim_orderIso]
   preimage_orderIso_bdS := by
     ext t
     simp [← Subtype.coe_lt_coe]
   stratum_thickeningHomeomorph I x := Subtype.ext <| by
-    rw [restrictAtlas_thickeningHomeomorph, coe_stratum_restrictCellLikeStratification,
-      coe_restrictThickeningHomeomorph_apply, Φ.stratum_thickeningHomeomorph,
-      OrderIso.coe_IicCongr_apply, stratum_transport, coe_stratum_restrictCellLikeStratification]
+    simp [Φ.stratum_thickeningHomeomorph]
 
 @[simp]
 theorem restrict_toIso : (Φ.restrict s).toIso = Φ.restrictAtlas s :=
   (rfl)
 
 @[simp]
-theorem restrict_orderIso : (Φ.restrict s).orderIso = Φ.orderIso.IicCongr s :=
+theorem restrict_orderIso :
+    (Φ.restrict s).orderIso = Φ.orderIso.subtypeEquiv (p := (· ∈ Iic s))
+      (q := (· ∈ Iic (Φ.orderIso s))) fun _ ↦ Φ.orderIso.le_iff_le.symm :=
   (rfl)
 
 end Iso
@@ -247,12 +236,7 @@ noncomputable def restrictAtlasTransportIso :
   ImplicitAtlas.Core.Iso.ofThickeningHomeomorph
     (fun I ↦ Homeomorph.setCongr (σ.preimage_stratum_transport_Iic e hbd s I))
     (fun I g x ↦ Subtype.ext <| by simp [Homeomorph.setCongr_apply])
-    (fun x ↦ Subtype.ext <| by
-      rw [ImplicitAtlasWithBoundary.toCore_transport, ImplicitAtlas.Core.baseHomeomorph_transport,
-        Homeomorph.trans_apply, Homeomorph.setCongr_apply, coe_baseHomeomorph_restrictAtlas,
-        Homeomorph.subtype_apply_coe, coe_baseHomeomorph_restrictAtlas,
-        ImplicitAtlasWithBoundary.toCore_transport, ImplicitAtlas.Core.baseHomeomorph_transport,
-        Homeomorph.trans_apply])
+    (fun x ↦ Subtype.ext <| by simp [Homeomorph.setCongr_apply])
     (fun I α x ↦ by simp [Homeomorph.setCongr_apply])
     (fun I x ↦ by simp [Homeomorph.setCongr_apply])
     fun I J h x hx ↦ Subtype.ext <| by
