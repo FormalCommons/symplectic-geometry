@@ -3105,8 +3105,7 @@ Palais1960.
 
 ## Items of the plan
 
-**Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, GinzburgGurel2016, Mescher2016,
-Weber2006.
+**Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, GinzburgGurel2016.
 
 ### Cells of MF-sets are wider than Pardon's PL manifolds with cells
 
