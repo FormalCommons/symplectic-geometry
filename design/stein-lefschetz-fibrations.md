@@ -237,11 +237,12 @@ of `ρ` on the compact set, in the basic estimate
 `exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add`. If the existing
 statements make this a change of their hypotheses rather than a new
 theorem, the issue is a refactor of those files and updates their uses.
-Name: `exists_hasWeakDbarOn_dbarRoughForm_lintegral_le_of_add`, in
+Name: `exists_hasWeakDbarOn_dbarRoughForm_lintegral_le`, in
 `Dbar/Existence.lean`, stated for one `ψ` smooth near `closure Ω` with
 Levi form at least `-B` on `Ω`, under constants chosen before `B` and
 `ψ`; its level theorem `exists_weakDbar_eq_dbarRoughForm_lintegral_le`
-takes the added weight too, and the theorem without it is the case `ψ = 0`.
+takes the added weight too, and the one caller of the theorem on `Ω`
+uses `ψ = 0`.
 
 ### `Geometry/Manifold/Complex/Stein/SublevelRunge.lean` (issue 4)
 
