@@ -415,7 +415,7 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_breakNode_of_norm_eq
     rwa [abs_div, abs_of_pos Real.two_pi_pos]
   obtain ⟨h₀, h₁, h₂, h₃, h₄⟩ := hnear.self_of_nhds
   refine contMDiffAt_movedDomainMap_centeredPoint_of_eventuallyEq hF hy hr
-    (g.glueParam_deformDomain_breakNode_ne_zero hj) hw.le ?_
+    (g.glueParam_deformDomain_breakNode_ne_zero_iff.2 hj) hw.le ?_
     (g.movedNeckMap_breakNode_eq_normalizationMap hF hy j b h₀ h₁.le h₂ h₃ h₄).1
   filter_upwards [hnear] with w' ⟨h₀, h₁, h₂, h₃, h₄⟩
   have h := (g.movedNeckMap_breakNode_eq_normalizationMap hF hy j b h₀ h₁.le h₂ h₃ h₄).2
@@ -490,10 +490,7 @@ theorem contMDiffOn_movedDomainMap
   by_cases hf : f ∈ range x.domain.breakNode
   · -- At a glued break.
     obtain ⟨j, rfl⟩ := hf
-    have hj : g.breakParam j ≠ 0 := by
-      rw [glueParam_deformDomain] at he
-      exact (TrajectoryDomain.glueParam_breakNode_eq_zero_iff (t := g.nodeParam)
-        (ha := g.breakParam_nonneg j)).not.1 he
+    have hj : g.breakParam j ≠ 0 := g.glueParam_deformDomain_breakNode_ne_zero_iff.1 he
     rcases hw.lt_or_eq with hw | hw
     · exact contMDiffAt_movedDomainMap_centeredPoint_breakNode hF hy hr hj
         (hs.contMDiffOn_neckMap j hj) (hs.a₁_lt j hj).le (hs.lt_a₂ j hj).le b hp hw
