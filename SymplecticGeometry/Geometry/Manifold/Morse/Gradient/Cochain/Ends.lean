@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Br
 import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Charts
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
+import TauCeti.Geometry.Manifold.Boundary.EndpointCoordinate
 
 /-!
 # The ends of the one-dimensional spaces of broken trajectories
@@ -60,6 +61,16 @@ unbroken points. It follows the private `exists_tendsto_atBot_and_eventually_mul
 `TauCeti/Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`, with the transit time in place
 of the logarithm of a leaving coordinate and the space of broken trajectories in place of the
 closure of the pairs of points on two levels.
+
+## A coordinate at a broken end
+
+`IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace` feeds this order, the
+half-open chart at `w₀` and the limit `κ → ∞` at `w₀` of
+`SymplecticGeometry.tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow_atTop` into Tau
+Ceti's `TauCeti.exists_orientingCoordinate_of_tendsto_atBot`, with `s = -1` and, for its `ε`, the
+sign of `εᵤ εᵥ`. The coordinate it gives at `w₀` has a local minimum there when `εᵤ εᵥ < 0` and a
+local maximum when `0 < εᵤ εᵥ`. The steps are those of the private
+`exists_coordinate_of_mem_morseBrokenTrajectorySet` of the same Tau Ceti file.
 
 ## References
 
@@ -333,6 +344,152 @@ theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_trans
   simp only [hT, hπ] at hTn hTw
   rw [hTn, hTw]
   exact hw
+
+/-- **A coordinate at a once-broken trajectory of a one-dimensional space of broken
+trajectories.** Under the hypotheses of
+`IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_transitTime_lt_iff`, with
+`π w` the point of `w ∈ Y` on the level `a`, let moreover each unbroken `z ∈ Y` have an open
+neighbourhood `Uref z` on which `w ↦ G (π z) (π w)` is continuous and injective. Then there are an
+open `V ∋ w₀` and `ψ : Y → ℝ`, continuous and injective on `V`, such that every `z ∈ V` other than
+`w₀` is unbroken and, for `w` near `z`, `ψ z < ψ w` exactly when `G (π z) (π z) < G (π z) (π w)`;
+and `ψ` has a local minimum at `w₀` if `εᵤ εᵥ < 0` and a local maximum if `0 < εᵤ εᵥ`.
+
+This is the private `exists_coordinate_of_mem_morseBrokenTrajectorySet` of Tau Ceti's
+`TauCeti/Geometry/Manifold/Morse/Boundary/SignedDifferential.lean` for the spaces of broken
+trajectories in place of the closure of the pairs of points on two levels; the local minimum is
+read off the sign of `-εᵤ εᵥ` in place of the sign of the broken trajectory there. -/
+theorem IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p r q : M} {a b : ℝ}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
+    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
+    {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
+    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ≠ c i)
+    (w₀ : (negGradientFlow g hf).brokenTrajectorySpace f c p q)
+    (hr₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f r) = r)
+    (honce : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f s) = s →
+        f s ∈ Ioo (f q) (f p) → s = r)
+    (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f q) (f r)) {εu εv : ℝˣ}
+    (hεu : ∀ (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f r)
+      (hy₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a ∈
+        (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a)}),
+      h.unstableSetInterStableSetLevelOrientation hf hp hr op or hk₁ hy₀ =
+        εu • positiveOrientation)
+    (hεv : ∀ (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+      (hz₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b ∈
+        (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b)}),
+      h.unstableSetInterStableSetLevelOrientation hf hr hq or oq hk₂ hz₀ =
+        εv • positiveOrientation)
+    {G : M → M → ℝ}
+    (hG : ∀ (z : M) (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩
+        (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {a}),
+      MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (G z) z ∧
+      ∀ b' : Module.Basis (Fin 1) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {a}) z)),
+        b'.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1)
+          (by omega) hz →
+        0 < mvfderiv 𝓘(ℝ, E) (G z) z (b' 0).val)
+    {Uref : (negGradientFlow g hf).brokenTrajectorySpace f c p q →
+      Set ((negGradientFlow g hf).brokenTrajectorySpace f c p q)}
+    (hUref : ∀ z : (negGradientFlow g hf).brokenTrajectorySpace f c p q,
+      (z : c ⁻¹' Ioo (f q) (f p) → M) ∈ (negGradientFlow g hf).trajectoryRecords f p q
+        ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) →
+      IsOpen (Uref z) ∧ z ∈ Uref z ∧
+        ContinuousOn (fun w : (negGradientFlow g hf).brokenTrajectorySpace f c p q ↦
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)) (Uref z) ∧
+        InjOn (fun w : (negGradientFlow g hf).brokenTrajectorySpace f c p q ↦
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)) (Uref z)) :
+    ∃ (V : Set ((negGradientFlow g hf).brokenTrajectorySpace f c p q))
+      (ψ : (negGradientFlow g hf).brokenTrajectorySpace f c p q → ℝ),
+      IsOpen V ∧ w₀ ∈ V ∧ ContinuousOn ψ V ∧ InjOn ψ V ∧
+      (∀ z ∈ V, z ≠ w₀ →
+        (z : c ⁻¹' Ioo (f q) (f p) → M) ∈ (negGradientFlow g hf).trajectoryRecords f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) ∧
+        ∀ᶠ w in 𝓝 z, (ψ z < ψ w ↔
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a) <
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a))) ∧
+      (((εu * εv : ℝˣ) : ℝ) < 0 → IsLocalMin ψ w₀) ∧
+      (0 < ((εu * εv : ℝˣ) : ℝ) → IsLocalMax ψ w₀) := by
+  set U : Set ((negGradientFlow g hf).brokenTrajectorySpace f c p q) :=
+    (↑) ⁻¹' (negGradientFlow g hf).trajectoryRecords f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c)
+  set κ : (negGradientFlow g hf).brokenTrajectorySpace f c p q → ℝ := fun w ↦
+    ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a b).toReal with hκ
+  have hisol : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ z in 𝓝 s,
+      z ∈ criticalPoints 𝓘(ℝ, E) f → z = s := fun s _ ↦ hmorse.eventually_eq_of_mem_criticalPoints s
+  have hpr : r ≠ p := fun h ↦ (ha.1.trans ha.2).ne (by rw [h])
+  have hrq : r ≠ q := fun h ↦ (hb.1.trans hb.2).ne' (by rw [h])
+  have ha' : a ∈ Ioo (f q) (f p) := ⟨hb.1.trans (hb.2.trans ha.1), ha.2⟩
+  have hb' : b ∈ Ioo (f q) (f p) := ⟨hb.1, hb.2.trans (ha.1.trans ha.2)⟩
+  have hbr : (negGradientBrokenTrajectoryBreaks g hf c p q
+      (w₀ : c ⁻¹' Ioo (f q) (f p) → M)).Nonempty :=
+    ⟨r, (mem_negGradientBrokenTrajectoryBreaks g hf).2 ⟨hr.mem_criticalPoints, hpr, hrq, hr₀⟩⟩
+  have hw₀U : w₀ ∉ U := fun hw ↦ hbr.ne_empty
+    (negGradientBrokenTrajectoryBreaks_eq_empty_of_mem_trajectoryRecords g hf hdense
+      (Flow.mem_brokenTrajectorySpace.1 w₀.property).1 hw)
+  -- Near `w₀`, the other points are unbroken, and `κ` tends to `∞` there.
+  have hnear := h.eventually_ne_imp_eventually_units_mul_toReal_transitTime_lt_iff hmorse hg hf₃
+    hp hr hq op or oq hk hdense hc w₀ hr₀ honce ha hb hεu hεv hG
+  have hval : Tendsto (↑) (𝓝[≠] w₀) (𝓝[(negGradientFlow g hf).trajectoryRecords f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c)] (w₀ : c ⁻¹' Ioo (f q) (f p) → M)) :=
+    tendsto_nhdsWithin_iff.2 ⟨continuous_subtypeVal.continuousAt.tendsto.mono_left
+      nhdsWithin_le_nhds, (eventually_nhdsWithin_iff.2 hnear).mono fun _ hw ↦ hw.1⟩
+  have hlim : Tendsto (fun w ↦ -1 * κ w) (𝓝[≠] w₀) atBot := by
+    simp only [neg_one_mul, tendsto_neg_atBot_iff]
+    refine (tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow_atTop g hf hisol hdense
+      w₀.property hr₀ hr.mem_criticalPoints ha' hb' ⟨hb.2, ha.1⟩ fun s hs hs₀ hsI ↦ ?_).comp hval
+    rw [honce s hs hs₀ ⟨hb.1.trans_le hsI.1, hsI.2.trans_lt ha.2⟩]
+  -- The half-open chart at `w₀`.
+  obtain ⟨N, hN, δ, hδ, e, he⟩ :=
+    h.exists_homeomorph_Ico_brokenTrajectorySpace hmorse hg hf hk hdense hc w₀ hbr
+  -- The sign `ε = ±1` of the unit `εᵤ εᵥ` compares as `εᵤ εᵥ` does.
+  obtain ⟨ε, hε, hεneg, hεlt⟩ : ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧
+      (ε = -1 ↔ ((εu * εv : ℝˣ) : ℝ) < 0) ∧
+      ∀ x y : ℝ, ε * x < ε * y ↔ ((εu * εv : ℝˣ) : ℝ) * x < ((εu * εv : ℝˣ) : ℝ) * y := by
+    rcases (εu * εv).ne_zero.lt_or_gt with hneg | hpos
+    · exact ⟨-1, .inr rfl, iff_of_true rfl hneg, fun x y ↦ by
+        rw [mul_lt_mul_left_of_neg hneg, mul_lt_mul_left_of_neg (by norm_num)]⟩
+    · exact ⟨1, .inl rfl, iff_of_false (by norm_num) (not_lt.2 hpos.le), fun x y ↦ by
+        rw [mul_lt_mul_iff_right₀ hpos, one_mul, one_mul]⟩
+  obtain ⟨V, ψ, hVo, hwV, hψc, hψi, hψ, hmin, hmax⟩ := exists_orientingCoordinate_of_tendsto_atBot
+    (isOpen_preimage_val_trajectoryRecords_negGradientFlow g hf hisol hdense hc) hw₀U hUref hN hδ e
+    he (κ := κ) hε (.inr rfl) (hnear.mono fun w hw hne ↦ by
+      obtain ⟨hwU, hwc, hwo⟩ := hw hne
+      exact ⟨hwU, hwc, hwo.mono fun w' hw' ↦ by simpa only [hκ, hεlt] using hw'⟩) hlim
+  refine ⟨V, ψ, hVo, hwV, hψc, hψi, hψ, fun hneg ↦ hmin (by rw [hεneg.2 hneg]; norm_num),
+    fun hpos ↦ hmax ?_⟩
+  rcases hε with rfl | hε
+  · norm_num
+  · exact absurd (hεneg.1 hε) (not_lt.2 hpos.le)
 
 end SymplecticGeometry
 
