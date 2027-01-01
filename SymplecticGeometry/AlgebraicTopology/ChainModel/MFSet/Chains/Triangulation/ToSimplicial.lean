@@ -40,7 +40,9 @@ pushforward with its coefficients cast from `ULift ℤ` to `R` by `TopCat.uliftI
 (`MFSet.Triangulation.chainsToSimplicial_comp_simplicialChainsIso_hom_f_chainsLof_tmul`),
 since `r ⊗ c` for an integral singular chain `c` is read through that cast
 (`SymplecticGeometry.MFSet.tmul_singularToSimplicialIntChains`). It is natural in
-the space, and for the standard triangulation of the standard simplicial MF-set it is the identity
+the space, and so is its composite with `SymplecticGeometry.MFSet.simplicialChainsIso`
+(`MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom`). For the
+standard triangulation of the standard simplicial MF-set it is the identity
 (`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`).
 
 ## Main definitions
@@ -60,6 +62,8 @@ the space, and for the standard triangulation of the standard simplicial MF-set 
   the same, as a singular chain.
 * `SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial`: the chain map is
   natural in the space.
+* `MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom`: so is
+  the chain map followed by the isomorphism with the singular chains.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`: for the
   standard triangulation of the standard simplicial MF-set, the chain map is the identity.
 
@@ -255,6 +259,21 @@ def chainsToSimplicialNatTrans (hτ : τ.IsOrdered) :
     chainsFunctor.{u, v, w} Y R ⟶ chainsFunctor.{u, v, w} simplicial.{u} R where
   app X := τ.chainsToSimplicial X R hτ
   naturality _ _ f := τ.chainsMap_comp_chainsToSimplicial R hτ f.hom
+
+/-- **`chainsToSimplicial` followed by `simplicialChainsIso` is natural in the space**: for spaces
+`X`, `X'` and a commutative ring `R` in the universe of `Y`, and a continuous map `f : X → X'`,
+the map of chains of `Y` induced by `f` followed by `chainsToSimplicial` and the isomorphism
+`SymplecticGeometry.MFSet.simplicialChainsIso` with the singular chains on `X'` is the same
+composite on `X` followed by the map of singular chains induced by `f`. -/
+@[reassoc]
+theorem chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom {X X' : Type u}
+    [TopologicalSpace X] [TopologicalSpace X'] (R : Type u) [CommRing R] (hτ : τ.IsOrdered)
+    (f : C(X, X')) :
+    chainsMap R f ≫ τ.chainsToSimplicial X' R hτ ≫ (simplicialChainsIso (TopCat.of X') R).hom =
+      (τ.chainsToSimplicial X R hτ ≫ (simplicialChainsIso (TopCat.of X) R).hom) ≫
+        (singularChains R).map (TopCat.ofHom f) := by
+  rw [chainsMap_comp_chainsToSimplicial_assoc, Category.assoc,
+    ← chainsMap_comp_simplicialChainsIso_hom R (TopCat.ofHom f), TopCat.hom_ofHom]
 
 end Naturality
 
