@@ -44,7 +44,7 @@ isomorphisms of condition 3.
 * `Orientation.transport_refl`, `Orientation.transport_trans`: transport along the identity gives
   the same data, and transport is compatible with composition, as for the stratifications.
 * `regStratumIicOrientationIso_transport`: the identification of the model condition at a stratum
-  of full dimension is that of `σ`; the other, `Orientation.topLineIsoUnit b`, depends only on `b`.
+  of full dimension is that of `σ`; the other, `b.baseChangeIsoSelf k`, depends only on `b`.
 * `Orientation.normalIso_transport_eq_iff`: so `normalIso I t` of the transported data is the
   model isomorphism given by a generator `b` of the line exactly when that of `o` is.
 
@@ -149,10 +149,10 @@ data is the evaluation at `1 ⊗ b ()` followed by `regStratumIicOrientationIso`
 theorem normalIso_transport_eq_iff {t : S} (hdim : dim t = d) (b : Module.Basis Unit ℤ (o.line t))
     (I : Finset A) :
     (o.transport e hbd).normalIso I t =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).app _ ≪≫
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
           (σ.transport e hbd).regStratumIicOrientationIso I k hdim ↔
       o.normalIso I t =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit (k := k) b)).app _ ≪≫
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
           σ.regStratumIicOrientationIso I k hdim :=
   -- The two sides also differ in the sheaf at which the evaluation `sheafComposeIhomIsoOfIsoUnit`
   -- is taken, the restriction of the orientation sheaf of the regular locus of the transport,

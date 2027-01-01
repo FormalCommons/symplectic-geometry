@@ -24,6 +24,8 @@ isomorphism can be passed where an isomorphism with the unit is expected.
 * `Module.Basis.baseChangeIsoSelf_hom_comp_ofHom_toSpanSingleton`: a morphism of `ModuleCat S`
   given by an `S`-linear map `f` out of `S ⊗[R] M` is this isomorphism followed by
   `c ↦ c • f (1 ⊗ b ())`.
+* `Module.Basis.baseChangeIsoSelf_inv_of_apply_eq_neg`: the opposite generator `-b ()` gives the
+  opposite inverse.
 -/
 
 public section
@@ -74,6 +76,14 @@ theorem baseChangeIsoSelf_hom_comp_ofHom_toSpanSingleton {N : Type u} [AddCommGr
         ModuleCat.ofHom (LinearMap.toSpanSingleton S N (f ((1 : S) ⊗ₜ[R] b ()))) =
       ModuleCat.ofHom f := by
   rw [baseChangeIsoSelf_hom, ← ModuleCat.ofHom_comp, toSpanSingleton_comp_baseChangeEquivSelf]
+
+/-- The opposite generator `-b ()` of `M` gives the opposite inverse of
+`Module.Basis.baseChangeIsoSelf`. -/
+theorem baseChangeIsoSelf_inv_of_apply_eq_neg {R : Type*} {M : Type u} [CommRing R]
+    [AddCommGroup M] [Module R M] (S : Type u) [Ring S] [Algebra R S] {b b' : Basis Unit R M}
+    (h : b' () = -b ()) : (b'.baseChangeIsoSelf S).inv = -(b.baseChangeIsoSelf S).inv := by
+  ext
+  simp [h, TensorProduct.tmul_neg]
 
 end Module.Basis
 

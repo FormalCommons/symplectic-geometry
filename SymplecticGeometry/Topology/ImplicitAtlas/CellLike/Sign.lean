@@ -29,17 +29,16 @@ implicit atlas, over a commutative ring `k`, and `t` a stratum with `dim t = d`,
 dimension. Write `F = j^* o_(X_I^reg)` for the inverse image of the orientation sheaf of the
 regular locus along the inclusion `j : Y_I^t → X_I^reg` of the closed stratum, and `o_(Y_I^t)`
 for the orientation sheaf of `Y_I^t`. A generator `b` of the rank-one line `o_t`, given as a basis
-`b : Module.Basis Unit ℤ (o.line t)`, identifies `k ⊗ o_t` with `k` (`topLineIsoUnit`), hence the
-twist `Hom(k ⊗ o_t, F)` with `F` by evaluation at `1 ⊗ b ()`. As `t` has full dimension,
-`regStratumIicOrientationIso` identifies `F` with `o_(Y_I^t)`. Under these two identifications,
-the isomorphism `o.normalIso I t : Hom(k ⊗ o_t, F) ≅ o_(Y_I^t)` of condition 3 becomes an
+`b : Module.Basis Unit ℤ (o.line t)`, identifies `k ⊗ o_t` with `k`
+(`Module.Basis.baseChangeIsoSelf`), hence the twist `Hom(k ⊗ o_t, F)` with `F` by evaluation at
+`1 ⊗ b ()`. As `t` has full dimension, `regStratumIicOrientationIso` identifies `F` with
+`o_(Y_I^t)`. Under these two identifications, the isomorphism
+`o.normalIso I t : Hom(k ⊗ o_t, F) ≅ o_(Y_I^t)` of condition 3 becomes an
 automorphism of `o_(Y_I^t)`, a sheaf that is locally constant with value `k`; so it is
 multiplication by a locally constant function on `Y_I^t` with values in the units of `k`.
 
 ## Main definitions
 
-* `Orientation.topLineIsoUnit b`: the isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by the
-  generator `b ()`, sending `1 ⊗ b ()` to `1`.
 * `Orientation.topLineSign o I hdim b`: the locally constant function on `Y_I^t` by which
   `o.normalIso I t` multiplies, read through the evaluation at `1 ⊗ b ()` and
   `regStratumIicOrientationIso`.
@@ -141,47 +140,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {dim : S → ℤ} {bdS : LowerSet S} {σ : 𝒜.CellLikeStratification S dim bdS}
   {k : Type u} [CommRing k] (o : σ.Orientation k) {t : S}
 
-/-- The isomorphism `k ⊗ L ≅ k` of `k`-modules given by a generator `b ()` of a rank-one
-`ℤ`-module `L`, such as the line `o_t` of a stratum: the coordinate in the basis `1 ⊗ b ()` of
-the scalar extension (`Module.Basis.baseChangeEquivSelf`), as an isomorphism with the unit
-(`Module.Basis.baseChangeIsoSelf`). It depends only on `b`, so orientation data with the same
-line at a stratum, such as those of a relabelled or transported stratification or along a change
-of poset, give the same isomorphism. -/
-def topLineIsoUnit {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) :
-    ModuleCat.of k (k ⊗[ℤ] L) ≅ 𝟙_ (ModuleCat.{u} k) :=
-  b.baseChangeIsoSelf k
-
-theorem topLineIsoUnit_def {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) :
-    topLineIsoUnit (k := k) b = b.baseChangeIsoSelf k :=
-  (rfl)
-
-/-- The inverse of `topLineIsoUnit` sends `c` to `c ⊗ b ()`. -/
--- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
--- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
-@[simp]
-theorem topLineIsoUnit_inv_apply {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) (c : k) :
-    DFunLike.coe (F := k →ₗ[k] k ⊗[ℤ] L) (topLineIsoUnit b).inv.hom c = c ⊗ₜ b () := by
-  rw [topLineIsoUnit_def, Module.Basis.baseChangeIsoSelf_inv, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_toLinearMap]
-  -- `exact`: `ModuleCat.of k (k ⊗[ℤ] L)` takes the `ℤ`-module structure of `k` from its
-  -- additive group, `Module.Basis.baseChange` from `Algebra ℤ k`; they agree only up to defeq.
-  exact b.baseChangeEquivSelf_symm_apply k c
-
-/-- `topLineIsoUnit` sends `c ⊗ b ()` to `c`. -/
--- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
--- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
-@[simp]
-theorem topLineIsoUnit_hom_apply_tmul {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) (c : k) :
-    DFunLike.coe (F := k ⊗[ℤ] L →ₗ[k] k) (topLineIsoUnit b).hom.hom (c ⊗ₜ b ()) = c := by
-  simp [topLineIsoUnit_def]
-
-/-- The other generator `-b ()` of `L` gives the opposite inverse of `topLineIsoUnit`. -/
-theorem topLineIsoUnit_inv_of_apply_eq_neg {L : ModuleCat.{u} ℤ} {b b' : Module.Basis Unit ℤ L}
-    (h : b' () = -b ()) : (topLineIsoUnit (k := k) b').inv = -(topLineIsoUnit b).inv := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
-  rw [ModuleCat.hom_neg, LinearMap.neg_apply, topLineIsoUnit_inv_apply, topLineIsoUnit_inv_apply, h,
-    TensorProduct.tmul_neg]
-
 variable (I : Finset A) (hdim : dim t = d)
 
 /-- The automorphism of the orientation sheaf `o_(Y_I^t)` of the closed stratum of a stratum `t`
@@ -192,7 +150,7 @@ def topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
     (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k ⟶
       (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k :=
   (σ.regStratumIicOrientationIso I k hdim).inv ≫
-    (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).inv.app
+    (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).inv.app
       ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
         (letI := 𝒜.regLocusChartedSpace I
@@ -203,7 +161,7 @@ def topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
 theorem topLineEnd_def (b : Module.Basis Unit ℤ (o.line t)) :
     o.topLineEnd I hdim b =
       (σ.regStratumIicOrientationIso I k hdim).inv ≫
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).inv.app
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).inv.app
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
             (letI := 𝒜.regLocusChartedSpace I
@@ -241,7 +199,7 @@ condition 3 is the evaluation of `Hom(k ⊗ o_t, j^* o_(X_I^reg))` at `1 ⊗ b (
 `topLineSign`. -/
 theorem normalIso_hom_eq_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     (o.normalIso I t).hom =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).hom.app
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).hom.app
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
             (letI := 𝒜.regLocusChartedSpace I
@@ -259,7 +217,7 @@ theorem topLineSign_eq_iff (b : Module.Basis Unit ℤ (o.line t))
     (c : LocallyConstant (σ.regStratumIic I t) k) :
     o.topLineSign I hdim b = c ↔
       (o.normalIso I t).hom =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).hom.app
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).hom.app
             ((Sheaf.pullback (ModuleCat.{u} k)
               (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
               (letI := 𝒜.regLocusChartedSpace I
@@ -294,8 +252,8 @@ theorem topLineSign_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)} (h
     o.topLineSign I hdim b' = -o.topLineSign I hdim b := by
   rw [topLineSign_def, topLineSign_def, topLineEnd_def, topLineEnd_def,
     Sheaf.sheafComposeIhomIsoOfIsoUnit_inv_app_of_inv_eq_neg
-      (topLineIsoUnit_inv_of_apply_eq_neg h), Preadditive.neg_comp, Preadditive.comp_neg,
-    Sheaf.IsLocallyConstantIn.coeff_neg]
+      (Module.Basis.baseChangeIsoSelf_inv_of_apply_eq_neg k h), Preadditive.neg_comp,
+    Preadditive.comp_neg, Sheaf.IsLocallyConstantIn.coeff_neg]
 
 /-- **Any two generators give the same sign up to a global sign.** For two generators of `o_t`,
 the functions `topLineSign` are equal or opposite. -/
@@ -320,8 +278,8 @@ theorem isHom_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
   have h := ((σ.isHom_regStratumIicOrientationIso_hom I k hdim).inv
     (φ := σ.regStratumIicOrientationIso I k hdim)).comp
     (((EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app
-      _ (topLineIsoUnit b)).inv
-      (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).app _)).comp
+      _ (b.baseChangeIsoSelf k)).inv
+      (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _)).comp
       ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
         (o.normalIso_isHom I t)))
   rw [topLineEnd_def]
