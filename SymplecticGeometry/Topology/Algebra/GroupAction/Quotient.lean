@@ -19,6 +19,11 @@ An equivariant map `φ : X →ₑ[σ] Y` descends to a map of orbit spaces, Tau 
 and shows that it sends the identity to the identity and composites to composites. The additive
 forms are `AddActionHom.orbitRelQuotientContinuousMap` and its lemmas.
 
+The equivariant projections `MulActionHom.fst` and `MulActionHom.snd` of a product are continuous
+(`MulActionHom.continuous_fst`, `MulActionHom.continuous_snd`). Passing these, rather than the
+continuity of `Prod.fst` and `Prod.snd`, to `MulActionHom.orbitRelQuotientContinuousMap` gives
+terms that `MulActionHom.orbitRelQuotientContinuousMap_mk` rewrites.
+
 An equivariant homeomorphism `e : X ≃ₜ Y` likewise descends to a homeomorphism of orbit spaces,
 `Homeomorph.orbitRelQuotientCongr`, the topological counterpart of Tau Ceti's
 `TauCeti.MulAction.orbitRelQuotientCongr` for the identity of the group.
@@ -27,6 +32,26 @@ An equivariant homeomorphism `e : X ≃ₜ Y` likewise descends to a homeomorphi
 public section
 
 namespace MulActionHom
+
+section FstSnd
+
+variable {M α β : Type*} [SMul M α] [SMul M β] [TopologicalSpace α] [TopologicalSpace β]
+
+/-- The first projection `α × β → α`, as an equivariant map `MulActionHom.fst`, is continuous. -/
+@[to_additive (attr := fun_prop) /-- The first projection `α × β → α`, as an equivariant map
+`AddActionHom.fst`, is continuous. -/]
+theorem continuous_fst : Continuous (fst M α β) := by
+  rw [fst_apply]
+  exact _root_.continuous_fst
+
+/-- The second projection `α × β → β`, as an equivariant map `MulActionHom.snd`, is continuous. -/
+@[to_additive (attr := fun_prop) /-- The second projection `α × β → β`, as an equivariant map
+`AddActionHom.snd`, is continuous. -/]
+theorem continuous_snd : Continuous (snd M α β) := by
+  rw [snd_apply]
+  exact _root_.continuous_snd
+
+end FstSnd
 
 variable {G H K X Y Z : Type*} [Group G] [Group H] [Group K]
   [MulAction G X] [MulAction H Y] [MulAction K Z]

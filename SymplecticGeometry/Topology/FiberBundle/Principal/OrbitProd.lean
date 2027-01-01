@@ -185,10 +185,10 @@ def orbitProdTrivialization :
     rw [orbitRelQuotientMap_fst_mk, inv_smul_eq_of_mk_eq t ht hb (Quotient.out_eq _),
       t.apply_symm_apply' hp.1, inv_one, one_smul, hs]
   open_source := t.open_baseSet.preimage <|
-    (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap continuous_fst
+    (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap MulActionHom.continuous_fst
   open_target := t.open_baseSet.prod isOpen_univ
   continuousOn_toFun := by
-    have hq := (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap continuous_fst
+    have hq := (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap MulActionHom.continuous_fst
     refine hq.continuousOn.prodMk ?_
     rw [isQuotientMap_quotient_mk'.continuousOn_isOpen_iff (t.open_baseSet.preimage hq)]
     have hu : ContinuousOn (fun x : Z × F ↦ (t x.1).2)
@@ -284,7 +284,7 @@ variable (G Z F) in
 /-- The projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces, as a morphism of topological spaces. -/
 abbrev orbitProdFstHom :
     TopCat.of (Quotient (orbitRel G (Z × F))) ⟶ TopCat.of (Quotient (orbitRel G Z)) :=
-  TopCat.ofHom ((MulActionHom.fst G Z F).orbitRelQuotientContinuousMap continuous_fst)
+  TopCat.ofHom ((MulActionHom.fst G Z F).orbitRelQuotientContinuousMap MulActionHom.continuous_fst)
 
 omit [TopologicalSpace G] [ContinuousInv G] [ContinuousSMul G F] in
 variable (G Z F) in
@@ -292,7 +292,8 @@ variable (G Z F) in
 `MulActionHom.orbitRelQuotientMap` of `MulActionHom.fst` with its continuity. -/
 private lemma orbitProdFstHom_eq_ofHom :
     orbitProdFstHom G Z F =
-      TopCat.ofHom ⟨_, (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap continuous_fst⟩ :=
+      TopCat.ofHom
+        ⟨_, (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap MulActionHom.continuous_fst⟩ :=
   congrArg TopCat.ofHom (MulActionHom.orbitRelQuotientContinuousMap_def _ _)
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle, the projection
