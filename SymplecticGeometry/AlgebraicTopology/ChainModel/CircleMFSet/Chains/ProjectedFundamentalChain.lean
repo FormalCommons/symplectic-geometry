@@ -190,8 +190,7 @@ theorem singularChains_map_totalFundamentalChain {Z : Type} [TopologicalSpace Z]
             (PLCell.stdSimplexOrientation ⊤))) := by
   -- The triangulation map and `simplicialChainsIso` are natural in the space.
   rw [totalFundamentalChain_def, ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
-    Category.assoc, ← MFSet.chainsMap_comp_simplicialChainsIso_hom, TopCat.hom_ofHom,
-    ← MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, HomologicalComplex.comp_f,
+    ← τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom, HomologicalComplex.comp_f,
     ModuleCat.comp_apply, MFSet.chainsMap_f_chainsLof_apply]
   -- The generator `CellMapFamily.postcomp k _` has the map `k.comp (ContinuousMap.id _)`, which
   -- is `k` by definition; the type of the summand depends on the generator, so the two
@@ -214,12 +213,7 @@ private theorem projectedChains_chainsMap {Z Z' : Type} [TopologicalSpace Z]
             (((MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase Z)).f m).hom
               x))) := by
   -- The triangulation map and `simplicialChainsIso` are natural in the space.
-  have h3 : MFSet.chainsMap R h ≫ τ.chainsToSimplicial Z' R hτ ≫
-        (MFSet.simplicialChainsIso (TopCat.of Z') R).hom =
-      (τ.chainsToSimplicial Z R hτ ≫ (MFSet.simplicialChainsIso (TopCat.of Z) R).hom) ≫
-        (singularChains R).map (TopCat.ofHom h) := by
-    rw [MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, Category.assoc,
-      ← MFSet.chainsMap_comp_simplicialChainsIso_hom R (TopCat.ofHom h), TopCat.hom_ofHom]
+  have h3 := τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom R hτ h
   -- The first projection is natural in the space. The statement is read on
   -- `(simplicial hE).toMFSet`, the sheared product of the lemma by definition.
   have h1 : MFSet.chainsMap R h ≫
