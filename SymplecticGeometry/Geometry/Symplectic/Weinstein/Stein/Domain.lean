@@ -134,7 +134,6 @@ space `E`, a complex manifold `N` and a manifold `M`, both modelled on `E`, this
 
 It is what `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
 gives, with `M` the completion of `W`, re-modelled on `E`. -/
-@[ext]
 structure SteinSublevelEmbedding (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
     (Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x) (c : ℝ)
     (E : Type*) [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -196,11 +195,11 @@ structure SteinSublevelEmbedding (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
   /-- The differential of `j` sends `Y` to `Ŷ`. -/
   mfderiv_j (p : W) : mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) j p (Y p) = Ŷ (j p)
   /-- The sublevel `{F ≤ c}` is the image of `j`. -/
-  preimage_Iic_F : F ⁻¹' Iic c = range j
+  preimage_F_Iic_eq_range : F ⁻¹' Iic c = range j
   /-- The level `{F = c}` is the image of the boundary of `W`. -/
-  preimage_singleton_F : F ⁻¹' {c} = j '' (𝓡∂ (n + 1)).boundary W
+  preimage_F_singleton_eq_image_boundary : F ⁻¹' {c} = j '' (𝓡∂ (n + 1)).boundary W
   /-- Every critical point of `F` lies in `{F < c}`. -/
-  criticalPoints_F_subset : criticalPoints 𝓘(ℝ, E) F ⊆ F ⁻¹' Iio c
+  criticalPoints_F_subset_preimage_Iio : criticalPoints 𝓘(ℝ, E) F ⊆ F ⁻¹' Iio c
   /-- The Stein structure with the form `σ` on all of `M`, with how it is built. -/
   stein : FixedFormSteinStructure σ Ŷ F
   /-- The level of `stein` lies below `c`. -/
@@ -218,6 +217,45 @@ structure SteinSublevelEmbedding (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))
   /-- The diffeomorphism pulls the field of `stein` back to the Liouville field of `φ`. -/
   mpullback_e_field : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e stein.X' = dCLiouvilleField φ
+
+omit [T2Space W] [CompactSpace W] in
+/-- Two `SymplecticGeometry.SteinSublevelEmbedding`s are equal if their maps `j`, their
+diffeomorphisms `e` and the data of their Stein structures agree. The form, the field and the
+function on `M` are those at the start of the homotopy, and `ι`, `φ` and `ρ` are read
+through `e` from `j`, the function of the Stein structure and the function on `M`. -/
+@[ext]
+theorem SteinSublevelEmbedding.ext {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [FiniteDimensional ℂ E] {N : Type*} [TopologicalSpace N] [ChartedSpace E N]
+    [IsManifold 𝓘(ℂ, E) ∞ N] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+    [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] {x y : SteinSublevelEmbedding σW Y c E N M}
+    (hj : x.j = y.j) (he : x.e = y.e)
+    (hωt : x.stein.homotopy.ωt = y.stein.homotopy.ωt)
+    (hXt : x.stein.homotopy.Xt = y.stein.homotopy.Xt)
+    (hft : x.stein.homotopy.ft = y.stein.homotopy.ft)
+    (hκ : x.stein.homotopy.κ = y.stein.homotopy.κ)
+    (hc₀ : x.stein.homotopy.c₁ = y.stein.homotopy.c₁)
+    (hl₁ : x.stein.homotopy.l₁ = y.stein.homotopy.l₁)
+    (hJ' : x.stein.homotopy.J' = y.stein.homotopy.J')
+    (hO' : x.stein.homotopy.O' = y.stein.homotopy.O')
+    (hJ₁ : x.stein.J₁ = y.stein.J₁) (hg : x.stein.g = y.stein.g) (hΦ : x.stein.Φ = y.stein.Φ)
+    (hJ : x.stein.J = y.stein.J) (hX' : x.stein.X' = y.stein.X') (hφ : x.stein.φ = y.stein.φ)
+    (hc₁ : x.stein.c₁ = y.stein.c₁) : x = y := by
+  have hσ : x.σ = y.σ := by
+    rw [← x.stein.homotopy.ωt_zero, ← y.stein.homotopy.ωt_zero, hωt]
+  have hŶ : x.Ŷ = y.Ŷ := by
+    rw [← x.stein.homotopy.Xt_zero, ← y.stein.homotopy.Xt_zero, hXt]
+  have hF : x.F = y.F := by
+    rw [← x.stein.homotopy.ft_zero, ← y.stein.homotopy.ft_zero, hft]
+  have hι : x.ι = y.ι := by rw [x.ι_eq, y.ι_eq, hj, he]
+  have hφN : x.φ = y.φ := DFunLike.ext' (by rw [x.φ_eq, y.φ_eq, hφ, he])
+  have hρ : x.ρ = y.ρ := DFunLike.ext _ _ fun p ↦ by rw [x.ρ_apply, y.ρ_apply, hF, he]
+  cases x
+  cases y
+  dsimp only at hι hφN hρ hj he hσ hŶ hF hωt hXt hft hκ hc₀ hl₁ hJ' hO' hJ₁ hg hΦ hJ hX' hφ hc₁
+  subst hι hφN hρ hj he hσ hŶ hF
+  congr
+  exact FixedFormSteinStructure.ext
+    (SteinScalingHomotopy.ext hωt hXt hft hκ hc₀ hl₁ hJ' hO') hJ₁ hg hΦ hJ hX' hφ hc₁
 
 namespace IsWeinsteinDomain
 
@@ -323,9 +361,9 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
     isWeinsteinStructure_σ := hR
     mpullback_j := hjω
     mfderiv_j := hA
-    preimage_Iic_F := ?_
-    preimage_singleton_F := ?_
-    criticalPoints_F_subset := hcrit
+    preimage_F_Iic_eq_range := ?_
+    preimage_F_singleton_eq_image_boundary := ?_
+    criticalPoints_F_subset_preimage_Iio := hcrit
     stein := S
     stein_c₁_lt := hc₁
     ι_eq := rfl

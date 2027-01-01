@@ -20621,10 +20621,10 @@ take `κ = 1`; the statement then holds for any `κ`.
 theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
     [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
     (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
-    ∃ H : SteinScalingHomotopy ω X f, H.c₁ < c
+    ∃ H : SteinScalingHomotopy f ω X f, H.c₁ < c
 ```
 
-The structure `SteinScalingHomotopy ω X f` bundles, with named fields, the homotopy
+The structure `SteinScalingHomotopy f ω X f` bundles, with named fields, the homotopy
 `(ωt, Xt, ft)` from `(ω, X, f)`, the smooth positive `κ` with `κ 0 = 1`, the level `c₁` above
 which the form is `κ t • ω` and the field and the function are `X` and `f`, the fact that no
 critical point is created, and a level `l₁ < c₁`, an open set `O'` and a structure `J'` such
@@ -20685,7 +20685,7 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_sub
 The structure `FixedFormSteinStructure ω X f` bundles, with named fields, a Stein structure
 `(J, ω, X', φ)` on all of `M` that is also Weinstein, with `X' = X` on `{f ≥ c₁}`, the critical
 points of `φ` in `{f < c₁}` and finitely many if those of `f` are; the homotopy, as a
-`SteinScalingHomotopy` with level `c₀ < c₁`; the Stein structure `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)`
+`SteinScalingHomotopy f ω X f` with level `c₀ < c₁`; the Stein structure `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)`
 on all of `M` at its end, with `g` having the critical points of `ft 1`; and the diffeotopy `Φ`,
 fixing `{f > c₀}`, with `Φ_t^* ((κ t)⁻¹ • ωt t) = ω`, and `X'` and `φ` the pullbacks of `Xt 1`
 and `g` by `Φ 1`.
