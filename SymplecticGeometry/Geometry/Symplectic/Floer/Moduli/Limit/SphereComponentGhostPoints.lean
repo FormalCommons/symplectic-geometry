@@ -22,7 +22,10 @@ merged tree (`BubbleLevelTree.IsConstRescaledLevel`) is read through a source
 `⟨d, s⟩ : Trajectory.MergedTreeSource S.S` and through centres `c ν` and scales `ε ν` of the
 level, which that predicate gives only as existentials and which are therefore taken here as
 arguments. A point `w` of the plane names, at step `ν`, the rescaled point `c ν + ε ν • w`, and
-through it a point of the component `S.f ν d`, `S.ghostLevelPoint ⟨d, s⟩ c ε w ν`:
+through it a point of the component `S.f ν d`, `S.ghostLevelPoint ⟨d, s⟩ c ε w ν`
+(`SphereComponentLimits.ghostLevelPoint`, defined in `SphereComponentTrees.lean` with its unfolding
+lemmas `ghostLevelPoint_none` and `ghostLevelPoint_some`, where the level-source predicates use
+it):
 
 * for `s = none`, the rescaled point is read in the chart at `∞` and carried to the component by
   `S.g ν d`;
@@ -42,8 +45,6 @@ is not `0`.
 
 ## Main results
 
-* `SphereComponentLimits.ghostLevelPoint`: the point of a ghost level, with its unfolding lemmas
-  `ghostLevelPoint_none` and `ghostLevelPoint_some`.
 * `SphereComponentLimits.apply_symm_ghostLevelPoint_some`: for `s = some (c₀, Rd, q)`, the
   reading of the point is the rescaled point, whenever that is the reading of a point of `ℂ`.
 * `SphereComponentLimits.ghostLevelPoint_some_eq`: the point for readings injective on `ℂ`.
@@ -164,49 +165,6 @@ variable [FiniteDimensional ℝ E] {M : Type} [TopologicalSpace M] [ChartedSpace
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)} {e : M → F} {δ : ℝ}
   {y : ℕ → Trajectory σ γx γy β} {N : ℕ} {c : ∀ ν, Fin N → Fin ((y ν).domain.length + 1)}
   {τ : ℕ → Fin N → ℝ} (S : SphereComponentLimits e δ y c τ)
-
-/-- **The point of a ghost level.** For a source `⟨d, s⟩` of the points of the merged trees of
-the trees `S.S`, centres `c ν` and scales `ε ν` of a level, and a point `w` of the plane, the point
-of the component `S.f ν d` at step `ν` named by the rescaled point `c ν + ε ν • w`: through
-`S.g ν d`, the point of the Riemann sphere that the rescaled point is in the chart at `∞` if
-`s = none`, and, if `s = some (c₀, Rd, q)`, a point of `ℂ` whose reading `Rd c₀ ν` is the
-rescaled point when there is one, chosen by `Function.invFunOn` on the points of `ℂ`.
-
-The choice for `s = some (c₀, Rd, q)` never takes `∞` when a point of `ℂ` has the same reading.
-So for the readings of a `BubbleLevelTree.ReadingsAndCentres` at an image `fB z i` of a level of a
-tree at a bubbling point of the chart at `∞`, where the reading sends `↑0` and `∞` to the same
-point, at a step at which the rescaling at `i` of the rescaled point is `0` the point is `↑0`, not
-the node `∞` (`ghostLevelPoint_some_fB`). -/
-noncomputable def ghostLevelPoint (s : MergedTreeSource S.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
-    (w : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
-  S.g ν s.1 (s.2.elim (invChart.symm (equivRealProdCLM.symm (c ν + ε ν • w))) fun r ↦
-    Function.invFunOn (r.2.1 r.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
-
-theorem ghostLevelPoint_def (s : MergedTreeSource S.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
-    (w : ℝ × ℝ) (ν : ℕ) :
-    S.ghostLevelPoint s c ε w ν =
-      S.g ν s.1 (s.2.elim (invChart.symm (equivRealProdCLM.symm (c ν + ε ν • w))) fun r ↦
-        Function.invFunOn (r.2.1 r.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
-  (rfl)
-
-/-- For the source `⟨d, none⟩`, the point of a ghost level is the rescaled point `c ν + ε ν • w`,
-read in the chart at `∞` and carried to `S.f ν d` by `S.g ν d`. -/
-@[simp]
-theorem ghostLevelPoint_none (d : Fin S.k) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ) (ν : ℕ) :
-    S.ghostLevelPoint ⟨d, none⟩ c ε w ν =
-      S.g ν d (invChart.symm (equivRealProdCLM.symm (c ν + ε ν • w))) :=
-  (rfl)
-
-/-- For the source `⟨d, some (c₀, Rd, q)⟩`, the point of a ghost level is `S.g ν d` of the point
-that `Function.invFunOn` picks on the points of `ℂ` for the reading `Rd c₀ ν` at the rescaled
-point `c ν + ε ν • w`. -/
-@[simp]
-theorem ghostLevelPoint_some (d : Fin S.k) (c₀ : (S.S d).ι)
-    (Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : (S.S d).ι → ℕ → ℝ × ℝ) (c : ℕ → ℝ × ℝ)
-    (ε : ℕ → ℝ) (w : ℝ × ℝ) (ν : ℕ) :
-    S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ c ε w ν =
-      S.g ν d (Function.invFunOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
-  (rfl)
 
 /-- **The reading of the point of a ghost level.** For the source `⟨d, some (c₀, Rd, q)⟩`, if the
 rescaled point `c ν + ε ν • w` is the reading `Rd c₀ ν` of some point of `ℂ`, then it is the
@@ -590,8 +548,9 @@ their components, differ at every step, whatever the centres, scales and points
 theorem prodMk_val_f_ghostLevelPoint_ne_of_ne {s s' : MergedTreeSource S.S} (h : s.1 ≠ s'.1)
     (c c' : ℕ → ℝ × ℝ) (ε ε' : ℕ → ℝ) (w w' : ℝ × ℝ) (ν : ℕ) :
     ((S.f ν s.1 : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
-      ((S.f ν s'.1 : (y ν).domain.V), S.ghostLevelPoint s' c' ε' w' ν) := fun e ↦
-  h ((S.prodMk_val_f_g_inj ν).1 e).1
+      ((S.f ν s'.1 : (y ν).domain.V), S.ghostLevelPoint s' c' ε' w' ν) := by
+  rw [ghostLevelPoint_def, ghostLevelPoint_def]
+  exact fun e ↦ h ((S.prodMk_val_f_g_inj ν).1 e).1
 
 /-- For the source `⟨d, none⟩`, two points of ghost levels at step `ν` agree exactly when their
 rescaled points do. -/
