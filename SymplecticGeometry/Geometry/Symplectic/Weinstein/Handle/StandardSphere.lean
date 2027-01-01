@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
-import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
@@ -228,19 +227,11 @@ theorem exists_isSmoothEmbedding_isHorizontalMap_modelHandle {a b c : ℝ} (ha :
     rw [hτdef, modelHandle_modelDisc, norm_smul, Real.norm_of_nonneg hr.le,
       norm_eq_of_mem_sphere u, mul_one, Real.sq_sqrt (div_nonneg hc.le ha.le),
       mul_div_cancel₀ _ ha.ne']
-  -- The lift of `τ` to the boundary of the sublevel, which is the level `-c`.
-  have hbd := boundary_scalarRegularSublevel hreg hn (by simp) hf
-  let γ : sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 →
-      (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) m a b p ≤ -c} :=
-    fun u ↦ ⟨⟨τ u, (hτa u).le⟩, hbd ▸ hτa u⟩
-  have hγ : (fun u ↦ ((γ u : {p | modelHandle (k + 1) m a b p ≤ -c}) :
-      EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin m))) = τ := rfl
-  refine ⟨γ, fun u ↦ rfl, ?_, ?_⟩
-  · refine isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel hreg hn
-      (by simp) hf (by simp) le_rfl ?_ (hγ ▸ hτi)
-    exact hγ ▸ ContMDiff.isImmersion_of_injective_mfderiv hτ (by simp) hτd
-  · exact isHorizontalMap_kerDistribution_fillingContactForm_modelHandle ha hb hc' hn
-      (hγ ▸ range_subset_iff.2 fun u ↦ mem_range_self _)
+  obtain ⟨γ, hγ, hγe⟩ := exists_isSmoothEmbedding_lift_boundary_scalarRegularSublevel hreg hn
+    (by simp) hf (by simp) le_rfl hτ hτi hτd hτa
+  refine ⟨γ, fun u ↦ congrFun hγ u, hγe, ?_⟩
+  exact isHorizontalMap_kerDistribution_fillingContactForm_modelHandle ha hb hc' hn
+    (hγ ▸ range_subset_iff.2 fun u ↦ mem_range_self _)
 
 /-- **The attaching sphere of the standard handle is Legendrian in its lower level.** On `ℂᵏ⁺¹`,
 for `0 < a`, `0 < b` and `0 < c`, let `∂W` be the boundary of the sublevel
