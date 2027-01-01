@@ -398,8 +398,8 @@ theorem pushforward_map_regStratumBoundaryMap_boundaryStratification
             (Subtype.coe_le_coe.2 htt'.le))))).map
         (σ.boundaryRegStratumIicOrientationSheafIso I k t').hom ≫
       σ.regStratumBoundaryMap I k (Subtype.coe_lt_coe.2 htt') hdim :=
-  pushforward_map_regStratumBoundaryMap_of_homeomorph σ.boundaryStratification σ I k
-    (e := Subtype.val) htt' (Subtype.coe_lt_coe.2 htt') hdim _ _
+  pushforward_map_regStratumBoundaryMap_of_homeomorph σ.boundaryStratification σ I I k
+    (e := Subtype.val) htt' (Subtype.coe_lt_coe.2 htt') hdim hdim rfl _ _
     (σ.boundaryRegStratumIioHomeomorph I t')
     (σ.ofHom_inclusion_comp_boundaryRegStratumIicHomeomorph I htt'.le) (fun _ ↦ rfl)
 

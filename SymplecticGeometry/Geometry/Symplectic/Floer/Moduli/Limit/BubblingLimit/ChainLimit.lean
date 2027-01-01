@@ -226,8 +226,8 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   differences whose points come from `T` or from the merged tree of such a root component
   (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem`). From the readings at a level `c` of
   `T`, its constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the base
-  point `wQ` of the tree of rescaled differences; from the readings in the neck above a level
-  `n`, the value `T.sphere n ∞`. -/
+  point `wQ` of the tree of rescaled differences, and `wQ` is not a bubbling point of `c`
+  (`wQ ∉ T.Z c`); from the readings in the neck above a level `n`, the value `T.sphere n ∞`. -/
   isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfMem q.1 z (T q.1 ⟨z, hz⟩) (B.tree q) (B.sphere q)
@@ -271,6 +271,14 @@ theorem setOf_notMem_Z_subset (h : B.ChainLimit e E₀ y hL c) (i : Fin (B.k + 1
   refine hp ?_
   rw [h.Z_eq i, Finset.mem_image]
   exact ⟨_, Finset.mem_union_left _ hZ, by rw [AddCircle.coe_fract]⟩
+
+/-- **A point of `h.P i` is not over a bubbling point.** It lies in the strip `ℝ × [0, 1)`, so it
+is its own representative there, and `h.P i` and `h.Z i` are disjoint. -/
+theorem fract_notMem_Z_of_mem_P (h : B.ChainLimit e E₀ y hL c) {i : Fin (B.k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ h.P i) : (z.1, Int.fract z.2) ∉ h.Z i := by
+  have hz' := (h.subset_univ_prod_Ico i (Finset.mem_coe.2 (Finset.mem_union_right _ hz))).2
+  rw [Int.fract_eq_self.2 hz']
+  exact Finset.disjoint_right.1 (h.disjoint_Z_P i) hz
 
 open Classical in
 /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of

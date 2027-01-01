@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
-public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
+public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation
 
@@ -23,9 +23,9 @@ virtual complexes (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`).
 
 * **The deformation pairs.** For a compact set `K ⊆ X`, the embedding maps the pair
   `(D^{𝒜'}, D^{𝒜'} ∖ Z_K)` to `(D^𝒜, D^𝒜 ∖ Z_K)`, equivariantly for `Γ_B` and naturally in `K`
-  (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom`), an instance of the map of pairs
-  along supports `TauCeti.ImplicitAtlas.supportPairPresheafHom`, for the supports `K ↦ Z_K` on
-  both sides.
+  (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom`), an instance of the map of
+  deformation pairs `TauCeti.ImplicitAtlas.Core.deformationPairPresheafHom`, for the identity maps
+  of compact sets on both sides.
 * **The partial virtual complexes.** Taking invariant relative chains of the map of deformation
   pairs, the embedding induces, for every `d`,
   a map of K-presheaves on `X` from the partial virtual complex `R^{𝒜'}_IJ` to `R^𝒜_IJ`
@@ -119,21 +119,24 @@ theorem mapsTo_deformationEmbedding_compl_deformationSupportHom (I : Finset A) {
 (D^𝒜_(I,J,B), D^𝒜_(I,J,B) ∖ Z_K)` of a shrinking, induced by the embedding of deformation spaces:
 it is equivariant for `Γ_B`
 (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationAction`) and natural in the
-compact set `K ⊆ X`. It is the map of pairs along supports
-(`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the embedding. -/
+compact set `K ⊆ X`. It is the map of deformation pairs along the identity maps of compact
+sets (`TauCeti.ImplicitAtlas.Core.deformationPairPresheafHom`) induced by the embedding. -/
 def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     𝒜'.deformationPairPresheaf I hJB ⟶ 𝒜.deformationPairPresheaf I hJB :=
-  supportPairPresheafHom (S.deformationEmbedding I hJB) S.deformationEmbedding_deformationAction
+  deformationPairPresheafHom OrderHom.id OrderHom.id I hJB (S.deformationEmbedding I hJB)
+    S.deformationEmbedding_deformationAction
     (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
 
-/-- The map of deformation pairs is the map of pairs along supports induced by the embedding of
-deformation spaces. -/
+/-- The map of deformation pairs is the map of pairs along supports
+(`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the embedding of deformation spaces,
+for the supports `K ↦ Z_K` on both sides. -/
 theorem deformationPairHom_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     S.deformationPairHom I hJB =
       supportPairPresheafHom (S.deformationEmbedding I hJB)
         S.deformationEmbedding_deformationAction
         (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB) :=
-  (rfl)
+  -- The supports `Z.comp OrderHom.id` of `deformationPairPresheafHom_def` are `Z` by definition.
+  deformationPairPresheafHom_def ..
 
 /-- The components of the map of deformation pairs are the maps of pairs induced by the embedding
 of deformation spaces. -/
@@ -142,7 +145,7 @@ theorem deformationPairHom_app_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ 
     ((S.deformationPairHom I hJB).app K).app y =
       TopPair.ofSubsetMap (TopCat.ofHom (S.deformationEmbedding I hJB))
         (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB K.unop) :=
-  supportPairPresheafHom_app_app ..
+  deformationPairPresheafHom_app_app ..
 
 /-- The map of deformation pairs is the embedding of deformation spaces. -/
 @[simp]
@@ -152,14 +155,14 @@ theorem deformationPairHom_app_app_fst_apply (I : Finset A) {J B : Finset A} (hJ
     Eq (α := 𝒜.deformationSpace I hJB)
       (TopPair.Hom.fst (((S.deformationPairHom I hJB).app K).app y) p)
       (S.deformationEmbedding I hJB p) :=
-  supportPairPresheafHom_app_app_fst_apply ..
+  deformationPairPresheafHom_app_app_fst_apply ..
 
 variable (𝒜) in
 /-- The map of deformation pairs of the identity shrinking is the identity. -/
 @[simp]
 theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     (refl 𝒜).deformationPairHom I hJB = 𝟙 _ :=
-  supportPairPresheafHom_eq_id (refl_deformationEmbedding 𝒜 I hJB)
+  deformationPairPresheafHom_eq_id (refl_deformationEmbedding 𝒜 I hJB)
 
 /-- The map of deformation pairs of a composite of shrinkings is the composite of their maps. -/
 @[simp]
@@ -169,7 +172,7 @@ theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, Topological
     {J B : Finset A} (hJB : J ⊆ B) :
     (S'.trans S).deformationPairHom I hJB =
       S'.deformationPairHom I hJB ≫ S.deformationPairHom I hJB :=
-  (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
+  (deformationPairPresheafHom_comp_deformationPairPresheafHom_of_comp_eq
     (S.trans_deformationEmbedding S' I hJB).symm).symm
 
 /-! ### The partial virtual complexes -/
@@ -229,9 +232,9 @@ theorem partialVirtualComplexHom_comp_partialVirtualComplexMap {I I' J J' B : Fi
     S.partialVirtualComplexHom k d I hJB ≫ 𝒜.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB =
       𝒜'.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB ≫
         S.partialVirtualComplexHom k d I' (hJ'J.trans hJB) :=
-  -- the map of a shrinking is the map along supports of the embedding, for `φ₁ = φ₂ = id`
+  -- the map of a shrinking is the map of deformation pairs of the embedding, for `φ₁ = φ₂ = id`
   NatTrans.ext (funext fun K ↦
-    whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexMap_app
+    whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexMap_app
       (φ₁ := OrderHom.id) (φ₂ := OrderHom.id) k d hII' hI'J' hJ'J hJB _ _ _ _ _ _
       (fun p ↦ (S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
         p 0)) K)
@@ -248,7 +251,7 @@ theorem partialVirtualComplexHom_comp_partialVirtualComplexArrow
       𝒜'.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB ≫
         S.partialVirtualComplexHom k d I' (hJ'J.trans hJB) :=
   NatTrans.ext (funext fun K ↦
-    whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexArrow_app
+    whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexArrow_app
       (φ₁ := OrderHom.id) (φ₂ := OrderHom.id) k d hΓ hII' hI'J' hJ'J hJB _ _ _ _ _ _
       (fun p ↦ (S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
         p 0)) K)

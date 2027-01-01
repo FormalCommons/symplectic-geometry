@@ -45,7 +45,7 @@ trajectories (`SymplecticGeometry.morseCochainsAtEquiv_morseCoboundaryAt`).
 
 * `SymplecticGeometry.bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice`: for a
   level `c` with `f q < c < f p`, following the flow to the level `c` is a bijection
-  from the slice onto `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`: every such level sees the same trajectories.
+  from the slice onto `Wᵘ(p) ∩ Wˢ(q) ∩ f ⁻¹' {c}`: every such level sees the same trajectories.
   So a sum over the slice of a function that is constant along orbits is the same sum over any
   such level (`SymplecticGeometry.finsum_mem_negGradientTrajectorySlice_eq_of_level`).
 * `SymplecticGeometry.IsMorseSmaleGradient.finite_negGradientTrajectorySlice`: for a Morse
@@ -111,12 +111,12 @@ analogue for the negative gradient of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseTrajectorySlice`. -/
 noncomputable def negGradientTrajectorySlice (p q : M) : Set M :=
   (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-    {z | f z = (f p + f q) / 2}
+    f ⁻¹' {(f p + f q) / 2}
 
 theorem negGradientTrajectorySlice_def (p q : M) :
     negGradientTrajectorySlice g hf p q =
       (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-        {z | f z = (f p + f q) / 2} :=
+        f ⁻¹' {(f p + f q) / 2} :=
   (rfl)
 
 @[simp]
@@ -124,7 +124,8 @@ theorem mem_negGradientTrajectorySlice :
     z ∈ negGradientTrajectorySlice g hf p q ↔
       z ∈ (negGradientFlow g hf).unstableSet p ∧ z ∈ (negGradientFlow g hf).stableSet q ∧
         f z = (f p + f q) / 2 := by
-  simp only [negGradientTrajectorySlice_def, mem_inter_iff, mem_ofPred_eq, and_assoc]
+  simp only [negGradientTrajectorySlice_def, mem_inter_iff, mem_preimage, mem_singleton_iff,
+    and_assoc]
 
 /-- The points of the middle-level slice lie on trajectories from `p` to `q`. -/
 theorem negGradientTrajectorySlice_subset (p q : M) :
@@ -136,13 +137,13 @@ theorem negGradientTrajectorySlice_subset (p q : M) :
 /-- **The level of the slice does not matter.** For a value `c` with
 `f q < c < f p`, sending a point of the middle-level slice from `p` to `q` to the point of its
 orbit under the negative gradient flow on the level `{f = c}` is a bijection onto
-`Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`. -/
+`Wᵘ(p) ∩ Wˢ(q) ∩ f ⁻¹' {c}`. -/
 theorem bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice
     (hc : f q < c ∧ c < f p) :
     BijOn (fun x ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c x) x)
       (negGradientTrajectorySlice g hf p q)
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-        {x | f x = c}) := by
+        f ⁻¹' {c}) := by
   rw [negGradientTrajectorySlice_def]
   exact bijOn_negGradientFlow_levelCrossingTime g hf
     ⟨by linarith [hc.1, hc.2], by linarith [hc.1, hc.2]⟩ hc
@@ -150,13 +151,13 @@ theorem bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice
 /-- **Sums over the trajectories do not depend on the level.** For a value `c` with
 `f q < c < f p`, and a function `F` that is constant along the orbits of the points of the
 middle-level slice, the sum of `F` over the middle-level slice from `p` to `q` is its sum over
-`Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`. -/
+`Wᵘ(p) ∩ Wˢ(q) ∩ f ⁻¹' {c}`. -/
 theorem finsum_mem_negGradientTrajectorySlice_eq_of_level {N : Type*} [AddCommMonoid N]
     (F : M → N) (hc : f q < c ∧ c < f p)
     (hF : ∀ z ∈ negGradientTrajectorySlice g hf p q, ∀ t, F (negGradientFlow g hf t z) = F z) :
     ∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, F z =
       ∑ᶠ z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-        {x | f x = c}, F z :=
+        f ⁻¹' {c}, F z :=
   finsum_mem_eq_of_bijOn _ (bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice
     g hf hc) fun z hz ↦ (hF z hz _).symm
 

@@ -35,6 +35,11 @@ The first step applies `TopPair.isIso_singularHomologyMap_ofInclusionMap_inclusi
 and the second `TopPair.isZero_singularHomology_ofInclusion_of_deformation`, both from
 `SymplecticGeometry/AlgebraicTopology/Singular/PairDeformation.lean`.
 
+The same deformation `(v, t) ↦ (v, (1 - τ) t)` also shows that the slice
+`(V × {0}, (V ∖ L) × {0})` has the relative homology of the band of height in `[0, s)` above it,
+taken as the points at height `0` or over `V ∖ L`, relative to those over `V ∖ L`
+(`TopPair.isIso_singularHomologyMap_zeroSlice_heightLT`).
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
@@ -376,6 +381,55 @@ theorem isIso_biprodDesc_singularHomologyMap_halfSpaces (hs : 0 < s) (n : ℕ) :
       ContinuousMap.inclusion_comp_inclusion]
 
 end HalfSpaces
+
+section ZeroSlice
+
+variable {V : Type w} [TopologicalSpace V]
+
+/-- **The slice at height `0` and a band above it.** Let `L ⊆ V` and `s > 0`. In `V × ℝ`, the
+inclusion of the pair `(V × {0}, (V ∖ L) × {0})` into the pair of the points of height in
+`[0, s)` that lie at height `0` or outside `L × ℝ`, relative to those that lie outside `L × ℝ`,
+induces an isomorphism on relative singular homology in every degree `n`. -/
+theorem isIso_singularHomologyMap_zeroSlice_heightLT (L : Set V) {s : ℝ} (hs : 0 < s) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
+      (Y := TopCat.of (V × ℝ)) (s := {p | p.2 = 0 ∧ p.1 ∉ L}) (t := {p | p.2 = 0})
+      (s' := {p | 0 ≤ p.2 ∧ p.2 < s ∧ p.1 ∉ L})
+      (t' := {p | 0 ≤ p.2 ∧ p.2 < s ∧ (p.2 = 0 ∨ p.1 ∉ L)}) (fun _ hp ↦ hp.1)
+      (fun _ hp ↦ ⟨hp.1, hp.2.1, Or.inr hp.2.2⟩)
+      (ContinuousMap.inclusion fun p (hp : p.2 = 0) ↦ ⟨hp.ge, hp.le.trans_lt hs, Or.inl hp⟩)
+      fun _ hp ↦ ⟨hp.1.ge, hp.1.le.trans_lt hs, hp.2⟩) R n) := by
+  have hAA' : {p : V × ℝ | p.2 = 0 ∧ p.1 ∉ L} ⊆ {p | p.2 = 0} := fun _ hp ↦ hp.1
+  have hMM' : {p : V × ℝ | 0 ≤ p.2 ∧ p.2 < s ∧ p.1 ∉ L} ⊆
+      {p | 0 ≤ p.2 ∧ p.2 < s ∧ (p.2 = 0 ∨ p.1 ∉ L)} := fun _ hp ↦ ⟨hp.1, hp.2.1, Or.inr hp.2.2⟩
+  have hAM : {p : V × ℝ | p.2 = 0} ⊆ {p | 0 ≤ p.2 ∧ p.2 < s ∧ (p.2 = 0 ∨ p.1 ∉ L)} :=
+    fun p (hp : p.2 = 0) ↦ ⟨hp.ge, hp.le.trans_lt hs, Or.inl hp⟩
+  have hAM' : {p : V × ℝ | p.2 = 0 ∧ p.1 ∉ L} ⊆ {p | 0 ≤ p.2 ∧ p.2 < s ∧ p.1 ∉ L} :=
+    fun _ hp ↦ ⟨hp.1.ge, hp.1.le.trans_lt hs, hp.2⟩
+  -- The straight-line homotopy `(v, t) ↦ (v, (1 - τ) t)` to height `0`.
+  refine isIso_singularHomologyMap_ofInclusionMap_inclusion_of_deformation R hAA' hMM' hAM hAM'
+    (fun q ↦ ((q.2 : V × ℝ).1, (1 - (q.1 : ℝ)) * (q.2 : V × ℝ).2)) (by fun_prop) ?_
+    (fun x ↦ by simp) (fun x ↦ by simp) ?_ ?_ ?_ ?_ n
+  · rintro ⟨τ, ⟨x, h0, hxs, hx⟩⟩
+    have := unitInterval.nonneg τ; have := unitInterval.le_one τ
+    refine ⟨mul_nonneg (by linarith) h0, ?_, ?_⟩
+    · nlinarith
+    · rcases hx with hx | hx
+      · exact Or.inl (by simp [hx])
+      · exact Or.inr hx
+  · rintro τ ⟨x, -⟩ (hx : x.2 = 0)
+    simp [hx]
+  · intro τ x hx
+    obtain ⟨h0, hxs, hx⟩ : 0 ≤ (x : V × ℝ).2 ∧ (x : V × ℝ).2 < s ∧ (x : V × ℝ).1 ∉ L := hx
+    have := unitInterval.nonneg τ; have := unitInterval.le_one τ
+    exact ⟨mul_nonneg (by linarith) h0, by nlinarith, hx⟩
+  · intro x hx
+    obtain ⟨-, -, hx⟩ : 0 ≤ (x : V × ℝ).2 ∧ (x : V × ℝ).2 < s ∧ (x : V × ℝ).1 ∉ L := hx
+    exact ⟨by simp, hx⟩
+  · intro τ x hx
+    obtain ⟨hx0, hx⟩ : (x : V × ℝ).2 = 0 ∧ (x : V × ℝ).1 ∉ L := hx
+    exact ⟨by simp [hx0], hx⟩
+
+end ZeroSlice
 
 end TopPair
 

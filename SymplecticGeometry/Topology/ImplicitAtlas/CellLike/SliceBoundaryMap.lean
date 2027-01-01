@@ -56,7 +56,8 @@ Where `f_I ≠ 0`, the square holds with the sign
 followed by the inclusion `D' → D_t`
 (`ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion`). Each boundary map
 is the boundary isomorphism of the orientation sheaf followed by the restriction map from the
-boundary of the larger closed stratum (`regStratumBoundaryMap_def`). The commutation of the slice
+boundary of the larger closed stratum (`regStratumBoundaryMap_def`,
+`TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryMap_def`). The commutation of the slice
 comparisons with those restriction maps (`sliceNormalOrientationIso_restrictMap`) turns both
 sides into `ι'^*` of the two sides of the sign on `D'`
 (`pullback_map_regStratumSliceNormalOrientationIso_hom_comp_eq_zsmul`), between the same
@@ -256,15 +257,14 @@ private theorem regStratumSliceFootprintOrientationSheafMap_eq_comp {I J : Finse
             (isOpen_regStratumIic_diff_regStratumIio hst hdim)
             (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega)) := by
   rw [regStratumSliceFootprintOrientationSheafMap_def, regStratumBoundaryMap_def,
+    IsManifoldBoundaryPair.orientationSheafBoundaryMap_def,
     regStratumIioSliceFootprintOrientationSheafMap_def]
   simp only [Functor.map_comp, Category.assoc]
   congr 2
   -- move the slice comparison of `D_t` past the identification `ι^* ≅ ι'^* ι_t^*`
-  have hN := (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion h
-      hst)).inv.naturality (σ.regStratumSliceNormalOrientationIso k h t).hom
-  simp only [Functor.comp_map] at hN
-  rw [← reassoc_of% hN]
+  rw [← Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc
+    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion h hst)
+    (σ.regStratumSliceNormalOrientationIso k h t).hom]
   congr 1
   -- move the boundary isomorphism of `Y_I^t` past the square of footprint maps
   rw [Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc
@@ -326,6 +326,7 @@ private theorem regStratumSliceBoundaryOrientationSheafMap_eq_comp {I J : Finset
             (isOpen_regStratumIic_diff_regStratumIio hst hdim)
             (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega)) := by
   rw [regStratumSliceBoundaryOrientationSheafMap_def, regStratumBoundaryMap_def,
+    IsManifoldBoundaryPair.orientationSheafBoundaryMap_def,
     regStratumIioSliceBoundaryOrientationSheafMap_def]
   simp only [Functor.map_comp, Category.assoc]
   -- move the restriction map of `Y_J^s` past the slice comparison of `D`

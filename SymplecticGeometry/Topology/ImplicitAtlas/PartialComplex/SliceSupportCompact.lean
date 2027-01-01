@@ -25,8 +25,11 @@ L → Y_IJ` for the footprint map and the inclusion.
 * `TauCeti.ImplicitAtlasWithBoundary.isCompact_deformationSliceZeroSupportHom`: when `K` lies in
   `V_I ∩ V_J`, `L_K` is compact, since `p` is proper
   (`isProperMap_regZeroSetOverlapFootprint`) and `c` is continuous.
+* `TauCeti.ImplicitAtlasWithBoundary.coe_map_properPreimage_regZeroSetOverlapFootprint`: for a
+  compact `K ⊆ V_I ∩ V_J`, `L_K` is the image under `c` of the compact `p⁻¹(K)`
+  (`Compacts.properPreimage`).
 
-Neither statement involves the boundary of the slice, so both serve the relative and the absolute
+No statement involves the boundary of the slice, so they serve the relative and the absolute
 local computations alike.
 
 ## References
@@ -82,6 +85,19 @@ theorem isCompact_deformationSliceZeroSupportHom {I J B : Finset A} (hIJ : I ⊆
     (Topology.IsInducing.subtypeVal.isCompact_preimage' K.isCompact ?_)).image
     (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous
   rwa [Subtype.range_coe]
+
+/-- For `I ⊆ J ⊆ B` and a compact `K ⊆ W = V_I ⊓ V_J`, the image `c(φ⁻¹(K))` in `Y_IJ` of the
+zeros above `K`, `c = regZeroSetOverlapSliceMap hIJ` and `φ = regZeroSetOverlapFootprint hIJ`,
+is the support `L_K = deformationSliceZeroSupportHom hIJ hJB K` of the slice, `K` read in `X`. -/
+theorem coe_map_properPreimage_regZeroSetOverlapFootprint {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B)
+    (K : Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))))) :
+    ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint hIJ) K).map
+        (𝒜.regZeroSetOverlapSliceMap hIJ) (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous :
+          Set (𝒜.regLocusSlice hIJ)) =
+      𝒜.deformationSliceZeroSupportHom hIJ hJB (K.map Subtype.val continuous_subtypeVal) := by
+  rw [deformationSliceZeroSupportHom_eq_image_preimage, Compacts.coe_map, Compacts.coe_map,
+    Subtype.val_injective.preimage_image, Compacts.coe_properPreimage, Compacts.carrier_eq_coe]
 
 end TauCeti.ImplicitAtlasWithBoundary
 

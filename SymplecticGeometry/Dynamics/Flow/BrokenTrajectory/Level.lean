@@ -424,13 +424,14 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet
     (Or.inr ⟨j, t, rfl⟩)]
   exact ⟨isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j), rfl⟩
 
-/-- On the record of an unbroken trajectory from `p` to `r ≠ p`, on levels dense between `f r` and
+/-- On the record of an unbroken trajectory from `p` to `r`, on levels dense between `f r` and
 `f p`, the point on each level strictly between `f r` and `f p` lies on a trajectory from `p` to
 `r`. -/
 theorem brokenTrajectoryLevelPoint_mem_of_mem_trajectoryRecords
-    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hpr : p ≠ r)
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c))
     (hw : w ∈ φ.trajectoryRecords f p r c) (ha : a ∈ Ioo (f r) (f p)) :
     φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet p ∩ φ.stableSet r := by
+  have hpr : p ≠ r := ne_of_apply_ne f (ha.1.trans ha.2).ne'
   obtain ⟨y, hy, hwy⟩ := mem_trajectoryRecords.1 hw
   have hxc := fixed_of_chain (x := ![p, r]) (z := ![y]) fun j ↦ by fin_cases j; exact hy
   exact (brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (k := 1) (x := ![p, r])
@@ -701,15 +702,16 @@ theorem brokenTrajectoryLevelPoint_eq_of_forall_mem_orbit
 
 /-- **A broken trajectory follows each of its trajectories between their ends.** If the point on
 the level `a` of a recorded broken trajectory from `p` to `r`, on levels dense between `f r` and
-`f p`, lies on a trajectory from `q₁` to `q₂ ≠ q₁`, then so does its point on every level `b`
+`f p`, lies on a trajectory from `q₁` to `q₂`, then so does its point on every level `b`
 strictly between `f q₂` and `f q₁`. -/
 theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
     (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
-    {q₁ q₂ : M} (hq : q₁ ≠ q₂)
+    {q₁ q₂ : M}
     (hm : φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet q₁ ∩ φ.stableSet q₂) {b : ℝ}
     (hb : b ∈ Ioo (f q₂) (f q₁)) :
     φ.brokenTrajectoryLevelPoint f p r c w b ∈
       φ.unstableSet q₁ ∩ φ.stableSet q₂ ∩ f ⁻¹' {b} := by
+  have hq : q₁ ≠ q₂ := ne_of_apply_ne f (hb.1.trans hb.2).ne'
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
       φ.brokenTrajectoryLevelPoint f p r c w a :=
     exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hm hq
@@ -721,19 +723,20 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem
 /-- **A broken trajectory resting at `q` meets no trajectory across the level of `q`.** Let `q` be
 a rest point that is the point of a recorded broken trajectory from `p` to `r`, on levels dense
 between `f r` and `f p`, on its own level. If the point of the broken trajectory on a level `a`
-lies on a trajectory from `q₁` to `q₂ ≠ q₁`, then `f q` is not strictly between `f q₂` and
+lies on a trajectory from `q₁` to `q₂`, then `f q` is not strictly between `f q₂` and
 `f q₁`. -/
 theorem apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq
     (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
     {q q₁ q₂ : M} (hqfix : ∀ t, φ t q = q)
-    (hwq : φ.brokenTrajectoryLevelPoint f p r c w (f q) = q) (hne : q₁ ≠ q₂)
+    (hwq : φ.brokenTrajectoryLevelPoint f p r c w (f q) = q)
     (hm : φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet q₁ ∩ φ.stableSet q₂) :
     f q ∉ Ioo (f q₂) (f q₁) := by
   intro hq
   have hs := (brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem hf hstrict hdense
-    hw hne hm hq).1
+    hw hm hq).1
   rw [hwq] at hs
-  exact hne (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hqfix hs)
+  exact ne_of_apply_ne f (hq.1.trans hq.2).ne'
+    (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hqfix hs)
 
 /-- **Above a rest point at which it breaks, a broken trajectory runs into that point.** Let `q`
 be a rest point that is the point of a recorded broken trajectory from `p` to `r`, on levels
@@ -758,7 +761,7 @@ theorem brokenTrajectoryLevelPoint_mem_stableSet_of_eq
     hne hm
   rw [hfa] at hlt
   have hle : f q ≤ f q₂ := not_lt.1 fun h ↦
-    apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq hf hstrict hdense hw hqfix hwq hne hm
+    apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq hf hstrict hdense hw hqfix hwq hm
       ⟨h, hqa.trans hlt.2⟩
   have h₂ : f q₂ = f q := by_contra fun h ↦ hnone q₂ hq₂ hL₂ ⟨hle.lt_of_ne' h, hlt.1.le⟩
   rw [← hL₂, h₂, hwq] at hm
@@ -787,7 +790,7 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_of_eq {b : ℝ}
     hne hm
   rw [hfb] at hlt
   have hle : f q₁ ≤ f q := not_lt.1 fun h ↦
-    apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq hf hstrict hdense hw hqfix hwq hne hm
+    apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq hf hstrict hdense hw hqfix hwq hm
       ⟨hlt.1.trans hbq, h⟩
   have h₁ : f q₁ = f q := by_contra fun h ↦ hnone q₁ hq₁ hL₁ ⟨hlt.2.le, hle.lt_of_ne h⟩
   rw [← hL₁, h₁, hwq] at hm
@@ -795,16 +798,17 @@ theorem brokenTrajectoryLevelPoint_mem_unstableSet_of_eq {b : ℝ}
 
 /-- **Records with the same point on a trajectory agree along it.** Two records of broken
 trajectories from `p` to `r`, on levels dense between `f r` and `f p`, with the same point on the
-level `a`, where that point lies on a trajectory from `q₁` to `q₂ ≠ q₁`, have the same points on
-every level between `f q₂` and `f q₁`. -/
+level `a`, where that point lies on a trajectory from `q₁` to `q₂`, have the same points on
+every level strictly between `f q₂` and `f q₁`. -/
 theorem brokenTrajectoryLevelPoint_eq_of_eq {w' : ι → M}
     (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
     (hw' : w' ∈ φ.brokenTrajectoryRecords f p r c)
     (heq : φ.brokenTrajectoryLevelPoint f p r c w a = φ.brokenTrajectoryLevelPoint f p r c w' a)
-    {q₁ q₂ : M} (hq : q₁ ≠ q₂)
+    {q₁ q₂ : M}
     (hm : φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet q₁ ∩ φ.stableSet q₂) {b : ℝ}
     (hb : b ∈ Ioo (f q₂) (f q₁)) :
     φ.brokenTrajectoryLevelPoint f p r c w b = φ.brokenTrajectoryLevelPoint f p r c w' b := by
+  have hq : q₁ ≠ q₂ := ne_of_apply_ne f (hb.1.trans hb.2).ne'
   have hmove : ∃ s, φ s (φ.brokenTrajectoryLevelPoint f p r c w a) ≠
       φ.brokenTrajectoryLevelPoint f p r c w a :=
     exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hm hq
@@ -1295,7 +1299,7 @@ theorem eventually_eq_of_forall_brokenTrajectoryLevelPoint_eq {B : Set ℝ}
     brokenTrajectoryLevelPoint_eq hf hstrict hdense hx0 hxk hxc hxne hz hrec (Or.inl ⟨l, rfl⟩)
   obtain ⟨b, hbB, hb⟩ := hB _ _ (hxc _) (hxc _) (hpass _ (hxc _) (hx _))
     (hpass _ (hxc _) (hx _)) (hci.1.trans hci.2)
-  exact brokenTrajectoryLevelPoint_eq_of_eq hf hstrict hdense hw hw' (heq b hbB) (hxne j)
+  exact brokenTrajectoryLevelPoint_eq_of_eq hf hstrict hdense hw hw' (heq b hbB)
     (brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet hf hstrict hdense hx0 hxk hxc hxne
       hz hrec hb).1 hci
 

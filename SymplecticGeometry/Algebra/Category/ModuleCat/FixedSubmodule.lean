@@ -29,7 +29,9 @@ the fixed submodules `LinearMap.fixedSubmodule` of the maps `(φ i).app c`. By n
   `CategoryTheory.Functor.fixedSubfunctorLift`: a natural transformation to `G` that every `φ i`
   fixes factors through it.
 * `CategoryTheory.Functor.fixedSubfunctorIso`: a natural isomorphism `G ≅ G'` that intertwines
-  two families of endomorphisms restricts to their subfunctors of fixed elements.
+  two families of endomorphisms restricts to their subfunctors of fixed elements, and
+  `CategoryTheory.Functor.fixedSubfunctorIsoConj`: so does any natural isomorphism
+  `α : G ≅ G'` for a family `φ` and its conjugate family `α.inv ≫ φ i ≫ α.hom`.
 -/
 
 public section
@@ -145,6 +147,31 @@ theorem fixedSubfunctorIso_inv_comp_fixedSubfunctorι {G' : C ⥤ ModuleCat.{v} 
     (fixedSubfunctorIso α hα).inv ≫ G.fixedSubfunctorι φ = G'.fixedSubfunctorι φ' ≫ α.inv := by
   ext c x
   simp
+
+/-- A natural isomorphism `α : G ≅ G'` restricts to a natural isomorphism from the elements of
+`G` fixed by every `φ i` to the elements of `G'` fixed by every `φ' i`, when each `φ' i` is the
+conjugate `α.inv ≫ φ i ≫ α.hom`. -/
+def fixedSubfunctorIsoConj {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')} (α : G ≅ G')
+    (hφ' : ∀ i, φ' i = α.inv ≫ φ i ≫ α.hom) : G.fixedSubfunctor φ ≅ G'.fixedSubfunctor φ' :=
+  fixedSubfunctorIso α fun i ↦ by simp [hφ']
+
+theorem fixedSubfunctorIsoConj_def {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')} (α : G ≅ G')
+    (hφ' : ∀ i, φ' i = α.inv ≫ φ i ≫ α.hom) :
+    fixedSubfunctorIsoConj α hφ' = fixedSubfunctorIso α fun i ↦ by simp [hφ'] :=
+  (rfl)
+
+@[simp]
+theorem coe_fixedSubfunctorIsoConj_hom_app_apply {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')}
+    (α : G ≅ G') (hφ' : ∀ i, φ' i = α.inv ≫ φ i ≫ α.hom) {c : C} (x : (G.fixedSubfunctor φ).obj c) :
+    (((fixedSubfunctorIsoConj α hφ').hom.app c).hom x).val = α.hom.app c x.val := by
+  rw [fixedSubfunctorIsoConj_def, coe_fixedSubfunctorIso_hom_app_apply]
+
+@[simp]
+theorem coe_fixedSubfunctorIsoConj_inv_app_apply {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')}
+    (α : G ≅ G') (hφ' : ∀ i, φ' i = α.inv ≫ φ i ≫ α.hom) {c : C}
+    (x : (G'.fixedSubfunctor φ').obj c) :
+    (((fixedSubfunctorIsoConj α hφ').inv.app c).hom x).val = α.inv.app c x.val := by
+  rw [fixedSubfunctorIsoConj_def, coe_fixedSubfunctorIso_inv_app_apply]
 
 end CategoryTheory.Functor
 
