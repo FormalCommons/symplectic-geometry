@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelLimits
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelPointTrees
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelStable
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentLevel
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryEnergyLimit
 import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
