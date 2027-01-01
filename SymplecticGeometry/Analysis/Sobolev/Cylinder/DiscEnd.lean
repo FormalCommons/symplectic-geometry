@@ -9,6 +9,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
+public import TauCeti.MeasureTheory.Function.MemLpLoc
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -49,8 +50,8 @@ each other in the same way.
   `SymplecticGeometry.aestronglyMeasurable_comp_neckExp`,
   `SymplecticGeometry.aestronglyMeasurable_exp_smul_comp_neckExp`,
   `SymplecticGeometry.aestronglyMeasurable_smul_fderiv_comp_neckExp`: the regularity on the end
-  of maps continuous on the closed disc, and of the weighted derivatives of `ξ` for `u` that is
-  `C¹` on a neighbourhood of the closed disc, that the bounds below use.
+  of maps continuous on the closed disc, and of the weighted derivatives of `ξ` for `u` with an
+  almost everywhere strongly measurable derivative field along the end, that the bounds below use.
 * `SymplecticGeometry.eLpNorm_smul_fderiv_comp_neckExp_le`: the weighted `Lʳ` norm of the
   derivative of `ξ` in any direction, in particular of `∂s ξ` and of `∂t ξ`, on the end is
   bounded by the `Lʳ` norm of `fderiv ℝ u` on the disc.
@@ -75,9 +76,11 @@ each other in the same way.
 * `SymplecticGeometry.eLpNorm_smul_apply_comp_neckExp_le`,
   `SymplecticGeometry.eLpNorm_smul_fderiv_comp_neckExp_le_of_hasFDerivAt`,
   `SymplecticGeometry.eLpNorm_le_smul_fderiv_comp_neckExp_of_hasFDerivAt`,
+  `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasFDerivAt`,
   `SymplecticGeometry.eLpNorm_add_eLpNorm_le_anchoredEndENorm_of_hasFDerivAt`: the derivative
-  comparisons and the second bound for a field `G` that is the derivative of `u` at almost every
-  point of the image of the end, in place of `fderiv ℝ u`.
+  comparisons and the two bounds for a field `G` that is the derivative of `u` at almost every
+  point of the image of the end, in place of `fderiv ℝ u`, the first bound assuming the Hardy
+  bound on the end.
 * `SymplecticGeometry.ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn`,
   `SymplecticGeometry.eLpNorm_exp_mul_smul_comp_neckExp_sub_le_of_hasWeakFDerivOn`,
   `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`,
@@ -327,27 +330,6 @@ section Bounds
 
 variable {u : ℂ → F} {U : Set ℂ}
 
-/-- For `u` that is `C¹` on a neighbourhood of the closed disc of radius `ρ₀`, the derivatives
-of `u ∘ neckExp ρ₀` times a continuous weight of `s` are almost everywhere strongly measurable
-on the end. -/
-theorem aestronglyMeasurable_smul_fderiv_comp_neckExp (hρ₀ : 0 < ρ₀) (hU : IsOpen U)
-    (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) {c : ℝ → ℝ} (hc : Continuous c)
-    (v : ℝ × ℝ) :
-    AEStronglyMeasurable (fun q ↦ c q.1 • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q v)
-      cylinderEndMeasure := by
-  rw [cylinderEndMeasure_def]
-  refine ContinuousOn.aestronglyMeasurable ?_ (measurableSet_Ici.prod measurableSet_Icc)
-  refine ContinuousOn.congr (f := fun q ↦ c q.1 • fderiv ℝ u (Complex.neckExp ρ₀ q)
-      (-Complex.neckExp ρ₀ q * (v.1 + 2 * π * v.2 * Complex.I))) ?_ fun q hq ↦ ?_
-  · exact (hc.comp continuous_fst).continuousOn.smul
-      ((continuousOn_comp_neckExp hρ₀.le ((hu.continuousOn_fderiv_of_isOpen hU le_rfl).mono
-        hsub)).clm_apply (by fun_prop : Continuous fun q : ℝ × ℝ ↦
-          -Complex.neckExp ρ₀ q * (v.1 + 2 * π * v.2 * Complex.I)).continuousOn)
-  · have hq' := hsub (Complex.neckExp_mem_closedBall hρ₀.le hq.1)
-    simp only
-    rw [Complex.fderiv_comp_neckExp_apply
-      ((hu.contDiffAt (hU.mem_nhds hq')).differentiableAt one_ne_zero)]
-
 /-- For `u` that is `C¹` on a neighbourhood of the closed disc of radius `ρ₀ ≥ 0`, at every point
 `z = neckExp ρ₀ q` of the end, in particular almost everywhere there, `u` has derivative
 `fderiv ℝ u z`. -/
@@ -385,6 +367,22 @@ theorem fderiv_comp_neckExp_apply_ae_eq {G : ℂ → ℂ →L[ℝ] F}
         (-Complex.neckExp ρ₀ q * (v.1 + 2 * π * v.2 * Complex.I)) := by
   filter_upwards [huG] with q hq
   rw [Complex.fderiv_comp_neckExp_apply hq.differentiableAt, hq.fderiv]
+
+/-- If `u` has derivative `G z` at almost every point `z = neckExp ρ₀ q` of the end, for a field
+`G` that is almost everywhere strongly measurable on the closed disc of radius `ρ₀ > 0`, then the
+derivatives of `u ∘ neckExp ρ₀` times a continuous weight of `s` are almost everywhere strongly
+measurable on the end. -/
+theorem aestronglyMeasurable_smul_fderiv_comp_neckExp (hρ₀ : 0 < ρ₀) {G : ℂ → ℂ →L[ℝ] F}
+    (hG : AEStronglyMeasurable G (volume.restrict (closedBall 0 ρ₀)))
+    (huG : ∀ᵐ q ∂cylinderEndMeasure,
+      HasFDerivAt u (G (Complex.neckExp ρ₀ q)) (Complex.neckExp ρ₀ q))
+    {c : ℝ → ℝ} (hc : Continuous c) (v : ℝ × ℝ) :
+    AEStronglyMeasurable (fun q ↦ c q.1 • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q v)
+      cylinderEndMeasure := by
+  refine (aestronglyMeasurable_smul_apply_comp_neckExp hρ₀ hG hc
+    ((v.1 : ℂ) + 2 * π * v.2 * Complex.I)).congr ?_
+  filter_upwards [fderiv_comp_neckExp_apply_ae_eq huG v] with q hq
+  rw [hq]
 
 /-- **The weighted pull-back of a derivative field is bounded by its norm on the disc.** Let
 `0 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, `w ∈ ℂ`, and `G` a field of real-linear maps `ℂ → F` that
@@ -477,12 +475,6 @@ theorem eLpNorm_le_smul_fderiv_comp_neckExp_of_hasFDerivAt (hρ₀ : 0 < ρ₀) 
   have hG' := hG.comp_quasiMeasurePreserving (quasiMeasurePreserving_neckExp hρ₀)
   have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
   have hc : Continuous fun s ↦ Real.exp ((1 - 2 / p.toReal) * s) := by fun_prop
-  have hmeas (v : ℝ × ℝ) : AEStronglyMeasurable (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
-      fderiv ℝ (u ∘ Complex.neckExp ρ₀) q v) cylinderEndMeasure := by
-    refine (aestronglyMeasurable_smul_apply_comp_neckExp hρ₀ hG hc
-      ((v.1 : ℂ) + 2 * π * v.2 * Complex.I)).congr ?_
-    filter_upwards [fderiv_comp_neckExp_apply_ae_eq huG v] with q hq
-    rw [hq]
   -- Move the norm on the disc to the end, bound the weighted `‖G‖` there pointwise by the sum of
   -- the weighted `‖∂s ξ‖` and `‖∂t ξ‖`, and split the norm of that sum.
   rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp hG hG']
@@ -512,7 +504,8 @@ theorem eLpNorm_le_smul_fderiv_comp_neckExp_of_hasFDerivAt (hρ₀ : 0 < ρ₀) 
           ring
   · gcongr
     refine (eLpNorm_add_le hp1).trans_eq ?_
-    rw [eLpNorm_norm _ (hmeas (1, 0)), eLpNorm_norm _ (hmeas (0, 1))]
+    rw [eLpNorm_norm _ (aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀ hG huG hc (1, 0)),
+      eLpNorm_norm _ (aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀ hG huG hc (0, 1))]
 
 /-- **The derivative on the disc is bounded by the weighted derivatives on the end.** Let
 `1 ≤ r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be `C¹` on a neighbourhood of the closed disc of
@@ -591,10 +584,15 @@ private theorem one_sub_two_div_toReal_pos (hp2 : 2 < p) (hp : p ≠ ∞) : 0 < 
   rw [sub_pos, div_lt_one (by linarith)]
   exact hp2'
 
-/-- The bound of the anchored end norm by the norms on the disc, for a map `u` with derivative
-`G z` at almost every point `z = neckExp ρ₀ q` of the end, that satisfies the Hardy bound on the
-end. -/
-private theorem anchoredEndENorm_comp_neckExp_le_of_hasFDerivAt (hρ₀ : 0 < ρ₀) (hp2 : 2 < p)
+/-- **The anchored end norm is bounded by the norms on the disc, for a derivative field.** Let
+`2 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `G` a field of real-linear maps `ℂ → F` that is almost
+everywhere strongly measurable on the closed disc of radius `ρ₀` about `0`, such that `u` has
+derivative `G z` at almost every point `z = neckExp ρ₀ q` of the end. If `ξ = u ∘ neckExp ρ₀`
+satisfies the Hardy bound on the end, that is, the `Lʳ` norm there of `e^{δ s} (ξ - u 0)` is at
+most `δ⁻¹` times that of `e^{δ s} ∂s ξ`, then the anchored end norm of `ξ` with anchor value
+`u 0` is at most `‖u 0‖` plus `(δ⁻¹ + 1 + 2π) ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `G` on
+the disc. -/
+theorem anchoredEndENorm_comp_neckExp_le_of_hasFDerivAt (hρ₀ : 0 < ρ₀) (hp2 : 2 < p)
     (hp : p ≠ ∞) {G : ℂ → ℂ →L[ℝ] F}
     (hG : AEStronglyMeasurable G (volume.restrict (closedBall 0 ρ₀)))
     (huG : ∀ᵐ q ∂cylinderEndMeasure,
@@ -758,19 +756,19 @@ theorem eLpNorm_add_eLpNorm_fderiv_le_anchoredEndENorm (hρ₀ : 0 < ρ₀) (hp1
     (ae_hasFDerivAt_fderiv_neckExp_of_contDiffOn hρ₀.le hU hsub hu)
 
 /-- **Sobolev maps on a disc are differentiable almost everywhere along the end.** Let `2 < r`,
-`ρ₀ > 0`, and `u` be continuous on the closed disc of radius `ρ₀` about `0`, with a weak derivative
-`D` on the open disc that lies in `Lʳ` there. Then `u` has derivative `D z` at almost every point
+`ρ₀ > 0`, and `u` be continuous on the open disc of radius `ρ₀` about `0`, with a weak derivative
+`D` there that lies locally in `Lʳ`. Then `u` has derivative `D z` at almost every point
 `z = neckExp ρ₀ q` of the end. -/
 theorem ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn (hρ₀ : 0 < ρ₀) (hp2 : 2 < p)
-    {D : ℂ → ℂ →L[ℝ] F} (hu : ContinuousOn u (closedBall 0 ρ₀))
+    {D : ℂ → ℂ →L[ℝ] F} (hu : ContinuousOn u (ball 0 ρ₀))
     (hD : TauCeti.HasWeakFDerivOn volume ⟨ball 0 ρ₀, isOpen_ball⟩ u D)
-    (hDp : MemLp D p (volume.restrict (ball 0 ρ₀))) :
+    (hDp : TauCeti.MemLpLoc p (ball 0 ρ₀) D volume) :
     ∀ᵐ q ∂cylinderEndMeasure,
       HasFDerivAt u (D (Complex.neckExp ρ₀ q)) (Complex.neckExp ρ₀ q) := by
   refine (quasiMeasurePreserving_neckExp hρ₀).ae (p := fun z ↦ HasFDerivAt u (D z) z) ?_
   rw [Measure.restrict_closedBall_eq_restrict_ball]
   exact hD.ae_hasFDerivAt (p := p) (by rw [Complex.finrank_real_complex]; exact_mod_cast hp2)
-    hDp.memLpLoc (hu.mono ball_subset_closedBall)
+    hDp hu
 
 /-- **Hardy bound on the end for Sobolev maps on a disc.** Let `2 < r < ∞`, `δ = 1 - 2 / r`,
 `ρ₀ > 0`, and `u` be continuous on the closed disc of radius `ρ₀` about `0`, with a weak derivative
@@ -794,7 +792,8 @@ theorem eLpNorm_exp_mul_smul_comp_neckExp_sub_le_of_hasWeakFDerivOn (hρ₀ : 0 
   have hDm : AEStronglyMeasurable D (volume.restrict (closedBall 0 ρ₀)) := by
     rw [Measure.restrict_closedBall_eq_restrict_ball]
     exact hDp.aestronglyMeasurable
-  have huD := ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 hu hD hDp
+  have huD := ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 (hu.mono ball_subset_closedBall) hD
+    hDp.memLpLoc
   have hc : Continuous fun s ↦ Real.exp ((1 - 2 / p.toReal) * s) := by fun_prop
   set c : ℂ := (((1, 0) : ℝ × ℝ).1 : ℂ) + 2 * π * (((1, 0) : ℝ × ℝ).2 : ℂ) * Complex.I
   set A := ρ₀ * ‖c‖ / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹
@@ -872,7 +871,8 @@ theorem anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn (hρ₀ : 0 < ρ₀)
         eLpNorm D p (volume.restrict (closedBall 0 ρ₀)) :=
   anchoredEndENorm_comp_neckExp_le_of_hasFDerivAt hρ₀ hp2 hp
     (by rw [Measure.restrict_closedBall_eq_restrict_ball]; exact hDp.aestronglyMeasurable)
-    (ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 hu hD hDp)
+    (ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 (hu.mono ball_subset_closedBall) hD
+      hDp.memLpLoc)
     (eLpNorm_exp_mul_smul_comp_neckExp_sub_le_of_hasWeakFDerivOn hρ₀ hp2 hp hu hD hDp)
 
 /-- **The `W^{1,r}` norm on the disc is bounded by the anchored end norm, for Sobolev maps.** Let
@@ -890,7 +890,8 @@ theorem eLpNorm_add_eLpNorm_le_anchoredEndENorm_of_hasWeakFDerivOn (hρ₀ : 0 <
         anchoredEndENorm p (1 - 2 / p.toReal) (u 0) (u ∘ Complex.neckExp ρ₀) :=
   eLpNorm_add_eLpNorm_le_anchoredEndENorm_of_hasFDerivAt hρ₀ (one_le_two.trans hp2.le) hp hu
     (by rw [Measure.restrict_closedBall_eq_restrict_ball]; exact hDp.aestronglyMeasurable)
-    (ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 hu hD hDp)
+    (ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 (hu.mono ball_subset_closedBall) hD
+      hDp.memLpLoc)
 
 end Anchored
 
