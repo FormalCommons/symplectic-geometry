@@ -1,0 +1,168 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
+
+/-!
+# The change of frame at a sphere side of a node, at the gluing parameter `0`
+
+Let `x` be a thickened trajectory, with bundle atlases `𝒜 a` on its spheres, and let `e` be a
+branch of `x.domain` whose source is a sphere `a`. On the sphere `a`, the weighted realization
+`x.sobolevL` reads a Sobolev section in two ways: in a chart `i` of `𝒜 a`, through the
+trivialization `(𝒜 a).triv i`, and as a vector of `E`, through the identification
+`pullbackFiberEquivModel (f a)` of the fibre with the model space
+(`ThickenedTrajectory.sobolevEvalL`). At a node, the norms of the glued domain read values in a
+frame `Ψ : GluedCurve _ → F ≃L[ℝ] E` of the glued domain, one for both sides of the node.
+
+This file defines, at the gluing parameter `0`, the change of frame
+`GluingParam.nodeFrameChange` from the first reading to the last one: at the point of centred
+coordinate `w` of `e` (`StableCurve.TreeCurve.centeredPoint`), it is the inverse of the
+trivialization of the chart `i` there, followed by `pullbackFiberEquivModel (f a)` there, followed
+by the inverse of `Ψ` at the image of the point in the glued domain under
+`TrajectoryDomain.glueIncl`, as `GluingParam.neckSide` maps that point. Where the point lies in the
+domain of the chart, the value of `sobolevEvalL` read in `Ψ` is the change of frame applied to the
+reading of the section in the chart, at the chart point
+(`GluingParam.symm_sobolevEvalL_centeredPoint`). When the flag point of `e` is `∞`, the chart
+`i` is one whose domain contains the points near `∞`; nothing here depends on that.
+
+Following [Pardon2016], §C.6, values at a node are read in one frame for both of its sides; this
+file gives the change from the charts of the sphere side to that frame. Its smoothness in `w` needs
+a hypothesis on `Ψ` and is not proved here.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nodeFrameChange`: the change of frame
+  from the chart `i` of `𝒜 a` to the frame `Ψ`, at the point of centred coordinate `w` of `e`.
+
+## Main results
+
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.symm_sobolevEvalL_centeredPoint`: the
+  value of `sobolevEvalL` read in `Ψ` is the change of frame applied to the reading in the chart.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.6.
+-/
+
+public noncomputable section
+
+open Set TauCeti NodalGluing
+open scoped ENNReal Manifold TauCeti.ComplexManifold VectorBundle.ComplexToReal
+
+namespace SymplecticGeometry
+
+namespace Floer
+
+namespace ThickenedTrajectory
+
+variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+  [I.Boundaryless] [CompactSpace M] [T2Space M] {hω : ω.IsSymplectic}
+  {R : ReferenceLoops I ω} {c : ZerothHomotopy C(AddCircle (1 : ℝ), M)}
+  {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
+  {q : LoopCappedOrbit R (σ.vertexH (Fin.last n)) c}
+  {β : CylinderClass (periodicSolutionLoop q.solution) (periodicSolutionLoop p.solution)}
+  {h} {𝔰 : Stratum (trajectoryTriple hω σ p q h)}
+  {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+  {x : ThickenedTrajectory σ p q β h 𝔰 A}
+
+open scoped ContDiff
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [Fact (Module.finrank ℝ E = 2 * Module.finrank ℂ G)]
+  {f : ∀ _ : {a : x.domain.V // a ∉ range x.domain.cylinders}, C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯}
+  (𝒜 : ∀ a, FiniteBundleAtlas ℂ (OnePoint ℂ) G
+    ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+      (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
+        (f a)).Fiber)
+
+namespace GluingParam
+
+variable (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
+    (0 : x.GluingParam).deformDomain.centeredCoord (0 : x.GluingParam).deformDomain.specialVector
+    ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
+      (0 : x.GluingParam).nodeParam) r)
+  (Ψ : GluedCurve ((0 : x.GluingParam).glueDomain hr).data → F ≃L[ℝ] E)
+  (e : x.domain.Flag × Bool)
+  (he : (flagPoint (0 : x.GluingParam).deformDomain.data e).1 ∉ range x.domain.cylinders)
+  (i : Fin (𝒜 ⟨_, he⟩).n)
+
+/-- **The change of frame at a sphere side of a node**, at the gluing parameter `0`. Let `e` be a
+branch whose source `a` is a sphere (`he`), `i` a chart of the bundle atlas `𝒜 a`, and `Ψ` a frame
+of the glued domain. At the point `p` of centred coordinate `w` of `e`
+(`StableCurve.TreeCurve.centeredPoint`), with image `z` in the glued domain under
+`TrajectoryDomain.glueIncl`, it is the map `G → F` that sends a vector of the chart `i` to the
+vector of the fibre at `p` that the inverse of the trivialization `(𝒜 a).triv i` gives, read in `E`
+by `pullbackFiberEquivModel (f a)`, and then in `F` by the inverse of `Ψ z`. -/
+def nodeFrameChange (w : ℂ) : G →L[ℝ] F :=
+  ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+    ((σ.J ((x.flowLine (x.domain.attachedIndex (flagPoint
+      (0 : x.GluingParam).deformDomain.data e).1)).curve (OnePoint.cylinderCoord
+        (x.domain.attachmentPoint (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)
+          ).pullbackFiberEquivModel (f ⟨_, he⟩)
+            ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 : _ →L[ℝ] E) ∘L
+      ((𝒜 ⟨_, he⟩).triv i).symmL ℝ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2
+
+theorem nodeFrameChange_def (w : ℂ) :
+    nodeFrameChange 𝒜 hr Ψ e he i w =
+      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+        ((σ.J ((x.flowLine (x.domain.attachedIndex (flagPoint
+          (0 : x.GluingParam).deformDomain.data e).1)).curve (OnePoint.cylinderCoord
+            (x.domain.attachmentPoint (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)
+              ).pullbackFiberEquivModel (f ⟨_, he⟩)
+                ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 : _ →L[ℝ] E) ∘L
+          ((𝒜 ⟨_, he⟩).triv i).symmL ℝ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 :=
+  (rfl)
+
+variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)]
+  [Fact (2 < r)]
+
+/-- **The value at a sphere side of a node, read in the frame of the node.** Let `p` be the point
+of centred coordinate `w` of a branch `e` whose source `a` is a sphere, and `z` its image in the
+glued domain of the gluing parameter `0`. If `p` lies in the domain of the chart `i` of `𝒜 a`, then
+for every element `u` of the product of the weighted spaces, the value `sobolevEvalL Φ 𝒜 κ r p u`
+read in the frame `Ψ z` is the change of frame `nodeFrameChange` at `w` applied to the reading of
+the continuous representative of the sphere component `u.2.1 a` in the chart `i`, at the chart
+point of `p`. -/
+theorem symm_sobolevEvalL_centeredPoint (u : SobolevProduct F 𝒜 r) {w : ℂ}
+    (hw : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
+    (Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm
+        (sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) =
+      nodeFrameChange 𝒜 hr Ψ e he i w ((𝒜 ⟨_, he⟩).coord i
+        (SobolevSection.toSection (u.2.1 ⟨_, he⟩))
+        ((𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) := by
+  -- The point of centred coordinate `w` lies on the component of the flag point of `e`.
+  have hp : (0 : x.GluingParam).deformDomain.centeredPoint e w =
+      ⟨(flagPoint (0 : x.GluingParam).deformDomain.data e).1,
+        ((0 : x.GluingParam).deformDomain.centeredPoint e w).2⟩ :=
+    Sigma.ext ((0 : x.GluingParam).deformDomain.fst_centeredPoint e w) HEq.rfl
+  rw [nodeFrameChange_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+    (𝒜 ⟨_, he⟩).symmL_coord_chart ((𝒜 ⟨_, he⟩).dom_subset_chart_source i hw)
+      ((𝒜 ⟨_, he⟩).dom_subset_baseSet i hw),
+    (congrArg (fun z ↦ sobolevEvalL Φ 𝒜 κ r z u) hp).trans
+      (sobolevEvalL_of_notMem_range Φ 𝒜 κ r
+        (z := ⟨_, ((0 : x.GluingParam).deformDomain.centeredPoint e w).2⟩) he u),
+    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe]
+
+end GluingParam
+
+end ThickenedTrajectory
+
+end Floer
+
+end SymplecticGeometry
+
+end
