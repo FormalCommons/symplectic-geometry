@@ -95,6 +95,8 @@ and Tau Ceti does not expose them to statements.
   isomorphism of cores.
 * `TauCeti.ImplicitAtlas.Core.relabelReflIso`, `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`:
   relabelling a core along the identity and along a composite, up to isomorphism.
+* `TauCeti.ImplicitAtlas.Core.relabelCongrIso`: relabellings of a core along equal embeddings
+  are isomorphic.
 * `TauCeti.ImplicitAtlasWithBoundary.relabel`: the relabelling of an implicit atlas with boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.restrict`: the subatlas on a set of indices.
 * `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`: the boundary atlas of the
@@ -495,6 +497,27 @@ theorem relabelRelabelIso_obstructionEquiv (α : A'') :
 theorem relabelRelabelIso_thickeningHomeomorph (I : Finset A'') :
     (𝒜.relabelRelabelIso f g hf hg).thickeningHomeomorph I = Homeomorph.cast T (map_map g f I) :=
   (rfl)
+
+variable {f} in
+/-- **Relabellings of cores along equal embeddings** are isomorphic: for `f = f'`, the
+isomorphism is the identity once `f'` is replaced by `f`, and its thickening homeomorphisms are
+the identifications `X_(I.map f) ≃ₜ X_(I.map f')` of `Homeomorph.cast`
+(`relabelCongrIso_thickeningHomeomorph`). -/
+noncomputable def relabelCongrIso {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) :
+    (𝒜.relabel f hf).Iso (𝒜.relabel f' hf') := by
+  subst h
+  exact Iso.refl _
+
+variable {f} in
+@[simp]
+theorem relabelCongrIso_thickeningHomeomorph {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) (I : Finset A') :
+    (𝒜.relabelCongrIso hf h hf').thickeningHomeomorph I =
+      Homeomorph.cast T (congrArg (I.map ·) h) := by
+  subst h
+  rw [Homeomorph.cast_refl (X := T)]
+  exact Iso.refl_thickeningHomeomorph _ I
 
 end RelabelIso
 
