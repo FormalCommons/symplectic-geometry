@@ -11,15 +11,80 @@ import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Footprint
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceSupportCompact
 
 /-!
-# Draft
+# The invariant twisted `H⁰` of the relative cone of the slice as the virtual orientation sheaf
+
+Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on `X`, `k` a commutative
+ring, `I ⊆ J ⊆ B` finite sets of indices, `W = V_I ⊓ V_J`, `Y_IJ = regLocusSlice hIJ` with its
+boundary `∂Y_IJ` (the range of the slice of the boundary atlas), `o_I = k ⊗ o(E_I)` and
+`a = d + dim E_I`, a natural number. K-presheaves on `X` are restricted to `W` by
+`TopCat.KPresheaf.pullback` along the inclusion `W → X`, and `L_K ⊆ Y_IJ` is the support
+`deformationSliceZeroSupportHom hIJ hJB K` of the slice at the image of a compact `K ⊆ W`.
+
+This file identifies, naturally in `K`, the `Γ_J`-invariants
+`(H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨)^(Γ_J)`, the limit of
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedRelativeConeHomology`, with the sections
+over `K` of the restriction to `W` of the virtual orientation sheaf `virtualOrientationSheaf 𝒜 k`.
+It is the absolute counterpart of
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomologyVirtualRelBoundaryIso`
+(`PartialComplex/SliceHomologyOrientation.lean`), and is built in the same way. For `a > 0` the
+isomorphism composes:
+
+* the twist `CategoryTheory.Functor.limTensorDualIsoFixedSubfunctor`, which writes the invariants
+  of `M ⊗ o_I^∨` as the elements of `Hom(o_I, M)` fixed by every `ψ ↦ a_g ∘ ψ ∘ τ(g⁻¹)`;
+* the equality of the K-presheaf `K ↦ Hom(o_I, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k))` with the
+  pushforward along the footprint `φ` of the twisted pullback along
+  `c = regZeroSetOverlapSliceMap` of `relativeConeHomologyZeroKSheaf` of `Y_IJ`, read in
+  `EuclideanHalfSpace (a - 1 + 1)`: here `c(φ⁻¹ K) = L_K`
+  (`coe_map_properPreimage_regZeroSetOverlapFootprint`), the boundary of `Y_IJ` as a manifold is
+  `∂Y_IJ` (`boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion`) and
+  `regLocusDim I = a`. Under it the two actions of `Γ_J` agree
+  (`regZeroSetOverlapSliceRelativeConeKAction_app_comp`);
+* the inverse of `regZeroSetOverlapSliceRelativeConeInvariantKIso`.
+
+For `a = 0` it is
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedRelativeConeHomologyZeroLimIso`
+(`PartialComplex/DimZeroConeSliceOrientation.lean`), and the two cases are put together by cases
+on `a`.
+
+The comparison of the actions needs to move the value of a map of relative cones at a compact set
+between support maps on different spaces. The first section proves, for relative cones in
+general, that the component of `SymplecticGeometry.relativeConeKPresheafOfMap` at a compact set
+depends only on the supports there, as `SymplecticGeometry.relativeConeKPresheafOf_obj_eq_of_eq`
+does for the values, and that a restriction of the cone is such a component for the identity.
+
+## Main definitions and results
+
+* `SymplecticGeometry.relativeConeKPresheafOfMap_app_eq_of_eq`,
+  `SymplecticGeometry.relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app` and
+  `SymplecticGeometry.relativeConeKPresheafOfMap_app_eq_comp_pushforwardIsoOfHomeomorph`: the
+  components of maps of relative cones, read at other support maps.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceRelativeConeHomology_ihom_eq` and
+  `TauCeti.ImplicitAtlasWithBoundary.whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone`: the
+  K-presheaf `K ↦ Hom(o_I, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k))` as a pushforward, compatibly with
+  the actions of `Γ_J`.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedRelativeConeHomologyLimIso`: the
+  isomorphism of K-presheaves on `W` for `a > 0`, with
+  `regLocusSliceTwistedRelativeConeHomologyLimIso_hom_app_apply` on sections.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso`:
+  the isomorphism for every natural `a = d + dim E_I`, with its descriptions on sections
+  `regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_hom_app_apply` (for `a > 0`)
+  and `regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso_zero_hom_app_apply`
+  (for `a = 0`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Section 4.3 (the
+  local computation of the partial virtual complexes) and Lemma A.6.4 (the relative cone), as
+  context.
 -/
 
 public section
 
 noncomputable section
 
-open CategoryTheory MonoidalCategory MonoidalClosed Limits Opposite TopCat TopologicalSpace HomologicalComplex
-  SymplecticGeometry
+open CategoryTheory MonoidalCategory MonoidalClosed Limits Opposite TopCat TopologicalSpace
+  HomologicalComplex SymplecticGeometry
 open scoped TensorProduct Manifold
 
 universe w
@@ -35,7 +100,9 @@ variable {M M' : Type w} [TopologicalSpace M] [TopologicalSpace M'] (g : C(M, M'
   {Z : Compacts Y →o Set M} {Z' : Compacts Y →o Set M'} (hZ : ∀ K, g ⁻¹' Z' K ⊆ Z K) (p : ℤ)
   {A : Type*} [Category A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 
-theorem CochainComplex.mappingCone.map_congr {C : Type*} [Category C] [Preadditive C]
+/-- The map of mapping cones `CochainComplex.mappingCone.map` along equal morphisms, read through
+`eqToHom` of the equal cones. -/
+theorem _root_.CochainComplex.mappingCone.map_congr {C : Type*} [Category C] [Preadditive C]
     [HasBinaryBiproducts C] {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} {φ₁ φ₁' : K₁ ⟶ L₁}
     {φ₂ φ₂' : K₂ ⟶ L₂} {a a' : K₁ ⟶ K₂} {b b' : L₁ ⟶ L₂} (h₁ : φ₁ = φ₁') (h₂ : φ₂ = φ₂')
     (ha : a = a') (hb : b = b') (comm : φ₁ ≫ b = a ≫ φ₂) :
@@ -46,7 +113,12 @@ theorem CochainComplex.mappingCone.map_congr {C : Type*} [Category C] [Preadditi
   subst h₁ h₂ ha hb
   simp
 
-theorem relativeConeKPresheafOfMap_app_eq_of_eq {Y₂ : TopCat.{w}} {Z₂ : Compacts Y₂ →o Set M} {Z₂' : Compacts Y₂ →o Set M'}
+/-- The component at a compact set of the map of relative cones induced by `g` depends only on the
+supports there: for support maps `Z, Z'` on `Y` and `Z₂, Z₂'` on `Y₂` and compact sets with
+`Z K = Z₂ K₂` and `Z' K = Z₂' K₂`, the components at `K` and at `K₂` agree, read through the
+equalities `relativeConeKPresheafOf_obj_eq_of_eq` of the cones. -/
+theorem relativeConeKPresheafOfMap_app_eq_of_eq {Y₂ : TopCat.{w}} {Z₂ : Compacts Y₂ →o Set M}
+    {Z₂' : Compacts Y₂ →o Set M'}
     (hZ₂ : ∀ K, g ⁻¹' Z₂' K ⊆ Z₂ K) {K : (Compacts Y)ᵒᵖ} {K₂ : (Compacts Y₂)ᵒᵖ}
     (h : Z K.unop = Z₂ K₂.unop) (h' : Z' K.unop = Z₂' K₂.unop) :
     (relativeConeKPresheafOfMap g hN hZ p R).app K =
@@ -62,11 +134,13 @@ theorem relativeConeKPresheafOfMap_app_eq_of_eq {Y₂ : TopCat.{w}} {Z₂ : Comp
       (localChainKPresheafMap_app ..)]
   have key : ∀ (T₁ T₂ : Set N) (S₁ S₂ : Set M) (T₁' T₂' : Set N') (S₁' S₂' : Set M'),
       T₁ = T₂ → S₁ = S₂ → T₁' = T₂' → S₁' = S₂' →
-      ∀ (i₁ : ContinuousMap.subtypeVal N ⁻¹' S₁ ⊆ T₁) (i₂ : ContinuousMap.subtypeVal N ⁻¹' S₂ ⊆ T₂)
+      ∀ (i₁ : ContinuousMap.subtypeVal N ⁻¹' S₁ ⊆ T₁)
+        (i₂ : ContinuousMap.subtypeVal N ⁻¹' S₂ ⊆ T₂)
         (i₁' : ContinuousMap.subtypeVal N' ⁻¹' S₁' ⊆ T₁')
         (i₂' : ContinuousMap.subtypeVal N' ⁻¹' S₂' ⊆ T₂')
         (j₁ : g.restrictMapsTo hN ⁻¹' T₁' ⊆ T₁) (j₂ : g.restrictMapsTo hN ⁻¹' T₂' ⊆ T₂)
-        (l₁ : g ⁻¹' S₁' ⊆ S₁) (l₂ : g ⁻¹' S₂' ⊆ S₂) w₁ w₂ (X₀ X₁ X₂ X₃ : CochainComplex A ℤ) e₀ e₀' e₁ e₂ e₃ e₄,
+        (l₁ : g ⁻¹' S₁' ⊆ S₁) (l₂ : g ⁻¹' S₂' ⊆ S₂) w₁ w₂ (X₀ X₁ X₂ X₃ : CochainComplex A ℤ)
+        e₀ e₀' e₁ e₂ e₃ e₄,
       eqToHom (X := X₀) e₀ ≫
       CochainComplex.mappingCone.map
           (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i₁)
@@ -82,7 +156,8 @@ theorem relativeConeKPresheafOfMap_app_eq_of_eq {Y₂ : TopCat.{w}} {Z₂ : Comp
             (ComplexShape.embeddingUpIntLE p))
           (extendMap (localChainMap R (g.restrictMapsTo hN) j₂) _)
           (extendMap (localChainMap R g l₂) _) w₂ ≫ eqToHom e₃) ≫ eqToHom (X := X₃) e₄ := by
-    rintro T₁ _ S₁ _ T₁' _ S₁' _ rfl rfl rfl rfl i₁ i₂ i₁' i₂' j₁ j₂ l₁ l₂ w₁ w₂ X₀ X₁ X₂ X₃ e₀ e₀' e₁ e₂ e₃ e₄
+    rintro T₁ _ S₁ _ T₁' _ S₁' _ rfl rfl rfl rfl i₁ i₂ i₁' i₂' j₁ j₂ l₁ l₂ w₁ w₂ X₀ X₁ X₂ X₃
+      e₀ e₀' e₁ e₂ e₃ e₄
     subst e₀ e₀'
     simp
   exact key (relativeConeSupportOf N Z K.unop) (relativeConeSupportOf N Z₂ K₂.unop) _ _
@@ -91,7 +166,12 @@ theorem relativeConeKPresheafOfMap_app_eq_of_eq {Y₂ : TopCat.{w}} {Z₂ : Comp
     h (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h']) h' _ _ _ _ _ _ _ _
     _ _ _ _ _ _ _ _ _ _ _ _
 
-theorem relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app {Y₂ : TopCat.{w}} {Z₂ Z₂' : Compacts Y₂ →o Set M}
+/-- A restriction of a relative cone is a component of the map of relative cones induced by the
+identity: for `K ⟶ L` and support maps `Z₂, Z₂'` on `Y₂` with `Z K = Z₂ K₂` and
+`Z L = Z₂' K₂`, the restriction from `K` to `L` is the component at `K₂` of the map from the cone
+along `Z₂` to the cone along `Z₂'`, read through `relativeConeKPresheafOf_obj_eq_of_eq`. -/
+theorem relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app {Y₂ : TopCat.{w}}
+    {Z₂ Z₂' : Compacts Y₂ →o Set M}
     (hN : MapsTo (ContinuousMap.id M) N N)
     (hZ₂ : ∀ K, ContinuousMap.id M ⁻¹' Z₂' K ⊆ Z₂ K) {K L : (Compacts Y)ᵒᵖ} (f : K ⟶ L)
     {K₂ : (Compacts Y₂)ᵒᵖ}
@@ -109,7 +189,8 @@ theorem relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app {Y₂ :
       (localChainKPresheafMap_app ..)]
   have key : ∀ (T₁ T₂ : Set N) (S₁ S₂ : Set M) (T₁' T₂' : Set N) (S₁' S₂' : Set M),
       T₁ = T₂ → S₁ = S₂ → T₁' = T₂' → S₁' = S₂' →
-      ∀ (i₁ : ContinuousMap.subtypeVal N ⁻¹' S₁ ⊆ T₁) (i₂ : ContinuousMap.subtypeVal N ⁻¹' S₂ ⊆ T₂)
+      ∀ (i₁ : ContinuousMap.subtypeVal N ⁻¹' S₁ ⊆ T₁)
+        (i₂ : ContinuousMap.subtypeVal N ⁻¹' S₂ ⊆ T₂)
         (i₁' : ContinuousMap.subtypeVal N ⁻¹' S₁' ⊆ T₁')
         (i₂' : ContinuousMap.subtypeVal N ⁻¹' S₂' ⊆ T₂')
         (j₁ : T₁' ⊆ T₁) (j₂ : (ContinuousMap.id M).restrictMapsTo hN ⁻¹' T₂' ⊆ T₂)
@@ -140,8 +221,14 @@ theorem relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app {Y₂ :
     h (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h']) h' _ _ _ _ _ _ _ _
     _ _ _ _ _ _ _ _ _ _ _ _
 
-
-theorem relativeConeKPresheafOfMap_app_eq_comp_pushforwardIsoOfHomeomorph [T2Space M] (φ : M ≃ₜ M) (hN : MapsTo φ N N) (hN' : MapsTo φ.symm N N) {C : Compacts M}
+/-- For a self-homeomorphism `φ` of `M` that keeps `N`, a compact `C ⊆ M` with `φ⁻¹(C) ⊆ C`, and
+a support map `Z₂` on `Y₂` with `φ⁻¹(Z₂ K) ⊆ Z₂ K` for all `K` and `Z₂ K₂ = C`, the component at
+`K₂` of the map of relative cones along `Z₂` induced by `φ` is the restriction of the cone of
+`(M, N)` from `C` to `φ⁻¹(C)`, followed by the component at `C` of
+`relativeConeKPresheafOfPushforwardIsoOfHomeomorph`, read through
+`relativeConeKPresheafOf_obj_eq_of_eq`. -/
+theorem relativeConeKPresheafOfMap_app_eq_comp_pushforwardIsoOfHomeomorph [T2Space M]
+    (φ : M ≃ₜ M) (hN : MapsTo φ N N) (hN' : MapsTo φ.symm N N) {C : Compacts M}
     (hC : φ ⁻¹' (C : Set M) ⊆ C) {Y₂ : TopCat.{w}} {Z₂ : Compacts Y₂ →o Set M}
     (hZ₂ : ∀ K, φ ⁻¹' Z₂ K ⊆ Z₂ K) {K₂ : (Compacts Y₂)ᵒᵖ} (hK₂ : Z₂ K₂.unop = C) :
     (relativeConeKPresheafOfMap φ.toContinuousMap hN hZ₂ p R).app K₂ =
@@ -176,8 +263,8 @@ theorem relativeConeKPresheafOfMap_app_eq_comp_pushforwardIsoOfHomeomorph [T2Spa
     simp
   refine Eq.trans ?_ (key _ _ _ _ _ _).symm
   rw [← NatTrans.comp_app]
-  exact (congr_app (relativeConeKPresheafOfMap_comp (ContinuousMap.id M) (Set.mapsTo_id N) (Z' := Z₃) hZ₂ p R
-    φ.toContinuousMap hN (fun _ ↦ subset_rfl)) K₂).symm
+  exact (congr_app (relativeConeKPresheafOfMap_comp (ContinuousMap.id M) (Set.mapsTo_id N)
+    (Z' := Z₃) hZ₂ p R φ.toContinuousMap hN (fun _ ↦ subset_rfl)) K₂).symm
 
 end ConeMap
 
@@ -197,6 +284,26 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
 
 variable {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
 
+/-- In positive dimension, `a = d + dim E_I` is `(regLocusDim I - 1) + 1`, the dimension in which
+the slice is read as a manifold with boundary. -/
+private theorem natCast_eq_regLocusDim_sub_one_add_one {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    (a : ℤ) = ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) := by
+  have h0 := halfSpaceFunctionalOrZero_ne_zero_iff.1 hf
+  rw [𝒜.regLocusDim_eq_of_natCast_eq ha] at h0 ⊢
+  omega
+
+/-- **The twisted `H⁰` of the relative cone of the slice as a pushforward.** For
+`a = d + dim E_I` and `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the K-presheaf
+`K ↦ Hom(o_I, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k))` on the compact sets `K ⊆ W = V_I ⊓ V_J`, the
+pullback to `W` of `regLocusSliceRelativeConeHomology` followed by `Hom(o_I, -)`, is the pushforward
+along the footprint `φ = regZeroSetOverlapFootprint hIJ` of the twisted pullback along
+`c = regZeroSetOverlapSliceMap hIJ` of `relativeConeHomologyZeroKSheaf` of `Y_IJ`, read in
+`EuclideanHalfSpace (regLocusDim I - 1 + 1)`: both are `H⁰` of the relative cone of `Y_IJ` along
+its boundary (`boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion`), in degree
+`a = regLocusDim I`, along `L_K = c(φ⁻¹ K)` (`coe_map_properPreimage_regZeroSetOverlapFootprint`),
+twisted by `o_I`. -/
 theorem regLocusSliceRelativeConeHomology_ihom_eq {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
@@ -223,10 +330,7 @@ theorem regLocusSliceRelativeConeHomology_ihom_eq {a : ℕ}
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice hIJ)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice hIJ)
-  have hn : (a : ℤ) = ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) := by
-    have h0 := halfSpaceFunctionalOrZero_ne_zero_iff.1 hf
-    rw [𝒜.regLocusDim_eq_of_natCast_eq ha] at h0 ⊢
-    omega
+  have hn := 𝒜.natCast_eq_regLocusDim_sub_one_add_one ha hf
   have h1 : (KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
         Opens (TopCat.of X)).subtypeVal)).obj (𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a) ⋙
           (evaluation _ _).obj (SingleObj.star _) ⋙ 𝕆ₑ[k, E] I =
@@ -287,7 +391,12 @@ theorem regLocusSliceRelativeConeHomology_ihom_eq {a : ℕ}
     _ _ (𝒜.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion hIJ hf).symm
     _ _ hn
 
-theorem relativeConeKPresheafOfMap_regLocusSlice_app_eq {a : ℕ}
+/-- At a compact `K ⊆ W`, the map of relative cones along `L_K` induced by the action of
+`g ∈ Γ_J` on `Y_IJ` is the restriction of the cone of `Y_IJ` along its boundary from
+`C = c(φ⁻¹ K)` to `g⁻¹(C)`, followed by the component at `C` of
+`relativeConeKPresheafOfPushforwardIsoOfHomeomorph` for `g`, read through any equalities of the
+cones. -/
+private theorem relativeConeKPresheafOfMap_regLocusSlice_app_eq {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) (g : (α : J) → Γ α)
     (K : Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)))))
@@ -329,10 +438,7 @@ theorem relativeConeKPresheafOfMap_regLocusSlice_app_eq {a : ℕ}
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice hIJ)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice hIJ)
-  have hn : (a : ℤ) = ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) := by
-    have h0 := halfSpaceFunctionalOrZero_ne_zero_iff.1 hf
-    rw [𝒜.regLocusDim_eq_of_natCast_eq ha] at h0 ⊢
-    omega
+  have hn := 𝒜.natCast_eq_regLocusDim_sub_one_add_one ha hf
   have key₀ : ∀ (g₁ g₂ : C(𝒜.regLocusSlice hIJ, 𝒜.regLocusSlice hIJ)) (_ : g₁ = g₂)
       (N₁ N₂ : Set (𝒜.regLocusSlice hIJ)) (_ : N₁ = N₂) (p₁ p₂ : ℤ) (_ : p₁ = p₂)
       (Z : Compacts (TopCat.of X) →o Set (𝒜.regLocusSlice hIJ))
@@ -350,9 +456,13 @@ theorem relativeConeKPresheafOfMap_regLocusSlice_app_eq {a : ℕ}
     _ _ ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
       (𝒜.regLocusSlice hIJ) (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g).mapsTo_boundary
         (𝓡∂ (𝒜.regLocusDim I - 1 + 1))) _
-    (by rw [restrictAction_def]; exact 𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB g)
-    _ (e := by rw [𝒜.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion hIJ hf, hn])
-    (e' := by rw [𝒜.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion hIJ hf, hn])).trans ?_
+    (by
+      rw [restrictAction_def]
+      exact 𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB g)
+    _ (e := by rw [𝒜.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion hIJ hf,
+      hn])
+    (e' := by rw [𝒜.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion hIJ hf,
+      hn])).trans ?_
   let Z₁ : Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
       Opens (TopCat.of X)))) →o Set (𝒜.regLocusSlice hIJ) :=
     (Compacts.coeOrderHom _).comp
@@ -368,7 +478,9 @@ theorem relativeConeKPresheafOfMap_regLocusSlice_app_eq {a : ℕ}
     ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
       (𝒜.regLocusSlice hIJ) (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g).mapsTo_boundary
         (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))
-    (by rw [restrictAction_def]; exact 𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB g)
+    (by
+      rw [restrictAction_def]
+      exact 𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB g)
     ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) (ModuleCat.of k k) (Z₂ := Z₁) (Z₂' := Z₁)
     (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset hIJ g)
     (K := op (K.map Subtype.val continuous_subtypeVal)) (K₂ := op K) hL hL
@@ -396,6 +508,10 @@ theorem relativeConeKPresheafOfMap_regLocusSlice_app_eq {a : ℕ}
     simp
   exact key _ _ _ _ _ _ _ _ _ _
 
+/-- Under `regLocusSliceRelativeConeHomology_ihom_eq`, the action `ψ ↦ a_g ∘ ψ ∘ τ(g⁻¹)` of
+`g ∈ Γ_J` on `Hom(o_I, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k))`, where `a_g` is induced by the action
+of `g` on `Y_IJ` and `τ` is the action on `o_I` through `Γ_J → Γ_I`, is
+`regZeroSetOverlapSliceRelativeConeKAction` of `g`. -/
 theorem whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) (g : (α : J) → Γ α) :
@@ -427,10 +543,7 @@ theorem whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone {a : ℕ}
   rw [NatTrans.comp_app, NatTrans.comp_app, eqToHom_app, Functor.whiskerLeft_app,
     ModuleCat.ihomConjAction_app]
   rw [hK]
-  have hn : (a : ℤ) = ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) := by
-    have h0 := halfSpaceFunctionalOrZero_ne_zero_iff.1 hf
-    rw [𝒜.regLocusDim_eq_of_natCast_eq ha] at h0 ⊢
-    omega
+  have hn := 𝒜.natCast_eq_regLocusDim_sub_one_add_one ha hf
   have E1 : (relativeConeKPresheafOf (ModuleCat.of k k)
       (Set.range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
       (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).obj
@@ -497,7 +610,8 @@ theorem whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone {a : ℕ}
       Functor.map_comp, Functor.map_comp, Functor.map_comp]
     have key : ∀ (F : HomologicalComplex (ModuleCat.{w} k) (ComplexShape.up ℤ) ⥤ ModuleCat.{w} k)
         {X₀ P R Q X₁ : HomologicalComplex (ModuleCat.{w} k) (ComplexShape.up ℤ)}
-        {Y₀ Y₁ : ModuleCat.{w} k} (r : P ⟶ R) (t : R ⟶ Q) (x : X₀ = P) (y : Q = X₁) (a : F.obj X₀ = Y₀)
+        {Y₀ Y₁ : ModuleCat.{w} k} (r : P ⟶ R) (t : R ⟶ Q)
+        (x : X₀ = P) (y : Q = X₁) (a : F.obj X₀ = Y₀)
         (b : Y₀ = F.obj P) (c : F.obj Q = Y₁) (d : Y₁ = F.obj X₁),
         F.map (eqToHom x) ≫ F.map r ≫ F.map t ≫ F.map (eqToHom y) =
           eqToHom a ≫ (eqToHom b ≫ F.map r ≫ F.map t ≫ eqToHom c) ≫ eqToHom d := by
