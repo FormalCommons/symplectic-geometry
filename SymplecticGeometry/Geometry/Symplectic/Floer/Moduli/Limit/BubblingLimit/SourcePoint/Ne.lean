@@ -32,9 +32,8 @@ eventually distinct on the level `i`
 
 ## Main results
 
-* `ChainLimit.tendsto_sourceRescale_center_add_smul` and
-  `ChainLimit.tendsto_sourceRescale_inr_root_center_add_smul`: the rescaled points of a constant
-  level tend to `z` at a source other than the neck above the root, and to `wQ` in that neck.
+* `ChainLimit.tendsto_sourceRescale_inr_root_center_add_smul`: in the neck above the root, the
+  rescaled points of a constant level tend to `wQ`.
 * `ChainLimit.eventually_sourcePoint_ne_sourcePoint_of_eventually_ne`: at one source, the points of
   two sequences of the plane with one limit that are eventually distinct are eventually distinct.
 * `ChainLimit.eventually_sourcePoint_center_add_smul_ne` and
@@ -57,7 +56,10 @@ eventually distinct on the level `i`
 
 For a constant level `x` of `Q`, these results apply to `q ν = cQ x ν + εQ x ν • w ν`, which tends
 to `wQ`; in the neck above the root its rescalings tend to `wQ`, which need not be `z`, so the
-results on one level then ask that `wQ = z`.
+results on one level then ask that `wQ = z`. At a source `Sum.inl j` and for a constant sequence
+`q ν = w`, the points at the source are the points `ChainLimit.treePoint h i z j w ν`
+(`ChainLimit.sourcePoint_inl`), so these results also tell the points of the trees apart from
+those of other trees, of the levels, and of other levels.
 
 ## References
 
@@ -90,31 +92,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 variable (h : B.ChainLimit e E₀ y hL c)
 
 /-! ### Where the rescaled points go -/
-
-/-- **The rescaled points of a constant level at a source tend to the bubbling point.** Let `Q`
-be a tree of rescaled differences along `id`, with centres `cQ` and scales `εQ`, let `x` be a
-constant level of `Q`, and let `w ν → w'`. At a source `s` of the tree `h.T i z` other than the
-neck above the root, the rescalings `(h.T i z).sourceRescale s ν (cQ x ν + εQ x ν • w ν)` tend to
-the bubbling point `z`. -/
-theorem tendsto_sourceRescale_center_add_smul (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
-    {x : Q.ι} (hx : x ∉ range eQ) (hw : Tendsto w atTop (𝓝 w')) {i : Fin (B.k + 1)} {z : h.Z i}
-    {s : (h.T i z).ι ⊕ (h.T i z).ι} (hs : s ≠ .inr (h.T i z).root) :
-    Tendsto (fun ν ↦ (h.T i z).sourceRescale s ν (cQ x ν + εQ x ν • w ν)) atTop (𝓝 z.val) :=
-  (h.T i z).tendsto_sourceRescale_of_isConvergentRoot_of_tendsto hs
-    (hQ.tendsto_center_add_smul hx hw)
-
-/-- **The rescaled points of a constant level in the neck above the root tend to the limit point
-of the tree.** Let `Q` be a tree of rescaled differences along `id` of points that tend to `wQ`,
-with centres `cQ` and scales `εQ`, let `x` be a constant level of `Q`, and let `w ν → w'`. In the
-neck above the root of the tree `h.T i z`, the rescalings of the points `cQ x ν + εQ x ν • w ν`
-are these points, and tend to `wQ`. -/
-theorem tendsto_sourceRescale_inr_root_center_add_smul (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
-    {x : Q.ι} (hx : x ∉ range eQ) (hw : Tendsto w atTop (𝓝 w')) (i : Fin (B.k + 1))
-    (z : h.Z i) :
-    Tendsto (fun ν ↦ (h.T i z).sourceRescale (.inr (h.T i z).root) ν (cQ x ν + εQ x ν • w ν))
-      atTop (𝓝 wQ) := by
-  simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root, id_eq] using
-    hQ.tendsto_center_add_smul hx hw
 
 /-- **The rescaled points of a convergent sequence at a source tend to the bubbling point.** Let
 `q ν → q₀` in the plane, and let `s` be a source of the tree `h.T i z` that is the neck above the
