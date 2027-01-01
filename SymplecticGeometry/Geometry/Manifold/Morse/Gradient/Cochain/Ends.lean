@@ -76,6 +76,29 @@ sign of `εᵤ εᵥ`. The coordinate it gives at `w₀` has a local minimum the
 local maximum when `0 < εᵤ εᵥ`. The steps are those of the private
 `exists_coordinate_of_mem_morseBrokenTrajectorySet` of the same Tau Ceti file.
 
+## Orienting the space
+
+`IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace` orients the space of
+broken trajectories by coordinates, given a level `a` above and a level `b` below every critical
+value strictly between the ends. The orienting coordinates of the level slice on the level `a`
+(`IsMorseSmaleGradient.exists_isOrientingCoordinates`, `Orientation/Coordinates.lean`) are read
+on the unbroken points through `π` by Tau Ceti's
+`TauCeti.exists_extend_pullback_orientingCoordinates`;
+`π` is continuous, the unbroken points are those it sends into the slice, they form an open set,
+and `π` is injective on them (`Morse/Gradient/BrokenTrajectory/`). Every other point is broken
+exactly once (`IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton`), and
+there `IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace` gives a coordinate,
+with the signs `εᵤ`, `εᵥ` of the two pieces taken to be their Weber signs through
+`IsMorseSmaleGradient.weberSign_eq_one_iff` and `IsMorseSmaleGradient.weberSign_eq_neg_one_iff`.
+`TauCeti.exists_isOrientingCoordinates_of_forall_notMem_of_eq`
+(`Geometry/Manifold/Boundary/EndpointCoordinate.lean`) assembles the two kinds of coordinates and
+keeps the pulled-back ones at the unbroken points. So the coordinate at a broken point has a local
+minimum when the product of the Weber signs of its pieces is `-1` and a local maximum when it is
+`1`. The steps are those of Tau Ceti's
+`IsMorseSmale.exists_isOrientingCoordinates_closure_morseTrajectoryPairs`, in the namespace
+`TauCeti.IsAdaptedPseudoGradient` and the file
+`TauCeti/Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`.
+
 ## References
 
 * [J. Weber, *The Morse–Witten complex via dynamical systems*][Weber2006], Proposition 4.4.
@@ -552,10 +575,10 @@ private theorem IsMorseSmaleGradient.exists_units_forall_orientation_eq_and_webe
 /-- **Orienting coordinates on a one-dimensional space of broken trajectories.** Let the negative
 gradient of a Morse function `f` (of class `C³`) for `g` be Morse–Smale, with the Riemannian
 structure of `g`, let `p` and `q` be critical points with `ind p = ind q + 2`, `o s` an orientation
-of the unstable tangent space at each point `s`, and `c` levels dense between `f q` and `f p`, none
-of those strictly between `f q` and `f p` a critical value. Let `b < a` be levels strictly between
-`f q` and `f p` with every critical value strictly between `f q` and `f p` strictly between `b`
-and `a`, and write `π w` for the point of `w` on the level `a`.
+of the unstable tangent space at each point `s`, and `c` levels dense between `f q` and `f p`,
+where no level of `c` in `(f q, f p)` is a critical value. Let `b < a` be levels in `(f q, f p)`
+such that each critical value in `(f q, f p)` lies in `(b, a)`, and write `π w` for the point of
+`w` on the level `a`.
 
 Then the space `Y` of broken trajectories from `p` to `q` has orienting coordinates `φ`
 (`TauCeti.IsOrientingCoordinates`) such that:
