@@ -226,10 +226,10 @@ complex tangencies `{v | v none = 0}`:
   coordinates `some j`;
 - `differentiableOn_hyperplaneTransversalityMap` and
   `norm_hyperplaneTransversalityMap_le`: $F$ is holomorphic where `f` is,
-  and bounded by a constant times the $C^1$ bound of `f`, with Cauchy's
-  estimate (Mathlib's `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`
-  on complex lines) for $\partial_jf$ on a smaller ball;
-- `max_norm_le_norm_sub_hyperplaneTransversalityMap`: for
+  and at a point bounded by a constant times a bound of `f` on a ball about
+  it, with Tau Ceti's Cauchy estimate
+  `TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le` for $\partial_jf$;
+- `norm_sub_hyperplaneTransversalityMap_le`: for
   $f_w=f+w_{\mathrm{none}}+\sum_jw_jz_j$, the quantity
   $\max(|f_w(z)|,\|(\partial_jf_w(z))_j\|)$ is at least $|w-F(z)|$ divided by
   a constant of `Fintype.card τ` and the radius;
