@@ -11,7 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinate
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 
 /-!
-# Smoothness of the map on the moved domain off the neck discs and on their circles
+# Smoothness of the map on the moved domain, and of the preglued map
 
 Let `x` be a thickened trajectory and `g` a gluing parameter with a small motion `hy`. This file
 shows that the map `GluingParam.movedDomainMap hF hy r` on the normalization of the moved domain
@@ -50,6 +50,15 @@ read through the inverse of the domain motion near `w`:
   point (`GluingParam.mk_domainMotion_symm_centeredPoint_deformDomain`,
   `GluingParam.movedNeckMap_breakNode_eq_normalizationMap`).
 
+Putting these together with the smoothness in the open neck discs of `Gluing/Pregluing.lean`
+(`GluingParam.contMDiffAt_movedDomainMap_centeredPoint_breakNode`,
+`GluingParam.contMDiffAt_movedDomainMap_centeredPoint_bubble`), the map is smooth at every point
+off the necks whose class lies in the punctured moved domain, for small parameters and radii.
+The preglued map `ThickenedTrajectory.pregluedMap` is the punctured lift of this map, so it is
+smooth on each cylinder and each sphere of the glued domain
+(`TrajectoryDomain.contMDiff_gluePuncturedLift_cylinderPoint`,
+`TrajectoryDomain.contMDiff_gluePuncturedLift_spherePoint`).
+
 ## Main results
 
 In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
@@ -67,6 +76,13 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
   the neck map is `x.u` read through the inverse of the domain motion.
 * `contMDiffAt_movedDomainMap_centeredPoint_breakNode_of_norm_eq`: the map is smooth on the circle
   bounding the neck disc of a glued break.
+* `contMDiffOn_movedDomainMap`: the map is smooth on the points off the necks whose class lies in
+  the punctured moved domain.
+
+In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
+
+* `contMDiff_pregluedMap_cylinderPoint`, `contMDiff_pregluedMap_spherePoint`: the preglued map
+  is smooth on the cylinders and on the spheres of the glued domain.
 
 ## References
 
@@ -405,7 +421,151 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_breakNode_of_norm_eq
   rw [g.deformDomain.fst_centeredPoint] at h ⊢
   exact h
 
+/-- **The map on the moved domain is smooth off the necks.** Let the radii `r` fit the necks of
+the moved domain. Suppose that at each break `j` with `g.breakParam j ≠ 0`, of neck length
+`R = g.breakNeckLength j`, chart data `x.breakChart hF j` of heights `a₁`, `a₂` and radius
+`ρ = r (x.domain.breakNode j)`, the neck map is smooth on the neck `a₁ - R < s < a₂ + R` (as for
+small break parameter, `BreakChart.eventually_contMDiffOn_neckMap`), `1 + |log ρ| / (2π) < R`,
+`a₁ < -log ρ / (2π)`, `log ρ / (2π) < a₂` and `ρ < x.motionRadius`; and that at each bubble node
+`f` with `τ = g.nodeParam f ≠ 0`, `‖τ‖ < r f ^ 2 / 4` and `r f < 4 x.bubbleNeckRadius f`. Then
+`GluingParam.movedDomainMap hF hy r` is smooth on the points off the necks whose class lies in the
+punctured moved domain.
+
+Such a point lies in no closed neck disc
+(`GluingParam.contMDiffAt_movedDomainMap_of_forall_ne`, with
+`GluingParam.mk_domainMotion_symm_mem_punctured`), or at a centred coordinate `w` of a branch of
+a glued break or of a bubble node with nonzero parameter, inside the open neck disc
+(`GluingParam.contMDiffAt_movedDomainMap_centeredPoint_breakNode`,
+`GluingParam.contMDiffAt_movedDomainMap_centeredPoint_bubble`) or on its circle
+(`GluingParam.contMDiffAt_movedDomainMap_centeredPoint_breakNode_of_norm_eq`,
+`GluingParam.contMDiffAt_movedDomainMap_centeredPoint_bubble_of_norm_eq`). -/
+theorem contMDiffOn_movedDomainMap
+    (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hR : ∀ j, g.breakParam j ≠ 0 → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
+      ((x.breakChart hF j).neckMap (g.breakNeckLength j))
+      (Ioo ((x.breakChart hF j).a₁ - g.breakNeckLength j)
+        ((x.breakChart hF j).a₂ + g.breakNeckLength j) ×ˢ univ))
+    (hRρ : ∀ j, g.breakParam j ≠ 0 →
+      1 + |Real.log (r (x.domain.breakNode j))| / (2 * π) < g.breakNeckLength j)
+    (ha₁ : ∀ j, g.breakParam j ≠ 0 →
+      (x.breakChart hF j).a₁ < -(Real.log (r (x.domain.breakNode j)) / (2 * π)))
+    (ha₂ : ∀ j, g.breakParam j ≠ 0 →
+      Real.log (r (x.domain.breakNode j)) / (2 * π) < (x.breakChart hF j).a₂)
+    (hρ : ∀ j, g.breakParam j ≠ 0 → r (x.domain.breakNode j) < x.motionRadius)
+    (hτ : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}, g.nodeParam f.val ≠ 0 →
+      ‖g.nodeParam f.val‖ < r f.val ^ 2 / 4)
+    (hrf : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}, g.nodeParam f.val ≠ 0 →
+      r f.val < 4 * x.bubbleNeckRadius f) :
+    ContMDiffOn 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (movedDomainMap hF hy r)
+      (g.deformDomain.offNecks g.deformDomain.centeredCoord
+        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r ∩
+        Quotient.mk _ ⁻¹' (g.deformDomain.punctured : Set (GluedCurve g.deformDomain.data))) := by
+  rintro p ⟨hp, hpD⟩
+  refine ContMDiffAt.contMDiffWithinAt ?_
+  by_cases hn : ∃ (e : x.domain.Flag × Bool) (w : ℂ),
+      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 ∧ ‖w‖ ≤ r e.1 ∧
+        g.deformDomain.centeredPoint e w = p
+  swap
+  · -- Off the closed neck discs.
+    exact contMDiffAt_movedDomainMap_of_forall_ne hF hy (fun e w he hw h ↦ hn ⟨e, w, he, hw, h⟩)
+      (mk_domainMotion_symm_mem_punctured hy hpD)
+  obtain ⟨⟨f, b⟩, w, he, hw, rfl⟩ := hn
+  by_cases hf : f ∈ range x.domain.breakNode
+  · -- At a glued break.
+    obtain ⟨j, rfl⟩ := hf
+    have hj : g.breakParam j ≠ 0 := by
+      rw [glueParam_deformDomain] at he
+      exact (TrajectoryDomain.glueParam_breakNode_eq_zero_iff (t := g.nodeParam)
+        (ha := g.breakParam_nonneg j)).not.1 he
+    rcases hw.lt_or_eq with hw | hw
+    · exact contMDiffAt_movedDomainMap_centeredPoint_breakNode hF hy hr hj (hR j hj)
+        (ha₁ j hj).le (ha₂ j hj).le b hp hw
+    · exact contMDiffAt_movedDomainMap_centeredPoint_breakNode_of_norm_eq hF hy hr hj
+        (hRρ j hj) (ha₁ j hj) (ha₂ j hj) (hρ j hj) b hw
+  · -- At a bubble node.
+    have hf' : g.nodeParam (⟨f, hf⟩ : {f : x.domain.Flag // f ∉ range x.domain.breakNode}).val
+        ≠ 0 := by
+      rwa [← g.glueParam_deformDomain_of_notMem_range hf]
+    rcases hw.lt_or_eq with hw | hw
+    · exact contMDiffAt_movedDomainMap_centeredPoint_bubble hF hy hr (f := ⟨f, hf⟩) hf'
+        (hrf _ hf') b hp hw
+    · exact contMDiffAt_movedDomainMap_centeredPoint_bubble_of_norm_eq hF hy hr (f := ⟨f, hf⟩)
+        hf' (hτ _ hf') (hrf _ hf') b hw
+
 end GluingParam
+
+/-! ### Smoothness of the preglued map on the cylinders and spheres -/
+
+open GluingParam
+
+variable (hF : Module.finrank ℝ F = Module.finrank ℝ E) {g : x.GluingParam}
+  {r : x.domain.Flag → ℝ}
+  (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+    (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+  (hy : g.IsSmallMotion)
+
+/-- **The preglued map is smooth on the cylinders.** Under the hypotheses of
+`GluingParam.contMDiffOn_movedDomainMap` on the break parameters, the node parameters and the
+radii `r`, on each cylinder `i` of the glued domain `g.glueDomain ⟨r, hr⟩` the preglued map
+read at `(g.glueDomain ⟨r, hr⟩).cylinderPoint i (s, t)` is a smooth function of `(s, t)`: the
+map on the moved domain is smooth off the necks and agrees across the plumbing
+(`GluingParam.movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks`), so its punctured lift is smooth
+on the cylinders (`TrajectoryDomain.contMDiff_gluePuncturedLift_cylinderPoint`). -/
+theorem contMDiff_pregluedMap_cylinderPoint
+    (hR : ∀ j, g.breakParam j ≠ 0 → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
+      ((x.breakChart hF j).neckMap (g.breakNeckLength j))
+      (Ioo ((x.breakChart hF j).a₁ - g.breakNeckLength j)
+        ((x.breakChart hF j).a₂ + g.breakNeckLength j) ×ˢ univ))
+    (hRρ : ∀ j, g.breakParam j ≠ 0 →
+      1 + |Real.log (r (x.domain.breakNode j))| / (2 * π) < g.breakNeckLength j)
+    (ha₁ : ∀ j, g.breakParam j ≠ 0 →
+      (x.breakChart hF j).a₁ < -(Real.log (r (x.domain.breakNode j)) / (2 * π)))
+    (ha₂ : ∀ j, g.breakParam j ≠ 0 →
+      Real.log (r (x.domain.breakNode j)) / (2 * π) < (x.breakChart hF j).a₂)
+    (hρ : ∀ j, g.breakParam j ≠ 0 → r (x.domain.breakNode j) < x.motionRadius)
+    (hτ : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}, g.nodeParam f.val ≠ 0 →
+      ‖g.nodeParam f.val‖ < r f.val ^ 2 / 4)
+    (hrf : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}, g.nodeParam f.val ≠ 0 →
+      r f.val < 4 * x.bubbleNeckRadius f)
+    (i : Fin ((g.glueDomain ⟨r, hr⟩).length + 1)) :
+    ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
+      fun z ↦ x.pregluedMap hF g hr hy ((g.glueDomain ⟨r, hr⟩).cylinderPoint i z) := by
+  rw [pregluedMap_def]
+  exact TrajectoryDomain.contMDiff_gluePuncturedLift_cylinderPoint
+    (fun _ hp _ _ hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks hF hy hr hp hq hpq)
+    (contMDiffOn_movedDomainMap hF hy hr hR hRρ ha₁ ha₂ hρ hτ hrf) i
+
+/-- **The preglued map is smooth on the spheres.** Under the hypotheses of
+`GluingParam.contMDiffOn_movedDomainMap` on the break parameters, the node parameters and the
+radii `r`, on each component `v` of the glued domain `g.glueDomain ⟨r, hr⟩` that is not a
+cylinder the preglued map read at `(g.glueDomain ⟨r, hr⟩).spherePoint hv z` is a smooth function
+of `z`: the map on the moved domain is smooth off the necks and agrees across the plumbing
+(`GluingParam.movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks`), so its punctured lift is smooth
+on the spheres (`TrajectoryDomain.contMDiff_gluePuncturedLift_spherePoint`). -/
+theorem contMDiff_pregluedMap_spherePoint
+    (hR : ∀ j, g.breakParam j ≠ 0 → ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞)
+      ((x.breakChart hF j).neckMap (g.breakNeckLength j))
+      (Ioo ((x.breakChart hF j).a₁ - g.breakNeckLength j)
+        ((x.breakChart hF j).a₂ + g.breakNeckLength j) ×ˢ univ))
+    (hRρ : ∀ j, g.breakParam j ≠ 0 →
+      1 + |Real.log (r (x.domain.breakNode j))| / (2 * π) < g.breakNeckLength j)
+    (ha₁ : ∀ j, g.breakParam j ≠ 0 →
+      (x.breakChart hF j).a₁ < -(Real.log (r (x.domain.breakNode j)) / (2 * π)))
+    (ha₂ : ∀ j, g.breakParam j ≠ 0 →
+      Real.log (r (x.domain.breakNode j)) / (2 * π) < (x.breakChart hF j).a₂)
+    (hρ : ∀ j, g.breakParam j ≠ 0 → r (x.domain.breakNode j) < x.motionRadius)
+    (hτ : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}, g.nodeParam f.val ≠ 0 →
+      ‖g.nodeParam f.val‖ < r f.val ^ 2 / 4)
+    (hrf : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}, g.nodeParam f.val ≠ 0 →
+      r f.val < 4 * x.bubbleNeckRadius f)
+    {v : (g.glueDomain ⟨r, hr⟩).V} (hv : v ∉ range (g.glueDomain ⟨r, hr⟩).cylinders) :
+    ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞)
+      fun z ↦ x.pregluedMap hF g hr hy ((g.glueDomain ⟨r, hr⟩).spherePoint hv z) := by
+  rw [pregluedMap_def]
+  exact TrajectoryDomain.contMDiff_gluePuncturedLift_spherePoint
+    (fun _ hp _ _ hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks hF hy hr hp hq hpq)
+    (contMDiffOn_movedDomainMap hF hy hr hR hRρ ha₁ ha₂ hρ hτ hrf) hv
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
