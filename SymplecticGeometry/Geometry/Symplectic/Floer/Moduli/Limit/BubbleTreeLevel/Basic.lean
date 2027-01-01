@@ -84,6 +84,11 @@ level found here leaves that identity unchanged.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.eventually_ne_levelRescale`: points
   placed along the whole sequence are eventually not the rescalings of a point `w` off the bubbling
   points of a level `i'`, unless they are placed at `i'` with limit `w`.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.eq_and_eq_of_tendsto_levelCoord`,
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.not_tendsto_levelCoord_of_tendsto_norm_levelCoord` and
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eq_of_tendsto_norm_levelCoord`: a moving point is seen
+  at one point off the bubbling points of one level at most, falls in no neck if it is seen so,
+  and falls in one neck at most.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_strictMono_level`: along one subsequence, every
   point of the family is seen at a finite point off the bubbling points of some level, or falls in
   the neck above the root, or in the neck between a level and its child at a bubbling point.
@@ -358,11 +363,68 @@ theorem IsLevelOrNeckLimit.eventually_ne_levelRescale (h : S.IsLevelOrNeckLimit 
     exact S.eventually_ne_of_tendsto_levelCoord hε hi hw' (by rintro rfl rfl; exact hne ⟨hi, hv⟩)
       (fun c hc _ e ↦ hq (e ▸ S.mapsTo_w i hc)) fun c hc _ ↦ hZ c hc
   · -- In the neck above the root, the readings at the root tend to `∞`.
-    exact S.eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hr
-      (fun _ hj' ↦ by simp at hj') hw
+    exact S.eventually_ne_of_tendsto_norm_levelCoord_of_tendsto hε hr
+      (fun _ hj' ↦ by simp at hj') hZ hw'
   · -- In the neck above `j`, the readings tend to `∞` at `j` and to `S.w j` at `i`.
-    exact S.eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hj
-      (fun _ hj' ↦ Option.some_injective _ (hij.symm.trans hj') ▸ hi) hw
+    exact S.eventually_ne_of_tendsto_norm_levelCoord_of_tendsto hε hj
+      (fun _ hj' ↦ Option.some_injective _ (hij.symm.trans hj') ▸ hi) hZ hw'
+
+/-- **A moving point is seen at one place of a level at most.** Let the scales `S.ε i n` of
+every level of `S` be eventually nonzero. If the readings of points `Y n` at a level `j` tend to
+`q`, and those at a level `j'` tend to `q'`, where neither `q` nor `q'` is the point at which a
+child of its level is found, then `j = j'` and `q = q'`. -/
+theorem eq_and_eq_of_tendsto_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, S.ε i n ≠ 0) {j j' : S.ι}
+    {q q' : ℝ × ℝ} (hj : Tendsto (fun n ↦ S.levelCoord j n (Y n)) atTop (𝓝 q))
+    (hj' : Tendsto (fun n ↦ S.levelCoord j' n (Y n)) atTop (𝓝 q'))
+    (hq : ∀ c, S.parent c = Option.some j → S.w c ≠ q)
+    (hq' : ∀ c, S.parent c = Option.some j' → S.w c ≠ q') : j = j' ∧ q = q' := by
+  by_contra hne
+  obtain ⟨n, hn⟩ := (S.eventually_ne_of_tendsto_levelCoord hε hj hj' (fun h h' ↦ hne ⟨h, h'⟩)
+    (fun c hc _ ↦ hq c hc) fun c hc _ ↦ hq' c hc).exists
+  exact hn rfl
+
+/-- **A moving point in a neck is seen at no level.** Let the scales `S.ε i n` of every level of
+`S` be eventually nonzero, and let points `Y n` fall in the neck above a level `k`: their
+readings at `k` tend to `∞` in norm, and, if `k` has a parent, their readings there tend to the
+point `S.w k` at which `k` is found. Then their readings at no level `j` tend to a point `q` at
+which no child of `j` is found. -/
+theorem not_tendsto_levelCoord_of_tendsto_norm_levelCoord
+    (hε : ∀ i, ∀ᶠ n in atTop, S.ε i n ≠ 0) {k : S.ι}
+    (hk : Tendsto (fun n ↦ ‖S.levelCoord k n (Y n)‖) atTop atTop)
+    (hp : ∀ i, S.parent k = Option.some i →
+      Tendsto (fun n ↦ S.levelCoord i n (Y n)) atTop (𝓝 (S.w k)))
+    {j : S.ι} {q : ℝ × ℝ} (hq : ∀ c, S.parent c = Option.some j → S.w c ≠ q) :
+    ¬ Tendsto (fun n ↦ S.levelCoord j n (Y n)) atTop (𝓝 q) := fun hj ↦
+  (S.eventually_ne_of_tendsto_norm_levelCoord_of_tendsto hε hk hp hq hj).exists.elim
+    fun _ hn ↦ hn rfl
+
+/-- **A moving point falls in one neck at most.** Let the scales `S.ε i n` of every level of `S`
+be eventually nonzero, and let points `Y n` fall in the neck above a level `k` and in the neck
+above a level `k'`, as in `not_tendsto_levelCoord_of_tendsto_norm_levelCoord`. Then `k = k'`. -/
+theorem eq_of_tendsto_norm_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, S.ε i n ≠ 0) {k k' : S.ι}
+    (hk : Tendsto (fun n ↦ ‖S.levelCoord k n (Y n)‖) atTop atTop)
+    (hp : ∀ i, S.parent k = Option.some i →
+      Tendsto (fun n ↦ S.levelCoord i n (Y n)) atTop (𝓝 (S.w k)))
+    (hk' : Tendsto (fun n ↦ ‖S.levelCoord k' n (Y n)‖) atTop atTop)
+    (hp' : ∀ i, S.parent k' = Option.some i →
+      Tendsto (fun n ↦ S.levelCoord i n (Y n)) atTop (𝓝 (S.w k'))) : k = k' := by
+  -- Readings that tend to `∞` in norm at an ancestor of a level where they converge: absurd.
+  have key {a b i : S.ι} (ha : Tendsto (fun n ↦ ‖S.levelCoord a n (Y n)‖) atTop atTop)
+      (hb : Tendsto (fun n ↦ S.levelCoord i n (Y n)) atTop (𝓝 (S.w b)))
+      (hai : IsAncestor S.parent a i) : False :=
+    (S.eventually_ne_of_tendsto_norm_levelCoord hai (hε a) ha hb).exists.elim fun _ hn ↦ hn rfl
+  by_contra hne
+  rcases hi : S.parent k with _ | i
+  · rcases hi' : S.parent k' with _ | i'
+    · exact hne (((S.parent_eq_none_iff k).1 hi).trans ((S.parent_eq_none_iff k').1 hi').symm)
+    · exact key hk (hp' i' hi') (((S.parent_eq_none_iff k).1 hi) ▸ S.isAncestor_root i')
+  rcases hi' : S.parent k' with _ | i'
+  · exact key hk' (hp i hi) (((S.parent_eq_none_iff k').1 hi') ▸ S.isAncestor_root i)
+  obtain ⟨n, hn⟩ := (S.eventually_ne_of_tendsto_levelCoord hε (hp i hi) (hp' i' hi')
+    (fun h e ↦ hne (S.injOn_w i hi (h ▸ hi') e))
+    (fun c hc hci e ↦ key hk (hp' i' hi') (S.injOn_w i hc hi e ▸ hci))
+    fun c hc hci e ↦ key hk' (hp i hi) (S.injOn_w i' hc hi' e ▸ hci)).exists
+  exact hn rfl
 
 end BubbleTreeLevels
 
