@@ -76,9 +76,8 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_inv_app
       eqToHom (congrArg F.presheaf.stalk (ConcreteCategory.congr_hom w.symm z)) ≫
         (stalkPullbackIso _ f F (ι' z)).hom ≫ (Presheaf.stalkFunctor A (ι' z)).map Φ.hom ≫
           (stalkPullbackIso _ ι' G z).hom := by
-  have h := pullbackCompIsoOfComm_symm_app w F
-  rw [Iso.ext_iff, Iso.app_hom, Iso.symm_hom, Iso.app_hom] at h
-  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, h,
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+    ← pullbackCompIsoOfComm_symm_hom_app,
     stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_hom_app_assoc,
     stalkPullbackIso_hom_naturality]
 

@@ -139,7 +139,8 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
   identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite. Its
   inverse is the identification for the square read the other way
-  (`TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`). Its naturality in the sheaf, with the
+  (`TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`, and on components
+  `TopCat.Sheaf.pullbackCompIsoOfComm_symm_hom_app`). Its naturality in the sheaf, with the
   composite functors unfolded, is `TopCat.Sheaf.pullbackCompIsoOfComm_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfComm_inv_naturality`. On
   sections, it sends the image of a section under the units for `g` and `f` to its image under
@@ -862,6 +863,13 @@ theorem pullbackCompIsoOfComm_symm_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A)
     ← cancel_mono ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).hom.app F),
     reassoc_of% pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq w.symm rfl rfl w F]
   simp
+
+/-- The identification `f'^* g'^* F ≅ f^* g^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the
+square `f' ≫ g' = f ≫ g` is the inverse of the identification for the square
+`f ≫ g = f' ≫ g'`: the component form of `TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`. -/
+theorem pullbackCompIsoOfComm_symm_hom_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) :
+    (pullbackCompIsoOfComm A w.symm).hom.app F = (pullbackCompIsoOfComm A w).inv.app F := by
+  rw [← Iso.app_hom, ← pullbackCompIsoOfComm_symm_app, Iso.app_hom, Iso.symm_hom]
 
 /-- The identification `f^* g^* F ≅ f'^* g'^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm` respects
 a change of the map `g'` along an equality `g' = g''`: followed by `f'^*` of the equality
