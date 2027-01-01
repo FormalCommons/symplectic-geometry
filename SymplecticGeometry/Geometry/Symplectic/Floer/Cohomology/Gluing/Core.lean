@@ -60,8 +60,10 @@ such radii.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.core_deformDomain_zero`: at `g = 0`,
   the core of `v` in the moved domain is its core in `x.domain`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_apply`: the map of a core in
-  the coordinate of its component, in terms of `coreClass` and `coreMoebius`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueIncl_eq_mk`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_apply`: the map of a
+  component, and of its core, into the glued domain, in the coordinate of its class, in terms of
+  `coreClass` and `coreMoebius`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinders_glueDomain_glueCylinderIndex`:
   the cylinder of the glued domain that contains a cylinder of `x.domain` is the class of its
   core (`GluingParam.glueComponentEquiv_cylinderClass`).
@@ -193,14 +195,24 @@ theorem coreIncl_def (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ�
     g.coreIncl hr ρ₀ v z = TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg ⟨v, z⟩ :=
   (rfl)
 
+/-- **The map into the glued domain in the coordinate of a component**: the point `z` of the
+component `v` of the moved domain goes to the class `g.coreClass hr v` of `v` in the glued domain,
+at the point `g.coreMoebius v • z` of its coordinate (`TrajectoryDomain.glueIncl_mk`). -/
+theorem glueIncl_eq_mk (v : x.domain.V) (z : OnePoint ℂ) :
+    TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg ⟨v, z⟩ = Quotient.mk _
+      (⟨g.coreClass hr v, g.coreMoebius v • z⟩ : Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
+  rw [coreClass_def, coreMoebius_def]
+  exact TrajectoryDomain.glueIncl_mk hr g.glueBreakParam_nonneg v z
+
 /-- **The map of a core in the coordinate of its component**: the point `z` of the core of `v`
 goes to the class `g.coreClass hr v` of `v` in the glued domain, at the point
-`g.coreMoebius v • z` of its coordinate (`TrajectoryDomain.glueIncl_mk`). -/
+`g.coreMoebius v • z` of its coordinate (`GluingParam.glueIncl_eq_mk`). -/
 theorem coreIncl_apply (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ₀ v) :
     g.coreIncl hr ρ₀ v z = Quotient.mk _
       (⟨g.coreClass hr v, g.coreMoebius v • (z : OnePoint ℂ)⟩ :
-        Σ _ : (g.glueDomain hr).V, OnePoint ℂ) :=
-  TrajectoryDomain.glueIncl_mk hr g.glueBreakParam_nonneg v z
+        Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
+  rw [coreIncl_def]
+  exact g.glueIncl_eq_mk hr v z
 
 /-- **The map of a core into the glued domain is continuous.** -/
 theorem continuous_coreIncl (ρ₀ : ℝ) (v : x.domain.V) : Continuous (g.coreIncl hr ρ₀ v) :=

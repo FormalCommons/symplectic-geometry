@@ -100,7 +100,7 @@ orientation data, for the stratification `σ.restrictCellLikeStratification s` o
 theorem restrictNormalIso_footprintMap :
     letI := (σ.restrictAtlas s).regLocusChartedSpace J
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
-    ((sheafCompose _ 𝕆[k, E] I J).map
+    ((sheafCompose _ 𝕆[k, E](I, J)).map
           ((Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
               (ofHom (ContinuousMap.subtypeVal
                 ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
@@ -184,7 +184,7 @@ theorem restrictNormalIso_footprintMap :
   conv_rhs => simp only [regLocusSliceInterTwistedOrientationIso_hom, Functor.map_comp,
     Category.assoc]
   open TopCat.Sheaf in conv_rhs => rw [
-    pullbackPushforwardBaseChangeIsoOfIso_inv_app_sheafCompose_assoc 𝕆[k, E] I J
+    pullbackPushforwardBaseChangeIsoOfIso_inv_app_sheafCompose_assoc 𝕆[k, E](I, J)
       (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
       (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
       (f' := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
@@ -259,7 +259,7 @@ theorem restrictNormalIso_footprintMap :
     (f := ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))]
   conv_rhs => simp only [← Functor.map_comp_assoc
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))))]
-  repeat rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc 𝕆[k, E] I J
+  repeat rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc 𝕆[k, E](I, J)
     (f := ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))]
   -- the right side's two pullback identifications moved before its swap too
   conv_rhs => rw [Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))),
@@ -268,7 +268,7 @@ theorem restrictNormalIso_footprintMap :
   -- the moves of `Λ` past `ι^*` and past the pullback to the slice of `s`, as the move past the
   -- pullback to the slice of `t`
   have e := σ.ofHom_regStratumIicSliceInclusionOfLE_comp_regStratumIicSliceInclusion h t.property
-  have key := Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app 𝕆[k, E] I J e
+  have key := Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app 𝕆[k, E](I, J) e
     ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
       (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))
   rw [← Category.assoc, ← Iso.app_hom, ← Iso.eq_comp_inv, Category.assoc] at key
