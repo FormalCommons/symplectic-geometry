@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineRelabel
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
 import TauCeti.Topology.Homeomorph.SetCongr
 
@@ -229,12 +230,11 @@ theorem regZeroSetRelabelTwistedOrientationIso_def (I : Finset A') :
           (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≪≫
         (sheafComposeMapIso _
           (G := 𝕆ₑ[k, E] (I.map f))
-          (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))
+          (G' := 𝕆ᵥ[k] ((α : I) → E (f α)))
           (MonoidalClosed.internalHom.mapIso
             (Representation.orientationPiFinsetMap ρ k f I).toLinearEquiv.toModuleIso.op)).app
           _ ≪≫
-        (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).mapIso
+        (sheafCompose _ 𝕆ᵥ[k] ((α : I) → E (f α))).mapIso
           (𝒜.regZeroSetRelabelOrientationIso f hf k I) :=
   regZeroSetTwistedOrientationPullbackIsoOfIso_def _ _ _ _ _ _
 
@@ -250,8 +250,7 @@ theorem regZeroSetRelabelTwistedOrientationIso_hom (I : Finset A') :
         (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           (Representation.orientationPiFinsetMap ρ k f I).toIntertwiningMap.toLinearMap))).app
           _ ≫
-        (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).map
+        (sheafCompose _ 𝕆ᵥ[k] ((α : I) → E (f α))).map
           (𝒜.regZeroSetRelabelOrientationIso f hf k I).hom :=
   regZeroSetTwistedOrientationPullbackIsoOfIso_hom _ _ _ _ _ _
 
@@ -261,8 +260,7 @@ is the precomposition `CategoryTheory.MonoidalClosed.pre` with the inverse of
 `Representation.orientationPiFinsetMap`. -/
 theorem regZeroSetRelabelTwistedOrientationIso_inv (I : Finset A') :
     (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).inv =
-      (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).map
+      (sheafCompose _ 𝕆ᵥ[k] ((α : I) → E (f α))).map
           (𝒜.regZeroSetRelabelOrientationIso f hf k I).inv ≫
         (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           (Representation.orientationPiFinsetMap ρ k f I).symm.toIntertwiningMap.toLinearMap))).app

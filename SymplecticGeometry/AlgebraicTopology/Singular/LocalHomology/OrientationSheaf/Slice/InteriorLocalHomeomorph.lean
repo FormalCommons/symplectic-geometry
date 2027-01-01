@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
@@ -69,9 +70,6 @@ variable (k : Type u) [CommRing k]
   {EZ' : Type u} [NormedAddCommGroup EZ'] [NormedSpace ℝ EZ'] [FiniteDimensional ℝ EZ']
   {HZ' : Type*} [TopologicalSpace HZ'] {IZ' : ModelWithCorners ℝ EZ' HZ'}
   {Z' : Type u} [TopologicalSpace Z'] [T2Space Z'] [ChartedSpace HZ' Z']
-
-/-- The twist by `k ⊗ o_F`. -/
-local notation "𝕆" => ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))
 
 /-- Proves `I.interior M = I'.interior M` for two models of a manifold without boundary: both
 interiors are all of `M`. -/
@@ -140,16 +138,16 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
     (hsq : ∀ x, f' (ψ x) = ψC (f.restrictPreimage C x)) :
     letI := hN'.chartedSpace
     letI := hN.chartedSpace
-    (sheafCompose _ 𝕆).map ((Sheaf.pullback (ModuleCat.{u} k)
+    (sheafCompose _ 𝕆ᵥ[k] F).map ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))).map θ) ≫
       (hN.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k IY' IY' ψ hψ).inv =
-    (sheafCompose _ 𝕆).map
+    (sheafCompose _ 𝕆ᵥ[k] F).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
           (f := ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (g := ofHom f) rfl).hom.app _ ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := ofHom (f.restrictPreimage C))
           (g := ofHom (ContinuousMap.subtypeVal C)) (by ext; rfl)).inv.app _) ≫
-      (Sheaf.pullbackSheafComposeIso 𝕆 (ofHom (f.restrictPreimage C))).inv.app _ ≫
+      (Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F (ofHom (f.restrictPreimage C))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (f.restrictPreimage C))).map
         ((hN'.sliceOrientationSheafIso k).hom ≫
           (orientationSheafPullbackIsoOfIsLocalHomeomorph k IZ' IZ' ψC hψC).inv) ≫
@@ -162,7 +160,7 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   -- each move of the twist past an inverse image needs this instance on another space; stated once
   -- for all spaces, it is not searched for again (it is a `Prop`, so the terms do not change)
   have : ∀ (W : TopCat.{u}) (z : W), Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds z)ᵒᵖ
-      𝕆 := fun _ _ ↦ inferInstance
+      𝕆ᵥ[k] F := fun _ _ ↦ inferInstance
   let D := f ⁻¹' C
   let ι := f.restrictPreimage C
   let jD := ContinuousMap.subtypeVal (IY'.interior D)
@@ -205,7 +203,7 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   -- move `θ` on the left past the twist and the identifications of inverse images, next to the
   -- comparison along `j_Y : Y° → Y`, where both become the comparison along `f ∘ j_Y`
   rw [Sheaf.pullbackSheafComposeIso_hom_naturality_assoc,
-    ← Functor.map_comp_assoc (sheafCompose _ 𝕆),
+    ← Functor.map_comp_assoc (sheafCompose _ 𝕆ᵥ[k] F),
     Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
     Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc, ← Functor.map_comp_assoc, hθ]
   -- on the right, read `j^* ι^*` of the slice comparison of `C` as its inverse image along `ι ∘ j`
@@ -213,7 +211,7 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
     (f := ofHom jD) (g := ofHom ι) (h := ofHom (ι.comp jD)) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   -- move the twist past `j^*` and `ι^*` at once, as a twist moved past `(ι ∘ j)^*`
-  rw [← cancel_epi ((Sheaf.pullbackSheafComposeIso 𝕆 (ofHom jD)).inv.app _),
+  rw [← cancel_epi ((Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F (ofHom jD)).inv.app _),
     Iso.inv_hom_id_app_assoc]
   conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
@@ -261,12 +259,12 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ (by interior_tac)]
   -- on the left, move the equality of the two orientation sheaves of `Y°` forward, past the
   -- identifications of iterated pullbacks, where it meets its inverse and cancels
-  rw [Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (sheafCompose _ 𝕆) _ (eqToHom _),
-    Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (sheafCompose _ 𝕆) _
+  rw [Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (sheafCompose _ 𝕆ᵥ[k] F) _ (eqToHom _),
+    Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (sheafCompose _ 𝕆ᵥ[k] F) _
       ((Sheaf.pullback _ _).map (eqToHom _)),
-    ← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc 𝕆 (f := ofHom φ')
+    ← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc 𝕆ᵥ[k] F (f := ofHom φ')
     ((Sheaf.pullback _ _).map ((Sheaf.pullback _ _).map (eqToHom _))),
-    Sheaf.map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq_assoc (sheafCompose _ 𝕆)
+    Sheaf.map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq_assoc (sheafCompose _ 𝕆ᵥ[k] F)
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom φ')) (ofHom φC.toContinuousMap)
     (ofHom (ContinuousMap.subtypeVal (jY ⁻¹' D)))
     (ofHom (ContinuousMap.subtypeVal (jY' ⁻¹' C)))]
@@ -289,8 +287,8 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   rw [← reassoc_of% (orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k IZ' IZ' _ _ _
     ψC ψo (f'.comp jI) hg' hψC _ _ hpt), Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
   -- move the twist past `φ'^*` on both sides and cancel the common factors
-  iterate 3 rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc 𝕆 (f := ofHom φ')]
-  simp only [← Functor.map_comp_assoc (sheafCompose _ 𝕆)]
+  iterate 3 rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc 𝕆ᵥ[k] F (f := ofHom φ')]
+  simp only [← Functor.map_comp_assoc (sheafCompose _ 𝕆ᵥ[k] F)]
   congr 2
   simp only [ofHom_comp, NatTrans.naturality_assoc, Functor.comp_map, NatTrans.naturality]
   -- what is left is a coherence of identifications of iterated pullbacks, followed by the
@@ -371,18 +369,18 @@ theorem sliceOrientationSheafIso_comm_of_homeomorph
     (hsqI : ofHom ψ ≫ p' = a ≫ ofHom ψC) :
     letI := hN'.chartedSpace
     letI := hN.chartedSpace
-    (sheafCompose _ 𝕆).map
+    (sheafCompose _ 𝕆ᵥ[k] F).map
         ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal D))).map θ) ≫
-      ((sheafCompose _ 𝕆).map
+      ((sheafCompose _ 𝕆ᵥ[k] F).map
         ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal D))).map
           (eqToHom hOY)) ≫
       (hN.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k IY' IY' ψ hψ).inv ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom ψ)).map (eqToHom hOY'.symm)) =
-    (sheafCompose _ 𝕆).map ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) hsqJ).hom.app OZ) ≫
-      (Sheaf.pullbackSheafComposeIso 𝕆 a).inv.app _ ≫
+    (sheafCompose _ 𝕆ᵥ[k] F).map ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) hsqJ).hom.app OZ) ≫
+      (Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F a).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) a).map
-        ((sheafCompose _ 𝕆).map
+        ((sheafCompose _ 𝕆ᵥ[k] F).map
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal C))).map
             (eqToHom hOZ)) ≫
         (hN'.sliceOrientationSheafIso k).hom ≫

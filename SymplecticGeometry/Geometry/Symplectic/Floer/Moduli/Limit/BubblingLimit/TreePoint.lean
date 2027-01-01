@@ -198,11 +198,9 @@ lie in the strip `ℝ × [0, 1)` and so differ in `ℝ × ℝ/ℤ`. -/
 theorem eventually_treePoint_ne_treePoint_of_ne {i : Fin (B.k + 1)} {z z' : h.Z i}
     (hzz' : z ≠ z') (j : (h.T i z).ι) (j' : (h.T i z').ι) (w w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i z' j' w' ν :=
-  h.eventually_levelPoint_ne_levelPoint_of_tendsto
+  h.eventually_levelPoint_ne_levelPoint_of_ne hzz'
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
-    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w') fun e ↦ hzz' (Subtype.ext
-      (h.injOn_Z_union_P i (Finset.mem_union_left _ z.property)
-        (Finset.mem_union_left _ z'.property) e))
+    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w')
 
 /-- **The points of a tree are eventually not those of the level.** If the image of `p` in
 `ℝ × ℝ/ℤ` is not a point of attachment of the level `i` of `B`, then for every level `j` of the
@@ -211,12 +209,9 @@ tree at a bubbling point `z` of the level `i` and every point `w`, the point of 
 image in `ℝ × ℝ/ℤ` is a point of attachment. -/
 theorem eventually_treePoint_ne_levelPoint {i : Fin (B.k + 1)} {p : ℝ × ℝ}
     (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) (z : h.Z i) (j : (h.T i z).ι)
-    (w : ℝ × ℝ) : ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.levelPoint i p ν := by
-  refine h.eventually_levelPoint_ne_levelPoint_of_tendsto
-    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
-    (tendsto_const_nhds (x := p)) fun e ↦ hp ?_
-  rw [← e, h.Z_eq i]
-  exact Finset.mem_image_of_mem _ (Finset.mem_union_left _ z.property)
+    (w : ℝ × ℝ) : ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.levelPoint i p ν :=
+  h.eventually_levelPoint_ne_levelPoint_of_notMem
+    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w) hp
 
 /-- **The points of trees on distinct levels are eventually distinct.** If on each cylinder the
 shifts of the levels drift apart, then for distinct levels `i ≠ i'` of `B`, bubbling points `z`
