@@ -4779,9 +4779,11 @@ handles [Weinstein1991].
       file gives this half its route, in one of two ways. It can carry
       paths along the constructions that the Stein side already uses: the
       Moser diffeotopy inside that theorem, and the path of primitives
-      `SymplecticGeometry.mpullbackDCSegment` of `Level.lean`. Each one
-      becomes a Weinstein homotopy once each of its fields has a Lyapunov
-      function. Or it can follow Giroux's Theorem 17 [Giroux2017]: a path
+      `SymplecticGeometry.mpullbackDCSegment` of `Level.lean`. The Moser
+      diffeotopy becomes a Weinstein homotopy once each of its fields has a
+      Lyapunov function, and the path of primitives a deformation of
+      Weinstein domains on its common sublevel. Or it can follow Giroux's
+      Theorem 17 [Giroux2017]: a path
       of Liouville forms on the domain whose fields stay gradient-like for
       one fixed function. Along such a path the fields of one form join
       linearly, since being a Liouville field of that form and being
