@@ -302,10 +302,15 @@ theorem twist_pullback_kPushforwardAction_app_comp (g : G) (K : Compacts W)
         eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
         (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)))
     (fun U hU ↦ ?_)).trans ?_
-  · rw [KSheaf.sheafComposePullbackKSheafIso_hom]
-    refine (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
-      (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom
-      (Compacts.properPreimage hpp K) U hU _).trans ?_
+  · -- the germ lemma of `KSheaf.sheafComposePullbackKSheafIso`, for the identity of its source
+    have hΦ :=
+      KSheaf.kGerm_sheafEquivKSheaf_functor_map_comp_sheafComposePullbackKSheafIso_hom_app_assoc
+        (ihom (ModuleCat.of k L)) hc R (𝟙 _) (Compacts.properPreimage hpp K) U hU
+        (eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
+          (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)))
+    rw [CategoryTheory.Functor.map_id, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
+      NatTrans.id_app, Category.id_comp] at hΦ
+    refine hΦ.trans ?_
     refine Eq.trans ?_ (congrArg (ihom (ModuleCat.of k L)).map
       (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
         (F := ((sheafEquivKSheaf _ Y).inverse ⋙ Sheaf.pullback _ c).obj R)

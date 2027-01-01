@@ -55,6 +55,9 @@ presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
   isomorphism on stalks.
 * `TopCat.KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict`: the isomorphism
   `sheafComposePullbackIso` on sections.
+* `TopCat.KSheaf.kGerm_sheafEquivKSheaf_functor_map_comp_sheafComposePullbackKSheafIso_hom_app`:
+  the isomorphism `sheafComposePullbackKSheafIso`, after the K-sheaf morphism of a morphism into its
+  source, on germs.
 * `TopCat.KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app`:
   the isomorphism `sheafComposePullbackKSheafIsoOfIso` on the germs of the pullbacks of sections.
 * `TopCat.KSheaf.stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom`: the
@@ -257,7 +260,8 @@ theorem sheafComposePullbackIso_hom_hom_app_kRestrict (U : Opens Y) (L : Compact
 /-- **The K-sheaf of the twisted sheaf pullback of the sheaf of a K-sheaf.** The isomorphism of
 K-sheaves on `X` from the K-sheaf (`TopCat.sheafEquivKSheaf`) of the sheaf `G ∘ c^* P`, `P` the
 sheaf of `R`, to the K-sheaf `c^* R ⋙ G`: the K-sheaf of `sheafComposePullbackIso`, followed by
-the counit of `TopCat.sheafEquivKSheaf`. -/
+the counit of `TopCat.sheafEquivKSheaf`. On germs it is described by
+`kGerm_sheafEquivKSheaf_functor_map_comp_sheafComposePullbackKSheafIso_hom_app`. -/
 noncomputable def sheafComposePullbackKSheafIso :
     (sheafEquivKSheaf D X).functor.obj ((sheafCompose _ G).obj
         ((Sheaf.pullback C c).obj ((sheafEquivKSheaf C Y).inverse.obj R))) ≅
@@ -276,6 +280,45 @@ lemma sheafComposePullbackKSheafIso_hom :
       (sheafEquivKSheaf D X).functor.map (sheafComposePullbackIso G hc R).hom ≫
         (sheafEquivKSheaf D X).counitIso.hom.app _ := by
   rw [sheafComposePullbackKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
+
+/-- **`sheafComposePullbackKSheafIso` on germs.** Let `f` be a morphism from a sheaf `F` on `X`
+to the twisted sheaf pullback `G ∘ c^* P`, `P` the sheaf of `R`. The K-sheaf morphism of `f`,
+followed by `sheafComposePullbackKSheafIso`, sends the germ along a compact `K ⊆ U` of a section
+of `F` over `U` to the component on `K` of the image of that section under `f` and
+`sheafComposePullbackIso`, read as a section of the presheaf of `c^* R ⋙ G` by
+`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`. -/
+theorem kGerm_sheafEquivKSheaf_functor_map_comp_sheafComposePullbackKSheafIso_hom_app
+    {F : TopCat.Sheaf D X}
+    (f : F ⟶ (sheafCompose _ G).obj
+      ((Sheaf.pullback C c).obj ((sheafEquivKSheaf C Y).inverse.obj R)))
+    (K : Compacts X) (U : Opens X) (h : (K : Set X) ⊆ U) :
+    Presheaf.kGerm F.obj K U h ≫ ((sheafEquivKSheaf D X).functor.map f ≫
+        (sheafComposePullbackKSheafIso G hc R).hom).hom.app (op K) =
+      f.hom.app (op U) ≫ (sheafComposePullbackIso G hc R).hom.hom.app (op U) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj D X _ U) ≫
+        ((compose G).obj ((pullback c hc).obj R)).obj.kRestrict U K h := by
+  rw [sheafComposePullbackKSheafIso_hom, ← Category.assoc, ← Functor.map_comp,
+    kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
+
+-- The target of the germ is the K-presheaf of the presheaf of `F`, the source of the component
+-- of the morphism of K-sheaves only after unfolding `TopCat.sheafEquivKSheaf`, as in
+-- `TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc`; so the `_assoc` form
+-- is stated by hand.
+theorem kGerm_sheafEquivKSheaf_functor_map_comp_sheafComposePullbackKSheafIso_hom_app_assoc
+    {F : TopCat.Sheaf D X}
+    (f : F ⟶ (sheafCompose _ G).obj
+      ((Sheaf.pullback C c).obj ((sheafEquivKSheaf C Y).inverse.obj R)))
+    (K : Compacts X) (U : Opens X) (h : (K : Set X) ⊆ U) {Z : D}
+    (g : ((compose G).obj ((pullback c hc).obj R)).obj.obj (op K) ⟶ Z) :
+    Presheaf.kGerm F.obj K U h ≫ ((sheafEquivKSheaf D X).functor.map f ≫
+        (sheafComposePullbackKSheafIso G hc R).hom).hom.app (op K) ≫ g =
+      f.hom.app (op U) ≫ (sheafComposePullbackIso G hc R).hom.hom.app (op U) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj D X _ U) ≫
+        ((compose G).obj ((pullback c hc).obj R)).obj.kRestrict U K h ≫ g :=
+  ((Category.assoc _ _ _).symm.trans (eq_whisker
+    (kGerm_sheafEquivKSheaf_functor_map_comp_sheafComposePullbackKSheafIso_hom_app G hc R f K U h)
+    g)).trans (by simp only [Category.assoc])
 
 variable {R} {P : TopCat.Sheaf C Y}
 
@@ -324,17 +367,15 @@ theorem map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso
         R.obj.kRestrict V (K.map c c.hom.continuous)
           (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hK) ≫
         eqToHom (pullback_obj_obj_obj hc R K).symm) := by
-  rw [sheafComposePullbackKSheafIsoOfIso_hom, sheafComposePullbackKSheafIso_hom,
-    ← Category.assoc ((sheafEquivKSheaf D X).functor.map _), ← Functor.map_comp]
-  -- the counit of `sheafEquivKSheaf` sends the germ along `K` to the component on `K`
+  rw [sheafComposePullbackKSheafIsoOfIso_hom]
+  -- the germ along `K` is sent to the component on `K`
   -- (`F` is given: it is not found by unifying the presheaf of the germ, which is its `obj`)
   refine (whisker_eq _
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
-      (F := (sheafCompose _ G).obj ((Sheaf.pullback C c).obj P)) _ K _ hK _)).trans ?_
+    (kGerm_sheafEquivKSheaf_functor_map_comp_sheafComposePullbackKSheafIso_hom_app_assoc
+      (F := (sheafCompose _ G).obj ((Sheaf.pullback C c).obj P)) G hc R _ K _ hK _)).trans ?_
   -- `φ` passes through the unit by naturality, and the twisted pullback reads a section over
   -- `c⁻¹(V)` through its components on `c(K)`
-  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
-    Functor.whiskerRight_app, Category.assoc, ← Functor.map_comp_assoc,
+  rw [sheafCompose_map_hom, Functor.whiskerRight_app, ← Functor.map_comp_assoc,
     ← Sheaf.pullbackPushforwardUnit_naturality_app, Functor.map_comp, Category.assoc,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
     sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
