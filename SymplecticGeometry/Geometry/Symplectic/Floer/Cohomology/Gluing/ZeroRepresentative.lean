@@ -30,13 +30,17 @@ The last factor, that of the bubble nodes that are not smoothed, is a parameter 
 `GluingParam.sobolevDomainZeroRepL` defined here: its construction needs the change of frame at
 the nodes, which is not made in this file.
 
-This file proves that the components above are representatives, in the form that the read-back
-lemmas of `Gluing/SphereCore.lean`, `Gluing/CylinderCoreSeminorm.lean` and
-`Gluing/CylinderNeckSeminorm.lean` take, of any function `ξ` on the glued domain whose values at
-the points of the spheres and of the cylinders are those of `u`, read in `E` by
-`ThickenedTrajectory.sobolevEvalL`; on the cylinders these are read in the frames `Φ` with the
-weight `e^{κ}`. It also proves that the seminorms of these pieces are at most a constant times
-`‖u‖`, the constant depending only on the number of spheres and of cylinders of `x.domain`.
+This file proves that the components above are representatives of any function `ξ` on the glued
+domain whose values at the points of the spheres and of the cylinders are those of `u`, read in
+`E` by `ThickenedTrajectory.sobolevEvalL`; that such a `ξ` exists is not proved here. On the
+sphere cores and on the necks and ends the relations are those that the read-back lemmas of
+`Gluing/SphereCore.lean` and `Gluing/CylinderNeckSeminorm.lean` take. On the cylinder cores the
+component is the read-back in the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`,
+while `Gluing/CylinderCoreSeminorm.lean` reads the core in a frame without weight; two such
+components still have the same seminorm, by
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. The file also proves that the
+seminorms of these pieces are at most a constant times `‖u‖`, the constant depending only on the
+number of spheres and of cylinders of `x.domain`.
 
 ## Main definitions
 
@@ -46,11 +50,9 @@ weight `e^{κ}`. It also proves that the seminorms of these pieces are at most a
 
 ## Main results
 
-* `ThickenedTrajectory.exp_smul_toEquiv_symm_sobolevEvalL_cylinderExp`: on a cylinder, the weighted
-  reading in the frame of the value of `u` at the point `e^{2π(s + i t)}` is the value at `(s, t)`
-  of the continuous representative of its cylinder component.
-* `GluingParam.represents_sobolevDomainZeroRepL`,
-  `GluingParam.toSection_eq_coreSection_of_sobolevEvalL`,
+* `ThickenedTrajectory.sobolevEvalL_cylinderExp`: on a cylinder, the value of `u` at the point
+  `e^{2π(s + i t)}` is the weighted value of its cylinder component at `(s, t)`, for every `t`.
+* `GluingParam.toSection_eq_coreSection_of_sobolevEvalL`,
   `GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL` and
   `GluingParam.fst_ae_eq_glueCylinderSection_of_sobolevEvalL`: the components agree with the
   read-backs on the cores and on the necks and ends.
@@ -100,29 +102,26 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
         (f a)).Fiber)
   (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)] [Fact (2 < r)]
 
-/-- **The value of an element of the weighted product at a point of a cylinder, read back**: at
-the point `e^{2π(s + i t)}` of the cylinder `i`, the value of `u`, read in the frame `Φ i` at
-`(s, t)` and multiplied by `e^{κ(s)}`, is the value at `(s, t)` of the continuous representative
-of the cylinder component `u.1 i`. The real number `t` need not lie in `[0, 1)`: the frame and the
-continuous representative have period `1` in `t`. -/
-theorem exp_smul_toEquiv_symm_sobolevEvalL_cylinderExp (u : SobolevProduct F 𝒜 r)
-    (i : Fin (x.domain.length + 1)) (q : ℝ × ℝ) :
-    Real.exp (κ q.1) • ((Φ i).toEquiv q).symm (sobolevEvalL Φ 𝒜 κ r
-      ⟨x.domain.cylinders i,
-        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u) =
-      CylinderSobolev.continuousValue r (u.1 i) q := by
-  rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ r ⟨i, rfl⟩ u]
-  simp only [TrajectoryDomain.attachedIndex_cylinders, OnePoint.cylinderCoord_coe,
-    Complex.cylinderCoord_cylinderExp, AddCircle.coe_equivIco_mk_apply, div_one, mul_one]
-  -- Both the frame and the continuous representative have period `1` in `t`.
-  have hper : Function.Periodic (fun t ↦ Φ i (q.1, t) (Real.exp (-κ q.1) •
-      CylinderSobolev.continuousValue r (u.1 i) (q.1, t))) 1 := fun t ↦ by
-    simp only [CylinderFrame.apply_add_one, CylinderSobolev.continuousValue_apply_add_one]
-  have h := hper.sub_int_mul_eq (x := q.2) ⌊q.2⌋
-  simp only [mul_one, Int.self_sub_floor] at h
-  rw [TrajectoryDomain.attachedIndex_cylinders, h, Prod.mk.eta, ← CylinderFrame.toEquiv_apply,
-    ContinuousLinearEquiv.symm_apply_apply, smul_smul, ← Real.exp_add, add_neg_cancel,
-    Real.exp_zero, one_smul]
+/-- **The value of an element of the weighted product at a point of a cylinder**: at the point
+`e^{2π(s + i t)}` of the cylinder `i`, the value of `u` is the weighted value
+`Φ i (s, t) (e^{-κ(s)} ζ_i(s, t))` of its cylinder component `ζ_i = u.1 i`, for every real `t`
+and not only for `t ∈ [0, 1)`: the frame and the continuous representative have period `1` in
+`t`. The proof is that of `ThickenedTrajectory.sobolevVectorFieldL_apply_cylinderPoint`. -/
+theorem sobolevEvalL_cylinderExp (u : SobolevProduct F 𝒜 r) (i : Fin (x.domain.length + 1))
+    (q : ℝ × ℝ) :
+    sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u =
+      (Φ i).weightedEvalL κ r q (u.1 i) := by
+  obtain ⟨s, t⟩ := q
+  rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ r (mem_range_self i),
+    TrajectoryDomain.attachedIndex_cylinders]
+  simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp,
+    CylinderFrame.weightedEvalL_apply]
+  have hΦ : Function.Periodic (fun t ↦ Φ i (s, t)) 1 := (Φ i).apply_add_one s
+  have hζ : Function.Periodic (fun t ↦ CylinderSobolev.continuousValue r (u.1 i) (s, t)) 1 :=
+    CylinderSobolev.continuousValue_periodic _ s
+  rw [← hΦ.lift_coe, AddCircle.coe_equivIco, hΦ.lift_coe, ← hζ.lift_coe, AddCircle.coe_equivIco,
+    hζ.lift_coe]
 
 namespace GluingParam
 
@@ -221,7 +220,8 @@ theorem fst_ae_eq_cylinderCoreSection_of_sobolevEvalL {u : SobolevProduct F 𝒜
   filter_upwards [ae_restrict_of_ae
     (CylinderSobolev.fst_ae_eq_continuousValue Fact.out hrt (u.1 i))] with q hq' hq
   rw [hq', cylinderCoreSection_apply, coreSection_apply, coreIncl_def, coe_cylinderCorePoint,
-    hξ, exp_smul_toEquiv_symm_sobolevEvalL_cylinderExp]
+    hξ, sobolevEvalL_cylinderExp, ← CylinderFrame.inverse_apply,
+    CylinderFrame.exp_smul_inverse_weightedEvalL]
 
 /-- **On the necks and ends of a cylinder, the cylinder component reads back the section**: let
 `ξ` be a function on the glued domain of the parameter `0` whose value at each point
@@ -247,7 +247,8 @@ theorem fst_ae_eq_glueCylinderSection_of_sobolevEvalL {u : SobolevProduct F 𝒜
   filter_upwards [ae_restrict_of_ae
     (CylinderSobolev.fst_ae_eq_continuousValue Fact.out hrt (u.1 i))] with q hq'
   rw [TrajectoryDomain.glueWeight_of_eq_zero glueBreakParam_zero nodeParam_zero,
-    glueCylinderSection_zero_apply, hξ, exp_smul_toEquiv_symm_sobolevEvalL_cylinderExp, hq']
+    glueCylinderSection_zero_apply, hξ, sobolevEvalL_cylinderExp, ← CylinderFrame.inverse_apply,
+    CylinderFrame.exp_smul_inverse_weightedEvalL, hq']
 
 /-! ### The bound -/
 
