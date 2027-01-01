@@ -34,12 +34,12 @@ unbroken trajectories `yₙ` tending to the broken one, the derivative of the ti
 
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
-* `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken`: eventually, for every basis
-  `(x)` of the tangent space of the level slice of `W^u(p) ∩ W^s(q)` at `yₙ` positive for
-  `unstableSetInterStableSetLevelOrientation`, `εᵤ εᵥ dt_{yₙ} x > 0`.
-* `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDiff`: the same for a
-  Morse–Smale negative gradient, with only the trajectories, the orientations and the signs as
-  hypotheses.
+* `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_negGradientBoxChart`:
+  eventually, for every basis `(x)` of the tangent space of the level slice of `W^u(p) ∩ W^s(q)`
+  at `yₙ` positive for `unstableSetInterStableSetLevelOrientation`, `εᵤ εᵥ dt_{yₙ} x > 0`.
+* `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken`: the same with only the
+  trajectories, the orientations and the signs as hypotheses, the box chart and the
+  trivializations being built.
 * `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace`: the
   same for unbroken records `w n` tending to a once-broken trajectory `w₀` in the space of broken
   trajectories, with `ind p = ind q + 2`, at the points of `w n` on a level `a` above the break and
@@ -106,7 +106,7 @@ Then eventually, for every basis `b` of the line tangent to the level slice of `
 at `yₙ` whose orientation is `unstableSetInterStableSetLevelOrientation` of `p`, `q`, the
 derivative of `Flow.levelCrossingTime φ f (f z₀)` at `yₙ` along `b 0` is nonzero, with the sign
 of `εᵤ εᵥ`. -/
-theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken
+theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_negGradientBoxChart
     (h : IsMorseSmaleGradient g f) {p r q : M} (B : NegGradientBoxChart g hf r)
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
@@ -247,11 +247,11 @@ Then eventually, for every basis `b` of the line tangent to the level slice of
 `q`, the derivative of `Flow.levelCrossingTime φ f (f z₀)` at `yₙ` along `b 0` is nonzero, with
 the sign of `εᵤ εᵥ`.
 
-This is `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken` with its auxiliary data
-built: a box chart at `r`, oriented trivializations of the tangent spaces of `W^u(p)` near `y₀`,
-a complement of the vectors at `y₀` mapped into the tangent space of `W^s(r)`, and gluing vectors
-that tend to `-∇f(z₀)`. -/
-theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDiff
+This is `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_negGradientBoxChart`
+with its auxiliary data built: a box chart at `r`, oriented trivializations of the tangent spaces
+of `W^u(p)` near `y₀`, a complement of the vectors at `y₀` mapped into the tangent space of
+`W^s(r)`, and gluing vectors that tend to `-∇f(z₀)`. -/
+theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken
     (h : IsMorseSmaleGradient g f) {p r q : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
@@ -320,8 +320,8 @@ theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDi
     (mem_chart_source E y₀) (tendsto_mfderiv_chart_comp_unstableSet_comp hy hF hFτ₀ hFτ jC)
     (IsManifold.chart_mem_maximalAtlas z₀) (mem_chart_source E z₀) (κ := Unit)
     (fun _ ↦ ⟨_, neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz₀⟩)
-  exact h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken B hp hr hq op or oq hk₁
-    hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz hTf τ₀ hτ₀ τ hτ
+  exact h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_negGradientBoxChart B hp
+    hr hq op or oq hk₁ hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz hTf τ₀ hτ₀ τ hτ
     (IsManifold.chart_mem_maximalAtlas y₀) (mem_chart_source E y₀) hF hFτ₀ hFτ jC hjC hCr
     (IsManifold.chart_mem_maximalAtlas z₀) (mem_chart_source E z₀)
     (neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz₀)
@@ -352,7 +352,7 @@ the transit time `Flow.brokenTrajectoryTransitTime` from `a` to `b`
 
 The statement is along sequences rather than on a neighbourhood of `w₀` within the unbroken
 records: the result it rests on,
-`eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDiff`, takes sequences, and
+`eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken`, takes sequences, and
 the space of broken trajectories carries the product topology over the index type `ι` of the
 levels, which need not be first countable when `ι` is uncountable, so that a conclusion for every
 sequence need not give one on a neighbourhood. -/
@@ -444,7 +444,7 @@ theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTra
       ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q L (w (k + N)) a)) atTop
       (𝓝 ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q L w₀ b)) :=
     (hz.comp hshift).congr fun k ↦ ((hN (k + N) (by omega)).2.2.2).symm
-  have hS := h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDiff hp
+  have hS := h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken hp
     hr hq op or oq hk₁ hk₂ hy₀ hz₀ (fun k ↦ (hN (k + N) (by omega)).2.1) (hy.comp hshift)
     (hT.comp hshift) hyz hTf (hεu hk₁ _) (hεv hk₂ _)
   rw [hfz₀] at hS
