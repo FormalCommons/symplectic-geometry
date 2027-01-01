@@ -7,7 +7,9 @@ module
 
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
+import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import TauCeti.MeasureTheory.Function.LocallyIntegrable.WithDensity
 
 /-!
 # The measure `‖f‖ ^ p μ` of a function that is `Lᵖ` near every point
@@ -18,9 +20,9 @@ If moreover `μ` is locally finite, so is `‖f - c‖ ^ p μ` for every constan
 (`MeasureTheory.isLocallyFiniteMeasure_withDensity_eNorm_sub_rpow`).
 
 These are the `Lᵖ` forms of Tau Ceti's
-`MeasureTheory.LocallyIntegrable.isLocallyFiniteMeasure_withDensity_eNorm`, whose proof the first
-one adapts: it passes to an open neighbourhood, where the measure `‖f‖ ^ p μ` is the integral of
-`‖f‖ ^ p`.
+`MeasureTheory.LocallyIntegrable.isLocallyFiniteMeasure_withDensity_eNorm`, and the first one
+follows from it: by Mathlib's `MeasureTheory.MemLp.integrable_eNorm_rpow`, the function `‖f‖ ^ p`
+is integrable on a neighbourhood of every point, that is, locally integrable.
 -/
 
 public section
@@ -39,13 +41,8 @@ theorem isLocallyFiniteMeasure_withDensity_eNorm_rpow {ε : Type*} [TopologicalS
     [ContinuousENorm ε] (hp0 : p ≠ 0) (hp : p ≠ ∞) {f : X → ε}
     (hf : ∀ x, ∃ s ∈ 𝓝 x, MemLp f p (μ.restrict s)) :
     IsLocallyFiniteMeasure (μ.withDensity fun x => ‖f x‖ₑ ^ p.toReal) := by
-  refine ⟨fun x => ?_⟩
-  obtain ⟨s, hs, hfs⟩ := hf x
-  obtain ⟨U, hUs, hU, hxU⟩ := mem_nhds_iff.1 hs
-  refine ⟨U, hU.mem_nhds hxU, ?_⟩
-  rw [withDensity_apply _ hU.measurableSet]
-  exact lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp
-    (hfs.mono_measure (Measure.restrict_mono hUs le_rfl)).eLpNorm_lt_top
+  simpa using LocallyIntegrable.isLocallyFiniteMeasure_withDensity_eNorm
+    fun x => (hf x).imp fun _ ⟨hs, hfs⟩ => ⟨hs, hfs.integrable_eNorm_rpow hp0 hp⟩
 
 /-- For a locally finite measure `μ`, `0 < p < ∞` and `f` that is `Lᵖ` on a neighbourhood of
 every point, the measure `‖f - c‖ ^ p μ` is locally finite for every constant `c`. -/
