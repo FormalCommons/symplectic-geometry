@@ -286,7 +286,7 @@ variable {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
 
 /-- In positive dimension, `a = d + dim E_I` is `(regLocusDim I - 1) + 1`, the dimension in which
 the slice is read as a manifold with boundary. -/
-private theorem natCast_eq_regLocusDim_sub_one_add_one {a : ℕ}
+theorem natCast_eq_regLocusDim_sub_one_add_one {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     (a : ℤ) = ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) := by
