@@ -54,6 +54,8 @@ number of spheres and of cylinders of `x.domain`.
   `GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL` and
   `GluingParam.fst_ae_eq_glueCylinderSection_of_sobolevEvalL`: the components agree with the
   read-backs on the cores and on the necks and ends.
+* `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL`: the seminorm of a cylinder
+  component on the core of the cylinder depends only on the section that it reads back.
 * `GluingParam.gluedSectionSeminorm_sobolevDomainZeroRepL_le`: the seminorm of the glued domain of
   the family is at most `C ‖u‖` plus the seminorms of the components `N u` at the bubble nodes.
 
@@ -199,6 +201,32 @@ theorem fst_ae_eq_cylinderCoreSection_of_sobolevEvalL {u : SobolevProduct F 𝒜
   rw [hq', cylinderCoreSection_apply, coreSection_apply, coreIncl_def, coe_cylinderCorePoint,
     hξ, sobolevEvalL_cylinderExp, ← CylinderFrame.inverse_apply,
     CylinderFrame.exp_smul_inverse_weightedEvalL]
+
+/-- **The seminorm of the core of a cylinder measures the section**: if the cylinder components
+`u.1 i` and `u'.1 i` of two elements `u`, `u'` of the product both give, through
+`ThickenedTrajectory.sobolevEvalL`, the values of one function `ξ` on the glued domain of the
+parameter `0` at the points of the cylinder `i`, then they have the same `W^{1,r}` seminorm on the
+core of the cylinder. This is
+`GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`, for the frame `Φ i` and
+the weight `κ`, applied to `GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL`. -/
+theorem w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL {u u' : SobolevProduct F 𝒜 r}
+    (hrt : r ≠ ⊤) (i : Fin (x.domain.length + 1))
+    (hξ : ∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) =
+      sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u)
+    (hξ' : ∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) =
+      sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u') :
+    CylinderSobolev.W1p.restrictSeminorm F r ((0 : x.GluingParam).cylinderCore ρ₀ i) (u.1 i) =
+      CylinderSobolev.W1p.restrictSeminorm F r ((0 : x.GluingParam).cylinderCore ρ₀ i)
+        (u'.1 i) :=
+  (0 : x.GluingParam).w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection hr
+    (Φ i).toEquiv (fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i hξ)
+    (fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i hξ')
 
 /-- **On the necks and ends of a cylinder, the cylinder component reads back the section**: let
 `ξ` be a function on the glued domain of the parameter `0` whose value at each point
