@@ -77,13 +77,18 @@ theorem baseChangeIsoSelf_hom_comp_ofHom_toSpanSingleton {N : Type u} [AddCommGr
       ModuleCat.ofHom f := by
   rw [baseChangeIsoSelf_hom, ← ModuleCat.ofHom_comp, toSpanSingleton_comp_baseChangeEquivSelf]
 
+section AddCommGroup
+
+variable {M : Type u} [AddCommGroup M] [Module R M]
+
 /-- The opposite generator `-b ()` of `M` gives the opposite inverse of
 `Module.Basis.baseChangeIsoSelf`. -/
-theorem baseChangeIsoSelf_inv_of_apply_eq_neg {R : Type*} {M : Type u} [CommRing R]
-    [AddCommGroup M] [Module R M] (S : Type u) [Ring S] [Algebra R S] {b b' : Basis Unit R M}
-    (h : b' () = -b ()) : (b'.baseChangeIsoSelf S).inv = -(b.baseChangeIsoSelf S).inv := by
+theorem baseChangeIsoSelf_inv_of_apply_eq_neg {b b' : Basis Unit R M} (h : b' () = -b ()) :
+    (b'.baseChangeIsoSelf S).inv = -(b.baseChangeIsoSelf S).inv := by
   ext
   simp [h, TensorProduct.tmul_neg]
+
+end AddCommGroup
 
 end Module.Basis
 
