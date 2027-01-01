@@ -88,7 +88,87 @@ theorem normalIso_footprintMap_relabelNormalIso :
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((𝒜.relabel f hf).regLocusSliceInterFootprint h
           ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
         (o.relabelNormalIso f hf I s).hom := by
-  sorry
+  let := (𝒜.relabel f hf).regLocusChartedSpace J
+  let := (𝒜.relabel f hf).regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace (J.map f)
+  let := 𝒜.regLocusChartedSpace (I.map f)
+  have h' : I.map f ⊆ J.map f := Finset.map_subset_map.2 h
+  have hYZ := σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s
+  have hYZ' := σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s
+  have hY := (σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s
+  -- the square of `e : W' ≃ₜ W` and the inclusions into the closed strata at `J` and `f J`
+  have sqi : ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ).toContinuousMap ≫
+      ofHom (ContinuousMap.subtypeVal (σ.regStratumIic (J.map f) s ↓∩ 𝒜.regLocusSlice h')) =
+      ofHom (ContinuousMap.subtypeVal
+        ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)) ≫
+        (isoOfHomeo (X := of _) (Y := of _) (σ.relabelRegStratumIicHomeomorph f hf J s)).hom := by
+    rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf J s]
+    exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal f hf h hYZ
+  -- the square of `e` and the footprint maps into the closed strata at `I` and `f I`
+  have sqψ : ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ).toContinuousMap ≫
+      ofHom (𝒜.regLocusSliceInterFootprint h' (σ.regLocusSliceFootprint_mem_regStratumIic_iff h' s)) =
+      ofHom ((𝒜.relabel f hf).regLocusSliceInterFootprint h hY) ≫
+        (isoOfHomeo (X := of _) (Y := of _) (σ.relabelRegStratumIicHomeomorph f hf I s)).hom := by
+    rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf I s]
+    exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h hY
+      hYZ hYZ'
+  -- the precomposition with the identification of the normal factors is an isomorphism
+  have hM : ∀ {Z : TopCat.{u}} (G : Z.Sheaf (ModuleCat.{u} k)),
+      IsIso ((sheafCompose_map (Opens.grothendieckTopology Z) (MonoidalClosed.pre
+        (ModuleCat.ofHom ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+          LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+          ℤ k _ _).toLinearMap))).app G) := fun G ↦ by
+    have : IsIso (MonoidalClosed.pre (ModuleCat.ofHom
+        ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+          LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+          ℤ k _ _).toLinearMap)) :=
+      Functor.map_isIso MonoidalClosed.internalHom (LinearEquiv.toModuleIso
+        ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+          LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+          ℤ k _ _)).hom.op
+    have := ((sheafComposeMapIso _ (asIso (MonoidalClosed.pre
+      (ModuleCat.ofHom ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+        LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+        ℤ k _ _).toLinearMap)))).app G).isIso_hom
+    rwa [Iso.app_hom, sheafComposeMapIso_hom, asIso_hom] at this
+  -- the field of `o` at `f I ⊆ f J`, pulled back along `e` and followed by the comparison of the
+  -- closed strata at `I`
+  have key := congrArg (fun φ ↦ (Sheaf.pullback (ModuleCat.{u} k)
+      (ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ).toContinuousMap)).map φ ≫
+    (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) sqψ).hom.app _ ≫
+    (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((𝒜.relabel f hf).regLocusSliceInterFootprint h
+      hY))).map (σ.relabelRegStratumIicOrientationSheafIso k f hf I s).hom)
+    (o.normalIso_footprintMap h' s)
+  simp only at key
+  refine (@cancel_epi _ _ _ _ _ ((Sheaf.pullbackSheafComposeIso 𝕆[k, E] (I.map f) (J.map f)
+      (ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ).toContinuousMap)).hom.app _ ≫
+    (sheafCompose _ 𝕆[k, E] (I.map f) (J.map f)).map
+      ((Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+          (ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ).toContinuousMap)).hom.app _ ≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
+          ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) sqi).hom.app _ ≫
+            (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+                ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)))).map
+              ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+                  (σ.ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel f hf J
+                    s)).inv.app
+                  (orientationSheaf k (𝒜.regLocus (J.map f))
+                    (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (J.map f)))) ≫
+                (Sheaf.pullback (ModuleCat.{u} k)
+                  (ofHom (ContinuousMap.subtypeVal ((σ.relabel f hf).regStratumIic J s)))).map
+                  (𝒜.regLocusRelabelOrientationIso f hf k J).hom))) ≫
+    (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
+        ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
+          LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
+          ℤ k _ _).toLinearMap))).app _) ?_ _ _).1 ?_
+  · refine epi_comp' inferInstance (epi_comp' ?_ (@IsIso.epi_of_iso _ _ _ _ _ (hM _)))
+    refine @IsIso.epi_of_iso _ _ _ _ _ (@Functor.map_isIso _ _ _ _ _ _ _ _ ?_)
+    exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance (@Functor.map_isIso _ _ _ _ _ _ _ _
+      (@IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance (@Functor.map_isIso _ _ _ _ _ _ _ _
+        (@IsIso.comp_isIso _ _ _ _ _ _ _ (Iso.isIso_inv (Iso.app _ _)) inferInstance))))
+  refine Eq.trans ?_ (key.trans ?_)
+  · sorry
+  · sorry
 
 end Orientation
 
