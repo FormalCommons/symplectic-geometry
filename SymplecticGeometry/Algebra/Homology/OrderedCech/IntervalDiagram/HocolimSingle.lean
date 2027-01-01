@@ -84,7 +84,7 @@ lemma flagComplex_extend_hom_ext {n : ℤ} {Y : D}
     rw [← cancel_epi (A.flagComplex.extendXIso _ hn').inv]
     exact A.flagComplex_hom_ext fun s hs hp ↦ by
       simpa only [Category.assoc] using h _ hn' s hs hp
-  · exact (A.flagComplex.isZero_extend_X _ n fun i hi ↦ by simp at hi; omega).eq_of_src _ _
+  · exact (CochainComplex.isZero_of_isStrictlyLE _ 0 n).eq_of_src _ _
 
 /-- The degree `n` component of `hocolimSingleIso`. -/
 private def hocolimSingleXHom (n : ℤ) :

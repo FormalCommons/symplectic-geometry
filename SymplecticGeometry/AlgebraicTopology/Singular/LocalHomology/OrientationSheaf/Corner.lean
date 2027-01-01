@@ -10,13 +10,14 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CornerFaces
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryTriple
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RelativeClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapInclusion
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
-# Orientation sheaves at a corner, through one face
+# Orientation sheaves at a corner: the maps through the faces
 
 Let `(B, bB)` be a Hausdorff manifold with boundary of dimension `d` inside a space `X` (at a
 corner `B` has no boundary, `bB = ∅`, but the construction does not use this), let `(F, bF)` be
@@ -30,6 +31,8 @@ orientations of implicit atlases with cell-like stratification [Pardon2016, Defi
 the boundary isomorphism is that of [Pardon2016, Definition A.6.2]. At a corner of codimension
 two, where `C` lies in the boundaries of two faces, there are two of them, one for each face;
 this is why the face is an argument. Each factor of the map is an isomorphism, so the map is one.
+The file then compares the two maps at such a corner and shows that at each point of `C ∖ bC`
+their stalk maps differ by the sign `-1`.
 
 ## Main definitions
 
@@ -79,6 +82,17 @@ this is why the face is an argument. Each factor of the map is an isomorphism, s
   the hypothesis on `s` of `orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`
   for the face `F`, by
   `TopPair.singularHomologyMap_ofSubsetMap_eq_of_add_eq`.
+* `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafCornerMap_eq_neg`: at a corner
+  `C` of two faces `F` and `F'` of a manifold `B` without boundary, at a point `y ∈ C ∖ bC` near
+  which `F` and `F'` cover `B` and meet only in `C`, the stalk maps at `y` of the maps through `F`
+  and through `F'` differ by the sign `-1`. Take a compact neighbourhood `K` of `y` from
+  `exists_isIso_biprodDesc_singularHomologyMap`, read a section of the orientation sheaf of `B`
+  near `K` as one class `β` (`exists_singularHomology_eq_germ_orientationSheaf`), split its image
+  into face components `α` and `α'`, compute both stalk maps by
+  `orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`, and compare the two classes
+  of `C` by `TopPair.eq_neg_of_singularHomologyδOfSubset_of_add_eq`. The sign holds for the
+  connecting-map convention of the boundary isomorphism [Pardon2016, Definition A.6.2], which both
+  faces share.
 
 ## References
 
@@ -521,6 +535,114 @@ theorem germ_eq_singularHomologyMap_of_add_eq (hB : IsManifoldBoundaryPair B bB 
       α α' hPK β hαβ _ hxK
       (fun h ↦ hxbF (hCbF h))
       (fun h ↦ hxbF (hCbF (hKC ⟨⟨hxK, x.val.property⟩, h⟩)))).symm
+
+open _root_.TopCat.Sheaf _root_.Topology in
+/-- **At a corner of codimension two, the maps through the two faces differ by a sign.** In a
+Hausdorff space `X`, let `B` be a manifold of dimension `d` without boundary, `(F, bF)` and
+`(F', bF')` manifolds with boundary of dimension `d` with `F, F' ⊆ B` and `F ∖ bF`, `F' ∖ bF'`
+open in `B`, and `(C, bC)` a manifold with boundary of dimension `d - 1` with `C ⊆ bF ∩ bF'`,
+and with `C ∖ bC` open in `bF` and in `bF'`. Let `y` be a point of `C ∖ bC` with a neighbourhood
+`W` in `X` such that `W ∩ B ⊆ F ∪ F'` and `W ∩ F ∩ F' ⊆ C`. Then at `y` the stalk map of
+`orientationSheafCornerMap` through `F'` is minus that through `F`, for the convention of the
+boundary isomorphism [Pardon2016, Definition A.6.2]. -/
+theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
+    (hB : IsManifoldBoundaryPair B ∅ d) (hF : IsManifoldBoundaryPair F bF d)
+    {F' bF' : Set X} (hF' : IsManifoldBoundaryPair F' bF' d)
+    (hC : IsManifoldBoundaryPair C bC (d - 1)) (hFB : F ⊆ B)
+    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hF'B : F' ⊆ B)
+    (hF'open : IsOpen ((↑) ⁻¹' (F' \ bF') : Set B)) (hCbF : C ⊆ bF)
+    (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) (hCbF' : C ⊆ bF')
+    (hCopen' : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF')) (y : C) (hy : (y : X) ∉ bC) {W : Set X}
+    (hW : W ∈ 𝓝 (y : X)) (hWB : W ∩ B ⊆ F ∪ F') (hWC : W ∩ F ∩ F' ⊆ C) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (orientationSheafCornerMap k hB hF' hC hF'B hF'open hCbF' hCopen').hom =
+      -(TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (orientationSheafCornerMap k hB hF hC hFB hFopen hCbF hCopen).hom := by
+  obtain ⟨n, hd⟩ : ∃ n : ℕ, d = n + 1 :=
+    ⟨(d - 1).toNat, by have := hF.one_le_of_mem (hCbF y.property); omega⟩
+  have hCB : C ⊆ B := hCbF.trans (hF.subset.trans hFB)
+  -- the germs at `y` are read in `H_n(C, C ∖ {y}; k)` by an isomorphism
+  let e : (hC.orientationSheaf k).presheaf.stalk y ⟶
+      localHomology (ModuleCat.of k k) ({y} : Set C) n :=
+    letI := hC.chartedSpace
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (eqToHom (hC.orientationSheaf_def k)).hom ≫
+      (orientationSheafStalkIsoOfMemInterior k C
+        (modelWithCornersHalfSpaceOrSelf.{w} (d - 1).toNat)
+        ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩).hom ≫
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({y} : Set C))
+        (show Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (d - 1).toNat))) = n by
+          rw [Module.finrank_ulift_euclideanSpace_fin]; omega))
+  have : Mono e := by dsimp only [e]; infer_instance
+  rw [← cancel_mono e, ← cancel_epi (stalkPullbackIso (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.inclusion hCB)) (hB.orientationSheaf k) y).hom]
+  refine TopCat.Presheaf.stalk_hom_ext_of_isInducing
+    (f := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) Topology.IsInducing.subtypeVal _
+    fun V hyV ↦ ConcreteCategory.hom_ext _ _ fun s ↦ ?_
+  -- a compact neighbourhood `K` of `y` inside `V ∩ W` on which the classes split along the faces
+  obtain ⟨K, hK, hK', hKc, hKB, hKy, hKN, hsplit, hiso, hiso'⟩ :=
+    hB.exists_isIso_biprodDesc_singularHomologyMap (ModuleCat.of k k) hF hF' hFB hF'B hCbF hCbF'
+      y.property hW hWB hWC (N := V ∩ W) (Filter.inter_mem (V.isOpen.mem_nhds hyV) hW)
+  have hKC : K ∩ F ∩ F' ⊆ C := fun x hx ↦ hWC ⟨⟨(hKN hx.1.1).2, hx.1.2⟩, hx.2⟩
+  -- a class `β` of `B` with the germs of `s` on `K`, and its two face components `α`, `α'`
+  obtain ⟨β, hβ⟩ := hB.exists_singularHomology_eq_germ_orientationSheaf k hd s hKc hKB
+    (fun x hx ↦ (hKN hx).1)
+    (P := {x | (x : X) ∉ K}) fun x ↦ by simp
+  have hPK : ∀ x : B, x ∈ {x : B | (x : X) ∉ K} → (x : X) ∉ K := fun _ h ↦ h
+  have hsplit := hsplit (n + 1)
+  set f := TopPair.singularHomologyMap (TopPair.cornerFaceInclusion hFB hF.subset hCB
+    (hK.subset.trans Set.inter_subset_left)) (ModuleCat.of k k) (n + 1)
+  set f' := TopPair.singularHomologyMap (TopPair.cornerFaceInclusion hF'B hF'.subset hCB
+    (hK'.subset.trans Set.inter_subset_left)) (ModuleCat.of k k) (n + 1)
+  set z := TopPair.singularHomologyMap ((TopPair.ofSubsetMap (𝟙 (TopCat.of B))
+      (B' := Subtype.val ⁻¹' ((B \ K) ∪ (C ∩ K))) fun y hy ↦ Or.inl ⟨y.property, hPK y hy⟩) ≫
+    (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
+      (Set.union_subset Set.sdiff_subset (Set.inter_subset_left.trans hCB))).hom)
+    (ModuleCat.of k k) (n + 1) β
+  obtain ⟨α, α', hαβ⟩ : ∃ α α', f α + f' α' = z := by
+    obtain ⟨p, hp⟩ := (ConcreteCategory.bijective_of_isIso (Limits.biprod.desc f f')).2 z
+    rw [← hp, Limits.biprod.desc_eq]
+    simp only [ModuleCat.hom_add, ModuleCat.hom_comp, LinearMap.add_apply, LinearMap.comp_apply]
+    -- `rfl`: `ConcreteCategory.hom` of a morphism of modules is its `ModuleCat.Hom.hom`
+    exact ⟨_, _, rfl⟩
+  have hKF : K ∈ 𝓝[F] (y : X) := nhdsWithin_mono _ hFB hKy
+  have hKF' : K ∈ 𝓝[F'] (y : X) := nhdsWithin_mono _ hF'B hKy
+  -- the face `F`
+  have hs := germ_eq_singularHomologyMap_of_add_eq k hB hF hFB hFopen hF'B hF'.subset hCbF
+    (hK.subset.trans Set.inter_subset_left) (hK'.subset.trans Set.inter_subset_left) hKC hd s
+    α α' hPK β hαβ hβ
+  obtain ⟨γ, hγ⟩ := exists_localHomologyMap_eq_singularHomologyδOfSubset k hF hC hCbF hCopen
+    (P := Subtype.val ⁻¹' ((F \ K) ∪ bF)) (Q := Subtype.val ⁻¹' (F \ K))
+    (Set.preimage_mono Set.subset_union_left) (fun _ ↦ by simp)
+    (fun _ ↦ by simp) y hy hKF (TopPair.singularHomologyMap
+      (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
+        (Set.union_subset Set.sdiff_subset hF.subset : (F \ K) ∪ bF ⊆ F)).inv
+      (ModuleCat.of k k) (n + 1) α)
+  have h := orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset k hB hF hC hFB hFopen
+    hCbF hCopen hd (Set.preimage_mono Set.subset_union_left) (fun _ ↦ by simp)
+    (fun _ ↦ by simp) (B' := {b | (b : X) ∉ K}) (fun _ ↦ Iff.rfl) (hiso n) y hy hKF
+    s hyV _ γ hs hγ
+  -- the face `F'`
+  have hs' := germ_eq_singularHomologyMap_of_add_eq k hB hF' hF'B hF'open hFB hF.subset hCbF'
+    (hK'.subset.trans Set.inter_subset_left) (hK.subset.trans Set.inter_subset_left)
+    (fun x hx ↦ hKC ⟨⟨hx.1.1, hx.2⟩, hx.1.2⟩) hd s α' α hPK β ((add_comm _ _).trans hαβ) hβ
+  obtain ⟨γ', hγ'⟩ := exists_localHomologyMap_eq_singularHomologyδOfSubset k hF' hC hCbF'
+    hCopen' (P := Subtype.val ⁻¹' ((F' \ K) ∪ bF')) (Q := Subtype.val ⁻¹' (F' \ K))
+    (Set.preimage_mono Set.subset_union_left) (fun _ ↦ by simp)
+    (fun _ ↦ by simp) y hy hKF' (TopPair.singularHomologyMap
+      (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
+        (Set.union_subset Set.sdiff_subset hF'.subset : (F' \ K) ∪ bF' ⊆ F')).inv
+      (ModuleCat.of k k) (n + 1) α')
+  have h' := orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset k hB hF' hC hF'B
+    hF'open hCbF' hCopen' hd (Set.preimage_mono Set.subset_union_left)
+    (fun _ ↦ by simp) (fun _ ↦ by simp) (B' := {b | (b : X) ∉ K})
+    (fun _ ↦ Iff.rfl) (hiso' n) y hy hKF' s hyV _ γ' hs' hγ'
+  -- the two classes of `C` are opposite
+  have hneg := TopPair.eq_neg_of_singularHomologyδOfSubset_of_add_eq (ModuleCat.of k k) hFB hF'B
+    hF.subset hF'.subset hCbF hCbF' (hK.subset.trans Set.inter_subset_left)
+    (hK'.subset.trans Set.inter_subset_left) α α' hPK β hαβ y hKy γ γ' hγ hγ'
+  simp only [Preadditive.neg_comp, Preadditive.comp_neg, ModuleCat.hom_neg, LinearMap.neg_apply]
+  exact h'.trans (hneg.trans (congrArg Neg.neg h.symm))
 
 end TauCeti.IsManifoldBoundaryPair
 
