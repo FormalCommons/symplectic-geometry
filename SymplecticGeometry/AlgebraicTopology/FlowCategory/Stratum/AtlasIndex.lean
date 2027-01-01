@@ -1158,6 +1158,28 @@ lemma restrict_trans_restrict (C : ∀ T, Set (B T)) (s : Stratum t) :
   DFunLike.ext _ _ fun _ ↦ atlasIndex.ext (place_restrict ..) <|
     (snd_restrict_heq _ _).trans (snd_restrict_heq _ _).symm
 
+/-- Along a face map, the inclusion of the index sets for sub-families `C T ⊆ B T` is that for
+their images `Subtype.val '' C T ⊆ Abar T`, once both index sets are identified by the
+equivalences of `restrict_trans_restrict`. -/
+lemma symm_trans_faceInclusion_image (C : ∀ T, Set (B T)) (h : t.IsFace k t') (s : Stratum t') :
+    (Equiv.sigmaCongrRight fun x : s.placesAbove ↦
+        Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).symm.toEmbedding.trans
+      (faceInclusion (fun T ↦ C T) h s) =
+    (faceInclusion (fun T ↦ Subtype.val '' C T) h s).trans
+      (Equiv.sigmaCongrRight fun x : (s.face h).placesAbove ↦
+        Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).symm.toEmbedding := by
+  ext a : 1
+  obtain ⟨b, rfl⟩ := (Equiv.sigmaCongrRight fun x : s.placesAbove ↦
+    Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).surjective a
+  simp only [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply]
+  rw [Equiv.eq_symm_apply]
+  apply (restrict Abar (fun T ↦ Subtype.val '' C T) (s.face h)).injective
+  have H₁ := DFunLike.congr_fun (restrict_trans_restrict (B := B) C s) b
+  have H₂ := DFunLike.congr_fun (restrict_trans_restrict (B := B) C (s.face h))
+    (faceInclusion (fun T ↦ C T) h s b)
+  simp only [Function.Embedding.trans_apply, Equiv.coe_toEmbedding] at H₁ H₂
+  rw [restrict_faceInclusion, ← H₁, ← H₂, restrict_faceInclusion, restrict_faceInclusion]
+
 end restrict
 
 end atlasIndex
