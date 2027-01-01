@@ -1080,6 +1080,21 @@ theorem pullbackStratIso_orderIso :
   rw [CellLikeStratification.castDimIso_orderIso, CellLikeStratification.comapIso_orderIso]
   exact OrderIso.refl_trans _
 
+open Classical in
+/-- If the footprints of the pullback atlas at the images of an embedding `g` cover, then so do
+the footprints of the atlas of `𝒜` over the image of `s`, transported along the inverse of
+`pullbackHomeomorph s`, at the images of `g` followed by `strataPullbackAtlasIndexEquiv`. -/
+theorem iUnion_footprint_transport_map_of_pullbackAtlas {A : Type*}
+    (g : A ↪ Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val)
+    (hg' : ⋃ I : Finset A, (𝒜.pullbackAtlas f s).footprint (I.map g) = univ) :
+    ⋃ I : Finset A, ((𝒜.atlas (t.map f) (D.X.strataPullbackOrderIso f _ t s)).transport
+      (pullbackHomeomorph s).symm
+      (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)).footprint
+        (I.map (g.trans (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding)) = univ := by
+  convert hg' using 1
+  simp [pullbackAtlas_def, footprint_relabel, Finset.map_map,
+    ImplicitAtlas.Core.footprint_transport]
+
 open Classical CellLikeStratification in
 /-- For an embedding `g` into the index set of the pullback over `s`, the cell-like stratified
 atlas of `𝒜` over the image of `s`, transported along the inverse of `pullbackHomeomorph s` and
@@ -1088,22 +1103,20 @@ over `s` relabelled along `g`: this is `pullbackStratIso`, read backwards, after
 along `g`. -/
 noncomputable def relabelPullbackStratIso {A : Type*} [DecidableEq A]
     (g : A ↪ Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val)
-    (hg : ⋃ I : Finset A, ((𝒜.atlas (t.map f) (D.X.strataPullbackOrderIso f _ t s)).transport
-      (pullbackHomeomorph s).symm
-      (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)).footprint
-        (I.map (g.trans (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding)) = univ)
     (hg' : ⋃ I : Finset A, (𝒜.pullbackAtlas f s).footprint (I.map g) = univ) :
     (((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).transport
         (pullbackHomeomorph s).symm
         (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)).relabel
-        (g.trans (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding) hg).Iso
+        (g.trans (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding)
+        (𝒜.iUnion_footprint_transport_map_of_pullbackAtlas f s g hg')).Iso
       ((𝒜.pullbackStrat f s).relabel g hg') :=
   (relabelRelabelIso ((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).transport
       (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s))
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding g
     (ImplicitAtlasWithBoundary.iUnion_footprint_transport_map _ _
       (𝒜.iUnion_footprint_pullback f s) _ _)
-    (by simpa only [footprint_relabel, Finset.map_map] using hg)).symm.trans <|
+    (by simpa only [footprint_relabel, Finset.map_map] using
+      𝒜.iUnion_footprint_transport_map_of_pullbackAtlas f s g hg')).symm.trans <|
   ((Iso.ofEq (transport_relabel (𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s))
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)
     (pullbackHomeomorph s).symm
@@ -1116,12 +1129,8 @@ open Classical CellLikeStratification in
 @[simp]
 theorem relabelPullbackStratIso_orderIso {A : Type*} [DecidableEq A]
     (g : A ↪ Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val)
-    (hg : ⋃ I : Finset A, ((𝒜.atlas (t.map f) (D.X.strataPullbackOrderIso f _ t s)).transport
-      (pullbackHomeomorph s).symm
-      (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)).footprint
-        (I.map (g.trans (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding)) = univ)
     (hg' : ⋃ I : Finset A, (𝒜.pullbackAtlas f s).footprint (I.map g) = univ) :
-    (𝒜.relabelPullbackStratIso f s g hg hg').orderIso =
+    (𝒜.relabelPullbackStratIso f s g hg').orderIso =
       (FlowModule.iicPullbackOrderIso s).symm := by
   dsimp only [relabelPullbackStratIso]
   apply (Iso.trans_orderIso _ _).trans
@@ -1314,8 +1323,6 @@ noncomputable def pullbackIsoFace :
     (transport_relabel (𝒜.strat (t.map f) u) g hg (pullbackHomeomorph sf).symm hbf)).trans <|
   -- the target side: put back the changes of poset and of dimension of `pullbackStrat f sf`
   𝒜.relabelPullbackStratIso f sf (Stratum.atlasIndex.faceInclusion _ h s.val)
-    (ImplicitAtlasWithBoundary.iUnion_footprint_transport_map (f := g) (hf := hg)
-      (e := (pullbackHomeomorph sf).symm) (hbd := hbf))
     (𝒜.iUnion_footprint_pullback_faceInclusion f h s)
 
 open Classical CellLikeStratification in
@@ -1360,7 +1367,7 @@ theorem pullbackIsoFace_orderIso :
   apply (Iso.trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans
   apply (OrderIso.refl_trans _).trans
-  exact 𝒜.relabelPullbackStratIso_orderIso f _ _ _ _
+  exact 𝒜.relabelPullbackStratIso_orderIso f _ _ _
 
 end pullbackFace
 
