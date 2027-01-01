@@ -42,7 +42,8 @@ The `ULift` puts the model vector space in the universe of `X_I`, as `orientatio
   Ceti's `TauCeti.ImplicitAtlas.exists_openPartialHomeomorph_of_mem_regLocus`,
   `TauCeti.ImplicitAtlas.nonneg_of_mem_regLocus` and
   `TauCeti.ImplicitAtlas.regLocus_eq_empty_of_neg`
-  for atlases without boundary.
+  for atlases without boundary. Then the footprint `V_I` is empty too
+  (`TauCeti.ImplicitAtlasWithBoundary.footprintOpens_eq_bot_of_neg`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusDim I`, the dimension `d + m_I` as a natural number,
   monotone in `I` (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_mono`). It depends only on the
   obstruction spaces and on `d`, not on the atlas
@@ -184,6 +185,14 @@ theorem nonneg_of_mem_regLocus {I : Finset A} {x : T I} (hx : x ∈ 𝒜.regLocu
 theorem regLocus_eq_empty_of_neg {I : Finset A}
     (hI : d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) < 0) : 𝒜.regLocus I = ∅ :=
   eq_empty_of_forall_notMem fun _ hx ↦ (𝒜.nonneg_of_mem_regLocus hx).not_gt hI
+
+/-- The regular footprint `V_I`, as an open of `X`, is empty when the expected dimension
+`d + dim E_I` is negative, since `X_I^reg` is (`regLocus_eq_empty_of_neg`). -/
+theorem footprintOpens_eq_bot_of_neg {I : Finset A}
+    (hI : d + Module.finrank ℝ ((α : I) → E α) < 0) : 𝒜.footprintOpens I = ⊥ := by
+  rw [Module.natCast_finrank_pi_finset] at hI
+  ext x
+  simp [𝒜.footprint_eq_empty_of_regLocus_eq_empty (𝒜.regLocus_eq_empty_of_neg hI)]
 
 /-- **Product charts on the model of `X_I^reg`.** For `I ⊆ J` and a point `x` of `Z_IJ` whose
 footprint `ψ_IJ(x)` lies in `X_I^reg`, the atlas has a local product chart of `X_J` at `x` with

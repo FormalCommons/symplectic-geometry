@@ -44,10 +44,23 @@ the first projection). The proof adapts that of
 `SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain` for the chains of the
 base.
 
+The file also defines the `τ`-fundamental chain of the total cell itself, before the projection,
+`SymplecticGeometry.CircleMFSet.totalFundamentalChain τ hτ R w f`, a singular `(n + 1)`-chain of
+`Δⁿ × S¹`: the image of the generator of the chains of `S.toMFSet` at `(n, f)`, with the identity
+of the total cell and the orientation `orientationProdCircle w` of the standard one, under the
+chain map of `τ` and `SymplecticGeometry.MFSet.simplicialChainsIso`. Its pushforward along the
+first projection is the projected fundamental chain
+(`SymplecticGeometry.CircleMFSet.singularChains_map_fst_totalFundamentalChain`), and its
+pushforward along any continuous map `k` from the total cell is the image of the generator with
+the map `k` (`SymplecticGeometry.CircleMFSet.singularChains_map_totalFundamentalChain`), since the
+chain map of `τ` and the isomorphism with singular chains are natural in the space.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.projectedFundamentalChain`: the fundamental chain of the total
   cell of a singular simplex of `E/S¹`, pushed forward to the standard simplex.
+* `SymplecticGeometry.CircleMFSet.totalFundamentalChain`: the fundamental chain of the total cell
+  of a singular simplex of `E/S¹`, as a singular chain of the total cell.
 
 ## Main results
 
@@ -56,6 +69,11 @@ base.
 * `SymplecticGeometry.CircleMFSet.singularChains_d_projectedFundamentalChain`: its singular
   boundary is the alternating sum of the pushforwards along the face inclusions of the chains of
   the faces.
+* `SymplecticGeometry.CircleMFSet.singularChains_map_totalFundamentalChain`: the pushforward of
+  the fundamental chain of the total cell along a map `k` from the total cell is the image of the
+  generator at `(n, f)` with the map `k`.
+* `SymplecticGeometry.CircleMFSet.singularChains_map_fst_totalFundamentalChain`: its pushforward
+  along the first projection is the projected fundamental chain.
 
 ## References
 
@@ -114,6 +132,71 @@ theorem projectedFundamentalChain_def {n : ℕ}
                 ((simplicial hE).base.cellMapFamily (PLCell.simplex.{0} n)).Generator n)
               (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)))) :=
   (rfl)
+
+/-- **The fundamental chain of a total cell** of the index `(n, f)` of `simplicial hE`, for a
+singular `n`-simplex `f` of `E/S¹`, an ordered triangulation `τ` of `(simplicial hE).toMFSet` and
+an orientation `w` of the model circle: the singular `(n + 1)`-chain of the total cell `Δⁿ × S¹`
+obtained from the generator of the chains of `(simplicial hE).toMFSet` on that cell at `(n, f)`,
+with the identity map and the product orientation `orientationProdCircle w` of the standard
+orientation of `Δⁿ`, by the chain map `MFSet.Triangulation.chainsToSimplicial` of `τ` and
+`MFSet.simplicialChainsIso`. The generator is written as the shift
+(`MFSet.Family.Generator.circleShearShift`) of the generator of degree `n` over the bases with
+the identity map. Its pushforward to `Δⁿ` by the first projection is
+`projectedFundamentalChain τ hτ R w f`
+(`singularChains_map_fst_totalFundamentalChain`). -/
+def totalFundamentalChain {n : ℕ} (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E)) :
+    ((singularChains R).obj (TopCat.of ((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩))).X (n + 1) :=
+  ((τ.chainsToSimplicial ((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩) R hτ ≫
+      (MFSet.simplicialChainsIso (TopCat.of ((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩)) R).hom).f
+        (n + 1)).hom
+    (MFSet.Family.chainsLof R
+      (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, ContinuousMap.id _⟩ :
+        ((simplicial hE).toMFSet.cellMapFamily
+          ((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩)).circleShearBase.Generator n).circleShearShift
+      (1 ⊗ₜ ((simplicial hE).base.cell ⟨⟨n⟩, f⟩).orientationProdCircle w
+        (PLCell.stdSimplexOrientation ⊤)))
+
+/-- `SymplecticGeometry.CircleMFSet.totalFundamentalChain` unfolded. -/
+theorem totalFundamentalChain_def {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E)) :
+    totalFundamentalChain τ hτ R w f =
+      ((τ.chainsToSimplicial ((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩) R hτ ≫
+          (MFSet.simplicialChainsIso (TopCat.of ((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩)) R).hom).f
+            (n + 1)).hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, ContinuousMap.id _⟩ :
+            ((simplicial hE).toMFSet.cellMapFamily
+              ((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩)).circleShearBase.Generator n).circleShearShift
+          (1 ⊗ₜ ((simplicial hE).base.cell ⟨⟨n⟩, f⟩).orientationProdCircle w
+            (PLCell.stdSimplexOrientation ⊤))) :=
+  (rfl)
+
+/-- **The pushforward of the fundamental chain of a total cell.** The pushforward of
+`totalFundamentalChain τ hτ R w f` along a continuous map `k` from the total cell of `(n, f)` to
+`Z` is the image, under the triangulation map of `τ` and `MFSet.simplicialChainsIso` for `Z`, of
+the generator of the chains of `(simplicial hE).toMFSet` on `Z` at `(n, f)` with the map `k` and
+the product orientation of the standard orientation of `Δⁿ` with `w`. -/
+theorem singularChains_map_totalFundamentalChain {Z : Type} [TopologicalSpace Z] {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
+    (k : C((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩, Z)) :
+    (((singularChains R).map (TopCat.ofHom k)).f (n + 1)).hom
+        (totalFundamentalChain τ hτ R w f) =
+      ((τ.chainsToSimplicial Z R hτ ≫ (MFSet.simplicialChainsIso (TopCat.of Z) R).hom).f
+          (n + 1)).hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, k⟩ :
+            ((simplicial hE).toMFSet.cellMapFamily Z).circleShearBase.Generator n).circleShearShift
+          (1 ⊗ₜ ((simplicial hE).base.cell ⟨⟨n⟩, f⟩).orientationProdCircle w
+            (PLCell.stdSimplexOrientation ⊤))) := by
+  -- The triangulation map and `simplicialChainsIso` are natural in the space.
+  rw [totalFundamentalChain_def, ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
+    Category.assoc, ← MFSet.chainsMap_comp_simplicialChainsIso_hom, TopCat.hom_ofHom,
+    ← MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, HomologicalComplex.comp_f,
+    ModuleCat.comp_apply, MFSet.chainsMap_f_chainsLof_apply]
+  -- The generator `CellMapFamily.postcomp k _` has the map `k.comp (ContinuousMap.id _)`, which
+  -- is `k` by definition; the type of the summand depends on the generator, so the two
+  -- generators cannot be rewritten into each other.
+  rfl
 
 /-- The composite that defines `SymplecticGeometry.CircleMFSet.projectedFundamentalChain`, on all
 chains of `(simplicial hE).base` on a space `Z`, is natural in `Z`. -/
@@ -178,6 +261,25 @@ theorem singularChains_map_projectedFundamentalChain {Z : Type} [TopologicalSpac
   -- is `k` by definition; the type of the summand depends on the generator, so the two
   -- generators cannot be rewritten into each other.
   rfl
+
+/-- **The projected fundamental chain is a pushforward of the fundamental chain of the total
+cell.** The pushforward of `totalFundamentalChain τ hτ R w f` along the first projection of the
+total cell `Δⁿ × S¹` of `(n, f)` to `Δⁿ` is `projectedFundamentalChain τ hτ R w f`. -/
+theorem singularChains_map_fst_totalFundamentalChain {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E)) :
+    (((singularChains R).map (TopCat.ofHom
+        (ContinuousMap.fst : C((simplicial hE).toMFSet.cell ⟨⟨n⟩, f⟩, PLCell.simplex.{0} n)))).f
+        (n + 1)).hom (totalFundamentalChain τ hτ R w f) =
+      projectedFundamentalChain τ hτ R w f := by
+  rw [singularChains_map_totalFundamentalChain, projectedFundamentalChain_def,
+    MFSet.Family.chainsMap_f_chainsLof_apply, MFSet.Family.chainsCircleShear_chainsLof,
+    LinearMap.baseChange_tmul]
+  -- The summands on the two sides are those of the shifts of two generators with the same index
+  -- and the same orientation: the generator with the map `ContinuousMap.fst`, and the image under
+  -- the first projection of the generator with the identity map.
+  congr 3
+  exact MFSet.Family.Generator.ext rfl ((cast_eq _ _).trans
+    ((MFSet.cellMapFamilyHomCircleShearBase_app _ _ _).trans (ContinuousMap.id_comp _)).symm)
 
 /-- **The boundary of the projected fundamental chains** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. For a singular `(n + 1)`-simplex `f` of `E/S¹`, the singular differential of
