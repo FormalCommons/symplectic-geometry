@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Model
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
+import TauCeti.Algebra.Homology.Embedding.Extend
 public import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
@@ -171,38 +172,27 @@ theorem lineBundleModelThomCap_apply (m : ℕ)
 
 /-- **`lineBundleModelThomCap` commutes with the singular differentials.** For a singular chain
 `x` of degree `m + 3` of the base cell $\mathrm{cell}(i)$,
-$p_*((\iota_0)_* \partial x ⌢ K_\sigma^* \tau) = \partial \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$:
-each factor of `lineBundleModelThomCap_def` is a degree of a chain map, or of the identification
-of a complex with its extension along `embeddingDownAdd 2` in degrees `m + 3` and `m + 2`, which
-commutes with the differentials by `HomologicalComplex.extend_d_eq`. No sign appears, since the
-sign of `TopPair.absolutePushforwardCapChainMap` is already part of that chain map. -/
+$p_*((\iota_0)_* \partial x ⌢ K_\sigma^* \tau) = \partial \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$.
+No sign appears, since the sign of `TopPair.absolutePushforwardCapChainMap` is already part of
+that chain map. -/
 @[reassoc]
 theorem lineBundleModelThomCap_comp_d (m : ℕ) :
     lineBundleModelThomCap P R e σ (m + 1) ≫
         ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 1) m =
       ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 3) (m + 2) ≫
         lineBundleModelThomCap P R e σ m := by
-  have hext : (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
-      (ModuleCat.of R R)).extendXIso (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ)))
-        (i := m + 1) (by simp)).hom ≫
-      ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
-        (ModuleCat.of R R)).d (m + 1) m =
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
-        (ModuleCat.of R R)).extend (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ)))).d
-          (m + 1 + 2) (m + 2) ≫
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
-        (ModuleCat.of R R)).extendXIso (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ)))
-        (i := m) (by simp)).hom := by
-    rw [extend_d_eq _ _ (i := m + 1) (j := m) (by simp) (by simp)]
-    simp
-  -- The factors of `lineBundleModelThomCap_def` pass from one form of the singular chains of a
-  -- space to another (as a space and as the ambient space of a pair with empty subspace), which
-  -- agree only up to unfolding `singularChains`, so the rewrites are up to instances.
+  -- Each factor of `lineBundleModelThomCap_def` commutes with the differentials: the chain maps by
+  -- `Hom.comm`, and the identification of a complex with its extension along `embeddingDownAdd 2`
+  -- by Tau Ceti's `HomologicalComplex.extend_d_comp_extendXIso_hom`.
+  -- The factors pass from one form of the singular chains of a space to another (as a space
+  -- and as the ambient space of a pair with empty subspace), which agree only up to unfolding
+  -- `singularChains`, so the rewrites are up to instances.
   rw [lineBundleModelThomCap_def, lineBundleModelThomCap_def]
   erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
     Hom.comm (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-      (ModuleCat.of R R))) (m + 1) m, reassoc_of% hext, Hom.comm_assoc, Hom.comm_assoc,
-    Hom.comm_assoc]
+      (ModuleCat.of R R))) (m + 1) m,
+    ← extend_d_comp_extendXIso_hom_assoc _ _ (i' := m + 1 + 2) (j' := m + 2) (i := m + 1) (j := m)
+      (by simp) (by simp), Hom.comm_assoc, Hom.comm_assoc, Hom.comm_assoc]
   -- The two sides differ only in writing the degree `m + 3` as `m + 1 + 2`.
   rfl
 
@@ -256,7 +246,7 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
   -- The quotient maps onto relative chains commute with the pushforwards along `k_σ` and `ι₀`
   -- (`TopPair.singularChainComplexπ_f_singularChains_map_f_apply`). The intermediate modules of the
   -- two sides are written as singular chains of a space or as the ambient chains of a pair, which
-  -- agree only up to unfolding `singularChains`, so the rewrites are up to instances.
+  -- `singularChains`, so the rewrites are up to instances.
   rw [← pairSectionBorelPairMap_fst]
   erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply, elementwise_of% hs,
     elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp),
