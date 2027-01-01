@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simpli
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.ToSimplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The projected fundamental chains of the total cells of the simplicial circle MF-set
@@ -362,26 +363,13 @@ theorem singularChains_d_totalFundamentalChain {n : ℕ}
     ModuleCat.hom_comp, LinearMap.comp_apply,
     ← LinearMap.comp_apply (((MFSet.Family.chains _ R).d (n + 1 + 1) (n + 1)).hom),
     MFSet.Family.chains_d_comp_chainsCircleShear, LinearMap.comp_apply]
-  -- The MF-set of bases of `simplicial hE` is `MFSet.singular` only by definition
-  -- (`simplicial_base`), and the generator's type depends on it, so `rw` does not match the
-  -- boundary lemma of the families over `MFSet.singular` here.
-  erw [MFSet.chains_d_chainsLof_singular_cast]
-  rw [map_sum, map_sum]
+  rw [MFSet.chains_d_chainsLof_singular_cast, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower,
     singularChains_map_totalFundamentalChain, MFSet.Family.chainsCircleShear_chainsLof,
     LinearMap.baseChange_tmul]
   -- The two generators have the same index; their maps agree through the identification of
   -- the total cells of the two readings of the index of the face.
-  have hcell {j j' : (simplicial hE).base.ι} (h : j = j')
-      (y : (simplicial hE).toMFSet.cell j) :
-      (ContinuousMap.ofClass (ConcreteCategory.hom (eqToHom
-          (congrArg (simplicial hE).base.cell h.symm)))).prodMap
-        (ContinuousMap.id (AddCircle (1 : ℝ)))
-        (ConcreteCategory.hom (eqToHom (congrArg (simplicial hE).toMFSet.cell h)) y) = y := by
-    subst h
-    rw [eqToHom_refl, eqToHom_refl, CategoryTheory.id_apply]
-    exact Prod.ext (CategoryTheory.id_apply y.1) rfl
   congr 4
   refine MFSet.Family.Generator.ext rfl ((cast_eq _ _).trans ?_)
   refine (MFSet.cast_continuousMap_eq_iff (Y := (simplicial hE).toMFSet)
@@ -395,7 +383,10 @@ theorem singularChains_d_totalFundamentalChain {n : ℕ}
     (congrArg ((simplicial hE).toMFSet.cellFaceMap ⟨⟨n + 1⟩, f⟩
       ((PLCell.simplexFacet i, ⊤) :
         ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).Idx × PLCell.circle.Idx))
-      (hcell (MFSet.singular_faceIdx_simplexFacet f i) x)).symm
+      (by
+        rw [(simplicial hE).base.eqToHom_cell_prod_circle_apply
+          (MFSet.singular_faceIdx_simplexFacet f i)]
+        exact Prod.ext (eqToHom_symm_eqToHom_apply _ x.1) rfl)).symm
 
 end SymplecticGeometry.CircleMFSet
 
