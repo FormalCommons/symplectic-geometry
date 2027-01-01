@@ -35,8 +35,10 @@ made of the moves of the twists past `φ^*`, the square `sqi`, `α_J` and the pr
 `m`. The two composites are then the pullbacks along `φ` of the two sides of the field
 `o.normalIso_footprintMap` at `I ⊆ J`, followed by the square `sqψ` and `β_I`. The moves of the
 twist by `k ⊗ o_s` around the squares use
-`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`, and the swap
-of the twists pulled back along `φ` uses
+`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`. On the right
+sides, the precomposition with `m` moves past the swap of the twists by
+`CategoryTheory.Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`, and the
+swap pulled back along `φ` is
 `TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app`.
 
 The relabelled stratification (`CellLike/Orientation/Relabel/Footprint.lean`) and the change of
