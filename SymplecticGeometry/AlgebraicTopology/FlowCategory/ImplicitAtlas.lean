@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Prod
