@@ -19,12 +19,13 @@ This file shows that this cannot happen when the `y ν` are stable, `ω` is clos
 compact: every root sphere component is attached at a point of attachment of `B`.
 
 The argument is the one of `SymplecticGeometry.Floer.Trajectory.IsStable.le_energyOn`, carried
-to the limit. By `SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.le_sum_totalEnergy`
-(`Limit/SphereComponentTrees.lean`), on stable trajectories the limit energies of the root
-components at the point of `a`, with their descendants, add up to at least the quantum `ħ` of
-nonconstant spheres. Were the point of `a` not a point of attachment of `B`, that sum would
-vanish (`ChainLimit.sum_totalEnergy_eq_zero`), while `ħ > 0` when `ω` is closed and `M` is
-compact, by `SymplecticGeometry.Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`.
+to the limit. By
+`SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.le_sum_isAncestor_totalEnergy`
+(`Limit/SphereComponentTrees.lean`), on stable trajectories the limit energies of `a` and of its
+descendants add up to at least the quantum `ħ` of nonconstant spheres. Were the point of `a` not
+a point of attachment of `B`, that sum would vanish (`ChainLimit.sum_totalEnergy_eq_zero`), while
+`ħ > 0` when `ω` is closed and `M` is compact, by
+`SymplecticGeometry.Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`.
 
 ## Main results
 
@@ -67,16 +68,10 @@ attachment of the level `i a` of `B`. -/
 theorem mem_Z_of_p_eq_none (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable)
     (h : B.ChainLimit e E₀ y hL c) {a : Fin h.spheres.k} (ha : h.spheres.p a = none) :
     (h.spheres.s₀ a, h.spheres.t₀ a) ∈ B.Z (h.spheres.i a) := by
-  classical
   by_contra hZ
   obtain ⟨ħ, hħ, hq⟩ := σ.exists_pos_isSphereEnergyQuantum hω
-  obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective (h.spheres.t₀ a)
-  refine (h.spheres.le_sum_totalEnergy hy hq ha ht).not_gt (lt_of_eq_of_lt ?_ hħ)
-  -- Every root at the point of `a` is attached at no point of attachment of `B`.
-  refine Finset.sum_eq_zero fun a' ha' ↦ ?_
-  obtain ⟨ha'p, ha'i, ha's, ha't⟩ := mem_rootComponentsAt.1 ha'
-  refine h.sum_totalEnergy_eq_zero a' ha'p ?_
-  rwa [ha'i, ha's, ha't, ht]
+  exact (h.spheres.le_sum_isAncestor_totalEnergy hy hq a).not_gt
+    (h.sum_totalEnergy_eq_zero a ha hZ ▸ hħ)
 
 end BubblingLimit.ChainLimit
 
