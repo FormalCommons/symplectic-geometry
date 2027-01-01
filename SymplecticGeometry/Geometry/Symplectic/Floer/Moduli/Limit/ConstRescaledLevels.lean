@@ -212,6 +212,7 @@ theorem IsConstRescaledLevelsAcross.isConstRescaledLevels {G : Set R.ι}
 
 /-- One choice of witnesses that relates distinct sources by the relation that always holds is
 just one choice of witnesses. -/
+@[simp]
 theorem isConstRescaledLevelsAcross_true_iff {G : Set R.ι} :
     R.IsConstRescaledLevelsAcross U φ Y V (fun _ _ _ _ _ _ _ _ ↦ True) G ↔
       R.IsConstRescaledLevels U φ Y V G :=
