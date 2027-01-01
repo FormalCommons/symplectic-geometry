@@ -20,7 +20,8 @@ The image of `X` in `OnePoint X` is closed exactly when `X` is compact
 `OnePoint.isOpenEmbedding_coe`. For any `X`, the frontier of the image of a set with compact
 closure is the image of its frontier (`OnePoint.frontier_image_coe`). Maps that agree outside a
 closed compact set have extensions `OnePoint.map` that agree near `∞`
-(`OnePoint.map_eventuallyEq_map_nhds_infty`).
+(`OnePoint.map_eventuallyEq_map_nhds_infty`). A limit of points that eventually lie in the image of
+a set with compact closure is not `∞` (`OnePoint.ne_infty_of_tendsto_of_eventually_mem_image`).
 
 ## Main results
 
@@ -33,6 +34,8 @@ closed compact set have extensions `OnePoint.map` that agree near `∞`
   in `OnePoint X` is the image of the frontier of `s`.
 * `OnePoint.map_eventuallyEq_map_nhds_infty`: maps that agree outside a closed compact set have
   extensions to the one-point compactifications that agree near `∞`.
+* `OnePoint.ne_infty_of_tendsto_of_eventually_mem_image`: a limit of points that eventually lie
+  in the image of a set with compact closure is not `∞`.
 -/
 
 public section
@@ -97,6 +100,15 @@ theorem frontier_image_coe {s : Set X} (hs : IsCompact (closure s)) :
     rw [← preimage_image_eq s coe_injective,
       ← isOpenMap_coe.preimage_interior_eq_interior_preimage continuous_coe]
     exact mem_preimage.2 h
+
+/-- A limit of points that eventually lie in the image of a set `s` of `X` with compact closure is
+not `∞`. -/
+theorem ne_infty_of_tendsto_of_eventually_mem_image {α : Type*} {l : Filter α} [l.NeBot]
+    {s : Set X} (hs : IsCompact (closure s)) {y : α → OnePoint X} {w : OnePoint X}
+    (hy : Tendsto y l (𝓝 w)) (h : ∀ᶠ a in l, y a ∈ ((↑) : X → OnePoint X) '' s) : w ≠ ∞ := by
+  rintro rfl
+  exact infty_notMem_image_coe ((isClosed_image_coe.2 ⟨isClosed_closure, hs⟩).mem_of_tendsto hy
+    (h.mono fun _ ⟨x, hx, e⟩ ↦ ⟨x, subset_closure hx, e⟩))
 
 /-- If two maps `f g : X → Y` agree outside a closed compact set, that is along
 `coclosedCompact X`, their extensions `OnePoint.map f` and `OnePoint.map g` agree on a
