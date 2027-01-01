@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
 
 /-!
@@ -169,17 +170,17 @@ theorem branchScale_sq_ne_zero : ((x.branchScale α : ℂ) ^ 2) ≠ 0 := by
 
 /-- The rescaled centred coordinate of the segment of `α` at a branch, as an invertible
 matrix: the centred coordinate `TreeCurve.centeredMoebius` times the dilation
-`diag(x.branchScale α, 1)`. -/
+`Diffeomorph.dilation` by `x.branchScale α`, whose matrix is `diag(x.branchScale α, 1)`. -/
 private def branchMatrix (e : (x.markedSegment α).Flag × Bool) : GL (Fin 2) ℂ :=
   (x.markedSegment α).centeredMoebius e *
-    GeneralLinearGroup.mkOfDetNeZero !![(x.branchScale α : ℂ), 0; 0, 1]
-      (by simpa using (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne'))
+    Diffeomorph.dilation
+      ⟨(x.branchScale α : ℂ), Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne'⟩
 
 private theorem coe_branchMatrix (e : (x.markedSegment α).Flag × Bool) :
     (x.branchMatrix α e : Matrix (Fin 2) (Fin 2) ℂ) =
       (x.markedSegment α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1] := by
   rw [branchMatrix, Units.val_mul, StableCurve.TreeCurve.coe_centeredMoebius,
-    GeneralLinearGroup.val_mkOfDetNeZero]
+    Diffeomorph.coe_dilation]
 
 private theorem ofHomogeneous_branchMatrix_mulVec (e : (x.markedSegment α).Flag × Bool) :
     ofHomogeneous ((x.branchMatrix α e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![0, 1]) =

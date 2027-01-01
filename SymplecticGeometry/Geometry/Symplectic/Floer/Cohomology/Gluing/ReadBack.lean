@@ -220,6 +220,7 @@ def coreForm (ρ₀ : ℝ) (v : x.domain.V)
       V (g.coreClass hr v) (g.coreMoebius v • (z : OnePoint ℂ)) :=
   g.classForm hr (g.coreClass hr v) (g.coreMoebius v) η z
 
+@[simp]
 theorem coreForm_def (ρ₀ : ℝ) (v : x.domain.V) (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z)
     (z : g.deformDomain.core ρ₀ v) :
     g.coreForm hr ρ₀ v η z = g.classForm hr (g.coreClass hr v) (g.coreMoebius v) η z :=
