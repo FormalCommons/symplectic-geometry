@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.MapCoefficients
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Basic
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
 # Relative cones with coefficients in a flat module
@@ -47,6 +49,13 @@ in the flat module `V`
 `TauCeti.localHomologyTensorIso` is (`TauCeti.localHomologyTensorIso_hom_naturality_right`). The
 comparison with local homology is the square on local chains
 `TauCeti.whiskerRight_localChainKPresheafHomologyIsoOf_hom_comp_localHomologyTensorNatIso_hom`.
+
+The identification also commutes with the connecting morphisms
+`SymplecticGeometry.relativeConeHomologyZeroδ` of the cones to the local homology of `N`
+(`SymplecticGeometry.whiskerRight_relativeConeHomologyZeroδ_comp_localHomologyTensorNatIso_hom`):
+the projection of the cone onto its shifted first term commutes with `- ⊗ V` on cohomology
+(`CochainComplex.mappingCone.map_homologyMap_triangle_mor₃_comp_shiftIso_hom_app`), and the
+square on the local chains of `N`, in degree `1`, is the one above.
 
 ## References
 
@@ -411,6 +420,64 @@ theorem whiskerRight_mappingConeInr_comp_relativeConeHomologyZeroTensorIso_hom (
         ((mappingConeInr_comp_relativeConeKPresheafOfCoefficientMap N Z p _).trans
           (congrArg (· ≫ _) (localChainKPresheafCoefficientIso_hom _ Z p).symm)))).trans
         (Category.assoc _ _ _).symm)))
+
+/-- **The square with the connecting morphism.** For a cone degree `q + 1`, the identification
+`SymplecticGeometry.relativeConeHomologyZeroTensorIso` commutes with the connecting morphisms
+`SymplecticGeometry.relativeConeHomologyZeroδ` to `K ↦ H_q(N, N ∖ Z K)`: `δ` with coefficients
+`k`, tensored with `V`, followed by the identification `TauCeti.localHomologyTensorNatIso` of
+local homology with flat coefficients, is the identification on `H⁰` of the cones followed by `δ`
+with coefficients `V`. -/
+@[reassoc]
+theorem whiskerRight_relativeConeHomologyZeroδ_comp_localHomologyTensorNatIso_hom (q : ℕ) :
+    Functor.whiskerRight (relativeConeHomologyZeroδ (ModuleCat.of k k) N Z q) (tensorRight V) ≫
+        Functor.whiskerLeft (relativeConeSupportOf N Z).monotone.functor.op
+          (localHomologyTensorNatIso V N q).hom =
+      (relativeConeHomologyZeroTensorIso N Z (q + 1) V).hom ≫
+        relativeConeHomologyZeroδ V N Z q := by
+  -- the square on the local chains of `N`, in degree `1`
+  have sq := whiskerRight_localChainKPresheafHomologyIsoOf_hom_comp_localHomologyTensorNatIso_hom
+    V (relativeConeSupportOf N Z) (q + 1) q (i := 1) (by ring)
+  rw [← Category.assoc, Iso.comp_inv_eq] at sq
+  ext K : 2
+  have sqK := congr_app sq K
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    Category.assoc, localChainKPresheafHomologyIsoOf_hom_app, homologyFunctor_map,
+    localChainKPresheafCoefficientIso_hom] at sqK
+  -- the square of the inclusions of `N` in `M` with the change of coefficients on chains
+  have comm := congr_app
+    (whiskerRight_relativeConeInclusion_comp_localChainKPresheafMapCoefficientsIso_hom_assoc N Z
+      (q + 1) (tensorRight V) (ModuleCat.of k k)
+      (localChainKPresheafCoefficientMap (λ_ V).hom Z (q + 1))) K
+  rw [relativeConeInclusion_comp_localChainKPresheafCoefficientMap] at comm
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app] at comm
+  replace comm := comm.trans (Category.assoc _ _ _).symm
+  have key := CochainComplex.mappingCone.map_homologyMap_triangle_mor₃_comp_shiftIso_hom_app
+    (tensorRight V) _ _ _ _ comm 0 1 (by simp)
+  -- the change of coefficients on the cone at `K` is the map of mapping cones of that square
+  have hΨ : (relativeConeKPresheafOfMapCoefficientsIso N Z (q + 1) (tensorRight V)
+      (ModuleCat.of k k)).hom.app K ≫
+      (relativeConeKPresheafOfCoefficientIso N Z (q + 1) (λ_ V)).hom.app K =
+      (CochainComplex.mappingCone.mapHomologicalComplexIso _ _).hom ≫
+        CochainComplex.mappingCone.map _ _ _ _ comm := by
+    rw [relativeConeKPresheafOfMapCoefficientsIso_def, Iso.trans_hom, NatTrans.comp_app,
+      NatTrans.mappingConeFunctorCompMapHomologicalComplexIso_hom_app,
+      NatTrans.mappingConeFunctorMapIso_hom, relativeConeKPresheafOfCoefficientIso_hom,
+      relativeConeKPresheafOfCoefficientMap_def, NatTrans.mappingConeFunctorMap_app,
+      NatTrans.mappingConeFunctorMap_app]
+    exact (Category.assoc _ _ _).trans
+      (congrArg (_ ≫ ·) (CochainComplex.mappingCone.map_comp ..).symm)
+  rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    relativeConeHomologyZeroδ_app, relativeConeHomologyZeroδ_app,
+    relativeConeHomologyZeroTensorIso_hom_app, hΨ]
+  -- `erw` and the closing `exact`: after `relativeConeHomologyZeroδ_app`, the objects of the
+  -- composites are those of the cones and of the local chains only up to unfolding
+  -- `relativeConeKPresheafOf` and `localChainKPresheaf`
+  erw [Functor.map_comp, Functor.map_comp]
+  simp only [Category.assoc]
+  erw [sqK]
+  erw [← Functor.map_comp_assoc]
+  erw [reassoc_of% key]
+  exact (Category.assoc _ _ _).symm
 
 end Flat
 

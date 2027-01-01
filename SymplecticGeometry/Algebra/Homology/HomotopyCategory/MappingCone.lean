@@ -12,11 +12,13 @@ public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 import TauCeti.Algebra.Homology.HomotopyCofiber.HomologySequence
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.ShiftSequence
 
 /-!
 # Mapping cones: coproducts, limits, and maps of mapping cone functors
@@ -122,6 +124,12 @@ In an abelian category, on cohomology:
 * the third map of the triangle is natural for the map of mapping cones induced by a commutative
   square (`CochainComplex.mappingCone.homologyMap_map_comp_triangle_mor₃`, from the third square
   of Mathlib's `CochainComplex.mappingCone.triangleMap`);
+* the third map of the triangle commutes with a functor `F` that preserves homology, through the
+  comparison of `F` of a mapping cone with the mapping cone of the image
+  (`CochainComplex.mappingCone.map_homologyMap_triangle_mor₃_comp_shiftIso_hom_app`). On chains
+  this is Mathlib's `CochainComplex.mappingCone.map_δ`; on cohomology it also uses the
+  commutation of `F` with the shift sequence,
+  `CochainComplex.map_shiftIso_hom_app_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app`;
 * for a short exact sequence `S`, the third map of the triangle of the mapping cone of `S.f` is the
   connecting morphism of `S` after `descShortComplex S`
   (`CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom`). It restates Mathlib's
@@ -375,6 +383,46 @@ lemma homologyMap_map_comp_triangle_mor₃ (n₀ n₁ : ℤ) (h : 1 + n₀ = n�
     (((HomologicalComplex.homologyFunctor C _ 0).shiftIso 1 n₀ n₁ h).hom.naturality a)
 
 end Map
+
+section MapFunctor
+
+variable {D : Type*} [Category* D] [Abelian D] (F : C ⥤ D) [F.Additive] [F.PreservesHomology]
+  {K L : CochainComplex C ℤ} {K' L' : CochainComplex D ℤ} (φ : K ⟶ L) (φ' : K' ⟶ L')
+  (a : (F.mapHomologicalComplex _).obj K ⟶ K') (b : (F.mapHomologicalComplex _).obj L ⟶ L')
+  (comm : (F.mapHomologicalComplex _).map φ ≫ b = a ≫ φ')
+
+/-- In cohomology, the third morphism `mappingCone φ ⟶ K⟦1⟧` of the standard triangle, read in
+`H^n₁(K)` through `H^n₀(K⟦1⟧) ≅ H^n₁(K)`, commutes with a functor `F` that preserves homology and
+with maps of complexes out of the images under `F`: for a commutative square
+`F φ ≫ b = a ≫ φ'`, `F` of that map followed by `a` on `H^n₁` agrees, through the comparisons
+`F.mapHomologicalComplexCompHomologyFunctorIso`, with the comparison
+`mapHomologicalComplexIso φ F` of `F (mappingCone φ)` with `mappingCone (F φ)`, the map of
+mapping cones induced by the square, and the third morphism of the triangle of `φ'`. -/
+@[reassoc]
+lemma map_homologyMap_triangle_mor₃_comp_shiftIso_hom_app (n₀ n₁ : ℤ) (h : 1 + n₀ = n₁) :
+    F.map (HomologicalComplex.homologyMap (triangle φ).mor₃ n₀ ≫
+        ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 n₀ n₁ h).hom.app
+          K) ≫
+        (F.mapHomologicalComplexCompHomologyFunctorIso (ComplexShape.up ℤ) n₁).inv.app K ≫
+          HomologicalComplex.homologyMap a n₁ =
+      (F.mapHomologicalComplexCompHomologyFunctorIso (ComplexShape.up ℤ) n₀).inv.app
+          (mappingCone φ) ≫
+        HomologicalComplex.homologyMap ((mapHomologicalComplexIso φ F).hom ≫
+          map ((F.mapHomologicalComplex _).map φ) φ' a b comm) n₀ ≫
+        HomologicalComplex.homologyMap (triangle φ').mor₃ n₀ ≫
+          ((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) 0).shiftIso 1 n₀ n₁ h).hom.app
+            K' := by
+  have hθ := (F.mapHomologicalComplexCompHomologyFunctorIso (ComplexShape.up ℤ) n₀).inv.naturality
+    (triangle φ).mor₃
+  dsimp only [Functor.comp_map, HomologicalComplex.homologyFunctor_map, triangle_obj₁,
+    triangle_obj₃] at hθ
+  rw [Functor.map_comp, Category.assoc,
+    map_shiftIso_hom_app_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_assoc,
+    reassoc_of% hθ, ← HomologicalComplex.homologyMap_comp_assoc, map_δ,
+    HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_comp, Category.assoc,
+    Category.assoc, homologyMap_map_comp_triangle_mor₃]
+
+end MapFunctor
 
 variable {S : ShortComplex (CochainComplex C ℤ)}
 
