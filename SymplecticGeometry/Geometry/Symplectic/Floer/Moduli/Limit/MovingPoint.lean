@@ -32,7 +32,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   level, and `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelAffineEquiv`: the same as an affine
   automorphism of the plane, at a step with `κₙ ≠ 0`.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceRescale`: the rescaling of a source of the tree,
-  a level or the neck above a level, at the level where the source is read.
+  a level or the neck above a level, at the level where the source is read, and
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceCoord`: the reading of a point at that level,
+  which goes the other way.
 
 ## Main results
 
@@ -274,6 +276,46 @@ theorem sourceRescale_inr_of_parent_eq_some {k j : T.ι} (hk : T.parent k = Opti
 theorem sourceRescale_inr_root (n : ℕ) (y : ℝ × ℝ) : T.sourceRescale (.inr T.root) n y = y := by
   rw [sourceRescale_def, Sum.elim_inr, SymplecticGeometry.Floer.BubbleLevelTree.parent_root,
     Option.elim_none]
+
+/-- **The reading at a source.** A source `s : T.ι ⊕ T.ι` of `T` is a level `Sum.inl j` or the
+neck `Sum.inr k` above a level `k`, and a point of a neck is read at the parent of `k`. At step
+`n`, the point `y` of the plane is read as `T.levelCoord j n y` at the level `j` at which `s` is
+read, and stays `y` when `s` is the neck above the root. It goes the other way from
+`BubbleTreeLevels.sourceRescale`. -/
+noncomputable def sourceCoord (s : T.ι ⊕ T.ι) (n : ℕ) (y : ℝ × ℝ) : ℝ × ℝ :=
+  (s.elim Option.some T.parent).elim y fun j ↦ T.levelCoord j n y
+
+theorem sourceCoord_def (s : T.ι ⊕ T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    T.sourceCoord s n y = (s.elim Option.some T.parent).elim y fun j ↦ T.levelCoord j n y :=
+  (rfl)
+
+/-- At a level `j`, the reading at the source is the reading at the level. -/
+@[simp]
+theorem sourceCoord_inl (j : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    T.sourceCoord (.inl j) n y = T.levelCoord j n y := by
+  rw [sourceCoord_def, Sum.elim_inl, Option.elim_some]
+
+/-- In the neck above a level `k` whose parent is `j`, the reading at the source is the reading
+at the level `j`. -/
+@[simp]
+theorem sourceCoord_inr_of_parent_eq_some {k j : T.ι} (hk : T.parent k = Option.some j)
+    (n : ℕ) (y : ℝ × ℝ) : T.sourceCoord (.inr k) n y = T.levelCoord j n y := by
+  rw [sourceCoord_def, Sum.elim_inr, hk, Option.elim_some]
+
+/-- In the neck above the root, the reading at the source leaves the point unchanged. -/
+@[simp]
+theorem sourceCoord_inr_root (n : ℕ) (y : ℝ × ℝ) : T.sourceCoord (.inr T.root) n y = y := by
+  rw [sourceCoord_def, Sum.elim_inr, SymplecticGeometry.Floer.BubbleLevelTree.parent_root,
+    Option.elim_none]
+
+/-- Along a subsequence `χ`, the reading at a source at step `n` is the reading of `T` at step
+`χ n`. -/
+@[simp]
+theorem sourceCoord_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    (s : T.ι ⊕ T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    (T.compStrictMono hχ hP).sourceCoord s n y = T.sourceCoord s (χ n) y :=
+  (rfl)
 
 /-- **The rescaling of a level as an affine equivalence.** At a step where the composed scale
 `κₙ = T.ε i n * T.ε' i n` of a level is not zero, the rescaling `y ↦ cₙ + κₙ • y` of the level

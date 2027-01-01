@@ -294,14 +294,12 @@ theorem isHom_boundaryNormalIso_hom :
     (ofHom_subtypeVal_restrictAction
       (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)) _ _ hY')
   -- `ι'^* j^* ≅ (φ ≫ ι)^* ≅ φ^* ι^*`
-  have h3 := IsHom.pullbackCompIsoOfComm_hom_app (e'' := eX) (πf := MonoidHom.id _)
-    (πg := MonoidHom.id _) (πf' := MonoidHom.id _) (πg' := MonoidHom.id _)
+  have h3 := IsHom.pullbackCompIsoOfComm_hom_app' (e'' := eX)
     (ofHom_subtypeVal_restrictAction
       (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)) _ _ hY')
     (𝒜.regLocusBoundaryAtlasInclusion_act I) hφ
     (ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) _ _ hY)
-    (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s) rfl
-  simp only [comap_id] at h3
+    (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)
   -- the twist moved past `φ^*`
   have h4 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))

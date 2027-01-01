@@ -421,8 +421,9 @@ an adapted pseudo-gradient of the Morse function `f` for the metric `g`, with an
 `𝔬` is orientation data for it, then at each critical point `q` and each point `z` of the stable
 set of `q`, the normal coordinates `hX.stableNormal (𝔬.chart q) z`, read on the normal space of
 the stable set, carry the coorientation `SymplecticGeometry.stableCoorientation`, for the
-orientation of `unstableTangent g hf q` that `SymplecticGeometry.unstableTangentChartEquiv`
-matches with `𝔬.orientation q`, to `𝔬.orientation q`. -/
+orientation `𝔬.unstableTangentOrientation g hf hfM q` of `unstableTangent g hf q`, which
+`SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation q`, to
+`𝔬.orientation q`. -/
 theorem orientation_map_stableSetNormalEquiv_stableCoorientation
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hfM : IsMorse 𝓘(ℝ, E) f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -433,12 +434,10 @@ theorem orientation_map_stableSetNormalEquiv_stableCoorientation
           (𝔬.coord_mfderiv_chart q) hz)
         (stableCoorientation g hf
           (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-            (𝔬.chart q)).symm (𝔬.orientation q))
-          hz) =
+          (𝔬.unstableTangentOrientation g hf hfM q) hz) =
         𝔬.orientation q := by
   intro hX 𝔬 q z hz
+  rw [MorseOrientation.unstableTangentOrientation_def]
   exact SymplecticGeometry.orientation_map_stableSetNormalEquiv_stableCoorientation g hf
     (hX.flow_eq_negGradientFlow hf) (𝔬.coord_mfderiv_chart q) _ (𝔬.orientation q) hz
 
@@ -458,8 +457,9 @@ then `-∇f` is an adapted pseudo-gradient (`TauCeti.isAdaptedPseudoGradient_neg
 for orientation data `𝔬` of it, at each critical point `q` and each point `z` of the stable set
 of `q`, the normal coordinates in the Morse chart `𝔬.chart q`, read on the normal space of the
 stable set, carry the coorientation `SymplecticGeometry.stableCoorientation`, for the orientation
-of `unstableTangent g hf₂ q` that `SymplecticGeometry.unstableTangentChartEquiv` matches with
-`𝔬.orientation q`, to `𝔬.orientation q`. -/
+`𝔬.unstableTangentOrientation g hf₂ hfM q` of `unstableTangent g hf₂ q`, which
+`SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation q`, to
+`𝔬.orientation q`. -/
 theorem orientation_map_stableSetNormalEquiv_stableCoorientation_of_isEuclidean
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) (hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hfM : IsMorse 𝓘(ℝ, E) f)
@@ -473,10 +473,7 @@ theorem orientation_map_stableSetNormalEquiv_stableCoorientation_of_isEuclidean
           (𝔬.coord_mfderiv_chart q) hz)
         (stableCoorientation g hf₂
           (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf₂
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-            (𝔬.chart q)).symm (𝔬.orientation q))
-          hz) =
+          (𝔬.unstableTangentOrientation g hf₂ hfM q) hz) =
         𝔬.orientation q :=
   letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   TauCeti.IsAdaptedPseudoGradient.orientation_map_stableSetNormalEquiv_stableCoorientation hf₂ hfM

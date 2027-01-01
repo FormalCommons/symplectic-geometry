@@ -251,25 +251,25 @@ theorem nonequivRescalings (h : T.IsRescalingTree z q φ e c ε) {x x' : T.ι} (
     · exact absurd rfl hne
     · exact .inr (.inl ⟨h.tendsto_scale_div_of_isAncestor hb hbx hx, _,
         h.tendsto_smul_center_sub_center_of_isAncestor hb hbx hx⟩)
-  · refine .inr (.inr ?_)
+  · -- Read both rescalings in the frame of `y`: there, their centres tend to the places of the
+    -- distinct children `b` and `b'`, and their scales tend to `0`.
     have hy := T.notMem_range_of_parent_eq_some e h.parent_ne_some_apply hb
-    -- Seen from `y`, the difference of the centres tends to `T.w b' - T.w b ≠ 0`.
-    have hA := ((h.tendsto_smul_center_sub_center_of_isAncestor hb' hb'x' hx').sub
-      (h.tendsto_smul_center_sub_center_of_isAncestor hb hbx hx)).norm
-    have hpos : 0 < ‖T.w b' - T.w b‖ :=
-      norm_pos_iff.2 (sub_ne_zero.2 fun hw ↦ hbb (T.injOn_w y hb hb' hw.symm))
-    -- and the larger of the two scales, over that of `y`, tends to `0` from above.
-    have hB : Tendsto (fun ν ↦ max (ε x (φ ν)) (ε x' (φ ν)) / ε y (φ ν)) atTop (𝓝[>] 0) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun ν ↦ ?_⟩
-      · simpa only [max_div_div_right (h.scale_pos hy _).le, max_self] using
-          (h.tendsto_scale_div_of_isAncestor hb hbx hx).max
-            (h.tendsto_scale_div_of_isAncestor hb' hb'x' hx')
-      · exact div_pos (lt_max_of_lt_left (h.scale_pos hx _)) (h.scale_pos hy _)
-    refine (hA.pos_mul_atTop hpos (tendsto_inv_nhdsGT_zero.comp hB)).congr fun ν ↦ ?_
-    have hεy := (h.scale_pos hy (φ ν)).ne'
-    simp only [comp_apply, ← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,
-      Real.norm_of_nonneg (h.scale_pos hy _).le, inv_div]
-    field_simp
+    have hl (ν : ℕ) : 0 < (ε y (φ ν))⁻¹ := inv_pos.2 (h.scale_pos hy _)
+    refine nonequivRescalings_def.1 ((nonequivRescalings_add_smul_iff hl
+      (a := fun ν ↦ -((ε y (φ ν))⁻¹ • c y (φ ν)))).1 ?_)
+    have hc {b x : T.ι} (hb : T.parent b = some y) (hbx : IsAncestor T.parent b x)
+        (hx : x ∉ range e) : Tendsto (fun ν ↦ -((ε y (φ ν))⁻¹ • c y (φ ν)) +
+          (ε y (φ ν))⁻¹ • (c x ∘ φ) ν) atTop (𝓝 (T.w b)) :=
+      (h.tendsto_smul_center_sub_center_of_isAncestor hb hbx hx).congr
+        fun ν ↦ by rw [comp_apply, smul_sub, neg_add_eq_sub]
+    have hε {b x : T.ι} (hb : T.parent b = some y) (hbx : IsAncestor T.parent b x)
+        (hx : x ∉ range e) :
+        Tendsto (fun ν ↦ (ε y (φ ν))⁻¹ * (ε x ∘ φ) ν) atTop (𝓝 0) :=
+      (h.tendsto_scale_div_of_isAncestor hb hbx hx).congr
+        fun ν ↦ by rw [comp_apply, inv_mul_eq_div]
+    exact .of_tendsto_of_ne (hc hb hbx hx) (hc hb' hb'x' hx')
+      (fun hw ↦ hbb (T.injOn_w y hb hb' hw)) (hε hb hbx hx) (hε hb' hb'x' hx')
+      (.of_forall fun ν ↦ mul_pos (hl ν) (h.scale_pos hx _))
 
 /-- **Constant levels of trees with distinct base points give rescalings that are not
 equivalent.** If `T` and `T'` are trees of rescaled differences along `φ` whose base points

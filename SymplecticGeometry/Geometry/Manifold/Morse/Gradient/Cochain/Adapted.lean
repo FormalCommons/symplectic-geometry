@@ -7,9 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.TrajectorySign
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.Coboundary
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.Square
 public import TauCeti.Geometry.Manifold.Morse.Boundary.Sign
 public import TauCeti.Geometry.Manifold.Morse.Boundary.GradedIntegral
+public import TauCeti.Geometry.Manifold.Morse.Boundary.SignedCochainComplex
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Adapted.Stable
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Adapted.Unstable
 import SymplecticGeometry.LinearAlgebra.Orientation.Basic
@@ -46,7 +47,13 @@ matched orientations identifies the Morse cochains of degree `k` with the additi
 integral chains of index `k`, the terms of Tau Ceti's Morse cochain complex
 (`SymplecticGeometry.adaptedCochainEquiv`). Under this identification the unary operation, the
 coboundary times `(-1) ^ (n + 1 + n * k)`, is `(-1) ^ (n + k)` times the transpose of Tau Ceti's
-boundary, since `k * k` and `k` have the same parity.
+boundary, since `k * k` and `k` have the same parity. Rescaling the identification in degree `k` by
+the sign `s_k` of `SymplecticGeometry.adaptedCochainSign`, which starts at `1` in degree `0` and
+gains a factor `(-1) ^ (n + k)` from degree `k` to `k + 1`, absorbs these signs, and gives an
+isomorphism from the Morse cochain complex of the unary operation onto Tau Ceti's Morse cochain
+complex (`SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainIso`). For this last statement `M`
+lives in a universe at least that of `E`, so that the two complexes are complexes of modules in
+the same universe.
 
 ## Main results
 
@@ -57,6 +64,8 @@ boundary, since `k * k` and `k` have the same parity.
 * `SymplecticGeometry.adaptedCochainEquiv`: the cochains of degree `k` against Tau Ceti's.
 * `SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainEquiv_morseUnaryAt`: the unary operation
   is `(-1) ^ (n + k)` times the transpose of Tau Ceti's boundary.
+* `SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainIso`: the Morse cochain complex of the
+  unary operation is isomorphic to Tau Ceti's Morse cochain complex.
 
 ## References
 
@@ -72,7 +81,7 @@ coboundary to Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.trajectorySign`
 
 public section
 
-open Bundle TauCeti TauCeti.Manifold SymplecticGeometry
+open Bundle CategoryTheory TauCeti TauCeti.Manifold SymplecticGeometry
 open scoped ContDiff Manifold
 
 namespace TauCeti.IsAdaptedPseudoGradient
@@ -87,8 +96,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 of the Morse function `f` for the metric `g`, with any proof `hX`, and `𝔬` orientation data for
 it. For critical points `p` and `q` with `ind p = ind q + 1` and a point `z` of
 `W^u(p) ∩ W^s(q)`, Tau Ceti's sign `hX.trajectorySign` of `z` for the charts and orientations of
-`𝔬` is minus Weber's sign `SymplecticGeometry.weberSign` of `z`, for the orientations of
-`unstableTangent g hf p` and `unstableTangent g hf q` that
+`𝔬` is minus Weber's sign `SymplecticGeometry.weberSign` of `z`, for the orientations
+`𝔬.unstableTangentOrientation g hf hfM p` and `𝔬.unstableTangentOrientation g hf hfM q` of
+`unstableTangent g hf p` and `unstableTangent g hf q`, which
 `SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation p` and
 `𝔬.orientation q`. -/
 theorem trajectorySign_eq_neg_weberSign (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
@@ -102,12 +112,7 @@ theorem trajectorySign_eq_neg_weberSign (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
       hX.trajectorySign (𝔬.chart p) (𝔬.chart q) (𝔬.orientation p) (𝔬.orientation q) hpq z =
         -weberSign g hf (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
           (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-            (𝔬.chart p)).symm (𝔬.orientation p))
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-            (𝔬.chart q)).symm (𝔬.orientation q))
+          (𝔬.unstableTangentOrientation g hf hfM p) (𝔬.unstableTangentOrientation g hf hfM q)
           hpq hz := by
   intro hX 𝔬 p q hpq z hz
   have hXg := hX.flow_eq_negGradientFlow hf
@@ -152,18 +157,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The coboundary entries against Tau Ceti's.** Let `-∇f` be an adapted pseudo-gradient of the
 Morse function `f` for the metric `g`, with any proof `hX`, and `𝔬` orientation data for it. For the
-orientations of the unstable tangent spaces that `SymplecticGeometry.unstableTangentChartEquiv`
-matches with `𝔬.orientation`, the entry `SymplecticGeometry.morseCoboundaryEntry` of the Morse
-coboundary from `q` to `p` is `(-1) ^ (ind q * (n - ind q) + 1)` times Tau Ceti's boundary
-coefficient `hX.signedMorseBoundaryCoeff 𝔬 p q`, with `n = dim M`. No Morse–Smale hypothesis is
-needed. -/
+orientations `𝔬.unstableTangentOrientation g hf hm` of the unstable tangent spaces, which
+`SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation`, the entry
+`SymplecticGeometry.morseCoboundaryEntry` of the Morse coboundary from `q` to `p` is
+`(-1) ^ (ind q * (n - ind q) + 1)` times Tau Ceti's boundary coefficient
+`hX.signedMorseBoundaryCoeff 𝔬 p q`, with `n = dim M`. No Morse–Smale hypothesis is needed. -/
 theorem morseCoboundaryEntry_eq_neg_one_pow_mul_signedMorseBoundaryCoeff :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
       (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) (p q : criticalPoints 𝓘(ℝ, E) f),
-      morseCoboundaryEntry hm (fun x ↦ Orientation.map _ (unstableTangentChartEquiv g hf
-          (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.property)
-          (𝔬.chart x)).symm (𝔬.orientation x)) p q =
+      morseCoboundaryEntry hm (𝔬.unstableTangentOrientation g hf hm) p q =
         (-1) ^ (manifoldMorseIndex 𝓘(ℝ, E) f q *
             (Module.finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f q) + 1) *
           hX.signedMorseBoundaryCoeff 𝔬 p q := by
@@ -177,12 +180,7 @@ theorem morseCoboundaryEntry_eq_neg_one_pow_mul_signedMorseBoundaryCoeff :
     have hz (z : negGradientTrajectorySlice g hf p q) :
         mescherSign g hf (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
           (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-            (𝔬.chart p)).symm (𝔬.orientation p))
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-            (𝔬.chart q)).symm (𝔬.orientation q)) hpq
+          (𝔬.unstableTangentOrientation g hf hm p) (𝔬.unstableTangentOrientation g hf hm q) hpq
           (negGradientTrajectorySlice_subset g hf _ _ z.property) =
         (-1) ^ (manifoldMorseIndex 𝓘(ℝ, E) f q *
             (Module.finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f q) + 1) *
@@ -204,8 +202,9 @@ degree `k` onto the additive maps on the integral chains of index `k`, which are
 degree `k` of Tau Ceti's Morse cochain complex
 (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseCochainComplex_X`) when `-∇f` is a
 Morse–Smale adapted pseudo-gradient. A cochain `c` goes to the additive map whose value at a
-critical point `x` of index `k` is `c x` evaluated at the orientation of `unstableTangent g hf x`
-that `unstableTangentChartEquiv` matches with `𝔬.orientation x`. -/
+critical point `x` of index `k` is `c x` evaluated at the orientation
+`𝔬.unstableTangentOrientation g hf hm x` of `unstableTangent g hf x`, which
+`unstableTangentChartEquiv` matches with `𝔬.orientation x`. -/
 noncomputable def adaptedCochainEquiv :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (_𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) (k : ℕ),
@@ -213,9 +212,7 @@ noncomputable def adaptedCochainEquiv :
         (({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R) :=
   fun 𝔬 k ↦
     haveI := hm.finite_criticalPoints.to_subtype
-    (morseCochainsAtEquiv R hm (fun x ↦ Orientation.map _ (unstableTangentChartEquiv g hf
-      (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.property)
-      (𝔬.chart x)).symm (𝔬.orientation x)) k).trans
+    (morseCochainsAtEquiv R hm (𝔬.unstableTangentOrientation g hf hm) k).trans
       ((Finsupp.linearEquivFunOnFinite R R _).trans (Finsupp.llift R ℤ R _))
 
 /-- The image under `adaptedCochainEquiv` of a cochain `c` of degree `k` takes at a critical point
@@ -227,9 +224,7 @@ theorem adaptedCochainEquiv_apply_single :
       (c : morseCochainsAt g hf R k)
       (x : {x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k}),
       adaptedCochainEquiv hf hm R 𝔬 k c (Finsupp.single x 1) =
-        (c.val x.val : _ → R) (Orientation.map _ (unstableTangentChartEquiv g hf
-          (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.val.property)
-          (𝔬.chart x.val)).symm (𝔬.orientation x.val)) := by
+        (c.val x.val : _ → R) (𝔬.unstableTangentOrientation g hf hm x.val) := by
   intro 𝔬 k c x
   have := hm.finite_criticalPoints.to_subtype
   simp [adaptedCochainEquiv]
@@ -244,12 +239,34 @@ theorem adaptedCochainEquiv_symm_apply :
       (a : ({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R)
       (x : {x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k}),
       (((adaptedCochainEquiv hf hm R 𝔬 k).symm a).val x.val : _ → R)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.val.property)
-            (𝔬.chart x.val)).symm (𝔬.orientation x.val)) =
+          (𝔬.unstableTangentOrientation g hf hm x.val) =
         a (Finsupp.single x 1) := by
   intro 𝔬 k a x
   rw [← adaptedCochainEquiv_apply_single hf hm R 𝔬, LinearEquiv.apply_symm_apply]
+
+/-- The signs `s_k` by which the isomorphisms `adaptedCochainEquiv` of the cochains of degree `k`
+are rescaled to form an isomorphism of cochain complexes in `n = dim M`. The sign is `1` in
+degree `0`, and the sign in degree `k + 1` is `(-1) ^ (n + k)` times the sign in degree `k`. -/
+def adaptedCochainSign (n : ℕ) : ℕ → ℤˣ
+  | 0 => 1
+  | k + 1 => (-1) ^ (n + k) * adaptedCochainSign n k
+
+/-- The sign in degree `0` is `1`. -/
+@[simp]
+theorem adaptedCochainSign_zero (n : ℕ) : adaptedCochainSign n 0 = 1 :=
+  (rfl)
+
+/-- The sign in degree `k + 1` is `(-1) ^ (n + k)` times the sign in degree `k`. -/
+@[simp]
+theorem adaptedCochainSign_succ (n k : ℕ) :
+    adaptedCochainSign n (k + 1) = (-1) ^ (n + k) * adaptedCochainSign n k :=
+  (rfl)
+
+/-- The sign `(-1) ^ (n + k)` that relates the two differentials in degree `k` carries
+`adaptedCochainSign n (k + 1)` back to `adaptedCochainSign n k`. -/
+theorem neg_one_pow_mul_adaptedCochainSign_succ (n k : ℕ) :
+    (-1) ^ (n + k) * adaptedCochainSign n (k + 1) = adaptedCochainSign n k := by
+  simp [← mul_assoc]
 
 namespace IsMorseSmaleGradient
 
@@ -280,9 +297,7 @@ theorem adaptedCochainEquiv_morseUnaryAt (h : IsMorseSmaleGradient g f) :
   -- The values of `adaptedCochainEquiv` are the evaluations at the matched orientations.
   have he {j : ℕ} (c : morseCochainsAt g hf R j) x :
       adaptedCochainEquiv hf hm R 𝔬 j c (Finsupp.single x 1) =
-        morseCochainsAtEquiv R hm (fun x ↦ Orientation.map _ (unstableTangentChartEquiv g hf
-          (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.property)
-          (𝔬.chart x)).symm (𝔬.orientation x)) j c x := by
+        morseCochainsAtEquiv R hm (𝔬.unstableTangentOrientation g hf hm) j c x := by
     rw [adaptedCochainEquiv_apply_single, morseCochainsAtEquiv_apply]
   -- Compare the values at each critical point `p` of index `k + 1`, as sums over index `k`.
   refine LinearMap.ext fun c ↦ Finsupp.lhom_ext' fun p ↦ LinearMap.ext_ring ?_
@@ -305,6 +320,102 @@ theorem adaptedCochainEquiv_morseUnaryAt (h : IsMorseSmaleGradient g f) :
   congr 1
   rcases Nat.even_or_odd' k with ⟨a, rfl | rfl⟩ <;>
     rcases Nat.even_or_odd' d with ⟨b, rfl | rfl⟩ <;> ring_nf <;> omega
+
+end IsMorseSmaleGradient
+
+end SymplecticGeometry
+
+namespace SymplecticGeometry
+
+universe u v w
+
+/- The Morse cochains are modules in the universe of `E`, `M` and `R`, and Tau Ceti's cochains in
+that of `M` and `R`; with `M` in a universe at least that of `E` the two complexes are complexes of
+modules in the same universe. -/
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type max u v} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
+  {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hm : IsMorse 𝓘(ℝ, E) f) (R : Type w) [Ring R]
+
+namespace IsMorseSmaleGradient
+
+/-- **The Morse cochain complex of the unary operation is Tau Ceti's, for an adapted negative
+gradient.** Let the negative gradient of the Morse function `f` for `g` be Morse–Smale, and an
+adapted pseudo-gradient with any proof `hX`, and let `𝔬` be orientation data for it. The
+isomorphism from the Morse cochain complex of the unary operation `morseUnaryAt` to Tau Ceti's Morse
+cochain complex `signedMorseCochainComplex` whose component in degree `k` is
+`adaptedCochainEquiv` of degree `k` times the sign `adaptedCochainSign n k`, with `n = dim M`. The
+coefficients are in any ring `R`, and `M` lives in a universe at least that of `E`.
+
+Milestone: *Comparing the Morse unary operation with Tau Ceti for adapted fields* (`CH30X`,
+`CH30X@3`), the isomorphism of cochain complexes. -/
+noncomputable def adaptedCochainIso (h : IsMorseSmaleGradient g f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
+      (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)),
+      h.morseUnaryCochainComplex hf R hm ≅
+        ((hX.isMorseSmaleGradient_iff h.contMDiff).1 h).signedMorseCochainComplex 𝔬 hm R :=
+  fun hX 𝔬 ↦ HomologicalComplex.Hom.isoOfComponents
+    (fun k ↦ ((adaptedCochainEquiv hf hm R 𝔬 k).trans (DistribMulAction.toLinearEquiv R _
+      (adaptedCochainSign (Module.finrank ℝ E) k))).toModuleIso)
+    fun i j hij ↦ by
+      obtain rfl : i + 1 = j := hij
+      rw [morseUnaryCochainComplex_d,
+        IsAdaptedPseudoGradient.IsMorseSmale.signedMorseCochainComplex_d]
+      refine ModuleCat.hom_ext (LinearMap.ext fun (c : morseCochainsAt g hf R i) ↦ ?_)
+      have key : (adaptedCochainSign (Module.finrank ℝ E) i • adaptedCochainEquiv hf hm R 𝔬 i c) ∘ₗ
+          hX.signedMorseBoundaryAt 𝔬 hm ℤ i =
+          adaptedCochainSign (Module.finrank ℝ E) (i + 1) •
+            adaptedCochainEquiv hf hm R 𝔬 (i + 1) (morseUnaryAt g hf R i c) := by
+        have hc := LinearMap.congr_fun (h.adaptedCochainEquiv_morseUnaryAt hf hm R hX 𝔬 i) c
+        simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap,
+          LinearMap.lcomp_apply'] at hc
+        rw [hc, LinearMap.smul_comp, ← neg_one_pow_mul_adaptedCochainSign_succ _ i, mul_smul,
+          smul_comm]
+        simp [Units.smul_def]
+      -- The terms of both complexes are the modules of the components only by definition
+      -- (`morseUnaryCochainComplex_X`, `signedMorseCochainComplex_X`), so `simp` cannot rewrite the
+      -- composite and the elementwise identity is applied with `exact`.
+      exact key
+
+/-- The component of `adaptedCochainIso` in degree `k` sends a cochain `c` of degree `k` to
+`adaptedCochainSign n k` times its image under `adaptedCochainEquiv`, with `n = dim M`. -/
+@[simp]
+theorem adaptedCochainIso_hom_f_apply (h : IsMorseSmaleGradient g f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
+      (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) {k : ℕ}
+      (c : (h.morseUnaryCochainComplex hf R hm).X k),
+      (h.adaptedCochainIso hf hm R hX 𝔬).hom.f k c =
+        adaptedCochainSign (Module.finrank ℝ E) k • adaptedCochainEquiv hf hm R 𝔬 k c := by
+  intro hX 𝔬 k c
+  -- The component is the composite of the two linear equivalences by definition of
+  -- `HomologicalComplex.Hom.isoOfComponents` and `LinearEquiv.toModuleIso`.
+  rfl
+
+/-- The component of the inverse of `adaptedCochainIso` in degree `k` sends an additive map `a` on
+the integral chains of index `k` to `adaptedCochainSign n k` times its image under the inverse of
+`adaptedCochainEquiv`, with `n = dim M`. -/
+@[simp]
+theorem adaptedCochainIso_inv_f_apply (h : IsMorseSmaleGradient g f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
+      (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) {k : ℕ}
+      (a : (((hX.isMorseSmaleGradient_iff h.contMDiff).1 h).signedMorseCochainComplex 𝔬 hm R).X k),
+      (h.adaptedCochainIso hf hm R hX 𝔬).inv.f k a =
+        adaptedCochainSign (Module.finrank ℝ E) k • (adaptedCochainEquiv hf hm R 𝔬 k).symm a := by
+  intro _ 𝔬 k a
+  have ha
+      (b : ({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R) :
+      ((adaptedCochainEquiv hf hm R 𝔬 k).trans (DistribMulAction.toLinearEquiv R _
+        (adaptedCochainSign (Module.finrank ℝ E) k))).symm b =
+        adaptedCochainSign (Module.finrank ℝ E) k • (adaptedCochainEquiv hf hm R 𝔬 k).symm b := by
+    simp [Units.smul_def]
+  -- The component of the inverse is the inverse of the component, and the term of Tau Ceti's
+  -- complex is the module of additive maps, only by definition of
+  -- `HomologicalComplex.Hom.isoOfComponents` and `signedMorseCochainComplex`.
+  exact ha a
 
 end IsMorseSmaleGradient
 

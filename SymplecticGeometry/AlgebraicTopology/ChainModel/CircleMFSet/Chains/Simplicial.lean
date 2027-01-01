@@ -204,10 +204,10 @@ simplex `f` of `E/S¹` lies over `f`: followed by the map of orbit spaces
 @[simp]
 theorem orbitRelQuotientContinuousMap_snd_comp_orbitMap {i : (simplicial hE).base.ι}
     (σ : (simplicial hE).EquivariantCellMap X i) :
-    ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap continuous_snd).comp
+    ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap MulActionHom.continuous_snd).comp
         (EquivariantCellMap.orbitMap (Y := simplicial hE) σ) = i.2 :=
   ContinuousMap.ext fun p =>
-    (MulActionHom.orbitRelQuotientContinuousMap_apply _ continuous_snd _).trans <|
+    (MulActionHom.orbitRelQuotientContinuousMap_apply _ MulActionHom.continuous_snd _).trans <|
       (EquivariantCellMap.orbitRelQuotientMap_snd_orbitMap (Y := simplicial hE) σ p).trans
         (mk_simplicial_map_apply hE i p)
 
@@ -223,11 +223,12 @@ theorem exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq {n : ℕ}
     {σ : (TopCat.toSSet.obj (TopCat.of (orbitRel.Quotient Circle (X × E)))) _⦋n⦌}
     (hg : g.pushforward (simplicialOrbitFamilyHom hE X) = MFSet.simplicialGenerator σ) :
     ∃ x : (simplicial hE).EquivariantCellMap X
-        ⟨⟨n⟩, ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap continuous_snd).comp
-          (MFSet.simplicialGenerator σ).val⟩,
+        ⟨⟨n⟩, ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap
+          MulActionHom.continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩,
       EquivariantCellMap.orbitMap (Y := simplicial hE) x = (MFSet.simplicialGenerator σ).val ∧
         g = ⟨⟨⟨n⟩, ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap
-          continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩, PLCell.simplex_dim_top, x⟩ := by
+          MulActionHom.continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩,
+          PLCell.simplex_dim_top, x⟩ := by
   obtain ⟨⟨⟨m⟩, f⟩, hd, x⟩ := g
   simp only [MFSet.Family.Generator.pushforward, MFSet.singularToSimplicial_map,
     MFSet.simplicialGenerator, MFSet.Family.Generator.mk.injEq] at hg
@@ -236,7 +237,7 @@ theorem exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq {n : ℕ}
   replace hx := eq_of_heq hx
   rw [simplicialOrbitFamilyHom_app] at hx
   obtain rfl : f = ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap
-      continuous_snd).comp (MFSet.simplicialGenerator σ).val :=
+      MulActionHom.continuous_snd).comp (MFSet.simplicialGenerator σ).val :=
     (orbitRelQuotientContinuousMap_snd_comp_orbitMap hE X x).symm.trans (congrArg _ hx)
   exact ⟨x, hx, rfl⟩
 
@@ -260,20 +261,18 @@ theorem bijective_pushforward_simplicialOrbitFamilyHom (n : ℕ) :
   · rintro ⟨⟨m⟩, hd, φ⟩
     obtain ⟨A, hA⟩ := hasPrincipalOrbitBundle_def.1 hE
     obtain ⟨AX, -⟩ := hasPrincipalOrbitBundle_def.1
-      (hE.comap (MulActionHom.snd Circle X E) continuous_snd)
+      (hE.comap (MulActionHom.snd Circle X E) MulActionHom.continuous_snd)
     -- A lift `s` of `φ` to `X × E`.
     obtain ⟨s, hs⟩ := AX.exists_lift_stdSimplex Quotient.mk_surjective
       (φ : C(PLCell.simplex.{0} m, orbitRel.Quotient Circle (X × E)))
     -- The singular simplex `f` of `E/S¹` under `φ`.
     let f : C(PLCell.simplex.{0} m, orbitRel.Quotient Circle E) :=
-      ⟨fun p => (MulActionHom.snd Circle X E).orbitRelQuotientMap (φ p),
-        (MulActionHom.continuous_orbitRelQuotientMap _ continuous_snd).comp φ.continuous⟩
+      ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap
+        MulActionHom.continuous_snd).comp φ
     obtain ⟨θ, hθ, -⟩ := OrbitFiber.existsUnique_continuousMap_smul_eq A hA
       (simplicialLift hE m f).continuous (continuous_snd.comp s.continuous) fun p => by
-        rw [mk_simplicialLift_apply]
-        -- `f p` is, by its definition, the image of `φ p` under the second projection.
-        change (MulActionHom.snd Circle X E).orbitRelQuotientMap (φ p) = _
-        rw [← congrFun hs p, Function.comp_apply, MulActionHom.orbitRelQuotientMap_mk,
+        rw [mk_simplicialLift_apply, ContinuousMap.comp_apply, ← congrFun hs p,
+          Function.comp_apply, MulActionHom.orbitRelQuotientContinuousMap_mk,
           MulActionHom.snd_apply, Function.comp_apply]
     let x : C(PLCell.simplex.{0} m, X) :=
       ⟨fun p => (θ p)⁻¹ • (s p).1,
