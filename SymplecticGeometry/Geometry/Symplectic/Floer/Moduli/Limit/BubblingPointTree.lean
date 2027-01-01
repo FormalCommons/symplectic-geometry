@@ -701,8 +701,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     α W P S V hS hS0 ↦ ?_⟩
   -- The components, given for every `k`, are taken along `χ`.
   have H' := (H hη hχ hz T hT.isBalanced hT.isAttached).2
-  obtain ⟨φ₁, hφ₁, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', hp', hpar', hval, hneck,
-      hdiv⟩ :=
+  obtain ⟨φ₁, hφ₁, r, -, -, s, t, hdisj, hst, ⟨j, q', hj, -⟩, n', m', p', hp', hpar', hval,
+      hneck, hdiv, -⟩ :=
     H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
       (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
       (fun l ↦ (hy l).comp_strictMono hχ) (fun l ↦ (hq l).comp hχ.tendsto_atTop)
