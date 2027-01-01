@@ -155,7 +155,8 @@ theorem lineBundleModelThomCap_apply (m : ℕ)
         (ModuleCat.of R R))).f m).hom
         ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
           (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom.hom
-        (((TopPair.absolutePushforwardCapChainMap (cellFstPairMap Y i) (ModuleCat.of R R) _
+        (((TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
+          (ModuleCat.of R R) _
           ((SSet.chainComplexMap (TopCat.toSSet.map
             (TopPair.Hom.fst (lineBundleModelPairMap P e σ))) (ModuleCat.of R R)).f _ ≫
               thomCochain R P)

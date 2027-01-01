@@ -97,10 +97,11 @@ theorem singularChains_map_lineBundleModelThomCap_apply
   let φp : TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j))) ⟶
       TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) :=
     TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)
-  have hsq : ρp ≫ cellFstPairMap Y i = cellFstPairMap Y j ≫ φp := by
+  have hsq : ρp ≫ TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ =
+      TopPair.ofSubsetEmptyFst (Y.base.cell j) ℂ ≫ φp := by
     refine TopPair.hom_ext_of_fst _ ?_
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, cellFstPairMap_fst, cellFstPairMap_fst,
-      TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetEmptyFst_fst,
+      TopPair.ofSubsetEmptyFst_fst, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
     exact TopCat.hom_ext (ContinuousMap.ext hfst)
   have hKp : ρp ≫ lineBundleModelPairMap P e σ = lineBundleModelPairMap P e σ' := by
     refine TopPair.hom_ext_of_fst _ ?_
@@ -110,18 +111,21 @@ theorem singularChains_map_lineBundleModelThomCap_apply
     -- through.
     rfl
   -- The cap product is natural along `ρ` over `φ`.
-  have hnat := congr_hom (TopPair.absolutePushforwardCapChainMap_naturality (cellFstPairMap Y i)
-    (ModuleCat.of R R) _ ρp (cellFstPairMap Y j) φp hsq
+  have hnat := congr_hom (TopPair.absolutePushforwardCapChainMap_naturality
+    (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ) (ModuleCat.of R R) _ ρp
+    (TopPair.ofSubsetEmptyFst (Y.base.cell j) ℂ) φp hsq
     ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
       (ModuleCat.of R R)).f _ ≫ thomCochain R P)
     (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))) (m + 2)
   rw [comp_f, comp_f] at hnat
-  have hcap : TopPair.absolutePushforwardCapChainMap (cellFstPairMap Y j) (ModuleCat.of R R) _
+  have hcap : TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell j) ℂ)
+      (ModuleCat.of R R) _
       ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst ρp)) (ModuleCat.of R R)).f _ ≫
         (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
           (ModuleCat.of R R)).f _ ≫ thomCochain R P)
       (d_comp_f_comp_eq_zero _ (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))) =
-      TopPair.absolutePushforwardCapChainMap (cellFstPairMap Y j) (ModuleCat.of R R) _
+      TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell j) ℂ)
+        (ModuleCat.of R R) _
       ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ')))
           (ModuleCat.of R R)).f _ ≫ thomCochain R P)
       (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P)) := by
