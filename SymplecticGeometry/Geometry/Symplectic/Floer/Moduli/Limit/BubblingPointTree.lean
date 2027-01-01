@@ -206,7 +206,8 @@ spheres.** The relation says that the point `x` is, for a level `c` of `T` (the 
 `Sum.inl c`), the value of `T.sphere c` at the base point `wQ`, read in `ℂ` through
 `equivRealProdCLM.symm`, with `wQ` not a bubbling point of `c` (`wQ ∉ T.Z c`), and for the neck
 above a level `n` of `T` (the source `Sum.inr n`), the value `T.sphere n ∞`, with `wQ` the
-point `T.w n` of the parent of `n` at which `n` is attached. The sources are those of
+point `T.w n` at which `n` is attached: a bubbling point of the parent of `n`, or `w₀` when `n`
+is the root. The sources are those of
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`. -/
 def IsLevelOrNeckValue (s : T.ι ⊕ T.ι) (wQ : ℝ × ℝ) (x : M) : Prop :=
   s.elim (fun c ↦ x = T.sphere c (equivRealProdCLM.symm wQ : ℂ) ∧ wQ ∉ T.Z c)
