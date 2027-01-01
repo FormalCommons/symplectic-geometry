@@ -3366,6 +3366,30 @@ GinzburgGurel2016, Weinstein1991.
   same in `D7YBY@5`, `6XYWZ@2`, `EZVVT@3` and `ZZGDX@2`.
 - **Issue:** #21999, #22018, #28414.
 
+### Giroux–Pardon's Lemma 2.6 in normalized coordinates
+
+- **Kind:** `difference`.
+- **Where:** `5RWTG` *Quantitatively transverse holomorphic functions on
+  Stein manifolds*, statement `PRC31@1`; [GirouxPardon2017], Lemma 2.6.
+- **Difference:** the source takes a smooth strictly plurisubharmonic
+  germ $\phi$ at $0$ of $\mathbb C^n$ and finds a holomorphic germ $u$
+  with $|\operatorname{Re}u-(\phi-\frac12d_\phi(z,0)^2)|\le\varepsilon\,
+  d_\phi(z,0)^2$ near $0$, for the distance $d_\phi$ of the Kähler metric
+  of $\phi$. The library's
+  `SymplecticGeometry.exists_holomorphic_re_sub_le`
+  (`Geometry/Manifold/Complex/Transversality/Chart.lean`) assumes instead
+  that the diagonal of the Levi form of $\phi$ at $0$ is the squared norm,
+  and bounds $|\operatorname{Re}u-(\phi-\|z\|^2)|$ by
+  $\varepsilon\|z\|^2$, with $u$ the explicit
+  `SymplecticGeometry.holomorphicTwoJet`; it asks only that $\phi$ be
+  $C^2$ at $0$, on any complex normed space. The source's form follows by
+  a complex-linear change of coordinates and the comparison of $d_\phi$
+  with the norm at $0$, which the design leaves to
+  `IsSteinFunction.exists_chart_family` in the same file.
+- **Compared with:** [GirouxPardon2017], read in the TeX source of the
+  arXiv e-print arXiv:1411.6176v3.
+- **Issue:** #33988.
+
 ### Giroux–Pardon's passage from Stein to Weinstein deformations only for families of sublevels
 
 - **Kind:** `difference`.
