@@ -11,7 +11,6 @@ import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
-import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The normal isomorphisms of the boundary orientation data
@@ -103,26 +102,19 @@ variable (o : σ.Orientation k) (I : Finset A) (s : bdS)
 `boundaryNormalIso`. -/
 def boundarySignIso :
     ModuleCat.of k (k ⊗[ℤ] o.line s) ≅ ModuleCat.of k (k ⊗[ℤ] o.line s) :=
-  -- the sign is its own inverse, so one computation gives both inverse laws
-  have h : ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) ≫
-      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) =
-        𝟙 (ModuleCat.of k (k ⊗[ℤ] o.line s)) := by
-    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, TauCeti.neg_one_pow_smul_neg_one_pow_smul,
-      Category.comp_id]
-  { hom := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
-    inv := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
-    hom_inv_id := h
-    inv_hom_id := h }
+  ((-1 : ℤˣ) ^ Module.finrank ℝ ((α : I) → E α)) • Iso.refl _
 
 theorem boundarySignIso_hom :
     (o.boundarySignIso I s).hom =
-      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) :=
-  (rfl)
+      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) := by
+  rw [boundarySignIso, Preadditive.smul_iso_hom, Units.smul_def, Units.val_pow_eq_pow_val,
+    Units.val_neg, Units.val_one, Iso.refl_hom]
 
 theorem boundarySignIso_inv :
     (o.boundarySignIso I s).inv =
-      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) :=
-  (rfl)
+      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) := by
+  rw [boundarySignIso, Preadditive.smul_iso_inv, Units.smul_def, ← inv_pow, inv_neg, inv_one,
+    Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Iso.refl_inv]
 
 /-- The sign `boundarySignIso`, as the twist of a sheaf by `k ⊗ o_s`, is the scalar
 `(-1)^(m_I)`, for `m_I = ∑ α ∈ I, dim E_α`. -/
