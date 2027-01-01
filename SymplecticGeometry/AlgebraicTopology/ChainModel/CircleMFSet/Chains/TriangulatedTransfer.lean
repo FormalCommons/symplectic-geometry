@@ -619,9 +619,8 @@ theorem exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d (X : T
     obtain rfl : p = (default : PLCell.simplex.{0} 0) :=
       Subsingleton.elim (α := PLCell.simplex.{0} 0) _ _
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, circleOrbitMap_apply]
-    have := (EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map_add
-      (default : PLCell.simplex.{0} 0) 0 a
-    rw [zero_add] at this
+    have := (EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map_mk_eq_smul
+      (default : PLCell.simplex.{0} 0) a
     have ha : ConcreteCategory.hom (PLCell.simplexZeroProd PLCell.circle)
         ((default : PLCell.simplex.{0} 0), a) = a :=
       congrFun (PLCell.coe_simplexZeroProd _) _

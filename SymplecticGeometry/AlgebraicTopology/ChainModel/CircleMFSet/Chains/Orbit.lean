@@ -118,9 +118,7 @@ theorem mk_map_eq_orbitMap {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
     (p : (Y.circleCell i).total) :
     (Quotient.mk _ (σ.map p) : orbitRel.Quotient Circle (X × Y.space)) = σ.orbitMap p.1 := by
   obtain ⟨n, a⟩ := p
-  have h := σ.map_add n 0 a
-  rw [zero_add] at h
-  rw [orbitMap_apply, h]
+  rw [orbitMap_apply, map_mk_eq_smul]
   exact orbitRel.Quotient.quotient_smul_eq
 
 /-- The orbit map of the restriction of `σ` to the face at a stratum `t` of the base cell is the
@@ -172,10 +170,7 @@ theorem orbitMap_injective {i : Y.base.ι} :
     simp only [one_smul] at hc
     exact hc.symm
   refine EquivariantCellMap.ext fun ⟨n, a⟩ => ?_
-  have hσ := σ.map_add n 0 a
-  have hτ := τ.map_add n 0 a
-  rw [zero_add] at hσ hτ
-  rw [hσ, hτ, h0]
+  rw [σ.map_mk_eq_smul, τ.map_mk_eq_smul, h0]
 
 /-- **The orbit map of the image of an equivariant map** `σ` under a morphism of circle MF-sets
 `f : Y ⟶ Z`, at a point `n` of the base cell of `(Hom.base f).map i`: the orbit of the value of
@@ -190,10 +185,8 @@ theorem orbitMap_pushforward_apply {Z : CircleMFSet.{v}} (f : Y ⟶ Z) {i : Y.ba
   rw [orbitMap_apply, pushforward_map_apply, CircleCell.Hom.inv_totalIso,
     CircleCell.Hom.totalIso_apply, CircleCell.inv_baseIso, Hom.cellHom_baseIso]
   set b : AddCircle (1 : ℝ) := CircleCell.Hom.shift (inv (Hom.cellHom f i)) n + 0
-  have h := σ.map_add (inv ((Hom.base f).iso i) n) 0 b
-  rw [zero_add] at h
   dsimp only
-  rw [h]
+  rw [map_mk_eq_smul]
   exact Quotient.sound (orbitRel_apply.mpr
     ⟨b.toCircle, Prod.ext rfl (Hom.spaceMap_smul f _ _).symm⟩)
 
