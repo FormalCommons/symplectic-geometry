@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits.Exists
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart

@@ -6,13 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTree
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees.Limits
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits.Basic
 
 /-!
 # Where the levels of the trees at the points of a level come from
 
 For the limits `h : Trajectory.SphereComponentLimits` of the sphere components of a sequence of
-trajectories (`Limit/SphereComponentTrees/Limits.lean`), this file defines the predicates that
+trajectories (`Limit/SphereComponentLimits/Basic.lean`), this file defines the predicates that
 say, for a tree `R` of spheres at a point `z` of a level `j`, which trees each level of `R` comes
 from. Such a tree comes with lifts to the plane of the attachment points of the root components at
 `z`, and with embeddings of levels of the trees `h.S d` of those roots and of their descendants;
