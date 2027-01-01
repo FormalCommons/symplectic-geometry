@@ -86,7 +86,8 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   as the sources of the trees of rescaled differences at a level or in a neck.
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`: the value of the constant sphere of
   a ghost level from such a source, from the sphere of the level at a base point that is not a
-  bubbling point of the level, or the point at `∞` of the sphere below the neck.
+  bubbling point of the level, or the point at `∞` of the sphere below the neck, with the
+  attaching point of that sphere as base point.
 
 ## Main results
 
@@ -107,7 +108,8 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   readings at a level, or the centre and the points in a neck, of the tree of the bubbling point
   as its sources, and the value of its constant sphere: that of the sphere of the level at the
   base point of the tree of rescaled differences, a point that is not a bubbling point of the
-  level, or, for the neck above the level `n`, that of the sphere of the level `n` at `∞`.
+  level, or, for the neck above the level `n`, that of the sphere of the level `n` at `∞`, the
+  base point being then the point `T.w n` at which `n` is attached.
 
 ## References
 
@@ -203,11 +205,12 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 spheres.** The relation says that the point `x` is, for a level `c` of `T` (the source
 `Sum.inl c`), the value of `T.sphere c` at the base point `wQ`, read in `ℂ` through
 `equivRealProdCLM.symm`, with `wQ` not a bubbling point of `c` (`wQ ∉ T.Z c`), and for the neck
-above a level `n` of `T` (the source `Sum.inr n`), the value `T.sphere n ∞`, whatever `wQ` is.
-The sources are those of `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`. -/
+above a level `n` of `T` (the source `Sum.inr n`), the value `T.sphere n ∞`, with `wQ` the
+point `T.w n` of the parent of `n` at which `n` is attached. The sources are those of
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`. -/
 def IsLevelOrNeckValue (s : T.ι ⊕ T.ι) (wQ : ℝ × ℝ) (x : M) : Prop :=
   s.elim (fun c ↦ x = T.sphere c (equivRealProdCLM.symm wQ : ℂ) ∧ wQ ∉ T.Z c)
-    fun n ↦ x = T.sphere n ∞
+    fun n ↦ wQ = T.w n ∧ x = T.sphere n ∞
 
 variable {T}
 
@@ -219,7 +222,7 @@ theorem isLevelOrNeckValue_inl_iff {c : T.ι} {wQ : ℝ × ℝ} {x : M} :
 
 @[simp]
 theorem isLevelOrNeckValue_inr_iff {n : T.ι} {wQ : ℝ × ℝ} {x : M} :
-    T.IsLevelOrNeckValue (.inr n) wQ x ↔ x = T.sphere n ∞ :=
+    T.IsLevelOrNeckValue (.inr n) wQ x ↔ wQ = T.w n ∧ x = T.sphere n ∞ :=
   Iff.rfl
 
 /-- **Along a subsequence.** The tree of spheres read along a strictly increasing `χ` has the
@@ -707,7 +710,8 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
   the cylinder itself when `n` is the root of `T`. Its constant sphere takes the value of
   `T.sphere c` at the base point `wQ` of its tree of rescaled differences, read in `ℂ` through
   `equivRealProdCLM.symm`, for the source `Sum.inl c`, where `wQ` is moreover not a bubbling
-  point of `c` (`wQ ∉ T.Z c`), and the value `T.sphere n ∞` for the source `Sum.inr n`
+  point of `c` (`wQ ∉ T.Z c`), and the value `T.sphere n ∞` for the source `Sum.inr n`, where
+  `wQ` is then the attaching point `T.w n` of `n`
   (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`).
 
 A level of the third kind stays one along every further subsequence of `φ`
@@ -791,7 +795,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   · obtain ⟨hQ, B, hB⟩ := h₂ k
     rw [← hw₂ k] at hQ
     refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_)
-      (isLevelOrNeckValue_inr_iff.2 rfl) x))
+      (isLevelOrNeckValue_inr_iff.2 ⟨hw₂ k, rfl⟩) x))
     rcases b with _ | b
     · exact isLevelOrNeckPoint_inr_iff.2 (.inl rfl)
     · exact isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l₂ k b, rfl⟩)
