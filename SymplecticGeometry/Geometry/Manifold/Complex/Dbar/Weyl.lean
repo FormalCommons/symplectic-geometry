@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Weak
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Weak
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.NullSet
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
-import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Chart
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 
@@ -139,9 +139,8 @@ theorem HasWeakDbarOn.exists_mdifferentiableOn_ae_imp_eq
     have hGx : DifferentiableAt ℂ (G x) (extChartAt 𝓘(ℝ, E) x x) :=
       (hG x).differentiableAt ((isOpen_extChartAt_target_inter_preimage hΩ x).mem_nhds
         ⟨mem_extChartAt_target x, by rwa [mem_preimage, extChartAt_to_inv]⟩)
-    have hφ : extChartAt 𝓘(ℝ, E) x = extChartAt 𝓘(ℂ, E) x := by
-      rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
-        ModelWithCorners.extChartAt_restrictScalars]
+    have hφ : extChartAt 𝓘(ℝ, E) x = extChartAt 𝓘(ℂ, E) x :=
+      extChartAt_modelWithCornersSelf_congr_scalars ℝ ℂ x
     have hd : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) (fun q ↦ G x (extChartAt 𝓘(ℝ, E) x q)) x := by
       rw [mdifferentiableAt_iff_differentiableAt_comp_extChartAt_symm, ← hφ]
       refine hGx.congr_of_eventuallyEq ?_
