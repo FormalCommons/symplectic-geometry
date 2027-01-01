@@ -95,10 +95,8 @@ noncomputable def tensorDualIsoIhom :
 
 theorem tensorDualIsoIhom_hom_app (F : SingleObj G ⥤ ModuleCat.{u} k) :
     (tensorDualIsoIhom e).hom.app F = F.obj (SingleObj.star G) ◁ e.hom ≫
-      (tensorDualIhomNatIso L).hom.app _ := by
-  simp only [tensorDualIsoIhom, Iso.trans_hom, Functor.isoWhiskerLeft_hom, Functor.mapIso_hom,
-    Functor.whiskerLeft_app, NatTrans.comp_app, Functor.flip_map_app, curriedTensor_obj_map,
-    evaluation_obj_obj]
+      (tensorDualIhomNatIso L).hom.app _ :=
+  (rfl)
 
 theorem tensorDualIsoIhom_hom_app_tmul_apply (F : SingleObj G ⥤ ModuleCat.{u} k)
     (m : F.obj (SingleObj.star G)) (d : D.obj (SingleObj.star G)) (v : L) :
@@ -143,10 +141,8 @@ theorem tensorDualIsoIhom_hom_comm
     (Y := SingleObj.star G) g)
   -- `σ.dual g` is the dual map of `σ g⁻¹` by definition
   have hσ : F.obj (SingleObj.star G) ◁ ofHom (σ.dual g) ≫ (tensorDualIhomNatIso L).hom.app _ =
-      (tensorDualIhomNatIso L).hom.app _ ≫ (pre (ofHom (σ g⁻¹))).app _ := by
-    rw [tensorDualIhomNatIso_hom_app, BraidedCategory.braiding_naturality_right_assoc,
-      Category.assoc]
-    exact (β_ _ _).hom ≫= dualTensorIhomIso_naturality_left L L (ofHom (σ g⁻¹)) _
+      (tensorDualIhomNatIso L).hom.app _ ≫ (pre (ofHom (σ g⁻¹))).app _ :=
+    tensorDualIhomNatIso_naturality_left L L (ofHom (σ g⁻¹)) _
   simp only [Functor.flip_obj_map, curriedTensor_map_app] at hF
   rw [NatTrans.comp_app, NatTrans.comp_app, tensorDualIsoIhom_hom_app, ihomConjAction_app]
   simp only [Functor.whiskerLeft_app, evaluation_map_app, Functor.flip_obj_obj,
