@@ -107,14 +107,12 @@ def boundarySignIso :
 theorem boundarySignIso_hom :
     (o.boundarySignIso I s).hom =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) := by
-  rw [boundarySignIso, Preadditive.smul_iso_hom, Units.smul_def, Units.val_pow_eq_pow_val,
-    Units.val_neg, Units.val_one, Iso.refl_hom]
+  simp [boundarySignIso, Units.smul_def]
 
 theorem boundarySignIso_inv :
     (o.boundarySignIso I s).inv =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) := by
-  rw [boundarySignIso, Preadditive.smul_iso_inv, Units.smul_def, ← inv_pow, inv_neg, inv_one,
-    Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Iso.refl_inv]
+  simp [boundarySignIso, Units.smul_def]
 
 /-- The sign `boundarySignIso`, as the twist of a sheaf by `k ⊗ o_s`, is the scalar
 `(-1)^(m_I)`, for `m_I = ∑ α ∈ I, dim E_α`. -/
