@@ -33,9 +33,6 @@ left multiplication, evaluated at a tangent vector.
 The file also states the chain rule for a map on a normed space precomposed with a continuous
 linear map, `mfderiv_comp_continuousLinearMap`, and its form applied to a vector,
 `mfderiv_comp_continuousLinearMap_apply`.
-`ContinuousLinearEquiv.injective_mfderiv` says that the differential of a continuous linear
-equivalence between normed spaces, which is the equivalence itself (Mathlib's
-`ContinuousLinearEquiv.mfderiv_eq`), is injective.
 
 `mvfderiv_eq_mfderiv` says that for a map into a normed space, `mvfderiv` is `mfderiv` into
 the self model of the target, as continuous linear maps, and `mvfderiv_eq_mfderiv_apply` says the
@@ -314,13 +311,6 @@ theorem mfderiv_comp_continuousLinearMap {f : W → M} (L : V →L[𝕜] W) {v :
     (hf : MDifferentiableAt 𝓘(𝕜, W) I f (L v)) :
     mfderiv 𝓘(𝕜, V) I (f ∘ L) v = (mfderiv 𝓘(𝕜, W) I f (L v)).comp L :=
   ContinuousLinearMap.ext (mfderiv_comp_continuousLinearMap_apply L hf)
-
-/-- The differential of a continuous linear equivalence between normed spaces is injective at
-every point. -/
-theorem ContinuousLinearEquiv.injective_mfderiv (e : V ≃L[𝕜] W) (v : V) :
-    Function.Injective (mfderiv 𝓘(𝕜, V) 𝓘(𝕜, W) e v) := by
-  rw [e.mfderiv_eq]
-  exact e.injective
 
 end CompContinuousLinearMap
 

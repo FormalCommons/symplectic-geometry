@@ -10,10 +10,12 @@ public import Mathlib.Order.CompleteLattice.Finset
 /-!
 # Suprema over finsets of finite infima
 
-Two identities for suprema indexed by a finset `s` of finsets, of the infima
+Three identities for suprema indexed by a finset `s` of finsets, of the infima
 `⨅ i ∈ a, f i` over its members:
 
 * `Finset.sup_iSup_erase`: splitting off one member `a ∈ s` of an indexed supremum;
+* `Finset.iSup_image_singleton_iInf`: over the singletons `{i}`, `i ∈ s`, it is the supremum
+  of the `f i` over `s`;
 * `Finset.iSup_image_union_iInf`: in a frame, the infimum over `a` distributes over the
   supremum over `t`, and gives the supremum over the unions `a ∪ b`, `b ∈ t`.
 
@@ -32,6 +34,13 @@ over the rest. -/
 theorem sup_iSup_erase [CompleteLattice α] [DecidableEq ι] {s : Finset ι} {a : ι} (ha : a ∈ s)
     (f : ι → α) : f a ⊔ ⨆ b ∈ s.erase a, f b = ⨆ b ∈ s, f b := by
   conv_rhs => rw [← insert_erase ha, iSup_insert]
+
+/-- The supremum of the infima `⨅ i ∈ a, f i` over the singletons `a = {i}`, `i ∈ s`, is the
+supremum of the `f i` over `s`. -/
+theorem iSup_image_singleton_iInf [CompleteLattice α] [DecidableEq ι] (s : Finset ι)
+    (f : ι → α) : ⨆ a ∈ s.image ({·} : ι → Finset ι), ⨅ i ∈ a, f i = ⨆ i ∈ s, f i := by
+  rw [iSup_finset_image]
+  simp only [iInf_singleton]
 
 /-- In a frame, the supremum of the infima `⨅ i ∈ c, f i` over the unions `c = a ∪ b`, `b ∈ t`,
 is the meet of `⨅ i ∈ a, f i` with the supremum of the infima over `t`. -/
