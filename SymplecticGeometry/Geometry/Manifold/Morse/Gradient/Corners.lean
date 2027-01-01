@@ -828,13 +828,8 @@ theorem IsMorseSmaleGradient.exists_levelChart
   have hz'm : z' 0 ∈ (negGradientFlow g hf).unstableSet (c 0) ∩
       (negGradientFlow g hf).stableSet (c (Fin.last 1)) := by
     rw [← hz' 0, hγ]
-    exact (Flow.brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (hf.continuous (n := 2))
-      (fun _ ↦ strictAnti_negGradientFlow g hf)
-      (TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) rfl rfl
-      (fun j t ↦ (forall_negGradientFlow_eq_self_iff g hf).2 (hcrit j) t) hcc hz
-      (Flow.apply_brokenRecordThrough_and_exists (hf.continuous (n := 2))
-        (fun _ ↦ strictAnti_negGradientFlow g hf) hz fun i j ↦ (hlv i _ (hcrit j)).symm)
-      (j := 0) (hb 0)).1
+    exact (brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_mem g hf hcrit hcc hz
+      hdense (fun i j ↦ (hlv i _ (hcrit j)).symm) (hb 0)).1
   obtain ⟨O, δ, χ, hO, hγO, hδ, hχ⟩ :=
     hMS.exists_levelChart_of_manifoldMorseIndex_eq_finrank_of_eq_zero hmorse hf
       (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints (hcrit 0))
@@ -903,13 +898,8 @@ theorem IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace
   have hz'm : ∀ s, P γ (lv (bi s)) ∈ (negGradientFlow g hf).unstableSet (c s.castSucc) ∩
       (negGradientFlow g hf).stableSet (c s.succ) ∩ f ⁻¹' {lv (bi s)} := fun s ↦ by
     rw [hγ]
-    exact Flow.brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (hf.continuous (n := 2))
-      (fun _ ↦ strictAnti_negGradientFlow g hf)
-      (TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) rfl rfl
-      (fun j t ↦ (forall_negGradientFlow_eq_self_iff g hf).2 (hcrit j) t) hcc hz
-      (Flow.apply_brokenRecordThrough_and_exists (hf.continuous (n := 2))
-        (fun _ ↦ strictAnti_negGradientFlow g hf) hz fun i j ↦ (hlv i _ (hcrit j)).symm)
-      (hbi s)
+    exact brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_mem g hf hcrit hcc hz
+      hdense (fun i j ↦ (hlv i _ (hcrit j)).symm) (hbi s)
   -- The maps `φ s`: linear maps injective on the tangent spaces of the strata.
   have hd := fun s : Fin (k + 1) ↦
     hMS.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex hf
