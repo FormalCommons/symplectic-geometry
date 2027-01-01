@@ -53,6 +53,11 @@ collar is a half of the bicollar `b`.
 
 For `d = 0` the boundaries `bF` and `bF'`, and so `C`, are empty, and there is no point `y ∈ C`.
 
+The components `α` and `α'` under this isomorphism of the image of a class `β` of
+`Hₙ(B, B ∖ K)` can be read at a point `x` of `K` outside `C` and `F'`: there `α` and `β` have the
+same image in `Hₙ(B, B ∖ {x})`, since the map of pairs from `F'` to `(B, B ∖ {x})` factors
+through `B ∖ {x}` (`TopPair.singularHomologyMap_ofSubsetMap_eq_of_add_eq`).
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
@@ -314,6 +319,87 @@ theorem isIso_singularHomologyMap_boundary_of_isOpenEmbedding [T2Space X] {F bF 
   simp only [← singularHomologyMap_comp]
   exact congrArg (TopPair.singularHomologyMap · R n)
     (ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl)
+
+variable {k : Type w} [Ring k] {X : Type w} [TopologicalSpace X] {B F F' bF bF' Cr K : Set X} in
+/-- **A face component of a class of the base, read at a point of the face.** Let
+`F, F' ⊆ B` with `bF ⊆ F`, `bF' ⊆ F'` and `Cr ⊆ B`, such that `bF ∩ K ⊆ Cr` and
+`bF' ∩ K ⊆ Cr`. Let `α ∈ Hₙ(F, (F ∖ K) ∪ bF; M)` and `α' ∈ Hₙ(F', (F' ∖ K) ∪ bF'; M)` be such
+that the sum of their images under the inclusions into `(B, (B ∖ K) ∪ (Cr ∩ K))` is the image of
+a class `β ∈ Hₙ(B, P; M)`, for a subset `P` of `B` that misses `K`, as for the components of the
+image of `β` under the inverse of the isomorphism of
+`exists_isIso_biprodDesc_singularHomologyMap`. Then at every point `x` of `B` that lies in `K`
+but neither in `Cr` nor in `F'`, the images of `α`, read on the pair `(F, (F ∖ K) ∪ bF)` of
+subsets of `F`, and of `β` in `Hₙ(B, B ∖ {x}; M)` agree: the image of `α'` there vanishes, since
+`F'` misses `x`. -/
+theorem singularHomologyMap_ofSubsetMap_eq_of_add_eq (M : ModuleCat.{w} k) (hFB : F ⊆ B)
+    (hF'B : F' ⊆ B) (hbFF : bF ⊆ F) (hbF'F' : bF' ⊆ F') (hCB : Cr ⊆ B) (hbFK : bF ∩ K ⊆ Cr)
+    (hbF'K : bF' ∩ K ⊆ Cr) {n : ℕ}
+    (α : ↑((ofInclusion (X := TopCat.of X) (union_subset sdiff_subset hbFF :
+      (F \ K) ∪ bF ⊆ F)).singularHomology M n))
+    (α' : ↑((ofInclusion (X := TopCat.of X) (union_subset sdiff_subset hbF'F' :
+      (F' \ K) ∪ bF' ⊆ F')).singularHomology M n))
+    {P : Set B} (hPK : ∀ y : B, y ∈ P → (y : X) ∉ K)
+    (β : ↑((ofSubset (X := TopCat.of B) P).singularHomology M n))
+    (hαβ : TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X)
+        (s := (F \ K) ∪ bF) (t := F) (s' := (B \ K) ∪ (Cr ∩ K)) (t' := B)
+        _ (union_subset sdiff_subset (inter_subset_left.trans hCB))
+        (ContinuousMap.inclusion hFB) fun _ hx ↦
+          sdiff_union_subset_sdiff_union_inter hFB (hbFF.trans hFB) hbFK hx) M n α +
+      TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X)
+        (s := (F' \ K) ∪ bF') (t := F') (s' := (B \ K) ∪ (Cr ∩ K)) (t' := B)
+        _ (union_subset sdiff_subset (inter_subset_left.trans hCB))
+        (ContinuousMap.inclusion hF'B) fun _ hx ↦
+          sdiff_union_subset_sdiff_union_inter hF'B (hbF'F'.trans hF'B) hbF'K hx) M n α' =
+      TopPair.singularHomologyMap ((ofSubsetMap (𝟙 (TopCat.of B))
+          (B' := Subtype.val ⁻¹' ((B \ K) ∪ (Cr ∩ K))) fun y hy ↦ Or.inl ⟨y.property, hPK y hy⟩) ≫
+        (ofSubsetPreimageValIso (X := TopCat.of X)
+          (union_subset sdiff_subset (inter_subset_left.trans hCB))).hom) M n β)
+    (x : B) (hxK : (x : X) ∈ K) (hxC : (x : X) ∉ Cr) (hxF' : (x : X) ∉ F') :
+    TopPair.singularHomologyMap (ofSubsetMap (X := TopCat.of F)
+        (TopCat.ofHom (ContinuousMap.inclusion hFB)) (B := Subtype.val ⁻¹' ((F \ K) ∪ bF))
+        (B' := ({x}ᶜ : Set B)) fun y hy (hyx : _ = x) ↦ by
+          subst hyx
+          rcases hy with ⟨-, h⟩ | h
+          exacts [h hxK, hxC (hbFK ⟨h, hxK⟩)]) M n
+        (TopPair.singularHomologyMap (ofSubsetPreimageValIso (X := TopCat.of X)
+          (union_subset sdiff_subset hbFF : (F \ K) ∪ bF ⊆ F)).inv M n α) =
+      TopPair.singularHomologyMap (ofSubsetMap (𝟙 (TopCat.of B)) (B := P)
+        (B' := ({x}ᶜ : Set B)) fun y hy (hyx : y = x) ↦ hPK y hy (hyx ▸ hxK)) M n β := by
+  have hT : (B \ K) ∪ (Cr ∩ K) ⊆ B := union_subset sdiff_subset (inter_subset_left.trans hCB)
+  -- the map from `(B, (B ∖ K) ∪ (Cr ∩ K))` to `(B, B ∖ {x})`
+  let r := (ofSubsetPreimageValIso (X := TopCat.of X) hT).inv ≫
+    ofSubsetMap (X := TopCat.of B) (𝟙 (TopCat.of B)) (B := Subtype.val ⁻¹' ((B \ K) ∪ (Cr ∩ K)))
+      (B' := ({x}ᶜ : Set B)) fun y hy (hyx : y = x) ↦ by
+        subst hyx
+        rcases hy with ⟨-, h⟩ | ⟨h, -⟩
+        exacts [h hxK, hxC h]
+  have hr : Hom.fst r = 𝟙 _ := by
+    rw [Hom.fst_comp, ofSubsetPreimageValIso_inv_fst, Category.id_comp]
+    exact ofSubsetMap_fst _ _
+  -- a map from a pair with ambient space `F'` to `(B, B ∖ {x})` is zero on homology
+  have h0 : ∀ f : ofInclusion (X := TopCat.of X) (union_subset sdiff_subset hbF'F' :
+      (F' \ K) ∪ bF' ⊆ F') ⟶ ofSubset (X := TopCat.of B) ({x}ᶜ : Set B),
+      (∀ y, Hom.fst f y = ContinuousMap.inclusion hF'B y) →
+        TopPair.singularHomologyMap f M n = 0 :=
+    fun f hf ↦ singularHomologyMap_eq_zero_of_fac _ M
+      (TopCat.ofHom (X := TopCat.of F') (Y := TopCat.of ({x}ᶜ : Set B))
+        ⟨fun y ↦ ⟨ContinuousMap.inclusion hF'B y, fun hyx ↦
+          hxF' (congrArg Subtype.val (mem_singleton_iff.1 hyx) ▸ y.property)⟩, by fun_prop⟩)
+      (by ext y; exact (hf y).symm) n
+  have h := congrArg (TopPair.singularHomologyMap r M n) hαβ
+  rw [map_add, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply, ← singularHomologyMap_comp, ← singularHomologyMap_comp,
+    ← singularHomologyMap_comp,
+    h0 _ fun _ ↦ by rw [Hom.fst_comp, hr, Category.comp_id, ofInclusionMap_fst_apply]] at h
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply, add_zero] at h
+  rw [← ConcreteCategory.comp_apply, ← singularHomologyMap_comp]
+  convert h using 3 <;> refine congrArg (TopPair.singularHomologyMap · M n) (hom_ext_of_fst _ ?_)
+  · rw [Hom.fst_comp, Hom.fst_comp, hr, ofSubsetPreimageValIso_inv_fst, ofInclusionMap_fst,
+      Category.id_comp, Category.comp_id]
+    exact ofSubsetMap_fst _ _
+  · rw [Hom.fst_comp, Hom.fst_comp, hr, ofSubsetPreimageValIso_hom_fst, Category.comp_id,
+      Category.comp_id]
+    exact (ofSubsetMap_fst _ _).trans (ofSubsetMap_fst _ _).symm
 
 end TopPair
 

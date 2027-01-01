@@ -492,6 +492,14 @@ theorem glueParam_deformDomain (t : x.domain.Flag → ℂ) :
     funext g.glueBreakParam_def]
   exact h
 
+/-- **The gluing parameter of the moved domain at a bubble node is its node parameter**: at a
+node `f` of `x.domain` that is not a break, the gluing parameter of the moved domain at the
+break parameters `glueBreakParam` and the node parameters `nodeParam` is `g.nodeParam f`. -/
+theorem glueParam_deformDomain_of_notMem_range {f : x.domain.Flag}
+    (hf : f ∉ range x.domain.breakNode) :
+    g.deformDomain.glueParam g.glueBreakParam g.nodeParam f = g.nodeParam f := by
+  rw [glueParam_deformDomain, TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf]
+
 variable (x) in
 /-- **One family of radii fits the necks of the moved domain for small gluing parameters**: some
 radii `r`, which do not depend on `g`, fit the necks of the moved domain `g.deformDomain`, in its
