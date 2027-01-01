@@ -11,10 +11,8 @@ import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Sign
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
-import TauCeti.Algebra.Ring.NegOnePow
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
-import TauCeti.CategoryTheory.Sites.Preadditive
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
@@ -126,15 +124,7 @@ theorem boundaryNormalIso_footprintMap {I J : Finset A} (h : I ⊆ J) (s : bdS) 
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
         (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion K s)).app
         (orientationSheaf k (𝒜.regLocus K) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K)))
-  let α : ∀ K : Finset A, _ := fun K ↦
-    ({ hom := (-1 : ℤ) ^ Module.finrank ℝ ((i : K) → E i) • (c K).hom
-       inv := (-1 : ℤ) ^ Module.finrank ℝ ((i : K) → E i) • (c K).inv
-       hom_inv_id := by
-        rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul,
-          TauCeti.neg_one_pow_smul_neg_one_pow_smul, Iso.hom_inv_id]
-       inv_hom_id := by
-        rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul,
-          TauCeti.neg_one_pow_smul_neg_one_pow_smul, Iso.inv_hom_id] } : _ ≅ _)
+  let α : ∀ K : Finset A, _ := fun K ↦ (-1 : ℤˣ) ^ Module.finrank ℝ ((i : K) → E i) • c K
   -- the transports `β_K` of the orientation sheaves of the closed strata
   let β : ∀ K : Finset A, _ := fun K ↦
     IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
@@ -155,22 +145,10 @@ theorem boundaryNormalIso_footprintMap {I J : Finset A} (h : I ⊆ J) (s : bdS) 
         (β K).hom := fun K ↦ by
     rw [boundaryNormalIso_hom, sheafComposeMapIso_boundarySignIso_hom_app]
     simp only [α, c, β, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom,
-      Functor.map_zsmul, Preadditive.zsmul_comp, Category.id_comp]
-  have sqi : ofHom (σ.boundaryRegStratumSliceHomeomorph h s).toContinuousMap ≫
-      ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) =
-    ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic J s ↓∩
-        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)) ≫
-      (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph J s)).hom := by
-    ext x : 1
-    exact σ.coe_boundaryRegStratumSliceHomeomorph_apply h s x
-  have sqψ : ofHom (σ.boundaryRegStratumSliceHomeomorph h s).toContinuousMap ≫
-      ofHom (𝒜.regLocusSliceInterFootprint h
-        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) =
-    ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceInterFootprint h
-        (σ.boundaryStratification.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
-      (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom := by
-    ext x : 1
-    exact σ.regLocusSliceInterFootprint_boundaryRegStratumSliceHomeomorph h s x
+      Preadditive.smul_iso_hom, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
+      Units.val_one, Functor.map_zsmul, Preadditive.zsmul_comp, Category.id_comp]
+  have sqi := (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s).symm
+  have sqψ := (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s).symm
   -- the slice comparison of the closed strata, with the identity of the normal factors
   have hSR := σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph k
     σ.boundaryStratification h s h s rfl rfl (σ.boundaryRegStratumIicHomeomorph J s)
@@ -190,8 +168,9 @@ theorem boundaryNormalIso_footprintMap {I J : Finset A} (h : I ⊆ J) (s : bdS) 
     (σ.boundaryRegStratumSliceHomeomorph h s) sqi sqψ (α J) (α I) (β J) (β I)
     (o.boundaryNormalIso J s) (o.boundaryNormalIso I s) (hN J) (hN I) (𝟙 _) hSR ?_
   simp only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp, α, c,
-    Iso.trans_inv, Functor.mapIso_inv, Iso.symm_inv, Iso.app_inv, Functor.map_zsmul,
-    Preadditive.zsmul_comp, Preadditive.comp_zsmul, Functor.map_comp]
+    Iso.trans_inv, Functor.mapIso_inv, Iso.symm_inv, Iso.app_inv, Preadditive.smul_iso_inv,
+    Int.units_inv_eq_self, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+    Functor.map_zsmul, Preadditive.zsmul_comp, Preadditive.comp_zsmul, Functor.map_comp]
   rw [Module.finrank_pi_finset_eq_add_sdiff h, pow_add, mul_smul]
   congr 1
   rw [← Sheaf.pullbackCompIsoOfComm_symm_hom_app
