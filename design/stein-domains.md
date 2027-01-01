@@ -169,7 +169,7 @@ vanishing Nijenhuis tensor*).
 
 ## Files
 
-### `Geometry/Manifold/Complex/Domain/Basic.lean`
+### `Geometry/Manifold/Domain/Basic.lean`
 
 Domains with boundary and with corners. The statements are for a
 boundaryless real manifold `M` modelled on a finite-dimensional real space
@@ -669,7 +669,7 @@ The Weinstein domain $\mathcal W(V,\phi)$.
 
 In this order; each is one pull request of a few hundred lines.
 
-1. `Geometry/Manifold/Complex/Domain/Basic.lean`: the two predicates, their
+1. `Geometry/Manifold/Domain/Basic.lean`: the two predicates, their
    API, the regular sublevel and transverse-cut examples, and dimension
    zero.
 2. The global defining function
