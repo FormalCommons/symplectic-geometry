@@ -29,6 +29,8 @@ Read for the half-space models of the functionals at `J` and `I`, the normal coo
   `regLocusBoundaryHomeomorph J`; followed by `ι` it is the inclusion of `∂C` into `C`, and the
   boundary slice homeomorphism followed by it is `regLocusBoundaryHomeomorph J` restricted to the
   boundary slice;
+* `boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion`: read in
+  `EuclideanHalfSpace (regLocusDim I - 1 + 1)`, the boundary `∂C` is the range of `ι`;
 * `regLocusSliceFootprintBoundary`: the restriction `∂ψ : ∂C → ∂X_I^reg` of `ψ`;
 * `regLocusSliceBoundaryOrientationSheafMap`: the isomorphism of sheaves of `k`-modules on `C`
   from the pushforward of the orientation sheaf of `∂C` to `ι_* ψ'^* o_(X'_I^reg)`, made of the
@@ -135,6 +137,53 @@ theorem regLocusSliceBoundaryAtlasInclusion_regLocusSliceBoundaryHomeomorph_appl
   apply Subtype.ext
   simp [regLocusSliceBoundaryHomeomorph,
     regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply]
+
+/-- **The boundary of the slice is the range of the slice of the boundary atlas.** For `I ⊆ J`
+with `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the boundary of the slice
+`C = regLocusSlice h`, charted by `isNormalCoordinate_regLocusSlice` and read in
+`EuclideanHalfSpace (regLocusDim I - 1 + 1)` (`ContinuousLinearMap.euclideanHalfSpaceChartedSpace`),
+is the range of the inclusion `regLocusSliceBoundaryAtlasInclusion h` of the slice of the boundary
+atlas. It follows from `regLocusSliceBoundaryHomeomorph`, once the charts of `C` from
+`isNormalCoordinate_regLocusSlice` are matched with those from
+`isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners`. -/
+theorem boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion {I J : Finset A}
+    (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
+    (𝓡∂ (𝒜.regLocusDim I - 1 + 1)).boundary (𝒜.regLocusSlice h) =
+      Set.range (𝒜.regLocusSliceBoundaryAtlasInclusion h) := by
+  let := 𝒜.regLocusChartedSpace J
+  rw [ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace]
+  -- The charts of `Y_IJ` come from a normal coordinate for the models
+  -- `modelWithCornersHalfSpaceOrSelf`, those of `regLocusSliceBoundaryHomeomorph` from one for the
+  -- half-space models, which are equal to them but not by definition; so both models are
+  -- generalized and then identified.
+  have key : ∀ {I₁ : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))
+      (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))}
+      {J₁ : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))))
+      (HalfSpaceOrSelf.{w} (𝒜.regLocusDim J))}
+      (p : IsNormalCoordinate J₁ I₁ (fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y)
+        (𝒜.regLocusSlice h)),
+      (halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf = I₁ →
+      (halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
+        (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf) = J₁ →
+      (letI := p.chartedSpace;
+        ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
+          (𝒜.regLocusSlice h)) = Set.range (𝒜.regLocusSliceBoundaryAtlasInclusion h) := by
+    rintro I₁ J₁ p rfl rfl
+    let := p.chartedSpace
+    refine Set.Subset.antisymm (fun x hx ↦ ⟨𝒜.regLocusSliceBoundaryHomeomorph h hf ⟨x, hx⟩, ?_⟩) ?_
+    · exact
+        (𝒜.regLocusSliceBoundaryAtlasInclusion_regLocusSliceBoundaryHomeomorph_apply h hf ⟨x, hx⟩)
+    · rintro _ ⟨y, rfl⟩
+      obtain ⟨x, rfl⟩ := (𝒜.regLocusSliceBoundaryHomeomorph h hf).surjective y
+      rw [𝒜.regLocusSliceBoundaryAtlasInclusion_regLocusSliceBoundaryHomeomorph_apply h hf x]
+      exact x.property
+  exact key (𝒜.isNormalCoordinate_regLocusSlice h)
+    (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf)
+    (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero _)
 
 /-- In `TopCat`: `regLocusSliceBoundaryHomeomorph`, as the isomorphism `TopCat.isoOfHomeo`,
 followed by the inclusion of the slices is the inclusion of the manifold boundary of the slice into
