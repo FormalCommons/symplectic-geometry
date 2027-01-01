@@ -102,7 +102,8 @@ of an unstable root.
 * `IsPlacedConstLevelsMap.isConstRescaledLevelsAcross`: the images of the levels of one tree of
   rescaled differences have one choice of witnesses that relates distinct sources by any `D`.
   Such a choice gives `IsConstRescaledLevels`
-  (`IsConstRescaledLevelsAcross.isConstRescaledLevels`), and has the transport lemmas `subset`,
+  (`IsConstRescaledLevelsAcross.isConstRescaledLevels`), and is the same as it for the relation
+  that always holds (`isConstRescaledLevelsAcross_true_iff`); it has the transport lemmas `subset`,
   `comp_strictMono`, `reindex`, `mono` and `map_isFullSubtreeEmbedding` in the namespace
   `IsConstRescaledLevelsAcross`, with the hypothesis on `D` that each needs.
 * `BubbleLevelTree.IsReplaceLeavesEmbedding.exists_eq_or_isConstRescaledLevelWithPoints`: the
@@ -911,6 +912,15 @@ theorem IsConstRescaledLevelsAcross.isConstRescaledLevels {G : Set R.ι}
     (h : R.IsConstRescaledLevelsAcross U φ Y V D G) : R.IsConstRescaledLevels U φ Y V G := by
   obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
   exact isConstRescaledLevels_def.2 ⟨C.toConstRescaledLevels⟩
+
+/-- One choice of witnesses that relates distinct sources by the relation that always holds is
+just one choice of witnesses. -/
+theorem isConstRescaledLevelsAcross_true_iff {G : Set R.ι} :
+    R.IsConstRescaledLevelsAcross U φ Y V (fun _ _ _ _ _ _ _ _ ↦ True) G ↔
+      R.IsConstRescaledLevels U φ Y V G :=
+  ⟨IsConstRescaledLevelsAcross.isConstRescaledLevels, fun h ↦
+    have ⟨C⟩ := isConstRescaledLevels_def.1 h
+    ⟨{ C with rel_of_source_ne := fun _ _ _ _ _ _ _ _ _ _ ↦ trivial }⟩⟩
 
 /-- **One tree.** The images of the levels other than the leaves of one tree of rescaled
 differences along `φ`, whose points all satisfy `Y s`, under a map as `IsPlacedConstLevelsMap`
