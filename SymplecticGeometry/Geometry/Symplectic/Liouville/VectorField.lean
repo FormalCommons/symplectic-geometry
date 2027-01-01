@@ -47,7 +47,9 @@ The proof applies the naturality of the Lie derivative along related fields,
 `TauCeti.mpullback_mlieDerivForm_of_related`: `Φ^* (L_X σ) = L_Y (Φ^* σ)`.
 
 The Lie derivative is linear in the form, so `X` is also a Liouville field of every constant
-multiple `c • σ` (`TauCeti.IsLiouvilleVectorField.smul`).
+multiple `c • σ` (`TauCeti.IsLiouvilleVectorField.smul`). On a manifold modelled on a
+zero-dimensional space, every field is a Liouville field of every two-form
+(`TauCeti.isLiouvilleVectorField_of_subsingleton`), since all two-forms there vanish.
 
 Liouville fields also move forward along local diffeomorphisms
 (`TauCeti.IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt`). Let `ψ` be a
@@ -173,6 +175,16 @@ Lie derivative is linear in the form. -/
 theorem IsLiouvilleVectorField.smul {σ : RoughForm I M ℝ 2} {X : (x : M) → TangentSpace I x}
     (h : IsLiouvilleVectorField σ X) (c : ℝ) : IsLiouvilleVectorField (c • σ) X := by
   rw [isLiouvilleVectorField_iff, mlieDerivForm_smul, isLiouvilleVectorField_iff.1 h]
+
+omit [IsManifold I 2 M] in
+/-- On a manifold modelled on a zero-dimensional space, every vector field is a Liouville field of
+every two-form, since both `L_X σ` and `σ` are two-forms on zero tangent spaces. -/
+theorem isLiouvilleVectorField_of_subsingleton [Subsingleton E] (σ : RoughForm I M ℝ 2)
+    (X : (x : M) → TangentSpace I x) : IsLiouvilleVectorField σ X := by
+  refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
+  ext v
+  exact ((mlieDerivForm X σ x).map_coord_zero 0 (Subsingleton.elim (α := E) _ 0)).trans
+    ((σ x).map_coord_zero 0 (Subsingleton.elim (α := E) _ 0)).symm
 
 omit [IsManifold I 2 M] in
 open scoped Topology in

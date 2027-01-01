@@ -15,6 +15,7 @@ public import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
@@ -90,6 +91,10 @@ results that need it take.
   follows from the bound (`IsProperMap.of_dist_le`).
 * `SymplecticGeometry.IsWeinsteinStructure.pullback`: a diffeomorphism `Φ : M' → M`, where `M'`
   may have another model, pulls a Weinstein structure `(ω, X, f)` back to `(Φ^* ω, Φ^* X, f ∘ Φ)`.
+* `SymplecticGeometry.IsWeinsteinStructure.of_subsingleton` and
+  `SymplecticGeometry.IsWeinsteinStructure.of_subsingleton_of_finite`: on a manifold modelled on a
+  zero-dimensional space, any form and any field, with a proper function bounded below, or with
+  any function when the manifold is finite, form a Weinstein structure.
 * `SymplecticGeometry.isWeinsteinStructure_constSmooth_norm_sq`: a linear symplectic form on a real
   inner product space of finite dimension, with the radial field `x ↦ x / 2` and the function
   `x ↦ ‖x‖ ^ 2`, is a Weinstein structure; for instance `ℂⁿ` with its standard form and `|z|²`.
@@ -452,6 +457,30 @@ theorem of_forall_eventuallyEq [T2Space M] (hW : IsWeinsteinStructure ω X f)
   · exact .of_forall_exists_eventuallyEq fun x ↦
       let ⟨Z, h, hZ, hYZ, hgh⟩ := hloc x
       ⟨h, Z, hZ.isGradientLike, hgh, hYZ⟩
+
+/-- **Dimension zero.** On a manifold modelled on a zero-dimensional space, every two-form `ω`,
+every vector field `X` and every proper function `f` bounded below form a Weinstein structure
+`(ω, X, f)`, for instance the zero form and the zero field. -/
+theorem of_subsingleton [Subsingleton E] (ω : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (hf : IsProperMap f) (hb : BddBelow (range f)) :
+    IsWeinsteinStructure ω X f :=
+  have : DiscreteTopology M := ChartedSpace.discreteTopology E M
+  { isSymplectic := ω.isSymplectic_of_subsingleton
+    contMDiff_field := contMDiff_of_discreteTopology
+    isLiouvilleVectorField := isLiouvilleVectorField_of_subsingleton ω.val X
+    isCompleteVectorField := isCompleteVectorField_of_subsingleton X
+    isProperMap := hf
+    bddBelow := hb
+    isGeneralizedMorse := .of_subsingleton E f
+    isGradientLike := .of_subsingleton f X }
+
+/-- On a finite manifold modelled on a zero-dimensional space, every two-form `ω`, every vector
+field `X` and every function `f` form a Weinstein structure `(ω, X, f)`: `M` is discrete, so `f` is
+continuous, and proper since `M` is compact, and its range is finite. -/
+theorem of_subsingleton_of_finite [Subsingleton E] [Finite M] (ω : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ) : IsWeinsteinStructure ω X f :=
+  have : DiscreteTopology M := ChartedSpace.discreteTopology E M
+  of_subsingleton ω X continuous_of_discreteTopology.isProperMap (finite_range f).bddBelow
 
 end IsWeinsteinStructure
 
