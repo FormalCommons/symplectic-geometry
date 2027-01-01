@@ -140,12 +140,12 @@ private theorem thomShortComplex_shortExact : (thomShortComplex R P).ShortExact 
   refine ShortComplex.shortExact_of_iso ?_
     ((thomPair (ULift.{u} ℂ) (lineBundle P)).shortExact_singularChainComplexShortComplex
       (ModuleCat.of R R))
-  -- The ascription elaborates `asIso` before unifying with the middle object of the sequence,
-  -- so that instance search sees the quotient map itself.
   refine ShortComplex.isoMk (Iso.refl _)
-    (asIso ((lineBundlePair.obj P).singularChainComplexπ (ModuleCat.of R R)) :) (Iso.refl _) ?_ ?_
-  · exact Category.id_comp _
-  · exact (TopPair.singularChainComplexπ_comp_singularChainComplexMap_of_fst_eq_id
+    ((lineBundlePair.obj P).singularChainsIsoOfIsEmpty (ModuleCat.of R R)) (Iso.refl _) ?_ ?_
+  · rw [TopPair.singularChainsIsoOfIsEmpty_hom]
+    exact Category.id_comp _
+  · rw [TopPair.singularChainsIsoOfIsEmpty_hom]
+    exact (TopPair.singularChainComplexπ_comp_singularChainComplexMap_of_fst_eq_id
       (ModuleCat.of R R) (lineBundlePairToThomPair P) (lineBundlePairToThomPair_fst P)).trans
       (Category.comp_id _).symm
 
