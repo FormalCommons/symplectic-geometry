@@ -91,6 +91,11 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   attaching point of that sphere as base point.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`: the relation between such a source
   and a set of points that says, for a neck, that its centre is in the set.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`: the relation between such a source
+  and a set of points that says, moreover, that the set holds every lift of a component with a
+  tree that tends, along some further subsequence, to the place of the source, that is, to the
+  limit of the points of the set at a level, or to the attaching point in a neck, with readings
+  diverging at the level below the neck.
 
 ## Main results
 
@@ -115,8 +120,10 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   along the subsequence, and the value of its constant sphere: that of the sphere of the level at
   the base point of the tree of rescaled differences, a point that is not a bubbling point of the
   level, or, for the neck above the level `n`, that of the sphere of the level `n` at `∞`, the
-  base point being then the point `T.w n` at which `n` is attached; for such a neck, the centre
-  `T.s' n` is one of the points of the witnessing tree.
+  base point being then the point `T.w n` at which `n` is attached; the points of the witnessing
+  tree include the centre `T.s' n` for such a neck, and, for either kind of source, every point
+  of a component with a tree that tends, along some further subsequence, to the place of that
+  level or neck.
 
 ## References
 
@@ -340,6 +347,125 @@ theorem HasNeckCentre.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     rw [compStrictMono_s'] at h'
     exact ⟨_, h', hL n rfl⟩
 
+variable (T) in
+/-- **The centre of a neck and the placed lifts among a set of points.** A relation between the
+sources of `IsLevelOrNeckPoint` and sets `Z` of sequences of points, for moving points `y l`, a
+predicate `p` on their indices and a subsequence `φ`:
+
+* for a level `c` of `T` (the source `Sum.inl c`): for every `l` with `p l` and every strictly
+  increasing `ψ`, if along `φ ∘ ψ` the readings `T.levelCoord c ν (y l ν)` at `c` tend to the
+  same limit as some sequence of `Z`, then the reading `fun ν ↦ T.levelCoord c ν (y l ν)` is in
+  `Z`;
+* for the neck above a level `n` of `T` (the source `Sum.inr n`): the centre `T.s' n` is in `Z`,
+  and for every `l` with `p l` and every strictly increasing `ψ`, if along `φ ∘ ψ` the points
+  `y l`, read at the parent of `n` (or `y l` itself when `n` is the root), tend to `T.w n` and
+  their readings at `n` tend to infinity in norm, then `y l` read at the parent of `n` is in `Z`.
+
+So a set `Z` of sequences that all tend to one point along `φ` holds every such lift that tends
+there too. Quantifying over `ψ` keeps the relation along every further subsequence of `φ`
+(`HasPlacedLifts.comp_strictMono`). It is the relation on the set of points of the witnessing
+tree in `BubbleLevelTree.IsConstRescaledLevelWithPoints` for the ghost levels of a tree of a
+bubbling point, and it implies `HasNeckCentre` (`HasPlacedLifts.hasNeckCentre`). -/
+def HasPlacedLifts (y : κ → ℕ → ℝ × ℝ) (p : κ → Prop) (φ : ℕ → ℕ) :
+    T.ι ⊕ T.ι → Set (ℕ → ℝ × ℝ) → Prop :=
+  Sum.elim
+    (fun c Z ↦ ∀ l, p l → ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ z ∈ Z, ∀ w : ℝ × ℝ,
+      Tendsto (fun ν ↦ z (φ (ψ ν))) atTop (𝓝 w) →
+      Tendsto (fun ν ↦ T.levelCoord c (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 w) →
+      (fun ν ↦ T.levelCoord c ν (y l ν)) ∈ Z)
+    fun n Z ↦ T.s' n ∈ Z ∧ ∀ l, p l → ∀ ψ : ℕ → ℕ, StrictMono ψ →
+      Tendsto (fun ν ↦ (T.parent n).elim (y l (φ (ψ ν))) fun c ↦
+        T.levelCoord c (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w n)) →
+      Tendsto (fun ν ↦ ‖T.levelCoord n (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
+      (fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∈ Z
+
+section HasPlacedLifts
+
+variable {y : κ → ℕ → ℝ × ℝ} {p : κ → Prop} {φ : ℕ → ℕ}
+
+@[simp]
+theorem hasPlacedLifts_inl_iff {c : T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
+    T.HasPlacedLifts y p φ (.inl c) Z ↔ ∀ l, p l → ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ z ∈ Z,
+      ∀ w : ℝ × ℝ, Tendsto (fun ν ↦ z (φ (ψ ν))) atTop (𝓝 w) →
+      Tendsto (fun ν ↦ T.levelCoord c (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 w) →
+      (fun ν ↦ T.levelCoord c ν (y l ν)) ∈ Z :=
+  Iff.rfl
+
+@[simp]
+theorem hasPlacedLifts_inr_iff {n : T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
+    T.HasPlacedLifts y p φ (.inr n) Z ↔ T.s' n ∈ Z ∧ ∀ l, p l → ∀ ψ : ℕ → ℕ, StrictMono ψ →
+      Tendsto (fun ν ↦ (T.parent n).elim (y l (φ (ψ ν))) fun c ↦
+        T.levelCoord c (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w n)) →
+      Tendsto (fun ν ↦ ‖T.levelCoord n (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
+      (fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∈ Z :=
+  Iff.rfl
+
+/-- **The centre of a neck.** A set with the placed lifts of a source has the centre of the neck
+when the source is a neck. -/
+theorem HasPlacedLifts.hasNeckCentre {s : T.ι ⊕ T.ι} {Z : Set (ℕ → ℝ × ℝ)}
+    (h : T.HasPlacedLifts y p φ s Z) : T.HasNeckCentre s Z := by
+  rcases s with c | n
+  · trivial
+  · exact h.1
+
+/-- **A lift placed at a level.** If a set `Z` has the placed lifts at a level `c`, and the
+readings at `c` of `y l`, with `p l`, tend along `φ` to the limit along `φ` of some sequence of
+`Z`, then the reading `fun ν ↦ T.levelCoord c ν (y l ν)` is in `Z`. -/
+theorem HasPlacedLifts.mem_of_tendsto_inl {c : T.ι} {Z : Set (ℕ → ℝ × ℝ)}
+    (h : T.HasPlacedLifts y p φ (.inl c) Z) {l : κ} (hl : p l) {z : ℕ → ℝ × ℝ} (hz : z ∈ Z)
+    {w : ℝ × ℝ} (hzw : Tendsto (fun ν ↦ z (φ ν)) atTop (𝓝 w))
+    (hlw : Tendsto (fun ν ↦ T.levelCoord c (φ ν) (y l (φ ν))) atTop (𝓝 w)) :
+    (fun ν ↦ T.levelCoord c ν (y l ν)) ∈ Z :=
+  h l hl id strictMono_id z hz w hzw hlw
+
+/-- **A lift placed in a neck.** If a set `Z` has the placed lifts in the neck above a level `n`,
+and `y l`, with `p l`, read at the parent of `n` (or `y l` itself when `n` is the root), tends
+along `φ` to `T.w n` while its readings at `n` tend to infinity in norm, then `y l` read at the
+parent of `n` is in `Z`. -/
+theorem HasPlacedLifts.mem_of_tendsto_inr {n : T.ι} {Z : Set (ℕ → ℝ × ℝ)}
+    (h : T.HasPlacedLifts y p φ (.inr n) Z) {l : κ} (hl : p l)
+    (hlw : Tendsto (fun ν ↦ (T.parent n).elim (y l (φ ν)) fun c ↦
+      T.levelCoord c (φ ν) (y l (φ ν))) atTop (𝓝 (T.w n)))
+    (hld : Tendsto (fun ν ↦ ‖T.levelCoord n (φ ν) (y l (φ ν))‖) atTop atTop) :
+    (fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∈ Z :=
+  h.2 l hl id strictMono_id hlw hld
+
+/-- **Fewer indices.** The relation for a predicate `p` gives the relation for every predicate
+`p'` that implies `p`. -/
+theorem HasPlacedLifts.mono {p' : κ → Prop} (hp : ∀ l, p' l → p l) {s : T.ι ⊕ T.ι}
+    {Z : Set (ℕ → ℝ × ℝ)} (h : T.HasPlacedLifts y p φ s Z) : T.HasPlacedLifts y p' φ s Z := by
+  rcases s with c | n
+  · exact fun l hl ↦ h l (hp l hl)
+  · exact ⟨h.1, fun l hl ↦ h.2 l (hp l hl)⟩
+
+/-- **Along a further subsequence.** The relation for the subsequence `φ` gives the relation for
+`φ ∘ ψ`, for every strictly increasing `ψ`, with the same set of points. -/
+theorem HasPlacedLifts.comp_strictMono {ψ : ℕ → ℕ} (hψ : StrictMono ψ) {s : T.ι ⊕ T.ι}
+    {Z : Set (ℕ → ℝ × ℝ)} (h : T.HasPlacedLifts y p φ s Z) :
+    T.HasPlacedLifts y p (φ ∘ ψ) s Z := by
+  rcases s with c | n
+  · exact fun l hl ψ' hψ' ↦ h l hl (ψ ∘ ψ') (hψ.comp hψ')
+  · exact ⟨h.1, fun l hl ψ' hψ' ↦ h.2 l hl (ψ ∘ ψ') (hψ.comp hψ')⟩
+
+/-- **Read along a subsequence.** If a set `Z` has the placed lifts of the moving points `y l` at
+a source of `T`, for the subsequence `χ ∘ φ`, then the readings along a strictly increasing `χ`
+of the sequences of `Z` have the placed lifts of the moving points `y l ∘ χ` at that source of
+the tree of levels read along `χ`, for the subsequence `φ`. -/
+theorem HasPlacedLifts.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {s : T.ι ⊕ T.ι} {Z : Set (ℕ → ℝ × ℝ)} (h : T.HasPlacedLifts y p (χ ∘ φ) s Z) :
+    (T.compStrictMono hχ hP).HasPlacedLifts (fun l ν ↦ y l (χ ν)) p φ s
+      ((fun w ν ↦ w (χ ν)) '' Z) := by
+  rcases s with c | n
+  · rintro l hl ψ hψ _ ⟨z, hz, rfl⟩ w hzw hlw
+    simp only [levelCoord_compStrictMono] at hlw ⊢
+    exact ⟨_, h l hl ψ hψ z hz w hzw hlw, rfl⟩
+  · refine ⟨⟨T.s' n, h.1, (T.compStrictMono_s' hχ hP n).symm⟩, fun l hl ψ hψ hlw hld ↦ ?_⟩
+    simp only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree] at hlw hld ⊢
+    exact ⟨_, h.2 l hl ψ hψ hlw hld, rfl⟩
+
+end HasPlacedLifts
+
 /-- A step of `Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`: let the
 points `Y l` whose readings at the root of `T` diverge along `φ ∘ ψ`, for some strictly increasing
 `ψ`, be in `r`, and let those whose readings along `φ ∘ ψ` at the parent `p` of a level `o` tend
@@ -420,7 +546,7 @@ namespace Trajectory
 
 open MeasureTheory Metric TauCeti NodalGluing
 open SmoothTwoForm.BubbleTreeLevels (isLevelOrNeckPoint_inl_iff isLevelOrNeckPoint_inr_iff
-  hasNeckCentre_inr_iff)
+  hasPlacedLifts_inr_iff)
 open SmoothTwoForm.BubbleTreeSpheres (isLevelOrNeckValue_inl_iff isLevelOrNeckValue_inr_iff)
 open scoped Manifold TauCeti.ComplexManifold
 
@@ -924,9 +1050,14 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
   read in `ℂ` through `equivRealProdCLM.symm`, for the source `Sum.inl c`, where `wQ` is
   moreover not a bubbling point of `c` (`wQ ∉ T.Z c`), and the value `T.sphere n ∞` for the
   source `Sum.inr n`, where `wQ` is then the attaching point `T.w n` of `n`
-  (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`). For the source `Sum.inr n`,
-  the centre `T.s' n` is moreover one of the points of the witnessing tree
-  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`).
+  (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`). The set of points of the
+  witnessing tree has the placed lifts of its source
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`): for the source `Sum.inl c`, the
+  reading at `c` of every `y l ∘ χ` with `P l` whose readings tend, along `φ ∘ ψ` for some
+  strictly increasing `ψ`, to the limit of one of the points; for the source `Sum.inr n`, the
+  centre `T.s' n`, and every `y l ∘ χ` with `P l`, read at the parent of `n` or on the cylinder
+  when `n` is the root, that tends to `T.w n` along some such `φ ∘ ψ` while its readings at `n`
+  tend to infinity in norm.
 
 A level of the third kind stays one along every further subsequence of `φ`
 (`BubbleLevelTree.IsConstRescaledLevelWithPoints.comp_strictMono`), and its points in a neck
@@ -974,28 +1105,39 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨
             R.IsConstRescaledLevelWithPoints U φ (T.IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) φ)
-              T.IsLevelOrNeckValue T.HasNeckCentre X := by
+              T.IsLevelOrNeckValue (T.HasPlacedLifts (fun l ν ↦ y l (χ ν)) P φ) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
     α W P S V hS hS0 ↦ ?_⟩
   obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, _, n₂, _,
-      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, hw₁, h₁, -, hw₂, h₂, hdiv, -, hcov⟩ :=
+      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, hw₁, h₁, hc₁, hw₂, h₂, hdiv, hc₂, hcov⟩ :=
     H hη hχ hz T hT ha hpar hidx hy hq L hS hS0
   refine ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
   rcases hcov X with h | h | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
   · exact .inl h
   · exact .inr (.inl h)
   · obtain ⟨hQ, B, hB⟩ := h₁ k
+    -- A lift with `P` whose readings share the limit of a point of the tree tends to `w₁ k`, the
+    -- limit of all the points, so it is one of the points.
+    have hA : T.HasPlacedLifts (fun l ν ↦ y l (χ ν)) P φ (.inl (j₁ k))
+        (range fun b ν ↦ T.levelCoord (j₁ k) ν (y (l₁ k b) (χ ν))) := by
+      rintro l hl ψ hψ _ ⟨b, rfl⟩ w hbw hlw
+      rw [tendsto_nhds_unique hbw ((hQ.tendsto_apply b).comp hψ.tendsto_atTop)] at hlw
+      obtain ⟨b', rfl⟩ := hc₁ k ψ hψ l hl hlw
+      exact ⟨b', rfl⟩
     exact .inr (.inr (hB.isConstRescaledLevelWithPoints hQ (s := .inl (j₁ k))
       (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩)
-      (isLevelOrNeckValue_inl_iff.2 ⟨rfl, hw₁ k⟩) trivial x))
+      (isLevelOrNeckValue_inl_iff.2 ⟨rfl, hw₁ k⟩) hA x))
   · obtain ⟨hQ, B, hB⟩ := h₂ k
     rw [← hw₂ k] at hQ
     -- The points are indexed by `Option _`, the index `none` giving the centre `T.s' (n₂ k)`.
     refine .inr (.inr (hB.isConstRescaledLevelWithPoints hQ (s := .inr (n₂ k))
       (fun b ↦ ?_) (isLevelOrNeckValue_inr_iff.2 ⟨hw₂ k, rfl⟩)
-      (hasNeckCentre_inr_iff.2 (mem_range_self none)) x))
+      (hasPlacedLifts_inr_iff.2 ⟨mem_range_self none, fun l hl ψ hψ hlw hld ↦ ?_⟩) x))
+    swap
+    · obtain ⟨b, rfl⟩ := hc₂ k ψ hψ l hl hlw hld
+      exact ⟨Option.some b, rfl⟩
     rcases b with _ | b
     · exact isLevelOrNeckPoint_inr_iff.2 (.inl rfl)
     · exact isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l₂ k b, rfl, hdiv k b⟩)
