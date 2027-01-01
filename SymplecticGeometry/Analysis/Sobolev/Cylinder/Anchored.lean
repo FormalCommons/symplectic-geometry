@@ -671,8 +671,8 @@ theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto {δ : ℝ} (hδ : 
   refine eLpNorm_mono_eNorm_ae hF.eLpNorm_prod_left ?_
   filter_upwards [hlim] with t ht
   simp only [eNorm_eq_self]
-  obtain ⟨hd, hc⟩ := deriv_comp_prodMk_left_and_contDiff hξ t
-  simpa only [hd] using eLpNorm_exp_mul_smul_sub_lim_le_of_contDiffOn hδ hc.contDiffOn ht hr
+  obtain ⟨hd, hline⟩ := deriv_comp_prodMk_left_and_contDiff hξ t
+  simpa only [hd] using eLpNorm_exp_mul_smul_sub_lim_le_of_contDiffOn hδ hline.contDiffOn ht hr
 
 /-- **Weighted Hardy bound on an end of the cylinder.** For `δ > 0`, `1 ≤ r ≤ ∞` and a `C¹` map
 `ξ : ℝ × ℝ → E` into a complete space, with `ξ∞ t = ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds`,
