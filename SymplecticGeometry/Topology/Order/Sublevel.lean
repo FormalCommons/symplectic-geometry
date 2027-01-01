@@ -45,8 +45,8 @@ functions continuous at `y`, and every `g i y < c`, then `y` is an interior poin
 `{g ≤ c}` of a function continuous on `U` with no local maximum on the level `{g = c}`, then on
 `U` the interior of `V` is `{g < c}` and, for `V` closed, its frontier is `{g = c}`
 (`inter_interior_eq_of_inter_eq_preimage_Iic`, `inter_frontier_eq_of_inter_eq_preimage_Iic`).
-These are local forms of Tau Ceti's `TauCeti.interior_setOfPred_le_eq_iff` and
-`TauCeti.frontier_setOfPred_le_eq_iff`.
+These are local forms of Tau Ceti's `TauCeti.interior_setOfPred_ge_eq_iff` and
+`TauCeti.frontier_setOfPred_ge_eq_iff`.
 
 The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSpace.Opens`, is
 `Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`), and a
@@ -192,18 +192,9 @@ theorem inter_frontier_eq_of_inter_eq_preimage_Iic {X α : Type*} [TopologicalSp
     {c : α} (hV : IsClosed V) (hU : IsOpen U) (hg : ContinuousOn g U)
     (hmax : ∀ y ∈ U, g y = c → ¬ IsLocalMax g y) (hUV : U ∩ V = U ∩ g ⁻¹' Iic c) :
     U ∩ frontier V = U ∩ g ⁻¹' {c} := by
-  have hint := inter_interior_eq_of_inter_eq_preimage_Iic hU hg hmax hUV
-  rw [hV.frontier_eq]
-  ext y
-  have h₁ := congrArg (y ∈ ·) hUV
-  have h₂ := congrArg (y ∈ ·) hint
-  simp only [mem_inter_iff, mem_preimage, mem_Iic, mem_Iio, eq_iff_iff] at h₁ h₂
-  simp only [mem_inter_iff, Set.mem_sdiff, mem_preimage, mem_singleton_iff]
-  constructor
-  · rintro ⟨hyU, hyV, hyi⟩
-    exact ⟨hyU, le_antisymm ((h₁.1 ⟨hyU, hyV⟩).2) (not_lt.1 fun h ↦ hyi (h₂.2 ⟨hyU, h⟩).2)⟩
-  · rintro ⟨hyU, hy⟩
-    exact ⟨hyU, (h₁.2 ⟨hyU, hy.le⟩).2, fun hyi ↦ (h₂.1 ⟨hyU, hyi⟩).2.ne hy⟩
+  rw [hV.frontier_eq, inter_sdiff_distrib_left, hUV,
+    inter_interior_eq_of_inter_eq_preimage_Iic hU hg hmax hUV, ← inter_sdiff_distrib_left,
+    ← preimage_sdiff, Iic_sdiff_Iio_same]
 
 /-- The open sublevel `{f < c}` of a continuous function `f` to a linear order with the
 order-closed topology. -/
