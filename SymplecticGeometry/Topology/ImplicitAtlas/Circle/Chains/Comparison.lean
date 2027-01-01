@@ -340,8 +340,11 @@ theorem thomComparisonInr_f_chainsFunctorπ_f_extendXIso_inv (P : CirclePair.{u}
           ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R)).f
             (j + 2) (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f (j + 2) x))) := by
   rw [thomComparisonInr_def, extendMap_f _ _ hq]
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
-  rw [TopPair.singularChainComplexFunctor_obj_map]
+  -- `erw`: the composite starts at the extended relative chains written through
+  -- `TopPair.singularChainComplexFunctor`, while its argument lies in `(chainsFunctor R 1).obj _`;
+  -- the two agree only after unfolding `chainsFunctor`, so `rw` finds no match.
+  erw [ModuleCat.comp_apply, ModuleCat.comp_apply]
+  rw [extendXIso_hom_chainsFunctorπ_f_extendXIso_inv, TopPair.singularChainComplexFunctor_obj_map]
   congr 1
   simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc, eqToHom_trans_assoc,
     eqToHom_refl, Category.id_comp]
@@ -540,6 +543,17 @@ theorem inl_v_thomComparison_app_f (P : CirclePair.{u}) (p : ℤ) :
   rw [thomComparison_app, inl_v_thomComparisonApp_f]
 
 attribute [simp] inl_v_thomComparison_app_f_assoc
+
+/-- Pointwise form of `inl_v_thomComparison_app_f`, for any cochain degrees `p` and `q` with
+`p + -1 = q`: the comparison map sends the image under `inl R P` of a chain `x` of the total pair
+to the image of `x` under the component of the extended homotopy `thomComparisonHomotopy R P`. -/
+theorem inl_v_thomComparison_app_f_apply (P : CirclePair.{u}) {p q : ℤ} (hpq : p + -1 = q)
+    (x : ((chainsFunctor (ModuleCat.{u} R) 1).obj
+      (ModuleCat.of R R, forget.obj (total.obj P))).X p) :
+    ((thomComparison R).app P).f q ((inl R P).v p q hpq x) =
+      ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom p q x := by
+  obtain rfl : p = q + 1 := by omega
+  exact ConcreteCategory.congr_hom (inl_v_thomComparison_app_f R P q) x
 
 open MonoidalCategory in
 /-- **The zero section followed by `thomCapMap` is the cap product with the Euler class.** For a
