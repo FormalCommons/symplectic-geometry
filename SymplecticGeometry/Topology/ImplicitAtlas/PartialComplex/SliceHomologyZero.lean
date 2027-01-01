@@ -147,6 +147,31 @@ theorem extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom
   refine (congrArg (_ ≫ ·) (Functor.Initial.limIso_hom_app_π _ _ (SingleObj.star _))).trans ?_
   exact limMap_π _ _
 
+/-- `extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom_app_comp_π` followed
+by a further map.
+
+It is stated by hand: `@[reassoc]` cannot put the composite in this form, since `simp` does not
+rewrite with `Category.assoc` in a composite that typechecks only after unfolding the objects of
+`partialVirtualSliceComplexHomologyZeroIso`. -/
+theorem extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom_app_comp_π_assoc
+    [T2Space X] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ)
+    {Z : ModuleCat.{w} k} (h : _ ⟶ Z) :
+    ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
+          ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K))).extendHomologyIso
+            (ComplexShape.embeddingUpIntLE _) (embeddingUpIntLE_f_eq_zero hn)).inv ≫
+        (𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
+          limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) (SingleObj.star _) ≫
+            h =
+      HomologicalComplex.homologyMap (limit.π _ (SingleObj.star _)) n ≫
+        ((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K).app
+          (SingleObj.star _) ≫ h := by
+  refine (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ h) ?_).trans (Category.assoc _ _ _)))
+  exact 𝒜.extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom_app_comp_π
+    k hΓ hIJ hJB ha hn K
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end

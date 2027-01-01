@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.Dua
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineTwist
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 
@@ -72,7 +73,7 @@ public section
 noncomputable section
 
 open CategoryTheory MonoidalCategory MonoidalClosed TauCeti
-open scoped TensorProduct
+open scoped TensorProduct TauCeti.ImplicitAtlasWithBoundary
 
 universe u v w
 
@@ -194,7 +195,7 @@ splitting (`orientationSplittingKoszulIso`), with no further sign. It applies si
 orientation lines are invertible, hence finite and projective. -/
 def orientationSplittingKoszulTensorDualNatIso (h : I ⊆ B) :
     tensorRight (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule (∀ α : B, E α)))) ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (B \ I : Finset A), E α))) ⋙
+      𝕆[k, E](I, B) ⋙
         tensorRight (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule (∀ α : I, E α)))) :=
   ModuleCat.tensorDualNatIsoOfTensorIso (orientationSplittingKoszulIso ρ k h)
 
