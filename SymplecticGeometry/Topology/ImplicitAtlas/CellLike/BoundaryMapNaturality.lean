@@ -46,7 +46,7 @@ points that `φ_t` sends outside `∂Y₂^s`. There both boundary maps are read 
 naturality of `orientationSheafRestrictMap` and `orientationSheafBoundaryIso` under
 homeomorphisms.
 
-The library uses it three times, each time for a stratification built from a stratification `σ`
+The library uses it four times, each time for a stratification built from a stratification `σ`
 by `S` and compared with `σ`, so `σ₂ = σ` and `S₂ = S`; in each use the homeomorphisms send a
 point to itself in the space of thickenings of `σ` at `I₂`:
 
@@ -64,7 +64,13 @@ point to itself in the space of thickenings of `σ` at `I₂`:
   `CellLike/RegStratumRelabel.lean`), which compares `σ.relabel f hf` at `I` with `σ` at
   `I.map f`: here `S₁ = S`, but the atlases and index sets differ, the homeomorphisms are
   `relabelRegStratumIicHomeomorph` and `relabelRegStratumIioHomeomorph`, and the two dimensions
-  agree by `Finset.sum_map`.
+  agree by `Finset.sum_map`;
+* the change of poset
+  (`pullback_map_regStratumBoundaryMap_comp_comapRegStratumIicOrientationSheafIso_hom` in
+  `CellLike/RegStratumComap.lean`), which compares `σ.comap e hdim hbdS` at `I` with `σ` at `I`:
+  here `S₁ = S'`, `I₁ = I₂ = I`, the homeomorphisms are `comapRegStratumIicHomeomorph` and
+  `comapRegStratumIioHomeomorph`, the two dimensions agree by `hdim`, and the use goes through
+  `pullback_map_regStratumBoundaryMap_of_homeomorph`.
 
 ## References
 
