@@ -237,8 +237,11 @@ of `ρ` on the compact set, in the basic estimate
 `exists_mul_lintegral_le_norm_adjoint_weakDbar_sq_add`. If the existing
 statements make this a change of their hypotheses rather than a new
 theorem, the issue is a refactor of those files and updates their uses.
-Name: `exists_hasWeakDbarOn_dbarRoughForm_lintegral_le_of_add`, in a file
-of its own, `Dbar/AddedWeight.lean`. Expected size: 300 lines.
+Name: `exists_hasWeakDbarOn_dbarRoughForm_lintegral_le_of_add`, in
+`Dbar/Existence.lean`, stated for one `ψ` smooth near `closure Ω` with
+Levi form at least `-B` on `Ω`, under constants chosen before `B` and
+`ψ`; its level theorem `exists_weakDbar_eq_dbarRoughForm_lintegral_le`
+takes the added weight too, and the theorem without it is the case `ψ = 0`.
 
 ### `Geometry/Manifold/Complex/Stein/SublevelRunge.lean` (issue 4)
 
@@ -559,7 +562,7 @@ issues of this list that it names.
 1. Generalize `LefschetzModel.quadric` to `ι → ℂ` (refactor of
    `Lefschetz/Model.lean` and its uses).
 2. `MorseLemma.lean`. After 1.
-3. `Dbar/AddedWeight.lean`.
+3. `Dbar/Existence.lean` (refactor).
 4. `Stein/SublevelRunge.lean`.
 5. `Stein/LocalJet.lean`. After 3 and 4.
 6. `Stein/OfSteinFunction.lean`. After 4 and 5.
