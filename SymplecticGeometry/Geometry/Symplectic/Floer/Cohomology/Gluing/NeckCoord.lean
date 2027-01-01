@@ -143,12 +143,11 @@ theorem neckSide_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
 /-- **The side map is continuous** in `(s, t)`. -/
 theorem continuous_neckSide (ρ₀ : ℝ) (e : x.domain.Flag × Bool) :
     Continuous fun st : ℝ × ℝ ↦ g.neckSide hr ρ₀ e st.1 st.2 := by
-  have hexp : Continuous (Complex.neckExp ρ₀) :=
-    continuous_iff_continuousAt.2 fun st ↦ (Complex.hasFDerivAt_neckExp ρ₀ st).continuousAt
   simp only [neckSide_def, neckSidePoint_def]
   exact (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
     (continuous_sigmaMk.comp
-      ((g.deformDomain.contMDiff_centeredPoint_snd e (n := 0)).continuous.comp hexp))
+      ((g.deformDomain.contMDiff_centeredPoint_snd e (n := 0)).continuous.comp
+        (Complex.continuous_neckExp ρ₀)))
 
 /-! ### The neck of a node with nonzero gluing parameter -/
 
