@@ -77,6 +77,13 @@ index; so, followed by the map of relative chains of the Borel projection $E(X) 
 cocycle sends a generator of degree `n` to $(-1)^{n+1}$ times that pushforward
 (`SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`).
 
+For `simplicial hE`, the composite is explicit on a generator already in the chains of
+$X \times F$: it sends `r` times the generator with index a singular simplex `f` of `E/S¹` and an
+equivariant map `σ` over it to `r` times the pushforward of the fundamental chain of the total cell
+(`SymplecticGeometry.CircleMFSet.totalFundamentalChain`) along the first component of the pair of
+`σ` with the element `e_f` of the section
+(`SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`).
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.transferTriangulation`: the composite above, a morphism of
@@ -95,6 +102,8 @@ cocycle sends a generator of degree `n` to $(-1)^{n+1}$ times that pushforward
   cocycle with the chains of the projection $E(X) \to X$.
 * `SymplecticGeometry.CircleMFSet.transferTriangulation_f_map_orbitRelQuotientMk_apply`: the
   composite with the chains of the orbit projection $X \times F \to (X \times F)/S^1$.
+* `SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`: for `simplicial hE`, the
+  composite on a generator, a pushforward of the fundamental chain of its total cell.
 * `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`:
   for `simplicial hE`, the composite of the cocycle with the chains of the Borel projection on a
   generator, a pushforward of a projected fundamental chain.
@@ -407,6 +416,43 @@ section Simplicial
 
 variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
   {hE : HasPrincipalOrbitBundle Circle E}
+
+/-- **`transferTriangulation` on a generator**, for the standard simplicial circle MF-set
+`simplicial hE`. Let `g` be the generator of degree `n` of the equivariant chains with index a
+singular simplex `f` of `E/S¹` and an equivariant map `σ` over it. The image of `r` times `g`,
+with the standard orientation, under `transferTriangulation` is `r` times the pushforward of the
+fundamental chain `totalFundamentalChain τ hτ R w f` of the total cell along the first component
+of the pair of `σ` with the element `e_f` of the section, a map from the total cell to
+$X \times F$. -/
+theorem transferTriangulation_f_chainsLof (X : Type) [TopologicalSpace X] [MulAction Circle X]
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily X).obj ⟨⟨n⟩, f⟩) (r : R) :
+    ((transferTriangulation X R e τ hτ w).f n).hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+            ((simplicial hE).equivariantFamily X).Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+      r • (((singularChains R).map (TopCat.ofHom (ContinuousMap.fst.comp
+          (EquivariantCellMap.map (EquivariantCellMap.pair σ (e.val ⟨⟨n⟩, f⟩)))))).f
+          (n + 1)).hom (totalFundamentalChain τ hτ R w f) := by
+  rw [singularChains_map_totalFundamentalChain, transferTriangulation_def,
+    HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
+    ModuleCat.comp_apply, ModuleCat.comp_apply, MFSet.Family.chainsMap_f_chainsLof_apply,
+    transfer_f_hom_apply, MFSet.Family.chainsMap_f_chainsLof_apply,
+    MFSet.Family.chainsCircleShear_chainsLof, LinearMap.baseChange_tmul,
+    TensorProduct.tmul_eq_smul_one_tmul r, map_smul, map_smul]
+  -- The summands on the two sides are those of the shifts of two generators with the same index
+  -- and the same orientation, whose maps are both the first component of the pair of `σ` with
+  -- `e_f`.
+  refine congrArg (r • ·) (congrArg _ ?_)
+  congr 2
+  refine MFSet.Family.Generator.ext rfl ((cast_eq _ _).trans (ContinuousMap.ext fun x => ?_))
+  rw [MFSet.Family.Generator.circleShearShift_val, MFSet.Family.Generator.map_val,
+    MFSet.Family.Generator.map_val, equivariantFamilyFst_app_apply, pairSection_app,
+    MFSet.Family.Generator.circleShearShift_val, ContinuousMap.comp_apply, ContinuousMap.fst_apply]
 
 /-- **`transferTriangulation` followed by the orbit projection, on a generator**, for the standard
 simplicial circle MF-set `simplicial hE`. Let `g` be the generator of degree `n` of the
