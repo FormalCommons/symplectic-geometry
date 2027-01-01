@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face
 import TauCeti.Algebra.Homology.DerivedCategory.MappingCone
+import TauCeti.Algebra.Homology.Functor.QuasiIso
 
 /-!
 # The partial virtual complexes on the slice `t = 1_I`
