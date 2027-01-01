@@ -189,8 +189,8 @@ theorem lineBundleModelThomCap_comp_d (m : ℕ) :
   -- `singularChains`, so the rewrites are up to instances.
   rw [lineBundleModelThomCap_def, lineBundleModelThomCap_def]
   erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
-    Hom.comm (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-      (ModuleCat.of R R))) (m + 1) m,
+    Hom.comm ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+      (ModuleCat.of R R)).inv (m + 1) m,
     ← extend_d_comp_extendXIso_hom_assoc _ _ (i' := m + 1 + 2) (j' := m + 2) (i := m + 1) (j := m)
       (by simp) (by simp), Hom.comm_assoc, Hom.comm_assoc, Hom.comm_assoc]
   -- The two sides differ only in writing the degree `m + 3` as `m + 1 + 2`.
