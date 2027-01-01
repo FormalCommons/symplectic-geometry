@@ -50,7 +50,10 @@ These are `ℝ≥0∞`-valued. Each is absolutely homogeneous
 (`SymplecticGeometry.anchoredNeckENorm_smul`, and likewise for the others), and for `1 ≤ r`
 subadditive on maps that are differentiable almost everywhere on the neck or the end, and whose
 middle slice is integrable for the neck (`SymplecticGeometry.anchoredNeckENorm_add_le`, and
-likewise). So on the differentiable maps where it is finite it is a seminorm, by the construction
+likewise). So it is a seminorm on the continuous maps that are differentiable almost everywhere
+on the neck or the end (`SymplecticGeometry.continuousAEDifferentiableSubmodule`, the condition
+that continuous maps of class `W^{1,r}` for `2 < r` satisfy) and where it is finite, by the
+construction
 `SymplecticGeometry.IsENNRealSeminormOn.seminorm`: `SymplecticGeometry.anchoredNeckSeminorm`,
 `SymplecticGeometry.anchoredEndSeminorm`, `SymplecticGeometry.anchoredNodeSeminorm`,
 `SymplecticGeometry.neckFormSeminorm` and `SymplecticGeometry.endFormSeminorm` (on the one-forms
@@ -336,24 +339,27 @@ theorem anchoredNeckENorm_smul (c : ℝ) (ξ : ℝ × ℝ → E) :
 
 variable (E δ L) in
 /-- For `1 ≤ r`, the anchored neck norm is subadditive and absolutely homogeneous on the
-differentiable maps. -/
+continuous maps that are differentiable almost everywhere on the neck. -/
 theorem isENNRealSeminormOn_anchoredNeckENorm (hr : 1 ≤ r) :
-    IsENNRealSeminormOn (differentiableSubmodule ℝ (ℝ × ℝ) E) (anchoredNeckENorm r δ L) where
+    IsENNRealSeminormOn (continuousAEDifferentiableSubmodule ℝ (neckMeasure L) E)
+      (anchoredNeckENorm r δ L) where
   add_le ξ hξ η hη := by
-    rw [mem_differentiableSubmodule] at hξ hη
-    exact anchoredNeckENorm_add_le hr (.of_forall hξ) (.of_forall hη)
-      ((hξ.continuous.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
-      ((hη.continuous.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
+    rw [mem_continuousAEDifferentiableSubmodule] at hξ hη
+    exact anchoredNeckENorm_add_le hr hξ.2 hη.2
+      ((hξ.1.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
+      ((hη.1.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
   smul c ξ _ := anchoredNeckENorm_smul c ξ
 
 variable (E r δ L) in
-/-- The differentiable maps whose anchored neck norm is finite, a submodule for `1 ≤ r`. -/
+/-- The continuous maps, differentiable almost everywhere on the neck, whose anchored neck norm
+is finite, a submodule for `1 ≤ r`. -/
 def anchoredNeckSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → E) :=
   (isENNRealSeminormOn_anchoredNeckENorm E δ L (Fact.out : 1 ≤ r)).finiteSubmodule
 
 theorem mem_anchoredNeckSpace_iff [Fact (1 ≤ r)] {ξ : ℝ × ℝ → E} :
-    ξ ∈ anchoredNeckSpace E r δ L ↔ Differentiable ℝ ξ ∧ anchoredNeckENorm r δ L ξ ≠ ∞ := by
-  simp [anchoredNeckSpace]
+    ξ ∈ anchoredNeckSpace E r δ L ↔ Continuous ξ ∧
+      (∀ᵐ z ∂neckMeasure L, DifferentiableAt ℝ ξ z) ∧ anchoredNeckENorm r δ L ξ ≠ ∞ := by
+  simp [anchoredNeckSpace, and_assoc]
 
 variable (r δ L) in
 /-- The anchored neck norm as a seminorm on the maps where it is finite. -/
@@ -393,8 +399,8 @@ theorem anchoredNeckSeminorm_congr_ae [Fact (1 ≤ r)] (hL : 0 < L)
     {ξ ξ' : anchoredNeckSpace E r δ L} (h : (ξ : ℝ × ℝ → E) =ᵐ[neckMeasure L] ξ') :
     anchoredNeckSeminorm r δ L ξ = anchoredNeckSeminorm r δ L ξ' := by
   rw [anchoredNeckSeminorm_apply, anchoredNeckSeminorm_apply,
-    anchoredNeckENorm_congr_ae hL (mem_anchoredNeckSpace_iff.mp ξ.property).1.continuous
-      (mem_anchoredNeckSpace_iff.mp ξ'.property).1.continuous h]
+    anchoredNeckENorm_congr_ae hL (mem_anchoredNeckSpace_iff.mp ξ.property).1
+      (mem_anchoredNeckSpace_iff.mp ξ'.property).1 h]
 
 /-! ### One-forms on the neck -/
 
@@ -518,24 +524,27 @@ theorem anchoredEndENorm_smul (c : ℝ) (ξ₀ : E) (ξ : ℝ × ℝ → E) :
 
 variable (E δ) in
 /-- For `1 ≤ r`, the anchored end norm is subadditive and absolutely homogeneous on the pairs
-of an anchor value and a differentiable map. -/
+of an anchor value and a continuous map that is differentiable almost everywhere on the end. -/
 theorem isENNRealSeminormOn_anchoredEndENorm (hr : 1 ≤ r) :
-    IsENNRealSeminormOn ((⊤ : Submodule ℝ E).prod (differentiableSubmodule ℝ (ℝ × ℝ) E))
+    IsENNRealSeminormOn
+      ((⊤ : Submodule ℝ E).prod (continuousAEDifferentiableSubmodule ℝ cylinderEndMeasure E))
       (fun x ↦ anchoredEndENorm r δ x.1 x.2) where
   add_le x hx y hy := by
-    simp only [Submodule.mem_prod, mem_differentiableSubmodule] at hx hy
-    exact anchoredEndENorm_add_le hr _ _ (.of_forall hx.2) (.of_forall hy.2)
+    simp only [Submodule.mem_prod, mem_continuousAEDifferentiableSubmodule] at hx hy
+    exact anchoredEndENorm_add_le hr _ _ hx.2.2 hy.2.2
   smul c x _ := anchoredEndENorm_smul c x.1 x.2
 
 variable (E r δ) in
-/-- The pairs `(ξ₀, ξ)` of an anchor value and a differentiable map whose anchored end norm is
-finite, a submodule for `1 ≤ r`. -/
+/-- The pairs `(ξ₀, ξ)` of an anchor value and a continuous map, differentiable almost
+everywhere on the end, whose anchored end norm is finite, a submodule for `1 ≤ r`. -/
 def anchoredEndSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E)) :=
   (isENNRealSeminormOn_anchoredEndENorm E δ (Fact.out : 1 ≤ r)).finiteSubmodule
 
 theorem mem_anchoredEndSpace_iff [Fact (1 ≤ r)] {x : E × (ℝ × ℝ → E)} :
-    x ∈ anchoredEndSpace E r δ ↔ Differentiable ℝ x.2 ∧ anchoredEndENorm r δ x.1 x.2 ≠ ∞ := by
-  simp [anchoredEndSpace]
+    x ∈ anchoredEndSpace E r δ ↔ Continuous x.2 ∧
+      (∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ x.2 z) ∧
+        anchoredEndENorm r δ x.1 x.2 ≠ ∞ := by
+  simp [anchoredEndSpace, and_assoc]
 
 variable (r δ) in
 /-- The anchored end norm as a seminorm on the pairs of an anchor value and a map where it is
@@ -606,25 +615,29 @@ theorem anchoredNodeENorm_smul (c : ℝ) (ξ₀ : E) (ξ₁ ξ₂ : ℝ × ℝ �
 
 variable (E δ) in
 /-- For `1 ≤ r`, the anchored node norm is subadditive and absolutely homogeneous on the triples
-of a shared anchor value and two differentiable maps. -/
+of a shared anchor value and two continuous maps that are differentiable almost everywhere on the
+end. -/
 theorem isENNRealSeminormOn_anchoredNodeENorm (hr : 1 ≤ r) :
-    IsENNRealSeminormOn ((⊤ : Submodule ℝ E).prod ((differentiableSubmodule ℝ (ℝ × ℝ) E).prod
-      (differentiableSubmodule ℝ (ℝ × ℝ) E))) (fun x ↦ anchoredNodeENorm r δ x.1 x.2.1 x.2.2) where
+    IsENNRealSeminormOn ((⊤ : Submodule ℝ E).prod
+      ((continuousAEDifferentiableSubmodule ℝ cylinderEndMeasure E).prod
+        (continuousAEDifferentiableSubmodule ℝ cylinderEndMeasure E)))
+      (fun x ↦ anchoredNodeENorm r δ x.1 x.2.1 x.2.2) where
   add_le x hx y hy := by
-    simp only [Submodule.mem_prod, mem_differentiableSubmodule] at hx hy
-    exact anchoredNodeENorm_add_le hr _ _ (.of_forall hx.2.1) (.of_forall hx.2.2)
-      (.of_forall hy.2.1) (.of_forall hy.2.2)
+    simp only [Submodule.mem_prod, mem_continuousAEDifferentiableSubmodule] at hx hy
+    exact anchoredNodeENorm_add_le hr _ _ hx.2.1.2 hx.2.2.2 hy.2.1.2 hy.2.2.2
   smul c x _ := anchoredNodeENorm_smul c x.1 x.2.1 x.2.2
 
 variable (E r δ) in
-/-- The triples `(ξ₀, ξ₁, ξ₂)` of a shared anchor value and two differentiable maps whose
-anchored node norm is finite, a submodule for `1 ≤ r`. -/
+/-- The triples `(ξ₀, ξ₁, ξ₂)` of a shared anchor value and two continuous maps, differentiable
+almost everywhere on the end, whose anchored node norm is finite, a submodule for `1 ≤ r`. -/
 def anchoredNodeSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E) × (ℝ × ℝ → E)) :=
   (isENNRealSeminormOn_anchoredNodeENorm E δ (Fact.out : 1 ≤ r)).finiteSubmodule
 
 theorem mem_anchoredNodeSpace_iff [Fact (1 ≤ r)] {x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)} :
-    x ∈ anchoredNodeSpace E r δ ↔ Differentiable ℝ x.2.1 ∧ Differentiable ℝ x.2.2 ∧
-      anchoredNodeENorm r δ x.1 x.2.1 x.2.2 ≠ ∞ := by
+    x ∈ anchoredNodeSpace E r δ ↔
+      (Continuous x.2.1 ∧ ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ x.2.1 z) ∧
+        (Continuous x.2.2 ∧ ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ x.2.2 z) ∧
+          anchoredNodeENorm r δ x.1 x.2.1 x.2.2 ≠ ∞ := by
   simp [anchoredNodeSpace, and_assoc]
 
 variable (r δ) in
@@ -688,8 +701,7 @@ theorem anchoredNodeSeminorm_congr_ae [Fact (1 ≤ r)] {x x' : anchoredNodeSpace
   have hx := mem_anchoredNodeSpace_iff.mp x.property
   have hx' := mem_anchoredNodeSpace_iff.mp x'.property
   rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, h₀,
-    anchoredNodeENorm_congr_ae _ hx.1.continuous hx'.1.continuous hx.2.1.continuous
-      hx'.2.1.continuous h₁ h₂]
+    anchoredNodeENorm_congr_ae _ hx.1.1 hx'.1.1 hx.2.1.1 hx'.2.1.1 h₁ h₂]
 
 /-- Two triples of `SymplecticGeometry.anchoredNodeSpace E r δ` with the same anchor value, such
 that the first map of each agrees almost everywhere on the end with the second map of the other,
@@ -705,8 +717,7 @@ theorem anchoredNodeSeminorm_congr_ae_swap [Fact (1 ≤ r)] {x x' : anchoredNode
   have hx' := mem_anchoredNodeSpace_iff.mp x'.property
   rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, h₀,
     anchoredNodeENorm_comm _ (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1,
-    anchoredNodeENorm_congr_ae _ hx.1.continuous hx'.2.1.continuous hx.2.1.continuous
-      hx'.1.continuous h₁ h₂]
+    anchoredNodeENorm_congr_ae _ hx.1.1 hx'.2.1.1 hx.2.1.1 hx'.1.1 h₁ h₂]
 
 /-! ### One-forms on the end -/
 
