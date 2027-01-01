@@ -6,12 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Basic
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Map
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
+public import SymplecticGeometry.Order.Interval.Set.OrderIso
 public import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.CastDim
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Comap
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.CastDim
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Comap.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Transport
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Prod
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
@@ -55,6 +62,14 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
   `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`), and
   whose three compatibilities have the order isomorphisms of those of `𝒜`
   (`isoLE_restrict_orderIso`, `isoFace_restrict_orderIso`, `isoProd_restrict_orderIso`).
+* `FlowCategoryDiagram.ImplicitAtlas.pullbackAtlas 𝒜 f s`, `pullbackStrat` and
+  `pullbackOrientation`: for a map `f : Y ⟶ Z` and a stratum `s` of `D.pullback f`, the atlas, its
+  cell-like stratification and its orientation data over `s`, those of `𝒜` over the image of `s`
+  (`FlowModule.strataPullbackOrderIso`) relabelled along `FlowModule.strataPullbackAtlasIndexEquiv`,
+  with their poset changed along `FlowModule.iicPullbackOrderIso` and moved to the closed stratum
+  of `s` along `pullbackHomeomorph`. They satisfy the conditions of an implicit atlas on
+  `D.pullback f` over each stratum (`baseStratum_pullbackStrat`,
+  `isCornerChartedOn_regLocus_pullback`, `pullbackOrientation_model`).
 * `FlowCategoryDiagram.ImplicitAtlas.restrictUnivStratIso`: over each stratum, the cell-like
   stratified atlas of the restriction of `𝒜` to all of its indices is isomorphic to that of `𝒜`;
   `FlowCategoryDiagram.ImplicitAtlas.restrictRestrictStratIso`: that of a restriction of a
@@ -175,6 +190,43 @@ lemma atlasDim_map {Y : SemiSSet.{u}} {f : Y ⟶ Z} {t : Triple (P.pullback f)} 
   simp [atlasDim_def]
 
 end Stratum
+
+/-! ### The atlas dimension along the strata of a pullback -/
+
+namespace FlowModule
+
+variable {Y Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
+  [MonoidalCategory C] {f : Y ⟶ Z} {W : FlowModule P C} {empty : C → Prop}
+  {t : Triple (P.pullback f)} (s : (W.pullback f).strata empty t)
+
+variable (Abar : Triple P → Type*) in
+/-- The identification of index sets `Stratum.atlasIndex.mapEquiv` at a stratum `s` of the
+pullback, with its target written as the index set over the image of `s` under
+`FlowModule.strataPullbackOrderIso`. The two targets are the same type, but only once
+`FlowModule.strataPullbackOrderIso` is unfolded, so the relabellings of the atlases over that
+image are stated along this equivalence. -/
+def strataPullbackAtlasIndexEquiv :
+    Stratum.atlasIndex (fun u ↦ Abar (u.map f)) s.val ≃
+      Stratum.atlasIndex Abar (W.strataPullbackOrderIso f empty t s).val :=
+  Stratum.atlasIndex.mapEquiv f Abar s.val
+
+variable (Abar : Triple P → Type*) in
+lemma strataPullbackAtlasIndexEquiv_def :
+    strataPullbackAtlasIndexEquiv s Abar = Stratum.atlasIndex.mapEquiv f Abar s.val :=
+  (rfl)
+
+/-- The atlas dimension of the image of a stratum `s` of the pullback under
+`FlowModule.strataPullbackOrderIso` is that of `s`. -/
+lemma atlasDim_strataPullbackOrderIso :
+    (W.strataPullbackOrderIso f empty t s).val.atlasDim = s.val.atlasDim := by
+  rw [coe_strataPullbackOrderIso_apply, Stratum.atlasDim_map]
+
+/-- The order isomorphism `FlowModule.iicPullbackOrderIso s` keeps the atlas dimension. -/
+lemma atlasDim_iicPullbackOrderIso (r : Iic s) :
+    (iicPullbackOrderIso s r).val.val.atlasDim = r.val.val.atlasDim := by
+  rw [coe_coe_iicPullbackOrderIso_apply, Stratum.atlasDim_map]
+
+end FlowModule
 
 /-! ### Supporting constructions -/
 
@@ -541,12 +593,9 @@ noncomputable def restrict : D.ImplicitAtlas k where
   baseStratum_strat t s := by
     ext y : 1
     rw [CellLikeStratification.baseStratum_relabel, 𝒜.baseStratum_strat]
-  isCornerChartedOn_regLocus t s I := by
-    have hσ : ((𝒜.strat t s).relabel _ (hB.iUnion_footprint_eq_univ t s)).stratum I =
-        (𝒜.strat t s).stratum (I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)) :=
-      funext fun x ↦ CellLikeStratification.stratum_relabel _ _ _ I x
-    rw [regLocusDim_relabel, regLocus_relabel, hσ]
-    exact 𝒜.isCornerChartedOn_regLocus t s _
+  isCornerChartedOn_regLocus t s I :=
+    (CellLikeStratification.isCornerChartedOn_regLocus_relabel_iff _ _ _ I).2
+      (𝒜.isCornerChartedOn_regLocus t s _)
   orientation t s := (𝒜.orientation t s).relabel _ (hB.iUnion_footprint_eq_univ t s)
   orientation_model t s :=
     (𝒜.orientation_model t s).relabel _ (hB.iUnion_footprint_eq_univ t s)
@@ -907,6 +956,162 @@ theorem isoFace_restrictRestrictStratIso {C : ∀ t, Set (B t)} (hC : (𝒜.rest
     (hr₂ := Stratum.atlasIndex.restrict_trans_restrict C (s.val.face h)) ..
 
 end restrict
+
+/-! ### The atlases of the pullback over each stratum -/
+
+section pullback
+
+open FlowModule (strataPullbackAtlasIndexEquiv atlasDim_strataPullbackOrderIso
+  atlasDim_iicPullbackOrderIso)
+
+variable {Y : SemiSSet.{w}} {D : FlowCategoryDiagram.{w, w, w} Z} {k : Type w} [CommRing k]
+  (𝒜 : D.ImplicitAtlas k) (f : Y ⟶ Z) {t : Triple (D.pullback f).P}
+  (s : (D.pullback f).strata t)
+
+open Classical in
+/-- The regular footprints of the atlas of `𝒜` over the image `s'` of a stratum `s` of the
+pullback cover its base at the finite sets of indices of the pullback over `s`, which
+`strataPullbackAtlasIndexEquiv` identifies with the indices of `𝒜` over `s'`. -/
+lemma iUnion_footprint_pullback :
+    ⋃ I : Finset (Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val),
+      (𝒜.atlas (t.map f) (D.X.strataPullbackOrderIso f _ t s)).footprint
+        (I.map (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding) = univ :=
+  ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.surjective _)
+
+open Classical in
+/-- The **atlas of the pullback** of `𝒜` along `f` over a stratum `s` of `D.pullback f` at `t`:
+the atlas of `𝒜` over the image `s'` of `s` (`FlowModule.strataPullbackOrderIso`), relabelled
+along the identification `strataPullbackAtlasIndexEquiv` of the index sets, with its dimension
+`atlasDim s'` written as `atlasDim s` (`Stratum.atlasDim_map`), and transported to the closed
+stratum of `s` along the inverse of `pullbackHomeomorph s`, which keeps each point. -/
+@[reducible, expose]
+noncomputable def pullbackAtlas :
+    ImplicitAtlasWithBoundary
+      (fun a ↦ 𝒜.Γ (t.map f) (D.X.strataPullbackOrderIso f _ t s)
+        ((strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding a))
+      (fun a ↦ 𝒜.E (t.map f) (D.X.strataPullbackOrderIso f _ t s)
+        ((strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding a))
+      (fun a ↦ 𝒜.ρ (t.map f) (D.X.strataPullbackOrderIso f _ t s)
+        ((strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding a))
+      (fun I ↦ 𝒜.T (t.map f) (D.X.strataPullbackOrderIso f _ t s)
+        (I.map (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding))
+      (TauCeti.ImplicitAtlas.relabelAct (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding
+        (𝒜.act (t.map f) (D.X.strataPullbackOrderIso f _ t s)))
+      ((D.pullback f).stratum t ⁻¹' Iic s) (closedStratumBoundary s) s.val.atlasDim :=
+  (((𝒜.atlas (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+      (𝒜.iUnion_footprint_pullback f s)).castDim (atlasDim_strataPullbackOrderIso s)).transport
+    (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)
+
+open Classical in
+lemma pullbackAtlas_def :
+    𝒜.pullbackAtlas f s =
+      (((𝒜.atlas (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+          (𝒜.iUnion_footprint_pullback f s)).castDim
+          (atlasDim_strataPullbackOrderIso s)).transport
+        (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s) :=
+  (rfl)
+
+open Classical in
+/-- The **cell-like stratification of the atlas of the pullback** over a stratum `s`: that of `𝒜`
+over the image `s'` of `s`, relabelled as the atlas is, with its poset of strata below `s'`
+replaced by that of the strata below `s` along `FlowModule.iicPullbackOrderIso s`, and carried
+along the change of dimension and the transport of `pullbackAtlas`. -/
+@[reducible, expose]
+noncomputable def pullbackStrat :
+    (𝒜.pullbackAtlas f s).CellLikeStratification (Iic s) (fun r ↦ r.val.val.atlasDim)
+      (LowerSet.Iio ⊤) :=
+  ((((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+      (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
+      (atlasDim_iicPullbackOrderIso s)
+      (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+      (atlasDim_strataPullbackOrderIso s)).transport
+    (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)
+
+open Classical in
+lemma pullbackStrat_def :
+    𝒜.pullbackStrat f s =
+      ((((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+          (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
+          (atlasDim_iicPullbackOrderIso s)
+          (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+          (atlasDim_strataPullbackOrderIso s)).transport
+        (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s) :=
+  (rfl)
+
+open Classical in
+/-- The **orientation data of the atlas of the pullback** over a stratum `s`: those of `𝒜` over
+the image of `s`, carried along the relabelling, the change of poset, the change of dimension and
+the transport of `pullbackStrat`. -/
+@[expose]
+noncomputable def pullbackOrientation : (𝒜.pullbackStrat f s).Orientation k :=
+  ((((𝒜.orientation (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+      (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
+      (atlasDim_iicPullbackOrderIso s)
+      (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+      (atlasDim_strataPullbackOrderIso s)).transport
+    (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)
+
+open Classical in
+lemma pullbackOrientation_def :
+    𝒜.pullbackOrientation f s =
+      ((((𝒜.orientation (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+          (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
+          (atlasDim_iicPullbackOrderIso s)
+          (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+          (atlasDim_strataPullbackOrderIso s)).transport
+        (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s) :=
+  (rfl)
+
+open Classical in
+/-- The base stratification of `pullbackStrat` is the stratification of the closed stratum of `s`
+by the strata of `D.pullback f`. -/
+theorem baseStratum_pullbackStrat :
+    (𝒜.pullbackStrat f s).baseStratum = (Iic s).restrictPreimage ((D.pullback f).stratum t) := by
+  ext y : 1
+  rw [pullbackStrat_def, CellLikeStratification.baseStratum_transport,
+    CellLikeStratification.baseStratum_castDim, CellLikeStratification.baseStratum_comap,
+    CellLikeStratification.baseStratum_relabel, 𝒜.baseStratum_strat, Homeomorph.symm_symm,
+    restrictPreimage_pullbackHomeomorph_apply, OrderIso.symm_apply_apply]
+
+open Classical in
+/-- The regular loci of the atlas of the pullback have corner charts for `pullbackStrat`: those of
+the atlas of `𝒜` over the image of `s`. -/
+theorem isCornerChartedOn_regLocus_pullback
+    (I : Finset (Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val)) :
+    IsCornerChartedOn ((𝒜.pullbackStrat f s).stratum I) ((𝒜.pullbackAtlas f s).regLocus I)
+      ((𝒜.pullbackAtlas f s).regLocusDim I) := by
+  rw [pullbackStrat_def, CellLikeStratification.stratum_transport, pullbackAtlas_def,
+    regLocusDim_transport, toCore_transport, ImplicitAtlas.Core.regLocus_transport,
+    CellLikeStratification.isCornerChartedOn_regLocus_castDim_iff,
+    CellLikeStratification.isCornerChartedOn_stratum_comap_iff,
+    CellLikeStratification.isCornerChartedOn_regLocus_relabel_iff]
+  exact 𝒜.isCornerChartedOn_regLocus _ _ _
+
+open Classical in
+/-- At the top stratum, the orientation data `pullbackOrientation` are those of the model, as
+those of `𝒜` are. -/
+theorem pullbackOrientation_model :
+    (𝒜.pullbackOrientation f s).IsModelAt (atlasDim_top s) := by
+  -- the model condition of `𝒜` at the top stratum, read at the image of the top stratum of the
+  -- strata below `s`, which is the top stratum only up to `map_top`
+  have key : ∀ (r : Iic (D.X.strataPullbackOrderIso f _ t s)) (_ : r = ⊤)
+      (hr : r.val.val.atlasDim = (D.X.strataPullbackOrderIso f _ t s).val.atlasDim),
+      (𝒜.orientation (t.map f) _).IsModelAt hr := by
+    rintro r rfl _
+    exact 𝒜.orientation_model _ _
+  have hd := (atlasDim_iicPullbackOrderIso s ⊤).trans
+    ((atlasDim_top s).trans (atlasDim_strataPullbackOrderIso s).symm)
+  have h := (((key _ (map_top _) hd).relabel
+    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)).comap
+    (FlowModule.iicPullbackOrderIso s) (atlasDim_iicPullbackOrderIso s)
+    (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top]) (t' := ⊤)
+    ((atlasDim_top s).trans (atlasDim_strataPullbackOrderIso s).symm)).castDim
+    (atlasDim_strataPullbackOrderIso s)
+  exact (CellLikeStratification.Orientation.isModelAt_iff _ _).2 <|
+    ((CellLikeStratification.Orientation.isModelAt_iff _ _).1 h).imp fun b hb I ↦
+      (CellLikeStratification.Orientation.normalIso_transport_eq_iff _ _ _ _ _ _).2 (hb I)
+
+end pullback
 
 end ImplicitAtlas
 

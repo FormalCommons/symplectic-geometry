@@ -4671,10 +4671,11 @@ For the items of #33636: Giroux–Pardon's Definition 1.4, Theorems 1.5 and
   global functions of `TauCeti.IsSteinManifold` and Sard's theorem: the
   fact that the plan quotes).
 - **Builds on:** *Stein domains* (for the files in `SteinLefschetz/`);
-  *Holomorphic quantitative transversality* (only for `Existence.lean`);
+  *Holomorphic quantitative transversality* (only for `Existence.lean`,
+  and its `RungeApproximation.lean` for `OfSteinFunction.lean`);
   the merged *Stein and Weinstein structures*, for the weighted $L^2$
-  theory. `MorseLemma.lean`, `OfSteinFunction.lean` and
-  `MorseApproximation.lean` can start at once.
+  theory. `MorseLemma.lean` and `MorseApproximation.lean` can start at
+  once.
 - **Relation to *Lefschetz pencils*.** `SymplecticGeometry.IsLefschetzFibration`
   is a smooth map to $\mathbb CP^1$, tamed by a symplectic form, with
   $J$-holomorphic charts to $\mathbb C^2$ at its critical points. The Stein
@@ -4872,7 +4873,7 @@ behind.
 | 1 | *Asymptotically holomorphic sections* | *Poincaré duals of submanifolds* (only its zero-set file, for `ZeroSet.lean`); the other files can start at once |
 | 1 | *Morse cochains* | *Hamiltonian Floer cohomology* (only `Morse/Gradient/Orientation.lean`, for `TrajectorySign.lean` and the files after it, and `Morse/Gradient/Corners.lean`, for `Square.lean`; these wait for no other part); `MorseSmaleMetric.lean` and `OrientationLine.lean` can start at once |
 | 1 | *Virtual fundamental class* | *Homotopy K-sheaves* (only for `VirtualCohomology.lean` and the files after it; `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and `Topology/ImplicitAtlas/OrientationSheaf.lean` can start at once) |
-| 1 | *Stein Lefschetz fibrations* | *Stein domains* (for the files in `SteinLefschetz/`), *Holomorphic quantitative transversality* (only for `Existence.lean`); `MorseLemma.lean`, `OfSteinFunction.lean` and `MorseApproximation.lean` can start at once |
+| 1 | *Stein Lefschetz fibrations* | *Stein domains* (for the files in `SteinLefschetz/`), *Holomorphic quantitative transversality* (only for `Existence.lean`, and its `RungeApproximation.lean` for `OfSteinFunction.lean`); `MorseLemma.lean` and `MorseApproximation.lean` can start at once |
 | 2 | *Compatible complex structures* | *Standard model*, *Symplectic vector spaces*; *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `Topology/ComplexStructure/Basic.lean`, which besides it imports only Tau Ceti and merged files that import no file of this part, and `LinearAlgebra/ComplexStructure/Standard.lean`, which besides `Action.lean` imports only `LinearAlgebra/ComplexStructure/Hom.lean`, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Compatible.lean` of this part, `LinearAlgebra/Symplectic/Standard/Basic.lean` and `LinearAlgebra/Symplectic/Standard/Matrix.lean` of *Standard model*, the library's `Geometry/Symplectic/Orientation.lean`, a merged file that imports no file of this part, and Tau Ceti; and `Topology/ComplexStructure/Orthogonal.lean`, which besides `Topology/ComplexStructure/Basic.lean` imports only `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model*, `Analysis/Matrix/Polar/Deformation.lean` of *Symplectic group* and Tau Ceti; all of them are merged); *Symplectic group* (only `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean`, which imports only Mathlib and Tau Ceti and is merged, and `Analysis/Matrix/Polar/Deformation.lean`, through `Orthogonal.lean`, which is merged) |
 | 2 | *Maslov index* | *Standard model*, *Symplectic group*, *Unitary group topology*; its Lagrangian issues also *Lagrangian Grassmannian* |
 | 2 | *Isotopy extension* | *Hamiltonian flows* (only `DeRham/FamilyPrimitive.lean`, `Flux/Hamiltonian.lean` and `Flux/CompactSupport.lean`), *Smooth families* (only `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `DeRham/SmoothFamily/GoodCover.lean`), *Moser isotopy* (only `Moser/Field.lean`); the merged *Standard model* and *Linear Moser*; the issues of its design file that use none of these can start at once |

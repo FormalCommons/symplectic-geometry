@@ -49,8 +49,10 @@ version then pinned, `cfcbe3fbcc2f`. Paths of new files are under
   `π` in a set `K` are nondegenerate by
   `TauCeti.IsMorseOn 𝓘(ℝ, E) (fun x ↦ (π x).re) K`. `MorseLemma.lean`
   shows that this is the nondegeneracy of the complex Hessian in a
-  holomorphic chart, the plan's notion, and that the critical points of
-  `π` are those of its real part.
+  holomorphic chart, the plan's notion, and
+  `MDifferentiableAt.mfderiv_re_eq_zero_iff`
+  (`Geometry/Manifold/MFDeriv/RestrictScalars.lean`) that the critical
+  points of `π` are those of its real part.
 - **Plurisubharmonic functions.** Strict plurisubharmonicity is Tau
   Ceti's `IsManifoldStrictlyPlurisubharmonicAt E φ x`, and $\omega_\phi$,
   $\lambda_\phi$ are the expressions of `design/stein-weinstein.md`, with
@@ -180,18 +182,17 @@ keep `ι = Fin 2` or are generalized where that costs nothing. Every use in
 
 The holomorphic Morse lemma on a complex manifold.
 
-- `isManifoldNondegenerateCriticalPoint_re_iff`: for `f` holomorphic
+- `TauCeti.isManifoldNondegenerateCriticalPoint_re_iff`: for `f` holomorphic
   near `p` with `mfderiv 𝓘(ℂ, E) 𝓘(ℂ) f p = 0`, the real part of `f` has a
   nondegenerate critical point at `p` iff the complex Hessian of
   `f ∘ (extChartAt 𝓘(ℂ, E) p).symm` at `extChartAt 𝓘(ℂ, E) p p` is
-  injective as a map `E →L[ℂ] E →L[ℂ] ℂ`. From the library's
-  `ContinuousLinearMap.isNondegenerateCriticalPoint_re_apply_self_of_ker_eq_bot`
-  (`Analysis/Complex/HolomorphicQuadratic.lean`) and Tau Ceti's
-  `ContinuousLinearMap.radical_hessianQuadraticForm_re_apply_self`,
-  through the second-order Taylor expansion of the chart reading.
-- `mfderiv_re_eq_zero_iff`: the real part of a holomorphic `f` is
-  critical at `x` iff `f` is (Cauchy–Riemann: the real derivative of
-  `re ∘ f` is `re ∘ df`, which vanishes only with `df`).
+  injective as a map `E →L[ℂ] E →L[ℂ] ℂ`. The library's
+  `ContDiffAt.isNondegenerateCriticalPoint_re_iff`, read in the preferred
+  chart.
+- `MDifferentiableAt.mfderiv_re_eq_zero_iff`, in
+  `Geometry/Manifold/MFDeriv/RestrictScalars.lean`: the real part of a
+  holomorphic `f` is critical at `x` iff `f` is (Cauchy–Riemann: the real
+  derivative of `re ∘ f` is `re ∘ df`, which vanishes only with `df`).
 - `exists_mem_maximalAtlas_eq_add_quadric`: **holomorphic Morse lemma.**
   If `f` is holomorphic on a neighbourhood of `p`, critical at `p`, and
   its real part has a nondegenerate critical point there, then for every
@@ -244,34 +245,27 @@ Levi form at least `-B` on `Ω`, under constants chosen before `B` and
 takes the added weight too, and the one caller of the theorem on `Ω`
 uses `ψ = 0`.
 
-### `Geometry/Manifold/Complex/Stein/SublevelRunge.lean` (issue 4)
+### Approximation on sublevels (formerly issue 4)
 
-Approximation on sublevels of a Stein function, after Hörmander
-[Hormander1990], Theorem 5.2.8.
+The part has no file of its own for this: it takes the Runge
+approximation on sublevels of a Stein function from part 78's
+`Geometry/Manifold/Complex/RungeApproximation.lean`
+(`design/holomorphic-transversality.md`), so that the library has one
+copy of it.
 
-- `IsSteinFunction.exists_mdifferentiableOn_norm_sub_lt`: for a Stein
-  function `φ`, levels `c < c'`, a function `u` holomorphic on an open
-  set containing `{φ ≤ c}` and `ε > 0`, some `F` holomorphic on
-  `{φ < c'}` has `‖F x - u x‖ < ε` on `{φ ≤ c}`. Proof: cut `u` off by a
-  function `χ` that is `1` near `{φ ≤ c}` and supported where `u` is
-  holomorphic, so that `∂̄(χ u)` lives in `{c + η ≤ φ}`; apply the
-  library's `exists_mdifferentiableOn_lintegral_sub_le` on
-  `Ω = {φ < c'}` (whose frontier lies in `{φ = c'}`) with
-  `ρ = κ ∘ φ + s φ`, `κ` convex, zero below `c + η/2` and large at
-  `c + η`, `s > 0` small, which is strictly plurisubharmonic; the $L^2$
-  error on `{φ < c + η/2}` is then exponentially small in `t`; the
-  library's pointwise bound
-  `IsCompact.exists_norm_sub_sq_le_and_norm_fderiv_comp_sub_sq_le_of_setLIntegral_le`
-  (`WeightedPointwise.lean`), with its own parameter taken large and then
-  the error small, turns it into a uniform bound on `{φ ≤ c}`.
-- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: the same with `F`
-  holomorphic on `M`, by the first item along levels `c < c₁ < c₂ < ⋯`
-  tending to `∞` with errors `ε / 2 ^ k`, and the locally uniform limit
-  of holomorphic functions, holomorphic by Tau Ceti's
-  `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`
-  (`Analysis/Complex/UniformLimit.lean`) read in charts.
+- `IsSteinFunction.exists_mdifferentiableOn_norm_sub_lt_of_lt`: for
+  `c < c₁ < c₂`, `H` holomorphic on `{x | φ x < c₁}` and `ε > 0`, some
+  function holomorphic on `{x | φ x < c₂}` is within `ε` of `H` on
+  `{x | φ x ≤ c}`;
+- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `c < c₁`, `H`
+  holomorphic on `{x | φ x < c₁}` and `ε > 0`, some `f` with
+  `MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f` is within `ε` of `H` on
+  `{x | φ x ≤ c}`.
 
-Expected size: 350 lines.
+These give closeness in value only. Closeness in the differential, read
+in a chart, comes from Cauchy's estimate on a compact set,
+`IsCompact.exists_norm_fderiv_comp_extChartAt_symm_le`
+(`Geometry/Manifold/Complex/CauchyEstimate.lean`).
 
 ### `Geometry/Manifold/Complex/Stein/LocalJet.lean` (issue 5)
 
@@ -295,8 +289,9 @@ many points, by the weight of issue 3.
 - `IsSteinFunction.exists_mdifferentiableOn_norm_lt_of_lt`: for
   `c < φ x < c'`, some `F` holomorphic on `{φ < c'}` has `F x = 1` and
   `‖F‖ < 1` on `{φ ≤ c}`: the same construction with `F₀` a cut-off of
-  `1` near `x` supported in `{φ > c + η}` and the weight of
-  `SublevelRunge.lean` plus `ψ δ` at `x`.
+  `1` near `x` supported in `{φ > c + η}` and the weight of part 78's
+  proof of `IsSteinFunction.exists_mdifferentiableOn_norm_sub_lt_of_lt`
+  (`RungeApproximation.lean`) plus `ψ δ` at `x`.
 
 Expected size: 400 lines; the issue may split it in two, one for each
 item.
@@ -306,15 +301,23 @@ item.
 - `IsSteinFunction.isSteinManifold`: on a Hausdorff complex manifold with
   a Stein function, `TauCeti.IsSteinManifold 𝓘(ℂ, E) M`. Holomorphic
   convexity: the hull of a compact `K ⊆ {φ ≤ c}` lies in `{φ ≤ c}`, which
-  is compact, since for `φ x > c` the second item of `LocalJet.lean`,
-  approximated on `{φ ≤ c} ∪ {x}` by `SublevelRunge.lean`, gives a global
-  function larger at `x` than on `K`. Separation and injective
-  differentials: the first item of `LocalJet.lean` at `P = {x, y}`, resp.
-  `P = {x}` with the differential of a chart, followed by
-  `SublevelRunge.lean`; closeness in value and differential is enough,
-  since the conditions are open. This is the reviewed note of #33647: the
-  file needs global holomorphic functions, and gets them from
-  `SublevelRunge.lean`.
+  is compact, since for `φ x > c` the second item of `LocalJet.lean`, at
+  levels `c < φ x < c'`, approximated on `{φ ≤ c''}` for some
+  `φ x ≤ c'' < c'` by `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`,
+  gives a global function larger in norm at `x` than on `K`. Separation
+  and injective differentials: the first item of `LocalJet.lean` on
+  `{φ < c}` at `P = {x, y}`, resp. `P = {x}` with the differential of a
+  chart, followed by `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`
+  on `{φ ≤ c''}` for some `c'' < c` with `P ⊆ {φ < c''}`; closeness in
+  value and differential is enough, since the conditions are open. The
+  global `f` is within `ε` of the local `F` on `{φ ≤ c''}`; at each
+  `p ∈ P`, Cauchy's estimate
+  `IsCompact.exists_norm_fderiv_comp_extChartAt_symm_le`, applied to
+  `f - F` with `K = {p}` and `U = {φ < c''}`, bounds the difference of
+  their differentials in the chart at `p` by `C * ε`, with `C` fixed
+  before `ε`. This is the reviewed note of #33647: the file needs global
+  holomorphic functions, and gets them from part 78's
+  `RungeApproximation.lean`.
 - `IsSteinFunction.isSteinManifold_setOf_lt`: the open sublevel
   `{φ < c}`, as an open submanifold, is Stein (the Stein function
   `-log (c - φ)` of the library's `isSteinFunction_neg_log_neg`), used for
@@ -552,8 +555,9 @@ Issue 12 is part 1, issue 13 part 2 and the corollary. Expected size:
 - **The library:** `IsSteinFunction` and `isSteinFunction_neg_log_neg`
   (`Plurisubharmonic.lean`); `Dbar/Existence.lean` and
   `WeightedPointwise.lean`; `LefschetzModel.quadric` and
-  `Analysis/Complex/HolomorphicQuadratic.lean`; part 77 as above; part
-  78's milestone, only in issue 12.
+  `Analysis/Complex/HolomorphicQuadratic.lean`; part 77 as above; from part
+  78, `RungeApproximation.lean` and `CauchyEstimate.lean` in issues 5
+  and 6, and its milestone in issue 12.
 
 ## Issues, in order
 
@@ -564,9 +568,10 @@ issues of this list that it names.
    `Lefschetz/Model.lean` and its uses).
 2. `MorseLemma.lean`. After 1.
 3. `Dbar/Existence.lean` (refactor).
-4. `Stein/SublevelRunge.lean`.
-5. `Stein/LocalJet.lean`. After 3 and 4.
-6. `Stein/OfSteinFunction.lean`. After 4 and 5.
+4. None: the part takes the approximation from part 78 (see above).
+5. `Stein/LocalJet.lean`. After 3, and part 78's Runge approximation.
+6. `Stein/OfSteinFunction.lean`. After 5, and part 78's Runge
+   approximation.
 7. `Stein/MorseApproximation.lean`. After 2, whose `MorseLemma.lean`
    relates the critical points of a holomorphic function and of its real part.
 8. `SteinLefschetz/Basic.lean`. After 2, and part 77's `Domain/Basic.lean`.
