@@ -291,6 +291,19 @@ theorem transfer_f (w : PLCell.circle.orientation ⊤) (n : ℕ) :
   rw [transfer_f_hom_apply, MFSet.Family.chainsMap_f, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
     chainsCircleShear_def, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp, intTransfer_def]
 
+variable (X R) in
+/-- The transfer over `R` in degree `0` is killed by the differential from degree `1` to degree
+`0` of the chains of the MF-set of total cells, the one differential that the truncation forgets:
+the image of the transfer in degree `0` is a chain along the circle
+(`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear_zero`). -/
+@[reassoc]
+theorem transfer_f_zero_comp_d (w : PLCell.circle.orientation ⊤) :
+    (transfer (Y := Y) X R w).f 0 ≫ (Y.toMFSet.chains X R).d 1 0 = 0 := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  rw [ModuleCat.hom_comp, LinearMap.comp_apply, transfer_f_hom_apply, ← LinearMap.comp_apply,
+    MFSet.Family.chains_d_comp_chainsCircleShear_zero, ModuleCat.hom_zero, LinearMap.zero_apply,
+    LinearMap.zero_apply]
+
 /-- The transfer over `R` is natural in continuous equivariant maps `f : X → X'`: the transfer
 followed by the map of chains of the MF-set of total cells induced by `f` is the map of
 equivariant chains induced by `f` followed by the transfer. -/
