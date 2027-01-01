@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Uniform
@@ -266,11 +267,8 @@ theorem eventually_g_coe_notMem_specialPoints {a : Fin S.k} {w : ℂ}
     · refine ⟨_, fun e ↦ hw ?_, hz⟩
       rw [← coe_injective e, ContinuousLinearEquiv.apply_symm_apply]
       exact z.property
-    · refine ⟨_, fun e ↦ ?_, hz⟩
-      have h1 := invChart_symm_eq_coe_iff.1 e
-      refine hw' (right_ne_zero_of_mul_eq_one h1) ?_
-      rw [← eq_inv_of_mul_eq_one_left h1, ContinuousLinearEquiv.apply_symm_apply]
-      exact z.property
+    · exact ⟨_, invChart_symm_equivRealProdCLM_symm_ne_coe
+        fun h0 e ↦ hw' h0 (e ▸ z.property), hz⟩
   refine S.eventually_g_notMem_specialPoints (p := fun _ ↦ (w : OnePoint ℂ))
     (.of_forall fun ν ↦ S.g_coe_ne_flagPoint_parentDart ν a w) fun b ↦ ?_
   obtain ⟨l, hl, h⟩ := hlim b
