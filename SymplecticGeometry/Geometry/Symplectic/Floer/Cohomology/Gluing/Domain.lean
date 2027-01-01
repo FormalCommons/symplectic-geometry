@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.MoveSpecialPoints
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
@@ -645,6 +646,21 @@ theorem glueDomainZeroIso_def :
     glueDomainZeroIso hr =
       TrajectoryDomain.glueIsoOfEqZero deformDomain_zero glueBreakParam_zero nodeParam_zero hr _ :=
   (rfl)
+
+/-- **At the parameter `0`, the map into the glued domain is the quotient map of `x.domain`**:
+followed by the homeomorphism of glued curves of `GluingParam.glueDomainZeroIso`, the map
+`TrajectoryDomain.glueIncl` sends each point of the normalization of `x.domain` to its class. -/
+@[simp]
+theorem gluedCurveHomeomorph_glueDomainZeroIso_glueIncl (p : Σ _ : x.domain.V, OnePoint ℂ) :
+    (glueDomainZeroIso hr).toIso.gluedCurveHomeomorph
+        (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg p) =
+      Quotient.mk _ p := by
+  rw [glueDomainZeroIso_def]
+  -- The components of the moved domain are those of `x.domain` only up to unfolding
+  -- `deformDomain`, so the lemma is used as a term; its cast along `deformDomain_zero` is then the
+  -- identity.
+  exact TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl deformDomain_zero
+    glueBreakParam_zero nodeParam_zero hr _ p
 
 /-- The isomorphism `glueDomainZeroIso` is the identity on each sphere. -/
 @[simp]

@@ -32,21 +32,32 @@ the nodes, which is not made in this file.
 
 This file proves that the components above are representatives of any function `ξ` on the glued
 domain whose values at the points of the spheres and of the cylinders are those of `u`, read in
-`E` by `ThickenedTrajectory.sobolevEvalL`; that such a `ξ` exists is not proved here. On the
-sphere cores and on the necks and ends the relations are those that the read-back lemmas of
-`Gluing/SphereCore.lean` and `Gluing/CylinderNeckSeminorm.lean` take. On the cylinder cores the
-component is the read-back in the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`,
-while `Gluing/CylinderCoreSeminorm.lean` reads the core in a frame without weight; two such
-components still have the same seminorm, by
+`E` by `ThickenedTrajectory.sobolevEvalL`. On the sphere cores and on the necks and ends the
+relations are those that the read-back lemmas of `Gluing/SphereCore.lean` and
+`Gluing/CylinderNeckSeminorm.lean` take. On the cylinder cores the component is the read-back in
+the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`, while
+`Gluing/CylinderCoreSeminorm.lean` reads the core in a frame without weight; two such components
+still have the same seminorm, by
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. The file also proves that the
 seminorms of these pieces are at most a constant times `‖u‖`, the constant depending only on the
 number of spheres and of cylinders of `x.domain`.
+
+Such a `ξ` exists for `u` in `x.sobolevDomain Φ 𝒜 κ r`: through the identification
+`GluingParam.glueDomainZeroIso` of the glued domain at `0` with `x.domain`, under which
+`TrajectoryDomain.glueIncl` is the quotient map of `x.domain`, take at each point of the glued
+curve the value of `u` at a point of the normalization over it. Over the punctured domain this
+does not depend on the point, since the values of `u` at the two points of a node agree, as in
+`ThickenedTrajectory.sobolevVectorFieldL`. This is `GluingParam.sobolevGluedFieldZeroL`, with
+which the relations above hold with no hypothesis on `ξ`.
 
 ## Main definitions
 
 * `GluingParam.sobolevDomainZeroRepL`: the family of representatives of an element of
   `x.sobolevDomain Φ 𝒜 κ r` at the gluing parameter `0`, with a given component `N u` at the bubble
   nodes; it is linear in `u`.
+* `GluingParam.sobolevGluedFieldZeroL`: a function on the glued domain at the gluing parameter `0`,
+  linear in `u`, whose values at the points of the punctured domain of `x.domain` are those of `u`
+  when `u` lies in `x.sobolevDomain Φ 𝒜 κ r`.
 
 ## Main results
 
@@ -54,6 +65,10 @@ number of spheres and of cylinders of `x.domain`.
   `GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL` and
   `GluingParam.fst_ae_eq_glueCylinderSection_of_sobolevEvalL`: the components agree with the
   read-backs on the cores and on the necks and ends.
+* `GluingParam.toSection_eq_coreSection_sobolevGluedFieldZeroL`,
+  `GluingParam.fst_ae_eq_cylinderCoreSection_sobolevGluedFieldZeroL` and
+  `GluingParam.fst_ae_eq_glueCylinderSection_sobolevGluedFieldZeroL`: the same for the function
+  `GluingParam.sobolevGluedFieldZeroL`, with no hypothesis on `ξ`.
 * `GluingParam.gluedSectionSeminorm_sobolevDomainZeroRepL_le`: the seminorm of the glued domain of
   the family is at most `C ‖u‖` plus the seminorms of the components `N u` at the bubble nodes.
 
@@ -226,6 +241,88 @@ theorem fst_ae_eq_glueCylinderSection_of_sobolevEvalL {u : SobolevProduct F 𝒜
   rw [TrajectoryDomain.glueWeight_of_eq_zero glueBreakParam_zero nodeParam_zero,
     glueCylinderSection_zero_apply, hξ, sobolevEvalL_cylinderExp, ← CylinderFrame.inverse_apply,
     CylinderFrame.exp_smul_inverse_weightedEvalL, hq']
+
+/-! ### A function on the glued domain with the values of `u` -/
+
+variable (Φ 𝒜 κ r) in
+/-- **A function on the glued domain of the parameter `0` with the values of `u`**: the continuous
+linear map that sends `u` in `SobolevProduct F 𝒜 r` to the function on the glued curve of the
+glued domain of the parameter `0` whose value at a point `p` is `sobolevEvalL Φ 𝒜 κ r` of `u` at a
+point of the normalization of `x.domain` over the image of `p` under
+`GluingParam.glueDomainZeroIso`. For `u` in `x.sobolevDomain Φ 𝒜 κ r`, its value at the image
+under `TrajectoryDomain.glueIncl` of a point of the punctured domain is the value of `u` there
+(`GluingParam.sobolevGluedFieldZeroL_glueIncl`). -/
+def sobolevGluedFieldZeroL :
+    SobolevProduct F 𝒜 r →L[ℝ]
+      (NodalGluing.GluedCurve ((0 : x.GluingParam).glueDomain hr).data → E) :=
+  ContinuousLinearMap.pi fun p ↦
+    sobolevEvalL Φ 𝒜 κ r ((glueDomainZeroIso hr).toIso.gluedCurveHomeomorph p).out
+
+theorem sobolevGluedFieldZeroL_apply (u : SobolevProduct F 𝒜 r)
+    (p : NodalGluing.GluedCurve ((0 : x.GluingParam).glueDomain hr).data) :
+    sobolevGluedFieldZeroL Φ 𝒜 κ r hr u p =
+      sobolevEvalL Φ 𝒜 κ r ((glueDomainZeroIso hr).toIso.gluedCurveHomeomorph p).out u :=
+  (rfl)
+
+/-- **The function on the glued domain has the values of `u`**: for `u` in
+`x.sobolevDomain Φ 𝒜 κ r` and a point `p` of the normalization of `x.domain` whose class lies in
+the punctured domain, the value of `GluingParam.sobolevGluedFieldZeroL` of `u` at the image of `p`
+under `TrajectoryDomain.glueIncl` is `sobolevEvalL Φ 𝒜 κ r p u`. The class of `p` has other points
+only at the nodes, where the values of `u` agree
+(`ThickenedTrajectory.sobolevEvalL_eq_of_mk_eq`). -/
+theorem sobolevGluedFieldZeroL_glueIncl {u : SobolevProduct F 𝒜 r}
+    (hu : u ∈ sobolevDomain Φ 𝒜 κ r) {p : Σ _ : x.domain.V, OnePoint ℂ}
+    (hp : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) p ∈ x.domain.punctured) :
+    sobolevGluedFieldZeroL Φ 𝒜 κ r hr u
+        (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg p) =
+      sobolevEvalL Φ 𝒜 κ r p u := by
+  have hmk := gluedCurveHomeomorph_glueDomainZeroIso_glueIncl hr p
+  refine (sobolevGluedFieldZeroL_apply hr u _).trans (sobolevEvalL_eq_of_mk_eq hu ?_ ?_) <;>
+    rw [Quotient.out_eq, hmk]
+  exact hp
+
+/-- **On the core of a sphere, the sphere component reads back the function with the values of
+`u`**: `GluingParam.toSection_eq_coreSection_of_sobolevEvalL` for the function
+`GluingParam.sobolevGluedFieldZeroL` of `u` in `x.sobolevDomain Φ 𝒜 κ r`. -/
+theorem toSection_eq_coreSection_sobolevGluedFieldZeroL {u : SobolevProduct F 𝒜 r}
+    (hu : u ∈ sobolevDomain Φ 𝒜 κ r) (a : {a : x.domain.V // a ∉ range x.domain.cylinders})
+    (z : (0 : x.GluingParam).deformDomain.core ρ₀ a.val) :
+    SobolevSection.toSection (u.2.1 a) (z : OnePoint ℂ) =
+      ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
+        (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
+          (f a) (z : OnePoint ℂ)).symm
+        ((0 : x.GluingParam).coreSection hr ρ₀ a.val (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u) z) :=
+  toSection_eq_coreSection_of_sobolevEvalL hr a (fun w _ ↦ sobolevGluedFieldZeroL_glueIncl hr hu
+    (x.domain.mk_mem_punctured_of_notMem_range a.property w)) z
+
+/-- **On the core of a cylinder, the cylinder component reads back the function with the values of
+`u`**: `GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL` for the function
+`GluingParam.sobolevGluedFieldZeroL` of `u` in `x.sobolevDomain Φ 𝒜 κ r`. -/
+theorem fst_ae_eq_cylinderCoreSection_sobolevGluedFieldZeroL {u : SobolevProduct F 𝒜 r}
+    (hu : u ∈ sobolevDomain Φ 𝒜 κ r) (hrt : r ≠ ⊤) (i : Fin (x.domain.length + 1)) :
+    ∀ᵐ q ∂stripMeasure.restrict ((0 : x.GluingParam).cylinderCore ρ₀ i),
+      ∀ hq : q ∈ (0 : x.GluingParam).cylinderCore ρ₀ i,
+        ((u.1 i : Lp (F × F × F) r stripMeasure) q).1 = Real.exp (κ q.1) •
+          ((Φ i).toEquiv q).symm ((0 : x.GluingParam).cylinderCoreSection hr ρ₀ i
+            (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u) ⟨q, hq⟩) :=
+  fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i fun _ ↦
+    sobolevGluedFieldZeroL_glueIncl hr hu
+      (x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _))
+
+/-- **On the necks and ends of a cylinder, the cylinder component reads back the function with the
+values of `u`**: `GluingParam.fst_ae_eq_glueCylinderSection_of_sobolevEvalL` for the function
+`GluingParam.sobolevGluedFieldZeroL` of `u` in `x.sobolevDomain Φ 𝒜 κ r`. -/
+theorem fst_ae_eq_glueCylinderSection_sobolevGluedFieldZeroL {u : SobolevProduct F 𝒜 r}
+    (hu : u ∈ sobolevDomain Φ 𝒜 κ r) (hrt : r ≠ ⊤) (i : Fin (x.domain.length + 1)) (ε : ℝ) :
+    ∀ᵐ q ∂stripMeasure.restrict ((0 : x.GluingParam).glueCylinderEnds ρ₀ i),
+      ((u.1 i : Lp (F × F × F) r stripMeasure) q).1 =
+        Real.exp ((0 : x.GluingParam).deformDomain.glueWeight (0 : x.GluingParam).glueBreakParam
+          (0 : x.GluingParam).nodeParam κ ε ((0 : x.GluingParam).cylinderClass i) q.1) •
+          ((Φ i).toEquiv q).symm ((0 : x.GluingParam).glueCylinderSection hr i
+            (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u) q) :=
+  fst_ae_eq_glueCylinderSection_of_sobolevEvalL hr hrt i ε fun _ ↦
+    sobolevGluedFieldZeroL_glueIncl hr hu
+      (x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _))
 
 /-! ### The bound -/
 
