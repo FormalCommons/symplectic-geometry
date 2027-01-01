@@ -69,8 +69,8 @@ cylinder drift apart.
   `Q` tend to `z` and its constant levels are mapped with the constant value `B.cylinderMap i wQ`,
   the same maps converge to the sphere of the image of `x`.
 * `ChainLimit.eventually_levelPoint_center_add_smul_ne`: on one tree, the points of distinct
-  pairs `(x, w')` of constant levels and limits off the places of their children are eventually
-  distinct.
+  pairs `(x, w')` of constant levels and limits off the places of their children above the other
+  level are eventually distinct.
 * `ChainLimit.eventually_levelPoint_center_add_smul_ne_of_ne`,
   `ChainLimit.eventually_levelPoint_center_add_smul_ne_of_level_ne`: so are the points of trees
   over distinct points of `h.P i`, and those of trees on distinct levels.
@@ -202,21 +202,22 @@ variable {w₂ : ℝ × ℝ} {s' : Type*} {Q' : BubbleLevelTree w₂} {zQ' : s' 
 
 /-- **Points of constant levels of one tree are eventually distinct.** Let `Q` be a tree of
 rescaled differences along `id`, with centres `cQ` and scales `εQ`, let `x` and `x'` be constant
-levels of `Q`, and let `w ν → w'` and `v ν → v'`, where `w'` is the place of no child of `x` and
-`v'` the place of no child of `x'`. If the pairs `(x, w')` and `(x', v')` differ, then on every
-level `i` of `B` the points `h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and
-`h.levelPoint i (cQ x' ν + εQ x' ν • v ν) ν` are eventually distinct. -/
+levels of `Q`, and let `w ν → w'` and `v ν → v'`, where `w'` is not the place `Q.w b` of a child
+`b` of `x` that is an ancestor of `x'`, and `v'` not the place of a child of `x'` that is an
+ancestor of `x`. Unless `x = x'` and `w' = v'`, on every level `i` of `B` the points
+`h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and `h.levelPoint i (cQ x' ν + εQ x' ν • v ν) ν` are
+eventually distinct. This is `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`,
+carried to the levels of `B`. -/
 theorem eventually_levelPoint_center_add_smul_ne (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
     (i : Fin (B.k + 1)) {x x' : Q.ι} (hx : x ∉ range eQ) (hx' : x' ∉ range eQ)
     (hw : Tendsto w atTop (𝓝 w')) (hv : Tendsto v atTop (𝓝 v'))
-    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') (hv' : ∀ b, Q.parent b = some x' → Q.w b ≠ v')
-    (hne : (x, w') ≠ (x', v')) :
+    (hw' : ∀ b, Q.parent b = some x → IsAncestor Q.parent b x' → w' ≠ Q.w b)
+    (hv' : ∀ b, Q.parent b = some x' → IsAncestor Q.parent b x → v' ≠ Q.w b)
+    (hne : x ≠ x' ∨ w' ≠ v') :
     ∀ᶠ ν in atTop,
       h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i (cQ x' ν + εQ x' ν • v ν) ν :=
   h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (hQ.tendsto_center_add_smul hx hw)
-    (hQ.tendsto_center_add_smul hx' hv)
-    (hQ.eventually_center_add_smul_ne hx hx' hw hv (fun b hb _ e ↦ hw' b hb e.symm)
-      (fun b hb _ e ↦ hv' b hb e.symm) (not_and_or.1 fun h ↦ hne (Prod.ext h.1 h.2)))
+    (hQ.tendsto_center_add_smul hx' hv) (hQ.eventually_center_add_smul_ne hx hx' hw hv hw' hv' hne)
 
 /-- **Points of ghost levels over distinct points of attachment of one level are eventually
 distinct.** Let `z ≠ z'` be points of `h.P i`, and let `Q` and `Q'` be trees of rescaled

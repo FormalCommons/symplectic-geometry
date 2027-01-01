@@ -34,6 +34,8 @@ McDuff–Salamon's Appendix D [McDuffSalamon2012].
   have the same classes, nodes and positions of the flag points, and a mark of the first sits at
   the image of its point under the Möbius transformation of its component
   (`TreeCurve.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint`).
+  It sends the image of a point under `TreeCurve.smoothingNormalizationMap` of the marked tree to
+  its image under that of `C` (`TreeCurve.smoothingWithMarkingIso_smoothingNormalizationMap`).
 
 ## Main definitions
 
@@ -48,6 +50,8 @@ McDuff–Salamon's Appendix D [McDuffSalamon2012].
   necks of the marked tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingWithMarkingIso_mk`: the isomorphism is the
   identity on each class.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingWithMarkingIso_smoothingNormalizationMap`:
+  it commutes with the maps from the normalization of `C`.
 
 ## References
 
@@ -262,6 +266,19 @@ theorem smoothingWithMarkingIso_mk (v : C.V) (z : OnePoint ℂ) :
       ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ := by
   rw [smoothingWithMarkingIso, Iso.ofComponentEquiv_apply]
   simp
+
+/-- `TreeCurve.smoothingWithMarkingIso` sends the image of a point under the map
+`TreeCurve.smoothingNormalizationMap` of the marked tree to its image under that of `C`. -/
+@[simp]
+theorem smoothingWithMarkingIso_smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
+    smoothingWithMarkingIso τ h hy h' hy' hm
+        ((C.withMarking m).smoothingNormalizationMap τ h' hy' p) =
+      C.smoothingNormalizationMap τ h hy p := by
+  rw [smoothingNormalizationMap_def, smoothingNormalizationMap_def, smoothingMoebius_withMarking]
+  -- The Möbius transformations of the two sides are taken in the coordinates of the marked tree
+  -- and of `C`, which agree (`centeredCoord_withMarking`).
+  convert smoothingWithMarkingIso_mk τ h hy h' hy' hm p.1 _ using 4
+  exact (C.centeredCoord_withMarking m).symm
 
 end Iso
 

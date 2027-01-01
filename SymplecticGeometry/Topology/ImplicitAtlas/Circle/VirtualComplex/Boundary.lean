@@ -551,7 +551,9 @@ variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
 /-- **The boundary circle pairs as a K-presheaf on `X/S¹`**: on a compact set `K` of the quotient,
 the boundary circle pair of its preimage `π⁻¹(K) ⊆ X`, which is invariant, with the action of
 `Γ_B`; the restrictions are `deformationBoundaryCirclePairRestriction`. It is
-`CirclePair.supportPairPresheaf` of the supports `Z_(π⁻¹(K)) ∩ ∂ₓD` on the physical boundary. -/
+`CirclePair.supportPairPresheaf` of the supports `Z_(π⁻¹(K)) ∩ ∂ₓD` on the physical boundary,
+whose support map is that of `deformationCirclePairPresheaf` followed by the preimage along the
+inclusion `∂ₓD → D_(I,J,B)` (`CompleteLatticeHom.setPreimage`). -/
 -- Exposed so that its values are definitionally the boundary circle pairs: the boundary complex is
 -- defined through it, and its values typecheck against those pairs only then.
 @[expose]
@@ -561,11 +563,13 @@ def deformationBoundaryCirclePairPresheaf :
   @CirclePair.supportPairPresheaf _ _ (TopCat.of (𝒜.deformationBoundary I hJB))
     (𝒮.deformationBoundaryMulAction I hJB) (𝒮.deformationBoundaryContinuousSMul I hJB) _ _
     (𝒮.deformationBoundarySMulCommClass I hJB) _ _
-    ⟨fun K ↦ Subtype.val ⁻¹'
-        𝒜.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K),
-      fun _ _ h ↦ Set.preimage_mono (Core.deformationSupport_mono (Set.preimage_mono h))⟩
+    (OrderHom.ofClass (CompleteLatticeHom.setPreimage
+        (Subtype.val : 𝒜.deformationBoundary I hJB → 𝒜.deformationSpace I hJB)) |>.comp
+      ((𝒜.deformationSupportHom I hJB).comp
+        (Compacts.properPreimageOrderHom (TopCat.isProperMap_orbitRelQuotientMk Circle X))))
     (fun z K ↦ 𝒮.mapsTo_smul_compl_preimage_deformationSupport
-      (MulAction.smul_preimage_orbitRel_mk (K : Set _)) I hJB z)
+      (MulAction.smul_preimage_orbitRel_mk
+        (K : Set (MulAction.orbitRel.Quotient Circle X))) I hJB z)
     fun g _ p hp h ↦ hp ((Core.deformationAction_mem_deformationSupport_iff g p.val).1 h)
 
 @[simp]
