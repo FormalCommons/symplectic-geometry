@@ -213,7 +213,8 @@ theorem equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk (Z : Type)
     Y.equivariantFamilyFst Z ≫
         (Y.toMFSet.cellMapFamilyMap (TopCat.orbitRelQuotientMk Circle Z).hom).circleShearBase =
       Y.orbitFamilyHom Z ≫ Y.base.cellMapFamilyMap
-        ((MulActionHom.fst Circle Z Y.space).orbitRelQuotientContinuousMap continuous_fst) ≫
+        ((MulActionHom.fst Circle Z Y.space).orbitRelQuotientContinuousMap
+          MulActionHom.continuous_fst) ≫
         MFSet.cellMapFamilyHomCircleShearBase _ :=
   MFSet.Family.Hom.ext fun i σ => ContinuousMap.ext fun p => by
     simp only [MFSet.Family.comp_app, MFSet.Family.Hom.circleShearBase_app,
@@ -222,7 +223,7 @@ theorem equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk (Z : Type)
     -- The orbit of `σ p` in `(Z × Y.space)/S¹` is the value of the orbit map at the base point
     -- of `p`; its image in `Z/S¹` is the orbit of the first component of `σ p`.
     have h := congrArg ((MulActionHom.fst Circle Z Y.space).orbitRelQuotientContinuousMap
-      continuous_fst) (EquivariantCellMap.mk_map_eq_orbitMap σ p)
+      MulActionHom.continuous_fst) (EquivariantCellMap.mk_map_eq_orbitMap σ p)
     rw [TopCat.orbitRelQuotientMk_apply, equivariantFamilyFst_app_apply]
     exact (h.symm.trans (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ _)).symm
 
@@ -237,14 +238,14 @@ def pairSectionOrbitFamilyHom :
   pairSection X e ≫ Y.orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
     Y.base.cellMapFamilyMap
       ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
-        Y.space).orbitRelQuotientContinuousMap continuous_fst)
+        Y.space).orbitRelQuotientContinuousMap MulActionHom.continuous_fst)
 
 lemma pairSectionOrbitFamilyHom_def :
     pairSectionOrbitFamilyHom X e =
       pairSection X e ≫ Y.orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
         Y.base.cellMapFamilyMap
           ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
-            Y.space).orbitRelQuotientContinuousMap continuous_fst) :=
+            Y.space).orbitRelQuotientContinuousMap MulActionHom.continuous_fst) :=
   (rfl)
 
 /-- `pairSectionOrbitFamilyHom` sends an equivariant map `σ` over an index `i` to the orbit map
@@ -254,7 +255,7 @@ by the first projection. -/
 theorem pairSectionOrbitFamilyHom_app (i : Y.base.ι) (σ : (Y.equivariantFamily X).obj i) :
     (pairSectionOrbitFamilyHom X e).app i σ =
       ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
-        Y.space).orbitRelQuotientContinuousMap continuous_fst).comp
+        Y.space).orbitRelQuotientContinuousMap MulActionHom.continuous_fst).comp
         (EquivariantCellMap.orbitMap (EquivariantCellMap.pair σ (e.val i))) := by
   rw [pairSectionOrbitFamilyHom_def, MFSet.Family.comp_app, MFSet.Family.comp_app,
     pairSection_app, orbitFamilyHom_app, MFSet.cellMapFamilyMap_app]
@@ -270,13 +271,9 @@ theorem pairSectionOrbitFamilyHom_app_apply (i : Y.base.ι) (σ : (Y.equivariant
           (EquivariantCellMap.map (e.val i)
             ((p, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1) := by
   rw [pairSectionOrbitFamilyHom_app, ContinuousMap.comp_apply,
-    ← orbitFamilyHom_app (X := X × ULift.{0} circleUniversalSpace), orbitFamilyHom_app_apply]
-  -- `orbitRelQuotientContinuousMap_mk` cannot be rewritten here, as `continuous_fst` is stated for
-  -- `Prod.fst` and not for the coercion of `MulActionHom.fst`.
-  exact (MulActionHom.orbitRelQuotientContinuousMap_mk
-    (MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace) Y.space) continuous_fst _).trans
-      (congrArg (fun x => Quotient.mk _ (MulActionHom.fst Circle _ Y.space x))
-        (EquivariantCellMap.pair_map_apply σ (e.val i) _))
+    ← orbitFamilyHom_app (X := X × ULift.{0} circleUniversalSpace), orbitFamilyHom_app_apply,
+    MulActionHom.orbitRelQuotientContinuousMap_mk, MulActionHom.fst_apply,
+    EquivariantCellMap.pair_map_apply]
 
 /-- **`transferTriangulation` followed by the orbit projection.** Followed by the map of singular
 chains of the orbit projection $X \times F \to (X \times F)/S^1$, the component of
