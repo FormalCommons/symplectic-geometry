@@ -1,0 +1,51 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
+
+/-!
+# The twist by the orientation line of `E_(J∖I)`
+
+For an implicit atlas with obstruction spaces `E_α` and finite sets of indices `I` and `J`, the
+comparisons of orientation sheaves between the regular loci `X_J^reg` and `X_I^reg` twist a sheaf
+of `k`-modules by the orientation line of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`: they apply the internal
+hom `Hom(k ⊗ o(E_(J∖I)), -)` of `ModuleCat k` to it. This file gives that functor a notation, so
+that both the slice comparisons of `SliceNormalOrientation/Basic.lean` and the comparisons of the
+two steps of the split coordinate in `SplitSliceIso.lean`, which does not import that file, can
+write it.
+
+## Notation
+
+* `𝕆[k, E] I J`, scoped in `TauCeti.ImplicitAtlasWithBoundary`: the functor
+  `Hom(k ⊗ o(E_(J∖I)), -)` on `ModuleCat k`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 4.1.1
+  (the orientation line of a real vector space) and 4.1.3 (the virtual orientation sheaf, whose
+  compatibility with the footprint maps `ψ_IJ` uses this twist).
+-/
+
+public section
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+/-- `𝕆[k, E] I J` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
+the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. It twists the pullback in
+`regLocusSliceTwistedOrientationSheaf`, the slice comparisons built on that sheaf, and the
+slice isomorphisms of the two steps of the split coordinate in `SplitSliceIso.lean`. -/
+-- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
+-- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
+-- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
+-- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
+scoped notation3:max "𝕆[" k ", " E "] " I:max J:max =>
+  CategoryTheory.ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
+    ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))
+
+end TauCeti.ImplicitAtlasWithBoundary
