@@ -241,24 +241,16 @@ theorem eventually_sourcePoint_inr_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i}
     {w'' : ℝ × ℝ} (hw'' : w'' ∉ (h.T i z).Z j) :
     ∀ᶠ ν in atTop, h.sourcePoint i z (.inr k) (q ν) ν ≠ h.treePoint i z j w'' ν := by
   have hε := (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot
-  by_cases hkj : IsAncestor (h.T i z).parent k j
-  · simp only [sourcePoint_def, treePoint_def]
-    refine h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
-      (h.tendsto_sourceRescale_of_tendsto hq fun e ↦ ?_)
-      ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w'')
-      ((h.T i z).eventually_ne_of_tendsto_norm_levelCoord hkj (hε k) hk
-        ((h.T i z).tendsto_levelCoord_levelRescale (hε j) w''))
-    rw [Sum.inr_injective e, SymplecticGeometry.Floer.BubbleLevelTree.w_root]
-  · obtain ⟨j', hj'⟩ : ∃ j', (h.T i z).parent k = some j' := by
-      refine Option.ne_none_iff_exists'.1 fun hr ↦ hkj ?_
-      rw [((h.T i z).parent_eq_none_iff k).1 hr]
-      exact (h.T i z).isAncestor_root j
-    have hwk : (h.T i z).w k ∈ (h.T i z).Z j' := (h.T i z).mapsTo_w j' hj'
-    simp only [sourcePoint_inr_of_parent_eq_some h i z hj']
-    exact h.eventually_treePoint_ne_treePoint_of_tendsto hq tendsto_const_nhds
-      (by rintro rfl e; exact hw'' (e ▸ hwk))
-      (fun c hc hcj e ↦ hkj ((h.T i z).injOn_w j' hc hj' e ▸ hcj))
-      (fun c hc _ e ↦ hw'' (e ▸ (h.T i z).mapsTo_w j hc))
+  simp only [sourcePoint_def, treePoint_def]
+  refine h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
+    (h.tendsto_sourceRescale_of_tendsto hq fun e ↦ ?_)
+    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w'')
+    ((h.T i z).eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hk (fun j' hj' ↦ ?_) hw'')
+  · rw [Sum.inr_injective e, SymplecticGeometry.Floer.BubbleLevelTree.w_root]
+  · -- Read at the parent `j'` of `k`, the rescalings at the neck above `k` are the points `q ν`.
+    refine hq.congr' (((h.T i z).eventually_ε_mul_ε'_ne_zero (hε j')).mono fun ν hν ↦ ?_)
+    simp only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hj',
+      (h.T i z).levelCoord_levelRescale hν]
 
 /-- **Points of a constant level in a neck of the tree are eventually not its tree points.** Let
 `Q` be a tree of rescaled differences along `id` of points that tend to the place
