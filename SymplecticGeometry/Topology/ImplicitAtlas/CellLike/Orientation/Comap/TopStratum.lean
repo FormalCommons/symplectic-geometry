@@ -18,9 +18,9 @@ virtual dimension `d`, `o` orientation data of `σ` over `k`, `e : S' ≃o S` an
 with `dim ∘ e = dim'` and `e ⁻¹' bdS = bdS'`, and `o.comap e hdim hbdS` the orientation data of
 `σ.comap e hdim hbdS` (`CellLike/Orientation/Comap/Basic.lean`). For a stratum `t'` with
 `dim' t' = d`, the model condition asks that `normalIso I t'` be the identification of
-`k ⊗ o_(e t')` with `k` by a generator `b` of the line (`Orientation.topLineIsoUnit`), followed by
-`regStratumIicOrientationIso`. This file shows that the condition passes from `o` at `e t'` to
-`o.comap e hdim hbdS` at `t'`:
+`k ⊗ o_(e t')` with `k` by a generator `b` of the line (`Module.Basis.baseChangeIsoSelf`),
+followed by `regStratumIicOrientationIso`. This file shows that the condition passes from `o` at
+`e t'` to `o.comap e hdim hbdS` at `t'`:
 
 * `regStratumIicOrientationIso_comap_hom`: `regStratumIicOrientationIso` of `σ.comap e hdim hbdS`
   at `I` and `t'` is that of `σ` at `I` and `e t'`, pulled back along
@@ -29,8 +29,6 @@ with `dim ∘ e = dim'` and `e ⁻¹' bdS = bdS'`, and `o.comap e hdim hbdS` the
   `comapRegStratumIicOrientationSheafIso` of the orientation sheaves of the closed strata. It is
   `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_of_comp_eq` for the two closed
   strata in `X_I^reg`.
-* `Orientation.topLineIsoUnit_comap`: the identification `topLineIsoUnit b` of the data along `e`
-  is that of `o`, since the line of `t'` is that of `e t'`.
 * `Orientation.comap_normalIso_eq_of_normalIso_eq`: if `o.normalIso I (e t')` is the model
   isomorphism for `b`, then so is `(o.comap e hdim hbdS).normalIso I t'`; and
   `Orientation.exists_comap_normalIso_eq` gives the form with one generator for every `I`.
@@ -112,13 +110,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   (e : S' ≃o S) (hdim : ∀ s', dim (e s') = dim' s') (hbdS : e ⁻¹' (bdS : Set S) = bdS')
   (o : σ.Orientation k)
 
-/-- The identification `topLineIsoUnit` of the orientation data along `e`, for a generator `b`
-of the line of `t'`, is that of `o` for `b` as a generator of the line of `e t'`. -/
-@[simp]
-theorem topLineIsoUnit_comap {t' : S'} (b : Module.Basis Unit ℤ (o.line (e t'))) :
-    (o.comap e hdim hbdS).topLineIsoUnit b = o.topLineIsoUnit (k := k) b :=
-  ((o.comap e hdim hbdS).topLineIsoUnit_def b).trans (o.topLineIsoUnit_def b).symm
-
 /-- **The model condition at a stratum of full dimension, for `comapNormalIso`.** Let `t'` be a
 stratum with `dim' t' = d`, `b` a generator of the line of `e t'` and `I` finite. If
 `o.normalIso I (e t')` is the evaluation at `1 ⊗ b ()` followed by `regStratumIicOrientationIso`
@@ -127,18 +118,16 @@ of `σ` at `I` and `e t'`, then `o.comapNormalIso e hdim hbdS I t'` is the evalu
 theorem comapNormalIso_eq_of_normalIso_eq {t' : S'} (ht : dim' t' = d)
     (b : Module.Basis Unit ℤ (o.line (e t'))) (I : Finset A)
     (h : o.normalIso I (e t') =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
         σ.regStratumIicOrientationIso I k ((hdim t').trans ht)) :
     o.comapNormalIso e hdim hbdS I t' =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
         (σ.comap e hdim hbdS).regStratumIicOrientationIso I k ht := by
   let := 𝒜.regLocusChartedSpace I
   ext : 1
-  rw [comapNormalIso_hom, h, Iso.trans_hom, Iso.app_hom, Iso.trans_hom, Iso.app_hom,
-    regStratumIicOrientationIso_comap_hom]
-  simp only [Functor.map_comp, Category.assoc]
-  rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
-  simp [NatTrans.naturality_assoc]
+  rw [comapNormalIso_hom, Iso.trans_hom, Iso.app_hom, regStratumIicOrientationIso_comap_hom,
+    Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_comp_map_of_eq_assoc _ _ _
+      (by rw [h, Iso.trans_hom, Iso.app_hom])]
 
 /-- **The model condition at a stratum of full dimension passes along a change of poset.** Let
 `t'` be a stratum with `dim' t' = d`, `b` a generator of the line of `e t'` and `I` finite. If
@@ -148,12 +137,11 @@ of `σ` at `I` and `e t'`, then `(o.comap e hdim hbdS).normalIso I t'` is the ev
 theorem comap_normalIso_eq_of_normalIso_eq {t' : S'} (ht : dim' t' = d)
     (b : Module.Basis Unit ℤ (o.line (e t'))) (I : Finset A)
     (h : o.normalIso I (e t') =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
         σ.regStratumIicOrientationIso I k ((hdim t').trans ht)) :
     (o.comap e hdim hbdS).normalIso I t' =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit ((o.comap e hdim hbdS).topLineIsoUnit b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
         (σ.comap e hdim hbdS).regStratumIicOrientationIso I k ht := by
-  rw [topLineIsoUnit_comap]
   -- The left side is stated with `(o.comap e hdim hbdS).line t'`, which is `o.line (e t')` only
   -- after unfolding `Orientation.comap`, so a rewrite with `comap_normalIso` gives an ill-typed
   -- motive; `Eq.trans` checks the two types up to that unfolding instead.
@@ -166,12 +154,12 @@ generator `b` of the line of `e t'`, for a stratum `t'` with `dim' t' = d`, make
 `(o.comap e hdim hbdS).normalIso I t'` the model isomorphism for every finite `I`. -/
 theorem exists_comap_normalIso_eq {t' : S'} (ht : dim' t' = d)
     (h : ∃ b : Module.Basis Unit ℤ (o.line (e t')), ∀ I, o.normalIso I (e t') =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
         σ.regStratumIicOrientationIso I k ((hdim t').trans ht)) :
     ∃ b : Module.Basis Unit ℤ ((o.comap e hdim hbdS).line t'), ∀ I,
       (o.comap e hdim hbdS).normalIso I t' =
         (Sheaf.sheafComposeIhomIsoOfIsoUnit
-            ((o.comap e hdim hbdS).topLineIsoUnit (k := k) b)).app _ ≪≫
+            (b.baseChangeIsoSelf k)).app _ ≪≫
           (σ.comap e hdim hbdS).regStratumIicOrientationIso I k ht :=
   h.imp fun b hb I ↦ o.comap_normalIso_eq_of_normalIso_eq e hdim hbdS ht b I (hb I)
 

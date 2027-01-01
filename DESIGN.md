@@ -4697,10 +4697,11 @@ handles [Weinstein1991].
   sense of Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap`),
   `Stabilization.lean` (the Weinstein domain $\{f_0+|z|^2\le0\}$ inside the
-  product of the completion of the fibre with $\mathbb C$, after Tau
-  Ceti's products of Liouville manifolds,
-  `TauCeti.IsLiouvilleCompletion.exists_prod` and
-  `IsLiouvilleCompletion.prod_setOf_add_le`, and the Legendrian spheres
+  product of the completion of the fibre with $\mathbb C$, as a regular
+  sublevel of a product of Weinstein structures, whose field is
+  Liouville by Tau Ceti's
+  `TauCeti.SmoothTwoForm.interior_prodVectorField_prod_of_interior_eq`,
+  and the Legendrian spheres
   $\Lambda_j'$ in its boundary obtained by the flow of $-X$ from the
   Legendrian lifts of the vanishing cycles, which are Tau Ceti's
   `IsExactLagrangianMap.isLegendrianEmbedding_contactization` carried
@@ -4718,7 +4719,7 @@ handles [Weinstein1991].
   attachment adds, whose attaching spheres are the given ones, the
   existence by gluing the standard handle of `Handle/Model.lean`, and the
   uniqueness up to deformation); and
-  `Geometry/Symplectic/Weinstein/Stein/DomainDeformation.lean` (a compact
+  `Geometry/Symplectic/Weinstein/Stein/Deformation.lean` (a compact
   Weinstein domain is deformation equivalent to the Weinstein domain of a
   Stein domain, as the route below says).
 - **Route for the last milestone.** The first step of the proof is
@@ -4749,7 +4750,7 @@ handles [Weinstein1991].
     `IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
     on its own, and that theorem keeps only the form.
   - *The missing step, new in this part.* A theorem in
-    `Geometry/Symplectic/Weinstein/Stein/DomainDeformation.lean`: every
+    `Geometry/Symplectic/Weinstein/Stein/Deformation.lean`: every
     compact Weinstein domain is deformation equivalent, in the sense of
     `Weinstein/Deformation.lean`, to the Weinstein domain
     (`Weinstein/OfSteinDomain.lean`) of a Stein domain whose function is
@@ -5286,7 +5287,7 @@ exists in full in Tau Ceti `cfcbe3fbcc2f` or its Mathlib.
 | *Lefschetz fibrations on Stein domains* (`B3DJ1`, `WBZDY@1`) | *Stein Lefschetz fibrations* (`SteinLefschetz/Existence.lean`). |
 | *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Basic.lean`, `Weinstein/Lefschetz/TotalSpace.lean`, with `Weinstein/Handle/Domain.lean`). |
 | *Vanishing cycles of a Stein Lefschetz fibration* (`YPP90`, `PKEGN@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/VanishingCycle.lean`). |
-| *Lefschetz fibrations on Weinstein domains* (`C0HHM`, `V393T@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Existence.lean`, with the deformation to a Stein domain in `Weinstein/Stein/DomainDeformation.lean`). Existing input: the Weinstein homotopy of `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`, which is Stein at its end only near the critical points, and the Stein domain, with the form of the Weinstein domain, of `SymplecticGeometry.IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`. New: the deformation of Weinstein domains from the domain to the Weinstein domain of that Stein domain. |
+| *Lefschetz fibrations on Weinstein domains* (`C0HHM`, `V393T@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Existence.lean`, with the deformation to a Stein domain in `Weinstein/Stein/Deformation.lean`). Existing input: the Weinstein homotopy of `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`, which is Stein at its end only near the critical points, and the Stein domain, with the form of the Weinstein domain, of `SymplecticGeometry.IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`. New: the deformation of Weinstein domains from the domain to the Weinstein domain of that Stein domain. |
 
 The plan quotes three facts for these items without proof: the
 approximation of holomorphic functions by ones with nondegenerate critical

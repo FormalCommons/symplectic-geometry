@@ -1365,7 +1365,7 @@ The steps, in building order:
       `circleChains.thomComparisonApp`, which this design does not
       settle. No blockers.
    c. **The chain map into the cone**,
-      `CircleMFSet/Chains/ToCircleChains.lean`. Fix a section `e` of
+      `CircleMFSet/Chains/ToCircleChains/Basic.lean`. Fix a section `e` of
       `S.equivariantFamily` $ES^1$ (step 9a; the bases of `S` are standard
       simplices, which are collared) and an ordered triangulation `τ''`
       of `S.toMFSet` (`CircleMFSet.hasCollaredCells_toMFSet`). For a
@@ -1398,7 +1398,7 @@ The steps, in building order:
       image of a generator is a cycle $(-a_v, D)$ as in step 9b. Blocked by 9a
       and 9b.
    d. **The comparison with the orbit space**,
-      `CircleMFSet/Chains/ToCircleChainsHomotopy.lean`. Let $\Psi$ send a
+      `CircleMFSet/Chains/ToCircleChains/Homotopy.lean`. Let $\Psi$ send a
       generator `g` to $(k_g)_*$ of the fundamental chain of $\Delta^n$
       (`chainsMap (pairSection e)` followed by `chainsToSingular` of step
       5 for the space $X\times ES^1$, then the projection

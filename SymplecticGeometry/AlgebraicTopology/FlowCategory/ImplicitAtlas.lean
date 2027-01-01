@@ -111,7 +111,7 @@ The local model and the orientation data are the fields of Decision 6 of
 `[0,∞)^G × ℝ^N` (`IsCornerChartedOn`), with one corner coordinate for each stratum that covers
 the stratum of the point. The orientation data are asked to be those of the model at the top stratum
 only: the line of the top stratum has a generator `b` such that, once `k ⊗ o_⊤` is identified
-with `k` by `b` (`Orientation.topLineIsoUnit`), the isomorphism `normalIso I ⊤` of the top
+with `k` by `b` (`Module.Basis.baseChangeIsoSelf`), the isomorphism `normalIso I ⊤` of the top
 stratum is the identification `regStratumIicOrientationIso` of the orientation sheaf of the closed
 top stratum with that of the regular locus.
 
@@ -241,7 +241,7 @@ every triple `t` and stratum `s` of `D` at `t`
   (`isCornerChartedOn_regLocus`);
 * orientation data `orientation t s` which, at the top stratum `s`, are those of the model: the
   line of the top stratum has a generator `b`, and once `k ⊗ o_⊤` is identified with `k` by `b`
-  (`Orientation.topLineIsoUnit`), `normalIso I ⊤` is the identification
+  (`Module.Basis.baseChangeIsoSelf`), `normalIso I ⊤` is the identification
   `regStratumIicOrientationIso` of the orientation sheaves of the closed top stratum and of the
   regular locus (`orientation_model`);
 
@@ -304,11 +304,12 @@ structure ImplicitAtlas (D : FlowCategoryDiagram.{w, w, w} Z) (k : Type w) [Comm
   /-- The orientation data of the atlas over `s`, over `k`. -/
   orientation (t : Triple D.P) (s : D.strata t) : (strat t s).Orientation k
   /-- At the top stratum the orientation data are those of the model: the line of `⊤` has a
-  generator `b` such that, with `k ⊗ o_⊤` identified with `k` by `b` (`topLineIsoUnit`),
+  generator `b` such that, with `k ⊗ o_⊤` identified with `k` by `b` (`baseChangeIsoSelf`),
   `normalIso I ⊤` is `regStratumIicOrientationIso`. -/
   orientation_model (t : Triple D.P) (s : D.strata t) :
     ∃ b : Module.Basis Unit ℤ ((orientation t s).line ⊤), ∀ I, (orientation t s).normalIso I ⊤ =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit ((orientation t s).topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit
+          (b.baseChangeIsoSelf k)).app _ ≪≫
         (strat t s).regStratumIicOrientationIso I k (atlasDim_top s)
   /-- For strata `s ≤ s'`, the regular footprints of the index sets over `s'` cover `X t ^≤ s`. -/
   iUnion_footprint_inclusion {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s') :
