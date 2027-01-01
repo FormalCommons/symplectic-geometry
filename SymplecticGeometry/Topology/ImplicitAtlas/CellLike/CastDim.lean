@@ -17,8 +17,9 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 an equality `h : d = d'`, the atlas `𝒜.castDim h` of virtual dimension `d'`
 (`SymplecticGeometry.Topology.ImplicitAtlas.CastDim`) has the same thickenings and data as `𝒜`,
 so the same strata maps `σ_I` form a cell-like stratification of it:
-`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.castDim`. Only the cell-like
-conditions on the regular loci and the local product models mention `d`.
+`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.castDim`. The fields of a cell-like
+stratification mention `d` only through the atlas, whose data `castDim` keeps by definition, so
+each field of `σ` serves as it is.
 
 The construction follows `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.transport`.
 
@@ -65,12 +66,8 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   stratum_act := σ.stratum_act
   boundary_eq_preimage := σ.boundary_eq_preimage
   stratum_footprintMap := σ.stratum_footprintMap
-  isCellLikeOn_regLocus := by
-    subst h
-    exact σ.isCellLikeOn_regLocus
-  exists_openPartialHomeomorph_stratum := by
-    subst h
-    exact σ.exists_openPartialHomeomorph_stratum
+  isCellLikeOn_regLocus := σ.isCellLikeOn_regLocus
+  exists_openPartialHomeomorph_stratum := σ.exists_openPartialHomeomorph_stratum
 
 variable (h : d = d')
 
@@ -110,6 +107,12 @@ theorem castDimIso_toIso : (σ.castDimIso h).toIso = ImplicitAtlas.Core.Iso.refl
 @[simp]
 theorem castDimIso_orderIso : (σ.castDimIso h).orderIso = OrderIso.refl S :=
   Iso.ofToIso_orderIso ..
+
+/-- Along `rfl`, the isomorphism `σ.castDim rfl ≅ σ` is the identity of `σ`. -/
+@[simp]
+theorem castDimIso_rfl : σ.castDimIso rfl = Iso.refl σ :=
+  Iso.ext (by rw [castDimIso_toIso, Iso.refl_toIso])
+    (by rw [castDimIso_orderIso, Iso.refl_orderIso])
 
 /-- The regular locus `X_I^reg` of `𝒜.castDim h` has corner charts for the strata of
 `σ.castDim h`, in its dimension, exactly when that of `𝒜` has them for the strata of `σ`. -/
