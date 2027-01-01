@@ -23,7 +23,8 @@ and `A₂`, and `f₁ : A₁' ↪ A₁`, `f₂ : A₂' ↪ A₂` embeddings whos
 `TauCeti.ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ` for atlases with
 boundary), and the relabelling of the product along `f₁.sumMap f₂` is isomorphic to the product
 of the relabellings (`TauCeti.ImplicitAtlas.Core.relabelProdIso`) [Pardon2016, Definition 6.3.1
-and §5.2].
+and §5.2]. For atlases with boundary, the core of the relabelled product is the relabelled product
+of the cores (`TauCeti.ImplicitAtlasWithBoundary.toCore_relabel_prod`).
 
 At `I ⊆ A₁' ⊕ A₂'` the thickenings of the two sides are
 `X₁_((I.map (f₁.sumMap f₂)).toLeft) × X₂_((I.map (f₁.sumMap f₂)).toRight)` and
@@ -233,5 +234,17 @@ theorem iUnion_footprint_map_sumMap_eq_univ
     ⋃ I : Finset (A₁' ⊕ A₂'), (𝒜₁.prod 𝒜₂).footprint (I.map (f₁.sumMap f₂)) = univ := by
   rw [toCore_prod]
   exact ImplicitAtlas.Core.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂
+
+/-- The core of the relabelling of `𝒜₁.prod 𝒜₂` along `f₁.sumMap f₂` is the relabelling of the
+product of the cores. -/
+theorem toCore_relabel_prod [DecidableEq A₁'] [DecidableEq A₂']
+    (𝒜₁ : ImplicitAtlasWithBoundary Γ₁ E₁ ρ₁ T₁ act₁ X₁ bd₁ d₁)
+    (𝒜₂ : ImplicitAtlasWithBoundary Γ₂ E₂ ρ₂ T₂ act₂ X₂ bd₂ d₂)
+    (h : ⋃ I : Finset (A₁' ⊕ A₂'), (𝒜₁.prod 𝒜₂).footprint (I.map (f₁.sumMap f₂)) = univ)
+    (h' : ⋃ I : Finset (A₁' ⊕ A₂'),
+      (𝒜₁.toCore.prod 𝒜₂.toCore).footprint (I.map (f₁.sumMap f₂)) = univ) :
+    ((𝒜₁.prod 𝒜₂).relabel (f₁.sumMap f₂) h).toCore =
+      (𝒜₁.toCore.prod 𝒜₂.toCore).relabel (f₁.sumMap f₂) h' := by
+  simp only [toCore_relabel, toCore_prod]
 
 end TauCeti.ImplicitAtlasWithBoundary
