@@ -10,6 +10,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -55,6 +57,10 @@ coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `�
   the neck coordinates; in particular `Complex.continuous_neckExp`.
 * `Complex.norm_neckExp`, `Complex.tendsto_neckExp_atTop_prod_top`: the neck coordinates have
   norm `|ρ₀| e^{-s}` and tend to `0` as `s → +∞`, uniformly in `t`.
+* `Complex.injOn_neckExp`, `Complex.neckExp_image_Ici_prod_Ico`: they are injective on
+  `ℝ × [0, 1)`, and map `[0, ∞) × [0, 1)` onto the punctured closed disc of radius `ρ₀ > 0`.
+* `Complex.neckExp_mem_closedBall`: they send the half-plane `s ≥ 0` into the closed disc.
+* `Complex.fderiv_comp_neckExp_apply`: the chain rule along the neck coordinates.
 * `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
   from `0`, and away from `0` and `∞`.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
@@ -254,6 +260,85 @@ theorem tendsto_neckExp_atTop_prod_top (ρ₀ : ℝ) :
   refine tendsto_zero_iff_norm_tendsto_zero.2 ?_
   simp_rw [norm_neckExp]
   simpa using (Real.tendsto_exp_neg_atTop_nhds_zero.comp tendsto_fst).const_mul |ρ₀|
+
+section NeckDisc
+
+open Metric Set
+
+/-- On the half-plane `s ≥ 0`, the neck coordinates stay in the closed disc of radius `ρ₀ ≥ 0`. -/
+theorem neckExp_mem_closedBall {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) {q : ℝ × ℝ} (hq : 0 ≤ q.1) :
+    neckExp ρ₀ q ∈ closedBall 0 ρ₀ := by
+  rw [mem_closedBall_zero_iff, norm_neckExp, abs_of_nonneg hρ₀]
+  exact mul_le_of_le_one_right hρ₀ (exp_le_one_iff.2 (neg_nonpos.2 hq))
+
+/-- The chain rule along the neck coordinates: the derivative of `u ∘ neckExp ρ₀` at `q` on `v`
+is the derivative of `u` at `z = neckExp ρ₀ q` on `-z (v₁ + 2π i v₂)`. -/
+theorem fderiv_comp_neckExp_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {u : ℂ → F} {ρ₀ : ℝ} {q : ℝ × ℝ} (hu : DifferentiableAt ℝ u (neckExp ρ₀ q)) (v : ℝ × ℝ) :
+    fderiv ℝ (u ∘ neckExp ρ₀) q v =
+      fderiv ℝ u (neckExp ρ₀ q) (-neckExp ρ₀ q * (v.1 + 2 * π * v.2 * I)) := by
+  rw [(hu.hasFDerivAt.comp q (hasFDerivAt_neckExp ρ₀ q)).fderiv]
+  rw [ContinuousLinearMap.comp_apply]
+  congr 1
+  simp
+  ring
+
+/-- The neck coordinates are injective on `ℝ × [0, 1)` when `ρ₀ ≠ 0`. -/
+theorem injOn_neckExp {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) : InjOn (neckExp ρ₀) (univ ×ˢ Ico 0 1) := by
+  rintro ⟨s, t⟩ ⟨-, ht₀, ht₁⟩ ⟨s', t'⟩ ⟨-, ht₀', ht₁'⟩ h
+  simp only [neckExp_mk] at h
+  obtain ⟨n, hn⟩ := exp_eq_exp_iff_exists_int.1 (mul_left_cancel₀ (ofReal_ne_zero.2 hρ₀) h)
+  have hre := congrArg re hn
+  have him := congrArg im hn
+  simp at hre him
+  have hnt : (n : ℝ) = t' - t := by
+    have := pi_pos
+    nlinarith
+  have h1 : (n : ℝ) < 1 := by linarith
+  have h2 : (-1 : ℝ) < n := by linarith
+  have hn0 : n = 0 := by
+    have : n < 1 := by exact_mod_cast h1
+    have : -1 < n := by exact_mod_cast h2
+    omega
+  rw [hn0, Int.cast_zero] at hnt
+  rw [Prod.mk.injEq]
+  exact ⟨by linarith, by linarith⟩
+
+/-- For `ρ₀ > 0`, the neck coordinates map the half-strip `[0, ∞) × [0, 1)` onto the punctured
+closed disc of radius `ρ₀` about `0`. -/
+theorem neckExp_image_Ici_prod_Ico {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) :
+    neckExp ρ₀ '' (Ici 0 ×ˢ Ico 0 1) = closedBall 0 ρ₀ \ {0} := by
+  ext w
+  constructor
+  · rintro ⟨q, ⟨hs, -⟩, rfl⟩
+    refine ⟨?_, ?_⟩
+    · exact neckExp_mem_closedBall hρ₀.le hs
+    · rw [mem_singleton_iff, ← norm_eq_zero, norm_neckExp]
+      positivity
+  · rintro ⟨hw, hw0⟩
+    rw [mem_closedBall_zero_iff] at hw
+    have hw0 : w ≠ 0 := hw0
+    set c := log (w / ρ₀)
+    set t₀ := -c.im / (2 * π)
+    refine ⟨(-c.re, Int.fract t₀), ⟨?_, Int.fract_nonneg _, Int.fract_lt_one _⟩, ?_⟩
+    · rw [mem_Ici, neg_nonneg, log_re]
+      refine Real.log_nonpos (norm_nonneg _) ?_
+      rw [norm_div, norm_real, Real.norm_of_nonneg hρ₀.le]
+      exact div_le_one_of_le₀ hw hρ₀.le
+    · rw [neckExp_mk]
+      have hexp : exp c = w / ρ₀ := exp_log (div_ne_zero hw0 (ofReal_ne_zero.2 hρ₀.ne'))
+      have : exp (-((-c.re : ℝ) + 2 * π * (Int.fract t₀ : ℝ) * I)) = exp c := by
+        rw [exp_eq_exp_iff_exists_int]
+        refine ⟨⌊t₀⌋, ?_⟩
+        rw [← Int.self_sub_floor t₀]
+        apply Complex.ext <;> simp [-Int.self_sub_floor]
+        simp only [t₀]
+        field_simp
+        ring
+      rw [this, hexp]
+      field_simp
+
+end NeckDisc
 
 @[simp]
 theorem cylinderExp_cylinderCoord {z : ℂ} (hz : z ≠ 0) : cylinderExp (cylinderCoord z) = z := by
