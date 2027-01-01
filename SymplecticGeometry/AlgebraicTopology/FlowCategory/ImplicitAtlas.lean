@@ -1104,7 +1104,7 @@ lemma iUnion_footprint_atlas_congr (hg : ∀ a, g' a ≍ g a)
 
 open Classical in
 /-- For equal strata `u' = u`, the cell-like stratified atlas of `𝒜` over `u'`, moved to
-`X t ^≤ u` and relabelled along `g'`, is isomorphic to that over `u` relabelled along an
+`X T ^≤ u` and relabelled along `g'`, is isomorphic to that over `u` relabelled along an
 embedding `g` that agrees with `g'`. The two strata are equal only propositionally, so the index
 sets of the two atlases are different types; the isomorphism compares them after the
 relabellings. -/
