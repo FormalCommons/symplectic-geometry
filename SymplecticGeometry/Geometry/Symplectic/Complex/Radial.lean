@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Kahler
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
-import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -42,13 +41,9 @@ blowup constructions read the forms they build off `Z` in these terms.
 * `SymplecticGeometry.radialPotentialForm_apply`: at `z`, with `s = |z|²`,
   `ω_g(v, w) = g'(s) ω₀(v, w) + g''(s) (⟨z, v⟩ ω₀(z, w) - ⟨z, w⟩ ω₀(z, v))`, the second term
   being the value of `(i/2) ∂s ∧ ∂bar s`. It is read off from the Levi form, since `ddbarForm` is
-  twice its imaginary part: Tau Ceti's chain rule `TauCeti.leviForm_scalar_comp_apply` (of which
-  `TauCeti.manifoldLeviForm_scalar_comp_apply` is the manifold form) gives the Levi form of
-  `g ∘ s`, from that of `s`, the Hermitian product `star v ⬝ᵥ w`
-  (`TauCeti.leviForm_norm_sq_complexToRealEuclidean`, by `TauCeti.leviForm_norm_sq_comp_apply`),
-  and from `∂s = star z ⬝ᵥ ·`
-  (`TauCeti.extendRCLike_fderiv_norm_sq_complexToRealEuclidean`). Both are in
-  `SymplecticGeometry/Analysis/Complex/QuadraticLeviForm.lean`.
+  twice its imaginary part, and the Levi form of the radial function `g ∘ s` is
+  `TauCeti.leviForm_comp_norm_sq_complexToRealEuclidean`
+  (`SymplecticGeometry/Analysis/Complex/QuadraticLeviForm.lean`).
 * `SymplecticGeometry.radialPotentialForm_apply_I_smul`: on `(v, i v)` the form is
   `g'(s) |v|² + g''(s) |star z ⬝ᵥ v|²`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_radialPotential`: if `g' > 0` and
@@ -163,8 +158,6 @@ theorem radialPotentialForm_apply (g : ℝ → ℝ) (hg : ContDiffOn ℝ ∞ g (
             (star (z : ι → ℂ) ⬝ᵥ w).re *
               stdComplexPiSymplecticForm ι z v) := by
   set s : (ι → ℂ) → ℝ := fun y ↦ ‖complexToRealEuclidean ι y‖ ^ 2
-  have hs : ContDiffAt ℝ 2 s (z : ι → ℂ) :=
-    contDiff_norm_sq_complexToRealEuclidean.contDiffAt
   have hgs : ContDiffAt ℝ 2 g (s z) :=
     (hg.contDiffAt (Ioi_mem_nhds (norm_sq_complexToRealEuclidean_pos z))).of_le (by simp)
   have hu : ContMDiffAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ) 2 (g ∘ s) (z : ι → ℂ) :=
@@ -183,12 +176,9 @@ theorem radialPotentialForm_apply (g : ℝ → ℝ) (hg : ContDiffOn ℝ ∞ g (
   rw [ddbarForm_apply_of_contMDiffAt (hu.comp z (contMDiff_subtypeVal z)),
     manifoldLeviForm_comp_apply hu hval, mfderiv_subtype_val_apply (I := 𝓘(ℂ, ι → ℂ)) z v,
     mfderiv_subtype_val_apply (I := 𝓘(ℂ, ι → ℂ)) z w, manifoldLeviForm_eq_leviForm,
-    leviForm_scalar_comp_apply hgs hs,
-    leviForm_norm_sq_complexToRealEuclidean, extendRCLike_fderiv_norm_sq_complexToRealEuclidean,
-    extendRCLike_fderiv_norm_sq_complexToRealEuclidean]
-  beta_reduce
-  simp only [stdComplexPiSymplecticForm_apply_eq_im, s, norm_sq_complexToRealEuclidean,
-    iteratedDeriv_two, map_mul, Complex.conj_ofNat, smul_eq_mul]
+    Function.comp_def g s, leviForm_comp_norm_sq_complexToRealEuclidean _ hgs]
+  simp only [stdComplexPiSymplecticForm_apply_eq_im, norm_sq_complexToRealEuclidean,
+    smul_eq_mul]
   norm_num
   ring
 
