@@ -52,8 +52,8 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
   pulls `(κ t)⁻¹ • ωt t` back to `ω`.
 * `IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`: for a Weinstein
   structure `(ω, X, f)` all of whose critical points lie below a level `c`, a Stein structure on
-  all of `M` with the form `ω` itself, whose field is `X` above a level `c₁ < c` and whose
-  critical points lie below `c₁`, finitely many if `f` has finitely many; it also returns the
+  all of `M` with the form `ω` itself, whose field is `X` above a level `c₀ < c` and whose
+  critical points lie in `{f ≤ c₀}`, finitely many if `f` has finitely many; it also returns the
   homotopy, the Stein structure at its end and Moser's diffeotopy from which it is built.
 
 The proof of `SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn` is an
@@ -123,8 +123,8 @@ Pulling the structure back along `ψ`
 field is `X` wherever `ψ` is the identity nearby
 (`VectorField.mpullback_apply_eq_self_of_eventuallyEq_id`), and its critical points are the
 preimages under `ψ` of those of `ft 1` (`IsLocalDiffeomorph.criticalPoints_comp`), which lie
-in `{f ≤ c₀}` since `ψ` fixes every point above `c₀`. The final level `c₁` is taken strictly
-between `c₀` and `c`, as `ψ` is only known to be the identity on the open set `{f > c₀}`.
+in `{f ≤ c₀}` since `ψ` fixes every point above `c₀`. So both are stated at the level `c₀`:
+the field on the open set `{f > c₀}`, the critical points in its complement.
 
 ## References
 
@@ -556,14 +556,14 @@ variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(
 
 /-- **A Stein structure on all of `M` with the form fixed.** Let `(ω, X, f)` be a Weinstein
 structure on a Hausdorff manifold all of whose critical points lie in `{f < c}`. Then there are an
-almost complex structure `J`, a vector field `X'`, a function `φ` and a level `c₁ < c` such that
+almost complex structure `J`, a vector field `X'`, a function `φ` and a level `c₀ < c` such that
 `(J, ω, X', φ)` is a Stein structure on all of `M`, `(ω, X', φ)` is a Weinstein structure,
-`X' = X` on `{f ≥ c₁}`, every critical point of `φ` lies in `{f < c₁}`, and `φ` has finitely many
+`X' = X` on `{f > c₀}`, every critical point of `φ` lies in `{f ≤ c₀}`, and `φ` has finitely many
 critical points if `f` does.
 
 The statement also returns how these are built, for later use:
 * a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` from `(ω, X, f)`, a smooth positive
-  `κ : [0, 1] → ℝ` with `κ 0 = 1` and a level `c₀ < c₁` such that on `{f ≥ c₀}` the form at time
+  `κ : [0, 1] → ℝ` with `κ 0 = 1` such that on `{f ≥ c₀}` the form at time
   `t` is `κ t • ω` and the field and the function are `X` and `f`, and every critical point of
   every `ft t` is one of `f`;
 * an almost complex structure `J₁` and a function `g` such that `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` is
@@ -579,12 +579,12 @@ theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
       (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
       (κ : unitInterval → ℝ) (c₀ : ℝ) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (g : M → ℝ)
       (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
-      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ) (c₁ : ℝ),
-      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₁ < c ∧
-      (∀ x, c₁ ≤ f x → X' x = X x) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁ ∧
+      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ),
+      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₀ < c ∧
+      (∀ x, c₀ < f x → X' x = X x) ∧
+      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iic c₀ ∧
       ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite) ∧
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₀ < c₁ ∧
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
       ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
       (∀ t x, c₀ ≤ f x →
         (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
@@ -626,13 +626,10 @@ theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
     have hl := hcritl hx
     rw [mem_preimage, id_eq, (habove 1 x h.le).2.2] at hl
     exact (hlc₀.trans h).not_gt (mem_Iio.1 hl)
-  refine ⟨ωt, Xt, ft, κ, c₀, J₁, g, Φ, _, _, _, (c₀ + c) / 2, hSψ, hWψ, by linarith,
-    fun x hx ↦ ?_, fun x hx ↦ ?_, fun hfin ↦ ?_, hH, hω0, hX0, hf0, by linarith, hκ, hκ0, hκpos,
-    habove, hcrit, hgS, hgW, hgcrit, hΦfix, hΦ, rfl, rfl⟩
-  · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hfix x (by linarith)),
-      (habove 1 x (by linarith)).2.1]
-  · have := mem_Iic.1 (hcritc₀ hx)
-    exact mem_Iio.2 (by linarith)
+  refine ⟨ωt, Xt, ft, κ, c₀, J₁, g, Φ, _, _, _, hSψ, hWψ, hc₀c, fun x hx ↦ ?_, hcritc₀,
+    fun hfin ↦ ?_, hH, hω0, hX0, hf0, hκ, hκ0, hκpos, habove, hcrit, hgS, hgW, hgcrit, hΦfix, hΦ,
+    rfl, rfl⟩
+  · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hfix x hx), (habove 1 x hx.le).2.1]
   · rw [hcritψ]
     exact (hfin.subset (hcrit 1)).preimage ψ.injective.injOn
 
