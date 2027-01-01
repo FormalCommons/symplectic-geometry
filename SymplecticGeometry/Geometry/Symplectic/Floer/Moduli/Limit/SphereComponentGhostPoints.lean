@@ -643,7 +643,6 @@ theorem eventually_ghostLevelPoint_some_ne {d : Fin S.k} {c₀ : (S.S d).ι}
   S.eventually_ghostLevelPoint_some_ne_of_surjective q
     (hRd.eventually_surjective (S.isBubbleLevelTreeOf d) c₀) hQ hx hx' hw hw' hne
 
-
 /-! ### The points of the ghost levels are eventually not those of the trees -/
 
 /-- **Points of ghost levels and points of components with distinct limits are eventually
