@@ -26,7 +26,9 @@ limit cylinder (`BubblingPointRootComponents.lean`). For a tree of levels `S` it
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels`), with points of the plane placed in it by
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` (`BubbleTreeLevel/Basic.lean`), the
 points in the neck above the root are set apart and the others sorted, read by the level
-coordinates of `S` with the centres `S.s'`.
+coordinates of `S` with the centres `S.s'`; the readings of a point of a neck at the level above
+that neck tend to `∞` in norm, the property that `BubbleLevelTree.IsLevelOrNeck` lets a neck
+carry.
 
 ## Proof
 
@@ -70,12 +72,15 @@ variable {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀}
 read the points of the Riemann sphere at the level `l` of `T`, and `p` be the centres of the
 levels. Along `φ`, the points `y n` with the value `v` either lie on a level `l`, their readings
 at `l` tending to a point `q` that is the bubbling point of no child of `l`, with `v` the value of
-`U l` at `q`; or lie in the neck above a level `m` with parent `l`, their readings at `l` tending
-to `T.w m` and eventually differing from the centres `p m`, which tend to `T.w m` too, with `v`
-the value of `U m` at `∞`. -/
+`U l` at `q`; or lie in the neck above a level `m` with parent `l` and with the property `Q`,
+their readings at `l` tending to `T.w m` and eventually differing from the centres `p m`, which
+tend to `T.w m` too, with `v` the value of `U m` at `∞`. The property `Q` records what else is
+known of the level of the neck, such as the divergence of the readings there
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit`); it is
+`fun _ ↦ True` when nothing else is. -/
 inductive IsLevelOrNeck {X : Type*} (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X)
     (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) (y : ℕ → OnePoint ℂ) (v : X)
-    (φ : ℕ → ℕ) : Prop
+    (φ : ℕ → ℕ) (Q : T.ι → Prop) : Prop
   /-- The points lie on the level `l`, at the limit `q` of their readings. -/
   | level (l : T.ι) (q : ℝ × ℝ) (tendsto : Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 q))
       (w_ne : ∀ c, T.parent c = Option.some l → T.w c ≠ q) (eq : v = U l (equivRealProdCLM.symm q))
@@ -84,43 +89,45 @@ inductive IsLevelOrNeck {X : Type*} (T : BubbleLevelTree w₀) (U : T.ι → One
       (tendsto : Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 (T.w m)))
       (eventually_ne : ∀ᶠ n in atTop, R l (φ n) (y (φ n)) ≠ p m (φ n))
       (tendsto_centre : Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m))) (eq : v = U m ∞)
+      (prop : Q m)
 
 /-- Level or neck data, written out as a disjunction. -/
 theorem isLevelOrNeck_iff {X : Type*} {U : T.ι → OnePoint ℂ → X}
     {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ} {y : ℕ → OnePoint ℂ} {v : X}
-    {φ : ℕ → ℕ} :
-    T.IsLevelOrNeck U R p y v φ ↔
+    {φ : ℕ → ℕ} {Q : T.ι → Prop} :
+    T.IsLevelOrNeck U R p y v φ Q ↔
       (∃ l q, Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 q) ∧
         (∀ c, T.parent c = Option.some l → T.w c ≠ q) ∧ v = U l (equivRealProdCLM.symm q)) ∨
       ∃ m l, T.parent m = Option.some l ∧ Tendsto (fun n ↦ R l (φ n) (y (φ n))) atTop (𝓝 (T.w m)) ∧
         (∀ᶠ n in atTop, R l (φ n) (y (φ n)) ≠ p m (φ n)) ∧
-        Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v = U m ∞ := by
+        Tendsto (fun n ↦ p m (φ n)) atTop (𝓝 (T.w m)) ∧ v = U m ∞ ∧ Q m := by
   constructor
-  · rintro (⟨l, q, h₁, h₂, h₃⟩ | ⟨m, l, h₁, h₂, h₃, h₄, h₅⟩)
-    exacts [.inl ⟨l, q, h₁, h₂, h₃⟩, .inr ⟨m, l, h₁, h₂, h₃, h₄, h₅⟩]
-  · rintro (⟨l, q, h₁, h₂, h₃⟩ | ⟨m, l, h₁, h₂, h₃, h₄, h₅⟩)
-    exacts [.level l q h₁ h₂ h₃, .neck m l h₁ h₂ h₃ h₄ h₅]
+  · rintro (⟨l, q, h₁, h₂, h₃⟩ | ⟨m, l, h₁, h₂, h₃, h₄, h₅, h₆⟩)
+    exacts [.inl ⟨l, q, h₁, h₂, h₃⟩, .inr ⟨m, l, h₁, h₂, h₃, h₄, h₅, h₆⟩]
+  · rintro (⟨l, q, h₁, h₂, h₃⟩ | ⟨m, l, h₁, h₂, h₃, h₄, h₅, h₆⟩)
+    exacts [.level l q h₁ h₂ h₃, .neck m l h₁ h₂ h₃ h₄ h₅ h₆]
 
 /-- **Sorting points by their level or neck data.** Let `R` be readings of points at the levels
 of `T`, eventually injective on the finite points, `p` centres of the levels, and `y k`, for `k`
 in a finite type, points of the Riemann sphere, eventually pairwise distinct. Assume that along
 `φ`, which tends to `∞`, each `y k` tends to `∞`, or is eventually finite and has level or neck
-data with the value `v k` (`IsLevelOrNeck`).
+data with the value `v k`, the level of its neck, if it has one, having the property `Q k`
+(`IsLevelOrNeck`).
 
 Then there is a number `N` such that along `ν ↦ φ (ν + N)` the points split into three disjoint
 parts (`IsLevelsAndNecks`): those outside `s` and `t`, tending to `∞`; those of `s`, on levels,
 distinct points on one level having distinct readings at every step; and those of `t`, in necks,
 the centre of a level and the readings of the points in its neck being pairwise distinct at every
-step. -/
+step; and each `a` of `t` lies in the neck above a level `n a` with the property `Q a`. -/
 theorem exists_isLevelsAndNecks_of_isLevelOrNeck {X : Type*} {U : T.ι → OnePoint ℂ → X}
     {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ}
     (hRinj : ∀ᶠ n in atTop, ∀ l, InjOn (R l n) {y | y ≠ ∞}) {κ : Type*} [Finite κ]
     {y : κ → ℕ → OnePoint ℂ} {v : κ → X} (hy : ∀ᶠ ν in atTop, Injective (y · ν)) {φ : ℕ → ℕ}
-    (hφ : Tendsto φ atTop atTop)
+    (hφ : Tendsto φ atTop atTop) {Q : κ → T.ι → Prop}
     (hk : ∀ k, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞) ∨
-      ((∀ᶠ n in atTop, y k (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U R p (y k) (v k) φ)) :
+      ((∀ᶠ n in atTop, y k (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U R p (y k) (v k) φ (Q k))) :
     ∃ (N : ℕ) (s t : Set κ) (l : s → T.ι) (q : s → ℝ × ℝ) (n m : t → T.ι),
-      T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t l q n m := by
+      T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t l q n m ∧ ∀ a : t, Q a (n a) := by
   classical
   -- Sort the points: those tending to `∞`, those on a level, and those in a neck.
   let Inf (k : κ) : Prop := Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞)
@@ -149,8 +156,9 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeck {X : Type*} {U : T.ι → OnePo
   refine ⟨N, s, t, l, q, n, m, ⟨disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_,
     ⟨fun ν b b' hl heq ↦ ?_, fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1,
       fun b ↦ (hlq b).2.2⟩,
-    fun a ↦ (hnm a).1, fun a ↦ (hnm a).2.2.2.2, ⟨fun j ν ↦ ?_,
-      fun a ↦ (hnm a).2.2.2.1.comp hshift, fun a ↦ (hnm a).2.1.comp hshift⟩⟩⟩
+    fun a ↦ (hnm a).1, fun a ↦ (hnm a).2.2.2.2.1, ⟨fun j ν ↦ ?_,
+      fun a ↦ (hnm a).2.2.2.1.comp hshift, fun a ↦ (hnm a).2.1.comp hshift⟩⟩,
+    fun a ↦ (hnm a).2.2.2.2.2⟩
   · have hk' : Inf k := by_contra fun hk' ↦
       if hL : Lev k then hks ⟨hk', hL⟩ else hkt ⟨hk', hL⟩
     exact hk'.comp hshift
@@ -193,7 +201,9 @@ Then there is a number `N` such that along `ν ↦ φ (ν + N)`:
   tend to `∞`, and their values are the value of `U S.root` at `∞`;
 * the others split into a set `s` and a set `t` with the data `BubbleLevelTree.IsLevelsAndNecks`
   of `S`, for the points `Y l` seen as finite points of the Riemann sphere, their readings
-  `S.levelCoord` at the levels of `S`, and the centres `S.s'` of the levels. -/
+  `S.levelCoord` at the levels of `S`, and the centres `S.s'` of the levels;
+* the readings of each point `a` of `t` at the level `nt a` above whose neck it falls tend to
+  `∞`. -/
 theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
     (S : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) {U : S.ι → OnePoint ℂ → M}
     (hε : ∀ i, ∀ᶠ n in atTop, S.ε i n ≠ 0) {κ : Type*} [Finite κ] {Y : κ → ℕ → ℝ × ℝ}
@@ -210,7 +220,9 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
           (fun i ν y ↦ S.levelCoord i ν (equivRealProdCLM (affineChart y))) S.s'
           (fun (k : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (Y k ν) : OnePoint ℂ))
           (fun k : {l // l ∉ r} ↦ v k)
-          (fun ν ↦ φ (ν + N)) s t j q nt mt := by
+          (fun ν ↦ φ (ν + N)) s t j q nt mt ∧
+        ∀ a : t, Tendsto (fun ν ↦ ‖S.levelCoord (nt a) (φ (ν + N)) (Y a (φ (ν + N)))‖) atTop
+          atTop := by
   classical
   -- The points in the neck above the root.
   set r : Set κ := {l | Tendsto (fun n ↦ ‖S.levelCoord S.root (φ n) (Y l (φ n))‖) atTop atTop ∧
@@ -227,24 +239,28 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
       Injective fun l : {l // l ∉ r} ↦ (equivRealProdCLM.symm (Y l n) : OnePoint ℂ) :=
     hY.mono fun _ hn _ _ h ↦
       Subtype.ext (hn (equivRealProdCLM.symm.injective (coe_injective h)))
-  -- Each point outside `r` is on a level or in the neck above a level with a parent.
+  -- Each point outside `r` is on a level or in the neck above a level with a parent, at which
+  -- its readings tend to `∞`.
   have hk (l : {l // l ∉ r}) :
       Tendsto (fun n ↦ (equivRealProdCLM.symm (Y l (φ n)) : OnePoint ℂ)) atTop (𝓝 ∞) ∨
       ((∀ᶠ n in atTop, (equivRealProdCLM.symm (Y l (φ n)) : OnePoint ℂ) ≠ ∞) ∧
-        S.IsLevelOrNeck U R S.s' (fun n ↦ equivRealProdCLM.symm (Y l n)) (v l) φ) := by
+        S.IsLevelOrNeck U R S.s' (fun n ↦ equivRealProdCLM.symm (Y l n)) (v l) φ
+          fun j ↦ Tendsto (fun n ↦ ‖S.levelCoord j (φ n) (Y l (φ n))‖) atTop atTop) := by
     refine .inr ⟨.of_forall fun _ ↦ coe_ne_infty _, ?_⟩
     -- With `f = id`, every child of a level of `S` is a child of that level.
     rcases (h l).exists_level_or_neck hφ (.refl S.toBubbleLevelTree) with
-      ⟨i, q, hi, hq, hv⟩ | ⟨hroot, hv, -⟩ | ⟨i, j, hij, -, -, hi, hj, hne, hv⟩
+      ⟨i, q, hi, hq, hv⟩ | ⟨hroot, hv, -⟩ | ⟨i, j, hij, -, -, hi, hj, hne, hdiv, hv⟩
     · exact .level i q (by simpa only [hR] using hi) hq hv
     · exact (l.property ⟨hroot, hv⟩).elim
     · exact .neck j i hij (by simpa only [hR] using hi) (by simpa only [hR] using hne) hj hv
-  obtain ⟨N, s, t, l', q, n, m, hD⟩ :=
+        hdiv
+  obtain ⟨N, s, t, l', q, n, m, hD, hdiv⟩ :=
     SymplecticGeometry.Floer.BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck
       (T := S.toBubbleLevelTree) (U := U) (p := S.s') (v := fun l : {l // l ∉ r} ↦ v l)
       hRinj hy hφ hk
   have hshift := tendsto_add_atTop_nat N
-  refine ⟨N, r, fun l hl ↦ ⟨hl.1.comp hshift, hl.2⟩, s, t, l', q, n, m, fun l ↦ ?_, hD⟩
+  refine ⟨N, r, fun l hl ↦ ⟨hl.1.comp hshift, hl.2⟩, s, t, l', q, n, m, fun l ↦ ?_, hD,
+    fun a ↦ (hdiv a).comp hshift⟩
   -- No point tends to `∞`, since every point converges in the plane.
   by_contra hst
   rw [not_or] at hst
