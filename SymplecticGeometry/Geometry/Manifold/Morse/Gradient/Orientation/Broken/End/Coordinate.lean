@@ -8,10 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End.Sign
 public import TauCeti.Analysis.SpecialFunctions.Exp.Negative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Coordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.TangentCone.Curve
 
 /-!
 # The signed factor `e^{-T}` at an end of a one-dimensional space of broken trajectories
@@ -66,10 +65,10 @@ place of Tau Ceti's leaving coordinate in a Morse chart.
 The order follows Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.eventually_eventually_mul_lt_iff_and_of_mvfderiv_pos`
 (`Morse/Boundary/Broken/LeavingCoordinate.lean`), with the time `t` in place of the leaving
-coordinate: a slice chart of `S` at `yₙ`
-(`IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank`) and
-`TauCeti.IsSliceChart.eventually_mul_lt_iff_and_of_mvfderiv_pos` compare `εᵤ εᵥ · t` with `G yₙ`
-along a positive vector of the tangent line.
+coordinate: `IsMorseSmaleGradient.eventually_mul_lt_iff_and_of_mvfderiv_pos`
+(`Orientation/Coordinates.lean`) compares `εᵤ εᵥ · t` with `G yₙ` along a positive vector of the
+tangent line of `S` at `yₙ`
+(`IsMorseSmaleGradient.exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation`).
 
 ## References
 
@@ -358,19 +357,10 @@ theorem eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto
     ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a = y at hyn hpos hfa ⊢
   subst hfa
   set ε : ℝ := ((εu * εv : ℝˣ) : ℝ)
-  -- A slice chart of the level slice at `y`, and a positive vector `b₀ 0` of its tangent line.
-  obtain ⟨q', hq', hyq', L, hs, hL⟩ :=
-    h.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank hf hp hq hk₁ ⟨hyn, rfl⟩
-  have hcard : Fintype.card (Fin 1) = Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-        f ⁻¹' {f y}) y)) := by
-    rw [Fintype.card_fin, h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp
-      hq hk₁ ⟨hyn, rfl⟩]
-  set b₀ := (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1) (by omega)
-    ⟨hyn, rfl⟩).someBasis hcard
-  have hb₀ : b₀.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1)
-      (by omega) ⟨hyn, rfl⟩ :=
-    Orientation.someBasis_orientation _ _
+  -- A positive vector `b₀ 0` of the tangent line of the level slice at `y`.
+  obtain ⟨b₀, hb₀⟩ :=
+    h.exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation hp hq op oq hk₁
+      ⟨hyn, rfl⟩
   -- The derivative of `ε t` along `b₀ 0` is positive.
   have hD : 0 < mvfderiv 𝓘(ℝ, E) (ε • Flow.levelCrossingTime (negGradientFlow g hf) f b) y
       (b₀ 0).val := by
@@ -380,8 +370,8 @@ theorem eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto
       rw [mvfderiv_const_smul_field, smul_apply, smul_eq_mul]
     exact (hpos b₀ hb₀).trans_eq (hsmul _).symm
   obtain ⟨hGd, hGpos⟩ := hG y ⟨hyn, rfl⟩
-  have key := hs.eventually_mul_lt_iff_and_of_mvfderiv_pos (n := ∞) (by simp) hq' hL hyq'
-    ⟨hyn, rfl⟩ (mdifferentiableAt_of_mvfderiv_apply_ne_zero hD.ne') hGd (b₀ 0).property
+  have key := h.eventually_mul_lt_iff_and_of_mvfderiv_pos hp hq hk₁ ⟨hyn, rfl⟩
+    (mdifferentiableAt_of_mvfderiv_apply_ne_zero hD.ne') hGd (b₀ 0).property
     (Or.inl rfl) (by simpa using hD) (hGpos b₀ hb₀)
     (κ := ε • Flow.levelCrossingTime (negGradientFlow g hf) f b)
     (.of_forall fun _ ↦ ⟨Iff.rfl, Iff.rfl⟩)
