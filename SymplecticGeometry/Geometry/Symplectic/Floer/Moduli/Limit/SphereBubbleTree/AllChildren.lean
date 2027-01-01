@@ -397,9 +397,10 @@ sequence of indices. These are the data of the first alternative of
   or the image of a level other than a leaf of a tree `Q` of rescaled differences along `Φ`,
   whose levels other than its leaves go into `R` with their parents and a constant sphere
   (`BubbleLevelTree.IsConstRescaledLevel`), and whose points come from one source
-  (`BubbleLevelTree.IsMergedLevelPoint`). Every such tree that the merge step builds has points
-  from a level `c` of `T`: each of them is one of the readings `Rd c ν (y k ν)` or one of the
-  centres `q c'` of the children `c'` of `c`. -/
+  (`BubbleLevelTree.IsMergedLevelPoint`). The field also allows the source `none` of
+  `BubbleLevelTree.IsMergedLevelPoint`, the chart at `∞`, which the merge step does not use: every
+  such tree that it builds has points from a level `c` of `T`, each of them one of the readings
+  `Rd c ν (y k ν)` or one of the centres `q c'` of the children `c'` of `c`. -/
 structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
     (y : κ → ℕ → OnePoint ℂ) (S : κ → BubbleLevelTree 0) (V : ∀ k, (S k).ι → OnePoint ℂ → M)
     (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M) (Φ : ℕ → ℕ) where

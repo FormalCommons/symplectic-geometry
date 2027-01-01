@@ -70,10 +70,11 @@ then the image of a level of the fixed tree of `a` or of one of its descendants,
 level of a tree of rescaled differences along a subsequence
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`), whose points are those of the
 children of a component `d` below `a` on `d`, read at one level of the fixed tree of `d`; the
-statement also allows points read in the chart at `∞` of `d`, which the merge step no longer
-gives. The merge step at `a` refines a given subsequence, so the subsequence is
-threaded through the induction: at `a`, it is first refined for the children of `a` in turn, and
-then by the merge step at `a`, and in the end for all the components
+statement also allows the source `none` of
+`SymplecticGeometry.Floer.BubbleLevelTree.IsMergedLevelPoint`, points read in the chart at `∞` of
+`d`, which the merge step does not use. The merge step at `a` refines a given subsequence, so the
+subsequence is threaded through the induction: at `a`, it is first refined for the children of `a`
+in turn, and then by the merge step at `a`, and in the end for all the components
 (`WellFounded.exists_strictMono_forall_of_forall_exists_comp`). This works since a constant level
 of a tree of rescaled differences stays one along a further subsequence
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). The levels of

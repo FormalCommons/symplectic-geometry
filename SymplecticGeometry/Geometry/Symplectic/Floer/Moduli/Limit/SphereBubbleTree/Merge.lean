@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeContraction
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.LevelSources
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AllNeckTreeSpheres
+import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
 
 /-!
 # One sphere component's limit, merged with the trees of its children
@@ -76,12 +77,12 @@ level with a constant sphere, nothing is erased and that level is the whole tree
 
 * `BubbleLevelTree.LevelsAndNecksSplice.exists_levelSources`: where each level of the tree with
   the children placed comes from, as `BubbleLevelTree.LevelSources`.
-* `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`:
-  the tree of one sphere component's limit with the trees of its children: its spheres are
-  attached, and smooth and pseudoholomorphic when those of the children's trees are; its root
-  sphere is `L.w₀` or has the value of `L.w₀` at `∞`, every constant level has at least two
-  children, and, when the points of the children stay in the unit disc, the tree of every child
-  is a full subtree.
+* `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`: when the points of
+  the children eventually lie in the open unit disc, the tree of one sphere component's limit
+  with the trees of its children: its spheres are attached, and smooth and pseudoholomorphic
+  when those of the children's trees are; its root sphere is `L.w₀` or has the value of `L.w₀`
+  at `∞`, every constant level has at least two children, and the tree of every child is a full
+  subtree.
   Moreover, for any given tree of `L` with its trees at the bubbling points
   (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), the non-constant spheres of the new tree are
   those of the given tree and of the trees of the children, with the same maps, and so the sum
@@ -318,14 +319,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- in the closed unit disc, which misses `∞`.
   have hall (k : κ) : k ∈ C.s ∪ C.t := by
     by_contra hk
-    have hK : IsClosed (((↑) : ℂ → OnePoint ℂ) '' closedBall 0 1) :=
-      ((isCompact_closedBall (0 : ℂ) 1).image continuous_coe).isClosed
-    obtain ⟨z, -, hz⟩ := hK.mem_of_tendsto
+    exact ne_infty_of_tendsto_of_eventually_mem_image isClosed_closedBall
+      (isCompact_closedBall (0 : ℂ) 1)
       ((C.isLevelsAndNecks.tendsto_infty k (Finset.notMem_union.1 hk).1
         (Finset.notMem_union.1 hk).2).comp C.hang.strictMono_φ.tendsto_atTop)
       (((C.strictMono_φ.comp C.hang.strictMono_φ).tendsto_atTop.eventually (hdisc k)).mono
-        fun ν ⟨z, hz, hzy⟩ ↦ ⟨z, mem_closedBall_zero_iff.2 hz.le, hzy.symm⟩)
-    exact coe_ne_infty z hz
+        fun ν ⟨z, hz, hzy⟩ ↦ ⟨z, mem_closedBall_zero_iff.2 hz.le, hzy.symm⟩) rfl
   -- The children, as they index the embeddings of their trees.
   let mem (k : κ) : {k // k ∈ C.s ∨ k ∈ C.t} := ⟨k, Finset.mem_union.1 (hall k)⟩
   -- The non-constant spheres, with all the children.
