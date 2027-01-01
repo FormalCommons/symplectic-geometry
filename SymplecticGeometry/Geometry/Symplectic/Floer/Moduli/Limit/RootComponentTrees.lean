@@ -96,7 +96,10 @@ there.
   `Trajectory.exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_parent_eq_none`,
   `Trajectory.exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem`). The finitely many
   bubbling points and these finitely many points go into one
-  `TauCeti.extraction_forall_of_finite`.
+  `TauCeti.extraction_forall_of_finite`. A constant level of the joined tree whose points are
+  readings of the lifts keeps, through every translation and refinement, a tree of rescaled
+  differences that has the reading of every lift of a root component with a merged tree among its
+  points (`BubbleLevelTree.IsConstRescaledLevelWithPoints`).
 
 A component whose energy, with that of all its descendants, is `0` in the limit leaves no tree and
 is left out. At a point that does not bubble, all the components there may be such, and then there
@@ -340,7 +343,9 @@ increasing `ψ` there is a strictly increasing `ψ'` such that at every point `z
 of that theorem holds along `φF ∘ (ψ ∘ ψ')`: a tree at `z` with the lifts, the merged trees and
 the account of its levels, or energies `0` and constant spheres. A constant level whose points
 are readings of the lifts carries the constant sphere at the value of `v j` at the base point of
-its tree of rescaled differences.
+its tree of rescaled differences, and that tree has the reading `fun ν ↦ y a (χ ν)` of the lift
+of every root component `a` with `P a` among its points
+(`BubbleLevelTree.IsConstRescaledLevelWithPoints`).
 
 The merged trees of the root components there are joined once, at one such lift `z₀`, and the
 joined tree is carried to every other lift, the lifts of the attachment points translated by
@@ -411,11 +416,12 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
             (∀ a d, IsAncestor p a.val.val d → ∀ c, U (ιS a (ι a d c)) = u d c) ∧
             ∀ X, (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧
                 ∃ c, ιS a (ι a d c) = X) ∨
-              R.IsConstRescaledLevel U (φF ∘ (ψ ∘ ψ')) (Sum.elim
+              R.IsConstRescaledLevelWithPoints U (φF ∘ (ψ ∘ ψ')) (Sum.elim
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
                 fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
-                    s.2) (Sum.elim (fun (_ : Unit) wQ m ↦ m = v j wQ) fun _ _ _ ↦ True) X) ∨
+                    s.2) (Sum.elim (fun (_ : Unit) wQ m ↦ m = v j wQ) fun _ _ _ ↦ True)
+                (Sum.elim (fun _ W ↦ ∀ a, P a → (fun ν ↦ y a (χ ν)) ∈ W) fun _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
           ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
@@ -487,8 +493,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     fun a ↦ (hy a).add_sub hzs.symm hzt.symm, P, K, V, Dl, ι, ιS,
     fun a ↦ ⟨hK a, hfull a⟩, fun a ha ↦ (not_not.1 ha).1,
     fun a d hd c ↦ by rw [(hfull a).sphere_eq, (hK a).sphere_eq d hd c],
-    fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩)
-      (·.isConstRescaledLevel)⟩
+    fun X ↦ (hcov X).imp_left fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩⟩
   · -- The energies over the joined tree, regrouped over the components and their descendants.
     rw [(hUW.hasSphereSum_sigma_finset_sigma_subtype (V := fun _ d ↦ u d)).sum_energy]
     refine Finset.sum_congr rfl fun a ha ↦ hD z ⟨a, ?_⟩
@@ -561,7 +566,9 @@ and point `z`:
   constant level of a tree of rescaled differences along the same `φ`, in the indexing of
   `x ∘ χ`, whose points are readings `fun ν ↦ y a (χ ν)` of the lifts of the `a ∈ A` with
   `P a`, its constant sphere then taking the value of `v j` at the base point of its tree of
-  rescaled differences, or points of the children of some `a ∈ A` with `P a` or of a descendant
+  rescaled differences, and that tree having the reading of the lift of every `a ∈ A` with `P a`
+  among its points (`BubbleLevelTree.IsConstRescaledLevelWithPoints`), or points of the
+  children of some `a ∈ A` with `P a` or of a descendant
   (`Trajectory.IsMergedTreePoint`); or, for every `a ∈ A`, `D a = 0` and every sphere `u d` of
   `a` and its descendants `d` is constant. -/
 theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero {e : M → F}
@@ -677,11 +684,12 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             (∀ a d, IsAncestor p a.val.val d → ∀ c, U (ιS a (ι a d c)) = u d c) ∧
             ∀ X, (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧
                 ∃ c, ιS a (ι a d c) = X) ∨
-              R.IsConstRescaledLevel U φ (Sum.elim
+              R.IsConstRescaledLevelWithPoints U φ (Sum.elim
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
                 fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
-                    s.2) (Sum.elim (fun (_ : Unit) wQ m ↦ m = v j wQ) fun _ _ _ ↦ True) X) ∨
+                    s.2) (Sum.elim (fun (_ : Unit) wQ m ↦ m = v j wQ) fun _ _ _ ↦ True)
+                (Sum.elim (fun _ W ↦ ∀ a, P a → (fun ν ↦ y a (χ ν)) ∈ W) fun _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
           ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
@@ -699,11 +707,10 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     (hvint j) (hm j) fun y hy ↦ hind.tendsto_nhds_iff.2 ((hw j).tendsto_at hy)
   choose η₁ hη₁ HB using HB
   refine ⟨η₁, hη₁, fun η hη χ hχ T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL ↦ ?_⟩
-  have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
   -- The merged tree of every component and its descendants along `x ∘ χ`, or sums `0`.
   obtain ⟨S, u, hSu, φF, hφF, hF⟩ := HF (x := fun ν ↦ x (χ ν)) (f := fun ν ↦ f (χ ν))
     (fun ν ↦ hp (χ ν)) hg L hη' hL0
-    fun a ↦ ((hL a).comp hχ').congr fun ν ↦ by rw [comp_apply, (hg ν a).1]
+    fun a ↦ ((hL a).comp hχ.tendsto_atTop).congr fun ν ↦ by rw [comp_apply, (hg ν a).1]
   refine ⟨S, u, hSu, ?_⟩
   -- The root components at a point `z` of a level `j`.
   set B : Fin N → ℝ × ℝ → Type := fun j z ↦ rootComponentsAt p i s₀ t₀ j z
