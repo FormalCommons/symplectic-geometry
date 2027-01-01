@@ -264,6 +264,7 @@ theorem stratifiedVirtualDoubleComplex_obj_X (K : (TopologicalSpace.Compacts (To
 /-- On a compact set `K`, the horizontal differential of the stratified double complex from the
 column of index `p` to that of index `p + 1` is `stratifiedVirtualColumnD` at `K`, once the
 columns are identified by `stratifiedVirtualDoubleComplex_obj_X`. -/
+@[simp]
 theorem stratifiedVirtualDoubleComplex_obj_d (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ)
     (p : ℤ) :
     ((stratifiedVirtualDoubleComplex o hΓ B).obj K).d p (p + 1) =
