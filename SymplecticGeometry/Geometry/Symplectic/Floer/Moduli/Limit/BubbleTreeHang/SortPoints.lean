@@ -59,7 +59,7 @@ one place of one level at most, falls in no neck if it is seen so, and falls in 
   neck data of the others;
 * `exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono`, in the same namespace: along a
   strictly increasing subsequence, the same sorting, in which the limits of the readings of a
-  point fix its place.
+  point, along that subsequence or any further one, fix its place.
 
 ## References
 
@@ -280,8 +280,8 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
 /-- **Points placed in a tree of levels are sorted by the limits of their readings.** Take the
 setting of `exists_isLevelsAndNecks_of_isLevelOrNeckLimit`, with `φ` strictly increasing and the
 property `P` of roots kept along subsequences. Then the number `N` and the sorting that it gives
-can be chosen so that, moreover, the limits of the readings of a point along `ν ↦ φ (ν + N)` fix
-its place:
+can be chosen so that, moreover, the limits of the readings of a point along
+`ν ↦ φ (ψ ν + N)`, for any strictly increasing `ψ`, fix its place:
 
 * if its readings at a level `o` tend to a point `w ∉ S.Z o`, it is in `s`, on the level `o`
   at the point `w`;
@@ -292,8 +292,9 @@ its place:
 A moving point is seen at one place of one level at most
 (`eq_and_eq_of_tendsto_levelCoord`), falls in no neck if it is seen so
 (`not_tendsto_levelCoord_of_tendsto_norm_levelCoord`), and falls in one neck at most
-(`eq_of_tendsto_norm_levelCoord`); these apply to the levels of `S` read along the subsequence
-(`compStrictMono`). -/
+(`eq_of_tendsto_norm_levelCoord`); these apply to the levels of `S` read along
+`ν ↦ φ (ψ ν + N)` (`compStrictMono`), and the sorting along `ν ↦ φ (ν + N)` holds along this
+further subsequence too. -/
 theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
     (S : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) {U : S.ι → OnePoint ℂ → M}
     (hP : ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
@@ -314,21 +315,28 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
           (fun ν ↦ φ (ν + N)) s t j q nt mt ∧
         (∀ a : t, Tendsto (fun ν ↦ ‖S.levelCoord (nt a) (φ (ν + N)) (Y a (φ (ν + N)))‖) atTop
           atTop) ∧
-        (∀ l (o : S.ι) (w : ℝ × ℝ), w ∉ S.Z o →
-          Tendsto (fun ν ↦ S.levelCoord o (φ (ν + N)) (Y l (φ (ν + N)))) atTop (𝓝 w) →
+        (∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o : S.ι) (w : ℝ × ℝ), w ∉ S.Z o →
+          Tendsto (fun ν ↦ S.levelCoord o (φ (ψ ν + N)) (Y l (φ (ψ ν + N)))) atTop (𝓝 w) →
           ∃ (hl : l ∉ r) (hs : ⟨l, hl⟩ ∈ s), j ⟨_, hs⟩ = o ∧ q ⟨_, hs⟩ = w) ∧
-        (∀ l, Tendsto (fun ν ↦ ‖S.levelCoord S.root (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop
-          atTop → l ∈ r) ∧
-        ∀ l (o p : S.ι), S.parent o = Option.some p →
-          Tendsto (fun ν ↦ S.levelCoord p (φ (ν + N)) (Y l (φ (ν + N)))) atTop (𝓝 (S.w o)) →
-          Tendsto (fun ν ↦ ‖S.levelCoord o (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop atTop →
+        (∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l,
+          Tendsto (fun ν ↦ ‖S.levelCoord S.root (φ (ψ ν + N)) (Y l (φ (ψ ν + N)))‖) atTop
+            atTop → l ∈ r) ∧
+        ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o p : S.ι), S.parent o = Option.some p →
+          Tendsto (fun ν ↦ S.levelCoord p (φ (ψ ν + N)) (Y l (φ (ψ ν + N)))) atTop
+            (𝓝 (S.w o)) →
+          Tendsto (fun ν ↦ ‖S.levelCoord o (φ (ψ ν + N)) (Y l (φ (ψ ν + N)))‖) atTop atTop →
           ∃ (hl : l ∉ r) (ht : ⟨l, hl⟩ ∈ t), nt ⟨_, ht⟩ = o := by
   obtain ⟨N, r, hr, s, t, j, q, nt, mt, hst, hD, hdiv⟩ :=
     S.exists_isLevelsAndNecks_of_isLevelOrNeckLimit hε hY hφ.tendsto_atTop hc h
   refine ⟨N, r, hr, s, t, j, q, nt, mt, hst, hD, hdiv, ?_⟩
-  -- The levels of `S` read along the subsequence, to which the lemmas on the place of a moving
-  -- point apply.
-  have hφ' : StrictMono fun ν ↦ φ (ν + N) := hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N
+  -- The three places, for one further subsequence `ψ` and one point at a time.
+  simp only [← imp_and, ← forall_and]
+  intro ψ hψ
+  -- The levels of `S` read along the further subsequence, to which the lemmas on the place of a
+  -- moving point apply.
+  have hφ' : StrictMono fun ν ↦ φ (ψ ν + N) :=
+    (hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N).comp hψ
+  have hψ' := hψ.tendsto_atTop
   let S' := S.compStrictMono hφ' (hP hφ')
   have hε' (i : S.ι) : ∀ᶠ ν in atTop, S'.ε i ν ≠ 0 := by
     simpa [S', compStrictMono_ε] using hφ'.tendsto_atTop.eventually (hε i)
@@ -336,29 +344,30 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
       Tendsto (fun ν ↦ S'.levelCoord i ν (Z ν)) atTop (𝓝 (S'.w S.root)) := by
     simp [S', SymplecticGeometry.Floer.BubbleLevelTree.parent_root] at hi
   -- The data of the points on levels, in necks and in the neck at the root, read by `S'`.
-  have hsT (b : s) : Tendsto (fun ν ↦ S'.levelCoord (j b) ν (Y b (φ (ν + N)))) atTop
+  have hsT (b : s) : Tendsto (fun ν ↦ S'.levelCoord (j b) ν (Y b (φ (ψ ν + N)))) atTop
       (𝓝 (q b)) := by
-    simpa [S', affineChart_coe] using hD.isLevelData.tendsto b
+    simpa [S', affineChart_coe, comp_def] using (hD.isLevelData.tendsto b).comp hψ'
   have hsw (b : s) (c : S.ι) (hc : S'.parent c = Option.some (j b)) : S'.w c ≠ q b :=
     hD.isLevelData.w_ne b c (by simpa [S'] using hc)
   have htT (a : t) (i : S.ι) (hi : S'.parent (nt a) = Option.some i) :
-      Tendsto (fun ν ↦ S'.levelCoord i ν (Y a (φ (ν + N)))) atTop (𝓝 (S'.w (nt a))) := by
+      Tendsto (fun ν ↦ S'.levelCoord i ν (Y a (φ (ψ ν + N)))) atTop (𝓝 (S'.w (nt a))) := by
     have hi' : i = mt a := Option.some_injective _
       ((show Option.some i = S.parent (nt a) by simpa [S'] using hi.symm).trans (hD.parent_eq a))
-    simpa [S', affineChart_coe, hi'] using hD.isNeckData.tendsto a
-  have htn (a : t) : Tendsto (fun ν ↦ ‖S'.levelCoord (nt a) ν (Y a (φ (ν + N)))‖) atTop atTop := by
-    simpa [S'] using hdiv a
+    simpa [S', affineChart_coe, hi', comp_def] using (hD.isNeckData.tendsto a).comp hψ'
+  have htn (a : t) :
+      Tendsto (fun ν ↦ ‖S'.levelCoord (nt a) ν (Y a (φ (ψ ν + N)))‖) atTop atTop := by
+    simpa [S', comp_def] using (hdiv a).comp hψ'
   have hrT (l : κ) (hl : l ∈ r) :
-      Tendsto (fun ν ↦ ‖S'.levelCoord S.root ν (Y l (φ (ν + N)))‖) atTop atTop := by
-    simpa [S'] using (hr l hl).1
+      Tendsto (fun ν ↦ ‖S'.levelCoord S.root ν (Y l (φ (ψ ν + N)))‖) atTop atTop := by
+    simpa [S', comp_def] using (hr l hl).1.comp hψ'
   -- Each point falls in the neck at the root, on a level, or in a neck above a level.
   have hcases (l : κ) : l ∈ r ∨ ∃ hl : l ∉ r, (⟨l, hl⟩ : {l // l ∉ r}) ∈ s ∨ ⟨l, hl⟩ ∈ t := by
     by_cases hl : l ∈ r
     · exact .inl hl
     · exact .inr ⟨hl, hst ⟨l, hl⟩⟩
-  refine ⟨fun l o w hw hlim ↦ ?_, fun l hlim ↦ ?_, fun l o p hop hlim hdiv' ↦ ?_⟩
+  refine fun l ↦ ⟨fun o w hw hlim ↦ ?_, fun hlim ↦ ?_, fun o p hop hlim hdiv' ↦ ?_⟩
   · -- A point seen at a level `o` off its bubbling points is on that level.
-    have hlim' : Tendsto (fun ν ↦ S'.levelCoord o ν (Y l (φ (ν + N)))) atTop (𝓝 w) := by
+    have hlim' : Tendsto (fun ν ↦ S'.levelCoord o ν (Y l (φ (ψ ν + N)))) atTop (𝓝 w) := by
       simpa [S'] using hlim
     have hw' (c : S.ι) (hc : S'.parent c = Option.some o) : S'.w c ≠ w := fun e ↦
       hw (by simpa [S'] using e ▸ S'.mapsTo_w o hc)
@@ -371,7 +380,7 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
     · exact (S'.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε' (htn ⟨_, ht⟩)
         (htT ⟨_, ht⟩) hw' hlim').elim
   · -- A point whose readings at the root tend to `∞` is in the neck at the root.
-    have hlim' : Tendsto (fun ν ↦ ‖S'.levelCoord S.root ν (Y l (φ (ν + N)))‖) atTop atTop := by
+    have hlim' : Tendsto (fun ν ↦ ‖S'.levelCoord S.root ν (Y l (φ (ψ ν + N)))‖) atTop atTop := by
       simpa [S'] using hlim
     rcases hcases l with hl | ⟨hl, hs | ht⟩
     · exact hl
@@ -383,12 +392,12 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
       rw [← h, SymplecticGeometry.Floer.BubbleLevelTree.parent_root] at hpar
       exact (Option.some_ne_none _ hpar.symm).elim
   · -- A point in the neck above a level `o` with a parent is in that neck.
-    have hlim' : Tendsto (fun ν ↦ S'.levelCoord p ν (Y l (φ (ν + N)))) atTop (𝓝 (S'.w o)) := by
+    have hlim' : Tendsto (fun ν ↦ S'.levelCoord p ν (Y l (φ (ψ ν + N)))) atTop (𝓝 (S'.w o)) := by
       simpa [S'] using hlim
-    have hdiv'' : Tendsto (fun ν ↦ ‖S'.levelCoord o ν (Y l (φ (ν + N)))‖) atTop atTop := by
+    have hdiv'' : Tendsto (fun ν ↦ ‖S'.levelCoord o ν (Y l (φ (ψ ν + N)))‖) atTop atTop := by
       simpa [S'] using hdiv'
     have hp (i : S.ι) (hi : S'.parent o = Option.some i) :
-        Tendsto (fun ν ↦ S'.levelCoord i ν (Y l (φ (ν + N)))) atTop (𝓝 (S'.w o)) := by
+        Tendsto (fun ν ↦ S'.levelCoord i ν (Y l (φ (ψ ν + N)))) atTop (𝓝 (S'.w o)) := by
       have hi' : i = p := Option.some_injective _
         ((show Option.some i = S.parent o by simpa [S'] using hi.symm).trans hop)
       exact hi' ▸ hlim'
