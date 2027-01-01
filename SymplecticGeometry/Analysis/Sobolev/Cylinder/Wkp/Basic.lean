@@ -497,6 +497,7 @@ private theorem sliceL_iteratedJet (hξ : ξ ∈ smoothTestSection F) (v : Fin k
     rw [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hd,
       Fin.cons_zero, Fin.tail_cons]
   rw [jet_apply, ← h, ← h]
+  -- Both sides are now the evaluations that define `sliceL`.
   rfl
 
 private theorem ae_lowerOrderL_eq_zero {x : Wkp F p (k + 1)} (hx : lowerOrderL F p k x = 0) :
