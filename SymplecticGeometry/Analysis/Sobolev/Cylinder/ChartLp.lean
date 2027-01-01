@@ -10,9 +10,9 @@ public import TauCeti.Analysis.Sobolev.Strip.Jet
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.Topology.Order.Compact
-import SymplecticGeometry.MeasureTheory.Integral.PeriodicStrip
 import TauCeti.MeasureTheory.Function.Jacobian
 import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
+import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 
 /-!
 # `Lʳ` norms on a compact set of a function on the strip read through a chart of the cylinder
@@ -26,13 +26,13 @@ reading is controlled by `f`: almost everywhere strong measurability passes from
 `TauCeti.StripSobolev.stripMeasure`, to the reading on `K`, and the `Lʳ` norm of the reading
 on `K` is at most a constant, independent of `f`, times the `Lʳ` norm of `f` on the strip.
 
-The image `φ '' K` is compact, so it meets finitely many of the strips `ℝ × [k, k + 1)`. On `K`
-the pushforward along `φ` costs at most the inverse of the minimum of `|det Dφ|` on `K`
-(`MeasureTheory.map_restrict_le_smul_restrict_image`), and on each strip `ℝ × [k, k + 1)` the
-periodic extension is a translate of `f` (`MeasureTheory.setLIntegral_prod_Ico_comp_fract`). The
-map is read on `ℂ` through `measurableEquivRealProd` as in `Complex.lintegral_image_neckExp`. The
-`Lʳ` bound then follows from the bound on the pushforward measure by
-`MeasureTheory.eLpNorm_comp_le_of_map_le_smul`.
+The image `φ '' K` is compact, so it lies in `ℝ × [-N, N)` for some `N`. On `K` the pushforward
+along `φ` costs at most the inverse of the minimum of `|det Dφ|` on `K`
+(`MeasureTheory.map_restrict_le_smul_restrict_image`), and the integral of the periodic extension
+over `ℝ × [-N, N)` is `2N` times the integral over `ℝ × [0, 1)`
+(`Function.Periodic.setLIntegral_prod_Ico_intCast_add_natCast`). The map is read on `ℂ` through
+`measurableEquivRealProd` as in `Complex.lintegral_image_neckExp`. The `Lʳ` bound then follows
+from the bound on the pushforward measure by `MeasureTheory.eLpNorm_comp_le_of_map_le_smul`.
 
 ## Main results
 
@@ -114,16 +114,11 @@ theorem exists_map_restrict_le_smul_stripMeasure (hK : IsCompact K)
     have := hR (mem_image_of_mem _ hw)
     rw [Metric.mem_closedBall, dist_zero_right, Real.norm_eq_abs] at this
     exact this.trans_lt hN
-  set S : ℤ → Set (ℝ × ℝ) := fun k ↦ (univ : Set ℝ) ×ˢ Ico (k : ℝ) (k + 1)
-  have hS : φ '' K ⊆ ⋃ k ∈ Finset.Ico (-(N : ℤ)) N, S k := by
+  have hS : φ '' K ⊆ (univ : Set ℝ) ×ˢ Ico ((-N : ℤ) : ℝ) ((-N : ℤ) + (2 * N : ℕ)) := by
     rintro _ ⟨w, hw, rfl⟩
     have h₁ := hN w hw
     rw [abs_lt] at h₁
-    refine mem_biUnion (x := ⌊(φ w).2⌋) ?_ ⟨mem_univ _, Int.floor_le _, Int.lt_floor_add_one _⟩
-    rw [Finset.coe_Ico, mem_Ico]
-    constructor
-    · exact Int.le_floor.2 (by push_cast; linarith)
-    · exact Int.floor_lt.2 (by push_cast; linarith)
+    refine ⟨mem_univ _, ?_, ?_⟩ <;> push_cast <;> linarith
   refine ⟨(ENNReal.ofReal m)⁻¹ * (2 * N), ENNReal.mul_ne_top (by simpa using hm)
     (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (ENNReal.natCast_ne_top N)),
     Measure.le_intro fun A hA _ ↦ ?_⟩
@@ -146,31 +141,25 @@ theorem exists_map_restrict_le_smul_stripMeasure (hK : IsCompact K)
           Measure.map_apply_of_aemeasurable
             (ContinuousOn.aemeasurable (f := ψ) (fun w hw ↦ (hψ w hw).continuousWithinAt)
               hK.measurableSet) hB]
-        -- `e (ψ w)` is `φ w` up to eta for pairs, so the two preimages agree.
-        congr 1
+        refine congrArg _ (Set.ext fun w ↦ ?_)
+        simp only [mem_preimage, P, ψ, he, ContinuousLinearEquiv.apply_symm_apply]
     _ ≤ ((ENNReal.ofReal m)⁻¹ • volume.restrict (ψ '' K)) (e ⁻¹' (P ⁻¹' A)) := hmap _
     _ = (ENNReal.ofReal m)⁻¹ * ∫⁻ z in ψ '' K, g (e z) := by
         rw [smul_apply, smul_eq_mul, ← lintegral_indicator_one hB]
         refine congrArg _ (lintegral_congr fun z ↦ ?_)
         by_cases hz : P (e z) ∈ A <;> simp [g, h, hz]
-    _ ≤ (ENNReal.ofReal m)⁻¹ * ∫⁻ p in ⋃ k ∈ Finset.Ico (-(N : ℤ)) N, S k, g p := by
+    _ ≤ (ENNReal.ofReal m)⁻¹ *
+          ∫⁻ p in (univ : Set ℝ) ×ˢ Ico ((-N : ℤ) : ℝ) ((-N : ℤ) + (2 * N : ℕ)), g p := by
         rw [hψK]
         exact mul_le_mul_right (lintegral_mono_set hS) _
-    _ = (ENNReal.ofReal m)⁻¹ * ∑ k ∈ Finset.Ico (-(N : ℤ)) N, ∫⁻ p in S k, g p := by
-        rw [lintegral_biUnion_finset _ (fun k _ ↦ MeasurableSet.univ.prod measurableSet_Ico)]
-        intro k _ k' _ hkk'
-        refine Set.disjoint_left.2 fun p hp hp' ↦ hkk' ?_
-        have h₁ : ⌊p.2⌋ = k := Int.floor_eq_iff.2 ⟨hp.2.1, hp.2.2⟩
-        have h₂ : ⌊p.2⌋ = k' := Int.floor_eq_iff.2 ⟨hp'.2.1, hp'.2.2⟩
-        exact h₁.symm.trans h₂
     _ = (ENNReal.ofReal m)⁻¹ * (2 * N) * ∫⁻ p in (univ : Set ℝ) ×ˢ Ico (0 : ℝ) 1, h p := by
-        have hcard : (Finset.Ico (-(N : ℤ)) N).card = 2 * N := by
-          rw [Int.card_Ico]
-          omega
-        simp only [S, g, P, setLIntegral_prod_Ico_comp_fract, Finset.sum_const, hcard,
-          nsmul_eq_mul, mul_assoc]
+        -- The periodic extension `g` of `h` is periodic, and equals `h` on `ℝ × [0, 1)`.
+        have hg : Function.Periodic g ((0 : ℝ), (1 : ℝ)) := fun p ↦ by simp [g, P]
+        rw [hg.setLIntegral_prod_Ico_intCast_add_natCast MeasurableSet.univ, mul_assoc]
         push_cast
-        ring
+        refine congrArg _ (congrArg _ (setLIntegral_congr_fun
+          (MeasurableSet.univ.prod measurableSet_Ico) fun p hp ↦ ?_))
+        simp only [g, P, Int.fract_eq_self.2 hp.2]
     _ ≤ (ENNReal.ofReal m)⁻¹ * (2 * N) * ∫⁻ p, h p ∂stripMeasure := by
         exact mul_le_mul_right (lintegral_mono_set (prod_mono subset_rfl Ico_subset_Icc_self)) _
     _ = (((ENNReal.ofReal m)⁻¹ * (2 * N)) • stripMeasure) A := by
