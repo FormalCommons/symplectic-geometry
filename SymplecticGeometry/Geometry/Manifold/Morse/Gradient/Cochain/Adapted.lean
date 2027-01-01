@@ -24,7 +24,7 @@ Tau Ceti signs a trajectory from `p` to `q`, with `ind p = ind q + 1`, by
 `TauCeti.IsAdaptedPseudoGradient.trajectorySign`: the sign of the map
 `v ↦ (df (F v), N (F v))`, with `F` the unstable frame of `W^u(p)` and `N` the normal coordinates
 of `W^s(q)` in the charts of `𝔬`. The library signs it by Weber's sign
-`SymplecticGeometry.weberSign`, the sign of `v ↦ (-df v, [v])` on the tangent space of `W^u(p)`,
+`SymplecticGeometry.weberSign`, the sign of `v ↦ (-df v, [v])` on `T_z W^u(p)`,
 for the orientations of the unstable tangent spaces that
 `SymplecticGeometry.unstableTangentChartEquiv` matches with those of `𝔬`.
 
