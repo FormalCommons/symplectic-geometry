@@ -115,6 +115,247 @@ theorem regZeroSetOverlap_untwisted_boundary_square {I J : Finset A} (h : I ⊆ 
   rw [reassoc_of% key, key]
   exact cube.symm
 
+theorem pullbackSheafComposeIso_inv_app_comp_regZeroSetOrientationSheafBoundaryMap
+    (I J : Finset A) :
+    (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom (ContinuousMap.subtypeVal
+        ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+          Set (𝒜.regZeroSet I))))).inv.app (𝒜.regZeroSetOrientationSheaf k I) ≫
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+        ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+          Set (𝒜.regZeroSet I))))).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
+      (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+        (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I) =
+    (sheafCompose _ 𝕆ₑ[k, E] I).map
+        ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+          ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+            Set (𝒜.regZeroSet I))))).map (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I) ≫
+          (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) ≫
+      (Sheaf.pushforwardSheafComposeIso 𝕆ₑ[k, E] I
+        (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I) _).hom ≫
+      (Sheaf.pushforward (ModuleCat.{w} k) (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I)).map
+        ((Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom (ContinuousMap.subtypeVal
+          ((Opens.map
+            (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J) :
+            Set (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I))))).inv.app
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) := by
+  rw [regZeroSetOrientationSheafBoundaryMap_def, Functor.map_comp, Category.assoc,
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app,
+    Functor.map_comp, Category.assoc]
+  rfl
+
+open SymplecticGeometry.IsNormalCoordinate in
+noncomputable def regZeroSetOverlapSliceOrientationSheafBoundaryMap {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regZeroSetOverlapSliceOrientationSheaf k h ⟶
+      (Sheaf.pushforward (ModuleCat.{w} k) (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceOrientationSheaf k h) :=
+  letI := 𝒜.regLocusChartedSpace I
+  letI := 𝒜.regLocusChartedSpace J
+  letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+  letI := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
+    h).chartedSpace
+  (sheafCompose _ 𝕆ₑ[k, E] I).map
+      ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).map
+          ((eqToHom (orientationSheaf_congr k
+              (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero
+                (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm
+              (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm
+              (𝒜.isNormalCoordinate_regLocusSlice h)
+              (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf)) ≫
+            (letI :=
+              (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+            orientationSheafBoundaryMap k (𝒜.regLocusSlice h) hf
+                (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) ≫
+              𝒜.regLocusSliceBoundaryOrientationSheafMap k h hf)) ≫
+            (Sheaf.pushforward (ModuleCat.{w} k)
+                (ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
+              (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+                (modelWithCornersHalfSpaceOrSelf
+                  (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+                (modelWithCornersHalfSpaceOrSelf
+                  (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint
+                  h)).hom) ≫
+        (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+          (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap h).symm).app
+          _) ≫
+    (Sheaf.pushforwardSheafComposeIso 𝕆ₑ[k, E] I (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)
+      _).hom
+
+open SymplecticGeometry.IsNormalCoordinate in
+theorem regZeroSetOverlapSliceOrientationSheafBoundaryMap_def {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regZeroSetOverlapSliceOrientationSheafBoundaryMap k h hf =
+      letI := 𝒜.regLocusChartedSpace I
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+      letI := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
+        h).chartedSpace
+      (sheafCompose _ 𝕆ₑ[k, E] I).map
+          ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).map
+              ((eqToHom (orientationSheaf_congr k
+                  (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero
+                    (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm
+                  (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm
+                  (𝒜.isNormalCoordinate_regLocusSlice h)
+                  (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf)) ≫
+                (letI :=
+                  (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+                orientationSheafBoundaryMap k (𝒜.regLocusSlice h) hf
+                    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) ≫
+                  𝒜.regLocusSliceBoundaryOrientationSheafMap k h hf)) ≫
+                (Sheaf.pushforward (ModuleCat.{w} k)
+                    (ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
+                  (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+                    (modelWithCornersHalfSpaceOrSelf
+                      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+                    (modelWithCornersHalfSpaceOrSelf
+                      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+                    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+                    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint
+                      h)).hom) ≫
+            (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+              (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap h).symm).app
+              _) ≫
+        (Sheaf.pushforwardSheafComposeIso 𝕆ₑ[k, E] I (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)
+          _).hom :=
+  (rfl)
+
+theorem regZeroSetOverlapSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap
+    {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    (𝒜.regZeroSetOverlapSliceOrientationIso k h).hom ≫
+        (Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)).map
+          ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+              Set (𝒜.regZeroSet I))))).map
+            (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
+          (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app _) ≫
+        (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+          (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)).app _ =
+      𝒜.regZeroSetOverlapSliceOrientationSheafBoundaryMap k h hf ≫
+        (Sheaf.pushforward (ModuleCat.{w} k) (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)).map
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceOrientationIso
+            k h).hom := by
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  let := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
+    h).chartedSpace
+  -- the left side: move the twist out past the raw boundary map and the base change morphisms
+  rw [regZeroSetOverlapSliceOrientationIso_hom]
+  simp only [Category.assoc]
+  erw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h))]
+  erw [𝒜.pullbackSheafComposeIso_inv_app_comp_regZeroSetOrientationSheafBoundaryMap k I J]
+  -- the twist moved past the pullback along `p` and the base change morphism of `ι_L`, `ι_P`
+  have hB : ∀ {G H H'} (Y : G ⟶ (Sheaf.pushforward (ModuleCat.{w} k)
+      (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I)).obj H)
+      (Z : (sheafCompose _ 𝕆ₑ[k, E] I).obj H ⟶ H'),
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (𝒜.regZeroSetOverlapHom h)).inv.app G ≫
+          (Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)).map
+            ((sheafCompose _ 𝕆ₑ[k, E] I).map Y ≫
+              (Sheaf.pushforwardSheafComposeIso 𝕆ₑ[k, E] I
+                (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I) H).hom ≫
+              (Sheaf.pushforward (ModuleCat.{w} k)
+                (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I)).map Z) ≫
+          (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+            (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)).app H' =
+        (sheafCompose _ 𝕆ₑ[k, E] I).map
+            ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)).map Y ≫
+              (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+                (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)).app H) ≫
+          (Sheaf.pushforwardSheafComposeIso 𝕆ₑ[k, E] I
+            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J) _).hom ≫
+          (Sheaf.pushforward (ModuleCat.{w} k) (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)).map
+            ((Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapHom h)).inv.app H ≫
+              (Sheaf.pullback (ModuleCat.{w} k)
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapHom h)).map Z) := by
+    intro G H H' Y Z
+    rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
+      Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+      Sheaf.pullbackPushforwardBaseChange_naturality,
+      Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app_assoc]
+    simp only [Functor.map_comp, Category.assoc]
+  erw [hB]
+  -- the right side: the boundary map of `Y_IJ` through the footprint map `ψ` (the untwisted
+  -- square on the slice), the isomorphism along `ψ'` cancelled against its inverse
+  rw [regZeroSetOverlapSliceOrientationSheafBoundaryMap_def,
+    ← 𝒜.orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_comp_regLocusOrientationSheafBoundaryMap
+      k h hf,
+    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceOrientationIso_hom]
+  have n1 := congrArg (sheafCompose _ 𝕆ₑ[k, E] I).map
+    (Sheaf.pullbackPushforwardBaseChange_naturality (ModuleCat.{w} k)
+      (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap h).symm
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+        (modelWithCornersHalfSpaceOrSelf
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+        (modelWithCornersHalfSpaceOrSelf
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint
+          h)).hom)
+  have n2 := Sheaf.pushforwardSheafComposeIso_hom_naturality 𝕆ₑ[k, E] I
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)
+    ((Sheaf.pullback (ModuleCat.{w} k)
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceMap h)).map
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+        (modelWithCornersHalfSpaceOrSelf
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+        (modelWithCornersHalfSpaceOrSelf
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint
+          h)).hom)
+  have hL := congrArg (sheafCompose _ 𝕆ₑ[k, E] I).map
+    (𝒜.regZeroSetOverlap_untwisted_boundary_square k h)
+  simp only [Functor.map_comp, Category.assoc] at n1 hL ⊢
+  rw [reassoc_of% n1, reassoc_of% n2]
+  have n3 : (Sheaf.pushforward (ModuleCat.{w} k) (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)).map
+        ((sheafCompose _ 𝕆ₑ[k, E] I).map ((Sheaf.pullback (ModuleCat.{w} k)
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceMap h)).map
+          (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+            (modelWithCornersHalfSpaceOrSelf
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+            (modelWithCornersHalfSpaceOrSelf
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint
+              h)).hom)) ≫
+      (Sheaf.pushforward (ModuleCat.{w} k) (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)).map
+        ((sheafCompose _ 𝕆ₑ[k, E] I).map ((Sheaf.pullback (ModuleCat.{w} k)
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceMap h)).map
+          (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+            (modelWithCornersHalfSpaceOrSelf
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+            (modelWithCornersHalfSpaceOrSelf
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint
+              h)).inv)) = 𝟙 _ := by
+    simp only [← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id]
+  rw [reassoc_of% n3, ← Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,
+    ← Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc, reassoc_of% hL]
+  congr 1
+  erw [← Functor.map_comp_assoc (sheafCompose _ 𝕆ₑ[k, E] I),
+    ← Functor.map_comp_assoc (sheafCompose _ 𝕆ₑ[k, E] I),
+    ← Functor.map_comp_assoc (sheafCompose _ 𝕆ₑ[k, E] I)]
+  congr 1
+  congr 1
+  erw [Functor.map_comp (Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h))]
+  simp only [Category.assoc]
+  rfl
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
