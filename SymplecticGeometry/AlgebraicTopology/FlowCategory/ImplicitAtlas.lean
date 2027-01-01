@@ -79,6 +79,9 @@ footprints. The index sets of the restriction carry the classical decidable equa
 structure puts on index sets (`decidableEqSubIndex`). It is a scoped instance: other files that
 state lemmas about the restriction open `SymplecticGeometry.FlowCategoryDiagram.ImplicitAtlas`, so
 that `atlas_restrict` and its neighbours elaborate and rewrite with the same decidable equality.
+`restrict` is reducible, so that `simp` sees through it to the fields of `𝒜` it is built from
+(`(𝒜.restrict B hB).Abar t` is `B t`) and rewrites its atlases with the lemmas about relabelling,
+such as `ImplicitAtlasWithBoundary.footprint_relabel`.
 
 All the atlases of a triple and a stratum live in one universe `w`, with the coefficient ring of
 the orientation data, as the orientation data
@@ -486,7 +489,7 @@ atlas over a stratum `s` is the subatlas of that of `𝒜` on the indices of `B`
 `𝒜.atlas t s` along `Stratum.atlasIndex.restrict`, with the stratification, local model and
 orientation data of `𝒜` carried along. Its three compatibilities are those of `𝒜`, relabelled and
 composed with the identifications of successive relabellings. -/
-@[expose]
+@[reducible, expose]
 noncomputable def restrict : D.ImplicitAtlas k where
   Abar t := B t
   Γ t s a := 𝒜.Γ t s (Stratum.atlasIndex.restrict 𝒜.Abar B s.val a)
@@ -601,7 +604,6 @@ lemma act_restrict (t : Triple D.P) (s : D.strata t) :
 open Classical in
 /-- The atlas of the restriction over a stratum `s` is the relabelling of that of `𝒜` along the
 inclusion `Stratum.atlasIndex.restrict` of index sets. -/
-@[simp]
 lemma atlas_restrict (t : Triple D.P) (s : D.strata t) :
     (𝒜.restrict B hB).atlas t s =
       (𝒜.atlas t s).relabel (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)
@@ -611,7 +613,6 @@ lemma atlas_restrict (t : Triple D.P) (s : D.strata t) :
 open Classical in
 /-- The stratification of the atlas of the restriction over a stratum `s` is the relabelling of
 that of `𝒜`. -/
-@[simp]
 lemma strat_restrict (t : Triple D.P) (s : D.strata t) :
     (𝒜.restrict B hB).strat t s =
       (𝒜.strat t s).relabel (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)
@@ -621,7 +622,6 @@ lemma strat_restrict (t : Triple D.P) (s : D.strata t) :
 open Classical in
 /-- The orientation data of the atlas of the restriction over a stratum `s` are the relabelling
 of those of `𝒜`. -/
-@[simp]
 lemma orientation_restrict (t : Triple D.P) (s : D.strata t) :
     (𝒜.restrict B hB).orientation t s =
       (𝒜.orientation t s).relabel (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)
