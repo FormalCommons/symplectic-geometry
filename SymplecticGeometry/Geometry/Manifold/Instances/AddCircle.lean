@@ -16,6 +16,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.PolarCoord
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # Polar coordinates on the circle `AddCircle p`, and periodic maps descending to circles and tori
@@ -89,7 +90,7 @@ variable (p n) in
 theorem contMDiff_ofReal_mul_toCircle :
     ContMDiff (𝓘(ℝ).prod 𝓘(ℝ)) 𝓘(ℝ, ℂ) n
       (fun q : AddCircle p × ℝ ↦ (q.2 : ℂ) * (toCircle q.1 : ℂ)) :=
-  contDiff_mul.comp_contMDiff ((ofRealCLM.contMDiff.comp contMDiff_snd).prodMk_space
+  contDiff_mul.comp_contMDiff (contMDiff_snd.ofReal.prodMk_space
     ((contMDiff_coe_toCircle n).comp contMDiff_fst))
 
 /-- **The derivative of polar coordinates.** At `(θ, r)`, the derivative of
