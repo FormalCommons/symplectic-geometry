@@ -72,8 +72,9 @@ end TopCat.Presheaf
 namespace TopCat.Sheaf
 
 /-- The forgetful functor from sheaves to presheaves on a space `X`, with values in a preadditive
-category, is additive. This is Mathlib's instance for `sheafToPresheaf`, which instance search does
-not see through the definition `TopCat.Sheaf.forget`. -/
+category, is additive. This is Mathlib's `Functor.fullSubcategoryInclusion_additive`, since
+`sheafToPresheaf` is the inclusion of a full subcategory; instance search does not see through the
+definition `TopCat.Sheaf.forget` to find it. -/
 instance additive_forget {C : Type*} [Category* C] [Preadditive C] (X : TopCat.{u}) :
     (forget C X).Additive :=
   inferInstanceAs (sheafToPresheaf _ C).Additive
