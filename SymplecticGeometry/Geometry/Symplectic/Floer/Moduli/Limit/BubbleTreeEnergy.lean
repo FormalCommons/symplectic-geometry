@@ -387,6 +387,13 @@ theorem natCard_subtype_parent_eq_some (j : L.ι) :
     Nat.card {i // L.parent i = Option.some j} = (L.Z j).card :=
   (Nat.card_congr (L.bijOn_w j).equiv).trans (by simp)
 
+/-- **The root level.** The level `root` is a level of the rescaling of the tree, with centres
+`s₀` and scales `ε₀`, at the point `w₀`. -/
+theorem isBubbleLevel_root : IsBubbleLevel ω Ks Kt J₀ e u s₀ ε₀ w₀ (L.ε' L.root) (L.s' L.root)
+    (L.Z L.root) (L.v L.root) (L.q L.root) (L.m' L.root) (L.a L.root) := by
+  have h := L.isBubbleLevel L.root
+  rwa [L.s_root, L.ε_root, L.w_root] at h
+
 /-- **The scales of every level are eventually positive** when those of the root are: the scales
 of a child are those of its parent times its relative scales, which tend to `0` from above
 (`IsBubbleLevel.eventually_mul_pos`), so this follows by induction from the root, an ancestor of
