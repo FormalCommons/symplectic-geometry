@@ -559,6 +559,27 @@ theorem domainMotion_cylinders_zero (i : Fin (x.domain.length + 1)) :
   rwa [x.domain.stratumPoint_of_eq_zero (TrajectoryDomain.eq_zero_of_mem_stratumSlice
     g.y_mem_stratumSlice p ⟨i, hp.symm⟩ (.inl hp0)), hp, hp0] at h
 
+/-- **The inverse of the domain motion fixes the disc about the point `0` of a cylinder.** The
+point `0` of each cylinder does not move (`domainMotion_cylinders_zero`), so on the closed disc of
+radius `x.motionRadius` about it the inverse of the domain motion is the translation by zero
+(`domainMotion_symm_eq_sub`). -/
+theorem domainMotion_symm_cylinders_eq_self (i : Fin (x.domain.length + 1)) {z : ℂ}
+    (hz : ‖z‖ ≤ x.motionRadius) :
+    (g.domainMotion hy (x.domain.cylinders i)).symm z = z := by
+  obtain ⟨p, hp, hp0⟩ := (NodalGluing.Marking.mem_specialPoints_iff_exists_specialPoint _).1
+    (x.domain.zero_mem_specialPoints_cylinders i)
+  let k : x.motionIndices (x.domain.cylinders i) :=
+    ⟨p, mem_motionIndices_iff.2 ⟨hp, hp0 ▸ OnePoint.coe_ne_infty 0⟩⟩
+  have hc : x.motionCenter _ k = 0 := by
+    have h := congrArg Sigma.snd (specialPoint_eq_motionCenter k)
+    exact OnePoint.coe_injective (h.symm.trans hp0)
+  have hd : x.motionDisplacement g.y _ k = 0 := by
+    have h := g.domainMotion_motionCenter hy k
+    rw [hc, domainMotion_cylinders_zero, zero_add] at h
+    exact (OnePoint.coe_injective h).symm
+  rw [g.domainMotion_symm_eq_sub hy (i := k) (by rwa [hc, hd, add_zero, mem_closedBall_zero_iff]),
+    hd, sub_zero]
+
 /-- The domain motion is the identity near `∞`. -/
 theorem domainMotion_eventuallyEq_id_infty : g.domainMotion hy v =ᶠ[𝓝 ∞] id :=
   cutoffTranslationOnePoint_eventuallyEq_id _ (hy.mul_sum_norm_lt v)
