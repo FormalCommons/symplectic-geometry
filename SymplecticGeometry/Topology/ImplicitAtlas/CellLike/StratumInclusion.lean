@@ -1078,12 +1078,10 @@ def partialVirtualComplexIicInclusion (I : Finset A) {J B : Finset A} (hJB : J �
       ((σ.restrictAtlas t).partialVirtualComplex k n I hJB) :=
   Functor.whiskerRight
     (ImplicitAtlas.Core.deformationPairPresheafHom
-      ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩
-      ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩
+      (TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal)
+      (TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
       I hJB (σ.deformationIicInclusion h I hJB)
       (σ.deformationIicInclusion_deformationAction h I hJB)
       fun _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
@@ -1101,12 +1099,10 @@ theorem partialVirtualComplexIicInclusion_app (I : Finset A) {J B : Finset A} (h
     (σ.partialVirtualComplexIicInclusion h k n I hJB).app K =
       (ImplicitAtlas.invariantChainsFunctor ρ k B _).map
         ((ImplicitAtlas.Core.deformationPairPresheafHom
-          ⟨TopologicalSpace.Compacts.properPreimage
-            (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal,
-            TopologicalSpace.Compacts.properPreimage_mono _⟩
-          ⟨TopologicalSpace.Compacts.properPreimage
-            (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal,
-            TopologicalSpace.Compacts.properPreimage_mono _⟩
+          (TopologicalSpace.Compacts.properPreimageOrderHom
+            (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal)
+          (TopologicalSpace.Compacts.properPreimageOrderHom
+            (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
           I hJB (σ.deformationIicInclusion h I hJB)
           (σ.deformationIicInclusion_deformationAction h I hJB)
           fun _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
@@ -1211,12 +1207,10 @@ theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexMap {I I' J 
   rw [← Functor.whiskerRight_app, ← Functor.whiskerRight_app]
   exact
     ImplicitAtlas.Core.whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexMap_app
-      (φ₁ := ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩)
-      (φ₂ := ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩)
+      (φ₁ := TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal)
+      (φ₂ := TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
       k n hII' hI'J' hJ'J hJB _ _ _ _ _ _
       (fun p ↦ σ.deformationIicInclusion_deformationMap h hII' (hII'.trans hI'J') hJ'J hJB
         subset_rfl p 0) K
@@ -1249,12 +1243,10 @@ theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexArrow
   open ImplicitAtlas.Core in
   exact
     whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexArrow_app
-      (φ₁ := ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩)
-      (φ₂ := ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩)
+      (φ₁ := TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal)
+      (φ₂ := TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
       k n hΓ hII' hI'J' hJ'J hJB _ _ _ _ _ _
       (fun p ↦ σ.deformationIicInclusion_deformationMap h hII' (hII'.trans hI'J') hJ'J hJB
         subset_rfl p 0) K
@@ -1288,12 +1280,10 @@ theorem partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualCom
   open ImplicitAtlas.Core in
   exact
     whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexReindexIso_hom_app
-      (φ₁ := ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩)
-      (φ₂ := ⟨TopologicalSpace.Compacts.properPreimage
-        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal,
-        TopologicalSpace.Compacts.properPreimage_mono _⟩)
+      (φ₁ := TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal)
+      (φ₂ := TopologicalSpace.Compacts.properPreimageOrderHom
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
       k I hJB _ _ _ m hd K
 
 variable (k) in
@@ -1318,13 +1308,11 @@ def partialVirtualDiagramIicInclusion (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : 
           (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal :=
   -- the pushforward along `X^≤s → X` is, by definition, the precomposition with `K ↦ K ∩ X^≤s`
   ImplicitAtlas.Core.partialVirtualDiagramSupportHom
-    (φ₁ := ⟨TopologicalSpace.Compacts.properPreimage
-      (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal,
-      TopologicalSpace.Compacts.properPreimage_mono _⟩)
-    (φ₂ := ⟨TopologicalSpace.Compacts.properPreimage
-      (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal,
-      TopologicalSpace.Compacts.properPreimage_mono _⟩) k
-    (fun I {_} hJB ↦ σ.deformationIicInclusion h I hJB)
+    (φ₁ := TopologicalSpace.Compacts.properPreimageOrderHom
+      (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal)
+    (φ₂ := TopologicalSpace.Compacts.properPreimageOrderHom
+      (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
+    k (fun I {_} hJB ↦ σ.deformationIicInclusion h I hJB)
     (fun I {_} hJB ↦ σ.deformationIicInclusion_deformationAction h I hJB)
     (fun I {_} hJB _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
       fun _ hx ↦ by simpa using hx)
@@ -1338,13 +1326,11 @@ theorem partialVirtualDiagramIicInclusion_def (hΓ : ∀ α, IsUnit (Nat.card (�
     (B : Finset A) :
     σ.partialVirtualDiagramIicInclusion h k hΓ n B =
       ImplicitAtlas.Core.partialVirtualDiagramSupportHom
-        (φ₁ := ⟨TopologicalSpace.Compacts.properPreimage
-          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal,
-          TopologicalSpace.Compacts.properPreimage_mono _⟩)
-        (φ₂ := ⟨TopologicalSpace.Compacts.properPreimage
-          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal,
-          TopologicalSpace.Compacts.properPreimage_mono _⟩) k
-        (fun I {_} hJB ↦ σ.deformationIicInclusion h I hJB)
+        (φ₁ := TopologicalSpace.Compacts.properPreimageOrderHom
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal)
+        (φ₂ := TopologicalSpace.Compacts.properPreimageOrderHom
+          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
+        k (fun I {_} hJB ↦ σ.deformationIicInclusion h I hJB)
         (fun I {_} hJB ↦ σ.deformationIicInclusion_deformationAction h I hJB)
         (fun I {_} hJB _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
           fun _ hx ↦ by simpa using hx)

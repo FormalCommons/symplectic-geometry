@@ -6,8 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation
+public import SymplecticGeometry.Topology.Sets.Compacts
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation
 import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
 
 /-!
@@ -82,7 +83,7 @@ theorem mapsTo_deformationInclusion_compl_deformationSupportHom (I : Finset A) {
     (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
     Set.MapsTo (deformationInclusion hR I hJB)
       ((((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).deformationSupportHom I hJB).comp
-        ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩ K)ᶜ
+        (Compacts.properPreimageOrderHom hYc.isProperMap_ofHom_subtypeVal) K)ᶜ
       (𝒜.deformationSupportHom I hJB K)ᶜ :=
   fun p hp h ↦ hp (deformationSupport_mono
     (Compacts.coe_properPreimage hYc.isProperMap_ofHom_subtypeVal K).superset
@@ -104,12 +105,26 @@ def partialVirtualComplexPushforwardInclusion (I : Finset A) {J B : Finset A} (h
       (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualComplex k d I hJB) ⟶
       𝒜.partialVirtualComplex k d I hJB :=
   Functor.whiskerRight
-    (deformationPairPresheafHom ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩
+    (deformationPairPresheafHom (Compacts.properPreimageOrderHom hYc.isProperMap_ofHom_subtypeVal)
       OrderHom.id I hJB (deformationInclusion hR I hJB) (deformationInclusion_deformationAction hR)
       (mapsTo_deformationInclusion_compl_deformationSupportHom hR hYc I hJB))
     (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
 
 variable {hYc k d}
+
+/-- The inclusion of the pushed-forward partial virtual complexes is the map of invariant
+relative chains of the map of deformation pairs induced by the inclusion of deformation spaces,
+along the proper preimage on the side of `𝒞` and the identity on the side of `𝒜`. -/
+theorem partialVirtualComplexPushforwardInclusion_def (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) :
+    partialVirtualComplexPushforwardInclusion hR hYc k d I hJB =
+      Functor.whiskerRight
+        (deformationPairPresheafHom
+          (Compacts.properPreimageOrderHom hYc.isProperMap_ofHom_subtypeVal) OrderHom.id I hJB
+          (deformationInclusion hR I hJB) (deformationInclusion_deformationAction hR)
+          (mapsTo_deformationInclusion_compl_deformationSupportHom hR hYc I hJB))
+        (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) :=
+  (rfl)
 
 /-- The component at `K` of the inclusion of the pushed-forward partial virtual complexes is the
 map of invariant relative chains induced by the inclusion of the deformation pair of `K ∩ Y` into
@@ -121,7 +136,7 @@ theorem partialVirtualComplexPushforwardInclusion_app (I : Finset A) {J B : Fins
         (deformationPairInclusion hR I hJB (K := K.unop)
           (K' := Compacts.properPreimage hYc.isProperMap_ofHom_subtypeVal K.unop)
           (Compacts.coe_properPreimage _ _).superset) := by
-  rw [partialVirtualComplexPushforwardInclusion, Functor.whiskerRight_app]
+  rw [partialVirtualComplexPushforwardInclusion_def, Functor.whiskerRight_app]
   -- Both maps of pairs are induced by the inclusion of deformation spaces.
   refine congrArg _ (NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
     (ConcreteCategory.hom_ext _ _
@@ -146,7 +161,7 @@ theorem partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexMap
   rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app]
   -- the map of deformation pairs of the inclusion, for `φ₁` the proper preimage and `φ₂ = id`
   exact whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexMap_app
-    (φ₁ := ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩)
+    (φ₁ := Compacts.properPreimageOrderHom hYc.isProperMap_ofHom_subtypeVal)
     (φ₂ := OrderHom.id) k d hII' hI'J' hJ'J hJB _ _ _ _ _ _
     (fun p ↦ deformationInclusion_deformationMap hR hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
       p 0) K
@@ -169,7 +184,7 @@ theorem partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexArro
   refine NatTrans.ext (funext fun K ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app]
   exact whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexArrow_app
-    (φ₁ := ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩)
+    (φ₁ := Compacts.properPreimageOrderHom hYc.isProperMap_ofHom_subtypeVal)
     (φ₂ := OrderHom.id) k d hΓ hII' hI'J' hJ'J hJB _ _ _ _ _ _
     (fun p ↦ deformationInclusion_deformationMap hR hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
       p 0) K
