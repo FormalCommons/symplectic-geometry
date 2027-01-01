@@ -55,6 +55,12 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
   `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`), and
   whose three compatibilities have the order isomorphisms of those of `𝒜`
   (`isoLE_restrict_orderIso`, `isoFace_restrict_orderIso`, `isoProd_restrict_orderIso`).
+* `FlowCategoryDiagram.ImplicitAtlas.restrictUnivStratIso`: over each stratum, the cell-like
+  stratified atlas of the restriction of `𝒜` to all of its indices is isomorphic to that of `𝒜`;
+  `FlowCategoryDiagram.ImplicitAtlas.restrictRestrictStratIso`: that of a restriction of a
+  restriction is isomorphic to that of one restriction, to the images of the indices. The index
+  sets differ by an equivalence, along which the left side is relabelled back; the order
+  isomorphisms are the identity.
 
 ## Implementation notes
 
@@ -80,7 +86,8 @@ neighbours. The covering axiom `Covers` asks for the footprints over every strat
 footprints that the three compatibilities relabel along then cover too
 (`iUnion_footprint_restrict_inclusion` and its neighbours), as isomorphic atlases have the same
 footprints. The index sets of the restriction carry the classical decidable equality that the
-structure puts on index sets (`decidableEqSubIndex`). It is a scoped instance: other files that
+structure puts on index sets (`decidableEqSubIndex`, and `decidableEqRestrictSubIndex` for the
+index sets of a restriction of a restriction). These are scoped instances: other files that
 state lemmas about the restriction open `SymplecticGeometry.FlowCategoryDiagram.ImplicitAtlas`, so
 that `atlas_restrict` and its neighbours elaborate and rewrite with the same decidable equality.
 `restrict` is reducible, so that `simp` sees through it to the fields of `𝒜` it is built from
@@ -420,13 +427,13 @@ theorem covers_univ : 𝒜.Covers fun _ ↦ univ := fun t s ↦
   (𝒜.atlas t s).iUnion_footprint_map_of_surjective _ fun a ↦ by
     simpa using (Stratum.atlasIndex.range_restrict (B := fun _ ↦ univ) s.val).ge (mem_univ a)
 
-/-- The classical decidable equality of the sub-index-sets `B T`: the one that
+/-- The classical decidable equality of a set `S` of indices of `𝒜` at a triple `T`: the one that
 `FlowCategoryDiagram.ImplicitAtlas` puts on the index sets of its atlases. It is a scoped instance
-of high priority, so that the index sets of `restrict` and the statements of its lemmas
-(`atlas_restrict` and its neighbours) elaborate with the same decidable equality once
-`FlowCategoryDiagram.ImplicitAtlas` is opened. -/
-noncomputable abbrev decidableEqSubIndex (T : Triple D.P) :
-    DecidableEq (B T) :=
+of high priority, so that the index sets of `restrict`, such as the sub-index-sets `B T`, `univ`
+and `Subtype.val '' C T`, and the statements of its lemmas (`atlas_restrict` and its neighbours)
+elaborate with the same decidable equality once `FlowCategoryDiagram.ImplicitAtlas` is opened. -/
+noncomputable abbrev decidableEqSubIndex {T : Triple D.P} (S : Set (𝒜.Abar T)) :
+    DecidableEq S :=
   fun a b ↦ Classical.propDecidable (a = b)
 
 attribute [scoped instance high] decidableEqSubIndex
@@ -715,6 +722,103 @@ theorem Covers.of_restrict {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Cov
       Stratum.atlasIndex.place_mk, Stratum.atlasIndex.place_def]
   · exact (Stratum.atlasIndex.snd_restrict_heq ..).trans
       (Stratum.atlasIndex.snd_restrict_heq ..).symm
+
+/-! #### Restricting to all indices, and restricting twice -/
+
+variable (𝒜) in
+open Classical in
+/-- The atlas of the restriction of `𝒜` to all of its indices, over a stratum `s`, is that of `𝒜`:
+its index set `Stratum.atlasIndex (fun T ↦ univ) s` is identified with that of `𝒜` by
+`Equiv.Set.univ` at each place, and once relabelled back along this equivalence, the
+stratification is isomorphic to `𝒜.strat t s`. It is `Iso.relabelSymm` of the isomorphism
+`relabelCongrIso` of the relabellings along the two equal embeddings of index sets
+(`Stratum.atlasIndex.restrict_univ`). -/
+noncomputable def restrictUnivStratIso (t : Triple D.P) (s : D.strata t) :
+    (((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t s).relabel
+      (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
+        Equiv.Set.univ (𝒜.Abar x.val.triple)).symm.toEmbedding
+      (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+        (Equiv.symm _).surjective)).Iso (𝒜.strat t s) :=
+  CellLikeStratification.Iso.relabelSymm _ <| (𝒜.strat t s).relabelCongrIso _
+    (Stratum.atlasIndex.restrict_univ 𝒜.Abar s.val)
+    (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.surjective _))
+
+open Classical CellLikeStratification in
+/-- The isomorphism of atlases of `restrictUnivStratIso`: the relabelling along the inverse of the
+equivalence of index sets of `relabelCongrIso`, followed by `relabelRelabelSymmIso`. -/
+@[simp]
+theorem restrictUnivStratIso_toIso (t : Triple D.P) (s : D.strata t) :
+    (𝒜.restrictUnivStratIso t s).toIso =
+      (((𝒜.strat t s).relabelCongrIso _ (Stratum.atlasIndex.restrict_univ 𝒜.Abar s.val)
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+            (Equiv.surjective _))).toIso.relabelCore _
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+          (Equiv.symm _).surjective)).trans
+        ((𝒜.atlas t s).toCore.relabelRelabelSymmIso
+          (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
+            Equiv.Set.univ (𝒜.Abar x.val.triple))) :=
+  Iso.relabelSymm_toIso ..
+
+open Classical CellLikeStratification in
+/-- The order isomorphism of `restrictUnivStratIso` is the identity of the strata below `s`. -/
+@[simp]
+theorem restrictUnivStratIso_orderIso (t : Triple D.P) (s : D.strata t) :
+    (𝒜.restrictUnivStratIso t s).orderIso = OrderIso.refl _ := by
+  rw [restrictUnivStratIso, Iso.relabelSymm_orderIso, relabelCongrIso_orderIso]
+
+/-- The classical decidable equality of a set `S` of indices of a restriction `𝒜.restrict B hB` at
+a triple `T`, such as the sub-index-sets `C T` of `(𝒜.restrict B hB).restrict C hC`: that of
+`decidableEqSubIndex` for the restriction. Instance search does not find `decidableEqSubIndex`
+there, as it sees the index sets `(𝒜.restrict B hB).Abar T` only through their definition `B T`,
+so this is a scoped instance of its own, of high priority. -/
+noncomputable abbrev decidableEqRestrictSubIndex {T : Triple D.P} (S : Set (B T)) :
+    DecidableEq S :=
+  fun a b ↦ Classical.propDecidable (a = b)
+
+attribute [scoped instance high] decidableEqRestrictSubIndex
+
+open Classical in
+/-- The atlas of a restriction of a restriction, over a stratum `s`, is that of one restriction:
+for sub-index-sets `C t ⊆ B t` satisfying the covering axiom for `𝒜.restrict B hB`, the index
+set of `(𝒜.restrict B hB).restrict C hC` over `s` is identified with that of
+`𝒜.restrict (fun t ↦ Subtype.val '' C t)` by `Equiv.Set.image` at each place, and once relabelled
+back along this equivalence, the stratification is isomorphic to that of the single restriction.
+It is `relabelRelabelRelabelSymmIso` along the commuting square of embeddings of index sets
+`Stratum.atlasIndex.restrict_trans_restrict`. -/
+noncomputable def restrictRestrictStratIso {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Covers C)
+    (t : Triple D.P) (s : D.strata t) :
+    ((((𝒜.restrict B hB).restrict C hC).strat t s).relabel
+      (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
+        Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).symm.toEmbedding
+      (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)).Iso
+      ((𝒜.restrict (fun t ↦ Subtype.val '' C t) (hB.of_restrict hC)).strat t s) :=
+  (𝒜.strat t s).relabelRelabelRelabelSymmIso _ _ _
+    (Stratum.atlasIndex.restrict_trans_restrict C s.val)
+
+open Classical CellLikeStratification in
+/-- The isomorphism of atlases of `restrictRestrictStratIso`: the relabelling along the inverse of
+the equivalence of index sets of `relabelRelabelCongrIso`, followed by `relabelRelabelSymmIso`. -/
+@[simp]
+theorem restrictRestrictStratIso_toIso {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Covers C)
+    (t : Triple D.P) (s : D.strata t) :
+    (restrictRestrictStratIso hB hC t s).toIso =
+      (((𝒜.strat t s).relabelRelabelCongrIso _ _ _
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.surjective _))
+          (Stratum.atlasIndex.restrict_trans_restrict C s.val)).toIso.relabelCore _
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+          (Equiv.symm _).surjective)).trans
+        (((𝒜.restrict (fun t ↦ Subtype.val '' C t) (hB.of_restrict hC)).atlas t s).toCore
+          |>.relabelRelabelSymmIso (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
+            Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective)) :=
+  relabelRelabelRelabelSymmIso_toIso ..
+
+open Classical CellLikeStratification in
+/-- The order isomorphism of `restrictRestrictStratIso` is the identity of the strata below `s`. -/
+@[simp]
+theorem restrictRestrictStratIso_orderIso {C : ∀ t, Set (B t)}
+    (hC : (𝒜.restrict B hB).Covers C) (t : Triple D.P) (s : D.strata t) :
+    (restrictRestrictStratIso hB hC t s).orderIso = OrderIso.refl _ := by
+  rw [restrictRestrictStratIso, relabelRelabelRelabelSymmIso_orderIso]
 
 end restrict
 
