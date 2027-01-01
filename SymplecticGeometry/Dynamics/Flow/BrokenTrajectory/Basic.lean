@@ -96,7 +96,8 @@ In the namespace `Flow`:
   the start and the end of a broken trajectory are rest points.
 * `value_lt_of_mem_brokenTrajectoryRecords`, `value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords`,
   `level_mem_Ioo_of_mem_brokenTrajectoryRecords`: the values along a broken trajectory.
-* `trajectoryRecords_subset_brokenTrajectoryRecords`, `mem_trajectoryRecords_of_chain_one`,
+* `trajectoryRecords_subset_brokenTrajectoryRecords`,
+  `trajectoryRecords_subset_brokenTrajectoryRecords_of_ne`, `mem_trajectoryRecords_of_chain_one`,
   `brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem`: unbroken trajectories are the
   broken trajectories with one component.
 * `mem_trajectoryRecords_or_exists_chain`, `exists_apply_eq_of_mem_Ioo`,
@@ -570,6 +571,15 @@ theorem trajectoryRecords_subset_brokenTrajectoryRecords (hp : ∀ t, φ t p = p
   refine ⟨1, ![p, r], ![y], rfl, rfl, fun j ↦ ?_, fun j ↦ ?_, fun j ↦ ?_, fun i ↦
     ⟨(hw i).1, 0, (hw i).2⟩⟩ <;> fin_cases j
   exacts [hp, hr, hpr, hy]
+
+/-- **Unbroken trajectories between distinct points are broken trajectories with one component.**
+On a Hausdorff space the ends of a trajectory are rest points of the flow, so they need not be
+assumed fixed. -/
+theorem trajectoryRecords_subset_brokenTrajectoryRecords_of_ne [T2Space M] (hpr : p ≠ r)
+    (c : ι → ℝ) : φ.trajectoryRecords f p r c ⊆ φ.brokenTrajectoryRecords f p r c := fun w hw ↦ by
+  obtain ⟨y, hy, -⟩ := mem_trajectoryRecords.1 hw
+  exact trajectoryRecords_subset_brokenTrajectoryRecords (fixed_of_mem_unstableSet hy.1)
+    (fixed_of_mem_stableSet hy.2) hpr c hw
 
 /-- **A broken trajectory with one component is unbroken.** The record of a broken trajectory from
 `p` to `r` whose chain of rest points is `p, r` is the record of the trajectory from `p` to `r`

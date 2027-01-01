@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 
 /-!
-# The twist by the orientation line of `E_(J∖I)`
+# The twists by the orientation lines of `E_(J∖I)` and of `E_I`
 
 For an implicit atlas with obstruction spaces `E_α` and finite sets of indices `I` and `J`, the
 comparisons of orientation sheaves between the regular loci `X_J^reg` and `X_I^reg` twist a sheaf
@@ -17,12 +17,16 @@ of `k`-modules by the orientation line of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`:
 hom `Hom(k ⊗ o(E_(J∖I)), -)` of `ModuleCat k` to it. This file gives that functor a notation, so
 that both the slice comparisons of `SliceNormalOrientation/Basic.lean` and the comparisons of the
 two steps of the split coordinate in `SplitSliceIso.lean`, which does not import that file, can
-write it.
+write it. It also gives a notation to the twist `Hom(k ⊗ o(E_I), -)` by the orientation line of
+the whole space `E_I = ∏_(α ∈ I) E_α`, which the virtual orientation sheaf and its comparisons
+apply.
 
 ## Notation
 
 * `𝕆[k, E](I, J)`, scoped in `TauCeti.ImplicitAtlasWithBoundary`: the functor
   `Hom(k ⊗ o(E_(J∖I)), -)` on `ModuleCat k`.
+* `𝕆ₑ[k, E] I`, scoped in `TauCeti.ImplicitAtlasWithBoundary`: the functor
+  `Hom(k ⊗ o(E_I), -)` on `ModuleCat k`.
 
 ## References
 
@@ -36,17 +40,27 @@ public section
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
-/-- `𝕆[k, E](I, J)` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
-the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. It twists the pullback in
-`regLocusSliceTwistedOrientationSheaf`, the slice comparisons built on that sheaf, and the
-slice isomorphisms of the two steps of the split coordinate in `SplitSliceIso.lean`. -/
+/-- `𝕆ₑ[k, E] I` is the twist `Hom(k ⊗ o(E_I), -)` by the `k`-module `k ⊗ o(E_I)`, for the
+orientation module `o(E_I)` of the whole space `E_I = ∏_(α ∈ I) E_α`. It twists the orientation
+sheaf of the regular locus in the virtual orientation sheaf and in its comparisons. -/
 -- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
 -- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
 -- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
 -- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
--- `I` and `J` are written as a pair in parentheses, not side by side: `notation3` puts no
--- space between two juxtaposed arguments that print in parentheses, and takes no spacing hint
--- there, so `(I.map f) (J.map f)` would print run together.
+-- The expansion of `𝕆[k, E](I, J)` below is this one at `J \ I`; declared later, its delaborator
+-- is tried first, so that `𝕆[k, E](I, J)` does not print as `𝕆ₑ[k, E] (J \ I)`.
+scoped notation3:max "𝕆ₑ[" k ", " E "] " I:max =>
+  CategoryTheory.ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
+    ((α : (I : Finset _)) → (E : _ → Type _) α.val))))
+
+/-- `𝕆[k, E](I, J)` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
+the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. It twists the pullback in
+`regLocusSliceTwistedOrientationSheaf`, the slice comparisons built on that sheaf, and the
+slice isomorphisms of the two steps of the split coordinate in `SplitSliceIso.lean`. -/
+-- As for `𝕆ₑ[k, E] I`, `k` and `E` are arguments and `E` is ascribed a type. `I` and `J` are
+-- written as a pair in parentheses, not side by side: `notation3` puts no space between two
+-- juxtaposed arguments that print in parentheses, and takes no spacing hint there, so
+-- `(I.map f) (J.map f)` would print run together.
 scoped notation3:max "𝕆[" k ", " E "]" "(" I ", " J ")" =>
   CategoryTheory.ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
     ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))

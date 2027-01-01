@@ -49,6 +49,11 @@ which is one more than its number of breaks: the record through a chain `x : Fin
   isolated, the number of breaks is positive exactly when there is a break.
 * `SymplecticGeometry.mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero`: a
   broken trajectory without breaks is the record of an unbroken trajectory.
+* `SymplecticGeometry.negGradientBrokenTrajectoryBreaks_eq_empty_of_mem_trajectoryRecords`: an
+  unbroken trajectory has no breaks.
+* `SymplecticGeometry.isOpen_preimage_val_trajectoryRecords_negGradientFlow`: when the critical
+  points are isolated, the unbroken trajectories form an open subset of the space of broken
+  trajectories.
 
 ## References
 
@@ -248,6 +253,52 @@ theorem mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero {I
   exact Flow.mem_trajectoryRecords_of_chain_one rfl rfl hz
     (Flow.apply_brokenRecordThrough_and_exists (hf.continuous (n := 2))
       (fun _ ↦ strictAnti_negGradientFlow g hf) hz hc)
+
+/-- **An unbroken trajectory has no breaks.** For `x ≠ y` and levels `c` dense between `f y` and
+`f x`, the record of a trajectory of the negative gradient flow from `x` to `y` passes through no
+critical point other than `x` and `y`. -/
+theorem negGradientBrokenTrajectoryBreaks_eq_empty_of_mem_trajectoryRecords
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (hxy : x ≠ y) {w : c ⁻¹' Ioo (f y) (f x) → M}
+    (hw : w ∈ (negGradientFlow g hf).trajectoryRecords f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c)) :
+    negGradientBrokenTrajectoryBreaks g hf c x y w = ∅ := by
+  refine eq_empty_of_forall_notMem fun q ⟨hq, hqx, hqy, h⟩ ↦ ?_
+  by_cases hxq : f x ≤ f q
+  · exact hqx (h.symm.trans (Flow.brokenTrajectoryLevelPoint_of_apply_le hxq))
+  by_cases hqy' : f q ≤ f y
+  · exact hqy (h.symm.trans (Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords g hf hxy _ hw) hqy'))
+  have hm := brokenTrajectoryLevelPoint_negGradientFlow_mem_of_mem_trajectoryRecords g hf hdense
+    hw ⟨not_le.1 hqy', not_le.1 hxq⟩
+  rw [h] at hm
+  exact hqx (Flow.eq_of_mem_unstableSet (negGradientFlow_eq_self g hf hq) hm.1)
+
+/-- **The unbroken trajectories form an open set.** Let the critical points of `f` be isolated,
+and `lv` be levels dense between `f y` and `f x`, none of those strictly between `f y` and `f x` a
+critical value. In the space of broken trajectories of the negative gradient flow from `x` to `y`
+on the levels of `lv`, the records of trajectories from `x` to `y` form an open set. Tau Ceti's
+analogue for pairs of points on two levels is the private `isOpen_setOf_fst_mem`
+(`TauCeti/Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`). -/
+theorem isOpen_preimage_val_trajectoryRecords_negGradientFlow
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i) :
+    IsOpen (((↑) : (negGradientFlow g hf).brokenTrajectorySpace f lv x y →
+        (lv ⁻¹' Ioo (f y) (f x) → M)) ⁻¹'
+      (negGradientFlow g hf).trajectoryRecords f x y
+        ((lv ⁻¹' Ioo (f y) (f x)).domRestrict lv)) := by
+  refine isOpen_iff_mem_nhds.2 fun ⟨w₀, hw₀⟩ h₀ ↦ preimage_coe_mem_nhds_subtype.2 ?_
+  have hE := negGradientBrokenTrajectoryBreaks_eq_empty_of_mem_trajectoryRecords g hf hdense
+    (Flow.mem_brokenTrajectorySpace.1 hw₀).1 h₀
+  filter_upwards [self_mem_nhdsWithin,
+    eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp g hf hisol hdense hw₀]
+    with w hw himp
+  refine mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero g hf hdense hlv hw ?_
+  have hE' : negGradientBrokenTrajectoryBreaks g hf lv x y w = ∅ :=
+    eq_empty_of_forall_notMem fun q ⟨hq, hqx, hqy, h⟩ ↦
+      (eq_empty_iff_forall_notMem.1 hE) q ⟨hq, hqx, hqy, himp q hq h⟩
+  rw [negGradientBrokenTrajectoryNumBreaks_def, hE', ncard_empty]
 
 end SymplecticGeometry
 
