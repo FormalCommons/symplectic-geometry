@@ -29,7 +29,8 @@ with `k` (`Module.Basis.baseChangeIsoSelf`), hence the twist `Hom(k ⊗ o_t, j^*
   The atlases of a flow category diagram ask this at the top stratum (the field
   `FlowCategoryDiagram.ImplicitAtlas.orientation_model`); it passes to relabelled data
   (`Orientation.IsModelAt.relabel`), along a change of poset (`Orientation.IsModelAt.comap`) and
-  along a change of the dimension (`Orientation.IsModelAt.castDim`).
+  along a change of the dimension (`Orientation.IsModelAt.castDim`), and it holds for transported
+  data exactly when it holds for the original ones (`Orientation.isModelAt_transport_iff`).
 
 ## Main results
 
