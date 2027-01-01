@@ -67,7 +67,16 @@ both read `x.u` at the node of `x.domain` (`GluingParam.mk_domainMotion_symm_fla
 plumbing relation (`StableCurve.TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`) these
 three cases are all, so the map satisfies the hypothesis of
 `TrajectoryDomain.gluePuncturedLift_glueIncl`, and the preglued map takes at the image of each
-point off the necks the value of the map there. Its regularity is a later step.
+point off the necks the value of the map there.
+
+Near a point of an open neck disc, the map read in the centred coordinate of its branch is the
+neck map, so, the centred coordinate being a chart
+(`StableCurve.TreeCurve.contMDiffAt_comp_centeredPoint_iff`), the map is as smooth there as the
+neck map. In the neck of a bubble node `f` with `τ = g.nodeParam f ≠ 0` and
+`r f < 4 x.bubbleNeckRadius f`, a point off the necks has a centred coordinate `w` with
+`‖τ‖ / r f < ‖w‖ < r f`, where the neck map is smooth
+(`GluingParam.contMDiffOn_bubbleNeckMap`), and so is the map. Its regularity
+elsewhere is a later step.
 
 ## Main definitions
 
@@ -90,6 +99,11 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
 * `movedDomainMap_centeredPoint`, `movedDomainMap_centeredPoint_breakNode`,
   `movedDomainMap_centeredPoint_bubble`: in a closed neck disc, it is the neck map of its branch;
   at a break, `BreakChart.neckMap`, and at a bubble node, `GluingParam.bubbleNeckMap`.
+* `movedDomainMap_comp_centeredPoint_eventuallyEq`, `contMDiffAt_movedDomainMap_centeredPoint_iff`:
+  near a point of an open neck disc, the map read in the centred coordinate is the neck map of
+  its branch, and the map is as smooth there as the neck map.
+* `contMDiffAt_movedDomainMap_centeredPoint_bubble`: the map is smooth at the points off the
+  necks in the open neck disc of a bubble node with nonzero parameter.
 * `exists_breakNeckCoord_eq_of_mul_eq`: at a glued break, the points of the neck of the two
   branches at two centred coordinates `w`, `w'` that the plumbing identifies, `w w' = a j ^ (2π)`,
   have the same first coordinate and second coordinates that differ by an integer.
@@ -460,6 +474,79 @@ theorem movedDomainMap_centeredPoint_bubble
   have he : g.deformDomain.glueParam g.glueBreakParam g.nodeParam f.val ≠ 0 := by
     rwa [g.glueParam_deformDomain_of_notMem_range f.property]
   exact (movedDomainMap_centeredPoint hF hy hr he hw).trans (g.movedNeckMap_bubble hF f b w)
+
+/-- **The map near a point of an open neck disc is the neck map.** If the radii `r` fit the necks
+of the moved domain, and `e` is a branch of a node with nonzero gluing parameter, then near each
+`w` with `‖w‖ < r e.1` the map read in the centred coordinate of `e` is the neck map of `e`: the
+open disc is a neighbourhood of `w`, and on the closed disc the map is the neck map
+(`GluingParam.movedDomainMap_centeredPoint`). -/
+theorem movedDomainMap_comp_centeredPoint_eventuallyEq
+    (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    {e : x.domain.Flag × Bool} (he : g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0)
+    {w : ℂ} (hw : ‖w‖ < r e.1) :
+    movedDomainMap hF hy r ∘ g.deformDomain.centeredPoint e =ᶠ[nhds w] g.movedNeckMap hF e :=
+  Filter.eventually_of_mem (Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hw)) fun _ hw' ↦
+    movedDomainMap_centeredPoint hF hy hr he (mem_ball_zero_iff.1 hw').le
+
+/-- **In an open neck disc, the map is as smooth as the neck map.** If the radii `r` fit the necks
+of the moved domain, and `e` is a branch of a node with nonzero gluing parameter, then for
+`‖w‖ < r e.1` the map is `C^n` at the point at the centred coordinate `w` of `e` exactly when the
+neck map of `e` is `C^n` at `w`: near `w` the map read in the centred coordinate is the neck map
+(`GluingParam.movedDomainMap_comp_centeredPoint_eventuallyEq`), and the centred coordinate is a
+chart (`StableCurve.TreeCurve.contMDiffAt_comp_centeredPoint_iff`). -/
+theorem contMDiffAt_movedDomainMap_centeredPoint_iff
+    (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    {e : x.domain.Flag × Bool} (he : g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0)
+    {w : ℂ} (hw : ‖w‖ < r e.1) {n : WithTop ℕ∞} :
+    ContMDiffAt 𝓘(ℝ, ℂ) I n (movedDomainMap hF hy r) (g.deformDomain.centeredPoint e w) ↔
+      ContMDiffAt 𝓘(ℝ, ℂ) I n (g.movedNeckMap hF e) w :=
+  g.deformDomain.contMDiffAt_comp_centeredPoint_iff.symm.trans
+    (movedDomainMap_comp_centeredPoint_eventuallyEq hF hy hr he hw).contMDiffAt_iff
+
+/-- **The map is smooth in the neck of a bubble node.** Let the radii `r` fit the necks of the
+moved domain, and let `f` be a bubble node with nonzero node parameter `τ = g.nodeParam f` and
+`r f < 4 x.bubbleNeckRadius f`. Then the map is smooth at each point off the necks inside the open
+neck disc of a branch `(f, b)`, at a centred coordinate `w` with `‖w‖ < r f`. Off the necks
+`‖τ‖ < r f ‖w‖` (`StableCurve.TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks`), so near
+`w` the coordinate is nonzero with `‖w‖ < 4 x.bubbleNeckRadius f` and
+`‖τ / w‖ < 4 x.bubbleNeckRadius f`, where the neck map `GluingParam.bubbleNeckMap` is smooth
+(`GluingParam.contMDiffOn_bubbleNeckMap`). -/
+theorem contMDiffAt_movedDomainMap_centeredPoint_bubble
+    (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    {f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}} (hf : g.nodeParam f.val ≠ 0)
+    (hrf : r f.val < 4 * x.bubbleNeckRadius f) (b : Bool) {w : ℂ}
+    (hp : g.deformDomain.centeredPoint (f.val, b) w ∈ g.deformDomain.offNecks
+      g.deformDomain.centeredCoord (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hw : ‖w‖ < r f.val) :
+    ContMDiffAt 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (movedDomainMap hF hy r)
+      (g.deformDomain.centeredPoint (f.val, b) w) := by
+  have hτ := g.glueParam_deformDomain_of_notMem_range f.property
+  have he : g.deformDomain.glueParam g.glueBreakParam g.nodeParam f.val ≠ 0 := hτ ▸ hf
+  have hwτ := StableCurve.TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks hp he
+  rw [hτ] at hwτ
+  refine (contMDiffAt_movedDomainMap_centeredPoint_iff hF hy hr (e := (f.val, b)) he hw).2 ?_
+  rw [show g.movedNeckMap hF (f.val, b) = g.bubbleNeckMap f b (g.bubbleNeckScale f.val) from
+    funext (g.movedNeckMap_bubble hF f b)]
+  -- The coordinates with `‖τ‖ < r f ‖w'‖` and `‖w'‖ < r f` form an open set around `w`, inside
+  -- the set where the neck map is smooth.
+  have hU : IsOpen {w' : ℂ | ‖g.nodeParam f.val‖ < r f.val * ‖w'‖ ∧ ‖w'‖ < r f.val} :=
+    (isOpen_lt continuous_const (continuous_const.mul continuous_norm)).inter
+      (isOpen_lt continuous_norm continuous_const)
+  have hsub : {w' : ℂ | ‖g.nodeParam f.val‖ < r f.val * ‖w'‖ ∧ ‖w'‖ < r f.val} ⊆
+      {w' | w' ≠ 0 ∧ ‖w'‖ < 4 * x.bubbleNeckRadius f ∧
+        ‖g.nodeParam f.val / w'‖ < 4 * x.bubbleNeckRadius f} := by
+    rintro w' ⟨h₁, h₂⟩
+    have hw' : 0 < ‖w'‖ := by
+      refine (norm_nonneg w').lt_of_ne fun h ↦ ?_
+      rw [← h, mul_zero] at h₁
+      exact (norm_nonneg _).not_gt h₁
+    refine ⟨norm_pos_iff.1 hw', h₂.trans hrf, ?_⟩
+    rw [norm_div, div_lt_iff₀ hw']
+    exact h₁.trans_le (mul_le_mul_of_nonneg_right hrf.le hw'.le)
+  exact ((g.contMDiffOn_bubbleNeckMap b).mono hsub).contMDiffAt (hU.mem_nhds ⟨hwτ, hw⟩)
 
 /-- **The map agrees across the plumbing at a bubble node, in centred coordinates.** Let the
 radii `r` fit the necks of the moved domain, and let `f` be a bubble node with nonzero node
