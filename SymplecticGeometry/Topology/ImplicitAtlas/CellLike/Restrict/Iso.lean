@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
-public import TauCeti.Order.Hom.Set
-import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+public import SymplecticGeometry.Order.Hom.Set
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -29,7 +29,7 @@ base.
   of atlases `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrictAtlas` from the
   restriction of `σ` to `s`, transported along the identity of points of `X^≤s`, to the
   restriction of `τ` to `e s`. With the order isomorphism `Iic s ≃o Iic (e s)` induced by `e`
-  (`OrderIso.subtypeEquiv`), it is an isomorphism of cell-like stratified atlases
+  (`OrderIso.restrictIic`), it is an isomorphism of cell-like stratified atlases
   (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrict`).
 * For a homeomorphism `e : X ≃ₜ X'`, restricting the transport `σ.transport e hbd` to `s` gives
   the thickenings `X_I^≤s` of `σ`, over the closed stratum `e(X^≤s)` of `X'`. So it is
@@ -170,11 +170,9 @@ def restrict :
       (Φ.preimage_restrictAtlas_boundary s)).Iso
       (τ.restrictCellLikeStratification (Φ.orderIso s)) where
   toIso := Φ.restrictAtlas s
-  orderIso := Φ.orderIso.subtypeEquiv (p := (· ∈ Iic s)) (q := (· ∈ Iic (Φ.orderIso s)))
-    fun _ ↦ Φ.orderIso.le_iff_le.symm
+  orderIso := Φ.orderIso.restrictIic s
   dim_orderIso t := by
-    rw [OrderIso.subtypeEquiv_apply_coe (p := (· ∈ Iic s)) (q := (· ∈ Iic (Φ.orderIso s))),
-      Φ.dim_orderIso]
+    rw [OrderIso.restrictIic_apply_coe, Φ.dim_orderIso]
   preimage_orderIso_bdS := by
     ext t
     simp [← Subtype.coe_lt_coe]
@@ -187,8 +185,7 @@ theorem restrict_toIso : (Φ.restrict s).toIso = Φ.restrictAtlas s :=
 
 @[simp]
 theorem restrict_orderIso :
-    (Φ.restrict s).orderIso = Φ.orderIso.subtypeEquiv (p := (· ∈ Iic s))
-      (q := (· ∈ Iic (Φ.orderIso s))) fun _ ↦ Φ.orderIso.le_iff_le.symm :=
+    (Φ.restrict s).orderIso = Φ.orderIso.restrictIic s :=
   (rfl)
 
 end Iso

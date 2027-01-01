@@ -32,6 +32,9 @@ Some facts about the total degree of a multivariate polynomial.
 * `MvPolynomial.totalDegree_X_add_smul_X_le`, `MvPolynomial.totalDegree_X_sub_smul_X_le`: the
   linear polynomials `X i + c • X j` and `X i - c • X j` have total degree at most one, by Tau
   Ceti's `TauCeti.totalDegree_X_le`.
+* `MvPolynomial.exists_totalDegree_le_eval_comp_val_eq`: fixing one variable of a polynomial to a
+  constant leaves a polynomial in the other variables of no larger total degree, by Tau Ceti's
+  `MvPolynomial.totalDegree_aeval_le`.
 -/
 
 public section
@@ -105,6 +108,28 @@ theorem totalDegree_X_sub_smul_X_le {σ R : Type*} [CommRing R] (i j : σ) (c : 
     (X i - c • X j : MvPolynomial σ R).totalDegree ≤ 1 :=
   (totalDegree_sub _ _).trans <| max_le (TauCeti.totalDegree_X_le _)
     ((totalDegree_smul_le _ _).trans (TauCeti.totalDegree_X_le _))
+
+/-- Fixing the variable `i₀` of `q` to the constant `a` gives a polynomial `q'` in the other
+variables, of total degree at most that of `q`: at every point `x` with `x i₀ = a`, `q'` takes at
+the other coordinates of `x` the value of `q` at `x`. -/
+theorem exists_totalDegree_le_eval_comp_val_eq {ι R : Type*} [CommSemiring R]
+    (q : MvPolynomial ι R) (i₀ : ι) (a : R) :
+    ∃ q' : MvPolynomial {i // i ≠ i₀} R, q'.totalDegree ≤ q.totalDegree ∧
+      ∀ x : ι → R, x i₀ = a → eval (x ∘ Subtype.val) q' = eval x q := by
+  classical
+  let g (i : ι) : MvPolynomial {i // i ≠ i₀} R := if h : i = i₀ then C a else X ⟨i, h⟩
+  refine ⟨aeval g q, (totalDegree_aeval_le q fun i _ ↦ ?_).trans_eq (mul_one _), fun x hx ↦ ?_⟩
+  · by_cases h : i = i₀ <;> simp [g, h]
+  · have hev : eval (x ∘ Subtype.val) (aeval g q) =
+        eval (fun i ↦ eval (x ∘ Subtype.val) (g i)) q := by
+      simpa [aeval_eq_eval] using comp_aeval_apply g (aeval (x ∘ Subtype.val)) q
+    rw [hev]
+    congr 2
+    funext i
+    by_cases h : i = i₀
+    · subst h
+      simp [g, hx]
+    · simp [g, h]
 
 end MvPolynomial
 

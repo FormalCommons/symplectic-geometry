@@ -509,7 +509,7 @@ theorem manifoldMorseIndex_comp [I.Boundaryless]
     simpa only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.apply_symm_apply, map_zero, add_zero, zero_apply]
       using congr($h0 (L.symm v))
-  obtain ⟨hnd, hidx⟩ := LefschetzModel.manifoldMorseIndex_comp_quadric hν hdν
+  obtain ⟨hnd, hidx⟩ := LefschetzModel.manifoldMorseIndex_comp_quadric (ι := Fin 2) hν hdν
   -- Near `p`, `μ ∘ π` is `ν ∘ quadric` read through `φ`.
   have heq : μ ∘ π =ᶠ[𝓝 p] (ν ∘ LefschetzModel.quadric) ∘ φ := by
     filter_upwards [φ.open_source.mem_nhds hφ.mem_source] with x hx
@@ -528,7 +528,8 @@ theorem manifoldMorseIndex_comp [I.Boundaryless]
     hnd₀).congr_of_eventuallyEq heq.symm, ?_⟩
   rw [manifoldMorseIndex_congr_of_eventuallyEq heq,
     (hloc.isRegularPoint (by simp)).manifoldMorseIndex_comp hnd₀.contMDiffAt
-      (hloc.contMDiffAt.of_le (by simp)) hnd₀.mem_criticalPoints, hφ.apply_eq_zero, hidx]
+      (hloc.contMDiffAt.of_le (by simp)) hnd₀.mem_criticalPoints, hφ.apply_eq_zero, hidx,
+    Fintype.card_fin]
 
 end IsLefschetzFibration
 
