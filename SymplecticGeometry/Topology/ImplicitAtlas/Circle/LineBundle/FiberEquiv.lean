@@ -24,10 +24,10 @@ complex linear homeomorphism. Its base point is the class of `v` in the orbit sp
 The isomorphism of pairs that it induces (Tau Ceti's `ContinuousLinearEquiv.complZeroPairIso`),
 followed by Tau Ceti's inclusion `TauCeti.fiberThomPairMap` of the fibre pair into the Thom pair,
 is the map of pairs `SymplecticGeometry.circleBorel.fiberEquivThomPairMap P v` from
-$(\mathbb{C}, \mathbb{C} \setminus 0)$ to the Thom pair $(L_Y, L_Y \setminus 0)$. It sends `0`
-to the zero section over $\pi(v)$
-(`SymplecticGeometry.circleBorel.fiberEquivThomPairMap_fst_apply_zero`), and a unit complex
-number `u` to the point `sphereBundleHomeomorph P (u • v)` of the unit circle bundle
+$(\mathbb{C}, \mathbb{C} \setminus 0)$ to the Thom pair $(L_Y, L_Y \setminus 0)$. It sends `c`
+to the class `[v, c]` (`SymplecticGeometry.circleBorel.fiberEquivThomPairMap_fst_apply`), so `0`
+to the zero section over $\pi(v)$, and a unit complex number `u` to the point
+`sphereBundleHomeomorph P (u • v)` of the unit circle bundle
 (`SymplecticGeometry.circleBorel.fiberEquivThomPairMap_fst_apply_circle`), since
 $[u \cdot v, 1] = [v, u]$ (`SymplecticGeometry.circleBorel.coe_sphereBundleHomeomorph_smul`).
 
@@ -149,6 +149,14 @@ theorem lineBundleMk_snd_eq_zero_iff (x : totalSpace P × ULift.{u} ℂ) :
     (lineBundleMk P x).snd = 0 ↔ x.2 = 0 :=
   map_eq_zero_iff _ (fiberEquiv P x.1).injective
 
+/-- The class map is linear in the vector: `[v, t • c]` is `t` times `[v, c]` in the fibre over
+the orbit of `v`, for a real number `t`. -/
+theorem lineBundleMk_real_smul (t : ℝ) (x : totalSpace P × ULift.{u} ℂ) :
+    lineBundleMk P (x.1, t • x.2) =
+      TotalSpace.mk' (ULift.{u} ℂ) (lineBundleMk P x).proj (t • (lineBundleMk P x).snd) := by
+  rw [lineBundleMk_apply, lineBundleMk_apply]
+  exact congrArg _ ((fiberEquiv P x.1).map_smul_of_tower t x.2)
+
 /-- **Naturality of the class map.** The map of Borel line bundles induced by `f : P ⟶ Q` sends
 `[v, c]` to `[f(v), c]`. -/
 @[simp]
@@ -216,13 +224,6 @@ theorem fiberEquivThomPairMap_fst_apply (v : totalSpace P) (c : ULift.{u} ℂ) :
     TopPair.Hom.fst (fiberEquivThomPairMap P v) c =
       lineBundleMk P (v, c) := by
   simp [fiberEquivThomPairMap_def, lineBundleMk_apply, -fiberEquiv_apply]
-
-/-- The map of pairs `fiberEquivThomPairMap P v` sends `0` to the zero section over the orbit of
-`v`. -/
-theorem fiberEquivThomPairMap_fst_apply_zero (v : totalSpace P) :
-    TopPair.Hom.fst (fiberEquivThomPairMap P v) (0 : ULift.{u} ℂ) =
-      zeroSection (ULift.{u} ℂ) (lineBundle P) (Quotient.mk _ v) := by
-  rw [fiberEquivThomPairMap_fst_apply, lineBundleMk_zero]
 
 /-- On the unit circle, the map of pairs `fiberEquivThomPairMap P v` is the orbit of `v` in the
 unit circle bundle: it sends `u : Circle` to `sphereBundleHomeomorph P (u • v)`. -/

@@ -50,6 +50,14 @@ An equivariant map of pairs that is injective induces injective maps of the spac
 (`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`), and embeddings
 to embeddings (`circleBorel.isEmbedding_totalSpaceMap`, `circleBorel.isEmbedding_baseSpaceMap`).
 
+For a space $X$ with a jointly continuous action of `Circle`, the spaces of the circle pair
+$(X, \emptyset)$ (`CirclePair.ofSpace`) are $X \times ES^1$ and its orbit space, for the diagonal
+action given by the action on $X$ (`circleBorel.totalSpaceOfSpaceHomeomorph`,
+`circleBorel.baseSpaceOfSpaceHomeomorph`). These are homeomorphisms and not equalities, since
+`CirclePair.mulAction` is not exposed: outside `CirclePair.lean`, the action that it reads off
+`CirclePair.ofSpace X` is the given action on $X$ only up to lemmas such as
+`CirclePair.ofSpace_act_fst_apply'`.
+
 For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the product circle pair
 `CirclePair.prodObj P Q`, reordering the factors is a homeomorphism
 $E(Y \times Z) \cong E(Y) \times Z$ (`circleBorel.totalSpaceProdHomeomorph`, the interchange
@@ -86,6 +94,10 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
   (B(Y), B(Y'))$.
 * `SymplecticGeometry.circleBorel.proj`: the natural projection $E(Y) \to Y$.
 * `SymplecticGeometry.circleBorel.atlas`: the atlas of $\pi$ given by the Milnor labels.
+* `SymplecticGeometry.circleBorel.totalSpaceOfSpaceHomeomorph`,
+  `SymplecticGeometry.circleBorel.baseSpaceOfSpaceHomeomorph`: for the circle pair $(X, \emptyset)$,
+  the homeomorphisms of $E(X)$ with $X \times ES^1$ and of $B(X)$ with the orbit space of
+  $X \times ES^1$.
 * `SymplecticGeometry.circleBorel.totalSpaceProdHomeomorph`,
   `SymplecticGeometry.circleBorel.baseSpaceProdHomeomorph`: the homeomorphisms
   $E(Y \times Z) \cong E(Y) \times Z$ and $B(Y \times Z) \cong B(Y) \times Z$ for a pair $(Z, Z')$
@@ -801,6 +813,66 @@ lemma base_obj_map_surjective (hP : Function.Surjective (forget.obj P).map) :
   refine Set.range_eq_univ.1 ((range_base_obj_map P).trans (Set.eq_univ_of_forall fun y ↦ ?_))
   obtain ⟨x, rfl⟩ := quotientMap_surjective P y
   exact Set.mem_image_of_mem _ ((mem_totalSubset_iff x).2 (hP x.1))
+
+end circleBorel
+
+/-! ### The Borel construction of a space -/
+
+namespace circleBorel
+
+open CirclePair
+
+attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+
+variable (X : Type u) [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul Circle X]
+
+/-- The space $E(X)$ of the circle pair $(X, \emptyset)$ is $X \times ES^1$: the homeomorphism
+`CirclePair.ofSpaceHomeomorph` on the first factor. -/
+def totalSpaceOfSpaceHomeomorph :
+    totalSpace (ofSpace (TopCat.of X)) ≃ₜ X × ULift.{u} circleUniversalSpace :=
+  (ofSpaceHomeomorph (TopCat.of X)).prodCongr (Homeomorph.refl _)
+
+lemma totalSpaceOfSpaceHomeomorph_apply (x : totalSpace (ofSpace (TopCat.of X))) :
+    totalSpaceOfSpaceHomeomorph X x = (ofSpaceHomeomorph (TopCat.of X) x.1, x.2) :=
+  (rfl)
+
+lemma totalSpaceOfSpaceHomeomorph_symm_apply (x : X × ULift.{u} circleUniversalSpace) :
+    (totalSpaceOfSpaceHomeomorph X).symm x = ((ofSpaceHomeomorph (TopCat.of X)).symm x.1, x.2) :=
+  (rfl)
+
+/-- `totalSpaceOfSpaceHomeomorph` is equivariant, for the diagonal action of `Circle` on
+$X \times ES^1$ given by its action on `X`. -/
+lemma totalSpaceOfSpaceHomeomorph_smul (g : Circle) (x : totalSpace (ofSpace (TopCat.of X))) :
+    totalSpaceOfSpaceHomeomorph X (g • x) = g • totalSpaceOfSpaceHomeomorph X x := by
+  rw [totalSpaceOfSpaceHomeomorph_apply, totalSpaceOfSpaceHomeomorph_apply, smul_fst, smul_snd,
+    ofSpace_act_fst_apply', Homeomorph.apply_symm_apply, Prod.smul_mk]
+
+/-- The orbit space $B(X)$ of the circle pair $(X, \emptyset)$ is the orbit space of the diagonal
+action of `Circle` on $X \times ES^1$ given by its action on `X`: the homeomorphism that
+`totalSpaceOfSpaceHomeomorph` induces on orbit spaces. -/
+def baseSpaceOfSpaceHomeomorph :
+    baseSpace (ofSpace (TopCat.of X)) ≃ₜ
+      MulAction.orbitRel.Quotient Circle (X × ULift.{u} circleUniversalSpace) :=
+  Homeomorph.orbitRelQuotientCongr (totalSpaceOfSpaceHomeomorph X)
+    (totalSpaceOfSpaceHomeomorph_smul X)
+
+/-- `baseSpaceOfSpaceHomeomorph` sends the orbit of `x` to the orbit of its image under
+`totalSpaceOfSpaceHomeomorph`. -/
+@[simp]
+lemma baseSpaceOfSpaceHomeomorph_quotientMap (x : totalSpace (ofSpace (TopCat.of X))) :
+    baseSpaceOfSpaceHomeomorph X (quotientMap _ x) =
+      Quotient.mk _ (totalSpaceOfSpaceHomeomorph X x) := by
+  rw [quotientMap_apply]
+  exact Homeomorph.orbitRelQuotientCongr_mk _ _ x
+
+/-- The inverse of `baseSpaceOfSpaceHomeomorph` sends the orbit of a point of $X \times ES^1$ to
+the orbit of its image under the inverse of `totalSpaceOfSpaceHomeomorph`. -/
+@[simp]
+lemma baseSpaceOfSpaceHomeomorph_symm_mk (x : X × ULift.{u} circleUniversalSpace) :
+    (baseSpaceOfSpaceHomeomorph X).symm (Quotient.mk _ x) =
+      quotientMap _ ((totalSpaceOfSpaceHomeomorph X).symm x) := by
+  rw [Homeomorph.symm_apply_eq, baseSpaceOfSpaceHomeomorph_quotientMap,
+    Homeomorph.apply_symm_apply]
 
 end circleBorel
 

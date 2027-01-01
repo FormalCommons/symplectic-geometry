@@ -416,9 +416,8 @@ open Classical in
 /-- The full index sets `Abar t` satisfy the covering axiom, since the regular footprints of each
 atlas `𝒜.atlas t s` cover its base. -/
 theorem covers_univ : 𝒜.Covers fun _ ↦ univ := fun t s ↦
-  (𝒜.atlas t s).iUnion_footprint_map_eq_univ_of_range_subset (f := .refl _)
-    (fun a _ ↦ by simp [Stratum.atlasIndex.range_restrict])
-    (by simpa using (𝒜.atlas t s).iUnion_footprint)
+  (𝒜.atlas t s).iUnion_footprint_map_of_surjective _ fun a ↦ by
+    simpa using (Stratum.atlasIndex.range_restrict (B := fun _ ↦ univ) s.val).ge (mem_univ a)
 
 /-- The classical decidable equality of the sub-index-sets `B T`: the one that
 `FlowCategoryDiagram.ImplicitAtlas` puts on the index sets of its atlases. It is a scoped instance

@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Interi
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Twist
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
