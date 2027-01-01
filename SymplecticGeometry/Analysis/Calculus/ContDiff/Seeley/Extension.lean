@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import TauCeti.Analysis.Sobolev.Trace.Reflection.Seeley
 import SymplecticGeometry.Analysis.Calculus.ContDiff.FTaylorSeries
 import SymplecticGeometry.Analysis.Normed.Group.FunctionSeries
@@ -46,7 +47,8 @@ two series glue across `t = 0` by `HasFTaylorSeriesUpToOn.union`. The uniform co
 
 ## Main definitions
 
-* `SymplecticGeometry.seeleyCutoff`: the cutoff `χ`.
+* `SymplecticGeometry.seeleyCutoff`: the cutoff `χ`, Tau Ceti's
+  `TauCeti.linearCutoff (.id ℝ ℝ) (-4) (3 / 4)`.
 * `SymplecticGeometry.seeleyExtend`: Seeley's extension from `[0, ∞)`.
 * `SymplecticGeometry.seeleyIccExtend`: Seeley's extension from `[0, 1]`.
 
@@ -81,23 +83,25 @@ variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### The cutoff -/
 
-/-- The smooth cutoff of Seeley's extension: `1` on `(-∞, 1/2]` and `0` on `[3/4, ∞)`. -/
-noncomputable def seeleyCutoff (s : ℝ) : ℝ :=
-  Real.smoothTransition (3 - 4 * s)
+/-- The smooth cutoff of Seeley's extension, `s ↦ smoothTransition (3 - 4 * s)`: Tau Ceti's cutoff
+`linearCutoff` on `ℝ` with slope `-4` and level `3/4`. It is `1` on `(-∞, 1/2]` and `0` on
+`[3/4, ∞)`. -/
+noncomputable def seeleyCutoff : ℝ → ℝ :=
+  TauCeti.linearCutoff (.id ℝ ℝ) (-4) (3 / 4)
 
-theorem seeleyCutoff_def (s : ℝ) : seeleyCutoff s = Real.smoothTransition (3 - 4 * s) := (rfl)
+theorem seeleyCutoff_def : seeleyCutoff = TauCeti.linearCutoff (.id ℝ ℝ) (-4) (3 / 4) := (rfl)
 
 /-- The cutoff is `1` up to `1/2`. -/
 theorem seeleyCutoff_eq_one_of_le {s : ℝ} (hs : s ≤ 1 / 2) : seeleyCutoff s = 1 :=
-  Real.smoothTransition.one_of_one_le (by linarith)
+  seeleyCutoff_def ▸ TauCeti.linearCutoff_eq_one (by simp; linarith)
 
 /-- The cutoff is `0` from `3/4` on. -/
 theorem seeleyCutoff_eq_zero_of_le {s : ℝ} (hs : 3 / 4 ≤ s) : seeleyCutoff s = 0 :=
-  Real.smoothTransition.zero_of_nonpos (by linarith)
+  seeleyCutoff_def ▸ TauCeti.linearCutoff_eq_zero (by simp; linarith)
 
 /-- The cutoff is smooth. -/
 theorem contDiff_seeleyCutoff : ContDiff ℝ ∞ seeleyCutoff :=
-  Real.smoothTransition.contDiff.comp (contDiff_const.sub (contDiff_const.mul contDiff_id))
+  seeleyCutoff_def ▸ TauCeti.contDiff_linearCutoff _ _ _
 
 /-! ### The extension -/
 
