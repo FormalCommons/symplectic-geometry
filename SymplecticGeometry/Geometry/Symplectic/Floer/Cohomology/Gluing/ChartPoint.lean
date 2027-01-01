@@ -138,8 +138,8 @@ theorem contMDiffOn_chartPoint :
 
 /-- **The arrow from the marked glued segment onto the curve over the chart point**
 ([Pardon2016], §C.1). Under the hypotheses of `gluedPlumbedCurveIso`, and for a regluing
-parameter `x.reglueParam α g x'` in the open set of the regluing `Rg`, the arrow, keeping every
-label, from the glued segment `g.gluedSegment hr α` marked by `gluedMarking` at
+parameter `x.reglueParam α g x'` in the open set of the regluing `Rg`, the arrow
+from the glued segment `g.gluedSegment hr α` marked by `gluedMarking` at
 `(x.φ α)⁻¹ ∘ x'` onto the curve over `g.chartPoint α Rg x'`: the arrow `gluedPlumbedCurveIso`
 onto the plumbed curve of the regluing parameter, followed by `Rg.plumbedArrow`. The hypotheses
 hold for small gluing parameters and auxiliary marks near the present ones
@@ -220,8 +220,9 @@ theorem eventually_chartArrow_hypotheses (α : A)
 /-- **The chart arrow at zero parameters** ([Pardon2016], §C.1). At the gluing parameter `0` and
 the present auxiliary marks `x₀` of the curve over `x.b α`, the chart arrow sends the class of the
 point `gluedSegmentPoint hr α z` of the glued segment to the point of the curve over the chart
-point that, in the total space of the chart, is the image under `c.fibreHomeomorph (x.b α)` of
-the class of the point that `x.φ α` gives for `z`: the regluing parameter is `(0, 0, x₀)`
+point that, in the total space of the chart, is the image under the map
+`fibreHomeomorph (x.b α)` of the chart of the class of the point that `x.φ α` gives for `z`:
+the regluing parameter is `(0, 0, x₀)`
 (`reglueParam_zero`), where the plumbed domain is everything and `Rg.glue` is the map of the
 curve over `x.b α` onto its fibre (the field `glue_center`). -/
 theorem fibreHomeomorph_chartArrow_zero_gluedSegmentPoint (α : A)
