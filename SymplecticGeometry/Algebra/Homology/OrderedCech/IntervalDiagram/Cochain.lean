@@ -163,9 +163,7 @@ lemma isZero_flagBicomplex_X [Finite S] (A : IntervalDiagram S (CochainComplex D
     refine (A.flagFunctor.isZero_orderedCechComplex_X ?_).of_iso (flagBicomplexXIso A k)
     rw [Fintype.card_eq_nat_card, Nat.card_congr (linearExtensionEquiv (S := S)).symm]
     omega
-  · exact A.flagComplex.isZero_extend_X _ _ fun i h ↦ by
-      rw [embeddingUpIntLE_zero_f] at h
-      omega
+  · exact CochainComplex.isZero_of_isStrictlyLE _ 0 p
 
 instance [Finite S] (A : IntervalDiagram S (CochainComplex D ℤ)) :
     (flagBicomplex A).HasTotal (ComplexShape.up ℤ) :=

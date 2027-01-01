@@ -236,9 +236,9 @@ lemma isZero_flagFlipBicomplex_X_X [Finite S] (A : IntervalDiagram S (CochainCom
     (q : ℤ) {j : ℤ} (hj : j < 1 - Nat.card S ∨ 0 < j) :
     IsZero (((flagFlipBicomplex A).X q).X j) := by
   by_cases h : 0 < j
-  · exact HomologicalComplex.isZero_extend_X _ _ _ fun i hi ↦ by
-      simp only [ComplexShape.embeddingUpIntLE_f, zero_sub] at hi
-      omega
+  · rw [flagFlipBicomplex_eq, Functor.mapHomologicalComplex_obj_X,
+      ComplexShape.Embedding.extendFunctor_obj]
+    exact CochainComplex.isZero_of_isStrictlyLE _ 0 j
   · obtain ⟨k, rfl⟩ : ∃ k : ℕ, j = -k := ⟨(-j).toNat, by omega⟩
     exact ((HomologicalComplex.eval _ _ q).map_isZero
       ((isZero_flagBicomplex_X A hj).of_iso (flagBicomplexXIso A k).symm)).of_iso
