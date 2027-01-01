@@ -134,11 +134,7 @@ theorem relabelNormalIso_eq_of_normalIso_map_eq {t : S} (hdim : dim t = d)
     regStratumIicOrientationIso_relabel_hom]
   simp only [Functor.map_comp, Category.assoc]
   rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
-  -- The goal names the site of the closed stratum in two forms, through `TopCat.of` and without
-  -- it, which agree only up to unfolding `TopCat.of`; `rw` does not see through that.
-  erw [(Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).hom.naturality_assoc,
-    (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).hom.naturality_assoc]
-  simp only [Functor.id_map]
+  simp [NatTrans.naturality_assoc]
 
 /-- **The model condition at a stratum of full dimension passes to the relabelled data.** Let `t`
 be a stratum with `dim t = d`, `b` a generator of its line and `I ⊆ A'` finite. If
