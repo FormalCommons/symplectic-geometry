@@ -1124,7 +1124,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   $f_1,f_2\colon S^n\to L$ equivalent when $f_2^{-1}\circ f_1$ can be joined,
   inside $\mathrm{Diff}(S^n)$, to some $A\in O(n+1)$. This can be read
   with smooth isotopies or with continuous paths in $\mathrm{Diff}(S^n)$.
-  The library's `SymplecticGeometry.FramingRel` (`DehnTwist/Framing.lean`)
+  The library's `SymplecticGeometry.FramingRel` (`SmoothEmbedding/Framing.lean`)
   takes the smooth reading: $f_1=f_2\circ\Phi_1\circ A$ for a smooth
   diffeotopy `Φ` of $S^n$ and $A\in O(n+1)$. A smooth isotopy gives a path
   (`TauCeti.Diffeotopy.toPath`), so each class of the path reading is a
@@ -1132,7 +1132,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   `FramingRel`, in `SymplecticGeometry.exists_diffeotopy_dehnTwist_eq` and
   the milestone, would on its face say less than invariance under the path
   reading. The two readings agree:
-  `SymplecticGeometry.framingRel_iff_exists_joined` (`DehnTwist/Framing.lean`)
+  `SymplecticGeometry.framingRel_iff_exists_joined` (`SmoothEmbedding/Framing.lean`)
   proves that `FramingRel f₁ f₂` holds exactly when $f_1=f_2\circ D$ for a
   smooth diffeomorphism $D$ of $S^n$ joined, by a path in
   $\mathrm{Diff}(S^n)$ with the weak Whitney topology, to some
