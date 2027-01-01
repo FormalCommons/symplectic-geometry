@@ -15,19 +15,19 @@ import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 The MF-set `SymplecticGeometry.MFSet.singular B` of singular simplices of a space `B` has the
 cells, face identifications and hence face coefficients of the standard simplicial MF-set
 `SymplecticGeometry.MFSet.simplicial`. So, as for `simplicial`
-(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`), the face of a
-generator of its chains on a space `X` at the face of the standard `(n + 1)`-simplex opposite to
-the vertex `i`, on the standard generator through the face coefficient, is `(-1) ^ i` times the
-generator whose singular simplex and map are those of the generator composed with the inclusion
-`PLCell.simplexFacetIncl i` of that face [Pardon2016, §8.7].
+(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`), for any family `F`
+over `singular B`, the face of a generator `(f, x)` of the chains of `F` at the face of the
+standard `(n + 1)`-simplex opposite to the vertex `i`, on the standard generator through the face
+coefficient, is `(-1) ^ i` times the generator of index `f ∘ dⁱ`, where `dⁱ` is the inclusion
+`PLCell.simplexFacetIncl i` of that face, whose element is that of the face cast to this index
+(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular_cast`) [Pardon2016, §8.7].
 The proof adapts that of
-`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`. The same holds for
-the generators of any family over `singular B`, with the element of the face cast to the index
-`f ∘ dⁱ` (`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular_cast`); for the family of
-maps to `X`, that cast element is the map composed with `dⁱ`
-(`SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`), and so is its image under any
-morphism of families into that family
-(`SymplecticGeometry.MFSet.app_cast_face_val_simplexFacet_singular`).
+`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`. For the family of
+maps from the cells to a space `X`, whose chains are those of `singular B` on `X`, the cast
+element of the face of a generator `(f, φ)` is `φ ∘ dⁱ`
+(`SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`); for a family with a morphism
+`Φ` into that family of maps, the image under `Φ` of the cast element of the face of `(f, x)` is
+`Φ x ∘ dⁱ` (`SymplecticGeometry.MFSet.app_cast_face_val_simplexFacet_singular`).
 
 Summing over the faces, the differential of the generator of `f` whose map is the identity of the
 standard simplex is the alternating sum of the images, under the inclusions of the faces, of the
@@ -44,8 +44,6 @@ generators of the faces `f ∘ dⁱ` whose maps are identities
   of a family over `singular B`.
 * `SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`: the differential of a generator of
   a family over `singular B`.
-* `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular`: the faces of a generator of the
-  chains of `singular B`.
 * `SymplecticGeometry.MFSet.chains_d_chainsLof_singular`: the differential of the generator of a
   singular simplex with the identity map.
 
@@ -170,25 +168,6 @@ theorem app_cast_face_val_simplexFacet_singular {F : Family.{u, v'} (singular B)
   exact eq_of_heq ((cast_heq _ _).trans (HEq.trans
     (congr_arg_heq Family.Generator.val (Family.Generator.face_map Φ _ _ hs).symm)
     (cast_heq _ _).symm))
-
-/-- **The faces of a generator of the chains of the MF-set of singular simplices.** Let `f` be a
-singular `(n + 1)`-simplex of `B` and `φ` a map from the standard `(n + 1)`-simplex to `X`. For
-`i : Fin (n + 2)`, the summand of the face of the generator `(f, φ)` at the face of the standard
-simplex opposite to `i`, on the standard generator through the face coefficient, is `(-1) ^ i`
-times the summand of the generator `(f ∘ dⁱ, φ ∘ dⁱ)` on the standard generator, where `dⁱ` is
-the inclusion `PLCell.simplexFacetIncl i` of that face. -/
-theorem chainsLof_face_simplexFacet_singular {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
-    (φ : C(PLCell.simplex.{u} (n + 1), X)) (i : Fin (n + 2)) (hs) :
-    Family.chainsLof R
-        ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, φ⟩ :
-          ((singular B).cellMapFamily X).Generator (n + 1)).face (PLCell.simplexFacet i) hs)
-        (1 ⊗ₜ (singular B).faceCoeff ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) hs
-          (PLCell.stdSimplexOrientation ⊤)) =
-      (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R
-        (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-          φ.comp (PLCell.simplexFacetIncl i)⟩ : ((singular B).cellMapFamily X).Generator n)
-        (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  rw [chainsLof_face_simplexFacet_singular_cast, cast_face_val_simplexFacet_singular]
 
 /-- **The differential of a generator of a family over the MF-set of singular simplices.** Let
 `F` be a family over `singular B` and `g` a generator of degree `n + 1` of its chains whose index

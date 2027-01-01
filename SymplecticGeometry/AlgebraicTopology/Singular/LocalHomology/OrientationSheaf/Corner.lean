@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CornerBoundaryClass
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryMap
-public import SymplecticGeometry.Order.BooleanAlgebra.Set
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CornerFaces
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CornerFaces
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryTriple
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapInclusion
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
@@ -62,12 +62,22 @@ this is why the face is an argument. Each factor of the map is an isomorphism, s
   reads the boundary isomorphism by
   `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset`,
   and restricts from `bF` to `C`, where the map of local homology of the inclusion is injective.
+* `TauCeti.IsManifoldBoundaryPair.isIso_localHomologyMap_inclusion_comp_codRestrict`: with
+  `C ⊆ bF ⊆ F`, `y ∈ C ∖ bC`, `K` and `P` as in the previous theorem, the map
+  `H_n(C, C ∖ {y}; k) ⟶ H_n(P, P ∖ {y}; k)` of the inclusions `C → bF → P` is an isomorphism,
+  for every `n`, by `isIso_localHomologyMap_inclusion` and
+  `TauCeti.isIso_localHomologyMap_codRestrict_inclusion`.
+* `TauCeti.IsManifoldBoundaryPair.exists_localHomologyMap_eq_singularHomologyδOfSubset`: in the
+  setting of `orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`, every
+  `α ∈ H_(n+1)(F, P; k)` has a class `γ ∈ H_n(C, C ∖ {y}; k)` as that theorem asks for, since
+  the map of the previous lemma is an isomorphism.
 * `TauCeti.IsManifoldBoundaryPair.germ_eq_singularHomologyMap_of_add_eq`: near a corner `Cr` of
   two faces `F` and `F'` of `B`, let `β ∈ H_d(B, P; k)`, with `P` outside `K`, have the germs of
   a section `s` at the interior points of `B` outside `P`, and let `α` and `α'` be classes of
   the two faces whose images add up to that of `β` in `H_d(B, (B ∖ K) ∪ (Cr ∩ K); k)`, such as
   the components that `exists_isIso_biprodDesc_singularHomologyMap` gives. Then `α` satisfies
-  the hypothesis on `s` of the previous theorem for the face `F`, by
+  the hypothesis on `s` of `orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`
+  for the face `F`, by
   `TopPair.singularHomologyMap_ofSubsetMap_eq_of_add_eq`.
 
 ## References
@@ -236,15 +246,8 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
       letI := hF.chartedSpace
       ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior F)
         (hxU : TopCat.ofHom (ContinuousMap.inclusion hFB) x.val ∈ U) (hxP : x.val ∉ P),
-        ((hB.orientationSheaf k).presheaf.germ U _ hxU ≫
-          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) _).map
-            (eqToHom (hB.orientationSheaf_def k)).hom ≫
-          (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
-            ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩).hom ≫
-          eqToHom (congrArg (localHomology (ModuleCat.of k k)
-            ({ContinuousMap.inclusion hFB x.val} : Set B))
-            (show finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin d.toNat))) = n + 1 by
-              rw [finrank_ulift_euclideanSpace_fin]; omega))) s =
+        hB.orientationSheafGermLocalHomology k hd U
+            ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩ hxU s =
           TopPair.singularHomologyMap (TopPair.ofSubsetMap
             (TopCat.ofHom (ContinuousMap.inclusion hFB))
             (B' := ({ContinuousMap.inclusion hFB x.val} : Set B)ᶜ)
@@ -359,13 +362,87 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     -- (through `TopCat.ofHom` of an inclusion or through `Set.inclusion`), which are equal by
     -- unfolding, and in the `eqToHom`s between the stalks at these equal points
     rfl
-  · exact orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap k
+  · intro x hxU hxP
+    rw [orientationSheafGermLocalHomology_def]
+    refine orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap k
       (modelWithCornersHalfSpaceOrSelf.{w} (n + 1 : ℤ).toNat) hF hFB hFopen
       finrank_ulift_euclideanSpace_fin sB α fun x hxU hxP ↦ by
         refine Eq.trans ?_ (hs x hxU hxP)
-        simp only [ConcreteCategory.comp_apply, sB]
+        simp only [orientationSheafGermLocalHomology_def, ConcreteCategory.comp_apply, sB]
         congr 2
         exact (TopCat.Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _).symm
+      x hxU hxP
+
+omit [T2Space B] [T2Space F] in
+open _root_.Topology in
+/-- **Local homology of a stratum and of `(F ∖ K) ∪ bF` at an interior point.** Let `bF ⊆ F` be
+subsets of a `T₁` space `X`, with `bF` Hausdorff, and `(C, bC)` a Hausdorff manifold with
+boundary with `C ⊆ bF` and `C ∖ bC` open in `bF`. Let `y` be a point of `C ∖ bC`, `K` a
+neighbourhood of `y` within `F`, and `P = (F ∖ K) ∪ bF`, read in `F`. Then the map
+`H_n(C, C ∖ {y}; k) ⟶ H_n(P, P ∖ {y}; k)` of the inclusion `C → bF` followed by the inclusion
+`bF → P` is an isomorphism: it is the composite of `isIso_localHomologyMap_inclusion`
+(excision in `bF` around the interior point `y` of `C`) and
+`isIso_localHomologyMap_codRestrict_inclusion` (near `y` the points of `P` lie in `bF`). -/
+theorem isIso_localHomologyMap_inclusion_comp_codRestrict [T1Space X] [T2Space bF]
+    (hbF : bF ⊆ F) (hC : IsManifoldBoundaryPair C bC d) (hCbF : C ⊆ bF)
+    (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) {K : Set X} {P : Set F}
+    (hP : ∀ x : F, x ∈ P ↔ (x : X) ∉ K ∨ (x : X) ∈ bF) (y : C) (hy : (y : X) ∉ bC)
+    (hK : K ∈ 𝓝[F] (y : X)) (n : ℕ) :
+    IsIso (localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hCbF)
+        (ContinuousMap.preimage_inclusion_singleton hCbF y).le n ≫
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.inclusion hbF).codRestrict P
+          fun b ↦ (hP _).2 (Or.inr b.property)) (S := {Set.inclusion hCbF y})
+        (T := {((ContinuousMap.inclusion hbF).codRestrict P
+          (fun b ↦ (hP _).2 (Or.inr b.property)) (Set.inclusion hCbF y))})
+        (((ContinuousMap.inclusion hbF).preimage_codRestrict_singleton _ _ _).subset.trans
+          (ContinuousMap.preimage_inclusion_singleton hbF _).le) n) := by
+  have := isIso_localHomologyMap_inclusion k hC hCbF hCopen
+    (letI := hC.chartedSpace; ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩) n
+  have := isIso_localHomologyMap_codRestrict_inclusion (ModuleCat.of k k) hbF hP
+    (Set.inclusion hCbF y) hK n
+  infer_instance
+
+omit [T2Space B] in
+open Filter _root_.Topology in
+/-- **A class of the stratum for the connecting image of a class of the face.** Let `(F, bF)` be
+a Hausdorff manifold with boundary in a `T₁` space `X`, and `(C, bC)` a Hausdorff manifold with
+boundary of dimension `d - 1` with `C ⊆ bF` and `C ∖ bC` open in `bF`. Let `y` be a point of
+`C ∖ bC`, `K` a neighbourhood of `y` within `F`, and `P = (F ∖ K) ∪ bF` and `Q = F ∖ K`, read in
+`F`. Since the map `H_n(C, C ∖ {y}; k) ⟶ H_n(P, P ∖ {y}; k)` of the inclusions `C → bF → P`
+is an isomorphism (`isIso_localHomologyMap_inclusion_comp_codRestrict`), every
+`α ∈ H_(n+1)(F, P; k)` has a class `γ ∈ H_n(C, C ∖ {y}; k)` whose image in
+`H_n(P, P ∖ {y}; k)` is that of the connecting image `δ α ∈ H_n(P, Q; k)` of the triple
+`(F, P, Q)`: the hypothesis `hγ` of
+`orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`, in the same form. -/
+theorem exists_localHomologyMap_eq_singularHomologyδOfSubset [T1Space X]
+    (hF : IsManifoldBoundaryPair F bF d) (hC : IsManifoldBoundaryPair C bC (d - 1))
+    (hCbF : C ⊆ bF) (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) {n : ℕ} {K : Set X}
+    {P Q : Set F} (hQP : Q ⊆ P) (hP : ∀ x : F, x ∈ P ↔ (x : X) ∉ K ∨ (x : X) ∈ bF)
+    (hQ : ∀ x : F, x ∈ Q ↔ (x : X) ∉ K) (y : C) (hy : (y : X) ∉ bC) (hK : K ∈ 𝓝[F] (y : X))
+    (α : ↑((TopPair.ofSubset (X := TopCat.of F) P).singularHomology (ModuleCat.of k k) (n + 1))) :
+    ∃ γ : ↑(localHomology (ModuleCat.of k k) ({y} : Set C) n),
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.inclusion hF.subset).codRestrict P
+          fun b ↦ (hP _).2 (Or.inr b.property)) (S := {Set.inclusion hCbF y})
+        (T := {((ContinuousMap.inclusion hF.subset).codRestrict P
+          (fun b ↦ (hP _).2 (Or.inr b.property)) (Set.inclusion hCbF y))})
+        (((ContinuousMap.inclusion hF.subset).preimage_codRestrict_singleton _ _ _).subset.trans
+          (ContinuousMap.preimage_inclusion_singleton hF.subset _).le) n
+        (localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hCbF)
+          (ContinuousMap.preimage_inclusion_singleton hCbF y).le n γ) =
+      TopPair.singularHomologyMap ((TopPair.ofSubsetPreimageValIso hQP).inv ≫
+        TopPair.ofSubsetMap (X := TopCat.of P) (B := Subtype.val ⁻¹' Q)
+          (B' := ({((ContinuousMap.inclusion hF.subset).codRestrict P
+            (fun b ↦ (hP _).2 (Or.inr b.property)) (Set.inclusion hCbF y))}ᶜ : Set P)) (𝟙 _)
+          fun x hx h ↦ (hQ _).1 hx (by
+            rw [Set.mem_singleton_iff] at h; subst h; rw [ContinuousMap.coe_codRestrict_apply]
+            exact mem_of_mem_nhdsWithin (hF.subset (hCbF y.property)) hK))
+        (ModuleCat.of k k) n
+        (TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of F) hQP (n + 1) n
+          rfl α) := by
+  have := hF.t2Space_boundary
+  have := isIso_localHomologyMap_inclusion_comp_codRestrict k hF.subset hC hCbF hCopen hP y hy hK n
+  simp_rw [← ConcreteCategory.comp_apply]
+  exact (ConcreteCategory.bijective_of_isIso _).2 _
 
 omit [T2Space F] in
 open _root_.TopCat.Sheaf Module Opposite TopologicalSpace in
@@ -402,20 +479,10 @@ theorem germ_eq_singularHomologyMap_of_add_eq (hB : IsManifoldBoundaryPair B bB 
         (ModuleCat.of k k) (n + 1)))
     {P : Set B} (hPK : ∀ y : B, y ∈ P → (y : X) ∉ K)
     (β : ↑((TopPair.ofSubset (X := TopCat.of B) P).singularHomology (ModuleCat.of k k) (n + 1)))
-    (hαβ : TopPair.singularHomologyMap (TopPair.ofInclusionMap (X := TopCat.of X)
-        (Y := TopCat.of X) (s := (F \ K) ∪ bF) (t := F) (s' := (B \ K) ∪ (Cr ∩ K)) (t' := B)
-        _ (Set.union_subset Set.sdiff_subset (Set.inter_subset_left.trans
-          (hCbF.trans (hF.subset.trans hFB))))
-        (ContinuousMap.inclusion hFB) fun _ hx ↦
-          Set.sdiff_union_subset_sdiff_union_inter hFB (hF.subset.trans hFB) hbFK hx)
-          (ModuleCat.of k k) (n + 1) α +
-      TopPair.singularHomologyMap (TopPair.ofInclusionMap (X := TopCat.of X)
-        (Y := TopCat.of X) (s := (F' \ K) ∪ bF') (t := F') (s' := (B \ K) ∪ (Cr ∩ K)) (t' := B)
-        _ (Set.union_subset Set.sdiff_subset (Set.inter_subset_left.trans
-          (hCbF.trans (hF.subset.trans hFB))))
-        (ContinuousMap.inclusion hF'B) fun _ hx ↦
-          Set.sdiff_union_subset_sdiff_union_inter hF'B (hbF'F'.trans hF'B) hbF'K hx)
-          (ModuleCat.of k k) (n + 1) α' =
+    (hαβ : TopPair.singularHomologyMap (TopPair.cornerFaceInclusion hFB hF.subset
+          (hCbF.trans (hF.subset.trans hFB)) hbFK) (ModuleCat.of k k) (n + 1) α +
+        TopPair.singularHomologyMap (TopPair.cornerFaceInclusion hF'B hbF'F'
+          (hCbF.trans (hF.subset.trans hFB)) hbF'K) (ModuleCat.of k k) (n + 1) α' =
       TopPair.singularHomologyMap ((TopPair.ofSubsetMap (𝟙 (TopCat.of B))
           (B' := Subtype.val ⁻¹' ((B \ K) ∪ (Cr ∩ K))) fun y hy ↦ Or.inl ⟨y.property, hPK y hy⟩) ≫
         (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
@@ -424,14 +491,7 @@ theorem germ_eq_singularHomologyMap_of_add_eq (hB : IsManifoldBoundaryPair B bB 
     (hβ : letI := hB.chartedSpace
       ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B) (hxU : x.val ∈ U)
         (hxP : x.val ∉ P),
-        ((hB.orientationSheaf k).presheaf.germ U x.val hxU ≫
-          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) _).map
-            (eqToHom (hB.orientationSheaf_def k)).hom ≫
-          (orientationSheafStalkIsoOfMemInterior k B
-            (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) x).hom ≫
-          eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
-            (show finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin d.toNat))) = n + 1 by
-              rw [finrank_ulift_euclideanSpace_fin]; omega))) s =
+        hB.orientationSheafGermLocalHomology k hd U x hxU s =
           TopPair.singularHomologyMap
             (TopPair.ofSubsetMap (𝟙 (TopCat.of B)) (Set.subset_compl_singleton_iff.2 hxP))
             (ModuleCat.of k k) (n + 1) β) :
@@ -440,15 +500,8 @@ theorem germ_eq_singularHomologyMap_of_add_eq (hB : IsManifoldBoundaryPair B bB 
     ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior F)
       (hxU : TopCat.ofHom (ContinuousMap.inclusion hFB) x.val ∈ U)
       (hxP : x.val ∉ (Subtype.val ⁻¹' ((F \ K) ∪ bF) : Set F)),
-      ((hB.orientationSheaf k).presheaf.germ U _ hxU ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) _).map
-          (eqToHom (hB.orientationSheaf_def k)).hom ≫
-        (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
-          ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩).hom ≫
-        eqToHom (congrArg (localHomology (ModuleCat.of k k)
-          ({ContinuousMap.inclusion hFB x.val} : Set B))
-          (show finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin d.toNat))) = n + 1 by
-            rw [finrank_ulift_euclideanSpace_fin]; omega))) s =
+      hB.orientationSheafGermLocalHomology k hd U
+          ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩ hxU s =
         TopPair.singularHomologyMap (TopPair.ofSubsetMap
           (TopCat.ofHom (ContinuousMap.inclusion hFB))
           (B' := ({ContinuousMap.inclusion hFB x.val} : Set B)ᶜ)

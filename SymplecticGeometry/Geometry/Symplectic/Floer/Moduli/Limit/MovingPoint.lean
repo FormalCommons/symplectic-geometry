@@ -440,12 +440,20 @@ theorem tendsto_levelCoord_of_isAncestor {i c j : T.ι} (h : T.parent c = Option
   T.tendsto_of_isAncestor (R := fun a n ↦ T.levelCoord a n (y n)) h hcj (fun _ _ hb hia _ _ ↦
     T.tendsto_levelCoord_of_parent_eq_some hb (T.eventually_ε_ne_zero_of_isAncestor hia hε)) hy
 
+/-- If the scales `T.ε i n` of a level are eventually nonzero and the points `yₙ` tend to `q`,
+then the readings at the level of their rescalings `T.levelRescale i n (y n)` tend to `q`:
+eventually they are `yₙ`. -/
+theorem tendsto_levelCoord_levelRescale_of_tendsto {i : T.ι}
+    (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {y : ℕ → ℝ × ℝ} {q : ℝ × ℝ} (hy : Tendsto y atTop (𝓝 q)) :
+    Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale i n (y n))) atTop (𝓝 q) :=
+  hy.congr' <| (T.eventually_ε_mul_ε'_ne_zero hε).mono fun n hn ↦
+    (T.levelCoord_levelRescale hn (y n)).symm
+
 /-- If the scales `T.ε i n` of a level are eventually nonzero, the readings at the level of the
 rescalings `T.levelRescale i n w` of a point `w` tend to `w`: eventually they are `w`. -/
 theorem tendsto_levelCoord_levelRescale {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0)
     (w : ℝ × ℝ) : Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale i n w)) atTop (𝓝 w) :=
-  tendsto_const_nhds.congr' <| (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ hn ↦
-    (T.levelCoord_levelRescale hn w).symm
+  T.tendsto_levelCoord_levelRescale_of_tendsto hε tendsto_const_nhds
 
 /-- **A rescaled point of a level below a child, read at the parent.** Let `c` be a child of `i`,
 whose scales `T.ε i n` are eventually nonzero, and `j` a descendant of `c`, or `c` itself. For
@@ -561,10 +569,8 @@ theorem eventually_levelRescale_ne_of_tendsto (hε : ∀ i, ∀ᶠ n in atTop, T
     (hq' : ∀ c, T.parent c = Option.some j' → IsAncestor T.parent c j → T.w c ≠ q') :
     ∀ᶠ n in atTop, T.levelRescale j n (y n) ≠ T.levelRescale j' n (y' n) :=
   T.eventually_ne_of_tendsto_levelCoord hε
-    (hy.congr' ((T.eventually_ε_mul_ε'_ne_zero (hε j)).mono fun n hn ↦
-      (T.levelCoord_levelRescale hn (y n)).symm))
-    (hy'.congr' ((T.eventually_ε_mul_ε'_ne_zero (hε j')).mono fun n hn ↦
-      (T.levelCoord_levelRescale hn (y' n)).symm)) hjj hq hq'
+    (T.tendsto_levelCoord_levelRescale_of_tendsto (hε j) hy)
+    (T.tendsto_levelCoord_levelRescale_of_tendsto (hε j') hy') hjj hq hq'
 
 /-- **Rescaled points of distinct levels are eventually distinct.** Let `T` be a tree of levels
 whose scales `T.ε i n` are eventually nonzero at every level. For two distinct pairs `(j, w)`

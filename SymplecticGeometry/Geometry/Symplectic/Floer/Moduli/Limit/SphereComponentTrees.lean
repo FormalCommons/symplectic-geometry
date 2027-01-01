@@ -62,7 +62,9 @@ depends neither on the sequence nor on `θ` and `θ'`:
   (`Trajectory.IsMergedTreePoint`). From readings at a level `c`, or in the neck above a level
   `n`, of `T`, its constant sphere takes the value of `T.sphere c` at the base point of the tree
   of rescaled differences, or of `T.sphere n` at `∞`; when its points are the `y a` themselves,
-  it takes the value of `v j` at that base point. Such a level stays one along every further
+  it takes the value of `v j` at that base point, and its tree of rescaled differences has the
+  lift `y a` of every root component `a` at `z` with a sphere below it that is not constant
+  among its points. Such a level stays one along every further
   subsequence (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`).
 
 The bounds by `θ` and `θ'` let the class results be applied to these limits. With the threshold
@@ -125,11 +127,12 @@ The subsequences are taken in this order.
    by `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`, whose spheres do not change.
    The accounts of the levels hold along `χ₂` as they hold along `φR`; they are read in the
    indexing of `x ∘ ψ`, with their sources read along `χ₂`
-   (`Trajectory.isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint` at a bubbling
-   point and `Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint` elsewhere, with
+   (`Trajectory.isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint`, with
    `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.compStrictMono` for the readings
    in `T` and `TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre.compStrictMono` for the
-   centres of its necks).
+   centres of its necks). At a point that does not bubble, the lift of a root with a sphere below
+   it that is not constant is among the points of a ghost level from the lifts, since the roots
+   for which the construction does not record this have only constant spheres below them.
 
 ## Main definitions
 
@@ -146,8 +149,9 @@ The subsequences are taken in this order.
 * `Trajectory.SphereComponentLimits.IsLevelSourcesOfMem`,
   `Trajectory.SphereComponentLimits.IsLevelSourcesOfNotMem`: the same, with the constant levels of
   trees of rescaled differences given through one choice of witnesses for all of them
-  (`BubbleLevelTree.IsConstRescaledLevels`); they are carried along the same maps, and
-  `IsLevelSourcesOfNotMem` implies `IsLevelSourceOfNotMem`.
+  (`BubbleLevelTree.IsConstRescaledLevels`); they are carried along the same maps. They record
+  nothing of the sets of points of these levels, so they do not imply `IsLevelSourceOfMem` and
+  `IsLevelSourceOfNotMem`.
 * `Trajectory.SphereComponentTrees`: the data above along one subsequence, with its properties as
   named fields; its field `toLimits` is a `Trajectory.SphereComponentLimits`.
 
@@ -158,6 +162,9 @@ The subsequences are taken in this order.
   energy quantum of spheres.
 * `Trajectory.SphereComponentLimits.exists_isAncestor_ne_const`: on stable trajectories, the
   trees of a component and of its descendants have a sphere that is not constant.
+* `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem.exists_forall_mem_of_isStable`: on
+  stable trajectories, the tree of rescaled differences behind a constant level from the lifts at
+  a point that does not bubble has every lift among its points.
 * `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`: a `Trajectory.SphereComponentTrees`
   exists.
 * `Trajectory.SphereComponentTrees.exists_tendsto_nhdsNE`: the limit cylinders have limits at
@@ -522,11 +529,17 @@ root components `a` attached at `z` on the level `j` (`rootComponentsAt`,
 `TrajectoryDomain.IsAttachmentLift`), and embeddings `ιE a d` of sets of levels of the trees `S d`
 into those of `R` that keep the spheres `u d` for `d` a descendant of `a`, such that every level of
 `R` is a level `ιE a d c` with `d` a descendant of `a`, or a constant level of a tree of rescaled
-differences along the whole sequence (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come
-from one source: the `Y a` themselves, or the points of the merged tree of one of the `a`
+differences along the whole sequence, with the set of its points recorded
+(`BubbleLevelTree.IsConstRescaledLevelWithPoints`), whose points all come from one source: the
+`Y a` themselves, or the points of the merged tree of one of the `a`
 (`Trajectory.IsMergedTreePoint`), all read through one pair of readings and centres when the source
 carries a level of a tree `S d` (`Trajectory.MergedTreeSource`). When the source is the `Y a`, the
-constant sphere takes the value `v wQ` at the base point `wQ` of the tree of rescaled differences.
+constant sphere takes the value `v wQ` at the base point `wQ` of the tree of rescaled differences,
+and that tree has among its points every `Y a` for which some sphere `h.u d c` of the tree of a
+descendant `d` of `a` (or of `a` itself) is not constant; a root `a` below which every sphere is
+constant need not have its lift among them. Nothing is recorded of the set of points for the
+other sources. On stable trajectories every root has such a sphere
+(`IsLevelSourceOfNotMem.exists_forall_mem_of_isStable`).
 
 The field `Trajectory.SphereComponentTrees.of_notMem` is stated with this predicate. -/
 def IsLevelSourceOfNotMem (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ → M) (R : BubbleLevelTree 0)
@@ -539,10 +552,12 @@ def IsLevelSourceOfNotMem (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ → M) (R
       (∀ a d, IsAncestor h.p a.val d → ∀ c, U (ιE a d c) = h.u d c) ∧
     ∀ X, (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
         IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
-      R.IsConstRescaledLevel U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
+      R.IsConstRescaledLevelWithPoints U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
-          (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True) X
+          (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True)
+          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, (∃ d, IsAncestor h.p a.val d ∧
+            ∃ c, ∀ m, h.u d c ≠ fun _ ↦ m) → Y a ∈ W) fun _ _ ↦ True) X
 
 theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ → M)
     (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M) :
@@ -555,10 +570,12 @@ theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ �
         (∀ a d, IsAncestor h.p a.val d → ∀ c, U (ιE a d c) = h.u d c) ∧
       ∀ X, (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
           IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
-        R.IsConstRescaledLevel U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
+        R.IsConstRescaledLevelWithPoints U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
-            (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True) X :=
+            (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True)
+            (Sum.elim (fun (_ : Unit) W ↦ ∀ a, (∃ d, IsAncestor h.p a.val d ∧
+              ∃ c, ∀ m, h.u d c ≠ fun _ ↦ m) → Y a ∈ W) fun _ _ ↦ True) X :=
   Iff.rfl
 
 variable {h} {j : Fin N} {z : ℝ × ℝ} {v : ℝ × ℝ → M}
@@ -592,8 +609,9 @@ theorem IsLevelSourceOfNotMem.compStrictMono {R : BubbleLevelTree 0} {U : R.ι �
   refine (isLevelSourceOfNotMem_def ..).2
     ⟨fun a ν ↦ Y a (χ ν), fun a ↦ (hY a).comp_strictMono hχ, E, ιE, hιE,
       fun X ↦ (hX X).imp id fun h₂ ↦
-        isConstRescaledLevel_reindex_sumElim_isMergedTreePoint h₂ hχ hχ (id_comp χ) ?_ id
-          (fun _ ↦ rfl) (Sum.forall.2 ⟨fun _ _ _ hV ↦ hV, fun _ _ _ _ ↦ trivial⟩)⟩
+        isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint h₂ hχ hχ (id_comp χ) ?_
+          id (fun _ ↦ rfl) (Sum.forall.2 ⟨fun _ _ _ hV ↦ hV, fun _ _ _ _ ↦ trivial⟩)
+          (Sum.forall.2 ⟨fun _ _ hZ a ha ↦ ⟨_, hZ a ha, rfl⟩, fun _ _ _ ↦ trivial⟩)⟩
   rintro _ _ ⟨a, rfl⟩
   exact ⟨a, rfl⟩
 
@@ -631,6 +649,34 @@ theorem IsLevelSourceOfNotMem.map_isFullSubtreeEmbedding {R R' : BubbleLevelTree
   rcases hX X with ⟨a, d, had, c, rfl⟩ | h₂
   · exact .inl ⟨a, d, had, c, rfl⟩
   · exact .inr (h₂.map_isFullSubtreeEmbedding hι)
+
+/-- **On stable trajectories, every lift is a point of the tree behind a ghost level.** Let `ω`
+be closed, `M` be compact and Hausdorff, and every `y ν` be stable. If the levels of a tree `R`
+at a point that does not bubble come from where `IsLevelSourceOfNotMem` says, then, with the
+same lifts `Y a` and embeddings `ιE a d`, the tree of rescaled differences behind each constant
+level whose source is the `Y a` has every `Y a` among its points, and not only those of the
+roots `a` below which some sphere is not constant: on stable trajectories every root is such a
+root (`exists_isAncestor_ne_const`). -/
+theorem IsLevelSourceOfNotMem.exists_forall_mem_of_isStable [I.Boundaryless] [CompactSpace M]
+    [T2Space M] {R : BubbleLevelTree 0} {U : R.ι → OnePoint ℂ → M}
+    (hR : h.IsLevelSourceOfNotMem j z v R U) (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable) :
+    ∃ Y : rootComponentsAt h.p h.i h.s₀ h.t₀ j z → ℕ → ℝ × ℝ,
+        (∀ a, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain) (fun ν ↦ h.f ν a.val)
+          (fun ν ↦ τ ν j) z (Y a)) ∧
+      ∃ (E : rootComponentsAt h.p h.i h.s₀ h.t₀ j z →
+          ∀ d, Set (h.S d).ι) (ιE : ∀ a d, E a d ↪ R.ι),
+        (∀ a d, IsAncestor h.p a.val d → ∀ c, U (ιE a d c) = h.u d c) ∧
+      ∀ X, (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
+          IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
+        R.IsConstRescaledLevelWithPoints U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
+          fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
+            IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
+            (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True)
+            (Sum.elim (fun (_ : Unit) W ↦ ∀ a, Y a ∈ W) fun _ _ ↦ True) X := by
+  obtain ⟨Y, hY, E, ιE, hιE, hX⟩ := (isLevelSourceOfNotMem_def ..).1 hR
+  exact ⟨Y, hY, E, ιE, hιE, fun X ↦ (hX X).imp_right fun h₂ ↦ h₂.mono id (fun _ _ hw ↦ hw)
+    (fun _ _ _ hV ↦ hV) (Sum.forall.2 ⟨fun _ W hW a ↦
+      hW a (h.exists_isAncestor_ne_const hω hy a.val), fun _ _ _ ↦ trivial⟩)⟩
 
 /-! ### The same, with one choice of witnesses for the constant rescaled levels -/
 
@@ -700,8 +746,9 @@ theorem isLevelSourcesOfMem_def (j : Fin N) (z : ℝ × ℝ)
   Iff.rfl
 
 /-- **Where the levels of a tree at a point that does not bubble come from, with one choice of
-witnesses.** This is `IsLevelSourceOfNotMem` with the same lifts `Y a` and embeddings `ιE a d`, in
-which the levels of `R` that are not a level `ιE a d c` with `d` a descendant of `a` lie in one
+witnesses.** This is `IsLevelSourceOfNotMem`, without the lifts among the points of the ghost
+levels from the lifts, with the same lifts `Y a` and embeddings `ιE a d`, in which the levels of
+`R` that are not a level `ιE a d c` with `d` a descendant of `a` lie in one
 set `G` of constant levels of trees of rescaled differences along the whole sequence whose
 witnesses are chosen once for all of `G` (`BubbleLevelTree.IsConstRescaledLevels`). The sources
 and the relation of the value of a constant sphere to its source and base point are those of
@@ -746,19 +793,6 @@ theorem isLevelSourcesOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ 
   Iff.rfl
 
 variable {h}
-
-/-- With one choice of witnesses, the levels of a tree at a point that does not bubble come from
-where `IsLevelSourceOfNotMem` says, with the source `⟨a, s⟩` of points of a merged tree read as
-the source `⟨a, s.comp χ₀⟩`. -/
-theorem IsLevelSourcesOfNotMem.isLevelSourceOfNotMem {R : BubbleLevelTree 0}
-    {U : R.ι → OnePoint ℂ → M} (hR : h.IsLevelSourcesOfNotMem j z v R U) :
-    h.IsLevelSourceOfNotMem j z v R U := by
-  obtain ⟨Y, hY, E, ιE, hιE, χ₀, G, hG, hX⟩ := (isLevelSourcesOfNotMem_def ..).1 hR
-  refine (isLevelSourceOfNotMem_def ..).2 ⟨Y, hY, E, ιE, hιE,
-    fun X ↦ (hX X).imp_right fun hXG ↦ ?_⟩
-  exact (hG.isConstRescaledLevel hXG).mono (Sum.map id fun s ↦ ⟨s.1, s.2.comp χ₀⟩)
-    (Sum.forall.2 ⟨fun _ _ hw ↦ hw, fun _ _ hw ↦ hw⟩)
-    (Sum.forall.2 ⟨fun _ _ _ hV ↦ hV, fun _ _ _ _ ↦ trivial⟩)
 
 /-- **Along a subsequence.** Where the levels of a tree at a bubbling point come from, with one
 choice of witnesses, holds for the data and the tree of the shifted cylinders read along a
@@ -883,8 +917,7 @@ sets `E a d` of levels of `S d` and embeddings `ιE a d : E a d ↪ R.ι` that k
 * the image `ιE a d c` of a level `c` of `S d`, with `d` an `a ∈ A` or a descendant of one,
   or
 * a constant level of a tree of rescaled differences along `id`
-  (`BubbleLevelTree.IsConstRescaledLevel`, or `BubbleLevelTree.IsConstRescaledLevelWithPoints`
-  for `z ∈ Z j`), whose points all come from one source: for
+  (`BubbleLevelTree.IsConstRescaledLevelWithPoints`), whose points all come from one source: for
   `z ∈ Z j`, the readings of the `y a` at a level, or in a neck, of `T`
   (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), and otherwise the `y a`
   themselves; or, in both cases, the points of the merged tree of an `a ∈ A` from a source
@@ -893,12 +926,12 @@ sets `E a d` of levels of `S d` and embeddings `ιE a d : E a d ↪ R.ι` that k
   base point `wQ` of the tree of rescaled differences, which is not a bubbling point of `c`;
   for readings in the neck above a level `n`, the value `T.sphere n ∞` and the base point
   `T.w n`, and the centre `T.s' n` of `n` is one of the points of the tree of rescaled
-  differences; when the points are the
-  `y a` themselves, the value `v j wQ`.
+  differences; when the points are the `y a` themselves, the value `v j wQ`, and the tree of
+  rescaled differences then has among its points every `y a` below which some sphere `u d` is
+  not constant.
 
 The last alternative is stated in the indexing of `x ∘ ψ`; it holds along every further
-subsequence too (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`,
-`BubbleLevelTree.IsConstRescaledLevelWithPoints.comp_strictMono`).
+subsequence too (`BubbleLevelTree.IsConstRescaledLevelWithPoints.comp_strictMono`).
 
 The sums over these spheres of a function that vanishes on constant maps follow by
 `HasSameSpheres.hasSphereSum`.
@@ -1193,7 +1226,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
                 fun _ _ _ _ ↦ trivial⟩)
             (Sum.forall.2 ⟨fun _ _ hZ ↦ hZ.compStrictMono hχ₂ (hP z), fun _ _ _ ↦ trivial⟩))))
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
-      (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, E, ι, ιS, _, _, hι, hX⟩ ↦
+      (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, E, ι, ιS, _, hPc, hι, hX⟩ ↦
         let ⟨E', ιE, hιE₁, hιE₂⟩ := hιE E ι ιS
         ⟨R.recenter 0, U,
         (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
@@ -1208,12 +1241,17 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
             rcases hX X with ⟨a, d, had, c, rfl⟩ | h
             · obtain ⟨c', hc'⟩ := hιE₂ a d c
               exact .inl ⟨a.val, d, had, c', hc'⟩
-            · refine .inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff 0).2
-                (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
-                  h.isConstRescaledLevel hχ₂' hχ₂ rfl ?_ Subtype.val (fun _ ↦ rfl)
-                  (Sum.forall.2 ⟨fun _ _ _ hV ↦ hV, fun _ _ _ _ ↦ trivial⟩)))
-              rintro _ _ ⟨a, -, rfl⟩
-              exact ⟨a, rfl⟩⟩⟩)
+            · refine .inr ((BubbleLevelTree.isConstRescaledLevelWithPoints_recenter_iff 0).2
+                (isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint h hχ₂' hχ₂ rfl
+                  ?_ Subtype.val (fun _ ↦ rfl)
+                  (Sum.forall.2 ⟨fun _ _ _ hV ↦ hV, fun _ _ _ _ ↦ trivial⟩)
+                  (Sum.forall.2 ⟨fun _ W hW a ha ↦ ?_, fun _ _ _ ↦ trivial⟩)))
+              · rintro _ _ ⟨a, -, rfl⟩
+                exact ⟨a, rfl⟩
+              -- `P a` holds, as the spheres below a root without `P` are constant.
+              obtain ⟨d, had, c, hc⟩ := ha
+              refine ⟨_, hW a (by_contra fun hPa ↦ ?_), rfl⟩
+              exact (hPc a hPa d had c).elim hc⟩⟩)
       fun h ↦ by
         simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using h }⟩
 

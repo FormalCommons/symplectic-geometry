@@ -173,15 +173,14 @@ private theorem sqrt_mul_lt_of_mem_offSqrtCores {τ : C.Flag → ℂ} {p : Σ _ 
 variable (m) in
 /-- **Radii that fit the necks of the marked tree.** If radii fit the necks of `C` at `τ` in the
 centred coordinates and the points of a finite marking `m` lie off the square-root cores, then
-radii fit the necks of `C.withMarking m` at `τ`, in its centred coordinates and with its
-vectors. At each node, take a radius above `√‖τ f‖`, at most the radius of `C`, and close enough
-to `√‖τ f‖` that the discs miss the points of `m`. -/
+radii fit the necks of `C.withMarking m` at `τ`, in the centred coordinates of `C` (which are
+those of `C.withMarking m`, `TreeCurve.centeredCoord_withMarking`) and with the vectors of
+`C.withMarking m`. At each node, take a radius above `√‖τ f‖`, at most the radius of `C`, and
+close enough to `√‖τ f‖` that the discs miss the points of `m`. -/
 theorem exists_neckDiscs_withMarking [Finite L'] {τ : C.Flag → ℂ}
     (h : ∃ r, C.NeckDiscs C.centeredCoord C.specialVector τ r)
     (hm : ∀ l, m.point l ∈ C.offSqrtCores C.centeredCoord τ) :
-    ∃ r, (C.withMarking m).NeckDiscs (C.withMarking m).centeredCoord
-      (C.withMarking m).specialVector τ r := by
-  rw [centeredCoord_withMarking]
+    ∃ r, (C.withMarking m).NeckDiscs C.centeredCoord (C.withMarking m).specialVector τ r := by
   obtain ⟨r, hr⟩ := h
   have key (f : C.Flag) : ∀ᶠ s in 𝓝[>] √‖τ f‖, √‖τ f‖ < s ∧ s < r f ∧
       ∀ (b : Bool) (l : L'), (flagPoint C.data (f, b)).1 = (m.point l).1 →
@@ -224,8 +223,7 @@ section Iso
 variable (τ : C.Flag → ℂ) (h : ∃ r, C.NeckDiscs C.centeredCoord C.specialVector τ r)
   (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
     (Matrix.of ![C.specialVector p, C.specialVector q]).det = 0 → p = q)
-  (h' : ∃ r, (C.withMarking m).NeckDiscs (C.withMarking m).centeredCoord
-    (C.withMarking m).specialVector τ r)
+  (h' : ∃ r, (C.withMarking m).NeckDiscs C.centeredCoord (C.withMarking m).specialVector τ r)
   (hy' : ∀ p q, (m.specialPoint p).1 = (m.specialPoint q).1 →
     (Matrix.of ![(C.withMarking m).specialVector p, (C.withMarking m).specialVector q]).det = 0 →
       p = q)
@@ -250,20 +248,20 @@ theorem specialPoint_smoothing_withMarking
       ← Marking.specialPoint_inl (C.smoothing τ h hy).marking, specialPoint_smoothing]
     simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inl,
       Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd, Equiv.refl_apply,
-      Marking.specialPoint_inl, centeredCoord_withMarking]
+      Marking.specialPoint_inl]
     rw [smoothingPoint_withMarking_inl]
   · rw [specialPoint_smoothing, Sum.map_inr, Marking.specialPoint_inr, smoothingMarking_point,
       smoothingNormalizationMap_def, smoothingSpecialPointIndex_inr,
       ← (C.withMarking m).smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ
-        (C.withMarking m).det_centeredCoord_ne_zero ((C.withMarking m).specialVector_ne_zero _),
+        C.det_centeredCoord_ne_zero ((C.withMarking m).specialVector_ne_zero _),
       ofHomogeneous_specialVector, smoothingMoebius_withMarking]
     simp
 
 /-- **Smoothing the marked tree is marking the smoothed tree.** For a marking `m` of `C.data` off
-the square-root cores of `τ`, the smoothing of the marked tree `C.withMarking m` at `τ`, in its
-centred coordinates and with its vectors, is isomorphic to the smoothed tree `C.smoothing τ h hy`
-with the marking `TreeCurve.smoothingMarking` by the images of the points of `m`, by the identity
-on each class (`TreeCurve.smoothingWithMarkingIso_mk`). -/
+the square-root cores of `τ`, the smoothing of the marked tree `C.withMarking m` at `τ`, in the
+centred coordinates of `C` and with its own vectors, is isomorphic to the smoothed tree
+`C.smoothing τ h hy` with the marking `TreeCurve.smoothingMarking` by the images of the points of
+`m`, by the identity on each class (`TreeCurve.smoothingWithMarkingIso_mk`). -/
 def smoothingWithMarkingIso :
     ((C.withMarking m).smoothing τ h' hy').Iso
       ((C.smoothing τ h hy).withMarking (smoothingMarking τ h hy hm)) :=
@@ -303,10 +301,7 @@ theorem smoothingWithMarkingIso_smoothingNormalizationMap (p : Σ _ : C.V, OnePo
         ((C.withMarking m).smoothingNormalizationMap τ h' hy' p) =
       C.smoothingNormalizationMap τ h hy p := by
   rw [smoothingNormalizationMap_def, smoothingNormalizationMap_def, smoothingMoebius_withMarking]
-  -- The Möbius transformations of the two sides are taken in the coordinates of the marked tree
-  -- and of `C`, which agree (`centeredCoord_withMarking`).
-  convert smoothingWithMarkingIso_mk τ h hy h' hy' hm p.1 _ using 4
-  exact (C.centeredCoord_withMarking m).symm
+  exact smoothingWithMarkingIso_mk τ h hy h' hy' hm p.1 _
 
 end Iso
 

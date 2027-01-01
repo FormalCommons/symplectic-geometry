@@ -228,9 +228,8 @@ theorem eventually_sourcePoint_inr_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i}
     ((h.T i z).eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hk (fun j' hj' ↦ ?_) hw'')
   · rw [Sum.inr_injective e, SymplecticGeometry.Floer.BubbleLevelTree.w_root]
   · -- Read at the parent `j'` of `k`, the rescalings at the neck above `k` are the points `q ν`.
-    refine hq.congr' (((h.T i z).eventually_ε_mul_ε'_ne_zero (hε j')).mono fun ν hν ↦ ?_)
-    simp only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hj',
-      (h.T i z).levelCoord_levelRescale hν]
+    simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hj'] using
+      (h.T i z).tendsto_levelCoord_levelRescale_of_tendsto (hε j') hq
 
 /-- **Points of a constant level in a neck of the tree are eventually not its tree points.** Let
 `Q` be a tree of rescaled differences along `id` of points that tend to the place

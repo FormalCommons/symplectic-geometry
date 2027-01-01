@@ -612,15 +612,17 @@ def relativeConeRestrictionOfDisjoint (p : ℤ) {K L : Compacts Y} (hLK : L ≤ 
     (hL : Disjoint N (Z L)) :
     CochainComplex.mappingCone ((relativeConeInclusion R N Z p).app (op K)) ⟶
       (localChainKPresheaf R Z p).obj (op L) :=
-  CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op) (by
-    rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL]; simp)
+  CochainComplex.mappingCone.descShortComplex
+    (ShortComplex.mk _ _
+      (relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL))
 
 variable {N Z} in
 lemma relativeConeRestrictionOfDisjoint_def (p : ℤ) {K L : Compacts Y} (hLK : L ≤ K)
     (hL : Disjoint N (Z L)) :
     relativeConeRestrictionOfDisjoint R p hLK hL =
-      CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op) (by
-        rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL]; simp) :=
+      CochainComplex.mappingCone.descShortComplex
+        (ShortComplex.mk _ _
+          (relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL)) :=
   (rfl)
 
 variable {N Z} in
@@ -630,8 +632,8 @@ lemma inl_v_relativeConeRestrictionOfDisjoint_f (p : ℤ) {K L : Compacts Y} (hL
     (hL : Disjoint N (Z L)) (n m : ℤ) (h : n + -1 = m) :
     (CochainComplex.mappingCone.inl ((relativeConeInclusion R N Z p).app (op K))).v n m h ≫
         (relativeConeRestrictionOfDisjoint R p hLK hL).f m = 0 := by
-  rw [relativeConeRestrictionOfDisjoint_def, CochainComplex.mappingCone.inl_v_desc_f,
-    CochainComplex.HomComplex.Cochain.zero_v]
+  rw [relativeConeRestrictionOfDisjoint_def]
+  exact CochainComplex.mappingCone.inl_v_descShortComplex_f (.mk _ _ _) n m h
 
 variable {N Z} in
 /-- On the second term of the cone, `relativeConeRestrictionOfDisjoint` is the restriction
@@ -641,7 +643,8 @@ lemma inr_relativeConeRestrictionOfDisjoint (p : ℤ) {K L : Compacts Y} (hLK : 
     (hL : Disjoint N (Z L)) :
     CochainComplex.mappingCone.inr _ ≫ relativeConeRestrictionOfDisjoint R p hLK hL =
       (localChainKPresheaf R Z p).map (homOfLE hLK).op := by
-  rw [relativeConeRestrictionOfDisjoint_def, CochainComplex.mappingCone.inr_desc]
+  rw [relativeConeRestrictionOfDisjoint_def]
+  exact CochainComplex.mappingCone.inr_descShortComplex (.mk _ _ _)
 
 variable {N Z} in
 /-- **The restriction of the cone to a compact set away from `N`, through its second term.** For
