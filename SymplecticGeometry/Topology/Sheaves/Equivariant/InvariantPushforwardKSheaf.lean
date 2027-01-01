@@ -65,6 +65,12 @@ part of the value at `p⁻¹(K)` of the K-sheaf of `F`.
   K-presheaf of `F` to another functor `P`, such as a concrete model of the germs of `F`, with
   `EquivariantStructure.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply`: on the
   germ of an invariant section it is the image under `α` of the germ of that section of `F`.
+  `EquivariantStructure.kPushforwardActionConj_app_comp_of_kPushforwardAction_app_comp` reduces
+  the computation of the conjugated action on a value of `P` to one of
+  `EquivariantStructure.kPushforwardAction`, and
+  `EquivariantStructure.coe_mapIso_trans_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply`
+  describes on germs the isomorphism preceded by the K-presheaf of a sheaf isomorphism to the
+  sheaf of invariant sections.
 
 ## References
 
@@ -327,6 +333,17 @@ theorem kPushforwardActionConj_mul (g h : G) :
       e.kPushforwardActionConj p hp hpp α h ≫ e.kPushforwardActionConj p hp hpp α g := by
   simp [kPushforwardActionConj_def, kPushforwardAction_mul]
 
+/-- To compute the action `EquivariantStructure.kPushforwardActionConj` of `g` on a value of `P`
+followed by a map `h`, it suffices to compute the action `EquivariantStructure.kPushforwardAction`
+of `g` followed by `α` and `h`: if `kPushforwardAction g ≫ α ≫ h = α ≫ f` at `K`, then
+`kPushforwardActionConj g ≫ h = f` at `K`. -/
+theorem kPushforwardActionConj_app_comp_of_kPushforwardAction_app_comp (g : G)
+    (K : (Compacts X)ᵒᵖ) {Z : ModuleCat.{u} k} {h f : P.obj K ⟶ Z}
+    (hK : (e.kPushforwardAction p hp hpp g).app K ≫ α.hom.app K ≫ h = α.hom.app K ≫ f) :
+    (e.kPushforwardActionConj p hp hpp α g).app K ≫ h = f := by
+  rw [kPushforwardActionConj_def, NatTrans.comp_app, NatTrans.comp_app, Category.assoc,
+    Category.assoc, hK, Iso.inv_hom_id_app_assoc]
+
 variable {α} in
 /-- For finite `G`, the K-presheaf of the sheaf of invariant sections is naturally isomorphic to
 the subfunctor of `P` of the elements that every `φ' g` fixes, for endomorphisms `φ' g` of `P`
@@ -370,6 +387,31 @@ theorem coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply [Finite G
   refine (Functor.coe_fixedSubfunctorIsoConj_hom_app_apply _ _ _).trans ?_
   exact congrArg (α.hom.app (op K))
     (e.coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply p hp hpp K U hU s)
+
+variable {α} in
+/-- For a sheaf `F'` on `X` isomorphic through `β` to the sheaf of invariant sections, the
+K-presheaf of `β` followed by `EquivariantStructure.toKPresheafInvariantPushforwardIsoConj` sends
+the germ along `K` of a section `s` of `F'` over an open neighbourhood `U` of `K` to the image
+under `α` of the germ along `p⁻¹(K)` of the section of `F` over `p⁻¹(U)` that `β s` is. -/
+theorem coe_mapIso_trans_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply
+    [Finite G] {F' : X.Sheaf (ModuleCat.{u} k)} (β : F' ≅ e.invariantPushforward p hp)
+    {φ' : G → (P ⟶ P)} (hφ' : ∀ g, φ' g = e.kPushforwardActionConj p hp hpp α g)
+    (K : Compacts X) (U : Opens X) (hU : (K : Set X) ⊆ U) (s : F'.obj.obj (op U)) :
+    ((Presheaf.toKPresheafFunctor.mapIso ((sheafToPresheaf _ _).mapIso β) ≪≫
+        e.toKPresheafInvariantPushforwardIsoConj p hp hpp hφ').hom.app (op K)
+        (Presheaf.kGerm F'.obj K U hU s)).val =
+      α.hom.app (op K)
+        (Presheaf.kGerm F.obj (Compacts.properPreimage hpp K) ((Opens.map p).obj U)
+          (Set.preimage_mono hU)
+          ((Sheaf.pushforwardObjObjIso p F U).hom
+            ((e.invariantPushforwardι p hp).hom.app (op U) (β.hom.hom.app (op U) s)))) := by
+  rw [Iso.trans_hom]
+  refine (congrArg Subtype.val (NatTrans.comp_app_apply (C := (Compacts X)ᵒᵖ)
+    (D := ModuleCat.{u} k) _ _ (op K) _)).trans ?_
+  -- `erw`: the K-presheaf map is applied to a germ of `F'`, which is a germ of the presheaf of
+  -- `F'` only after unfolding `sheafToPresheaf`
+  erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
+  exact e.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply p hp hpp hφ' K U hU _
 
 end Conj
 
