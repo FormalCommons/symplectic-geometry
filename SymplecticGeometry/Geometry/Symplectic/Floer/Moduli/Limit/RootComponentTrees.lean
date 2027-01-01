@@ -184,7 +184,8 @@ are full subtrees through embeddings `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbe
 * `ιT c` for a level `c` of `T`, with the sphere `T.sphere c`;
 * `ιS l c` for a level `c` of a tree `S l` with `Q l c`;
 * or a constant level of a tree of rescaled differences along `Ψ ∘ φ`, whose points come from a
-  level or a neck of `T`, read along `χ` as in that theorem, or from the sources `Y l` of a
+  level or a neck of `T`, read along `χ` as in that theorem, those in a neck diverging at the
+  level below it along `Ψ ∘ φ`, or from the sources `Y l` of a
   component `l` with `P l`. For a source at a level `c` or in the neck above a level `n` of `T`,
   its constant sphere has the value that theorem gives: `T.sphere c` at its base point, which is
   not a bubbling point of `c`, or `T.sphere n ∞` with base point `T.w n`.
@@ -253,7 +254,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ c, ιT c = X) ∨ (∃ l c, Q l c ∧ ιS l c = X) ∨
             R.IsConstRescaledLevel U (Ψ ∘ φ)
-              (Sum.elim (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν))
+              (Sum.elim (T.IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) (Ψ ∘ φ))
                 fun s : Σ l, τ l ↦ Y s.1 s.2)
               (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
@@ -543,7 +544,8 @@ and point `z`:
   (`BubbleLevelTree.IsConstRescaledLevel`), in the indexing of `x ∘ χ`, whose points are readings
   of the `y a` at a level or in a neck of `T j z`, or centres of `T j z`
   (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), as in
-  `exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`, or points
+  `exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none` (with the
+  divergence in a neck along `φ`), or points
   of the children of some `a ∈ A` with `P a` or of a descendant (`Trajectory.IsMergedTreePoint`),
   as in `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`;
   such a level from a source at a level `c` or in the neck above a level `n` of `T j z` has the
@@ -645,7 +647,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           ∀ X, (∃ c, ιT c = X) ∨
           (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧ ∃ c, ιS a (ι a d c) = X) ∨
           R.IsConstRescaledLevel U φ (Sum.elim
-            ((T j z hz).IsLevelOrNeckPoint fun a ν ↦ y a (χ ν))
+            ((T j z hz).IsLevelOrNeckPoint (fun a ν ↦ y a (χ ν)) φ)
             fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
               IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
             (Sum.elim (T j z hz).IsLevelOrNeckValue fun _ _ _ ↦ True) X) ∧
@@ -762,7 +764,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     · -- Along a further refinement, only the account of the levels changes, and it carries over.
       obtain ⟨R, U, hU, hUsum, hUW, y, hy, ιT, hιT, P, K, V, E, ι, ιS, hK, hP0, hιS, hcov⟩ := h
       exact ⟨R, U, hU, hUsum, hUW, y, hy, ιT, hιT, P, K, V, E, ι, ιS, hK, hP0, hιS,
-        fun X ↦ (hcov X).imp_right (Or.imp_right (·.comp_strictMono (φ := φF ∘ ψ) hψ'))⟩
+        fun X ↦ (hcov X).imp_right (Or.imp_right fun hX ↦
+          (hX.comp_strictMono (φ := φF ∘ ψ) hψ').mono id (Sum.forall.2 ⟨fun _ _ hw ↦
+            hw.comp_tendsto hψ'.tendsto_atTop, fun _ _ hw ↦ hw⟩) fun _ _ _ hV ↦ hV)⟩
     · -- The same at the lifts of a point that does not bubble.
       exact fun j z hz hZ ↦ (h j z hz hZ).imp
         (fun ⟨R, U, hU, hUs, hUW, y, hy, P, K, V, E, ι, ιS, hK, hP0, hιS, hcov⟩ ↦
