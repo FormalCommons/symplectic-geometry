@@ -132,7 +132,7 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   centre of a child `c'` of `c₀`, the scale of `c'` relative to `c₀` is infinitely smaller than
   the scales of the constant levels above that centre, where the readings at `c'` are affine in
   those at `c₀`; with the cases of a child level of a tree in the affine chart or in the chart at
-  `∞` (`Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor`,
+  `∞` (`Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fA`,
   `Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fB`) and of the root of a
   tree in the affine chart below the root
   (`Trajectory.IsOutsideChildBubbles.tendsto_mul_ε'_root_div_scale_of_isAncestor`).
@@ -649,7 +649,7 @@ eventually nonzero, with `fA z j` a child of `fA z i` in `T d`. Let the set of p
 of `Q` be the reading at `fA z i` of the node of a child of `d`, or be far from `zQ a₀` at the
 scale `(SA z).ε' j`. Then for each constant level `xQ` of `Q` above `zQ a₀`, the ratio
 `(SA z).ε' j (φ ν) / εQ xQ (φ ν)` tends to `0`. -/
-theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor
+theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fA
     (D : (T d).ReadingsAndCentres SA fA SB fB) (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ)
     (hφ : Tendsto φ atTop atTop) {z : A} {i j : (SA z).ι} (hij : (SA z).parent j = Option.some i)
     (hc' : (T d).parent (fA z j) = Option.some (fA z i))
@@ -661,12 +661,11 @@ theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor
       Tendsto (fun ν ↦ ‖((SA z).ε' j ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) atTop atTop)
     {xQ : Q.ι} (hx : xQ ∉ range eQ) (hxa : IsAncestor Q.parent xQ (eQ a₀)) :
     Tendsto (fun ν ↦ (SA z).ε' j (φ ν) / εQ xQ (φ ν)) atTop (𝓝 0) :=
-  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (hε.mono fun ν hν y ↦ by
-    rw [D.R_fA, D.R_fA, D.p_fA z j ((SA z).ne_root_of_parent_eq_some hij),
-      (SA z).levelCoord_of_parent_eq_some hij hν]) ha₀ hZ hx hxa
+  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (hε.mono fun _ hν ↦ D.R_fA_of_parent_eq_some hij hν)
+    ha₀ hZ hx hxa
 
 /-- **The scale of a child level of a tree in the chart at `∞`.** The same as
-`Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor` for a child `j` of a level
+`Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fA` for a child `j` of a level
 `i` of a tree `SB z` at a bubbling point in the chart at `∞`: the readings at `fB z j` are those
 at `fB z i`, recentred at `(SB z).s' j` and divided by `(SB z).ε' j`. -/
 theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fB
@@ -681,9 +680,8 @@ theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fB
       Tendsto (fun ν ↦ ‖((SB z).ε' j ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) atTop atTop)
     {xQ : Q.ι} (hx : xQ ∉ range eQ) (hxa : IsAncestor Q.parent xQ (eQ a₀)) :
     Tendsto (fun ν ↦ (SB z).ε' j (φ ν) / εQ xQ (φ ν)) atTop (𝓝 0) :=
-  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (hε.mono fun ν hν y ↦ by
-    rw [D.R_fB, D.R_fB, D.p_fB z j ((SB z).ne_root_of_parent_eq_some hij),
-      (SB z).levelCoord_of_parent_eq_some hij hν]) ha₀ hZ hx hxa
+  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (hε.mono fun _ hν ↦ D.R_fB_of_parent_eq_some hij hν)
+    ha₀ hZ hx hxa
 
 /-- **The scale of the root of a tree in the affine chart, below the root.** Let `D` be readings
 and centres of the levels of `T d` (`BubbleLevelTree.ReadingsAndCentres`), and let the image
@@ -707,9 +705,7 @@ theorem IsOutsideChildBubbles.tendsto_mul_ε'_root_div_scale_of_isAncestor
       Tendsto (fun ν ↦ ‖(ε₀A z ν * (SA z).ε' (SA z).root ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) atTop atTop)
     {xQ : Q.ι} (hx : xQ ∉ range eQ) (hxa : IsAncestor Q.parent xQ (eQ a₀)) :
     Tendsto (fun ν ↦ ε₀A z (φ ν) * (SA z).ε' (SA z).root (φ ν) / εQ xQ (φ ν)) atTop (𝓝 0) :=
-  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (.of_forall fun ν y ↦ by
-    rw [D.R_fA, D.R_root, D.p_fA_root, (SA z).levelCoord_root, (SA z).s_root, (SA z).ε_root])
-    ha₀ hZ hx hxa
+  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (.of_forall (D.R_fA_root z)) ha₀ hZ hx hxa
 
 end IsOutsideChildBubbles
 
