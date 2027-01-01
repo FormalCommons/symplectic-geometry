@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineTwist
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import TauCeti.Algebra.Group.Pi.Finset
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
@@ -62,7 +63,7 @@ public section
 noncomputable section
 
 open Module TauCeti
-open scoped TensorProduct
+open scoped TensorProduct TauCeti.ImplicitAtlasWithBoundary
 
 universe u v w
 
@@ -222,7 +223,7 @@ theorem sheafCompose_map_pre_orientationPiFinsetMap_comp_sheafComposeIhomTensorI
       (Sheaf.sheafComposeIhomTensorIso
         (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (J.map f \ I.map f : Finset A), E α)))
         (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I.map f, E α)))).hom.app G ≫
-      (sheafCompose T (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : I.map f, E α))))).map
+      (sheafCompose T 𝕆ₑ[k, E] (I.map f)).map
         ((sheafCompose_map T (pre (ModuleCat.ofHom ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
           LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
             ℤ k _ _).toLinearMap))).app G) =
