@@ -356,6 +356,14 @@ theorem relabel_toIso (Φ : σ.Iso σ') : (Φ.relabel f hf).toIso = Φ.toIso.rel
 theorem relabel_orderIso (Φ : σ.Iso σ') : (Φ.relabel f hf).orderIso = Φ.orderIso :=
   (rfl)
 
+/-- Equal isomorphisms `Φ = Ψ` have equal relabellings. The type of `Φ.relabel f hf` depends on `Φ`
+through a proof that the footprints of the target cover `X`, so `simp` does not rewrite `Φ` inside
+it by itself; this congruence lemma lets it do so, as the two types agree by proof irrelevance. -/
+@[congr]
+theorem relabel_congr {Φ Ψ : σ.Iso σ'} (h : Φ = Ψ) : Φ.relabel f hf = Ψ.relabel f hf := by
+  subst h
+  rfl
+
 end Relabel
 
 section Transport
