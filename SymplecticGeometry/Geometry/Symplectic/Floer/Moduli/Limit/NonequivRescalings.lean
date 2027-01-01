@@ -15,8 +15,8 @@ A *rescaling* of the plane `ℝ × ℝ` is a sequence of centres `c ν` and of p
 it reads a point `w` of the plane as `c ν + ε ν • w`. Two rescalings `(c, ε)` and `(c', ε')` are
 equivalent, in the sense of the bubbling analysis, when the ratio of their scales stays bounded
 away from `0` and `∞` and the difference of their centres stays bounded in units of `ε`; they then
-see the same bubble. This file records when they are not equivalent, in a form that is used to
-separate the points that they read.
+see the same bubble. This file gives a sufficient condition for two rescalings not to be
+equivalent, in the form that is used to separate the points that they read.
 
 `SymplecticGeometry.Floer.NonequivRescalings c ε c' ε'` says that one of three things happens:
 
@@ -25,17 +25,23 @@ separate the points that they read.
 * the same with the two rescalings exchanged;
 * `‖c' - c‖ / max ε ε' → ∞`: the centres drift apart faster than either scale.
 
-Each of these implies that the rescalings are not equivalent. The convergence in the first two
-cases is what separates the points read by the two rescalings: a point `w` read by the larger
-rescaling is eventually not a point read by the smaller one, as soon as `w` is not the limit of
-the rescaled differences (`NonequivRescalings.eventually_add_smul_ne`). Without it, the rescaled
-differences may accumulate at many points, and no finite set of places can be excluded. The last
-case is symmetric so that the predicate is; it is what two constant levels of a tree of rescaled
-differences on distinct branches give, with the scale of their lowest common ancestor in between.
+When the scales are eventually positive, each of these implies that the rescalings are not
+equivalent; the converse fails, since the ratio of the scales may oscillate, or the rescaled
+differences may stay bounded without converging. The predicate asks nothing of the signs of
+the scales, and with zero scales it can hold for a rescaling and itself.
+
+The convergence in the first two cases is what separates the points read by the two rescalings:
+a point `w` read by the larger rescaling is eventually not a point read by the smaller one, as
+soon as `w` is not the limit of the rescaled differences
+(`NonequivRescalings.eventually_add_smul_ne`). Without it, the rescaled differences may accumulate
+at many points, and no finite set of places can be excluded. The last case is symmetric so that
+the predicate is; it is what two constant levels of a tree of rescaled differences on distinct
+branches give, with the scale of their lowest common ancestor in between.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.NonequivRescalings`: two rescalings that are not equivalent.
+* `SymplecticGeometry.Floer.NonequivRescalings`: a sufficient condition for two rescalings, with
+  eventually positive scales, not to be equivalent.
 
 ## Main results
 
@@ -45,14 +51,10 @@ differences on distinct branches give, with the scale of their lowest common anc
   true along a reindexing that tends to infinity, such as a subsequence, and does not depend on
   the affine frame `w ↦ a ν + l ν • w`, with `l ν > 0`, in which both rescalings are read.
 * `SymplecticGeometry.Floer.NonequivRescalings.eventually_add_smul_ne`: fixed points read by two
-  rescalings that are not equivalent are eventually distinct, unless a point read by the larger
-  rescaling is the limit of the rescaled differences of the centres.
+  rescalings related by `NonequivRescalings` are eventually distinct, unless a point read by the
+  larger rescaling is the limit of the rescaled differences of the centres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.nonequivRescalings`: distinct constant
-  levels of a tree of rescaled differences have rescalings that are not equivalent.
-* `BubbleLevelTree.IsRescalingTree.tendsto_smul_center_sub_center_of_isAncestor`,
-  `BubbleLevelTree.IsRescalingTree.tendsto_scale_div_of_isAncestor`: seen from a level `y`, the
-  centres of a constant level below a child `b` of `y` tend to the place of `b`, and its scales
-  are infinitely smaller than those of `y`.
+  levels of a tree of rescaled differences have rescalings related by `NonequivRescalings`.
 
 ## References
 
@@ -70,10 +72,15 @@ namespace SymplecticGeometry.Floer
 
 variable {c c' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ}
 
-/-- **Two rescalings that are not equivalent.** The rescalings `(c, ε)` and `(c', ε')` of the
-plane are not equivalent in this sense when `ε' / ε → 0` and the rescaled differences
+/-- **A sufficient condition for two rescalings not to be equivalent.** The rescalings `(c, ε)`
+and `(c', ε')` of the plane satisfy it when `ε' / ε → 0` and the rescaled differences
 `ε⁻¹ • (c' - c)` converge, or the same holds with the two exchanged, or
-`‖c' - c‖ / max ε ε' → ∞`. -/
+`‖c' - c‖ / max ε ε' → ∞`.
+
+If the scales are eventually positive, this implies that the rescalings are not equivalent, but
+not conversely: it is the form that `NonequivRescalings.eventually_add_smul_ne` needs. The
+definition does not ask for positive scales; since `x / 0 = 0` in Lean, it holds, for instance,
+for `(c, 0)` and itself. -/
 def NonequivRescalings (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (c' : ℕ → ℝ × ℝ) (ε' : ℕ → ℝ) : Prop :=
   (Tendsto (fun ν ↦ ε' ν / ε ν) atTop (𝓝 0) ∧
       ∃ p, Tendsto (fun ν ↦ (ε ν)⁻¹ • (c' ν - c ν)) atTop (𝓝 p)) ∨
@@ -91,7 +98,7 @@ theorem nonequivRescalings_def : NonequivRescalings c ε c' ε' ↔
 
 namespace NonequivRescalings
 
-/-- **Non-equivalence of rescalings is symmetric.** -/
+/-- **The relation `NonequivRescalings` is symmetric.** -/
 theorem symm (h : NonequivRescalings c ε c' ε') : NonequivRescalings c' ε' c ε := by
   rw [nonequivRescalings_def] at h ⊢
   rcases h with h | h | h
@@ -99,8 +106,8 @@ theorem symm (h : NonequivRescalings c ε c' ε') : NonequivRescalings c' ε' c 
   · exact .inl h
   · exact .inr (.inr (by simpa only [norm_sub_rev, max_comm] using h))
 
-/-- **Non-equivalence of rescalings along a reindexing**, such as a subsequence: if `χ` tends to
-infinity, the rescalings read through `χ` are still not equivalent. -/
+/-- **The relation `NonequivRescalings` along a reindexing**, such as a subsequence: if `χ` tends
+to infinity, the rescalings read through `χ` are still related. -/
 theorem comp (h : NonequivRescalings c ε c' ε') {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop) :
     NonequivRescalings (c ∘ χ) (ε ∘ χ) (c' ∘ χ) (ε' ∘ χ) := by
   rw [nonequivRescalings_def] at h ⊢
@@ -124,8 +131,8 @@ private theorem eventually_add_smul_ne_of_tendsto (hε : ∀ᶠ ν in atTop, ε 
     rw [sub_add_eq_add_sub, ← heq, add_sub_cancel_left]
   rw [div_eq_inv_mul, mul_smul, ← smul_add, hd, inv_smul_smul₀ hεν]
 
-/-- **Points read by rescalings that are not equivalent are eventually distinct.** Let the
-rescalings `(c, ε)` and `(c', ε')`, with eventually positive scales, be not equivalent, and `w`,
+/-- **Points read by rescalings related by `NonequivRescalings` are eventually distinct.** Let the
+rescalings `(c, ε)` and `(c', ε')`, with eventually positive scales, be related, and `w`,
 `w'` points of the plane. If `ε' / ε → 0`, assume that `w` is not the limit of the rescaled
 differences `ε⁻¹ • (c' - c)`, and if `ε / ε' → 0`, that `w'` is not the limit of
 `ε'⁻¹ • (c - c')`. Then `c ν + ε ν • w ≠ c' ν + ε' ν • w'` for all large `ν`.
@@ -163,7 +170,7 @@ theorem eventually_add_smul_ne (h : NonequivRescalings c ε c' ε')
 
 end NonequivRescalings
 
-/-- **Non-equivalence of rescalings does not depend on the frame.** Reading both rescalings in
+/-- **The relation `NonequivRescalings` does not depend on the frame.** Reading both rescalings in
 the affine frame `w ↦ a ν + l ν • w`, with `l ν > 0`, that is, replacing `(c, ε)` by
 `(a + l • c, l * ε)` and likewise `(c', ε')`, does not change whether the relation holds: the
 ratios of the scales and the rescaled differences of the centres are the same. -/
@@ -192,35 +199,10 @@ namespace BubbleLevelTree.IsRescalingTree
 variable {w₀ : ℝ × ℝ} {s : Type*} {T : BubbleLevelTree w₀} {z : s → ℕ → ℝ × ℝ} {q : ℝ × ℝ}
   {φ : ℕ → ℕ} {e : s ↪ T.ι} {c : T.ι → ℕ → ℝ × ℝ} {ε : T.ι → ℕ → ℝ}
 
-/-- **The centres of a constant level below a child, seen from the parent.** If `b` is a child of
-`y` and the constant level `x` lies below `b` or is `b`, the differences of the centres of `x`
-and of `y`, rescaled by the scales of `y`, tend to the place `T.w b` of `b` along `φ`. -/
-theorem tendsto_smul_center_sub_center_of_isAncestor (h : T.IsRescalingTree z q φ e c ε)
-    {y b x : T.ι} (hb : T.parent b = some y) (hbx : IsAncestor T.parent b x) (hx : x ∉ range e) :
-    Tendsto (fun ν ↦ (ε y (φ ν))⁻¹ • (c x (φ ν) - c y (φ ν))) atTop (𝓝 (T.w b)) := by
-  simpa only [smul_zero, add_zero] using
-    h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx
-      (tendsto_const_nhds (x := (0 : ℝ × ℝ)))
-
-/-- **The scales of a constant level below a child are infinitely smaller than the parent's.** If
-`b` is a child of `y` and the constant level `x` lies below `b` or is `b`, then
-`ε x / ε y → 0` along `φ`. -/
-theorem tendsto_scale_div_of_isAncestor (h : T.IsRescalingTree z q φ e c ε) {y b x : T.ι}
-    (hb : T.parent b = some y) (hbx : IsAncestor T.parent b x) (hx : x ∉ range e) :
-    Tendsto (fun ν ↦ ε x (φ ν) / ε y (φ ν)) atTop (𝓝 0) := by
-  -- The points `c x + ε x • (1, 0)`, seen from `y`, tend to the place of `b`, as `c x` does; the
-  -- first coordinate of the difference is `ε x / ε y`.
-  have h₁ := h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx
-    (tendsto_const_nhds (x := ((1 : ℝ), (0 : ℝ))))
-  have hd := (continuous_fst.tendsto _).comp
-    (h₁.sub (h.tendsto_smul_center_sub_center_of_isAncestor hb hbx hx))
-  rw [sub_self, Prod.fst_zero] at hd
-  refine hd.congr fun ν ↦ ?_
-  simp [← smul_sub, div_eq_inv_mul]
-
 /-- **Distinct constant levels of a tree of rescaled differences give rescalings that are not
 equivalent.** If `x ≠ x'` are constant levels of a tree of rescaled differences along `φ`, the
-rescalings `(c x ∘ φ, ε x ∘ φ)` and `(c x' ∘ φ, ε x' ∘ φ)` are not equivalent. If one level lies
+rescalings `(c x ∘ φ, ε x ∘ φ)` and `(c x' ∘ φ, ε x' ∘ φ)` are related by
+`NonequivRescalings`; as their scales are positive, they are not equivalent. If one level lies
 below the other, its scales are infinitely smaller and its centres, seen from the other, tend to
 the place of a child; otherwise, seen from their lowest common ancestor, the centres of the two
 levels tend to the places of two distinct children, while both scales become infinitely
