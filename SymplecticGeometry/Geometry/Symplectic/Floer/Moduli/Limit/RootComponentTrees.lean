@@ -331,7 +331,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
             hΨ.tendsto_atTop hyinj) l)
         fun n hn l _ hne ↦ by
           subst hn
-          exact hLn n (SmoothTwoForm.BubbleTreeLevels.injective_parent_elim_levelCoord_comp
+          exact hLn n (SmoothTwoForm.BubbleTreeLevels.injective_sourceCoord_comp
             (fun c _ ↦ hε c) hΨ.tendsto_atTop hyinj) l hne))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in

@@ -232,15 +232,16 @@ theorem injective_levelCoord_comp {c : T.ι} (hε : ∀ᶠ k in atTop, T.ε c k 
   obtain ⟨ν, hν⟩ := (hχ.eventually (T.eventually_injective_levelCoord hε)).exists
   exact hy (χ ν) (hν (congrFun h ν))
 
-/-- **Distinct moving points have distinct readings in a neck.** The same as
-`injective_levelCoord_comp` for the readings at the parent of a level `n`, or the points
-themselves when `n` is the root. -/
-theorem injective_parent_elim_levelCoord_comp {n : T.ι}
-    (hε : ∀ c, T.parent n = Option.some c → ∀ᶠ k in atTop, T.ε c k ≠ 0) {χ : ℕ → ℕ}
-    (hχ : Tendsto χ atTop atTop) {y : κ → ℕ → ℝ × ℝ} (hy : ∀ ν, Injective (y · ν)) :
-    Injective fun l ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c (χ ν) (y l (χ ν)) :=
+/-- **Distinct moving points have distinct readings at a source.** The same as
+`injective_levelCoord_comp` for the readings `T.sourceCoord s` at a source `s`: at the level at
+which `s` is read, or the points themselves when `s` is the neck above the root. -/
+theorem injective_sourceCoord_comp {s : T.ι ⊕ T.ι}
+    (hε : ∀ c, s.elim Option.some T.parent = Option.some c → ∀ᶠ k in atTop, T.ε c k ≠ 0)
+    {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop) {y : κ → ℕ → ℝ × ℝ} (hy : ∀ ν, Injective (y · ν)) :
+    Injective fun l ν ↦ T.sourceCoord s (χ ν) (y l (χ ν)) :=
   fun l l' h ↦ by
-    rcases hpar : T.parent n with _ | c
+    simp only [sourceCoord_def] at h
+    rcases hpar : s.elim Option.some T.parent with _ | c
     · simp only [hpar, Option.elim_none] at h
       exact hy (χ 0) (congrFun h 0)
     · simp only [hpar, Option.elim_some] at h
@@ -271,13 +272,11 @@ theorem exists_lift_isLevelOrNeckPoint_compStrictMono {χ : ℕ → ℕ} (hχ : 
       (∀ c, Injective (fun l ν ↦ T.levelCoord c (χ ν) (y l (χ ν))) → ∀ l,
         L (.inl c) (fun ν ↦ T.levelCoord c (χ ν) (y l (χ ν))) =
           fun ν ↦ T.levelCoord c ν (y l ν)) ∧
-      ∀ n, Injective (fun l ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l (χ ν))) → ∀ l,
-        (fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c (χ ν) (y l (χ ν))) ≠
+      ∀ n, Injective (fun l ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) → ∀ l,
+        (fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) ≠
           (fun ν ↦ T.s' n (χ ν)) →
-        L (.inr n) (fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-            T.levelCoord c (χ ν) (y l (χ ν))) =
-          fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν) := by
+        L (.inr n) (fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) =
+          fun ν ↦ T.sourceCoord (.inr n) ν (y l ν) := by
   classical
   -- A reading at a level goes to the lift of an index that has it.
   obtain ⟨Lc, hLc⟩ : ∃ Lc : T.ι → (ℕ → ℝ × ℝ) → ℕ → ℝ × ℝ, ∀ c w,
@@ -294,33 +293,27 @@ theorem exists_lift_isLevelOrNeckPoint_compStrictMono {χ : ℕ → ℕ} (hχ : 
   -- an index that has it, chosen among the indices whose readings diverge at `n` if there is one.
   obtain ⟨Ln, hLs, hLn⟩ : ∃ Ln : T.ι → (ℕ → ℝ × ℝ) → ℕ → ℝ × ℝ,
       (∀ n, Ln n (fun ν ↦ T.s' n (χ ν)) = T.s' n) ∧ ∀ n w, w ≠ (fun ν ↦ T.s' n (χ ν)) →
-      (∃ l, w = fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c (χ ν) (y l (χ ν))) →
-      ∃ l, (w = fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l (χ ν))) ∧
-        ((∃ l', (w = fun ν ↦ (T.parent n).elim (y l' (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l' (χ ν))) ∧
+      (∃ l, w = fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) →
+      ∃ l, (w = fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) ∧
+        ((∃ l', (w = fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l' (χ ν))) ∧
           Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l' (χ (φ ν)))‖) atTop atTop) →
           Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖) atTop atTop) ∧
-        Ln n w = fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν) := by
+        Ln n w = fun ν ↦ T.sourceCoord (.inr n) ν (y l ν) := by
     refine ⟨fun n w ↦ if w = (fun ν ↦ T.s' n (χ ν)) then T.s' n else
       extend
         (fun (l : {l // Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖)
-            atTop atTop}) ν ↦ (T.parent n).elim (y l.val (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l.val (χ ν)))
-        (fun l ν ↦ (T.parent n).elim (y l.val ν) fun c ↦ T.levelCoord c ν (y l.val ν))
-        (extend (fun l ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-            T.levelCoord c (χ ν) (y l (χ ν)))
-          (fun l ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) id) w,
+            atTop atTop}) ν ↦ T.sourceCoord (.inr n) (χ ν) (y l.val (χ ν)))
+        (fun l ν ↦ T.sourceCoord (.inr n) ν (y l.val ν))
+        (extend (fun l ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν)))
+          (fun l ν ↦ T.sourceCoord (.inr n) ν (y l ν)) id) w,
       fun n ↦ ite_eq_left_of_eq_true _ _ (eq_true rfl), fun n w hc ⟨l, hl⟩ ↦ ?_⟩
     dsimp only
     rw [ite_eq_right_of_eq_false _ _ (eq_false hc)]
     by_cases h : ∃ l : {l // Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖)
-        atTop atTop}, (fun ν ↦ (T.parent n).elim (y l.val (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l.val (χ ν))) = w
+        atTop atTop}, (fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l.val (χ ν))) = w
     · rw [extend_def, dite_eq_left_of_eq_true (eq_true h)]
       exact ⟨_, h.choose_spec.symm, fun _ ↦ h.choose.property, rfl⟩
-    · have h' : ∃ l, (fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l (χ ν))) = w := ⟨l, hl.symm⟩
+    · have h' : ∃ l, (fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) = w := ⟨l, hl.symm⟩
       rw [extend_apply' _ _ _ h, extend_def, dite_eq_left_of_eq_true (eq_true h')]
       exact ⟨_, h'.choose_spec.symm, fun ⟨l', hl', hd⟩ ↦ (h ⟨⟨l', hd⟩, hl'.symm⟩).elim, rfl⟩
   refine ⟨Sum.elim Lc Ln, ?_, hLs, fun c hinj l ↦ ?_, fun n hinj l hne ↦ ?_⟩
@@ -342,7 +335,8 @@ theorem exists_lift_isLevelOrNeckPoint_compStrictMono {χ : ℕ → ℕ} (hχ : 
         subst hw'
         rw [hLs]
         exact ⟨rfl, isLevelOrNeckPoint_inr_iff.2 (.inl rfl)⟩
-      · simp only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree] at hl hd
+      · simp only [levelCoord_compStrictMono, sourceCoord_compStrictMono,
+          compStrictMono_toBubbleLevelTree] at hl hd
         by_cases hc : w = fun ν ↦ T.s' n (χ ν)
         · subst hc
           rw [hLs]
@@ -604,10 +598,10 @@ theorem HasPlacedLifts.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ
     (hLc : ∀ c, s = .inl c → ∀ l, p l →
       L (fun ν ↦ T.levelCoord c (χ ν) (y l (χ ν))) = fun ν ↦ T.levelCoord c ν (y l ν))
     (hLn : ∀ n, s = .inr n → ∀ l, p l →
-      (fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c (χ ν) (y l (χ ν))) ≠
+      (fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) ≠
         (fun ν ↦ T.s' n (χ ν)) →
-      L (fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c (χ ν) (y l (χ ν))) =
-        fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) :
+      L (fun ν ↦ T.sourceCoord (.inr n) (χ ν) (y l (χ ν))) =
+        fun ν ↦ T.sourceCoord (.inr n) ν (y l ν)) :
     T.HasPlacedLifts y p (χ ∘ φ) s (L '' Z) := by
   rcases s with c | n
   · rintro l hl ψ hψ _ ⟨z, hz, rfl⟩ w hzw hlw
@@ -620,21 +614,20 @@ theorem HasPlacedLifts.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ
     exact ⟨_, h', hLc c rfl l hl⟩
   · refine ⟨h.hasNeckCentre.of_compStrictMono hχ hP hLs, fun l hl ψ hψ hlw hld ↦ ?_⟩
     have h' := h.2 l hl ψ hψ
-      (by simpa only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree, comp_apply]
+      (by simpa only [sourceCoord_compStrictMono, compStrictMono_toBubbleLevelTree, comp_apply]
         using hlw)
       (by simpa only [levelCoord_compStrictMono, comp_apply] using hld)
-    simp only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree] at h'
+    simp only [sourceCoord_compStrictMono, compStrictMono_toBubbleLevelTree] at h'
     refine ⟨_, h', hLn n rfl l hl fun heq ↦ ?_⟩
     -- A lift that reads as the centre of `n` reads `0` at `n`, so it does not diverge there.
     obtain ⟨ν, hν⟩ := (hld.eventually_gt_atTop 0).exists
     have hk := congrFun heq (φ (ψ ν))
     have h0 : T.levelCoord n (χ (φ (ψ ν))) (y l (χ (φ (ψ ν)))) = 0 := by
       rcases hpar : T.parent n with _ | c
-      · rw [hpar] at hk
-        simp only [Option.elim_none] at hk
+      · rw [sourceCoord_def, Sum.elim_inr, hpar, Option.elim_none] at hk
         rw [hk]
         exact hroot n hpar _
-      · rw [hpar] at hk
+      · rw [T.sourceCoord_inr_of_parent_eq_some hpar] at hk
         exact levelCoord_eq_zero_of_parent_eq_some T hpar hk
     simp only [comp_apply, h0, norm_zero, lt_self_iff_false] at hν
 
