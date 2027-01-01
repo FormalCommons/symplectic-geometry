@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import TauCeti.Topology.Stratification.CellLike
 public import SymplecticGeometry.Order.BooleanAlgebra.Set
+public import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.AlgebraicTopology.Singular.PairDeformation
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import TauCeti.Geometry.Manifold.LocallyFlat.Bicollar
@@ -83,39 +84,23 @@ variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
 
 /-- **The inclusion of a face pair into the base pair at a corner.** For `F ⊆ B` with `bF ⊆ F`,
 `Cr ⊆ B` and `bF ∩ K ⊆ Cr`, the inclusion `F → B` sends `(F ∖ K) ∪ bF` into `(B ∖ K) ∪ (Cr ∩ K)`,
-and so gives the map of pairs `(F, (F ∖ K) ∪ bF) ⟶ (B, (B ∖ K) ∪ (Cr ∩ K))`. Its unfolding is
-`cornerFaceInclusion_def`. -/
+and so gives the inclusion of pairs `(F, (F ∖ K) ∪ bF) ⟶ (B, (B ∖ K) ∪ (Cr ∩ K))` of subsets of
+`X`. It is `TopPair.ofInclusionInclusion` for these sets (`cornerFaceInclusion_def`). -/
 noncomputable def cornerFaceInclusion (hFB : F ⊆ B) (hbFF : bF ⊆ F) (hCB : Cr ⊆ B)
     (hbFK : bF ∩ K ⊆ Cr) :
     ofInclusion (X := TopCat.of X) (union_subset sdiff_subset hbFF : (F \ K) ∪ bF ⊆ F) ⟶
       ofInclusion (X := TopCat.of X)
         (union_subset sdiff_subset (inter_subset_left.trans hCB) : (B \ K) ∪ (Cr ∩ K) ⊆ B) :=
-  ofInclusionMap _ _ (ContinuousMap.inclusion hFB) fun _ hx ↦
-    sdiff_union_subset_sdiff_union_inter hFB (hbFF.trans hFB) hbFK hx
+  ofInclusionInclusion _ _ (sdiff_union_subset_sdiff_union_inter hFB (hbFF.trans hFB) hbFK) hFB
 
-/-- `cornerFaceInclusion` is the map of pairs `ofInclusionMap` of the inclusion `F → B`. -/
+/-- `cornerFaceInclusion` is the inclusion of pairs `ofInclusionInclusion` of its sets. -/
 theorem cornerFaceInclusion_def (hFB : F ⊆ B) (hbFF : bF ⊆ F) (hCB : Cr ⊆ B)
     (hbFK : bF ∩ K ⊆ Cr) :
     cornerFaceInclusion hFB hbFF hCB hbFK =
-      ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X) (s := (F \ K) ∪ bF) (t := F)
-        (s' := (B \ K) ∪ (Cr ∩ K)) (t' := B) (union_subset sdiff_subset hbFF)
-        (union_subset sdiff_subset (inter_subset_left.trans hCB)) (ContinuousMap.inclusion hFB)
-        fun _ hx ↦ sdiff_union_subset_sdiff_union_inter hFB (hbFF.trans hFB) hbFK hx :=
+      ofInclusionInclusion (X := TopCat.of X) (union_subset sdiff_subset hbFF)
+        (union_subset sdiff_subset (inter_subset_left.trans hCB))
+        (sdiff_union_subset_sdiff_union_inter hFB (hbFF.trans hFB) hbFK) hFB :=
   (rfl)
-
-/-- The map of ambient spaces of `cornerFaceInclusion` is the inclusion `F → B`. -/
-theorem cornerFaceInclusion_fst (hFB : F ⊆ B) (hbFF : bF ⊆ F) (hCB : Cr ⊆ B)
-    (hbFK : bF ∩ K ⊆ Cr) :
-    Hom.fst (cornerFaceInclusion hFB hbFF hCB hbFK) =
-      TopCat.ofHom (ContinuousMap.inclusion hFB) := by
-  rw [cornerFaceInclusion_def, ofInclusionMap_fst]
-
-/-- On points, the map of ambient spaces of `cornerFaceInclusion` is the inclusion `F → B`. -/
-@[simp]
-theorem cornerFaceInclusion_fst_apply (hFB : F ⊆ B) (hbFF : bF ⊆ F) (hCB : Cr ⊆ B)
-    (hbFK : bF ∩ K ⊆ Cr) (x : F) :
-    Hom.fst (cornerFaceInclusion hFB hbFF hCB hbFK) x = ContinuousMap.inclusion hFB x := by
-  rw [cornerFaceInclusion_def, ofInclusionMap_fst_apply]
 
 /-- Excision of one face `(G, (G ∖ K) ∪ bG)` to its part in the range of `b`, read in the model
 through `b` as the pair `(Hᵥ, (Hᵥ ∖ K') ∪ V × {0})`, where `Hᵥ = V × H` is the preimage of `G`
@@ -160,7 +145,8 @@ theorem isIso_biprodDesc_singularHomologyMap_halfSpaces_of_isOpenEmbedding (hFB 
         (cornerFaceInclusion hFB hbFF (hCbF.trans (hbFF.trans hFB)) hbFK) R n)
       (TopPair.singularHomologyMap
         (cornerFaceInclusion hF'B hbF'F' (hCbF.trans (hbFF.trans hFB)) hbF'K) R n)) := by
-  rw [cornerFaceInclusion_def, cornerFaceInclusion_def]
+  rw [cornerFaceInclusion_def, cornerFaceInclusion_def, ofInclusionInclusion_def,
+    ofInclusionInclusion_def]
   set K' : Set (V × ℝ) := L ×ˢ Icc (-s) s
   have hbinj : Function.Injective fun p ↦ (b p : X) :=
     Subtype.val_injective.comp hb.isEmbedding.injective
@@ -413,11 +399,14 @@ theorem singularHomologyMap_ofSubsetMap_eq_of_add_eq (M : ModuleCat.{w} k) (hFB 
   rw [map_add, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
     ← ConcreteCategory.comp_apply, ← singularHomologyMap_comp, ← singularHomologyMap_comp,
     ← singularHomologyMap_comp,
-    h0 _ fun _ ↦ by rw [Hom.fst_comp, hr, Category.comp_id, cornerFaceInclusion_fst_apply]] at h
+    h0 _ fun _ ↦ by
+      rw [Hom.fst_comp, hr, Category.comp_id, cornerFaceInclusion_def, ofInclusionInclusion_fst,
+        TopCat.ofHom_apply]] at h
   simp only [ModuleCat.hom_zero, LinearMap.zero_apply, add_zero] at h
   rw [← ConcreteCategory.comp_apply, ← singularHomologyMap_comp]
   convert h using 3 <;> refine congrArg (TopPair.singularHomologyMap · M n) (hom_ext_of_fst _ ?_)
-  · rw [Hom.fst_comp, Hom.fst_comp, hr, ofSubsetPreimageValIso_inv_fst, cornerFaceInclusion_fst,
+  · rw [Hom.fst_comp, Hom.fst_comp, hr, ofSubsetPreimageValIso_inv_fst, cornerFaceInclusion_def,
+      ofInclusionInclusion_fst,
       Category.id_comp, Category.comp_id]
     exact ofSubsetMap_fst _ _
   · rw [Hom.fst_comp, Hom.fst_comp, hr, ofSubsetPreimageValIso_hom_fst, Category.comp_id,

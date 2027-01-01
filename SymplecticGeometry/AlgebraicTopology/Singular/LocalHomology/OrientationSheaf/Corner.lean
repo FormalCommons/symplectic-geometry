@@ -352,13 +352,16 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     -- (through `TopCat.ofHom` of an inclusion or through `Set.inclusion`), which are equal by
     -- unfolding, and in the `eqToHom`s between the stalks at these equal points
     rfl
-  · exact orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap k
+  · intro x hxU hxP
+    rw [orientationSheafGermLocalHomology_def]
+    refine orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap k
       (modelWithCornersHalfSpaceOrSelf.{w} (n + 1 : ℤ).toNat) hF hFB hFopen
       finrank_ulift_euclideanSpace_fin sB α fun x hxU hxP ↦ by
         refine Eq.trans ?_ (hs x hxU hxP)
         simp only [orientationSheafGermLocalHomology_def, ConcreteCategory.comp_apply, sB]
         congr 2
         exact (TopCat.Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _).symm
+      x hxU hxP
 
 omit [T2Space F] in
 open _root_.TopCat.Sheaf Module Opposite TopologicalSpace in
