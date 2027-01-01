@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.RelativeClass
 
 /-!
@@ -17,8 +17,8 @@ Let `(B, bB)` be a Hausdorff manifold with boundary of dimension `d = n + 1` ins
 `β ∈ H_(n+1)(B, P; k)`, where `P` is the set of points of `B` outside `K` or in `bB`, whose image in
 `H_(n+1)(B, B ∖ {x}; k)` is the germ of `s` at `x` for every point `x` of `K ∖ bB`
 (`TauCeti.IsManifoldBoundaryPair.exists_singularHomology_eq_germ_orientationSheaf`). The germ is
-read through `orientationSheaf_def` and `orientationSheafStalkIsoOfMemInterior` for the charts
-`hB.chartedSpace`, as in the hypothesis `hs` of
+read in local homology by `TauCeti.IsManifoldBoundaryPair.orientationSheafGermLocalHomology`, as
+in the hypothesis `hs` of
 `TauCeti.IsManifoldBoundaryPair.orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`.
 
 This is `SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf`, which is stated for
@@ -57,9 +57,8 @@ variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {B bB : Set X} 
 `hB.orientationSheaf k` over an open `U` of `B`, `K ⊆ B` a compact subset of `X` whose points lie in
 `U`, and `P` the set of points of `B` outside `K` or in `bB`. There is a class
 `β ∈ H_(n+1)(B, P; k)` whose image in `H_(n+1)(B, B ∖ {x}; k)` is the germ of `s` at `x`, read
-through `orientationSheaf_def` and `orientationSheafStalkIsoOfMemInterior` for the charts
-`hB.chartedSpace`, for every point `x` of the manifold interior of `B` outside `P`, that is, in
-`K ∖ bB`. -/
+in local homology by `orientationSheafGermLocalHomology`, for every point `x` of the manifold
+interior of `B` outside `P`, that is, in `K ∖ bB`. -/
 theorem exists_singularHomology_eq_germ_orientationSheaf (hB : IsManifoldBoundaryPair B bB d)
     {n : ℕ} (hd : d = n + 1) {U : Opens B} (s : (hB.orientationSheaf k).presheaf.obj (op U))
     {K : Set X} (hK : IsCompact K) (hKB : K ⊆ B) (hKU : ∀ x : B, (x : X) ∈ K → x ∈ U)
@@ -68,14 +67,7 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hB : IsManifoldBoundar
       letI := hB.chartedSpace
       ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B) (hxU : x.val ∈ U)
         (hxP : x.val ∉ P),
-        ((hB.orientationSheaf k).presheaf.germ U x.val hxU ≫
-          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
-            (eqToHom (hB.orientationSheaf_def k)).hom ≫
-          (orientationSheafStalkIsoOfMemInterior k B
-            (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) x).hom ≫
-          eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
-            (show Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin d.toNat))) = n + 1 by
-              rw [Module.finrank_ulift_euclideanSpace_fin]; omega))) s =
+        hB.orientationSheafGermLocalHomology k hd U x hxU s =
           TopPair.singularHomologyMap
             (TopPair.ofSubsetMap (𝟙 (TopCat.of B)) (subset_compl_singleton_iff.2 hxP))
             (ModuleCat.of k k) (n + 1) β := by
@@ -102,7 +94,8 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hB : IsManifoldBoundar
   obtain ⟨β, hβ⟩ := SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf k hn hI
     ((eqToHom (hB.orientationSheaf_def k)).hom.app (op U) s) hKc hKU
   refine ⟨β, fun x hxU hxP ↦ ?_⟩
-  rw [← hβ x hxU hxP, ← Category.assoc, TopCat.Presheaf.stalkFunctor_map_germ]
+  rw [orientationSheafGermLocalHomology_def, ← hβ x hxU hxP, ← Category.assoc,
+    TopCat.Presheaf.stalkFunctor_map_germ]
   rw [Category.assoc, ConcreteCategory.comp_apply]
 
 end TauCeti.IsManifoldBoundaryPair
