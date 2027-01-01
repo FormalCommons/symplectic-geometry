@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Basic
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 
 /-!
 # Pullbacks of the degree-`0` sheaf of a pure K-presheaf
@@ -36,6 +37,9 @@ pullbacks of `hP.homologyZeroSheaf` along `f` and of `hQ.homologyZeroSheaf` alon
 
 * `TopCat.KPresheaf.IsPure.pullback_obj_homologyZeroKSheaf_obj`: the pulled-back K-sheaves have
   the same underlying K-presheaf.
+* `TopCat.KPresheaf.IsPure.sheafRestrictStalkMap_sheafRestrictHomologyZeroSheafIso_hom`: on the
+  stalk at a point `x` of `U`, `sheafRestrictHomologyZeroSheafIso hF U e` is the component of `e`
+  on `{x}`.
 
 ## References
 
@@ -168,6 +172,66 @@ lemma sheafRestrictHomologyZeroSheafIso_def (U : Opens X) {𝒮 : Sheaf (ModuleC
               eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
         ((sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).unitIso.app _).symm :=
   (rfl)
+
+/-- On stalks, `hF.sheafRestrictHomologyZeroSheafIso U e` is the component of `e` on the point:
+at `x : U`, read through `hF.homologyZeroSheafStalkIso` on the source, its map of stalks is the
+component of `e` on the compact set `{x}` of `U`, whose image in `X` is `{x}`, followed by the
+identification of the value on `{x}` of the K-presheaf of the restriction of `𝒮` with its stalk at
+`x`, and by the identification of that stalk with the stalk of `𝒮`. -/
+theorem sheafRestrictStalkMap_sheafRestrictHomologyZeroSheafIso_hom (U : Opens X)
+    {𝒮 : Sheaf (ModuleCat.{w} R) X}
+    (e : (KPresheaf.pullback (ofHom U.subtypeVal)).obj
+        (F ⋙ homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) 0) ≅
+      Presheaf.toKPresheaf (U.sheafRestrict.obj 𝒮).obj) (x : U) :
+    U.sheafRestrictStalkMap (hF.sheafRestrictHomologyZeroSheafIso U e).hom x =
+      (hF.homologyZeroSheafStalkIso (x : X)).hom ≫
+        eqToHom (show (F.obj (op {(x : X)})).homology 0 =
+            ((KPresheaf.pullback (ofHom U.subtypeVal)).obj
+              (F ⋙ homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) 0)).obj (op {x}) from
+          congrArg (fun K : Compacts X ↦ (F.obj (op K)).homology 0)
+            (Compacts.map_singleton continuous_subtypeVal x).symm) ≫
+        e.hom.app (op {x}) ≫
+        (Presheaf.stalkIsoToKPresheafObj (X := TopCat.of U) (U.sheafRestrict.obj 𝒮).obj x).inv ≫
+        (U.sheafRestrictStalkIso 𝒮 x).hom := by
+  rw [Opens.sheafRestrictStalkMap_def, Iso.inv_comp_eq]
+  simp only [← Category.assoc, cancel_mono]
+  rw [Iso.eq_comp_inv]
+  refine Presheaf.stalk_hom_ext _ fun V hx ↦ ?_
+  simp only [Category.assoc]
+  rw [Presheaf.stalkFunctor_map_germ_assoc, Presheaf.germ_stalkIsoToKPresheafObj_hom,
+    Opens.germ_sheafRestrictStalkIso_hom_assoc, germ_homologyZeroSheafStalkIso_hom_assoc,
+    sheafRestrictHomologyZeroSheafIso_def]
+  have hu := sheafEquivKSheaf_unitIso_inv_app_hom_app_comp_kGerm (U.sheafRestrict.obj 𝒮) V {x}
+    (Set.singleton_subset_iff.2 hx)
+  simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    Category.assoc, Iso.symm_hom, Iso.app_inv, Iso.app_hom, Functor.mapIso_hom, hu]
+  have hR := Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V {x}
+    (Set.singleton_subset_iff.2 hx)
+    ((isKSheaf (ModuleCat.{w} R) (TopCat.of U)).isoMk
+      (eqToIso (congrArg (KPresheaf.pullback _).obj hF.homologyZeroKSheaf_obj) ≪≫ e ≪≫
+        eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)).hom
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp] at hR
+  -- `hR` ends with the component on `{x}` of the K-presheaf of the K-sheaf of the restriction of
+  -- `𝒮`, which is the K-presheaf of the restriction only by unfolding `TopCat.sheafEquivKSheaf`;
+  -- so it is used through `Eq.trans`, which unifies the two up to that unfolding
+  refine Eq.trans (whisker_eq _ hR) ?_
+  simp only [ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom, Iso.trans_hom, NatTrans.comp_app,
+    eqToIso.hom, eqToHom_app, eqToHom_map, ObjectProperty.eqToHom_hom, eqToHom_trans_assoc]
+  -- the component on the image `Subtype.val '' {x}` of `{x}` is the component on `{(x : X)}`
+  -- followed by the map of the K-presheaf along the equality of the two compact sets
+  refine (whisker_eq _ (whisker_eq _ (eq_whisker (hF.homologyZeroKSheaf.obj.kRestrict_map _
+    (eqToHom (congrArg op (Compacts.map_singleton continuous_subtypeVal x).symm))
+    (Set.singleton_subset_iff.2 ((IsOpenMap.apply_mem_functor_obj_iff
+      U.isOpenEmbedding_ofHomVal.isOpenMap U.isOpenEmbedding_ofHomVal.injective).2 hx))).symm
+    _))).trans ?_
+  -- `erw`: the objects between the factors are written differently on the two sides of each
+  -- `≫`, the values of the pulled-back K-presheaf on `{x}` being those of `F` on its image only
+  -- by unfolding `TopCat.KPresheaf.pullback`; the last `eqToHom` is an identity for the reason
+  -- given above, and the two sides then differ only in these spellings, which `rfl` unfolds
+  erw [Category.assoc, eqToHom_map, eqToHom_trans_assoc, eqToHom_trans_assoc, eqToIso.hom,
+    eqToHom_app, eqToHom_trans_assoc, eqToHom_refl, Category.comp_id]
+  rfl
 
 end TopCat.KPresheaf.IsPure
 
