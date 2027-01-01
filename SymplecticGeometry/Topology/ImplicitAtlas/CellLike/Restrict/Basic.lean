@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.BoundaryMapNaturality
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
+import TauCeti.Topology.Category.TopCat.Subspace
 
 /-!
 # The restricted atlas on a closed stratum
@@ -620,14 +621,15 @@ theorem ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion (t : Iic s) :
           (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)) =
       TopCat.ofHom (σ.regStratumIicSliceInclusionOfLE h t.property) ≫
         TopCat.ofHom (𝒜.regLocusSliceInterFootprint h
-          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
-  ext x : 1
-  apply Subtype.ext
-  exact (𝒜.coe_regLocusSliceInterFootprint_apply h
-    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x).trans
-    (𝒜.coe_regLocusSliceInterFootprint_apply h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
-      (σ.regStratumIicSliceInclusionOfLE h t.property x)).symm
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) :=
+  (𝒜.comp_ofHom_regLocusSliceInterFootprint h _ _
+    (TopCat.ofHom_inclusion_comp_ofHom_subtypeVal
+      (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property))
+    (TopCat.ofHom_inclusion_comp_ofHom_subtypeVal
+      (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property))
+    (TopCat.ofHom_preimageValInclusionOfSubset_comp_subtypeVal
+      (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)
+      (𝒜.regLocusSlice h))).symm
 
 omit [Finite S] in
 variable {s} in
