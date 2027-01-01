@@ -31,7 +31,8 @@ of the special point `p`. The point of the component of `e` at the value `w` of 
 is `TreeCurve.centeredPoint C e w`; it is the flag point at `w = 0`
 (`TreeCurve.centeredPoint_zero`), the coordinate is a chart of the normalization
 (`TreeCurve.contMDiffAt_comp_centeredPoint_iff`), so the point moves smoothly with `w` in the
-normalization (`TreeCurve.contMDiff_centeredPoint`), and its class in the glued curve moves
+normalization (`TreeCurve.contMDiff_centeredPoint`) and on its sphere
+(`TreeCurve.contMDiff_snd_centeredPoint`), and its class in the glued curve moves
 continuously with `w` (`TreeCurve.continuous_mk_centeredPoint`). Two special points of one component
 have dependent vectors only if they are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`),
 since the special points of a component are distinct
@@ -91,6 +92,8 @@ marks of `C` to the marks of the smoothed tree
   coordinate exactly when it is smooth read in the coordinate.
 * `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_centeredPoint`: the point at a centred
   coordinate, as a point of the normalization, is smooth in the coordinate.
+* `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_snd_centeredPoint`: the same, as a point
+  of its sphere.
 * `SymplecticGeometry.StableCurve.TreeCurve.isClosed_iUnion_centeredPoint_image_closedBall`:
   finitely many closed discs in centred coordinates have a closed union in the normalization.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`: when the radii fit
@@ -311,6 +314,14 @@ coordinate, it is the identity (`TreeCurve.contMDiffAt_comp_centeredPoint_iff`).
 theorem contMDiff_centeredPoint (e : (serreGraph C.data).E) {n : WithTop ℕ∞} :
     ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) n (C.centeredPoint e) := fun _ ↦
   (C.contMDiffAt_comp_centeredPoint_iff (F := id)).2 contMDiffAt_id
+
+/-- **The point at a centred coordinate, on its sphere, is smooth in the coordinate.** The map
+sending `w` to the point of `OnePoint ℂ` of centred coordinate `w` of the branch `e` is `C^n` for
+every `n`. -/
+theorem contMDiff_snd_centeredPoint (e : (serreGraph C.data).E) {n : WithTop ℕ∞} :
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) n fun w ↦ (C.centeredPoint e w).2 := fun _ ↦
+  (C.contMDiffAt_comp_centeredPoint_iff (F := Sigma.snd)).2
+    (TauCeti.contMDiffAt_sigma_iff.2 contMDiffAt_id)
 
 /-- The point at a centred coordinate, as a point of the normalization, is continuous in the
 coordinate. -/
