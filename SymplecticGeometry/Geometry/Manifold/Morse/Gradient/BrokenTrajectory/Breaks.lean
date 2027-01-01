@@ -54,6 +54,10 @@ which is one more than its number of breaks: the record through a chain `x : Fin
 * `SymplecticGeometry.isOpen_preimage_val_trajectoryRecords_negGradientFlow`: when the critical
   points are isolated, the unbroken trajectories form an open subset of the space of broken
   trajectories.
+* `SymplecticGeometry.mem_Ioo_of_mem_negGradientBrokenTrajectoryBreaks`: the breaks have their
+  values strictly between those of the ends;
+  `SymplecticGeometry.eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton`: a trajectory with a
+  single break passes through no other critical point at such a value.
 
 ## References
 
@@ -299,6 +303,34 @@ theorem isOpen_preimage_val_trajectoryRecords_negGradientFlow
     eq_empty_of_forall_notMem fun q ⟨hq, hqx, hqy, h⟩ ↦
       (eq_empty_iff_forall_notMem.1 hE) q ⟨hq, hqx, hqy, himp q hq h⟩
   rw [negGradientBrokenTrajectoryNumBreaks_def, hE', ncard_empty]
+
+/-- **The breaks lie strictly between the ends.** A break `q` of a broken trajectory of the
+negative gradient flow from `x` to `y` on the levels of `c` has its value in `(f y, f x)`. -/
+theorem mem_Ioo_of_mem_negGradientBrokenTrajectoryBreaks {w : c ⁻¹' Ioo (f y) (f x) → M}
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectoryRecords f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c)) {q : M}
+    (hq : q ∈ negGradientBrokenTrajectoryBreaks g hf c x y w) : f q ∈ Ioo (f y) (f x) := by
+  obtain ⟨-, hqx, hqy, hq₀⟩ := hq
+  refine ⟨lt_of_not_ge fun hle ↦ hqy ?_, lt_of_not_ge fun hle ↦ hqx ?_⟩
+  · rw [← hq₀]
+    exact Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf) hw hle
+  · rw [← hq₀]
+    exact Flow.brokenTrajectoryLevelPoint_of_apply_le hle
+
+/-- **A trajectory broken once passes through no other critical point between its ends.** If a
+broken trajectory of the negative gradient flow from `x` to `y` has the single break `r`, then
+every critical point `s` with its value in `(f y, f x)` through which it passes is `r`. -/
+theorem eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton {w : c ⁻¹' Ioo (f y) (f x) → M}
+    {r : M} (hwr : negGradientBrokenTrajectoryBreaks g hf c x y w = {r}) {s : M}
+    (hs : s ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hs₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f s) = s)
+    (hsI : f s ∈ Ioo (f y) (f x)) : s = r := by
+  have : s ∈ negGradientBrokenTrajectoryBreaks g hf c x y w :=
+    (mem_negGradientBrokenTrajectoryBreaks g hf).2
+      ⟨hs, fun h ↦ hsI.2.ne (by rw [h]), fun h ↦ hsI.1.ne' (by rw [h]), hs₀⟩
+  rwa [hwr, mem_singleton_iff] at this
 
 end SymplecticGeometry
 

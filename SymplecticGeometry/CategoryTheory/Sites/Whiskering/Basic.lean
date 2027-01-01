@@ -37,6 +37,7 @@ the two ways of currying agree up to the associator of `A`.
   when `G` and `G'` do.
 * `CategoryTheory.sheafComposeMapIso`: the isomorphism `sheafCompose J G ≅ sheafCompose J G'`
   given by an isomorphism `G ≅ G'`.
+* `CategoryTheory.isIso_sheafCompose_map`: `sheafCompose_map J η` is an isomorphism when `η` is.
 * `CategoryTheory.sheafComposeIsoOfIsoId`: the isomorphism `sheafCompose J G ≅ 𝟭 (Sheaf J A)`
   given by an isomorphism `G ≅ 𝟭 A`; `sheafComposeIhomUnitIso` and `sheafComposeIhomIsoOfIsoUnit`
   are instances of it.
@@ -62,9 +63,7 @@ the two ways of currying agree up to the associator of `A`.
 * `CategoryTheory.Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq`:
   precomposition followed by currying is natural in both factors of the tensor product.
 * `CategoryTheory.Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom`: the twist along
-  `MonoidalClosed.internalHom.mapIso e.op`, for an isomorphism `e`, is precomposition with `e`;
-  so precomposition with an isomorphism is an isomorphism
-  (`CategoryTheory.Sheaf.isIso_sheafCompose_map_pre`).
+  `MonoidalClosed.internalHom.mapIso e.op`, for an isomorphism `e`, is precomposition with `e`.
 * `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoTensor`: for `e : z ≅ x ⊗ y`, the isomorphism of
   functors `sheafCompose J (ihom z) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y)`,
   precomposition with `e.inv` followed by the currying `sheafComposeIhomTensorIso x y`.
@@ -133,6 +132,12 @@ theorem sheafComposeMapIso_hom {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasShea
 theorem sheafComposeMapIso_inv {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasSheafCompose G']
     (e : G ≅ G') : (sheafComposeMapIso J e).inv = sheafCompose_map J e.inv :=
   (rfl)
+
+/-- For an isomorphism of functors `η : G ⟶ G'`, the morphism
+`sheafCompose_map J η : sheafCompose J G ⟶ sheafCompose J G'` is an isomorphism. -/
+instance isIso_sheafCompose_map {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasSheafCompose G']
+    (η : G ⟶ G') [IsIso η] : IsIso (sheafCompose_map J η) :=
+  (sheafComposeMapIso J (asIso η)).isIso_hom
 
 /-- An isomorphism `e : G ≅ 𝟭 A` gives an isomorphism `sheafCompose J G ≅ 𝟭 (Sheaf J A)`, whose
 component at a sheaf `F` is, on presheaves, `e` whiskered by `F`. -/
@@ -553,13 +558,6 @@ theorem sheafComposeMapIso_internalHom_mapIso_op_inv (e : x₁ ≅ y) :
     (sheafComposeMapIso J (G := ihom y) (G' := ihom x₁) (internalHom.mapIso e.op)).inv =
       sheafCompose_map J (pre e.inv) :=
   (rfl)
-
-/-- Precomposition of sheaves of internal homs with an isomorphism `f : x₁ ⟶ y` is an isomorphism
-`sheafCompose J (ihom y) ⟶ sheafCompose J (ihom x₁)`. -/
-instance isIso_sheafCompose_map_pre (f : x₁ ⟶ y) [IsIso f] :
-    IsIso (sheafCompose_map J (pre f)) :=
-  (sheafComposeMapIso J (G := ihom y) (G' := ihom x₁)
-    (internalHom.mapIso (asIso f).op)).isIso_hom
 
 end Pre
 
