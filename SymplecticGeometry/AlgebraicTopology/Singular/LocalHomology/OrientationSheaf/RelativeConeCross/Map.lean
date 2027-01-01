@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross.Map
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
@@ -154,7 +155,7 @@ theorem homologyMap_relativeConeKPresheafOfMap_comp_relativeConeOrientationLineC
     homologyMap ((relativeConeKPresheafOfMap g hN hZ p (ModuleCat.of k k)).app K) 0 ≫
         (relativeConeOrientationLineCrossOf k F N' p Z').app K =
       (relativeConeOrientationLineCrossOf k F N p Z).app K ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+        (𝕆ᵥ[k] F).map
           (homologyMap ((relativeConeKPresheafOfMap
             ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
             ((ContinuousMap.ofClass (L : F →L[ℝ] F)).mapsTo_prodMap_univ_prod hN)

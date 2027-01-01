@@ -11,6 +11,7 @@ public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.BaseChangeIsoUnit
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.ZeroDim
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat
 
 /-!
@@ -217,7 +218,7 @@ theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0) 
   -- the left side is the `n` with `Φ (f u) = u ⊗ n`, and in dimension zero `Φ m = u ⊗ ψ m`
   have key := Invertible.apply_linearMapEquivOfEquivTensor
     (h.orientationSheafStalkEquiv k (y : C) ((h.mem_interior_iff _).1 y.property) y.property)
-    (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
         (X := TopCat.of C) (y : C)
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I)).presheaf).hom s ≫
