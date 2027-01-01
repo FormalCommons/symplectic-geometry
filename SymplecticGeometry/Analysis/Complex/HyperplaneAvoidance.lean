@@ -9,14 +9,12 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.Algebra.MvPolynomial.Monad
+import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.Analysis.Complex.Avoidance
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.Complex.MvPolynomial.RealCoordinates
 import SymplecticGeometry.Analysis.InnerProductSpace.Avoidance
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.PolylogDegree
-import TauCeti.Algebra.MvPolynomial.Degrees
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
@@ -44,8 +42,9 @@ The closed unit ball is covered by polydiscs, chosen once from `R` and `σ`
 (`SymplecticGeometry.exists_mvPolynomial_norm_sub_eval_ofLp_le`, whose conjugate Wirtinger
 hypothesis holds with `0`). The real and imaginary parts of that polynomial map are real
 polynomials of the real coordinates of `z - c` (`MvPolynomial.exists_re_im_eval`); on `H`, the
-real part of `(z - c) i₀` is the constant `-(c i₀).re`, so substituting it leaves real polynomials
-of degree at most `d` in the `2 * card σ - 1` other real coordinates of `z`. The real avoidance
+real part of `(z - c) i₀` is the constant `-(c i₀).re`, so substituting it
+(`MvPolynomial.exists_totalDegree_le_eval_comp_val_eq`) leaves real polynomials of degree at most
+`d` in the `2 * card σ - 1` other real coordinates of `z - c`. The real avoidance
 estimate `SymplecticGeometry.exists_forall_le_dist_eval_div_of_finite`, applied to this finite
 family with denominator `1`, gives `w` at distance at least `δ / (C * d ^ a)` from all their
 images, and the choice `d = ⌈3 * log (1 / δ)⌉₊`, through
@@ -71,6 +70,25 @@ open Metric MvPolynomial TauCeti
 namespace SymplecticGeometry
 
 variable {σ : Type*} [Fintype σ]
+
+/-- The comparison of constants in `exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le`:
+the bound `C₂ (K + 1) (|B| + 1) (d + 1) ^ a (u + v) < δ` on the target and the Taylor error
+makes `B u + K B v` smaller than the distance `δ / (C₂ d ^ a)` of real avoidance. -/
+private theorem add_mul_lt_div_mul_pow {B K C₂ δ u v : ℝ} {d a : ℕ} (hB : 0 ≤ B) (hK : 0 ≤ K)
+    (hC₂ : 0 < C₂) (hd : (0 : ℝ) < d) (hu : 0 ≤ u) (hv : 0 ≤ v)
+    (h : C₂ * (K + 1) * (|B| + 1) * ((d : ℝ) + 1) ^ a * (u + v) < δ) :
+    B * u + K * B * v < δ / (C₂ * d ^ a) := by
+  rw [lt_div_iff₀ (by positivity)]
+  have h3 : B * u + K * B * v ≤ (K + 1) * (|B| + 1) * (u + v) := by
+    rw [abs_of_nonneg hB]
+    nlinarith [mul_nonneg hK hu, mul_nonneg hB hu, mul_nonneg hB hv, mul_nonneg hK hv,
+      mul_nonneg (mul_nonneg hK hB) hu]
+  calc (B * u + K * B * v) * (C₂ * d ^ a) ≤
+        ((K + 1) * (|B| + 1) * (u + v)) * (C₂ * ((d : ℝ) + 1) ^ a) := by
+        gcongr
+        linarith
+    _ = C₂ * (K + 1) * (|B| + 1) * ((d : ℝ) + 1) ^ a * (u + v) := by ring
+    _ < δ := h
 
 /-- **Avoidance along a real hyperplane, for maps bounded by `B`.** Let `i₀ : σ`, `1 < R` and
 `B` be real. There are an exponent `p > 0` and `δ₀ > 0` such that for every `0 < δ < δ₀` we have
@@ -128,34 +146,16 @@ theorem exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le (i₀ : σ) {R
       (isOpen_ball.mem_nhds (hU c z hz))).restrict_scalars ℝ))
     (fun z hz ↦ hFB z (hU c z hz))
     (fun z hz j ↦ by simp [(hFc z (hU c z hz)).conjWirtingerDeriv_eq_zero]) d
-  -- Their restrictions to the hyperplane as real polynomials of the coordinates `σ'`.
+  -- Their restrictions to the hyperplane as real polynomials of the coordinates `σ'`: on it, the
+  -- real part of `(z - c) i₀` is the constant `-(c i₀).re`.
   set rc : (σ → ℂ) → σ ⊕ σ → ℝ := fun z ↦ (complexToRealEuclidean σ z).ofLp
-  let g (c : σ → ℂ) (t : σ ⊕ σ) : MvPolynomial σ' ℝ :=
-    if h : t = Sum.inl i₀ then C (-rc c t) else X ⟨t, h⟩ - C (rc c t)
-  have hg (c : σ → ℂ) (t : σ ⊕ σ) : (g c t).totalDegree ≤ 1 := by
-    by_cases h : t = Sum.inl i₀
-    · simp [g, h, totalDegree_neg]
-    · simp only [g, h, dite_false]
-      exact (totalDegree_sub _ _).trans (by simp)
-  have hgz (c : σ → ℂ) (z : EuclideanSpace ℂ σ) (hz : (z i₀).re = 0) :
-      (fun t ↦ eval (fun t' : σ' ↦ rc z.ofLp t'.val) (g c t)) = rc (z.ofLp - c) := by
-    funext t
-    by_cases h : t = Sum.inl i₀
-    · subst h
-      simp [g, rc, hz]
-    · rcases t with j | j <;> simp [g, h, rc]
-  have hev (f : σ ⊕ σ → MvPolynomial σ' ℝ) (y : σ' → ℝ) (q : MvPolynomial (σ ⊕ σ) ℝ) :
-      eval y (aeval f q) = eval (fun t ↦ eval y (f t)) q := by
-    simpa [aeval_eq_eval] using comp_aeval_apply f (aeval y) q
   choose p₁ p₂ hp₁ hp₂ hpe using fun (c : T) (i : σ) ↦ exists_re_im_eval (P c i)
-  let N (c : T) : σ ⊕ σ → MvPolynomial σ' ℝ :=
-    Sum.elim (fun i ↦ aeval (g c.val) (p₁ c i)) (fun i ↦ aeval (g c.val) (p₂ c i))
+  choose N hNp hNe using fun (c : T) (t : σ ⊕ σ) ↦ exists_totalDegree_le_eval_comp_val_eq
+    (Sum.elim (p₁ c) (p₂ c) t) (Sum.inl i₀) (-rc c.val (Sum.inl i₀))
   have hN (c : T) (t : σ ⊕ σ) : (N c t).totalDegree ≤ d := by
+    refine (hNp c t).trans ?_
     rcases t with i | i
-    · exact (totalDegree_aeval_le _ fun t _ ↦ hg _ t).trans
-        (by simpa using (hp₁ c i).trans (hPd c i))
-    · exact (totalDegree_aeval_le _ fun t _ ↦ hg _ t).trans
-        (by simpa using (hp₂ c i).trans (hPd c i))
+    exacts [(hp₁ c i).trans (hPd c i), (hp₂ c i).trans (hPd c i)]
   obtain ⟨w', hw'δ, hw'⟩ := hav δ hδ d hd1 N (fun _ ↦ 1) hN (fun _ ↦ by simp)
   set e := complexToRealEuclideanIsometry σ
   refine ⟨e.symm w', (LinearIsometryEquiv.norm_map _ _).trans_le hw'δ, ?_⟩
@@ -165,44 +165,29 @@ theorem exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le (i₀ : σ) {R
       δ / (C₂ * d ^ a) - τ ≤ dist (e.symm w') (F z) := by
     obtain ⟨c, hc, hzc⟩ := hcov z hz.1
     obtain ⟨A, rfl⟩ : ∃ A : T, A.val = c := ⟨⟨c, hc⟩, rfl⟩
-    set y : σ' → ℝ := fun t ↦ rc z.ofLp t.val
     have hPF := hP A z hzc
     simp only [mul_zero, zero_add, add_zero] at hPF
-    have hreal : (WithLp.toLp 2 fun t ↦ eval y (N A t) / eval y (1 : MvPolynomial σ' ℝ)) =
+    have hzero : rc (z.ofLp - A.val) (Sum.inl i₀) = -rc A.val (Sum.inl i₀) := by
+      have hz0 : (z i₀).re = 0 := hz.2
+      simp [rc, hz0]
+    have hreal : (WithLp.toLp 2 fun t ↦ eval (rc (z.ofLp - A.val) ∘ Subtype.val) (N A t) /
+          eval (rc (z.ofLp - A.val) ∘ Subtype.val) (1 : MvPolynomial σ' ℝ)) =
         e (WithLp.toLp 2 fun i ↦ eval (z.ofLp - A.val) (P A i)) := by
-      have hy (q : MvPolynomial (σ ⊕ σ) ℝ) :
-          eval y (aeval (g A.val) q) = eval (rc (z.ofLp - A.val)) q := by
-        rw [hev, hgz A.val z hz.2]
       ext t
+      simp only [map_one, div_one]
+      rw [hNe A t _ hzero]
       rcases t with i | i
-      · simp only [N, Sum.elim_inl, map_one, div_one, hy]
-        simp [e, (hpe A i (z.ofLp - A.val)).1, rc]
-      · simp only [N, Sum.elim_inr, map_one, div_one, hy]
-        simp [e, (hpe A i (z.ofLp - A.val)).2, rc]
-    have h1 := hw' A y (by simp)
+      · simp [e, (hpe A i (z.ofLp - A.val)).1, rc]
+      · simp [e, (hpe A i (z.ofLp - A.val)).2, rc]
+    have h1 := hw' A (rc (z.ofLp - A.val) ∘ Subtype.val) (by simp)
     rw [hreal, ← e.symm.dist_map, e.symm_apply_apply] at h1
     have h2 := dist_triangle (e.symm w') (F z) (WithLp.toLp 2 fun i ↦ eval (z.ofLp - A.val) (P A i))
     rw [dist_eq_norm (F z)] at h2
     linarith
   -- The comparison of constants.
-  set u := δ / L ^ (a + 1)
-  set v := ((d : ℝ) + 1) / 2 ^ d
-  have hu : 0 ≤ u := by positivity
-  have hv : 0 ≤ v := by positivity
-  have hτ : τ = K * B * v := by simp only [τ, v]; ring
-  have hdd : (d : ℝ) ^ a ≤ ((d : ℝ) + 1) ^ a := pow_le_pow_left₀ (by positivity) (by linarith) a
-  have habs : |B| = B := abs_of_nonneg hB
-  have hmain : B * u + K * B * v < δ / (C₂ * d ^ a) := by
-    rw [lt_div_iff₀ (by positivity)]
-    have h3 : B * u + K * B * v ≤ (K + 1) * (|B| + 1) * (u + v) := by
-      rw [habs]
-      nlinarith [mul_nonneg hK hu, mul_nonneg hB hu, mul_nonneg hB hv, mul_nonneg hK hv,
-        mul_nonneg (mul_nonneg hK hB) hu]
-    calc (B * u + K * B * v) * (C₂ * d ^ a) ≤
-          ((K + 1) * (|B| + 1) * (u + v)) * (C₂ * ((d : ℝ) + 1) ^ a) := by
-          gcongr
-      _ = C₂ * (K + 1) * (|B| + 1) * ((d : ℝ) + 1) ^ a * (u + v) := by ring
-      _ < δ := hlt
+  have hτ : τ = K * B * (((d : ℝ) + 1) / 2 ^ d) := by simp only [τ]; ring
+  have hmain := add_mul_lt_div_mul_pow hB hK hC₂ (Nat.cast_pos.2 hd1)
+    (by positivity : 0 ≤ δ / L ^ (a + 1)) (by positivity : (0 : ℝ) ≤ ((d : ℝ) + 1) / 2 ^ d) hlt
   have hne : (F '' (closedBall 0 1 ∩ {z | (z i₀).re = 0})).Nonempty :=
     ⟨F 0, 0, ⟨mem_closedBall_self zero_le_one, by simp⟩, rfl⟩
   refine lt_of_lt_of_le (b := δ / (C₂ * d ^ a) - τ) (by rw [hτ]; linarith) ?_

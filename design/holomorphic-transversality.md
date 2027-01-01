@@ -205,7 +205,8 @@ of his Proposition 2: cover `closedBall 0 1` by polydiscs
 degree $d\approx\log(1/\delta)$ on each (`exists_mvPolynomial_norm_sub_eval_ofLp_le`),
 read their restriction to `H` as a real polynomial map of $2n-1$ real
 variables to $\mathbb R^{2n}$ (`MvPolynomial.exists_re_im_eval` and the
-substitution of $0$ for the real part of `z i₀`), and take `w` from
+substitution, on `H`, of the constant `-(c i₀).re` for the real part of
+`(z - c) i₀`), and take `w` from
 `exists_forall_le_dist_eval_div_of_finite` with denominator `1`, the
 family indexed by the polydiscs of the cover, which depends on
 `Fintype.card σ` and `R` only. Its distance `δ / (C * d ^ a)` exceeds the
