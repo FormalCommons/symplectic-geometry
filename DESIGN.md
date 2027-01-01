@@ -4572,7 +4572,7 @@ are about, and the two deformation relations in which they are stated.
   equivalence relation; and a family of regular sublevels of one
   complex manifold, smooth in the
   parameter, is a deformation), `Geometry/Manifold/Morse/BirthDeath/Family.lean`
-  (a smooth one-parameter family of functions, generalized Morse at the
+  (a smooth one-parameter family of functions, Morse at the
   ends on a compact subset of $\mathbb R\times M$, becomes, after a change
   that is $C^2$-small on that set and fixes the ends, a family of
   generalized Morse functions on that set in the sense of *Stein and

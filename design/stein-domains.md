@@ -450,8 +450,8 @@ Deformation equivalence of Stein domains.
 
 ### `Geometry/Manifold/Morse/BirthDeath/Family.lean`
 
-A family of functions made generalized Morse on a compact subset of
-`ℝ × M`, with its ends fixed. Let `M` be boundaryless, finite-dimensional
+A family of functions with Morse ends made generalized Morse on a compact
+subset of `ℝ × M`, with its ends fixed. Let `M` be boundaryless, finite-dimensional
 and Hausdorff, and `F` a smooth family `ℝ × M → ℝ` (a
 `C^∞⟮𝓘(ℝ).prod I, ℝ × M; 𝓘(ℝ), ℝ⟯`). For `K ⊆ ℝ × M` write
 `K_t = {x | (t, x) ∈ K}` for its slice at `t`.
@@ -460,7 +460,8 @@ and Hausdorff, and `F` a smooth family `ℝ × M → ℝ` (a
   `U ⊆ M` open and containing the projection of `K` to `M`, and `ε > 0`
   with `F t = F 0` for `t ∈ [0, ε]` and `F t = F 1` for `t ∈ [1 - ε, 1]`.
   Suppose that for each `t` in `[0, ε]` or `[1 - ε, 1]` the function `F t`
-  is generalized Morse on a neighbourhood of `K_t`. Then every weak
+  is Morse (its critical points are nondegenerate) on a neighbourhood of
+  `K_t`. Then every weak
   Whitney neighbourhood of `F` contains a family `G = F - χ(t) P(x)`, with
   `P` smooth with compact support in `U` and `χ` vanishing on a
   neighbourhood of `(-∞, ε/2] ∪ [1 - ε/2, ∞)`, so that `G t = F t` for
@@ -472,7 +473,12 @@ and Hausdorff, and `F` a smooth family `ℝ × M → ℝ` (a
   (`Geometry/Manifold/Morse/Cerf/Generic.lean`), which takes any compact
   subset of `ℝ × M`, with `χ` equal to `1` on `[ε, 1 - ε]`: the points of
   `K` where `χ` is not locally `1` have `t` in `[0, ε]` or `[1 - ε, 1]`,
-  where the hypothesis holds. It is read through the library's
+  where Tau Ceti asks `HasManifoldBirthDeathCriticalPointsOn`. There `F`
+  does not depend on `t`, so at a critical point the derivative of
+  `(t, x) ↦ d(F t)_x` is onto only if the Hessian of `F t` is
+  invertible: this is why the ends must be Morse, not merely generalized
+  Morse. At a nondegenerate critical point the condition holds, the cubic
+  condition being empty. It is read through the library's
   `SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`
   (`Morse/BirthDeath/OfCubic.lean`), which turns Tau Ceti's birth–death
   points into the charts of `IsGeneralizedMorse`. Tau Ceti needs
@@ -495,14 +501,13 @@ can hold every level and no critical point of any slice, since a level of
 one slice may pass through a critical point of another. It is kept
 harmless instead by being small, on a compact set that follows the slices.
 Let `F` be as in `steinDeformationEquivalent_of_isRegularValue`, with
-`F 0` and `F 1` generalized Morse on neighbourhoods of `{F 0 ≤ 0}` and
+`F 0` and `F 1` Morse on neighbourhoods of `{F 0 ≤ 0}` and
 `{F 1 ≤ 0}`. Reparametrize `t` by `Real.smoothTransition`, so that `F` is
 constant in `t` near `0` and near `1`; this changes neither the set of
 slices nor the ends. Then choose `δ > 0` so small that, on
 `K = {(t, x) | t ∈ [0, 1], F t x ≤ δ}`:
 
-- `F 0` and `F 1` are generalized Morse on neighbourhoods of `K_0` and
-  `K_1`, and `F t` is strictly plurisubharmonic at `x` for each
+- `F 0` and `F 1` are Morse on neighbourhoods of `K_0` and `K_1`, and `F t` is strictly plurisubharmonic at `x` for each
   `(t, x) ∈ K`;
 - no critical point of any `F t` lies in `{(t, x) ∈ K | |F t x| ≤ δ}`.
 
