@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.BaseChange
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 
 /-!
 # The slice isomorphism of orientation sheaves
@@ -101,17 +102,17 @@ composed with `IsNormalCoordinate.pullbackOrientationSheafIso`
 (`IsNormalCoordinate.sliceOrientationSheafIso_def`). -/
 def sliceOrientationSheafIso :
     letI := h.chartedSpace
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+    (sheafCompose _ 𝕆ᵥ[k] F).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I)) ≅
       orientationSheaf k C I' :=
   letI := h.chartedSpace
   haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
   haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-  (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).mapIso
+  (sheafCompose _ 𝕆ᵥ[k] F).mapIso
       (h.pullbackOrientationSheafIso k) ≪≫
     TopCat.Sheaf.pushforwardSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        𝕆ᵥ[k] F
         (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C))) _ ≪≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
       (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))).mapIso (h.twistedSliceIso k) ≪≫
@@ -122,10 +123,10 @@ theorem sliceOrientationSheafIso_def :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
     h.sliceOrientationSheafIso k =
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).mapIso
+      (sheafCompose _ 𝕆ᵥ[k] F).mapIso
           (h.pullbackOrientationSheafIso k) ≪≫
         TopCat.Sheaf.pushforwardSheafComposeIso
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+            𝕆ᵥ[k] F
             (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C))) _ ≪≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))).mapIso (h.twistedSliceIso k) ≪≫
@@ -141,10 +142,10 @@ theorem sliceOrientationSheafIso_hom :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
     (h.sliceOrientationSheafIso k).hom =
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
           (h.pullbackOrientationSheafIso k).hom ≫
         (TopCat.Sheaf.pushforwardSheafComposeIso
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+            𝕆ᵥ[k] F
             (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C))) _).hom ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))).map (h.twistedSliceIso k).hom ≫
@@ -163,7 +164,7 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
     (y : letI := h.chartedSpace; I'.interior C)
     (s : letI := h.chartedSpace
       ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).obj
         (y : C))) :
@@ -173,7 +174,7 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
       Module.Invertible.linearMapEquivOfEquivTensor
         (h.orientationSheafStalkEquiv k (y : C) ((h.mem_interior_iff _).1 y.property)
           y.property)
-        (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
             (X := TopCat.of C) (y : C)
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
               (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
@@ -186,10 +187,10 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
   have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
   -- the stalk map is that of the composite of the four steps
   have hΦ : (h.sliceOrientationSheafIso k).hom.hom =
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      ((sheafCompose _ 𝕆ᵥ[k] F).map
           (h.pullbackOrientationSheafIso k).hom).hom ≫
         (TopCat.Sheaf.pushforwardSheafComposeIso
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+            𝕆ᵥ[k] F
             (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
@@ -205,7 +206,7 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
       (whisker_eq _ (ObjectProperty.FullSubcategory.comp_hom ..)))
   -- the twist: the first two steps on stalks, read through `stalkCompIso`
   have hL := TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      𝕆ᵥ[k] F
       (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
       (h.pullbackOrientationSheafIso k).hom y
   -- the stalk map, followed by the stalk isomorphism of `C` at `y`: the last two steps on stalks
@@ -213,18 +214,18 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
   have hm : (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
         (h.sliceOrientationSheafIso k).hom.hom ≫ (orientationSheafInteriorStalkIso k C I' y).hom =
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+          ((sheafCompose _ 𝕆ᵥ[k] F).map
             (h.pullbackOrientationSheafIso k).hom).hom ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
           (TopCat.Sheaf.pushforwardSheafComposeIso
-              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+              𝕆ᵥ[k] F
               (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
               ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
                 ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                   (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).hom.hom ≫
         TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+          ((sheafCompose _ 𝕆ᵥ[k] F).obj
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                 (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).obj y ≫

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Stalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 
 /-!
 # The boundary map carried to the boundary of a slice, in local homology
@@ -89,7 +90,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (s : letI := h.chartedSpace
       ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
               (orientationSheaf k T (f.halfSpaceModelWithCorners hf)))).obj
@@ -98,7 +99,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
     (t : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶
       (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
     (hs : letI := h.chartedSpace
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
           (X := TopCat.of C) (h.boundarySliceHomeomorph x : C)
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj

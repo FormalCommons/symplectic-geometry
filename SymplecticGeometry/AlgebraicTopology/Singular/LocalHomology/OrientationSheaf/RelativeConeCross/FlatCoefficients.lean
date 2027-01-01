@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.FlatCoefficients
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Map
 import SymplecticGeometry.CategoryTheory.Monoidal.TensorRightNatTrans
 
@@ -86,7 +87,7 @@ coefficients `SymplecticGeometry.relativeConeHomologyZeroTensorIso`, then `e`, t
 of the cross product `SymplecticGeometry.relativeConeOrientationLineCrossOf` tensored with `P`. -/
 def relativeConeOrientationLineCrossTensorIso
     (e : tensorRight V ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight P)
+      𝕆ᵥ[k] F ⋙ tensorRight P)
     (hZ : ∀ K, IsClosed (Z K)) :
     relativeConeKPresheafOf V (univ ×ˢ N) (prodSupportOf {(0 : F)} Z) (finrank ℝ F + p) ⋙
         HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0 ≅
@@ -105,7 +106,7 @@ def relativeConeOrientationLineCrossTensorIso
 
 theorem relativeConeOrientationLineCrossTensorIso_def
     (e : tensorRight V ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight P)
+      𝕆ᵥ[k] F ⋙ tensorRight P)
     (hZ : ∀ K, IsClosed (Z K)) :
     relativeConeOrientationLineCrossTensorIso k F N p Z e hZ =
       haveI := isIso_relativeConeOrientationLineCrossOf k F N Z p hZ
@@ -126,7 +127,7 @@ relative cones, tensored with `P`, is the inverse of the change of coefficients
 `{0} ×ˢ Z K`, followed by `e`. -/
 theorem relativeConeOrientationLineCrossTensorIso_hom_app_comp
     (e : tensorRight V ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight P)
+      𝕆ᵥ[k] F ⋙ tensorRight P)
     (hZ : ∀ K, IsClosed (Z K)) (K : (Compacts W)ᵒᵖ) :
     (relativeConeOrientationLineCrossTensorIso k F N p Z e hZ).hom.app K ≫
         ((relativeConeOrientationLineCrossOf k F N p Z).app K ▷ P) =
@@ -152,9 +153,9 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_naturality {M' : Type 
     [TopologicalSpace M'] {N' : Set M'} (Z' : Compacts W →o Set M') {V' P' : ModuleCat.{w} k}
     [Module.Flat k V']
     (e : tensorRight V ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight P)
+      𝕆ᵥ[k] F ⋙ tensorRight P)
     (e' : tensorRight V' ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight P')
+      𝕆ᵥ[k] F ⋙ tensorRight P')
     (hZ : ∀ K, IsClosed (Z K)) (hZ' : ∀ K, IsClosed (Z' K)) (L : F ≃L[ℝ] F) (g : C(M, M'))
     (hN : MapsTo g N N') (hg : ∀ K, g ⁻¹' Z' K ⊆ Z K) (u : V ⟶ V') (v : P ⟶ P')
     (he : ∀ H : ModuleCat.{w} k, H ◁ u ≫ e'.hom.app H =
