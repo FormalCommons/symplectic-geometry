@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
-import SymplecticGeometry.Analysis.Complex.RealFunctional
+import Mathlib.Analysis.RCLike.Extend
 
 /-!
 # Differentiability and derivatives under restriction of scalars to the trivial models
@@ -33,10 +33,10 @@ directly for the trivial models over the smaller field, as the `ContMDiff` versi
 `SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars` do.
 
 For a function `f : M → ℂ` holomorphic at `x`, Tau Ceti's lemma makes the real derivative of
-`y ↦ Re (f y)` the real part of the complex derivative of `f`, so the real part is critical at `x`
-exactly when `f` is (`MDifferentiableAt.mfderiv_re_eq_zero_iff`), since a complex-linear
-functional vanishes exactly when its real part does
-(`ContinuousLinearMap.reCLM_comp_restrictScalars_eq_zero_iff`).
+`y ↦ Re (f y)` the real part of the complex derivative of `f` (`MDifferentiableAt.mfderiv_re`).
+So the real part is critical at `x` exactly when `f` is
+(`MDifferentiableAt.mfderiv_re_eq_zero_iff`), since taking the real part of a complex-linear
+functional is the inverse of Mathlib's equivalence `StrongDual.extendRCLikeₗ`.
 -/
 
 public section
@@ -111,22 +111,28 @@ section RealPart
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {M : Type*} [TopologicalSpace M]
   [ChartedSpace E M] {f : M → ℂ} {x : M}
 
+/-- At a point where `f : M → ℂ` is holomorphic, the real derivative of its real part
+`y ↦ Re (f y)`, for the trivial real models, is the real part of the complex derivative of `f`.
+This is the Cauchy–Riemann content of the real differential of `Re ∘ f`. -/
+theorem MDifferentiableAt.mfderiv_re (hf : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) f x) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ) (fun y ↦ (f y).re) x =
+      Complex.reCLM.comp ((mfderiv 𝓘(ℂ, E) 𝓘(ℂ) f x).restrictScalars ℝ) := by
+  have hc := mfderiv_comp x Complex.reCLM.mdifferentiableAt (hf.restrictScalars' ℝ)
+  rw [Complex.reCLM.mfderiv_eq] at hc
+  ext v
+  exact congr($hc v).trans
+    (congrArg Complex.re (hf.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v))
+
 /-- At a point where `f : M → ℂ` is holomorphic, its real part `y ↦ Re (f y)` is critical for
-the trivial real model exactly when `f` is critical: by the Cauchy–Riemann equations the real
-derivative of the real part is the real part of the complex derivative of `f`, and a
+the trivial real model exactly when `f` is critical: the real derivative of the real part is the
+real part of the complex derivative of `f` (`MDifferentiableAt.mfderiv_re`), and a
 complex-linear functional vanishes exactly when its real part does. -/
 theorem MDifferentiableAt.mfderiv_re_eq_zero_iff (hf : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) f x) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ) (fun y ↦ (f y).re) x = 0 ↔ mfderiv 𝓘(ℂ, E) 𝓘(ℂ) f x = 0 := by
-  have hc := mfderiv_comp x Complex.reCLM.mdifferentiableAt (hf.restrictScalars' ℝ)
-  rw [Complex.reCLM.mfderiv_eq] at hc
-  have h : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) (fun y ↦ (f y).re) x =
-      Complex.reCLM.comp ((mfderiv 𝓘(ℂ, E) 𝓘(ℂ) f x).restrictScalars ℝ) := by
-    ext v
-    exact congr($hc v).trans
-      (congrArg Complex.re (hf.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ v))
-  rw [h]
-  -- The tangent spaces of `𝓘(ℂ, E)` and `𝓘(ℂ)` are `E` and `ℂ` by definition.
-  exact ContinuousLinearMap.reCLM_comp_restrictScalars_eq_zero_iff (E := E) _
+  rw [hf.mfderiv_re]
+  -- The tangent spaces of `𝓘(ℂ, E)` and `𝓘(ℂ)` are `E` and `ℂ` by definition, and taking the
+  -- real part is the inverse of `StrongDual.extendRCLikeₗ`.
+  exact (StrongDual.extendRCLikeₗ (𝕜 := ℂ) (F := E)).symm.map_eq_zero_iff
 
 end RealPart
 

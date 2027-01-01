@@ -7,18 +7,19 @@ module
 
 public import TauCeti.Analysis.Calculus.Morse.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import SymplecticGeometry.Analysis.Complex.RealFunctional
+import Mathlib.Analysis.Normed.Module.RCLike.Extend
+import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
 # Nondegenerate critical points of the real part of a holomorphic function
 
 Let `g : E → ℂ` be complex `C²` at a point `x` of a finite-dimensional complex normed space, with
-`fderiv ℂ g x = 0`. Near `x` the real derivative of `z ↦ Re (g z)` is the real part of the complex
-derivative of `g`, so the real Hessian of `Re ∘ g` at `x` is `(v, w) ↦ Re (g''(x) v w)`, where
-`g''(x) = fderiv ℂ (fderiv ℂ g) x` is the complex Hessian. A complex-linear functional vanishes
-exactly when its real part does (`ContinuousLinearMap.reCLM_comp_restrictScalars_eq_zero_iff`),
-so the real Hessian is injective exactly when the complex one is, and `x` is a nondegenerate
-critical point of `Re ∘ g` exactly when the complex Hessian of `g` at `x` is injective.
+`fderiv ℂ g x = 0`. By Tau Ceti's `TauCeti.fderiv_fderiv_re_apply`, the real Hessian of `Re ∘ g`
+at `x` is `(v, w) ↦ Re (g''(x) v w)`, where `g''(x) = fderiv ℂ (fderiv ℂ g) x` is the complex
+Hessian. Taking the real part of a complex-linear functional is injective, as it is the inverse
+of Mathlib's equivalence `StrongDual.extendRCLikeL`, so the real Hessian is injective exactly
+when the complex one is, and `x` is a nondegenerate critical point of `Re ∘ g` exactly when the
+complex Hessian of `g` at `x` is injective.
 
 This generalizes the library's
 `ContinuousLinearMap.isNondegenerateCriticalPoint_re_apply_self_of_ker_eq_bot`, the case of a
@@ -49,32 +50,22 @@ theorem ContDiffAt.isNondegenerateCriticalPoint_re_iff [FiniteDimensional ℂ E]
     (hg : ContDiffAt ℂ 2 g x) (hcrit : fderiv ℂ g x = 0) :
     IsNondegenerateCriticalPoint (fun z ↦ (g z).re) x ↔
       Function.Injective (fderiv ℂ (fderiv ℂ g) x) := by
-  -- `Φ L` is the real part of a complex-linear functional `L`, as a real-linear functional.
-  let Φ : (E →L[ℂ] ℂ) →L[ℝ] (E →L[ℝ] ℝ) :=
-    (ContinuousLinearMap.compL ℝ E ℂ ℝ Complex.reCLM).comp
-      (ContinuousLinearMap.restrictScalarsL ℂ E ℂ ℝ ℝ)
-  have hΦ (L : E →L[ℂ] ℂ) : Φ L = Complex.reCLM.comp (L.restrictScalars ℝ) := rfl
-  have hd1 {z : E} (hz : DifferentiableAt ℂ g z) :
-      fderiv ℝ (fun z ↦ (g z).re) z = Φ (fderiv ℂ g z) := by
-    rw [hΦ]
-    exact (Complex.reCLM.hasFDerivAt.comp z (hz.hasFDerivAt.restrictScalars ℝ)).fderiv
+  -- `Φ L` is the real part `Re ∘ L` of a complex-linear functional `L`.
+  let Φ := (StrongDual.extendRCLikeL (𝕜 := ℂ) (F := E)).symm
   have hR : ContDiffAt ℝ 2 (fun z ↦ (g z).re) x :=
     Complex.reCLM.contDiff.contDiffAt.comp x (hg.restrict_scalars ℝ)
-  have hd : fderiv ℝ (fun z ↦ (g z).re) =ᶠ[𝓝 x] fun z ↦ Φ (fderiv ℂ g z) := by
-    filter_upwards [hg.eventually (by simp)] with z hz
-    exact hd1 (hz.differentiableAt two_ne_zero)
+  have hd1 : fderiv ℝ (fun z ↦ (g z).re) x = 0 := by
+    rw [(Complex.reCLM.hasFDerivAt.comp x
+      ((hg.differentiableAt two_ne_zero).hasFDerivAt.restrictScalars ℝ)).fderiv, hcrit]
+    simp
   have hd2 : fderiv ℝ (fderiv ℝ fun z ↦ (g z).re) x =
-      Φ.comp ((fderiv ℂ (fderiv ℂ g) x).restrictScalars ℝ) := by
-    rw [hd.fderiv_eq]
-    have h2 : DifferentiableAt ℂ (fderiv ℂ g) x :=
-      (hg.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
-    exact (Φ.hasFDerivAt.comp x (h2.hasFDerivAt.restrictScalars ℝ)).fderiv
-  have hinj : Function.Injective Φ := (injective_iff_map_eq_zero Φ).2 fun L hL ↦
-    L.reCLM_comp_restrictScalars_eq_zero_iff.1 ((hΦ L).symm.trans hL)
+      (Φ : (E →L[ℂ] ℂ) →L[ℝ] E →L[ℝ] ℝ).comp ((fderiv ℂ (fderiv ℂ g) x).restrictScalars ℝ) := by
+    ext v w
+    simpa [Φ, StrongDual.extendRCLikeL_symm_apply] using fderiv_fderiv_re_apply hg v w
   rw [isNondegenerateCriticalPoint_iff_separatingLeft,
-    ContinuousLinearMap.separatingLeft_toBilinForm_iff_injective, hd2,
-    hd1 (hg.differentiableAt two_ne_zero), hcrit, map_zero]
-  simp only [hR, true_and, ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_restrictScalars']
-  exact hinj.of_comp_iff _
+    ContinuousLinearMap.separatingLeft_toBilinForm_iff_injective, hd2, hd1]
+  simp only [hR, true_and, ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearMap.coe_restrictScalars']
+  exact Φ.injective.of_comp_iff _
 
 end
