@@ -61,6 +61,10 @@ null sets: two such maps that agree almost everywhere there agree on all of it, 
 the end are convex with nonempty interior, and so do their derivatives almost everywhere
 (`SymplecticGeometry.anchoredNeckENorm_congr_ae` for `0 < L`,
 `SymplecticGeometry.anchoredEndENorm_congr_ae`, `SymplecticGeometry.anchoredNodeENorm_congr_ae`).
+So do the seminorms of the elements of their spaces
+(`SymplecticGeometry.anchoredNeckSeminorm_congr_ae`,
+`SymplecticGeometry.anchoredNodeSeminorm_congr_ae` and
+`SymplecticGeometry.anchoredNodeSeminorm_congr_ae_swap`, the latter two for equal anchors).
 
 The Hardy bounds for these quantities are not proved here.
 
@@ -363,8 +367,7 @@ theorem anchoredNeckENorm_congr_ae (hL : 0 < L) {ξ ξ' : ℝ × ℝ → E} (hξ
     rw [interior_prod_eq, interior_Icc, interior_Icc]
     exact ⟨(L / 2, 1 / 2), ⟨by constructor <;> linarith, by constructor <;> norm_num⟩⟩
   have h' : ξ =ᵐ[volume.restrict (Icc 0 L ×ˢ Icc (0 : ℝ) 1)] ξ' := by rwa [neckMeasure_def] at h
-  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := by
-    rw [Measure.volume_eq_prod]; infer_instance
+  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   have hfg := hs.eqOn_of_ae_eq_restrict volume hi h' hξ.continuousOn hξ'.continuousOn
   have hd : fderiv ℝ ξ =ᵐ[neckMeasure L] fderiv ℝ ξ' := by
     rw [neckMeasure_def]
@@ -374,6 +377,15 @@ theorem anchoredNeckENorm_congr_ae (hL : 0 < L) {ξ ξ' : ℝ × ℝ → E} (hξ
     refine intervalIntegral.integral_congr fun t ht ↦ hfg ⟨⟨by linarith, by linarith⟩, ?_⟩
     rwa [uIcc_of_le zero_le_one] at ht
   rw [anchoredNeckENorm_def, anchoredNeckENorm_def, hm, weightedJetENorm_congr_ae h hd]
+
+/-- For `0 < L`, two elements of `SymplecticGeometry.anchoredNeckSpace E r δ L` that agree almost
+everywhere on the neck have the same anchored neck seminorm. -/
+theorem anchoredNeckSeminorm_congr_ae [Fact (1 ≤ r)] (hL : 0 < L)
+    {ξ ξ' : anchoredNeckSpace E r δ L} (h : (ξ : ℝ × ℝ → E) =ᵐ[neckMeasure L] ξ') :
+    anchoredNeckSeminorm r δ L ξ = anchoredNeckSeminorm r δ L ξ' := by
+  rw [anchoredNeckSeminorm_apply, anchoredNeckSeminorm_apply,
+    anchoredNeckENorm_congr_ae hL (mem_anchoredNeckSpace_iff.mp ξ.property).1.continuous
+      (mem_anchoredNeckSpace_iff.mp ξ'.property).1.continuous h]
 
 /-! ### One-forms on the neck -/
 
@@ -619,8 +631,7 @@ theorem fderiv_ae_eq_cylinderEndMeasure_of_ae_eq {ξ ξ' : ℝ × ℝ → E} (h�
   have hi : (interior (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1)).Nonempty := by
     rw [interior_prod_eq, interior_Ici, interior_Icc]
     exact ⟨(1, 1 / 2), ⟨by norm_num, by constructor <;> norm_num⟩⟩
-  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := by
-    rw [Measure.volume_eq_prod]; infer_instance
+  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
   rw [cylinderEndMeasure_def] at h ⊢
   exact hs.fderiv_ae_eq_of_ae_eq_restrict volume hi h hξ.continuousOn hξ'.continuousOn
 
@@ -647,6 +658,39 @@ theorem anchoredNodeENorm_congr_ae (ξ₀ : E) {ξ₁ ξ₁' ξ₂ ξ₂' : ℝ 
 theorem anchoredNodeENorm_comm (ξ₀ : E) (ξ₁ ξ₂ : ℝ × ℝ → E) :
     anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂ = anchoredNodeENorm r δ ξ₀ ξ₂ ξ₁ := by
   rw [anchoredNodeENorm_def, anchoredNodeENorm_def, add_right_comm]
+
+/-- Two triples of `SymplecticGeometry.anchoredNodeSpace E r δ` with the same anchor value, whose
+first maps and whose second maps agree almost everywhere on the end, have the same anchored node
+seminorm. -/
+theorem anchoredNodeSeminorm_congr_ae [Fact (1 ≤ r)] {x x' : anchoredNodeSpace E r δ}
+    (h₀ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1 = (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1)
+    (h₁ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1)
+    (h₂ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2) :
+    anchoredNodeSeminorm r δ x = anchoredNodeSeminorm r δ x' := by
+  have hx := mem_anchoredNodeSpace_iff.mp x.property
+  have hx' := mem_anchoredNodeSpace_iff.mp x'.property
+  rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, h₀,
+    anchoredNodeENorm_congr_ae _ hx.1.continuous hx'.1.continuous hx.2.1.continuous
+      hx'.2.1.continuous h₁ h₂]
+
+/-- Two triples of `SymplecticGeometry.anchoredNodeSpace E r δ` with the same anchor value, such
+that the first map of each agrees almost everywhere on the end with the second map of the other,
+have the same anchored node seminorm, since the node norm is symmetric in its two ends. -/
+theorem anchoredNodeSeminorm_congr_ae_swap [Fact (1 ≤ r)] {x x' : anchoredNodeSpace E r δ}
+    (h₀ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1 = (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1)
+    (h₁ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2)
+    (h₂ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1) :
+    anchoredNodeSeminorm r δ x = anchoredNodeSeminorm r δ x' := by
+  have hx := mem_anchoredNodeSpace_iff.mp x.property
+  have hx' := mem_anchoredNodeSpace_iff.mp x'.property
+  rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, h₀,
+    anchoredNodeENorm_comm _ (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1,
+    anchoredNodeENorm_congr_ae _ hx.1.continuous hx'.2.1.continuous hx.2.1.continuous
+      hx'.1.continuous h₁ h₂]
 
 /-! ### One-forms on the end -/
 

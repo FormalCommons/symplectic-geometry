@@ -34,8 +34,8 @@ and `Gluing/CylinderNeckSeminorm.lean` do, a section is measured by a representa
 of the space of the anchored seminorm that agrees almost everywhere on the piece with the framed
 read-back. The seminorm of a representative depends only on the section, as the lemmas below
 show: two continuous maps that agree almost everywhere on the piece agree on all of it, and so do
-their derivatives almost everywhere (`SymplecticGeometry.anchoredNeckENorm_congr_ae`,
-`SymplecticGeometry.anchoredNodeENorm_congr_ae`).
+their derivatives almost everywhere (`SymplecticGeometry.anchoredNeckSeminorm_congr_ae`,
+`SymplecticGeometry.anchoredNodeSeminorm_congr_ae`).
 
 * For a node with `g.nodeParam e.1 ≠ 0`, the neck is `s ∈ [0, L]`, `L = g.neckLength ρ₀ e.1`.
   A section is measured by the anchored neck seminorm `SymplecticGeometry.anchoredNeckSeminorm` of
@@ -174,10 +174,8 @@ theorem anchoredNeckSeminorm_eq_of_neckFrameSection {δ ρ₀ : ℝ} {e : x.doma
     (hζ' : (ζ' : ℝ × ℝ → F) =ᵐ[neckMeasure (g.neckLength ρ₀ e.1)]
       g.neckFrameSection hr Ψ ρ₀ e ξ) :
     anchoredNeckSeminorm r δ (g.neckLength ρ₀ e.1) ζ =
-      anchoredNeckSeminorm r δ (g.neckLength ρ₀ e.1) ζ' := by
-  rw [anchoredNeckSeminorm_apply, anchoredNeckSeminorm_apply,
-    anchoredNeckENorm_congr_ae hL (mem_anchoredNeckSpace_iff.mp ζ.property).1.continuous
-      (mem_anchoredNeckSpace_iff.mp ζ'.property).1.continuous (hζ.trans hζ'.symm)]
+      anchoredNeckSeminorm r δ (g.neckLength ρ₀ e.1) ζ' :=
+  anchoredNeckSeminorm_congr_ae hL (hζ.trans hζ'.symm)
 
 variable (r) in
 /-- The one-forms whose framed read-back to the side of `e` has finite weighted norm on the neck
@@ -244,12 +242,9 @@ theorem anchoredNodeSeminorm_eq_of_neckFrameSection {δ ρ₀ : ℝ} {e : x.doma
       g.neckFrameSection hr Ψ ρ₀ e ξ)
     (hζ'₂ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2 =ᵐ[cylinderEndMeasure]
       g.neckFrameSection hr Ψ ρ₀ (e.1, !e.2) ξ) :
-    anchoredNodeSeminorm r δ ζ = anchoredNodeSeminorm r δ ζ' := by
-  have hζ := mem_anchoredNodeSpace_iff.mp ζ.property
-  have hζ' := mem_anchoredNodeSpace_iff.mp ζ'.property
-  rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, hζ₀, hζ'₀,
-    anchoredNodeENorm_congr_ae _ hζ.1.continuous hζ'.1.continuous hζ.2.1.continuous
-      hζ'.2.1.continuous (hζ₁.trans hζ'₁.symm) (hζ₂.trans hζ'₂.symm)]
+    anchoredNodeSeminorm r δ ζ = anchoredNodeSeminorm r δ ζ' :=
+  anchoredNodeSeminorm_congr_ae (hζ₀.trans hζ'₀.symm) (hζ₁.trans hζ'₁.symm)
+    (hζ₂.trans hζ'₂.symm)
 
 /-- **The anchored seminorm of an unsmoothed bubble node does not depend on the branch**: at a
 node `e.1` that is not a break, with `g.nodeParam e.1 = 0`, let `ζ` be a triple of
@@ -274,13 +269,9 @@ theorem anchoredNodeSeminorm_eq_of_neckFrameSection_rev {δ ρ₀ : ℝ} {e : x.
       g.neckFrameSection hr Ψ ρ₀ (e.1, !e.2) ξ)
     (hζ'₂ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2 =ᵐ[cylinderEndMeasure]
       g.neckFrameSection hr Ψ ρ₀ e ξ) :
-    anchoredNodeSeminorm r δ ζ = anchoredNodeSeminorm r δ ζ' := by
-  have hζ := mem_anchoredNodeSpace_iff.mp ζ.property
-  have hζ' := mem_anchoredNodeSpace_iff.mp ζ'.property
-  rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, hζ₀, hζ'₀, g.endNode_rev hr he hf,
-    anchoredNodeENorm_comm _ (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.1,
-    anchoredNodeENorm_congr_ae _ hζ.1.continuous hζ'.2.1.continuous hζ.2.1.continuous
-      hζ'.1.continuous (hζ₁.trans hζ'₂.symm) (hζ₂.trans hζ'₁.symm)]
+    anchoredNodeSeminorm r δ ζ = anchoredNodeSeminorm r δ ζ' :=
+  anchoredNodeSeminorm_congr_ae_swap (by rw [hζ₀, hζ'₀, g.endNode_rev hr he hf])
+    (hζ₁.trans hζ'₂.symm) (hζ₂.trans hζ'₁.symm)
 
 variable (r) in
 /-- The one-forms whose framed read-backs to the ends of `e` and of its reverse both have finite
