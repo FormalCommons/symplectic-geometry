@@ -34,8 +34,7 @@ composite sends a singular simplex `φ` of `(X × E)/S¹` to the pushforward alo
 for `f = q ∘ φ`, where `q` is the map of orbit spaces of the second projection: `φ` is the orbit
 map of exactly one generator, and the steps above are natural in the space
 (`MFSet.chainsMap_comp_chainsPushforward`,
-`SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial`,
-`SymplecticGeometry.MFSet.chainsMap_comp_simplicialChainsIso_hom`).
+`MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom`).
 
 The chains `c f = simplexFundamentalChain τ hτ R F f` satisfy the boundary relation of singular
 simplices (`SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain`): the
@@ -209,15 +208,10 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
     refine Eq.trans ?_ (MFSet.CellMapFamily.postcomp_mk_id
       (Y := (simplicial Y.hasPrincipalOrbitBundle).base) (i := ⟨⟨n⟩, f⟩) _ v).symm
     exact MFSet.Family.Generator.ext rfl ((orbitFamilyHom_app _ _).trans hy)
-  -- The naturality of `MFSet.simplicialChainsIso`, for the map `σ` from the standard simplex.
-  have hnat := MFSet.chainsMap_comp_simplicialChainsIso_hom
-    (X := TopCat.of (PLCell.simplex.{0} n)) R
-    (TopCat.ofHom (X := TopCat.of (PLCell.simplex.{0} n)) (MFSet.simplicialGenerator σ).val)
-  rw [TopCat.hom_ofHom] at hnat
   rw [key _ x _ hx, ← LinearMap.comp_apply,
     ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f, ← Category.assoc,
     MFSet.chainsMap_comp_chainsPushforward, Category.assoc,
-    MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, hnat,
+    τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom,
     simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
 
@@ -284,14 +278,9 @@ theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalO
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [LinearMap.map_smul_of_tower]
   congr 1
-  -- The naturality of `MFSet.simplicialChainsIso`, for the map `dⁱ`.
-  have hnat := MFSet.chainsMap_comp_simplicialChainsIso_hom
-    (X := TopCat.of (PLCell.simplex.{0} n)) R
-    (TopCat.ofHom (Y := TopCat.of (PLCell.simplex.{0} (n + 1))) (PLCell.simplexFacetIncl.{0} i))
-  rw [TopCat.hom_ofHom] at hnat
   rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f,
     ← Category.assoc, MFSet.chainsMap_comp_chainsPushforward, Category.assoc,
-    MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, hnat,
+    τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom,
     simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
   -- The two sides differ only in reading the cell of the generator of the face on

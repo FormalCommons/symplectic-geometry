@@ -258,8 +258,8 @@ of `α` under the inclusion `(F, P) ⟶ (B, B ∖ {x})`. Let `γ ∈ H_n(C, C �
 `H_n(P, P ∖ {y}; k)`, the image of the connecting image `δ α ∈ H_n(P, Q; k)` of the triple
 `(F, P, Q)`. Then the germ of `s` at `y`, sent to the stalk of the inverse image along `C → B`
 (`TopCat.Sheaf.stalkPullbackIso`), then by the stalk map at `y` of `orientationSheafCornerMap`,
-and read in `H_n(C, C ∖ {y}; k)` through `orientationSheafStalkIsoOfMemInterior` for the charts of
-`hC`, is `γ`, with no sign. -/
+and read in `H_n(C, C ∖ {y}; k)` through `orientationSheafStalkLocalHomologyIso` of `hC`, is `γ`,
+with no sign. -/
 theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space X]
     (hB : IsManifoldBoundaryPair B bB d) (hF : IsManifoldBoundaryPair F bF d)
     (hC : IsManifoldBoundaryPair C bC (d - 1)) (hFB : F ⊆ B)
@@ -313,14 +313,8 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
         (hB.orientationSheaf k) y).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
         (orientationSheafCornerMap k hB hF hC hFB hFopen hCbF hCopen).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-        (eqToHom (hC.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k C
-        (modelWithCornersHalfSpaceOrSelf.{w} (d - 1).toNat)
-        ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({y} : Set C))
-        (show finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (d - 1).toNat))) = n by
-          rw [finrank_ulift_euclideanSpace_fin]; omega))) s = γ := by
+      (hC.orientationSheafStalkLocalHomologyIso k (m := n) (by omega)
+        ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩).hom) s = γ := by
   subst hd
   let := hB.chartedSpace
   have := hF.t2Space_boundary
@@ -380,19 +374,17 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     let := hF.boundary.chartedSpace
     let yC : (modelWithCornersHalfSpaceOrSelf.{w} ((n + 1 : ℤ) - 1).toNat).interior C :=
       ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩
-    have hd : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin ((n + 1 : ℤ) - 1).toNat))) = n := by
-      rw [finrank_ulift_euclideanSpace_fin]; omega
     have := isIso_localHomologyMap_inclusion k hC hCbF hCopen yC n
     refine (ModuleCat.mono_iff_injective (localHomologyMap (ModuleCat.of k k)
       (ContinuousMap.inclusion hCbF) (ContinuousMap.preimage_inclusion_singleton hCbF y).subset
       n)).1 inferInstance ?_
-    rw [← hβγ, ← key, ← ConcreteCategory.comp_apply]
+    rw [← hβγ, ← key,
+      ← orientationSheafBoundaryMap_germ_comp_localHomologyMap k hF hC rfl hCbF hCopen y hy hyU
+        (by omega),
+      ← ConcreteCategory.comp_apply]
     simp only [Category.assoc]
     rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafCornerMap_assoc,
-      stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap_assoc]
-    rw [
-    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
-      k _ hC hCbF hCopen _ yC hd hd, ConcreteCategory.comp_apply _ _ sF, hgerm' _ hyU]
+      ConcreteCategory.comp_apply _ _ sF, hgerm' _ hyU]
     -- `rfl`: the two sides differ only in how they write the points `y ∈ F` and `y ∈ bF`
     -- (through `TopCat.ofHom` of an inclusion or through `Set.inclusion`), which are equal by
     -- unfolding, and in the `eqToHom`s between the stalks at these equal points
@@ -586,14 +578,8 @@ theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
   let e : (hC.orientationSheaf k).presheaf.stalk y ⟶
       localHomology (ModuleCat.of k k) ({y} : Set C) n :=
     letI := hC.chartedSpace
-    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-        (eqToHom (hC.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k C
-        (modelWithCornersHalfSpaceOrSelf.{w} (d - 1).toNat)
-        ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({y} : Set C))
-        (show Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (d - 1).toNat))) = n by
-          rw [Module.finrank_ulift_euclideanSpace_fin]; omega))
+    (hC.orientationSheafStalkLocalHomologyIso k (m := n) (by omega)
+      ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩).hom
   have : Mono e := by dsimp only [e]; infer_instance
   rw [← cancel_mono e, ← cancel_epi (stalkPullbackIso (ModuleCat.{w} k)
     (TopCat.ofHom (ContinuousMap.inclusion hCB)) (hB.orientationSheaf k) y).hom]
