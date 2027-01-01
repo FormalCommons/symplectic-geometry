@@ -42,6 +42,8 @@ This is the analogue, for injective maps, of the comparison for open embeddings
 * `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`: for an injective continuous map `f` of
   locally compact Hausdorff spaces, the sheaf pullback along `f` of the sheaf of a K-sheaf `G` on
   `Y` is, naturally in `G`, the sheaf of `f^* G`.
+* `TopCat.Sheaf.pullbackKSheafIso`: the same, read on K-sheaves: the K-sheaf of the sheaf pullback
+  along `f` of the sheaf of `G` is `f^* G`.
 * `TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso`: an isomorphism `f^* G ≅ g^* H` of
   pulled-back K-sheaves gives one between the sheaf pullbacks of the sheaves of `G` and `H`.
 
@@ -57,6 +59,8 @@ This is the analogue, for injective maps, of the comparison for open embeddings
   followed by the morphism of sheaves that a morphism of K-sheaves `f^* G ⟶ H` gives, as
   `TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict` does for
   open embeddings.
+* `TopCat.Sheaf.pullbackPushforwardUnit_app_kGerm_comp`: the isomorphism `pullbackKSheafIso` on
+  the germs of the pullbacks of sections.
 * `TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom`:
   on stalks at `x`, read through `TopCat.Sheaf.stalkPullbackIso` and `TopCat.KSheaf.sheafStalkIso`,
   with `(f^* G)({x})` read as `G({f x})` (`TopCat.KSheaf.pullback_obj_obj_obj_singleton`), the
@@ -341,21 +345,43 @@ theorem sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict
   rw [sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict]
   exact sheafEquivKSheafInversePullbackIso_hom_app_kRestrict_assoc hf G U L hL _
 
-/-- `sheafEquivKSheafInversePullbackIso` on germs. Let `P` be the sheaf of `G`. For a section `s`
-of `P` over an open `V ⊆ Y`, the germ along a compact `L ⊆ f⁻¹(V)` of the image of `s` in `f^* P`
-under the unit `P ⟶ f_* f^* P`, carried to `(f^* G)(L) = G(f(L))` by the K-sheaf of
-`sheafEquivKSheafInversePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`, is the component
+/-- **The K-sheaf of the sheaf pullback of the sheaf of a K-sheaf.** The isomorphism of K-sheaves
+on `X` from the K-sheaf (`TopCat.sheafEquivKSheaf`) of the sheaf pullback `f^* P`, `P` the sheaf
+of `G`, to the K-sheaf pullback `f^* G`, whose value on a compact `L ⊆ X` is `G(f(L))`: the
+K-sheaf of `sheafEquivKSheafInversePullbackIso`, followed by the counit of
+`TopCat.sheafEquivKSheaf`. On germs it is described by `pullbackPushforwardUnit_app_kGerm_comp`. -/
+noncomputable def pullbackKSheafIso :
+    (sheafEquivKSheaf C X).functor.obj
+        ((pullback C f).obj ((sheafEquivKSheaf C Y).inverse.obj G)) ≅
+      (KSheaf.pullback f hf).obj G :=
+  (sheafEquivKSheaf C X).functor.mapIso ((sheafEquivKSheafInversePullbackIso hf).app G) ≪≫
+    (sheafEquivKSheaf C X).counitIso.app _
+
+lemma pullbackKSheafIso_def :
+    pullbackKSheafIso hf G =
+      (sheafEquivKSheaf C X).functor.mapIso ((sheafEquivKSheafInversePullbackIso hf).app G) ≪≫
+        (sheafEquivKSheaf C X).counitIso.app _ :=
+  (rfl)
+
+lemma pullbackKSheafIso_hom :
+    (pullbackKSheafIso hf G).hom =
+      (sheafEquivKSheaf C X).functor.map ((sheafEquivKSheafInversePullbackIso hf).hom.app G) ≫
+        (sheafEquivKSheaf C X).counitIso.hom.app _ := by
+  rw [pullbackKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_hom]
+
+/-- **`pullbackKSheafIso` on germs.** Let `P` be the sheaf of `G`. For a section `s` of `P` over
+an open `V ⊆ Y`, the germ along a compact `L ⊆ f⁻¹(V)` of the image of `s` in `f^* P` under the
+unit `P ⟶ f_* f^* P`, carried to `(f^* G)(L) = G(f(L))` by `pullbackKSheafIso`, is the component
 of `s` on `f(L)`. -/
 theorem pullbackPushforwardUnit_app_kGerm_comp (V : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map f).obj V) :
     (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op V) ≫
-        Presheaf.kGerm _ L _ hL ≫
-        ((sheafEquivKSheaf C X).functor.map ((sheafEquivKSheafInversePullbackIso hf).hom.app G) ≫
-          (sheafEquivKSheaf C X).counitIso.hom.app _).hom.app (op L) ≫
+        Presheaf.kGerm _ L _ hL ≫ (pullbackKSheafIso hf G).hom.hom.app (op L) ≫
         eqToHom (KSheaf.pullback_obj_obj_obj hf G L) =
       eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y G V) ≫
         G.obj.kRestrict V (Compacts.map f f.hom.continuous L)
           (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) := by
+  rw [pullbackKSheafIso_hom]
   -- `refine`, not `rw`: the germ is taken in the sheaf pullback, the source of the K-sheaf of
   -- the isomorphism only after unfolding `Functor.comp_obj`
   refine (whisker_eq _ (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
@@ -379,9 +405,7 @@ theorem pullback_toKPresheaf_hom_ext (L : Compacts X) {Z : C}
         (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op V) ≫
           Presheaf.kGerm _ L _ hV ≫ f₂) :
     f₁ = f₂ := by
-  let β := (ObjectProperty.ι _).mapIso ((sheafEquivKSheaf C X).functor.mapIso
-      ((sheafEquivKSheafInversePullbackIso hf).app G) ≪≫
-    (sheafEquivKSheaf C X).counitIso.app _)
+  let β := (ObjectProperty.ι _).mapIso (pullbackKSheafIso hf G)
   let βL := β.app (op L) ≪≫ eqToIso (KSheaf.pullback_obj_obj_obj hf G L)
   rw [← βL.hom_inv_id_assoc f₁, ← βL.hom_inv_id_assoc f₂]
   congr 1

@@ -151,10 +151,9 @@ private theorem pullback_kPushforwardAction_app_comp_aux (g : G) (K : Compacts W
   rw [Presheaf.kGerm_res_assoc, reassoc_of% (hβ _ hV), ← ha V₀ hC, ← hβ V₀ hV₀,
     ← Presheaf.kGerm_res _ _ (homOfLE hUV₀) hKU', reassoc_of% h1, Category.assoc]
 
-/-- **The action of `g` on the K-sheaf of a pullback.** Let `β` be the isomorphism from the
-K-sheaf of `c^* P` to the K-sheaf pullback `K' ↦ R(c(K'))`: the K-sheaf of
-`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` followed by the counit of
-`TopCat.sheafEquivKSheaf`. Fix `g` and a compact `K ⊆ W`, and let `a` be an endomorphism of
+/-- **The action of `g` on the K-sheaf of a pullback.** Let `β` be the isomorphism
+`TopCat.Sheaf.pullbackKSheafIso` from the K-sheaf of `c^* P` to the K-sheaf pullback
+`K' ↦ R(c(K'))`. Fix `g` and a compact `K ⊆ W`, and let `a` be an endomorphism of
 `R(C)`, `C = c(p⁻¹(K))`, such that for every open `V ⊇ C` the isomorphism of `g` of `e` over `V`,
 followed by the component on `C`, is the component on `C` over `(ρ g)⁻¹(V)` followed by `a`.
 Then the component of `β` at `p⁻¹(K)`, read in `R(C)` through
@@ -171,13 +170,9 @@ theorem pullback_kPushforwardAction_app_comp (g : G) (K : Compacts W)
           R.obj.kRestrict V _ hV =
         eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ Y R _) ≫ R.obj.kRestrict _ _ hV' ≫ a) :
     ((e.pullback c hcσ).kPushforwardAction p hp hpp g).app (op K) ≫
-        ((sheafEquivKSheaf _ X).functor.map
-            ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) ≫
-          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
+        (Sheaf.pullbackKSheafIso hc R).hom.hom.app (op (Compacts.properPreimage hpp K)) ≫
         eqToHom (KSheaf.pullback_obj_obj_obj hc R _) =
-      ((sheafEquivKSheaf _ X).functor.map
-            ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) ≫
-          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
+      (Sheaf.pullbackKSheafIso hc R).hom.hom.app (op (Compacts.properPreimage hpp K)) ≫
         eqToHom (KSheaf.pullback_obj_obj_obj hc R _) ≫ a :=
   (e.pullback_kPushforwardAction_app_comp_aux hc hcσ p hp hpp g K _
     (fun V hV ↦ Sheaf.pullbackPushforwardUnit_app_kGerm_comp hc R V _ hV) a ha).trans
@@ -310,6 +305,7 @@ theorem twist_pullback_kPushforwardAction_app_comp (g : G) (K : Compacts W)
           (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)))
     rw [CategoryTheory.Functor.map_id, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
       NatTrans.id_app, Category.id_comp] at hΦ
+    rw [Sheaf.pullbackKSheafIso_hom]
     refine hΦ.trans ?_
     refine Eq.trans ?_ (congrArg (ihom (ModuleCat.of k L)).map
       (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
