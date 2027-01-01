@@ -26,9 +26,9 @@ The account serves both the contraction step
 hypothesis that no constant level of a tree of rescaled differences hung at a point of a level of
 `T` is the image of a level of `T` is `BubbleLevelTree.HangAndSplice.ιP_ne_ιT`, and the neck
 trees enter with their leaves `BubbleLevelTree.HangAndSplice.neckLeaves`. Its hypothesis that no
-point at which several trees hang is the bubbling point of a child of its level is a field of
-`BubbleLevelTree.IsLevelData`; with it, a tree hung at a point and a neck tree are never at one
-level with one base point.
+point `q b` is the bubbling point of a child of the level `l b` is the field
+`BubbleLevelTree.IsLevelData.w_ne`; with it, a tree hung at a point and a neck tree are never at
+one level with one base point.
 
 ## Main definitions
 
