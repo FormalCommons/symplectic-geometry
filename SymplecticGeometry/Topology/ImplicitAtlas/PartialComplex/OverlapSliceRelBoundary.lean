@@ -75,7 +75,7 @@ inclusion, and `φ = regZeroSetOverlapFootprint h : L → W` for the footprint m
   misses `∂X` (`footprintOpens_inf_footprintOpens_le_baseInteriorOpens`), the isomorphism above is
   `regZeroSetOverlapSliceVirtualOrientationIso` between the two counits, which are then
   isomorphisms. The second of them, the restriction to `W` of `virtualOrientationRelBoundaryι`,
-  is `footprintOpensInfVirtualOrientationRelBoundaryIso`.
+  is `sheafRestrictVirtualOrientationRelBoundaryIso`.
 
 ## References
 
@@ -524,31 +524,6 @@ theorem footprintOpens_inf_footprintOpens_le_baseInteriorOpens {I J : Finset A} 
   rw [mem_regZeroSetOverlapInteriorOpens, ← 𝒜.coe_regZeroSetOverlapFootprint_apply h, hy] at hy'
   exact 𝒜.mem_baseInteriorOpens.2 hy'
 
-/-- **The restriction of `virtualOrientationRelBoundaryι` to `V_I ∩ V_J` as an isomorphism in
-dimension `0`**: for `I ⊆ J` with `regLocusDim I = 0`, the isomorphism from the restriction to
-`W = V_I ⊓ V_J` of the virtual orientation sheaf relative to the boundary to that of the virtual
-orientation sheaf, whose hom is the restriction to `W` of `virtualOrientationRelBoundaryι`
-(`footprintOpensInfVirtualOrientationRelBoundaryIso_hom`). It is an isomorphism as `W` misses
-`∂X` (`footprintOpens_inf_footprintOpens_le_baseInteriorOpens`). -/
-noncomputable def footprintOpensInfVirtualOrientationRelBoundaryIso {I J : Finset A} (h : I ⊆ J)
-    (hI : 𝒜.regLocusDim I = 0) :
-    (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
-        (𝒜.virtualOrientationRelBoundary k) ≅
-      (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
-        (𝒜.virtualOrientationSheaf k) :=
-  haveI := 𝒜.isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le k
-    (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h hI)
-  asIso ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.map
-    (𝒜.virtualOrientationRelBoundaryι k))
-
-@[simp]
-theorem footprintOpensInfVirtualOrientationRelBoundaryIso_hom {I J : Finset A} (h : I ⊆ J)
-    (hI : 𝒜.regLocusDim I = 0) :
-    (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k h hI).hom =
-      (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.map
-        (𝒜.virtualOrientationRelBoundaryι k) :=
-  (rfl)
-
 /-- **`j_! j^* 𝓞_IJ = 𝓞_IJ` in dimension `0`**: for `I ⊆ J` with `regLocusDim I = 0`, the counit
 `j_! j^* 𝓞_IJ → 𝓞_IJ` of the extension by zero from `L° = regZeroSetOverlapInteriorOpens I J` is
 an isomorphism, as `L° = L` (`regZeroSetOverlapInteriorOpens_eq_top`). In this dimension the
@@ -570,7 +545,8 @@ theorem isIso_extendByZeroAdjunction_counit_app_regZeroSetOverlapSliceOrientatio
   (`isIso_extendByZeroAdjunction_counit_app_regZeroSetOverlapSliceOrientationSheaf`);
 * the absolute isomorphism `regZeroSetOverlapSliceVirtualOrientationIso k h`;
 * the inverse of the restriction to `W` of `virtualOrientationRelBoundaryι`, an isomorphism since
-  `W ≤ X ∖ ∂X` (`footprintOpensInfVirtualOrientationRelBoundaryIso`). -/
+  `W ≤ X ∖ ∂X` (`footprintOpens_inf_footprintOpens_le_baseInteriorOpens`,
+  `sheafRestrictVirtualOrientationRelBoundaryIso`). -/
 theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_eq_of_regLocusDim_eq_zero {I J : Finset A}
     (h : I ⊆ J) (hI : 𝒜.regLocusDim I = 0) :
     haveI := 𝒜.isIso_extendByZeroAdjunction_counit_app_regZeroSetOverlapSliceOrientationSheaf k h hI
@@ -583,12 +559,14 @@ theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_eq_of_regLocusDim_eq_zero {I
             h).isHom_extendByZeroRestrict_counit (𝒜.regZeroSetOverlapInteriorOpens I J)
             (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h)) ≪≫
         𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h ≪≫
-        (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k h hI).symm := by
+        (𝒜.sheafRestrictVirtualOrientationRelBoundaryIso k
+          (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h hI)).symm := by
   ext1
-  rw [← cancel_mono (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k h hI).hom]
+  rw [← cancel_mono (𝒜.sheafRestrictVirtualOrientationRelBoundaryIso k
+    (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h hI)).hom]
   simp only [Iso.trans_hom, Iso.symm_hom, invariantPushforwardMapIso_hom, asIso_hom,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [footprintOpensInfVirtualOrientationRelBoundaryIso_hom,
+  rw [sheafRestrictVirtualOrientationRelBoundaryIso_hom,
     regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι]
 
 end DimensionZero

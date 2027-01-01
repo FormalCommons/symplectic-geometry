@@ -514,7 +514,7 @@ elements that every `regZeroSetOverlapSliceKAction` of `g ∈ Γ_J` fixes, that 
 `ψ ↦ a ∘ ψ ∘ τ(g⁻¹)` (`regZeroSetOverlapSliceKAction_app_comp`).
 
 Here `W` misses `∂X`, so the restriction to `W` of `virtualOrientationRelBoundaryι` is an
-isomorphism (`footprintOpensInfVirtualOrientationRelBoundaryIso`); it is followed by the inverse of
+isomorphism (`sheafRestrictVirtualOrientationRelBoundaryIso`); it is followed by the inverse of
 `regZeroSetOverlapSliceVirtualOrientationIso`, by
 `SymplecticGeometry.EquivariantStructure.toKPresheafInvariantPushforwardIso` along `φ`, and by the
 restriction to fixed elements of the pushforward of `regZeroSetOverlapSliceKSheafIso`. On germs it
@@ -546,7 +546,8 @@ noncomputable def regZeroSetOverlapSliceInvariantKIso {I J : Finset A} (h : I �
   haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
   Presheaf.toKPresheafFunctor.mapIso ((sheafToPresheaf _ _).mapIso
-      (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k h h0 ≪≫
+      (𝒜.sheafRestrictVirtualOrientationRelBoundaryIso k
+          (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h h0) ≪≫
         (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).symm)) ≪≫
     EquivariantStructure.toKPresheafInvariantPushforwardIso
           (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
@@ -569,7 +570,8 @@ theorem regZeroSetOverlapSliceInvariantKIso_def {I J : Finset A} (h : I ⊆ J)
       haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
         (𝒜.regLocusSlice h)
       Presheaf.toKPresheafFunctor.mapIso ((sheafToPresheaf _ _).mapIso
-          (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k h h0 ≪≫
+          (𝒜.sheafRestrictVirtualOrientationRelBoundaryIso k
+          (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h h0) ≪≫
             (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).symm)) ≪≫
         EquivariantStructure.toKPresheafInvariantPushforwardIso
           (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
@@ -640,13 +642,14 @@ theorem coe_regZeroSetOverlapSliceInvariantKIso_hom_app_kGerm_apply {I J : Finse
   erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
   erw [EquivariantStructure.coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply]
   have e : ((sheafToPresheaf _ _).mapIso
-      (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k h h0 ≪≫
+      (𝒜.sheafRestrictVirtualOrientationRelBoundaryIso k
+          (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h h0) ≪≫
         (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).symm)).hom =
       (sheafToPresheaf _ _).map ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
         Opens (TopCat.of X)).sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k) ≫
           (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).inv) := by
     simp only [Functor.mapIso_hom, Iso.trans_hom, Iso.symm_hom,
-      footprintOpensInfVirtualOrientationRelBoundaryIso_hom]
+      sheafRestrictVirtualOrientationRelBoundaryIso_hom]
   -- `erw`: the goal has the left side of `e` only up to unfolding, which `rw` does not see
   erw [e]
   rfl
