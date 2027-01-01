@@ -256,6 +256,32 @@ def smoothingWithMarkingIso :
           ofHomogeneous_specialVector, smoothingMoebius_withMarking]
         simp
 
+/-- `TreeCurve.smoothingWithMarkingIso` is the isomorphism of `TreeCurve.Iso.ofComponentEquiv`
+whose equivalences of components and of nodes pass through those of the smoothing of `C`. -/
+theorem smoothingWithMarkingIso_def :
+    smoothingWithMarkingIso τ h hy h' hy' hm =
+      Iso.ofComponentEquiv
+        (((C.withMarking m).smoothingComponentEquiv τ h' hy').trans
+          (C.smoothingComponentEquiv τ h hy).symm)
+        (((C.withMarking m).smoothingNodeEquiv τ h' hy').trans (C.smoothingNodeEquiv τ h hy).symm)
+        fun p ↦ by
+          obtain ⟨f, b⟩ | l := p
+          · rw [specialPoint_smoothing, Sum.map_inl, Marking.specialPoint_inl,
+              ← Marking.specialPoint_inl (C.smoothing τ h hy).marking, specialPoint_smoothing]
+            simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inl,
+              Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd, Equiv.refl_apply,
+              Marking.specialPoint_inl, centeredCoord_withMarking]
+            rw [smoothingPoint_withMarking_inl]
+          · rw [specialPoint_smoothing, Sum.map_inr, Marking.specialPoint_inr,
+              smoothingMarking_point, smoothingNormalizationMap_def,
+              smoothingSpecialPointIndex_inr,
+              ← (C.withMarking m).smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ
+                (C.withMarking m).det_centeredCoord_ne_zero
+                ((C.withMarking m).specialVector_ne_zero _),
+              ofHomogeneous_specialVector, smoothingMoebius_withMarking]
+            simp :=
+  (rfl)
+
 /-- `TreeCurve.smoothingWithMarkingIso` sends the point `z` of the class of a component `v` to
 the point `z` of the class of `v`. -/
 @[simp]
@@ -264,7 +290,7 @@ theorem smoothingWithMarkingIso_mk (v : C.V) (z : OnePoint ℂ) :
         ⟨((C.withMarking m).smoothingComponentEquiv τ h' hy').symm
           (C.data.contractClass _ v), z⟩ =
       ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ := by
-  rw [smoothingWithMarkingIso, Iso.ofComponentEquiv_apply]
+  rw [smoothingWithMarkingIso_def, Iso.ofComponentEquiv_apply]
   simp
 
 /-- `TreeCurve.smoothingWithMarkingIso` sends the image of a point under the map
