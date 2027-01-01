@@ -690,9 +690,24 @@ differences `Q` and `Q'` (`BubbleLevelTree.IsRescalingTree`) converging to `wQ` 
 lemma states the condition that the two limits of `tendsto_symm_ghostLevelPoint_none`,
 `tendsto_symm_ghostLevelPoint_some_root`, `tendsto_symm_ghostLevelPoint_some_fA` and
 `tendsto_symm_ghostLevelPoint_some_fB` differ, in terms of `p`, `p'` and the bubbling points; for
-two levels of trees at bubbling points it follows from the bubbling points being distinct. -/
+two levels of trees at bubbling points it follows from the bubbling points being distinct. Where
+both levels come from sources `⟨d, some _⟩`, each has its own readings and centres `D` and `D'`
+(`BubbleLevelTree.ReadingsAndCentres`) and its own centres `q` and `q'`, since the merged trees
+choose them separately for each level; only the bubbling points of `S.L d` are shared. -/
 
 variable {c c' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ} {w w' p p' : ℝ × ℝ}
+  {A' B' : Type*} {Ks' Kt' : ℕ → ℝ × ℝ → M → ℝ} {J₀' : SmoothAlmostComplexStructure I M}
+  {uA' uB' : ℕ → ℝ × ℝ → M} {zA' : A' → ℝ × ℝ} {zB' : B' → ℝ × ℝ}
+  {PA' : A' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {PB' : B' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {s₀A' : A' → ℕ → ℝ × ℝ} {ε₀A' : A' → ℕ → ℝ} {s₀B' : B' → ℕ → ℝ × ℝ} {ε₀B' : B' → ℕ → ℝ}
+  {mA' : A' → ℝ} {mB' : B' → ℝ}
+  {SA' : (z : A') → SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e uA' (PA' z) (s₀A' z)
+    (ε₀A' z) (zA' z) (mA' z)}
+  {fA' : ∀ z, (SA' z).ι → (S.S d).ι}
+  {SB' : (z : B') → SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e uB' (PB' z) (s₀B' z)
+    (ε₀B' z) (zB' z) (mB' z)}
+  {fB' : ∀ z, (SB' z).ι → (S.S d).ι}
 
 /-- **Points of ghost levels from the children of a component, with distinct limits.** If the
 rescaled points of two ghost levels tend to `p ≠ p'`, then eventually their points for the source
@@ -707,11 +722,12 @@ theorem eventually_ghostLevelPoint_none_ne_none
     (OnePoint.isOpenEmbedding_invChart_symm.injective.ne (equivRealProdCLM.symm.injective.ne hp))
 
 /-- **Points of ghost levels from the children of a component and from the root of its tree.**
-For readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree `S.S d`, if the rescaled
-points of two ghost levels tend to `p` and `p'`, and the product of `p` and `p'`, as points of
-`ℂ`, is not `1`, then eventually the point for the source `⟨d, none⟩` at the first differs from
-the point for the source at the root of `S.S d` at the second: they tend to `p` read in the chart
-at `∞` and to `p'` in the affine chart (`OnePoint.invChart_symm_eq_coe_iff`). -/
+For readings and centres `D` of the tree `S.S d` (`BubbleLevelTree.ReadingsAndCentres`), if the
+rescaled points of two ghost levels tend to `p` and `p'`, and the product of `p` and `p'`, as
+points of `ℂ`, is not `1`, then eventually the point for the source `⟨d, none⟩` at the first
+differs from the point for the source at the root of `S.S d`, read by `D.R`, at the second: they
+tend to `p` read in the chart at `∞` and to `p'` in the affine chart
+(`OnePoint.invChart_symm_eq_coe_iff`). -/
 theorem eventually_ghostLevelPoint_none_ne_some_root (D : (S.S d).ReadingsAndCentres SA fA SB fB)
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p'))
@@ -723,31 +739,43 @@ theorem eventually_ghostLevelPoint_none_ne_some_root (D : (S.S d).ReadingsAndCen
     fun e ↦ hp (OnePoint.invChart_symm_eq_coe_iff.1 e)
 
 /-- **Points of ghost levels from the root of a component's tree, with distinct limits.** For
-readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree `S.S d`, if the rescaled
-points of two ghost levels tend to `p ≠ p'`, then eventually their points for the source at the
-root of `S.S d` differ: they tend to `p` and `p'` as points of `ℂ`. -/
+readings and centres `D` and `D'` of the tree `S.S d` (`BubbleLevelTree.ReadingsAndCentres`), if
+the rescaled points of two ghost levels tend to `p ≠ p'`, then eventually the point for the
+source at the root of `S.S d` read by `D.R` at the first differs from the point for the source at
+the root read by `D'.R` at the second: they tend to `p` and `p'` as points of `ℂ`. -/
 theorem eventually_ghostLevelPoint_some_root_ne_some_root
     (D : (S.S d).ReadingsAndCentres SA fA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
+    (D' : (S.S d).ReadingsAndCentres SA' fA' SB' fB') (q' : (S.S d).ι → ℕ → ℝ × ℝ)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) (hp : p ≠ p') :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some ((S.S d).root, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, some ((S.S d).root, D.R, q)⟩ c' ε' w' ν :=
+      S.ghostLevelPoint ⟨d, some ((S.S d).root, D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_root D q h)
-    (S.tendsto_symm_ghostLevelPoint_some_root D q h') rfl
+    (S.tendsto_symm_ghostLevelPoint_some_root D' q' h') rfl
     (OnePoint.coe_injective.ne (equivRealProdCLM.symm.injective.ne hp))
 
 /-! #### Ghost levels from the trees at the bubbling points -/
 
-variable {s₀A' : (S.L d).affine.bubblingZ → ℕ → ℝ × ℝ} {ε₀A' : (S.L d).affine.bubblingZ → ℕ → ℝ}
-  {mA' : (S.L d).affine.bubblingZ → ℝ}
-  {s₀B' : (S.L d).atInfty.bubblingZ → ℕ → ℝ × ℝ} {ε₀B' : (S.L d).atInfty.bubblingZ → ℕ → ℝ}
-  {mB' : (S.L d).atInfty.bubblingZ → ℝ}
+variable {s₀TA : (S.L d).affine.bubblingZ → ℕ → ℝ × ℝ} {ε₀TA : (S.L d).affine.bubblingZ → ℕ → ℝ}
+  {mTA : (S.L d).affine.bubblingZ → ℝ}
+  {s₀TB : (S.L d).atInfty.bubblingZ → ℕ → ℝ × ℝ} {ε₀TB : (S.L d).atInfty.bubblingZ → ℕ → ℝ}
+  {mTB : (S.L d).atInfty.bubblingZ → ℝ}
   {TA : (z : (S.L d).affine.bubblingZ) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA
-    (IsConvergentRoot z.val) (s₀A' z) (ε₀A' z) z.val (mA' z)}
+    (IsConvergentRoot z.val) (s₀TA z) (ε₀TA z) z.val (mTA z)}
   {gA : ∀ z, (TA z).ι → (S.S d).ι}
   {TB : (z : (S.L d).atInfty.bubblingZ) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB
-    (IsConvergentRoot z.val) (s₀B' z) (ε₀B' z) z.val (mB' z)}
+    (IsConvergentRoot z.val) (s₀TB z) (ε₀TB z) z.val (mTB z)}
   {gB : ∀ z, (TB z).ι → (S.S d).ι}
+  {s₀TA' : (S.L d).affine.bubblingZ → ℕ → ℝ × ℝ} {ε₀TA' : (S.L d).affine.bubblingZ → ℕ → ℝ}
+  {mTA' : (S.L d).affine.bubblingZ → ℝ}
+  {s₀TB' : (S.L d).atInfty.bubblingZ → ℕ → ℝ × ℝ} {ε₀TB' : (S.L d).atInfty.bubblingZ → ℕ → ℝ}
+  {mTB' : (S.L d).atInfty.bubblingZ → ℝ}
+  {TA' : (z : (S.L d).affine.bubblingZ) → SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e uA'
+    (IsConvergentRoot z.val) (s₀TA' z) (ε₀TA' z) z.val (mTA' z)}
+  {gA' : ∀ z, (TA' z).ι → (S.S d).ι}
+  {TB' : (z : (S.L d).atInfty.bubblingZ) → SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e uB'
+    (IsConvergentRoot z.val) (s₀TB' z) (ε₀TB' z) z.val (mTB' z)}
+  {gB' : ∀ z, (TB' z).ι → (S.S d).ι}
 
 /-- The points of a ghost level from a level of the tree at a bubbling point `z` of the chart at
 `∞` of `S.L d`, taken back to the Riemann sphere, tend to `z` read in that chart:
@@ -764,12 +792,13 @@ theorem tendsto_symm_ghostLevelPoint_some_fB_of_mem (D : (S.S d).ReadingsAndCent
       (S.zero_notMem_atInfty_Z d)) i h
 
 /-- **Points of ghost levels from the children of a component and from a tree at a bubbling point
-of the affine chart.** For readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree
-`S.S d` with trees `TA z` at the bubbling points `z` of the affine chart of `S.L d`, if the
-rescaled points of two ghost levels tend to `p` and `p'`, and the product of `p` and `z`, as
-points of `ℂ`, is not `1`, then eventually the point for the source `⟨d, none⟩` at the first
-differs from the point for the source at the image `gA z i` of a level `i` of `TA z` at the
-second: they tend to `p` read in the chart at `∞` and to `z` in the affine chart. -/
+of the affine chart.** For readings and centres `D` of the tree `S.S d`
+(`BubbleLevelTree.ReadingsAndCentres`) with trees `TA z` at the bubbling points `z` of the affine
+chart of `S.L d`, if the rescaled points of two ghost levels tend to `p` and `p'`, and the
+product of `p` and `z`, as points of `ℂ`, is not `1`, then eventually the point for the source
+`⟨d, none⟩` at the first differs from the point for the source at the image `gA z i` of a level
+`i` of `TA z` at the second: they tend to `p` read in the chart at `∞` and to `z` in the affine
+chart. -/
 theorem eventually_ghostLevelPoint_none_ne_some_fA (D : (S.S d).ReadingsAndCentres TA gA SB fB)
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : (S.L d).affine.bubblingZ) (i : (TA z).ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
@@ -782,12 +811,12 @@ theorem eventually_ghostLevelPoint_none_ne_some_fA (D : (S.S d).ReadingsAndCentr
     fun e ↦ hp (OnePoint.invChart_symm_eq_coe_iff.1 e)
 
 /-- **Points of ghost levels from the children of a component and from a tree at a bubbling point
-of the chart at `∞`.** For readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree
-`S.S d` with trees `TB z` at the bubbling points `z` of the chart at `∞` of `S.L d`, if the
-rescaled points of two ghost levels tend to `p` and `p'`, and `p ≠ z`, then eventually the point
-for the source `⟨d, none⟩` at the first differs from the point for the source at the image
-`gB z i` of a level `i` of `TB z` at the second: they tend to `p` and `z`, both read in the chart
-at `∞`. -/
+of the chart at `∞`.** For readings and centres `D` of the tree `S.S d`
+(`BubbleLevelTree.ReadingsAndCentres`) with trees `TB z` at the bubbling points `z` of the chart
+at `∞` of `S.L d`, if the rescaled points of two ghost levels tend to `p` and `p'`, and `p ≠ z`,
+then eventually the point for the source `⟨d, none⟩` at the first differs from the point for the
+source at the image `gB z i` of a level `i` of `TB z` at the second: they tend to `p` and `z`,
+both read in the chart at `∞`. -/
 theorem eventually_ghostLevelPoint_none_ne_some_fB (D : (S.S d).ReadingsAndCentres SA fA TB gB)
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : (S.L d).atInfty.bubblingZ) (i : (TB z).ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
@@ -799,96 +828,103 @@ theorem eventually_ghostLevelPoint_none_ne_some_fB (D : (S.S d).ReadingsAndCentr
     (OnePoint.isOpenEmbedding_invChart_symm.injective.ne (equivRealProdCLM.symm.injective.ne hp))
 
 /-- **Points of ghost levels from the root of a component's tree and from a tree at a bubbling
-point of the affine chart.** For readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the
-tree `S.S d` with trees `TA z` at the bubbling points `z` of the affine chart of `S.L d`, if the
-rescaled points of two ghost levels tend to `p` and `p'`, and `p ≠ z`, then eventually the point
-for the source at the root of `S.S d` at the first differs from the point for the source at the
-image `gA z i` of a level `i` of `TA z` at the second: they tend to `p` and `z` as points of
-`ℂ`. -/
+point of the affine chart.** For readings and centres `D` and `D'` of the tree `S.S d`
+(`BubbleLevelTree.ReadingsAndCentres`), the latter with trees `TA' z` at the bubbling points `z`
+of the affine chart of `S.L d`, if the rescaled points of two ghost levels tend to `p` and `p'`,
+and `p ≠ z`, then eventually the point for the source at the root of `S.S d` read by `D.R` at the
+first differs from the point for the source at the image `gA' z i` of a level `i` of `TA' z`,
+read by `D'.R`, at the second: they tend to `p` and `z` as points of `ℂ`. -/
 theorem eventually_ghostLevelPoint_some_root_ne_some_fA
-    (D : (S.S d).ReadingsAndCentres TA gA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
-    (z : (S.L d).affine.bubblingZ) (i : (TA z).ι)
+    (D : (S.S d).ReadingsAndCentres SA fA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
+    (D' : (S.S d).ReadingsAndCentres TA' gA' SB' fB') (q' : (S.S d).ι → ℕ → ℝ × ℝ)
+    (z : (S.L d).affine.bubblingZ) (i : (TA' z).ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) (hp : p ≠ z.val) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some ((S.S d).root, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ c' ε' w' ν :=
+      S.ghostLevelPoint ⟨d, some (gA' z i, D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_root D q h)
-    (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h') rfl
+    (S.tendsto_symm_ghostLevelPoint_some_fA D' q' z i h') rfl
     (OnePoint.coe_injective.ne (equivRealProdCLM.symm.injective.ne hp))
 
 /-- **Points of ghost levels from the root of a component's tree and from a tree at a bubbling
-point of the chart at `∞`.** For readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the
-tree `S.S d` with trees `TB z` at the bubbling points `z` of the chart at `∞` of `S.L d`, if the
-rescaled points of two ghost levels tend to `p` and `p'`, and the product of `z` and `p`, as
-points of `ℂ`, is not `1`, then eventually the point for the source at the root of `S.S d` at the
-first differs from the point for the source at the image `gB z i` of a level `i` of `TB z` at the
-second: they tend to `p` in the affine chart and to `z` read in the chart at `∞`. -/
+point of the chart at `∞`.** For readings and centres `D` and `D'` of the tree `S.S d`
+(`BubbleLevelTree.ReadingsAndCentres`), the latter with trees `TB' z` at the bubbling points `z`
+of the chart at `∞` of `S.L d`, if the rescaled points of two ghost levels tend to `p` and `p'`,
+and the product of `z` and `p`, as points of `ℂ`, is not `1`, then eventually the point for the
+source at the root of `S.S d` read by `D.R` at the first differs from the point for the source at
+the image `gB' z i` of a level `i` of `TB' z`, read by `D'.R`, at the second: they tend to `p` in
+the affine chart and to `z` read in the chart at `∞`. -/
 theorem eventually_ghostLevelPoint_some_root_ne_some_fB
-    (D : (S.S d).ReadingsAndCentres SA fA TB gB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
-    (z : (S.L d).atInfty.bubblingZ) (i : (TB z).ι)
+    (D : (S.S d).ReadingsAndCentres SA fA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
+    (D' : (S.S d).ReadingsAndCentres SA' fA' TB' gB') (q' : (S.S d).ι → ℕ → ℝ × ℝ)
+    (z : (S.L d).atInfty.bubblingZ) (i : (TB' z).ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p'))
     (hp : equivRealProdCLM.symm z.val * equivRealProdCLM.symm p ≠ 1) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some ((S.S d).root, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ c' ε' w' ν :=
+      S.ghostLevelPoint ⟨d, some (gB' z i, D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_root D q h)
-    (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D q z i h') rfl
+    (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D' q' z i h') rfl
     fun e ↦ hp (OnePoint.invChart_symm_eq_coe_iff.1 e.symm)
 
 /-- **Points of ghost levels from trees at distinct bubbling points of the affine chart.** For
-readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree `S.S d` with trees `TA z` at
-the bubbling points `z` of the affine chart of `S.L d`, and distinct bubbling points `z ≠ z'`, if
-the rescaled points of two ghost levels converge, then eventually the point for the source at the
-image `gA z i` of a level `i` of `TA z` at the first differs from the point for the source at the
-image `gA z' i'` of a level `i'` of `TA z'` at the second: they tend to `z` and `z'` as points of
-`ℂ`. -/
+readings and centres `D` and `D'` of the tree `S.S d` (`BubbleLevelTree.ReadingsAndCentres`),
+with trees `TA z` and `TA' z` at the bubbling points `z` of the affine chart of `S.L d`, and
+distinct bubbling points `z ≠ z'`, if the rescaled points of two ghost levels converge, then
+eventually the point for the source at the image `gA z i` of a level `i` of `TA z`, read by
+`D.R`, at the first differs from the point for the source at the image `gA' z' i'` of a level
+`i'` of `TA' z'`, read by `D'.R`, at the second: they tend to `z` and `z'` as points of `ℂ`. -/
 theorem eventually_ghostLevelPoint_some_fA_ne_some_fA
     (D : (S.S d).ReadingsAndCentres TA gA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
-    {z z' : (S.L d).affine.bubblingZ} (hz : z ≠ z') (i : (TA z).ι) (i' : (TA z').ι)
+    (D' : (S.S d).ReadingsAndCentres TA' gA' SB' fB') (q' : (S.S d).ι → ℕ → ℝ × ℝ)
+    {z z' : (S.L d).affine.bubblingZ} (hz : z ≠ z') (i : (TA z).ι) (i' : (TA' z').ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, some (gA z' i', D.R, q)⟩ c' ε' w' ν :=
+      S.ghostLevelPoint ⟨d, some (gA' z' i', D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h)
-    (S.tendsto_symm_ghostLevelPoint_some_fA D q z' i' h') rfl
+    (S.tendsto_symm_ghostLevelPoint_some_fA D' q' z' i' h') rfl
     (OnePoint.coe_injective.ne (equivRealProdCLM.symm.injective.ne (Subtype.val_injective.ne hz)))
 
-/-- **Points of ghost levels from trees at bubbling points of the two charts.** For readings
-`D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree `S.S d` with trees `TA z` and `TB z'`
-at the bubbling points of the affine chart and of the chart at `∞` of `S.L d`, if the rescaled
-points of two ghost levels converge, then eventually the point for the source at the image
-`gA z i` of a level `i` of `TA z` at the first differs from the point for the source at the image
-`gB z' i'` of a level `i'` of `TB z'` at the second: they tend to `z` in the affine chart and to
-`z'` read in the chart at `∞`, which differ
-(`SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ`). -/
+/-- **Points of ghost levels from trees at bubbling points of the two charts.** For readings and
+centres `D` and `D'` of the tree `S.S d` (`BubbleLevelTree.ReadingsAndCentres`), with trees
+`TA z` at the bubbling points of the affine chart and `TB' z'` at those of the chart at `∞` of
+`S.L d`, if the rescaled points of two ghost levels converge, then eventually the point for the
+source at the image `gA z i` of a level `i` of `TA z`, read by `D.R`, at the first differs from
+the point for the source at the image `gB' z' i'` of a level `i'` of `TB' z'`, read by `D'.R`, at
+the second: they tend to `z` in the affine chart and to `z'` read in the chart at `∞`, which
+differ (`SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ`). -/
 theorem eventually_ghostLevelPoint_some_fA_ne_some_fB
-    (D : (S.S d).ReadingsAndCentres TA gA TB gB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
+    (D : (S.S d).ReadingsAndCentres TA gA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
+    (D' : (S.S d).ReadingsAndCentres SA' fA' TB' gB') (q' : (S.S d).ι → ℕ → ℝ × ℝ)
     (z : (S.L d).affine.bubblingZ) (z' : (S.L d).atInfty.bubblingZ) (i : (TA z).ι)
-    (i' : (TB z').ι) (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
+    (i' : (TB' z').ι) (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, some (gB z' i', D.R, q)⟩ c' ε' w' ν :=
+      S.ghostLevelPoint ⟨d, some (gB' z' i', D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h)
-    (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D q z' i' h') rfl
+    (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D' q' z' i' h') rfl
     (SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ z.property z'.property)
 
 /-- **Points of ghost levels from trees at distinct bubbling points of the chart at `∞`.** For
-readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree `S.S d` with trees `TB z` at
-the bubbling points `z` of the chart at `∞` of `S.L d`, and distinct bubbling points `z ≠ z'`, if
-the rescaled points of two ghost levels converge, then eventually the point for the source at the
-image `gB z i` of a level `i` of `TB z` at the first differs from the point for the source at the
-image `gB z' i'` of a level `i'` of `TB z'` at the second: they tend to `z` and `z'`, both read
-in the chart at `∞`. -/
+readings and centres `D` and `D'` of the tree `S.S d` (`BubbleLevelTree.ReadingsAndCentres`),
+with trees `TB z` and `TB' z` at the bubbling points `z` of the chart at `∞` of `S.L d`, and
+distinct bubbling points `z ≠ z'`, if the rescaled points of two ghost levels converge, then
+eventually the point for the source at the image `gB z i` of a level `i` of `TB z`, read by
+`D.R`, at the first differs from the point for the source at the image `gB' z' i'` of a level
+`i'` of `TB' z'`, read by `D'.R`, at the second: they tend to `z` and `z'`, both read in the
+chart at `∞`. -/
 theorem eventually_ghostLevelPoint_some_fB_ne_some_fB
     (D : (S.S d).ReadingsAndCentres SA fA TB gB) (q : (S.S d).ι → ℕ → ℝ × ℝ)
-    {z z' : (S.L d).atInfty.bubblingZ} (hz : z ≠ z') (i : (TB z).ι) (i' : (TB z').ι)
+    (D' : (S.S d).ReadingsAndCentres SA' fA' TB' gB') (q' : (S.S d).ι → ℕ → ℝ × ℝ)
+    {z z' : (S.L d).atInfty.bubblingZ} (hz : z ≠ z') (i : (TB z).ι) (i' : (TB' z').ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, some (gB z' i', D.R, q)⟩ c' ε' w' ν :=
+      S.ghostLevelPoint ⟨d, some (gB' z' i', D'.R, q')⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto
     (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D q z i h)
-    (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D q z' i' h') rfl
+    (S.tendsto_symm_ghostLevelPoint_some_fB_of_mem D' q' z' i' h') rfl
     (OnePoint.isOpenEmbedding_invChart_symm.injective.ne
       (equivRealProdCLM.symm.injective.ne (Subtype.val_injective.ne hz)))
 
