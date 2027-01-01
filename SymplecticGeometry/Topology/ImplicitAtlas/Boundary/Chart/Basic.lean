@@ -111,6 +111,24 @@ theorem regLocusDim_eq_of_natCast_eq {I : Finset A} {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) : 𝒜.regLocusDim I = a := by
   rw [regLocusDim_def, ← Module.natCast_finrank_pi_finset (R := ℝ), ← ha, Int.toNat_natCast]
 
+/-- The dimension `regLocusDim I` is `d + dim E_I` where the latter is not negative. -/
+theorem natCast_regLocusDim {I : Finset A}
+    (h : 0 ≤ d + Module.finrank ℝ ((α : I) → E α)) :
+    (𝒜.regLocusDim I : ℤ) = d + Module.finrank ℝ ((α : I) → E α) := by
+  rw [regLocusDim_def, ← Module.natCast_finrank_pi_finset (R := ℝ)]
+  exact Int.toNat_of_nonneg h
+
+/-- For `I ⊆ B` and a natural number `a = d + dim E_I`, the dimension `regLocusDim B` is
+`d + dim E_B`: the latter is at least `a`, hence not negative. -/
+theorem natCast_regLocusDim_of_subset {I B : Finset A} {a : ℕ} (hIB : I ⊆ B)
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) :
+    (𝒜.regLocusDim B : ℤ) = d + Module.finrank ℝ ((α : B) → E α) := by
+  refine 𝒜.natCast_regLocusDim ?_
+  have h : (Module.finrank ℝ ((α : I) → E α) : ℤ) ≤ Module.finrank ℝ ((α : B) → E α) := by
+    rw [Module.natCast_finrank_pi_finset, Module.natCast_finrank_pi_finset]
+    exact Finset.sum_le_sum_of_subset_of_nonneg hIB fun _ _ _ ↦ Int.natCast_nonneg _
+  omega
+
 /-- The dimension of the regular locus grows with the set of indices: for `I ⊆ J`,
 `regLocusDim I ≤ regLocusDim J`. -/
 theorem regLocusDim_mono {I J : Finset A} (h : I ⊆ J) : 𝒜.regLocusDim I ≤ 𝒜.regLocusDim J := by
