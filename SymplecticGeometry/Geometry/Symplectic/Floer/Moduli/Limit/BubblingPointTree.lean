@@ -472,7 +472,9 @@ along every further subsequence (`BubbleLevelTree.IsRescalingTree.comp_strictMon
   differences of the centre `T.s' (n₂ k) ν` of a level `n₂ k` of `T` and of the points
   `y l (χ ν)` of the components `l = l₂ k b`, read at the parent of `n₂ k` or, if `n₂ k` is the
   root of `T`, on the cylinder itself, go in by `ι₂ k` in the same way, the levels `ρ₂ k x` taking
-  the places of the leaves, with the constant sphere at the value of `T.sphere (n₂ k)` at `∞`;
+  the places of the leaves, with the constant sphere at the value of `T.sphere (n₂ k)` at `∞`; the
+  readings `T.levelCoord (n₂ k) ν (y l (χ ν))` at `n₂ k` of the points of these components tend
+  to `∞` along `φ`;
 * every level is in the image of `ιT`, of some `ιS l`, of some `ι₁ k` or of some `ι₂ k`. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
@@ -552,6 +554,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
               (T.w (n₂ k)) φ (e₂ k) (c₂ k) (ε₂ k) ∧
             ∃ B, R.IsPlacedConstLevelsMap U (P₂ k) (e₂ k) B (T.sphere (n₂ k) ∞) (ρ₂ k)
               (ι₂ k)) ∧
+          (∀ k b, Tendsto (fun ν ↦ ‖T.levelCoord (n₂ k) (φ ν) (y (l₂ k b) (χ (φ ν)))‖) atTop
+            atTop) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨ (∃ k x, ι₁ k x = X) ∨
             ∃ k x, ι₂ k x = X := by
   classical
@@ -562,11 +566,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     α W P S V hS hS0 ↦ ?_⟩
   -- The components, given for every `k`, are taken along `χ`.
   have H' := (H hη hχ hz T hT.isBalanced hT.isAttached).2
-  obtain ⟨φ₁, hφ₁, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', hp', hpar', hval, hneck⟩ :=
+  obtain ⟨φ₁, hφ₁, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', hp', hpar', hval, hneck,
+      hdiv⟩ :=
     H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
       (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
-      (fun l ↦ (hy l).comp_strictMono hχ)
-      (fun l ↦ (hq l).comp hχ.tendsto_atTop)
+      (fun l ↦ (hy l).comp_strictMono hχ) (fun l ↦ (hq l).comp hχ.tendsto_atTop)
   -- The trees of the components are for the structure of the limit cylinder at `z`.
   have hb₀ (l : κ) : (L l).b₀ = ℓ.curve z.1 :=
     (L l).b₀_eq_curve_of_isAttachmentLift hχ.tendsto_atTop (hidx l) (hy l) hℓ
@@ -579,18 +583,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       fun b ↦ V ⟨_, b.property⟩ (S ⟨_, b.property⟩).root ∞ :=
     funext fun b ↦ (hV ⟨_, b.property⟩).apply_root_infty.symm
   rw [hVr'] at hl
-  -- Every level of `T.addRoot z` but its root is stable, since `T` is.
-  have hstabT : ∀ a, a ≠ (T.addRoot z).root →
-      (∀ w w', T.addRootSphere z T.sphere a w = T.addRootSphere z T.sphere a w') →
-      2 ≤ Nat.card {c // (T.addRoot z).parent c = Option.some a} :=
-    fun a ha hc ↦ BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq a
-      (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
-      (fun _ ↦ T.isStable_sphere hT.isStable)
-      (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
   obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, φ₂, hφ₂, D, ιT, ιS, ιN, Pc, eP, cP, εP, ιP, ρP, wn,
       Rn, en, cn, εn, ιR, ρn, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov, hPc, -, hRc, -⟩ :=
     BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
-      (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached) hstabT
+      (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached)
+      (fun _ ↦ T.two_le_natCard_addRoot_parent_eq_some z (T.isStable_sphere hT.isStable))
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
       (fun b ↦ (hV _).isStable)
       _ (hneck.comp_injective (f := fun a : {a : ↑t ⊕ ↑r // P (ιn a)} ↦ a.val)
@@ -636,8 +633,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   -- The levels of `T` above which the neck data sit, and the parents of those of `t`.
   let n₂ (a : ↑t ⊕ ↑r) : T.ι := Sum.elim n' (fun _ ↦ T.root) a
   have hn₂ (a : ↑t ⊕ ↑r) : Sum.elim (fun a ↦ T.addRootEmb z (n' a))
-      (fun _ : r ↦ T.addRootEmb z T.root) a = T.addRootEmb z (n₂ a) := by
-    rcases a with a | a <;> rfl
+      (fun _ : r ↦ T.addRootEmb z T.root) a = T.addRootEmb z (n₂ a) := by cases a <;> rfl
   have hm' (a : t) : T.parent (n' a) = Option.some (m' a) :=
     (BubbleLevelTree.addRoot_parent_addRootEmb_eq_some_addRootEmb_iff _ z).1 (hpar' (.inl a))
   -- The points of a neck, read at the parent of its level, or on the cylinder at the old root.
@@ -655,7 +651,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     fun k i ν ↦ εP k i (invFun φ₁ ν), ιP, ρP, _, fun a ↦ n₂ a.val, wn, _,
     fun k a ↦ ιn a.val.val, Rn, en, fun k i ν ↦ cn k i (invFun φ₁ ν),
     fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, ρn, fun j₀ ↦ ?_, hιS', fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩,
-    fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩, fun X ↦ ?_⟩
+    fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩, fun k b ↦ ?_, fun X ↦ ?_⟩
   · rw [hsum.sum_energy, ← T.eq_sum_energy]
   · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
   · exact fun hk ↦ (Nat.card_pos_iff.1 k.prop.le).1.elim fun b ↦ (T.surjOn_w (j₁ k) hk).elim
@@ -679,6 +675,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       rw [hzn, h]
   · exact ⟨_, by
       simpa only [hn₂, BubbleLevelTree.addRootSphere_addRootEmb] using hRc k _ (hpar' k.val)⟩
+  · -- The points of `b` are in the neck above the level of `k`.
+    have h : n₂ b.val.val = n₂ k.val :=
+      (T.addRootEmb z).injective (by rw [← hn₂, ← hn₂]; exact b.property)
+    simp only [← h]
+    exact (hdiv b.val.val).comp hφ₂.tendsto_atTop
   · rcases hcov X with ⟨a, rfl⟩ | ⟨b, j₀, rfl⟩ | ⟨a, j₀, rfl⟩ | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
     · obtain h | ⟨j₀, hj₀⟩ := BubbleLevelTree.eq_root_or_exists_addRootEmb_eq _ z a.val
       · exact (hrD (h ▸ a.property)).elim
@@ -778,7 +779,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
     α W P S V hS hS0 ↦ ?_⟩
   obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, _, n₂, _,
-      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, hw₁, h₁, hw₂, h₂, hcov⟩ :=
+      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, hw₁, h₁, hw₂, h₂, -, hcov⟩ :=
     H hη hχ hz T hT ha hpar hidx hy hq L hS hS0
   refine ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
   rcases hcov X with h | h | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
