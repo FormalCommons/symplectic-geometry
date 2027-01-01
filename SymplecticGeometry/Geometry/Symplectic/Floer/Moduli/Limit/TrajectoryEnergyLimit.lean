@@ -28,14 +28,14 @@ and of their descendants tend to the sum of numbers `D d`, then the energies of 
 
 This is the form in which
 `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`) gives the sphere components, with `D d` the total energy of
-the limit of the component `d`. The same theorem gives trees of spheres, `BubbleLevelTree 0`, at
-the points of the levels, with energy clauses: at a bubbling point `z ∈ Z j`, the energies of the
-spheres of the tree there add up to `m j z` plus the sum of `D` over the root components that
-fall at `z` and their descendants; at a point off `Z j`, either to that sum alone, or that sum is
-`0` and there need be no tree. Taking those clauses as hypotheses, for trees at the points of
-`Z j` and at finitely many points `P j` off `Z j`, outside of which every root component and its
-descendants have `D`-sum `0`, the energies of `x (ψ ν)` tend to
+(`Limit/SphereComponentTrees/Basic.lean`) gives the sphere components, with `D d` the total
+energy of the limit of the component `d`. The same theorem gives trees of spheres,
+`BubbleLevelTree 0`, at the points of the levels, with energy clauses: at a bubbling point
+`z ∈ Z j`, the energies of the spheres of the tree there add up to `m j z` plus the sum of `D`
+over the root components that fall at `z` and their descendants; at a point off `Z j`, either to
+that sum alone, or that sum is `0` and there need be no tree. Taking those clauses as hypotheses,
+for trees at the points of `Z j` and at finitely many points `P j` off `Z j`, outside of which
+every root component and its descendants have `D`-sum `0`, the energies of `x (ψ ν)` tend to
 
 `∑ j, (energy of v j over ℝ × [0, 1] + ∑ z ∈ Z j ∪ P j, energies of the spheres of the tree at z)`,
 
@@ -117,7 +117,7 @@ Everything above is assumed, none of it proved here: the chain of levels, with `
 the construction of the levels (`Limit/Breaking.lean`) is to give, and `ψ`, `f`, `p`, `i`, `s₀`,
 `t₀` and `D` are given, with `hD` (`SphereComponentLimits.tendsto_sum`), by
 `exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`), with `D d` the total energy of the limit of the
+(`Limit/SphereComponentTrees/Basic.lean`), with `D d` the total energy of the limit of the
 component `d`. -/
 theorem tendsto_energy_of_chain (hω : ω.IsClosed) (x : ℕ → Trajectory σ γx γy β)
     {N : ℕ} (c : ∀ ν, Fin N → Fin ((x ν).domain.length + 1)) (τ : ℕ → Fin N → ℝ)
@@ -199,7 +199,7 @@ Then the energies of `x (ψ ν)` tend to the sum over the levels `j` of the ener
 
 The energy clauses are those that
 `exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`) gives, with `D d` the total energy of the limit of the
+(`Limit/SphereComponentTrees/Basic.lean`) gives, with `D d` the total energy of the limit of the
 component `d`: there `P j` is the set of the points `(s₀ a, t)` off `Z j` of the root components
 `a` on the level `j` at which it gives a tree, and at the other such points it says that `G a`
 is `0`. -/
