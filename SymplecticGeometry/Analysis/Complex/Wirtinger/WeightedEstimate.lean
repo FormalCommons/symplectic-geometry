@@ -12,6 +12,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Basis
 import SymplecticGeometry.MeasureTheory.Integral.Bochner.CauchySchwarz
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Normed.Group.Basic
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The weighted `L²` inequality along a frame of vector fields
@@ -119,7 +120,7 @@ private theorem continuous_frame_terms {ι : Type*} {X : ι → V → V}
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
   refine ⟨fun j ↦ ?_, fun j k ↦ ?_⟩
   · exact ((hf1 j).continuous_wirtingerDeriv_apply_of_continuous (hX1 j).continuous).sub
-      (((ofRealCLM.contDiff.comp hφ1).continuous_wirtingerDeriv_apply_of_continuous
+      ((hφ1.ofReal.continuous_wirtingerDeriv_apply_of_continuous
         (hX1 j).continuous).mul (hf j).continuous)
   · exact (hf1 j).continuous_conjWirtingerDeriv_apply_of_continuous (hX1 k).continuous
 
