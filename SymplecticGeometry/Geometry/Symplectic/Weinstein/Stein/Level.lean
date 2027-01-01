@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import Mathlib.Geometry.Manifold.Instances.Icc
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.BoundaryRescaling
@@ -17,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Rescale
 import SymplecticGeometry.Geometry.Symplectic.Liouville.BoundaryRescale
 import SymplecticGeometry.Geometry.Symplectic.Moser.Family
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # A domain transverse to the Liouville field of `φ` as a sublevel of `φ`
@@ -78,6 +80,18 @@ with the time-one map of the diffeotopy of
   `dg(X_g) > 0` (`SymplecticGeometry.mvfderiv_dCLiouvilleField_pos`) and `dg` is a positive
   multiple of `dφ` there, so `d(φ ∘ Ψ)` is positive on it, and
   `MDifferentiableAt.mvfderiv_pos_of_pos_of_eventually_le_imp_le` compares `ρ` with `φ ∘ Ψ`.
+* `SymplecticGeometry.liouvilleField_mpullbackDCSegment_apply`: at such a point `x`, the
+  Liouville field of the family at `s` is the pull-back along `Ψ` of the Liouville field of
+  `(1 - s) φ + s ψ` (`TauCeti.SmoothForm.liouvilleField_mpullback_apply`).
+* `SymplecticGeometry.isWeinsteinHomotopy_mpullbackDCSegment`: when `Ψ` has invertible
+  differential everywhere and `φ`, `ψ` are strictly plurisubharmonic everywhere, the forms
+  `d (Ψ^* ((1 - s) λ_φ + s λ_ψ))`, their Liouville fields and the functions
+  `((1 - s) φ + s ψ) ∘ Ψ` form a Weinstein homotopy, given its conditions at infinity
+  (properness, the lower bound, the generalized Morse condition, completeness of the fields and
+  a regular barrier), which are hypotheses. The fields are jointly smooth by
+  `SymplecticGeometry.IsSmoothFamily.contMDiffAt_liouvilleField`, and gradient-like as the
+  pull-backs (`SymplecticGeometry.IsGradientLike.mpullback`) of the Liouville fields of
+  `(1 - s) φ + s ψ` (`SymplecticGeometry.isGradientLike_dCLiouvilleField`).
 * `SymplecticGeometry.IsWeinsteinStructure.exists_diffeomorph_mpullbackDCSegment`: when moreover
   `{ρ ≤ 0}` is compact and `φ` is strictly plurisubharmonic near `{φ ≤ v}`, the time change `Ψ`
   together with the function `ψ` of
@@ -316,6 +330,87 @@ theorem mvfderiv_liouvilleField_mpullbackDCSegment_pos {ρ : C^∞⟮𝓘(ℝ, E
     exact hφX
 
 end Transverse
+
+section Homotopy
+
+variable [FiniteDimensional ℂ E] {φ ψ}
+
+/-- At a point `x` where the differential of `Ψ` is invertible and `φ`, `ψ` are strictly
+plurisubharmonic at `Ψ x`, the Liouville field of `Ψ^* ((1 - s) λ_φ + s λ_ψ)` at `x` is the
+pull-back along `Ψ` of the Liouville field of `(1 - s) φ + s ψ`. -/
+theorem liouvilleField_mpullbackDCSegment_apply {x : M}
+    (hdΨ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x).IsInvertible)
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ (Ψ x))
+    (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ (Ψ x)) (s : unitInterval) :
+    (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField x =
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ
+        (dCLiouvilleField ((1 - (s : ℝ)) • (φ - ContMDiffMap.const 0) + (s : ℝ) • ψ)) x := by
+  rw [mpullbackDCSegment_eq hΨ φ ψ 0 s, dCLiouvilleField_def]
+  exact SmoothForm.liouvilleField_mpullback_apply hΨ hdΨ
+    (isInvertible_flat_mextDerivₗ_covectorComplexStructure
+      (isManifoldStrictlyPlurisubharmonicAt_segment hφ hψ 0 s))
+
+/-- **The path of primitives is a Weinstein homotopy.** Let `Ψ` have invertible differential at
+every point and let `φ`, `ψ` be strictly plurisubharmonic at every point. Then the family
+`s ↦ (ω_s, X_s, f_s)` over `s ∈ [0, 1]`, where `ω_s = d (Ψ^* ((1 - s) λ_φ + s λ_ψ))`, `X_s` is
+the Liouville field of `Ψ^* ((1 - s) λ_φ + s λ_ψ)` and `f_s = ((1 - s) φ + s ψ) ∘ Ψ`, is a
+Weinstein homotopy, provided that the conditions at infinity hold: each `f_s` is proper, bounded
+below and generalized Morse, each `X_s` is complete, and the `f_s` have a regular barrier. These
+are assumed, not proved.
+
+For a diffeomorphism `Ψ`, the range of `Ψ` is `M`, so the hypothesis on `φ` and `ψ` is that they
+are strictly plurisubharmonic on the range of `Ψ`. The form is symplectic since it is exact and
+nondegenerate (`SymplecticGeometry.nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment`),
+and `X_s` is the pull-back along `Ψ` of the Liouville field of `(1 - s) φ + s ψ`
+(`SymplecticGeometry.liouvilleField_mpullbackDCSegment_apply`), which is gradient-like for that
+function (`SymplecticGeometry.isGradientLike_dCLiouvilleField`), so `X_s` is gradient-like for
+`f_s` by `SymplecticGeometry.IsGradientLike.mpullback`. -/
+theorem isWeinsteinHomotopy_mpullbackDCSegment
+    (hdΨ : ∀ x, (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ x).IsInvertible)
+    (hφ : ∀ y, IsManifoldStrictlyPlurisubharmonicAt E φ y)
+    (hψ : ∀ y, IsManifoldStrictlyPlurisubharmonicAt E ψ y)
+    (hproper : ∀ s : unitInterval,
+      IsProperMap fun x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x))
+    (hbdd : ∀ s : unitInterval,
+      BddBelow (range fun x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x)))
+    (hmorse : ∀ s : unitInterval,
+      IsGeneralizedMorse E fun x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x))
+    (hcomplete : ∀ s, IsCompleteVectorField (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField)
+    (hbarrier : ∃ c, IsRegularBarrier E
+      (fun (s : unitInterval) x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x)) c) :
+    IsWeinsteinHomotopy (fun s ↦ mextDerivₗ 𝓘(ℝ, E) 1 (mpullbackDCSegment Ψ hΨ φ ψ s))
+      (fun s ↦ (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField)
+      (fun s x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x)) := by
+  have hfam := isSmoothFamily_mpullbackDCSegment hΨ φ ψ
+  have hs : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ (fun s : unitInterval ↦ (s : ℝ)) := contMDiff_subtypeVal_Icc
+  refine ⟨hfam.mextDeriv, fun p ↦ (hfam.contMDiffAt_liouvilleField
+      (isInvertible_flat_mextDerivₗ_mpullbackDCSegment hΨ (hdΨ p.2) (hφ _) (hψ _) p.1)), ?_,
+    fun s ↦ ?_, hbarrier⟩
+  · exact (((contMDiff_const.sub (hs.comp contMDiff_fst)).mul
+      ((φ.contMDiff.comp hΨ).comp contMDiff_snd)).add ((hs.comp contMDiff_fst).mul
+      ((ψ.contMDiff.comp hΨ).comp contMDiff_snd)))
+  set g : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ := (1 - (s : ℝ)) • (φ - ContMDiffMap.const 0) + (s : ℝ) • ψ
+  have hnd : SmoothTwoForm.IsNondegenerate
+      (mextDerivₗ 𝓘(ℝ, E) 1 (mpullbackDCSegment Ψ hΨ φ ψ s)) :=
+    SmoothTwoForm.isNondegenerate_def.2 fun x ↦
+      nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment hΨ (hdΨ x) (hφ _) (hψ _) s
+  have hX : (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField =
+      VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ (dCLiouvilleField g) :=
+    funext fun x ↦ liouvilleField_mpullbackDCSegment_apply hΨ (hdΨ x) (hφ _) (hψ _) s
+  have hf : (fun x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x)) = g ∘ Ψ := by
+    ext x
+    simp [g]
+  have hgrad : IsGradientLike (fun x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x))
+      (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField := by
+    rw [hf, hX]
+    exact (isGradientLike_dCLiouvilleField fun y ↦
+      isManifoldStrictlyPlurisubharmonicAt_segment (hφ y) (hψ y) 0 s).mpullback hΨ hdΨ
+  exact ⟨⟨SmoothForm.isClosed_mextDerivₗ _, hnd⟩,
+    TauCeti.SmoothForm.contMDiff_liouvilleField (hα := hnd),
+    TauCeti.SmoothForm.isLiouvilleVectorField_liouvilleField (hα := hnd), hcomplete s, hproper s,
+    hbdd s, hmorse s, hgrad⟩
+
+end Homotopy
 
 variable [FiniteDimensional ℂ E] [T2Space M]
 
