@@ -22,7 +22,7 @@ import all TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 import all TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import all TauCeti.Topology.ImplicitAtlas.Shrinking
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
-import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.RestrictAtlas
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Restrict.Basic
 
 /-!
 # The closed stratum of `s` in the closed stratum of `t` and in its boundary
@@ -56,7 +56,7 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   `restrictRestrictThickeningHomeomorph hst.le I` (`CellLike/Restrict/Iterate.lean`), which
   see `X^≤s` as a closed stratum of `σ.restrictAtlas t`, followed by
   `boundaryRestrictBaseHomeomorph hst` and `boundaryRestrictThickeningHomeomorph hst I`
-  (`CellLike/Boundary/RestrictAtlas.lean`) of `σ.restrictCellLikeStratification t`.
+  (`CellLike/Boundary/Restrict/Basic.lean`) of `σ.restrictCellLikeStratification t`.
 * `restrictAtlasBoundaryIicIso hst`: the isomorphism of atlases
   (`TauCeti.ImplicitAtlas.Core.Iso`) from the transport of `σ.restrictAtlas s` along
   `boundaryBaseIicHomeomorph hst` (`TauCeti.ImplicitAtlas.Core.transport`) to
@@ -399,6 +399,7 @@ theorem restrictAtlasBoundaryIicIso_thickeningHomeomorph (hst : s < t) (I : Fins
     (σ.restrictAtlasBoundaryIicIso hst).thickeningHomeomorph I =
       σ.boundaryStratumIicHomeomorph hst I := by
   simp [restrictAtlasBoundaryIicIso, boundaryStratumIicHomeomorph]
+
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
 /-! ### The map of virtual cochain complexes -/

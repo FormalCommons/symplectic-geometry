@@ -6,21 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Orientation
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.RestrictAtlas
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Restrict.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Transport
 import SymplecticGeometry.Topology.LocallyConstant.Units
 
 /-!
-# The closed stratum of a boundary face in the boundary atlas
+# The boundary sign on the closed stratum of a boundary face
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` by a finite poset
 `S` with boundary faces `∂S`, and `t ∈ ∂S` a boundary face. Tau Ceti's `σ.restrictAtlas t` is the
 implicit atlas on the closed stratum `X^≤t`, with thickenings the closed strata `X_I^≤t`. The
 boundary stratification `σ.boundaryStratification` of the boundary atlas
 (`CellLike/Boundary/Basic.lean`) has its own restriction to the closed stratum of `⟨t, ht⟩`, and
-`boundaryRestrictAtlasIso ht` (`CellLike/Boundary/RestrictAtlas.lean`) identifies the transport
+`boundaryRestrictAtlasIso ht` (`CellLike/Boundary/Restrict/Basic.lean`) identifies the transport
 of `σ.restrictAtlas t` along `boundaryRestrictBaseHomeomorph ht` with it.
 
 The orientation data of the boundary stratification (`Orientation.boundary`) give, for a boundary
