@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
-public import SymplecticGeometry.Topology.Sheaves.BaseChange
+public import SymplecticGeometry.Topology.Sheaves.BaseChange.Basic
 import TauCeti.CategoryTheory.Preadditive.NSMul
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.IsLocalHomeomorph

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum.Basic
-public import SymplecticGeometry.Topology.Sheaves.BaseChange
+public import SymplecticGeometry.Topology.Sheaves.BaseChange.Iso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 
 /-!
@@ -42,11 +42,25 @@ points that `φ_t` sends outside `∂Y₂^s`. There both boundary maps are read 
 naturality of `orientationSheafRestrictMap` and `orientationSheafBoundaryIso` under
 homeomorphisms.
 
-Its two cases in the library are the restricted stratification
-(`pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification` in
-`CellLike/Restrict/Basic.lean`) and the boundary stratification
-(`pushforward_map_regStratumBoundaryMap_boundaryStratification` in
-`CellLike/Boundary/ClosedStratum.lean`), where the three homeomorphisms are the identity on points.
+The library uses it three times, each time for a stratification built from a stratification `σ`
+by `S` and compared with `σ`, so `σ₂ = σ` and `S₂ = S`; in each use the homeomorphisms send a
+point to itself in the space of thickenings of `σ` at `I₂`:
+
+* the restricted stratification
+  (`pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification` in
+  `CellLike/Restrict/Basic.lean`), with `S₁` an interval `Iic` of `S`, `I₁ = I₂ = I`, and the
+  homeomorphisms `restrictRegStratumIicHomeomorph` and `restrictRegStratumIioHomeomorph`;
+* the boundary stratification
+  (`pushforward_map_regStratumBoundaryMap_boundaryStratification` in
+  `CellLike/Boundary/ClosedStratum.lean`), with `S₁` the lower set `bdS` of `S`, `I₁ = I₂ = I`,
+  and the homeomorphisms `boundaryRegStratumIicHomeomorph` and `boundaryRegStratumIioHomeomorph`,
+  restrictions of the inclusion of the regular locus of the boundary atlas;
+* the relabelled stratification
+  (`pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationSheafIso_hom` in
+  `CellLike/RegStratumRelabel.lean`), which compares `σ.relabel f hf` at `I` with `σ` at
+  `I.map f`: here `S₁ = S`, but the atlases and index sets differ, the homeomorphisms are
+  `relabelRegStratumIicHomeomorph` and `relabelRegStratumIioHomeomorph`, and the two dimensions
+  agree by `Finset.sum_map`.
 
 ## References
 
