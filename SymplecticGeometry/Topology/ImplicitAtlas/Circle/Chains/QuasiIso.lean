@@ -220,6 +220,10 @@ private theorem inr_complConeDesc :
     CochainComplex.mappingCone.inr (extendMap (complChainMap R P)
       (ComplexShape.embeddingUpIntLE 1)) ≫ complConeDesc R P = thomCapChains R P :=
   CochainComplex.mappingCone.inr_descShortComplex (ShortComplex.mk _ (thomCapChains R P) _)
+
+
+/-- The chains of $(E(Y), \emptyset)$, mapped into the chains of the complement of the zero section
+by the inclusion of $E(Y)$ as the unit circle bundle. -/
 private def totalComplMap :
     ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
         (forget.obj (total.obj P)) ⟶
