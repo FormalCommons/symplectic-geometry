@@ -419,21 +419,6 @@ theorem transport_toIso (Φ : σ.Iso σ') :
 theorem transport_orderIso (Φ : σ.Iso σ') : (Φ.transport e hbd hbd').orderIso = Φ.orderIso :=
   (rfl)
 
-/-- The isomorphisms of isotropy groups of a transported isomorphism are those of `Φ`. -/
-theorem transport_toIso_groupEquiv (Φ : σ.Iso σ') (α : A) :
-    (Φ.transport e hbd hbd').toIso.groupEquiv α = Φ.toIso.groupEquiv α := by
-  simp only [transport_toIso, ImplicitAtlas.Core.Iso.transport_groupEquiv]
-
-/-- The isomorphisms of obstruction spaces of a transported isomorphism are those of `Φ`. -/
-theorem transport_toIso_obstructionEquiv (Φ : σ.Iso σ') (α : A) :
-    (Φ.transport e hbd hbd').toIso.obstructionEquiv α = Φ.toIso.obstructionEquiv α := by
-  simp only [transport_toIso, ImplicitAtlas.Core.Iso.transport_obstructionEquiv]
-
-/-- The homeomorphisms of thickenings of a transported isomorphism are those of `Φ`. -/
-theorem transport_toIso_thickeningHomeomorph (Φ : σ.Iso σ') (I : Finset A) :
-    (Φ.transport e hbd hbd').toIso.thickeningHomeomorph I = Φ.toIso.thickeningHomeomorph I := by
-  simp only [transport_toIso, ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph]
-
 variable (σ) in
 /-- Transports of `σ` along equal homeomorphisms are isomorphic, by the identity: the isomorphism
 `refl` once `e'` is replaced by `e`. -/
@@ -762,7 +747,8 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
         relabelRelabelCongrIso_toIso, MulEquiv.trans_apply,
         ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
         ImplicitAtlas.Core.relabelCongrIso_groupEquiv, ImplicitAtlas.Core.relabelReflIso_groupEquiv,
-        ImplicitAtlas.Core.Iso.symm_groupEquiv, Iso.transport_toIso_groupEquiv,
+        ImplicitAtlas.Core.Iso.symm_groupEquiv, Iso.transport_toIso,
+        ImplicitAtlas.Core.Iso.transport_groupEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_groupEquiv,
         Iso.relabelSymm_toIso, relabelCongrIso_toIso]
       apply eq_of_heq
@@ -781,7 +767,8 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
         ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
         ImplicitAtlas.Core.relabelReflIso_obstructionEquiv,
         ImplicitAtlas.Core.Iso.symm_obstructionEquiv,
-        Iso.transport_toIso_obstructionEquiv,
+        Iso.transport_toIso,
+        ImplicitAtlas.Core.Iso.transport_obstructionEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv,
         Iso.relabelSymm_toIso, relabelCongrIso_toIso]
       apply eq_of_heq
@@ -801,7 +788,8 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
         ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph,
         ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph,
         ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph,
-        Iso.transport_toIso_thickeningHomeomorph,
+        Iso.transport_toIso,
+        ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph,
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph,
         Iso.relabelSymm_toIso, relabelCongrIso_toIso]
       apply eq_of_heq
