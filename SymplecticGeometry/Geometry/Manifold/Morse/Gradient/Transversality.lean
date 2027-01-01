@@ -41,7 +41,7 @@ point `z`. This file draws the consequences at such a point.
   `W^u(a) ∩ W^s(b)` is empty when `a ≠ b` and `ind a ≤ ind b`.
 * If `a ≠ b` and `f z = c`, the level `{f = c}` is transverse to `W^u(a) ∩ W^s(b)` at `z`, since
   `df_z (-∇f z) = -‖∇f z‖² < 0`; a chart of the maximal smooth atlas flattens the level slice
-  `W^u(a) ∩ W^s(b) ∩ {f = c}` near `z`, onto a subspace of dimension `ind a - ind b - 1`. So
+  `W^u(a) ∩ W^s(b) ∩ f ⁻¹' {c}` near `z`, onto a subspace of dimension `ind a - ind b - 1`. So
   a nonempty level slice is a smooth submanifold of `M` of that dimension.
 
 Tangent spaces of subsets of `M` are spans of tangent cones (`TauCeti.mtangentConeAt`), as in
@@ -132,6 +132,13 @@ of an arbitrary smooth metric, with the slice charts of the stable and
 unstable sets of
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold` in place of those of an
 adapted pseudo-gradient.
+
+A level slice is written `W^u(a) ∩ W^s(b) ∩ f ⁻¹' {c}` where it is a set, and with
+`{x | f x = c}` in `exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`, where it is the
+type of a manifold: that is the form of the slices in
+`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph` and `Flow.levelSliceDiffeomorph`, which
+take the structures that it gives, and of Tau Ceti's `Flow.orbitQuotientHomeomorphLevelSlice` and
+`Flow.levelSliceHomeomorph`, on which the library's `Flow.levelSliceDiffeomorph` is built.
 
 ## References
 
@@ -389,7 +396,7 @@ theorem unstableSet_inter_stableSet_eq_empty
 /-- **The level slice of a transverse intersection is an embedded submanifold.** Let the negative
 gradient of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of `f`. Near a
 point `z` of `W^u(a) ∩ W^s(b)` with `f z = c`, a chart of the maximal smooth atlas flattens the
-level slice `W^u(a) ∩ W^s(b) ∩ {f = c}` onto the intersection of the tangent spaces of `W^u(a)`
+level slice `W^u(a) ∩ W^s(b) ∩ f ⁻¹' {c}` onto the intersection of the tangent spaces of `W^u(a)`
 and `W^s(b)` at `z` with the kernel of `df_z`. That subspace has dimension `ind a - ind b - 1`
 (`SymplecticGeometry.IsMorseSmaleGradient.finrank_inf_ker_add_manifoldMorseIndex_add_one`). -/
 theorem exists_isSliceChart_unstableSet_inter_stableSet_level
@@ -405,12 +412,9 @@ theorem exists_isSliceChart_unstableSet_inter_stableSet_level
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet b) z) ⊓
         (mvfderiv 𝓘(ℝ, E) f z).ker : Submodule ℝ E) : Set E)
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-          {x | f x = c}) := by
+          f ⁻¹' {c}) := by
   obtain ⟨q, hzq, hq, hs⟩ := h.exists_isSliceChart_unstableSet_inter_stableSet hf ha hb hz
-  have hlevel : {x | f x = c} = f ⁻¹' {c} := by
-    ext
-    simp
-  rw [hlevel, ← h.span_mtangentConeAt_unstableSet_inter_stableSet hf ha hb hz]
+  rw [← h.span_mtangentConeAt_unstableSet_inter_stableSet hf ha hb hz]
   -- Stated for submodules of `E`, so that it applies to the kernel of `df_z`, a submodule of
   -- `TangentSpace 𝓘(ℝ, E) z`, on which instance search sees neither the norm nor the finite
   -- dimension of `E`.
@@ -474,10 +478,6 @@ theorem exists_isSliceChart_unstableSet_inter_stableSet_level_finrank
     omega
   obtain ⟨q, hzq, hq, hs⟩ :=
     h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb hab hz.1 hz.2
-  have hlevel : {x | f x = c} = f ⁻¹' {c} := by
-    ext
-    simp
-  rw [hlevel] at hs
   have hdim := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
   exact ⟨q, hq, hzq, _, hs, by omega⟩
 
@@ -497,10 +497,6 @@ theorem finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifo
       manifoldMorseIndex 𝓘(ℝ, E) f a := by
   obtain ⟨q, hzq, hq, hsl⟩ := h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb
     hab hz.1 hz.2
-  have hlevel : {w | f w = c} = f ⁻¹' {c} := by
-    ext
-    simp
-  rw [hlevel] at hsl
   rw [hsl.finrank_span_mtangentConeAt (by simp) hq (Submodule.isClosed_of_finiteDimensional _) hzq
     hz]
   exact h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
@@ -605,10 +601,6 @@ theorem exists_openPartialHomeomorph_comp_extChartAt_level
         e w = φ (extChartAt 𝓘(ℝ, E) z w) := by
   obtain ⟨q, hzq, hq, hsl⟩ := h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb
     hab hz.1 hz.2
-  have hlevel : {w | f w = c} = f ⁻¹' {c} := by
-    ext
-    simp
-  rw [hlevel] at hsl
   have hdim :=
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex hf ha hb
       hab hz
@@ -651,14 +643,14 @@ theorem exists_isSmoothEmbedding_unstableSet_inter_stableSet_level
 
 /-- **Index-one level slices are discrete.** Let the negative gradient of `f` for `g` be
 Morse–Smale, and `a`, `b` nondegenerate critical points of `f` with `ind a = ind b + 1`. Then each
-level slice `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` is discrete: it is a submanifold of dimension zero. -/
+level slice `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}` is discrete: it is a submanifold of dimension zero. -/
 theorem isDiscrete_unstableSet_inter_stableSet_level (h : IsMorseSmaleGradient g f)
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
     (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f a = manifoldMorseIndex 𝓘(ℝ, E) f b + 1) (c : ℝ) :
     IsDiscrete ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-      {x | f x = c}) := by
+      f ⁻¹' {c}) := by
   have hab : a ≠ b := by rintro rfl; omega
   refine isDiscrete_of_forall_exists_isSliceChart_zero (F := E) fun y hy ↦ ?_
   obtain ⟨φ, hyφ, -, hφ⟩ :=
@@ -668,9 +660,9 @@ theorem isDiscrete_unstableSet_inter_stableSet_level (h : IsMorseSmaleGradient g
       (hL : Module.finrank ℝ L + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 =
         manifoldMorseIndex 𝓘(ℝ, E) f a)
       (hs : IsSliceChart φ (L : Set E) ((negGradientFlow g hf).unstableSet a ∩
-        (negGradientFlow g hf).stableSet b ∩ {x | f x = c})) :
+        (negGradientFlow g hf).stableSet b ∩ f ⁻¹' {c})) :
       IsSliceChart φ {0} ((negGradientFlow g hf).unstableSet a ∩
-        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) := by
+        (negGradientFlow g hf).stableSet b ∩ f ⁻¹' {c}) := by
     have hL0 : L = ⊥ := Submodule.finrank_eq_zero.1 (by omega)
     rwa [hL0, Submodule.bot_coe] at hs
   exact ⟨φ, hyφ, key _ (h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hy.1) hφ⟩
