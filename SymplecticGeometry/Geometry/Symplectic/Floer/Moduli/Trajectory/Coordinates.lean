@@ -14,6 +14,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Par
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderLog
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 
 /-!
 # The coordinates `(s, t)` on the domain of a Floer trajectory
@@ -112,6 +114,11 @@ read off as a map on the glued curve.
   cylinders reads as `u i` on the cylinder `i`, is constant on each component that is not a
   cylinder, with the value of `u` at its point of attachment, and is continuous when every `u i`
   is.
+* `SymplecticGeometry.Floer.TrajectoryDomain.contMDiffAt_of_contMDiff_cylinderPoint` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.contMDiffOn_of_contMDiff_cylinderPoint`: a map on the
+  punctured domain that is `C^n` in the coordinates of every cylinder and in the point of every
+  other component is `C^n`, read on the normalization, at every point whose class lies in the
+  punctured domain.
 
 ## Implementation notes
 
@@ -938,6 +945,64 @@ theorem continuous_cylinderLift [TopologicalSpace X]
   · -- On a component that is not a cylinder, the map does not depend on the point.
     refine (continuous_const (y := D.cylinderLift u hu (D.spherePoint hv ∞))).congr fun p ↦ ?_
     simp only [cylinderLift_def, alongCylinders_spherePoint, cylinderCoord_spherePoint]
+
+/-! ### Smoothness on the normalization -/
+
+section Smooth
+
+open scoped Manifold
+
+variable {D} {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}
+  {u : D.punctured → M} {Φ : (Σ _ : D.V, OnePoint ℂ) → M}
+
+/-- **A map on the punctured domain that is smooth in the coordinates is smooth on the
+normalization.** Let `u` be a map on the punctured domain that is `C^n` in the coordinates `(s, t)`
+of every cylinder (`cylinderPoint`) and in the point of every component that is not a cylinder
+(`spherePoint`), and let `Φ` be a map on the normalization that agrees with `u` at the points whose
+class lies in the punctured domain. Then `Φ` is `C^n` at each such point. On a cylinder the point
+is finite and nonzero, and its coordinates `(s, t)` depend smoothly on it
+(`exists_contDiffAt_cylinderPoint_eq`). -/
+theorem contMDiffAt_of_contMDiff_cylinderPoint
+    (hc : ∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I n fun z ↦ u (D.cylinderPoint i z))
+    (hs : ∀ v (hv : v ∉ range D.cylinders),
+      ContMDiff 𝓘(ℝ, ℂ) I n fun z ↦ u (D.spherePoint hv z))
+    (hΦ : ∀ p (hp : Quotient.mk (gluedRelSetoid D.data) p ∈ D.punctured), Φ p = u ⟨_, hp⟩)
+    {p : Σ _ : D.V, OnePoint ℂ} (hp : Quotient.mk (gluedRelSetoid D.data) p ∈ D.punctured) :
+    ContMDiffAt 𝓘(ℝ, ℂ) I n Φ p := by
+  obtain ⟨v, z⟩ := p
+  rw [contMDiffAt_sigma_iff]
+  by_cases hv : v ∈ range D.cylinders
+  · obtain ⟨i, rfl⟩ := hv
+    have hz := D.mk_mem_punctured_iff.1 hp i
+    induction z using OnePoint.rec with
+    | infty => exact absurd rfl hz.2
+    | coe w =>
+      have hw : w ≠ 0 := fun h ↦ hz.1 (by rw [h])
+      obtain ⟨ψ, hψ, hψeq⟩ := D.exists_contDiffAt_cylinderPoint_eq i hw (n := n)
+      rw [← OnePoint.contMDiffAt_comp_coe_iff]
+      refine ((hc i (ψ w)).comp w hψ.contMDiffAt).congr_of_eventuallyEq
+        (hψeq.mono fun z hz ↦ ?_)
+      have hmem : Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, (z : OnePoint ℂ)⟩ ∈
+          D.punctured := hz ▸ (D.cylinderPoint i (ψ z)).property
+      rw [Function.comp_apply, Function.comp_apply, Function.comp_apply, hΦ _ hmem]
+      exact congrArg u (Subtype.ext hz.symm)
+  · refine (hs v hv z).congr_of_eventuallyEq (Filter.Eventually.of_forall fun z ↦ ?_)
+    exact hΦ _ (D.mk_mem_punctured_of_notMem_range hv z)
+
+/-- **A map on the punctured domain that is smooth in the coordinates is smooth on the
+normalization**, on the open set of the points whose class lies in the punctured domain; see
+`contMDiffAt_of_contMDiff_cylinderPoint`. -/
+theorem contMDiffOn_of_contMDiff_cylinderPoint
+    (hc : ∀ i, ContMDiff 𝓘(ℝ, ℝ × ℝ) I n fun z ↦ u (D.cylinderPoint i z))
+    (hs : ∀ v (hv : v ∉ range D.cylinders),
+      ContMDiff 𝓘(ℝ, ℂ) I n fun z ↦ u (D.spherePoint hv z))
+    (hΦ : ∀ p (hp : Quotient.mk (gluedRelSetoid D.data) p ∈ D.punctured), Φ p = u ⟨_, hp⟩) :
+    ContMDiffOn 𝓘(ℝ, ℂ) I n Φ
+      (Quotient.mk (gluedRelSetoid D.data) ⁻¹' (D.punctured : Set (GluedCurve D.data))) :=
+  fun _ hp ↦ (contMDiffAt_of_contMDiff_cylinderPoint hc hs hΦ hp).contMDiffWithinAt
+
+end Smooth
 
 end TrajectoryDomain
 

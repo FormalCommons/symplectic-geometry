@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.InteriorStalk
 public import TauCeti.Topology.ContinuousMap.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapStalk
 
 /-!
 # The restriction map of orientation sheaves through the inclusion, at interior points
@@ -120,8 +121,8 @@ stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_
     ((TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj y (finrank ℝ E)).hom ≫
       TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hYN)
         (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset (finrank ℝ E))
-  rw [← eqToHom_naturality_assoc (fun d ↦ (TauCeti.localHomologyIsoOfIsOpenEmbedding
-    (ModuleCat.of k k) hj y d).hom) hd, Iso.inv_hom_id_assoc] at key
+  rw [Iso.inv_hom_id_assoc, orientationSheafStalkLocalHomologyIso_hom_def] at key
+  simp only [Category.assoc] at key
   refine key.trans ?_
   congr 1
   rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _

@@ -37,7 +37,8 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
   A point of `Z` is fixed by `g` for it if and only if it is fixed by `ρ g`
   (`TopCat.restrictAction_apply_eq_self_iff`). The inclusion
   `TopCat.ofHom (ContinuousMap.subtypeVal Z)` is equivariant for it
-  (`TopCat.ofHom_subtypeVal_restrictAction`).
+  (`TopCat.ofHom_subtypeVal_restrictAction`), and `Homeomorph.setCongr` of an equality of
+  invariant subsets intertwines the restricted actions (`TopCat.setCongr_restrictAction`).
 
 ## Main results
 
@@ -193,6 +194,15 @@ theorem ofHom_subtypeVal_restrictAction (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y)
     (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) (z : TopCat.of Z) :
     ofHom (ContinuousMap.subtypeVal Z) (restrictAction ρ Z hZ g z) =
       ρ g (ofHom (ContinuousMap.subtypeVal Z) z) := (rfl)
+
+/-- For an equality `Z = Z'` of subsets that each `ρ g` maps into themselves, the homeomorphism
+`Homeomorph.setCongr` of `Z` with `Z'` intertwines the restricted actions. -/
+theorem setCongr_restrictAction {ρ : G →* (Y ≃ₜ Y)} {Z Z' : Set Y} (h : Z = Z')
+    (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (hZ' : ∀ g, Set.MapsTo (ρ g) Z' Z') (g : G)
+    (z : TopCat.of Z) :
+    Homeomorph.setCongr h (restrictAction ρ Z hZ g z) =
+      restrictAction ρ Z' hZ' g (Homeomorph.setCongr h z) :=
+  Subtype.ext (rfl)
 
 open TopologicalSpace
 
