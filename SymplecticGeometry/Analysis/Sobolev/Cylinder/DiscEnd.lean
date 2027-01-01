@@ -8,7 +8,10 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Anchored
 import SymplecticGeometry.Analysis.RCLike.OperatorNorm
 import TauCeti.LinearAlgebra.Complex.Determinant
 
@@ -20,7 +23,9 @@ The neck coordinates `Complex.neckExp ρ₀ : (s, t) ↦ ρ₀ e^{-s - 2π i t}`
 Jacobian `2π ρ₀² e^{-2s}`. This file proves the change of variables along them, and deduces that,
 for `0 < r < ∞` and the weight rate `δ = 1 - 2 / r`, the weighted `Lʳ` norms on the end
 `[0, ∞) × [0, 1]` of the derivatives of `ξ = u ∘ neckExp ρ₀` and the `Lʳ` norm of the derivative
-of `u` on the disc bound each other, with constants depending only on `r` and `ρ₀`.
+of `u` on the disc bound each other, with constants depending only on `r` and `ρ₀`. For
+`2 < r < ∞` the anchored end norm of `ξ` and the `W^{1,r}` norm of `u` on the disc then bound
+each other in the same way.
 
 ## Main results
 
@@ -46,6 +51,18 @@ of `u` on the disc bound each other, with constants depending only on `r` and `�
 * `SymplecticGeometry.eLpNorm_fderiv_le_smul_fderiv_comp_neckExp`: conversely, for `1 ≤ r`, the
   `Lʳ` norm of `fderiv ℝ u` on the disc is bounded by the sum of the weighted norms of `∂s ξ`
   and `∂t ξ`.
+* `SymplecticGeometry.eLpNorm_exp_mul_smul_comp_neckExp_sub_le`: the weighted Hardy bound on the
+  end for `ξ - u 0`, from `eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto` applied to a
+  globally `C¹` map that agrees with `u` near the closed disc
+  (`ContDiffOn.exists_contDiff_eventuallyEq_nhdsSet`).
+* `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le`,
+  `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_mul`: for `2 < r < ∞` and values in a
+  finite-dimensional space, the anchored end norm of `ξ` with anchor value `u 0` is bounded by
+  `‖u 0‖` plus a constant times the `Lʳ` norm of `fderiv ℝ u` on the disc, hence by a constant
+  times `‖u 0‖` plus the `W^{1,r}` norm of `u` on the disc, read as the sum of the `Lʳ` norms of
+  `u` and of `fderiv ℝ u`.
+* `SymplecticGeometry.eLpNorm_add_eLpNorm_fderiv_le_anchoredEndENorm`: conversely, for
+  `1 ≤ r < ∞`, that `W^{1,r}` norm is bounded by a constant times the anchored end norm.
 
 Pointwise, `∂s ξ` and `∂t ξ` are the derivative of `u` at `z = neckExp ρ₀ (s, t)` applied to `-z`
 and to `-2π i z`, and `|z|^r e^{r δ s} = ρ₀^r e^{-2s}` is a constant times the Jacobian exactly
@@ -347,5 +364,205 @@ theorem eLpNorm_fderiv_le_smul_fderiv_comp_neckExp (hρ₀ : 0 < ρ₀) (hp1 : 1
       eLpNorm_norm _ (aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀ hU hsub hu hc (0, 1))]
 
 end Bounds
+
+section Anchored
+
+variable {u : ℂ → F} {U : Set ℂ} [FiniteDimensional ℝ F]
+
+/-- **Hardy bound on the end for maps on a disc.** Let `δ > 0`, `1 ≤ r ≤ ∞`, `ρ₀ > 0` and `u` be
+`C¹` on a neighbourhood of the closed disc of radius `ρ₀` about `0`, with values in a
+finite-dimensional space. For `ξ = u ∘ neckExp ρ₀`,
+which tends to `u 0` as `s → ∞`, the `Lʳ` norm on the end of `e^{δ s} (ξ - u 0)` is at most
+`δ⁻¹` times that of `e^{δ s} ∂s ξ`: `eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto`
+applied to `v ∘ neckExp ρ₀`, for a globally `C¹` map `v` that agrees with `u` near the disc. -/
+theorem eLpNorm_exp_mul_smul_comp_neckExp_sub_le (hρ₀ : 0 < ρ₀) {δ : ℝ} (hδ : 0 < δ)
+    (hp1 : 1 ≤ p) (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
+    eLpNorm (fun q ↦ Real.exp (δ * q.1) • ((u ∘ Complex.neckExp ρ₀) q - u 0)) p
+        cylinderEndMeasure ≤
+      ENNReal.ofReal δ⁻¹ * eLpNorm (fun q ↦ Real.exp (δ * q.1) •
+        fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)) p cylinderEndMeasure := by
+  obtain ⟨v, hv, hvu⟩ := hu.exists_contDiff_eventuallyEq_nhdsSet (n := 1)
+    (isCompact_closedBall 0 ρ₀) (hU.mem_nhdsSet.2 hsub)
+  obtain ⟨V, hV, hsubV, hvuV⟩ := mem_nhdsSet_iff_exists.1 hvu
+  -- On the open set `W` that `neckExp ρ₀` sends into `V`, where `v = u`, `v ∘ neckExp ρ₀` and
+  -- `u ∘ neckExp ρ₀` agree with their derivatives; `W` contains the end.
+  set W := Complex.neckExp ρ₀ ⁻¹' V
+  have hW : IsOpen W := hV.preimage (Complex.continuous_neckExp ρ₀)
+  have hend : ∀ᵐ q ∂cylinderEndMeasure, q ∈ W := by
+    rw [cylinderEndMeasure_def]
+    refine (ae_restrict_iff' (measurableSet_Ici.prod measurableSet_Icc)).2
+      (Filter.Eventually.of_forall fun q hq ↦ ?_)
+    exact hsubV (Complex.neckExp_mem_closedBall hρ₀.le hq.1)
+  have heq : ∀ q ∈ W, (v ∘ Complex.neckExp ρ₀) q = (u ∘ Complex.neckExp ρ₀) q :=
+    fun q hq ↦ hvuV hq
+  have hfd : ∀ q ∈ W, fderiv ℝ (v ∘ Complex.neckExp ρ₀) q = fderiv ℝ (u ∘ Complex.neckExp ρ₀) q :=
+    fun q hq ↦ Filter.EventuallyEq.fderiv_eq (Filter.eventually_of_mem (hW.mem_nhds hq) heq)
+  have hv0 : v 0 = u 0 := hvuV (hsubV (mem_closedBall_self hρ₀.le))
+  have hlim : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)),
+      Filter.Tendsto (fun s ↦ (v ∘ Complex.neckExp ρ₀) (s, t)) Filter.atTop (nhds (u 0)) := by
+    refine Filter.Eventually.of_forall fun t ↦ hv0 ▸ (hv.continuous.tendsto 0).comp ?_
+    have hst : Filter.Tendsto (fun s : ℝ ↦ ((s, t) : ℝ × ℝ)) Filter.atTop
+        (Filter.atTop ×ˢ ⊤) :=
+      Filter.tendsto_id.prodMk Filter.tendsto_top
+    exact (Complex.tendsto_neckExp_atTop_prod_top ρ₀).comp hst
+  have h := eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto hδ
+    (hv.comp (Complex.contDiff_neckExp ρ₀)) hlim hp1
+  refine (eLpNorm_congr_ae ?_).trans_le (h.trans_eq (congrArg _ (eLpNorm_congr_ae ?_)))
+  · filter_upwards [hend] with q hq
+    rw [heq q hq]
+  · filter_upwards [hend] with q hq
+    rw [hfd q hq]
+
+/-- **The anchored end norm is bounded by the norms on the disc.** Let `2 < r < ∞`,
+`δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be `C¹` on a neighbourhood of the closed disc of radius `ρ₀`
+about `0`, with values in a finite-dimensional space. Then the anchored end norm of
+`ξ = u ∘ neckExp ρ₀` with anchor value `u 0` is at most `‖u 0‖` plus
+`(δ⁻¹ + 1 + 2π) ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `fderiv ℝ u` on the disc. -/
+theorem anchoredEndENorm_comp_neckExp_le (hρ₀ : 0 < ρ₀) (hp2 : 2 < p) (hp : p ≠ ∞)
+    (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
+    anchoredEndENorm p (1 - 2 / p.toReal) (u 0) (u ∘ Complex.neckExp ρ₀) ≤
+      ‖u 0‖ₑ + ENNReal.ofReal (((1 - 2 / p.toReal)⁻¹ + 1 + 2 * π) * ρ₀ /
+          (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹) *
+        eLpNorm (fderiv ℝ u) p (volume.restrict (closedBall 0 ρ₀)) := by
+  have hp2' : 2 < p.toReal := by
+    rw [← ENNReal.toReal_ofNat]
+    exact ENNReal.toReal_strict_mono hp hp2
+  have hp0 : p ≠ 0 := (zero_lt_two.trans hp2).ne'
+  have hp1 : 1 ≤ p := one_le_two.trans hp2.le
+  have hδ : 0 < 1 - 2 / p.toReal := by
+    rw [sub_pos, div_lt_one (by linarith)]
+    exact hp2'
+  set A := ρ₀ / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ with hAdef
+  have hA : 0 ≤ A := by positivity
+  have hs := eLpNorm_smul_fderiv_comp_neckExp_le hρ₀ hp0 hp hU hsub hu (1, 0)
+  have ht := eLpNorm_smul_fderiv_comp_neckExp_le hρ₀ hp0 hp hU hsub hu (0, 1)
+  have hc₁ : ‖((((1, 0) : ℝ × ℝ).1 : ℂ) + 2 * π * (((1, 0) : ℝ × ℝ).2 : ℂ) * Complex.I)‖ = 1 := by
+    simp
+  have hc₂ : ‖((((0, 1) : ℝ × ℝ).1 : ℂ) + 2 * π * (((0, 1) : ℝ × ℝ).2 : ℂ) * Complex.I)‖ =
+      2 * π := by
+    simp [abs_of_pos pi_pos]
+  rw [hc₁, mul_one] at hs
+  rw [hc₂] at ht
+  have hX := eLpNorm_exp_mul_smul_comp_neckExp_sub_le hρ₀ hδ hp1 hU hsub hu
+  simp only [anchoredEndENorm_def, weightedJetENorm_def]
+  set D := eLpNorm (fderiv ℝ u) p (volume.restrict (closedBall 0 ρ₀))
+  set Y := eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+    fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)) p cylinderEndMeasure
+  calc _ ≤ ‖u 0‖ₑ + (ENNReal.ofReal (1 - 2 / p.toReal)⁻¹ * Y + Y +
+        ENNReal.ofReal (ρ₀ * (2 * π) / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹) * D) :=
+        add_le_add le_rfl (add_le_add (add_le_add hX le_rfl) ht)
+    _ ≤ ‖u 0‖ₑ + (ENNReal.ofReal (1 - 2 / p.toReal)⁻¹ * (ENNReal.ofReal A * D) +
+        ENNReal.ofReal A * D + ENNReal.ofReal (2 * π * A) * D) :=
+        add_le_add le_rfl (add_le_add (add_le_add (mul_le_mul' le_rfl hs) hs)
+          (le_of_eq (congrArg (· * D) (congrArg ENNReal.ofReal (by rw [hAdef]; ring :
+            ρ₀ * (2 * π) / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ = 2 * π * A)))))
+    _ = _ := by
+        have h : ((1 - 2 / p.toReal)⁻¹ + 1 + 2 * π) * ρ₀ / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ =
+            (1 - 2 / p.toReal)⁻¹ * A + A + 2 * π * A := by
+          rw [hAdef]
+          ring
+        rw [h, ENNReal.ofReal_add (add_nonneg (mul_nonneg (inv_pos.2 hδ).le hA) hA)
+            (by positivity), ENNReal.ofReal_add (mul_nonneg (inv_pos.2 hδ).le hA) hA,
+          ENNReal.ofReal_mul (inv_pos.2 hδ).le]
+        ring
+/-- **The anchored end norm is bounded by the `W^{1,r}` norm on the disc.** Under the hypotheses
+of `anchoredEndENorm_comp_neckExp_le`, the anchored end norm of `ξ = u ∘ neckExp ρ₀` with anchor
+value `u 0` is at most a constant depending only on `r` and `ρ₀` times the sum of `‖u 0‖` and
+the `Lʳ` norms of `u` and of `fderiv ℝ u` on the disc. -/
+theorem anchoredEndENorm_comp_neckExp_le_mul (hρ₀ : 0 < ρ₀) (hp2 : 2 < p) (hp : p ≠ ∞)
+    (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
+    anchoredEndENorm p (1 - 2 / p.toReal) (u 0) (u ∘ Complex.neckExp ρ₀) ≤
+      ENNReal.ofReal (max 1 (((1 - 2 / p.toReal)⁻¹ + 1 + 2 * π) * ρ₀ /
+          (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹)) *
+        (‖u 0‖ₑ + (eLpNorm u p (volume.restrict (closedBall 0 ρ₀)) +
+          eLpNorm (fderiv ℝ u) p (volume.restrict (closedBall 0 ρ₀)))) := by
+  refine (anchoredEndENorm_comp_neckExp_le hρ₀ hp2 hp hU hsub hu).trans ?_
+  rw [mul_add]
+  refine add_le_add (le_mul_of_one_le_left' (ENNReal.one_le_ofReal.2 (le_max_left _ _))) ?_
+  exact mul_le_mul' (ENNReal.ofReal_le_ofReal (le_max_right _ _)) le_add_self
+
+omit [FiniteDimensional ℝ F] in
+/-- **The `W^{1,r}` norm on the disc is bounded by the anchored end norm.** Let `1 ≤ r < ∞`,
+`δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be `C¹` on a neighbourhood of the closed disc of radius `ρ₀`
+about `0`. Then the sum of the `Lʳ` norms of `u` and of `fderiv ℝ u` on the disc is at most
+`(2π ρ₀²)^{1/r} (1 + ρ₀⁻¹)` times the anchored end norm of `ξ = u ∘ neckExp ρ₀` with anchor
+value `u 0`. -/
+theorem eLpNorm_add_eLpNorm_fderiv_le_anchoredEndENorm (hρ₀ : 0 < ρ₀) (hp1 : 1 ≤ p)
+    (hp : p ≠ ∞) (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
+    eLpNorm u p (volume.restrict (closedBall 0 ρ₀)) +
+        eLpNorm (fderiv ℝ u) p (volume.restrict (closedBall 0 ρ₀)) ≤
+      ENNReal.ofReal ((2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * (1 + ρ₀⁻¹)) *
+        anchoredEndENorm p (1 - 2 / p.toReal) (u 0) (u ∘ Complex.neckExp ρ₀) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
+  have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  set K := (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹
+  have hK : 0 ≤ K := by positivity
+  have hG : ContinuousOn (fun z ↦ u z - u 0) (closedBall 0 ρ₀) :=
+    (hu.continuousOn.mono hsub).sub continuousOn_const
+  -- The `Lʳ` norm of the constant `u 0` on the disc, of area `π ρ₀²`.
+  have hconst : eLpNorm (fun _ : ℂ ↦ u 0) p (volume.restrict (closedBall 0 ρ₀)) ≤
+      ENNReal.ofReal K * ‖u 0‖ₑ := by
+    rw [eLpNorm_const' _ hp0 hp, Measure.restrict_apply_univ, Complex.volume_closedBall,
+      mul_comm]
+    gcongr
+    rw [← ENNReal.ofReal_pow hρ₀.le, ← ENNReal.ofReal_coe_nnreal, NNReal.coe_real_pi,
+      ← ENNReal.ofReal_mul (by positivity), one_div,
+      ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
+    exact ENNReal.ofReal_le_ofReal
+      (Real.rpow_le_rpow (by positivity) (by nlinarith [pi_pos, sq_nonneg ρ₀]) (by positivity))
+  -- The `Lʳ` norm of `u - u 0` on the disc, moved to the end, where `e^{-2s/r} ≤ e^{δ s}`.
+  have hdiff : eLpNorm (fun z ↦ u z - u 0) p (volume.restrict (closedBall 0 ρ₀)) ≤
+      ENNReal.ofReal K * eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+        ((u ∘ Complex.neckExp ρ₀) q - u 0)) p cylinderEndMeasure := by
+    rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp
+      (hG.aestronglyMeasurable measurableSet_closedBall)
+      (aestronglyMeasurable_comp_neckExp hρ₀.le hG)]
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (aestronglyMeasurable_exp_smul_comp_neckExp
+      (aestronglyMeasurable_comp_neckExp hρ₀.le hG) _ _) ?_ p
+    rw [cylinderEndMeasure_def]
+    refine (ae_restrict_iff' (measurableSet_Ici.prod measurableSet_Icc)).2
+      (Filter.Eventually.of_forall fun q hq ↦ ?_)
+    have hq1 : 0 ≤ q.1 := hq.1
+    simp only [Function.comp_apply]
+    rw [norm_smul, norm_smul, Real.norm_of_nonneg (by positivity),
+      Real.norm_of_nonneg (Real.exp_pos _).le, mul_assoc]
+    gcongr
+    rw [show (1 - 2 / p.toReal) * q.1 = -2 * q.1 / p.toReal + q.1 by field_simp; ring]
+    linarith
+  have hsplit : eLpNorm u p (volume.restrict (closedBall 0 ρ₀)) ≤
+      eLpNorm (fun z ↦ u z - u 0) p (volume.restrict (closedBall 0 ρ₀)) +
+        eLpNorm (fun _ : ℂ ↦ u 0) p (volume.restrict (closedBall 0 ρ₀)) :=
+    calc eLpNorm u p (volume.restrict (closedBall 0 ρ₀))
+        = eLpNorm ((fun z ↦ u z - u 0) + fun _ ↦ u 0) p (volume.restrict (closedBall 0 ρ₀)) := by
+          congr 1
+          ext z
+          simp
+      _ ≤ _ := eLpNorm_add_le hp1
+  have hD := eLpNorm_fderiv_le_smul_fderiv_comp_neckExp hρ₀ hp1 hp hU hsub hu
+  have hρ₀' : 0 < ρ₀⁻¹ := inv_pos.2 hρ₀
+  calc _ ≤ ENNReal.ofReal K * eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+          ((u ∘ Complex.neckExp ρ₀) q - u 0)) p cylinderEndMeasure + ENNReal.ofReal K * ‖u 0‖ₑ +
+        ENNReal.ofReal (K / ρ₀) * (eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+            fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)) p cylinderEndMeasure +
+          eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+            fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)) p cylinderEndMeasure) :=
+        add_le_add (hsplit.trans (add_le_add hdiff hconst)) hD
+    _ ≤ ENNReal.ofReal (K * (1 + ρ₀⁻¹)) * eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+          ((u ∘ Complex.neckExp ρ₀) q - u 0)) p cylinderEndMeasure +
+        ENNReal.ofReal (K * (1 + ρ₀⁻¹)) * ‖u 0‖ₑ +
+        ENNReal.ofReal (K * (1 + ρ₀⁻¹)) * (eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+            fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)) p cylinderEndMeasure +
+          eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+            fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)) p cylinderEndMeasure) := by
+        gcongr
+        · exact le_mul_of_one_le_right hK (by linarith)
+        · exact le_mul_of_one_le_right hK (by linarith)
+        · rw [div_eq_mul_inv]
+          exact mul_le_mul_of_nonneg_left (by linarith) hK
+    _ = _ := by
+        simp only [anchoredEndENorm_def, weightedJetENorm_def]
+        ring
+
+end Anchored
 
 end SymplecticGeometry
