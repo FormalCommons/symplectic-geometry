@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.TriangulatedTransfer
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.FiberEquiv
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Pair
 
 /-!
@@ -32,12 +33,12 @@ the base cell is the simplex $\Delta^n$. This file proves:
 * on $\mathrm{cell}(i) \times \{0\}$, $K_\sigma$ is the zero section
   `SymplecticGeometry.circleBorel.lineBundleZeroSection` after $k_\sigma$
   (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_prodMk_zero`);
-* $K_\sigma$ sends $\mathrm{cell}(i) \times \mathbb C^*$ to the nonzero vectors, and
-  $\mathrm{cell}(i) \times \{0\}$ to the zero section
-  (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_mem_zeroSectionCompl_iff`), so it is a map
-  of pairs from $(\mathrm{cell}(i) \times \mathbb C, \mathrm{cell}(i) \times \mathbb C^*)$ to Tau
-  Ceti's Thom pair $(L_X, L_X \setminus 0)$
-  (`SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`).
+* $K_\sigma(p, z)$ is a zero vector exactly when $z = 0$
+  (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_snd_eq_zero_iff`,
+  `SymplecticGeometry.CircleMFSet.lineBundleModelMap_mem_zeroSectionCompl_iff`). So Tau Ceti's
+  `TauCeti.thomPairMapOfNeZero` makes $K_\sigma$ a map of pairs from
+  $(\mathrm{cell}(i) \times \mathbb C, \mathrm{cell}(i) \times \mathbb C^*)$ to the Thom pair
+  $(L_X, L_X \setminus 0)$.
 
 These are the properties of the model map of the proof of [Pardon2016, Lemma 8.7.10] on which the
 comparison of the cocycle `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle` with the
@@ -46,8 +47,6 @@ cap product by the Thom cocycle rests.
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.lineBundleModelMap`: the model map $K_\sigma$.
-* `SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`: $K_\sigma$ as a map of pairs into the
-  Thom pair of $L_X$.
 
 ## Main results
 
@@ -89,13 +88,8 @@ $[(\sigma(p, 0)_1, e_i(p, 0)_1), z]$ of the Borel line bundle `lineBundle P`
 (`lineBundleModelMap_apply`). -/
 def lineBundleModelMap : C(Y.base.cell i × ℂ, TotalSpace (ULift.{0} ℂ) (lineBundle P)) :=
   (lineBundleMk P).comp (ContinuousMap.prodMap
-    ⟨fun p ↦ ((EquivariantCellMap.map (X := (CirclePair.forget.obj P).fst) σ
-        ((p, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1,
-      (EquivariantCellMap.map (e.val i) ((p, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1),
-      ((continuous_fst.comp ((EquivariantCellMap.map σ).continuous.comp
-          (continuous_id.prodMk continuous_const))).prodMk
-        (continuous_fst.comp ((EquivariantCellMap.map (e.val i)).continuous.comp
-          (continuous_id.prodMk continuous_const))))⟩
+    (ContinuousMap.fst.comp ((σ.pair (e.val i)).map.comp
+      ((ContinuousMap.id _).prodMk (ContinuousMap.const _ (0 : AddCircle (1 : ℝ))))))
     ⟨ULift.up, continuous_uliftUp⟩)
 
 /-- The model map sends `(p, z)` to the class $[(\sigma(p, 0)_1, e_i(p, 0)_1), z]$. -/
@@ -105,10 +99,17 @@ theorem lineBundleModelMap_apply (x : Y.base.cell i × ℂ) :
           ((x.1, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1,
         (EquivariantCellMap.map (e.val i)
           ((x.1, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1), ULift.up x.2) :=
-  (rfl)
+  -- The first coordinate of the argument of `lineBundleMk P` is, by the definitions of
+  -- `ContinuousMap.comp`, `ContinuousMap.prodMk` and `ContinuousMap.fst`, the first coordinate of
+  -- `(σ.pair (e.val i)).map (x.1, 0)`, which `pair_map_apply` computes.
+  by
+  have h := congrArg Prod.fst (EquivariantCellMap.pair_map_apply σ (e.val i)
+    ((x.1, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total))
+  exact congrArg (lineBundleMk P) (Prod.ext h rfl)
 
 /-- The model map lies over the map $k_\sigma$ of `pairSectionOrbitFamilyHom` at the first
 coordinate. -/
+@[simp]
 theorem proj_lineBundleModelMap (x : Y.base.cell i × ℂ) :
     (lineBundleModelMap P e σ x).proj = (pairSectionOrbitFamilyHom _ e).app i σ x.1 := by
   rw [lineBundleModelMap_apply, proj_lineBundleMk]
@@ -123,6 +124,7 @@ theorem thomPairProj_comp_lineBundleModelMap :
   ContinuousMap.ext fun x ↦ (thomPairProj_apply _ _ _).trans (proj_lineBundleModelMap P e σ x)
 
 /-- The model map sends `(p, 0)` to the zero vector over $k_\sigma(p)$. -/
+@[simp]
 theorem lineBundleModelMap_mk_zero (p : Y.base.cell i) :
     lineBundleModelMap P e σ (p, 0) =
       zeroSection (ULift.{0} ℂ) (lineBundle P) ((pairSectionOrbitFamilyHom _ e).app i σ p) := by
@@ -140,26 +142,16 @@ theorem lineBundleModelMap_comp_prodMk_zero :
   ContinuousMap.ext fun p ↦ (lineBundleModelMap_mk_zero P e σ p).trans
     (lineBundleZeroSection_app_fst_apply _).symm
 
+/-- The model map sends `(p, z)` to a zero vector exactly when `z = 0`. -/
+@[simp]
+theorem lineBundleModelMap_snd_eq_zero_iff (x : Y.base.cell i × ℂ) :
+    (lineBundleModelMap P e σ x).snd = 0 ↔ x.2 = 0 := by
+  rw [lineBundleModelMap_apply, lineBundleMk_snd_eq_zero_iff, ULift.ext_iff, ULift.zero_down]
+
 /-- The model map sends `(p, z)` to a nonzero vector exactly when `z` is nonzero. -/
 theorem lineBundleModelMap_mem_zeroSectionCompl_iff (x : Y.base.cell i × ℂ) :
     lineBundleModelMap P e σ x ∈ zeroSectionCompl (ULift.{0} ℂ) (lineBundle P) ↔ x.2 ≠ 0 := by
-  rw [mem_zeroSectionCompl, lineBundleModelMap_apply, Ne, lineBundleMk_snd_eq_zero_iff,
-    ULift.ext_iff, ULift.zero_down]
-
-/-- **The model map as a map of pairs.** The model map $K_\sigma$ sends
-$\mathrm{cell}(i) \times \mathbb C^*$ to the nonzero vectors of `lineBundle P`, so it is a map of
-pairs from $(\mathrm{cell}(i) \times \mathbb C, \mathrm{cell}(i) \times \mathbb C^*)$ to Tau Ceti's
-Thom pair $(L_X, L_X \setminus 0)$. -/
-def lineBundleModelPairMap :
-    TopPair.ofSubset (X := TopCat.of (Y.base.cell i × ℂ)) {x | x.2 ≠ 0} ⟶
-      thomPair (ULift.{0} ℂ) (lineBundle P) :=
-  TopPair.ofSubsetMap (TopCat.ofHom (lineBundleModelMap P e σ))
-    fun x hx ↦ (lineBundleModelMap_mem_zeroSectionCompl_iff P e σ x).2 hx
-
-/-- On ambient spaces, `lineBundleModelPairMap` is the model map. -/
-theorem lineBundleModelPairMap_fst :
-    TopPair.Hom.fst (lineBundleModelPairMap P e σ) = TopCat.ofHom (lineBundleModelMap P e σ) :=
-  TopPair.ofSubsetMap_fst _ _
+  rw [mem_zeroSectionCompl, Ne, lineBundleModelMap_snd_eq_zero_iff]
 
 end CircleMFSet
 
