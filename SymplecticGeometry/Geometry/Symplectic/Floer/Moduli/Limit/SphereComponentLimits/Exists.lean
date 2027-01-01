@@ -288,8 +288,8 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
   choose L hLθ hL0 hL using hinfty
   -- The limits of the nodes toward the children lie in the closed unit disc, which misses `∞`.
   have hζinf (a b : Fin k) (h : p b = Option.some a) : ζ (a, b) ≠ ∞ :=
-    ne_infty_of_tendsto_of_eventually_mem_image Metric.isClosed_closedBall
-      (isCompact_closedBall (0 : ℂ) 1) (hζ (a, b)) (.of_forall fun ν ↦ by
+    ne_infty_of_tendsto_of_eventually_mem_image
+      (isCompact_closedBall (0 : ℂ) 1).closure (hζ (a, b)) (.of_forall fun ν ↦ by
         obtain ⟨z, hz, hzr⟩ := hGdisc (χ ν) a ⟨b, h⟩
         exact ⟨z, mem_closedBall_zero_iff.2 hz.le, hzr.symm⟩)
   have hχψ := (hχ.comp hψ).tendsto_atTop

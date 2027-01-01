@@ -320,8 +320,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- in the closed unit disc, which misses `∞`.
   have hall (k : κ) : k ∈ C.s ∪ C.t := by
     by_contra hk
-    exact ne_infty_of_tendsto_of_eventually_mem_image isClosed_closedBall
-      (isCompact_closedBall (0 : ℂ) 1)
+    exact ne_infty_of_tendsto_of_eventually_mem_image
+      (isCompact_closedBall (0 : ℂ) 1).closure
       ((C.isLevelsAndNecks.tendsto_infty k (Finset.notMem_union.1 hk).1
         (Finset.notMem_union.1 hk).2).comp C.hang.strictMono_φ.tendsto_atTop)
       (((C.strictMono_φ.comp C.hang.strictMono_φ).tendsto_atTop.eventually (hdisc k)).mono
