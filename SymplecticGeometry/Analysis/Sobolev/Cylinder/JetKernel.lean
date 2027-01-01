@@ -8,10 +8,9 @@ module
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Analysis.Sobolev.Strip.Jet
-import TauCeti.Analysis.Sobolev.Cylinder.Periodization
-import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnnihilatorRepresentative
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.Strip.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedWeakForm
@@ -27,9 +26,9 @@ an essentially bounded coefficient field on jets `(v, b, c)` (value, `∂ₛ`, `
 `B z = a z ∘ inl` of class `Cˡ`, `1 ≤ ℓ`. Its operator is `D = ∂ₛ + i ∂ₜ + B`. This file shows
 that if `x₁ ∈ W^{1,p₁}` and `x₂ ∈ W^{1,p₂}` of the cylinder, `1 < p₁, p₂ < ∞`, satisfy
 `D x₁ = D x₂`, then `x₁ - x₂` is represented by the jet of a `t`-periodic map `ζ₀` of class `Cˡ`
-that solves `D ζ₀ = 0` at every point. The difference lies in no single `Lᵖ` of the strip, only
-locally in `L^{min p₁ p₂}`. The case `x₂ = 0` says that an element `x ∈ W^{1,p}` with `D x = 0`
-is such a jet; for `p = 2` this is the space `H¹` of the cylinder. For `2 < p < ∞`, the
+that solves `D ζ₀ = 0` at every point. The difference need not lie in any single `Lᵖ` of the
+strip, only locally in `L^{min p₁ p₂}`. The case `x₂ = 0` says that an element `x ∈ W^{1,p}` with
+`D x = 0` is such a jet; for `p = 2` this is the space `H¹` of the cylinder. For `2 < p < ∞`, the
 regularity of the continuous representative of a kernel element is the case `g = 0` of
 `TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq` and
 `TauCeti.CylinderSobolev.apply_jet_continuousValue_eq_of_jetOperator_ae_eq`.
@@ -50,11 +49,14 @@ Let `ρ (s, t) = (-s, t)`. The reflected value `yⱼ = ξⱼ ∘ ρ` of `xⱼ = 
 `L^{pⱼ}` (`TauCeti.StripSobolev.memLp_fst_apply_neg_fst`), and its pairing with the reflected
 adjoint field applied to a test section `ζ` is that of `D xⱼ` with `ζ ∘ ρ`
 (`TauCeti.CylinderSobolev.integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply`).
-So `y₁ - y₂` annihilates the reflected adjoint field, whose principal part is again `b + i c`
-and whose zero-order part is of class `Cˡ`
-(`TauCeti.CylinderSobolev.contDiff_reflectedAdjointCoeff_comp_inl`). Extended with period one in
-`t` (`TauCeti.CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq`), `y₁ - y₂` is locally
-`L^{min p₁ p₂}` on the plane, so it has a periodic `Cˡ` representative `η₀`
+So `y₁ - y₂` annihilates the reflected adjoint field
+(`integral_re_inner_sub_reflectedAdjointCoeff_eq_zero_of_jetOperator_ae_eq`, in the namespace
+`TauCeti.CylinderSobolev`),
+whose principal part is again `b + i c` and whose zero-order part is of class `Cˡ`
+(`TauCeti.CylinderSobolev.contDiff_reflectedAdjointCoeff_comp_inl`). Each `yⱼ` has a
+representative of period one in `t` that is locally `L^{pⱼ}` on the plane
+(`TauCeti.CylinderSobolev.exists_stronglyMeasurable_periodic_memLpLoc_ae_eq`), so `y₁ - y₂` is
+locally `L^{min p₁ p₂}` on the plane, and it has a periodic `Cˡ` representative `η₀`
 (`exists_contDiff_periodic_ae_eq_of_periodic_of_forall_integral_inner_jet_eq_zero`, in the
 namespace `TauCeti.CylinderSobolev`),
 and `ζ₀ = η₀ ∘ ρ` represents `ξ₁ - ξ₂`, since `ρ` preserves the measure of the strip. The
@@ -62,7 +64,7 @@ difference of the weak derivatives of `ξ₁` and `ξ₂` is a weak derivative o
 `x₁ - x₂` agrees almost everywhere with the jet of `ζ₀`
 (`TauCeti.StripSobolev.ae_eq_jet_of_hasWeakFDerivOn`). Then `a z (jet ζ₀ z) = 0` almost
 everywhere on the strip, hence everywhere, by continuity and periodicity
-(`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`).
+(`TauCeti.CylinderSobolev.apply_jet_eq_of_apply_jet_ae_eq`).
 
 This is interior elliptic regularity for the Cauchy–Riemann operator with a term of order zero,
 as in Appendix B.4 of McDuff–Salamon; this file was not compared with the book.
@@ -106,47 +108,28 @@ theorem exists_contDiff_periodic_sub_ae_eq_jet_of_jetOperator_ae_eq
     ∃ ζ₀ : ℝ × ℝ → F, ContDiff ℝ ℓ ζ₀ ∧ (∀ s t, ζ₀ (s, t + 1) = ζ₀ (s, t)) ∧
       (fun z ↦ x₁ z - x₂ z) =ᵐ[stripMeasure] jet ζ₀ ∧ ∀ z, a z (jet ζ₀ z) = 0 := by
   have : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
-  -- The reflected values, and strongly measurable representatives of period one in `t`.
-  have hy₁ : MemLp (fun z : ℝ × ℝ ↦ (x₁ (-z.1, z.2)).1) (p₁.toNNReal : ℝ≥0∞) stripMeasure := by
-    simpa [ENNReal.coe_toNNReal hp₁t] using StripSobolev.memLp_fst_apply_neg_fst x₁
-  have hy₂ : MemLp (fun z : ℝ × ℝ ↦ (x₂ (-z.1, z.2)).1) (p₂.toNNReal : ℝ≥0∞) stripMeasure := by
-    simpa [ENNReal.coe_toNNReal hp₂t] using StripSobolev.memLp_fst_apply_neg_fst x₂
+  -- The reflected values have representatives of period one in `t`, locally `Lᵠ` for
+  -- `q = min p₁ p₂`.
   have hq₁ : 1 < p₁.toNNReal := by
     rwa [← ENNReal.coe_lt_coe, ENNReal.coe_toNNReal hp₁t, ENNReal.coe_one]
   have hq₂ : 1 < p₂.toNNReal := by
     rwa [← ENNReal.coe_lt_coe, ENNReal.coe_toNNReal hp₂t, ENNReal.coe_one]
-  obtain ⟨g₁, hg₁m, hg₁per, hg₁⟩ :=
-    CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq (hy₁.toLp _)
-  obtain ⟨g₂, hg₂m, hg₂per, hg₂⟩ :=
-    CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq (hy₂.toLp _)
-  replace hg₁ := hg₁.trans hy₁.coeFn_toLp
-  replace hg₂ := hg₂.trans hy₂.coeFn_toLp
-  -- Their difference is locally `Lᵠ` for `q = min p₁ p₂`.
+  obtain ⟨g₁, -, hg₁per, hg₁, hloc₁⟩ := exists_stronglyMeasurable_periodic_memLpLoc_ae_eq hq₁.le
+    (by simpa [ENNReal.coe_toNNReal hp₁t] using StripSobolev.memLp_fst_apply_neg_fst x₁)
+  obtain ⟨g₂, -, hg₂per, hg₂, hloc₂⟩ := exists_stronglyMeasurable_periodic_memLpLoc_ae_eq hq₂.le
+    (by simpa [ENNReal.coe_toNNReal hp₂t] using StripSobolev.memLp_fst_apply_neg_fst x₂)
   set q := min p₁.toNNReal p₂.toNNReal
-  have hloc₁ := (CylinderSobolev.memLpLoc_univ_of_periodic hg₁m hg₁per hq₁.le
-    (hy₁.ae_eq hg₁.symm)).mono_exponent (q := q) (by exact_mod_cast min_le_left _ _)
-  have hloc₂ := (CylinderSobolev.memLpLoc_univ_of_periodic hg₂m hg₂per hq₂.le
-    (hy₂.ae_eq hg₂.symm)).mono_exponent (q := q) (by exact_mod_cast min_le_right _ _)
+  replace hloc₁ := hloc₁.mono_exponent (q := q) (by exact_mod_cast min_le_left _ _)
+  replace hloc₂ := hloc₂.mono_exponent (q := q) (by exact_mod_cast min_le_right _ _)
   -- It annihilates the reflected adjoint field, since `x₁` and `x₂` have the same image.
   have hann (ξ : ℝ × ℝ → F) (hξ : ξ ∈ testSection F) :
       ∫ z, (inner ℂ ((g₁ - g₂) z) (reflectedAdjointCoeff a z (jet ξ z))).re
         ∂stripMeasure = 0 := by
-    have e : ∫ z, (inner ℂ ((g₁ - g₂) z) (reflectedAdjointCoeff a z (jet ξ z))).re
-        ∂stripMeasure =
-        ∫ z, (inner ℂ (x₁ (-z.1, z.2)).1 (reflectedAdjointCoeff a z (jet ξ z))).re
-          ∂stripMeasure -
-        ∫ z, (inner ℂ (x₂ (-z.1, z.2)).1 (reflectedAdjointCoeff a z (jet ξ z))).re
-          ∂stripMeasure := by
-      rw [← integral_sub (integrable_re_inner_reflectedAdjointCoeff ha haL x₁ hξ)
-        (integrable_re_inner_reflectedAdjointCoeff ha haL x₂ hξ)]
-      refine integral_congr_ae ?_
-      filter_upwards [hg₁, hg₂] with z h₁ h₂
-      simp [h₁, h₂, inner_sub_left]
-    rw [e, integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply ha haL hx₁ hξ,
-      integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply ha haL hx₂ hξ, sub_eq_zero]
-    refine integral_congr_ae ?_
-    filter_upwards [coeFn_jetOperator haL x₁, coeFn_jetOperator haL x₂, hD] with z h₁ h₂ h
-    rw [← h₁, ← h₂, h]
+    refine (integral_congr_ae ?_).trans
+      (integral_re_inner_sub_reflectedAdjointCoeff_eq_zero_of_jetOperator_ae_eq ha haL hx₁ hx₂ hD
+        hξ)
+    filter_upwards [hg₁, hg₂] with z h₁ h₂
+    rw [Pi.sub_apply, h₁, h₂]
   obtain ⟨η₀, hη₀, hη₀per, hgη₀⟩ :=
     exists_contDiff_periodic_ae_eq_of_periodic_of_forall_integral_inner_jet_eq_zero
       (reflectedAdjointCoeff_add_one hper) (reflectedAdjointCoeff_apply_zero a)
@@ -171,15 +154,13 @@ theorem exists_contDiff_periodic_sub_ae_eq_jet_of_jetOperator_ae_eq
   have hjet : (fun z ↦ x₁ z - x₂ z) =ᵐ[stripMeasure] jet ζ₀ :=
     StripSobolev.ae_eq_jet_of_hasWeakFDerivOn (hw.congr_ae_deriv (ae_of_all _ fun z ↦ by
       ext <;> simp)) hζ₀1.contDiffOn hxζ₀
-  refine ⟨ζ₀, hζ₀, hζ₀per, hjet, fun z ↦ ?_⟩
   -- The equation holds almost everywhere on the strip, hence everywhere.
-  have hac : Continuous a := continuous_of_continuous_comp_inl_I_smul ha hB.continuous
-  refine congrFun (eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet ζ₀ z))
-    (hac.clm_apply (continuous_jet hζ₀1)) (fun s t ↦ ?_) ?_) z
-  · simp only [hper, jet_add_one_of_periodic hζ₀per]
-  · filter_upwards [hjet, coeFn_jetOperator haL x₁, coeFn_jetOperator haL x₂, hD]
-      with z hz h₁ h₂ h
-    rw [Pi.zero_apply, ← hz, map_sub, ← h₁, ← h₂, h, sub_self]
+  refine ⟨ζ₀, hζ₀, hζ₀per, hjet, apply_jet_eq_of_apply_jet_ae_eq
+    (continuous_of_continuous_comp_inl_I_smul ha hB.continuous) hper continuous_const
+    (fun _ _ ↦ rfl) hζ₀1 hζ₀per ?_⟩
+  filter_upwards [hjet, coeFn_jetOperator haL x₁, coeFn_jetOperator haL x₂, hD]
+    with z hz h₁ h₂ h
+  rw [← hz, map_sub, ← h₁, ← h₂, h, sub_self]
 
 /-- **Kernel elements of `∂ₛ + i ∂ₜ + B` in `W^{1,p}` are of class `Cˡ` and periodic.** Let `a`
 be an essentially bounded coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of period

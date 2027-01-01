@@ -40,6 +40,10 @@ integrable for every `x ∈ Lᵖ`. When `D x = 0`, `y` is a weak annihilator of 
   for `x ∈ W^{1,p}`, the integral of that pairing is that of `Re ⟪a (x), ζ ∘ ρ⟫`.
 * `TauCeti.CylinderSobolev.integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero`:
   the reflected value of a kernel element in `W^{1,p}` annihilates the reflected adjoint field.
+* `integral_re_inner_sub_reflectedAdjointCoeff_eq_zero_of_jetOperator_ae_eq`, in the namespace
+  `TauCeti.CylinderSobolev`:
+  the difference of the reflected values of `x₁ ∈ W^{1,p₁}` and `x₂ ∈ W^{1,p₂}` with the same image
+  annihilates the reflected adjoint field.
 
 ## Proof
 
@@ -231,6 +235,33 @@ theorem integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero
   filter_upwards [coeFn_jetOperator haL x, Lp.coeFn_zero F p stripMeasure] with z h₁ h₂
   rw [← h₁, hDx, h₂]
   simp
+
+/-- **The difference of the reflected values of two `W^{1,p}` elements with the same image
+annihilates the reflected adjoint field.** Let `a` be an essentially bounded coefficient field on
+jets `(v, b, c)` of maps `ℝ × ℝ → F`, with principal part `a z (0, b, c) = b + i c`, and let
+`x₁ ∈ W^{1,p₁}` and `x₂ ∈ W^{1,p₂}` of the cylinder have images
+`TauCeti.jetOperator p₁ stripMeasure a x₁` and `TauCeti.jetOperator p₂ stripMeasure a x₂` that
+agree almost everywhere on the strip. Then the difference of the reflected values,
+`y (s, t) = (x₁ (-s, t)).1 - (x₂ (-s, t)).1`, satisfies `∫ Re ⟪y, a† (jet ζ)⟫ = 0` over the strip
+for every test section `ζ` of the cylinder, where
+`a† = TauCeti.CylinderSobolev.reflectedAdjointCoeff a`. -/
+theorem integral_re_inner_sub_reflectedAdjointCoeff_eq_zero_of_jetOperator_ae_eq
+    {a : ℝ × ℝ → F × F × F →L[ℝ] F} (ha : ∀ z b c, a z (0, b, c) = b + I • c)
+    (haL : MemLp a ⊤ stripMeasure) {p₁ p₂ : ℝ≥0∞} [Fact (1 ≤ p₁)] [Fact (1 ≤ p₂)]
+    {x₁ : Lp (F × F × F) p₁ stripMeasure} (hx₁ : x₁ ∈ CylinderSobolev.W1p F p₁)
+    {x₂ : Lp (F × F × F) p₂ stripMeasure} (hx₂ : x₂ ∈ CylinderSobolev.W1p F p₂)
+    (hD : (jetOperator p₁ stripMeasure a x₁ : ℝ × ℝ → F) =ᵐ[stripMeasure]
+      jetOperator p₂ stripMeasure a x₂) {ζ : ℝ × ℝ → F} (hζ : ζ ∈ testSection F) :
+    ∫ z, (inner ℂ ((x₁ (-z.1, z.2)).1 - (x₂ (-z.1, z.2)).1)
+      (reflectedAdjointCoeff a z (jet ζ z))).re ∂stripMeasure = 0 := by
+  simp only [inner_sub_left, Complex.sub_re]
+  rw [integral_sub (integrable_re_inner_reflectedAdjointCoeff ha haL x₁ hζ)
+      (integrable_re_inner_reflectedAdjointCoeff ha haL x₂ hζ),
+    integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply ha haL hx₁ hζ,
+    integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply ha haL hx₂ hζ, sub_eq_zero]
+  refine integral_congr_ae ?_
+  filter_upwards [coeFn_jetOperator haL x₁, coeFn_jetOperator haL x₂, hD] with z h₁ h₂ h
+  rw [← h₁, ← h₂, h]
 
 end TauCeti.CylinderSobolev
 

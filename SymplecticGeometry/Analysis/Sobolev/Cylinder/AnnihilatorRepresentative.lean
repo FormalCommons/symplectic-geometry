@@ -23,6 +23,9 @@ shows that weak annihilators of `D` on the cylinder are as regular as `B`.
 
 ## Main results
 
+* `TauCeti.CylinderSobolev.exists_stronglyMeasurable_periodic_memLpLoc_ae_eq`: a section in `Lᵠ`
+  of the strip, `q ≥ 1`, agrees almost everywhere on the strip with a strongly measurable map of
+  period one in `t` that is locally `Lᵠ` on the plane.
 * `exists_contDiff_periodic_ae_eq_of_periodic_of_forall_integral_inner_jet_eq_zero`, in the
   namespace `TauCeti.CylinderSobolev`:
   a section `g` of period one in `t`, locally `Lᵠ` on the plane, `q > 1`, that annihilates `D ξ`
@@ -66,6 +69,19 @@ open scoped NNReal InnerProductSpace
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
 namespace TauCeti.CylinderSobolev
+
+/-- **Periodic, locally `Lᵠ` representatives of sections in `Lᵠ` of the strip.** A section
+`η ∈ Lᵠ` of the strip, `1 ≤ q`, agrees almost everywhere on the strip with a strongly measurable
+map `g` of period one in `t` that is locally `Lᵠ` on the plane. -/
+theorem exists_stronglyMeasurable_periodic_memLpLoc_ae_eq {W : Type*} [NormedAddCommGroup W]
+    {q : ℝ≥0} (hq : 1 ≤ q) {η : ℝ × ℝ → W} (hη : MemLp η q stripMeasure) :
+    ∃ g : ℝ × ℝ → W, StronglyMeasurable g ∧ (∀ s t, g (s, t + 1) = g (s, t)) ∧
+      g =ᵐ[stripMeasure] η ∧ MemLpLoc q univ g := by
+  obtain ⟨g, hgm, hgper, hgη⟩ :=
+    CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq (hη.toLp η)
+  have hgη' : g =ᵐ[stripMeasure] η := hgη.trans hη.coeFn_toLp
+  exact ⟨g, hgm, hgper, hgη',
+    CylinderSobolev.memLpLoc_univ_of_periodic hgm hgper hq (hη.ae_eq hgη'.symm)⟩
 
 /-- **Periodic, locally `Lᵠ` annihilators of `∂ₛ + i ∂ₜ + B` are smooth.** Let `a` be a
 coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of period one in `t`, with principal
@@ -119,14 +135,11 @@ theorem exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero
     (h : ∀ ξ ∈ testSection F, ∫ z, (inner ℂ (η z) (a z (jet ξ z))).re ∂stripMeasure = 0) :
     ∃ η₀ : ℝ × ℝ → F, ContDiff ℝ ℓ η₀ ∧ (∀ s t, η₀ (s, t + 1) = η₀ (s, t)) ∧
       η =ᵐ[stripMeasure] η₀ := by
-  -- A strongly measurable representative `g` of `η` of period one in `t`, locally `Lᵠ`.
-  obtain ⟨g, hgm, hgper, hgη⟩ :=
-    CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq (hη.toLp η)
-  have hgη' : g =ᵐ[stripMeasure] η := hgη.trans hη.coeFn_toLp
+  -- A representative `g` of `η` of period one in `t`, locally `Lᵠ`.
+  obtain ⟨g, -, hgper, hgη', hgloc⟩ := exists_stronglyMeasurable_periodic_memLpLoc_ae_eq hq.le hη
   obtain ⟨η₀, hη₀, hη₀per, hgη₀⟩ :=
     exists_contDiff_periodic_ae_eq_of_periodic_of_forall_integral_inner_jet_eq_zero hper ha hB hq
-      hgper (CylinderSobolev.memLpLoc_univ_of_periodic hgm hgper hq.le (hη.ae_eq hgη'.symm))
-      fun ξ hξ ↦ (integral_congr_ae (hgη'.mono fun z hz ↦ by rw [hz])).trans (h ξ hξ)
+      hgper hgloc fun ξ hξ ↦ (integral_congr_ae (hgη'.mono fun z hz ↦ by rw [hz])).trans (h ξ hξ)
   refine ⟨η₀, hη₀, hη₀per, hgη'.symm.trans ?_⟩
   rw [StripSobolev.stripMeasure_eq_restrict_univ_prod_Ico]
   exact ae_restrict_of_ae hgη₀
