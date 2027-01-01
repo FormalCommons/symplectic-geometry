@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Br
 public import TauCeti.Analysis.SpecialFunctions.Exp.Negative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Coordinates
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -234,20 +233,17 @@ theorem eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tends
   obtain ⟨-, -, -, -, -, -, hev⟩ :=
     tendsto_brokenTrajectoryLevelPoint_negGradientFlow_and_transitTime g hf hisol hdense hw₀ hr₀
       hr.mem_criticalPoints honce ha hb hw hwR
-  have hpq : p ≠ q := (Flow.mem_brokenTrajectorySpace.1 hw₀).1
-  have hb' : b ∈ Icc (f q) (f p) := ⟨hb.1.le, (hb.2.trans (ha.1.trans ha.2)).le⟩
   have hS :=
     h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace
       hf₃ hp hr hq op or oq hk hisol hdense hw₀ hr₀ honce ha hb hw hwR hεu hεv
   filter_upwards [hS, hev, hwR] with n hSn hevn hwn
   obtain ⟨hyn, hpos⟩ := hSn
-  obtain ⟨-, hT, hflow⟩ := hevn
+  obtain ⟨-, hT, -⟩ := hevn
   refine ⟨hyn, ?_, fun b' hb'o ↦ hchain _ _ (hpos b' hb'o)⟩
   -- The time to the level `b` from `yₙ` is the transit time.
-  rw [levelCrossingTime_negGradientFlow_eq g hf hpq hyn (by
-      rw [hflow]
-      exact apply_brokenTrajectoryLevelPoint_negGradientFlow g hf
-        (trajectoryRecords_negGradientFlow_subset_brokenTrajectorySpace g hf hpq hwn) hb')]
+  rw [levelCrossingTime_brokenTrajectoryLevelPoint_negGradientFlow_eq_toReal_transitTime g hf
+    hdense hwn ⟨hb.1.trans (hb.2.trans ha.1), ha.2⟩ ⟨hb.1, hb.2.trans (ha.1.trans ha.2)⟩
+    (hb.2.trans ha.1)]
   lift (negGradientFlow g hf).brokenTrajectoryTransitTime f p q
     ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a b to ℝ≥0 using hT with t
   rw [ENNReal.expNeg_coe, Real.coe_toNNReal _ (Real.exp_pos _).le, ENNReal.coe_toReal]

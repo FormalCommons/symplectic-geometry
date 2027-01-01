@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End.Coordinate
 import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Charts
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
+import SymplecticGeometry.Topology.Bases
 
 /-!
 # The ends of the one-dimensional spaces of broken trajectories
@@ -40,6 +40,9 @@ as hypotheses:
 * `IsMorseSmaleGradient.exists_homeomorph_isOpen_brokenTrajectorySpace`: a point without a break
   has a neighbourhood homeomorphic to an open subset of `ℝ`.
 
+Together they make the space first countable
+(`IsMorseSmaleGradient.firstCountableTopology_brokenTrajectorySpace`).
+
 That theorem also asks for a compact Hausdorff space: the space of broken trajectories is compact
 by `SymplecticGeometry.compactSpace_brokenTrajectorySpace_negGradientFlow`, and Hausdorff as a
 subspace of the functions into `M`.
@@ -53,10 +56,12 @@ near `w₀` the other points are unbroken, `κ` is continuous there, and the sig
 the space near each of them as a function increasing along the orientation of the level slice,
 read through `π`, does. The proof passes from the statement along sequences of
 `IsMorseSmaleGradient.eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto`
-(`Orientation/Broken/End/Coordinate.lean`) to neighbourhoods, which are countably generated at
-`w₀` by its half-open chart, and identifies `κ` with the time to the level `b` from `π w` at the
-unbroken points. It follows the private `exists_tendsto_atBot_and_eventually_mul_lt_iff` and the
-`hnear` step of the private `exists_coordinate_of_mem_morseBrokenTrajectorySet` of Tau Ceti's
+(`Orientation/Broken/End/Coordinate.lean`) to neighbourhoods, which are countably generated as
+the space is first countable, and identifies `κ` with the time to the level `b` from `π w` at
+the unbroken points, by
+`levelCrossingTime_brokenTrajectoryLevelPoint_negGradientFlow_eq_toReal_transitTime`. It follows
+the private `exists_tendsto_atBot_and_eventually_mul_lt_iff` and the `hnear` step of the
+private `exists_coordinate_of_mem_morseBrokenTrajectorySet` of Tau Ceti's
 `TauCeti/Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`, with the transit time in place
 of the logarithm of a leaving coordinate and the space of broken trajectories in place of the
 closure of the pairs of points on two levels.
@@ -153,6 +158,29 @@ theorem IsMorseSmaleGradient.exists_homeomorph_isOpen_brokenTrajectorySpace
     hMS.exists_openPartialHomeomorph_halfLine_brokenTrajectorySpace hmorse hg hf hk hdense hlv γ
   exact e.exists_homeomorph_isOpen_of_val_zero_pos he
     (lt_of_le_of_ne (e γ).property (Ne.symm (mt hiff.1 hbr)))
+
+/-- **A one-dimensional space of broken trajectories is first countable.** Under the hypotheses of
+`IsMorseSmaleGradient.exists_homeomorph_Ico_brokenTrajectorySpace`, the space of broken
+trajectories from `x` to `y` is first countable: each of its points has a neighbourhood
+homeomorphic to a half-open interval `[0, ε)` or to an open subset of `ℝ`. -/
+theorem IsMorseSmaleGradient.firstCountableTopology_brokenTrajectorySpace
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f x = manifoldMorseIndex 𝓘(ℝ, E) f y + 2)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i) :
+    FirstCountableTopology ((negGradientFlow g hf).brokenTrajectorySpace f lv x y) := by
+  refine FirstCountableTopology.of_forall_exists_mem_nhds fun γ ↦ ?_
+  by_cases hbr : (negGradientBrokenTrajectoryBreaks g hf lv x y
+      (γ : lv ⁻¹' Ioo (f y) (f x) → M)).Nonempty
+  · obtain ⟨N, hN, ε, hε, e, -⟩ :=
+      hMS.exists_homeomorph_Ico_brokenTrajectorySpace hmorse hg hf hk hdense hlv γ hbr
+    exact ⟨N, hN, e.symm.isInducing.firstCountableTopology⟩
+  · obtain ⟨N, hN, V, -, ⟨e⟩⟩ :=
+      hMS.exists_homeomorph_isOpen_brokenTrajectorySpace hmorse hg hf hk hdense hlv γ hbr
+    exact ⟨N, hN, e.symm.isInducing.firstCountableTopology⟩
 
 /-- **Near a once-broken trajectory, the transit time orders the unbroken trajectories as the
 orientation does.** Let the negative gradient of a Morse function `f` of class `C³` for `g` be
@@ -263,7 +291,6 @@ theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_trans
       ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a b with hT
   have hisol : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ z in 𝓝 s,
       z ∈ criticalPoints 𝓘(ℝ, E) f → z = s := fun s _ ↦ hmorse.eventually_eq_of_mem_criticalPoints s
-  have hpq : p ≠ q := (Flow.mem_brokenTrajectorySpace.1 w₀.property).1
   have hpr : r ≠ p := fun h ↦ (ha.1.trans ha.2).ne (by rw [h])
   have hrq : r ≠ q := fun h ↦ (hb.1.trans hb.2).ne' (by rw [h])
   have ha' : a ∈ Ioo (f q) (f p) := ⟨hb.1.trans (hb.2.trans ha.1), ha.2⟩
@@ -290,12 +317,9 @@ theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_trans
       w.property ha').2 hw
   -- At an unbroken point, the transit time is the time from `π w` to the level `b`.
   have hTt (w : (negGradientFlow g hf).brokenTrajectorySpace f c p q) (hw : w ∈ U) :
-      (T w).toReal = Flow.levelCrossingTime (negGradientFlow g hf) f b (π w) := by
-    refine (levelCrossingTime_negGradientFlow_eq g hf hpq (hπS w hw).1 ?_).symm
-    rw [← brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime g hf hdense w.property
-      (Ioo_subset_Icc_self ha') hba.le (hTtop w hw)]
-    exact apply_brokenTrajectoryLevelPoint_negGradientFlow g hf w.property
-      (Ioo_subset_Icc_self hb')
+      (T w).toReal = Flow.levelCrossingTime (negGradientFlow g hf) f b (π w) :=
+    (levelCrossingTime_brokenTrajectoryLevelPoint_negGradientFlow_eq_toReal_transitTime g hf
+      hdense hw ha' hb' hba).symm
   -- Near `w₀`, the other points of `Y` are unbroken.
   have hnear : ∀ᶠ w in 𝓝[≠] w₀, w ∈ U := by
     have h₀ := h.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two hmorse hg hf
@@ -306,12 +330,7 @@ theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_trans
       eventually_map.1 h₀
     filter_upwards [nhdsWithin_le_nhds h₁, self_mem_nhdsWithin] with w hw hne
     exact hw (Subtype.coe_ne_coe.2 hne)
-  -- The half-open chart at `w₀` makes its neighbourhoods countably generated.
-  have hcount : (𝓝 w₀).IsCountablyGenerated := by
-    obtain ⟨N, hN, δ, hδ, e, he⟩ :=
-      h.exists_homeomorph_Ico_brokenTrajectorySpace hmorse hg hf hk hdense hc w₀ hbr
-    rw [← nhdsWithin_eq_nhds.2 hN, ← he, ← map_nhds_subtypeVal, ← e.map_nhds_eq, Filter.map_map]
-    infer_instance
+  have := h.firstCountableTopology_brokenTrajectorySpace hmorse hg hf hk hdense hc
   simp only [← mem_compl_singleton_iff]
   rw [← eventually_nhdsWithin_iff, eventually_iff_seq_eventually]
   intro u hu
