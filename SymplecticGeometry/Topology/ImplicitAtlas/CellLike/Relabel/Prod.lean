@@ -74,17 +74,12 @@ product `σ₁.prod σ₂` along `f₁.sumMap f₂ : A₁' ⊕ A₂' ↪ A₁ �
 the relabellings of `σ₁` along `f₁` and of `σ₂` along `f₂`, by the isomorphism of atlases
 `TauCeti.ImplicitAtlas.Core.relabelProdIso` and the identity of `S₁ × S₂`. -/
 noncomputable def relabelProdIso :
-    ((σ₁.prod σ₂).relabel (f₁.sumMap f₂) h).Iso ((σ₁.relabel f₁ hf₁).prod (σ₂.relabel f₂ hf₂))
-    where
+    ((σ₁.prod σ₂).relabel (f₁.sumMap f₂) h).Iso
+      ((σ₁.relabel f₁ hf₁).prod (σ₂.relabel f₂ hf₂)) :=
   -- The hypotheses `hf₁`, `hf₂` and `h` are stated for the atlases with boundary, and are those of
   -- `TauCeti.ImplicitAtlas.Core.relabelProdIso` by `TauCeti.ImplicitAtlasWithBoundary.toCore_prod`.
-  toIso := ImplicitAtlas.Core.relabelProdIso f₁ f₂ hf₁ hf₂ h
-  orderIso := OrderIso.refl _
-  dim_orderIso s := by rw [OrderIso.refl_apply]
-  preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
-  stratum_thickeningHomeomorph I x := by
-    rw [stratum_prod, stratum_relabel, stratum_relabel, OrderIso.refl_apply, stratum_relabel,
-      stratum_prod]
+  .ofToIso (ImplicitAtlas.Core.relabelProdIso f₁ f₂ hf₁ hf₂ h) fun I x => by
+    rw [stratum_prod, stratum_relabel, stratum_relabel, stratum_relabel, stratum_prod]
     -- The isomorphism is stated between the cores of the atlases with boundary, which are those
     -- of `TauCeti.ImplicitAtlas.Core.relabelProdIso` only by unfolding
     -- `TauCeti.ImplicitAtlasWithBoundary.prod`, so `rw` cannot match its lemma.
@@ -101,38 +96,53 @@ noncomputable def relabelProdIso :
 theorem relabelProdIso_toIso_thickeningHomeomorph (I : Finset (A₁' ⊕ A₂')) :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.thickeningHomeomorph I =
       (Homeomorph.cast T₁ (Finset.toLeft_map_sumMap I f₁ f₂)).prodCongr
-        (Homeomorph.cast T₂ (Finset.toRight_map_sumMap I f₁ f₂)) :=
-  ImplicitAtlas.Core.relabelProdIso_thickeningHomeomorph f₁ f₂ hf₁ hf₂ h I
+        (Homeomorph.cast T₂ (Finset.toRight_map_sumMap I f₁ f₂)) := by
+  rw [relabelProdIso]
+  -- As in `relabelProdIso`, the isomorphism of cores in `Iso.ofToIso` has the type of
+  -- `TauCeti.ImplicitAtlas.Core.relabelProdIso` only up to unfolding
+  -- `TauCeti.ImplicitAtlasWithBoundary.prod`, so `rw` cannot match `Iso.ofToIso_toIso`; the same
+  -- holds in the lemmas below.
+  erw [Iso.ofToIso_toIso]
+  exact ImplicitAtlas.Core.relabelProdIso_thickeningHomeomorph f₁ f₂ hf₁ hf₂ h I
 
 /-- The groups of `relabelProdIso` are identified by the identity at a left index. -/
 @[simp]
 theorem relabelProdIso_toIso_groupEquiv_inl (a : A₁') :
-    (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv (.inl a) = MulEquiv.refl _ :=
-  ImplicitAtlas.Core.relabelProdIso_groupEquiv_inl f₁ f₂ hf₁ hf₂ h a
+    (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv (.inl a) = MulEquiv.refl _ := by
+  rw [relabelProdIso]
+  erw [Iso.ofToIso_toIso]
+  exact ImplicitAtlas.Core.relabelProdIso_groupEquiv_inl f₁ f₂ hf₁ hf₂ h a
 
 /-- The groups of `relabelProdIso` are identified by the identity at a right index. -/
 @[simp]
 theorem relabelProdIso_toIso_groupEquiv_inr (b : A₂') :
-    (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv (.inr b) = MulEquiv.refl _ :=
-  ImplicitAtlas.Core.relabelProdIso_groupEquiv_inr f₁ f₂ hf₁ hf₂ h b
+    (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv (.inr b) = MulEquiv.refl _ := by
+  rw [relabelProdIso]
+  erw [Iso.ofToIso_toIso]
+  exact ImplicitAtlas.Core.relabelProdIso_groupEquiv_inr f₁ f₂ hf₁ hf₂ h b
 
 /-- The obstruction spaces of `relabelProdIso` are identified by the identity at a left index. -/
 @[simp]
 theorem relabelProdIso_toIso_obstructionEquiv_inl (a : A₁') :
-    (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.obstructionEquiv (.inl a) = LinearEquiv.refl ℝ _ :=
-  ImplicitAtlas.Core.relabelProdIso_obstructionEquiv_inl f₁ f₂ hf₁ hf₂ h a
+    (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.obstructionEquiv (.inl a) =
+      LinearEquiv.refl ℝ _ := by
+  rw [relabelProdIso]
+  erw [Iso.ofToIso_toIso]
+  exact ImplicitAtlas.Core.relabelProdIso_obstructionEquiv_inl f₁ f₂ hf₁ hf₂ h a
 
 /-- The obstruction spaces of `relabelProdIso` are identified by the identity at a right index. -/
 @[simp]
 theorem relabelProdIso_toIso_obstructionEquiv_inr (b : A₂') :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.obstructionEquiv (.inr b) =
-      LinearEquiv.refl ℝ _ :=
-  ImplicitAtlas.Core.relabelProdIso_obstructionEquiv_inr f₁ f₂ hf₁ hf₂ h b
+      LinearEquiv.refl ℝ _ := by
+  rw [relabelProdIso]
+  erw [Iso.ofToIso_toIso]
+  exact ImplicitAtlas.Core.relabelProdIso_obstructionEquiv_inr f₁ f₂ hf₁ hf₂ h b
 
 /-- The order isomorphism of `relabelProdIso` is the identity of `S₁ × S₂`. -/
 @[simp]
 theorem relabelProdIso_orderIso :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).orderIso = OrderIso.refl (S₁ × S₂) :=
-  (rfl)
+  Iso.ofToIso_orderIso ..
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
