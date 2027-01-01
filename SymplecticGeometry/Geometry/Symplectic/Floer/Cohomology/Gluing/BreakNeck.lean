@@ -44,7 +44,8 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
 * `BreakChart.neckMap_of_le_neg_one` and `BreakChart.neckMap_of_one_le`: for `s ≤ -1` with
   `a₁ < s + R` the neck map is the cylinder `j.castSucc` at `(s + R, t)`, and for `1 ≤ s` with
   `s - R < a₂` it is the cylinder `j.succ` at `(s - R, t)`.
-* `BreakChart.neckMap_add_one`: the neck map has period one in `t`.
+* `BreakChart.neckMap_add_one`, `BreakChart.periodic_neckMap`, `BreakChart.neckMap_add_int`: the
+  neck map has period one in `t`, so integer shifts of `t` do not change it.
 * `BreakChart.eventually_norm_preglue_lt`: for `R` large, on the neck `a₁ - R < s < a₂ + R` the
   preglued map in the chart stays in the ball of radius `ρ`, where the charts are defined, so
   that the neck map is in the image of the chart (`BreakChart.eventually_neckMap_mem_image`) and
@@ -160,6 +161,14 @@ theorem neckMap_add_one (R s t : ℝ) : b.neckMap R (s, t + 1) = b.neckMap R (s,
       b.isLoopChartAtTop.periodic_snd b.isLoopChartAtBot.periodic_snd s t
   rw [neckMap_def, neckMap_def, hp]
   exact b.isLoopChartAtTop.periodic t _
+
+/-- **The neck map is periodic in `t`**, with period one, at every height `s`. -/
+theorem periodic_neckMap (R s : ℝ) : Function.Periodic (fun t ↦ b.neckMap R (s, t)) 1 :=
+  b.neckMap_add_one R s
+
+/-- **The neck map is invariant under integer shifts of `t`.** -/
+theorem neckMap_add_int (R s t : ℝ) (n : ℤ) : b.neckMap R (s, t + n) = b.neckMap R (s, t) := by
+  simpa using (b.periodic_neckMap R s).int_mul n t
 
 /-- **The preglued map stays in the ball of the charts.** For `R` large, at every point `(s, t)`
 of the neck `a₁ - R < s < a₂ + R` the preglued map of the break in the charts has norm less than

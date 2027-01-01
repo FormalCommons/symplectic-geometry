@@ -146,8 +146,37 @@ theorem absolutePartialVirtualSliceComplexHomologyZeroIso_hom_app_π [T2Space X]
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
     (congrArg (_ ≫ ·) (Functor.Initial.limIso_hom_app_π _ _ (SingleObj.star _))))).trans ?_)
   refine (congrArg (_ ≫ ·) (limMap_π _ _)).trans ?_
-  exact (Category.assoc _ _ _).symm.trans
-    (congrArg (· ≫ _) (𝒜.absolutePartialVirtualSliceComplexHomologyIso_hom_app_π k hΓ hIJ hJB 0 K))
+  exact 𝒜.absolutePartialVirtualSliceComplexHomologyIso_hom_app_π_assoc k hΓ hIJ hJB 0 K _
+
+/-- `absolutePartialVirtualSliceComplexHomologyZeroIso_hom_app_π` followed by a further map.
+
+It is stated by hand: `@[reassoc]` cannot put the composite in this form, since `simp` does not
+rewrite with `Category.assoc` in a composite that typechecks only after unfolding
+`absolutePartialSliceInvariantHomology_obj`. -/
+theorem absolutePartialVirtualSliceComplexHomologyZeroIso_hom_app_π_assoc [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ)
+    {Z : ModuleCat.{w} k} (h : _ ⟶ Z) :
+    (𝒜.absolutePartialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
+        limit.π ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K)
+          (SingleObj.star _) ≫ h =
+      HomologicalComplex.homologyMap
+          (CochainComplex.mappingCone.map
+            ((𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).app K)
+            (((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K).app
+              (SingleObj.star _))
+            (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+              (ModuleCat.{w} k)).map (limit.π _ (SingleObj.star _)))
+            (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+              (ModuleCat.{w} k)).map (limit.π _ (SingleObj.star _)))
+            (𝒜.boundaryPartialSliceComplexInclusion_app_comp_extendFunctor_map_π k hIJ hJB K))
+          0 ≫
+        ((𝒜.deformationSliceRelativeConeHomologyActionIso k hIJ hJB ha hn).hom.app K).app
+          (SingleObj.star _) ≫ h :=
+  (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ h)
+    (𝒜.absolutePartialVirtualSliceComplexHomologyZeroIso_hom_app_π k hΓ hIJ hJB ha hn K)).trans
+      (Category.assoc _ _ _))
 
 end TauCeti.ImplicitAtlasWithBoundary
 

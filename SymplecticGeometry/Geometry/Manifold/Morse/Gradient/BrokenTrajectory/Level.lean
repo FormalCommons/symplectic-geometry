@@ -135,6 +135,9 @@ a broken trajectory use.
   `SymplecticGeometry.tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow`: for a broken
   trajectory through no critical point with its value in `[b, a]`, the transit time is finite and
   its real value is continuous there.
+* `levelCrossingTime_brokenTrajectoryLevelPoint_negGradientFlow_eq_toReal_transitTime`
+  (in the namespace `SymplecticGeometry`): for an unbroken trajectory and levels `b < a`, the
+  time from its point on the level `a` to the level `b` is its real transit time.
 * `SymplecticGeometry.brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords`:
   the transit time of an unbroken trajectory between two levels in `Ioo (f y) (f x)` is finite.
 * `SymplecticGeometry.tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow_atTop`: near a
@@ -650,6 +653,25 @@ theorem brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryReco
   rw [hwq] at hm
   exact hxy (Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq
     ((forall_negGradientFlow_eq_self_iff g hf).2 hq) hm)
+
+/-- **The real transit time of an unbroken trajectory of the negative gradient flow is the time
+to the lower level.** Let `w` record a trajectory of the negative gradient flow from `x` to `y` on
+levels `c` dense between `f y` and `f x`. For levels `b < a` in `Ioo (f y) (f x)`, the time that
+the orbit of the point of `w` on the level `a` takes to reach the level `b` is the real transit
+time of `w` from `a` to `b`. -/
+theorem levelCrossingTime_brokenTrajectoryLevelPoint_negGradientFlow_eq_toReal_transitTime
+    {a : ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+    (hw : w ∈ (negGradientFlow g hf).trajectoryRecords f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c))
+    (ha : a ∈ Ioo (f y) (f x)) (hb : b ∈ Ioo (f y) (f x)) (hba : b < a) :
+    Flow.levelCrossingTime (negGradientFlow g hf) f b
+        ((negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a) =
+      ((negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b).toReal :=
+  Flow.levelCrossingTime_brokenTrajectoryLevelPoint_eq_toReal_brokenTrajectoryTransitTime
+    (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) hw ha hb hba
 
 /-- **Between two levels where a broken trajectory of the negative gradient flow passes through
 no critical point, the transit time of nearby broken trajectories tends to its own as a real
