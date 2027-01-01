@@ -157,4 +157,104 @@ theorem lintegral_image_neckExp (ρ₀ : ℝ) {s : Set (ℝ × ℝ)} (hs : Measu
   refine setLIntegral_congr_fun (hs.preimage e.measurable) fun w _ ↦ ?_
   rw [hdet, he]
 
+/-- On the half-plane `s ≥ 0`, the neck coordinates stay in the closed disc of radius `ρ₀ ≥ 0`. -/
+theorem neckExp_mem_closedBall {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) {q : ℝ × ℝ} (hq : 0 ≤ q.1) :
+    neckExp ρ₀ q ∈ closedBall 0 ρ₀ := by
+  rw [mem_closedBall_zero_iff, norm_neckExp, abs_of_nonneg hρ₀]
+  exact mul_le_of_le_one_right hρ₀ (exp_le_one_iff.2 (neg_nonpos.2 hq))
+
+/-- The chain rule along the neck coordinates: the derivative of `u ∘ neckExp ρ₀` at `q` on `v`
+is the derivative of `u` at `z = neckExp ρ₀ q` on `-z (v₁ + 2π i v₂)`. -/
+theorem fderiv_comp_neckExp_apply {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {u : ℂ → F} {ρ₀ : ℝ} {q : ℝ × ℝ} (hu : DifferentiableAt ℝ u (neckExp ρ₀ q)) (v : ℝ × ℝ) :
+    fderiv ℝ (u ∘ neckExp ρ₀) q v =
+      fderiv ℝ u (neckExp ρ₀ q) (-neckExp ρ₀ q * (v.1 + 2 * π * v.2 * I)) := by
+  rw [(hu.hasFDerivAt.comp q (hasFDerivAt_neckExp ρ₀ q)).fderiv]
+  rw [ContinuousLinearMap.comp_apply]
+  congr 1
+  simp
+  ring
+
 end Complex
+
+namespace ContinuousLinearMap
+
+/-- A real-linear map on `ℂ` is controlled by its values on any `w ≠ 0` and on `w i`:
+`‖L‖ ‖w‖ ≤ ‖L w‖ + ‖L (w i)‖`. -/
+theorem opNorm_mul_norm_le_norm_apply_add_norm_apply_mul_I {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] (L : ℂ →L[ℝ] F) {w : ℂ} (hw : w ≠ 0) :
+    ‖L‖ * ‖w‖ ≤ ‖L w‖ + ‖L (w * Complex.I)‖ := by
+  have hw' : 0 < ‖w‖ := norm_pos_iff.2 hw
+  rw [← le_div_iff₀ hw']
+  refine L.opNorm_le_bound (by positivity) fun v ↦ ?_
+  set c := v / w
+  have hv : v = c.re • w + c.im • (w * Complex.I) := by
+    have h : v = w * c := by rw [mul_div_cancel₀ _ hw]
+    conv_lhs => rw [h]
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;> ring
+  calc ‖L v‖ = ‖c.re • L w + c.im • L (w * Complex.I)‖ := by
+        rw [hv, map_add, map_smul, map_smul]
+    _ ≤ |c.re| * ‖L w‖ + |c.im| * ‖L (w * Complex.I)‖ := by
+        refine (norm_add_le _ _).trans ?_
+        rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+    _ ≤ ‖c‖ * ‖L w‖ + ‖c‖ * ‖L (w * Complex.I)‖ := by
+        gcongr
+        exacts [Complex.abs_re_le_norm c, Complex.abs_im_le_norm c]
+    _ = (‖L w‖ + ‖L (w * Complex.I)‖) / ‖w‖ * ‖v‖ := by
+        rw [norm_div]
+        field_simp
+
+end ContinuousLinearMap
+
+namespace SymplecticGeometry
+
+/-- **The disc and the end.** For `ρ₀ > 0`, the integral of `g` over the closed disc of radius
+`ρ₀` about `0` is the integral of `g ∘ neckExp ρ₀` over the end `[0, ∞) × [0, 1]`, against the
+Jacobian `2π ρ₀² e^{-2s}`. -/
+theorem lintegral_closedBall_eq_cylinderEndMeasure {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (g : ℂ → ℝ≥0∞) :
+    ∫⁻ z in closedBall 0 ρ₀, g z =
+      ∫⁻ q, ENNReal.ofReal (2 * π * ρ₀ ^ 2 * Real.exp (-2 * q.1)) * g (Complex.neckExp ρ₀ q)
+        ∂cylinderEndMeasure := by
+  have h₁ : (closedBall 0 ρ₀ \ {0} : Set ℂ) =ᵐ[volume] closedBall 0 ρ₀ :=
+    sdiff_null_ae_eq_self (measure_singleton 0)
+  have h₂ : (Ici (0 : ℝ) ×ˢ Ico (0 : ℝ) 1) =ᵐ[volume] Ici 0 ×ˢ Icc 0 1 := by
+    have h := Measure.set_prod_ae_eq (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))
+      (Filter.EventuallyEqSet.rfl (s := Ici (0 : ℝ))) (Ico_ae_eq_Icc (a := (0 : ℝ)) (b := 1))
+    rwa [← Measure.volume_eq_prod] at h
+  rw [← setLIntegral_congr h₁, ← Complex.neckExp_image_Ici_prod_Ico hρ₀,
+    Complex.lintegral_image_neckExp ρ₀ (measurableSet_Ici.prod measurableSet_Ico)
+      ((Complex.injOn_neckExp hρ₀.ne').mono (prod_mono (subset_univ _) subset_rfl)),
+    cylinderEndMeasure_def, setLIntegral_congr h₂]
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ₀ : ℝ} {p : ℝ≥0∞}
+
+/-- **The `Lʳ` norm on the disc, on the end.** For `ρ₀ > 0` and `0 < r < ∞`, the `Lʳ` norm of `G`
+on the closed disc of radius `ρ₀` about `0` is the `Lʳ` norm of `G ∘ neckExp ρ₀` on the end,
+weighted by `(2π ρ₀²)^{1/r} e^{-2s/r}`. -/
+theorem eLpNorm_closedBall_eq_cylinderEndMeasure (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0) (hp : p ≠ ∞)
+    {G : ℂ → F} (hG : AEStronglyMeasurable G (volume.restrict (closedBall 0 ρ₀)))
+    (hG' : AEStronglyMeasurable (G ∘ Complex.neckExp ρ₀) cylinderEndMeasure) :
+    eLpNorm G p (volume.restrict (closedBall 0 ρ₀)) =
+      eLpNorm (fun q ↦ ((2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal)) •
+        G (Complex.neckExp ρ₀ q)) p cylinderEndMeasure := by
+  have hw : AEStronglyMeasurable (fun q : ℝ × ℝ ↦
+      (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal)) cylinderEndMeasure :=
+    (by fun_prop : Continuous fun q : ℝ × ℝ ↦
+      (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal)).aestronglyMeasurable
+  have hwG : AEStronglyMeasurable (fun q ↦ ((2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ *
+      Real.exp (-2 * q.1 / p.toReal)) • G (Complex.neckExp ρ₀ q)) cylinderEndMeasure :=
+    hw.smul hG'
+  have hpr : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hG,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hwG,
+    lintegral_closedBall_eq_cylinderEndMeasure hρ₀]
+  congr 1
+  refine lintegral_congr fun q ↦ ?_
+  have hA : 0 ≤ 2 * π * ρ₀ ^ 2 := by positivity
+  rw [eNorm_smul, ENNReal.mul_rpow_of_nonneg _ _ hpr.le, Real.eNorm_eq_ofReal (by positivity),
+    ENNReal.ofReal_rpow_of_nonneg (by positivity) hpr.le, Real.mul_rpow (by positivity)
+    (by positivity), Real.rpow_inv_rpow hA hpr.ne', ← Real.exp_mul]
+  congr 3
+  field_simp
+
+end SymplecticGeometry
