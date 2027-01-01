@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
