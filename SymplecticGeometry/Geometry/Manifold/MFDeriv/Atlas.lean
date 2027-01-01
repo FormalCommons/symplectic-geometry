@@ -73,12 +73,11 @@ theorem MDifferentiableAt.differentiableAt_extChartAt_comp {𝕜 : Type*}
   mdifferentiableAt_iff_differentiableAt.1
     ((mdifferentiableAt_extChartAt (by rwa [← extChartAt_source I])).comp z hf)
 
-/-- On a manifold whose model has no boundary, a function differentiable on `Ω` is
-differentiable, read in the extended chart at `p`, on the part of the chart target that the
-inverse chart sends into `Ω`. -/
+/-- A function differentiable on `Ω` is differentiable, read in the extended chart at `p`, on the
+part of the chart target that the inverse chart sends into `Ω`. -/
 theorem MDifferentiableOn.differentiableOn_comp_extChartAt_symm {𝕜 : Type*}
     [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [I.Boundaryless] {M : Type*}
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {M : Type*}
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : M → F} {Ω : Set M}
     (hf : MDifferentiableOn I 𝓘(𝕜, F) f Ω) (p : M) :
