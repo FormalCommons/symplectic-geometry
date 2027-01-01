@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross.Boundary
 public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.IsoUnit
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCrossHomology
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
@@ -20,11 +19,10 @@ import TauCeti.Algebra.Ring.NegOnePow
 # The cross product with the orientation line on `𝓗⁰` of relative cones
 
 Let `k` be a commutative ring, `F` a finite-dimensional real normed space of dimension `b`, with
-integral orientation line `o_F`, `L = k ⊗ o_F`, and `z : M → F × M` the zero section
-(`TopCat.zeroSectionProd`). Let `N` be any subset of a space `M`, `p : ℕ`, and `Z` a monotone
-support map from the compact sets of a space `W` to the subsets of `M`. This file builds the
-cross product with the orientation line of `F` on the cohomology in degree `0` of the relative
-cone K-presheaves along `Z`, a morphism of K-presheaves of `k`-modules on `W`
+integral orientation line `o_F`, and `L = k ⊗ o_F`. Let `N` be any subset of a space `M`, `p : ℕ`,
+and `Z` a monotone support map from the compact sets of a space `W` to the subsets of `M`. This
+file builds the cross product with the orientation line of `F` on the cohomology in degree `0` of
+the relative cone K-presheaves along `Z`, a morphism of K-presheaves of `k`-modules on `W`
 
 `K ↦ H⁰(Cone(N ⊆ M; Z)_p K) ⟶ K ↦ Hom_k(L, H⁰(Cone(univ ×ˢ N ⊆ F × M; {0} ×ˢ Z)_(b+p) K))`
 
@@ -46,15 +44,6 @@ term the morphism is exactly `orientationLineCrossKPresheafHomOf`
 the connecting morphisms is
 `SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`.
 
-For `Z = Compacts.coeOrderHom`, reading the target along the zero section
-(`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`) gives
-`SymplecticGeometry.relativeConeOrientationLineCross`, a morphism of K-presheaves on `M`
-
-`K ↦ H⁰(Cone(N ⊆ M)_p (K))  ⟶  K ↦ Hom_k(L, H⁰(Cone(univ ×ˢ N ⊆ F × M)_(b+p) (z K)))`.
-
-Its squares with the relative term, whose other side is `orientationLineCrossKPresheafHom`, and
-with the connecting morphisms are deduced from those along `Z`.
-
 Nothing here uses a manifold structure.
 
 ## Main definitions
@@ -63,26 +52,14 @@ Nothing here uses a manifold structure.
   of the generator of the orientation line.
 * `SymplecticGeometry.relativeConeOrientationLineCrossOf`: the cross product with the orientation
   line on `𝓗⁰` of relative cones along a support map `Z`.
-* `SymplecticGeometry.relativeConeOrientationLineCross`: the case of `Compacts.coeOrderHom`, with
-  its target read along the zero section.
 
 ## Main results
 
 * `SymplecticGeometry.relativeConeOrientationLineCrossOf_app`,
-  `SymplecticGeometry.relativeConeOrientationLineCrossOf_app_apply`: the components and values of
-  the version along a support map.
+  `SymplecticGeometry.relativeConeOrientationLineCrossOf_app_apply`: its components and values.
 * `SymplecticGeometry.mappingConeInr_comp_relativeConeOrientationLineCrossOf` and
   `SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`: its
   squares with the relative term and, up to the sign `(-1)^b`, with the connecting morphisms.
-* `SymplecticGeometry.mappingConeInr_comp_relativeConeOrientationLineCross`: its square with the
-  relative term, whose other side is `SymplecticGeometry.orientationLineCrossKPresheafHom`.
-* `SymplecticGeometry.relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app`: for
-  `p = q + 1`, its square at each compact set with the connecting morphisms
-  `SymplecticGeometry.relativeConeHomologyZeroδ` of the two cones, up to the sign `(-1)^b`; the
-  other side is the cross product with the orientation line on local homology along
-  `K ↦ N ∩ K` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`).
-* `SymplecticGeometry.isIso_relativeConeOrientationLineCross_app_singleton_of_notMem`: on a `T₁`
-  space, its component at a point outside `N` is an isomorphism.
 
 ## References
 
@@ -107,7 +84,6 @@ universe w
 namespace SymplecticGeometry
 
 open TauCeti
-open TopCat (zeroSectionProd)
 
 variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F]
@@ -166,30 +142,6 @@ lemma unitNatIsoOfIsoUnit_baseChangeOrientationModuleIsoUnit_hom_app_apply (Y : 
   -- `exact`: `leftUnitor_hom_apply` is stated for `𝟙_ (ModuleCat k) ⊗ Y`, and the element here lies
   -- in `ModuleCat.of k k ⊗ Y`, which is that tensor product only by unfolding `𝟙_`.
   exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
-
-
-/-- `𝓗⁰` of relative cones of `N' ⊆ X'` along equal support maps `Z₁ = Z₂`, read through local
-homology, agree through the identification of the cones and, on local homology, the restriction
-from `Z₁ K` to `Z₂ K`; stated after any morphism `g` out of the second. -/
-private lemma extendHomologyIso_inv_comp_homologyMap_inr_comp_eqToHom {X' : Type w}
-    [TopologicalSpace X'] (N' : Set X') {W : TopCat.{w}} {Z₁ Z₂ : Compacts W →o Set X'}
-    (hZ : Z₁ = Z₂) (q : ℤ) (n : ℕ) (hi : q - n = 0) (K : (Compacts W)ᵒᵖ)
-    {Y : ModuleCat.{w} k}
-    (g : ((relativeConeKPresheafOf (ModuleCat.of k k) N' Z₂ q).obj K).homology 0 ⟶ Y) :
-    ((localChainComplex (ModuleCat.of k k) (Z₁ K.unop)).extendHomologyIso
-        (ComplexShape.embeddingUpIntLE q) hi).inv ≫
-      homologyMap ((NatTrans.mappingConeInr
-        (relativeConeInclusion (ModuleCat.of k k) N' Z₁ q)).app K) 0 ≫
-      homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) N' · q) hZ)).app
-        K) 0 ≫ g =
-    localHomologyRestriction (ModuleCat.of k k) (congrArg (· K.unop) hZ).symm.subset n ≫
-      ((localChainComplex (ModuleCat.of k k) (Z₂ K.unop)).extendHomologyIso
-        (ComplexShape.embeddingUpIntLE q) hi).inv ≫
-      homologyMap ((NatTrans.mappingConeInr
-        (relativeConeInclusion (ModuleCat.of k k) N' Z₂ q)).app K) 0 ≫ g := by
-  subst hZ
-  rw [eqToHom_refl, NatTrans.id_app, homologyMap_id, localHomologyRestriction_refl]
-  exact (congrArg (_ ≫ _ ≫ ·) (Category.id_comp g)).trans (Category.id_comp _).symm
 
 /-- The cross product with `SymplecticGeometry.orientationCycle` on the relative term, on
 `H⁰` read as local homology: `(-1)^(b p)` times the cross product with the class of the generator,
@@ -496,258 +448,5 @@ theorem relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app (
       (relativeConeSupportOf N Z) q K)
 
 end SupportMap
-
-/-- **The cross product with the orientation line of `F` on `𝓗⁰` of relative cones.** For a
-subset `N` of a space `M` and `p : ℕ`, the morphism of K-presheaves of `k`-modules on `M` from
-`K ↦ H⁰` of the relative cone of `N ⊆ M` in degree `p` to `K ↦ Hom_k(L, H⁰)` of the relative cone
-of `univ ×ˢ N ⊆ F × M` in degree `dim F + p` at `z(K)`, with `L = k ⊗ o_F`. It is
-`SymplecticGeometry.relativeConeOrientationLineCrossOf` along `Compacts.coeOrderHom`, whose target,
-the relative cone along `K ↦ {0} ×ˢ K`, is read as the pullback along `z`
-(`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`). It sends `u` to
-`l ↦ c(l) • (-1)^(dim F · p) • H⁰(e × -)(u)`, for the relative cycle
-`e = SymplecticGeometry.orientationCycle` of the generator `g` selected by the identity chart and
-the coordinate `c` of `L` along `1 ⊗ g`, followed by the identification of the targets
-(`SymplecticGeometry.relativeConeOrientationLineCross_def` and
-`SymplecticGeometry.relativeConeOrientationLineCrossOf_app_apply`). -/
-def relativeConeOrientationLineCross :
-    relativeConeKPresheafOf (ModuleCat.of k k) N (Compacts.coeOrderHom (TopCat.of M)) p ⋙
-        homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0 ⟶
-      ((TopCat.KPresheaf.pullback (zeroSectionProd F M)).obj
-          (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-            (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p)) ⋙
-        homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0) ⋙
-        𝕆ᵥ[k] F :=
-  relativeConeOrientationLineCrossOf k F N p (Compacts.coeOrderHom (TopCat.of M)) ≫
-    Functor.whiskerRight (Functor.whiskerRight
-        (eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd (ModuleCat.of k k) F
-          (finrank ℝ F + p) (univ ×ˢ N)).symm)
-        (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0))
-      𝕆ᵥ[k] F
-
-/-- `SymplecticGeometry.relativeConeOrientationLineCross` is
-`SymplecticGeometry.relativeConeOrientationLineCrossOf` along `Compacts.coeOrderHom`, followed by
-the identification of its target with the pullback along the zero section. -/
-lemma relativeConeOrientationLineCross_def :
-    relativeConeOrientationLineCross k F N p =
-      relativeConeOrientationLineCrossOf k F N p (Compacts.coeOrderHom (TopCat.of M)) ≫
-        Functor.whiskerRight (Functor.whiskerRight
-            (eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd (ModuleCat.of k k) F
-              (finrank ℝ F + p) (univ ×ˢ N)).symm)
-            (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0))
-          𝕆ᵥ[k] F :=
-  (rfl)
-
-omit [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
-/-- On the relative term, read through local homology, the identification of the cone of
-`univ ×ˢ N ⊆ F × M` along `K ↦ {0} ×ˢ K` at `K` with the pullback along `z` of its cone along
-`Compacts.coeOrderHom` is the restriction of local homology from `{0} ×ˢ K` to `z(K)`. -/
-private lemma localChainKPresheafHomologyIsoOf_inv_app_comp_inr_comp_eqToHom_zeroSectionProd
-    (q : ℤ) (n : ℕ) (hi : q - n = 0) (K : (Compacts (TopCat.of M))ᵒᵖ) :
-    (localChainKPresheafHomologyIsoOf (ModuleCat.of k k)
-        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) q n hi).inv.app K ≫
-      homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) (univ ×ˢ N)
-        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) q)).app K) 0 ≫
-      homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
-        (ModuleCat.of k k) F q (univ ×ˢ N)).symm).app K) 0 =
-    localHomologyRestriction (ModuleCat.of k k)
-        (TopCat.image_zeroSectionProd F (K.unop : Set M)).subset n ≫
-      (localChainKPresheafHomologyIso (ModuleCat.of k k) (F × M) q n hi).inv.app
-        (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop)) ≫
-      homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) (univ ×ˢ N)
-        (Compacts.coeOrderHom (TopCat.of (F × M))) q)).app
-        (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop)))
-        0 := by
-  have hP : eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd (ModuleCat.of k k) F q
-      (univ ×ˢ N)).symm =
-      eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N) · q)
-        (coeOrderHom_comp_map_zeroSectionProd F).symm) ≫
-      eqToHom (pullback_obj_relativeConeKPresheafOf (R := ModuleCat.of k k) (N := univ ×ˢ N)
-        (p := q) (Compacts.coeOrderHom (TopCat.of (F × M))) (zeroSectionProd F M)).symm := by
-    rw [eqToHom_trans]
-  have hT2 := congrArg (homologyMap · 0) (NatTrans.congr_app
-    (mappingConeInr_comp_eqToHom_pullback_obj_relativeConeKPresheafOf (R := ModuleCat.of k k)
-      (N := univ ×ˢ N) (p := q) (Compacts.coeOrderHom (TopCat.of (F × M)))
-      (zeroSectionProd F M)) K)
-  have hT1 := extendHomologyIso_inv_comp_homologyMap_inr_comp_eqToHom k (univ ×ˢ N)
-    (coeOrderHom_comp_map_zeroSectionProd F).symm q n hi K
-    (homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf (R := ModuleCat.of k k)
-      (N := univ ×ˢ N) (p := q) (Compacts.coeOrderHom (TopCat.of (F × M)))
-      (zeroSectionProd F M)).symm).app K) 0)
-  simp only [NatTrans.comp_app, homologyMap_comp, TopCat.KPresheaf.pullback_map_app] at hT2
-  rw [hP, NatTrans.comp_app, homologyMap_comp, localChainKPresheafHomologyIsoOf_inv_app,
-    localChainKPresheafHomologyIso_inv_app]
-  -- `exact`: both isomorphisms of local homology are now `extendHomologyIso` of the relative
-  -- chains on sets that agree only by unfolding: `Compacts.map z _ K.unop` and `z '' K.unop`.
-  exact hT1.trans (congrArg (fun x ↦ _ ≫ _ ≫ x) hT2)
-
-/-- **The square with the relative term.** The cross product with the orientation line on `𝓗⁰`
-of relative cones, after the map `H⁰(inr)` from `K ↦ H_p(M, M ∖ K; k)` into `𝓗⁰` of the relative
-cone of `N ⊆ M`, is the cross product with the orientation line on local homology
-`SymplecticGeometry.orientationLineCrossKPresheafHom`, followed by `Hom_k(L, -)` of the pullback
-along the zero section of `H⁰(inr)` for `univ ×ˢ N ⊆ F × M`. Both `H⁰` of relative chains are read
-as local homology through Tau Ceti's `TauCeti.localChainKPresheafHomologyIso`. -/
-theorem mappingConeInr_comp_relativeConeOrientationLineCross :
-    Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) N
-        (Compacts.coeOrderHom (TopCat.of M)) p))
-        (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0) ≫
-      relativeConeOrientationLineCross k F N p =
-    (localChainKPresheafHomologyIso (ModuleCat.of k k) M p p (sub_self _)).hom ≫
-      orientationLineCrossKPresheafHom k F M p ≫
-      Functor.whiskerRight ((TopCat.KPresheaf.pullback (zeroSectionProd F M)).map
-        ((localChainKPresheafHomologyIso (ModuleCat.of k k) (F × M) (finrank ℝ F + p)
-            (finrank ℝ F + p) (by push_cast; ring)).inv ≫
-          Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k)
-            (univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p)))
-            (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)))
-        𝕆ᵥ[k] F := by
-  ext K : 2
-  -- On local homology, `orientationLineCrossKPresheafHom` is `orientationLineCrossKPresheafHomOf`
-  -- along `Compacts.coeOrderHom` followed by the restriction from `{0} ×ˢ K` to `z(K)`.
-  have hr := (orientationLineCrossKPresheafHom_app_eq_comp k F M p K).symm
-  -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
-  -- combined by a general identity in `ModuleCat k`, applied by `exact`
-  have G : ∀ {H : ModuleCat.{w} k ⥤ ModuleCat.{w} k} {X₀ X₁ A B C D : ModuleCat.{w} k}
-      {o o' : X₀ ⟶ X₁} {h : X₁ ⟶ H.obj A} {h' : X₁ ⟶ H.obj C} {x : A ⟶ B} {e : B ⟶ D}
-      {r : A ⟶ C} {y : C ⟶ D}, o = o' → x ≫ e = r ≫ y → h ≫ H.map r = h' →
-      (o ≫ h ≫ H.map x) ≫ H.map e = o' ≫ h' ≫ H.map y := by
-    intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h₀ h₁ h₂
-    rw [h₀, Category.assoc, Category.assoc, ← Functor.map_comp, h₁, Functor.map_comp,
-      reassoc_of% h₂]
-  have hOf := (NatTrans.comp_app _ _ K).symm.trans (NatTrans.congr_app
-    (mappingConeInr_comp_relativeConeOrientationLineCrossOf k F N p
-      (Compacts.coeOrderHom (TopCat.of M))) K)
-  rw [relativeConeOrientationLineCross_def]
-  refine (NatTrans.comp_app _ _ K).trans ((congrArg (_ ≫ ·) (NatTrans.comp_app _ _ K)).trans
-    (((reassoc_of% hOf) _).trans ?_))
-  simp only [NatTrans.comp_app, Functor.whiskerRight_app, TopCat.KPresheaf.pullback_map_app,
-    homologyFunctor_map]
-  -- the two identifications of `H⁰` of relative chains of `M` with local homology agree
-  exact G ((localChainKPresheafHomologyIsoOf_hom_app _ _ _ _ _ K).trans
-    (localChainKPresheafHomologyIso_hom_app _ _ _ _ _ K).symm) ((Category.assoc _ _ _).trans
-    (localChainKPresheafHomologyIsoOf_inv_app_comp_inr_comp_eqToHom_zeroSectionProd k F N _ _ _ K))
-    hr
-
-omit [FiniteDimensional ℝ F] in
-/-- The identification of the pullback along `z` of the cone of `univ ×ˢ N ⊆ F × M` at `K` with
-that cone at `z(K)`, followed by the connecting morphism of that cone at `z(K)`, is the connecting
-morphism of the cone along `K ↦ {0} ×ˢ K` at `K`, followed by the identification of the local
-homology groups of the two supports. -/
-private lemma homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd (q : ℕ)
-    (K : (Compacts (TopCat.of M))ᵒᵖ) :
-    homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
-        (ModuleCat.of k k) F ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (univ ×ˢ N)).symm).app K) 0 ≫
-      (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
-        (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)).app
-        (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop)) =
-    (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
-        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) (finrank ℝ F + q)).app K ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) · (finrank ℝ F + q))
-        (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (F := F) N K.unop).symm) := by
-  have hE : homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
-        (ModuleCat.of k k) F ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (univ ×ˢ N)).symm).app K)
-        0 =
-      homologyMap (eqToHom (relativeConeKPresheafOf_obj_eq_of_eq (ModuleCat.of k k)
-        ((finrank ℝ F + q : ℕ) + 1 : ℤ)
-        (Z' := prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M)))
-        (K := op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))
-        (K' := K) (DFunLike.congr_fun (coeOrderHom_comp_map_zeroSectionProd F) K.unop))) 0 := by
-    rw [eqToHom_app]
-    -- `rfl`: both sides are `homologyMap` of a transport between the same two complexes, written
-    -- once as the pullback of the cone at `K` in degree `b + (q + 1)` and once as the cone at
-    -- `z(K)` in degree `(b + q) + 1`, which agree by unfolding
-    rfl
-  exact ((reassoc_of% hE) _).trans
-    (homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app (ModuleCat.of k k)
-      (N := univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)
-      (Z' := prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M)))
-      (K := op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))
-      (K' := K) (DFunLike.congr_fun (coeOrderHom_comp_map_zeroSectionProd F) K.unop))
-
-/-- **The square of the cross product with the orientation line with the connecting morphisms of
-relative cones**, at a compact set `K`, for `p = q + 1` and `b = dim F`. The cross product with
-the orientation line on `𝓗⁰` of relative cones, followed by `Hom_k(L, -)` of the connecting
-morphism of the cone of `univ ×ˢ N ⊆ F × M` at `z(K)` in degree `(b + q) + 1`, is `(-1)^b` times
-the connecting morphism of the cone of `N ⊆ M`, followed by the cross product with the orientation
-line on local homology along `K ↦ N ∩ K` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`)
-and `Hom_k(L, -)` of the map that `F × N → univ ×ˢ N` induces on local homology. As in
-`SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`, the
-degrees `b + (q + 1)` and `(b + q) + 1` agree by unfolding, so no transport is needed. -/
-theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q : ℕ)
-    (K : (Compacts (TopCat.of M))ᵒᵖ) :
-    (relativeConeOrientationLineCross k F N (q + 1)).app K ≫
-        (𝕆ᵥ[k] F).map
-          ((relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
-            (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)).app
-            (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
-              K.unop))) =
-      ((-1 : ℤ) ^ finrank ℝ F) •
-        ((relativeConeHomologyZeroδ (ModuleCat.of k k) N
-            (Compacts.coeOrderHom (TopCat.of M)) q).app K ≫
-          (orientationLineCrossKPresheafHomOf k F N q
-            (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))).app K ≫
-          (𝕆ᵥ[k] F).map
-            (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
-              (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
-                K.unop)
-              (finrank ℝ F + q))) := by
-  -- the identification of the pullback along `z` and the connecting morphism at `z(K)` are those
-  -- of the cone along `K ↦ {0} ×ˢ K`, followed by the identification of local homology groups
-  have hz := congrArg (𝕆ᵥ[k] F).map
-    (homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd k F N q K)
-  have hOf := relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app k F N
-    (Compacts.coeOrderHom (TopCat.of M)) q K
-  -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
-  -- combined by a general identity in `ModuleCat k`, applied by `exact`
-  have G : ∀ {H : ModuleCat.{w} k ⥤ ModuleCat.{w} k} {X₀ X₂ Y₁ Y₂ Y₄ : ModuleCat.{w} k}
-      {o : X₀ ⟶ H.obj Y₁} {a : H.obj Y₁ ⟶ X₂} {x : X₂ ⟶ H.obj Y₄} {y : Y₁ ⟶ Y₂} {e : Y₂ ⟶ Y₄}
-      {r : X₀ ⟶ H.obj Y₂}, a ≫ x = H.map (y ≫ e) → o ≫ H.map y = r → o ≫ a ≫ x = r ≫ H.map e := by
-    intro _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
-    rw [h₁, Functor.map_comp, reassoc_of% h₂]
-  rw [relativeConeOrientationLineCross_def, NatTrans.comp_app, Category.assoc]
-  refine (G hz hOf).trans ?_
-  -- a term rather than `rw`: the source of the map on local homology is written as a value of a
-  -- functor on one side and as a local homology group on the other
-  exact (Preadditive.zsmul_comp _ _ _).trans (congrArg (_ • ·) ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
-      (((ihom _).map_comp _ _).symm.trans (congrArg (ihom _).map
-        (localHomologyMap_comp_eqToHom (ModuleCat.of k k) _
-          (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (F := F) N K.unop).symm _))))))))
-
-/-- **Off `N`, the cross product with the orientation line on `𝓗⁰` of relative cones is an
-isomorphism at points.** For a subset `N` of a `T₁` space `M`, `p : ℕ` and a point `x ∉ N`, the
-component of `SymplecticGeometry.relativeConeOrientationLineCross` at `{x}` is an isomorphism. -/
-theorem isIso_relativeConeOrientationLineCross_app_singleton_of_notMem [T1Space M] {x : M}
-    (hx : x ∉ N) : IsIso ((relativeConeOrientationLineCross k F N p).app (op {x})) := by
-  -- At `{x}` and at `z({x}) = {(0, x)}` the first terms of both relative cones vanish, so
-  -- `H⁰(inr)` is an isomorphism on both sides; the square
-  -- `mappingConeInr_comp_relativeConeOrientationLineCross` then reduces the claim to
-  -- `isIso_orientationLineCrossKPresheafHom_app_singleton`.
-  have hM := isIso_inr_relativeConeInclusion_app_of_disjoint (ModuleCat.of k k) p
-    (N := N) (Z := Compacts.coeOrderHom (TopCat.of M)) (L := {x})
-    (by rw [Compacts.coeOrderHom_singleton]; exact disjoint_singleton_right.2 hx)
-  have hFM := isIso_inr_relativeConeInclusion_app_of_disjoint (ModuleCat.of k k) (finrank ℝ F + p)
-    (N := univ ×ˢ N) (Z := Compacts.coeOrderHom (TopCat.of (F × M)))
-    (L := Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous {x})
-    (by
-      rw [Compacts.map_singleton, Compacts.coeOrderHom_singleton]
-      exact disjoint_singleton_right.2 fun h ↦ hx (mem_prod.1 h).2)
-  have := isIso_orientationLineCrossKPresheafHom_app_singleton k F M p x
-  have h := NatTrans.congr_app (mappingConeInr_comp_relativeConeOrientationLineCross k F N p)
-    (op {x})
-  rw [NatTrans.comp_app] at h
-  -- `hM` and `hFM` are passed with `@`: after `NatTrans.mappingConeInr_app` the goals still write
-  -- the middle object as `(NatTrans.mappingConeFunctor _).obj (op _)`, while `hM` and `hFM` write
-  -- it as `mappingCone ((relativeConeInclusion _ _ _ _).app (op _))`. The two agree only by
-  -- unfolding (Tau Ceti's `rfl` lemma `NatTrans.mappingConeFunctor_obj`), which instance search
-  -- does not do.
-  refine @IsIso.of_isIso_fac_left _ _ _ _ _ _ _ _ ?_ ?_ h
-  · rw [Functor.whiskerRight_app, NatTrans.mappingConeInr_app]
-    exact @Functor.map_isIso _ _ _ _ _ _ _ _ hM
-  · simp only [NatTrans.comp_app, Functor.whiskerRight_app, TopCat.KPresheaf.pullback_map_app,
-      NatTrans.mappingConeInr_app]
-    refine IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' this ?_)
-    exact @Functor.map_isIso _ _ _ _ _ _ _ _
-      (IsIso.comp_isIso' (Iso.isIso_inv ((localChainKPresheafHomologyIso _ _ _ _ _).app _))
-        (@Functor.map_isIso _ _ _ _ _ _ _ _ hFM))
 
 end SymplecticGeometry
