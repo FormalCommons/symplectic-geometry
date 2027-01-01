@@ -294,7 +294,7 @@ theorem exists_nonpos_flow_apply_eq (hc : criticalPoints 𝓘(ℝ, E) f ∩ f �
       ⟨hay, hyx.trans_lt hx.2⟩
   obtain ⟨T, hT0, hT⟩ := exists_forall_isMIntegralCurve_apply_lt
     hW.contMDiff_field.neg_section.continuous (hf.of_le (by simp)) hx.1
-    (hW.isProperMap.isCompact_preimage isCompact_Icc) hneg
+    (hW.isCompact_preimage_Icc _ _) hneg
   have hlt : f (hW.flow (-T) x) < a := by
     simpa using hT _ (hW.isMIntegralCurve_flow x).comp_neg 0 T (by simp) (by simp)
   have hcont : Continuous fun t ↦ f (hW.flow t x) :=
