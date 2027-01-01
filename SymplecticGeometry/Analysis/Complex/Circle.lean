@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The unit circle: nontriviality, actions, smoothness of the exponential, rational charts
@@ -49,7 +50,7 @@ noncomputable def lsmul : Circle →* (ℂ →L[ℝ] ℂ) where
 /-- The exponential `t ↦ exp (t i)` of the unit circle, read in `ℂ`, is smooth. -/
 theorem contDiff_coe_exp {n : WithTop ℕ∞} : ContDiff ℝ n fun t : ℝ ↦ (exp t : ℂ) := by
   simp_rw [coe_exp]
-  exact (Complex.ofRealCLM.contDiff.mul contDiff_const).cexp
+  fun_prop
 
 theorem lsmul_def (z : Circle) : lsmul z = ContinuousLinearMap.lsmul ℝ ℂ (z : ℂ) :=
   (rfl)
