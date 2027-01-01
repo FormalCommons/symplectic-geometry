@@ -63,6 +63,16 @@ any `s ≤ t` and any change of virtual dimension, with no sign
 Tau Ceti's reindexing is, up to one constant sign, the map of flag totals of the library's
 reindexing of partial virtual diagrams (`virtualComplexReindexIso_hom_eq`), which commutes with the
 inclusion of closed strata, and the signs of `σ.restrictAtlas s` and `σ.restrictAtlas t` agree.
+For `s < t < u` with `dim t = dim s + 1` and `dim u = dim t + 1`, these two facts and the
+composition law `partialVirtualDiagramIicInclusion_comp_partialVirtualDiagramIicInclusion`
+give the composite of the stratum map `s → t` with the shift of the stratum map `t → u`
+(`virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap`): the map of flag totals
+of the inclusion of closed strata for `s ≤ u`, followed by two reindexings of
+`σ.restrictAtlas u`, one after the other. The stratum `t` does not appear, and there is no sign
+beyond those of the two reindexings. So the composite through `t` equals the composite through
+any other stratum `t'` with the same dimensions
+(`virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr`, and in each degree
+`virtualComplexStratumMap_app_f_comp_virtualComplexStratumMap_app_f_congr`).
 On the top summand `R_BB`
 of the virtual complex of `σ.restrictAtlas s`,
 `pushforward_map_virtualComplexTopι_comp_virtualComplexStratumMap` writes
@@ -357,6 +367,172 @@ theorem intervalDiagramTotalMap_partialVirtualDiagramIicInclusion_comp_virtualCo
       _ _ (σ.partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom
         h hΓ B m hn))
 
+open KPresheaf in
+/-- **The composite of two untwisted stratum maps does not depend on the stratum in between.**
+For `s < t < u` with `dim t = dim s + 1` and `dim u = dim t + 1`, the untwisted stratum map from
+`s` to `t` followed by the shift by `1` of the one from `t` to `u` is the following map, in which
+`t` does not appear: read the virtual complex of `σ.restrictAtlas s` in the virtual dimension
+`dim u - 2`, apply the map of flag totals of the inclusion of closed strata
+`partialVirtualDiagramIicInclusion` for `s ≤ u` between the pushforwards along `X^≤s → X` and
+`X^≤u → X` (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`), then reindex the virtual
+complex of `σ.restrictAtlas u` from `dim u - 2` to `dim u - 1`, and then, under the shift by `1`,
+from `dim u - 1` to `dim u`. There is no sign besides those of the two reindexings of
+`σ.restrictAtlas u`; in particular the composite through `t` equals the composite through any
+other such stratum (`virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr`).
+-/
+theorem virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap {s t u : S}
+    (hst : s < t) (htu : t < u) (hdim : dim t = dim s + 1) (hdim' : dim u = dim t + 1) :
+    σ.virtualComplexStratumMap hst hdim k hΓ B ≫
+        Functor.whiskerRight (σ.virtualComplexStratumMap htu hdim' k hΓ B)
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) =
+      (pushforward _ _).map
+          (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas s).virtualComplex k hΓ n B)
+            (by rw [hdim', hdim]; ring))) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas s).partialVirtualDiagram k hΓ (dim u - 2) B) _).inv ≫
+        intervalDiagramTotalMap _
+          (σ.partialVirtualDiagramIicInclusion (hst.trans htu).le k hΓ (dim u - 2) B) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum u).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas u).partialVirtualDiagram k hΓ (dim u - 2) B) _).hom ≫
+        (pushforward _ _).map
+          ((σ.restrictAtlas u).virtualComplexReindexIso k hΓ B (d := dim u - 1) (-1)
+            (by ring)).hom ≫
+        Functor.whiskerRight
+          ((pushforward _ _).map
+            ((σ.restrictAtlas u).virtualComplexReindexIso k hΓ B (d := dim u) (-1)
+              (by ring)).hom)
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) := by
+  -- a change of virtual dimension commutes with the map of flag totals of the inclusion
+  have hI : ∀ {a b : S} (hab : a ≤ b) {n n' : ℤ} (h : n = n'),
+      (pushforward _ _).map
+          (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas a).virtualComplex k hΓ n B) h)) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum a).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas a).partialVirtualDiagram k hΓ n' B) _).inv ≫
+        intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion hab k hΓ n' B) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum b).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas b).partialVirtualDiagram k hΓ n' B) _).hom =
+      ((intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum a).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas a).partialVirtualDiagram k hΓ n B) _).inv ≫
+        intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion hab k hΓ n B) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum b).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas b).partialVirtualDiagram k hΓ n B) _).hom) ≫
+        (pushforward _ _).map
+          (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas b).virtualComplex k hΓ n B) h)) := by
+    intro _ _ _ _ _ h
+    subst h
+    simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp]
+    exact (Category.comp_id _).symm
+  -- a change of virtual dimension commutes with the reindexing
+  have hR : ∀ {n₁ n₁' n₂ n₂' : ℤ} (h₁ : n₁ = n₁') (h₂ : n₂ = n₂') (hn : n₂ + -1 = n₁)
+      (hn' : n₂' + -1 = n₁'),
+      (pushforward _ _).map
+          (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas t).virtualComplex k hΓ n B) h₁)) ≫
+        (pushforward _ _).map
+          ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B (-1) hn').hom =
+      (pushforward _ _).map
+          ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B (-1) hn).hom ≫
+        Functor.whiskerRight
+          ((pushforward
+            (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1 σ.isStratification_baseStratum t
+              |>.isProperMap_ofHom_subtypeVal)).map
+            (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas t).virtualComplex k hΓ n B) h₂)))
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) := by
+    intro _ _ _ _ h₁ h₂ _ _
+    subst h₁ h₂
+    simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Functor.whiskerRight_id',
+      Category.id_comp]
+    exact (Category.comp_id _).symm
+  -- the bookkeeping of the composites, for arbitrary morphisms of functors: the virtual complexes
+  -- are flag totals only by definition, so the goal is not rewritten directly but matched with
+  -- this statement by unification
+  have key : ∀ {F : CochainComplex (ModuleCat.{u} k) ℤ ⥤ CochainComplex (ModuleCat.{u} k) ℤ}
+      {Yₜ Yᵤ : TopCat.{u}} {fₜ : Yₜ ⟶ TopCat.of X} {pₜ : IsProperMap fₜ} {fᵤ : Yᵤ ⟶ TopCat.of X}
+      {pᵤ : IsProperMap fᵤ} {T T₂ : KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Yₜ}
+      {U₃ : KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Yᵤ}
+      {P₀ P₁ Q₁ Q₂ Q₃ U₁ U₂ W P₁' Q₁' Q₂' Q₃' V₂ V₃ :
+        KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) (TopCat.of X)}
+      {e₁ : P₀ ⟶ P₁} {a₁ : P₁ ⟶ Q₁} {b₁ : Q₁ ⟶ Q₂} {c₁ : Q₂ ⟶ Q₃}
+      {R₁ : Q₃ ⟶ (pushforward fₜ pₜ).obj (T ⋙ F)}
+      {e₂ : (pushforward fₜ pₜ).obj T ⟶ (pushforward fₜ pₜ).obj T₂}
+      {a₂ : (pushforward fₜ pₜ).obj T₂ ⟶ U₁} {b₂ : U₁ ⟶ U₂} {c₂ : U₂ ⟶ (pushforward fᵤ pᵤ).obj U₃}
+      {R₂ : (pushforward fᵤ pᵤ).obj U₃ ⟶ W}
+      {eₛ : P₁ ⟶ P₁'} {a₁' : P₁' ⟶ Q₁'} {b₁' : Q₁' ⟶ Q₂'} {c₁' : Q₂' ⟶ Q₃'} {eₜ : Q₃ ⟶ Q₃'}
+      {Rₜ : Q₃' ⟶ (pushforward fₜ pₜ).obj (T₂ ⋙ F)} {a₂' : Q₃' ⟶ Q₂'} {b₂' : Q₂' ⟶ V₂}
+      {c₂' : V₂ ⟶ V₃} {R' : V₃ ⟶ (pushforward fᵤ pᵤ).obj (U₃ ⋙ F)}
+      {e : P₀ ⟶ P₁'} {b : Q₁' ⟶ V₂},
+      eₜ ≫ Rₜ = R₁ ≫ Functor.whiskerRight e₂ F →
+      eₛ ≫ a₁' ≫ b₁' ≫ c₁' = (a₁ ≫ b₁ ≫ c₁) ≫ eₜ →
+      e₁ ≫ eₛ = e →
+      (a₂' ≫ b₂' ≫ c₂') ≫ R' = Rₜ ≫ Functor.whiskerRight (a₂ ≫ b₂ ≫ c₂) F →
+      c₁' ≫ a₂' = 𝟙 _ →
+      b₁' ≫ b₂' = b →
+      (e₁ ≫ a₁ ≫ b₁ ≫ c₁ ≫ R₁) ≫ Functor.whiskerRight (e₂ ≫ a₂ ≫ b₂ ≫ c₂ ≫ R₂) F =
+        e ≫ a₁' ≫ b ≫ c₂' ≫ R' ≫ Functor.whiskerRight R₂ F := by
+    introv ha hb hc hd hiso he
+    subst hc he
+    simp only [Functor.whiskerRight_comp, Category.assoc] at hd ⊢
+    simp only [Category.assoc] at hb hd ⊢
+    rw [← reassoc_of% ha, ← reassoc_of% hb, ← reassoc_of% hd, reassoc_of% hiso]
+  rw [virtualComplexStratumMap_eq_intervalDiagramTotalMap_partialVirtualDiagramIicInclusion,
+    virtualComplexStratumMap_eq_intervalDiagramTotalMap_partialVirtualDiagramIicInclusion]
+  have h₁ : dim t - 1 = dim u - 2 := by rw [hdim']; ring
+  have h₂ : dim t = dim u - 1 := by rw [hdim']; ring
+  have ha := hR h₁ h₂ (by ring) (by ring : dim u - 1 + -1 = dim u - 2)
+  have hb := hI hst.le h₁
+  have hd :=
+    σ.intervalDiagramTotalMap_partialVirtualDiagramIicInclusion_comp_virtualComplexReindexIso_hom
+      k hΓ B htu.le (n := dim u - 1) (n' := dim u - 2) (-1) (by ring)
+  have he : intervalDiagramTotalMap (dim u - 2 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+        (σ.partialVirtualDiagramIicInclusion hst.le k hΓ (dim u - 2) B) ≫
+      intervalDiagramTotalMap (dim u - 2 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+        (σ.partialVirtualDiagramIicInclusion htu.le k hΓ (dim u - 2) B) =
+      intervalDiagramTotalMap (dim u - 2 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+        (σ.partialVirtualDiagramIicInclusion (hst.trans htu).le k hΓ (dim u - 2) B) := by
+    rw [← intervalDiagramTotalMap_comp,
+      partialVirtualDiagramIicInclusion_comp_partialVirtualDiagramIicInclusion]
+  exact key ha hb (by rw [← Functor.map_comp, eqToHom_trans]) hd (Iso.hom_inv_id _) he
+
+/-- **The composite of two untwisted stratum maps through two middle strata.** For `s < t < u` and
+`s < t' < u` with `dim t = dim t' = dim s + 1` and `dim u = dim t + 1 = dim t' + 1`, the composite
+of the untwisted stratum maps through `t` equals the composite through `t'`: both are the map of
+`virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap`, which does not involve the
+stratum in between. -/
+theorem virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr {s t t' u : S}
+    (hst : s < t) (htu : t < u) (hdim : dim t = dim s + 1) (hdim' : dim u = dim t + 1)
+    (hst' : s < t') (htu' : t' < u) (hdim₂ : dim t' = dim s + 1) (hdim₂' : dim u = dim t' + 1) :
+    σ.virtualComplexStratumMap hst hdim k hΓ B ≫
+        Functor.whiskerRight (σ.virtualComplexStratumMap htu hdim' k hΓ B)
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) =
+      σ.virtualComplexStratumMap hst' hdim₂ k hΓ B ≫
+        Functor.whiskerRight (σ.virtualComplexStratumMap htu' hdim₂' k hΓ B)
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) := by
+  rw [virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap,
+    virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap]
+
+/-- **The composite of two untwisted stratum maps through two middle strata, in each degree.** On
+a compact set `K` and in degree `q`, the component of degree `q` of the untwisted stratum map from
+`s` to `t` followed by the component of degree `q + 1` of the one from `t` to `u` equals the same
+composite through `t'`. This is
+`virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr` in each degree. -/
+theorem virtualComplexStratumMap_app_f_comp_virtualComplexStratumMap_app_f_congr {s t t' u : S}
+    (hst : s < t) (htu : t < u) (hdim : dim t = dim s + 1) (hdim' : dim u = dim t + 1)
+    (hst' : s < t') (htu' : t' < u) (hdim₂ : dim t' = dim s + 1) (hdim₂' : dim u = dim t' + 1)
+    (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) (q : ℤ) :
+    ((σ.virtualComplexStratumMap hst hdim k hΓ B).app K).f q ≫
+        ((σ.virtualComplexStratumMap htu hdim' k hΓ B).app K).f (q + 1) =
+      ((σ.virtualComplexStratumMap hst' hdim₂ k hΓ B).app K).f q ≫
+        ((σ.virtualComplexStratumMap htu' hdim₂' k hΓ B).app K).f (q + 1) := by
+  have h := congrArg (fun φ ↦ (φ.app K).f q)
+    (σ.virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr k hΓ B hst htu
+      hdim hdim' hst' htu' hdim₂ hdim₂')
+  simpa using h
 end Untwisted
 
 /-! ### The pieces and the stratum maps -/
