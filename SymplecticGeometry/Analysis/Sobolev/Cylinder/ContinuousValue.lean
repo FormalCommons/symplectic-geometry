@@ -35,6 +35,8 @@ The two cases are public lemmas, so that only this file needs to see the definit
 * `TauCeti.CylinderSobolev.continuousValue_apply_add_one`: for every `p` with `1 ≤ p`, every
   `x ∈ W^{1,p}` and all `s t`, `continuousValue p x (s, t + 1) = continuousValue p x (s, t)`.
 * `TauCeti.CylinderSobolev.continuousValue_periodic`: the same, as `Function.Periodic`.
+* `TauCeti.CylinderSobolev.norm_continuousValue_apply_le`: the value of the continuous
+  representative at any point is at most the norm of `continuousValue p` times the `W^{1,p}` norm.
 -/
 
 public section
@@ -97,6 +99,12 @@ theorem continuousValue_apply_add_one (x : W1p V p) (s t : ℝ) :
 theorem continuousValue_periodic (x : W1p V p) (s : ℝ) :
     Function.Periodic (fun t ↦ continuousValue p x (s, t)) 1 :=
   continuousValue_apply_add_one x s
+
+/-- **The pointwise bound of the continuous representative.** For every `x ∈ W^{1,p}` and every
+point `z`, `‖continuousValue p x z‖ ≤ ‖continuousValue p‖ * ‖x‖`. -/
+theorem norm_continuousValue_apply_le (x : W1p V p) (z : ℝ × ℝ) :
+    ‖continuousValue p x z‖ ≤ ‖continuousValue p (V := V)‖ * ‖x‖ :=
+  (BoundedContinuousFunction.norm_coe_le_norm _ z).trans ((continuousValue p).le_opNorm x)
 
 end TauCeti.CylinderSobolev
 

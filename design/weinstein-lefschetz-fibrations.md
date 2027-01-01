@@ -157,9 +157,10 @@ name without a namespace is in `SymplecticGeometry`.
    `Stein/Domain.lean` uses returns the witnesses of its call; then only
    the step of `Stein/Level.lean` (`mpullbackDCSegment`,
    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`) needs a new
-   homotopy. Giroux's Theorem 17 would need a new path of Liouville forms
-   on the domain and its own gradient-like estimates, which nothing in the
-   library provides.
+   path, a deformation of domains rather than a homotopy of the
+   completion (`Stein/Deformation.lean`, *Second half*). Giroux's
+   Theorem 17 would need a new path of Liouville forms on the domain and
+   its own gradient-like estimates, which nothing in the library provides.
 7. **File names.** `DESIGN.md` names
    `Weinstein/Stein/DomainDeformation.lean`, which with the existing
    `Weinstein/Stein/Domain.lean` would be a `Foo.lean`/`FooBar.lean` pair;
@@ -547,15 +548,74 @@ for a Stein domain $V$ with a Morse function $\psi$. The route of
   (`Stein/Domain.lean`), which also returns the Stein structure
   of its call to `exists_isSteinStructureOn_top_smul` at the end of the
   finite homotopy. With `isWeinsteinHomotopy_one_sub_mul_add_mul` this
-  joins the end of the first half to that Stein structure. The remaining
-  step, `Level.lean`'s path of primitives `mpullbackDCSegment` with
-  `exists_diffeomorph_image_eq_mpullback_eq`, becomes a Weinstein homotopy
-  (`isWeinsteinHomotopy_mpullbackDCSegment`, new in `Stein/Level.lean`)
-  once each of its fields has a Lyapunov function, which is the function
-  of the segment. `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`
+  joins the end of the first half to that Stein structure.
+  `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`
   is cited for the Stein domain rather than assembled again, and
   `isWeinsteinDomain_scalarRegularSublevel` brings the result back from
-  the completion to a domain.
+  the completion to a domain. The remaining step is `Level.lean`'s
+  segment `mpullbackDCSegment Ψ hΨ φ ψ'`, with $\varphi$, $v$, $\Psi$ and
+  $\psi$ from `IsWeinsteinStructure.exists_diffeomorph_mpullbackDCSegment`
+  and $\psi'$ from the *Morse* step below. It is not made a Weinstein
+  homotopy of the completion: `isWeinsteinHomotopy_mpullbackDCSegment`
+  asks $\varphi$ and $\psi'$ to be strictly plurisubharmonic everywhere and
+  every slice to be proper, bounded below and generalized Morse
+  everywhere, with complete fields and a regular barrier, while $\psi'$ is
+  controlled only near $V=\{\varphi\le v\}$ (above it,
+  `BoundaryRescaling.lean` glues by a smoothed maximum with no bound on
+  the Levi form). All slices have the sublevel $V$, so the segment is
+  made a deformation of Weinstein domains instead, by part 77's criterion
+  `IsSteinDomainFunction.weinsteinDeformationEquivalent_of_isRegularValue`
+  (`Weinstein/OfSteinDomain.lean`), whose hypotheses are local near the
+  sublevels.
+  - *The family.* $F_s=(\varphi-v)+s\chi\,(\psi'-(\varphi-v))$ for
+    $s\in\mathbb R$, where $\chi:M\to[0,1]$ is smooth, compactly
+    supported, and $1$ on an open $U_1\supseteq V$ on which $\psi'$ is
+    strictly plurisubharmonic (Mathlib's
+    `exists_contMDiff_support_eq_eq_one_iff`; $V$ is compact since
+    $\varphi$ is proper). On $U_1$, $F_s=(1-s)(\varphi-v)+s\psi'$, whose
+    primitive pulls back along $\Psi$ to `mpullbackDCSegment Ψ hΨ φ ψ' s`
+    (`mpullbackDCSegment_eq` with the constant $v$). So $\Psi$, which
+    carries $\{\rho\le0\}$ onto $V$, is an `IsWeinsteinDomainIso` from
+    the segment's slices on $\{\rho\le0\}$ to the domains of the $F_s$
+    on $V$.
+  - *Proper, and fixed off a compact set.* $F_0=\varphi-v$ is proper, as
+    $\varphi$ is a Stein function, and $F_s=F_0$ off the support of
+    $\chi$.
+  - *The sublevel and the regular value.* For $s\in[0,1]$,
+    $\{F_s\le0\}=V$ and $\{F_s=0\}=\{\varphi=v\}$. Off $V$,
+    $F_s=(1-s\chi)(\varphi-v)+s\chi\psi'>0$, as $\psi'>0$ there
+    ($\psi'\le0\iff\varphi\le v$, from the statement above and
+    $\{\psi'\le0\}=\{\psi\le0\}$). On $\{\varphi<v\}$, $F_s<0$: the term
+    $(1-s)(\varphi-v)$ is negative for $s<1$, and $\psi'$ for $s=1$
+    ($\psi'=0\iff\varphi=v$). Along $\{\varphi=v\}$,
+    $dF_s=(1-s+s\,e^{-\tau\circ\Psi^{-1}})\,d\varphi$, since
+    $d\psi'=d\psi$ there; and $d\varphi\ne0$ there, since the critical
+    points of $\varphi$ lie in $\{\rho<0\}$ and are fixed by $\Psi$, a time
+    change of the flow of $X_\varphi$, which maps $\{\rho<0\}$ onto
+    $\{\varphi<v\}$. So $0$ is a regular value of $F_s$.
+  - *Plurisubharmonicity near the sublevel.* On $U_1$, for $s\in[0,1]$,
+    $F_s$ is a convex
+    combination of the strictly plurisubharmonic $\varphi$ and $\psi'$,
+    minus a constant (`isManifoldStrictlyPlurisubharmonicAt_segment`).
+  - *Generalized Morse near the sublevel.* The slices on $U_1$ are those
+    of the *Morse* step below: generalized Morse on a neighbourhood of $V$
+    for every $s$, with $\psi'$ Morse there.
+  - *The ends.* $F_1=\psi'$ on $U_1$, so the end at $s=1$ is
+    $\mathcal W(V,\psi')$ of the conclusion, which does not depend on the
+    open set it is built on (part 77). The end at $s=0$ is
+    $\mathcal W(V,\varphi-v)$, the regular sublevel at $v$ of the Stein
+    structure on the completion and, through $\Psi$, the slice at $s=0$
+    of the segment on $\{\rho\le0\}$, where the steps before it end.
+    Part 77's design states the criterion with both ends Morse,
+    and $\varphi$ is only generalized Morse. The criterion uses its ends
+    only through `IsSteinDomainFunction.isWeinsteinDomain`, whose proof,
+    like that of `isWeinsteinDomain_scalarRegularSublevel`, needs only
+    the generalized Morse condition that `IsWeinsteinDomain` asks. This
+    file uses the two statements of part 77 with generalized Morse ends,
+    of which the Morse forms are special cases; part 77's design is asked
+    to state them so.
+  - Nothing is asked away from $U_1$: no properness, completeness or
+    barrier, and no plurisubharmonicity of $\psi'$ there.
 - *Morse.* The $\psi$ of `Domain.lean` has finitely many critical points
   on $W$ but need not be Morse: they are critical points of $\varphi$,
   which is only generalized Morse, so some may be birth–death points. So
@@ -688,7 +748,8 @@ including what it names of parts 77 and 79.
     witnesses: a refactor issue of its own for `Stein/Domain.lean`.
 11. `Stein/Level.lean`: `isWeinsteinHomotopy_mpullbackDCSegment`.
 12. `Stein/Deformation.lean`. Needs 10, 11, part 77's
-    `Weinstein/Deformation.lean` and `Weinstein/OfSteinDomain.lean`, and
+    `Weinstein/Deformation.lean` and `Weinstein/OfSteinDomain.lean` (with
+    generalized Morse ends, *Second half*), and
     `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` and
     `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` returning
     the set where $\psi$ is affine in $\varphi$ (the *Morse* step): a
