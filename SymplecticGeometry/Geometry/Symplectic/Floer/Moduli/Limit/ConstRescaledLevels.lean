@@ -876,14 +876,24 @@ variable (k₁ : C₁.κ) (k₂ : C₂.κ)
 @[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.wQ k₂ := rfl
 @[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inl C₁.κ C₂.κ k₁) = C₁.Q k₁ := rfl
 @[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inr C₁.κ C₂.κ k₂) = C₂.Q k₂ := rfl
+@[simp] theorem union_τ_inl : (C₁.union C₂ h₁₂ h₂₁).τ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.τ k₁ := rfl
+@[simp] theorem union_τ_inr : (C₁.union C₂ h₁₂ h₂₁).τ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.τ k₂ := rfl
 @[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.eQ k₁ := rfl
 @[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.eQ k₂ := rfl
+@[simp] theorem union_zQ_inl : (C₁.union C₂ h₁₂ h₂₁).zQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.zQ k₁ := rfl
+@[simp] theorem union_zQ_inr : (C₁.union C₂ h₁₂ h₂₁).zQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.zQ k₂ := rfl
 @[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.cQ k₁ := rfl
 @[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.cQ k₂ := rfl
 @[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.εQ k₁ := rfl
 @[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.εQ k₂ := rfl
 @[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.ιQ k₁ := rfl
 @[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.ιQ k₂ := rfl
+@[simp] theorem union_ρ_inl : (C₁.union C₂ h₁₂ h₂₁).ρ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.ρ k₁ := rfl
+@[simp] theorem union_ρ_inr : (C₁.union C₂ h₁₂ h₂₁).ρ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.ρ k₂ := rfl
+@[simp] theorem union_B_inl : (C₁.union C₂ h₁₂ h₂₁).B (@Sum.inl C₁.κ C₂.κ k₁) = C₁.B k₁ := rfl
+@[simp] theorem union_B_inr : (C₁.union C₂ h₁₂ h₂₁).B (@Sum.inr C₁.κ C₂.κ k₂) = C₂.B k₂ := rfl
+@[simp] theorem union_m_inl : (C₁.union C₂ h₁₂ h₂₁).m (@Sum.inl C₁.κ C₂.κ k₁) = C₁.m k₁ := rfl
+@[simp] theorem union_m_inr : (C₁.union C₂ h₁₂ h₂₁).m (@Sum.inr C₁.κ C₂.κ k₂) = C₂.m k₂ := rfl
 
 end union
 
@@ -960,10 +970,15 @@ variable (i : ι) (k : (C i).κ)
 @[simp] theorem iUnion_s : (iUnion C h).s (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).s k := rfl
 @[simp] theorem iUnion_wQ : (iUnion C h).wQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).wQ k := rfl
 @[simp] theorem iUnion_Q : (iUnion C h).Q (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).Q k := rfl
+@[simp] theorem iUnion_τ : (iUnion C h).τ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).τ k := rfl
 @[simp] theorem iUnion_eQ : (iUnion C h).eQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).eQ k := rfl
+@[simp] theorem iUnion_zQ : (iUnion C h).zQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).zQ k := rfl
 @[simp] theorem iUnion_cQ : (iUnion C h).cQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).cQ k := rfl
 @[simp] theorem iUnion_εQ : (iUnion C h).εQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).εQ k := rfl
 @[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).ιQ k := rfl
+@[simp] theorem iUnion_ρ : (iUnion C h).ρ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).ρ k := rfl
+@[simp] theorem iUnion_B : (iUnion C h).B (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).B k := rfl
+@[simp] theorem iUnion_m : (iUnion C h).m (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).m k := rfl
 
 end iUnion
 
@@ -1005,14 +1020,24 @@ variable (k₁ : C₁.κ) (k₂ : C₂.κ)
 @[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.wQ k₂ := rfl
 @[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inl C₁.κ C₂.κ k₁) = C₁.Q k₁ := rfl
 @[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inr C₁.κ C₂.κ k₂) = C₂.Q k₂ := rfl
+@[simp] theorem union_τ_inl : (C₁.union C₂ h₁₂ h₂₁).τ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.τ k₁ := rfl
+@[simp] theorem union_τ_inr : (C₁.union C₂ h₁₂ h₂₁).τ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.τ k₂ := rfl
 @[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.eQ k₁ := rfl
 @[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.eQ k₂ := rfl
+@[simp] theorem union_zQ_inl : (C₁.union C₂ h₁₂ h₂₁).zQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.zQ k₁ := rfl
+@[simp] theorem union_zQ_inr : (C₁.union C₂ h₁₂ h₂₁).zQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.zQ k₂ := rfl
 @[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.cQ k₁ := rfl
 @[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.cQ k₂ := rfl
 @[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.εQ k₁ := rfl
 @[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.εQ k₂ := rfl
 @[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.ιQ k₁ := rfl
 @[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.ιQ k₂ := rfl
+@[simp] theorem union_ρ_inl : (C₁.union C₂ h₁₂ h₂₁).ρ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.ρ k₁ := rfl
+@[simp] theorem union_ρ_inr : (C₁.union C₂ h₁₂ h₂₁).ρ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.ρ k₂ := rfl
+@[simp] theorem union_B_inl : (C₁.union C₂ h₁₂ h₂₁).B (@Sum.inl C₁.κ C₂.κ k₁) = C₁.B k₁ := rfl
+@[simp] theorem union_B_inr : (C₁.union C₂ h₁₂ h₂₁).B (@Sum.inr C₁.κ C₂.κ k₂) = C₂.B k₂ := rfl
+@[simp] theorem union_m_inl : (C₁.union C₂ h₁₂ h₂₁).m (@Sum.inl C₁.κ C₂.κ k₁) = C₁.m k₁ := rfl
+@[simp] theorem union_m_inr : (C₁.union C₂ h₁₂ h₂₁).m (@Sum.inr C₁.κ C₂.κ k₂) = C₂.m k₂ := rfl
 
 end union
 
@@ -1049,10 +1074,15 @@ variable (i : ι) (k : (C i).κ)
 @[simp] theorem iUnion_s : (iUnion C h).s (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).s k := rfl
 @[simp] theorem iUnion_wQ : (iUnion C h).wQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).wQ k := rfl
 @[simp] theorem iUnion_Q : (iUnion C h).Q (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).Q k := rfl
+@[simp] theorem iUnion_τ : (iUnion C h).τ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).τ k := rfl
 @[simp] theorem iUnion_eQ : (iUnion C h).eQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).eQ k := rfl
+@[simp] theorem iUnion_zQ : (iUnion C h).zQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).zQ k := rfl
 @[simp] theorem iUnion_cQ : (iUnion C h).cQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).cQ k := rfl
 @[simp] theorem iUnion_εQ : (iUnion C h).εQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).εQ k := rfl
 @[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).ιQ k := rfl
+@[simp] theorem iUnion_ρ : (iUnion C h).ρ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).ρ k := rfl
+@[simp] theorem iUnion_B : (iUnion C h).B (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).B k := rfl
+@[simp] theorem iUnion_m : (iUnion C h).m (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).m k := rfl
 
 end iUnion
 
