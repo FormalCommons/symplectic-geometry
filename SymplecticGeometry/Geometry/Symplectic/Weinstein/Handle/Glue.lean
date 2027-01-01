@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StandardSphere
+import SymplecticGeometry.Geometry.Contact.Isotropic
 import TauCeti.Geometry.Contact.Legendrian.Germ
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
 
@@ -27,7 +28,7 @@ countable, such as `∂W` with `fillingContactForm σ Y`
 (`SymplecticGeometry.IsStrongFilling.isContactForm_fillingContactForm`).
 
 * A smooth embedding of `Sᵏ` into `N`, horizontal for `ker α`, is Legendrian, since `Sᵏ` has
-  dimension `k` (`TauCeti.isLegendrianImmersion_iff_finrank_le`).
+  dimension `k` (`TauCeti.SmoothForm.IsContactForm.isLegendrianEmbedding_of_isHorizontalMap`).
 * The attaching sphere `u ↦ ι₀ (√(c / a) • u)` of the standard handle `modelHandle (k + 1) 0 a b`
   is a Legendrian embedding into the boundary of the sublevel `{modelHandle (k + 1) 0 a b ≤ -c}`
   (`SymplecticGeometry.exists_isLegendrianEmbedding_modelHandle`).
@@ -114,21 +115,10 @@ theorem exists_diffeomorph_opens_mpullback_eq_modelHandle {α : SmoothForm (𝓡
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
   have := isManifold_scalarRegularSublevel hreg hn (by simp) hf
   have := isManifold_boundary (n := n) (k := 2) {p | modelHandle (k + 1) 0 a b p ≤ -c}
-  have : Nonempty (sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) :=
-    ⟨⟨EuclideanSpace.single 0 1, by simp⟩⟩
   obtain ⟨γ, hγ, hγL⟩ := exists_isLegendrianEmbedding_modelHandle ha hb hc hn
-  -- `Λ` is Legendrian: it is horizontal and `Sᵏ` has half the dimension of `N` minus one.
-  have hfin : n = 2 * k + 1 := by
-    have : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) =
-        2 * (k + 1) := by
-      rw [Module.finrank_prod, finrank_real_of_complex, finrank_real_of_complex,
-        finrank_euclideanSpace_fin, finrank_euclideanSpace_fin]
-      ring
-    omega
-  have hΛL : IsLegendrianImmersion (𝓡 k) α.kerDistribution Λ := by
-    have hD := SmoothForm.isContactForm_iff_isContactDistribution_kerDistribution (n := 1) |>.1 hα
-    refine (isLegendrianImmersion_iff_finrank_le hD le_rfl hΛ.isImmersion hΛα).2 ?_
-    simp [hfin]
+  obtain rfl := eq_two_mul_add_one_of_finrank_euclideanSpace_prod_eq hn
+  have := NormedSpace.sphere_nonempty_rclike ℝ (E := EuclideanSpace ℝ (Fin (k + 1))) zero_le_one
+  have hΛL := (hα.isLegendrianEmbedding_of_isHorizontalMap hΛ hΛα).toIsLegendrianImmersion
   have hΛe := SmoothEmbedding.coe_ofIsSmoothEmbedding Λ hΛ
   have hγe := SmoothEmbedding.coe_ofIsSmoothEmbedding γ hγL.isSmoothEmbedding
   obtain ⟨Φ, hsrc, hcomp, hpull⟩ :=
@@ -141,7 +131,7 @@ theorem exists_diffeomorph_opens_mpullback_eq_modelHandle {α : SmoothForm (𝓡
     hsrc, fun u hu ↦ ?_, (SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff Φ).2 hpull⟩
   have h : Φ (Λ u) = γ u := by simpa using congrFun hcomp u
   rw [PartialDiffeomorph.toDiffeomorphSourceTarget_apply_coe, ← hγ u]
-  exact congrArg (fun y : (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c} ↦
+  exact congrArg (fun y : (𝓡∂ (2 * k + 1 + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c} ↦
     ((y : {p | modelHandle (k + 1) 0 a b p ≤ -c}) :
       EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0))) h
 
