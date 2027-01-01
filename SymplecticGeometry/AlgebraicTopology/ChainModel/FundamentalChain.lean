@@ -472,13 +472,8 @@ theorem singularChainComplexπ_fundamentalSingularChainOn (s : X.Idx)
               (LinearEquiv.ofEq _ _ (orientation_def s) z)))) := by
   rw [relativeTopCyclesToRelativeChain_eq_mk, ← supportedChain_apply]
   rw [relativeAffineSingularChainMap_f_quotientMk]
-  have := congrArg (fun φ ↦ (φ.f (X.dim s)).hom
-      (((affineSingularChainMapOn X.triangulation.K (ULift.{u} ℤ) (X.subcomplex s)).f
-        (X.dim s)).hom (supportedChain s z)))
-    (TopPair.singularChainComplexπ_pair_naturality (X.realizationPolyhedronPairIso s).hom
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)))
-  simp only [HomologicalComplex.comp_f] at this
-  exact this
+  exact TopPair.singularChainComplexπ_f_singularChains_map_f_apply
+    (X.realizationPolyhedronPairIso s).hom _
 
 /-- The fundamental singular chain of `s` in its closed stratum is a **relative cycle** of
 `X.closedStratumPair s`: its boundary lies in the union of the closed strata below `s`, so its
