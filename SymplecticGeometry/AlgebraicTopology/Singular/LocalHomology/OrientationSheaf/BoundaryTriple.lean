@@ -92,7 +92,7 @@ theorem eqToHom_app_comp_germ_comp_orientationSheafStalkIsoOfMemInterior_hom
       ⟨x.val, by rw [← halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf]; exact x.property⟩
       hxU := by
   let := h.chartedSpace
-  rw [orientationSheafGermLocalHomology_def]
+  rw [orientationSheafGermLocalHomology_def, orientationSheafStalkLocalHomologyIso_hom_def]
   have hint : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y =
       ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).interior Y := by
     rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
