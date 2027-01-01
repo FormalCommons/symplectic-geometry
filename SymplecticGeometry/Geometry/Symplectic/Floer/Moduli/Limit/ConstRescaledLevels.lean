@@ -64,8 +64,9 @@ several sets of levels into one for their union.
   statement `isConstRescaledLevelsAcrossWithPoints_union`, and
   `ConstRescaledLevelsAcrossWithPoints.iUnion` for a family, indexed by the sigma type; the same
   for `ConstRescaledLevelsAcross` (`union`, `isConstRescaledLevelsAcross_union`, `iUnion`). This
-  is what a join of trees does to their ghost levels. These four constructions are `@[expose]`,
-  and `simp` lemmas such as `union_s_inl` and `iUnion_cQ` read the trees of each piece in them.
+  is what a join of trees does to their ghost levels. These four constructions are `@[expose]` and
+  `@[reducible]`, and `simp` lemmas such as `union_s_inl` and `iUnion_cQ` read the trees of each
+  piece in them.
 * Each level of a set with one choice of witnesses is a constant level
   (`IsConstRescaledLevels.isConstRescaledLevel`,
   `IsConstRescaledLevelsWithPoints.isConstRescaledLevelWithPoints`); a single level has one
@@ -809,10 +810,11 @@ for `G₁ ∪ G₂`, whose trees are indexed by the sum `C₁.κ ⊕ C₂.κ` of
 the conditions across the pieces `ConstRescaledLevels.Compatible` hold in both orders (`h₁₂`,
 `h₂₁`).
 
-It is `@[expose]`, so that other files can reduce its index type and its fields: since `κ` is a
-dependent field, its trees can be read only through the definition, as the lemmas `union_s_inl`
-and the like below do. -/
-@[expose]
+It is `@[expose]` and `@[reducible]`, so that other files can reduce its index type and its
+fields: since `κ` is a dependent field, its trees can be read only through the definition, as the
+lemmas `union_s_inl` and the like below do. Reducibility lets `simp` see that `κ` is
+`C₁.κ ⊕ C₂.κ`, which these lemmas need when a union is itself a piece of a union. -/
+@[expose, reducible]
 def union (C₁ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₁)
     (C₂ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₂)
     (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
@@ -865,20 +867,20 @@ theorem union_κ : (C₁.union C₂ h₁₂ h₂₁).κ = (C₁.κ ⊕ C₂.κ) 
 
 variable (k₁ : C₁.κ) (k₂ : C₂.κ)
 
-@[simp] theorem union_s_inl : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inl k₁) = C₁.s k₁ := rfl
-@[simp] theorem union_s_inr : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inr k₂) = C₂.s k₂ := rfl
-@[simp] theorem union_wQ_inl : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inl k₁) = C₁.wQ k₁ := rfl
-@[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inr k₂) = C₂.wQ k₂ := rfl
-@[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inl k₁) = C₁.Q k₁ := rfl
-@[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inr k₂) = C₂.Q k₂ := rfl
-@[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inl k₁) = C₁.eQ k₁ := rfl
-@[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inr k₂) = C₂.eQ k₂ := rfl
-@[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inl k₁) = C₁.cQ k₁ := rfl
-@[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inr k₂) = C₂.cQ k₂ := rfl
-@[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inl k₁) = C₁.εQ k₁ := rfl
-@[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inr k₂) = C₂.εQ k₂ := rfl
-@[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inl k₁) = C₁.ιQ k₁ := rfl
-@[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inr k₂) = C₂.ιQ k₂ := rfl
+@[simp] theorem union_s_inl : (C₁.union C₂ h₁₂ h₂₁).s (@Sum.inl C₁.κ C₂.κ k₁) = C₁.s k₁ := rfl
+@[simp] theorem union_s_inr : (C₁.union C₂ h₁₂ h₂₁).s (@Sum.inr C₁.κ C₂.κ k₂) = C₂.s k₂ := rfl
+@[simp] theorem union_wQ_inl : (C₁.union C₂ h₁₂ h₂₁).wQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.wQ k₁ := rfl
+@[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.wQ k₂ := rfl
+@[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inl C₁.κ C₂.κ k₁) = C₁.Q k₁ := rfl
+@[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inr C₁.κ C₂.κ k₂) = C₂.Q k₂ := rfl
+@[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.eQ k₁ := rfl
+@[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.eQ k₂ := rfl
+@[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.cQ k₁ := rfl
+@[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.cQ k₂ := rfl
+@[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.εQ k₁ := rfl
+@[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.εQ k₂ := rfl
+@[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.ιQ k₁ := rfl
+@[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.ιQ k₂ := rfl
 
 end union
 
@@ -900,9 +902,9 @@ the conditions across the pieces `ConstRescaledLevels.Compatible` hold for any t
 indices `i ≠ j`, in this order (`h`). This covers the trees `P k` of a `LevelSources`, one piece
 for each.
 
-It is `@[expose]` for the same reason as `union`; the lemmas `iUnion_s` and the like below read
-its fields. -/
-@[expose]
+It is `@[expose]` and `@[reducible]` for the same reason as `union`; the lemmas `iUnion_s` and
+the like below read its fields. -/
+@[expose, reducible]
 def iUnion {ι : Type} {G : ι → Set R.ι}
     (C : ∀ i, R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A (G i))
     (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels) :
@@ -952,13 +954,13 @@ theorem iUnion_κ : (iUnion C h).κ = (Σ i, (C i).κ) := rfl
 
 variable (i : ι) (k : (C i).κ)
 
-@[simp] theorem iUnion_s : (iUnion C h).s (Sigma.mk i k) = (C i).s k := rfl
-@[simp] theorem iUnion_wQ : (iUnion C h).wQ (Sigma.mk i k) = (C i).wQ k := rfl
-@[simp] theorem iUnion_Q : (iUnion C h).Q (Sigma.mk i k) = (C i).Q k := rfl
-@[simp] theorem iUnion_eQ : (iUnion C h).eQ (Sigma.mk i k) = (C i).eQ k := rfl
-@[simp] theorem iUnion_cQ : (iUnion C h).cQ (Sigma.mk i k) = (C i).cQ k := rfl
-@[simp] theorem iUnion_εQ : (iUnion C h).εQ (Sigma.mk i k) = (C i).εQ k := rfl
-@[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (Sigma.mk i k) = (C i).ιQ k := rfl
+@[simp] theorem iUnion_s : (iUnion C h).s (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).s k := rfl
+@[simp] theorem iUnion_wQ : (iUnion C h).wQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).wQ k := rfl
+@[simp] theorem iUnion_Q : (iUnion C h).Q (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).Q k := rfl
+@[simp] theorem iUnion_eQ : (iUnion C h).eQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).eQ k := rfl
+@[simp] theorem iUnion_cQ : (iUnion C h).cQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).cQ k := rfl
+@[simp] theorem iUnion_εQ : (iUnion C h).εQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).εQ k := rfl
+@[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).ιQ k := rfl
 
 end iUnion
 
@@ -970,9 +972,9 @@ variable {G₁ G₂ : Set R.ι}
 
 /-- **The union of two choices of witnesses that relate distinct sources**, as
 `ConstRescaledLevelsAcrossWithPoints.union`, of which it is the case that records nothing of the
-points. It is `@[expose]` for the same reason; the lemmas `union_s_inl` and the like below read
-its fields. -/
-@[expose]
+points. It is `@[expose]` and `@[reducible]` for the same reason; the lemmas `union_s_inl` and
+the like below read its fields. -/
+@[expose, reducible]
 def union (C₁ : R.ConstRescaledLevelsAcross U φ Y V D G₁)
     (C₂ : R.ConstRescaledLevelsAcross U φ Y V D G₂)
     (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
@@ -993,20 +995,20 @@ theorem union_κ : (C₁.union C₂ h₁₂ h₂₁).κ = (C₁.κ ⊕ C₂.κ) 
 
 variable (k₁ : C₁.κ) (k₂ : C₂.κ)
 
-@[simp] theorem union_s_inl : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inl k₁) = C₁.s k₁ := rfl
-@[simp] theorem union_s_inr : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inr k₂) = C₂.s k₂ := rfl
-@[simp] theorem union_wQ_inl : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inl k₁) = C₁.wQ k₁ := rfl
-@[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inr k₂) = C₂.wQ k₂ := rfl
-@[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inl k₁) = C₁.Q k₁ := rfl
-@[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inr k₂) = C₂.Q k₂ := rfl
-@[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inl k₁) = C₁.eQ k₁ := rfl
-@[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inr k₂) = C₂.eQ k₂ := rfl
-@[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inl k₁) = C₁.cQ k₁ := rfl
-@[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inr k₂) = C₂.cQ k₂ := rfl
-@[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inl k₁) = C₁.εQ k₁ := rfl
-@[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inr k₂) = C₂.εQ k₂ := rfl
-@[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inl k₁) = C₁.ιQ k₁ := rfl
-@[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inr k₂) = C₂.ιQ k₂ := rfl
+@[simp] theorem union_s_inl : (C₁.union C₂ h₁₂ h₂₁).s (@Sum.inl C₁.κ C₂.κ k₁) = C₁.s k₁ := rfl
+@[simp] theorem union_s_inr : (C₁.union C₂ h₁₂ h₂₁).s (@Sum.inr C₁.κ C₂.κ k₂) = C₂.s k₂ := rfl
+@[simp] theorem union_wQ_inl : (C₁.union C₂ h₁₂ h₂₁).wQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.wQ k₁ := rfl
+@[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.wQ k₂ := rfl
+@[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inl C₁.κ C₂.κ k₁) = C₁.Q k₁ := rfl
+@[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (@Sum.inr C₁.κ C₂.κ k₂) = C₂.Q k₂ := rfl
+@[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.eQ k₁ := rfl
+@[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.eQ k₂ := rfl
+@[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.cQ k₁ := rfl
+@[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.cQ k₂ := rfl
+@[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.εQ k₁ := rfl
+@[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.εQ k₂ := rfl
+@[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inl C₁.κ C₂.κ k₁) = C₁.ιQ k₁ := rfl
+@[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (@Sum.inr C₁.κ C₂.κ k₂) = C₂.ιQ k₂ := rfl
 
 end union
 
@@ -1022,9 +1024,9 @@ theorem isConstRescaledLevelsAcross_union (C₁ : R.ConstRescaledLevelsAcross U 
 
 /-- **The union of a family of choices of witnesses that relate distinct sources**, as
 `ConstRescaledLevelsAcrossWithPoints.iUnion`, of which it is the case that records nothing of
-the points. It is `@[expose]` for the same reason; the lemmas `iUnion_s` and the like below read
-its fields. -/
-@[expose]
+the points. It is `@[expose]` and `@[reducible]` for the same reason; the lemmas `iUnion_s`
+and the like below read its fields. -/
+@[expose, reducible]
 def iUnion {ι : Type} {G : ι → Set R.ι} (C : ∀ i, R.ConstRescaledLevelsAcross U φ Y V D (G i))
     (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels) :
     R.ConstRescaledLevelsAcross U φ Y V D (⋃ i, G i) :=
@@ -1040,13 +1042,13 @@ theorem iUnion_κ : (iUnion C h).κ = (Σ i, (C i).κ) := rfl
 
 variable (i : ι) (k : (C i).κ)
 
-@[simp] theorem iUnion_s : (iUnion C h).s (Sigma.mk i k) = (C i).s k := rfl
-@[simp] theorem iUnion_wQ : (iUnion C h).wQ (Sigma.mk i k) = (C i).wQ k := rfl
-@[simp] theorem iUnion_Q : (iUnion C h).Q (Sigma.mk i k) = (C i).Q k := rfl
-@[simp] theorem iUnion_eQ : (iUnion C h).eQ (Sigma.mk i k) = (C i).eQ k := rfl
-@[simp] theorem iUnion_cQ : (iUnion C h).cQ (Sigma.mk i k) = (C i).cQ k := rfl
-@[simp] theorem iUnion_εQ : (iUnion C h).εQ (Sigma.mk i k) = (C i).εQ k := rfl
-@[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (Sigma.mk i k) = (C i).ιQ k := rfl
+@[simp] theorem iUnion_s : (iUnion C h).s (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).s k := rfl
+@[simp] theorem iUnion_wQ : (iUnion C h).wQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).wQ k := rfl
+@[simp] theorem iUnion_Q : (iUnion C h).Q (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).Q k := rfl
+@[simp] theorem iUnion_eQ : (iUnion C h).eQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).eQ k := rfl
+@[simp] theorem iUnion_cQ : (iUnion C h).cQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).cQ k := rfl
+@[simp] theorem iUnion_εQ : (iUnion C h).εQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).εQ k := rfl
+@[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (@Sigma.mk ι (fun i ↦ (C i).κ) i k) = (C i).ιQ k := rfl
 
 end iUnion
 
