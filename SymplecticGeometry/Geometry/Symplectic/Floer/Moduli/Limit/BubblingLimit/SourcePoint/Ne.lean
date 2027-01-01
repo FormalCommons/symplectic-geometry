@@ -45,6 +45,11 @@ eventually distinct on the level `i`
   tree, the points of a constant level at `w ν` are eventually not the points of that tree at a
   fixed point off the bubbling points of its level, provided that `wQ` is off the bubbling points
   of `j'` and that the fixed point is not `wQ` when its level is `j'`.
+* `ChainLimit.eventually_sourcePoint_inr_ne_treePoint` and
+  `ChainLimit.eventually_sourcePoint_inr_center_add_smul_ne_treePoint`: in the neck above a level
+  `k`, the points of a sequence that tends to the place of `k`, and in particular those of a
+  constant level, are eventually not the points of the tree at a fixed point off the bubbling
+  points of its level, provided that their readings at `k` diverge.
 * `ChainLimit.tendsto_sourceRescale_of_tendsto`: the rescalings at a source of a sequence
   `q ν → q₀` tend to `z`, provided that `q₀ = z` when the source is the neck above the root.
 * `ChainLimit.eventually_sourcePoint_ne_treePoint_of_ne` and
@@ -220,6 +225,69 @@ theorem eventually_sourcePoint_inl_center_add_smul_ne_treePoint
     tendsto_const_nhds (fun e ↦ (hjj e.symm).symm)
     (fun c hc _ e ↦ hwQ (e ▸ (h.T i z).mapsTo_w j' hc))
     (fun c hc _ e ↦ hw'' (e ▸ (h.T i z).mapsTo_w j hc))
+
+/-! ### The points in a neck of a tree are eventually not the tree points of that tree -/
+
+/-- **Points in a neck of the tree are eventually not its tree points.** Let `k` be a level of
+the tree `h.T i z`, and let `q ν → (h.T i z).w k` in the coordinates of the neck above `k`, that
+is, at the parent of `k`, or on the level `i` of `B` when `k` is the root. Suppose that the
+readings at `k` of the rescaled points `(h.T i z).sourceRescale (.inr k) ν (q ν)` tend to
+infinity in norm. Then for every level `j` of the tree and every point `w''` that is not a
+bubbling point of `j`, the point of `q ν` in the neck above `k` is eventually not the point of
+`w''` on the level `j`.
+
+When `k` is an ancestor of `j`, or `j` itself, the readings at `k` of the second point converge
+while those of the first diverge. Otherwise `k` has a parent `j'`, read at which the first point
+tends to the place of `k`, which no child of `j'` toward `j` shares.
+
+The divergence cannot be dropped: for `q ν` the centre `(h.T i z).s' k ν` of `k`, the point of
+`q ν` in the neck above `k` is the point of `0` on the level `k` for every `ν`, and `0` need not
+be a bubbling point of `k` (`ChainLimit.sourcePoint_inr_s'`). -/
+theorem eventually_sourcePoint_inr_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i}
+    {k j : (h.T i z).ι} {q : ℕ → ℝ × ℝ} (hq : Tendsto q atTop (𝓝 ((h.T i z).w k)))
+    (hk : Tendsto (fun ν ↦
+      ‖(h.T i z).levelCoord k ν ((h.T i z).sourceRescale (.inr k) ν (q ν))‖) atTop atTop)
+    {w'' : ℝ × ℝ} (hw'' : w'' ∉ (h.T i z).Z j) :
+    ∀ᶠ ν in atTop, h.sourcePoint i z (.inr k) (q ν) ν ≠ h.treePoint i z j w'' ν := by
+  have hε := (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot
+  by_cases hkj : IsAncestor (h.T i z).parent k j
+  · simp only [sourcePoint_def, treePoint_def]
+    refine h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
+      (h.tendsto_sourceRescale_of_tendsto hq fun e ↦ ?_)
+      ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w'')
+      ((h.T i z).eventually_ne_of_tendsto_norm_levelCoord hkj (hε k) hk
+        ((h.T i z).tendsto_levelCoord_levelRescale (hε j) w''))
+    rw [Sum.inr_injective e, SymplecticGeometry.Floer.BubbleLevelTree.w_root]
+  · obtain ⟨j', hj'⟩ : ∃ j', (h.T i z).parent k = some j' := by
+      refine Option.ne_none_iff_exists'.1 fun hr ↦ hkj ?_
+      rw [((h.T i z).parent_eq_none_iff k).1 hr]
+      exact (h.T i z).isAncestor_root j
+    have hwk : (h.T i z).w k ∈ (h.T i z).Z j' := (h.T i z).mapsTo_w j' hj'
+    simp only [sourcePoint_inr_of_parent_eq_some h i z hj']
+    exact h.eventually_treePoint_ne_treePoint_of_tendsto hq tendsto_const_nhds
+      (by rintro rfl e; exact hw'' (e ▸ hwk))
+      (fun c hc hcj e ↦ hkj ((h.T i z).injOn_w j' hc hj' e ▸ hcj))
+      (fun c hc _ e ↦ hw'' (e ▸ (h.T i z).mapsTo_w j hc))
+
+/-- **Points of a constant level in a neck of the tree are eventually not its tree points.** Let
+`Q` be a tree of rescaled differences along `id` of points that tend to the place
+`(h.T i z).w k` of a level `k` of the tree `h.T i z`, with centres `cQ` and scales `εQ`, let `x`
+be a constant level of `Q`, and let `w ν → w'`. Suppose that the readings at `k` of the rescaled
+points `(h.T i z).sourceRescale (.inr k) ν (cQ x ν + εQ x ν • w ν)` tend to infinity in norm.
+Then for every level `j` of the tree and every point `w''` that is not a bubbling point of `j`,
+the point of `y ν` named by `cQ x ν + εQ x ν • w ν` in the neck above `k` is eventually not the
+point of `w''` on the level `j`. This is `ChainLimit.eventually_sourcePoint_inr_ne_treePoint` for
+these points, which tend to the limit point of `Q`
+(`BubbleLevelTree.IsRescalingTree.tendsto_center_add_smul`). -/
+theorem eventually_sourcePoint_inr_center_add_smul_ne_treePoint {i : Fin (B.k + 1)}
+    {z : h.Z i} {k j : (h.T i z).ι} (hQ : Q.IsRescalingTree zQ ((h.T i z).w k) id eQ cQ εQ)
+    {x : Q.ι} (hx : x ∉ range eQ) (hw : Tendsto w atTop (𝓝 w'))
+    (hk : Tendsto (fun ν ↦ ‖(h.T i z).levelCoord k ν
+      ((h.T i z).sourceRescale (.inr k) ν (cQ x ν + εQ x ν • w ν))‖) atTop atTop)
+    {w'' : ℝ × ℝ} (hw'' : w'' ∉ (h.T i z).Z j) :
+    ∀ᶠ ν in atTop, h.sourcePoint i z (.inr k) (cQ x ν + εQ x ν • w ν) ν ≠
+      h.treePoint i z j w'' ν :=
+  h.eventually_sourcePoint_inr_ne_treePoint (hQ.tendsto_center_add_smul hx hw) hk hw''
 
 /-! ### The points at a source are eventually not the points of other trees and levels -/
 
