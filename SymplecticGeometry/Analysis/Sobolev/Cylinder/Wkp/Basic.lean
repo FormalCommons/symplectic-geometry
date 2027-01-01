@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.LinearAlgebra.Basis.Fin
 import Mathlib.LinearAlgebra.Multilinear.Basis
@@ -29,7 +28,9 @@ the test sections in the `W^{k,p}` norm.
   (`iteratedFDeriv_apply_mem_smoothTestSection`). In the namespace `TauCeti.CylinderSobolev`,
   every test section lies in every `Lᵖ` of the strip
   (`memLp_stripMeasure_of_mem_testSection`) and its iterated derivatives vanish for `|s|` large
-  (`exists_iteratedFDeriv_eq_zero_of_mem_testSection`).
+  (`exists_iteratedFDeriv_eq_zero_of_mem_testSection`). For every `1 ≤ p ≤ ∞`, the value map of
+  Tau Ceti's `W1p` agrees with its value map on the strip (`valueL_eq_strip_toStripW1p`), so it
+  is injective (`valueL_injective'`).
 * `SymplecticGeometry.CylinderSobolev.IteratedJet F k`, the fibre
   `∀ j : Fin (k + 1), ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ ℝ × ℝ) F`, and
   `iteratedJet k ξ z`, the iterated jet of `ξ` at `z`, which lies in every `Lᵖ` of the strip for a
@@ -62,6 +63,10 @@ vanishes on all tuples of basis vectors, hence vanishes
 The definition of `smoothTestSection` and the periodicity of the derivatives in
 `iteratedFDeriv_apply_mem_smoothTestSection` follow Tau Ceti's
 `TauCeti.CylinderSobolev.testSection` and `TauCeti.CylinderSobolev.jet_add_one_of_periodic`.
+`valueL_eq_strip_toStripW1p` and `valueL_injective'` follow Tau Ceti's proofs of
+`TauCeti.CylinderSobolev.valueL_eq_strip` and `TauCeti.CylinderSobolev.valueL_injective`, the case
+`p = 2`, through the injective inclusion `TauCeti.CylinderSobolev.toStripW1p` and
+`TauCeti.StripSobolev.valueL_injective`.
 `Wkp.denseRange_toWkp` and `Wkp.induction` follow Tau Ceti's
 `TauCeti.StripSobolev.denseRange_toJetClosure` and `TauCeti.StripSobolev.jetClosure_induction`.
 Sobolev spaces on surfaces are treated in [McDuffSalamon2012, Appendix B].
@@ -99,6 +104,29 @@ theorem memLp_stripMeasure_of_mem_testSection (hξ : ξ ∈ testSection V) (q : 
   obtain ⟨hξc, -, R, hR⟩ := mem_testSection_iff.1 hξ
   exact TauCeti.StripSobolev.memLp_stripMeasure_of_continuous hξc.continuous
     (fun z hz ↦ hR z.1 z.2 hz.le) q
+
+section ValueL
+
+variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
+
+/-- The value of an element of `W^{1,p}` of the cylinder is its value as an element of
+`W^{1,p}` of the strip with free boundary conditions, for every `1 ≤ p ≤ ∞`. Tau Ceti's
+`TauCeti.CylinderSobolev.valueL_eq_strip` is the case `p = 2`. -/
+theorem valueL_eq_strip_toStripW1p (x : W1p V p) :
+    valueL p x = TauCeti.StripSobolev.valueL ⊤ ⊤ p (toStripW1p V p x) := by
+  refine Lp.ext ((coeFn_valueL x).trans ?_)
+  filter_upwards [TauCeti.StripSobolev.coeFn_valueL (toStripW1p V p x)] with z hz
+  rw [hz, coe_toStripW1p]
+
+/-- **An element of `W^{1,p}` of the cylinder is determined by its value**, for every
+`1 ≤ p ≤ ∞`: the value map `(ξ, ξ_s, ξ_t) ↦ ξ` is injective on `W1p V p`. Tau Ceti's
+`TauCeti.CylinderSobolev.valueL_injective` is the case `p = 2`. -/
+theorem valueL_injective' [CompleteSpace V] : Function.Injective (valueL (V := V) p) :=
+  fun x y h ↦ (toStripW1p V p).injective <|
+    TauCeti.StripSobolev.valueL_injective (F₀ := ⊤) (F₁ := ⊤) <| by
+      rw [← valueL_eq_strip_toStripW1p, ← valueL_eq_strip_toStripW1p, h]
+
+end ValueL
 
 end TauCeti.CylinderSobolev
 
