@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.TriangulatedTransfer
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.HomComplexIsStrictlyLE
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
@@ -344,8 +345,8 @@ theorem δ_fibreFillingCochain_add_comp_borelChainMap :
     · exact Or.inr h
   swap
   · -- In the cochain degrees `p ≥ 0` the extended equivariant chains are zero.
-    rw [ChainComplex.cochain_v_extend_embeddingUpIntLE_src (a := -1) (p := p) _ _ (by omega),
-      ChainComplex.cochain_v_extend_embeddingUpIntLE_src (a := -1) (p := p) _ _ (by omega),
+    rw [Cochain.v_eq_zero_of_isStrictlyLE_src (a := -1) (p := p) _ _ (by omega),
+      Cochain.v_eq_zero_of_isStrictlyLE_src (a := -1) (p := p) _ _ (by omega),
       add_zero]
   rw [← cancel_epi (((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso _ hp).inv,
     Limits.comp_zero]

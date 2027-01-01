@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
 
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.HomComplexIsStrictlyLE
+
 /-!
 # Maps into a truncation as cocycles of degree one
 
@@ -32,10 +34,11 @@ cochain is a cocycle as soon as the component of `f` in degree `0` is killed by 
 The differential `δ` of `extendCochain k φ hkd` is computed componentwise: from `K_{n+1}` it is
 `φ (n + 1) ≫ d_L + (-1)^m • (d_K ≫ φ n)` (`ChainComplex.δ_extendCochain_v_succ`), from `K_0`,
 in cochain degree `-1`, it is `φ 0 ≫ d_L` (`ChainComplex.δ_extendCochain_v_zero`). The other
-components vanish, as do those of any cochain between such extensions: those from the cochain
-degrees `p ≥ 0`, where the extension of `K` is zero
-(`ChainComplex.cochain_v_extend_embeddingUpIntLE_src`), and those into the cochain degrees
-`q > 1`, where the extension of `L` is zero (`ChainComplex.cochain_v_extend_embeddingUpIntLE_tgt`).
+components vanish, as do those of any cochain between such extensions, which are strictly bounded
+above: those from the cochain degrees `p ≥ 0`, where the extension of `K` is zero
+(`CochainComplex.HomComplex.Cochain.v_eq_zero_of_isStrictlyLE_src`), and those into the cochain
+degrees `q > 1`, where the extension of `L` is zero
+(`CochainComplex.HomComplex.Cochain.v_eq_zero_of_isStrictlyLE_tgt`).
 So an equation between `δ` of such a cochain and other cochains reduces to one between maps of
 `ℕ`-graded objects.
 -/
@@ -121,20 +124,6 @@ lemma δ_extendCochain_v_zero (k : ℕ) {d m : ℤ} (φ : ∀ n, K.X n ⟶ L.X (
     HomologicalComplex.extend_d_eq _ _ h₁ hq, comp_zero, smul_zero, add_zero]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
-/-- The components of a cochain out of a complex `K` read in the cochain degrees `a - •` vanish
-from the cochain degrees `p > a`, where the extension of `K` is zero. -/
-lemma cochain_v_extend_embeddingUpIntLE_src {F : CochainComplex C ℤ} {a n : ℤ}
-    (γ : Cochain (K.extend (embeddingUpIntLE a)) F n) {p q : ℤ} (hpq : p + n = q) (hp : a < p) :
-    γ.v p q hpq = 0 :=
-  (CochainComplex.isZero_of_isStrictlyLE _ a p hp).eq_of_src _ _
-
-/-- The components of a cochain into a complex `L` read in the cochain degrees `a - •` vanish
-into the cochain degrees `q > a`, where the extension of `L` is zero. -/
-lemma cochain_v_extend_embeddingUpIntLE_tgt {E : CochainComplex C ℤ} {a n : ℤ}
-    (γ : Cochain E (L.extend (embeddingUpIntLE a)) n) {p q : ℤ} (hpq : p + n = q) (hq : a < q) :
-    γ.v p q hpq = 0 :=
-  (CochainComplex.isZero_of_isStrictlyLE _ a q hq).eq_of_tgt _ _
-
 /-- The cochain of degree `1` of a morphism `f : K ⟶ truncate.obj L`, from `K` read in the cochain
 degrees `-1 - •` to `L` read in the cochain degrees `1 - •`: the cochain `extendCochain` of the
 components of `f`, the one in degree `n` multiplied by `(-1)^(n+1)`. So from cochain degree
@@ -187,7 +176,7 @@ lemma δ_extendTruncateCochain (f : K ⟶ truncate.obj L) (hf : f.f 0 ≫ L.d 1 
     simp only [Units.smul_def, Preadditive.zsmul_comp, reassoc_of% hf,
       zero_comp, comp_zero, smul_zero]
   · -- Here `p ≥ 0`, where the source is zero.
-    exact cochain_v_extend_embeddingUpIntLE_src _ _ (by omega)
+    exact Cochain.v_eq_zero_of_isStrictlyLE_src (a := -1) _ _ (by omega)
 
 /-- `extendTruncateCochain` is natural in `L`: followed by the extension of a morphism
 `g : L ⟶ L'`, the cochain of `f` is the cochain of `f ≫ truncate.map g`. -/
