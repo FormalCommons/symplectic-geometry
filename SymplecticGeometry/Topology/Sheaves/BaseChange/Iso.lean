@@ -328,8 +328,7 @@ stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_
         eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
   (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp A
     (isoOfHomeo φ) α S y).trans (whisker_eq _
-      ((eq_whisker (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α _ (by simp)).symm _).trans
-        ((Category.assoc _ _ _).trans (whisker_eq _ (eqToHom_trans _ _)))))
+      (eq_whisker (stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom φ α _) _))
 
 end Iso
 
