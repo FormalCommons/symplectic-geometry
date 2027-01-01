@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.RestrictSeminorm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Norm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ReadBack
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 
@@ -64,8 +63,9 @@ At the gluing parameter `0` every class is the one cylinder `i`
 value of `ξ` at the image of the point `(s, t)` of the cylinder `i` of `x.domain`
 (`GluingParam.glueCylinderSection_zero_apply`), and that of a one-form is its value in the class
 of the cylinder `i` (`GluingParam.glueCylinderForm_apply_eq_coreClass`, which holds for every
-`g`). So with the frame `Φ.toEquiv` of a frame `Φ : x.CylinderFrame i F`, the seminorms are those
-of the ends of the cylinder `i` of `x.domain`, with the weight `e^{κ}` of `x.sobolevDomain`
+`g`). So for a family of isomorphisms `Φ : ℝ × ℝ → F ≃L[ℝ] E` along the cylinder `i`, such as
+the frame `(Φ i).toEquiv` of `x.sobolevL`, the seminorms are those of the ends of the cylinder `i`
+of `x.domain`, with the weight `e^{κ}` of `x.sobolevDomain`
 (`GluingParam.w1pRestrictSeminorm_cylinderEnds_zero_eq_of_glueIncl`,
 `GluingParam.lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass`).
 
@@ -90,7 +90,8 @@ of the ends of the cylinder `i` of `x.domain`, with the weight `e^{κ}` of `x.so
   of the cylinder `i`.
 * `GluingParam.w1pRestrictSeminorm_cylinderEnds_zero_eq_of_glueIncl`,
   `GluingParam.lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass`: at `g = 0`, the seminorms of
-  the ends of the cylinder `i` of `x.domain` in a frame of `x`, weighted by `κ`.
+  the ends of the cylinder `i` of `x.domain`, read in a family of isomorphisms such as a frame of
+  `x`, weighted by `κ`.
 
 ## References
 
@@ -378,49 +379,49 @@ theorem glueCylinderSection_zero_apply {W : Type*} [AddCommMonoid W] [Module ℝ
     TrajectoryDomain.glueShift_of_eq_zero glueBreakParam_zero nodeParam_zero, add_zero,
     cylinders_deformCylinderIndex]
 
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] {ρ₀ : ℝ} {κ : ℝ → ℝ}
-  {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F) {r : ℝ≥0∞} [Fact (1 ≤ r)]
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ₀ : ℝ} {κ : ℝ → ℝ}
+  {i : Fin (x.domain.length + 1)} (Φ : ℝ × ℝ → F ≃L[ℝ] E) {r : ℝ≥0∞} [Fact (1 ≤ r)]
 
 /-- **At the gluing parameter `0`, the weighted `W^{1,r}` seminorm on the ends is that of the ends
 of the cylinder `i` of `x.domain`**: two elements `ζ`, `ζ'` of `W1p F r` whose values both agree
 almost everywhere on `cylinderEnds ρ₀` with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (ξ (s, t))`, the value of `ξ`
-at the image of the point `(s, t)` of the cylinder `i` of `x.domain`, read in the frame `Φ` and
-weighted by `κ` itself, as `x.sobolevDomain` weights the cylinders, have the same seminorm
+at the image of the point `(s, t)` of the cylinder `i` of `x.domain`, read in the isomorphisms
+`Φ` and weighted by `κ` itself, as `x.sobolevDomain` weights the cylinders, have the same seminorm
 there. -/
 theorem w1pRestrictSeminorm_cylinderEnds_zero_eq_of_glueIncl
     {ξ : NodalGluing.GluedCurve ((0 : x.GluingParam).glueDomain hr).data → E}
     {ζ ζ' : CylinderSobolev.W1p F r}
     (hζ : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      ((ζ : Lp (F × F × F) r stripMeasure) q).1 = Real.exp (κ q.1) • (Φ.toEquiv q).symm
+      ((ζ : Lp (F × F × F) r stripMeasure) q).1 = Real.exp (κ q.1) • (Φ q).symm
         (ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
           ⟨x.domain.cylinders i,
             ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩)))
     (hζ' : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      ((ζ' : Lp (F × F × F) r stripMeasure) q).1 = Real.exp (κ q.1) • (Φ.toEquiv q).symm
+      ((ζ' : Lp (F × F × F) r stripMeasure) q).1 = Real.exp (κ q.1) • (Φ q).symm
         (ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
           ⟨x.domain.cylinders i,
             ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩))) :
     CylinderSobolev.W1p.restrictSeminorm F r (cylinderEnds ρ₀) ζ =
       CylinderSobolev.W1p.restrictSeminorm F r (cylinderEnds ρ₀) ζ' := by
-  have := Φ.finiteDimensional
+  have := (Φ 0).toLinearEquiv.symm.finiteDimensional
   exact CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq hζ hζ'
 
 /-- **At the gluing parameter `0`, the weighted `L^r` seminorm on the ends is that of the ends of
 the cylinder `i` of `x.domain`**: two elements `f`, `f'` of `Lp F r stripMeasure` that both agree
 almost everywhere on `cylinderEnds ρ₀` with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (η (∂_s))`, the value on
 `∂_s` of a one-form `η`, in the class `GluingParam.coreClass` of the cylinder `i` at the point
-`e^{2π(s + i t)}`, read in the frame `Φ` and weighted by `κ` itself, have the same seminorm
-there. -/
+`e^{2π(s + i t)}`, read in the isomorphisms `Φ` and weighted by `κ` itself, have the same
+seminorm there. -/
 theorem lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass
     {η : ∀ (_ : ((0 : x.GluingParam).glueDomain hr).V) (z : OnePoint ℂ),
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] E} {f f' : Lp F r stripMeasure}
     (hf : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      f q = Real.exp (κ q.1) • (Φ.toEquiv q).symm
+      f q = Real.exp (κ q.1) • (Φ q).symm
         (η ((0 : x.GluingParam).coreClass hr (x.domain.cylinders i))
           ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
           (OnePoint.cylinderExpDeriv q (1, 0))))
     (hf' : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      f' q = Real.exp (κ q.1) • (Φ.toEquiv q).symm
+      f' q = Real.exp (κ q.1) • (Φ q).symm
         (η ((0 : x.GluingParam).coreClass hr (x.domain.cylinders i))
           ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
           (OnePoint.cylinderExpDeriv q (1, 0)))) :
