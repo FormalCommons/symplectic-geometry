@@ -344,11 +344,13 @@ theorem liouvilleField_mpullbackDCSegment_apply {x : M}
     (hψ : IsManifoldStrictlyPlurisubharmonicAt E ψ (Ψ x)) (s : unitInterval) :
     (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField x =
       VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ
-        (dCLiouvilleField ((1 - (s : ℝ)) • (φ - ContMDiffMap.const 0) + (s : ℝ) • ψ)) x := by
-  rw [mpullbackDCSegment_eq hΨ φ ψ 0 s, dCLiouvilleField_def]
+        (dCLiouvilleField ((1 - (s : ℝ)) • φ + (s : ℝ) • ψ)) x := by
+  have hφ0 : φ - ContMDiffMap.const 0 = φ := by ext; simp
+  have hpsh := isManifoldStrictlyPlurisubharmonicAt_segment hφ hψ 0 s
+  rw [hφ0] at hpsh
+  rw [mpullbackDCSegment_eq hΨ φ ψ 0 s, hφ0, dCLiouvilleField_def]
   exact SmoothForm.liouvilleField_mpullback_apply hΨ hdΨ
-    (isInvertible_flat_mextDerivₗ_covectorComplexStructure
-      (isManifoldStrictlyPlurisubharmonicAt_segment hφ hψ 0 s))
+    (isInvertible_flat_mextDerivₗ_covectorComplexStructure hpsh)
 
 /-- **The path of primitives is a Weinstein homotopy.** Let `Ψ` have invertible differential at
 every point and let `φ`, `ψ` be strictly plurisubharmonic at every point. Then the family
@@ -382,14 +384,12 @@ theorem isWeinsteinHomotopy_mpullbackDCSegment
       (fun s ↦ (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField)
       (fun s x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x)) := by
   have hfam := isSmoothFamily_mpullbackDCSegment hΨ φ ψ
-  have hs : ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ (fun s : unitInterval ↦ (s : ℝ)) := contMDiff_subtypeVal_Icc
   refine ⟨hfam.mextDeriv, fun p ↦ (hfam.contMDiffAt_liouvilleField
       (isInvertible_flat_mextDerivₗ_mpullbackDCSegment hΨ (hdΨ p.2) (hφ _) (hψ _) p.1)), ?_,
     fun s ↦ ?_, hbarrier⟩
-  · exact (((contMDiff_const.sub (hs.comp contMDiff_fst)).mul
-      ((φ.contMDiff.comp hΨ).comp contMDiff_snd)).add ((hs.comp contMDiff_fst).mul
-      ((ψ.contMDiff.comp hΨ).comp contMDiff_snd)))
-  set g : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ := (1 - (s : ℝ)) • (φ - ContMDiffMap.const 0) + (s : ℝ) • ψ
+  · exact contMDiff_one_sub_mul_add_mul (φ.contMDiff.comp hΨ) (ψ.contMDiff.comp hΨ)
+  have hφ0 : φ - ContMDiffMap.const 0 = φ := by ext; simp
+  set g : C^∞⟮𝓘(ℝ, E), M; ℝ⟯ := (1 - (s : ℝ)) • φ + (s : ℝ) • ψ
   have hnd : SmoothTwoForm.IsNondegenerate
       (mextDerivₗ 𝓘(ℝ, E) 1 (mpullbackDCSegment Ψ hΨ φ ψ s)) :=
     SmoothTwoForm.isNondegenerate_def.2 fun x ↦
@@ -403,8 +403,8 @@ theorem isWeinsteinHomotopy_mpullbackDCSegment
   have hgrad : IsGradientLike (fun x ↦ (1 - (s : ℝ)) * φ (Ψ x) + s * ψ (Ψ x))
       (mpullbackDCSegment Ψ hΨ φ ψ s).liouvilleField := by
     rw [hf, hX]
-    exact (isGradientLike_dCLiouvilleField fun y ↦
-      isManifoldStrictlyPlurisubharmonicAt_segment (hφ y) (hψ y) 0 s).mpullback hΨ hdΨ
+    refine (isGradientLike_dCLiouvilleField fun y ↦ ?_).mpullback hΨ hdΨ
+    simpa only [g, hφ0] using isManifoldStrictlyPlurisubharmonicAt_segment (hφ y) (hψ y) 0 s
   exact ⟨⟨SmoothForm.isClosed_mextDerivₗ _, hnd⟩,
     TauCeti.SmoothForm.contMDiff_liouvilleField (hα := hnd),
     TauCeti.SmoothForm.isLiouvilleVectorField_liouvilleField (hα := hnd), hcomplete s, hproper s,
