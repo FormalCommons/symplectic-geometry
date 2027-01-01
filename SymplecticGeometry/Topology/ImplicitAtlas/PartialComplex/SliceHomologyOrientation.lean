@@ -10,7 +10,6 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.OverlapSl
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceSupportCompact
 
 /-!
