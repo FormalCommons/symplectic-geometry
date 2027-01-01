@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Dilation
 import TauCeti.Analysis.Sobolev.Local.FirstOrder.Mollification
 import TauCeti.Analysis.Sobolev.WeakDeriv.Dilation
@@ -102,12 +101,7 @@ private theorem exists_contDiff_approx_closedBall_zero (hρ : 0 < ρ)
   have hDc : HasWeakFDerivOn μ Ω (fun x ↦ u (c • x)) Dc := hD'.comp_smul hc hmaps
   have huc : ContinuousOn (fun x ↦ u (c • x)) Ω :=
     hu.comp (continuous_const_smul c).continuousOn (hmaps.mono_right ball_subset_closedBall)
-  have hDcLp : MemLp Dc r μ := by
-    have h : MemLp (fun x ↦ D' (c • x)) r μ := by
-      refine MemLp.comp_of_map (g := D') (f := (c • ·)) ?_ (measurable_const_smul c).aemeasurable
-      rw [Measure.map_addHaar_smul μ hc]
-      exact hD'Lp.smul_measure ENNReal.ofReal_ne_top
-    exact h.const_smul c
+  have hDcLp : MemLp Dc r μ := (hD'Lp.comp_smul hc).const_smul c
   have hBΩ : B ⊆ Ω := closedBall_subset_ball ((lt_div_iff₀ hc0).2 (by nlinarith))
   -- Mollify the dilated map.
   obtain ⟨w, hw, -, hwD, hwu⟩ := MemW1pLoc.exists_seq_contDiff_tendsto
