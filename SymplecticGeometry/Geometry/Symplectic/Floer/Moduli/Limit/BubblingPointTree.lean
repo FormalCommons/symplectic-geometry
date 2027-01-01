@@ -89,6 +89,8 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   a ghost level from such a source, from the sphere of the level at a base point that is not a
   bubbling point of the level, or the point at `∞` of the sphere below the neck, with the
   attaching point of that sphere as base point.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`: the relation between such a source
+  and a set of points that says, for a neck, that its centre is in the set.
 
 ## Main results
 
@@ -105,13 +107,14 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
 * `Trajectory.exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`:
   the same tree, with the last claim stated for each level on its own: a level of the tree of the
   bubbling point with its sphere, a level of the tree of a component, or a level that
-  `BubbleLevelTree.IsConstRescaledLevel` describes (`BubbleTreeLevelSources.lean`), with the
-  readings at a level, or the centre and the points in a neck, of the tree of the bubbling point
-  as its sources, the readings of the latter at the level below the neck diverging along the
-  subsequence, and the value of its constant sphere: that of the sphere of the level at the
-  base point of the tree of rescaled differences, a point that is not a bubbling point of the
+  `BubbleLevelTree.IsConstRescaledLevelWithPoints` describes (`BubbleTreeLevelSources.lean`),
+  with the readings at a level, or the centre and the points in a neck, of the tree of the
+  bubbling point as its sources, the readings of the latter at the level below the neck diverging
+  along the subsequence, and the value of its constant sphere: that of the sphere of the level at
+  the base point of the tree of rescaled differences, a point that is not a bubbling point of the
   level, or, for the neck above the level `n`, that of the sphere of the level `n` at `∞`, the
-  base point being then the point `T.w n` at which `n` is attached.
+  base point being then the point `T.w n` at which `n` is attached; for such a neck, the centre
+  `T.s' n` is one of the points of the witnessing tree.
 
 ## References
 
@@ -211,6 +214,74 @@ theorem IsLevelOrNeckPoint.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono �
     · exact .inl (T.compStrictMono_s' hχ hP n).symm
     · exact .inr ⟨l, by simp, by simpa only [levelCoord_compStrictMono, comp_apply] using hl⟩
 
+variable (T) in
+/-- **The centre of a neck among a set of points.** A relation between the sources of
+`IsLevelOrNeckPoint` and sets `Z` of sequences of points: for a level `c` of `T` (the source
+`Sum.inl c`) it always holds, and for the neck above a level `n` of `T` (the source `Sum.inr n`)
+it says that the centre `T.s' n` of `n` is in `Z`. It is the relation on the set of points of
+the witnessing tree in `BubbleLevelTree.IsConstRescaledLevelWithPoints` for the ghost levels of
+a tree of a bubbling point. -/
+def HasNeckCentre : T.ι ⊕ T.ι → Set (ℕ → ℝ × ℝ) → Prop :=
+  Sum.elim (fun _ _ ↦ True) fun n Z ↦ T.s' n ∈ Z
+
+@[simp]
+theorem hasNeckCentre_inl_iff {c : T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
+    T.HasNeckCentre (.inl c) Z ↔ True :=
+  Iff.rfl
+
+@[simp]
+theorem hasNeckCentre_inr_iff {n : T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
+    T.HasNeckCentre (.inr n) Z ↔ T.s' n ∈ Z :=
+  Iff.rfl
+
+/-- **A larger set of points.** A set that contains a set with the centre of a neck has it too. -/
+theorem HasNeckCentre.mono {s : T.ι ⊕ T.ι} {Z Z' : Set (ℕ → ℝ × ℝ)} (h : T.HasNeckCentre s Z)
+    (hZ : Z ⊆ Z') : T.HasNeckCentre s Z' := by
+  rcases s with c | n
+  · trivial
+  · exact hZ h
+
+/-- **Along a subsequence.** The tree of levels read along a strictly increasing `χ` has the
+centres `T.s' n ∘ χ` (`compStrictMono_s'`), so a set `Z` has the centre of a neck of it exactly
+when the set of the sequences whose readings along `χ` lie in `Z` has the centre of that neck
+of `T`. -/
+theorem hasNeckCentre_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {s : T.ι ⊕ T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
+    (T.compStrictMono hχ hP).HasNeckCentre s Z ↔
+      T.HasNeckCentre s ((fun w ν ↦ w (χ ν)) ⁻¹' Z) := by
+  rcases s with c | n
+  · exact Iff.rfl
+  · refine (hasNeckCentre_inr_iff (T := T.compStrictMono hχ hP)).trans ?_
+    rw [compStrictMono_s', hasNeckCentre_inr_iff, mem_preimage]
+    rfl
+
+/-- **Read along a subsequence.** If a set `Z` has the centre of a neck of `T`, then the
+readings along a strictly increasing `χ` of the sequences of `Z` have the centre of that neck of
+the tree of levels read along `χ`; `HasNeckCentre.of_compStrictMono` goes the other way. -/
+theorem HasNeckCentre.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {s : T.ι ⊕ T.ι} {Z : Set (ℕ → ℝ × ℝ)} (h : T.HasNeckCentre s Z) :
+    (T.compStrictMono hχ hP).HasNeckCentre s ((fun w ν ↦ w (χ ν)) '' Z) :=
+  (hasNeckCentre_compStrictMono_iff hχ hP).2 (h.mono (subset_preimage_image _ _))
+
+/-- **Lifted from a subsequence.** If a set `Z` has the centre of a neck of the tree of levels
+read along a strictly increasing `χ`, and a map `L` of sequences sends the reading
+`fun ν ↦ T.s' n (χ ν)` of the centre of that neck back to `T.s' n`, then the image `L '' Z` has
+the centre of that neck of `T`. This is the relation on the sets of points that
+`BubbleLevelTree.IsConstRescaledLevelWithPoints.of_comp` asks for, with `L` the lift of
+the points. -/
+theorem HasNeckCentre.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {s : T.ι ⊕ T.ι} {Z : Set (ℕ → ℝ × ℝ)} (h : (T.compStrictMono hχ hP).HasNeckCentre s Z)
+    {L : (ℕ → ℝ × ℝ) → ℕ → ℝ × ℝ} (hL : ∀ n, s = .inr n → L (fun ν ↦ T.s' n (χ ν)) = T.s' n) :
+    T.HasNeckCentre s (L '' Z) := by
+  rcases s with c | n
+  · trivial
+  · have h' := hasNeckCentre_inr_iff.1 h
+    rw [compStrictMono_s'] at h'
+    exact ⟨_, h', hL n rfl⟩
+
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace TauCeti.SmoothTwoForm.BubbleTreeSpheres
@@ -263,7 +334,8 @@ namespace SymplecticGeometry.Floer
 namespace Trajectory
 
 open MeasureTheory Metric TauCeti NodalGluing
-open SmoothTwoForm.BubbleTreeLevels (isLevelOrNeckPoint_inl_iff isLevelOrNeckPoint_inr_iff)
+open SmoothTwoForm.BubbleTreeLevels (isLevelOrNeckPoint_inl_iff isLevelOrNeckPoint_inr_iff
+  hasNeckCentre_inr_iff)
 open SmoothTwoForm.BubbleTreeSpheres (isLevelOrNeckValue_inl_iff isLevelOrNeckValue_inr_iff)
 open scoped Manifold TauCeti.ComplexManifold
 
@@ -724,8 +796,9 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
 * `ιT c` for a level `c` of `T`, with the sphere `T.sphere c`;
 * `ιS l c` for a level `c` of the tree `S l` of a component `l` with `P l`, the trees `S l` being
   full subtrees of `R` through `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbedding`);
-* or a constant level of a tree of rescaled differences along `φ`
-  (`BubbleLevelTree.IsConstRescaledLevel`), whose points come from one source of two kinds
+* or a constant level of a tree of rescaled differences along `φ` whose set of points is
+  recorded (`BubbleLevelTree.IsConstRescaledLevelWithPoints`), whose points come from one source
+  of two kinds
   (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`): for a
   level `c` of `T` (`Sum.inl c`), the readings `ν ↦ T.levelCoord c ν (y l (χ ν))` at `c` of the
   points of components `l`; for the neck above a level `n` of `T` (`Sum.inr n`), the centres
@@ -736,11 +809,14 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
   read in `ℂ` through `equivRealProdCLM.symm`, for the source `Sum.inl c`, where `wQ` is
   moreover not a bubbling point of `c` (`wQ ∉ T.Z c`), and the value `T.sphere n ∞` for the
   source `Sum.inr n`, where `wQ` is then the attaching point `T.w n` of `n`
-  (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`).
+  (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`). For the source `Sum.inr n`,
+  the centre `T.s' n` is moreover one of the points of the witnessing tree
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`).
 
 A level of the third kind stays one along every further subsequence of `φ`
-(`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`), and its points in a neck keep the
-divergence along it (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.comp_tendsto`). -/
+(`BubbleLevelTree.IsConstRescaledLevelWithPoints.comp_strictMono`), and its points in a neck
+keep the divergence along it
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.comp_tendsto`). -/
 theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -800,8 +876,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
           (∀ j, U (ιT j) = T.sphere j) ∧
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨
-            R.IsConstRescaledLevel U φ (T.IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) φ)
-              T.IsLevelOrNeckValue X := by
+            R.IsConstRescaledLevelWithPoints U φ (T.IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) φ)
+              T.IsLevelOrNeckValue T.HasNeckCentre X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
@@ -814,13 +890,15 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   · exact .inl h
   · exact .inr (.inl h)
   · obtain ⟨hQ, B, hB⟩ := h₁ k
-    exact .inr (.inr (hB.isConstRescaledLevel hQ (s := .inl (j₁ k))
+    exact .inr (.inr (hB.isConstRescaledLevelWithPoints hQ (s := .inl (j₁ k))
       (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩)
-      (isLevelOrNeckValue_inl_iff.2 ⟨rfl, hw₁ k⟩) x))
+      (isLevelOrNeckValue_inl_iff.2 ⟨rfl, hw₁ k⟩) trivial x))
   · obtain ⟨hQ, B, hB⟩ := h₂ k
     rw [← hw₂ k] at hQ
-    refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_)
-      (isLevelOrNeckValue_inr_iff.2 ⟨hw₂ k, rfl⟩) x))
+    -- The points are indexed by `Option _`, the index `none` giving the centre `T.s' (n₂ k)`.
+    refine .inr (.inr (hB.isConstRescaledLevelWithPoints hQ (s := .inr (n₂ k))
+      (fun b ↦ ?_) (isLevelOrNeckValue_inr_iff.2 ⟨hw₂ k, rfl⟩)
+      (hasNeckCentre_inr_iff.2 (mem_range_self none)) x))
     rcases b with _ | b
     · exact isLevelOrNeckPoint_inr_iff.2 (.inl rfl)
     · exact isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l₂ k b, rfl, hdiv k b⟩)

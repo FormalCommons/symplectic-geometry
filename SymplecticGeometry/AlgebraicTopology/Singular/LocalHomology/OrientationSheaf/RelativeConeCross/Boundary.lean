@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Basic
 import SymplecticGeometry.CategoryTheory.Preadditive.ZSMul
 
@@ -107,7 +108,7 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary {E 
   have hC := isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton k F N q
     (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) {x}
     (relativeConeSupportOf_coeOrderHom_singleton_of_mem hx)
-  have hD : IsIso ((ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+  have hD : IsIso ((𝕆ᵥ[k] F).map
       (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
         (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
           (op ({x} : Compacts (TopCat.of M))).unop)
@@ -122,9 +123,9 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary {E 
   -- The square at `{x}`, with the map `b` after the component and the map `c` on its other side,
   -- both isomorphisms.
   have H : ∃ (Y : ModuleCat.{w} k) (b : _ ⟶ Y)
-      (c : _ ⟶ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj Y), IsIso b ∧ IsIso c ∧
+      (c : _ ⟶ (𝕆ᵥ[k] F).obj Y), IsIso b ∧ IsIso c ∧
       (relativeConeOrientationLineCross k F N (q + 1)).app (op {x}) ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map b =
+        (𝕆ᵥ[k] F).map b =
         ((-1 : ℤ) ^ finrank ℝ F) • c :=
     ⟨_, _, _, hδ', IsIso.comp_isIso' hδ (IsIso.comp_isIso' hC hD),
       relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app k F N q (op {x})⟩

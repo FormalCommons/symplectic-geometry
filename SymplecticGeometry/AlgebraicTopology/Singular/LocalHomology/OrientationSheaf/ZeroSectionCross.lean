@@ -19,6 +19,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.FlatCoefficients
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.CategoryTheory.Monoidal.TensorRightNatTrans
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
@@ -275,7 +276,7 @@ def orientationLineCrossKPresheafHomOf :
     Z.monotone.functor.op ⋙ localHomologyFunctor (ModuleCat.of k k) Y a ⟶
       ((prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
           localHomologyFunctor (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) where
+        𝕆ᵥ[k] F where
   app K := curry (orientationLineCrossKPresheafHomOfApp k F Y a Z K)
   naturality K K' h := by
     rw [Functor.comp_map _ (ihom _), ← curry_natural_left, ← curry_natural_right]
@@ -343,7 +344,7 @@ theorem localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app {Y' : Type 
     localHomologyMap (ModuleCat.of k k) g (hZ K) a ≫
         (orientationLineCrossKPresheafHomOf k F Y' a Z').app (op K) =
       (orientationLineCrossKPresheafHomOf k F Y a Z).app (op K) ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+        (𝕆ᵥ[k] F).map
           (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
             (Set.preimage_prodMap_prod_subset
               (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) (hZ K))
@@ -382,9 +383,9 @@ def orientationLineCrossKPresheafHom :
     localHomologyKPresheaf (ModuleCat.of k k) Y a ⟶
       (TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
           (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) :=
+        𝕆ᵥ[k] F :=
   orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) ≫
-    eqToHom (congrArg (· ⋙ ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    eqToHom (congrArg (· ⋙ 𝕆ᵥ[k] F)
       (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
         (finrank ℝ F + a))).symm
 
@@ -395,7 +396,7 @@ with the pullback along the zero section `z`
 theorem orientationLineCrossKPresheafHom_def :
     orientationLineCrossKPresheafHom k F Y a =
       orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) ≫
-        eqToHom (congrArg (· ⋙ ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        eqToHom (congrArg (· ⋙ 𝕆ᵥ[k] F)
           (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
             (finrank ℝ F + a))).symm :=
   (rfl)
@@ -406,18 +407,18 @@ theorem orientationLineCrossKPresheafHom_def :
 theorem orientationLineCrossKPresheafHom_app_eq_comp (K : (Compacts (TopCat.of Y))ᵒᵖ) :
     (orientationLineCrossKPresheafHom k F Y a).app K =
       (orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y))).app K ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+        (𝕆ᵥ[k] F).map
           (localHomologyRestriction (ModuleCat.of k k)
             (image_zeroSectionProd F (K.unop : Set Y)).subset (finrank ℝ F + a)) := by
   -- The identification of the targets along `{0} × K = z(K)` is the restriction between them.
   have e : ∀ p : (((prodSupportOf {(0 : F)}
           (Compacts.coeOrderHom (TopCat.of Y))).monotone.functor.op ⋙
           localHomologyFunctor (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-            ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj K =
+            𝕆ᵥ[k] F).obj K =
         ((TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
           (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-            ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj K,
-      eqToHom p = (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+            𝕆ᵥ[k] F).obj K,
+      eqToHom p = (𝕆ᵥ[k] F).map
         (localHomologyRestriction (ModuleCat.of k k)
           (image_zeroSectionProd F (K.unop : Set Y)).subset (finrank ℝ F + a)) := fun _ ↦ by
     rw [localHomologyRestriction_eq_eqToHom _ (image_zeroSectionProd F (K.unop : Set Y)),
@@ -549,7 +550,7 @@ coefficients `localHomologyTensorNatIso`, then `e`, then the inverse of the cros
 the orientation line, `orientationLineCrossKPresheafHomOf`, tensored with `N`. -/
 def orientationLineCrossTensorIso
     (e : tensorRight M ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
+      𝕆ᵥ[k] F ⋙ tensorRight N)
     (hZ : ∀ K, IsClosed (Z K)) :
     (prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
         localHomologyFunctor M (F × Y) (finrank ℝ F + a) ≅
@@ -564,7 +565,7 @@ def orientationLineCrossTensorIso
 
 theorem orientationLineCrossTensorIso_def
     (e : tensorRight M ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
+      𝕆ᵥ[k] F ⋙ tensorRight N)
     (hZ : ∀ K, IsClosed (Z K)) :
     orientationLineCrossTensorIso k F Y a Z e hZ =
       haveI := isIso_orientationLineCrossKPresheafHomOf k F Y a Z hZ
@@ -581,7 +582,7 @@ is the inverse of the change of coefficients `Hₙ(F × Y, F × Y ∖ {0} × Z K
 Hₙ(F × Y, F × Y ∖ {0} × Z K; M)` followed by `e`. -/
 theorem orientationLineCrossTensorIso_hom_app_comp
     (e : tensorRight M ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
+      𝕆ᵥ[k] F ⋙ tensorRight N)
     (hZ : ∀ K, IsClosed (Z K)) (K : (Compacts W)ᵒᵖ) :
     (orientationLineCrossTensorIso k F Y a Z e hZ).hom.app K ≫
         ((orientationLineCrossKPresheafHomOf k F Y a Z).app K ▷ N) =
@@ -611,9 +612,9 @@ along `u`, and the map `g_* ⊗ v` of `Hₐ(Y, Y ∖ Z K; k) ⊗ N` correspond u
 theorem orientationLineCrossTensorIso_hom_app_naturality {Y' : Type w} [TopologicalSpace Y']
     (Z' : Compacts W →o Set Y') {M' N' : ModuleCat.{w} k} [Module.Flat k M']
     (e : tensorRight M ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
+      𝕆ᵥ[k] F ⋙ tensorRight N)
     (e' : tensorRight M' ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N')
+      𝕆ᵥ[k] F ⋙ tensorRight N')
     (hZ : ∀ K, IsClosed (Z K)) (hZ' : ∀ K, IsClosed (Z' K)) (L : F ≃L[ℝ] F) (g : C(Y, Y'))
     (hg : ∀ K, g ⁻¹' Z' K ⊆ Z K) (u : M ⟶ M') (v : N ⟶ N')
     (he : ∀ H : ModuleCat.{w} k, H ◁ u ≫ e'.hom.app H =
@@ -637,7 +638,7 @@ theorem orientationLineCrossTensorIso_hom_app_naturality {Y' : Type w} [Topologi
   have hC : localHomologyMap (𝟙_ (ModuleCat.{w} k)) g (hg K) a ≫
       (orientationLineCrossKPresheafHomOf k F Y' a Z').app (op K) =
       (orientationLineCrossKPresheafHomOf k F Y a Z).app (op K) ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+        (𝕆ᵥ[k] F).map
           (localHomologyMap (𝟙_ (ModuleCat.{w} k))
             ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g) hS (finrank ℝ F + a)) ≫
         (pre (ModuleCat.ofHom
@@ -684,8 +685,8 @@ theorem compose_pullback_obj_obj_of_eq_localHomologyKPresheaf
     (hQ : Q.obj = localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) :
     (TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
           (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) =
-      ((TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        𝕆ᵥ[k] F =
+      ((TopCat.KSheaf.compose 𝕆ᵥ[k] F).obj
         ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
           Q)).obj := by
   rw [TopCat.KSheaf.compose_obj_obj, TopCat.KSheaf.pullback_obj_obj, hQ]
@@ -700,7 +701,7 @@ def orientationLineCrossKSheafIsoOf (P : TopCat.KSheaf (ModuleCat.{w} k) (TopCat
     (Q : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of (F × Y)))
     (hP : P.obj = localHomologyKPresheaf (ModuleCat.of k k) Y a)
     (hQ : Q.obj = localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) :
-    P ≅ (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+    P ≅ (TopCat.KSheaf.compose 𝕆ᵥ[k] F).obj
       ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj Q) :=
   ObjectProperty.isoMk _ (eqToIso hP ≪≫ asIso (orientationLineCrossKPresheafHom k F Y a) ≪≫
     eqToIso (compose_pullback_obj_obj_of_eq_localHomologyKPresheaf k F Y a Q hQ))
@@ -749,7 +750,7 @@ is `orientationLineCrossKSheafIsoOf` for these two K-sheaves. -/
 def orientationLineCrossKSheafIso :
     haveI := ChartedSpace.locallyCompactSpace E' Y
     orientationKSheaf (ModuleCat.of k k) Y E' ≅
-      (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+      (TopCat.KSheaf.compose 𝕆ᵥ[k] F).obj
         ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
           (prodOrientationKSheaf k F Y E')) :=
   haveI := ChartedSpace.locallyCompactSpace E' Y
@@ -779,7 +780,7 @@ cancels the factor `L` from the pointwise cross product `orientationLineCrossEqu
 (`orientationLineCrossSheafIso_stalk`). -/
 def orientationLineCrossSheafIso :
     haveI := ChartedSpace.locallyCompactSpace E' Y
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+    (sheafCompose _ 𝕆ᵥ[k] F).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
             (prodOrientationKSheaf k F Y E'))) ≅
@@ -813,17 +814,17 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStal
       (TopCat.KSheaf.sheafStalkIso (orientationKSheaf (ModuleCat.of k k) Y E') y).hom ≫
       (orientationLineCrossKSheafIso k F Y E').hom.hom.app (op {y}) ≫
       eqToHom (TopCat.KSheaf.compose_obj_obj_obj
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        𝕆ᵥ[k] F
         ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
           (prodOrientationKSheaf k F Y E')) (op {y})) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+      (𝕆ᵥ[k] F).map
         (eqToHom (TopCat.KSheaf.pullback_obj_obj_obj_singleton (injective_zeroSectionProd F Y)
           (prodOrientationKSheaf k F Y E') y)) =
-    (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) y
+    (TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F y
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
             (prodOrientationKSheaf k F Y E'))).presheaf).hom ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+      (𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.stalkPullbackIso _ (zeroSectionProd F Y) _ y).inv ≫
           (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom) := by
@@ -849,7 +850,7 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
     (t : haveI := ChartedSpace.locallyCompactSpace E' Y
       ↑((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of Y) y).obj
         ((sheafCompose (Opens.grothendieckTopology (TopCat.of Y))
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+            𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
               (prodOrientationKSheaf k F Y E')))).obj))
@@ -859,7 +860,7 @@ theorem orientationLineCrossSheafIso_stalk_apply (y : Y)
       ((TopCat.Sheaf.stalkPullbackIso _ (zeroSectionProd F Y)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
             (prodOrientationKSheaf k F Y E')) y).inv
-        (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) y
+        (((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F y
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
               (prodOrientationKSheaf k F Y E'))).obj).hom t).hom l)) =
@@ -919,7 +920,7 @@ theorem orientationLineCrossSheafIso_stalk (y : Y)
     (t : haveI := ChartedSpace.locallyCompactSpace E' Y
       ↑((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of Y) y).obj
         ((sheafCompose (Opens.grothendieckTopology (TopCat.of Y))
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+            𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
               (prodOrientationKSheaf k F Y E')))).obj)) :
@@ -928,7 +929,7 @@ theorem orientationLineCrossSheafIso_stalk (y : Y)
         ((TopCat.Presheaf.stalkFunctor _ y).map (orientationLineCrossSheafIso k F Y E').hom.hom t) =
       Module.Invertible.linearMapEquivOfEquivTensor
         (orientationLineCrossEquiv k F y (finrank ℝ E')).symm
-        (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) y
+        (((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F y
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (zeroSectionProd F Y)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × Y))).inverse.obj
               (prodOrientationKSheaf k F Y E'))).obj).hom t ≫

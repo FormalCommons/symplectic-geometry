@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.Topology.Sheaves.Restrict.Compose
 
 /-!
@@ -698,7 +699,7 @@ def twistedSliceIso :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
     (Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))) ≅
@@ -752,16 +753,16 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
         ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I'.interior C))).inverse.obj
           (orientationKSheaf (ModuleCat.of k k) (I'.interior C) E')) y).hom =
     ((h.interiorSliceSource e).sheafRestrictStalkIso
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))) y).hom ≫
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
         (y : I'.interior C)
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+      (𝕆ᵥ[k] F).map
         (((h.interiorSliceSource e).sheafRestrictStalkIso
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
@@ -774,7 +775,7 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
                 (TopCat.of (F × I'.interior C))).inverse.obj
                 (prodOrientationKSheaf k F (I'.interior C) E'))) y).hom) ≫
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
         (y : I'.interior C)
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
@@ -796,11 +797,11 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
     Category.assoc]
   erw [h4]
   have hA := Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_assoc
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (h.interiorSliceSource e) y
+    𝕆ᵥ[k] F (h.interiorSliceSource e) y
     ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
         (prodOrientationKSheaf k F (I'.interior C) E')))
-    ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    ((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
         (y : I'.interior C)
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.zeroSectionProd F (I'.interior C))).obj
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (F × I'.interior C))).inverse.obj
@@ -811,11 +812,11 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
     (Iso.hom_inv_id_assoc _ _).symm)).trans hA))).trans ?_
   refine (whisker_eq _
     (TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      𝕆ᵥ[k] F
       (X := TopCat.of (h.interiorSliceSource e)) y (sliceRestrictPullbackIso h he k).hom
       _)).trans ?_
   exact Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_assoc
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (h.interiorSliceSource e) y
+    𝕆ᵥ[k] F (h.interiorSliceSource e) y
     ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
       ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
         (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) _
@@ -936,7 +937,7 @@ theorem twistedSliceIso_stalk_apply (y : h.interiorSliceSource e)
       ↑((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
         (X := TopCat.of (h.interiorSliceSource e)) y).obj
         ((Opens.sheafRestrict (X := TopCat.of _) (h.interiorSliceSource e)).obj
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+          ((sheafCompose _ 𝕆ᵥ[k] F).obj
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                 (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))))).obj))
@@ -948,13 +949,13 @@ theorem twistedSliceIso_stalk_apply (y : h.interiorSliceSource e)
         ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
             (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)) y).inv
-          (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+          (((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
             (y : I'.interior C)
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                 (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom
             (((h.interiorSliceSource e).sheafRestrictStalkIso
-              ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+              ((sheafCompose _ 𝕆ᵥ[k] F).obj
                 ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
                   ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
                     (TopCat.of (I.interior T))).inverse.obj
@@ -1010,7 +1011,7 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
     (s : letI := h.chartedSpace
       haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
       ↑(TopCat.Presheaf.stalk (X := TopCat.of (I'.interior C))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).obj
@@ -1026,7 +1027,7 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
         (he.orientationSheafStalkEquiv k ((y : I'.interior C) : C)
           ((h.mem_interiorSliceSource_iff (y : I'.interior C)).1 y.property)
           ((h.mem_interior_iff _).1 (y : I'.interior C).property) (y : I'.interior C).property)
-        (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
             (y : I'.interior C)
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
@@ -1043,7 +1044,7 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk (y : h.interi
   have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
   -- read `s` as the image of the germ `t` of the restriction to `V_e`
   obtain ⟨t, rfl⟩ : ∃ t, ((h.interiorSliceSource e).sheafRestrictStalkIso
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+      ((sheafCompose _ 𝕆ᵥ[k] F).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
             (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))) y).hom t = s :=

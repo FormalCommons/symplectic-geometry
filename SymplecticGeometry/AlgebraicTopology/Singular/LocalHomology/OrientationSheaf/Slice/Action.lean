@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Transport
 import SymplecticGeometry.Topology.Sheaves.Equivariant.BaseChange
@@ -110,11 +111,11 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   have hA : (((orientationSheafEquivariantStructure k I ρ).restrict C hC).twistIso
         ((Representation.orientation τ).baseChange k) g).hom =
       ((TopCat.Sheaf.pushforwardSheafComposeIso
-           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+           𝕆ᵥ[k] F
            (TopCat.actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g)
            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
              (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).inv ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (ρ g))
           (TopCat.isoOfHomeo ((TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g))
