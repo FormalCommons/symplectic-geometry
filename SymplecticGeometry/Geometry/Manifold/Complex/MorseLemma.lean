@@ -15,7 +15,6 @@ import TauCeti.Geometry.Manifold.ExtChartAt.SelfModel
 import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.Morse.Hessian
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
