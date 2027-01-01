@@ -12,6 +12,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
+import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 
 /-!
 # Integrals over the windows `I × [0, 1]` of the strip
@@ -26,6 +27,8 @@ windows `I × [0, 1]`, as they appear in the window estimates on the cylinder `�
   `∫₀¹ ‖f (s, t)‖ᵖ dt ≤ Q` for every `s ∈ I`, then `∫_{I × [0, 1]} ‖f‖ᵖ ≤ |I| Q`.
 * `MeasureTheory.setLIntegral_Ioo_prod_Icc_le_four_mul`: the integral over `(c - 2, c + 2) × [0, 1]`
   is at most four times a bound for the integrals over the four unit windows that cover it.
+* `MeasureTheory.eLpNorm_restrict_Icc_prod_Icc_le_sum`: for `1 ≤ p`, the `Lᵖ` seminorm on
+  `[a, a + n] × [0, 1]` is at most the sum of those on the `n` unit windows that cover it.
 * `MeasureTheory.setLIntegral_Ioo_prod_Icc_enorm_rpow_le_of_eLpNorm_le`: bounds
   `‖f‖_{Lᵖ} ≤ C e^{l r}` on those four unit windows give
   `∫_{(c - 2, c + 2) × [0, 1]} ‖f‖ᵖ ≤ 4 |C|ᵖ e^{2 p |l|} e^{p l c}`.
@@ -105,6 +108,33 @@ theorem setLIntegral_Ioo_prod_Icc_le_four_mul {g : ℝ × ℝ → ℝ≥0∞} {c
     _ ≤ B + B + B + B := by
         gcongr <;> refine h _ ?_ <;> simp
     _ = 4 * B := by ring
+
+/-- **The `Lᵖ` seminorm on a window of integer width.** For `1 ≤ p`, the `Lᵖ` seminorm of `f`
+on `[a, a + n] × [0, 1]` is at most the sum of its `Lᵖ` seminorms on the `n` unit windows
+`[a + i, a + i + 1] × [0, 1]`, `i < n`, that cover it. -/
+theorem eLpNorm_restrict_Icc_prod_Icc_le_sum {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε]
+    [TopologicalSpace.PseudoMetrizableSpace ε] (f : ℝ × ℝ → ε) {p : ℝ≥0∞} (hp : 1 ≤ p) (a : ℝ)
+    (n : ℕ) :
+    eLpNorm f p (volume.restrict (Icc a (a + n) ×ˢ Icc 0 1)) ≤
+      ∑ i ∈ Finset.range n, eLpNorm f p (volume.restrict (Icc (a + i) (a + i + 1) ×ˢ Icc 0 1)) := by
+  induction n with
+  | zero =>
+    rw [Measure.restrict_eq_zero.2 (by simp [Real.volume_prod_Icc_zero_one])]
+    simp
+  | succ n ih =>
+    have hsub : Icc a (a + (n + 1 : ℕ)) ×ˢ Icc (0 : ℝ) 1 ⊆
+        Icc a (a + n) ×ˢ Icc 0 1 ∪ Icc (a + n) (a + n + 1) ×ˢ Icc 0 1 := by
+      rintro ⟨x, y⟩ ⟨⟨hx₁, hx₂⟩, hy⟩
+      push_cast at hx₂
+      rcases le_total x (a + n) with h | h
+      · exact Or.inl ⟨⟨hx₁, h⟩, hy⟩
+      · exact Or.inr ⟨⟨h, by linarith⟩, hy⟩
+    rw [Finset.sum_range_succ]
+    calc _ ≤ eLpNorm f p (volume.restrict (Icc a (a + n) ×ˢ Icc 0 1) +
+          volume.restrict (Icc (a + n) (a + n + 1) ×ˢ Icc 0 1)) :=
+          eLpNorm_mono_measure f ((Measure.restrict_mono hsub le_rfl).trans
+            (Measure.restrict_union_le _ _))
+      _ ≤ _ := (eLpNorm_add_measure_le f hp).trans (by gcongr)
 
 /-- **Exponential `Lᵖ` bounds on four unit windows bound the window of width four.** If `f` is
 continuous, `p ≠ 0`, and `‖f‖_{Lᵖ([r, r + 1] × [0, 1])} ≤ C e^{l r}` for
