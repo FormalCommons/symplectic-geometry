@@ -572,11 +572,11 @@ theorem stratifiedChainsToPointCompl_def (h : TauCeti.IsCellLike σ dim) {B : Se
     stratifiedChainsToPointCompl p L d h hM hpB e he =
       (stratifiedChainsDoubleComplex p L d h).totalAugmentation
         ((stratifiedChainsDoubleComplexXIso p L d h 0).hom ≫
-          stratifiedChainsColumnZeroToPointCompl p L d e) (by
-        rw [stratifiedChainsDoubleComplex_d, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
-          stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl L d _ h hM hpB
-            (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) {p} _ e he,
-          comp_zero]) :=
+          stratifiedChainsColumnZeroToPointCompl p L d e)
+        (stratifiedChainsAlongDoubleComplex_d_comp_XIso_hom_comp_columnZeroToCompl L d
+          (fun _ _ _ ↦ inter_subset_right) h hM hpB
+          (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) {p} (fun _ _ ↦ inter_subset_right) e
+          he) :=
   stratifiedChainsAlongToCompl_def L d _ p h hM hpB _ {p} _ e he
 
 variable (p) in
