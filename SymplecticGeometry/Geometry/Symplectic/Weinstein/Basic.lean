@@ -654,11 +654,17 @@ open Module
 
 namespace IsWeinsteinStructure
 
-/-- The sublevel `{x | f x ≤ c}` of the function of a Weinstein structure is compact, since the
+/-- The sublevel `f ⁻¹' Iic c` of the function of a Weinstein structure is compact, since the
 function is proper and bounded below. -/
+theorem isCompact_preimage_Iic (hW : IsWeinsteinStructure ω X f) (c : ℝ) :
+    IsCompact (f ⁻¹' Iic c) :=
+  hW.isProperMap.isCompact_preimage_Iic hW.bddBelow c
+
+/-- The sublevel `{x | f x ≤ c}` of the function of a Weinstein structure, as a subtype, is a
+compact space. -/
 theorem compactSpace_sublevel (hW : IsWeinsteinStructure ω X f) (c : ℝ) :
     CompactSpace {x | f x ≤ c} :=
-  isCompact_iff_compactSpace.1 (hW.isProperMap.isCompact_preimage_Iic hW.bddBelow c)
+  isCompact_iff_compactSpace.1 (hW.isCompact_preimage_Iic c)
 
 /-- **A regular sublevel of a Weinstein structure is a Weinstein domain.** Let `(ω, X, f)` be a
 Weinstein structure on a manifold `M` of dimension `n + 1` and `c` a regular value of `f`. Then the

@@ -666,7 +666,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   which meet only where `ft 1 = f`. -/
   obtain ⟨W₂, hW₂o, hDW₂, hW₂U', hW₂f, δ, ⟨hδ0, hδp⟩, hδQ, hW₂δ⟩ :=
     exists_isOpen_image_closedBall_subset_and_sublevel hfc
-      (hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _) (half_pos hp)
+      (hW.isCompact_preimage_Iic _) (half_pos hp)
       G.isSmoothEmbedding.isEmbedding.continuous G.isCompact_C G.isCompact_K.isClosed G.isOpen_N'
       G.U'.isOpen (O.isOpen.inter G.isOpen_G') (fun x hx ↦ ⟨hO hx, G.preimage_Iic_subset_G' hx⟩)
       ha ha₂0 (by linarith : f p < f p + ε) hRa hRU' G.pos_of_mem_K (fun y hy ↦ (hK₁im y hy).2)
@@ -698,7 +698,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_eqOn_steinSurround
   have hφO : f ⁻¹' Set.Iic (δ / 2) ⊆ O₇ := fun x (hx : f x ≤ δ / 2) ↦
     hW₁O₇ (hδW₁ (show f x < δ by linarith))
   have hφK : IsCompact (f ⁻¹' Set.Iic (δ / 2)) :=
-    hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _
+    hW.isCompact_preimage_Iic _
   have hφc : ∀ x, f x ∈ Set.Icc 0 (δ / 2) → x ∉ criticalPoints 𝓘(ℝ, E) f := by
     intro x hx hxc
     obtain rfl : x = p := hc ⟨hxc, by linarith [hx.1], by linarith [hx.2]⟩

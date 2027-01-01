@@ -301,7 +301,7 @@ namespace IsAbstractWeinsteinLefschetzFibration
 /-- The fibre `{f₀ ≤ 0}` of an abstract Weinstein Lefschetz fibration is compact. -/
 theorem isCompact_fibre (hF : IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ L) :
     IsCompact (f₀ ⁻¹' Iic 0) :=
-  hF.isWeinsteinStructure.isProperMap.isCompact_preimage_Iic hF.isWeinsteinStructure.bddBelow 0
+  hF.isWeinsteinStructure.isCompact_preimage_Iic 0
 
 /-- With no vanishing cycles, a Weinstein structure with a Morse function, the regular value
 `0` and its critical points in `{f₀ < 0}` is an abstract Weinstein Lefschetz fibration. -/
