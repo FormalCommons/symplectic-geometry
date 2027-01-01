@@ -1,0 +1,637 @@
+# Weinstein Lefschetz fibrations
+
+The detailed design of part 80 of `DESIGN.md`, *Weinstein Lefschetz
+fibrations*. It fixes the files of the part, their definitions and API, the
+Lean statements of its three milestones, the route of each long proof, what
+it takes from Tau Ceti, Mathlib and the other parts, and the building issues
+in an order in which they can be done.
+
+The milestones are the items `38Z5X` *Abstract Weinstein Lefschetz
+fibration* (statement `1JFZD@1`), `YPP90` *Vanishing cycles of a Stein
+Lefschetz fibration* (statement `PKEGN@1`) and `C0HHM` *Lefschetz fibrations
+on Weinstein domains* (statement `V393T@1`). The source is Giroux–Pardon
+[GirouxPardon2017], read in the authors' arXiv version 1411.6176v3:
+Definition 1.9, Theorem 1.10 and §6 (Theorem 6.1, Proposition 6.2,
+Definitions 6.3 and 6.4, Lemmas 6.5 and 6.6). Weinstein's handles
+[Weinstein1991] and Cieliebak–Eliashberg's Theorem 1.1 (a)
+[CieliebakEliashberg2012] were not read for this design; both keys are on
+the **Sources not read** line of `## Items of the plan` in `ERRATA.md`, and
+the design uses neither as a quoted result: the handle attachment is built
+here, and the first step of the existence theorem takes the library's own
+finite route (see `Weinstein/Stein/Deformation.lean`).
+
+Paths of Tau Ceti files are relative to `.lake/packages/TauCeti/TauCeti/`,
+and every Tau Ceti name below was checked at the pinned commit
+`cfcbe3fbcc2f`. Paths of new files are under `SymplecticGeometry/`. A new
+name without a namespace is in `SymplecticGeometry`.
+
+## Signs and setting
+
+- **Forms and primitives.** The library's Weinstein structures
+  (`SymplecticGeometry.IsWeinsteinStructure`,
+  `SymplecticGeometry.IsWeinsteinDomain`) have a Liouville field `X` of `ω`
+  and the primitive $\lambda=\iota_X\omega$ with $d\lambda=\omega$. Tau
+  Ceti's exact Lagrangian maps
+  (`TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap`,
+  `Geometry/Symplectic/Lagrangian/Exact.lean`) and contactization
+  (`Geometry/Contact/Contactization.lean`) are written for a one-form
+  $\theta$ with $\sigma=-d\theta$. So the part always passes
+  $\theta=-\lambda$: a map $L$ is exact for the plan, with
+  $dh=L^*\lambda$, exactly when it is Tau Ceti's exact Lagrangian map for
+  $\theta=-\lambda$ with primitive $-h$. The lemma
+  `isExactLagrangianMap_neg_interior_iff` of `Lefschetz/Basic.lean` states
+  this once; no statement elsewhere repeats the sign.
+- **The plane.** On $\mathbb C$, with $z=x+iy$, the part uses the form
+  $2\,dx\wedge dy$, the field $\frac12(x\partial_x+y\partial_y)$ and the
+  function $|z|^2$, as the plan does, so that
+  $\iota_X\omega=r^2d\theta$. The library's radial Weinstein structure
+  `SymplecticGeometry.isWeinsteinStructure_constSmooth_norm_sq`
+  (`Weinstein/Basic.lean`) is stated for a symplectic vector space with the
+  field $x/2$ and $\|x\|^2$; on $\mathbb C$ its form is taken to be
+  $2\,dx\wedge dy$, that is $2$ times `TauCeti.imInnerSymplecticForm`, and
+  `Stabilization.lean` records this as `stdPlaneForm` with the lemma that
+  the radial primitive on the circle of radius $\sqrt N$ is $N\,d\theta$.
+  Giroux–Pardon use $-J^*d(\frac12|z|^2)$, which is the same one-form.
+- **Tau Ceti's products of Liouville manifolds.** `DESIGN.md` names
+  `TauCeti.IsLiouvilleCompletion.exists_prod` and
+  `IsLiouvilleCompletion.prod_setOf_add_le`
+  (`Geometry/Symplectic/Liouville/Prod.lean`). The stabilization does not
+  need them: the fibre is carried as a Weinstein manifold (Decision 1), the
+  product of two Weinstein structures is again one (`Weinstein/Prod.lean`),
+  and its regular sublevel $\{f_0+|z|^2\le 0\}$ is a Weinstein domain by
+  the library's `IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`.
+  From Tau Ceti's product file only the Liouville property of the product
+  field is used, through
+  `TauCeti.SmoothTwoForm.interior_prodVectorField_prod_of_interior_eq`
+  (`Geometry/Symplectic/Manifold/Prod.lean`). Tau Ceti's
+  `prod_setOf_add_le` asks for functions that vanish on the domains, which
+  $f_0$ and $|z|^2$ do not; no normalization on $\mathbb C$ is then needed.
+- **Dimensions.** The total space has dimension $2(k+1)$ and the fibre
+  $2k$, with $k\ge 0$. The spheres are
+  `Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1`, with Mathlib's
+  manifold structure over `𝓡 k`; for $k=0$ this is the two points $\pm1$.
+  The orthogonal group is `Matrix.orthogonalGroup (Fin (k + 1)) ℝ`, acting
+  on the sphere by `EuclideanSpace` isometries.
+
+## Decisions
+
+1. **The fibre is a Weinstein manifold with a regular level.** The plan's
+   fibre is a Weinstein domain of dimension $2k$. The library's
+   `IsWeinsteinDomain` lives on a manifold over `𝓡∂ (n + 1)` and so has
+   dimension at least one, while for $k=0$ the fibre is a finite set of
+   points. The stabilization is built in the completion of the fibre in any
+   case. So an abstract fibration carries a boundaryless manifold $M_0$ of
+   dimension $2k$ with a Weinstein structure $(\omega_0,X_0,f_0)$, $f_0$
+   Morse, $0$ a regular value, and every critical point in $\{f_0<0\}$;
+   the fibre is the sublevel $\{f_0\le0\}$. This is the plan's object: for
+   $k\ge1$, `IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre`
+   shows the sublevel is a Weinstein domain, and
+   `IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre`
+   shows every compact Weinstein domain with a Morse function and exact
+   Lagrangian spheres in its interior arises so, through the completion
+   (`IsWeinsteinDomain.exists_isWeinsteinStructure_completion`,
+   `criticalPoints_completion_eq_image`,
+   `isManifoldNondegenerateCriticalPoint_completion_iff`,
+   `preimage_Iic_completion_eq_range`). The normalization $f_0=0$ on
+   $\partial W_0$ of the plan is then built in. For $k=0$ the fibre is a
+   finite set $\{f_0\le0\}$ of points, with $\omega_0=0$ and $X_0=0$, and a
+   vanishing cycle is an ordered pair of distinct points of it.
+2. **Morse functions.** The library's Weinstein structures allow
+   birth–death points. The fibre asks for Tau Ceti's `TauCeti.IsMorse` of
+   $f_0$, and the total space and every domain that the existence theorems
+   produce have Morse functions, stated with `TauCeti.IsMorse` on the
+   interior, so that the milestones say no less than the plan. Tau Ceti's
+   `TauCeti.IsWeinstein` (`Geometry/Symplectic/Weinstein/Basic.lean`) has
+   a Morse condition, but it is a structure on a Liouville completion with
+   a primitive and a Riemannian metric, not on a domain, and the library's
+   Weinstein API (flows, homotopies, handles, the Stein route) is written
+   for `IsWeinsteinStructure`; so the part adds `TauCeti.IsMorse` as a
+   separate hypothesis rather than moving to `TauCeti.IsWeinstein`, and
+   adds no Morse field to `IsWeinsteinDomain`.
+3. **"Given up to $O(k+1)$" and "defined up to deformation".** A vanishing
+   cycle is carried as a parametrization, a smooth embedding of the sphere;
+   two parametrizations that differ by an element of the orthogonal group
+   are identified by `VanishingCycle.Rel`, and the total space is a
+   predicate, `IsTotalSpace`, not a function. Its three theorems say what
+   the plan means: a total space exists
+   (`IsAbstractWeinsteinLefschetzFibration.exists_isTotalSpace`), any two
+   are deformation equivalent (`IsTotalSpace.deformationEquivalent`), and
+   the predicate depends on each cycle only through its class
+   (`isTotalSpace_congr_rel`). The deformation equivalence is that of part
+   77, *Stein domains*, in `Weinstein/Deformation.lean`; this file uses it
+   only as an equivalence relation invariant under isomorphism of domains,
+   and writes it `AreDeformationEquivalent` where a statement needs a name.
+   If `design/stein-domains.md` names it otherwise, its name replaces this
+   one here.
+4. **Handle attachment in a boundaryless manifold.** The library's
+   `Weinstein/Handle/` files work inside one Weinstein manifold, and
+   neither library glues Weinstein manifolds. Tau Ceti glues manifolds along
+   open subsets (`Geometry/Manifold/Gluing/GlueData.lean`:
+   `TopCat.GlueData.chartedSpace`, `TopCat.GlueData.IsCompatible.isManifold`,
+   and `Gluing/Map.lean` for maps out of the glued space), for
+   boundaryless pieces on one model. So the attachment glues the
+   completion of the domain to an open piece of the standard handle of
+   `Handle/Model.lean` along an open set, both boundaryless and modelled on
+   `EuclideanSpace ℝ (Fin (2 n))`, and the new domain is the regular
+   sublevel of the glued function. Attachment is characterized by
+   `IsCriticalHandleAttachment`, a predicate on a Weinstein structure
+   $(\omega',X',F')$ on a boundaryless $M'$, two regular levels $c<c'$ and
+   an embedding of the old domain onto $\{F'\le c\}$; the rest of the part
+   uses only the predicate and its existence and uniqueness theorems.
+5. **Uniqueness of the attachment over an interval.** Giroux–Pardon's
+   Lemma 6.6 says that a space of attachments is weakly contractible. The
+   part needs only that two attachments along the same spheres, and more
+   generally attachments along a smooth family of domains and Legendrian
+   isotopies, give deformation equivalent domains: the case of $\partial
+   D^1$ extended over $D^1$. `ERRATA.md` records this as a difference
+   (*Giroux–Pardon's Lemma 6.6 only over an interval*).
+6. **The second half of the passage to a Stein domain.** `DESIGN.md`
+   leaves the choice between two routes to this file. It takes the first:
+   carry paths along the constructions that the Stein side already uses.
+   `IsWeinsteinStructure.exists_isSteinStructureOn_top_smul`
+   (`Stein/FiniteType.lean`), with
+   `isWeinsteinHomotopy_one_sub_mul_add_mul` (`Rescale.lean`), already
+   joins the end of the finite homotopy to a Stein structure on the whole
+   completion by a Weinstein homotopy once the statement that
+   `Stein/Domain.lean` uses returns the witnesses of its call; then only
+   the step of `Stein/Level.lean` (`mpullbackDCSegment`,
+   `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`) needs a new
+   homotopy. Giroux's Theorem 17 would need a new path of Liouville forms
+   on the domain and its own gradient-like estimates, which nothing in the
+   library provides.
+7. **File names.** `DESIGN.md` names
+   `Weinstein/Stein/DomainDeformation.lean`, which with the existing
+   `Weinstein/Stein/Domain.lean` would be a `Foo.lean`/`FooBar.lean` pair;
+   the file is `Weinstein/Stein/Deformation.lean`. The steps of the
+   proposition on vanishing cycles and of the handle attachment get files
+   of their own whose names do not extend `VanishingCycle` or `Domain`.
+8. **Three homes of Lefschetz fibrations.** `Symplectic/Lefschetz/` (part
+   66) is about Lefschetz pencils and fibrations of closed symplectic
+   four-manifolds over $\mathbb CP^1$, with $J$-holomorphic charts;
+   `Complex/SteinLefschetz/` (part 79) is about holomorphic maps from a
+   complex domain with corners onto the disc, with no symplectic form; and
+   `Weinstein/Lefschetz/` (this part) is about abstract fibrations, which
+   are no maps at all but a fibre and a list of spheres, and their total
+   spaces, built from Weinstein handles. They share only the local model,
+   and each folder sits with the structures it builds on, so they stay
+   apart.
+
+## Files and declarations
+
+### `Geometry/Symplectic/Weinstein/Prod.lean`
+
+The product of two Weinstein structures, on boundaryless manifolds $M$
+and $N$: the form $\mathrm{pr}_1^*\omega+\mathrm{pr}_2^*\tau$, the product
+field and the function $f\circ\mathrm{pr}_1+g\circ\mathrm{pr}_2$.
+
+- `IsWeinsteinStructure.prod`: the product is a Weinstein structure. The
+  form is symplectic (Tau Ceti's product forms of
+  `Geometry/Symplectic/Manifold/Prod.lean`, pointwise the direct sums of
+  `Geometry/Symplectic/Prod/Basic.lean`), the field is Liouville by
+  `TauCeti.SmoothTwoForm.interior_prodVectorField_prod_of_interior_eq`
+  and complete as a product of complete fields, the sum is proper and
+  bounded below, generalized Morse as a sum where one factor is Morse
+  (`TauCeti.IsMorse` of a sum: `Geometry/Manifold/Morse/Prod.lean`), and
+  the quantitative gradient-like inequality adds.
+- `criticalPoints_prod_add`: the critical points of the sum are the pairs
+  of critical points, with the sum of the Morse indices
+  (`manifoldMorseIndex_prod_add`).
+- `IsWeinsteinStructure.isMorse_prod`: the sum is Morse when both are.
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/Basic.lean`
+
+- `isExactLagrangianMap_neg_interior_iff`: the sign lemma of *Signs and
+  setting*.
+- `IsVanishingCycle ω₀ X₀ f₀ L`, for
+  `L : sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → M₀`: a smooth
+  embedding (`Manifold.IsSmoothEmbedding`) into $\{f_0<0\}$ that is an
+  exact Lagrangian map for $\theta=-\iota_{X_0}\omega_0$ with some
+  primitive. API: `isVanishingCycle_iff`, `IsVanishingCycle.comp_orthogonal`
+  (precomposition with an element of the orthogonal group keeps it),
+  `IsVanishingCycle.exists_primitive`, and
+  `IsVanishingCycle.primitive_unique` (two primitives differ by a
+  constant for $k\ge1$, by Tau Ceti's
+  `IsExactLagrangianMap.exists_eq_add_const`; for $k=0$ by any function on
+  the two points).
+- `VanishingCycle.Rel L L'`: $L'=L\circ A$ for an element $A$ of the
+  orthogonal group; an equivalence relation (`VanishingCycle.rel_equivalence`).
+- `IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ L`, for
+  `L : Fin m → sphere … → M₀`: `IsWeinsteinStructure ω₀ X₀ f₀`,
+  `TauCeti.IsMorse 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * k))) f₀`,
+  `IsRegularValue … f₀ 0`, the critical points of $f_0$ lie in
+  $\{f_0<0\}$, and each `L j` is a vanishing cycle. This is the milestone
+  definition; its docstring ends with the line for `38Z5X` (`1JFZD@1`),
+  saying that the total space is in `TotalSpace.lean`.
+- `IsAbstractWeinsteinLefschetzFibration.isCompact_fibre`: the fibre
+  $\{f_0\le0\}$ is compact.
+- `IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre` (for
+  $k\ge1$) and
+  `IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre`:
+  the agreement with the plan's fibre, Decision 1.
+- `isAbstractWeinsteinLefschetzFibration_zero`: an example for $k=0$, a
+  finite discrete $M_0$ with one cycle through two points; and
+  `IsAbstractWeinsteinLefschetzFibration.of_isEmpty`, no cycles.
+
+Uses: `Weinstein/Basic.lean`, `Weinstein/Completion.lean`; Tau Ceti's
+`Lagrangian/Exact.lean`, `Geometry/Manifold/Morse/Basic.lean`, and its
+scalar regular sublevels
+(`Geometry/Manifold/RegularValue/Scalar/Sublevel/Basic.lean`).
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/Stabilization.lean`
+
+For an abstract fibration, the Weinstein structure
+$(\omega_0\oplus2\,dx\wedge dy,\ X_0+\tfrac12 z,\ f_0+|z|^2)$ on
+$M_0\times\mathbb C$, its domain $W=\{f\le0\}$, and the Legendrian spheres
+$\Lambda_j'$ in $\partial W$.
+
+- `stdPlaneForm`, with `isWeinsteinStructure_stdPlane` (the case of
+  `isWeinsteinStructure_constSmooth_norm_sq`) and
+  `interior_stdPlane_circle`: on the circle of radius $\sqrt N$ the
+  primitive is $N\,d\theta$.
+- `stabilizationForm`, `stabilizationField`, `stabilizationFunction`, with
+  their `_apply` lemmas, and
+  `IsAbstractWeinsteinLefschetzFibration.isWeinsteinStructure_stabilization`
+  (from `IsWeinsteinStructure.prod`),
+  `isMorse_stabilization`, `criticalPoints_stabilization` (the points
+  $(p,0)$, $p$ critical for $f_0$) and
+  `isRegularValue_stabilization_zero`.
+- `IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_stabilization`:
+  the sublevel $\{f\le0\}$ is a compact Weinstein domain over
+  `𝓡∂ (2 * k + 1 + 1)`, with a Morse function on its interior, by
+  `IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`.
+- `legendrianLift (L j) (h j) N j : sphere … → M₀ × ℂ`,
+  $u\mapsto(L_j u,\sqrt N e^{i(2\pi j/m-h_j(u)/N)})$, and its theorems:
+  it is a smooth embedding (`isSmoothEmbedding_legendrianLift`), the
+  primitive $\lambda$ pulls back to zero along it
+  (`mpullback_interior_legendrianLift`: through Tau Ceti's
+  `TauCeti.SmoothForm.mpullback_prodMk_contactization` and
+  `isHorizontalMap_contactization_iff` for $\theta=-\lambda_0/N$, composed
+  with the map $(w,t)\mapsto(w,\sqrt Ne^{it})$, which pulls
+  $\lambda_0+N\,d\theta$ back to $N(dt-\theta)$), $f>0$ on its image once
+  $N>-\min f_0$ (`stabilizationFunction_legendrianLift_pos`), and for $N$
+  large the angles of different $j$ lie in disjoint arcs
+  (`exists_disjoint_range_legendrianLift`, from the boundedness of the
+  $h_j$ on the compact sphere).
+- `flowDown`: the point where the backward orbit of the stabilization field
+  meets $\{f=0\}$, as `Flow.levelCrossingTime` of the flow with the library's
+  `exists_nonpos_flow_apply_eq`, `mapsTo_flow_levelCrossingTime` and
+  `contMDiffOn_flow_levelCrossingTime` (`Handle/AttachingSphere.lean`),
+  applied on $\{f>0\}$, where there is no critical point; each backward
+  orbit from $\{f>0\}$ reaches $\{f=0\}$ by
+  `IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`, since its
+  limit critical points lie in $\{f<0\}$.
+- `attachingLegendrian L h N j := flowDown ∘ legendrianLift …`, as a map
+  into the boundary of the domain, with
+  `isSmoothEmbedding_attachingLegendrian`,
+  `isHorizontalMap_attachingLegendrian` (horizontal for the kernel of the
+  filling contact form `fillingContactForm`, the form of
+  `exists_attachingSphere`: along the flow the primitive is multiplied by
+  $e^t$, and $\lambda(X)=0$ kills the term of the varying time) and
+  `pairwise_disjoint_range_attachingLegendrian`. For $k=0$ these are
+  pairs of points on the boundary circles.
+- `attachingLegendrian_comp_orthogonal`: precomposing $L_j$ with $A$
+  precomposes the sphere with $A$, the primitive becoming $h_j\circ A$.
+
+### `Geometry/Symplectic/Weinstein/Handle/Domain.lean`
+
+Attaching critical Weinstein handles to a compact Weinstein domain
+$(W,\sigma,Y,f,c)$ of dimension $2n$ along
+`Λ : Fin m → sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → W`, disjoint
+smooth embeddings into $\partial W$, horizontal for the kernel of
+`fillingContactForm`.
+
+- `IsCriticalHandleAttachment σ Y f c Λ ω' X' F' c₀ c₁ e`: $(\omega',X',F')$
+  is a Weinstein structure on a boundaryless $M'$ of dimension $2n$;
+  $c_0<c_1$ are regular values, and $(\omega',X',F')$ is an elementary
+  Weinstein cobordism between them (`IsElementaryWeinsteinCobordism`,
+  `Handle/Cobordism.lean`); $e:W\to M'$ is a smooth embedding onto
+  $\{F'\le c_0\}$, with $e^*\omega'=\sigma$, $de(Y)=X'\circ e$, mapping the critical points of $f$ onto those of
+  $F'$ in $\{F'\le c_0\}$ with the same indices (the functions
+  themselves need not correspond: the construction uses the completion,
+  whose function differs from $f$ on a collar); the critical points of $F'$ in
+  $\{c_0\le F'\le c_1\}$ are $m$ nondegenerate points $p_j$ of index $n$,
+  indexed bijectively by `Fin m`; the stable set of $p_j$ meets
+  $\{F'=c_0\}$ in $e(\Lambda_j(S^{n-1}))$; and $e\circ\Lambda_j$ is
+  isotopic, through embeddings onto that sphere, to $\gamma_j\circ A_j$ for
+  an element $A_j$ of the orthogonal group, where $\gamma_j$ is the
+  attaching sphere of $p_j$ of `Handle/AttachingSphere.lean`
+  (`comp_smul_coe_sphere` of a local stable disc and a linear isometry onto
+  the stable subspace, carried down to the level). The new domain is
+  $\{F'\le c_1\}$, a Weinstein domain by
+  `isWeinsteinDomain_scalarRegularSublevel`.
+- `IsCriticalHandleAttachment.isMorse`: if $f$ is Morse on the interior,
+  so is $F'$ on $\{F'<c_1\}$.
+- `IsCriticalHandleAttachment.comp_orthogonal`: the predicate for
+  $\Lambda_j\circ A$ is the predicate for $\Lambda_j$.
+- `IsWeinsteinDomain.exists_isCriticalHandleAttachment`: existence
+  (`Handle/Glue.lean` builds it). This is Weinstein's theorem
+  [Weinstein1991], not read; the docstring says that the construction
+  follows Giroux–Pardon's account in §6 and Cieliebak–Eliashberg's
+  standard handle.
+- `IsCriticalHandleAttachment.areDeformationEquivalent`: uniqueness,
+  Decision 5 (`Handle/Uniqueness.lean` proves it): for a smooth family of
+  domains over $[0,1]$ and a Legendrian isotopy of the spheres, the new
+  domains at the two ends are deformation equivalent; the docstring says
+  how it differs from Giroux–Pardon's Lemma 6.6.
+
+How it relates to the existing files: `Handle/Cobordism.lean` gives the
+elementary cobordism that the predicate asks for,
+`Handle/AttachingSphere.lean` the attaching spheres and their Legendrian
+property, and `Handle/Attachment.lean` moves sublevels inside one
+manifold along the Liouville flow; the uniqueness uses it to put two
+attachments on one level. None of them builds a new manifold.
+
+### `Geometry/Symplectic/Weinstein/Handle/Glue.lean`
+
+The construction, in four steps, each a public lemma:
+
+1. *Legendrian neighbourhoods.* The library's
+   `TauCeti.IsLegendrianEmbedding.exists_diffeomorph_opens_mpullback_eq_neg_contactization`
+   (`Geometry/Contact/LegendrianNeighborhood.lean`) applied to $\Lambda_j$
+   in $\partial W$ and to the attaching sphere of the standard handle of
+   index $n$ (`modelHandle n 0 a b`, `modelHandleField n 0`,
+   `Handle/Model.lean`; its sphere is in
+   `range_modelDisc_inter_preimage_modelHandle_neg`) in its lower level
+   gives a strict contactomorphism between neighbourhoods of the two
+   spheres that carries one parametrization to the other. For $n=1$ the
+   spheres are pairs of points on circles and the neighbourhoods are
+   arcs, parametrized by the flow of the Reeb field; the step treats this
+   case directly if the neighbourhood theorem needs positive dimension.
+2. *Flow-out.* A strict contactomorphism between hypersurfaces transverse
+   to two Liouville fields extends, by conjugating the flows, to a
+   symplectomorphism between their flow-out sets that carries one field
+   to the other (`exists_symplectomorph_flowOut`; the flow-out chart is
+   Tau Ceti's `cylindricalEndPartialDiffeomorph`,
+   `Geometry/Symplectic/Liouville/Flow/Out.lean`, where it applies, and
+   the library's `Weinstein/Flow.lean` otherwise).
+3. *Gluing.* The completion of $W$ minus the forward flow-out of closed
+   neighbourhoods of the spheres, and an open piece of the handle, are
+   glued along the open flow-out sets of step 2 with Tau Ceti's
+   `TopCat.GlueData.chartedSpace` and `IsCompatible.isManifold`; the glued
+   space is Hausdorff because the overlap is closed in each piece after
+   the removal (`t2Space_glued` of the file). The forms and fields glue
+   because step 2 carries one to the other.
+4. *The function.* A function on the glued manifold, gradient-like for the
+   glued field, with the critical points of $f$ and one point of index $n$
+   for each sphere: on each piece the given function, and in the overlap a
+   combination $\chi F+(1-\chi)G$ with $\chi$ a function of the Liouville
+   time, increasing along the field, so that the quantitative gradient-like
+   condition, convex in the function for a fixed field, holds
+   (pointwise, as in the proof of `IsGradientLike.one_sub_smul_add_smul`,
+   `Geometry/Manifold/Morse/GradientLike/Local.lean`) and the extra term
+   $(F-G)\,d\chi(X)$ has a sign. The glued field is neither complete nor the function
+   proper, so the sublevel $\{F'\le c_1\}$ is made a domain by
+   `isWeinsteinDomain_scalarRegularSublevel_of_isCompact`, new in
+   `Weinstein/Basic.lean`: the statement of
+   `IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel` with the
+   conditions of a Weinstein structure asked only near a compact sublevel.
+   The $M'$ of the predicate is then the completion of that domain
+   (`exists_isWeinsteinStructure_completion`), whose sublevel at the top
+   level is the domain again (`preimage_Iic_completion_eq_range`).
+
+### `Geometry/Symplectic/Weinstein/Handle/Uniqueness.lean`
+
+The uniqueness of Decision 5. Along a family, steps 1–4 of `Glue.lean`
+are done with parameters (Tau Ceti's Legendrian neighbourhoods are stated
+for one embedding, so the file proves the parametric version by the same
+route as the library's `LegendrianNeighborhood.lean`), giving a deformation
+of the new domains. Two attachments for the same data are compared as
+Giroux–Pardon do in the first part of the proof of Lemma 6.6: the
+Liouville fields near the critical points are moved to the standard model
+in a Darboux chart, then the stable discs are moved onto the cores, and
+what is left is a homotopy of functions for a fixed field, convex by
+`IsGradientLike.one_sub_smul_add_smul`; Weinstein homotopies become
+deformations of domains by `IsWeinsteinHomotopy.exists_diffeotopy_preimage_Iic_eq`
+(`Weinstein/SublevelIsotopy.lean`).
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/TotalSpace.lean`
+
+- `IsTotalSpace ω₀ X₀ f₀ L (σ' Y' f' c')`: for some primitives $h_j$ and
+  some admissible $N$ (`exists_disjoint_range_legendrianLift`), the domain
+  $(W',\sigma',Y',f',c')$ is isomorphic to the new domain of an
+  `IsCriticalHandleAttachment` of the stabilization along
+  `attachingLegendrian L h N`.
+- `IsAbstractWeinsteinLefschetzFibration.exists_isTotalSpace`: a total
+  space exists, compact, of dimension $2(k+1)$, with a Morse function.
+- `IsTotalSpace.areDeformationEquivalent`: two total spaces, for any
+  choices of primitives, of $N$ and of the attachment, are deformation
+  equivalent. Changing $h_j$ by a constant or $N$ along an interval moves
+  the spheres by a Legendrian isotopy in the boundary of one domain, so
+  `IsCriticalHandleAttachment.areDeformationEquivalent` applies.
+- `isTotalSpace_congr_rel`: the predicate depends on each `L j` only
+  through its `VanishingCycle.Rel` class.
+
+The docstring of `IsAbstractWeinsteinLefschetzFibration` points here; the
+three theorems together are the total space of `1JFZD@1`, and each of
+their docstrings names the milestone line as a part of `38Z5X`.
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/CompleteConnection.lean`
+
+Giroux–Pardon's Lemma 6.5. For a Stein Lefschetz fibration of part 79
+(`Complex/SteinLefschetz/Basic.lean`) and a function $\phi$ as for a
+Stein domain on its horizontal face, some convex increasing $g$ on $(-\infty,0)$ that
+tends to $+\infty$ at $0$ makes the symplectic
+connection of $\omega_{g(\phi)}$ on the regular part complete:
+parallel transport along every smooth path in the disc is defined for all
+times and gives diffeomorphisms of the regular fibres. The connection is
+Tau Ceti's `IsEhresmannConnection` of the $\omega$-orthogonal complement of
+$\ker d\pi$, with the library's parallel transport
+(`Geometry/Manifold/Submersion/ParallelTransport/`, part 47); the estimate
+is Giroux–Pardon's (6.6)–(6.9), with the splitting of (6.7) and
+$\omega_{g(\phi)}=g'(\phi)\,\omega_\phi+g''(\phi)\,d^c\phi\wedge d\phi$.
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/Thimble.lean`
+
+For a Stein Lefschetz fibration with $0$ a regular value and critical
+values of distinct arguments, and $g$ from `CompleteConnection.lean`:
+
+- the Lefschetz thimble of a critical point, the stable manifold of the
+  Hamiltonian field of $\operatorname{Im}\log\pi$ for $\omega_{g(\phi)}$
+  over the radius (Tau Ceti's stable manifold theorem,
+  `Geometry/Manifold/Morse/Stable/`, and the library's local stable discs
+  of `Handle/StableDisc.lean`), swept by radial parallel transport;
+- `vanishingCycle`: its fibre over $0$, a parametrized sphere in the
+  central fibre, with `isVanishingCycle_vanishingCycle`: an exact
+  Lagrangian embedding for $-\iota\,\omega_{g(\phi_0)}$ (Lagrangian since
+  transport is symplectic and the thimble is isotropic; exact since the
+  fibre form has the primitive $d^cg(\phi_0)$ and the thimble is a disc).
+  The parametrization comes from the stable manifold, and is defined up to
+  the orthogonal group (`vanishingCycle_rel`).
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/SteinTotalSpace.lean`
+
+Giroux–Pardon's Definition 6.4 and its comparison (6.1): the total space
+built from a Stein Lefschetz fibration and exact Lagrangian spheres, one
+in each of several boundary fibres over distinct points of the circle, as an `IsCriticalHandleAttachment` of the domain
+$\{g(\phi)+\frac12(|\pi|^2-1)\le0\}$; the Legendrian isotopy of the lifts
+from the rescaled limit; independence of the choices up to deformation;
+and, for a product fibration $V_0\times D\to D$, a deformation equivalence
+with the total space of the abstract fibration of `TotalSpace.lean`.
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/SmoothingDeformation.lean`
+
+The deformation (6.2)–(6.3) of the proof of Proposition 6.2: the sublevels
+$\{g(\phi)+\epsilon h(|\pi|/\delta)\le\epsilon\log\delta^{-1}\}$, with
+$h(r)=\log r$ for $r\ge1$ and $\frac12(r^2-1)$ for $r\le1$ (smoothed; the
+file fixes a $C^\infty$ version equal to these off a neighbourhood of
+$r=1$ and convex), are deformation equivalent to the Weinstein domain of
+the smoothing (part 79's `Smoothing.lean`), through the linear
+interpolation with $g(\phi)+g(|\pi|^2-1)$; their critical points over the
+outer annulus correspond to those of $\pi$, with stable manifolds that
+converge to the thimbles as $\epsilon\to0$; and the cobordism above the
+central part is a handle attachment in the sense of
+`IsCriticalHandleAttachment` along spheres Legendrian isotopic to the
+lifts of the vanishing cycles.
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/VanishingCycle.lean`
+
+- `SteinLefschetzFibration.exists_isAbstractWeinsteinLefschetzFibration`:
+  given a Stein Lefschetz fibration $\pi:V\to D$, any Stein domain $V_1$
+  deformation equivalent to its smoothing, and a function $\phi_1$ on $V_1$
+  that cuts out $V_1$ as for a Stein domain and is Morse, there are an abstract
+  fibration and a total space of it deformation equivalent to
+  $\mathcal W(V_1,\phi_1)$ (part 77's `Weinstein/OfSteinDomain.lean`).
+  Milestone line for `YPP90` (`PKEGN@1`). The proof: Giroux–Pardon's proof
+  of Proposition 6.2 (the files above), then the independence of
+  $\mathcal W(V_1,\phi_1)$ of $(V_1,\phi_1)$ within the class, which is
+  step 3 of the plan's proof of `V393T` and is proved here as
+  `areDeformationEquivalent_ofSteinDomain_of_deformation` (a deformation of
+  Stein domains with generalized Morse functions from part 77's
+  `Morse/BirthDeath/Family.lean` gives one of Weinstein domains, by part
+  77's `OfSteinDomain.lean`).
+
+### `Geometry/Symplectic/Weinstein/Stein/Deformation.lean`
+
+`IsWeinsteinDomain.exists_areDeformationEquivalent_ofSteinDomain`: every
+compact Weinstein domain is deformation equivalent to $\mathcal W(V,\psi)$
+for a Stein domain $V$ with a Morse function $\psi$. The route of
+`DESIGN.md`, with Decision 6:
+
+- *First half.* From the completion's
+  `exists_isWeinsteinStructure_completion` $(\hat\omega,\hat Y,F)$ (its $F$
+  differs from $f$ on a collar, `Completion.lean`), first the linear path
+  from $f$ to $F|_W$ with the field fixed, gradient-like by
+  `IsGradientLike.one_sub_smul_add_smul`. Then the finite homotopy of
+  `exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`,
+  divided by $\kappa_t$ (`IsWeinsteinHomotopy.inv_smul`, new in
+  `Weinstein/Homotopy.lean`: a smooth positive family of constants divides
+  the forms of a Weinstein homotopy and keeps it one), and pulled back by
+  `exists_diffeotopy_mpullback_inv_smul_eq` with
+  `IsWeinsteinHomotopy.pullback_diffeotopy`. The result has fixed form and
+  equals $(\sigma,Y,f)$ on $\{f>c_1\}$; it becomes a deformation of
+  domains on $W$ through `IsWeinsteinHomotopy.exists_diffeotopy_preimage_Iic_eq`,
+  whose compact-support hypothesis the pulled-back homotopy meets. This is
+  chosen over an argument that the functions have no interior maximum,
+  because the lemma exists.
+- *Second half.* A variant of
+  `IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
+  (`Stein/Domain.lean`) that also returns the Stein structure
+  of its call to `exists_isSteinStructureOn_top_smul` at the end of the
+  finite homotopy. With `isWeinsteinHomotopy_one_sub_mul_add_mul` this
+  joins the end of the first half to that Stein structure. The remaining
+  step, `Level.lean`'s path of primitives `mpullbackDCSegment` with
+  `exists_diffeomorph_image_eq_mpullback_eq`, becomes a Weinstein homotopy
+  (`isWeinsteinHomotopy_mpullbackDCSegment`, new in `Stein/Level.lean`)
+  once each of its fields has a Lyapunov function, which is the function
+  of the segment. `IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`
+  is cited for the Stein domain rather than assembled again, and
+  `isWeinsteinDomain_scalarRegularSublevel` brings the result back from
+  the completion to a domain.
+- *Morse.* The $\psi$ of `Domain.lean` has finitely many critical points
+  on $W$ but need not be Morse. A $C^2$-small change away from the
+  boundary makes it Morse and keeps it strictly plurisubharmonic; the
+  linear path to it, for the fixed complex structure, is made generalized
+  Morse by part 77's `Morse/BirthDeath/Family.lean` and gives a
+  deformation of Weinstein domains by part 77's `OfSteinDomain.lean`.
+
+### `Geometry/Symplectic/Weinstein/Lefschetz/Existence.lean`
+
+`IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration`: for a
+compact Weinstein domain $W$ over `𝓡∂ (2 * k + 1 + 1)`, there are an
+abstract fibration of dimension $2(k+1)$ and a total space of it
+deformation equivalent to $W$. Milestone line for `C0HHM` (`V393T@1`). The
+proof is the plan's: `Stein/Deformation.lean`; part 79's theorem for Stein
+domains (`SteinLefschetz/Existence.lean`) for a fibration whose smoothing
+class contains a Stein domain deformation equivalent to $V$; step 3
+(`areDeformationEquivalent_ofSteinDomain_of_deformation`); and
+`VanishingCycle.lean`. A domain of odd dimension is empty, since its form
+is nondegenerate (`isEmpty_of_odd` of this file, from Tau Ceti's
+`TauCeti.SymplecticForm.even_finrank`, `Geometry/Symplectic/ExistsCompatible.lean`), and the empty domain is the total
+space of the fibration with empty fibre; so the statement in dimension
+$2(k+1)$ covers every Weinstein domain.
+
+## What the part uses
+
+- The library: `Weinstein/Basic.lean`, `Completion.lean`, `Homotopy.lean`,
+  `Rescale.lean`, `SublevelIsotopy.lean`, `Flow.lean`, `Handle/Model.lean`,
+  `Handle/Cobordism.lean`, `Handle/AttachingSphere.lean`,
+  `Handle/Attachment.lean`, `Handle/StableDisc.lean`,
+  `Stein/FiniteType.lean`, `Stein/Domain.lean`, `Stein/Level.lean`;
+  `Geometry/Contact/LegendrianNeighborhood.lean`;
+  `Geometry/Manifold/Morse/GradientLike/`;
+  `Geometry/Manifold/Submersion/ParallelTransport/` (part 47).
+- Other parts, not yet built: part 77 (`Weinstein/Deformation.lean`,
+  `Weinstein/OfSteinDomain.lean`, `Morse/BirthDeath/Family.lean`, the Stein
+  domains) and part 79 (`SteinLefschetz/Basic.lean`, `Smoothing.lean`,
+  `Existence.lean`).
+- Tau Ceti: `Geometry/Symplectic/Lagrangian/Exact.lean`,
+  `Geometry/Contact/Contactization.lean`,
+  `Geometry/Symplectic/Manifold/Prod.lean`, `Geometry/Symplectic/Prod/`,
+  `Geometry/Manifold/Morse/Basic.lean` and `Morse/Prod.lean`,
+  `Geometry/Manifold/Gluing/`, `Geometry/Manifold/Morse/Stable/`,
+  `Geometry/Manifold/RegularValue/Scalar/Sublevel/Basic.lean`,
+  `Geometry/Symplectic/Liouville/Flow/Out.lean`, and the Ehresmann
+  connections under `Geometry/Manifold/Submersion/EhresmannConnection/`.
+- Mathlib: spheres as manifolds (`Geometry/Manifold/Instances/Sphere.lean`),
+  `Matrix.orthogonalGroup`.
+
+## Building issues
+
+In this order; an issue may start when those it names are merged. The
+issues after 9 need parts 77 and 79 as said.
+
+1. `Weinstein/Prod.lean`: products of Weinstein structures.
+2. `Lefschetz/Basic.lean`: vanishing cycles, the predicate, the agreement
+   theorems and the examples.
+3. `Lefschetz/Stabilization.lean`, first half: the stabilization
+   structure and domain. Needs 1, 2.
+4. `Lefschetz/Stabilization.lean`, second half: the Legendrian lifts,
+   `flowDown` and the spheres $\Lambda_j'$. Needs 3.
+5. `Handle/Domain.lean`: the predicate and its lemmas, without the
+   existence and uniqueness theorems.
+6. `Handle/Glue.lean`, steps 1–2: Legendrian neighbourhoods of the two
+   spheres and the flow-out symplectomorphism. Needs 5.
+7. `Handle/Glue.lean`, steps 3–4, and
+   `IsWeinsteinDomain.exists_isCriticalHandleAttachment`. Needs 6.
+8. `Handle/Uniqueness.lean`, with the `ERRATA.md` entry it refines if the
+   proof differs from Decision 5. Needs 7.
+9. `Lefschetz/TotalSpace.lean`. Needs 4, 7, 8, and part 77's
+   `Weinstein/Deformation.lean`.
+10. `IsWeinsteinHomotopy.inv_smul` and the variant of
+    `exists_isSteinFunction_preimage_Iic_eq_range` that returns its
+    witnesses: a refactor issue of its own for `Stein/Domain.lean`.
+11. `Stein/Level.lean`: `isWeinsteinHomotopy_mpullbackDCSegment`.
+12. `Stein/Deformation.lean`. Needs 10, 11 and part 77.
+13. `Lefschetz/CompleteConnection.lean`. Needs part 79's `Basic.lean`.
+14. `Lefschetz/Thimble.lean`. Needs 2, 13.
+15. `Lefschetz/SteinTotalSpace.lean`. Needs 9, 14.
+16. `Lefschetz/SmoothingDeformation.lean`. Needs 15 and part 79's
+    `Smoothing.lean`.
+17. `Lefschetz/VanishingCycle.lean`. Needs 16.
+18. `Lefschetz/Existence.lean`. Needs 12, 17 and part 79's
+    `Existence.lean`.
+
+Issues 13–16 follow a proof that Giroux–Pardon give in outline, with
+limits as $\epsilon,\delta\to0$; each may need splitting again when it is
+taken up.
+
+## References
+
+* [E. Giroux, J. Pardon, *Existence of Lefschetz fibrations on Stein and
+  Weinstein domains*, Geom. Topol. 21 (2017), 963–997][GirouxPardon2017],
+  arXiv:1411.6176v3
+* [A. Weinstein, *Contact surgery and symplectic handlebodies*, Hokkaido
+  Math. J. 20 (1991), 241–251][Weinstein1991]
+* [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*, AMS
+  Colloquium Publications 59, 2012][CieliebakEliashberg2012]
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017]
