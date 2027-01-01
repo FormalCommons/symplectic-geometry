@@ -28,6 +28,9 @@ Floer trajectory `x`, and the realization itself, from its cylinder components
 * `ThickenedTrajectory.SobolevProduct F 𝒜 r`: the product of `W1p F r` over the cylinders, of
   `SobolevSection (𝒜 a) volume r 1` over the spheres `a`, of the directions of the flow lines and
   of the directions of the obstruction spaces.
+* `ThickenedTrajectory.SobolevFormProduct F 𝒜 r`: the product of `Lp F r stripMeasure` over the
+  cylinders and of `zeroOneSobolevSections (𝒜 a) volume r 0` over the spheres, the codomain of the
+  weighted realization, with the normed structure of the product.
 * `ThickenedTrajectory.sobolevEvalL` and `ThickenedTrajectory.sobolevNodeDiffL`: the value, read in
   `E`, at a point of the normalization of the domain, of an element of `SobolevProduct F 𝒜 r`; and
   the differences of these values at the two points of each node that is not between two
@@ -62,8 +65,7 @@ Floer trajectory `x`, and the realization itself, from its cylinder components
   flow lines and the directions of the obstruction spaces, as
   `StableMap.LinearizationSplitting.pointEvalL` for a splitting at a stable map.
 * `ThickenedTrajectory.sobolevL w Φ hf 𝒜 κ r`: the weighted realization of the linearization,
-  from `sobolevDomain Φ 𝒜 κ r` to the product of `Lp F r stripMeasure` over the cylinders and of
-  `zeroOneSobolevSections (𝒜 a) volume r 0` over the spheres: its elliptic parts,
+  from `sobolevDomain Φ 𝒜 κ r` to `SobolevFormProduct F 𝒜 r`: its elliptic parts,
   `weightedOperatorL` on each cylinder and `sphereSobolevSuccL` on each sphere, plus its terms of
   finite rank `ThickenedTrajectory.sobolevFiniteTermL`, which gathers `weightedFiniteTermL` and
   `sphereSobolevK` taken at `sobolevPointEvalL` (`sobolevL_apply_eq_add`, `sobolevL_apply`). It
@@ -736,6 +738,7 @@ theorem sobolevL_apply (u : sobolevDomain Φ 𝒜 κ r) :
         (Φ i).weightedFiniteTermL w κ r (sobolevPointEvalL Φ 𝒜 κ r u),
       fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) r 0 (u.val.2.1 a) +
         sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
+  -- By the definitions of `sobolevL` and `sobolevFiniteTermL`, and of the sum in the product.
   (rfl)
 
 /-- **The weighted realization on a variation.** Let `κ` be an admissible weight of rate `δ`,
