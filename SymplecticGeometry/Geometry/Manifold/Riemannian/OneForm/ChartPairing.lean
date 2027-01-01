@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The weighted pairing with a one-form supported in a chart, read in the chart
@@ -171,7 +172,7 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
     exact (ContMDiffAt.contDiffAt_mpullback_symm_of_mem_maximalAtlas (V.contMDiff _) hmn
       (IsManifold.chart_mem_maximalAtlas x) hz').contDiffWithinAt
   have hcoord (j) : ContDiff ℝ ∞ fun v : E ↦ (b.repr v j : ℂ) := by
-    convert ofRealCLM.contDiff.comp (LinearMap.toContinuousLinearMap (b.coord j)).contDiff
+    convert (LinearMap.toContinuousLinearMap (b.coord j)).contDiff.ofReal
       using 1
     ext v
     simp
@@ -181,7 +182,7 @@ private theorem exists_chart_testFunctions {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
   have hΘ (j) : ContDiffOn ℝ ∞ (Θ j) D :=
     ((((hcoord j).comp_contDiffOn (hfield X)).sub (contDiffOn_const.mul
       ((hcoord j).comp_contDiffOn (hfield Y)))).mono inter_subset_left).mul
-      (ofRealCLM.contDiff.comp_contDiffOn ((hρ.mono inter_subset_left).mul hexp))
+      ((hρ.mono inter_subset_left).mul hexp).ofReal
   have hθ (j) : ContDiff ℝ ∞ (θ j) :=
     (hΘ j).contDiff_indicator_of_isClosed hDo hK.isClosed hKD fun z ⟨hzD, hz⟩ ↦
       by_contra fun h ↦ hz (by simpa [θ, indicator_of_mem hzD] using hθK j z h)

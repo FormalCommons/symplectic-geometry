@@ -22,6 +22,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import TauCeti.LinearAlgebra.Determinant.Cons
 import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Maps into a unit sphere that are smooth within a set, on a set or at a point
@@ -205,7 +206,7 @@ private theorem contMDiff_polarFun : ContMDiff (𝓘(ℝ).prod (𝓡 1)) 𝓘(�
   rw [h]
   refine (contMDiff_iff_contDiff.2 contDiff_mul).comp (ContMDiff.prodMk_space ?_
     (contMDiff_coe_sphere.comp contMDiff_snd))
-  exact (ContDiff.contMDiff (Complex.contDiff_exp.comp ofRealCLM.contDiff)).comp contMDiff_fst
+  exact (ContDiff.contMDiff (Complex.contDiff_exp.comp contDiff_ofReal)).comp contMDiff_fst
 
 private theorem contMDiff_polarInv : ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ).prod (𝓡 1)) ∞ polarInv := by
   refine ContMDiff.prodMk (fun z ↦ ?_) (fun z ↦ ?_)
