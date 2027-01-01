@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Inl
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Inr
-import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
+public import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
 # The carrier chain of a generator under `toCircleChains` and `thomComparison`
@@ -21,9 +21,9 @@ singular `n`-chain of the simplex, the carrier chain
 $$c_g = c^{\mathrm{inr}}_g + (-1)^{n+1} c^{\mathrm{inl}}_g$$
 (`SymplecticGeometry.CircleMFSet.toCircleChainsCarrier`). Here $c^{\mathrm{inl}}_g$ is
 `SymplecticGeometry.CircleMFSet.radialThomCapFundamentalChain`, a chain of $\Delta^n$ relative to
-the empty subspace, read back in the absolute chains through the inverse of the quotient map (an
-isomorphism, since the subspace is empty), and $c^{\mathrm{inr}}_g$ is
-`SymplecticGeometry.CircleMFSet.fibreFillingInrChain`.
+the empty subspace, read back in the absolute chains through the inverse of the quotient map, an
+isomorphism since the subspace is empty (`TopPair.singularChainsIsoOfIsEmpty`), and
+$c^{\mathrm{inr}}_g$ is `SymplecticGeometry.CircleMFSet.fibreFillingInrChain`.
 
 The proof splits an element of the mapping cone into its two components (`circleChains.id_X`).
 The component in the chains of the total space is the cocycle
@@ -35,7 +35,9 @@ chains of the base is the cochain `fibreFillingCochain` (`toCircleChains_f_snd_v
 (`thomComparisonInr_f_fibreFillingCochain_v_chainsLof`). The two results write the chains of the
 base pair differently, as the relative chain map of the map of pairs of $k_g$ applied to a
 relative chain of $\Delta^n$, or as the quotient map applied to the push-forward of an absolute
-chain; `TopPair.singularChainComplexπ_f_singularChains_map_f_apply` relates the two.
+chain;
+`TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply`
+relates the two.
 
 This is the computation of the image of a generator in the proof of [Pardon2016, Lemma 8.7.10].
 
@@ -81,30 +83,33 @@ variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Ci
 equivariant map `σ` over it, the generator `g = (f, σ)` of the equivariant chains of
 `simplicial hE`: the singular `n`-chain $c^{\mathrm{inr}}_g + (-1)^{n+1} c^{\mathrm{inl}}_g$ of
 the simplex $\Delta^n$, where $c^{\mathrm{inl}}_g$ is `radialThomCapFundamentalChain`, read in
-the absolute chains through the inverse of the quotient map onto the chains relative to the empty
-subspace, and $c^{\mathrm{inr}}_g$ is `fibreFillingInrChain`. -/
+the absolute chains through the inverse of the isomorphism
+`TopPair.singularChainsIsoOfIsEmpty` onto the chains relative to the empty subspace, and
+$c^{\mathrm{inr}}_g$ is `fibreFillingInrChain`. -/
 def toCircleChainsCarrier {n : ℕ} (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
     (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} n))).X n :=
-  -- The scalar multiplication is given its type: the inverse of the quotient map lands in the
-  -- chains of `TopCat.toSSet` of the cell, which elaboration does not match with the summand.
-  fibreFillingInrChain P R e τ hτ w f σ + HSMul.hSMul (α := ℤˣ)
+  -- The scalar multiplication is given its type: the inverse lands in the chains of the ambient
+  -- space of the pair, which elaboration does not match with the summand.
+  fibreFillingInrChain P R e τ hτ w f σ + HSMul.hSMul
     (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} n))).X n)
     ((n : ℤ) + 1).negOnePow
-    (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of
-      ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainComplexπ
-        (ModuleCat.of R R))).f n).hom (radialThomCapFundamentalChain P R e τ hτ w f σ))
+    ((((TopPair.ofSubset (∅ : Set (TopCat.of
+      ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty
+          (ModuleCat.of R R)).inv.f n).hom
+        (radialThomCapFundamentalChain P R e τ hτ w f σ))
 
 theorem toCircleChainsCarrier_def {n : ℕ}
     (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
     (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩) :
     toCircleChainsCarrier P R e τ hτ w f σ =
-      fibreFillingInrChain P R e τ hτ w f σ + HSMul.hSMul (α := ℤˣ)
+      fibreFillingInrChain P R e τ hτ w f σ + HSMul.hSMul
         (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} n))).X n)
         ((n : ℤ) + 1).negOnePow
-        (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of
-          ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainComplexπ
-            (ModuleCat.of R R))).f n).hom (radialThomCapFundamentalChain P R e τ hτ w f σ)) :=
+        ((((TopPair.ofSubset (∅ : Set (TopCat.of
+          ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty
+            (ModuleCat.of R R)).inv.f n).hom
+            (radialThomCapFundamentalChain P R e τ hτ w f σ)) :=
   (rfl)
 
 /-- **The image of a generator under `toCircleChains` followed by `thomComparison`**
@@ -167,17 +172,10 @@ theorem thomComparison_app_f_toCircleChains_f_chainsLof (n : ℕ) {p : ℤ}
   -- The two results write the chains of the base pair differently: the relative chain map of
   -- `k_g` on a relative chain of the simplex, or the quotient map on the push-forward of an
   -- absolute chain.
-  have hk : (((circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R)).f n).hom
-      ((((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
-        ((pairSectionBorelFamilyHom P e).app _ σ))).f n).hom
-        (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of
-          ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainComplexπ
-            (ModuleCat.of R R))).f n).hom (radialThomCapFundamentalChain P R e τ hτ w f σ))) =
-      ((TopPair.singularChainComplexMap (pairSectionBorelPairMap P e σ)
-          (ModuleCat.of R R)).f n).hom (radialThomCapFundamentalChain P R e τ hτ w f σ) := by
-    rw [← pairSectionBorelPairMap_fst]
-    erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply,
-      HomologicalComplex.Hom.inv_f_apply, IsIso.inv_hom_id_apply]
+  have hk :=
+    TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply
+      (pairSectionBorelPairMap P e σ) (radialThomCapFundamentalChain P R e τ hτ w f σ)
+  rw [pairSectionBorelPairMap_fst] at hk
   have hc : (((circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R)).f n).hom
       ((((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
         ((pairSectionBorelFamilyHom P e).app _ σ))).f n).hom
