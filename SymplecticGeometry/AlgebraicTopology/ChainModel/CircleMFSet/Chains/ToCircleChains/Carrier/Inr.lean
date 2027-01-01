@@ -64,6 +64,8 @@ chains of the simplices of the generators.
 
 ## Main results
 
+* `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap_comp_d`: `lineBundleModelThomCap`
+  commutes with the singular differentials.
 * `SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply`:
   $p_*(s_* (k_\sigma)_* x ⌢ \tau) = (k_\sigma)_* \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$.
 * `SymplecticGeometry.CircleMFSet.thomComparisonInr_f_fibreFillingCochain_v_chainsLof`:
@@ -166,6 +168,43 @@ theorem lineBundleModelThomCap_apply (m : ℕ)
         ((((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
           (ContinuousMap.const _ (0 : ℂ))))).f (m + 2)).hom x)))) :=
   (rfl)
+
+/-- **`lineBundleModelThomCap` commutes with the singular differentials.** For a singular chain
+`x` of degree `m + 3` of the base cell $\mathrm{cell}(i)$,
+$p_*((\iota_0)_* \partial x ⌢ K_\sigma^* \tau) = \partial \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$:
+each factor of `lineBundleModelThomCap_def` is a degree of a chain map, or of the identification
+of a complex with its extension along `embeddingDownAdd 2` in degrees `m + 3` and `m + 2`, which
+commutes with the differentials by `HomologicalComplex.extend_d_eq`. No sign appears, since the
+sign of `TopPair.absolutePushforwardCapChainMap` is already part of that chain map. -/
+@[reassoc]
+theorem lineBundleModelThomCap_comp_d (m : ℕ) :
+    lineBundleModelThomCap P R e σ (m + 1) ≫
+        ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 1) m =
+      ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 3) (m + 2) ≫
+        lineBundleModelThomCap P R e σ m := by
+  have hext : (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+      (ModuleCat.of R R)).extendXIso (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ)))
+        (i := m + 1) (by simp)).hom ≫
+      ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+        (ModuleCat.of R R)).d (m + 1) m =
+      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+        (ModuleCat.of R R)).extend (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ)))).d
+          (m + 1 + 2) (m + 2) ≫
+      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+        (ModuleCat.of R R)).extendXIso (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ)))
+        (i := m) (by simp)).hom := by
+    rw [extend_d_eq _ _ (i := m + 1) (j := m) (by simp) (by simp)]
+    simp
+  -- The factors of `lineBundleModelThomCap_def` pass from one form of the singular chains of a
+  -- space to another (as a space and as the ambient space of a pair with empty subspace), which
+  -- agree only up to unfolding `singularChains`, so the rewrites are up to instances.
+  rw [lineBundleModelThomCap_def, lineBundleModelThomCap_def]
+  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
+    Hom.comm (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
+      (ModuleCat.of R R))) (m + 1) m, reassoc_of% hext, Hom.comm_assoc, Hom.comm_assoc,
+    Hom.comm_assoc]
+  -- The two sides differ only in writing the degree `m + 3` as `m + 1 + 2`.
+  rfl
 
 /-- **The comparison map on the chains pushed forward along $k_\sigma$.** For a singular chain `x`
 of degree `m + 2` of the base cell $\mathrm{cell}(i)$: the relative chain of $(k_\sigma)_* x$ of
