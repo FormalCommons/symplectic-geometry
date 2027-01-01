@@ -232,7 +232,7 @@ end NormedSpace
 
 namespace SymplecticGeometry
 
-open Set TauCeti
+open TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
