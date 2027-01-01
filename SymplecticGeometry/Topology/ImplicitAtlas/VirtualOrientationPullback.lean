@@ -213,21 +213,18 @@ theorem isHom_chartIso_hom (h : 𝒜.IsLocallyOrientable) (I : Finset A') :
   rw [chartIso_def, Iso.trans_hom, Iso.trans_hom]
   -- the identification of the two pullbacks of `𝔬_X`, for its trivial structure; the structure
   -- pulled back along `g` is the trivial one by `pullback_trivial`
-  have h₁ := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app
+  have h₁ := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app_pullback_comap
     (e'' := EquivariantStructure.trivial
       (1 : ((α : φ.index I) → Γ α) →* (TopCat.of X ≃ₜ TopCat.of X))
       (𝒜.virtualOrientationSheaf k) fun _ ↦ rfl)
-    (πf := φ.groupHom I) (πg := MonoidHom.id _) (πf' := MonoidHom.id _)
-    (πg' := φ.groupHom I)
-    (ρ' := (1 : ((α : I) → Γ' α) →* (TopCat.of X' ≃ₜ TopCat.of X')))
+    (π := φ.groupHom I) (ρ' := (1 : ((α : I) → Γ' α) →* (TopCat.of X' ≃ₜ TopCat.of X')))
     (φ.regZeroSetMap_restrictAction I)
     (fun γ y ↦ 𝒜.regZeroSetToBase_restrictAction (φ.index I) γ y)
     (fun γ y ↦ 𝒜'.regZeroSetToBase_restrictAction I γ y) (fun _ _ ↦ by simp)
-    (φ.ofHom_regZeroSetMap_comp_regZeroSetToBase I) rfl
+    (φ.ofHom_regZeroSetMap_comp_regZeroSetToBase I)
   have h₂ := ((𝒜.virtualOrientationSheafChartIso_equivariant k h (φ.index I)).comap
     (φ.groupHom I)).pullback (ofHom (φ.regZeroSetMap I)) (φ.regZeroSetMap_restrictAction I)
   have h₃ := φ.isHom_twistedOrientationIso_hom I
-  simp only [EquivariantStructure.comap_id] at h₁
   rw [EquivariantStructure.comap_trivial] at h₁
   rw [EquivariantStructure.pullback_trivial g _ (σ := 1) (ρ := _)
     (fun _ ↦ rfl) (fun _ ↦ rfl)] at h₁

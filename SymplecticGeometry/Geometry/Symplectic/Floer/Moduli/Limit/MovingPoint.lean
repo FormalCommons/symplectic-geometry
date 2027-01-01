@@ -49,6 +49,12 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   every level are eventually nonzero, the rescaling of every source is eventually injective, since
   it is the rescaling of a level (`exists_sourceRescale_eq_levelRescale`, `levelRescale_injective`)
   or the identity.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceRescale_sourceCoord` and
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceCoord_sourceRescale`: at a step where the level at
+  which a source is read has nonzero composed scale, the rescaling of the source and the reading
+  at it are inverse to each other; if the scales of every level are eventually nonzero, this
+  holds eventually at every source (`eventually_sourceRescale_sourceCoord`,
+  `eventually_sourceCoord_sourceRescale`).
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelRescale_of_parent_eq_some`: the rescaling at a
   child level is the rescaling at its parent of a point recentred and rescaled by the child.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_levelRescale_of_parent_eq_some`: read at a
@@ -410,6 +416,56 @@ theorem eventually_injective_sourceRescale (hε : ∀ i, ∀ᶠ n in atTop, T.ε
     exact .of_forall fun n y y' e ↦ by simpa only [sourceRescale_inr_root] using e
   · obtain ⟨j, hj⟩ := T.exists_sourceRescale_eq_levelRescale hs
     simpa only [hj] using T.eventually_injective_levelRescale (hε j)
+
+/-- **The rescaling of a source inverts the reading at it.** At a step where the composed scale
+`T.ε j n * T.ε' j n` of the level `j` at which the source `s` is read is not zero, the rescaling
+of `s` sends the reading `T.sourceCoord s n y` of every point `y` of the plane back to `y`. The
+hypothesis is empty when `s` is the neck above the root. -/
+theorem sourceRescale_sourceCoord {s : T.ι ⊕ T.ι} {n : ℕ}
+    (hn : ∀ j ∈ s.elim Option.some T.parent, T.ε j n * T.ε' j n ≠ 0) (y : ℝ × ℝ) :
+    T.sourceRescale s n (T.sourceCoord s n y) = y := by
+  rw [sourceRescale_def, sourceCoord_def]
+  rcases h : s.elim Option.some T.parent with _ | j
+  · simp only [Option.elim_none]
+  · rw [Option.elim_some, Option.elim_some, T.levelRescale_levelCoord (hn j h)]
+
+/-- **The reading at a source inverts its rescaling.** At a step where the composed scale
+`T.ε j n * T.ε' j n` of the level `j` at which the source `s` is read is not zero, the reading at
+`s` of the point `T.sourceRescale s n y` is `y`. The hypothesis is empty when `s` is the neck
+above the root. -/
+theorem sourceCoord_sourceRescale {s : T.ι ⊕ T.ι} {n : ℕ}
+    (hn : ∀ j ∈ s.elim Option.some T.parent, T.ε j n * T.ε' j n ≠ 0) (y : ℝ × ℝ) :
+    T.sourceCoord s n (T.sourceRescale s n y) = y := by
+  rw [sourceRescale_def, sourceCoord_def]
+  rcases h : s.elim Option.some T.parent with _ | j
+  · simp only [Option.elim_none]
+  · rw [Option.elim_some, Option.elim_some, T.levelCoord_levelRescale (hn j h)]
+
+/-- If the scales `T.ε i n` of every level are eventually nonzero, then for every source `s` the
+composed scale of the level at which `s` is read is eventually nonzero, which is the hypothesis
+of `sourceRescale_sourceCoord` and `sourceCoord_sourceRescale`. -/
+theorem eventually_forall_mem_ε_mul_ε'_ne_zero (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
+    (s : T.ι ⊕ T.ι) :
+    ∀ᶠ n in atTop, ∀ j ∈ s.elim Option.some T.parent, T.ε j n * T.ε' j n ≠ 0 := by
+  rcases s.elim Option.some T.parent with _ | j
+  · exact .of_forall fun _ j hj ↦ absurd hj (Option.not_mem_none j)
+  · filter_upwards [T.eventually_ε_mul_ε'_ne_zero (hε j)] with n hn j' hj'
+    obtain rfl := Option.mem_some_iff.1 hj'
+    exact hn
+
+/-- **The rescaling of a source eventually inverts the reading at it.** If the scales `T.ε i n`
+of every level are eventually nonzero, then for every source `s`, eventually the rescaling of `s`
+sends the reading at `s` of every point back to it. -/
+theorem eventually_sourceRescale_sourceCoord (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
+    (s : T.ι ⊕ T.ι) : ∀ᶠ n in atTop, ∀ y, T.sourceRescale s n (T.sourceCoord s n y) = y :=
+  (T.eventually_forall_mem_ε_mul_ε'_ne_zero hε s).mono fun _ hn ↦ T.sourceRescale_sourceCoord hn
+
+/-- **The reading at a source eventually inverts its rescaling.** If the scales `T.ε i n` of
+every level are eventually nonzero, then for every source `s`, eventually the reading at `s` of
+the rescaling of every point is that point. -/
+theorem eventually_sourceCoord_sourceRescale (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
+    (s : T.ι ⊕ T.ι) : ∀ᶠ n in atTop, ∀ y, T.sourceCoord s n (T.sourceRescale s n y) = y :=
+  (T.eventually_forall_mem_ε_mul_ε'_ne_zero hε s).mono fun _ hn ↦ T.sourceCoord_sourceRescale hn
 
 /-- **The rescaling of a child level.** If `c` is a child of `i`, the rescaling of `w` at `c` is
 the rescaling at `i` of the point `T.s' c n + T.ε' c n • w`, since `c` is found in the composed
