@@ -237,7 +237,7 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     (htB₀ : ∀ z, Tendsto (D.p (fB z (SB z).root)) atTop (𝓝 (T.w (fB z (SB z).root))))
     (hφ : Tendsto φ atTop atTop) :
     Tendsto (fun n ↦ y (φ n)) atTop (𝓝 ∞) ∨
-      ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U D.R D.p y v φ) := by
+      ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U D.R D.p y v φ fun _ ↦ True) := by
   -- Points tending to a point of `ℂ` have affine readings tending to it.
   have haff {q : ℂ} (hq : Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ))) :
       Tendsto (fun n ↦ D.R T.root (φ n) (y (φ n))) atTop (𝓝 (equivRealProdCLM q)) := by
@@ -251,13 +251,13 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       hqT (by rwa [ContinuousLinearEquiv.symm_apply_apply])⟩
   · refine .inr ⟨hz.eventually_ne (coe_ne_infty _), ?_⟩
     rcases hL.exists_level_or_neck hφ (hfA z) with
-      ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
+      ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, -, hv⟩
     · exact .level (fA z i) q (by simpa only [D.R_fA] using hq) hqc hv
-    · refine .neck (fA z (SA z).root) T.root (hrA z) ?_ ?_ ((htA₀ z).comp hφ) hv
+    · refine .neck (fA z (SA z).root) T.root (hrA z) ?_ ?_ ((htA₀ z).comp hφ) hv trivial
       · simpa [hwA] using haff hz
       · simpa only [D.R_root, D.p_fA_root] using hne
     · have hj₀ : j ≠ (SA z).root := fun h ↦ by simp [h] at hij
-      refine .neck (fA z j) (fA z i) hp ?_ ?_ ?_ hv
+      refine .neck (fA z j) (fA z i) hp ?_ ?_ ?_ hv trivial
       · simpa only [D.R_fA, hw] using hi
       · simpa only [D.R_fA, D.p_fA z j hj₀] using hne
       · simpa only [D.p_fA z j hj₀, hw] using hj
@@ -269,10 +269,10 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     · rw [invChart_symm_of_ne_zero h0]
       exact coe_ne_infty _
     rcases hL.exists_level_or_neck hφ (hfB z) with
-      ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
+      ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, -, hv⟩
     · exact .level (fB z i) q (by simpa only [D.R_fB] using hq) hqc hv
     · refine .neck (fB z (SB z).root) T.root (hrB z) (by simpa only [D.R_root] using hc) ?_
-        ((htB₀ z).comp hφ) hv
+        ((htB₀ z).comp hφ) hv trivial
       -- The affine reading of a point is the inverse of its reading in the chart at `∞`.
       refine hne.mono fun n hn heq ↦ hn ?_
       rw [D.R_root, D.p_fB_root, ← inv_invChart] at heq
@@ -280,7 +280,7 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       simp only [ContinuousLinearEquiv.symm_apply_apply, inv_inv] at this
       rw [this, ContinuousLinearEquiv.apply_symm_apply]
     · have hj₀ : j ≠ (SB z).root := fun h ↦ by simp [h] at hij
-      refine .neck (fB z j) (fB z i) hp ?_ ?_ ?_ hv
+      refine .neck (fB z j) (fB z i) hp ?_ ?_ ?_ hv trivial
       · simpa only [D.R_fB, hw] using hi
       · simpa only [D.R_fB, D.p_fB z j hj₀] using hne
       · simpa only [D.p_fB z j hj₀, hw] using hj
