@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Model
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
-import TauCeti.AlgebraicTopology.Singular.Empty
+public import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
 # The comparison map on the filling chain of a generator, over its simplex
@@ -31,14 +31,15 @@ and push the result forward along the first projection: this is the singular cha
 $\mathrm{cell}(i)$. The cap product is the library's `TopPair.absolutePushforwardCapChainMap`,
 built on Tau Ceti's cap product, of the pairs $(\mathrm{cell}(i) \times \mathbb C,
 \emptyset)$ and $(\mathrm{cell}(i), \emptyset)$, read back in the absolute chains through the
-quotient map onto the relative chains modulo the empty subspace, an isomorphism (Tau Ceti's
-`TopPair.singularChainComplexInclIso`). Then
+quotient map onto the relative chains modulo the empty subspace, an isomorphism since the
+subspace is empty (Mathlib's `SSetPair.isIso_chainComplexπ`). Then
 $$p_*(s_* (k_\sigma)_* x ⌢ \tau) = (k_\sigma)_* \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$$
 (`SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply`),
 since $s \circ k_\sigma = K_\sigma \circ \iota_0$
-(`SymplecticGeometry.CircleMFSet.prodMk_zero_comp_lineBundleModelPairMap`) and the cap product is
-natural along $K_\sigma$ over $k_\sigma$ (`TopPair.absolutePushforwardCapChainMap_naturality`,
-with `SymplecticGeometry.CircleMFSet.lineBundleModelPairMap_comp_lineBundleProj`).
+(`SymplecticGeometry.CircleMFSet.cellZeroSectionPairMap_comp_lineBundleModelPairMap`) and the cap
+product is natural along $K_\sigma$ over $k_\sigma$
+(`TopPair.absolutePushforwardCapChainMap_naturality`, with
+`SymplecticGeometry.CircleMFSet.lineBundleModelPairMap_comp_lineBundleProj`).
 
 For a generator `g = (f, σ)` of degree `n` of the equivariant chains of the standard simplicial
 circle MF-set `simplicial hE`, the base cell is the simplex $\Delta^n$, and the cochain
@@ -108,17 +109,17 @@ def lineBundleModelThomCap (m : ℕ) :
       ((singularChains R).obj (TopCat.of (Y.base.cell i))).X m :=
   ((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
       (ContinuousMap.const _ (0 : ℂ))))).f (m + 2) ≫
-    ((TopPair.incl.obj (TopCat.of (Y.base.cell i × ℂ))).singularChainComplexπ
+    ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
       (ModuleCat.of R R)).f (m + 2) ≫
     (TopPair.absolutePushforwardCapChainMap
-      (TopPair.incl.map (TopCat.ofHom (ContinuousMap.fst : C(Y.base.cell i × ℂ, Y.base.cell i))))
+      (cellFstPairMap Y i)
       (ModuleCat.of R R) _
       ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
         (ModuleCat.of R R)).f _ ≫ thomCochain R P)
       (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2) ≫
-    (((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplex
-      (ModuleCat.of R R)).extendXIso _ (by simp)).hom ≫
-    (inv ((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplexπ
+    (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+      (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom ≫
+    (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
       (ModuleCat.of R R))).f m
 
 /-- `lineBundleModelThomCap` is the pushforward along the zero section, then the quotient onto the
@@ -128,19 +129,18 @@ theorem lineBundleModelThomCap_def (m : ℕ) :
     lineBundleModelThomCap P R e σ m =
       ((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
           (ContinuousMap.const _ (0 : ℂ))))).f (m + 2) ≫
-        ((TopPair.incl.obj (TopCat.of (Y.base.cell i × ℂ))).singularChainComplexπ
+        ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
           (ModuleCat.of R R)).f (m + 2) ≫
         (TopPair.absolutePushforwardCapChainMap
-          (TopPair.incl.map
-            (TopCat.ofHom (ContinuousMap.fst : C(Y.base.cell i × ℂ, Y.base.cell i))))
+          (cellFstPairMap Y i)
           (ModuleCat.of R R) _
           ((SSet.chainComplexMap
             (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
             (ModuleCat.of R R)).f _ ≫ thomCochain R P)
           (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2) ≫
-        (((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplex
-          (ModuleCat.of R R)).extendXIso _ (by simp)).hom ≫
-        (inv ((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplexπ
+        (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+          (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom ≫
+        (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
           (ModuleCat.of R R))).f m :=
   (rfl)
 
@@ -176,21 +176,19 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
   have hs := congr_hom (show TopPair.singularChainComplexMap (pairSectionBorelPairMap P e σ)
       (ModuleCat.of R R) ≫
       TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R) =
-      TopPair.singularChainComplexMap (TopPair.incl.map (TopCat.ofHom
-        ((ContinuousMap.id (Y.base.cell i)).prodMk (ContinuousMap.const _ (0 : ℂ)))))
-        (ModuleCat.of R R) ≫
+      TopPair.singularChainComplexMap (cellZeroSectionPairMap Y i) (ModuleCat.of R R) ≫
       TopPair.singularChainComplexMap (lineBundleModelPairMap P e σ) (ModuleCat.of R R) by
     rw [← TopPair.singularChainComplexMap_comp, ← TopPair.singularChainComplexMap_comp,
-      prodMk_zero_comp_lineBundleModelPairMap]) (m + 2)
+      cellZeroSectionPairMap_comp_lineBundleModelPairMap]) (m + 2)
   rw [comp_f, comp_f] at hs
-  have hinv := congr_hom (IsIso.inv_hom_id ((TopPair.incl.obj (TopCat.of
-    (Y.base.cell i))).singularChainComplexπ (ModuleCat.of R R))) m
+  have hinv := congr_hom (IsIso.inv_hom_id ((TopPair.ofSubset (∅ : Set (TopCat.of
+    (Y.base.cell i)))).singularChainComplexπ (ModuleCat.of R R))) m
   rw [comp_f, id_f] at hinv
-  have hinv' (y : ((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplex
+  have hinv' (y : ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
       (ModuleCat.of R R)).X m) :
-      (((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplexπ
-        (ModuleCat.of R R)).f m).hom (((inv ((TopPair.incl.obj (TopCat.of
-          (Y.base.cell i))).singularChainComplexπ (ModuleCat.of R R))).f m).hom y) = y := by
+      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
+        (ModuleCat.of R R)).f m).hom (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of
+          (Y.base.cell i)))).singularChainComplexπ (ModuleCat.of R R))).f m).hom y) = y := by
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, hinv, ModuleCat.id_apply]
   -- The quotient maps onto relative chains commute with the pushforwards along `k_σ` and `ι₀`
   -- (`TopPair.singularChainComplexπ_f_singularChains_map_f_apply`). The intermediate modules of the
@@ -201,8 +199,9 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
     elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp),
     TopPair.singularChainComplexπ_f_singularChains_map_f_apply, lineBundleModelThomCap_def]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  erw [hinv', TopPair.singularChainComplexπ_f_singularChains_map_f_apply (TopPair.incl.map
-    (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk (ContinuousMap.const _ (0 : ℂ)))))]
+  rw [← cellZeroSectionPairMap_fst Y i]
+  erw [hinv',
+    TopPair.singularChainComplexπ_f_singularChains_map_f_apply (cellZeroSectionPairMap Y i)]
   -- The two sides differ only in applying the same linear maps by `ModuleCat.Hom.hom` or by the
   -- structure projection `ModuleCat.Hom.hom'`, equal by definition.
   rfl
