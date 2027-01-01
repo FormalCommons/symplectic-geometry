@@ -10,7 +10,7 @@ public import Mathlib.Topology.Sheaves.Stalks
 import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 
 /-!
-# Short exact sequences of sheaves on stalks
+# Short exact sequences of sheaves on stalks, and the additive stalk functor
 
 For sheaves on a topological space with values in a concrete abelian category whose forgetful
 functor preserves limits and filtered colimits, such as modules over a ring, a short complex of
@@ -25,6 +25,12 @@ in one way on a set `Z` and in the other way off it, such as a sequence
 `0 ⟶ j_! j^* F ⟶ F ⟶ i_* G ⟶ 0` for a closed set `Z` with inclusion `i` and open complement with
 inclusion `j`: on `Z` the first stalk vanishes and the second map is an isomorphism on stalks,
 off `Z` the third stalk vanishes and the first map is an isomorphism on stalks.
+
+The file also makes instance search find the additivity of the stalk functor at a point of a space
+written `TopCat.of X`, such as a subspace (`TopCat.Presheaf.additive_stalkFunctor`). Mathlib's
+instance `TopCat.instAdditivePresheafStalkFunctor` covers every space, but instance search indexes
+it under the carrier `X.1` of a bundled space `X`; the carrier of `TopCat.of X` reduces to `X`, so
+the search never tries Mathlib's instance there.
 
 ## Main results
 
@@ -43,6 +49,20 @@ public section
 open CategoryTheory Limits TopologicalSpace
 
 universe u v
+
+namespace TopCat.Presheaf
+
+/-- The stalk functor at a point `x` of a space written `TopCat.of X` is additive. This is
+Mathlib's instance `TopCat.instAdditivePresheafStalkFunctor`, which instance search does not find
+for `TopCat.of X`: it is indexed under the carrier of a bundled space, which for `TopCat.of X`
+reduces to `X`. -/
+instance additive_stalkFunctor {X : Type u} [TopologicalSpace X] (x : X) {C : Type v}
+    [Category.{u} C] [Abelian C] [HasColimits C] :
+    (stalkFunctor C (X := TopCat.of X) x).Additive :=
+  have {Y : TopCat.{u}} (y : Y) : (stalkFunctor C y).Additive := inferInstance
+  this (Y := TopCat.of X) x
+
+end TopCat.Presheaf
 
 namespace TopCat.Sheaf
 

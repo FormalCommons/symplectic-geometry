@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Sheaves.BaseChange.Comp
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.OrientationSheaf
+import SymplecticGeometry.Topology.Sheaves.Abelian
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import TauCeti.CategoryTheory.Sites.Preadditive
@@ -588,9 +589,6 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I)
           z').inv) := by
-  -- instance search does not find the additivity of the stalk functor here, so name it
-  have := TopCat.instAdditivePresheafStalkFunctor (C := ModuleCat.{w} k)
-    (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')
   -- the sheaf form, on the stalks at `x = ι_W z'`, carried to the stalk of `𝓕'_I` at `ψ' z'`
   have key := congrArg (fun φ ↦
     (sheafToPresheaf _ _ ⋙ TopCat.Presheaf.stalkFunctor _

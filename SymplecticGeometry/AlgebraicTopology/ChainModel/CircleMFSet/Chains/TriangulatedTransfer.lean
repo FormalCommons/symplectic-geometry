@@ -12,7 +12,9 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Transfer
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.ToSimplicial
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.TotalFundamentalChainCircle
 
 /-!
 # The transfer through a triangulation, into the chains of the Borel total space
@@ -82,7 +84,15 @@ $X \times F$: it sends `r` times the generator with index a singular simplex `f`
 equivariant map `σ` over it to `r` times the pushforward of the fundamental chain of the total cell
 (`SymplecticGeometry.CircleMFSet.totalFundamentalChain`) along the first component of the pair of
 `σ` with the element `e_f` of the section
-(`SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`).
+(`SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`). In degree `0` the total cell
+is `Δ⁰ × S¹`, and by equivariance that map is the orbit map of the point
+$v = (\sigma(\ast, 0), e_f(\ast, 0))$ after the second projection; since the fundamental chain of
+the total cell, pushed to the model circle, is the chain of `SymplecticGeometry.orbitCycle` up to
+a boundary
+(`SymplecticGeometry.CircleMFSet.exists_singularChains_map_totalFundamentalChain_eq_add_d`),
+the image of a generator of degree `0` is the orbit cycle of `v` plus the boundary of the
+pushforward of a `2`-chain of the circle along the orbit map, as stated by
+`SymplecticGeometry.CircleMFSet.exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d`.
 
 ## Main definitions
 
@@ -106,6 +116,9 @@ equivariant map `σ` over it to `r` times the pushforward of the fundamental cha
   composite with the chains of the orbit projection $X \times F \to (X \times F)/S^1$.
 * `SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`: for `simplicial hE`, the
   composite on a generator, a pushforward of the fundamental chain of its total cell.
+* `SymplecticGeometry.CircleMFSet.exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d`
+  (for `simplicial hE`): the composite on a generator of degree `0`, the orbit cycle of its point
+  up to the boundary of the pushforward of a `2`-chain of the circle along the orbit map.
 * `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`:
   for `simplicial hE`, the composite of the cocycle with the chains of the Borel projection on a
   generator, a pushforward of a projected fundamental chain.
@@ -559,6 +572,66 @@ theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
     ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom y))
     (transferTriangulation_f_map_orbitRelQuotientMk_chainsLof R _ e τ hτ w f σ r)).trans ?_
   exact (congrArg _ (LinearMap.map_smul _ r _)).trans (LinearMap.map_smul _ r _)
+
+/-- **`transferTriangulation` on a generator of degree `0`, up to a boundary**
+[Pardon2016, §8.7, proof of Lemma 8.7.10], for the standard simplicial circle MF-set
+`simplicial hE`. Let `g` be the generator of degree `0` of the equivariant chains with index a
+singular `0`-simplex `f` of `E/S¹` and an equivariant map `σ` over it, and let
+$v = (\sigma(\ast, 0), e_f(\ast, 0))$ be its point of $X \times F$. The image of `g`, with the
+standard orientation, under `transferTriangulation` is the orbit cycle `orbitCycle _ R v w` plus
+the singular boundary of the pushforward along the orbit map `circleOrbitMap v` of a singular
+`2`-chain of the lifted model circle. -/
+theorem exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d (X : Type)
+    [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul Circle X]
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) (f : C(PLCell.simplex.{0} 0, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily X).obj ⟨⟨0⟩, f⟩) :
+    ∃ b : ((singularChains R).obj (TopCat.uliftFunctor.{0}.obj (TopCat.of PLCell.circle))).X 2,
+      ((transferTriangulation X R e τ hτ w).f 0).hom
+          (MFSet.Family.chainsLof R
+            (⟨⟨⟨0⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+              ((simplicial hE).equivariantFamily X).Generator 0)
+            (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+        orbitCycle (TopCat.of (X × ULift.{0} circleUniversalSpace)) R
+            ((EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map
+              ((default : PLCell.simplex.{0} 0), (0 : AddCircle (1 : ℝ)))).1 w +
+          (((singularChains R).obj (TopCat.of (X × ULift.{0} circleUniversalSpace))).d 2 1).hom
+            ((((singularChains R).map (circleOrbitMap
+              (Y := TopCat.of (X × ULift.{0} circleUniversalSpace))
+              ((EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map
+                ((default : PLCell.simplex.{0} 0), (0 : AddCircle (1 : ℝ)))).1)).f 2).hom b) := by
+  set v : TopCat.of (X × ULift.{0} circleUniversalSpace) :=
+    ((EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map
+      ((default : PLCell.simplex.{0} 0), (0 : AddCircle (1 : ℝ)))).1
+  -- The map of the pair from `Δ⁰ × S¹` is the orbit map of `v` after the second projection, by
+  -- equivariance.
+  have hk : TopCat.ofHom (ContinuousMap.fst.comp
+      (EquivariantCellMap.map (EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)))) =
+      TopCat.ofHom (ContinuousMap.ofClass
+          (ConcreteCategory.hom (PLCell.simplexZeroProd PLCell.circle))) ≫
+        (TopCat.isoOfHomeo (TopCat.of PLCell.circle).uliftFunctorObjHomeo).hom ≫
+          circleOrbitMap v := by
+    refine ConcreteCategory.hom_ext _ _ fun ⟨p, a⟩ => ?_
+    obtain rfl : p = (default : PLCell.simplex.{0} 0) :=
+      Subsingleton.elim (α := PLCell.simplex.{0} 0) _ _
+    rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, circleOrbitMap_apply]
+    have := (EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map_add
+      (default : PLCell.simplex.{0} 0) 0 a
+    rw [zero_add] at this
+    have ha : ConcreteCategory.hom (PLCell.simplexZeroProd PLCell.circle)
+        ((default : PLCell.simplex.{0} 0), a) = a :=
+      congrFun (PLCell.coe_simplexZeroProd _) _
+    simpa [ha, v] using congrArg Prod.fst this
+  obtain ⟨b, hb⟩ := exists_singularChains_map_totalFundamentalChain_eq_add_d τ hτ R w f
+  refine ⟨b, ?_⟩
+  rw [transferTriangulation_f_chainsLof, one_smul, hk,
+    ← Category.assoc, Functor.map_comp, HomologicalComplex.comp_f, ModuleCat.comp_apply, hb,
+    map_add, orbitCycle_apply]
+  -- The first summands agree: the degree `0 + 1` of the truncation is `1` by definition. The
+  -- second is the naturality of the differential.
+  congr 1
+  exact (ConcreteCategory.congr_hom (((singularChains R).map (circleOrbitMap v)).comm 2 1) b).symm
 
 end Simplicial
 
