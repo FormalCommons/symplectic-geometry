@@ -72,14 +72,9 @@ cross product along `{0}` and a closed set is bijective
 (`SymplecticGeometry.bijective_localHomologyLinearCrossProd`), and `L` is invertible, so its
 curried form is an isomorphism (`ModuleCat.isIso_curry_of_bijective`). No
 structure of a manifold on `Y` is needed. So the morphism is an isomorphism of functors when every
-`Z K` is closed (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf`), and its component
-is an isomorphism where `Z K` is a point of a `T₁` space
-(`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`); the case of
-a singleton `{y} ⊆ Y` and `Z = Compacts.coeOrderHom` gives the same for
-`SymplecticGeometry.orientationLineCrossKPresheafHom`
-(`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom_app_singleton`). In a Hausdorff space
-every compact set is closed, so there `SymplecticGeometry.orientationLineCrossKPresheafHom` is an
-isomorphism of K-presheaves in every degree
+`Z K` is closed (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf`). In a Hausdorff
+space every compact set is closed, so there `SymplecticGeometry.orientationLineCrossKPresheafHom` is
+an isomorphism of K-presheaves in every degree
 (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`).
 
 With flat coefficients, the inverse of this isomorphism gives
@@ -167,9 +162,6 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
   product along a support map is an isomorphism at a compact set whose support is closed.
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf`: the cross product along a support
   map with closed values is an isomorphism of functors.
-* `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`: the cross
-  product along a support map is an isomorphism at a compact set whose support is a point of a
-  `T₁` space.
 * `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_comp`: that isomorphism followed by
   the cross product is the change of coefficients followed by `e`.
 * `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_naturality`: that isomorphism is
@@ -506,24 +498,6 @@ theorem isIso_orientationLineCrossKPresheafHomOf {W : TopCat.{w}} (Z : Compacts 
   have := fun K : (Compacts W)ᵒᵖ ↦
     isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F Y a Z K.unop (hZ K.unop)
   NatIso.isIso_of_isIso_app _
-
-/-- **The cross product with the orientation line along a support map is an isomorphism where the
-support is a point.** For a monotone map `Z` from the compact subsets of `W` to the subsets of a
-`T₁` space `Y`, and a compact set `K` with `Z K = {y}`, the component at `K` of
-`orientationLineCrossKPresheafHomOf` is an isomorphism. -/
-theorem isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton [T1Space Y] {W : TopCat.{w}}
-    (Z : Compacts W →o Set Y) (K : Compacts W) {y : Y} (hK : Z K = {y}) :
-    IsIso ((orientationLineCrossKPresheafHomOf k F Y a Z).app (op K)) :=
-  isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F Y a Z K (hK ▸ isClosed_singleton)
-
-/-- At a singleton `{y}` of a `T₁` space, the component of `orientationLineCrossKPresheafHom` is
-an isomorphism. -/
-theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y) :
-    IsIso ((orientationLineCrossKPresheafHom k F Y a).app (op {y})) := by
-  have h := isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton k F Y a
-    (Compacts.coeOrderHom (TopCat.of Y)) {y} (Compacts.coeOrderHom_singleton y)
-  rw [orientationLineCrossKPresheafHom_def, NatTrans.comp_app]
-  exact IsIso.comp_isIso' h inferInstance
 
 /-- **The cross product with the orientation line of `F` along the zero section is an
 isomorphism of K-presheaves** over a Hausdorff space `Y`, in every degree `a`: from
