@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
+public import TauCeti.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Hom.AlongMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
@@ -72,6 +74,18 @@ back as `s` (`fiberEquivComp_pullbackFormSection`). It comes with its reading th
 `pullbackFormSectionₗ` is the same construction for a family of linear maps
 `P →ₗ[ℝ] (T_x X →L[ℝ] T_{f x} M)`, as a real linear map from `P` into the smooth one-forms.
 
+Finally, a complex bundle chart of `f^*(TM, J)` can be read in one fixed trivialization of `TM`:
+`contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL`, in the same namespace,
+says that, for `f` smooth, the family `x ↦ e'_{f x} ∘ fiberEquiv x ∘ e_x⁻¹` of real linear maps
+`G → E'` is smooth where it is defined, for the trivialization `e` of `f^*(TM, J)` at a point
+`c : X` and the trivialization `e'` of `TM` at a point `y₀ : M`. Its reading in a chart of a
+finite bundle atlas `A` of `f^*(TM, J)`, at the point `(A.chart i).symm y`, is `C^∞` in `y` on
+the chart image
+(`contDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL_chart_symm`). The
+first is a case of Tau Ceti's `TauCeti.contMDiffAt_inCoordinates_of_forall_contMDiffAt`, for the
+family `fiberEquiv`; the second composes with the inverse chart, as Tau Ceti's
+`TauCeti.FiniteBundleAtlas.contDiffOn_coord` does for sections.
+
 ## Implementation notes
 
 `pullbackFiberEquivModel` is Tau Ceti's `Bundle.ContinuousComplexStructure.fiberEquiv` with its
@@ -84,6 +98,8 @@ into `E'` built from a fibre of `f^*(TM, J)` is best composed with this equivale
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Definition C.1.5.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], Appendix C, §C.6.
 -/
 
 public section
@@ -557,7 +573,72 @@ theorem isZeroOneForm_pullbackFormSectionₗ_apply_iff (j : SmoothAlmostComplexS
 
 end PullbackFormSection
 
+section FixedTrivialization
+
+/-- **A complex bundle chart of `f^*(TM, J)`, read in a fixed trivialization of `TM`, is smooth.**
+For a smooth map `f : X → M`, a point `c : X` and a point `y₀ : M`, the family of real linear maps
+`G → E'` sending `x` to the inverse at `x` of the trivialization of `f^*(TM, J)` at `c`, followed
+by `pullbackFiberEquivModel` and by the trivialization of `TM` at `y₀` at the point `f x`, is
+smooth on the set of points `x` of the base set of the first trivialization with `f x` in the base
+set of the second. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL
+    (J : SmoothAlmostComplexStructure I M) {f : K} (hf : ContMDiff IX I ∞ f) (c : X) (y₀ : M) :
+    ContMDiffOn IX 𝓘(ℝ, G →L[ℝ] E') ∞
+      (fun x ↦ (trivializationAt E' (TangentSpace I) y₀).continuousLinearMapAt ℝ (f x) ∘L
+        (J.pullbackFiberEquivModel f x : _ →L[ℝ] E') ∘L
+          (trivializationAt G (J.pullbackComplexStructure f).Fiber c).symmL ℝ x)
+      ((trivializationAt G (J.pullbackComplexStructure f).Fiber c).baseSet ∩
+        f ⁻¹' (trivializationAt E' (TangentSpace I) y₀).baseSet) := by
+  have hJ (x : X) := J.contMDiffAt_pullbackComplexStructure (hf x)
+  have := Bundle.Pullback.contMDiffVectorBundle (F := E') (E := TangentSpace I) hf
+  have := (J.pullbackComplexStructure f).contMDiffVectorBundle_fiber G (n := ∞) hJ
+  intro x hx
+  -- The family is the coordinate expression of `fiberEquiv` in the two trivializations, whose
+  -- map of total spaces is smooth.
+  refine (contMDiffAt_inCoordinates_of_forall_contMDiffAt (IB := IX) (IB' := I) (F₁ := G)
+    (F₂ := E') (E₂ := TangentSpace I) (f := (f : X → M))
+    (ϕ := fun x ↦ ((J.pullbackComplexStructure f).fiberEquiv x).toContinuousLinearMap)
+    hx.1 hx.2 fun v ↦ ?_).contMDiffWithinAt
+  exact ((Bundle.Pullback.contMDiffAt_iff f (hf x)).1
+    (((J.pullbackComplexStructure f).contMDiff_totalSpace_fiberEquiv G hJ) ⟨x, v⟩)).2
+
+end FixedTrivialization
+
 end Translations
+
+section FiniteBundleAtlas
+
+open scoped VectorBundle.ComplexToReal
+
+variable {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] [ChartedSpace EX X]
+  [IsManifold 𝓘(ℝ, EX) ∞ X]
+  (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+  [FiniteDimensional ℝ E'] [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
+
+/-- **A bundle chart of `f^*(TM, J)` from a finite bundle atlas, read in a fixed trivialization of
+`TM`, is smooth in the chart coordinates.** For a smooth map `f : X → M`, a finite bundle atlas `A`
+of `f^*(TM, J)`, a chart index `i` and a point `y₀ : M`, the family of real linear maps `G → E'`
+of `contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL` for the
+trivialization `A.triv i`, taken at the point `(A.chart i).symm y`, is smooth in `y` on the points
+of the chart image `A.image i` whose image under `f` lies in the base set of the trivialization of
+`TM` at `y₀`. -/
+theorem contDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL_chart_symm
+    (J : SmoothAlmostComplexStructure I M) {f : K} (hf : ContMDiff 𝓘(ℝ, EX) I ∞ f)
+    (A : FiniteBundleAtlas EX X G (J.pullbackComplexStructure f).Fiber) (i : Fin A.n) (y₀ : M) :
+    ContDiffOn ℝ ∞
+      (fun y ↦ (trivializationAt E' (TangentSpace I) y₀).continuousLinearMapAt ℝ
+          (f ((A.chart i).symm y)) ∘L
+        (J.pullbackFiberEquivModel f ((A.chart i).symm y) : _ →L[ℝ] E') ∘L
+          (A.triv i).symmL ℝ ((A.chart i).symm y))
+      (A.image i ∩
+        (A.chart i).symm ⁻¹' (f ⁻¹' (trivializationAt E' (TangentSpace I) y₀).baseSet)) :=
+  ((J.contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL G hf
+    (A.center i) y₀).contDiffOn_comp_symm_of_mem_maximalAtlas
+      (IsManifold.chart_mem_maximalAtlas _)).mono fun _ hy ↦
+    ⟨(A.image_subset_target_inter_preimage_baseSet i hy.1).1,
+      (A.image_subset_target_inter_preimage_baseSet i hy.1).2, hy.2⟩
+
+end FiniteBundleAtlas
 
 end TauCeti.SmoothAlmostComplexStructure
 
