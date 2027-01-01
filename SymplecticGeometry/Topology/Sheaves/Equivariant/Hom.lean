@@ -69,7 +69,9 @@ functorial in `φ`.
   `IsHom.pullbackCompIsoOfEq_inv_app_of_eq'` and `IsHom.pullbackCompIsoOfEq_hom_app_of_eq'` for
   actions of a single group, with no `comap`;
   `IsHom.pullbackCompIsoOfComm_hom_app` and `IsHom.pullbackCompIsoOfComm_inv_app` for the
-  identification of the two iterated pullbacks around a commutative square;
+  identification of the two iterated pullbacks around a commutative square, with their case
+  `IsHom.pullbackCompIsoOfComm_hom_app'` and `IsHom.pullbackCompIsoOfComm_inv_app'` for actions
+  of a single group;
   `IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm` and
   `IsHom.restrict_pullbackCompIsoOfComm_inv_app_of_comm` for a commutative square of `p`, the
   inclusions of invariant subsets `Z` and `Z'`, and a map `q : Z ⟶ Z'`; and their case
@@ -634,6 +636,43 @@ theorem IsHom.pullbackCompIsoOfComm_inv_app (w : f ≫ g = f' ≫ g')
     (IsHom.pullbackCompIsoOfComm_hom_app hf hg hf' hg' w hπ)
 
 end PullbackSquare
+
+section PullbackSquareSelf
+
+variable {G : Type*} [Group G] {W X Y Z : TopCat.{u}} {ρ : G →* (W ≃ₜ W)} {ρₓ : G →* (X ≃ₜ X)}
+  {ρ' : G →* (Y ≃ₜ Y)} {ρ'' : G →* (Z ≃ₜ Z)} {A : Type*} [Category.{u} A] {FA : A → A → Type*}
+  {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{u} A FA]
+  [Limits.HasColimits A] [Limits.HasLimits A] [Limits.PreservesLimits (CategoryTheory.forget A)]
+  [Limits.PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] {F'' : Z.Sheaf A}
+  {e'' : EquivariantStructure ρ'' F''} {f : W ⟶ X} {g : X ⟶ Z} {f' : W ⟶ Y} {g' : Y ⟶ Z}
+  (hf : ∀ a w, f (ρ a w) = ρₓ a (f w)) (hg : ∀ a x, g (ρₓ a x) = ρ'' a (g x))
+  (hf' : ∀ a w, f' (ρ a w) = ρ' a (f' w)) (hg' : ∀ a y, g' (ρ' a y) = ρ'' a (g' y))
+
+/-- For a commutative square `f ≫ g = f' ≫ g'` of maps equivariant for actions of one group `G`
+on the four spaces, the identification `f^* g^* F'' ≅ f'^* g'^* F''` of
+`TopCat.Sheaf.pullbackCompIsoOfComm` is equivariant, from the structure of the pullback along `f`
+of the pullback along `g` to that of the pullback along `f'` of the pullback along `g'`. This is
+`IsHom.pullbackCompIsoOfComm_hom_app` for identity group homs. -/
+theorem IsHom.pullbackCompIsoOfComm_hom_app' (w : f ≫ g = f' ≫ g') :
+    IsHom ((e''.pullback g hg).pullback f hf) ((e''.pullback g' hg').pullback f' hf')
+      ((Sheaf.pullbackCompIsoOfComm A w).hom.app F'') := by
+  have h := IsHom.pullbackCompIsoOfComm_hom_app (e'' := e'') (πf := MonoidHom.id G)
+    (πg := MonoidHom.id G) (πf' := MonoidHom.id G) (πg' := MonoidHom.id G) hf hg hf' hg' w rfl
+  simp only [comap_id] at h
+  exact h
+
+/-- The inverse `f'^* g'^* F'' ≅ f^* g^* F''` of the identification of
+`TopCat.Sheaf.pullbackCompIsoOfComm`, for a commutative square `f ≫ g = f' ≫ g'` of maps
+equivariant for actions of one group `G`, is equivariant. This is
+`IsHom.pullbackCompIsoOfComm_inv_app` for identity group homs. -/
+theorem IsHom.pullbackCompIsoOfComm_inv_app' (w : f ≫ g = f' ≫ g') :
+    IsHom ((e''.pullback g' hg').pullback f' hf') ((e''.pullback g hg).pullback f hf)
+      ((Sheaf.pullbackCompIsoOfComm A w).inv.app F'') :=
+  IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm A w).app F'')
+    (IsHom.pullbackCompIsoOfComm_hom_app' hf hg hf' hg' w)
+
+end PullbackSquareSelf
 
 section RestrictPullback
 
