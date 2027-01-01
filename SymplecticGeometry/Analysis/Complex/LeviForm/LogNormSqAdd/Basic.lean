@@ -16,7 +16,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 # The Levi form of `log (|z|² + δ²)` on `ι → ℂ`
 
 For a finite type `ι`, write `s(z) = |z|² = ‖complexToRealEuclidean ι z‖ ^ 2` on `ι → ℂ`, and for
-`δ ≠ 0` let `g_δ(z) = log (s(z) + δ²)`. As `δ → 0` these smooth functions increase to `log |z|²`,
+`δ ≠ 0` let `g_δ(z) = log (s(z) + δ²)`. As `δ → 0` these smooth functions decrease to `log |z|²`,
 a plurisubharmonic weight with a logarithmic pole at `0` of the kind used in [Hormander1990],
 §5.2. They replace it where only smooth weights are allowed. This file gives the facts about
 `g_δ` that hold uniformly in `δ`:

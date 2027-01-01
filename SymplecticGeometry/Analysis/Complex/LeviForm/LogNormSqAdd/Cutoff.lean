@@ -9,7 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Interpolation
-import SymplecticGeometry.Analysis.Complex.LeviForm.LogNormSqAdd
+import SymplecticGeometry.Analysis.Complex.LeviForm.LogNormSqAdd.Basic
 
 /-!
 # A cut-off of `log (|z|² + δ²)` in one chart
@@ -33,6 +33,8 @@ allowed. The facts proved here are uniform in `δ ∈ (0, 1]`:
 * `TauCeti.re_leviForm_const_mul_log_norm_sq_complexToRealEuclidean_add_sq_apply_self_nonneg`:
   for `c ≥ 0`, `c log (|z|² + δ²)` is plurisubharmonic on `E`, by the same fact on `ι → ℂ`
   and the invariance of the Levi form under the complex linear map `T`.
+* `TauCeti.norm_fderiv_log_norm_sq_complexToRealEuclidean_comp_add_sq_le`: the chain rule bound
+  on the differential of `log (|z|² + δ²)`.
 * `TauCeti.exists_neg_mul_sq_norm_le_re_leviForm_mul_log_norm_sq_complexToRealEuclidean_add_sq`:
   one `B ≥ 0` bounds the Levi form of every `h_δ`, `δ ∈ (0, 1]`, from below by `-B ‖v‖²`.
 * `TauCeti.monotoneOn_mul_log_norm_sq_complexToRealEuclidean_add_sq`: `h_δ(z)` is monotone in
@@ -40,12 +42,11 @@ allowed. The facts proved here are uniform in `δ ∈ (0, 1]`:
 * `TauCeti.exists_abs_mul_log_norm_sq_complexToRealEuclidean_add_sq_le`: outside a
   neighbourhood of `0`, `h_δ` is bounded uniformly in `δ ∈ (0, 1]`.
 
-The lower bound on the Levi form comes from the estimate for an interpolation,
-`TauCeti.le_re_leviForm_add_mul_sub_apply_self`, with the functions `0` and `c log (|z|² + δ²)`
-and the cut-off `χ`: the term `χ L(c log (|z|² + δ²))` is nonnegative, since
-`log (|z|² + δ²)` is plurisubharmonic, and the error terms vanish where `χ` is locally constant,
-so only the shell where `χ` varies counts, on which the values and differentials of
-`log (|z|² + δ²)` are bounded uniformly in `δ`
+The lower bound on the Levi form comes from the estimate for a product with a cut-off,
+`TauCeti.le_re_leviForm_mul_apply_self`, applied to `χ` and `c log (|z|² + δ²)`: the term
+`χ L(c log (|z|² + δ²))` is nonnegative, since `log (|z|² + δ²)` is plurisubharmonic, and the
+error terms vanish where `χ` is locally constant, so only the shell where `χ` varies counts. On
+that shell the values and differentials of `log (|z|² + δ²)` are bounded uniformly in `δ`
 (`TauCeti.exists_abs_log_norm_sq_complexToRealEuclidean_add_sq_le`).
 
 ## References
@@ -62,19 +63,6 @@ namespace TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι : Type*} [Fintype ι]
   (T : E ≃L[ℂ] (ι → ℂ)) {χ : E → ℝ} {c δ : ℝ}
-
-/-- For a complex linear equivalence `T : E ≃L[ℂ] (ι → ℂ)`, every neighbourhood of `0` in `E`
-contains a set `{z | |T z| < r}` with `r > 0`, where `|·|` is the norm of
-`complexToRealEuclidean ι`. -/
-theorem exists_pos_forall_norm_complexToRealEuclidean_lt_mem {U : Set E} (hU : U ∈ 𝓝 0) :
-    ∃ r > 0, ∀ z, ‖complexToRealEuclidean ι (T z)‖ < r → z ∈ U := by
-  set ψ : EuclideanSpace ℝ (ι ⊕ ι) → E := fun x ↦ T.symm ((complexToRealEuclidean ι).symm x)
-  have hψ : Continuous ψ := T.symm.continuous.comp (complexToRealEuclidean ι).symm.continuous
-  have h0 : ψ 0 = 0 := by simp [ψ]
-  have hU' : ψ ⁻¹' U ∈ 𝓝 0 := hψ.continuousAt.preimage_mem_nhds (by rwa [h0])
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.1 hU'
-  refine ⟨r, hr, fun z hz ↦ ?_⟩
-  simpa [ψ] using hball (mem_ball_zero_iff.2 hz)
 
 /-- For `δ ≠ 0`, the function `χ(z) · c · log (|T z|² + δ²)` is `C^n` when `χ` is. -/
 theorem contDiff_mul_log_norm_sq_complexToRealEuclidean_add_sq {n : WithTop ℕ∞}
@@ -115,13 +103,15 @@ theorem exists_abs_mul_log_norm_sq_complexToRealEuclidean_add_sq_le (hχc : HasC
     (hχ1 : ∀ z, |χ z| ≤ 1) (c : ℝ) {U : Set E} (hU : U ∈ 𝓝 0) :
     ∃ C, ∀ δ ∈ Ioc (0 : ℝ) 1, ∀ z ∉ U,
       |χ z * c * Real.log (‖complexToRealEuclidean ι (T z)‖ ^ 2 + δ ^ 2)| ≤ C := by
-  obtain ⟨r, hr, hrU⟩ := exists_pos_forall_norm_complexToRealEuclidean_lt_mem T hU
+  obtain ⟨r, hr, hrU⟩ := Metric.mem_nhds_iff.1 ((T.symm.continuous.comp
+    (complexToRealEuclidean ι).symm.continuous).tendsto' 0 0 (by simp) hU)
   obtain ⟨R, hR⟩ := hχc.isCompact.exists_bound_of_continuousOn
     ((complexToRealEuclidean ι).continuous.comp T.continuous).continuousOn
   obtain ⟨C, hC⟩ := exists_abs_log_norm_sq_complexToRealEuclidean_add_sq_le (ι := ι) hr R
   refine ⟨|c| * |C|, fun δ hδ z hz ↦ ?_⟩
   by_cases hzχ : z ∈ tsupport χ
-  · have hlog := (hC δ hδ (T z) (not_lt.1 fun h ↦ hz (hrU z h)) (hR z hzχ)).1
+  · have hlog := (hC δ hδ (T z)
+      (not_lt.1 fun h ↦ hz (by simpa using hrU (mem_ball_zero_iff.2 h))) (hR z hzχ)).1
     rw [abs_mul, abs_mul, mul_comm |χ z|, mul_assoc]
     gcongr
     calc |χ z| * |Real.log (‖complexToRealEuclidean ι (T z)‖ ^ 2 + δ ^ 2)|
@@ -146,6 +136,22 @@ theorem re_leviForm_const_mul_log_norm_sq_complexToRealEuclidean_add_sq_apply_se
   exact mul_nonneg hc (re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self_nonneg
     hδ _ _)
 
+/-- **The differential of `log (|T z|² + δ²)`.** For `δ ≠ 0`, the differential of
+`y ↦ log (|T y|² + δ²)` at `z` has norm at most the norm of the differential of
+`w ↦ log (|w|² + δ²)` at `T z` times the norm of `T` as a real linear map. -/
+theorem norm_fderiv_log_norm_sq_complexToRealEuclidean_comp_add_sq_le (hδ : δ ≠ 0) (z : E) :
+    ‖fderiv ℝ (fun y ↦ Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2)) z‖ ≤
+      ‖fderiv ℝ (fun w : ι → ℂ ↦ Real.log (‖complexToRealEuclidean ι w‖ ^ 2 + δ ^ 2)) (T z)‖ *
+        ‖(T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ‖ := by
+  have hd := ((contDiff_log_norm_sq_complexToRealEuclidean_add_sq (ι := ι) (n := 1)
+    hδ).differentiable one_ne_zero (T z)).hasFDerivAt
+  have hT : HasFDerivAt (fun y : E ↦ T y) ((T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ) z :=
+    ((T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ).hasFDerivAt
+  have h : HasFDerivAt (fun y ↦ Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2))
+      ((fderiv ℝ _ (T z)).comp ((T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ)) z := hd.comp z hT
+  rw [h.fderiv]
+  exact ContinuousLinearMap.opNorm_comp_le _ _
+
 /-- **A lower bound on the Levi form, uniform in `δ`.** Let `χ` be `C²` with compact support,
 `0 ≤ χ`, and `χ = 1` near `0`, and let `0 ≤ c`. There is `B ≥ 0` such that for every
 `δ ∈ (0, 1]` the Levi form `L` of `z ↦ χ(z) · c · log (|T z|² + δ²)` satisfies
@@ -157,8 +163,8 @@ theorem exists_neg_mul_sq_norm_le_re_leviForm_mul_log_norm_sq_complexToRealEucli
       (leviForm (fun y ↦
         χ y * c * Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2)) z v v).re := by
   obtain ⟨W, hW, hWo, hW0⟩ := mem_nhds_iff.1 hχ1
-  obtain ⟨r, hr, hrW⟩ := exists_pos_forall_norm_complexToRealEuclidean_lt_mem T
-    (hWo.mem_nhds hW0)
+  obtain ⟨r, hr, hrW⟩ := Metric.mem_nhds_iff.1 ((T.symm.continuous.comp
+    (complexToRealEuclidean ι).symm.continuous).tendsto' 0 0 (by simp) (hWo.mem_nhds hW0))
   obtain ⟨R, hR⟩ := hχc.isCompact.exists_bound_of_continuousOn
     ((complexToRealEuclidean ι).continuous.comp T.continuous).continuousOn
   obtain ⟨C, hC⟩ := exists_abs_log_norm_sq_complexToRealEuclidean_add_sq_le (ι := ι) hr R
@@ -171,19 +177,14 @@ theorem exists_neg_mul_sq_norm_le_re_leviForm_mul_log_norm_sq_complexToRealEucli
   have hD₂0 : 0 ≤ D₂ := (norm_nonneg _).trans (hD₂ 0)
   set N := ‖((T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ : E →L[ℝ] (ι → ℂ))‖
   refine ⟨c * |C| * D₂ + D₁ * (c * (|C| * N)), by positivity, fun δ hδ z v ↦ ?_⟩
+  have hlogT : ContDiff ℝ 2 fun y ↦ Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2) :=
+    (contDiff_log_norm_sq_complexToRealEuclidean_add_sq hδ.1.ne').comp
+      (T.contDiff.restrict_scalars ℝ)
   set G : E → ℝ := fun y ↦ c * Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2)
-  have hGd : ContDiff ℝ 2 G := contDiff_const.mul
-    ((contDiff_log_norm_sq_complexToRealEuclidean_add_sq hδ.1.ne').comp
-      (T.contDiff.restrict_scalars ℝ))
-  have key := le_re_leviForm_add_mul_sub_apply_self (f := 0) (g := G) (β := χ) (p := z)
-    contDiffAt_const hGd.contDiffAt hχ.contDiffAt v
-  have hfun : (0 + χ * (G - 0) : E → ℝ) =
-      fun y ↦ χ y * c * Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2) := by
-    funext y; simp [G, mul_assoc]
-  have h0 : leviForm (0 : E → ℝ) z = 0 := leviForm_const 0 z
-  rw [hfun, h0, sub_zero] at key
-  simp only [LinearMap.zero_apply, Complex.zero_re, mul_zero, zero_add, Pi.zero_apply,
-    sub_zero] at key
+  have key := le_re_leviForm_mul_apply_self (g := G) (p := z) (contDiff_const.mul hlogT).contDiffAt
+    hχ.contDiffAt v
+  rw [show χ * G = fun y ↦ χ y * c * Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2)
+    from funext fun y ↦ (mul_assoc _ _ _).symm] at key
   have hLG : 0 ≤ χ z * (leviForm G z v v).re :=
     mul_nonneg (hχ0 z)
       (re_leviForm_const_mul_log_norm_sq_complexToRealEuclidean_add_sq_apply_self_nonneg T hc
@@ -197,31 +198,23 @@ theorem exists_neg_mul_sq_norm_le_re_leviForm_mul_log_norm_sq_complexToRealEucli
           refine ⟨by rw [hEq.fderiv_eq, fderiv_const_apply], ?_⟩
           rw [hEq.fderiv.fderiv_eq]
           simp
-        · exact ⟨fderiv_of_notMem_tsupport ℝ hz,
-            fderiv_of_notMem_tsupport ℝ fun h ↦ hz (tsupport_fderiv_subset ℝ h)⟩
-      obtain ⟨h1, h2⟩ := h12
-      have e1 : ‖fderiv ℝ χ z‖ = 0 := by rw [h1, ContinuousLinearMap.opNorm_zero]
-      have e2 : ‖fderiv ℝ (fderiv ℝ χ) z‖ = 0 := by rw [h2, ContinuousLinearMap.opNorm_zero]
-      rw [e1, e2, mul_zero, zero_mul, add_zero]
+        · exact ⟨fderiv_of_notMem_tsupport ℝ hz, fderiv_fderiv_of_notMem_tsupport hz⟩
+      rw [h12.1, h12.2, ContinuousLinearMap.opNorm_zero, ContinuousLinearMap.opNorm_zero,
+        mul_zero, zero_mul, add_zero]
       positivity
     · push Not at hz
-      obtain ⟨hlog, hdlog⟩ := hC δ hδ (T z) (not_lt.1 fun h ↦ hz.1 (hrW z h)) (hR z hz.2)
+      obtain ⟨hlog, hdlog⟩ := hC δ hδ (T z)
+        (not_lt.1 fun h ↦ hz.1 (by simpa using hrW (mem_ball_zero_iff.2 h))) (hR z hz.2)
       have hlog' := hlog.trans (le_abs_self C)
-      have hdlog' := hdlog.trans (le_abs_self C)
       have hGz : |G z| ≤ c * |C| := by
         simp only [G, abs_mul, abs_of_nonneg hc]
         gcongr
       have hDG : ‖fderiv ℝ G z‖ ≤ c * (|C| * N) := by
-        have hd := ((contDiff_log_norm_sq_complexToRealEuclidean_add_sq (ι := ι)
-          (n := 1) hδ.1.ne').differentiable one_ne_zero (T z)).hasFDerivAt
-        have hT : HasFDerivAt (fun y : E ↦ T y)
-            ((T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ) z :=
-          ((T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ).hasFDerivAt
-        have hGf : HasFDerivAt G (c • (fderiv ℝ _ (T z)).comp
-            ((T : E →L[ℂ] (ι → ℂ)).restrictScalars ℝ)) z := (hd.comp z hT).const_mul c
-        rw [hGf.fderiv, norm_smul, Real.norm_of_nonneg hc]
+        rw [fderiv_const_mul (hlogT.differentiable two_ne_zero z) c, norm_smul,
+          Real.norm_of_nonneg hc]
         gcongr
-        exact (ContinuousLinearMap.opNorm_comp_le _ _).trans (by gcongr)
+        exact (norm_fderiv_log_norm_sq_complexToRealEuclidean_comp_add_sq_le T hδ.1.ne' z).trans
+          (by gcongr; exact hdlog.trans (le_abs_self C))
       gcongr
       exacts [hD₂ z, hD₁ z]
   have := mul_le_mul_of_nonneg_right herr (sq_nonneg ‖v‖)
