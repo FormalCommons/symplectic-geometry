@@ -94,6 +94,9 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   tree of such a component.
 * `Trajectory.MergedTreeSource`: the sources of these points: a component, alone or with a level
   of its tree and one pair of readings and centres of the levels of that tree.
+* `Trajectory.IsOutsideChildBubbles`: a relation between a source with a level `c₀` and a set of
+  points, saying that the node of a child of its component, read at a child `c'` of `c₀`, tends
+  to infinity wherever the set holds both the centre of `c'` and the reading of that node at `c₀`.
 
 ## Main results
 
@@ -120,6 +123,7 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   constant levels with one choice of witnesses (`BubbleLevelTree.IsConstRescaledLevels`), with
   each source kept, up to an injective relabelling, and the map along which the points of a merged
   tree are read from it composed with the subsequence.
+* `Trajectory.IsOutsideChildBubbles.comp`: that relation is kept along a subsequence.
 
 ## References
 
@@ -419,6 +423,127 @@ theorem isMergedTreePoint_of_isMergedLevelPoint {κ : Type*} {j : κ → Fin k}
       ⟨had, hRd, (isMergedLevelPoint_some_iff.1 h).imp (fun ⟨i, h⟩ ↦ ⟨j i, hj i, h⟩) id⟩
 
 end IsMergedTreePoint
+
+section IsOutsideChildBubbles
+
+omit [I.Boundaryless] [CompactSpace M]
+
+variable {σ} in
+/-- **Points of a merged-tree source outside the bubbles of the children of its level.** For a
+source `⟨d, some (c₀, Rd, q)⟩` and a set `Z` of sequences, the relation says: for every child
+`c'` of `c₀` in `T d`, every child `b` of `d` in the forest, and any two sequences `w, w'` of
+`Z`, the reading at `c'` of the node of `b` on `d`, `Rd c' ν ((g ν d).symm y)`, tends to infinity
+in norm along the indices `ν` at which `w ν` is the centre `q c' ν` and `w' ν` is the reading
+`Rd c₀ ν ((g ν d).symm y)` of that node at `c₀`. For a source `⟨d, none⟩` it is `True`.
+
+So if both the centre `q c'` and the reading at `c₀` of the node of `b` lie in `Z`, that node,
+read at `c'`, tends to infinity (`IsOutsideChildBubbles.tendsto_of_mem`): the node of `b` does
+not fall into the bubble at `c'`. The relation asks for the limit along the indices
+where two points of `Z` agree with the centre and the node reading, and not only when they are
+these sequences, so that it passes to subsequences (`IsOutsideChildBubbles.comp`): a sequence
+`w ∘ χ` can equal `q c' ∘ χ` where `w` is not `q c'`. It has no clause for the centres `q c''`
+of the other children of `c₀`: it is kept this weak, and such a clause can be added where a use
+needs it. -/
+def IsOutsideChildBubbles {k : ℕ} (x : ℕ → Trajectory σ γx γy β) (p : Fin k → Option (Fin k))
+    (f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders})
+    (g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ)
+    (T : Fin k → BubbleLevelTree 0) (s : MergedTreeSource T) (Z : Set (ℕ → ℝ × ℝ)) : Prop :=
+  s.2.elim True fun r ↦ ∀ c', (T s.1).parent c' = Option.some r.1 → ∀ b, p b = Option.some s.1 →
+    ∀ w ∈ Z, ∀ w' ∈ Z, Tendsto (fun ν ↦ ‖r.2.1 c' ν ((g ν s.1).symm
+        ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))‖)
+      (atTop ⊓ 𝓟 {ν | w ν = r.2.2 c' ν ∧ w' ν = r.2.1 r.1 ν ((g ν s.1).symm
+        ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))}) atTop
+
+variable {σ} {k : ℕ} {x : ℕ → Trajectory σ γx γy β}
+  {p : Fin k → Option (Fin k)} {f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders}}
+  {g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+  {T : Fin k → BubbleLevelTree 0} {d : Fin k} {Z : Set (ℕ → ℝ × ℝ)}
+
+@[simp]
+theorem isOutsideChildBubbles_mk_none : IsOutsideChildBubbles x p f g T ⟨d, none⟩ Z :=
+  trivial
+
+theorem isOutsideChildBubbles_mk_some_iff {c₀ : (T d).ι}
+    {Rd : (T d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : (T d).ι → ℕ → ℝ × ℝ} :
+    IsOutsideChildBubbles x p f g T ⟨d, Option.some (c₀, Rd, q)⟩ Z ↔
+      ∀ c', (T d).parent c' = Option.some c₀ → ∀ b, p b = Option.some d →
+        ∀ w ∈ Z, ∀ w' ∈ Z, Tendsto (fun ν ↦ ‖Rd c' ν ((g ν d).symm
+            ((x ν).domain.flagPointToward (f ν d) (f ν b)))‖)
+          (atTop ⊓ 𝓟 {ν | w ν = q c' ν ∧ w' ν = Rd c₀ ν ((g ν d).symm
+            ((x ν).domain.flagPointToward (f ν d) (f ν b)))}) atTop :=
+  Iff.rfl
+
+/-- The relation holds for the empty set of points, from every source. -/
+theorem isOutsideChildBubbles_empty (s : MergedTreeSource T) :
+    IsOutsideChildBubbles x p f g T s ∅ := by
+  obtain ⟨d, _ | ⟨c₀, Rd, q⟩⟩ := s
+  · exact isOutsideChildBubbles_mk_none
+  · exact isOutsideChildBubbles_mk_some_iff.2 fun _ _ _ _ _ h ↦ h.elim
+
+/-- The relation holds for every subset of a set for which it holds. -/
+theorem IsOutsideChildBubbles.mono {s : MergedTreeSource T} {Z' : Set (ℕ → ℝ × ℝ)}
+    (h : IsOutsideChildBubbles x p f g T s Z) (hZ : Z' ⊆ Z) :
+    IsOutsideChildBubbles x p f g T s Z' := by
+  obtain ⟨d, _ | ⟨c₀, Rd, q⟩⟩ := s
+  · exact isOutsideChildBubbles_mk_none
+  · exact isOutsideChildBubbles_mk_some_iff.2 fun c' hc' b hb w hw w' hw' ↦
+      isOutsideChildBubbles_mk_some_iff.1 h c' hc' b hb w (hZ hw) w' (hZ hw')
+
+/-- **A node outside the bubble of a child.** If the centre `q c'` of a child `c'` of `c₀` and the
+reading at `c₀` of the node of a child `b` of `d` both lie in a set `Z` in relation with the
+source `⟨d, some (c₀, Rd, q)⟩`, then the reading of that node at `c'` tends to infinity in
+norm. -/
+theorem IsOutsideChildBubbles.tendsto_of_mem {c₀ c' : (T d).ι}
+    {Rd : (T d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : (T d).ι → ℕ → ℝ × ℝ}
+    (h : IsOutsideChildBubbles x p f g T ⟨d, Option.some (c₀, Rd, q)⟩ Z)
+    (hc' : (T d).parent c' = Option.some c₀) (hq : q c' ∈ Z) {b : Fin k}
+    (hb : p b = Option.some d)
+    (hR : (fun ν ↦ Rd c₀ ν ((g ν d).symm ((x ν).domain.flagPointToward (f ν d) (f ν b)))) ∈ Z) :
+    Tendsto (fun ν ↦ ‖Rd c' ν ((g ν d).symm
+      ((x ν).domain.flagPointToward (f ν d) (f ν b)))‖) atTop atTop := by
+  simpa using isOutsideChildBubbles_mk_some_iff.1 h c' hc' b hb _ hq _ hR
+
+/-- **Along a subsequence.** If a set `Z` is in relation with a source `s`, then, for `χ` tending
+to infinity, the set of the sequences of `Z` read along `χ` is in relation with the source `s`
+read along `χ` (`MergedTreeSource.comp`), for the trajectories, components and maps read along
+`χ`. `Trajectory.sumElim_isOutsideChildBubbles_comp` puts it in the form of the hypothesis on
+the points of `BubbleLevelTree.IsConstRescaledLevelWithPoints.reindex`. -/
+theorem IsOutsideChildBubbles.comp {s : MergedTreeSource T}
+    (h : IsOutsideChildBubbles x p f g T s Z) {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop) :
+    IsOutsideChildBubbles (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν)) T (s.comp χ)
+      ((fun w ν ↦ w (χ ν)) '' Z) := by
+  obtain ⟨d, _ | ⟨c₀, Rd, q⟩⟩ := s
+  · exact isOutsideChildBubbles_mk_none
+  rw [MergedTreeSource.comp_mk_some]
+  refine isOutsideChildBubbles_mk_some_iff.2 fun c' hc' b hb _ ⟨w, hw, hwχ⟩ _ ⟨w', hw', hwχ'⟩ ↦ ?_
+  subst hwχ hwχ'
+  -- The indices at which the sequences read along `χ` agree are sent by `χ` to indices at which
+  -- the sequences themselves agree.
+  refine (isOutsideChildBubbles_mk_some_iff.1 h c' hc' b hb w hw w' hw').comp ?_
+  exact tendsto_inf.2 ⟨hχ.mono_left inf_le_left, tendsto_principal.2 (mem_inf_of_right
+    (mem_principal_self _))⟩
+
+/-- **Along a subsequence, with other sources.** For sources that are either of a type `σ'`, whose
+sets of points are in relation `A`, or merged-tree sources, whose sets of points are in the
+relation `IsOutsideChildBubbles`, the relation is carried along `χ`, tending to infinity, by the
+map that relabels the merged-tree sources by `ρ` and reads them along `χ`
+(`MergedTreeSource.comp`), if `A s` implies `A' s` of the sequences read along `χ`. This is
+the hypothesis on the points of `BubbleLevelTree.IsConstRescaledLevelWithPoints.reindex` for the
+sources of `Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint`. -/
+theorem sumElim_isOutsideChildBubbles_comp {σ' κ κ' : Type*}
+    {A A' : σ' → Set (ℕ → ℝ × ℝ) → Prop} {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop)
+    (hA : ∀ s Z, A s Z → A' s ((fun w ν ↦ w (χ ν)) '' Z)) (ρ : κ → κ')
+    (s : σ' ⊕ (Σ _ : κ, MergedTreeSource T)) (Z : Set (ℕ → ℝ × ℝ))
+    (h : Sum.elim A (fun s : Σ _ : κ, MergedTreeSource T ↦ IsOutsideChildBubbles x p f g T s.2)
+      s Z) :
+    Sum.elim A' (fun s : Σ _ : κ', MergedTreeSource T ↦ IsOutsideChildBubbles
+      (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν)) T s.2)
+      (Sum.map id (fun s ↦ ⟨ρ s.1, s.2.comp χ⟩) s) ((fun w ν ↦ w (χ ν)) '' Z) := by
+  rcases s with s | s
+  · exact hA s Z h
+  · exact IsOutsideChildBubbles.comp h hχ
+
+end IsOutsideChildBubbles
 
 open Classical in
 /-- **The merged trees of all the sphere components, along one subsequence.** There is a positive
