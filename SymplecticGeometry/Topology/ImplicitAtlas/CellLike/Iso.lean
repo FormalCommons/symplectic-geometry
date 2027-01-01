@@ -36,7 +36,10 @@ isomorphisms of atlases do, and they are carried along the relabelling and the t
 and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.relabelCore`,
 `TauCeti.ImplicitAtlas.Core.Iso.transport`). The groupoid structure follows
 `TauCeti.ImplicitAtlas.Core.Iso.refl`, `TauCeti.ImplicitAtlas.Core.Iso.symm` and
-`TauCeti.ImplicitAtlas.Core.Iso.trans`.
+`TauCeti.ImplicitAtlas.Core.Iso.trans`. Equal stratifications, and the transports of one
+stratification along equal homeomorphisms, are isomorphic by the identity
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.ofEq`,
+`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.transportCongr`).
 
 At equal finite sets of indices `I = I'`, which need not be equal by definition, the strata maps
 agree along the identification of the thickenings by `Homeomorph.cast`
@@ -48,6 +51,8 @@ the relabelling along `g.trans f`, up to isomorphism
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelIso`). Their isomorphisms
 of cores are `TauCeti.ImplicitAtlas.Core.relabelReflIso` and
 `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`, and their order isomorphism is the identity of `S`.
+Relabellings along equal embeddings are isomorphic by the identity
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelCongrIso`).
 
 ## References
 

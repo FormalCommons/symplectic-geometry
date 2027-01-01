@@ -74,6 +74,11 @@ a family `Abar` of types at the triple of that place.
   In particular `map`, `faceInclusion` and `prodInclusion` commute with `inclusion`
   (`atlasIndex.map_inclusion`, `atlasIndex.faceInclusion_inclusion`,
   `atlasIndex.prodInclusion_inclusion`).
+* `Stratum.atlasIndex.restrict`: for sub-families `B T ⊆ Abar T`, the embedding of the index set
+  over `s` for `B` into that for `Abar`, the relabelling along the identity of places and the
+  inclusions `B T ↪ Abar T`. It commutes with `inclusion`, `faceInclusion` and `prodInclusion`
+  (`atlasIndex.inclusion_trans_restrict`, `atlasIndex.faceInclusion_trans_restrict`,
+  `atlasIndex.prodInclusion_trans_restrict`).
 
 ## References
 

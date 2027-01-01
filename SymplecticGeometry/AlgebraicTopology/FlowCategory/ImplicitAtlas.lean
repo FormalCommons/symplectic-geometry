@@ -44,6 +44,13 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
   the top stratum (`orientation_model`), and the three compatibilities `isoLE`, `isoFace` and
   `isoProd`, isomorphisms of cell-like stratified atlases.
 * `FlowCategoryDiagram.ImplicitAtlas.empty`: the implicit atlas on the empty diagram.
+* `FlowCategoryDiagram.ImplicitAtlas.Covers 𝒜 B`: the covering axiom for sub-index-sets
+  `B t ⊆ Abar t`, that the regular footprints of the atlas over each stratum `s` at the finite
+  sets of indices of `B` cover `X t ^≤ s`.
+* `FlowCategoryDiagram.ImplicitAtlas.restrict 𝒜 B hB`: the restriction of `𝒜` to sub-index-sets
+  that satisfy the covering axiom, the subatlas on `B` [Pardon2016, §7.5], whose atlases,
+  stratifications and orientation data are those of `𝒜` relabelled along
+  `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`).
 
 ## Implementation notes
 
@@ -58,6 +65,18 @@ stratum of `s` (`restrictCellLikeStratification`), and for a face and a product 
 the face, or the product atlas (`CellLikeStratification.prod`); each is transported to the space
 of the larger atlas along the homeomorphisms of closed strata `restrictHomeomorph`,
 `FlowCategoryDiagram.faceHomeomorph` and `FlowCategoryDiagram.prodHomeomorph`.
+
+The compatibilities of the restriction are those of `𝒜`, relabelled along
+`Stratum.atlasIndex.restrict` (`CellLikeStratification.Iso.relabel`) and composed with the
+isomorphisms that say that relabelling commutes with restriction to a closed stratum, with
+transport and with products (`restrictCellLikeStratificationRelabelIso`, `transport_relabel`,
+`relabelProdIso`), and that two successive relabellings are one (`relabelRelabelIso`), the
+embeddings of index sets agreeing by `Stratum.atlasIndex.inclusion_trans_restrict` and its
+neighbours. The covering axiom `Covers` asks for the footprints over every stratum; the
+footprints that the three compatibilities relabel along then cover too
+(`iUnion_footprint_restrict_inclusion` and its neighbours), as isomorphic atlases have the same
+footprints. The index sets of the restriction carry the classical decidable equality that the
+structure puts on index sets (`decidableEqSubIndex`).
 
 All the atlases of a triple and a stratum live in one universe `w`, with the coefficient ring of
 the orientation data, as the orientation data
@@ -434,6 +453,7 @@ lemma iUnion_footprint_restrict_prodInclusion {t t₁ t₂ : Triple D.P} (h : t.
   simpa only [footprint_relabel, Finset.map_map, Stratum.atlasIndex.prodInclusion_trans_restrict]
     using this
 
+variable (𝒜 B) in
 open Classical in
 /-- The **restriction** of an implicit atlas `𝒜` on `D` to sub-index-sets `B t ⊆ Abar t` that
 satisfy the covering axiom `𝒜.Covers B`: the implicit atlas on `D` with index sets `B t`, whose
@@ -523,6 +543,48 @@ noncomputable def restrict : D.ImplicitAtlas k where
       ((𝒜.strat t _).relabelCongrIso _
         (Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val).symm _).trans
       ((𝒜.strat t _).relabelRelabelIso _ _ (hB t _) _).symm
+
+lemma Abar_restrict (t : Triple D.P) : (𝒜.restrict B hB).Abar t = B t :=
+  (rfl)
+
+lemma Γ_restrict (t : Triple D.P) (s : D.strata t)
+    (a : Stratum.atlasIndex (fun T ↦ B T) s.val) :
+    (𝒜.restrict B hB).Γ t s a = 𝒜.Γ t s (Stratum.atlasIndex.restrict 𝒜.Abar B s.val a) :=
+  (rfl)
+
+lemma E_restrict (t : Triple D.P) (s : D.strata t)
+    (a : Stratum.atlasIndex (fun T ↦ B T) s.val) :
+    (𝒜.restrict B hB).E t s a = 𝒜.E t s (Stratum.atlasIndex.restrict 𝒜.Abar B s.val a) :=
+  (rfl)
+
+lemma T_restrict (t : Triple D.P) (s : D.strata t)
+    (I : Finset (Stratum.atlasIndex (fun T ↦ B T) s.val)) :
+    (𝒜.restrict B hB).T t s I = 𝒜.T t s (I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)) :=
+  (rfl)
+
+open Classical in
+/-- The atlas of the restriction over a stratum `s` is the relabelling of that of `𝒜` along the
+inclusion `Stratum.atlasIndex.restrict` of index sets. -/
+@[simp]
+lemma atlas_restrict (t : Triple D.P) (s : D.strata t) :
+    (𝒜.restrict B hB).atlas t s = (𝒜.atlas t s).relabel _ (hB t s) :=
+  (rfl)
+
+open Classical in
+/-- The stratification of the atlas of the restriction over a stratum `s` is the relabelling of
+that of `𝒜`. -/
+@[simp]
+lemma strat_restrict (t : Triple D.P) (s : D.strata t) :
+    (𝒜.restrict B hB).strat t s = (𝒜.strat t s).relabel _ (hB t s) :=
+  (rfl)
+
+open Classical in
+/-- The orientation data of the atlas of the restriction over a stratum `s` are the relabelling
+of those of `𝒜`. -/
+@[simp]
+lemma orientation_restrict (t : Triple D.P) (s : D.strata t) :
+    (𝒜.restrict B hB).orientation t s = (𝒜.orientation t s).relabel _ (hB t s) :=
+  (rfl)
 
 end restrict
 
