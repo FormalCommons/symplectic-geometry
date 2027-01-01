@@ -126,10 +126,11 @@ Then there is one subsequence `φ` along which:
   their readings `T.levelCoord` at the levels of `T`, and the centres `T.s'` of the levels: the
   components of `s` on a level at a point that does not bubble, those of `t` in the neck above a
   level `n' a` with a parent, at which the readings of `y a` tend to `∞`;
-* the place of each component is determined by the limits of its readings: one whose readings at
-  a level `o` tend to a point `w ∉ T.Z o` is in `s`, on the level `o` at the point `w`; one whose
-  readings at the root of `T` tend to `∞` is in `r`; and one whose readings at the parent of a
-  level `o` tend to `T.w o`, and at `o` to `∞`, is in `t`, in the neck above `o`. -/
+* the place of each component is determined by the limits of its readings along `φ ∘ ψ`, for
+  any strictly increasing `ψ`: one whose readings at a level `o` tend to a point `w ∉ T.Z o` is
+  in `s`, on the level `o` at the point `w`; one whose readings at the root of `T` tend to `∞`
+  is in `r`; and one whose readings at the parent of a level `o` tend to `T.w o`, and at `o`
+  to `∞`, is in `t`, in the neck above `o`. -/
 theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -175,13 +176,15 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
             (fun (l : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (y l ν) : OnePoint ℂ))
             (fun l : {l // l ∉ r} ↦ q l) φ s t j q' n' m' ∧
           (∀ a : t, Tendsto (fun ν ↦ ‖T.levelCoord (n' a) (φ ν) (y a (φ ν))‖) atTop atTop) ∧
-          (∀ l (o : T.ι) (w : ℝ × ℝ), w ∉ T.Z o →
-            Tendsto (fun ν ↦ T.levelCoord o (φ ν) (y l (φ ν))) atTop (𝓝 w) →
+          (∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o : T.ι) (w : ℝ × ℝ), w ∉ T.Z o →
+            Tendsto (fun ν ↦ T.levelCoord o (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 w) →
             ∃ (hl : l ∉ r) (hs : ⟨l, hl⟩ ∈ s), j ⟨_, hs⟩ = o ∧ q' ⟨_, hs⟩ = w) ∧
-          (∀ l, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (φ ν))‖) atTop atTop → l ∈ r) ∧
-          ∀ l (o p : T.ι), T.parent o = Option.some p →
-            Tendsto (fun ν ↦ T.levelCoord p (φ ν) (y l (φ ν))) atTop (𝓝 (T.w o)) →
-            Tendsto (fun ν ↦ ‖T.levelCoord o (φ ν) (y l (φ ν))‖) atTop atTop →
+          (∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l,
+            Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
+            l ∈ r) ∧
+          ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o p : T.ι), T.parent o = Option.some p →
+            Tendsto (fun ν ↦ T.levelCoord p (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w o)) →
+            Tendsto (fun ν ↦ ‖T.levelCoord o (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
             ∃ (hl : l ∉ r) (ht : ⟨l, hl⟩ ∈ t), n' ⟨_, ht⟩ = o := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_level_of_parent_eq_none he he_inj hZ hvper hvint hm hv
@@ -223,9 +226,10 @@ with `y' l = y l ∘ φ`:
 * the readings of the points of each neck at the level above it tend to `∞`: those of `y' a`
   at `n' a`, for `a` in `t`, and those of `y' l` at the root of `T`, for `l` in `r`;
 * as in `exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none`, the limits of
-  the readings of a component determine its place: at a level `o` at a point `w ∉ T.Z o`, in `s`
-  with `j b = o` and `q' b = w`; at the root of `T` tending to `∞`, in `r`; at the parent of a
-  level `o` tending to `T.w o` and at `o` tending to `∞`, in `t` with `n' a = o`. -/
+  the readings of a component along `φ ∘ ψ`, for any strictly increasing `ψ`, determine its
+  place: at a level `o` at a point `w ∉ T.Z o`, in `s` with `j b = o` and `q' b = w`; at the
+  root of `T` tending to `∞`, in `r`; at the parent of a level `o` tending to `T.w o` and at
+  `o` tending to `∞`, in `t` with `n' a = o`. -/
 theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -264,14 +268,16 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ r : Set κ,
         (∀ l ∈ r, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (φ ν))‖) atTop atTop ∧
           q l = T.sphere T.root ∞) ∧
-        (∀ l, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (φ ν))‖) atTop atTop → l ∈ r) ∧
+        (∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l,
+          Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
+          l ∈ r) ∧
         ∃ s t : Set {l // l ∉ r}, Disjoint s t ∧ (∀ l, l ∈ s ∨ l ∈ t) ∧
           (∃ (j : s → T.ι) (q' : s → ℝ × ℝ),
             (T.addRoot z).IsLevelData (T.addRootSphere z T.sphere)
               (fun b ↦ T.addRootEmb z (j b)) (fun b ν ↦ T.levelCoord (j b) (φ ν) (y b (φ ν)))
               q' (fun b ↦ q b) ∧
-            ∀ l (o : T.ι) (w : ℝ × ℝ), w ∉ T.Z o →
-              Tendsto (fun ν ↦ T.levelCoord o (φ ν) (y l (φ ν))) atTop (𝓝 w) →
+            ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o : T.ι) (w : ℝ × ℝ), w ∉ T.Z o →
+              Tendsto (fun ν ↦ T.levelCoord o (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 w) →
               ∃ (hl : l ∉ r) (hs : ⟨l, hl⟩ ∈ s), j ⟨_, hs⟩ = o ∧ q' ⟨_, hs⟩ = w) ∧
           ∃ (n' m' : t → T.ι) (p' : (T.addRoot z).ι → ℕ → ℝ × ℝ),
             (∀ j ν, p' (T.addRootEmb z j) ν = T.s' j (φ ν)) ∧
@@ -288,9 +294,9 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
                 fun l ν ↦ y l (φ ν)) ∧
             (∀ a : t ⊕ r, Tendsto (fun ν ↦ ‖T.levelCoord (Sum.elim n' (fun _ ↦ T.root) a) (φ ν)
               (y (Sum.elim (fun a ↦ a.val.val) (fun a ↦ a.val) a) (φ ν))‖) atTop atTop) ∧
-            ∀ l (o p : T.ι), T.parent o = Option.some p →
-              Tendsto (fun ν ↦ T.levelCoord p (φ ν) (y l (φ ν))) atTop (𝓝 (T.w o)) →
-              Tendsto (fun ν ↦ ‖T.levelCoord o (φ ν) (y l (φ ν))‖) atTop atTop →
+            ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o p : T.ι), T.parent o = Option.some p →
+              Tendsto (fun ν ↦ T.levelCoord p (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w o)) →
+              Tendsto (fun ν ↦ ‖T.levelCoord o (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
               ∃ (hl : l ∉ r) (ht : ⟨l, hl⟩ ∈ t), n' ⟨_, ht⟩ = o := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none he he_inj hZ hvper
@@ -320,12 +326,11 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
     (fun l ↦ (hy l).tendsto.comp hφN.tendsto_atTop) z hp' T.sphere
   have hsh := tendsto_add_atTop_nat N
   refine ⟨fun ν ↦ φ (ν + N), hφN, r, fun l hl ↦ ⟨(hr l hl).1.comp hsh, (hr l hl).2⟩,
-    fun l h ↦ hroot l ((tendsto_add_atTop_iff_nat N).1 h), s, t, hD.disjoint, hst,
-    ⟨j, q', by simpa using hD'.isLevelData.addRoot z,
-      fun l o w hw h ↦ hlev l o w hw ((tendsto_add_atTop_iff_nat N).1 h)⟩, n', m', p',
+    fun ψ hψ ↦ hroot _ (hψ.add_const N), s, t, hD.disjoint, hst,
+    ⟨j, q', by simpa using hD'.isLevelData.addRoot z, fun ψ hψ ↦ hlev _ (hψ.add_const N)⟩, n',
+    m', p',
     fun j ν ↦ by rw [hp'], hpar', fun a ↦ ?_, by simpa using hneck', fun a ↦ ?_,
-    fun l o p hop h h' ↦ hneck l o p hop ((tendsto_add_atTop_iff_nat N).1 h)
-      ((tendsto_add_atTop_iff_nat N).1 h')⟩ <;> rcases a with a | l
+    fun ψ hψ ↦ hneck _ (hψ.add_const N)⟩ <;> rcases a with a | l
   · simp [hD'.apply_eq a]
   · simp [(hr l l.property).2]
   · exact (hdiv a).comp hsh
