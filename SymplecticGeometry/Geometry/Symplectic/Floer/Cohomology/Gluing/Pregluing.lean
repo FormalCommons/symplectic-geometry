@@ -997,8 +997,8 @@ theorem pregluedMap_zero
     exact h
   rw [Function.comp_apply, movedDomainMap_zero hF hy hpx]
   refine congrArg x.u (Subtype.ext ?_)
-  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, glueDomainZeroIso_def]
-  exact TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl _ _ _ _ _ p
+  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply]
+  exact gluedCurveHomeomorph_glueDomainZeroIso_glueIncl _ p
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
