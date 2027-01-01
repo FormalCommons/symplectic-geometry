@@ -232,7 +232,7 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_of_mem_trajectoryRecords
   Flow.brokenTrajectoryLevelPoint_mem_of_mem_trajectoryRecords (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
-    (ne_of_apply_ne f (hb.1.trans hb.2).ne') hw hb
+    hw hb
 
 /-- **Broken trajectories of the negative gradient flow with the same point on a trajectory agree
 along it.** Two records in the space of broken trajectories from `x` to `y`, on levels `c` dense
@@ -260,7 +260,7 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq {w' : c ⁻¹' Ioo (
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
     (Flow.mem_brokenTrajectorySpace.1 hw).2 (Flow.mem_brokenTrajectorySpace.1 hw').2 heq
-    (ne_of_apply_ne f (hb.1.trans hb.2).ne') hm hb
+    hm hb
 
 /-- **The points on the levels of broken trajectories of the negative gradient flow depend
 continuously on the broken trajectory and the level together.** Let the critical points of `f` be
@@ -372,7 +372,7 @@ theorem brokenTrajectoryTransitTime_negGradientFlow_eq_ofReal_sub_levelCrossingT
   Flow.brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
-    (ne_of_apply_ne f (ha.1.trans ha.2).ne') hz hw ha hb hba
+    hz hw ha hb hba
 
 /-- **The transit time of a broken trajectory of the negative gradient flow past a critical point
 is infinite exactly when the broken trajectory breaks on the level of that point.** Let `w` be in

@@ -120,15 +120,16 @@ theorem brokenTrajectoryLevelPoint_eq_flow_toReal_brokenTrajectoryTransitTime
     rw [hab, hm, hmove]
 
 /-- **The transit time of an unbroken trajectory is the difference of the crossing times.** Let
-`w` record the trajectory from `p` to `r ≠ p` through `z`, on levels dense between `f r` and
+`w` record the trajectory from `p` to `r` through `z`, on levels dense between `f r` and
 `f p`. For levels `b < a` strictly between `f r` and `f p`, the transit time from the level `a` to
 the level `b` is the difference of the crossing times of the levels `b` and `a` from `z`. -/
 theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
-    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hpr : p ≠ r) {z : M}
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) {z : M}
     (hz : z ∈ φ.unstableSet p ∩ φ.stableSet r) (hw : ∀ i, f (w i) = c i ∧ ∃ t, φ t z = w i)
     (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f r) (f p)) (hba : b < a) :
     φ.brokenTrajectoryTransitTime f p r c w a b =
       ENNReal.ofReal (levelCrossingTime φ f b z - levelCrossingTime φ f a z) := by
+  have hpr : p ≠ r := ne_of_apply_ne f (ha.1.trans ha.2).ne'
   have hτa := hf.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hz ⟨ha.1, ha.2⟩
   have hτb := hf.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hz ⟨hb.1, hb.2⟩
   -- the orbit of `z` meets two distinct levels, so `φ` moves `z`

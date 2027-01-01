@@ -55,6 +55,9 @@ Möbius transformation `TreeCurve.smoothingMoebius` of its component
   special points.
 * `SymplecticGeometry.StableCurve.TreeCurve.centeredPoint`: the point of the component of a
   branch at a given value of the coordinate centred at its flag point.
+* `SymplecticGeometry.StableCurve.TreeCurve.centeredMoebius`: the centred coordinate as a Möbius
+  transformation, which sends `w` to the point at the centred coordinate `w`
+  (`TreeCurve.snd_centeredPoint`).
 
 ## Main results
 
@@ -194,6 +197,23 @@ theorem centeredPoint_def (e : (serreGraph C.data).E) (w : ℂ) :
 theorem fst_centeredPoint (e : (serreGraph C.data).E) (w : ℂ) :
     (C.centeredPoint e w).1 = (flagPoint C.data e).1 :=
   (rfl)
+
+/-- **The centred coordinate as a Möbius transformation**: the invertible matrix
+`C.centeredCoord e` of the branch `e`, as an element of `GL (Fin 2) ℂ`. -/
+def centeredMoebius (e : (serreGraph C.data).E) : GL (Fin 2) ℂ :=
+  Matrix.GeneralLinearGroup.mkOfDetNeZero _ (C.det_centeredCoord_ne_zero e)
+
+@[simp]
+theorem coe_centeredMoebius (e : (serreGraph C.data).E) :
+    (C.centeredMoebius e : Matrix (Fin 2) (Fin 2) ℂ) = C.centeredCoord e :=
+  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
+
+/-- The point at the centred coordinate `w` is the image of `w` under the Möbius transformation
+`C.centeredMoebius e`. -/
+theorem snd_centeredPoint (e : (serreGraph C.data).E) (w : ℂ) :
+    (C.centeredPoint e w).2 = C.centeredMoebius e • (w : OnePoint ℂ) := by
+  rw [centeredPoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous, coe_centeredMoebius,
+    OnePoint.toHomogeneous_coe]
 
 /-- At a finite flag point `a`, the point at the centred coordinate `w` is `w + a`. -/
 theorem snd_centeredPoint_of_eq_coe {e : (serreGraph C.data).E} {a : ℂ}

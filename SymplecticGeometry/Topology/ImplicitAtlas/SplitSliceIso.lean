@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineTwist
 public import SymplecticGeometry.Topology.ImplicitAtlas.SplitTrace
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
 
@@ -159,14 +160,12 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp_eqToHom
         (c₁ := (𝒜.isNormalCoordinate_fstSlice_regLocusSplitTrace hIJ hJK).chartedSpace)
         (c₂ := (𝒜.isNormalCoordinate_regLocusSlice_regLocusSplitTrace hIJ hJK).chartedSpace) hE
         (𝒜.interior_regLocusSplitTrace_fstSlice_eq_regLocusSlice hIJ hJK)) =
-    (TopCat.Sheaf.pullbackSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] J K
         (TopCat.ofHom g₁)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C₁))).obj
           (orientationSheaf k (𝒜.regLocus K)
             (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
-      (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] J K).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C₁))
             (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
@@ -179,8 +178,7 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp_eqToHom
             (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)).inv.app
             (orientationSheaf k (𝒜.regLocus K)
               (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] J K
         (TopCat.ofHom g₂)).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C₂))).obj
           (orientationSheaf k (𝒜.regLocus K)
@@ -299,8 +297,7 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp
           (orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _ g₂
             (𝒜.isLocalHomeomorph_regLocusSplitTraceToRegLocusSlice hIJ hJK)).inv) =
     (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) hψ₁).hom.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))).obj
+        ((sheafCompose _ 𝕆[k, E] J K).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj
             (orientationSheaf k (𝒜.regLocus K)
@@ -308,15 +305,13 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp
       (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom j)
         (g := TopCat.ofHom g₁) rfl).inv.app _ ≫
       (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom j)).map
-        ((TopCat.Sheaf.pullbackSheafComposeIso
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))
+        ((TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] J K
             (TopCat.ofHom g₁)).hom.app
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
               (TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))).obj
               (orientationSheaf k (𝒜.regLocus K)
                 (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
-          (sheafCompose _
-              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))).map
+          (sheafCompose _ 𝕆[k, E] J K).map
             ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
                 (g := TopCat.ofHom (ContinuousMap.subtypeVal h.fstSlice))
                 (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
@@ -329,8 +324,7 @@ theorem pullback_map_sliceOrientationSheafIso_fstSlice_comp
                 (𝒜.ofHom_regLocusSplitTraceToRegLocusSlice_comp_subtypeVal hIJ hJK)).inv.app
                 (orientationSheaf k (𝒜.regLocus K)
                   (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
-          (TopCat.Sheaf.pullbackSheafComposeIso
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))))
+          (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] J K
             (TopCat.ofHom g₂)).inv.app
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
               (TopCat.ofHom (ContinuousMap.subtypeVal C₂))).obj
@@ -419,16 +413,14 @@ theorem pullback_map_sliceOrientationSheafIso_sndSlice_comp
         (n₁.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I'' _ ψ₁
         h.sndSliceHomeomorph.symm.isLocalHomeomorph).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(J \ I)) → E α))))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (TopCat.ofHom ψ₁)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))).obj
           (orientationSheaf k h.fstSlice
             (𝓘(ℝ, ((α : ↥(J \ I)) → E α)).prod
               (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))))) ≫
-      (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(J \ I)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ψ₁)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal h.sndSlice))
             (h := TopCat.ofHom j ≫ TopCat.ofHom g₁)
@@ -466,8 +458,7 @@ theorem pullback_map_sliceOrientationSheafIso_sndSlice_comp
               hIJ hJK).symm).inv.app
             (orientationSheaf k (𝒜.regLocusSlice hJK)
               (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J)))) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(J \ I)) → E α))))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (TopCat.ofHom ψ₂)).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
           (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ)))).obj
