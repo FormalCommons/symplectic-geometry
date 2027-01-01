@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.NonequivRescalings
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
 
 /-!
@@ -49,6 +50,11 @@ of an unstable root.
   related to `s` and to the base point `wQ` of the tree by a given relation `V s wQ m`. It is
   the third case of `LevelSources` for one level of `R`, without the level of `T` below which
   the tree sits and without the bubbling point of the image of the root of the tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.ConstRescaledLevels`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevels`: the witnesses of
+  `IsConstRescaledLevel` chosen once for a whole set `G` of levels, with rescalings related by
+  `SymplecticGeometry.Floer.NonequivRescalings` for any two distinct levels that come from trees
+  with the same source.
 
 ## Main results
 
@@ -68,11 +74,29 @@ of an unstable root.
   an embedding as a full subtree (`IsConstRescaledLevel.map_isFullSubtreeEmbedding`), with its
   points translated by one vector (`IsConstRescaledLevel.add_const`), and in `R` with its root
   pinned at another point (`isConstRescaledLevel_recenter_iff`).
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.isConstRescaledLevels`: the
+  images of the levels of one tree of rescaled differences have one choice of witnesses.
+  Each level of a set with one choice of witnesses is a constant level
+  (`IsConstRescaledLevels.isConstRescaledLevel`), and such a set stays one along a further
+  subsequence (`IsConstRescaledLevels.comp_strictMono`), with its points read along a
+  subsequence (`IsConstRescaledLevels.of_comp`), read in the indexing of a subsequence
+  (`IsConstRescaledLevels.reindex`), with weaker sources (`IsConstRescaledLevels.mono`), along an
+  embedding as a full subtree (`IsConstRescaledLevels.map_isFullSubtreeEmbedding`), and for a
+  smaller set of levels (`IsConstRescaledLevels.subset`), and in `R` with its root pinned at
+  another point (`isConstRescaledLevels_recenter_iff`). A single level has one choice of
+  witnesses exactly when it is a constant level
+  (`IsConstRescaledLevel.isConstRescaledLevels_singleton`,
+  `isConstRescaledLevels_singleton_iff`). The maps of sources are injective,
+  since two trees whose sources become equal must already have had rescalings that are not
+  equivalent.
 
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   the proof of Theorem 5.3.1 (the bubble tree).
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Section 10, on the rescalings at a point where the
+  energy concentrates.
 -/
 
 public section
@@ -544,6 +568,257 @@ parents (`isPlacedConstLevelsMap_recenter_iff`). -/
 theorem isConstRescaledLevel_recenter_iff (w₁ : ℝ × ℝ) {X : R.ι} :
     (R.recenter w₁).IsConstRescaledLevel U φ Y V X ↔ R.IsConstRescaledLevel U φ Y V X := by
   simp only [isConstRescaledLevel_def, isPlacedConstLevelsMap_recenter_iff]
+
+/-! ### One choice of witnesses for a set of constant levels -/
+
+/-- **One choice of witnesses for a set of constant levels of trees of rescaled differences.**
+For a set `G` of levels of a tree `R` with spheres `U`, the data of trees `Q k` of rescaled
+differences along `φ` (`IsRescalingTree`), indexed by `k : κ`, each with its points `zQ k i`
+satisfying `Y (s k)` for one source `s k`, its levels other than its leaves mapped into `R` by
+`ιQ k` as `IsPlacedConstLevelsMap` says with the constant value `m k`, where `V (s k) (wQ k) (m k)`,
+such that every level of `G` is some `ιQ k x`.
+
+Two images `ιQ k x ≠ ιQ k' x'` of trees with the same source have points read in the same
+coordinates, and their rescalings `(cQ k x ∘ φ, εQ k x ∘ φ)` and `(cQ k' x' ∘ φ, εQ k' x' ∘ φ)` are
+related by `NonequivRescalings`. Within one tree this is what
+`BubbleLevelTree.IsRescalingTree.nonequivRescalings` gives. Choosing the witnesses of
+`IsConstRescaledLevel` separately for each level does not give it: there, two distinct levels of
+`R` may both be witnessed by one constant level of one tree, placed twice in `R`, so that their
+rescalings are the same. Nothing is asked of trees with distinct sources. -/
+structure ConstRescaledLevels (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (φ : ℕ → ℕ)
+    {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (V : σ → ℝ × ℝ → M → Prop) (G : Set R.ι) where
+  /-- The index type of the trees of rescaled differences. -/
+  κ : Type
+  /-- The source of the points of each tree. -/
+  s : κ → σ
+  /-- The base points of the trees, the limits of the centres of their roots. -/
+  wQ : κ → ℝ × ℝ
+  /-- The trees of rescaled differences. -/
+  Q : ∀ k, BubbleLevelTree (wQ k)
+  /-- The index types of their leaves. -/
+  τ : κ → Type
+  /-- The leaves of the trees. -/
+  eQ : ∀ k, τ k ↪ (Q k).ι
+  /-- The points whose rescaled differences the trees describe. -/
+  zQ : ∀ k, τ k → ℕ → ℝ × ℝ
+  /-- The centres of the levels of the trees. -/
+  cQ : ∀ k, (Q k).ι → ℕ → ℝ × ℝ
+  /-- The scales of the levels of the trees. -/
+  εQ : ∀ k, (Q k).ι → ℕ → ℝ
+  /-- Where the levels other than the leaves go in `R`. -/
+  ιQ : ∀ k, {x // x ∉ range (eQ k)} → R.ι
+  /-- The levels of `R` in place of the leaves. -/
+  ρ : ∀ k, τ k → R.ι
+  /-- The level of `R` below which the image of the root of each tree sits, if any. -/
+  B : κ → Option R.ι
+  /-- The values of the constant spheres. -/
+  m : κ → M
+  /-- Each `Q k` is a tree of rescaled differences of its points along `φ`. -/
+  isRescalingTree : ∀ k, (Q k).IsRescalingTree (zQ k) (wQ k) φ (eQ k) (cQ k) (εQ k)
+  /-- The points of `Q k` come from the source `s k`. -/
+  source_zQ : ∀ k i, Y (s k) (zQ k i)
+  /-- The value of the constant spheres of `Q k` is related to its source and base point. -/
+  source_m : ∀ k, V (s k) (wQ k) (m k)
+  /-- The levels of `Q k` other than its leaves go into `R` as `IsPlacedConstLevelsMap` says. -/
+  isPlacedConstLevelsMap :
+    ∀ k, R.IsPlacedConstLevelsMap U (Q k) (eQ k) (B k) (m k) (ρ k) (ιQ k)
+  /-- Every level of `G` is the image of a level of some `Q k`. -/
+  exists_eq : ∀ X ∈ G, ∃ k x, ιQ k x = X
+  /-- Distinct images of levels of trees with the same source have rescalings that are not
+  equivalent. -/
+  nonequivRescalings : ∀ ⦃k k'⦄, s k = s k' → ∀ (x : {x // x ∉ range (eQ k)})
+    (x' : {x // x ∉ range (eQ k')}), ιQ k x ≠ ιQ k' x' →
+      NonequivRescalings (cQ k x.val ∘ φ) (εQ k x.val ∘ φ) (cQ k' x'.val ∘ φ) (εQ k' x'.val ∘ φ)
+
+/-- **A set of constant levels with one choice of witnesses.** The levels of `G` are constant
+levels of trees of rescaled differences along `φ`, with points from `Y` and values from `V`,
+through one choice of witnesses for all of them (`ConstRescaledLevels`): distinct levels read
+from trees with the same source have rescalings related by `NonequivRescalings`. -/
+def IsConstRescaledLevels (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (φ : ℕ → ℕ)
+    {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (V : σ → ℝ × ℝ → M → Prop) (G : Set R.ι) : Prop :=
+  Nonempty (R.ConstRescaledLevels U φ Y V G)
+
+theorem isConstRescaledLevels_def {G : Set R.ι} :
+    R.IsConstRescaledLevels U φ Y V G ↔ Nonempty (R.ConstRescaledLevels U φ Y V G) :=
+  Iff.rfl
+
+/-- **One tree.** The images of the levels other than the leaves of one tree of rescaled
+differences along `φ`, whose points all satisfy `Y s`, under a map as `IsPlacedConstLevelsMap`
+says with constant value `m` such that `V s wQ m`, are constant levels with one choice of
+witnesses (`IsRescalingTree.nonequivRescalings`). -/
+theorem IsPlacedConstLevelsMap.isConstRescaledLevels {wQ : ℝ × ℝ} {Q : BubbleLevelTree wQ}
+    {τ : Type} {eQ : τ ↪ Q.ι} {B : Option R.ι} {m : M} {ρ : τ → R.ι}
+    {ιQ : {x // x ∉ range eQ} → R.ι} (h : R.IsPlacedConstLevelsMap U Q eQ B m ρ ιQ)
+    {zQ : τ → ℕ → ℝ × ℝ} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+    (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ) {s : σ} (hY : ∀ i, Y s (zQ i)) (hV : V s wQ m) :
+    R.IsConstRescaledLevels U φ Y V (range ιQ) :=
+  isConstRescaledLevels_def.2
+    ⟨{ κ := Unit
+       s := fun _ ↦ s
+       wQ := fun _ ↦ wQ
+       Q := fun _ ↦ Q
+       τ := fun _ ↦ τ
+       eQ := fun _ ↦ eQ
+       zQ := fun _ ↦ zQ
+       cQ := fun _ ↦ cQ
+       εQ := fun _ ↦ εQ
+       ιQ := fun _ ↦ ιQ
+       ρ := fun _ ↦ ρ
+       B := fun _ ↦ B
+       m := fun _ ↦ m
+       isRescalingTree := fun _ ↦ hQ
+       source_zQ := fun _ ↦ hY
+       source_m := fun _ ↦ hV
+       isPlacedConstLevelsMap := fun _ ↦ h
+       exists_eq := by
+         rintro _ ⟨x, rfl⟩
+         exact ⟨(), x, rfl⟩
+       nonequivRescalings := fun _ _ _ x x' hne ↦
+         hQ.nonequivRescalings x.property x'.property fun e ↦
+           hne (congrArg ιQ (Subtype.ext e)) }⟩
+
+namespace IsConstRescaledLevels
+
+variable {G : Set R.ι}
+
+/-- Each level of a set of constant levels with one choice of witnesses is a constant level of a
+tree of rescaled differences. -/
+theorem isConstRescaledLevel (h : R.IsConstRescaledLevels U φ Y V G) {X : R.ι} (hX : X ∈ G) :
+    R.IsConstRescaledLevel U φ Y V X := by
+  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
+  obtain ⟨k, x, rfl⟩ := C.exists_eq X hX
+  exact (C.isPlacedConstLevelsMap k).isConstRescaledLevel (C.isRescalingTree k) (C.source_zQ k)
+    (C.source_m k) x
+
+/-- **Fewer levels.** The same witnesses serve for a smaller set of levels. -/
+theorem subset (h : R.IsConstRescaledLevels U φ Y V G) {G' : Set R.ι} (hG : G' ⊆ G) :
+    R.IsConstRescaledLevels U φ Y V G' := by
+  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
+  exact isConstRescaledLevels_def.2 ⟨{ C with exists_eq := fun X hX ↦ C.exists_eq X (hG hX) }⟩
+
+/-- **Along a further subsequence.** Constant levels with one choice of witnesses along `φ` are
+such levels along `φ ∘ ψ`, for a strictly increasing `ψ`, with the same witnesses
+(`IsRescalingTree.comp_strictMono`, `NonequivRescalings.comp`). -/
+theorem comp_strictMono (h : R.IsConstRescaledLevels U φ Y V G) {ψ : ℕ → ℕ}
+    (hψ : StrictMono ψ) : R.IsConstRescaledLevels U (φ ∘ ψ) Y V G := by
+  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
+  exact isConstRescaledLevels_def.2 ⟨{ C with
+    isRescalingTree := fun k ↦ (C.isRescalingTree k).comp_strictMono hψ
+    nonequivRescalings := fun _ _ hs x x' hne ↦
+      (C.nonequivRescalings hs x x' hne).comp hψ.tendsto_atTop }⟩
+
+/-- **Points of a subsequence.** If the points that the sources `Y s` allow are sequences
+`z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, and the
+relation `V s` implies `V' (f s)`, then constant levels with one choice of witnesses along `φ`
+with points from `Y` and values from `V` are such levels along `φ₀ ∘ φ` with points from `Y'`
+and values from `V'` (`IsRescalingTree.of_comp`). The map `f` of sources is injective, so that
+trees with the same new source had the same source. -/
+theorem of_comp (h : R.IsConstRescaledLevels U φ Y V G) {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
+    {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
+    (hf : Injective f) (hY : ∀ s z, Y s z → ∃ z', z = (fun ν ↦ z' (φ₀ ν)) ∧ Y' (f s) z')
+    (hV : ∀ s w m, V s w m → V' (f s) w m) :
+    R.IsConstRescaledLevels U (φ₀ ∘ φ) Y' V' G := by
+  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
+  choose z' hz' hY' using fun k i ↦ hY _ _ (C.source_zQ k i)
+  -- Centres and scales read through a left inverse of `φ₀`, then along `φ₀ ∘ φ`, are the old
+  -- ones along `φ`.
+  have hl {α : Type} (c : ℕ → α) : (fun n ↦ c (invFun φ₀ n)) ∘ (φ₀ ∘ φ) = c ∘ φ :=
+    funext fun ν ↦ congrArg c (leftInverse_invFun hφ₀ (φ ν))
+  refine isConstRescaledLevels_def.2 ⟨{ C with
+    s := fun k ↦ f (C.s k)
+    zQ := z'
+    cQ := fun k j n ↦ C.cQ k j (invFun φ₀ n)
+    εQ := fun k j n ↦ C.εQ k j (invFun φ₀ n)
+    isRescalingTree := fun k ↦ ?_
+    source_zQ := hY'
+    source_m := fun k ↦ hV _ _ _ (C.source_m k)
+    nonequivRescalings := fun k k' hs x x' hne ↦ ?_ }⟩
+  · have hk := C.isRescalingTree k
+    rw [show C.zQ k = fun i ν ↦ z' k i (φ₀ ν) from funext (hz' k)] at hk
+    exact hk.of_comp hφ₀
+  · rw [hl, hl, hl, hl]
+    exact C.nonequivRescalings (hf hs) x x' hne
+
+/-- **Read in the indexing of a subsequence.** If, for every point `w` that a source `Y s`
+allows, the source `Y' (f s)` allows the point `fun ν ↦ w (χ ν)`, and the relation `V s`
+implies `V' (f s)`, then constant levels with one choice of witnesses along `χ ∘ φ` with points
+from `Y` and values from `V` are such levels along `φ` with points from `Y'` and values from `V'`
+(`IsRescalingTree.reindex`). The map `f` of sources is injective, so that trees with the same
+new source had the same source; no hypothesis on `χ` is needed. -/
+theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevels U (χ ∘ φ) Y V G) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
+    (hf : Injective f) (hY : ∀ s w, Y s w → Y' (f s) fun ν ↦ w (χ ν))
+    (hV : ∀ s w m, V s w m → V' (f s) w m) :
+    R.IsConstRescaledLevels U φ Y' V' G := by
+  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
+  exact isConstRescaledLevels_def.2 ⟨{ C with
+    s := fun k ↦ f (C.s k)
+    zQ := fun k i ν ↦ C.zQ k i (χ ν)
+    cQ := fun k j ν ↦ C.cQ k j (χ ν)
+    εQ := fun k j ν ↦ C.εQ k j (χ ν)
+    isRescalingTree := fun k ↦ (C.isRescalingTree k).reindex
+    source_zQ := fun k i ↦ hY _ _ (C.source_zQ k i)
+    source_m := fun k ↦ hV _ _ _ (C.source_m k)
+    nonequivRescalings := fun _ _ hs x x' hne ↦ C.nonequivRescalings (hf hs) x x' hne }⟩
+
+/-- **Weaker sources.** Constant levels with one choice of witnesses whose points come from the
+sources `Y` and whose values come from `V` are such levels with points from `Y'` and values from
+`V'`, if every point that `Y s` allows is allowed by `Y' (f s)`, `V s` implies `V' (f s)`, and
+the map `f` of sources is injective. -/
+theorem mono (h : R.IsConstRescaledLevels U φ Y V G) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
+    (hf : Injective f) (hY : ∀ s z, Y s z → Y' (f s) z) (hV : ∀ s w m, V s w m → V' (f s) w m) :
+    R.IsConstRescaledLevels U φ Y' V' G :=
+  h.of_comp injective_id hf (fun s z hz ↦ ⟨z, rfl, hY s z hz⟩) hV
+
+/-- **Along a full subtree.** Constant levels with one choice of witnesses in `R₁` go to such
+levels in `R` under an embedding of `R₁` into `R` as a full subtree (`IsFullSubtreeEmbedding`),
+with the same trees and the placements composed with the embedding. -/
+theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
+    {U₁ : R₁.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι} (hι : R.IsFullSubtreeEmbedding U R₁ U₁ ι)
+    {G : Set R₁.ι} (h : R₁.IsConstRescaledLevels U₁ φ Y V G) :
+    R.IsConstRescaledLevels U φ Y V (ι '' G) := by
+  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
+  choose B hB using fun k ↦ (C.isPlacedConstLevelsMap k).exists_map_isFullSubtreeEmbedding hι
+  refine isConstRescaledLevels_def.2 ⟨{ C with
+    ιQ := fun k x ↦ ι (C.ιQ k x)
+    ρ := fun k b ↦ ι (C.ρ k b)
+    B := B
+    isPlacedConstLevelsMap := hB
+    exists_eq := ?_
+    nonequivRescalings := fun _ _ hs x x' hne ↦
+      C.nonequivRescalings hs x x' fun e ↦ hne (congrArg ι e) }⟩
+  rintro _ ⟨X, hX, rfl⟩
+  obtain ⟨k, x, rfl⟩ := C.exists_eq X hX
+  exact ⟨k, x, rfl⟩
+
+end IsConstRescaledLevels
+
+/-- **One level.** A constant level of a tree of rescaled differences forms, on its own, a set of
+constant levels with one choice of witnesses. -/
+theorem IsConstRescaledLevel.isConstRescaledLevels_singleton {X : R.ι}
+    (h : R.IsConstRescaledLevel U φ Y V X) : R.IsConstRescaledLevels U φ Y V {X} := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hι, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  exact (hι.isConstRescaledLevels hQ hY hV).subset (singleton_subset_iff.2 ⟨x, rfl⟩)
+
+/-- A single level has one choice of witnesses exactly when it is a constant level of a tree of
+rescaled differences. -/
+theorem isConstRescaledLevels_singleton_iff {X : R.ι} :
+    R.IsConstRescaledLevels U φ Y V {X} ↔ R.IsConstRescaledLevel U φ Y V X :=
+  ⟨fun h ↦ h.isConstRescaledLevel rfl, IsConstRescaledLevel.isConstRescaledLevels_singleton⟩
+
+/-- **Pinning the root elsewhere.** A set of levels has one choice of witnesses in
+`R.recenter w₁` exactly when it has one in `R`, with the same witnesses: the two trees have the
+same levels and parents (`isPlacedConstLevelsMap_recenter_iff`). -/
+@[simp]
+theorem isConstRescaledLevels_recenter_iff (w₁ : ℝ × ℝ) {G : Set R.ι} :
+    (R.recenter w₁).IsConstRescaledLevels U φ Y V G ↔ R.IsConstRescaledLevels U φ Y V G := by
+  simp only [isConstRescaledLevels_def]
+  exact ⟨fun ⟨C⟩ ↦ ⟨{ C with isPlacedConstLevelsMap := fun k ↦
+      (isPlacedConstLevelsMap_recenter_iff w₁).1 (C.isPlacedConstLevelsMap k) }⟩,
+    fun ⟨C⟩ ↦ ⟨{ C with isPlacedConstLevelsMap := fun k ↦
+      (isPlacedConstLevelsMap_recenter_iff w₁).2 (C.isPlacedConstLevelsMap k) }⟩⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
