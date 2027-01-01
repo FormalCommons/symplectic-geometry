@@ -153,6 +153,24 @@ theorem isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le {V : Opens
   rw [virtualOrientationRelBoundaryι_def]
   exact Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app hV _
 
+/-- On an open `V` of the interior `X ∖ ∂X`, the isomorphism from the restriction to `V` of the
+virtual orientation sheaf relative to the boundary to that of the virtual orientation sheaf, whose
+hom is the restriction to `V` of `virtualOrientationRelBoundaryι`
+(`sheafRestrictVirtualOrientationRelBoundaryIso_hom`). -/
+noncomputable def sheafRestrictVirtualOrientationRelBoundaryIso {V : Opens (TopCat.of X)}
+    (hV : V ≤ 𝒜.baseInteriorOpens) :
+    V.sheafRestrict.obj (𝒜.virtualOrientationRelBoundary k) ≅
+      V.sheafRestrict.obj (𝒜.virtualOrientationSheaf k) :=
+  haveI := 𝒜.isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le k hV
+  asIso (V.sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k))
+
+@[simp]
+theorem sheafRestrictVirtualOrientationRelBoundaryIso_hom {V : Opens (TopCat.of X)}
+    (hV : V ≤ 𝒜.baseInteriorOpens) :
+    (𝒜.sheafRestrictVirtualOrientationRelBoundaryIso k hV).hom =
+      V.sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k) :=
+  (rfl)
+
 /-- At a point off the boundary, `virtualOrientationRelBoundaryι` is an isomorphism on stalks. -/
 theorem isIso_stalkFunctor_map_virtualOrientationRelBoundaryι {x : X} (hx : x ∉ bd) :
     IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map

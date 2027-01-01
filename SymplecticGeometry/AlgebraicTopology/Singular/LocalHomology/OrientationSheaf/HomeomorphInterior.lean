@@ -11,27 +11,25 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 /-!
 # Transports of orientation sheaves along homeomorphisms, on the manifold interior
 
-Let `φ : M ≃ₜ N` be a homeomorphism between Hausdorff spaces charted with corners on models
-`I₁`, `I₂` whose vector spaces have the same dimension, and write `j : M° → M` for the inclusion
-of the manifold interior of `M`. The composite `φ ∘ j` is a local homeomorphism, and on `M°` the
-transport `φ^* 𝔬_N ≅ 𝔬_M` of `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` is the
-comparison along `φ ∘ j` of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`.
+Let `(Y', B')` and `(Y, B)` be Hausdorff manifolds with boundary of the same dimension, let
+`φ : Y' ≃ₜ Y` be a homeomorphism, and write `j : Y'° → Y'` for the inclusion of the manifold
+interior of `Y'`. The composite `φ ∘ j` is a local homeomorphism, and on `Y'°` the transport
+`TauCeti.IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`
+is the comparison along `φ ∘ j` of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`.
 This is the hypothesis `hθ` of
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_comm_of_isLocalHomeomorph`
 (`OrientationSheaf/Slice/InteriorLocalHomeomorph.lean`) for `f = φ`.
 
-* `pullback_map_orientationSheafPullbackIsoOfFinrankEq_hom_comp_pullbackIsoOfIsLocalHomeomorph`:
-  the statement above, for any charts of `M°` on the vector space of `I₂`. It follows from
-  `pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph`
-  (`OrientationSheaf/Equivariant.lean`) for the inclusion `j` and the composite `φ ∘ j`.
 * `pullback_map_orientationSheafPullbackIsoOfHomeomorph_hom_comp_pullbackIsoOfIsLocalHomeomorph`:
-  in the namespace `TauCeti.IsManifoldBoundaryPair`: the same for the transport between manifolds
-  with boundary of the same dimension,
-  `TauCeti.IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`,
-  read in the orientation sheaves of the charts `h.chartedSpace` and `h'.chartedSpace` and as a
-  pullback along `TopCat.ofHom φ.toContinuousMap`.
+  in the namespace `TauCeti.IsManifoldBoundaryPair`: the statement above, with the transport read
+  in the orientation sheaves of the charts `h.chartedSpace` and `h'.chartedSpace` and as a
+  pullback along `TopCat.ofHom φ.toContinuousMap`. It is the case of the inclusion `j` and the
+  composite `φ ∘ j` of
+  `pullback_map_orientationSheafPullbackIsoOfFinrankEq_hom_comp_pullbackIsoOfIsLocalHomeomorph`
+  (`OrientationSheaf/Equivariant.lean`).
 
-These are the analogues, for a homeomorphism in place of the inclusion of a closed stratum, of
+This is the analogue, for a homeomorphism in place of the inclusion of a closed stratum, of
 `pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph`
 (`OrientationSheaf/RestrictMapIso.lean`, in the namespace `TauCeti.IsManifoldBoundaryPair`).
 
@@ -47,64 +45,6 @@ public section
 open CategoryTheory Manifold Module SymplecticGeometry
 
 universe w
-
-namespace SymplecticGeometry
-
-variable (k : Type w) [Ring k] {M : Type w} [TopologicalSpace M] [T2Space M]
-  {N : Type w} [TopologicalSpace N] [T2Space N]
-  {E₁ : Type w} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
-  {E₂ : Type w} [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [FiniteDimensional ℝ E₂]
-  {H₁ : Type*} [TopologicalSpace H₁] (I₁ : ModelWithCorners ℝ E₁ H₁) [ChartedSpace H₁ M]
-  {H₂ : Type*} [TopologicalSpace H₂] (I₂ : ModelWithCorners ℝ E₂ H₂) [ChartedSpace H₂ N]
-
-/-- **The transport along a homeomorphism, across models of the same dimension, on the manifold
-interior.** Let `φ : M ≃ₜ N` be a homeomorphism, with `M` charted with `I₁` on `E₁` and `N` with
-`I₂` on `E₂` of the same finite dimension, and let `j : M° → M` be the inclusion of the manifold
-interior of `M`. For any charts `c` of `M°` on `E₂`, two morphisms `j^* φ^* 𝔬_N ⟶ 𝔬_(M°)` agree:
-
-* `j^*` of the isomorphism `φ^* 𝔬_N ≅ 𝔬_M` of `orientationSheafPullbackIsoOfFinrankEq`, followed
-  by the comparison along `j` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`;
-* the identification `j^* φ^* ≅ (φ ∘ j)^*`, then the comparison along the local homeomorphism
-  `φ ∘ j` for the charts `c` of `M°`, then the equality of the orientation sheaves of `M°` for the
-  charts `c` and for its own charts on `E₁`.
-
-This is the hypothesis `hθ` of
-`IsNormalCoordinate.sliceOrientationSheafIso_comm_of_isLocalHomeomorph` for `f = φ`. -/
-theorem pullback_map_orientationSheafPullbackIsoOfFinrankEq_hom_comp_pullbackIsoOfIsLocalHomeomorph
-    (hE : finrank ℝ E₂ = finrank ℝ E₁) (φ : M ≃ₜ N) (c : ChartedSpace E₂ (I₁.interior M)) :
-    letI := c
-    (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-        (TopCat.ofHom (ContinuousMap.subtypeVal (I₁.interior M)))).map
-        (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE.symm φ).hom ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E₁) I₁ (ContinuousMap.subtypeVal _)
-        (I₁.isOpenEmbedding_subtypeVal_interior M).isLocalHomeomorph).hom =
-    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-        (f := TopCat.ofHom (ContinuousMap.subtypeVal (I₁.interior M)))
-        (g := TopCat.ofHom φ.toContinuousMap)
-        (h := TopCat.ofHom (φ.toContinuousMap.comp (ContinuousMap.subtypeVal (I₁.interior M))))
-        rfl).hom.app (orientationSheaf k N I₂) ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E₂) I₂ _
-        (φ.isLocalHomeomorph.comp
-          (I₁.isOpenEmbedding_subtypeVal_interior M).isLocalHomeomorph)).hom ≫
-      eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E₂) 𝓘(ℝ, E₁) hE
-        (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)) := by
-  let := c
-  have key :=
-    pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph k
-      𝓘(ℝ, E₁) 𝓘(ℝ, E₂) I₁ I₂ hE.symm
-      (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm) φ
-      (φ.toContinuousMap.comp (ContinuousMap.subtypeVal (I₁.interior M)))
-      (ContinuousMap.subtypeVal (I₁.interior M))
-      (φ.isLocalHomeomorph.comp (I₁.isOpenEmbedding_subtypeVal_interior M).isLocalHomeomorph)
-      (I₁.isOpenEmbedding_subtypeVal_interior M).isLocalHomeomorph rfl
-  -- `key` says that `j^*` of the inverse of the transport, followed by the right side here
-  -- without its last factor, is the left side here without the transport
-  have key' := (Iso.inv_comp_eq ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-    (TopCat.ofHom (ContinuousMap.subtypeVal (I₁.interior M)))).mapIso
-    (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE.symm φ))).1 key
-  rw [reassoc_of% key', Functor.mapIso_hom, eqToHom_trans, eqToHom_refl, Category.comp_id]
-
-end SymplecticGeometry
 
 namespace TauCeti.IsManifoldBoundaryPair
 
@@ -161,7 +101,7 @@ theorem
       eqToHom (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k
         𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
         𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) rfl
-        (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)) := by
+        ModelWithCorners.interior_eq_interior_of_boundaryless) := by
   let := h.chartedSpace
   let := h'.chartedSpace
   -- read in the charts, the transport is `orientationSheafPullbackIsoOfFinrankEq`
@@ -179,7 +119,7 @@ theorem
       eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl, Category.id_comp, Category.comp_id]
   rw [hθ]
   exact pullback_map_orientationSheafPullbackIsoOfFinrankEq_hom_comp_pullbackIsoOfIsLocalHomeomorph
-    k _ _ rfl φ inferInstance
+    k _ _ _ _ rfl ModelWithCorners.interior_eq_interior_of_boundaryless φ _ _ _ _ rfl
 
 end TauCeti.IsManifoldBoundaryPair
 
