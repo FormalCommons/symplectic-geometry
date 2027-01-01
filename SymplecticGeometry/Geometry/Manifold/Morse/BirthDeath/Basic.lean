@@ -762,6 +762,24 @@ theorem isGeneralizedMorse_iff : IsGeneralizedMorse E f ↔
       IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x ∨ Nonempty (BirthDeathChart E f x) :=
   Iff.rfl
 
+/-- **Pulling back along a local diffeomorphism.** Let `Φ : M' → M` be a smooth local
+diffeomorphism between boundaryless manifolds modelled on `E'` and on `E`, which may differ, and
+`f : M → ℝ` smooth. If each critical point of `f` in the image of `Φ` is nondegenerate or a
+birth–death centre, then `f ∘ Φ` is a generalized Morse function. -/
+theorem isGeneralizedMorse_comp_of_isLocalDiffeomorph {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] {M' : Type*} [TopologicalSpace M'] [ChartedSpace E' M']
+    [IsManifold 𝓘(ℝ, E') ∞ M'] (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) {Φ : M' → M}
+    (hΦ : IsLocalDiffeomorph 𝓘(ℝ, E') 𝓘(ℝ, E) ∞ Φ)
+    (h : ∀ y, Φ y ∈ criticalPoints 𝓘(ℝ, E) f →
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (Φ y) ∨
+        Nonempty (BirthDeathChart E f (Φ y))) :
+    IsGeneralizedMorse E' (f ∘ Φ) := by
+  refine ⟨hf.comp hΦ.contMDiff, fun y hy ↦ ?_⟩
+  rw [(hΦ y).mem_criticalPoints_comp_iff (by simp)] at hy
+  rcases h y hy with hnd | hbd
+  · exact .inl (((hΦ y).isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hnd)
+  · exact .inr ⟨hbd.some.pullback (hΦ y) ((hΦ y).mfderivToContinuousLinearEquiv (by simp))⟩
+
 namespace IsGeneralizedMorse
 
 variable (E) in
@@ -936,12 +954,8 @@ differ, and `f` is a generalized Morse function, then so is `f ∘ Φ`. -/
 theorem comp_isLocalDiffeomorph {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {M' : Type*} [TopologicalSpace M'] [ChartedSpace E' M'] [IsManifold 𝓘(ℝ, E') ∞ M']
     (hf : IsGeneralizedMorse E f) {Φ : M' → M} (hΦ : IsLocalDiffeomorph 𝓘(ℝ, E') 𝓘(ℝ, E) ∞ Φ) :
-    IsGeneralizedMorse E' (f ∘ Φ) := by
-  refine ⟨hf.contMDiff.comp hΦ.contMDiff, fun y hy ↦ ?_⟩
-  rw [(hΦ y).mem_criticalPoints_comp_iff (by simp)] at hy
-  rcases hf.2 (Φ y) hy with hnd | hbd
-  · exact .inl (((hΦ y).isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hnd)
-  · exact .inr ⟨hbd.some.pullback (hΦ y) ((hΦ y).mfderivToContinuousLinearEquiv (by simp))⟩
+    IsGeneralizedMorse E' (f ∘ Φ) :=
+  isGeneralizedMorse_comp_of_isLocalDiffeomorph hf.contMDiff hΦ fun _ hy ↦ hf.2 _ hy
 
 end IsGeneralizedMorse
 

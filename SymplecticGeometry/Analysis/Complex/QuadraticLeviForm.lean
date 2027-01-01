@@ -26,6 +26,10 @@ For a finite type `ι`, write `s(z) = |z|² = ‖complexToRealEuclidean ι z‖ 
   `(EuclideanSpace.equiv ι ℂ).symm`.
 * `TauCeti.extendRCLike_fderiv_norm_sq_complexToRealEuclidean`: the complex-linear extension of
   the differential of `s` at `z` is `v ↦ 2 (star z ⬝ᵥ v)`, that is `2 ∂s`.
+* `TauCeti.leviForm_comp_norm_sq_complexToRealEuclidean`: for `φ : ℝ → ℝ` of class `C²` at
+  `s(z)`, the Levi form of `φ ∘ s` at `z` is
+  `φ'(s) (star v ⬝ᵥ w) + φ''(s) conj (star z ⬝ᵥ v) (star z ⬝ᵥ w)`, by the chain rule
+  `TauCeti.leviForm_scalar_comp_apply` and the two facts above.
 * `TauCeti.norm_sq_complexToRealEuclidean_pos`: `s` is positive on `puncturedSpace (ι → ℂ)`.
 * `TauCeti.contDiffAt_comp_norm_sq_complexToRealEuclidean`: for `g` of class `C^n` on `(0, ∞)`,
   `g ∘ s` is `C^n` at every point of `puncturedSpace (ι → ℂ)`.
@@ -75,6 +79,23 @@ theorem extendRCLike_fderiv_norm_sq_complexToRealEuclidean (z v : ι → ℂ) :
     ContinuousLinearEquiv.coe_coe, innerSL_apply_apply, inner_complexToRealEuclidean,
     nsmul_eq_mul, Nat.cast_ofNat, dotProduct_smul]
   apply Complex.ext <;> simp
+
+/-- The Levi form of a radial function. For `φ : ℝ → ℝ` of class `C²` at `s = |z|²`, the Levi
+form of `y ↦ φ |y|²` on `ι → ℂ` at `z` is
+`φ'(s) (star v ⬝ᵥ w) + φ''(s) conj (star z ⬝ᵥ v) (star z ⬝ᵥ w)`. -/
+theorem leviForm_comp_norm_sq_complexToRealEuclidean {φ : ℝ → ℝ} (z : ι → ℂ)
+    (hφ : ContDiffAt ℝ 2 φ (‖complexToRealEuclidean ι z‖ ^ 2)) (v w : ι → ℂ) :
+    leviForm (fun y ↦ φ (‖complexToRealEuclidean ι y‖ ^ 2)) z v w =
+      ((deriv φ (‖complexToRealEuclidean ι z‖ ^ 2) : ℝ) : ℂ) * (star v ⬝ᵥ w) +
+        ((deriv (deriv φ) (‖complexToRealEuclidean ι z‖ ^ 2) : ℝ) : ℂ) *
+          (conj (star z ⬝ᵥ v) * (star z ⬝ᵥ w)) := by
+  set N : (ι → ℂ) → ℝ := fun y ↦ ‖complexToRealEuclidean ι y‖ ^ 2
+  have hN : ContDiffAt ℝ 2 N z := contDiff_norm_sq_complexToRealEuclidean.contDiffAt
+  rw [← Function.comp_def φ N, leviForm_scalar_comp_apply (f := N) hφ hN,
+    leviForm_norm_sq_complexToRealEuclidean, extendRCLike_fderiv_norm_sq_complexToRealEuclidean,
+    extendRCLike_fderiv_norm_sq_complexToRealEuclidean, iteratedDeriv_two]
+  simp only [map_mul, Complex.conj_ofNat]
+  ring
 
 /-- The squared Euclidean norm `|z|²` is positive on `(ι → ℂ) ∖ 0`. -/
 theorem norm_sq_complexToRealEuclidean_pos (z : puncturedSpace (ι → ℂ)) :
