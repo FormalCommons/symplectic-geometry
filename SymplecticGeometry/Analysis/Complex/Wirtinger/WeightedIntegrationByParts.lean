@@ -16,6 +16,7 @@ import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Analysis.Complex.Wirtinger.LeviForm
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.ContDiff.Indicator
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Weighted integration by parts for `(0,1)`-forms
@@ -131,7 +132,7 @@ theorem wirtingerDeriv_conjWirtingerDeriv_sub_conjWirtingerDeriv_eq_leviForm_mul
         (wirtingerDeriv w z (conjWirtingerDeriv Y z (X z)) -
           wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (conjWirtingerDeriv Y z (X z)) * w z) +
         conjWirtingerDeriv w z (conjWirtingerDeriv X z (Y z)) := by
-  have hφc : ContDiffAt ℝ 2 (fun y ↦ (φ y : ℂ)) z := ofRealCLM.contDiff.contDiffAt.comp z hφ
+  have hφc : ContDiffAt ℝ 2 (fun y ↦ (φ y : ℂ)) z := hφ.ofReal
   have hT {g : V → ℂ} (hg : ContDiffAt ℝ 2 g z) : DifferentiableAt ℝ (wirtingerDeriv g) z :=
     (hg.wirtingerDeriv (m := 1) (by norm_num)).differentiableAt one_ne_zero
   have hd {g : V → ℂ} (hg : ContDiffAt ℝ 2 g z) :
@@ -235,7 +236,7 @@ theorem continuous_weightedPairingRemainder {φ : V → ℝ} {X Y : V → V} {u 
     (hX.continuous_conjWirtingerDeriv_apply_of_continuous hY.continuous)
   have h₆ := hu.continuous_conjWirtingerDeriv_apply_of_continuous hV₁.continuous
   have h₇ := hw.continuous_conjWirtingerDeriv_apply_of_continuous hX.continuous
-  have h₈ := (ofRealCLM.contDiff.comp hφ).continuous_wirtingerDeriv_apply_of_continuous
+  have h₈ := hφ.ofReal.continuous_wirtingerDeriv_apply_of_continuous
     hY.continuous
   have hu' := hu.continuous
   have hw' := hw.continuous
@@ -259,7 +260,7 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg {u w : V → ℂ} {�
     ∫ z, (wirtingerDeriv u z e - wirtingerDeriv (fun y ↦ (φ y : ℂ)) z e * u z) * conj (w z) *
         (Real.exp (-φ z) : ℂ) ∂μ =
       -∫ z, u z * conj (conjWirtingerDeriv w z e) * (Real.exp (-φ z) : ℂ) ∂μ := by
-  have hφc : ContDiff ℝ 1 (fun y ↦ -(φ y : ℂ)) := (ofRealCLM.contDiff.comp hφ).neg
+  have hφc : ContDiff ℝ 1 (fun y ↦ -(φ y : ℂ)) := hφ.ofReal.neg
   have hE : ContDiff ℝ 1 (fun y ↦ cexp (-(φ y : ℂ))) := hφc.cexp
   have hg : ContDiff ℝ 1 (fun y ↦ cexp (-(φ y : ℂ)) * u y) := hE.mul hu
   have h' : HasCompactSupport (fun y ↦ cexp (-(φ y : ℂ)) * u y) ∨ HasCompactSupport w :=
@@ -308,7 +309,7 @@ theorem integral_wirtingerDeriv_sub_mul_conj_mul_exp_eq_neg_trace_mul {u w : V �
     ((LinearMap.toContinuousLinearMap (b.coord k)).restrictScalars ℝ).contDiff.comp hX
   have hcC (k) : ContDiff ℝ 1 (fun y ↦ conj (C k y)) := conjCLE.contDiff.comp (hC k)
   have hW (k) : ContDiff ℝ 1 (W k) := (hcC k).mul hw
-  have hψ : ContDiff ℝ 1 ψ := ofRealCLM.contDiff.comp hφ
+  have hψ : ContDiff ℝ 1 ψ := hφ.ofReal
   have hXz (z : V) : X z = ∑ k, C k z • b k := (b.sum_repr (X z)).symm
   have hdW (k) (z : V) : conjWirtingerDeriv (W k) z (b k) =
       conj (wirtingerDeriv (C k) z (b k)) * w z + conj (C k z) * conjWirtingerDeriv w z (b k) := by
@@ -430,7 +431,7 @@ theorem integrable_wirtingerDeriv_sub_mul_conj_mul_exp_of_contDiffOn [IsFiniteMe
       wirtingerDeriv (fun y ↦ (φ y : ℂ)) z (X z) * u z) * conj (w z) *
         (Real.exp (-φ z) : ℂ)) μ := by
   exact ((((hu.continuousOn_wirtingerDeriv_apply_of_isOpen hD hX).sub
-    (((ofRealCLM.contDiff.comp_contDiffOn hφ).continuousOn_wirtingerDeriv_apply_of_isOpen hD
+    ((hφ.ofReal.continuousOn_wirtingerDeriv_apply_of_isOpen hD
       hX).mul hu.continuousOn)).mul (continuous_conj.comp_continuousOn hw)).mul
     (continuous_ofReal.comp_continuousOn
       (Real.continuous_exp.comp_continuousOn hφ.continuousOn.neg))
@@ -495,7 +496,7 @@ theorem integral_wirtingerDeriv_sub_mul_conj_wirtingerDeriv_sub_mul_exp_eq_add {
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (by norm_num)
   have hY1 : ContDiff ℝ 1 Y := hY.of_le (by norm_num)
   have hw1 : ContDiff ℝ 1 w := hw.of_le (by norm_num)
-  have hψ : ContDiff ℝ 2 ψ := ofRealCLM.contDiff.comp hφ
+  have hψ : ContDiff ℝ 2 ψ := hφ.ofReal
   have hV₁ : ContDiff ℝ 1 V₁ := hY.conjWirtingerDeriv_apply_of_contDiff (by norm_num) hX
   have hA : ContDiff ℝ 1 A := hw.conjWirtingerDeriv_apply_of_contDiff (by norm_num) hX
   have hD : ContDiff ℝ 1 D := (hw.wirtingerDeriv_apply_of_contDiff (by norm_num) hY1).sub
@@ -647,7 +648,7 @@ theorem integral_norm_sq_sum_add_sum_norm_sq_mul_exp_eq_add {ι : Type*} [Fintyp
   set R : ι → ι → ℂ := fun j k ↦
     ∫ z, weightedPairingRemainder φ (X j) (X k) (f j) (f k) z * E z ∂μ
   -- Regularity.
-  have hψ : ContDiff ℝ 2 ψ := ofRealCLM.contDiff.comp hφ
+  have hψ : ContDiff ℝ 2 ψ := hφ.ofReal
   have hX1 (j : ι) : ContDiff ℝ 1 (X j) := (hX j).of_le (by norm_num)
   have hA (j k : ι) : ContDiff ℝ 1 (A j k) :=
     (hf j).conjWirtingerDeriv_apply_of_contDiff (by norm_num) (hX1 k)

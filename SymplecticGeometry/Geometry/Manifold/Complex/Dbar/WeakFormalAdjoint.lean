@@ -19,6 +19,7 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The weighted formal adjoint identity for a weak `∂̄`, and the adjoint of `weakDbar`
@@ -248,7 +249,7 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
   have hg₀t : tsupport (fun z ↦ (g₀ z : ℂ)) ⊆ φ.target :=
     (tsupport_comp_subset ofReal_zero g₀).trans (hg₀D.trans inter_subset_left)
   obtain ⟨u₀, hu₀, -, -, hu₀φ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
-    (I := 𝓘(ℝ, E)) (c := x) (ofRealCLM.contDiff.comp hg₀) (hg₀c.comp_left ofReal_zero) hg₀t
+    (I := 𝓘(ℝ, E)) (c := x) hg₀.ofReal (hg₀c.comp_left ofReal_zero) hg₀t
   have h1 := hkey u₀ _ (hasWeakDbarOn_dbarRoughForm hΩ (hu₀.contMDiffOn.of_le (by norm_cast)))
   have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
     ).setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp hΩ hψ hf hfΩ'
@@ -275,7 +276,7 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
       ∫ z in D, u₀ (φ.symm z) * F z ∂b.addHaar = ∫ z, g₀ z • F z ∂b.addHaar := by
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (hoff F)]
     refine setIntegral_congr_fun hDm fun z hz ↦ ?_
-    rw [hu₀φ z hz.1, Function.comp_apply, ofRealCLM_apply, real_smul]
+    rw [hu₀φ z hz.1, real_smul]
   simp only [Pi.sub_apply, smul_sub]
   rw [integral_sub hΦi hΨi, ← hD Φ, ← hD Ψ, h3, sub_self]
 

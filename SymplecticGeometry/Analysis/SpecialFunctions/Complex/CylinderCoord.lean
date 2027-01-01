@@ -13,6 +13,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Cylindrical coordinates of the punctured plane
@@ -250,8 +251,6 @@ theorem continuous_neckExp (ρ₀ : ℝ) : Continuous (neckExp ρ₀) :=
 
 /-- The neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` are `C^n` for every `n`. -/
 theorem contDiff_neckExp (ρ₀ : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (neckExp ρ₀) := by
-  have h1 : ContDiff ℝ n fun q : ℝ × ℝ ↦ (q.1 : ℂ) := ofRealCLM.contDiff.comp contDiff_fst
-  have h2 : ContDiff ℝ n fun q : ℝ × ℝ ↦ (q.2 : ℂ) := ofRealCLM.contDiff.comp contDiff_snd
   simp only [funext_iff.mpr (neckExp_def ρ₀)]
   fun_prop
 

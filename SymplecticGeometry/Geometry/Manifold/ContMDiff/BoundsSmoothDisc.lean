@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.SmoothApprox.PeriodicLoop
 import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Path
 import TauCeti.Topology.Path.Basic
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Loops that bound smooth discs
@@ -144,7 +145,7 @@ theorem exists_isSmoothDisc (h : BoundsSmoothDisc IB γ) :
   let c : ℝ × ℝ → ℂ := fun z ↦ (1 - φ z.1 : ℝ) + (φ z.1 : ℝ) * Circle.exp (2 * π * z.2)
   have hc : ContDiff ℝ ∞ c := by
     have hφ : ContDiff ℝ ∞ φ := Real.smoothTransition.contDiff (n := ⊤)
-    have hof : ContDiff ℝ ∞ fun t : ℝ ↦ (t : ℂ) := ofRealCLM.contDiff
+    have hof : ContDiff ℝ ∞ fun t : ℝ ↦ (t : ℂ) := Complex.contDiff_ofReal
     exact (hof.comp (contDiff_const.sub (hφ.comp contDiff_fst))).add
       ((hof.comp (hφ.comp contDiff_fst)).mul
         (Circle.contDiff_coe_exp.comp (contDiff_const.mul contDiff_snd)))
