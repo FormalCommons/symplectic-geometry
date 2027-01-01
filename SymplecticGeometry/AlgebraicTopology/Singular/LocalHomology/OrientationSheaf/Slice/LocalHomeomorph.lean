@@ -947,6 +947,53 @@ variable (k : Type w) [CommRing k] {E : Type w} [NormedAddCommGroup E] [NormedSp
   [FiniteDimensional ℝ F] [T2Space T] {N : Type w} [TopologicalSpace N] [T2Space N]
   [ChartedSpace H' N]
 
+omit [FiniteDimensional ℝ E] [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
+/-- **The orientation sheaf of a slice under a change of the models.** Let `ν` be a normal
+coordinate of `C ⊆ T` for the models `I₁`, `I₁'` and for equal models `I₂ = I₁`, `I₂' = I₁'`.
+The orientation sheaf of `C`, charted by the first reading for the model `I₁'`, is that of `C`
+charted by the second reading for `I₂'`. -/
+theorem orientationSheaf_congr {I₁ I₂ : ModelWithCorners ℝ E H} (e : I₁ = I₂)
+    {I₁' I₂' : ModelWithCorners ℝ E' H'} (e' : I₁' = I₂') (h₁ : IsNormalCoordinate I₁ I₁' ν C)
+    (h₂ : IsNormalCoordinate I₂ I₂' ν C) :
+    (letI := h₁.chartedSpace; orientationSheaf k C I₁') =
+      (letI := h₂.chartedSpace; orientationSheaf k C I₂') := by
+  subst e e'
+  rfl
+
+/-- **The slice isomorphism under a change of the models.** With `ν`, `I₁ = I₂` and `I₁' = I₂'`
+as in `orientationSheaf_congr`, the slice isomorphism of the first reading, followed by the
+equality `orientationSheaf_congr` of the orientation sheaves of `C`, is the slice isomorphism of
+the second reading after the `eqToHom` that changes the model of `T`. -/
+theorem sliceOrientationSheafIso_hom_comp_eqToHom_orientationSheaf_congr
+    {I₁ I₂ : ModelWithCorners ℝ E H} (e : I₁ = I₂) {I₁' I₂' : ModelWithCorners ℝ E' H'}
+    (e' : I₁' = I₂') (h₁ : IsNormalCoordinate I₁ I₁' ν C) (h₂ : IsNormalCoordinate I₂ I₂' ν C) :
+    (letI := h₁.chartedSpace; (h₁.sliceOrientationSheafIso k).hom) ≫
+      eqToHom (orientationSheaf_congr k e e' h₁ h₂) =
+    eqToHom (by rw [e]) ≫ (letI := h₂.chartedSpace; (h₂.sliceOrientationSheafIso k).hom) := by
+  subst e e'
+  simp
+
+omit [FiniteDimensional ℝ E] [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
+/-- **The pullback of orientation sheaves under a change of the models of a slice.** With `ν`,
+`I₁ = I₂` and `I₁' = I₂'` as in `orientationSheaf_congr`, and a local homeomorphism
+`ψ : C → N`, the inverse of `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ`, with `C`
+charted by the first reading, followed by `ψ^*` of the `eqToHom` that changes the model of `N`,
+is the equality `orientationSheaf_congr` followed by the same inverse with `C` charted by the
+second reading. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_comp_pullback_map_eqToHom_congr
+    {I₁ I₂ : ModelWithCorners ℝ E H} (e : I₁ = I₂) {I₁' I₂' : ModelWithCorners ℝ E' H'}
+    (e' : I₁' = I₂') (h₁ : IsNormalCoordinate I₁ I₁' ν C) (h₂ : IsNormalCoordinate I₂ I₂' ν C)
+    (ψ : C(C, N)) (hψ : IsLocalHomeomorph ψ) :
+    (letI := h₁.chartedSpace;
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁' I₁' ψ hψ).inv) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ)).map
+        (eqToHom (by rw [e'])) =
+    eqToHom (orientationSheaf_congr k e e' h₁ h₂) ≫
+      (letI := h₂.chartedSpace;
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂' I₂' ψ hψ).inv) := by
+  subst e e'
+  simp
+
 /-- **The slice comparison under a change of the models.** Let `ν` be a normal coordinate of
 `C ⊆ T` for the models `I₁`, `I₁'` and for equal models `I₂ = I₁`, `I₂' = I₁'`, so that the
 two readings chart `C` alike. For a local homeomorphism `ψ : C → N`, the slice isomorphism

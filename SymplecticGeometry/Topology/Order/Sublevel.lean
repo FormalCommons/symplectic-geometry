@@ -39,6 +39,15 @@ When only `{f ≤ b}` is compact and `D` contains `{f ≤ a}`, `a < b`, the firs
 space, a level `c ∈ (a, b)` with `{f ≤ c}` compact and inside `D`
 (`exists_mem_Ioo_preimage_Iic_subset`), at which the previous one applies.
 
+If, near a point `y`, a set `V` is cut out by finitely many inequalities `g i ≤ c` between
+functions continuous at `y`, and every `g i y < c`, then `y` is an interior point of `V`
+(`mem_interior_of_inter_eq_setOf_forall_le`). If, on an open set `U`, a set `V` is the sublevel
+`{g ≤ c}` of a function continuous on `U` with no local maximum on the level `{g = c}`, then on
+`U` the interior of `V` is `{g < c}` and, for `V` closed, its frontier is `{g = c}`
+(`inter_interior_eq_of_inter_eq_preimage_Iic`, `inter_frontier_eq_of_inter_eq_preimage_Iic`).
+These are local forms of Tau Ceti's `TauCeti.interior_setOfPred_ge_eq_iff` and
+`TauCeti.frontier_setOfPred_ge_eq_iff`.
+
 The open sublevel `{f < c}` of a continuous `f`, as an element of `TopologicalSpace.Opens`, is
 `Continuous.sublevelOpens`; it is monotone in `c` (`Continuous.sublevelOpens_mono`), and a
 neighbourhood of each point and each set where `f < c` (`Continuous.sublevelOpens_mem_nhds`,
@@ -140,6 +149,52 @@ theorem exists_mem_Ioo_preimage_Iic_subset {X : Type*} [TopologicalSpace X] {�
   refine ⟨a + ε / 2, hc, fun x (hx : f x ≤ _) ↦ hεD (show f x ≤ a + ε by linarith),
     hb.of_isClosed_subset (isClosed_Iic.preimage hf) (preimage_mono (Iic_subset_Iic.2 hc.2.le))⟩
 
+/-- If, in a neighbourhood `U` of `y`, the set `V` is cut out by finitely many inequalities
+`g i ≤ c` between functions continuous at `y`, and `g i y < c` for every `i`, then `y` is an
+interior point of `V`. -/
+theorem mem_interior_of_inter_eq_setOf_forall_le {X α ι : Type*} [TopologicalSpace X]
+    [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α] [Finite ι] {U V : Set X}
+    {g : ι → X → α} {c : α} (hUV : U ∩ V = U ∩ {y | ∀ i, g i y ≤ c}) {y : X} (hU : U ∈ 𝓝 y)
+    (hg : ∀ i, ContinuousAt (g i) y) (hy : ∀ i, g i y < c) : y ∈ interior V := by
+  rw [mem_interior_iff_mem_nhds]
+  have hlt : ∀ᶠ z in 𝓝 y, ∀ i, g i z < c :=
+    Filter.eventually_all.2 fun i ↦ (hg i).eventually (isOpen_Iio.mem_nhds (hy i))
+  filter_upwards [hU, hlt] with z hzU hz
+  have : z ∈ U ∩ V := hUV ▸ ⟨hzU, fun i ↦ (hz i).le⟩
+  exact this.2
+
+/-- If, on an open set `U`, the set `V` is the sublevel `{g ≤ c}` of a function `g` continuous on
+`U` with no local maximum on the level `{g = c}` in `U`, then on `U` the interior of `V` is the
+strict sublevel `{g < c}`. -/
+theorem inter_interior_eq_of_inter_eq_preimage_Iic {X α : Type*} [TopologicalSpace X]
+    [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α] {U V : Set X} {g : X → α}
+    {c : α} (hU : IsOpen U) (hg : ContinuousOn g U)
+    (hmax : ∀ y ∈ U, g y = c → ¬ IsLocalMax g y) (hUV : U ∩ V = U ∩ g ⁻¹' Iic c) :
+    U ∩ interior V = U ∩ g ⁻¹' Iio c := by
+  have key : ∀ z ∈ U, z ∈ V ↔ g z ≤ c := fun z hz ↦ by
+    simpa [hz] using congrArg (z ∈ ·) hUV
+  ext y
+  refine ⟨fun ⟨hyU, hyV⟩ ↦ ⟨hyU, ?_⟩, fun ⟨hyU, hy⟩ ↦ ⟨hyU, ?_⟩⟩
+  · have hle : g y ≤ c := (key y hyU).1 (interior_subset hyV)
+    refine lt_of_le_of_ne hle fun hc ↦ hmax y hyU hc ?_
+    filter_upwards [mem_interior_iff_mem_nhds.1 hyV, hU.mem_nhds hyU] with z hzV hzU
+    rw [hc]
+    exact (key z hzU).1 hzV
+  · exact mem_interior_of_inter_eq_setOf_forall_le (ι := Unit) (g := fun _ ↦ g)
+      (by simpa [Set.ext_iff] using hUV) (hU.mem_nhds hyU)
+      (fun _ ↦ hg.continuousAt (hU.mem_nhds hyU)) fun _ ↦ hy
+
+/-- If, on an open set `U`, a closed set `V` is the sublevel `{g ≤ c}` of a function `g`
+continuous on `U` with no local maximum on the level `{g = c}` in `U`, then on `U` the frontier
+of `V` is the level `{g = c}`. -/
+theorem inter_frontier_eq_of_inter_eq_preimage_Iic {X α : Type*} [TopologicalSpace X]
+    [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α] {U V : Set X} {g : X → α}
+    {c : α} (hV : IsClosed V) (hU : IsOpen U) (hg : ContinuousOn g U)
+    (hmax : ∀ y ∈ U, g y = c → ¬ IsLocalMax g y) (hUV : U ∩ V = U ∩ g ⁻¹' Iic c) :
+    U ∩ frontier V = U ∩ g ⁻¹' {c} := by
+  rw [hV.frontier_eq, inter_sdiff_distrib_left, hUV,
+    inter_interior_eq_of_inter_eq_preimage_Iic hU hg hmax hUV, ← inter_sdiff_distrib_left,
+    ← preimage_sdiff, Iic_sdiff_Iio_same]
 
 /-- The open sublevel `{f < c}` of a continuous function `f` to a linear order with the
 order-closed topology. -/

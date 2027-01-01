@@ -4586,7 +4586,8 @@ are about, and the two deformation relations in which they are stated.
   functions are already allowed birth–death points, with isomorphisms at
   the ends; an equivalence relation) and
   `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` (the Weinstein domain
-  $\mathcal W(V,\phi)$ of a Stein domain whose function is Morse, on an
+  $\mathcal W(V,\phi)$ of a Stein domain whose function is generalized Morse on
+  its interior, on an
   embedded manifold with boundary, with the field
   `SymplecticGeometry.dCLiouvilleField`; a family of regular sublevels
   of one complex manifold whose functions are generalized Morse gives a
