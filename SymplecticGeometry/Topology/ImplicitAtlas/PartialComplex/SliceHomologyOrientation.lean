@@ -228,9 +228,7 @@ noncomputable def regLocusSliceTwistedLocalHomologyLimIso {a : ℕ}
       (𝒜.regLocusSliceLocalHomology k hIJ hJB a)).limTensorDualIsoFixedSubfunctor
         (σ := ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
           (Finset.restrict₂MonoidHom Γ hIJ)) (e := Iso.refl _)
-        (fun g ↦ by
-          refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
-          exact ModuleCat.hom_ext (Representation.dualOrientationLine_map_mapHom k _ _ g)) ≪≫
+        (Representation.dualOrientationLine_map_mapHom_comm k _ _) ≪≫
     Functor.fixedSubfunctorIso (eqToIso (𝒜.regLocusSliceLocalHomology_ihom_eq k hIJ hJB ha hf))
       (𝒜.whiskerLeft_ihomConjAction_comp_eqToHom k hIJ hJB ha hf) ≪≫
     (𝒜.regZeroSetOverlapSliceRelBoundaryInvariantKIso k hIJ hf).symm
@@ -248,9 +246,7 @@ theorem regLocusSliceTwistedLocalHomologyLimIso_def {a : ℕ}
           (𝒜.regLocusSliceLocalHomology k hIJ hJB a)).limTensorDualIsoFixedSubfunctor
             (σ := ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
               (Finset.restrict₂MonoidHom Γ hIJ)) (e := Iso.refl _)
-            (fun g ↦ by
-              refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
-              exact ModuleCat.hom_ext (Representation.dualOrientationLine_map_mapHom k _ _ g)) ≪≫
+            (Representation.dualOrientationLine_map_mapHom_comm k _ _) ≪≫
         Functor.fixedSubfunctorIso
           (eqToIso (𝒜.regLocusSliceLocalHomology_ihom_eq k hIJ hJB ha hf))
           (𝒜.whiskerLeft_ihomConjAction_comp_eqToHom k hIJ hJB ha hf) ≪≫
