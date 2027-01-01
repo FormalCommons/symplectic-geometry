@@ -120,7 +120,7 @@ theorem mpullback {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x} (hY : IsOut
     IsOutwardPointingField (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y) := by
   refine .intro (Φ.isLocalDiffeomorph.contMDiff_mpullback hY.contMDiff (by simp)) fun x hx ↦ ?_
   have hΦx : Φ x ∈ (𝓡∂ (n + 1)).boundary W := by
-    rw [← Φ.toHomeomorph.image_boundary (𝓡∂ (n + 1)) (𝓡∂ (n + 1))]
+    rw [← Φ.toHomeomorph.image_boundary (𝓡∂ (n + 1)) (𝓡∂ (n + 1)), Φ.coe_toHomeomorph]
     exact mem_image_of_mem _ hx
   rw [← isOutwardPointing_mfderiv_iff (by simp) Φ, Φ.mfderiv_apply_mpullback (by simp)]
   exact hY.isOutwardPointing hΦx
@@ -184,9 +184,10 @@ theorem pullback (h : IsStrongFilling σ U Y) {W' : Type*} [TopologicalSpace W']
       (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y) := by
   have hX := h.isOutwardPointingField.mpullback Φ
   refine ⟨(Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective).2 h.isSymplectic,
-    h.isOpen.preimage Φ.continuous, fun x hx ↦ h.boundary_subset ?_, hX, fun x hx ↦ ?_⟩
-  · rw [← Φ.toHomeomorph.image_boundary (𝓡∂ (n + 1)) (𝓡∂ (n + 1))]
-    exact mem_image_of_mem _ hx
+    h.isOpen.preimage Φ.continuous, ?_, hX, fun x hx ↦ ?_⟩
+  · rw [← image_subset_iff, ← Φ.coe_toHomeomorph,
+      Φ.toHomeomorph.image_boundary (𝓡∂ (n + 1)) (𝓡∂ (n + 1))]
+    exact h.boundary_subset
   -- Pointwise, `L_{Φ^* Y} Φ^* σ = Φ^* σ` at `x` is `L_Y σ = σ` at `Φ x`.
   have hσ := ((Φ.isLocalDiffeomorph x).mlieDerivForm_apply_eq_iff
     (by simp) ((σ.contMDiff _).of_le (by simp))
@@ -195,7 +196,6 @@ theorem pullback (h : IsStrongFilling σ U Y) {W' : Type*} [TopologicalSpace W']
     ((h.isOutwardPointingField.contMDiff (Φ x)).of_le (by simp))
     (.of_forall (Φ.mfderiv_apply_mpullback (by simp) Y))).1 (h.mlieDerivForm_eq _ hx)
   simpa only [SmoothForm.coe_mpullback] using hσ
-
 
 /-- The Liouville field `Y` of a strong filling, as a smooth section of the tangent bundle of
 `W`. -/
