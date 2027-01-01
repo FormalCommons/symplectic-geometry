@@ -282,8 +282,7 @@ theorem adaptedCochainSign_succ (n k : ℕ) :
 `adaptedCochainSign n (k + 1)` back to `adaptedCochainSign n k`. -/
 theorem neg_one_pow_mul_adaptedCochainSign_succ (n k : ℕ) :
     (-1) ^ (n + k) * adaptedCochainSign n (k + 1) = adaptedCochainSign n k := by
-  rw [adaptedCochainSign_succ, ← mul_assoc, ← pow_add, ← two_mul, pow_mul, Int.units_sq, one_pow,
-    one_mul]
+  simp [← mul_assoc]
 
 namespace IsMorseSmaleGradient
 
@@ -400,18 +399,13 @@ noncomputable def adaptedCochainIso (h : IsMorseSmaleGradient g f) :
 
 /-- The component of `adaptedCochainIso` in degree `k` sends a cochain `c` of degree `k` to
 `adaptedCochainSign n k` times its image under `adaptedCochainEquiv`, with `n = dim M`. -/
--- The component is a morphism between the terms of the two complexes, which are the modules of
--- cochains only by definition, so its source and target are named.
 @[simp]
 theorem adaptedCochainIso_hom_f_apply (h : IsMorseSmaleGradient g f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
       (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) {k : ℕ}
-      (c : morseCochainsAt g hf R k),
-      ConcreteCategory.hom (X := ModuleCat.of R (morseCochainsAt g hf R k))
-        (Y := ModuleCat.of R
-          (({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R))
-        ((h.adaptedCochainIso hf hm R hX 𝔬).hom.f k) c =
+      (c : (h.morseUnaryCochainComplex hf R hm).X k),
+      (h.adaptedCochainIso hf hm R hX 𝔬).hom.f k c =
         adaptedCochainSign (Module.finrank ℝ E) k • adaptedCochainEquiv hf hm R 𝔬 k c := by
   intro hX 𝔬 k c
   -- The component is the composite of the two linear equivalences by definition of
@@ -421,27 +415,25 @@ theorem adaptedCochainIso_hom_f_apply (h : IsMorseSmaleGradient g f) :
 /-- The component of the inverse of `adaptedCochainIso` in degree `k` sends an additive map `a` on
 the integral chains of index `k` to `adaptedCochainSign n k` times its image under the inverse of
 `adaptedCochainEquiv`, with `n = dim M`. -/
--- As for `adaptedCochainIso_hom_f_apply`, the source and target of the component are named.
 @[simp]
 theorem adaptedCochainIso_inv_f_apply (h : IsMorseSmaleGradient g f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
       (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) {k : ℕ}
-      (a : ({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R),
-      ConcreteCategory.hom
-        (X := ModuleCat.of R
-          (({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R))
-        (Y := ModuleCat.of R (morseCochainsAt g hf R k))
-        ((h.adaptedCochainIso hf hm R hX 𝔬).inv.f k) a =
+      (a : (((hX.isMorseSmaleGradient_iff h.contMDiff).1 h).signedMorseCochainComplex 𝔬 hm R).X k),
+      (h.adaptedCochainIso hf hm R hX 𝔬).inv.f k a =
         adaptedCochainSign (Module.finrank ℝ E) k • (adaptedCochainEquiv hf hm R 𝔬 k).symm a := by
   intro _ 𝔬 k a
-  have ha : ((adaptedCochainEquiv hf hm R 𝔬 k).trans (DistribMulAction.toLinearEquiv R _
-      (adaptedCochainSign (Module.finrank ℝ E) k))).symm a =
-      adaptedCochainSign (Module.finrank ℝ E) k • (adaptedCochainEquiv hf hm R 𝔬 k).symm a := by
+  have ha
+      (b : ({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R) :
+      ((adaptedCochainEquiv hf hm R 𝔬 k).trans (DistribMulAction.toLinearEquiv R _
+        (adaptedCochainSign (Module.finrank ℝ E) k))).symm b =
+        adaptedCochainSign (Module.finrank ℝ E) k • (adaptedCochainEquiv hf hm R 𝔬 k).symm b := by
     simp [Units.smul_def]
-  -- The component of the inverse is the inverse of the component only by definition of
-  -- `HomologicalComplex.Hom.isoOfComponents` between the terms of the complexes.
-  exact ha
+  -- The component of the inverse is the inverse of the component, and the term of Tau Ceti's
+  -- complex is the module of additive maps, only by definition of
+  -- `HomologicalComplex.Hom.isoOfComponents` and `signedMorseCochainComplex`.
+  exact ha a
 
 end IsMorseSmaleGradient
 
