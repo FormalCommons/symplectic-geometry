@@ -426,6 +426,29 @@ theorem Iso.relabelCore_trans (Φ : 𝒜.Iso 𝒜') (Ψ : 𝒜'.Iso 𝒜'') :
       (Φ.relabelCore f hf).trans (Ψ.relabelCore f (Φ.iUnion_footprint_eq_univ hf)) := by
   ext <;> simp
 
+/-- An isomorphism of cores commutes with the identifications `Γ_a ≃* Γ_b` and `Γ'_a ≃* Γ'_b` of
+`MulEquiv.cast` at equal indices `a = b`. -/
+theorem Iso.groupEquiv_cast (Φ : 𝒜.Iso 𝒜') {a b : A} (h : a = b) (g : Γ a) :
+    Φ.groupEquiv b (MulEquiv.cast h g) = MulEquiv.cast h (Φ.groupEquiv a g) := by
+  subst h
+  simp
+
+/-- An isomorphism of cores commutes with the identifications `E_a ≃ₗ[ℝ] E_b` and
+`E'_a ≃ₗ[ℝ] E'_b` of `LinearEquiv.cast` at equal indices `a = b`. -/
+theorem Iso.obstructionEquiv_cast (Φ : 𝒜.Iso 𝒜') {a b : A} (h : a = b) (v : E a) :
+    Φ.obstructionEquiv b (LinearEquiv.cast (R := ℝ) h v) =
+      LinearEquiv.cast (R := ℝ) h (Φ.obstructionEquiv a v) := by
+  subst h
+  simp
+
+/-- An isomorphism of cores commutes with the identifications `X_I ≃ₜ X_J` and `X'_I ≃ₜ X'_J`
+of `Homeomorph.cast` at equal finite sets of indices `I = J`. -/
+theorem Iso.thickeningHomeomorph_cast (Φ : 𝒜.Iso 𝒜') {I J : Finset A} (h : I = J) (x : T I) :
+    Φ.thickeningHomeomorph J (Homeomorph.cast T h x) =
+      Homeomorph.cast T' h (Φ.thickeningHomeomorph I x) := by
+  subst h
+  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
+
 end Iso
 
 section Cast
@@ -569,6 +592,30 @@ theorem relabelCongrIso_thickeningHomeomorph {f' : A' ↪ A} (h : f = f')
   subst h
   rw [Homeomorph.cast_refl (X := T)]
   exact Iso.refl_thickeningHomeomorph _ I
+
+variable {f} in
+/-- The isomorphisms of isotropy groups of `relabelCongrIso` are the identifications
+`Γ_(f α) ≃* Γ_(f' α)` of `MulEquiv.cast`. -/
+@[simp]
+theorem relabelCongrIso_groupEquiv {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) (α : A') :
+    (𝒜.relabelCongrIso hf h hf').groupEquiv α =
+      MulEquiv.cast (M := Γ) (congrArg (fun g : A' ↪ A ↦ g α) h) := by
+  subst h
+  ext x
+  exact (DFunLike.congr_fun (Iso.refl_groupEquiv (𝒜.relabel f hf) α) x).trans (by simp)
+
+variable {f} in
+/-- The isomorphisms of obstruction spaces of `relabelCongrIso` are the identifications
+`E_(f α) ≃ₗ[ℝ] E_(f' α)` of `LinearEquiv.cast`. -/
+@[simp]
+theorem relabelCongrIso_obstructionEquiv {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) (α : A') :
+    (𝒜.relabelCongrIso hf h hf').obstructionEquiv α =
+      LinearEquiv.cast (R := ℝ) (M := E) (congrArg (fun g : A' ↪ A ↦ g α) h) := by
+  subst h
+  ext x
+  exact (LinearEquiv.congr_fun (Iso.refl_obstructionEquiv (𝒜.relabel f hf) α) x).trans (by simp)
 
 variable (e : A' ≃ A)
 
