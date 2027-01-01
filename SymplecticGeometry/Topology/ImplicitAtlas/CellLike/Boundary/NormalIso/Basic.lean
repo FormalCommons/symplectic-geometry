@@ -40,9 +40,8 @@ Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the 
 * `Orientation.isHom_sheafComposeMapIso_boundarySignIso_hom_app`: the sign is equivariant for the
   twist by `L` with the trivial action of `Γ_I`.
 * `Orientation.isHom_boundaryNormalIso_hom`: it is `Γ_I`-equivariant, for the equivariant
-  structure `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of `o_(Y')`;
-  through `TauCeti.IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff`, this is
-  what the field `normalIso_isHom` of `Orientation` asks of `σ'`.
+  structure `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of `o_(Y')`,
+  as the field `normalIso_isHom` of `Orientation` asks of `σ'`.
 
 ## The sign
 
@@ -252,9 +251,8 @@ isomorphism `o.boundaryNormalIso I s` is a morphism of equivariant sheaves: from
 the closed stratum `Y'` of `s` of the boundary stratification of the equivariant structure of the
 orientation sheaf of the regular locus of the boundary atlas at `I`, twisted by `k ⊗ o_s` with the
 trivial action, to the equivariant structure of the orientation sheaf of `Y'` for the action of
-`Γ_I` restricted from that regular locus. Through
-`TauCeti.IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff`, this is the field
-`normalIso_isHom` for the boundary data. -/
+`Γ_I` restricted from that regular locus. This is the field `normalIso_isHom` for the boundary
+data. -/
 theorem isHom_boundaryNormalIso_hom :
     IsHom
       (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusOrientationSheafEquivariantStructure
@@ -294,8 +292,7 @@ theorem isHom_boundaryNormalIso_hom :
   have h4 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
     (f := (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom) hφ
-  have h5 := ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff _ _ _).mp
-    (o.normalIso_isHom I s)).pullback
+  have h5 := (o.normalIso_isHom I s).pullback
     (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom hφ
   -- the transport of the orientation sheaves of the closed strata
   have h6 :=
