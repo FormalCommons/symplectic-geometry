@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarExcision
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Basic
 
 /-!
 # Compact collar neighbourhoods of a boundary point
