@@ -44,9 +44,10 @@ from, along one strictly increasing sequence for all the points: from the tree o
 cylinder at a bubbling point, from a fixed tree `S d`, with its sphere, or from a tree of rescaled
 differences, with a constant sphere, whose points are named, as
 `BubbleLevelTree.IsConstRescaledLevel` says. At a bubbling point, the set of the points of such a
-tree from the neck above a level `n` of the tree of the limit cylinder contains the centre of `n`
-(`BubbleLevelTree.IsConstRescaledLevelWithPoints`,
-`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`).
+tree from a level or a neck of the tree of the limit cylinder holds the lift of every root
+component with a tree that is placed there, and for a neck above a level `n` also the centre of
+`n` (`BubbleLevelTree.IsConstRescaledLevelWithPoints`,
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`).
 
 The trees of the limit cylinders and the limits of the components are produced only along a
 subsequence, while the gap for which the trees are balanced has to be fixed before that
@@ -194,11 +195,14 @@ are full subtrees through embeddings `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbe
   level below it along `Ψ ∘ φ`, or from the sources `Y l` of a
   component `l` with `P l`. For a source at a level `c` or in the neck above a level `n` of `T`,
   its constant sphere has the value that theorem gives: `T.sphere c` at its base point, which is
-  not a bubbling point of `c`, or `T.sphere n ∞` with base point `T.w n`. For a source in the
-  neck above a level `n` of `T`, the centre `T.s' n` is moreover one of the points of the
-  witnessing tree (`BubbleLevelTree.IsConstRescaledLevelWithPoints` with the relation
-  `SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`); nothing is recorded of the points for the
-  other sources.
+  not a bubbling point of `c`, or `T.sphere n ∞` with base point `T.w n`. For such a source
+  of `T`, the set of the points of the witnessing tree has the placed lifts of that source along
+  `Ψ ∘ φ` (`BubbleLevelTree.IsConstRescaledLevelWithPoints` with the relation
+  `SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`): the reading `y l ∘ χ` at a level `c` of
+  every component `l` with `P l` whose readings share, along a further subsequence, the limit of
+  a point of the tree, and in the neck above `n` the centre `T.s' n` and every such `y l ∘ χ`
+  read at the parent of `n` that tends to `T.w n` while its readings at `n` diverge; nothing
+  is recorded of the points for the other sources.
 
 The trees `T` and `L` are read along `Ψ` (`SmoothTwoForm.BubbleTreeSpheres.compStrictMono`,
 `SphereBubbleTreeLimit.compStrictMono`) before that theorem is applied; the levels of the trees of
@@ -206,8 +210,13 @@ the components are carried into the tree by
 `BubbleLevelTree.IsConstRescaledLevel.map_isFullSubtreeEmbedding`, and those of the trees of
 rescaled differences at `z` back to the indexing of `x ∘ χ` by
 `BubbleLevelTree.IsConstRescaledLevelWithPoints.of_comp`, through a lift of the points that sends
-the readings of the centres of `T` back to these centres
-(`SmoothTwoForm.BubbleTreeLevels.exists_lift_isLevelOrNeckPoint_compStrictMono`). -/
+the readings of the centres of `T` back to these centres, and the readings of the lifts of the
+components back to these lifts
+(`SmoothTwoForm.BubbleTreeLevels.exists_lift_isLevelOrNeckPoint_compStrictMono`,
+`SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts.of_compStrictMono`). This needs distinct
+components to have distinct readings: their points of attachment are distinct
+(`TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`), and the readings at a level
+are eventually injective. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_parent_eq_none
     {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {x : ℕ → Trajectory σ γx γy β} {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ}
@@ -269,7 +278,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
               (Sum.elim (T.IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) (Ψ ∘ φ))
                 fun s : Σ l, τ l ↦ Y s.1 s.2)
               (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True)
-              (Sum.elim T.HasNeckCentre fun _ _ ↦ True) X := by
+              (Sum.elim (T.HasPlacedLifts (fun l ν ↦ y l (χ ν)) P (Ψ ∘ φ)) fun _ _ ↦ True) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) he he_inj hℓ hZ hvper hvint hm hv
@@ -296,13 +305,34 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
     -- are those of `T`; the spheres of `T.compStrictMono hΨ _` are those of `T`. The lift of the
-    -- points sends the reading of a centre back to the centre.
-    obtain ⟨Lw, hLw, hLc⟩ :=
+    -- points sends the reading of a centre back to the centre, and the reading of the lift of a
+    -- component back to that lift, since distinct components have distinct readings.
+    obtain ⟨Lw, hLw, hLc, hLl, hLn⟩ :=
       SmoothTwoForm.BubbleTreeLevels.exists_lift_isLevelOrNeckPoint_compStrictMono
       (T := T.toBubbleTreeLevels) hΨ (hPΨ z) (fun l ν ↦ y l (χ ν)) φ
-    exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl Lw hLw
+    have hyinj (ν : ℕ) : Injective fun l ↦ y l (χ ν) :=
+      (x (χ ν)).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha (χ ν))
+        (fun l ↦ hpar l (χ ν)) (fun l ↦ hidx l (χ ν)) fun l ↦ (hy l).cylinderCoord_eq (χ ν)
+    have hε := SmoothTwoForm.BubbleTreeLevels.eventually_ε_ne_zero_of_isConvergentRoot
+      T.toBubbleTreeLevels
+    -- The centre of the root reads `0` at the root, the tree being rooted at `0` with scale `1`.
+    have hroot (n : T.ι) (hn : T.parent n = none) (k : ℕ) : T.levelCoord n k (T.s' n k) = 0 := by
+      obtain rfl := (T.parent_eq_none_iff n).1 hn
+      simp [SmoothTwoForm.BubbleTreeLevels.levelCoord_root]
+    exact .inr (.inr (hX.and_forall_mem.of_comp hΨ.injective Sum.inl Lw hLw
       (fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).1)
-      fun s _ hs ↦ hs.hasNeckCentre.of_compStrictMono hΨ (hPΨ z) fun n hn ↦ hn ▸ hLc n))
+      fun s _ ⟨hs, hZ⟩ ↦ SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts.of_compStrictMono
+        (T := T.toBubbleTreeLevels) (y := fun l ν ↦ y l (χ ν)) (p := P) (φ := φ) hΨ (hPΨ z) hs
+        hroot
+        (fun w hw ↦ (hLw s w (hZ w hw)).1) (fun n hn ↦ by subst hn; exact hLc n)
+        (fun c hc l _ ↦ by
+          subst hc
+          exact hLl c (SmoothTwoForm.BubbleTreeLevels.injective_levelCoord_comp (hε c)
+            hΨ.tendsto_atTop hyinj) l)
+        fun n hn l _ hne ↦ by
+          subst hn
+          exact hLn n (SmoothTwoForm.BubbleTreeLevels.injective_sourceCoord_comp
+            (fun c _ ↦ hε c) hΨ.tendsto_atTop hyinj) l hne))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **The root components at a point of a level.** In the setting of
@@ -571,8 +601,11 @@ and point `z`:
   such a level from a source at a level `c` or in the neck above a level `n` of `T j z` has the
   constant value `(T j z).sphere c` at the base point of its tree of rescaled differences, a
   point that is not a bubbling point of `c`, or `(T j z).sphere n ∞` with base point
-  `(T j z).w n`; from the neck above `n`, its tree of rescaled differences has the centre
-  `(T j z).s' n` among its points (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`);
+  `(T j z).w n`; the set of the points of its tree of rescaled differences has the placed lifts
+  of its source along `φ` (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`): the reading
+  at `c` of the lift `y a ∘ χ` of every `a` with `P a` whose readings share, along a further
+  subsequence, the limit of a point of the tree, and, from the neck above `n`, the centre
+  `(T j z).s' n` and every such lift placed in that neck;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
   `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose non-constant spheres
   correspond one to one, maps included, to those of the `u d`, for `a ∈ A` and its descendants
@@ -674,7 +707,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
               IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
             (Sum.elim (T j z hz).IsLevelOrNeckValue fun _ _ _ ↦ True)
-            (Sum.elim (T j z hz).HasNeckCentre fun _ _ ↦ True) X) ∧
+            (Sum.elim ((T j z hz).HasPlacedLifts (fun a ν ↦ y a (χ ν)) P φ) fun _ _ ↦ True) X) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
@@ -787,9 +820,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     · -- Along a further refinement, only the account of the levels changes, and it carries over.
       obtain ⟨R, U, hU, hUsum, hUW, y, hy, ιT, hιT, P, K, V, E, ι, ιS, hK, hP0, hιS, hcov⟩ := h
       exact ⟨R, U, hU, hUsum, hUW, y, hy, ιT, hιT, P, K, V, E, ι, ιS, hK, hP0, hιS,
-        fun X ↦ (hcov X).imp_right (Or.imp_right fun hX ↦
-          (hX.comp_strictMono (φ := φF ∘ ψ) hψ').mono id (Sum.forall.2 ⟨fun _ _ hw ↦
-            hw.comp_tendsto hψ'.tendsto_atTop, fun _ _ ↦ id⟩) (fun _ _ _ ↦ id) fun _ _ ↦ id)⟩
+        fun X ↦ (hcov X).imp_right (Or.imp_right fun hX ↦ (hX.comp_strictMono hψ').mono id
+          (Sum.forall.2 ⟨fun _ _ hw ↦ hw.comp_tendsto hψ'.tendsto_atTop, fun _ _ ↦ id⟩)
+          (fun _ _ _ ↦ id) (Sum.forall.2 ⟨fun _ _ hZ ↦ hZ.comp_strictMono hψ', fun _ _ ↦ id⟩))⟩
     · -- The same at the lifts of a point that does not bubble.
       exact fun j z hz hZ ↦ (h j z hz hZ).imp
         (fun ⟨R, U, hU, hUs, hUW, y, hy, P, K, V, E, ι, ιS, hK, hP0, hιS, hcov⟩ ↦
