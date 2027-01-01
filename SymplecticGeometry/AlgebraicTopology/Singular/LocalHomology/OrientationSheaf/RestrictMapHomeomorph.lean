@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphInterior
 
 /-!
 # Naturality of the restriction map of orientation sheaves under homeomorphisms
@@ -33,10 +34,29 @@ the topological invariance of the boundary
 (`TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph`), so no hypothesis on `φ`
 and the boundaries is needed.
 
+For `Y ⊆ X` and `Y' ⊆ X'` with `X` and `X'` themselves charted, the same holds for the
+isomorphisms `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso` as an equation of
+morphisms of sheaves on `Y'`, given a commutative square of inclusions and homeomorphisms. Both
+morphisms go into the orientation sheaf of `(Y', B')`, which is a pushforward from the manifold
+interior `Y'°`, so it suffices to compare their inverse images along `Y'° → Y'`
+(`SymplecticGeometry.orientationSheaf_hom_ext_of_pullback_map`). There every map in sight is a
+comparison `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` along a local
+homeomorphism: for `pullbackOrientationSheafIso` by
+`pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph`, for the
+transport along `φ` by
+`pullback_map_orientationSheafPullbackIsoOfHomeomorph_hom_comp_pullbackIsoOfIsLocalHomeomorph`, and
+for the transport along `Φ` by the lemma
+`pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph`.
+The composition law `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq`,
+applied through the restriction `Y'° → Y°` of `φ`, brings both sides to the comparison along
+`Y'° → X`, and what is left is a coherence of the identifications of iterated inverse images.
+
 ## Main results
 
 * `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafRestrictMap_hom_naturality`: the
   naturality square on stalks at a point of `Y'` outside `B'`.
+* `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_naturality`: the naturality of
+  `pullbackOrientationSheafIso` under homeomorphisms, as sheaf morphisms on `Y'`.
 
 ## References
 
@@ -255,6 +275,198 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ hL.symm))
   refine Eq.trans ?_ ((reassoc_of% hΦ) _).symm
   exact whisker_eq _ hA
+
+variable [T2Space X] [ChartedSpace H X] [T2Space X'] [ChartedSpace H' X']
+
+/-- **Naturality of `pullbackOrientationSheafIso` under homeomorphisms.** Let `(Y, B)` inside `X`
+and `(Y', B')` inside `X'` be Hausdorff manifolds with boundary of dimensions `n` and `n'` with
+`n' = n`, let the Hausdorff spaces `X` and `X'` be charted with corners on models `I` and `I'` of
+dimensions `n.toNat` and `n'.toNat`, with `Y ∖ B` open in `X` and `Y' ∖ B'` open in `X'`, and let
+`Φ : X' ≃ₜ X` and `φ : Y' ≃ₜ Y` be homeomorphisms that form a commutative square
+`j ∘ φ = Φ ∘ j'` with the inclusions `j : Y → X` and `j' : Y' → X'`. Then two morphisms
+`φ^* j^* 𝔬_X ⟶ h'.orientationSheaf k` agree:
+
+* the inverse image along `φ` of the isomorphism `j^* 𝔬_X ≅ h.orientationSheaf k` of
+  `pullbackOrientationSheafIso`, followed by the transport
+  `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` along `φ`;
+* the identification `φ^* j^* ≅ j'^* Φ^*` of the square (`TopCat.Sheaf.pullbackCompIsoOfComm`),
+  followed by the inverse image along `j'` of the transport
+  `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `Φ` and by the isomorphism
+  `j'^* 𝔬_X' ≅ h'.orientationSheaf k` of `pullbackOrientationSheafIso`. -/
+@[reassoc]
+theorem pullbackOrientationSheafIso_hom_naturality (h : IsManifoldBoundaryPair Y B n)
+    (hopen : IsOpen (Y \ B)) (hE : finrank ℝ E = n.toNat) {n' : ℤ}
+    (h' : IsManifoldBoundaryPair Y' B' n') (hn : n' = n) (hopen' : IsOpen (Y' \ B'))
+    (hE' : finrank ℝ E' = n'.toNat) (Φ : X' ≃ₜ X) (φ : Y' ≃ₜ Y)
+    (hΦφ : TopCat.ofHom (ContinuousMap.subtypeVal Y') ≫ TopCat.ofHom Φ.toContinuousMap =
+      (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal Y)) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).map
+        (h.pullbackOrientationSheafIso k I hopen hE).hom ≫
+      (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom =
+    (TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hΦφ.symm).hom.app
+        (SymplecticGeometry.orientationSheaf k X I) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal Y'))).map
+        (orientationSheafPullbackIsoOfFinrankEq k I' I (by rw [hE', hE, hn]) Φ).hom ≫
+      (h'.pullbackOrientationSheafIso k I' hopen' hE').hom := by
+  subst hn
+  let := h.chartedSpace
+  let := h'.chartedSpace
+  rw [← cancel_mono (eqToHom (h'.orientationSheaf_def k))]
+  refine SymplecticGeometry.orientationSheaf_hom_ext_of_pullback_map k Y'
+    (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat)
+    (TopCat.ofHom (ContinuousMap.subtypeVal
+      ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y')))
+    (fun y hy ↦ ⟨⟨y, hy⟩, rfl⟩) ?_
+  rw [← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+        𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n'.toNat)))
+        (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat) (ContinuousMap.subtypeVal _)
+        ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).isOpenEmbedding_subtypeVal_interior
+          Y').isLocalHomeomorph).hom]
+  have hP' := pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph
+    k I' h' hopen' hE'
+  simp only [Functor.map_comp, Category.assoc] at hP' ⊢
+  rw [hP']
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc]
+  let cE' := h'.interiorChartedSpace hE'
+  let cE := h'.interiorChartedSpace hE
+  have hU : ∀ {F₁ F₂ : Type w} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁]
+      [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] [ChartedSpace F₁
+        ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y')] [ChartedSpace F₂
+        ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y')],
+      𝓘(ℝ, F₁).interior ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y') =
+        𝓘(ℝ, F₂).interior ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y') :=
+    ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm
+  have hγ : IsLocalHomeomorph (Φ.toContinuousMap.comp ((ContinuousMap.subtypeVal Y').comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y')))) :=
+    (show IsLocalHomeomorph Φ.toContinuousMap from Φ.isLocalHomeomorph).comp
+      (isOpenEmbedding_subtypeVal_comp_subtypeVal_interior h' hopen').isLocalHomeomorph
+  have hΘ :=
+    pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph
+    k 𝓘(ℝ, E') 𝓘(ℝ, E) I' I (hE'.trans hE.symm) hU Φ
+    (Φ.toContinuousMap.comp ((ContinuousMap.subtypeVal Y').comp (ContinuousMap.subtypeVal _)))
+    ((ContinuousMap.subtypeVal Y').comp (ContinuousMap.subtypeVal _))
+    hγ
+    (isOpenEmbedding_subtypeVal_comp_subtypeVal_interior h' hopen').isLocalHomeomorph rfl
+  have hΘ' := ((Iso.inv_comp_eq ((TopCat.Sheaf.pullback
+    (ModuleCat.{w} k) (TopCat.ofHom ((ContinuousMap.subtypeVal Y').comp
+      (ContinuousMap.subtypeVal _)))).mapIso
+    (orientationSheafPullbackIsoOfFinrankEq k I' I (hE'.trans hE.symm) Φ))).1 hΘ).symm
+  rw [Functor.mapIso_hom, ← Category.assoc, comp_eqToHom_iff, Category.assoc] at hΘ'
+  rw [reassoc_of% hΘ']
+  -- the left side: the transport along `φ`, read in the charts
+  have key : ∀ (g : TopCat.of Y' ⟶ TopCat.of Y) (e : g = TopCat.ofHom φ.toContinuousMap)
+      {F G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y)} (f : F ⟶ G),
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).map f =
+        eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj F) e) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k) _).map f ≫
+          eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj G)
+            e.symm) := by
+    rintro _ rfl F G f
+    simp
+  rw [key _ (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ),
+    show (h.pullbackOrientationSheafIso k I hopen hE).hom =
+      ((h.pullbackOrientationSheafIso k I hopen hE).hom ≫ eqToHom (h.orientationSheaf_def k)) ≫
+        eqToHom (h.orientationSheaf_def k).symm by simp]
+  have hφ : IsLocalHomeomorph φ.toContinuousMap := φ.isLocalHomeomorph
+  have hγφ : IsLocalHomeomorph (φ.toContinuousMap.comp (ContinuousMap.subtypeVal
+      ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y'))) :=
+    hφ.comp ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).isOpenEmbedding_subtypeVal_interior
+      Y').isLocalHomeomorph
+  have hΨ : _ = _ ≫ (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+      𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n'.toNat)))
+      (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat) _ hγφ).hom ≫ _ :=
+    pullback_map_orientationSheafPullbackIsoOfHomeomorph_hom_comp_pullbackIsoOfIsLocalHomeomorph
+      k h h' φ
+  simp only [Functor.map_comp, Category.assoc] at hΨ ⊢
+  rw [hΨ]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
+    TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc]
+  -- through the restriction `ψ : Y'° → Y°` of `φ`, the comparison along `φ ∘ j'` splits
+  let ψ := hφ.restrictModelWithCornersInterior (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat)
+    (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat) rfl
+  have hψ : IsLocalHomeomorph ψ := hφ.isLocalHomeomorph_restrictModelWithCornersInterior _ _ rfl
+  have hψe : (ContinuousMap.subtypeVal _).comp ψ =
+      φ.toContinuousMap.comp (ContinuousMap.subtypeVal _) := rfl
+  have hjU : IsLocalHomeomorph (ContinuousMap.subtypeVal
+      ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y)) :=
+    ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).isOpenEmbedding_subtypeVal_interior
+      Y).isLocalHomeomorph
+  have hc := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k
+    𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n'.toNat)))
+    𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n'.toNat)))
+    (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat) ψ (ContinuousMap.subtypeVal _)
+    (φ.toContinuousMap.comp (ContinuousMap.subtypeVal _)) hψ
+    hjU hγφ hψe
+  rw [Iso.comp_inv_eq, Category.assoc] at hc
+  rw [← Functor.mapIso_inv, Iso.eq_inv_comp, ← Iso.app_hom] at hc
+  have hc' := (Iso.eq_inv_comp _).2 hc.symm
+  rw [hc']
+  simp only [Iso.app_inv, Functor.mapIso_hom, Category.assoc]
+  rw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc,
+    TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
+  have hP := pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph
+    k I h hopen hE
+  simp only [Functor.map_comp, Category.assoc] at hP
+  have hPψ := congrArg
+    (fun t ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ)).map t) hP
+  simp only [Functor.map_comp] at hPψ
+  rw [reassoc_of% hPψ]
+  -- change the charts of `Y°` and `Y'°` to those on `E`, then compose along `ψ`
+  let cEU := h.interiorChartedSpace hE
+  rw [
+    pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq_assoc
+    k 𝓘(ℝ, E) 𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n'.toNat))) 𝓘(ℝ, E)
+    𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n'.toNat)))
+    (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
+    (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
+    (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm) ψ hψ]
+  have e : ((ContinuousMap.subtypeVal Y).comp (ContinuousMap.subtypeVal _)).comp ψ =
+      Φ.toContinuousMap.comp ((ContinuousMap.subtypeVal Y').comp (ContinuousMap.subtypeVal
+        ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y'))) := by
+    ext x
+    have := ConcreteCategory.congr_hom hΦφ x.val
+    simp only [TopCat.hom_comp, ConcreteCategory.hom_ofHom, ContinuousMap.comp_apply,
+      ContinuousMap.subtypeVal_apply_coe, Homeomorph.coe_toContinuousMap, TopCat.isoOfHomeo_hom,
+      ContinuousMap.comp_assoc, IsLocalHomeomorph.coe_restrictModelWithCornersInterior_apply,
+      ψ] at this ⊢
+    exact this.symm
+  have hc2 := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k
+    𝓘(ℝ, E) 𝓘(ℝ, E) I ψ
+    ((ContinuousMap.subtypeVal Y).comp (ContinuousMap.subtypeVal _))
+    (Φ.toContinuousMap.comp ((ContinuousMap.subtypeVal Y').comp (ContinuousMap.subtypeVal _)))
+    hψ (isOpenEmbedding_subtypeVal_comp_subtypeVal_interior h hopen).isLocalHomeomorph hγ e
+  rw [Iso.comp_inv_eq, ← Functor.mapIso_inv, Category.assoc, Iso.eq_inv_comp,
+    Functor.mapIso_hom] at hc2
+  rw [reassoc_of% hc2]
+  -- what is left is a coherence of identifications of iterated inverse images
+  simp only [eqToHom_trans, ← Category.assoc]
+  refine eq_whisker (eq_whisker ?_ _) _
+  simp only [TopCat.Sheaf.pullbackCompIsoOfComm_hom_app, Functor.map_comp, Category.assoc]
+  have key2 : ∀ (g : TopCat.of Y' ⟶ TopCat.of Y) (e : g = TopCat.ofHom φ.toContinuousMap)
+      {l : TopCat.of ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y') ⟶ TopCat.of X}
+      (w₁ : TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ TopCat.ofHom φ.toContinuousMap ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal Y) = l)
+      (w₂ : TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ g ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal Y) = l),
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
+          ((modelWithCornersHalfSpaceOrSelf.{w} n'.toNat).interior Y')))).map
+          (eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj
+            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal Y))).obj
+              (SymplecticGeometry.orientationSheaf k X I))) e)) ≫
+        (TopCat.Sheaf.pullbackCompCompIsoOfEq (ModuleCat.{w} k) w₁).hom.app
+          (SymplecticGeometry.orientationSheaf k X I) =
+      (TopCat.Sheaf.pullbackCompCompIsoOfEq (ModuleCat.{w} k) w₂).hom.app
+          (SymplecticGeometry.orientationSheaf k X I) := by
+    rintro _ rfl l w₁ w₂
+    simp
+  simp only [TopCat.ofHom_comp, TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app, Functor.comp_obj,
+    TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app]
+  exact key2 _ (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ) _ _
 
 end TauCeti.IsManifoldBoundaryPair
 
