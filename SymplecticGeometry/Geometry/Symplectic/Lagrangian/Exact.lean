@@ -7,9 +7,10 @@ module
 
 public import TauCeti.Geometry.Symplectic.Lagrangian.Exact
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
+import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!
-# Exact Lagrangian maps: sign of the primitive and reparametrization
+# Exact Lagrangian maps: sign of the primitive, reparametrization and dimension zero
 
 This file adds to Tau Ceti's `TauCeti/Geometry/Symplectic/Lagrangian/Exact.lean`, which defines
 exact Lagrangian maps (`TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap`) for a
@@ -24,6 +25,11 @@ one-form `θ`, meant as a primitive of `σ = -dθ`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap.comp_diffeomorph`: precomposing a
   differentiable exact Lagrangian map with a diffeomorphism `φ` of its source gives an exact
   Lagrangian map, with primitive `h ∘ φ`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.isLagrangianMap_of_subsingleton`: every map into a
+  zero-dimensional manifold is a Lagrangian map.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.isExactLagrangianMap_of_subsingleton`: every map between
+  zero-dimensional manifolds is an exact Lagrangian map, for every one-form `θ` and with every
+  function as primitive.
 -/
 
 public section
@@ -69,6 +75,33 @@ theorem IsExactLagrangianMap.comp_diffeomorph [IsManifold J ∞ N] [IsManifold K
     hL.contMDiff_primitive.comp φ.contMDiff, ?_⟩
   rw [mpullback_comp hφ hf, hL.mpullback_eq,
     mpullback_mextDeriv_ofFunction hφ (hL.contMDiff_primitive.mdifferentiable (by simp))]
+
+/-! ### Dimension zero -/
+
+/-- **Maps into a zero-dimensional manifold.** When the model space of `M` is zero, every map
+`f : N → M` is a Lagrangian map: each tangent space of `M` is zero, and its zero subspace is
+Lagrangian. -/
+theorem isLagrangianMap_of_subsingleton [Subsingleton E] (f : N → M) :
+    hσ.IsLagrangianMap J f := isLagrangianMap_iff_forall.mpr fun x ↦ by
+  -- `TangentSpace` is a type synonym for the model; its subsingleton instance is not inferred.
+  let : Subsingleton (TangentSpace I (f x)) := inferInstanceAs (Subsingleton E)
+  rw [Subsingleton.elim (LinearMap.range _) ⊥]
+  exact SymplecticForm.isLagrangian_bot_iff.mpr inferInstance
+
+/-- **Maps between zero-dimensional manifolds.** When the model spaces of `N` and `M` are both
+zero, every map `f : N → M` is an exact Lagrangian map for every one-form `θ`, with every function
+`h : N → ℝ` as primitive: `N` is discrete, so `h` is smooth, and `f^*θ` and `dh` are one-forms on
+the zero tangent spaces of `N`, hence both zero. -/
+theorem isExactLagrangianMap_of_subsingleton [Subsingleton E] [Subsingleton E']
+    (θ : SmoothForm I M ℝ 1) (f : N → M) (h : N → ℝ) :
+    hσ.IsExactLagrangianMap J θ f h := by
+  let : DiscreteTopology N := J.discreteTopology N
+  refine ⟨isLagrangianMap_of_subsingleton f, contMDiff_of_discreteTopology, funext fun x ↦ ?_⟩
+  -- `TangentSpace` is a type synonym for the model; its subsingleton instance is not inferred.
+  let : Subsingleton (TangentSpace J x) := inferInstanceAs (Subsingleton E')
+  ext v
+  rw [ContinuousAlternatingMap.map_coord_zero _ 0 (Subsingleton.elim _ _),
+    ContinuousAlternatingMap.map_coord_zero _ 0 (Subsingleton.elim _ _)]
 
 end IsNondegenerate
 
