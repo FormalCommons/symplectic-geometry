@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 import SymplecticGeometry.LinearAlgebra.LinearPMap
 import SymplecticGeometry.Topology.Algebra.Support
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # Joint graph-norm density of smooth `(0,1)`-forms with compact support
@@ -117,7 +118,7 @@ theorem exists_smoothForm_tendsto_of_ae_eq_zero_off_isCompact (hΩ : IsOpen Ω)
     fun x hx ↦ ⟨⟨x, hx⟩, mem_unitaryCoframeDomain_self _, hKΩ hx⟩
   set η : s → M → ℂ := fun i x ↦ (ρ i x : ℂ)
   have hη (i : s) : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (η i) Ω :=
-    (Complex.ofRealCLM.contMDiff.comp (ρ i).contMDiff).contMDiffOn
+    (ρ i).contMDiff.contMDiffOn.ofReal
   have hηB (i : s) (x : M) : ‖η i x‖ ≤ 1 := by
     simp only [η, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hρ0 i x)]
     exact (Finset.single_le_sum (fun j _ ↦ hρ0 j x) i.property).trans (hρ1 x)

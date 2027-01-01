@@ -27,6 +27,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Leibniz
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # The weighted formal adjoint of `∂̄` on `(0,1)`-forms
@@ -378,7 +379,7 @@ theorem contMDiffOn_dbarFormalAdjointFun {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M 
     ContMDiffOn I 𝓘(ℝ, ℂ) ∞ (J.dbarFormalAdjointFun ψ f) Ω := by
   have h {g : M → ℝ} (hg : ContMDiffOn I 𝓘(ℝ) ∞ g Ω) :
       ContMDiffOn I 𝓘(ℝ, ℂ) ∞ (fun y ↦ (g y : ℂ)) Ω :=
-    ofRealCLM.contMDiff.comp_contMDiffOn hg
+    hg.ofReal
   have hd (X : Cₛ^∞⟮I; E, (TangentSpace I : M → Type _)⟯) :
       ContMDiffOn I 𝓘(ℝ) ∞ (fun y ↦ mvfderiv I ψ y (X y)) Ω :=
     hψ.contMDiffOn_mvfderiv_apply hΩ X.contMDiff.contMDiffOn (by simp)
@@ -745,7 +746,7 @@ theorem delBar_val_of_val_eq_smul [T2Space M] {Ω : Set M} (hΩ : IsOpen Ω) {h 
         I hΩ (Set.singleton_subset_iff.2 (hfΩ hx)) hh
     rw [nhdsSet_singleton] at hh'h
     let φ : SmoothForm I M ℂ 0 := SmoothForm.ofFunction
-      ⟨fun y ↦ (h' y : ℂ), ofRealCLM.contMDiff.comp hh'⟩
+      ⟨fun y ↦ (h' y : ℂ), hh'.ofReal⟩
     have hφ (y : M) : φ.val y 0 = h' y := congrFun (SmoothForm.ofFunction_apply_zero _) y
     set G := SmoothForm.wedgeWith (ContinuousLinearMap.mul ℝ ℂ) φ f with hGdef
     have hG (y : M) : G.val y = h' y • f.val y := by
