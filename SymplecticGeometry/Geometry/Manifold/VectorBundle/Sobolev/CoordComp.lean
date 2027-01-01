@@ -14,8 +14,8 @@ import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
 /-!
 # Chart readings of `W^{1,p}` sections along a `C¹` map
 
-Let `M` be a manifold modelled on a finite-dimensional real inner product space `E` of dimension
-`n`, `V → M` a vector bundle with finite-dimensional fibre `F`, `A` a finite bundle atlas and `μ`
+Let `M` be a manifold whose model `E` is a real inner product space of finite dimension `n`,
+`V → M` a vector bundle with finite-dimensional fibre `F`, `A` a finite bundle atlas and `μ`
 an additive Haar measure on `E`. For `n < p`, every element `w` of `W^{1,p}(V)`, the space
 `TauCeti.SobolevSection A μ p 1`, has a continuous representative
 `TauCeti.SobolevSection.toSection w`. This file reads it through chart `i` of `A` along a map
