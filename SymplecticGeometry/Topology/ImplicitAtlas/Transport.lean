@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.Basic
 public import TauCeti.Topology.ImplicitAtlas.Iso
 
 /-!
@@ -39,6 +40,8 @@ boundaries `∂X_I` of the given atlas and the base boundary `∂X' = e(∂X)`; 
   likewise for implicit atlases and implicit atlases with boundary.
 * `TauCeti.ImplicitAtlas.Core.footprint_transport`: the regular footprints of the transport along
   `e` are the images under `e` of the given ones.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusDim_transport`: the regular loci of the transport
+  have the same dimensions.
 * `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary_transport`: transport commutes with viewing
   an atlas as an atlas with empty boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas_transport`: the boundary atlas of the transport
@@ -218,6 +221,12 @@ by `e` (`TauCeti.ImplicitAtlas.Core.transport`). Its base boundary is any `∂X'
 
 @[simp]
 theorem toCore_transport : (𝒜.transport e hbd).toCore = 𝒜.toCore.transport e :=
+  (rfl)
+
+/-- The regular loci of the transport have the dimensions of those of the given atlas. -/
+@[simp]
+theorem regLocusDim_transport (I : Finset A) :
+    (𝒜.transport e hbd).regLocusDim I = 𝒜.regLocusDim I :=
   (rfl)
 
 @[simp]
