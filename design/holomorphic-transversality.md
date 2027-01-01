@@ -42,8 +42,8 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
   `mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))`,
   that is $d(-d\phi\circ J)=2i\partial\bar\partial\phi$, as in the
   conventions of `DESIGN.md`; the metric is
-  $g_\phi(v,w)=\omega_\phi(v,Jw)$, positive by
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`. Giroux–Pardon's
+  $g_\phi(v,w)=\omega_\phi(v,Jw)$, `SymplecticGeometry.leviMetric φ x`, positive by
+  `SymplecticGeometry.leviMetric_apply_self_pos`. Giroux–Pardon's
   form is $i\partial\bar\partial\phi$, half of this one, so their metric is
   half of $g_\phi$ and their constant $\eta$ is $\sqrt2$ times the plan's.
   The plan notes this; no entry in `ERRATA.md` is due.
@@ -82,7 +82,7 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
 
 - **Stein functions and their forms** (`Geometry/Manifold/Complex/Plurisubharmonic.lean`):
   `IsSteinFunction`, `IsSteinFunction.isKahler`, `IsSteinFunction.comp`,
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`.
+  `SymplecticGeometry.leviMetric_apply_self_pos`.
 - **Weighted $L^2$ theory.** `exists_mdifferentiableOn_lintegral_sub_le`
   (`Geometry/Manifold/Complex/Dbar/Existence.lean`): on an open `Ω` with
   compact closure cut out by a strictly plurisubharmonic `ρ`, a smooth
@@ -444,7 +444,7 @@ It cites [GirouxPardon2017], Theorems 1.7 and 3.2, [Donaldson1996] and
 - From Mathlib: `riemannianEDist`, `MDifferentiable`, `mfderiv`,
   `MvPolynomial`, `Metric.infDist`, Cauchy's estimates in one variable.
 - From Tau Ceti: `TauCeti.IsRegularValue`,
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt` and `pos_eval₂`,
+  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt`,
   `TauCeti.ComplexManifold.isManifold_real`,
   `TauCeti.card_le_of_le_dist_of_subset_closedBall`,
   `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`.

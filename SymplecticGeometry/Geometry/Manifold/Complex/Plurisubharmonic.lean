@@ -44,14 +44,12 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
   `TauCeti.manifoldLeviForm_mul_of_eq_zero_of_mvfderiv_eq_zero`.
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos`: a smooth `f` is
   strictly plurisubharmonic at `x` iff `0 < ω_f(v, i v)` at `x` for every `v ≠ 0`.
-* `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`: at a point where `f` is strictly
-  plurisubharmonic, `0 < ω_f(v, J v)` for every nonzero tangent vector `v`.
-* `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_bilinFormAt`: the same positivity, for the
-  bilinear form of `ω_f` at `x` and the complex structure `J_x` there.
 * `SymplecticGeometry.leviMetric f x`: the real bilinear form `g_f(v, w) = ω_f(v, J w)` on the
   tangent space `E` at `x`, with `SymplecticGeometry.leviMetric_apply_eq`, `g_f = 4 Re L_f`, and
   `SymplecticGeometry.leviMetric_apply_self_pos`, its positivity where `f` is strictly
   plurisubharmonic.
+* `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_bilinFormAt`: the same positivity, as
+  `0 < ω_f(v, J_x v)` for the bilinear form of `ω_f` at `x` and the complex structure `J_x`.
 * `SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`: `ω_f` is Kähler for `J`
   when `f` is strictly plurisubharmonic at every point; `SymplecticGeometry.isKahler_potentialForm`:
   so is its quarter, the form `potentialForm` of the potential `f`.
@@ -180,32 +178,6 @@ theorem isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos (f : C^∞⟮𝓘(�
     mextDerivₗ_covectorComplexStructure_apply_I_smul]
   exact forall₂_congr fun _ _ ↦ by constructor <;> intro h <;> linarith
 
-/-- **Strict plurisubharmonicity gives positivity of `ω_f` on `(v, J v)`.** If a smooth real
-function `f` on a complex manifold is strictly plurisubharmonic at `x`, then `0 < ω_f(v, J v)` at
-`x` for every nonzero tangent vector `v` at `x`, where `ω_f = d(-df ∘ J)`. -/
-theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂ {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
-    {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) {v : TangentSpace 𝓘(ℝ, E) x}
-    (hv : v ≠ 0) :
-    0 < SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1
-      ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x v
-      ((ofComplexManifold E M).toEndomorphism x v) := by
-  rw [SmoothBundleForm.eval₂_apply, mextDerivₗ_covectorComplexStructure_apply_toEndomorphism]
-  have := isManifoldStrictlyPlurisubharmonicAt_iff.1 hf v hv
-  positivity
-
-/-- **Strict plurisubharmonicity gives positivity of `ω_f` on `(v, J v)`, as a bilinear form.** If
-a smooth real function `f` on a complex manifold is strictly plurisubharmonic at `x`, then the
-bilinear form of `ω_f = d(-df ∘ J)` at `x` is positive on `(v, J_x v)` for every nonzero tangent
-vector `v` at `x`. -/
-theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_bilinFormAt
-    {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x)
-    {v : TangentSpace 𝓘(ℝ, E) x} (hv : v ≠ 0) :
-    0 < (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).bilinFormAt x v
-      ((ofComplexManifold E M).almostComplexStructureAt x v) := by
-  simpa [SmoothForm.bilinFormAt_apply] using hf.pos_eval₂ hv
-
 /-! ### The metric `g_f(v, w) = ω_f(v, J w)` -/
 
 /-- The **metric of `f`** at `x`: the real bilinear form `g_f(v, w) = ω_f(v, J w)` on the
@@ -246,8 +218,23 @@ theorem isSymm_leviMetric (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : (leviM
 /-- Where `f` is strictly plurisubharmonic, `g_f(v, v) > 0` for every `v ≠ 0`. -/
 theorem leviMetric_apply_self_pos {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
     (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) {v : E} (hv : v ≠ 0) :
-    0 < leviMetric f x v v :=
-  (leviMetric_apply f x v v).symm ▸ hf.pos_eval₂ hv
+    0 < leviMetric f x v v := by
+  rw [leviMetric_apply_eq]
+  have := isManifoldStrictlyPlurisubharmonicAt_iff.1 hf v hv
+  positivity
+
+/-- **Strict plurisubharmonicity gives positivity of `ω_f` on `(v, J v)`, as a bilinear form.** If
+a smooth real function `f` on a complex manifold is strictly plurisubharmonic at `x`, then the
+bilinear form of `ω_f = d(-df ∘ J)` at `x` is positive on `(v, J_x v)` for every nonzero tangent
+vector `v` at `x`. -/
+theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_bilinFormAt
+    {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x)
+    {v : TangentSpace 𝓘(ℝ, E) x} (hv : v ≠ 0) :
+    0 < (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).bilinFormAt x v
+      ((ofComplexManifold E M).almostComplexStructureAt x v) := by
+  have h := leviMetric_apply f x v v ▸ leviMetric_apply_self_pos hf hv
+  simpa [SmoothForm.bilinFormAt_apply] using h
 
 /-- **The form of a strictly plurisubharmonic function is Kähler.** If a smooth real function `f`
 on a complex manifold is strictly plurisubharmonic at every point, then `ω_f = d(-df ∘ J)` is a
@@ -260,7 +247,8 @@ theorem isKahler_mextDerivₗ_covectorComplexStructure [FiniteDimensional ℂ E]
     (SmoothForm.ofFunction f) fun y ↦ congrFun (SmoothForm.ofFunction_apply_zero f) y
   refine SmoothTwoForm.isKahler_ofComplexManifold_iff.2
     ⟨SmoothForm.isClosed_mextDerivₗ _, ⟨SmoothTwoForm.invariant_iff.2 fun x v w ↦ ?_,
-      SmoothTwoForm.tames_iff.2 fun x _ hv ↦ (hf x).pos_eval₂ hv⟩⟩
+      SmoothTwoForm.tames_iff.2 fun x v hv ↦
+        leviMetric_apply f x v v ▸ leviMetric_apply_self_pos (hf x) hv⟩⟩
   simp only [SmoothBundleForm.eval₂_apply]
   rw [toEndomorphism_ofComplexManifold_apply (E := E) x v,
     toEndomorphism_ofComplexManifold_apply (E := E) x w, hω]
