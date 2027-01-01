@@ -50,7 +50,7 @@ coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `�
   `(s, t) ↦ Complex.cylinderExp (s, [t])` from `ℝ × ℝ` to `ℂ` is `C^n` for every `n`, with
   derivative `2π e^{2π(s + i t)}` times the identification `ℝ × ℝ ≃ ℂ`.
 * `Complex.hasFDerivAt_neckExp`: the derivative `(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` of
-  the neck coordinates.
+  the neck coordinates; in particular `Complex.continuous_neckExp`.
 * `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
   from `0`, and away from `0` and `∞`.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
@@ -226,6 +226,10 @@ theorem hasFDerivAt_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) :
   refine h.congr_fderiv ?_
   simp only [IsNegApply.neg_apply, hGp]
   rw [smul_smul, smul_neg, ← neg_smul]
+
+@[fun_prop]
+theorem continuous_neckExp (ρ₀ : ℝ) : Continuous (neckExp ρ₀) :=
+  continuous_iff_continuousAt.2 fun q ↦ (hasFDerivAt_neckExp ρ₀ q).continuousAt
 
 @[simp]
 theorem cylinderExp_cylinderCoord {z : ℂ} (hz : z ≠ 0) : cylinderExp (cylinderCoord z) = z := by

@@ -751,12 +751,12 @@ It carries the `Γ_I`-equivariant structure `regZeroSetOrientationEquivariantStr
 -- `sheafCompose` of an internal hom, for instance through the restriction maps of `ihom`.
 abbrev regZeroSetTwistedOrientationSheaf (I : Finset A) :
     (TopCat.of (𝒜.regZeroSet I)).Sheaf (ModuleCat.{w} k) :=
-  (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+  (sheafCompose _ 𝕆ₑ[k, E] I).obj
     (𝒜.regZeroSetOrientationSheaf k I)
 
 theorem regZeroSetTwistedOrientationSheaf_def (I : Finset A) :
     𝒜.regZeroSetTwistedOrientationSheaf k I =
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+      (sheafCompose _ 𝕆ₑ[k, E] I).obj
         (𝒜.regZeroSetOrientationSheaf k I) :=
   (rfl)
 
@@ -1156,28 +1156,24 @@ def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
         (𝒜.regZeroSetTwistedOrientationSheaf k J) ≅
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))).obj
         (𝒜.regZeroSetTwistedOrientationSheaf k I) :=
-  (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+  (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] J
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
     (Sheaf.sheafComposeIhomIsoOfIsoTensor
       (Representation.orientationSplittingKoszulIso ρ k h).symm).app _ ≪≫
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+    (sheafCompose _ 𝕆ₑ[k, E] I).mapIso
       (𝒜.regZeroSetSliceNormalOrientationIso k h) ≪≫
-    (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I
       (ofHom (𝒜.regZeroSetSliceFootprint h))).symm.app (𝒜.regZeroSetOrientationSheaf k I)
 
 theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceOrientationIso k h =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] J
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
         (Sheaf.sheafComposeIhomIsoOfIsoTensor
           (Representation.orientationSplittingKoszulIso ρ k h).symm).app _ ≪≫
-        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+        (sheafCompose _ 𝕆ₑ[k, E] I).mapIso
           (𝒜.regZeroSetSliceNormalOrientationIso k h) ≪≫
-        (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I
           (ofHom (𝒜.regZeroSetSliceFootprint h))).symm.app (𝒜.regZeroSetOrientationSheaf k I) :=
   (rfl)
 
@@ -1189,18 +1185,16 @@ the steps of `regZeroSetSliceOrientationIso_def`, with the step
 `Sheaf.sheafComposeIhomTensorIso`. -/
 theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
     (𝒜.regZeroSetSliceOrientationIso k h).hom =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] J
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).hom.app _ ≫
         (sheafCompose_map _
           (MonoidalClosed.pre (Representation.orientationSplittingKoszulIso ρ k h).hom)).app _ ≫
         (Sheaf.sheafComposeIhomTensorIso
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).hom.app _ ≫
-        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+        (sheafCompose _ 𝕆ₑ[k, E] I).map
           (𝒜.regZeroSetSliceNormalOrientationIso k h).hom ≫
-        (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I
           (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) := by
   rw [regZeroSetSliceOrientationIso_def]
   simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom,
@@ -1251,7 +1245,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
     (Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
         (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
         (ofHom (𝒜.regZeroSetSliceFootprint h) y)).inv
-      (((Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+      (((Presheaf.stalkCompIso 𝕆ₑ[k, E] I
           (ofHom (𝒜.regZeroSetSliceFootprint h) y)
           (𝒜.regZeroSetOrientationSheaf k I).presheaf).hom
         ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))
@@ -1274,8 +1268,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
             ((𝒜.isNormalCoordinate_regLocusSlice h).orientationSheafStalkEquiv k
               (𝒜.regZeroSetSliceInclusion h y)
               (((𝒜.isNormalCoordinate_regLocusSlice h).mem_interior_iff _).1 hy) hy)
-            (((Presheaf.stalkCompIso
-                (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+            (((Presheaf.stalkCompIso 𝕆ₑ[k, E] J
                 (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) y)
                 (𝒜.regZeroSetOrientationSheaf k J).presheaf).hom
                 ((Sheaf.stalkPullbackIso (ModuleCat.{w} k)
@@ -1322,8 +1315,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
       (Representation.orientationSplittingKoszulIso ρ k h).hom _ _ m l)).trans ?_
   -- the first step, the twist by `k ⊗ o(E_J)` moved past the pullback along `w`, drops out
   have hP := fun z ↦ ConcreteCategory.congr_hom
-    (Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
+    (Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom 𝕆ₑ[k, E] J
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
       (𝒜.regZeroSetOrientationSheaf k J) y) z
   simp only [ConcreteCategory.comp_apply] at hP
