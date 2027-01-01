@@ -2537,10 +2537,12 @@ component at its own scale.
 
 The file uses nothing of the later steps: the norms take as parameters
 a radius `ρ₀ > 0` below which the discs about the special points of
-each component are pairwise disjoint, a frame of `TM` at the value of
-`x.u` at each bubble node, and frames along the map on the cores and the
-necks, in which sections and one-forms are read as vector-valued
-functions. `Gluing/Pregluing.lean` takes `ρ₀ = x.motionRadius / 2`,
+each component are pairwise disjoint, at each bubble node a frame
+`Ψ : GluedCurve _ → F ≃L[ℝ] E` on the glued domain, one for both sides
+(a trivialization of `TM` near the value of `x.u` at the node, composed
+with the map), and frames along the map on the cores and the necks,
+in which sections and one-forms are read as vector-valued functions.
+`Gluing/Pregluing.lean` takes `ρ₀ = x.motionRadius / 2`,
 which meets this condition at a special point at `∞` as at the finite
 ones, since the clearance of `x.motionRadius` below includes the disc
 about `∞`; and, at each node, the frame of the chart of its flattening;
@@ -2570,7 +2572,7 @@ bundle atlases on the spheres.
   the two circles of radius `ρ₀`, take `s = -log (|w| / ρ₀)` in the
   circular coordinate `w` of one side, so that `s ∈ [0, L]` with
   `L = log (ρ₀² / ‖τ‖)`, and `L - s` is the same function for the other
-  side. Values are read in the given frame at the node, one frame for
+  side. Values are read in the given frame of the node, one frame for
   both sides. With
   `δ_b = 1 - 2/r`, `m` the mean of `ξ` over the middle circle
   `s = L/2`, and the weight `e^{δ_b min (s, L - s)}`, the neck
