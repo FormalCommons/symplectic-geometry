@@ -432,13 +432,17 @@ the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
   matches with `𝔬.orientation`. The comparison map of `Boundary/Sign.lean`
   reads $df$ first, where `weberSign` reads $-df$; the frames and normal
   coordinates agree with (a) and (b) by (c).
-- `IsMorseSmaleGradient.adaptedCochainEquiv 𝔬 k : morseCochainsAt g hf R k ≃ₗ[R] (hMS.signedMorseCochainComplex 𝔬 hm R).X k`,
+- `adaptedCochainEquiv 𝔬 k : morseCochainsAt g hf R k ≃ₗ[R] (({x // ind x = k} →₀ ℤ) →ₗ[ℤ] R)`,
+  whose target is `(hMS.signedMorseCochainComplex 𝔬 hm R).X k` by
+  `signedMorseCochainComplex_X`,
   sending a cochain to the form whose value on a critical point `x` is
   the value of its `x`-component at the orientation matched with
-  `𝔬.orientation x`; `_apply`, `_symm_apply`.
+  `𝔬.orientation x`; `_apply_single`, `_symm_apply`.
 - `IsMorseSmaleGradient.adaptedCochainEquiv_morseUnaryAt`: on degree `k`,
   `adaptedCochainEquiv (k + 1) ∘ₗ morseUnaryAt k = (-1) ^ (n + k) • (δ_TC ∘ₗ adaptedCochainEquiv k)`,
-  `δ_TC` the differential of `signedMorseCochainComplex` (milestone, its
+  `δ_TC = LinearMap.lcomp R R (hX.signedMorseBoundaryAt 𝔬 hm ℤ k)`, the
+  differential of `signedMorseCochainComplex` by
+  `signedMorseCochainComplex_d` (milestone, its
   first part). The exponent is $(n+1+nk)+k(n-k)+1\equiv n+k$.
 - `adaptedCochainSign n : ℕ → ℤˣ`, defined by recursion: its value at
   `0` is `1`, and its value at `k + 1` is `(-1) ^ (n + k)` times its value
