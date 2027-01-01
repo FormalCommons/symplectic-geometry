@@ -155,7 +155,7 @@ to the level slice of `W^u(p) ∩ W^s(q)` at `yₙ` whose orientation is
 `y ↦ εᵤ εᵥ · e^{-t(y)}` at `yₙ` along `b' 0` is negative. So the coordinate `εᵤ εᵥ · e^{-T}` at
 the end decreases along the orientation of the unbroken trajectories near it. -/
 theorem eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tendsto
-    (h : IsMorseSmaleGradient g f) (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {ι : Type*}
+    (h : IsMorseSmaleGradient g f) {ι : Type*}
     {c : ι → ℝ} {p r q : M} {a b : ℝ}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
@@ -235,7 +235,7 @@ theorem eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tends
       hr.mem_criticalPoints honce ha hb hw hwR
   have hS :=
     h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace
-      hf₃ hp hr hq op or oq hk hisol hdense hw₀ hr₀ honce ha hb hw hwR hεu hεv
+      hp hr hq op or oq hk hisol hdense hw₀ hr₀ honce ha hb hw hwR hεu hεv
   filter_upwards [hS, hev, hwR] with n hSn hevn hwn
   obtain ⟨hyn, hpos⟩ := hSn
   obtain ⟨-, hT, -⟩ := hevn
@@ -263,7 +263,7 @@ So `εᵤ εᵥ · t` increases along the orientation of the level slice at the 
 of `TauCeti.exists_orientingCoordinate_of_tendsto_atBot`, with `t` for its `κ`, once the unit
 `εᵤ εᵥ` is replaced by its sign. -/
 theorem eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto
-    (h : IsMorseSmaleGradient g f) (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {ι : Type*}
+    (h : IsMorseSmaleGradient g f) {ι : Type*}
     {c : ι → ℝ} {p r q : M} {a b : ℝ}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
@@ -343,7 +343,7 @@ theorem eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto
   have ha' : a ∈ Icc (f q) (f p) := ⟨(hb.1.trans (hb.2.trans ha.1)).le, ha.2.le⟩
   have hS :=
     h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace
-      hf₃ hp hr hq op or oq hk hisol hdense hw₀ hr₀ honce ha hb hw hwR hεu hεv
+      hp hr hq op or oq hk hisol hdense hw₀ hr₀ honce ha hb hw hwR hεu hεv
   filter_upwards [hS, hwR] with n hSn hwn
   obtain ⟨hyn, hpos⟩ := hSn
   have hfa := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf
