@@ -24,8 +24,8 @@ of that theorem exists at every point of the space of broken trajectories.
 A composite `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` at a critical point `y`, on
 levels dense between the ends none of which is a critical value, has the level points of its first
 factor on the levels `≥ f y` and those of its second factor on the levels `≤ f y`: this is the case
-of the negative gradient flow of `Flow.brokenTrajectoryLevelPoint_concatLevelRecords_of_le` and
-`Flow.brokenTrajectoryLevelPoint_concatLevelRecords_of_ge`, as Tau Ceti's
+of the negative gradient flow of `Flow.brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_le`
+and `Flow.brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_ge`, as Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseLevelPoint_morseBrokenTrajectorySpaceComp_of_le` and
 `TauCeti.IsAdaptedPseudoGradient.morseLevelPoint_morseBrokenTrajectorySpaceComp_of_ge`
 (`TauCeti/Geometry/Manifold/Morse/Stable/Broken/TrajectorySpace.lean`) are for the flow of an
@@ -103,11 +103,9 @@ theorem brokenTrajectoryLevelPoint_negGradientBrokenTrajectorySpaceComp_of_le (h
         (negGradientBrokenTrajectorySpaceComp g hf hc x y z w) a =
       (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
         ((lv ⁻¹' Ioo (f y) (f x)).domRestrict lv) w.1 a := by
-  rw [coe_negGradientBrokenTrajectorySpaceComp_apply]
-  exact Flow.brokenTrajectoryLevelPoint_concatLevelRecords_of_le hf.continuous
-    (fun _ ↦ strictAnti_negGradientFlow g hf) _ hdense
-    (Flow.mem_brokenTrajectorySpace.1 w.1.property).2
-    (Flow.mem_brokenTrajectorySpace.1 w.2.property).2 ha
+  rw [negGradientBrokenTrajectorySpaceComp_def]
+  exact Flow.brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_le hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) _ _ _ hdense w ha
 
 /-- **The level points of a composite below the middle critical point are those of its second
 factor.** On levels `lv` dense between `f z` and `f x`, none of which is a critical value, the
@@ -119,11 +117,9 @@ theorem brokenTrajectoryLevelPoint_negGradientBrokenTrajectorySpaceComp_of_ge (h
         (negGradientBrokenTrajectorySpaceComp g hf hc x y z w) a =
       (negGradientFlow g hf).brokenTrajectoryLevelPoint f y z
         ((lv ⁻¹' Ioo (f z) (f y)).domRestrict lv) w.2 a := by
-  rw [coe_negGradientBrokenTrajectorySpaceComp_apply]
-  exact Flow.brokenTrajectoryLevelPoint_concatLevelRecords_of_ge hf.continuous
-    (fun _ ↦ strictAnti_negGradientFlow g hf) _ hdense
-    (Flow.mem_brokenTrajectorySpace.1 w.1.property).2
-    (Flow.mem_brokenTrajectorySpace.1 w.2.property).2 ha
+  rw [negGradientBrokenTrajectorySpaceComp_def]
+  exact Flow.brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_ge hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) _ _ _ hdense w ha
 
 end Comp
 

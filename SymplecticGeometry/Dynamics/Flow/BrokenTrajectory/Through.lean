@@ -138,6 +138,8 @@ theorem brokenRecordThrough_apply_of_mem_Ioo (hx : Antitone fun j ↦ f (x j))
     hx.eq_of_mem_Ioo_of_mem_Icc_fin h.choose_spec (Ioo_subset_Icc_self hs)
   simp only [brokenRecordThrough_def, h, ↓reduceDIte]
 
+section Chain
+
 variable [T1Space M] (hf : Continuous f)
   (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
   (hxne : ∀ s : Fin (k + 1), x s.castSucc ≠ x s.succ)
@@ -427,7 +429,15 @@ theorem exists_eq_brokenRecordThrough_of_mem_brokenTrajectorySpace [T2Space M] {
     (fun i j ↦ hc i _ (hxc j)) hw (b := fun s ↦ f (z s)) fun s ↦ (hL s).symm ▸ hz s
   simpa only [hL] using h
 
+end Chain
+
 /-! ### The level points of a concatenation -/
+
+section LevelPoint
+
+variable [T2Space M] (hf : Continuous f)
+  (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
+include hf hstrict
 
 section Concat
 
@@ -438,12 +448,11 @@ variable {p q r : M} (hq : ∀ i, c i ≠ f q) (hdense : Ioo (f r) (f p) ⊆ clo
   {a : ℝ}
 include hdense hw₁ hw₂
 
-omit [T1Space M] hxne in
 /-- **The level points of a concatenation above the junction are those of the first factor.**
 Let `w₁` record a broken trajectory from `p` to `q` and `w₂` one from `q` to `r`, on levels `c`
 dense between `f r` and `f p`, none of which is `f q`. On a level `a ≥ f q`, the point of the
 concatenation of `w₁` and `w₂` at `q` is the point of `w₁`. -/
-theorem brokenTrajectoryLevelPoint_concatLevelRecords_of_le [T2Space M] (ha : f q ≤ a) :
+theorem brokenTrajectoryLevelPoint_concatLevelRecords_of_le (ha : f q ≤ a) :
     φ.brokenTrajectoryLevelPoint f p r ((c ⁻¹' Ioo (f r) (f p)).domRestrict c)
         (TauCeti.concatLevelRecords c hq w₁ w₂) a =
       φ.brokenTrajectoryLevelPoint f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₁ a := by
@@ -469,12 +478,11 @@ theorem brokenTrajectoryLevelPoint_concatLevelRecords_of_le [T2Space M] (ha : f 
   · exact Or.inl ⟨_, (Fin.append_init_castLE (hxk₁.trans hx0₂.symm) l).trans hl⟩
   · exact Or.inr ⟨Fin.castAdd k₂ j, t, by rw [Fin.append_left, ht]⟩
 
-omit [T1Space M] hxne in
 /-- **The level points of a concatenation below the junction are those of the second factor.**
 Let `w₁` record a broken trajectory from `p` to `q` and `w₂` one from `q` to `r`, on levels `c`
 dense between `f r` and `f p`, none of which is `f q`. On a level `a ≤ f q`, the point of the
 concatenation of `w₁` and `w₂` at `q` is the point of `w₂`. -/
-theorem brokenTrajectoryLevelPoint_concatLevelRecords_of_ge [T2Space M] (ha : a ≤ f q) :
+theorem brokenTrajectoryLevelPoint_concatLevelRecords_of_ge (ha : a ≤ f q) :
     φ.brokenTrajectoryLevelPoint f p r ((c ⁻¹' Ioo (f r) (f p)).domRestrict c)
         (TauCeti.concatLevelRecords c hq w₁ w₂) a =
       φ.brokenTrajectoryLevelPoint f q r ((c ⁻¹' Ioo (f r) (f q)).domRestrict c) w₂ a := by
@@ -512,12 +520,10 @@ variable {p q r : M} (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
   (w : φ.brokenTrajectorySpace f c p q × φ.brokenTrajectorySpace f c q r) {a : ℝ}
 include hdense
 
-omit hxne in
 /-- **The level points of a concatenation of broken trajectories above the junction** are those
 of the first factor, on levels dense between the ends none of which is the level of the
 junction. -/
-theorem brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_le [T2Space M]
-    (ha : f q ≤ a) :
+theorem brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_le (ha : f q ≤ a) :
     φ.brokenTrajectoryLevelPoint f p r ((c ⁻¹' Ioo (f r) (f p)).domRestrict c)
         (brokenTrajectorySpaceConcat hf hanti hrest hq w) a =
       φ.brokenTrajectoryLevelPoint f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w.1 a := by
@@ -525,12 +531,10 @@ theorem brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_le [T2Space M]
   exact brokenTrajectoryLevelPoint_concatLevelRecords_of_le hf hstrict hq hdense
     (mem_brokenTrajectorySpace.1 w.1.property).2 (mem_brokenTrajectorySpace.1 w.2.property).2 ha
 
-omit hxne in
 /-- **The level points of a concatenation of broken trajectories below the junction** are those
 of the second factor, on levels dense between the ends none of which is the level of the
 junction. -/
-theorem brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_ge [T2Space M]
-    (ha : a ≤ f q) :
+theorem brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_ge (ha : a ≤ f q) :
     φ.brokenTrajectoryLevelPoint f p r ((c ⁻¹' Ioo (f r) (f p)).domRestrict c)
         (brokenTrajectorySpaceConcat hf hanti hrest hq w) a =
       φ.brokenTrajectoryLevelPoint f q r ((c ⁻¹' Ioo (f r) (f q)).domRestrict c) w.2 a := by
@@ -539,6 +543,8 @@ theorem brokenTrajectoryLevelPoint_brokenTrajectorySpaceConcat_of_ge [T2Space M]
     (mem_brokenTrajectorySpace.1 w.1.property).2 (mem_brokenTrajectorySpace.1 w.2.property).2 ha
 
 end ConcatSpace
+
+end LevelPoint
 
 end Flow
 
