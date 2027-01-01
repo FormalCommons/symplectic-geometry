@@ -477,8 +477,9 @@ theorem movedDomainMap_centeredPoint_breakNode
     (hw : ‖w‖ ≤ r (x.domain.breakNode j)) :
     movedDomainMap hF hy r (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w) =
       (x.breakChart hF j).neckMap (g.breakNeckLength j) (g.breakNeckCoord j b w) := by
-  exact (movedDomainMap_centeredPoint hF hy hr (g.glueParam_deformDomain_breakNode_ne_zero hj)
-    hw).trans (g.movedNeckMap_breakNode hF j b w)
+  exact (movedDomainMap_centeredPoint hF hy hr
+    (g.glueParam_deformDomain_breakNode_ne_zero_iff.2 hj) hw).trans
+    (g.movedNeckMap_breakNode hF j b w)
 
 /-- **The map on the neck disc of a bubble node.** If the radii `r` fit the necks of the moved
 domain and the node parameter of the bubble node `f` is nonzero, then at the point of the centred
@@ -591,7 +592,7 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_breakNode
     ContMDiffAt 𝓘(ℝ, ℂ) I n (movedDomainMap hF hy r)
       (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w) := by
   have ha : 0 < g.breakParam j := (g.breakParam_nonneg j).lt_of_ne' hj
-  have he := g.glueParam_deformDomain_breakNode_ne_zero hj
+  have he := g.glueParam_deformDomain_breakNode_ne_zero_iff.2 hj
   have hwa := StableCurve.TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks hp he
   have hpow : 0 < g.breakParam j ^ (2 * π) := Real.rpow_pos_of_pos ha _
   rw [glueParam_deformDomain, TrajectoryDomain.glueParam_breakNode, Complex.norm_real,
@@ -742,8 +743,9 @@ theorem movedDomainMap_eq_of_glueIncl_eq_breakNode
     (hqs : (flagPoint g.deformDomain.data (x.domain.breakNode j, !b)).1 = q.1)
     (hpq : TrajectoryDomain.glueIncl h ha p = TrajectoryDomain.glueIncl h ha q) :
     movedDomainMap hF hy r p = movedDomainMap hF hy r q := by
-  refine movedDomainMap_eq_of_glueIncl_eq hF hy hr (g.glueParam_deformDomain_breakNode_ne_zero hj)
-    (fun w w' hww _ _ ↦ ?_) hp hq hps hqs hpq
+  refine movedDomainMap_eq_of_glueIncl_eq hF hy hr
+    (g.glueParam_deformDomain_breakNode_ne_zero_iff.2 hj) (fun w w' hww _ _ ↦ ?_)
+    hp hq hps hqs hpq
   rw [glueParam_deformDomain, TrajectoryDomain.glueParam_breakNode] at hww
   exact g.movedNeckMap_breakNode_eq_of_mul_eq hF ((g.breakParam_nonneg j).lt_of_ne' hj) hww b
 
@@ -817,10 +819,7 @@ theorem movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks
       rw [← htg, SerreGraph.tgt_def, serreGraph_rev, serreGraph_src]
     by_cases hb : f ∈ range x.domain.breakNode
     · obtain ⟨j, rfl⟩ := hb
-      have hj : g.breakParam j ≠ 0 := by
-        rw [glueParam_deformDomain] at ht
-        exact (TrajectoryDomain.glueParam_breakNode_eq_zero_iff (t := g.nodeParam)
-          (ha := g.breakParam_nonneg j)).not.1 ht
+      have hj : g.breakParam j ≠ 0 := g.glueParam_deformDomain_breakNode_ne_zero_iff.1 ht
       exact movedDomainMap_eq_of_glueIncl_eq_breakNode hF hy hr hj hp hq hps hqs hpq
     · have hf : g.nodeParam (⟨f, hb⟩ : {f : x.domain.Flag // f ∉ range x.domain.breakNode}).val
           ≠ 0 := by
