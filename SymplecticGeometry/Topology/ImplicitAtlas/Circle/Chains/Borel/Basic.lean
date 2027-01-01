@@ -853,29 +853,26 @@ action of `Circle` on $X \times ES^1$ given by its action on `X`: the homeomorph
 def baseSpaceOfSpaceHomeomorph :
     baseSpace (ofSpace (TopCat.of X)) ≃ₜ
       MulAction.orbitRel.Quotient Circle (X × ULift.{u} circleUniversalSpace) :=
-  Homeomorph.Quotient.congr (totalSpaceOfSpaceHomeomorph X) fun a b ↦ by
-    rw [MulAction.orbitRel_apply, MulAction.orbitRel_apply, MulAction.mem_orbit_iff,
-      MulAction.mem_orbit_iff]
-    refine exists_congr fun g ↦ ?_
-    rw [← (totalSpaceOfSpaceHomeomorph X).injective.eq_iff, totalSpaceOfSpaceHomeomorph_smul]
+  Homeomorph.orbitRelQuotientCongr (totalSpaceOfSpaceHomeomorph X)
+    (totalSpaceOfSpaceHomeomorph_smul X)
 
 /-- `baseSpaceOfSpaceHomeomorph` sends the orbit of `x` to the orbit of its image under
 `totalSpaceOfSpaceHomeomorph`. -/
+@[simp]
 lemma baseSpaceOfSpaceHomeomorph_quotientMap (x : totalSpace (ofSpace (TopCat.of X))) :
     baseSpaceOfSpaceHomeomorph X (quotientMap _ x) =
       Quotient.mk _ (totalSpaceOfSpaceHomeomorph X x) := by
   rw [quotientMap_apply]
-  -- `Homeomorph.Quotient.congr` has no lemma for its values: it is `Quot.congr` of the
-  -- underlying equivalence by definition.
-  rfl
+  exact Homeomorph.orbitRelQuotientCongr_mk _ _ x
 
-/-- The inverse of `baseSpaceOfSpaceHomeomorph` sends the orbit of `(x, u)` in
-$X \times ES^1$ to the orbit of the corresponding point of $E(X)$. -/
+/-- The inverse of `baseSpaceOfSpaceHomeomorph` sends the orbit of a point of $X \times ES^1$ to
+the orbit of its image under the inverse of `totalSpaceOfSpaceHomeomorph`. -/
+@[simp]
 lemma baseSpaceOfSpaceHomeomorph_symm_mk (x : X × ULift.{u} circleUniversalSpace) :
     (baseSpaceOfSpaceHomeomorph X).symm (Quotient.mk _ x) =
-      quotientMap _ ((ofSpaceHomeomorph (TopCat.of X)).symm x.1, x.2) := by
-  rw [← totalSpaceOfSpaceHomeomorph_symm_apply, Homeomorph.symm_apply_eq,
-    baseSpaceOfSpaceHomeomorph_quotientMap, Homeomorph.apply_symm_apply]
+      quotientMap _ ((totalSpaceOfSpaceHomeomorph X).symm x) := by
+  rw [Homeomorph.symm_apply_eq, baseSpaceOfSpaceHomeomorph_quotientMap,
+    Homeomorph.apply_symm_apply]
 
 end circleBorel
 

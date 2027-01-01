@@ -156,19 +156,16 @@ theorem pairSectionBorel_f_chainsLof {n : ℕ}
     -- `pairSectionOrbitFamilyHom` at `p`, by `MFSet.CellMapFamily.postcomp_val` and
     -- `MFSet.Family.Generator.pushforward_val`; `rw` cannot use these, since `p` is typed as a
     -- point of the cell of the index of the right side, not of that of `g`.
-    refine (congrArg (prodFstBase X E) ((congrArg (fun f => f p) (simplicialOrbitFamilyHom_app hE
-      (X × ULift.{0} circleUniversalSpace) g.idx ((pairSection X e).app g.idx g.val))).trans
-        (EquivariantCellMap.orbitMap_apply (Y := simplicial hE) _ p))).trans ?_
-    rw [pairSection_app, EquivariantCellMap.pair_map_apply]
-    refine (prodFstBase_mk X E _).trans ?_
-    refine (baseSpaceOfSpaceHomeomorph_symm_mk X _).symm.trans ?_
-    have h := (MFSet.CellMapFamily.pushforward_val_apply
+    refine (congrArg (prodFstBase X E) (congrArg (fun f => f p) (simplicialOrbitFamilyHom_app hE
+      (X × ULift.{0} circleUniversalSpace) g.idx ((pairSection X e).app g.idx g.val)))).trans ?_
+    refine (prodFstBase_apply X E _).trans (congrArg (baseSpaceOfSpaceHomeomorph X).symm ?_)
+    refine Eq.trans ?_ ((MFSet.CellMapFamily.pushforward_val_apply
       (MFSet.singularToSimplicial (orbitRel.Quotient Circle E))
       (g.map (pairSectionOrbitFamilyHom X e)) p).trans
-        ((congrArg ((pairSectionOrbitFamilyHom X e).app g.idx g.val)
-          (MFSet.inv_singularToSimplicial_iso_apply g.idx p)).trans
-          (pairSectionOrbitFamilyHom_app_apply X e g.idx g.val p))
-    exact congrArg (baseSpaceOfSpaceHomeomorph X).symm h.symm
+        (congrArg ((pairSectionOrbitFamilyHom X e).app g.idx g.val)
+          (MFSet.inv_singularToSimplicial_iso_apply g.idx p))).symm
+    rw [pairSectionOrbitFamilyHom_app, pairSection_app]
+    exact (ContinuousMap.comp_apply _ _ p).symm
   rw [← hg, pairSectionBorel_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     MFSet.Family.chainsMap_f_chainsLof_apply,

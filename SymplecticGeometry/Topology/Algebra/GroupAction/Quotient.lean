@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Algebra.GroupAction.Quotient
+import TauCeti.Topology.Homeomorph.Quotient
 
 /-!
 # Continuous maps of orbit spaces
@@ -17,6 +18,10 @@ An equivariant map `φ : X →ₑ[σ] Y` descends to a map of orbit spaces, Tau 
 `Subgroup.orbitRelQuotientContinuousMap` bundles the projection of orbit spaces for a subgroup,
 and shows that it sends the identity to the identity and composites to composites. The additive
 forms are `AddActionHom.orbitRelQuotientContinuousMap` and its lemmas.
+
+An equivariant homeomorphism `e : X ≃ₜ Y` likewise descends to a homeomorphism of orbit spaces,
+`Homeomorph.orbitRelQuotientCongr`, the topological counterpart of Tau Ceti's
+`TauCeti.MulAction.orbitRelQuotientCongr` for the identity of the group.
 -/
 
 public section
@@ -93,5 +98,34 @@ theorem orbitRelQuotientContinuousMap_comp {τ : H → K} {χ : G → K} [CompTr
       orbitRelQuotientContinuousMap_apply, orbitRelQuotientContinuousMap_apply, Function.comp_apply]
 
 end MulActionHom
+
+namespace Homeomorph
+
+variable {G X Y : Type*} [Group G] [MulAction G X] [MulAction G Y]
+  [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- The homeomorphism of orbit spaces `X/G ≃ₜ Y/G`, `[x] ↦ [e x]`, induced by a homeomorphism
+`e : X ≃ₜ Y` that commutes with the actions of `G`. -/
+def orbitRelQuotientCongr (e : X ≃ₜ Y) (he : ∀ (g : G) (x : X), e (g • x) = g • e x) :
+    MulAction.orbitRel.Quotient G X ≃ₜ MulAction.orbitRel.Quotient G Y :=
+  Homeomorph.Quotient.congr e fun _ _ ↦ exists_congr fun _ ↦ by
+    beta_reduce
+    rw [← he, e.injective.eq_iff]
+
+/-- The homeomorphism of orbit spaces induced by `e` sends the orbit of `x` to the orbit of
+`e x`. -/
+@[simp]
+theorem orbitRelQuotientCongr_mk (e : X ≃ₜ Y) (he : ∀ (g : G) (x : X), e (g • x) = g • e x)
+    (x : X) : orbitRelQuotientCongr e he (Quotient.mk _ x) = Quotient.mk _ (e x) :=
+  Homeomorph.Quotient.congr_mk _ _ x
+
+/-- The inverse of the homeomorphism of orbit spaces induced by `e` sends the orbit of `y` to
+the orbit of `e.symm y`. -/
+@[simp]
+theorem orbitRelQuotientCongr_symm_mk (e : X ≃ₜ Y) (he : ∀ (g : G) (x : X), e (g • x) = g • e x)
+    (y : Y) : (orbitRelQuotientCongr e he).symm (Quotient.mk _ y) = Quotient.mk _ (e.symm y) := by
+  rw [symm_apply_eq, orbitRelQuotientCongr_mk, apply_symm_apply]
+
+end Homeomorph
 
 end
