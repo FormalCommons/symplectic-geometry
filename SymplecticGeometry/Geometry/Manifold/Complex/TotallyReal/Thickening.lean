@@ -139,7 +139,7 @@ private theorem exists_partialDiffeomorph_modelDisc_comp
   have hinj (a : EuclideanSpace ℝ (Fin k)) :
       Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ e) a) :=
     injective_mfderiv_comp (hι.isImmersion.mfderiv_injective (by simp) (e a))
-      (by rw [e.mfderiv_eq]; exact e.injective)
+      e.isDiffImmersionAt.mfderiv_injective
   have hR (a : EuclideanSpace ℝ (Fin k)) : IsTotallyReal (J.toEndomorphism ((ι ∘ e) a)).toLinearMap
       (LinearMap.range (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ι ∘ e) a).toLinearMap) :=
     (hιJ (e a)).range_mfderiv_comp ((hιs (e a)).mdifferentiableAt (by simp)) e.mdifferentiableAt
