@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Chart.Deriv
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 import TauCeti.Analysis.Sobolev.W1p.ChangeOfVariables
 import TauCeti.MeasureTheory.Function.Jacobian
-import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
 
 /-!
 # Chart readings of `W^{1,p}` sections along a `C¹` map
@@ -39,11 +38,11 @@ The weak derivative comes from Tau Ceti's chain rule for a `C¹` change of varia
 `TauCeti.HasWeakFDerivOn.comp_contDiffOn_diffeo`, applied to the weak derivative of the chart data
 (`TauCeti.SectionChartData.hasWeakFDerivOn_chartValueL`), which agree almost everywhere with the
 chart reading of the continuous representative
-(`TauCeti.SobolevSection.chartValueL_ae_eq_coord_toSection`). The `Lᵖ` bound bounds `Dφ` above and
-its Jacobian below on `K`, by compactness, so that precomposition with `φ` is bounded on `Lᵖ`
-(`MeasureTheory.map_restrict_le_smul_restrict_of_differentiableOn`,
-`MeasureTheory.eLpNorm_comp_le_of_map_le_smul`), as in the proof of Tau Ceti's
-`TauCeti.W1p.norm_compL_le`. The bound on the values is Tau Ceti's
+(`TauCeti.SobolevSection.chartValueL_ae_eq_coord_toSection`). The `Lᵖ` bound takes an upper bound
+on `Dφ` and a lower bound on its Jacobian over `K` from Tau Ceti's
+`MeasureTheory.exists_det_bounds_of_isCompact`, and then bounds the `Lᵖ` norm of
+`x ↦ D(φ x) ∘ Dφ(x)` over `U` by Tau Ceti's `MeasureTheory.eLpNorm_comp_fderiv_restrict_le`. The
+bound on the values is Tau Ceti's
 `TauCeti.SobolevSection.exists_norm_coord_toSection_le` on the compact image of the ball.
 
 ## Main definitions
@@ -129,66 +128,44 @@ theorem exists_eLpNorm_chartDerivL_comp_le (i : Fin A.n) {K : Set E} (hK : IsCom
     ∃ C : ℝ≥0, ∀ w : SobolevSection A μ p 1,
       eLpNorm (fun x ↦ (A.sectionChartData.chartDerivL μ p i w (φ x)).comp (fderiv ℝ φ x)) p
         (μ.restrict U) ≤ C * ‖w‖ₑ := by
-  have hcont : ContinuousOn (fderiv ℝ φ) K :=
-    (hφ.continuousOn_fderiv_of_isOpen hW le_rfl).mono hKW
-  -- `Dφ` is bounded above and its Jacobian is bounded below on `K`.
-  obtain ⟨L, hL⟩ := hK.exists_bound_of_continuousOn hcont
-  obtain ⟨c, hc, hdetc⟩ := hK.exists_forall_le'
-    (ContinuousLinearMap.continuous_det.comp_continuousOn hcont).abs
-    fun x hx ↦ abs_pos.2 (hdet x hx)
-  have hdiff : DifferentiableOn ℝ φ U := (hφ.differentiableOn one_ne_zero).mono (hUK.trans hKW)
-  have hmap := map_restrict_le_smul_restrict_of_differentiableOn μ U.isOpen hdiff hinj hmaps hc
-    fun x hx ↦ hdetc x (hUK hx)
-  rw [← A.sectionChartData_image] at hmap
+  obtain ⟨c, L, hc, hdetc, hL⟩ := exists_det_bounds_of_isCompact hW hφ hK hKW hdet
+  have hsub : φ '' U ⊆ A.sectionChartData.image i := by
+    rw [A.sectionChartData_image]
+    exact hmaps.image_subset
   set κ : ℝ≥0∞ := (ENNReal.ofReal c)⁻¹ ^ (1 / p).toReal
   have hκ : κ ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg
     (ENNReal.inv_ne_top.2 (ENNReal.ofReal_pos.2 hc).ne')
   refine ⟨L.toNNReal * κ.toNNReal * ‖A.sectionChartData.chartDerivL μ p i‖₊, fun w ↦ ?_⟩
   set D := A.sectionChartData.chartDerivL μ p i w
-  have hφm : AEMeasurable φ (μ.restrict U) :=
-    hdiff.continuousOn.aemeasurable U.isOpen.measurableSet
-  have hmeas : AEStronglyMeasurable (fun x ↦ (D (φ x)).comp (fderiv ℝ φ x)) (μ.restrict U) :=
-    (ContinuousLinearMap.compL ℝ E E F).aestronglyMeasurable_comp₂
-      ((Lp.aestronglyMeasurable D).comp_aemeasurable_of_map_absolutelyContinuous hφm
-        (Measure.absolutelyContinuous_of_le_smul hmap))
-      ((hcont.mono hUK).aestronglyMeasurable U.isOpen.measurableSet)
-  have hpt : ∀ᵐ x ∂μ.restrict U,
-      ‖(D (φ x)).comp (fderiv ℝ φ x)‖₊ ≤ L.toNNReal * ‖(D ∘ φ) x‖₊ := by
-    filter_upwards [ae_restrict_mem U.isOpen.measurableSet] with x hx
-    rw [← NNReal.coe_le_coe]
-    push_cast
-    calc ‖(D (φ x)).comp (fderiv ℝ φ x)‖ ≤ ‖D (φ x)‖ * ‖fderiv ℝ φ x‖ :=
-          ContinuousLinearMap.opNorm_comp_le _ _
-      _ ≤ ‖D (φ x)‖ * max L 0 :=
-          mul_le_mul_of_nonneg_left ((hL x (hUK hx)).trans (le_max_left _ _)) (norm_nonneg _)
-      _ = max L 0 * ‖(D ∘ φ) x‖ := mul_comm _ _
   calc eLpNorm (fun x ↦ (D (φ x)).comp (fderiv ℝ φ x)) p (μ.restrict U)
-      ≤ L.toNNReal • eLpNorm (D ∘ φ) p (μ.restrict U) :=
-        eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hmeas hpt p
-    _ ≤ L.toNNReal * (κ * eLpNorm D p (μ.restrict (A.sectionChartData.image i))) := by
-        rw [ENNReal.smul_def, smul_eq_mul]
+      ≤ ENNReal.ofReal L * (κ * eLpNorm D p (μ.restrict (φ '' U))) :=
+        eLpNorm_comp_fderiv_restrict_le hW (hφ.differentiableOn one_ne_zero) hinj
+          (hUK.trans hKW) U.isOpen.measurableSet hc (fun x hx ↦ hdetc x (hUK hx))
+          (fun x hx ↦ hL x (hUK hx)) ((Lp.aestronglyMeasurable D).mono_measure
+            (Measure.restrict_mono hsub le_rfl))
+    _ ≤ ENNReal.ofReal L * (κ * eLpNorm D p (μ.restrict (A.sectionChartData.image i))) := by
         gcongr
-        exact eLpNorm_comp_le_of_map_le_smul hφm hmap p
-    _ = L.toNNReal * (κ * ‖D‖ₑ) := by rw [Lp.eNorm_def]
-    _ ≤ L.toNNReal * (κ * (‖A.sectionChartData.chartDerivL μ p i‖ₑ * ‖w‖ₑ)) := by
+    _ = ENNReal.ofReal L * (κ * ‖D‖ₑ) := by rw [Lp.eNorm_def]
+    _ ≤ ENNReal.ofReal L * (κ * (‖A.sectionChartData.chartDerivL μ p i‖ₑ * ‖w‖ₑ)) := by
         gcongr
         exact (A.sectionChartData.chartDerivL μ p i).le_opENorm _
     _ = (L.toNNReal * κ.toNNReal * ‖A.sectionChartData.chartDerivL μ p i‖₊ : ℝ≥0) * ‖w‖ₑ := by
-        rw [ENNReal.coe_mul, ENNReal.coe_mul, ENNReal.coe_toNNReal hκ, eNorm_eq_nnNorm]
+        rw [ENNReal.coe_mul, ENNReal.coe_mul, ENNReal.coe_toNNReal hκ, eNorm_eq_nnNorm,
+          ENNReal.ofReal]
         ring
 
 /-- **Chart readings of `W^{1,p}` sections on a closed ball.** Let `n < p`, where `n` is the
-dimension of `E`. Let `φ` be `C¹` with invertible derivative and injective on an open set
-containing the closed ball `closedBall x₀ ρ`, and map that ball into the image of chart `i`. There
-is a constant `C` such that for every `w ∈ W^{1,p}(V)` the reading
-`v = fun x ↦ A.coord i (toSection w) (φ x)` of its continuous representative is continuous on the
-closed ball, has on the open ball the weak derivative `x ↦ D(φ x) ∘ Dφ(x)`, where `D` is the weak
-derivative of the chart data of `w` in chart `i`, which lies in `Lᵖ` there with norm at most
-`C ‖w‖`, and satisfies `‖v x‖ ≤ C ‖w‖` on the closed ball. -/
+dimension of `E`. Let `φ` be `C¹` on an open set containing the closed ball `closedBall x₀ ρ`, with
+invertible derivative on the closed ball, injective on the open ball `ball x₀ ρ`, and mapping the
+closed ball into the image of chart `i`. There is a constant `C` such that for every
+`w ∈ W^{1,p}(V)` the reading `v = fun x ↦ A.coord i (toSection w) (φ x)` of its continuous
+representative is continuous on the closed ball, has on the open ball the weak derivative
+`x ↦ D(φ x) ∘ Dφ(x)`, where `D` is the weak derivative of the chart data of `w` in chart `i`, which
+lies in `Lᵖ` there with norm at most `C ‖w‖`, and satisfies `‖v x‖ ≤ C ‖w‖` on the closed ball. -/
 theorem exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball [IsManifold 𝓘(ℝ, E) 1 M]
     (hp : (finrank ℝ E : ℝ≥0∞) < p) (i : Fin A.n) {x₀ : E} {ρ : ℝ} {W : Set E} (hW : IsOpen W)
     (hBW : closedBall x₀ ρ ⊆ W) {φ : E → E} (hφ : ContDiffOn ℝ 1 φ W)
-    (hdet : ∀ x ∈ W, (fderiv ℝ φ x).det ≠ 0) (hinj : InjOn φ W)
+    (hdet : ∀ x ∈ closedBall x₀ ρ, (fderiv ℝ φ x).det ≠ 0) (hinj : InjOn φ (ball x₀ ρ))
     (hmaps : MapsTo φ (closedBall x₀ ρ) (A.image i)) :
     ∃ C : ℝ≥0, ∀ w : SobolevSection A μ p 1,
       ContinuousOn (fun x ↦ A.coord i (toSection w) (φ x)) (closedBall x₀ ρ) ∧
@@ -204,14 +181,13 @@ theorem exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball [IsManifold 𝓘
   have hBB : (B : Set E) ⊆ closedBall x₀ ρ := ball_subset_closedBall
   have hφB : ContinuousOn φ (closedBall x₀ ρ) := hφ.continuousOn.mono hBW
   obtain ⟨C₁, hC₁⟩ := exists_eLpNorm_chartDerivL_comp_le (μ := μ) (p := p) i
-    (isCompact_closedBall x₀ ρ) hBB hW hBW hφ (fun x hx ↦ hdet x (hBW hx))
-    (hinj.mono (hBB.trans hBW)) (hmaps.mono_left hBB)
+    (isCompact_closedBall x₀ ρ) hBB hW hBW hφ hdet hinj (hmaps.mono_left hBB)
   obtain ⟨C₂, hC₂⟩ := exists_norm_coord_toSection_le h i
     ((isCompact_closedBall x₀ ρ).image_of_continuousOn hφB) hmaps.image_subset
   refine ⟨max C₁ C₂, fun w ↦ ⟨?_, ?_, ?_, ?_, fun x hx ↦ ?_⟩⟩
   · exact (A.continuousOn_coord (continuous_toSection h w) i).comp hφB hmaps
   · exact hasWeakFDerivOn_coord_toSection_comp h w i (hφ.mono (hBB.trans hBW))
-      (fun x hx ↦ hdet x (hBW (hBB hx))) (hmaps.mono_left hBB)
+      (fun x hx ↦ hdet x (hBB hx)) (hmaps.mono_left hBB)
   · exact (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le Fact.out)).2
       ((hC₁ w).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top eNorm_lt_top))
   · exact (hC₁ w).trans (by gcongr; exact le_max_left _ _)
