@@ -216,16 +216,13 @@ theorem regZeroSetOverlapSliceRelativeConeKAction_app_comp {I J : Finset A} (h :
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  rw [regZeroSetOverlapSliceRelativeConeKAction_def,
-    EquivariantStructure.kPushforwardActionConj_def]
-  -- `erw`: the composite is taken in the K-presheaves on `W`, a synonym of the functor category
-  erw [NatTrans.comp_app, NatTrans.comp_app]
-  simp only [Category.assoc]
-  erw [𝒜.kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app k h hf g
-    K]
-  -- `erw`: the component at `K` of the pushforward of the K-sheaf isomorphism is its component at
+  rw [regZeroSetOverlapSliceRelativeConeKAction_def]
+  -- `exact`: the component at `K` of the pushforward of the K-sheaf isomorphism is its component at
   -- `φ⁻¹(K)`
-  erw [Iso.inv_hom_id_app_assoc]
+  exact EquivariantStructure.kPushforwardActionConj_app_comp_of_kPushforwardAction_app_comp _ _ _
+    _ _ g (op K)
+    (𝒜.kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app
+      k h hf g K)
 
 /-- **The sections over compact sets of `V_I ∩ V_J` of the virtual orientation sheaf as
 `Γ_J`-invariants of the twisted `H⁰` of the relative cone**, for `I ⊆ J` with
@@ -335,14 +332,12 @@ theorem coe_regZeroSetOverlapSliceRelativeConeInvariantKIso_hom_app_kGerm_apply
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  rw [regZeroSetOverlapSliceRelativeConeInvariantKIso_def, Iso.trans_hom]
-  refine (congrArg Subtype.val (NatTrans.comp_app_apply (C := (Compacts _)ᵒᵖ)
-    (D := ModuleCat.{w} k) _ _ (op K) _)).trans ?_
-  -- `erw`: the K-presheaf maps are applied to germs of sheaves on `W` and on `L`, the same only
-  -- after unfolding `sheafToPresheaf`
-  erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
-  exact EquivariantStructure.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply
-    _ _ _ _ _ K U hU _
+  rw [regZeroSetOverlapSliceRelativeConeInvariantKIso_def]
+  -- `exact`: the component at `K` of the pushforward of the K-sheaf isomorphism is its component at
+  -- `φ⁻¹(K)`
+  open EquivariantStructure in
+  exact coe_mapIso_trans_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply
+    _ _ _ _ _ _ K U hU s
 
 end TauCeti.ImplicitAtlasWithBoundary
 
