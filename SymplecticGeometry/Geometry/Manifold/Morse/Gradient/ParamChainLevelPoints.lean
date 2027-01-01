@@ -636,7 +636,7 @@ theorem IsGluingTower.chainLevelPoints_eq_brokenRecordThrough
       (Or.inr ⟨i, 0, Flow.map_zero_apply _ _⟩))
   have hcrit := mem_criticalPoints_of_chain g hf hz
   have hrec := eq_brokenRecordThrough_negGradientFlow_of_brokenTrajectoryLevelPoint_mem (x := c)
-    g hf hcc (fun i j ↦ (hb.lv_ne i _ (hcrit j)).symm) hb.dense hb.mem_brokenTrajectorySpace
+    g hf hcc hb.dense (fun i j ↦ (hb.lv_ne i _ (hcrit j)).symm) hb.mem_brokenTrajectorySpace
     (b := fun i ↦ f (z i)) fun i ↦ by rw [hL i]; exact hz i
   simpa only [hL] using hrec
 

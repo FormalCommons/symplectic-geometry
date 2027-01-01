@@ -192,7 +192,7 @@ theorem eventually_negGradientBrokenTrajectoryBreaks_eq :
           {j | (negGradientFlow g hf).brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
             ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c) w
               (f (x j.succ.castSucc)) = x j.succ.castSucc} := by
-  have hW := brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace g hf hxc hxne hc hz
+  have hW := brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace g hf hxc hxne hz hc
   have hB := negGradientBrokenTrajectoryBreaks_brokenRecordThrough g hf hxc hxne hz hdense hc
   filter_upwards [eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp g hf hisol hdense
     hW] with w himp

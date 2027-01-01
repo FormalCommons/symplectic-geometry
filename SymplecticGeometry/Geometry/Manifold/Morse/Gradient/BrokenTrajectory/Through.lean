@@ -103,38 +103,32 @@ section Through
 variable (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {ι : Type*} {c : ι → ℝ} {k : ℕ}
   {x : Fin (k + 2) → M} {z : Fin (k + 1) → M}
   (hxc : ∀ j, x j ∈ criticalPoints 𝓘(ℝ, E) f) (hxne : ∀ s : Fin (k + 1), x s.castSucc ≠ x s.succ)
+  (hz : ∀ s, z s ∈ (negGradientFlow g hf).unstableSet (x s.castSucc) ∩
+    (negGradientFlow g hf).stableSet (x s.succ))
+  (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
   (hc : ∀ i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0)), ∀ j, c i ≠ f (x j))
 
-include hxne hc
-
-include hxc in
+include hxc hxne hz hc in
 /-- **The record through a chain of critical points is a broken trajectory of the negative
 gradient flow.** Let `x 0, …, x (k + 1)` be critical points of `f`, consecutive ones distinct, and
 `z s ∈ Wᵘ(x s) ∩ Wˢ(x (s + 1))` for each `s`. If no level of `c` between the ends is a value
 `f (x j)`, the record through the points `z s` lies in the space of broken trajectories of the
 negative gradient flow from `x 0` to `x (k + 1)` on the levels of `c`. -/
-theorem brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace
-    (hz : ∀ s, z s ∈ (negGradientFlow g hf).unstableSet (x s.castSucc) ∩
-      (negGradientFlow g hf).stableSet (x s.succ)) :
+theorem brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace :
     Flow.brokenRecordThrough (negGradientFlow g hf) f c x z ∈
       (negGradientFlow g hf).brokenTrajectorySpace f c (x 0) (x (Fin.last (k + 1))) :=
   Flow.brokenRecordThrough_mem_brokenTrajectorySpace hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf) hxne (fun j ↦ negGradientFlow_eq_self g hf (hxc j))
     hz hc
 
-variable (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
-include hdense
-
-include hxc in
+include hxc hxne hz hdense hc in
 /-- **The point of the record through a chain of critical points on the level of one of its
 points.** Under the hypotheses of
 `SymplecticGeometry.brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace`, for levels `c`
 dense between the ends: if `f (z s) = a`, the point on the level `a` of the record through the
 points `z` is `z s`. -/
 theorem brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_eq
-    (hz : ∀ s, z s ∈ (negGradientFlow g hf).unstableSet (x s.castSucc) ∩
-      (negGradientFlow g hf).stableSet (x s.succ))
-    {s : Fin (k + 1)} {a : ℝ} (ha : f (z s) = a) :
+    (s : Fin (k + 1)) {a : ℝ} (ha : f (z s) = a) :
     (negGradientFlow g hf).brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
       ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c)
       (Flow.brokenRecordThrough (negGradientFlow g hf) f c x z) a = z s := by
@@ -143,6 +137,7 @@ theorem brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_
     (fun _ ↦ strictAnti_negGradientFlow g hf) hxne hdense
     (fun j ↦ negGradientFlow_eq_self g hf (hxc j)) hz hc s
 
+include hxne hdense hc in
 /-- **A broken trajectory of the negative gradient flow through points of the strata is the record
 through them.** Let `x 0, …, x (k + 1)` be points of `M`, consecutive ones distinct, and `c`
 levels dense between `f (x (k + 1))` and `f (x 0)`, none of which is a value `f (x j)`. Let `w` be

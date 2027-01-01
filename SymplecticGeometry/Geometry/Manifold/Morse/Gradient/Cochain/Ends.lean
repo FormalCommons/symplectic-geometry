@@ -726,16 +726,16 @@ theorem IsMorseSmaleGradient.bijOn_brokenTrajectoryLevelPoint_of_breaks_eq_singl
       intro i j
       fin_cases j
       exacts [i.property.2.ne, (hc i r hr).symm, i.property.1.ne']
-    have hmem := brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace g hf hchc hchne hch
-      hz
+    have hmem := brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace g hf hchc hchne hz
+      hch
     refine ⟨⟨_, hmem⟩, ?_, Prod.ext ?_ ?_⟩
     · have hbr := negGradientBrokenTrajectoryBreaks_brokenRecordThrough g hf hchc hchne hz hdense
         hch
       exact hbr.trans (range_unique.trans rfl)
     · exact brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_eq g hf hchc
-        hchne hch hdense hz (s := 0) hu.2
+        hchne hz hdense hch 0 hu.2
     · exact brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_eq g hf hchc
-        hchne hch hdense hz (s := 1) hv.2
+        hchne hz hdense hch 1 hv.2
 
 /-- **The broken points of a one-dimensional space of broken trajectories are the pairs of rigid
 trajectories.** Under the hypotheses of

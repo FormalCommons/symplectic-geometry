@@ -250,8 +250,8 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
   set R : M → (lv ⁻¹' Ioo (f y) (f x) → M) := fun p ↦
     Flow.brokenRecordThrough Φ f lv ch fun _ ↦ p
   have hRmem : ∀ p ∈ U, R p ∈ L := fun p hp ↦
-    brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace g hf hxc hxne hcch
-      fun s ↦ by rw [hseg]; exact hp
+    brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace g hf hxc hxne
+      (fun s ↦ by rw [hseg]; exact hp) hcch
   have hRcont : ContinuousOn R U := by
     have h := Flow.continuousOn_brokenRecordThrough (c := lv) (hf.continuous (n := 2)) hstrict
       hxne
@@ -259,12 +259,12 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
       fun p hp s _ ↦ by fin_cases s; exact hp
   have hPR : ∀ p ∈ S₀, Φ.brokenTrajectoryLevelPoint f x y
       ((lv ⁻¹' Ioo (f y) (f x)).domRestrict lv) (R p) b₀ = p := fun p hp ↦
-    brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_eq g hf hxc hxne hcch
-      hdense (fun s ↦ by rw [hseg]; exact hp.1) (s := 0) hp.2
+    brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_eq g hf hxc hxne
+      (fun s ↦ by rw [hseg]; exact hp.1) hdense hcch 0 hp.2
   -- A broken trajectory whose point on `b₀` lies in `Wᵘ(x) ∩ Wˢ(y)` is the record through it.
   have hRP : ∀ γ' : L, P γ' ∈ U → (γ' : lv ⁻¹' Ioo (f y) (f x) → M) = R (P γ') :=
     fun γ' h ↦ eq_brokenRecordThrough_negGradientFlow_of_brokenTrajectoryLevelPoint_mem
-      (x := ch) g hf hxne hcch hdense γ'.property (b := fun _ ↦ b₀) fun s ↦ by rw [hseg]; exact h
+      (x := ch) g hf hxne hdense hcch γ'.property (b := fun _ ↦ b₀) fun s ↦ by rw [hseg]; exact h
   have hPcont : Continuous P :=
     (continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level g hf hisol hdense
       b₀).domRestrict
