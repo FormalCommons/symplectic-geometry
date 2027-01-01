@@ -714,18 +714,6 @@ private theorem linearEquiv_cast_symm_heq {ι : Type*} {M : ι → Type*} [∀ i
   subst hab
   simp
 
-/-- `Homeomorph.cast` sends `y` to an element `≍ y`. -/
-private theorem homeomorph_cast_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
-    {a b : ι} (hab : a = b) (y : M a) : Homeomorph.cast M hab y ≍ y := by
-  subst hab
-  simp
-
-/-- The inverse of `Homeomorph.cast` sends `y` to an element `≍ y`. -/
-private theorem homeomorph_cast_symm_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
-    {a b : ι} (hab : a = b) (y : M b) : (Homeomorph.cast M hab).symm y ≍ y := by
-  subst hab
-  simp
-
 /-- **A square of relabellings along equivalences.** Let `Φ : σ.transport φ ≅ τ.relabel i`, and
 let `f : A' ↪ A` and `f₂ : A₂' ↪ A₂` be embeddings of index sets that are equivalences `e` and
 `e₂`, with `i'.trans f₂ = f.trans i`. The isomorphism `(σ.relabel f).transport φ ≅
@@ -817,11 +805,11 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph,
         Iso.relabelSymm_toIso, relabelCongrIso_toIso]
       apply eq_of_heq
-      repeat (first | refine (homeomorph_cast_heq _ _ _).trans ?_ |
-        refine (homeomorph_cast_symm_heq _ _ _).trans ?_)
+      repeat (first | refine (Homeomorph.cast_apply_heq _ _ _).trans ?_ |
+        refine (Homeomorph.cast_symm_apply_heq _ _ _).trans ?_)
       refine congr_arg₂_heq (fun a ↦ Φ.toIso.thickeningHomeomorph a) (e.finset_map_map_symm α) ?_
       apply HEq.symm
-      repeat refine (homeomorph_cast_heq _ _ _).trans ?_
+      repeat refine (Homeomorph.cast_apply_heq _ _ _).trans ?_
       rfl
   · refine (Iso.ofEq_trans_orderIso _ _).trans ?_
     refine (Iso.trans_orderIso _ _).trans ?_
@@ -999,15 +987,15 @@ theorem Iso.relabelRelabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabe
         ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph,
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
       apply eq_of_heq
-      repeat (first | apply HEq.trans (homeomorph_cast_heq _ _ _) |
-        apply HEq.trans (homeomorph_cast_symm_heq _ _ _))
+      repeat (first | apply HEq.trans (Homeomorph.cast_apply_heq _ _ _) |
+        apply HEq.trans (Homeomorph.cast_symm_apply_heq _ _ _))
       apply HEq.symm
-      repeat (first | apply HEq.trans (homeomorph_cast_heq _ _ _) |
-        apply HEq.trans (homeomorph_cast_symm_heq _ _ _))
+      repeat (first | apply HEq.trans (Homeomorph.cast_apply_heq _ _ _) |
+        apply HEq.trans (Homeomorph.cast_symm_apply_heq _ _ _))
       refine congr_arg₂_heq (fun a ↦ Φ.toIso.thickeningHomeomorph a) ?_ ?_
       swap
-      repeat (first | apply HEq.trans (homeomorph_cast_heq _ _ _) |
-        apply HEq.trans (homeomorph_cast_symm_heq _ _ _))
+      repeat (first | apply HEq.trans (Homeomorph.cast_apply_heq _ _ _) |
+        apply HEq.trans (Homeomorph.cast_symm_apply_heq _ _ _))
       on_goal 1 => rfl
       simp only [Finset.map_map]
       congr 1
