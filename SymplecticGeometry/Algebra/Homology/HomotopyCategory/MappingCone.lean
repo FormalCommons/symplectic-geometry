@@ -90,7 +90,8 @@ first map of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`
 `mappingConeFunctor τ` rather than the objects of the short complex, so that its commutation
 with the map of mapping cone functors is a simp lemma
 (`CategoryTheory.NatTrans.mappingConeInr_comp_mappingConeFunctorMap`). It also commutes with the
-second maps of the two short complexes, the projections onto the shifted sources
+second maps of the two short complexes, the negative first projections onto the shifted sources
+(Mathlib's `mor₃`)
 (`CategoryTheory.NatTrans.mappingConeFunctorMap_comp_mappingConeInrShortComplex_g`), by
 Mathlib's `CochainComplex.mappingCone.triangleMap` at each object. Tau Ceti's comparison
 `CategoryTheory.NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` of the mapping cone
@@ -633,9 +634,10 @@ lemma mappingConeInr_comp_mappingConeFunctorMap :
     (by simpa using congr_app comm X) p
 
 /-- The map of mapping cone functors induced by a commutative square `τ ≫ β = α ≫ τ'` commutes
-with the projections of the mapping cones onto the shifted sources, the second maps of Tau Ceti's
-`mappingConeInrShortComplex τ` and `mappingConeInrShortComplex τ'`: their composites are the
-projection of the mapping cone of `τ` followed by `α⟦1⟧`. -/
+with the negative first projections of the mapping cones onto the shifted sources (Mathlib's
+`mor₃`), the second maps of Tau Ceti's `mappingConeInrShortComplex τ` and
+`mappingConeInrShortComplex τ'`: their composites are the negative first projection of the mapping
+cone of `τ` followed by `α⟦1⟧`. -/
 @[reassoc]
 lemma mappingConeFunctorMap_comp_mappingConeInrShortComplex_g :
     mappingConeFunctorMap α β comm ≫ (mappingConeInrShortComplex τ').g =
