@@ -101,9 +101,10 @@ theorem smoothingMoebius_withMarking (Z : (serreGraph C.data).E → Matrix (Fin 
 
 /-- The positions of the flag points on their classes do not see the marks. -/
 @[simp]
-theorem smoothingPoint_withMarking_inl (τ : C.Flag → ℂ) (e : C.Flag × Bool) :
-    (C.withMarking m).smoothingPoint C.centeredCoord (C.withMarking m).specialVector τ (.inl e) =
-      C.smoothingPoint C.centeredCoord C.specialVector τ (.inl e) := by
+theorem smoothingPoint_withMarking_inl (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (τ : C.Flag → ℂ) (e : C.Flag × Bool) :
+    (C.withMarking m).smoothingPoint Z (C.withMarking m).specialVector τ (.inl e) =
+      C.smoothingPoint Z C.specialVector τ (.inl e) := by
   simp only [smoothingPoint_def, Marking.specialPoint_inl, transitionMatrix_def,
     branchMatrix_withMarking]
   rw [specialVector_withMarking_inl]
@@ -253,6 +254,7 @@ def smoothingWithMarkingIso :
 
 /-- `TreeCurve.smoothingWithMarkingIso` sends the point `z` of the class of a component `v` to
 the point `z` of the class of `v`. -/
+@[simp]
 theorem smoothingWithMarkingIso_mk (v : C.V) (z : OnePoint ℂ) :
     smoothingWithMarkingIso τ h hy h' hy' hm
         ⟨((C.withMarking m).smoothingComponentEquiv τ h' hy').symm
