@@ -68,7 +68,7 @@ which the relations above hold with no hypothesis on `ξ`.
 * `GluingParam.toSection_eq_coreSection_sobolevGluedFieldZeroL`,
   `GluingParam.fst_ae_eq_cylinderCoreSection_sobolevGluedFieldZeroL` and
   `GluingParam.fst_ae_eq_glueCylinderSection_sobolevGluedFieldZeroL`: the same for the function
-  `GluingParam.sobolevGluedFieldZeroL`, with no hypothesis.
+  `GluingParam.sobolevGluedFieldZeroL`, with no hypothesis on `ξ`.
 * `GluingParam.gluedSectionSeminorm_sobolevDomainZeroRepL_le`: the seminorm of the glued domain of
   the family is at most `C ‖u‖` plus the seminorms of the components `N u` at the bubble nodes.
 
@@ -243,20 +243,6 @@ theorem fst_ae_eq_glueCylinderSection_of_sobolevEvalL {u : SobolevProduct F 𝒜
     CylinderFrame.exp_smul_inverse_weightedEvalL, hq']
 
 /-! ### A function on the glued domain with the values of `u` -/
-
-/-- **At the parameter `0`, the map into the glued domain is the quotient map of `x.domain`**:
-followed by the homeomorphism of glued curves of `GluingParam.glueDomainZeroIso`, the map
-`TrajectoryDomain.glueIncl` sends each point of the normalization of `x.domain` to its class. -/
-theorem gluedCurveHomeomorph_glueDomainZeroIso_glueIncl (p : Σ _ : x.domain.V, OnePoint ℂ) :
-    (glueDomainZeroIso hr).toIso.gluedCurveHomeomorph
-        (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg p) =
-      Quotient.mk _ p := by
-  rw [glueDomainZeroIso_def]
-  -- The components of the moved domain are those of `x.domain` only up to unfolding
-  -- `deformDomain`, so the lemma is used as a term; its cast along `deformDomain_zero` is then the
-  -- identity.
-  exact TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl deformDomain_zero
-    glueBreakParam_zero nodeParam_zero hr _ p
 
 variable (Φ 𝒜 κ r) in
 /-- **A function on the glued domain of the parameter `0` with the values of `u`**: the continuous
