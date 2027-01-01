@@ -100,15 +100,12 @@ theorem image_coe_closedBall_union_image_invChart_symm_closedBall {r : ℝ} (hr 
       exact inv_anti₀ hr (not_le.1 hc).le
 
 /-- A point `c` of the affine chart is not the image under `OnePoint.invChart.symm` of a point
-`w` of the chart at `∞` unless `w ≠ 0` and `c = w⁻¹`: the image of `0` is `∞`, and that of any
-other `w` is `w⁻¹`. -/
+`w` of the chart at `∞` unless `w ≠ 0` and `c = w⁻¹`, since equality means `w * c = 1`
+(`OnePoint.invChart_symm_eq_coe_iff`). -/
 theorem coe_ne_invChart_symm_of_ne_inv {c w : 𝕜} (h : w ≠ 0 → c ≠ w⁻¹) :
-    (c : OnePoint 𝕜) ≠ invChart.symm w := by
-  rcases eq_or_ne w 0 with rfl | hw0
-  · rw [invChart_symm_zero]
-    exact coe_ne_infty c
-  rw [invChart_symm_of_ne_zero hw0, Ne, coe_eq_coe]
-  exact h hw0
+    (c : OnePoint 𝕜) ≠ invChart.symm w := fun e ↦
+  have hwc := invChart_symm_eq_coe_iff.1 e.symm
+  h (left_ne_zero_of_mul_eq_one hwc) (eq_inv_of_mul_eq_one_right hwc)
 
 /-- **The closed ball of the affine chart misses the open ball of reciprocal radius of the chart
 at `∞`.** A point `c` with `‖c‖ ≤ r` of the affine chart is not the image under
