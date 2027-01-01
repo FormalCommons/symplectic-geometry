@@ -15,6 +15,10 @@ to its subsets, as a monotone map. This file records its value on a singleton
 (`TopologicalSpace.Compacts.coeOrderHom_singleton`), the set `{x}`, so that the compact set `{x}`
 read through `coeOrderHom` can be rewritten to the set `{x}` in one step.
 
+It bundles the preimage of compact sets under a proper map, Mathlib's
+`TopologicalSpace.Compacts.properPreimage`, as a monotone map
+(`TopologicalSpace.Compacts.properPreimageOrderHom`).
+
 It also records that the preimage of a compact set under a homeomorphism `e`, taken with
 Mathlib's `TopologicalSpace.Compacts.properPreimage`, is its image under `e.symm`, taken with
 `TopologicalSpace.Compacts.map` (`TopologicalSpace.Compacts.properPreimage_eq_map_symm`), and
@@ -38,6 +42,24 @@ theorem coeOrderHom_singleton (x : α) : coeOrderHom α {x} = {x} := by
   rw [coeOrderHom_apply, coe_singleton]
 
 end Singleton
+
+section ProperPreimage
+
+variable {α β : Type u} [TopologicalSpace α] [TopologicalSpace β] {f : α → β}
+
+/-- The preimage `f⁻¹(K)` of compact sets `K` under a proper map `f`
+(`TopologicalSpace.Compacts.properPreimage`), as a monotone map from the compact sets of the
+target to those of the source. -/
+@[expose]
+def properPreimageOrderHom (hf : IsProperMap f) : Compacts β →o Compacts α :=
+  ⟨properPreimage hf, properPreimage_mono hf⟩
+
+@[simp]
+theorem properPreimageOrderHom_apply (hf : IsProperMap f) (K : Compacts β) :
+    properPreimageOrderHom hf K = properPreimage hf K :=
+  (rfl)
+
+end ProperPreimage
 
 /-- The preimage `e⁻¹(K)` of a compact set `K` under a homeomorphism `e` is its image
 `e.symm(K)`. -/
