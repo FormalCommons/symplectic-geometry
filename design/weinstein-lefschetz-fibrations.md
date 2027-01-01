@@ -317,10 +317,25 @@ smooth embeddings into $\partial W$, horizontal for the kernel of
   indexed bijectively by `Fin m`; the stable set of $p_j$ meets
   $\{F'=c_0\}$ in $e(\Lambda_j(S^k))$; and $e\circ\Lambda_j$ is a
   smooth embedding that defines the same framing (`FramingRel`,
-  `SmoothEmbedding/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$: the
-  sphere of radius $s$ of a local stable disc, parametrized by a linear
-  isometry onto the stable subspace, carried down to the level along the
-  flow. The new domain is
+  `SmoothEmbedding/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$:
+  $u\mapsto\varphi_{\tau(u)}(D.\iota(s\,L u))$, carried down to the level
+  along the flow $\varphi$, for a local stable disc $D$ at $p_j$, a
+  continuous linear equivalence $L:\mathbb R^{k+1}\to E^s$ onto the stable
+  subspace with $-H(Lu,Lu)=|u|^2$, $H$ the Hessian of $F'$ at $p_j$ in the
+  chart at $p_j$ (`IsGradientLike.exists_continuousLinearEquiv_stableSubspace`),
+  and $s>0$ with every $s\,Lu$ in a ball of radius $\rho'\le D.\rho$ on
+  which $-H\circ D.\pi$ decreases strictly along the forward orbits, with
+  negative derivative, as in
+  `LocalStableDisc.exists_forall_flow_strictAntiOn`. With these choices
+  the sphere is a level of a function decreasing along the orbits, so
+  each orbit of the stable set crosses it once, and the carried-down map
+  is an injective immersion onto the stable set on the level, as in the
+  proof of `exists_sphere_range_eq_stableSet_inter_preimage`. A linear isometry
+  for the chart's norm does not do: in a skewed chart the orbits of the
+  linearized field cross every small round sphere twice. The radius is
+  small because the disc describes the stable set only near $p_j$. Two
+  such $L$ differ by an orthogonal map of $\mathbb R^{k+1}$, which
+  `FramingRel` allows. The new domain is
   $\{F'\le c_1\}$, a Weinstein domain by
   `isWeinsteinDomain_scalarRegularSublevel`.
 - `IsCriticalHandleAttachment.isMorseOn`: if $f$ is Morse on the interior,
