@@ -270,7 +270,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
   -- the root eventually differs from that centre.
   have hne : ∀ᶠ ν in atTop, ∀ l : r, y l (φ ν) ≠ T.s' T.root (φ ν) :=
     eventually_all.2 fun l ↦ ((hr l l.property).1.eventually_gt_atTop 0).mono fun ν hν h ↦ by
-      simp [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, h] at hν
+      simp [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, h] at hν
   obtain ⟨N, hN⟩ := eventually_atTop.1 hne
   have hD' := hD.add N
   set p' : (T.addRoot z).ι → ℕ → ℝ × ℝ :=

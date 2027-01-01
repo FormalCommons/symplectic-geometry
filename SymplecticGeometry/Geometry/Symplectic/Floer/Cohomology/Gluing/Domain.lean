@@ -500,6 +500,15 @@ theorem glueParam_deformDomain_of_notMem_range {f : x.domain.Flag}
     g.deformDomain.glueParam g.glueBreakParam g.nodeParam f = g.nodeParam f := by
   rw [glueParam_deformDomain, TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf]
 
+/-- **The gluing parameter of the moved domain at a glued break is nonzero**: at a break `j` with
+nonzero break parameter `g.breakParam j`, the gluing parameter of the moved domain at the break
+parameters `glueBreakParam` and the node parameters `nodeParam` is nonzero. -/
+theorem glueParam_deformDomain_breakNode_ne_zero {j : Fin x.domain.length}
+    (hj : g.breakParam j ≠ 0) :
+    g.deformDomain.glueParam g.glueBreakParam g.nodeParam (x.domain.breakNode j) ≠ 0 := by
+  rw [glueParam_deformDomain]
+  exact (x.domain.glueParam_breakNode_eq_zero_iff _ (g.breakParam_nonneg j)).not.2 hj
+
 variable (x) in
 /-- **One family of radii fits the necks of the moved domain for small gluing parameters**: some
 radii `r`, which do not depend on `g`, fit the necks of the moved domain `g.deformDomain`, in its
