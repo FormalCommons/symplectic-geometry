@@ -49,8 +49,10 @@ version then pinned, `cfcbe3fbcc2f`. Paths of new files are under
   `π` in a set `K` are nondegenerate by
   `TauCeti.IsMorseOn 𝓘(ℝ, E) (fun x ↦ (π x).re) K`. `MorseLemma.lean`
   shows that this is the nondegeneracy of the complex Hessian in a
-  holomorphic chart, the plan's notion, and that the critical points of
-  `π` are those of its real part.
+  holomorphic chart, the plan's notion, and
+  `MDifferentiableAt.mfderiv_re_eq_zero_iff`
+  (`Geometry/Manifold/MFDeriv/RestrictScalars.lean`) that the critical
+  points of `π` are those of its real part.
 - **Plurisubharmonic functions.** Strict plurisubharmonicity is Tau
   Ceti's `IsManifoldStrictlyPlurisubharmonicAt E φ x`, and $\omega_\phi$,
   $\lambda_\phi$ are the expressions of `design/stein-weinstein.md`, with
@@ -180,18 +182,17 @@ keep `ι = Fin 2` or are generalized where that costs nothing. Every use in
 
 The holomorphic Morse lemma on a complex manifold.
 
-- `isManifoldNondegenerateCriticalPoint_re_iff`: for `f` holomorphic
+- `TauCeti.isManifoldNondegenerateCriticalPoint_re_iff`: for `f` holomorphic
   near `p` with `mfderiv 𝓘(ℂ, E) 𝓘(ℂ) f p = 0`, the real part of `f` has a
   nondegenerate critical point at `p` iff the complex Hessian of
   `f ∘ (extChartAt 𝓘(ℂ, E) p).symm` at `extChartAt 𝓘(ℂ, E) p p` is
-  injective as a map `E →L[ℂ] E →L[ℂ] ℂ`. From the library's
-  `ContinuousLinearMap.isNondegenerateCriticalPoint_re_apply_self_of_ker_eq_bot`
-  (`Analysis/Complex/HolomorphicQuadratic.lean`) and Tau Ceti's
-  `ContinuousLinearMap.radical_hessianQuadraticForm_re_apply_self`,
-  through the second-order Taylor expansion of the chart reading.
-- `mfderiv_re_eq_zero_iff`: the real part of a holomorphic `f` is
-  critical at `x` iff `f` is (Cauchy–Riemann: the real derivative of
-  `re ∘ f` is `re ∘ df`, which vanishes only with `df`).
+  injective as a map `E →L[ℂ] E →L[ℂ] ℂ`. The library's
+  `ContDiffAt.isNondegenerateCriticalPoint_re_iff`, read in the preferred
+  chart.
+- `MDifferentiableAt.mfderiv_re_eq_zero_iff`, in
+  `Geometry/Manifold/MFDeriv/RestrictScalars.lean`: the real part of a
+  holomorphic `f` is critical at `x` iff `f` is (Cauchy–Riemann: the real
+  derivative of `re ∘ f` is `re ∘ df`, which vanishes only with `df`).
 - `exists_mem_maximalAtlas_eq_add_quadric`: **holomorphic Morse lemma.**
   If `f` is holomorphic on a neighbourhood of `p`, critical at `p`, and
   its real part has a nondegenerate critical point there, then for every
