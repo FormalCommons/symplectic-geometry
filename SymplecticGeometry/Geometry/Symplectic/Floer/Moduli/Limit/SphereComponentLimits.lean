@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereLevel
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NotBubbling
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
@@ -49,18 +50,24 @@ pseudoholomorphic on both sides
 `g ν a ∞` is the point of the component `f ν a` at its node toward its parent, the flag point of
 `SymplecticGeometry.Floer.TrajectoryDomain.parentDart`; for a root of the forest, this is the node
 toward the cylinder to which it is attached. So, in the reparametrized sphere, the node toward the
-parent sits at `∞`. This leaves the freedom of a dilation `z ↦ λ z`, which fixes `∞`; it is used
-so that each reparametrized component has energy less than `δ / 2` on the unit ball of the chart
-at `∞`
-(`SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChart_lt`).
-As every bubbling point carries a mass of at least `δ`, the point `∞` then does not bubble
+parent sits at `∞`. This leaves the freedom of a dilation `z ↦ λ z`, which fixes `∞`. It is
+taken large enough for two purposes. First, each reparametrized component has energy less than
+`δ / 2` on the unit ball of the chart at `∞`, which holds for every large enough real `λ`
+(`SmoothTwoForm.exists_pos_forall_le_setIntegral_abs_floerEnergyDensity_zero_dilation_lt`).
+Second, the nodes of `f ν a` toward its children, read through `(g ν a).symm`, lie in the open
+unit disc of the affine chart. A component has finitely many children, and none of them is
+attached at the node toward the parent
+(`SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_parentDart_ne_flagPointToward`), so this
+holds for every large enough `λ` too
+(`Diffeomorph.exists_pos_forall_le_norm_exists_norm_lt_dilation_smul_eq`). As every bubbling
+point carries a mass of at least `δ`, the point `∞` then does not bubble
 (`SymplecticGeometry.Floer.ChartBubbleTreeLimit.notMem_Z_of_setIntegral_le`), and the values of
 the components at the node toward the parent converge to the value of the limit sphere at `∞`
 (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_infty`).
 
 The points of `f ν a` toward the other components, in particular at its nodes toward its
 children, are read through `(g ν a).symm`; as `OnePoint ℂ` is compact, they converge along a
-subsequence.
+subsequence. The limit of the node toward a child lies in the closed unit disc, so it is not `∞`.
 
 ## Proof
 
@@ -80,7 +87,8 @@ components.
   along one subsequence, the sphere components have a fixed combinatorial type and fixed levels,
   and every one of them, read through the reparametrization above, has such a limit, which does
   not bubble at `∞`; the points toward the other components and the values at the node toward the
-  parent converge too.
+  parent converge too, and the points toward the children lie in the open unit disc of the affine
+  chart, so that their limits are not `∞`.
 
 ## References
 
@@ -133,6 +141,8 @@ sphere, points `ζ a b` of the Riemann sphere and gaps `η a` such that:
   point of `f ν a` at its node toward its parent (toward its cylinder, for a root);
 * for all `a` and `b`, the point of `f ν a` toward `f ν b`, read through `(g ν a).symm`, tends to
   `ζ a b`; for a child `b` of `a`, this is the point where `b` is attached to `a`;
+* for every `ν` and every child `b` of `a`, that point lies in the open unit disc `‖z‖ < 1` of
+  the affine chart, so that `ζ a b ≠ ∞`;
 * for every `a`, `0 < η a ≤ η₀`, and the components `f ν a`, read through `g ν a`, have a limit
   sphere with bubbling points, masses at least `δ`, trees of spheres balanced for `η a` and the
   convergence of their energies (`SphereBubbleTreeLimit`), whose limit point `b₀` of the simplex
@@ -175,6 +185,10 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
         -- The points toward the other components, read through the reparametrizations.
         (∀ a b, Tendsto (fun ν ↦ (g ν a).symm
           ((x (φ ν)).domain.flagPointToward (f ν a) (f ν b))) atTop (𝓝 (ζ a b))) ∧
+        -- The nodes toward the children lie in the open unit disc, so their limits are not `∞`.
+        (∀ ν a b, p b = Option.some a → ∃ z : ℂ, ‖z‖ < 1 ∧
+          (g ν a).symm ((x (φ ν)).domain.flagPointToward (f ν a) (f ν b)) = z) ∧
+        (∀ a b, p b = Option.some a → ζ a b ≠ ∞) ∧
         -- Each component: its limit sphere, bubbling points, masses, energy and trees.
         -- No component bubbles at `∞`, so its values at the node tend to its limit sphere's.
         ∀ a, 0 < η a ∧ η a ≤ η₀ ∧ ∃ L : SphereBubbleTreeLimit e δ (η a) (fun ν ↦ x (φ ν))
@@ -189,25 +203,43 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
   obtain ⟨φ₀, k, p, f₀, i, s₀, t₀, hφ₀, hp, hlev⟩ :=
     exists_strictMono_parent_eq_optionMap_attachedIndex_eq hω x hx hE c τ hlost
   -- The reparametrizations, Möbius transformations taking `∞` to the node toward the parent,
-  -- each composed with a dilation so that the sphere has energy less than `δ / 2` on the unit
-  -- ball of the chart at `∞`.
-  have hmob (q : OnePoint ℂ) {w : OnePoint ℂ → M} (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w) :
+  -- each composed with a dilation large enough that the sphere has energy less than `δ / 2` on
+  -- the unit ball of the chart at `∞`, and that the given points `r j`, the nodes toward the
+  -- children, none of them at the node toward the parent, lie in the open unit disc of the affine
+  -- chart.
+  have hmob (q : OnePoint ℂ) {w : OnePoint ℂ → M} (hw : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w)
+      {ι : Type} [Finite ι] {r : ι → OnePoint ℂ} (hr : ∀ j, r j ≠ q) :
       ∃ g : OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ,
       g ∞ = q ∧ IsPseudoholomorphic
         OnePoint.almostComplexStructure
         OnePoint.almostComplexStructure g ∧
       ∫ y in ball (0 : ℝ × ℝ) 1, |ω.floerEnergyDensity (fun _ _ ↦ 0) (fun _ _ ↦ 0)
-        (fun y ↦ w (g (invChart.symm (equivRealProdCLM.symm y)))) y| < δ / 2 := by
+        (fun y ↦ w (g (invChart.symm (equivRealProdCLM.symm y)))) y| < δ / 2 ∧
+      ∀ j, ∃ z : ℂ, ‖z‖ < 1 ∧ g.symm (r j) = z := by
     obtain ⟨A, hA, -⟩ := exists_diffeomorphSmul_GL_infty_eq_and_isPseudoholomorphic q
-    obtain ⟨B, hBA, hB⟩ :=
-      SmoothTwoForm.exists_smul_infty_eq_and_setIntegral_abs_floerEnergyDensity_zero_invChart_lt
+    rw [Diffeomorph.smul_apply] at hA
+    obtain ⟨R₁, hR₁, hB⟩ :=
+      SmoothTwoForm.exists_pos_forall_le_setIntegral_abs_floerEnergyDensity_zero_dilation_lt
         (ω := ω) hw A isBounded_ball (half_pos hδ)
-    refine ⟨Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) _ B, ?_,
-      isPseudoholomorphic_diffeomorphSmul B, by simpa only [Diffeomorph.smul_apply] using hB⟩
-    rw [Diffeomorph.smul_apply, hBA, ← hA, Diffeomorph.smul_apply]
-  choose G hG hGhol hGsmall using fun ν a ↦
+    obtain ⟨R₂, -, hD⟩ := Diffeomorph.exists_pos_forall_le_norm_exists_norm_lt_dilation_smul_eq
+      (q := fun j ↦ A⁻¹ • r j) fun j h ↦ hr j (hA ▸ inv_smul_eq_iff.1 h)
+    have ht : 0 < max R₁ R₂ := hR₁.trans_le (le_max_left _ _)
+    set a : ({0}ᶜ : Set ℂ) := ⟨((max R₁ R₂ : ℝ) : ℂ), by simpa using ht.ne'⟩
+    set g : OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ :=
+      Diffeomorph.smul 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℂ) 𝓘(ℝ, ℂ) _ (A * Diffeomorph.dilation a)
+    refine ⟨g, ?_, isPseudoholomorphic_diffeomorphSmul _,
+      by simpa only [g, Diffeomorph.smul_apply] using hB (le_max_left _ _) rfl, fun j ↦ ?_⟩
+    · rw [Diffeomorph.smul_apply, mul_smul, Diffeomorph.dilation_smul_infty, hA]
+    · obtain ⟨z, hz, hzr⟩ := hD a (by simp [a, abs_of_pos ht]) j
+      refine ⟨z, hz, ?_⟩
+      rw [← g.symm_apply_apply z, Diffeomorph.smul_apply, mul_smul, hzr, smul_inv_smul]
+  choose G hG hGhol hGsmall hGdisc using fun ν a ↦
     hmob (flagPoint (x (φ₀ ν)).domain.data ((x (φ₀ ν)).domain.parentDart (f₀ ν a))).2
       ((x (φ₀ ν)).contMDiff_sphereMap (f₀ ν a).property)
+      (r := fun b : {b // p b = Option.some a} ↦
+        (x (φ₀ ν)).domain.flagPointToward (f₀ ν a) (f₀ ν b))
+      fun b ↦ (TrajectoryDomain.flagPoint_parentDart_ne_flagPointToward
+        (by rw [hp, b.property, Option.map_some])).symm
   -- The points toward the other components converge in the compact sphere along `χ`.
   obtain ⟨χ, hχ, hζ⟩ := Set.countable_univ.exists_strictMono_forall_tendsto isCompact_univ
     (g := fun ν (ab : Fin k × Fin k) ↦ (G ν ab.1).symm
@@ -253,11 +285,20 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
         ((le_abs_self _).trans abs_integral_le_integral_abs).trans (hGsmall _ a).le⟩
     exact ⟨L, hLθ, h0, L.tendsto_sphereMap_infty h0⟩
   choose L hLθ hL0 hL using hinfty
+  -- The limits of the nodes toward the children lie in the closed unit disc, which misses `∞`.
+  have hζinf (a b : Fin k) (h : p b = Option.some a) : ζ (a, b) ≠ ∞ := by
+    have hK : IsClosed (((↑) : ℂ → OnePoint ℂ) '' Metric.closedBall 0 1) :=
+      ((isCompact_closedBall (0 : ℂ) 1).image continuous_coe).isClosed
+    obtain ⟨z, -, hz⟩ := hK.mem_of_tendsto (hζ (a, b)) (.of_forall fun ν ↦ by
+      obtain ⟨z, hz, hzr⟩ := hGdisc (χ ν) a ⟨b, h⟩
+      exact ⟨z, mem_closedBall_zero_iff.2 hz.le, hzr.symm⟩)
+    exact hz ▸ coe_ne_infty z
   have hχψ := (hχ.comp hψ).tendsto_atTop
   exact ⟨φ₀ ∘ χ ∘ ψ, k, p, fun ν ↦ f₀ (χ (ψ ν)), i, s₀, t₀, fun ν ↦ G (χ (ψ ν)),
     fun a b ↦ ζ (a, b), η, hφ₀.comp (hχ.comp hψ), fun ν ↦ hp _,
     fun a ↦ ⟨fun ν ↦ (hlev a).1 _, (hlev a).2.1.comp hχψ, (hlev a).2.2.comp hχψ⟩,
     fun ν a ↦ ⟨hG _ _, hGhol _ _⟩, fun a b ↦ (hζ (a, b)).comp hψ.tendsto_atTop,
+    fun ν a b h ↦ hGdisc _ a ⟨b, h⟩, fun a b h ↦ hζinf a b h,
     fun a ↦ ⟨hη a, hηη₀ a, L a, hLθ a, hL0 a, hL a⟩⟩
 
 end Trajectory

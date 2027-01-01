@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Map
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.FlowModule
 public import TauCeti.Order.Hom.Set
 import SymplecticGeometry.CategoryTheory.Monoidal.ListTensor
 
@@ -25,7 +26,9 @@ and so are its product and face maps along strata, its maps between strata and i
 * `FlowModule.mem_strata_pullback_iff`: a stratum `s` of `t` is a stratum of `W.pullback f`
   exactly when `s.map f` is a stratum of `W`.
 * `FlowModule.strataPullbackOrderIso`: the restriction of `Stratum.mapOrderIso f t` to an order
-  isomorphism from the strata of `W.pullback f` at `t` to those of `W` at `t.map f`.
+  isomorphism from the strata of `W.pullback f` at `t` to those of `W` at `t.map f`, and
+  `FlowModule.iicPullbackOrderIso`, its restriction to the strata below a stratum and those below
+  its image.
 * `FlowModule.totalObj_pullback`: the object of `W.pullback f` along a stratum `s` is that of
   `W` along `s.map f`.
 * `FlowModule.mergeMap_pullback`, `FlowModule.addVertexMap_pullback`,
@@ -90,6 +93,76 @@ lemma coe_strataPullbackOrderIso_apply (s : (W.pullback f).strata empty t) :
 lemma coe_strataPullbackOrderIso_symm_apply (s : W.strata empty (t.map f)) :
     ((W.strataPullbackOrderIso f empty t).symm s : Stratum t) = s.val.comap f :=
   (OrderIso.subtypeEquiv_symm_apply_coe _ _ s).trans (Stratum.mapOrderIso_symm_apply ..)
+
+variable {f W empty} in
+/-- The order isomorphism `strataPullbackOrderIso` restricted to the strata below a stratum `s`
+of `W.pullback f` and those below its image. -/
+def iicPullbackOrderIso (s : (W.pullback f).strata empty t) :
+    Set.Iic s ≃o Set.Iic (W.strataPullbackOrderIso f empty t s) :=
+  (W.strataPullbackOrderIso f empty t).subtypeEquiv fun _ ↦
+    Set.mem_Iic.trans ((OrderIso.le_iff_le _).symm.trans Set.mem_Iic.symm)
+
+/-- The order isomorphism `iicPullbackOrderIso s` sends a stratum `r` to `r.map f`. -/
+@[simp]
+lemma coe_coe_iicPullbackOrderIso_apply (s : (W.pullback f).strata empty t) (r : Set.Iic s) :
+    ((iicPullbackOrderIso s r : W.strata empty (t.map f)) : Stratum (t.map f)) =
+      r.val.val.map f :=
+  (congrArg Subtype.val (OrderIso.subtypeEquiv_apply_coe _ _ r)).trans
+    (coe_strataPullbackOrderIso_apply ..)
+
+/-- The inverse of `iicPullbackOrderIso s` sends a stratum `r` to `r.comap f`. -/
+@[simp]
+lemma coe_coe_iicPullbackOrderIso_symm_apply (s : (W.pullback f).strata empty t)
+    (r : Set.Iic (W.strataPullbackOrderIso f empty t s)) :
+    (((iicPullbackOrderIso s).symm r : (W.pullback f).strata empty t) : Stratum t) =
+      r.val.val.comap f :=
+  (congrArg Subtype.val (OrderIso.subtypeEquiv_symm_apply_coe _ _ r)).trans
+    (coe_strataPullbackOrderIso_symm_apply ..)
+
+section faceProd
+
+variable {f W empty} {t' t₁ t₂ : Triple (P.pullback f)} {k : ℕ}
+
+/-- `strataPullbackOrderIso` sends the face of a stratum `s` along a face map `h` to the face of
+its image along `h.map f` (`Stratum.map_face`). -/
+theorem strataPullbackOrderIso_face (h : t.IsFace k t') (s : (W.pullback f).strata empty t') :
+    W.strataPullbackOrderIso f empty t ⟨s.val.face h, face_mem_strata h s.prop⟩ =
+      ⟨(W.strataPullbackOrderIso f empty t' s).val.face (h.map f),
+        face_mem_strata (h.map f) (W.strataPullbackOrderIso f empty t' s).prop⟩ :=
+  Subtype.ext <| by simp [Stratum.map_face]
+
+/-- `strataPullbackOrderIso` sends the product of strata `s₁`, `s₂` along a product map `h` to
+the product of their images along `h.map f` (`Stratum.map_prod`). -/
+theorem strataPullbackOrderIso_strataProdMk (h : t.IsProd t₁ t₂)
+    (s₁ : (W.pullback f).strata empty t₁) (s₂ : (W.pullback f).strata empty t₂) :
+    W.strataPullbackOrderIso f empty t (strataProdMk h s₁ s₂) =
+      strataProdMk (h.map f) (W.strataPullbackOrderIso f empty t₁ s₁)
+        (W.strataPullbackOrderIso f empty t₂ s₂) :=
+  Subtype.ext <| by simp [Stratum.map_prod]
+
+/-- `iicPullbackOrderIso` commutes with `iicFaceOrderIso`, along a face map `h` and its image
+`h.map f`, on the underlying strata of `t.map f`. -/
+theorem coe_coe_iicPullbackOrderIso_iicFaceOrderIso_apply (h : t.IsFace k t')
+    (s : (W.pullback f).strata empty t') (r : Set.Iic s) :
+    ((iicPullbackOrderIso _ (iicFaceOrderIso h s r) : W.strata empty (t.map f)) :
+        Stratum (t.map f)) =
+      ((iicFaceOrderIso (h.map f) _ (iicPullbackOrderIso s r) : W.strata empty (t.map f)) :
+        Stratum (t.map f)) := by
+  simp [Stratum.map_face]
+
+/-- `iicPullbackOrderIso` commutes with `iicProdOrderIso`, along a product map `h` and its image
+`h.map f`, on the underlying strata of `t.map f`. -/
+theorem coe_coe_iicPullbackOrderIso_iicProdOrderIso_apply (h : t.IsProd t₁ t₂)
+    (s₁ : (W.pullback f).strata empty t₁) (s₂ : (W.pullback f).strata empty t₂)
+    (r : Set.Iic s₁ × Set.Iic s₂) :
+    ((iicPullbackOrderIso _ (iicProdOrderIso h s₁ s₂ r) : W.strata empty (t.map f)) :
+        Stratum (t.map f)) =
+      ((iicProdOrderIso (h.map f) _ _
+          (Prod.map (iicPullbackOrderIso s₁) (iicPullbackOrderIso s₂) r) :
+          W.strata empty (t.map f)) : Stratum (t.map f)) := by
+  simp [Stratum.map_prod]
+
+end faceProd
 
 /-- The product of the objects of `W.pullback f` over a list of triples is the product of the
 objects of `W` over the image of the list under `Triple.map f`. -/

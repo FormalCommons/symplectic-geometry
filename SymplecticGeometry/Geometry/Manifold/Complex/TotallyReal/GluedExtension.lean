@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import SymplecticGeometry.Topology.Compactness.LocallyCompact
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # Almost holomorphic extension along a totally real map, near a compact set
@@ -125,7 +126,7 @@ private theorem exists_eventually_norm_dbarFunction_sum_sq_le
   have hχB : ∀ i, ∃ B, ∀ᶠ y in 𝓝 p, ∀ v : TangentSpace 𝓘(ℝ, E) y,
       ‖(ofComplexManifold E M).dbarFunction (fun y ↦ (χ i y : ℂ)) y v‖ ^ 2 ≤ B * g.inner y v v :=
     fun i ↦ exists_eventually_norm_dbarFunction_sq_le g
-      ((Complex.ofRealCLM.contMDiff.comp (hχ i)).contMDiffAt.of_le (by exact_mod_cast le_top))
+      ((hχ i).ofReal.contMDiffAt.of_le (by exact_mod_cast le_top))
   choose B hB using hχB
   -- `ρ₀` lies in `[0, 1]` near `p`.
   have hρp : ρ₀ p = 0 := hρφ.self_of_nhds
