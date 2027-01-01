@@ -42,6 +42,9 @@ each other in the same way.
   disc of radius `ρ₀` is the integral over the end, against `cylinderEndMeasure`, with that
   Jacobian.
 * `SymplecticGeometry.eLpNorm_closedBall_eq_cylinderEndMeasure`: its form for `Lʳ` norms.
+* `SymplecticGeometry.eLpNorm_closedBall_le_of_norm_mul_norm_neckExp_le`: a bound `g` on the end
+  of `‖G z‖ ‖z‖`, at `z = neckExp ρ₀ q`, bounds the `Lʳ` norm of `G` on the disc by
+  `(2π ρ₀²)^{1/r} / ρ₀` times the `Lʳ` norm on the end of `e^{(1 - 2 / r) s} g`.
 * `Complex.norm_fderiv_mul_norm_neckExp_le`: pointwise, `‖fderiv ℝ u z‖ ‖z‖` at
   `z = neckExp ρ₀ q` is at most `‖∂s ξ‖ + ‖∂t ξ‖` at `q`, for `ξ = u ∘ neckExp ρ₀`, by
   `ContinuousLinearMap.opNorm_mul_norm_le_norm_apply_add_norm_apply_mul_I`.
@@ -326,6 +329,42 @@ theorem eLpNorm_sub_le_exp_mul_smul_comp_neckExp_sub (hρ₀ : 0 < ρ₀) (hp0 :
   rw [show (1 - 2 / p.toReal) * q.1 = -2 * q.1 / p.toReal + q.1 by field_simp; ring]
   linarith
 
+/-- **A map on the disc is bounded by a weighted bound on the end of its norm times `‖z‖`.** Let
+`ρ₀ > 0`, `0 < r < ∞`, `G` almost everywhere strongly measurable on the closed disc of radius `ρ₀`
+about `0`, and `g` a real function on the end with `‖G z‖ ‖z‖ ≤ g q` at `z = neckExp ρ₀ q` for
+almost every `q` of the end. Then the `Lʳ` norm of `G` on the disc is at most
+`(2π ρ₀²)^{1/r} / ρ₀` times the `Lʳ` norm on the end of `e^{(1 - 2 / r) s} g`. -/
+theorem eLpNorm_closedBall_le_of_norm_mul_norm_neckExp_le (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0)
+    (hp : p ≠ ∞) {G : ℂ → F} (hG : AEStronglyMeasurable G (volume.restrict (closedBall 0 ρ₀)))
+    {g : ℝ × ℝ → ℝ}
+    (hg : ∀ᵐ q ∂cylinderEndMeasure, ‖G (Complex.neckExp ρ₀ q)‖ * ‖Complex.neckExp ρ₀ q‖ ≤ g q) :
+    eLpNorm G p (volume.restrict (closedBall 0 ρ₀)) ≤
+      ENNReal.ofReal ((2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
+        eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) * g q) p cylinderEndMeasure := by
+  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
+  have hG' := hG.comp_quasiMeasurePreserving (quasiMeasurePreserving_neckExp hρ₀)
+  -- Move the norm on the disc to the end, and compare pointwise there, with `‖z‖ = ρ₀ e^{-s}`.
+  rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp hG hG']
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (aestronglyMeasurable_exp_smul_comp_neckExp hG' _ _) ?_ p
+  filter_upwards [hg] with q hq
+  rw [Complex.norm_neckExp, abs_of_pos hρ₀] at hq
+  rw [norm_smul, norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le,
+    Real.norm_of_nonneg (by positivity)]
+  calc (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal) *
+        ‖G (Complex.neckExp ρ₀ q)‖
+      = (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
+          (‖G (Complex.neckExp ρ₀ q)‖ * (ρ₀ * Real.exp (-q.1))) := by
+        rw [Real.exp_neg]
+        field_simp
+    _ ≤ (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
+          ‖g q‖ := by
+        gcongr
+        exact hq.trans (Real.le_norm_self _)
+    _ = _ := by
+        rw [norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_one_sub_two_div_mul hpr]
+        ring
+
 section Bounds
 
 variable {u : ℂ → F} {U : Set ℂ}
@@ -472,37 +511,25 @@ theorem eLpNorm_le_smul_fderiv_comp_neckExp_of_hasFDerivAt (hρ₀ : 0 < ρ₀) 
           eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
             fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)) p cylinderEndMeasure) := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
-  have hG' := hG.comp_quasiMeasurePreserving (quasiMeasurePreserving_neckExp hρ₀)
-  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
   have hc : Continuous fun s ↦ Real.exp ((1 - 2 / p.toReal) * s) := by fun_prop
-  -- Move the norm on the disc to the end, bound the weighted `‖G‖` there pointwise by the sum of
-  -- the weighted `‖∂s ξ‖` and `‖∂t ξ‖`, and split the norm of that sum.
-  rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp hG hG']
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (aestronglyMeasurable_exp_smul_comp_neckExp hG' _ _)
-    (c := (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀)
-    (g := (fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
-        fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖) +
-      fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
-        fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖) ?_ p).trans ?_
+  -- Bound `‖G z‖ ‖z‖` pointwise on the end by `‖∂s ξ‖ + ‖∂t ξ‖`, and split the norm of the
+  -- weighted sum.
+  refine (eLpNorm_closedBall_le_of_norm_mul_norm_neckExp_le hρ₀ hp0 hp hG
+    (g := fun q ↦ ‖fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖ +
+      ‖fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖) ?_).trans ?_
   · filter_upwards [huG] with q hq
-    have hop := Complex.norm_fderiv_mul_norm_neckExp_le hq.differentiableAt
-    rw [Complex.norm_neckExp, abs_of_pos hρ₀, hq.fderiv] at hop
-    rw [Pi.add_apply, Real.norm_of_nonneg (by positivity), norm_smul, norm_smul, norm_smul,
-      Real.norm_of_nonneg (Real.exp_pos _).le, Real.norm_of_nonneg (by positivity)]
-    calc (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal) *
-          ‖G (Complex.neckExp ρ₀ q)‖
-        = (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
-            (‖G (Complex.neckExp ρ₀ q)‖ * (ρ₀ * Real.exp (-q.1))) := by
-          rw [Real.exp_neg]
-          field_simp
-      _ ≤ (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
-            (‖fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖ +
-              ‖fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖) := by
-          gcongr
-      _ = _ := by
-          rw [← Real.exp_one_sub_two_div_mul hpr]
-          ring
-  · gcongr
+    simpa only [hq.fderiv] using Complex.norm_fderiv_mul_norm_neckExp_le hq.differentiableAt
+  · have hfun : (fun q : ℝ × ℝ ↦ Real.exp ((1 - 2 / p.toReal) * q.1) *
+          (‖fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖ +
+            ‖fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖)) =
+        (fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
+          fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖) +
+        fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
+          fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖ := by
+      ext q
+      rw [Pi.add_apply, norm_smul, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, mul_add]
+    rw [hfun]
+    gcongr
     refine (eLpNorm_add_le hp1).trans_eq ?_
     rw [eLpNorm_norm _ (aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀ hG huG hc (1, 0)),
       eLpNorm_norm _ (aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀ hG huG hc (0, 1))]
