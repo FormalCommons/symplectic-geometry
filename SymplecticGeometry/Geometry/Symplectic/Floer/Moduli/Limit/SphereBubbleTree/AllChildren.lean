@@ -384,10 +384,10 @@ sequence of indices. These are the data of the first alternative of
 `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`, along `Φ`:
 
 * a tree `R` with spheres `U` that are attached, smooth and `σ.J L.b₀`-holomorphic, whose root
-  sphere is `L.w₀`, or has the value `L.w₀ ∞` at `∞` when `L.w₀` is constant, and takes the value
-  `L.w₀ ∞` at `∞` in either case, on which every level with a constant sphere has at least two
-  children, and whose non-constant spheres correspond one to one, with the same maps, to the
-  non-constant spheres `u` and those of all the trees `S k`;
+  sphere is `L.w₀`, or, when `L.w₀` is constant, takes its value `L.w₀ ∞` at `∞` (so that it
+  takes that value at `∞` in either case), on which every level with a constant sphere has at
+  least two children, and whose non-constant spheres correspond one to one, with the same maps,
+  to the non-constant spheres `u` and those of all the trees `S k`;
 * readings `Rd` and centres `q` of the levels of `T`, given by trees of `L` at its bubbling
   points in the two charts (`SphereBubbleTreeLimit.IsLevelReadings`);
 * a set `D` of levels of `T` that go into `R` through `ιT` with their spheres, a level of `T`
