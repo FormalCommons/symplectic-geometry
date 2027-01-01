@@ -42,6 +42,9 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
   `ChainLimit.eventually_levelPoint_ne_levelPoint_of_mem_of_notMem`: on one level, points that
   tend to distinct points of `h.Z i ∪ h.P i` are eventually distinct, and points that tend to one
   of them are eventually not the point of a fixed `p` off the points of attachment.
+* `ChainLimit.eventually_levelPoint_ne_levelPoint_of_ne`,
+  `ChainLimit.eventually_levelPoint_ne_levelPoint_of_notMem`: the same, for points that tend to
+  bubbling points `z : h.Z i`.
 * `ChainLimit.levelPoint_ne_of_fst_ne`: points of levels on different cylinders always differ.
 * `ChainLimit.eventually_levelPoint_ne_of_tendsto`, `ChainLimit.eventually_levelPoint_ne`: the
   points of convergent points, or of fixed points, on distinct levels are eventually distinct,
@@ -217,6 +220,26 @@ theorem eventually_levelPoint_ne_levelPoint_of_mem_of_notMem {i : Fin (B.k + 1)}
   refine h.eventually_levelPoint_ne_levelPoint_of_tendsto hq tendsto_const_nhds fun e ↦ hp ?_
   rw [← e, h.Z_eq i]
   exact Finset.mem_image_of_mem _ hz
+
+/-- **Points of one level tending to distinct bubbling points are eventually distinct.** Let
+`q ν → z` and `q' ν → z'`, where `z ≠ z'` are bubbling points of the level `i`. Then eventually
+the point of `q ν` on the level `i` differs from the point of `q' ν` on the same level. -/
+theorem eventually_levelPoint_ne_levelPoint_of_ne {i : Fin (B.k + 1)} {z z' : h.Z i}
+    (hzz' : z ≠ z') {q q' : ℕ → ℝ × ℝ} (hq : Tendsto q atTop (𝓝 z.val))
+    (hq' : Tendsto q' atTop (𝓝 z'.val)) :
+    ∀ᶠ ν in atTop, h.levelPoint i (q ν) ν ≠ h.levelPoint i (q' ν) ν :=
+  h.eventually_levelPoint_ne_levelPoint_of_mem_of_ne (Finset.mem_union_left _ z.property)
+    (Finset.mem_union_left _ z'.property) (Subtype.val_injective.ne hzz') hq hq'
+
+/-- **Points of one level tending to a bubbling point are eventually not those of a point off
+the points of attachment.** Let `q ν → z`, where `z` is a bubbling point of the level `i`. If the
+image of `p` in `ℝ × ℝ/ℤ` is not a point of attachment of the level `i`, then eventually the point
+of `q ν` on the level `i` differs from the point of `p` on the same level. -/
+theorem eventually_levelPoint_ne_levelPoint_of_notMem {i : Fin (B.k + 1)} {z : h.Z i}
+    {q : ℕ → ℝ × ℝ} (hq : Tendsto q atTop (𝓝 z.val)) {p : ℝ × ℝ}
+    (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) :
+    ∀ᶠ ν in atTop, h.levelPoint i (q ν) ν ≠ h.levelPoint i p ν :=
+  h.eventually_levelPoint_ne_levelPoint_of_mem_of_notMem (Finset.mem_union_left _ z.property) hq hp
 
 /-- **Moving points of distinct levels are eventually distinct.** If on each cylinder the shifts
 of the levels drift apart, then for distinct levels `i ≠ i'` of `B` and convergent points

@@ -202,9 +202,7 @@ theorem eventually_sourcePoint_ne_treePoint_of_ne {i : Fin (B.k + 1)} {z z' : h.
     (j' : (h.T i z').ι) (w : ℝ × ℝ) :
     ∀ᶠ ν in atTop, h.sourcePoint i z s (q ν) ν ≠ h.treePoint i z' j' w ν := by
   simp only [sourcePoint_def, treePoint_def]
-  exact h.eventually_levelPoint_ne_levelPoint_of_mem_of_ne (Finset.mem_union_left _ z.property)
-    (Finset.mem_union_left _ z'.property) (Subtype.val_injective.ne hzz')
-    (h.tendsto_sourceRescale_of_tendsto hq hq₀)
+  exact h.eventually_levelPoint_ne_levelPoint_of_ne hzz' (h.tendsto_sourceRescale_of_tendsto hq hq₀)
     ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w)
 
 /-- **Points at sources of the trees at distinct bubbling points are eventually distinct.** Let
@@ -219,9 +217,8 @@ theorem eventually_sourcePoint_ne_sourcePoint_of_ne {i : Fin (B.k + 1)} {z z' : 
     (hq₀' : s' = .inr (h.T i z').root → q₀' = z'.val) :
     ∀ᶠ ν in atTop, h.sourcePoint i z s (q ν) ν ≠ h.sourcePoint i z' s' (q' ν) ν := by
   simp only [sourcePoint_def]
-  exact h.eventually_levelPoint_ne_levelPoint_of_mem_of_ne (Finset.mem_union_left _ z.property)
-    (Finset.mem_union_left _ z'.property) (Subtype.val_injective.ne hzz')
-    (h.tendsto_sourceRescale_of_tendsto hq hq₀) (h.tendsto_sourceRescale_of_tendsto hq' hq₀')
+  exact h.eventually_levelPoint_ne_levelPoint_of_ne hzz' (h.tendsto_sourceRescale_of_tendsto hq hq₀)
+    (h.tendsto_sourceRescale_of_tendsto hq' hq₀')
 
 /-- **Points at a source are eventually not the points of the level off its points of
 attachment.** Let `q ν → q₀` in the plane, and let `s` be a source of the tree at the bubbling
@@ -235,8 +232,8 @@ theorem eventually_sourcePoint_ne_levelPoint {i : Fin (B.k + 1)} {p : ℝ × ℝ
     (hq₀ : s = .inr (h.T i z).root → q₀ = z.val) :
     ∀ᶠ ν in atTop, h.sourcePoint i z s (q ν) ν ≠ h.levelPoint i p ν := by
   simp only [sourcePoint_def]
-  exact h.eventually_levelPoint_ne_levelPoint_of_mem_of_notMem (Finset.mem_union_left _ z.property)
-    (h.tendsto_sourceRescale_of_tendsto hq hq₀) hp
+  exact h.eventually_levelPoint_ne_levelPoint_of_notMem (h.tendsto_sourceRescale_of_tendsto hq hq₀)
+    hp
 
 /-- **Points at a source are eventually not the points of another level.** If on each cylinder
 the shifts of the levels drift apart, then for distinct levels `i ≠ i'` of `B`, a source `s` of

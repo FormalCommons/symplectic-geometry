@@ -198,8 +198,7 @@ lie in the strip `ℝ × [0, 1)` and so differ in `ℝ × ℝ/ℤ`. -/
 theorem eventually_treePoint_ne_treePoint_of_ne {i : Fin (B.k + 1)} {z z' : h.Z i}
     (hzz' : z ≠ z') (j : (h.T i z).ι) (j' : (h.T i z').ι) (w w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i z' j' w' ν :=
-  h.eventually_levelPoint_ne_levelPoint_of_mem_of_ne (Finset.mem_union_left _ z.property)
-    (Finset.mem_union_left _ z'.property) (Subtype.val_injective.ne hzz')
+  h.eventually_levelPoint_ne_levelPoint_of_ne hzz'
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
     ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w')
 
@@ -211,7 +210,7 @@ image in `ℝ × ℝ/ℤ` is a point of attachment. -/
 theorem eventually_treePoint_ne_levelPoint {i : Fin (B.k + 1)} {p : ℝ × ℝ}
     (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) (z : h.Z i) (j : (h.T i z).ι)
     (w : ℝ × ℝ) : ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.levelPoint i p ν :=
-  h.eventually_levelPoint_ne_levelPoint_of_mem_of_notMem (Finset.mem_union_left _ z.property)
+  h.eventually_levelPoint_ne_levelPoint_of_notMem
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w) hp
 
 /-- **The points of trees on distinct levels are eventually distinct.** If on each cylinder the
