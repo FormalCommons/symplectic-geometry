@@ -204,9 +204,11 @@ theorem isCompact_brokenTrajectoryRecords {p r : M} {c : ι → ℝ}
 /-- **The spaces of broken trajectories are closed** in the space of all records on their levels,
 for a flow on a compact metrizable space with finitely many rest points, a continuous function
 `f` strictly decreasing along the orbit of each point that the flow moves, and countably many
-levels none of which is the value of `f` at a rest point. -/
-theorem isClosed_brokenTrajectorySpace {c : ι → ℝ}
-    (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (x y : M) :
+levels, none of those strictly between `f y` and `f x` being the value of `f` at a rest point.
+The levels outside `(f y, f x)` do not matter, since a broken trajectory from `x` to `y` is
+recorded only on the levels in between. -/
+theorem isClosed_brokenTrajectorySpace {c : ι → ℝ} (x y : M)
+    (hcrest : ∀ i : c ⁻¹' Ioo (f y) (f x), ∀ z, (∀ t, φ t z = z) → c i ≠ f z) :
     IsClosed (φ.brokenTrajectorySpace f c x y) := by
   by_cases hxy : x = y
   · rw [hxy, brokenTrajectorySpace_self]
@@ -215,29 +217,31 @@ theorem isClosed_brokenTrajectorySpace {c : ι → ℝ}
       φ.brokenTrajectoryRecords f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) :=
     Set.ext fun _ ↦ by rw [mem_brokenTrajectorySpace, and_iff_right hxy]
   rw [h]
-  exact isClosed_brokenTrajectoryRecords hf hstrict hfin fun i ↦ hcrest i.val
+  exact isClosed_brokenTrajectoryRecords hf hstrict hfin hcrest
 
 /-- **The spaces of broken trajectories are compact**, under the hypotheses of
 `Flow.isClosed_brokenTrajectorySpace`. -/
-theorem isCompact_brokenTrajectorySpace {c : ι → ℝ}
-    (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (x y : M) :
+theorem isCompact_brokenTrajectorySpace {c : ι → ℝ} (x y : M)
+    (hcrest : ∀ i : c ⁻¹' Ioo (f y) (f x), ∀ z, (∀ t, φ t z = z) → c i ≠ f z) :
     IsCompact (φ.brokenTrajectorySpace f c x y) :=
-  (isClosed_brokenTrajectorySpace hf hstrict hfin hcrest x y).isCompact
+  (isClosed_brokenTrajectorySpace hf hstrict hfin x y hcrest).isCompact
 
 /-- **The concatenation maps are closed embeddings**, under the hypotheses of
-`Flow.isClosed_brokenTrajectorySpace`: they are continuous and injective, from a compact space to
+`Flow.isClosed_brokenTrajectoryRecords`: they are continuous and injective, from a compact space to
 a Hausdorff one. -/
 theorem isClosedEmbedding_brokenTrajectorySpaceConcat {c : ι → ℝ}
     (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) (hanti : ∀ y, Antitone fun t ↦ f (φ t y))
     (hrest : ∀ y, (∀ t, f (φ t y) = f y) → ∀ t, φ t y = y) {x z y : M} (hz : ∀ i, c i ≠ f z) :
     IsClosedEmbedding (brokenTrajectorySpaceConcat (x := x) (y := y) hf hanti hrest hz) :=
-  have := isCompact_iff_compactSpace.1 (isCompact_brokenTrajectorySpace hf hstrict hfin hcrest x z)
-  have := isCompact_iff_compactSpace.1 (isCompact_brokenTrajectorySpace hf hstrict hfin hcrest z y)
+  have := isCompact_iff_compactSpace.1
+    (isCompact_brokenTrajectorySpace hf hstrict hfin x z fun i ↦ hcrest i.val)
+  have := isCompact_iff_compactSpace.1
+    (isCompact_brokenTrajectorySpace hf hstrict hfin z y fun i ↦ hcrest i.val)
   (brokenTrajectorySpaceConcat hf hanti hrest hz).continuous.isClosedEmbedding
     (brokenTrajectorySpaceConcat_injective hf hanti hrest hz)
 
 /-- **The boundary of a space of broken trajectories is closed**, under the hypotheses of
-`Flow.isClosed_brokenTrajectorySpace`, since the images of finitely many concatenation maps cover
+`Flow.isClosed_brokenTrajectoryRecords`, since the images of finitely many concatenation maps cover
 it and each is closed.
 
 This adapts the proof of Tau Ceti's

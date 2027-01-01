@@ -123,8 +123,7 @@ theorem exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit (σ : JHSi
   obtain ⟨hz, hzρ⟩ := ChartBubbleTreeLimit.mem_bubblingZ_iff.1 hz
   -- The root level of `T` is a level of the identity rescaling at `z` that keeps the mass of `z`
   -- up to `η`.
-  have hl := T.isBubbleLevel T.root
-  rw [T.s_root, T.ε_root, T.w_root] at hl
+  have hl := T.isBubbleLevel_root
   have hunit := (hT.unit T.root).2
   rw [T.mass_root] at hunit
   have hy'' : Tendsto (fun k ↦ ‖(T.ε' T.root k)⁻¹ • (y k - T.s' T.root k)‖) atTop atTop := by

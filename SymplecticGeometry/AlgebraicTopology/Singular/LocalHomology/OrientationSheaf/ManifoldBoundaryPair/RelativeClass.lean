@@ -21,11 +21,11 @@ read in local homology by `TauCeti.IsManifoldBoundaryPair.orientationSheafGermLo
 in the hypothesis `hs` of
 `TauCeti.IsManifoldBoundaryPair.orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`.
 
-This is `SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf`, which is stated for
-a space charted on `EuclideanHalfSpace (n + 1)`, read for the charts of the pair: these are charts
-on the half-space of the nonzero functional `halfSpaceFunctionalOrZero d.toNat`, which
-`ContinuousLinearMap.euclideanHalfSpaceChartedSpace` turns into charts on
-`EuclideanHalfSpace (n + 1)` with the same interior and boundary, the boundary being `bB`.
+This is `SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf_halfSpace`, which is
+stated for a space charted on the half-space of a nonzero functional, read for the charts of the
+pair: these are charts on the half-space of the nonzero functional
+`halfSpaceFunctionalOrZero d.toNat`, whose half-space model is
+`modelWithCornersHalfSpaceOrSelf d.toNat`, and whose boundary is `bB`.
 
 ## Main results
 
@@ -76,22 +76,20 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hB : IsManifoldBoundar
     rw [Module.finrank_ulift_euclideanSpace_fin]; omega
   have hf : halfSpaceFunctionalOrZero.{w} d.toNat ≠ 0 :=
     halfSpaceFunctionalOrZero_ne_zero_iff.2 (by omega)
-  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn B
   have hI : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interiorOpens B =
-      (𝓡∂ (n + 1)).interiorOpens B := by
-    rw [ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn B,
-      halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
+      ((halfSpaceFunctionalOrZero d.toNat).halfSpaceModelWithCorners hf).interiorOpens B := by
+    rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
   have hKc : IsCompact ((↑) ⁻¹' K : Set B) := by
     rw [Subtype.isCompact_iff, image_preimage_eq_inter_range, Subtype.range_coe,
       inter_eq_left.2 hKB]
     exact hK
-  have hPeq : P = ((↑) ⁻¹' K : Set B)ᶜ ∪ (𝓡∂ (n + 1)).boundary B := by
-    rw [ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn B,
-      halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, hB.boundary_chartedSpace]
+  have hPeq : P = ((↑) ⁻¹' K : Set B)ᶜ ∪
+      ((halfSpaceFunctionalOrZero d.toNat).halfSpaceModelWithCorners hf).boundary B := by
+    rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, hB.boundary_chartedSpace]
     ext x
     exact hP x
   subst hPeq
-  obtain ⟨β, hβ⟩ := SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf k hn hI
+  obtain ⟨β, hβ⟩ := exists_singularHomology_eq_germ_orientationSheaf_halfSpace k hf hn hI
     ((eqToHom (hB.orientationSheaf_def k)).hom.app (op U) s) hKc hKU
   refine ⟨β, fun x hxU hxP ↦ ?_⟩
   rw [orientationSheafGermLocalHomology_def, ← hβ x hxU hxP, ← Category.assoc,

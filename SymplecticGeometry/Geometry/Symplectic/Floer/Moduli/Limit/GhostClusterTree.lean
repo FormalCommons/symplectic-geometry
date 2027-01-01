@@ -117,6 +117,9 @@ its limit configuration has two points at distance one.
   at a level with two children, with
   `BubbleLevelTree.IsRescalingTree.tendsto_smul_apply_sub_center_of_isAncestor` for the points
   below a child.
+* `BubbleLevelTree.IsRescalingTree.tendsto_div_scale_of_isAncestor`: under the same hypothesis,
+  `δ` is infinitely smaller than the scales of every constant level above `e a₀`, since two of its
+  children carry `z a₀` and another point.
 
 ## References
 
@@ -854,6 +857,18 @@ theorem tendsto_norm_smul_sub_apply_of_parent_eq_some (h : T.IsRescalingTree z q
   have h₂ : ‖ε m (φ ν)‖ ≠ 0 := norm_ne_zero_iff.2 hε
   field_simp
 
+/-- **Two children of a constant level, one of them above a given point.** If `x` is a constant
+level above `e a₀`, then `x` has a child `y` with `e a₀` below it or equal to it, and a second
+child `b ≠ y`. -/
+theorem exists_parent_eq_some_ne_of_isAncestor (h : T.IsRescalingTree z q φ e c ε) {x : T.ι}
+    (hx : x ∉ range e) {a₀ : s} (hxa : IsAncestor T.parent x (e a₀)) :
+    ∃ y b, T.parent y = some x ∧ IsAncestor T.parent y (e a₀) ∧ T.parent b = some x ∧ b ≠ y := by
+  obtain ⟨y, hy, hya⟩ := (isAncestor_iff_eq_or_exists_parent_eq_some.1 hxa).resolve_left
+    fun e ↦ hx ⟨a₀, e.symm⟩
+  have := Finite.one_lt_card_iff_nontrivial.1 (one_lt_two.trans_le (h.two_le_natCard hx))
+  obtain ⟨⟨b, hb⟩, hby⟩ := exists_ne (⟨y, hy⟩ : {b // T.parent b = some x})
+  exact ⟨y, b, hy, hya, hb, fun e ↦ hby (Subtype.ext e)⟩
+
 /-- **Points of a constant level, far from one of the points.** Let the differences of each
 `z a`, `a ≠ a₀`, and `z a₀`, divided by `δ`, tend to infinity in norm along `φ`. For a constant
 level `x` and points `w ν → w'`, where `w'` is not the place of a child of `x`, the differences of
@@ -872,19 +887,43 @@ theorem tendsto_norm_smul_center_add_smul_sub_apply (h : T.IsRescalingTree z q �
   rcases (T.isAncestor_root x).isAncestor_or_isAncestor_or_exists_parent_eq_some
       (T.isAncestor_root (e a₀)) with hxa | hax | ⟨m, b, b', hb, hb', hbb', hbx, hb'a⟩
   · -- `e a₀` lies below a child `y` of `x`; a second child `b` of `x` carries another point.
-    obtain ⟨y, hy, hya⟩ := (isAncestor_iff_eq_or_exists_parent_eq_some.1 hxa).resolve_left
-      fun e ↦ hx ⟨a₀, e.symm⟩
-    have := Finite.one_lt_card_iff_nontrivial.1 (one_lt_two.trans_le (h.two_le_natCard hx))
-    obtain ⟨⟨b, hb⟩, hby⟩ := exists_ne (⟨y, hy⟩ : {b // T.parent b = some x})
-    exact h.tendsto_norm_smul_sub_apply_of_parent_eq_some hδ hb hy
-      (fun e ↦ hby (Subtype.ext e)) hya (h.tendsto_smul_center_add_smul_sub_center hx hw)
-      (hw' y hy).symm
+    obtain ⟨y, b, hy, hya, hb, hby⟩ := h.exists_parent_eq_some_ne_of_isAncestor hx hxa
+    exact h.tendsto_norm_smul_sub_apply_of_parent_eq_some hδ hb hy hby hya
+      (h.tendsto_smul_center_add_smul_sub_center hx hw) (hw' y hy).symm
   · -- `e a₀` has no children, so it is not a strict ancestor of `x`.
     rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hax with e | ⟨d, hd, -⟩
     exacts [absurd ⟨a₀, e⟩ hx, absurd hd (h.parent_ne_some_apply a₀ d)]
   · exact h.tendsto_norm_smul_sub_apply_of_parent_eq_some hδ hb hb' hbb' hb'a
       (h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx hw)
       fun e ↦ hbb' (T.injOn_w m hb hb' e)
+
+/-- **A scale at which one point is far from the others is small against the levels above it.**
+Let the differences of each `z a`, `a ≠ a₀`, and `z a₀`, divided by `δ`, tend to infinity in norm
+along `φ`. For every constant level `x` above `e a₀`, the ratio `δ ν / ε x (φ ν)` tends to `0`.
+
+The level `x` has a child `y` above `e a₀` and a second child. The points `z a₀ + ε x • (1, 0)`,
+rescaled at `x`, tend to `T.w y + (1, 0) ≠ T.w y`, so by
+`tendsto_norm_smul_sub_apply_of_parent_eq_some` the norms of `(δ ν)⁻¹ • ε x (φ ν) • (1, 0)` tend
+to infinity. -/
+theorem tendsto_div_scale_of_isAncestor (h : T.IsRescalingTree z q φ e c ε)
+    {δ : ℕ → ℝ} {a₀ : s}
+    (hδ : ∀ a ≠ a₀, Tendsto (fun ν ↦ ‖(δ ν)⁻¹ • (z a (φ ν) - z a₀ (φ ν))‖) atTop atTop)
+    {x : T.ι} (hx : x ∉ range e) (hxa : IsAncestor T.parent x (e a₀)) :
+    Tendsto (fun ν ↦ δ ν / ε x (φ ν)) atTop (𝓝 0) := by
+  obtain ⟨y, b, hy, hya, hb, hby⟩ := h.exists_parent_eq_some_ne_of_isAncestor hx hxa
+  have hε (ν : ℕ) : ε x (φ ν) ≠ 0 := (h.scale_pos hx (φ ν)).ne'
+  -- The points `z a₀ + ε x • (1, 0)`, rescaled at `x`, tend to `T.w y + (1, 0) ≠ T.w y`, so
+  -- they are far from `z a₀` at the scale `δ`.
+  have hP := h.tendsto_norm_smul_sub_apply_of_parent_eq_some hδ hb hy hby hya
+    (P := fun ν ↦ z a₀ (φ ν) + ε x (φ ν) • ((1 : ℝ), (0 : ℝ)))
+    (((h.tendsto_smul_apply_sub_center_of_isAncestor hy hya).add_const ((1 : ℝ), (0 : ℝ))).congr
+      fun ν ↦ by rw [add_sub_right_comm, smul_add, inv_smul_smul₀ (hε ν)])
+    (by simp)
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine hP.inv_tendsto_atTop.congr fun ν ↦ ?_
+  rw [Pi.inv_apply, add_sub_cancel_left, norm_smul, norm_inv, norm_smul, norm_div, mul_inv,
+    inv_inv, div_eq_mul_inv]
+  simp [Prod.norm_mk]
 
 end IsRescalingTree
 
