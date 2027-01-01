@@ -365,7 +365,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
   -- 1. The type of the components and their limits along `φ`, with gaps below half of `δ₀`, of
   -- `δ₁` and of `θ`.
   have hδθ (b) : 0 < min (min (δ₀ b) (δ₁ b)) (θ b) := lt_min (lt_min (hδ₀ b) (hδ₁ b)) (hθ b)
-  obtain ⟨φ, k, p, f, i, s₀, t₀, g, -, η, hφ, hp, hlev, hg, -, -, -, hL⟩ :=
+  obtain ⟨φ, k, p, f, i, s₀, t₀, g, -, η, hφ, hp, hlev, hg, -, hdisc, -, hL⟩ :=
     HL x hx hE c τ hlost one_pos (θ := fun b ↦ min (min (δ₀ b) (δ₁ b)) (θ b) / 2)
       fun b ↦ half_pos (hδθ b)
   choose hη _ L hLθ hL0 hL using hL
@@ -401,7 +401,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
     (fun a ↦ by
       rw [SphereBubbleTreeLimit.compStrictMono_b₀]
       exact (hLθ' a _ (hLθ a)).1)
-    (fun a ↦ by simpa using hL0 a)
+    (fun a ↦ by simpa using hL0 a) (fun ν a b h ↦ hdisc (χ ν) a b h)
     (fun a ↦ by
       rw [SphereBubbleTreeLimit.compStrictMono_w₀]
       exact (hL a).congr fun ν ↦ by rw [(hg ν a).1])

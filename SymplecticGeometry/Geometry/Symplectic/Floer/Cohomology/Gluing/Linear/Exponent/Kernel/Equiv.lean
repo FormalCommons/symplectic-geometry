@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 import SymplecticGeometry.MeasureTheory.Function.LpSpace.AEEqEquiv
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent.Kernel.HigherExponent
-import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent.Kernel.Regularity
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.KernelRegularity
 
 /-!
 # The kernels of the weighted cylinder operator on `W^{1,r}` and on `H¹` agree
@@ -31,8 +31,9 @@ file shows that this identifies the two kernels.
 
 ## Proof
 
-By `IsAdmissibleWeight.exists_mem_H1_of_weightedOperatorL_eq_zero` (`Kernel/Regularity.lean`),
-each element of the first kernel is almost everywhere equal to one of the second, and by
+By `IsAdmissibleWeight.exists_mem_H1_of_weightedOperatorL_eq_zero`
+(`Regular/Sobolev/Weighted/KernelRegularity.lean`), each element of the first kernel is almost
+everywhere equal to one of the second, and by
 `IsAdmissibleWeight.exists_mem_W1p_of_weightedOperatorL_eq_zero` (`Kernel/HigherExponent.lean`),
 each element of the second kernel is almost everywhere equal to one of the first. The two kernels
 embed linearly and injectively into `Lʳ` and `L²`, so `MeasureTheory.Lp.linearEquivOfAEEq`

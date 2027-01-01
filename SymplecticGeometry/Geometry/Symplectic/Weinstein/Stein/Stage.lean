@@ -175,7 +175,7 @@ theorem finite_criticalPoints_inter_preimage_Ioc (v : ℝ) :
     (criticalPoints 𝓘(ℝ, E) f₀ ∩ f₀ ⁻¹' Ioc S.c'' v).Finite := by
   have hW := S.isWeinsteinStructure
   refine (hW.isGeneralizedMorse.finite_criticalPoints_inter
-    (hW.isProperMap.isCompact_preimage (isCompact_Icc (a := S.c'') (b := v)))).subset
+    (hW.isCompact_preimage_Icc S.c'' v)).subset
     fun x ⟨hx, hxc, hxv⟩ ↦ ?_
   have hfx : S.f x = f₀ x := S.f_apply_of_le (le_of_lt hxc)
   exact ⟨(S.mem_criticalPoints_iff_of_lt hxc).2 hx, hfx ▸ le_of_lt hxc, hfx ▸ hxv⟩
