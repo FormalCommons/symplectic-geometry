@@ -50,7 +50,9 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
 * `FlowCategoryDiagram.ImplicitAtlas.restrict 𝒜 B hB`: the restriction of `𝒜` to sub-index-sets
   that satisfy the covering axiom, the subatlas on `B`, whose atlases,
   stratifications and orientation data are those of `𝒜` relabelled along
-  `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`).
+  `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`), and
+  whose three compatibilities have the order isomorphisms of those of `𝒜`
+  (`isoLE_restrict_orderIso`, `isoFace_restrict_orderIso`, `isoProd_restrict_orderIso`).
 
 ## Implementation notes
 
@@ -81,7 +83,12 @@ state lemmas about the restriction open `SymplecticGeometry.FlowCategoryDiagram.
 that `atlas_restrict` and its neighbours elaborate and rewrite with the same decidable equality.
 `restrict` is reducible, so that `simp` sees through it to the fields of `𝒜` it is built from
 (`(𝒜.restrict B hB).Abar t` is `B t`) and rewrites its atlases with the lemmas about relabelling,
-such as `ImplicitAtlasWithBoundary.footprint_relabel`.
+such as `ImplicitAtlasWithBoundary.footprint_relabel`. For the same reason `simp` unfolds the
+compatibilities of the restriction into the composites that define them, so the lemmas that give
+their order isomorphisms (`isoLE_restrict_orderIso` and its neighbours) are not simp lemmas and are
+used with `rw`. Their proofs go through each isomorphism of the composite with `apply`, since the
+intermediate atlases agree with the stated ones only up to definitional unfolding, which `rw` and
+`simp` do not see through.
 
 All the atlases of a triple and a stratum live in one universe `w`, with the coefficient ring of
 the orientation data, as the orientation data
@@ -627,6 +634,58 @@ lemma orientation_restrict (t : Triple D.P) (s : D.strata t) :
       (𝒜.orientation t s).relabel (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)
         (hB.iUnion_footprint_eq_univ t s) :=
   (rfl)
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of the first compatibility of the restriction, for strata `s ≤ s'`, is
+that of `𝒜`. -/
+lemma isoLE_restrict_orderIso {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s') :
+    ((𝒜.restrict B hB).isoLE h).orderIso = (𝒜.isoLE h).orderIso := by
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (transportCongr_orderIso ..)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
+    (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of the second compatibility of the restriction, for a face map, is that
+of `𝒜`. -/
+lemma isoFace_restrict_orderIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t')
+    (s : D.strata t') :
+    ((𝒜.restrict B hB).isoFace h s).orderIso = (𝒜.isoFace h s).orderIso := by
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of the third compatibility of the restriction, for a product map, is
+that of `𝒜`. -/
+lemma isoProd_restrict_orderIso {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
+    (s₂ : D.strata t₂) :
+    ((𝒜.restrict B hB).isoProd h s₁ s₂).orderIso = (𝒜.isoProd h s₁ s₂).orderIso := by
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans ((symm_orderIso _).trans
+    ((congrArg OrderIso.symm (relabelProdIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
 
 end restrict
 
