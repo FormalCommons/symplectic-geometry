@@ -191,8 +191,7 @@ theorem neckSide_eq_neckSide_rev {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) {e : x.dom
     g.neckSide hr ρ₀ e s t =
       g.neckSide hr ρ₀ ((serreGraph g.deformDomain.data).rev e) (g.neckLength ρ₀ e.1 - s)
         (-t - θ / (2 * π)) := by
-  have hτ' : g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 = g.nodeParam e.1 := by
-    rw [glueParam_deformDomain, TrajectoryDomain.glueParam_of_notMem_range (hf := he)]
+  have hτ' := g.glueParam_deformDomain_of_notMem_range he
   -- The point at `(s, t)` has homogeneous coordinates `Z f *ᵥ ![w, 1]` for its centred
   -- coordinate `w = Complex.neckExp ρ₀ (s, t)`.
   have hpt (f : x.domain.Flag × Bool) (s t : ℝ) : g.neckSidePoint ρ₀ f s t =
