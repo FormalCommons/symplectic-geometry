@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 public import SymplecticGeometry.Geometry.Manifold.Instances.CompatibleComplexStructures
 public import Mathlib.RingTheory.DedekindDomain.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Singleton
+public import SymplecticGeometry.Geometry.Manifold.MFDeriv.Singleton
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.LinearAlgebra.Symplectic.CompatibleTangent.Basic
 
@@ -111,18 +111,19 @@ noncomputable def compatibleSpaceComplexStructure :
   SmoothAlmostComplexStructure.ofTangentCoordChange 𝓘(ℝ, ω.compatibleModel)
     { toLinearMap := ω.compatibleModelComplexStructure.toLinearMap
       cont := ω.compatibleModelComplexStructure.toLinearMap.continuous_of_finiteDimensional }
-    ω.compatibleModelComplexStructure.apply_apply fun {x y _} hz _ => by
-      simp only [SymplecticGeometry.tangentCoordChange_of_chartAt_eq (x := x) (y := y) rfl hz.1,
-        ContinuousLinearMap.id_apply]
+    ω.compatibleModelComplexStructure.apply_apply fun {x y _} hz _ =>
+      -- The global chart is the chart at every point, by definition.
+      SymplecticGeometry.tangentCoordChange_apply_clm_apply_of_chartAt_eq (x := x) (y := y) rfl
+        hz.1 _ _
 
 theorem compatibleSpaceComplexStructure_def :
     ω.compatibleSpaceComplexStructure =
       SmoothAlmostComplexStructure.ofTangentCoordChange 𝓘(ℝ, ω.compatibleModel)
         { toLinearMap := ω.compatibleModelComplexStructure.toLinearMap
           cont := ω.compatibleModelComplexStructure.toLinearMap.continuous_of_finiteDimensional }
-        ω.compatibleModelComplexStructure.apply_apply fun {x y _} hz _ => by
-          simp only [SymplecticGeometry.tangentCoordChange_of_chartAt_eq (x := x) (y := y) rfl hz.1,
-            ContinuousLinearMap.id_apply] :=
+        ω.compatibleModelComplexStructure.apply_apply fun {x y _} hz _ =>
+          SymplecticGeometry.tangentCoordChange_apply_clm_apply_of_chartAt_eq (x := x) (y := y) rfl
+            hz.1 _ _ :=
   (rfl)
 
 /-- The almost complex structure at every point is the complex structure `C ↦ -J₀ C` of the
