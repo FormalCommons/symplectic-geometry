@@ -78,7 +78,11 @@ a family `Abar` of types at the triple of that place.
   over `s` for `B` into that for `Abar`, the relabelling along the identity of places and the
   inclusions `B T ↪ Abar T`. It commutes with `inclusion`, `faceInclusion` and `prodInclusion`
   (`atlasIndex.inclusion_trans_restrict`, `atlasIndex.faceInclusion_trans_restrict`,
-  `atlasIndex.prodInclusion_trans_restrict`).
+  `atlasIndex.prodInclusion_trans_restrict`). For the full sub-families it is the equivalence
+  `Equiv.sigmaCongrRight` of `Equiv.Set.univ` at each place (`atlasIndex.restrict_univ`), and
+  restricting to `B` and then to `C T ⊆ B T` is restricting to the images
+  `Subtype.val '' C T`, up to `Equiv.sigmaCongrRight` of `Equiv.Set.image`
+  (`atlasIndex.restrict_trans_restrict`).
 
 ## References
 
@@ -1114,6 +1118,27 @@ lemma prodInclusion_trans_restrict (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁
     (prodInclusion (fun T ↦ B T) h s₁ s₂).trans (restrict Abar B (prod h s₁ s₂)) =
       ((restrict Abar B s₁).sumMap (restrict Abar B s₂)).trans (prodInclusion Abar h s₁ s₂) :=
   DFunLike.ext _ _ (restrict_prodInclusion h s₁ s₂)
+
+variable (Abar) in
+/-- The index set over `s` for the full sub-families `univ ⊆ Abar T` is that for `Abar`: the
+inclusion `restrict` is the equivalence of sigma types given at each place by `Equiv.Set.univ`. -/
+lemma restrict_univ (s : Stratum t) :
+    restrict Abar (fun T ↦ (Set.univ : Set (Abar T))) s =
+      (Equiv.sigmaCongrRight fun x : s.placesAbove ↦
+        Equiv.Set.univ (Abar x.val.triple) :
+        atlasIndex (fun T ↦ (Set.univ : Set (Abar T))) s ≃ atlasIndex Abar s).toEmbedding :=
+  DFunLike.ext _ _ fun _ ↦ atlasIndex.ext (place_restrict ..) (snd_restrict_heq ..)
+
+/-- Restricting to sub-families `B T ⊆ Abar T` and then to `C T ⊆ B T` is restricting to the
+images `Subtype.val '' C T ⊆ Abar T`, once the index sets for `C` and for these images are
+identified at each place by `Equiv.Set.image`. -/
+lemma restrict_trans_restrict (C : ∀ T, Set (B T)) (s : Stratum t) :
+    (restrict (fun T ↦ B T) C s).trans (restrict Abar B s) =
+      (Equiv.sigmaCongrRight fun x : s.placesAbove ↦
+          Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).toEmbedding.trans
+        (restrict Abar (fun T ↦ Subtype.val '' C T) s) :=
+  DFunLike.ext _ _ fun _ ↦ atlasIndex.ext (place_restrict ..) <|
+    (snd_restrict_heq _ _).trans (snd_restrict_heq _ _).symm
 
 end restrict
 
