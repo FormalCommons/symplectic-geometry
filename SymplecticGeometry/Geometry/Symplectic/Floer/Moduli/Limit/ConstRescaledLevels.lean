@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevelSources
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.NonequivRescalings
 
 /-!
 # One choice of witnesses for a set of constant rescaled levels
