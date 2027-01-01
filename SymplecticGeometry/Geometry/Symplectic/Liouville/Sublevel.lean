@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
+public import TauCeti.Geometry.Manifold.Distribution.Horizontal
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.Outward
 import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -35,6 +36,12 @@ field to `X` (`VectorField.mfderiv_apply_mpullback`), so `df(X) > 0` gives the c
 
 * `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`: the regular sublevel is a strong
   filling, with `U = univ`.
+* `SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel`:
+  when a regular sublevel is a strong filling for the pull-backs of `σ` and `X`, a map into the
+  level is horizontal for the kernel of its contact form when its composite with the inclusion
+  lies in a set `S` such that `ι_X σ` vanishes on the differential of every map into `S`. The
+  contact form is `-ι^*(ι_Y ι^*σ)` for the pulled-back field `Y`, and `dι` sends `Y` to `X`, so
+  the chain rule gives this.
 
 ## References
 
@@ -92,6 +99,69 @@ theorem isStrongFilling_scalarRegularSublevel (hn : finrank ℝ E = n + 1)
   · exact congrFun (isLiouvilleVectorField_iff.1 <| IsLiouvilleVectorField.mpullback hι
       (hX.of_le (by simp)) hXσ (hY.mdifferentiable (by simp))
       fun x ↦ VectorField.mfderiv_apply_mpullback (hinv x) X) x
+
+section Horizontal
+
+variable {EN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] {HN : Type*} [TopologicalSpace HN]
+  {IN : ModelWithCorners ℝ EN HN} {N : Type*} [TopologicalSpace N] [ChartedSpace HN N]
+
+/-- **Maps into a set on which `ι_X σ` vanishes are horizontal in a regular level.** Let `f` be a
+smooth function on a boundaryless manifold `M` of dimension `n + 1`, `c` a regular value of `f`,
+`σ` a two-form and `X` a vector field on `M`, and `S` a set of `M` such that the one-form
+`ι_X σ` vanishes at `g y` on the image of the differential of `g` at `y`, for every map
+`g : N → M` with range in `S` that is differentiable at `y`. Suppose that the sublevel
+`W = {f ≤ c}`, with its atlas `TauCeti.scalarRegularSublevelChartedSpace` and the pull-backs `σ'`
+and `Y` of `σ` and `X` along the inclusion `W → M`, is a strong filling `hW` (as
+`isStrongFilling_scalarRegularSublevel` gives for a Liouville field), and give the boundary of
+`W`, which is the level `{f = c}`, the contact form `α = fillingContactForm σ' Y`. Then every map
+`γ : N → ∂W` whose composite with the inclusion `∂W → M` takes values in `S` is horizontal for
+the kernel distribution of `α`. -/
+theorem isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel
+    (hn : finrank ℝ E = n + 1) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) ∞ f) {c : ℝ}
+    (hc : IsRegularValue I 𝓘(ℝ) f c) {σ : SmoothTwoForm I M} {X : (x : M) → TangentSpace I x}
+    {S : Set M}
+    (hS : ∀ {g : N → M} {y : N}, range g ⊆ S → MDifferentiableAt IN I g y →
+      ∀ v : TangentSpace IN y, RoughForm.interior X σ.val (g y) ![mfderiv IN I g y v] = 0) :
+    letI := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hc hn
+    haveI := isManifold_scalarRegularSublevel hc hn (by simp) hf
+    ∀ {U : Set {x | f x ≤ c}} (hW : IsStrongFilling
+        (SmoothForm.mpullback Subtype.val
+          (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf) σ)
+        U (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X))
+      {γ : N → (𝓡∂ (n + 1)).boundary {x | f x ≤ c}},
+      range (fun y ↦ ((γ y : {x | f x ≤ c}) : M)) ⊆ S →
+      IsHorizontalMap IN (SmoothForm.kerDistribution (fillingContactForm
+        (SmoothForm.mpullback Subtype.val
+          (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf) σ)
+        hW.fieldSection)) γ := by
+  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hc hn
+  have := isManifold_scalarRegularSublevel hc hn (by simp) hf
+  have hι := contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf
+  have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) hc hn
+  have hb :=
+    (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞)) {x | f x ≤ c}).contMDiff
+  intro U hW γ hs
+  rw [isHorizontalMap_iff_range_mfderiv_le]
+  intro y
+  by_cases hγ : MDifferentiableAt IN (𝓡 n) γ y
+  swap
+  · simp [mfderiv_zero_of_not_mdifferentiableAt hγ]
+  rintro _ ⟨v, rfl⟩
+  let w : {x | f x ≤ c} := (γ y).val
+  have hιw : MDifferentiableAt (𝓡∂ (n + 1)) I Subtype.val w :=
+    (hι w).mdifferentiableAt (by simp)
+  have hbw := (hb (γ y)).mdifferentiableAt (by simp)
+  have hbγ := hbw.comp y hγ
+  have h0 := hS (g := Subtype.val ∘ Subtype.val ∘ γ) hs (hιw.comp y hbγ) v
+  rw [mfderiv_comp_apply y hιw hbγ, mfderiv_comp_apply y hbw hγ, Function.comp_apply,
+    Function.comp_apply, ← mpullback_apply_one, mpullback_interior_at _ _ _ _
+    (VectorField.mfderiv_apply_mpullback (hinv w) X)] at h0
+  rw [SmoothForm.mem_kerDistribution, coe_fillingContactForm, Pi.neg_apply,
+    neg_apply, mpullback_apply_one, IsStrongFilling.coe_fieldSection,
+    SmoothForm.coe_mpullback]
+  exact neg_eq_zero.2 h0
+
+end Horizontal
 
 end SymplecticGeometry
 
