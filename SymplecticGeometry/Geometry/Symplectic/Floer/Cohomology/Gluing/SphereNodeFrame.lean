@@ -254,7 +254,7 @@ theorem exists_isOpen_closedBall_subset_chart_centeredPoint {ρ₀ : ℝ}
     funext fun w ↦ congrArg _ (congrFun hp w)
   have hW : ∀ w ∈ (fun w ↦ (C.centeredPoint e w).2) ⁻¹' ((𝒜 ⟨_, he⟩).chart i).source,
       C.centeredMoebius e • (w : OnePoint ℂ) ∈ ((𝒜 ⟨_, he⟩).chart i).source := by
-    rw [hp]; exact fun _ ↦ id
+    rw [hp]; exact fun _ hw ↦ mem_preimage.1 hw
   -- On the reals, it is a local diffeomorphism at each point of `W`.
   have hL : ∀ w ∈ (fun w ↦ (C.centeredPoint e w).2) ⁻¹' ((𝒜 ⟨_, he⟩).chart i).source,
       IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ω
