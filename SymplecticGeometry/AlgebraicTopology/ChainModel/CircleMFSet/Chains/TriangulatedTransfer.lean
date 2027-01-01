@@ -227,6 +227,7 @@ lemma pairSectionOrbitFamilyHom_def :
 /-- `pairSectionOrbitFamilyHom` sends an equivariant map `σ` over an index `i` to the orbit map
 of the pair of `σ` with the element of `e` over `i`, followed by the map of orbit spaces induced
 by the first projection. -/
+@[simp]
 theorem pairSectionOrbitFamilyHom_app (i : Y.base.ι) (σ : (Y.equivariantFamily X).obj i) :
     (pairSectionOrbitFamilyHom X e).app i σ =
       ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)

@@ -185,25 +185,11 @@ theorem singularChains_d_map_fibreFillingChain_zero
     (((singularChains R).obj (circleBorel.base.obj P).fst).d 2 1).hom
         (r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{0} 0))
           (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-          ((pairSection _ e ≫
-            (simplicial hE).orbitFamilyHom
-              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-            (simplicial hE).base.cellMapFamilyMap
-              ((MulActionHom.fst Circle
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-            σ))).f 2).hom
+          ((pairSectionOrbitFamilyHom _ e).app _ σ))).f 2).hom
           (fibreFillingChain τ hτ R w f)) =
       r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{0} 0))
           (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-          ((pairSection _ e ≫
-            (simplicial hE).orbitFamilyHom
-              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-            (simplicial hE).base.cellMapFamilyMap
-              ((MulActionHom.fst Circle
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-            σ))).f 1).hom
+          ((pairSectionOrbitFamilyHom _ e).app _ σ))).f 1).hom
           (projectedFundamentalChain τ hτ R w f) := by
   rw [map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, HomologicalComplex.Hom.comm,
     ModuleCat.hom_comp, LinearMap.comp_apply, singularChains_d_fibreFillingChain_zero]
@@ -224,14 +210,7 @@ theorem singularChains_d_map_fibreFillingChain {n : ℕ}
     (((singularChains R).obj (circleBorel.base.obj P).fst).d (n + 1 + 2) (n + 2)).hom
         (r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{0} (n + 1)))
           (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-          ((pairSection _ e ≫
-            (simplicial hE).orbitFamilyHom
-              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-            (simplicial hE).base.cellMapFamilyMap
-              ((MulActionHom.fst Circle
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-            σ))).f (n + 1 + 2)).hom
+          ((pairSectionOrbitFamilyHom _ e).app _ σ))).f (n + 1 + 2)).hom
           (fibreFillingChain τ hτ R w f)) =
       (fibreFillingPushforward P R e τ hτ w n).hom
           ((((simplicial hE).chains (CirclePair.forget.obj P).fst R).d (n + 1) n).hom
@@ -242,14 +221,7 @@ theorem singularChains_d_map_fibreFillingChain {n : ℕ}
               (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) +
         (-1 : ℤ) ^ (n + 1) • r • (((singularChains R).map (Y := (circleBorel.base.obj P).fst)
           (TopCat.ofHom
-            ((pairSection _ e ≫
-              (simplicial hE).orbitFamilyHom
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-              (simplicial hE).base.cellMapFamilyMap
-                ((MulActionHom.fst Circle
-                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                  (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-              σ))).f (n + 2)).hom
+            ((pairSectionOrbitFamilyHom _ e).app _ σ))).f (n + 2)).hom
           (projectedFundamentalChain τ hτ R w f) := by
   -- The differential of `g` is the alternating sum of the generators of its faces, and that of
   -- the filling chain is `singularChains_d_fibreFillingChain`, pushed forward along `k_g`.
