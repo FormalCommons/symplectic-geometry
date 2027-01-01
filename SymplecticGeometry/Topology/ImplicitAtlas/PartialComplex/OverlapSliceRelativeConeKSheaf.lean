@@ -42,7 +42,7 @@ same way as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`.
   `TopCat.KSheaf.sheafComposePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`.
 * `regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm`, in the same namespace: the
   isomorphism on germs, the case of `orientationSheafRelativeConeIso` of
-  `SymplecticGeometry.ihom_map_pullbackPushforwardUnit_app_kGerm_twist_pullback_of_iso`.
+  `TopCat.KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso`.
 * `kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app`, in the same
   namespace: the isomorphism is `Γ_J`-equivariant on germs along `φ⁻¹(K)`,
   `φ = regZeroSetOverlapFootprint h`. On the cone side `g` acts by `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`, as in
@@ -210,7 +210,7 @@ theorem regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm {I J : Finset 
   -- `erw`: as in `regZeroSetOverlapSliceKSheafIso_hom_app_kGerm`, the germ is taken in sheaves on
   -- `TopCat.of L`, while `sheafCompose` in the general lemma gives sheaves on `L` with the
   -- topology of the subtype, equal only by unfolding
-  erw [ihom_map_pullbackPushforwardUnit_app_kGerm_twist_pullback_of_iso
+  erw [KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso (𝕆ₑ[k, E] I)
     (𝒜.injective_regZeroSetOverlapSliceMap h) (orientationSheafRelativeConeIso k
       (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
       (interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace hf
