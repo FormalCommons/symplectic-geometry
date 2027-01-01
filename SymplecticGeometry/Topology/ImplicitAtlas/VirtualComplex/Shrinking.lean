@@ -147,8 +147,8 @@ theorem Shrinking.partialVirtualDiagramHom_app (B : Finset A)
       hΓ d x K).trans ?_
     rw [Functor.whiskerRight_app, Shrinking.partialVirtualComplexHom_app]
     exact congrArg _ (NatTrans.ext (funext fun W ↦
-      (supportPairPresheafHom_deformationSupportHom_app_app (φ₁ := OrderHom.id)
-        (φ₂ := OrderHom.id) _ _ _ _ _ K W).trans (S.deformationPairHom_app_app _ _ K W).symm)))
+      (deformationPairPresheafHom_app_app (φ₁ := OrderHom.id) (φ₂ := OrderHom.id) _ _ _ _ _ K
+        W).trans (S.deformationPairHom_app_app _ _ K W).symm)))
 
 variable (𝒜 k hΓ d) in
 /-- The map of interval diagrams of the identity shrinking is the identity. -/
