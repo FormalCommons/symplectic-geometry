@@ -15,7 +15,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationData
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 public import SymplecticGeometry.Topology.ImplicitAtlas.Union
 import Mathlib.Topology.Maps.Strict.Basic
-import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso.Basic
 
 /-!
 # The implicit atlas on the moduli space of stable maps
