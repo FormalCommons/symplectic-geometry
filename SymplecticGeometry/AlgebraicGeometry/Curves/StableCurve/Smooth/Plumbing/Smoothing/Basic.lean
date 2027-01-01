@@ -610,6 +610,15 @@ theorem smoothingPoint_congr (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
   funext p
   rw [smoothingPoint_def, smoothingPoint_def, hB, hS]
 
+/-- The Möbius transformations of the components onto their classes depend on the coordinate
+matrices and the gluing parameters only through the branch matrices and the set of nodes with
+nonzero gluing parameter. -/
+theorem smoothingMoebius_congr (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
+    (hS : {f | τ f ≠ 0} = {f | τ' f ≠ 0}) :
+    C.smoothingMoebius Z τ = C.smoothingMoebius Z' τ' := by
+  funext u
+  rw [smoothingMoebius_def, smoothingMoebius_def, hB, hS]
+
 /-- **Smoothings at equal branch matrices are isomorphic.** If the coordinate matrices and gluing
 parameters `(Z, τ)` and `(Z', τ')` have the same branch matrices, the smoothings of `C` at `τ` in
 the coordinates `Z` and at `τ'` in the coordinates `Z'` are isomorphic, by the identity on each
@@ -648,6 +657,19 @@ theorem smoothingIsoOfEq_mk (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
   rw [smoothingIsoOfEq, Iso.ofComponentEquiv_apply]
   simp
 
+/-- `TreeCurve.smoothingIsoOfEq` commutes with the maps `TreeCurve.smoothingNormalizationMap` from
+the normalization of `C` to those of the two smoothings. -/
+theorem smoothingIsoOfEq_smoothingNormalizationMap
+    (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) (p : Σ _ : C.V, OnePoint ℂ) :
+    smoothingIsoOfEq hB h h' hy (C.smoothingNormalizationMap τ h hy p) =
+      C.smoothingNormalizationMap τ' h' hy p := by
+  rw [smoothingNormalizationMap_def, smoothingNormalizationMap_def, smoothingIsoOfEq_mk,
+    smoothingMoebius_congr hB (C.setOf_ne_zero_eq_of_branchMatrix_eq hB
+      h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero)]
+
 /-- **Smoothings at coordinates rescaled by a dilation are isomorphic.** If `c ≠ 0`, the
 coordinate matrices `Z'` are `Z e * !![c, 0; 0, 1]`, which give the point of coordinate `c * u` in
 `Z e` the coordinate `u`, and the gluing parameters `τ'` are `τ / c ^ 2`, then the smoothings of
@@ -674,6 +696,18 @@ theorem smoothingIsoOfDilation_mk {c : ℂ} (hc : c ≠ 0)
         ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ =
       ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ :=
   smoothingIsoOfEq_mk ..
+
+/-- `TreeCurve.smoothingIsoOfDilation` commutes with the maps
+`TreeCurve.smoothingNormalizationMap` from the normalization of `C` to those of the two
+smoothings. -/
+theorem smoothingIsoOfDilation_smoothingNormalizationMap {c : ℂ} (hc : c ≠ 0)
+    (hZ : ∀ e, Z' e = Z e * !![c, 0; 0, 1]) (hτ : τ' = (c ^ 2)⁻¹ • τ)
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) (p : Σ _ : C.V, OnePoint ℂ) :
+    smoothingIsoOfDilation hc hZ hτ h h' hy (C.smoothingNormalizationMap τ h hy p) =
+      C.smoothingNormalizationMap τ' h' hy p :=
+  smoothingIsoOfEq_smoothingNormalizationMap ..
 
 end OfEq
 
