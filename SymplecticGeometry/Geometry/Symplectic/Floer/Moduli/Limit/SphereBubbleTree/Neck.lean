@@ -37,8 +37,8 @@ the disc of radius `R`:
 
 For the limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereComponentLimits.lean`), whose
-trees are for `σ.J b₀`, the gap can be taken below these thresholds for `J₀ = σ.J b₀`: that
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereComponentLimits/Exists.lean`),
+whose trees are for `σ.J b₀`, the gap can be taken below these thresholds for `J₀ = σ.J b₀`: that
 theorem bounds the gap by any positive function `θ` of `b₀`.
 
 ## Main results

@@ -21,7 +21,7 @@ compact: every root sphere component is attached at a point of attachment of `B`
 The argument is the one of `SymplecticGeometry.Floer.Trajectory.IsStable.le_energyOn`, carried
 to the limit. By
 `SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.le_sum_isAncestor_totalEnergy`
-(`Limit/SphereComponentTrees/Limits.lean`), on stable trajectories the limit energies of `a`
+(`Limit/SphereComponentLimits/Basic.lean`), on stable trajectories the limit energies of `a`
 and of its descendants add up to at least the quantum `ħ` of nonconstant spheres. Were the point of
 `a` not a point of attachment of `B`, that sum would vanish (`ChainLimit.sum_totalEnergy_eq_zero`),
 while `ħ > 0` when `ω` is closed and `M` is compact, by
