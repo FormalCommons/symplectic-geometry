@@ -62,7 +62,9 @@ depends neither on the sequence nor on `θ` and `θ'`:
   (`Trajectory.IsMergedTreePoint`). From readings at a level `c`, or in the neck above a level
   `n`, of `T`, its constant sphere takes the value of `T.sphere c` at the base point of the tree
   of rescaled differences, or of `T.sphere n` at `∞`; when its points are the `y a` themselves,
-  it takes the value of `v j` at that base point. Such a level stays one along every further
+  it takes the value of `v j` at that base point, and its tree of rescaled differences has the
+  lift `y a` of every root component `a` at `z` with a sphere below it that is not constant
+  among its points. Such a level stays one along every further
   subsequence (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`).
 
 The bounds by `θ` and `θ'` let the class results be applied to these limits. With the threshold
@@ -125,9 +127,12 @@ The subsequences are taken in this order.
    by `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`, whose spheres do not change.
    The accounts of the levels hold along `χ₂` as they hold along `φR`; they are read in the
    indexing of `x ∘ ψ`, with their sources read along `χ₂`
-   (`Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint`, with
+   (`Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint` at a bubbling point and
+   `Trajectory.isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint` elsewhere, with
    `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.compStrictMono` for the readings
-   in `T`).
+   in `T`). At a point that does not bubble, the lift of a root with a sphere below it that is
+   not constant is among the points of a ghost level from the lifts, since the roots for which
+   the construction does not record this have only constant spheres below them.
 
 ## Main definitions
 
@@ -144,8 +149,8 @@ The subsequences are taken in this order.
 * `Trajectory.SphereComponentLimits.IsLevelSourcesOfMem`,
   `Trajectory.SphereComponentLimits.IsLevelSourcesOfNotMem`: the same, with the constant levels of
   trees of rescaled differences given through one choice of witnesses for all of them
-  (`BubbleLevelTree.IsConstRescaledLevels`); they imply the predicates above and are carried along
-  the same maps.
+  (`BubbleLevelTree.IsConstRescaledLevels`); they are carried along the same maps, and
+  `IsLevelSourcesOfMem` implies `IsLevelSourceOfMem`.
 * `Trajectory.SphereComponentTrees`: the data above along one subsequence, with its properties as
   named fields; its field `toLimits` is a `Trajectory.SphereComponentLimits`.
 
@@ -156,6 +161,9 @@ The subsequences are taken in this order.
   energy quantum of spheres.
 * `Trajectory.SphereComponentLimits.exists_isAncestor_ne_const`: on stable trajectories, the
   trees of a component and of its descendants have a sphere that is not constant.
+* `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem.exists_forall_mem_of_isStable`: on
+  stable trajectories, the tree of rescaled differences behind a constant level from the lifts at
+  a point that does not bubble has every lift among its points.
 * `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`: a `Trajectory.SphereComponentTrees`
   exists.
 * `Trajectory.SphereComponentTrees.exists_tendsto_nhdsNE`: the limit cylinders have limits at
@@ -515,11 +523,17 @@ root components `a` attached at `z` on the level `j` (`rootComponentsAt`,
 `TrajectoryDomain.IsAttachmentLift`), and embeddings `ιE a d` of sets of levels of the trees `S d`
 into those of `R` that keep the spheres `u d` for `d` a descendant of `a`, such that every level of
 `R` is a level `ιE a d c` with `d` a descendant of `a`, or a constant level of a tree of rescaled
-differences along the whole sequence (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come
-from one source: the `Y a` themselves, or the points of the merged tree of one of the `a`
+differences along the whole sequence, with the set of its points recorded
+(`BubbleLevelTree.IsConstRescaledLevelWithPoints`), whose points all come from one source: the
+`Y a` themselves, or the points of the merged tree of one of the `a`
 (`Trajectory.IsMergedTreePoint`), all read through one pair of readings and centres when the source
 carries a level of a tree `S d` (`Trajectory.MergedTreeSource`). When the source is the `Y a`, the
-constant sphere takes the value `v wQ` at the base point `wQ` of the tree of rescaled differences.
+constant sphere takes the value `v wQ` at the base point `wQ` of the tree of rescaled differences,
+and that tree has among its points every `Y a` for which some sphere `h.u d c` of the tree of a
+descendant `d` of `a` (or of `a` itself) is not constant; a root `a` below which every sphere is
+constant need not have its lift among them. Nothing is recorded of the set of points for the
+other sources. On stable trajectories every root has such a sphere
+(`IsLevelSourceOfNotMem.exists_forall_mem_of_isStable`).
 
 The field `Trajectory.SphereComponentTrees.of_notMem` is stated with this predicate. -/
 def IsLevelSourceOfNotMem (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ → M) (R : BubbleLevelTree 0)
@@ -724,8 +738,9 @@ theorem isLevelSourcesOfMem_def (j : Fin N) (z : ℝ × ℝ)
   Iff.rfl
 
 /-- **Where the levels of a tree at a point that does not bubble come from, with one choice of
-witnesses.** This is `IsLevelSourceOfNotMem` with the same lifts `Y a` and embeddings `ιE a d`, in
-which the levels of `R` that are not a level `ιE a d c` with `d` a descendant of `a` lie in one
+witnesses.** This is `IsLevelSourceOfNotMem`, without the lifts among the points of the ghost
+levels from the lifts, with the same lifts `Y a` and embeddings `ιE a d`, in which the levels of
+`R` that are not a level `ιE a d c` with `d` a descendant of `a` lie in one
 set `G` of constant levels of trees of rescaled differences along the whole sequence whose
 witnesses are chosen once for all of `G` (`BubbleLevelTree.IsConstRescaledLevels`). The sources
 and the relation of the value of a constant sphere to its source and base point are those of
@@ -918,7 +933,9 @@ sets `E a d` of levels of `S d` and embeddings `ιE a d : E a d ↪ R.ι` that k
   base point `wQ` of the tree of rescaled differences, which is not a bubbling point of `c`;
   for readings in the neck above a level `n`, the value `T.sphere n ∞` and the base point
   `T.w n`; when the points are the
-  `y a` themselves, the value `v j wQ`.
+  `y a` themselves, the value `v j wQ`, and the tree of rescaled differences then has among its
+  points every `y a` below which some sphere `u d` is not constant
+  (`BubbleLevelTree.IsConstRescaledLevelWithPoints`).
 
 The last alternative is stated in the indexing of `x ∘ ψ`; it holds along every further
 subsequence too (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`).
