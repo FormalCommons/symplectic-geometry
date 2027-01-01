@@ -265,8 +265,7 @@ variable (Y i) in
 $(p, a) \mapsto (p, \mathrm{toCircle}(a))$: the straight line from the zero section to the unit
 circle in the fibre $\mathbb C$ of $\mathrm{cell}(i) \times \mathbb C$. -/
 def totalCellRadialHomotopy :
-    TopCat.Homotopy (TopCat.ofHom (totalCellZeroMap Y i))
-      (TopCat.ofHom (totalCellUnitCircleMap Y i)) where
+    ContinuousMap.Homotopy (totalCellZeroMap Y i) (totalCellUnitCircleMap Y i) where
   toFun p := (p.2.1, ((p.1 : ℝ) : ℂ) * (p.2.2.toCircle : ℂ))
   continuous_toFun := by fun_prop
   map_zero_left x := by simp
@@ -304,7 +303,9 @@ theorem ofHom_pair_map_fst_whiskerRight_sphereBundleHomotopy :
         (Y := ((circleBorel.total ⋙ CirclePair.forget).obj P).fst)
         (ContinuousMap.fst.comp (σ.pair (e.val i)).map) ▷ TopCat.I ≫
         (sphereBundleHomotopy P).fst.h =
-      (totalCellRadialHomotopy Y i).h ≫
+      TopCat.Homotopy.h (f₀ := TopCat.ofHom (X := TopCat.of (Y.circleCell i).total)
+          (Y := TopCat.of (Y.base.cell i × ℂ)) (totalCellZeroMap Y i))
+          (f₁ := TopCat.ofHom (totalCellUnitCircleMap Y i)) (totalCellRadialHomotopy Y i) ≫
         TopCat.ofHom (Y := (lineBundlePair.obj P).fst) (lineBundleModelMap P e σ) := by
   ext p
   rw [TopCat.comp_app, TopCat.comp_app, TopCat.Homotopy.h_hom_apply,
