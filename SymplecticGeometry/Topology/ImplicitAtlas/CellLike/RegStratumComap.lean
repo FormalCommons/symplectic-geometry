@@ -30,7 +30,10 @@ This file states this, and compares the orientation sheaves, equivariantly:
   `comapRegStratumIioHomeomorph e hdim hbdS I s'` does the same for their boundaries. Both commute
   with the inclusions `Y^s ⊆ Y^t` and `∂Y^s ⊆ Y^s`
   (`inclusion_comapRegStratumIicHomeomorph_inclusion`,
-  `ofHom_inclusion_comp_comapRegStratumIicHomeomorph`, `inclusion_comapRegStratumIioHomeomorph`).
+  `ofHom_inclusion_comp_comapRegStratumIicHomeomorph`, `inclusion_comapRegStratumIioHomeomorph`),
+  and followed by the inclusion of `Y_I^(e s')` in `X_I^reg` it is the inclusion of the closed
+  stratum of `s'` of the change of poset
+  (`isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal`).
 * `comapRegStratumIicHomeomorph_restrictAction`: it intertwines the actions of `∏_(α ∈ I) Γ_α`
   restricted from `X_I^reg` (`TopCat.setCongr_restrictAction`).
 * `comapRegStratumIicOrientationSheafIso k e hdim hbdS I s'`: the pullback along it of the
@@ -196,6 +199,18 @@ theorem ofHom_inclusion_comp_comapRegStratumIicHomeomorph {s' t' : S'} (hst : s'
           (regStratumIic_subset_regStratumIic (e.monotone hst))) := by
   ext y : 1
   exact (σ.inclusion_comapRegStratumIicHomeomorph_inclusion e hdim hbdS I hst y).symm
+
+/-- `comapRegStratumIicHomeomorph` commutes with the inclusions of the closed strata in the regular
+locus `X_I^reg`: followed by the inclusion of `Y_I^(e s')`, as a morphism of `TopCat`
+(`TopCat.isoOfHomeo`), it is the inclusion of the closed stratum of `s'` of the change of
+poset. -/
+theorem isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal (s' : S') :
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I (e s'))) =
+      TopCat.ofHom (ContinuousMap.subtypeVal ((σ.comap e hdim hbdS).regStratumIic I s')) := by
+  ext y : 1
+  simp
 
 /-- **`comapRegStratumIicHomeomorph` is equivariant.** It intertwines the actions of
 `∏_(α ∈ I) Γ_α` on the closed strata of `s'` of the change of poset and of `e s'` of `σ`, both

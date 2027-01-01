@@ -53,10 +53,8 @@ This file states this, and compares their orientation sheaves, equivariantly:
   boundary maps `regStratumBoundaryMap` of the closed strata of `σ.relabel f hf` at `I` and of `σ`
   at `f I` agree under `relabelRegStratumIicOrientationSheafIso`, up to the identification of the
   inverse images along the square `ofHom_inclusion_comp_relabelRegStratumIicHomeomorph`. It is
-  `pushforward_map_regStratumBoundaryMap_of_homeomorph` (`CellLike/BoundaryMapNaturality.lean`)
-  for these homeomorphisms, whose dimensions agree by `Finset.sum_map`, turned into this inverse
-  image form by adjunction (`relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm`,
-  `TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app`).
+  `pullback_map_regStratumBoundaryMap_of_homeomorph` (`CellLike/BoundaryMapNaturality.lean`)
+  for these homeomorphisms, whose dimensions agree by `Finset.sum_map`.
 
 The statements follow those of `CellLike/Restrict/Basic.lean` for the restricted stratification
 (`restrictRegStratumIicHomeomorph`, `isHom_restrictRegStratumIicOrientationSheafIso_hom`), with a
@@ -343,24 +341,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 
 open _root_.TopCat
 
-open IsManifoldBoundaryPair in
-/-- `relabelRegStratumIicOrientationSheafIso k f hf I s` is the adjoint transpose, under
-`φ^* ⊣ φ_*` for `φ = relabelRegStratumIicHomeomorph f hf I s`, of the inverse of the transport
-`orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` along `φ` of the
-orientation sheaf of the closed stratum of `s` of `σ.relabel f hf` at `I`. -/
-theorem relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm (s : S) :
-    (σ.relabelRegStratumIicOrientationSheafIso k f hf I s).hom =
-      ((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k)
-          (isoOfHomeo (X := of _) (Y := of _)
-            (σ.relabelRegStratumIicHomeomorph f hf I s)).hom).homEquiv _ _).symm
-        ((σ.isManifoldBoundaryPair_regStratumIic (I.map f)
-          s).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s) (by rw [Finset.sum_map])
-          (σ.relabelRegStratumIicHomeomorph f hf I s)).inv := by
-  rw [relabelRegStratumIicOrientationSheafIso_def,
-    ← homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
-    Equiv.symm_apply_apply]
-
 /-- **The boundary maps of the relabelled stratification.** For `s < t` with
 `dim t = dim s + 1`, write `φ_s`, `φ_t` for the homeomorphisms `relabelRegStratumIicHomeomorph`
 of the closed strata of `s` and `t` of `σ.relabel f hf` at `I` with those of `σ` at `f I`,
@@ -385,23 +365,11 @@ theorem pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationS
           (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hst.le)))).map
         (σ.relabelRegStratumIicOrientationSheafIso k f hf I t).hom ≫
       (σ.relabel f hf).regStratumBoundaryMap I k hst hdim := by
-  have key := pushforward_map_regStratumBoundaryMap_of_homeomorph (σ.relabel f hf) σ I (I.map f)
-    k hst hst hdim hdim (by rw [Finset.sum_map]) _ _
-    (σ.relabelRegStratumIioHomeomorph f hf I t)
+  rw [relabelRegStratumIicOrientationSheafIso_def, relabelRegStratumIicOrientationSheafIso_def]
+  exact pullback_map_regStratumBoundaryMap_of_homeomorph (σ.relabel f hf) σ I (I.map f) k hst hst
+    hdim hdim (by rw [Finset.sum_map]) _ _ (σ.relabelRegStratumIioHomeomorph f hf I t)
     (σ.ofHom_inclusion_comp_relabelRegStratumIicHomeomorph f hf I hst.le)
     fun z ↦ congrArg Subtype.val (σ.inclusion_relabelRegStratumIioHomeomorph f hf I t z)
-  -- solve the pushforward form for `σ.regStratumBoundaryMap (I.map f) k` followed by the inverse
-  -- of the pushforward transport at `s`
-  rw [← Iso.eq_comp_inv, Category.assoc, Category.assoc, eq_comm, ← Iso.app_inv, Iso.inv_comp_eq,
-    ← Functor.mapIso_hom, ← Iso.eq_inv_comp, Functor.mapIso_inv, Iso.app_hom] at key
-  -- both comparisons are adjoint transposes of pushforward transports; transpose the claim under
-  -- `φ_s^* ⊣ (φ_s)_*` and move the base change morphism to the inverse image side
-  rw [relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm,
-    relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm,
-    ← Adjunction.homEquiv_naturality_left_symm, key,
-    Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom, ← Category.assoc,
-    Adjunction.homEquiv_naturality_right_symm,
-    Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app, Category.assoc]
 
 end BoundaryMap
 

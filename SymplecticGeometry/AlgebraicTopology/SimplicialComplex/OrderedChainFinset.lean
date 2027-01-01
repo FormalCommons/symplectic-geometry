@@ -32,6 +32,8 @@ finite sets, where no complex and no dimension is fixed.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_injective`: the map is injective.
 * `TauCeti.OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff`: its range consists of the
   functions supported on faces of `K` with `n + 1` elements.
+* `TauCeti.OrderedSimplicialChain.nonempty_of_mem_support_toFinsetFinsupp`: every set in the
+  support of the function of a chain is nonempty.
 * `TauCeti.OrderedSimplicialChain.mem_supportedOn_iff_toFinsetFinsupp`: a chain is supported on
   `M` exactly when its function is supported on faces of `M`.
 * `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_boundary_single`: for any ring of
@@ -141,6 +143,12 @@ lemma mem_range_toFinsetFinsupp_iff {f : Finset ι →₀ R} :
 lemma card_of_mem_support_toFinsetFinsupp (x : OrderedSimplicialChain K R n) {s : Finset ι}
     (hs : s ∈ (toFinsetFinsupp R n x).support) : #s = n + 1 :=
   (mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ x) s hs).2
+
+/-- Each set in the support of the function of an ordered `n`-chain is nonempty, since it has
+`n + 1` elements. -/
+lemma nonempty_of_mem_support_toFinsetFinsupp (x : OrderedSimplicialChain K R n)
+    {s : Finset ι} (hs : s ∈ (toFinsetFinsupp R n x).support) : s.Nonempty :=
+  card_pos.mp <| card_of_mem_support_toFinsetFinsupp x hs ▸ n.succ_pos
 
 /-- Moving a chain to an equal degree with `LinearEquiv.cast` does not change its function on
 finite sets. -/
