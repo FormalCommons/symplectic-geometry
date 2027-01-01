@@ -228,6 +228,12 @@ theorem MergedTreeSource.comp_mk_some {k : ℕ} {T : Fin k → BubbleLevelTree 0
       ⟨d, Option.some (c, fun c ν ↦ Rd c (χ ν), fun c ν ↦ q c (χ ν))⟩ :=
   (rfl)
 
+/-- A source read along `χ₀` and then along `χ` is the source read along `χ₀ ∘ χ`. -/
+@[simp]
+theorem MergedTreeSource.comp_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ₀ χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ₀).comp χ = s.comp (χ₀ ∘ χ) := by
+  obtain ⟨d, _ | _⟩ := s <;> rfl
+
 variable {σ} in
 /-- **The points of the merged tree of a component.** For components `a` and `d` of a forest with
 parent map `p`, whose components are `f ν` on the trajectories `x ν`, read through the
