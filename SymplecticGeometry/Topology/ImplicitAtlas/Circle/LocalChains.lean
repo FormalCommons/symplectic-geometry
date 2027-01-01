@@ -132,7 +132,8 @@ omit [ContinuousSMul Circle M] in
 /-- A step of `isHomotopyKSheaf_circleLocalChainKPresheaf`: the preimages $Z(K) \times ES^1$ of
 the sets `Z K` in $M \times ES^1$. -/
 private def borelPreimage : Compacts X →o Set (M × ULift.{u} circleUniversalSpace) :=
-  ⟨fun K ↦ Prod.fst ⁻¹' Z K, fun _ _ h ↦ preimage_mono (Z.monotone h)⟩
+  (OrderHom.ofClass (CompleteLatticeHom.setPreimage
+    (Prod.fst : M × ULift.{u} circleUniversalSpace → M))).comp Z
 
 omit [TopologicalSpace M] [MulAction Circle M] [ContinuousSMul Circle M] in
 private lemma borelPreimage_apply (K : Compacts X) : borelPreimage Z K = Prod.fst ⁻¹' Z K :=

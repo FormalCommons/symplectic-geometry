@@ -570,7 +570,7 @@ def deformationBoundaryCirclePairPresheaf :
     (fun z K ↦ 𝒮.mapsTo_smul_compl_preimage_deformationSupport
       (MulAction.smul_preimage_orbitRel_mk
         (K : Set (MulAction.orbitRel.Quotient Circle X))) I hJB z)
-    fun g _ p hp h ↦ hp ((Core.deformationAction_mem_deformationSupport_iff g p.val).1 h)
+    fun g _ _ hp ↦ 𝒜.mapsTo_smul_compl_deformationSupportHom I hJB g _ hp
 
 @[simp]
 theorem deformationBoundaryCirclePairPresheaf_obj
