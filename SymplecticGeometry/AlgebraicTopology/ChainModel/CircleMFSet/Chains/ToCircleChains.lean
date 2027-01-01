@@ -354,7 +354,6 @@ theorem fibreFillingCochain_v_chainsLof (n : ℕ) {p q : ℤ} (hp : (embeddingUp
     (fibreFillingPushforward_chainsLof P R e τ hτ w f σ r)).trans
     ((congrArg _ (LinearMap.map_smul _ r _)).trans (LinearMap.map_smul _ r _))
 
-open scoped CategoryTheory.Prod in
 /-- **The cone equation for the cochain of the filling chains** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. The cochain `fibreFillingCochain P R e τ hτ w` of degree `0` into the chains of
 the Borel base and the cocycle `transferTriangulationCocycle P R e τ hτ w` of degree `1` into the
@@ -367,10 +366,13 @@ differential of `g` plus $(-1)^n (k_g)_* P_f$ (`singularChains_d_map_fibreFillin
 (`transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`). -/
 theorem δ_fibreFillingCochain_add_comp_borelChainMap :
     δ 0 1 (fibreFillingCochain P R e τ hτ w) +
-      (transferTriangulationCocycle P R e τ hτ w : Cochain _ _ 1).comp
-        (Cochain.ofHom ((circleChains.chainsFunctor (ModuleCat.{0} R) 1).map
-          (X := (ModuleCat.of R R, CirclePair.forget.obj (total.obj P)))
-          (𝟙 (ModuleCat.of R R) ×ₘ circleBorel.app P))) (add_zero 1) = 0 := by
+      (transferTriangulationCocycle P R e τ hτ w).val.comp
+        -- The ascription names the target of the projection as the chains of the Borel base,
+        -- the target of `fibreFillingCochain`, so that the sum is well typed.
+        (Cochain.ofHom ((circleChains.borelChainMap (ModuleCat.{0} R)).app
+          (ModuleCat.of R R, P)) : Cochain _ ((circleChains.chainsFunctor (ModuleCat.{0} R) 1).obj
+            (ModuleCat.of R R, circleBorel.base.obj P)) 0) (add_zero 1) = 0 := by
+  rw [circleChains.borelChainMap_app]
   refine Cochain.ext _ _ fun p q hpq => ?_
   rw [Cochain.add_v, Cochain.zero_v]
   obtain ⟨n, hp⟩ | hp : (∃ n : ℕ, (embeddingUpIntLE (-1)).f n = p) ∨ 0 ≤ p := by
@@ -416,21 +418,6 @@ theorem δ_fibreFillingCochain_add_comp_borelChainMap :
     rw [Int.negOnePow_succ, Units.neg_smul, Units.smul_def, Int.coe_negOnePow_natCast]
     exact add_neg_cancel _
 
-/-- The cone equation `δ_fibreFillingCochain_add_comp_borelChainMap` with the Borel projection
-written as the component `(circleChains.borelChainMap _).app (ModuleCat.of R R, P)`: the
-hypothesis that `CochainComplex.mappingCone.lift` asks of the cochain
-`fibreFillingCochain P R e τ hτ w` and the cocycle `transferTriangulationCocycle P R e τ hτ w`
-in `toCircleChains`. The type ascription names the target of the projection as the chains of
-the Borel base, the target of `fibreFillingCochain`, so that the sum is well typed. -/
-theorem δ_fibreFillingCochain_add_comp_borelChainMap_app :
-    δ 0 1 (fibreFillingCochain P R e τ hτ w) +
-      (transferTriangulationCocycle P R e τ hτ w).val.comp
-        (Cochain.ofHom ((circleChains.borelChainMap (ModuleCat.{0} R)).app
-          (ModuleCat.of R R, P)) : Cochain _ ((circleChains.chainsFunctor (ModuleCat.{0} R) 1).obj
-            (ModuleCat.of R R, circleBorel.base.obj P)) 0) (add_zero 1) = 0 := by
-  rw [circleChains.borelChainMap_app]
-  exact δ_fibreFillingCochain_add_comp_borelChainMap P R e τ hτ w
-
 /-- **The chain map into the cone of the Borel projection** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. For a circle pair `P` with ambient space `X`: the chain map from the equivariant
 chains of `simplicial hE` on `X`, with degree `n` in cochain degree $-(n+1)$ as
@@ -455,7 +442,7 @@ def toCircleChains :
   CochainComplex.mappingCone.lift ((circleChains.borelChainMap (ModuleCat.{0} R)).app
     (ModuleCat.of R R, P)) (transferTriangulationCocycle P R e τ hτ w)
     (fibreFillingCochain P R e τ hτ w)
-    (δ_fibreFillingCochain_add_comp_borelChainMap_app P R e τ hτ w)
+    (δ_fibreFillingCochain_add_comp_borelChainMap P R e τ hτ w)
 
 /-- `toCircleChains` is `CochainComplex.mappingCone.lift` of the cocycle of the transfer through a
 triangulation and the cochain of the filling chains. -/
@@ -464,7 +451,7 @@ lemma toCircleChains_def :
       CochainComplex.mappingCone.lift ((circleChains.borelChainMap (ModuleCat.{0} R)).app
         (ModuleCat.of R R, P)) (transferTriangulationCocycle P R e τ hτ w)
         (fibreFillingCochain P R e τ hτ w)
-        (δ_fibreFillingCochain_add_comp_borelChainMap_app P R e τ hτ w) :=
+        (δ_fibreFillingCochain_add_comp_borelChainMap P R e τ hτ w) :=
   (rfl)
 
 /-- **The component of `toCircleChains` in the chains of the total space**: followed by the
