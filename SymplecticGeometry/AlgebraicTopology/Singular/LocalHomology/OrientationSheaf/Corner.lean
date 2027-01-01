@@ -359,8 +359,6 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     let := hF.boundary.chartedSpace
     let yC : (modelWithCornersHalfSpaceOrSelf.{w} ((n + 1 : ℤ) - 1).toNat).interior C :=
       ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩
-    have hd : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin ((n + 1 : ℤ) - 1).toNat))) = n := by
-      rw [finrank_ulift_euclideanSpace_fin]; omega
     have := isIso_localHomologyMap_inclusion k hC hCbF hCopen yC n
     refine (ModuleCat.mono_iff_injective (localHomologyMap (ModuleCat.of k k)
       (ContinuousMap.inclusion hCbF) (ContinuousMap.preimage_inclusion_singleton hCbF y).subset
@@ -372,7 +370,7 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     have hres :=
     stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
       k (modelWithCornersHalfSpaceOrSelf.{w} ((n + 1 : ℤ) - 1).toNat) hC hCbF hCopen
-      finrank_ulift_euclideanSpace_fin yC (by omega) hd
+      finrank_ulift_euclideanSpace_fin yC (d := n) (by omega)
     simp only [orientationSheafStalkLocalHomologyIso_hom_def, Category.assoc] at hres
     rw [hres, ConcreteCategory.comp_apply _ _ sF, hgerm' _ hyU]
     -- `rfl`: the two sides differ only in how they write the points `y ∈ F` and `y ∈ bF`
