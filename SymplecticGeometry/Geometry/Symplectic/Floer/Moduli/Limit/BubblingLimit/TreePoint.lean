@@ -270,25 +270,14 @@ theorem eventually_treePoint_notMem_nodeSet
           (h.spheres.L a).w₀ ∞ = (h.T i z).sphere j (equivRealProdCLM.symm w))) :
     ∀ᶠ ν in atTop, (h.treePoint i z j w ν : GluedCurve (y ν).domain.data) ∉
       nodeSet (y ν).domain.data := by
-  have hlr := (h.T i z).tendsto_levelRescale_of_isConvergentRoot j w
   simp only [treePoint_def]
-  refine h.eventually_levelPoint_notMem_nodeSet_of_eventually_ne fun a ha hr ↦ ?_
-  by_cases hz : h.spheres.i a = i ∧
-      (h.spheres.s₀ a, h.spheres.t₀ a) = (z.val.1, (z.val.2 : AddCircle (1 : ℝ)))
-  · -- A root attached at `z` is placed in the tree, away from the rescalings of `w`.
-    obtain ⟨hai, hst⟩ := hz
-    obtain ⟨hs, ht⟩ := Prod.mk_inj.1 hst
-    obtain ⟨Y, hY⟩ := hai ▸ h.spheres.exists_lift_attachmentPoint a hs ht
-    have hne := (h.isLevelOrNeckLimit_T i z a ha hai Y hY).eventually_ne_levelRescale
-      (fun k ↦ ((h.T i z).prop k).eventually_pos.mono fun _ hε ↦ hε.ne') hw
-      (hroot a ha hai Y hY)
-    filter_upwards [h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (i := i) hY.tendsto hlr
-      hne] with ν hν heq
-    obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 ((hY.cylinderCoord_eq ν).symm.trans heq)
-    exact hν (h.levelPoint_eq_levelPoint_iff.2 ⟨add_left_cancel h₁, h₂⟩)
-  · -- Any other root on the cylinder is attached away from `z` or on another level.
-    exact h.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto hc hlr hr
-      fun hai hst ↦ hz ⟨hai, hst⟩
+  refine h.eventually_levelPoint_notMem_nodeSet_of_tendsto hc
+    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w) fun a ha hai hst ↦ ?_
+  -- A root attached at `z` is placed in the tree, away from the rescalings of `w`.
+  obtain ⟨hs, ht⟩ := Prod.mk_inj.1 hst
+  obtain ⟨Y, hY⟩ := hai ▸ h.spheres.exists_lift_attachmentPoint a hs ht
+  exact ⟨Y, hY, (h.isLevelOrNeckLimit_T i z a ha hai Y hY).eventually_ne_levelRescale
+    (fun k ↦ ((h.T i z).prop k).eventually_pos.mono fun _ hε ↦ hε.ne') hw (hroot a ha hai Y hY)⟩
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 

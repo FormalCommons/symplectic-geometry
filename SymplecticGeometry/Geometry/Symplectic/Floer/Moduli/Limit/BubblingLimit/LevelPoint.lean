@@ -19,7 +19,8 @@ level `i` of `B` has, in each `y ν`, a counterpart: the point `ChainLimit.level
 coordinates `(c (lev i) ν + s, t)` on the cylinder of `y ν` that carries the level `lev i`. It
 is a point of the punctured domain of `y ν`, so it is never a puncture. This file shows that
 these points tell apart the points of the levels of `B`, and that the maps of the `y ν` at them
-converge to the map of `B`. When the `y ν` are stable, `ω` is closed and `M` is compact, the
+converge to the map of `B`, and, in the necks of the trees at the bubbling points, to their
+spheres. When the `y ν` are stable, `ω` is closed and `M` is compact, the
 points of a level off its points of attachment are, from some `ν` on, not nodes of the domains
 of the `y ν`: a node on a cylinder is where a root sphere component is attached, and the roots
 on the cylinder of the level are attached near points of attachment of `B` or near other levels.
@@ -46,12 +47,20 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
   `y ν` at the points of `p` tend to the map of `B` at `p`.
 * `ChainLimit.tendstoLocallyUniformlyOn_u_levelPoint`: and they do so locally uniformly in `p`,
   after `e`, off the bubbling points.
+* `ChainLimit.tendsto_u_levelPoint_sphere_root`,
+  `ChainLimit.tendsto_u_levelPoint_sphere_of_parent_eq_some`: after `e`, at moving points in the
+  neck above the root of the tree `h.T i z` at a bubbling point, or in the neck between a level of
+  that tree and a child level, the maps of the `y ν` tend to the root sphere at `∞`, or to the
+  sphere of the parent level at the point where the child is found.
 * `ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`: the point of attachment of
   a sphere component on the cylinder of a level eventually differs from the points of moving
   points `q ν → q₀` on that level, unless the component lies on the level with limit point `q₀`.
 * `ChainLimit.eventually_levelPoint_notMem_nodeSet_of_eventually_ne`: moving points of a level
   whose coordinates the points of attachment of the roots eventually avoid are eventually not
   nodes.
+* `ChainLimit.eventually_levelPoint_notMem_nodeSet_of_tendsto`: moving points `q ν → q₀` of a
+  level are eventually not nodes, if every root attached at the image of `q₀` on the level has
+  lifts of its points of attachment that eventually differ from `q ν`.
 * `ChainLimit.eventually_levelPoint_notMem_nodeSet`: on stable trajectories, the points of `p` on a
   level are eventually not nodes, if `p` is not a point of attachment of the level.
 
@@ -66,6 +75,7 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
 public section
 
 open Filter Function Set Topology TauCeti NodalGluing
+open scoped OnePoint
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
@@ -238,6 +248,31 @@ theorem tendstoLocallyUniformlyOn_u_levelPoint (i : Fin (B.k + 1)) :
   simp only [u_levelPoint]
   exact (h.isCylinderLevelLimit i).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp
 
+/-- **The maps converge in the neck above the root of a tree at a bubbling point.** Let `z` be a
+bubbling point of the level `i` of `B` and `p ν → z` points of the plane whose readings at the
+root of the tree `h.T i z` tend to infinity in norm. Then, after `e`, the maps of the `y ν` at the
+points of `p ν` on the level `i` tend to `e` of the root sphere of `h.T i z` at `∞`. -/
+theorem tendsto_u_levelPoint_sphere_root (i : Fin (B.k + 1)) (z : h.Z i) {p : ℕ → ℝ × ℝ}
+    (hp : Tendsto p atTop (𝓝 z.val))
+    (hp' : Tendsto (fun ν ↦ ‖(h.T i z).levelCoord (h.T i z).root ν (p ν)‖) atTop atTop) :
+    Tendsto (fun ν ↦ e ((y ν).u (h.levelPoint i (p ν) ν))) atTop
+      (𝓝 (e ((h.T i z).sphere (h.T i z).root ∞))) := by
+  simpa only [u_levelPoint] using h.tendsto_sphere_root_T i z hp hp'
+
+/-- **The maps converge in the neck between two levels of a tree at a bubbling point.** Let `z` be
+a bubbling point of the level `i` of `B`, let `b` be a child of the level `a` in the tree
+`h.T i z`, and let `p ν` be points of the plane whose readings at `a` tend to the point
+`(h.T i z).w b` at which `b` is found and whose readings at `b` tend to infinity in norm. Then,
+after `e`, the maps of the `y ν` at the points of `p ν` on the level `i` tend to `e` of the sphere
+of `a` at `(h.T i z).w b`, read in the complex coordinate. -/
+theorem tendsto_u_levelPoint_sphere_of_parent_eq_some (i : Fin (B.k + 1)) (z : h.Z i)
+    {a b : (h.T i z).ι} (hab : (h.T i z).parent b = some a) {p : ℕ → ℝ × ℝ}
+    (hpa : Tendsto (fun ν ↦ (h.T i z).levelCoord a ν (p ν)) atTop (𝓝 ((h.T i z).w b)))
+    (hpb : Tendsto (fun ν ↦ ‖(h.T i z).levelCoord b ν (p ν)‖) atTop atTop) :
+    Tendsto (fun ν ↦ e ((y ν).u (h.levelPoint i (p ν) ν))) atTop
+      (𝓝 (e ((h.T i z).sphere a (Complex.equivRealProdCLM.symm ((h.T i z).w b))))) := by
+  simpa only [u_levelPoint] using h.tendsto_sphere_of_parent_eq_some_T i z hab hpa hpb
+
 /-- **The point of attachment of a sphere component eventually differs from moving points.** Let
 the shifts of the levels drift apart on each cylinder, and let `a` be a sphere component whose
 level is carried by the same cylinder as the level `i` of `B`. Let `q ν → q₀` be points of the
@@ -325,6 +360,41 @@ theorem eventually_levelPoint_notMem_nodeSet_of_eventually_ne {i : Fin (B.k + 1)
   rw [h.spheres.parent_eq, Option.map_eq_none_iff] at hv
   rw [h.spheres.attachedIndex_eq] at hidx
   exact hν a hv (Fin.cast_injective _ hidx) hcoord
+
+/-- **Moving points of a level that avoid the lifts of the roots at their limit are eventually
+not nodes.** Let the shifts of the levels drift apart on each cylinder, and let `q ν → q₀` be
+points of the plane. Suppose that every root `a` on the level `i` whose limit point
+`(s₀ a, t₀ a)` is the image of `q₀` in `ℝ × ℝ/ℤ` has points `Y ν → q₀` that give the shifted
+coordinates of its point of attachment (`TrajectoryDomain.IsAttachmentLift`) and that eventually
+differ from `q ν`. Then eventually the point of `q ν` on the level `i` is not a node of the
+domain of `y ν`.
+
+The roots attached at the image of `q₀` are told apart from the points `q ν` by their lifts
+(`ChainLimit.eventually_levelPoint_ne_levelPoint_of_eventually_ne`); the other roots on the
+cylinder are attached near other points or on other levels
+(`ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`). -/
+theorem eventually_levelPoint_notMem_nodeSet_of_tendsto
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i : Fin (B.k + 1)} {q : ℕ → ℝ × ℝ} {q₀ : ℝ × ℝ} (hq : Tendsto q atTop (𝓝 q₀))
+    (hroot : ∀ a : Fin h.spheres.k, h.spheres.p a = none → h.spheres.i a = i →
+      (h.spheres.s₀ a, h.spheres.t₀ a) = (q₀.1, (q₀.2 : AddCircle (1 : ℝ))) →
+      ∃ Y : ℕ → ℝ × ℝ, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
+        (fun ν ↦ h.spheres.f ν a) (fun ν ↦ c (h.lev i).1 (h.lev i).2 ν) q₀ Y ∧
+        ∀ᶠ ν in atTop, Y ν ≠ q ν) :
+    ∀ᶠ ν in atTop, (h.levelPoint i (q ν) ν : GluedCurve (y ν).domain.data) ∉
+      nodeSet (y ν).domain.data := by
+  refine h.eventually_levelPoint_notMem_nodeSet_of_eventually_ne fun a ha hr ↦ ?_
+  by_cases hz : h.spheres.i a = i ∧
+      (h.spheres.s₀ a, h.spheres.t₀ a) = (q₀.1, (q₀.2 : AddCircle (1 : ℝ)))
+  · -- A root attached at the image of `q₀` is kept away from the points `q ν` by its lift.
+    obtain ⟨Y, hY, hne⟩ := hroot a ha hz.1 hz.2
+    filter_upwards [h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (i := i) hY.tendsto hq
+      hne] with ν hν heq
+    obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 ((hY.cylinderCoord_eq ν).symm.trans heq)
+    exact hν (h.levelPoint_eq_levelPoint_iff.2 ⟨add_left_cancel h₁, h₂⟩)
+  · -- Any other root on the cylinder is attached away from the image of `q₀` or on another level.
+    exact h.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto hc hq hr
+      fun hai hst ↦ hz ⟨hai, hst⟩
 
 /-- **The points of a level are eventually not nodes.** Let `M` be compact, `ω` closed, every
 `y ν` stable, and let the shifts of the levels drift apart on each cylinder. If the image of
