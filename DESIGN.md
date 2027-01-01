@@ -36,7 +36,12 @@ fundamental class, flow category diagrams, circle actions, and their use
 for Gromov–Witten classes, Hamiltonian Floer cohomology and the Arnold
 conjecture. Part 76 covers the items that #21354 releases on the integral
 Morse cochain complex of a Morse function and a Morse–Smale metric, after
-Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916). The parts are
+Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916). Parts 77–80
+cover the items that #33636 releases from the plan's page *Lefschetz
+fibrations on Stein and Weinstein domains* (`RG8CH`), after Giroux–Pardon
+[GirouxPardon2017], with Cieliebak–Eliashberg [CieliebakEliashberg2012] for
+the passage from Weinstein to Stein domains and Weinstein [Weinstein1991]
+for the handles. The parts are
 named after their mathematics, not after a page, so that the next pages
 extend them or add parts beside them.
 
@@ -47,7 +52,8 @@ to `c9d170eed5a8` (#2025) was the first of several, each made by an
 issue "Move Tau Ceti to `<commit>`"; `lakefile.toml` gives the commit
 pinned now.
 Parts 57–66 were checked against Tau Ceti `0651fdbae946` and the
-Mathlib it pins, and parts 67–76 against Tau Ceti `ee9a02b7a01f`.
+Mathlib it pins, parts 67–76 against Tau Ceti `ee9a02b7a01f`, and parts
+77–80 against Tau Ceti `cfcbe3fbcc2f`.
 Paths of Tau Ceti files are given
 relative to `.lake/packages/TauCeti/TauCeti/`.
 
@@ -484,7 +490,7 @@ bracket is negated.
 
 ### Blowups, sums and Donaldson hypersurfaces
 
-These conventions serve parts 57–66, for
+These conventions serve parts 57–66, and the last two also parts 77–80, for
 `atlas/constructing-symplectic-manifolds.md` and the auxiliary pages
 `auxiliary/first-chern-class.md` and `auxiliary/connected-sums-and-blowups.md`.
 The book's $\omega_0$ and $J_0$ are *Standard model*'s, as in the rest of
@@ -559,7 +565,21 @@ the library.
   `TauCeti.IsSteinManifold` is defined by holomorphic convexity; the
   library's Stein structures are exhausting strictly plurisubharmonic
   functions, and *Stein and Weinstein structures* relates the two only if
-  a milestone needs it.
+  a milestone needs it. *Stein Lefschetz fibrations* needs one direction:
+  a complex manifold with a Stein function is `TauCeti.IsSteinManifold`
+  (Hörmander's solution of the Levi problem).
+- **Domains with boundary or corners in a complex manifold.** Parts 77–80
+  follow Giroux–Pardon: a complex manifold with boundary or corners is a
+  closed subset `V` of a boundaryless complex manifold `Ṽ` in the sense
+  above, of the same dimension, and a smooth or holomorphic function on it
+  is one that is smooth or holomorphic on an open neighbourhood of `V` in
+  `Ṽ`. Where a statement needs `V` as a Lean manifold with boundary, such
+  as a Weinstein domain in the sense of `SymplecticGeometry.IsWeinsteinDomain`,
+  it takes a compact manifold `W` over the half-space and a smooth
+  embedding of `W` onto `V`; *Stein domains* proves that one exists. The
+  form $\omega_\phi$ and the metric $\omega_\phi(\cdot,J\cdot)$ are those
+  of the bullet above; Giroux–Pardon's form $i\partial\bar\partial\phi$ is
+  half of $\omega_\phi$, which changes their constants only.
 
 ### Virtual techniques and Floer cohomology
 
@@ -616,7 +636,9 @@ parallel transport, principal connections and fibre integrals of parts
 47, 48, 50 and 51, and the virtual orientation sheaf and class, flow
 category diagrams and stable curves of parts 68, 70 and 72, and the
 negative gradient flow of a metric and its Morse–Smale condition, which
-part 75 defines and part 76 uses.
+part 75 defines and part 76 uses, and the domains with boundary or
+corners, Stein domains and the deformations of Stein and Weinstein domains
+of part 77, which parts 79 and 80 use.
 
 | Notion | Representation | Where |
 |---|---|---|
@@ -671,6 +693,8 @@ part 75 defines and part 76 uses.
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
 | Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/MorseSmale.lean`) | *Hamiltonian Floer cohomology* |
 | Orientation line of a module over an ordered commutative ring, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
+| Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*) | *Stein domains* |
+| Stein domain; deformation equivalence of Stein domains and of Weinstein domains; the Weinstein domain $\mathcal W(V,\phi)$ | `Geometry/Manifold/Complex/SteinDomain/`, `Geometry/Symplectic/Weinstein/Deformation.lean`, `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` | *Stein domains* |
 
 ### Standard model: the definitions and their API
 
@@ -4521,6 +4545,209 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   definition exists (see *Milestones*), is added by the issue of
   `MorseSmaleMetric.lean`.
 
+### 77. Stein domains (needs `design/stein-domains.md`)
+
+For the items of #33636: the compact domains that Giroux–Pardon's results
+are about, and the two deformation relations in which they are stated.
+
+- **Files:** `Geometry/Manifold/Complex/Domain/Basic.lean` (domains with
+  boundary and with corners in a boundaryless complex manifold, as the
+  conventions say: closed sets with dense interior, cut out near each
+  frontier point by one smooth function with nonzero differential, or by
+  one or two with independent differentials; a compact manifold over the
+  half-space embedded onto a domain with boundary, from Tau Ceti's charts
+  on a regular sublevel, `TauCeti.scalarRegularSublevelChartedSpace` in
+  `Geometry/Manifold/RegularValue/Scalar/Sublevel/Basic.lean`),
+  `Geometry/Manifold/Complex/Domain/Holomorphic.lean`
+  (smooth and holomorphic functions on a domain, as functions on a
+  neighbourhood; a theorem that a function smooth on the embedded manifold
+  with boundary has such an extension, so that the plan's smooth functions
+  are these), `Geometry/Manifold/Complex/SteinDomain/Basic.lean` (Stein
+  domains; the sublevel $\{\phi\le0\}$ of a Stein function with $0$ a
+  regular value is one, and every Stein domain is such a sublevel after a
+  change of the function near the boundary),
+  `Geometry/Manifold/Complex/SteinDomain/Deformation.lean` (deformation
+  equivalence of Stein domains, with the plan's integrable structures
+  $J_t$ on a fixed manifold with boundary; it is an equivalence relation;
+  and a family of regular sublevels of one complex manifold, smooth in the
+  parameter, is a deformation), `Geometry/Manifold/Morse/BirthDeath/Family.lean`
+  (a smooth one-parameter family of functions on a compact manifold with
+  boundary, with a regular level at the boundary, becomes after a
+  $C^2$-small change away from the boundary a family of generalized Morse
+  functions in the sense of *Stein and Weinstein structures*, from Tau
+  Ceti's genericity of birth–death families in
+  `Geometry/Manifold/Morse/Cerf/Generic.lean` and its normal form
+  `TauCeti.HasManifoldBirthDeathCriticalPointsOn.exists_birthDeathPotential_chart`),
+  `Geometry/Symplectic/Weinstein/Deformation.lean` (deformation
+  equivalence of Weinstein domains: a smooth family of
+  `SymplecticGeometry.IsWeinsteinDomain` on a fixed compact manifold, whose
+  functions are already allowed birth–death points, with isomorphisms at
+  the ends; an equivalence relation) and
+  `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` (the Weinstein domain
+  $\mathcal W(V,\phi)$ of a Stein domain whose function is Morse, on an
+  embedded manifold with boundary, with the field
+  `SymplecticGeometry.dCLiouvilleField`; a deformation of Stein domains
+  whose functions are generalized Morse gives a deformation of their
+  Weinstein domains).
+- **Builds on:** the merged *Stein and Weinstein structures*
+  (`Geometry/Manifold/Complex/Plurisubharmonic.lean`,
+  `Weinstein/Basic.lean`, `Weinstein/OfStein.lean` and
+  `Weinstein/SublevelIsotopy.lean`); the library's diffeotopy
+  `SymplecticGeometry.exists_diffeotopy_comp_eq_add_of_isRegularValue`
+  (`Geometry/Manifold/Morse/SublevelIsotopy.lean`), which moves a family of
+  regular sublevels onto a fixed one; the merged *Nijenhuis tensor* and
+  *Smooth families*.
+- **Milestones:** *Stein domain*. The design file fixes the Lean form of
+  the domains, of the integrable structures on a manifold with boundary and
+  of strict plurisubharmonicity for them, says which extension theorem for
+  smooth functions across the boundary it proves or takes from Tau Ceti,
+  and treats complex dimension zero, where a Stein domain is a finite set
+  with empty boundary.
+
+### 78. Holomorphic quantitative transversality (needs `design/holomorphic-transversality.md`)
+
+For the items of #33636: Giroux–Pardon's Theorem 1.7 and its proof in
+§§2–4, Donaldson's method for holomorphic functions on a Stein manifold
+$\bar V$ with the weight $e^{-k\phi}$, with transversality along the real
+hypersurface $Y=\phi^{-1}(0)$.
+
+- **Files:** in `Geometry/Manifold/Complex/Transversality/`: `Local.lean`
+  (Giroux–Pardon's Proposition 4.1: on a ball of $\mathbb C^n$, a bounded
+  holomorphic function, corrected by an affine function with small
+  coefficients, is quantitatively transverse along $\{\operatorname{Re}z_1=0\}$
+  and its field of complex tangencies), `PeakFunction.lean` (their §3:
+  holomorphic functions on $\bar V$ concentrated near a point of $Y$ at
+  scale $k^{-1/2}$, with Gaussian decay for the weight $e^{-k\phi}$) and
+  `Global.lean` (the iteration over the colours of a separated net of $Y$,
+  and the milestone).
+- **Builds on:** the merged *Stein and Weinstein structures*: the Stein
+  functions of `Plurisubharmonic.lean`, the weighted $L^2$ solution of
+  $\bar\partial$ in `Geometry/Manifold/Complex/Dbar/` (its
+  `Existence.lean`, on a relatively compact domain cut out by a strictly
+  plurisubharmonic function, such as a sublevel of $\phi$) and the pointwise
+  bounds of `Geometry/Manifold/Complex/WeightedPointwise.lean`; the merged
+  files of *Asymptotically holomorphic sections*: the steps of Auroux's
+  avoidance estimate (polynomial truncation, algebraic dependence, tube
+  volumes) for `Local.lean`, and `SeparatedNet.lean` with the colouring of
+  `GlobalTransversality.lean` for `Global.lean`. Those files are written for
+  approximately holomorphic functions and for sections of a line bundle on
+  a closed manifold; the design file says which statements apply as they
+  are, to a holomorphic function and to a net of the compact $Y$, and which
+  need a generalization in a refactor issue of their own.
+- **Milestones:** *Quantitatively transverse holomorphic functions on Stein
+  manifolds*.
+
+### 79. Stein Lefschetz fibrations (needs `design/stein-lefschetz-fibrations.md`)
+
+For the items of #33636: Giroux–Pardon's Definition 1.4, Theorems 1.5 and
+1.6, and §5.
+
+- **Files:** in `Geometry/Manifold/Complex/SteinLefschetz/`: `Basic.lean`
+  (Stein Lefschetz fibrations over the closed unit disc: a compact domain
+  with corners of *Stein domains*, a function holomorphic near it with the
+  vertical and horizontal faces, finitely many interior critical points
+  with distinct values and the model $\pi(p)+\sum_iz_i^2$, and a function as
+  for a Stein domain on the horizontal face; a theorem that the regular
+  fibres are Stein domains of one dimension less), `Smoothing.lean` (the
+  functions $\Phi_{\phi,g}$, the three parts of the proposition, and the
+  smoothing as a deformation class) and `Existence.lean` (both parts of the
+  theorem and its corollary for every Stein domain); and
+  `Geometry/Manifold/Complex/MorseLemma.lean` (the holomorphic Morse lemma
+  on a complex manifold: Tau Ceti's analytic quadratic chart
+  `TauCeti.exists_bounded_analytic_quadratic_chart`, in
+  `Analysis/Complex/QuadraticChart.lean`, read in a holomorphic chart,
+  followed by the normal form $\sum_iz_i^2$ of a nondegenerate complex
+  quadratic form),
+  `Geometry/Manifold/Complex/Stein/OfSteinFunction.lean` (a complex manifold
+  with a Stein function is `TauCeti.IsSteinManifold`, by the weighted $L^2$
+  solution of $\bar\partial$: global holomorphic functions separate points,
+  give coordinates at each point, and bound the holomorphic hulls of
+  compact sets) and `Geometry/Manifold/Complex/Stein/MorseApproximation.lean`
+  (on a Stein manifold, a holomorphic function is $C^1$-close on a compact
+  set to holomorphic functions whose critical points there are
+  nondegenerate with distinct values, by adding small combinations of the
+  global functions of `TauCeti.IsSteinManifold` and Sard's theorem: the
+  fact that the plan quotes).
+- **Builds on:** *Stein domains* (for the files in `SteinLefschetz/`);
+  *Holomorphic quantitative transversality* (only for `Existence.lean`);
+  the merged *Stein and Weinstein structures*, for the weighted $L^2$
+  theory. `MorseLemma.lean`, `OfSteinFunction.lean` and
+  `MorseApproximation.lean` can start at once.
+- **Relation to *Lefschetz pencils*.** `SymplecticGeometry.IsLefschetzFibration`
+  is a smooth map to $\mathbb CP^1$, tamed by a symplectic form, with
+  $J$-holomorphic charts to $\mathbb C^2$ at its critical points. The Stein
+  fibration is a holomorphic map on a domain with corners to the disc, in
+  every dimension, and asks for no form. The two share only the local
+  model, whose case $n=2$ is *Lefschetz pencils*' `LefschetzModel.quadric`;
+  the definition here is separate and states the model in $n$ variables.
+- **Milestones:** *Stein Lefschetz fibration*, *Smoothing of a Stein
+  Lefschetz fibration*, *Lefschetz fibrations on Stein domains*.
+
+### 80. Weinstein Lefschetz fibrations (needs `design/weinstein-lefschetz-fibrations.md`)
+
+For the items of #33636: Giroux–Pardon's Definitions 1.9, 6.3 and 6.4,
+Proposition 6.2, Lemmas 6.5 and 6.6, and Theorem 1.10, with Weinstein's
+handles [Weinstein1991].
+
+- **Files:** in `Geometry/Symplectic/Weinstein/Lefschetz/`: `Basic.lean`
+  (abstract Weinstein Lefschetz fibrations: a Weinstein domain of dimension
+  $2n-2$ and a finite sequence of exact Lagrangian spheres in its
+  interior, each an embedding of $S^{n-1}$ taken up to $O(n)$, exact in the
+  sense of Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap`),
+  `Stabilization.lean` (the Weinstein domain $\{f_0+|z|^2\le0\}$ inside the
+  product of the completion of the fibre with $\mathbb C$, after Tau
+  Ceti's products of Liouville manifolds,
+  `TauCeti.IsLiouvilleCompletion.exists_prod` and
+  `IsLiouvilleCompletion.prod_setOf_add_le`, and the Legendrian spheres
+  $\Lambda_j'$ in its boundary obtained by the flow of $-X$ from the
+  Legendrian lifts of the vanishing cycles, which are Tau Ceti's
+  `IsExactLagrangianMap.isLegendrianEmbedding_contactization` carried
+  to the circle of radius $\sqrt N$),
+  `TotalSpace.lean` (the total space, and its independence of the choices
+  of primitives, of $N$ and of the handles, up to deformation),
+  `VanishingCycle.lean` (Proposition 6.2: the vanishing cycles of a Stein
+  Lefschetz fibration, by symplectic parallel transport in the regular
+  fibres along disjoint paths, and the elementary cobordism at each
+  critical point as a Weinstein handle) and `Existence.lean` (the theorem
+  for Weinstein domains); and `Geometry/Symplectic/Weinstein/Handle/Domain.lean`
+  (attaching Weinstein handles of index $n$ to a Weinstein domain of
+  dimension $2n$ along disjoint parametrized Legendrian spheres of its
+  boundary: a characterization by the elementary cobordism that the
+  attachment adds, whose attaching spheres are the given ones, the
+  existence by gluing the standard handle of `Handle/Model.lean`, and the
+  uniqueness up to deformation).
+- **Route for the last milestone.** The step that the plan quotes from
+  Cieliebak–Eliashberg for domains comes from the library's merged
+  milestone for manifolds,
+  `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic`,
+  applied to the completion
+  (`SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`):
+  a regular barrier of the homotopy
+  (`SymplecticGeometry.IsWeinsteinHomotopy.exists_isRegularBarrier`) cuts it
+  down to a family of Weinstein domains, which
+  `Weinstein/SublevelIsotopy.lean` moves onto a fixed manifold, and the
+  sublevel of the Stein function at the barrier is the Stein domain. The
+  rest follows the plan, with *Stein Lefschetz fibrations* for the
+  fibration and *Stein domains* for the perturbation of the family to
+  generalized Morse functions.
+- **Builds on:** *Stein domains*; *Stein Lefschetz fibrations* (only for
+  `VanishingCycle.lean` and `Existence.lean`); the merged *Stein and
+  Weinstein structures* (`Handle/`, the completion, the milestone above),
+  *Parallel transport*, *Contact geometry* (Legendrian submanifolds) and
+  *Liouville structures*. *Dehn twists* is not needed: the plan mentions
+  Hurwitz moves only in a question.
+- **Milestones:** *Abstract Weinstein Lefschetz fibration*, *Vanishing
+  cycles of a Stein Lefschetz fibration*, *Lefschetz fibrations on
+  Weinstein domains*. The design file treats $n=1$, where the fibre is a
+  finite set of points and each vanishing cycle a pair of them. The library's
+  `SymplecticGeometry.IsWeinsteinDomain` allows birth–death critical
+  points, while the plan's Weinstein domains have Morse functions; so the
+  fibre of an abstract fibration, and the total space, also ask that the
+  function be Morse on the interior (Tau Ceti's `TauCeti.IsMorse`), and
+  the existence theorems produce such domains, so that they say no less
+  than the plan.
+
 ## Dependencies and build order
 
 Each part depends only on the parts listed, besides Mathlib and Tau Ceti.
@@ -4559,6 +4786,8 @@ behind.
 | 0 | *Symplectic h-principle* | — (it uses merged files of *Smooth families*, *Moser isotopy* and *Symplectic vector bundles*) |
 | 0 | *Homotopy K-sheaves* | — |
 | 0 | *Stable curves* | — (its smooth charts use only merged files of *Gromov–Witten atlas*) |
+| 0 | *Stein domains* | — (it uses only merged files of *Stein and Weinstein structures*, *Nijenhuis tensor* and *Smooth families*) |
+| 0 | *Holomorphic quantitative transversality* | — (it uses only merged files of *Stein and Weinstein structures* and *Asymptotically holomorphic sections*) |
 | 1 | *Unitary group topology* | *Symplectic group* (only the file on $\mathrm{Sp}(2n)$; the other files can start at once) |
 | 1 | *Symplectic vector spaces* | *Standard model*, *Symplectic group* |
 | 1 | *Lagrangian Grassmannian* | *Standard model*, *Symplectic vector spaces* (only `Subspace.lean`, which is merged) |
@@ -4583,6 +4812,7 @@ behind.
 | 1 | *Asymptotically holomorphic sections* | *Poincaré duals of submanifolds* (only its zero-set file, for `ZeroSet.lean`); the other files can start at once |
 | 1 | *Morse cochains* | *Hamiltonian Floer cohomology* (only `Morse/Gradient/Orientation.lean`, for `TrajectorySign.lean` and the files after it, and `Morse/Gradient/Corners.lean`, for `Square.lean`; these wait for no other part); `MorseSmaleMetric.lean` and `OrientationLine.lean` can start at once |
 | 1 | *Virtual fundamental class* | *Homotopy K-sheaves* (only for `VirtualCohomology.lean` and the files after it; `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and `Topology/ImplicitAtlas/OrientationSheaf.lean` can start at once) |
+| 1 | *Stein Lefschetz fibrations* | *Stein domains* (for the files in `SteinLefschetz/`), *Holomorphic quantitative transversality* (only for `Existence.lean`); `MorseLemma.lean`, `OfSteinFunction.lean` and `MorseApproximation.lean` can start at once |
 | 2 | *Compatible complex structures* | *Standard model*, *Symplectic vector spaces*; *Linear complex structures* (only `LinearAlgebra/ComplexStructure/Action.lean`, which imports only Mathlib and Tau Ceti, `Topology/ComplexStructure/Basic.lean`, which besides it imports only Tau Ceti and merged files that import no file of this part, and `LinearAlgebra/ComplexStructure/Standard.lean`, which besides `Action.lean` imports only `LinearAlgebra/ComplexStructure/Hom.lean`, which imports only Tau Ceti, `LinearAlgebra/Symplectic/Compatible.lean` of this part, `LinearAlgebra/Symplectic/Standard/Basic.lean` and `LinearAlgebra/Symplectic/Standard/Matrix.lean` of *Standard model*, the library's `Geometry/Symplectic/Orientation.lean`, a merged file that imports no file of this part, and Tau Ceti; and `Topology/ComplexStructure/Orthogonal.lean`, which besides `Topology/ComplexStructure/Basic.lean` imports only `LinearAlgebra/Symplectic/Standard/Basic.lean` of *Standard model*, `Analysis/Matrix/Polar/Deformation.lean` of *Symplectic group* and Tau Ceti; all of them are merged); *Symplectic group* (only `LinearAlgebra/Matrix/SymplecticGroup/Basic.lean`, which imports only Mathlib and Tau Ceti and is merged, and `Analysis/Matrix/Polar/Deformation.lean`, through `Orthogonal.lean`, which is merged) |
 | 2 | *Maslov index* | *Standard model*, *Symplectic group*, *Unitary group topology*; its Lagrangian issues also *Lagrangian Grassmannian* |
 | 2 | *Isotopy extension* | *Hamiltonian flows* (only `DeRham/FamilyPrimitive.lean`, `Flux/Hamiltonian.lean` and `Flux/CompactSupport.lean`), *Smooth families* (only `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `DeRham/SmoothFamily/GoodCover.lean`), *Moser isotopy* (only `Moser/Field.lean`); the merged *Standard model* and *Linear Moser*; the issues of its design file that use none of these can start at once |
@@ -4596,6 +4826,7 @@ behind.
 | 2 | *Stein and Weinstein structures* | *Asymptotically holomorphic sections* (only for `Complement/`), *Lefschetz pencils* (only its merged files, for `Complement/`); the other files can start at once |
 | 2 | *Stratified virtual complexes* | *Virtual fundamental class* (only `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`, `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` and `VirtualCohomology.lean`, `VirtualComplex/Chains.lean` for `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean`, and the enlargement map for `VirtualComplex/ProdAssoc.lean`); *Homotopy K-sheaves* (only `IntervalDiagram/Product/Basic.lean`, for `VirtualComplex/Prod.lean`) |
 | 2 | *Gromov–Witten atlas* | *Virtual fundamental class*; `Basic.lean` can start at once |
+| 2 | *Weinstein Lefschetz fibrations* | *Stein domains*, *Stein Lefschetz fibrations* (only for `VanishingCycle.lean` and `Existence.lean`); merged files of *Stein and Weinstein structures*, *Parallel transport*, *Contact geometry* and *Liouville structures* |
 | 3 | *First Chern number* | *Symplectic vector bundles*, the symplectic-loop issues of *Maslov index* |
 | 3 | *Contact geometry* | *Smooth families* (only `Family.lean` and `Gray.lean`, through `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `Diffeotopy/Real.lean`); *Symplectic neighbourhoods* (only `LegendrianNeighborhood.lean`, through `Lagrangian.lean`); the other files of the part can start at once |
 | 3 | *Coupling forms* | *Symplectic fibrations*, *Parallel transport*, *Integration over the fibre*, *Flux homomorphism* (only `Family.lean`), *Compatible symplectic forms* (only `Thurston.lean`, for `SimplyConnected.lean`); in `Curvature.lean`, the curvature identity and the local curvature formula wait only for *Symplectic fibrations* and *Parallel transport* (`Curvature.lean`), and the equivalence, in `HamiltonianHolonomy.lean`, also waits for `Holonomy.lean` and *Flux homomorphism* (`Family.lean`) |
@@ -4981,6 +5212,32 @@ Weber (arXiv:math/0411465) and Mescher (arXiv:1611.07916).
 | *Existence of a Morse–Smale metric for a fixed Morse function* (`VSEHZ`, `WRD00@1`) | *Morse cochains* (`MorseSmaleMetric.lean`). |
 | *The integral Morse differential squares to zero* (`0BGT2`, `DW9XC@3`) | *Morse cochains* (`Cochain/Square.lean`). Existing in part: for an adapted pseudo-gradient, Tau Ceti's integral boundary squares to zero (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseBoundary_comp_signedMorseBoundary`, `Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`), which does not cover a general metric. |
 | *Comparing the Morse unary operation with Tau Ceti for adapted fields* (`CH30X`, `CH30X@3`) | *Morse cochains* (`Cochain/Adapted.lean`). |
+
+### Items of #33636: Lefschetz fibrations on Stein and Weinstein domains
+
+The 8 items that #33636 lists, each with its released statement. They
+follow Giroux–Pardon [GirouxPardon2017], read in the authors' arXiv version
+(arXiv:1411.6176v3); the last also cites Cieliebak–Eliashberg
+[CieliebakEliashberg2012], and the first Weinstein [Weinstein1991]. None
+exists in full in Tau Ceti `cfcbe3fbcc2f` or its Mathlib.
+
+| Item | Where |
+|---|---|
+| *Stein domain* (`WRB03`, `GDV1F@1`) | *Stein domains* (`SteinDomain/Basic.lean`, `SteinDomain/Deformation.lean`, `Weinstein/Deformation.lean`, `Weinstein/OfSteinDomain.lean`). Existing inputs: `SymplecticGeometry.IsSteinFunction`, `SymplecticGeometry.IsWeinsteinDomain`, `SymplecticGeometry.dCLiouvilleField`. |
+| *Quantitatively transverse holomorphic functions on Stein manifolds* (`5RWTG`, `PRC31@1`) | *Holomorphic quantitative transversality* (`Transversality/Global.lean`). Existing inputs: the weighted $L^2$ theory of `Geometry/Manifold/Complex/Dbar/`, and the avoidance estimate and separated nets of *Asymptotically holomorphic sections*. |
+| *Stein Lefschetz fibration* (`X9JX3`, `1VY5K@1`) | *Stein Lefschetz fibrations* (`SteinLefschetz/Basic.lean`). |
+| *Smoothing of a Stein Lefschetz fibration* (`S5M6V`, `0QW8T@1`) | *Stein Lefschetz fibrations* (`SteinLefschetz/Smoothing.lean`). |
+| *Lefschetz fibrations on Stein domains* (`B3DJ1`, `WBZDY@1`) | *Stein Lefschetz fibrations* (`SteinLefschetz/Existence.lean`). |
+| *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Basic.lean`, `Weinstein/Lefschetz/TotalSpace.lean`, with `Weinstein/Handle/Domain.lean`). |
+| *Vanishing cycles of a Stein Lefschetz fibration* (`YPP90`, `PKEGN@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/VanishingCycle.lean`). |
+| *Lefschetz fibrations on Weinstein domains* (`C0HHM`, `V393T@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Existence.lean`). Existing input: `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinFunction_areWeinsteinHomotopic`, the library's form of Cieliebak–Eliashberg's Theorem 1.1 (a) for manifolds. |
+
+The plan quotes three facts for these items without proof: the
+approximation of holomorphic functions by ones with nondegenerate critical
+points and distinct critical values, the complex Morse lemma, and the
+perturbation of a family of functions to generalized Morse ones. The
+library proves them, in *Stein Lefschetz fibrations* and *Stein domains*
+as their files say.
 
 ## Departures from the plan's advice
 
