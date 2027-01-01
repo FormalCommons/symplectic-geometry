@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simpl
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain.Basic
 
 /-!
 # Fundamental simplicial chains of the cells of a triangulated MF-set
