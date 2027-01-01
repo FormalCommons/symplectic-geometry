@@ -354,7 +354,7 @@ theorem invariantPushforwardMap_comp_invariantPushforwardCompIso_hom (hφ : IsHo
   refine invariantPushforwardMap_unique _ _ (hφ.pushforward j hj) _ ?_
   rw [Category.assoc, Category.assoc, invariantPushforwardCompIso_hom_comp_invariantPushforwardι,
     invariantPushforwardMap_comp_invariantPushforwardι_assoc,
-    (Sheaf.pushforwardComp _ j p).hom.naturality φ, Functor.comp_map,
+    Sheaf.pushforwardComp_hom_naturality j p φ,
     ← invariantPushforwardCompIso_hom_comp_invariantPushforwardι_assoc, Iso.inv_hom_id_assoc]
 
 end Naturality
