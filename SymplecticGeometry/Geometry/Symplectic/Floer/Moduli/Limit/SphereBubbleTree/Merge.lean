@@ -220,7 +220,12 @@ is its sum over the spheres of `T` plus its sums over the spheres of the trees `
 `s`. For the energy, this identity and `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy`
 say that the energies of the spheres of `R` add up to `L.totalEnergy`, the energy of `L.w₀` plus
 the masses of the bubbling points of both charts of `L`, plus the energies of the spheres of the
-trees `S k` for `k` in `s`. -/
+trees `S k` for `k` in `s`.
+
+Like every account, `C` gives one choice of witnesses for the constant levels
+`⋃ k, range (C.ιP k)` of `R`, with sources among the levels of `T` and points among the readings
+and centres allowed at their source (`LevelSources.isConstRescaledLevelsAcross_iUnion_range_ιP`).
+-/
 theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
