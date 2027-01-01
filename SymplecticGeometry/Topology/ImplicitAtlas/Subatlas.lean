@@ -670,8 +670,13 @@ variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act 
 /-- The **relabelling** of an implicit atlas with boundary along an embedding `f : A' ↪ A` of
 index types, when the regular footprints `V_(f I)` cover `X`: the relabelled core
 `TauCeti.ImplicitAtlas.Core.relabel`, with boundaries `∂X_(f I)`, on the same space `X` with the
-same boundary `∂X`. Its local product models at `I ⊆ J` are those of `𝒜` at `f I ⊆ f J`. -/
-@[expose] noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+same boundary `∂X`. Its local product models at `I ⊆ J` are those of `𝒜` at `f I ⊆ f J`.
+
+Its core is `𝒜.toCore.relabel f hf` by definition (`toCore_relabel`), and the definition is
+`implicit_reducible`, so that this holds also when implicit arguments are compared: `simp` can then
+rewrite an isomorphism of the cores of relabelled atlases by one of relabelled cores. -/
+@[expose, implicit_reducible]
+noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
     ImplicitAtlasWithBoundary (fun α ↦ Γ (f α)) (fun α ↦ E (f α)) (fun α ↦ ρ (f α))
       (fun I ↦ T (I.map f)) (ImplicitAtlas.relabelAct f act) X bd d where
   toCore := 𝒜.toCore.relabel f hf
