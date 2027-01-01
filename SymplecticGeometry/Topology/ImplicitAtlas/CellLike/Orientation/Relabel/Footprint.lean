@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.NormalIso
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Relabel
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.InterRelabel
+import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
 /-!
 # The relabelled isomorphisms of condition 3 are compatible with the footprint maps
@@ -96,6 +97,38 @@ theorem normalIso_footprintMap_relabelNormalIso :
   have hYZ := σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s
   have hYZ' := σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s
   have hY := (σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s
+  -- the square of the inclusions of the closed strata and the identity of the regular loci, with
+  -- `relabelRegStratumIicHomeomorph` written through `TopCat.isoOfHomeo`, as the pullbacks along
+  -- it in `relabelNormalIso` are
+  have sqR : ∀ K : Finset A',
+      ofHom (ContinuousMap.subtypeVal ((σ.relabel f hf).regStratumIic K s)) ≫
+        ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf K)).toContinuousMap =
+      (isoOfHomeo (X := of _) (Y := of _) (σ.relabelRegStratumIicHomeomorph f hf K s)).hom ≫
+        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic (K.map f) s)) := fun K ↦ by
+    rw [isoOfHomeo_hom]
+    exact σ.ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel f hf K s
+  -- `relabelNormalIso_hom` with that square; the two forms agree only up to unfolding
+  -- `TopCat.isoOfHomeo`, and the goals below must stay well typed at reducible transparency
+  have hN : ∀ K : Finset A',
+      letI := (𝒜.relabel f hf).regLocusChartedSpace K
+      letI := 𝒜.regLocusChartedSpace (K.map f)
+      (o.relabelNormalIso f hf K s).hom =
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
+          ((Sheaf.pullback (ModuleCat.{u} k)
+              (ofHom (ContinuousMap.subtypeVal ((σ.relabel f hf).regStratumIic K s)))).map
+              (𝒜.regLocusRelabelOrientationIso f hf k K).inv ≫
+            (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) (sqR K)).hom.app
+              (orientationSheaf k (𝒜.regLocus (K.map f))
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (K.map f))))) ≫
+        (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+            (isoOfHomeo (X := of _) (Y := of _)
+              (σ.relabelRegStratumIicHomeomorph f hf K s)).hom).inv.app _ ≫
+        (Sheaf.pullback (ModuleCat.{u} k)
+            (isoOfHomeo (X := of _) (Y := of _)
+              (σ.relabelRegStratumIicHomeomorph f hf K s)).hom).map
+            (o.normalIso (K.map f) s).hom ≫
+        (σ.relabelRegStratumIicOrientationSheafIso k f hf K s).hom := fun K ↦
+    o.relabelNormalIso_hom f hf K s
   -- the square of `e : W' ≃ₜ W` and the inclusions into the closed strata at `J` and `f J`
   have sqi : ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ).toContinuousMap ≫
       ofHom (ContinuousMap.subtypeVal (σ.regStratumIic (J.map f) s ↓∩ 𝒜.regLocusSlice h')) =
@@ -149,9 +182,7 @@ theorem normalIso_footprintMap_relabelNormalIso :
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) sqi).hom.app _ ≫
             (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
                 ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)))).map
-              ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-                  (σ.ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel f hf J
-                    s)).inv.app
+              ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) (sqR J)).inv.app
                   (orientationSheaf k (𝒜.regLocus (J.map f))
                     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (J.map f)))) ≫
                 (Sheaf.pullback (ModuleCat.{u} k)
@@ -167,7 +198,35 @@ theorem normalIso_footprintMap_relabelNormalIso :
       (@IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance (@Functor.map_isIso _ _ _ _ _ _ _ _
         (@IsIso.comp_isIso _ _ _ _ _ _ _ (Iso.isIso_inv (Iso.app _ _)) inferInstance))))
   refine Eq.trans ?_ (key.trans ?_)
-  · sorry
+  · -- the left sides: the slice comparison of the closed strata under relabelling
+    conv_rhs => rw [Functor.map_comp, Category.assoc,
+      σ.pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationSheafIso
+        k f hf h s]
+    rw [Sheaf.pullbackSheafComposeIso_hom_naturality_assoc]
+    simp only [Category.assoc]
+    refine whisker_eq _ ?_
+    -- the precomposition with the identification of the normal factors moved to the end
+    rw [← NatTrans.naturality_assoc]
+    simp only [← Functor.map_comp_assoc]
+    refine eq_whisker (congrArg _ ?_) _
+    -- what is left is an equation of sheaves on `W'`
+    rw [hN]
+    simp only [Functor.map_comp, Category.assoc]
+    rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+      ← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
+    -- the comparisons of the regular loci cancel
+    simp only [← Functor.map_comp_assoc, Iso.hom_inv_id, Iso.inv_hom_id_app,
+      CategoryTheory.Functor.map_id, Category.id_comp]
+    simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp]
+    -- the pullback of `normalIso (J.map f) s` moved past the square of `e`
+    conv_rhs => rw [Functor.map_comp, Category.assoc,
+      ← Sheaf.pullbackCompIsoOfComm_hom_app_assoc sqi,
+      Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc]
+    simp only [Functor.map_comp, Category.assoc]
+    -- the moves of the twist past the pullbacks around the square of `e`
+    rw [← Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app _ sqi]
+    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc,
+      CategoryTheory.Functor.map_id, Category.id_comp]
   · sorry
 
 end Orientation
