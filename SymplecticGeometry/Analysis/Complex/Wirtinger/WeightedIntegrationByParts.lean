@@ -236,7 +236,7 @@ theorem continuous_weightedPairingRemainder {φ : V → ℝ} {X Y : V → V} {u 
     (hX.continuous_conjWirtingerDeriv_apply_of_continuous hY.continuous)
   have h₆ := hu.continuous_conjWirtingerDeriv_apply_of_continuous hV₁.continuous
   have h₇ := hw.continuous_conjWirtingerDeriv_apply_of_continuous hX.continuous
-  have h₈ := hφ.ofReal.continuous_wirtingerDeriv_apply_of_continuous
+  have h₈ := (hφ.ofReal (K := ℂ)).continuous_wirtingerDeriv_apply_of_continuous
     hY.continuous
   have hu' := hu.continuous
   have hw' := hw.continuous

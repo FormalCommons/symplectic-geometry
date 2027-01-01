@@ -10,53 +10,61 @@ public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# Smoothness of the coercion `ℝ → ℂ`
+# Smoothness of the coercion `ℝ → K` for `RCLike K`
 
-The coercion `Complex.ofReal : ℝ → ℂ` is a continuous real-linear map, so it is `C^n` for every
-`n`, and composing a `C^n` real function with it gives a `C^n` complex function. These lemmas are
-tagged `@[fun_prop]`, so that `fun_prop` proves goals such as
+For an `RCLike` field `K`, such as `ℝ` or `ℂ`, the coercion `ℝ → K` is a continuous real-linear
+map, so it is `C^n` for every `n`, and composing a `C^n` real function with it gives a `C^n`
+function to `K`. These lemmas are tagged `@[fun_prop]`, so that `fun_prop` proves goals such as
 `ContDiff ℝ n fun x ↦ (f x : ℂ)` from `ContDiff ℝ n f`.
 
-They are the `ContDiff` counterparts of Mathlib's `Continuous.ofReal` and its variants, and
-follow from `Complex.ofRealCLM` and `ContinuousLinearMap.contDiff`.
+They are the `ContDiff` counterparts of Mathlib's `Continuous.ofReal` and its variants, stated
+in the same generality, and follow from `RCLike.ofRealCLM` and `ContinuousLinearMap.contDiff`.
+The lemma `Complex.contDiff_ofReal` sits beside `RCLike.contDiff_ofReal`, as Mathlib's
+`Complex.continuous_ofReal` sits beside `RCLike.continuous_ofReal`, so that `fun_prop` applies
+to `Complex.ofReal` itself.
 
 ## Main results
 
-* `Complex.contDiff_ofReal`: the coercion `ℝ → ℂ` is `C^n`.
+* `RCLike.contDiff_ofReal`, `Complex.contDiff_ofReal`: the coercion from `ℝ` is `C^n`.
 * `ContDiff.ofReal`, `ContDiffAt.ofReal`, `ContDiffOn.ofReal`, `ContDiffWithinAt.ofReal`:
-  the coercion of a `C^n` real function is `C^n`.
+  the coercion to `K` of a `C^n` real function is `C^n`.
 -/
 
 public section
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : WithTop ℕ∞} {f : E → ℝ}
-  {s : Set E} {x : E}
+variable {K : Type*} [RCLike K] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {n : WithTop ℕ∞} {f : E → ℝ} {s : Set E} {x : E}
+
+/-- For an `RCLike` field `K`, the coercion `ℝ → K` is `C^n` for every `n`. -/
+@[fun_prop]
+theorem RCLike.contDiff_ofReal : ContDiff ℝ n ((↑) : ℝ → K) :=
+  RCLike.ofRealCLM_apply (K := K) ▸ (RCLike.ofRealCLM (K := K)).contDiff
 
 /-- The coercion `ℝ → ℂ` is `C^n` for every `n`. -/
 @[fun_prop]
 theorem Complex.contDiff_ofReal : ContDiff ℝ n ((↑) : ℝ → ℂ) :=
   Complex.ofRealCLM.contDiff
 
-/-- The coercion to `ℂ` of a real function that is `C^n` within `s` at `x` is `C^n` within `s`
+/-- The coercion to `K` of a real function that is `C^n` within `s` at `x` is `C^n` within `s`
 at `x`. -/
 @[fun_prop]
 theorem ContDiffWithinAt.ofReal (hf : ContDiffWithinAt ℝ n f s x) :
-    ContDiffWithinAt ℝ n (fun y ↦ (f y : ℂ)) s x :=
-  Complex.contDiff_ofReal.contDiffAt.comp_contDiffWithinAt x hf
+    ContDiffWithinAt ℝ n (fun y ↦ (f y : K)) s x :=
+  RCLike.contDiff_ofReal.contDiffAt.comp_contDiffWithinAt x hf
 
-/-- The coercion to `ℂ` of a real function that is `C^n` at `x` is `C^n` at `x`. -/
+/-- The coercion to `K` of a real function that is `C^n` at `x` is `C^n` at `x`. -/
 @[fun_prop]
-theorem ContDiffAt.ofReal (hf : ContDiffAt ℝ n f x) : ContDiffAt ℝ n (fun y ↦ (f y : ℂ)) x :=
-  Complex.contDiff_ofReal.contDiffAt.comp x hf
+theorem ContDiffAt.ofReal (hf : ContDiffAt ℝ n f x) : ContDiffAt ℝ n (fun y ↦ (f y : K)) x :=
+  RCLike.contDiff_ofReal.contDiffAt.comp x hf
 
-/-- The coercion to `ℂ` of a real function that is `C^n` on `s` is `C^n` on `s`. -/
+/-- The coercion to `K` of a real function that is `C^n` on `s` is `C^n` on `s`. -/
 @[fun_prop]
-theorem ContDiffOn.ofReal (hf : ContDiffOn ℝ n f s) : ContDiffOn ℝ n (fun y ↦ (f y : ℂ)) s :=
-  Complex.contDiff_ofReal.comp_contDiffOn hf
+theorem ContDiffOn.ofReal (hf : ContDiffOn ℝ n f s) : ContDiffOn ℝ n (fun y ↦ (f y : K)) s :=
+  RCLike.contDiff_ofReal.comp_contDiffOn hf
 
-/-- The coercion to `ℂ` of a `C^n` real function is `C^n`. -/
+/-- The coercion to `K` of a `C^n` real function is `C^n`. -/
 @[fun_prop]
-theorem ContDiff.ofReal (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun y ↦ (f y : ℂ)) :=
-  Complex.contDiff_ofReal.comp hf
+theorem ContDiff.ofReal (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun y ↦ (f y : K)) :=
+  RCLike.contDiff_ofReal.comp hf
 
 end

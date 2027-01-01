@@ -249,7 +249,8 @@ private theorem ae_eq_of_setIntegral_conj_complexAlternatingFormInner_mul_exp_eq
   have hg₀t : tsupport (fun z ↦ (g₀ z : ℂ)) ⊆ φ.target :=
     (tsupport_comp_subset ofReal_zero g₀).trans (hg₀D.trans inter_subset_left)
   obtain ⟨u₀, hu₀, -, -, hu₀φ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
-    (I := 𝓘(ℝ, E)) (c := x) hg₀.ofReal (hg₀c.comp_left ofReal_zero) hg₀t
+    (I := 𝓘(ℝ, E)) (c := x) (w := fun z ↦ (g₀ z : ℂ)) hg₀.ofReal (hg₀c.comp_left ofReal_zero)
+    hg₀t
   have h1 := hkey u₀ _ (hasWeakDbarOn_dbarRoughForm hΩ (hu₀.contMDiffOn.of_le (by norm_cast)))
   have h2 := (SmoothAlmostComplexStructure.ofComplexManifold E M
     ).setIntegral_complexAlternatingFormInner_dbarRoughForm_mul_exp hΩ hψ hf hfΩ'
