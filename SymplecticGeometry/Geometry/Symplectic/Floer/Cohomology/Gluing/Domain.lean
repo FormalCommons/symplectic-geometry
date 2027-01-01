@@ -621,6 +621,13 @@ component, by the identity of the sphere. -/
 def glueDomainZeroIso : ((0 : x.GluingParam).glueDomain hr).toTreeCurve.Iso x.domain.toTreeCurve :=
   TrajectoryDomain.glueIsoOfEqZero deformDomain_zero glueBreakParam_zero nodeParam_zero hr _
 
+/-- The isomorphism `glueDomainZeroIso` is `TrajectoryDomain.glueIsoOfEqZero` along
+`deformDomain_zero`, `glueBreakParam_zero` and `nodeParam_zero`. -/
+theorem glueDomainZeroIso_def :
+    glueDomainZeroIso hr =
+      TrajectoryDomain.glueIsoOfEqZero deformDomain_zero glueBreakParam_zero nodeParam_zero hr _ :=
+  (rfl)
+
 /-- The isomorphism `glueDomainZeroIso` is the identity on each sphere. -/
 @[simp]
 theorem snd_glueDomainZeroIso (p : Σ _ : ((0 : x.GluingParam).glueDomain hr).V, OnePoint ℂ) :

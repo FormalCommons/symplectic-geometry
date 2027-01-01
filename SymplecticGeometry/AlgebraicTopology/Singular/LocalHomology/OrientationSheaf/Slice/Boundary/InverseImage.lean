@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
 import SymplecticGeometry.Topology.Sheaves.Pullback.HomEquiv
 
@@ -120,18 +121,18 @@ theorem pullback_map_homEquiv_symm_boundarySliceOrientationSheafMap_comp
             h.boundarySliceHomeomorph).hom ≫
           TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
         (by rw [TopCat.isoOfHomeo_hom])).hom.app _ ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
             h.boundarySliceHomeomorph).hom ≫
           TopCat.ofHom (ContinuousMap.subtypeVal
             ((f'.halfSpaceModelWithCorners hf').boundary C)))).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T (f.halfSpaceModelWithCorners hf))) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
           h.subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp.symm).hom.app
             (orientationSheaf k T (f.halfSpaceModelWithCorners hf))) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
           {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).map
           (orientationSheafBoundaryIso k T hf hn).hom) ≫

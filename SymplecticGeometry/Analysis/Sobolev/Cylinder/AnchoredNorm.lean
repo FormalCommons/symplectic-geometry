@@ -14,6 +14,8 @@ public import SymplecticGeometry.Analysis.Calculus.FDeriv.Submodule
 public import SymplecticGeometry.Analysis.Normed.Module.Seminorm.OfENNReal
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import SymplecticGeometry.Analysis.Convex.Measure
 
 /-!
 # Anchored seminorms on a neck and on an end of the cylinder
@@ -33,12 +35,16 @@ defines the weighted, anchored seminorms carried by a long neck `[0, L] × S¹` 
   `m = SymplecticGeometry.neckMean L ξ` of `ξ` over the middle circle `s = L / 2` (Tau Ceti's
   slice average `TauCeti.StripSobolev.sliceAverage` there), plus `weightedJetENorm` anchored at
   `m`.
-* `SymplecticGeometry.neckFormENorm r δ L η`: for a one-form `η`, the weighted `Lʳ` norm on the
-  neck of `η (∂s)`.
 * `SymplecticGeometry.anchoredEndENorm r δ ξ₀ ξ`: on the end, with the weight `e^{δ s}`, the norm
   of the anchor value `ξ₀` plus `weightedJetENorm` anchored at `ξ₀`.
 * `SymplecticGeometry.anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂`: at a node, two ends that share the anchor
   `ξ₀`, which is counted once.
+* `SymplecticGeometry.weightedFormENorm r μ w η`: for a one-form `η`, the `Lʳ(μ)` norm of
+  `w(s) η (∂s)`.
+* `SymplecticGeometry.neckFormENorm r δ L η`: `weightedFormENorm` on the neck, with the weight
+  `neckWeight δ L`.
+* `SymplecticGeometry.endFormENorm r δ η`: `weightedFormENorm` on the end, with the weight
+  `e^{δ s}`.
 
 These are `ℝ≥0∞`-valued. Each is absolutely homogeneous
 (`SymplecticGeometry.anchoredNeckENorm_smul`, and likewise for the others), and for `1 ≤ r`
@@ -46,8 +52,19 @@ subadditive on maps that are differentiable almost everywhere on the neck or the
 middle slice is integrable for the neck (`SymplecticGeometry.anchoredNeckENorm_add_le`, and
 likewise). So on the differentiable maps where it is finite it is a seminorm, by the construction
 `SymplecticGeometry.IsENNRealSeminormOn.seminorm`: `SymplecticGeometry.anchoredNeckSeminorm`,
-`SymplecticGeometry.anchoredEndSeminorm`, `SymplecticGeometry.anchoredNodeSeminorm` and
-`SymplecticGeometry.neckFormSeminorm`.
+`SymplecticGeometry.anchoredEndSeminorm`, `SymplecticGeometry.anchoredNodeSeminorm`,
+`SymplecticGeometry.neckFormSeminorm` and `SymplecticGeometry.endFormSeminorm` (on the one-forms
+where they are finite).
+
+For continuous maps, the anchored norms depend only on the values on the neck or the end, up to
+null sets: two such maps that agree almost everywhere there agree on all of it, since the neck and
+the end are convex with nonempty interior, and so do their derivatives almost everywhere
+(`SymplecticGeometry.anchoredNeckENorm_congr_ae` for `0 < L`,
+`SymplecticGeometry.anchoredEndENorm_congr_ae`, `SymplecticGeometry.anchoredNodeENorm_congr_ae`).
+So do the seminorms of the elements of their spaces
+(`SymplecticGeometry.anchoredNeckSeminorm_congr_ae`,
+`SymplecticGeometry.anchoredNodeSeminorm_congr_ae` and
+`SymplecticGeometry.anchoredNodeSeminorm_congr_ae_swap`, the latter two for equal anchors).
 
 The Hardy bounds for these quantities are not proved here.
 
@@ -144,6 +161,50 @@ theorem weightedJetENorm_smul (c : ℝ) (m : E) (ξ : ℝ × ℝ → E) :
     intro v; funext z
     simp [fderiv_const_smul_field, smul_comm c]
   simp only [weightedJetENorm_def, h₁, h₂, eLpNorm_const_smul, mul_add]
+
+/-- The weighted jet norm depends only on the classes of the map and of its derivative modulo
+`μ`-null sets. -/
+theorem weightedJetENorm_congr_ae {m : E} {ξ ξ' : ℝ × ℝ → E} (h : ξ =ᵐ[μ] ξ')
+    (h' : fderiv ℝ ξ =ᵐ[μ] fderiv ℝ ξ') :
+    weightedJetENorm r μ w m ξ = weightedJetENorm r μ w m ξ' := by
+  have hv : ∀ v : ℝ × ℝ, (fun z ↦ w z.1 • fderiv ℝ ξ z v) =ᵐ[μ]
+      fun z ↦ w z.1 • fderiv ℝ ξ' z v := fun v ↦ by
+    filter_upwards [h'] with z hz
+    rw [hz]
+  have h₀ : (fun z ↦ w z.1 • (ξ z - m)) =ᵐ[μ] fun z ↦ w z.1 • (ξ' z - m) := by
+    filter_upwards [h] with z hz
+    rw [hz]
+  rw [weightedJetENorm_def, weightedJetENorm_def, eLpNorm_congr_ae h₀, eLpNorm_congr_ae (hv _),
+    eLpNorm_congr_ae (hv _)]
+
+variable (r μ w) in
+/-- The weighted norm of a one-form `η`: the `Lʳ(μ)` norm of `w(s) η (∂s)`, where `z = (s, t)`. -/
+def weightedFormENorm (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) : ℝ≥0∞ :=
+  eLpNorm (fun z ↦ w z.1 • η z (1, 0)) r μ
+
+theorem weightedFormENorm_def (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    weightedFormENorm r μ w η = eLpNorm (fun z ↦ w z.1 • η z (1, 0)) r μ :=
+  (rfl)
+
+@[simp]
+theorem weightedFormENorm_zero : weightedFormENorm r μ w (0 : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) = 0 := by
+  simp [weightedFormENorm_def]
+
+/-- The weighted norm of one-forms is subadditive for `1 ≤ r`. -/
+theorem weightedFormENorm_add_le (hr : 1 ≤ r) (η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    weightedFormENorm r μ w (η + η') ≤ weightedFormENorm r μ w η + weightedFormENorm r μ w η' := by
+  have h : (fun z ↦ w z.1 • (η + η') z (1, 0)) =
+      (fun z ↦ w z.1 • η z (1, 0)) + fun z ↦ w z.1 • η' z (1, 0) := by
+    funext z; simp [smul_add]
+  rw [weightedFormENorm_def, h]
+  exact eLpNorm_add_le hr
+
+/-- The weighted norm of one-forms is absolutely homogeneous. -/
+theorem weightedFormENorm_smul (c : ℝ) (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    weightedFormENorm r μ w (c • η) = ‖c‖ₑ * weightedFormENorm r μ w η := by
+  have h : (fun z ↦ w z.1 • (c • η) z (1, 0)) = c • fun z ↦ w z.1 • η z (1, 0) := by
+    funext z; simp [smul_comm c]
+  rw [weightedFormENorm_def, h, eLpNorm_const_smul, weightedFormENorm_def]
 
 end WeightedJet
 
@@ -294,16 +355,48 @@ theorem anchoredNeckSeminorm_apply [Fact (1 ≤ r)] (ξ : anchoredNeckSpace E r 
     anchoredNeckSeminorm r δ L ξ = (anchoredNeckENorm r δ L (ξ : ℝ × ℝ → E)).toReal :=
   IsENNRealSeminormOn.seminorm_apply _ ξ
 
+/-- **The anchored neck norm depends only on the values on the neck**: for `0 < L`, two
+continuous maps that agree almost everywhere on the neck agree on all of it, since it is convex
+with nonempty interior, so on its middle circle, and their derivatives agree almost everywhere on
+it (`Convex.fderiv_ae_eq_of_ae_eq_restrict`). -/
+theorem anchoredNeckENorm_congr_ae (hL : 0 < L) {ξ ξ' : ℝ × ℝ → E} (hξ : Continuous ξ)
+    (hξ' : Continuous ξ') (h : ξ =ᵐ[neckMeasure L] ξ') :
+    anchoredNeckENorm r δ L ξ = anchoredNeckENorm r δ L ξ' := by
+  have hs : Convex ℝ (Icc 0 L ×ˢ Icc (0 : ℝ) 1) := (convex_Icc 0 L).prod (convex_Icc 0 1)
+  have hi : (interior (Icc 0 L ×ˢ Icc (0 : ℝ) 1)).Nonempty := by
+    rw [interior_prod_eq, interior_Icc, interior_Icc]
+    exact ⟨(L / 2, 1 / 2), ⟨by constructor <;> linarith, by constructor <;> norm_num⟩⟩
+  have h' : ξ =ᵐ[volume.restrict (Icc 0 L ×ˢ Icc (0 : ℝ) 1)] ξ' := by rwa [neckMeasure_def] at h
+  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  have hfg := hs.eqOn_of_ae_eq_restrict volume hi h' hξ.continuousOn hξ'.continuousOn
+  have hd : fderiv ℝ ξ =ᵐ[neckMeasure L] fderiv ℝ ξ' := by
+    rw [neckMeasure_def]
+    exact hs.fderiv_ae_eq_of_ae_eq_restrict volume hi h' hξ.continuousOn hξ'.continuousOn
+  have hm : neckMean L ξ = neckMean L ξ' := by
+    rw [neckMean_eq_integral, neckMean_eq_integral]
+    refine intervalIntegral.integral_congr fun t ht ↦ hfg ⟨⟨by linarith, by linarith⟩, ?_⟩
+    rwa [uIcc_of_le zero_le_one] at ht
+  rw [anchoredNeckENorm_def, anchoredNeckENorm_def, hm, weightedJetENorm_congr_ae h hd]
+
+/-- For `0 < L`, two elements of `SymplecticGeometry.anchoredNeckSpace E r δ L` that agree almost
+everywhere on the neck have the same anchored neck seminorm. -/
+theorem anchoredNeckSeminorm_congr_ae [Fact (1 ≤ r)] (hL : 0 < L)
+    {ξ ξ' : anchoredNeckSpace E r δ L} (h : (ξ : ℝ × ℝ → E) =ᵐ[neckMeasure L] ξ') :
+    anchoredNeckSeminorm r δ L ξ = anchoredNeckSeminorm r δ L ξ' := by
+  rw [anchoredNeckSeminorm_apply, anchoredNeckSeminorm_apply,
+    anchoredNeckENorm_congr_ae hL (mem_anchoredNeckSpace_iff.mp ξ.property).1.continuous
+      (mem_anchoredNeckSpace_iff.mp ξ'.property).1.continuous h]
+
 /-! ### One-forms on the neck -/
 
 variable (r δ L) in
-/-- The weighted norm on the neck of a one-form `η`: the `Lʳ` norm of `η (∂s)` weighted by
-`e^{δ min (s, L - s)}`. -/
+/-- The weighted norm on the neck of a one-form `η`: with the weight `e^{δ min (s, L - s)}`, the
+weighted form norm `SymplecticGeometry.weightedFormENorm` on the neck. -/
 def neckFormENorm (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) : ℝ≥0∞ :=
-  eLpNorm (fun z ↦ neckWeight δ L z.1 • η z (1, 0)) r (neckMeasure L)
+  weightedFormENorm r (neckMeasure L) (neckWeight δ L) η
 
 theorem neckFormENorm_def (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
-    neckFormENorm r δ L η = eLpNorm (fun z ↦ neckWeight δ L z.1 • η z (1, 0)) r (neckMeasure L) :=
+    neckFormENorm r δ L η = weightedFormENorm r (neckMeasure L) (neckWeight δ L) η :=
   (rfl)
 
 @[simp]
@@ -312,18 +405,13 @@ theorem neckFormENorm_zero : neckFormENorm r δ L (0 : ℝ × ℝ → (ℝ × �
 
 theorem neckFormENorm_add_le (hr : 1 ≤ r) (η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
     neckFormENorm r δ L (η + η') ≤ neckFormENorm r δ L η + neckFormENorm r δ L η' := by
-  have h : (fun z ↦ neckWeight δ L z.1 • (η + η') z (1, 0)) =
-      (fun z ↦ neckWeight δ L z.1 • η z (1, 0)) + fun z ↦ neckWeight δ L z.1 • η' z (1, 0) := by
-    funext z; simp [smul_add]
-  rw [neckFormENorm_def, h]
-  exact eLpNorm_add_le hr
+  simp only [neckFormENorm_def]
+  exact weightedFormENorm_add_le hr η η'
 
 theorem neckFormENorm_smul (c : ℝ) (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
     neckFormENorm r δ L (c • η) = ‖c‖ₑ * neckFormENorm r δ L η := by
-  have h : (fun z ↦ neckWeight δ L z.1 • (c • η) z (1, 0)) =
-      c • fun z ↦ neckWeight δ L z.1 • η z (1, 0) := by
-    funext z; simp [smul_comm c]
-  rw [neckFormENorm_def, h, eLpNorm_const_smul, neckFormENorm_def]
+  simp only [neckFormENorm_def]
+  exact weightedFormENorm_smul c η
 
 variable (E δ L) in
 /-- For `1 ≤ r`, the weighted neck norm of one-forms is subadditive and absolutely
@@ -527,6 +615,129 @@ theorem anchoredNodeSeminorm_apply [Fact (1 ≤ r)] (x : anchoredNodeSpace E r �
     anchoredNodeSeminorm r δ x = (anchoredNodeENorm r δ (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1
       (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2).toReal :=
   IsENNRealSeminormOn.seminorm_apply _ x
+
+/-- Two continuous maps that agree almost everywhere on the end have derivatives that agree
+almost everywhere on it, since it is convex with nonempty interior
+(`Convex.fderiv_ae_eq_of_ae_eq_restrict`). -/
+theorem fderiv_ae_eq_cylinderEndMeasure_of_ae_eq {ξ ξ' : ℝ × ℝ → E} (hξ : Continuous ξ)
+    (hξ' : Continuous ξ') (h : ξ =ᵐ[cylinderEndMeasure] ξ') :
+    fderiv ℝ ξ =ᵐ[cylinderEndMeasure] fderiv ℝ ξ' := by
+  have hs : Convex ℝ (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) := (convex_Ici 0).prod (convex_Icc 0 1)
+  have hi : (interior (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1)).Nonempty := by
+    rw [interior_prod_eq, interior_Ici, interior_Icc]
+    exact ⟨(1, 1 / 2), ⟨by norm_num, by constructor <;> norm_num⟩⟩
+  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  rw [cylinderEndMeasure_def] at h ⊢
+  exact hs.fderiv_ae_eq_of_ae_eq_restrict volume hi h hξ.continuousOn hξ'.continuousOn
+
+/-- **The anchored end norm depends only on the values on the end**: two continuous maps that
+agree almost everywhere on the end have the same anchored end norm, for every anchor value. -/
+theorem anchoredEndENorm_congr_ae (ξ₀ : E) {ξ ξ' : ℝ × ℝ → E} (hξ : Continuous ξ)
+    (hξ' : Continuous ξ') (h : ξ =ᵐ[cylinderEndMeasure] ξ') :
+    anchoredEndENorm r δ ξ₀ ξ = anchoredEndENorm r δ ξ₀ ξ' := by
+  rw [anchoredEndENorm_def, anchoredEndENorm_def,
+    weightedJetENorm_congr_ae h (fderiv_ae_eq_cylinderEndMeasure_of_ae_eq hξ hξ' h)]
+
+/-- **The anchored node norm depends only on the values on the two ends**: if `ξ₁, ξ₁'` and
+`ξ₂, ξ₂'` are pairs of continuous maps that agree almost everywhere on the end, then the anchored
+node norms of `(ξ₀, ξ₁, ξ₂)` and `(ξ₀, ξ₁', ξ₂')` agree. -/
+theorem anchoredNodeENorm_congr_ae (ξ₀ : E) {ξ₁ ξ₁' ξ₂ ξ₂' : ℝ × ℝ → E} (hξ₁ : Continuous ξ₁)
+    (hξ₁' : Continuous ξ₁') (hξ₂ : Continuous ξ₂) (hξ₂' : Continuous ξ₂')
+    (h₁ : ξ₁ =ᵐ[cylinderEndMeasure] ξ₁') (h₂ : ξ₂ =ᵐ[cylinderEndMeasure] ξ₂') :
+    anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂ = anchoredNodeENorm r δ ξ₀ ξ₁' ξ₂' := by
+  rw [anchoredNodeENorm_def, anchoredNodeENorm_def,
+    weightedJetENorm_congr_ae h₁ (fderiv_ae_eq_cylinderEndMeasure_of_ae_eq hξ₁ hξ₁' h₁),
+    weightedJetENorm_congr_ae h₂ (fderiv_ae_eq_cylinderEndMeasure_of_ae_eq hξ₂ hξ₂' h₂)]
+
+/-- The anchored node norm is symmetric in its two ends. -/
+theorem anchoredNodeENorm_comm (ξ₀ : E) (ξ₁ ξ₂ : ℝ × ℝ → E) :
+    anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂ = anchoredNodeENorm r δ ξ₀ ξ₂ ξ₁ := by
+  rw [anchoredNodeENorm_def, anchoredNodeENorm_def, add_right_comm]
+
+/-- Two triples of `SymplecticGeometry.anchoredNodeSpace E r δ` with the same anchor value, whose
+first maps and whose second maps agree almost everywhere on the end, have the same anchored node
+seminorm. -/
+theorem anchoredNodeSeminorm_congr_ae [Fact (1 ≤ r)] {x x' : anchoredNodeSpace E r δ}
+    (h₀ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1 = (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1)
+    (h₁ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1)
+    (h₂ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2) :
+    anchoredNodeSeminorm r δ x = anchoredNodeSeminorm r δ x' := by
+  have hx := mem_anchoredNodeSpace_iff.mp x.property
+  have hx' := mem_anchoredNodeSpace_iff.mp x'.property
+  rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, h₀,
+    anchoredNodeENorm_congr_ae _ hx.1.continuous hx'.1.continuous hx.2.1.continuous
+      hx'.2.1.continuous h₁ h₂]
+
+/-- Two triples of `SymplecticGeometry.anchoredNodeSpace E r δ` with the same anchor value, such
+that the first map of each agrees almost everywhere on the end with the second map of the other,
+have the same anchored node seminorm, since the node norm is symmetric in its two ends. -/
+theorem anchoredNodeSeminorm_congr_ae_swap [Fact (1 ≤ r)] {x x' : anchoredNodeSpace E r δ}
+    (h₀ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1 = (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1)
+    (h₁ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2)
+    (h₂ : (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2 =ᵐ[cylinderEndMeasure]
+      (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1) :
+    anchoredNodeSeminorm r δ x = anchoredNodeSeminorm r δ x' := by
+  have hx := mem_anchoredNodeSpace_iff.mp x.property
+  have hx' := mem_anchoredNodeSpace_iff.mp x'.property
+  rw [anchoredNodeSeminorm_apply, anchoredNodeSeminorm_apply, h₀,
+    anchoredNodeENorm_comm _ (x' : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1,
+    anchoredNodeENorm_congr_ae _ hx.1.continuous hx'.2.1.continuous hx.2.1.continuous
+      hx'.1.continuous h₁ h₂]
+
+/-! ### One-forms on the end -/
+
+variable (r δ) in
+/-- The weighted norm on the end of a one-form `η`: the `Lʳ` norm of `η (∂s)` weighted by
+`e^{δ s}`, the weighted form norm `SymplecticGeometry.weightedFormENorm` on the end. -/
+def endFormENorm (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) : ℝ≥0∞ :=
+  weightedFormENorm r cylinderEndMeasure (fun s ↦ Real.exp (δ * s)) η
+
+theorem endFormENorm_def (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    endFormENorm r δ η = weightedFormENorm r cylinderEndMeasure (fun s ↦ Real.exp (δ * s)) η :=
+  (rfl)
+
+@[simp]
+theorem endFormENorm_zero : endFormENorm r δ (0 : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) = 0 := by
+  simp [endFormENorm_def]
+
+theorem endFormENorm_add_le (hr : 1 ≤ r) (η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    endFormENorm r δ (η + η') ≤ endFormENorm r δ η + endFormENorm r δ η' := by
+  simp only [endFormENorm_def]
+  exact weightedFormENorm_add_le hr η η'
+
+theorem endFormENorm_smul (c : ℝ) (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    endFormENorm r δ (c • η) = ‖c‖ₑ * endFormENorm r δ η := by
+  simp only [endFormENorm_def]
+  exact weightedFormENorm_smul c η
+
+variable (E δ) in
+/-- For `1 ≤ r`, the weighted end norm of one-forms is subadditive and absolutely
+homogeneous. -/
+theorem isENNRealSeminormOn_endFormENorm (hr : 1 ≤ r) :
+    IsENNRealSeminormOn (⊤ : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))) (endFormENorm r δ) where
+  add_le η _ η' _ := endFormENorm_add_le hr η η'
+  smul c η _ := endFormENorm_smul c η
+
+variable (E r δ) in
+/-- The one-forms whose weighted end norm is finite, a submodule for `1 ≤ r`. -/
+def endFormSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :=
+  (isENNRealSeminormOn_endFormENorm E δ (Fact.out : 1 ≤ r)).finiteSubmodule
+
+theorem mem_endFormSpace_iff [Fact (1 ≤ r)] {η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)} :
+    η ∈ endFormSpace E r δ ↔ endFormENorm r δ η ≠ ∞ := by
+  simp [endFormSpace]
+
+variable (r δ) in
+/-- The weighted end norm of one-forms as a seminorm on the one-forms where it is finite. -/
+def endFormSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (endFormSpace E r δ) :=
+  (isENNRealSeminormOn_endFormENorm E δ (Fact.out : 1 ≤ r)).seminorm
+
+theorem endFormSeminorm_apply [Fact (1 ≤ r)] (η : endFormSpace E r δ) :
+    endFormSeminorm r δ η = (endFormENorm r δ (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))).toReal :=
+  IsENNRealSeminormOn.seminorm_apply _ η
 
 end SymplecticGeometry
 

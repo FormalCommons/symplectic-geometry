@@ -69,7 +69,9 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
   with the same image as such a special point has the same class in `D`, a puncture;
 * at zero parameters, followed by the isomorphism `TrajectoryDomain.glueZeroIso` from the glued
   domain to `D`, it is the quotient map of `D`
-  (`TrajectoryDomain.gluedCurveHomeomorph_glueZeroIso_glueIncl`).
+  (`TrajectoryDomain.gluedCurveHomeomorph_glueZeroIso_glueIncl`), and so it is for a domain and
+  parameters only equal to these, followed by `TrajectoryDomain.glueIsoOfEqZero`
+  (`TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl`).
 
 ## Main definitions
 
@@ -512,6 +514,21 @@ theorem gluedCurveHomeomorph_glueZeroIso_glueIncl
   obtain ⟨u, z⟩ := p
   rw [glueIncl_mk, glueCoord_zero, smoothingMoebius_glueParam_zero, mul_one, one_smul,
     NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, glueZeroIso_mk]
+
+/-- **At parameters equal to zero the map is the quotient map of `D`.** For a domain `D'` equal to
+`D` and parameters equal to `0`, followed by the homeomorphism of glued curves of the isomorphism
+`TrajectoryDomain.glueIsoOfEqZero` from the glued domain to `D`, the map into the glued domain
+sends each point of the normalization of `D'` to the class, in the glued curve of `D`, of the
+point of the same component, carried along `D' = D`, and the same coordinate. -/
+theorem gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl {D' : TrajectoryDomain} (hD : D' = D)
+    {a : Fin D'.length → ℝ} {t : D'.Flag → ℂ} (ha : a = 0) (ht : t = 0)
+    (h' : ∃ r, D'.NeckDiscs D'.centeredCoord D'.specialVector (D'.glueParam a t) r)
+    (ha₀ : 0 ≤ a) (p : Σ _ : D'.V, OnePoint ℂ) :
+    (glueIsoOfEqZero hD ha ht h' ha₀).toIso.gluedCurveHomeomorph (glueIncl h' ha₀ p) =
+      Quotient.mk _ (⟨cast (congrArg (fun D : TrajectoryDomain ↦ D.V) hD) p.1, p.2⟩ :
+        Σ _ : D.V, OnePoint ℂ) := by
+  subst hD ha ht
+  rw [glueIsoOfEqZero_rfl, gluedCurveHomeomorph_glueZeroIso_glueIncl, cast_eq]
 
 end TrajectoryDomain
 

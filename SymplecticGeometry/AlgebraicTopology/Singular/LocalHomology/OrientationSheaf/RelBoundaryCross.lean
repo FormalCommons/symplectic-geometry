@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelBoundaryKSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ZeroSectionCross
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 
 /-!
 # The cross product with the orientation line over a manifold with boundary, relative form
@@ -98,7 +99,7 @@ pullback along the zero section of the local homology K-sheaf of `F × M`
 def orientationLineCrossRelBoundaryKSheafIso :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     orientationRelBoundaryKSheaf k M hf ≅
-      (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+      (TopCat.KSheaf.compose 𝕆ᵥ[k] F).obj
         ((TopCat.KSheaf.pullback (zeroSectionProd F M) (injective_zeroSectionProd F M)).obj
           (prodOrientationRelBoundaryKSheaf k F M hf)) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
