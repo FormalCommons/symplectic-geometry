@@ -147,6 +147,13 @@ theorem comp_assoc {K : Family.{u, v'''} Y} (φ : F.Hom G) (ψ : G.Hom H) (χ : 
     (φ.comp ψ).comp χ = φ.comp (ψ.comp χ) :=
   Hom.ext fun i x => by rw [comp_app, comp_app, comp_app, comp_app]
 
+/-- A morphism of families commutes with the casts of the elements of the families along an
+equality of indices. -/
+theorem app_cast (φ : F.Hom G) {i j : Y.ι} (h : i = j) (x : F.obj i) :
+    φ.app j (cast (congrArg F.obj h) x) = cast (congrArg G.obj h) (φ.app i x) := by
+  subst h
+  rfl
+
 end Hom
 
 end Morphisms
