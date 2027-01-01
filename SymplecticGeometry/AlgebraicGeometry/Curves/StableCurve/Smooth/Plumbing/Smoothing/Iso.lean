@@ -66,7 +66,9 @@ hypotheses say that the data agree, a special case of the equal branch matrices 
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingMoebius_mul_smul_smoothingMoebius_smul`:
   the Möbius transformations onto the classes commute with `M` along `φ`.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso_mk`: the isomorphism acts
-  by `M v` on the class of a component `v`.
+  by `M v` on the class of a component `v`, and
+  `SymplecticGeometry.StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso_smoothingNormalizationMap`
+  says the same of the images of the points of the normalization.
 * `SymplecticGeometry.StableCurve.TreeCurve.vertexEquiv_smoothingIsoOfSerreGraphIso`,
   `SymplecticGeometry.StableCurve.TreeCurve.edgeEquiv_smoothingIsoOfSerreGraphIso`,
   `SymplecticGeometry.StableCurve.TreeCurve.branchEquiv_smoothingIsoOfSerreGraphIso`: the
@@ -341,6 +343,18 @@ theorem smoothingIsoOfSerreGraphIso_mk (v : C.V) (z : OnePoint ℂ) :
       SerreGraph.Iso.contractClassEquiv_contractClass]
   · simp only [Equiv.apply_symm_apply, Diffeomorph.constSmul_apply]
     exact smoothingMoebius_mul_smul_smoothingMoebius_smul φ M h.choose_spec.det_ne_zero hτ hZ v z
+
+/-- `TreeCurve.smoothingIsoOfSerreGraphIso` sends the image under
+`TreeCurve.smoothingNormalizationMap` of a point `⟨v, z⟩` of the normalization of `C` to the image
+under `TreeCurve.smoothingNormalizationMap` of the point `⟨φ v, M v • z⟩` of the normalization of
+`C'`. -/
+@[simp]
+theorem smoothingIsoOfSerreGraphIso_smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
+    smoothingIsoOfSerreGraphIso φ M hL hτ hZ hyM hy0 h h' hy hy'
+        (C.smoothingNormalizationMap τ h hy p) =
+      C'.smoothingNormalizationMap τ' h' hy' ⟨φ.equivV p.1, M p.1 • p.2⟩ := by
+  rw [smoothingNormalizationMap_def, smoothingNormalizationMap_def]
+  exact smoothingIsoOfSerreGraphIso_mk φ M p.1 p.2
 
 /-- The isomorphism of smoothings sends the class of a component `v` of `C` to the class of
 `φ v`. -/

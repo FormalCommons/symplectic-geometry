@@ -1337,7 +1337,8 @@ theorem eventually_ghostLevelPoint_some_fA_ne_g_coe_levelRescale
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ c ε w ν ≠
       S.g ν d (equivRealProdCLM.symm ((TA z).levelRescale j ν w')) := by
   have hε := (TA z).eventually_ε_ne_zero_of_isConvergentRoot
-  filter_upwards [(TA z).eventually_levelRescale_ne_of_tendsto hε h hw' hij hp,
+  filter_upwards [(TA z).eventually_levelRescale_ne_of_tendsto hε (y' := fun _ ↦ w') h
+      tendsto_const_nhds hij hp (fun _ hc _ e ↦ hw' (e ▸ (TA z).mapsTo_w j hc)),
     (TA z).eventually_ε_mul_ε'_ne_zero (hε i)] with ν hν hn e
   rw [S.ghostLevelPoint_some_fA D q z i c ε w hn] at e
   exact hν (equivRealProdCLM.symm.injective (OnePoint.coe_injective ((S.g ν d).injective e)))
@@ -1363,7 +1364,8 @@ theorem eventually_ghostLevelPoint_some_fB_ne_g_invChart_symm_levelRescale
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ c ε w ν ≠
       S.g ν d (invChart.symm (equivRealProdCLM.symm ((TB z).levelRescale j ν w'))) := by
   have hε := (TB z).eventually_ε_ne_zero_of_isConvergentRoot
-  filter_upwards [(TB z).eventually_levelRescale_ne_of_tendsto hε h hw' hij hp,
+  filter_upwards [(TB z).eventually_levelRescale_ne_of_tendsto hε (y' := fun _ ↦ w') h
+      tendsto_const_nhds hij hp (fun _ hc _ e ↦ hw' (e ▸ (TB z).mapsTo_w j hc)),
     (TB z).eventually_ε_mul_ε'_ne_zero (hε i)] with ν hν hn e
   rw [S.ghostLevelPoint_some_fB D q z i c ε w hn] at e
   have e' := congrArg invChart ((S.g ν d).injective e)
