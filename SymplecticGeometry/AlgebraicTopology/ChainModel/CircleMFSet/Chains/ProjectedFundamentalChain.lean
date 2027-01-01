@@ -320,8 +320,8 @@ theorem singularChains_d_projectedFundamentalChain {n : ℕ}
     MFSet.cast_face_val_simplexFacet_singular, singularChains_map_projectedFundamentalChain]
   -- The two generators differ only in their maps, `(ContinuousMap.id _).comp dⁱ` and `dⁱ`, which
   -- are equal by definition; `rw [ContinuousMap.id_comp]` does not match the first, since its
-  -- identity is that of the cell `(simplicial hE).base.cell _`, which is `PLCell.simplex n` only
-  -- by definition.
+  -- identity is that of the cell `(simplicial hE).base.cell _`, which is `PLCell.simplex (n + 1)`
+  -- only by definition.
   rfl
 
 /-- **The boundary of the fundamental chain of a total cell** [Pardon2016, §8.7, proof of
