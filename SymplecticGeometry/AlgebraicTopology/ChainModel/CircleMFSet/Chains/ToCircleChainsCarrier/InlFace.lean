@@ -247,6 +247,7 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
     ext x
     rw [TopCat.comp_app, TopCat.comp_app, TopCat.ofHom_apply, TopCat.ofHom_apply,
       TopCat.ofHom_apply, TopCat.ofHom_apply, faceRotation_apply]
+    -- Both sides are `(inv (Y.base.faceIso i t) x.1).val` (`cellFaceMap_apply`).
     rfl
   have hnat := TopPair.absolutePushforwardCapChainMap_naturality (cellFstPairMap Y i)
     (ModuleCat.of R R) _ (faceRotationPairMap Y i t) (cellFstPairMap Y (Y.base.faceIdx i t))
