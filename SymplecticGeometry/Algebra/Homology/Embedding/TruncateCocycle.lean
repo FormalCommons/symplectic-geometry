@@ -21,10 +21,11 @@ Read `K` in the cochain degrees `-1 - •` (`ComplexShape.embeddingUpIntLE (-1)`
 cochain degrees `1 - •` (`ComplexShape.embeddingUpIntLE 1`). Then `K_n` sits in cochain degree
 `-(n+1)` and `L_{n+1}` in cochain degree `-n`, so `f` is a cochain of degree `1` between these
 extensions once its component in degree `n` is multiplied by `(-1)^(n+1)`
-(`ChainComplex.extendTruncateCochain`). The sign is the one that Mathlib's differential
-`CochainComplex.HomComplex.δ` of cochains of degree `1` asks for: with it, the cochain is a
-cocycle as soon as the component of `f` in degree `0` is killed by the differential `L_1 → L_0`,
-the one differential of `L` that the truncation forgets
+(`ChainComplex.extendTruncateCochain`), a case of the cochain of degree `2 - k` of a family of
+maps `K_n ⟶ L_{n+k}` (`ChainComplex.extendCochain`). The sign is the one that Mathlib's
+differential `CochainComplex.HomComplex.δ` of cochains of degree `1` asks for: with it, the
+cochain is a cocycle as soon as the component of `f` in degree `0` is killed by the differential
+`L_1 → L_0`, the one differential of `L` that the truncation forgets
 (`ChainComplex.δ_extendTruncateCochain`). The construction is natural in `L`
 (`ChainComplex.extendTruncateCochain_comp_ofHom_extendMap`).
 -/
@@ -37,22 +38,51 @@ namespace ChainComplex
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] {K L L' : ChainComplex C ℕ}
 
-/-- The cochain of degree `1` of a morphism `f : K ⟶ truncate.obj L`, from `K` read in the cochain
-degrees `-1 - •` to `L` read in the cochain degrees `1 - •`: from cochain degree `-(n+1)`, where
-`K_n` sits, to cochain degree `-n`, where `L_{n+1}` sits, it is `(-1)^(n+1)` times the component
-of `f` in degree `n`, and it vanishes in the cochain degrees `p ≥ 0`, where `K` read this way is
-zero. -/
-noncomputable def extendTruncateCochain (f : K ⟶ truncate.obj L) :
-    Cochain (K.extend (embeddingUpIntLE (-1))) (L.extend (embeddingUpIntLE 1)) 1 :=
+/-- The cochain of degree `d` of a family `φ` of maps `K_n ⟶ L_{n+k}`, where `k + d = 2`, from
+`K` read in the cochain degrees `-1 - •` to `L` read in the cochain degrees `1 - •`: from cochain
+degree `-(n+1)`, where `K_n` sits, to cochain degree `1 - (n + k)`, where `L_{n+k}` sits, it is
+`φ n`, and it vanishes in the cochain degrees `p ≥ 0`, where `K` read this way is zero. -/
+noncomputable def extendCochain (k : ℕ) {d : ℤ} (φ : ∀ n, K.X n ⟶ L.X (n + k))
+    (hkd : (k : ℤ) + d = 2) :
+    Cochain (K.extend (embeddingUpIntLE (-1))) (L.extend (embeddingUpIntLE 1)) d :=
   Cochain.mk fun p q hpq =>
     if hp : p ≤ -1 then
-      ((((-1 - p).toNat : ℤ) + 1).negOnePow •
-        ((K.extendXIso (embeddingUpIntLE (-1)) (i := (-1 - p).toNat)
-            (by simp only [embeddingUpIntLE_f]; omega)).hom ≫
-          f.f (-1 - p).toNat ≫
-            (L.extendXIso (embeddingUpIntLE 1) (i := (-1 - p).toNat + 1)
-              (by simp only [embeddingUpIntLE_f]; omega)).inv))
+      (K.extendXIso (embeddingUpIntLE (-1)) (i := (-1 - p).toNat)
+          (by simp only [embeddingUpIntLE_f]; omega)).hom ≫
+        φ (-1 - p).toNat ≫
+          (L.extendXIso (embeddingUpIntLE 1) (i := (-1 - p).toNat + k)
+            (by simp only [embeddingUpIntLE_f]; omega)).inv
     else 0
+
+/-- The component of `extendCochain k φ hkd` from the cochain degree `p` of `K_n` to the cochain
+degree `q` of `L_{n+k}` is `φ n`, read through the identifications of the terms of the
+extensions. -/
+lemma extendCochain_v (k : ℕ) {d : ℤ} (φ : ∀ n, K.X n ⟶ L.X (n + k)) (hkd : (k : ℤ) + d = 2)
+    (n : ℕ) {p q : ℤ} (hp : (embeddingUpIntLE (-1)).f n = p)
+    (hq : (embeddingUpIntLE 1).f (n + k) = q) (hpq : p + d = q) :
+    (extendCochain k φ hkd).v p q hpq =
+      (K.extendXIso _ hp).hom ≫ φ n ≫ (L.extendXIso _ hq).inv := by
+  simp only [embeddingUpIntLE_f] at hp
+  obtain rfl : (-1 - p).toNat = n := by omega
+  have hp' : p ≤ -1 := by omega
+  simp only [extendCochain, Cochain.mk_v, hp', ↓reduceDIte]
+
+/-- The components of `extendCochain k φ hkd` from the cochain degrees `p ≥ 0` vanish. -/
+lemma extendCochain_v_of_nonneg (k : ℕ) {d : ℤ} (φ : ∀ n, K.X n ⟶ L.X (n + k))
+    (hkd : (k : ℤ) + d = 2) {p q : ℤ} (hpq : p + d = q) (hp : 0 ≤ p) :
+    (extendCochain k φ hkd).v p q hpq = 0 := by
+  have hp' : ¬p ≤ -1 := by omega
+  simp only [extendCochain, Cochain.mk_v, hp', ↓reduceDIte]
+
+/-- The cochain of degree `1` of a morphism `f : K ⟶ truncate.obj L`, from `K` read in the cochain
+degrees `-1 - •` to `L` read in the cochain degrees `1 - •`: the cochain `extendCochain` of the
+components of `f`, the one in degree `n` multiplied by `(-1)^(n+1)`. So from cochain degree
+`-(n+1)`, where `K_n` sits, to cochain degree `-n`, where `L_{n+1}` sits, it is `(-1)^(n+1)` times
+the component of `f` in degree `n`, and it vanishes in the cochain degrees `p ≥ 0`. -/
+noncomputable def extendTruncateCochain (f : K ⟶ truncate.obj L) :
+    Cochain (K.extend (embeddingUpIntLE (-1))) (L.extend (embeddingUpIntLE 1)) 1 :=
+  extendCochain 1 (fun n => ((n : ℤ) + 1).negOnePow • (f.f n : K.X n ⟶ L.X (n + 1)))
+    (by norm_num)
 
 /-- The component of `extendTruncateCochain f` from the cochain degree `p` of `K_n` to the cochain
 degree `q` of `L_{n+1}` is `(-1)^(n+1)` times the component of `f` in degree `n`, read through the
@@ -62,16 +92,13 @@ lemma extendTruncateCochain_v (f : K ⟶ truncate.obj L) (n : ℕ) {p q : ℤ}
     (hpq : p + 1 = q) :
     (extendTruncateCochain f).v p q hpq =
       ((n : ℤ) + 1).negOnePow • ((K.extendXIso _ hp).hom ≫ f.f n ≫ (L.extendXIso _ hq).inv) := by
-  simp only [embeddingUpIntLE_f] at hp
-  obtain rfl : (-1 - p).toNat = n := by omega
-  have hp' : p ≤ -1 := by omega
-  simp only [extendTruncateCochain, Cochain.mk_v, hp', ↓reduceDIte]
+  rw [extendTruncateCochain, extendCochain_v _ _ _ n hp hq hpq, Units.smul_def, Units.smul_def,
+    Preadditive.zsmul_comp, Preadditive.comp_zsmul]
 
 /-- The components of `extendTruncateCochain f` from the cochain degrees `p ≥ 0` vanish. -/
 lemma extendTruncateCochain_v_of_nonneg (f : K ⟶ truncate.obj L) {p q : ℤ} (hpq : p + 1 = q)
-    (hp : 0 ≤ p) : (extendTruncateCochain f).v p q hpq = 0 := by
-  have hp' : ¬p ≤ -1 := by omega
-  simp only [extendTruncateCochain, Cochain.mk_v, hp', ↓reduceDIte]
+    (hp : 0 ≤ p) : (extendTruncateCochain f).v p q hpq = 0 :=
+  extendCochain_v_of_nonneg _ _ _ hpq hp
 
 /-- `extendTruncateCochain f` is a cocycle when the component of `f` in degree `0` is killed by the
 differential `L_1 → L_0`. -/

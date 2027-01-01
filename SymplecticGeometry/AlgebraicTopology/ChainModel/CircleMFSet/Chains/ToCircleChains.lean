@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Homology.Embedding.TruncateCocycle
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.FibreFillingChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Section
@@ -46,12 +47,16 @@ written with the index `(n, f)` the transport is the identity
   equivariant chains of degree `n` to the singular chains of degree `n + 2` of $B(X)$ that sends
   a generator to $(k_g)_* D_f$.
 * `SymplecticGeometry.CircleMFSet.fibreFillingCochain`: the cochain `β` of degree `0` into the
-  relative chains of the Borel base pair.
+  relative chains of the Borel base pair, the cochain `ChainComplex.extendCochain` of the maps
+  `fibreFillingPushforward` followed by the quotient map to the relative chains.
 
 ## Main results
 
+* `SymplecticGeometry.CircleMFSet.fibreFillingPushforward_chainsLof_tmul`: the value of
+  `fibreFillingPushforward` on a generator with any orientation.
 * `SymplecticGeometry.CircleMFSet.fibreFillingPushforward_chainsLof`,
-  `SymplecticGeometry.CircleMFSet.fibreFillingCochain_v_chainsLof`: their values on a generator.
+  `SymplecticGeometry.CircleMFSet.fibreFillingCochain_v_chainsLof`: their values on a generator
+  with the standard orientation.
 
 ## References
 
@@ -87,7 +92,7 @@ generator of the summand of a generator `g = (f, σ)` to the pushforward of
 `fibreFillingChain τ hτ R w f` along the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ (the
 image of `σ` under the pairing with `e`, the orbit maps and the map of orbit spaces induced by the
 first projection), transported from the degree of the index of `g` to `n + 2`
-(`fibreFillingPushforward_chainsLof`). -/
+(`fibreFillingPushforward_chainsLof_tmul`). -/
 def fibreFillingPushforward (n : ℕ) :
     ((simplicial hE).chains (CirclePair.forget.obj P).fst R).X n ⟶
       ((singularChains R).obj (circleBorel.base.obj P).fst).X (n + 2) :=
@@ -108,9 +113,60 @@ def fibreFillingPushforward (n : ℕ) :
           g.val))).f (g.idx.1.down + 2)).hom
         (fibreFillingChain τ hτ R w g.idx.2))
 
-/-- **The value of `fibreFillingPushforward` on a generator.** For a singular `n`-simplex `f` of
-`E/S¹` and an equivariant map `σ` over it, `fibreFillingPushforward` sends `r` times the generator
-`(f, σ)`, with the standard orientation, to `r` times the pushforward of
+/-- `fibreFillingPushforward` is the map out of the equivariant chains given on the summand of
+each generator `g` by the coordinate of the orientation of the standard simplex and by the
+pushforward of the filling chain of the singular simplex of `g` along $k_g$, transported to
+degree `n + 2`. -/
+theorem fibreFillingPushforward_def (n : ℕ) :
+    fibreFillingPushforward P R e τ hτ w n =
+      MFSet.Family.chainsDesc R
+        (fun g => ((PLCell.stdSimplexOrientationEquiv
+          (⊤ : (PLCell.simplex.{0} g.idx.1.down).Idx)).symm.toLinearMap :
+          ((simplicial hE).base.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ))
+        fun g => (((singularChains R).obj (circleBorel.base.obj P).fst).XIsoOfEq
+              (congrArg (· + 2) (PLCell.simplex_dim_top.symm.trans g.dim_top))).hom
+          ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
+            ((pairSection _ e ≫
+              (simplicial hE).orbitFamilyHom
+                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
+              (simplicial hE).base.cellMapFamilyMap
+                ((MulActionHom.fst Circle
+                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
+                  (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
+              g.val))).f (g.idx.1.down + 2)).hom
+            (fibreFillingChain τ hτ R w g.idx.2)) :=
+  (rfl)
+
+/-- **The value of `fibreFillingPushforward` on a generator.** For a generator `g = (f, σ)` of
+degree `n` of the equivariant chains, `r : R` and an orientation `z` of the simplex of `g`,
+`fibreFillingPushforward` sends `r ⊗ z` in the summand of `g` to the coordinate of `z` against
+the standard orientation, times `r` times the pushforward of `fibreFillingChain τ hτ R w f` along
+the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$, transported from the degree of the index of
+`g` to `n + 2`. -/
+theorem fibreFillingPushforward_chainsLof_tmul {n : ℕ}
+    (g : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator n) (r : R)
+    (z : ((simplicial hE).base.cell g.idx).orientation ⊤) :
+    (fibreFillingPushforward P R e τ hτ w n).hom (MFSet.Family.chainsLof R g (r ⊗ₜ z)) =
+      ((PLCell.stdSimplexOrientationEquiv
+          (⊤ : (PLCell.simplex.{0} g.idx.1.down).Idx)).symm z : ℤ) • r •
+        (((singularChains R).obj (circleBorel.base.obj P).fst).XIsoOfEq
+            (congrArg (· + 2) (PLCell.simplex_dim_top.symm.trans g.dim_top))).hom
+          ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
+            ((pairSection _ e ≫
+              (simplicial hE).orbitFamilyHom
+                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
+              (simplicial hE).base.cellMapFamilyMap
+                ((MulActionHom.fst Circle
+                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
+                  (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
+              g.val))).f (g.idx.1.down + 2)).hom
+            (fibreFillingChain τ hτ R w g.idx.2)) := by
+  rw [fibreFillingPushforward_def, MFSet.Family.chainsDesc_chainsLof_tmul,
+    LinearEquiv.coe_toLinearMap]
+
+/-- **The value of `fibreFillingPushforward` on a standard generator.** For a singular
+`n`-simplex `f` of `E/S¹` and an equivariant map `σ` over it, `fibreFillingPushforward` sends `r`
+times the generator `(f, σ)`, with the standard orientation, to `r` times the pushforward of
 `fibreFillingChain τ hτ R w f` along the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from
 $\Delta^n$ to $B(X)$. -/
 theorem fibreFillingPushforward_chainsLof {n : ℕ}
@@ -132,7 +188,7 @@ theorem fibreFillingPushforward_chainsLof {n : ℕ}
                 (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
             σ))).f (n + 2)).hom
         (fibreFillingChain τ hτ R w f) := by
-  rw [fibreFillingPushforward, MFSet.Family.chainsDesc_chainsLof_tmul, LinearEquiv.coe_toLinearMap,
+  rw [fibreFillingPushforward_chainsLof_tmul,
     PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul,
     HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.id_apply]
 
@@ -140,27 +196,20 @@ theorem fibreFillingPushforward_chainsLof {n : ℕ}
 with ambient space `X`: the cochain of degree `0` from the equivariant chains of `simplicial hE`
 on `X`, with degree `n` in cochain degree $-(n+1)$, to the relative chains of the Borel base pair
 $B(P)$, placed as `circleChains.chainsFunctor … 1` places them, degree `m` in cochain degree
-$1 - m$, the second summand of the cone `circleChains R` at `P`. From cochain degree $-(n+1)$ it
-is `fibreFillingPushforward` in degree `n`, read through the identifications of the terms of the
-extensions, followed by the quotient map `circleChains.chainsFunctorπ` to the relative chains
-(`fibreFillingCochain_v`); it vanishes from the cochain degrees $p \ge 0$, where the equivariant
-chains read this way are zero. So it sends a generator `g = (f, σ)` of degree `n` to the relative
-chain of $(k_g)_* D_f$ (`fibreFillingCochain_v_chainsLof`). -/
+$1 - m$, the second summand of the cone `circleChains R` at `P`. It is the cochain
+`ChainComplex.extendCochain` of the maps `fibreFillingPushforward`, followed by the quotient map
+`circleChains.chainsFunctorπ` to the relative chains: from cochain degree $-(n+1)$ it is
+`fibreFillingPushforward` in degree `n`, read through the identifications of the terms of the
+extensions, followed by the quotient map (`fibreFillingCochain_v`), and it vanishes from the
+cochain degrees $p \ge 0$, where the equivariant chains read this way are zero. So it sends a
+generator `g = (f, σ)` of degree `n` to the relative chain of $(k_g)_* D_f$
+(`fibreFillingCochain_v_chainsLof`). -/
 def fibreFillingCochain :
     Cochain (((simplicial hE).chains (CirclePair.forget.obj P).fst R).extend
         (embeddingUpIntLE (-1)))
       ((circleChains.chainsFunctor (ModuleCat.{0} R) 1).obj
         (ModuleCat.of R R, circleBorel.base.obj P)) 0 :=
-  (Cochain.mk fun p q hpq =>
-    if hp : p ≤ -1 then
-      (((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso
-          (embeddingUpIntLE (-1)) (i := (-1 - p).toNat)
-          (by simp only [embeddingUpIntLE_f]; omega)).hom ≫
-        fibreFillingPushforward P R e τ hτ w (-1 - p).toNat ≫
-          (((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso
-            (embeddingUpIntLE 1) (i := (-1 - p).toNat + 2)
-            (by simp only [embeddingUpIntLE_f]; omega)).inv
-    else 0).comp
+  (ChainComplex.extendCochain 2 (fibreFillingPushforward P R e τ hτ w) (by norm_num)).comp
     (Cochain.ofHom (circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P))) (add_zero 0)
 
 /-- **The components of `fibreFillingCochain`**: from the cochain degree $-(n+1)$ of the
@@ -175,19 +224,14 @@ theorem fibreFillingCochain_v (n : ℕ) {p q : ℤ} (hp : (embeddingUpIntLE (-1)
         fibreFillingPushforward P R e τ hτ w n ≫
           (((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv ≫
             (circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q := by
-  simp only [embeddingUpIntLE_f] at hp
-  obtain rfl : (-1 - p).toNat = n := by omega
-  obtain rfl : p = q := by omega
-  have hp' : p ≤ -1 := by omega
-  simp only [fibreFillingCochain, Cochain.comp_zero_cochain_v, Cochain.ofHom_v, Cochain.mk_v, hp',
-    ↓reduceDIte, Category.assoc]
+  rw [fibreFillingCochain, Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
+    ChainComplex.extendCochain_v _ _ _ n hp hq hpq, Category.assoc, Category.assoc]
 
 /-- The components of `fibreFillingCochain` from the cochain degrees $p \ge 0$ vanish. -/
 theorem fibreFillingCochain_v_of_nonneg {p q : ℤ} (hpq : p + 0 = q) (hp : 0 ≤ p) :
     (fibreFillingCochain P R e τ hτ w).v p q hpq = 0 := by
-  have hp' : ¬p ≤ -1 := by omega
-  simp only [fibreFillingCochain, Cochain.comp_zero_cochain_v, Cochain.ofHom_v, Cochain.mk_v, hp',
-    ↓reduceDIte, Limits.zero_comp]
+  rw [fibreFillingCochain, Cochain.comp_zero_cochain_v,
+    ChainComplex.extendCochain_v_of_nonneg _ _ _ hpq hp, Limits.zero_comp]
 
 /-- **The value of `fibreFillingCochain` on a generator** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. Let `g` be the generator of degree `n` of the equivariant chains of
