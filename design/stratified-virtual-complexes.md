@@ -522,7 +522,7 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
   only.
 - Part 68 and *Virtual fundamental class*, for the closed strata: the
   model `HalfSpaceOrSelf` and `regLocusChartedSpace`; `orientationSheafBoundaryIso`
-  (`AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`);
+  (`AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf/Basic.lean`);
   `orientationSheaf_eq_of_finrank_eq_of_interior_eq`;
   `orientationSheafPullbackIsoOfIsLocalHomeomorph`;
   `IsNormalCoordinate.sliceOrientationSheafIso`; and `regLocusSlice`,

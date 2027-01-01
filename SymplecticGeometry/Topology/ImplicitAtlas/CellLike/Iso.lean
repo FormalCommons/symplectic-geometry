@@ -61,6 +61,17 @@ Relabellings along equal embeddings are isomorphic
 commuting square of embeddings, `g.trans f = g'.trans f'`
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelCongrIso`).
 
+An isomorphism relates stratifications indexed by the same set, so a stratification `τ` indexed by
+`A'` is compared with `σ`, indexed by `A`, along an equivalence `e : A' ≃ A`: relabelling `σ` along
+`e` and back along `e.symm` gives `σ` up to isomorphism
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelSymmIso`, over
+`TauCeti.ImplicitAtlas.Core.relabelRelabelSymmIso`, with the identity of `S`), so an isomorphism
+`τ ≅ σ.relabel e` gives one `τ.relabel e.symm ≅ σ`
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelSymm`). In particular, for a
+commuting square `g.trans f = e.trans f'` whose side `e` is an equivalence, relabelling `σ` along
+`f`, then `g`, then back along `e.symm` gives the relabelling along `f'`
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelRelabelSymmIso`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -503,6 +514,114 @@ theorem relabelRelabelCongrIso_orderIso (h : g.trans f = g'.trans f') :
     OrderIso.symm_refl, OrderIso.refl_trans, OrderIso.refl_trans]
 
 end RelabelReflTrans
+
+/-! ### Relabelling along an equivalence of index types -/
+
+section RelabelEquiv
+
+variable (σ : 𝒜.CellLikeStratification S dim bdS) {A' : Type*} [DecidableEq A'] (e : A' ≃ A)
+
+/-- **Relabelling along an equivalence and back** gives back `σ` up to isomorphism: for
+`e : A' ≃ A`, relabelling `σ` along `e` and then along `e.symm` gives a stratification indexed by
+`A` again, isomorphic to `σ` through the isomorphism of cores
+`TauCeti.ImplicitAtlas.Core.relabelRelabelSymmIso`, which identifies `X_((I.map e.symm).map e)`
+with `X_I` by `Homeomorph.cast`, and the identity of `S`. -/
+noncomputable def relabelRelabelSymmIso :
+    ((σ.relabel e.toEmbedding (𝒜.toCore.iUnion_footprint_map_of_surjective _ e.surjective)).relabel
+      e.symm.toEmbedding
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e.symm.surjective)).Iso σ :=
+  (σ.relabelRelabelIso _ _ _ _).trans <|
+    (σ.relabelCongrIso _ (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e) _).trans
+      σ.relabelReflIso
+
+@[simp]
+theorem relabelRelabelSymmIso_toIso :
+    (σ.relabelRelabelSymmIso e).toIso = 𝒜.toCore.relabelRelabelSymmIso e := by
+  rw [relabelRelabelSymmIso, Iso.trans_toIso, Iso.trans_toIso, relabelRelabelIso_toIso,
+    relabelCongrIso_toIso, relabelReflIso_toIso, ImplicitAtlas.Core.relabelRelabelSymmIso_def]
+  -- The two sides differ only in implicit arguments, `(𝒜.relabel f hf).toCore` on one side and
+  -- `𝒜.toCore.relabel f hf` on the other, which are equal by definition (`toCore_relabel`).
+  rfl
+
+@[simp]
+theorem relabelRelabelSymmIso_orderIso :
+    (σ.relabelRelabelSymmIso e).orderIso = OrderIso.refl S := by
+  rw [relabelRelabelSymmIso, Iso.trans_orderIso, Iso.trans_orderIso, relabelRelabelIso_orderIso,
+    relabelCongrIso_orderIso, relabelReflIso_orderIso, OrderIso.refl_trans, OrderIso.refl_trans]
+
+variable {σ} {T₀ : Finset A' → Type*} [∀ I, TopologicalSpace (T₀ I)] [∀ I, T2Space (T₀ I)]
+  {Γ₀ : A' → Type*} [∀ α, Group (Γ₀ α)] [∀ α, Finite (Γ₀ α)]
+  {E₀ : A' → Type*} [∀ α, NormedAddCommGroup (E₀ α)] [∀ α, NormedSpace ℝ (E₀ α)]
+  [∀ α, FiniteDimensional ℝ (E₀ α)] {ρ₀ : ∀ α, Representation ℝ (Γ₀ α) (E₀ α)}
+  {act₀ : ∀ I : Finset A', ((α : I) → Γ₀ α) →* (T₀ I ≃ₜ T₀ I)} {bd₀ : Set X} {d₀ : ℤ}
+  {ℬ : ImplicitAtlasWithBoundary Γ₀ E₀ ρ₀ T₀ act₀ X bd₀ d₀} {S₀ : Type*} [Preorder S₀]
+  {dim₀ : S₀ → ℤ} {bdS₀ : LowerSet S₀} {τ : ℬ.CellLikeStratification S₀ dim₀ bdS₀}
+
+/-- An isomorphism `τ ≅ σ.relabel e` from a stratification `τ` indexed by `A'` to the
+relabelling of `σ` along `e : A' ≃ A` gives an isomorphism `τ.relabel e.symm ≅ σ` of
+stratifications indexed by `A`: the relabelling of `Φ` along `e.symm` (`Iso.relabel`), followed
+by `relabelRelabelSymmIso`. Its order isomorphism is that of `Φ`. -/
+noncomputable def Iso.relabelSymm
+    {h : ⋃ I : Finset A', 𝒜.footprint (I.map e.toEmbedding) = univ}
+    (Φ : τ.Iso (σ.relabel e.toEmbedding h)) :
+    (τ.relabel e.symm.toEmbedding
+      (ℬ.toCore.iUnion_footprint_map_of_surjective _ e.symm.surjective)).Iso σ :=
+  (Φ.relabel _ _).trans (σ.relabelRelabelSymmIso e)
+
+@[simp]
+theorem Iso.relabelSymm_toIso {h : ⋃ I : Finset A', 𝒜.footprint (I.map e.toEmbedding) = univ}
+    (Φ : τ.Iso (σ.relabel e.toEmbedding h)) :
+    (Φ.relabelSymm e).toIso =
+      (Φ.toIso.relabelCore e.symm.toEmbedding
+        (ℬ.toCore.iUnion_footprint_map_of_surjective _ e.symm.surjective)).trans
+        (𝒜.toCore.relabelRelabelSymmIso e) := by
+  rw [relabelSymm, trans_toIso, relabel_toIso, relabelRelabelSymmIso_toIso]
+  -- As for `relabelRelabelSymmIso_toIso`, the two sides differ only in implicit arguments that are
+  -- equal by definition (`toCore_relabel`).
+  rfl
+
+@[simp]
+theorem Iso.relabelSymm_orderIso {h : ⋃ I : Finset A', 𝒜.footprint (I.map e.toEmbedding) = univ}
+    (Φ : τ.Iso (σ.relabel e.toEmbedding h)) :
+    (Φ.relabelSymm e).orderIso = Φ.orderIso := by
+  rw [relabelSymm, trans_orderIso, relabel_orderIso, relabelRelabelSymmIso_orderIso,
+    OrderIso.trans_refl]
+
+variable (σ) {A'' A''' : Type*} [DecidableEq A''] [DecidableEq A'''] {f : A' ↪ A} {g : A'' ↪ A'}
+  {f' : A''' ↪ A} {e' : A'' ≃ A'''}
+  (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+  (hg : ⋃ I : Finset A'', (𝒜.relabel f hf).footprint (I.map g) = univ)
+  (hf' : ⋃ I : Finset A''', 𝒜.footprint (I.map f') = univ)
+
+/-- **Relabellings along the two sides of a commuting square** `g.trans f = e'.trans f'`, one of
+whose sides is an equivalence `e' : A'' ≃ A'''`: relabelling `σ` along `f` and then along `g`,
+and then back along `e'.symm`, gives the relabelling of `σ` along `f'`, up to isomorphism. It is
+`Iso.relabelSymm` of `relabelRelabelCongrIso` against the relabelling along `f'` and then
+`e'`. Its order isomorphism is the identity of `S`. -/
+noncomputable def relabelRelabelRelabelSymmIso (h : g.trans f = e'.toEmbedding.trans f') :
+    (((σ.relabel f hf).relabel g hg).relabel e'.symm.toEmbedding
+      (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e'.symm.surjective)).Iso
+      (σ.relabel f' hf') :=
+  Iso.relabelSymm e' <| σ.relabelRelabelCongrIso hf hg hf'
+    (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e'.surjective) h
+
+@[simp]
+theorem relabelRelabelRelabelSymmIso_toIso (h : g.trans f = e'.toEmbedding.trans f') :
+    (σ.relabelRelabelRelabelSymmIso hf hg hf' h).toIso =
+      (ImplicitAtlas.Core.Iso.relabelCore e'.symm.toEmbedding
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e'.symm.surjective)
+          (σ.relabelRelabelCongrIso hf hg hf'
+            (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e'.surjective)
+            h).toIso).trans
+        ((𝒜.relabel f' hf').toCore.relabelRelabelSymmIso e') := by
+  rw [relabelRelabelRelabelSymmIso, Iso.relabelSymm_toIso]
+
+@[simp]
+theorem relabelRelabelRelabelSymmIso_orderIso (h : g.trans f = e'.toEmbedding.trans f') :
+    (σ.relabelRelabelRelabelSymmIso hf hg hf' h).orderIso = OrderIso.refl S := by
+  rw [relabelRelabelRelabelSymmIso, Iso.relabelSymm_orderIso, relabelRelabelCongrIso_orderIso]
+
+end RelabelEquiv
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 

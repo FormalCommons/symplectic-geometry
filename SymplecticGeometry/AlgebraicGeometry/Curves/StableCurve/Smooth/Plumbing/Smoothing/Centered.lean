@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.LocalDiffeomorph
-import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Notation
 import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
@@ -284,18 +283,6 @@ theorem mk_centeredPoint_zero (e : (serreGraph C.data).E) :
     (Quotient.mk _ (C.centeredPoint e 0) : GluedCurve C.data) = nodeOfFlag C.data e.1 := by
   rw [centeredPoint_zero, mk_flagPoint]
 
-/-- The class in the glued curve of the point at a centred coordinate moves continuously with
-the coordinate. -/
-theorem continuous_mk_centeredPoint (e : (serreGraph C.data).E) :
-    Continuous fun w : ℂ ↦ (Quotient.mk _ (C.centeredPoint e w) : GluedCurve C.data) := by
-  refine continuous_quot_mk.comp (continuous_sigmaMk.comp ?_)
-  refine continuous_iff_continuousAt.2 fun w ↦ ?_
-  have hw : C.centeredCoord e *ᵥ ![w, 1] ≠ 0 :=
-    Matrix.mulVec_vecCons_one_ne_zero (C.det_centeredCoord_ne_zero e) w
-  exact ContinuousAt.comp (g := OnePoint.ofHomogeneous)
-    (f := fun w : ℂ ↦ C.centeredCoord e *ᵥ ![w, 1]) (OnePoint.continuousAt_ofHomogeneous hw)
-    (by fun_prop)
-
 /-- **The point at a centred coordinate is smooth in the coordinate.** On the component of the
 branch `e`, the point `(C.centeredPoint e w).2` of the sphere `OnePoint ℂ` is `C^n` in `w`,
 for `ℂ` and the sphere regarded as real surfaces, also where it passes through `∞`. -/
@@ -352,6 +339,12 @@ theorem isClosed_iUnion_centeredPoint_image_closedBall
     IsClosed (⋃ (e) (_ : P e), C.centeredPoint e '' Metric.closedBall 0 (r e)) :=
   isClosed_iUnion_of_finite fun e ↦ isClosed_iUnion_of_finite fun _ ↦
     ((isCompact_closedBall _ _).image (C.continuous_centeredPoint e)).isClosed
+
+/-- The class in the glued curve of the point at a centred coordinate moves continuously with
+the coordinate. -/
+theorem continuous_mk_centeredPoint (e : (serreGraph C.data).E) :
+    Continuous fun w : ℂ ↦ (Quotient.mk _ (C.centeredPoint e w) : GluedCurve C.data) :=
+  continuous_quot_mk.comp (C.continuous_centeredPoint e)
 
 /-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
 homogeneous coordinates of the position of each special point `p`. Two special points of one

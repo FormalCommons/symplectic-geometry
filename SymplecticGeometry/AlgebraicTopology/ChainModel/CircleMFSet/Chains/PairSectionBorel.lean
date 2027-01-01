@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Section
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.TriangulatedTransfer
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Universal
 
 /-!
@@ -31,12 +32,17 @@ circle pair $(X, \emptyset)$ (`SymplecticGeometry.circleBorel.baseSpace`). It is
 
 On a generator `g = (f, σ)` of degree `n`, with its standard orientation, it takes the value of
 the singular simplex $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$
-(`SymplecticGeometry.CircleMFSet.pairSectionBorel_f_chainsLof`,
-`SymplecticGeometry.CircleMFSet.postcomp_prodFstBase_pairSection_val_apply`). This is the map
-$\Psi$ in the proof of [Pardon2016, Lemma 8.7.10]. Up to the homeomorphism `ofSpaceHomeomorph` of
-the ambient space of `CirclePair.ofSpace X` with `X`, $k_g$ is the image of `σ` under
+(`SymplecticGeometry.CircleMFSet.pairSectionBorel_f_chainsLof`). This is the map
+$\Psi$ in the proof of [Pardon2016, Lemma 8.7.10]. The map $k_g$ is the image of `σ` under
 `CircleMFSet.pairSectionOrbitFamilyHom`, whose values `pairSectionOrbitFamilyHom_app_apply` gives
-in $(X \times F)/S^1$; `prodFstBase` is what lands it in $B(X)$ itself.
+in $(X \times F)/S^1$, followed by the homeomorphism
+`SymplecticGeometry.circleBorel.baseSpaceOfSpaceHomeomorph` of $B(X)$ with that orbit space,
+inverted. The two spaces are not equal as written: $B(X)$ is the orbit space of the action of
+`Circle` that `CirclePair.mulAction` reads off the circle pair `CirclePair.ofSpace X`, and that
+action is the given one on `X` only through the lemmas of `CirclePair`.
+For the same reason, `CircleMFSet.pairSectionBorelFamilyHom` for the pair `CirclePair.ofSpace X`
+does not take the generators of `S.equivariantFamily X`: its source is the family of equivariant
+maps for the action `CirclePair.mulAction`.
 
 Followed instead by the projection $((X \times F) \times E)/S^1 \to (X \times E)/S^1$ that
 forgets `F`, the first two maps give `simplicialChainsIso` for `X`, on the nose
@@ -66,8 +72,8 @@ As `simplicialChainsIso`, everything in this file is in `Type`.
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.pairSectionBorel_f_chainsLof`: the value of $\Psi$ on a
-  generator, a singular simplex, whose values
-  `SymplecticGeometry.CircleMFSet.postcomp_prodFstBase_pairSection_val_apply` gives.
+  generator, the singular simplex of the image of the generator under
+  `CircleMFSet.pairSectionOrbitFamilyHom`.
 * `SymplecticGeometry.CircleMFSet.chainsMap_pairSection_comp_simplicialChainsIso_hom_comp`:
   followed by the projection that forgets `F` instead, the pairing and `simplicialChainsIso` give
   `simplicialChainsIso` for `X`.
@@ -121,22 +127,46 @@ lemma pairSectionBorel_def :
   (rfl)
 
 open scoped Simplicial TensorProduct in
-/-- **`pairSectionBorel` on a generator.** A generator `g` of degree `n` of the equivariant chains
-of `simplicial hE` on `X`, on the standard generator of its orientation module, goes to the
-singular simplex of $B(X)$, with coefficient `1`, whose map of the standard simplex is the orbit
-map of the pair of `g` with the element of `e` over its index, followed by `prodFstBase`: the map
-$k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ for `g = (f, σ)`. -/
+/-- **`pairSectionBorel` on a generator.** A generator `g = (f, σ)` of degree `n` of the
+equivariant chains of `simplicial hE` on `X`, on the standard generator of its orientation module,
+goes to the singular simplex of $B(X)$, with coefficient `1`, of the map
+$k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$: the image of `g` under `pairSectionOrbitFamilyHom`, a
+map to $(X \times F)/S^1$, read on the simplex of `f` and followed by the homeomorphism of
+$(X \times F)/S^1$ with $B(X)$ (`baseSpaceOfSpaceHomeomorph`). -/
 theorem pairSectionBorel_f_chainsLof {n : ℕ}
     (g : ((simplicial hE).equivariantFamily X).Generator n) :
     ((pairSectionBorel hE X R e).f n).hom
         (MFSet.Family.chainsLof R g (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       simplexChain (MFSet.simplicialGeneratorEquiv _ n
-        (MFSet.CellMapFamily.postcomp (prodFstBase X E).hom
-          ((g.map (pairSection X e)).pushforward
-            (simplicialOrbitFamilyHom hE (X × ULift.{0} circleUniversalSpace))))) 1 := by
+        (MFSet.CellMapFamily.postcomp (baseSpaceOfSpaceHomeomorph X).symm.toContinuousMap
+          (MFSet.CellMapFamily.pushforward (MFSet.singularToSimplicial (orbitRel.Quotient Circle E))
+            (g.map (pairSectionOrbitFamilyHom X e))))) 1 := by
   set g' := (g.map (pairSection X e)).pushforward
     (simplicialOrbitFamilyHom hE (X × ULift.{0} circleUniversalSpace))
-  rw [pairSectionBorel_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+  -- The generator that the two chain maps and `prodFstBase` give is that of the statement: at a
+  -- point `p` of the base cell, both maps of the standard simplex take the value $k_g(p)$.
+  have hg : MFSet.CellMapFamily.postcomp (prodFstBase X E).hom g' =
+      MFSet.CellMapFamily.postcomp (baseSpaceOfSpaceHomeomorph X).symm.toContinuousMap
+        (MFSet.CellMapFamily.pushforward (MFSet.singularToSimplicial (orbitRel.Quotient Circle E))
+          (g.map (pairSectionOrbitFamilyHom X e))) := by
+    refine MFSet.Family.Generator.ext rfl (ContinuousMap.ext fun p => ?_)
+    rw [cast_eq]
+    -- The left side is `prodFstBase` applied to the orbit map of the pair of `g` with `e` at `p`,
+    -- and the right side the inverse homeomorphism applied to the image of `g` under
+    -- `pairSectionOrbitFamilyHom` at `p`, by `MFSet.CellMapFamily.postcomp_val` and
+    -- `MFSet.Family.Generator.pushforward_val`; `rw` cannot use these, since `p` is typed as a
+    -- point of the cell of the index of the right side, not of that of `g`.
+    refine (congrArg (prodFstBase X E) (congrArg (fun f => f p) (simplicialOrbitFamilyHom_app hE
+      (X × ULift.{0} circleUniversalSpace) g.idx ((pairSection X e).app g.idx g.val)))).trans ?_
+    refine (prodFstBase_apply X E _).trans (congrArg (baseSpaceOfSpaceHomeomorph X).symm ?_)
+    refine Eq.trans ?_ ((MFSet.CellMapFamily.pushforward_val_apply
+      (MFSet.singularToSimplicial (orbitRel.Quotient Circle E))
+      (g.map (pairSectionOrbitFamilyHom X e)) p).trans
+        (congrArg ((pairSectionOrbitFamilyHom X e).app g.idx g.val)
+          (MFSet.inv_singularToSimplicial_iso_apply g.idx p))).symm
+    rw [pairSectionOrbitFamilyHom_app, pairSection_app]
+    exact (ContinuousMap.comp_apply _ _ p).symm
+  rw [← hg, pairSectionBorel_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     MFSet.Family.chainsMap_f_chainsLof_apply,
     simplicialChainsIso_hom_f_chainsLof_of_pushforward_eq hE _ R _ _
@@ -150,33 +180,6 @@ theorem pairSectionBorel_f_chainsLof {n : ℕ}
     (MFSet.simplicialGeneratorEquiv (TopCat.of _) n g')
   rw [MFSet.simplicialGenerator_simplicialGeneratorEquiv] at h
   rw [h, MFSet.simplicialGeneratorEquiv_simplicialGenerator]
-
-/-- **The singular simplex of a generator under `pairSectionBorel`.** For a generator `g` over
-the index `i`, the map of the standard simplex in `pairSectionBorel_f_chainsLof` sends a point
-`p` of the base cell to the orbit of $(\sigma(p, 0)_1, (e_i(p, 0))_1)$ in $B(X)$, where `σ` is the
-equivariant map of `g`: it is the map $k_g : p \mapsto [\sigma(p, 0), e_i(p, 0)]$. -/
-theorem postcomp_prodFstBase_pairSection_val_apply {n : ℕ}
-    (g : ((simplicial hE).equivariantFamily X).Generator n)
-    (p : (simplicial hE).base.cell g.idx) :
-    (MFSet.CellMapFamily.postcomp (prodFstBase X E).hom
-          ((g.map (pairSection X e)).pushforward
-            (simplicialOrbitFamilyHom hE (X × ULift.{0} circleUniversalSpace)))).val p =
-      quotientMap _ ((ofSpaceHomeomorph (TopCat.of X)).symm
-          (EquivariantCellMap.map (X := X) g.val
-            ((p, (0 : AddCircle (1 : ℝ))) : ((simplicial hE).circleCell g.idx).total)).1,
-        (EquivariantCellMap.map (e.val g.idx)
-            ((p, (0 : AddCircle (1 : ℝ))) : ((simplicial hE).circleCell g.idx).total)).1) := by
-  -- The orbit map of the pair of `g` with the element of `e`, at `p`.
-  have h := (congrArg (fun f => f p) (simplicialOrbitFamilyHom_app hE
-    (X × ULift.{0} circleUniversalSpace) g.idx ((pairSection X e).app g.idx g.val))).trans
-    (EquivariantCellMap.orbitMap_apply (Y := simplicial hE) _ p)
-  -- The left side is `prodFstBase` applied to the value of the map of the generator at `p`, by
-  -- `MFSet.CellMapFamily.postcomp_val`, `MFSet.Family.Generator.pushforward_val` and
-  -- `MFSet.Family.Generator.map_val`; `rw` cannot use these, since the cell of `p` is written
-  -- through the index of `g` and not through that of the image generator.
-  refine (congrArg (prodFstBase X E) h).trans ?_
-  rw [pairSection_app, EquivariantCellMap.pair_map_apply]
-  exact prodFstBase_mk X E _
 
 /-- **The pairing with a section, followed by the projection that forgets $ES^1$.** The map of
 chains of the pairing with `e`, followed by the isomorphism `simplicialChainsIso` for

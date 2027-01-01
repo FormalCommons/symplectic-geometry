@@ -1163,15 +1163,13 @@ theorem isHom_restrictNormalIso_hom :
               (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
             (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
             (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t))) rfl).hom.app _) := by
-    have h := IsHom.pullbackCompIsoOfEq_hom_app_of_eq (A := ModuleCat.{u} k) (e'' := eX)
-      (π := MonoidHom.id _) (π' := MonoidHom.id _)
+    have h := IsHom.pullbackCompIsoOfEq_hom_app_of_eq' (A := ModuleCat.{u} k) (e'' := eX)
       (p := ofHom (ContinuousMap.inclusion
               (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
       (p' := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
       (q := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
       hι (ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) _ _ hYs)
       (ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) _ _ hYt) rfl
-    simp only [MonoidHom.id_comp, comap_id] at h
     rw [EquivariantStructure.restrict_def, EquivariantStructure.restrict_def]
     exact h
   have h6 := IsHom.inv (φ := (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
