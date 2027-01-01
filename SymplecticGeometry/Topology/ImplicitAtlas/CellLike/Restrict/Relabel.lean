@@ -165,22 +165,18 @@ noncomputable def restrictCellLikeStratificationRelabelIso :
       (Homeomorph.setCongr (σ.preimage_baseStratum_relabel_Iic f hf s))
       (σ.preimage_restrictAtlas_relabel_boundary f hf s)).Iso
       ((σ.restrictCellLikeStratification s).relabel f
-        (σ.iUnion_footprint_restrictAtlas_map f hf s)) where
-  toIso := σ.restrictAtlasRelabelIso f hf s
-  orderIso := OrderIso.refl _
-  dim_orderIso t := by rw [OrderIso.refl_apply]
-  preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
-  stratum_thickeningHomeomorph I x := Subtype.ext <| by simp
+        (σ.iUnion_footprint_restrictAtlas_map f hf s)) :=
+  .ofToIso (σ.restrictAtlasRelabelIso f hf s) fun I x => Subtype.ext <| by simp
 
 @[simp]
 theorem restrictCellLikeStratificationRelabelIso_toIso :
     (σ.restrictCellLikeStratificationRelabelIso f hf s).toIso = σ.restrictAtlasRelabelIso f hf s :=
-  (rfl)
+  Iso.ofToIso_toIso ..
 
 @[simp]
 theorem restrictCellLikeStratificationRelabelIso_orderIso :
     (σ.restrictCellLikeStratificationRelabelIso f hf s).orderIso = OrderIso.refl _ :=
-  (rfl)
+  Iso.ofToIso_orderIso ..
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

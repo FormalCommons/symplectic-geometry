@@ -816,25 +816,6 @@ lemma pullback_obj_relativeConeKPresheafOf (Z : Compacts Y →o Set M) (f : Y' �
     Functor.whiskeringLeft_obj_obj, NatTrans.comp_mappingConeFunctor]
   exact congrArg NatTrans.mappingConeFunctor (whiskerLeft_relativeConeInclusion R p Z f)
 
-/-- The inclusion of the term of `M` in the relative cone along `K ↦ Z (f K)`, read in the
-pullback by `f` of the relative cone along `Z` (`pullback_obj_relativeConeKPresheafOf`), is the
-pullback by `f` of the inclusion of the term of `M` in the relative cone along `Z`. -/
-lemma mappingConeInr_comp_eqToHom_pullback_obj_relativeConeKPresheafOf
-    (Z : Compacts Y →o Set M) (f : Y' ⟶ Y) :
-    NatTrans.mappingConeInr (relativeConeInclusion R N
-        (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p) ≫
-      eqToHom (pullback_obj_relativeConeKPresheafOf (R := R) (N := N) (p := p) Z f).symm =
-    (TopCat.KPresheaf.pullback f).map
-      (NatTrans.mappingConeInr (relativeConeInclusion R N Z p)) := by
-  -- The pullback of a morphism is its whiskering by `K ↦ f K`
-  -- (`TopCat.KPresheaf.pullback_map_app`).
-  rw [show (TopCat.KPresheaf.pullback f).map
-      (NatTrans.mappingConeInr (relativeConeInclusion R N Z p)) =
-      Functor.whiskerLeft (Compacts.map_mono f f.hom.continuous).functor.op
-        (NatTrans.mappingConeInr (relativeConeInclusion R N Z p)) from rfl,
-    NatTrans.whiskerLeft_mappingConeInr]
-  exact NatTrans.mappingConeInr_comp_eqToHom (whiskerLeft_relativeConeInclusion R p Z f) _
-
 variable (X N)
 
 /-- The relative cone K-presheaf on `M` (along `Compacts.coeOrderHom`), pulled back along the

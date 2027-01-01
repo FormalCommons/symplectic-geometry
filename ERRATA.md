@@ -5528,7 +5528,7 @@ Palais1960.
 - **Difference:** Pardon takes the second map to be induced by the
   connecting map of the long exact sequence of the pair $(M,\partial M)$.
   The library's `SymplecticGeometry.orientationSheaf_shortExact`
-  (`AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`)
+  (`AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf/Basic.lean`)
   proves the sequence short exact, as sheaves and so on every stalk, with
   `SymplecticGeometry.orientationSheafBoundaryMap` as the second map. That
   map is built from the mapping cone of the singular chains of $\partial M$

@@ -104,6 +104,8 @@ chart of the maximal atlas.
 * `Homeomorph.restrictModelWithCornersBoundary`: such a homeomorphism restricts to a homeomorphism
   of the boundaries, with the same lemmas, proved in the same way
   (`Homeomorph.restrictModelWithCornersBoundary_def`).
+* `Homeomorph.mapsTo_boundary`: for a single model, a homeomorphism of `M` to itself maps the
+  boundary into itself.
 * `IsHomeomorph.restrictModelWithCornersInterior_isLocalHomeomorph`: for a continuous map that is
   a homeomorphism, the two restrictions to the interiors agree, so the first is a homeomorphism
   (`IsHomeomorph.isHomeomorph_restrictModelWithCornersInterior`).
@@ -682,6 +684,14 @@ theorem restrictModelWithCornersInterior_self {𝕜 : Type*} [NontriviallyNormed
     e.restrictModelWithCornersInterior I I rfl = e.restrictInterior I := by
   ext x
   simp
+
+/-- A homeomorphism of a space charted with corners on a finite-dimensional space maps the
+boundary into itself. -/
+theorem mapsTo_boundary {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*}
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E] [TopologicalSpace H]
+    (I : ModelWithCorners 𝕜 E H) {N : Type*} [TopologicalSpace N] [ChartedSpace H N]
+    (φ : N ≃ₜ N) : MapsTo φ (I.boundary N) (I.boundary N) :=
+  φ.isLocalHomeomorph.mapsTo_modelWithCorners_boundary I I rfl
 
 end Homeomorph
 
