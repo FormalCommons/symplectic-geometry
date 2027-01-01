@@ -369,9 +369,12 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     simp only [Category.assoc]
     rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafCornerMap_assoc,
       stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap_assoc]
-    rw [
+    have hres :=
     stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
-      k _ hC hCbF hCopen _ yC hd hd, ConcreteCategory.comp_apply _ _ sF, hgerm' _ hyU]
+      k (modelWithCornersHalfSpaceOrSelf.{w} ((n + 1 : ℤ) - 1).toNat) hC hCbF hCopen
+      finrank_ulift_euclideanSpace_fin yC (by omega) hd
+    simp only [orientationSheafStalkLocalHomologyIso_hom_def, Category.assoc] at hres
+    rw [hres, ConcreteCategory.comp_apply _ _ sF, hgerm' _ hyU]
     -- `rfl`: the two sides differ only in how they write the points `y ∈ F` and `y ∈ bF`
     -- (through `TopCat.ofHom` of an inclusion or through `Set.inclusion`), which are equal by
     -- unfolding, and in the `eqToHom`s between the stalks at these equal points

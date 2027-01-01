@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphInterior
 
 /-!
@@ -78,39 +79,42 @@ variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {Y B : Set X} [
   [ChartedSpace H N]
 
 /-- The stalk map of `orientationSheafRestrictMap` at a point `y` of the manifold interior `Y°`,
-read in local homology: with the stalks at `y` read in `Hₙ(N, N ∖ {y}; k)`, `n = dim E`, and in
-`Hₙ(Y, Y ∖ {y}; k)` through `orientationSheafStalkIsoOfMemInterior`, it is the inverse of the
-isomorphism of local homology of the open embedding `Y° → N`, followed by the change of degree and
-the isomorphism of local homology of the open embedding `Y° → Y`. -/
+read in local homology: with the stalks at `y` read in `Hₙ(N, N ∖ {y}; k)`, `n = dim E`, through
+`orientationSheafStalkIsoOfMemInterior`, and in `Hₘ(Y, Y ∖ {y}; k)`, `m = n.toNat`, through
+`orientationSheafStalkLocalHomologyIso`, it is the inverse of the isomorphism of local homology of
+the open embedding `Y° → N`, followed by the change of degree from `n` to `m` and the isomorphism
+of local homology of the open embedding `Y° → Y`. -/
 private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom'
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat)
-    (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :
+    (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+    {m : ℕ} (hm : n.toNat = m) :
     letI := h.chartedSpace
     (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion hYN))
         (SymplecticGeometry.orientationSheaf k N I) y.val).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
         (h.orientationSheafRestrictMap k I hYN hopen hE).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
-        (eqToHom (h.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        y).hom =
+      (h.orientationSheafStalkLocalHomologyIso k hm y).hom =
     (orientationSheafStalkIsoOfMemInterior k N I
         ⟨_, inclusion_mem_interior I h hYN hopen hE y⟩).hom ≫
       (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
         (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph y
         (finrank ℝ E)).inv ≫
       eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _))
-        (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm) ≫
+        (hE.trans hm)) ≫
       (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
         ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
-        _).hom := by
+        m).hom := by
   let := h.chartedSpace
+  subst hm
+  rw [orientationSheafStalkLocalHomologyIso_hom_def]
   have := stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom k I h hYN
     hopen hE y
   refine Eq.trans ?_ ((eq_whisker this _).trans (Category.assoc _ _ _))
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    Iso.inv_hom_id, Category.comp_id]
+  simp only [Category.assoc, eqToHom_trans_assoc]
+  rw [← eqToHom_naturality (fun d ↦ (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+    ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
+    d).hom) finrank_ulift_euclideanSpace_fin, Iso.inv_hom_id_assoc]
 
 variable {X' : Type w} [TopologicalSpace X'] {Y' B' : Set X'} [T2Space Y'] {N' : Set X'}
   [T2Space N'] {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
@@ -256,10 +260,13 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
       φ p (φ y) rfl hφy
   rw [eqToHom_refl, Category.id_comp] at hS
   have hL' := stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom' k I' h'
-    hYN' hopen' hE' p
+    hYN' hopen' hE' p (m := finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))))
+    finrank_ulift_euclideanSpace_fin.symm
   have hL := stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom' k I h
-    hYN hopen hE q
-  rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom] at hL hL'
+    hYN hopen hE q (m := finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))))
+    finrank_ulift_euclideanSpace_fin.symm
+  rw [orientationSheafStalkLocalHomologyIso_hom_def, eqToHom_refl, Category.comp_id,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom] at hL hL'
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
     orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq_orientationSheafStalkIsoOfHomeomorph]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
