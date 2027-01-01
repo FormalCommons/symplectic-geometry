@@ -216,10 +216,8 @@ theorem deformationSliceRelativeConeHomologyIso_hom_app [T2Space X] {I J B : Fin
     (hn : ((finrank ℝ ((α : ↥(B \ I)) → E α) + a : ℕ) : ℤ) = d + finrank ℝ ((α : B) → E α))
     (K : (Compacts (TopCat.of X))ᵒᵖ) :
     (𝒜.deformationSliceRelativeConeHomologyIso k hIJ hJB ha hn).hom.app K =
-      eqToHom (by
-        rw [← 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion hIJ hJB,
-          ← prodSupportOf_deformationSliceZeroSupportHom, Representation.dualOrientationLine_obj,
-          Nat.cast_add]) ≫
+      eqToHom (Functor.congr_obj
+        (𝒜.deformationSliceBoundary_relativeConeKPresheafOf_homology_eq k hIJ hJB ha hn) K) ≫
         (relativeConeOrientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α)
           (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) a
           (𝒜.deformationSliceZeroSupportHom hIJ hJB)
@@ -245,10 +243,8 @@ theorem deformationSliceRelativeConeHomologyIso_hom_app_comp [T2Space X] {I J B 
           (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) a
           (𝒜.deformationSliceZeroSupportHom hIJ hJB)).app K ▷
           ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) =
-      eqToHom (by
-        rw [← 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion hIJ hJB,
-          ← prodSupportOf_deformationSliceZeroSupportHom, Representation.dualOrientationLine_obj,
-          Nat.cast_add]) ≫
+      eqToHom (Functor.congr_obj
+        (𝒜.deformationSliceBoundary_relativeConeKPresheafOf_homology_eq k hIJ hJB ha hn) K) ≫
         (relativeConeHomologyZeroTensorIso
           (univ ×ˢ range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
           (prodSupportOf {(0 : (α : ↥(B \ I)) → E α)}
