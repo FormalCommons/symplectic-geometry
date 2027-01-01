@@ -42,9 +42,10 @@ signs `(-1) ^ i`, of the images of the generators of the faces `f ∘ dⁱ` unde
 `dⁱ` (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`, with the faces read through
 `SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`), and each map is natural in the
 space (`SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_cellMapFamilyHomCircleShearBase` for
-the first projection). The proof adapts that of
-`SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain` for the chains of the
-base.
+the first projection), so that the term of each face is read through
+`SymplecticGeometry.CircleMFSet.singularChains_map_projectedFundamentalChain`. The proof adapts
+that of `SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain` for the chains
+of the base.
 
 The file also defines the `τ`-fundamental chain of the total cell itself, before the projection,
 `SymplecticGeometry.CircleMFSet.totalFundamentalChain τ hτ R w f`, a singular `(n + 1)`-chain of
@@ -316,11 +317,11 @@ theorem singularChains_d_projectedFundamentalChain {n : ℕ}
   rw [MFSet.chains_d_chainsLof_singular_cast, map_sum, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower,
-    MFSet.cast_face_val_simplexFacet_singular, projectedFundamentalChain_def,
-    ← projectedChains_chainsMap, MFSet.chainsMap_f_chainsLof_apply]
-  -- The generator with the map `id ∘ dⁱ` is the image under `dⁱ` of the generator with the
-  -- identity (`MFSet.CellMapFamily.postcomp_mk_id`), which `rw` does not match: that generator
-  -- is read on `PLCell.simplex n`, the cell of its index only by definition.
+    MFSet.cast_face_val_simplexFacet_singular, singularChains_map_projectedFundamentalChain]
+  -- The two generators differ only in their maps, `(ContinuousMap.id _).comp dⁱ` and `dⁱ`, which
+  -- are equal by definition; `rw [ContinuousMap.id_comp]` does not match the first, since its
+  -- identity is that of the cell `(simplicial hE).base.cell _`, which is `PLCell.simplex n` only
+  -- by definition.
   rfl
 
 /-- **The boundary of the fundamental chain of a total cell** [Pardon2016, §8.7, proof of
