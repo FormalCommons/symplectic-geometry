@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Inl
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
 # The chain $c_\sigma(x)$ on the faces of the base cell
@@ -28,18 +29,30 @@ compares the chain `SymplecticGeometry.CircleMFSet.radialThomCapChain` of $\sigm
   `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt` reads `σ`
   (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt_map`).
 
-The main result, `SymplecticGeometry.CircleMFSet.singularChainComplexMap_cellFacePairMap_radialThomCapChain`, is the naturality
+The main result,
+`SymplecticGeometry.CircleMFSet.singularChainComplexMap_cellFacePairMap_radialThomCapChain`, is
+the naturality
 $$(\varphi_t)_*\, c_{\sigma_t}(x) = c_\sigma\big((\Phi_t)_* x\big)$$
 for singular chains `x` of the total cell of $i_t$. The proof follows the three factors of
-$c_\sigma$. The face rotation `SymplecticGeometry.CircleMFSet.faceRotation Y i t` turns $\Phi_t$,
-read in $\mathrm{cell} \times \mathbb C$ through the radial homotopy, into the radial homotopy of
-$i_t$ (`SymplecticGeometry.CircleMFSet.totalCellRadialHomotopy_totalCellFaceMap`), so that the
+$c_\sigma$. The radial homotopy of `i` after $\Phi_t$ is the radial homotopy of $i_t$ followed
+by the face rotation `SymplecticGeometry.CircleMFSet.faceRotation Y i t`
+(`SymplecticGeometry.CircleMFSet.totalCellRadialHomotopy_totalCellFaceMap`), so that the
 chain homotopies of the two radial homotopies commute with $(\Phi_t)_*$ and the push-forward along
 the face rotation (`TopPair.Homotopy.singularChainComplexMap_hom_comm`). The face rotation lies
 over $\varphi_t$, and pulls the cocycle $K_\sigma^*\tau$ back to $K_{\sigma_t}^*\tau$
 (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_faceRotation`), so that the naturality
 of the cap product and push-forward, `TopPair.absolutePushforwardCapChainMap_naturality`, moves
 the face rotation through the cap product.
+
+For the standard simplicial circle MF-set `simplicial hE`, a generator `g` of degree `n + 1` with
+index a singular simplex `f` and a vertex `i` of $\Delta^{n+1}$, the face map of the bases at the
+face opposite to `i`, read on the simplex of `f ∘ dⁱ`, is the inclusion
+`dⁱ = PLCell.simplexFacetIncl i`
+(`SymplecticGeometry.CircleMFSet.cellFaceMap_comp_eqToHom_simplexFacet`). So the naturality gives
+the face relation of the chains `SymplecticGeometry.CircleMFSet.radialThomCapFundamentalChain`,
+$(d^i)_* c_{g \circ d^i} = c_g\big((\Phi_i)_* x_{f \circ d^i}\big)$ for the fundamental chain
+$x_{f \circ d^i}$ of the total cell of `f ∘ dⁱ`
+(`CircleMFSet.singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain`).
 
 This is the step of the proof of [Pardon2016, Lemma 8.7.10] that identifies the component of the
 chain of a generator on the chains of the total space, on its faces, with the chains of the faces.
@@ -51,8 +64,10 @@ chain of a generator on the chains of the total space, on its faces, with the ch
 
 ## Main results
 
-* `SymplecticGeometry.CircleMFSet.singularChainComplexMap_cellFacePairMap_radialThomCapChain`: the naturality of
-  `radialThomCapChain` along the face maps.
+* `SymplecticGeometry.CircleMFSet.singularChainComplexMap_cellFacePairMap_radialThomCapChain`:
+  the naturality of `radialThomCapChain` along the face maps.
+* `CircleMFSet.singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain`:
+  the face relation of `radialThomCapFundamentalChain` for a generator of `simplicial hE`.
 
 ## References
 
@@ -207,7 +222,8 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
         (((singularChains R).map (TopCat.ofHom (totalCellFaceMap Y i t))).f (m + 1) x) := by
   -- The face rotation pulls the cocycle of `σ` back to that of its restriction.
   have hK : faceRotationPairMap Y i t ≫ lineBundleModelPairMap P e σ =
-      lineBundleModelPairMap P e ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) := by
+      lineBundleModelPairMap P e
+        ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) := by
     refine TopPair.hom_ext_of_fst _ ?_
     rw [TopPair.Hom.fst_comp, lineBundleModelPairMap_fst, lineBundleModelPairMap_fst,
       faceRotationPairMap, TopPair.ofSubsetMap_fst]
@@ -218,8 +234,8 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
           (TopPair.Hom.fst (lineBundleModelPairMap P e σ))) (ModuleCat.of R R)).f _ ≫
           thomCochain R P =
       (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e
-        ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ)))) (ModuleCat.of R R)).f _ ≫
-        thomCochain R P := by
+        ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ))))
+          (ModuleCat.of R R)).f _ ≫ thomCochain R P := by
     rw [← Category.assoc, ← HomologicalComplex.comp_f, ← Functor.map_comp,
       ← Functor.map_comp, ← TopPair.Hom.fst_comp, hK]
   -- The face rotation lies over the face map of the bases.
@@ -253,8 +269,8 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
   have hcomm := TopPair.Homotopy.singularChainComplexMap_hom_comm
     (totalCellRadialPairHomotopy Y (Y.base.faceIdx i t)) (totalCellRadialPairHomotopy Y i) huv
     (ModuleCat.of R R) (m + 1) (m + 2)
-  have hx : ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
-      (ModuleCat.of R R)).f (m + 1)
+  have hx : ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))
+      ).singularChainComplexπ (ModuleCat.of R R)).f (m + 1)
         (((singularChains R).map (TopCat.ofHom (totalCellFaceMap Y i t))).f (m + 1) x) =
       (TopPair.singularChainComplexMap (totalCellFacePairMap Y i t) (ModuleCat.of R R)).f (m + 1)
         (((TopPair.ofSubset
@@ -266,7 +282,7 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
     have h := ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
       (TopPair.singularChainComplexπ_pair_naturality (totalCellFacePairMap Y i t)
         (ModuleCat.of R R)) (m + 1)) x
-    simp only [HomologicalComplex.comp_f, ConcreteCategory.comp_apply] at h
+    simp only [HomologicalComplex.comp_f] at h
     rw [hΦ]
     exact h
   have h2 : (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ))).f m = m + 2 := by simp
@@ -277,6 +293,110 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
       ((TopPair.singularChainComplexMap (faceRotationPairMap Y i t) (ModuleCat.of R R)).f (m + 2)),
     ← HomologicalComplex.comp_f, hnat, HomologicalComplex.comp_f, extendMap_f _ _ h2]
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
+
+
+/-- The naturality of `radialThomCapChain` along the face maps, with the face index written as
+an index `j` equal to it: the restriction of `σ` is cast along the equality, and the face maps
+are composed with the identifications of the cells of `j` and of the face index. -/
+private theorem singularChainComplexMap_radialThomCapChain_cast (t : (Y.base.cell i).Idx)
+    {j : Y.base.ι} (h : Y.base.faceIdx i t = j) (m : ℕ)
+    (x : ((singularChains R).obj (TopCat.of (Y.circleCell j).total)).X (m + 1)) :
+    (TopPair.singularChainComplexMap
+        (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.base.cell j))))
+          (B' := (∅ : Set (TopCat.of (Y.base.cell i))))
+          (TopCat.ofHom ((cellFaceMap Y i t).comp (ContinuousMap.ofClass
+            (ConcreteCategory.hom (eqToHom (congrArg Y.base.cell h.symm))))))
+          (Set.mapsTo_empty _ _)) (ModuleCat.of R R)).f m
+        (radialThomCapChain P e (_root_.cast
+          (congrArg (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj h)
+          ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ)) R m x) =
+      radialThomCapChain P e σ R m
+        (((singularChains R).map (TopCat.ofHom (X := TopCat.of (Y.circleCell j).total)
+          ((totalCellFaceMap Y i t).comp ((ContinuousMap.ofClass
+            (ConcreteCategory.hom (eqToHom (congrArg Y.base.cell h.symm)))).prodMap
+              (ContinuousMap.id (AddCircle (1 : ℝ))))))).f (m + 1) x) := by
+  subst h
+  have hid : ContinuousMap.ofClass
+      (ConcreteCategory.hom (𝟙 (Y.base.cell (Y.base.faceIdx i t)))) = ContinuousMap.id _ :=
+    ContinuousMap.ext fun x ↦ ConcreteCategory.id_apply x
+  have hprod : (ContinuousMap.id (Y.base.cell (Y.base.faceIdx i t))).prodMap
+      (ContinuousMap.id (AddCircle (1 : ℝ))) = ContinuousMap.id _ :=
+    ContinuousMap.ext fun _ ↦ rfl
+  simp only [cast_eq, eqToHom_refl, hid, hprod, ContinuousMap.comp_id]
+  exact singularChainComplexMap_cellFacePairMap_radialThomCapChain P e σ R t m x
+
+section Simplicial
+
+/-! ### On a face of a generator of the standard simplicial circle MF-set -/
+
+variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
+  {hE : HasPrincipalOrbitBundle Circle E}
+
+/-- For the standard simplicial circle MF-set, the face map of the bases at the face opposite to a
+vertex `i` of the simplex of a singular simplex `f`, read on the simplex of `f ∘ dⁱ` through
+`MFSet.singular_faceIdx_simplexFacet`, is the inclusion `dⁱ = PLCell.simplexFacetIncl i`. -/
+theorem cellFaceMap_comp_eqToHom_simplexFacet {n : ℕ}
+    (f : C(PLCell.simplex.{0} (n + 1), MulAction.orbitRel.Quotient Circle E)) (i : Fin (n + 2)) :
+    (cellFaceMap (simplicial hE) ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i)).comp
+        (ContinuousMap.ofClass (ConcreteCategory.hom (eqToHom (congrArg (simplicial hE).base.cell
+          (MFSet.singular_faceIdx_simplexFacet f i).symm)))) =
+      PLCell.simplexFacetIncl i :=
+  ContinuousMap.ext fun x ↦ by
+    rw [ContinuousMap.comp_apply, cellFaceMap_apply, PLCell.simplexFacetIncl_apply]
+    -- The face identifications of `singular B` are `PLCell.simplexFaceIso`, and the two
+    -- identifications of cells are `eqToHom` between the same cells, by definition.
+    rfl
+
+/-- **The chain $c_g$ on a face of a generator.** For the standard simplicial circle MF-set
+`simplicial hE`, let `g` be a generator of degree `n + 1`, with index a singular simplex `f` of
+`E/S¹` and an equivariant map `σ` over it, and `i` a vertex of $\Delta^{n+1}$, with face
+generator `g ∘ dⁱ`: the index `f ∘ dⁱ` and the restriction of `σ` to the face opposite to `i`,
+cast along `MFSet.singular_faceIdx_simplexFacet`. The push-forward along `dⁱ` of the chain
+`radialThomCapFundamentalChain` of `g ∘ dⁱ` is `radialThomCapChain P e σ R n` (the one of `g`)
+applied to the push-forward of the fundamental chain `totalFundamentalChain τ hτ R w (f ∘ dⁱ)`
+along the face map of total cells `totalCellFaceMap`, read on the total cell of `f ∘ dⁱ`. -/
+theorem singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain
+    (P : CirclePair.{0}) (R : Type) [CommRing R]
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (f : C(PLCell.simplex.{0} (n + 1), MulAction.orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
+      ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) :
+    (TopPair.singularChainComplexMap
+        (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (PLCell.simplex.{0} n))))
+          (B' := (∅ : Set (TopCat.of (PLCell.simplex.{0} (n + 1)))))
+          (TopCat.ofHom (PLCell.simplexFacetIncl i)) (Set.mapsTo_empty _ _))
+        (ModuleCat.of R R)).f n
+        (radialThomCapFundamentalChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
+          (_root_.cast
+            (congrArg ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
+              (MFSet.singular_faceIdx_simplexFacet f i))
+            (((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).res
+              ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) σ))) =
+      radialThomCapChain P e σ R n
+        (((singularChains R).map (TopCat.ofHom
+          (X := TopCat.of
+            ((simplicial hE).circleCell ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩).total)
+          ((totalCellFaceMap (simplicial hE) ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i)).comp
+            ((ContinuousMap.ofClass (ConcreteCategory.hom (eqToHom
+              (congrArg (simplicial hE).base.cell
+                (MFSet.singular_faceIdx_simplexFacet f i).symm)))).prodMap
+                  (ContinuousMap.id (AddCircle (1 : ℝ))))))).f (n + 1)
+          (totalFundamentalChain τ hτ R w (f.comp (PLCell.simplexFacetIncl i)))) := by
+  have hpair : TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (PLCell.simplex.{0} n))))
+      (B' := (∅ : Set (TopCat.of (PLCell.simplex.{0} (n + 1)))))
+      (TopCat.ofHom (PLCell.simplexFacetIncl i)) (Set.mapsTo_empty _ _) =
+      TopPair.ofSubsetMap (TopCat.ofHom ((cellFaceMap (simplicial hE) ⟨⟨n + 1⟩, f⟩
+        (PLCell.simplexFacet i)).comp (ContinuousMap.ofClass (ConcreteCategory.hom
+          (eqToHom (congrArg (simplicial hE).base.cell
+            (MFSet.singular_faceIdx_simplexFacet f i).symm)))))) (Set.mapsTo_empty _ _) := by
+    rw [cellFaceMap_comp_eqToHom_simplexFacet]
+  rw [hpair, radialThomCapFundamentalChain_def]
+  exact singularChainComplexMap_radialThomCapChain_cast P e σ R _
+    (MFSet.singular_faceIdx_simplexFacet f i) n _
+
+end Simplicial
 
 end CircleMFSet
 
