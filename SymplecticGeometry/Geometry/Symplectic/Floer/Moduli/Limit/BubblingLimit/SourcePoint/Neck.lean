@@ -1,0 +1,160 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.SourcePoint.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
+import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
+
+/-!
+# The maps at the rescaled points of a constant level in the neck above a non-root level
+
+Let `h : B.ChainLimit e E₀ y hL c` exhibit the bubbling limit `B` as the limit of the trajectories
+`y ν`, let `z ∈ h.Z i` be a bubbling point of a level `i` of `B`, and let `n` be a level of the
+tree of spheres `T = h.T i z` with parent `c₀`. Let `Q` be a tree of rescaled differences along
+`id` (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`) of points `zQ a` of the plane
+of `c₀`, with centres `cQ` and scales `εQ`, such that
+
+* the points tend to the place `T.w n` of `n` on `c₀`;
+* one of them, `zQ a₀`, is the centre `T.s' n` of `n`;
+* the readings at `n` of the others tend to infinity in norm.
+
+For a constant level `x` of `Q`, the points of `x` at `w` are the points
+`ChainLimit.sourcePoint h i z (.inr n) p ν` of `y ν` at `p = cQ x ν + εQ x ν • w`, in the neck
+above `n`. This file shows that the maps of `y ν` at these points tend to the value `T.sphere n ∞`
+of the sphere of `n` at `∞`, off the places of the children of `x`.
+
+The points tend to `T.w n` in the plane of `c₀`
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_center_add_smul`), and their
+readings at `n` tend to infinity in norm (`BubbleLevelTree.IsRescalingTree`'s
+`tendsto_norm_smul_center_add_smul_sub_apply`, with the scales `T.ε' n` of `n`). So the
+convergence of the shifted cylinders in the neck between `c₀` and `n`, which `ChainLimit`
+records (`ChainLimit.tendsto_sphere_of_parent_eq_some_T`), gives the limit
+`T.sphere c₀ (T.w n)`, which is `T.sphere n ∞` since the spheres of `T` are attached.
+The convergence is locally uniform off the places of the children of `x`, since it holds along
+moving points (`tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp`).
+
+## Main results
+
+* `ChainLimit.tendsto_comp_u_sourcePoint_inr_center_add_smul`: for `w ν → w'`, with `w'` not the
+  place of a child of `x`, the maps of `y ν` at the points of `x` at `w ν`, after `e`, tend to `e`
+  of `T.sphere n ∞`.
+* `ChainLimit.tendsto_u_sourcePoint_inr_center_add_smul`: the same in `M`, for an inducing `e`.
+* `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul`: after `e`, the maps
+  at the points of `x` converge to that constant locally uniformly in `w` off the places of the
+  children of `x`.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Chapter 5, the ghost components in the proof of Theorem 5.3.1.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for Floer trajectories and their limits.
+-/
+
+public section
+
+open Filter Set Topology TauCeti
+open scoped OnePoint
+
+namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {ω : SmoothTwoForm I M} {n : ℕ} {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)} {F : Type*}
+  [NormedAddCommGroup F] {e : M → F} {E₀ : ℝ} {y : ℕ → Trajectory σ γx γy β} {L : ℕ}
+  {hL : ∀ ν, (y ν).domain.length = L} {K : Fin (L + 1) → ℕ} {c : ∀ r, Fin (K r + 1) → ℕ → ℝ}
+  {B : BubblingLimit σ γx γy β}
+  {w₁ : ℝ × ℝ} {s : Type*} {Q : BubbleLevelTree w₁} {zQ : s → ℕ → ℝ × ℝ} {wQ : ℝ × ℝ}
+  {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+
+variable (h : B.ChainLimit e E₀ y hL c)
+
+/-- **The maps at moving points of a constant level in the neck above a non-root level.** Let
+`n` be a level of the tree `T = h.T i z` with parent `c₀`, and let `Q` be a tree of rescaled
+differences along `id` of points `zQ a` of the plane of `c₀` that tend to the place `T.w n` of
+`n`, with centres `cQ` and scales `εQ`, where `zQ a₀` is the centre `T.s' n` of `n` and the
+readings at `n` of the other points tend to infinity in norm. Let `x` be a constant level of `Q`
+and `w ν → w'`, where `w'` is not the place of a child of `x`. Then after `e`, the maps of `y ν`
+at the points named by `cQ x ν + εQ x ν • w ν` in the neck above `n` tend to `e` of the value
+of the sphere of `n` at `∞`. -/
+theorem tendsto_comp_u_sourcePoint_inr_center_add_smul {i : Fin (B.k + 1)} {z : h.Z i}
+    {n c₀ : (h.T i z).ι} (hn : (h.T i z).parent n = some c₀)
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) (hwQ : wQ = (h.T i z).w n) {a₀ : s}
+    (ha₀ : zQ a₀ = (h.T i z).s' n)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦
+      ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (zQ a ν))‖) atTop atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w ν) ν))) atTop
+      (𝓝 (e ((h.T i z).sphere n ∞))) := by
+  have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
+    (h.T i z).eventually_ε_mul_ε'_ne_zero
+      (((h.T i z).prop c₀).eventually_pos.mono fun _ hε ↦ hε.ne')
+  -- Read at `n`, the points of `Q` other than the centre of `n`, and then the points of `x`, are
+  -- their differences with the centre of `n`, divided by the scales of `n`.
+  have hδ (a : s) (ha : a ≠ a₀) :
+      Tendsto (fun ν ↦ ‖((h.T i z).ε' n (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop :=
+    (hzQ a ha).congr' (hε.mono fun ν hν ↦ by
+      simp only [(h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν, ha₀, id_eq])
+  have hpb : Tendsto (fun ν ↦
+      ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (cQ x ν + εQ x ν • w ν))‖)
+      atTop atTop :=
+    (hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw').congr' (hε.mono fun ν hν ↦ by
+      simp only [(h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν, ha₀, id_eq])
+  have hpa : Tendsto (fun ν ↦
+      (h.T i z).levelCoord c₀ ν ((h.T i z).levelRescale c₀ ν (cQ x ν + εQ x ν • w ν)))
+      atTop (𝓝 ((h.T i z).w n)) :=
+    (hwQ ▸ hQ.tendsto_center_add_smul hx hw).congr' (hε.mono fun ν hν ↦
+      ((h.T i z).levelCoord_levelRescale hν _).symm)
+  have hlim := h.tendsto_sphere_of_parent_eq_some_T i z hn hpa hpb
+  rw [← BubbleLevelTree.isAttached_iff.1 (h.isBubblingTree_T i z).isAttached hn] at hlim
+  simpa only [u_sourcePoint,
+    SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn] using hlim
+
+/-- **The maps at moving points of a constant level in the neck above a non-root level, in
+`M`.** In the setting of `tendsto_comp_u_sourcePoint_inr_center_add_smul`, with `e` inducing, the
+maps of `y ν` at the points named by `cQ x ν + εQ x ν • w ν` in the neck above `n` tend to the
+value of the sphere of `n` at `∞`. -/
+theorem tendsto_u_sourcePoint_inr_center_add_smul (he : IsInducing e) {i : Fin (B.k + 1)}
+    {z : h.Z i} {n c₀ : (h.T i z).ι} (hn : (h.T i z).parent n = some c₀)
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) (hwQ : wQ = (h.T i z).w n) {a₀ : s}
+    (ha₀ : zQ a₀ = (h.T i z).s' n)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦
+      ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (zQ a ν))‖) atTop atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ (y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w ν) ν)) atTop
+      (𝓝 ((h.T i z).sphere n ∞)) :=
+  he.tendsto_nhds_iff.2
+    (h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ hzQ hx hw hw')
+
+/-- **The maps at the points of a constant level in the neck above a non-root level converge
+locally uniformly.** In the setting of `tendsto_comp_u_sourcePoint_inr_center_add_smul`, after
+`e`, the maps `w ↦ (y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w) ν)` converge to `e`
+of the value of the sphere of `n` at `∞`, locally uniformly on the points that are not the places
+of the children of `x`. -/
+theorem tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul {i : Fin (B.k + 1)}
+    {z : h.Z i} {n c₀ : (h.T i z).ι} (hn : (h.T i z).parent n = some c₀)
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) (hwQ : wQ = (h.T i z).w n) {a₀ : s}
+    (ha₀ : zQ a₀ = (h.T i z).s' n)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦
+      ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (zQ a ν))‖) atTop atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) :
+    TendstoLocallyUniformlyOn
+      (fun ν w ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w) ν)))
+      (fun _ ↦ e ((h.T i z).sphere n ∞)) atTop {w' | ∀ b, Q.parent b = some x → Q.w b ≠ w'} :=
+  tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp fun _ hw' _ hw ↦
+    h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ hzQ hx
+      (tendsto_nhds_of_tendsto_nhdsWithin hw) hw'
+
+end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
+
+end
