@@ -211,10 +211,10 @@ of the source of `e`, at the image `g.sideMoebius e • w` of the centred coordi
 `w = ρ₀ e^{-s - 2π i t}`, on the image of `a` under `OnePoint.neckExpDeriv` and then under the
 derivative at `w` of the Möbius transformation.
 
-`simp` does not reach this through `neckForm_apply_eq_classForm` and `classForm_apply`: it first
-rewrites `OnePoint.neckExpDeriv ρ₀ (s, t) a` by `OnePoint.neckExpDeriv_apply` to a complex
-number, which is a tangent vector of the sphere only up to unfolding `TangentSpace`, and then
-`classForm_apply` does not match. -/
+Through `neckForm_apply_eq_classForm` and `classForm_apply`, `simp` reaches this only after
+rewriting `OnePoint.neckExpDeriv ρ₀ (s, t) a` to a complex number by
+`OnePoint.neckExpDeriv_apply`, which `OnePoint.apply_eq_apply_tangentSpaceCastModel_symm` then
+retypes as a tangent vector; this lemma keeps the vector `OnePoint.neckExpDeriv ρ₀ (s, t) a`. -/
 @[simp]
 theorem neckForm_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (st : ℝ × ℝ) (a : ℝ × ℝ) :
