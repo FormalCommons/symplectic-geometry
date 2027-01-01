@@ -126,7 +126,12 @@ theorem thomCochain_def (P : CirclePair.{u}) :
 
 /-- **The Thom cochain on the zero section.** The pull-back of `thomCochain R P` along the zero
 section of the Borel line bundle, a cochain of `(base.obj P).fst`, is the image of the Thom cocycle
-under the cochain map of Tau Ceti's `zeroSectionHom`. -/
+under the cochain map of Tau Ceti's `zeroSectionHom`. The right side keeps `zeroSectionHom`, a map
+from `TopCat.of` of the orbit space, because it is the form that `TauCeti.eulerClass_homologyπ`
+takes in the proof of
+`homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom`; the zero
+section as a map from `(base.obj P).fst` is the left side's `lineBundleZeroSection.app P`, equal to
+`zeroSectionHom` by `lineBundleZeroSection_app_fst`. -/
 theorem chainComplexMap_lineBundleZeroSection_comp_thomCochain (P : CirclePair.{u}) :
     (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleZeroSection.app P)))
         (ModuleCat.of R R)).f _ ≫ thomCochain R P =
@@ -517,7 +522,7 @@ circle pair `P` with pair $(Y, Y')$, the chain map $y \mapsto p_*(s_* y ⌢ \tau
 the Borel line bundle $L_Y$, induces on homology, from degree `m = 2 + j` to degree `j` (read
 through `extendHomologyIso`), the cap product `TopPair.absoluteSingularCap` with the Euler class
 `TauCeti.eulerClass` of the class of `circleBorel.thomCocycle R P`, an element of
-$H^2(B(Y); R)$, the cohomology of `(base.obj P).fst` by definition (`base_obj_fst`), as a
+$H^2(B(Y); R)$ written as the class `lineBundleEulerClass R P` of `(base.obj P).fst`, as a
 map $H_m(B(Y), B(Y'); R) \to H_j(B(Y), B(Y'); R)$. The sign is `+1`: the sign `(-1)^(2 j)` of
 `TopPair.absolutePushforwardCapChainMap` is `1`. The homology of the relative chains written as a
 value of `TopPair.singularChainComplexFunctor` is identified with singular homology by `eqToHom`
@@ -533,9 +538,7 @@ theorem homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomolog
     homologyMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) m ≫
       (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv (λ_ (ModuleCat.of R R)).hom
         (finrank ℝ (ULift.{u} ℂ)) j m h
-        (eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
-          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-            (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P))) ≫
+        (lineBundleEulerClass R P) ≫
       homologyMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) j := by
   have hs : lineBundleZeroSection.app P ≫ lineBundleProj.app P = 𝟙 _ ≫ 𝟙 _ := by
     rw [Category.comp_id, ← NatTrans.comp_app, lineBundleZeroSection_comp_lineBundleProj,
@@ -584,10 +587,10 @@ theorem homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomolog
     extendHomologyIso_hom_naturality, reassoc_of%
       TopPair.homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom (h := h),
     hsign, one_smul, TopPair.singularHomologyMap_id, Category.comp_id]
-  -- The class of `ψ` is the Euler class (`eulerClass_homologyπ`). The two sides then differ only in
-  -- writing the base as `(base.obj P).fst` or as `TopCat.of` of the orbit space, which agree by
-  -- definition (`base_obj_fst`), and no lemma rewrites the type of a cohomology class.
-  rw [eulerClass_homologyπ]
+  -- The class of `ψ` is the Euler class (`eulerClass_homologyπ`). The `rfl` unfolds the `let` of
+  -- `ψ`, which gives that cocycle the base `(base.obj P).fst` where `eulerClass_homologyπ` has
+  -- `TopCat.of` of the orbit space, the same space by `base_obj_fst`.
+  rw [lineBundleEulerClass_def, eulerClass_homologyπ]
   rfl
 
 

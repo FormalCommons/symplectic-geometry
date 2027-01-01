@@ -244,8 +244,8 @@ Borel pair there, which is $H_{j+2}(B(Y), B(Y'); R)$, to that of the cone `(circ
 and follow it by `circleChains.homologyIso R j` to $H_j(B(Y), B(Y'); R)$. The result is the cap
 product `TopPair.absoluteSingularCap` with the Euler class `TauCeti.eulerClass` of the Borel line
 bundle $L_Y$, taken of the class of its Thom cocycle `circleBorel.thomCocycle R P`, in
-$H^2(B(Y); R)$, which is the cohomology of `(base.obj P).fst` by definition
-(`circleBorel.base_obj_fst`). That class of `circleBorel.thomCocycle`, which `homologyIso` also
+$H^2(B(Y); R)$, as the class `circleBorel.lineBundleEulerClass R P` of `(base.obj P).fst`. That
+class of `circleBorel.thomCocycle`, which `homologyIso` also
 uses, is the Thom class over `R` of the complex orientation (`circleBorel.homologyπ_thomCocycle`),
 so this Euler class is the image over `R` of `TauCeti.complexEulerClass`
 (`gysin_eq_capComplexEulerClass`). The sign is `+1`: Mathlib's `CochainComplex.mappingCone.inr`
@@ -260,12 +260,7 @@ theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
           (j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
         (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv
           (λ_ (ModuleCat.of R R)).hom (finrank ℝ (ULift.{u} ℂ)) j (j + finrank ℝ (ULift.{u} ℂ))
-          (add_comm _ _)
-          (eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ)
-            (lineBundle P) _
-            (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-              (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _
-                (thomCocycle R P))) := by
+          (add_comm _ _) (lineBundleEulerClass R P) := by
   have hA : homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P =
       ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
@@ -316,26 +311,19 @@ theorem gysin_eq_capComplexEulerClass (P : CirclePair.{u}) (j : ℕ) :
               (TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P))).singularCohomology
                 (ModuleCat.of R R) R (ModuleCat.of R R) (2 * 0 + 2))) := by
   have h := gysin_eq_capEulerClass R P j
-  -- Both classes lie in the cohomology of the orbit space and the cap product takes one of
-  -- `(base.obj P).fst`, the same space by definition (`base_obj_fst`), so `rw` does not match.
-  erw [eulerClass_thomCocycle] at h
+  rw [lineBundleEulerClass_def, eulerClass_thomCocycle] at h
   exact h
 
 /-- **The Gysin map vanishes with the Euler class.** For a commutative ring `R`, a circle pair `P`
-and `j : ℕ`, if the Euler class `TauCeti.eulerClass` of the Borel line bundle of `P`, taken of the
-class of the Thom cocycle `circleBorel.thomCocycle R P`, is zero, then the map `inr` of the exact
-sequence of the equivariant chains is zero on homology in cochain degree $-(j+1)$: through
-`homologyIso` it is the cap product with that class (`gysin_eq_capEulerClass`). -/
+and `j : ℕ`, if the Euler class of the Borel line bundle of `P`, taken of the class of the Thom
+cocycle `circleBorel.thomCocycle R P` (`circleBorel.lineBundleEulerClass R P`), is zero, then the
+map `inr` of the exact sequence of the equivariant chains is zero on homology in cochain degree
+$-(j+1)$: through `homologyIso` it is the cap product with that class (`gysin_eq_capEulerClass`). -/
 theorem homologyMap_inr_eq_zero_of_eulerClass_eq_zero (P : CirclePair.{u}) (j : ℕ)
-    (he : eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
-      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-        (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0) :
+    (he : lineBundleEulerClass R P = 0) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 := by
   have hg := gysin_eq_capEulerClass R P j
-  rw [he] at hg
-  -- The zero class lies in the cohomology of the orbit space and the cap product takes one of
-  -- `(base.obj P).fst`, the same space by definition (`base_obj_fst`), so `rw` does not match.
-  erw [map_zero] at hg
+  rw [he, map_zero] at hg
   simpa using hg
 
 /-- **The transfer to $E(Y)$ is injective when the Euler class vanishes.** Under the hypotheses of
@@ -345,9 +333,7 @@ from the homology of `(circleChains R).obj P` in
 cochain degree $-(j+1)$ to $H_{j+1}(E(Y), E(Y'); R)$, is a monomorphism: the map before it in the
 exact sequence (`exact_transfer`) is zero. -/
 theorem mono_homologyMap_triangleMor₃_of_eulerClass_eq_zero (P : CirclePair.{u}) (j : ℕ)
-    (he : eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
-      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-        (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0) :
+    (he : lineBundleEulerClass R P = 0) :
     Mono (homologyMap (triangleMor₃ R P) (-((j : ℤ) + 1))) := by
   have h0 := homologyMap_inr_eq_zero_of_eulerClass_eq_zero R P j he
   exact (exact_transfer R P _).mono_g h0

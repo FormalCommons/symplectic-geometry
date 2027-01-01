@@ -186,7 +186,7 @@ theorem homologyMap_inr_eq_zero_of_hom_orbit
     (f : CirclePair.fstPair P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 :=
   homologyMap_inr_eq_zero_of_eulerClass_eq_zero R P j
-    (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f)
+    ((lineBundleEulerClass_def R P).trans (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f))
 
 include h in
 /-- **The transfer to $E(Y)$ is injective over an orbit.** Under the hypotheses of
@@ -199,7 +199,7 @@ theorem mono_homologyMap_triangleMor₃_of_hom_orbit
     (f : CirclePair.fstPair P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ) :
     Mono (homologyMap (triangleMor₃ R P) (-((j : ℤ) + 1))) :=
   mono_homologyMap_triangleMor₃_of_eulerClass_eq_zero R P j
-    (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f)
+    ((lineBundleEulerClass_def R P).trans (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f))
 
 include h in
 /-- **The transfer is injective over an orbit.** Under the hypotheses of
