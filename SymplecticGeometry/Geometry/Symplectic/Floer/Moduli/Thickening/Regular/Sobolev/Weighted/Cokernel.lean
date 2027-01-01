@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 import TauCeti.Analysis.Convex.Uniform.Basic
 import TauCeti.Data.ENNReal.Holder
 import TauCeti.Analysis.Normed.Module.Dual.Adjoint
+import TauCeti.Analysis.Normed.Module.Annihilator
 public import TauCeti.MeasureTheory.Function.Lp.Dual
 
 /-!
@@ -39,6 +40,9 @@ depend on the exponent.
   and `_symm`).
 * `ThickenedTrajectory.IsAdmissibleWeight.finrank_quotient_range_weightedOperatorL_eq`: the two
   cokernels have the same dimension.
+* `ThickenedTrajectory.IsAdmissibleWeight.mem_range_weightedOperatorL_two_of_ae_eq`: a function in
+  `L²` that agrees almost everywhere with the image of an element of `W1p F r` lies in the range of
+  the operator on `W1p F 2`.
 
 ## Proof
 
@@ -60,6 +64,12 @@ of annihilating densities have the same functions, and `MeasureTheory.Lp.linearE
 Fredholm (`IsAdmissibleWeight.isFredholm_weightedOperatorL`), so the space of functionals that
 vanish on the range has the dimension of the cokernel (Tau Ceti's
 `ContinuousLinearMap.finrank_ker_precomp_eq_finrank_quotient_range`).
+
+The range of the operator on `W1p F 2` is closed, so by Tau Ceti's
+`Submodule.mem_topologicalClosure_iff_forall_dual_eq_zero` (Hahn–Banach) a function in `L²` lies
+in it once every continuous functional that vanishes on the range vanishes at the function.
+The inverse of `weightedAnnihilatorEquiv` turns such a functional into one on `Lʳ` that agrees
+with it on functions in both spaces and vanishes on the range of the operator on `W1p F r`.
 -/
 
 public section
@@ -323,6 +333,27 @@ theorem weightedAnnihilatorEquiv_symm_apply_of_ae_eq (hr : 2 < r) (hrt : r ≠ �
       (Λ : StrongDual ℝ (Lp F 2 stripMeasure)) f₂ := by
   simpa using (hκ.weightedAnnihilatorEquiv_apply_of_ae_eq hr hrt
     ((hκ.weightedAnnihilatorEquiv hr hrt).symm Λ) h.symm).symm
+
+omit [CompleteSpace F] [UniformConvexSpace F] [Fact (1 ≤ r.conjExponent)] in
+include hκ in
+/-- **Square-integrable images of `W^{1,r}` sections lie in the range of the `H¹` operator.** For
+an admissible weight `κ` and `2 < r < ∞`, if the image of `ζ ∈ W1p F r` under
+`(Φ i).weightedOperatorL κ r` agrees almost everywhere with `η ∈ L²`, then `η` is the image of an
+element of `W1p F 2` under `(Φ i).weightedOperatorL κ 2`. -/
+theorem mem_range_weightedOperatorL_two_of_ae_eq (hr : 2 < r) (hrt : r ≠ ∞) (ζ : W1p F r)
+    {η : Lp F 2 stripMeasure}
+    (h : ((Φ i).weightedOperatorL κ r ζ : ℝ × ℝ → F) =ᵐ[stripMeasure] η) :
+    η ∈ ((Φ i).weightedOperatorL κ 2).range := by
+  have := (Φ i).finiteDimensional
+  rw [← (hκ.isFredholm_weightedOperatorL i le_rfl ENNReal.ofNat_ne_top).isClosed_range
+    |>.submodule_topologicalClosure_eq, Submodule.mem_topologicalClosure_iff_forall_dual_eq_zero]
+  intro φ hφ
+  have hφ' : φ ∈ (precomp ℝ ((Φ i).weightedOperatorL κ 2) :
+      StrongDual ℝ (Lp F 2 stripMeasure) →L[ℝ] StrongDual ℝ (W1p F 2)).ker :=
+    ContinuousLinearMap.mem_ker_precomp_iff.2 fun ξ ↦ hφ _ (LinearMap.mem_range_self _ ξ)
+  rw [← hκ.weightedAnnihilatorEquiv_symm_apply_of_ae_eq hr hrt ⟨φ, hφ'⟩ h]
+  exact ContinuousLinearMap.mem_ker_precomp_iff.1 ((hκ.weightedAnnihilatorEquiv hr hrt).symm
+    ⟨φ, hφ'⟩).property ζ
 
 omit [CompleteSpace F] [UniformConvexSpace F] [Fact (1 ≤ r.conjExponent)] in
 include hκ in
