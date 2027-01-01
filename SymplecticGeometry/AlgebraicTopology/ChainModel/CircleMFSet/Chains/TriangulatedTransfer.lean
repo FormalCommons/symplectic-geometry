@@ -85,6 +85,8 @@ cocycle sends a generator of degree `n` to $(-1)^{n+1}$ times that pushforward
   the equivariant chains to the relative chains of the Borel total pair.
 * `SymplecticGeometry.CircleMFSet.pairSectionOrbitFamilyHom`: the morphism of families sending an
   equivariant map `σ` to the map $k_\sigma$ from the base cell to $(X \times F)/S^1$.
+* `SymplecticGeometry.CircleMFSet.pairSectionBorelFamilyHom`: for a circle pair, the same
+  morphism with its target read as the maps into the ambient space $B(X)$ of the Borel base pair.
 
 ## Main results
 
@@ -314,6 +316,34 @@ variable (P : CirclePair.{0}) (R : Type) [CommRing R]
   (e : (Y.equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
   (τ : Y.toMFSet.Triangulation) (hτ : τ.IsOrdered) (w : PLCell.circle.orientation ⊤)
 
+/-- **The maps $k_\sigma$ into the Borel base.** For a circle pair `P` with ambient space `X`, the
+morphism of families `pairSectionOrbitFamilyHom` for `X`, which sends an equivariant map `σ` to
+`X` over an index to $k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$, with its target read as the
+family of maps from the base cells to the ambient space $B(X)$ of the Borel base pair
+`circleBorel.base.obj P`. The orbit space $(X \times F)/S^1$ is that ambient space by definition
+(`circleBorel.base_obj_fst`); with this target, the maps of singular chains along $k_\sigma$ and
+their composites have $B(X)$ as their codomain without a cast. -/
+def pairSectionBorelFamilyHom :
+    Y.equivariantFamily (CirclePair.forget.obj P).fst ⟶
+      Y.base.cellMapFamily (circleBorel.base.obj P).fst :=
+  pairSectionOrbitFamilyHom (CirclePair.forget.obj P).fst e
+
+lemma pairSectionBorelFamilyHom_def :
+    pairSectionBorelFamilyHom P e = pairSectionOrbitFamilyHom (CirclePair.forget.obj P).fst e :=
+  (rfl)
+
+/-- `pairSectionBorelFamilyHom` sends an equivariant map `σ` over an index `i` to the map
+$k_\sigma : p \mapsto [\sigma(p, 0), e_i(p, 0)]$ into $B(X)$. -/
+theorem pairSectionBorelFamilyHom_app_apply (i : Y.base.ι)
+    (σ : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj i) (p : Y.base.cell i) :
+    (pairSectionBorelFamilyHom P e).app i σ p =
+      Quotient.mk _
+        ((EquivariantCellMap.map (X := (CirclePair.forget.obj P).fst) σ
+            ((p, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1,
+          (EquivariantCellMap.map (e.val i)
+            ((p, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1) :=
+  pairSectionOrbitFamilyHom_app_apply _ e i σ p
+
 /-- **The cocycle of the transfer through a triangulation.** For a circle pair `P` with ambient
 space `X`: the morphism `transferTriangulation X R e τ hτ w` to the singular chains of
 $X \times F$, which is the Borel total space $E(X)$, followed by the quotient map to the relative
@@ -452,7 +482,8 @@ $\pi : E(X) \to B(X)$ (the component `circleChains.borelChainMap_app` of the map
 `circleChains`), the cocycle `transferTriangulationCocycle P R e τ hτ w` sends `r` times `g`,
 with the standard orientation, in cochain degree $-(n+1)$, to $(-1)^{n+1} r$ times the relative
 chain of the pushforward of the projected fundamental chain `projectedFundamentalChain τ hτ R w f`
-along the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^n$ to $B(X)$
+along the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^n$ to $B(X)$, the
+image of `σ` under `pairSectionBorelFamilyHom`
 (`transferTriangulation_f_map_orbitRelQuotientMk_chainsLof`). -/
 theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
     (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
@@ -474,8 +505,8 @@ theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
       ((n : ℤ) + 1).negOnePow • r •
         ((circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q).hom
           ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom
-            ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-              ((pairSectionOrbitFamilyHom _ e).app _ σ))).f (n + 1)).hom
+            ((((singularChains R).map (TopCat.ofHom
+              ((pairSectionBorelFamilyHom P e).app _ σ))).f (n + 1)).hom
               (projectedFundamentalChain τ hτ R w f))) := by
   rw [Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
     transferTriangulationCocycle_v P R e τ hτ w n hp hq hpq, Units.smul_def,
