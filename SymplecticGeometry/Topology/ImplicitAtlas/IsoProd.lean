@@ -231,21 +231,14 @@ variable {A₁ A₂ : Type*} [DecidableEq A₁] [DecidableEq A₂]
   (𝒜₁ : ImplicitAtlasWithBoundary Γ₁ E₁ ρ₁ T₁ act₁ X₁ bd₁ d₁)
   (𝒜₂ : ImplicitAtlasWithBoundary Γ₂ E₂ ρ₂ T₂ act₂ X₂ bd₂ d₂)
   (e₁ : X₁ ≃ₜ Y₁) (e₂ : X₂ ≃ₜ Y₂) (hbd₁ : bd₁ = e₁ ⁻¹' bdY₁) (hbd₂ : bd₂ = e₂ ⁻¹' bdY₂)
-
-include hbd₁ hbd₂ in
-/-- The base boundary `∂X₁ × X₂ ∪ X₁ × ∂X₂` of a product is the preimage along `e₁ × e₂` of
-`∂Y₁ × Y₂ ∪ Y₁ × ∂Y₂` when `∂X₁ = e₁⁻¹(∂Y₁)` and `∂X₂ = e₂⁻¹(∂Y₂)`. -/
-theorem prod_bd_eq_preimage_prodCongr :
-    bd₁ ×ˢ univ ∪ univ ×ˢ bd₂ = e₁.prodCongr e₂ ⁻¹' (bdY₁ ×ˢ univ ∪ univ ×ˢ bdY₂) := by
-  subst hbd₁ hbd₂
-  rfl
+  (hbd : bd₁ ×ˢ univ ∪ univ ×ˢ bd₂ = e₁.prodCongr e₂ ⁻¹' (bdY₁ ×ˢ univ ∪ univ ×ˢ bdY₂))
 
 /-- **Transport commutes with products of atlases with boundary.** The product of the transports
 of `𝒜₁` along `e₁ : X₁ ≃ₜ Y₁` and of `𝒜₂` along `e₂ : X₂ ≃ₜ Y₂` is the transport of `𝒜₁.prod 𝒜₂`
 along `e₁.prodCongr e₂`. -/
 theorem prod_transport :
     (𝒜₁.transport e₁ hbd₁).prod (𝒜₂.transport e₂ hbd₂) =
-      (𝒜₁.prod 𝒜₂).transport (e₁.prodCongr e₂) (prod_bd_eq_preimage_prodCongr e₁ e₂ hbd₁ hbd₂) :=
+      (𝒜₁.prod 𝒜₂).transport (e₁.prodCongr e₂) hbd :=
   ext (by rw [toCore_prod, toCore_transport, toCore_transport, toCore_transport, toCore_prod,
     ImplicitAtlas.Core.prod_transport]) fun I ↦ by
     rw [boundary_prod, boundary_transport, boundary_transport, boundary_transport, boundary_prod]
