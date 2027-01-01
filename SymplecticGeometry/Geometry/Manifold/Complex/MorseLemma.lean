@@ -123,7 +123,7 @@ private theorem exists_analyticAt_eventually_eq_add_fderiv_fderiv {n : ℕ}
   have hdet : (B 0).det ≠ 0 := by
     rw [hB0', ← Matrix.separatingLeft_iff_det_ne_zero,
       LinearMap.BilinForm.separatingLeft_toMatrix'_iff]
-    exact fun v hv ↦ hH (ContinuousLinearMap.ext fun u ↦ by simpa using hv u)
+    exact H.separatingLeft_toBilinForm_iff_injective.2 hH
   -- The chart `h` that carries the form `B y` at `y` to `B 0`.
   obtain ⟨R, _, hR, hRr, _, hC⟩ := TauCeti.exists_bounded_analytic_quadratic_chart
     (K := {B 0}) isCompact_singleton (by simpa using hdet) hr Mb
@@ -148,22 +148,20 @@ theorem AnalyticAt.exists_openPartialHomeomorph_eq_add_quadric {g : E → ℂ} {
   set n := Module.finrank ℂ E
   set H := fderiv ℂ (fderiv ℂ g) x₀
   let e : E ≃L[ℂ] (Fin n → ℂ) := ContinuousLinearEquiv.ofFinrankEq (by simp [n])
-  -- `g₀ y = g (x₀ + e⁻¹ y)`, the reading of `g` in the coordinates `ψ x = e (x - x₀)`.
+  -- `g₀ y = g (e⁻¹ y + x₀)`, the reading of `g` in the coordinates `ψ x = e (x - x₀)`.
   let ψ : E ≃ₜ (Fin n → ℂ) := (Homeomorph.subRight x₀).trans e.toHomeomorph
   have hψ (x : E) : ψ x = e (x - x₀) := by simp [ψ]
   have hψs (y : Fin n → ℂ) : ψ.symm y = e.symm y + x₀ := by simp [ψ]
-  set g₀ : (Fin n → ℂ) → ℂ := (fun z ↦ g (x₀ + z)) ∘ e.symm with hg₀
+  set g₀ : (Fin n → ℂ) → ℂ := (fun z ↦ g (z + x₀)) ∘ e.symm with hg₀
   have hg₀ψ (x : E) : g₀ (ψ x) = g x := by simp [g₀, hψ]
   have hg₀a : AnalyticAt ℂ g₀ 0 :=
-    (hg.comp_of_eq (analyticAt_const.add analyticAt_id) (by simp)).comp (e.symm.analyticAt 0)
+    (hg.comp_of_eq (analyticAt_id.add analyticAt_const) (by simp)).comp (e.symm.analyticAt 0)
   have hd₀ : fderiv ℂ g₀ 0 = 0 := by
-    rw [hg₀, e.symm.comp_right_fderiv, fderiv_comp_add_left, map_zero, add_zero, hcrit,
+    rw [hg₀, e.symm.comp_right_fderiv, fderiv_comp_add_right, map_zero, zero_add, hcrit,
       ContinuousLinearMap.zero_comp]
   have hH₀ (v w : Fin n → ℂ) : fderiv ℂ (fderiv ℂ g₀) 0 v w = H (e.symm v) (e.symm w) := by
-    have htr : fderiv ℂ (fun z ↦ g (x₀ + z)) = fun z ↦ fderiv ℂ g (x₀ + z) :=
-      funext fun z ↦ fderiv_comp_add_left x₀
-    rw [hg₀, e.symm.fderiv_fderiv_comp_right_apply_apply, htr, fderiv_comp_add_left, map_zero,
-      add_zero]
+    rw [hg₀, e.symm.fderiv_fderiv_comp_right_apply_apply, TauCeti.fderiv_fderiv_comp_add_right,
+      map_zero, zero_add]
   have hHinj : Function.Injective (fderiv ℂ (fderiv ℂ g₀) 0) := by
     intro v w hvw
     refine e.symm.injective (hH (ContinuousLinearMap.ext fun u ↦ ?_))
@@ -184,8 +182,7 @@ theorem AnalyticAt.exists_openPartialHomeomorph_eq_add_quadric {g : E → ℂ} {
     (((2 : ℂ)⁻¹ • H.toBilinForm).toQuadraticMap) (by
       rw [QuadraticMap.associated_left_inverse _ (fun u v ↦ by simp [hsymm u v])]
       intro u hu
-      refine hH (ContinuousLinearMap.ext fun v ↦ ?_)
-      simpa using hu v)
+      exact H.separatingLeft_toBilinForm_iff_injective.2 hH u fun v ↦ by simpa using hu v)
   -- The chart `x ↦ e⁻¹ (h (e (x - x₀)))`.
   have hsource : ((ψ.transOpenPartialHomeomorph Θ).transHomeomorph e.symm.toHomeomorph).source =
       ψ ⁻¹' Θ.source := by simp
