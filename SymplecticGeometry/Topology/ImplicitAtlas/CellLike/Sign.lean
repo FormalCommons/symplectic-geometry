@@ -38,7 +38,7 @@ multiplication by a locally constant function on `Y_I^t` with values in the unit
 
 ## Main definitions
 
-* `Orientation.topLineIsoUnit o b`: the isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by the
+* `Orientation.topLineIsoUnit b`: the isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by the
   generator `b ()`, sending `1 ⊗ b ()` to `1`.
 * `Orientation.topLineSign o I hdim b`: the locally constant function on `Y_I^t` by which
   `o.normalIso I t` multiplies, read through the evaluation at `1 ⊗ b ()` and
@@ -141,27 +141,29 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {dim : S → ℤ} {bdS : LowerSet S} {σ : 𝒜.CellLikeStratification S dim bdS}
   {k : Type u} [CommRing k] (o : σ.Orientation k) {t : S}
 
-/-- The isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by a generator `b ()` of the line `o_t`:
-the coordinate in the basis `1 ⊗ b ()` of the scalar extension
-(`Module.Basis.baseChangeEquivSelf`), as an isomorphism with the unit
-(`Module.Basis.baseChangeIsoSelf`). -/
-def topLineIsoUnit (b : Module.Basis Unit ℤ (o.line t)) :
-    ModuleCat.of k (k ⊗[ℤ] o.line t) ≅ 𝟙_ (ModuleCat.{u} k) :=
+/-- The isomorphism `k ⊗ L ≅ k` of `k`-modules given by a generator `b ()` of a rank-one
+`ℤ`-module `L`, such as the line `o_t` of a stratum: the coordinate in the basis `1 ⊗ b ()` of
+the scalar extension (`Module.Basis.baseChangeEquivSelf`), as an isomorphism with the unit
+(`Module.Basis.baseChangeIsoSelf`). It depends only on `b`, so orientation data with the same
+line at a stratum, such as those of a relabelled, transported or reindexed stratification, give
+the same isomorphism. -/
+def topLineIsoUnit {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) :
+    ModuleCat.of k (k ⊗[ℤ] L) ≅ 𝟙_ (ModuleCat.{u} k) :=
   b.baseChangeIsoSelf k
 
-theorem topLineIsoUnit_def (b : Module.Basis Unit ℤ (o.line t)) :
-    o.topLineIsoUnit (k := k) b = b.baseChangeIsoSelf k :=
+theorem topLineIsoUnit_def {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) :
+    topLineIsoUnit (k := k) b = b.baseChangeIsoSelf k :=
   (rfl)
 
 /-- The inverse of `topLineIsoUnit` sends `c` to `c ⊗ b ()`. -/
 -- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
 -- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
 @[simp]
-theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
-    DFunLike.coe (F := k →ₗ[k] k ⊗[ℤ] o.line t) (o.topLineIsoUnit b).inv.hom c = c ⊗ₜ b () := by
+theorem topLineIsoUnit_inv_apply {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) (c : k) :
+    DFunLike.coe (F := k →ₗ[k] k ⊗[ℤ] L) (topLineIsoUnit b).inv.hom c = c ⊗ₜ b () := by
   rw [topLineIsoUnit_def, Module.Basis.baseChangeIsoSelf_inv, ModuleCat.hom_ofHom,
     LinearEquiv.coe_toLinearMap]
-  -- `exact`: `ModuleCat.of k (k ⊗[ℤ] o.line t)` takes the `ℤ`-module structure of `k` from its
+  -- `exact`: `ModuleCat.of k (k ⊗[ℤ] L)` takes the `ℤ`-module structure of `k` from its
   -- additive group, `Module.Basis.baseChange` from `Algebra ℤ k`; they agree only up to defeq.
   exact b.baseChangeEquivSelf_symm_apply k c
 
@@ -169,13 +171,13 @@ theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) 
 -- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
 -- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
 @[simp]
-theorem topLineIsoUnit_hom_apply_tmul (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
-    DFunLike.coe (F := k ⊗[ℤ] o.line t →ₗ[k] k) (o.topLineIsoUnit b).hom.hom (c ⊗ₜ b ()) = c := by
+theorem topLineIsoUnit_hom_apply_tmul {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) (c : k) :
+    DFunLike.coe (F := k ⊗[ℤ] L →ₗ[k] k) (topLineIsoUnit b).hom.hom (c ⊗ₜ b ()) = c := by
   simp [topLineIsoUnit_def]
 
-/-- The other generator `-b ()` of `o_t` gives the opposite inverse of `topLineIsoUnit`. -/
-theorem topLineIsoUnit_inv_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)}
-    (h : b' () = -b ()) : (o.topLineIsoUnit (k := k) b').inv = -(o.topLineIsoUnit b).inv := by
+/-- The other generator `-b ()` of `L` gives the opposite inverse of `topLineIsoUnit`. -/
+theorem topLineIsoUnit_inv_of_apply_eq_neg {L : ModuleCat.{u} ℤ} {b b' : Module.Basis Unit ℤ L}
+    (h : b' () = -b ()) : (topLineIsoUnit (k := k) b').inv = -(topLineIsoUnit b).inv := by
   refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
   rw [ModuleCat.hom_neg, LinearMap.neg_apply, topLineIsoUnit_inv_apply, topLineIsoUnit_inv_apply, h,
     TensorProduct.tmul_neg]
@@ -190,7 +192,7 @@ def topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
     (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k ⟶
       (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k :=
   (σ.regStratumIicOrientationIso I k hdim).inv ≫
-    (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).inv.app
+    (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).inv.app
       ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
         (letI := 𝒜.regLocusChartedSpace I
@@ -201,7 +203,7 @@ def topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
 theorem topLineEnd_def (b : Module.Basis Unit ℤ (o.line t)) :
     o.topLineEnd I hdim b =
       (σ.regStratumIicOrientationIso I k hdim).inv ≫
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).inv.app
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).inv.app
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
             (letI := 𝒜.regLocusChartedSpace I
@@ -239,7 +241,7 @@ condition 3 is the evaluation of `Hom(k ⊗ o_t, j^* o_(X_I^reg))` at `1 ⊗ b (
 `topLineSign`. -/
 theorem normalIso_hom_eq_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     (o.normalIso I t).hom =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).hom.app
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
             (letI := 𝒜.regLocusChartedSpace I
@@ -257,7 +259,7 @@ theorem topLineSign_eq_iff (b : Module.Basis Unit ℤ (o.line t))
     (c : LocallyConstant (σ.regStratumIic I t) k) :
     o.topLineSign I hdim b = c ↔
       (o.normalIso I t).hom =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).hom.app
             ((Sheaf.pullback (ModuleCat.{u} k)
               (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
               (letI := 𝒜.regLocusChartedSpace I
@@ -292,7 +294,7 @@ theorem topLineSign_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)} (h
     o.topLineSign I hdim b' = -o.topLineSign I hdim b := by
   rw [topLineSign_def, topLineSign_def, topLineEnd_def, topLineEnd_def,
     Sheaf.sheafComposeIhomIsoOfIsoUnit_inv_app_of_inv_eq_neg
-      (o.topLineIsoUnit_inv_of_apply_eq_neg h), Preadditive.neg_comp, Preadditive.comp_neg,
+      (topLineIsoUnit_inv_of_apply_eq_neg h), Preadditive.neg_comp, Preadditive.comp_neg,
     Sheaf.IsLocallyConstantIn.coeff_neg]
 
 /-- **Any two generators give the same sign up to a global sign.** For two generators of `o_t`,
@@ -318,8 +320,8 @@ theorem isHom_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
   have h := ((σ.isHom_regStratumIicOrientationIso_hom I k hdim).inv
     (φ := σ.regStratumIicOrientationIso I k hdim)).comp
     (((EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app
-      _ (o.topLineIsoUnit b)).inv
-      (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _)).comp
+      _ (topLineIsoUnit b)).inv
+      (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).app _)).comp
       ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
         (o.normalIso_isHom I t)))
   rw [topLineEnd_def]

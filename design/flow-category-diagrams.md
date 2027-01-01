@@ -602,7 +602,7 @@ Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
     ((σ t s).stratum I) ((𝒜 t s).regLocus I) ((𝒜 t s).regLocusDim I)`;
   - `orientation_model : ∀ t s, ∃ b : Module.Basis Unit ℤ ((o t s).line ⊤), ∀ I,
     (o t s).normalIso I ⊤ = (Sheaf.sheafComposeIhomIsoOfIsoUnit
-    ((o t s).topLineIsoUnit b)).app _
+    (Orientation.topLineIsoUnit b)).app _
     ≪≫ (σ t s).regStratumIicOrientationIso I k (atlasDim_top s)`, where `⊤` is
     the top `⟨s, le_rfl⟩` of `Set.Iic s` (Mathlib's `Set.Iic.orderTop`),
     `topLineIsoUnit b : ModuleCat.of k (k ⊗[ℤ] (o t s).line ⊤) ≅ 𝟙_ (ModuleCat k)`

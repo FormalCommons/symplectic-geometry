@@ -301,7 +301,8 @@ structure ImplicitAtlas (D : FlowCategoryDiagram.{w, w, w} Z) (k : Type w) [Comm
   `normalIso I ⊤` is `regStratumIicOrientationIso`. -/
   orientation_model (t : Triple D.P) (s : D.strata t) :
     ∃ b : Module.Basis Unit ℤ ((orientation t s).line ⊤), ∀ I, (orientation t s).normalIso I ⊤ =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit ((orientation t s).topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit
+          (CellLikeStratification.Orientation.topLineIsoUnit (k := k) b)).app _ ≪≫
         (strat t s).regStratumIicOrientationIso I k (atlasDim_top s)
   /-- For strata `s ≤ s'`, the regular footprints of the index sets over `s'` cover `X t ^≤ s`. -/
   iUnion_footprint_inclusion {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s') :

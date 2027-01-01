@@ -21,8 +21,6 @@ condition asks that `normalIso I t` be the identification of `k ⊗ o_t` with `k
 of `o_t` (`Orientation.topLineIsoUnit`), followed by `regStratumIicOrientationIso`. This file shows
 that this condition passes from `o` to `o.relabel f hf`:
 
-* `Orientation.topLineIsoUnit_relabel`: the identification `topLineIsoUnit b` of the relabelled
-  data is that of `o`, since the lines are those of `o`.
 * `regStratumIicOrientationIso_relabel_hom`: for `I ⊆ A'` finite, `regStratumIicOrientationIso` of
   `σ.relabel f hf` at `I` is that of `σ` at `f I`, pulled back along
   `φ = relabelRegStratumIicHomeomorph f hf I t`, conjugated by the comparison
@@ -105,13 +103,6 @@ namespace Orientation
 
 variable {k} (o : σ.Orientation k)
 
-/-- The identification `topLineIsoUnit` of the relabelled orientation data, for a generator `b`
-of the line, is that of `o`. -/
-@[simp]
-theorem topLineIsoUnit_relabel {t : S} (b : Module.Basis Unit ℤ (o.line t)) :
-    (o.relabel f hf).topLineIsoUnit b = o.topLineIsoUnit (k := k) b :=
-  ((o.relabel f hf).topLineIsoUnit_def b).trans (o.topLineIsoUnit_def b).symm
-
 /-- **The model condition at a stratum of full dimension, for `relabelNormalIso`.** Let `t` be a
 stratum with `dim t = d`, `b` a generator of its line and `I ⊆ A'` finite. If
 `o.normalIso (I.map f) t` is the evaluation at `1 ⊗ b ()` followed by
@@ -120,19 +111,18 @@ evaluation at `1 ⊗ b ()` followed by `regStratumIicOrientationIso` of `σ.rela
 theorem relabelNormalIso_eq_of_normalIso_map_eq {t : S} (hdim : dim t = d)
     (b : Module.Basis Unit ℤ (o.line t)) (I : Finset A')
     (h : o.normalIso (I.map f) t =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit (k := k) b)).app _ ≪≫
         σ.regStratumIicOrientationIso (I.map f) k hdim) :
     o.relabelNormalIso f hf I t =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit (k := k) b)).app _ ≪≫
         (σ.relabel f hf).regStratumIicOrientationIso I k hdim := by
   let := (𝒜.relabel f hf).regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace (I.map f)
   ext : 1
-  rw [relabelNormalIso_hom, h, Iso.trans_hom, Iso.app_hom, Iso.trans_hom, Iso.app_hom,
-    regStratumIicOrientationIso_relabel_hom]
-  simp only [Functor.map_comp, Category.assoc]
-  rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
-  simp [NatTrans.naturality_assoc]
+  rw [relabelNormalIso_hom, Iso.trans_hom, Iso.app_hom, regStratumIicOrientationIso_relabel_hom,
+    Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_comp_map_of_eq_assoc _ _ _
+      (by rw [h, Iso.trans_hom, Iso.app_hom]),
+    Category.assoc]
 
 /-- **The model condition at a stratum of full dimension passes to the relabelled data.** Let `t`
 be a stratum with `dim t = d`, `b` a generator of its line and `I ⊆ A'` finite. If
@@ -142,12 +132,11 @@ evaluation at `1 ⊗ b ()` followed by `regStratumIicOrientationIso` of `σ.rela
 theorem relabel_normalIso_eq_of_normalIso_map_eq {t : S} (hdim : dim t = d)
     (b : Module.Basis Unit ℤ (o.line t)) (I : Finset A')
     (h : o.normalIso (I.map f) t =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit (k := k) b)).app _ ≪≫
         σ.regStratumIicOrientationIso (I.map f) k hdim) :
     (o.relabel f hf).normalIso I t =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit ((o.relabel f hf).topLineIsoUnit b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit b)).app _ ≪≫
         (σ.relabel f hf).regStratumIicOrientationIso I k hdim := by
-  rw [topLineIsoUnit_relabel]
   -- The left side is stated with `(o.relabel f hf).line t`, which is `o.line t` only after
   -- unfolding `Orientation.relabel`, so a rewrite with `relabel_normalIso` gives an ill-typed
   -- motive; `Eq.trans` checks the two types up to that unfolding instead.
@@ -160,11 +149,11 @@ isomorphism for every finite `I ⊆ A`, then the same generator does so for the 
 `o.relabel f hf` and every finite `I ⊆ A'`. -/
 theorem exists_relabel_normalIso_eq {t : S} (hdim : dim t = d)
     (h : ∃ b : Module.Basis Unit ℤ (o.line t), ∀ I, o.normalIso I t =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit (k := k) b)).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit (k := k) b)).app _ ≪≫
         σ.regStratumIicOrientationIso I k hdim) :
     ∃ b : Module.Basis Unit ℤ ((o.relabel f hf).line t), ∀ I,
       (o.relabel f hf).normalIso I t =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit ((o.relabel f hf).topLineIsoUnit (k := k) b)).app _ ≪≫
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (topLineIsoUnit (k := k) b)).app _ ≪≫
           (σ.relabel f hf).regStratumIicOrientationIso I k hdim :=
   h.imp fun b hb I ↦ o.relabel_normalIso_eq_of_normalIso_map_eq f hf hdim b I (hb (I.map f))
 
