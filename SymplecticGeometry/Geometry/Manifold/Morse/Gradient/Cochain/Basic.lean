@@ -126,6 +126,13 @@ theorem morseCochainsAt_eq_bot_of_finrank_lt {k : ℕ} (hk : finrank ℝ E < k) 
   (Submodule.eq_bot_iff _).2 fun _ hc ↦ funext fun p ↦
     mem_morseCochainsAt.1 hc p (manifoldMorseIndex_le_finrank.trans_lt hk).ne
 
+variable {g hf R} in
+/-- The cochains of degree `k` form a subsingleton when `k` is larger than the dimension of `M`. -/
+theorem subsingleton_morseCochainsAt {k : ℕ} (hk : finrank ℝ E < k) :
+    Subsingleton (morseCochainsAt g hf R k) := by
+  rw [morseCochainsAt_eq_bot_of_finrank_lt hk]
+  infer_instance
+
 section Orientations
 
 variable {g hf} (hm : IsMorse 𝓘(ℝ, E) f)
