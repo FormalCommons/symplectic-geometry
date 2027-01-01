@@ -663,7 +663,11 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   set e := extChartAt 𝓘(ℝ, E) p
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
   set L' : V →L[ℝ] S := L.toContinuousLinearMap
-  have hHL (v : V) : -H (L' v) (L' v) = ‖v‖ ^ 2 := hL v
+  have hHL (v : V) : -H (L' v) (L' v) = ‖v‖ ^ 2 := by
+    have h := hL v
+    rw [criticalHessian_def] at h
+    -- The two sides differ only in reading `E` as the tangent space at `p`.
+    exact h
   -- An open neighbourhood `W` of `p` whose points in the stable set lie on the disc.
   set W : Set M := O ∩ e.source
   have hWo : IsOpen W := hO.inter (isOpen_extChartAt_source p)
