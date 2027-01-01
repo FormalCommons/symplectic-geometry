@@ -12,7 +12,6 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Notation
 import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 
@@ -30,9 +29,9 @@ For a tree of spheres `C`, `TreeCurve.centeredCoord C e` is the Möbius coordina
 at the flag point of the branch `e`, and `TreeCurve.specialVector C p` the homogeneous coordinates
 of the special point `p`. The point of the component of `e` at the value `w` of that coordinate
 is `TreeCurve.centeredPoint C e w`; it is the flag point at `w = 0`
-(`TreeCurve.centeredPoint_zero`), it moves smoothly with `w` on its component
-(`TreeCurve.contMDiff_centeredPoint_snd`), the coordinate is a chart of the normalization
-(`TreeCurve.contMDiffAt_comp_centeredPoint_iff`), and its class in the glued curve moves
+(`TreeCurve.centeredPoint_zero`), the coordinate is a chart of the normalization
+(`TreeCurve.contMDiffAt_comp_centeredPoint_iff`), so the point moves smoothly with `w` in the
+normalization (`TreeCurve.contMDiff_centeredPoint`), and its class in the glued curve moves
 continuously with `w` (`TreeCurve.continuous_mk_centeredPoint`). Two special points of one component
 have dependent vectors only if they are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`),
 since the special points of a component are distinct
@@ -87,8 +86,6 @@ marks of `C` to the marks of the smoothed tree
   that fit the necks of all small gluing parameters in these coordinates.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingPoint_specialVector`: the position of a
   special point on its class.
-* `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_centeredPoint_snd`: the point at a centred
-  coordinate is smooth in the coordinate.
 * `SymplecticGeometry.StableCurve.TreeCurve.contMDiffAt_comp_centeredPoint_iff`: the centred
   coordinate is a chart of the normalization, so a map on it is smooth at a point of the
   coordinate exactly when it is smooth read in the coordinate.
@@ -282,16 +279,6 @@ branch. -/
 theorem mk_centeredPoint_zero (e : (serreGraph C.data).E) :
     (Quotient.mk _ (C.centeredPoint e 0) : GluedCurve C.data) = nodeOfFlag C.data e.1 := by
   rw [centeredPoint_zero, mk_flagPoint]
-
-/-- **The point at a centred coordinate is smooth in the coordinate.** On the component of the
-branch `e`, the point `(C.centeredPoint e w).2` of the sphere `OnePoint ℂ` is `C^n` in `w`,
-for `ℂ` and the sphere regarded as real surfaces, also where it passes through `∞`. -/
-theorem contMDiff_centeredPoint_snd (e : (serreGraph C.data).E) {n : WithTop ℕ∞} :
-    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) n fun w ↦ (C.centeredPoint e w).2 := by
-  refine ((contMDiff_const_smul (Matrix.GeneralLinearGroup.mkOfDetNeZero _
-    (C.det_centeredCoord_ne_zero e))).comp OnePoint.contMDiff_coe_real).congr fun w ↦ ?_
-  simp [centeredPoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous,
-    OnePoint.toHomogeneous_coe]
 
 /-- **The centred coordinate is a chart of the normalization.** A map `F` on the normalization is
 `C^n` at the point at the centred coordinate `w` of the branch `e` exactly when `F` read in that

@@ -316,11 +316,9 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
     k h' hE₀ hE φ φC hφC (ContinuousLinearEquiv.refl ℝ F)
     (by rw [ContinuousLinearEquiv.coe_refl', Function.id_comp, hν])
   -- the twist by the identity of `F` is the identity
-  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl,
-    LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
-    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
+  rwa [ContinuousLinearEquiv.toLinearEquiv_refl,
+    LinearEquiv.sheafCompose_map_pre_ofHom_baseChange_orientationModuleEquiv_refl_symm_app,
     Category.id_comp] at key
-  exact key
 
 /-- **The slice comparison with the footprint under homeomorphisms, linear in the normal
 coordinate.** With the data of
@@ -456,11 +454,9 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalH
     k K K₁ h h' hE₀ hE φ φC χ hφC (ContinuousLinearEquiv.refl ℝ F)
     (by rw [ContinuousLinearEquiv.coe_refl', Function.id_comp, hν]) ψ ψ' hψ hψ' hw
   -- the twist by the identity of `F` is the identity
-  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl,
-    LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
-    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
+  rwa [ContinuousLinearEquiv.toLinearEquiv_refl,
+    LinearEquiv.sheafCompose_map_pre_ofHom_baseChange_orientationModuleEquiv_refl_symm_app,
     Category.id_comp] at key
-  exact key
 
 end IsNormalCoordinate
 

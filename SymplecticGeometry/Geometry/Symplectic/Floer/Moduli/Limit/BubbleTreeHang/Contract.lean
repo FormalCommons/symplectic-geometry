@@ -177,7 +177,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
   -- Where each level of the new tree comes from, with the neck trees at the parents of the `n a`.
   choose m hm using fun a ↦ Option.ne_none_iff_exists'.1 fun h ↦
     hnr a ((T.parent_eq_none_iff _).1 h)
-  let C₀ := K.levelSources (C.ιP_ne_ιT hl) hm
+  let C₀ := K.levelSources (C.ιP_ne_ιT hl) hl.w_ne hm
   obtain ⟨a₀, ha₀⟩ := hne
   obtain ⟨R', g, hg, hA, hA', hpar, -, hw, hatt, hr, hS, hss⟩ :=
     exists_root_contraction _ K.isAttached hstab' (.inl ⟨_, hinl _ fun h ↦ ha₀ (C.ιT.injective h)⟩)
