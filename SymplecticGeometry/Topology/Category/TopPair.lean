@@ -448,7 +448,8 @@ variable (X V : Type w) [TopologicalSpace X] [TopologicalSpace V]
 
 /-- The first projection `X × V → X`, as a map of pairs with empty subspaces. -/
 noncomputable def ofSubsetEmptyFst :
-    ofSubset (∅ : Set (TopCat.of (X × V))) ⟶ ofSubset (∅ : Set (TopCat.of X)) :=
+    ofSubset (X := TopCat.of (X × V)) (∅ : Set (X × V)) ⟶
+      ofSubset (X := TopCat.of X) (∅ : Set X) :=
   ofSubsetMap (TopCat.ofHom ContinuousMap.fst) (Set.mapsTo_empty _ _)
 
 /-- On ambient spaces, `TopPair.ofSubsetEmptyFst` is the first projection. -/
@@ -456,21 +457,17 @@ theorem ofSubsetEmptyFst_fst :
     Hom.fst (ofSubsetEmptyFst X V) = TopCat.ofHom (ContinuousMap.fst : C(X × V, X)) :=
   ofSubsetMap_fst _ _
 
--- The point lemmas below give the pairs of `ofSubsetEmptyFst` and `ofSubsetEmptyZeroSection`
--- with the empty sets typed as `Set (X × V)` and `Set X`: `simp` rewrites the types
--- `Set ↑(TopCat.of _)` of the definitions to these, and could not use the lemmas otherwise.
 variable {X V} in
 /-- On ambient spaces, `TopPair.ofSubsetEmptyFst` is the first projection, at a point. -/
 @[simp]
-theorem ofSubsetEmptyFst_fst_apply (x : X × V) :
-    @Hom.fst (ofSubset (X := TopCat.of (X × V)) (∅ : Set (X × V)))
-      (ofSubset (X := TopCat.of X) (∅ : Set X)) (ofSubsetEmptyFst X V) x = x.1 := by
+theorem ofSubsetEmptyFst_fst_apply (x : X × V) : Hom.fst (ofSubsetEmptyFst X V) x = x.1 := by
   rw [ofSubsetEmptyFst_fst]
   exact TopCat.ofHom_apply _ _
 
 /-- The zero section `x ↦ (x, 0)` of `X × V`, as a map of pairs with empty subspaces. -/
 noncomputable def ofSubsetEmptyZeroSection [Zero V] :
-    ofSubset (∅ : Set (TopCat.of X)) ⟶ ofSubset (∅ : Set (TopCat.of (X × V))) :=
+    ofSubset (X := TopCat.of X) (∅ : Set X) ⟶
+      ofSubset (X := TopCat.of (X × V)) (∅ : Set (X × V)) :=
   ofSubsetMap (TopCat.ofHom ((ContinuousMap.id X).prodMk (ContinuousMap.const X (0 : V))))
     (Set.mapsTo_empty _ _)
 
@@ -484,9 +481,7 @@ variable {X} in
 /-- On ambient spaces, `TopPair.ofSubsetEmptyZeroSection` is `x ↦ (x, 0)`, at a point. -/
 @[simp]
 theorem ofSubsetEmptyZeroSection_fst_apply [Zero V] (x : X) :
-    @Hom.fst (ofSubset (X := TopCat.of X) (∅ : Set X))
-      (ofSubset (X := TopCat.of (X × V)) (∅ : Set (X × V))) (ofSubsetEmptyZeroSection X V) x =
-        (x, 0) := by
+    Hom.fst (ofSubsetEmptyZeroSection X V) x = (x, 0) := by
   rw [ofSubsetEmptyZeroSection_fst]
   exact (TopCat.ofHom_apply _ _).trans (ContinuousMap.prod_eval _ _ _)
 
