@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.FixedSubmodule
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Subfunctor
+public import TauCeti.Algebra.Category.ModuleCat.Invariants
 
 /-!
 # The elements of a functor to modules fixed by a family of endomorphisms
@@ -36,7 +37,7 @@ the fixed submodules `LinearMap.fixedSubmodule` of the maps `(φ i).app c`. By n
 
 public section
 
-open CategoryTheory
+open CategoryTheory Limits
 
 universe v
 
@@ -172,6 +173,75 @@ theorem coe_fixedSubfunctorIsoConj_inv_app_apply {G' : C ⥤ ModuleCat.{v} k} {�
     (x : (G'.fixedSubfunctor φ').obj c) :
     (((fixedSubfunctorIsoConj α hφ').inv.app c).hom x).val = α.inv.app c x.val := by
   rw [fixedSubfunctorIsoConj_def, coe_fixedSubfunctorIso_inv_app_apply]
+
+/-! ### Limits of actions as fixed elements -/
+
+section SingleObj
+
+variable {Γ : Type*} [Monoid Γ] (N : C ⥤ (SingleObj Γ ⥤ ModuleCat.{v} k))
+
+/-- At each `c`, the elements of `(N.obj c).obj *` that every `g ∈ Γ` fixes, as elements of the
+functor `c ↦ (N.obj c).obj *` fixed by the natural endomorphisms `g ↦ (N.obj c).map g`, are Tau
+Ceti's invariants `ModuleCat.invariants (N.obj c)`. -/
+theorem fixedSubmodule_evaluation_eq_invariants (c : C) :
+    (N ⋙ (evaluation _ _).obj (SingleObj.star Γ)).fixedSubmodule
+        (fun g ↦ whiskerLeft N ((evaluation _ _).map (X := SingleObj.star Γ)
+          (Y := SingleObj.star Γ) g)) c =
+      ModuleCat.invariants (N.obj c) := by
+  ext x
+  rw [mem_fixedSubmodule_iff, ModuleCat.mem_invariants_iff]
+  -- the morphisms `* ⟶ *` of `SingleObj Γ` are the elements of `Γ`
+  exact Iff.rfl
+
+/-- The limit of the action `N.obj c` of `Γ` is the submodule of the elements of `(N.obj c).obj *`
+that every `g ∈ Γ` fixes: the component at `c` of `limIsoFixedSubfunctor N`. -/
+noncomputable def limIsoFixedSubmodule (c : C) :
+    limit (N.obj c) ≅ ((N ⋙ (evaluation _ _).obj (SingleObj.star Γ)).fixedSubfunctor
+      (fun g ↦ whiskerLeft N ((evaluation _ _).map (X := SingleObj.star Γ)
+        (Y := SingleObj.star Γ) g))).obj c :=
+  limit.isoLimitCone ⟨_, ModuleCat.isLimitInvariantsCone (N.obj c)⟩ ≪≫
+    (LinearEquiv.ofEq _ _ (fixedSubmodule_evaluation_eq_invariants N c).symm).toModuleIso
+
+/-- The isomorphism `limIsoFixedSubmodule N c` sends an element of the limit to its projection
+to `(N.obj c).obj *`. -/
+@[simp]
+theorem coe_limIsoFixedSubmodule_hom_apply (c : C) (x : ↑(limit (N.obj c))) :
+    ((limIsoFixedSubmodule N c).hom x).val = limit.π (N.obj c) (SingleObj.star Γ) x := by
+  rw [← limit.isoLimitCone_hom_π ⟨_, ModuleCat.isLimitInvariantsCone (N.obj c)⟩]
+  rfl
+
+/-- The projection to `(N.obj c).obj *` of the inverse of `limIsoFixedSubmodule N c` is the
+inclusion of the fixed elements. -/
+@[simp]
+theorem limit_π_limIsoFixedSubmodule_inv_apply (c : C)
+    (x : ((N ⋙ (evaluation _ _).obj (SingleObj.star Γ)).fixedSubfunctor
+      (fun g ↦ whiskerLeft N ((evaluation _ _).map (X := SingleObj.star Γ)
+        (Y := SingleObj.star Γ) g))).obj c) :
+    limit.π (N.obj c) (SingleObj.star Γ) ((limIsoFixedSubmodule N c).inv x) = x.val := by
+  rw [← coe_limIsoFixedSubmodule_hom_apply, Iso.inv_hom_id_apply]
+
+/-- **The limit of a family of actions is its subfunctor of fixed elements.** For a functor
+`N : C ⥤ (SingleObj Γ ⥤ ModuleCat k)`, the limits of the actions `N.obj c` of `Γ` are, naturally
+in `c`, the elements of `(N.obj c).obj *` that every `(N.obj c).map g` fixes. -/
+noncomputable def limIsoFixedSubfunctor :
+    N ⋙ lim ≅ (N ⋙ (evaluation _ _).obj (SingleObj.star Γ)).fixedSubfunctor
+      (fun g ↦ whiskerLeft N ((evaluation _ _).map (X := SingleObj.star Γ)
+        (Y := SingleObj.star Γ) g)) :=
+  NatIso.ofComponents (limIsoFixedSubmodule N) fun {c d} f ↦ by
+    ext x
+    exact Subtype.ext (by simp)
+
+@[simp]
+theorem limIsoFixedSubfunctor_hom_app (c : C) :
+    (limIsoFixedSubfunctor N).hom.app c = (limIsoFixedSubmodule N c).hom :=
+  (rfl)
+
+@[simp]
+theorem limIsoFixedSubfunctor_inv_app (c : C) :
+    (limIsoFixedSubfunctor N).inv.app c = (limIsoFixedSubmodule N c).inv :=
+  (rfl)
+
+end SingleObj
 
 end CategoryTheory.Functor
 
