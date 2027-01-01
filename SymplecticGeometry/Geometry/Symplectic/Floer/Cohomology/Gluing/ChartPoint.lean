@@ -24,7 +24,7 @@ chart with that property:
 
 * the chart point `g.chartPoint α Rg x'` is `Rg.base` of the regluing parameter
   `x.reglueParam α g x'`;
-* the chart arrow `g.chartArrow hr α R hg x' hp hw hU` is the arrow
+* the chart arrow `g.chartArrow hr α Rg hg x' hp hw hU` is the arrow
   `GluingParam.gluedPlumbedCurveIso` from the marked glued segment onto the plumbed curve of the
   regluing parameter, followed by `CurveChart.Regluing.plumbedArrow` onto the curve over the
   chart point;
@@ -64,6 +64,8 @@ chart point is smooth in the auxiliary marks (`GluingParam.contMDiffOn_chartPoin
   hypotheses of `chartArrow` hold near the centre.
 * `GluingParam.contMDiffOn_chartPoint`: for a fixed gluing parameter, the chart point is smooth
   in the auxiliary marks.
+* `GluingParam.chartPoint_zero`, `GluingParam.tendsto_chartPoint`: at the gluing parameter `0`
+  and the present auxiliary marks the chart point is `x.b α`, and it tends to `x.b α` near them.
 * `GluingParam.fibreHomeomorph_chartArrow_gluedSegmentPoint`: on the points of the segment, the
   chart arrow is `Rg.glue` after `x.φ α`.
 * `ThickenedTrajectory.fibreHomeomorph_chartArrow_zero_gluedSegmentPoint`: at zero parameters,
@@ -135,6 +137,26 @@ theorem contMDiffOn_chartPoint :
     funext fun x' ↦ by rw [chartPoint_def, reglueParam_def]
   simp only [h, reglueParam_def]
   exact Rg.contMDiffOn_base _ _
+
+/-- **The chart point at the gluing parameter `0`**: with the present auxiliary marks of the
+curve over `x.b α`, the chart point is `x.b α`. -/
+@[simp]
+theorem chartPoint_zero :
+    (0 : x.GluingParam).chartPoint α Rg
+      ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) = x.b α := by
+  rw [chartPoint_def, x.reglueParam_zero α, Rg.base_center]
+
+/-- **The chart point tends to `x.b α`**: along small gluing parameters
+(`GluingParam.nearZero`) and auxiliary marks tending to the present ones, the chart point tends
+to `x.b α`. -/
+theorem tendsto_chartPoint :
+    Tendsto (fun q : x.GluingParam × _ ↦ q.1.chartPoint α Rg q.2)
+      (nearZero x ×ˢ 𝓝 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr))
+      (𝓝 (x.b α)) := by
+  have h := (Rg.continuousOn_base.continuousAt
+    (Rg.U.isOpen.mem_nhds Rg.center_mem)).tendsto.comp (x.tendsto_reglueParam α)
+  rw [Rg.base_center] at h
+  exact h
 
 /-- **The arrow from the marked glued segment onto the curve over the chart point**
 ([Pardon2016], §C.1). Under the hypotheses of `gluedPlumbedCurveIso`, and for a regluing
