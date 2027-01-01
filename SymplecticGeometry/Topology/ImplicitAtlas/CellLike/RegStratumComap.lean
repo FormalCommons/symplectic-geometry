@@ -45,10 +45,10 @@ This file states this, and compares the orientation sheaves, equivariantly:
   and of `σ` at `e s' < e t'` agree under `comapRegStratumIicOrientationSheafIso`, up to the
   identification of the inverse images along the square
   `ofHom_inclusion_comp_comapRegStratumIicHomeomorph`. It is
-  `pushforward_map_regStratumBoundaryMap_of_homeomorph` (`CellLike/BoundaryMapNaturality.lean`)
-  for these homeomorphisms, turned into this inverse image form by adjunction.
+  `pullback_map_regStratumBoundaryMap_of_homeomorph` (`CellLike/BoundaryMapNaturality.lean`)
+  for these homeomorphisms.
 
-The statements and proofs follow those of `CellLike/RegStratumRelabel.lean` for the relabelled
+The statements follow those of `CellLike/RegStratumRelabel.lean` for the relabelled
 stratification (`relabelRegStratumIicHomeomorph`, `relabelRegStratumIicOrientationSheafIso`,
 `pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationSheafIso_hom`), with the
 order isomorphism `e` in place of the relabelling of the atlas.
@@ -86,6 +86,7 @@ section Homeomorph
 
 /-- The closed stratum of `s'` of the change of poset `σ.comap e hdim hbdS` at `I` is the closed
 stratum `Y_I^(e s')` of `σ`. -/
+@[simp]
 theorem regStratumIic_comap (s' : S') :
     (σ.comap e hdim hbdS).regStratumIic I s' = σ.regStratumIic I (e s') := by
   ext x
@@ -93,6 +94,7 @@ theorem regStratumIic_comap (s' : S') :
 
 /-- The boundary of the closed stratum of `s'` of the change of poset `σ.comap e hdim hbdS` at `I`
 is the boundary `∂Y_I^(e s')` of the closed stratum of `σ`. -/
+@[simp]
 theorem regStratumIio_comap (s' : S') :
     (σ.comap e hdim hbdS).regStratumIio I s' = σ.regStratumIio I (e s') := by
   ext x
@@ -278,25 +280,6 @@ variable (k : Type u) [Ring k]
 
 open _root_.TopCat
 
-open IsManifoldBoundaryPair in
-/-- `comapRegStratumIicOrientationSheafIso e hdim hbdS I k s'` is the adjoint transpose, under
-`φ^* ⊣ φ_*` for `φ = comapRegStratumIicHomeomorph e hdim hbdS I s'`, of the inverse of the
-transport `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` along `φ` of the
-orientation sheaf of the closed stratum of `s'` of `σ.comap e hdim hbdS` at `I`. -/
-theorem comapRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm (s' : S') :
-    (σ.comapRegStratumIicOrientationSheafIso e hdim hbdS I k s').hom =
-      ((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k)
-          (isoOfHomeo (X := of _) (Y := of _)
-            (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')).hom).homEquiv _ _).symm
-        ((σ.isManifoldBoundaryPair_regStratumIic I
-          (e s')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic I s')
-          (by rw [hdim])
-          (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')).inv := by
-  rw [comapRegStratumIicOrientationSheafIso_def,
-    ← homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
-    Equiv.symm_apply_apply]
-
 /-- **The boundary maps of the change of poset.** For `s' < t'` with `dim' t' = dim' s' + 1`,
 write `φ_s'`, `φ_t'` for the homeomorphisms `comapRegStratumIicHomeomorph` of the closed strata of
 `s'` and `t'` of `σ.comap e hdim hbdS` at `I` with those of `e s'` and `e t'` of `σ`, `i'`, `i`
@@ -322,24 +305,12 @@ theorem pullback_map_regStratumBoundaryMap_comp_comapRegStratumIicOrientationShe
           (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hst.le)))).map
         (σ.comapRegStratumIicOrientationSheafIso e hdim hbdS I k t').hom ≫
       (σ.comap e hdim hbdS).regStratumBoundaryMap I k hst hst1 := by
-  have key := pushforward_map_regStratumBoundaryMap_of_homeomorph (σ.comap e hdim hbdS) σ I I
-    k hst (e.strictMono hst) hst1 (by rw [hdim, hdim, hst1])
-    (by rw [hdim]) _ _
+  rw [comapRegStratumIicOrientationSheafIso_def, comapRegStratumIicOrientationSheafIso_def]
+  exact pullback_map_regStratumBoundaryMap_of_homeomorph (σ.comap e hdim hbdS) σ I I k hst
+    (e.strictMono hst) hst1 (by rw [hdim, hdim, hst1]) (by rw [hdim]) _ _
     (σ.comapRegStratumIioHomeomorph e hdim hbdS I t')
     (σ.ofHom_inclusion_comp_comapRegStratumIicHomeomorph e hdim hbdS I hst.le)
     fun z ↦ congrArg Subtype.val (σ.inclusion_comapRegStratumIioHomeomorph e hdim hbdS I t' z)
-  -- solve the pushforward form for the boundary map of `σ` followed by the inverse of the
-  -- pushforward transport at `s'`
-  rw [← Iso.eq_comp_inv, Category.assoc, Category.assoc, eq_comm, ← Iso.app_inv, Iso.inv_comp_eq,
-    ← Functor.mapIso_hom, ← Iso.eq_inv_comp, Functor.mapIso_inv, Iso.app_hom] at key
-  -- both comparisons are adjoint transposes of pushforward transports; transpose the claim under
-  -- `φ_s'^* ⊣ (φ_s')_*` and move the base change morphism to the inverse image side
-  rw [comapRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm,
-    comapRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm,
-    ← Adjunction.homEquiv_naturality_left_symm, key,
-    Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom, ← Category.assoc,
-    Adjunction.homEquiv_naturality_right_symm,
-    Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app, Category.assoc]
 
 end BoundaryMap
 
