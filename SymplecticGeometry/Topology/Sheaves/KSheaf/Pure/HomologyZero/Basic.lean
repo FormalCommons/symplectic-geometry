@@ -171,6 +171,31 @@ lemma homologyZeroKSheafMap_hom (φ : F ⟶ G) :
   -- the K-presheaves agree by definition, so the `eqToHom` are identities
   ((Category.id_comp _).trans (Category.comp_id _)).symm
 
+/-- The component at `K` of `hF.homologyZeroKSheafMap hG φ` is the map induced by `φ` on the
+cohomology in degree `0` of the complexes on `K`. -/
+@[simp]
+lemma homologyZeroKSheafMap_hom_app (φ : F ⟶ G) (K : (Compacts X)ᵒᵖ) :
+    (hF.homologyZeroKSheafMap hG φ).hom.app K =
+      eqToHom (Functor.congr_obj hF.homologyZeroKSheaf_obj K) ≫ homologyMap (φ.app K) 0 ≫
+        eqToHom (Functor.congr_obj hG.homologyZeroKSheaf_obj K).symm := by
+  rw [homologyZeroKSheafMap_hom, NatTrans.comp_app, NatTrans.comp_app, eqToHom_app, eqToHom_app,
+    Functor.whiskerRight_app, homologyFunctor_map]
+
+/-- `homologyZeroKSheafMap` sends the identity to the identity. -/
+@[simp]
+lemma homologyZeroKSheafMap_id : hF.homologyZeroKSheafMap hF (𝟙 F) = 𝟙 _ := by
+  ext1
+  simp [homologyZeroKSheafMap_hom]
+
+/-- `homologyZeroKSheafMap` sends a composition to the composition. It is not a `simp` lemma, since
+its left side does not determine the purity `hG` of the middle K-presheaf. -/
+lemma homologyZeroKSheafMap_comp {H : KPresheaf (CochainComplex (ModuleCat.{w} R) ℤ) X}
+    (hH : H.IsPure) (φ : F ⟶ G) (ψ : G ⟶ H) :
+    hF.homologyZeroKSheafMap hH (φ ≫ ψ) =
+      hF.homologyZeroKSheafMap hG φ ≫ hG.homologyZeroKSheafMap hH ψ := by
+  ext1
+  simp [homologyZeroKSheafMap_hom]
+
 /-- The morphism of sheaves `hF.homologyZeroSheaf ⟶ hG.homologyZeroSheaf` induced on the
 cohomology in degree `0` by a morphism `φ : F ⟶ G` of pure K-presheaves of cochain complexes: the
 image of `hF.homologyZeroKSheafMap hG φ` under the equivalence of K-sheaves and sheaves. -/
@@ -184,6 +209,19 @@ lemma homologyZeroSheafMap_def (φ : F ⟶ G) :
         eqToHom hG.homologyZeroSheaf_def.symm :=
   -- the sheaves agree by definition, so the `eqToHom` are identities
   ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- `homologyZeroSheafMap` sends the identity to the identity. -/
+@[simp]
+lemma homologyZeroSheafMap_id : hF.homologyZeroSheafMap hF (𝟙 F) = 𝟙 _ := by
+  simp [homologyZeroSheafMap_def]
+
+/-- `homologyZeroSheafMap` sends a composition to the composition. It is not a `simp` lemma, since
+its left side does not determine the purity `hG` of the middle K-presheaf. -/
+lemma homologyZeroSheafMap_comp {H : KPresheaf (CochainComplex (ModuleCat.{w} R) ℤ) X}
+    (hH : H.IsPure) (φ : F ⟶ G) (ψ : G ⟶ H) :
+    hF.homologyZeroSheafMap hH (φ ≫ ψ) =
+      hF.homologyZeroSheafMap hG φ ≫ hG.homologyZeroSheafMap hH ψ := by
+  simp [homologyZeroSheafMap_def, homologyZeroKSheafMap_comp _ hG]
 
 /-- The isomorphisms `homologyZeroSheafStalkIso` are natural: on the stalks at `x`,
 `hF.homologyZeroSheafMap hG φ` is the map induced by `φ` on the cohomology in degree `0` of the
@@ -263,10 +301,9 @@ lemma homologyZeroSheafMap_comp_hom_eq_of_stalk_of_isZero {𝒮 𝒮' : Sheaf (M
   refine hF.homologyZeroSheafMap_comp_hom_eq_of_stalk hG e e' φ g fun x ↦ ?_
   by_cases hx : x ∈ U
   · exact h x hx
-  · have : IsZero ((F.obj (op {x})).homology 0) :=
-      ((hF.homologyZeroSheafStalkIso x).symm ≪≫
-        (Presheaf.stalkFunctor _ x).mapIso ((sheafToPresheaf _ _).mapIso e)).isZero_iff.2 (hU x hx)
-    exact this.eq_of_src _ _
+  · exact ((hF.isZero_stalk_homologyZeroSheaf_iff x).1
+      (((Presheaf.stalkFunctor _ x).mapIso ((sheafToPresheaf _ _).mapIso e)).isZero_iff.2
+        (hU x hx))).eq_of_src _ _
 
 end Map
 
