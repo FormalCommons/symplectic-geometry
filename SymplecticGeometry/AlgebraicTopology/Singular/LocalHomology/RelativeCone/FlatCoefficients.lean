@@ -31,7 +31,9 @@ K-presheaves of relative chains, in
 `SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/LocalChain/MapCoefficients.lean`:
 `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` is the same for relative cones,
 through Tau Ceti's `NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` and the maps of
-mapping cone functors `NatTrans.mappingConeFunctorMapIso`. A morphism of coefficients induces a
+mapping cone functors `NatTrans.mappingConeFunctorMapIso`; at each `K`, it is the comparison
+`CochainComplex.mappingCone.mapHomologicalComplexIso` followed by a map of mapping cones
+(`relativeConeKPresheafOfMapCoefficientsIso_hom_app`). A morphism of coefficients induces a
 morphism of relative cones in the same way
 (`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`, from
 `TauCeti.localChainKPresheafCoefficientMap`), and the isomorphism of an isomorphism of coefficients
@@ -119,6 +121,28 @@ lemma relativeConeKPresheafOfMapCoefficientsIso_def :
           (whiskerRight_relativeConeInclusion_comp_localChainKPresheafMapCoefficientsIso_hom
             N Z p F R) :=
   (rfl)
+
+/-- The component at `K` of `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso`: the
+comparison `CochainComplex.mappingCone.mapHomologicalComplexIso` of `F` of the cone with the
+mapping cone of the image, followed by the map of mapping cones that the components at `K` of
+`TauCeti.localChainKPresheafMapCoefficientsIso` induce. -/
+lemma relativeConeKPresheafOfMapCoefficientsIso_hom_app (K : (Compacts Y)ᵒᵖ) :
+    (relativeConeKPresheafOfMapCoefficientsIso N Z p F R).hom.app K =
+      (CochainComplex.mappingCone.mapHomologicalComplexIso
+          ((relativeConeInclusion R N Z p).app K) F).hom ≫
+        CochainComplex.mappingCone.map _ _
+          ((localChainKPresheafMapCoefficientsIso F R _ p).hom.app K)
+          ((localChainKPresheafMapCoefficientsIso F R Z p).hom.app K)
+          (by
+            simpa using congr_app
+              (whiskerRight_relativeConeInclusion_comp_localChainKPresheafMapCoefficientsIso_hom
+                N Z p F R) K) := by
+  rw [relativeConeKPresheafOfMapCoefficientsIso_def, Iso.trans_hom, NatTrans.comp_app,
+    NatTrans.mappingConeFunctorCompMapHomologicalComplexIso_hom_app,
+    NatTrans.mappingConeFunctorMapIso_hom, NatTrans.mappingConeFunctorMap_app]
+  -- the two sides differ only by `Functor.whiskerRight_app` in the first argument of
+  -- `mappingCone.map`, which the other arguments depend on, so it cannot be rewritten there
+  rfl
 
 /-- The identification `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` restricts,
 along the inclusions `inr` of the second terms into the relative cones, to the identification
@@ -459,10 +483,8 @@ theorem whiskerRight_relativeConeHomologyZeroδ_comp_localHomologyTensorNatIso_h
       (relativeConeKPresheafOfCoefficientIso N Z (q + 1) (λ_ V)).hom.app K =
       (CochainComplex.mappingCone.mapHomologicalComplexIso _ _).hom ≫
         CochainComplex.mappingCone.map _ _ _ _ comm := by
-    rw [relativeConeKPresheafOfMapCoefficientsIso_def, Iso.trans_hom, NatTrans.comp_app,
-      NatTrans.mappingConeFunctorCompMapHomologicalComplexIso_hom_app,
-      NatTrans.mappingConeFunctorMapIso_hom, relativeConeKPresheafOfCoefficientIso_hom,
-      relativeConeKPresheafOfCoefficientMap_def, NatTrans.mappingConeFunctorMap_app,
+    rw [relativeConeKPresheafOfMapCoefficientsIso_hom_app,
+      relativeConeKPresheafOfCoefficientIso_hom, relativeConeKPresheafOfCoefficientMap_def,
       NatTrans.mappingConeFunctorMap_app]
     exact (Category.assoc _ _ _).trans
       (congrArg (_ ≫ ·) (CochainComplex.mappingCone.map_comp ..).symm)
