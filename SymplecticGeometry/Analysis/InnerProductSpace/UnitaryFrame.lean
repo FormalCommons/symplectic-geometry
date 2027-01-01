@@ -6,10 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import TauCeti.LinearAlgebra.Complex.Module
+import TauCeti.Analysis.InnerProductSpace.SesquilinearForm
+import TauCeti.LinearAlgebra.Complex.LeviForm
 
 /-!
 # Unitary frames of a Hermitian metric
@@ -35,20 +34,25 @@ The extra index `none` is used to adapt the first vector of the frame to a real 
   frame of `g` with `ℓ (A v) = a * Re (v none)`, where `a > 0` is the largest value of `ℓ` on
   `{v | g v v ≤ 1}`; `ContinuousLinearEquiv.image_setOf_apply_none_eq_zero` deduces that such a
   frame maps `{v | v none = 0}` onto `{w | ℓ w = 0 ∧ ℓ (i w) = 0}`.
-* `ContinuousLinearEquiv.opNorm_le_of_re_inner` and
-  `ContinuousLinearEquiv.opNorm_symm_le_of_re_inner`: if `c ‖v‖² ≤ g v v ≤ C ‖v‖²`, a unitary
-  frame has norm at most `(√c)⁻¹` and its inverse norm at most `√C`.
+* `ContinuousLinearMap.opNorm_le_of_re_inner` and
+  `ContinuousLinearEquiv.opNorm_symm_le_of_re_inner`: if `c ‖v‖² ≤ g v v ≤ C ‖v‖²`, a linear map
+  that carries `Re ⟪v, v⟫` to `g` has norm at most `(√c)⁻¹`, and the inverse of such an
+  isomorphism has norm at most `√C`.
 
 The frames come from Mathlib's `Orthonormal.exists_orthonormalBasis_extension_of_card_eq`, applied
 to the inner product space structure `InnerProductSpace.ofCore` of
-`ContinuousLinearMap.hermitianCore`, which is installed only inside a proof. The `g`-dual of the
+`ContinuousLinearMap.hermitianCore`, which is installed only inside a proof. That core is Tau
+Ceti's `LinearMap.IsSymm.innerProductCore` for the Levi form `LinearMap.BilinForm.leviForm` of
+`2 • g`, which `LinearMap.BilinForm.leviForm_two_smul_apply` computes. The `g`-dual of the
 covector, from Mathlib's `LinearMap.BilinForm.toDual`, normalized, is the adapted first vector.
-The core follows Tau Ceti's `LinearMap.IsSymm.innerProductCore`.
 
 ## References
 
 * [D. Huybrechts, *Complex Geometry: An Introduction*][Huybrechts2005], Section 1.2: the
-  Hermitian form `g - i ω` of a Riemannian metric compatible with a complex structure.
+  Hermitian form `g - i ω` of a Riemannian metric compatible with a complex structure. With
+  `ω v w = g (i v) w`, that form is linear in its first variable and is the complex conjugate
+  of `ContinuousLinearMap.hermitianCore`, which is conjugate-linear in its first variable as
+  Mathlib's inner products are.
 -/
 
 public section
@@ -89,92 +93,78 @@ namespace ContinuousLinearMap
 
 variable {g : E →L[ℝ] E →L[ℝ] ℝ} {τ : Type*} [Fintype τ]
 
-/-- For a real bilinear form invariant under multiplication by `i`,
-`g (i v) w = - g v (i w)`. -/
-theorem apply_I_smul_apply_eq_neg (hI : ∀ v w, g (I • v) (I • w) = g v w) (v w : E) :
-    g (I • v) w = -g v (I • w) := by
-  have := hI (I • v) w
-  rw [smul_smul, I_mul_I, neg_one_smul, map_neg, neg_apply] at this
-  linarith
-
-/-- For a symmetric real bilinear form invariant under multiplication by `i`, `g (i v) v = 0`. -/
-theorem apply_I_smul_self (hsymm : ∀ v w, g v w = g w v)
-    (hI : ∀ v w, g (I • v) (I • w) = g v w) (v : E) : g (I • v) v = 0 := by
-  have := apply_I_smul_apply_eq_neg hI v v
-  rw [hsymm v] at this
-  linarith
-
 /-- The complex inner product on `E` whose real part is a real bilinear form `g` that is
 symmetric, invariant under multiplication by `i` and positive definite:
-`⟪v, w⟫ = g v w + i g (i v) w`, conjugate-linear in `v`. It is a core, not an instance, since `E`
-already carries a norm. -/
+`⟪v, w⟫ = g v w + i g (i v) w`, conjugate-linear in `v`. It is Tau Ceti's
+`LinearMap.IsSymm.innerProductCore` for the Levi form of `2 • g`. It is a core, not an instance,
+since `E` already carries a norm. -/
 @[instance_reducible]
 noncomputable def hermitianCore (g : E →L[ℝ] E →L[ℝ] ℝ) (hsymm : ∀ v w, g v w = g w v)
     (hI : ∀ v w, g (I • v) (I • w) = g v w) (hpos : ∀ v, v ≠ 0 → 0 < g v v) :
-    InnerProductSpace.Core ℂ E where
-  inner v w := ⟨g v w, g (I • v) w⟩
-  conj_inner_symm v w := by
-    apply Complex.ext
-    · simp [hsymm w v]
-    · simp only [conj_im]
-      linarith [apply_I_smul_apply_eq_neg hI w v, apply_I_smul_apply_eq_neg hI v w,
-        hsymm w (I • v)]
-  re_inner_nonneg v := by
-    rcases eq_or_ne v 0 with rfl | hv
-    · simp
-    · exact (hpos v hv).le
-  add_left u v w := by apply Complex.ext <;> simp [smul_add]
-  smul_left v w c := by
-    have hIv : I • c • v = c.re • (I • v) + -c.im • v := by
-      rw [smul_comm, ← re_smul_add_im_smul c (I • v), smul_smul, I_mul_I, neg_one_smul, smul_neg,
-        neg_smul]
-    apply Complex.ext
-    · rw [← re_smul_add_im_smul c v]
-      simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, mul_re, conj_re, conj_im]
-      ring
-    · rw [hIv, ← re_smul_add_im_smul c v]
-      simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, conj_re, conj_im, mul_im,
-        neg_mul]
-  definite v hv := by
-    by_contra hne
-    exact (hpos v hne).ne' (congrArg re hv)
+    InnerProductSpace.Core ℂ E :=
+  (LinearMap.BilinForm.isSymm_leviForm (B := (2 : ℝ) • g.toLinearMap₁₂)
+    ⟨fun u v ↦ by simp [hsymm u v]⟩).innerProductCore fun v hv ↦ by
+      rw [LinearMap.BilinForm.leviForm_two_smul_apply (B := g.toLinearMap₁₂) hI]
+      exact hpos v hv
 
 /-- The inner product of `ContinuousLinearMap.hermitianCore` is `g v w + i g (i v) w`. -/
 theorem hermitianCore_inner (hsymm : ∀ v w, g v w = g w v)
     (hI : ∀ v w, g (I • v) (I • w) = g v w) (hpos : ∀ v, v ≠ 0 → 0 < g v v) (v w : E) :
-    (hermitianCore g hsymm hI hpos).inner v w = ⟨g v w, g (I • v) w⟩ :=
-  (rfl)
+    (hermitianCore g hsymm hI hpos).inner v w = ⟨g v w, g (I • v) w⟩ := by
+  rw [hermitianCore, LinearMap.IsSymm.innerProductCore_inner,
+    LinearMap.BilinForm.leviForm_two_smul_apply (B := g.toLinearMap₁₂) hI,
+    toLinearMap₁₂_apply_apply_apply, toLinearMap₁₂_apply_apply_apply]
+
+/-- The real part of the inner product of `ContinuousLinearMap.hermitianCore` is `g`. -/
+@[simp]
+theorem re_hermitianCore_inner (hsymm : ∀ v w, g v w = g w v)
+    (hI : ∀ v w, g (I • v) (I • w) = g v w) (hpos : ∀ v, v ≠ 0 → 0 < g v v) (v w : E) :
+    ((hermitianCore g hsymm hI hpos).inner v w).re = g v w := by
+  rw [hermitianCore_inner]
+
+/-- The imaginary part of the inner product of `ContinuousLinearMap.hermitianCore` is
+`g (i v) w`. -/
+@[simp]
+theorem im_hermitianCore_inner (hsymm : ∀ v w, g v w = g w v)
+    (hI : ∀ v w, g (I • v) (I • w) = g v w) (hpos : ∀ v, v ≠ 0 → 0 < g v v) (v w : E) :
+    ((hermitianCore g hsymm hI hpos).inner v w).im = g (I • v) w := by
+  rw [hermitianCore_inner]
 
 /-- **A unitary frame with a prescribed first vector.** Let `g` be a real bilinear form on a
 complex normed space `E` of complex dimension `Fintype.card τ + 1` that is symmetric, invariant
 under multiplication by `i` and positive definite. For every `u` with `g u u = 1` there is a
 complex-linear isomorphism `A : EuclideanSpace ℂ (Option τ) ≃L[ℂ] E` with
 `g (A v) (A w) = Re ⟪v, w⟫` for all `v, w` that sends the basis vector of index `none` to `u`. -/
-theorem exists_unitaryFrame_apply_none [DecidableEq τ] [FiniteDimensional ℂ E]
+theorem exists_unitaryFrame_apply_none [DecidableEq τ]
     (hE : finrank ℂ E = Fintype.card τ + 1) (hsymm : ∀ v w, g v w = g w v)
     (hI : ∀ v w, g (I • v) (I • w) = g v w) (hpos : ∀ v, v ≠ 0 → 0 < g v v) {u : E}
     (hu : g u u = 1) :
     ∃ A : EuclideanSpace ℂ (Option τ) ≃L[ℂ] E,
       (∀ v w, g (A v) (A w) = (⟪v, w⟫_ℂ).re) ∧ A (EuclideanSpace.single none 1) = u := by
+  have : FiniteDimensional ℂ E := Module.finite_of_finrank_pos (by omega)
+  have hIu : g (I • u) u = 0 := by
+    have h := LinearMap.BilinForm.apply_I_smul_right (B := g.toLinearMap₁₂) hI u u
+    simp only [toLinearMap₁₂_apply_apply_apply, hsymm u (I • u)] at h
+    linarith
   obtain ⟨A, hA, hAu⟩ :=
     (hermitianCore g hsymm hI hpos).exists_linearEquiv_euclideanSpace_apply_single
       (hE.trans (Fintype.card_option).symm) none (u := u)
-      (by rw [hermitianCore_inner, hu, apply_I_smul_self hsymm hI]; rfl)
+      (Complex.ext (by simpa using hu) (by simpa using hIu))
   refine ⟨A.toContinuousLinearEquiv, fun v w ↦ ?_, hAu⟩
-  simpa [hermitianCore_inner] using congrArg re (hA v w)
+  simpa using congrArg re (hA v w)
 
 /-- **A unitary frame.** A real bilinear form `g` on a complex normed space `E` of complex
 dimension `Fintype.card τ + 1` that is symmetric, invariant under multiplication by `i` and
 positive definite has a unitary frame: a complex-linear isomorphism
 `A : EuclideanSpace ℂ (Option τ) ≃L[ℂ] E` with `g (A v) (A w) = Re ⟪v, w⟫` for all `v, w`. -/
-theorem exists_unitaryFrame [FiniteDimensional ℂ E] (hE : finrank ℂ E = Fintype.card τ + 1)
+theorem exists_unitaryFrame (hE : finrank ℂ E = Fintype.card τ + 1)
     (hsymm : ∀ v w, g v w = g w v) (hI : ∀ v w, g (I • v) (I • w) = g v w)
     (hpos : ∀ v, v ≠ 0 → 0 < g v v) :
     ∃ A : EuclideanSpace ℂ (Option τ) ≃L[ℂ] E, ∀ v w, g (A v) (A w) = (⟪v, w⟫_ℂ).re := by
   classical
-  obtain ⟨u, hu⟩ : ∃ u : E, u ≠ 0 := by
-    have : 0 < finrank ℂ E := by omega
-    exact Module.finrank_pos_iff_exists_ne_zero.mp this
+  have : FiniteDimensional ℂ E := Module.finite_of_finrank_pos (by omega)
+  obtain ⟨u, hu⟩ : ∃ u : E, u ≠ 0 :=
+    Module.finrank_pos_iff_exists_ne_zero (R := ℂ) |>.mp (by omega)
   have hgu : 0 < g u u := hpos u hu
   obtain ⟨A, hA, -⟩ := exists_unitaryFrame_apply_none (τ := τ) hE hsymm hI hpos
     (u := (√(g u u))⁻¹ • u) (by
@@ -188,7 +178,7 @@ multiplication by `i` and positive definite, and `ℓ` a nonzero real covector o
 the `g`-norm of `ℓ`, the largest value of `ℓ` on `{v | g v v ≤ 1}`; it is positive. There is a
 unitary frame `A : EuclideanSpace ℂ (Option τ) ≃L[ℂ] E` of `g` with `ℓ (A v) = a * Re (v none)`
 for all `v`: its vector of index `none` is the `g`-dual of `ℓ` divided by its `g`-norm. -/
-theorem exists_unitaryFrame_adapted [FiniteDimensional ℂ E]
+theorem exists_unitaryFrame_adapted
     (hE : finrank ℂ E = Fintype.card τ + 1) (hsymm : ∀ v w, g v w = g w v)
     (hI : ∀ v w, g (I • v) (I • w) = g v w) (hpos : ∀ v, v ≠ 0 → 0 < g v v) {ℓ : E →L[ℝ] ℝ}
     (hℓ : ℓ ≠ 0) :
@@ -196,9 +186,9 @@ theorem exists_unitaryFrame_adapted [FiniteDimensional ℂ E]
       IsGreatest (ℓ '' {v | g v v ≤ 1}) a ∧ (∀ v w, g (A v) (A w) = (⟪v, w⟫_ℂ).re) ∧
       ∀ v, ℓ (A v) = a * (v none).re := by
   classical
+  have : FiniteDimensional ℂ E := Module.finite_of_finrank_pos (by omega)
   -- The `g`-dual `z` of `ℓ`, from the nondegeneracy of `g`.
-  let B : LinearMap.BilinForm ℝ E :=
-    LinearMap.mk₂ ℝ (fun v w ↦ g v w) (by simp) (by simp) (by simp) (by simp)
+  let B : LinearMap.BilinForm ℝ E := g.toLinearMap₁₂
   have hB : B.Nondegenerate :=
     ⟨fun m hm ↦ by_contra fun h ↦ (hpos m h).ne' (hm m),
       fun m hm ↦ by_contra fun h ↦ (hpos m h).ne' (hm m)⟩
@@ -243,6 +233,22 @@ theorem exists_unitaryFrame_adapted [FiniteDimensional ℂ E]
         mul_le_mul_of_nonneg_left ((Complex.re_le_norm _).trans (norm_inner_le_norm _ _)) ha.le
       _ ≤ a := by simpa [PiLp.norm_single] using mul_le_of_le_one_right ha.le hx
 
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+
+/-- If a complex-linear map `A : F →L[ℂ] E` carries the real part of the inner product of `F` to
+`g` on the diagonal, and `c ‖v‖² ≤ g v v` with `0 < c`, then `‖A‖ ≤ (√c)⁻¹`. -/
+theorem opNorm_le_of_re_inner {A : F →L[ℂ] E} (hA : ∀ v, g (A v) (A v) = (⟪v, v⟫_ℂ).re)
+    {c : ℝ} (hc : 0 < c) (hg : ∀ v, c * ‖v‖ ^ 2 ≤ g v v) :
+    ‖A‖ ≤ (√c)⁻¹ := by
+  refine opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  have h := hg (A v)
+  rw [hA, show (⟪v, v⟫_ℂ).re = ‖v‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) v] at h
+  have hsc : 0 < √c := Real.sqrt_pos.mpr hc
+  rw [inv_mul_eq_div, le_div_iff₀ hsc]
+  refine (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg v) two_ne_zero).mp ?_
+  rw [mul_pow, Real.sq_sqrt hc.le]
+  linarith
+
 end ContinuousLinearMap
 
 namespace ContinuousLinearEquiv
@@ -271,27 +277,13 @@ theorem image_setOf_apply_none_eq_zero {A : EuclideanSpace ℂ (Option τ) ≃L[
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] {g : E →L[ℝ] E →L[ℝ] ℝ}
 
-/-- If `A : F ≃L[ℂ] E` carries the real part of the inner product of `F` to `g`, and
-`c ‖v‖² ≤ g v v` with `0 < c`, then `‖A‖ ≤ (√c)⁻¹`. -/
-theorem opNorm_le_of_re_inner {A : F ≃L[ℂ] E} (hA : ∀ v w, g (A v) (A w) = (⟪v, w⟫_ℂ).re)
-    {c : ℝ} (hc : 0 < c) (hg : ∀ v, c * ‖v‖ ^ 2 ≤ g v v) :
-    ‖(A : F →L[ℂ] E)‖ ≤ (√c)⁻¹ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  have h := hg (A v)
-  rw [hA, show (⟪v, v⟫_ℂ).re = ‖v‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) v] at h
-  have hsc : 0 < √c := Real.sqrt_pos.mpr hc
-  rw [ContinuousLinearEquiv.coe_coe, inv_mul_eq_div, le_div_iff₀ hsc]
-  refine (pow_le_pow_iff_left₀ (by positivity) (norm_nonneg v) two_ne_zero).mp ?_
-  rw [mul_pow, Real.sq_sqrt hc.le]
-  linarith
-
-/-- If `A : F ≃L[ℂ] E` carries the real part of the inner product of `F` to `g`, and
-`g v v ≤ C ‖v‖²`, then `‖A⁻¹‖ ≤ √C`. -/
-theorem opNorm_symm_le_of_re_inner {A : F ≃L[ℂ] E} (hA : ∀ v w, g (A v) (A w) = (⟪v, w⟫_ℂ).re)
+/-- If a complex-linear isomorphism `A : F ≃L[ℂ] E` carries the real part of the inner product of
+`F` to `g` on the diagonal, and `g v v ≤ C ‖v‖²`, then `‖A⁻¹‖ ≤ √C`. -/
+theorem opNorm_symm_le_of_re_inner {A : F ≃L[ℂ] E} (hA : ∀ v, g (A v) (A v) = (⟪v, v⟫_ℂ).re)
     {C : ℝ} (hg : ∀ v, g v v ≤ C * ‖v‖ ^ 2) :
     ‖(A.symm : E →L[ℂ] F)‖ ≤ √C := by
   refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg C) fun w ↦ ?_
-  have h := hA (A.symm w) (A.symm w)
+  have h := hA (A.symm w)
   rw [A.apply_symm_apply, show (⟪A.symm w, A.symm w⟫_ℂ).re = ‖A.symm w‖ ^ 2 from
     inner_self_eq_norm_sq (𝕜 := ℂ) _] at h
   rw [ContinuousLinearEquiv.coe_coe, ← Real.sqrt_sq (norm_nonneg (A.symm w)),
