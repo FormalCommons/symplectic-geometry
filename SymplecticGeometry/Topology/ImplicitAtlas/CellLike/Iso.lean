@@ -36,7 +36,10 @@ isomorphisms of atlases do, and they are carried along the relabelling and the t
 and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.relabelCore`,
 `TauCeti.ImplicitAtlas.Core.Iso.transport`). The groupoid structure follows
 `TauCeti.ImplicitAtlas.Core.Iso.refl`, `TauCeti.ImplicitAtlas.Core.Iso.symm` and
-`TauCeti.ImplicitAtlas.Core.Iso.trans`.
+`TauCeti.ImplicitAtlas.Core.Iso.trans`. Equal stratifications, and the transports of one
+stratification along equal homeomorphisms, are isomorphic by the identity
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.ofEq`,
+`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.transportCongr`).
 
 At equal finite sets of indices `I = I'`, which need not be equal by definition, the strata maps
 agree along the identification of the thickenings by `Homeomorph.cast`
@@ -48,6 +51,11 @@ the relabelling along `g.trans f`, up to isomorphism
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelIso`). Their isomorphisms
 of cores are `TauCeti.ImplicitAtlas.Core.relabelReflIso` and
 `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`, and their order isomorphism is the identity of `S`.
+Relabellings along equal embeddings are isomorphic
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelCongrIso`, over
+`TauCeti.ImplicitAtlas.Core.relabelCongrIso`), and so are the relabellings along the two sides of a
+commuting square of embeddings, `g.trans f = g'.trans f'`
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelCongrIso`).
 
 ## References
 
@@ -261,6 +269,33 @@ theorem self_trans_symm (Φ : σ.Iso σ') : Φ.trans Φ.symm = refl σ := by
 theorem symm_trans_self (Φ : σ.Iso σ') : Φ.symm.trans Φ = refl σ' := by
   ext1 <;> simp
 
+/-- Equal cell-like stratifications are isomorphic, by the identity: the isomorphism `refl σ`
+carried along `h : σ = τ`. -/
+def ofEq {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) : σ.Iso τ where
+  toIso := ImplicitAtlas.Core.Iso.refl 𝒜.toCore
+  orderIso := OrderIso.refl S
+  dim_orderIso s := by rw [OrderIso.refl_apply]
+  preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
+  stratum_thickeningHomeomorph I x := by
+    subst h
+    exact (refl σ).stratum_thickeningHomeomorph I x
+
+@[simp]
+theorem ofEq_rfl : ofEq (rfl : σ = σ) = refl σ :=
+  (rfl)
+
+@[simp]
+theorem ofEq_orderIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) :
+    (ofEq h).orderIso = OrderIso.refl S := by
+  subst h
+  rfl
+
+@[simp]
+theorem ofEq_toIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) :
+    (ofEq h).toIso = ImplicitAtlas.Core.Iso.refl 𝒜.toCore := by
+  subst h
+  rfl
+
 /-! ### Relabelling and transport -/
 
 section Relabel
@@ -316,6 +351,34 @@ theorem transport_toIso (Φ : σ.Iso σ') :
 @[simp]
 theorem transport_orderIso (Φ : σ.Iso σ') : (Φ.transport e hbd hbd').orderIso = Φ.orderIso :=
   (rfl)
+
+variable (σ) in
+/-- Transports of `σ` along equal homeomorphisms are isomorphic, by the identity: the isomorphism
+`refl` once `e'` is replaced by `e`. -/
+def transportCongr {e' : X ≃ₜ X'} (he : e = e') (hbd'' : bd = e' ⁻¹' bdY) :
+    (σ.transport e hbd).Iso (σ.transport e' hbd'') where
+  toIso := by
+    subst he
+    exact ImplicitAtlas.Core.Iso.refl _
+  orderIso := OrderIso.refl S
+  dim_orderIso s := by rw [OrderIso.refl_apply]
+  preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
+  stratum_thickeningHomeomorph I x := by
+    subst he
+    exact (refl (σ.transport e hbd)).stratum_thickeningHomeomorph I x
+
+@[simp]
+theorem transportCongr_orderIso {e' : X ≃ₜ X'} (he : e = e') (hbd'' : bd = e' ⁻¹' bdY) :
+    (transportCongr σ e hbd he hbd'').orderIso = OrderIso.refl S := by
+  subst he
+  rfl
+
+@[simp]
+theorem transportCongr_thickeningHomeomorph {e' : X ≃ₜ X'} (he : e = e')
+    (hbd'' : bd = e' ⁻¹' bdY) (I : Finset A) :
+    (transportCongr σ e hbd he hbd'').toIso.thickeningHomeomorph I = Homeomorph.refl (T I) := by
+  subst he
+  exact ImplicitAtlas.Core.Iso.refl_thickeningHomeomorph _ I
 
 end Transport
 
@@ -379,6 +442,63 @@ theorem relabelRelabelIso_toIso :
 theorem relabelRelabelIso_orderIso :
     (σ.relabelRelabelIso f g hf hg).orderIso = OrderIso.refl S :=
   (rfl)
+
+variable {f} in
+/-- **Relabellings along equal embeddings** are isomorphic: for `f = f'`, through the isomorphism
+of cores `TauCeti.ImplicitAtlas.Core.relabelCongrIso`, which identifies `X_(I.map f)` with
+`X_(I.map f')` by `Homeomorph.cast`, and the identity of `S`. -/
+noncomputable def relabelCongrIso {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) :
+    (σ.relabel f hf).Iso (σ.relabel f' hf') where
+  toIso := 𝒜.toCore.relabelCongrIso hf h hf'
+  orderIso := OrderIso.refl S
+  dim_orderIso s := by rw [OrderIso.refl_apply]
+  preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
+  stratum_thickeningHomeomorph I x := by
+    rw [ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph, stratum_relabel,
+      Homeomorph.apply_cast T σ.stratum, stratum_relabel, OrderIso.refl_apply]
+
+variable {f} in
+@[simp]
+theorem relabelCongrIso_toIso {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) :
+    (σ.relabelCongrIso hf h hf').toIso = 𝒜.toCore.relabelCongrIso hf h hf' :=
+  (rfl)
+
+variable {f} in
+@[simp]
+theorem relabelCongrIso_orderIso {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) :
+    (σ.relabelCongrIso hf h hf').orderIso = OrderIso.refl S :=
+  (rfl)
+
+variable {A''' : Type*} [DecidableEq A'''] {f g} {f' : A''' ↪ A} {g' : A'' ↪ A'''}
+  (hf' : ⋃ I : Finset A''', 𝒜.footprint (I.map f') = univ)
+  (hg' : ⋃ I : Finset A'', (𝒜.relabel f' hf').footprint (I.map g') = univ)
+
+/-- **Relabellings along the two sides of a commuting square** of embeddings,
+`g.trans f = g'.trans f'`, are isomorphic: relabelling `σ` along `f` and then `g`, and along `f'`
+and then `g'`, both give the relabelling along the common composite (`relabelRelabelIso`,
+`relabelCongrIso`). Its order isomorphism is the identity of `S`. -/
+noncomputable def relabelRelabelCongrIso (h : g.trans f = g'.trans f') :
+    ((σ.relabel f hf).relabel g hg).Iso ((σ.relabel f' hf').relabel g' hg') :=
+  (σ.relabelRelabelIso f g hf hg).trans <|
+    (σ.relabelCongrIso _ h _).trans (σ.relabelRelabelIso f' g' hf' hg').symm
+
+@[simp]
+theorem relabelRelabelCongrIso_toIso (h : g.trans f = g'.trans f') :
+    (σ.relabelRelabelCongrIso hf hg hf' hg' h).toIso =
+      (𝒜.toCore.relabelRelabelIso f g hf hg).trans
+        ((𝒜.toCore.relabelCongrIso _ h _).trans
+          (𝒜.toCore.relabelRelabelIso f' g' hf' hg').symm) :=
+  (rfl)
+
+@[simp]
+theorem relabelRelabelCongrIso_orderIso (h : g.trans f = g'.trans f') :
+    (σ.relabelRelabelCongrIso hf hg hf' hg' h).orderIso = OrderIso.refl S := by
+  rw [relabelRelabelCongrIso, Iso.trans_orderIso, Iso.trans_orderIso, Iso.symm_orderIso,
+    relabelRelabelIso_orderIso, relabelCongrIso_orderIso, relabelRelabelIso_orderIso,
+    OrderIso.symm_refl, OrderIso.refl_trans, OrderIso.refl_trans]
 
 end RelabelReflTrans
 
