@@ -94,17 +94,10 @@ theorem baseChange_coboundary_comp_coboundary_eq_neg [Finite S] {s t t' u : S} (
   have ha' : ModuleCat.ofHom (e'.inv.hom.baseChange k) =
       (n : k) • ModuleCat.ofHom (e.inv.hom.baseChange k) := by
     rw [he']
-    refine ModuleCat.hom_ext (LinearMap.ext fun y ↦ ?_)
-    induction y using TensorProduct.inductionOn with
-    | add y z hy hz => simp only [map_add, hy, hz]
-    | tmul a x =>
-      simp only [LinearMap.baseChange_tmul, LinearMap.comp_apply, Module.toModuleEnd_apply,
-        ModuleCat.hom_ofHom, ModuleCat.hom_smul, LinearMap.smul_apply, Int.cast_smul_eq_zsmul]
-      rw [DistribSMul.toLinearMap_apply]
-      convert map_zsmul (TensorProduct.mk ℤ k (o.line s) a) n (e.inv.hom x) using 2
-      · refine congrArg (TensorProduct.mk ℤ k (o.line s) a) ?_
-        rw [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id]
-      · rfl
+    refine ModuleCat.hom_ext ?_
+    rw [ModuleCat.hom_ofHom, ModuleCat.hom_smul, ModuleCat.hom_ofHom, Int.cast_smul_eq_zsmul,
+      ← LinearMap.baseChange_smul]
+    congr 1
   -- `normalIso I s = -n • normalIso I s`
   have h₁ := o.normalIso_coboundary_trans I hst htu hdt hdu
   have h₂ := o.normalIso_coboundary_trans I hst' ht'u hdt' hdu'
@@ -136,19 +129,22 @@ theorem baseChange_coboundary_comp_coboundary_eq_neg [Finite S] {s t t' u : S} (
     rw [← ModuleCat.hom_ofHom (e'.inv.hom.baseChange k), ha', ModuleCat.hom_neg,
       ModuleCat.hom_ofHom]
     exact LinearMap.ext fun x ↦ by simp
-  have hinv (f : o.line s ≅ o.line u) :
+  -- base change takes the inverse of an isomorphism to a right inverse, used for `e'` and `e⁻¹`
+  have hinv {M N : ModuleCat ℤ} (f : M ≅ N) :
       f.hom.hom.baseChange k ∘ₗ f.inv.hom.baseChange k = LinearMap.id := by
     rw [← LinearMap.baseChange_comp, ← ModuleCat.hom_comp, f.inv_hom_id, ModuleCat.hom_id,
       LinearMap.baseChange_id]
-  have hinv' : e.inv.hom.baseChange k ∘ₗ e.hom.hom.baseChange k = LinearMap.id := by
-    rw [← LinearMap.baseChange_comp, ← ModuleCat.hom_comp, e.hom_inv_id, ModuleCat.hom_id,
-      LinearMap.baseChange_id]
+  have hinv' := hinv e.symm
+  rw [Iso.symm_hom, Iso.symm_inv] at hinv'
+  -- `e'.hom = e'.hom ∘ e.inv ∘ e.hom = -(e'.hom ∘ e'.inv) ∘ e.hom = -e.hom` after base change
   have key : e'.hom.hom.baseChange k = -e.hom.hom.baseChange k := by
     rw [← LinearMap.comp_id (e'.hom.hom.baseChange k), ← hinv', ha, LinearMap.neg_comp,
       LinearMap.comp_neg, ← LinearMap.comp_assoc, hinv, LinearMap.id_comp]
-  change e.hom.hom.baseChange k = -e'.hom.hom.baseChange k
+  -- unfold `e` and `e'` to the composites of the statement
+  simp only [e, e', Iso.trans_hom] at key
   rw [key]
-  exact LinearMap.ext fun x ↦ by simp
+  -- `rw [neg_neg]` does not see the double negation through the coercions of the statement
+  exact neg_neg (G := k ⊗[ℤ] o.line s →ₗ[k] k ⊗[ℤ] o.line u) _ |>.symm
 
 end Orientation
 
