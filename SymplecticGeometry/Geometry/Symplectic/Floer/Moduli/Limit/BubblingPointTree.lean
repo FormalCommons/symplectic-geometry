@@ -587,7 +587,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       Rn, en, cn, εn, ιR, ρn, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov, hPc, -, hRc, -⟩ :=
     BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached)
-      (fun _ ↦ T.two_le_natCard_addRoot_parent_eq_some z (T.isStable_sphere hT.isStable))
+      (fun _ ↦ T.two_le_natCard_addRoot_of_addRootSphere_eq z (T.isStable_sphere hT.isStable))
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
       (fun b ↦ (hV _).isStable)
       _ (hneck.comp_injective (f := fun a : {a : ↑t ⊕ ↑r // P (ιn a)} ↦ a.val)
