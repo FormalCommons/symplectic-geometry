@@ -59,7 +59,6 @@ public section
 
 open Filter Set Topology TauCeti
 open scoped OnePoint
-open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
@@ -153,7 +152,8 @@ theorem tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul {i : Fin (B.
       (fun ν w ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w) ν)))
       (fun _ ↦ e ((h.T i z).sphere n ∞)) atTop {w' | ∀ b, Q.parent b = some x → Q.w b ≠ w'} :=
   tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp fun _ hw' _ hw ↦
-    h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ hzQ hx hw hw'
+    h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ hzQ hx
+      (tendsto_nhds_of_tendsto_nhdsWithin hw) hw'
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
