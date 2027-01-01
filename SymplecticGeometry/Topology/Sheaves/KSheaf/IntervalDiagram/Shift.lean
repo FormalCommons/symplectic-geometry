@@ -360,8 +360,8 @@ theorem intervalDiagramTotalShiftIso_hom_comp_whiskerRight_intervalDiagramTotalP
   exact ((_ ≫= (shiftFunctor (CochainComplex C ℤ) (-n)).map_id _).trans
     (Category.comp_id _)).trans (Category.id_comp _).symm
 
-/-- **Maps of flag totals between pushforwards commute with reindexing maps.** Let `D₁, D₁'` be
-interval diagrams on `X` and `D₂, D₂'` interval diagrams on `Y`, with maps
+/-- **Maps of flag totals between pushforwards commute with maps into shifted diagrams.** Let
+`D₁, D₁'` be interval diagrams on `X` and `D₂, D₂'` interval diagrams on `Y`, with maps
 `ρ₁ : D₁' ⟶ D₁[-n]` and `ρ₂ : D₂' ⟶ D₂[-n]` into the diagrams shifted by `-n` on each value,
 and let `φ'`, `φ` be maps from the pushforwards along `f : X ⟶ Z` of `D₁'`, `D₁` to those
 along `g : Y ⟶ Z` of `D₂'`, `D₂` that the pushed-forward `ρ₁`, `ρ₂` carry to each other. Then
@@ -371,13 +371,13 @@ flag totals of `ρ₂` and of `intervalDiagramTotalShiftIso`, is the same compos
 by the shift by `-n` of the map of flag totals of `φ` so read, in the chain degrees `N - •`. -/
 @[reassoc]
 theorem intervalDiagramTotalMap_pushforward_comp_map_intervalDiagramTotalShiftIso_hom
-    {Y Z : TopCat.{w}} (f : X ⟶ Z) (pf : IsProperMap f) (g : Y ⟶ Z) (pg : IsProperMap g)
+    {Y Z : TopCat.{w}} {f : X ⟶ Z} {pf : IsProperMap f} {g : Y ⟶ Z} {pg : IsProperMap g}
     {D₁ D₁' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)}
     {D₂ D₂' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)}
-    (ρ₁ : D₁' ⟶ D₁ ⋙ (Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n)))
-    (ρ₂ : D₂' ⟶ D₂ ⋙ (Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n)))
-    (φ : D₁ ⋙ pushforward f pf ⟶ D₂ ⋙ pushforward g pg)
-    (φ' : D₁' ⋙ pushforward f pf ⟶ D₂' ⋙ pushforward g pg)
+    {ρ₁ : D₁' ⟶ D₁ ⋙ (Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n))}
+    {ρ₂ : D₂' ⟶ D₂ ⋙ (Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n))}
+    {φ : D₁ ⋙ pushforward f pf ⟶ D₂ ⋙ pushforward g pg}
+    {φ' : D₁' ⋙ pushforward f pf ⟶ D₂' ⋙ pushforward g pg}
     (hφ : φ' ≫ Functor.whiskerRight ρ₂ (pushforward g pg) =
       Functor.whiskerRight ρ₁ (pushforward f pf) ≫
         Functor.whiskerRight φ

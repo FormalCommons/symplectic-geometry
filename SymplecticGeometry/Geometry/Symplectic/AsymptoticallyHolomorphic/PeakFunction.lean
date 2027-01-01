@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
+public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 import Mathlib.Analysis.Complex.OperatorNorm
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
@@ -36,7 +37,8 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
 
 ## Main definitions
 
-* `SymplecticGeometry.peakCutoff`: the cut-off `t ↦ smoothTransition (2 - t)`.
+* `SymplecticGeometry.peakCutoff`: the cut-off `t ↦ smoothTransition (2 - t)`, Tau Ceti's
+  `TauCeti.linearCutoff (.id ℝ ℝ) (-1) 2`.
 * `SymplecticGeometry.peakFunction`: the cut-off Gaussian.
 * `SymplecticGeometry.peakFunction_mul`: a complex coordinate times the cut-off Gaussian.
 * `SymplecticGeometry.gaussianConnectionForm`: the form `v ↦ -(⟪z, v⟫ + i ω₀(z, v)) / 2`, which
@@ -132,31 +134,35 @@ namespace SymplecticGeometry
 
 /-! ### The cut-off -/
 
-/-- The fixed smooth cut-off `χ t = smoothTransition (2 - t)` of the peak functions: it is `1` for
-`t ≤ 1`, `0` for `t ≥ 2`, and takes values in `[0, 1]`. -/
-noncomputable def peakCutoff (t : ℝ) : ℝ :=
-  Real.smoothTransition (2 - t)
+/-- The fixed smooth cut-off `χ t = smoothTransition (2 - t)` of the peak functions, Tau Ceti's
+cutoff `linearCutoff` on `ℝ` with slope `-1` and level `2`: it is `1` for `t ≤ 1`, `0` for
+`t ≥ 2`, and takes values in `[0, 1]`. -/
+noncomputable def peakCutoff : ℝ → ℝ :=
+  linearCutoff (.id ℝ ℝ) (-1) 2
 
-theorem peakCutoff_def (t : ℝ) : peakCutoff t = Real.smoothTransition (2 - t) :=
+theorem peakCutoff_def : peakCutoff = linearCutoff (.id ℝ ℝ) (-1) 2 :=
   (rfl)
 
+theorem peakCutoff_apply (t : ℝ) : peakCutoff t = Real.smoothTransition (2 - t) := by
+  rw [peakCutoff_def, linearCutoff_def, ContinuousLinearMap.id_apply, neg_one_mul, neg_sub]
+
 theorem contDiff_peakCutoff {n : ℕ∞} : ContDiff ℝ n peakCutoff :=
-  Real.smoothTransition.contDiff.comp (contDiff_const.sub contDiff_id)
+  peakCutoff_def ▸ (contDiff_linearCutoff _ _ _).of_le (by exact_mod_cast le_top)
 
 theorem peakCutoff_of_le_one {t : ℝ} (ht : t ≤ 1) : peakCutoff t = 1 :=
-  Real.smoothTransition.one_of_one_le (by linarith)
+  peakCutoff_def ▸ linearCutoff_eq_one (by simp; linarith)
 
 theorem peakCutoff_of_two_le {t : ℝ} (ht : 2 ≤ t) : peakCutoff t = 0 :=
-  Real.smoothTransition.zero_of_nonpos (by linarith)
+  peakCutoff_def ▸ linearCutoff_eq_zero (by simp; linarith)
 
 theorem peakCutoff_nonneg (t : ℝ) : 0 ≤ peakCutoff t :=
-  Real.smoothTransition.nonneg _
+  peakCutoff_def ▸ linearCutoff_nonneg _ _ _ _
 
 theorem peakCutoff_le_one (t : ℝ) : peakCutoff t ≤ 1 :=
-  Real.smoothTransition.le_one _
+  peakCutoff_def ▸ linearCutoff_le_one _ _ _ _
 
 theorem peakCutoff_ne_zero_iff {t : ℝ} : peakCutoff t ≠ 0 ↔ t < 2 := by
-  rw [peakCutoff_def, Ne, Real.smoothTransition.zero_iff_nonpos, not_le, sub_pos]
+  rw [peakCutoff_apply, Ne, Real.smoothTransition.zero_iff_nonpos, not_le, sub_pos]
 
 section Radial
 
