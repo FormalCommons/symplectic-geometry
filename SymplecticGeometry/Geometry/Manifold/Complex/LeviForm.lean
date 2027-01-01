@@ -55,8 +55,9 @@ support, and off it `r * p` vanishes near `x`.
 Adding a constant to `f`, on either side, or subtracting one, does not change its Levi form:
 `TauCeti.manifoldLeviForm_add_const`, `TauCeti.manifoldLeviForm_const_add` and
 `TauCeti.manifoldLeviForm_sub_const`, read in the preferred chart from the normed-space forms
-`TauCeti.leviForm_add_const` and `TauCeti.leviForm_const_add`. With Tau Ceti's
-`TauCeti.manifoldLeviForm_smul` this gives
+`TauCeti.leviForm_add_const` and `TauCeti.leviForm_const_add`. The Levi form of the zero function
+vanishes (`TauCeti.manifoldLeviForm_zero`), by Tau Ceti's `TauCeti.manifoldLeviForm_const`. With
+Tau Ceti's `TauCeti.manifoldLeviForm_smul` this gives
 `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.const_mul_add`: `A * f + c` is strictly
 plurisubharmonic wherever `f` is, for `A > 0`, and with Tau Ceti's
 `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.add` it gives
@@ -132,6 +133,11 @@ theorem manifoldLeviForm_const_add (c : ℝ) (f : M → ℝ) (x : M) :
     manifoldLeviForm E (fun y ↦ c + f y) x = manifoldLeviForm E f x := by
   rw [manifoldLeviForm_def, manifoldLeviForm_def]
   exact leviForm_const_add c (f ∘ (chartAt E x).symm) (chartAt E x x)
+
+/-- The Levi form of the zero function on a complex manifold vanishes. -/
+@[simp]
+theorem manifoldLeviForm_zero (x : M) : manifoldLeviForm E (0 : M → ℝ) x = 0 :=
+  manifoldLeviForm_const 0 x
 
 /-- Subtracting a constant from a function on a complex manifold does not change its Levi form.
 -/

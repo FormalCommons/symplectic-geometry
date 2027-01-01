@@ -76,12 +76,12 @@ the base cell is the simplex $\Delta^n$. This file proves:
 * as maps of pairs out of pairs with empty subspace
   (`SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`,
   `SymplecticGeometry.CircleMFSet.pairSectionBorelPairMap`, with the first projection
-  `SymplecticGeometry.CircleMFSet.cellFstPairMap` and the zero section
-  `SymplecticGeometry.CircleMFSet.cellZeroSectionPairMap` of $\mathrm{cell}(i) \times \mathbb C$),
+  `TopPair.ofSubsetEmptyFst` and the zero section `TopPair.ofSubsetEmptyZeroSection` of
+  $\mathrm{cell}(i) \times \mathbb C$),
   $K_\sigma$ lies over $k_\sigma$
   (`SymplecticGeometry.CircleMFSet.lineBundleModelPairMap_comp_lineBundleProj`) and is the zero
   section after $k_\sigma$ on $\mathrm{cell}(i) \times \{0\}$
-  (`SymplecticGeometry.CircleMFSet.cellZeroSectionPairMap_comp_lineBundleModelPairMap`), which is
+  (`SymplecticGeometry.CircleMFSet.ofSubsetEmptyZeroSection_comp_lineBundleModelPairMap`), which is
   the form that the naturality of the cap product along $K_\sigma$ takes.
 
 These are the properties of the model map of the proof of [Pardon2016, Lemma 8.7.10] on which the
@@ -95,10 +95,8 @@ cap product by the Thom cocycle rests.
   $(p, a) \mapsto (p, 0)$ to $(p, a) \mapsto (p, \mathrm{toCircle}(a))$.
 * `SymplecticGeometry.CircleMFSet.faceRotation`: the face rotation $\varphi_t \times r_t$.
 * `SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`,
-  `SymplecticGeometry.CircleMFSet.pairSectionBorelPairMap`,
-  `SymplecticGeometry.CircleMFSet.cellFstPairMap`,
-  `SymplecticGeometry.CircleMFSet.cellZeroSectionPairMap`: $K_\sigma$, $k_\sigma$, the first
-  projection and the zero section as maps of pairs with empty subspaces.
+  `SymplecticGeometry.CircleMFSet.pairSectionBorelPairMap`: $K_\sigma$ and $k_\sigma$ as maps of
+  pairs with empty subspaces.
 
 ## Main results
 
@@ -457,70 +455,25 @@ theorem pairSectionBorelPairMap_fst_apply (p : Y.base.cell i) :
     TopPair.Hom.fst (pairSectionBorelPairMap P e σ) p = (pairSectionBorelFamilyHom P e).app i σ p :=
   (TopPair.ofSubsetLift_fst_apply _ _ p).trans (TopCat.ofHom_apply _ _)
 
-variable (Y i) in
-/-- The first projection $\mathrm{cell}(i) \times \mathbb C \to \mathrm{cell}(i)$, as a map of
-pairs with empty subspaces. -/
-def cellFstPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) :=
-  TopPair.ofSubsetMap (TopCat.ofHom ContinuousMap.fst) (Set.mapsTo_empty _ _)
-
-/-- On ambient spaces, `cellFstPairMap` is the first projection. -/
-@[simp]
-theorem cellFstPairMap_fst_apply (x : Y.base.cell i × ℂ) :
-    TopPair.Hom.fst (cellFstPairMap Y i) x = x.1 :=
-  (TopPair.ofSubsetMap_fst_apply (B := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
-    (B' := (∅ : Set (TopCat.of (Y.base.cell i)))) _ _ x).trans (TopCat.ofHom_apply _ _)
-
-variable (Y i) in
-/-- On ambient spaces, `cellFstPairMap` is the first projection. -/
-theorem cellFstPairMap_fst :
-    TopPair.Hom.fst (cellFstPairMap Y i) =
-      TopCat.ofHom (ContinuousMap.fst : C(Y.base.cell i × ℂ, Y.base.cell i)) :=
-  TopPair.ofSubsetMap_fst _ _
-
-variable (Y i) in
-/-- The zero section $p \mapsto (p, 0)$ of $\mathrm{cell}(i) \times \mathbb C$, as a map of pairs
-with empty subspaces. -/
-def cellZeroSectionPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) :=
-  TopPair.ofSubsetMap (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
-    (ContinuousMap.const _ (0 : ℂ)))) (Set.mapsTo_empty _ _)
-
-variable (Y i) in
-/-- On ambient spaces, `cellZeroSectionPairMap` is $p \mapsto (p, 0)$. -/
-theorem cellZeroSectionPairMap_fst :
-    TopPair.Hom.fst (cellZeroSectionPairMap Y i) =
-      TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk (ContinuousMap.const _ (0 : ℂ))) :=
-  TopPair.ofSubsetMap_fst _ _
-
-/-- On ambient spaces, `cellZeroSectionPairMap` is $p \mapsto (p, 0)$, at a point. -/
-@[simp]
-theorem cellZeroSectionPairMap_fst_apply (p : Y.base.cell i) :
-    TopPair.Hom.fst (cellZeroSectionPairMap Y i) p = (p, 0) := by
-  rw [cellZeroSectionPairMap_fst]
-  exact (TopCat.ofHom_apply _ _).trans (ContinuousMap.prod_eval _ _ _)
-
 /-- **The model map lies over $k_\sigma$, as maps of pairs**: $K_\sigma$ followed by the projection
 of the Borel line bundle pair is the first projection followed by $k_\sigma$. -/
 theorem lineBundleModelPairMap_comp_lineBundleProj :
     lineBundleModelPairMap P e σ ≫ lineBundleProj.app P =
-      cellFstPairMap Y i ≫ pairSectionBorelPairMap P e σ := by
+      TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ ≫ pairSectionBorelPairMap P e σ := by
   refine TopPair.hom_ext_of_fst _ ?_
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, lineBundleModelPairMap_fst,
-    pairSectionBorelPairMap_fst, lineBundleProj_app_fst, cellFstPairMap_fst]
+    pairSectionBorelPairMap_fst, lineBundleProj_app_fst, TopPair.ofSubsetEmptyFst_fst]
   exact TopCat.hom_ext (thomPairProj_comp_lineBundleModelMap P e σ)
 
 /-- **The model map on the zero section, as maps of pairs**: the zero section
 $p \mapsto (p, 0)$ of $\mathrm{cell}(i) \times \mathbb C$ followed by $K_\sigma$ is $k_\sigma$
 followed by the zero section of the Borel line bundle pair. -/
-theorem cellZeroSectionPairMap_comp_lineBundleModelPairMap :
-    cellZeroSectionPairMap Y i ≫ lineBundleModelPairMap P e σ =
+theorem ofSubsetEmptyZeroSection_comp_lineBundleModelPairMap :
+    TopPair.ofSubsetEmptyZeroSection (Y.base.cell i) ℂ ≫ lineBundleModelPairMap P e σ =
       pairSectionBorelPairMap P e σ ≫ lineBundleZeroSection.app P := by
   refine TopPair.hom_ext_of_fst _ ?_
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, lineBundleModelPairMap_fst,
-    pairSectionBorelPairMap_fst, cellZeroSectionPairMap_fst]
+    pairSectionBorelPairMap_fst, TopPair.ofSubsetEmptyZeroSection_fst]
   exact TopCat.hom_ext (lineBundleModelMap_comp_prodMk_zero P e σ)
 
 end CircleMFSet
