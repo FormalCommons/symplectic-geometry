@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -168,14 +168,9 @@ theorem mfderiv_apply_one_zero (h : IsLiouvilleCollar σ Y i α Φ φ) (p : D) :
     exact mdifferentiableAt_subtypeVal.comp _ (Φ.mdifferentiable (by simp) _)
   have hs : {s | (s, q) ∈ D} ∈ nhds t :=
     (D.isOpen.preimage (continuous_id.prodMk continuous_const)).mem_nhds hp
-  have hγ := ((h.isMIntegralCurveOn q).isMIntegralCurveAt hs).hasMFDerivAt
-  rw [hΦφ]
-  refine (Manifold.mfderiv_comp_subtype_val_apply (U := D) (f := φ) (1, 0)).trans ?_
-  refine (hφ.mfderiv_apply_inl_eq_of_eventuallyEq .rfl (1 : ℝ)).trans ?_
-  rw [hγ.mfderiv, h.coe_apply]
-  -- `smulRight 1 v 1 = 1 • v` by definition; `smulRight_apply` cannot rewrite here, as the
-  -- tangent space at `φ (t, q)` is only definitionally the model space `E`.
-  exact one_smul ℝ _
+  rw [hΦφ, h.coe_apply]
+  exact (Manifold.mfderiv_comp_subtype_val_apply (U := D) (f := φ) (1, 0)).trans
+    (((h.isMIntegralCurveOn q).isMIntegralCurveAt hs).mfderiv_apply_one_zero hφ)
 
 end IsLiouvilleCollar
 
