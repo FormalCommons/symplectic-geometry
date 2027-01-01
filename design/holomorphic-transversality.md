@@ -310,15 +310,6 @@ Runge approximation on a Stein manifold, from the weighted $L^2$ theory.
   `MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f` is within `ε` of `H` on
   `{x | φ x ≤ c}`.
 
-Cauchy's estimate on a compact set is not in this file: for a function
-holomorphic and bounded by `ε` on an open neighbourhood, the bound by
-`C * ε` on its derivative, `C` depending on the two sets, is
-`IsCompact.exists_norm_fderiv_le_mul` in `Analysis/Complex/CauchyEstimate.lean`,
-and read in charts, `IsCompact.exists_norm_fderiv_comp_extChartAt_symm_le` and
-`IsCompact.exists_finset_norm_fderiv_comp_extChartAt_symm_le` in
-`Geometry/Manifold/Complex/CauchyEstimate.lean`. `Global.lean` derives the
-bound on `levelCovectorNorm` from them.
-
 The first is Hörmander's argument ([Hormander1990], the proof of
 Theorem 4.3.2, adapted to the manifold): cut `H` off near
 `{φ ≤ c + κ}`, and apply `exists_mdifferentiableOn_lintegral_sub_le` on
@@ -333,6 +324,16 @@ to `0`, and the one-ball mean value bound turns it into a uniform one on
 charts. *Stein Lefschetz fibrations*' `Stein/OfSteinFunction.lean`, which
 also needs global holomorphic functions from the $L^2$ theory, can use
 this file. It cites [Hormander1990], §4.3 and §5.2.
+
+Cauchy's estimate on a compact set is not in this file: for a function
+holomorphic and bounded by `ε` on an open neighbourhood, the bound by
+`C * ε` on its derivative, `C` depending on the two sets, is
+`IsCompact.exists_norm_fderiv_le_mul` in `Analysis/Complex/CauchyEstimate.lean`,
+and read in charts, `IsCompact.exists_norm_fderiv_comp_extChartAt_symm_le` and
+`IsCompact.exists_finset_norm_fderiv_comp_extChartAt_symm_le` in
+`Geometry/Manifold/Complex/CauchyEstimate.lean`, the second on finitely
+many compact pieces of the set, each in the source of its chart.
+`Global.lean` derives the bound on `levelCovectorNorm` from them.
 
 ### `Geometry/Manifold/Complex/Transversality/PeakFunction.lean`
 
