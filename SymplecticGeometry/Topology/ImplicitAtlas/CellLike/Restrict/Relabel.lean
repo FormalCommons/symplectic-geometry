@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
-import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
