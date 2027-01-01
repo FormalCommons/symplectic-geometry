@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.LevelPoint
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.TreePoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 import TauCeti.MeasureTheory.Measure.BubblingSet
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -45,6 +45,18 @@ bubbling point (`ChainLimit.fract_notMem_Z_of_mem_P`, in `ChainLimit.lean`). The
 with the constant sphere at `B.cylinderMap i wQ`, so the limit above is the value of the sphere of
 the image level, at every point.
 
+The last section separates these points, off the places of the children of their levels, from
+the other points of `y ν` that the limit reads. On one tree `Q` they are told apart by
+`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`, since
+they all tend to `wQ`, which is how `ChainLimit.eventually_treePoint_ne_treePoint` separates the
+points of one tree at a bubbling point. Otherwise they are told apart by their limits: the
+points of `h.Z i ∪ h.P i` differ in `ℝ × ℝ/ℤ` (`ChainLimit.injOn_Z_union_P`), so the points over
+distinct points of attachment `z ≠ z'` in `h.P i`, the points of the level off its points of
+attachment, and the points `ChainLimit.treePoint` of the trees at the bubbling points of the
+level, which tend to points of `h.Z i`, stay apart. On distinct levels of `B`,
+`ChainLimit.eventually_levelPoint_ne_of_tendsto` applies when the shifts of the levels of each
+cylinder drift apart.
+
 ## Main results
 
 * `ChainLimit.tendstoLocallyUniformly_u_levelPoint_center_add_smul`: after `e`, the maps of the
@@ -56,6 +68,16 @@ the image level, at every point.
   `ChainLimit.tendsto_u_levelPoint_center_add_smul_sphere`: over `z ∈ h.P i`, when the points of
   `Q` tend to `z` and its constant levels are mapped with the constant value `B.cylinderMap i wQ`,
   the same maps converge to the sphere of the image of `x`.
+* `ChainLimit.eventually_levelPoint_center_add_smul_ne`: on one tree, the points of distinct
+  pairs `(x, w')` of constant levels and limits off the places of their children are eventually
+  distinct.
+* `ChainLimit.eventually_levelPoint_center_add_smul_ne_of_ne`,
+  `ChainLimit.eventually_levelPoint_center_add_smul_ne_of_level_ne`: so are the points of trees
+  over distinct points of `h.P i`, and those of trees on distinct levels.
+* `ChainLimit.eventually_levelPoint_center_add_smul_ne_levelPoint`,
+  `ChainLimit.eventually_levelPoint_center_add_smul_ne_treePoint`, and their versions
+  `_of_level_ne`: the points over a point of `h.P i` are eventually not the points of the levels
+  off their points of attachment, nor those of the trees at the bubbling points.
 
 ## References
 
@@ -168,6 +190,135 @@ theorem tendsto_u_levelPoint_center_add_smul_sphere (he : IsInducing e) {i : Fin
   exact h.tendsto_u_levelPoint_center_add_smul he hQ x.property (h.fract_notMem_Z_of_mem_P hz) hw
 
 end Ghost
+
+
+/-! ### The points of ghost levels over points of attachment are eventually distinct -/
+
+section Distinct
+
+variable {w₂ : ℝ × ℝ} {s' : Type*} {Q' : BubbleLevelTree w₂} {zQ' : s' → ℕ → ℝ × ℝ}
+  {wQ' : ℝ × ℝ} {eQ' : s' ↪ Q'.ι} {cQ' : Q'.ι → ℕ → ℝ × ℝ} {εQ' : Q'.ι → ℕ → ℝ}
+  {w v : ℕ → ℝ × ℝ} {w' v' : ℝ × ℝ}
+
+/-- **Points of constant levels of one tree are eventually distinct.** Let `Q` be a tree of
+rescaled differences along `id`, with centres `cQ` and scales `εQ`, let `x` and `x'` be constant
+levels of `Q`, and let `w ν → w'` and `v ν → v'`, where `w'` is the place of no child of `x` and
+`v'` the place of no child of `x'`. If the pairs `(x, w')` and `(x', v')` differ, then on every
+level `i` of `B` the points `h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and
+`h.levelPoint i (cQ x' ν + εQ x' ν • v ν) ν` are eventually distinct. -/
+theorem eventually_levelPoint_center_add_smul_ne (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (i : Fin (B.k + 1)) {x x' : Q.ι} (hx : x ∉ range eQ) (hx' : x' ∉ range eQ)
+    (hw : Tendsto w atTop (𝓝 w')) (hv : Tendsto v atTop (𝓝 v'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') (hv' : ∀ b, Q.parent b = some x' → Q.w b ≠ v')
+    (hne : (x, w') ≠ (x', v')) :
+    ∀ᶠ ν in atTop,
+      h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i (cQ x' ν + εQ x' ν • v ν) ν :=
+  h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (hQ.tendsto_center_add_smul hx hw)
+    (hQ.tendsto_center_add_smul hx' hv)
+    (hQ.eventually_center_add_smul_ne hx hx' hw hv (fun b hb _ e ↦ hw' b hb e.symm)
+      (fun b hb _ e ↦ hv' b hb e.symm) (not_and_or.1 fun h ↦ hne (Prod.ext h.1 h.2)))
+
+/-- **Points of ghost levels over distinct points of attachment of one level are eventually
+distinct.** Let `z ≠ z'` be points of `h.P i`, and let `Q` and `Q'` be trees of rescaled
+differences along `id` of points that tend to `z` and to `z'`. For constant levels `x` of `Q` and
+`x'` of `Q'` and convergent points `w ν` and `v ν`, the points
+`h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and `h.levelPoint i (cQ' x' ν + εQ' x' ν • v ν) ν` are
+eventually distinct: they tend to `z` and `z'`, which differ in `ℝ × ℝ/ℤ`
+(`ChainLimit.injOn_Z_union_P`). -/
+theorem eventually_levelPoint_center_add_smul_ne_of_ne {i : Fin (B.k + 1)} {z z' : ℝ × ℝ}
+    (hz : z ∈ h.P i) (hz' : z' ∈ h.P i) (hzz' : z ≠ z') (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hzQ : ∀ a, Tendsto (zQ a) atTop (𝓝 z)) (hQ' : Q'.IsRescalingTree zQ' wQ' id eQ' cQ' εQ')
+    (hzQ' : ∀ a, Tendsto (zQ' a) atTop (𝓝 z')) {x : Q.ι} (hx : x ∉ range eQ) {x' : Q'.ι}
+    (hx' : x' ∉ range eQ') (hw : Tendsto w atTop (𝓝 w')) (hv : Tendsto v atTop (𝓝 v')) :
+    ∀ᶠ ν in atTop,
+      h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i (cQ' x' ν + εQ' x' ν • v ν) ν := by
+  obtain rfl := hQ.eq_of_tendsto hzQ
+  obtain rfl := hQ'.eq_of_tendsto hzQ'
+  exact h.eventually_levelPoint_ne_levelPoint_of_tendsto (hQ.tendsto_center_add_smul hx hw)
+    (hQ'.tendsto_center_add_smul hx' hv) fun e ↦ hzz' (h.injOn_Z_union_P i
+      (Finset.mem_union_right _ hz) (Finset.mem_union_right _ hz') e)
+
+/-- **Points of constant levels on distinct levels of `B` are eventually distinct.** Let the
+shifts of the levels of each cylinder drift apart. For distinct levels `i ≠ i'` of `B`, trees of
+rescaled differences `Q` and `Q'` along `id`, constant levels `x` of `Q` and `x'` of `Q'` and
+convergent points `w ν` and `v ν`, the points `h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and
+`h.levelPoint i' (cQ' x' ν + εQ' x' ν • v ν) ν` are eventually distinct. -/
+theorem eventually_levelPoint_center_add_smul_ne_of_level_ne
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i i' : Fin (B.k + 1)} (hii' : i ≠ i') (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hQ' : Q'.IsRescalingTree zQ' wQ' id eQ' cQ' εQ') {x : Q.ι} (hx : x ∉ range eQ) {x' : Q'.ι}
+    (hx' : x' ∉ range eQ') (hw : Tendsto w atTop (𝓝 w')) (hv : Tendsto v atTop (𝓝 v')) :
+    ∀ᶠ ν in atTop,
+      h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i' (cQ' x' ν + εQ' x' ν • v ν) ν :=
+  h.eventually_levelPoint_ne_of_tendsto hc hii' (hQ.tendsto_center_add_smul hx hw)
+    (hQ'.tendsto_center_add_smul hx' hv)
+
+/-- **Points of a ghost level are eventually not those of its level off the points of
+attachment.** Let `z ∈ h.P i` and let `Q` be a tree of rescaled differences along `id` of points
+that tend to `z`. If the image of `p` in `ℝ × ℝ/ℤ` is not a point of attachment of the level `i`
+of `B`, then for a constant level `x` of `Q` and convergent points `w ν`, the points
+`h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and `h.levelPoint i p ν` are eventually distinct: the
+first tend to `z`, whose image in `ℝ × ℝ/ℤ` is a point of attachment. -/
+theorem eventually_levelPoint_center_add_smul_ne_levelPoint {i : Fin (B.k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ h.P i) (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hzQ : ∀ a, Tendsto (zQ a) atTop (𝓝 z)) {x : Q.ι} (hx : x ∉ range eQ)
+    (hw : Tendsto w atTop (𝓝 w')) {p : ℝ × ℝ} (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) :
+    ∀ᶠ ν in atTop, h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i p ν := by
+  obtain rfl := hQ.eq_of_tendsto hzQ
+  refine h.eventually_levelPoint_ne_levelPoint_of_tendsto (hQ.tendsto_center_add_smul hx hw)
+    tendsto_const_nhds fun e ↦ hp ?_
+  rw [← e, h.Z_eq i]
+  exact Finset.mem_image_of_mem _ (Finset.mem_union_right _ hz)
+
+/-- **Points of constant levels are eventually not those of another level of `B`.** Let the
+shifts of the levels of each cylinder drift apart. For distinct levels `i ≠ i'` of `B`, a tree of
+rescaled differences `Q` along `id`, a constant level `x` of `Q`, convergent points `w ν` and a
+point `p`, the points `h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and `h.levelPoint i' p ν` are
+eventually distinct. -/
+theorem eventually_levelPoint_center_add_smul_ne_levelPoint_of_level_ne
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i i' : Fin (B.k + 1)} (hii' : i ≠ i') (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι}
+    (hx : x ∉ range eQ) (hw : Tendsto w atTop (𝓝 w')) (p : ℝ × ℝ) :
+    ∀ᶠ ν in atTop, h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i' p ν :=
+  h.eventually_levelPoint_ne_of_tendsto hc hii' (hQ.tendsto_center_add_smul hx hw)
+    tendsto_const_nhds
+
+/-- **Points of a ghost level are eventually not those of the trees at the bubbling points of
+its level.** Let `z ∈ h.P i` and let `Q` be a tree of rescaled differences along `id` of points
+that tend to `z`. For a constant level `x` of `Q`, convergent points `w ν`, a bubbling point `z'`
+of the level `i`, a level `j` of the tree `h.T i z'` and a point `u`, the points
+`h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and `h.treePoint i z' j u ν` are eventually distinct:
+they tend to `z` and `z'`, which differ in `ℝ × ℝ/ℤ` since `h.Z i` and `h.P i` are disjoint. -/
+theorem eventually_levelPoint_center_add_smul_ne_treePoint {i : Fin (B.k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ h.P i) (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hzQ : ∀ a, Tendsto (zQ a) atTop (𝓝 z)) {x : Q.ι} (hx : x ∉ range eQ)
+    (hw : Tendsto w atTop (𝓝 w')) (z' : h.Z i) (j : (h.T i z').ι) (u : ℝ × ℝ) :
+    ∀ᶠ ν in atTop, h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.treePoint i z' j u ν := by
+  obtain rfl := hQ.eq_of_tendsto hzQ
+  simp only [treePoint_def]
+  refine h.eventually_levelPoint_ne_levelPoint_of_tendsto (hQ.tendsto_center_add_smul hx hw)
+    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j u) fun e ↦ ?_
+  have hzz' := h.injOn_Z_union_P i (Finset.mem_union_right _ hz)
+    (Finset.mem_union_left _ z'.property) e
+  exact Finset.disjoint_left.1 (h.disjoint_Z_P i) (hzz' ▸ z'.property) hz
+
+/-- **Points of constant levels are eventually not those of the trees of another level of `B`.**
+Let the shifts of the levels of each cylinder drift apart. For distinct levels `i ≠ i'` of `B`, a
+tree of rescaled differences `Q` along `id`, a constant level `x` of `Q`, convergent points
+`w ν`, a bubbling point `z'` of the level `i'`, a level `j` of the tree `h.T i' z'` and a point
+`u`, the points `h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` and `h.treePoint i' z' j u ν` are
+eventually distinct. -/
+theorem eventually_levelPoint_center_add_smul_ne_treePoint_of_level_ne
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i i' : Fin (B.k + 1)} (hii' : i ≠ i') (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι}
+    (hx : x ∉ range eQ) (hw : Tendsto w atTop (𝓝 w')) (z' : h.Z i') (j : (h.T i' z').ι)
+    (u : ℝ × ℝ) :
+    ∀ᶠ ν in atTop, h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.treePoint i' z' j u ν := by
+  simp only [treePoint_def]
+  exact h.eventually_levelPoint_ne_of_tendsto hc hii' (hQ.tendsto_center_add_smul hx hw)
+    ((h.T i' z').tendsto_levelRescale_of_isConvergentRoot j u)
+
+end Distinct
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
