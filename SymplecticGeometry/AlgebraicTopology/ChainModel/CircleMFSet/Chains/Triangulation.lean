@@ -170,29 +170,21 @@ that of `Y` at `s`, at the point below. -/
 theorem cylinderLift_faceAt {i : Y.base.ι} (x : Y.EquivariantCellMap X i) (s : (τ.cell i).Idx) :
     (x.faceAt s).cylinderLift τ hτ =
       (x.cylinderLift τ hτ).faceAt (interval s : (τ.cell i).CylinderIdx) := by
-  refine EquivariantCellMap.ext fun p => ?_
-  rw [cylinderLift_map_apply, faceAt_map_apply, faceAt_map_apply, cylinderLift_map_apply]
-  -- The first coordinates of the two points of the face of `Y.base.cell i` at `s`.
-  have hfst : ∀ q : (Y.base.cell (Y.base.faceIdx i s)),
-      q = p.1.1 → (inv (Y.base.faceIso i s) q).val =
-        (inv ((triangulationCylinder τ hτ).base.faceIso (cyl i)
-          (interval s : (τ.cell i).CylinderIdx)) p.1).val.1 := by
-    rintro q rfl
-    exact ((fst_inv_triangulationCylinder_faceIso_cyl_interval_apply _ i s p.1).trans
+  refine EquivariantCellMap.ext fun ⟨q, a⟩ => ?_
+  -- The point of the face of `Y.base.cell i` at `s` below `q`.
+  have hz : inv (Y.base.faceIso i s) (inv (τ.cellIso (Y.base.faceIdx i s)) q.1) =
+      τ.cylinderFaceIntervalFst i s
+        (inv ((triangulationCylinder τ hτ).base.faceIso (cyl i) (interval s)) q) := by
+    refine Subtype.ext (Eq.trans ?_ (cylinderFaceIntervalFst_coe _ i s _).symm)
+    simp only [PLTriangulation.inv_isoToPLCell_apply]
+    exact ((fst_inv_triangulationCylinder_faceIso_cyl_interval_apply _ i s q).trans
       (τ.inv_faceIso_apply_coe i s _)).symm
-  refine congrArg x.map (Prod.ext ?_ ?_)
-  · simp only [toMFSet_faceIso, PLTriangulation.inv_isoToPLCell_apply]
-    rw [inv_circleShearFaceIso_apply_fst, inv_circleShearFaceIso_apply_fst]
-    exact hfst _ rfl
-  · simp only [toMFSet_faceIso, PLTriangulation.inv_isoToPLCell_apply]
-    rw [inv_circleShearFaceIso_apply_snd,
-      inv_circleShearFaceIso_apply_snd (B := (triangulationCylinder τ hτ).base)]
-    -- The face shift of the cylinder at `s × Δ¹` is that of `Y` at `s`, at the point below.
-    refine congrArg₂ _ rfl (congrArg (Y.faceShift i s) (Subtype.ext ?_))
-    refine Eq.trans ?_ (τ.cylinderFaceIntervalFst_coe i s _).symm
-    dsimp only
-    rw [inv_circleShearFaceIso_apply_fst, inv_circleShearFaceIso_apply_fst]
-    exact hfst _ rfl
+  rw [cylinderLift_map_apply, faceAt_map_apply_mk, faceAt_map_apply_mk, cylinderLift_map_apply,
+    triangulationCylinder_faceShift, triangulationCylinderFaceShift_cyl_interval_apply]
+  -- Reduce the projections `(q, a).1` and `(q, a).2` left by `cylinderLift_map_apply`.
+  dsimp only
+  rw [hz, cylinderFaceIntervalFst_coe]
+  simp only [PLTriangulation.inv_isoToPLCell_apply]
 
 /-- An **equivariant map over the copy of an index `k` of `simplicialPL`** in the cylinder
 `CircleMFSet.triangulationCylinder τ hτ`, read as an equivariant map over `k` of
@@ -228,25 +220,12 @@ theorem ofTriangulationCylinderOne_faceAt {k : (simplicialPL Y.hasPrincipalOrbit
     (V : ((simplicialPL Y.hasPrincipalOrbitBundle).base.cell k).Idx) :
     (x.ofTriangulationCylinderOne τ hτ).faceAt V =
       (x.faceAt V).ofTriangulationCylinderOne τ hτ := by
-  refine EquivariantCellMap.ext fun p => ?_
-  rw [faceAt_map_apply, ofTriangulationCylinderOne_map, ofTriangulationCylinderOne_map,
-    faceAt_map_apply]
-  refine congrArg x.map (Prod.ext ?_ ?_)
-  · rw [toMFSet_faceIso, toMFSet_faceIso, inv_circleShearFaceIso_apply_fst,
-      inv_circleShearFaceIso_apply_fst]
-    -- The face identification of the cylinder at `one k` is that of `simplicialPL` at `k`, by
-    -- definition (`MFSet.triangulationCylinder_faceIso_one`).
-    rfl
-  · rw [toMFSet_faceIso, toMFSet_faceIso, inv_circleShearFaceIso_apply_snd,
-      inv_circleShearFaceIso_apply_snd (B := (triangulationCylinder τ hτ).base)]
-    -- The face shift of the cylinder at `one k` is that of `simplicialPL` at `k`, by definition
-    -- (`CircleMFSet.triangulationCylinderFaceShift_one`).
-    refine congrArg₂ _ rfl
-      (congrArg ((simplicialPL Y.hasPrincipalOrbitBundle).faceShift k V) (Subtype.ext ?_))
-    dsimp only
-    rw [inv_circleShearFaceIso_apply_fst, inv_circleShearFaceIso_apply_fst]
-    -- As above, for the face identification.
-    rfl
+  refine EquivariantCellMap.ext fun ⟨q, a⟩ => ?_
+  rw [faceAt_map_apply_mk, ofTriangulationCylinderOne_map, ofTriangulationCylinderOne_map,
+    faceAt_map_apply_mk, triangulationCylinder_faceShift, triangulationCylinderFaceShift_one]
+  -- The face identification of the cylinder at `one k` is that of `simplicialPL` at `k`, by
+  -- definition (`MFSet.triangulationCylinder_faceIso_one`).
+  rfl
 
 end EquivariantCellMap
 
@@ -319,19 +298,15 @@ theorem equivariantFamilyHomAlong_app_map_apply (i : Y.base.ι)
             (triangulationCylinderFaceShift τ hτ (cyl i) (atOne σ)
               (inv (cylinderFaceAtOneIso σ) (inv ((simplicialPLAssignment τ hτ).iso i σ) p.1)))) :
           (Y.circleCell i).total) := by
+  obtain ⟨q, a⟩ := p
+  -- The point of the face `σ × {1}` below `q`.
+  have hz : inv ((triangulationCylinder τ hτ).base.faceIso (cyl i)
+      (atOne σ : (τ.cell i).CylinderIdx)) q =
+      inv (cylinderFaceAtOneIso σ) (inv ((simplicialPLAssignment τ hτ).iso i σ) q) :=
+    Subtype.ext (inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe _ i σ q)
   rw [equivariantFamilyHomAlong_app, EquivariantCellMap.ofTriangulationCylinderOne_map,
-    EquivariantCellMap.faceAt_map_apply, EquivariantCellMap.cylinderLift_map_apply]
-  -- The point of the face `σ × {1}` below `p`.
-  have hz : (inv ((triangulationCylinder τ hτ).base.faceIso (cyl i)
-      (atOne σ : (τ.cell i).CylinderIdx)) p.1).val =
-      (inv (cylinderFaceAtOneIso σ) (inv ((simplicialPLAssignment τ hτ).iso i σ) p.1)).val :=
-    inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe _ i σ p.1
-  refine congrArg x.map (Prod.ext ?_ ?_)
-  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_fst, hz]
-  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_snd]
-    refine congrArg₂ _ rfl (congrArg (triangulationCylinderFaceShift τ hτ (cyl i) (atOne σ))
-      (Subtype.ext ?_))
-    exact (inv_circleShearFaceIso_apply_fst _ _ _).trans hz
+    EquivariantCellMap.faceAt_map_apply_mk, EquivariantCellMap.cylinderLift_map_apply, hz,
+    triangulationCylinder_faceShift]
 
 /-- The map along `CircleMFSet.simplicialPLAssignment τ hτ` of the families of equivariant maps
 takes, at a simplex `σ` of `τ.cell i`, at the point `(y, u)` with `y` the image of a point `z` of
@@ -371,23 +346,20 @@ theorem cast_cylinderLift_faceAt_atZero_top (i : Y.base.ι) (x : Y.EquivariantCe
       ((x.cylinderLift τ hτ).faceAt (atZero ⊤ : (τ.cell i).CylinderIdx)) =
       x.pushforward (triangulationCylinderι₀ τ hτ) := by
   refine (cast_eq_iff ((MFSet.triangulationCylinder_faceIdx_cyl_atZero _ i ⊤).trans
-    (congrArg TriangulationCylinderIdx.zero (Y.base.faceIdx_top i))) _ _).mpr fun p => ?_
+    (congrArg TriangulationCylinderIdx.zero (Y.base.faceIdx_top i))) _ _).mpr fun ⟨q, a⟩ => ?_
   refine Eq.trans ?_ (pushforward_map_apply _ x _).symm
-  rw [faceAt_map_apply, cylinderLift_map_apply, CircleCell.Hom.inv_totalIso,
+  rw [faceAt_map_apply_mk, cylinderLift_map_apply, CircleCell.Hom.inv_totalIso,
     totalIso_inv_cellHom_triangulationCylinderι₀_apply, triangulationCylinderι₀_spaceMap,
-    ContinuousMap.coe_id, Prod.map_id, id_eq]
-  refine congrArg x.map (Prod.ext ?_ ?_)
-  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_fst]
-    refine (congrArg (fun z => inv (τ.cellIso i) z.1)
-      (MFSet.inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe _ i ⊤ p.1)).trans ?_
-    dsimp only
-    rw [PLCell.fst_cylinderAtZero, τ.inv_faceIso_apply_coe, inv_faceIso_top_apply_coe]
-    simp only [PLCell.PLTriangulation.isoToPLCell_apply,
-      PLCell.PLTriangulation.inv_isoToPLCell_apply]
-  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_snd (B := (triangulationCylinder τ hτ).base)]
-    exact (congrArg (HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2)
-      ((triangulationCylinderFaceShift_cyl_atZero_apply τ hτ i ⊤ _).trans
-        (Y.faceShift_top i _))).trans (sub_zero (G := AddCircle (1 : ℝ)) _)
+    ContinuousMap.coe_id, Prod.map_id, id_eq, triangulationCylinder_faceShift,
+    triangulationCylinderFaceShift_cyl_atZero_apply, Y.faceShift_top,
+    sub_zero (G := AddCircle (1 : ℝ))]
+  refine congrArg (fun z => x.map (z, a)) ?_
+  refine (congrArg (fun z => inv (τ.cellIso i) z.1)
+    (MFSet.inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe _ i ⊤ q)).trans ?_
+  dsimp only
+  rw [PLCell.fst_cylinderAtZero, τ.inv_faceIso_apply_coe, inv_faceIso_top_apply_coe]
+  simp only [PLCell.PLTriangulation.isoToPLCell_apply,
+    PLCell.PLTriangulation.inv_isoToPLCell_apply]
 
 /-- The image under the inclusion `triangulationCylinderι₁ τ hτ` of the end `1` of an equivariant
 map over the copy of `k`, read as one of `simplicialPL`, is the map itself: that inclusion is the
