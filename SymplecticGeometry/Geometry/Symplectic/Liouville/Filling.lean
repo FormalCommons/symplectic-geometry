@@ -20,6 +20,9 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.ContactType
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.Boundary.OutwardField
+import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # Strong fillings, their boundary contact form and their Liouville collar
@@ -65,6 +68,8 @@ the proof of Tau Ceti's `TauCeti.mpullback_flowOf_comp_mextDeriv_apply`.
 
 * `SymplecticGeometry.IsStrongFilling.mono`: the open set may be shrunk to any smaller open
   neighbourhood of the boundary.
+* `SymplecticGeometry.IsStrongFilling.pullback`: along a diffeomorphism `Φ : W' → W` of manifolds
+  with boundary, a strong filling `(σ, U, Y)` pulls back to `(Φ^* σ, Φ⁻¹ U, Φ^* Y)`.
 * `SymplecticGeometry.IsStrongFilling.of_contMDiffOn`: a field that is smooth only on `U` agrees,
   near the boundary, with the field of a strong filling.
 * `SymplecticGeometry.IsStrongFilling.isContactType`: the boundary inclusion is of contact type,
@@ -76,6 +81,15 @@ the proof of Tau Ceti's `TauCeti.mpullback_flowOf_comp_mextDeriv_apply`.
 * `SymplecticGeometry.IsStrongFilling.exists_liouvilleCollar`: the Liouville collar of a strong
   filling, `Φ^*λ = e^s α` and `Φ^*σ = -d(e^s α)` along the integral curves of `Y` that end on the
   boundary.
+
+## Implementation notes
+
+For the pull-back along `Φ`, the field `Φ^* Y` is outward by
+`TauCeti.IsOutwardPointingField.mpullback`, and `Φ⁻¹ U` contains the boundary by
+`Diffeomorph.preimage_boundary`. The form stays symplectic by
+`IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville on `Φ⁻¹ U` by the
+pointwise naturality of the Lie derivative, `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`, as
+in the proof of `SymplecticGeometry.IsWeinsteinStructure.pullback` for manifolds without boundary.
 
 ## References
 
@@ -134,6 +148,28 @@ theorem of_isEmpty [IsEmpty W] : IsStrongFilling σ U Y := by
 theorem mono (h : IsStrongFilling σ U Y) {V : Set W} (hV : IsOpen V)
     (hbV : (𝓡∂ (n + 1)).boundary W ⊆ V) (hVU : V ⊆ U) : IsStrongFilling σ V Y :=
   ⟨h.isSymplectic, hV, hbV, h.isOutwardPointingField, fun x hx ↦ h.mlieDerivForm_eq x (hVU hx)⟩
+
+/-- **Pulling back a strong filling.** Along a diffeomorphism `Φ : W' → W` of manifolds with
+boundary, a strong filling `(σ, U, Y)` of `W` pulls back to the strong filling
+`(Φ^* σ, Φ⁻¹ U, Φ^* Y)` of `W'`, where `Φ^* Y` is the field `x ↦ (dΦ_x)⁻¹ (Y (Φ x))`. -/
+theorem pullback (h : IsStrongFilling σ U Y) {W' : Type*} [TopologicalSpace W']
+    [ChartedSpace (EuclideanHalfSpace (n + 1)) W'] [IsManifold (𝓡∂ (n + 1)) ∞ W']
+    (Φ : W' ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W) :
+    IsStrongFilling (SmoothForm.mpullback Φ Φ.contMDiff σ) (Φ ⁻¹' U)
+      (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y) := by
+  have hX := h.isOutwardPointingField.mpullback Φ.isLocalDiffeomorph
+  refine ⟨(Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective).2 h.isSymplectic,
+    h.isOpen.preimage Φ.continuous, ?_, hX, fun x hx ↦ ?_⟩
+  · rw [← Φ.preimage_boundary (by simp)]
+    exact preimage_mono h.boundary_subset
+  -- Pointwise, `L_{Φ^* Y} Φ^* σ = Φ^* σ` at `x` is `L_Y σ = σ` at `Φ x`.
+  have hσ := ((Φ.isLocalDiffeomorph x).mlieDerivForm_apply_eq_iff
+    (by simp) ((σ.contMDiff _).of_le (by simp))
+    ((SmoothForm.mpullback Φ Φ.contMDiff σ).mdifferentiableAt x)
+    (.of_forall fun _ ↦ by rw [SmoothForm.coe_mpullback]) ((hX.contMDiff x).of_le (by simp))
+    ((h.isOutwardPointingField.contMDiff (Φ x)).of_le (by simp))
+    (.of_forall (Φ.mfderiv_apply_mpullback (by simp) Y))).1 (h.mlieDerivForm_eq _ hx)
+  simpa only [SmoothForm.coe_mpullback] using hσ
 
 /-- The Liouville field `Y` of a strong filling, as a smooth section of the tangent bundle of
 `W`. -/
