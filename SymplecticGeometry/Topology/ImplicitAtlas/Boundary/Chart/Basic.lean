@@ -203,6 +203,13 @@ theorem footprintOpens_eq_bot_of_neg {I : Finset A}
   ext x
   simp [𝒜.footprint_eq_empty_of_regLocus_eq_empty (𝒜.regLocus_eq_empty_of_neg hI)]
 
+/-- The intersection of the regular footprint `V_I` with any open `U` of `X` is empty, as a
+space, when the expected dimension `d + dim E_I` is negative, since then `V_I` is
+(`footprintOpens_eq_bot_of_neg`). -/
+theorem isEmpty_footprintOpens_inf_of_neg {I : Finset A} (U : Opens X)
+    (hI : d + Module.finrank ℝ ((α : I) → E α) < 0) : IsEmpty ↥(𝒜.footprintOpens I ⊓ U) :=
+  ⟨fun x ↦ by simpa [𝒜.footprintOpens_eq_bot_of_neg hI] using x.property.1⟩
+
 /-- **Product charts on the model of `X_I^reg`.** For `I ⊆ J` and a point `x` of `Z_IJ` whose
 footprint `ψ_IJ(x)` lies in `X_I^reg`, the atlas has a local product chart of `X_J` at `x` with
 values in `HalfSpaceOrSelf (regLocusDim I) × E_(J ∖ I)`: its second factor is `s_(J ∖ I)`, and a
