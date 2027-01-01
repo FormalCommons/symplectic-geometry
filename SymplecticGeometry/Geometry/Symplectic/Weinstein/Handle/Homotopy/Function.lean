@@ -791,7 +791,7 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet_sublevel [T2Space M]
       lt_apply := fun t x hx ↦ ?_
       apply_of_mem_criticalPoints := fun t x hx hfx ↦ ?_
       exists_isCompact_eqOn_compl := ⟨f ⁻¹' Icc a b ∪ K,
-        (hW.isProperMap.isCompact_preimage isCompact_Icc).union hK, fun t x hx ↦ ?_⟩
+        (hW.isCompact_preimage_Icc _ _).union hK, fun t x hx ↦ ?_⟩
       apply_one_eventuallyEq := ?_
       sublevel_apply_one := ?_
       isRegularValue := hFreg }⟩
