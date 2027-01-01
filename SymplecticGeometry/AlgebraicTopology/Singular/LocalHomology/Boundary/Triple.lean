@@ -127,7 +127,7 @@ of them:
 * `TauCeti.IsCollar.localHomologyCollarSuspensionIso` follows the construction of
   `TauCeti.IsCollar.localHomologySuccIso`, for a collar of a neighbourhood `D` of `z` in `B` in
   place of a collar of the whole of `B`; the passage from `D` to `B` is the excision
-  `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`.
+  `TauCeti.isIso_localHomologyMap_inclusion_of_mem_nhdsWithin`.
 
 The file imports the bodies of the definitions of the copied
 `Boundary/FundamentalClass.lean` (`import all`), so that a slice of the collar can be compared with
@@ -470,18 +470,10 @@ theorem isIso_singularHomologyMap_boundaryCollarSegmentMap (hD : D ∈ 𝓝[B] (
     IsIso (TopPair.singularHomologyMap (boundaryCollarSegmentMap hc z hDB hKB) R k) := by
   -- The inclusion of `(D, D ∖ {z})` into `(B, B ∖ {z})` is an excision, since `D` is a
   -- neighbourhood of `z` in `B`.
-  have hjp :
-      (ContinuousMap.inclusion hDB : C(D, B)) ⁻¹' {⟨z, hDB z.property⟩} ⊆ {z} :=
-    fun w hw ↦ Subtype.ext (by simpa [Subtype.ext_iff] using hw)
-  have : IsIso (localHomologyMap R _ hjp k) :=
-    isIso_localHomologyMap_singleton_of_isEmbedding R (IsEmbedding.inclusion hDB) (x := z)
-      (by
-        refine Filter.mem_of_superset (preimage_coe_mem_nhds_subtype.2 hD) ?_
-        rintro ⟨x, hxB⟩ (hx : x ∈ D)
-        exact ⟨⟨x, hx⟩, by simp⟩)
-      hjp k
+  have := isIso_localHomologyMap_inclusion_of_mem_nhdsWithin R hDB z hD k
   -- Composed with it, the inclusion is `TauCeti.IsCollar.collarSegmentTripleInnerMap`.
-  refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_
+  refine (isIso_comp_left_iff (localHomologyMap R _
+    (ContinuousMap.preimage_inclusion_singleton hDB z).le k) _).1 ?_
   rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
     TopPair.ofInclusion_hom_ext (f := _ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
   · exact isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
