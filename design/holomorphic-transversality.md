@@ -254,7 +254,7 @@ The quantity of the milestone. For `φ` as in *Conventions* and `x : M`:
 - `levelCovectorNorm φ x ℓ : ℝ`, for `ℓ : E →L[ℝ] ℂ`: the supremum of
   `‖ℓ v‖` over `v ∈ levelTangency E φ x` with $\omega_\phi(v,Jv)\le1$, as an
   `sSup`; `levelCovectorNorm_def`, `norm_apply_le_levelCovectorNorm`,
-  `lt_levelCovectorNorm_iff` (it exceeds `a ≥ 0` iff some such `v` has
+  `lt_levelCovectorNorm_iff` (it exceeds `a` iff some such `v` has
   `a < ‖ℓ v‖`; the set contains `0`, and is bounded since $g_\phi$ is
   positive at `x`), `levelCovectorNorm_nonneg`, `levelCovectorNorm_add_le`,
   `levelCovectorNorm_smul`, and `levelCovectorNorm_le_of_forall` (a bound

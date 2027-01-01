@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import Mathlib.LinearAlgebra.Dual.Lemmas
-import SymplecticGeometry.Analysis.Complex.Pseudoconvex
+import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviBound
 import SymplecticGeometry.Analysis.RCLike.Extend
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -44,7 +44,7 @@ without a Riemannian metric on `M`.
 * `SymplecticGeometry.norm_apply_le_levelCovectorNorm`,
   `SymplecticGeometry.lt_levelCovectorNorm_iff`,
   `SymplecticGeometry.levelCovectorNorm_le_of_forall`: it bounds `‖ℓ v‖` on those vectors, and it
-  is the least such bound that is nonnegative;
+  is the least such bound;
 * `SymplecticGeometry.levelCovectorNorm_nonneg`, `SymplecticGeometry.levelCovectorNorm_add_le`,
   `SymplecticGeometry.levelCovectorNorm_smul`: it is a seminorm in `ℓ`.
 
@@ -84,6 +84,7 @@ def levelTangency (φ : M → ℝ) (x : M) : Submodule ℂ E :=
     {v | ℓ v = 0 ∧ ℓ (Complex.I • v) = 0} <| Set.ext fun v ↦ by
       simpa using (StrongDual.extendRCLike_apply_eq_zero_iff (𝕜 := ℂ) ℓ v).symm
 
+@[simp]
 theorem mem_levelTangency_iff {φ : M → ℝ} {x : M} {v : E} :
     v ∈ levelTangency E φ x ↔
       mvfderiv 𝓘(ℝ, E) φ x v = 0 ∧ mvfderiv 𝓘(ℝ, E) φ x (Complex.I • v) = 0 :=
@@ -105,20 +106,16 @@ theorem finrank_levelTangency_add_one [FiniteDimensional ℂ E] {φ : M → ℝ}
     finrank ℂ (levelTangency E φ x) + 1 = finrank ℂ E := by
   obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : StrongDual ℝ E, mvfderiv 𝓘(ℝ, E) φ x = ℓ := ⟨_, rfl⟩
   rw [levelTangency_eq_ker_extendRCLike hℓ]
-  refine Module.Dual.finrank_ker_add_one_of_ne_zero fun h ↦ isRegularPoint_iff_mvfderiv_ne_zero.1 hx
-    (hℓ.trans (ContinuousLinearMap.ext fun v ↦ ?_ : ℓ = 0))
-  -- The real part of the `ℂ`-linear extension of `ℓ` is `ℓ`.
-  simpa [StrongDual.re_extendRCLike_apply] using
-    congrArg (RCLike.re (K := ℂ)) (LinearMap.congr_fun h v)
+  exact Module.Dual.finrank_ker_add_one_of_ne_zero fun h ↦ isRegularPoint_iff_mvfderiv_ne_zero.1 hx
+    (hℓ.trans ((StrongDual.extendRCLikeₗ (𝕜 := ℂ)).map_eq_zero_iff.1
+      (ContinuousLinearMap.coe_injective h)))
 
 /-- **At a critical point, every vector is a complex tangency.** -/
 theorem levelTangency_eq_top_of_mfderiv_eq_zero {φ : M → ℝ} {x : M}
     (hx : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ x = 0) : levelTangency E φ x = ⊤ := by
-  obtain ⟨ℓ, hℓ⟩ : ∃ ℓ : StrongDual ℝ E, mvfderiv 𝓘(ℝ, E) φ x = ℓ := ⟨_, rfl⟩
-  have h0 : ℓ = 0 := hℓ.symm.trans ((mvfderiv_eq_mfderiv φ x).trans hx)
-  rw [levelTangency_eq_ker_extendRCLike hℓ, h0]
-  ext v
-  simp [StrongDual.extendRCLike_apply]
+  rw [levelTangency_eq_ker_extendRCLike (ℓ := 0) ((mvfderiv_eq_mfderiv φ x).trans hx),
+    ← StrongDual.extendRCLikeₗ_apply, map_zero (StrongDual.extendRCLikeₗ (𝕜 := ℂ))]
+  exact LinearMap.ker_zero
 
 /-- The Levi form of `φ` at `x` is positive on the complex tangencies of its level, in the sense
 of `SymplecticGeometry.IsManifoldLeviPosLevelAt`, iff its real part is positive on the nonzero
@@ -160,16 +157,21 @@ theorem levelCovectorNorm_nonneg (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) 
   rw [levelCovectorNorm_def]
   exact Real.sSup_nonneg fun _ ⟨_, _, h⟩ ↦ h ▸ norm_nonneg _
 
-/-- **A bound checked on vectors.** If `0 ≤ C` and `‖ℓ v‖ ≤ C` for every complex tangency `v` at
-`x` with `ω_φ(v, J v) ≤ 1`, then `levelCovectorNorm φ x ℓ ≤ C`. -/
-theorem levelCovectorNorm_le_of_forall {C : ℝ} (hC : 0 ≤ C)
+/-- **A bound checked on vectors.** If `‖ℓ v‖ ≤ C` for every complex tangency `v` at `x` with
+`ω_φ(v, J v) ≤ 1`, then `levelCovectorNorm φ x ℓ ≤ C`. -/
+theorem levelCovectorNorm_le_of_forall {C : ℝ}
     (h : ∀ v : E, v ∈ levelTangency E φ x → SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x v
       ((ofComplexManifold E M).toEndomorphism x v) ≤ 1 → ‖ℓ v‖ ≤ C) :
     levelCovectorNorm φ x ℓ ≤ C := by
   rw [levelCovectorNorm_def]
-  exact Real.sSup_le (fun _ ⟨v, ⟨hv, hω⟩, he⟩ ↦ he ▸ h v hv hω) hC
+  refine Real.sSup_le (fun _ ⟨v, ⟨hv, hω⟩, he⟩ ↦ he ▸ h v hv hω) ?_
+  -- `0` is a complex tangency with `ω_φ(0, J 0) = 0 ≤ 1`, so `0 ≤ ‖ℓ 0‖ ≤ C`. It is taken in the
+  -- tangent space at `x`, the type on which `SmoothBundleForm.eval₂_self` is stated.
+  have h0 := h (0 : TangentSpace 𝓘(ℝ, E) x) (Submodule.zero_mem _) <| by
+    rw [map_zero, SmoothBundleForm.eval₂_self]; exact zero_le_one
+  exact (norm_nonneg _).trans h0
 
 /-- Where `φ` is strictly plurisubharmonic, the values `‖ℓ v‖` over the complex tangencies `v`
 with `ω_φ(v, J v) ≤ 1` are bounded above, since `ω_φ(v, J v) = 4 Re L_φ(v, v)` is at least a
@@ -181,13 +183,9 @@ private theorem bddAbove_image_norm_apply [FiniteDimensional ℂ E]
         ((ofComplexManifold E M).covectorComplexStructure
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) x v
         ((ofComplexManifold E M).toEndomorphism x v) ≤ 1}) := by
-  have hφ2 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 φ x := φ.contMDiff.contMDiffAt.of_le (by simp)
-  -- In the chart at `x`, the Levi form at `x` is at least `a ‖v‖ ^ 2`.
+  -- The Levi form at `x` is at least `a ‖v‖ ^ 2`.
   obtain ⟨a, ha, hL⟩ :=
-    IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_leviForm
-    (isStrictlyPlurisubharmonicAt_iff.2 fun u hu ↦ by
-      rw [← manifoldLeviForm_def]; exact isManifoldStrictlyPlurisubharmonicAt_iff.1 hφ u hu)
-    hφ2.contDiffAt_comp_chartAt_symm
+    hφ.exists_pos_mul_sq_norm_le_re_manifoldLeviForm (φ.contMDiff.contMDiffAt.of_le (by simp))
   refine ⟨‖ℓ‖ * max 1 (4 * a)⁻¹, ?_⟩
   rintro _ ⟨v, ⟨-, hω⟩, rfl⟩
   -- `ω_φ(v, J v) = 4 Re L_φ(v, v)`, with `v` read as a tangent vector at `x`.
@@ -195,8 +193,7 @@ private theorem bddAbove_image_norm_apply [FiniteDimensional ℂ E]
     have h (w : TangentSpace 𝓘(ℝ, E) x) := (SmoothBundleForm.eval₂_apply _ x w _).trans
       (mextDerivₗ_covectorComplexStructure_apply_toEndomorphism φ x w w)
     exact (h v).symm.le.trans hω
-  have hav : a * ‖v‖ ^ 2 ≤ (manifoldLeviForm E φ x v v).re := by
-    rw [manifoldLeviForm_def]; exact hL.self_of_nhds v
+  have hav := hL v
   -- So `4 a ‖v‖ ^ 2 ≤ 1`, and `‖v‖ ≤ max 1 (4 a)⁻¹`.
   have hv : ‖v‖ ≤ max 1 (4 * a)⁻¹ := by
     rcases le_or_gt ‖v‖ 1 with h | h
@@ -218,10 +215,10 @@ theorem norm_apply_le_levelCovectorNorm [FiniteDimensional ℂ E]
   rw [levelCovectorNorm_def]
   exact le_csSup (bddAbove_image_norm_apply hφ ℓ) ⟨v, ⟨hv, hω⟩, rfl⟩
 
-/-- For `φ` strictly plurisubharmonic at `x` and `0 ≤ a`, `levelCovectorNorm φ x ℓ` exceeds `a`
+/-- For `φ` strictly plurisubharmonic at `x`, `levelCovectorNorm φ x ℓ` exceeds `a`
 iff `a < ‖ℓ v‖` for some complex tangency `v` at `x` with `ω_φ(v, J v) ≤ 1`. -/
 theorem lt_levelCovectorNorm_iff [FiniteDimensional ℂ E]
-    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) {a : ℝ} (ha : 0 ≤ a) :
+    (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) {a : ℝ} :
     a < levelCovectorNorm φ x ℓ ↔ ∃ v : E, v ∈ levelTangency E φ x ∧
       SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1
         ((ofComplexManifold E M).covectorComplexStructure
@@ -230,14 +227,13 @@ theorem lt_levelCovectorNorm_iff [FiniteDimensional ℂ E]
   refine ⟨fun h ↦ ?_, fun ⟨v, hv, hω, hlt⟩ ↦
     hlt.trans_le (norm_apply_le_levelCovectorNorm hφ hv hω)⟩
   by_contra! hle
-  exact h.not_ge (levelCovectorNorm_le_of_forall ha hle)
+  exact h.not_ge (levelCovectorNorm_le_of_forall hle)
 
 /-- For `φ` strictly plurisubharmonic at `x`, `levelCovectorNorm φ x` is subadditive. -/
 theorem levelCovectorNorm_add_le [FiniteDimensional ℂ E]
     (hφ : IsManifoldStrictlyPlurisubharmonicAt E φ x) (ℓ ℓ' : E →L[ℝ] ℂ) :
     levelCovectorNorm φ x (ℓ + ℓ') ≤ levelCovectorNorm φ x ℓ + levelCovectorNorm φ x ℓ' :=
   levelCovectorNorm_le_of_forall
-    (add_nonneg (levelCovectorNorm_nonneg φ x ℓ) (levelCovectorNorm_nonneg φ x ℓ'))
     fun _ hv hω ↦ (norm_add_le _ _).trans (add_le_add
       (norm_apply_le_levelCovectorNorm hφ hv hω) (norm_apply_le_levelCovectorNorm hφ hv hω))
 
