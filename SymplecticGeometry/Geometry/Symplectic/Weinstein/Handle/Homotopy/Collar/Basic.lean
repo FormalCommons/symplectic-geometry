@@ -979,7 +979,7 @@ theorem IsWeinsteinStructure.isCompleteVectorField_collarField [T2Space M]
   obtain ⟨b, hb⟩ := hW.bddBelow
   exact hW.isCompleteVectorField.of_eqOn_compl (hW.contMDiff_field.of_le (by simp))
     ((contMDiff_collarField Λ f χ C t hn).of_le (by simp))
-    (hW.isProperMap.isCompact_preimage isCompact_Icc) fun x hx ↦
+    (hW.isCompact_preimage_Icc _ _) fun x hx ↦
       hW.collarField_apply_of_le Λ hΛ hχ₁ hχ₀ t (not_le.1 fun h ↦ hx ⟨hb ⟨x, rfl⟩, h⟩).le
 
 
