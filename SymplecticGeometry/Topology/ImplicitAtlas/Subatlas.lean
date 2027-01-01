@@ -387,6 +387,15 @@ noncomputable def Iso.relabelCore (Φ : 𝒜.Iso 𝒜') :
       ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf I J ▸ x.property⟩
       (𝒜'.kuranishiZeroSet_relabel f _ I J ▸ hx)
 
+/-- Equal isomorphisms `Φ = Ψ` have equal relabellings. The type of `Φ.relabelCore f hf` depends
+on `Φ` through a proof that the footprints cover `X`, so `simp` does not rewrite `Φ` inside it by
+itself; this congruence lemma lets it do so, as the two types agree by proof irrelevance. -/
+@[congr]
+theorem Iso.relabelCore_congr {Φ Ψ : 𝒜.Iso 𝒜'} (h : Φ = Ψ) :
+    Φ.relabelCore f hf = Ψ.relabelCore f hf := by
+  subst h
+  rfl
+
 @[simp]
 theorem Iso.relabelCore_groupEquiv (Φ : 𝒜.Iso 𝒜') (α : A') :
     (Φ.relabelCore f hf).groupEquiv α = Φ.groupEquiv (f α) :=
