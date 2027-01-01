@@ -11,6 +11,7 @@ public import TauCeti.Topology.Algebra.MulAction.ULift
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.Homotopy.Affine
 public import SymplecticGeometry.Analysis.Complex.RadialProjection
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
 
 /-!
 # The model relative cycle of $(\mathbb C, \mathbb C \setminus 0)$ over the unit circle
@@ -247,17 +248,6 @@ theorem modelThomCycle_apply (w : circle.orientation ⊤) :
 theorem d_modelThomCycle (w : circle.orientation ⊤) :
     ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
       (ModuleCat.of R R)).d 2 1 (modelThomCycle R w) = 0 := by
-  -- The image of the orbit cycle in the point, read in relative chains, by naturality of the
-  -- quotient maps onto relative chains.
-  have hn : ((TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).singularChainComplexπ
-      (ModuleCat.of R R)).f 1
-      (((singularChains R).map (TopPair.Hom.fst unitCircleToPoint.{u})).f 1
-        (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) =
-      (TopPair.singularChainComplexMap unitCircleToPoint (ModuleCat.of R R)).f 1
-        (((TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).singularChainComplexπ
-          (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) :=
-    ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-      (TopPair.singularChainComplexπ_pair_naturality unitCircleToPoint (ModuleCat.of R R)) 1) _
   refine (TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f (ModuleCat.of R R)
     unitCircleHomotopy (n := 1)
     (((TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).singularChainComplexπ
@@ -270,7 +260,11 @@ theorem d_modelThomCycle (w : circle.orientation ⊤) :
     ((Hom.comm_apply _ 2 1 _).trans ((congrArg _
       (singularChains_d_orbitCyclePointChain (Y := TopCat.of (ULift.{u} Circle)) (R := R)
         (P := TopCat.of PUnit.{u + 1})
-        (TopPair.Hom.fst unitCircleToPoint.{u}) (⟨1⟩ : ULift.{u} Circle) w)).trans hn))).trans ?_
+        (TopPair.Hom.fst unitCircleToPoint.{u}) (⟨1⟩ : ULift.{u} Circle) w)).trans
+      -- The image of the orbit cycle in the point, read in relative chains, by naturality of the
+      -- quotient maps onto relative chains.
+      (TopPair.singularChainComplexπ_f_singularChains_map_f_apply unitCircleToPoint
+        (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w))))).trans ?_
   rw [singularChainComplexMap_unitCircleIncl, zero_f]
   simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
 
@@ -351,8 +345,7 @@ theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
       rw [TopCat.Homotopy.singularChainComplexFunctorObjMap]
       exact (ConcreteCategory.congr_hom (TopPair.Homotopy.singularChainComplexMap_hom
         unitCircleHomotopy.{u} (ModuleCat.of R R) 1 2) a).symm
-    · exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-        (TopPair.singularChainComplexπ_pair_naturality pointToZero.{u} (ModuleCat.of R R)) 2) β
+    · exact TopPair.singularChainComplexπ_f_singularChains_map_f_apply pointToZero.{u} β
   -- By the homotopy formula, the boundary of the lift is `ι_* a`. The source of the homotopy,
   -- `Hom.fst (unitCircleToPoint ≫ pointToZero)`, is the composite of the two maps on ambient
   -- spaces by definition (`TopPair.Hom.fst_comp`), so `p` and `s` are given explicitly.
