@@ -8,9 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
-import TauCeti.Geometry.Manifold.ContMDiff.Atlas
-import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
-import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
+import TauCeti.Geometry.Manifold.VectorBundle.Hom.AlongMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
@@ -84,10 +82,9 @@ says that, for `f` smooth, the family `x ↦ e'_{f x} ∘ fiberEquiv x ∘ e_x�
 finite bundle atlas `A` of `f^*(TM, J)`, at the point `(A.chart i).symm y`, is `C^∞` in `y` on
 the chart image
 (`contDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL_chart_symm`). The
-first proof applies the family to a fixed vector, as Tau Ceti's
-`TauCeti.continuousOn_continuousLinearMapAt_comp_symmL` does for continuity; the second composes
-with the inverse chart, as Tau Ceti's `TauCeti.FiniteBundleAtlas.contDiffOn_coord` does for
-sections.
+first is a case of Tau Ceti's `TauCeti.contMDiffAt_inCoordinates_of_forall_contMDiffAt`, for the
+family `fiberEquiv`; the second composes with the inverse chart, as Tau Ceti's
+`TauCeti.FiniteBundleAtlas.contDiffOn_coord` does for sections.
 
 ## Implementation notes
 
@@ -595,25 +592,15 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symm
   have hJ (x : X) := J.contMDiffAt_pullbackComplexStructure (hf x)
   have := Bundle.Pullback.contMDiffVectorBundle (F := E') (E := TangentSpace I) hf
   have := (J.pullbackComplexStructure f).contMDiffVectorBundle_fiber G (n := ∞) hJ
-  set eG := trivializationAt G (J.pullbackComplexStructure f).Fiber c
-  set e' := trivializationAt E' (TangentSpace I) y₀
   intro x hx
-  -- Since `G` is finite-dimensional, it suffices to apply the family to a fixed vector `v`: the
-  -- section `x ↦ eG⁻¹ x v` of `f^*(TM, J)`, read in `TM` through `fiberEquiv`, then in `e'`.
-  refine contMDiffWithinAt_clm_apply.2 fun v ↦ ?_
-  have hs : ContMDiffWithinAt IX (IX.prod 𝓘(ℝ, G)) ∞
-      (fun x ↦ TotalSpace.mk' G x (eG.symmL ℝ x v)) (eG.baseSet ∩ f ⁻¹' e'.baseSet) x :=
-    eG.contMDiffOn_section_symmL Set.inter_subset_left contMDiffOn_const x hx
-  have h := ((Bundle.Pullback.contMDiffWithinAt_iff f (hf x)).1
-    ((J.pullbackComplexStructure f).contMDiffWithinAt_section_fiberEquiv G
-      (hJ x).contMDiffWithinAt hs)).2
-  -- `by exact` postpones the membership proof until the map read in `e'` is known.
-  refine ((e'.contMDiffWithinAt_iff (IB := I) (by exact e'.mem_source.2 hx.2)).1 h).2.congr_of_mem
-    (fun y hy ↦ (e'.continuousLinearMapAt_apply_of_mem ℝ hy.2 _).trans ?_) hx
-  -- The two sides differ only by the unfolding of `pullbackFiberEquivModel`, of the composition,
-  -- and of the point of `TM` over `f y` that `Pullback.lift` gives; the intermediate space of the
-  -- composition is `E'` on one side and `T_{f y} M` on the other, so `rw` does not apply.
-  rfl
+  -- The family is the coordinate expression of `fiberEquiv` in the two trivializations, whose
+  -- map of total spaces is smooth.
+  refine (contMDiffAt_inCoordinates_of_forall_contMDiffAt (IB := IX) (IB' := I) (F₁ := G)
+    (F₂ := E') (E₂ := TangentSpace I) (f := (f : X → M))
+    (ϕ := fun x ↦ ((J.pullbackComplexStructure f).fiberEquiv x).toContinuousLinearMap)
+    hx.1 hx.2 fun v ↦ ?_).contMDiffWithinAt
+  exact ((Bundle.Pullback.contMDiffAt_iff f (hf x)).1
+    (((J.pullbackComplexStructure f).contMDiff_totalSpace_fiberEquiv G hJ) ⟨x, v⟩)).2
 
 end FixedTrivialization
 
