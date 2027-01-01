@@ -16,12 +16,15 @@ The inclusion `𝕜 → OnePoint 𝕜` is the inverse of Tau Ceti's affine chart
 whose target is all of `𝕜`, and so is a local diffeomorphism at every regularity, by Tau Ceti's
 `OpenPartialHomeomorph.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas`. For `𝕜 = ℂ` it is a local
 biholomorphism onto the Riemann sphere minus `∞`. Tau Ceti's `OnePoint.contMDiff_coe` gives the
-smoothness of the inclusion alone.
+smoothness of the inclusion alone. Since the affine chart is the chart at every finite point,
+smoothness at a finite point is read on `𝕜`, for any field of scalars.
 
 ## Main results
 
 * `OnePoint.isLocalDiffeomorph_coe`: the inclusion `𝕜 → OnePoint 𝕜` is a `C^n` local
   diffeomorphism.
+* `OnePoint.contMDiffAt_comp_coe_iff`: over any normed field of scalars, a map out of `OnePoint 𝕜`
+  is `C^n` at a finite point exactly when its restriction to `𝕜` is.
 -/
 
 public section
@@ -40,6 +43,18 @@ theorem isLocalDiffeomorph_coe {n : WithTop ℕ∞} :
     (affineChart_mem_maximalAtlas (n := n)) (y := z) (by simp [affineChart_target])
   rwa [show ⇑(affineChart.symm : OpenPartialHomeomorph 𝕜 (OnePoint 𝕜)) = (↑) from
     funext affineChart_symm_apply] at h
+
+variable {𝕜₀ : Type*} [NontriviallyNormedField 𝕜₀] [NormedAlgebra 𝕜₀ 𝕜]
+  {E H M : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜₀ E] [TopologicalSpace H]
+  {I : ModelWithCorners 𝕜₀ E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}
+
+/-- **Smoothness at a finite point.** For a normed algebra `𝕜` over `𝕜₀`, and `OnePoint 𝕜`
+regarded as a manifold over `𝕜₀`, a map `v` out of it is `C^n` at a finite point `z` exactly when
+its restriction to `𝕜` is `C^n` at `z`: the affine chart at `z` has the inclusion as inverse. -/
+theorem contMDiffAt_comp_coe_iff {v : OnePoint 𝕜 → M} {z : 𝕜} :
+    ContMDiffAt 𝓘(𝕜₀, 𝕜) I n (v ∘ (↑)) z ↔ ContMDiffAt 𝓘(𝕜₀, 𝕜) I n v z := by
+  rw [contMDiffAt_iff_source, contMDiffAt_iff_source]
+  simp [chartAt_coe, affineChart_coe, funext affineChart_symm_apply]
 
 end OnePoint
 
