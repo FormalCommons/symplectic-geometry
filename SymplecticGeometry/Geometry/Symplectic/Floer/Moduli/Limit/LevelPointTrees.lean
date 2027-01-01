@@ -14,7 +14,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSu
 # The points and the trees of the levels of a bubbling limit
 
 `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`) describes, point by point, what the limit of a sequence of
+(`Limit/SphereComponentTrees/Basic.lean`) describes, point by point, what the limit of a sequence of
 Floer trajectories holds on each of its levels `j`: at a bubbling point `z ∈ Z j` of the limit
 cylinder, a tree `T` of spheres of the shifted cylinders and a merged tree `R` of spheres `U`; at
 a point off `Z j`, either such a merged tree, or the vanishing of the energies of the root
