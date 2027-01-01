@@ -672,8 +672,9 @@ theorem isStableDiscSphere_def (p : M) {m : ℕ}
 `γ u = φ_{τ(u)} (σ u)` for every `u`, where `σ` is a sphere of a local stable disc of `p`
 (`IsStableDiscSphere`) and `τ(u) = Flow.levelCrossingTime φ f a (σ u)` is the time at which the
 orbit of `σ u` crosses the level `a`. At the lower level of an elementary Weinstein cobordism,
-`IsElementaryWeinsteinCobordism.exists_attachingSphere` gives one that is a smooth embedding
-onto the points of that level whose orbits tend to `p`. -/
+`IsElementaryWeinsteinCobordism.exists_attachingSphere` gives one whose image is the set of points
+of that level whose orbits tend to `p`, and which lifts to a smooth embedding into the boundary
+of the sublevel. -/
 def IsAttachingSphere (p : M) {m : ℕ} (a : ℝ)
     (γ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M) : Prop :=
   ∃ σ, hW.IsStableDiscSphere p σ ∧

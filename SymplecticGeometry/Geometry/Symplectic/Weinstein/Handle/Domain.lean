@@ -126,8 +126,8 @@ attaching `m` critical handles to `(W, σ, Y, f, c)` along the spheres `Λ j`:
   disc and, for `z ≠ 0`, `t ↦ -H (π (φ_t (ι z))) (π (φ_t (ι z)))` has a negative derivative at
   each `t ≥ 0` and is strictly antitone on `[0, ∞)` (`LocalStableDisc.IsHessianStrictAntiRadius`).
   Finally `τ(u)` is the time at which the orbit of `ι (s • L u)` crosses the level `c₀`.
-  At the lower level of an elementary Weinstein cobordism, such a `γ` exists and is a smooth
-  embedding onto the stable set on that level
+  At the lower level of an elementary Weinstein cobordism, such a `γ` exists, with image the
+  stable set on that level, and lifts to a smooth embedding into the boundary of the sublevel
   (`IsElementaryWeinsteinCobordism.exists_attachingSphere`).
 
 Beyond the Weinstein domain, `f` enters only through its critical points, not its values; the
