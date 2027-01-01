@@ -104,7 +104,8 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
   at the two flag points of a node with vanishing parameter, and at any two points off the necks
   with the same image in the glued domain.
 * `pregluedMap_glueIncl`: the preglued map at the image of a point off the necks is the map on
-  the moved domain there; `pregluedMap_glueIncl_of_forall_ne`,
+  the moved domain there, and `eq_pregluedMap`: a map with these values is the preglued map;
+  `pregluedMap_glueIncl_of_forall_ne`,
   `pregluedMap_glueIncl_centeredPoint_breakNode`, `pregluedMap_glueIncl_centeredPoint_bubble`:
   so it is `x.u` read through the domain motion off the neck discs, `BreakChart.neckMap` on the
   neck of a glued break and `GluingParam.bubbleNeckMap` on the neck of a bubble node.
@@ -693,6 +694,22 @@ theorem pregluedMap_glueIncl {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
   exact TrajectoryDomain.gluePuncturedLift_glueIncl
     (fun p hp _ q hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq hF hy hr hp hq hpq) hp hpD
 
+/-- **Uniqueness of the preglued map.** A map on the punctured glued domain `g.glueDomain ⟨r, hr⟩`
+that sends the image under `TrajectoryDomain.glueIncl` of each point `p` off the necks, whose
+class lies in the punctured moved domain, to `GluingParam.movedDomainMap` at `p` is the preglued
+map. -/
+theorem eq_pregluedMap {u : (g.glueDomain ⟨r, hr⟩).punctured → M}
+    (hu : ∀ p (hp : p ∈ g.deformDomain.offNecks g.deformDomain.centeredCoord
+        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+      (hpD : Quotient.mk _ p ∈ g.deformDomain.punctured),
+        u ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩ g.glueBreakParam_nonneg p,
+          TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+          movedDomainMap hF hy r p) :
+    u = x.pregluedMap hF g hr hy := by
+  rw [pregluedMap_def]
+  exact TrajectoryDomain.eq_gluePuncturedLift
+    (fun _ hp _ _ hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq hF hy hr hp hq hpq) hu
+
 /-- **The preglued map off the neck discs.** At the image under `TrajectoryDomain.glueIncl` of a
 point `p = (v, w)` off the necks, whose class lies in the punctured moved domain and which lies in
 no closed neck disc of radius `r e.1` at a branch `e` of a node with nonzero gluing parameter, the
@@ -716,7 +733,7 @@ nonzero, then at the image under `TrajectoryDomain.glueIncl` of the point at the
 coordinate `w` at a branch `(x.domain.breakNode j, b)`, with `‖w‖ ≤ r (x.domain.breakNode j)`,
 off the necks and with class in the punctured moved domain, the preglued map is the neck map
 `BreakChart.neckMap` of the chart data `x.breakChart hF j`, with the length
-`g.breakNeckLength j`, at the point `g.breakNeckCoord j b w` of the glued cylinder. -/
+`g.breakNeckLength j`, at the point `g.breakNeckCoord j b w` of the neck. -/
 theorem pregluedMap_glueIncl_centeredPoint_breakNode {j : Fin x.domain.length}
     (hj : g.breakParam j ≠ 0) (b : Bool) {w : ℂ} (hw : ‖w‖ ≤ r (x.domain.breakNode j))
     (hp : g.deformDomain.centeredPoint (x.domain.breakNode j, b) w ∈
@@ -760,34 +777,20 @@ theorem pregluedMap_zero
       (0 : x.GluingParam).deformDomain.specialVector
       ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
         (0 : x.GluingParam).nodeParam) r)
-    (hy : (0 : x.GluingParam).IsSmallMotion)
-    (z : ((0 : x.GluingParam).glueDomain ⟨r, hr⟩).punctured) :
-    x.pregluedMap hF 0 hr hy z =
-      x.u (TrajectoryDomain.puncturedHomeomorph (glueDomainZeroIso ⟨r, hr⟩) z) := by
-  obtain ⟨⟨p, hp⟩, hpz⟩ :=
-    TrajectoryDomain.surjective_domRestrict_glueIncl (0 : x.GluingParam).glueBreakParam_nonneg hr
-      z.val
-  rw [Set.domRestrict_apply] at hpz
-  have hpD := TrajectoryDomain.mk_mem_punctured_of_glueIncl_mem_punctured
-    (0 : x.GluingParam).glueBreakParam_nonneg hr hp (hpz ▸ z.property)
-  obtain rfl : (⟨TrajectoryDomain.glueIncl (D := (0 : x.GluingParam).deformDomain) ⟨r, hr⟩
-      (0 : x.GluingParam).glueBreakParam_nonneg p,
-      TrajectoryDomain.glueIncl_mem_punctured _ hr hp hpD⟩ :
-      ((0 : x.GluingParam).glueDomain ⟨r, hr⟩).punctured) = z := Subtype.ext hpz
+    (hy : (0 : x.GluingParam).IsSmallMotion) :
+    x.pregluedMap hF 0 hr hy =
+      x.u ∘ TrajectoryDomain.puncturedHomeomorph (glueDomainZeroIso ⟨r, hr⟩) := by
+  refine (eq_pregluedMap hF hr hy fun p hp hpD ↦ ?_).symm
   have hm : ((0 : x.GluingParam).domainMotion hy p.1).symm p.2 = p.2 := by
     rw [domainMotion_zero hy (v := p.1) y_zero, Homeomorph.refl_symm, Homeomorph.refl_apply, id_eq]
   have hpx : Quotient.mk (gluedRelSetoid x.domain.data) p ∈ x.domain.punctured := by
     have h := mk_domainMotion_symm_mem_punctured hy hpD
     rw [hm] at h
     exact h
-  rw [pregluedMap_glueIncl hF hr hy hp hpD, movedDomainMap_zero hF hy hpx]
+  rw [Function.comp_apply, movedDomainMap_zero hF hy hpx]
   refine congrArg x.u (Subtype.ext ?_)
   rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, glueDomainZeroIso_def]
-  refine (Eq.trans (TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl _ _ _ _ _ p)
-    ?_).symm
-  -- The cast is along `deformDomain_zero`, between the types of components
-  -- `(0 : x.GluingParam).deformDomain.V` and `x.domain.V`, which are the same.
-  rfl
+  exact TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl _ _ _ _ _ p
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
