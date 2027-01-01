@@ -31,6 +31,8 @@ sphere.
   `OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm`: points of the real plane that converge,
   taken as finite points of the Riemann sphere or read in the chart at `∞`, converge to the point
   that their limit gives.
+* `OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe`: a point of the real plane read in the
+  chart at `∞` is not a finite point `w` unless its real coordinates are those of `w⁻¹`.
 -/
 
 public section
@@ -76,6 +78,17 @@ theorem tendsto_invChart_symm_equivRealProdCLM_symm {α : Type*} {y : α → ℝ
     Tendsto (fun n ↦ invChart.symm (Complex.equivRealProdCLM.symm (y n))) l
       (𝓝 (invChart.symm (Complex.equivRealProdCLM.symm z))) :=
   (isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.continuous.tendsto z).comp h
+
+/-- A point `z` of the real plane, taken through the real coordinates `Complex.equivRealProdCLM`
+to the point of the Riemann sphere that it gives in the chart `OnePoint.invChart` at `∞`, is not
+the finite point `w` if, for `w ≠ 0`, the real coordinates of `w⁻¹` are not `z`
+(`OnePoint.coe_ne_invChart_symm_of_ne_inv`). -/
+theorem invChart_symm_equivRealProdCLM_symm_ne_coe {z : ℝ × ℝ} {w : ℂ}
+    (h : w ≠ 0 → Complex.equivRealProdCLM w⁻¹ ≠ z) :
+    invChart.symm (Complex.equivRealProdCLM.symm z) ≠ (w : OnePoint ℂ) :=
+  (coe_ne_invChart_symm_of_ne_inv fun h0 e ↦ by
+    subst e
+    exact h (inv_ne_zero h0) (by rw [inv_inv, ContinuousLinearEquiv.apply_symm_apply])).symm
 
 end OnePoint
 

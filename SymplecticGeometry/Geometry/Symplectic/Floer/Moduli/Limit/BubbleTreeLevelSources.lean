@@ -55,6 +55,11 @@ of an unstable root.
   `IsConstRescaledLevel` chosen once for a whole set `G` of levels, with rescalings related by
   `SymplecticGeometry.Floer.NonequivRescalings` for any two distinct levels that come from trees
   with the same source.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevelWithPoints`: a level as in
+  `IsConstRescaledLevel` whose witnessing tree moreover has its set of points `range zQ`
+  related to its source `s` by a given relation `A s`, so that the set of points it has can be
+  stated. `SymplecticGeometry.Floer.BubbleLevelTree.ConstRescaledLevelsWithPoints` records the
+  same for each tree of one choice of witnesses `ConstRescaledLevels`.
 
 ## Main results
 
@@ -89,6 +94,14 @@ of an unstable root.
   `isConstRescaledLevels_singleton_iff`). The maps of sources are injective,
   since two trees whose sources become equal must already have had rescalings that are not
   equivalent.
+* `BubbleLevelTree.IsReplaceLeavesEmbedding.exists_eq_or_isConstRescaledLevelWithPoints`: the
+  same as `exists_eq_or_isConstRescaledLevel`, with the points of the witnessing tree those of
+  the tree whose leaves are replaced. A level with its points recorded is a constant level
+  (`IsConstRescaledLevelWithPoints.isConstRescaledLevel`,
+  `isConstRescaledLevelWithPoints_true_iff`),
+  and it has the same transport lemmas as `IsConstRescaledLevel`, in the namespace
+  `IsConstRescaledLevelWithPoints`, with the relation on the set of points carried along the map
+  on points in `of_comp`, `reindex` and `add_const`.
 
 ## References
 
@@ -447,6 +460,203 @@ theorem IsPlacedConstLevelsMap.isConstRescaledLevel {wQ : ℝ × ℝ} {Q : Bubbl
     (x : {x // x ∉ range eQ}) : R.IsConstRescaledLevel U φ Y V (ιQ x) :=
   (isConstRescaledLevel_def ..).2 ⟨s, wQ, Q, τ, eQ, zQ, cQ, εQ, ιQ, ρ, B, m, hQ, hY, hV, h, x, rfl⟩
 
+/-! ### Constant levels that record the points of their tree -/
+
+/-- **A constant level of a tree of rescaled differences, with its points recorded.** The same as
+`IsConstRescaledLevel`, and moreover the set `range zQ` of all the points of the witnessing tree
+`Q` satisfies `A s` for the source `s` of its points. So, unlike `IsConstRescaledLevel`, this can
+say which points the tree has, such as all the points of a given family. -/
+def IsConstRescaledLevelWithPoints (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
+    (φ : ℕ → ℕ) {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (V : σ → ℝ × ℝ → M → Prop)
+    (A : σ → Set (ℕ → ℝ × ℝ) → Prop) (X : R.ι) : Prop :=
+  ∃ (s : σ) (wQ : ℝ × ℝ) (Q : BubbleLevelTree wQ) (τ : Type) (eQ : τ ↪ Q.ι)
+    (zQ : τ → ℕ → ℝ × ℝ) (cQ : Q.ι → ℕ → ℝ × ℝ) (εQ : Q.ι → ℕ → ℝ)
+    (ιQ : {x // x ∉ range eQ} → R.ι) (ρ : τ → R.ι) (B : Option R.ι) (m : M),
+    Q.IsRescalingTree zQ wQ φ eQ cQ εQ ∧ (∀ i, Y s (zQ i)) ∧ V s wQ m ∧ A s (range zQ) ∧
+      R.IsPlacedConstLevelsMap U Q eQ B m ρ ιQ ∧ X ∈ range ιQ
+
+theorem isConstRescaledLevelWithPoints_def (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
+    (φ : ℕ → ℕ) {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (V : σ → ℝ × ℝ → M → Prop)
+    (A : σ → Set (ℕ → ℝ × ℝ) → Prop) (X : R.ι) :
+    R.IsConstRescaledLevelWithPoints U φ Y V A X ↔
+      ∃ (s : σ) (wQ : ℝ × ℝ) (Q : BubbleLevelTree wQ) (τ : Type) (eQ : τ ↪ Q.ι)
+        (zQ : τ → ℕ → ℝ × ℝ) (cQ : Q.ι → ℕ → ℝ × ℝ) (εQ : Q.ι → ℕ → ℝ)
+        (ιQ : {x // x ∉ range eQ} → R.ι) (ρ : τ → R.ι) (B : Option R.ι) (m : M),
+        Q.IsRescalingTree zQ wQ φ eQ cQ εQ ∧ (∀ i, Y s (zQ i)) ∧ V s wQ m ∧ A s (range zQ) ∧
+          R.IsPlacedConstLevelsMap U Q eQ B m ρ ιQ ∧ X ∈ range ιQ :=
+  Iff.rfl
+
+variable {A : σ → Set (ℕ → ℝ × ℝ) → Prop}
+
+/-- The image of a level other than a leaf of a tree of rescaled differences along `φ`, whose
+points all satisfy `Y s` and form a set satisfying `A s`, under a map as `IsPlacedConstLevelsMap`
+says with constant value `m` such that `V s wQ m`, is a constant level of a tree of rescaled
+differences with its points recorded by `A`. -/
+theorem IsPlacedConstLevelsMap.isConstRescaledLevelWithPoints {wQ : ℝ × ℝ}
+    {Q : BubbleLevelTree wQ} {τ : Type} {eQ : τ ↪ Q.ι} {B : Option R.ι} {m : M} {ρ : τ → R.ι}
+    {ιQ : {x // x ∉ range eQ} → R.ι} (h : R.IsPlacedConstLevelsMap U Q eQ B m ρ ιQ)
+    {zQ : τ → ℕ → ℝ × ℝ} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+    (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ) {s : σ} (hY : ∀ i, Y s (zQ i)) (hV : V s wQ m)
+    (hA : A s (range zQ)) (x : {x // x ∉ range eQ}) :
+    R.IsConstRescaledLevelWithPoints U φ Y V A (ιQ x) :=
+  (isConstRescaledLevelWithPoints_def ..).2
+    ⟨s, wQ, Q, τ, eQ, zQ, cQ, εQ, ιQ, ρ, B, m, hQ, hY, hV, hA, h, x, rfl⟩
+
+/-- **Forgetting the points.** A constant level of a tree of rescaled differences with its points
+recorded is a constant level of a tree of rescaled differences. -/
+theorem IsConstRescaledLevelWithPoints.isConstRescaledLevel {X : R.ι}
+    (h : R.IsConstRescaledLevelWithPoints U φ Y V A X) : R.IsConstRescaledLevel U φ Y V X := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, -, hι, x, rfl⟩ :=
+    (isConstRescaledLevelWithPoints_def ..).1 h
+  exact hι.isConstRescaledLevel hQ hY hV x
+
+/-- Recording nothing of the points gives back `IsConstRescaledLevel`. -/
+@[simp]
+theorem isConstRescaledLevelWithPoints_true_iff {X : R.ι} :
+    R.IsConstRescaledLevelWithPoints U φ Y V (fun _ _ ↦ True) X ↔
+      R.IsConstRescaledLevel U φ Y V X := by
+  refine ⟨IsConstRescaledLevelWithPoints.isConstRescaledLevel, fun h ↦ ?_⟩
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hι, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  exact hι.isConstRescaledLevelWithPoints (A := fun _ _ ↦ True) hQ hY hV trivial x
+
+/-- **The levels of a tree with the leaves of a tree of rescaled differences replaced, with their
+points recorded.** If `R` is a tree `P` of rescaled differences along `φ` with each leaf `e a`
+replaced by a tree `S a` (`IsReplaceLeavesEmbedding`), all the points of `P` satisfy `Y s` for one
+source `s`, their set `range z` satisfies `A s`, and `V s q m` holds for the value `m` of its
+constant spheres and the limit `q` of its points, then every level of `R` that is not the image of
+a level of some `S a` is a constant level whose witnessing tree has its set of points satisfying
+`A s`: the witnessing tree is `P` with its root pinned at `q`, with the same points. The root of
+`P` need not be pinned at `q`. With `A s' Z` the relation `Z = range z`, the points of the
+witnessing tree are exactly those of `P`. -/
+theorem IsReplaceLeavesEmbedding.exists_eq_or_isConstRescaledLevelWithPoints {p : ℝ × ℝ}
+    {P : BubbleLevelTree p} {t : Type} {e : t ↪ P.ι} {m : M} {w₁ : ℝ × ℝ}
+    {S : t → BubbleLevelTree w₁} {W : ∀ a, (S a).ι → OnePoint ℂ → M} {ιS : ∀ a, (S a).ι ↪ R.ι}
+    {ιP : {x // x ∉ range e} → R.ι} (hR : R.IsReplaceLeavesEmbedding U P e m W ιS ιP)
+    {z : t → ℕ → ℝ × ℝ} {c : P.ι → ℕ → ℝ × ℝ} {ε : P.ι → ℕ → ℝ}
+    {q : ℝ × ℝ} (hP : P.IsRescalingTree z q φ e c ε) {s : σ} (hY : ∀ a, Y s (z a))
+    (hV : V s q m) (hA : A s (range z)) (X : R.ι) :
+    (∃ a j, ιS a j = X) ∨ R.IsConstRescaledLevelWithPoints U φ Y V A X := by
+  rcases hR.exists_eq X with ⟨a, j, rfl⟩ | ⟨x, rfl⟩
+  · exact .inl ⟨a, j, rfl⟩
+  · -- `P` with its root pinned at the limit `q` of its points.
+    exact .inr (((isPlacedConstLevelsMap_recenter_source_iff q).2
+      (hR.isPlacedConstLevelsMap hP.parent_ne_some_apply)).isConstRescaledLevelWithPoints
+      ((isRescalingTree_recenter_iff q).2 hP) hY hV hA x)
+
+namespace IsConstRescaledLevelWithPoints
+
+variable {X : R.ι}
+
+/-- **Along a further subsequence.** A constant level with its points recorded along `φ` is one
+along `φ ∘ ψ`, for a strictly increasing `ψ`, with the same points. -/
+theorem comp_strictMono (h : R.IsConstRescaledLevelWithPoints U φ Y V A X) {ψ : ℕ → ℕ}
+    (hψ : StrictMono ψ) : R.IsConstRescaledLevelWithPoints U (φ ∘ ψ) Y V A X := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hA, hι, x, rfl⟩ :=
+    (isConstRescaledLevelWithPoints_def ..).1 h
+  exact hι.isConstRescaledLevelWithPoints (hQ.comp_strictMono hψ) hY hV hA x
+
+/-- **Points of a subsequence.** Let `φ₀` be injective and `L` lift points: if every point `z`
+that a source `Y s` allows is the sequence `L s z ∘ φ₀`, for a point `L s z` that the source
+`Y' (f s)` allows, the relation `V s` implies `V' (f s)`, and `A s Z` implies `A' (f s)` of the
+set `L s '' Z` of the lifts of the points of `Z`, then a constant level of a tree of rescaled
+differences along `φ` with its points recorded by `A` is one along `φ₀ ∘ φ` with its points, the
+lifts of the old ones, recorded by `A'` (`IsRescalingTree.of_comp`). -/
+theorem of_comp (h : R.IsConstRescaledLevelWithPoints U φ Y V A X) {φ₀ : ℕ → ℕ}
+    (hφ₀ : Injective φ₀) {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop}
+    {V' : σ' → ℝ × ℝ → M → Prop} {A' : σ' → Set (ℕ → ℝ × ℝ) → Prop} (f : σ → σ')
+    (L : σ → (ℕ → ℝ × ℝ) → ℕ → ℝ × ℝ)
+    (hY : ∀ s z, Y s z → z = (fun ν ↦ L s z (φ₀ ν)) ∧ Y' (f s) (L s z))
+    (hV : ∀ s w m, V s w m → V' (f s) w m) (hA : ∀ s Z, A s Z → A' (f s) (L s '' Z)) :
+    R.IsConstRescaledLevelWithPoints U (φ₀ ∘ φ) Y' V' A' X := by
+  obtain ⟨s, _, _, _, _, zQ, _, _, _, _, _, _, hQ, hz, hVs, hAs, hι, x, rfl⟩ :=
+    (isConstRescaledLevelWithPoints_def ..).1 h
+  have hA' := hA _ _ hAs
+  rw [← range_comp] at hA'
+  rw [show zQ = fun i ν ↦ L s (zQ i) (φ₀ ν) from funext fun i ↦ (hY s _ (hz i)).1] at hQ
+  exact hι.isConstRescaledLevelWithPoints (hQ.of_comp hφ₀) (fun i ↦ (hY s _ (hz i)).2)
+    (hV _ _ _ hVs) hA' x
+
+/-- **Read in the indexing of a subsequence.** If, for every point `w` that a source `Y s`
+allows, the source `Y' (f s)` allows the point `fun ν ↦ w (χ ν)`, the relation `V s` implies
+`V' (f s)`, and `A s Z` implies `A' (f s)` of the set of the readings of the sequences of `Z`,
+then a constant level of a tree of rescaled differences along `χ ∘ φ` with its points recorded by
+`A` is one along `φ` with its points recorded by `A'` (`IsRescalingTree.reindex`). No hypothesis
+on `χ` is needed; `of_comp` goes the other way. -/
+theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevelWithPoints U (χ ∘ φ) Y V A X)
+    {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
+    {A' : σ' → Set (ℕ → ℝ × ℝ) → Prop} (f : σ → σ')
+    (hY : ∀ s w, Y s w → Y' (f s) fun ν ↦ w (χ ν)) (hV : ∀ s w m, V s w m → V' (f s) w m)
+    (hA : ∀ s Z, A s Z → A' (f s) ((fun w ν ↦ w (χ ν)) '' Z)) :
+    R.IsConstRescaledLevelWithPoints U φ Y' V' A' X := by
+  obtain ⟨s, _, _, _, _, zQ, _, _, _, _, _, _, hQ, hz, hVs, hAs, hι, x, rfl⟩ :=
+    (isConstRescaledLevelWithPoints_def ..).1 h
+  have hA' := hA _ _ hAs
+  rw [← range_comp] at hA'
+  exact hι.isConstRescaledLevelWithPoints hQ.reindex (fun i ↦ hY s _ (hz i)) (hV _ _ _ hVs) hA' x
+
+/-- **Weaker sources.** A constant level of a tree of rescaled differences with its points
+recorded by `A`, whose points come from the sources `Y` and whose value comes from `V`, is one
+with its points recorded by `A'`, whose points come from `Y'` and whose value comes from `V'`, if
+`Y s`, `V s` and `A s` imply `Y' (f s)`, `V' (f s)` and `A' (f s)`. -/
+theorem mono (h : R.IsConstRescaledLevelWithPoints U φ Y V A X) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
+    {A' : σ' → Set (ℕ → ℝ × ℝ) → Prop} (f : σ → σ') (hY : ∀ s z, Y s z → Y' (f s) z)
+    (hV : ∀ s w m, V s w m → V' (f s) w m) (hA : ∀ s Z, A s Z → A' (f s) Z) :
+    R.IsConstRescaledLevelWithPoints U φ Y' V' A' X :=
+  h.of_comp injective_id f (fun _ z ↦ z) (fun s z hz ↦ ⟨rfl, hY s z hz⟩) hV
+    fun s Z hZ ↦ by simpa only [image_id'] using hA s Z hZ
+
+/-- **Along a full subtree.** A constant level with its points recorded in `R₁` goes to one in `R`
+under an embedding of `R₁` into `R` as a full subtree (`IsFullSubtreeEmbedding`), with the same
+witnessing tree. -/
+theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
+    {U₁ : R₁.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι} (hι : R.IsFullSubtreeEmbedding U R₁ U₁ ι)
+    {X : R₁.ι} (h : R₁.IsConstRescaledLevelWithPoints U₁ φ Y V A X) :
+    R.IsConstRescaledLevelWithPoints U φ Y V A (ι X) := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hA, hc, x, rfl⟩ :=
+    (isConstRescaledLevelWithPoints_def ..).1 h
+  obtain ⟨B, hB⟩ := hc.exists_map_isFullSubtreeEmbedding hι
+  exact hB.isConstRescaledLevelWithPoints hQ hY hV hA x
+
+/-- **Translated points.** A constant level of a tree of rescaled differences with its points
+recorded by `A`, whose points come from the sources `Y` and whose value comes from `V`, is one
+with its points recorded by `A'`, whose points come from `Y'` and whose value comes from `V'`, if
+for every point `z` that `Y s` allows, `Y' (f s)` allows the translated point `z + v`,
+`V s w m` implies `V' (f s) (w + v) m`, and `A s Z` implies `A' (f s)` of the set of the
+translates by `v` of the sequences of `Z`. The tree of the translated points is the same tree with
+its root pinned at the translated base point (`IsRescalingTree.add_const`). -/
+theorem add_const (h : R.IsConstRescaledLevelWithPoints U φ Y V A X) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
+    {A' : σ' → Set (ℕ → ℝ × ℝ) → Prop} (f : σ → σ') (v : ℝ × ℝ)
+    (hY : ∀ s z, Y s z → Y' (f s) fun ν ↦ z ν + v)
+    (hV : ∀ s w m, V s w m → V' (f s) (w + v) m)
+    (hA : ∀ s Z, A s Z → A' (f s) ((fun z ν ↦ z ν + v) '' Z)) :
+    R.IsConstRescaledLevelWithPoints U φ Y' V' A' X := by
+  obtain ⟨s, wQ, Q, _, _, zQ, _, _, _, _, _, _, hQ, hz, hVs, hAs, hι, x, rfl⟩ :=
+    (isConstRescaledLevelWithPoints_def ..).1 h
+  have hA' := hA _ _ hAs
+  rw [← range_comp] at hA'
+  exact ((isPlacedConstLevelsMap_recenter_source_iff (wQ + v)).2
+    hι).isConstRescaledLevelWithPoints ((isRescalingTree_recenter_iff _).2 (hQ.add_const v))
+    (fun i ↦ hY s _ (hz i)) (hV _ _ _ hVs) hA' x
+
+end IsConstRescaledLevelWithPoints
+
+/-- **Pinning the root elsewhere.** A level is a constant level with its points recorded in
+`R.recenter w₁` exactly when it is one in `R`: the two trees have the same levels and parents
+(`isPlacedConstLevelsMap_recenter_iff`). -/
+@[simp]
+theorem isConstRescaledLevelWithPoints_recenter_iff (w₁ : ℝ × ℝ) {X : R.ι} :
+    (R.recenter w₁).IsConstRescaledLevelWithPoints U φ Y V A X ↔
+      R.IsConstRescaledLevelWithPoints U φ Y V A X := by
+  simp only [isConstRescaledLevelWithPoints_def, isPlacedConstLevelsMap_recenter_iff]
+
+/-! ### Transport of constant levels
+
+Each lemma here is the case `A := fun _ _ ↦ True` of its form with the points recorded
+(`isConstRescaledLevelWithPoints_true_iff`). -/
+
 /-- **The levels of a tree with the leaves of a tree of rescaled differences replaced.** If `R`
 is a tree `P` of rescaled differences along `φ` with each leaf `e a` replaced by a tree `S a`
 (`IsReplaceLeavesEmbedding`), all the points of `P` satisfy `Y s` for one source `s`, and
@@ -460,14 +670,9 @@ theorem IsReplaceLeavesEmbedding.exists_eq_or_isConstRescaledLevel {p : ℝ × �
     {ιP : {x // x ∉ range e} → R.ι} (hR : R.IsReplaceLeavesEmbedding U P e m W ιS ιP)
     {z : t → ℕ → ℝ × ℝ} {c : P.ι → ℕ → ℝ × ℝ} {ε : P.ι → ℕ → ℝ}
     {q : ℝ × ℝ} (hP : P.IsRescalingTree z q φ e c ε) {s : σ} (hY : ∀ a, Y s (z a))
-    (hV : V s q m) (X : R.ι) : (∃ a j, ιS a j = X) ∨ R.IsConstRescaledLevel U φ Y V X := by
-  rcases hR.exists_eq X with ⟨a, j, rfl⟩ | ⟨x, rfl⟩
-  · exact .inl ⟨a, j, rfl⟩
-  · -- `P` with its root pinned at the limit `q` of its points.
-    exact .inr (((isPlacedConstLevelsMap_recenter_source_iff q).2
-      (hR.isPlacedConstLevelsMap hP.parent_ne_some_apply)).isConstRescaledLevel
-      ((isRescalingTree_recenter_iff q).2 hP) hY hV x)
-
+    (hV : V s q m) (X : R.ι) : (∃ a j, ιS a j = X) ∨ R.IsConstRescaledLevel U φ Y V X :=
+  (hR.exists_eq_or_isConstRescaledLevelWithPoints (A := fun _ _ ↦ True) hP hY hV trivial
+    X).imp_right isConstRescaledLevelWithPoints_true_iff.1
 /-- Each image `C.ιP k x` of a level of a tree of rescaled differences of an account `C` of the
 levels of `R` is a constant level of a tree of rescaled differences along `φ`, whose points lie
 in `Z c` for one level `c` of `T`, and whose value satisfies any relation `V` that holds for
@@ -488,10 +693,9 @@ variable {X : R.ι}
 /-- **Along a further subsequence.** A constant level of a tree of rescaled differences along `φ`
 is one along `φ ∘ ψ`, for a strictly increasing `ψ`. -/
 theorem comp_strictMono (h : R.IsConstRescaledLevel U φ Y V X) {ψ : ℕ → ℕ}
-    (hψ : StrictMono ψ) : R.IsConstRescaledLevel U (φ ∘ ψ) Y V X := by
-  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hι, x, rfl⟩ :=
-    (isConstRescaledLevel_def ..).1 h
-  exact hι.isConstRescaledLevel (hQ.comp_strictMono hψ) hY hV x
+    (hψ : StrictMono ψ) : R.IsConstRescaledLevel U (φ ∘ ψ) Y V X :=
+  isConstRescaledLevelWithPoints_true_iff.1
+    ((isConstRescaledLevelWithPoints_true_iff.2 h).comp_strictMono hψ)
 
 /-- **Points of a subsequence.** If the points that the sources `Y s` allow are sequences
 `z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, and the
@@ -503,11 +707,14 @@ theorem of_comp (h : R.IsConstRescaledLevel U φ Y V X) {φ₀ : ℕ → ℕ} (h
     (hY : ∀ s z, Y s z → ∃ z', z = (fun ν ↦ z' (φ₀ ν)) ∧ Y' (f s) z')
     (hV : ∀ s w m, V s w m → V' (f s) w m) :
     R.IsConstRescaledLevel U (φ₀ ∘ φ) Y' V' X := by
-  obtain ⟨s, _, _, _, _, zQ, _, _, _, _, _, _, hQ, hz, hVs, hι, x, rfl⟩ :=
-    (isConstRescaledLevel_def ..).1 h
-  choose z' hz' hY' using fun i ↦ hY s _ (hz i)
-  obtain rfl : zQ = fun i ν ↦ z' i (φ₀ ν) := funext hz'
-  exact hι.isConstRescaledLevel (hQ.of_comp hφ₀) hY' (hV _ _ _ hVs) x
+  classical
+  -- A lift of each allowed point, chosen from `hY`.
+  let L s z : ℕ → ℝ × ℝ := if hz : Y s z then (hY s z hz).choose else z
+  have hL : ∀ s z, Y s z → z = (fun ν ↦ L s z (φ₀ ν)) ∧ Y' (f s) (L s z) := fun s z hz ↦ by
+    simpa only [L, hz, dite_true] using (hY s z hz).choose_spec
+  exact isConstRescaledLevelWithPoints_true_iff.1
+    ((isConstRescaledLevelWithPoints_true_iff.2 h).of_comp (A' := fun _ _ ↦ True) hφ₀ f L hL hV
+      fun _ _ _ ↦ trivial)
 
 /-- **Read in the indexing of a subsequence.** If, for every point `w` that a source `Y s`
 allows, the source `Y' (f s)` allows the point `fun ν ↦ w (χ ν)`, and the relation `V s`
@@ -517,10 +724,10 @@ points from `Y` and value from `V` is one along `φ` with points from `Y'` and v
 theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevel U (χ ∘ φ) Y V X) {σ' : Type*}
     {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} (f : σ → σ')
     (hY : ∀ s w, Y s w → Y' (f s) fun ν ↦ w (χ ν)) (hV : ∀ s w m, V s w m → V' (f s) w m) :
-    R.IsConstRescaledLevel U φ Y' V' X := by
-  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hz, hVs, hι, x, rfl⟩ :=
-    (isConstRescaledLevel_def ..).1 h
-  exact hι.isConstRescaledLevel hQ.reindex (fun i ↦ hY s _ (hz i)) (hV _ _ _ hVs) x
+    R.IsConstRescaledLevel U φ Y' V' X :=
+  isConstRescaledLevelWithPoints_true_iff.1
+    ((isConstRescaledLevelWithPoints_true_iff.2 h).reindex (A' := fun _ _ ↦ True) f hY hV
+      fun _ _ _ ↦ trivial)
 
 /-- **Weaker sources.** A constant level of a tree of rescaled differences whose points come from
 the sources `Y` and whose value comes from `V` is one whose points come from the sources `Y'` and
@@ -530,18 +737,19 @@ theorem mono (h : R.IsConstRescaledLevel U φ Y V X) {σ' : Type*}
     {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} (f : σ → σ')
     (hY : ∀ s z, Y s z → Y' (f s) z) (hV : ∀ s w m, V s w m → V' (f s) w m) :
     R.IsConstRescaledLevel U φ Y' V' X :=
-  h.of_comp injective_id f (fun s z hz ↦ ⟨z, rfl, hY s z hz⟩) hV
+  isConstRescaledLevelWithPoints_true_iff.1
+    ((isConstRescaledLevelWithPoints_true_iff.2 h).mono (A' := fun _ _ ↦ True) f hY hV
+      fun _ _ _ ↦ trivial)
 
 /-- **Along a full subtree.** A constant level of a tree of rescaled differences in `R₁` goes to
 one in `R` under an embedding of `R₁` into `R` as a full subtree (`IsFullSubtreeEmbedding`). -/
 theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
     {U₁ : R₁.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι} (hι : R.IsFullSubtreeEmbedding U R₁ U₁ ι)
     {X : R₁.ι} (h : R₁.IsConstRescaledLevel U₁ φ Y V X) :
-    R.IsConstRescaledLevel U φ Y V (ι X) := by
-  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hc, x, rfl⟩ :=
-    (isConstRescaledLevel_def ..).1 h
-  obtain ⟨B, hB⟩ := hc.exists_map_isFullSubtreeEmbedding hι
-  exact hB.isConstRescaledLevel hQ hY hV x
+    R.IsConstRescaledLevel U φ Y V (ι X) :=
+  isConstRescaledLevelWithPoints_true_iff.1
+    (IsConstRescaledLevelWithPoints.map_isFullSubtreeEmbedding hι
+      (isConstRescaledLevelWithPoints_true_iff.2 h))
 
 /-- **Translated points.** A constant level of a tree of rescaled differences whose points come
 from the sources `Y` and whose value comes from `V` is one whose points come from the sources `Y'`
@@ -552,12 +760,10 @@ points is the same tree with its root pinned at the translated base point
 theorem add_const (h : R.IsConstRescaledLevel U φ Y V X) {σ' : Type*}
     {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} (f : σ → σ') (v : ℝ × ℝ)
     (hY : ∀ s z, Y s z → Y' (f s) fun ν ↦ z ν + v)
-    (hV : ∀ s w m, V s w m → V' (f s) (w + v) m) : R.IsConstRescaledLevel U φ Y' V' X := by
-  obtain ⟨s, wQ, Q, _, _, _, _, _, _, _, _, _, hQ, hz, hVs, hι, x, rfl⟩ :=
-    (isConstRescaledLevel_def ..).1 h
-  exact ((isPlacedConstLevelsMap_recenter_source_iff (wQ + v)).2 hι).isConstRescaledLevel
-    ((isRescalingTree_recenter_iff _).2 (hQ.add_const v)) (fun i ↦ hY s _ (hz i))
-    (hV _ _ _ hVs) x
+    (hV : ∀ s w m, V s w m → V' (f s) (w + v) m) : R.IsConstRescaledLevel U φ Y' V' X :=
+  isConstRescaledLevelWithPoints_true_iff.1
+    ((isConstRescaledLevelWithPoints_true_iff.2 h).add_const (A' := fun _ _ ↦ True) f v hY hV
+      fun _ _ _ ↦ trivial)
 
 end IsConstRescaledLevel
 
@@ -567,7 +773,7 @@ parents (`isPlacedConstLevelsMap_recenter_iff`). -/
 @[simp]
 theorem isConstRescaledLevel_recenter_iff (w₁ : ℝ × ℝ) {X : R.ι} :
     (R.recenter w₁).IsConstRescaledLevel U φ Y V X ↔ R.IsConstRescaledLevel U φ Y V X := by
-  simp only [isConstRescaledLevel_def, isPlacedConstLevelsMap_recenter_iff]
+  simp only [← isConstRescaledLevelWithPoints_true_iff, isConstRescaledLevelWithPoints_recenter_iff]
 
 /-! ### One choice of witnesses for a set of constant levels -/
 
@@ -819,6 +1025,27 @@ theorem isConstRescaledLevels_recenter_iff (w₁ : ℝ × ℝ) {G : Set R.ι} :
       (isPlacedConstLevelsMap_recenter_iff w₁).1 (C.isPlacedConstLevelsMap k) }⟩,
     fun ⟨C⟩ ↦ ⟨{ C with isPlacedConstLevelsMap := fun k ↦
       (isPlacedConstLevelsMap_recenter_iff w₁).2 (C.isPlacedConstLevelsMap k) }⟩⟩
+
+/-! ### One choice of witnesses that records the points of the trees -/
+
+/-- **One choice of witnesses for a set of constant levels, with the points of the trees
+recorded.** One choice of witnesses `ConstRescaledLevels` for the levels of `G` such that, for
+each tree `Q k`, the set `range (zQ k)` of all its points satisfies `A (s k)` for its source
+`s k`. Forgetting this field gives back `ConstRescaledLevels` (`toConstRescaledLevels`). -/
+structure ConstRescaledLevelsWithPoints (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
+    (φ : ℕ → ℕ) {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (V : σ → ℝ × ℝ → M → Prop)
+    (A : σ → Set (ℕ → ℝ × ℝ) → Prop) (G : Set R.ι) extends R.ConstRescaledLevels U φ Y V G where
+  /-- The set of the points of each tree is related to its source by `A`. -/
+  source_range : ∀ k, A (s k) (range (zQ k))
+
+/-- Each level of `G`, for one choice of witnesses with the points of the trees recorded, is a
+constant level of a tree of rescaled differences with its points recorded. -/
+theorem ConstRescaledLevelsWithPoints.isConstRescaledLevelWithPoints {G : Set R.ι}
+    (C : R.ConstRescaledLevelsWithPoints U φ Y V A G) {X : R.ι} (hX : X ∈ G) :
+    R.IsConstRescaledLevelWithPoints U φ Y V A X := by
+  obtain ⟨k, x, rfl⟩ := C.exists_eq X hX
+  exact (C.isPlacedConstLevelsMap k).isConstRescaledLevelWithPoints (C.isRescalingTree k)
+    (C.source_zQ k) (C.source_m k) (C.source_range k) x
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
