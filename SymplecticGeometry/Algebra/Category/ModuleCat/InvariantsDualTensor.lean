@@ -8,7 +8,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.FunctorCategory
 public import Mathlib.RepresentationTheory.Basic
 public import SymplecticGeometry.Algebra.Category.ModuleCat.FixedSubmodule
-public import TauCeti.Algebra.Category.ModuleCat.FiniteProjective.Ihom
+public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.Ihom
 
 /-!
 # Invariants of a tensor product with a dual as invariant homomorphisms
@@ -29,7 +29,7 @@ every `ψ ↦ F(g) ∘ ψ ∘ σ(g⁻¹)` fixes, naturally in `F`.
 * `ModuleCat.ihomConjAction σ g`: the natural endomorphism `ψ ↦ F(g) ∘ ψ ∘ σ(g⁻¹)` of the functor
   `F ↦ Hom(L, F.obj *)`.
 * `ModuleCat.tensorDualIsoIhom e`: the isomorphism `F.obj * ⊗ D.obj * ≅ Hom(L, F.obj *)`, natural
-  in `F`, built from Tau Ceti's `ModuleCat.dualTensorIhomIso`, and
+  in `F`, built from `ModuleCat.tensorDualIhomNatIso`, and
   `ModuleCat.tensorDualIsoIhom_hom_comm`: it intertwines the two actions.
 * `CategoryTheory.Functor.limTensorDualIsoFixedSubfunctor`: for a family of actions
   `M : C ⥤ (SingleObj G ⥤ ModuleCat k)`, the isomorphism, natural in `c`, from the limit of the
@@ -84,27 +84,28 @@ variable [Monoid G] {D : SingleObj G ⥤ ModuleCat.{u} k}
 
 /-- For an identification `e` of `D.obj *` with the dual of a finitely generated projective `L`,
 the isomorphism `F.obj * ⊗ D.obj * ≅ Hom(L, F.obj *)`, natural in `F`, that maps `m ⊗ d` to
-`v ↦ e(d)(v) • m` (`tensorDualIsoIhom_hom_app_tmul_apply`): the braiding followed by Tau Ceti's
+`v ↦ e(d)(v) • m` (`tensorDualIsoIhom_hom_app_tmul_apply`): `e` followed by the contraction
+`ModuleCat.tensorDualIhomNatIso L`, which is the braiding followed by Tau Ceti's
 `ModuleCat.dualTensorIhomIso`. -/
 noncomputable def tensorDualIsoIhom :
     tensorRight D ⋙ (evaluation _ _).obj (SingleObj.star G) ≅
       (evaluation _ _).obj (SingleObj.star G) ⋙ ihom L :=
   Functor.isoWhiskerLeft ((evaluation _ _).obj (SingleObj.star G))
-    ((tensoringRight _).mapIso e ≪≫ (BraidedCategory.tensorLeftIsoTensorRight _).symm ≪≫
-      dualTensorIhomNatIso L)
+    ((tensoringRight _).mapIso e ≪≫ tensorDualIhomNatIso L)
 
 theorem tensorDualIsoIhom_hom_app (F : SingleObj G ⥤ ModuleCat.{u} k) :
     (tensorDualIsoIhom e).hom.app F = F.obj (SingleObj.star G) ◁ e.hom ≫
       (β_ _ _).hom ≫ (dualTensorIhomIso L _).hom := by
-  simp [tensorDualIsoIhom, BraidedCategory.tensorLeftIsoTensorRight,
-    ← SymmetricCategory.braiding_swap_eq_inv_braiding]
+  simp [tensorDualIsoIhom]
 
 theorem tensorDualIsoIhom_hom_app_tmul_apply (F : SingleObj G ⥤ ModuleCat.{u} k)
     (m : F.obj (SingleObj.star G)) (d : D.obj (SingleObj.star G)) (v : L) :
     (((tensorDualIsoIhom e).hom.app F).hom (m ⊗ₜ d)).hom v = e.hom d v • m := by
-  rw [tensorDualIsoIhom_hom_app, hom_comp, hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    MonoidalCategory.whiskerLeft_apply, MonoidalCategory.braiding_hom_apply]
-  exact dualTensorIhomIso_hom_tmul L _ _ _ _
+  rw [tensorDualIsoIhom_hom_app, ← tensorDualIhomNatIso_hom_app, hom_comp, LinearMap.comp_apply,
+    MonoidalCategory.whiskerLeft_apply]
+  -- the outer application is typed at the object of `evaluation _ _ ⋙ ihom L`, not of `ihom L`
+  dsimp only [Functor.comp_obj, evaluation_obj_obj]
+  rw [tensorDualIhomNatIso_hom_app_tmul]
 
 /-- The isomorphism `tensorDualIsoIhom e` maps `x ∈ F.obj * ⊗ D.obj *` to the image under
 Mathlib's contraction `dualTensorHom` of `x`, read in `L^∨ ⊗ F.obj *` through `e`. -/
