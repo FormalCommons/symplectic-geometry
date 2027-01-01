@@ -129,9 +129,9 @@ theorem linearMapEquivOfEquivTensor_orientationSheafStalkEquiv_homeomorph [Chart
   exact congrArg (· ⊗ₜ _) (LinearEquiv.apply_symm_apply _ m)
 
 /-- The base change morphism of the square `i ∘ φ_C = φ ∘ i`, on the stalks at
-`p = (TopCat.isoOfHomeo φ_C).hom x`, followed by the stalk isomorphism of `φ` at `x` and the
-identification of the stalks at `φ x` and at `p`, is the stalk map at `p` of the transport of `φ`
-on `T`, read through `TopCat.Sheaf.stalkPullbackIso` on both sides. -/
+`p = (TopCat.isoOfHomeo φ_C).hom x`, followed by the stalk isomorphism of `φ` at `x`, is the stalk
+map at `p` of the transport of `φ` on `T`, read through `TopCat.Sheaf.stalkPullbackIso` on both
+sides. The stalks at `φ x` and at `p` agree by unfolding. -/
 private theorem
     stalkPullbackIso_inv_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph
     (φ : T ≃ₜ T) (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (x : C) :
@@ -162,19 +162,14 @@ private theorem
           (φ.subtype (fun y ↦ (hC y).symm))).hom x ≫
       (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
         (orientationSheaf k T I) x).inv ≫
-      (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom ≫
-      eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk (by simp)) := by
+      (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom := by
   have hb := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app_assoc
     (ModuleCat.{w} k) (f' := TopCat.ofHom (ContinuousMap.subtypeVal C))
     (i := (TopCat.isoOfHomeo (X := TopCat.of T) (Y := TopCat.of T) φ).hom)
     (i' := (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of C)
       (φ.subtype (fun y ↦ (hC y).symm))).hom)
     (f := TopCat.ofHom (ContinuousMap.subtypeVal C)) rfl (orientationSheaf k T I) x
-    ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom ≫
-      eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk (by simp :
-        φ x = TopCat.ofHom (ContinuousMap.subtypeVal C)
-          ((TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of C)
-            (φ.subtype (fun y ↦ (hC y).symm))).hom x))))
+    (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom
   refine Eq.trans ?_ hb.symm
   refine whisker_eq _ ?_
   have hS := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom
@@ -185,9 +180,9 @@ private theorem
           (φ.subtype (fun y ↦ (hC y).symm))).hom x) := by
     simp
   simp only [CategoryTheory.Functor.map_id, ObjectProperty.FullSubcategory.id_hom] at hS
-  -- the identification of the stalks at `φ x` and at `p` is read from the point
-  -- `(TopCat.isoOfHomeo φ).hom x` at which `hS` is stated; it is moved before the stalk map,
-  -- where it meets the identification that `hb` begins with
+  -- `hS` is stated at the point `(TopCat.isoOfHomeo φ).hom x`; the identification of the stalks
+  -- there and at `p` is moved before the stalk map, where it meets the identification that `hb`
+  -- begins with
   refine Eq.trans ?_ (whisker_eq _ ((eq_whisker hS
     (eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk e₂))).trans
     ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
@@ -204,8 +199,7 @@ inverse of `TopCat.Sheaf.stalkPullbackIso`, so that they land in the stalk of
 an endomorphism `u` of `Λ`, the twisted pullback of the transport of `φ`, followed by
 precomposition with `u`, sends `t` to the linear map `u`, then that of `t`, the base change
 morphism on stalks, `TopCat.Presheaf.stalkPushforward`, the inverse of
-`TopCat.Sheaf.stalkPullbackIso` at `x`, the stalk isomorphism of `φ` at `x`, and the
-identification of the stalks at `φ x` and at `p`. -/
+`TopCat.Sheaf.stalkPullbackIso` at `x` and the stalk isomorphism of `φ` at `x`. -/
 private theorem stalkCompIso_hom_stalkFunctor_map_pre_comp_stalkPullbackIso_inv
     (φ : T ≃ₜ T) (hC : ∀ y, φ y ∈ C ↔ y ∈ C) (x : C)
     (u : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶ ModuleCat.of k (k ⊗[ℤ] orientationModule F))
@@ -263,8 +257,7 @@ private theorem stalkCompIso_hom_stalkFunctor_map_pre_comp_stalkPullbackIso_inv
             (φ.subtype (fun y ↦ (hC y).symm))).hom x ≫
         (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
           (orientationSheaf k T I) x).inv ≫
-        (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom ≫
-        eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk (by simp)) := by
+        (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom := by
   let φC := (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of C)
     (φ.subtype (fun y ↦ (hC y).symm))).hom
   let Λ := ModuleCat.of k (k ⊗[ℤ] orientationModule F)
@@ -385,20 +378,18 @@ theorem sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationShea
   -- the passage from `p` to `φ_C x`, at which the square of the stalk isomorphisms is stated
   have key : ∀ (hyT : (((TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of C) φC).hom x : C) :
         T) ∈ I.interior T)
-      (e : φ x = (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of C) φC).hom x)
       (G : Λ ⟶ ModuleCat.of k ((orientationSheaf k T I).presheaf.stalk (φ x))),
       Module.Invertible.linearMapEquivOfEquivTensor (h.orientationSheafStalkEquiv k _ hyT hy)
-          (G ≫ eqToHom (congrArg (orientationSheaf k T I).presheaf.stalk e)).hom =
+          G.hom =
         Module.Invertible.linearMapEquivOfEquivTensor
           (h.orientationSheafStalkEquiv k (φC x)
             (φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl hxT)
             (φC.isLocalHomeomorph.mapsTo_modelWithCorners_interior I' I' rfl hxC)) G.hom := by
-    intro hyT e G
-    -- `exact`: the points `φ x`, `φ_C x` and `p` agree only by unfolding `Homeomorph.subtype`
-    -- and `TopCat.isoOfHomeo`, so the identification of their stalks by `e` is the identity
-    exact congrArg _ (congrArg ModuleCat.Hom.hom
-      ((whisker_eq G (eqToHom_refl _ _)).trans (Category.comp_id G)))
-  refine Eq.trans ?_ (key _ (by simp [φC]) (ModuleCat.ofHom u ≫ g ≫
+    intro hyT G
+    -- `rfl`: the points `φ x`, `φ_C x` and `p` agree only by unfolding `Homeomorph.subtype`
+    -- and `TopCat.isoOfHomeo`, so the two stalk equivalences are the same
+    rfl
+  refine Eq.trans ?_ (key _ (ModuleCat.ofHom u ≫ g ≫
     (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom)).symm
   refine Eq.trans ?_
     (linearMapEquivOfEquivTensor_orientationSheafStalkEquiv_homeomorph k h φ hC L hν x hxT hxC

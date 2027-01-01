@@ -729,7 +729,7 @@ theorem stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsMani
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map S.hom ≫
         (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y).hom := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph'
+  exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph
     (X := TopCat.of Y') (Y := TopCat.of Y) φ
     (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ) S y
 
