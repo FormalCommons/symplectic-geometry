@@ -175,7 +175,7 @@ theorem incidence_orientationCylinderInterval_atZero (s : X.Idx) (z : X.orientat
       (by decide : ¬ (Finset.univ : Finset (Fin 2)) ⊆ {0})]
   rw [filter_toFinsetFinsupp_orientation, map_zero, zero_add, map_neg,
     staircaseProd_single_singleton_right, smul_neg, pow_succ, mul_neg_one, neg_smul]
-  exact fun σ hσ ↦ nonempty_of_mem_support_toFinsetFinsupp_orientation z hσ
+  exact fun σ hσ ↦ nonempty_of_mem_support_toFinsetFinsupp z.val hσ
 
 /-- **The incidence map of the cylinder at `s × {0}`, in the face.** For a stratum `s` of a cell
 `X` and an orientation `z` of `s`, the incidence map of `X.cylinder` from `interval s` to

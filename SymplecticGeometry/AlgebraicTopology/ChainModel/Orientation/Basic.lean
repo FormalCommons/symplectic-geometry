@@ -71,8 +71,6 @@ subcomplexes.
   orientation module of `s`, as a function on finite sets of vertices, is supported on the faces
   of `s` with `X.dim s + 1` elements, so it vanishes on the faces of a stratum of smaller
   dimension.
-* `SymplecticGeometry.PLCell.nonempty_of_mem_support_toFinsetFinsupp_orientation`: the sets in
-  that support are nonempty.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_val_ofEq_cast`: a relative top cycle of the
   subcomplex of `s` in a degree equal to `X.dim s`, read in the orientation module of `s`, keeps
   its function on finite sets of vertices.
@@ -145,13 +143,6 @@ theorem mem_and_card_of_mem_support_toFinsetFinsupp_orientation {s : X.Idx} (z :
     {σ : Finset X.triangulation.ι} (hσ : σ ∈ (toFinsetFinsupp ℤ (X.dim s) z.val).support) :
     σ ∈ X.subcomplex s ∧ #σ = X.dim s + 1 :=
   mem_and_card_of_mem_support_of_mem_relativeTopCycles ((orientation_def s).le z.property) hσ
-
-/-- Each set in the support of the function on finite sets of vertices of a chain `z` of the
-orientation module of `s` is nonempty, since it has `X.dim s + 1` elements. -/
-theorem nonempty_of_mem_support_toFinsetFinsupp_orientation {s : X.Idx} (z : X.orientation s)
-    {σ : Finset X.triangulation.ι} (hσ : σ ∈ (toFinsetFinsupp ℤ (X.dim s) z.val).support) :
-    σ.Nonempty :=
-  card_pos.mp <| (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2 ▸ Nat.succ_pos _
 
 /-- The function on finite sets of vertices of a chain `z` of the orientation module of `s` is
 supported on the faces of the subcomplex of `s`. -/
