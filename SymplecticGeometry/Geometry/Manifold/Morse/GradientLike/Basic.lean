@@ -44,6 +44,8 @@ gradient-like fields in `Morse/GradientLike/Flow.lean`.
 All names below are in the namespace `SymplecticGeometry`.
 
 * `IsGradientLike`: the predicate, with `isGradientLike_def`.
+* `IsGradientLike.of_isEmpty` and `IsGradientLike.of_subsingleton`: on an empty manifold, and on
+  one modelled on a zero-dimensional space, every field is gradient-like for every function.
 * `IsGradientLike.mvfderiv_apply_pos`: `df(X) > 0` off the critical points of `f`;
   `IsGradientLike.mvfderiv_apply_pos_of_ne_zero`: the same wherever `X` does not vanish.
 * `IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`:
@@ -177,6 +179,21 @@ theorem of_isEmpty [IsEmpty M] (f : M → ℝ) (X : (x : M) → TangentSpace �
     IsGradientLike f X :=
   ⟨⟨isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim⟩, fun _ ↦ 1,
     continuous_const, fun _ ↦ one_pos, isEmptyElim⟩
+
+/-- On a manifold modelled on a zero-dimensional space, every field is gradient-like for every
+function: the tangent spaces are zero, so both sides of the defining inequality vanish, for the
+zero metric, which is smooth since the manifold is discrete. -/
+theorem of_subsingleton [Subsingleton E] (f : M → ℝ) (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) :
+    IsGradientLike f X := by
+  have : DiscreteTopology M := ChartedSpace.discreteTopology E M
+  let g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    ⟨fun _ ↦ 0, fun _ _ _ ↦ rfl, fun _ v hv ↦ (hv (Subsingleton.elim (α := E) v 0)).elim,
+      fun _ ↦ Bornology.IsVonNBounded.of_subsingleton (E := E), contMDiff_of_discreteTopology⟩
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  refine ⟨g, fun _ ↦ 1, continuous_const, fun _ ↦ one_pos, fun x ↦ ?_⟩
+  have hx : mvfderiv 𝓘(ℝ, E) f x = 0 := mem_criticalPoints.1 (by simp)
+  rw [mgradient_eq_zero_iff.2 hx, norm_zero, hx]
+  simp [g]
 
 /-- A gradient-like field increases `f` strictly at every point that is not critical for `f`. -/
 theorem mvfderiv_apply_pos (hX : IsGradientLike f X) {x : M}
