@@ -211,8 +211,8 @@ theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_bilinFormAt
 /-- The **metric of `f`** at `x`: the real bilinear form `g_f(v, w) = ω_f(v, J w)` on the
 tangent space `E` at `x`, where `ω_f = d(-df ∘ J)` and `J` is the complex structure of `M`. It
 is `4 Re L_f(v, w)`, with `L_f` the Levi form of `f` (`SymplecticGeometry.leviMetric_apply_eq`),
-and it is positive definite where `f` is strictly plurisubharmonic
-(`SymplecticGeometry.leviMetric_apply_self_pos`). -/
+it is symmetric (`SymplecticGeometry.isSymm_leviMetric`), and it is positive definite where `f`
+is strictly plurisubharmonic (`SymplecticGeometry.leviMetric_apply_self_pos`). -/
 def leviMetric (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : LinearMap.BilinForm ℝ E :=
   -- The tangent space at `x` is `E`; the form is stated on `E` so that it applies to `v : E`.
   (((mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
@@ -236,13 +236,18 @@ theorem leviMetric_apply_eq (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) (v w :
     (mextDerivₗ_covectorComplexStructure_apply_toEndomorphism f x v w)
   exact (leviMetric_apply f x v w).trans (h v w)
 
+/-- `g_f` is symmetric, `g_f(v, w) = g_f(w, v)`, since the Levi form of `f` is Hermitian. -/
+theorem isSymm_leviMetric (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : (leviMetric f x).IsSymm := by
+  refine LinearMap.BilinForm.isSymm_def.2 fun v w ↦ ?_
+  rw [leviMetric_apply_eq, leviMetric_apply_eq,
+    ← (isSymm_manifoldLeviForm (f.contMDiff.contMDiffAt.of_le (by simp))).eq v w]
+  simp
+
 /-- Where `f` is strictly plurisubharmonic, `g_f(v, v) > 0` for every `v ≠ 0`. -/
 theorem leviMetric_apply_self_pos {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
     (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) {v : E} (hv : v ≠ 0) :
-    0 < leviMetric f x v v := by
-  rw [leviMetric_apply_eq]
-  have := isManifoldStrictlyPlurisubharmonicAt_iff.1 hf v hv
-  positivity
+    0 < leviMetric f x v v :=
+  (leviMetric_apply f x v v).symm ▸ hf.pos_eval₂ hv
 
 /-- **The form of a strictly plurisubharmonic function is Kähler.** If a smooth real function `f`
 on a complex manifold is strictly plurisubharmonic at every point, then `ω_f = d(-df ∘ J)` is a
