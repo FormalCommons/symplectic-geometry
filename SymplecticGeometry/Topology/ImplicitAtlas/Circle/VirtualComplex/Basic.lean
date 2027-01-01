@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.GroupTheory.GroupAction.Quotient
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
+public import SymplecticGeometry.Topology.Category.TopCat.OrbitQuotient
+public import SymplecticGeometry.Topology.Sets.Compacts
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
@@ -564,7 +566,9 @@ variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
 quotient, the deformation circle pair of its preimage `π⁻¹(K) ⊆ X`, which is invariant, with the
 action of `Γ_B`; the restrictions are `deformationCirclePairRestriction`. It is
 `CirclePair.supportPairPresheaf` of the supports `Z_(π⁻¹(K))` in `D_(I,J,B)`, as Tau Ceti's
-`deformationPairPresheaf` is `supportPairPresheaf` of the supports `Z_K`. -/
+`deformationPairPresheaf` is `supportPairPresheaf` of the supports `Z_K`. The support map is
+Tau Ceti's `deformationSupportHom` after `Compacts.properPreimageOrderHom` along the proper
+quotient map `π` (`TopCat.isProperMap_orbitRelQuotientMk`). -/
 -- Exposed so that its values are definitionally the deformation circle pairs: the partial virtual
 -- complex is defined through it, and its values typecheck against those pairs only then.
 @[expose]
@@ -574,10 +578,11 @@ def deformationCirclePairPresheaf :
   @CirclePair.supportPairPresheaf _ _ (TopCat.of (𝒜.deformationSpace I hJB))
     (𝒮.deformationMulAction I hJB) (𝒮.deformationContinuousSMul I hJB) _ _
     (𝒮.deformationSMulCommClass I hJB) _ _
-    ⟨fun K ↦ 𝒜.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K),
-      fun _ _ h ↦ Core.deformationSupport_mono (Set.preimage_mono h)⟩
+    ((𝒜.deformationSupportHom I hJB).comp
+      (Compacts.properPreimageOrderHom (TopCat.isProperMap_orbitRelQuotientMk Circle X)))
     (fun z K ↦ 𝒮.mapsTo_smul_compl_deformationSupport
-      (MulAction.smul_preimage_orbitRel_mk (K : Set _)) I hJB z)
+      (MulAction.smul_preimage_orbitRel_mk
+        (K : Set (MulAction.orbitRel.Quotient Circle X))) I hJB z)
     fun g _ p hp ↦ (Core.deformationAction_mem_deformationSupport_iff g p).not.2 hp
 
 @[simp]

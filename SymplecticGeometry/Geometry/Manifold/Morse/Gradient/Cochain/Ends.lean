@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Breaks
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End.Coordinate
 import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Charts
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 
 /-!
 # The ends of the one-dimensional spaces of broken trajectories
@@ -42,6 +44,23 @@ That theorem also asks for a compact Hausdorff space: the space of broken trajec
 by `SymplecticGeometry.compactSpace_brokenTrajectorySpace_negGradientFlow`, and Hausdorff as a
 subspace of the functions into `M`.
 
+## The order near a broken end
+
+At a point `w₀` broken once, at `r`, take levels `b < f r < a`, and write `π w` for the point of
+`w` on the level `a` and `κ w` for the real transit time of `w` from `a` to `b`.
+`IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_transitTime_lt_iff` shows that
+near `w₀` the other points are unbroken, `κ` is continuous there, and the signed `εᵤ εᵥ · κ` orders
+the space near each of them as a function increasing along the orientation of the level slice,
+read through `π`, does. The proof passes from the statement along sequences of
+`IsMorseSmaleGradient.eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto`
+(`Orientation/Broken/End/Coordinate.lean`) to neighbourhoods, which are countably generated at
+`w₀` by its half-open chart, and identifies `κ` with the time to the level `b` from `π w` at the
+unbroken points. It follows the private `exists_tendsto_atBot_and_eventually_mul_lt_iff` and the
+`hnear` step of the private `exists_coordinate_of_mem_morseBrokenTrajectorySet` of Tau Ceti's
+`TauCeti/Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`, with the transit time in place
+of the logarithm of a leaving coordinate and the space of broken trajectories in place of the
+closure of the pairs of points on two levels.
+
 ## References
 
 * [J. Weber, *The Morse–Witten complex via dynamical systems*][Weber2006], Proposition 4.4.
@@ -51,8 +70,8 @@ subspace of the functions into `M`.
 
 public section
 
-open Set Topology TauCeti
-open scoped ContDiff Manifold
+open Filter Set Topology TauCeti
+open scoped ContDiff Manifold ENNReal
 
 namespace SymplecticGeometry
 
@@ -134,6 +153,186 @@ theorem IsMorseSmaleGradient.exists_homeomorph_isOpen_brokenTrajectorySpace
     hMS.exists_openPartialHomeomorph_halfLine_brokenTrajectorySpace hmorse hg hf hk hdense hlv γ
   exact e.exists_homeomorph_isOpen_of_val_zero_pos he
     (lt_of_le_of_ne (e γ).property (Ne.symm (mt hiff.1 hbr)))
+
+/-- **Near a once-broken trajectory, the transit time orders the unbroken trajectories as the
+orientation does.** Let the negative gradient of a Morse function `f` of class `C³` for `g` be
+Morse–Smale, with the Riemannian structure of `g`, let `p`, `q` be critical points with
+`ind p = ind q + 2`, and `c` levels dense in `(f q, f p)`, no critical value of `f` in that
+interval being one of them. Let `w₀` be a point of the space `Y` of broken trajectories
+from `p` to `q` broken once, at `r`, let `b < f r < a` be levels strictly between `f q` and
+`f p`, and `εᵤ`, `εᵥ` the signs of the two pieces of `w₀` as in
+`IsMorseSmaleGradient.eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tendsto`.
+For `w ∈ Y` write `π w` for its point on the level `a` and `κ w` for the real transit time of `w`
+from the level `a` to the level `b`. Let `G : M → M → ℝ` be such that at each point `z` of
+`S = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {a}`, `G z` is differentiable at `z` with positive derivative along
+each vector spanning the tangent line of `S` at `z` whose orientation is
+`unstableSetInterStableSetLevelOrientation` of `p`, `q`.
+
+Then every `w ∈ Y` near `w₀` other than `w₀` is unbroken, `κ` is continuous at `w`, and for `w'`
+near `w` in `Y`, `εᵤ εᵥ · κ` compares `w'` with `w` as `G (π w) ∘ π` does, on both sides. This is
+the hypothesis `hnear` of `TauCeti.exists_orientingCoordinate_of_tendsto_atBot` at `w₀`, with
+`ref z w = G (π z) (π w)` and, for its `ε = ±1`, the sign of the unit `εᵤ εᵥ`: the comparisons
+are unchanged when `εᵤ εᵥ` is replaced by its sign. -/
+theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_transitTime_lt_iff
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p r q : M} {a b : ℝ}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
+    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
+    {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
+    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ≠ c i)
+    (w₀ : (negGradientFlow g hf).brokenTrajectorySpace f c p q)
+    (hr₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f r) = r)
+    (honce : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f s) = s →
+        f s ∈ Ioo (f q) (f p) → s = r)
+    (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f q) (f r)) {εu εv : ℝˣ}
+    (hεu : ∀ (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f r)
+      (hy₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a ∈
+        (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a)}),
+      h.unstableSetInterStableSetLevelOrientation hf hp hr op or hk₁ hy₀ =
+        εu • positiveOrientation)
+    (hεv : ∀ (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+      (hz₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b ∈
+        (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b)}),
+      h.unstableSetInterStableSetLevelOrientation hf hr hq or oq hk₂ hz₀ =
+        εv • positiveOrientation)
+    {G : M → M → ℝ}
+    (hG : ∀ (z : M) (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩
+        (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {a}),
+      MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (G z) z ∧
+      ∀ b' : Module.Basis (Fin 1) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {a}) z)),
+        b'.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1)
+          (by omega) hz →
+        0 < mvfderiv 𝓘(ℝ, E) (G z) z (b' 0).val) :
+    ∀ᶠ w in 𝓝 w₀, w ≠ w₀ →
+      (w : c ⁻¹' Ioo (f q) (f p) → M) ∈ (negGradientFlow g hf).trajectoryRecords f p q
+        ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) ∧
+      ContinuousAt (fun w' : (negGradientFlow g hf).brokenTrajectorySpace f c p q ↦
+        ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w' a b).toReal) w ∧
+      ∀ᶠ w' : (negGradientFlow g hf).brokenTrajectorySpace f c p q in 𝓝 w,
+        (((εu * εv : ℝˣ) : ℝ) * ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a b).toReal <
+            ((εu * εv : ℝˣ) : ℝ) * ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w' a b).toReal ↔
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a) <
+            G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w' a)) ∧
+        (((εu * εv : ℝˣ) : ℝ) * ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w' a b).toReal <
+            ((εu * εv : ℝˣ) : ℝ) * ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a b).toReal ↔
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w' a) <
+            G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)) := by
+  -- The unbroken points of `Y`, the point `π` on the level `a` and the transit time `T`.
+  set U : Set ((negGradientFlow g hf).brokenTrajectorySpace f c p q) :=
+    (↑) ⁻¹' (negGradientFlow g hf).trajectoryRecords f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c)
+  set π : (negGradientFlow g hf).brokenTrajectorySpace f c p q → M := fun w ↦
+    (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a with hπ
+  set T : (negGradientFlow g hf).brokenTrajectorySpace f c p q → ℝ≥0∞ := fun w ↦
+    (negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a b with hT
+  have hisol : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ z in 𝓝 s,
+      z ∈ criticalPoints 𝓘(ℝ, E) f → z = s := fun s _ ↦ hmorse.eventually_eq_of_mem_criticalPoints s
+  have hpq : p ≠ q := (Flow.mem_brokenTrajectorySpace.1 w₀.property).1
+  have hpr : r ≠ p := fun h ↦ (ha.1.trans ha.2).ne (by rw [h])
+  have hrq : r ≠ q := fun h ↦ (hb.1.trans hb.2).ne' (by rw [h])
+  have ha' : a ∈ Ioo (f q) (f p) := ⟨hb.1.trans (hb.2.trans ha.1), ha.2⟩
+  have hb' : b ∈ Ioo (f q) (f p) := ⟨hb.1, hb.2.trans (ha.1.trans ha.2)⟩
+  have hba : b < a := hb.2.trans ha.1
+  have hbr : (negGradientBrokenTrajectoryBreaks g hf c p q
+      (w₀ : c ⁻¹' Ioo (f q) (f p) → M)).Nonempty :=
+    ⟨r, (mem_negGradientBrokenTrajectoryBreaks g hf).2 ⟨hr.mem_criticalPoints, hpr, hrq, hr₀⟩⟩
+  -- The unbroken points form an open set of `Y`, on which `π` lands in `S` and `T` is finite.
+  have hRo : IsOpen U :=
+    isOpen_preimage_val_trajectoryRecords_negGradientFlow g hf hisol hdense hc
+  have hπc : Continuous π := continuousOn_iff_continuous_domRestrict.1
+    (continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level g hf hisol hdense a)
+  have hTc : Continuous T := continuousOn_iff_continuous_domRestrict.1
+    (continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense
+      (Ioo_subset_Icc_self ha') hba)
+  have hTtop (w : (negGradientFlow g hf).brokenTrajectorySpace f c p q) (hw : w ∈ U) : T w ≠ ⊤ :=
+    brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords g hf hdense hw ha'
+      hb' hba
+  have hπS (w : (negGradientFlow g hf).brokenTrajectorySpace f c p q) (hw : w ∈ U) :
+      π w ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {a} :=
+    (brokenTrajectoryLevelPoint_negGradientFlow_mem_iff_mem_trajectoryRecords g hf hdense
+      w.property ha').2 hw
+  -- At an unbroken point, the transit time is the time from `π w` to the level `b`.
+  have hTt (w : (negGradientFlow g hf).brokenTrajectorySpace f c p q) (hw : w ∈ U) :
+      (T w).toReal = Flow.levelCrossingTime (negGradientFlow g hf) f b (π w) := by
+    refine (levelCrossingTime_negGradientFlow_eq g hf hpq (hπS w hw).1 ?_).symm
+    rw [← brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime g hf hdense w.property
+      (Ioo_subset_Icc_self ha') hba.le (hTtop w hw)]
+    exact apply_brokenTrajectoryLevelPoint_negGradientFlow g hf w.property
+      (Ioo_subset_Icc_self hb')
+  -- Near `w₀`, the other points of `Y` are unbroken.
+  have hnear : ∀ᶠ w in 𝓝[≠] w₀, w ∈ U := by
+    have h₀ := h.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two hmorse hg hf
+      hk hdense hc w₀.property hbr
+    rw [← map_nhds_subtypeVal] at h₀
+    have h₁ : ∀ᶠ w : (negGradientFlow g hf).brokenTrajectorySpace f c p q in 𝓝 w₀,
+        (w : c ⁻¹' Ioo (f q) (f p) → M) ≠ w₀ → w ∈ U :=
+      eventually_map.1 h₀
+    filter_upwards [nhdsWithin_le_nhds h₁, self_mem_nhdsWithin] with w hw hne
+    exact hw (Subtype.coe_ne_coe.2 hne)
+  -- The half-open chart at `w₀` makes its neighbourhoods countably generated.
+  have hcount : (𝓝 w₀).IsCountablyGenerated := by
+    obtain ⟨N, hN, δ, hδ, e, he⟩ :=
+      h.exists_homeomorph_Ico_brokenTrajectorySpace hmorse hg hf hk hdense hc w₀ hbr
+    rw [← nhdsWithin_eq_nhds.2 hN, ← he, ← map_nhds_subtypeVal, ← e.map_nhds_eq, Filter.map_map]
+    infer_instance
+  simp only [← mem_compl_singleton_iff]
+  rw [← eventually_nhdsWithin_iff, eventually_iff_seq_eventually]
+  intro u hu
+  have hR : ∀ᶠ n in atTop, u n ∈ U := hu.eventually hnear
+  have hu' : Tendsto (fun n ↦ (u n : c ⁻¹' Ioo (f q) (f p) → M)) atTop (𝓝 w₀) :=
+    (continuous_subtypeVal.tendsto _).comp (hu.mono_right nhdsWithin_le_nhds)
+  filter_upwards [h.eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto hf₃ hp
+    hr hq op or oq hk hisol hdense w₀.property hr₀ honce ha hb hu' hR hεu hεv hG, hR]
+    with n hn hRn
+  refine ⟨hRn, (ENNReal.continuousAt_toReal (hTtop _ hRn)).comp hTc.continuousAt, ?_⟩
+  -- Near `u n`, the points of `Y` are unbroken, and `π` sends them near `π (u n)` in `S`.
+  have hπt : Tendsto π (𝓝 (u n)) (𝓝[(negGradientFlow g hf).unstableSet p ∩
+      (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {a}] (π (u n))) :=
+    tendsto_nhdsWithin_iff.2 ⟨hπc.continuousAt,
+      Filter.mem_of_superset (hRo.mem_nhds hRn) fun w hw ↦ hπS w hw⟩
+  filter_upwards [hπt.eventually hn.2, hRo.mem_nhds hRn] with w hw hRw
+  have hTn := hTt _ hRn
+  have hTw := hTt w hRw
+  simp only [hT, hπ] at hTn hTw
+  rw [hTn, hTw]
+  exact hw
 
 end SymplecticGeometry
 
