@@ -694,7 +694,7 @@ of part 77, which parts 79 and 80 use.
 | Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/MorseSmale.lean`) | *Hamiltonian Floer cohomology* |
 | Orientation line of a module over an ordered commutative ring, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
 | Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*) | *Stein domains* |
-| Stein domain; deformation equivalence of Stein domains and of Weinstein domains; the Weinstein domain $\mathcal W(V,\phi)$ | `Geometry/Manifold/Complex/SteinDomain/`, `Geometry/Symplectic/Weinstein/Deformation.lean`, `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` | *Stein domains* |
+| Stein domain; the two deformation relations, for Stein and for Weinstein domains; the Weinstein domain $\mathcal W(V,\phi)$ | `Geometry/Manifold/Complex/SteinDomain/`, `Geometry/Symplectic/Weinstein/Deformation.lean`, `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` | *Stein domains* |
 
 ### Standard model: the definitions and their API
 
