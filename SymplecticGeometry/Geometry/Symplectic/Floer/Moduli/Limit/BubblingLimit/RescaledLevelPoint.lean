@@ -43,7 +43,9 @@ There the points of `Q` are the lifts, so they tend to `z`, and `wQ = z`
 bubbling point (`ChainLimit.fract_notMem_Z_of_mem_P`, in `ChainLimit.lean`). The field
 `ChainLimit.isLevelSourceOfNotMem_of_mem_P` maps the constant levels of `Q` to levels of that tree
 with the constant sphere at `B.cylinderMap i wQ`, so the limit above is the value of the sphere of
-the image level, at every point.
+the image level, at every point. The same section shows that the points of `x` are eventually
+not nodes of the domains of the `y ν`, off the places of the children of `x`, when every lift is
+a point of `Q`.
 
 ## Main results
 
@@ -56,6 +58,10 @@ the image level, at every point.
   `ChainLimit.tendsto_u_levelPoint_center_add_smul_sphere`: over `z ∈ h.P i`, when the points of
   `Q` tend to `z` and its constant levels are mapped with the constant value `B.cylinderMap i wQ`,
   the same maps converge to the sphere of the image of `x`.
+* `ChainLimit.eventually_levelPoint_center_add_smul_notMem_nodeSet`: when the points of `Q` are
+  the lifts of the points of attachment of the roots at `z`, and every lift is one of them, the
+  points of `x` at moving `w ν → w'`, with `w'` off the places of the children of `x`, are
+  eventually not nodes.
 
 ## References
 
@@ -67,7 +73,7 @@ the image level, at every point.
 
 public section
 
-open Filter Set Topology TauCeti
+open Filter Set Topology TauCeti NodalGluing
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
@@ -166,6 +172,48 @@ theorem tendsto_u_levelPoint_center_add_smul_sphere (he : IsInducing e) {i : Fin
   obtain rfl := hQ.eq_of_tendsto hzQ
   rw [hR.sphere_eq x, hm]
   exact h.tendsto_u_levelPoint_center_add_smul he hQ x.property (h.fract_notMem_Z_of_mem_P hz) hw
+
+/-- **The points of a ghost level over a point that does not bubble are eventually not nodes.**
+Let the shifts of the levels drift apart on each cylinder, and let `Y a` be lifts to the plane,
+tending to `z`, of the shifted points of attachment of the root components `a` attached at `z` on
+the level `i` (`TrajectoryDomain.IsAttachmentLift`). Let `Q` be a tree of rescaled differences
+along `id`, with centres `cQ` and scales `εQ`, whose points `zQ b` are lifts `Y a` and which has
+every lift `Y a` among its points. Then for each constant level `x` of `Q` and points `w ν → w'`
+with `w'` not the place `Q.w b` of a child `b` of `x`, the point
+`h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` is eventually not a node of the domain of `y ν`.
+
+A node on the cylinder is where a root is attached. The roots at `z` are attached at their lifts
+`Y a`, which are points of `Q` and so eventually differ from these points
+(`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`); the other roots are
+attached near other points, or on other levels, while these points tend to `z`
+(`ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`). -/
+theorem eventually_levelPoint_center_add_smul_notMem_nodeSet
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i : Fin (B.k + 1)} {z : ℝ × ℝ}
+    {Y : rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ i z → ℕ → ℝ × ℝ}
+    (hY : ∀ a, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
+      (fun ν ↦ h.spheres.f ν a.val) (fun ν ↦ c (h.lev i).1 (h.lev i).2 ν) z (Y a))
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) (hzQ : ∀ b, ∃ a, zQ b = Y a)
+    (hYQ : ∀ a, ∃ b, zQ b = Y a) {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ}
+    (hw : Tendsto w atTop (𝓝 w')) (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    ∀ᶠ ν in atTop, (h.levelPoint i (cQ x ν + εQ x ν • w ν) ν : GluedCurve (y ν).domain.data) ∉
+      nodeSet (y ν).domain.data := by
+  obtain rfl : wQ = z := hQ.eq_of_tendsto fun b ↦ by
+    obtain ⟨a, ha⟩ := hzQ b
+    exact ha ▸ (hY a).tendsto
+  have hp := hQ.tendsto_center_add_smul hx hw
+  refine h.eventually_levelPoint_notMem_nodeSet_of_eventually_ne fun a ha hr ↦ ?_
+  by_cases hz : a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ i wQ
+  · -- The root `a` is attached at its lift, a point of `Q`, which these points avoid.
+    obtain ⟨b, hb⟩ := hYQ ⟨a, hz⟩
+    have hYa := hY ⟨a, hz⟩
+    filter_upwards [h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (i := i) hp
+      hYa.tendsto (hb ▸ hQ.eventually_center_add_smul_ne_apply hx hw hw' b)] with ν hν heq
+    rw [hYa.cylinderCoord_eq ν, Prod.mk.injEq, add_right_inj] at heq
+    exact hν (h.levelPoint_eq_levelPoint_iff.2 ⟨heq.1.symm, heq.2.symm⟩)
+  · -- Any other root is attached near another point of the level, or on another level.
+    exact h.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto hc hp hr fun hi he ↦
+      hz (mem_rootComponentsAt.2 ⟨ha, hi, congrArg Prod.fst he, congrArg Prod.snd he⟩)
 
 end Ghost
 
