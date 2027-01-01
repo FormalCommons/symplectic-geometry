@@ -294,28 +294,35 @@ section transportAlong
 variable {Y : ℝ → (x : M) → TangentSpace I x} {y : contractiblePeriodicSolutions Y 1}
   {Z : ℝ → (x : M) → TangentSpace I x} {z : contractiblePeriodicSolutions Z 1}
 
+/-- **Carrying a raw cap with a glued sphere along a free homotopy** `F`: the disc class of
+`a +ᵥ D` carried along `F` is that of `D` carried along `F`, translated by the Hurewicz class of
+the sphere `a`. Carrying moves the glued sphere by base-point change along the seam of `F`,
+which does not change its Hurewicz class. -/
+theorem mk_transportAlong_vadd (F : ContinuousMap.HomotopyWith (orbitLoop x).toContinuousMap
+    (orbitLoop y).toContinuousMap fun g ↦ g 0 = g 1) (a : Additive (π_ 2 M (x.val 0)))
+    (D : RawCap (orbitLoop x)) :
+    mk (RawCap.transportAlong F (a +ᵥ D)) =
+      hurewiczSphericalHom (x.val 0) 1 a +ᵥ mk (RawCap.transportAlong F D) := by
+  rw [RawCap.transportAlong_vadd, mk_vadd, hurewiczSphericalHom_homotopyGroupTransport,
+    ofMul_toMul]
+
 /-- **Transport of disc classes along a free homotopy of loops** `F` from the loop of `x` to the
 loop of `y`, orbits of possibly different fields. The pair `(D, h)`, which stands for the disc
 class `D - h`, goes to the pair `(D', h)`, where `D'` is the raw cap `D` carried along `F`
 (`TauCeti.Floer.RawCap.transportAlong`): the spherical class `h` is kept. This is well defined
-since carrying a raw cap along `F` moves a glued sphere by base-point change along the seam of
-`F`, which does not change its Hurewicz class. -/
+by `mk_transportAlong_vadd`. -/
 def transportAlong (F : ContinuousMap.HomotopyWith (orbitLoop x).toContinuousMap
     (orbitLoop y).toContinuousMap fun g ↦ g 0 = g 1) (q : DiscClass x) : DiscClass y :=
+  -- `AddMonoidHom.id _` applied to a class is that class by definition.
   InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
-    (AddMonoidHom.id _) (fun D ↦ mk (RawCap.transportAlong F D))
-    (fun a D ↦ by
-      rw [RawCap.transportAlong_vadd, mk_vadd, hurewiczSphericalHom_homotopyGroupTransport,
-        AddMonoidHom.id_apply, ofMul_toMul]) q
+    (AddMonoidHom.id _) (fun D ↦ mk (RawCap.transportAlong F D)) (mk_transportAlong_vadd F) q
 
 theorem transportAlong_def (F : ContinuousMap.HomotopyWith (orbitLoop x).toContinuousMap
     (orbitLoop y).toContinuousMap fun g ↦ g 0 = g 1) (q : DiscClass x) :
     transportAlong F q =
       InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
-        (AddMonoidHom.id _) (fun D ↦ mk (RawCap.transportAlong F D))
-        (fun a D ↦ by
-          rw [RawCap.transportAlong_vadd, mk_vadd, hurewiczSphericalHom_homotopyGroupTransport,
-            AddMonoidHom.id_apply, ofMul_toMul]) q :=
+        (AddMonoidHom.id _) (fun D ↦ mk (RawCap.transportAlong F D)) (mk_transportAlong_vadd F)
+        q :=
   (rfl)
 
 /-- Transport along a free homotopy sends the disc class of a raw cap to the disc class of the

@@ -170,8 +170,7 @@ theorem pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHo
       eqToHom (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
         𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
         (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
-        ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
-          (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) := by
+        ModelWithCorners.interior_eq_interior_of_boundaryless) := by
   let := h.chartedSpace
   let := h.interiorChartedSpace hE
   let : ChartedSpace H ((⊤ : Opens X) : Set X) := Opens.instChartedSpace ⊤
