@@ -49,11 +49,12 @@ this is why the face is an argument. Each factor of the map is an isomorphism, s
   made of the stalk maps of the restriction map from `B` to `F` and of the boundary map.
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`:
   at a point `y` of `C ∖ bC`, with `K` a neighbourhood of `y` within `F`, `P = (F ∖ K) ∪ bF`
-  and `Q = F ∖ K`, let `s` be a section of the orientation sheaf of `B` read near `F ∖ bF` as a
+  and `Q = F ∖ K`, such that the inclusion `(bF, bF ∖ K) ⟶ (P, Q)` is an isomorphism on
+  `H_(d-1)`, let `s` be a section of the orientation sheaf of `B` read near `F ∖ bF` as a
   class `α ∈ H_d(F, P; k)`, and `γ ∈ H_(d-1)(C, C ∖ {y}; k)` with the same image in
   `H_(d-1)(P, P ∖ {y}; k)` as the connecting image `δ α ∈ H_(d-1)(P, Q; k)`. Then the map sends
   the germ of `s` at `y` to `γ`, with no sign. The proof passes to the face by
-  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap_germ_eq_of_singularHomologyMap`,
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap`,
   takes a class of `(bF, bF ∖ K)` from
   `TauCeti.TopTriple.exists_singularHomologyMap_ofSubsetInnerPairMap_eq_singularHomologyδOfSubset`,
   reads the boundary isomorphism by
@@ -349,17 +350,13 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     -- (through `TopCat.ofHom` of an inclusion or through `Set.inclusion`), which are equal by
     -- unfolding, and in the `eqToHom`s between the stalks at these equal points
     rfl
-  · intro x hxU hxP
-    have hx := orientationSheafRestrictMap_germ_eq_of_singularHomologyMap k
+  · exact orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap k
       (modelWithCornersHalfSpaceOrSelf.{w} (n + 1 : ℤ).toNat) hF hFB hFopen
-      finrank_ulift_euclideanSpace_fin sB α x hxU hxP (by
+      finrank_ulift_euclideanSpace_fin sB α fun x hxU hxP ↦ by
         refine Eq.trans ?_ (hs x hxU hxP)
         simp only [ConcreteCategory.comp_apply, sB]
         congr 2
-        exact (TopCat.Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _).symm)
-    rw [ConcreteCategory.comp_apply, hgerm x.val hxU]
-    simp only [ConcreteCategory.comp_apply] at hx
-    exact hx
+        exact (TopCat.Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _).symm
 
 end TauCeti.IsManifoldBoundaryPair
 
