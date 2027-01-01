@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Br
 import SymplecticGeometry.Geometry.Manifold.Boundary.EndpointCoordinate
 import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Charts
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Compact
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.IndexTwo
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.OnceBroken
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Coordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
@@ -115,7 +115,7 @@ A point `x` broken at `r` only has `ind p = ind r + 1 = ind q + 2`, its point on
 `W^u(p) ∩ W^s(r)` and its point on the level `b` in `W^u(r) ∩ W^s(q)`
 (`IsMorseSmaleGradient.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryLevelPoint_mem`, from
 the index drop `IsMorseSmaleGradient.manifoldMorseIndex_lt` along each piece;
-`Morse/Gradient/BrokenTrajectory/IndexTwo.lean`). The product of
+`Morse/Gradient/BrokenTrajectory/OnceBroken.lean`). The product of
 Weber's signs of the pieces is then `1` or `-1`, and Tau Ceti's
 `TauCeti.IsOrientingCoordinates.isLocalMax_iff_and_isLocalMin_iff_of_forall_exists_homeomorph_Ico`
 turns the two implications of
