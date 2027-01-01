@@ -559,7 +559,9 @@ of `x ν` form the forest `Fin k` with parent map `p` through `f ν`, let `g ν 
 pseudoholomorphic Möbius maps sending `∞` to the node of `f (χ ν) a` toward its parent, and let
 `L a` be a limit of the components `f (χ ν) a` read through `g ν a`, for gaps below
 `δ₀ (L a).b₀`, that does not bubble at `∞`, and such that the values of `f ν a` at that node
-tend to `(L a).w₀ ∞` along the whole sequence. Let the component `a` be attached
+tend to `(L a).w₀ ∞` along the whole sequence. Let the point of every child of `f (χ ν) a` on
+`f (χ ν) a`, read through `g ν a`, lie in the open unit disc of the affine chart. Let the
+component `a` be attached
 to the cylinder `c ν (i a)` at points whose coordinates `(s, t)` satisfy `s - τ ν (i a) → s₀ a`
 and `t → t₀ a`. Write `D a` for the sum, over `a` and its descendants `d`, of the energy of the
 limit sphere `(L d).w₀` plus the masses of the bubbling points of `L d`; and, for a level `j` and
@@ -665,6 +667,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ (η' a) (fun ν ↦ x (χ ν)) (fun ν ↦ f (χ ν) a)
         (fun ν ↦ g ν a)),
       (∀ a, η' a < δ₀ (L a).b₀) → (∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z) →
+      (∀ ν a b, p b = Option.some a → ∃ z : ℂ, ‖z‖ < 1 ∧
+        (g ν a).symm ((x (χ ν)).domain.flagPointToward (f (χ ν) a) (f (χ ν) b)) = z) →
       (∀ a, Tendsto (fun ν ↦ (x ν).sphereMap (f ν a).property
         (flagPoint (x ν).domain.data ((x ν).domain.parentDart (f ν a))).2) atTop
         (𝓝 ((L a).w₀ ∞))) →
@@ -749,15 +753,14 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   -- The thresholds of the trees of the bubbling points, level by level. The shifted cylinders
   -- converge pointwise off the translates of `Z j`, as `e` is an embedding.
   have hind : Topology.IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
-  have HB (j : Fin N) :=
+  choose η₁ hη₁ HB using fun j : Fin N ↦
     exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_parent_eq_none σ
     (x := x) (i := fun ν ↦ c ν j) (c := fun ν ↦ τ ν j) he he_inj (hℓ j) (hZ j) (hvper j)
     (hvint j) (hm j) fun y hy ↦ hind.tendsto_nhds_iff.2 ((hw j).tendsto_at hy)
-  choose η₁ hη₁ HB using HB
-  refine ⟨η₁, hη₁, fun η hη χ hχ T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hL ↦ ?_⟩
+  refine ⟨η₁, hη₁, fun η hη χ hχ T hT k p f hp i s₀ t₀ hlev g hg δ η' L hη' hL0 hdisc hL ↦ ?_⟩
   -- The merged tree of every component and its descendants along `x ∘ χ`, or sums `0`.
   obtain ⟨S, u, hSu, φF, hφF, hF⟩ := HF (x := fun ν ↦ x (χ ν)) (f := fun ν ↦ f (χ ν))
-    (fun ν ↦ hp (χ ν)) hg L hη' hL0
+    (fun ν ↦ hp (χ ν)) hg L hη' hL0 hdisc
     fun a ↦ ((hL a).comp hχ.tendsto_atTop).congr fun ν ↦ by rw [comp_apply, (hg ν a).1]
   replace hF a := (hF a).imp_right (And.imp_left not_hasNonconstSphereBelow_iff.2)
   refine ⟨S, u, hSu, ?_⟩
@@ -768,9 +771,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   set D : Fin k → ℝ := fun a ↦ ∑ d with IsAncestor p a d, (L d).totalEnergy
   -- The energy summed over the fixed trees of a component and its descendants is `D a`.
   have hD (j z) (a : B j z) : ∑ d with IsAncestor p a d, ∑ c, ω.energy (σ.J ((ℓ j).curve z.1))
-      OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a := by
-    rw [← hb₀ j z a]
-    exact sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
+      OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a :=
+    hb₀ j z a ▸ sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
   -- The root components at a bubbling point with a merged tree, their trees and embeddings.
   set P : ∀ j z, B j z → Prop := fun j z a ↦
     ¬ (¬HasNonconstSphereBelow p u a ∧ HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
