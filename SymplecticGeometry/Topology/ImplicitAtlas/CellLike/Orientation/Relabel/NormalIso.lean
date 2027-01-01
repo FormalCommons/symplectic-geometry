@@ -27,7 +27,8 @@ relabelled atlas at `I` and `Y'_I^s` for its closed stratum of `s`; as spaces th
   `Hom(k ⊗ o_s, j'^* o_(X'_I^reg)) ≅ o_(Y'_I^s)`, for the inclusion `j' : Y'_I^s → X'_I^reg`. Write
   `φ : Y'_I^s ≃ₜ Y_(f I)^s` for `relabelRegStratumIicHomeomorph f hf I s`,
   `ι : X'_I^reg → X_(f I)^reg` for the identity of the regular loci and `j` for the inclusion of
-  `Y_(f I)^s`. It is
+  `Y_(f I)^s`; every pullback along `φ` below, the square's included, is along the morphism
+  `(TopCat.isoOfHomeo φ).hom`. It is
   `j'^*` of the inverse of `regLocusRelabelOrientationIso` and the identification
   `j'^* ι^* ≅ φ^* j^*` of the square
   `ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel`,

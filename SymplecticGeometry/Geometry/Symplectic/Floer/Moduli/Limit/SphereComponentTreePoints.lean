@@ -254,12 +254,7 @@ theorem eventually_prodMk_val_f_g_invChart_symm_levelRescale_ne_coe {a a' : Fin 
     (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T.tendsto_levelRescale_of_isConvergentRoot j w)) tendsto_const_nhds ?_
   rcases eq_or_ne a a' with rfl | h
-  · refine .inr fun e ↦ ?_
-    have hz0 := SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ
-      (S.zero_notMem_atInfty_Z a) hz
-    rw [OnePoint.invChart_symm_of_ne_zero hz0, OnePoint.coe_eq_coe] at e
-    subst e
-    exact hw' (inv_ne_zero hz0) (by rwa [inv_inv, ContinuousLinearEquiv.apply_symm_apply])
+  · exact .inr (OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe fun h0 e ↦ hw' h0 (e ▸ hz))
   · exact .inl h
 
 /-! ### The points of the trees are eventually not special points -/

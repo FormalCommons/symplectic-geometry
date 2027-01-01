@@ -214,13 +214,15 @@ theorem ofHom_inclusion_comp_relabelRegStratumIicHomeomorph {s t : S} (hst : s �
   exact (σ.inclusion_relabelRegStratumIicHomeomorph_inclusion f hf I hst y).symm
 
 /-- The square of the inclusions of the closed strata in the regular loci, the identity
-`X_I^reg → X_(f I)^reg` and `relabelRegStratumIicHomeomorph` commutes. -/
+`X_I^reg → X_(f I)^reg` and `relabelRegStratumIicHomeomorph` commutes, with the homeomorphism as
+an isomorphism of `TopCat` (`TopCat.isoOfHomeo`). -/
 theorem ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel :
     TopCat.ofHom (ContinuousMap.subtypeVal ((σ.relabel f hf).regStratumIic I s)) ≫
         TopCat.ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap =
-      TopCat.ofHom (σ.relabelRegStratumIicHomeomorph f hf I s).toContinuousMap ≫
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.relabelRegStratumIicHomeomorph f hf I s)).hom ≫
         TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic (I.map f) s)) := by
-  rw [relabelRegStratumIicHomeomorph_def]
+  rw [TopCat.isoOfHomeo_hom, relabelRegStratumIicHomeomorph_def]
   exact 𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel_of_iff f hf I _
 
 /-- **`relabelRegStratumIicHomeomorph` is equivariant.** It intertwines the action of

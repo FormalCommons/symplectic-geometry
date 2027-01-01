@@ -25,6 +25,8 @@ natural isomorphism `tensorRight L^∨ ≅ ihom L`, which maps `m ⊗ λ` to `v 
 * `ModuleCat.tensorDualIhomNatIso_hom_app`: its component at `N` is the braiding followed by Tau
   Ceti's `ModuleCat.dualTensorIhomIso L N`.
 * `ModuleCat.tensorDualIhomNatIso_hom_app_tmul`: it maps `m ⊗ λ` to `v ↦ λ v • m`.
+* `ModuleCat.tensorDualIhomNatIso_naturality_left`: it is natural in `L`, as Tau Ceti's
+  `ModuleCat.dualTensorIhomIso_naturality_left` is.
 -/
 
 public section
@@ -69,6 +71,17 @@ theorem tensorDualIhomNatIso_hom_app_tmul (N : ModuleCat.{u} R) (m : N)
     (((tensorDualIhomNatIso L).hom.app N).hom (m ⊗ₜ f)).hom v = f v • m := by
   rw [tensorDualIhomNatIso_hom_app, hom_comp, LinearMap.comp_apply,
     MonoidalCategory.braiding_hom_apply, dualTensorIhomIso_hom_tmul]
+
+/-- The isomorphism `tensorDualIhomNatIso L` is natural in the finite projective module `L`: for
+`φ : L ⟶ M'`, whiskering by the dual map of `φ` and then contracting with `L` agrees with
+contracting with `M'` and then precomposing with `φ`. This is Tau Ceti's
+`ModuleCat.dualTensorIhomIso_naturality_left` with the dual on the right. -/
+theorem tensorDualIhomNatIso_naturality_left (M' : ModuleCat.{u} R) [Module.Finite R M']
+    [Module.Projective R M'] (φ : L ⟶ M') (N : ModuleCat.{u} R) :
+    N ◁ ofHom φ.hom.dualMap ≫ (tensorDualIhomNatIso L).hom.app N =
+      (tensorDualIhomNatIso M').hom.app N ≫ (pre φ).app N := by
+  rw [tensorDualIhomNatIso_hom_app, BraidedCategory.braiding_naturality_right_assoc,
+    tensorDualIhomNatIso_hom_app, Category.assoc, dualTensorIhomIso_naturality_left]
 
 end ModuleCat
 
