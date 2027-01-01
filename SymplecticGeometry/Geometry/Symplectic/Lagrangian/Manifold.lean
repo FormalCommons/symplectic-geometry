@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Dual
 import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 
@@ -19,13 +20,16 @@ immersions (`TauCeti.SmoothTwoForm.IsNondegenerate.IsLagrangianImmersion`). The 
 `W = df_x(T_x N)` of an isotropic map are their own radicals, so the pulled-back form `f^* σ`
 vanishes and each of its kernels is the whole tangent space of `N`.
 From an empty source, the immersion and isotropy conditions hold vacuously, so only the
-dimension count `2 * dim N = dim M` is left.
+dimension count `2 * dim N = dim M` is left. Into a zero-dimensional target, every map is
+Lagrangian, since the zero subspace of a zero space is Lagrangian.
 
 ## Main results
 
 * `TauCeti.SmoothTwoForm.IsNondegenerate.isLagrangianImmersion_iff_of_isEmpty`: a map from an
   empty manifold is a Lagrangian immersion exactly when the source has half the dimension of
   the target.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.isLagrangianMap_of_subsingleton`: every map into a
+  zero-dimensional manifold is a Lagrangian map.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.range_mfderiv_le_orthogonal`:
   `W ≤ W^ω` for the tangent images `W` of an isotropic map.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap.range_mfderiv_inf_orthogonal`:
@@ -59,6 +63,15 @@ theorem isLagrangianImmersion_iff_of_isEmpty [IsEmpty N] :
     hσ.IsLagrangianImmersion J f ↔ 2 * finrank ℝ E' = finrank ℝ E :=
   ⟨fun h ↦ h.two_mul_finrank, fun h ↦
     ⟨IsImmersion.of_isEmpty J I ∞ f, isIsotropicMap_iff_forall.2 isEmptyElim, h⟩⟩
+
+omit [FiniteDimensional ℝ E] in
+/-- **Maps into a zero-dimensional manifold.** When the model space of `M` is zero, every map
+`f : N → M` is a Lagrangian map: each tangent space of `M` is zero, and its zero subspace is
+Lagrangian. -/
+theorem isLagrangianMap_of_subsingleton [Subsingleton E] (f : N → M) :
+    hσ.IsLagrangianMap J f := isLagrangianMap_iff_forall.mpr fun x ↦ by
+  rw [Subsingleton.elim (LinearMap.range _) ⊥]
+  exact SymplecticForm.isLagrangian_bot_iff.mpr inferInstance
 
 omit [FiniteDimensional ℝ E] in
 /-- The tangent images `W = df_x(T_x N)` of an isotropic map lie in their symplectic
