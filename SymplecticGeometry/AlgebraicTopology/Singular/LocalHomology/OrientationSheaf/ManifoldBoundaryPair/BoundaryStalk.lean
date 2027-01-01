@@ -34,7 +34,9 @@ the composite out.
   the orientation sheaf of `B` written out through `orientationSheaf_def` and
   `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`.
 * `orientationSheafGermBoundaryLocalHomology_res`: the map commutes with restriction, as
-  `TopCat.Presheaf.germ_res` does for germs.
+  `TopCat.Presheaf.germ_res` does for germs; `orientationSheafGermBoundaryLocalHomology_res'` and
+  `orientationSheafGermBoundaryLocalHomology_res_apply` are its forms for `simp`, as
+  `TopCat.Presheaf.germ_res'` and `TopCat.Presheaf.germ_res_apply` are for germs.
 
 ## References
 
@@ -124,7 +126,9 @@ theorem orientationSheafGermBoundaryLocalHomology_eq (h : IsManifoldBoundaryPair
 
 /-- `orientationSheafGermBoundaryLocalHomology` commutes with restriction: for `U ⊆ V` and
 `y ∈ B ∩ U`, restricting a section from `V` to `U` and reading its germ at `y` is reading its germ
-at `y` from `V`. This is `TopCat.Presheaf.germ_res` for this map. -/
+at `y` from `V`. This is `TopCat.Presheaf.germ_res` for this map. Its form applied to a section,
+`orientationSheafGermBoundaryLocalHomology_res_apply`, is a `simp` lemma, as
+`TopCat.Presheaf.germ_res_apply` is. -/
 @[reassoc, elementwise]
 theorem orientationSheafGermBoundaryLocalHomology_res (h : IsManifoldBoundaryPair Y B n)
     {m : ℕ} (hm : (n - 1).toNat = m) {U V : Opens Y} (i : U ⟶ V) (y : B)
@@ -134,6 +138,29 @@ theorem orientationSheafGermBoundaryLocalHomology_res (h : IsManifoldBoundaryPai
       h.orientationSheafGermBoundaryLocalHomology k hm V y (i.le hyU) := by
   rw [orientationSheafGermBoundaryLocalHomology_def, orientationSheafGermBoundaryLocalHomology_def,
     TopCat.Presheaf.germ_res_assoc]
+
+-- `_res` itself is not `simp`: `_res'` below proves it. Only its elementwise form is.
+attribute [simp] orientationSheafGermBoundaryLocalHomology_res_apply
+
+-- `simp` rewrites with `orientationSheafGermBoundaryLocalHomology_res_apply`.
+example (h : IsManifoldBoundaryPair Y B n) {m : ℕ} (hm : (n - 1).toNat = m) {U V : Opens Y}
+    (i : U ⟶ V) (y : B) (hyU : TopCat.ofHom (ContinuousMap.inclusion h.subset) y ∈ U)
+    (s : (h.orientationSheaf k).presheaf.obj (op V)) :
+    h.orientationSheafGermBoundaryLocalHomology k hm U y hyU
+        ((h.orientationSheaf k).presheaf.map i.op s) =
+      h.orientationSheafGermBoundaryLocalHomology k hm V y (i.le hyU) s := by
+  simp
+
+/-- A form of `orientationSheafGermBoundaryLocalHomology_res` for a morphism `i : op V ⟶ op U`,
+whose left side `simp` can match more often, as `TopCat.Presheaf.germ_res'` is for `germ_res`. -/
+@[reassoc (attr := simp)]
+theorem orientationSheafGermBoundaryLocalHomology_res' (h : IsManifoldBoundaryPair Y B n)
+    {m : ℕ} (hm : (n - 1).toNat = m) {U V : Opens Y} (i : op V ⟶ op U) (y : B)
+    (hyU : TopCat.ofHom (ContinuousMap.inclusion h.subset) y ∈ U) :
+    (h.orientationSheaf k).presheaf.map i ≫
+        h.orientationSheafGermBoundaryLocalHomology k hm U y hyU =
+      h.orientationSheafGermBoundaryLocalHomology k hm V y (i.unop.le hyU) :=
+  orientationSheafGermBoundaryLocalHomology_res k h hm i.unop y hyU
 
 end TauCeti.IsManifoldBoundaryPair
 
