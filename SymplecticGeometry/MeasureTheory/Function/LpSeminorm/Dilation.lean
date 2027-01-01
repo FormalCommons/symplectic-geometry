@@ -181,10 +181,10 @@ theorem MemLp.tendsto_eLpNorm_comp_smul_sub {f : E → F} (hf : MemLp f p μ) (h
   exact tendsto_eLpNorm_comp_smul_sub_of_approx fun _ hε ↦
     hf.induction_dense hp P (fun a s hs hμs _ _ ↦ ⟨_, by simp, hind a hs hμs⟩) hadd hε
 
-/-- **Continuity of the normalized dilation in `Lᵖ`.** For `f ∈ Lᵖ` on a finite-dimensional real
-normed space with an additive Haar measure and `p < ∞`, the maps `c • f (c • ·)` tend to `f` in
-`Lᵖ` as the real factor `c` tends to `1`. These are the weak derivatives of the dilates of a map
-with weak derivative `f`. -/
+/-- **Continuity of the normalized dilation in `Lᵖ`.** Let `μ` be an additive Haar measure on
+`E`, of finite dimension, and `p < ∞`. For `f ∈ Lᵖ(μ)`, the maps `c • f (c • ·)` tend to `f` in
+`Lᵖ(μ)` as the real factor `c` tends to `1`. If `f` is a weak derivative of `u`, then
+`c • f (c • ·)` is one of `u (c • ·)`. -/
 theorem MemLp.tendsto_eLpNorm_smul_comp_smul_sub {G : Type*} [NormedAddCommGroup G]
     [NormedSpace ℝ G] {f : E → G} (hf : MemLp f p μ) (hp : p ≠ ∞) :
     Tendsto (fun c : ℝ ↦ eLpNorm (fun x ↦ c • f (c • x) - f x) p μ) (𝓝 1) (𝓝 0) := by
