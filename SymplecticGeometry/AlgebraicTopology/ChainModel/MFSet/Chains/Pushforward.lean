@@ -107,10 +107,10 @@ def cellMapFamilyHomOver (f : Y ⟶ Z) : (Y.cellMapFamily X).HomOver f (Z.cellMa
     simp only [ConcreteCategory.comp_apply] at hx
     -- Both maps are `σ`, after the inverses of the isomorphisms of cells; the `change` unfolds
     -- the restrictions of the family and the composites, whose points `rw` cannot reach.
-    change σ (inv (Y.faceIso i t) (inv (f.iso (Y.faceIdx i t)) x)).val =
-      σ (inv (f.iso i) (inv (Z.faceIso _ _)
-        (ConcreteCategory.hom (eqToHom (congrArg Z.cell (f.map_faceIdx i t))) x)).val)
-    rw [hx, PLCell.Iso.inv_face_apply_coe]
+    change σ (Y.cellFaceMap i t (inv (f.iso (Y.faceIdx i t)) x)) =
+      σ (inv (f.iso i) (Z.cellFaceMap (f.map i) ((f.iso i).idxIso t)
+        (ConcreteCategory.hom (eqToHom (congrArg Z.cell (f.map_faceIdx i t))) x)))
+    rw [cellFaceMap_apply, cellFaceMap_apply, hx, PLCell.Iso.inv_face_apply_coe]
 
 /-- The morphism of families over `f` precomposes a map on the cell of `i` with the inverse of
 `f.iso i`.

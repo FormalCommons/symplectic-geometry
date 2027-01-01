@@ -117,7 +117,9 @@ def equivariantFamilyFst :
   -- Both sides are the first component of the map of `σ`, read through the inverse of the face
   -- identification of total cells at `(t, ⊤)` (`equivariantFamily_res_map_apply`).
   app_res i t σ := ContinuousMap.ext fun x => congrArg Prod.fst
-    (equivariantFamily_res_map_apply (X := X) i t σ x)
+    ((equivariantFamily_res_map_apply (X := X) i t σ x).trans
+      (congrArg (EquivariantCellMap.map (X := X) σ) (Y.toMFSet.cellFaceMap_apply i
+        ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx) x).symm))
 
 /-- The first component of an equivariant map `σ`, at a point `x` of the total cell, is the first
 component of `σ x`. -/

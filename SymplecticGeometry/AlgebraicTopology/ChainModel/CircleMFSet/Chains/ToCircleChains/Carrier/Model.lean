@@ -334,27 +334,29 @@ variable (Y) in
 map $\varphi_t \times r_t$ from $\mathrm{cell}(i_t) \times \mathbb C$ to
 $\mathrm{cell}(i) \times \mathbb C$, where $i_t$ is the face index `Y.base.faceIdx i t`, sending
 `(q, z)` to `(n, r * z)`. Here `n` is the point of the face at `t` that the face identification of
-the bases `Y.base.faceIso i t` sends to `q`, and `r` is the unit complex number of minus the face
-shift `Y.faceShift i t n` (`faceRotation_apply`). -/
+the bases `Y.base.faceIso i t` sends to `q`, read in the base cell by the face map
+`Y.base.cellFaceMap i t`, and `r` is the unit complex number of minus the face shift
+`Y.faceShift i t n` (`faceRotation_apply`). -/
 def faceRotation (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
     C(Y.base.cell (Y.base.faceIdx i t) × ℂ, Y.base.cell i × ℂ) where
-  toFun x := ((inv (Y.base.faceIso i t) x.1).val,
+  toFun x := (Y.base.cellFaceMap i t x.1,
     ((-Y.faceShift i t (inv (Y.base.faceIso i t) x.1)).toCircle : ℂ) * x.2)
   continuous_toFun := by
     have hn : Continuous fun x : Y.base.cell (Y.base.faceIdx i t) × ℂ ↦
         inv (Y.base.faceIso i t) x.1 :=
       (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.base.faceIso i t)))).continuous.comp
         continuous_fst
-    exact (continuous_subtypeVal.comp hn).prodMk
+    exact ((Y.base.cellFaceMap i t).continuous.comp continuous_fst).prodMk
       ((AddCircle.continuous_toCircle.comp
         ((Y.isPLMap_faceShift i t).continuous.comp hn).neg).subtypeVal.mul continuous_snd)
 
 variable (Y) in
-/-- The face rotation sends `(q, z)` to `(n, (-faceShift i t n).toCircle * z)`, where `n` is the
-point of the face at `t` that `Y.base.faceIso i t` sends to `q`. -/
+/-- The face rotation sends `(q, z)` to the pair of `Y.base.cellFaceMap i t q` and
+`(-faceShift i t n).toCircle * z`, where `n` is the point of the face at `t` that
+`Y.base.faceIso i t` sends to `q`. -/
 theorem faceRotation_apply (i : Y.base.ι) (t : (Y.base.cell i).Idx)
     (x : Y.base.cell (Y.base.faceIdx i t) × ℂ) :
-    faceRotation Y i t x = ((inv (Y.base.faceIso i t) x.1).val,
+    faceRotation Y i t x = (Y.base.cellFaceMap i t x.1,
       ((-Y.faceShift i t (inv (Y.base.faceIso i t) x.1)).toCircle : ℂ) * x.2) :=
   (rfl)
 
@@ -384,9 +386,10 @@ theorem lineBundleModelMap_res_apply (t : (Y.base.cell i).Idx)
     (x : Y.base.cell (Y.base.faceIdx i t) × ℂ) :
     lineBundleModelMap P e ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) x =
       lineBundleModelMap P e σ (faceRotation Y i t x) := by
-  rw [lineBundleModelMap_apply, lineBundleModelMap_apply, faceRotation_apply, ← e.res_val i t,
-    equivariantFamily_res, equivariantFamily_res, EquivariantCellMap.faceAt_map_apply_mk_zero,
-    EquivariantCellMap.faceAt_map_apply_mk_zero, Prod.smul_fst, Prod.smul_fst]
+  rw [lineBundleModelMap_apply, lineBundleModelMap_apply, faceRotation_apply,
+    MFSet.cellFaceMap_apply, ← e.res_val i t, equivariantFamily_res, equivariantFamily_res,
+    EquivariantCellMap.faceAt_map_apply_mk_zero, EquivariantCellMap.faceAt_map_apply_mk_zero,
+    Prod.smul_fst, Prod.smul_fst]
   -- Moving both coordinates of a point of $E(X)$ by `g` moves the vector by `g`. The action of
   -- `Circle` on `totalSpace P` is that of the product (`totalSpace` is `TopCat.of` of it), so
   -- `g • (a, b)` is `(g • a, g • b)` by definition.
