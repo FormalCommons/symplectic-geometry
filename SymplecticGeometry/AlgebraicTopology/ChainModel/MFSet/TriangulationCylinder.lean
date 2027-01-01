@@ -791,6 +791,26 @@ theorem inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe (i : Y.ι) (s : (
     CategoryTheory.comp_apply]
   exact PLCell.inv_cylinderFaceAtZeroIso_apply_coe _
 
+/-- In `triangulationCylinder a`, the inverse of the face identification of the cylinder of `i`
+at `⊤ × {0}` sends a point `x` of the cell of `zero (Y.faceIdx i ⊤)` to a point of the cylinder
+whose first coordinate, taken back to `Y.cell i` by the inverse of `τ.cellIso i`, is `x`, read in
+the cell of `zero i`, which is `Y.cell i`, along `Y.faceIdx i ⊤ = i`. -/
+theorem inv_cellIso_fst_inv_triangulationCylinder_faceIso_cyl_atZero_top_apply (i : Y.ι)
+    (x : (triangulationCylinder a).cell
+      ((triangulationCylinder a).faceIdx (cyl i) (atZero ⊤ : (τ.cell i).CylinderIdx))) :
+    inv (τ.cellIso i)
+        (inv ((triangulationCylinder a).faceIso (cyl i) (atZero ⊤ : (τ.cell i).CylinderIdx))
+          x).val.1 =
+      ConcreteCategory.hom (eqToHom (congrArg (triangulationCylinder a).cell
+        ((triangulationCylinder_faceIdx_cyl_atZero a i ⊤).trans
+          (congrArg zero (Y.faceIdx_top i))))) x := by
+  rw [inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe, PLCell.fst_cylinderAtZero,
+    τ.inv_faceIso_apply_coe, inv_faceIso_top_apply_coe]
+  -- The two casts then differ only in being read in `Y.cell` or in the cells of the cylinder,
+  -- whose cell at `zero j` is `Y.cell j` by definition (`triangulationCylinder_cell_zero`).
+  simp only [PLCell.PLTriangulation.isoToPLCell_apply,
+    PLCell.PLTriangulation.inv_isoToPLCell_apply]
+
 /-- In `triangulationCylinder a`, the face of the cylinder of `i` at `σ × {1}` is identified
 with the cell of `a.idx i σ` by `PLCell.cylinderFaceAtOneIso σ`, followed by `a.iso i σ`. -/
 @[simp]
