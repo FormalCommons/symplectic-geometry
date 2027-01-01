@@ -33,7 +33,10 @@ On a generator `g = (f, σ)` of degree `n`, with its standard orientation, it ta
 the singular simplex $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$
 (`SymplecticGeometry.CircleMFSet.pairSectionBorel_f_chainsLof`,
 `SymplecticGeometry.CircleMFSet.postcomp_prodFstBase_pairSection_val_apply`). This is the map
-$\Psi$ in the proof of [Pardon2016, Lemma 8.7.10].
+$\Psi$ in the proof of [Pardon2016, Lemma 8.7.10]. Up to the homeomorphism `ofSpaceHomeomorph` of
+the ambient space of `CirclePair.ofSpace X` with `X`, $k_g$ is the image of `σ` under
+`CircleMFSet.pairSectionOrbitFamilyHom`, whose values `pairSectionOrbitFamilyHom_app_apply` gives
+in $(X \times F)/S^1$; `prodFstBase` is what lands it in $B(X)$ itself.
 
 Followed instead by the projection $((X \times F) \times E)/S^1 \to (X \times E)/S^1$ that
 forgets `F`, the first two maps give `simplicialChainsIso` for `X`, on the nose
@@ -53,19 +56,15 @@ homology in every degree, $\Psi$ is `simplicialChainsIso` for `X` followed by
 the identifications through which
 `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIsoBorel_inv` is stated.
 
-As `simplicialChainsIso`, everything is in `Type`.
+As `simplicialChainsIso`, everything in this file is in `Type`.
 
-## Main definitions
+## Main definition
 
-* `SymplecticGeometry.circleBorel.prodFstBase`: the map
-  $((X \times F) \times E)/S^1 \to B(X)$ of orbit spaces that forgets `E`.
 * `SymplecticGeometry.CircleMFSet.pairSectionBorel`: the chain map $\Psi$ from `S.chains X R` to
   the singular chains of $B(X)$.
 
 ## Main results
 
-* `SymplecticGeometry.circleBorel.homologyMap_prodFstBase`: on homology, the projection that
-  forgets `E` is the projection that forgets `F` followed by `universalChainsHomologyIso`.
 * `SymplecticGeometry.CircleMFSet.pairSectionBorel_f_chainsLof`: the value of $\Psi$ on a
   generator, a singular simplex, whose values
   `SymplecticGeometry.CircleMFSet.postcomp_prodFstBase_pairSection_val_apply` gives.
@@ -91,127 +90,6 @@ open CategoryTheory MulAction TauCeti
 namespace SymplecticGeometry
 
 open CirclePair
-
-namespace circleBorel
-
-/-! ### The projection that forgets `E` -/
-
-universe u
-
-variable (X E : Type u) [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul Circle X]
-  [TopologicalSpace E] [MulAction Circle E]
-
-/-- The equivariant map $(X \times ES^1) \times E \to E(X)$, `((x, u), e) ↦ (x, u)`, to the
-total space of the circle pair $(X, \emptyset)$. -/
-def prodFstProj :
-    (X × ULift.{u} circleUniversalSpace) × E →[Circle] totalSpace (ofSpace (TopCat.of X)) where
-  toFun p := ((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.1.2)
-  map_smul' g p := by
-    refine totalSpace.ext ?_ rfl
-    have h := smul_fst (ofSpace (TopCat.of X)) g
-      ((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.1.2)
-    rw [ofSpace_act_fst_apply', Homeomorph.apply_symm_apply] at h
-    exact h.symm
-
-omit [TopologicalSpace E] in
--- Not `@[simp]`: its right side is a point of `totalSpace _` written as a pair, as at
--- `universalProj_apply`.
-lemma prodFstProj_apply (p : (X × ULift.{u} circleUniversalSpace) × E) :
-    prodFstProj X E p = ((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.1.2) :=
-  (rfl)
-
-lemma continuous_prodFstProj : Continuous (prodFstProj X E) :=
-  ((ofSpaceHomeomorph (TopCat.of X)).symm.continuous.comp
-    (continuous_fst.comp continuous_fst)).prodMk (continuous_snd.comp continuous_fst)
-
-/-- The map of orbit spaces $((X \times ES^1) \times E)/S^1 \to B(X)$, to the Borel construction
-of the circle pair $(X, \emptyset)$, induced by `prodFstProj`, `((x, u), e) ↦ (x, u)`. -/
-def prodFstBase :
-    TopCat.of (orbitRel.Quotient Circle ((X × ULift.{u} circleUniversalSpace) × E)) ⟶
-      baseSpace (ofSpace (TopCat.of X)) :=
-  TopCat.ofHom ((prodFstProj X E).orbitRelQuotientContinuousMap (continuous_prodFstProj X E))
-
-/-- `prodFstBase` sends the orbit of `((x, u), e)` to the orbit of `(x, u)`. -/
--- The domain of the continuous map is the orbit space, as at `universalSnd_mk`.
-@[simp]
-lemma prodFstBase_mk (p : (X × ULift.{u} circleUniversalSpace) × E) :
-    DFunLike.coe (F := C(orbitRel.Quotient Circle ((X × ULift.{u} circleUniversalSpace) × E),
-        baseSpace (ofSpace (TopCat.of X))))
-      (prodFstBase X E).hom (Quotient.mk _ p) = quotientMap _ (prodFstProj X E p) :=
-  (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p).trans (quotientMap_apply _ _).symm
-
-/-- The equivariant map $(X \times ES^1) \times E \to (X \times E) \times ES^1$ that reorders the
-factors, `((x, u), e) ↦ ((x, e), u)`. -/
-def prodSwapHom :
-    (X × ULift.{u} circleUniversalSpace) × E →[Circle] (X × E) × ULift.{u} circleUniversalSpace
-    where
-  toFun p := ((p.1.1, p.2), p.1.2)
-  map_smul' _ _ := rfl
-
-/-- The map of orbit spaces
-$((X \times ES^1) \times E)/S^1 \to ((X \times E) \times ES^1)/S^1$ induced by `prodSwapHom`,
-`((x, u), e) ↦ ((x, e), u)`. -/
-def prodSwap :
-    TopCat.of (orbitRel.Quotient Circle ((X × ULift.{u} circleUniversalSpace) × E)) ⟶
-      TopCat.of (orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace)) :=
-  TopCat.ofHom ((prodSwapHom X E).orbitRelQuotientContinuousMap
-    (((continuous_fst.comp continuous_fst).prodMk continuous_snd).prodMk
-      (continuous_snd.comp continuous_fst)))
-
-omit [ContinuousSMul Circle X] in
-/-- `prodSwap` sends the orbit of `((x, u), e)` to the orbit of `((x, e), u)`. -/
-@[simp]
-lemma prodSwap_mk (p : (X × ULift.{u} circleUniversalSpace) × E) :
-    DFunLike.coe (F := C(orbitRel.Quotient Circle ((X × ULift.{u} circleUniversalSpace) × E),
-        orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace)))
-      (prodSwap X E).hom (Quotient.mk _ p) = Quotient.mk _ ((p.1.1, p.2), p.1.2) :=
-  MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p
-
-/-- `prodSwap` followed by `universalSnd` is `prodFstBase`: both forget `E`. -/
-@[reassoc]
-lemma prodSwap_comp_universalSnd : prodSwap X E ≫ universalSnd X E = prodFstBase X E := by
-  ext q
-  induction q using Quotient.inductionOn with
-  | h p =>
-    rw [CategoryTheory.comp_apply, prodSwap_mk, universalSnd_mk, prodFstBase_mk,
-      universalProj_apply, prodFstProj_apply]
-
-variable [ContinuousSMul Circle E]
-
-omit [ContinuousSMul Circle X] [ContinuousSMul Circle E] in
-/-- `prodSwap` followed by `universalFst` is the map of orbit spaces
-$((X \times ES^1) \times E)/S^1 \to (X \times E)/S^1$ of the first projection
-$X \times ES^1 \to X$ (`orbitProdMap`): both forget $ES^1$. -/
-@[reassoc]
-lemma prodSwap_comp_universalFst
-    (hfst : ∀ (c : Circle) (x : X × ULift.{u} circleUniversalSpace),
-      ContinuousMap.fst (c • x) = c • ContinuousMap.fst x) :
-    prodSwap X E ≫ universalFst X E = TopCat.ofHom (orbitProdMap E ContinuousMap.fst hfst) := by
-  ext q
-  induction q using Quotient.inductionOn with
-  | h p =>
-    rw [CategoryTheory.comp_apply, prodSwap_mk]
-    exact (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ _).trans
-      (orbitProdMap_mk _ hfst p).symm
-
-/-- **The projection that forgets `E`, on homology.** If `E` is contractible and its orbit
-projection is a principal bundle, the map on the homology of singular chains of `prodFstBase`,
-$((X \times ES^1) \times E)/S^1 \to B(X)$, is that of the map
-$((X \times ES^1) \times E)/S^1 \to (X \times E)/S^1$ of the first projection
-$X \times ES^1 \to X$, followed by `universalChainsHomologyIso`. -/
-theorem homologyMap_prodFstBase [ContractibleSpace E] (hE : HasPrincipalOrbitBundle Circle E)
-    (k : Type u) [Ring k] (n : ℕ)
-    (hfst : ∀ (c : Circle) (x : X × ULift.{u} circleUniversalSpace),
-      ContinuousMap.fst (c • x) = c • ContinuousMap.fst x) :
-    HomologicalComplex.homologyMap ((singularChains k).map (prodFstBase X E)) n =
-      HomologicalComplex.homologyMap
-          ((singularChains k).map (TopCat.ofHom (orbitProdMap E ContinuousMap.fst hfst))) n ≫
-        (universalChainsHomologyIso X E n hE k).hom := by
-  rw [← prodSwap_comp_universalSnd, ← prodSwap_comp_universalFst X E hfst, Functor.map_comp,
-    Functor.map_comp, HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_comp,
-    Category.assoc, homologyMap_universalFst_comp_universalChainsHomologyIso_hom]
-
-end circleBorel
 
 namespace CircleMFSet
 
@@ -298,7 +176,7 @@ theorem postcomp_prodFstBase_pairSection_val_apply {n : ℕ}
   -- through the index of `g` and not through that of the image generator.
   refine (congrArg (prodFstBase X E) h).trans ?_
   rw [pairSection_app, EquivariantCellMap.pair_map_apply]
-  exact (prodFstBase_mk X E _).trans (congrArg _ (prodFstProj_apply X E _))
+  exact prodFstBase_mk X E _
 
 /-- **The pairing with a section, followed by the projection that forgets $ES^1$.** The map of
 chains of the pairing with `e`, followed by the isomorphism `simplicialChainsIso` for
@@ -329,7 +207,7 @@ theorem homologyMap_pairSectionBorel [ContractibleSpace E] (n : ℕ) :
   have hfst : ∀ (c : Circle) (x : X × ULift.{0} circleUniversalSpace),
       ContinuousMap.fst (c • x) = c • ContinuousMap.fst x := fun _ _ => rfl
   rw [pairSectionBorel_def, HomologicalComplex.homologyMap_comp,
-    HomologicalComplex.homologyMap_comp, homologyMap_prodFstBase X E hE R n hfst,
+    HomologicalComplex.homologyMap_comp, homologyMap_prodFstBase X E n hE R hfst,
     ← chainsMap_pairSection_comp_simplicialChainsIso_hom_comp hE X R e hfst,
     HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_comp, Category.assoc,
     Category.assoc]
