@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.AdjointCutoff.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.DomainCutoff
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import TauCeti.MeasureTheory.Measure.LocallyNull
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # The adjoint of the weak `∂̄` and the weak `∂̄` on `(0,1)`-forms do not enlarge supports
@@ -111,7 +112,7 @@ private theorem ae_imp_of_forall_cutoff (hΩ : IsOpen Ω) (hψ₂ : ContinuousOn
       by_cases hyU : y ∈ U
       · rw [hy hyU, smul_zero]
       · rw [image_eq_zero_of_notMem_tsupport fun h ↦ hyU (hσU (hts ▸ h)).1, zero_smul]
-    have hp := h η (Complex.ofRealCLM.contMDiff.comp hσ).contMDiffOn
+    have hp := h η hσ.ofReal.contMDiffOn
       (fun y _ ↦ by rw [Complex.norm_real, Real.norm_of_nonneg (hσI y).1]; exact (hσI y).2)
       (funext fun y ↦ Complex.conj_ofReal _) (hts ▸ hσc) (hts ▸ hσU) hv hFU'
     filter_upwards [ae_restrict_of_ae hp, ae_restrict_mem hL.measurableSet] with y hy hyL
