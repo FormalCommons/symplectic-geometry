@@ -109,13 +109,15 @@ def relativeConeToRelChains (p : ℤ) (K : Compacts Y) :
     CochainComplex.mappingCone ((relativeConeInclusion R N Z p).app (op K)) ⟶
       ((TopPair.ofSubset ((Z K)ᶜ ∪ N : Set (TopCat.of M))).singularChainComplex R).extend
         (ComplexShape.embeddingUpIntLE p) :=
-  CochainComplex.mappingCone.desc _ 0 (relativeConeRelChainsMap R N Z p K) (by
-    rw [relativeConeInclusion_app_comp_relativeConeRelChainsMap]; simp)
+  CochainComplex.mappingCone.desc _ 0 (relativeConeRelChainsMap R N Z p K)
+    (CochainComplex.HomComplex.δ_zero_eq_ofHom
+      (relativeConeInclusion_app_comp_relativeConeRelChainsMap R N Z p K) _)
 
 lemma relativeConeToRelChains_def (p : ℤ) (K : Compacts Y) :
     relativeConeToRelChains R N Z p K =
-      CochainComplex.mappingCone.desc _ 0 (relativeConeRelChainsMap R N Z p K) (by
-        rw [relativeConeInclusion_app_comp_relativeConeRelChainsMap]; simp) :=
+      CochainComplex.mappingCone.desc _ 0 (relativeConeRelChainsMap R N Z p K)
+        (CochainComplex.HomComplex.δ_zero_eq_ofHom
+          (relativeConeInclusion_app_comp_relativeConeRelChainsMap R N Z p K) _) :=
   (rfl)
 
 /-- On the second term of the cone, `relativeConeToRelChains` is `relativeConeRelChainsMap`. -/

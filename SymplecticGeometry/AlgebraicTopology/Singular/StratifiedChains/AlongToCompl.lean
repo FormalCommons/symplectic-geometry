@@ -275,6 +275,24 @@ theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl
       _ _
     exact (hKp s.val hx.2).trans hx.1
 
+/-- **The augmentation condition for `stratifiedChainsAlongToCompl`.** Under the hypotheses of
+`stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl`, the horizontal
+differential of the double complex along `K` from column `1` to column `0`, followed by the
+identification `stratifiedChainsAlongDoubleComplexXIso` of column `0` and by
+`stratifiedChainsAlongColumnZeroToCompl`, vanishes. -/
+theorem stratifiedChainsAlongDoubleComplex_d_comp_XIso_hom_comp_columnZeroToCompl
+    (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
+    (hpB : p ∉ B) (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (A : Set M)
+    (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) (e : ∀ t, dim t = d → (L.line t ⟶ R))
+    (he : L.IsTopSignCompatible p d e) :
+    (stratifiedChainsAlongDoubleComplex L d hK h).d 1 0 ≫
+        (stratifiedChainsAlongDoubleComplexXIso L d hK h 0).hom ≫
+          stratifiedChainsAlongColumnZeroToCompl L d A hA e =
+      0 := by
+  rw [stratifiedChainsAlongDoubleComplex_d, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
+    stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl L d hK h hM hpB hKp
+      A hA e he, comp_zero]
+
 variable (p) in
 /-- **The map from the stratified chains along a family of sets to the relative chains of
 `(M, M \ A)`.** Let `M` be a manifold with boundary `(univ, B)` of dimension `d` with a cell-like
@@ -294,11 +312,9 @@ def stratifiedChainsAlongToCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
         (TopPair.ofSubset (Aᶜ : Set (TopCat.of M))) :=
   (stratifiedChainsAlongDoubleComplex L d hK h).totalAugmentation
     ((stratifiedChainsAlongDoubleComplexXIso L d hK h 0).hom ≫
-      stratifiedChainsAlongColumnZeroToCompl L d A hA e) (by
-    rw [stratifiedChainsAlongDoubleComplex_d, Category.assoc, Category.assoc,
-      Iso.inv_hom_id_assoc,
-      stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl L d hK h hM hpB
-        hKp A hA e he, comp_zero])
+      stratifiedChainsAlongColumnZeroToCompl L d A hA e)
+    (stratifiedChainsAlongDoubleComplex_d_comp_XIso_hom_comp_columnZeroToCompl L d hK h hM hpB hKp A
+      hA e he)
 
 variable (p) in
 theorem stratifiedChainsAlongToCompl_def (h : TauCeti.IsCellLike σ dim) {B : Set M}
@@ -308,11 +324,9 @@ theorem stratifiedChainsAlongToCompl_def (h : TauCeti.IsCellLike σ dim) {B : Se
     stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he =
       (stratifiedChainsAlongDoubleComplex L d hK h).totalAugmentation
         ((stratifiedChainsAlongDoubleComplexXIso L d hK h 0).hom ≫
-          stratifiedChainsAlongColumnZeroToCompl L d A hA e) (by
-        rw [stratifiedChainsAlongDoubleComplex_d, Category.assoc, Category.assoc,
-          Iso.inv_hom_id_assoc,
-          stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl L d hK h hM
-            hpB hKp A hA e he, comp_zero]) :=
+          stratifiedChainsAlongColumnZeroToCompl L d A hA e)
+        (stratifiedChainsAlongDoubleComplex_d_comp_XIso_hom_comp_columnZeroToCompl L d hK h hM hpB
+          hKp A hA e he) :=
   (rfl)
 
 variable (p) in

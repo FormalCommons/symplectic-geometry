@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
+public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.HomComplex
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import TauCeti.Algebra.Homology.HomologySequenceLemmas
@@ -612,15 +613,17 @@ def relativeConeRestrictionOfDisjoint (p : ℤ) {K L : Compacts Y} (hLK : L ≤ 
     (hL : Disjoint N (Z L)) :
     CochainComplex.mappingCone ((relativeConeInclusion R N Z p).app (op K)) ⟶
       (localChainKPresheaf R Z p).obj (op L) :=
-  CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op) (by
-    rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL]; simp)
+  CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op)
+    (CochainComplex.HomComplex.δ_zero_eq_ofHom
+      (relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL) _)
 
 variable {N Z} in
 lemma relativeConeRestrictionOfDisjoint_def (p : ℤ) {K L : Compacts Y} (hLK : L ≤ K)
     (hL : Disjoint N (Z L)) :
     relativeConeRestrictionOfDisjoint R p hLK hL =
-      CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op) (by
-        rw [relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL]; simp) :=
+      CochainComplex.mappingCone.desc _ 0 ((localChainKPresheaf R Z p).map (homOfLE hLK).op)
+        (CochainComplex.HomComplex.δ_zero_eq_ofHom
+          (relativeConeInclusion_app_comp_localChainKPresheaf_map_of_disjoint R p hLK hL) _) :=
   (rfl)
 
 variable {N Z} in
