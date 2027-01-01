@@ -346,23 +346,20 @@ theorem cast_cylinderLift_faceAt_atZero_top (i : Y.base.ι) (x : Y.EquivariantCe
       ((x.cylinderLift τ hτ).faceAt (atZero ⊤ : (τ.cell i).CylinderIdx)) =
       x.pushforward (triangulationCylinderι₀ τ hτ) := by
   refine (cast_eq_iff ((MFSet.triangulationCylinder_faceIdx_cyl_atZero _ i ⊤).trans
-    (congrArg TriangulationCylinderIdx.zero (Y.base.faceIdx_top i))) _ _).mpr fun p => ?_
+    (congrArg TriangulationCylinderIdx.zero (Y.base.faceIdx_top i))) _ _).mpr fun ⟨q, a⟩ => ?_
   refine Eq.trans ?_ (pushforward_map_apply _ x _).symm
-  rw [faceAt_map_apply, cylinderLift_map_apply, CircleCell.Hom.inv_totalIso,
+  rw [faceAt_map_apply_mk, cylinderLift_map_apply, CircleCell.Hom.inv_totalIso,
     totalIso_inv_cellHom_triangulationCylinderι₀_apply, triangulationCylinderι₀_spaceMap,
-    ContinuousMap.coe_id, Prod.map_id, id_eq]
-  refine congrArg x.map (Prod.ext ?_ ?_)
-  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_fst]
-    refine (congrArg (fun z => inv (τ.cellIso i) z.1)
-      (MFSet.inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe _ i ⊤ p.1)).trans ?_
-    dsimp only
-    rw [PLCell.fst_cylinderAtZero, τ.inv_faceIso_apply_coe, inv_faceIso_top_apply_coe]
-    simp only [PLCell.PLTriangulation.isoToPLCell_apply,
-      PLCell.PLTriangulation.inv_isoToPLCell_apply]
-  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_snd (B := (triangulationCylinder τ hτ).base)]
-    exact (congrArg (HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2)
-      ((triangulationCylinderFaceShift_cyl_atZero_apply τ hτ i ⊤ _).trans
-        (Y.faceShift_top i _))).trans (sub_zero (G := AddCircle (1 : ℝ)) _)
+    ContinuousMap.coe_id, Prod.map_id, id_eq, triangulationCylinder_faceShift,
+    triangulationCylinderFaceShift_cyl_atZero_apply, Y.faceShift_top,
+    sub_zero (G := AddCircle (1 : ℝ))]
+  refine congrArg (fun z => x.map (z, a)) ?_
+  refine (congrArg (fun z => inv (τ.cellIso i) z.1)
+    (MFSet.inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe _ i ⊤ q)).trans ?_
+  dsimp only
+  rw [PLCell.fst_cylinderAtZero, τ.inv_faceIso_apply_coe, inv_faceIso_top_apply_coe]
+  simp only [PLCell.PLTriangulation.isoToPLCell_apply,
+    PLCell.PLTriangulation.inv_isoToPLCell_apply]
 
 /-- The image under the inclusion `triangulationCylinderι₁ τ hτ` of the end `1` of an equivariant
 map over the copy of `k`, read as one of `simplicialPL`, is the map itself: that inclusion is the
