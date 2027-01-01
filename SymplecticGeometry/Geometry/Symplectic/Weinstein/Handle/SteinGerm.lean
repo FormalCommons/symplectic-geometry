@@ -670,7 +670,7 @@ theorem IsWeinsteinStructure.exists_compatible_isSteinStructureOn_sublevel_and_n
   -- A level `c ∈ (0, f p)` with `{f ≤ c}` inside `O \ K`, and a level `c'` between `c` and `f p`.
   have hD : IsOpen ((O : Set M) \ K) := O.isOpen.sdiff hK
   obtain ⟨c, ⟨hc0, hcp⟩, hcD, -⟩ := exists_mem_Ioo_preimage_Iic_subset hf hp
-    (hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _) hD
+    (hW.isCompact_preimage_Iic _) hD
     fun x hx ↦ ⟨hO hx, fun hxK ↦ (hKf x hxK).not_ge hx⟩
   obtain ⟨c', hcc', hc'p⟩ := exists_between hcp
   -- The end structure is Stein for `J₀` on `(O \ K) ∩ {f < c'}`.
@@ -1073,7 +1073,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_restr
   have hΔO₁ : Δ ⊆ O₁ := fun x hx ↦ hf1K hx.2.2
   -- Step 4: a compact `L` between `{ft 1 ≤ 0} ∪ {p}` and `O₁ ⊔ B₁`, and the sixth theorem for it.
   obtain ⟨L, hL, hΔL, hLOB⟩ := exists_compact_between
-    ((hW₁.isProperMap.isCompact_preimage_Iic hW₁.bddBelow 0).union isCompact_singleton)
+    ((hW₁.isCompact_preimage_Iic 0).union isCompact_singleton)
     (O₁ ⊔ B₁).isOpen (Set.union_subset
       (fun x hx ↦ TopologicalSpace.Opens.mem_sup.2 (Or.inl (hf1K hx)))
       (Set.singleton_subset_iff.2 (TopologicalSpace.Opens.mem_sup.2 (Or.inr hpB₁))))

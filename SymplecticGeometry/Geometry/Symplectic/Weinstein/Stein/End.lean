@@ -801,7 +801,7 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_top
   have hf := hW.isGeneralizedMorse.contMDiff.continuous
   -- A level `c > l` with `{f ≤ c} ⊆ O`, and a level `l'` above `l` and below `c` and `b 0`.
   obtain ⟨c, ⟨hlc, -⟩, hcO, -⟩ := exists_mem_Ioo_preimage_Iic_subset hf (lt_add_one l)
-    (hW.isProperMap.isCompact_preimage_Iic hW.bddBelow _) O.isOpen hlO
+    (hW.isCompact_preimage_Iic _) O.isOpen hlO
   obtain ⟨l', hll', hl'⟩ := exists_between (lt_min hlc hlb)
   have hl'c : l' < c := hl'.trans_le (min_le_left _ _)
   have hl'b : l' < b 0 := hl'.trans_le (min_le_right _ _)

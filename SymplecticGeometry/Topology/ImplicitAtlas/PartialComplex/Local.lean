@@ -851,6 +851,18 @@ theorem quasiIso_absolutePartialVirtualSliceComplexHom_app [T2Space X]
   rw [absolutePartialVirtualSliceComplexHom_app]
   exact CochainComplex.mappingCone.quasiIso_map _ _ _ _ _
 
+/-- The map induced in cohomological degree `i` by `absolutePartialVirtualSliceComplexHom` is an
+isomorphism of K-presheaves on a Hausdorff `X`, when the orders of the isotropy groups `Γ_α` are
+units of `k`: each of its components is, by
+`quasiIso_absolutePartialVirtualSliceComplexHom_app`. -/
+theorem isIso_whiskerRight_absolutePartialVirtualSliceComplexHom_homologyFunctor [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (i : ℤ) :
+    IsIso (Functor.whiskerRight (𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB)
+      (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) i)) :=
+  (NatTrans.isIso_whiskerRight_homologyFunctor_iff _ i).2 fun K ↦
+    have := 𝒜.quasiIso_absolutePartialVirtualSliceComplexHom_app k hΓ hIJ hJB K; inferInstance
+
 /-! ### The absolute partial slice complex as a retract of the relative cone -/
 
 variable {k} (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
