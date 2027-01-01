@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumInclusio
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
+import SymplecticGeometry.Algebra.Category.ModuleCat.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.VirtualComplex
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Diamond
 import SymplecticGeometry.Topology.Stratification.Antisymmetrization
@@ -769,11 +770,10 @@ theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
   rw [NatTrans.app_neg, HomologicalComplex.neg_f_apply,
     stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f,
     stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f, hV, hcob]
-  -- The two sides have the same type only up to unfolding the shift, so `rw` cannot rewrite
-  -- them and the last steps are `Eq.trans` and `exact`. In the latter, `ModuleCat.ofHom (-g)` is
-  -- `-ModuleCat.ofHom g` by definition: Mathlib has no lemma for it.
-  rw [tensorHom_def', tensorHom_def']
-  exact Eq.trans (congrArg (· ≫ _) (whiskerLeft_neg _ _)) (Preadditive.neg_comp _ _)
+  -- The two sides have the same type only up to unfolding the shift, so the last step is
+  -- `exact` rather than `rw`.
+  rw [ModuleCat.ofHom_neg, tensorHom_def', tensorHom_def', whiskerLeft_neg]
+  exact Preadditive.neg_comp _ _
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
