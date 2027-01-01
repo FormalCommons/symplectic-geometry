@@ -539,9 +539,6 @@ theorem relabelRelabelSymmIso_toIso :
     (σ.relabelRelabelSymmIso e).toIso = 𝒜.toCore.relabelRelabelSymmIso e := by
   rw [relabelRelabelSymmIso, Iso.trans_toIso, Iso.trans_toIso, relabelRelabelIso_toIso,
     relabelCongrIso_toIso, relabelReflIso_toIso, ImplicitAtlas.Core.relabelRelabelSymmIso_def]
-  -- The two sides differ only in implicit arguments, `(𝒜.relabel f hf).toCore` on one side and
-  -- `𝒜.toCore.relabel f hf` on the other, which are equal by definition (`toCore_relabel`).
-  rfl
 
 @[simp]
 theorem relabelRelabelSymmIso_orderIso :
@@ -576,9 +573,6 @@ theorem Iso.relabelSymm_toIso {h : ⋃ I : Finset A', 𝒜.footprint (I.map e.to
         (ℬ.toCore.iUnion_footprint_map_of_surjective _ e.symm.surjective)).trans
         (𝒜.toCore.relabelRelabelSymmIso e) := by
   rw [relabelSymm, trans_toIso, relabel_toIso, relabelRelabelSymmIso_toIso]
-  -- As for `relabelRelabelSymmIso_toIso`, the two sides differ only in implicit arguments that are
-  -- equal by definition (`toCore_relabel`).
-  rfl
 
 @[simp]
 theorem Iso.relabelSymm_orderIso {h : ⋃ I : Finset A', 𝒜.footprint (I.map e.toEmbedding) = univ}
