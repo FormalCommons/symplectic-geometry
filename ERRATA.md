@@ -4247,6 +4247,28 @@ GinzburgGurel2016, Weinstein1991.
   entry.
 - **Issue:** #29684.
 
+### Quantitatively transverse holomorphic functions ask for a regular level
+
+- **Kind:** `difference`.
+- **Where:** `5RWTG` *Quantitatively transverse holomorphic functions on
+  Stein manifolds*, statement `PRC31@1`; [GirouxPardon2017], Theorem 1.7.
+- **Difference:** Giroux–Pardon state Theorem 1.7 for any smooth
+  exhausting strictly plurisubharmonic $\phi$, with no condition on the
+  level $\{\phi=0\}$. The plan's statement, and the milestone that
+  `design/holomorphic-transversality.md` plans
+  (`SymplecticGeometry.exists_mdifferentiable_lt_norm_add_levelCovectorNorm`,
+  in `Geometry/Manifold/Complex/Transversality/Global.lean`), assume that
+  $0$ is a regular value of $\phi$ (`TauCeti.IsRegularValue`). Their proof
+  uses it: the coordinates of their §3 at a point of the level write
+  $\phi$ as $a\operatorname{Re}z_1+O(|z|^2)$ with $a=|d\phi|$, and their
+  Proposition 4.1 is applied along $\operatorname{Re}z_1=0$. At a critical
+  point of $\phi$ on the level, the kernel of $d\phi$ and of
+  $d\phi\circ J$ is the whole tangent space, and that step does not apply.
+  No error is claimed.
+- **Compared with:** [GirouxPardon2017], read in the authors' arXiv
+  version, arXiv:1411.6176v3 (Theorem 1.7, §3 and Proposition 4.1).
+- **Issue:** #33649.
+
 ### Regular loci of thickened Floer trajectories ask for smooth decaying variations
 
 - **Kind:** `difference`.
