@@ -108,10 +108,8 @@ are rest points of the flow. -/
 theorem trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hpr : p ≠ r) (c : ι → ℝ) :
     (negGradientFlow g hf).trajectoryRecords f p r c ⊆
-      (negGradientFlow g hf).brokenTrajectoryRecords f p r c := fun w hw ↦ by
-  obtain ⟨y, hy, -⟩ := Flow.mem_trajectoryRecords.1 hw
-  exact Flow.trajectoryRecords_subset_brokenTrajectoryRecords (Flow.fixed_of_mem_unstableSet hy.1)
-    (Flow.fixed_of_mem_stableSet hy.2) hpr c hw
+      (negGradientFlow g hf).brokenTrajectoryRecords f p r c :=
+  Flow.trajectoryRecords_subset_brokenTrajectoryRecords_of_ne hpr c
 
 /-- **Without an intermediate critical value, broken trajectories of the negative gradient flow
 are unbroken.** If `p ≠ r` and no critical point of `f` takes a value strictly between `f r` and

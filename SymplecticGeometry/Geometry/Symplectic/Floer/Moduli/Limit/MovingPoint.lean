@@ -43,6 +43,10 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective`: at a step with nonzero
   composed scale the reading at a level is injective, and so it is eventually when the scales
   of the level are eventually nonzero (`eventually_injective_levelCoord`).
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injective_sourceRescale`: if the scales of
+  every level are eventually nonzero, the rescaling of every source is eventually injective, since
+  it is the rescaling of a level (`exists_sourceRescale_eq_levelRescale`, `levelRescale_injective`)
+  or the identity.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelRescale_of_parent_eq_some`: the rescaling at a
   child level is the rescaling at its parent of a point recentred and rescaled by the child.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelCoord_levelRescale_of_isAncestor`: read at
@@ -73,6 +77,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   `tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder` and
   `tendsto_levelRescale_of_isConvergentRoot_of_tendsto` do the same for points that move, bounded
   or converging.
+  `tendsto_sourceRescale_of_isConvergentRoot_of_tendsto` does it for the rescaling of a source
+  other than the neck above the root.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
   of a level are eventually nonzero, its reading of the finite points of the Riemann sphere is
   eventually injective.
@@ -314,6 +320,41 @@ theorem eventually_injective_levelCoord {i : T.ι} (hε : ∀ᶠ n in atTop, T.�
     ∀ᶠ n in atTop, Function.Injective (T.levelCoord i n) :=
   (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ ↦ T.levelCoord_injective
 
+/-- At a step where the composed scale of a level is not zero, the rescaling of the level is
+injective. -/
+theorem levelRescale_injective {i : T.ι} {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) :
+    Function.Injective (T.levelRescale i n) := by
+  rw [← coe_levelAffineEquiv T hn]
+  exact (T.levelAffineEquiv hn).injective
+
+/-- If the scales `T.ε i n` of a level are eventually nonzero, then the rescaling of the level is
+eventually injective. -/
+theorem eventually_injective_levelRescale {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) :
+    ∀ᶠ n in atTop, Function.Injective (T.levelRescale i n) :=
+  (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ ↦ T.levelRescale_injective
+
+/-- **A source other than the neck above the root is read at a level.** If `s` is a level, or the
+neck above a level other than the root, the rescaling of `s` is the rescaling of a level `j`: `s`
+itself, or the parent of the level below the neck. -/
+theorem exists_sourceRescale_eq_levelRescale {s : T.ι ⊕ T.ι} (hs : s ≠ .inr T.root) :
+    ∃ j, T.sourceRescale s = T.levelRescale j := by
+  rcases s with j | k
+  · exact ⟨j, funext₂ fun n y ↦ T.sourceRescale_inl j n y⟩
+  · obtain ⟨j, hj⟩ := T.exists_parent_eq_some fun e ↦ hs (e ▸ rfl)
+    exact ⟨j, funext₂ fun n y ↦ T.sourceRescale_inr_of_parent_eq_some hj n y⟩
+
+/-- **The rescaling of a source is eventually injective.** If the scales `T.ε i n` of every level
+are eventually nonzero, then for every source `s` the rescaling `T.sourceRescale s n` is
+eventually injective: it is the rescaling of a level, or the identity for the neck above the
+root. -/
+theorem eventually_injective_sourceRescale (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
+    (s : T.ι ⊕ T.ι) : ∀ᶠ n in atTop, Function.Injective (T.sourceRescale s n) := by
+  by_cases hs : s = .inr T.root
+  · subst hs
+    exact .of_forall fun n y y' e ↦ by simpa only [sourceRescale_inr_root] using e
+  · obtain ⟨j, hj⟩ := T.exists_sourceRescale_eq_levelRescale hs
+    simpa only [hj] using T.eventually_injective_levelRescale (hε j)
+
 /-- **The rescaling of a child level.** If `c` is a child of `i`, the rescaling of `w` at `c` is
 the rescaling at `i` of the point `T.s' c n + T.ε' c n • w`, since `c` is found in the composed
 rescaling of `i`. -/
@@ -507,6 +548,18 @@ theorem eventually_ε_ne_zero_of_isConvergentRoot {z : ℝ × ℝ}
     (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
     (i : T.ι) : ∀ᶠ n in atTop, T.ε i n ≠ 0 :=
   (T.prop i).eventually_pos.mono fun _ h ↦ h.ne'
+
+/-- **Converging moving points of a source of a tree whose roots converge to `z`.** If the root of
+every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every source
+`s` other than the neck above the root and every sequence `y` of points of the plane that
+converges, the rescalings `T.sourceRescale s n (y n)` tend to `z`. In the neck above the root the
+rescaling is the identity (`BubbleTreeLevels.sourceRescale_inr_root`). -/
+theorem tendsto_sourceRescale_of_isConvergentRoot_of_tendsto {z : ℝ × ℝ}
+    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
+    {s : T.ι ⊕ T.ι} (hs : s ≠ .inr T.root) {y : ℕ → ℝ × ℝ} {w : ℝ × ℝ}
+    (hy : Tendsto y atTop (𝓝 w)) : Tendsto (fun n ↦ T.sourceRescale s n (y n)) atTop (𝓝 z) := by
+  obtain ⟨j, hj⟩ := T.exists_sourceRescale_eq_levelRescale hs
+  simpa only [hj] using T.tendsto_levelRescale_of_isConvergentRoot_of_tendsto j hy
 
 /-- **Small discs about the rescaled points of a level.** If the scales `T.ε i n` of a level `i`
 are eventually positive, then for every `ρ > 0` and every index `j`, eventually the closed disc of
