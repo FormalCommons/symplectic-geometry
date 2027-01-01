@@ -50,17 +50,39 @@ moves $(K_\sigma)_*$ through the cap by `TopPair.absolutePushforwardCapChainMap_
 the square $p \circ K_\sigma = k_\sigma \circ \mathrm{fst}$
 (`SymplecticGeometry.CircleMFSet.thomPairProj_comp_lineBundleModelMap`).
 
-This is the computation on the chains of the total space in the proof of
-[Pardon2016, Lemma 8.7.10], before the cone and the extension to cochain complexes indexed by `ℤ`.
+For the standard simplicial circle MF-set `simplicial hE` and a generator `g` of degree `n`, with
+index a singular simplex `f` of `E/S¹` and an equivariant map `σ` over it, the chain
+`SymplecticGeometry.CircleMFSet.radialThomCapFundamentalChain` is $c_g = c_\sigma(x_f)$ for the
+fundamental chain $x_f$ of the total cell $\Delta^n \times S^1$
+(`SymplecticGeometry.CircleMFSet.totalFundamentalChain`). Since the cocycle
+`SymplecticGeometry.CircleMFSet.transferTriangulationCocycle` sends `r • g` to
+$(-1)^{n+1} r\, \psi_* x_f$ (`SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_v`,
+`SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`), and the comparison map
+`SymplecticGeometry.circleChains.thomComparison` is the extended homotopy on the component
+`SymplecticGeometry.circleChains.inl` of the cone
+(`SymplecticGeometry.circleChains.inl_v_thomComparison_app_f`, `Homotopy.extend_hom_eq`), the
+main result
+`SymplecticGeometry.CircleMFSet.thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof`
+gives the image of `r • g` in cochain degree $-(n+1)$ of the chains of the Borel base pair:
+$(-1)^{n+1} r\, (k_g)_* c_g$.
+
+The first result is the computation on the chains of the total space in the proof of
+[Pardon2016, Lemma 8.7.10], before the cone and the extension to cochain complexes indexed by
+`ℤ`; the second reads it in the cone, on a generator.
 
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.radialThomCapChain`: the chain $c_\sigma(x)$.
+* `SymplecticGeometry.CircleMFSet.radialThomCapFundamentalChain`: the chain $c_g$ of a generator
+  of `simplicial hE`.
 
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.thomComparisonHomotopy_hom_map_totalCell`: the homotopy of
   `thomComparison` on $\psi_* x$ is $(k_\sigma)_* c_\sigma(x)$.
+* On a generator `g` of `simplicial hE`, the component of `thomComparison` on the chains of the
+  total space, after `transferTriangulationCocycle`, is $(-1)^{n+1} (k_g)_* c_g$:
+`SymplecticGeometry.CircleMFSet.thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof`
 
 ## References
 
@@ -314,6 +336,104 @@ theorem thomComparisonHomotopy_hom_map_totalCell (m : ℕ)
   have h : (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ))).f m = m + 2 := by simp
   rw [HomologicalComplex.comp_f, extendMap_f _ _ h, extendMap_f _ _ h]
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply, HomologicalComplex.eqToHom_f]
+
+section Simplicial
+
+/-! ### On a generator of the standard simplicial circle MF-set -/
+
+open scoped TensorProduct
+
+variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
+  {hE : HasPrincipalOrbitBundle Circle E}
+
+/-- **The chain $c_g$ of a generator** of the standard simplicial circle MF-set `simplicial hE`,
+with index a singular simplex `f` of `E/S¹` and an equivariant map `σ` over it: the singular
+`n`-chain of $\Delta^n$ (relative to the empty subspace) that `radialThomCapChain P e σ R n`
+assigns to the fundamental chain `totalFundamentalChain τ hτ R w f` of the total cell
+$\Delta^n \times S^1$. -/
+def radialThomCapFundamentalChain
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, MulAction.orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩) :
+    ((TopPair.ofSubset
+      (∅ : Set (TopCat.of ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainComplex
+        (ModuleCat.of R R)).X n :=
+  radialThomCapChain P e σ R n (totalFundamentalChain τ hτ R w f)
+
+theorem radialThomCapFundamentalChain_def
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, MulAction.orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩) :
+    radialThomCapFundamentalChain P R e τ hτ w f σ =
+      radialThomCapChain P e σ R n (totalFundamentalChain τ hτ R w f) :=
+  (rfl)
+
+/-- **The component of `thomComparison` on the chains of the total space, on a generator.** For
+the standard simplicial circle MF-set `simplicial hE`, let `g` be the generator of degree `n` of
+the equivariant chains on the ambient space of `P`, with index a singular simplex `f` of `E/S¹`
+and an equivariant map `σ` over it. The cocycle `transferTriangulationCocycle P R e τ hτ w`, from
+cochain degree $-(n+1)$ to $-n$, followed by the component `circleChains.inl R P` of the cone
+`circleChains R` and the comparison map `circleChains.thomComparison R`, sends `r` times `g`,
+with the standard orientation, to $(-1)^{n+1} r$ times the relative chain
+$(k_g)_* c_g$ of the Borel base pair, where $c_g$ is `radialThomCapFundamentalChain` and $k_g$ is
+the image of `σ` under `pairSectionBorelFamilyHom`, read in cochain degree $-(n+1)$ of the
+extensions of the relative chains along `ComplexShape.embeddingDownAdd 2` (chain degree
+`n + 2`) and then along `ComplexShape.embeddingUpIntLE 1`, as in `circleChains.baseChains`. -/
+theorem thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) (n : ℕ) {p q : ℤ}
+    (hp : (ComplexShape.embeddingUpIntLE (-1)).f n = p)
+    (hq : (ComplexShape.embeddingUpIntLE 1).f (n + 1) = q) (hpq : p + 1 = q)
+    (f : C(PLCell.simplex.{0} n, MulAction.orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩)
+    (r : R) :
+    ((circleChains.thomComparison R).app P).f p ((circleChains.inl R P).v q p (by omega)
+      ((transferTriangulationCocycle P R e τ hτ w).val.v p q hpq
+        ((((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso _ hp).inv
+          (MFSet.Family.chainsLof R
+            (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+              ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator n)
+            (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))))) =
+      ((n : ℤ) + 1).negOnePow • r •
+        ((((TopPair.singularChainComplexFunctor (ModuleCat.{0} R)).obj (ModuleCat.of R R)).obj
+          (circleBorel.base.obj P)).extend (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
+            |>.extendXIso (ComplexShape.embeddingUpIntLE 1) (i := n + 2) (i' := p)
+              (by simp at hp ⊢; omega)).inv
+          (((((TopPair.singularChainComplexFunctor (ModuleCat.{0} R)).obj (ModuleCat.of R R)).obj
+              (circleBorel.base.obj P)).extendXIso
+                (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ))) (by simp)).inv
+            ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj
+                (C := ModuleCat.{0} R) (circleBorel.base.obj P) (ModuleCat.of R R)).symm).f n
+              ((TopPair.singularChainComplexMap (pairSectionBorelPairMap P e σ)
+                (ModuleCat.of R R)).f n (radialThomCapFundamentalChain P R e τ hτ w f σ)))) := by
+  subst hpq
+  have hj : (ComplexShape.embeddingUpIntLE 1).f (n + 2) = p := by simp at hp ⊢; omega
+  have hl (x) : ((circleChains.thomComparison R).app P).f p
+      ((circleChains.inl R P).v (p + 1) p (by omega) x) =
+      ((circleChains.thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom
+        (p + 1) p x :=
+    ConcreteCategory.congr_hom (circleChains.inl_v_thomComparison_app_f R P p) x
+  rw [hl, Homotopy.extend_hom_eq _ _ hq hj,
+    transferTriangulationCocycle_v P R e τ hτ w n hp hq rfl]
+  simp only [Units.smul_def, ModuleCat.hom_zsmul,
+    LinearMap.smul_apply, map_zsmul, ModuleCat.hom_comp, LinearMap.comp_apply,
+    Iso.inv_hom_id_apply, HomologicalComplex.extendMap_f _ _ hq]
+  rw [transferTriangulation_f_chainsLof, radialThomCapFundamentalChain_def]
+  simp only [map_smul]
+  -- `Functor.comp_obj` puts the total pair in the form the lemma uses.
+  simp only [Functor.comp_obj]
+  rw [circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
+  congr 3
+  -- The goal applies the maps of modules of `transferTriangulation_f_chainsLof` by
+  -- `ModuleCat.Hom.hom`, the lemma by `ConcreteCategory.hom`.
+  exact thomComparisonHomotopy_hom_map_totalCell P e σ R n _
+
+end Simplicial
 
 end CircleMFSet
 
