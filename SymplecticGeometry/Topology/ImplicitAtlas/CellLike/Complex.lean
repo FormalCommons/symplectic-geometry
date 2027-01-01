@@ -15,6 +15,7 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.VirtualComplex
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Diamond
+import SymplecticGeometry.Topology.Stratification.Antisymmetrization
 import SymplecticGeometry.Topology.Stratification.CellLike
 import TauCeti.Topology.Stratification.Dimension
 
@@ -108,8 +109,8 @@ of dimension `dim s + 1` is zero (`stratumVirtualComplexMap_comp`), following Pa
 stratum `X_I^≤s`, then some regular point lies in the stratum `s` itself
 (`TauCeti.IsCellLikeOn.inter_preimage_singleton_nonempty_iff`), so exactly two strata lie
 between `s` and `u` (`TauCeti.IsCellLikeOn.ncard_Ioo_eq_two`), incomparable since both have
-dimension `dim s + 1`. The untwisted composites through them agree, as above, and condition 3
-makes the two composites of coboundaries opposite
+dimension `dim s + 1` (`TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`). The untwisted composites
+through them agree, as above, and condition 3 makes the two composites of coboundaries opposite
 (`Orientation.baseChange_coboundary_comp_coboundary_eq_neg`,
 `CellLike/Orientation/Diamond.lean`), so the two terms cancel. Otherwise the piece of `s`
 vanishes, as above. The proof has the structure of
@@ -702,15 +703,8 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 /-- **The square of the stratum maps vanishes.** Let `S` be a finite poset, and let `s`, `u` be
 strata with `dim u = dim s + 2`. The sum, over the strata `t` with `s < t < u` and
 `dim t = dim s + 1`, of the stratum map from `s` to `t` followed by the shift of the stratum map
-from `t` to `u` is zero.
-
-If some regular locus meets the closed stratum of `s`, exactly two such strata `t`, `t'` exist
-(`TauCeti.IsCellLikeOn.ncard_Ioo_eq_two`, from Tau Ceti's `TauCeti.IsCellLikeOn.ncard_Ioi_eq_two`,
-Pardon's Lemma 6.1.5); the untwisted composites through them agree
-(`virtualComplexStratumMap_app_f_comp_virtualComplexStratumMap_app_f_congr`) and the composites
-of coboundaries are opposite (`Orientation.baseChange_coboundary_comp_coboundary_eq_neg`).
-Otherwise the closed stratum of `s` in `X` is empty, and the piece of `s` vanishes
-(`isZero_stratumVirtualComplex_obj`). -/
+from `t` to `u` is zero. This rests on Pardon [Pardon2016], Lemma 6.1.5: two strata of
+codimension one meet at each stratum of codimension two. -/
 theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
     ∑ᶠ t : {t : S // s < t ∧ t < u ∧ dim t = dim s + 1},
       stratumVirtualComplexMap o hΓ B t.property.1 t.property.2.2 ≫
@@ -750,13 +744,8 @@ theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
   have hdb := hc.dim_eq_add_one_of_mem_Ioo hxU (hx ▸ hb) hdim'
   rw [hx] at hda hdb
   -- `a` and `b` are incomparable, since both have dimension `dim s + 1`
-  have hnle : ¬a ≤ b := fun hle ↦ by
-    obtain ⟨z, hzU, hz⟩ := hc.inter_preimage_singleton_nonempty_iff.2
-      (⟨x, hxU, hx.le.trans ha.1.le⟩ : (𝒜.regLocus I ∩ σ.stratum I ⁻¹' Iic a).Nonempty)
-    rw [mem_preimage, mem_singleton_iff] at hz
-    have := hc.dim_lt_of_lt hzU (hz ▸ lt_of_le_of_ne hle hab)
-    rw [hz] at this
-    omega
+  have hnle : ¬a ≤ b := fun hle ↦ hc.not_le_of_mem_Ioo hxU (hx ▸ hb) (hx ▸ ha)
+    (lt_of_le_of_ne hle hab).not_ge hdim' hle
   have hda' : dim a = dim s + 1 := by omega
   have hdb' : dim b = dim s + 1 := by omega
   have hua : dim u = dim a + 1 := by omega
@@ -780,13 +769,11 @@ theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
   rw [NatTrans.app_neg, HomologicalComplex.neg_f_apply,
     stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f,
     stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f, hV, hcob]
-  -- the two sides have the same type only up to unfolding the shift, so the last step is `exact`
-  have hneg {M N : ModuleCat.{u} k} {P Q : Type u} [AddCommGroup P] [Module k P] [AddCommGroup Q]
-      [Module k Q] (f : M ⟶ N) (g : P →ₗ[k] Q) :
-      f ⊗ₘ ModuleCat.ofHom (-g) = -(f ⊗ₘ ModuleCat.ofHom g) := by
-    rw [eq_neg_iff_add_eq_zero, ← MonoidalPreadditive.tensor_add, ← ModuleCat.ofHom_add,
-      neg_add_cancel, ModuleCat.ofHom_zero, MonoidalPreadditive.tensor_zero]
-  exact hneg _ _
+  -- The two sides have the same type only up to unfolding the shift, so `rw` cannot rewrite
+  -- them and the last steps are `Eq.trans` and `exact`. In the latter, `ModuleCat.ofHom (-g)` is
+  -- `-ModuleCat.ofHom g` by definition: Mathlib has no lemma for it.
+  rw [tensorHom_def', tensorHom_def']
+  exact Eq.trans (congrArg (· ≫ _) (whiskerLeft_neg _ _)) (Preadditive.neg_comp _ _)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
