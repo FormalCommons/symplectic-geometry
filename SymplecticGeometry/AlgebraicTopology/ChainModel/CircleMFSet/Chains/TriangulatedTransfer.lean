@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.Embedding.TruncateCocycle
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ProjectedFundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Section
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Transfer
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
@@ -60,6 +62,20 @@ undoes the pairing (`SymplecticGeometry.CircleMFSet.pairSection_comp_equivariant
 and the transfer, the triangulation map, the isomorphism with singular chains and the quotient
 map are natural in the space.
 
+Followed instead by the map of chains of the orbit projection $X \times F \to (X \times F)/S^1$,
+the composite sends an equivariant map `σ` over an index to the chain of the total cell read
+through the map $k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$ of the base cell, precomposed with
+the projection of the total cell to its base
+(`SymplecticGeometry.CircleMFSet.transferTriangulation_f_map_orbitRelQuotientMk_apply`), since
+the orbit of the first component of $\sigma(p, a) = a \cdot \sigma(p, 0)$ does not depend on `a`
+(`SymplecticGeometry.CircleMFSet.equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk`).
+For the standard simplicial circle MF-set `simplicial hE`, this is the pushforward along $k_\sigma$
+of the projected fundamental chain
+(`SymplecticGeometry.CircleMFSet.projectedFundamentalChain`) of the singular simplex of the
+index; so, followed by the map of relative chains of the Borel projection $E(X) \to B(X)$, the
+cocycle sends a generator of degree `n` to $(-1)^{n+1}$ times that pushforward
+(`SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`).
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.transferTriangulation`: the composite above, a morphism of
@@ -74,6 +90,11 @@ map are natural in the space.
 * `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_v`: the components of the cocycle.
 * `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_proj`: the composite of the
   cocycle with the chains of the projection $E(X) \to X$.
+* `SymplecticGeometry.CircleMFSet.transferTriangulation_f_map_orbitRelQuotientMk_apply`: the
+  composite with the chains of the orbit projection $X \times F \to (X \times F)/S^1$.
+* `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`:
+  for `simplicial hE`, the composite of the cocycle with the chains of the Borel projection on a
+  generator, a pushforward of a projected fundamental chain.
 
 ## References
 
@@ -86,7 +107,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory CochainComplex.HomComplex ComplexShape TauCeti
+open CategoryTheory CochainComplex.HomComplex ComplexShape MulAction TauCeti
 open scoped CategoryTheory.Prod
 
 namespace SymplecticGeometry
@@ -153,6 +174,87 @@ theorem transferTriangulation_comp_truncate_map_fst :
     reassoc_of% (transfer_comp_truncate_map_chainsMap w _ hfst),
     ← MFSet.Family.chainsMap_comp_assoc, pairSection_comp_equivariantFamilyMap_fst,
     MFSet.Family.chainsMap_id, Category.id_comp]
+
+variable (Y) in
+/-- **The orbit of the first component of an equivariant map.** For a space `Z` with an action of
+the circle, the first component of an equivariant map `σ` from the total cell of an index to
+`Z × Y.space`, followed by the orbit projection `Z → Z/S¹`, is the orbit map of `σ`, followed by
+the map `(Z × Y.space)/S¹ → Z/S¹` induced by the first projection, precomposed with the first
+projection of the total cell onto the base cell: the orbit of the first component of
+`σ (n, a) = a • σ (n, 0)` does not depend on `a`. -/
+theorem equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk (Z : Type)
+    [TopologicalSpace Z] [MulAction Circle Z] :
+    Y.equivariantFamilyFst Z ≫
+        (Y.toMFSet.cellMapFamilyMap (TopCat.orbitRelQuotientMk Circle Z).hom).circleShearBase =
+      Y.orbitFamilyHom Z ≫ Y.base.cellMapFamilyMap
+        ((MulActionHom.fst Circle Z Y.space).orbitRelQuotientContinuousMap continuous_fst) ≫
+        MFSet.cellMapFamilyHomCircleShearBase _ :=
+  MFSet.Family.Hom.ext fun i σ => ContinuousMap.ext fun p => by
+    simp only [MFSet.Family.comp_app, MFSet.Family.Hom.circleShearBase_app,
+      MFSet.cellMapFamilyMap_app, ContinuousMap.comp_apply, orbitFamilyHom_app,
+      MFSet.cellMapFamilyHomCircleShearBase_app]
+    -- The orbit of `σ p` in `(Z × Y.space)/S¹` is the value of the orbit map at the base point
+    -- of `p`; its image in `Z/S¹` is the orbit of the first component of `σ p`.
+    have h := congrArg ((MulActionHom.fst Circle Z Y.space).orbitRelQuotientContinuousMap
+      continuous_fst) (EquivariantCellMap.mk_map_eq_orbitMap σ p)
+    rw [TopCat.orbitRelQuotientMk_apply, equivariantFamilyFst_app_apply]
+    exact (h.symm.trans (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ _)).symm
+
+/-- **`transferTriangulation` followed by the orbit projection.** Followed by the map of singular
+chains of the orbit projection $X \times F \to (X \times F)/S^1$, the component of
+`transferTriangulation X R e τ hτ w` in degree `n` is the map of chains of the morphism of
+families that sends an equivariant map `σ` over an index to the map
+$k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$ from the base cell to $(X \times F)/S^1$ (the
+pairing with `e`, the orbit maps and the map of orbit spaces induced by the first projection),
+followed by the precomposition with the first projection of the total cell
+(`MFSet.cellMapFamilyHomCircleShearBase`), the map of degree one
+`MFSet.Family.chainsCircleShear` of `w`, the triangulation map of `τ` and the isomorphism with
+singular chains, for the space $(X \times F)/S^1$. This holds because
+$\pi(u \cdot x, u \cdot e) = [x, e]$
+(`equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk`), and the other maps are natural
+in the space. -/
+theorem transferTriangulation_f_map_orbitRelQuotientMk_apply (n : ℕ) (x : (Y.chains X R).X n) :
+    (((singularChains R).map
+        (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace))).f (n + 1)).hom
+      (((transferTriangulation X R e τ hτ w).f n).hom x) =
+    ((τ.chainsToSimplicial (orbitRel.Quotient Circle (X × ULift.{0} circleUniversalSpace)) R hτ ≫
+        (MFSet.simplicialChainsIso
+          (TopCat.of (orbitRel.Quotient Circle (X × ULift.{0} circleUniversalSpace))) R).hom).f
+          (n + 1)).hom
+      ((Y.toMFSet.cellMapFamily
+          (orbitRel.Quotient Circle (X × ULift.{0} circleUniversalSpace))).chainsCircleShear R w n
+        (((MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase _)).f n).hom
+          (((MFSet.Family.chainsMap R (pairSection X e ≫
+              Y.orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
+                Y.base.cellMapFamilyMap
+                  ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
+                    Y.space).orbitRelQuotientContinuousMap continuous_fst))).f n).hom x))) := by
+  -- The triangulation map and `simplicialChainsIso` are natural in the space.
+  have h3 : MFSet.chainsMap R
+        (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace)).hom ≫
+        τ.chainsToSimplicial _ R hτ ≫ (MFSet.simplicialChainsIso (TopCat.of
+          (orbitRel.Quotient Circle (X × ULift.{0} circleUniversalSpace))) R).hom =
+      (τ.chainsToSimplicial _ R hτ ≫
+        (MFSet.simplicialChainsIso (TopCat.of (X × ULift.{0} circleUniversalSpace)) R).hom) ≫
+        (singularChains R).map
+          (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace)) := by
+    rw [MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, Category.assoc,
+      ← MFSet.chainsMap_comp_simplicialChainsIso_hom]
+  rw [transferTriangulation_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    ChainComplex.truncate_map_f, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    ← ModuleCat.comp_apply _ (((singularChains R).map _).f (n + 1)), ← HomologicalComplex.comp_f,
+    ← h3, HomologicalComplex.comp_f, ModuleCat.comp_apply, transfer_f_hom_apply,
+    MFSet.chainsMap_def, ← LinearMap.comp_apply (((MFSet.Family.chainsMap R _).f (n + 1)).hom),
+    MFSet.Family.chainsMap_f_comp_chainsCircleShear, LinearMap.comp_apply]
+  -- The first component followed by the orbit projection is the orbit map followed by the
+  -- projection of orbit spaces, precomposed with the first projection of the total cell.
+  have hfam := congrArg (fun φ => ((MFSet.Family.chainsMap R (pairSection X e ≫ φ)).f n).hom x)
+    (equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk Y
+      (X × ULift.{0} circleUniversalSpace))
+  simp only [MFSet.Family.chainsMap_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply] at hfam
+  simp only [MFSet.Family.chainsMap_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply, hfam]
 
 end Space
 
@@ -239,23 +341,129 @@ theorem transferTriangulationCocycle_comp_proj :
             (MFSet.simplicialChainsIso (CirclePair.forget.obj P).fst R).hom))).comp
         (Cochain.ofHom (circleChains.chainsFunctorπ R 1 (CirclePair.forget.obj P)))
         (add_zero 1) := by
-  -- The identification of `X × F` with the Borel total space, followed by the projection of
-  -- Borel pairs, is the first projection of the product.
-  have hproj : eqToHom (forget_obj_total_fst P).symm ≫
-      TopPair.Hom.fst (CirclePair.forget.map (proj.app P)) =
-      TopCat.ofHom
-        (X := TopCat.of ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace))
-        ContinuousMap.fst :=
-    ConcreteCategory.hom_ext _ _ fun x => proj_app_fst_apply x
   rw [transferTriangulationCocycle_coe, Cochain.comp_assoc_of_third_is_zero_cochain,
     ← Cochain.ofHom_comp, Category.assoc, circleChains.chainsFunctorπ_naturality,
-    ← Category.assoc, ← HomologicalComplex.extendMap_comp, ← Functor.map_comp, hproj,
-    Cochain.ofHom_comp, ← Cochain.comp_assoc_of_third_is_zero_cochain,
+    ← Category.assoc, ← HomologicalComplex.extendMap_comp, ← Functor.map_comp,
+    eqToHom_comp_proj_app_fst, Cochain.ofHom_comp, ← Cochain.comp_assoc_of_third_is_zero_cochain,
     ChainComplex.extendTruncateCochain_comp_ofHom_extendMap,
     transferTriangulation_comp_truncate_map_fst]
   -- `circleChains.chainsFunctorπ_naturality` writes its target pair as the image of `P` under
   -- the identity functor, the target of `proj.app P`.
   rfl
+
+section Simplicial
+
+/-! ### The projection to the orbit space, for the simplicial circle MF-set -/
+
+variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
+  {hE : HasPrincipalOrbitBundle Circle E}
+
+/-- **`transferTriangulation` followed by the orbit projection, on a generator**, for the standard
+simplicial circle MF-set `simplicial hE`. Let `g` be the generator of degree `n` of the
+equivariant chains with index a singular simplex `f` of `E/S¹` and an equivariant map `σ` over it.
+Followed by the map of singular chains of the orbit projection of $X \times F$, the
+image of `r` times `g`, with the standard orientation, under `transferTriangulation` is `r` times
+the pushforward of the projected fundamental chain `projectedFundamentalChain τ hτ R w f` along
+the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^n$ to $(X \times F)/S^1$, which is
+the image of `σ` under the pairing with `e`, the orbit maps and the map of orbit spaces induced by
+the first projection. -/
+theorem transferTriangulation_f_map_orbitRelQuotientMk_chainsLof (X : Type) [TopologicalSpace X]
+    [MulAction Circle X]
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily X).obj ⟨⟨n⟩, f⟩) (r : R) :
+    (((singularChains R).map
+        (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace))).f (n + 1)).hom
+      (((transferTriangulation X R e τ hτ w).f n).hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+            ((simplicial hE).equivariantFamily X).Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
+      r • (((singularChains R).map (TopCat.ofHom
+          ((pairSection X e ≫ (simplicial hE).orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
+            (simplicial hE).base.cellMapFamilyMap
+              ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
+                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _ σ))).f
+            (n + 1)).hom
+        (projectedFundamentalChain τ hτ R w f) := by
+  rw [transferTriangulation_f_map_orbitRelQuotientMk_apply,
+    MFSet.Family.chainsMap_f_chainsLof_apply,
+    singularChains_map_projectedFundamentalChain τ hτ R w (n := n) f,
+    TensorProduct.tmul_eq_smul_one_tmul r, map_smul, map_smul, map_smul, map_smul]
+  -- The image of the generator under the morphism of families has the same index and the image
+  -- of `σ` by definition (`MFSet.Family.Generator.map`); the type of the summand depends on the
+  -- generator, so the two generators cannot be rewritten into each other.
+  rfl
+
+open scoped CategoryTheory.Prod in
+/-- **The cocycle of the transfer through a triangulation, followed by the Borel projection, on a
+generator** [Pardon2016, §8.7, proof of Lemma 8.7.10], for the standard simplicial circle MF-set
+`simplicial hE`. Let `g` be the generator of degree `n` of the equivariant chains of
+`simplicial hE` on the ambient space `X` of `P`, with index a singular simplex `f` of `E/S¹` and
+an equivariant map `σ` over it. Followed by the map of relative chains of the Borel projection
+$\pi : E(X) \to B(X)$ (the component `circleChains.borelChainMap_app` of the map whose cone is
+`circleChains`), the cocycle `transferTriangulationCocycle P R e τ hτ w` sends `r` times `g`,
+with the standard orientation, in cochain degree $-(n+1)$, to $(-1)^{n+1} r$ times the relative
+chain of the pushforward of the projected fundamental chain `projectedFundamentalChain τ hτ R w f`
+along the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^n$ to $B(X)$
+(`transferTriangulation_f_map_orbitRelQuotientMk_chainsLof`). -/
+theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
+    (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
+    (τ : (simplicial hE).toMFSet.Triangulation) (hτ : τ.IsOrdered)
+    (w : PLCell.circle.orientation ⊤) (n : ℕ) {p q : ℤ} (hp : (embeddingUpIntLE (-1)).f n = p)
+    (hq : (embeddingUpIntLE 1).f (n + 1) = q) (hpq : p + 1 = q)
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩)
+    (r : R) :
+    (((transferTriangulationCocycle P R e τ hτ w : Cochain _ _ 1).comp
+        (Cochain.ofHom ((circleChains.chainsFunctor (ModuleCat.{0} R) 1).map
+          (X := (ModuleCat.of R R, CirclePair.forget.obj (total.obj P)))
+          (𝟙 (ModuleCat.of R R) ×ₘ circleBorel.app P))) (add_zero 1)).v p q hpq).hom
+      ((((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso _ hp).inv.hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+            ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
+      ((n : ℤ) + 1).negOnePow • r •
+        ((circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q).hom
+          ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom
+            ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
+              ((pairSection _ e ≫
+                (simplicial hE).orbitFamilyHom
+                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
+                (simplicial hE).base.cellMapFamilyMap
+                  ((MulActionHom.fst Circle
+                    ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
+                    (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
+                σ))).f (n + 1)).hom
+              (projectedFundamentalChain τ hτ R w f))) := by
+  -- The identification of `X × F` with the Borel total space, followed by the Borel projection,
+  -- is the orbit projection of `X × F`; `eqToHom` of an equality of equal objects is the
+  -- identity by definition.
+  have hmk : eqToHom (forget_obj_total_fst P).symm ≫ TopPair.Hom.fst (circleBorel.app P) =
+      TopCat.orbitRelQuotientMk Circle
+        ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) := by
+    rw [app_fst, quotientMap_def]
+    exact Category.id_comp _
+  rw [Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
+    transferTriangulationCocycle_v P R e τ hτ w n hp hq hpq, Units.smul_def,
+    Preadditive.zsmul_comp, ModuleCat.hom_zsmul, LinearMap.smul_apply, Units.smul_def]
+  congr 1
+  simp only [Category.assoc, Iso.inv_hom_id_apply, Iso.inv_hom_id_assoc,
+    HomologicalComplex.extendMap_f _ _ hq, ConcreteCategory.comp_apply]
+  rw [circleChains.chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv,
+    ← ConcreteCategory.comp_apply (((singularChains R).map (eqToHom _)).f (n + 1)),
+    ← HomologicalComplex.comp_f, ← Functor.map_comp, hmk]
+  -- The goal applies the maps of modules by `ConcreteCategory.hom`, the lemma by
+  -- `ModuleCat.Hom.hom`, and the chains of `B(X)` as those of `(X × F)/S¹`.
+  refine (congrArg (fun y => ((circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q).hom
+    ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom y))
+    (transferTriangulation_f_map_orbitRelQuotientMk_chainsLof R _ e τ hτ w f σ r)).trans ?_
+  exact (congrArg _ (LinearMap.map_smul _ r _)).trans (LinearMap.map_smul _ r _)
+
+end Simplicial
 
 end CircleMFSet
 
