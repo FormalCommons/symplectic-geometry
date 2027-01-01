@@ -61,9 +61,10 @@ $(-1)^{n+1} r\, \psi_* x_f$ (`SymplecticGeometry.CircleMFSet.transferTriangulati
 `SymplecticGeometry.circleChains.thomComparison` is the extended homotopy on the component
 `SymplecticGeometry.circleChains.inl` of the cone
 (`SymplecticGeometry.circleChains.inl_v_thomComparison_app_f`, `Homotopy.extend_hom_eq`), the
-main result gives the image of `r • g` in cochain degree $-(n+1)$ of the chains of the Borel base
-pair: $(-1)^{n+1} r\, (k_g)_* c_g$
-(`CircleMFSet.thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof`).
+main result
+`SymplecticGeometry.CircleMFSet.thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof`
+gives the image of `r • g` in cochain degree $-(n+1)$ of the chains of the Borel base pair:
+$(-1)^{n+1} r\, (k_g)_* c_g$.
 
 The first result is the computation on the chains of the total space in the proof of
 [Pardon2016, Lemma 8.7.10], before the cone and the extension to cochain complexes indexed by
@@ -79,9 +80,9 @@ The first result is the computation on the chains of the total space in the proo
 
 * `SymplecticGeometry.CircleMFSet.thomComparisonHomotopy_hom_map_totalCell`: the homotopy of
   `thomComparison` on $\psi_* x$ is $(k_\sigma)_* c_\sigma(x)$.
-* `CircleMFSet.thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof`:
-  on a generator `g` of `simplicial hE`, the component of `thomComparison` on the chains of the
-  total space, after `transferTriangulationCocycle`, is $(-1)^{n+1} (k_g)_* c_g$.
+* On a generator `g` of `simplicial hE`, the component of `thomComparison` on the chains of the
+  total space, after `transferTriangulationCocycle`, is $(-1)^{n+1} (k_g)_* c_g$:
+`SymplecticGeometry.CircleMFSet.thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof`
 
 ## References
 
@@ -424,9 +425,9 @@ theorem thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof
     Iso.inv_hom_id_apply, HomologicalComplex.extendMap_f _ _ hq]
   rw [transferTriangulation_f_chainsLof, radialThomCapFundamentalChain_def]
   simp only [map_smul]
-  -- The chains of the total pair are written as those of `(total ⋙ CirclePair.forget).obj P`
-  -- in the extended homotopy, and as those of `CirclePair.forget.obj (total.obj P)` in the lemma.
-  erw [circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
+  -- `Functor.comp_obj` puts the total pair in the form the lemma uses.
+  simp only [Functor.comp_obj]
+  rw [circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
   congr 3
   -- The goal applies the maps of modules of `transferTriangulation_f_chainsLof` by
   -- `ModuleCat.Hom.hom`, the lemma by `ConcreteCategory.hom`.
