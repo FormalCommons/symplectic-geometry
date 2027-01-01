@@ -106,7 +106,7 @@ private theorem map_prodCongr_trajectoryTargetOrientation (φq : MorseChart E f 
               (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) ℝ).toBasis.orientation
               (finrank_self ℝ) finrank_euclideanSpace_fin)) := by
   rw [trajectoryTargetOrientation_def, Orientation.map_reindex, Orientation.map_prod,
-    Orientation.map_smulOfNeZero_of_neg _ hc,
+    Orientation.map_smulOfNeZero_of_neg_self _ hc,
     Orientation.map_trans, Orientation.map_smulOfNeZero_of_pos _ ha, hu,
     Orientation.prod_neg_left, Orientation.prod_units_smul_right,
     Orientation.reindex_finCongr_reindex_finCongr]
