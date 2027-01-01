@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
-public import TauCeti.Geometry.Manifold.Morse.Boundary.Integral
 public import TauCeti.Geometry.Manifold.Morse.Boundary.OrientationLine.Basic
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
@@ -445,8 +444,33 @@ theorem unstableTangentOrientation_def (p : criticalPoints 𝓘(ℝ, E) f) :
         (𝔬.chart p)).symm (𝔬.orientation p) :=
   (rfl)
 
+/-- `SymplecticGeometry.unstableTangentChartEquiv`, in the Morse chart `𝔬.chart p`, carries
+`𝔬.unstableTangentOrientation g hf hm p` to the orientation `𝔬.orientation p` of the coordinates
+of negative weight. -/
+@[simp]
+theorem map_unstableTangentChartEquiv_unstableTangentOrientation
+    (p : criticalPoints 𝓘(ℝ, E) f) :
+    Orientation.map _ (unstableTangentChartEquiv g hf
+        (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property) (𝔬.chart p))
+        (𝔬.unstableTangentOrientation g hf hm p) =
+      𝔬.orientation p := by
+  rw [unstableTangentOrientation_def, ← Orientation.map_symm, Equiv.apply_symm_apply]
+
+/-- The isomorphism `SymplecticGeometry.unstableOrientationLineChartEquiv` of orientation lines,
+in the Morse chart `𝔬.chart p`, takes an element `c` of the orientation line of `p` to a function
+whose value at `𝔬.orientation p` is the value of `c` at
+`𝔬.unstableTangentOrientation g hf hm p`. -/
+theorem unstableOrientationLineChartEquiv_apply_orientation (p : criticalPoints 𝓘(ℝ, E) f)
+    (R : Type*) [Ring R] (c : unstableOrientationLine g hf p R) :
+    (unstableOrientationLineChartEquiv g hf
+        (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property) (𝔬.chart p) R
+        c : _ → R) (𝔬.orientation p) =
+      (c : _ → R) (𝔬.unstableTangentOrientation g hf hm p) := by
+  rw [unstableOrientationLineChartEquiv_apply, unstableTangentOrientation_def]
+
 /-- Reversing the orientation data on a set `S` of critical points reverses the orientations of
 the unstable tangent spaces at the points of `S`, and keeps the others. -/
+@[simp]
 theorem unstableTangentOrientation_reverse (S : Set (criticalPoints 𝓘(ℝ, E) f))
     [DecidablePred (· ∈ S)] (p : criticalPoints 𝓘(ℝ, E) f) :
     (𝔬.reverse S).unstableTangentOrientation g hf hm p =
