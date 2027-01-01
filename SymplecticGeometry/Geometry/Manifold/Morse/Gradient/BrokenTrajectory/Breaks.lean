@@ -253,8 +253,7 @@ theorem mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero {I
   rw [negGradientBrokenTrajectoryNumBreaks_brokenRecordThrough g hf hpc hpne hz hdense hc] at h0
   subst h0
   exact Flow.mem_trajectoryRecords_of_chain_one rfl rfl hz
-    (Flow.apply_brokenRecordThrough_and_exists (hf.continuous (n := 2))
-      (fun _ ↦ strictAnti_negGradientFlow g hf) hz hc)
+    (apply_brokenRecordThrough_negGradientFlow_and_exists g hf hz hc)
 
 /-- **An unbroken trajectory has no breaks.** For `x ≠ y` and levels `c` dense between `f y` and
 `f x`, the record of a trajectory of the negative gradient flow from `x` to `y` passes through no
