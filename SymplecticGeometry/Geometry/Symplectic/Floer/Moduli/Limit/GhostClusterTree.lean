@@ -117,6 +117,9 @@ its limit configuration has two points at distance one.
   at a level with two children, with
   `BubbleLevelTree.IsRescalingTree.tendsto_smul_apply_sub_center_of_isAncestor` for the points
   below a child.
+* `BubbleLevelTree.IsRescalingTree.tendsto_div_scale_of_isAncestor`: under the same hypothesis,
+  `δ` is infinitely smaller than the scales of every constant level above `e a₀`, since two of its
+  children carry `z a₀` and another point.
 
 ## References
 
@@ -885,6 +888,42 @@ theorem tendsto_norm_smul_center_add_smul_sub_apply (h : T.IsRescalingTree z q �
   · exact h.tendsto_norm_smul_sub_apply_of_parent_eq_some hδ hb hb' hbb' hb'a
       (h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx hw)
       fun e ↦ hbb' (T.injOn_w m hb hb' e)
+
+/-- **A scale at which one point is far from the others is small against the levels above it.**
+Let the differences of each `z a`, `a ≠ a₀`, and `z a₀`, divided by `δ`, tend to infinity in norm
+along `φ`. For every constant level `x` above `e a₀`, the ratio `δ ν / ε x (φ ν)` tends to `0`.
+
+The level `x` has a child `y` above `e a₀` and a second child `b`, above some `e a` with
+`a ≠ a₀`. The differences of `z a` and `z a₀`, divided by the scales of `x`, tend to
+`T.w b - T.w y ≠ 0`, while divided by `δ` they tend to infinity in norm. -/
+theorem tendsto_div_scale_of_isAncestor (h : T.IsRescalingTree z q φ e c ε)
+    {δ : ℕ → ℝ} {a₀ : s}
+    (hδ : ∀ a ≠ a₀, Tendsto (fun ν ↦ ‖(δ ν)⁻¹ • (z a (φ ν) - z a₀ (φ ν))‖) atTop atTop)
+    {x : T.ι} (hx : x ∉ range e) (hxa : IsAncestor T.parent x (e a₀)) :
+    Tendsto (fun ν ↦ δ ν / ε x (φ ν)) atTop (𝓝 0) := by
+  obtain ⟨y, hy, hya⟩ := (isAncestor_iff_eq_or_exists_parent_eq_some.1 hxa).resolve_left
+    fun e ↦ hx ⟨a₀, e.symm⟩
+  have := Finite.one_lt_card_iff_nontrivial.1 (one_lt_two.trans_le (h.two_le_natCard hx))
+  obtain ⟨⟨b, hb⟩, hby⟩ := exists_ne (⟨y, hy⟩ : {b // T.parent b = some x})
+  have hby' : b ≠ y := fun e ↦ hby (Subtype.ext e)
+  obtain ⟨a, ha⟩ := h.exists_isAncestor_apply b
+  have haa₀ : a ≠ a₀ := by
+    rintro rfl
+    exact hby' (eq_of_isAncestor_of_parent_eq_some T.wellFounded_parent hb hy ha hya)
+  have hL := ((h.tendsto_smul_apply_sub_center_of_isAncestor hb ha).sub
+    (h.tendsto_smul_apply_sub_center_of_isAncestor hy hya)).norm
+  have hwb : 0 < ‖T.w b - T.w y‖ :=
+    norm_pos_iff.2 (sub_ne_zero.2 fun e ↦ hby' (T.injOn_w x hb hy e))
+  have hD := hδ a haa₀
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine (hL.div_atTop hD).congr' (((hL.eventually (lt_mem_nhds hwb)).and
+    (hD.eventually_gt_atTop 0)).mono fun ν ⟨h₁, h₂⟩ ↦ ?_)
+  have hε := h.scale_pos hx (φ ν)
+  simp only [← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv, norm_div] at h₁ h₂ ⊢
+  have hz : ‖z a (φ ν) - z a₀ (φ ν)‖ ≠ 0 := fun h₀ ↦ by simp [h₀] at h₂
+  have hδ₀ : ‖δ ν‖ ≠ 0 := fun h₀ ↦ by simp [h₀] at h₂
+  have hε₀ : ‖ε x (φ ν)‖ ≠ 0 := norm_ne_zero_iff.2 hε.ne'
+  field_simp
 
 end IsRescalingTree
 
