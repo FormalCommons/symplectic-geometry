@@ -886,6 +886,14 @@ theorem boundary_eq_preimage_pullbackHomeomorph (s : (D.pullback f).strata t) :
     coe_pullbackHomeomorph_apply]
   exact (D.X.strataPullbackOrderIso f _ t).symm_apply_lt
 
+/-- The boundary of the closed stratum of the image of a stratum `s` of the pullback is the
+preimage of that of `s` under the inverse of `pullbackHomeomorph s`. -/
+lemma closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm (s : (D.pullback f).strata t) :
+    closedStratumBoundary (D.X.strataPullbackOrderIso f _ t s) =
+      (pullbackHomeomorph s).symm ⁻¹' closedStratumBoundary s := by
+  rw [boundary_eq_preimage_pullbackHomeomorph]
+  exact ((pullbackHomeomorph s).toEquiv.symm_preimage_preimage _).symm
+
 /-- The face homeomorphism of the pullback along `h` is that of `D` along `h.map f`, on the points
 of the flow spaces, through `pullbackHomeomorph`. -/
 lemma coe_pullbackHomeomorph_faceHomeomorph_apply (h : t.IsFace k t')

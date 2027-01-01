@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Log.PolylogDegree
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.MeasureTheory.Measure.AlgebraicTube
 import SymplecticGeometry.RingTheory.MvPolynomial.ImageHypersurface
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.MeasureTheory.Measure.OpenPos
 
 /-!
@@ -76,8 +77,9 @@ polynomials, over all polydiscs and all `k`, has degree of order `d ^ card σ`, 
 the images lies near its zero set. If every point of the ball of radius `δ` were
 within `η` of that union, this ball would lie in a thin neighbourhood of the zero set of `Q`, which
 `MvPolynomial.measureReal_ball_mul_le_of_ball_subset_thickening` rules out. The
-comparison uses that `(log (1 / δ)) ^ k * δ` tends to `0` as `δ → 0`
-(`Real.tendsto_pow_log_div_mul_add_atTop`).
+part of the width that comes from `η` is small because `c` is; the Taylor error, multiplied by
+the factor `d ^ p` that the degree of `Q` brings, is of order `(d + 1) ^ (p + 1) / 2 ^ d`, which
+`Real.eventually_mul_pow_mul_add_div_two_pow_lt` makes small beside `δ` for `δ` below `δ₀`.
 
 ## References
 
@@ -259,79 +261,6 @@ private theorem exists_zeroLocus_near_image (hι : Fintype.card ι = Fintype.car
   · rw [dist_eq_norm]
     exact hPG c hc _ hzc
 
-/-- The final comparison in the avoidance estimate: with `η = c δ / L ^ p`, the width
-`η + K (ρ η + (1 + d) (1 + ρ η) / 2 ^ d)` of the neighbourhood of the zero set, times
-`B d ^ p`, is at most `V δ / 2`, once `c` and `L ^ (p + 1) δ` are small enough. -/
-private theorem mul_width_le {B K ρ V δ L c θ : ℝ} {p d : ℕ} (hB : 0 < B) (hK : 0 ≤ K)
-    (hρ : 0 < ρ) (hδ : 0 < δ) (hL : 1 < L) (hc : 0 ≤ c) (hd1 : 1 ≤ d) (hd4 : (d : ℝ) ≤ 4 * L)
-    (h2d : 1 / δ ^ 2 ≤ 2 ^ d) (hcV : c * (4 * B * 4 ^ p * (1 + K * ρ)) ≤ V)
-    (hθV : 8 * B * K * (1 + ρ) * 4 ^ (p + 1) * θ ≤ V) (hLδ : L ^ (p + 1) * δ < θ)
-    (hη1 : c * δ / L ^ p ≤ 1) :
-    B * d ^ p * (c * δ / L ^ p + K * (ρ * (c * δ / L ^ p) +
-      (1 + d) * (1 + ρ * (c * δ / L ^ p)) / 2 ^ d)) ≤ V * δ / 2 := by
-  set η := c * δ / L ^ p
-  have hLη : L ^ p * η = c * δ := by simp only [η]; field_simp
-  have hdp : (d : ℝ) ^ p ≤ 4 ^ p * L ^ p := by
-    rw [← mul_pow]
-    gcongr
-  have hdd : (d : ℝ) ^ p * (1 + d) ≤ 2 * (4 ^ (p + 1) * L ^ (p + 1)) := by
-    have h1 : (1 : ℝ) + d ≤ 2 * d := by
-      have : (1 : ℝ) ≤ d := by exact_mod_cast hd1
-      linarith
-    calc (d : ℝ) ^ p * (1 + d) ≤ d ^ p * (2 * d) := by gcongr
-      _ = 2 * (d : ℝ) ^ (p + 1) := by ring
-      _ ≤ 2 * (4 * L) ^ (p + 1) := by gcongr
-      _ = _ := by rw [mul_pow]
-  have h2d' : 1 / (2 : ℝ) ^ d ≤ δ ^ 2 :=
-    (one_div_le (by positivity) (by positivity)).2 h2d
-  have hE₁ : B * d ^ p * (η * (1 + K * ρ)) ≤ V * δ / 4 := by
-    calc B * d ^ p * (η * (1 + K * ρ)) ≤ B * (4 ^ p * L ^ p) * (η * (1 + K * ρ)) := by gcongr
-      _ = B * 4 ^ p * (1 + K * ρ) * (c * δ) := by rw [← hLη]; ring
-      _ ≤ V * δ / 4 := by
-          have := mul_le_mul_of_nonneg_right hcV hδ.le
-          linarith
-  have hE₂ : B * d ^ p * (K * (1 + d) * (1 + ρ * η) / 2 ^ d) ≤ V * δ / 4 := by
-    calc B * d ^ p * (K * (1 + d) * (1 + ρ * η) / 2 ^ d) =
-          B * K * (1 + ρ * η) * ((d : ℝ) ^ p * (1 + d)) * (1 / 2 ^ d) := by ring
-      _ ≤ B * K * (1 + ρ) * (2 * (4 ^ (p + 1) * L ^ (p + 1))) * δ ^ 2 := by
-          gcongr
-          nlinarith
-      _ = 2 * B * K * (1 + ρ) * 4 ^ (p + 1) * δ * (L ^ (p + 1) * δ) := by ring
-      _ ≤ 2 * B * K * (1 + ρ) * 4 ^ (p + 1) * δ * θ := by gcongr
-      _ ≤ V * δ / 4 := by
-          have := mul_le_mul_of_nonneg_right hθV hδ.le
-          linarith
-  have hsplit : B * d ^ p * (η + K * (ρ * η + (1 + d) * (1 + ρ * η) / 2 ^ d)) =
-      B * d ^ p * (η * (1 + K * ρ)) + B * d ^ p * (K * (1 + d) * (1 + ρ * η) / 2 ^ d) := by
-    ring
-  linarith
-
-/-- The bounds that a small `δ` satisfies in the avoidance estimate, with `L = log (1 / δ)`: if
-`δ < exp (-1)` and `δ < 1 / max X 1`, where `log x ^ (p + 1) / x < θ` for all `x ≥ X`, then
-`1 < L`, `L ^ (p + 1) * δ < θ`, and `c * δ / L ^ p ≤ 1` for `c ≤ 1`. -/
-private theorem small_delta_bounds {X θ δ c : ℝ} {p : ℕ}
-    (hX : ∀ x ≥ X, Real.log x ^ (p + 1) / (1 * x + 0) < θ) (hδ : 0 < δ)
-    (hδ₀ : δ < min (Real.exp (-1)) (1 / max X 1)) (hc1 : c ≤ 1) :
-    1 < Real.log (1 / δ) ∧ Real.log (1 / δ) ^ (p + 1) * δ < θ ∧
-      c * δ / Real.log (1 / δ) ^ p ≤ 1 := by
-  have hδ1 : δ < Real.exp (-1) := hδ₀.trans_le (min_le_left _ _)
-  have hδX : max X 1 < 1 / δ :=
-    (lt_one_div hδ (by positivity)).1 (hδ₀.trans_le (min_le_right _ _))
-  have hδ1' : δ < 1 := hδ1.trans (by simp)
-  set L := Real.log (1 / δ)
-  have hL : 1 < L := by
-    rw [Real.lt_log_iff_exp_lt (by positivity), lt_one_div (Real.exp_pos 1) hδ, one_div,
-      ← Real.exp_neg]
-    exact hδ1
-  refine ⟨hL, ?_, ?_⟩
-  · have h := hX (1 / δ) ((le_max_left _ _).trans hδX.le)
-    have e : L ^ (p + 1) / (1 * (1 / δ) + 0) = L ^ (p + 1) * δ := by
-      rw [one_mul, add_zero, div_div_eq_mul_div, div_one]
-    rwa [e] at h
-  · have hcδ : c * δ ≤ 1 := by nlinarith
-    have : 1 ≤ L ^ p := one_le_pow₀ hL.le
-    exact (div_le_one (by positivity)).2 (hcδ.trans this)
-
 /-- **Auroux's avoidance estimate for finitely many maps.** Let `card ι = card σ + 1`, let
 `S k`, for `k` in a finite type `κ`, be compact sets of `ℂ^σ`, not all empty, and let `r > 0`.
 There are constants `c > 0` and `δ₀ > 0` such that for every `0 < δ < δ₀`, with
@@ -360,11 +289,7 @@ theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ 
   set m := Fintype.card ι
   set p := 2 * s * m
   -- The covers by polydiscs, chosen once for all `δ`.
-  set ρ := r / (s + 1)
-  have hρ : 0 < ρ := div_pos hr (by positivity)
-  have hρr : s * ρ < r := by
-    have : (s + 1) * ρ = r := mul_div_cancel₀ _ (by positivity)
-    nlinarith
+  obtain ⟨ρ, hρ, hρr⟩ := exists_pos_mul_lt hr (s : ℝ)
   choose T hT hcov using fun k ↦ exists_finset_polydisc_cover (hS k) hρ hρr
   obtain ⟨N, hN⟩ : ∃ N : ℕ, ∑ k, (T k).card = N := ⟨_, rfl⟩
   obtain ⟨C, hC, hvol⟩ :=
@@ -375,16 +300,15 @@ theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ 
   have hV : 0 < V := measureReal_ball_pos _ _ one_pos
   set B := C * A ^ (2 * m)
   have hB : 0 < B := by positivity
-  have hK : 0 ≤ K := by positivity
-  set θ := V / (8 * B * K * (1 + ρ) * 4 ^ (p + 1) + 1)
-  have hθ : 0 < θ := by positivity
   set c := min 1 (V / (4 * B * 4 ^ p * (1 + K * ρ)))
   have hc : 0 < c := lt_min one_pos (by positivity)
-  obtain ⟨X, hX⟩ := Filter.eventually_atTop.1 <| (tendsto_order.1
-    (Real.tendsto_pow_log_div_mul_add_atTop 1 0 (p + 1) one_ne_zero)).2 θ hθ
-  refine ⟨c, hc, min (Real.exp (-1)) (1 / max X 1), by positivity,
-    fun δ hδ hδ₀ G hG hM hdG ↦ ?_⟩
-  obtain ⟨hL, hLδ, hη1⟩ := small_delta_bounds hX hδ hδ₀ (min_le_left _ _)
+  have hcV : c * (4 * B * 4 ^ p * (1 + K * ρ)) ≤ V :=
+    (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
+  obtain ⟨δ₀, hδ₀, hδ₀'⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.1
+    (Real.eventually_mul_pow_mul_add_div_two_pow_lt (4 * B * K * (1 + ρ) / V)
+      (Nat.lt_succ_self p))
+  refine ⟨c, hc, δ₀, hδ₀, fun δ hδ hδδ₀ G hG hM hdG ↦ ?_⟩
+  obtain ⟨hL, hlt⟩ := hδ₀' ⟨hδ, hδδ₀⟩
   set L := Real.log (1 / δ)
   set η := c * δ / L ^ p
   have hη0 : 0 ≤ η := by positivity
@@ -426,13 +350,37 @@ theorem exists_infDist_iUnion_image_ge (hι : Fintype.card ι = Fintype.card σ 
     rw [hDA, mul_pow, ← pow_mul]
     simp only [B, p]
     ring
-  have hcV : c * (4 * B * 4 ^ p * (1 + K * ρ)) ≤ V :=
-    (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
-  have hθV : 8 * B * K * (1 + ρ) * 4 ^ (p + 1) * θ ≤ V := by
-    have : θ * (8 * B * K * (1 + ρ) * 4 ^ (p + 1) + 1) = V := div_mul_cancel₀ _ (by positivity)
-    linarith
-  have := mul_width_le hB hK hρ hδ hL hc.le hd1 (Real.natCeil_three_mul_le_four_mul hL.le)
-    (Real.one_div_sq_le_two_pow_natCeil_three_mul_log hδ) hcV hθV hLδ hη1
+  have hδ1 : δ < 1 := by
+    have h1δ : 1 < 1 / δ := (Real.log_pos_iff (by positivity)).1 (one_pos.trans hL)
+    rwa [lt_div_iff₀ hδ, one_mul] at h1δ
+  have hη1 : η ≤ 1 := (div_le_self (by positivity) (one_le_pow₀ hL.le)).trans
+    (by nlinarith [show c ≤ 1 from min_le_left _ _])
+  -- The part of the width from `η` is small since `c` is, the Taylor error since `δ` is.
+  have hE₁ : B * d ^ p * (η * (1 + K * ρ)) ≤ V * δ / 4 := by
+    have hLη : L ^ p * η = c * δ := by simp only [η]; field_simp
+    have hdp : (d : ℝ) ^ p ≤ 4 ^ p * L ^ p := by
+      rw [← mul_pow]
+      gcongr
+      exact Real.natCeil_three_mul_le_four_mul hL.le
+    calc B * d ^ p * (η * (1 + K * ρ)) ≤ B * (4 ^ p * L ^ p) * (η * (1 + K * ρ)) := by gcongr
+      _ = B * 4 ^ p * (1 + K * ρ) * (c * δ) := by rw [← hLη]; ring
+      _ ≤ V * δ / 4 := by nlinarith [mul_le_mul_of_nonneg_right hcV hδ.le]
+  have hE₂ : B * d ^ p * (K * (1 + d) * (1 + ρ * η) / 2 ^ d) ≤ V * δ / 4 := by
+    have h2 : 4 * B * K * (1 + ρ) / V * ((d : ℝ) + 1) ^ p * (((d : ℝ) + 1) / 2 ^ d) < δ :=
+      hlt.trans_le' (by gcongr; exact le_add_of_nonneg_left (by positivity))
+    calc B * d ^ p * (K * (1 + d) * (1 + ρ * η) / 2 ^ d)
+        ≤ B * ((d : ℝ) + 1) ^ p * (K * ((d : ℝ) + 1) * (1 + ρ) / 2 ^ d) := by
+          rw [add_comm (1 : ℝ) d]
+          gcongr
+          · linarith
+          · exact mul_le_of_le_one_right hρ.le hη1
+      _ = V / 4 * (4 * B * K * (1 + ρ) / V * ((d : ℝ) + 1) ^ p * (((d : ℝ) + 1) / 2 ^ d)) := by
+          field_simp
+      _ ≤ V * δ / 4 := by nlinarith
+  have hsplit : B * d ^ p * t =
+      B * d ^ p * (η * (1 + K * ρ)) + B * d ^ p * (K * (1 + d) * (1 + ρ * η) / 2 ^ d) := by
+    simp only [t]
+    ring
   rw [hD] at hmain
   linarith [mul_pos hV hδ]
 
@@ -455,8 +403,7 @@ theorem exists_infDist_image_ge (hι : Fintype.card ι = Fintype.card σ + 1) {R
         ∃ w : EuclideanSpace ℂ ι, ‖w‖ ≤ δ ∧
           c * δ / Real.log (1 / δ) ^ (2 * Fintype.card σ * Fintype.card ι) ≤
             infDist w (G '' closedBall 0 1) := by
-  have hth : thickening (R - 1) (closedBall (0 : EuclideanSpace ℂ σ) 1) = ball 0 R := by
-    rw [thickening_closedBall (by linarith) zero_le_one, sub_add_cancel]
+  have hth := thickening_sub_closedBall zero_le_one hR (0 : EuclideanSpace ℂ σ)
   obtain ⟨c, hc, δ₀, hδ₀, h⟩ := exists_infDist_iUnion_image_ge hι (κ := Unit)
     (S := fun _ ↦ closedBall 0 1) (fun _ ↦ isCompact_closedBall 0 1)
     ⟨0, Set.mem_iUnion.2 ⟨(), mem_closedBall_self zero_le_one⟩⟩ (sub_pos.2 hR)
@@ -587,8 +534,7 @@ theorem exists_norm_le_lt_infDist_image_of_norm_le (hι : Fintype.card ι = Fint
           C * (δ / Real.log (1 / δ) ^ p)) →
         ∃ w : EuclideanSpace ℂ ι, ‖w‖ ≤ δ ∧
           C * (δ / Real.log (1 / δ) ^ p) < infDist w (G '' closedBall 0 1) := by
-  have hth : thickening (R - 1) (closedBall (0 : EuclideanSpace ℂ σ) 1) = ball 0 R := by
-    rw [thickening_closedBall (by linarith) zero_le_one, sub_add_cancel]
+  have hth := thickening_sub_closedBall zero_le_one hR (0 : EuclideanSpace ℂ σ)
   obtain ⟨p, hp, δ₀, hδ₀, hδ₀1, h⟩ := exists_norm_le_lt_infDist_iUnion_image_of_norm_le hι
     (κ := Unit) (S := fun _ ↦ closedBall 0 1) (fun _ ↦ isCompact_closedBall 0 1)
     ⟨0, Set.mem_iUnion.2 ⟨(), mem_closedBall_self zero_le_one⟩⟩ (sub_pos.2 hR) C
