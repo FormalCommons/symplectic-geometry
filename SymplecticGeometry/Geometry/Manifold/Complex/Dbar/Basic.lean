@@ -70,6 +70,9 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_self_apply`, and is the
   counterpart of Tau Ceti's `TauCeti.conjWirtingerDeriv_comp_apply_of_mdifferentiableAt`, where
   the holomorphic map goes the other way.
+* `SmoothAlmostComplexStructure.mvfderiv_add_I_smul_mvfderiv_ofComplexManifold_eq_zero`: on a
+  complex manifold, for `f` holomorphic at `x`, `df_x v + i df_x (J v) = 0`, by Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.dbarFunction_eq_zero_iff_isPseudoholomorphicAt`.
 * `SmoothAlmostComplexStructure.mpullback_dbarRoughForm_apply`: on a complex
   manifold, for `g : E' → M` holomorphic at `y` and `u` real differentiable at `g y`, the
   pullback by `g` of `∂bar u`, as a `1`-form, evaluated on `v` is
@@ -283,6 +286,18 @@ theorem mpullbackWithin_extChartAt_symm_wedgeWith_dbarRoughForm_apply (p : M) {z
     ← mpullbackWithin_extChartAt_symm_dbarRoughForm_apply p hz u w,
     mpullbackWithin_wedgeWith, RoughForm.wedgeWith_apply_one_one _ _ _ z v w]
   simp only [ContinuousLinearMap.mul_apply']
+
+/-- On a complex manifold `M`, with its own almost complex structure `J`, the differential of a
+function `f : M → F` holomorphic at `x` is complex linear: `df_x v + i df_x (J v) = 0` for every
+tangent vector `v`. -/
+theorem mvfderiv_add_I_smul_mvfderiv_ofComplexManifold_eq_zero {f : M → F} {x : M}
+    (hf : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, F) f x) (v : TangentSpace 𝓘(ℝ, E) x) :
+    mvfderiv 𝓘(ℝ, E) f x v +
+      Complex.I • mvfderiv 𝓘(ℝ, E) f x (ofComplexManifold E M x v) = 0 := by
+  have hJ := isPseudoholomorphicAt_ofComplexManifold_iff.2 hf
+  rw [(((ofComplexManifold E M).dbarFunction_eq_zero_iff f x).1
+    (((ofComplexManifold E M).dbarFunction_eq_zero_iff_isPseudoholomorphicAt
+      hJ.mdifferentiableAt).2 hJ) v), smul_smul, Complex.I_mul_I, neg_one_smul, add_neg_cancel]
 
 end ComplexManifold
 
