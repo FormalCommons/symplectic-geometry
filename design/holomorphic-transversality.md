@@ -81,8 +81,7 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
 ## What exists, and what the part adds
 
 - **Stein functions and their forms** (`Geometry/Manifold/Complex/Plurisubharmonic.lean`):
-  `IsSteinFunction`, `IsSteinFunction.isKahler`, `IsSteinFunction.comp`
-  (used for the weights $\phi+\lambda\circ\phi$ of `RungeApproximation.lean`),
+  `IsSteinFunction`, `IsSteinFunction.isKahler`, `IsSteinFunction.comp`,
   `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`.
 - **Weighted $L^2$ theory.** `exists_mdifferentiableOn_lintegral_sub_le`
   (`Geometry/Manifold/Complex/Dbar/Existence.lean`): on an open `Ω` with
@@ -303,8 +302,8 @@ no entry here. It cites [GirouxPardon2017], Lemma 2.6 and the start of
 Runge approximation on a Stein manifold, from the weighted $L^2$ theory.
 
 - `IsSteinFunction.exists_mdifferentiableOn_norm_sub_lt_of_lt`: for
-  `c < c₁ < c₂`, `H` holomorphic on `{x | φ x < c₁}` and `ε > 0`, some
-  function holomorphic on `{x | φ x < c₂}` is within `ε` of `H` on
+  `c < c₂`, `H` holomorphic on an open set containing `{x | φ x ≤ c}` and
+  `ε > 0`, some function holomorphic on `{x | φ x < c₂}` is within `ε` of `H` on
   `{x | φ x ≤ c}`;
 - `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `c < c₁`, `H`
   holomorphic on `{x | φ x < c₁}` and `ε > 0`, some `f` with
@@ -314,10 +313,7 @@ Runge approximation on a Stein manifold, from the weighted $L^2$ theory.
 The first is Hörmander's argument ([Hormander1990], the proof of
 Theorem 4.3.2, adapted to the manifold): cut `H` off near
 `{φ ≤ c + κ}`, and apply `exists_mdifferentiableOn_lintegral_sub_le` on
-`Ω = {φ < c₂}` with the weight `t (φ + λ ∘ φ)`, for a convex
-nondecreasing `λ` that vanishes up to `c + κ` and is positive on the
-support of $\bar\partial$ of the cut-off (strictly plurisubharmonic by
-`IsSteinFunction.comp`); as `t → ∞` the $L^2$ error on `{φ < c + κ}` tends
+`Ω = {φ < c₂}` with the weight `t φ`; as `t → ∞` the $L^2$ error on `{φ < c + κ}` tends
 to `0`, and the one-ball mean value bound turns it into a uniform one on
 `{φ ≤ c}`. The second sums corrections on `{φ < c₁ + m}` with errors
 `ε / 2 ^ (m + 1)`, and the limit is holomorphic by Tau Ceti's
