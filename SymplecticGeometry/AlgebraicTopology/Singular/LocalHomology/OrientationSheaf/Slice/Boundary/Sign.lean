@@ -46,8 +46,8 @@ The proof compares the two at every stalk at a point `z` of `∂C`
 for which every relative class of `(C, (C ∖ K) ∪ ∂C)` has a boundary class
 (`SymplecticGeometry.exists_isCompact_forall_exists_eq_singularHomologyδOfSubset`); a class `α`
 of `(C, (C ∖ K) ∪ ∂C)` that reads the slice image of `t`
-(`SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf`); and a boundary class
-`γ` of `α`. The first morphism sends the germ to the restriction of `γ` to `z`, by
+(`SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf_halfSpace`); and a boundary
+class `γ` of `α`. The first morphism sends the germ to the restriction of `γ` to `z`, by
 `orientationSheafStalkLocalHomologyIso_hom_sliceOrientationSheafIso_orientationSheafBoundaryMap`
 in the namespace `SymplecticGeometry.IsNormalCoordinate`, and the second to `(-1) ^ dim F` times
 it, by
@@ -167,22 +167,8 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
     (orientationSheaf k T (f.halfSpaceModelWithCorners hf)) t
   set τ := (h.sliceOrientationSheafIso k).hom.hom.app (op V) σ
   -- A class `α` of `(C, (C ∖ K) ∪ ∂C)` that reads the germs of `τ` at the interior points of `K`.
-  obtain ⟨α, hα⟩ : ∃ α : ↑((TopPair.ofSubset (X := TopCat.of C)
-      (Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C)).singularHomology
-        (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1)),
-      ∀ (y : (f'.halfSpaceModelWithCorners hf').interior C) (hyV : y.val ∈ V)
-        (hyP : y.val ∉ Kᶜ ∪ (f'.halfSpaceModelWithCorners hf').boundary C),
-        ((orientationSheaf k C (f'.halfSpaceModelWithCorners hf')).presheaf.germ V y.val hyV ≫
-          (orientationSheafStalkIsoOfMemInterior k C _ y).hom ≫
-          eqToHom (congrArg (localHomology (ModuleCat.of k k) ({y.val} : Set C)) hn')) τ =
-        TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (𝟙 (TopCat.of C)) (subset_compl_singleton_iff.2 hyP))
-          (ModuleCat.of k k) _ α := by
-    let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf' hn' C
-    rw [← ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf' hn' C]
-    exact exists_singularHomology_eq_germ_orientationSheaf k hn'
-      (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf' hn' C).symm τ hK
-      (fun y hy ↦ (hKW hy).2)
+  obtain ⟨α, hα⟩ := exists_singularHomology_eq_germ_orientationSheaf_halfSpace k hf' hn' rfl τ hK
+    (fun y hy ↦ (hKW hy).2)
   -- So `α` reads the slice image of `t` at the interior points of `K`.
   have hαt : ∀ (y : C) (hyK : y ∈ K) (hyC : y ∈ (f'.halfSpaceModelWithCorners hf').interior C)
       (hyU : (y : T) ∈ U),

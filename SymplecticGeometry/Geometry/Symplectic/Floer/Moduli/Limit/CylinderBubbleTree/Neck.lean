@@ -138,8 +138,7 @@ theorem exists_pos_forall_tendsto_sphere_root_cylinderMap
   refine ⟨δ, hδ, fun η hηδ χ hχ z hz J₀ T hT y hy hy' ↦ ?_⟩
   -- The root level of `T` is a level of the identity rescaling at `z` that keeps the mass `m z`
   -- up to `η`.
-  have hl := T.isBubbleLevel T.root
-  rw [T.s_root, T.ε_root, T.w_root] at hl
+  have hl := T.isBubbleLevel_root
   rw [T.sphere_infty]
   refine hneck hχ hz hl (T.mass_root.ge.trans (hT.unit T.root).2) hηδ le_rfl hy ?_
   simpa only [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, one_mul, one_smul, zero_add]
@@ -267,8 +266,7 @@ theorem exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap
     (hη.trans_le ((min_le_right _ _).trans (min_le_right _ _))).trans (hδpz z hz)
   refine ⟨?_, hroot hηr hχ hz T hT, hpar z hηp hz T hT⟩
   -- The root of `T` is a level of the identity rescaling that keeps the mass `m z` up to `η`.
-  have hl := T.isBubbleLevel T.root
-  rw [T.s_root, T.ε_root, T.w_root] at hl
+  have hl := T.isBubbleLevel_root
   rw [T.sphere_infty]
   exact hattv hηv hχ hz hl (T.mass_root.ge.trans (hT.unit T.root).2)
 

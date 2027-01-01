@@ -123,8 +123,7 @@ theorem endNode_eq_nodeOfFlag {e : x.domain.Flag × Bool}
     (he : e.1 ∉ range x.domain.breakNode) (hf : g.nodeParam e.1 = 0) :
     g.endNode hr e = nodeOfFlag (g.glueDomain hr).data
       ((TrajectoryDomain.glueNodeEquiv hr g.glueBreakParam_nonneg).symm
-        ⟨e.1, by rwa [glueParam_deformDomain,
-          TrajectoryDomain.glueParam_of_notMem_range (hf := he)]⟩) :=
+        ⟨e.1, by rwa [g.glueParam_deformDomain_of_notMem_range he]⟩) :=
   TrajectoryDomain.glueIncl_flagPoint_of_eq_zero hr g.glueBreakParam_nonneg _ e.2
 
 /-- **The node point does not depend on the side.** For a branch `e` over a node that is not a
