@@ -376,10 +376,9 @@ The construction, in four steps, each a public lemma:
 2. *Flow-out.* A strict contactomorphism between hypersurfaces transverse
    to two Liouville fields extends, by conjugating the flows, to a
    symplectomorphism between their flow-out sets that carries one field
-   to the other (`exists_symplectomorph_flowOut`; the flow-out chart is
-   Tau Ceti's `cylindricalEndPartialDiffeomorph`,
-   `Geometry/Symplectic/Liouville/Flow/Out.lean`, where it applies, and
-   the library's `Weinstein/Flow.lean` otherwise).
+   to the other (`exists_symplectomorph_flowOut`, in
+   `Liouville/Collar.lean`; the flow-out charts are the Liouville collars
+   of the two hypersurfaces on a common domain).
 3. *Gluing.* The completion of $W$ minus the forward flow-out of closed
    neighbourhoods of the spheres, and an open piece of the handle, are
    glued along the open flow-out sets of step 2 with Tau Ceti's
