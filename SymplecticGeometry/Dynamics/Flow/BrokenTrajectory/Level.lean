@@ -859,11 +859,7 @@ theorem injOn_brokenTrajectoryLevelPoint_trajectoryRecords
     (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (ha : a ∈ Ioo (f r) (f p)) :
     InjOn (fun w ↦ φ.brokenTrajectoryLevelPoint f p r c w a) (φ.trajectoryRecords f p r c) := by
   have hpr : p ≠ r := ne_of_apply_ne f (ha.1.trans ha.2).ne'
-  have hsub : ∀ {w}, w ∈ φ.trajectoryRecords f p r c → w ∈ φ.brokenTrajectoryRecords f p r c :=
-    fun {w} hw ↦ by
-      obtain ⟨y, hy, -⟩ := mem_trajectoryRecords.1 hw
-      exact trajectoryRecords_subset_brokenTrajectoryRecords (fixed_of_mem_unstableSet hy.1)
-        (fixed_of_mem_stableSet hy.2) hpr c hw
+  have hsub := trajectoryRecords_subset_brokenTrajectoryRecords_of_ne (φ := φ) (f := f) hpr c
   intro w hw w' hw' heq
   funext i
   rw [← brokenTrajectoryLevelPoint_apply_level hf hstrict hdense (hsub hw) i,
