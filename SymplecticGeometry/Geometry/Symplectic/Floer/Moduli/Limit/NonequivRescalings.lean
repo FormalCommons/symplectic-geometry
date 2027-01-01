@@ -49,12 +49,17 @@ branches give, with the scale of their lowest common ancestor in between.
   `SymplecticGeometry.Floer.NonequivRescalings.comp`,
   `SymplecticGeometry.Floer.nonequivRescalings_add_smul_iff`: the relation is symmetric, stays
   true along a reindexing that tends to infinity, such as a subsequence, and does not depend on
-  the affine frame `w ↦ a ν + l ν • w`, with `l ν > 0`, in which both rescalings are read.
+  the affine frame `w ↦ a ν + l ν • w`, with `l ν > 0`, in which both rescalings are read;
+  `SymplecticGeometry.Floer.nonequivRescalings_add_const_iff` is the case of a translation.
 * `SymplecticGeometry.Floer.NonequivRescalings.eventually_add_smul_ne`: fixed points read by two
   rescalings related by `NonequivRescalings` are eventually distinct, unless a point read by the
   larger rescaling is the limit of the rescaled differences of the centres.
+* `SymplecticGeometry.Floer.NonequivRescalings.of_tendsto_of_ne`: rescalings whose scales tend
+  to `0` and whose centres tend to distinct points are related.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.nonequivRescalings`: distinct constant
   levels of a tree of rescaled differences have rescalings related by `NonequivRescalings`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.nonequivRescalings_of_ne`: so do any
+  two constant levels of two trees of rescaled differences with distinct base points.
 
 ## References
 
@@ -194,6 +199,31 @@ theorem nonequivRescalings_add_smul_iff {a : ℕ → ℝ × ℝ} {l : ℕ → �
         ← mul_max_of_nonneg _ _ (hl ν).le, mul_div_mul_left _ _ (hl ν).ne']
   rw [nonequivRescalings_def, nonequivRescalings_def, h₁, h₁, h₂, h₂, h₃]
 
+/-- **Rescalings shrinking to distinct points are not equivalent.** If the centres `c` and `c'`
+tend to distinct points `q ≠ q'`, the scales `ε` and `ε'` tend to `0`, and `ε` is eventually
+positive, then the rescalings `(c, ε)` and `(c', ε')` are related by `NonequivRescalings`: the
+distance of the centres tends to `‖q' - q‖ > 0` while the larger scale tends to `0`. -/
+theorem NonequivRescalings.of_tendsto_of_ne {q q' : ℝ × ℝ} (hc : Tendsto c atTop (𝓝 q))
+    (hc' : Tendsto c' atTop (𝓝 q')) (hq : q ≠ q') (hε : Tendsto ε atTop (𝓝 0))
+    (hε' : Tendsto ε' atTop (𝓝 0)) (hεpos : ∀ᶠ ν in atTop, 0 < ε ν) :
+    NonequivRescalings c ε c' ε' := by
+  refine nonequivRescalings_def.2 (.inr (.inr ?_))
+  have hpos : 0 < ‖q' - q‖ := norm_pos_iff.2 (sub_ne_zero.2 hq.symm)
+  have hB : Tendsto (fun ν ↦ max (ε ν) (ε' ν)) atTop (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, hεpos.mono fun ν h ↦ lt_max_of_lt_left h⟩
+    simpa only [max_self] using hε.max hε'
+  refine ((hc'.sub hc).norm.pos_mul_atTop hpos (tendsto_inv_nhdsGT_zero.comp hB)).congr
+    fun ν ↦ ?_
+  simp only [comp_apply, div_eq_mul_inv]
+
+/-- **The relation `NonequivRescalings` does not change under a translation** of both centres by
+the same vector `v`: the ratios of the scales and the differences of the centres are the same. -/
+@[simp]
+theorem nonequivRescalings_add_const_iff (v : ℝ × ℝ) :
+    NonequivRescalings (fun ν ↦ c ν + v) ε (fun ν ↦ c' ν + v) ε' ↔
+      NonequivRescalings c ε c' ε' := by
+  simp only [nonequivRescalings_def, add_sub_add_right_eq_sub]
+
 namespace BubbleLevelTree.IsRescalingTree
 
 variable {w₀ : ℝ × ℝ} {s : Type*} {T : BubbleLevelTree w₀} {z : s → ℕ → ℝ × ℝ} {q : ℝ × ℝ}
@@ -240,6 +270,20 @@ theorem nonequivRescalings (h : T.IsRescalingTree z q φ e c ε) {x x' : T.ι} (
     simp only [comp_apply, ← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv,
       Real.norm_of_nonneg (h.scale_pos hy _).le, inv_div]
     field_simp
+
+/-- **Constant levels of trees with distinct base points give rescalings that are not
+equivalent.** If `T` and `T'` are trees of rescaled differences along `φ` whose base points
+`q ≠ q'` differ, then for any constant levels `x` of `T` and `x'` of `T'` the rescalings
+`(c x ∘ φ, ε x ∘ φ)` and `(c' x' ∘ φ, ε' x' ∘ φ)` are related by `NonequivRescalings`: their
+centres tend to `q` and `q'` (`tendsto_center_of_notMem_range`) and their scales to `0`. -/
+theorem nonequivRescalings_of_ne {w₁ : ℝ × ℝ} {s' : Type*} {T' : BubbleLevelTree w₁}
+    {z' : s' → ℕ → ℝ × ℝ} {q' : ℝ × ℝ} {e' : s' ↪ T'.ι} {c' : T'.ι → ℕ → ℝ × ℝ}
+    {ε' : T'.ι → ℕ → ℝ} (h : T.IsRescalingTree z q φ e c ε)
+    (h' : T'.IsRescalingTree z' q' φ e' c' ε') (hq : q ≠ q') {x : T.ι} (hx : x ∉ range e)
+    {x' : T'.ι} (hx' : x' ∉ range e') :
+    NonequivRescalings (c x ∘ φ) (ε x ∘ φ) (c' x' ∘ φ) (ε' x' ∘ φ) :=
+  .of_tendsto_of_ne (h.tendsto_center_of_notMem_range hx) (h'.tendsto_center_of_notMem_range hx')
+    hq (h.tendsto_scale hx) (h'.tendsto_scale hx') (.of_forall fun ν ↦ h.scale_pos hx (φ ν))
 
 end BubbleLevelTree.IsRescalingTree
 
