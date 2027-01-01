@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.SimplexBoundary
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
