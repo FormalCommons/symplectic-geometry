@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 
 /-!
@@ -86,9 +87,9 @@ theorem tendstoLocallyUniformlyOn_image_union (L : SphereBubbleTreeLimit e δ η
         (fun y ↦ invChart.symm (equivRealProdCLM.symm y)) ''
           (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑L.atInfty.Z)) := by
   have hψa : IsOpenEmbedding fun y : ℝ × ℝ ↦ ((equivRealProdCLM.symm y : ℂ) : OnePoint ℂ) :=
-    isOpenEmbedding_coe.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
+    isOpenEmbedding_coe_equivRealProdCLM_symm
   have hψi : IsOpenEmbedding fun y : ℝ × ℝ ↦ invChart.symm (equivRealProdCLM.symm y) :=
-    isOpenEmbedding_invChart_symm.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
+    isOpenEmbedding_invChart_symm_equivRealProdCLM_symm
   have hS : ∀ Z : Finset (ℝ × ℝ),
       IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) := fun Z ↦
     (isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff Z.finite_toSet.isClosed
@@ -114,9 +115,9 @@ theorem tendstoUniformlyOn_compl_bubblingZ (L : SphereBubbleTreeLimit e δ η x 
   set ψa : ℝ × ℝ → OnePoint ℂ := fun y ↦ ((equivRealProdCLM.symm y : ℂ) : OnePoint ℂ)
   set ψi : ℝ × ℝ → OnePoint ℂ := fun y ↦ invChart.symm (equivRealProdCLM.symm y)
   have hψa : IsOpenEmbedding ψa :=
-    isOpenEmbedding_coe.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
+    isOpenEmbedding_coe_equivRealProdCLM_symm
   have hψi : IsOpenEmbedding ψi :=
-    isOpenEmbedding_invChart_symm.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
+    isOpenEmbedding_invChart_symm_equivRealProdCLM_symm
   have hU := L.tendstoLocallyUniformlyOn_image_union
   refine (hU.mono fun p hp ↦ ?_).tendstoUniformlyOn ?_
   · -- A point off the small balls lies, in one of the charts, in the closed disc of the chart's

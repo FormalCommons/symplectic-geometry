@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.SourcePoint.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -111,7 +112,7 @@ theorem tendstoLocallyUniformly_u_sourcePoint_inl_center_add_smul (he : Continuo
     ((h.T i z).Z j).finite_toSet.isClosed.isOpen_compl.mem_nhds hwQ
   have hv : ContinuousAt (fun p : ℝ × ℝ ↦ e ((h.T i z).sphere j (equivRealProdCLM.symm p))) wQ :=
     (he.comp (((h.T i z).contMDiff_sphere j).continuous.comp
-      (OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous))).continuousAt
+      OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.continuous)).continuousAt
   simp only [sourcePoint_inl]
   exact (h.tendstoLocallyUniformlyOn_u_treePoint i z j).tendstoLocallyUniformly_comp_add_smul hU hv
     (hQ.tendsto_center_of_notMem_range hx) (hQ.tendsto_scale hx)
