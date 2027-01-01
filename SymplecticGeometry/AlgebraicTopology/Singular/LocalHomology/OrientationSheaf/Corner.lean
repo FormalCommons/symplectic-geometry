@@ -579,12 +579,16 @@ theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
   refine TopCat.Presheaf.stalk_hom_ext _ fun U hyU ↦ ConcreteCategory.hom_ext _ _ fun s ↦ ?_
   -- a compact neighbourhood `K` of `y` inside `U ∩ W` on which the classes split along the faces
   obtain ⟨t, ht, htU⟩ := isOpen_induced_iff.1 U.isOpen
+  have hyt : (y : X) ∈ t := by
+    have h := hyU
+    rw [← SetLike.mem_coe, ← htU] at h
+    simpa using h
   obtain ⟨K, hK, hK', hKc, hKB, hKy, hKN, hsplit, hiso, hiso'⟩ :=
     hB.exists_isIso_biprodDesc_singularHomologyMap (ModuleCat.of k k) hF hF' hFB hF'B hCbF hCbF'
       y.property hW hWB hWC (N := t ∩ W)
-      (Filter.inter_mem (ht.mem_nhds (by have h : _ ∈ (U : Set B) := hyU; rw [← htU] at h; exact h)) hW)
+      (Filter.inter_mem (ht.mem_nhds hyt) hW)
   have hKU : ∀ x : B, (x : X) ∈ K → x ∈ U := fun x hx ↦ by
-    change x ∈ (U : Set B); rw [← htU]; exact (hKN hx).1
+    rw [← SetLike.mem_coe, ← htU]; exact (hKN hx).1
   have hKC : K ∩ F ∩ F' ⊆ C := fun x hx ↦ hWC ⟨⟨(hKN hx.1.1).2, hx.1.2⟩, hx.2⟩
   -- a class `β` of `B` with the germs of `s` on `K`, and its two face components `α`, `α'`
   obtain ⟨β, hβ⟩ := hB.exists_singularHomology_eq_germ_orientationSheaf k hd s hKc hKB hKU
@@ -604,6 +608,7 @@ theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
     obtain ⟨p, hp⟩ := (ConcreteCategory.bijective_of_isIso (Limits.biprod.desc f f')).2 z
     rw [← hp, Limits.biprod.desc_eq]
     simp only [ModuleCat.hom_add, ModuleCat.hom_comp, LinearMap.add_apply, LinearMap.comp_apply]
+    -- `rfl`: `ConcreteCategory.hom` of a morphism of modules is its `ModuleCat.Hom.hom`
     exact ⟨_, _, rfl⟩
   have hKF : K ∈ 𝓝[F] (y : X) := nhdsWithin_mono _ hFB hKy
   have hKF' : K ∈ 𝓝[F'] (y : X) := nhdsWithin_mono _ hF'B hKy
