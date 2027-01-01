@@ -32,6 +32,8 @@ that tend to `0`.
 * `OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`: no point of the closed ball of radius
   `r` of the affine chart is the image of a point of the open ball of radius `r⁻¹` of the chart
   at `∞`.
+* `OnePoint.coe_ne_invChart_symm_of_ne_inv`: a point `c` of the affine chart is the image of a
+  point `w` of the chart at `∞` only if `w ≠ 0` and `c = w⁻¹`.
 * `OnePoint.injective_sumElim_coe_invChart_symm`: so injective families of points of these two
   balls give together an injective family of points of `OnePoint 𝕜`.
 * `OnePoint.tendsto_invChart_of_tendsto_infty`: points that tend to `∞`, read in the chart at
@@ -86,20 +88,26 @@ theorem image_coe_closedBall_union_image_invChart_symm_closedBall {r : ℝ} (hr 
       rw [mem_closedBall_zero_iff, norm_inv]
       exact inv_anti₀ hr (not_le.1 hc).le
 
+/-- A point `c` of the affine chart is not the image under `OnePoint.invChart.symm` of a point
+`w` of the chart at `∞` unless `w ≠ 0` and `c = w⁻¹`: the image of `0` is `∞`, and that of any
+other `w` is `w⁻¹`. -/
+theorem coe_ne_invChart_symm_of_ne_inv {c w : 𝕜} (h : w ≠ 0 → c ≠ w⁻¹) :
+    (c : OnePoint 𝕜) ≠ invChart.symm w := by
+  rcases eq_or_ne w 0 with rfl | hw0
+  · rw [invChart_symm_zero]
+    exact coe_ne_infty c
+  rw [invChart_symm_of_ne_zero hw0, Ne, coe_eq_coe]
+  exact h hw0
+
 /-- **The closed ball of the affine chart misses the open ball of reciprocal radius of the chart
 at `∞`.** A point `c` with `‖c‖ ≤ r` of the affine chart is not the image under
 `OnePoint.invChart.symm` of a point `w` with `‖w‖ < r⁻¹`: the image of `0` is `∞`, and inversion
 maps the other points of that ball outside the closed ball of radius `r`
 (`TauCeti.mapsTo_inv_ball_diff_singleton_compl_closedBall`). -/
 theorem coe_ne_invChart_symm_of_norm_le_of_norm_lt {c w : 𝕜} {r : ℝ} (hc : ‖c‖ ≤ r)
-    (hw : ‖w‖ < r⁻¹) : (c : OnePoint 𝕜) ≠ invChart.symm w := by
-  rcases eq_or_ne w 0 with rfl | hw0
-  · rw [invChart_symm_zero]
-    exact coe_ne_infty c
-  rw [invChart_symm_of_ne_zero hw0, Ne, coe_eq_coe]
-  rintro rfl
-  exact mapsTo_inv_ball_diff_singleton_compl_closedBall r ⟨mem_ball_zero_iff.2 hw, hw0⟩
-    (mem_closedBall_zero_iff.2 hc)
+    (hw : ‖w‖ < r⁻¹) : (c : OnePoint 𝕜) ≠ invChart.symm w :=
+  coe_ne_invChart_symm_of_ne_inv fun hw0 e ↦ mapsTo_inv_ball_diff_singleton_compl_closedBall r
+    ⟨mem_ball_zero_iff.2 hw, hw0⟩ (mem_closedBall_zero_iff.2 (e ▸ hc :))
 
 /-- **Points of reciprocal balls of the two charts are distinct.** If `c` is an injective family
 of points of the affine chart with `‖c a‖ ≤ r` and `w` an injective family of points of the
