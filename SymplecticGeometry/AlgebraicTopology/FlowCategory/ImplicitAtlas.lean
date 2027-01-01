@@ -62,8 +62,8 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
   restriction is isomorphic to that of one restriction, to the images of the indices. The index
   sets differ by an equivalence, along which the left side is relabelled back; the order
   isomorphisms are the identity.
-  The isomorphisms for the restriction to all indices are compatible with the face
-  compatibilities (`isoFace_restrictUnivStratIso`).
+  Both isomorphisms are compatible with the face compatibilities
+  (`isoFace_restrictUnivStratIso`, `isoFace_restrictRestrictStratIso`).
 
 ## Implementation notes
 
@@ -863,6 +863,45 @@ theorem restrictRestrictStratIso_orderIso {C : ∀ t, Set (B t)}
     (hC : (𝒜.restrict B hB).Covers C) (t : Triple D.P) (s : D.strata t) :
     (restrictRestrictStratIso hB hC t s).orderIso = OrderIso.refl _ := by
   rw [restrictRestrictStratIso, relabelRelabelRelabelSymmIso_orderIso]
+
+open Classical CellLikeStratification in
+/-- **The double restriction is compatible with the face isomorphisms.** For sub-index-sets
+`C t ⊆ B t` satisfying the covering axiom for `𝒜.restrict B hB`, a face map `h` and a stratum `s`,
+the second compatibility of `(𝒜.restrict B hB).restrict C hC`, relabelled back along the
+equivalence of index sets and composed with `restrictRestrictStratIso` at `s.face h` (through
+`relabelRelabelCongrIso` along `Stratum.atlasIndex.symm_trans_faceInclusion_image`), is the
+transport of `restrictRestrictStratIso` at `s` followed by the second compatibility of
+`𝒜.restrict (fun t ↦ Subtype.val '' C t)`. It is `Iso.relabelRelabelSymm_square`, the index sets
+being identified by `Stratum.atlasIndex.restrict_trans_restrict`. -/
+theorem isoFace_restrictRestrictStratIso {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Covers C)
+    {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t') (s : D.strata t') :
+    (Iso.ofEq (transport_relabel (((𝒜.restrict B hB).restrict C hC).strat t' s) _
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
+        (D.faceHomeomorph h s) (D.boundary_eq_preimage_faceHomeomorph h s))).trans
+      (((((𝒜.restrict B hB).restrict C hC).isoFace h s).relabel
+        (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
+          Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).symm.toEmbedding
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)).trans
+      (((((𝒜.restrict B hB).restrict C hC).strat t
+          ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩).relabelRelabelCongrIso _ _
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
+          ((restrictRestrictStratIso hB hC t _).symm.toIso.iUnion_footprint_eq_univ
+            ((𝒜.restrict (fun t ↦ Subtype.val '' C t)
+              (hB.of_restrict hC)).iUnion_footprint_faceInclusion h s))
+          (Stratum.atlasIndex.symm_trans_faceInclusion_image C h s.val)).trans
+        ((restrictRestrictStratIso hB hC t _).relabel
+          (Stratum.atlasIndex.faceInclusion (fun T ↦ Subtype.val '' C T) h s.val) _))) =
+    ((restrictRestrictStratIso hB hC t' s).transport (D.faceHomeomorph h s)
+        (D.boundary_eq_preimage_faceHomeomorph h s)
+        (D.boundary_eq_preimage_faceHomeomorph h s)).trans
+      ((𝒜.restrict (fun t ↦ Subtype.val '' C t) (hB.of_restrict hC)).isoFace h s) :=
+  Iso.relabelRelabelSymm_square (𝒜.isoFace h s)
+    (hsq := Stratum.atlasIndex.faceInclusion_trans_restrict h s.val)
+    (hsq₂ := Stratum.atlasIndex.faceInclusion_trans_restrict h s.val)
+    (hsq₃ := Stratum.atlasIndex.faceInclusion_trans_restrict h s.val)
+    (hr := Stratum.atlasIndex.restrict_trans_restrict C s.val)
+    (hr₂ := Stratum.atlasIndex.restrict_trans_restrict C (s.val.face h))
+    (hsq' := Stratum.atlasIndex.symm_trans_faceInclusion_image C h s.val) ..
 
 end restrict
 

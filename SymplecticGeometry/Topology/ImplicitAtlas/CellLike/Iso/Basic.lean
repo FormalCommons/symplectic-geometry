@@ -75,7 +75,11 @@ These identifications are compatible with isomorphisms: for `Φ : σ.transport �
 and embeddings of index sets that are equivalences and commute with `i`, the isomorphism of the
 relabellings induced by `Φ`, relabelled back along the equivalences, is `Φ` up to `Iso.relabelSymm`
 of `relabelCongrIso` on both sides
-(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelSymm_square`).
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelSymm_square`). Likewise,
+the isomorphism induced by `Φ` along two successive relabellings, relabelled back along an
+equivalence, is the one induced along a single relabelling, up to `relabelRelabelRelabelSymmIso` on
+both sides
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelRelabelSymm_square`).
 
 ## References
 
