@@ -182,17 +182,19 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
     rw [← Category.assoc, ← HomologicalComplex.comp_f, ← Functor.map_comp,
       ← Functor.map_comp, ← TopPair.Hom.fst_comp, hK]
   -- The face rotation lies over the face map of the bases.
-  have hf : faceRotationPairMap Y i t ≫ cellFstPairMap Y i =
-      cellFstPairMap Y (Y.base.faceIdx i t) ≫ cellFacePairMap Y i t := by
+  have hf : faceRotationPairMap Y i t ≫ TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ =
+      TopPair.ofSubsetEmptyFst (Y.base.cell (Y.base.faceIdx i t)) ℂ ≫
+        cellFacePairMap Y i t := by
     refine TopPair.hom_ext_of_fst _ ?_
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, faceRotationPairMap, TopPair.ofSubsetMap_fst,
-      cellFstPairMap_fst, cellFstPairMap_fst, cellFacePairMap_fst]
+      TopPair.ofSubsetEmptyFst_fst, TopPair.ofSubsetEmptyFst_fst, cellFacePairMap_fst]
     ext x
     rw [TopCat.comp_app, TopCat.comp_app, TopCat.ofHom_apply, TopCat.ofHom_apply,
       TopCat.ofHom_apply, TopCat.ofHom_apply, faceRotation_apply]
     rw [MFSet.cellFaceMap_apply, ContinuousMap.fst_apply, ContinuousMap.fst_apply]
-  have hnat := TopPair.absolutePushforwardCapChainMap_naturality (cellFstPairMap Y i)
-    (ModuleCat.of R R) _ (faceRotationPairMap Y i t) (cellFstPairMap Y (Y.base.faceIdx i t))
+  have hnat := TopPair.absolutePushforwardCapChainMap_naturality
+    (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ) (ModuleCat.of R R) _ (faceRotationPairMap Y i t)
+    (TopPair.ofSubsetEmptyFst (Y.base.cell (Y.base.faceIdx i t)) ℂ)
     (cellFacePairMap Y i t) hf
     ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
       (ModuleCat.of R R)).f _ ≫ thomCochain R P)
