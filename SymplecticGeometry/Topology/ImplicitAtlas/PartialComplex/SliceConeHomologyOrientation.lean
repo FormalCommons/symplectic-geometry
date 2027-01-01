@@ -18,11 +18,170 @@ public section
 
 noncomputable section
 
-open CategoryTheory MonoidalCategory MonoidalClosed Limits Opposite TopCat TopologicalSpace
+open CategoryTheory MonoidalCategory MonoidalClosed Limits Opposite TopCat TopologicalSpace HomologicalComplex
   SymplecticGeometry
 open scoped TensorProduct Manifold
 
 universe w
+
+namespace SymplecticGeometry
+
+section ConeMap
+
+open Set TauCeti
+
+variable {M M' : Type w} [TopologicalSpace M] [TopologicalSpace M'] (g : C(M, M'))
+  {N : Set M} {N' : Set M'} (hN : Set.MapsTo g N N') {Y : TopCat.{w}}
+  {Z : Compacts Y →o Set M} {Z' : Compacts Y →o Set M'} (hZ : ∀ K, g ⁻¹' Z' K ⊆ Z K) (p : ℤ)
+  {A : Type*} [Category A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+
+theorem CochainComplex.mappingCone.map_congr {C : Type*} [Category C] [Preadditive C]
+    [HasBinaryBiproducts C] {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} {φ₁ φ₁' : K₁ ⟶ L₁}
+    {φ₂ φ₂' : K₂ ⟶ L₂} {a a' : K₁ ⟶ K₂} {b b' : L₁ ⟶ L₂} (h₁ : φ₁ = φ₁') (h₂ : φ₂ = φ₂')
+    (ha : a = a') (hb : b = b') (comm : φ₁ ≫ b = a ≫ φ₂) :
+    CochainComplex.mappingCone.map φ₁ φ₂ a b comm =
+      eqToHom (by rw [h₁]) ≫ CochainComplex.mappingCone.map φ₁' φ₂' a' b'
+        (by subst h₁ h₂ ha hb; exact comm) ≫
+        eqToHom (by rw [h₂]) := by
+  subst h₁ h₂ ha hb
+  simp
+
+theorem relativeConeKPresheafOfMap_app_eq_of_eq {Y₂ : TopCat.{w}} {Z₂ : Compacts Y₂ →o Set M} {Z₂' : Compacts Y₂ →o Set M'}
+    (hZ₂ : ∀ K, g ⁻¹' Z₂' K ⊆ Z₂ K) {K : (Compacts Y)ᵒᵖ} {K₂ : (Compacts Y₂)ᵒᵖ}
+    (h : Z K.unop = Z₂ K₂.unop) (h' : Z' K.unop = Z₂' K₂.unop) :
+    (relativeConeKPresheafOfMap g hN hZ p R).app K =
+      eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N) h.symm) ≫
+        (relativeConeKPresheafOfMap g hN hZ₂ p R).app K₂ ≫
+        eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N') h') := by
+  rw [relativeConeKPresheafOfMap_app, relativeConeKPresheafOfMap_app,
+    CochainComplex.mappingCone.map_congr (relativeConeInclusion_app R N Z p K)
+      (relativeConeInclusion_app R N' Z' p K) (localChainKPresheafMap_app ..)
+      (localChainKPresheafMap_app ..),
+    CochainComplex.mappingCone.map_congr (relativeConeInclusion_app R N Z₂ p K₂)
+      (relativeConeInclusion_app R N' Z₂' p K₂) (localChainKPresheafMap_app ..)
+      (localChainKPresheafMap_app ..)]
+  have key : ∀ (T₁ T₂ : Set N) (S₁ S₂ : Set M) (T₁' T₂' : Set N') (S₁' S₂' : Set M'),
+      T₁ = T₂ → S₁ = S₂ → T₁' = T₂' → S₁' = S₂' →
+      ∀ (i₁ : ContinuousMap.subtypeVal N ⁻¹' S₁ ⊆ T₁) (i₂ : ContinuousMap.subtypeVal N ⁻¹' S₂ ⊆ T₂)
+        (i₁' : ContinuousMap.subtypeVal N' ⁻¹' S₁' ⊆ T₁')
+        (i₂' : ContinuousMap.subtypeVal N' ⁻¹' S₂' ⊆ T₂')
+        (j₁ : g.restrictMapsTo hN ⁻¹' T₁' ⊆ T₁) (j₂ : g.restrictMapsTo hN ⁻¹' T₂' ⊆ T₂)
+        (l₁ : g ⁻¹' S₁' ⊆ S₁) (l₂ : g ⁻¹' S₂' ⊆ S₂) w₁ w₂ (X₀ X₁ X₂ X₃ : CochainComplex A ℤ) e₀ e₀' e₁ e₂ e₃ e₄,
+      eqToHom (X := X₀) e₀ ≫
+      CochainComplex.mappingCone.map
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i₁)
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N') i₁')
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainMap R (g.restrictMapsTo hN) j₁) _)
+          (extendMap (localChainMap R g l₁) _) w₁ ≫ eqToHom (Y := X₁) e₀' =
+        eqToHom (Y := X₂) e₁ ≫ (eqToHom e₂ ≫ CochainComplex.mappingCone.map
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i₂)
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N') i₂')
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainMap R (g.restrictMapsTo hN) j₂) _)
+          (extendMap (localChainMap R g l₂) _) w₂ ≫ eqToHom e₃) ≫ eqToHom (X := X₃) e₄ := by
+    rintro T₁ _ S₁ _ T₁' _ S₁' _ rfl rfl rfl rfl i₁ i₂ i₁' i₂' j₁ j₂ l₁ l₂ w₁ w₂ X₀ X₁ X₂ X₃ e₀ e₀' e₁ e₂ e₃ e₄
+    subst e₀ e₀'
+    simp
+  exact key (relativeConeSupportOf N Z K.unop) (relativeConeSupportOf N Z₂ K₂.unop) _ _
+    (relativeConeSupportOf N' Z' K.unop) (relativeConeSupportOf N' Z₂' K₂.unop) _ _
+    (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h])
+    h (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h']) h' _ _ _ _ _ _ _ _
+    _ _ _ _ _ _ _ _ _ _ _ _
+
+theorem relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app {Y₂ : TopCat.{w}} {Z₂ Z₂' : Compacts Y₂ →o Set M}
+    (hN : MapsTo (ContinuousMap.id M) N N)
+    (hZ₂ : ∀ K, ContinuousMap.id M ⁻¹' Z₂' K ⊆ Z₂ K) {K L : (Compacts Y)ᵒᵖ} (f : K ⟶ L)
+    {K₂ : (Compacts Y₂)ᵒᵖ}
+    (h : Z K.unop = Z₂ K₂.unop) (h' : Z L.unop = Z₂' K₂.unop) :
+    (relativeConeKPresheafOf R N Z p).map f =
+      eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N) h.symm) ≫
+        (relativeConeKPresheafOfMap (ContinuousMap.id M) hN hZ₂ p R).app K₂ ≫
+        eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N) h') := by
+  rw [relativeConeKPresheafOfMap_app, relativeConeKPresheafOf_map,
+    CochainComplex.mappingCone.map_congr (relativeConeInclusion_app R N Z p K)
+      (relativeConeInclusion_app R N Z p L) (localChainKPresheaf_map ..)
+      (localChainKPresheaf_map ..),
+    CochainComplex.mappingCone.map_congr (relativeConeInclusion_app R N Z₂ p K₂)
+      (relativeConeInclusion_app R N Z₂' p K₂) (localChainKPresheafMap_app ..)
+      (localChainKPresheafMap_app ..)]
+  have key : ∀ (T₁ T₂ : Set N) (S₁ S₂ : Set M) (T₁' T₂' : Set N) (S₁' S₂' : Set M),
+      T₁ = T₂ → S₁ = S₂ → T₁' = T₂' → S₁' = S₂' →
+      ∀ (i₁ : ContinuousMap.subtypeVal N ⁻¹' S₁ ⊆ T₁) (i₂ : ContinuousMap.subtypeVal N ⁻¹' S₂ ⊆ T₂)
+        (i₁' : ContinuousMap.subtypeVal N ⁻¹' S₁' ⊆ T₁')
+        (i₂' : ContinuousMap.subtypeVal N ⁻¹' S₂' ⊆ T₂')
+        (j₁ : T₁' ⊆ T₁) (j₂ : (ContinuousMap.id M).restrictMapsTo hN ⁻¹' T₂' ⊆ T₂)
+        (l₁ : S₁' ⊆ S₁) (l₂ : ContinuousMap.id M ⁻¹' S₂' ⊆ S₂) w₁ w₂
+        (X₀ X₁ X₂ X₃ : CochainComplex A ℤ) e₀ e₀' e₁ e₂ e₃ e₄,
+      eqToHom (X := X₀) e₀ ≫ CochainComplex.mappingCone.map
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i₁)
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i₁')
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainRestriction R j₁) _)
+          (extendMap (localChainRestriction R l₁) _) w₁ ≫ eqToHom (Y := X₁) e₀' =
+        eqToHom (Y := X₂) e₁ ≫ (eqToHom e₂ ≫ CochainComplex.mappingCone.map
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i₂)
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i₂')
+            (ComplexShape.embeddingUpIntLE p))
+          (extendMap (localChainMap R ((ContinuousMap.id M).restrictMapsTo hN) j₂) _)
+          (extendMap (localChainMap R (ContinuousMap.id M) l₂) _) w₂ ≫ eqToHom e₃) ≫
+          eqToHom (X := X₃) e₄ := by
+    rintro T₁ _ S₁ _ T₁' _ S₁' _ rfl rfl rfl rfl i₁ i₂ i₁' i₂' j₁ j₂ l₁ l₂ w₁ w₂ X₀ X₁ X₂ X₃
+      e₀ e₀' e₁ e₂ e₃ e₄
+    subst e₀ e₀'
+    simp [ContinuousMap.restrictMapsTo_id, localChainMap_id]
+  exact key (relativeConeSupportOf N Z K.unop) (relativeConeSupportOf N Z₂ K₂.unop) _ _
+    (relativeConeSupportOf N Z L.unop) (relativeConeSupportOf N Z₂' K₂.unop) _ _
+    (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h])
+    h (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h']) h' _ _ _ _ _ _ _ _
+    _ _ _ _ _ _ _ _ _ _ _ _
+
+
+theorem relativeConeKPresheafOfMap_app_eq_comp_pushforwardIsoOfHomeomorph [T2Space M] (φ : M ≃ₜ M) (hN : MapsTo φ N N) (hN' : MapsTo φ.symm N N) {C : Compacts M}
+    (hC : φ ⁻¹' (C : Set M) ⊆ C) {Y₂ : TopCat.{w}} {Z₂ : Compacts Y₂ →o Set M}
+    (hZ₂ : ∀ K, φ ⁻¹' Z₂ K ⊆ Z₂ K) {K₂ : (Compacts Y₂)ᵒᵖ} (hK₂ : Z₂ K₂.unop = C) :
+    (relativeConeKPresheafOfMap φ.toContinuousMap hN hZ₂ p R).app K₂ =
+      eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N)
+        (Z := Compacts.coeOrderHom (TopCat.of M)) (K := op C) hK₂.symm) ≫
+        (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p).map
+          (homOfLE (show Compacts.properPreimage φ.isProperMap C ≤ C from hC)).op ≫
+        (relativeConeKPresheafOfPushforwardIsoOfHomeomorph R p φ hN hN').hom.app (op C) ≫
+        eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R p (N := N) (Z := Z₂) (K := K₂)
+          (Z' := Compacts.coeOrderHom (TopCat.of M)) (K' := op C) hK₂) := by
+  let Z₃ : Compacts Y₂ →o Set M := ⟨fun K ↦ φ ⁻¹' Z₂ K, fun _ _ h ↦ preimage_mono (Z₂.monotone h)⟩
+  have h3 : Z₃ K₂.unop = ((Compacts.coeOrderHom (TopCat.of M)).comp
+      (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap)) C := by
+    change φ ⁻¹' Z₂ K₂.unop = _
+    rw [hK₂]
+    rfl
+  rw [relativeConeKPresheafOfPushforwardIsoOfHomeomorph_hom, NatTrans.comp_app, eqToHom_app,
+    relativeConeKPresheafOf_map_eq_relativeConeKPresheafOfMap_id_app (p := p) (R := R)
+      (Z₂ := Z₂) (Z₂' := Z₃) (Set.mapsTo_id N) hZ₂ _ (K₂ := K₂) hK₂.symm h3.symm]
+  have e2 := relativeConeKPresheafOfMap_app_eq_of_eq φ.toContinuousMap hN (Y := TopCat.of M)
+    (Z := (Compacts.coeOrderHom (TopCat.of M)).comp
+      (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap))
+    (Z' := Compacts.coeOrderHom (TopCat.of M)) (fun _ ↦ Subset.rfl) p R (Z₂ := Z₃) (Z₂' := Z₂)
+    (fun _ ↦ subset_rfl) (K := op C) (K₂ := K₂) h3.symm hK₂.symm
+  rw [e2]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  have key : ∀ {P Q Q' S S' : CochainComplex A ℤ} (a : P ⟶ Q) (b : Q ⟶ S) (e₁ : Q = Q')
+      (e₂ : Q' = Q) (e₃ : S = S') (e₄ : S' = S),
+      a ≫ eqToHom e₁ ≫ (eqToHom e₂ ≫ b ≫ eqToHom e₃) ≫ eqToHom e₄ = a ≫ b := by
+    intro P Q Q' S S' a b e₁ e₂ e₃ e₄
+    subst e₁ e₃
+    simp
+  refine Eq.trans ?_ (key _ _ _ _ _ _).symm
+  rw [← NatTrans.comp_app]
+  exact (congr_app (relativeConeKPresheafOfMap_comp (ContinuousMap.id M) (Set.mapsTo_id N) (Z' := Z₃) hZ₂ p R
+    φ.toContinuousMap hN (fun _ ↦ subset_rfl)) K₂).symm
+
+end ConeMap
+
+end SymplecticGeometry
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -127,6 +286,39 @@ theorem regLocusSliceRelativeConeHomology_ihom_eq {a : ℕ}
       (𝒜.coe_map_properPreimage_regZeroSetOverlapFootprint hIJ hJB K).symm))
     _ _ (𝒜.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion hIJ hf).symm
     _ _ hn
+
+theorem whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) (g : (α : J) → Γ α) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice hIJ)
+    haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (𝒜.regLocusSlice hIJ)
+    Functor.whiskerLeft ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓
+        𝒜.footprintOpens J : Opens (TopCat.of X)).subtypeVal)).obj
+          (𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a))
+        (ModuleCat.ihomConjAction
+          (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+            (Finset.restrict₂MonoidHom Γ hIJ)) g) ≫
+      eqToHom (𝒜.regLocusSliceRelativeConeHomology_ihom_eq k hIJ hJB ha hf) =
+    eqToHom (𝒜.regLocusSliceRelativeConeHomology_ihom_eq k hIJ hJB ha hf) ≫
+      𝒜.regZeroSetOverlapSliceRelativeConeKAction k hIJ hf g := by
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice hIJ)
+  have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+    (𝒜.regLocusSlice hIJ)
+  ext K : 2
+  have hK := 𝒜.regZeroSetOverlapSliceRelativeConeKAction_app_comp k hIJ hf g K.unop
+  simp only [eqToHom_map, eqToHom_trans, eqToHom_trans_assoc] at hK
+  replace hK := (comp_eqToHom_iff _ _ _).1 hK
+  rw [NatTrans.comp_app, NatTrans.comp_app, eqToHom_app, Functor.whiskerLeft_app,
+    ModuleCat.ihomConjAction_app]
+  rw [hK]
+  done
 
 end TauCeti.ImplicitAtlasWithBoundary
 
