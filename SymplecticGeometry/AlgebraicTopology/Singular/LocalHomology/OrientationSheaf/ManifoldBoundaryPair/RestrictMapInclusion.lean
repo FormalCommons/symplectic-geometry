@@ -235,7 +235,7 @@ theorem orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap
           (TopPair.ofSubsetMap (𝟙 (TopCat.of Y)) (Set.subset_compl_singleton_iff.2 hxP))
           (ModuleCat.of k k) n.toNat α := by
   intro x hxU hxP
-  rw [orientationSheafGermLocalHomology_def]
+  rw [orientationSheafGermLocalHomology_def, orientationSheafStalkLocalHomologyIso_hom_def]
   have hx := orientationSheafRestrictMap_germ_eq_of_singularHomologyMap k I h hYN hopen hE s α x
     hxU hxP (hs x hxU hxP)
   simp only [ConcreteCategory.comp_apply] at hx ⊢
