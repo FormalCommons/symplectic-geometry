@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 
 /-!
