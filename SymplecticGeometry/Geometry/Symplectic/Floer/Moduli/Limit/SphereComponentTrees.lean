@@ -875,7 +875,7 @@ two distinct levels of `G` read from trees with the same source have rescalings 
 equivalent. The sources, the relation of the value of a constant sphere to its source and base
 point, and the relation of the set of points of each witnessing tree to its source are those of
 `IsLevelSourceOfNotMem`: a tree whose source is the lifts has among its points every `Y a` for
-which some sphere `h.u d c` of a descendant `d` of `a` is not constant. The one difference is
+which some sphere `h.u d c` of a descendant `d` of `a` is not constant. The differences are
 that, as in `IsLevelSourcesOfMem`, a source `⟨a, s⟩` of points of the merged tree of `a` gives
 the points from `s` read along one map `χ₀` of the sequence index
 (`Trajectory.MergedTreeSource.comp`), and that, as there, the witnesses relate trees from sources
