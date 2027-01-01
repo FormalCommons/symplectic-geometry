@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.FiniteType
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
+public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.FiniteType
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Completion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Global
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
@@ -131,7 +133,8 @@ The statement also returns how these are built, so that they can be reused:
   `κ t • σ` and the field and the function are `Ŷ` and `F`, and every critical point of every
   `ft t` is one of `F`; a Stein structure `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` on all of `M`, which is
   also a Weinstein structure, with `g` having the critical points of `ft 1`; and a diffeotopy
-  `Φ` fixing every point of `{F > c₀}` with `Φ_t^* ((κ t)⁻¹ • ωt t) = σ` for every `t`;
+  `Φ` fixing every point of `{F > c₀}` with `Φ_t^* ((κ t)⁻¹ • ωt t) = σ` for every `t`, such
+  that the pullback of `Xt 1` by `Φ_1` is `Ŷ` on `{F ≥ c₁}`;
 * a diffeomorphism `e : N → M` with `ι = e⁻¹ ∘ j`, `φ = g ∘ Φ_1 ∘ e` and `ρ = F ∘ e - c`, pulling
   `σ` back to the form of `φ` and the pullback of `Xt 1` by `Φ_1` back to `X_φ`. -/
 theorem exists_isSteinFunction_preimage_Iic_eq_range
@@ -177,6 +180,8 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
         (∀ t x, c₀ < F x → Φ (t, x) = x) ∧
         (∀ t, SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
           ((κ t)⁻¹ • ωt t) = σ) ∧
+        (∀ x, c₁ ≤ F x →
+          VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (Xt 1) x = Ŷ x) ∧
         ι = e.symm ∘ j ∧ ⇑φ = g ∘ Φ.timeSlice 1 ∘ e ∧ (∀ y, ρ y = F (e y) - c) ∧
         SmoothForm.mpullback e e.contMDiff σ =
           mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
@@ -303,17 +308,12 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
     -- the Stein structure on it.
     refine ⟨_, _, _, inferInstance, inferInstance, Ψ.symm ∘ h.toCompletion, hj, _, _, F ∘ Ψ, e,
       ωt, Xt, ft, κ, c₀, c₁, J₁, g, Φ, hR, hjω, hA, ?_, ?_, hcrit, hH, hω0, hX0, hf0, hc₀₁, hc₁,
-      hκ, hκ0, hκpos, habove, hcritt, hgS, hgW, hgcrit, hΦfix, hΦ, rfl, ?_, fun y ↦ hρy y, hω,
-      ?_⟩
-    · ext z
-      simp only [mem_preimage, mem_Iic, comp_apply, hle, mem_range]
-      exact exists_congr fun p ↦ ⟨fun hp ↦ by rw [hp, Diffeomorph.symm_apply_apply],
-        fun hp ↦ by rw [← hp, Diffeomorph.apply_symm_apply]⟩
-    · ext z
-      simp only [mem_preimage, mem_singleton_iff, comp_apply, heq, mem_image]
-      exact exists_congr fun p ↦ and_congr_right fun _ ↦
-        ⟨fun hp ↦ by rw [hp, Diffeomorph.symm_apply_apply],
-          fun hp ↦ by rw [← hp, Diffeomorph.apply_symm_apply]⟩
+      hκ, hκ0, hκpos, habove, hcritt, hgS, hgW, hgcrit, hΦfix, hΦ,
+      fun x hx ↦ by rw [← hX'eq]; exact hX' x hx, rfl, ?_, fun y ↦ hρy y, hω, ?_⟩
+    · rw [preimage_comp, hW.preimage_Iic_completion_eq_range hε hδ hFf hFend hFpos,
+        Diffeomorph.range_comp, Diffeomorph.symm_symm]
+    · rw [preimage_comp, hW.preimage_singleton_completion_eq_image_boundary hε hδ hFf hFend hFpos,
+        image_comp, Diffeomorph.symm_image_eq_preimage]
     · rw [hφN, hφeq, comp_assoc]
     · rw [← hX'eq]
       exact hXN
