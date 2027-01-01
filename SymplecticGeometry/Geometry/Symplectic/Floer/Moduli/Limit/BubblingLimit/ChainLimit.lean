@@ -258,7 +258,15 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   (`wQ ∉ T.Z c`); from the readings in the neck above a level `n`, the value `T.sphere n ∞`,
   and `wQ` is then `T.w n`, the readings at `n` of its points other than the centre of `n`
   tend to infinity in norm, and the centre `T.s' n` of `n` is one of these points
-  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`). -/
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`). For such a level from a level or a
+  neck of `T`, the tree of rescaled differences also has among its points the reading there of
+  the lift of every root component attached at `z` that is placed there and below which some
+  sphere of the trees of the components is not constant
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasPlacedLifts`). When `ω` is closed and every `y ν`
+  is stable, every root component has such a sphere below it, so the tree has the reading of
+  every lift placed at its source among its points: this is
+  `Trajectory.SphereComponentLimits.IsLevelSourceOfMem.exists_forall_mem_of_isStable` applied to
+  this field. -/
   isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfMem q.1 z (T q.1 ⟨z, hz⟩) (B.tree q) (B.sphere q)
