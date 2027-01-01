@@ -43,6 +43,7 @@ maps makes `singular` a functor from topological spaces to MF-sets,
 * `SymplecticGeometry.MFSet.singular_ι`, `SymplecticGeometry.MFSet.singular_cell`,
   `SymplecticGeometry.MFSet.singular_faceIdx`, `SymplecticGeometry.MFSet.singular_faceIso`:
   its indices, cells, face indices and face identifications.
+* `SymplecticGeometry.MFSet.singular_cellFaceMap`: its face maps are those of `simplicial`.
 * `SymplecticGeometry.MFSet.singularMap_comp_singularToSimplicial`: the morphisms to the
   standard simplicial MF-set are natural in the space.
 
@@ -68,11 +69,11 @@ variable {B B' B'' : Type u} [TopologicalSpace B] [TopologicalSpace B'] [Topolog
 
 /-- The **face of a singular simplex** `f : PLCell.simplex n → B` at a nonempty set `V` of
 vertices: the singular simplex of dimension `V.card - 1` that maps a point `x` to the image
-under `f` of the point of the face at `V` that `PLCell.simplexFaceIso n V` sends to `x`. -/
+under `f` of the point of the face at `V` that `PLCell.simplexFaceIso n V` sends to `x`, that is,
+`f` after the face map `MFSet.cellFaceMap` of `simplicial` at `V`. -/
 def singularFace {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (V : (PLCell.simplex.{u} n).Idx) :
     C(PLCell.simplex.{u} (V.val.card - 1), B) :=
-  f.comp (((PLCell.simplex.{u} n).faceVal V).comp
-    (ContinuousMap.ofClass (ConcreteCategory.hom (inv (PLCell.simplexFaceIso n V)))))
+  f.comp (simplicial.cellFaceMap ⟨n⟩ V)
 
 /-- The face of a singular simplex `f` at `V` maps `x` to the image under `f` of the inverse of
 `PLCell.simplexFaceIso n V` at `x`. -/
@@ -80,7 +81,7 @@ def singularFace {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (V : (PLCell.simplex
 theorem singularFace_apply {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     (V : (PLCell.simplex.{u} n).Idx) (x : PLCell.simplex.{u} (V.val.card - 1)) :
     singularFace f V x = f (inv (PLCell.simplexFaceIso n V) x).val :=
-  (rfl)
+  congrArg f (simplicial.cellFaceMap_apply ⟨n⟩ V x)
 
 /-- The face opposite to `i` of a singular simplex `f` of dimension `n + 1`, read on the standard
 `n`-simplex through the cast along the number of vertices of the face, is `f` after the
@@ -176,6 +177,13 @@ vertices is identified with the standard simplex of dimension `V.card - 1` by
 theorem singular_faceIso (i : (singular B).ι) (V : ((singular B).cell i).Idx) :
     (singular B).faceIso i V = PLCell.simplexFaceIso i.1.down V :=
   (rfl)
+
+/-- The face map of the cell of a singular simplex `(n, f)` at a nonempty set `V` of vertices is
+the face map of `simplicial` at `V`: both face identifications are `PLCell.simplexFaceIso n V`. -/
+theorem singular_cellFaceMap (i : (singular B).ι) (V : ((singular B).cell i).Idx) :
+    (singular B).cellFaceMap i V = simplicial.cellFaceMap i.1 V :=
+  ContinuousMap.ext fun x => by
+    rw [cellFaceMap_apply, cellFaceMap_apply, singular_faceIso, simplicial_faceIso]
 
 /-! ### The morphism to the standard simplicial MF-set -/
 

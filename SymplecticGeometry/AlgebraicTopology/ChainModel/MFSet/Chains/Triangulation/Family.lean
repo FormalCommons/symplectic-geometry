@@ -355,8 +355,13 @@ def cellMapFamilyHomAlong : (Y.cellMapFamily X).HomAlong a (S.cellMapFamily X) w
     -- In `triangulationCylinder a`, the face of `one k` at `V` is that of `S`, and the face
     -- identification of the cylinder of `i` at `σ × {1}` is `cylinderFaceAtOneIso σ ≫ a.iso i σ`,
     -- both by definition, so the left side is a restriction of the family of the cylinder MF-set.
-    refine (heq_of_cast_eq _ ((((triangulationCylinder a).cellMapFamily X).cast_res_res (cyl i)
-      (atOne σ) t (cylinderLift X a i x)))).trans ?_
+    refine (heq_of_eq (ContinuousMap.ext fun y => ?_)).trans ((heq_of_cast_eq _
+      ((((triangulationCylinder a).cellMapFamily X).cast_res_res (cyl i)
+      (atOne σ) t (cylinderLift X a i x)))).trans ?_)
+    · exact congrArg (((triangulationCylinder a).cellMapFamily X).res (cyl i) (atOne σ)
+        (cylinderLift X a i x)) ((S.cellFaceMap_apply _ _ y).trans
+          ((triangulationCylinder a).cellFaceMap_apply ((triangulationCylinder a).faceIdx (cyl i)
+            (atOne σ)) (((triangulationCylinder a).faceIso (cyl i) (atOne σ)).idxIso t) y).symm)
     exact ((triangulationCylinder a).cellMapFamily X).res_hcongr rfl (heq_of_eq ht) .rfl
   cast_app_res i s ρ hc x := by
     refine cast_eq_iff_heq.mpr ?_
@@ -392,7 +397,8 @@ theorem cellMapFamilyHomAlong_app_apply (i : Y.ι) (σ : Face (τ.cell i).triang
   -- face identification of the cylinder of `i` at `σ × {1}`.
   (cylinderLift_apply X a i x _).trans
     (congrArg (fun p : (τ.cell i).cylinder => x p.1)
-      (inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe a i σ y))
+      (((triangulationCylinder a).cellFaceMap_apply (cyl i) (atOne σ) y).trans
+        (inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe a i σ y)))
 
 /-- The map along `a` of the families of continuous maps takes, at a simplex `σ` of `τ.cell i`
 and at the image of a point `z` of the face `σ × {1}` of the cylinder on `τ.cell i` under
