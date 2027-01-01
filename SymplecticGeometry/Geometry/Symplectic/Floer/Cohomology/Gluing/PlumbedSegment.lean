@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Glu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedMarking
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedProj.Basic
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedProj.Zero
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Iso
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
@@ -111,6 +112,19 @@ of `x.domain` (`GluingParam.gluedSegmentPoint`) to `ζ.plumbedProj (x.regluePara
 the image of `z` under `x.φ α`
 (`GluingParam.gluedCurveHomeomorph_gluedPlumbedCurveIso_mk_gluedSegmentPoint`).
 
+At the gluing parameter `0` and the present auxiliary marks `x₀`, the regluing parameter is
+`(0, 0, x₀)`, and the plumbed curve there is the curve over `x.b α` by
+`ζ.plumbedCurveZeroIso`. With every gluing parameter zero, the map
+`TreeCurve.smoothingNormalizationMap` by which `gluedPlumbedTreeIso` acts on the points of the
+segment is the inverse of `TreeCurve.smoothingZeroIso`, as in `ζ.plumbedCurveZeroIso`
+(`CurveChart.BranchCoordinates.toIso_plumbedCurveIsoOfEqZero_apply`). So the arrow from the
+marked glued segment agrees with `ζ.plumbedCurveZeroIso`, carried along this equality, after
+`x.φ α`, on the points of the segment
+(`Floer.ThickenedTrajectory.toIso_gluedPlumbedCurveIso_zero_gluedSegmentPoint`).
+The glued domain at the gluing parameter `0` is `x.domain`, and there the point of the glued
+segment of a point `z` of the segment has the class of `z`
+(`GluingParam.gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentFlagEquiv`,
@@ -148,6 +162,9 @@ the image of `z` under `x.φ α`
   class of `v`.
 * `GluingParam.gluedCurveHomeomorph_gluedPlumbedCurveIso_mk_gluedSegmentPoint`: on the points of
   the segment, the arrow onto the plumbed curve is `x.φ α` followed by `ζ.plumbedProj p hp`.
+* `ThickenedTrajectory.toIso_gluedPlumbedCurveIso_zero_gluedSegmentPoint`: at the
+  gluing parameter `0` and the present auxiliary marks, the arrow onto the plumbed curve agrees
+  with `ζ.plumbedCurveZeroIso` after `x.φ α` on the points of the segment.
 
 ## References
 
@@ -1054,7 +1071,64 @@ theorem gluedCurveHomeomorph_gluedPlumbedCurveIso_mk_gluedSegmentPoint
       ((CurveChart.BranchCoordinates.plumbedProj_def _ _ hp _).trans
         (StableCurve.TreeCurve.smoothingIncl_def _ _ _ _ _)).symm)
 
+/-- **The arrow onto the plumbed curve at a regluing parameter `(0, 0, x')`.** When the regluing
+parameter `x.reglueParam α g x'` is `(0, 0, x')`, no node moved and none glued, the arrow
+`gluedPlumbedCurveIso` sends the point `gluedSegmentPoint hr α z` of the glued segment to the
+image under `(x.branchCoord α).plumbedCurveZeroIso`, carried along this equality
+(`CurveChart.BranchCoordinates.plumbedCurveIsoOfEqZero`), of the point that `x.φ α` gives for
+`z`. -/
+theorem toIso_gluedPlumbedCurveIso_gluedSegmentPoint_of_eq_zero
+    (hx : x' ∈ (α.val.2.chart.fibre (x.b α)).marking.auxiliaryPositions)
+    (hpx : x.reglueParam α g x' = (0, 0, x'))
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    AuxiliaryIso.toIso
+        (m := ((g.gluedSegment hr α).toTreeCurve.withMarking
+          (g.gluedMarking hr α _ hw)).toAuxiliaryMarkedCurve.marking)
+        (m' := ((x.branchCoord α).plumbedCurve _ hp).marking)
+        (g.gluedPlumbedCurveIso α hr hg x' hp hw) (g.gluedSegmentPoint hr α z) =
+      AuxiliaryIso.toIso
+        (m := ((α.val.2.chart.fibre (x.b α)).withAuxiliary x' hx).marking)
+        (m' := ((x.branchCoord α).plumbedCurve _ hp).marking)
+        ((x.branchCoord α).plumbedCurveIsoOfEqZero hx hp hpx) ((x.φ α).toIso z) := by
+  rw [toIso_gluedPlumbedCurveIso, CurveChart.BranchCoordinates.toIso_plumbedCurveIsoOfEqZero_apply]
+  exact gluedPlumbedTreeIso_gluedSegmentPoint z
+
 end GluingParam
+
+/-- **The arrow onto the plumbed curve at zero parameters** ([Pardon2016], §C.1). At the gluing
+parameter `0` and the present auxiliary marks `x₀` of the curve over `x.b α`, the regluing
+parameter is `(0, 0, x₀)` (`reglueParam_zero`), and the arrow `gluedPlumbedCurveIso` from the
+glued segment, marked at `(x.φ α)⁻¹ ∘ x₀`, onto the plumbed curve agrees with
+`(x.branchCoord α).plumbedCurveZeroIso`, carried along that equality, after `x.φ α`: it sends the
+point `gluedSegmentPoint hr α z` of the glued segment of a point `z` of the segment of `x.domain`
+to the image under that arrow of the point that `x.φ α` gives for `z`. Through the glued domain
+at the gluing parameter `0`, which is `x.domain` (`GluingParam.glueDomainZeroIso`), the class of
+`gluedSegmentPoint hr α z` is the class of `z` in the glued curve of `x.domain`
+(`GluingParam.gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint`). -/
+theorem toIso_gluedPlumbedCurveIso_zero_gluedSegmentPoint (α : A)
+    (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
+      (0 : x.GluingParam).deformDomain.centeredCoord (0 : x.GluingParam).deformDomain.specialVector
+      ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
+        (0 : x.GluingParam).nodeParam) r)
+    (hg : (0 : x.GluingParam) ∈ x.plumbedSegmentParams α)
+    (hp : x.reglueParam α 0 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) ∈
+      (x.branchCoord α).plumbingParameters)
+    (hw : (fun j ↦ (x.φ α).toIso.symm ((α.val.2.chart.fibre (x.b α)).marking.point (.inr j))) ∈
+      (0 : x.GluingParam).admissibleMarks α α.val.2.r)
+    (z : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    AuxiliaryIso.toIso
+        (m := (((0 : x.GluingParam).gluedSegment hr α).toTreeCurve.withMarking
+          ((0 : x.GluingParam).gluedMarking hr α _ hw)).toAuxiliaryMarkedCurve.marking)
+        (m' := ((x.branchCoord α).plumbedCurve _ hp).marking)
+        ((0 : x.GluingParam).gluedPlumbedCurveIso α hr hg _ hp hw)
+        ((0 : x.GluingParam).gluedSegmentPoint hr α z) =
+      AuxiliaryIso.toIso
+        (m := ((α.val.2.chart.fibre (x.b α)).withAuxiliary _
+          (α.val.2.chart.fibre (x.b α)).marking.point_comp_inr_mem_auxiliaryPositions).marking)
+        (m' := ((x.branchCoord α).plumbedCurve _ hp).marking)
+        ((x.branchCoord α).plumbedCurveIsoOfEqZero _ hp (x.reglueParam_zero α))
+        ((x.φ α).toIso z) :=
+  GluingParam.toIso_gluedPlumbedCurveIso_gluedSegmentPoint_of_eq_zero _ _ z
 
 end ThickenedTrajectory
 
