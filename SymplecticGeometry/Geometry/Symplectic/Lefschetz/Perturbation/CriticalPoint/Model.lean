@@ -73,7 +73,8 @@ the model near a critical point is in
   Read through `quotientHessian_mulVec`, the lower bound makes `H` bounded below by `η' / 2` in
   the sup norm; once `C * k ^ (-1/2) < η' / 2`, the near symmetry above and
   `Matrix.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec` make the bilinear form of
-  the quadratic part separating, and `LefschetzModel.exists_linearEquiv_quadric_comp` gives `A`.
+  the quadratic part separating, and `LefschetzModel.exists_linearEquiv_quadric_comp_of_card_eq`,
+  with `ι = Fin 2`, gives `A`.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiff_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_fderiv_quotientModel` and
@@ -358,10 +359,10 @@ theorem IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq [I.Bound
     nlinarith [hL (complexToRealEuclidean (Fin 2) w)]
   have hsep := H.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec hH (hCk a ha ha₁)
     (by rw [Fintype.card_fin]; push_cast; linarith)
-  obtain ⟨A, hA⟩ := LefschetzModel.exists_linearEquiv_quadric_comp
+  obtain ⟨A, hA⟩ := LefschetzModel.exists_linearEquiv_quadric_comp_of_card_eq (ι := Fin 2)
     ((1 / 2 : ℂ) • H.toQuadraticForm') (by
       rw [map_smul]
-      exact fun v hv ↦ hsep v fun w ↦ by simpa using hv w)
+      exact fun v hv ↦ hsep v fun w ↦ by simpa using hv w) (by simp)
   refine ⟨A, fun c z ↦ ?_⟩
   rw [quotientModel_def, ← Function.comp_apply (f := LefschetzModel.quadric), ← hA,
     _root_.smul_apply, smul_eq_mul]
