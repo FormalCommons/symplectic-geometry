@@ -183,8 +183,7 @@ theorem transferTriangulation_comp_truncate_map_fst :
   have hfst : ∀ (c : Circle) (x : X × ULift.{0} circleUniversalSpace),
       ContinuousMap.fst (c • x) = c • ContinuousMap.fst x := fun _ _ => rfl
   rw [transferTriangulation_def, Category.assoc, Category.assoc, ← Functor.map_comp,
-    Category.assoc, ← MFSet.chainsMap_comp_simplicialChainsIso_hom, TopCat.hom_ofHom,
-    ← MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, Functor.map_comp,
+    ← τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom, Functor.map_comp,
     reassoc_of% (transfer_comp_truncate_map_chainsMap w _ hfst),
     ← MFSet.Family.chainsMap_comp_assoc, pairSection_comp_equivariantFamilyMap_fst,
     MFSet.Family.chainsMap_id, Category.id_comp]
@@ -291,16 +290,9 @@ theorem transferTriangulation_f_map_orbitRelQuotientMk_apply (n : ℕ) (x : (Y.c
         (((MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase _)).f n).hom
           (((MFSet.Family.chainsMap R (pairSectionOrbitFamilyHom X e)).f n).hom x))) := by
   -- The triangulation map and `simplicialChainsIso` are natural in the space.
-  have h3 : MFSet.chainsMap R
-        (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace)).hom ≫
-        τ.chainsToSimplicial _ R hτ ≫ (MFSet.simplicialChainsIso (TopCat.of
-          (orbitRel.Quotient Circle (X × ULift.{0} circleUniversalSpace))) R).hom =
-      (τ.chainsToSimplicial _ R hτ ≫
-        (MFSet.simplicialChainsIso (TopCat.of (X × ULift.{0} circleUniversalSpace)) R).hom) ≫
-        (singularChains R).map
-          (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace)) := by
-    rw [MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, Category.assoc,
-      ← MFSet.chainsMap_comp_simplicialChainsIso_hom]
+  have h3 := τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom R hτ
+    (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace)).hom
+  rw [TopCat.ofHom_hom] at h3
   rw [transferTriangulation_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ChainComplex.truncate_map_f, ModuleCat.comp_apply, ModuleCat.comp_apply,
     ← ModuleCat.comp_apply _ (((singularChains R).map _).f (n + 1)), ← HomologicalComplex.comp_f,
