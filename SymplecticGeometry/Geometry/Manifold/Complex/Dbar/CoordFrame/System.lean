@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.Analysis.Sobolev.WeakDeriv.IntegrationByParts
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The adjoint of the weak `∂̄` and the weak `∂̄` on `(0,1)`-forms as one first-order system
@@ -410,7 +411,7 @@ theorem HasWeakDbarOneOn.neg_integral_sum_fderiv_smul_snd_weakDbarChartCoeff_eq
         (weakDbarChartCoeff b p b' ψ₂ j z (RoughForm.coordFrameReading b p f z)).2 i l ∂b'.addHaar =
       ∫ z, ψ z • RoughForm.coordFrameReading₂ b p h z i l ∂b'.addHaar := by
   have h2 := hfh.integral_sub_eq_neg_integral p (b i) (b l) b'.addHaar
-    (θ := fun z ↦ (ψ z : ℂ)) (ofRealCLM.contDiff.comp hψ) (hψc.comp_left ofReal_zero)
+    (θ := fun z ↦ (ψ z : ℂ)) hψ.ofReal (hψc.comp_left ofReal_zero)
     ((tsupport_comp_subset ofReal_zero ψ).trans hψS)
   rw [← neg_neg (∫ z, ψ z • RoughForm.coordFrameReading₂ b p h z i l ∂b'.addHaar)]
   convert congrArg Neg.neg h2 using 2
@@ -495,7 +496,7 @@ theorem neg_integral_sum_fderiv_smul_fst_weakDbarChartCoeff_eq (hΩ : IsOpen Ω)
   have h1 :=
     setIntegral_sum_conj_conjWirtingerDeriv_mul_weakDbarAdjointCoordCoeff_eq_adjoint_weakDbar
       b p b' hΩ hψ₁ hψ₂ hF
-      (θ := fun z ↦ (ψ z : ℂ)) (ofRealCLM.contDiff.comp hψ) (hθK.trans hψU)
+      (θ := fun z ↦ (ψ z : ℂ)) hψ.ofReal (hθK.trans hψU)
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero,
     setIntegral_eq_integral_of_forall_compl_eq_zero] at h1
   · rw [← integral_neg]

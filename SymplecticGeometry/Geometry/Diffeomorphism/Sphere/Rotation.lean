@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.Instances.AddCircle.Circle
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FirstJet
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Deriv
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The rotations of the sphere about the axis through `0` and `∞`
@@ -298,7 +299,7 @@ private theorem contMDiff_rotationJoin :
       fun p : ℝ × Circle ↦ (p.1, (p.2 : ℂ)) :=
     contMDiff_fst.prodMk_space (contMDiff_coe_sphere.comp contMDiff_snd)
   have h1 : ContDiff ℝ ω fun p : ℝ × ℂ ↦ (p.1 : ℂ) :=
-    Complex.ofRealCLM.contDiff.comp contDiff_fst
+    contDiff_fst.ofReal
   have h2 : ContDiff ℝ ω fun p : ℝ × ℂ ↦ starRingEnd ℂ p.2 :=
     Complex.conjCLE.contDiff.comp contDiff_snd
   have hA : ContDiff ℝ ω fun p : ℝ × ℂ ↦
