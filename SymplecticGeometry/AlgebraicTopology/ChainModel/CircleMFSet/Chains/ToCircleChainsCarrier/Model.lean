@@ -216,8 +216,9 @@ theorem totalCellUnitCircleMap_apply (x : (Y.circleCell i).total) :
 
 /-- **The model map on the unit circle, pointwise.** $K_\sigma(p, \mathrm{toCircle}(a))$ is the
 point `sphereBundleHomeomorph P` of the first component $\psi(p, a)$ of the pair of `σ` and
-$e_i$ at `(p, a)`, the class $[\psi(p, a), 1]$. Indeed $\psi(p, a) = a \cdot \psi(p, 0)$ by
-equivariance, and $[a \cdot v, 1] = [v, a]$ (`coe_sphereBundleHomeomorph_smul`). -/
+$e_i$ at `(p, a)`, the class $[\psi(p, a), 1]$. Indeed
+$\psi(p, a) = \mathrm{toCircle}(a) \cdot \psi(p, 0)$ by equivariance, and
+$[u \cdot v, 1] = [v, u]$ for `u : Circle` (`coe_sphereBundleHomeomorph_smul`). -/
 theorem lineBundleModelMap_mk_toCircle (p : Y.base.cell i) (a : AddCircle (1 : ℝ)) :
     lineBundleModelMap P e σ (p, (a.toCircle : ℂ)) =
       sphereBundleHomeomorph P ((σ.pair (e.val i)).map ((p, a) : (Y.circleCell i).total)).1 := by
@@ -259,8 +260,8 @@ theorem totalCellRadialHomotopy_apply (p : unitInterval × (Y.circleCell i).tota
   (rfl)
 
 /-- **The model map intertwines the two homotopies, pointwise.** The homotopy
-`sphereBundleHomotopy P`, $(t, v) \mapsto t \cdot [v, 1]$, at the first component $\psi(x)$ of the
-pair of `σ` and $e_i$, is the model map $K_\sigma$ after the radial homotopy
+`sphereBundleHomotopy P`, $(t, v) \mapsto t \cdot [v, 1]$, at the point $\psi(x)$, the first
+component of the pair of `σ` and $e_i$ at `x`, is the model map $K_\sigma$ after the radial homotopy
 `totalCellRadialHomotopy`: both send `(t, (p, a))` to
 $[\psi(p, 0), t \cdot \mathrm{toCircle}(a)]$. -/
 theorem sphereBundleHomotopy_fst_apply_pair_map_fst
