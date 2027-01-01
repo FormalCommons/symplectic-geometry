@@ -202,6 +202,27 @@ theorem partialVirtualComplexHom_app (I : Finset A) {J B : Finset A} (hJB : J �
       (invariantChainsFunctor ρ k B _).map ((S.deformationPairHom I hJB).app K) :=
   (rfl)
 
+/-- **The map of partial virtual complexes of a shrinking on chains.** On a compact set `K ⊆ X`,
+in the cochain degree `q = d + m_B - i`, `m_B = dim E_B`, the component of `R^{𝒜'}_IJ ⟶ R^𝒜_IJ`
+at `K` is the composite of the identification of the term of degree `q` of `R^{𝒜'}_IJ(K)` with the
+invariant chains of dimension `i` of `(D^{𝒜'}, D^{𝒜'} ∖ Z_K)`, the map that the map of deformation
+pairs induces on them, and the identification of the invariant chains of dimension `i` of
+`(D^𝒜, D^𝒜 ∖ Z_K)` with the term of degree `q` of `R^𝒜_IJ(K)`. There is no sign. -/
+theorem partialVirtualComplexHom_app_f (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) {i : ℕ} {q : ℤ}
+    (hq : (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i = q) :
+    ((S.partialVirtualComplexHom k d I hJB).app K).f q =
+      ((Limits.limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
+          (𝒜'.deformationPairFunctor I hJB K.unop))).extendXIso _ hq).hom ≫
+        (Limits.lim.map (TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B)
+          ((S.deformationPairHom I hJB).app K))).f i ≫
+        ((Limits.limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
+          (𝒜.deformationPairFunctor I hJB K.unop))).extendXIso _ hq).inv := by
+  rw [partialVirtualComplexHom_app, invariantChainsFunctor_map]
+  -- The deformation pairs of `K` are the values of the K-presheaf of deformation pairs by
+  -- definition (`deformationPairPresheaf_obj`), which `rw` cannot use inside `extendXIso`.
+  exact HomologicalComplex.extendMap_f _ _ hq
+
 variable (𝒜 k d) in
 /-- The map of partial virtual complexes of the identity shrinking is the identity. -/
 @[simp]

@@ -413,11 +413,12 @@ Under `Topology/ImplicitAtlas/`:
   and `coe_baseStratum_boundaryStratification`. `Orientation.boundary`, its
   orientation data with lines `line s ⊗ o_ℝ`, here `line s` since the
   lines are ungraded, is in `CellLike/Boundary/Orientation.lean`.
-- `CellLike/Complex.lean`. `stratumVirtualComplex o hΓ B s` (the pushforward to
-  `X` of the virtual complex of `σ.restrictAtlas s`, tensored with the line),
-  `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
-  `stratumVirtualComplexMap_comp` (the vanishing of the square), the double
-  complex `stratifiedVirtualDoubleComplex`, `stratifiedVirtualComplex` (its
+- `CellLike/Complex/`. In `Basic.lean`, `stratumVirtualComplex o hΓ B s` (the
+  pushforward to `X` of the virtual complex of `σ.restrictAtlas s`, tensored
+  with the line), `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
+  and `stratumVirtualComplexMap_comp` (the vanishing of the square); in
+  `Double.lean`, the double complex `stratifiedVirtualDoubleComplex`; and
+  `stratifiedVirtualComplex` (its
   total) with `stratifiedVirtualComplex_obj_X` (its degree $q$ is the sum
   over `s` of the degree-$q$ pieces), and
   `isHomotopyKSheaf_stratifiedVirtualComplex`.
@@ -549,7 +550,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 2. **The boundary of a stratified atlas.** `CellLike/Boundary/Basic.lean`, without
    `Orientation.boundary`, which `CellLike/Boundary/Orientation.lean` adds
    after 1. About 250 lines. No blockers.
-3. **The stratified complex.** `CellLike/Complex.lean`. About 450 lines.
+3. **The stratified complex.** `CellLike/Complex/`.
    Blocked by 1.
 4. **The absolute complex as a cone.** `VirtualComplex/Cone.lean`. About
    250 lines. No blockers.
