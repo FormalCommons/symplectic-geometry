@@ -144,21 +144,18 @@ equivariant.** `o.comapNormalIso e hdim hbdS I s'` is `∏_(α ∈ I) Γ_α`-equ
 twisted by `k ⊗ o_(e s')` with the trivial action, to the equivariant structure of the orientation
 sheaf of `Y'_I^s'`. -/
 theorem isHom_comapNormalIso_hom :
-    letI := ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic I s').chartedSpace
     EquivariantStructure.IsHom
       (((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict
           ((σ.comap e hdim hbdS).regStratumIic I s')
           ((σ.comap e hdim hbdS).mapsTo_regLocusAct_regStratumIic I s')).twist
         (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line (e s'))))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      (((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic I
+          s').orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
           ((σ.comap e hdim hbdS).regStratumIic I s')
           ((σ.comap e hdim hbdS).mapsTo_regLocusAct_regStratumIic I s')))
-      ((o.comapNormalIso e hdim hbdS I s').hom ≫
-        eqToHom (((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic I
-          s').orientationSheaf_def k)) := by
+      (o.comapNormalIso e hdim hbdS I s').hom := by
   let := 𝒜.regLocusChartedSpace I
-  rw [IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff]
   have hY' := (σ.comap e hdim hbdS).mapsTo_regLocusAct_regStratumIic I s'
   have hY := σ.mapsTo_regLocusAct_regStratumIic I (e s')
   have hφ := σ.comapRegStratumIicHomeomorph_restrictAction e hdim hbdS I s'
@@ -176,8 +173,7 @@ theorem isHom_comapNormalIso_hom :
     (f := (isoOfHomeo (X := of _) (Y := of _)
       (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')).hom) hφ
   -- the pullback along `φ` of `o.normalIso I (e s')`
-  have h3 := ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
-    (o.normalIso_isHom I (e s'))).pullback
+  have h3 := (o.normalIso_isHom I (e s')).pullback
     (isoOfHomeo (X := of _) (Y := of _) (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')).hom hφ
   have h234 :=
     h2.comp (h3.comp (σ.isHom_comapRegStratumIicOrientationSheafIso_hom e hdim hbdS I k s'))

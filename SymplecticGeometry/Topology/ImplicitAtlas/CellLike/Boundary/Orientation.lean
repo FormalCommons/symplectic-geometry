@@ -84,9 +84,7 @@ noncomputable def boundary : σ.boundaryStratification.Orientation k where
   line s := o.line s
   coboundary hst hdim := o.coboundary (Subtype.coe_lt_coe.2 hst) hdim
   normalIso I s := o.boundaryNormalIso I s
-  normalIso_isHom I s :=
-    (IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff _ _ _).2
-      (o.isHom_boundaryNormalIso_hom I s)
+  normalIso_isHom I s := o.isHom_boundaryNormalIso_hom I s
   normalIso_footprintMap h s := o.boundaryNormalIso_footprintMap h s
   normalIso_coboundary I _ _ hst hdim := o.boundaryNormalIso_coboundary I hst hdim
 

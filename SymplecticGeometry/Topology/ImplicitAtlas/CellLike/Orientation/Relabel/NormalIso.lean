@@ -153,22 +153,19 @@ structure of the orientation sheaf of the regular locus of `𝒜.relabel f hf` a
 `k ⊗ o_s` with the trivial action, to the equivariant structure of the orientation sheaf of
 `Y'_I^s`. -/
 theorem isHom_relabelNormalIso_hom :
-    letI := ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).chartedSpace
     EquivariantStructure.IsHom
       ((((𝒜.relabel f hf).regLocusOrientationSheafEquivariantStructure k I).restrict
           ((σ.relabel f hf).regStratumIic I s)
           ((σ.relabel f hf).mapsTo_regLocusAct_regStratumIic I s)).twist
         (Representation.trivial k ((α : I) → Γ (f α)) (k ⊗[ℤ] o.line s)))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      (((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I
+          s).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of ((𝒜.relabel f hf).regLocus I))
           ((𝒜.relabel f hf).regLocusAct I) ((σ.relabel f hf).regStratumIic I s)
           ((σ.relabel f hf).mapsTo_regLocusAct_regStratumIic I s)))
-      ((o.relabelNormalIso f hf I s).hom ≫
-        eqToHom (((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def
-          k)) := by
+      (o.relabelNormalIso f hf I s).hom := by
   let := (𝒜.relabel f hf).regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace (I.map f)
-  rw [IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff]
   have hY' := (σ.relabel f hf).mapsTo_regLocusAct_regStratumIic I s
   have hY := σ.mapsTo_regLocusAct_regStratumIic (I.map f) s
   have hφ := σ.relabelRegStratumIicHomeomorph_restrictAction f hf I s
@@ -187,8 +184,7 @@ theorem isHom_relabelNormalIso_hom :
     (f := (isoOfHomeo (X := of _) (Y := of _) (σ.relabelRegStratumIicHomeomorph f hf I s)).hom)
     hφ
   -- the pullback along `φ` of `o.normalIso (I.map f) s`, with the trivial action on `k ⊗ o_s`
-  have h4 := (((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
-    (o.normalIso_isHom (I.map f) s)).comap π).pullback
+  have h4 := ((o.normalIso_isHom (I.map f) s).comap π).pullback
     (isoOfHomeo (X := of _) (Y := of _) (σ.relabelRegStratumIicHomeomorph f hf I s)).hom hφ
   rw [comap_twist, Representation.trivial_comp] at h4
   have key := (h1.comp h2).comp

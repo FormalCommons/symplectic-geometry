@@ -320,8 +320,7 @@ theorem isHom_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
     (((EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app
       _ (o.topLineIsoUnit b)).inv
       (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _)).comp
-      ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
-        (o.normalIso_isHom I t)))
+      (o.normalIso_isHom I t))
   rw [topLineEnd_def]
   exact h
 
