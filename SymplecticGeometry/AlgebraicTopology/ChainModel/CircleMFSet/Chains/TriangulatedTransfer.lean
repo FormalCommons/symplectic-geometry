@@ -239,18 +239,10 @@ theorem transferTriangulationCocycle_comp_proj :
             (MFSet.simplicialChainsIso (CirclePair.forget.obj P).fst R).hom))).comp
         (Cochain.ofHom (circleChains.chainsFunctorπ R 1 (CirclePair.forget.obj P)))
         (add_zero 1) := by
-  -- The identification of `X × F` with the Borel total space, followed by the projection of
-  -- Borel pairs, is the first projection of the product.
-  have hproj : eqToHom (forget_obj_total_fst P).symm ≫
-      TopPair.Hom.fst (CirclePair.forget.map (proj.app P)) =
-      TopCat.ofHom
-        (X := TopCat.of ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace))
-        ContinuousMap.fst :=
-    ConcreteCategory.hom_ext _ _ fun x => proj_app_fst_apply x
   rw [transferTriangulationCocycle_coe, Cochain.comp_assoc_of_third_is_zero_cochain,
     ← Cochain.ofHom_comp, Category.assoc, circleChains.chainsFunctorπ_naturality,
-    ← Category.assoc, ← HomologicalComplex.extendMap_comp, ← Functor.map_comp, hproj,
-    Cochain.ofHom_comp, ← Cochain.comp_assoc_of_third_is_zero_cochain,
+    ← Category.assoc, ← HomologicalComplex.extendMap_comp, ← Functor.map_comp,
+    eqToHom_comp_proj_app_fst, Cochain.ofHom_comp, ← Cochain.comp_assoc_of_third_is_zero_cochain,
     ChainComplex.extendTruncateCochain_comp_ofHom_extendMap,
     transferTriangulation_comp_truncate_map_fst]
   -- `circleChains.chainsFunctorπ_naturality` writes its target pair as the image of `P` under
