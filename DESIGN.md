@@ -4710,36 +4710,79 @@ handles [Weinstein1991].
   Lefschetz fibration, by symplectic parallel transport in the regular
   fibres along disjoint paths, and the elementary cobordism at each
   critical point as a Weinstein handle) and `Existence.lean` (the theorem
-  for Weinstein domains); and `Geometry/Symplectic/Weinstein/Handle/Domain.lean`
+  for Weinstein domains); `Geometry/Symplectic/Weinstein/Handle/Domain.lean`
   (attaching Weinstein handles of index $n$ to a Weinstein domain of
   dimension $2n$ along disjoint parametrized Legendrian spheres of its
   boundary: a characterization by the elementary cobordism that the
   attachment adds, whose attaching spheres are the given ones, the
   existence by gluing the standard handle of `Handle/Model.lean`, and the
-  uniqueness up to deformation).
-- **Route for the last milestone.** The step that the plan quotes from
-  Cieliebak–Eliashberg for domains takes the finite route of the merged
-  *Stein and Weinstein structures* for compact domains, not its milestone
-  for manifolds, whose homotopy is infinite and locates no sublevel. The
-  completion of the domain
-  (`SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`)
-  has all its critical points below the top level $c$, so
-  `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`
-  (`Weinstein/Stein/FiniteType.lean`) gives a Weinstein homotopy that, above
-  a level $c_1 < c$, keeps the field and the function and only rescales the
-  form; the sublevel at $c$, which is the domain, is then a Weinstein domain
-  at every time. For the Stein side,
-  `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
-  and `Weinstein/Stein/Domain.lean`
-  (`SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`,
-  `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`)
-  put the domain in a complex manifold with a Stein function $\varphi$,
-  with its form, as a sublevel $\{\rho \le 0\}$ whose zero level the
-  Liouville field of $\varphi$ crosses upwards;
-  `SymplecticGeometry.IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`
-  (`Weinstein/Stein/Level.lean`) then makes it a regular sublevel of a
-  function strictly plurisubharmonic on it, which is the Stein domain. The
-  rest follows the plan, with *Stein Lefschetz fibrations* for the
+  uniqueness up to deformation); and
+  `Geometry/Symplectic/Weinstein/Stein/DomainDeformation.lean` (a compact
+  Weinstein domain is deformation equivalent to the Weinstein domain of a
+  Stein domain, as the route below says).
+- **Route for the last milestone.** The first step of the proof is
+  Cieliebak–Eliashberg's theorem for domains: a compact Weinstein domain
+  $(W,\sigma,Y,f)$ is deformation equivalent to $\mathcal W(V,\phi)$ for a
+  Stein domain $V$ with $\phi$ Morse. The library has only part of it. What
+  it has is the finite route of the merged *Stein and Weinstein structures*
+  for compact domains. The design does not use that part's milestone for
+  manifolds, because its homotopy is infinite and locates no sublevel.
+  - *What exists.* The completion
+    (`SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`)
+    has all its critical points below the top level $c$. So
+    `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`
+    (`Weinstein/Stein/FiniteType.lean`) gives a Weinstein homotopy from
+    $(\sigma,Y,f)$. Above a level $c_1<c$ it keeps the field and the
+    function and multiplies the form by $\kappa_t$. At its end it is Stein
+    only on an open set around the critical points.
+    `SymplecticGeometry.IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`
+    (`Weinstein/Stein/Domain.lean`, which chains
+    `IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range` with
+    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` of
+    `Weinstein/Stein/Level.lean`) gives the Stein domain: $W$ as a regular
+    sublevel of a function $\psi$, strictly plurisubharmonic on it, whose
+    form restricts to $\sigma$. None of these statements has a Weinstein
+    homotopy that joins $(\sigma,Y,f)$ to $(\sigma,X_\psi,\psi)$. The Stein
+    side calls
+    `IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
+    on its own, and that theorem keeps only the form.
+  - *The missing step, new in this part.* A theorem in
+    `Geometry/Symplectic/Weinstein/Stein/DomainDeformation.lean`: every
+    compact Weinstein domain is deformation equivalent, in the sense of
+    `Weinstein/Deformation.lean`, to the Weinstein domain
+    (`Weinstein/OfSteinDomain.lean`) of a Stein domain whose function is
+    Morse. `Existence.lean` uses it. It needs only *Stein domains* and the
+    merged files, so part 80 keeps its level, and the build order and
+    blockers do not change. It comes in two halves:
+    - From $W$ to the end of the finite homotopy. Divide the forms of that
+      homotopy by $\kappa_t$. This is still a Weinstein homotopy, since a
+      Liouville field of $\omega$ is one of $a\omega$ for every constant
+      $a>0$. Then pull it back along the Moser diffeotopy of
+      `SymplecticGeometry.IsWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq`
+      with `IsWeinsteinHomotopy.pullback_diffeotopy`. The result has the
+      form fixed, and it equals $(\sigma,Y,f)$ on $\{f>c_1\}$. Restricted
+      to $\{f\le c\}$, it is a deformation of Weinstein domains: near the
+      boundary nothing moves, and inside, the functions stay below $c$,
+      because a Lyapunov function of an expanding field has no interior
+      local maximum.
+    - From that end to $\mathcal W(V,\psi)$, with the form fixed. The
+      library has no Weinstein homotopy for this half. The end is Stein
+      only near its critical points, and the Stein domain of `Domain.lean`
+      is built from another application of
+      `exists_isSteinStructureOn_top_of_criticalPoints_subset`. The design
+      file gives this half its route, in one of two ways. It can carry
+      paths along the constructions that the Stein side already uses: the
+      Moser diffeotopy inside that theorem, and the path of primitives
+      `SymplecticGeometry.mpullbackDCSegment` of `Level.lean`. Each one
+      becomes a Weinstein homotopy once each of its fields has a Lyapunov
+      function. Or it can follow Giroux's Theorem 17 [Giroux2017]: a path
+      of Liouville forms on the domain whose fields stay gradient-like for
+      one fixed function. Along such a path the fields of one form join
+      linearly, since being a Liouville field of that form and being
+      gradient-like for a fixed function are both convex conditions. The
+      design file says which route it takes and why.
+
+  The rest follows the plan, with *Stein Lefschetz fibrations* for the
   fibration and *Stein domains* for the perturbation of the family to
   generalized Morse functions.
 - **Builds on:** *Stein domains*; *Stein Lefschetz fibrations* (only for
@@ -5241,7 +5284,7 @@ exists in full in Tau Ceti `cfcbe3fbcc2f` or its Mathlib.
 | *Lefschetz fibrations on Stein domains* (`B3DJ1`, `WBZDY@1`) | *Stein Lefschetz fibrations* (`SteinLefschetz/Existence.lean`). |
 | *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Basic.lean`, `Weinstein/Lefschetz/TotalSpace.lean`, with `Weinstein/Handle/Domain.lean`). |
 | *Vanishing cycles of a Stein Lefschetz fibration* (`YPP90`, `PKEGN@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/VanishingCycle.lean`). |
-| *Lefschetz fibrations on Weinstein domains* (`C0HHM`, `V393T@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Existence.lean`). Existing input: `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`, `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset` and `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`, the library's finite route to Cieliebak–Eliashberg's Theorem 1.1 (a) for compact domains. |
+| *Lefschetz fibrations on Weinstein domains* (`C0HHM`, `V393T@1`) | *Weinstein Lefschetz fibrations* (`Weinstein/Lefschetz/Existence.lean`, with the deformation to a Stein domain in `Weinstein/Stein/DomainDeformation.lean`). Existing input: the Weinstein homotopy of `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`, which is Stein at its end only near the critical points, and the Stein domain, with the form of the Weinstein domain, of `SymplecticGeometry.IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`. New: the deformation of Weinstein domains from the domain to the Weinstein domain of that Stein domain. |
 
 The plan quotes three facts for these items without proof: the
 approximation of holomorphic functions by ones with nondegenerate critical
