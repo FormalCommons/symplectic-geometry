@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Existence
+import SymplecticGeometry.Geometry.Manifold.Complex.UniformLimit
 import SymplecticGeometry.Geometry.Manifold.Complex.WeightedPointwise
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
@@ -18,12 +19,16 @@ import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Topology.Maps.Proper.LocallyCompact
 
 /-!
-# Runge approximation on a sublevel of a Stein function
+# Runge approximation on a Stein manifold
 
 Let `M` be a Hausdorff complex manifold and `φ` a Stein function on `M`. For
 levels `c < c₂`, every function holomorphic on an open neighbourhood of the sublevel
 `{φ ≤ c}` is a uniform limit on `{φ ≤ c}` of functions holomorphic on the larger sublevel
 `{φ < c₂}` (`SymplecticGeometry.IsSteinFunction.exists_mdifferentiableOn_norm_sub_lt_of_lt`).
+Iterating this along the levels `c < c + 1 < c + 2 < ⋯` gives approximants holomorphic on all of
+`M` (`SymplecticGeometry.IsSteinFunction.exists_mdifferentiable_norm_sub_lt`): successive
+corrections with errors `ε / 2 ^ (n + 2)` on `{φ ≤ c + n}` converge locally uniformly on `M`, and
+the limit is holomorphic by `TendstoLocallyUniformlyOn.mdifferentiableOn`.
 
 ## The argument
 
@@ -241,6 +246,90 @@ theorem exists_mdifferentiableOn_norm_sub_lt_of_lt
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   exact hφ.exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian hc hU hcU hH hε
+
+/-- **Runge approximation by global holomorphic functions.** Let `M` be a Hausdorff complex
+manifold and `φ` a Stein function on `M`. Every `H : M → ℂ` holomorphic on an open set containing
+`{x | φ x ≤ c}` is uniformly approximated on `{x | φ x ≤ c}` by functions holomorphic on all of
+`M`: for every `ε > 0` some holomorphic `f : M → ℂ` has `‖f x - H x‖ < ε` whenever `φ x ≤ c`.
+
+The proof passes to an exhaustion, in the manner of [Hormander1990], §5.2: successive
+approximations `u n`, holomorphic on `{x | φ x < c + n + 1}`, are corrected with errors
+`ε / 2 ^ (n + 2)` on `{x | φ x ≤ c + n}`, and converge locally uniformly on `M` to a holomorphic
+limit. -/
+theorem exists_mdifferentiable_norm_sub_lt (hφ : IsSteinFunction E φ) {c : ℝ} {U : Set M}
+    (hU : IsOpen U) (hcU : {x | φ x ≤ c} ⊆ U) {H : M → ℂ}
+    (hH : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H U) {ε : ℝ} (hε : 0 < ε) :
+    ∃ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f ∧ ∀ x, φ x ≤ c → ‖f x - H x‖ < ε := by
+  have hφc : Continuous φ := hφ.contMDiff.continuous
+  -- One correction step, from a function holomorphic on `{φ < c + n + 1}`.
+  have step (n : ℕ) (G : M → ℂ)
+      (hG : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) G {x | φ x < c + n + 1}) :
+      ∃ G' : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) G' {x | φ x < c + ((n + 1 : ℕ) : ℝ) + 1} ∧
+        ∀ x, φ x ≤ c + n → ‖G' x - G x‖ < ε / 2 ^ (n + 2) := by
+    obtain ⟨G', hG', hGG'⟩ := hφ.exists_mdifferentiableOn_norm_sub_lt_of_lt
+      (show c + n < c + n + 2 by linarith) (isOpen_lt hφc continuous_const)
+      (fun x (hx : φ x ≤ c + n) ↦ show φ x < c + n + 1 by linarith) hG
+      (show 0 < ε / 2 ^ (n + 2) by positivity)
+    refine ⟨G', hG'.mono fun x (hx : φ x < c + ((n + 1 : ℕ) : ℝ) + 1) ↦ ?_, hGG'⟩
+    change φ x < c + n + 2
+    push_cast at hx
+    linarith
+  obtain ⟨u₀, hu₀, hu₀H⟩ := hφ.exists_mdifferentiableOn_norm_sub_lt_of_lt
+    (show c < c + ((0 : ℕ) : ℝ) + 1 by simp) hU hcU hH (half_pos hε)
+  -- The sequence of successive approximations.
+  let P (n : ℕ) (G : M → ℂ) : Prop := MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) G {x | φ x < c + n + 1}
+  let g : (n : ℕ) → {G : M → ℂ // P n G} := fun n ↦
+    Nat.rec (motive := fun n ↦ {G : M → ℂ // P n G}) ⟨u₀, hu₀⟩
+      (fun n G ↦ ⟨(step n G.val G.property).choose, (step n G.val G.property).choose_spec.1⟩) n
+  set u : ℕ → M → ℂ := fun n ↦ (g n).val
+  have hu (n : ℕ) : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) (u n) {x | φ x < c + n + 1} := (g n).property
+  have hdist (n : ℕ) (x : M) (hx : φ x ≤ c + n) :
+      dist (u n x) (u (n + 1) x) ≤ ε / 2 ^ (n + 2) := by
+    rw [dist_comm, dist_eq_norm]
+    -- `u (n + 1)` is by construction the function chosen by `step n` from `u n`.
+    exact ((step n (g n).val (g n).property).choose_spec.2 x hx).le
+  -- The limit, and its distance to `u n` on `{φ ≤ c + n}`.
+  set f : M → ℂ := fun x ↦ limUnder atTop fun n ↦ u n x
+  have hlim (n : ℕ) (x : M) (hx : φ x ≤ c + n) : dist (u n x) (f x) ≤ ε / 2 ^ (n + 1) := by
+    have hb (m : ℕ) : dist (u (m + n) x) (u (m + 1 + n) x) ≤ ε / 2 ^ (n + 1) / 2 / 2 ^ m := by
+      rw [add_right_comm]
+      refine (hdist (m + n) x (by push_cast; linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)])).trans
+        (le_of_eq ?_)
+      rw [div_div, div_div]
+      congr 1
+      ring
+    obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete (cauchySeq_of_le_geometric_two hb)
+    have hfa : f x = a := ((tendsto_add_atTop_iff_nat n).1 ha).limUnder_eq
+    simpa [hfa] using dist_le_of_le_geometric_two_of_tendsto₀ hb ha
+  refine ⟨f, fun x ↦ ?_, fun x hx ↦ ?_⟩
+  · -- On `{φ < c + k}`, the `u n` with `n ≥ k` are holomorphic and converge uniformly to `f`.
+    obtain ⟨k, hk⟩ := exists_nat_gt (φ x - c)
+    set s := {y | φ y < c + k}
+    have hs : IsOpen s := isOpen_lt hφc continuous_const
+    have hε' : Tendsto (fun n : ℕ ↦ ε / 2 ^ (n + 1)) atTop (𝓝 0) :=
+      (tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)).comp
+        (tendsto_add_atTop_nat 1)
+    have hunif : TendstoUniformlyOn u f atTop s := by
+      refine Metric.tendstoUniformlyOn_iff.2 fun δ hδ ↦ ?_
+      filter_upwards [hε'.eventually (gt_mem_nhds hδ), eventually_ge_atTop k] with n hn hkn y hy
+      have : (k : ℝ) ≤ n := by exact_mod_cast hkn
+      rw [dist_comm]
+      exact (hlim n y (by have : φ y < c + k := hy; linarith)).trans_lt hn
+    have hf : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) f s := by
+      refine hunif.tendstoLocallyUniformlyOn.mdifferentiableOn ?_ hs
+      filter_upwards [eventually_ge_atTop k] with n hkn
+      have : (k : ℝ) ≤ n := by exact_mod_cast hkn
+      exact (hu n).mono fun y (hy : φ y < c + k) ↦ show φ y < c + n + 1 by linarith
+    exact (hf x (show φ x < c + k by linarith)).mdifferentiableAt
+      (hs.mem_nhds (show φ x < c + k by linarith))
+  · have h0 := hlim 0 x (by simpa using hx)
+    have h1 := hu₀H x hx
+    calc ‖f x - H x‖ ≤ ‖f x - u 0 x‖ + ‖u 0 x - H x‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ < ε / 2 + ε / 2 := by
+          refine add_lt_add_of_le_of_lt ?_ h1
+          rw [← dist_eq_norm, dist_comm]
+          simpa using h0
+      _ = ε := add_halves ε
 
 end IsSteinFunction
 
