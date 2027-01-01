@@ -9,6 +9,9 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.MoebiusChart
+import TauCeti.Analysis.Normed.Operator.FiniteDimensional
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 
 /-!
 # The change of frame at a sphere side of a node, at the gluing parameter `0`
@@ -47,6 +50,19 @@ closed disc lie in the domain of the chart, it is smooth on an open set containi
 point at `∞` too, as the point of centred coordinate `w` is smooth in `w` in every case
 (`StableCurve.TreeCurve.contMDiff_snd_centeredPoint`).
 
+Under the same hypothesis on the closed disc, the chart point `φ w` of `p_w` in the chart `i` is
+a chart of the disc in its own right
+(`GluingParam.exists_isOpen_closedBall_subset_chart_centeredPoint`): `p_w` is the image of `w`
+under the Möbius transformation `StableCurve.TreeCurve.centeredMoebius`
+(`StableCurve.TreeCurve.snd_centeredPoint`), and a Möbius transformation read in a chart of
+`OnePoint ℂ` is a local diffeomorphism at each point that it sends into the source of the chart
+(`OnePoint.isLocalDiffeomorphAt_chartAt_smul_coe`), and injective there
+(`OnePoint.injOn_chartAt_smul_coe`). So on an open set containing the disc, `φ` is smooth, with
+derivative of nonzero determinant, and injective; and it sends the disc into the chart image
+`(𝒜 a).image i`. These are the hypotheses that
+`TauCeti.SobolevSection.exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball` asks of the
+coordinate in which a sphere component is read.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nodeFrameChange`: the change of frame
@@ -61,6 +77,10 @@ point at `∞` too, as the point of centred coordinate `w` is smooth in `w` in e
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`: the change of frame
   is smooth on an open set containing a closed disc of centred coordinates.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `exists_isOpen_closedBall_subset_chart_centeredPoint`: the chart point of the centred
+  coordinate is smooth, with invertible derivative, and injective on an open set containing a
+  closed disc of centred coordinates, and sends the disc into the chart image.
 
 ## References
 
@@ -203,6 +223,56 @@ theorem exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange {n : ℕ∞} 
   ⟨_, hU.inter (((𝒜 ⟨_, he⟩).isOpen_dom i).preimage
       ((0 : x.GluingParam).deformDomain.contMDiff_snd_centeredPoint e (n := 0)).continuous),
     fun w hw ↦ ⟨hρU hw, hdom w hw⟩, contDiffOn_nodeFrameChange 𝒜 hr Ψ e he i y₀ hfU hΨ⟩
+
+/-- **The chart point of the centred coordinate is a chart near a closed disc.** Suppose that the
+points `p_w` of centred coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart `i`
+of `𝒜 a`, and let `φ w` be the chart point of `p_w` in that chart. Then there is an open set `W`
+containing the closed disc `closedBall 0 ρ₀` on which `φ` is `C^n` for every `n`, has a derivative
+of nonzero determinant and is injective, and `φ` sends the closed disc into the chart image
+`(𝒜 a).image i`. The set `W` is that of the `w` with `p_w` in the source of the chart. -/
+theorem exists_isOpen_closedBall_subset_chart_centeredPoint {ρ₀ : ℝ}
+    (hdom : ∀ w ∈ Metric.closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
+    ∃ W, IsOpen W ∧ Metric.closedBall 0 ρ₀ ⊆ W ∧
+      (∀ n : WithTop ℕ∞, ContDiffOn ℝ n
+        (fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) W) ∧
+      (∀ w ∈ W, (fderiv ℝ
+        (fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)
+          w).det ≠ 0) ∧
+      InjOn (fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)
+        W ∧
+      MapsTo (fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)
+        (Metric.closedBall 0 ρ₀) ((𝒜 ⟨_, he⟩).image i) := by
+  set C := (0 : x.GluingParam).deformDomain
+  -- The point of centred coordinate `w` is the image of `w` under a Möbius transformation, so the
+  -- chart point is that transformation read in the chart.
+  have hp : (fun w ↦ (C.centeredPoint e w).2) =
+      fun w : ℂ ↦ C.centeredMoebius e • (w : OnePoint ℂ) :=
+    funext (C.snd_centeredPoint e)
+  have hφ : (fun w ↦ (𝒜 ⟨_, he⟩).chart i (C.centeredPoint e w).2) =
+      fun w : ℂ ↦ (𝒜 ⟨_, he⟩).chart i (C.centeredMoebius e • (w : OnePoint ℂ)) :=
+    funext fun w ↦ congrArg _ (congrFun hp w)
+  have hW : ∀ w ∈ (fun w ↦ (C.centeredPoint e w).2) ⁻¹' ((𝒜 ⟨_, he⟩).chart i).source,
+      C.centeredMoebius e • (w : OnePoint ℂ) ∈ ((𝒜 ⟨_, he⟩).chart i).source := by
+    rw [hp]; exact fun _ ↦ id
+  -- On the reals, it is a local diffeomorphism at each point of `W`.
+  have hL : ∀ w ∈ (fun w ↦ (C.centeredPoint e w).2) ⁻¹' ((𝒜 ⟨_, he⟩).chart i).source,
+      IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ω
+        (fun w ↦ (𝒜 ⟨_, he⟩).chart i (C.centeredPoint e w).2) w := fun w hw ↦ by
+    rw [hφ]
+    exact (OnePoint.isLocalDiffeomorphAt_chartAt_smul_coe _ _ (hW w hw)).restrictScalars ℝ
+  refine ⟨_, ((𝒜 ⟨_, he⟩).chart i).open_source.preimage
+      (C.contMDiff_snd_centeredPoint e (n := 0)).continuous,
+    fun w hw ↦ (𝒜 ⟨_, he⟩).dom_subset_chart_source i (hdom w hw),
+    fun n w hw ↦ ((contMDiffAt_iff_contDiffAt.1 (hL w hw).contMDiffAt).of_le le_top
+      ).contDiffWithinAt,
+    fun w hw ↦ ?_, fun w hw w' hw' h ↦ ?_,
+    fun w hw ↦ (𝒜 ⟨_, he⟩).mem_image.2 ⟨_, hdom w hw, rfl⟩⟩
+  · have h := (hL w hw).isInvertible_mfderiv (by simp)
+    rw [mfderiv_eq_fderiv] at h
+    exact ContinuousLinearMap.isInvertible_iff_det_ne_zero.1 h
+  · rw [hφ] at h
+    exact OnePoint.injOn_chartAt_smul_coe _ _ (hW w hw) (hW w' hw') h
 
 variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)]
   [Fact (2 < r)]
