@@ -29,7 +29,9 @@ with the map, which is not constant on the neck; so it is a frame along the neck
 at one point, and the same frame serves both sides of the node.
 
 The side map is defined for every real `s`, so the read-backs cover much more than the piece they
-measure, including points where a section need not be differentiable. So, as `x.sobolevDomain`
+measure, including points where a section need not be continuous. The spaces of the anchored
+seminorms hold continuous maps that are differentiable almost everywhere on the piece, as the
+continuous read-back of a section of class `W^{1,r}`, `2 < r`, is. So, as `x.sobolevDomain`
 and `Gluing/CylinderNeckSeminorm.lean` do, a section is measured by a representative: an element
 of the space of the anchored seminorm that agrees almost everywhere on the piece with the framed
 read-back. The seminorm of a representative depends only on the section, as the lemmas below

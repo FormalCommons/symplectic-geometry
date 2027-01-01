@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Inr
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Inr
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
 

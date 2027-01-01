@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
@@ -13,6 +14,10 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.VirtualComplex
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Diamond
+import SymplecticGeometry.Topology.Stratification.Antisymmetrization
+import SymplecticGeometry.Topology.Stratification.CellLike
+import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # The pieces of the stratified virtual complex and the stratum maps
@@ -23,7 +28,7 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 set of indices. Following Pardon [Pardon2016], Definition 6.2.2, the stratified virtual complex is
 built from one piece for each stratum and one map for each pair of adjacent strata. This file
 defines both, and the inclusion of closed strata between the virtual complexes that the
-stratum maps are built from.
+stratum maps are built from, and shows that the square of the stratum maps vanishes.
 
 * `stratumVirtualComplex o hΓ B s`: the piece `C_vir(− ∩ X^≤s rel ∂; B) ⊗ o_s` of the stratum `s`,
   as a K-presheaf of cochain complexes on `X`. It is the pushforward along the closed inclusion
@@ -94,6 +99,26 @@ vanishes on every compact set (`isZero_stratumVirtualComplex_obj`). This is the 
 regular locus `X_I^reg` meets the closed stratum `X_I^≤s`, by
 `preimage_baseStratum_Iic_eq_empty` (`Topology/ImplicitAtlas/CellLike/ClosedStratum/Basic.lean`).
 
+**The square of the stratum maps vanishes.** In each degree, the composite of the stratum map
+from `s` to `t` with the shift of the one from `t` to `u` is the tensor product of the composite
+of the untwisted stratum maps with that of the coboundaries
+(`stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f`). For a finite poset
+`S` and `dim u = dim s + 2`, the sum of these composites over the strata `t` between `s` and `u`
+of dimension `dim s + 1` is zero (`stratumVirtualComplexMap_comp`), following Pardon
+[Pardon2016], Lemma 6.1.5 and Definition 6.2.2. If a regular locus `X_I^reg` meets the closed
+stratum `X_I^≤s`, then some regular point lies in the stratum `s` itself
+(`TauCeti.IsCellLikeOn.inter_preimage_singleton_nonempty_iff`), so exactly two strata lie
+between `s` and `u` (`TauCeti.IsCellLikeOn.ncard_Ioo_eq_two`), incomparable since both have
+dimension `dim s + 1` (`TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`). The untwisted composites
+through them agree, as above, and condition 3 makes the two composites of coboundaries opposite
+(`Orientation.baseChange_coboundary_comp_coboundary_eq_neg`,
+`CellLike/Orientation/Diamond.lean`), so the two terms cancel. Otherwise the piece of `s`
+vanishes, as above. The proof has the structure of
+`SymplecticGeometry.stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnD`
+(`AlgebraicTopology/Singular/StratifiedChains/Along.lean`), its analogue for the stratified
+chains of a manifold. It uses that `S` is a poset: in a preorder, several equivalent strata may
+lie between `s` and `u`, and only their equivalence classes are two.
+
 ## Conventions
 
 The pieces are not shifted: the piece of `s` has in degree `q` the term of degree `q` of the
@@ -109,8 +134,7 @@ of `s` in those of `u`, which does not depend on the stratum `t` between `s` and
 with the composite of the coboundaries through `t`. So the square vanishes when the two composites
 of coboundaries have opposite signs on the nonempty closed strata, which is what condition 3
 (`normalIso_coboundary`) gives, as the two boundary maps of a corner of codimension two induce
-opposite orientations. This is checked on paper here; the vanishing itself is not proved in this
-file.
+opposite orientations (`stratumVirtualComplexMap_comp`, above).
 
 With columns `P_s[dim s]` (Mathlib's shift, whose differential is `(-1)^(dim s)` times that of
 `P_s`), the shifts of the stratum maps commute with the differentials, so they form a double
@@ -121,7 +145,8 @@ appear.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 6.2.2.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Lemma 6.1.5
+  and Definition 6.2.2.
 -/
 
 public section
@@ -634,7 +659,121 @@ theorem stratumVirtualComplexMap_app_f {s t : S} (hst : s < t) (hdim : dim t = d
   -- degree `q` of its shift only by definition
   exact congrArg (_ ≫ ·) (Category.comp_id _)
 
+/-- **The composite of two stratum maps in each degree.** For `s < t < u` with
+`dim t = dim s + 1` and `dim u = dim t + 1`, on a compact set `K` and in degree `q`, the stratum
+map from `s` to `t` followed by the shift of the one from `t` to `u` is the composite of the
+untwisted stratum maps in degrees `q` and `q + 1`, tensored with the base change to `k` of the
+composite of the coboundaries `o_s ≅ o_t ≅ o_u`. -/
+theorem stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f {s t u : S}
+    (hst : s < t) (htu : t < u) (hdim : dim t = dim s + 1) (hdim' : dim u = dim t + 1)
+    (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) (q : ℤ) :
+    ((stratumVirtualComplexMap o hΓ B hst hdim ≫
+        Functor.whiskerRight (stratumVirtualComplexMap o hΓ B htu hdim')
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ))).app K).f q =
+      (((σ.virtualComplexStratumMap hst hdim k hΓ B).app K).f q ≫
+          ((σ.virtualComplexStratumMap htu hdim' k hΓ B).app K).f (q + 1)) ⊗ₘ
+        ModuleCat.ofHom
+          (((o.coboundary hst hdim).hom ≫ (o.coboundary htu hdim').hom).hom.baseChange k) := by
+  -- `rw` rather than `simp`: with `simp`, the kernel times out on the resulting term
+  rw [NatTrans.comp_app, HomologicalComplex.comp_f, Functor.whiskerRight_app,
+    CochainComplex.shiftFunctor_map_f', stratumVirtualComplexMap_app_f,
+    stratumVirtualComplexMap_app_f, ModuleCat.hom_comp, LinearMap.baseChange_comp,
+    ModuleCat.ofHom_comp]
+  exact tensorHom_comp_tensorHom _ _ _ _
+
 end Twisted
+
+end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+/-! ### The square of the stratum maps vanishes -/
+
+namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [PartialOrder S] [Finite S]
+  {dim : S → ℤ} {bdS : LowerSet S} {σ : 𝒜.CellLikeStratification S dim bdS}
+  {k : Type u} [CommRing k] (o : σ.Orientation k)
+  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A)
+
+/-- **The square of the stratum maps vanishes.** Let `S` be a finite poset, and let `s`, `u` be
+strata with `dim u = dim s + 2`. The sum, over the strata `t` with `s < t < u` and
+`dim t = dim s + 1`, of the stratum map from `s` to `t` followed by the shift of the stratum map
+from `t` to `u` is zero. This rests on Pardon [Pardon2016], Lemma 6.1.5: two strata of
+codimension one meet at each stratum of codimension two. -/
+theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
+    ∑ᶠ t : {t : S // s < t ∧ t < u ∧ dim t = dim s + 1},
+      stratumVirtualComplexMap o hΓ B t.property.1 t.property.2.2 ≫
+        Functor.whiskerRight
+          (stratumVirtualComplexMap o hΓ B t.property.2.1 (by rw [hdim, t.property.2.2]; ring))
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) = 0 := by
+  classical
+  have := Fintype.ofFinite S
+  rw [finsum_eq_sum_of_fintype]
+  by_cases hreg : ∃ I, (σ.regStratumIic I s).Nonempty
+  swap
+  · -- no regular locus meets the closed stratum of `s`, so its piece vanishes
+    simp only [not_exists, not_nonempty_iff_eq_empty] at hreg
+    have hs : σ.baseStratum ⁻¹' Iic s = ∅ := σ.preimage_baseStratum_Iic_eq_empty fun I ↦
+      eq_empty_of_forall_notMem fun x hx ↦
+        (hreg I).subset (mem_regStratumIic_iff (x := ⟨x, hx.1⟩) |>.2 hx.2)
+    refine Finset.sum_eq_zero fun t _ ↦ ?_
+    ext K : 2
+    exact (isZero_stratumVirtualComplex_obj o hΓ B hs K).eq_of_src _ _
+  obtain ⟨I, y, hy⟩ := hreg
+  have hc := σ.isCellLikeOn_regLocus I
+  obtain ⟨x, hxU, hx⟩ := hc.inter_preimage_singleton_nonempty_iff.2 ⟨y.val, y.property, hy⟩
+  rw [mem_preimage, mem_singleton_iff] at hx
+  by_cases hsu : s < u
+  swap
+  · exact Finset.sum_eq_zero fun t _ ↦ absurd (t.property.1.trans t.property.2.1) hsu
+  -- exactly two strata `a`, `b` lie strictly between `s` and `u`, of dimension `dim s + 1`
+  have hdim' : dim u + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) =
+      dim (σ.stratum I x) + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) + 2 := by
+    rw [hx, hdim]; ring
+  obtain ⟨a, b, hab, hIoo⟩ := ncard_eq_two.1
+    (hc.ncard_Ioo_eq_two (σ.isStratification_stratum I) hxU (hx ▸ hsu) hdim')
+  rw [hx] at hIoo
+  have ha : a ∈ Ioo s u := hIoo ▸ mem_insert a {b}
+  have hb : b ∈ Ioo s u := hIoo ▸ mem_insert_of_mem a rfl
+  have hda := hc.dim_eq_add_one_of_mem_Ioo hxU (hx ▸ ha) hdim'
+  have hdb := hc.dim_eq_add_one_of_mem_Ioo hxU (hx ▸ hb) hdim'
+  rw [hx] at hda hdb
+  -- `a` and `b` are incomparable, since both have dimension `dim s + 1`
+  have hnle : ¬a ≤ b := fun hle ↦ hc.not_le_of_mem_Ioo hxU (hx ▸ hb) (hx ▸ ha)
+    (lt_of_le_of_ne hle hab).not_ge hdim' hle
+  have hda' : dim a = dim s + 1 := by omega
+  have hdb' : dim b = dim s + 1 := by omega
+  have hua : dim u = dim a + 1 := by omega
+  have hub : dim u = dim b + 1 := by omega
+  let a' : {t : S // s < t ∧ t < u ∧ dim t = dim s + 1} := ⟨a, ha.1, ha.2, hda'⟩
+  let b' : {t : S // s < t ∧ t < u ∧ dim t = dim s + 1} := ⟨b, hb.1, hb.2, hdb'⟩
+  rw [Fintype.sum_eq_add a' b' (fun e ↦ hab (congrArg Subtype.val e)) fun t ht ↦ ?_]
+  swap
+  · have : t.val ∈ Ioo s u := ⟨t.property.1, t.property.2.1⟩
+    rw [hIoo] at this
+    rcases this with e | e
+    · exact absurd (Subtype.ext e) ht.1
+    · exact absurd (Subtype.ext (mem_singleton_iff.1 e)) ht.2
+  -- the untwisted composites agree, and the composites of coboundaries are opposite
+  rw [add_eq_zero_iff_eq_neg]
+  ext K q : 3
+  have hcob := o.baseChange_coboundary_comp_coboundary_eq_neg I ⟨y, hy⟩ ha.1 ha.2 hb.1 hb.2 hnle
+    hda' hua hdb' hub
+  have hV := σ.virtualComplexStratumMap_app_f_comp_virtualComplexStratumMap_app_f_congr k hΓ B
+    ha.1 ha.2 hda' hua hb.1 hb.2 hdb' hub K q
+  rw [NatTrans.app_neg, HomologicalComplex.neg_f_apply,
+    stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f,
+    stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_f, hV, hcob]
+  -- The two sides have the same type only up to unfolding the shift, so `rw` cannot rewrite
+  -- them and the last steps are `Eq.trans` and `exact`. In the latter, `ModuleCat.ofHom (-g)` is
+  -- `-ModuleCat.ofHom g` by definition: Mathlib has no lemma for it.
+  rw [tensorHom_def', tensorHom_def']
+  exact Eq.trans (congrArg (· ≫ _) (whiskerLeft_neg _ _)) (Preadditive.neg_comp _ _)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
