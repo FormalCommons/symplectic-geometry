@@ -26,8 +26,7 @@ the closed stratum of `t`, so that `Y_I^s ⊆ ∂Y_I^t`. Write `C_IJ = regLocusS
   of the two slices commute with these inclusions and the inclusion `Y_I^s → ∂Y_I^t`, as a square
   of `TopCat`; it is the case of these inclusions of
   `TauCeti.ImplicitAtlasWithBoundary.comp_ofHom_regLocusSliceInterFootprint`
-  (`NormalCoordinate.lean`). `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice`
-  is the same square as an equality of continuous maps.
+  (`NormalCoordinate.lean`).
 * `preimage_inclusion_comp_regStratumIio_inter_regLocusSlice`: under a map to `Y_J^s`, the
   preimages of `C_IJ ∩ ∂Y_J^t` and of `C_IJ ∩ Y_J^s` agree.
 * `sliceNormalOrientationIso_restrictMap`: the slice comparisons
@@ -68,21 +67,13 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
 
 /-- For `s < t`, the inclusion of the slice `C_IJ ∩ Y_J^s` in the closed stratum of `s` into the
-slice `C_IJ ∩ ∂Y_J^t` in the boundary of the closed stratum of `t`: the restriction of the
-inclusion `Y_J^s → ∂Y_J^t` to the preimage of `C_IJ ∩ ∂Y_J^t`. That preimage equals
-`C_IJ ∩ Y_J^s` only by unfolding, and the source is stated as the slice `C_IJ ∩ Y_J^s` because
-`regStratumSliceNormalOrientationIso` lives on that set. -/
+slice `C_IJ ∩ ∂Y_J^t` in the boundary of the closed stratum of `t`: the inclusion
+`ContinuousMap.preimageValInclusionOfSubset` given by `Y_J^s ⊆ ∂Y_J^t`, with its source written
+as the slice `C_IJ ∩ Y_J^s` because `regStratumSliceNormalOrientationIso` lives on that set. -/
 abbrev regStratumSliceToRegStratumIioSlice {I J : Finset A} (h : I ⊆ J) {s t : S} (hst : s < t) :
     C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) :=
-  (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).restrictPreimage
-    (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)
-
-@[simp]
-theorem coe_coe_regStratumSliceToRegStratumIioSlice_apply {I J : Finset A} (h : I ⊆ J) {s t : S}
-    (hst : s < t) (y : σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :
-    ((σ.regStratumSliceToRegStratumIioSlice h hst y : σ.regStratumIio J t) : 𝒜.regLocus J) =
-      (y : σ.regStratumIic J s) :=
-  (rfl)
+  ContinuousMap.preimageValInclusionOfSubset (regStratumIic_subset_regStratumIio hst)
+    (𝒜.regLocusSlice h)
 
 /-- The footprint maps of the slices `C_IJ ∩ Y_J^s` and `C_IJ ∩ ∂Y_J^t` commute with the inclusion
 `D → ∂Y_J^t ↓∩ C_IJ` of the first slice in the second and the inclusion `Y_I^s → ∂Y_I^t`, as a
@@ -101,19 +92,6 @@ theorem ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootpri
     (ofHom_inclusion_comp_ofHom_subtypeVal (regStratumIic_subset_regStratumIio hst))
     (ofHom_preimageValInclusionOfSubset_comp_subtypeVal (regStratumIic_subset_regStratumIio hst)
       (𝒜.regLocusSlice h))
-
-/-- `ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint` as an equality of
-continuous maps: the footprint maps of the slices `C_IJ ∩ Y_J^s` and `C_IJ ∩ ∂Y_J^t` agree along the
-inclusion of the first slice in the second and the inclusion `Y_I^s → ∂Y_I^t`. -/
-theorem regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice {I J : Finset A}
-    (h : I ⊆ J) {s t : S} (hst : s < t) :
-    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)).comp
-        (σ.regStratumSliceToRegStratumIioSlice h hst) =
-      (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
-        (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
-  have := congrArg Hom.hom
-    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint h hst)
-  rwa [← ofHom_comp, ← ofHom_comp, hom_ofHom, hom_ofHom] at this
 
 /-- For `s < t` and a map `f` to `Y_J^s`, the preimage of the slice `C_IJ ∩ ∂Y_J^t` under `f`
 followed by the inclusion `Y_J^s → ∂Y_J^t` is the preimage of the slice `C_IJ ∩ Y_J^s` under
@@ -239,8 +217,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (σ.isNormalCoordinate_regStratumIioSlice h t) (σ.isNormalCoordinate_regStratumSlice h s)
     (𝒜.regLocusSliceInterFootprint h hfp') (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h hfp')
     (𝒜.regLocusSliceInterFootprint h hfp) (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h hfp)
-    (fun x ↦ (DFunLike.congr_fun
-      (σ.regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice h hst) x).symm)
+    (fun x ↦ (ConcreteCategory.congr_hom
+      (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint h hst) x).symm)
   -- unfold the slice comparisons, and follow both sides by the identification
   -- `orientationSheaf_def` of `Y_I^s`, which ends `θ'` in the shared lemma; on the left it cancels
   -- the inverse that ends the slice comparison of `D`

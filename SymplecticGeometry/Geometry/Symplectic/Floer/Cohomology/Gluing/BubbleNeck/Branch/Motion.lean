@@ -135,6 +135,24 @@ theorem domainMotion_symm_centeredPoint_deformDomain (e : x.domain.Flag × Bool)
     congr 1
     ring
 
+/-- **A point of the moved domain read back through the domain motion.** For a branch `e` and
+`‖w‖ ≤ x.motionRadius`, let `(v, w')` be the point of the coordinate `w` centred at the moved
+flag point of `e` in `g.deformDomain`. Then `(v, (g.domainMotion hy v)⁻¹ w')` is the point of the
+coordinate `w` centred at the flag point of `e` in `x.domain`. This is
+`domainMotion_symm_centeredPoint_deformDomain` with the component written as that of the point of
+the moved domain. -/
+theorem mk_domainMotion_symm_centeredPoint_deformDomain (e : x.domain.Flag × Bool) {w : ℂ}
+    (hw : ‖w‖ ≤ x.motionRadius) :
+    (⟨(g.deformDomain.centeredPoint e w).1, (g.domainMotion hy
+        (g.deformDomain.centeredPoint e w).1).symm (g.deformDomain.centeredPoint e w).2⟩ :
+        Σ _ : x.domain.V, OnePoint ℂ) =
+      x.domain.centeredPoint e w := by
+  have hv : (g.deformDomain.centeredPoint e w).1 = (flagPoint x.domain.data e).1 := by
+    have h := congrArg Sigma.fst (g.domainMotion_flagPoint hy e)
+    exact (g.deformDomain.fst_centeredPoint _ w).trans h
+  rw [hv]
+  exact g.domainMotion_symm_centeredPoint_deformDomain hy e hw
+
 variable (x) in
 /-- **The branch maps read through the domain motion.** For a small motion `g`, a bubble node `f`
 of `x.domain`, a side `b`, and `‖w‖ ≤ ρ` for `ρ = x.motionRadius`, the branch map of `x` at
