@@ -119,9 +119,6 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 * `Trajectory.isConstRescaledLevels_reindex_sumElim_isMergedTreePoint`: the same for a set of
   constant levels with one choice of witnesses (`BubbleLevelTree.IsConstRescaledLevels`), with
   each source kept, up to an injective relabelling, rather than read along the subsequence.
-* `Trajectory.isConstRescaledLevels_reindex_sumElim_isMergedTreePoint`: the same for a set of
-  constant levels with one choice of witnesses (`BubbleLevelTree.IsConstRescaledLevels`), with
-  each source kept, up to an injective relabelling, rather than read along the subsequence.
 
 ## References
 
