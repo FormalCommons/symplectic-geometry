@@ -14,9 +14,18 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 
 For a measure `μ` on `E`, the continuous maps `E → F` that are differentiable at `μ`-almost every
 point form a submodule of the space of all maps,
-`SymplecticGeometry.continuousAEDifferentiableSubmodule 𝕜 μ F`. Continuous Sobolev maps of
-class `W^{1,r}`, `r` larger than the dimension, are of this kind, while they need not be
-differentiable at every point.
+`SymplecticGeometry.continuousAEDifferentiableSubmodule 𝕜 μ F`. Which maps lie in it depends on
+`μ`. When `E` is a finite-dimensional real space and `μ` is absolutely continuous with respect to
+Lebesgue measure, it contains the continuous maps of class `W^{1,r}` with `r` larger than the
+dimension of `E`, by Calderón's theorem that such maps are differentiable almost everywhere, even
+though they need not be differentiable at every point. For other measures it need not: for a
+Dirac mass at `z₁`, a continuous `W^{1,r}` map that is not differentiable at `z₁` is not in it.
+
+## References
+
+* [L. C. Evans and R. F. Gariepy,
+  *Measure theory and fine properties of functions*][EvansGariepy2015], §6.2, for the
+  almost-everywhere differentiability of `W^{1,p}` maps with `p` larger than the dimension
 -/
 
 public section

@@ -59,6 +59,12 @@ construction
 `SymplecticGeometry.neckFormSeminorm` and `SymplecticGeometry.endFormSeminorm` (on the one-forms
 where they are finite).
 
+Membership in these spaces asks for no Sobolev regularity: a continuous map whose derivative
+vanishes almost everywhere, such as `(s, t) ↦ c (s / L) • v` with `c` the Cantor function, lies
+in `SymplecticGeometry.anchoredNeckSpace` without being of class `W^{1,1}` on the neck.
+Later work must not infer Sobolev regularity of a section from its membership in one of these
+spaces.
+
 For continuous maps, the anchored norms depend only on the values on the neck or the end, up to
 null sets: two such maps that agree almost everywhere there agree on all of it, since the neck and
 the end are convex with nonempty interior, and so do their derivatives almost everywhere
