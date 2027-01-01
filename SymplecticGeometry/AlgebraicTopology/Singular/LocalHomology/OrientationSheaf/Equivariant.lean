@@ -298,10 +298,9 @@ theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
     orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def]
   -- `exact`: `(TopCat.Sheaf.forget _ _).mapIso` gives the presheaf isomorphism that the stalk
   -- isomorphism asks for only by unfolding `TopCat.Sheaf.forget`, so `rw` cannot rewrite it
-  exact (eq_whisker (TopCat.Sheaf.stalkIsoOfHomeomorph_hom_comp_eqToHom (X := TopCat.of M)
-    (Y := TopCat.of M) (ρ g) (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) x rfl).symm
-      _).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ (eqToHom_trans _ _)))
+  exact eq_whisker (TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom
+    (X := TopCat.of M) (Y := TopCat.of M) (ρ g) (orientationSheafPushforwardIsoOfHomeomorph k I I
+      (ρ g)) x) _
 
 /-- On stalks, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
 stalk isomorphism of the transport along `ρ g`: the isomorphism from the stalk at `x` to the stalk
@@ -317,13 +316,8 @@ theorem stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom {G
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
 orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
     orientationSheafEquivariantStructure_iso]
-  -- `exact`: the `eqToHom` that remains identifies the stalks at `ρ g x` and at
-  -- `(TopCat.isoOfHomeo (ρ g)).hom x`, equal by `rfl`, and is `𝟙` by unfolding `eqToHom`;
-  -- `rw [eqToHom_refl]` fails since the stalk isomorphism takes
-  -- `(TopCat.Sheaf.forget _ _).mapIso`, of the type that it asks for only by unfolding
-  exact (TopCat.Sheaf.stalkIsoOfHomeomorph_hom_comp_eqToHom (X := TopCat.of M) (Y := TopCat.of M)
-    (ρ g) (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) x rfl).symm.trans
-    (Category.comp_id _)
+  exact TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom (X := TopCat.of M)
+    (Y := TopCat.of M) (ρ g) (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) x
 
 /-- **The action of the equivariant structure of the orientation sheaf on components at compact
 sets.** For `M` without boundary, also charted on `E`, read the sections of the orientation sheaf

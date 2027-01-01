@@ -121,8 +121,8 @@ noncomputable def boundaryStratification :
   isCellLikeOn_regLocus I := by
     rw [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas]
     refine isCellLikeOn_iff.2 fun t ↦ ?_
-    have hY : 𝒜.regLocus I ∩ σ.stratum I ⁻¹' Iic t ⊆ 𝒜.boundary I := fun x hx ↦
-      σ.mem_boundary_iff.2 (bdS.lower hx.2 t.property)
+    have hY : 𝒜.regLocus I ∩ σ.stratum I ⁻¹' Iic t ⊆ 𝒜.boundary I := fun _ hx ↦
+      σ.preimage_stratum_Iic_subset_boundary t.property I hx.2
     convert (isCellLikeOn_iff.1 (σ.isCellLikeOn_regLocus I) t).preimage_subtypeVal hY
       using 1 <;>
     · ext x

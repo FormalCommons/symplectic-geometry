@@ -115,8 +115,9 @@ disc of the same radius, so they differ (`Matrix.det_ne_zero_of_norm_mulVec_lt`)
 
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs`: for special points
   distinct on each component, some radii fit all gluing parameters near `0`.
-* `TreeCurve.NeckDiscs.mul_dilation`: in the coordinates `Z e * !![c, 0; 0, 1]`, the radii
-  divided by `‖c‖` fit.
+* `TreeCurve.NeckDiscs.mul_dilation`, `TreeCurve.NeckDiscs.mul_dilation_inv_sq_smul`: in the
+  coordinates `Z e * !![c, 0; 0, 1]`, the radii divided by `‖c‖` fit, for instance at the gluing
+  parameters multiplied by `c⁻²`.
 * `TreeCurve.NeckDiscs.eventually_neckDiscs_lt`, `TreeCurve.NeckDiscs.eventually_neckDiscs_half`:
   for coordinates and vectors of the special points near ones that radii `r` fit, any smaller
   radii, such as `r / 2`, fit all gluing parameters below their squares.
@@ -390,6 +391,18 @@ theorem mul_dilation (h : C.NeckDiscs Z y τ r) {c : ℂ} (hc : c ≠ 0) {τ' : 
   · simp only [Matrix.adjugate_mul_dilation_mulVec, Matrix.cons_val_zero, Matrix.cons_val_one]
       at hv' ⊢
     exact (hmul _ _).trans_lt (h.lt_norm_of_norm_le e e' hf he v hv (hv'.trans (hmul _ _)))
+
+/-- **Rescaled coordinates and gluing parameters.** If radii `r` fit the coordinates `Z e`, the
+vectors `y` and the gluing parameters `τ`, then the radii `r / ‖c‖` fit the coordinates
+`Z e * !![c, 0; 0, 1]`, the same vectors and the gluing parameters `c⁻² • τ`
+(`mul_dilation`). -/
+theorem mul_dilation_inv_sq_smul (h : C.NeckDiscs Z y τ r) {c : ℂ} (hc : c ≠ 0) :
+    C.NeckDiscs (fun e ↦ Z e * !![c, 0; 0, 1]) y ((c ^ 2)⁻¹ • τ) fun f ↦ r f / ‖c‖ := by
+  have hc' : 0 < ‖c‖ := norm_pos_iff.2 hc
+  refine h.mul_dilation hc (fun f ↦ div_pos (h.pos f) hc') (fun f ↦ (div_mul_cancel₀ _ hc'.ne').le)
+    fun f ↦ ?_
+  rw [Pi.smul_apply, norm_smul, norm_inv, norm_pow, div_pow, inv_mul_eq_div]
+  exact div_lt_div_of_pos_right (h.norm_lt_sq f) (pow_pos hc' 2)
 
 /-- **Small moves at smaller radii.** If radii `r` fit the coordinates `Z` and the vectors `y`
 of the special points, and `0 < r' f < r f` for each `f`, then for all coordinates `Z'` near

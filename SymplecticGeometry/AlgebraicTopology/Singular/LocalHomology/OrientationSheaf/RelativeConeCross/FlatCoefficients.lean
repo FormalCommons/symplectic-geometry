@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Map
+import SymplecticGeometry.CategoryTheory.Monoidal.TensorRightNatTrans
 
 /-!
 # `𝓗⁰` of relative cones with flat coefficients, through the orientation line
@@ -36,8 +37,9 @@ homology, and follows its construction; like it, it comes with its composite wit
 product (`SymplecticGeometry.relativeConeOrientationLineCrossTensorIso_hom_app_comp`), and with
 its naturality for `L × g`, for a continuous linear automorphism `L` of `F` and a continuous map
 `g : M → M'`, and for maps of coefficients
-(`SymplecticGeometry.relativeConeOrientationLineCrossTensorIso_hom_app_naturality`). Its proof
-adapts that of `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_naturality`, with the
+(`SymplecticGeometry.relativeConeOrientationLineCrossTensorIso_hom_app_naturality`). Like that
+of `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_naturality`, its proof ends with
+`CategoryTheory.MonoidalCategory.comp_tensorHom_eq_comp_of_tensorRight_naturality`, fed with the
 naturality of the cross product on relative cones
 (`homologyMap_relativeConeKPresheafOfMap_comp_relativeConeOrientationLineCrossOf_app`) and of the
 change of coefficients (`SymplecticGeometry.relativeConeHomologyZeroTensorIso_hom_naturality`,
@@ -174,7 +176,7 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_naturality {M' : Type 
   -- the cross product along `Z'` after `g_*`
   have hC := homologyMap_relativeConeKPresheafOfMap_comp_relativeConeOrientationLineCrossOf_app
     k p Z Z' L g hN hg K
-  -- the changes of coefficients commute with the map of `L × g` and with `u`
+  -- the naturality of the change of coefficients in the space and in the coefficients
   have hnat := NatTrans.congr_app (relativeConeHomologyZeroTensorIso_hom_naturality
     ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
     ((ContinuousMap.ofClass (L : F →L[ℝ] F)).mapsTo_prodMap_univ_prod hN)
@@ -183,23 +185,18 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_naturality {M' : Type 
     (finrank ℝ F + p) V) K
   have hright := NatTrans.congr_app (relativeConeHomologyZeroTensorIso_hom_naturality_right
     (univ ×ˢ N') (prodSupportOf {(0 : F)} Z') (finrank ℝ F + p) u) K
-  have hE := e.hom.naturality (homologyMap ((relativeConeKPresheafOfMap
-    ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap g)
-    ((ContinuousMap.ofClass (L : F →L[ℝ] F)).mapsTo_prodMap_univ_prod hN)
-    (preimage_prodMap_prodSupportOf_subset
-      (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hg)
-    (finrank ℝ F + p) (ModuleCat.of k k)).app K) 0)
   have hT := relativeConeOrientationLineCrossTensorIso_hom_app_comp k F N p Z e hZ K
   have hT' := relativeConeOrientationLineCrossTensorIso_hom_app_comp k F N' p Z' e' hZ' K
   -- write the components of the functors as `homologyMap`, `▷` and `◁`, as in the goal
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
     Functor.flip_obj_map, Functor.flip_map_app, curriedTensor_map_app, curriedTensor_obj_map,
-    Functor.comp_obj, Functor.comp_map, homologyFunctor_map, homologyFunctor_obj,
-    Functor.flip_obj_obj, curriedTensor_obj_obj] at hnat hright hT hT' hE
-  refine (cancel_mono ((relativeConeOrientationLineCrossOf k F N' p Z').app K ▷ P')).1 ?_
-  rw [Category.assoc, tensorHom_comp_whiskerRight, hC, ← whiskerRight_comp_tensorHom,
-    reassoc_of% hT, ← whiskerRight_comp_tensorHom, ← reassoc_of% hE, ← he, Category.assoc,
-    Category.assoc, hT', ← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom, ← reassoc_of% hnat,
-    ← reassoc_of% hright, Iso.hom_inv_id_app_assoc]
+    Functor.comp_obj, homologyFunctor_map, homologyFunctor_obj,
+    Functor.flip_obj_obj, curriedTensor_obj_obj] at hnat hright hT hT'
+  refine (comp_tensorHom_eq_comp_of_tensorRight_naturality he hT hT' hC ?_).trans
+    (Category.assoc _ _ _)
+  -- the changes of coefficients commute with the map of `L × g` and with `u`
+  simp only [Functor.comp_obj, homologyFunctor_obj]
+  rw [← Iso.app_inv, ← Iso.app_inv, Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
+    Iso.app_hom, Iso.app_hom, Category.assoc, hright, reassoc_of% hnat]
 
 end SymplecticGeometry
