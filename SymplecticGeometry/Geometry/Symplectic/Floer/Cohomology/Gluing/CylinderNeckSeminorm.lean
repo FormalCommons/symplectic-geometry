@@ -92,6 +92,9 @@ of `x.domain`, with the weight `e^{κ}` of `x.sobolevDomain`
   `GluingParam.lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass`: at `g = 0`, the seminorms of
   the ends of the cylinder `i` of `x.domain`, read in a family of isomorphisms such as a frame of
   `x`, weighted by `κ`.
+* `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`: at `g = 0`, a relation on the ends of
+  the glued cylinder with the value of a one-form in the class of the cylinder `i`, weighted by
+  `κ`, is the relation with its read-back `glueCylinderForm`, weighted by the glued weight.
 
 ## References
 
@@ -427,6 +430,33 @@ theorem lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass
           (OnePoint.cylinderExpDeriv q (1, 0)))) :
     Lp.restrictSeminorm ℝ (cylinderEnds ρ₀) f = Lp.restrictSeminorm ℝ (cylinderEnds ρ₀) f' :=
   Lp.restrictSeminorm_eq_of_ae_eq ℝ hf hf'
+
+omit [Fact (1 ≤ r)] in
+/-- **On the necks and ends at the gluing parameter `0`, the read-back in the class of the
+cylinder is the read-back `glueCylinderForm`**: let `ζ` be a one-form of the glued domain of the
+parameter `0` with values in `E`, and let `f` agree almost everywhere on the necks and ends of
+the glued cylinder of `i` with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (ζ (∂_s))`, the value on `∂_s` of `ζ` in
+the class `GluingParam.coreClass` of the cylinder `i` at the point `e^{2π(s + i t)}`, read in the
+isomorphisms `Φ` and weighted by `κ`. Then `f` agrees almost everywhere there with the read-back
+`GluingParam.glueCylinderForm` of `ζ`, weighted by the glued weight of `κ` of any width `ε`: this
+is the relation of `GluingParam.lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm`. At
+the parameter `0` the glued weight is `κ` (`TrajectoryDomain.glueWeight_of_eq_zero`). -/
+theorem ae_eq_glueCylinderForm_zero_of_coreClass (ε : ℝ)
+    {ζ : ∀ (_ : ((0 : x.GluingParam).glueDomain hr).V) (z : OnePoint ℂ),
+      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] E} {f : Lp F r stripMeasure}
+    (hf : ∀ᵐ q ∂stripMeasure.restrict ((0 : x.GluingParam).glueCylinderEnds ρ₀ i),
+      f q = Real.exp (κ q.1) • (Φ q).symm
+        (ζ ((0 : x.GluingParam).coreClass hr (x.domain.cylinders i))
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
+          (OnePoint.cylinderExpDeriv q (1, 0)))) :
+    ∀ᵐ q ∂stripMeasure.restrict ((0 : x.GluingParam).glueCylinderEnds ρ₀ i),
+      f q = Real.exp ((0 : x.GluingParam).deformDomain.glueWeight
+          (0 : x.GluingParam).glueBreakParam (0 : x.GluingParam).nodeParam κ ε
+          ((0 : x.GluingParam).cylinderClass i) q.1) •
+        (Φ q).symm ((0 : x.GluingParam).glueCylinderForm hr i ζ q (1, 0)) := by
+  filter_upwards [hf] with q hq
+  rw [TrajectoryDomain.glueWeight_of_eq_zero glueBreakParam_zero nodeParam_zero,
+    glueCylinderForm_apply_eq_coreClass, hq]
 
 end GluingParam
 

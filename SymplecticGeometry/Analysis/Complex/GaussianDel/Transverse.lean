@@ -44,8 +44,8 @@ transverse at `z`, it would be nearly bad for the model there, so by
 many real rational maps of degree `O(d)` in one real variable fewer than `w` has. Real avoidance
 (`exists_forall_le_dist_eval_div_of_finite`) gives `w` with `‖w‖ ≤ δ` at distance at least
 `δ / (C d ^ a)` from all these images, and `Real.eventually_mul_pow_mul_add_div_two_pow_lt`, with
-`p = a + 1`, shows that the two bounds are incompatible for small `δ`. When `n = 0`, every vector
-is `0` and the claim is trivial.
+`p = a + 1`, and `Real.lt_div_mul_pow_of_mul_pow_mul_lt` show that the two bounds are
+incompatible for small `δ`. When `n = 0`, every vector is `0` and the claim is trivial.
 
 ## References
 
@@ -111,27 +111,6 @@ private theorem le_norm_fderiv_gaussianDel_sub {c e η : ℝ} {f : EuclideanSpac
       (add_le_add ((norm_sub_rev _ _).trans_le hU) hz)
   · exact (norm_sub_le_norm_sub_add_norm_sub _ (fderiv ℝ (gaussianDel c f) z v) _).trans
       (add_le_add ((norm_sub_rev _ _).trans_le hL) hlt.le)
-
-/-- The comparison of constants: if `δ / (C₂ d' ^ a)` is at most `C₁` times the defect
-`K (η + (d + 1) / 2 ^ d) + η`, where `d' = (D₀ + 1) (d + 1)`, then `δ` is at most a constant
-times `(d + 1) ^ a (η + (d + 1) / 2 ^ d)`. -/
-private theorem le_mul_pow_mul_add_div_two_pow {C₁ C₂ K η δ : ℝ} {D₀ d a : ℕ} (hC₂ : 0 < C₂)
-    (hK : 0 ≤ K) (hη : 0 ≤ η)
-    (h : δ / (C₂ * (((D₀ + 1) * (d + 1) : ℕ) : ℝ) ^ a) ≤
-      C₁ * (K * (η + ((d : ℝ) + 1) / 2 ^ d) + η)) :
-    δ ≤ C₂ * ((D₀ : ℝ) + 1) ^ a * |C₁| * (K + 1) * ((d : ℝ) + 1) ^ a *
-      (η + ((d : ℝ) + 1) / 2 ^ d) := by
-  set X := ((d : ℝ) + 1) / 2 ^ d
-  have hX : 0 ≤ X := by positivity
-  have hd' : (((D₀ + 1) * (d + 1) : ℕ) : ℝ) = ((D₀ : ℝ) + 1) * ((d : ℝ) + 1) := by push_cast; ring
-  rw [hd'] at h
-  have hpos : 0 < C₂ * (((D₀ : ℝ) + 1) * ((d : ℝ) + 1)) ^ a := by positivity
-  rw [div_le_iff₀' hpos] at h
-  calc δ ≤ C₂ * (((D₀ : ℝ) + 1) * ((d : ℝ) + 1)) ^ a * (|C₁| * ((K + 1) * (η + X))) := by
-        refine h.trans (mul_le_mul_of_nonneg_left ?_ hpos.le)
-        exact (mul_le_mul_of_nonneg_right (le_abs_self C₁) (by nlinarith)).trans
-          (mul_le_mul_of_nonneg_left (by nlinarith) (abs_nonneg C₁))
-    _ = _ := by rw [mul_pow]; ring
 
 variable (σ) in
 omit [DecidableEq σ] in
@@ -212,7 +191,7 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   set K : ℝ := 2 * ((n : ℝ) + 1) ^ 2 * (1 + |c|) * (8 * 2 ^ n + 1)
   obtain ⟨δ₀, hδ₀, hδ₀'⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.1
     (Real.eventually_mul_pow_mul_add_div_two_pow_lt
-      (C₂ * ((D₀ : ℝ) + 1) ^ a * |C₁| * (K + 1)) (Nat.lt_succ_self a))
+      (C₂ * ((D₀ : ℝ) + 1) ^ a * (|C₁| * (K + 1))) (Nat.lt_succ_self a))
   refine ⟨r₀, hr₀, a + 1, a.succ_pos, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hdf ↦ ?_⟩
   obtain ⟨hL1, hlt⟩ := hδ₀' ⟨hδ, hδδ₀⟩
   set L := Real.log (1 / δ)
@@ -267,8 +246,19 @@ theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
   obtain ⟨l, x, hbx, hdist⟩ := hNq A _ w z v' (hr₀c.trans' (by gcongr)) hv' hU' hL'
   have hfar := hw' (A, l) x (ne_of_gt (hb.trans_le hbx))
   simp only [w, LinearIsometryEquiv.apply_symm_apply] at hdist
-  have := le_mul_pow_mul_add_div_two_pow hC₂ (by positivity) hη0 (hfar.trans hdist)
-  linarith
+  have hX : (0 : ℝ) ≤ ((d : ℝ) + 1) / 2 ^ d := by positivity
+  have hE : C₁ * (K * (η + ((d : ℝ) + 1) / 2 ^ d) + η) ≤
+      |C₁| * (K + 1) * (η + ((d : ℝ) + 1) / 2 ^ d) := by
+    have hY : K * (η + ((d : ℝ) + 1) / 2 ^ d) + η ≤ (K + 1) * (η + ((d : ℝ) + 1) / 2 ^ d) := by
+      nlinarith [hX]
+    calc C₁ * (K * (η + ((d : ℝ) + 1) / 2 ^ d) + η)
+        ≤ |C₁| * (K * (η + ((d : ℝ) + 1) / 2 ^ d) + η) :=
+          mul_le_mul_of_nonneg_right (le_abs_self C₁) (by positivity)
+      _ ≤ |C₁| * (K + 1) * (η + ((d : ℝ) + 1) / 2 ^ d) :=
+          (mul_le_mul_of_nonneg_left hY (abs_nonneg C₁)).trans_eq (mul_assoc _ _ _).symm
+  have hd' : (d' : ℝ) = ((D₀ : ℝ) + 1) * ((d : ℝ) + 1) := by simp [d']
+  exact (Real.lt_div_mul_pow_of_mul_pow_mul_lt hC₂ (by positivity) hd'.le (by positivity) hE
+    (by rw [mul_pow]; convert hlt using 1; ring)).not_ge (hfar.trans hdist)
 
 end SymplecticGeometry
 
