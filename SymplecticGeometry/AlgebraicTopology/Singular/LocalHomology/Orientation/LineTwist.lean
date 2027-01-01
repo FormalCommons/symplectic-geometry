@@ -22,7 +22,9 @@ orientation line of a product of obstruction spaces.
 
 A linear equivalence `L : F ≃ₗ[ℝ] F'` changes the twist of a sheaf through the base change to `k`
 of Tau Ceti's `LinearEquiv.orientationModuleEquiv` for `L`, applied to the sheaf with
-`MonoidalClosed.pre` and `sheafCompose_map`. For the identity of `F` this change is the identity
+`MonoidalClosed.pre` and `sheafCompose_map`. For the identity of `F` that base change is the
+identity morphism (`LinearEquiv.ofHom_baseChange_orientationModuleEquiv_refl`, and its `symm`
+form), and so is the change of the twist of a sheaf
 (`LinearEquiv.sheafCompose_map_pre_ofHom_baseChange_orientationModuleEquiv_refl_app`, and its
 `symm` form), which removes it from the statements proved for a general `L`.
 
@@ -74,9 +76,25 @@ universe u
 namespace LinearEquiv
 
 open CategoryTheory TauCeti
+open scoped TensorProduct
 
 variable {C : Type*} [Category* C] (J : GrothendieckTopology C) (k : Type u) [CommRing k]
   (F : Type u) [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+
+/-- The base change to `k` of the identification of orientation lines `k ⊗ o(F) ≃ k ⊗ o(F)` along
+the identity of `F` is the identity morphism of `ModuleCat k`. -/
+theorem ofHom_baseChange_orientationModuleEquiv_refl :
+    ModuleCat.ofHom ((LinearEquiv.refl ℝ F).orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap =
+      𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) := by
+  simp
+
+/-- The inverse of the base change to `k` of the identification of orientation lines
+`k ⊗ o(F) ≃ k ⊗ o(F)` along the identity of `F` is the identity morphism of `ModuleCat k`. -/
+theorem ofHom_baseChange_orientationModuleEquiv_refl_symm :
+    ModuleCat.ofHom
+      ((LinearEquiv.refl ℝ F).orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap =
+      𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) := by
+  simp
 
 /-- The twist of a sheaf by the identification of orientation lines `k ⊗ o(F) ≃ k ⊗ o(F)` along
 the identity of `F` is the identity. -/
@@ -84,8 +102,7 @@ theorem sheafCompose_map_pre_ofHom_baseChange_orientationModuleEquiv_refl_app (X
     (sheafCompose_map J (MonoidalClosed.pre (ModuleCat.ofHom
       ((LinearEquiv.refl ℝ F).orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap))).app X =
       𝟙 _ := by
-  rw [orientationModuleEquiv_refl, baseChange_refl, refl_toLinearMap, ModuleCat.ofHom_id,
-    MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app]
+  simp
 
 /-- The twist of a sheaf by the inverse of the identification of orientation lines
 `k ⊗ o(F) ≃ k ⊗ o(F)` along the identity of `F` is the identity. -/
@@ -94,8 +111,7 @@ theorem sheafCompose_map_pre_ofHom_baseChange_orientationModuleEquiv_refl_symm_a
     (sheafCompose_map J (MonoidalClosed.pre (ModuleCat.ofHom
       ((LinearEquiv.refl ℝ F).orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap))).app X =
       𝟙 _ := by
-  rw [orientationModuleEquiv_refl, baseChange_refl, refl_symm, refl_toLinearMap,
-    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app]
+  simp
 
 end LinearEquiv
 
