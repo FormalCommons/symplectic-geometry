@@ -158,8 +158,8 @@ support `Z_K ⊆ D_(I,J,B)` of a compact set `K ⊆ X`, as a monotone function o
 @[expose]
 def deformationSliceSupportHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     Compacts (TopCat.of X) →o Set (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :=
-  ⟨fun K ↦ 𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K,
-    fun _ _ h ↦ preimage_mono (deformationSupport_mono h)⟩
+  (OrderHom.ofClass (CompleteLatticeHom.setPreimage (𝒜.deformationSlice hIJ hJB))).comp
+    (𝒜.deformationSupportHom I hJB)
 
 @[simp]
 theorem deformationSliceSupportHom_apply {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)

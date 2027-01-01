@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.LinearAlgebra.Contraction
-public import TauCeti.Algebra.Category.ModuleCat.FiniteProjective.Ihom
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
+public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.Ihom
 
 /-!
 # Twisting by the dual of a tensor product of finite projective modules
@@ -16,9 +15,10 @@ import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
 Let `R` be a commutative ring, `M` and `N` finite projective `R`-modules and `e : M ⊗ N ≅ L` an
 isomorphism in `ModuleCat R`. Precomposition with `e` and Mathlib's
 `TensorProduct.dualDistribEquiv` identify the dual `L^∨` with `M^∨ ⊗ N^∨`. Combined with the
-associator, the braiding and Tau Ceti's contraction `ModuleCat.dualTensorIhomNatIso`,
-`M^∨ ⊗ H ≅ Hom(M, H)`, this turns a twist by `L^∨` into the internal hom out of `M` followed by a
-twist by `N^∨`: `H ⊗ L^∨ ≅ Hom(M, H) ⊗ N^∨`, naturally in the module `H`.
+associator and the contraction `ModuleCat.tensorDualIhomNatIso`, `H ⊗ M^∨ ≅ Hom(M, H)`
+(the braiding followed by Tau Ceti's `ModuleCat.dualTensorIhomNatIso`), this turns a twist by
+`L^∨` into the internal hom out of `M` followed by a twist by `N^∨`: `H ⊗ L^∨ ≅ Hom(M, H) ⊗ N^∨`,
+naturally in the module `H`.
 
 ## Main definitions
 
@@ -100,20 +100,17 @@ theorem dualIsoOfTensorIso_inv_tmul_apply (e : M ⊗ N ≅ L) (a : Module.Dual R
 
 /-- For finite projective modules `M` and `N` and an isomorphism `e : M ⊗ N ≅ L`, the natural
 isomorphism `H ⊗ L^∨ ≅ Hom(M, H) ⊗ N^∨` of functors of the module `H`: the dual
-`L^∨ ≅ M^∨ ⊗ N^∨` of `e` (`dualIsoOfTensorIso`), followed by the associator, the braiding
-`H ⊗ M^∨ ≅ M^∨ ⊗ H` and the contraction `M^∨ ⊗ H ≅ Hom(M, H)` of Tau Ceti's
-`ModuleCat.dualTensorIhomNatIso`. -/
+`L^∨ ≅ M^∨ ⊗ N^∨` of `e` (`dualIsoOfTensorIso`), followed by the associator and the contraction
+`H ⊗ M^∨ ≅ Hom(M, H)` of `ModuleCat.tensorDualIhomNatIso`. -/
 def tensorDualNatIsoOfTensorIso (e : M ⊗ N ≅ L) :
     tensorRight (of R (Module.Dual R L)) ≅ ihom M ⋙ tensorRight (of R (Module.Dual R N)) :=
   (tensoringRight _).mapIso (dualIsoOfTensorIso e) ≪≫ tensorRightTensor _ _ ≪≫
-    Functor.isoWhiskerRight ((BraidedCategory.tensorLeftIsoTensorRight _).symm ≪≫
-      dualTensorIhomNatIso M) _
+    Functor.isoWhiskerRight (tensorDualIhomNatIso M) _
 
 theorem tensorDualNatIsoOfTensorIso_def (e : M ⊗ N ≅ L) :
     tensorDualNatIsoOfTensorIso e =
       (tensoringRight _).mapIso (dualIsoOfTensorIso e) ≪≫ tensorRightTensor _ _ ≪≫
-        Functor.isoWhiskerRight ((BraidedCategory.tensorLeftIsoTensorRight _).symm ≪≫
-          dualTensorIhomNatIso M) _ :=
+        Functor.isoWhiskerRight (tensorDualIhomNatIso M) _ :=
   (rfl)
 
 /-- On a tensor `v ⊗ φ` with `φ` the image of `a ⊗ b` under the inverse of
@@ -123,15 +120,13 @@ theorem tensorDualNatIsoOfTensorIso_hom_app_tmul_inv_tmul (e : M ⊗ N ≅ L) (H
     (v : H) (a : Module.Dual R M) (b : Module.Dual R N) :
     (tensorDualNatIsoOfTensorIso e).hom.app H (v ⊗ₜ (dualIsoOfTensorIso e).inv (a ⊗ₜ b)) =
       (dualTensorIhomIso M H).hom (a ⊗ₜ v) ⊗ₜ b := by
-  simp only [tensorDualNatIsoOfTensorIso_def, Functor.isoWhiskerRight_trans, Iso.trans_hom,
-    Functor.mapIso_hom, Functor.isoWhiskerRight_hom, Iso.symm_hom, NatTrans.comp_app,
-    Functor.flip_map_app, curriedTensor_obj_map, tensorRightTensor_hom_app,
-    Functor.whiskerRight_app, BraidedCategory.tensorLeftIsoTensorRight_inv_app,
-    Functor.flip_obj_map, curriedTensor_map_app, dualTensorIhomNatIso_hom_app,
-    ConcreteCategory.comp_apply]
+  simp only [tensorDualNatIsoOfTensorIso_def, Iso.trans_hom, Functor.mapIso_hom,
+    Functor.isoWhiskerRight_hom, NatTrans.comp_app, Functor.flip_map_app, curriedTensor_obj_map,
+    tensorRightTensor_hom_app, Functor.whiskerRight_app, tensorDualIhomNatIso_hom_app,
+    Functor.flip_obj_map, curriedTensor_map_app, ConcreteCategory.comp_apply]
   rw [MonoidalCategory.whiskerLeft_apply, hom_inv_apply, MonoidalCategory.associator_inv_apply,
-    MonoidalCategory.whiskerRight_apply, MonoidalCategory.braiding_inv_apply,
-    MonoidalCategory.whiskerRight_apply]
+    MonoidalCategory.whiskerRight_apply, ConcreteCategory.comp_apply,
+    MonoidalCategory.braiding_hom_apply]
 
 /-- **`tensorDualNatIsoOfTensorIso` on elements.** For `x ∈ M` and `y ∈ N`, read
 `Hom(M, H) ⊗ N^∨` through the evaluation `f ⊗ χ ↦ χ y • f x` (with `f x` the internal-hom

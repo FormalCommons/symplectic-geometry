@@ -49,6 +49,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   or the identity.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelRescale_of_parent_eq_some`: the rescaling at a
   child level is the rescaling at its parent of a point recentred and rescaled by the child.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_levelRescale_of_parent_eq_some`: read at a
+  child level, a point rescaled at its parent is recentred and rescaled by the child.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelCoord_levelRescale_of_isAncestor`: read at
   a level `i` with eventually nonzero scales, the rescalings of a fixed point at a level below a
   child `c` of `i`, or at `c`, tend to the point `T.w c` at which `c` is found.
@@ -375,6 +377,14 @@ theorem levelCoord_eq_add_smul_of_parent_eq_some {i c : T.ι} (h : T.parent c = 
   rw [T.ε_eq_of_parent_eq_some h] at hn
   obtain ⟨hi, hc⟩ := mul_ne_zero_iff.1 hn
   rw [levelCoord_of_parent_eq_some T h hi, smul_inv_smul₀ hc, add_sub_cancel]
+
+/-- **The reading at a child of a point rescaled at the parent.** If `c` is a child of `i`, and
+the composed scale of `i` at step `n` is not zero, the reading at `c` of the rescaling
+`T.levelRescale i n y` at `i` is `y`, recentred at `T.s' c n` and rescaled by `(T.ε' c n)⁻¹`. -/
+theorem levelCoord_levelRescale_of_parent_eq_some {i c : T.ι} (h : T.parent c = Option.some i)
+    {n : ℕ} (hn : T.ε i n * T.ε' i n ≠ 0) (y : ℝ × ℝ) :
+    T.levelCoord c n (T.levelRescale i n y) = (T.ε' c n)⁻¹ • (y - T.s' c n) := by
+  rw [levelCoord_of_parent_eq_some T h hn, levelCoord_levelRescale T hn]
 
 /-- If the scales `T.ε i n` of a level are eventually nonzero, so are those of each of its
 children. -/
