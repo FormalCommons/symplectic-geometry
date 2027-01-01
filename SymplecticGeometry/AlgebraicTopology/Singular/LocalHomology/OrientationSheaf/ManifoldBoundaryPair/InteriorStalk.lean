@@ -7,31 +7,38 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
-# Germs of the orientation sheaf of a manifold with boundary, read in local homology
+# Stalks and germs of the orientation sheaf of a manifold with boundary, read in local homology
 
 Let `(B, bB)` be a Hausdorff manifold with boundary of dimension `d` inside a space `X`, a
 `TauCeti.IsManifoldBoundaryPair`. At a point `x` of the manifold interior of `B` for the charts
 `hB.chartedSpace`, the stalk of `hB.orientationSheaf k` is the local homology
 `H_m(B, B ∖ {x}; k)`, `m = d.toNat`, through `TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`
-and `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`. This file names the map that sends
-a section over an open set `U ∋ x` to its germ at `x`, read in that local homology, so that
-statements about such germs need not write the composite out.
+and `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`. This file names that isomorphism of
+the stalk, and the map that sends a section over an open set `U ∋ x` to its germ at `x`, read in
+that local homology, so that statements about stalks and germs need not write the composite out.
 
 ## Main definitions
 
+* `TauCeti.IsManifoldBoundaryPair.orientationSheafStalkLocalHomologyIso k hB hm x`: the
+  isomorphism from the stalk of `hB.orientationSheaf k` at `x` to `H_m(B, B ∖ {x}; k)`, for
+  `hm : d.toNat = m`. Its maps are `orientationSheafStalkLocalHomologyIso_hom_def` and
+  `orientationSheafStalkLocalHomologyIso_inv_def`.
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafGermLocalHomology k hB hm U x hxU`: the map from
-  the sections of `hB.orientationSheaf k` over `U` to `H_m(B, B ∖ {x}; k)`, for `hm : d.toNat = m`,
-  that takes the germ at `x` and reads it through `orientationSheafStalkIsoOfMemInterior`. Its
-  unfolding is `orientationSheafGermLocalHomology_def`.
+  the sections of `hB.orientationSheaf k` over `U` to `H_m(B, B ∖ {x}; k)` that takes the germ at
+  `x` and reads it through `orientationSheafStalkLocalHomologyIso`. Its unfolding is
+  `orientationSheafGermLocalHomology_def`.
 
 ## Main results
 
 * `orientationSheafGermLocalHomology_eq`: the same map, written as the passage to the library's
   orientation sheaf on sections, followed by the germ there.
 * `orientationSheafGermLocalHomology_res`: the map commutes with restriction, as
-  `TopCat.Presheaf.germ_res` does for germs.
+  `TopCat.Presheaf.germ_res` does for germs; `orientationSheafGermLocalHomology_res'` and
+  `orientationSheafGermLocalHomology_res_apply` are its forms for `simp`, as
+  `TopCat.Presheaf.germ_res'` and `TopCat.Presheaf.germ_res_apply` are for germs.
 
 ## References
 
@@ -51,44 +58,94 @@ namespace TauCeti.IsManifoldBoundaryPair
 variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {B bB : Set X} [T2Space B]
   {d : ℤ}
 
+/-- **The stalk of the orientation sheaf of a manifold with boundary, read in local homology.**
+Let `(B, bB)` be a Hausdorff manifold with boundary of dimension `d`, `m = d.toNat`, and `x` a
+point in the manifold interior of `B` for the charts `hB.chartedSpace`. This is the isomorphism
+from the stalk of `hB.orientationSheaf k` at `x` to `H_m(B, B ∖ {x}; k)` that passes to the
+library's orientation sheaf by `orientationSheaf_def`, reads the stalk at `x` as local homology
+through `orientationSheafStalkIsoOfMemInterior`, whose degree is the dimension of the model, and
+identifies that degree with `m`. Its maps are `orientationSheafStalkLocalHomologyIso_hom_def` and
+`orientationSheafStalkLocalHomologyIso_inv_def`. -/
+noncomputable def orientationSheafStalkLocalHomologyIso (hB : IsManifoldBoundaryPair B bB d)
+    {m : ℕ} (hm : d.toNat = m)
+    (x : letI := hB.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B) :
+    (hB.orientationSheaf k).presheaf.stalk x.val ≅
+      localHomology (ModuleCat.of k k) ({x.val} : Set B) m :=
+  letI := hB.chartedSpace
+  { hom := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
+        (eqToHom (hB.orientationSheaf_def k)).hom ≫
+      (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
+        x).hom ≫
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
+        (Module.finrank_ulift_euclideanSpace_fin.trans hm))
+    inv := eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
+        (Module.finrank_ulift_euclideanSpace_fin.trans hm)).symm ≫
+      (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
+        x).inv ≫
+      eqToHom (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of B) ↦
+        F.presheaf.stalk x.val) (hB.orientationSheaf_def k).symm)
+    hom_inv_id := by
+      rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
+      simp
+    inv_hom_id := by
+      rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
+      simp }
+
+/-- The map of `orientationSheafStalkLocalHomologyIso` is the stalk map at `x` of
+`orientationSheaf_def`, followed by `orientationSheafStalkIsoOfMemInterior` and by the
+identification of the degree `finrank ℝ (ULift (EuclideanSpace ℝ (Fin d.toNat)))` with `m`. -/
+theorem orientationSheafStalkLocalHomologyIso_hom_def (hB : IsManifoldBoundaryPair B bB d)
+    {m : ℕ} (hm : d.toNat = m)
+    (x : letI := hB.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B) :
+    (hB.orientationSheafStalkLocalHomologyIso k hm x).hom =
+      letI := hB.chartedSpace
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
+          (eqToHom (hB.orientationSheaf_def k)).hom ≫
+        (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
+          x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
+          (Module.finrank_ulift_euclideanSpace_fin.trans hm)) :=
+  (rfl)
+
+/-- The inverse of `orientationSheafStalkLocalHomologyIso` identifies the degree `m` with
+`finrank ℝ (ULift (EuclideanSpace ℝ (Fin d.toNat)))`, applies the inverse of
+`orientationSheafStalkIsoOfMemInterior`, and passes back along `orientationSheaf_def` on stalks. -/
+theorem orientationSheafStalkLocalHomologyIso_inv_def (hB : IsManifoldBoundaryPair B bB d)
+    {m : ℕ} (hm : d.toNat = m)
+    (x : letI := hB.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B) :
+    (hB.orientationSheafStalkLocalHomologyIso k hm x).inv =
+      letI := hB.chartedSpace
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
+          (Module.finrank_ulift_euclideanSpace_fin.trans hm)).symm ≫
+        (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
+          x).inv ≫
+        eqToHom (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of B) ↦
+          F.presheaf.stalk x.val) (hB.orientationSheaf_def k).symm) :=
+  (rfl)
+
 /-- **The germ of a section of the orientation sheaf, read in local homology.** Let `(B, bB)` be
 a Hausdorff manifold with boundary of dimension `d`, `m = d.toNat`, `U` an open set of `B`, and `x`
 a point of `U` in the manifold interior of `B` for the charts `hB.chartedSpace`. This is the map
 from the sections of `hB.orientationSheaf k` over `U` to `H_m(B, B ∖ {x}; k)` that takes the germ
-at `x`, passes to the library's orientation sheaf by `orientationSheaf_def`, and reads the stalk
-at `x` as local homology through `orientationSheafStalkIsoOfMemInterior`, whose degree is the
-dimension `m` of the model. -/
+at `x` and reads it in local homology through `orientationSheafStalkLocalHomologyIso`. -/
 noncomputable def orientationSheafGermLocalHomology (hB : IsManifoldBoundaryPair B bB d) {m : ℕ}
     (hm : d.toNat = m) (U : Opens B)
     (x : letI := hB.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B)
     (hxU : x.val ∈ U) :
     (hB.orientationSheaf k).presheaf.obj (op U) ⟶
       localHomology (ModuleCat.of k k) ({x.val} : Set B) m :=
-  letI := hB.chartedSpace
   (hB.orientationSheaf k).presheaf.germ U x.val hxU ≫
-    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
-      (eqToHom (hB.orientationSheaf_def k)).hom ≫
-    (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
-      x).hom ≫
-    eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
-      (Module.finrank_ulift_euclideanSpace_fin.trans hm))
+    (hB.orientationSheafStalkLocalHomologyIso k hm x).hom
 
-/-- `orientationSheafGermLocalHomology` is the germ at `x`, followed by the stalk map of
-`orientationSheaf_def`, by `orientationSheafStalkIsoOfMemInterior`, and by the identification of
-the degree `finrank ℝ (ULift (EuclideanSpace ℝ (Fin d.toNat)))` with `m`. -/
+/-- `orientationSheafGermLocalHomology` is the germ at `x`, followed by
+`orientationSheafStalkLocalHomologyIso`. -/
 theorem orientationSheafGermLocalHomology_def (hB : IsManifoldBoundaryPair B bB d) {m : ℕ}
     (hm : d.toNat = m) (U : Opens B)
     (x : letI := hB.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B)
     (hxU : x.val ∈ U) :
     hB.orientationSheafGermLocalHomology k hm U x hxU =
-      letI := hB.chartedSpace
       (hB.orientationSheaf k).presheaf.germ U x.val hxU ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
-          (eqToHom (hB.orientationSheaf_def k)).hom ≫
-        (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
-          x).hom ≫
-        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
-          (Module.finrank_ulift_euclideanSpace_fin.trans hm)) :=
+        (hB.orientationSheafStalkLocalHomologyIso k hm x).hom :=
   (rfl)
 
 /-- `orientationSheafGermLocalHomology` passes a section to the library's orientation sheaf
@@ -108,7 +165,8 @@ theorem orientationSheafGermLocalHomology_eq (hB : IsManifoldBoundaryPair B bB d
           x).hom ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set B))
           (Module.finrank_ulift_euclideanSpace_fin.trans hm)) := by
-  rw [orientationSheafGermLocalHomology_def, TopCat.Presheaf.stalkFunctor_map_germ_assoc]
+  rw [orientationSheafGermLocalHomology_def, orientationSheafStalkLocalHomologyIso_hom_def,
+    TopCat.Presheaf.stalkFunctor_map_germ_assoc]
 
 /-- `orientationSheafGermLocalHomology` commutes with restriction: for `U ⊆ V` and `x ∈ U`,
 restricting a section from `V` to `U` and reading its germ at `x` in local homology is reading
@@ -123,6 +181,31 @@ theorem orientationSheafGermLocalHomology_res (hB : IsManifoldBoundaryPair B bB 
       hB.orientationSheafGermLocalHomology k hm V x (i.le hxU) := by
   rw [orientationSheafGermLocalHomology_def, orientationSheafGermLocalHomology_def,
     TopCat.Presheaf.germ_res_assoc]
+
+/-- A form of `orientationSheafGermLocalHomology_res` for a morphism `i : op V ⟶ op U`, whose left
+side `simp` can match more often, as `TopCat.Presheaf.germ_res'` is for `germ_res`. -/
+@[reassoc (attr := simp)]
+theorem orientationSheafGermLocalHomology_res' (hB : IsManifoldBoundaryPair B bB d) {m : ℕ}
+    (hm : d.toNat = m) {U V : Opens B} (i : op V ⟶ op U)
+    (x : letI := hB.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B)
+    (hxU : x.val ∈ U) :
+    (hB.orientationSheaf k).presheaf.map i ≫
+        hB.orientationSheafGermLocalHomology k hm U x hxU =
+      hB.orientationSheafGermLocalHomology k hm V x (i.unop.le hxU) :=
+  orientationSheafGermLocalHomology_res k hB hm i.unop x hxU
+
+/-- `orientationSheafGermLocalHomology_res` applied to a section `s` over `V`: the germ at `x` of
+its restriction to `U`, read in local homology, is that of `s`. This is
+`TopCat.Presheaf.germ_res_apply` for this map. -/
+@[simp]
+theorem orientationSheafGermLocalHomology_res_apply (hB : IsManifoldBoundaryPair B bB d)
+    {m : ℕ} (hm : d.toNat = m) {U V : Opens B} (i : U ⟶ V)
+    (x : letI := hB.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B)
+    (hxU : x.val ∈ U) (s : (hB.orientationSheaf k).presheaf.obj (op V)) :
+    hB.orientationSheafGermLocalHomology k hm U x hxU
+        ((hB.orientationSheaf k).presheaf.map i.op s) =
+      hB.orientationSheafGermLocalHomology k hm V x (i.le hxU) s := by
+  rw [← ConcreteCategory.comp_apply, orientationSheafGermLocalHomology_res]
 
 end TauCeti.IsManifoldBoundaryPair
 
