@@ -175,13 +175,10 @@ theorem morseCoboundaryEntry_eq_neg_one_pow_mul_signedMorseBoundaryCoeff :
           hX.signedMorseBoundaryCoeff 𝔬 p q := by
   intro hX 𝔬 p q
   by_cases hpq : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1
-  · have hS : hX.morseTrajectorySlice p q = negGradientTrajectorySlice g hf p q := by
-      ext z
-      rw [IsAdaptedPseudoGradient.mem_morseTrajectorySlice, mem_negGradientTrajectorySlice,
-        hX.flow_eq_negGradientFlow hf]
-    rw [morseCoboundaryEntry_of_eq hpq,
+  · rw [morseCoboundaryEntry_of_eq hpq,
       IsAdaptedPseudoGradient.signedMorseBoundaryCoeff_of_morseIndex_eq_add_one hpq,
-      IsAdaptedPseudoGradient.signedTrajectoryCount_def, hS, ← finsum_set_coe_eq_finsum_mem]
+      IsAdaptedPseudoGradient.signedTrajectoryCount_def,
+      hX.morseTrajectorySlice_eq_negGradientTrajectorySlice hf, ← finsum_set_coe_eq_finsum_mem]
     -- Each of Mescher's signs is `(-1) ^ (ind q * (n - ind q) + 1)` times Tau Ceti's sign.
     have hz (z : negGradientTrajectorySlice g hf p q) :
         mescherSign g hf (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
@@ -201,9 +198,7 @@ theorem morseCoboundaryEntry_eq_neg_one_pow_mul_signedMorseBoundaryCoeff :
           (negGradientTrajectorySlice_subset g hf _ _ z.property), pow_succ]
       ring
     rw [finsum_congr hz]
-    rcases neg_one_pow_eq_or ℤ (manifoldMorseIndex 𝓘(ℝ, E) f q *
-        (Module.finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f q) + 1) with h | h <;>
-      simp only [h, one_mul, neg_one_mul, finsum_neg_distrib]
+    exact (mul_finsum _ _).symm
   · rw [morseCoboundaryEntry_of_ne hpq,
       IsAdaptedPseudoGradient.signedMorseBoundaryCoeff_eq_zero_of_morseIndex_ne_add_one hpq,
       mul_zero]
