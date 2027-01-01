@@ -104,7 +104,7 @@ theorem pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientation
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
-    (sheafCompose _ (𝕆[k, E] I J)).map
+    (sheafCompose _ (𝕆[k, E](I, J))).map
         ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
             (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic J s ↓∩
               𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)))).inv.app _ ≫
@@ -114,7 +114,7 @@ theorem pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientation
             (o.boundaryNormalIso J s).hom) ≫
       (σ.boundaryStratification.regStratumSliceNormalOrientationIso k h s).hom =
     (-1 : ℤ) ^ Module.finrank ℝ ((α : J) → E α) •
-      ((sheafCompose _ (𝕆[k, E] I J)).map
+      ((sheafCompose _ (𝕆[k, E](I, J))).map
           ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
               ((Sheaf.pullback (ModuleCat.{u} k)
                   (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic J s ↓∩
@@ -129,11 +129,11 @@ theorem pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientation
             (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
               (isoOfHomeo (X := of _) (Y := of _)
                 (σ.boundaryRegStratumSliceHomeomorph h s)).hom).inv.app _) ≫
-        (Sheaf.pullbackSheafComposeIso (𝕆[k, E] I J) (isoOfHomeo (X := of _) (Y := of _)
+        (Sheaf.pullbackSheafComposeIso (𝕆[k, E](I, J)) (isoOfHomeo (X := of _) (Y := of _)
           (σ.boundaryRegStratumSliceHomeomorph h s)).hom).inv.app _ ≫
         (Sheaf.pullback (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
             (σ.boundaryRegStratumSliceHomeomorph h s)).hom).map
-          ((sheafCompose _ (𝕆[k, E] I J)).map
+          ((sheafCompose _ (𝕆[k, E](I, J))).map
               ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
                   (ofHom (ContinuousMap.subtypeVal
                     (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).inv.app _ ≫
