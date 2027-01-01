@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ChartLp
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
+import TauCeti.Algebra.Order.Floor.Ring
 import TauCeti.Analysis.Normed.Operator.Prod
 import TauCeti.Analysis.Sobolev.Cylinder.WeakDeriv
 import TauCeti.Analysis.Sobolev.Local.FirstOrder.Submersion
@@ -25,10 +26,11 @@ and whose partial derivatives are the components of the jet of `x` on the strip
 `φ : ℂ → ℝ × ℝ`, such as the cylinder coordinates `(s, t)` of a point of the cylinder as a
 function of a complex coordinate near that point: `u w = continuousValue r x (φ w)`. This file
 shows that on a compact set `K ⊆ ℂ`, on a neighbourhood of which `φ` is `C¹`, and on which `φ` is
-injective with invertible derivative, `u` is a `W^{1,r}` function controlled by `x`: on every open
-`Ω ⊆ K` it has the weak derivative `w ↦ D (φ w) ∘ Dφ w`, which lies in `Lʳ`, and whose `Lʳ` norm
-on `K` is at most a constant, independent of `x`, times `‖x‖`. On a closed disc, with its interior
-as `Ω`, `u` is moreover continuous, and bounded pointwise by a constant times `‖x‖`.
+injective with invertible derivative, `u` is a `W^{1,r}` function controlled by `x`: on the
+interior of `K` it has the weak derivative `w ↦ D (φ w) ∘ Dφ w`, which lies in `Lʳ(K)`, and whose
+`Lʳ` norm on `K` is at most a constant, independent of `x`, times `‖x‖`. The same field is a weak
+derivative on every smaller open set (`TauCeti.HasWeakFDerivOn.mono`). On a closed disc `u` is
+moreover continuous, and bounded pointwise by a constant times `‖x‖`.
 
 The weak derivative is given by the chain rule along a `C¹` map with surjective derivative
 (`TauCeti.HasWeakFDerivOn.comp_contDiffOn_of_surjective_fderiv`). By periodicity `D (φ w)` is
@@ -43,9 +45,9 @@ factor `Dφ w` is bounded on the compact set `K`.
   plane whose values on `(1, 0)` and `(0, 1)` are the derivative components of the jet of `x` on
   the strip has `Lʳ` norm on the strip at most `2 ‖x‖`.
 * `SymplecticGeometry.exists_hasWeakFDerivOn_continuousValue_comp_eLpNorm_le`: on a compact set
-  `K`, the reading of the continuous representative through `φ` has a weak derivative on every
-  open `Ω ⊆ K`, in `Lʳ` on `Ω`, whose `Lʳ` norm on `K` is at most `C ‖x‖`, with `C` independent of
-  `x`.
+  `K`, the reading of the continuous representative through `φ` has a weak derivative on the
+  interior of `K`, in `Lʳ` on `K`, whose `Lʳ` norm on `K` is at most `C ‖x‖`, with `C` independent
+  of `x`.
 * `SymplecticGeometry.exists_continuousValue_comp_closedBall`: on a closed disc, the reading is
   continuous, bounded pointwise by `C ‖x‖`, and has a weak derivative on the open disc, in `Lʳ`,
   whose `Lʳ` norm on the closed disc is at most `C ‖x‖`, with `C` independent of `x`.
@@ -100,16 +102,16 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V
 /-- **`W^{1,r}` of the cylinder read through a chart on a compact set.** Let `2 < r < ∞`, let
 `K ⊆ ℂ` be compact, and let `φ : ℂ → ℝ × ℝ` be `C¹` on an open set `U ⊇ K`, injective on `K`, with
 invertible derivative at each point of `K`. Then there is a finite constant `C` such that for every
-`x ∈ W^{1,r}(ℝ × S¹, V)` and every open `Ω ⊆ K`, the reading `w ↦ continuousValue r x (φ w)` of
-its continuous representative has on `Ω` a weak derivative `D` in `Lʳ(Ω)` with
-`‖D‖_{Lʳ(K)} ≤ C ‖x‖`. -/
+`x ∈ W^{1,r}(ℝ × S¹, V)`, the reading `w ↦ continuousValue r x (φ w)` of its continuous
+representative has on the interior of `K` a weak derivative `D` in `Lʳ(K)` with
+`‖D‖_{Lʳ(K)} ≤ C ‖x‖`. By `TauCeti.HasWeakFDerivOn.mono`, `D` is also a weak derivative on every
+open `Ω ⊆ K`. -/
 theorem exists_hasWeakFDerivOn_continuousValue_comp_eLpNorm_le (hr : 2 < r) (hrt : r ≠ ∞)
     (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) (hφ : ContDiffOn ℝ 1 φ U)
     (hinj : InjOn φ K) (hinv : ∀ w ∈ K, (fderiv ℝ φ w).IsInvertible) :
-    ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ (x : W1p V r) (Ω : Opens ℂ), (Ω : Set ℂ) ⊆ K →
-      ∃ D : ℂ → ℂ →L[ℝ] V,
-        HasWeakFDerivOn volume Ω (fun w ↦ continuousValue r x (φ w)) D ∧
-        MemLp D r (volume.restrict Ω) ∧ eLpNorm D r (volume.restrict K) ≤ C * ‖x‖ₑ := by
+    ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ x : W1p V r, ∃ D : ℂ → ℂ →L[ℝ] V,
+      HasWeakFDerivOn volume ⟨interior K, isOpen_interior⟩ (fun w ↦ continuousValue r x (φ w)) D ∧
+      MemLp D r (volume.restrict K) ∧ eLpNorm D r (volume.restrict K) ≤ C * ‖x‖ₑ := by
   have hφd : ∀ w ∈ U, HasFDerivAt φ (fderiv ℝ φ w) w := fun w hw ↦
     ((hφ.differentiableOn one_ne_zero w hw).differentiableAt (hU.mem_nhds hw)).hasFDerivAt
   have hφ' : ∀ w ∈ K, HasFDerivWithinAt φ (fderiv ℝ φ w) K w := fun w hw ↦
@@ -119,23 +121,24 @@ theorem exists_hasWeakFDerivOn_continuousValue_comp_eLpNorm_le (hr : 2 < r) (hrt
   obtain ⟨C₁, hC₁, hle⟩ :=
     exists_eLpNorm_comp_fract_le (F := ℝ × ℝ →L[ℝ] V) hK hφ' hcont hinj hinv r
   obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hcont
-  refine ⟨ENNReal.ofReal M * C₁ * 2, by finiteness, fun x Ω hΩK ↦ ?_⟩
+  refine ⟨ENNReal.ofReal M * C₁ * 2, by finiteness, fun x ↦ ?_⟩
   obtain ⟨D₀, hD₀, hD₀loc, hD₀per, hD₀x⟩ := exists_hasWeakFDerivOn_continuousValue hr hrt x
   -- `D₀` has period one in `t`, so it only sees the fractional part of `t`.
-  have hper : ∀ s t, D₀ (s, Int.fract t) = D₀ (s, t) := fun s t ↦ by
-    have hP : Function.Periodic (fun t ↦ D₀ (s, t)) 1 := hD₀per s
-    rw [← Int.self_sub_floor]
-    simpa using hP.sub_int_mul_eq (x := t) ⌊t⌋
+  have hper : ∀ s t, D₀ (s, Int.fract t) = D₀ (s, t) := fun s t ↦
+    Function.Periodic.apply_fract (f := fun t ↦ D₀ (s, t)) (hD₀per s) t
   set D : ℂ → ℂ →L[ℝ] V := fun w ↦ (D₀ ((φ w).1, Int.fract (φ w).2)).comp (fderiv ℝ φ w)
-  have hwd : HasWeakFDerivOn volume Ω (fun w ↦ continuousValue r x (φ w)) D := by
+  have hwd : HasWeakFDerivOn volume ⟨interior K, isOpen_interior⟩
+      (fun w ↦ continuousValue r x (φ w)) D := by
     have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := by
       rw [Measure.volume_eq_prod]
       infer_instance
-    have hsurj : ∀ w ∈ (Ω : Set ℂ), Function.Surjective (fderiv ℝ φ w) := fun w hw ↦ by
-      obtain ⟨L, hL⟩ := hinv w (hΩK hw)
+    have hsurj : ∀ w ∈ ((⟨interior K, isOpen_interior⟩ : Opens ℂ) : Set ℂ),
+        Function.Surjective (fderiv ℝ φ w) := fun w hw ↦ by
+      obtain ⟨L, hL⟩ := hinv w (interior_subset hw)
       rw [← hL]
       exact L.surjective
-    convert hD₀.comp_contDiffOn_of_surjective_fderiv (μ₀ := volume) (hφ.mono (hΩK.trans hKU)) hsurj
+    convert hD₀.comp_contDiffOn_of_surjective_fderiv (μ₀ := volume)
+      (hφ.mono (interior_subset.trans hKU)) hsurj
       (mapsTo_univ _ _) using 2 with w
     simp [D, hper]
   -- The `Lʳ` bound.
@@ -165,9 +168,9 @@ theorem exists_hasWeakFDerivOn_continuousValue_comp_eLpNorm_le (hr : 2 < r) (hrt
             gcongr
             exact eLpNorm_le_two_mul_enorm_of_ae_apply_eq x hD₀strip hD₀x)
       _ = _ := by ring
-  have hΩK' : volume.restrict (Ω : Set ℂ) ≤ volume.restrict K := Measure.restrict_mono hΩK le_rfl
-  refine ⟨D, hwd, (memLp_iff_eLpNorm_of_pos (zero_lt_two.trans hr)).2 ?_, hbound⟩
-  exact (eLpNorm_mono_measure _ hΩK').trans_lt (hbound.trans_lt (by finiteness))
+  have hmem : MemLp D r (volume.restrict K) :=
+    (memLp_iff_eLpNorm_of_pos (zero_lt_two.trans hr)).2 (hbound.trans_lt (by finiteness))
+  exact ⟨D, hwd, hmem, hbound⟩
 
 /-- **`W^{1,r}` of the cylinder read through a chart on a closed disc.** Let `2 < r < ∞`, and let
 `φ : ℂ → ℝ × ℝ` be `C¹` on an open set `U` containing the closed disc `closedBall c ρ`, injective on
@@ -194,8 +197,10 @@ theorem exists_continuousValue_comp_closedBall (hr : 2 < r) (hrt : r ≠ ∞) {c
           rw [← ofReal_norm, ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_mul (norm_nonneg _)]
           exact ENNReal.ofReal_le_ofReal (norm_continuousValue_apply_le x (φ w))
       _ ≤ _ := mul_le_mul_left (le_max_right _ _) _
-  · obtain ⟨D, hD, hDp, hDle⟩ := h x ⟨ball c ρ, isOpen_ball⟩ ball_subset_closedBall
-    exact ⟨D, hD, hDp, hDle.trans (mul_le_mul_left (le_max_left _ _) _)⟩
+  · obtain ⟨D, hD, hDp, hDle⟩ := h x
+    exact ⟨D, hD.mono ball_subset_interior_closedBall,
+      hDp.mono_measure (Measure.restrict_mono ball_subset_closedBall le_rfl),
+      hDle.trans (mul_le_mul_left (le_max_left _ _) _)⟩
 
 end SymplecticGeometry
 
