@@ -133,7 +133,7 @@ noncomputable def regZeroSetOverlapSliceRelBoundaryKSheafIso {I J : Finset A} (h
     (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.obj
         ((Sheaf.extendByZeroRestrictFunctor (𝒜.regZeroSetOverlapSliceOrientationSheaf k h)).obj
           (𝒜.regZeroSetOverlapInteriorOpens I J)) ≅
-      (KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+      (KSheaf.compose 𝕆ₑ[k, E] I).obj
         ((KSheaf.pullback (𝒜.regZeroSetOverlapSliceMap h)
             (𝒜.injective_regZeroSetOverlapSliceMap h)).obj
           (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)) :=
@@ -213,7 +213,7 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
     letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
     haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
       (𝒜.regLocusSlice h)
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+    (𝕆ₑ[k, E] I).map
         ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetOverlapSliceMap h)
           (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf)).app (op V)) ≫
       (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom.hom.app
@@ -221,7 +221,7 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
       Presheaf.kGerm _ L' _ hL ≫
       (𝒜.regZeroSetOverlapSliceRelBoundaryKSheafIso k h hf).hom.hom.app (op L') ≫
       eqToHom (KSheaf.compose_obj_obj_obj _ _ (op L')) =
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+    (𝕆ₑ[k, E] I).map
       (eqToHom (congrArg (fun P ↦ P.obj (op V))
           (orientationRelBoundarySheaf_presheaf k (𝒜.regLocusSlice h) hf)) ≫
         (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf).obj.kRestrict V
@@ -313,14 +313,14 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceRelBoundaryKSheafIso_h
       (𝒜.regZeroSetOverlapSliceRelBoundaryKSheafIso k h hf).hom.hom.app
         (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
       eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+      (𝕆ₑ[k, E] I).map
         (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _)) =
     (𝒜.regZeroSetOverlapSliceRelBoundaryKSheafIso k h hf).hom.hom.app
         (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
       eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+      (𝕆ₑ[k, E] I).map
         (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _)) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+      (𝕆ₑ[k, E] I).map
         (TauCeti.localHomologyMap (ModuleCat.of k k)
           (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
             (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).toContinuousMap
@@ -398,7 +398,7 @@ noncomputable def regZeroSetOverlapSliceKSheafIso {I J : Finset A} (h : I ⊆ J)
       (𝒜.regLocusSlice h)
     (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.obj
         (𝒜.regZeroSetOverlapSliceOrientationSheaf k h) ≅
-      (KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+      (KSheaf.compose 𝕆ₑ[k, E] I).obj
         ((KSheaf.pullback (𝒜.regZeroSetOverlapSliceMap h)
             (𝒜.injective_regZeroSetOverlapSliceMap h)).obj
           (TauCeti.orientationKSheaf (ModuleCat.of k k) (𝒜.regLocusSlice h)
@@ -411,7 +411,7 @@ noncomputable def regZeroSetOverlapSliceKSheafIso {I J : Finset A} (h : I ⊆ J)
   haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
   (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.mapIso
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+      ((sheafCompose _ 𝕆ₑ[k, E] I).mapIso
           ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
               (orientationSheafIsoOfBoundarylessManifold k (𝒜.regLocusSlice h)
                 (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))) ≪≫
@@ -429,8 +429,7 @@ theorem regZeroSetOverlapSliceKSheafIso_def {I J : Finset A} (h : I ⊆ J)
       haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
         (𝒜.regLocusSlice h)
       (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.mapIso
-          ((sheafCompose _
-                (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+          ((sheafCompose _ 𝕆ₑ[k, E] I).mapIso
               ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
                   (orientationSheafIsoOfBoundarylessManifold k (𝒜.regLocusSlice h)
                     (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))) ≪≫
@@ -460,7 +459,7 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
       (𝒜.regLocusSlice h)
     haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
       (𝒜.regLocusSlice h)
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+    (𝕆ₑ[k, E] I).map
         ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetOverlapSliceMap h)
           (orientationSheaf k (𝒜.regLocusSlice h)
             (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))).app (op V)) ≫
@@ -468,7 +467,7 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
         ((Opens.map (𝒜.regZeroSetOverlapSliceMap h)).obj V) hL ≫
       (𝒜.regZeroSetOverlapSliceKSheafIso k h h0).hom.hom.app (op L') ≫
       eqToHom (KSheaf.compose_obj_obj_obj _ _ (op L')) =
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+    (𝕆ₑ[k, E] I).map
       ((orientationSheafIsoOfBoundarylessManifold k (𝒜.regLocusSlice h)
           (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))).hom.hom.app (op V) ≫
         eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ _ _ V) ≫
@@ -535,7 +534,7 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app
       (𝒜.regZeroSetOverlapSliceKSheafIso k h h0).hom.hom.app
         (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
       eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+      (𝕆ₑ[k, E] I).map
         (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _) ≫
           eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
               (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
@@ -545,14 +544,14 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app
     (𝒜.regZeroSetOverlapSliceKSheafIso k h h0).hom.hom.app
         (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
       eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+      (𝕆ₑ[k, E] I).map
         (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _) ≫
           eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
               (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
                 (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
             (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (𝒜.regLocusSlice h)
               (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))))) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+      (𝕆ₑ[k, E] I).map
         (TauCeti.localHomologyMap (ModuleCat.of k k)
           (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
             (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).toContinuousMap
@@ -583,7 +582,7 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app
       (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset h g K))
   -- `a` above is the map of local homology, read in the orientation K-sheaf; compose with the
   -- identification `TauCeti.orientationKSheaf_obj` at `C` to read it in local homology
-  have h3 := h2 =≫ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+  have h3 := h2 =≫ (𝕆ₑ[k, E] I).map
     (eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
       (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
         (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
@@ -591,7 +590,7 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app
       (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))))))
   rw [regZeroSetOverlapSliceKSheafIso_def,
     regZeroSetOverlapSliceOrientationEquivariantStructure_def,
-    Functor.map_comp (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))]
+    Functor.map_comp 𝕆ₑ[k, E] I]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
   -- the two sides of `h3` and of the goal differ only in how their composites are bracketed, and,
   -- on the right, in the identification at `C`, which `key` moves past `MonoidalClosed.pre`
@@ -600,14 +599,14 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app
     refine Eq.trans (whisker_eq _ ?_) (Category.assoc _ _ _).symm
     exact (Category.assoc _ _ _).symm
   · have key : ∀ {P Q : ModuleCat.{w} k} (e : P = Q) (l : Q ⟶ Q),
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+        (𝕆ₑ[k, E] I).map
             (eqToHom e ≫ l ≫ eqToHom e.symm) ≫
           (MonoidalClosed.pre (ModuleCat.ofHom
             ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
               (Finset.restrict₂MonoidHom Γ h)) g⁻¹))).app P ≫
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map (eqToHom e) =
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map (eqToHom e) ≫
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map l ≫
+          (𝕆ₑ[k, E] I).map (eqToHom e) =
+        (𝕆ₑ[k, E] I).map (eqToHom e) ≫
+          (𝕆ₑ[k, E] I).map l ≫
           (MonoidalClosed.pre (ModuleCat.ofHom
             ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
               (Finset.restrict₂MonoidHom Γ h)) g⁻¹))).app Q := by

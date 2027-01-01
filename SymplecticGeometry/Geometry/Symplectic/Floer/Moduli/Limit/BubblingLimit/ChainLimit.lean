@@ -24,8 +24,10 @@ cylinders to the levels of `B` off finitely many bubbling points (`IsCylinderLev
 limits of the sphere components with their trees of spheres
 (`Trajectory.SphereComponentLimits`, as `Trajectory.SphereComponentTrees` holds them), the trees
 of spheres of the shifted cylinders at the bubbling points (`BubbleTreeSpheres`), with the
-places in them of the root components attached there (`ChainLimit.isLevelOrNeckLimit_T`),
-which sphere of these each non-constant sphere of the trees of `B` is (`HasSameSpheres`), where
+places in them of the root components attached there (`ChainLimit.isLevelOrNeckLimit_T`) and
+the convergence of the shifted cylinders in their necks (`ChainLimit.tendsto_sphere_root_T`,
+`ChainLimit.tendsto_sphere_of_parent_eq_some_T`), which sphere of these each non-constant
+sphere of the trees of `B` is (`HasSameSpheres`), where
 each level of the trees of `B`, ghost levels included, comes from
 (`ChainLimit.isLevelSourceOfMem_of_mem_Z`, `ChainLimit.isLevelSourceOfNotMem_of_mem_P`), and the
 convergence of the energies.
@@ -108,7 +110,11 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   (`SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`), in which each root component `a` on the
   level `i` whose point of attachment tends to `z` has its place: its shifted points of
   attachment, lifted to the plane, with the value of `L a` at `∞`, are placed at a level or in a
-  neck of `T i z` (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`);
+  neck of `T i z` (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`); and in the necks of
+  `T i z` the shifted cylinders converge after `e`: at points that tend to `z` and whose readings
+  at the root tend to infinity, to the root sphere at `∞`, and at points whose readings at a level
+  tend to the point where a child level is found and whose readings at the child tend to
+  infinity, to the sphere of the level at that point;
 * at a point of attachment of `B` over `z ∈ Z i`, the non-constant spheres of the tree of `B`
   are, with the same maps, those of `T i z` and those of the spheres `u d` of the descendants
   `d` of the roots attached at `z` on that level (`HasSameSpheres`); at a point over `z ∈ P i`,
@@ -204,6 +210,28 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
       (fun ν ↦ c (lev i).1 (lev i).2 ν) z.val Y) :
     (T i z).IsLevelOrNeckLimit (T i z).toBubbleLevelTree (T i z).sphere id id Y
       ((spheres.L a).w₀ ∞)
+  /-- The shifted cylinders converge in the neck between the level `i` of `B` and the root of the
+  tree `T i z` at a bubbling point `z`: for points `p ν → z` of the plane whose readings at the
+  root of `T i z` tend to infinity in norm, the shifted cylinders of the level `lev i` at `p ν`,
+  after `e`, tend to `e` of the root sphere of `T i z` at `∞`. -/
+  tendsto_sphere_root_T (i : Fin (B.k + 1)) (z : Z i) ⦃p : ℕ → ℝ × ℝ⦄
+    (hp : Tendsto p atTop (𝓝 z.val))
+    (hp' : Tendsto (fun ν ↦ ‖(T i z).levelCoord (T i z).root ν (p ν)‖) atTop atTop) :
+    Tendsto (fun ν ↦ e ((y ν).cylinderMap (Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)
+      (c (lev i).1 (lev i).2 ν + (p ν).1, (p ν).2))) atTop
+      (𝓝 (e ((T i z).sphere (T i z).root ∞)))
+  /-- The shifted cylinders converge in the neck between a level `a` of the tree `T i z` at a
+  bubbling point `z` and a child level `b` of `a`: for points `p ν` of the plane whose readings at
+  `a` tend to the point `(T i z).w b` at which `b` is found and whose readings at `b` tend to
+  infinity in norm, the shifted cylinders of the level `lev i` at `p ν`, after `e`, tend to `e`
+  of the sphere of `a` at `(T i z).w b`, read in the complex coordinate. -/
+  tendsto_sphere_of_parent_eq_some_T (i : Fin (B.k + 1)) (z : Z i) ⦃a b : (T i z).ι⦄
+    (hab : (T i z).parent b = some a) ⦃p : ℕ → ℝ × ℝ⦄
+    (hpa : Tendsto (fun ν ↦ (T i z).levelCoord a ν (p ν)) atTop (𝓝 ((T i z).w b)))
+    (hpb : Tendsto (fun ν ↦ ‖(T i z).levelCoord b ν (p ν)‖) atTop atTop) :
+    Tendsto (fun ν ↦ e ((y ν).cylinderMap (Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)
+      (c (lev i).1 (lev i).2 ν + (p ν).1, (p ν).2))) atTop
+      (𝓝 (e ((T i z).sphere a (Complex.equivRealProdCLM.symm ((T i z).w b)))))
   /-- At a point `q` of attachment of `B` over a bubbling point `z`, the non-constant spheres of
   the tree of `B` at `q` are, with the same maps, those of the tree `T` at `z` and those of the
   trees of the root components attached at `z` and of their descendants. -/
@@ -279,6 +307,13 @@ theorem fract_notMem_Z_of_mem_P (h : B.ChainLimit e E₀ y hL c) {i : Fin (B.k +
   have hz' := (h.subset_univ_prod_Ico i (Finset.mem_coe.2 (Finset.mem_union_right _ hz))).2
   rw [Int.fract_eq_self.2 hz']
   exact Finset.disjoint_right.1 (h.disjoint_Z_P i) hz
+
+/-- **The points of `h.Z i ∪ h.P i` are told apart in `ℝ × ℝ/ℤ`.** They lie in the strip
+`ℝ × [0, 1)`, on which the map `(s, t) ↦ (s, t mod 1)` is injective. -/
+theorem injOn_Z_union_P (h : B.ChainLimit e E₀ y hL c) (i : Fin (B.k + 1)) :
+    InjOn (fun z : ℝ × ℝ ↦ (z.1, (z.2 : AddCircle (1 : ℝ)))) ↑(h.Z i ∪ h.P i) :=
+  ((injOn_id univ).prodMap (by simpa using AddCircle.injOn_coe_Ico (p := (1 : ℝ)) 0)).mono
+    (h.subset_univ_prod_Ico i)
 
 open Classical in
 /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of

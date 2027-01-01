@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChainLev
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Class
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.OfLevels
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Neck
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderLevelSmooth
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelLimits
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelPointTrees
@@ -64,7 +65,10 @@ The steps are those of the theorems of the earlier files, put together:
 3. the class theorem `exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` gives its
    thresholds, and with these thresholds the trees of the sphere components of the trajectories
    are taken (`exists_pos_forall_nonempty_sphereComponentTrees`), below the thresholds of
-   `exists_pos_forall_exists_strictMono_level_of_parent_eq_none` for the levels too;
+   `exists_pos_forall_exists_strictMono_level_of_parent_eq_none` for the levels too, and below
+   those of `exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap`, which hold along
+   every subsequence and so give the convergence in the necks of the trees at the bubbling
+   points, read along the final subsequence;
    `exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem` gives the points and trees
    of the levels;
 4. the class identity, the energy limit `tendsto_energy_of_chain_of_bubbleLevelTree` and the
@@ -516,6 +520,22 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
         (fun ν ↦ c (lev j).1 (lev j).2 (χ₂ ν)) z.val Y →
       ((TF j z).compStrictMono hχ₂ (IsConvergentRoot.comp_strictMono hχ₂)).IsLevelOrNeckLimit
         (TF j z).toBubbleLevelTree (TF j z).sphere id id Y ((Hl.L a).w₀ ∞))
+    (hnroot : ∀ j (z : Z (lev j).1 (lev j).2) ⦃p : ℕ → ℝ × ℝ⦄, Tendsto p atTop (𝓝 z.val) →
+      Tendsto (fun ν ↦ ‖((TF j z).compStrictMono hχ₂
+        (IsConvergentRoot.comp_strictMono hχ₂)).levelCoord (TF j z).root ν (p ν)‖) atTop atTop →
+      Tendsto (fun ν ↦ e ((y (χ₂ ν)).cylinderMap
+        (Fin.cast (congrArg (· + 1) (hL (χ₂ ν)).symm) (lev j).1)
+        (c (lev j).1 (lev j).2 (χ₂ ν) + (p ν).1, (p ν).2))) atTop
+        (𝓝 (e ((TF j z).sphere (TF j z).root ∞))))
+    (hnpar : ∀ j (z : Z (lev j).1 (lev j).2) ⦃a b : (TF j z).ι⦄, (TF j z).parent b = some a →
+      ∀ ⦃p : ℕ → ℝ × ℝ⦄, Tendsto (fun ν ↦ ((TF j z).compStrictMono hχ₂
+        (IsConvergentRoot.comp_strictMono hχ₂)).levelCoord a ν (p ν)) atTop (𝓝 ((TF j z).w b)) →
+      Tendsto (fun ν ↦ ‖((TF j z).compStrictMono hχ₂
+        (IsConvergentRoot.comp_strictMono hχ₂)).levelCoord b ν (p ν)‖) atTop atTop →
+      Tendsto (fun ν ↦ e ((y (χ₂ ν)).cylinderMap
+        (Fin.cast (congrArg (· + 1) (hL (χ₂ ν)).symm) (lev j).1)
+        (c (lev j).1 (lev j).2 (χ₂ ν) + (p ν).1, (p ν).2))) atTop
+        (𝓝 (e ((TF j z).sphere a (Complex.equivRealProdCLM.symm ((TF j z).w b))))))
     (hQZ : ∀ j (z : Z (lev j).1 (lev j).2), HasSameSpheres (U j z) (Sum.elim (TF j z).sphere
       (Sigma.uncurry fun a : rootComponentsAt Hl.p Hl.i Hl.s₀ Hl.t₀ j z.val ↦
         Sigma.uncurry fun d : {d // IsAncestor Hl.p a.val d} ↦ Hl.u d)))
@@ -565,6 +585,8 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
         ((TF i z).isBubblingTree_compStrictMono_iff hχ₂ (IsConvergentRoot.comp_strictMono hχ₂)).2
           (hTF i z)
       isLevelOrNeckLimit_T := hplace
+      tendsto_sphere_root_T := hnroot
+      tendsto_sphere_of_parent_eq_some_T := hnpar
       hasSameSpheres_of_mem_Z := by
         rintro ⟨i, q, _⟩ z hz rfl
         exact BubblingLimit.hasSameSpheres_sphere_ofLevels (Finset.mem_union_left _ hz)
@@ -727,11 +749,16 @@ private theorem exists_strictMono_chainLimit_of_isCylinderLevelLimit (hω : ω.I
       (ℓ := ℓ) (Z := Z) (v := v) (m := m) (fun r j ↦ (hcyl r j).subset_univ_prod_Ico) hvper
       (fun r j ↦ (hcyl r j).integrableOn) (fun r j ↦ (hcyl r j).tendsto_setIntegral_ball)
       (fun r j ↦ (hv r j).continuous) hconv hchain ho₀ ho₁ hg₀ hg₁ lev
+  -- The thresholds for the convergence in the necks of the trees at the bubbling points.
+  choose η₃ hη₃ Hneck using fun j ↦
+    exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap he he_inj
+      (hcylF j).subset_univ_prod_Ico (hcylF j).periodic (hcylF j).integrableOn
+      (hcylF j).tendsto_setIntegral_ball (hcylF j).tendstoLocallyC1On.tendsto_apply
   -- The trees of the sphere components with these thresholds.
   obtain ⟨δS, hδS, HS⟩ :=
     exists_pos_forall_nonempty_sphereComponentTrees_of_isCylinderLevelLimit hω he he_inj
-  obtain ⟨H⟩ := HS y hy hE _ _ hlost hδ hcylF hδ₀ (θ' := fun j ↦ min η₁ (η₂ j))
-    fun j ↦ lt_min hη₁ (hη₂ j)
+  obtain ⟨H⟩ := HS y hy hE _ _ hlost hδ hcylF hδ₀ (θ' := fun j ↦ min η₁ (min (η₂ j) (η₃ j)))
+    fun j ↦ lt_min hη₁ (lt_min (hη₂ j) (hη₃ j))
   -- The points and trees of the levels, with the source of each level of the trees.
   obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hQZ, hQP, hQroot, hLZ, hLP⟩ :=
     exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem (x := y) (ψ := H.ψ)
@@ -751,7 +778,16 @@ private theorem exists_strictMono_chainLimit_of_isCylinderLevelLimit (hω : ω.I
     (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1⟩) hQP hQroot
   -- The places of the root components at the bubbling points, along one further subsequence.
   obtain ⟨χ₂, hχ₂, hplace⟩ :=
-    Hplace H.strictMono H.toLimits (fun j ↦ (H.η'_lt j).trans_le (min_le_right _ _)) TF hTF
+    Hplace H.strictMono H.toLimits
+      (fun j ↦ (H.η'_lt j).trans_le ((min_le_right _ _).trans (min_le_left _ _))) TF hTF
+  -- The trees at the bubbling points, read along `χ₂`, are balanced for gaps below the thresholds
+  -- of the necks, so the shifted cylinders converge in their necks.
+  have hneck (j : Fin (N + 1)) (z : Z (lev j).1 (lev j).2) :=
+    Hneck j ((H.η'_lt j).trans_le ((min_le_right _ _).trans (min_le_right _ _)))
+      (H.strictMono.comp hχ₂) z.property
+      ((TF j z).compStrictMono hχ₂ (IsConvergentRoot.comp_strictMono hχ₂))
+      (((TF j z).isBubblingTree_compStrictMono_iff hχ₂
+        (IsConvergentRoot.comp_strictMono hχ₂)).2 (hTF j z)).isBalanced
   -- The bubbling limit, and what it is the limit of, along `χ₂`.
   obtain ⟨B, h, hB⟩ := exists_chainLimit_comp_strictMono (y := fun ν ↦ y (H.ψ ν))
     (hL := fun ν ↦ hL (H.ψ ν)) (c := fun r i ν ↦ c r i (H.ψ ν)) (E₀ := E₀)
@@ -765,7 +801,8 @@ private theorem exists_strictMono_chainLimit_of_isCylinderLevelLimit (hω : ω.I
     hδ (fun i ↦ (hcylF i).comp_tendsto H.strictMono.tendsto_atTop)
     (fun ε hε ↦ let ⟨R, ν₀, h⟩ := hlost ε hε
       ⟨R, ν₀, fun ν hν ↦ h _ (hν.trans (H.strictMono.id_le ν))⟩)
-    hδS H.toLimits TF hTF hχ₂ hplace hQZ hQP hLZ hLP hEroot hQroot
+    hδS H.toLimits TF hTF hχ₂ hplace (fun j z ↦ (hneck j z).2.1) (fun j z ↦ (hneck j z).2.2)
+    hQZ hQP hLZ hLP hEroot hQroot
     (tendsto_energy_of_sphereComponentTrees hω hcylF hlost
       (eventually_lt_abs_sub_of_cast_eq hL hchain lev) H R U P hEZ hEP hEroot)
   exact ⟨fun ν ↦ H.ψ (χ₂ ν), H.strictMono.comp hχ₂, B, h, hB⟩
@@ -798,8 +835,10 @@ the trees of `B`, each non-constant sphere of `B` being one of theirs with the s
 the trees of `B` comes from these trees or from points of the sequence
 (`ChainLimit.isLevelSourceOfMem_of_mem_Z`, `ChainLimit.isLevelSourceOfNotMem_of_mem_P`), the root
 components attached at a bubbling point have their places in the tree there
-(`ChainLimit.isLevelOrNeckLimit_T`), and the energies of `x (ψ ν)` tend to the energy of the
-trajectory of `B`. -/
+(`ChainLimit.isLevelOrNeckLimit_T`), the shifted cylinders converge in the necks of the trees at
+the bubbling points (`ChainLimit.tendsto_sphere_root_T`,
+`ChainLimit.tendsto_sphere_of_parent_eq_some_T`), and the energies of `x (ψ ν)` tend to the
+energy of the trajectory of `B`. -/
 theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) {E₀ : ℝ}
     (x : ℕ → Trajectory σ γx γy β) (hx : ∀ ν, (x ν).IsStable) (hE : ∀ ν, (x ν).energy ≤ E₀)

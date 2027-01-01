@@ -18,12 +18,15 @@ ball of radius `r⁻¹` in the chart at `∞` cover `OnePoint 𝕜`; and the clo
 in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`, so
 that injective families of points of these two balls are jointly injective. It also records
 that the chart at `∞` undoes its inverse everywhere, the formula `invChart.symm w⁻¹ = w` for
-`w ≠ 0`, which these facts use, and that the chart at `∞` takes points that tend to `∞` to points
+`w ≠ 0`, which these facts use, the criterion `w * z = 1` for `invChart.symm w` to be the point
+`z` of the affine chart, and that the chart at `∞` takes points that tend to `∞` to points
 that tend to `0`.
 
 ## Main results
 
 * `OnePoint.invChart_symm_inv`: for `w ≠ 0`, the inverse of the chart at `∞` maps `w⁻¹` to `w`.
+* `OnePoint.invChart_symm_eq_coe_iff`: the inverse of the chart at `∞` maps `w` to the point `z`
+  of the affine chart exactly when `w * z = 1`.
 * `OnePoint.isOpenEmbedding_invChart_symm`: the inverse of the chart at `∞` is an open embedding,
   so it is continuous (`OnePoint.continuous_invChart_symm`).
 * `OnePoint.invChart_invChart_symm`: the chart at `∞` undoes its inverse at every point of `𝕜`.
@@ -52,6 +55,14 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]
 of the affine chart. -/
 theorem invChart_symm_inv {w : 𝕜} (hw : w ≠ 0) : invChart.symm w⁻¹ = (w : OnePoint 𝕜) := by
   rw [invChart_symm_of_ne_zero (inv_ne_zero hw), inv_inv]
+
+/-- The inverse of the chart `OnePoint.invChart` at `∞` maps `w` to the point `z` of the affine
+chart exactly when `w * z = 1`: it maps `0` to `∞`, and `w ≠ 0` to `w⁻¹`. -/
+theorem invChart_symm_eq_coe_iff {w z : 𝕜} : invChart.symm w = (z : OnePoint 𝕜) ↔ w * z = 1 := by
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp
+  · rw [invChart_symm_of_ne_zero hw, coe_eq_coe]
+    exact ⟨fun h ↦ h ▸ mul_inv_cancel₀ hw, inv_eq_of_mul_eq_one_right⟩
 
 /-- The inverse of the chart `OnePoint.invChart` at `∞` is an open embedding of `𝕜` into
 `OnePoint 𝕜`. -/

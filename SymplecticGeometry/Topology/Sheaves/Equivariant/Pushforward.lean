@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.BaseChange
+public import SymplecticGeometry.Topology.Sheaves.BaseChange.Basic
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 
 /-!

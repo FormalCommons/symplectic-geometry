@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Sign
-public import SymplecticGeometry.Topology.Sheaves.BaseChange
+public import SymplecticGeometry.Topology.Sheaves.BaseChange.Comp
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.OrientationSheaf
@@ -510,8 +510,7 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso
               k h).hom) := by
   -- the twist by `k ⊗ o(E_I)` of the square on `W` without twists, which carries the sign
-  have key := congrArg (sheafCompose _
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+  have key := congrArg (sheafCompose _ 𝕆ₑ[k, E] I).map
     (𝒜.regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap k h)
   rw [Functor.map_zsmul, regZeroSetFootprintBoundarySliceOrientationSheafMap_def,
     regZeroSetBoundarySliceOrientationSheafMap_def] at key

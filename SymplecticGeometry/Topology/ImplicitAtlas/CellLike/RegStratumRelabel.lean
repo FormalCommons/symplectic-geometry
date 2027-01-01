@@ -384,7 +384,7 @@ theorem pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationS
         (σ.relabelRegStratumIicOrientationSheafIso k f hf I t).hom ≫
       (σ.relabel f hf).regStratumBoundaryMap I k hst hdim := by
   have key := pushforward_map_regStratumBoundaryMap_of_homeomorph (σ.relabel f hf) σ I (I.map f)
-    k (e := id) hst hst hdim hdim (by rw [Finset.sum_map]; rfl) _ _
+    k hst hst hdim hdim (by rw [Finset.sum_map]) _ _
     (σ.relabelRegStratumIioHomeomorph f hf I t)
     (σ.ofHom_inclusion_comp_relabelRegStratumIicHomeomorph f hf I hst.le)
     fun z ↦ congrArg Subtype.val (σ.inclusion_relabelRegStratumIioHomeomorph f hf I t z)
