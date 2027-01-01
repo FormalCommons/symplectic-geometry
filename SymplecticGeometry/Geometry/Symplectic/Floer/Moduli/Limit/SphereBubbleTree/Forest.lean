@@ -126,7 +126,8 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 * `Trajectory.isConstRescaledLevelsAcross_reindex_sumElim_isMergedTreePoint`: the same for one
   choice of witnesses that also relates trees with distinct sources
   (`BubbleLevelTree.IsConstRescaledLevelsAcross`).
-* `Trajectory.IsOutsideChildBubbles.comp`: that relation is kept along a subsequence.
+* `Trajectory.IsOutsideChildBubbles.comp`: the relation `Trajectory.IsOutsideChildBubbles` is
+  kept along a subsequence.
 * `Trajectory.IsOutsideChildBubbles.tendsto_div_scale_of_isAncestor`: for a tree of rescaled
   differences whose points are in that relation with a source with level `c₀`, one of them the
   centre of a child `c'` of `c₀`, the scale of `c'` relative to `c₀` is infinitely smaller than
