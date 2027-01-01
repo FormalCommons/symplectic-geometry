@@ -52,6 +52,9 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
 * `ChainLimit.eventually_levelPoint_notMem_nodeSet_of_eventually_ne`: moving points of a level
   whose coordinates the points of attachment of the roots eventually avoid are eventually not
   nodes.
+* `ChainLimit.eventually_levelPoint_notMem_nodeSet_of_tendsto`: moving points `q ν → q₀` of a
+  level are eventually not nodes, if every root attached at the image of `q₀` on the level has
+  lifts of its points of attachment that eventually differ from `q ν`.
 * `ChainLimit.eventually_levelPoint_notMem_nodeSet`: on stable trajectories, the points of `p` on a
   level are eventually not nodes, if `p` is not a point of attachment of the level.
 
@@ -325,6 +328,41 @@ theorem eventually_levelPoint_notMem_nodeSet_of_eventually_ne {i : Fin (B.k + 1)
   rw [h.spheres.parent_eq, Option.map_eq_none_iff] at hv
   rw [h.spheres.attachedIndex_eq] at hidx
   exact hν a hv (Fin.cast_injective _ hidx) hcoord
+
+/-- **Moving points of a level that avoid the lifts of the roots at their limit are eventually
+not nodes.** Let the shifts of the levels drift apart on each cylinder, and let `q ν → q₀` be
+points of the plane. Suppose that every root `a` on the level `i` whose limit point
+`(s₀ a, t₀ a)` is the image of `q₀` in `ℝ × ℝ/ℤ` has points `Y ν → q₀` that give the shifted
+coordinates of its point of attachment (`TrajectoryDomain.IsAttachmentLift`) and that eventually
+differ from `q ν`. Then eventually the point of `q ν` on the level `i` is not a node of the
+domain of `y ν`.
+
+The roots attached at the image of `q₀` are told apart from the points `q ν` by their lifts
+(`ChainLimit.eventually_levelPoint_ne_levelPoint_of_eventually_ne`); the other roots on the
+cylinder are attached near other points or on other levels
+(`ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`). -/
+theorem eventually_levelPoint_notMem_nodeSet_of_tendsto
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i : Fin (B.k + 1)} {q : ℕ → ℝ × ℝ} {q₀ : ℝ × ℝ} (hq : Tendsto q atTop (𝓝 q₀))
+    (hroot : ∀ a : Fin h.spheres.k, h.spheres.p a = none → h.spheres.i a = i →
+      (h.spheres.s₀ a, h.spheres.t₀ a) = (q₀.1, (q₀.2 : AddCircle (1 : ℝ))) →
+      ∃ Y : ℕ → ℝ × ℝ, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
+        (fun ν ↦ h.spheres.f ν a) (fun ν ↦ c (h.lev i).1 (h.lev i).2 ν) q₀ Y ∧
+        ∀ᶠ ν in atTop, Y ν ≠ q ν) :
+    ∀ᶠ ν in atTop, (h.levelPoint i (q ν) ν : GluedCurve (y ν).domain.data) ∉
+      nodeSet (y ν).domain.data := by
+  refine h.eventually_levelPoint_notMem_nodeSet_of_eventually_ne fun a ha hr ↦ ?_
+  by_cases hz : h.spheres.i a = i ∧
+      (h.spheres.s₀ a, h.spheres.t₀ a) = (q₀.1, (q₀.2 : AddCircle (1 : ℝ)))
+  · -- A root attached at the image of `q₀` is kept away from the points `q ν` by its lift.
+    obtain ⟨Y, hY, hne⟩ := hroot a ha hz.1 hz.2
+    filter_upwards [h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (i := i) hY.tendsto hq
+      hne] with ν hν heq
+    obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 ((hY.cylinderCoord_eq ν).symm.trans heq)
+    exact hν (h.levelPoint_eq_levelPoint_iff.2 ⟨add_left_cancel h₁, h₂⟩)
+  · -- Any other root on the cylinder is attached away from the image of `q₀` or on another level.
+    exact h.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto hc hq hr
+      fun hai hst ↦ hz ⟨hai, hst⟩
 
 /-- **The points of a level are eventually not nodes.** Let `M` be compact, `ω` closed, every
 `y ν` stable, and let the shifts of the levels drift apart on each cylinder. If the image of
