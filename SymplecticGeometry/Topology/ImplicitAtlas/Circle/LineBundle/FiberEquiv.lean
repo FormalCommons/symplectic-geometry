@@ -149,6 +149,14 @@ theorem lineBundleMk_snd_eq_zero_iff (x : totalSpace P × ULift.{u} ℂ) :
     (lineBundleMk P x).snd = 0 ↔ x.2 = 0 :=
   map_eq_zero_iff _ (fiberEquiv P x.1).injective
 
+/-- The class map is linear in the vector: `[v, t • c]` is `t` times `[v, c]` in the fibre over
+the orbit of `v`, for a real number `t`. -/
+theorem lineBundleMk_real_smul (t : ℝ) (x : totalSpace P × ULift.{u} ℂ) :
+    lineBundleMk P (x.1, t • x.2) =
+      TotalSpace.mk' (ULift.{u} ℂ) (lineBundleMk P x).proj (t • (lineBundleMk P x).snd) := by
+  rw [lineBundleMk_apply, lineBundleMk_apply]
+  exact congrArg _ ((fiberEquiv P x.1).map_smul_of_tower t x.2)
+
 /-- **Naturality of the class map.** The map of Borel line bundles induced by `f : P ⟶ Q` sends
 `[v, c]` to `[f(v), c]`. -/
 @[simp]
