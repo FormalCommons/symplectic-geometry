@@ -107,6 +107,9 @@ homology of `M` along compact subsets of the source of `c`.
   neighbourhood of the point.
 * `TauCeti.isIso_localHomologyMap_inclusion_of_mem_nhdsWithin`: the same for the inclusion
   `s → t` of two subsets, where `s` is a neighbourhood of the point within `t`.
+* `TauCeti.isIso_localHomologyMap_codRestrict_inclusion`: the same for the inclusion
+  `bF → (F ∖ K) ∪ bF`, the target read as a subset of `F`, at a point of `bF` of which `K` is a
+  neighbourhood within `F`.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal`: for the inclusion of a subset, the
   isomorphism at a point is the map induced by `ContinuousMap.subtypeVal`.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal_of_subset` and
@@ -309,6 +312,36 @@ theorem isIso_localHomologyMap_inclusion_of_mem_nhdsWithin {s t : Set N} [T1Spac
   refine isIso_localHomologyMap_singleton_of_isEmbedding R
     (IsEmbedding.inclusion hst) ?_ _ k
   exact range_inclusion hst ▸ preimage_coe_mem_nhds_subtype.2 hs
+
+/-- Let `bF ⊆ F` be subsets of a `T₁` space `X`, let `P` be the subset `(F ∖ K) ∪ bF` of `F`,
+and let `b ∈ bF` be a point of which `K` is a neighbourhood within `F`. Then the inclusion
+`bF → P` induces an isomorphism `Hₖ(bF, bF ∖ {b}) ≅ Hₖ(P, P ∖ {b})`: near `b`, the points of
+`P` lie in `bF`. -/
+theorem isIso_localHomologyMap_codRestrict_inclusion {X : Type w} [TopologicalSpace X]
+    [T1Space X] {F bF K : Set X} {P : Set F} (hbF : bF ⊆ F)
+    (hP : ∀ x : F, x ∈ P ↔ (x : X) ∉ K ∨ (x : X) ∈ bF) (b : bF) (hK : K ∈ 𝓝[F] (b : X))
+    (k : ℕ) :
+    IsIso (localHomologyMap R ((ContinuousMap.inclusion hbF).codRestrict P
+        fun b ↦ (hP _).2 (Or.inr b.property)) (S := {b})
+      (T := {((ContinuousMap.inclusion hbF).codRestrict P
+        (fun b ↦ (hP _).2 (Or.inr b.property)) b)})
+      (((ContinuousMap.inclusion hbF).preimage_codRestrict_singleton _ _ _).subset.trans
+        (ContinuousMap.preimage_inclusion_singleton hbF _).le) k) := by
+  refine isIso_localHomologyMap_singleton_of_isEmbedding R ?_ ?_ _ k
+  · rw [ContinuousMap.coe_codRestrict]
+    exact (IsEmbedding.inclusion hbF).codRestrict _ _
+  · have h1 : (Subtype.val ⁻¹' K : Set F) ∈ 𝓝 (Set.inclusion hbF b) :=
+      preimage_coe_mem_nhds_subtype.2 hK
+    have h2 : (Subtype.val ⁻¹' (Subtype.val ⁻¹' K : Set F) : Set P) ∈
+        𝓝 ((ContinuousMap.inclusion hbF).codRestrict P
+          (fun b ↦ (hP _).2 (Or.inr b.property)) b) := by
+      refine ContinuousAt.preimage_mem_nhds (f := (Subtype.val : P → F))
+        continuous_subtypeVal.continuousAt ?_
+      rw [ContinuousMap.coe_codRestrict_apply]
+      exact h1
+    refine Filter.mem_of_superset h2 fun p hp ↦ ?_
+    have hpb : ((p : F) : X) ∈ bF := ((hP _).1 p.property).resolve_left (not_not.2 hp)
+    exact ⟨⟨p, hpb⟩, Subtype.ext ((ContinuousMap.coe_codRestrict_apply _ _ _ _).trans rfl)⟩
 
 /-- For the inclusion of a subset `s` of a `T₁` space `N` that is an open embedding, the forward
 map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x : s` is the map
