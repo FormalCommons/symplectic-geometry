@@ -16,7 +16,7 @@ the subsets of `M`, and `p = k + 1`. On a compact set `K`, the relative cone
 `C_(p - •)(N, N ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z K)` induced by the inclusion of `N`. Its second term
 maps to the relative chains `C_(p - •)(M, (M ∖ Z K) ∪ N)`, and this map kills the image of the
 first term, since the chains of `N` lie in `(M ∖ Z K) ∪ N`. So it extends to the cone
-(`CochainComplex.mappingCone.desc`), and gives on cohomology in degree `0` the morphism
+(`CochainComplex.mappingCone.descShortComplex`), and gives on cohomology in degree `0` the morphism
 
 `SymplecticGeometry.relativeConeHomologyZeroToRelHomology : H⁰(cone at K) ⟶ H_p(M, (M ∖ Z K) ∪ N)`.
 
@@ -109,15 +109,15 @@ def relativeConeToRelChains (p : ℤ) (K : Compacts Y) :
     CochainComplex.mappingCone ((relativeConeInclusion R N Z p).app (op K)) ⟶
       ((TopPair.ofSubset ((Z K)ᶜ ∪ N : Set (TopCat.of M))).singularChainComplex R).extend
         (ComplexShape.embeddingUpIntLE p) :=
-  CochainComplex.mappingCone.desc _ 0 (relativeConeRelChainsMap R N Z p K)
-    (CochainComplex.HomComplex.δ_zero_eq_ofHom
-      (relativeConeInclusion_app_comp_relativeConeRelChainsMap R N Z p K) _)
+  CochainComplex.mappingCone.descShortComplex
+    (ShortComplex.mk _ _
+      (relativeConeInclusion_app_comp_relativeConeRelChainsMap R N Z p K))
 
 lemma relativeConeToRelChains_def (p : ℤ) (K : Compacts Y) :
     relativeConeToRelChains R N Z p K =
-      CochainComplex.mappingCone.desc _ 0 (relativeConeRelChainsMap R N Z p K)
-        (CochainComplex.HomComplex.δ_zero_eq_ofHom
-          (relativeConeInclusion_app_comp_relativeConeRelChainsMap R N Z p K) _) :=
+      CochainComplex.mappingCone.descShortComplex
+        (ShortComplex.mk _ _
+          (relativeConeInclusion_app_comp_relativeConeRelChainsMap R N Z p K)) :=
   (rfl)
 
 /-- On the second term of the cone, `relativeConeToRelChains` is `relativeConeRelChainsMap`. -/
@@ -125,7 +125,8 @@ lemma relativeConeToRelChains_def (p : ℤ) (K : Compacts Y) :
 lemma inr_relativeConeToRelChains (p : ℤ) (K : Compacts Y) :
     CochainComplex.mappingCone.inr _ ≫ relativeConeToRelChains R N Z p K =
       relativeConeRelChainsMap R N Z p K := by
-  rw [relativeConeToRelChains_def, CochainComplex.mappingCone.inr_desc]
+  rw [relativeConeToRelChains_def]
+  exact CochainComplex.mappingCone.inr_descShortComplex (.mk _ _ _)
 
 /-- **The cohomology of the relative cone in degree `0` maps to `H_p(M, (M ∖ Z K) ∪ N)`.** For
 `p = k + 1` and a compact set `K`, the map in cohomology in degree `0` of
@@ -199,10 +200,10 @@ theorem relativeConeHomologyZeroToRelHomology_comp_singularHomologyMap {K L : Co
     refine CochainComplex.mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
     · rw [inl_v_relativeConeRestrictionOfDisjoint_f]
       simp only [relativeConeToRelChains_def, HomologicalComplex.comp_f]
-      erw [CochainComplex.mappingCone.inl_v_desc_f_assoc, zero_comp]
+      erw [CochainComplex.mappingCone.inl_v_descShortComplex_f_assoc (.mk _ _ _), zero_comp]
     · rw [← HomologicalComplex.comp_f, inr_relativeConeRestrictionOfDisjoint, ← hg]
       simp only [relativeConeToRelChains_def, HomologicalComplex.comp_f]
-      erw [CochainComplex.mappingCone.inr_f_desc_f_assoc]
+      erw [CochainComplex.mappingCone.inr_f_descShortComplex_f_assoc (.mk _ _ _)]
       -- the two sides differ only in how the instances of the composition are written
       rfl
   rw [homologyMap_relativeConeKPresheafOf_map_comp_relativeConeHomologyZeroIsoOfDisjoint_hom
