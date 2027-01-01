@@ -28,7 +28,9 @@ On stalks it is the identity of `G(F({x}))`, read through `TopCat.Presheaf.stalk
 Combined with Tau Ceti's pullback of K-sheaves along an injective map, read on sheaves by
 `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`, this identifies the twist of a sheaf pullback
 of the sheaf of a K-sheaf with the sheaf of the twisted K-sheaf pullback
-(`TopCat.KSheaf.sheafComposePullbackIso`).
+(`TopCat.KSheaf.sheafComposePullbackIso`), and, through the counit of the equivalence, the K-sheaf
+of the twisted sheaf pullback of a sheaf isomorphic to the sheaf of a K-sheaf with the twisted
+K-sheaf pullback (`TopCat.KSheaf.sheafComposePullbackKSheafIsoOfIso`).
 
 The main example is the twist `Hom(L, -) = ihom L` of K-sheaves of modules by a finitely
 presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
@@ -40,6 +42,11 @@ presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
   `F ⋙ G`.
 * `TopCat.KSheaf.sheafComposePullbackIso`: for an injective continuous map `c`, the sheaf pullback
   along `c` of the sheaf of a K-sheaf `R`, composed with `G`, is the sheaf of `c^* R ⋙ G`.
+* `TopCat.KSheaf.sheafComposePullbackKSheafIso`: the same, read on K-sheaves: the K-sheaf of that
+  sheaf is `c^* R ⋙ G`.
+* `TopCat.KSheaf.sheafComposePullbackKSheafIsoOfIso`: for an isomorphism `φ` from a sheaf `P`
+  to the sheaf of `R`, the K-sheaf of the sheaf pullback of `P` along `c`, composed with `G`,
+  is `c^* R ⋙ G`.
 
 ## Main results
 
@@ -48,8 +55,8 @@ presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
   isomorphism on stalks.
 * `TopCat.KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict`: the isomorphism
   `sheafComposePullbackIso` on sections.
-* `TopCat.KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso`: for a sheaf
-  with an isomorphism to the sheaf of a K-sheaf, the same on germs.
+* `TopCat.KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app`:
+  the isomorphism `sheafComposePullbackKSheafIsoOfIso` on the germs of the pullbacks of sections.
 * `TopCat.KSheaf.stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom`: the
   isomorphism `sheafComposePullbackIso` on stalks.
 
@@ -247,31 +254,78 @@ theorem sheafComposePullbackIso_hom_hom_app_kRestrict (U : Opens Y) (L : Compact
   rw [← Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_kRestrict hc R U L hL,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, Iso.app_hom]
 
-variable {R} in
-/-- `sheafComposePullbackIso` on germs, for a sheaf `P` with an isomorphism
-`φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R` to the sheaf of `R`. Let `Φ` be the morphism from
-the K-sheaf of the sheaf `G ∘ c^* P` to `c^* R ⋙ G`: the K-sheaf of `G ∘ c^* φ`, followed by
-`sheafComposePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`. Take a section of `P` over
-an open `V ⊆ Y`, send it by the unit `P ⟶ c_* c^* P` to a section of `c^* P` over `c⁻¹(V)`, apply
-`G`, and take its germ along a compact `K ⊆ c⁻¹(V)`. Then `Φ` at `K`, read in `G((c^* R)(K))` by
-`TopCat.KSheaf.compose_obj_obj_obj`, sends it to `G` of the section read in `R` through `φ`, its
-component on `c(K)`, and this component read in `(c^* R)(K)` by
-`TopCat.KSheaf.pullback_obj_obj_obj`. -/
-theorem map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso
-    {P : TopCat.Sheaf C Y} (φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R) (V : Opens Y)
+/-- **The K-sheaf of the twisted sheaf pullback of the sheaf of a K-sheaf.** The isomorphism of
+K-sheaves on `X` from the K-sheaf (`TopCat.sheafEquivKSheaf`) of the sheaf `G ∘ c^* P`, `P` the
+sheaf of `R`, to the K-sheaf `c^* R ⋙ G`: the K-sheaf of `sheafComposePullbackIso`, followed by
+the counit of `TopCat.sheafEquivKSheaf`. -/
+noncomputable def sheafComposePullbackKSheafIso :
+    (sheafEquivKSheaf D X).functor.obj ((sheafCompose _ G).obj
+        ((Sheaf.pullback C c).obj ((sheafEquivKSheaf C Y).inverse.obj R))) ≅
+      (compose G).obj ((pullback c hc).obj R) :=
+  (sheafEquivKSheaf D X).functor.mapIso (sheafComposePullbackIso G hc R) ≪≫
+    (sheafEquivKSheaf D X).counitIso.app _
+
+lemma sheafComposePullbackKSheafIso_def :
+    sheafComposePullbackKSheafIso G hc R =
+      (sheafEquivKSheaf D X).functor.mapIso (sheafComposePullbackIso G hc R) ≪≫
+        (sheafEquivKSheaf D X).counitIso.app _ :=
+  (rfl)
+
+lemma sheafComposePullbackKSheafIso_hom :
+    (sheafComposePullbackKSheafIso G hc R).hom =
+      (sheafEquivKSheaf D X).functor.map (sheafComposePullbackIso G hc R).hom ≫
+        (sheafEquivKSheaf D X).counitIso.hom.app _ := by
+  rw [sheafComposePullbackKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
+
+variable {R} {P : TopCat.Sheaf C Y}
+
+/-- **The K-sheaf of the twisted pullback of a sheaf isomorphic to the sheaf of a K-sheaf.** For
+an isomorphism `φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R` from a sheaf `P` on `Y` to the sheaf
+of `R`, the isomorphism of K-sheaves on `X` from the K-sheaf of the sheaf `G ∘ c^* P` to the
+K-sheaf `c^* R ⋙ G`, whose value on a compact `K ⊆ X` is `G(R(c(K)))`: the K-sheaf of
+`G ∘ c^* φ`, followed by `sheafComposePullbackKSheafIso`. On germs it is described by
+`map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app`. -/
+noncomputable def sheafComposePullbackKSheafIsoOfIso
+    (φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R) :
+    (sheafEquivKSheaf D X).functor.obj ((sheafCompose _ G).obj ((Sheaf.pullback C c).obj P)) ≅
+      (compose G).obj ((pullback c hc).obj R) :=
+  (sheafEquivKSheaf D X).functor.mapIso ((sheafCompose _ G).mapIso ((Sheaf.pullback C c).mapIso φ))
+    ≪≫ sheafComposePullbackKSheafIso G hc R
+
+lemma sheafComposePullbackKSheafIsoOfIso_def (φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R) :
+    sheafComposePullbackKSheafIsoOfIso G hc φ =
+      (sheafEquivKSheaf D X).functor.mapIso
+          ((sheafCompose _ G).mapIso ((Sheaf.pullback C c).mapIso φ)) ≪≫
+        sheafComposePullbackKSheafIso G hc R :=
+  (rfl)
+
+lemma sheafComposePullbackKSheafIsoOfIso_hom (φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R) :
+    (sheafComposePullbackKSheafIsoOfIso G hc φ).hom =
+      (sheafEquivKSheaf D X).functor.map ((sheafCompose _ G).map ((Sheaf.pullback C c).map φ.hom))
+        ≫ (sheafComposePullbackKSheafIso G hc R).hom := by
+  rw [sheafComposePullbackKSheafIsoOfIso_def, Iso.trans_hom, Functor.mapIso_hom,
+    Functor.mapIso_hom, Functor.mapIso_hom]
+
+/-- **`sheafComposePullbackKSheafIsoOfIso` on germs.** Take a section of `P` over an open
+`V ⊆ Y`, send it by the unit `P ⟶ c_* c^* P` to a section of `c^* P` over `c⁻¹(V)`, apply `G`,
+and take its germ along a compact `K ⊆ c⁻¹(V)`. Then `sheafComposePullbackKSheafIsoOfIso G hc φ`
+at `K`, read in `G((c^* R)(K))` by `TopCat.KSheaf.compose_obj_obj_obj`, sends it to `G` of the
+section read in `R` through `φ`, its component on `c(K)`, and this component read in
+`(c^* R)(K)` by `TopCat.KSheaf.pullback_obj_obj_obj`. -/
+theorem map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app
+    (φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R) (V : Opens Y)
     (K : Compacts X) (hK : (K : Set X) ⊆ (Opens.map c).obj V) :
     G.map ((Sheaf.pullbackPushforwardUnit c P).app (op V)) ≫
         Presheaf.kGerm ((sheafCompose _ G).obj ((Sheaf.pullback C c).obj P)).obj K
           ((Opens.map c).obj V) hK ≫
-        ((sheafEquivKSheaf D X).functor.map
-            ((sheafCompose _ G).map ((Sheaf.pullback C c).map φ.hom) ≫
-              (sheafComposePullbackIso G hc R).hom) ≫
-          (sheafEquivKSheaf D X).counitIso.hom.app _).hom.app (op K) ≫
+        (sheafComposePullbackKSheafIsoOfIso G hc φ).hom.hom.app (op K) ≫
         eqToHom (compose_obj_obj_obj G _ (op K)) =
       G.map (φ.hom.hom.app (op V) ≫ eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y R V) ≫
         R.obj.kRestrict V (K.map c c.hom.continuous)
           (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hK) ≫
         eqToHom (pullback_obj_obj_obj hc R K).symm) := by
+  rw [sheafComposePullbackKSheafIsoOfIso_hom, sheafComposePullbackKSheafIso_hom,
+    ← Category.assoc ((sheafEquivKSheaf D X).functor.map _), ← Functor.map_comp]
   -- the counit of `sheafEquivKSheaf` sends the germ along `K` to the component on `K`
   -- (`F` is given: it is not found by unifying the presheaf of the germ, which is its `obj`)
   refine (whisker_eq _
@@ -284,6 +338,8 @@ theorem map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso
     ← Sheaf.pullbackPushforwardUnit_naturality_app, Functor.map_comp, Category.assoc,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
     sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
+
+variable (R)
 
 /-- `sheafComposePullbackIso` on stalks. At a point `x`, read the stalk of the twisted sheaf
 pullback as `G` of the stalk of the sheaf pullback (`TopCat.Presheaf.stalkCompIso`), then as `G`

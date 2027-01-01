@@ -11,7 +11,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardKSheaf
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 public import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
-public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
+import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
 
 /-!
 # The K-sheaves of `j_! j^* 𝓞_IJ` and `𝓞_IJ` on the zeros above `V_I ∩ V_J`
@@ -44,9 +44,8 @@ that sheaves on `L` are K-sheaves (`TopCat.sheafEquivKSheaf`), and that `c` is i
   `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the isomorphism from the K-sheaf of
   `j_! j^* 𝓞_IJ` to the twist `Hom(o, c^* -)` (`TopCat.KSheaf.compose` of `ihom o` and
   `TopCat.KSheaf.pullback` along `c`) of the relative orientation K-sheaf of `Y_IJ`. It is the
-  K-sheaf of the inverse of `regZeroSetOverlapSliceRelBoundaryIso`, read through
-  `TopCat.KSheaf.sheafComposePullbackIso` for the twisted pullback along the injective `c`,
-  followed by the counit of `TopCat.sheafEquivKSheaf`.
+  K-sheaf of the inverse of `regZeroSetOverlapSliceRelBoundaryIso`, followed by
+  `TopCat.KSheaf.sheafComposePullbackKSheafIso` for the twisted pullback along the injective `c`.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm`:
   the isomorphism on germs. A section over an open `V` of `Y_IJ` of the relative orientation
   sheaf, pulled back along `c`, twisted, and carried to `j_! j^* 𝓞_IJ` over `c⁻¹(V)` by
@@ -64,12 +63,12 @@ that sheaves on `L` are K-sheaves (`TopCat.sheafEquivKSheaf`), and that `c` is i
   (`SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp`).
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso k h h0`: for
   `regLocusDim I = 0`, the isomorphism from the K-sheaf of `𝓞_IJ` to the twist `Hom(o, c^* -)`
-  of the orientation K-sheaf of `Y_IJ`. It is `SymplecticGeometry.twistPullbackKSheafIso` for
-  `SymplecticGeometry.orientationSheafIsoOfBoundarylessManifold`: the K-sheaf of the twisted
-  pullback along `c` of that isomorphism, read through the same isomorphisms as above.
+  of the orientation K-sheaf of `Y_IJ`. It is `TopCat.KSheaf.sheafComposePullbackKSheafIsoOfIso`
+  for `SymplecticGeometry.orientationSheafIsoOfBoundarylessManifold`: the K-sheaf of the twisted
+  pullback along `c` of that isomorphism, followed by the same isomorphism as above.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso_hom_app_kGerm`: the
   isomorphism on germs, the case of `orientationSheafIsoOfBoundarylessManifold` of
-  `SymplecticGeometry.map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app`.
+  `TopCat.KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app`.
   A section over an open `V` of `Y_IJ` of the orientation sheaf, pulled back along `c` and
   twisted, a section of `𝓞_IJ` over `c⁻¹(V)`, has as germ along a compact `L' ⊆ c⁻¹(V)` the
   element of `Hom(o, H₀(Y_IJ, Y_IJ ∖ c(L'); k))` given by the component on `c(L')` of the
@@ -123,9 +122,9 @@ K-sheaves on `L` from the K-sheaf (`TopCat.sheafEquivKSheaf`) of the extension b
 `isNormalCoordinate_regLocusSlice` of `Y_IJ`.
 
 It is the K-sheaf of the inverse of `regZeroSetOverlapSliceRelBoundaryIso`, followed by
-`TopCat.KSheaf.sheafComposePullbackIso` for the twisted pullback along the injective `c`
-(`injective_regZeroSetOverlapSliceMap`), and by the counit of `TopCat.sheafEquivKSheaf`. On germs
-it is described by `regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm`. -/
+`TopCat.KSheaf.sheafComposePullbackKSheafIso` for the twisted pullback along the injective `c`
+(`injective_regZeroSetOverlapSliceMap`). On germs it is described by
+`regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm`. -/
 noncomputable def regZeroSetOverlapSliceRelBoundaryKSheafIso {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
@@ -144,10 +143,9 @@ noncomputable def regZeroSetOverlapSliceRelBoundaryKSheafIso {I J : Finset A} (h
   haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
   (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.mapIso
-      ((𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).symm ≪≫
-        KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
-          (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)) ≪≫
-    (sheafEquivKSheaf (ModuleCat.{w} k) _).counitIso.app _
+      (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).symm ≪≫
+    KSheaf.sheafComposePullbackKSheafIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
+      (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)
 
 theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_def {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
@@ -157,19 +155,14 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_def {I J : Finset A} (h : I �
       haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
         (𝒜.regLocusSlice h)
       (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.mapIso
-          ((𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).symm ≪≫
-            KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
-              (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)) ≪≫
-        (sheafEquivKSheaf (ModuleCat.{w} k) _).counitIso.app _ :=
+          (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).symm ≪≫
+        KSheaf.sheafComposePullbackKSheafIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
+          (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf) :=
   (rfl)
 
-/-- The morphism of `regZeroSetOverlapSliceRelBoundaryKSheafIso` as a composite of three: the
-K-sheaf morphism of the inverse of `regZeroSetOverlapSliceRelBoundaryIso`, that of
-`TopCat.KSheaf.sheafComposePullbackIso`, and the counit of `TopCat.sheafEquivKSheaf`. -/
--- Proved by a term, not by `rw` or `simp`: the inverse of `regZeroSetOverlapSliceRelBoundaryIso`
--- ends at the relative orientation sheaf and `KSheaf.sheafComposePullbackIso` starts at the sheaf
--- of `orientationRelBoundaryKSheaf`, which agree only by unfolding `orientationRelBoundarySheaf`,
--- so `Functor.map_comp` cannot be rewritten at the junction.
+/-- The morphism of `regZeroSetOverlapSliceRelBoundaryKSheafIso`: the K-sheaf morphism of the
+inverse of `regZeroSetOverlapSliceRelBoundaryIso`, followed by that of
+`TopCat.KSheaf.sheafComposePullbackKSheafIso`. -/
 theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
@@ -179,20 +172,13 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom {I J : Finset A} (h : I �
     (𝒜.regZeroSetOverlapSliceRelBoundaryKSheafIso k h hf).hom =
       (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.map
           (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).inv ≫
-        (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.map
-          (KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
-            (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)).hom ≫
-        (sheafEquivKSheaf (ModuleCat.{w} k) _).counitIso.hom.app _ := by
-  let := 𝒜.regLocusChartedSpace J
-  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-    (𝒜.regLocusSlice h)
+        (KSheaf.sheafComposePullbackKSheafIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
+          (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)).hom := by
   rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_def]
-  exact (eq_whisker (Functor.map_comp (sheafEquivKSheaf (ModuleCat.{w} k) _).functor
-      (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).inv
-      (KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
-        (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)).hom) _).trans
-    (Category.assoc _ _ _)
+  -- `exact`, not `rw`: the inverse of `regZeroSetOverlapSliceRelBoundaryIso` ends at the relative
+  -- orientation sheaf and `KSheaf.sheafComposePullbackKSheafIso` starts at the sheaf of
+  -- `orientationRelBoundaryKSheaf`, which agree only by unfolding `orientationRelBoundarySheaf`
+  exact Iso.trans_hom _ _
 
 /-- **`regZeroSetOverlapSliceRelBoundaryKSheafIso` on germs**, for `I ⊆ J` with
 `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. Let `V` be an open of `Y_IJ` and `L'` a compact
@@ -235,8 +221,11 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom,
-    Iso.app_hom]
+  -- the two K-sheaf morphisms are folded into one, the K-sheaf morphism of a composite of sheaves
+  have hhom := (regZeroSetOverlapSliceRelBoundaryKSheafIso_hom 𝒜 k h hf).trans
+    (whisker_eq _ (KSheaf.sheafComposePullbackKSheafIso_hom _ _ _) |>.trans <|
+      (Category.assoc _ _ _).symm.trans (eq_whisker (Functor.map_comp _ _ _).symm _))
+  rw [hhom]
   -- The counit of `sheafEquivKSheaf` sends the germ along `L'` to the component on `L'`. The
   -- sheaves on `L` are those on `TopCat.of L`, and the composites are taken there, while
   -- `extendByZeroRestrictFunctor` and `sheafCompose` give sheaves on `L` for the topology of the
@@ -252,8 +241,7 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
       (e : P ≅ Q) (g : P ⟶ R) (U), e.hom.hom.app U ≫ (e.inv ≫ g).hom.app U = g.hom.app U :=
     fun e g U ↦ by
       rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_assoc]
-  erw [Iso.trans_hom, Iso.symm_hom,
-    ← Category.assoc ((𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom.hom.app _), hcancel]
+  erw [← Category.assoc ((𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom.hom.app _), hcancel]
   -- the twisted pullback along `c` reads a section on `c⁻¹(V)` through its components on `c(L')`;
   -- `exact`: the lemma is about the unit at the sheaf of `orientationRelBoundaryKSheaf`, which is
   -- the relative orientation sheaf by unfolding it (`orientationRelBoundarySheaf_def`)
@@ -362,8 +350,10 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceRelBoundaryKSheafIso_h
   rw [NatTrans.comp_app, NatTrans.comp_app] at h1
   -- the isomorphism is the K-sheaf of the inverse of `regZeroSetOverlapSliceRelBoundaryIso`,
   -- followed by the identification of the twisted pullback that `h2` is about
-  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_hom, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app]
+  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_hom]
+  -- `erw`: the composite is taken in the K-sheaves on `TopCat.of L`, those on `L` only by
+  -- unfolding `TopCat.of`
+  erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   -- a term, not `rw`: the composites meet at the junction of
   -- `regZeroSetOverlapSliceRelBoundaryKSheafIso_hom`. The component at
   -- `φ⁻¹(K)` of the K-sheaf morphism of a morphism of sheaves is the component at `K` of its
@@ -384,11 +374,11 @@ K-sheaves on `L` from the K-sheaf (`TopCat.sheafEquivKSheaf`) of
 `R` is Tau Ceti's orientation K-sheaf `K ↦ H₀(Y_IJ, Y_IJ ∖ K; k)` of `Y_IJ`
 (`TauCeti.orientationKSheaf`) for those charts.
 
-It is `SymplecticGeometry.twistPullbackKSheafIso`: the K-sheaf of the twist of the pullback along
-`c` of `SymplecticGeometry.orientationSheafIsoOfBoundarylessManifold`, followed by
-`TopCat.KSheaf.sheafComposePullbackIso` for the twisted pullback along the injective `c`
-(`injective_regZeroSetOverlapSliceMap`), and by the counit of `TopCat.sheafEquivKSheaf`. On germs
-it is described by `regZeroSetOverlapSliceKSheafIso_hom_app_kGerm`. -/
+It is `TopCat.KSheaf.sheafComposePullbackKSheafIsoOfIso`: the K-sheaf of the twist of the
+pullback along `c` of `SymplecticGeometry.orientationSheafIsoOfBoundarylessManifold`, followed by
+`TopCat.KSheaf.sheafComposePullbackKSheafIso` for the twisted pullback along the injective `c`
+(`injective_regZeroSetOverlapSliceMap`). On germs it is described by
+`regZeroSetOverlapSliceKSheafIso_hom_app_kGerm`. -/
 noncomputable def regZeroSetOverlapSliceKSheafIso {I J : Finset A} (h : I ⊆ J)
     (h0 : 𝒜.regLocusDim I = 0) :
     letI := 𝒜.regLocusChartedSpace J
@@ -412,7 +402,7 @@ noncomputable def regZeroSetOverlapSliceKSheafIso {I J : Finset A} (h : I ⊆ J)
     (𝒜.regLocusSlice h)
   haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  twistPullbackKSheafIso (𝒜.injective_regZeroSetOverlapSliceMap h) 𝕆ₑ[k, E] I
+  KSheaf.sheafComposePullbackKSheafIsoOfIso 𝕆ₑ[k, E] I (𝒜.injective_regZeroSetOverlapSliceMap h)
     (orientationSheafIsoOfBoundarylessManifold k (𝒜.regLocusSlice h)
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
 
@@ -426,7 +416,7 @@ theorem regZeroSetOverlapSliceKSheafIso_def {I J : Finset A} (h : I ⊆ J)
         (𝒜.regLocusDim I)).toHomeomorph.chartedSpaceComp (𝒜.regLocusSlice h)
       haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
         (𝒜.regLocusSlice h)
-      twistPullbackKSheafIso (𝒜.injective_regZeroSetOverlapSliceMap h) 𝕆ₑ[k, E] I
+      KSheaf.sheafComposePullbackKSheafIsoOfIso 𝕆ₑ[k, E] I (𝒜.injective_regZeroSetOverlapSliceMap h)
         (orientationSheafIsoOfBoundarylessManifold k (𝒜.regLocusSlice h)
           (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))) :=
   (rfl)
@@ -479,8 +469,8 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
   rw [regZeroSetOverlapSliceKSheafIso_def]
-  exact map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app
-    (𝒜.injective_regZeroSetOverlapSliceMap h) 𝕆ₑ[k, E] I _ V L' hL
+  exact KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app
+    𝕆ₑ[k, E] I (𝒜.injective_regZeroSetOverlapSliceMap h) _ V L' hL
 
 /-- **`regZeroSetOverlapSliceKSheafIso` intertwines the actions of `Γ_J`**, for `I ⊆ J` with
 `regLocusDim I = 0`. Let `K` be a compact subset of `W = V_I ⊓ V_J`,
