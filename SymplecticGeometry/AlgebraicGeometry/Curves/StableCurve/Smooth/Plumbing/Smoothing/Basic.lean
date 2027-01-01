@@ -659,6 +659,7 @@ theorem smoothingIsoOfEq_mk (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
 
 /-- `TreeCurve.smoothingIsoOfEq` commutes with the maps `TreeCurve.smoothingNormalizationMap` from
 the normalization of `C` to those of the two smoothings. -/
+@[simp]
 theorem smoothingIsoOfEq_smoothingNormalizationMap
     (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
     (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
@@ -700,6 +701,7 @@ theorem smoothingIsoOfDilation_mk {c : ℂ} (hc : c ≠ 0)
 /-- `TreeCurve.smoothingIsoOfDilation` commutes with the maps
 `TreeCurve.smoothingNormalizationMap` from the normalization of `C` to those of the two
 smoothings. -/
+@[simp]
 theorem smoothingIsoOfDilation_smoothingNormalizationMap {c : ℂ} (hc : c ≠ 0)
     (hZ : ∀ e, Z' e = Z e * !![c, 0; 0, 1]) (hτ : τ' = (c ^ 2)⁻¹ • τ)
     (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
