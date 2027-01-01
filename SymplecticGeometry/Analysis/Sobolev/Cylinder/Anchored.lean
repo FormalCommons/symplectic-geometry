@@ -15,6 +15,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.ContDiff
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
 import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.ContDiff
+import SymplecticGeometry.Analysis.Calculus.Deriv.Measurable
 import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
 import SymplecticGeometry.Analysis.Sobolev.Strip.SliceAverage
 import TauCeti.Analysis.SpecialFunctions.ImproperIntegrals
@@ -297,7 +298,8 @@ theorem eLpNorm_exp_mul_smul_sub_right_le_of_contDiffOn {δ : ℝ} (hδ : 0 < δ
       ENNReal.ofReal δ⁻¹ *
         eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Icc a b)) :=
   eLpNorm_exp_mul_smul_sub_right_le_of_eNorm_sub_le hδ hf.continuousOn
-    ((hf.differentiableOn one_ne_zero).aestronglyMeasurable_deriv_of_convex (convex_Icc a b))
+    ((hf.differentiableOn one_ne_zero).aestronglyMeasurable_deriv_of_convex
+      Measure.AbsolutelyContinuous.rfl (convex_Icc a b))
     (fun _ hs ↦
       eNorm_sub_le_lintegral_deriv_of_contDiffOn_Icc (hf.mono (Icc_subset_Icc_left hs.1)) hs.2) hp
 
@@ -311,7 +313,8 @@ theorem eLpNorm_exp_mul_smul_sub_left_le_of_contDiffOn {δ : ℝ} (hδ : 0 < δ)
       ENNReal.ofReal δ⁻¹ *
         eLpNorm (fun s ↦ rexp (δ * (b - s)) • deriv f s) p (volume.restrict (Icc a b)) :=
   eLpNorm_exp_mul_smul_sub_left_le_of_eNorm_sub_le hδ hf.continuousOn
-    ((hf.differentiableOn one_ne_zero).aestronglyMeasurable_deriv_of_convex (convex_Icc a b))
+    ((hf.differentiableOn one_ne_zero).aestronglyMeasurable_deriv_of_convex
+      Measure.AbsolutelyContinuous.rfl (convex_Icc a b))
     (fun _ hs ↦
       eNorm_sub_le_lintegral_deriv_of_contDiffOn_Icc (hf.mono (Icc_subset_Icc_right hs.2)) hs.1) hp
 
@@ -403,7 +406,8 @@ theorem eLpNorm_exp_mul_smul_sub_lim_le_of_contDiffOn {δ : ℝ} (hδ : 0 < δ)
       ENNReal.ofReal δ⁻¹ *
         eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) :=
   eLpNorm_exp_mul_smul_sub_lim_le_of_eNorm_sub_le hδ hf.continuousOn
-    ((hf.differentiableOn one_ne_zero).aestronglyMeasurable_deriv_of_convex (convex_Ici a))
+    ((hf.differentiableOn one_ne_zero).aestronglyMeasurable_deriv_of_convex
+      Measure.AbsolutelyContinuous.rfl (convex_Ici a))
     (fun _ hs ↦ eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn (hf.mono (Ici_subset_Ici.2 hs)) hc)
     hp
 
