@@ -547,8 +547,8 @@ The Weinstein domain $\mathcal W(V,\phi)$.
   after the perturbation of `Morse/BirthDeath/Family.lean` with `A` a
   neighbourhood of the levels, chosen among the strictly plurisubharmonic
   families by `isOpen_setOf_forall_isManifoldStrictlyPlurisubharmonicAt`.
-  So, up to deformation, $\mathcal W(V,\phi)$ does not depend on `φ` among
-  the functions of one ambient family.
+  Hence, among the functions of one ambient family, the choice of `φ`
+  changes $\mathcal W(V,\phi)$ only up to deformation.
 
 ## What the part uses
 
