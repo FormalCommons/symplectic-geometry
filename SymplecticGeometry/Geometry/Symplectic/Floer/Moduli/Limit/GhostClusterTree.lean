@@ -110,7 +110,8 @@ its limit configuration has two points at distance one.
   centres of a constant level, at a rescaled position whose limit is not the place of a child of
   the level, is eventually none of the points `z a`.
 * `BubbleLevelTree.IsRescalingTree.eventually_apply_ne`: distinct points `z a` and `z a'` of
-  such a tree are eventually distinct.
+  such a tree are eventually distinct, so the family `z` is injective
+  (`BubbleLevelTree.IsRescalingTree.injective`).
 * `BubbleLevelTree.IsRescalingTree.tendsto_norm_smul_center_add_smul_sub_apply`: if the points
   `z a` other than `z a₀` are far from `z a₀` at a scale `δ`, that is, their differences with
   `z a₀` divided by `δ` tend to infinity in norm, then so are the points near the centres of a
@@ -843,6 +844,14 @@ theorem eventually_apply_ne (h : T.IsRescalingTree z q φ e c ε) {a a' : s} (ha
       (h.tendsto_smul_apply_sub_center_of_isAncestor hb' hb'a')).eventually_ne hne).mono
       fun ν hν hz ↦ hν ?_
     rw [hz, sub_self]
+
+/-- **The points of the tree are distinct.** Since distinct points `z a` and `z a'` eventually
+differ (`eventually_apply_ne`), the family `z` is injective. -/
+theorem injective (h : T.IsRescalingTree z q φ e c ε) : Function.Injective z := by
+  intro a a' hz
+  by_contra haa'
+  obtain ⟨ν, hν⟩ := (h.eventually_apply_ne haa').exists
+  exact hν (by rw [hz])
 
 /-- **Far from a point, at a level that separates it from another point.** Let `m` be a level
 with two distinct children `b` and `b'`, where `e a₀` lies below `b'` or is `b'`, and let the
