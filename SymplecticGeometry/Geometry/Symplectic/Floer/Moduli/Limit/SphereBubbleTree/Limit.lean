@@ -674,6 +674,11 @@ theorem tendsto_sphereEnergy_totalEnergy :
   rw [totalEnergy_def]
   exact L.tendsto_sphereEnergy
 
+/-- The total energy of the limit is nonnegative: it is the limit of the nonnegative energies
+of the components (`tendsto_sphereEnergy_totalEnergy`). -/
+theorem totalEnergy_nonneg : 0 ≤ L.totalEnergy :=
+  ge_of_tendsto' L.tendsto_sphereEnergy_totalEnergy fun k ↦ (x k).sphereEnergy_nonneg _
+
 @[simp]
 theorem compStrictMono_totalEnergy : (L.compStrictMono hχ).totalEnergy = L.totalEnergy := by
   simp [totalEnergy_def]

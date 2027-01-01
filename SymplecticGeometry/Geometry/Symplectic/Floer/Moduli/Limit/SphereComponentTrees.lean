@@ -343,12 +343,10 @@ theorem le_sum_totalEnergy (h : SphereComponentLimits e δ y c τ) (hy : ∀ ν,
     (ht : (t : AddCircle (1 : ℝ)) = h.t₀ a) :
     ħ ≤ ∑ a' ∈ rootComponentsAt h.p h.i h.s₀ h.t₀ (h.i a) (h.s₀ a, t),
       ∑ d with IsAncestor h.p a' d, (h.L d).totalEnergy := by
-  -- The total energies of the limits are nonnegative, as limits of energies.
-  have hnn (d : Fin h.k) : 0 ≤ (h.L d).totalEnergy :=
-    ge_of_tendsto' (h.L d).tendsto_sphereEnergy_totalEnergy fun ν ↦ (y ν).sphereEnergy_nonneg _
   exact (h.le_sum_isAncestor_totalEnergy hy hħ a).trans <|
     Finset.single_le_sum (f := fun a' ↦ ∑ d with IsAncestor h.p a' d, (h.L d).totalEnergy)
-      (fun _ _ ↦ Finset.sum_nonneg fun d _ ↦ hnn d) (by simpa using ⟨ha, ht.symm⟩)
+      (fun _ _ ↦ Finset.sum_nonneg fun d _ ↦ (h.L d).totalEnergy_nonneg)
+      (by simpa using ⟨ha, ht.symm⟩)
 
 open Classical in
 /-- **Below every component some limit sphere is not constant.** Let `ω` be closed, `M` be
