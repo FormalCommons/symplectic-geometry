@@ -33,6 +33,11 @@ the fixed submodules `LinearMap.fixedSubmodule` of the maps `(φ i).app c`. By n
   two families of endomorphisms restricts to their subfunctors of fixed elements, and
   `CategoryTheory.Functor.fixedSubfunctorIsoConj`: so does any natural isomorphism
   `α : G ≅ G'` for a family `φ` and its conjugate family `α.inv ≫ φ i ≫ α.hom`.
+* `CategoryTheory.Functor.limIsoFixedSubfunctor N`: for a family of actions
+  `N : C ⥤ (SingleObj Γ ⥤ ModuleCat k)` of a monoid `Γ`, the limits of the actions `N.obj c` are,
+  naturally in `c`, the subfunctor of the elements of `(N.obj c).obj *` fixed by every
+  `(N.obj c).map g`. It reads Tau Ceti's limit cone `ModuleCat.isLimitInvariantsCone` of the
+  invariants `ModuleCat.invariants` in this form.
 -/
 
 public section

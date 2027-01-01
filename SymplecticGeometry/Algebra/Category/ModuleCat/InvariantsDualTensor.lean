@@ -10,9 +10,8 @@ public import Mathlib.RepresentationTheory.Basic
 public import SymplecticGeometry.Algebra.Category.ModuleCat.FixedSubmodule
 public import TauCeti.Algebra.Category.ModuleCat.FiniteProjective.Ihom
 
-
 /-!
-# Invariants of a tensor product with a dual line as invariant homomorphisms
+# Invariants of a tensor product with a dual as invariant homomorphisms
 
 Let `k` be a commutative ring, `G` a group, `σ` a representation of `G` on a finitely generated
 projective `k`-module `L`, and `D : SingleObj G ⥤ ModuleCat k` an action of `G` on a module
@@ -20,7 +19,8 @@ identified with the dual `L^∨ = Module.Dual k L`, on which `G` acts by the con
 `σ.dual`. For an action `F` of `G` on a module `X = F.obj *`, Mathlib's contraction
 `dualTensorHom : L^∨ ⊗ X → Hom(L, X)`, `λ ⊗ x ↦ (v ↦ λ(v) • x)`, is bijective
 (`dualTensorHomEquiv`), and intertwines the diagonal action of `g` on `X ⊗ L^∨` with the action
-`ψ ↦ F(g) ∘ ψ ∘ σ(g⁻¹)` on `Hom(L, X)` (as in Mathlib's `Representation.dualTensorHom_comm`). So
+`ψ ↦ F(g) ∘ ψ ∘ σ(g⁻¹)` on `Hom(L, X)`: this is Mathlib's `Representation.dualTensorHom_comm`,
+and Tau Ceti's `Representation.Equiv.dualTensorHomOfProjective`, for actions given as functors. So
 the invariants of `X ⊗ L^∨`, the limit of the action `F ⊗ D`, are the homomorphisms `L → X` that
 every `ψ ↦ F(g) ∘ ψ ∘ σ(g⁻¹)` fixes, naturally in `F`.
 
@@ -64,7 +64,6 @@ theorem ihomConjAction_app (g : G) (F : SingleObj G ⥤ ModuleCat.{u} k) :
         (pre (ofHom (σ g⁻¹))).app _ :=
   (rfl)
 
-@[simp]
 theorem ihomConjAction_app_apply_apply (g : G) (F : SingleObj G ⥤ ModuleCat.{u} k)
     (ψ : L ⟶ F.obj (SingleObj.star G)) (v : L) :
     ((ihomConjAction σ g).app F ψ).hom v =
@@ -92,7 +91,6 @@ theorem tensorDualIsoIhom_hom_app (F : SingleObj G ⥤ ModuleCat.{u} k) :
       (β_ _ _).hom ≫ (dualTensorIhomIso L _).hom :=
   (rfl)
 
-@[simp]
 theorem tensorDualIsoIhom_hom_app_tmul_apply (F : SingleObj G ⥤ ModuleCat.{u} k)
     (m : F.obj (SingleObj.star G)) (d : D.obj (SingleObj.star G)) (v : L) :
     (((tensorDualIsoIhom e).hom.app F).hom (m ⊗ₜ d)).hom v = e.hom d v • m := by
