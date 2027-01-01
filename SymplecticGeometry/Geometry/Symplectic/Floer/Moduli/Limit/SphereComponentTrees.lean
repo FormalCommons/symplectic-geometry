@@ -646,7 +646,8 @@ Since `χ₀` is arbitrary, a source `⟨a, s⟩` whose `s` carries a level of a
 through its reading along `χ₀`: its readings and centres at indices outside the range of `χ₀` are
 free. So the levels of `G` from such sources are not separated by this predicate: two such levels
 may be read from trees with distinct sources that have the same reading along `χ₀`. Only the
-sources `T.IsLevelOrNeckPoint Y` and the sources `⟨a, ⟨d, none⟩⟩` constrain the levels of `G`.
+sources `T.IsLevelOrNeckPoint Y id` and the sources `⟨a, ⟨d, none⟩⟩` constrain the levels of
+`G`.
 The separation of levels from distinct sources over one component is left to the comparison of
 such sources. -/
 def IsLevelSourcesOfMem (j : Fin N) (z : ℝ × ℝ)
@@ -660,7 +661,7 @@ def IsLevelSourcesOfMem (j : Fin N) (z : ℝ × ℝ)
         ∀ d, Set (h.S d).ι) (ιE : ∀ a d, E a d ↪ R.ι),
       (∀ a d, IsAncestor h.p a.val d → ∀ c, U (ιE a d c) = h.u d c) ∧
     ∃ (χ₀ : ℕ → ℕ) (G : Set R.ι),
-      R.IsConstRescaledLevels U id (Sum.elim (T.IsLevelOrNeckPoint Y)
+      R.IsConstRescaledLevels U id (Sum.elim (T.IsLevelOrNeckPoint Y id)
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val (s.2.comp χ₀))
           (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) G ∧
@@ -680,7 +681,7 @@ theorem isLevelSourcesOfMem_def (j : Fin N) (z : ℝ × ℝ)
           ∀ d, Set (h.S d).ι) (ιE : ∀ a d, E a d ↪ R.ι),
         (∀ a d, IsAncestor h.p a.val d → ∀ c, U (ιE a d c) = h.u d c) ∧
       ∃ (χ₀ : ℕ → ℕ) (G : Set R.ι),
-        R.IsConstRescaledLevels U id (Sum.elim (T.IsLevelOrNeckPoint Y)
+        R.IsConstRescaledLevels U id (Sum.elim (T.IsLevelOrNeckPoint Y id)
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val (s.2.comp χ₀))
             (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) G ∧
@@ -779,7 +780,8 @@ theorem IsLevelSourcesOfMem.compStrictMono
   refine (isLevelSourcesOfMem_def ..).2 ⟨fun a ν ↦ Y a (χ ν), fun a ↦ (hY a).comp_strictMono hχ,
     ιT, hιT, E, ιE, hιE, χ₀ ∘ χ, G,
     isConstRescaledLevels_reindex_sumElim_isMergedTreePoint (ψ := id) hG hχ hχ (id_comp χ)
-      (fun _ _ hw ↦ hw.compStrictMono hχ hP) injective_id (fun _ ↦ rfl)
+      (fun _ _ hw ↦ (hw.comp_tendsto hχ.tendsto_atTop).compStrictMono hχ hP) injective_id
+      (fun _ ↦ rfl)
       (Sum.forall.2 ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2,
         fun _ _ _ _ ↦ trivial⟩), hX⟩
 
