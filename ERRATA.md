@@ -3366,6 +3366,34 @@ GinzburgGurel2016, Weinstein1991.
   same in `D7YBY@5`, `6XYWZ@2`, `EZVVT@3` and `ZZGDX@2`.
 - **Issue:** #21999, #22018, #28414.
 
+### Giroux–Pardon's Lemma 6.6 only over an interval
+
+- **Kind:** `difference`.
+- **Where:** [GirouxPardon2017], Lemma 6.6, which `38Z5X` *Abstract
+  Weinstein Lefschetz fibration*, statement `1JFZD@1`, and `YPP90`
+  *Vanishing cycles of a Stein Lefschetz fibration*, statement `PKEGN@1`,
+  cite for the independence of a Weinstein handle attachment of its
+  choices; design of part 80, `design/weinstein-lefschetz-fibrations.md`,
+  Decision 5.
+- **Difference:** the lemma takes a contact manifold $Y$ with a fixed contact
+  form and finitely many disjoint Legendrian spheres in it, each with a
+  parametrization up to the orthogonal group. It considers triples of an
+  elementary Weinstein cobordism with lower end identified with $Y$, the
+  stable manifold of each critical point ending on one of the spheres,
+  and a path joining the two parametrizations; it says this space of
+  triples is weakly contractible:
+  every family over the boundary of a disc of any dimension extends over
+  the disc. The design proves only what the total space needs, the case
+  of the boundary of an interval: two attachments along the same spheres,
+  and attachments along a smooth family of domains and a Legendrian
+  isotopy of the spheres, give deformation equivalent domains
+  (`IsCriticalHandleAttachment.areDeformationEquivalent`, planned in
+  `Weinstein/Handle/Uniqueness.lean`). The higher homotopy groups of that
+  space are not treated.
+- **Compared with:** [GirouxPardon2017] itself, in the authors' arXiv
+  version 1411.6176v3.
+- **Issue:** #33651.
+
 ### Gromov compactness of stable maps is a hypothesis
 
 - **Kind:** `difference`.

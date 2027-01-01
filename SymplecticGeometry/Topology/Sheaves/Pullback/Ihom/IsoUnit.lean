@@ -28,7 +28,11 @@ In the namespace `TopCat.Sheaf`:
   for the twist `Hom(L, -)`, followed by removing the twist at `f^* F`, is the pullback of removing
   the twist at `F`;
 * `pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app`: its form for
-  the inverse of `pullbackSheafComposeIso`.
+  the inverse of `pullbackSheafComposeIso`;
+* `sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_comp_map_of_eq`: hence a morphism
+  `Hom(L, F') ⟶ f^* G` made of the twist of a morphism `a : F' ⟶ f^* F` and the pullback of a
+  morphism `Hom(L, F) ⟶ G` that removes the twist and then applies `R`, removes the twist and then
+  applies `a` and `f^* R`.
 -/
 
 public section
@@ -79,6 +83,26 @@ theorem pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_ho
   rw [← cancel_epi ((pullbackSheafComposeIso (ihom L) f).hom.app F), Iso.hom_inv_id_app_assoc,
     pullbackSheafComposeIso_hom,
     pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app]
+
+/-- Let `N : Hom(L, F) ⟶ G` be a morphism of sheaves on `Y` that is the identification
+`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e` of `Hom(L, F)` with `F`, for
+`e : L ≅ 𝟙_ A`, followed by `R : F ⟶ G`. For a morphism `a : F' ⟶ f^* F` of sheaves on `X`, the
+twist of `a`, then the inverse `Hom(L, f^* F) ≅ f^* Hom(L, F)` of `pullbackSheafComposeIso`, then
+`f^* N`, is that identification at `F'`, followed by `a` and `f^* R`. -/
+@[reassoc]
+theorem sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_comp_map_of_eq
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)] {F G : Y.Sheaf A}
+    {F' : X.Sheaf A} (a : F' ⟶ (pullback A f).obj F)
+    {N : (sheafCompose (Opens.grothendieckTopology Y) (ihom L)).obj F ⟶ G} {R : F ⟶ G}
+    (h : N = (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app F ≫ R) :
+    (sheafCompose (Opens.grothendieckTopology X) (ihom L)).map a ≫
+        (pullbackSheafComposeIso (ihom L) f).inv.app F ≫ (pullback A f).map N =
+      (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app F' ≫ a ≫
+        (pullback A f).map R := by
+  rw [h, Functor.map_comp,
+    pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
+  simp [NatTrans.naturality_assoc]
 
 end PullbackIhomIsoUnit
 

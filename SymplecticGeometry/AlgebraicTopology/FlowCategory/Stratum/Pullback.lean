@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Map
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.FlowModule
+public import SymplecticGeometry.Order.Hom.Set
 public import TauCeti.Order.Hom.Set
 import SymplecticGeometry.CategoryTheory.Monoidal.ListTensor
 
@@ -99,15 +100,14 @@ variable {f W empty} in
 of `W.pullback f` and those below its image. -/
 def iicPullbackOrderIso (s : (W.pullback f).strata empty t) :
     Set.Iic s ≃o Set.Iic (W.strataPullbackOrderIso f empty t s) :=
-  (W.strataPullbackOrderIso f empty t).subtypeEquiv fun _ ↦
-    Set.mem_Iic.trans ((OrderIso.le_iff_le _).symm.trans Set.mem_Iic.symm)
+  (W.strataPullbackOrderIso f empty t).restrictIic s
 
 /-- The order isomorphism `iicPullbackOrderIso s` sends a stratum `r` to `r.map f`. -/
 @[simp]
 lemma coe_coe_iicPullbackOrderIso_apply (s : (W.pullback f).strata empty t) (r : Set.Iic s) :
     ((iicPullbackOrderIso s r : W.strata empty (t.map f)) : Stratum (t.map f)) =
       r.val.val.map f :=
-  (congrArg Subtype.val (OrderIso.subtypeEquiv_apply_coe _ _ r)).trans
+  (congrArg Subtype.val (OrderIso.restrictIic_apply_coe _ _ r)).trans
     (coe_strataPullbackOrderIso_apply ..)
 
 /-- The inverse of `iicPullbackOrderIso s` sends a stratum `r` to `r.comap f`. -/
@@ -116,7 +116,7 @@ lemma coe_coe_iicPullbackOrderIso_symm_apply (s : (W.pullback f).strata empty t)
     (r : Set.Iic (W.strataPullbackOrderIso f empty t s)) :
     (((iicPullbackOrderIso s).symm r : (W.pullback f).strata empty t) : Stratum t) =
       r.val.val.comap f :=
-  (congrArg Subtype.val (OrderIso.subtypeEquiv_symm_apply_coe _ _ r)).trans
+  (congrArg Subtype.val (OrderIso.restrictIic_symm_apply_coe _ _ r)).trans
     (coe_strataPullbackOrderIso_symm_apply ..)
 
 section faceProd
