@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Map
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
@@ -34,7 +35,8 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
 
 * `SymplecticGeometry.Stratum.atlasDim s`: the dimension `gr q - gr p + n - 1 - codim s` of the
   atlas over a stratum `s` of a triple `(σ, p, q)` of dimension `n`, with its behaviour under
-  faces (`Stratum.atlasDim_face`) and products (`Stratum.atlasDim_prod`).
+  faces (`Stratum.atlasDim_face`), products (`Stratum.atlasDim_prod`) and `Stratum.map`
+  (`Stratum.atlasDim_map`).
 * `FlowCategoryDiagram.ImplicitAtlas D k`: an implicit atlas on `D`, with orientation data over
   the commutative ring `k`. For every triple `t` and stratum `s` of `D` it has an atlas
   `atlas t s` on `X t ^≤ s`, with boundary the points whose stratum is not `s`, of dimension
@@ -163,6 +165,15 @@ lemma atlasDim_prod {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (s₁ : Stra
     Triple.gr_q_prodLeft, Triple.gr_p_prodRight, Triple.gr_q_prodRight]
   push_cast [← hn]
   ring
+
+/-- The image of a stratum under `Stratum.map f` has the same atlas dimension: `Triple.map f`
+keeps the dimension and the gradings of the generators, and `Stratum.map f` the codimension.
+The equality is not definitional, since `Triple.map f` transports the generators. -/
+@[simp]
+lemma atlasDim_map {Y : SemiSSet.{u}} {f : Y ⟶ Z} {t : Triple (P.pullback f)} (s : Stratum t) :
+    (s.map f).atlasDim = s.atlasDim := by
+  rw [atlasDim_def, atlasDim_def, codim_map, Triple.gr_p_map, Triple.gr_q_map, Triple.n_map,
+    Generators.pullback_gr, Generators.pullback_gr]
 
 end Stratum
 
