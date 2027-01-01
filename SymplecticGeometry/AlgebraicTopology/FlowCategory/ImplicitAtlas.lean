@@ -1029,7 +1029,6 @@ theorem pullbackOrientation_model :
     ((CellLikeStratification.Orientation.isModelAt_iff _ _).1 h).imp fun b hb I ↦
       (CellLikeStratification.Orientation.normalIso_transport_eq_iff _ _ _ _ _ _).2 (hb I)
 
-
 /-! ### The first compatibility of the pullback -/
 
 open Classical in
@@ -1182,6 +1181,60 @@ noncomputable def pullbackIsoLE {s s' : (D.pullback f).strata t} (h : s ≤ s') 
   · exact hp
   · exact hp
   · exact CellLikeStratification.transport_relabel _ _ _ _ _
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of `pullbackIsoLE`: for strata `s ≤ s'` of `D.pullback f` and a stratum
+`x` below `⟨s, h⟩` among the strata below `s'`, the image of `x` under the order isomorphism of
+`pullbackIsoLE f h`, sent along `FlowModule.iicPullbackOrderIso s` to a stratum of `D`, is the
+image under the order isomorphism of `𝒜.isoLE` (for the images of `s ≤ s'`) of the image of `x`
+along `FlowModule.iicPullbackOrderIso s'`. -/
+theorem iicPullbackOrderIso_pullbackIsoLE_orderIso_apply {s s' : (D.pullback f).strata t}
+    (h : s ≤ s') (x : Iic (⟨s, h⟩ : Iic s')) :
+    FlowModule.iicPullbackOrderIso s ((𝒜.pullbackIsoLE f h).orderIso x) =
+      (𝒜.isoLE ((D.X.strataPullbackOrderIso f _ t).monotone h)).orderIso
+        ⟨FlowModule.iicPullbackOrderIso s' x.val,
+          ((FlowModule.iicPullbackOrderIso s').monotone x.property).trans_eq
+            (Subtype.ext (Subtype.ext (FlowModule.coe_coe_iicPullbackOrderIso_apply ..)))⟩ := by
+  unfold pullbackIsoLE
+  extract_lets hr _ σ' ι' hs' σ₀' Φ σ ι hs Ψ p hp e' hbd' e ht g
+  have hΦ : Φ.orderIso = FlowModule.iicPullbackOrderIso s' := by
+    rw [trans_orderIso, castDimIso_orderIso, comapIso_orderIso, OrderIso.refl_trans]
+  have hΨ : Ψ.orderIso = FlowModule.iicPullbackOrderIso s := by
+    rw [trans_orderIso, castDimIso_orderIso, comapIso_orderIso, OrderIso.refl_trans]
+  refine (congrArg (fun φ ↦ FlowModule.iicPullbackOrderIso s (φ x)) (?_ :
+    _ = (Φ.restrictOfEq ht).orderIso.trans ((𝒜.isoLE hr).orderIso.trans Ψ.orderIso.symm))).trans ?_
+  · apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
+      (restrictCellLikeStratificationTransportIso_orderIso ..))).trans
+    apply (OrderIso.refl_trans _).trans
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) (transportCongr_orderIso ..)).trans
+    apply (OrderIso.refl_trans _).trans
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) (transport_orderIso ..)).trans
+    refine congrArg (OrderIso.trans _) ?_
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
+      (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
+    apply (OrderIso.refl_trans _).trans
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+    apply (OrderIso.refl_trans _).trans
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
+      (relabel_orderIso ..))).trans
+    refine congrArg (OrderIso.trans _) ?_
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
+      (relabelRelabelCongrIso_orderIso ..))).trans
+    apply (OrderIso.refl_trans _).trans
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans _ ·) (ofEq_orderIso _)).trans
+    apply (OrderIso.trans_refl _).trans
+    exact (transport_orderIso ..).trans ((relabel_orderIso ..).trans (symm_orderIso _))
+  · rw [OrderIso.trans_apply, OrderIso.trans_apply, hΨ, OrderIso.apply_symm_apply]
+    congr 1
+    exact Subtype.ext ((Φ.coe_restrictOfEq_orderIso_apply ht x).trans (by rw [hΦ]))
 
 end pullback
 

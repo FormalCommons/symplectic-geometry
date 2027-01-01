@@ -30,7 +30,9 @@ base.
   restriction of `σ` to `s`, transported along the identity of points of `X^≤s`, to the
   restriction of `τ` to `e s`. With the order isomorphism `Iic s ≃o Iic (e s)` induced by `e`
   (`OrderIso.restrictIic`), it is an isomorphism of cell-like stratified atlases
-  (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrict`).
+  (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrict`). For a stratum `t`
+  of `S'` with a proof of `e s = t`, `Iso.restrictOfEq` is the same isomorphism with target the
+  restriction of `τ` to `t`, for use where the two are equal but not by definition.
 * For a homeomorphism `e : X ≃ₜ X'`, restricting the transport `σ.transport e hbd` to `s` gives
   the thickenings `X_I^≤s` of `σ`, over the closed stratum `e(X^≤s)` of `X'`. So it is
   isomorphic, by the identity on points, to the transport of the restriction of `σ` along the
