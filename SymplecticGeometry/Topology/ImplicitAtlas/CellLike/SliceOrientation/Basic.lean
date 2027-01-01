@@ -480,32 +480,9 @@ private theorem regStratumSliceNormalOrientationIso_self_comm_aux
             (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
             (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o) ≫
         (Sheaf.pullbackSheafComposeIso (ihom K) ψ).inv.app _ ≫ (Sheaf.pullback _ ψ).map φ := by
-  have hM :
-      (sheafCompose _ (ihom L')).map
-          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := i) (g := j) rfl).hom.app o ≫
-            (Sheaf.pullbackCompIsoOfEq _ h₁).inv.app o) ≫
-        (Sheaf.pullbackSheafComposeIso (ihom L') r).inv.app _ ≫
-        (Sheaf.pullback _ r).map
-          ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app _ ≫
-            (Sheaf.pullback _ c).map ((Sheaf.pullbackIdIso _ X).inv.app o) ≫
-            (Sheaf.pullbackCompIsoOfEq _ efoot).hom.app o) ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
-        (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o =
-      (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app _ ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := i) (g := j) rfl).hom.app o ≫
-        (Sheaf.pullbackCompIsoOfEq _ h₁).inv.app o ≫
-        (Sheaf.pullback _ r).map
-          ((Sheaf.pullback _ c).map ((Sheaf.pullbackIdIso _ X).inv.app o)) ≫
-        (Sheaf.pullback _ r).map ((Sheaf.pullbackCompIsoOfEq _ efoot).hom.app o) ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
-        (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o := by
-    simp only [Functor.map_comp, Category.assoc]
-    rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
-    rw [← Functor.map_comp_assoc]
-    exact ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.naturality_assoc _ _).trans
-      (by simp only [Functor.id_map, Functor.comp_obj, Category.assoc])
   rw [(CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.naturality_assoc, Functor.id_map,
-    hM, Functor.map_comp_assoc]
+    Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_comp_map_of_eq_assoc _ _ _ rfl,
+    Functor.map_comp_assoc, Functor.map_comp_assoc]
   conv_rhs => rw [← Category.assoc]
   refine Eq.trans ?_ (congrArg (· ≫ _)
     (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit
