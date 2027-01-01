@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.PointChains
 
 /-!
@@ -79,33 +79,6 @@ variable {R : Type u} [Ring R] {B : Type u} [TopologicalSpace B]
           ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)
             (P (f.comp (PLCell.simplexFacetIncl i))))
 
-/-- The map `TauCeti.AcyclicModels.MultiModelPresentation.extend` of
-`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by chains `t f` of the models
-sends the generator of the model of degree `n` at `f` to `t f`. -/
-theorem simplexOverModelPresentation_extend_gen
-    {G : Over (TopCat.of B) ⥤ ChainComplex (ModuleCat.{u} R) ℕ} {m n : ℕ}
-    (t : ∀ f, (G.obj ((simplexOverModelPresentation R B).model n f)).X m)
-    (f : C(PLCell.simplex.{u} n, B)) :
-    (simplexOverModelPresentation R B).extend t ((simplexOverModelPresentation R B).model n f)
-      ((simplexOverModelPresentation R B).gen n f) = t f := by
-  refine (simplexOverModelPresentation_extend_simplexChain
-    (X := (simplexOverModelPresentation R B).model n f)
-    t (identitySimplex n) 1).trans ?_
-  rw [one_smul]
-  have key : ∀ (φ : C(PLCell.simplex.{u} n, PLCell.simplex.{u} n)) (_ : φ = ContinuousMap.id _),
-      (G.map (simplexOverHom ((simplexOverModelPresentation R B).model n f) φ)).f m
-        (t (((simplexOverModelPresentation R B).model n f).hom.hom.comp φ)) = t f := by
-    rintro _ rfl
-    have h : simplexOverHom ((simplexOverModelPresentation R B).model n f)
-        (ContinuousMap.id (PLCell.simplex.{u} n)) = 𝟙 _ :=
-      -- the underlying map is `TopCat.ofHom (ContinuousMap.id _)`, which is the identity
-      Over.OverMorphism.ext (simplexOverHom_left _ _)
-    -- the model at `f` is the standard simplex, so `rw` does not see the identity map of `G` here
-    rw [h]
-    erw [CategoryTheory.Functor.map_id]
-    rfl
-  exact key _ simplicialGenerator_val_identitySimplex
-
 /-- The chains `P f`, as chains of the models of degree `n` of
 `SymplecticGeometry.MFSet.simplexOverModelPresentation`. -/
 private def fillingModelChain (n : ℕ) (f : C(PLCell.simplex.{u} n, B)) :
@@ -145,18 +118,9 @@ private theorem d_fillingModelChain (n : ℕ) (f : C(PLCell.simplex.{u} (n + 1),
         (((Over.forget (TopCat.of B) ⋙ singularChains R).obj
           ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 1) n
           ((simplexOverModelPresentation R B).gen (n + 1) f)) := by
-  rw [simplexOverModelPresentation_gen]
-  erw [singularChains_d_simplexChain]
-  rw [map_sum]
-  erw [fillingModelChain, hP]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_zsmul, simplexOverModelPresentation_extend_simplexChain, one_smul]
-  simp only [Functor.comp_map, Over.forget_map, simplexOverHom_left, fillingModelChain]
-  -- the model at `f` is the standard simplex over `B` through `f`, read through `Over.forget`
-  erw [simplicialGenerator_val_δ, simplicialGenerator_val_identitySimplex]
-  exact congrArg (fun g : C(PLCell.simplex.{u} n, PLCell.simplex.{u} (n + 1)) =>
-    (-1 : ℤ) ^ (i : ℕ) • ((singularChains R).map (TopCat.ofHom g)).f (n + 1) (P (f.comp g)))
-    (ContinuousMap.id_comp _).symm
+  rw [simplexOverModelPresentation_extend_d_gen]
+  simp only [fillingModelChain]
+  exact hP f
 
 /-- The natural transformation `x ↦ Pₙ x - Dₙ₋₁ (∂ x)` on the chains of degree `n + 1`, where
 `Pₙ₊₁` and `Dₙ` are the maps determined by the chains `P` and the chosen chains: the boundaries
@@ -256,19 +220,8 @@ theorem d_simplexFillingChain_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), 
         ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 2)
           (simplexFillingChain P (f.comp (PLCell.simplexFacetIncl i))) := by
   have h := d_fillingGen_succ P hP n f
-  rw [fillingTarget_app_apply, simplexOverModelPresentation_extend_gen,
-    simplexOverModelPresentation_gen] at h
-  refine h.trans (congrArg (P f - ·) ?_)
-  erw [singularChains_d_simplexChain]
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_zsmul, simplexOverModelPresentation_extend_simplexChain, one_smul]
-  simp only [Functor.comp_map, Over.forget_map, simplexOverHom_left]
-  -- the model at `f` is the standard simplex over `B` through `f`, read through `Over.forget`
-  erw [simplicialGenerator_val_δ, simplicialGenerator_val_identitySimplex]
-  exact congrArg (fun g : C(PLCell.simplex.{u} n, PLCell.simplex.{u} (n + 1)) =>
-    (-1 : ℤ) ^ (i : ℕ) • ((singularChains R).map (TopCat.ofHom g)).f (n + 2)
-      (simplexFillingChain P (f.comp g))) (ContinuousMap.id_comp _)
+  rw [fillingTarget_app_apply, simplexOverModelPresentation_extend_gen] at h
+  exact h.trans (congrArg (P f - ·) (simplexOverModelPresentation_extend_d_gen (fillingGen P n) f))
 
 end SymplecticGeometry.MFSet
 

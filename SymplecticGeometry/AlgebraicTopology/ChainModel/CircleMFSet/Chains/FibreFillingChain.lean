@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ProjectedFundamentalChain
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamilyFilling
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily.Filling
 
 /-!
 # The filling chains of the projected fundamental chains
