@@ -214,18 +214,18 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   level of `R` is `C.ιT c`, `ι k j` for a level `j` of some `S k` with `k` in `s`, or
   `C.ιP k x`.
 
-Like every account, `C` gives one choice of witnesses for the constant levels
-`⋃ k, range (C.ιP k)` of `R`, the tree `C.P k` having source `C.level k` and so its points in
-the readings at `C.level k` of the points above
-(`LevelSources.isConstRescaledLevelsAcross_iUnion_range_ιP`).
-
 So, by `HasSameSpheres.hasSphereSum`, for every function `f` from maps to an additive commutative
 monoid that vanishes on constant maps, such as the energy, the sum of `f` over the spheres of `R`
 is its sum over the spheres of `T` plus its sums over the spheres of the trees `S k` for `k` in
 `s`. For the energy, this identity and `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy`
 say that the energies of the spheres of `R` add up to `L.totalEnergy`, the energy of `L.w₀` plus
 the masses of the bubbling points of both charts of `L`, plus the energies of the spheres of the
-trees `S k` for `k` in `s`. -/
+trees `S k` for `k` in `s`.
+
+Like every account, `C` gives one choice of witnesses for the constant levels
+`⋃ k, range (C.ιP k)` of `R`, with sources among the levels of `T` and points among the readings
+and centres allowed at their source (`LevelSources.isConstRescaledLevelsAcross_iUnion_range_ιP`).
+-/
 theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧

@@ -77,9 +77,8 @@ several sets of levels into one for their union.
   trees whose sources become equal must already have had rescalings that are not equivalent.
 * `BubbleLevelTree.LevelSources.isConstRescaledLevelsAcross_iUnion_range_ιP`:
   the images of the constant levels of all the trees of rescaled differences of an account
-  `LevelSources` have one choice of witnesses, the source of each tree being the level of `T` at
-  which it sits. One tree is kept for each level of `T` and base point (`range_ιP_eq`), and two
-  kept trees at one level have distinct base points (`IsRescalingTree.nonequivRescalings_of_ne`).
+  `LevelSources` have one choice of witnesses, with sources among the levels of `T` and points in
+  `Z` of their source.
 
 ## References
 
@@ -1327,19 +1326,17 @@ variable {T : BubbleLevelTree w₁} {u : T.ι → OnePoint ℂ → M} {κ : Type
 open Classical in
 /-- **The constant levels of an account of the levels of `R`.** For an account `C` of where the
 levels of `R` come from (`LevelSources`), the images `⋃ k, range (C.ιP k)` of the levels other
-than the leaves of its trees `C.P k` have one choice of witnesses, whose trees are some of the
-`C.P k`, each with source `C.level k` and so with points in `Z (C.level k)`, and which asks
-nothing of the constant values or of trees at distinct levels of `T`.
-
-One tree is kept for each pair of a level of `T` and a base point; by `range_ιP_eq` the kept
-trees still cover the set. Within one kept tree the rescalings are related by
-`IsRescalingTree.nonequivRescalings`, as in `IsPlacedConstLevelsMap.isConstRescaledLevelsAcross`,
-and two kept trees at one level of `T` have distinct base points, so
-`IsRescalingTree.nonequivRescalings_of_ne` relates them. -/
+than the leaves of its trees `C.P k` have one choice of witnesses, with sources among the levels
+of `T` and points in `Z` of their source, which asks nothing of the constant values or of trees
+at distinct sources. -/
 theorem isConstRescaledLevelsAcross_iUnion_range_ιP (C : R.LevelSources U T u S ι φ Z) :
     R.IsConstRescaledLevelsAcross U φ (fun c z ↦ z ∈ Z c) (fun _ _ _ ↦ True)
       (fun _ _ _ _ _ _ _ _ ↦ True) (⋃ k, range (C.ιP k)) := by
-  -- the kept tree `r q` for each pair `q` of a level of `T` and a base point
+  -- The kept tree `r q` for each pair `q` of a level of `T` and a base point; by `range_ιP_eq`
+  -- the kept trees still cover the set. Within one kept tree the rescalings are related by
+  -- `IsRescalingTree.nonequivRescalings`, as in
+  -- `IsPlacedConstLevelsMap.isConstRescaledLevelsAcross`, and two kept trees at one level of `T`
+  -- have distinct base points, so `IsRescalingTree.nonequivRescalings_of_ne` relates them.
   let p : C.κP → T.ι × (ℝ × ℝ) := fun k ↦ (C.level k, C.wP k)
   let r : range p → C.κP := fun q ↦ q.property.choose
   have hr : ∀ q, p (r q) = q := fun q ↦ q.property.choose_spec
