@@ -25,18 +25,21 @@ and `τ` the action on `o` through `Γ_J → Γ_I`. The compact `c(φ⁻¹ K)` i
 the slice (`coe_map_properPreimage_regZeroSetOverlapFootprint`).
 
 It is the counterpart for the absolute sheaf of
-`TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelBoundaryInvariantKIso`, and is built
-as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceInvariantKIso` is, with the K-sheaf
-isomorphism `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelativeConeKSheafIso` of
-`PartialComplex/OverlapSliceRelativeConeKSheaf.lean` in place of
-`TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`, and without the step through
-`virtualOrientationRelBoundaryι`.
+`TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelBoundaryInvariantKIso`. Both the action
+and the isomorphism are instances of the general constructions
+`SymplecticGeometry.EquivariantStructure.kPushforwardActionConj` and
+`SymplecticGeometry.EquivariantStructure.toKPresheafInvariantPushforwardIsoConj`, for the
+pushforward of the K-sheaf isomorphism
+`TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelativeConeKSheafIso` of
+`PartialComplex/OverlapSliceRelativeConeKSheaf.lean`; unlike
+`TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelBoundaryInvariantKIso`, the
+isomorphism has no step through `virtualOrientationRelBoundaryι`.
 
 ## Main definitions and results
 
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelativeConeKAction`: the action of
   `g ∈ Γ_J` on the K-presheaf `K ↦ Hom(o, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along c(φ⁻¹ K); k))` on `W`,
-  conjugate to `SymplecticGeometry.EquivariantStructure.kPushforwardAction`, with `…_one`,
+  `SymplecticGeometry.EquivariantStructure.kPushforwardActionConj` for this K-sheaf, with `…_one`,
   `…_mul` and `…_app_comp`, its value `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelativeConeInvariantKIso`: the
   isomorphism from the K-presheaf of the restriction to `W` of `virtualOrientationSheaf 𝒜 k` to
@@ -77,8 +80,9 @@ zeros above compact sets of `V_I ∩ V_J`**, for `I ⊆ J` with
 `W = V_I ⊓ V_J`, `c = regZeroSetOverlapSliceMap h` and `o = k ⊗ o(E_I)`, this is the endomorphism
 of the K-presheaf `K ↦ Hom(o, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along c(φ⁻¹ K); k))` on `W`, the pushforward
 along the proper `φ` of the twisted pullback along `c` of `relativeConeHomologyZeroKSheaf`,
-induced by `g`: the action `SymplecticGeometry.EquivariantStructure.kPushforwardAction` of `g` on
-the germs of `𝓞_IJ` along `φ⁻¹(K)`, carried over by `regZeroSetOverlapSliceRelativeConeKSheafIso`.
+induced by `g`: the conjugate `SymplecticGeometry.EquivariantStructure.kPushforwardActionConj`,
+by the pushforward of `regZeroSetOverlapSliceRelativeConeKSheafIso`, of the action of `g` on the
+germs of `𝓞_IJ` along `φ⁻¹(K)`.
 On each value it is `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)` (`regZeroSetOverlapSliceRelativeConeKAction_app_comp`). -/
 noncomputable def regZeroSetOverlapSliceRelativeConeKAction {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) (g : (α : J) → Γ α) :
@@ -110,15 +114,12 @@ noncomputable def regZeroSetOverlapSliceRelativeConeKAction {I J : Finset A} (h 
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
   haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  ((KPresheaf.pushforward (𝒜.regZeroSetOverlapFootprint h)
-      (𝒜.isProperMap_regZeroSetOverlapFootprint h)).mapIso
-      ((ObjectProperty.ι _).mapIso (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf))).inv ≫
-    ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).kPushforwardAction
-        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
-        (𝒜.isProperMap_regZeroSetOverlapFootprint h) g) ≫
+  (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).kPushforwardActionConj
+    (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+    (𝒜.isProperMap_regZeroSetOverlapFootprint h)
     ((KPresheaf.pushforward (𝒜.regZeroSetOverlapFootprint h)
       (𝒜.isProperMap_regZeroSetOverlapFootprint h)).mapIso
-      ((ObjectProperty.ι _).mapIso (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf))).hom
+      ((ObjectProperty.ι _).mapIso (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf))) g
 
 theorem regZeroSetOverlapSliceRelativeConeKAction_def {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) (g : (α : J) → Γ α) :
@@ -129,17 +130,13 @@ theorem regZeroSetOverlapSliceRelativeConeKAction_def {I J : Finset A} (h : I �
         (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
       haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
         (𝒜.regLocusSlice h)
-      ((KPresheaf.pushforward (𝒜.regZeroSetOverlapFootprint h)
-          (𝒜.isProperMap_regZeroSetOverlapFootprint h)).mapIso
-          ((ObjectProperty.ι _).mapIso
-            (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf))).inv ≫
-        ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).kPushforwardAction
-            (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
-            (𝒜.isProperMap_regZeroSetOverlapFootprint h) g) ≫
+      (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).kPushforwardActionConj
+        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+        (𝒜.isProperMap_regZeroSetOverlapFootprint h)
         ((KPresheaf.pushforward (𝒜.regZeroSetOverlapFootprint h)
           (𝒜.isProperMap_regZeroSetOverlapFootprint h)).mapIso
           ((ObjectProperty.ι _).mapIso
-            (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf))).hom :=
+            (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf))) g :=
   (rfl)
 
 /-- The unit of `Γ_J` acts trivially: `regZeroSetOverlapSliceRelativeConeKAction` of `1` is the
@@ -148,12 +145,8 @@ identity. -/
 theorem regZeroSetOverlapSliceRelativeConeKAction_one {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf 1 = 𝟙 _ := by
-  rw [regZeroSetOverlapSliceRelativeConeKAction_def, EquivariantStructure.kPushforwardAction_one]
-  -- `erw`: the composite is taken in the K-presheaves on `W`, a synonym of the functor category
-  erw [Category.id_comp, Iso.inv_hom_id]
-  -- the two sides differ only in the implicit K-presheaves, written `(ObjectProperty.ι _).obj F`
-  -- on one side and `F.obj` on the other
-  rfl
+  rw [regZeroSetOverlapSliceRelativeConeKAction_def]
+  exact EquivariantStructure.kPushforwardActionConj_one _ _ _ _ _
 
 /-- `regZeroSetOverlapSliceRelativeConeKAction` is a left action: `g * g'` acts as `g'` followed
 by `g`. -/
@@ -162,14 +155,8 @@ theorem regZeroSetOverlapSliceRelativeConeKAction_mul {I J : Finset A} (h : I �
     𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf (g * g') =
       𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf g' ≫
         𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf g := by
-  rw [regZeroSetOverlapSliceRelativeConeKAction_def,
-    regZeroSetOverlapSliceRelativeConeKAction_def, regZeroSetOverlapSliceRelativeConeKAction_def,
-    EquivariantStructure.kPushforwardAction_mul]
-  -- `erw`: the composite is taken in the K-presheaves on `W`, a synonym of the functor category
-  erw [Category.assoc, Category.assoc, Category.assoc, Iso.hom_inv_id_assoc]
-  -- the two sides differ only in the implicit K-presheaves, written `(ObjectProperty.ι _).obj F`
-  -- on one side and `F.obj` on the other
-  rfl
+  simp only [regZeroSetOverlapSliceRelativeConeKAction_def]
+  exact EquivariantStructure.kPushforwardActionConj_mul _ _ _ _ _ g g'
 
 /-- **The action of `Γ_J` on `Hom(o, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along C; k))`**, for `I ⊆ J` with
 `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, a compact `K ⊆ W = V_I ⊓ V_J` and
@@ -248,7 +235,8 @@ theorem regZeroSetOverlapSliceRelativeConeKAction_app_comp {I J : Finset A} (h :
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  rw [regZeroSetOverlapSliceRelativeConeKAction_def]
+  rw [regZeroSetOverlapSliceRelativeConeKAction_def,
+    EquivariantStructure.kPushforwardActionConj_def]
   -- `erw`: the composite is taken in the K-presheaves on `W`, a synonym of the functor category
   erw [NatTrans.comp_app, NatTrans.comp_app]
   simp only [Category.assoc]
@@ -269,9 +257,8 @@ of `virtualOrientationSheaf 𝒜 k` to the submodule of
 `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)` (`regZeroSetOverlapSliceRelativeConeKAction_app_comp`).
 
 It is the K-presheaf of the inverse of `regZeroSetOverlapSliceVirtualOrientationIso`, followed by
-`SymplecticGeometry.EquivariantStructure.toKPresheafInvariantPushforwardIso` along the proper `φ`,
-whose fibres are `Γ_J`-orbits, and by the restriction to fixed elements
-(`CategoryTheory.Functor.fixedSubfunctorIsoConj`) of the pushforward of
+`SymplecticGeometry.EquivariantStructure.toKPresheafInvariantPushforwardIsoConj` along the proper
+`φ`, whose fibres are `Γ_J`-orbits, for the pushforward of
 `regZeroSetOverlapSliceRelativeConeKSheafIso`. On germs it is described by
 `coe_regZeroSetOverlapSliceRelativeConeInvariantKIso_hom_app_kGerm_apply`. -/
 noncomputable def regZeroSetOverlapSliceRelativeConeInvariantKIso {I J : Finset A} (h : I ⊆ J)
@@ -301,14 +288,10 @@ noncomputable def regZeroSetOverlapSliceRelativeConeInvariantKIso {I J : Finset 
     (𝒜.regLocusSlice h)
   Presheaf.toKPresheafFunctor.mapIso
       ((sheafToPresheaf _ _).mapIso (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).symm) ≪≫
-    EquivariantStructure.toKPresheafInvariantPushforwardIso
-        (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
-        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
-        (𝒜.isProperMap_regZeroSetOverlapFootprint h) ≪≫
-    Functor.fixedSubfunctorIsoConj
-      ((KPresheaf.pushforward (𝒜.regZeroSetOverlapFootprint h)
-        (𝒜.isProperMap_regZeroSetOverlapFootprint h)).mapIso
-        ((ObjectProperty.ι _).mapIso (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf)))
+    EquivariantStructure.toKPresheafInvariantPushforwardIsoConj
+      (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
+      (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+      (𝒜.isProperMap_regZeroSetOverlapFootprint h)
       (𝒜.regZeroSetOverlapSliceRelativeConeKAction_def k h hf)
 
 theorem regZeroSetOverlapSliceRelativeConeInvariantKIso_def {I J : Finset A} (h : I ⊆ J)
@@ -322,15 +305,10 @@ theorem regZeroSetOverlapSliceRelativeConeInvariantKIso_def {I J : Finset A} (h 
         (𝒜.regLocusSlice h)
       Presheaf.toKPresheafFunctor.mapIso
           ((sheafToPresheaf _ _).mapIso (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).symm) ≪≫
-        EquivariantStructure.toKPresheafInvariantPushforwardIso
-            (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
-            (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
-            (𝒜.isProperMap_regZeroSetOverlapFootprint h) ≪≫
-        Functor.fixedSubfunctorIsoConj
-          ((KPresheaf.pushforward (𝒜.regZeroSetOverlapFootprint h)
-            (𝒜.isProperMap_regZeroSetOverlapFootprint h)).mapIso
-            ((ObjectProperty.ι _).mapIso
-              (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf)))
+        EquivariantStructure.toKPresheafInvariantPushforwardIsoConj
+          (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
+          (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+          (𝒜.isProperMap_regZeroSetOverlapFootprint h)
           (𝒜.regZeroSetOverlapSliceRelativeConeKAction_def k h hf) :=
   (rfl)
 
@@ -376,17 +354,14 @@ theorem coe_regZeroSetOverlapSliceRelativeConeInvariantKIso_hom_app_kGerm_apply
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  rw [regZeroSetOverlapSliceRelativeConeInvariantKIso_def, Iso.trans_hom, Iso.trans_hom]
+  rw [regZeroSetOverlapSliceRelativeConeInvariantKIso_def, Iso.trans_hom]
   refine (congrArg Subtype.val (NatTrans.comp_app_apply (C := (Compacts _)ᵒᵖ)
     (D := ModuleCat.{w} k) _ _ (op K) _)).trans ?_
-  refine (Functor.coe_fixedSubfunctorIsoConj_hom_app_apply _ _ _).trans ?_
   -- `erw`: the K-presheaf maps are applied to germs of sheaves on `W` and on `L`, the same only
-  -- after unfolding `sheafToPresheaf` and `KPresheaf.pushforward`
+  -- after unfolding `sheafToPresheaf`
   erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
-  erw [EquivariantStructure.coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply]
-  -- the two sides differ only in how the inverse of `regZeroSetOverlapSliceVirtualOrientationIso`
-  -- is written
-  rfl
+  exact EquivariantStructure.coe_toKPresheafInvariantPushforwardIsoConj_hom_app_kGerm_apply
+    _ _ _ _ _ K U hU _
 
 end TauCeti.ImplicitAtlasWithBoundary
 
