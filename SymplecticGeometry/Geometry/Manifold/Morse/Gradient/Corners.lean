@@ -146,6 +146,10 @@ twice-broken trajectory is built, for the model gluing in split hyperbolic boxes
 * `IsMorseSmaleGradient.closure_trajectorySpace`: the unbroken trajectories are dense.
 * `IsMorseSmaleGradient.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two`: when
   the space of broken trajectories is one dimensional, the points near a broken one are unbroken.
+* `IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton`: when the space of
+  broken trajectories is one dimensional, a point with a break has exactly one break;
+  `IsMorseSmaleGradient.bijOn_snd_setOf_negGradientBrokenTrajectoryBreaks_eq_singleton`: so the
+  pairs `(r, γ)` with `γ` broken at `r` only are the points with a break, each with its break.
 
 ## References
 
@@ -1050,6 +1054,61 @@ theorem IsMorseSmaleGradient.eventually_mem_trajectoryRecords_of_manifoldMorseIn
     γ.property (Nat.eq_zero_of_not_pos fun hpos ↦ hne ?_)
   exact congrArg Subtype.val
     (e.injOn hγ he ((hzero γ hγ hpos).trans (hzero _ he hpos₀).symm))
+
+/-- **A point with a break of a one-dimensional space of broken trajectories is broken once.**
+Under the hypotheses of `IsMorseSmaleGradient.exists_homeomorph_Ico_brokenTrajectorySpace`, a
+broken trajectory `γ` from `x` to `y` with a break has exactly one break: in a chart of
+`IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace` with values in the
+half-line, its number of breaks is the depth of a point of `ℝ¹`, at most `1`. -/
+theorem IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f x = manifoldMorseIndex 𝓘(ℝ, E) f y + 2)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i)
+    (γ : (negGradientFlow g hf).brokenTrajectorySpace f lv x y)
+    (hbr : (negGradientBrokenTrajectoryBreaks g hf lv x y
+      (γ : lv ⁻¹' Ioo (f y) (f x) → M)).Nonempty) :
+    ∃ r, negGradientBrokenTrajectoryBreaks g hf lv x y (γ : lv ⁻¹' Ioo (f y) (f x) → M) = {r} := by
+  obtain ⟨e, he, hdep⟩ := hMS.exists_openPartialHomeomorph_brokenTrajectorySpace hmorse hg hf
+    (n := 1) (by omega) hdense hlv γ
+  have hle := (𝓡c 1).depthAt_le_finrank ((𝓡c 1) (e γ))
+  rw [hdep γ he, finrank_euclideanSpace_fin, negGradientBrokenTrajectoryNumBreaks_def] at hle
+  have hpos := (negGradientBrokenTrajectoryNumBreaks_pos_iff g hf
+    (fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q) _).2 hbr
+  rw [negGradientBrokenTrajectoryNumBreaks_def] at hpos
+  exact Set.ncard_eq_one.1 (by omega)
+
+/-- **The points with a break of a one-dimensional space of broken trajectories, with their
+break.** Under the hypotheses of
+`IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton`, the second
+projection is a bijection from the pairs `(r, γ)` with `γ` broken at `r` only onto the broken
+trajectories `γ` from `x` to `y` with a break. -/
+theorem IsMorseSmaleGradient.bijOn_snd_setOf_negGradientBrokenTrajectoryBreaks_eq_singleton
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f x = manifoldMorseIndex 𝓘(ℝ, E) f y + 2)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i) :
+    BijOn (Prod.snd : M × (negGradientFlow g hf).brokenTrajectorySpace f lv x y → _)
+      {rγ | negGradientBrokenTrajectoryBreaks g hf lv x y
+        (rγ.2 : lv ⁻¹' Ioo (f y) (f x) → M) = {rγ.1}}
+      {γ | (negGradientBrokenTrajectoryBreaks g hf lv x y
+        (γ : lv ⁻¹' Ioo (f y) (f x) → M)).Nonempty} := by
+  refine ⟨fun rγ hrγ ↦ ?_, fun rγ hrγ rγ' hrγ' heq ↦ ?_, fun γ hγ ↦ ?_⟩
+  · simp only [mem_ofPred_eq] at hrγ ⊢
+    rw [hrγ]
+    exact singleton_nonempty _
+  · simp only [mem_ofPred_eq] at hrγ hrγ'
+    rw [heq, hrγ', singleton_eq_singleton_iff] at hrγ
+    exact Prod.ext hrγ.symm heq
+  · obtain ⟨r, hr⟩ := hMS.exists_negGradientBrokenTrajectoryBreaks_eq_singleton hmorse hg hf hk
+      hdense hlv γ hγ
+    exact ⟨(r, γ), hr, rfl⟩
 
 end SymplecticGeometry
 

@@ -87,6 +87,8 @@ marks of `C` to the marks of the smoothed tree
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`: when the radii fit
   the necks in these coordinates, the closed neck discs of all branches are pairwise disjoint,
   and the centred coordinate of a point in one of them is unique.
+* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.centeredPoint_ne_flagPoint`: such a disc
+  contains no flag point of another branch.
 
 ## References
 
@@ -417,6 +419,17 @@ theorem NeckDiscs.eq_of_centeredPoint_eq {y : C.Flag × Bool ⊕ L → Fin 2 →
       mul_one] at hlt
     have hc'' := norm_pos_iff.2 hc'
     nlinarith
+
+variable {C} in
+/-- **A closed neck disc misses the flag points of the other branches.** If the radii `r` fit
+the necks in the centred coordinates, the point at the centred coordinate `w` at `e'`, with
+`‖w‖ ≤ r e'.1`, is not the flag point of another branch `e`. -/
+theorem NeckDiscs.centeredPoint_ne_flagPoint {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ}
+    {τ : C.Flag → ℂ} {r : C.Flag → ℝ} (h : C.NeckDiscs C.centeredCoord y τ r)
+    {e e' : (serreGraph C.data).E} (hee : e' ≠ e) {w : ℂ} (hw : ‖w‖ ≤ r e'.1) :
+    C.centeredPoint e' w ≠ flagPoint C.data e := fun he ↦
+  hee (h.eq_of_centeredPoint_eq hw (by rw [norm_zero]; exact (h.pos _).le)
+    (he.trans (C.centeredPoint_zero e).symm)).1
 
 end TreeCurve
 

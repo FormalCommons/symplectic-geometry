@@ -41,15 +41,14 @@ variable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 noncomputable def riemannianMetricToEuclidean :
     ContMDiffRiemannianMetric 𝓘(ℝ, E) ω E (fun x : E ↦ TangentSpace 𝓘(ℝ, E) x) :=
   (riemannianMetricVectorSpace _).pullback (toEuclidean (E := E))
-    toEuclidean.contDiff.contMDiff fun x ↦ by
-      rw [ContinuousLinearEquiv.mfderiv_eq]; exact (toEuclidean (E := E)).injective
+    toEuclidean.contDiff.contMDiff fun _ ↦ toEuclidean.isDiffImmersionAt.mfderiv_injective
 
 /-- `riemannianMetricToEuclidean E` is the pull-back of `riemannianMetricVectorSpace` along
 `toEuclidean`. -/
 theorem riemannianMetricToEuclidean_def :
     riemannianMetricToEuclidean E = (riemannianMetricVectorSpace _).pullback
-      (toEuclidean (E := E)) toEuclidean.contDiff.contMDiff fun x ↦ by
-        rw [ContinuousLinearEquiv.mfderiv_eq]; exact (toEuclidean (E := E)).injective :=
+      (toEuclidean (E := E)) toEuclidean.contDiff.contMDiff
+        fun _ ↦ toEuclidean.isDiffImmersionAt.mfderiv_injective :=
   (rfl)
 
 variable {E}
