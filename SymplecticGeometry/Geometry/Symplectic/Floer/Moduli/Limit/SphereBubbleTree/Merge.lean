@@ -63,9 +63,10 @@ be lost, and only when `L.w₀` is constant.
 Every child is placed. The theorem assumes that the points `y k ν` of the children, read through
 `g ν`, eventually lie in the open unit disc of the affine chart, as
 `Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
-(`SphereComponentLimits.lean`) arranges. The first result places every child whose point does not
-tend to `∞`, the node of `a ν` toward its parent; a point that stays in the closed unit disc does
-not tend to `∞`, so no child is left out, and the new tree holds the trees of all the children.
+(`SphereComponentLimits/Exists.lean`) arranges. The first result places every child whose point
+does not tend to `∞`, the node of `a ν` toward its parent; a point that stays in the closed unit
+disc does not tend to `∞`, so no child is left out, and the new tree holds the trees of all the
+children.
 
 A child whose tree has a constant root sphere needs no special treatment: that root has at least
 two children by the stability of `S k`, and stays so in the new tree. Only the root of the new
