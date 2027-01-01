@@ -107,16 +107,16 @@ theorem singular_faceIdx_simplexFacet {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1
 /-- The face map `MFSet.cellFaceMap` of the cell of a singular `(n + 1)`-simplex `f` of `B` at
 the face opposite to the vertex `i`, read on the simplex of `f ∘ dⁱ` through
 `singular_faceIdx_simplexFacet`, is the inclusion `dⁱ = PLCell.simplexFacetIncl i` of that
-face. -/
+face. It is `SymplecticGeometry.MFSet.simplicial_cellFaceMap_comp_eqToHom_simplexFacet`, since the
+face identifications of `singular B` and of `simplicial` are both `PLCell.simplexFaceIso`. -/
 theorem singular_cellFaceMap_comp_eqToHom_simplexFacet {n : ℕ}
     (f : C(PLCell.simplex.{u} (n + 1), B)) (i : Fin (n + 2)) :
     ((singular B).cellFaceMap ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i)).comp
         (ContinuousMap.ofClass (ConcreteCategory.hom (eqToHom (congrArg (singular B).cell
           (singular_faceIdx_simplexFacet f i).symm)))) =
-      PLCell.simplexFacetIncl i :=
-  ContinuousMap.ext fun x => by
-    rw [ContinuousMap.comp_apply, cellFaceMap_apply, PLCell.simplexFacetIncl_apply,
-      singular_faceIso, ContinuousMap.coe_ofClass, PLCell.eqToHom_apply]
+      PLCell.simplexFacetIncl i := by
+  rw [singular_cellFaceMap]
+  exact simplicial_cellFaceMap_comp_eqToHom_simplexFacet i
 
 /-- **The faces of a generator of a family over the MF-set of singular simplices.** Let `F` be a
 family over `singular B` and `g` a generator of degree `n + 1` of its chains whose index is a
