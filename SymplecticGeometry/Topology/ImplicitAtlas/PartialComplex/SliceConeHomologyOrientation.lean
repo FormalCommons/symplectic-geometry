@@ -427,7 +427,98 @@ theorem whiskerLeft_ihomConjAction_comp_eqToHom_relativeCone {a : ℕ}
   rw [NatTrans.comp_app, NatTrans.comp_app, eqToHom_app, Functor.whiskerLeft_app,
     ModuleCat.ihomConjAction_app]
   rw [hK]
-  done
+  have hn : (a : ℤ) = ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) := by
+    have h0 := halfSpaceFunctionalOrZero_ne_zero_iff.1 hf
+    rw [𝒜.regLocusDim_eq_of_natCast_eq ha] at h0 ⊢
+    omega
+  have E1 : (relativeConeKPresheafOf (ModuleCat.of k k)
+      (Set.range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+      (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).obj
+        (op (K.unop.map Subtype.val continuous_subtypeVal)) =
+      (relativeConeKPresheafOf (ModuleCat.of k k)
+        ((𝓡∂ (𝒜.regLocusDim I - 1 + 1)).boundary (𝒜.regLocusSlice hIJ))
+        (Compacts.coeOrderHom (TopCat.of (𝒜.regLocusSlice hIJ)))
+        ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)).obj
+        (op ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint hIJ) K.unop).map
+          (𝒜.regZeroSetOverlapSliceMap hIJ) (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous)) := by
+    rw [𝒜.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion hIJ hf, ← hn]
+    exact relativeConeKPresheafOf_obj_eq_of_eq _ _
+      (𝒜.coe_map_properPreimage_regZeroSetOverlapFootprint hIJ hJB K.unop)
+  have hP := (congrArg (fun C ↦ HomologicalComplex.homology C 0) E1).trans
+    (congrArg (fun F ↦ F.obj (op ((Compacts.properPreimage
+      (𝒜.isProperMap_regZeroSetOverlapFootprint hIJ) K.unop).map
+        (𝒜.regZeroSetOverlapSliceMap hIJ) (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous)))
+      (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+        (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1)
+          (𝒜.regLocusSlice hIJ)))).symm
+  have huv : (((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X)).subtypeVal)).obj
+        (𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a)).obj K).map
+          (X := SingleObj.star _) (Y := SingleObj.star _) g =
+      eqToHom hP ≫ (eqToHom (congrArg (fun F ↦ F.obj (op ((Compacts.properPreimage
+      (𝒜.isProperMap_regZeroSetOverlapFootprint hIJ) K.unop).map
+        (𝒜.regZeroSetOverlapSliceMap hIJ) (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous)))
+      (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+        (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1)
+          (𝒜.regLocusSlice hIJ)))) ≫
+        homologyMap ((relativeConeKPresheafOf (ModuleCat.of k k)
+          ((𝓡∂ (𝒜.regLocusDim I - 1 + 1)).boundary (𝒜.regLocusSlice hIJ))
+          (Compacts.coeOrderHom (TopCat.of (𝒜.regLocusSlice hIJ)))
+          ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)).map
+        (homOfLE (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset hIJ g
+          K.unop)).op) 0 ≫
+        homologyMap ((relativeConeKPresheafOfPushforwardIsoOfHomeomorph (ModuleCat.of k k)
+          ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)
+          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+            (𝒜.regLocusSlice hIJ) (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g)
+          ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+            (𝒜.regLocusSlice hIJ) (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g).mapsTo_boundary
+              (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))
+          ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+            (𝒜.regLocusSlice hIJ) (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g).symm.mapsTo_boundary
+              (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))).hom.app
+        (op ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint hIJ) K.unop).map
+          (𝒜.regZeroSetOverlapSliceMap hIJ)
+            (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous))) 0 ≫
+        eqToHom (congrArg (fun F ↦ F.obj (op ((Compacts.properPreimage
+      (𝒜.isProperMap_regZeroSetOverlapFootprint hIJ) K.unop).map
+        (𝒜.regZeroSetOverlapSliceMap hIJ) (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous)))
+      (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+        (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1)
+          (𝒜.regLocusSlice hIJ)))).symm) ≫ eqToHom hP.symm := by
+    change (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map
+      ((relativeConeKPresheafOfMap
+        ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+          g).toContinuousMap
+        (𝒜.mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion hIJ g)
+        (𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB g) a
+        (ModuleCat.of k k)).app (op (K.unop.map Subtype.val continuous_subtypeVal))) = _
+    rw [𝒜.relativeConeKPresheafOfMap_regLocusSlice_app_eq k hIJ hJB ha hf g K.unop E1 E1.symm,
+      Functor.map_comp, Functor.map_comp, Functor.map_comp]
+    have key : ∀ (F : HomologicalComplex (ModuleCat.{w} k) (ComplexShape.up ℤ) ⥤ ModuleCat.{w} k)
+        {X₀ P R Q X₁ : HomologicalComplex (ModuleCat.{w} k) (ComplexShape.up ℤ)}
+        {Y₀ Y₁ : ModuleCat.{w} k} (r : P ⟶ R) (t : R ⟶ Q) (x : X₀ = P) (y : Q = X₁) (a : F.obj X₀ = Y₀)
+        (b : Y₀ = F.obj P) (c : F.obj Q = Y₁) (d : Y₁ = F.obj X₁),
+        F.map (eqToHom x) ≫ F.map r ≫ F.map t ≫ F.map (eqToHom y) =
+          eqToHom a ≫ (eqToHom b ≫ F.map r ≫ F.map t ≫ eqToHom c) ≫ eqToHom d := by
+      intro F X₀ P R Q X₁ Y₀ Y₁ r t x y a b c d
+      subst x y a c
+      simp
+    exact key (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)
+      _ _ _ _ _ _ _ _
+  have key : ∀ (P₁ P₂ : ModuleCat.{w} k) (hP : P₁ = P₂) (u : P₁ ⟶ P₁) (v : P₂ ⟶ P₂),
+      u = eqToHom hP ≫ v ≫ eqToHom hP.symm → ∀ {Q : ModuleCat.{w} k}
+      (p p' : (𝕆ₑ[k, E] I).obj P₁ = Q) (q₁ : Q = (𝕆ₑ[k, E] I).obj P₂)
+      (q₂ : (𝕆ₑ[k, E] I).obj P₂ = Q),
+      ((𝕆ₑ[k, E] I).map u ≫ (pre (ModuleCat.ofHom
+          ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+            (Finset.restrict₂MonoidHom Γ hIJ)) g⁻¹))).app P₁) ≫ eqToHom (Y := Q) p =
+        eqToHom p' ≫ (eqToHom q₁ ≫ (𝕆ₑ[k, E] I).map v ≫ (pre (ModuleCat.ofHom
+          ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+            (Finset.restrict₂MonoidHom Γ hIJ)) g⁻¹))).app P₂) ≫ eqToHom q₂ := by
+    rintro P₁ _ rfl u v rfl Q p p' q₁ q₂
+    simp
+  exact key _ _ hP _ _ huv _ _ _ _
 
 end TauCeti.ImplicitAtlasWithBoundary
 
