@@ -240,6 +240,26 @@ lemma prodFstBase_mk (p : (X × ULift.{u} circleUniversalSpace) × E) :
   rw [prodFstBase_def, CategoryTheory.comp_apply, prodSwap_mk, universalSnd_mk,
     universalProj_apply]
 
+/-- `prodFstBase` is the map of orbit spaces induced by the first projection
+$(X \times ES^1) \times E \to X \times ES^1$, followed by the inverse of
+`baseSpaceOfSpaceHomeomorph`. -/
+-- The domain of the continuous map is the orbit space, as at `universalSnd_mk`.
+lemma prodFstBase_apply
+    (q : orbitRel.Quotient Circle ((X × ULift.{u} circleUniversalSpace) × E)) :
+    DFunLike.coe (F := C(orbitRel.Quotient Circle ((X × ULift.{u} circleUniversalSpace) × E),
+        baseSpace (ofSpace (TopCat.of X))))
+      (prodFstBase X E).hom q =
+        (baseSpaceOfSpaceHomeomorph X).symm
+          ((MulActionHom.fst Circle (X × ULift.{u} circleUniversalSpace)
+            E).orbitRelQuotientContinuousMap continuous_fst q) := by
+  obtain ⟨p, rfl⟩ := Quotient.mk_surjective q
+  refine (prodFstBase_mk X E p).trans ?_
+  rw [← totalSpaceOfSpaceHomeomorph_symm_apply, ← baseSpaceOfSpaceHomeomorph_symm_mk]
+  -- `orbitRelQuotientContinuousMap_mk` cannot be rewritten here, as `continuous_fst` is stated
+  -- for `Prod.fst` and not for the coercion of `MulActionHom.fst`.
+  exact congrArg _ ((MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p).trans
+    (congrArg (Quotient.mk _) (congrFun (MulActionHom.fst_apply _ _ _) p))).symm
+
 variable [ContinuousSMul Circle E]
 
 /-- The map of orbit spaces $W/S^1 \to (X \times E)/S^1$, for $W = (X \times E) \times ES^1$,
