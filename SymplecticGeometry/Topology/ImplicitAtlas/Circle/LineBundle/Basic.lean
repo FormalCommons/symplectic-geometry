@@ -40,6 +40,13 @@ the fibres then lie in one universe, as Tau Ceti's Thom pair `TauCeti.thomPair` 
 circle pair in any universe. Its Thom isomorphism and Euler class are what relate the homology of
 the equivariant chains `circleChains` to that of $B(Y)$.
 
+The class `[x, z]` of a point `x` of $E(Y)$ and of `z : ULift ℂ` depends continuously on the pair:
+`SymplecticGeometry.circleBorel.lineBundleMk P` is this map, continuous by Tau Ceti's
+`TauCeti.AssociatedBundle.continuous_totalSpaceMk_mk`, since the total space of the fibres of
+$\pi$ carries the topology of $E(Y)$ (`TauCeti.MapFiber.totalSpaceHomeomorph`). The class is the
+zero vector exactly when `z = 0` (`SymplecticGeometry.circleBorel.lineBundleMk_zero`,
+`SymplecticGeometry.circleBorel.lineBundleMk_snd_eq_zero_iff`).
+
 Its unit circle bundle is $E(Y)$ itself: `SymplecticGeometry.circleBorel.sphereBundleHomeomorph P`
 sends a point `x` of $E(Y)$ to the class `[x, 1]` over its orbit, a homeomorphism onto the unit
 sphere bundle `TauCeti.sphereBundle` of `lineBundle P` that lies over the quotient map
@@ -80,6 +87,8 @@ local triviality of its unit sphere bundle `TauCeti.sphereBundle`, and its Thom 
   their principal `Circle`-bundle structure as instances.
 * `SymplecticGeometry.circleBorel.lineBundle`: the complex line bundle
   $E(Y) \times_{S^1} \mathbb{C}$ over $B(Y)$.
+* `SymplecticGeometry.circleBorel.lineBundleMk`: the continuous map `(x, z) ↦ [x, z]` from
+  $E(Y) \times \mathbb{C}$ to its total space.
 * `SymplecticGeometry.circleBorel.sphereBundleHomeomorph`: the homeomorphism from $E(Y)$ onto the
   unit circle bundle of `lineBundle P`, `x ↦ [x, 1]`.
 * `SymplecticGeometry.circleBorel.lineBundleMap`: the map of line bundles `[x, z] ↦ [f(x), z]`
@@ -131,6 +140,51 @@ principal `Circle`-bundle $E(Y) \to B(Y)$ and the action of `Circle` on `ℂ` by
 fibres lie in that universe too, as Tau Ceti's Thom pair `TauCeti.thomPair` asks. -/
 abbrev lineBundle : MulAction.orbitRel.Quotient Circle (totalSpace P) → Type u :=
   AssociatedBundle Circle (fiber P) (ULift.{u} ℂ)
+
+/-! ### Classes of points of $E(Y)$ and of `ℂ` -/
+
+/-- **The class map of the Borel line bundle**: the continuous map $E(Y) \times \mathbb{C} \to L_Y$
+sending a point `x` of the Borel total space of `P` and a vector `z` of the model fibre `ULift ℂ`
+to the class `[x, z]` in the fibre of `lineBundle P` over the orbit of `x`. -/
+def lineBundleMk : C(totalSpace P × ULift.{u} ℂ, TotalSpace (ULift.{u} ℂ) (lineBundle P)) where
+  toFun x := ⟨Quotient.mk _ x.1,
+    AssociatedBundle.mk Circle (⟨x.1, rfl⟩ : fiber P (Quotient.mk _ x.1)) x.2⟩
+  continuous_toFun :=
+    -- `(x, z) ↦ (⟨[x], x⟩, z)`, through the inverse of `MapFiber.totalSpaceHomeomorph`, followed
+    -- by the class map of the associated bundle.
+    ((AssociatedBundle.continuous_totalSpaceMk_mk Circle (fiber P) (ULift.{u} ℂ)).comp
+      (((MapFiber.totalSpaceHomeomorph Circle _).symm.continuous.comp continuous_fst).prodMk
+        continuous_snd)).congr fun x ↦ by
+      rw [Function.comp_apply, Function.comp_apply, MapFiber.totalSpaceHomeomorph_symm_apply]
+
+variable {P} in
+/-- The class map sends `(x, z)` to the class `[x, z]` over the orbit of `x`. -/
+theorem lineBundleMk_apply (x : totalSpace P × ULift.{u} ℂ) :
+    lineBundleMk P x = ⟨Quotient.mk _ x.1,
+      AssociatedBundle.mk Circle (⟨x.1, rfl⟩ : fiber P (Quotient.mk _ x.1)) x.2⟩ :=
+  (rfl)
+
+variable {P} in
+/-- The class `[x, z]` lies over the orbit of `x`. -/
+@[simp]
+theorem proj_lineBundleMk (x : totalSpace P × ULift.{u} ℂ) :
+    (lineBundleMk P x).proj = Quotient.mk _ x.1 :=
+  (rfl)
+
+variable {P} in
+/-- The class `[x, 0]` is the zero vector over the orbit of `x`. -/
+theorem lineBundleMk_zero (x : totalSpace P) :
+    lineBundleMk P (x, 0) = zeroSection (ULift.{u} ℂ) (lineBundle P) (Quotient.mk _ x) := by
+  rw [lineBundleMk_apply]
+  exact congrArg (TotalSpace.mk _) (AssociatedBundle.mk_zero _)
+
+variable {P} in
+/-- The class `[x, z]` is the zero vector of its fibre exactly when `z = 0`. -/
+@[simp]
+theorem lineBundleMk_snd_eq_zero_iff (x : totalSpace P × ULift.{u} ℂ) :
+    (lineBundleMk P x).snd = 0 ↔ x.2 = 0 := by
+  rw [lineBundleMk_apply]
+  exact AssociatedBundle.mk_eq_zero_iff _ _
 
 /-! ### $E(Y)$ as the unit circle bundle of `lineBundle P` -/
 
