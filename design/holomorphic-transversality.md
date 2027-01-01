@@ -312,7 +312,7 @@ Runge approximation on a Stein manifold, from the weighted $L^2$ theory.
 
 The first is Hörmander's argument ([Hormander1990], the proof of
 Theorem 4.3.2, adapted to the manifold): cut `H` off near
-`{φ ≤ c + κ}`, and apply `exists_mdifferentiableOn_lintegral_sub_le` on
+`{φ ≤ c + κ}`, and apply `exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le` on
 `Ω = {φ < c₂}` with the weight `t φ`; as `t → ∞` the $L^2$ error on `{φ < c + κ}` tends
 to `0`, and the one-ball mean value bound turns it into a uniform one on
 `{φ ≤ c}`. The second sums corrections on `{φ < c₁ + m}` with errors
