@@ -73,7 +73,8 @@ the model near a critical point is in
   Read through `quotientHessian_mulVec`, the lower bound makes `H` bounded below by `η' / 2` in
   the sup norm; once `C * k ^ (-1/2) < η' / 2`, the near symmetry above and
   `Matrix.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec` make the bilinear form of
-  the quadratic part separating, and `LefschetzModel.exists_linearEquiv_quadric_comp` gives `A`.
+  the quadratic part separating, and `LefschetzModel.exists_linearEquiv_quadric_comp_of_card_eq`,
+  with `ι = Fin 2`, gives `A`.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiff_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_fderiv_quotientModel` and

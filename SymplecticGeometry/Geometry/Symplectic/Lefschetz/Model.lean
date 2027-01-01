@@ -42,6 +42,8 @@ rest of the theory uses; most of them hold for every `ι`.
 * `SymplecticGeometry.LefschetzModel.exists_linearEquiv_quadric_comp`: a complex quadratic form on
   a finite-dimensional space `V` with separating associated bilinear form is `quadric ∘ A` for a
   linear isomorphism `A` onto `Fin n → ℂ`, `n` the dimension of `V`.
+* `SymplecticGeometry.LefschetzModel.exists_linearEquiv_quadric_comp_of_card_eq`: the same, with
+  the coordinates indexed by any finite type `ι` whose cardinality is the dimension of `V`.
 * `SymplecticGeometry.LefschetzModel.manifoldMorseIndex_re_mul_quadric`: for `c ≠ 0`, the
   point `0` is a nondegenerate critical point of `z ↦ Re (c * quadric z)`, of Morse index
   `Fintype.card ι`.
@@ -94,22 +96,22 @@ noncomputable def quadric (z : ι → ℂ) : ℂ :=
   QuadraticMap.weightedSumSquares ℂ (1 : ι → ℂ) z
 
 /-- `quadric` is the sum of squares `QuadraticMap.weightedSumSquares ℂ 1`. -/
-theorem quadric_eq_weightedSumSquares :
-    (quadric : (ι → ℂ) → ℂ) = ⇑(QuadraticMap.weightedSumSquares ℂ (1 : ι → ℂ)) :=
+theorem quadric_def (z : ι → ℂ) :
+    quadric z = QuadraticMap.weightedSumSquares ℂ (1 : ι → ℂ) z :=
   (rfl)
 
-/-- The defining formula of `quadric`. -/
-theorem quadric_def (z : ι → ℂ) : quadric z = ∑ i, z i ^ 2 := by
-  simp [quadric_eq_weightedSumSquares, QuadraticMap.weightedSumSquares_apply, sq]
+/-- `quadric` in coordinates: the sum of the squares of the coordinates. -/
+theorem quadric_apply (z : ι → ℂ) : quadric z = ∑ i, z i ^ 2 := by
+  simp [quadric_def, QuadraticMap.weightedSumSquares_apply, sq]
 
 /-- `quadric` on `ℂ²` is `z ↦ z₁² + z₂²`. -/
 theorem quadric_fin_two (z : Fin 2 → ℂ) : quadric z = z 0 ^ 2 + z 1 ^ 2 := by
-  simp [quadric_def, Fin.sum_univ_two]
+  simp [quadric_apply, Fin.sum_univ_two]
 
 /-- `quadric` is invariant under a relabelling of the coordinates. -/
 theorem quadric_comp_equiv {κ : Type*} [Fintype κ] (e : ι ≃ κ) (z : κ → ℂ) :
     quadric (z ∘ e) = quadric z := by
-  simp only [quadric_def, Function.comp_apply]
+  simp only [quadric_apply, Function.comp_apply]
   exact e.sum_comp fun i ↦ z i ^ 2
 
 variable (ι) in
@@ -135,7 +137,7 @@ theorem quadricForm_flip : (quadricForm ι).flip = quadricForm ι := by
 
 /-- The quadric is the diagonal of `quadricForm`. -/
 theorem quadricForm_apply_self (z : ι → ℂ) : quadricForm ι z z = quadric z := by
-  simp [quadric_def, sq]
+  simp [quadric_apply, sq]
 
 /-- `quadric` as the diagonal of `quadricForm`. -/
 theorem quadric_eq_quadricForm_apply_self :
@@ -176,11 +178,11 @@ theorem analyticAt_quadric (z : ι → ℂ) : AnalyticAt ℂ quadric z :=
 /-- The quadric vanishes at the origin. -/
 @[simp]
 theorem quadric_zero : quadric (0 : ι → ℂ) = 0 := by
-  simp [quadric_def]
+  simp [quadric_apply]
 
 /-- The quadric is homogeneous of degree two. -/
 theorem quadric_smul (a : ℂ) (z : ι → ℂ) : quadric (a • z) = a ^ 2 * quadric z := by
-  simp only [quadric_def, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.mul_sum]
+  simp only [quadric_apply, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.mul_sum]
 
 /-- The complex Hessian of the quadric is the constant `2 • quadricForm ι`. -/
 theorem fderiv_fderiv_quadric (z : ι → ℂ) :
@@ -199,7 +201,7 @@ theorem exists_linearEquiv_quadric_comp {V : Type*} [AddCommGroup V] [Module ℂ
     ∃ A : V ≃ₗ[ℂ] (Fin (finrank ℂ V) → ℂ), ⇑Q = quadric ∘ A := by
   obtain ⟨e⟩ := Q.equivalent_weightedSumSquares_of_isAlgClosed hQ
   refine ⟨e.toLinearEquiv, funext fun v ↦ ?_⟩
-  rw [Function.comp_apply, quadric_eq_weightedSumSquares]
+  rw [Function.comp_apply, quadric_def]
   exact (e.map_app v).symm
 
 /-- The normal form `exists_linearEquiv_quadric_comp` with coordinates indexed by any finite type
@@ -210,11 +212,9 @@ theorem exists_linearEquiv_quadric_comp_of_card_eq {V : Type*} [AddCommGroup V] 
     ∃ A : V ≃ₗ[ℂ] (ι → ℂ), ⇑Q = quadric ∘ A := by
   obtain ⟨A, hA⟩ := exists_linearEquiv_quadric_comp Q hQ
   refine ⟨A.trans (LinearEquiv.funCongrLeft ℂ ℂ (Fintype.equivFinOfCardEq hι)), ?_⟩
-  rw [hA]
-  funext v
-  rw [Function.comp_apply, Function.comp_apply, LinearEquiv.trans_apply,
-    LinearEquiv.funCongrLeft_apply, ← quadric_comp_equiv (Fintype.equivFinOfCardEq hι) (A v)]
-  exact congrArg quadric (funext fun i ↦ (LinearMap.funLeft_apply _ _ _ _ i).symm)
+  ext v
+  simp [hA, quadric_apply, LinearMap.funLeft_apply,
+    (Fintype.equivFinOfCardEq hι).sum_comp (fun i ↦ A v i ^ 2)]
 
 /-- The only critical point of the quadric is the origin. -/
 theorem fderiv_quadric_eq_zero_iff {z : ι → ℂ} : fderiv ℂ quadric z = 0 ↔ z = 0 := by

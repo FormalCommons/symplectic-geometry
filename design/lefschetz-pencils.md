@@ -353,7 +353,7 @@ of real dimension four, not yet compact.
 Namespace `SymplecticGeometry.LefschetzModel`.
 
 - `quadric : (ι → ℂ) → ℂ` for `[Fintype ι]`, $\sum_i z_i^2$, which is
-  $z_1^2+z_2^2$ for `ι = Fin 2`, with `quadric_def`; its only
+  $z_1^2+z_2^2$ for `ι = Fin 2`, with `quadric_apply`; its only
   critical point is `0`, where its complex Hessian is nondegenerate;
 - `manifoldMorseIndex_re_mul_quadric`: for `λ ≠ 0`, `0` is a
   nondegenerate critical point of `fun z ↦ (λ * quadric z).re`, of Morse
