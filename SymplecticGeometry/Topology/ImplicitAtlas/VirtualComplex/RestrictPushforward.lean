@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.RestrictPushforward
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Diagram
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
@@ -24,7 +25,10 @@ virtual complexes.
 
 * **The diagrams.** The maps of partial virtual complexes form a map from the pushforward of the
   interval diagram of partial virtual complexes of `𝒞` to that of `𝒜`
-  (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion`).
+  (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion`). It is the map of
+  partial virtual diagrams along supports
+  (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramSupportHom`) of the inclusions of deformation
+  spaces, for the proper preimage along `Y → X` and the identity.
 * **The virtual cochain complexes.** The identification of the pushforward of a flag total with
   the flag total of the pushed-forward diagram
   (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`), followed by the map of flag totals of
@@ -79,17 +83,42 @@ restriction `𝒞` of `𝒜` to a subthickening over a closed set `Y ⊆ X`, wit
 a finite set `B` of indices: on each interval `I ⊆ J ⊆ B`, the map
 `R^𝒞_IJ(− ∩ Y) ⟶ R^𝒜_IJ` from the pushforward along `Y → X` of the partial virtual complex of `𝒞`
 to that of `𝒜` (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion`), which
-commutes with the weighted interval arrows. -/
+commutes with the weighted interval arrows. It is the map of partial virtual diagrams along
+supports (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramSupportHom`) of the inclusions of
+deformation spaces, for the proper preimage `K ↦ K ∩ Y` on the side of `𝒞` and the identity on
+the side of `𝒜`. -/
 def partialVirtualDiagramPushforwardInclusion (B : Finset A) :
     ((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualDiagram k hΓ d B ⋙
         TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal Y))
           hYc.isProperMap_ofHom_subtypeVal ⟶
-      𝒜.partialVirtualDiagram k hΓ d B where
-  app x := partialVirtualComplexPushforwardInclusion hR hYc k d x.unop.fst.val x.unop.snd.property
-  naturality _ _ _ :=
-    (partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexArrow hR hΓ _ _ _ _).symm
+      𝒜.partialVirtualDiagram k hΓ d B :=
+  -- the pushforward along `Y → X` is, by definition, the precomposition with `K ↦ K ∩ Y`
+  partialVirtualDiagramSupportHom
+    (φ₁ := Compacts.properPreimageOrderHom hYc.isProperMap_ofHom_subtypeVal) (φ₂ := OrderHom.id) k
+    (fun I {_} hJB ↦ deformationInclusion hR I hJB)
+    (fun _ {_} _ ↦ deformationInclusion_deformationAction hR)
+    (fun I {_} hJB ↦ mapsTo_deformationInclusion_compl_deformationSupportHom hR hYc I hJB)
+    (fun hII' hI'J' hJ'J hJB p ↦
+      deformationInclusion_deformationMap hR hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
+    hΓ d
 
 variable {hYc k hΓ d}
+
+/-- The inclusion of the pushed-forward interval diagram is the map of partial virtual diagrams
+along supports of the inclusions of deformation spaces, for the proper preimage along `Y → X` and
+the identity. -/
+theorem partialVirtualDiagramPushforwardInclusion_def (B : Finset A) :
+    partialVirtualDiagramPushforwardInclusion hR hYc k hΓ d B =
+      partialVirtualDiagramSupportHom
+        (φ₁ := Compacts.properPreimageOrderHom hYc.isProperMap_ofHom_subtypeVal)
+        (φ₂ := OrderHom.id) k
+        (fun I {_} hJB ↦ deformationInclusion hR I hJB)
+        (fun _ {_} _ ↦ deformationInclusion_deformationAction hR)
+        (fun I {_} hJB ↦ mapsTo_deformationInclusion_compl_deformationSupportHom hR hYc I hJB)
+        (fun hII' hI'J' hJ'J hJB p ↦
+          deformationInclusion_deformationMap hR hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
+        hΓ d :=
+  (rfl)
 
 -- Not `@[simp]`, for the reason given at `TauCeti.ImplicitAtlas.Core.Shrinking.
 -- partialVirtualDiagramHom_app`.
@@ -104,7 +133,12 @@ theorem partialVirtualDiagramPushforwardInclusion_app (B : Finset A)
         𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property)
       ((partialVirtualDiagramPushforwardInclusion hR hYc k hΓ d B).app x)
       (partialVirtualComplexPushforwardInclusion hR hYc k d x.unop.fst.val x.unop.snd.property) :=
-  (rfl)
+  -- on each compact set, both are the invariant chains of the map of pairs along supports induced
+  -- by the inclusion of deformation spaces
+  NatTrans.ext (funext fun K ↦ by
+    rw [partialVirtualDiagramPushforwardInclusion_def,
+      partialVirtualComplexPushforwardInclusion_def]
+    exact partialVirtualDiagramSupportHom_app_app _ _ _ _ hΓ d x K)
 
 /-! ### The virtual cochain complexes -/
 
@@ -160,10 +194,12 @@ theorem pushforward_map_virtualComplexTopι_comp_virtualComplexPushforwardInclus
     virtualComplexTopι_eq_intervalDiagramTotalVertexι, virtualComplexPushforwardInclusion_def]
   -- The vertex inclusions and the map of totals are typed through the values of the diagrams,
   -- which are the partial virtual complexes only by definition, so `rw` cannot go on; the
-  -- square of a vertex inclusion with the map of totals is applied by unification. The component
-  -- at `[⊤, ⊤]` of the map of diagrams is `partialVirtualComplexPushforwardInclusion`
+  -- square of a vertex inclusion with the map of totals is applied by unification, and then the
+  -- component at `[⊤, ⊤]` of the map of diagrams is `partialVirtualComplexPushforwardInclusion`
   -- (`partialVirtualDiagramPushforwardInclusion_app`).
-  exact TopCat.KPresheaf.pushforward_map_intervalDiagramTotalVertexι_comp _ _ _ _ _ ⊤
+  exact (TopCat.KPresheaf.pushforward_map_intervalDiagramTotalVertexι_comp _ _ _ _
+    (partialVirtualDiagramPushforwardInclusion hR hYc k hΓ d B) ⊤).trans
+      (congrArg (· ≫ _) (partialVirtualDiagramPushforwardInclusion_app hR B _))
 
 end TauCeti.ImplicitAtlas.Core
 

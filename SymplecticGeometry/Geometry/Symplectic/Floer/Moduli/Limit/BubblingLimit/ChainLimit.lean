@@ -280,6 +280,13 @@ theorem fract_notMem_Z_of_mem_P (h : B.ChainLimit e E₀ y hL c) {i : Fin (B.k +
   rw [Int.fract_eq_self.2 hz']
   exact Finset.disjoint_right.1 (h.disjoint_Z_P i) hz
 
+/-- **The points of `h.Z i ∪ h.P i` are told apart in `ℝ × ℝ/ℤ`.** They lie in the strip
+`ℝ × [0, 1)`, on which the map `(s, t) ↦ (s, t mod 1)` is injective. -/
+theorem injOn_Z_union_P (h : B.ChainLimit e E₀ y hL c) (i : Fin (B.k + 1)) :
+    InjOn (fun z : ℝ × ℝ ↦ (z.1, (z.2 : AddCircle (1 : ℝ)))) ↑(h.Z i ∪ h.P i) :=
+  ((injOn_id univ).prodMap (by simpa using AddCircle.injOn_coe_Ico (p := (1 : ℝ)) 0)).mono
+    (h.subset_univ_prod_Ico i)
+
 open Classical in
 /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
 the tree of `B` at `q` are those over the spheres of the tree `T` at `z` and over the spheres of
