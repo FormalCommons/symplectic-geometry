@@ -119,7 +119,7 @@ Weber's signs of the pieces is then `1` or `-1`, and Tau Ceti's
 turns the two implications of
 `IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace` into equivalences. The
 space is compact when `c` is countable, by
-`SymplecticGeometry.isCompact_brokenTrajectoryRecords_negGradientFlow`, so
+`SymplecticGeometry.compactSpace_brokenTrajectorySpace_negGradientFlow`, so
 `TauCeti.ncard_setOf_isLocalMax_eq_ncard_setOf_isLocalMin_of_forall_exists_homeomorph_Ico` gives
 `IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_ncard_setOf_eq_one`: the
 points of product `-1` are as many as those of product `1`. The steps are those of the private
@@ -974,13 +974,8 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
             1}.ncard := by
   set B := {x : (negGradientFlow g hf).brokenTrajectorySpace f c p q |
     (negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M)).Nonempty}
-  -- The space is compact: a closed part of the compact set of records on its levels.
-  have : CompactSpace ((negGradientFlow g hf).brokenTrajectorySpace f c p q) := by
-    refine isCompact_iff_compactSpace.1 ?_
-    convert (isCompact_brokenTrajectoryRecords_negGradientFlow g hf hmorse.finite_criticalPoints
-      (p := p) (r := q) fun i s hs ↦ (hc i s hs).symm).inter_left
-        (isClosed_const (p := p ≠ q)) using 1
-    exact Set.ext fun _ ↦ Flow.mem_brokenTrajectorySpace
+  have := compactSpace_brokenTrajectorySpace_negGradientFlow g hf hmorse.finite_criticalPoints p q
+    fun i s ↦ (hc i s s.property).symm
   -- The local models: half-open intervals at the points of `B`, open sets of `ℝ` elsewhere.
   have hBm : ∀ x ∈ B, ∃ N ∈ 𝓝 x, ∃ (ε : ℝ) (hε : 0 < ε) (e : Ico (0 : ℝ) ε ≃ₜ N),
       (e ⟨0, left_mem_Ico.2 hε⟩ : (negGradientFlow g hf).brokenTrajectorySpace f c p q) = x :=
