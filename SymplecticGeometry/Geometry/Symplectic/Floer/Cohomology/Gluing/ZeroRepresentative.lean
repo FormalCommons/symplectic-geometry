@@ -32,13 +32,14 @@ the nodes, which is not made in this file.
 
 This file proves that the components above are representatives of any function `ξ` on the glued
 domain whose values at the points of the spheres and of the cylinders are those of `u`, read in
-`E` by `ThickenedTrajectory.sobolevEvalL`; that such a `ξ` exists is not proved here. On the
-sphere cores and on the necks and ends the relations are those that the read-back lemmas of
-`Gluing/SphereCore.lean` and `Gluing/CylinderNeckSeminorm.lean` take. On the cylinder cores the
-component is the read-back in the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`,
-while `Gluing/CylinderCoreSeminorm.lean` reads the core in a frame without weight; two such
-components still have the same seminorm, by
-`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. The file also proves that the
+`E` by `ThickenedTrajectory.sobolevEvalL`; that such a `ξ` exists is not proved here. The
+relations are those that the read-back lemmas of `Gluing/SphereCore.lean` (sphere cores),
+`Gluing/CylinderCoreSeminorm.lean` (cylinder cores) and `Gluing/CylinderNeckSeminorm.lean` (necks
+and ends) take. On a cylinder core the component is the read-back in the frame `Φ i` times the
+weight `e^{κ}` of `x.sobolevDomain`, the form of the hypotheses of
+`GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`; so two components that
+read back the same section have the same seminorm on the core, by
+`GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL`. The file also proves that the
 seminorms of these pieces are at most a constant times `‖u‖`, the constant depending only on the
 number of spheres and of cylinders of `x.domain`.
 
