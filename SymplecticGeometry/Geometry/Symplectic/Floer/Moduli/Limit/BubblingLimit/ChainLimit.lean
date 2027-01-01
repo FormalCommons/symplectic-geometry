@@ -57,9 +57,6 @@ with their descendants, tend to the total energies of their limits.
 * `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.setOf_notMem_Z_subset`: the points of a level
   of `B` off its points of attachment lie off the translates of the bubbling points `Z i`, where
   the level converges (`ChainLimit.isCylinderLevelLimit`).
-* `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.exists_forall_mem_of_mem_P_of_isStable`: on
-  stable trajectories, at a point of attachment over `P i`, the tree of rescaled differences
-  behind a level whose points are the lifts has every lift among its points.
 
 ## References
 
@@ -271,7 +268,11 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   of them (`Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem`). From the lifts, the
   constant sphere takes the value `B.cylinderMap q.1 wQ` at the base point `wQ` of the tree of
   rescaled differences, and that tree has among its points the lift of every such root component
-  below which some sphere of the trees of the components is not constant. -/
+  below which some sphere of the trees of the components is not constant. When `ω` is closed and
+  every `y ν` is stable, every such root component has a sphere below it that is not constant, so
+  that tree has every lift among its points: this is
+  `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem.exists_forall_mem_of_isStable` applied
+  to this field. -/
   isLevelSourceOfNotMem_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfNotMem q.1 z (B.cylinderMap q.1) (B.tree q) (B.sphere q)
@@ -344,40 +345,6 @@ theorem hasSphereSum_of_mem_P (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i)
         ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
   (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_finset_sigma_subtype
     (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
-
-/-- **On stable trajectories, the tree behind a ghost level from the lifts has every lift among
-its points.** Let `q` be a point of attachment of `B` over a point `z ∈ P i`, let `ω` be closed,
-and let every `y ν` be stable. Then there are lifts `Y a` of the shifted points of attachment of
-the root components `a` attached at `z`, and embeddings `ιE a d` of sets of levels of the trees
-of their descendants `d` into the tree of `B` at `q` that keep the spheres, such that every level
-of the tree of `B` at `q` not of this kind is a constant level of a tree of rescaled differences
-whose points all come from one source. When that source is the lifts, the constant sphere takes
-the value `B.cylinderMap q.1 wQ` at the base point `wQ`, and the points of the tree include every
-`Y a`. This strengthens the field `isLevelSourceOfNotMem_of_mem_P`: on stable trajectories every
-root has a sphere below it that is not constant
-(`Trajectory.SphereComponentLimits.exists_isAncestor_ne_const`). -/
-theorem exists_forall_mem_of_mem_P_of_isStable [I.Boundaryless] [CompactSpace M] [T2Space M]
-    (h : B.ChainLimit e E₀ y hL c) (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable)
-    (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ h.P q.1)
-    (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
-    ∃ Y : rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z →
-        ℕ → ℝ × ℝ,
-        (∀ a, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
-          (fun ν ↦ h.spheres.f ν a.val) (fun ν ↦ c (h.lev q.1).1 (h.lev q.1).2 ν) z (Y a)) ∧
-      ∃ (E : rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z →
-          ∀ d, Set (h.spheres.S d).ι) (ιE : ∀ a d, E a d ↪ (B.tree q).ι),
-        (∀ a d, IsAncestor h.spheres.p a.val d → ∀ c, B.sphere q (ιE a d c) = h.spheres.u d c) ∧
-      ∀ X, (∃ (a : rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z)
-          (d : Fin h.spheres.k), IsAncestor h.spheres.p a.val d ∧ ∃ c, ιE a d c = X) ∨
-        (B.tree q).IsConstRescaledLevelWithPoints (B.sphere q) id
-          (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
-            fun s : Σ _ : rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀
-              q.1 z, Trajectory.MergedTreeSource h.spheres.S ↦
-              Trajectory.IsMergedTreePoint y h.spheres.p (fun ν ↦ h.spheres.f ν) h.spheres.g
-                h.spheres.L h.spheres.S h.spheres.u s.1.val s.2)
-          (Sum.elim (fun _ wQ m ↦ m = B.cylinderMap q.1 wQ) fun _ _ _ ↦ True)
-          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, Y a ∈ W) fun _ _ ↦ True) X :=
-  (h.isLevelSourceOfNotMem_of_mem_P q z hz hq).exists_forall_mem_of_isStable hω hy
 
 open Classical in
 /-- A root component attached at no point of attachment of `B` leaves no spheres: the sums over
