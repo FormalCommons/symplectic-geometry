@@ -26,7 +26,10 @@ the same components (`deformSegmentPoint`, `mem_segmentSet_deformDomain_iff`), t
 normalization of the gluing of that segment by `TreeCurve.smoothingNormalizationMap` and
 `TrajectoryDomain.glueSmoothingIso`, and into the glued segment by `gluedSegmentIso`
 (`gluedSegmentPoint`). Its class in the glued domain is the image of `p` under
-`TrajectoryDomain.glueIncl` of the moved domain (`restrictGluedIncl_mk_gluedSegmentPoint`).
+`TrajectoryDomain.glueIncl` of the moved domain (`restrictGluedIncl_mk_gluedSegmentPoint`). At
+the gluing parameter `0`, where the glued domain is `x.domain` (`glueDomainZeroIso`), that class
+is the class of the point of `x.domain` with the component and coordinate of `p`
+(`gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint`).
 
 For these images to form a `Marking`, the positions `w` must be admissible (`admissibleMarks`):
 each `w j` lies off the square-root cores of the necks (`TreeCurve.offSqrtCores`), no `w j` is a

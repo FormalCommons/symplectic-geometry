@@ -120,10 +120,9 @@ segment is the inverse of `TreeCurve.smoothingZeroIso`, as in `ζ.plumbedCurveZe
 (`CurveChart.BranchCoordinates.toIso_plumbedCurveIsoOfEqZero_apply`). So the arrow from the
 marked glued segment agrees with `ζ.plumbedCurveZeroIso`, carried along this equality, after
 `x.φ α`, on the points of the segment
-(`Floer.ThickenedTrajectory.toIso_gluedPlumbedCurveIso_zero_gluedSegmentPoint`).
-The glued domain at the gluing parameter `0` is `x.domain`, and there the point of the glued
-segment of a point `z` of the segment has the class of `z`
-(`GluingParam.gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint`).
+(`Floer.ThickenedTrajectory.toIso_gluedPlumbedCurveIso_zero_gluedSegmentPoint`; see also
+`GluingParam.gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint` in
+`Gluing/GluedMarking.lean`).
 
 ## Main definitions
 
@@ -1101,10 +1100,8 @@ parameter is `(0, 0, x₀)` (`reglueParam_zero`), and the arrow `gluedPlumbedCur
 glued segment, marked at `(x.φ α)⁻¹ ∘ x₀`, onto the plumbed curve agrees with
 `(x.branchCoord α).plumbedCurveZeroIso`, carried along that equality, after `x.φ α`: it sends the
 point `gluedSegmentPoint hr α z` of the glued segment of a point `z` of the segment of `x.domain`
-to the image under that arrow of the point that `x.φ α` gives for `z`. Through the glued domain
-at the gluing parameter `0`, which is `x.domain` (`GluingParam.glueDomainZeroIso`), the class of
-`gluedSegmentPoint hr α z` is the class of `z` in the glued curve of `x.domain`
-(`GluingParam.gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint`). -/
+to the image under that arrow of the point that `x.φ α` gives for `z`. See also
+`GluingParam.gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegmentPoint`. -/
 theorem toIso_gluedPlumbedCurveIso_zero_gluedSegmentPoint (α : A)
     (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
       (0 : x.GluingParam).deformDomain.centeredCoord (0 : x.GluingParam).deformDomain.specialVector

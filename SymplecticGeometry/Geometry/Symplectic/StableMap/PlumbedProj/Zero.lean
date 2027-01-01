@@ -254,23 +254,8 @@ theorem toIso_plumbedCurveIsoOfEqZero_apply (z : Σ i, (c.fibre b₀).X i) :
   subst hpx
   -- Composed as terms: the plumbed tree at `(0, 0, x)` is the smoothing at gluing parameters `0`
   -- only up to unfolding, so `rw` cannot use `NodalGluing.Iso.symm_apply_eq` here.
-  refine (ζ.toIso_plumbedCurveZeroIso_apply hx hp' z).trans
-    ((NodalGluing.Iso.symm_apply_eq _).2 ?_)
-  generalize (c.fibreTreeIso b₀).toIso z = q
-  obtain ⟨u, w⟩ := q
-  rw [StableCurve.TreeCurve.smoothingNormalizationMap_def]
-  have h1 : (c.fibreTree b₀).smoothingMoebius
-      (fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ) *
-        !![1, ((0, 0, x) : ReglueParam c b₀).1 ((c.fibreTreeIso b₀).toIso.branchEquiv.symm e);
-          0, 1])
-      (((0, 0, x) : ReglueParam c b₀).2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm) u = 1 :=
-    -- The gluing parameters `(0, 0, x).2.1 ∘ _` are `0` by unfolding `Prod.snd` and `Pi.zero`.
-    StableCurve.TreeCurve.smoothingMoebius_zero _ u
-  rw [h1, one_smul]
-  -- `rw` cannot use `TreeCurve.smoothingZeroComponentEquiv_symm_apply`: the gluing parameters
-  -- are `0` only up to unfolding.
-  erw [← StableCurve.TreeCurve.smoothingZeroComponentEquiv_symm_apply, AuxiliaryIso.coe_toIso,
-    StableCurve.TreeCurve.smoothingZeroIso_mk]
+  exact (ζ.toIso_plumbedCurveZeroIso_apply hx hp' z).trans ((NodalGluing.Iso.symm_apply_eq _).2
+    (StableCurve.TreeCurve.smoothingZeroIso_smoothingNormalizationMap _ _ _).symm)
 
 /-- **The map of glued curves of the arrow at a parameter equal to `(0, 0, x)` is induced by the
 map onto the plumbed curve.** The map of glued curves of `ζ.plumbedCurveIsoOfEqZero hx hp' hpx`
