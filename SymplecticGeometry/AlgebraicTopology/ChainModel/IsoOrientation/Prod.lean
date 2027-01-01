@@ -491,8 +491,8 @@ theorem orientationEquiv_prodSimplexZero_orientationProd_tmul (s : X.Idx)
         (ULift.{u} (Fin 1))).strictMono.strictMonoOn _),
     toFinsetFinsupp_orientationProd_tmul, toFinsetFinsupp_stdSimplexOrientation_simplex,
     coe_top_simplex, Finset.univ_unique (α := ULift.{u} (Fin 1)),
-    staircaseProd_single_singleton_right (fun σ hσ ↦ Finset.card_pos.mp (by
-      rw [(mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2]; omega)),
+    staircaseProd_single_singleton_right
+      (fun σ hσ ↦ OrderedSimplicialChain.nonempty_of_mem_support_toFinsetFinsupp z.val hσ),
     ← Finsupp.mapDomain_comp]
   -- `(v, pt) ↦ v` undoes `v ↦ (v, pt)`, so the two relabellings compose to the identity.
   refine (congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ ?_)).trans Finsupp.mapDomain_id
