@@ -709,7 +709,7 @@ If some regular locus meets the closed stratum of `s`, exactly two such strata `
 Pardon's Lemma 6.1.5); the untwisted composites through them agree
 (`virtualComplexStratumMap_app_f_comp_virtualComplexStratumMap_app_f_congr`) and the composites
 of coboundaries are opposite (`Orientation.baseChange_coboundary_comp_coboundary_eq_neg`).
-Otherwise the closed stratum of `s` in `X` is empty, and so is the piece of `s`
+Otherwise the closed stratum of `s` in `X` is empty, and the piece of `s` vanishes
 (`isZero_stratumVirtualComplex_obj`). -/
 theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
     ∑ᶠ t : {t : S // s < t ∧ t < u ∧ dim t = dim s + 1},
