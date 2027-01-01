@@ -34,6 +34,8 @@ elements.
 * `SymplecticGeometry.pointSingularChains_d_pointSingularChain`: the differential from degree
   `n + 1` to degree `n` sends the constant simplex to the constant simplex when `n + 1` is even,
   and to `0` when it is odd.
+* `SymplecticGeometry.pointSingularChains_d_one_zero`: the differential from degree `1` to degree
+  `0` vanishes.
 * `SymplecticGeometry.pointSingularChains_d_two_one_smul`,
   `SymplecticGeometry.bijective_pointSingularChains_d`: the differential from degree `2` to degree
   `1` sends `r • pointSingularChain R P 2` to `r • pointSingularChain R P 1`, and, more generally,
@@ -187,6 +189,14 @@ theorem pointSingularChainsEquiv_d {n : ℕ} (x : ((singularChains R).obj P).X (
     rw [hd, Limits.comp_zero, ModuleCat.hom_zero]
     -- The zero map is stated on Tau Ceti's complex, which is `singularChains R` by definition.
     exact LinearMap.zero_apply (M := ((singularChains R).obj P).X (n + 1)) x
+
+/-- The differential of the singular chains of a one-point space from degree `1` to degree `0`
+vanishes: the two faces of a `1`-simplex are the same point. -/
+theorem pointSingularChains_d_one_zero (x : ((singularChains R).obj P).X 1) :
+    ((singularChains R).obj P).d 1 0 x = 0 :=
+  (pointSingularChainsEquiv R P 0).injective (by
+    rw [pointSingularChainsEquiv_d, map_zero, ite_eq_right_iff]
+    exact fun h => absurd h Nat.not_even_one)
 
 /-- The differential of the singular chains of a one-point space from degree `n + 1` to degree
 `n` sends the constant `(n + 1)`-simplex to the constant `n`-simplex when `n + 1` is even, and to

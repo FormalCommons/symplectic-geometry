@@ -289,6 +289,60 @@ theorem simplexOverModelPresentation_extend_simplexChain
   -- `Finsupp.sum_single_index`, up to the definition of the models of the presentation
   exact Finsupp.sum_single_index (zero_smul R _)
 
+/-- The map `TauCeti.AcyclicModels.MultiModelPresentation.extend` of
+`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by chains `t f` of the models
+sends the generator of the model of degree `n` at `f` to `t f`. -/
+theorem simplexOverModelPresentation_extend_gen
+    {G : Over (TopCat.of B) ⥤ ChainComplex (ModuleCat.{u} R) ℕ} {m n : ℕ}
+    (t : ∀ f, (G.obj ((simplexOverModelPresentation R B).model n f)).X m)
+    (f : C(PLCell.simplex.{u} n, B)) :
+    (simplexOverModelPresentation R B).extend t ((simplexOverModelPresentation R B).model n f)
+      ((simplexOverModelPresentation R B).gen n f) = t f := by
+  refine (simplexOverModelPresentation_extend_simplexChain
+    (X := (simplexOverModelPresentation R B).model n f)
+    t (identitySimplex n) 1).trans ?_
+  rw [one_smul]
+  have key : ∀ (φ : C(PLCell.simplex.{u} n, PLCell.simplex.{u} n)) (_ : φ = ContinuousMap.id _),
+      (G.map (simplexOverHom ((simplexOverModelPresentation R B).model n f) φ)).f m
+        (t (((simplexOverModelPresentation R B).model n f).hom.hom.comp φ)) = t f := by
+    rintro _ rfl
+    have h : simplexOverHom ((simplexOverModelPresentation R B).model n f)
+        (ContinuousMap.id (PLCell.simplex.{u} n)) = 𝟙 _ :=
+      -- the underlying map is `TopCat.ofHom (ContinuousMap.id _)`, which is the identity
+      Over.OverMorphism.ext (simplexOverHom_left _ _)
+    -- the model at `f` is the standard simplex, so `rw` does not see the identity map of `G` here
+    rw [h]
+    erw [CategoryTheory.Functor.map_id]
+    rfl
+  exact key _ simplicialGenerator_val_identitySimplex
+
+/-- The map `TauCeti.AcyclicModels.MultiModelPresentation.extend` of
+`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by singular chains `t f` of
+the models sends the boundary of the generator of the model of degree `n + 1` at `f` to
+`∑ i, (-1) ^ i • (dⁱ)_* t (f ∘ dⁱ)`, where `dⁱ = PLCell.simplexFacetIncl i`. -/
+theorem simplexOverModelPresentation_extend_d_gen {m n : ℕ}
+    (t : ∀ f, ((Over.forget (TopCat.of B) ⋙ singularChains R).obj
+      ((simplexOverModelPresentation R B).model n f)).X m)
+    (f : C(PLCell.simplex.{u} (n + 1), B)) :
+    (simplexOverModelPresentation R B).extend t ((simplexOverModelPresentation R B).model (n + 1) f)
+        (((Over.forget (TopCat.of B) ⋙ singularChains R).obj
+          ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 1) n
+          ((simplexOverModelPresentation R B).gen (n + 1) f)) =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+        ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f m
+          (t (f.comp (PLCell.simplexFacetIncl i))) := by
+  rw [simplexOverModelPresentation_gen]
+  erw [singularChains_d_simplexChain]
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_zsmul, simplexOverModelPresentation_extend_simplexChain, one_smul]
+  simp only [Functor.comp_map, Over.forget_map, simplexOverHom_left]
+  -- the model at `f` is the standard simplex over `B` through `f`, read through `Over.forget`
+  erw [simplicialGenerator_val_δ, simplicialGenerator_val_identitySimplex]
+  exact congrArg (fun g : C(PLCell.simplex.{u} n, PLCell.simplex.{u} (n + 1)) =>
+    (-1 : ℤ) ^ (i : ℕ) • ((singularChains R).map (TopCat.ofHom g)).f m (t (f.comp g)))
+    (ContinuousMap.id_comp _)
+
 variable (R B) in
 /-- **The singular chains are acyclic on the standard simplices over `B`**, for the augmentation
 `TauCeti.singularAugment`, since the standard simplices are contractible. -/

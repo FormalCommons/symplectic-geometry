@@ -482,9 +482,8 @@ noncomputable def mappingConeFunctorMap : mappingConeFunctor τ ⟶ mappingConeF
   app X := mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
     (by simpa using congr_app comm X)
   naturality X Y f := by
-    refine Eq.trans (mappingCone.map_comp (comm := (τ.naturality f).symm) ..).symm
-      (Eq.trans ?_ (mappingCone.map_comp (comm' := (τ'.naturality f).symm) ..))
-    congr 1 <;> simp
+    refine mappingCone.map_comp_map (τ.naturality f).symm _ _ (τ'.naturality f).symm ?_ ?_ <;>
+      simp
 
 /-- At each object, `mappingConeFunctorMap α β comm` is the map of mapping cones induced by the
 square at that object. -/
@@ -817,8 +816,7 @@ lemma map_limMap_limMapIso_hom {F' G' : D ⥤ CochainComplex C ℤ} {φ' : F' �
   refine limit.hom_ext fun X ↦ ?_
   rw [Category.assoc, limMapIso_hom_π, Category.assoc, limMap_π, limMapIso_hom_π_assoc,
     NatTrans.mappingConeFunctorMap_app]
-  refine (map_comp ..).symm.trans (Eq.trans ?_ (map_comp ..))
-  congr 1 <;> simp
+  exact map_comp_map _ _ _ _ (by simp) (by simp)
 
 end CochainComplex.mappingCone
 

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Algebra.Homology.Monoidal.Extend
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.ShufflePairFunctor
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import TauCeti.Algebra.Homology.Monoidal.Basic
 
 /-!
@@ -494,11 +495,9 @@ theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
             (𝟙 (ModuleCat.of R R) ×ₘ prodMap f f'))
           ((borelChainMap (ModuleCat.{u} R)).naturality _).symm := by
     rw [CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality_tensorHom_assoc,
-      Category.assoc, ← CochainComplex.mappingCone.map_comp,
-      ← CochainComplex.mappingCone.map_comp]
-    congr 2
-    · exact totalCross_naturality R f f'
-    · exact baseCross_naturality R f f'
+      Category.assoc]
+    exact _ ≫= CochainComplex.mappingCone.map_comp_map _ _ _ _ (totalCross_naturality R f f')
+      (baseCross_naturality R f f')
   exact h
 
 end Naturality
@@ -762,7 +761,7 @@ lemma totalShuffle_comp_map_proj :
   refine (Category.id_comp _).trans ?_
   rw [TopPair.Hom.fst_id]
   congr 1
-  exact ConcreteCategory.hom_ext _ _ fun x ↦ proj_app_fst_apply x
+  exact proj_app_fst P
 
 /-- The product `circleChains.totalCross` followed by the projection
 $E(Y \times Z) \to Y \times Z$ is the projection $E(Y) \to Y$ tensored with the chains of `Q`,

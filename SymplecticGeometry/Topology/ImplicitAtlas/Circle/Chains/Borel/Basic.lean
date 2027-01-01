@@ -672,6 +672,24 @@ lemma proj_app_fst_apply (x : (forget.obj (total.obj P)).fst) :
   rw [proj, forget_map_homMk]
   exact projPair_fst_apply x
 
+variable (P) in
+/-- The ambient map of the Borel projection of `P` is the projection $Y \times ES^1 \to Y$ to
+the first factor. -/
+lemma proj_app_fst :
+    TopPair.Hom.fst (forget.map (proj.app P)) =
+      TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) :=
+  ConcreteCategory.hom_ext _ _ fun x ↦ proj_app_fst_apply x
+
+variable (P) in
+/-- The identification of $Y \times ES^1$ with the ambient space of the total Borel pair of `P`
+(`forget_obj_total_fst`), followed by the ambient map of the Borel projection, is the projection
+$Y \times ES^1 \to Y$ to the first factor. -/
+lemma eqToHom_comp_proj_app_fst :
+    eqToHom (forget_obj_total_fst P).symm ≫ TopPair.Hom.fst (forget.map (proj.app P)) =
+      TopCat.ofHom (X := TopCat.of ((forget.obj P).fst × ULift.{u} circleUniversalSpace))
+        ContinuousMap.fst :=
+  ConcreteCategory.hom_ext _ _ fun x ↦ proj_app_fst_apply x
+
 end circleBorel
 
 namespace circleBorel
