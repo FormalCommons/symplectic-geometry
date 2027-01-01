@@ -413,7 +413,7 @@ theorem movedDomainMap_centeredPoint_bubble
     movedDomainMap hF hy r (g.deformDomain.centeredPoint (f.val, b) w) =
       g.bubbleNeckMap f b (g.bubbleNeckScale f.val) w := by
   have he : g.deformDomain.glueParam g.glueBreakParam g.nodeParam f.val ≠ 0 := by
-    rwa [glueParam_deformDomain, TrajectoryDomain.glueParam_of_notMem_range _ _ _ f.property]
+    rwa [g.glueParam_deformDomain_of_notMem_range f.property]
   exact (movedDomainMap_centeredPoint hF hy hr he hw).trans (g.movedNeckMap_bubble hF f b w)
 
 /-- **The map agrees across the plumbing at a bubble node, in centred coordinates.** Let the
@@ -458,8 +458,7 @@ theorem movedDomainMap_eq_of_glueIncl_eq_bubble
     (hqs : (flagPoint g.deformDomain.data (f.val, !b)).1 = q.1)
     (hpq : TrajectoryDomain.glueIncl h ha p = TrajectoryDomain.glueIncl h ha q) :
     movedDomainMap hF hy r p = movedDomainMap hF hy r q := by
-  have hτ : g.deformDomain.glueParam g.glueBreakParam g.nodeParam f.val = g.nodeParam f.val := by
-    rw [glueParam_deformDomain, TrajectoryDomain.glueParam_of_notMem_range _ _ _ f.property]
+  have hτ := g.glueParam_deformDomain_of_notMem_range f.property
   obtain ⟨w, w', rfl, rfl, hww, -, hw, -, hw'⟩ :=
     hr.exists_centeredPoint_of_smoothingIncl_eq (e := (f.val, b)) hp hq (hτ ▸ hf)
       (by rw [serreGraph_src]; exact hps)
