@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import TauCeti.Topology.Stratification.CellLike
 public import SymplecticGeometry.Order.BooleanAlgebra.Set
+import SymplecticGeometry.AlgebraicTopology.Singular.PairDeformation
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import TauCeti.Geometry.Manifold.LocallyFlat.Bicollar
 import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.HalfSpaces
@@ -36,6 +37,19 @@ model `D × ℝ`, by the excision of a pair to its preimage under an open embedd
 `SymplecticGeometry/AlgebraicTopology/Singular/PairMap.lean`. In the model, the map is an
 isomorphism (`TopPair.isIso_biprodDesc_singularHomologyMap_halfSpaces`), and so it is in `B`
 (`TopPair.isIso_biprodDesc_singularHomologyMap_halfSpaces_of_isOpenEmbedding`).
+
+For the same `K`, the inclusion of pairs `(bF, bF ∖ K) ⟶ ((F ∖ K) ∪ bF, F ∖ K)` also induces an
+isomorphism in every degree, and so does the one for `F'`. This is not a plain case of excision:
+the set to excise, the part of `F ∖ bF` outside `K`, has closure meeting `bF ∩ K` on the frontier
+of `K`. In the model, the pair is excised instead to its part of height less than `s`, which the
+straight-line homotopy to height `0` deforms onto the boundary pair
+(`TopPair.isIso_singularHomologyMap_boundary_of_isOpenEmbedding`, with the deformation
+`TopPair.isIso_singularHomologyMap_zeroSlice_heightLT` of
+`Singular/MayerVietoris/HalfSpaces.lean`). The same steps prove
+`TauCeti.IsCollar.isIso_singularHomologyMap_ofSubsetInnerPairMap_compl_image_segments`
+(`LocalHomology/Boundary/CollarExcision.lean`) for a one-sided collar in an ambient space, with
+the pairs written through complements in that space; here the pairs are subspaces of `X` and the
+collar is a half of the bicollar `b`.
 
 For `d = 0` the boundaries `bF` and `bF'`, and so `C`, are empty, and there is no point `y ∈ C`.
 
@@ -179,6 +193,128 @@ theorem isIso_biprodDesc_singularHomologyMap_halfSpaces_of_isOpenEmbedding (hFB 
     exact congrArg (TopPair.singularHomologyMap · R n)
       (ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ by simp [gU, gL, gB])
 
+/-- Excision of `((F ∖ K) ∪ bF, F ∖ K)` to the part of height less than `s` of its preimage
+under `b`: the pair `M = {0 ≤ t < s, t = 0 ∨ v ∉ L}`, `M' = {0 ≤ t < s, v ∉ L}` of the model,
+mapped into `X` by a map `g` that agrees with `b`. -/
+private theorem isIso_singularHomologyMap_heightLT_of_isOpenEmbedding [T2Space X] {F bF K : Set X}
+    (hFB : F ⊆ B) (hbFF : bF ⊆ F) (hb : IsOpenEmbedding b) (hbF : ∀ p, (b p : X) ∈ F ↔ 0 ≤ p.2)
+    (hbbF : ∀ p, (b p : X) ∈ bF ↔ p.2 = 0) (hs : 0 < s) (hL : IsCompact L)
+    (hK : (fun p ↦ (b p : X)) '' (L ×ˢ Icc (-s) s) = K)
+    (g : C(↥{p : V × ℝ | 0 ≤ p.2 ∧ p.2 < s ∧ (p.2 = 0 ∨ p.1 ∉ L)}, ↥((F \ K) ∪ bF)))
+    (hgb : ∀ p, (g p : X) = b p)
+    (hg : ∀ p : ↥{p : V × ℝ | 0 ≤ p.2 ∧ p.2 < s ∧ (p.2 = 0 ∨ p.1 ∉ L)},
+      (p : V × ℝ) ∈ {p : V × ℝ | 0 ≤ p.2 ∧ p.2 < s ∧ p.1 ∉ L} → (g p : X) ∈ F \ K) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
+      (Y := TopCat.of X) (s := {p : V × ℝ | 0 ≤ p.2 ∧ p.2 < s ∧ p.1 ∉ L})
+      (t := {p : V × ℝ | 0 ≤ p.2 ∧ p.2 < s ∧ (p.2 = 0 ∨ p.1 ∉ L)})
+      (fun _ hp ↦ ⟨hp.1, hp.2.1, Or.inr hp.2.2⟩) subset_union_left g hg)
+      R n) := by
+  set f : V × ℝ → X := fun p ↦ (b p : X)
+  have hfc : Continuous f := continuous_subtypeVal.comp hb.continuous
+  have hfinj : Function.Injective f := Subtype.val_injective.comp hb.isEmbedding.injective
+  have hmemK (p : V × ℝ) : f p ∈ K ↔ p ∈ L ×ˢ Icc (-s) s := by rw [← hK, hfinj.mem_set_image]
+  -- A point of height in `[0, s)` lies in `L ×ˢ [-s, s]` exactly when it lies over `L`.
+  have hK'mem {p : V × ℝ} (h0 : 0 ≤ p.2) (hps : p.2 < s) : p ∈ L ×ˢ Icc (-s) s ↔ p.1 ∈ L := by
+    have : p.2 ∈ Icc (-s) s := ⟨by linarith, hps.le⟩
+    simp [mem_prod, this]
+  have hPB : (F \ K) ∪ bF ⊆ B := union_subset (sdiff_subset.trans hFB) (hbFF.trans hFB)
+  -- The points of `K` on `bF` form the compact set `f (L × {0})`.
+  have hK0c : IsClosed (f '' (L ×ˢ {0})) := ((hL.prod isCompact_singleton).image hfc).isClosed
+  refine isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding (X := TopCat.of (V × ℝ))
+    (Y := TopCat.of X) (O := Set.inclusion hPB ⁻¹' (b '' {p | p.2 < s}))
+    (W := Subtype.val ⁻¹' (f '' (L ×ˢ {0}))ᶜ) R _ subset_union_left g hg ?_ ?_
+    ((hb.isOpenMap _ (isOpen_lt continuous_snd continuous_const)).preimage
+      (continuous_inclusion hPB)) ?_ (hK0c.isOpen_compl.preimage continuous_subtypeVal) ?_ ?_ n
+  · refine (IsEmbedding.of_comp_iff IsEmbedding.subtypeVal).1 ?_
+    rw [show Subtype.val ∘ g = f ∘ Subtype.val from funext hgb]
+    exact (IsEmbedding.subtypeVal.comp hb.isEmbedding).comp IsEmbedding.subtypeVal
+  · intro x hx
+    obtain ⟨h0, hps, -⟩ := x.property
+    refine ⟨h0, hps, fun hL ↦ hx.2 ?_⟩
+    rw [hgb]
+    exact (hmemK x).2 ((hK'mem h0 hps).2 hL)
+  · rintro ⟨x, hx⟩ ⟨p, hps, hp⟩
+    have hpx : f p = x := congrArg Subtype.val hp
+    subst hpx
+    have h0 : 0 ≤ p.2 := (hbF p).1 ((union_subset sdiff_subset hbFF) hx)
+    refine ⟨⟨p, h0, hps, ?_⟩, Subtype.ext (hgb _)⟩
+    by_cases hp0 : p.2 = 0
+    · exact Or.inl hp0
+    · refine Or.inr fun hL ↦ ?_
+      rcases hx with ⟨-, hxK⟩ | hxbF
+      · exact hxK ((hmemK p).2 ((hK'mem h0 hps).2 hL))
+      · exact hp0 ((hbbF p).1 hxbF)
+  · rintro ⟨x, hx | hx⟩ hxW
+    · exact hx
+    · refine ⟨hbFF hx, fun hxK ↦ hxW ?_⟩
+      obtain ⟨p, hp, rfl⟩ := hK ▸ hxK
+      exact ⟨p, ⟨hp.1, (hbbF p).1 hx⟩, rfl⟩
+  · refine eq_univ_of_forall fun ⟨x, hx⟩ ↦ ?_
+    by_cases hxW : x ∈ f '' (L ×ˢ {0})
+    · obtain ⟨p, hp, rfl⟩ := hxW
+      exact Or.inl ⟨p, by simp [show p.2 = 0 from hp.2, hs], rfl⟩
+    · exact Or.inr hxW
+
+/-- **The boundary pair near a bicollared piece of the boundary.** Let `b : V × ℝ → B` be an
+open embedding into a subspace `B` of a Hausdorff space `X` that sends `(v, t)` into `F` exactly
+when `0 ≤ t` and into `bF` exactly when `t = 0`, where `bF ⊆ F ⊆ B`. Let `K` be the image of
+`L ×ˢ [-s, s]` for a compact `L ⊆ V` and `s > 0`. Then the inclusion of pairs
+`(bF, bF ∖ K) ⟶ ((F ∖ K) ∪ bF, F ∖ K)` induces an isomorphism on relative singular homology in
+every degree `n`.
+
+This is not a direct case of excision, since the closure of `F ∖ (K ∪ bF)` meets `bF ∩ K`. In
+the model, the pair `((F ∖ K) ∪ bF, F ∖ K)` is first excised to its part of height less than `s`,
+which then deforms onto `(V × {0}, (V ∖ L) × {0})` by the straight-line homotopy to height `0`. -/
+theorem isIso_singularHomologyMap_boundary_of_isOpenEmbedding [T2Space X] {F bF K : Set X}
+    (hFB : F ⊆ B) (hbFF : bF ⊆ F) (hb : IsOpenEmbedding b) (hbF : ∀ p, (b p : X) ∈ F ↔ 0 ≤ p.2)
+    (hbbF : ∀ p, (b p : X) ∈ bF ↔ p.2 = 0) (hs : 0 < s) (hL : IsCompact L)
+    (hK : (fun p ↦ (b p : X)) '' (L ×ˢ Icc (-s) s) = K) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X)
+      (s := bF \ K) (t := bF) (s' := F \ K) (t' := (F \ K) ∪ bF) sdiff_subset subset_union_left
+      (ContinuousMap.inclusion subset_union_right) fun _ hx ↦ ⟨hbFF hx.1, hx.2⟩) R n) := by
+  set f : V × ℝ → X := fun p ↦ (b p : X)
+  have hfinj : Function.Injective f := Subtype.val_injective.comp hb.isEmbedding.injective
+  have hmemK (p : V × ℝ) : f p ∈ K ↔ p ∈ L ×ˢ Icc (-s) s := by rw [← hK, hfinj.mem_set_image]
+  have hKc : IsClosed K :=
+    hK ▸ ((hL.prod isCompact_Icc).image (continuous_subtypeVal.comp hb.continuous)).isClosed
+  have hKb : K ⊆ range f := hK ▸ image_subset_range _ _
+  -- The model pairs: the boundary `(A, A') = (V × {0}, (V ∖ L) × {0})`, and the part `(M, M')` of
+  -- height less than `s` of the preimage of `((F ∖ K) ∪ bF, F ∖ K)`.
+  set A : Set (V × ℝ) := {p | p.2 = 0}
+  set A' : Set (V × ℝ) := {p | p.2 = 0 ∧ p.1 ∉ L}
+  set M : Set (V × ℝ) := {p | 0 ≤ p.2 ∧ p.2 < s ∧ (p.2 = 0 ∨ p.1 ∉ L)}
+  set M' : Set (V × ℝ) := {p | 0 ≤ p.2 ∧ p.2 < s ∧ p.1 ∉ L}
+  have hAA' : A' ⊆ A := fun p hp ↦ hp.1
+  -- A point of the model whose image lies in `K` lies over `L`.
+  have hMK {p : V × ℝ} (hpK : f p ∈ K) : p.1 ∈ L := ((hmemK p).1 hpK).1
+  -- The comparison maps.
+  let gA : C(A, bF) := ⟨fun p ↦ ⟨f p, (hbbF p).2 p.property⟩, by fun_prop⟩
+  have hgA : ∀ p : A, (p : V × ℝ) ∈ A' → (gA p : X) ∈ bF \ K := fun p hp ↦
+    ⟨(hbbF p).2 hp.1, fun h ↦ hp.2 ((hmemK p).1 h).1⟩
+  let gM : C(M, ↥((F \ K) ∪ bF)) := ⟨fun p ↦ ⟨f p, by
+    obtain ⟨h0, -, h | h⟩ := p.property
+    · exact Or.inr ((hbbF p).2 h)
+    · exact Or.inl ⟨(hbF p).2 h0, fun hK ↦ h (hMK hK)⟩⟩, by fun_prop⟩
+  have hgM : ∀ p : M, (p : V × ℝ) ∈ M' → (gM p : X) ∈ F \ K := fun p hp ↦
+    ⟨(hbF p).2 hp.1, fun hK ↦ hp.2.2 (hMK hK)⟩
+  -- The boundary of the model is excised from `(bF, bF ∖ K)`.
+  have hA : IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
+      (Y := TopCat.of X) hAA' sdiff_subset gA hgA) R n) :=
+    isIso_singularHomologyMap_ofInclusionMap_of_isOpenEmbedding R hAA' sdiff_subset
+      (hbFF.trans hFB) gA (fun _ ↦ rfl) hgA hb hKb hKc (fun p hp ↦ (hbbF p).1 hp)
+      (fun p hp h ↦ ⟨hp, fun hL ↦ h.2 ((hmemK p).2 ⟨hL, by simp [show p.2 = 0 from hp, hs.le]⟩)⟩)
+      subset_rfl n
+  -- The boundary of the model is a deformation retract of `(M, M')`, which is excised from
+  -- `((F ∖ K) ∪ bF, F ∖ K)`; both routes from the model boundary to it agree.
+  refine IsIso.of_isIso_fac_left (f := TopPair.singularHomologyMap (ofInclusionMap
+      (X := TopCat.of (V × ℝ)) (Y := TopCat.of X) hAA' sdiff_subset gA hgA) R n)
+    (hh := IsIso.comp_isIso' (isIso_singularHomologyMap_zeroSlice_heightLT R L hs n)
+      (isIso_singularHomologyMap_heightLT_of_isOpenEmbedding R hFB hbFF hb hbF hbbF hs hL hK gM
+        (fun _ ↦ rfl) hgM n)) ?_
+  simp only [← singularHomologyMap_comp]
+  exact congrArg (TopPair.singularHomologyMap · R n)
+    (ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl)
+
 end TopPair
 
 namespace TauCeti.IsManifoldBoundaryPair
@@ -194,14 +330,16 @@ faces.** In a Hausdorff space `X`, let `B` be a manifold of dimension `d` withou
 in `B` with `bF ∩ K = Cr ∩ K = bF' ∩ K`, such that in every degree `n` the map
 `Hₙ(F, (F ∖ K) ∪ bF) ⊞ Hₙ(F', (F' ∖ K) ∪ bF') ⟶ Hₙ(B, (B ∖ K) ∪ (Cr ∩ K))`
 induced by the two inclusions of pairs is an isomorphism, for coefficients in any object `R` of
-an abelian category. -/
+an abelian category. For the same `K`, the inclusions of pairs
+`(bF, bF ∖ K) ⟶ ((F ∖ K) ∪ bF, F ∖ K)` and `(bF', bF' ∖ K) ⟶ ((F' ∖ K) ∪ bF', F' ∖ K)` also
+induce isomorphisms in every degree. -/
 theorem exists_isIso_biprodDesc_singularHomologyMap [T2Space X]
     (hB : IsManifoldBoundaryPair B ∅ d) (hF : IsManifoldBoundaryPair F bF d)
     (hF' : IsManifoldBoundaryPair F' bF' d) (hFB : F ⊆ B) (hF'B : F' ⊆ B) (hCF : Cr ⊆ bF)
     (hCF' : Cr ⊆ bF') (hy : y ∈ Cr) {W : Set X} (hW : W ∈ 𝓝 y) (hWB : W ∩ B ⊆ F ∪ F')
     (hWC : W ∩ F ∩ F' ⊆ Cr) {N : Set X} (hN : N ∈ 𝓝 y) :
     ∃ (K : Set X) (hK : bF ∩ K = Cr ∩ K) (hK' : bF' ∩ K = Cr ∩ K), IsCompact K ∧ K ⊆ B ∧
-      K ∈ 𝓝[B] y ∧ K ⊆ N ∧ ∀ n : ℕ, IsIso (biprod.desc
+      K ∈ 𝓝[B] y ∧ K ⊆ N ∧ (∀ n : ℕ, IsIso (biprod.desc
         (TopPair.singularHomologyMap (TopPair.ofInclusionMap (X := TopCat.of X)
           (Y := TopCat.of X) (s := (F \ K) ∪ bF) (t := F) (s' := (B \ K) ∪ (Cr ∩ K)) (t' := B)
           (union_subset sdiff_subset hF.subset)
@@ -213,7 +351,15 @@ theorem exists_isIso_biprodDesc_singularHomologyMap [T2Space X]
           (union_subset sdiff_subset hF'.subset)
           (union_subset sdiff_subset (inter_subset_left.trans (hCF.trans (hF.subset.trans hFB))))
           (ContinuousMap.inclusion hF'B) fun _ hx ↦ sdiff_union_subset_sdiff_union_inter hF'B
-            (hF'.subset.trans hF'B) (hK'.subset.trans inter_subset_left) hx) R n)) := by
+            (hF'.subset.trans hF'B) (hK'.subset.trans inter_subset_left) hx) R n))) ∧
+      (∀ n : ℕ, IsIso (TopPair.singularHomologyMap (TopPair.ofInclusionMap (X := TopCat.of X)
+        (Y := TopCat.of X) (s := bF \ K) (t := bF) (s' := F \ K) (t' := (F \ K) ∪ bF)
+        sdiff_subset subset_union_left (ContinuousMap.inclusion subset_union_right)
+        fun _ hx ↦ ⟨hF.subset hx.1, hx.2⟩) R n)) ∧
+      ∀ n : ℕ, IsIso (TopPair.singularHomologyMap (TopPair.ofInclusionMap (X := TopCat.of X)
+        (Y := TopCat.of X) (s := bF' \ K) (t := bF') (s' := F' \ K) (t' := (F' \ K) ∪ bF')
+        sdiff_subset subset_union_left (ContinuousMap.inclusion subset_union_right)
+        fun _ hx ↦ ⟨hF'.subset hx.1, hx.2⟩) R n) := by
   obtain ⟨D, hDC, b, hyD, -, hb, hbp⟩ :=
     hB.exists_isBicollar_inclusion hF hF' hFB hF'B hCF hCF' hy hW hWB hWC hN
   -- `D × ℝ` is an open subspace of the manifold `B`, so it is locally compact; take a compact
@@ -238,7 +384,8 @@ theorem exists_isIso_biprodDesc_singularHomologyMap [T2Space X]
     exact ⟨(hG p).1 hx, p, hp, rfl⟩
   have hK := hKbF hbF hCF
   have hK' := hKbF hbF' hCF'
-  refine ⟨K, hK, hK', hKc, image_subset_iff.2 fun p _ ↦ (b p).property, ?_, ?_, fun n ↦ ?_⟩
+  refine ⟨K, hK, hK', hKc, image_subset_iff.2 fun p _ ↦ (b p).property, ?_, ?_, fun n ↦ ?_,
+    fun n ↦ ?_, fun n ↦ ?_⟩
   · rw [nhdsWithin_eq_map_subtypeVal (hCF.trans (hF.subset.trans hFB) hy), Filter.mem_map]
     have h0 : b (⟨y, hyD⟩, 0) = ⟨y, hCF.trans (hF.subset.trans hFB) hy⟩ :=
       (hb.apply_zero _).trans (Set.inclusion_mk _ _)
@@ -254,6 +401,21 @@ theorem exists_isIso_biprodDesc_singularHomologyMap [T2Space X]
       hF.subset hF'.subset hCF hCF' hb.isOpenEmbedding (fun p ↦ (hbp p).2.1)
       (fun p ↦ (hbp p).2.2.1) (fun p ↦ (hbp p).2.2.2.1) one_pos hKdef.symm hKc.isClosed
       (hK.subset.trans inter_subset_left) (hK'.subset.trans inter_subset_left) n
+  · exact TopPair.isIso_singularHomologyMap_boundary_of_isOpenEmbedding R hFB hF.subset
+      hb.isOpenEmbedding (fun p ↦ (hbp p).2.1) (fun p ↦ (hbF p).trans (hbp p).2.2.2.1) one_pos hLc
+      hKdef.symm n
+  · -- For `F'`, reverse the direction of the bicollar; this leaves `K` unchanged.
+    have hneg : (fun p : D × ℝ ↦ (p.1, -p.2)) '' (L ×ˢ Icc (-1) 1) = L ×ˢ Icc (-1) 1 := by
+      rw [show (fun p : D × ℝ ↦ (p.1, -p.2)) = Prod.map id Neg.neg from rfl,
+        Set.prodMap_image_prod]
+      simp
+    have hK'' : (fun p ↦ (b (p.1, -p.2) : X)) '' (L ×ˢ Icc (-1) 1) = K := by
+      conv_rhs => rw [hKdef, ← hneg, Set.image_image]
+    exact TopPair.isIso_singularHomologyMap_boundary_of_isOpenEmbedding R hF'B hF'.subset
+      (b := fun p ↦ b (p.1, -p.2))
+      (hb.isOpenEmbedding.comp ((Homeomorph.refl D).prodCongr (Homeomorph.neg ℝ)).isOpenEmbedding)
+      (fun p ↦ ((hbp _).2.2.1).trans neg_nonpos)
+      (fun p ↦ (hbF' _).trans ((hbp _).2.2.2.1.trans neg_eq_zero)) one_pos hLc hK'' n
 
 end TauCeti.IsManifoldBoundaryPair
 
