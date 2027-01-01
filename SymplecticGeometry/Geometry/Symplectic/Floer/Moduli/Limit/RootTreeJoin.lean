@@ -248,7 +248,6 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
           (Sum.elim (fun (_ : Unit) wQ m ↦ m = w wQ) fun _ _ _ ↦ True)
           (Sum.elim (fun (_ : Unit) Z ↦ ∀ a, P a → (fun k ↦ y a k + (z - (s₀, t₁))) ∈ Z)
             fun _ _ ↦ True) X := by
-  classical
   have hΨ' : Tendsto Ψ atTop atTop := hΨ.tendsto_atTop
   obtain ⟨φ, hφ, R₀, U, ιS, hR, hUQ, hUW, hfull, hcov⟩ :=
     exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none (x := fun k ↦ x (Ψ k))
@@ -289,20 +288,12 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
       (x k).domain.injective_of_cylinderCoord_attachmentPoint_eq
         (a := fun a : {a // P a} ↦ v a k) ((hv k).comp Subtype.val_injective) (fun a ↦ hroot a k)
         (fun a ↦ hj a k) fun a ↦ (hy a).cylinderCoord_eq k
-    let Lf : (ℕ → ℝ × ℝ) → ℕ → ℝ × ℝ := fun z' ↦
-      if h : ∃ a, P a ∧ (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = z' then
-        fun k ↦ y h.choose k + (z - (s₀, t₁)) else z'
-    have hLf (z' : ℕ → ℝ × ℝ) (h : ∃ a, P a ∧ (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = z') :
-        ∃ a, P a ∧ (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = z' ∧
-          Lf z' = fun k ↦ y a k + (z - (s₀, t₁)) :=
-      ⟨h.choose, h.choose_spec.1, h.choose_spec.2, dite_eq_left h⟩
+    let f : {a // P a} → ℕ → ℝ × ℝ := fun a k ↦ y a (Ψ k) + (z - (s₀, t₁))
+    have hf : Injective f := fun a b h ↦ hinj (Ψ 0) (by simpa [f] using congrFun h 0)
+    let Lf := extend f (fun a k ↦ y a k + (z - (s₀, t₁))) id
     have hLa (a : s) (ha : P a) :
-        Lf (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = fun k ↦ y a k + (z - (s₀, t₁)) := by
-      obtain ⟨b, hb, hba, hL⟩ := hLf _ ⟨a, ha, rfl⟩
-      obtain rfl : b = a := congrArg Subtype.val
-        (hinj (Ψ 0) (show y b (Ψ 0) = y a (Ψ 0) by simpa using congrFun hba 0) :
-          (⟨b, hb⟩ : {a // P a}) = ⟨a, ha⟩)
-      exact hL
+        Lf (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = fun k ↦ y a k + (z - (s₀, t₁)) :=
+      hf.extend_apply _ _ ⟨a, ha⟩
     exact .inr ((BubbleLevelTree.isConstRescaledLevelWithPoints_recenter_iff z).2
       ((hX.add_const id (z - (s₀, t₁))
         (Y' := fun (_ : Unit) z' ↦ ∃ a, P a ∧ (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = z')
@@ -312,9 +303,9 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
         fun _ _ hZ a ha ↦ mem_image_of_mem _ (hZ a ha)).of_comp hΨ.injective
         (fun _ ↦ Sum.inl ()) (fun _ ↦ Lf)
         (fun _ z' hz' ↦ by
-          obtain ⟨a, ha, h, hL⟩ := hLf z' hz'
-          refine ⟨?_, ?_⟩ <;> simp only [hL]
-          exacts [h.symm, ⟨a, ha, rfl⟩])
+          obtain ⟨a, ha, rfl⟩ := hz'
+          rw [hLa a ha]
+          exact ⟨rfl, a, ha, rfl⟩)
         (fun _ _ _ hm ↦ hm) fun _ _ hZ a ha ↦ ⟨_, hZ a ha, hLa a ha⟩))
 
 end Trajectory
