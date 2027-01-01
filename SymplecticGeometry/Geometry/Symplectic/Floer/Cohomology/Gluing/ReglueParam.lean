@@ -168,17 +168,18 @@ theorem branchScale_sq_ne_zero : ((x.branchScale α : ℂ) ^ 2) ≠ 0 := by
   positivity
 
 /-- The rescaled centred coordinate of the segment of `α` at a branch, as an invertible
-matrix. -/
+matrix: the centred coordinate `TreeCurve.centeredMoebius` times the dilation
+`diag(x.branchScale α, 1)`. -/
 private def branchMatrix (e : (x.markedSegment α).Flag × Bool) : GL (Fin 2) ℂ :=
-  GeneralLinearGroup.mkOfDetNeZero
-    ((x.markedSegment α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1])
-    ((x.markedSegment α).det_centeredCoord_mul_dilation_ne_zero
-      (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne') e)
+  (x.markedSegment α).centeredMoebius e *
+    GeneralLinearGroup.mkOfDetNeZero !![(x.branchScale α : ℂ), 0; 0, 1]
+      (by simpa using (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne'))
 
 private theorem coe_branchMatrix (e : (x.markedSegment α).Flag × Bool) :
     (x.branchMatrix α e : Matrix (Fin 2) (Fin 2) ℂ) =
-      (x.markedSegment α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1] :=
-  GeneralLinearGroup.val_mkOfDetNeZero _ _
+      (x.markedSegment α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1] := by
+  rw [branchMatrix, Units.val_mul, StableCurve.TreeCurve.coe_centeredMoebius,
+    GeneralLinearGroup.val_mkOfDetNeZero]
 
 private theorem ofHomogeneous_branchMatrix_mulVec (e : (x.markedSegment α).Flag × Bool) :
     ofHomogeneous ((x.branchMatrix α e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![0, 1]) =
