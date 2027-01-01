@@ -291,6 +291,32 @@ theorem absolutePartialVirtualSliceComplexHomologyIso_hom_app_π
   -- functors of `K` whose values they are, and `exact` unfolds them
   congr 1 <;> exact preservesLimitIso_hom_π _ _ _
 
+/-- `absolutePartialVirtualSliceComplexHomologyIso_hom_app_π` followed by a further map.
+
+It is stated by hand: `@[reassoc]` cannot put the composite in this form, since `simp` does not
+rewrite with `Category.assoc` in a composite that typechecks only after unfolding
+`absolutePartialSliceInvariantHomology`. -/
+theorem absolutePartialVirtualSliceComplexHomologyIso_hom_app_π_assoc
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (q : ℤ) (K : (Compacts (TopCat.of X))ᵒᵖ) {Z : ModuleCat.{u} k} (h : _ ⟶ Z) :
+    (𝒜.absolutePartialVirtualSliceComplexHomologyIso k hΓ hIJ hJB q).hom.app K ≫
+        limit.π (NatTrans.mappingConeFunctor
+            ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K) ⋙
+          HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
+          (SingleObj.star _) ≫ h =
+      HomologicalComplex.homologyMap
+        (CochainComplex.mappingCone.map
+          ((𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).app K)
+          (((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K).app (SingleObj.star _))
+          (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+            (ModuleCat.{u} k)).map (limit.π _ (SingleObj.star _)))
+          (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+            (ModuleCat.{u} k)).map (limit.π _ (SingleObj.star _)))
+          (𝒜.boundaryPartialSliceComplexInclusion_app_comp_extendFunctor_map_π k hIJ hJB K))
+        q ≫ h :=
+  (Category.assoc _ _ _).symm.trans
+    (congrArg (· ≫ h) (𝒜.absolutePartialVirtualSliceComplexHomologyIso_hom_app_π k hΓ hIJ hJB q K))
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
