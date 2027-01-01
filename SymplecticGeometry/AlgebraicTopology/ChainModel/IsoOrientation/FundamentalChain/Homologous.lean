@@ -105,11 +105,8 @@ theorem Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d (e : X �
   have h1 : ((TopPair.singularChainComplexMap F M).f (X.dim s)).hom
       (((X.closedStratumPair s).singularChainComplexπ M).f (X.dim s) |>.hom
         (X.fundamentalSingularChainOn s z)) = ((Q.singularChainComplexπ M).f (X.dim s)).hom a := by
-    have := ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-      (TopPair.singularChainComplexπ_pair_naturality F M) (X.dim s))
-      (X.fundamentalSingularChainOn s z)
-    simp only [HomologicalComplex.comp_f] at this
-    exact this.symm
+    exact (TopPair.singularChainComplexπ_f_singularChains_map_f_apply F
+      (X.fundamentalSingularChainOn s z)).symm
   have h2 : ((Q.singularChainComplex M).XIsoOfEq ht).hom.hom
       (((Q.singularChainComplexπ M).f (Y.dim t)).hom
         (Y.fundamentalSingularChainOn t (e.orientationEquiv h z))) =

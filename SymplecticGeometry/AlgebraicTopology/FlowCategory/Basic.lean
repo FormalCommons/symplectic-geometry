@@ -71,6 +71,15 @@ hold for the action of the generators.
   semisimplicial sets, with the generators `P.pullback f` and the flow module `X.pullback f`,
   whose flow space at a triple `t` is that of `t.map f` (`FlowCategoryDiagram.pullback_obj`);
   its strata are those of `D` at `t.map f`, through `FlowModule.strataPullbackOrderIso`.
+* `FlowCategoryDiagram.pullbackHomeomorph`: the closed stratum of a stratum `s` of the pullback
+  is homeomorphic to the closed stratum in `D` of its image, by the map that keeps each point of
+  the flow space. It carries boundaries onto boundaries
+  (`boundary_eq_preimage_pullbackHomeomorph`) and strata through
+  `FlowModule.iicPullbackOrderIso` (`restrictPreimage_pullbackHomeomorph_apply`), and it
+  intertwines the face and product homeomorphisms of the pullback with those of `D` along
+  `h.map f` (`faceHomeomorph_trans_pullbackHomeomorph`,
+  `prodHomeomorph_trans_pullbackHomeomorph`), up to the equalities of strata
+  `FlowModule.strataPullbackOrderIso_face` and `FlowModule.strataPullbackOrderIso_strataProdMk`.
 * `FlowCategoryDiagram.EquivariantStructure.pullback E f`: an equivariant structure on `D` gives
   one on `D.pullback f`, for the same action on the generators over each vertex.
 * `FlowCategoryDiagram.empty Z`: the diagram with no generators, an example of a flow category
@@ -811,6 +820,113 @@ is its stratum in `D`. -/
 lemma map_pullback_stratum (t : Triple (D.pullback f).P) (x : (D.pullback f).X.obj t) :
     ((D.pullback f).stratum t x).val.map f = (D.stratum (t.map f) x).val := by
   rw [coe_pullback_stratum, Stratum.map_comap]
+
+/-! ### Closed strata of the pullback -/
+
+section closedStrata
+
+variable {D f} {t t' t₁ t₂ : Triple (D.pullback f).P} {k : ℕ}
+
+/-- The closed stratum of a stratum `s` of the pullback at `t` is, as a set of points of the flow
+space `X (t.map f)`, the closed stratum in `D` of its image under
+`FlowModule.strataPullbackOrderIso`. -/
+lemma pullback_stratum_preimage_Iic (s : (D.pullback f).strata t) :
+    (D.pullback f).stratum t ⁻¹' Set.Iic s =
+      D.stratum (t.map f) ⁻¹' Set.Iic (D.X.strataPullbackOrderIso f _ t s) := by
+  ext x
+  exact (D.X.strataPullbackOrderIso f _ t).symm_apply_le
+
+/-- The closed stratum of a stratum `s` of the pullback at `t` is homeomorphic to the closed
+stratum in `D` of its image under `FlowModule.strataPullbackOrderIso`, by the map that keeps each
+point of the flow space `X (t.map f)` (`coe_pullbackHomeomorph_apply`). -/
+noncomputable def pullbackHomeomorph (s : (D.pullback f).strata t) :
+    ((D.pullback f).stratum t ⁻¹' Set.Iic s) ≃ₜ
+      (D.stratum (t.map f) ⁻¹' Set.Iic (D.X.strataPullbackOrderIso f _ t s)) :=
+  Homeomorph.setCongr (pullback_stratum_preimage_Iic s)
+
+/-- `pullbackHomeomorph s` keeps each point of the flow space. -/
+@[simp]
+lemma coe_pullbackHomeomorph_apply (s : (D.pullback f).strata t)
+    (x : (D.pullback f).stratum t ⁻¹' Set.Iic s) :
+    (pullbackHomeomorph s x : D.X.obj (t.map f)) = (x : (D.pullback f).X.obj t) :=
+  (rfl)
+
+/-- The inverse of `pullbackHomeomorph s` keeps each point of the flow space. -/
+@[simp]
+lemma coe_pullbackHomeomorph_symm_apply (s : (D.pullback f).strata t)
+    (y : D.stratum (t.map f) ⁻¹' Set.Iic (D.X.strataPullbackOrderIso f _ t s)) :
+    ((pullbackHomeomorph s).symm y : (D.pullback f).X.obj t) = (y : D.X.obj (t.map f)) :=
+  (rfl)
+
+/-- `pullbackHomeomorph s` sends the stratum of a point, in the strata below `s`, to its image
+under the order isomorphism `FlowModule.iicPullbackOrderIso s`. -/
+lemma restrictPreimage_pullbackHomeomorph_apply (s : (D.pullback f).strata t)
+    (x : (D.pullback f).stratum t ⁻¹' Set.Iic s) :
+    (Set.Iic _).restrictPreimage (D.stratum (t.map f)) (pullbackHomeomorph s x) =
+      FlowModule.iicPullbackOrderIso s
+        ((Set.Iic s).restrictPreimage ((D.pullback f).stratum t) x) :=
+  Subtype.ext <| Subtype.ext <| by
+    rw [Set.restrictPreimage_coe, FlowModule.coe_coe_iicPullbackOrderIso_apply,
+      Set.restrictPreimage_coe, map_pullback_stratum, coe_pullbackHomeomorph_apply]
+
+/-- `pullbackHomeomorph s` carries the boundary of the closed stratum of `s` in the pullback onto
+the boundary of the closed stratum of its image in `D`. -/
+theorem boundary_eq_preimage_pullbackHomeomorph (s : (D.pullback f).strata t) :
+    closedStratumBoundary s =
+      pullbackHomeomorph s ⁻¹' closedStratumBoundary (D.X.strataPullbackOrderIso f _ t s) := by
+  ext x
+  rw [Set.mem_preimage, mem_closedStratumBoundary, mem_closedStratumBoundary]
+  exact (D.X.strataPullbackOrderIso f _ t).symm_apply_lt
+
+/-- The face homeomorphism of the pullback along `h` is that of `D` along `h.map f`, on the points
+of the flow spaces, through `pullbackHomeomorph`. -/
+lemma coe_pullbackHomeomorph_faceHomeomorph_apply (h : t.IsFace k t')
+    (s : (D.pullback f).strata t') (x : (D.pullback f).stratum t' ⁻¹' Set.Iic s) :
+    (pullbackHomeomorph _ ((D.pullback f).faceHomeomorph h s x) : D.X.obj (t.map f)) =
+      D.faceHomeomorph (h.map f) _ (pullbackHomeomorph s x) := by
+  rw [coe_pullbackHomeomorph_apply, coe_faceHomeomorph_apply, coe_faceHomeomorph_apply,
+    coe_pullbackHomeomorph_apply]
+  exact ConcreteCategory.congr_hom (FlowModule.pullback_face f D.X h) _
+
+/-- The face homeomorphism of the pullback along `h`, followed by `pullbackHomeomorph`, is
+`pullbackHomeomorph` followed by the face homeomorphism of `D` along `h.map f` and the
+identification of the closed strata of the two equal strata of `D`
+(`FlowModule.strataPullbackOrderIso_face`). -/
+theorem faceHomeomorph_trans_pullbackHomeomorph (h : t.IsFace k t')
+    (s : (D.pullback f).strata t') :
+    ((D.pullback f).faceHomeomorph h s).trans (pullbackHomeomorph _) =
+      ((pullbackHomeomorph s).trans (D.faceHomeomorph (h.map f) _)).trans
+        (Homeomorph.setCongr (congrArg (D.stratum (t.map f) ⁻¹' Set.Iic ·)
+          (FlowModule.strataPullbackOrderIso_face h s).symm)) :=
+  Homeomorph.ext fun x ↦ Subtype.ext (coe_pullbackHomeomorph_faceHomeomorph_apply h s x)
+
+/-- The product homeomorphism of the pullback along `h` is that of `D` along `h.map f`, on the
+points of the flow spaces, through `pullbackHomeomorph`. -/
+lemma coe_pullbackHomeomorph_prodHomeomorph_apply (h : t.IsProd t₁ t₂)
+    (s₁ : (D.pullback f).strata t₁) (s₂ : (D.pullback f).strata t₂)
+    (x : ((D.pullback f).stratum t₁ ⁻¹' Set.Iic s₁) × ((D.pullback f).stratum t₂ ⁻¹' Set.Iic s₂)) :
+    (pullbackHomeomorph _ ((D.pullback f).prodHomeomorph h s₁ s₂ x) : D.X.obj (t.map f)) =
+      D.prodHomeomorph (h.map f) _ _
+        ((pullbackHomeomorph s₁).prodCongr (pullbackHomeomorph s₂) x) := by
+  rw [coe_pullbackHomeomorph_apply, coe_prodHomeomorph_apply, coe_prodHomeomorph_apply,
+    Homeomorph.coe_prodCongr, Prod.map_fst, Prod.map_snd, coe_pullbackHomeomorph_apply,
+    coe_pullbackHomeomorph_apply]
+  exact ConcreteCategory.congr_hom (FlowModule.pullback_prod f D.X h) _
+
+/-- The product homeomorphism of the pullback along `h`, followed by `pullbackHomeomorph`, is the
+product of the `pullbackHomeomorph`s followed by the product homeomorphism of `D` along
+`h.map f` and the identification of the closed strata of the two equal strata of `D`
+(`FlowModule.strataPullbackOrderIso_strataProdMk`). -/
+theorem prodHomeomorph_trans_pullbackHomeomorph (h : t.IsProd t₁ t₂)
+    (s₁ : (D.pullback f).strata t₁) (s₂ : (D.pullback f).strata t₂) :
+    ((D.pullback f).prodHomeomorph h s₁ s₂).trans (pullbackHomeomorph _) =
+      (((pullbackHomeomorph s₁).prodCongr (pullbackHomeomorph s₂)).trans
+          (D.prodHomeomorph (h.map f) _ _)).trans
+        (Homeomorph.setCongr (congrArg (D.stratum (t.map f) ⁻¹' Set.Iic ·)
+          (FlowModule.strataPullbackOrderIso_strataProdMk h s₁ s₂).symm)) :=
+  Homeomorph.ext fun x ↦ Subtype.ext (coe_pullbackHomeomorph_prodHomeomorph_apply h s₁ s₂ x)
+
+end closedStrata
 
 section Equivariant
 
