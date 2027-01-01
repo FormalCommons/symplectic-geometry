@@ -117,6 +117,14 @@ theorem snd_map_mk_zero {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (n : Y.b
     (σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).2 = Y.map i n := by
   rw [σ.snd_map, CircleCell.totalMap_apply, circleCell_map, AddCircle.toCircle_zero, one_smul]
 
+/-- The map of `σ` at a point `(n, a)` of the total cell is its value at `(n, 0)`, moved by
+`a.toCircle`. -/
+theorem map_mk_eq_smul {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (n : Y.base.cell i)
+    (a : AddCircle (1 : ℝ)) :
+    σ.map ((n, a) : (Y.circleCell i).total) =
+      a.toCircle • σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total) := by
+  rw [← σ.map_add, zero_add]
+
 /-- The equivariant map over an index whose first component is an equivariant map `g` from the
 total cell to `X`, and whose second component is the map of the total cell. -/
 def ofFst {i : Y.base.ι} (g : C((Y.circleCell i).total, X))
