@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.Empty
+public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
+import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 
 /-!
 # The pair of a space and its empty subset
@@ -13,11 +15,14 @@ public import TauCeti.AlgebraicTopology.Singular.Empty
 For a space `X`, the relative singular homology `Hₙ(X, ∅)` of the pair `TopPair.ofSubset ∅` is
 the singular homology `Hₙ(X)`, through Tau Ceti's quotient map `TopPair.singularHomologyπ`, which
 is an isomorphism when the subspace of the pair is empty. This file moves vanishing statements
-across that isomorphism.
+across that isomorphism, and boundaries across the quotient map of chains, which is then an
+isomorphism of complexes (Mathlib's `SSetPair.isIso_chainComplexπ`).
 
 ## Main results
 
 * `TopPair.isZero_singularHomology_ofSubset_empty`: if `Hₙ(X)` vanishes, so does `Hₙ(X, ∅)`.
+* `TopPair.exists_d_eq_of_singularChainComplexπ_f_eq_d`: for a pair `P` whose subspace is empty,
+  a singular chain of `P.fst` whose relative chain is a relative boundary is a boundary.
 
 The instances `TopPair.isEmpty_ofSubset_empty_snd` and `TopPair.isEmpty_ofSubset_empty_snd_of`
 say that the subspace of `TopPair.ofSubset ∅` is empty; the second is for a space written as
@@ -57,6 +62,34 @@ theorem isZero_singularHomology_ofSubset_empty {X : TopCat.{w}} {n : ℕ}
     (h : IsZero (((AlgebraicTopology.singularHomologyFunctor C n).obj R).obj X)) :
     IsZero ((ofSubset (∅ : Set X)).singularHomology R n) :=
   h.of_iso (asIso ((ofSubset (∅ : Set X)).singularHomologyπ R n)).symm
+
+section Boundary
+
+variable {k : Type w} [Ring k] (P : TopPair.{w}) [IsEmpty P.snd]
+
+/-- For a pair `P` whose subspace is empty, a singular chain `a` of `P.fst` whose image in the
+relative singular chains of `P` is the boundary of a relative chain is itself the boundary of a
+singular chain of `P.fst`. -/
+theorem exists_d_eq_of_singularChainComplexπ_f_eq_d {n : ℕ}
+    (a : ((TauCeti.singularChains k).obj P.fst).X n)
+    (y : (P.singularChainComplex (ModuleCat.of k k)).X (n + 1))
+    (hy : ((P.singularChainComplex (ModuleCat.of k k)).d (n + 1) n).hom y =
+      ((P.singularChainComplexπ (ModuleCat.of k k)).f n).hom a) :
+    ∃ b : ((TauCeti.singularChains k).obj P.fst).X (n + 1),
+      (((TauCeti.singularChains k).obj P.fst).d (n + 1) n).hom b = a := by
+  have : IsIso (P.singularChainComplexπ (ModuleCat.of k k)) := SSetPair.isIso_chainComplexπ _ _
+  set K := (toSSetPair.obj P).right.chainComplex (ModuleCat.of k k)
+  -- `K`, the source of `P.singularChainComplexπ`, is the complex of singular chains of `P.fst`
+  -- by definition (`TopPair.toSSetPair_obj_right`); the claim is proved in `K` and applied to `a`.
+  suffices h : ∀ a' : K.X n, ((P.singularChainComplex (ModuleCat.of k k)).d (n + 1) n).hom y =
+      ((P.singularChainComplexπ (ModuleCat.of k k)).f n).hom a' →
+      ∃ b : K.X (n + 1), (K.d (n + 1) n).hom b = a' from h a hy
+  intro a' hy'
+  refine ⟨((inv (P.singularChainComplexπ (ModuleCat.of k k))).f (n + 1)).hom y, ?_⟩
+  rw [HomologicalComplex.Hom.comm_apply, hy', ← ModuleCat.comp_apply,
+    ← HomologicalComplex.comp_f, IsIso.hom_inv_id, HomologicalComplex.id_f, ModuleCat.id_apply]
+
+end Boundary
 
 end TopPair
 
