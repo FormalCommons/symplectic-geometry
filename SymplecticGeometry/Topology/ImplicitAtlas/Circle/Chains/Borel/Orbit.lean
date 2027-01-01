@@ -107,11 +107,9 @@ theorem isQuotientCoveringMap_of_isPretransitive [Finite (stabilizer Circle y)] 
   change IsQuotientCoveringMap (fun e ↦ quotientMap P (ι y e)) _
   have hsmul (g : Circle) (a : Y) (e : circleUniversalSpace) :
       g • ι a e = ι (g • a) (g • e) := by
-    refine totalSpace.ext ?_ ?_
-    · rw [smul_fst, ofSpace_act_fst_apply']
-      exact congrArg (fun b ↦ h.symm (g • b)) (h.apply_symm_apply a)
-    · rw [smul_snd]
-      exact ULift.ext (ULift.smul_down (ULift.up.{u} e) g)
+    have h' := totalSpaceOfSpaceHomeomorph_symm_smul Y g (a, ULift.up e)
+    rw [totalSpaceOfSpaceHomeomorph_symm_apply, totalSpaceOfSpaceHomeomorph_symm_apply] at h'
+    exact h'.symm
   have hfib {e₁ e₂ : circleUniversalSpace} :
       quotientMap P (ι y e₁) = quotientMap P (ι y e₂) ↔ e₁ ∈ orbit (stabilizer Circle y) e₂ := by
     rw [quotientMap_eq_quotientMap_iff, mem_orbit_iff]
