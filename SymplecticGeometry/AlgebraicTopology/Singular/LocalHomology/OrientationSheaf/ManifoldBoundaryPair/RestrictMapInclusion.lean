@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.InteriorStalk
 public import TauCeti.Topology.ContinuousMap.Basic
 
 /-!
@@ -200,8 +201,8 @@ of `Y`, `α ∈ Hₙ(Y, P; k)`, `n = dim E`, and `s` a section of the orientatio
 the inclusion `(Y, P) ⟶ (N, N ∖ {x})`. Send `s` to a section of `h.orientationSheaf k` over the
 preimage of `U` in `Y`, by the unit `TopCat.Sheaf.pullbackPushforwardUnit` of the inclusion
 `Y → N` followed by `orientationSheafRestrictMap`. Then the germ of that section at every such
-point `x`, read in `Hₙ(Y, Y ∖ {x}; k)` through `orientationSheafStalkIsoOfMemInterior` for the
-charts `h.chartedSpace`, is the image of `α` under `(Y, P) ⟶ (Y, Y ∖ {x})`. This is
+point `x`, read in `Hₙ(Y, Y ∖ {x}; k)` by `orientationSheafGermLocalHomology` for the charts
+`h.chartedSpace`, is the image of `α` under `(Y, P) ⟶ (Y, Y ∖ {x})`. This is
 `orientationSheafRestrictMap_germ_eq_of_singularHomologyMap` at every such point, written for the
 restricted section. -/
 theorem orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap
@@ -226,13 +227,7 @@ theorem orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap
     ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
       (hxU : x.val ∈ (Opens.map (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj U)
       (hxP : x.val ∉ P),
-      ((h.orientationSheaf k).presheaf.germ _ x.val hxU ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
-          (eqToHom (h.orientationSheaf_def k)).hom ≫
-        (orientationSheafStalkIsoOfMemInterior k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-          x).hom ≫
-        eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({x.val} : Set Y))
-          finrank_ulift_euclideanSpace_fin))
+      h.orientationSheafGermLocalHomology k rfl _ x hxU
         ((h.orientationSheafRestrictMap k I hYN hopen hE).hom.app _
           ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (ContinuousMap.inclusion hYN))
             (SymplecticGeometry.orientationSheaf k N I)).app (op U) s)) =
@@ -240,6 +235,7 @@ theorem orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap
           (TopPair.ofSubsetMap (𝟙 (TopCat.of Y)) (Set.subset_compl_singleton_iff.2 hxP))
           (ModuleCat.of k k) n.toNat α := by
   intro x hxU hxP
+  rw [orientationSheafGermLocalHomology_def]
   have hx := orientationSheafRestrictMap_germ_eq_of_singularHomologyMap k I h hYN hopen hE s α x
     hxU hxP (hs x hxU hxP)
   simp only [ConcreteCategory.comp_apply] at hx ⊢
