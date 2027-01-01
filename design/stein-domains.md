@@ -450,46 +450,77 @@ Deformation equivalence of Stein domains.
 
 ### `Geometry/Manifold/Morse/BirthDeath/Family.lean`
 
-A family of functions made generalized Morse on a compact set, with its
-ends fixed. Let `M` be boundaryless, finite-dimensional and Hausdorff, `F`
-a smooth family `ℝ × M → ℝ` (a `C^∞⟮𝓘(ℝ).prod I, ℝ × M; 𝓘(ℝ), ℝ⟯`),
-`K ⊆ M` compact and `U ⊇ K` open, with `F 0`, `F 1` generalized Morse on a
-neighbourhood of `K`.
+A family of functions made generalized Morse on a compact subset of
+`ℝ × M`, with its ends fixed. Let `M` be boundaryless, finite-dimensional
+and Hausdorff, and `F` a smooth family `ℝ × M → ℝ` (a
+`C^∞⟮𝓘(ℝ).prod I, ℝ × M; 𝓘(ℝ), ℝ⟯`). For `K ⊆ ℝ × M` write
+`K_t = {x | (t, x) ∈ K}` for its slice at `t`.
 
-- `exists_isGeneralizedMorse_family`: every weak Whitney neighbourhood of
-  `F` contains a family `G = F - χ(t) P(x)`, with `P` smooth with compact
-  support in `U` and `χ` vanishing near `0` and `1`, so that `G t = F t`
-  for `t` near `0` and near `1`, such that each `G t` is generalized Morse
-  on a neighbourhood of `K` (as `SymplecticGeometry.IsGeneralizedMorse` of
-  its restriction to an open set) for `t ∈ [0, 1]`. This is Tau Ceti's
-  `ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_sub_mul` and
-  `ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_eq_of_notMem_Ioo`
-  (`Geometry/Manifold/Morse/Cerf/Generic.lean`) on `K' = [0, 1] × K`,
-  after `t` is reparametrized by `Real.smoothTransition` so that `F` is
-  constant in `t` near `0` and near `1`, read through the library's
+- `exists_isGeneralizedMorse_family`: let `K ⊆ [0, 1] × M` be compact,
+  `U ⊆ M` open and containing the projection of `K` to `M`, and `ε > 0`
+  with `F t = F 0` for `t ∈ [0, ε]` and `F t = F 1` for `t ∈ [1 - ε, 1]`.
+  Suppose that for each `t` in `[0, ε]` or `[1 - ε, 1]` the function `F t`
+  is generalized Morse on a neighbourhood of `K_t`. Then every weak
+  Whitney neighbourhood of `F` contains a family `G = F - χ(t) P(x)`, with
+  `P` smooth with compact support in `U` and `χ` vanishing on a
+  neighbourhood of `(-∞, ε/2] ∪ [1 - ε/2, ∞)`, so that `G t = F t` for
+  `t ∉ (ε/2, 1 - ε/2)`, such that for every `t ∈ [0, 1]` the function
+  `G t` is generalized Morse on a neighbourhood of `K_t` (as
+  `SymplecticGeometry.IsGeneralizedMorse` of its restriction to an open
+  set). This is Tau Ceti's
+  `ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_sub_mul`
+  (`Geometry/Manifold/Morse/Cerf/Generic.lean`), which takes any compact
+  subset of `ℝ × M`, with `χ` equal to `1` on `[ε, 1 - ε]`: the points of
+  `K` where `χ` is not locally `1` have `t` in `[0, ε]` or `[1 - ε, 1]`,
+  where the hypothesis holds. It is read through the library's
   `SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`
   (`Morse/BirthDeath/OfCubic.lean`), which turns Tau Ceti's birth–death
   points into the charts of `IsGeneralizedMorse`. Tau Ceti needs
   differentiability class `n ≥ 4`; the families here are smooth.
-- `isOpen_setOf_forall_isManifoldStrictlyPlurisubharmonicAt`: on a complex
-  manifold, the families whose slices for `t ∈ [0, 1]` are strictly
-  plurisubharmonic at the points of a compact `K` form a weak Whitney open
-  set, since the Levi form depends continuously on the 2-jet in a chart
-  (`TauCeti.manifoldLeviForm` in `Geometry/Manifold/Complex/LeviForm.lean`)
-  and `K` is covered by finitely many charts. So the perturbation above
-  can be chosen inside the strictly plurisubharmonic families.
+- `isOpen_setOf_forall_mem_isManifoldStrictlyPlurisubharmonicAt`: on a
+  complex manifold, for `K ⊆ ℝ × M` compact, the families `F` with `F t`
+  strictly plurisubharmonic at `x` for every `(t, x) ∈ K` form a weak
+  Whitney open set. In a chart the condition is that the 2-jet in `x`
+  lies in an open set, by
+  `TauCeti.exists_isOpen_chartIteratedFDeriv_mem_iff_isManifoldStronglyPseudoconvexAt`
+  (`Geometry/Manifold/Complex/Pseudoconvex/Strong.lean`) with `q = 0`,
+  and `K` is covered by finitely many compact pieces over charts. Tau
+  Ceti's `TauCeti.isOpen_setOf_forall_isManifoldStrictlyPlurisubharmonicAt`
+  is the case of one function, strictly plurisubharmonic everywhere, in
+  the strong Whitney topology; the proof adapts it, and the module
+  docstring says so.
 
 The perturbation moves the levels `{G t = 0}`: no closed set fixed in `t`
 can hold every level and no critical point of any slice, since a level of
 one slice may pass through a critical point of another. It is kept
-harmless instead by being small. Take `K` a compact neighbourhood of the
-sublevels `{F t ≤ 0}`, `t ∈ [0, 1]`, and `U` its interior. If `0` is a
-regular value of each `F t`, then for `G` close enough to `F` in the
-$C^1$ sense on `[0, 1] × K` the value `0` stays regular for each `G t`,
-and `{G t ≤ 0}` stays inside `U`, since it lies in `{F t ≤ 0}` and the
-support of `P`. The reparametrization does not change the set of
-slices. The use of this in `Weinstein/OfSteinDomain.lean` checks these
-two facts in its proof.
+harmless instead by being small, on a compact set that follows the slices.
+Let `F` be as in `steinDeformationEquivalent_of_isRegularValue`, with
+`F 0` and `F 1` generalized Morse on neighbourhoods of `{F 0 ≤ 0}` and
+`{F 1 ≤ 0}`. Reparametrize `t` by `Real.smoothTransition`, so that `F` is
+constant in `t` near `0` and near `1`; this changes neither the set of
+slices nor the ends. Then choose `δ > 0` so small that, on
+`K = {(t, x) | t ∈ [0, 1], F t x ≤ δ}`:
+
+- `F 0` and `F 1` are generalized Morse on neighbourhoods of `K_0` and
+  `K_1`, and `F t` is strictly plurisubharmonic at `x` for each
+  `(t, x) ∈ K`;
+- no critical point of any `F t` lies in `{(t, x) ∈ K | |F t x| ≤ δ}`.
+
+Both hold for small `δ` because the sets with `F t x ≤ δ` shrink to the
+compact set with `F t x ≤ 0` (the locus of strict plurisubharmonicity is
+open in `ℝ × M`, and `0` is a regular value of each slice). `K` is
+compact, since `F 0` is proper and `F t = F 0` off a compact set. Let `U`
+be a relatively compact open set containing the projection of `K`, and
+take `G` from `exists_isGeneralizedMorse_family` on `K`, inside
+`isOpen_setOf_forall_mem_isManifoldStrictlyPlurisubharmonicAt` for `K`,
+with `|G - F| < δ / 2` and `d_x G` close enough to `d_x F` on
+`[0, 1] × closure U`. Since `G t = F t` off `U`, the sublevel
+`{G t ≤ 0}` lies in the open set `{F t < δ / 2}`, which lies in `K_t`;
+so `G t` is strictly plurisubharmonic and generalized Morse on a
+neighbourhood of `{G t ≤ 0}`, and `0` stays a regular value of `G t`, as
+`d_x F` is bounded away from `0` on the compact set where `|F t x| ≤ δ/2`.
+The use of this in `Weinstein/OfSteinDomain.lean` checks these facts in
+its proof.
 
 ### `Geometry/Symplectic/Weinstein/Deformation.lean`
 
@@ -575,15 +606,18 @@ The Weinstein domain $\mathcal W(V,\phi)$.
   each a Weinstein domain by the argument of the theorem above, with
   `IsWeinsteinDomain` allowing the birth–death points.
 - `IsSteinDomainFunction.exists_weinsteinDeformationEquivalent_of_isRegularValue`:
-  the same without the generalized Morse hypothesis at interior times,
-  after the perturbation of `Morse/BirthDeath/Family.lean` on a compact
-  neighbourhood `K` of the sublevels `{F t ≤ 0}`, `t ∈ [0, 1]`, chosen
-  among the strictly plurisubharmonic families by
-  `isOpen_setOf_forall_isManifoldStrictlyPlurisubharmonicAt` and close
-  enough to `F` in the $C^1$ sense on `[0, 1] × K` that `0` stays a
-  regular value of each slice. It leaves the ends and the family off a
-  compact set unchanged, so the perturbed family meets the hypotheses of
-  the theorem above, and its ends are `F 0` and `F 1`.
+  the same without the generalized Morse hypothesis at interior times:
+  only `F 0` and `F 1` are Morse on neighbourhoods of their own sublevels
+  `{F 0 ≤ 0}` and `{F 1 ≤ 0}`. The proof reparametrizes `F` and perturbs
+  it by `Morse/BirthDeath/Family.lean` on the compact set
+  `K = {(t, x) | t ∈ [0, 1], F t x ≤ δ}` for a small `δ > 0`, inside
+  `isOpen_setOf_forall_mem_isManifoldStrictlyPlurisubharmonicAt` for `K`,
+  and $C^1$-close to `F` on `[0, 1] × closure U` for a relatively compact
+  open `U` containing the projection of `K`, as that file describes. Then
+  each `{G t ≤ 0}` lies inside `K_t`, `0` stays a regular value of each
+  slice, and the ends and the family off a compact set are unchanged, so
+  the perturbed family meets the hypotheses of the theorem above, and its
+  ends are `F 0` and `F 1`.
   Hence, among the functions of one ambient family, the choice of `φ`
   changes $\mathcal W(V,\phi)$ only up to deformation.
 
@@ -617,7 +651,8 @@ The Weinstein domain $\mathcal W(V,\phi)$.
   `SmoothAlmostComplexStructure.pullback`, `SmoothTwoForm.Tames` and
   `Tames.pullback`,
   `IsManifoldStrictlyPlurisubharmonicAt` and `scalar_comp`
-  (`Geometry/Manifold/Complex/LeviForm.lean`), and Cerf genericity
+  (`Geometry/Manifold/Complex/LeviForm.lean`), the jet criterion for strict
+  plurisubharmonicity (`Complex/Pseudoconvex/Strong.lean`), and Cerf genericity
   (`Geometry/Manifold/Morse/Cerf/Generic.lean`).
 - Mathlib: `Manifold.IsSmoothEmbedding`, `SmoothPartitionOfUnity`,
   `IsClosed.exists_contMDiffMap_eqOn`, `Real.smoothTransition`.
