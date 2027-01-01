@@ -51,6 +51,8 @@ coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `�
   derivative `2π e^{2π(s + i t)}` times the identification `ℝ × ℝ ≃ ℂ`.
 * `Complex.hasFDerivAt_neckExp`: the derivative `(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` of
   the neck coordinates; in particular `Complex.continuous_neckExp`.
+* `Complex.norm_neckExp`, `Complex.tendsto_neckExp_atTop_prod_top`: the neck coordinates have
+  norm `|ρ₀| e^{-s}` and tend to `0` as `s → +∞`, uniformly in `t`.
 * `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
   from `0`, and away from `0` and `∞`.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
@@ -230,6 +232,19 @@ theorem hasFDerivAt_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) :
 @[fun_prop]
 theorem continuous_neckExp (ρ₀ : ℝ) : Continuous (neckExp ρ₀) :=
   continuous_iff_continuousAt.2 fun q ↦ (hasFDerivAt_neckExp ρ₀ q).continuousAt
+
+/-- The neck coordinates have norm `‖ρ₀ e^{-s - 2π i t}‖ = |ρ₀| e^{-s}`. -/
+@[simp]
+theorem norm_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) : ‖neckExp ρ₀ q‖ = |ρ₀| * Real.exp (-q.1) := by
+  simp [neckExp_def, norm_exp]
+
+/-- **The neck coordinates tend to `0` as `s → +∞`**, uniformly in `t`: along `atTop ×ˢ ⊤`,
+`ρ₀ e^{-s - 2π i t}` tends to `0`. -/
+theorem tendsto_neckExp_atTop_prod_top (ρ₀ : ℝ) :
+    Tendsto (neckExp ρ₀) (atTop ×ˢ ⊤) (𝓝 0) := by
+  refine tendsto_zero_iff_norm_tendsto_zero.2 ?_
+  simp_rw [norm_neckExp]
+  simpa using (Real.tendsto_exp_neg_atTop_nhds_zero.comp tendsto_fst).const_mul |ρ₀|
 
 @[simp]
 theorem cylinderExp_cylinderCoord {z : ℂ} (hz : z ≠ 0) : cylinderExp (cylinderCoord z) = z := by
