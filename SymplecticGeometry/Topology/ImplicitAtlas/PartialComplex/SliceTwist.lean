@@ -40,6 +40,9 @@ module `N`, given a natural isomorphism `H ⊗ M ≅ Hom(o_F, H) ⊗ N`.
   (`TauCeti.ImplicitAtlasWithBoundary.singleton_zero_prod_deformationSliceZeroSupportHom`, from
   `TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`), and each
   `L_K` is closed (`TauCeti.ImplicitAtlasWithBoundary.isClosed_deformationSliceZeroSupportHom`).
+  On the slice of the boundary atlas, the supports are the preimages of those of `𝒜` under
+  `regLocusSliceBoundaryAtlasInclusion`, at the compact sets `K ∩ ∂X`
+  (`preimage_regLocusSliceBoundaryAtlasInclusion_deformationSliceZeroSupportHom`).
 * **Negative degree.** When `d + e_I < 0` there is no natural number `a`, but `n = d + m_B` may
   still be one. Then `Y_IJ` is empty
   (`TauCeti.ImplicitAtlasWithBoundary.isEmpty_regLocusSlice_of_neg`, from
@@ -171,6 +174,27 @@ theorem isClosed_deformationSliceZeroSupportHom [T2Space X] {I J B : Finset A} (
     IsClosed (𝒜.deformationSliceZeroSupportHom hIJ hJB K) :=
   ((isClosed_deformationSupport K.isCompact.isClosed).preimage
     (𝒜.deformationSlice hIJ hJB).continuous).preimage (Continuous.prodMk_right 0)
+
+/-- **The supports of the boundary atlas.** For a compact `K ⊆ X`, the preimage of `L_K ⊆ Y_IJ`
+under the inclusion `regLocusSliceBoundaryAtlasInclusion hIJ` of the slice of the boundary atlas
+is the set `L_(K ∩ ∂X)` of the boundary atlas, at the compact set `K ∩ ∂X` of `∂X` as
+`Compacts.properPreimage` along the proper inclusion `∂X → X` gives it
+(`preimage_deformationSliceBoundaryHomeomorph_deformationSupport`). -/
+theorem preimage_regLocusSliceBoundaryAtlasInclusion_deformationSliceZeroSupportHom
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
+    𝒜.regLocusSliceBoundaryAtlasInclusion hIJ ⁻¹' 𝒜.deformationSliceZeroSupportHom hIJ hJB K =
+      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ hJB
+        (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K) := by
+  ext y
+  have h := congrArg ((0, y) ∈ ·)
+    (𝒜.preimage_deformationSliceBoundaryHomeomorph_deformationSupport hIJ hJB K)
+  rw [mem_preimage, mem_preimage, mem_preimage, coe_deformationSliceBoundaryHomeomorph_apply,
+    ImplicitAtlas.coe_deformationSlice, preimage_comp, mem_preimage] at h
+  rw [mem_preimage, deformationSliceZeroSupportHom_apply, deformationSliceZeroSupportHom_apply,
+    mem_preimage, mem_preimage, deformationSliceSupportHom_apply, deformationSliceSupportHom_apply,
+    mem_preimage, mem_preimage, ImplicitAtlas.deformationSupport_toImplicitAtlasWithBoundary,
+    mem_preimage, Compacts.coe_properPreimage, Compacts.carrier_eq_coe]
+  exact h.to_iff
 
 /-! ### Negative degree -/
 
