@@ -269,10 +269,11 @@ theorem anchoredNodeSeminorm_le_gluedSectionSeminorm (w : g.GluedSectionProduct 
 two families `w`, `w'` of representatives have the same seminorm if their Sobolev sections on
 each sphere `a` are represented by sections that agree on its core, if on the core of each
 cylinder, and on the necks and ends of each cylinder of the glued domain, their elements of
-`W1p F r` have values that agree almost everywhere, if on each bubble neck of positive length
-their elements agree almost everywhere for the neck measure, and if at each unsmoothed bubble node
-their anchors agree and their two maps agree almost everywhere on the end. The derivatives that
-the `W^{1,r}` pieces also measure then agree almost everywhere too. So two families of
+`W1p F r` have values that agree almost everywhere, if each bubble neck has positive length
+and their elements agree almost everywhere on it for the neck measure, and if at each unsmoothed
+bubble node their anchors agree and their two maps agree almost everywhere on the end. The
+derivatives that the `W^{1,r}` pieces also measure then agree almost everywhere too. So two
+families of
 representatives of one section of the glued domain, which agree on each piece with its
 read-back, have the same seminorm. -/
 theorem gluedSectionSeminorm_congr [CompleteSpace F] {w w' : g.GluedSectionProduct F 𝒜 r δ ρ₀}
