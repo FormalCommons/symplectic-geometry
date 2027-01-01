@@ -94,6 +94,8 @@ marks of `C` to the marks of the smoothed tree
   coordinate exactly when it is smooth read in the coordinate.
 * `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_centeredPoint`: the point at a centred
   coordinate, as a point of the normalization, is smooth in the coordinate.
+* `SymplecticGeometry.StableCurve.TreeCurve.isClosed_iUnion_centeredPoint_image_closedBall`:
+  finitely many closed discs in centred coordinates have a closed union in the normalization.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`: when the radii fit
   the necks in these coordinates, the closed neck discs of all branches are pairwise disjoint,
   and the centred coordinate of a point in one of them is unique.
@@ -323,11 +325,26 @@ theorem contMDiff_centeredPoint (e : (serreGraph C.data).E) {n : WithTop ℕ∞}
     ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) n (C.centeredPoint e) := fun _ ↦
   (C.contMDiffAt_comp_centeredPoint_iff (F := id)).2 contMDiffAt_id
 
+/-- The point at a centred coordinate, as a point of the normalization, is continuous in the
+coordinate. -/
+theorem continuous_centeredPoint (e : (serreGraph C.data).E) : Continuous (C.centeredPoint e) :=
+  (C.contMDiff_centeredPoint e (n := 0)).continuous
+
+/-- **Closed discs in centred coordinates have a closed union.** For a set of branches `P` and
+radii `r`, the union over the branches `e` in `P` of the images under `C.centeredPoint e` of the
+closed disc of radius `r e` is closed in the normalization: the union is finite and each image is
+compact. -/
+theorem isClosed_iUnion_centeredPoint_image_closedBall
+    (P : (serreGraph C.data).E → Prop) (r : (serreGraph C.data).E → ℝ) :
+    IsClosed (⋃ (e) (_ : P e), C.centeredPoint e '' Metric.closedBall 0 (r e)) :=
+  isClosed_iUnion_of_finite fun e ↦ isClosed_iUnion_of_finite fun _ ↦
+    ((isCompact_closedBall _ _).image (C.continuous_centeredPoint e)).isClosed
+
 /-- The class in the glued curve of the point at a centred coordinate moves continuously with
 the coordinate. -/
 theorem continuous_mk_centeredPoint (e : (serreGraph C.data).E) :
     Continuous fun w : ℂ ↦ (Quotient.mk _ (C.centeredPoint e w) : GluedCurve C.data) :=
-  continuous_quot_mk.comp (C.contMDiff_centeredPoint e (n := 0)).continuous
+  continuous_quot_mk.comp (C.continuous_centeredPoint e)
 
 /-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
 homogeneous coordinates of the position of each special point `p`. Two special points of one
