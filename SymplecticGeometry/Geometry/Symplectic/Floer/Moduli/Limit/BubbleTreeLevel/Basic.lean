@@ -358,15 +358,11 @@ theorem IsLevelOrNeckLimit.eventually_ne_levelRescale (h : S.IsLevelOrNeckLimit 
     exact S.eventually_ne_of_tendsto_levelCoord hε hi hw' (by rintro rfl rfl; exact hne ⟨hi, hv⟩)
       (fun c hc _ e ↦ hq (e ▸ S.mapsTo_w i hc)) fun c hc _ ↦ hZ c hc
   · -- In the neck above the root, the readings at the root tend to `∞`.
-    exact S.eventually_ne_of_tendsto_norm_levelCoord (S.isAncestor_root i') (hε _) hr hw'
+    exact S.eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hr
+      (fun _ hj' ↦ by simp at hj') hw
   · -- In the neck above `j`, the readings tend to `∞` at `j` and to `S.w j` at `i`.
-    by_cases hji : IsAncestor S.parent j i'
-    · exact S.eventually_ne_of_tendsto_norm_levelCoord hji (hε j) hj hw'
-    refine S.eventually_ne_of_tendsto_levelCoord hε hi hw' ?_ ?_ fun c hc _ ↦ hZ c hc
-    · rintro rfl
-      exact hZ j hij
-    · intro c hc hci e
-      exact hji (S.injOn_w i hc hij e ▸ hci)
+    exact S.eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hj
+      (fun _ hj' ↦ Option.some_injective _ (hij.symm.trans hj') ▸ hi) hw
 
 end BubbleTreeLevels
 

@@ -383,9 +383,7 @@ theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
   rcases BubbleLevelTree.isChildPlace_iff.1 (hC b) with
     h | ⟨q, hqT, hq, -⟩ | ⟨z', hz', -⟩ | ⟨z', hz', hL, -⟩
   · -- The nodes tend to `∞`, which is not `1 / z`.
-    refine hsep h fun e ↦ ?_
-    rw [OnePoint.invChart_symm_of_ne_zero hz0] at e
-    exact OnePoint.infty_ne_coe _ e
+    exact hsep h fun e ↦ hz0 (OnePoint.invChart_symm_eq_infty_iff.1 e.symm)
   · -- The nodes tend to a point `q` at which no child of the root is found, so not to `1 / z`.
     refine hsep hq fun e ↦ hqT _ (hrB z) ?_
     rw [OnePoint.invChart_symm_of_ne_zero hz0] at e
