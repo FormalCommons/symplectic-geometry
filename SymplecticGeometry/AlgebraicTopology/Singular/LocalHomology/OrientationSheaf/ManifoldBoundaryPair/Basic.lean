@@ -829,8 +829,7 @@ noncomputable def orientationSheafRestrictInteriorIso (h : IsManifoldBoundaryPai
       𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
       (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
       (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
-      ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
-        (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
+      ModelWithCorners.interior_eq_interior_of_boundaryless) ≪≫
     orientationSheafIsoOfBoundarylessManifold k
       ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
       𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
@@ -855,8 +854,7 @@ theorem orientationSheafRestrictInteriorIso_def (h : IsManifoldBoundaryPair Y B 
           𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
           (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
           (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
-          ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
-            (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
+          ModelWithCorners.interior_eq_interior_of_boundaryless) ≪≫
         orientationSheafIsoOfBoundarylessManifold k
           ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
           𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) :=
@@ -1210,8 +1208,7 @@ theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIs
       eqToHom (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
         𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
         (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
-        ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
-          (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) := by
+        ModelWithCorners.interior_eq_interior_of_boundaryless) := by
   let := h.chartedSpace
   have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E :=
     Module.finrank_ulift_euclideanSpace_fin_eq hE
@@ -1260,8 +1257,7 @@ theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIs
   -- the change of charts on `Y°`, on stalks
   have hch := eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k 𝓘(ℝ, E)
     𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) hfr.symm
-    ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
-      (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm) x.val hxE x.property
+    ModelWithCorners.interior_eq_interior_of_boundaryless x.val hxE x.property
   rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, reassoc_of% hch, eqToHom_trans, eqToHom_refl,
     Category.comp_id]
   -- the comparison along `Y° → N`, on stalks
