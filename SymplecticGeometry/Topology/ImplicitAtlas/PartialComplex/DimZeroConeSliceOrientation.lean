@@ -41,8 +41,7 @@ The isomorphism is a composite of three steps:
   (`PartialComplex/DimZeroSliceOrientation.lean`);
 * the restriction to `W` of `virtualOrientationRelBoundaryι`, an isomorphism since `W` misses
   the boundary of `X` in dimension `0`
-  (`TauCeti.ImplicitAtlasWithBoundary.footprintOpens_inf_footprintOpens_le_baseInteriorOpens`,
-  `TauCeti.ImplicitAtlasWithBoundary.isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le`).
+  (`TauCeti.ImplicitAtlasWithBoundary.footprintOpensInfVirtualOrientationRelBoundaryIso`).
 
 ## Main definitions and results
 
@@ -202,10 +201,7 @@ def regLocusSliceTwistedRelativeConeHomologyZeroLimIso {I J B : Finset A} (hIJ :
         lim) ≪≫
     𝒜.regLocusSliceTwistedLocalHomologyZeroLimIso k hIJ hJB h0 ≪≫
     Presheaf.toKPresheafFunctor.mapIso ((sheafToPresheaf _ _).mapIso
-      (@asIso _ _ _ _ ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
-          Opens (TopCat.of X)).sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k))
-        (𝒜.isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le k
-          (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens hIJ h0))))
+      (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k hIJ h0))
 
 theorem regLocusSliceTwistedRelativeConeHomologyZeroLimIso_def {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (h0 : 𝒜.regLocusDim I = 0) :
@@ -216,10 +212,7 @@ theorem regLocusSliceTwistedRelativeConeHomologyZeroLimIso_def {I J B : Finset A
             (𝒜.regLocusSliceTwistedRelativeConeLocalHomologyIso k hIJ hJB h0) lim) ≪≫
         𝒜.regLocusSliceTwistedLocalHomologyZeroLimIso k hIJ hJB h0 ≪≫
         Presheaf.toKPresheafFunctor.mapIso ((sheafToPresheaf _ _).mapIso
-          (@asIso _ _ _ _ ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
-              Opens (TopCat.of X)).sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k))
-            (𝒜.isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le k
-              (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens hIJ h0)))) :=
+          (𝒜.footprintOpensInfVirtualOrientationRelBoundaryIso k hIJ h0)) :=
   (rfl)
 
 /-- **`regLocusSliceTwistedRelativeConeHomologyZeroLimIso` on sections.** At a compact `K ⊆ W`, an
@@ -246,7 +239,8 @@ theorem regLocusSliceTwistedRelativeConeHomologyZeroLimIso_hom_app_apply {I J B 
             (op (K.unop.map Subtype.val continuous_subtypeVal))) x)) := by
   rw [regLocusSliceTwistedRelativeConeHomologyZeroLimIso_def, Iso.trans_hom, Iso.trans_hom,
     NatTrans.comp_app, NatTrans.comp_app, Functor.mapIso_hom, Functor.mapIso_hom,
-    Functor.mapIso_hom, asIso_hom, KPresheaf.pullback_map_app, Functor.isoWhiskerRight_hom,
+    Functor.mapIso_hom, footprintOpensInfVirtualOrientationRelBoundaryIso_hom,
+    KPresheaf.pullback_map_app, Functor.isoWhiskerRight_hom,
     Functor.whiskerRight_app]
   -- `ConcreteCategory.comp_apply` does not rewrite here: the compact set is carried to `X` by
   -- `TopCat.ofHom` of the inclusion of `W` on the left and by `Subtype.val` on the right, equal
