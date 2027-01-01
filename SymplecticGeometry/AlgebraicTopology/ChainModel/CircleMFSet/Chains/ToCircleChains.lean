@@ -15,7 +15,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
-# The chain map into the cone of the Borel projection: the component in the base
+# The chain map into the cone of the Borel projection
 
 Let `E` be a space with a jointly continuous action of the circle whose orbit projection is a
 principal bundle, `S = simplicial hE` the standard simplicial circle MF-set of `E`, `e` a section
@@ -28,12 +28,12 @@ cocycle `α` of degree `1` into the chains of the total space, which is
 `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle`, and a cochain `β` of degree `0`
 into the chains of the base, subject to the equation `δ β + α ≫ π = 0`.
 
-This file defines the cochain `β`
-(`SymplecticGeometry.CircleMFSet.fibreFillingCochain`). A generator `g = (f, σ)` of degree `n`
-of the equivariant chains, with the standard orientation, consists of a singular `n`-simplex `f`
-of `E/S¹` and an equivariant map `σ` over it. Let $k_g : \Delta^n \to B(X)$ be the map
-$p \mapsto [\sigma(p, 0), e_f(p, 0)]$, the image of `σ` under the pairing with `e`, the orbit
-maps and the map of orbit spaces induced by the first projection, as in
+This file defines the cochain `β` (`SymplecticGeometry.CircleMFSet.fibreFillingCochain`) and
+the chain map (`SymplecticGeometry.CircleMFSet.toCircleChains`). A generator `g = (f, σ)` of
+degree `n` of the equivariant chains, with the standard orientation, consists of a singular
+`n`-simplex `f` of `E/S¹` and an equivariant map `σ` over it. Let $k_g : \Delta^n \to B(X)$ be
+the map $p \mapsto [\sigma(p, 0), e_f(p, 0)]$, the image of `σ` under the pairing with `e`,
+the orbit maps and the map of orbit spaces induced by the first projection, as in
 `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`.
 Then `β` sends `g`, read in cochain degree $-(n+1)$, to the relative chain of the pushforward
 $(k_g)_* D_f$ of the filling chain $D_f$ = `SymplecticGeometry.CircleMFSet.fibreFillingChain`,
@@ -43,6 +43,13 @@ up to an equality, the value on a generator is transported to degree `n + 2`; on
 written with the index `(n, f)` the transport is the identity
 (`SymplecticGeometry.CircleMFSet.fibreFillingCochain_v_chainsLof`).
 
+Followed by the transfer `SymplecticGeometry.circleChains.transfer`, the third map of the cone
+triangle, which carries `-fst`, followed by the map of chains of the projection $E(X) \to X$,
+the chain map depends only on `α`; and `α` followed by that projection is, by
+`SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_proj`, the transfer for `X`
+followed by the triangulation map of `τ`. So the composite is $(-1)^n$ times the latter in
+degree `n`.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.fibreFillingPushforward`: in each degree `n`, the map from the
@@ -51,6 +58,8 @@ written with the index `(n, f)` the transport is the identity
 * `SymplecticGeometry.CircleMFSet.fibreFillingCochain`: the cochain `β` of degree `0` into the
   relative chains of the Borel base pair, the cochain `ChainComplex.extendCochain` of the maps
   `fibreFillingPushforward` followed by the quotient map to the relative chains.
+* `SymplecticGeometry.CircleMFSet.toCircleChains`: the chain map into the cone
+  `circleChains R`, `CochainComplex.mappingCone.lift` of `α` and `β`.
 
 ## Main results
 
@@ -70,6 +79,13 @@ written with the index `(n, f)` the transport is the identity
 * `SymplecticGeometry.CircleMFSet.δ_fibreFillingCochain_add_comp_borelChainMap`: the equation
   `δ β + α ≫ π = 0`, checked on generators. The sign `(-1) ^ (n + 1)` of `α` on a generator of
   degree `n` is the opposite of that of $(k_g)_* P_f$ in the boundary of $(k_g)_* D_f$.
+* `SymplecticGeometry.CircleMFSet.toCircleChains_f_fst_v`,
+  `SymplecticGeometry.CircleMFSet.toCircleChains_f_snd_v`: the two components of
+  `toCircleChains` are `α` and `β`.
+* `SymplecticGeometry.CircleMFSet.toCircleChains_comp_transfer`,
+  `SymplecticGeometry.CircleMFSet.toCircleChains_comp_transfer_f`: followed by the transfer,
+  `toCircleChains` is $(-1)^n$ times the transfer for `X` followed by the triangulation map of
+  `τ` for `X`, in degree `n`.
 
 ## References
 
@@ -404,6 +420,126 @@ theorem δ_fibreFillingCochain_add_comp_borelChainMap :
     -- The signs `(-1) ^ (k + 1)` and `(k + 2).negOnePow` are opposite.
     rw [Int.negOnePow_succ, Units.neg_smul, Units.smul_def, Int.coe_negOnePow_natCast]
     exact add_neg_cancel _
+
+/-- **The chain map into the cone of the Borel projection** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. For a circle pair `P` with ambient space `X`: the chain map from the equivariant
+chains of `simplicial hE` on `X`, with degree `n` in cochain degree $-(n+1)$ as
+`circleChains.baseChains` places chains, to the cone `(circleChains R).obj P` of the Borel
+projection, whose component in the chains of the total space is the cocycle
+`transferTriangulationCocycle P R e τ hτ w` (`toCircleChains_f_fst_v`) and whose component in the
+chains of the base is the cochain `fibreFillingCochain P R e τ hτ w` (`toCircleChains_f_snd_v`).
+It is `CochainComplex.mappingCone.lift` of the two, by the cone equation
+`δ_fibreFillingCochain_add_comp_borelChainMap`.
+
+So a generator `g = (f, σ)` of degree `n`, with the standard orientation, goes to the pair of
+$(-1)^{n+1}$ times the chain of the total cell of `f`, triangulated by `τ` and read in $E(X)$
+through `σ` and `e`, and the relative chain of $(k_g)_* D_f$, where
+$k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ and $D_f$ = `fibreFillingChain τ hτ R w f`. For a
+generator of degree `0` this is $(-a_v', (k_g)_* D_f)$, where $a_v'$ is the fundamental chain of
+the fibre circle for `w`, triangulated by `τ` and pushed forward to $E(X)$: a cycle of the cone
+in cochain degree `-1`, which agrees with the cycle `circleChains.fibreCycle` of a point only up
+to a boundary of the cone. -/
+def toCircleChains :
+    ((simplicial hE).chains (CirclePair.forget.obj P).fst R).extend (embeddingUpIntLE (-1)) ⟶
+      (circleChains R).obj P :=
+  CochainComplex.mappingCone.lift ((circleChains.borelChainMap (ModuleCat.{0} R)).app
+    (ModuleCat.of R R, P)) (transferTriangulationCocycle P R e τ hτ w)
+    (fibreFillingCochain P R e τ hτ w) (by
+      rw [circleChains.borelChainMap_app]
+      exact δ_fibreFillingCochain_add_comp_borelChainMap P R e τ hτ w)
+
+/-- `toCircleChains` is `CochainComplex.mappingCone.lift` of the cocycle of the transfer through a
+triangulation and the cochain of the filling chains. -/
+lemma toCircleChains_def :
+    toCircleChains P R e τ hτ w =
+      CochainComplex.mappingCone.lift ((circleChains.borelChainMap (ModuleCat.{0} R)).app
+        (ModuleCat.of R R, P)) (transferTriangulationCocycle P R e τ hτ w)
+        (fibreFillingCochain P R e τ hτ w) (by
+          rw [circleChains.borelChainMap_app]
+          exact δ_fibreFillingCochain_add_comp_borelChainMap P R e τ hτ w) :=
+  (rfl)
+
+/-- **The component of `toCircleChains` in the chains of the total space**: followed by the
+projection `circleChains.fst` of the cone to the relative chains of the Borel total pair,
+`toCircleChains P R e τ hτ w` is the cocycle `transferTriangulationCocycle P R e τ hτ w`. -/
+@[reassoc (attr := simp)]
+theorem toCircleChains_f_fst_v (p q : ℤ) (hpq : p + 1 = q) :
+    (toCircleChains P R e τ hτ w).f p ≫ (circleChains.fst R P).val.v p q hpq =
+      (transferTriangulationCocycle P R e τ hτ w : Cochain _ _ 1).v p q hpq := by
+  rw [toCircleChains_def, circleChains.fst_def]
+  exact CochainComplex.mappingCone.lift_f_fst_v
+    ((circleChains.borelChainMap (ModuleCat.{0} R)).app (ModuleCat.of R R, P)) _ _ _ p q hpq
+
+/-- **The component of `toCircleChains` in the chains of the base**: followed by the projection
+`circleChains.snd` of the cone to the relative chains of the Borel base pair,
+`toCircleChains P R e τ hτ w` is the cochain `fibreFillingCochain P R e τ hτ w`. -/
+@[reassoc (attr := simp)]
+theorem toCircleChains_f_snd_v (p : ℤ) :
+    (toCircleChains P R e τ hτ w).f p ≫ (circleChains.snd R P).v p p (add_zero p) =
+      (fibreFillingCochain P R e τ hτ w).v p p (add_zero p) := by
+  rw [toCircleChains_def, circleChains.snd_def]
+  exact CochainComplex.mappingCone.lift_f_snd_v
+    ((circleChains.borelChainMap (ModuleCat.{0} R)).app (ModuleCat.of R R, P)) _ _ _ p p
+    (add_zero p)
+
+/-- **`toCircleChains` followed by the third map of the cone triangle.** Followed by
+`circleChains.triangleMor₃`, the map to the shifted chains of the Borel total pair induced by
+`-circleChains.fst`, the chain map `toCircleChains P R e τ hτ w` is the chain map of the cocycle
+`-transferTriangulationCocycle P R e τ hτ w` of degree `1`. -/
+theorem toCircleChains_comp_triangleMor₃ :
+    toCircleChains P R e τ hτ w ≫ circleChains.triangleMor₃ R P =
+      Cocycle.equivHomShift.symm (-transferTriangulationCocycle P R e τ hτ w) := by
+  rw [toCircleChains_def, circleChains.triangleMor₃_def]
+  exact CochainComplex.mappingCone.lift_comp_triangle_mor₃ _ _ _ _
+
+/-- **`toCircleChains` followed by the transfer** [Pardon2016, §8.7, proof of Lemma 8.7.10].
+Followed by the transfer `(circleChains.transfer R).app P` of the cone to the shifted relative
+chains of `P`, the chain map `toCircleChains P R e τ hτ w`, as a cochain of degree `0`, is minus
+the shift by one of the cocycle `ChainComplex.extendTruncateCochain` of the transfer for `X`
+followed by the triangulation map of `τ` and the isomorphism with singular chains, followed by
+the quotient map to the relative chains of `P`. Since that cocycle carries the sign
+$(-1)^{n+1}$ from the cochain degree of degree `n`, the composite is $(-1)^n$ times the transfer
+followed by the triangulation map in degree `n` (`toCircleChains_comp_transfer_f`). -/
+theorem toCircleChains_comp_transfer :
+    Cochain.ofHom (toCircleChains P R e τ hτ w ≫ (circleChains.transfer R).app P) =
+      -((ChainComplex.extendTruncateCochain (transfer (CirclePair.forget.obj P).fst R w ≫
+          ChainComplex.truncate.map (τ.chainsToSimplicial _ R hτ ≫
+            (MFSet.simplicialChainsIso (CirclePair.forget.obj P).fst R).hom))).comp
+        (Cochain.ofHom (circleChains.chainsFunctorπ R 1 (CirclePair.forget.obj P)))
+        (add_zero 1)).rightShift 1 0 (zero_add 1) := by
+  rw [circleChains.transfer_app, ← Category.assoc, toCircleChains_comp_triangleMor₃,
+    ← Cocycle.equivHomShift_symm_postcomp, Cocycle.equivHomShift_symm_apply,
+    Cocycle.cochain_ofHom_homOf_eq_coe, Cocycle.rightShift_coe, Cocycle.postcomp_coe,
+    Cocycle.coe_neg, Cochain.neg_comp, transferTriangulationCocycle_comp_proj,
+    Cochain.rightShift_neg]
+
+/-- **`toCircleChains` followed by the transfer, in each degree** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. From the cochain degree $-(n+1)$ of the equivariant chains of degree `n`, the
+chain map `toCircleChains P R e τ hτ w` followed by the transfer `(circleChains.transfer R).app P`
+is $(-1)^n$ times the transfer for `X` followed by the triangulation map of `τ` and the
+isomorphism with singular chains in degree `n`, read through the identifications of the terms of
+the extensions and of the shift, followed by the quotient map to the relative chains of `P`. -/
+theorem toCircleChains_comp_transfer_f (n : ℕ) {p : ℤ} (hp : (embeddingUpIntLE (-1)).f n = p) :
+    (toCircleChains P R e τ hτ w ≫ (circleChains.transfer R).app P).f p =
+      (n : ℤ).negOnePow •
+        ((((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso _ hp).hom ≫
+          (transfer (CirclePair.forget.obj P).fst R w ≫
+            ChainComplex.truncate.map (τ.chainsToSimplicial _ R hτ ≫
+              (MFSet.simplicialChainsIso (CirclePair.forget.obj P).fst R).hom)).f n ≫
+          (((singularChains R).obj (CirclePair.forget.obj P).fst).extendXIso _
+            (by rw [embeddingUpIntLE_f] at hp ⊢; omega)).inv ≫
+          (circleChains.chainsFunctorπ R 1 (CirclePair.forget.obj P)).f (p + 1) ≫
+          (((circleChains.chainsFunctor (ModuleCat.{0} R) 1).obj
+            (ModuleCat.of R R, CirclePair.forget.obj P)).shiftFunctorObjXIso 1 p (p + 1)
+              rfl).inv) := by
+  have hq : (embeddingUpIntLE 1).f (n + 1) = p + 1 := by rw [embeddingUpIntLE_f] at hp ⊢; omega
+  have h := Cochain.congr_v (toCircleChains_comp_transfer P R e τ hτ w) p p (add_zero p)
+  rw [Cochain.ofHom_v] at h
+  rw [h, Cochain.neg_v, Cochain.rightShift_v _ 1 0 (zero_add 1) p p (add_zero p) (p + 1) rfl,
+    Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
+    ChainComplex.extendTruncateCochain_v _ n hp hq rfl]
+  simp only [Category.assoc, Units.smul_def, Preadditive.zsmul_comp, ← neg_zsmul,
+    Int.negOnePow_succ, Units.val_neg, neg_neg]
 
 end CircleMFSet
 
