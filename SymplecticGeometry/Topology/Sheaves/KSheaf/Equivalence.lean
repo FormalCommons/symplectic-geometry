@@ -22,7 +22,9 @@ gives a composite that `rw` can reassociate only once the `eqToHom` of this equa
 between the two factors. That `eqToHom` is an identity, and
 `TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp` removes it again in a proof. Read in
 this way, the sheaf of a morphism of K-sheaves acts on components by that morphism
-(`TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict`).
+(`TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict`), and the inverse of the unit at a
+sheaf sends a compatible family of germs to the section with those germs
+(`TopCat.sheafEquivKSheaf_unitIso_inv_app_hom_app_comp_kGerm`).
 
 ## References
 
@@ -111,5 +113,19 @@ theorem kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc {F : She
   ((Category.assoc _ _ _).symm.trans
     (eq_whisker (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app φ K U h) g)).trans
     ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))
+
+/-- For a sheaf `F`, the inverse of the unit of `TopCat.sheafEquivKSheaf` at `F` sends a section
+over `U` of the sheaf of the K-sheaf of `F` to the section of `F` whose germ along each compact
+`K ⊆ U` is the component of the given section on `K`. -/
+theorem sheafEquivKSheaf_unitIso_inv_app_hom_app_comp_kGerm (F : Sheaf C X) (U : Opens X)
+    (K : Compacts X) (h : (K : Set X) ⊆ U) :
+    ((sheafEquivKSheaf C X).unitIso.inv.app F).hom.app (op U) ≫ Presheaf.kGerm F.obj K U h =
+      (Presheaf.toKPresheaf F.obj).kRestrict U K h := by
+  rw [← Presheaf.toKPresheafUnit_app_kRestrict, ← Category.assoc,
+    sheafEquivKSheaf_unitIso_inv_app_hom]
+  -- the instance is given by hand: it is the one that the inverse of the unit was built with, and
+  -- instance search does not find it for the presheaf of a sheaf
+  exact (eq_whisker (NatTrans.congr_app (@IsIso.inv_hom_id _ _ _ _ _
+    (Presheaf.IsSheaf.isIso_toKPresheafUnit F.property)) (op U)) _).trans (Category.id_comp _)
 
 end TopCat
