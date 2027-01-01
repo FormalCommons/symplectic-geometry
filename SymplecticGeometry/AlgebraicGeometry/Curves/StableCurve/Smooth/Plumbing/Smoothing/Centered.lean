@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 
 /-!
 # Coordinates centred at the flag points of a tree of spheres
@@ -304,8 +305,10 @@ theorem contMDiff_centeredPoint_snd (e : (serreGraph C.data).E) {n : WithTop ℕ
 /-- **The centred coordinate is a chart of the normalization.** A map `F` on the normalization is
 `C^n` at the point at the centred coordinate `w` of the branch `e` exactly when `F` read in that
 coordinate, `F ∘ C.centeredPoint e`, is `C^n` at `w`. The point is the image of `w` under the
-inclusion `ℂ → OnePoint ℂ` (`OnePoint.isLocalDiffeomorph_coe_real`), the Möbius transformation
-`C.centeredMoebius e`, and the inclusion of the component of `e`, each a local diffeomorphism. -/
+inclusion `ℂ → OnePoint ℂ` (`OnePoint.isLocalDiffeomorph_coe`, a local biholomorphism and so a
+local diffeomorphism of the underlying real surfaces by `IsLocalDiffeomorph.restrictScalars`),
+the Möbius transformation `C.centeredMoebius e`, and the inclusion of the component of `e`, each
+a local diffeomorphism. -/
 theorem contMDiffAt_comp_centeredPoint_iff {E' H' N : Type*} [NormedAddCommGroup E']
     [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N]
     [ChartedSpace H' N] {F : (Σ _ : C.V, OnePoint ℂ) → N} {e : (serreGraph C.data).E} {w : ℂ}
@@ -321,7 +324,8 @@ theorem contMDiffAt_comp_centeredPoint_iff {E' H' N : Type*} [NormedAddCommGroup
   have hp : C.centeredPoint e w = ⟨(flagPoint C.data e).1, Φ w⟩ :=
     Sigma.ext (C.fst_centeredPoint e w) (heq_of_eq (C.snd_centeredPoint e w))
   rw [hF, hp, TauCeti.contMDiffAt_sigma_iff, ← Φ.contMDiffAt_comp_diffeomorph_iff le_top]
-  exact (OnePoint.isLocalDiffeomorph_coe_real (n := ⊤) w).contMDiffAt_comp_iff le_top
+  exact ((OnePoint.isLocalDiffeomorph_coe (n := ⊤)).restrictScalars ℝ w).contMDiffAt_comp_iff
+    le_top
 
 /-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
 homogeneous coordinates of the position of each special point `p`. Two special points of one
