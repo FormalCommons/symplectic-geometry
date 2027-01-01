@@ -118,6 +118,13 @@ abbrev closedStratumPair (s : X.Idx) : TopPair.{u} :=
   TopPair.ofInclusion (X := TopCat.of X) (s := X.stratum ⁻¹' Iio s) (t := X.stratum ⁻¹' Iic s)
     (preimage_mono Iio_subset_Iic_self)
 
+variable {X} in
+/-- In a cell whose strata form a subsingleton, such as the model circle, no stratum lies below
+another, so the union of the closed strata below a stratum is empty. -/
+instance isEmpty_closedStratumPair_snd [Subsingleton X.Idx] (s : X.Idx) :
+    IsEmpty (X.closedStratumPair s).snd :=
+  ⟨fun ⟨x, hx⟩ ↦ (lt_irrefl s) (Subsingleton.elim (X.stratum x) s ▸ hx)⟩
+
 /-- Two maps of pairs into `X.closedStratumPair s` are equal when, at every point, the
 barycentric coordinates of their images for the triangulation of `X` agree. -/
 theorem closedStratumPair_hom_ext {s : X.Idx} {P : TopPair.{u}} {f g : P ⟶ X.closedStratumPair s}

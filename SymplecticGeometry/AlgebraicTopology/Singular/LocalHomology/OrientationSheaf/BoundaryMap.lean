@@ -198,13 +198,10 @@ theorem orientationSheafBoundaryMap_germ_comp_localHomologyMap
   let := hF.boundary.chartedSpace
   let := hC.chartedSpace
   rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap_assoc,
-    orientationSheafStalkLocalHomologyIso_hom_def]
-  simp only [Category.assoc]
-  rw [
     stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
-      k _ hC hCbF hCopen _ ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩
-      (Module.finrank_ulift_euclideanSpace_fin.trans hd)
-      (by rw [Module.finrank_ulift_euclideanSpace_fin, ← hd, hmn])]
+      k (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat) hC hCbF hCopen
+      (by rw [Module.finrank_ulift_euclideanSpace_fin, hmn])
+      ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩ hd]
   refine Eq.trans ?_ (orientationSheafGermBoundaryLocalHomology_eq k hF _ U _ hyU).symm
   -- `rfl`: the two sides differ only in how they write the point `y ∈ bF` (through `TopCat.ofHom`
   -- of an inclusion or through `Set.inclusion`), which agree by unfolding, and in the `eqToHom`
