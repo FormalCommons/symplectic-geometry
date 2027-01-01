@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Complex.WeightedMeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
@@ -191,9 +192,7 @@ private theorem exists_bounds_near {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpe
   have ht0 : 0 ≤ t := (le_max_right _ _).trans ht
   set H' := H ∘ e.symm
   have hH' : DifferentiableOn ℂ H' s := by
-    have h := mdifferentiableOn_iff_differentiableOn.1 (hH.comp
-      ((mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := γ x₀)).mono inter_subset_left)
-      fun z hz ↦ hz.2)
+    have h := hH.differentiableOn_comp_extChartAt_symm (γ x₀)
     rw [heC] at h
     exact h.mono fun y hy ↦ ⟨(hsD hy).1, (hsD hy).2.1⟩
   have hint' : ∫⁻ y in s, ‖H' y - F₀' y‖ₑ ^ 2 *
@@ -321,9 +320,7 @@ private theorem exists_norm_sq_le_mul_near {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
     2 * c / v, fun f hf a ha hint x hx ↦ ?_⟩
   set f' := f ∘ e.symm
   have hf' : DifferentiableOn ℂ f' D := by
-    have h := mdifferentiableOn_iff_differentiableOn.1 (hf.comp
-      ((mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := x₀)).mono inter_subset_left)
-      fun z hz ↦ hz.2)
+    have h := hf.differentiableOn_comp_extChartAt_symm x₀
     rwa [heC] at h
   -- The ball of radius `r / 2` about the chart image of `x` lies in `closedBall (e x₀) r`.
   set z := e x
@@ -428,10 +425,8 @@ theorem MDifferentiableOn.eq_zero_and_mfderiv_eq_zero_of_setLIntegral_div_ne_top
       (isCompact_closedBall _ _) hrD
   set f' := f ∘ e.symm
   have hf' : DifferentiableOn ℂ f' D := by
-    have h := mdifferentiableOn_iff_differentiableOn.1 (hf.comp
-      ((mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := p)).mono
-        (inter_subset_left (t := (extChartAt 𝓘(ℂ, E) p).symm ⁻¹' Ω)))
-      fun z hz ↦ by rw [heC] at hz ⊢; exact (interior_subset (s := U ∩ e.source) hz.2).1)
+    have h := (hf.mono fun z hz ↦ (interior_subset (s := U ∩ e.source) hz).1
+      ).differentiableOn_comp_extChartAt_symm p
     rwa [heC] at h
   set g : M → ℝ≥0∞ := fun y ↦ ‖f y‖ₑ ^ 2 / ‖e y - e p‖ₑ ^ (2 * (finrank ℂ E + 1))
   have hint : ∫⁻ y in ball (e p) r, ‖f' y‖ₑ ^ 2 / ‖y - e p‖ₑ ^ (2 * (finrank ℂ E + 1))
