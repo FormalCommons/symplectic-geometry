@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.NormalIso
+import SymplecticGeometry.Algebra.Category.ModuleCat.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Relabel
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.InterRelabel
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Swap
@@ -222,15 +223,7 @@ theorem normalIso_footprintMap_relabelNormalIso :
         ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
           LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
           ℤ k _ _).toLinearMap))).app _) ?_ _ _).1 ?_
-  · -- the identification of the normal factors is an isomorphism of modules, and the rest is
-    -- found by instance search
-    have : IsIso (ModuleCat.ofHom ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
-        LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
-        ℤ k _ _).toLinearMap) :=
-      ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
-        LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
-        ℤ k _ _).toModuleIso.isIso_hom
-    infer_instance
+  · infer_instance
   refine Eq.trans ?_ (key.trans ?_)
   · -- the left sides: the slice comparison of the closed strata under relabelling
     conv_rhs => rw [Functor.map_comp, Category.assoc, hSR]
