@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Basic
 import TauCeti.Analysis.InnerProductSpace.Calculus
 import TauCeti.Geometry.Manifold.Connected
+import SymplecticGeometry.Analysis.Calculus.FDeriv.OfReal
 
 /-!
 # The blowup as an oriented connected sum
@@ -176,7 +177,7 @@ private theorem hasFDerivAt_update_conj_mul_zero :
       split_ifs
       · exact differentiableAt_const _
       · exact (differentiableAt_apply j _).norm_sq ℝ
-    exact Complex.ofRealCLM.differentiableAt.comp (0 : Fin (n + 1) → ℂ) h
+    exact h.ofReal
   have hc : HasFDerivAt (𝕜 := ℝ) (fun w : Fin (n + 1) → ℂ ↦ conj (w ℓ))
       (Complex.conjCLE.toContinuousLinearMap.comp (ContinuousLinearMap.proj (R := ℝ) ℓ)) 0 :=
     Complex.conjCLE.hasFDerivAt.comp _ (hasFDerivAt_apply ℓ _)
