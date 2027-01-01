@@ -280,7 +280,8 @@ private lemma orbitPairMap_whiskerRight_sphereBundleHomotopy :
         TopPair.Hom.fst (fiberEquivThomPairMap P v) ⟨(t : ℝ) * (y.down : ℂ)⟩ := by
     rw [total_smul_eq, sphereBundleHomotopy_fst_apply]
     dsimp only
-    rw [coe_sphereBundleHomeomorph_smul v y.down, fiberEquivThomPairMap_fst_apply v]
+    rw [coe_sphereBundleHomeomorph_smul v y.down, fiberEquivThomPairMap_fst_apply v,
+      lineBundleMk_apply, lineBundleMk_apply]
     congr 1
     refine ((fiberEquiv P v).map_smul_of_tower (t : ℝ) _).symm.trans (congrArg _ ?_)
     exact ULift.ext (by simp [Complex.real_smul])

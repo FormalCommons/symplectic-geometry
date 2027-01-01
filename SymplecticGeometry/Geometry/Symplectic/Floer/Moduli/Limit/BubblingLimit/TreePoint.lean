@@ -239,7 +239,7 @@ theorem eventually_treePoint_notMem_nodeSet
   obtain ⟨hs, ht⟩ := Prod.mk_inj.1 hst
   obtain ⟨Y, hY⟩ := hai ▸ h.spheres.exists_lift_attachmentPoint a hs ht
   exact ⟨Y, hY, (h.isLevelOrNeckLimit_T i z a ha hai Y hY).eventually_ne_levelRescale
-    (fun k ↦ ((h.T i z).prop k).eventually_pos.mono fun _ hε ↦ hε.ne') hw (hroot a ha hai Y hY)⟩
+    (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot hw (hroot a ha hai Y hY)⟩
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 

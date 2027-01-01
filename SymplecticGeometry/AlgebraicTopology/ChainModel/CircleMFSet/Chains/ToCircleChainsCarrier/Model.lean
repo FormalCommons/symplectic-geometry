@@ -29,7 +29,7 @@ the base cell is the simplex $\Delta^n$. This file proves:
 
 * the projection of $K_\sigma$ to $B(X)$ is the map
   $k_\sigma : p \mapsto [\sigma(p, 0)_1, e_i(p, 0)_1]$ of
-  `SymplecticGeometry.CircleMFSet.pairSectionOrbitFamilyHom`, after the first projection
+  `SymplecticGeometry.CircleMFSet.pairSectionBorelFamilyHom`, after the first projection
   (`SymplecticGeometry.CircleMFSet.thomPairProj_comp_lineBundleModelMap`);
 * on $\mathrm{cell}(i) \times \{0\}$, $K_\sigma$ is the zero section
   `SymplecticGeometry.circleBorel.lineBundleZeroSection` after $k_\sigma$
@@ -59,6 +59,19 @@ the base cell is the simplex $\Delta^n$. This file proves:
   the chain homotopies of the two homotopies commute with $\psi_*$ and $(K_\sigma)_*$. This uses
   that $K_\sigma$ is linear in the fibre coordinate
   (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_smul`).
+* on the face at a stratum `t` of the base cell, the model map of the restriction of `σ` is
+  $K_\sigma$ after the **face rotation**
+  `SymplecticGeometry.CircleMFSet.faceRotation Y i t`, $(q, z) \mapsto (n, r z)$, where `n` is the
+  point of the face at `t` that the face identification of the bases sends to `q` and `r` is the
+  unit complex number of minus the face shift `Y.faceShift i t n`
+  (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_faceRotation`). The sign comes from the
+  face identification of total cells, `(n, u) ↦ (faceIso i t n, faceShift i t n + u)`, through
+  which `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt` reads `σ`
+  (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt_map_apply_mk_zero`). The face rotation
+  keeps $z = 0$ and $z \neq 0$
+  (`SymplecticGeometry.CircleMFSet.faceRotation_snd_eq_zero_iff`) and commutes with the scaling
+  of `z` by real numbers, hence with the radial homotopy $(s, (q, z)) \mapsto (q, s z)$
+  (`SymplecticGeometry.CircleMFSet.faceRotation_mk_smul`).
 
 These are the properties of the model map of the proof of [Pardon2016, Lemma 8.7.10] on which the
 comparison of the cocycle `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle` with the
@@ -69,6 +82,7 @@ cap product by the Thom cocycle rests.
 * `SymplecticGeometry.CircleMFSet.lineBundleModelMap`: the model map $K_\sigma$.
 * `SymplecticGeometry.CircleMFSet.totalCellRadialHomotopy`: the radial homotopy from
   $(p, a) \mapsto (p, 0)$ to $(p, a) \mapsto (p, \mathrm{toCircle}(a))$.
+* `SymplecticGeometry.CircleMFSet.faceRotation`: the face rotation $\varphi_t \times r_t$.
 
 ## Main results
 
@@ -80,6 +94,8 @@ cap product by the Thom cocycle rests.
   circle, it is the inclusion of the unit circle bundle after $\psi$.
 * `SymplecticGeometry.CircleMFSet.ofHom_pair_map_fst_whiskerRight_sphereBundleHomotopy`: it
   intertwines the radial homotopy with `circleBorel.sphereBundleHomotopy`.
+* `SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_faceRotation`: the model map of the
+  restriction of `σ` to a face is $K_\sigma$ after the face rotation.
 
 ## References
 
@@ -133,38 +149,38 @@ theorem lineBundleModelMap_apply (x : Y.base.cell i × ℂ) :
     ((x.1, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total))
   exact congrArg (lineBundleMk P) (Prod.ext h rfl)
 
-/-- The model map lies over the map $k_\sigma$ of `pairSectionOrbitFamilyHom` at the first
+/-- The model map lies over the map $k_\sigma$ of `pairSectionBorelFamilyHom` at the first
 coordinate. -/
 @[simp]
 theorem proj_lineBundleModelMap (x : Y.base.cell i × ℂ) :
-    (lineBundleModelMap P e σ x).proj = (pairSectionOrbitFamilyHom _ e).app i σ x.1 := by
+    (lineBundleModelMap P e σ x).proj = (pairSectionBorelFamilyHom P e).app i σ x.1 := by
   rw [lineBundleModelMap_apply, proj_lineBundleMk]
-  exact (pairSectionOrbitFamilyHom_app_apply _ e i σ x.1).symm
+  exact (pairSectionBorelFamilyHom_app_apply P e i σ x.1).symm
 
 /-- **The projection of the model map.** The model map $K_\sigma$ followed by the projection of
 the Borel line bundle to $B(X)$ is the first projection of $\mathrm{cell}(i) \times \mathbb C$
-followed by the map $k_\sigma$ of `pairSectionOrbitFamilyHom`. -/
+followed by the map $k_\sigma$ of `pairSectionBorelFamilyHom`. -/
 theorem thomPairProj_comp_lineBundleModelMap :
     (thomPairProj (ULift.{0} ℂ) (lineBundle P)).hom.comp (lineBundleModelMap P e σ) =
-      ((pairSectionOrbitFamilyHom _ e).app i σ).comp ContinuousMap.fst :=
+      ((pairSectionBorelFamilyHom P e).app i σ).comp ContinuousMap.fst :=
   ContinuousMap.ext fun x ↦ (thomPairProj_apply _ _ _).trans (proj_lineBundleModelMap P e σ x)
 
 /-- The model map sends `(p, 0)` to the zero vector over $k_\sigma(p)$. -/
 @[simp]
 theorem lineBundleModelMap_mk_zero (p : Y.base.cell i) :
     lineBundleModelMap P e σ (p, 0) =
-      zeroSection (ULift.{0} ℂ) (lineBundle P) ((pairSectionOrbitFamilyHom _ e).app i σ p) := by
-  rw [lineBundleModelMap_apply, pairSectionOrbitFamilyHom_app_apply]
+      zeroSection (ULift.{0} ℂ) (lineBundle P) ((pairSectionBorelFamilyHom P e).app i σ p) := by
+  rw [lineBundleModelMap_apply, pairSectionBorelFamilyHom_app_apply]
   -- `ULift.up 0` is the zero of `ULift ℂ` by definition (`ULift.zero_down`).
   exact lineBundleMk_zero _
 
 /-- **The model map on the zero section.** On $\mathrm{cell}(i) \times \{0\}$, the model map
-$K_\sigma$ is the map $k_\sigma$ of `pairSectionOrbitFamilyHom` followed by the zero section
+$K_\sigma$ is the map $k_\sigma$ of `pairSectionBorelFamilyHom` followed by the zero section
 `lineBundleZeroSection` of the Borel line bundle. -/
 theorem lineBundleModelMap_comp_prodMk_zero :
     (lineBundleModelMap P e σ).comp ((ContinuousMap.id _).prodMk (ContinuousMap.const _ 0)) =
       (TopPair.Hom.fst (lineBundleZeroSection.app P)).hom.comp
-        ((pairSectionOrbitFamilyHom _ e).app i σ) :=
+        ((pairSectionBorelFamilyHom P e).app i σ) :=
   ContinuousMap.ext fun p ↦ (lineBundleModelMap_mk_zero P e σ p).trans
     (lineBundleZeroSection_app_fst_apply _).symm
 
@@ -186,7 +202,7 @@ theorem lineBundleModelMap_smul (t : ℝ) (x : Y.base.cell i × ℂ) :
       TotalSpace.mk' (ULift.{0} ℂ) (lineBundleModelMap P e σ x).proj
         (t • (lineBundleModelMap P e σ x).snd) := by
   rw [lineBundleModelMap_apply, lineBundleModelMap_apply]
-  exact lineBundleMk_smul (P := P) t (_, ULift.up x.2)
+  exact lineBundleMk_real_smul (P := P) t (_, ULift.up x.2)
 
 /-! ### The model map on the unit circle -/
 
@@ -197,6 +213,7 @@ def totalCellZeroMap : C((Y.circleCell i).total, Y.base.cell i × ℂ) :=
   ContinuousMap.fst.prodMk (ContinuousMap.const _ 0)
 
 /-- The map `totalCellZeroMap` sends `(p, a)` to `(p, 0)`. -/
+@[simp]
 theorem totalCellZeroMap_apply (x : (Y.circleCell i).total) :
     totalCellZeroMap Y i x = (x.1, 0) :=
   (rfl)
@@ -210,6 +227,7 @@ def totalCellUnitCircleMap : C((Y.circleCell i).total, Y.base.cell i × ℂ) :=
     C(AddCircle (1 : ℝ), ℂ)).comp ContinuousMap.snd)
 
 /-- The map `totalCellUnitCircleMap` sends `(p, a)` to `(p, a.toCircle)`. -/
+@[simp]
 theorem totalCellUnitCircleMap_apply (x : (Y.circleCell i).total) :
     totalCellUnitCircleMap Y i x = (x.1, (x.2.toCircle : ℂ)) :=
   (rfl)
@@ -228,7 +246,7 @@ theorem lineBundleModelMap_mk_toCircle (p : Y.base.cell i) (a : AddCircle (1 : �
   -- `h` states the goal's right side with the action of `Circle` on `totalSpace P`, which is by
   -- definition the action on the product that `Prod.smul_fst` leaves in the goal.
   refine Eq.trans ?_ h.symm
-  rw [lineBundleModelMap_apply, lineBundleMk_apply, EquivariantCellMap.pair_map_apply]
+  rw [lineBundleModelMap_apply, EquivariantCellMap.pair_map_apply]
 
 /-- **The model map on the unit circle.** On $\mathrm{cell}(i) \times S^1$, read in
 $\mathrm{cell}(i) \times \mathbb C$ through `totalCellUnitCircleMap`, the model map $K_\sigma$ is
@@ -251,10 +269,11 @@ def totalCellRadialHomotopy :
       (TopCat.ofHom (totalCellUnitCircleMap Y i)) where
   toFun p := (p.2.1, ((p.1 : ℝ) : ℂ) * (p.2.2.toCircle : ℂ))
   continuous_toFun := by fun_prop
-  map_zero_left x := by simp [totalCellZeroMap_apply]
-  map_one_left x := by simp [totalCellUnitCircleMap_apply]
+  map_zero_left x := by simp
+  map_one_left x := by simp
 
 /-- The radial homotopy sends `(t, (p, a))` to `(p, t * a.toCircle)`. -/
+@[simp]
 theorem totalCellRadialHomotopy_apply (p : unitInterval × (Y.circleCell i).total) :
     totalCellRadialHomotopy Y i p = (p.2.1, ((p.1 : ℝ) : ℂ) * (p.2.2.toCircle : ℂ)) :=
   (rfl)
@@ -292,6 +311,84 @@ theorem ofHom_pair_map_fst_whiskerRight_sphereBundleHomotopy :
     TopCat.Homotopy.h_hom_apply, TopCat.whiskerRight_apply, TopCat.ofHom_apply]
   exact (sphereBundleHomotopy_fst_apply_pair_map_fst P e σ (TopCat.I.homeomorph p.2, p.1)).trans
     (TopCat.ofHom_apply _ _).symm
+
+/-! ### The model map on the faces of the base cell -/
+
+variable (Y) in
+/-- **The face rotation** at a stratum `t` of the base cell of an index `i` of `Y`: the continuous
+map $\varphi_t \times r_t$ from $\mathrm{cell}(i_t) \times \mathbb C$ to
+$\mathrm{cell}(i) \times \mathbb C$, where $i_t$ is the face index `Y.base.faceIdx i t`, sending
+`(q, z)` to `(n, r * z)`. Here `n` is the point of the face at `t` that the face identification of
+the bases `Y.base.faceIso i t` sends to `q`, and `r` is the unit complex number of minus the face
+shift `Y.faceShift i t n` (`faceRotation_apply`). -/
+def faceRotation (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
+    C(Y.base.cell (Y.base.faceIdx i t) × ℂ, Y.base.cell i × ℂ) where
+  toFun x := ((inv (Y.base.faceIso i t) x.1).val,
+    ((-Y.faceShift i t (inv (Y.base.faceIso i t) x.1)).toCircle : ℂ) * x.2)
+  continuous_toFun := by
+    have hn : Continuous fun x : Y.base.cell (Y.base.faceIdx i t) × ℂ ↦
+        inv (Y.base.faceIso i t) x.1 :=
+      (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.base.faceIso i t)))).continuous.comp
+        continuous_fst
+    exact (continuous_subtypeVal.comp hn).prodMk
+      ((AddCircle.continuous_toCircle.comp
+        ((Y.isPLMap_faceShift i t).continuous.comp hn).neg).subtypeVal.mul continuous_snd)
+
+variable (Y) in
+/-- The face rotation sends `(q, z)` to `(n, (-faceShift i t n).toCircle * z)`, where `n` is the
+point of the face at `t` that `Y.base.faceIso i t` sends to `q`. -/
+theorem faceRotation_apply (i : Y.base.ι) (t : (Y.base.cell i).Idx)
+    (x : Y.base.cell (Y.base.faceIdx i t) × ℂ) :
+    faceRotation Y i t x = ((inv (Y.base.faceIso i t) x.1).val,
+      ((-Y.faceShift i t (inv (Y.base.faceIso i t) x.1)).toCircle : ℂ) * x.2) :=
+  (rfl)
+
+variable (Y) in
+/-- The face rotation sends `(q, z)` to a point with second coordinate zero exactly when `z = 0`:
+it maps $\mathrm{cell}(i_t) \times \{0\}$ and $\mathrm{cell}(i_t) \times \mathbb C^*$ into
+$\mathrm{cell}(i) \times \{0\}$ and $\mathrm{cell}(i) \times \mathbb C^*$. -/
+@[simp]
+theorem faceRotation_snd_eq_zero_iff (i : Y.base.ι) (t : (Y.base.cell i).Idx)
+    (x : Y.base.cell (Y.base.faceIdx i t) × ℂ) : (faceRotation Y i t x).2 = 0 ↔ x.2 = 0 := by
+  simp only [faceRotation_apply, mul_eq_zero, Circle.coe_ne_zero, false_or]
+
+variable (Y) in
+/-- **The face rotation commutes with the radial homotopy**: scaling the fibre coordinate by a
+real number `s` before or after the face rotation gives the same point. -/
+theorem faceRotation_mk_smul (i : Y.base.ι) (t : (Y.base.cell i).Idx)
+    (x : Y.base.cell (Y.base.faceIdx i t) × ℂ) (s : ℝ) :
+    faceRotation Y i t (x.1, s • x.2) =
+      ((faceRotation Y i t x).1, s • (faceRotation Y i t x).2) := by
+  simp only [faceRotation_apply, mul_smul_comm]
+
+/-- **The model map on a face.** The model map of the restriction of `σ` to the face at a stratum
+`t` of the base cell is the model map of `σ` after the face rotation at `t`:
+$K_{\sigma|_t}(q, z) = K_\sigma(n, r \cdot z)$, where `n` is the point of the face at `t` that
+`Y.base.faceIso i t` sends to `q` and `r` is the rotation by minus the face shift at `n`. -/
+theorem lineBundleModelMap_res_apply (t : (Y.base.cell i).Idx)
+    (x : Y.base.cell (Y.base.faceIdx i t) × ℂ) :
+    lineBundleModelMap P e ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) x =
+      lineBundleModelMap P e σ (faceRotation Y i t x) := by
+  rw [lineBundleModelMap_apply, lineBundleModelMap_apply, faceRotation_apply, ← e.res_val i t,
+    equivariantFamily_res, equivariantFamily_res, EquivariantCellMap.faceAt_map_apply_mk_zero,
+    EquivariantCellMap.faceAt_map_apply_mk_zero, Prod.smul_fst, Prod.smul_fst]
+  -- Moving both coordinates of a point of $E(X)$ by `g` moves the vector by `g`. The action of
+  -- `Circle` on `totalSpace P` is that of the product (`totalSpace` is `TopCat.of` of it), so
+  -- `g • (a, b)` is `(g • a, g • b)` by definition.
+  have key (g : Circle) (a : (CirclePair.forget.obj P).fst) (b : ULift.{0} circleUniversalSpace)
+      (z : ℂ) : lineBundleMk P (((g • a, g • b) : totalSpace P), ULift.up z) =
+        lineBundleMk P (((a, b) : totalSpace P), ULift.up ((g : ℂ) * z)) :=
+    (lineBundleMk_smul g ((a, b) : totalSpace P) (ULift.up z)).trans
+      (congrArg (lineBundleMk P) (Prod.ext rfl (ULift.ext (Circle.smul_def g z))))
+  exact key _ _ _ _
+
+/-- **The model map on a face**, as an equality of continuous maps: the model map of the
+restriction of `σ` to the face at `t` is the face rotation at `t` followed by the model map of
+`σ`. -/
+theorem lineBundleModelMap_comp_faceRotation (t : (Y.base.cell i).Idx) :
+    (lineBundleModelMap P e σ).comp (faceRotation Y i t) =
+      lineBundleModelMap P e ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) :=
+  ContinuousMap.ext fun x ↦ (lineBundleModelMap_res_apply P e σ t x).symm
 
 end CircleMFSet
 
