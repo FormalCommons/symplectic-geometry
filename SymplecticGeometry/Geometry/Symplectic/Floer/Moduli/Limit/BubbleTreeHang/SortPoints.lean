@@ -238,7 +238,7 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
   have hy : ∀ᶠ n in atTop,
       Injective fun l : {l // l ∉ r} ↦ (equivRealProdCLM.symm (Y l n) : OnePoint ℂ) :=
     hY.mono fun _ hn _ _ h ↦
-      Subtype.ext (hn (equivRealProdCLM.symm.injective (coe_injective h)))
+      Subtype.ext (hn (isOpenEmbedding_coe_equivRealProdCLM_symm.injective h))
   -- Each point outside `r` is on a level or in the neck above a level with a parent, at which
   -- its readings tend to `∞`.
   have hk (l : {l // l ∉ r}) :

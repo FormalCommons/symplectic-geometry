@@ -231,8 +231,7 @@ theorem eventually_prodMk_val_f_g_coe_levelRescale_ne_coe {a a' : Fin S.k}
     (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T.tendsto_levelRescale_of_isConvergentRoot j w)) tendsto_const_nhds ?_
   rcases eq_or_ne a a' with rfl | h
-  · refine .inr fun e ↦ hw' ?_
-    rwa [← OnePoint.coe_eq_coe.1 e, ContinuousLinearEquiv.apply_symm_apply]
+  · exact .inr (OnePoint.coe_equivRealProdCLM_symm_ne_coe fun e ↦ hw' (e ▸ hz))
   · exact .inl h
 
 /-- **The points of a tree at a bubbling point of the chart at `∞` are eventually not those of the
@@ -319,8 +318,8 @@ theorem eventually_g_coe_levelRescale_notMem_specialPoints
   · -- The nodes tend to `∞`.
     exact hsep h (OnePoint.infty_ne_coe _)
   · -- The nodes tend to a point `q` at which no child of the root is found, so not to `z`.
-    refine hsep hq fun e ↦ hqT _ (hrA z) ?_
-    rw [hwA z, OnePoint.coe_injective e, ContinuousLinearEquiv.apply_symm_apply]
+    exact hsep hq (OnePoint.coe_equivRealProdCLM_symm_ne_coe fun e ↦ hqT _ (hrA z)
+      (by rw [hwA z, e])).symm
   · by_cases hzz : z' = z
     · -- The nodes are placed in the tree at `z` itself.
       subst hzz
@@ -330,7 +329,7 @@ theorem eventually_g_coe_levelRescale_notMem_specialPoints
           rw [e, OnePoint.affineChart_coe, ContinuousLinearEquiv.apply_symm_apply])
     · -- The nodes tend to another bubbling point of the affine chart.
       exact hsep hz' fun e ↦
-        hzz (Subtype.ext (equivRealProdCLM.symm.injective (OnePoint.coe_injective e)))
+        hzz (Subtype.ext (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective e))
   · -- The nodes tend to a bubbling point of the chart at `∞`.
     exact hsep hz' fun e ↦
       SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ z.property z'.property e.symm
@@ -385,9 +384,8 @@ theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
   · -- The nodes tend to `∞`, which is not `1 / z`.
     exact hsep h fun e ↦ hz0 (OnePoint.invChart_symm_eq_infty_iff.1 e.symm)
   · -- The nodes tend to a point `q` at which no child of the root is found, so not to `1 / z`.
-    refine hsep hq fun e ↦ hqT _ (hrB z) ?_
-    rw [OnePoint.invChart_symm_of_ne_zero hz0] at e
-    rw [hwB z, OnePoint.coe_injective e]
+    exact hsep hq (OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe fun _ e ↦ hqT _ (hrB z)
+      (by rw [hwB z, ← e, ContinuousLinearEquiv.symm_apply_apply, inv_inv])).symm
   · -- The nodes tend to a bubbling point of the affine chart.
     exact hsep hz'
       (SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ z'.property z.property)
@@ -400,8 +398,8 @@ theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
           rw [e, OnePoint.invChart_invChart_symm,
             ContinuousLinearEquiv.apply_symm_apply])
     · -- The nodes tend to another bubbling point of the chart at `∞`.
-      exact hsep hz' fun e ↦ hzz (Subtype.ext (equivRealProdCLM.symm.injective
-        (OnePoint.isOpenEmbedding_invChart_symm.injective e)))
+      exact hsep hz' fun e ↦ hzz (Subtype.ext
+        (OnePoint.isOpenEmbedding_invChart_symm_equivRealProdCLM_symm.injective e))
 
 end SymplecticGeometry.Floer.Trajectory.SphereComponentLimits
 
