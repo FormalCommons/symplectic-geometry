@@ -59,6 +59,8 @@ each member satisfies the gradient-like condition (9.9) with a constant `δ`, wh
   `SymplecticGeometry.isWeinsteinHomotopy_add_const_iff` and
   `SymplecticGeometry.isWeinsteinHomotopy_sub_const_iff`: adding a constant to the functions, or
   subtracting one, with the barrier shifted by the same constant.
+* `SymplecticGeometry.IsWeinsteinHomotopy.inv_smul`: dividing the forms by a smooth, nowhere
+  zero family of constants `κ t`, with the fields, functions and barriers unchanged.
 * `SymplecticGeometry.IsWeinsteinHomotopy.fieldSection`: the field at each time, as a smooth
   section of the tangent bundle, jointly smooth in the time and the point
   (`SymplecticGeometry.IsWeinsteinHomotopy.contMDiff_fieldSection`).
@@ -412,6 +414,17 @@ theorem isWeinsteinHomotopy_add_const_iff (c : ℝ) :
 theorem isWeinsteinHomotopy_sub_const_iff (c : ℝ) :
     IsWeinsteinHomotopy ω X (fun t x ↦ f t x - c) ↔ IsWeinsteinHomotopy ω X f := by
   simp only [sub_eq_add_neg, isWeinsteinHomotopy_add_const_iff]
+
+/-- **Dividing the forms by a family of constants.** If `t ↦ (ω t, X t, f t)` is a Weinstein
+homotopy and `κ : [0, 1] → ℝ` is smooth and nowhere zero, then `t ↦ ((κ t)⁻¹ • ω t, X t, f t)`
+is a Weinstein homotopy, with the same fields and functions, and so with the same regular
+barriers. Each member is a Weinstein structure by
+`SymplecticGeometry.IsWeinsteinStructure.smul`. -/
+theorem IsWeinsteinHomotopy.inv_smul (h : IsWeinsteinHomotopy ω X f) {κ : unitInterval → ℝ}
+    (hκ : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ) (hκ₀ : ∀ t, κ t ≠ 0) :
+    IsWeinsteinHomotopy (fun t ↦ (κ t)⁻¹ • ω t) X f :=
+  ⟨h.isSmoothFamily.fun_smul (hκ.inv₀ hκ₀), h.contMDiff_field, h.contMDiff_function,
+    fun t ↦ (h.isWeinsteinStructure t).smul (inv_ne_zero (hκ₀ t)), h.exists_isRegularBarrier⟩
 
 namespace IsWeinsteinHomotopy
 
