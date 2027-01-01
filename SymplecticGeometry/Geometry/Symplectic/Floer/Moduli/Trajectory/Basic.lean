@@ -93,7 +93,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   mark of any other marking that is neither of these lies in the punctured domain
   (`SymplecticGeometry.Floer.TrajectoryDomain.mk_point_mem_punctured`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.normalizationMap`: a map on the punctured domain,
-  read on the normalization, with a given value at the points outside the punctured domain.
+  read on the normalization, with a given value at the points outside the punctured domain;
+  `SymplecticGeometry.Floer.TrajectoryDomain.comp_normalizationMap` composes it with a map.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
   `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
   cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain; so do
@@ -759,6 +760,13 @@ theorem normalizationMap_eq_of_mk_eq (u : D.punctured → Y) (c : Y) {z : Σ _ :
     D.normalizationMap u c z = u p := by
   rw [D.normalizationMap_of_mem u c (hp ▸ p.property)]
   exact congrArg u (Subtype.ext hp)
+
+/-- **A map on the normalization, followed by a map `g`**, is the map on the normalization of
+`g ∘ u`, with the value `g c`. -/
+theorem comp_normalizationMap {Y' : Type*} (g : Y → Y') (u : D.punctured → Y) (c : Y) :
+    g ∘ D.normalizationMap u c = D.normalizationMap (g ∘ u) (g c) := by
+  ext z
+  by_cases hz : Quotient.mk (gluedRelSetoid D.data) z ∈ D.punctured <;> simp [hz]
 
 end normalizationMap
 
