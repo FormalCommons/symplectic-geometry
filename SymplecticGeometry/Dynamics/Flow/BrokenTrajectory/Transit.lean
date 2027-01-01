@@ -42,6 +42,9 @@ In the namespace `Flow`:
   carries the point on the level `a` to the point on the level `b`.
 * `brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime`: for an unbroken trajectory, the
   transit time is the difference of the crossing times of the two levels.
+* `levelCrossingTime_brokenTrajectoryLevelPoint_eq_toReal_brokenTrajectoryTransitTime`: for an
+  unbroken trajectory, the real transit time is the crossing time of the lower level from the point
+  on the upper one.
 * `brokenTrajectoryTransitTime_eq_top_iff`: the transit time is `∞` exactly when the broken
   trajectory passes through a rest point on a level in `[b, a]`.
 * `continuousOn_brokenTrajectoryTransitTime`: it is continuous on the records.
@@ -148,6 +151,33 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
   rw [brokenTrajectoryTransitTime_def, hma,
     exitTime_preimage_Ici_eq_ofReal_iff hf (hstrict _) (by rwa [hτa]) (sub_nonneg.2 hlt.le),
     ← map_add, sub_add_cancel, hτb]
+
+/-- **The real transit time of an unbroken trajectory is the crossing time of the lower level.**
+Let `w` record a trajectory from `p` to `r` on levels dense between `f r` and `f p`. For levels
+`b < a` strictly between `f r` and `f p`, the time that the orbit of the point of `w` on the level
+`a` takes to reach the level `b` is the real transit time of `w` from `a` to `b`. -/
+theorem levelCrossingTime_brokenTrajectoryLevelPoint_eq_toReal_brokenTrajectoryTransitTime
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.trajectoryRecords f p r c)
+    (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f r) (f p)) (hba : b < a) :
+    levelCrossingTime φ f b (φ.brokenTrajectoryLevelPoint f p r c w a) =
+      (φ.brokenTrajectoryTransitTime f p r c w a b).toReal := by
+  have hw' := trajectoryRecords_subset_brokenTrajectoryRecords_of_ne
+    (ne_of_apply_ne f (ha.1.trans ha.2).ne') c hw
+  obtain ⟨z, hz, hwz⟩ := mem_trajectoryRecords.1 hw
+  have hT : φ.brokenTrajectoryTransitTime f p r c w a b ≠ ∞ := by
+    rw [brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime hf hstrict hdense hz hwz ha hb
+      hba]
+    exact ENNReal.ofReal_ne_top
+  -- the flow carries the point on the level `a` to the level `b` in the transit time
+  have hfb : f (φ (φ.brokenTrajectoryTransitTime f p r c w a b).toReal
+      (φ.brokenTrajectoryLevelPoint f p r c w a)) = b := by
+    rw [← brokenTrajectoryLevelPoint_eq_flow_toReal_brokenTrajectoryTransitTime hf hstrict hdense
+      hw' (Ioo_subset_Icc_self ha) hba.le hT]
+    exact apply_brokenTrajectoryLevelPoint hf hstrict hw' (Ioo_subset_Icc_self hb)
+  have hfa := apply_brokenTrajectoryLevelPoint hf hstrict hw' (Ioo_subset_Icc_self ha)
+  -- the point on the level `a` is not on the level `b`, so `φ` moves it
+  have hmove := hstrict _ ⟨_, fun h ↦ hba.ne (hfb.symm.trans (by rw [h, hfa]))⟩
+  exact ((eq_levelCrossingTime_iff hmove ⟨_, hfb⟩).2 hfb).symm
 
 /-- **The transit time is infinite exactly when the broken trajectory rests between the levels.**
 For a record of a broken trajectory from `p` to `r` on levels dense between `f r` and `f p`, a level
