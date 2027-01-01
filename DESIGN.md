@@ -693,7 +693,7 @@ of part 77, which parts 79 and 80 use.
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
 | Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/MorseSmale.lean`) | *Hamiltonian Floer cohomology* |
 | Orientation line of a module over an ordered commutative ring, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
-| Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*) | *Stein domains* |
+| Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*): `SymplecticGeometry.IsDomainWithBoundary`, `IsDomainWithCorners` (`Geometry/Manifold/Complex/Domain/Basic.lean`), `SymplecticGeometry.ContMDiffNear` (`Geometry/Manifold/Complex/Domain/Holomorphic.lean`) | *Stein domains* |
 | Stein domain; the two deformation relations, for Stein and for Weinstein domains; the Weinstein domain $\mathcal W(V,\phi)$ | `Geometry/Manifold/Complex/SteinDomain/`, `Geometry/Symplectic/Weinstein/Deformation.lean`, `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` | *Stein domains* |
 
 ### Standard model: the definitions and their API
@@ -4554,7 +4554,7 @@ are about, and the two deformation relations in which they are stated.
   boundary and with corners in a boundaryless complex manifold, as the
   conventions say: closed sets with dense interior, cut out near each
   frontier point by one smooth function with nonzero differential, or by
-  one or two with independent differentials; a compact manifold over the
+  finitely many with independent differentials; a compact manifold over the
   half-space embedded onto a domain with boundary, from Tau Ceti's charts
   on a regular sublevel, `TauCeti.scalarRegularSublevelChartedSpace` in
   `Geometry/Manifold/RegularValue/Scalar/Sublevel/Basic.lean`),
@@ -4567,15 +4567,17 @@ are about, and the two deformation relations in which they are stated.
   regular value is one, and every Stein domain is such a sublevel after a
   change of the function near the boundary),
   `Geometry/Manifold/Complex/SteinDomain/Deformation.lean` (deformation
-  equivalence of Stein domains, with the plan's integrable structures
-  $J_t$ on a fixed manifold with boundary; it is an equivalence relation;
-  and a family of regular sublevels of one complex manifold, smooth in the
+  equivalence of Stein domains, with structures $J_t$ of vanishing
+  Nijenhuis tensor on a fixed manifold with boundary; it is an
+  equivalence relation; and a family of regular sublevels of one
+  complex manifold, smooth in the
   parameter, is a deformation), `Geometry/Manifold/Morse/BirthDeath/Family.lean`
-  (a smooth one-parameter family of functions on a compact manifold with
-  boundary, with a regular level at the boundary, becomes after a
-  $C^2$-small change away from the boundary a family of generalized Morse
-  functions in the sense of *Stein and Weinstein structures*, from Tau
-  Ceti's genericity of birth–death families in
+  (a smooth one-parameter family of functions, Morse at the
+  ends on a compact subset of $\mathbb R\times M$, becomes, after a change
+  that is $C^2$-small on that set and fixes the ends, a family of
+  generalized Morse functions on that set in the sense of *Stein and
+  Weinstein structures*, from Tau Ceti's genericity of birth–death
+  families in
   `Geometry/Manifold/Morse/Cerf/Generic.lean` and its normal form
   `TauCeti.HasManifoldBirthDeathCriticalPointsOn.exists_birthDeathPotential_chart`),
   `Geometry/Symplectic/Weinstein/Deformation.lean` (deformation
@@ -4586,9 +4588,9 @@ are about, and the two deformation relations in which they are stated.
   `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` (the Weinstein domain
   $\mathcal W(V,\phi)$ of a Stein domain whose function is Morse, on an
   embedded manifold with boundary, with the field
-  `SymplecticGeometry.dCLiouvilleField`; a deformation of Stein domains
-  whose functions are generalized Morse gives a deformation of their
-  Weinstein domains).
+  `SymplecticGeometry.dCLiouvilleField`; a family of regular sublevels
+  of one complex manifold whose functions are generalized Morse gives a
+  deformation of their Weinstein domains).
 - **Builds on:** the merged *Stein and Weinstein structures*
   (`Geometry/Manifold/Complex/Plurisubharmonic.lean`,
   `Weinstein/Basic.lean`, `Weinstein/OfStein.lean` and
