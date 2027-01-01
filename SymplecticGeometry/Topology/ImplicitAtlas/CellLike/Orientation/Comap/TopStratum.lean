@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Comap.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
@@ -31,11 +32,12 @@ followed by `regStratumIicOrientationIso`. This file shows that the condition pa
   strata in `X_I^reg`.
 * `Orientation.comap_normalIso_eq_of_normalIso_eq`: if `o.normalIso I (e t')` is the model
   isomorphism for `b`, then so is `(o.comap e hdim hbdS).normalIso I t'`; and
-  `Orientation.exists_comap_normalIso_eq` gives the form with one generator for every `I`.
+  `Orientation.IsModelAt.comap` gives the form with one generator for every `I`, the predicate
+  `Orientation.IsModelAt` (`CellLike/Orientation/TopStratum.lean`).
 
 The statements and proofs follow those of `CellLike/Orientation/Relabel/TopStratum.lean`
 (`regStratumIicOrientationIso_relabel_hom`, `Orientation.relabel_normalIso_eq_of_normalIso_map_eq`,
-`Orientation.exists_relabel_normalIso_eq`) for the relabelled stratification. Since the atlas does
+`Orientation.IsModelAt.relabel`) for the relabelled stratification. Since the atlas does
 not change, the comparison of the orientation sheaves of the regular loci drops out.
 
 ## References
@@ -148,20 +150,14 @@ theorem comap_normalIso_eq_of_normalIso_eq {t' : S'} (ht : dim' t' = d)
   exact (o.comap_normalIso e hdim hbdS I t').trans
     (o.comapNormalIso_eq_of_normalIso_eq e hdim hbdS ht b I h)
 
-/-- **The model condition at a stratum of full dimension, for every index set.** If some
-generator `b` of the line of `e t'`, for a stratum `t'` with `dim' t' = d`, makes
-`o.normalIso I (e t')` the model isomorphism for every finite `I`, then the same generator makes
-`(o.comap e hdim hbdS).normalIso I t'` the model isomorphism for every finite `I`. -/
-theorem exists_comap_normalIso_eq {t' : S'} (ht : dim' t' = d)
-    (h : ∃ b : Module.Basis Unit ℤ (o.line (e t')), ∀ I, o.normalIso I (e t') =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
-        σ.regStratumIicOrientationIso I k ((hdim t').trans ht)) :
-    ∃ b : Module.Basis Unit ℤ ((o.comap e hdim hbdS).line t'), ∀ I,
-      (o.comap e hdim hbdS).normalIso I t' =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit
-            (b.baseChangeIsoSelf k)).app _ ≪≫
-          (σ.comap e hdim hbdS).regStratumIicOrientationIso I k ht :=
-  h.imp fun b hb I ↦ o.comap_normalIso_eq_of_normalIso_eq e hdim hbdS ht b I (hb I)
+variable {o} in
+/-- **The model condition at a stratum of full dimension passes along a change of poset.** If `o`
+is the model at `e t'`, for a stratum `t'` with `dim' t' = d`, then `o.comap e hdim hbdS` is the
+model at `t'`, with the same generator of the line. -/
+theorem IsModelAt.comap {t' : S'} (ht : dim' t' = d) (h : o.IsModelAt ((hdim t').trans ht)) :
+    (o.comap e hdim hbdS).IsModelAt ht :=
+  (isModelAt_iff _ _).2 <| ((isModelAt_iff _ _).1 h).imp fun b hb I ↦
+    o.comap_normalIso_eq_of_normalIso_eq e hdim hbdS ht b I (hb I)
 
 end Orientation
 
