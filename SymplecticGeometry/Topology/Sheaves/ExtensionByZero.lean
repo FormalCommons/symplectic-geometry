@@ -66,10 +66,12 @@ on the open subsets of `X` (`TopCat.Sheaf.extendByZeroRestrictFunctor`). At a po
 counit identifies the stalk of `j_{V!} j_V^* F` with that of `F`
 (`TopologicalSpace.Opens.extendByZeroRestrictStalkIso`), compatibly with these morphisms, which
 are therefore isomorphisms on the stalks at the points of `V`
-(`TopologicalSpace.Opens.isIso_stalkFunctor_map_extendByZeroRestrictMap`). Through this
-identification, at a point of `U` the isomorphism `F ≅ j_! j^* F'` given by an isomorphism
-`e : j^* F ≅ j^* F'` is the map on stalks induced by `e`
-(`Opens.stalkFunctor_map_isoExtendByZeroObj_hom_comp_extendByZeroRestrictStalkIso_hom`).
+(`TopologicalSpace.Opens.isIso_stalkFunctor_map_extendByZeroRestrictMap`). Through the
+identification `TopologicalSpace.Opens.extendByZeroRestrictStalkIso` for `U`, at a point of `U`
+the isomorphism `F ≅ j_! j^* F'` given by an isomorphism `e : j^* F ≅ j^* F'` is the map on
+stalks induced by `e`
+(`stalkFunctor_map_isoExtendByZeroObj_hom_comp_extendByZeroRestrictStalkIso_hom`, in the
+namespace `TopologicalSpace.Opens`).
 
 Composing sheaves with a functor `G` (Mathlib's `CategoryTheory.sheafCompose`) commutes with
 `j_! j^*` when `G` preserves zero morphisms and the colimits that compute stalks: the stalks of
@@ -412,7 +414,7 @@ theorem sheafRestrict_map_isoExtendByZeroObj_hom_comp_counit
 /-- For an isomorphism `e : j^* F ≅ j^* F'` and a point `x` of `U`, the isomorphism
 `F ≅ j_! j^* F'` on the stalks at `x`, followed by the identification of the stalk of
 `j_! j^* F'` at `x` with that of `F'`, is the map on stalks at `x` induced by `e`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem stalkFunctor_map_isoExtendByZeroObj_hom_comp_extendByZeroRestrictStalkIso_hom
     (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x)) {F' : X.Sheaf C}
     (e : U.sheafRestrict.obj F ≅ U.sheafRestrict.obj F') (x : U) :
