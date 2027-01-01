@@ -600,10 +600,11 @@ Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
   coefficient ring `k`. The two fields of Decision 6 are:
   - `isCornerChartedOn_regLocus : ∀ t s I, IsCornerChartedOn
     ((σ t s).stratum I) ((𝒜 t s).regLocus I) ((𝒜 t s).regLocusDim I)`;
-  - `orientation_model : ∀ t s, ∃ b : Module.Basis Unit ℤ ((o t s).line ⊤), ∀ I,
-    (o t s).normalIso I ⊤ = (Sheaf.sheafComposeIhomIsoOfIsoUnit
+  - `orientation_model : ∀ t s, (o t s).IsModelAt (atlasDim_top s)`, where
+    `Orientation.IsModelAt o hdim` says `∃ b : Module.Basis Unit ℤ (o.line t), ∀ I,
+    o.normalIso I t = (Sheaf.sheafComposeIhomIsoOfIsoUnit
     (b.baseChangeIsoSelf k)).app _
-    ≪≫ (σ t s).regStratumIicOrientationIso I k (atlasDim_top s)`, where `⊤` is
+    ≪≫ σ.regStratumIicOrientationIso I k hdim` for `hdim : dim t = d`, `⊤` is
     the top `⟨s, le_rfl⟩` of `Set.Iic s` (Mathlib's `Set.Iic.orderTop`),
     `b.baseChangeIsoSelf k : ModuleCat.of k (k ⊗[ℤ] (o t s).line ⊤) ≅ ModuleCat.of k k`,
     the unit `𝟙_ (ModuleCat k)` by definition
