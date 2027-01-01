@@ -72,6 +72,8 @@ neighbourhoods by continuity of the flow and the tube lemma
   `C¹` field off the union of compact sets `K i ⊆ U i` as above is complete.
 * `TauCeti.eventually_forall_mem_of_eq_zero`: near a zero of a `C¹` field, integral curves stay in
   a given neighbourhood for times in a given compact set.
+* `TauCeti.isCompleteVectorField_of_subsingleton`: on a manifold modelled on a zero-dimensional
+  space, every vector field is complete.
 
 ## References
 
@@ -202,6 +204,13 @@ theorem IsMIntegralCurveOn.lt_sub_of_eqOn_diff [T2Space M] [BoundarylessManifold
     exact hσ.2
   have := hKU _ (hδ.comp_add σ) h0 (τ - σ) ⟨by linarith, by linarith [hσ.1.1, hτ.1.2]⟩
   rwa [Function.comp_apply, sub_add_cancel, heq' ⟨hστ.le, le_rfl⟩] at this
+
+/-- On a manifold modelled on a zero-dimensional space, every vector field is complete: it
+vanishes, so each constant curve is a global integral curve. -/
+theorem TauCeti.isCompleteVectorField_of_subsingleton [Subsingleton E]
+    (v : (x : M) → TangentSpace I x) : TauCeti.IsCompleteVectorField v :=
+  TauCeti.isCompleteVectorField_of_forall_exists_isMIntegralCurve fun x ↦
+    ⟨fun _ ↦ x, rfl, isMIntegralCurve_const (Subsingleton.elim (α := E) _ _)⟩
 
 namespace TauCeti
 
