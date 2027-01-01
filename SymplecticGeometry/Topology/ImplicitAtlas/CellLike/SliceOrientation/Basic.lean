@@ -257,7 +257,7 @@ followed by the inverse of the identification
 `C_IJ ∩ Y_J^s` with the pullback of that of `Y_I^s` along the local homeomorphism `ψ`
 (`isLocalHomeomorph_regLocusSliceInterFootprint`). -/
 def regStratumSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) (s : S) :
-    (sheafCompose _ 𝕆[k, E] I J).obj
+    (sheafCompose _ 𝕆[k, E](I, J)).obj
         ((Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).obj
           ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf k)) ≅
@@ -267,7 +267,7 @@ def regStratumSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) (s : S) :
   letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
   letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
   letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-  (sheafCompose _ 𝕆[k, E] I J).mapIso
+  (sheafCompose _ 𝕆[k, E](I, J)).mapIso
       ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).mapIso
         (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k))) ≪≫
@@ -287,7 +287,7 @@ theorem regStratumSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) (
       letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
       letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-      (sheafCompose _ 𝕆[k, E] I J).mapIso
+      (sheafCompose _ 𝕆[k, E](I, J)).mapIso
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).mapIso
             (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k))) ≪≫
@@ -312,7 +312,7 @@ theorem regStratumSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J) (
       letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
       letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-      (sheafCompose _ 𝕆[k, E] I J).map
+      (sheafCompose _ 𝕆[k, E](I, J)).map
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
             (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k))) ≫
@@ -515,7 +515,7 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
             (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ⟶
       (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) :
     letI := 𝒜.regLocusChartedSpace I
-    (sheafCompose _ 𝕆[k, E] I I).map
+    (sheafCompose _ 𝕆[k, E](I, I)).map
         ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] L)))
             (ofHom (ContinuousMap.subtypeVal
               (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))).inv.app _ ≫
