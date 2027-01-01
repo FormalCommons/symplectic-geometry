@@ -15,9 +15,9 @@ Let `B` be a topological space and let `P` assign to every map `f : C(PLCell.sim
 singular `(n + 1)`-chain `P f` of the standard `n`-simplex, compatible with the faces as the
 singular simplices are: `d (P f) = ∑ i, (-1) ^ i • (dⁱ)_* P (f ∘ dⁱ)`, with
 `dⁱ = PLCell.simplexFacetIncl i`. Read on the singular simplices of the spaces over `B`, such a
-family is a natural chain map of degree one. Since the standard simplices are contractible, it is
-naturally null-homotopic, and this file gives the values of the null-homotopy on the standard
-simplices: chains `D f` in degree `n + 2`
+family is a natural chain map of degree one, and since the standard simplices are contractible
+it is null-homotopic. This file chooses what would be the values of such a null-homotopy on the
+identity simplices of the standard simplices: chains `D f` in degree `n + 2`
 (`SymplecticGeometry.MFSet.simplexFillingChain`), chosen by induction on `n`, with
 `d (D f) = P f` in dimension `0` and `d (D f) = P f - ∑ i, (-1) ^ i • (dⁱ)_* D (f ∘ dⁱ)` in
 positive dimension.
@@ -232,8 +232,7 @@ over `B`: for `f : C(PLCell.simplex n, B)`, a singular `(n + 2)`-chain `D f` of 
 (`SymplecticGeometry.MFSet.d_simplexFillingChain_zero`) and
 `d (D f) = P f - ∑ i, (-1) ^ i • (dⁱ)_* D (f ∘ dⁱ)` in positive dimension
 (`SymplecticGeometry.MFSet.d_simplexFillingChain_succ`), when `P` satisfies the boundary relation
-of singular simplices. These are the values on the identity simplices of a natural
-null-homotopy of the chain map of degree one given by `P`. -/
+of singular simplices. -/
 def simplexFillingChain {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 2) :=
   fillingGen P n f
