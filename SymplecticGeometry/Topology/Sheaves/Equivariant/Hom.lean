@@ -65,7 +65,9 @@ functorial in `φ`.
   `IsHom.pullbackCompIsoOfEq_hom_app_of_eq` for the identification of the pullbacks along two
   composable equivariant maps `p`, `p'` and an equivariant map `q` equal to `p ≫ p'` (for
   `q = p ≫ p'` itself,
-  `TopCat.comp_apply_eq_of_semiconj_of_semiconj` gives the equivariance of `q`);
+  `TopCat.comp_apply_eq_of_semiconj_of_semiconj` gives the equivariance of `q`), with their case
+  `IsHom.pullbackCompIsoOfEq_inv_app_of_eq'` and `IsHom.pullbackCompIsoOfEq_hom_app_of_eq'` for
+  actions of a single group, with no `comap`;
   `IsHom.pullbackCompIsoOfComm_hom_app` and `IsHom.pullbackCompIsoOfComm_inv_app` for the
   identification of the two iterated pullbacks around a commutative square;
   `IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm` and

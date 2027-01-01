@@ -45,7 +45,7 @@ isomorphism `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso` from th
 the orientation sheaf of `X` to that of `Y` is then equivariant as well
 (`TauCeti.IsManifoldBoundaryPair.isHom_pullbackOrientationSheafIso_hom`). It is the composite of
 the comparison `TopCat.Sheaf.pullbackCompIsoOfEq`
-(`EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq`), the inverse image of the
+(`EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq'`), the inverse image of the
 comparison along the open embedding `⊤ → X`
 (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`), and the
 restriction map from `⊤`, on which `G` acts by restriction (`MonoidHom.restrictHomeomorph`).

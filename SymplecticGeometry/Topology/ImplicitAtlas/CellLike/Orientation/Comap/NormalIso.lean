@@ -35,7 +35,7 @@ condition 3 of the orientation data of `σ.comap e hdim hbdS` with lines `o.line
   of the closed strata (`comapNormalIso_hom`).
 * `isHom_comapNormalIso_hom`: `comapNormalIso` is `∏_(α ∈ I) Γ_α`-equivariant, as the field
   `normalIso_isHom` asks of orientation data of `σ.comap e hdim hbdS`. Each step is equivariant:
-  the first by `SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq`,
+  the first by `SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq'`,
   the second by
   `SymplecticGeometry.EquivariantStructure.IsHom.pullbackSheafComposeIso_inv_app_twist`, the third
   by `normalIso_isHom` of `o` at `e s'`, and the last by
