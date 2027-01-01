@@ -410,8 +410,8 @@ whose steps it follows.
 - `IsMorseSmaleGradient.morseUnaryAt_comp_morseUnaryAt`: the signs of two
   consecutive degrees multiply to $(-1)^n$ (milestone, the part
   $(\mu^1)^2=0$).
-- `IsMorseSmaleGradient.morseCochainComplex h R` and
-  `IsMorseSmaleGradient.morseUnaryCochainComplex h R :
+- `IsMorseSmaleGradient.morseCochainComplex h hf R hm hf₃` and
+  `IsMorseSmaleGradient.morseUnaryCochainComplex h hf R hm hf₃ :
   CochainComplex (ModuleCat R) ℕ`, built with `CochainComplex.of`, with
   `_X` and `_d` lemmas (milestone, the last sentence of `DW9XC@3`).
 
@@ -443,7 +443,7 @@ the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
 - `adaptedCochainSign n : ℕ → ℤˣ`, defined by recursion: its value at
   `0` is `1`, and its value at `k + 1` is `(-1) ^ (n + k)` times its value
   at `k`; and
-  `IsMorseSmaleGradient.adaptedCochainIso 𝔬 : morseUnaryCochainComplex h R ≅ hMS.signedMorseCochainComplex 𝔬 hm R`,
+  `IsMorseSmaleGradient.adaptedCochainIso 𝔬 : morseUnaryCochainComplex h hf R hm hf₃ ≅ hMS.signedMorseCochainComplex 𝔬 hm R`,
   `adaptedCochainSign n k • adaptedCochainEquiv k` in degree `k`
   (milestone, its second part), with `_hom_f_apply` and `_inv_f_apply`.
 
