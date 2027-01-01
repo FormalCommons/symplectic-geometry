@@ -13,7 +13,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
-import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 
 /-!
 # The chain map into the cone of the Borel projection
@@ -502,19 +501,20 @@ chain map `toCircleChains P R e τ hτ w` followed by the transfer `(circleChain
 is $(-1)^n$ times the transfer for `X` followed by the triangulation map of `τ` and the
 isomorphism with singular chains in degree `n`, read through the identifications of the terms of
 the extensions and of the shift, followed by the quotient map to the relative chains of `P`. -/
-theorem toCircleChains_comp_transfer_f (n : ℕ) {p : ℤ} (hp : (embeddingUpIntLE (-1)).f n = p)
-    (hq : (embeddingUpIntLE 1).f (n + 1) = p + 1) :
+theorem toCircleChains_comp_transfer_f (n : ℕ) {p : ℤ} (hp : (embeddingUpIntLE (-1)).f n = p) :
     (toCircleChains P R e τ hτ w ≫ (circleChains.transfer R).app P).f p =
       (n : ℤ).negOnePow •
         ((((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso _ hp).hom ≫
           (transfer (CirclePair.forget.obj P).fst R w ≫
             ChainComplex.truncate.map (τ.chainsToSimplicial _ R hτ ≫
               (MFSet.simplicialChainsIso (CirclePair.forget.obj P).fst R).hom)).f n ≫
-          (((singularChains R).obj (CirclePair.forget.obj P).fst).extendXIso _ hq).inv ≫
+          (((singularChains R).obj (CirclePair.forget.obj P).fst).extendXIso _
+            (by rw [embeddingUpIntLE_f] at hp ⊢; omega)).inv ≫
           (circleChains.chainsFunctorπ R 1 (CirclePair.forget.obj P)).f (p + 1) ≫
           (((circleChains.chainsFunctor (ModuleCat.{0} R) 1).obj
             (ModuleCat.of R R, CirclePair.forget.obj P)).shiftFunctorObjXIso 1 p (p + 1)
               rfl).inv) := by
+  have hq : (embeddingUpIntLE 1).f (n + 1) = p + 1 := by rw [embeddingUpIntLE_f] at hp ⊢; omega
   have h := Cochain.congr_v (toCircleChains_comp_transfer P R e τ hτ w) p p (add_zero p)
   rw [Cochain.ofHom_v] at h
   rw [h, Cochain.neg_v, Cochain.rightShift_v _ 1 0 (zero_add 1) p p (add_zero p) (p + 1) rfl,
