@@ -19,8 +19,7 @@ Let `E` be a finite-dimensional real normed space with an additive Haar measure 
 function `f ∈ Lᵖ(μ)` with `p < ∞`, the dilates `f (c • ·)` tend to `f` in `Lᵖ` as the real
 factor `c` tends to `1` (`MeasureTheory.MemLp.tendsto_eLpNorm_comp_smul_sub`), and so do the
 normalized dilates `c • f (c • ·)` for values in a real normed space
-(`MeasureTheory.MemLp.tendsto_eLpNorm_smul_comp_smul_sub`). Dilation by a nonzero factor preserves
-`Lᵖ` (`MeasureTheory.MemLp.comp_smul`).
+(`MeasureTheory.MemLp.tendsto_eLpNorm_smul_comp_smul_sub`).
 
 The proof is by density. A continuous compactly supported function `g` has dilates that converge
 pointwise and, for `c` near `1`, are supported in a fixed compact set and bounded, so dominated
@@ -100,14 +99,6 @@ end HasCompactSupport
 namespace MeasureTheory
 
 variable [FiniteDimensional ℝ E] [μ.IsAddHaarMeasure]
-
-/-- Dilating by a nonzero real factor preserves `Lᵖ` for an additive Haar measure: if
-`f ∈ Lᵖ(μ)` and `c ≠ 0`, then `f (c • ·) ∈ Lᵖ(μ)`. -/
-theorem MemLp.comp_smul {f : E → F} (hf : MemLp f p μ) {c : ℝ} (hc : c ≠ 0) :
-    MemLp (fun x ↦ f (c • x)) p μ := by
-  refine MemLp.comp_of_map (g := f) (f := (c • ·)) ?_ (measurable_const_smul c).aemeasurable
-  rw [Measure.map_addHaar_smul μ hc]
-  exact hf.smul_measure ENNReal.ofReal_ne_top
 
 /-- If `f` is approximated arbitrarily well in `Lᵖ` by functions whose dilates `g (c • ·)` tend
 to `g` in `Lᵖ` as `c → 1`, then the dilates of `f` tend to `f` in `Lᵖ` as `c → 1`. Near

@@ -7,10 +7,13 @@ module
 
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+import SymplecticGeometry.Analysis.Normed.Module.Ball.Dilation
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Dilation
 import TauCeti.Analysis.Sobolev.Local.FirstOrder.Mollification
 import TauCeti.Analysis.Sobolev.WeakDeriv.Dilation
 import TauCeti.Analysis.Sobolev.WeakDeriv.Translation.Basic
+import TauCeti.MeasureTheory.Function.Lp.Dilation
+import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Smooth approximation up to the boundary of a closed ball
@@ -27,7 +30,7 @@ not reach the boundary sphere of `B` by itself. Evans, near the boundary of a do
 the function inward and then mollifies; on a ball a dilation does this globally. For
 `0 < c < 1`, the map `u (x₀ + c • (· - x₀))` is weakly differentiable on the larger ball of radius
 `ρ / c`, which contains the compact set `B`, and it tends to `u` uniformly on `B` as
-`c → 1`, by uniform continuity of `u` on the compact set `B`. Its weak derivative
+`c → 1` (`ContinuousOn.tendstoUniformlyOn_comp_smul_closedBall`). Its weak derivative
 `c • D (x₀ + c • (· - x₀))` tends to `D` in `Lʳ(B)`, by the continuity of dilation in `Lʳ`
 (`MeasureTheory.MemLp.tendsto_eLpNorm_smul_comp_smul_sub`) applied to the extension of `D` by
 zero off the open ball; this extension agrees with `D` almost everywhere on `B`, since the
@@ -56,6 +59,37 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 namespace TauCeti.HasWeakFDerivOn
 
+/-- A step of `exists_contDiff_approx_closedBall_zero`: for `0 < c < 1`, mollification
+approximates the dilate `u (c • ·)` by smooth maps, uniformly on `closedBall 0 ρ` and with
+derivatives close in `Lʳ` of that ball to its weak derivative `c • D (c • ·)`. -/
+private theorem exists_contDiff_approx_comp_smul (hρ : 0 < ρ)
+    (hD : HasWeakFDerivOn μ ⟨ball 0 ρ, isOpen_ball⟩ u D) (hu : ContinuousOn u (closedBall 0 ρ))
+    (hDLp : MemLp D r μ) (hr : r ≠ ∞) {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) {δ : ℝ} (hδ : 0 < δ)
+    {η : ℝ≥0∞} (hη : 0 < η) :
+    ∃ v : E → F, ContDiff ℝ (⊤ : ℕ∞) v ∧ (∀ z ∈ closedBall 0 ρ, dist (u (c • z)) (v z) < δ) ∧
+      eLpNorm (fun z ↦ fderiv ℝ v z - c • D (c • z)) r (μ.restrict (closedBall 0 ρ)) ≤ η := by
+  -- The dilated map and its weak derivative on the ball of radius `ρ / c`.
+  set Ω : Opens E := ⟨ball 0 (ρ / c), isOpen_ball⟩
+  have hmaps : MapsTo (c • ·) (Ω : Set E) (ball 0 ρ) := fun x hx ↦ by
+    have hx : ‖x‖ < ρ / c := mem_ball_zero_iff.1 hx
+    rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg hc0.le]
+    exact (lt_div_iff₀' hc0).1 hx
+  have hDc : HasWeakFDerivOn μ Ω (fun x ↦ u (c • x)) (fun x ↦ c • D (c • x)) :=
+    hD.comp_smul hc0.ne' hmaps
+  have huc : ContinuousOn (fun x ↦ u (c • x)) Ω :=
+    hu.comp (continuous_const_smul c).continuousOn (hmaps.mono_right ball_subset_closedBall)
+  have hDcLp : MemLp (fun x ↦ c • D (c • x)) r μ :=
+    (hDLp.comp_continuousLinearEquiv (.smulLeft (Units.mk0 c hc0.ne'))).const_smul c
+  have hBΩ : closedBall (0 : E) ρ ⊆ Ω := closedBall_subset_ball ((lt_div_iff₀ hc0).2 (by nlinarith))
+  -- Mollify the dilated map.
+  obtain ⟨w, hw, -, hwD, hwu⟩ := MemW1pLoc.exists_seq_contDiff_tendsto
+    (memW1pLoc_iff.2 ⟨huc.memLpLoc, _, hDc, (hDcLp.restrict _).memLpLoc⟩) hDc hr
+    (by rw [isClosed_closedBall.closure_eq]; exact isCompact_closedBall 0 ρ)
+    (by rw [isClosed_closedBall.closure_eq]; exact hBΩ)
+  obtain ⟨n, hn₁, hn₂⟩ := ((Metric.tendstoUniformlyOn_iff.1 (hwu huc) δ hδ).and
+    ((ENNReal.tendsto_nhds_zero.1 hwD) η hη)).exists
+  exact ⟨w n, hw n, hn₁, hn₂⟩
+
 /-- The approximation of `exists_seq_contDiff_tendsto_closedBall` to a given accuracy `ε`, for a
 ball centred at `0`. -/
 private theorem exists_contDiff_approx_closedBall_zero (hρ : 0 < ρ)
@@ -66,70 +100,43 @@ private theorem exists_contDiff_approx_closedBall_zero (hρ : 0 < ρ)
         ENNReal.ofReal ε := by
   set B := closedBall (0 : E) ρ
   -- The extension `D'` of `D` by zero is in `Lʳ(μ)`, a weak derivative of `u` on the open ball,
-  -- and agrees with `D` almost everywhere on `B`.
+  -- and agrees with `D` almost everywhere on `B`, whose boundary sphere is null.
   set D' := (ball (0 : E) ρ).indicator D
   have hD'Lp : MemLp D' r μ :=
-    (memLp_indicator_iff_restrict isOpen_ball.measurableSet.nullMeasurableSet).2 hDr
+    (memLp_indicator_iff_restrict measurableSet_ball.nullMeasurableSet).2 hDr
   have hD' : HasWeakFDerivOn μ ⟨ball 0 ρ, isOpen_ball⟩ u D' :=
-    hD.congr_ae_deriv (indicator_ae_eq_restrict isOpen_ball.measurableSet.nullMeasurableSet).symm
+    hD.congr_ae_deriv (indicator_ae_eq_restrict measurableSet_ball.nullMeasurableSet).symm
   have hD'ae : D' =ᵐ[μ.restrict B] D := by
-    have hsph : ∀ᵐ x ∂μ, x ∉ sphere (0 : E) ρ :=
-      measure_eq_zero_iff_ae_notMem.1 (Measure.addHaar_sphere_of_ne_zero μ 0 hρ.ne')
-    filter_upwards [ae_restrict_of_ae hsph, ae_restrict_mem isClosed_closedBall.measurableSet]
-      with x h₁ h₂
-    exact indicator_of_mem (mem_ball.2 (lt_of_le_of_ne (mem_closedBall.1 h₂) h₁)) D
-  -- The two halves of the final triangle inequality.
+    rw [μ.restrict_closedBall_eq_restrict_ball_of_ne_zero 0 hρ.ne']
+    exact indicator_ae_eq_restrict measurableSet_ball.nullMeasurableSet
   obtain ⟨η₁, hη₁, H₁⟩ := exists_Lp_half (E →L[ℝ] F) (μ.restrict B) r
     (ENNReal.ofReal_pos.2 hε).ne'
-  -- Choose the dilation factor `c < 1`.
-  obtain ⟨δ, hδ, huδ⟩ := Metric.uniformContinuousOn_iff.1
-    ((isCompact_closedBall (0 : E) ρ).uniformContinuousOn_of_continuous hu) (ε / 2) (half_pos hε)
+  -- Choose the dilation factor `c < 1`: the dilate of `u` is uniformly close to `u` on `B`, and
+  -- the dilate of `D'` is close to `D'` in `Lʳ(μ)`.
   have hdil := ENNReal.tendsto_nhds_zero.1 (hD'Lp.tendsto_eLpNorm_smul_comp_smul_sub hr) η₁ hη₁
-  have hdist : Tendsto (fun c : ℝ ↦ |c - 1| * ρ) (𝓝 1) (𝓝 0) :=
-    Continuous.tendsto' (f := fun c : ℝ ↦ |c - 1| * ρ) (by fun_prop) 1 0 (by simp)
-  obtain ⟨c, ⟨hc₁, hc₃⟩, hc0, hc1⟩ :=
-    ((hdil.and (hdist.eventually (gt_mem_nhds hδ))).filter_mono nhdsWithin_le_nhds |>.and
+  obtain ⟨c, ⟨hc₁, hc₂⟩, hc0, hc1⟩ :=
+    ((hdil.filter_mono nhdsWithin_le_nhds).and
+      ((Metric.tendstoUniformlyOn_iff.1 hu.tendstoUniformlyOn_comp_smul_closedBall (ε / 2)
+        (half_pos hε)).filter_mono (nhdsWithin_mono _ Iio_subset_Iic_self)) |>.and
       (Ioo_mem_nhdsLT (zero_lt_one' ℝ))).exists
-  -- The dilated map and its weak derivative on the ball of radius `ρ / c`.
-  have hc : c ≠ 0 := hc0.ne'
-  set Ω : Opens E := ⟨ball 0 (ρ / c), isOpen_ball⟩
-  have hmaps : MapsTo (c • ·) (Ω : Set E) (ball 0 ρ) := fun x hx ↦ by
-    have hx : ‖x‖ < ρ / c := mem_ball_zero_iff.1 hx
-    rw [mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg hc0.le]
-    exact (lt_div_iff₀' hc0).1 hx
-  set Dc : E → E →L[ℝ] F := fun x ↦ c • D' (c • x)
-  have hDc : HasWeakFDerivOn μ Ω (fun x ↦ u (c • x)) Dc := hD'.comp_smul hc hmaps
-  have huc : ContinuousOn (fun x ↦ u (c • x)) Ω :=
-    hu.comp (continuous_const_smul c).continuousOn (hmaps.mono_right ball_subset_closedBall)
-  have hDcLp : MemLp Dc r μ := (hD'Lp.comp_smul hc).const_smul c
-  have hBΩ : B ⊆ Ω := closedBall_subset_ball ((lt_div_iff₀ hc0).2 (by nlinarith))
-  -- Mollify the dilated map.
-  obtain ⟨w, hw, -, hwD, hwu⟩ := MemW1pLoc.exists_seq_contDiff_tendsto
-    (memW1pLoc_iff.2 ⟨huc.memLpLoc, Dc, hDc, (hDcLp.restrict _).memLpLoc⟩) hDc hr
-    (by rw [isClosed_closedBall.closure_eq]; exact isCompact_closedBall 0 ρ)
-    (by rw [isClosed_closedBall.closure_eq]; exact hBΩ)
-  obtain ⟨n, hn₁, hn₂⟩ := ((Metric.tendstoUniformlyOn_iff.1 (hwu huc) (ε / 2) (half_pos hε)).and
-    ((ENNReal.tendsto_nhds_zero.1 hwD) η₁ hη₁)).exists
-  refine ⟨w n, hw n, fun z hz ↦ ?_, ?_⟩
-  · have hcz : dist (c • z) z < δ := by
-      rw [dist_eq_norm, show c • z - z = (c - 1) • z by rw [sub_smul, one_smul], norm_smul,
-        Real.norm_eq_abs]
-      exact (mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hz) (abs_nonneg _)).trans_lt hc₃
-    have hcB : c • z ∈ B := ball_subset_closedBall (hmaps (hBΩ hz))
-    calc dist (w n z) (u z) ≤ dist (w n z) (u (c • z)) + dist (u (c • z)) (u z) :=
+  obtain ⟨v, hv, hvu, hvD⟩ :=
+    exists_contDiff_approx_comp_smul hρ hD' hu hD'Lp hr hc0 hc1 (half_pos hε) hη₁
+  refine ⟨v, hv, fun z hz ↦ ?_, ?_⟩
+  · calc dist (v z) (u z) ≤ dist (v z) (u (c • z)) + dist (u (c • z)) (u z) :=
           dist_triangle _ _ _
       _ < ε / 2 + ε / 2 := by
-          rw [dist_comm]
-          exact add_lt_add (hn₁ z hz) (huδ _ hcB _ hz hcz)
+          rw [dist_comm (v z), dist_comm (u (c • z)) (u z)]
+          exact add_lt_add (hvu z hz) (hc₂ z hz)
       _ = ε := add_halves ε
   -- The derivative of the dilated map is close to `D` on `B`.
-  have hDcD : eLpNorm (fun z ↦ Dc z - D z) r (μ.restrict B) ≤ η₁ := by
-    rw [eLpNorm_congr_ae (hD'ae.mono fun z hz ↦ show Dc z - D z = Dc z - D' z by rw [hz])]
+  have hDcD : eLpNorm (fun z ↦ c • D' (c • z) - D z) r (μ.restrict B) ≤ η₁ := by
+    rw [eLpNorm_congr_ae (hD'ae.mono fun z hz ↦
+      show c • D' (c • z) - D z = c • D' (c • z) - D' z by rw [hz])]
     exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans hc₁
-  refine lt_of_eq_of_lt ?_ (H₁ _ _ hn₂ hDcD)
+  refine lt_of_eq_of_lt ?_ (H₁ _ _ hvD hDcD)
   congr 1
   ext1 z
-  simp only [Pi.add_apply, Pi.sub_apply]
+  simp only [Pi.add_apply]
   abel
 
 /-- The approximation of `exists_seq_contDiff_tendsto_closedBall` to a given accuracy `ε`,
