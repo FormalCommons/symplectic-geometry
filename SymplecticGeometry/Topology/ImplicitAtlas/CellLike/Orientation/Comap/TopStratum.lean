@@ -9,7 +9,6 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Com
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
-import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
 # The model condition at a top stratum along a change of poset
@@ -28,8 +27,8 @@ with `dim ∘ e = dim'` and `e ⁻¹' bdS = bdS'`, and `o.comap e hdim hbdS` the
   `φ = comapRegStratumIicHomeomorph e hdim hbdS I t'`, after the identification `j'^* ≅ φ^* j^*`
   of the inclusions of the closed strata (`φ ≫ j = j'`) and before the comparison
   `comapRegStratumIicOrientationSheafIso` of the orientation sheaves of the closed strata. It is
-  the naturality `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_naturality` for
-  the square with the identity of `X_I^reg` (`orientationSheafPullbackIsoOfFinrankEq_refl_hom`).
+  `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_of_comp_eq` for the two closed
+  strata in `X_I^reg`.
 * `Orientation.topLineIsoUnit_comap`: the identification `topLineIsoUnit b` of the data along `e`
   is that of `o`, since the line of `t'` is that of `e t'`.
 * `Orientation.comap_normalIso_eq_of_normalIso_eq`: if `o.normalIso I (e t')` is the model
@@ -92,36 +91,10 @@ theorem regStratumIicOrientationIso_comap_hom (I : Finset A) {t' : S'} (ht : dim
             (σ.regStratumIicOrientationIso I k ((hdim t').trans ht)).hom ≫
         (σ.comapRegStratumIicOrientationSheafIso e hdim hbdS I k t').hom := by
   let := 𝒜.regLocusChartedSpace I
-  have hw := σ.isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal e hdim hbdS I t'
-  -- the square of the naturality, with the identity of `X_I^reg` as `Homeomorph.refl`
-  have w : ofHom (ContinuousMap.subtypeVal ((σ.comap e hdim hbdS).regStratumIic I t')) ≫
-      ofHom (Homeomorph.refl (𝒜.regLocus I)).toContinuousMap =
-      (isoOfHomeo (X := of _) (Y := of _)
-        (σ.comapRegStratumIicHomeomorph e hdim hbdS I t')).hom ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I (e t'))) := by
-    rw [hw, Homeomorph.toContinuousMap_refl, ofHom_id, Category.comp_id]
   rw [regStratumIicOrientationIso_def, regStratumIicOrientationIso_def,
-    comapRegStratumIicOrientationSheafIso_def,
-    IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_naturality k
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ _ _ _
-      (by rw [hdim]) (isOpen_regStratumIic_diff_regStratumIio_of_dim_eq I ht)
-      (by rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def, ht]) (hΦφ := w),
-    orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ rfl]
-  simp only [eqToHom_refl, Category.comp_id, Functor.map_comp, Category.assoc]
-  rw [Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc]
-  case hg => rw [Homeomorph.toContinuousMap_refl, ofHom_id]
-  -- what is left is a coherence of the identifications of iterated pullbacks
-  have w' : ofHom (ContinuousMap.subtypeVal ((σ.comap e hdim hbdS).regStratumIic I t')) ≫ 𝟙 _ =
-      (isoOfHomeo (X := of _) (Y := of _)
-        (σ.comapRegStratumIicHomeomorph e hdim hbdS I t')).hom ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I (e t'))) := by
-    rw [hw, Category.comp_id]
-  have h := congrArg Iso.hom (Sheaf.pullbackCompIsoOfComm_symm_app (A := ModuleCat.{u} k) w'
-    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
-  rw [Iso.app_hom, Iso.symm_hom, Iso.app_hom] at h
-  rw [← h, Sheaf.pullbackCompIsoOfComm_inv_app_comp_pullback_map_pullbackIdIso_hom_app_assoc _ hw,
-    Iso.inv_hom_id_app_assoc]
+    comapRegStratumIicOrientationSheafIso_def]
+  exact IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_of_comp_eq k _ _ _ _ _ _ _ _
+    (σ.isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal e hdim hbdS I t')
 
 end RegStratumIicOrientationIso
 
