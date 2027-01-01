@@ -92,10 +92,10 @@ and maps the complexes so obtained to `R_IJ`.
   shifted boundary term followed by the shifted boundary slice map and the inverse of Tau Ceti's
   comparison `boundaryPartialVirtualComplexShiftIso`
   (`absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary`); in the
-  notation of the design, whose `π_IJ` uses the positive first projection, Tau Ceti's projection
-  followed by that inverse gives `-π_IJ`. On a Hausdorff `X`, when the orders of the groups
-  `Γ_α` are units of `k`, that map on the boundary terms is a quasi-isomorphism at every compact
-  set (`quasiIso_boundaryPartialSliceComplexHom_app_shift_comp`).
+  notation of the design, whose `π_IJ` uses the positive first projection,
+  `absolutePartialVirtualComplexToBoundary` is `-π_IJ`. On a Hausdorff `X`, when the orders of
+  the groups `Γ_α` are units of `k`, that map on the boundary terms is a quasi-isomorphism at
+  every compact set (`quasiIso_boundaryPartialSliceComplexHom_app_shift_comp`).
 * **The retract of the relative cone.** When the orders of the groups `Γ_α` are units of `k`,
   the absolute partial slice complex is a retract of the library's relative cone
   `SymplecticGeometry.relativeConeKPresheafOf` for `N ⊆ E_(B ∖ I) × Y_IJ`, the supports
@@ -884,8 +884,8 @@ partial slice complex onto its shifted boundary term (the second map of
 `NatTrans.mappingConeInrShortComplex`), followed by the shift of `boundaryPartialSliceComplexHom`
 and the inverse of Tau Ceti's comparison `boundaryPartialVirtualComplexShiftIso`. Both
 projections are the third maps of Mathlib's mapping cone triangles, so the square holds with no
-sign; in the notation of the design, whose `π_IJ` uses the positive first projection, Tau Ceti's
-projection followed by that inverse is `-π_IJ`. -/
+sign; in the notation of the design, whose `π_IJ` uses the positive first projection,
+`absolutePartialVirtualComplexToBoundary` is `-π_IJ`. -/
 @[reassoc]
 theorem absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary
     {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
