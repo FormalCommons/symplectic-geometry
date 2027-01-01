@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphInterior
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapStalk
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
 # Naturality of the restriction map of orientation sheaves under homeomorphisms
@@ -58,6 +59,8 @@ applied through the restriction `Y'° → Y°` of `φ`, brings both sides to the
   naturality square on stalks at a point of `Y'` outside `B'`.
 * `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_naturality`: the naturality of
   `pullbackOrientationSheafIso` under homeomorphisms, as sheaf morphisms on `Y'`.
+* `TauCeti.IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_of_comp_eq`: the case of two pairs
+  in one space `X`, related by a homeomorphism that commutes with the inclusions.
 
 ## References
 
@@ -538,6 +541,51 @@ theorem pullbackOrientationSheafIso_hom_naturality (h : IsManifoldBoundaryPair Y
   simp only [Category.assoc]
   rw [pullbackOrientationSheafIso_hom_naturality_left k I h hopen hE h' Φ φ hΦφ hγ w,
     pullbackOrientationSheafIso_hom_naturality_right k I I' hE h' hopen' hE' Φ φ hΦφ hγ w]
+
+/-- **`pullbackOrientationSheafIso` along a homeomorphism of subspaces of one space.** Let
+`(Y, B)` and `(Y₁, B₁)` be Hausdorff manifolds with boundary of dimensions `n` and `n₁ = n` inside
+the Hausdorff space `X`, charted with corners on a model `I` of dimension `n.toNat`, with `Y ∖ B`
+and `Y₁ ∖ B₁` open in `X`, and let `φ : Y₁ ≃ₜ Y` be a homeomorphism with `j ∘ φ = j₁` for the
+inclusions `j : Y → X` and `j₁ : Y₁ → X`. Then the isomorphism `j₁^* 𝔬_X ≅ h₁.orientationSheaf k`
+of `pullbackOrientationSheafIso` is the identification `j₁^* ≅ φ^* j^*` along `j ∘ φ = j₁`
+(`TopCat.Sheaf.pullbackCompIsoOfEq`), followed by the inverse image along `φ` of the isomorphism
+`j^* 𝔬_X ≅ h.orientationSheaf k` and by the transport
+`orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` along `φ`.
+
+This is `pullbackOrientationSheafIso_hom_naturality` for `Φ` the identity of `X`. -/
+theorem pullbackOrientationSheafIso_hom_of_comp_eq (h : IsManifoldBoundaryPair Y B n)
+    (hopen : IsOpen (Y \ B)) (hE : finrank ℝ E = n.toNat) {Y₁ B₁ : Set X} [T2Space Y₁] {n₁ : ℤ}
+    (h₁ : IsManifoldBoundaryPair Y₁ B₁ n₁) (hn : n₁ = n) (hopen₁ : IsOpen (Y₁ \ B₁))
+    (φ : Y₁ ≃ₜ Y)
+    (hφ : (TopCat.isoOfHomeo (X := TopCat.of Y₁) (Y := TopCat.of Y) φ).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal Y) = TopCat.ofHom (ContinuousMap.subtypeVal Y₁)) :
+    (h₁.pullbackOrientationSheafIso k I hopen₁ (by rw [hE, hn])).hom =
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) hφ).inv.app
+          (SymplecticGeometry.orientationSheaf k X I) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.isoOfHomeo (X := TopCat.of Y₁) (Y := TopCat.of Y) φ).hom).map
+          (h.pullbackOrientationSheafIso k I hopen hE).hom ≫
+        (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h₁ hn φ).hom := by
+  -- the square of the naturality, with the identity of `X` as `Homeomorph.refl`
+  have w : TopCat.ofHom (ContinuousMap.subtypeVal Y₁) ≫
+      TopCat.ofHom (Homeomorph.refl X).toContinuousMap =
+      (TopCat.isoOfHomeo (X := TopCat.of Y₁) (Y := TopCat.of Y) φ).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal Y) := by
+    rw [hφ, Homeomorph.toContinuousMap_refl, TopCat.ofHom_id, Category.comp_id]
+  rw [pullbackOrientationSheafIso_hom_naturality k I I h hopen hE h₁ hn hopen₁ (by rw [hE, hn])
+      (Homeomorph.refl X) φ w,
+    orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ rfl]
+  simp only [eqToHom_refl, Category.comp_id, Functor.map_comp, Category.assoc]
+  rw [TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc]
+  case hg => rw [Homeomorph.toContinuousMap_refl, TopCat.ofHom_id]
+  -- what is left is a coherence of the identifications of iterated pullbacks
+  have w' : TopCat.ofHom (ContinuousMap.subtypeVal Y₁) ≫ 𝟙 _ =
+      (TopCat.isoOfHomeo (X := TopCat.of Y₁) (Y := TopCat.of Y) φ).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal Y) := by
+    rw [hφ, Category.comp_id]
+  rw [TopCat.Sheaf.pullbackCompIsoOfComm_symm_hom_app w',
+    TopCat.Sheaf.pullbackCompIsoOfComm_inv_app_comp_pullback_map_pullbackIdIso_hom_app_assoc _ hφ,
+    Iso.inv_hom_id_app_assoc]
 
 end TauCeti.IsManifoldBoundaryPair
 
