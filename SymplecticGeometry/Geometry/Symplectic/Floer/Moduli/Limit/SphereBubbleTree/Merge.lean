@@ -135,6 +135,7 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
         C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιT c) := by
   classical
   refine ⟨(C.isSplice.levelSources (C.hang.ιP_ne_ιT C.isLevelsAndNecks.isLevelData)
+    C.isLevelsAndNecks.isLevelData.w_ne
     C.isLevelsAndNecks.parent_eq).mono ?_ ?_, fun c ↦ ⟨mem_univ c, rfl⟩⟩
   · -- The tree of a child of `C.s` or `C.t` has the same embedding in both accounts.
     rintro (b | a) j

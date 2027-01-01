@@ -13,6 +13,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Cylindrical coordinates of the punctured plane
@@ -181,6 +182,12 @@ theorem cylinderExp_add (p q : ℝ × AddCircle (1 : ℝ)) :
     AddCircle.toCircle_add, mul_add, Real.exp_add, Circle.coe_mul, ofReal_mul]
   ring
 
+/-- The parametrization turns negation on the cylinder into inversion: the point `(-s, -t)` goes
+to the inverse of the image of `(s, t)`. -/
+theorem cylinderExp_neg (p : ℝ × AddCircle (1 : ℝ)) : cylinderExp (-p) = (cylinderExp p)⁻¹ := by
+  rw [← mul_eq_one_iff_eq_inv₀ (cylinderExp_ne_zero _), ← cylinderExp_add, neg_add_cancel]
+  simp [cylinderExp_def]
+
 @[fun_prop]
 theorem continuous_cylinderExp : Continuous cylinderExp := by
   rw [show cylinderExp = _ from funext cylinderExp_def]
@@ -246,8 +253,6 @@ theorem hasFDerivAt_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) :
 
 /-- The neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` are `C^n` for every `n`. -/
 theorem contDiff_neckExp (ρ₀ : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (neckExp ρ₀) := by
-  have h1 : ContDiff ℝ n fun q : ℝ × ℝ ↦ (q.1 : ℂ) := ofRealCLM.contDiff.comp contDiff_fst
-  have h2 : ContDiff ℝ n fun q : ℝ × ℝ ↦ (q.2 : ℂ) := ofRealCLM.contDiff.comp contDiff_snd
   simp only [funext_iff.mpr (neckExp_def ρ₀)]
   fun_prop
 

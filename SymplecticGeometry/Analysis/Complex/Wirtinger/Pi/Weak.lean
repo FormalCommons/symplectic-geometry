@@ -17,6 +17,7 @@ import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Complex.UniformLimit
 import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity.Basic
 import TauCeti.MeasureTheory.Function.PreciseRepresentative
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Weyl's lemma for `∂̄` in several variables
@@ -97,7 +98,7 @@ theorem differentiableOn_of_integral_mul_conjWirtingerDeriv_eq_zero {ι : Type*}
   have hg : ContinuousOn g U := fun z hz ↦
     ((hvU z hz).conjWirtingerDeriv_apply (m := 0) (by simp) _).continuousAt.continuousWithinAt
   refine hU.eqOn_zero_of_integral_contDiff_smul_eq_zero (μ := μ) hg (fun φ hφ hφc hφU ↦ ?_) hz
-  have hθ : ContDiff ℝ ∞ (fun z ↦ (φ z : ℂ)) := ofRealCLM.contDiff.comp hφ
+  have hθ : ContDiff ℝ ∞ (fun z ↦ (φ z : ℂ)) := hφ.ofReal
   have hθU : tsupport (fun z ↦ (φ z : ℂ)) ⊆ U :=
     (tsupport_comp_subset ofReal_zero φ).trans hφU
   have hibp := integral_mul_conjWirtingerDeriv_apply_eq_neg_integral_mul (μ := μ)

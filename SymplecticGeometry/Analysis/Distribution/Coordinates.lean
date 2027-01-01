@@ -11,6 +11,7 @@ import SymplecticGeometry.Analysis.Distribution.LinearEquiv
 import SymplecticGeometry.Analysis.Distribution.OfFun
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Basis
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Coordinate distributions of a vector-valued locally integrable function
@@ -312,8 +313,7 @@ theorem exists_contDiffOn_ae_eq_of_singularSupport_coordOfFun_eq_empty
 theorem singularSupport_coordOfFun_eq_empty (hw : ContDiffOn ℝ ∞ w U) (i : ι) :
     (coordOfFun e hΩ b w μ i).singularSupport = ∅ := by
   have hc : ContDiffOn ℝ ∞ (fun z ↦ (b.repr (w (e.symm z)) i : ℂ)) Ω :=
-    Complex.ofRealCLM.contDiff.comp_contDiffOn
-      (b.contDiffOn_repr (hw.comp e.symm.contDiff.contDiffOn fun z hz ↦ hΩ hz) i)
+    (b.contDiffOn_repr (hw.comp e.symm.contDiff.contDiffOn fun z hz ↦ hΩ hz) i).ofReal
   -- After the change of variables `x = e⁻¹ z`, it is a multiple of the distribution of a function
   -- smooth on `Ω`.
   rw [coordOfFun_def, transportCLM_ofFun_of_isAddHaarMeasure e.symm hΩ μ volume

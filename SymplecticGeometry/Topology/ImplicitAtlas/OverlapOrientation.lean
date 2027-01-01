@@ -215,15 +215,11 @@ theorem isHom_regZeroSetOverlapOrientationIso_hom {I J : Finset A} (h : I ⊆ J)
   have h2 := (𝒜.isHom_regZeroSetSliceOrientationIso_hom k h).pullback _ hj
   rw [EquivariantStructure.restrict_def] at h2
   -- the identification for the square `j ≫ ψ_IJ = p ≫ (φ_I⁻¹ U_I → Z_I)`
-  have h3 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app
-    (e'' := 𝒜.regZeroSetOrientationEquivariantStructure k I)
-    (πf := MonoidHom.id _) (πg := Finset.restrict₂MonoidHom Γ h)
-    (πf' := Finset.restrict₂MonoidHom Γ h) (πg' := MonoidHom.id _) hj
+  have h3 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app_comap_pullback
+    (e'' := 𝒜.regZeroSetOrientationEquivariantStructure k I) hj
     (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h) (𝒜.regZeroSetOverlapHom_restrictAction h)
     (ofHom_subtypeVal_restrictAction _ _ _)
     (𝒜.regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint h)
-    (by rw [MonoidHom.comp_id, MonoidHom.id_comp])
-  simp only [EquivariantStructure.comap_id] at h3
   rw [regZeroSetOverlapOrientationIso_hom, EquivariantStructure.restrict_def,
     EquivariantStructure.restrict_def]
   exact h1.comp (h2.comp h3)

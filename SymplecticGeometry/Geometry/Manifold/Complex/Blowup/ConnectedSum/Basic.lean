@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.UnivBall
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The blowup as a connected sum: the gluing balls and the model
@@ -693,7 +694,7 @@ private theorem contDiff_invCoord (i : Fin (n + 1)) : ContDiff ℝ ∞ (invCoord
   have hc : ContDiff ℝ ∞ fun w : Fin (n + 1) → ℂ =>
       conj (w i) * ((∑ j, ‖update w i 1 j‖ ^ 2 : ℝ) : ℂ) :=
     (Complex.conjCLE.contDiff.comp (contDiff_apply ℝ (fun _ => ℂ) i)).mul
-      (Complex.ofRealCLM.contDiff.comp hS)
+      hS.ofReal
   refine contDiff_pi.2 fun j => ?_
   induction j using Fin.lastCases with
   | last => simpa [invCoord] using hc
