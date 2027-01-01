@@ -226,6 +226,13 @@ face index `Y.faceIdx i s` to the cell of `i` that is the inverse of the face id
 def cellFaceMap (i : Y.ι) (s : (Y.cell i).Idx) : C(Y.cell (Y.faceIdx i s), Y.cell i) :=
   ((Y.cell i).faceVal s).comp (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.faceIso i s))))
 
+/-- The face map of the cell of `i` at `s` is the inverse of the face identification
+`Y.faceIso i s`, as a continuous map, followed by the inclusion of the face at `s`. -/
+theorem cellFaceMap_def (i : Y.ι) (s : (Y.cell i).Idx) :
+    Y.cellFaceMap i s = ((Y.cell i).faceVal s).comp
+      (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.faceIso i s)))) :=
+  (rfl)
+
 /-- The face map of the cell of `i` at `s` sends a point `x` of the cell of the face index to the
 point of the face at `s` that the face identification `Y.faceIso i s` sends to `x`. -/
 @[simp]
