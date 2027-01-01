@@ -106,7 +106,7 @@ As a `simp` lemma it restores the type of such a vector: `cylinderExpDeriv_apply
 such as Tau Ceti's `TauCeti.formPullback_apply`, then match it again. It does not apply to its own
 right-hand side, whose argument is typed as a tangent vector. -/
 @[simp]
-theorem apply_eq_apply_tangentSpaceCastModel_symm {z : OnePoint ℂ} {F : Type*} [AddCommGroup F]
+theorem apply_eq_apply_tangentSpaceCastModel_symm {z : OnePoint ℂ} {F : Type*} [AddCommMonoid F]
     [Module ℝ F] [TopologicalSpace F] (f : TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] F) (a : ℂ) :
     f a = f ((tangentSpaceCastModel 𝓘(ℝ, ℂ) z).symm a) :=
   -- the inverse of `tangentSpaceCastModel` sends each vector to itself
