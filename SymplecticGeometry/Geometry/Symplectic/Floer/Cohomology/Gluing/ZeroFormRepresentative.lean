@@ -54,7 +54,9 @@ relation with the read-back `GluingParam.glueCylinderForm` and the glued weight 
 ## Main results
 
 * `GluingParam.gluedFormSeminorm_sobolevCodomainZeroRepL_le`: the seminorm of the glued domain of
-  the family is at most `C ‖η‖` plus the seminorms of the components `N η` at the bubble nodes.
+  the family is at most `(s + 2 (ℓ + 1)) ‖η‖`, with `s` the number of spheres and `ℓ + 1` the
+  number of cylinders of `x.domain`, plus the seminorms of the components `N η` at the bubble
+  nodes.
 
 ## References
 

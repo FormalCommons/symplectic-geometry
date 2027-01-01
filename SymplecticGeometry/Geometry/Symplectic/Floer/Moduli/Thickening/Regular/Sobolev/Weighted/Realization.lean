@@ -188,6 +188,12 @@ instance : NormedSpace ℝ (SobolevFormProduct F 𝒜 r) :=
   letI : NormedSpace ℝ (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) := Pi.normedSpace
   inferInstanceAs (NormedSpace ℝ (_ × _))
 
+omit [InnerProductSpace ℂ F] [Fact (2 < r)] in
+instance : CompleteSpace (SobolevFormProduct F 𝒜 r) :=
+  letI : NormedAddCommGroup (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) :=
+    Pi.normedAddCommGroup
+  inferInstanceAs (CompleteSpace (_ × _))
+
 namespace SobolevFormProduct
 
 variable {r}
@@ -214,6 +220,11 @@ theorem snd_mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
 variable {𝒜}
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem mk_fst_snd (η : SobolevFormProduct F 𝒜 r) : mk 𝒜 η.1 η.2 = η :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 @[ext]
 theorem ext {η η' : SobolevFormProduct F 𝒜 r} (h₁ : η.1 = η'.1) (h₂ : η.2 = η'.2) : η = η' :=
   Prod.ext h₁ h₂
@@ -229,12 +240,57 @@ theorem snd_add (η η' : SobolevFormProduct F 𝒜 r) : (η + η').2 = η.2 + �
   rfl
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem fst_zero : (0 : SobolevFormProduct F 𝒜 r).1 = 0 :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem snd_zero : (0 : SobolevFormProduct F 𝒜 r).2 = 0 :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem fst_neg (η : SobolevFormProduct F 𝒜 r) : (-η).1 = -η.1 :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem snd_neg (η : SobolevFormProduct F 𝒜 r) : (-η).2 = -η.2 :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem fst_sub (η η' : SobolevFormProduct F 𝒜 r) : (η - η').1 = η.1 - η'.1 :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem snd_sub (η η' : SobolevFormProduct F 𝒜 r) : (η - η').2 = η.2 - η'.2 :=
+  rfl
+
+omit [CompleteSpace F] [Fact (2 < r)] in
+@[simp]
+theorem fst_smul (c : ℝ) (η : SobolevFormProduct F 𝒜 r) : (c • η).1 = c • η.1 :=
+  rfl
+
+omit [CompleteSpace F] [Fact (2 < r)] in
+@[simp]
+theorem snd_smul (c : ℝ) (η : SobolevFormProduct F 𝒜 r) : (c • η).2 = c • η.2 :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+/-- The norm of the component on the cylinders is at most the norm of the pair. -/
+theorem norm_fst_le (η : SobolevFormProduct F 𝒜 r) : ‖η.1‖ ≤ ‖η‖ :=
+  letI : NormedAddCommGroup (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) :=
+    Pi.normedAddCommGroup
+  _root_.norm_fst_le η
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 /-- The norm of the component on a cylinder is at most the norm of the pair. -/
 theorem norm_fst_apply_le (η : SobolevFormProduct F 𝒜 r) (i : Fin (x.domain.length + 1)) :
     ‖η.1 i‖ ≤ ‖η‖ :=
-  letI : NormedAddCommGroup (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) :=
-    Pi.normedAddCommGroup
-  (norm_le_pi_norm η.1 i).trans (norm_fst_le η)
+  (norm_le_pi_norm η.1 i).trans η.norm_fst_le
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 /-- The norm of the component on a sphere is at most the norm of the pair. -/
@@ -685,15 +741,15 @@ variable {Φ κ r} in
 @[simp]
 theorem sobolevFiniteTermL_apply (u : sobolevDomain Φ 𝒜 κ r) :
     sobolevFiniteTermL w Φ hf 𝒜 κ r u =
-      (fun i ↦ (Φ i).weightedFiniteTermL w κ r (sobolevPointEvalL Φ 𝒜 κ r u),
-        fun a ↦ sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
+      SobolevFormProduct.mk 𝒜
+        (fun i ↦ (Φ i).weightedFiniteTermL w κ r (sobolevPointEvalL Φ 𝒜 κ r u))
+        (fun a ↦ sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
   (rfl)
 
 /-- **The weighted realization of the linearization** of a thickened trajectory `x`, for frames
 `Φ i` along the cylinders, smooth maps `f a` that agree with `x.u` on the spheres `a` (`hf`),
 finite bundle atlases `𝒜 a` and a weight `κ`: the continuous linear map from
-`sobolevDomain Φ 𝒜 κ r` to the product of `Lp F r stripMeasure` over the cylinders and of the
-Sobolev `(0,1)`-forms `zeroOneSobolevSections (𝒜 a) volume r 0` over the spheres that sends
+`sobolevDomain Φ 𝒜 κ r` to `SobolevFormProduct F 𝒜 r` that sends
 `u = (ζ, ξ, c, ė)` to its elliptic parts plus its terms of finite rank `sobolevFiniteTermL`
 (`sobolevL_apply_eq_add`):
 
@@ -734,10 +790,11 @@ the extra marks, `c` and `ė`; on the sphere `a`, to the elliptic part `sphereSo
 @[simp]
 theorem sobolevL_apply (u : sobolevDomain Φ 𝒜 κ r) :
     sobolevL w Φ hf 𝒜 κ r u =
-      (fun i ↦ (Φ i).weightedOperatorL κ r (u.val.1 i) +
-        (Φ i).weightedFiniteTermL w κ r (sobolevPointEvalL Φ 𝒜 κ r u),
-      fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) r 0 (u.val.2.1 a) +
-        sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
+      SobolevFormProduct.mk 𝒜
+        (fun i ↦ (Φ i).weightedOperatorL κ r (u.val.1 i) +
+          (Φ i).weightedFiniteTermL w κ r (sobolevPointEvalL Φ 𝒜 κ r u))
+        (fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) r 0 (u.val.2.1 a) +
+          sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
   -- By the definitions of `sobolevL` and `sobolevFiniteTermL`, and of the sum in the product.
   (rfl)
 
