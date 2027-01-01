@@ -82,7 +82,8 @@ noncomputable def relabelProdIso :
       ((σ₁.relabel f₁ hf₁).prod (σ₂.relabel f₂ hf₂)) :=
   -- The cores of both sides are those of `TauCeti.ImplicitAtlas.Core.relabelProdIso` only by
   -- `toCore_relabel_prod` and `toCore_prod`, so its isomorphism is read through them.
-  .ofToIso ((ImplicitAtlas.Core.Iso.ofEq (toCore_relabel_prod f₁ f₂ 𝒜₁ 𝒜₂ hf₁ hf₂ h)).trans
+  .ofToIso ((ImplicitAtlas.Core.Iso.ofEq (toCore_relabel_prod f₁ f₂ 𝒜₁ 𝒜₂ h
+      (ImplicitAtlas.Core.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂))).trans
     ((ImplicitAtlas.Core.relabelProdIso f₁ f₂ hf₁ hf₂ _).trans
       (ImplicitAtlas.Core.Iso.ofEq
         (toCore_prod (𝒜₁.relabel f₁ hf₁) (𝒜₂.relabel f₂ hf₂)).symm))) fun I x => by
@@ -98,7 +99,8 @@ noncomputable def relabelProdIso :
 read through the equalities `toCore_relabel_prod` and `toCore_prod` of the cores. -/
 theorem relabelProdIso_toIso :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso =
-      (ImplicitAtlas.Core.Iso.ofEq (toCore_relabel_prod f₁ f₂ 𝒜₁ 𝒜₂ hf₁ hf₂ h)).trans
+      (ImplicitAtlas.Core.Iso.ofEq (toCore_relabel_prod f₁ f₂ 𝒜₁ 𝒜₂ h
+          (ImplicitAtlas.Core.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂))).trans
         ((ImplicitAtlas.Core.relabelProdIso f₁ f₂ hf₁ hf₂ _).trans
           (ImplicitAtlas.Core.Iso.ofEq
             (toCore_prod (𝒜₁.relabel f₁ hf₁) (𝒜₂.relabel f₂ hf₂)).symm)) :=
