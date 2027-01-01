@@ -26,16 +26,23 @@ the test sections in the `W^{k,p}` norm.
 * `SymplecticGeometry.CylinderSobolev.smoothTestSection F`: smooth maps `ℝ × ℝ → F`, of period
   one in `t`, vanishing for `|s|` large. They are test sections in Tau Ceti's sense
   (`smoothTestSection_le_testSection`), and so is each `z ↦ Dʲ ξ z v`
-  (`iteratedFDeriv_apply_mem_smoothTestSection`).
+  (`iteratedFDeriv_apply_mem_smoothTestSection`). In the namespace `TauCeti.CylinderSobolev`,
+  every test section lies in every `Lᵖ` of the strip
+  (`memLp_stripMeasure_of_mem_testSection`) and its iterated derivatives vanish for `|s|` large
+  (`exists_iteratedFDeriv_eq_zero_of_mem_testSection`).
 * `SymplecticGeometry.CylinderSobolev.IteratedJet F k`, the fibre
   `∀ j : Fin (k + 1), ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ ℝ × ℝ) F`, and
   `iteratedJet k ξ z`, the iterated jet of `ξ` at `z`, which lies in every `Lᵖ` of the strip for a
   test section (`memLp_iteratedJet`).
 * `SymplecticGeometry.CylinderSobolev.Wkp F p k`: the closure in `Lᵖ` of the iterated jets of
-  the test sections, with `Wkp.toWkp`, the class of a test section.
+  the test sections, with `Wkp.toWkp`, the class of a test section, which has dense range
+  (`Wkp.denseRange_toWkp`, and the induction principle `Wkp.induction`).
 * `Wkp.lowerOrderL : Wkp F p (k + 1) →L[ℝ] Wkp F p k`, which forgets the top order;
   `Wkp.firstOrderL : Wkp F p (k + 1) →L[ℝ] W1p F p`, which reads the orders `0` and `1` as
   `(ξ, ∂ₛ ξ, ∂ₜ ξ)`; and `Wkp.toLpL : Wkp F p k →L[ℝ] Lp F p stripMeasure`, the order `0`.
+* `Wkp.sliceL j hj v : Wkp F p (k + 1) →L[ℝ] W1p F p`, for `j ≤ k` and vectors `v`, which sends
+  the class of `ξ` to the class of `z ↦ Dʲ ξ z v`, read from the orders `j` and `j + 1` by the
+  fibre map `IteratedJet.sliceL`. `Wkp.firstOrderL` is its case `j = 0`.
 
 ## Main results
 
@@ -45,19 +52,18 @@ the test sections in the `W^{k,p}` norm.
 
 ## Proof
 
-Let `x ∈ Wkp F p (k + 1)` have vanishing orders `0, …, k`. For fixed vectors `v`, the map
-`a ↦ (aₖ v, aₖ₊₁ ((1, 0), v), aₖ₊₁ ((0, 1), v))` sends the iterated jet of a test section `ξ`
-to the jet of the test section `z ↦ Dᵏ ξ z v` (`iteratedFDeriv_succ_apply_left`), so it sends `x`
-into `W1p F p`, to an element of value `0`. An element of `W1p F p` of value `0`
-vanishes (`TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq` for the map `0`, which goes through
-`TauCeti.CylinderSobolev.W1p_le_stripW1p` to the strip), so the top order of `x` vanishes on all
-tuples of basis vectors, hence vanishes
+Let `x ∈ Wkp F p (k + 1)` have vanishing orders `0, …, k`. For fixed vectors `v`, the element
+`Wkp.sliceL k _ v x` of `W1p F p`, read from the orders `k` and `k + 1` of `x`, has value `0`, so it
+vanishes (`TauCeti.CylinderSobolev.valueL_injective'`, for every `p`). Hence the top order of `x`
+vanishes on all tuples of basis vectors, hence vanishes
 (`Module.Basis.ext_multilinear`). The other injectivity statements follow, since the value of
 `W^{1,p}` composed with `firstOrderL` is `toLpL`, and `toLpL` factors through `lowerOrderL`.
 
 The definition of `smoothTestSection` and the periodicity of the derivatives in
 `iteratedFDeriv_apply_mem_smoothTestSection` follow Tau Ceti's
 `TauCeti.CylinderSobolev.testSection` and `TauCeti.CylinderSobolev.jet_add_one_of_periodic`.
+`Wkp.denseRange_toWkp` and `Wkp.induction` follow Tau Ceti's
+`TauCeti.StripSobolev.denseRange_toJetClosure` and `TauCeti.StripSobolev.jetClosure_induction`.
 Sobolev spaces on surfaces are treated in [McDuffSalamon2012, Appendix B].
 
 ## References
@@ -71,6 +77,33 @@ open MeasureTheory Set Filter Topology
 open TauCeti.StripSobolev (jet jet_apply stripMeasure jetLp coeFn_jetLp)
 open TauCeti.CylinderSobolev (testSection mem_testSection_iff W1p)
 open scoped ENNReal
+
+namespace TauCeti.CylinderSobolev
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ξ : ℝ × ℝ → V}
+
+/-- The iterated derivatives of a test section vanish for `|s|` large. -/
+theorem exists_iteratedFDeriv_eq_zero_of_mem_testSection (hξ : ξ ∈ testSection V) :
+    ∃ R, ∀ z : ℝ × ℝ, R < |z.1| → ∀ j, iteratedFDeriv ℝ j ξ z = 0 := by
+  obtain ⟨-, -, R, hR⟩ := mem_testSection_iff.1 hξ
+  refine ⟨R, fun z hz j ↦ ?_⟩
+  have hU : {w : ℝ × ℝ | R < |w.1|} ∈ 𝓝 z :=
+    (isOpen_lt continuous_const (continuous_abs.comp continuous_fst)).mem_nhds hz
+  have h : ξ =ᶠ[𝓝 z] fun _ ↦ 0 :=
+    Filter.eventually_of_mem hU fun w (hw : R < |w.1|) ↦ hR w.1 w.2 hw.le
+  rw [(h.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_fun_zero]
+
+/-- A test section lies in every `Lᵖ` of the strip. -/
+theorem memLp_stripMeasure_of_mem_testSection (hξ : ξ ∈ testSection V) (q : ℝ≥0∞) :
+    MemLp ξ q stripMeasure := by
+  obtain ⟨hξc, -, R, hR⟩ := mem_testSection_iff.1 hξ
+  exact TauCeti.StripSobolev.memLp_stripMeasure_of_continuous hξc.continuous
+    (fun z hz ↦ hR z.1 z.2 hz.le) q
+
+end TauCeti.CylinderSobolev
+
+open TauCeti.CylinderSobolev (exists_iteratedFDeriv_eq_zero_of_mem_testSection
+  memLp_stripMeasure_of_mem_testSection)
 
 namespace SymplecticGeometry.CylinderSobolev
 
@@ -109,21 +142,16 @@ theorem contDiff_of_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) (n 
     ContDiff ℝ n ξ :=
   contDiff_infty.1 hξ.1 n
 
-/-- The iterated derivatives of a smooth test section vanish for `|s|` large. -/
-theorem exists_iteratedFDeriv_eq_zero (hξ : ξ ∈ smoothTestSection F) :
-    ∃ R, ∀ z : ℝ × ℝ, R < |z.1| → ∀ j, iteratedFDeriv ℝ j ξ z = 0 := by
-  obtain ⟨-, -, R, hR⟩ := hξ
-  refine ⟨R, fun z hz j ↦ ?_⟩
-  have hU : {w : ℝ × ℝ | R < |w.1|} ∈ 𝓝 z :=
-    (isOpen_lt continuous_const (continuous_abs.comp continuous_fst)).mem_nhds hz
-  have h : ξ =ᶠ[𝓝 z] fun _ ↦ 0 :=
-    Filter.eventually_of_mem hU fun w (hw : R < |w.1|) ↦ hR w.1 w.2 hw.le
-  rw [(h.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_fun_zero]
+/-- A smooth test section lies in every `Lᵖ` of the strip. -/
+theorem memLp_of_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) (q : ℝ≥0∞) :
+    MemLp ξ q stripMeasure :=
+  memLp_stripMeasure_of_mem_testSection (smoothTestSection_le_testSection hξ) q
 
 /-- **The derivatives of a smooth test section, at fixed vectors, are smooth test sections.** -/
 theorem iteratedFDeriv_apply_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) (j : ℕ)
     (v : Fin j → ℝ × ℝ) : (fun z ↦ iteratedFDeriv ℝ j ξ z v) ∈ smoothTestSection F := by
-  obtain ⟨R, hR⟩ := exists_iteratedFDeriv_eq_zero hξ
+  obtain ⟨R, hR⟩ :=
+    exists_iteratedFDeriv_eq_zero_of_mem_testSection (smoothTestSection_le_testSection hξ)
   refine ⟨?_, fun s t ↦ ?_, R + 1, fun s t hs ↦ ?_⟩
   · exact (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ ℝ × ℝ) F v).contDiff.comp
       (contDiff_infty.2 fun n ↦
@@ -177,7 +205,8 @@ theorem continuous_iteratedJet {k : ℕ} (hξ : ContDiff ℝ k ξ) : Continuous 
 /-- The iterated jet of a smooth test section lies in every `Lᵖ` of the strip. -/
 theorem memLp_iteratedJet (hξ : ξ ∈ smoothTestSection F) (k : ℕ) (p : ℝ≥0∞) :
     MemLp (iteratedJet k ξ) p stripMeasure := by
-  obtain ⟨R, hR⟩ := exists_iteratedFDeriv_eq_zero hξ
+  obtain ⟨R, hR⟩ :=
+    exists_iteratedFDeriv_eq_zero_of_mem_testSection (smoothTestSection_le_testSection hξ)
   exact TauCeti.StripSobolev.memLp_stripMeasure_of_continuous
     (continuous_iteratedJet (contDiff_of_mem_smoothTestSection hξ k))
     (fun z hz ↦ funext fun j ↦ hR z hz j) p
@@ -250,6 +279,20 @@ theorem coe_toWkp (ξ : smoothTestSection F) :
     (toWkp p k ξ : Lp (IteratedJet F k) p stripMeasure) = iteratedJetLp p k ξ :=
   (rfl)
 
+variable (F p k) in
+/-- The classes of the smooth test sections are dense in `W^{k,p}`. -/
+theorem denseRange_toWkp : DenseRange (toWkp (F := F) p k) := by
+  rw [DenseRange, Subtype.dense_iff, ← range_comp]
+  simp only [Function.comp_def, coe_toWkp]
+  rw [Wkp_def, Submodule.topologicalClosure_coe, LinearMap.coe_range]
+
+/-- A closed property of elements of `W^{k,p}` that holds for the classes of all smooth test
+sections holds for every element. -/
+@[elab_as_elim]
+theorem induction {P : Wkp F p k → Prop} (hP : IsClosed {x | P x})
+    (h : ∀ ξ : smoothTestSection F, P (toWkp p k ξ)) (x : Wkp F p k) : P x :=
+  (denseRange_toWkp F p k).induction_on x hP h
+
 end Wkp
 
 /-! ### Maps on the fibres -/
@@ -281,25 +324,68 @@ theorem valueL_apply (a : IteratedJet F k) : valueL F k a = a ⟨0, k.succ_pos�
   (rfl)
 
 variable (F k) in
-/-- The orders `0` and `1` of an iterated jet, read as `(ξ, ∂ₛ ξ, ∂ₜ ξ)`. -/
-def firstOrderL : IteratedJet F (k + 1) →L[ℝ] F × F × F :=
-  let d : IteratedJet F (k + 1) →L[ℝ] ContinuousMultilinearMap ℝ (fun _ : Fin 1 ↦ ℝ × ℝ) F :=
+/-- For `j ≤ k` and fixed vectors `v`, the orders `j` and `j + 1` of an iterated jet read as
+`(aⱼ v, aⱼ₊₁ ((1, 0), v), aⱼ₊₁ ((0, 1), v))`: on the iterated jet of `ξ`, the jet
+`(η, ∂ₛ η, ∂ₜ η)` of `η = fun z ↦ Dʲ ξ z v` (`sliceL_iteratedJet`). -/
+def sliceL (j : ℕ) (hj : j < k + 1) (v : Fin j → ℝ × ℝ) : IteratedJet F (k + 1) →L[ℝ] F × F × F :=
+  let d : IteratedJet F (k + 1) →L[ℝ]
+      ContinuousMultilinearMap ℝ (fun _ : Fin (j + 1) ↦ ℝ × ℝ) F :=
     ContinuousLinearMap.proj (R := ℝ)
       (φ := fun i : Fin (k + 2) ↦ ContinuousMultilinearMap ℝ (fun _ : Fin i ↦ ℝ × ℝ) F)
-      ⟨1, by omega⟩
-  (valueL F (k + 1)).prod
-    (((ContinuousMultilinearMap.apply ℝ _ F fun _ ↦ ((1 : ℝ), (0 : ℝ))).comp d).prod
-      ((ContinuousMultilinearMap.apply ℝ _ F fun _ ↦ ((0 : ℝ), (1 : ℝ))).comp d))
+      ⟨j + 1, by omega⟩
+  ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ ℝ × ℝ) F v).comp
+      (ContinuousLinearMap.proj (R := ℝ)
+        (φ := fun i : Fin (k + 2) ↦ ContinuousMultilinearMap ℝ (fun _ : Fin i ↦ ℝ × ℝ) F)
+        ⟨j, by omega⟩)).prod
+    (((ContinuousMultilinearMap.apply ℝ _ F (Fin.cons ((1 : ℝ), (0 : ℝ)) v)).comp d).prod
+      ((ContinuousMultilinearMap.apply ℝ _ F (Fin.cons ((0 : ℝ), (1 : ℝ)) v)).comp d))
+
+theorem sliceL_apply (j : ℕ) (hj : j < k + 1) (v : Fin j → ℝ × ℝ) (a : IteratedJet F (k + 1)) :
+    sliceL F k j hj v a = (a ⟨j, by omega⟩ v, a ⟨j + 1, by omega⟩ (Fin.cons (1, 0) v),
+      a ⟨j + 1, by omega⟩ (Fin.cons (0, 1) v)) :=
+  (rfl)
+
+/-- On the iterated jet of `ξ`, `sliceL` at `v` is the jet of `z ↦ Dʲ ξ z v`. -/
+theorem sliceL_iteratedJet {j : ℕ} (hj : j < k + 1) (v : Fin j → ℝ × ℝ) {z : ℝ × ℝ}
+    (hd : DifferentiableAt ℝ (iteratedFDeriv ℝ j ξ) z) :
+    sliceL F k j hj v (iteratedJet (k + 1) ξ z) = jet (fun w ↦ iteratedFDeriv ℝ j ξ w v) z := by
+  have h (e : ℝ × ℝ) : iteratedFDeriv ℝ (j + 1) ξ z (Fin.cons e v) =
+      fderiv ℝ (fun w ↦ iteratedFDeriv ℝ j ξ w v) z e := by
+    rw [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hd,
+      Fin.cons_zero, Fin.tail_cons]
+  rw [sliceL_apply, jet_apply, ← h, ← h]
+  simp only [iteratedJet_apply]
+
+variable (F k) in
+/-- The orders `0` and `1` of an iterated jet, read as `(ξ, ∂ₛ ξ, ∂ₜ ξ)`: the case `j = 0` of
+`sliceL`. -/
+def firstOrderL : IteratedJet F (k + 1) →L[ℝ] F × F × F :=
+  sliceL F k 0 k.succ_pos Fin.elim0
+
+theorem firstOrderL_def : firstOrderL F k = sliceL F k 0 k.succ_pos Fin.elim0 :=
+  (rfl)
 
 theorem firstOrderL_apply (a : IteratedJet F (k + 1)) :
     firstOrderL F k a = (a ⟨0, by omega⟩ Fin.elim0, a ⟨1, by omega⟩ fun _ ↦ (1, 0),
-      a ⟨1, by omega⟩ fun _ ↦ (0, 1)) :=
-  (rfl)
+      a ⟨1, by omega⟩ fun _ ↦ (0, 1)) := by
+  have h (e : ℝ × ℝ) : (Fin.cons e Fin.elim0 : Fin 1 → ℝ × ℝ) = fun _ ↦ e :=
+    funext fun i ↦ by rw [Fin.fin_one_eq_zero i, Fin.cons_zero]
+  rw [firstOrderL_def, sliceL_apply, h, h]
 
 @[simp]
 theorem fst_firstOrderL (a : IteratedJet F (k + 1)) :
-    (firstOrderL F k a).1 = valueL F (k + 1) a :=
-  (rfl)
+    (firstOrderL F k a).1 = valueL F (k + 1) a := by
+  rw [firstOrderL_apply, valueL_apply]
+
+@[simp]
+theorem fst_snd_firstOrderL (a : IteratedJet F (k + 1)) :
+    (firstOrderL F k a).2.1 = a ⟨1, by omega⟩ fun _ ↦ (1, 0) := by
+  rw [firstOrderL_apply]
+
+@[simp]
+theorem snd_snd_firstOrderL (a : IteratedJet F (k + 1)) :
+    (firstOrderL F k a).2.2 = a ⟨1, by omega⟩ fun _ ↦ (0, 1) := by
+  rw [firstOrderL_apply]
 
 @[simp]
 theorem valueL_lowerOrderL (a : IteratedJet F (k + 1)) :
@@ -311,10 +397,12 @@ theorem valueL_iteratedJet (z : ℝ × ℝ) : valueL F k (iteratedJet k ξ z) = 
   rw [valueL_apply, iteratedJet_apply]
   exact iteratedFDeriv_zero_apply _
 
+@[simp]
 theorem lowerOrderL_iteratedJet (z : ℝ × ℝ) :
     lowerOrderL F k (iteratedJet (k + 1) ξ z) = iteratedJet k ξ z :=
   (rfl)
 
+@[simp]
 theorem firstOrderL_iteratedJet (z : ℝ × ℝ) :
     firstOrderL F k (iteratedJet (k + 1) ξ z) = jet ξ z := by
   rw [firstOrderL_apply, jet_apply]
@@ -334,13 +422,6 @@ theorem coeFn_compLpL_iteratedJetLp {E : Type*} [NormedAddCommGroup E] [NormedSp
   filter_upwards [g.coeFn_compLpL (iteratedJetLp p k ξ), coeFn_iteratedJetLp (p := p) (k := k) ξ]
     with z h₁ h₂
   rw [h₁, h₂]
-
-/-- A smooth test section lies in every `Lᵖ` of the strip. -/
-theorem memLp_of_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) (q : ℝ≥0∞) :
-    MemLp ξ q stripMeasure := by
-  obtain ⟨hξc, -, R, hR⟩ := hξ
-  exact TauCeti.StripSobolev.memLp_stripMeasure_of_continuous hξc.continuous
-    (fun z hz ↦ hR z.1 z.2 hz.le) q
 
 namespace Wkp
 
@@ -426,21 +507,72 @@ theorem compLpL_firstOrderL_iteratedJetLp (ξ : smoothTestSection F) :
       coeFn_jetLp p (Submodule.inclusion smoothTestSection_le_testSection ξ)] with z h₁ h₂
     rw [h₁, h₂, Submodule.coe_inclusion, IteratedJet.firstOrderL_iteratedJet]
 
+/-- The image under `IteratedJet.sliceL` of the `Lᵖ` iterated jet of a smooth test section `ξ` is
+the `Lᵖ` jet of the test section `z ↦ Dʲ ξ z v`. -/
+theorem compLpL_sliceL_iteratedJetLp {j : ℕ} (hj : j < k + 1) (v : Fin j → ℝ × ℝ)
+    (ξ : smoothTestSection F) :
+    (IteratedJet.sliceL F k j hj v).compLpL p stripMeasure (iteratedJetLp p (k + 1) ξ) =
+      jetLp p (testSection F) ⟨_, smoothTestSection_le_testSection
+        (iteratedFDeriv_apply_mem_smoothTestSection ξ.property j v)⟩ :=
+  Lp.ext <| by
+    filter_upwards [coeFn_compLpL_iteratedJetLp (p := p) (IteratedJet.sliceL F k j hj v) ξ,
+      coeFn_jetLp p (⟨_, smoothTestSection_le_testSection
+        (iteratedFDeriv_apply_mem_smoothTestSection ξ.property j v)⟩ : testSection F)]
+      with z h₁ h₂
+    rw [h₁, h₂, IteratedJet.sliceL_iteratedJet hj v
+      ((contDiff_of_mem_smoothTestSection ξ.property (j + 1)).differentiable_iteratedFDeriv
+        (by norm_cast; omega) z)]
+
+variable (F p k) in
+/-- For `j ≤ k` and fixed vectors `v`, the element of Tau Ceti's `W^{1,p}` read from the orders
+`j` and `j + 1` of an element of `W^{k+1,p}` by `IteratedJet.sliceL`. On the class of a smooth
+test section `ξ` it is the class of `z ↦ Dʲ ξ z v` (`sliceL_toWkp`). -/
+def sliceL (j : ℕ) (hj : j < k + 1) (v : Fin j → ℝ × ℝ) : Wkp F p (k + 1) →L[ℝ] W1p F p :=
+  (((IteratedJet.sliceL F k j hj v).compLpL p stripMeasure).comp
+      (Wkp F p (k + 1)).subtypeL).codRestrict (W1p F p) fun x ↦
+    Submodule.mem_comap.1 <| Wkp_le_comap ((IteratedJet.sliceL F k j hj v).compLpL p stripMeasure)
+      (TauCeti.StripSobolev.isClosed_jetClosure p (testSection F)) (fun ξ ↦ by
+      rw [compLpL_sliceL_iteratedJetLp, ← TauCeti.StripSobolev.coe_toJetClosure]
+      exact Submodule.coe_mem _) x.property
+
+theorem coe_sliceL (j : ℕ) (hj : j < k + 1) (v : Fin j → ℝ × ℝ) (x : Wkp F p (k + 1)) :
+    (sliceL F p k j hj v x : Lp (F × F × F) p stripMeasure) =
+      (IteratedJet.sliceL F k j hj v).compLpL p stripMeasure x :=
+  (rfl)
+
+/-- `sliceL` is represented by `IteratedJet.sliceL` applied to the iterated jet. -/
+theorem coeFn_sliceL (j : ℕ) (hj : j < k + 1) (v : Fin j → ℝ × ℝ) (x : Wkp F p (k + 1)) :
+    (sliceL F p k j hj v x : Lp (F × F × F) p stripMeasure) =ᵐ[stripMeasure]
+      fun z ↦ IteratedJet.sliceL F k j hj v
+        ((x : Lp (IteratedJet F (k + 1)) p stripMeasure) z) := by
+  rw [coe_sliceL]
+  exact (IteratedJet.sliceL F k j hj v).coeFn_compLpL _
+
+/-- On the class of a smooth test section `ξ`, `sliceL` at `v` is the class in `W^{1,p}` of the
+test section `z ↦ Dʲ ξ z v`. -/
+@[simp]
+theorem sliceL_toWkp (j : ℕ) (hj : j < k + 1) (v : Fin j → ℝ × ℝ) (ξ : smoothTestSection F) :
+    sliceL F p k j hj v (toWkp p (k + 1) ξ) =
+      TauCeti.CylinderSobolev.toW1p p ⟨_, smoothTestSection_le_testSection
+        (iteratedFDeriv_apply_mem_smoothTestSection ξ.property j v)⟩ :=
+  Subtype.ext <| by
+    rw [coe_sliceL, coe_toWkp, compLpL_sliceL_iteratedJetLp,
+      TauCeti.StripSobolev.coe_toJetClosure]
+
 variable (F p k) in
 /-- **The `W^{1,p}` part** of an element of `W^{k+1,p}`: its orders `0` and `1`, read as
-`(ξ, ∂ₛ ξ, ∂ₜ ξ)`, an element of Tau Ceti's `TauCeti.CylinderSobolev.W1p F p`. -/
+`(ξ, ∂ₛ ξ, ∂ₜ ξ)`, an element of Tau Ceti's `TauCeti.CylinderSobolev.W1p F p`. It is `sliceL`
+for `j = 0`. -/
 def firstOrderL : Wkp F p (k + 1) →L[ℝ] W1p F p :=
-  (((IteratedJet.firstOrderL F k).compLpL p stripMeasure).comp
-      (Wkp F p (k + 1)).subtypeL).codRestrict (W1p F p) fun x ↦
-    Submodule.mem_comap.1 <| Wkp_le_comap ((IteratedJet.firstOrderL F k).compLpL p stripMeasure)
-      (TauCeti.StripSobolev.isClosed_jetClosure p (testSection F)) (fun ξ ↦ by
-      rw [compLpL_firstOrderL_iteratedJetLp, ← TauCeti.StripSobolev.coe_toJetClosure]
-      exact Submodule.coe_mem _) x.property
+  sliceL F p k 0 k.succ_pos Fin.elim0
+
+theorem firstOrderL_def : firstOrderL F p k = sliceL F p k 0 k.succ_pos Fin.elim0 :=
+  (rfl)
 
 theorem coe_firstOrderL (x : Wkp F p (k + 1)) :
     (firstOrderL F p k x : Lp (F × F × F) p stripMeasure) =
-      (IteratedJet.firstOrderL F k).compLpL p stripMeasure x :=
-  (rfl)
+      (IteratedJet.firstOrderL F k).compLpL p stripMeasure x := by
+  rw [firstOrderL_def, coe_sliceL, IteratedJet.firstOrderL_def]
 
 /-- The `W^{1,p}` part of an element of `W^{k+1,p}` is represented by the orders `0` and `1` of
 its iterated jet. -/
@@ -470,36 +602,6 @@ theorem valueL_firstOrderL (x : Wkp F p (k + 1)) :
 
 /-! ### Injectivity -/
 
-/-- The map on the fibres that, for fixed vectors `v`, reads the orders `k` and `k + 1` of an
-iterated jet as `(aₖ v, aₖ₊₁ ((1, 0), v), aₖ₊₁ ((0, 1), v))`: on the iterated jet of `ξ`, the jet
-of `z ↦ Dᵏ ξ z v`. -/
-private def sliceL (v : Fin k → ℝ × ℝ) : IteratedJet F (k + 1) →L[ℝ] F × F × F :=
-  let d : IteratedJet F (k + 1) →L[ℝ]
-      ContinuousMultilinearMap ℝ (fun _ : Fin (k + 1) ↦ ℝ × ℝ) F :=
-    ContinuousLinearMap.proj (R := ℝ)
-      (φ := fun i : Fin (k + 2) ↦ ContinuousMultilinearMap ℝ (fun _ : Fin i ↦ ℝ × ℝ) F)
-      ⟨k + 1, by omega⟩
-  ((ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ ℝ × ℝ) F v).comp
-      (ContinuousLinearMap.proj (R := ℝ)
-        (φ := fun i : Fin (k + 2) ↦ ContinuousMultilinearMap ℝ (fun _ : Fin i ↦ ℝ × ℝ) F)
-        ⟨k, by omega⟩)).prod
-    (((ContinuousMultilinearMap.apply ℝ _ F (Fin.cons ((1 : ℝ), (0 : ℝ)) v)).comp d).prod
-      ((ContinuousMultilinearMap.apply ℝ _ F (Fin.cons ((0 : ℝ), (1 : ℝ)) v)).comp d))
-
-private theorem sliceL_iteratedJet (hξ : ξ ∈ smoothTestSection F) (v : Fin k → ℝ × ℝ)
-    (z : ℝ × ℝ) :
-    sliceL v (iteratedJet (k + 1) ξ z) = jet (fun w ↦ iteratedFDeriv ℝ k ξ w v) z := by
-  have hd : DifferentiableAt ℝ (iteratedFDeriv ℝ k ξ) z :=
-    (contDiff_of_mem_smoothTestSection hξ (k + 1)).differentiable_iteratedFDeriv
-      (by norm_cast; omega) z
-  have h (e : ℝ × ℝ) : iteratedFDeriv ℝ (k + 1) ξ z (Fin.cons e v) =
-      fderiv ℝ (fun w ↦ iteratedFDeriv ℝ k ξ w v) z e := by
-    rw [iteratedFDeriv_succ_apply_left, fderiv_continuousMultilinear_apply_const_apply hd,
-      Fin.cons_zero, Fin.tail_cons]
-  rw [jet_apply, ← h, ← h]
-  -- Both sides are now the evaluations that define `sliceL`.
-  rfl
-
 private theorem ae_lowerOrderL_eq_zero {x : Wkp F p (k + 1)} (hx : lowerOrderL F p k x = 0) :
     ∀ᵐ z ∂stripMeasure,
       IteratedJet.lowerOrderL F k ((x : Lp (IteratedJet F (k + 1)) p stripMeasure) z) = 0 := by
@@ -509,32 +611,21 @@ private theorem ae_lowerOrderL_eq_zero {x : Wkp F p (k + 1)} (hx : lowerOrderL F
   filter_upwards [coeFn_lowerOrderL x, h0] with z h₁ h₂
   rw [← h₁, h₂, Pi.zero_apply]
 
-private theorem ae_sliceL_eq_zero [CompleteSpace F] {x : Wkp F p (k + 1)}
+/-- If the orders `0, …, k` of `x ∈ W^{k+1,p}` vanish, then so does `sliceL` at order `k`: its
+value is the order `k`, and an element of `W^{1,p}` is determined by its value. -/
+private theorem sliceL_eq_zero [CompleteSpace F] {x : Wkp F p (k + 1)}
     (hx : lowerOrderL F p k x = 0) (v : Fin k → ℝ × ℝ) :
-    ∀ᵐ z ∂stripMeasure, sliceL v ((x : Lp (IteratedJet F (k + 1)) p stripMeasure) z) = 0 := by
-  set X := (x : Lp (IteratedJet F (k + 1)) p stripMeasure)
-  have hmem := Wkp_le_comap (T := W1p F p) ((sliceL (F := F) v).compLpL p stripMeasure)
-      (TauCeti.StripSobolev.isClosed_jetClosure p (testSection F)) (fun ξ ↦ by
-        have hg := smoothTestSection_le_testSection
-          (iteratedFDeriv_apply_mem_smoothTestSection ξ.property k v)
-        have h : (sliceL (F := F) v).compLpL p stripMeasure (iteratedJetLp p (k + 1) ξ) =
-            jetLp p (testSection F) ⟨_, hg⟩ := Lp.ext <| by
-          filter_upwards [coeFn_compLpL_iteratedJetLp (p := p) (sliceL (F := F) v) ξ,
-            coeFn_jetLp p (⟨_, hg⟩ : testSection F)] with z h₁ h₂
-          rw [h₁, h₂, sliceL_iteratedJet ξ.property]
-        rw [h, ← TauCeti.StripSobolev.coe_toJetClosure]
-        exact Submodule.coe_mem _) x.property
-  have hlow := ae_lowerOrderL_eq_zero hx
-  have hmem' : (sliceL (F := F) v).compLpL p stripMeasure X ∈ W1p F p := hmem
-  have hjet := TauCeti.CylinderSobolev.ae_eq_jet_of_fst_ae_eq hmem'
-    (ζ₀ := 0) contDiffOn_const
-    (by
-      filter_upwards [(sliceL (F := F) v).coeFn_compLpL X, hlow] with z h₁ h₂
-      rw [h₁, Pi.zero_apply]
-      exact congrArg (fun a ↦ a (Fin.last k) v) h₂)
-  filter_upwards [hjet, (sliceL (F := F) v).coeFn_compLpL X] with z h₁ h₂
-  rw [← h₂, h₁]
-  simp [jet_apply]
+    sliceL F p k k k.lt_succ_self v x = 0 := by
+  refine TauCeti.CylinderSobolev.valueL_injective' ?_
+  rw [map_zero]
+  refine Lp.ext ?_
+  filter_upwards [TauCeti.CylinderSobolev.coeFn_valueL (sliceL F p k k k.lt_succ_self v x),
+    coeFn_sliceL k k.lt_succ_self v x, ae_lowerOrderL_eq_zero hx,
+    Lp.coeFn_zero F p stripMeasure] with z h₁ h₂ h₃ h₄
+  have h := congrArg (fun a ↦ a (Fin.last k) v) h₃
+  rw [IteratedJet.lowerOrderL_apply] at h
+  rw [h₁, h₂, h₄, IteratedJet.sliceL_apply, Pi.zero_apply]
+  exact h
 
 /-- **An element of `W^{k+1,p}` is determined by its orders up to `k`.** If the orders
 `0, …, k` of `x ∈ W^{k+1,p}` vanish, so does its order `k + 1`. -/
@@ -543,8 +634,14 @@ theorem eq_zero_of_lowerOrderL_eq_zero [CompleteSpace F] {x : Wkp F p (k + 1)}
   set X := (x : Lp (IteratedJet F (k + 1)) p stripMeasure)
   have hlow := ae_lowerOrderL_eq_zero hx
   have hslice : ∀ᵐ z ∂stripMeasure, ∀ v : Fin k → Fin 2,
-      sliceL (fun i ↦ Module.Basis.finTwoProd ℝ (v i)) (X z) = 0 :=
-    ae_all_iff.2 fun v ↦ ae_sliceL_eq_zero hx _
+      IteratedJet.sliceL F k k k.lt_succ_self (fun i ↦ Module.Basis.finTwoProd ℝ (v i)) (X z) = 0 :=
+    ae_all_iff.2 fun v ↦ by
+      have h0 : (sliceL F p k k k.lt_succ_self (fun i ↦ Module.Basis.finTwoProd ℝ (v i)) x :
+          Lp (F × F × F) p stripMeasure) =ᵐ[stripMeasure] 0 := by
+        rw [sliceL_eq_zero hx, ZeroMemClass.coe_zero]
+        exact Lp.coeFn_zero _ _ _
+      filter_upwards [coeFn_sliceL k k.lt_succ_self _ x, h0] with z h₁ h₂
+      rw [← h₁, h₂, Pi.zero_apply]
   have hX : X =ᵐ[stripMeasure] 0 := by
     filter_upwards [hlow, hslice] with z h₁ h₂
     rw [Pi.zero_apply]
@@ -554,9 +651,7 @@ theorem eq_zero_of_lowerOrderL_eq_zero [CompleteSpace F] {x : Wkp F p (k + 1)}
           fun i ↦ Module.Basis.finTwoProd ℝ (u i)) = 0 := by
       intro u e
       have hu := h₂ u
-      simp only [sliceL, ContinuousLinearMap.prod_apply, ContinuousLinearMap.comp_apply,
-        ContinuousMultilinearMap.apply_apply, ContinuousLinearMap.proj_apply,
-        Prod.mk_eq_zero] at hu
+      rw [IteratedJet.sliceL_apply, Prod.mk_eq_zero, Prod.mk_eq_zero] at hu
       fin_cases e
       · simpa [Module.Basis.finTwoProd_zero] using hu.2.1
       · simpa [Module.Basis.finTwoProd_one] using hu.2.2
@@ -594,14 +689,15 @@ private theorem toLpL_injective_zero : Function.Injective (toLpL F p 0) := by
   exact h₂
 
 /-- **An element of `W^{k,p}` is determined by its value.** -/
-theorem toLpL_injective [CompleteSpace F] : ∀ k, Function.Injective (toLpL F p k)
-  | 0 => toLpL_injective_zero
-  | k + 1 => fun x y h ↦ lowerOrderL_injective <|
-      toLpL_injective k (by rwa [toLpL_lowerOrderL, toLpL_lowerOrderL])
+theorem toLpL_injective [CompleteSpace F] : Function.Injective (toLpL F p k) := by
+  induction k with
+  | zero => exact toLpL_injective_zero
+  | succ k ih =>
+    exact fun x y h ↦ lowerOrderL_injective (ih (by rwa [toLpL_lowerOrderL, toLpL_lowerOrderL]))
 
 /-- **An element of `W^{k+1,p}` is determined by its `W^{1,p}` part.** -/
 theorem firstOrderL_injective [CompleteSpace F] : Function.Injective (firstOrderL F p k) :=
-  fun x y h ↦ toLpL_injective (k + 1) (by rw [← valueL_firstOrderL, ← valueL_firstOrderL, h])
+  fun x y h ↦ toLpL_injective (by rw [← valueL_firstOrderL, ← valueL_firstOrderL, h])
 
 end Wkp
 
