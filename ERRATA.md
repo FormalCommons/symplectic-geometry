@@ -4496,24 +4496,31 @@ GinzburgGurel2016, Weinstein1991.
   $I$, the library's boundary map is $(-1)^{\dim E_I}$ times Pardon's, with
   his line $\mathfrak o_{\mathbb R}$ dropped; for $I=\varnothing$, as for a
   manifold with boundary, the two agree. The identification of the long
-  exact sequences in `NHFBJ@1` holds up to the sign $(-1)^{\dim E_B}$,
-  which depends on `B` only. With Tau Ceti's cone, and the Thom class of
-  $E_{B\setminus I}$ written first on the slice $t|_I=1$ of each
-  deformation space, the boundary map of the virtual complexes on $H^0$ of
-  every partial complex is $(-1)^{\dim E_B}$ times
-  `virtualOrientationSheafBoundaryMap`
+  exact sequences in `NHFBJ@1` holds up to a sign that depends on `B`
+  only. With Tau Ceti's cone, and the Thom class of $E_{B\setminus I}$
+  written first on the slice $t|_I=1$ of each deformation space, the
+  connecting map of the cone on $H^0$ of every partial complex is
+  $(-1)^{\dim E_B}$ times `virtualOrientationSheafBoundaryMap`. The
+  library states the boundary square with Tau Ceti's map from the cone to
+  the boundary term, `absolutePartialVirtualComplexToBoundary`, which
+  uses Mathlib's triangle (the negative first projection) and is $-1$
+  times that connecting map on $H^0$; so on $H^0$ it is
+  $(-1)^{\dim E_B+1}$ times `virtualOrientationSheafBoundaryMap`
   (`absolutePartialVirtualComplexHomologyZeroIso_boundary`). In Čech
-  cohomology the map of the mapping cone to the boundary term is
-  $(-1)^{\dim E_B}$ times the map induced by
+  cohomology Tau Ceti's map of the mapping cone to the boundary term is
+  $(-1)^{\dim E_B+1}$ times the map induced by
   `virtualOrientationSheafBoundaryMap`, in every degree, with no sign
   that depends on the degree
-  (`absoluteVirtualCohomologyIso_naturality_boundary`).
+  (`absoluteVirtualCohomologyIso_naturality_boundary`); the positive
+  first projection would give $(-1)^{\dim E_B}$.
 - **Compared with:** [Pardon2016], arXiv:1309.2370v6, the TeX source of the
   e-print: Definition A.6.2, Remark 4.4.1, Lemmas 4.3.1 and 4.3.2,
   Proposition 4.4.2 and the sign
-  convention of Appendix A.1; and the comment on #21026 for
-  the sign of the unsigned chart maps.
-- **Issue:** #26865.
+  convention of Appendix A.1; the comment on #21026 for
+  the sign of the unsigned chart maps; and, for the sign of Tau Ceti's
+  map from the cone, its definition in Tau Ceti's `Boundary/Shift.lean`
+  and Mathlib's `mappingCone.triangle`, as a comment on #29830 noted.
+- **Issue:** #26865, #33983.
 
 ### Small transverse divisors only for maps from curves
 
