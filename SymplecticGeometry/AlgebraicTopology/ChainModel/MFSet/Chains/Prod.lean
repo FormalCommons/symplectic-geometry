@@ -76,7 +76,8 @@ def cellMapPairing :
     -- The points of the cell of the face index of `(i, j)` are pairs by definition.
     rw [cellMapFamily_res_apply, prod_faceIso, IsIso.inv_comp, ConcreteCategory.comp_apply,
       PLCell.inv_faceProdIso_apply_coe, PLCell.Iso.inv_prod, PLCell.Iso.hom_prod_apply]
-    rfl
+    exact congrArg₂ Prod.mk (congrArg σ (Y.cellFaceMap_apply i s x.1).symm)
+      (congrArg τ (Y'.cellFaceMap_apply j t x.2).symm)
 
 /-- The pairing of the families of continuous maps sends `σ` and `τ` to `σ.prodMap τ`. -/
 @[simp]

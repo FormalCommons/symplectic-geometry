@@ -106,7 +106,7 @@ theorem totalCellRadialHomotopy_toMFSet_cellFaceMap (i : Y.base.ι) (t : (Y.base
   obtain ⟨s, q, a⟩ := p
   rw [toMFSet_cellFaceMap_apply_mk, totalCellRadialHomotopy_apply, totalCellRadialHomotopy_apply,
     faceRotation_apply]
-  refine Prod.ext rfl ?_
+  refine Prod.ext (MFSet.cellFaceMap_apply Y.base i t q).symm ?_
   dsimp only
   rw [sub_eq_neg_add, AddCircle.toCircle_add, Circle.coe_mul]
   ring
