@@ -263,7 +263,7 @@ theorem IsMorseSmaleGradient.firstCountableTopology_brokenTrajectorySpace
     exact ⟨N, hN, e.symm.isInducing.firstCountableTopology⟩
 
 /-- **Near a once-broken trajectory, the transit time orders the unbroken trajectories as the
-orientation does.** Let the negative gradient of a Morse function `f` of class `C³` for `g` be
+orientation does.** Let the negative gradient of a smooth Morse function `f` for `g` be
 Morse–Smale, with the Riemannian structure of `g`, let `p`, `q` be critical points with
 `ind p = ind q + 2`, and `c` levels dense in `(f q, f p)`, no critical value of `f` in that
 interval being one of them. Let `w₀` be a point of the space `Y` of broken trajectories
@@ -285,7 +285,7 @@ theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_trans
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p r q : M} {a b : ℝ}
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p r q : M} {a b : ℝ}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
@@ -417,7 +417,7 @@ theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_trans
   have hR : ∀ᶠ n in atTop, u n ∈ U := hu.eventually hnear
   have hu' : Tendsto (fun n ↦ (u n : c ⁻¹' Ioo (f q) (f p) → M)) atTop (𝓝 w₀) :=
     (continuous_subtypeVal.tendsto _).comp (hu.mono_right nhdsWithin_le_nhds)
-  filter_upwards [h.eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto hf₃ hp
+  filter_upwards [h.eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto hp
     hr hq op or oq hk hisol hdense w₀.property hr₀ honce ha hb hu' hR hεu hεv hG, hR]
     with n hn hRn
   refine ⟨hRn, (ENNReal.continuousAt_toReal (hTtop _ hRn)).comp hTc.continuousAt, ?_⟩
@@ -450,7 +450,7 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p r q : M} {a b : ℝ}
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p r q : M} {a b : ℝ}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
@@ -545,7 +545,7 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace
     (negGradientBrokenTrajectoryBreaks_eq_empty_of_mem_trajectoryRecords g hf hdense
       (Flow.mem_brokenTrajectorySpace.1 w₀.property).1 hw)
   -- Near `w₀`, the other points are unbroken, and `κ` tends to `∞` there.
-  have hnear := h.eventually_ne_imp_eventually_units_mul_toReal_transitTime_lt_iff hmorse hg hf₃
+  have hnear := h.eventually_ne_imp_eventually_units_mul_toReal_transitTime_lt_iff hmorse hg
     hp hr hq op or oq hk hdense hc w₀ hr₀ honce ha hb hεu hεv hG
   have hval : Tendsto (↑) (𝓝[≠] w₀) (𝓝[(negGradientFlow g hf).trajectoryRecords f p q
       ((c ⁻¹' Ioo (f q) (f p)).domRestrict c)] (w₀ : c ⁻¹' Ioo (f q) (f p) → M)) :=
@@ -622,7 +622,7 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p q : M}
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
     (o : (s : criticalPoints 𝓘(ℝ, E) f) →
@@ -716,7 +716,7 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
     ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
       ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b)
   obtain ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, hmin, hmax⟩ :=
-    h.exists_orientingCoordinate_brokenTrajectorySpace hmorse hg hf₃ hp hr hq
+    h.exists_orientingCoordinate_brokenTrajectorySpace hmorse hg hp hr hq
       (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
       hk hdense hc x hr₀ honce ⟨hrab.2, ha⟩ ⟨hb, hrab.1⟩ (εu := εu) (εv := εv)
       (fun hk₁ hy ↦ (hεu hk₁ hy).1) (fun hk₂ hz ↦ (hεv hk₂ hz).1) hG hUref
@@ -728,7 +728,7 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
     norm_num
 
 /-- **Orienting coordinates on a one-dimensional space of broken trajectories.** Let the negative
-gradient of a Morse function `f` (of class `C³`) for `g` be Morse–Smale, with the Riemannian
+gradient of a smooth Morse function `f` for `g` be Morse–Smale, with the Riemannian
 structure of `g`, let `p` and `q` be critical points with `ind p = ind q + 2`, `o s` an orientation
 of the unstable tangent space at each critical point `s`, and `c` levels dense
 between `f q` and `f p`, where no level of `c` in `(f q, f p)` is a critical value. Let `b < a` be
@@ -757,7 +757,7 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p q : M}
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
     (o : (s : criticalPoints 𝓘(ℝ, E) f) →
@@ -862,7 +862,7 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
           (mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero
             g hf hdense hc x.property h0))
       obtain ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, hsign⟩ :=
-        h.exists_orientingCoordinate_weberSign_brokenTrajectorySpace hmorse hg hf₃ hp hq o hk
+        h.exists_orientingCoordinate_weberSign_brokenTrajectorySpace hmorse hg hp hq o hk
           hdense hc ha hb hab hGS
           (fun z hz ↦ have ⟨hUo, hUm, _, hUc, hUi⟩ := hUref z ((hmemS z).2 hz)
             ⟨hUo, hUm, hUc, hUi⟩) x hbr
@@ -904,7 +904,7 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p q : M}
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
     (o : (s : criticalPoints 𝓘(ℝ, E) f) →
@@ -959,7 +959,7 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
       x ∈ B := by
     simp only [B, mem_ofPred_eq, hxr, singleton_nonempty]
   obtain ⟨U, φ, hφ, -, hQ⟩ :=
-    h.exists_isOrientingCoordinates_brokenTrajectorySpace hmorse hg hf₃ hp hq o hk hdense hc ha hb
+    h.exists_isOrientingCoordinates_brokenTrajectorySpace hmorse hg hp hq o hk hdense hc ha hb
       hba hab
   set op := (o ⟨p, hp.mem_criticalPoints⟩)
   set oq := (o ⟨q, hq.mem_criticalPoints⟩)
@@ -1037,7 +1037,7 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
     (Module.finrank_self ℝ) hBm hXm hφ).symm
 
 /-- **Weber's signs cancel over the broken index-two trajectories.** Let the negative gradient of a
-Morse function `f` (of class `C³`) for `g` be Morse–Smale, with the Riemannian structure of `g`,
+smooth Morse function `f` for `g` be Morse–Smale, with the Riemannian structure of `g`,
 let `p` and `r` be critical points with `ind p = ind r + 2`, and let `o s` be an orientation of
 the unstable tangent space at each critical point `s`. Then the sum,
 over the critical points `q` with `ind q = ind r + 1`, the points `u` of the middle-level slice of
@@ -1054,7 +1054,7 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f)
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
     (p r : criticalPoints 𝓘(ℝ, E) f)
     (o : (s : criticalPoints 𝓘(ℝ, E) f) →
       Orientation ℝ (unstableTangent g hf s) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f s)))
@@ -1215,7 +1215,7 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
     finsum_mem_eq_ncard_sub_ncard (finite_univ.biUnion fun q _ ↦ (hper q).1) hpm, sub_eq_zero]
   -- The points of `U` of product `ε` are those that the oriented count counts.
   convert (congrArg (Nat.cast : ℕ → ℤ)
-    (h.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_ncard_setOf_eq_one hmorse hg hf₃ hp hr o
+    (h.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_ncard_setOf_eq_one hmorse hg hp hr o
       hk hdense hc ha hb hba hab)).symm using 3 <;>
   · ext x
     refine ⟨fun ⟨hx, hε⟩ ↦ ?_, fun ⟨s, hs, hxs, hk₁, hk₂, hu, hv, hε⟩ ↦
