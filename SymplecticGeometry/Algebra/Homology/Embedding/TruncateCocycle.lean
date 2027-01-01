@@ -28,6 +28,13 @@ cochain is a cocycle as soon as the component of `f` in degree `0` is killed by 
 `L_1 → L_0`, the one differential of `L` that the truncation forgets
 (`ChainComplex.δ_extendTruncateCochain`). The construction is natural in `L`
 (`ChainComplex.extendTruncateCochain_comp_ofHom_extendMap`).
+
+The differential `δ` of `extendCochain k φ hkd` is computed componentwise: from `K_{n+1}` it is
+`φ (n + 1) ≫ d_L + (-1)^m • (d_K ≫ φ n)` (`ChainComplex.δ_extendCochain_v_succ`), from `K_0`,
+in cochain degree `-1`, it is `φ 0 ≫ d_L` (`ChainComplex.δ_extendCochain_v_zero`), and it
+vanishes from the cochain degrees `p ≥ 0` (`ChainComplex.δ_extendCochain_v_of_nonneg`). So an
+equation between `δ` of such a cochain and other cochains reduces to one between maps of
+`ℕ`-graded objects.
 -/
 
 public section
@@ -74,6 +81,50 @@ lemma extendCochain_v_of_nonneg (k : ℕ) {d : ℤ} (φ : ∀ n, K.X n ⟶ L.X (
   have hp' : ¬p ≤ -1 := by omega
   simp only [extendCochain, Cochain.mk_v, hp', ↓reduceDIte]
 
+/-- The component of `δ d m (extendCochain k φ hkd)` from the cochain degree `p` of `K_{n+1}` to
+the cochain degree `q` of `L_{n+k}` is `φ (n + 1) ≫ d_L + (-1)^m • (d_K ≫ φ n)`, read through the
+identifications of the terms of the extensions, where `d_K : K_{n+1} ⟶ K_n` and
+`d_L : L_{n+1+k} ⟶ L_{n+k}` are the differentials. -/
+lemma δ_extendCochain_v_succ (k : ℕ) {d m : ℤ} (φ : ∀ n, K.X n ⟶ L.X (n + k))
+    (hkd : (k : ℤ) + d = 2) (hdm : d + 1 = m) (n : ℕ) {p q : ℤ}
+    (hp : (embeddingUpIntLE (-1)).f (n + 1) = p) (hq : (embeddingUpIntLE 1).f (n + k) = q)
+    (hpq : p + m = q) :
+    (δ d m (extendCochain k φ hkd)).v p q hpq =
+      (K.extendXIso _ hp).hom ≫ (φ (n + 1) ≫ L.d (n + 1 + k) (n + k) +
+        m.negOnePow • (K.d (n + 1) n ≫ φ n)) ≫ (L.extendXIso _ hq).inv := by
+  have h₁ : (embeddingUpIntLE 1).f (n + 1 + k) = p + d := by
+    simp only [embeddingUpIntLE_f] at hp ⊢; omega
+  have h₂ : (embeddingUpIntLE (-1)).f n = p + 1 := by
+    simp only [embeddingUpIntLE_f] at hp ⊢; omega
+  rw [δ_v d m hdm _ p q hpq (p + d) (p + 1) (by omega) rfl,
+    extendCochain_v k φ hkd (n + 1) hp h₁, extendCochain_v k φ hkd n h₂ hq,
+    HomologicalComplex.extend_d_eq _ _ h₁ hq, HomologicalComplex.extend_d_eq _ _ hp h₂]
+  simp only [Preadditive.add_comp, Preadditive.comp_add, Linear.units_smul_comp,
+    Linear.comp_units_smul, Category.assoc, Iso.inv_hom_id_assoc]
+
+/-- The component of `δ d m (extendCochain k φ hkd)` from the cochain degree `-1` of `K_0` to the
+cochain degree `q` of `L_j` is `φ 0` followed by the differential `L_k ⟶ L_j`, read through the
+identifications of the terms of the extensions: no differential of `K` leaves `K_0`. -/
+lemma δ_extendCochain_v_zero (k : ℕ) {d m : ℤ} (φ : ∀ n, K.X n ⟶ L.X (n + k))
+    (hkd : (k : ℤ) + d = 2) (hdm : d + 1 = m) (j : ℕ) {p q : ℤ}
+    (hp : (embeddingUpIntLE (-1)).f 0 = p) (hq : (embeddingUpIntLE 1).f j = q)
+    (hpq : p + m = q) :
+    (δ d m (extendCochain k φ hkd)).v p q hpq =
+      (K.extendXIso _ hp).hom ≫ φ 0 ≫ L.d (0 + k) j ≫ (L.extendXIso _ hq).inv := by
+  have h₁ : (embeddingUpIntLE 1).f (0 + k) = p + d := by
+    simp only [embeddingUpIntLE_f] at hp ⊢; omega
+  rw [δ_v d m hdm _ p q hpq (p + d) (p + 1) (by omega) rfl, extendCochain_v k φ hkd 0 hp h₁,
+    extendCochain_v_of_nonneg k φ hkd _ (by simp only [embeddingUpIntLE_f] at hp; omega),
+    HomologicalComplex.extend_d_eq _ _ h₁ hq, comp_zero, smul_zero, add_zero]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+
+/-- The components of `δ d m (extendCochain k φ hkd)` from the cochain degrees `p ≥ 0` vanish. -/
+lemma δ_extendCochain_v_of_nonneg (k : ℕ) {d m : ℤ} (φ : ∀ n, K.X n ⟶ L.X (n + k))
+    (hkd : (k : ℤ) + d = 2) {p q : ℤ} (hpq : p + m = q) (hp : 0 ≤ p) :
+    (δ d m (extendCochain k φ hkd)).v p q hpq = 0 :=
+  (HomologicalComplex.isZero_extend_X _ _ p fun n hn => by
+    simp only [embeddingUpIntLE_f] at hn; omega).eq_of_src _ _
+
 /-- The cochain of degree `1` of a morphism `f : K ⟶ truncate.obj L`, from `K` read in the cochain
 degrees `-1 - •` to `L` read in the cochain degrees `1 - •`: the cochain `extendCochain` of the
 components of `f`, the one in degree `n` multiplied by `(-1)^(n+1)`. So from cochain degree
@@ -105,40 +156,28 @@ differential `L_1 → L_0`. -/
 lemma δ_extendTruncateCochain (f : K ⟶ truncate.obj L) (hf : f.f 0 ≫ L.d 1 0 = 0) :
     δ 1 2 (extendTruncateCochain f) = 0 := by
   ext p q hpq
-  rw [δ_v 1 2 rfl _ p q hpq (p + 1) (p + 1) (by omega) (by omega), Cochain.zero_v]
+  rw [Cochain.zero_v, extendTruncateCochain]
   obtain hp | hp | hp : p ≤ -2 ∨ p = -1 ∨ 0 ≤ p := by omega
   · -- Here `p = -(n+2)`, and the two terms cancel since `f` commutes with the differentials.
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, p = -1 - (n + 1 : ℕ) := ⟨(-2 - p).toNat, by omega⟩
-    have h₀ : (embeddingUpIntLE (-1)).f (n + 1) = -1 - (n + 1 : ℕ) := rfl
-    have h₁ : (embeddingUpIntLE (-1)).f n = -1 - (n + 1 : ℕ) + 1 := by
-      simp only [embeddingUpIntLE_f]; omega
-    have h₃ : (embeddingUpIntLE 1).f (n + 1 + 1) = -1 - (n + 1 : ℕ) + 1 := by
-      simp only [embeddingUpIntLE_f]; omega
-    have h₄ : (embeddingUpIntLE 1).f (n + 1) = q := by simp only [embeddingUpIntLE_f]; omega
-    rw [extendTruncateCochain_v f (n + 1) h₀ h₃, extendTruncateCochain_v f n h₁ h₄,
-      HomologicalComplex.extend_d_eq _ _ h₃ h₄, HomologicalComplex.extend_d_eq _ _ h₀ h₁]
+    have hq : (embeddingUpIntLE 1).f (n + 1) = q := by simp only [embeddingUpIntLE_f]; omega
+    rw [δ_extendCochain_v_succ (d := 1) (m := 2) (p := -1 - (n + 1 : ℕ)) _ _ _ rfl n rfl hq]
     have hc := f.comm (n + 1) n
     rw [truncate_obj_d] at hc
     have hs : (((n + 1 : ℕ) : ℤ) + 1).negOnePow = -((n : ℤ) + 1).negOnePow := by
       rw [show ((n + 1 : ℕ) : ℤ) + 1 = ((n : ℤ) + 1) + 1 by push_cast; ring, Int.negOnePow_succ]
     rw [hs, show (2 : ℤ).negOnePow = 1 from Int.negOnePow_two_mul 1, one_smul]
     simp only [Units.smul_def, Units.val_neg, neg_smul, Preadditive.neg_comp,
-      Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc, Iso.inv_hom_id_assoc,
-      reassoc_of% hc,
-      neg_add_cancel]
-  · -- Here `p = -1`: the first term is `f_0` followed by `L_1 → L_0`, and the second vanishes.
+      Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+    rw [hc, neg_add_cancel, zero_comp, comp_zero]
+  · -- Here `p = -1`: `f_0` followed by `L_1 → L_0`.
     subst hp
-    have h₀ : (embeddingUpIntLE (-1)).f 0 = -1 := rfl
-    have h₁ : (embeddingUpIntLE 1).f 1 = -1 + 1 := rfl
-    have h₂ : (embeddingUpIntLE 1).f 0 = q := by simp only [embeddingUpIntLE_f]; omega
-    rw [extendTruncateCochain_v f 0 h₀ h₁, extendTruncateCochain_v_of_nonneg f _ (by norm_num),
-      HomologicalComplex.extend_d_eq _ _ h₁ h₂, comp_zero, smul_zero, add_zero]
-    simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, Iso.inv_hom_id_assoc,
-      reassoc_of% hf, zero_comp, comp_zero, smul_zero]
-  · -- Here `p ≥ 0`, where both terms vanish.
-    rw [extendTruncateCochain_v_of_nonneg f _ hp,
-      extendTruncateCochain_v_of_nonneg f _ (by omega), zero_comp, comp_zero, smul_zero,
-      add_zero]
+    rw [δ_extendCochain_v_zero (d := 1) (m := 2) (p := -1) _ _ _ rfl 0 rfl
+      (by simp only [embeddingUpIntLE_f]; omega)]
+    simp only [Units.smul_def, Preadditive.zsmul_comp, reassoc_of% hf,
+      zero_comp, comp_zero, smul_zero]
+  · -- Here `p ≥ 0`, where the source is zero.
+    exact δ_extendCochain_v_of_nonneg _ _ _ _ hp
 
 /-- `extendTruncateCochain` is natural in `L`: followed by the extension of a morphism
 `g : L ⟶ L'`, the cochain of `f` is the cochain of `f ≫ truncate.map g`. -/
