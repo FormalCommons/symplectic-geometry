@@ -48,6 +48,8 @@ McDuff–Salamon's Appendix D [McDuffSalamon2012].
 
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_neckDiscs_withMarking`: radii that fit the
   necks of the marked tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.specialPoint_smoothing_withMarking`: the special
+  points of the two smoothings match under their equivalences of components and of nodes.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingWithMarkingIso_mk`: the isomorphism is the
   identity on each class.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingWithMarkingIso_smoothingNormalizationMap`:
@@ -229,6 +231,34 @@ variable (τ : C.Flag → ℂ) (h : ∃ r, C.NeckDiscs C.centeredCoord C.special
       p = q)
   (hm : ∀ l, m.point l ∈ C.offSqrtCores C.centeredCoord τ)
 
+/-- The special point `p` of the smoothing of the marked tree `C.withMarking m` lies, on the
+component that the smoothings' equivalences of components match with its own, at the position of
+the special point of the smoothed tree `C.smoothing τ h hy` with the marking
+`TreeCurve.smoothingMarking` whose index the smoothings' equivalences of nodes match with `p`. -/
+theorem specialPoint_smoothing_withMarking
+    (p : ((C.withMarking m).smoothing τ h' hy').Flag × Bool ⊕ L') :
+    (⟨(((C.withMarking m).smoothingComponentEquiv τ h' hy').trans
+          (C.smoothingComponentEquiv τ h hy).symm)
+        (((C.withMarking m).smoothing τ h' hy').marking.specialPoint p).1,
+      (((C.withMarking m).smoothing τ h' hy').marking.specialPoint p).2⟩ :
+        Σ _ : ((C.smoothing τ h hy).withMarking (smoothingMarking τ h hy hm)).V, OnePoint ℂ) =
+      ((C.smoothing τ h hy).withMarking (smoothingMarking τ h hy hm)).marking.specialPoint
+        (Sum.map ((((C.withMarking m).smoothingNodeEquiv τ h' hy').trans
+          (C.smoothingNodeEquiv τ h hy).symm).prodCongr (Equiv.refl Bool)) id p) := by
+  obtain ⟨f, b⟩ | l := p
+  · rw [specialPoint_smoothing, Sum.map_inl, Marking.specialPoint_inl,
+      ← Marking.specialPoint_inl (C.smoothing τ h hy).marking, specialPoint_smoothing]
+    simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inl,
+      Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd, Equiv.refl_apply,
+      Marking.specialPoint_inl, centeredCoord_withMarking]
+    rw [smoothingPoint_withMarking_inl]
+  · rw [specialPoint_smoothing, Sum.map_inr, Marking.specialPoint_inr, smoothingMarking_point,
+      smoothingNormalizationMap_def, smoothingSpecialPointIndex_inr,
+      ← (C.withMarking m).smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ
+        (C.withMarking m).det_centeredCoord_ne_zero ((C.withMarking m).specialVector_ne_zero _),
+      ofHomogeneous_specialVector, smoothingMoebius_withMarking]
+    simp
+
 /-- **Smoothing the marked tree is marking the smoothed tree.** For a marking `m` of `C.data` off
 the square-root cores of `τ`, the smoothing of the marked tree `C.withMarking m` at `τ`, in its
 centred coordinates and with its vectors, is isomorphic to the smoothed tree `C.smoothing τ h hy`
@@ -241,20 +271,7 @@ def smoothingWithMarkingIso :
     (((C.withMarking m).smoothingComponentEquiv τ h' hy').trans
       (C.smoothingComponentEquiv τ h hy).symm)
     (((C.withMarking m).smoothingNodeEquiv τ h' hy').trans (C.smoothingNodeEquiv τ h hy).symm)
-    fun p ↦ by
-      obtain ⟨f, b⟩ | l := p
-      · rw [specialPoint_smoothing, Sum.map_inl, Marking.specialPoint_inl,
-          ← Marking.specialPoint_inl (C.smoothing τ h hy).marking, specialPoint_smoothing]
-        simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inl,
-          Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd, Equiv.refl_apply,
-          Marking.specialPoint_inl, centeredCoord_withMarking]
-        rw [smoothingPoint_withMarking_inl]
-      · rw [specialPoint_smoothing, Sum.map_inr, Marking.specialPoint_inr, smoothingMarking_point,
-          smoothingNormalizationMap_def, smoothingSpecialPointIndex_inr,
-          ← (C.withMarking m).smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ
-            (C.withMarking m).det_centeredCoord_ne_zero ((C.withMarking m).specialVector_ne_zero _),
-          ofHomogeneous_specialVector, smoothingMoebius_withMarking]
-        simp
+    (specialPoint_smoothing_withMarking τ h hy h' hy' hm)
 
 /-- `TreeCurve.smoothingWithMarkingIso` is the isomorphism of `TreeCurve.Iso.ofComponentEquiv`
 whose equivalences of components and of nodes pass through those of the smoothing of `C`. -/
@@ -264,22 +281,7 @@ theorem smoothingWithMarkingIso_def :
         (((C.withMarking m).smoothingComponentEquiv τ h' hy').trans
           (C.smoothingComponentEquiv τ h hy).symm)
         (((C.withMarking m).smoothingNodeEquiv τ h' hy').trans (C.smoothingNodeEquiv τ h hy).symm)
-        fun p ↦ by
-          obtain ⟨f, b⟩ | l := p
-          · rw [specialPoint_smoothing, Sum.map_inl, Marking.specialPoint_inl,
-              ← Marking.specialPoint_inl (C.smoothing τ h hy).marking, specialPoint_smoothing]
-            simp only [Equiv.trans_apply, Equiv.apply_symm_apply, smoothingSpecialPointIndex_inl,
-              Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd, Equiv.refl_apply,
-              Marking.specialPoint_inl, centeredCoord_withMarking]
-            rw [smoothingPoint_withMarking_inl]
-          · rw [specialPoint_smoothing, Sum.map_inr, Marking.specialPoint_inr,
-              smoothingMarking_point, smoothingNormalizationMap_def,
-              smoothingSpecialPointIndex_inr,
-              ← (C.withMarking m).smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ
-                (C.withMarking m).det_centeredCoord_ne_zero
-                ((C.withMarking m).specialVector_ne_zero _),
-              ofHomogeneous_specialVector, smoothingMoebius_withMarking]
-            simp :=
+        (specialPoint_smoothing_withMarking τ h hy h' hy' hm) :=
   (rfl)
 
 /-- `TreeCurve.smoothingWithMarkingIso` sends the point `z` of the class of a component `v` to
