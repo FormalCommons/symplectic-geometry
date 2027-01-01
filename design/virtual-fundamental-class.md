@@ -398,13 +398,13 @@ normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
   the same for the interior: the sheaves are locally isomorphic to the
   constant sheaf `k`;
 - `orientationSheaf_shortExact`, in
-  `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`:
+  `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf/Basic.lean`:
   the sequence
   $0\to\mathfrak o_{M\,\mathrm{rel}\,\partial}\to\mathfrak o_M\to
   i_*\mathfrak o_{\partial M}\to 0$ of Pardon's (A.6.3), the last map
   `orientationSheafBoundaryMap` (below), short exact;
 - `orientationSheafStalkIso`, in
-  `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`
+  `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf/Basic.lean`
   with `orientationSheafBoundaryIso`: at a boundary point the stalk of
   $\mathfrak o_M$ maps isomorphically to that of $\mathfrak o_{\partial M}$,
   naturally under homeomorphisms of `M`.
@@ -557,7 +557,7 @@ lines; the issues may move a declaration to the file of its topic.
    not change. The first two, over the open $M^\circ$ =
    `⟨I.interior M, _⟩` of `M`, take `N ⊆ I.boundary M` in place of the
    equality of interiors. Waits for #18613 and #18615.
-5. `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`:
+5. `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf/Basic.lean`:
    `orientationSheafRelativeConeIso : orientationSheaf k M I ≅ 𝒢`, the
    inverse of the comparison map of step 4 at $N=\partial M$ under step 2,
    which is an isomorphism since $W$ is all of `M`. Its stalk maps are
