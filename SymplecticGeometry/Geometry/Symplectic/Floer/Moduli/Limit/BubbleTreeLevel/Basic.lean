@@ -79,7 +79,8 @@ level found here leaves that identity unchanged.
   spheres.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`: a placement
   gives the data of a level of `T`, with a limit point at which no child of the level is found,
-  or of a neck of `T`, with centres that the points eventually avoid.
+  or of a neck of `T`, with centres that the points eventually avoid and readings at the level
+  above the neck that tend to `∞`.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.eventually_ne_levelRescale`: points
   placed along the whole sequence are eventually not the rescalings of a point `w` off the bubbling
   points of a level `i'`, unless they are placed at `i'` with limit `w`.
@@ -302,7 +303,8 @@ of the following:
   `f S.root`, and eventually the points differ from the composed centres of the root;
 * for a level `j` of `S` with parent `i`, the level `f j` of `T` is a child of `f i` found at
   `S.w j`; the readings of the points at `i` and the centres `S.s' j` of `j` both tend to
-  `S.w j`, eventually they differ, and `v` is the value at `∞` of the sphere of `f j`.
+  `S.w j`, eventually they differ, the readings of the points at `j` tend to `∞`, and `v` is the
+  value at `∞` of the sphere of `f j`.
 
 These are the data of a tree hung on a level of `T`, or put into a neck of `T`, in
 `Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
@@ -320,7 +322,7 @@ theorem IsLevelOrNeckLimit.exists_level_or_neck (h : S.IsLevelOrNeckLimit T U f 
         Tendsto (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) atTop (𝓝 (S.w j)) ∧
         Tendsto (fun n ↦ S.s' j (φ n)) atTop (𝓝 (S.w j)) ∧
         (∀ᶠ n in atTop, S.levelCoord i (φ n) (Y (φ n)) ≠ S.s' j (φ n)) ∧
-        v = U (f j) ∞ := by
+        Tendsto (fun n ↦ ‖S.levelCoord j (φ n) (Y (φ n))‖) atTop atTop ∧ v = U (f j) ∞ := by
   rw [isLevelOrNeckLimit_iff] at h
   rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hr, hv⟩ | ⟨i, j, hij, hp, hw, hi, hj, -, hv⟩
   · -- A child of `f i` is the image of a child `j` of `i`, found at the bubbling point `S.w j`.
@@ -333,7 +335,7 @@ theorem IsLevelOrNeckLimit.exists_level_or_neck (h : S.IsLevelOrNeckLimit T U f 
     rw [levelCoord_def, hY, sub_self, smul_zero, norm_zero] at hn
     exact lt_irrefl _ hn
   · exact .inr (.inr ⟨i, j, hij, hp, hw, hi, (S.isBubbleLevel j).tendsto_center.comp hφ,
-      S.eventually_levelCoord_ne_s'_of_parent_eq_some hij hj, hv⟩)
+      S.eventually_levelCoord_ne_s'_of_parent_eq_some hij hj, hj, hv⟩)
 
 /-- **Points placed at a level or in a neck are eventually not the rescalings of other points.**
 Let the scales `S.ε i n` of every level of `S` be eventually nonzero, and points `Y n` of the plane
