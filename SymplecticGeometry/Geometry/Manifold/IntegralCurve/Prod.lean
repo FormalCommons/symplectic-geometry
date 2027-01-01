@@ -47,3 +47,5 @@ theorem IsMIntegralCurveAt.mfderiv_apply_one_zero {Y : (x : M) → TangentSpace 
   rw [← hv, ← TauCeti.Manifold.curveVelocityWithin_univ]
   exact TauCeti.Manifold.curveVelocityWithin_eq_of_hasMFDerivWithinAt
     hγ.hasMFDerivAt.hasMFDerivWithinAt uniqueDiffWithinAt_univ
+
+end
