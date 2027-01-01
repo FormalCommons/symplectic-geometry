@@ -95,7 +95,8 @@ def toCircleChainsCarrier {n : ℕ} (f : C(PLCell.simplex.{0} n, orbitRel.Quotie
     (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} n))).X n)
     ((n : ℤ) + 1).negOnePow
     ((((TopPair.ofSubset (∅ : Set (TopCat.of
-      ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty R).inv.f n).hom
+      ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty
+          (ModuleCat.of R R)).inv.f n).hom
         (radialThomCapFundamentalChain P R e τ hτ w f σ))
 
 theorem toCircleChainsCarrier_def {n : ℕ}
@@ -106,7 +107,8 @@ theorem toCircleChainsCarrier_def {n : ℕ}
         (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} n))).X n)
         ((n : ℤ) + 1).negOnePow
         ((((TopPair.ofSubset (∅ : Set (TopCat.of
-          ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty R).inv.f n).hom
+          ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty
+            (ModuleCat.of R R)).inv.f n).hom
             (radialThomCapFundamentalChain P R e τ hτ w f σ)) :=
   (rfl)
 
