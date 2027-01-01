@@ -407,19 +407,6 @@ identity simplices of the models, where it is `hc`. -/
 theorem d_simplexFamilyChainsDesc {n : ℕ} (x : ((singularChains R).obj Z).X (n + 1)) :
     ((singularChains R).obj Z).d (n + 1) n (simplexFamilyChainsDesc c p (n + 1) x) =
       simplexFamilyChainsDesc c p n (((singularChains R).obj Z).d (n + 1) n x) := by
-  -- the boundary relation on the identity simplex of the standard simplex over `B` through `f`
-  have key (f : C(PLCell.simplex.{u} (n + 1), B)) :
-      ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 1) n (c f) =
-        simplexFamilyChainsDesc c f n
-          (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 1) n
-            (simplexChain (identitySimplex (n + 1)) 1)) := by
-    rw [hc, singularChains_d_simplexChain, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_zsmul, simplexFamilyChainsDesc_simplexChain, one_smul, simplexFamilyChain_def,
-      simplicialGenerator_val_δ, simplicialGenerator_val_identitySimplex]
-    exact congrArg (fun g : C(PLCell.simplex.{u} n, PLCell.simplex.{u} (n + 1)) =>
-      (-1 : ℤ) ^ (i : ℕ) • ((singularChains R).map (TopCat.ofHom g)).f n (c (f.comp g)))
-      (ContinuousMap.id_comp _).symm
   rw [simplexFamilyChainsDesc_def, simplexFamilyChainsDesc_def]
   refine ((simplexOverModelPresentation R B).d_extend (simplexFamilyModelChain c (n + 1))
     (Functor.whiskerLeft _ (HomologicalComplex.dNatTrans _ _ (n + 1) n) ≫
@@ -428,9 +415,8 @@ theorem d_simplexFamilyChainsDesc {n : ℕ} (x : ((singularChains R).obj Z).X (n
   · rw [NatTrans.comp_app, Functor.whiskerLeft_app, HomologicalComplex.dNatTrans_app,
       MultiModelPresentation.extendNatTrans_app, ModuleCat.comp_apply, ModuleCat.ofHom_apply,
       simplexFamilyModelChain_def]
-    -- the model of degree `n + 1` at `f` is the standard simplex over `B` through `f`, and its
-    -- generator is the identity simplex, by the definition of the presentation
-    exact key f
+    exact (hc f).trans
+      (simplexOverModelPresentation_extend_d_gen (simplexFamilyModelChain c n) f).symm
   · rw [NatTrans.comp_app, Functor.whiskerLeft_app, HomologicalComplex.dNatTrans_app,
       MultiModelPresentation.extendNatTrans_app, ModuleCat.comp_apply, ModuleCat.ofHom_apply]
     -- the singular chains of `Z`, read through `Over.forget` at `Z` over `B`
@@ -617,6 +603,22 @@ theorem simplexFamilyHomotopy_hom_simplexChain {n : ℕ} (σ : (TopCat.toSSet.ob
   rw [simplexChain_eq_smul, map_smul, e]
   exact congrArg (a • ·) (key _)
 
+/-- The components of the homotopy `SymplecticGeometry.MFSet.simplexFamilyHomotopy` are the maps
+`TauCeti.AcyclicModels.MultiModelPresentation.extend` of
+`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by the chains
+`SymplecticGeometry.MFSet.simplexHomotopyGen` on the models. -/
+theorem simplexFamilyHomotopy_hom_apply_eq_extend {n : ℕ} (x : ((singularChains R).obj Z).X n) :
+    (simplexFamilyHomotopy c p hc hc₀).hom n (n + 1) x =
+      (simplexOverModelPresentation R B).extend (G := Over.forget (TopCat.of B) ⋙ singularChains R)
+        (fun f => simplexHomotopyGen c hc hc₀ f) (Over.mk (TopCat.ofHom p)) x := by
+  refine LinearMap.congr_fun (singularChains_linearMap_ext (L := ModuleCat.Hom.hom _)
+    fun σ => ?_) x
+  refine (simplexFamilyHomotopy_hom_simplexChain c p hc hc₀ σ 1).trans (Eq.trans ?_
+    (simplexOverModelPresentation_extend_simplexChain
+      (G := Over.forget (TopCat.of B) ⋙ singularChains R)
+      (fun f => simplexHomotopyGen c hc hc₀ f) (Over.mk (TopCat.ofHom p)) σ 1).symm)
+  simp only [Functor.comp_map, Over.forget_map, simplexOverHom_left, Over.mk_hom, TopCat.hom_ofHom]
+
 /-- **The boundary of the chains `h f` in dimension `0`** vanishes. -/
 theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 0))).d 1 0
@@ -639,20 +641,10 @@ theorem d_simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B
   have h := (simplexFamilyHomotopy c f hc hc₀).comm_succ_apply n
     (simplexChain (identitySimplex (n + 1)) 1)
   rw [HomologicalComplex.id_f, ModuleCat.id_apply, simplexFamilyChainMap_f_identitySimplex,
-    singularChains_d_simplexChain, map_sum, ← simplexHomotopyGen_def] at h
-  have hS : ∑ i : Fin (n + 2), (simplexFamilyHomotopy c f hc hc₀).hom n (n + 1)
-      ((-1 : ℤ) ^ (i : ℕ) • simplexChain ((TopCat.toSSet.obj (TopCat.of
-        (PLCell.simplex.{u} (n + 1)))).δ i (identitySimplex (n + 1))) 1) =
-      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
-        ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)
-          (simplexHomotopyGen c hc hc₀ (f.comp (PLCell.simplexFacetIncl i))) := by
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_zsmul, simplexFamilyHomotopy_hom_simplexChain, one_smul, simplicialGenerator_val_δ,
-      simplicialGenerator_val_identitySimplex]
-    exact congrArg (fun g : C(PLCell.simplex.{u} n, PLCell.simplex.{u} (n + 1)) =>
-      (-1 : ℤ) ^ (i : ℕ) • ((singularChains R).map (TopCat.ofHom g)).f (n + 1)
-        (simplexHomotopyGen c hc hc₀ (f.comp g))) (ContinuousMap.id_comp _)
-  rw [hS] at h
+    ← simplexHomotopyGen_def, simplexFamilyHomotopy_hom_apply_eq_extend] at h
+  -- the standard simplex over `B` through `f` is the model of degree `n + 1` at `f`, and the
+  -- chain of its identity simplex is the generator there, by the definition of the presentation
+  erw [simplexOverModelPresentation_extend_d_gen] at h
   rw [h, add_sub_cancel_right, add_sub_cancel_left]
 
 end
