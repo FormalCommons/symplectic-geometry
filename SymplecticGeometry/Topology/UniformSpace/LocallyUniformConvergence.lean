@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import Mathlib.Topology.UniformSpace.Separation
 import Mathlib.Topology.UniformSpace.UniformApproximation
+import TauCeti.Order.Filter.Cofinite.Basic
 import TauCeti.Topology.ContinuousOn.JointLimit
 
 /-!
@@ -31,6 +32,11 @@ uniform convergence of the `F i` on `g '' s`. The proof is adapted from that of 
 the neighbourhoods of `g x` within `g '' s` given by Mathlib's
 `Topology.IsInducing.map_nhdsWithin_eq`.
 
+A sequence of maps on a first-countable space converges locally uniformly on `s` to a constant
+`c` if its values at points that move within `s` to any point of `s` tend to `c`. The points
+that fill a subsequence are built as in Tau Ceti's `mem_of_mem_outerLimit_inter_preimage`, with
+Tau Ceti's `Filter.Tendsto.extend_cofinite_of_tendsto`.
+
 ## Main results
 
 * `IsCompact.tendstoUniformlyOn_of_forall_tendsto`: joint limits at each point of a compact set
@@ -41,6 +47,8 @@ the neighbourhoods of `g x` within `g '' s` given by Mathlib's
   the maps, rather than the limit, are continuous on the neighbourhood.
 * `TendstoLocallyUniformlyOn.image_of_isInducing`: locally uniform convergence read through an
   inducing map, such as the inverse of a chart, is locally uniform convergence on its image.
+* `tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp`: limits along moving points, to a
+  constant, give locally uniform convergence.
 -/
 
 public section
@@ -98,5 +106,35 @@ theorem TendstoLocallyUniformlyOn.image_of_isInducing {ι α β γ : Type*} [Top
     exact image_mem_map ht
   · rintro _ ⟨y, hy, rfl⟩
     exact hi y hy
+
+/-- **Limits along moving points, to a constant.** A sequence `F n` of maps on a first-countable
+space to a uniform space converges to the constant `c` locally uniformly on `s` if for every
+`x ∈ s` and all points `w n → x` within `s`, the values `F n (w n)` tend to `c`.
+
+Otherwise there are indices `nₖ → ∞` and points `yₖ → x` within `s` with `F nₖ yₖ` away from
+`c`; along a subsequence the `nₖ` increase strictly, and the points `w` equal to `yₖ` at `nₖ` and
+to `x` elsewhere tend to `x` within `s`, with values that do not tend to `c`. These points are
+built with Tau Ceti's `Filter.Tendsto.extend_cofinite_of_tendsto`, as in Tau Ceti's
+`mem_of_mem_outerLimit_inter_preimage`. -/
+theorem tendstoLocallyUniformlyOn_const_of_forall_tendsto_comp {X Y : Type*}
+    [TopologicalSpace X] [FirstCountableTopology X] [UniformSpace Y] {F : ℕ → X → Y} {c : Y}
+    {s : Set X}
+    (h : ∀ x ∈ s, ∀ w : ℕ → X, Tendsto w atTop (𝓝[s] x) →
+      Tendsto (fun n ↦ F n (w n)) atTop (𝓝 c)) :
+    TendstoLocallyUniformlyOn F (fun _ ↦ c) atTop s := by
+  refine tendstoLocallyUniformlyOn_iff_forall_tendsto.2 fun x hx ↦ ?_
+  refine Uniform.tendsto_nhds_right.1 ?_
+  refine tendsto_iff_seq_tendsto.2 fun p hp ↦ tendsto_of_subseq_tendsto fun ns hns ↦ ?_
+  have hp₁ := (tendsto_fst.comp hp).comp hns
+  have hp₂ := (tendsto_snd.comp hp).comp hns
+  obtain ⟨ms, hms, hg⟩ := strictMono_subseq_of_tendsto_atTop hp₁
+  have hy : Tendsto (fun k ↦ (p (ns (ms k))).2) atTop (𝓝[s] x) := hp₂.comp hms.tendsto_atTop
+  -- The points equal to `(p (ns (ms k))).2` at the strictly increasing indices
+  -- `(p (ns (ms k))).1`, and to `x` elsewhere, tend to `x` within `s`.
+  have hw := (Nat.cofinite_eq_atTop ▸ hy).extend_cofinite_of_tendsto
+    ((fun k ↦ (p k).1) ∘ ns ∘ ms) (tendsto_const_nhdsWithin hx)
+  rw [Nat.cofinite_eq_atTop] at hw
+  refine ⟨ms, ((h x hx _ hw).comp hg.tendsto_atTop).congr fun k ↦ ?_⟩
+  exact congrArg (F _) (hg.injective.extend_apply _ _ k)
 
 end
