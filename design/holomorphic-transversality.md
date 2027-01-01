@@ -253,8 +253,9 @@ The quantity of the milestone. For `φ` as in *Conventions* and `x : M`:
   complex codimension one (`finrank_levelTangency_add_one`), and
   `levelTangency_eq_top_of_mfderiv_eq_zero` at a critical point;
 - `levelCovectorNorm φ x ℓ : ℝ`, for `ℓ : E →L[ℝ] ℂ`: the supremum of
-  `‖ℓ v‖` over `v ∈ levelTangency E φ x` with $\omega_\phi(v,Jv)\le1$, as an
-  `sSup`; `levelCovectorNorm_def`, `norm_apply_le_levelCovectorNorm`,
+  `‖ℓ v‖` over `v ∈ levelTangency E φ x` with $g_\phi(v,v)\le1$, as an
+  `sSup`, where $g_\phi$ at `x` is the real bilinear form `leviMetric φ x`
+  on `E`; `levelCovectorNorm_def`, `norm_apply_le_levelCovectorNorm`,
   `lt_levelCovectorNorm_iff` (it exceeds `a` iff some such `v` has
   `a < ‖ℓ v‖`; the set contains `0`, and is bounded since $g_\phi$ is
   positive at `x`), `levelCovectorNorm_nonneg`, `levelCovectorNorm_add_le`,
