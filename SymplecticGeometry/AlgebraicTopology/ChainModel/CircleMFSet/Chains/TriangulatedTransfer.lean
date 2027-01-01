@@ -64,8 +64,9 @@ map are natural in the space.
 
 Followed instead by the map of chains of the orbit projection $X \times F \to (X \times F)/S^1$,
 the composite sends an equivariant map `σ` over an index to the chain of the total cell read
-through the map $k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$ of the base cell, precomposed with
-the projection of the total cell to its base
+through the map $k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$ of the base cell
+(`SymplecticGeometry.CircleMFSet.pairSectionOrbitFamilyHom`), precomposed with the projection of
+the total cell to its base
 (`SymplecticGeometry.CircleMFSet.transferTriangulation_f_map_orbitRelQuotientMk_apply`), since
 the orbit of the first component of $\sigma(p, a) = a \cdot \sigma(p, 0)$ does not depend on `a`
 (`SymplecticGeometry.CircleMFSet.equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk`).
@@ -82,6 +83,8 @@ cocycle sends a generator of degree `n` to $(-1)^{n+1}$ times that pushforward
   complexes into the truncation of the singular chains of $X \times F$.
 * `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle`: the cocycle of degree `1` from
   the equivariant chains to the relative chains of the Borel total pair.
+* `SymplecticGeometry.CircleMFSet.pairSectionOrbitFamilyHom`: the morphism of families sending an
+  equivariant map `σ` to the map $k_\sigma$ from the base cell to $(X \times F)/S^1$.
 
 ## Main results
 
@@ -200,14 +203,64 @@ theorem equivariantFamilyFst_comp_circleShearBase_orbitRelQuotientMk (Z : Type)
     rw [TopCat.orbitRelQuotientMk_apply, equivariantFamilyFst_app_apply]
     exact (h.symm.trans (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ _)).symm
 
+/-- **The orbit-space maps of the pairing with a section.** The morphism of families over
+`Y.base` that sends an equivariant map `σ` to `X` over an index to the map
+$k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$ from the base cell to $(X \times F)/S^1$: the
+pairing with `e` (`pairSection`), the orbit maps (`orbitFamilyHom`) and the map of orbit spaces
+induced by the first projection $(X \times F) \times$ `Y.space` $\to X \times F$. -/
+def pairSectionOrbitFamilyHom :
+    Y.equivariantFamily X ⟶
+      Y.base.cellMapFamily (orbitRel.Quotient Circle (X × ULift.{0} circleUniversalSpace)) :=
+  pairSection X e ≫ Y.orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
+    Y.base.cellMapFamilyMap
+      ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
+        Y.space).orbitRelQuotientContinuousMap continuous_fst)
+
+lemma pairSectionOrbitFamilyHom_def :
+    pairSectionOrbitFamilyHom X e =
+      pairSection X e ≫ Y.orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
+        Y.base.cellMapFamilyMap
+          ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
+            Y.space).orbitRelQuotientContinuousMap continuous_fst) :=
+  (rfl)
+
+/-- `pairSectionOrbitFamilyHom` sends an equivariant map `σ` over an index `i` to the orbit map
+of the pair of `σ` with the element of `e` over `i`, followed by the map of orbit spaces induced
+by the first projection. -/
+theorem pairSectionOrbitFamilyHom_app (i : Y.base.ι) (σ : (Y.equivariantFamily X).obj i) :
+    (pairSectionOrbitFamilyHom X e).app i σ =
+      ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
+        Y.space).orbitRelQuotientContinuousMap continuous_fst).comp
+        (EquivariantCellMap.orbitMap (EquivariantCellMap.pair σ (e.val i))) := by
+  rw [pairSectionOrbitFamilyHom_def, MFSet.Family.comp_app, MFSet.Family.comp_app,
+    pairSection_app, orbitFamilyHom_app, MFSet.cellMapFamilyMap_app]
+
+/-- `pairSectionOrbitFamilyHom` sends an equivariant map `σ` over an index `i` to the map
+$k_\sigma : p \mapsto [\sigma(p, 0), e_i(p, 0)]$. -/
+theorem pairSectionOrbitFamilyHom_app_apply (i : Y.base.ι) (σ : (Y.equivariantFamily X).obj i)
+    (p : Y.base.cell i) :
+    (pairSectionOrbitFamilyHom X e).app i σ p =
+      Quotient.mk _
+        ((EquivariantCellMap.map (X := X) σ
+            ((p, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1,
+          (EquivariantCellMap.map (e.val i)
+            ((p, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).1) := by
+  rw [pairSectionOrbitFamilyHom_app, ContinuousMap.comp_apply,
+    ← orbitFamilyHom_app (X := X × ULift.{0} circleUniversalSpace), orbitFamilyHom_app_apply]
+  -- `orbitRelQuotientContinuousMap_mk` cannot be rewritten here, as `continuous_fst` is stated for
+  -- `Prod.fst` and not for the coercion of `MulActionHom.fst`.
+  exact (MulActionHom.orbitRelQuotientContinuousMap_mk
+    (MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace) Y.space) continuous_fst _).trans
+      (congrArg (fun x => Quotient.mk _ (MulActionHom.fst Circle _ Y.space x))
+        (EquivariantCellMap.pair_map_apply σ (e.val i) _))
+
 /-- **`transferTriangulation` followed by the orbit projection.** Followed by the map of singular
 chains of the orbit projection $X \times F \to (X \times F)/S^1$, the component of
 `transferTriangulation X R e τ hτ w` in degree `n` is the map of chains of the morphism of
 families that sends an equivariant map `σ` over an index to the map
-$k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$ from the base cell to $(X \times F)/S^1$ (the
-pairing with `e`, the orbit maps and the map of orbit spaces induced by the first projection),
-followed by the precomposition with the first projection of the total cell
-(`MFSet.cellMapFamilyHomCircleShearBase`), the map of degree one
+$k_\sigma : p \mapsto [\sigma(p, 0), e(p, 0)]$ from the base cell to $(X \times F)/S^1$
+(`pairSectionOrbitFamilyHom`), followed by the precomposition with the first projection of the
+total cell (`MFSet.cellMapFamilyHomCircleShearBase`), the map of degree one
 `MFSet.Family.chainsCircleShear` of `w`, the triangulation map of `τ` and the isomorphism with
 singular chains, for the space $(X \times F)/S^1$. This holds because
 $\pi(u \cdot x, u \cdot e) = [x, e]$
@@ -224,11 +277,7 @@ theorem transferTriangulation_f_map_orbitRelQuotientMk_apply (n : ℕ) (x : (Y.c
       ((Y.toMFSet.cellMapFamily
           (orbitRel.Quotient Circle (X × ULift.{0} circleUniversalSpace))).chainsCircleShear R w n
         (((MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase _)).f n).hom
-          (((MFSet.Family.chainsMap R (pairSection X e ≫
-              Y.orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
-                Y.base.cellMapFamilyMap
-                  ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
-                    Y.space).orbitRelQuotientContinuousMap continuous_fst))).f n).hom x))) := by
+          (((MFSet.Family.chainsMap R (pairSectionOrbitFamilyHom X e)).f n).hom x))) := by
   -- The triangulation map and `simplicialChainsIso` are natural in the space.
   have h3 : MFSet.chainsMap R
         (TopCat.orbitRelQuotientMk Circle (X × ULift.{0} circleUniversalSpace)).hom ≫
@@ -254,7 +303,7 @@ theorem transferTriangulation_f_map_orbitRelQuotientMk_apply (n : ℕ) (x : (Y.c
   simp only [MFSet.Family.chainsMap_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
     LinearMap.comp_apply] at hfam
   simp only [MFSet.Family.chainsMap_comp, HomologicalComplex.comp_f, ModuleCat.hom_comp,
-    LinearMap.comp_apply, hfam]
+    LinearMap.comp_apply, pairSectionOrbitFamilyHom_def, hfam]
 
 end Space
 
@@ -365,8 +414,7 @@ Followed by the map of singular chains of the orbit projection of $X \times F$, 
 image of `r` times `g`, with the standard orientation, under `transferTriangulation` is `r` times
 the pushforward of the projected fundamental chain `projectedFundamentalChain τ hτ R w f` along
 the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^n$ to $(X \times F)/S^1$, which is
-the image of `σ` under the pairing with `e`, the orbit maps and the map of orbit spaces induced by
-the first projection. -/
+the image of `σ` under `pairSectionOrbitFamilyHom`. -/
 theorem transferTriangulation_f_map_orbitRelQuotientMk_chainsLof (X : Type) [TopologicalSpace X]
     [MulAction Circle X]
     (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
@@ -382,11 +430,7 @@ theorem transferTriangulation_f_map_orbitRelQuotientMk_chainsLof (X : Type) [Top
             ((simplicial hE).equivariantFamily X).Generator n)
           (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
       r • (((singularChains R).map (TopCat.ofHom
-          ((pairSection X e ≫ (simplicial hE).orbitFamilyHom (X × ULift.{0} circleUniversalSpace) ≫
-            (simplicial hE).base.cellMapFamilyMap
-              ((MulActionHom.fst Circle (X × ULift.{0} circleUniversalSpace)
-                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _ σ))).f
-            (n + 1)).hom
+          ((pairSectionOrbitFamilyHom X e).app _ σ))).f (n + 1)).hom
         (projectedFundamentalChain τ hτ R w f) := by
   rw [transferTriangulation_f_map_orbitRelQuotientMk_apply,
     MFSet.Family.chainsMap_f_chainsLof_apply,
@@ -430,14 +474,7 @@ theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
         ((circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q).hom
           ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom
             ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-              ((pairSection _ e ≫
-                (simplicial hE).orbitFamilyHom
-                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-                (simplicial hE).base.cellMapFamilyMap
-                  ((MulActionHom.fst Circle
-                    ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                    (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-                σ))).f (n + 1)).hom
+              ((pairSectionOrbitFamilyHom _ e).app _ σ))).f (n + 1)).hom
               (projectedFundamentalChain τ hτ R w f))) := by
   rw [Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
     transferTriangulationCocycle_v P R e τ hτ w n hp hq hpq, Units.smul_def,

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Algebra.Homology.Embedding.TruncateCocycle
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.FibreFillingChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Section
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.TriangulatedTransfer
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 
@@ -90,9 +91,8 @@ with ambient space `X`: the map from the equivariant chains of degree `n` of `si
 `X` to the singular chains of degree `n + 2` of $B(X) = (X \times F)/S^1$ that sends the standard
 generator of the summand of a generator `g = (f, σ)` to the pushforward of
 `fibreFillingChain τ hτ R w f` along the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ (the
-image of `σ` under the pairing with `e`, the orbit maps and the map of orbit spaces induced by the
-first projection), transported from the degree of the index of `g` to `n + 2`
-(`fibreFillingPushforward_chainsLof_tmul`). -/
+image of `σ` under `pairSectionOrbitFamilyHom`), transported from the degree of the index of
+`g` to `n + 2` (`fibreFillingPushforward_chainsLof_tmul`). -/
 def fibreFillingPushforward (n : ℕ) :
     ((simplicial hE).chains (CirclePair.forget.obj P).fst R).X n ⟶
       ((singularChains R).obj (circleBorel.base.obj P).fst).X (n + 2) :=
@@ -103,14 +103,7 @@ def fibreFillingPushforward (n : ℕ) :
     fun g => (((singularChains R).obj (circleBorel.base.obj P).fst).XIsoOfEq
           (congrArg (· + 2) (PLCell.simplex_dim_top.symm.trans g.dim_top))).hom
       ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-        ((pairSection _ e ≫
-          (simplicial hE).orbitFamilyHom
-            ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-          (simplicial hE).base.cellMapFamilyMap
-            ((MulActionHom.fst Circle
-              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-              (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-          g.val))).f (g.idx.1.down + 2)).hom
+        ((pairSectionOrbitFamilyHom _ e).app _ g.val))).f (g.idx.1.down + 2)).hom
         (fibreFillingChain τ hτ R w g.idx.2))
 
 /-- `fibreFillingPushforward` is the map out of the equivariant chains given on the summand of
@@ -126,14 +119,7 @@ theorem fibreFillingPushforward_def (n : ℕ) :
         fun g => (((singularChains R).obj (circleBorel.base.obj P).fst).XIsoOfEq
               (congrArg (· + 2) (PLCell.simplex_dim_top.symm.trans g.dim_top))).hom
           ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-            ((pairSection _ e ≫
-              (simplicial hE).orbitFamilyHom
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-              (simplicial hE).base.cellMapFamilyMap
-                ((MulActionHom.fst Circle
-                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                  (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-              g.val))).f (g.idx.1.down + 2)).hom
+            ((pairSectionOrbitFamilyHom _ e).app _ g.val))).f (g.idx.1.down + 2)).hom
             (fibreFillingChain τ hτ R w g.idx.2)) :=
   (rfl)
 
@@ -152,14 +138,7 @@ theorem fibreFillingPushforward_chainsLof_tmul {n : ℕ}
         (((singularChains R).obj (circleBorel.base.obj P).fst).XIsoOfEq
             (congrArg (· + 2) (PLCell.simplex_dim_top.symm.trans g.dim_top))).hom
           ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-            ((pairSection _ e ≫
-              (simplicial hE).orbitFamilyHom
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-              (simplicial hE).base.cellMapFamilyMap
-                ((MulActionHom.fst Circle
-                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                  (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-              g.val))).f (g.idx.1.down + 2)).hom
+            ((pairSectionOrbitFamilyHom _ e).app _ g.val))).f (g.idx.1.down + 2)).hom
             (fibreFillingChain τ hτ R w g.idx.2)) := by
   rw [fibreFillingPushforward_def, MFSet.Family.chainsDesc_chainsLof_tmul,
     LinearEquiv.coe_toLinearMap]
@@ -179,14 +158,7 @@ theorem fibreFillingPushforward_chainsLof {n : ℕ}
             ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator n)
           (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       r • (((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-          ((pairSection _ e ≫
-            (simplicial hE).orbitFamilyHom
-              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-            (simplicial hE).base.cellMapFamilyMap
-              ((MulActionHom.fst Circle
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-            σ))).f (n + 2)).hom
+          ((pairSectionOrbitFamilyHom _ e).app _ σ))).f (n + 2)).hom
         (fibreFillingChain τ hτ R w f) := by
   rw [fibreFillingPushforward_chainsLof_tmul,
     PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul,
@@ -254,14 +226,7 @@ theorem fibreFillingCochain_v_chainsLof (n : ℕ) {p q : ℤ} (hp : (embeddingUp
       r • ((circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q).hom
         ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom
           ((((singularChains R).map (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
-            ((pairSection _ e ≫
-              (simplicial hE).orbitFamilyHom
-                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
-              (simplicial hE).base.cellMapFamilyMap
-                ((MulActionHom.fst Circle
-                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
-                  (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
-              σ))).f (n + 2)).hom
+            ((pairSectionOrbitFamilyHom _ e).app _ σ))).f (n + 2)).hom
             (fibreFillingChain τ hτ R w f))) := by
   rw [fibreFillingCochain_v P R e τ hτ w n hp hq hpq, ModuleCat.comp_apply, Iso.inv_hom_id_apply]
   -- The rest of the composite is applied by `ConcreteCategory.hom`, and the value lemma by
