@@ -263,8 +263,9 @@ Approximation on sublevels of a Stein function, after Hörmander
 - `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: the same with `F`
   holomorphic on `M`, by the first item along levels `c < c₁ < c₂ < ⋯`
   tending to `∞` with errors `ε / 2 ^ k`, and the locally uniform limit
-  of holomorphic functions, holomorphic by Mathlib's
-  `TendstoLocallyUniformlyOn.differentiableOn` read in charts.
+  of holomorphic functions, holomorphic by Tau Ceti's
+  `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`
+  (`Analysis/Complex/UniformLimit.lean`) read in charts.
 
 Expected size: 350 lines.
 
@@ -539,6 +540,7 @@ Issue 12 is part 1, issue 13 part 2 and the corollary. Expected size:
   `AnalyticAt.exists_openPartialHomeomorph`;
   `TauCeti.IsManifoldNondegenerateCriticalPoint`, `TauCeti.IsMorseOn`;
   `Differentiable.addHaar_image_criticalPoints_eq_zero`;
+  `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`;
   `TauCeti.regularLevelOnChartedSpace`, `TauCeti.isManifold_regularLevelOn`;
   the Levi forms of `Geometry/Manifold/Complex/LeviForm.lean`.
 - **Mathlib:** `QuadraticForm.equivalent_weightedSumSquares_of_isAlgClosed`,
@@ -559,10 +561,10 @@ issues of this list that it names.
 2. `MorseLemma.lean`. After 1.
 3. `Dbar/AddedWeight.lean`.
 4. `Stein/SublevelRunge.lean`.
-5. `Stein/LocalJet.lean`. After 3.
+5. `Stein/LocalJet.lean`. After 3 and 4.
 6. `Stein/OfSteinFunction.lean`. After 4 and 5.
-7. `Stein/MorseApproximation.lean`. Needs only `TauCeti.IsSteinManifold`,
-   so it can be done at once.
+7. `Stein/MorseApproximation.lean`. After 2, whose `MorseLemma.lean`
+   relates the critical points of a holomorphic function and of its real part.
 8. `SteinLefschetz/Basic.lean`. After 2, and part 77's `Domain/Basic.lean`.
 9. The fibres, in `SteinLefschetz/Basic.lean`. After 8, and part 77's
    `SteinDomain/Basic.lean`.
