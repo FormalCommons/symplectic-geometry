@@ -847,6 +847,11 @@ lemma totalSpaceOfSpaceHomeomorph_smul (g : Circle) (x : totalSpace (ofSpace (To
   rw [totalSpaceOfSpaceHomeomorph_apply, totalSpaceOfSpaceHomeomorph_apply, smul_fst, smul_snd,
     ofSpace_act_fst_apply', Homeomorph.apply_symm_apply, Prod.smul_mk]
 
+/-- The inverse of `totalSpaceOfSpaceHomeomorph` is equivariant. -/
+lemma totalSpaceOfSpaceHomeomorph_symm_smul (g : Circle) (x : X × ULift.{u} circleUniversalSpace) :
+    (totalSpaceOfSpaceHomeomorph X).symm (g • x) = g • (totalSpaceOfSpaceHomeomorph X).symm x := by
+  rw [Homeomorph.symm_apply_eq, totalSpaceOfSpaceHomeomorph_smul, Homeomorph.apply_symm_apply]
+
 /-- The orbit space $B(X)$ of the circle pair $(X, \emptyset)$ is the orbit space of the diagonal
 action of `Circle` on $X \times ES^1$ given by its action on `X`: the homeomorphism that
 `totalSpaceOfSpaceHomeomorph` induces on orbit spaces. -/

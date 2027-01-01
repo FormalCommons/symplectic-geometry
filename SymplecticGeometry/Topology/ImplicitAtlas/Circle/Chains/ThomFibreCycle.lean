@@ -281,10 +281,8 @@ private lemma orbitPairMap_whiskerRight_sphereBundleHomotopy :
     rw [total_smul_eq, sphereBundleHomotopy_fst_apply]
     dsimp only
     rw [coe_sphereBundleHomeomorph_smul v y.down, fiberEquivThomPairMap_fst_apply v,
-      lineBundleMk_apply, lineBundleMk_apply]
-    congr 1
-    refine ((fiberEquiv P v).map_smul_of_tower (t : ℝ) _).symm.trans (congrArg _ ?_)
-    exact ULift.ext (by simp [Complex.real_smul])
+      ← lineBundleMk_real_smul]
+    exact congrArg (fun c ↦ lineBundleMk P (v, c)) (ULift.ext (by simp [Complex.real_smul]))
   ext p
   exact (lineBundlePairToThomPair_fst_apply P _).trans <|
     ((congrArg (fun x ↦ (sphereBundleHomotopy P).fst (_, x)) (orbitPairMap_fst_apply v p.1)).trans
@@ -320,7 +318,7 @@ private lemma pointToZero_comp_fiberEquivThomPairMap :
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app,
     TopCat.comp_app, TopCat.comp_app, pointToZero_fst_apply, lineBundlePairToThomPair_fst_apply P,
     lineBundleZeroSection_app_fst_apply, hx]
-  exact (fiberEquivThomPairMap_fst_apply_zero v).trans
+  exact (fiberEquivThomPairMap_fst_apply v 0).trans <| (lineBundleMk_zero v).trans
     (congrArg _ ((app_fst_apply v).trans (quotientMap_apply P v)).symm)
 
 /-- **The relative cycle over a fibre circle is the image of the model cycle**: the map of pairs
