@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.RestrictSeminorm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ReadBack
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 
 /-!
 # The seminorms of the cylinder cores of the glued domain
@@ -27,13 +26,18 @@ general seminorms on a set applied to the core:
 
 Their API (the value as an `eLpNorm` for `stripMeasure` restricted to the core, the dependence on
 the values on the core only, the bound by the norm) is in the files of these seminorms. This file
-connects them with the read-back of `Gluing/ReadBack.lean` through a frame
-`Φ : x.CylinderFrame i F`, the frame `Φ i` of `x.sobolevL`, which reads tangent vectors in `F`:
+connects them with the read-back of `Gluing/ReadBack.lean` through a family of linear
+isomorphisms `Φ : ℝ × ℝ → F ≃L[ℝ] E`, such as the frame `(Φ i).toEquiv` of `x.sobolevL`, which
+reads tangent vectors in `F`, and a weight `κ : ℝ → ℝ`, such as the weight of `x.sobolevDomain`:
 an element of `W1p F r` measures a section `ξ` of the glued domain with values in `E` on the core
-when its value agrees there with `q ↦ (Φ q)⁻¹ (g.cylinderCoreSection hr ρ₀ i ξ q)`, and an
-element of `Lp F r stripMeasure` measures a one-form `η` when it agrees there with
-`q ↦ (Φ q)⁻¹ (g.cylinderCoreForm hr ρ₀ i η q (1, 0))`, the value of the read-back on `∂_s` (for
-a `(0,1)`-form its value on `∂_t` follows, by `GluingParam.cylinderCoreForm_apply_zero_one`). Two
+when its value agrees there with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (g.cylinderCoreSection hr ρ₀ i ξ q)`,
+and an element of `Lp F r stripMeasure` measures a one-form `η` when it agrees there with
+`q ↦ e^{κ(q.1)} (Φ q)⁻¹ (g.cylinderCoreForm hr ρ₀ i η q (1, 0))`, the value of the read-back on
+`∂_s` (for a `(0,1)`-form its value on `∂_t` follows, by
+`GluingParam.cylinderCoreForm_apply_zero_one`). The weight `κ = 0` gives the unweighted
+read-back, and at the parameter `0` the relation for sections is the one that
+`GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL` (`Gluing/ZeroRepresentative.lean`)
+proves for the cylinder components of `x.sobolevDomain`. Two
 such elements have the same seminorm (`lpRestrictSeminorm_cylinderCore_eq_of_cylinderCoreForm`),
 and so do two elements of `W1p` (`w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`):
 their derivatives then agree almost everywhere on the core too, by Stampacchia's theorem, as
@@ -86,51 +90,53 @@ variable (g : x.GluingParam)
 
 section ReadBack
 
-variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
-  {ρ₀ : ℝ} {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F) {r : ℝ≥0∞} [Fact (1 ≤ r)]
+  {ρ₀ : ℝ} {i : Fin (x.domain.length + 1)} (Φ : ℝ × ℝ → F ≃L[ℝ] E) {κ : ℝ → ℝ}
+  {r : ℝ≥0∞} [Fact (1 ≤ r)]
 
 /-- **The `L^r` seminorm on the core of a cylinder measures the read-back of a one-form**: two
 elements `f`, `f'` of `Lp F r stripMeasure` that both agree almost everywhere on the core with the
-read-back `q ↦ (Φ q)⁻¹ (g.cylinderCoreForm hr ρ₀ i η q (1, 0))` of a one-form `η` of the glued
-domain with values in `E`, read in the frame `Φ`, have the same seminorm. -/
+weighted read-back `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (g.cylinderCoreForm hr ρ₀ i η q (1, 0))` of a
+one-form `η` of the glued domain with values in `E`, read in the isomorphisms `Φ`, have the same
+seminorm. -/
 theorem lpRestrictSeminorm_cylinderCore_eq_of_cylinderCoreForm
     {η : ∀ _ z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] E} {f f' : Lp F r stripMeasure}
     (hf : ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i), ∀ hq : q ∈ g.cylinderCore ρ₀ i,
-      f q = (Φ.toEquiv q).symm (g.cylinderCoreForm hr ρ₀ i η ⟨q, hq⟩ (1, 0)))
+      f q = Real.exp (κ q.1) • (Φ q).symm (g.cylinderCoreForm hr ρ₀ i η ⟨q, hq⟩ (1, 0)))
     (hf' : ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i), ∀ hq : q ∈ g.cylinderCore ρ₀ i,
-      f' q = (Φ.toEquiv q).symm (g.cylinderCoreForm hr ρ₀ i η ⟨q, hq⟩ (1, 0))) :
+      f' q = Real.exp (κ q.1) • (Φ q).symm (g.cylinderCoreForm hr ρ₀ i η ⟨q, hq⟩ (1, 0))) :
     Lp.restrictSeminorm ℝ (g.cylinderCore ρ₀ i) f =
       Lp.restrictSeminorm ℝ (g.cylinderCore ρ₀ i) f' := by
   -- The read-back is defined on the core only; extend it by `0`.
   classical
   refine Lp.restrictSeminorm_eq_of_ae_eq ℝ (φ := fun q ↦ if hq : q ∈ g.cylinderCore ρ₀ i then
-    (Φ.toEquiv q).symm (g.cylinderCoreForm hr ρ₀ i η ⟨q, hq⟩ (1, 0)) else 0) ?_ ?_ <;>
+    Real.exp (κ q.1) • (Φ q).symm (g.cylinderCoreForm hr ρ₀ i η ⟨q, hq⟩ (1, 0)) else 0) ?_ ?_ <;>
   filter_upwards [hf, hf', ae_restrict_mem (g.measurableSet_cylinderCore ρ₀ i)]
     with q h h' hq <;>
   simp only [hq, ↓reduceDIte, h hq, h' hq]
 
 /-- **The `W^{1,r}` seminorm on the core of a cylinder measures the read-back of a section**: two
 elements `ζ`, `ζ'` of `W1p F r` whose values both agree almost everywhere on the core with the
-read-back `q ↦ (Φ q)⁻¹ (g.cylinderCoreSection hr ρ₀ i ξ q)` of a section `ξ` of the glued domain
-with values in `E`, read in the frame `Φ`, have the same seminorm. -/
+weighted read-back `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (g.cylinderCoreSection hr ρ₀ i ξ q)` of a section `ξ`
+of the glued domain with values in `E`, read in the isomorphisms `Φ`, have the same seminorm. -/
 theorem w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection
     {ξ : NodalGluing.GluedCurve (g.glueDomain hr).data → E} {ζ ζ' : CylinderSobolev.W1p F r}
     (hζ : ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i), ∀ hq : q ∈ g.cylinderCore ρ₀ i,
       ((ζ : Lp (F × F × F) r stripMeasure) q).1 =
-        (Φ.toEquiv q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩))
+        Real.exp (κ q.1) • (Φ q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩))
     (hζ' : ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i), ∀ hq : q ∈ g.cylinderCore ρ₀ i,
       ((ζ' : Lp (F × F × F) r stripMeasure) q).1 =
-        (Φ.toEquiv q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩)) :
+        Real.exp (κ q.1) • (Φ q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩)) :
     CylinderSobolev.W1p.restrictSeminorm F r (g.cylinderCore ρ₀ i) ζ =
       CylinderSobolev.W1p.restrictSeminorm F r (g.cylinderCore ρ₀ i) ζ' := by
-  have := Φ.finiteDimensional
+  have := (Φ 0).toLinearEquiv.symm.finiteDimensional
   -- The read-back is defined on the core only; extend it by `0`.
   classical
   refine CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq (φ := fun q ↦
     if hq : q ∈ g.cylinderCore ρ₀ i then
-      (Φ.toEquiv q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩) else 0) ?_ ?_ <;>
+      Real.exp (κ q.1) • (Φ q).symm (g.cylinderCoreSection hr ρ₀ i ξ ⟨q, hq⟩) else 0) ?_ ?_ <;>
   filter_upwards [hζ, hζ', ae_restrict_mem (g.measurableSet_cylinderCore ρ₀ i)]
     with q h h' hq <;>
   simp only [hq, ↓reduceDIte, h hq, h' hq]
