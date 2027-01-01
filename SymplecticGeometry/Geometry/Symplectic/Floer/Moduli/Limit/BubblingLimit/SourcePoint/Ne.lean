@@ -36,11 +36,11 @@ eventually distinct on the level `i`
   rescaled points of a constant level tend to `wQ`.
 * `ChainLimit.eventually_sourcePoint_ne_sourcePoint_of_eventually_ne`: at one source, the points of
   two sequences of the plane with one limit that are eventually distinct are eventually distinct.
-* `ChainLimit.eventually_sourcePoint_center_add_smul_ne` and
-  `ChainLimit.eventually_sourcePoint_center_add_smul_ne_of_ne`: on one tree `Q`, the points of
-  two constant levels at two points of the plane, fixed or moving, are eventually distinct, unless
-  the levels and the points agree, where each point, or its limit in the moving form, avoids the
-  places of the children of its level that are ancestors of the other level.
+* `ChainLimit.eventually_sourcePoint_center_add_smul_ne`: on one tree `Q`, the points of two
+  constant levels at two moving points of the plane are eventually distinct, unless the levels and
+  the limits of the points agree, where the limit of each point avoids the places of the children
+  of its level that are ancestors of the other level; fixed points are the case of constant
+  sequences.
 * `ChainLimit.eventually_sourcePoint_inl_center_add_smul_ne_treePoint`: at a level `j'` of the
   tree, the points of a constant level at `w ν` are eventually not the points of that tree at a
   fixed point off the bubbling points of its level, provided that `wQ` is off the bubbling points
@@ -170,24 +170,6 @@ theorem eventually_sourcePoint_center_add_smul_ne (hQ : Q.IsRescalingTree zQ wQ 
       h.sourcePoint i z s (cQ x' ν + εQ x' ν • v ν) ν :=
   h.eventually_sourcePoint_ne_sourcePoint_of_eventually_ne s (hQ.tendsto_center_add_smul hx hw)
     (hQ.tendsto_center_add_smul hx' hv) (hQ.eventually_center_add_smul_ne hx hx' hw hv hw' hv' hne)
-
-/-- **Points of constant levels of one tree are eventually distinct.** Let `Q` be a tree of
-rescaled differences along `id`, with centres `cQ` and scales `εQ`, let `x` and `x'` be constant
-levels of `Q`, and let `w` and `w'` be points of the plane, where `w` differs from the place
-`Q.w b` of each child `b` of `x` that is an ancestor of `x'`, and `w'` from the place of each
-child of `x'` that is an ancestor of `x`. Unless `x = x'` and `w = w'`, for every source `s` of
-the tree `h.T i z`, the points of `y ν` named by `cQ x ν + εQ x ν • w` and
-`cQ x' ν + εQ x' ν • w'` in the coordinates of `s` are eventually distinct. -/
-theorem eventually_sourcePoint_center_add_smul_ne_of_ne (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
-    {i : Fin (B.k + 1)} {z : h.Z i} (s : (h.T i z).ι ⊕ (h.T i z).ι) {x x' : Q.ι}
-    (hx : x ∉ range eQ) (hx' : x' ∉ range eQ) {w w' : ℝ × ℝ}
-    (hw : ∀ b, Q.parent b = some x → IsAncestor Q.parent b x' → w ≠ Q.w b)
-    (hw' : ∀ b, Q.parent b = some x' → IsAncestor Q.parent b x → w' ≠ Q.w b)
-    (hne : x ≠ x' ∨ w ≠ w') :
-    ∀ᶠ ν in atTop, h.sourcePoint i z s (cQ x ν + εQ x ν • w) ν ≠
-      h.sourcePoint i z s (cQ x' ν + εQ x' ν • w') ν :=
-  h.eventually_sourcePoint_center_add_smul_ne hQ s hx hx' tendsto_const_nhds tendsto_const_nhds hw
-    hw' hne
 
 /-! ### The points at a level of a tree are eventually not the tree points of that tree -/
 
