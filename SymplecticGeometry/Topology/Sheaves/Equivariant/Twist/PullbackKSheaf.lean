@@ -144,17 +144,7 @@ theorem map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app
           (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hK) ≫
         eqToHom (KSheaf.pullback_obj_obj_obj hc R K).symm) := by
   rw [twistPullbackKSheafIso_hom]
-  -- the counit of `sheafEquivKSheaf` sends the germ along `K` to the component on `K`
-  refine (whisker_eq _
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{u} k) _ K _
-      hK _)).trans ?_
-  -- `φ` passes through the unit by naturality, and the twisted pullback reads a section over
-  -- `c⁻¹(V)` through its components on `c(K)`
-  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
-    Functor.whiskerRight_app, Category.assoc, ← Functor.map_comp_assoc,
-    ← Sheaf.pullbackPushforwardUnit_naturality_app, Functor.map_comp, Category.assoc,
-    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
-    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
+  exact KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso G hc φ V K hK
 
 end TwistPullbackKSheafIso
 
