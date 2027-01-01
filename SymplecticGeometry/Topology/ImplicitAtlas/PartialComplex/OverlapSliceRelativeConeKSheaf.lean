@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Homeomorph
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Equivariant
-public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
+import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
 
 /-!
 # The K-sheaf of `𝓞_IJ` as a twisted pullback of `H⁰` of the relative cone of `∂Y_IJ ⊆ Y_IJ`
@@ -38,12 +38,12 @@ same way as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`.
   isomorphism from the K-sheaf (`TopCat.sheafEquivKSheaf`) of `𝓞_IJ` to the twist `Hom(o, c^* -)`
   (`TopCat.KSheaf.compose` of `ihom o` and `TopCat.KSheaf.pullback` along `c`) of
   `relativeConeHomologyZeroKSheaf (ModuleCat.of k k)` of `Y_IJ` at `N = ∂Y_IJ`. It is
-  `SymplecticGeometry.twistPullbackKSheafIso` for `orientationSheafRelativeConeIso`: the
-  K-sheaf of the twisted pullback along `c` of that isomorphism, read through
-  `TopCat.KSheaf.sheafComposePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`.
+  `TopCat.KSheaf.sheafComposePullbackKSheafIsoOfIso` for `orientationSheafRelativeConeIso`: the
+  K-sheaf of the twisted pullback along `c` of that isomorphism, followed by
+  `TopCat.KSheaf.sheafComposePullbackKSheafIso`.
 * `regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm`, in the same namespace: the
   isomorphism on germs, the case of `orientationSheafRelativeConeIso` of
-  `SymplecticGeometry.map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app`.
+  `TopCat.KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app`.
 * `kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app`, in the same
   namespace: the isomorphism is `Γ_J`-equivariant on germs along `φ⁻¹(K)`,
   `φ = regZeroSetOverlapFootprint h`. On the cone side `g` acts by `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`, as in
@@ -94,11 +94,11 @@ K-sheaves on `L` from the K-sheaf (`TopCat.sheafEquivKSheaf`) of
 boundary subset `N = ∂Y_IJ`: its value on a compact `K ⊆ Y_IJ` is `H⁰` of the mapping cone of
 `C_(a - •)(∂Y_IJ, ∂Y_IJ ∖ K; k) ⟶ C_(a - •)(Y_IJ, Y_IJ ∖ K; k)`, `a = regLocusDim I`.
 
-It is `SymplecticGeometry.twistPullbackKSheafIso`: the K-sheaf of the twist of the pullback along
-`c` of `SymplecticGeometry.orientationSheafRelativeConeIso` for `Y_IJ`, followed by
-`TopCat.KSheaf.sheafComposePullbackIso` for the twisted pullback along the injective `c`
-(`injective_regZeroSetOverlapSliceMap`), and by the counit of `TopCat.sheafEquivKSheaf`. On germs
-it is described by `regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm`. -/
+It is `TopCat.KSheaf.sheafComposePullbackKSheafIsoOfIso`: the K-sheaf of the twist of the
+pullback along `c` of `SymplecticGeometry.orientationSheafRelativeConeIso` for `Y_IJ`, followed by
+`TopCat.KSheaf.sheafComposePullbackKSheafIso` for the twisted pullback along the injective `c`
+(`injective_regZeroSetOverlapSliceMap`). On germs it is described by
+`regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm`. -/
 noncomputable def regZeroSetOverlapSliceRelativeConeKSheafIso {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
@@ -120,7 +120,7 @@ noncomputable def regZeroSetOverlapSliceRelativeConeKSheafIso {I J : Finset A} (
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
   haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  twistPullbackKSheafIso (𝒜.injective_regZeroSetOverlapSliceMap h) 𝕆ₑ[k, E] I
+  KSheaf.sheafComposePullbackKSheafIsoOfIso 𝕆ₑ[k, E] I (𝒜.injective_regZeroSetOverlapSliceMap h)
     (orientationSheafRelativeConeIso k
         (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
         (interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace hf
@@ -136,7 +136,7 @@ theorem regZeroSetOverlapSliceRelativeConeKSheafIso_def {I J : Finset A} (h : I 
         (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
       haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
         (𝒜.regLocusSlice h)
-      twistPullbackKSheafIso (𝒜.injective_regZeroSetOverlapSliceMap h) 𝕆ₑ[k, E] I
+      KSheaf.sheafComposePullbackKSheafIsoOfIso 𝕆ₑ[k, E] I (𝒜.injective_regZeroSetOverlapSliceMap h)
         (orientationSheafRelativeConeIso k
             (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
             (interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace hf
@@ -198,7 +198,7 @@ theorem regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm {I J : Finset 
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
   rw [regZeroSetOverlapSliceRelativeConeKSheafIso_def,
-    map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app]
+    KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackKSheafIsoOfIso_hom_app]
   congr 1
   rw [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
     eqToIso.hom, TopCat.Sheaf.eqToHom_hom_app, eqToHom_trans_assoc]
