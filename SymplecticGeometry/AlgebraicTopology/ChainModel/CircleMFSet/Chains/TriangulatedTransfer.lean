@@ -449,7 +449,8 @@ theorem transferTriangulationCocycle_comp_borelChainMap_v_chainsLof
     ← ConcreteCategory.comp_apply (((singularChains R).map (eqToHom _)).f (n + 1)),
     ← HomologicalComplex.comp_f, ← Functor.map_comp, eqToHom_comp_app_fst]
   -- The goal applies the maps of modules by `ConcreteCategory.hom`, the lemma by
-  -- `ModuleCat.Hom.hom`, and the chains of `B(X)` as those of `(X × F)/S¹`.
+  -- `ModuleCat.Hom.hom`, and the chains of `B(X)` as those of `(X × F)/S¹`; the map of chains of
+  -- the cast `eqToHom (base_obj_fst P).symm` after the orbit map is the identity by definition.
   refine (congrArg (fun y => ((circleChains.chainsFunctorπ R 1 (circleBorel.base.obj P)).f q).hom
     ((((singularChains R).obj (circleBorel.base.obj P).fst).extendXIso _ hq).inv.hom y))
     (transferTriangulation_f_map_orbitRelQuotientMk_chainsLof R _ e τ hτ w f σ r)).trans ?_
