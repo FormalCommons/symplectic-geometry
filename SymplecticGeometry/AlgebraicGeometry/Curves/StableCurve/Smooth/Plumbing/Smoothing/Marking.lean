@@ -34,6 +34,12 @@ McDuff–Salamon's Appendix D [McDuffSalamon2012].
   have the same classes, nodes and positions of the flag points, and a mark of the first sits at
   the image of its point under the Möbius transformation of its component
   (`TreeCurve.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint`).
+  It sends the image of a point under `TreeCurve.smoothingNormalizationMap` of the marked tree to
+  its image under that of `C` (`TreeCurve.smoothingWithMarkingIso_smoothingNormalizationMap`).
+
+The marks of `C` itself lie off the square-root cores as soon as radii fit the necks
+(`TreeCurve.NeckDiscs.marking_point_mem_offSqrtCores`), and `TreeCurve.smoothingNormalizationMap`
+sends them to the marks of the smoothed tree (`TreeCurve.smoothingNormalizationMap_marking_point`).
 
 ## Main definitions
 
@@ -48,6 +54,10 @@ McDuff–Salamon's Appendix D [McDuffSalamon2012].
   necks of the marked tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingWithMarkingIso_mk`: the isomorphism is the
   identity on each class.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingWithMarkingIso_smoothingNormalizationMap`:
+  it commutes with the maps from the normalization of `C`.
+* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.marking_point_mem_offSqrtCores`: the marks
+  lie off the square-root cores.
 
 ## References
 
@@ -108,6 +118,47 @@ theorem smoothingPoint_withMarking_inl (Z : (serreGraph C.data).E → Matrix (Fi
   simp only [smoothingPoint_def, Marking.specialPoint_inl, transitionMatrix_def,
     branchMatrix_withMarking]
   rw [specialVector_withMarking_inl]
+
+/-! ### The marks of the tree -/
+
+variable (C) in
+/-- **The marks lie off the square-root cores.** If radii fit the necks of `C` with its vectors
+`C.specialVector`, then each mark of `C` lies off the square-root cores of `τ` in the coordinates
+`Z`: at a branch over a node `f` of its component it lies outside the closed disc of radius
+`r f`, which contains the disc of radius `√‖τ f‖`. -/
+theorem NeckDiscs.marking_point_mem_offSqrtCores
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {τ : C.Flag → ℂ} {r : C.Flag → ℝ}
+    (h : C.NeckDiscs Z C.specialVector τ r) (l : L) :
+    C.marking.point l ∈ C.offSqrtCores Z τ := by
+  rw [mem_offSqrtCores_iff]
+  intro e _ hu
+  have hlt := h.lt_norm e (.inr l) (by rw [Marking.specialPoint_inr]; exact hu.symm)
+    Sum.inr_ne_inl
+  rw [specialVector_def, Marking.specialPoint_inr] at hlt
+  have hr := h.pos e.1
+  have hτ := h.norm_lt_sq e.1
+  set a := ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous (C.marking.point l).2) 0‖
+  set b := ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous (C.marking.point l).2) 1‖
+  calc ‖τ e.1‖ * b ^ 2 ≤ r e.1 ^ 2 * b ^ 2 := by gcongr
+    _ = (r e.1 * b) ^ 2 := by ring
+    _ < a ^ 2 := by gcongr
+
+variable (C) in
+/-- **The marks of the smoothed tree are the images of the marks.** The map
+`TreeCurve.smoothingNormalizationMap` sends the mark of a label of `C` to the mark of the same
+label of the smoothed tree, for gluing data with the vectors `C.specialVector`. -/
+theorem smoothingNormalizationMap_marking_point
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (τ : C.Flag → ℂ)
+    (h : ∃ r, C.NeckDiscs Z C.specialVector τ r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![C.specialVector p, C.specialVector q]).det = 0 → p = q) (l : L) :
+    C.smoothingNormalizationMap τ h hy (C.marking.point l) =
+      (C.smoothing τ h hy).marking.point l := by
+  refine Sigma.ext (by rw [fst_smoothingNormalizationMap, fst_marking_point_smoothing])
+    (heq_of_eq ?_)
+  rw [snd_smoothingNormalizationMap, snd_marking_point_smoothing,
+    ← C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ h.choose_spec.det_ne_zero
+      (C.specialVector_ne_zero (.inr l)), ofHomogeneous_specialVector, Marking.specialPoint_inr]
 
 /-! ### The marking of the smoothed tree -/
 
@@ -262,6 +313,19 @@ theorem smoothingWithMarkingIso_mk (v : C.V) (z : OnePoint ℂ) :
       ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ := by
   rw [smoothingWithMarkingIso, Iso.ofComponentEquiv_apply]
   simp
+
+/-- `TreeCurve.smoothingWithMarkingIso` sends the image of a point under the map
+`TreeCurve.smoothingNormalizationMap` of the marked tree to its image under that of `C`. -/
+@[simp]
+theorem smoothingWithMarkingIso_smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
+    smoothingWithMarkingIso τ h hy h' hy' hm
+        ((C.withMarking m).smoothingNormalizationMap τ h' hy' p) =
+      C.smoothingNormalizationMap τ h hy p := by
+  rw [smoothingNormalizationMap_def, smoothingNormalizationMap_def, smoothingMoebius_withMarking]
+  -- The Möbius transformations of the two sides are taken in the coordinates of the marked tree
+  -- and of `C`, which agree (`centeredCoord_withMarking`).
+  convert smoothingWithMarkingIso_mk τ h hy h' hy' hm p.1 _ using 4
+  exact (C.centeredCoord_withMarking m).symm
 
 end Iso
 
