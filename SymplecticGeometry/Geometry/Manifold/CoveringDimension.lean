@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.Basic
 public import TauCeti.Topology.Dimension.Covering
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Topology.CoveringDimension.Euclidean
 import SymplecticGeometry.Topology.CoveringDimension.Union
 
@@ -18,8 +19,8 @@ For a space `M` charted on `H`, with a model with corners `I : ModelWithCorners 
 finite-dimensional, every compact subset `K` of a Hausdorff `M` has covering dimension at most
 `finrank ℝ E` (`TauCeti.HasCoveringDimensionLE`), and so has `M` itself when it is compact.
 
-Finitely many chart sources cover `K`, and Mathlib's `IsCompact.finite_compact_cover` writes
-`K` as a finite union of compact pieces, each inside one of these sources. The chart, followed
+`IsCompact.exists_finset_isCompact_subset_chartAt_source` writes `K` as a finite union of
+compact pieces, each inside the source of one chart. The chart, followed
 by `I`, maps such a piece continuously and injectively, hence homeomorphically, onto a compact
 subset of `E`, so each piece has the bound of `IsCompact.hasCoveringDimensionLE_finrank`, and
 `TauCeti.hasCoveringDimensionLE_iUnion` combines the pieces, which are closed since `M` is
@@ -65,11 +66,7 @@ theorem hasCoveringDimensionLE_finrank_of_subset_source (I : ModelWithCorners �
 theorem hasCoveringDimensionLE_finrank_of_chartedSpace (I : ModelWithCorners ℝ E H)
     [ChartedSpace H M] [T2Space M] {K : Set M} (hK : IsCompact K) :
     HasCoveringDimensionLE K (finrank ℝ E) := by
-  obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun x : M => (chartAt H x).source)
-    (fun x => (chartAt H x).open_source)
-    (fun y _ => mem_iUnion.2 ⟨y, mem_chart_source H y⟩)
-  obtain ⟨L, hLc, hLs, rfl⟩ := hK.finite_compact_cover t (fun x : M => (chartAt H x).source)
-    (fun x _ => (chartAt H x).open_source) ht
+  obtain ⟨t, L, hLc, -, hLs, rfl⟩ := hK.exists_finset_isCompact_subset_chartAt_source H
   rw [show (⋃ x ∈ t, L x) = ⋃ x : t, L x by simp [iUnion_subtype]]
   exact hasCoveringDimensionLE_iUnion (fun x : t => (hLc x).isClosed)
     fun x => (hLc x).hasCoveringDimensionLE_finrank_of_subset_source I (chartAt H x.val) (hLs x)
