@@ -973,6 +973,112 @@ theorem IsPlacedConstLevelsMap.isConstRescaledLevels {wQ : ℝ × ℝ} {Q : Bubb
     R.IsConstRescaledLevels U φ Y V (range ιQ) :=
   (h.isConstRescaledLevelsAcross (D := fun _ _ _ _ _ _ _ _ ↦ True) hQ hY hV).isConstRescaledLevels
 
+/-! ### Transport of one choice of witnesses that relates distinct sources -/
+
+section Across
+
+variable {D : σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+
+namespace IsConstRescaledLevelsAcross
+
+variable {G : Set R.ι}
+
+/-- **Fewer levels.** The same witnesses serve for a smaller set of levels. -/
+theorem subset (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {G' : Set R.ι} (hG : G' ⊆ G) :
+    R.IsConstRescaledLevelsAcross U φ Y V D G' := by
+  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
+  exact isConstRescaledLevelsAcross_def.2
+    ⟨{ C with exists_eq := fun X hX ↦ C.exists_eq X (hG hX) }⟩
+
+/-- **Along a further subsequence.** Constant levels with one choice of witnesses along `φ` that
+relates distinct sources by `D` are such levels along `φ ∘ ψ`, for a strictly increasing `ψ`,
+with the same witnesses, that relate distinct sources by `D'`, if `D` implies `D'` with the
+centres and scales of both levels read along `ψ` (`IsRescalingTree.comp_strictMono`,
+`NonequivRescalings.comp`). -/
+theorem comp_strictMono (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {ψ : ℕ → ℕ}
+    (hψ : StrictMono ψ)
+    {D' : σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    (hD : ∀ s c ε w s' c' ε' w', D s c ε w s' c' ε' w' →
+      D' s (c ∘ ψ) (ε ∘ ψ) w s' (c' ∘ ψ) (ε' ∘ ψ) w') :
+    R.IsConstRescaledLevelsAcross U (φ ∘ ψ) Y V D' G := by
+  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
+  exact isConstRescaledLevelsAcross_def.2 ⟨{ C with
+    isRescalingTree := fun k ↦ (C.isRescalingTree k).comp_strictMono hψ
+    nonequivRescalings := fun _ _ hs x x' hne ↦
+      (C.nonequivRescalings hs x x' hne).comp hψ.tendsto_atTop
+    rel_of_source_ne := fun _ _ hs x x' hne w hw w' hw' ↦
+      hD _ _ _ _ _ _ _ _ (C.rel_of_source_ne hs x x' hne w hw w' hw') }⟩
+
+/-- **Read in the indexing of a subsequence.** Constant levels with one choice of witnesses
+along `χ ∘ φ` that relates distinct sources by `D`, with points from `Y` and values from `V`,
+are such levels along `φ` with points from `Y'`, values from `V'` and distinct sources related
+by `D'`, if `f` is injective, `Y' (f s)` allows the points `fun ν ↦ w (χ ν)` for the points `w`
+that `Y s` allows, `V s` implies `V' (f s)`, and `D` implies `D'` for the sources moved by `f`.
+The centres and scales read along `φ` in the new witnesses are the old ones read along `χ ∘ φ`,
+so `D` needs no other hypothesis (`IsRescalingTree.reindex`). -/
+theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevelsAcross U (χ ∘ φ) Y V D G)
+    {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
+    {D' : σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {f : σ → σ'} (hf : Injective f) (hY : ∀ s w, Y s w → Y' (f s) fun ν ↦ w (χ ν))
+    (hV : ∀ s w m, V s w m → V' (f s) w m)
+    (hD : ∀ s c ε w s' c' ε' w', D s c ε w s' c' ε' w' → D' (f s) c ε w (f s') c' ε' w') :
+    R.IsConstRescaledLevelsAcross U φ Y' V' D' G := by
+  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
+  exact isConstRescaledLevelsAcross_def.2 ⟨{ C with
+    s := fun k ↦ f (C.s k)
+    zQ := fun k i ν ↦ C.zQ k i (χ ν)
+    cQ := fun k j ν ↦ C.cQ k j (χ ν)
+    εQ := fun k j ν ↦ C.εQ k j (χ ν)
+    isRescalingTree := fun k ↦ (C.isRescalingTree k).reindex
+    source_zQ := fun k i ↦ hY _ _ (C.source_zQ k i)
+    source_m := fun k ↦ hV _ _ _ (C.source_m k)
+    nonequivRescalings := fun _ _ hs x x' hne ↦ C.nonequivRescalings (hf hs) x x' hne
+    rel_of_source_ne := fun _ _ hs x x' hne w hw w' hw' ↦
+      hD _ _ _ _ _ _ _ _
+        (C.rel_of_source_ne (fun e ↦ hs (congrArg f e)) x x' hne w hw w' hw') }⟩
+
+/-- **Weaker sources.** As `IsConstRescaledLevels.mono`: constant levels with one choice of
+witnesses that relates distinct sources by `D`, with points from `Y` and values from `V`, are
+such levels with points from `Y'`, values from `V'` and distinct sources related by `D'`, if `f`
+is injective, `Y s` implies `Y' (f s)`, `V s` implies `V' (f s)`, and `D` implies `D'` for the
+sources moved by `f`. -/
+theorem mono (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
+    {D' : σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {f : σ → σ'} (hf : Injective f) (hY : ∀ s z, Y s z → Y' (f s) z)
+    (hV : ∀ s w m, V s w m → V' (f s) w m)
+    (hD : ∀ s c ε w s' c' ε' w', D s c ε w s' c' ε' w' → D' (f s) c ε w (f s') c' ε' w') :
+    R.IsConstRescaledLevelsAcross U φ Y' V' D' G :=
+  reindex (χ := id) h hf hY hV hD
+
+/-- **Along a full subtree.** Constant levels with one choice of witnesses that relates distinct
+sources by `D` in `R₁` go to such levels in `R` under an embedding of `R₁` into `R` as a full
+subtree (`IsFullSubtreeEmbedding`), with the same trees and the placements composed with the
+embedding (`IsPlacedConstLevelsMap.exists_map_isFullSubtreeEmbedding`). -/
+theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
+    {U₁ : R₁.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι} (hι : R.IsFullSubtreeEmbedding U R₁ U₁ ι)
+    {G : Set R₁.ι} (h : R₁.IsConstRescaledLevelsAcross U₁ φ Y V D G) :
+    R.IsConstRescaledLevelsAcross U φ Y V D (ι '' G) := by
+  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
+  choose B hB using fun k ↦ (C.isPlacedConstLevelsMap k).exists_map_isFullSubtreeEmbedding hι
+  refine isConstRescaledLevelsAcross_def.2 ⟨{ C with
+    ιQ := fun k x ↦ ι (C.ιQ k x)
+    ρ := fun k b ↦ ι (C.ρ k b)
+    B := B
+    isPlacedConstLevelsMap := hB
+    exists_eq := ?_
+    nonequivRescalings := fun _ _ hs x x' hne ↦
+      C.nonequivRescalings hs x x' fun e ↦ hne (congrArg ι e)
+    rel_of_source_ne := fun _ _ hs x x' hne ↦
+      C.rel_of_source_ne hs x x' fun e ↦ hne (congrArg ι e) }⟩
+  rintro _ ⟨X, hX, rfl⟩
+  obtain ⟨k, x, rfl⟩ := C.exists_eq X hX
+  exact ⟨k, x, rfl⟩
+
+end IsConstRescaledLevelsAcross
+
+end Across
+
 namespace IsConstRescaledLevels
 
 variable {G : Set R.ι}
@@ -988,20 +1094,16 @@ theorem isConstRescaledLevel (h : R.IsConstRescaledLevels U φ Y V G) {X : R.ι}
 
 /-- **Fewer levels.** The same witnesses serve for a smaller set of levels. -/
 theorem subset (h : R.IsConstRescaledLevels U φ Y V G) {G' : Set R.ι} (hG : G' ⊆ G) :
-    R.IsConstRescaledLevels U φ Y V G' := by
-  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
-  exact isConstRescaledLevels_def.2 ⟨{ C with exists_eq := fun X hX ↦ C.exists_eq X (hG hX) }⟩
+    R.IsConstRescaledLevels U φ Y V G' :=
+  isConstRescaledLevelsAcross_true_iff.1 ((isConstRescaledLevelsAcross_true_iff.2 h).subset hG)
 
 /-- **Along a further subsequence.** Constant levels with one choice of witnesses along `φ` are
 such levels along `φ ∘ ψ`, for a strictly increasing `ψ`, with the same witnesses
 (`IsRescalingTree.comp_strictMono`, `NonequivRescalings.comp`). -/
 theorem comp_strictMono (h : R.IsConstRescaledLevels U φ Y V G) {ψ : ℕ → ℕ}
-    (hψ : StrictMono ψ) : R.IsConstRescaledLevels U (φ ∘ ψ) Y V G := by
-  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
-  exact isConstRescaledLevels_def.2 ⟨{ C with
-    isRescalingTree := fun k ↦ (C.isRescalingTree k).comp_strictMono hψ
-    nonequivRescalings := fun _ _ hs x x' hne ↦
-      (C.nonequivRescalings hs x x' hne).comp hψ.tendsto_atTop }⟩
+    (hψ : StrictMono ψ) : R.IsConstRescaledLevels U (φ ∘ ψ) Y V G :=
+  isConstRescaledLevelsAcross_true_iff.1 <|
+    (isConstRescaledLevelsAcross_true_iff.2 h).comp_strictMono hψ fun _ _ _ _ _ _ _ _ _ ↦ trivial
 
 /-- **Points of a subsequence.** If the points that the sources `Y s` allow are sequences
 `z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, and the
@@ -1045,17 +1147,9 @@ theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevels U (χ ∘ φ) Y 
     {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
     (hf : Injective f) (hY : ∀ s w, Y s w → Y' (f s) fun ν ↦ w (χ ν))
     (hV : ∀ s w m, V s w m → V' (f s) w m) :
-    R.IsConstRescaledLevels U φ Y' V' G := by
-  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
-  exact isConstRescaledLevels_def.2 ⟨{ C with
-    s := fun k ↦ f (C.s k)
-    zQ := fun k i ν ↦ C.zQ k i (χ ν)
-    cQ := fun k j ν ↦ C.cQ k j (χ ν)
-    εQ := fun k j ν ↦ C.εQ k j (χ ν)
-    isRescalingTree := fun k ↦ (C.isRescalingTree k).reindex
-    source_zQ := fun k i ↦ hY _ _ (C.source_zQ k i)
-    source_m := fun k ↦ hV _ _ _ (C.source_m k)
-    nonequivRescalings := fun _ _ hs x x' hne ↦ C.nonequivRescalings (hf hs) x x' hne }⟩
+    R.IsConstRescaledLevels U φ Y' V' G :=
+  isConstRescaledLevelsAcross_true_iff.1 <|
+    (isConstRescaledLevelsAcross_true_iff.2 h).reindex hf hY hV fun _ _ _ _ _ _ _ _ _ ↦ trivial
 
 /-- **Weaker sources.** Constant levels with one choice of witnesses whose points come from the
 sources `Y` and whose values come from `V` are such levels with points from `Y'` and values from
@@ -1073,20 +1167,9 @@ with the same trees and the placements composed with the embedding. -/
 theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
     {U₁ : R₁.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι} (hι : R.IsFullSubtreeEmbedding U R₁ U₁ ι)
     {G : Set R₁.ι} (h : R₁.IsConstRescaledLevels U₁ φ Y V G) :
-    R.IsConstRescaledLevels U φ Y V (ι '' G) := by
-  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
-  choose B hB using fun k ↦ (C.isPlacedConstLevelsMap k).exists_map_isFullSubtreeEmbedding hι
-  refine isConstRescaledLevels_def.2 ⟨{ C with
-    ιQ := fun k x ↦ ι (C.ιQ k x)
-    ρ := fun k b ↦ ι (C.ρ k b)
-    B := B
-    isPlacedConstLevelsMap := hB
-    exists_eq := ?_
-    nonequivRescalings := fun _ _ hs x x' hne ↦
-      C.nonequivRescalings hs x x' fun e ↦ hne (congrArg ι e) }⟩
-  rintro _ ⟨X, hX, rfl⟩
-  obtain ⟨k, x, rfl⟩ := C.exists_eq X hX
-  exact ⟨k, x, rfl⟩
+    R.IsConstRescaledLevels U φ Y V (ι '' G) :=
+  isConstRescaledLevelsAcross_true_iff.1 <|
+    (isConstRescaledLevelsAcross_true_iff.2 h).map_isFullSubtreeEmbedding hι
 
 end IsConstRescaledLevels
 
@@ -1115,111 +1198,6 @@ theorem isConstRescaledLevels_recenter_iff (w₁ : ℝ × ℝ) {G : Set R.ι} :
       (isPlacedConstLevelsMap_recenter_iff w₁).1 (C.isPlacedConstLevelsMap k) }⟩,
     fun ⟨C⟩ ↦ ⟨{ C with isPlacedConstLevelsMap := fun k ↦
       (isPlacedConstLevelsMap_recenter_iff w₁).2 (C.isPlacedConstLevelsMap k) }⟩⟩
-
-/-! ### Transport of one choice of witnesses that relates distinct sources -/
-
-section Across
-
-variable {D : σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-
-namespace IsConstRescaledLevelsAcross
-
-variable {G : Set R.ι}
-
-/-- **Fewer levels.** The same witnesses serve for a smaller set of levels. -/
-theorem subset (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {G' : Set R.ι} (hG : G' ⊆ G) :
-    R.IsConstRescaledLevelsAcross U φ Y V D G' := by
-  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
-  exact isConstRescaledLevelsAcross_def.2
-    ⟨{ C with exists_eq := fun X hX ↦ C.exists_eq X (hG hX) }⟩
-
-/-- **Along a further subsequence.** Constant levels with one choice of witnesses along `φ` that
-relates distinct sources by `D` are such levels along `φ ∘ ψ`, for a strictly increasing `ψ`,
-with the same witnesses, that relate distinct sources by `D'`, if `D` implies `D'` with the
-centres and scales of both levels read along `ψ` (`IsConstRescaledLevels.comp_strictMono`). -/
-theorem comp_strictMono (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {ψ : ℕ → ℕ}
-    (hψ : StrictMono ψ)
-    {D' : σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    (hD : ∀ s c ε w s' c' ε' w', D s c ε w s' c' ε' w' →
-      D' s (c ∘ ψ) (ε ∘ ψ) w s' (c' ∘ ψ) (ε' ∘ ψ) w') :
-    R.IsConstRescaledLevelsAcross U (φ ∘ ψ) Y V D' G := by
-  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
-  exact isConstRescaledLevelsAcross_def.2 ⟨{ C with
-    isRescalingTree := fun k ↦ (C.isRescalingTree k).comp_strictMono hψ
-    nonequivRescalings := fun _ _ hs x x' hne ↦
-      (C.nonequivRescalings hs x x' hne).comp hψ.tendsto_atTop
-    rel_of_source_ne := fun _ _ hs x x' hne w hw w' hw' ↦
-      hD _ _ _ _ _ _ _ _ (C.rel_of_source_ne hs x x' hne w hw w' hw') }⟩
-
-/-- **Read in the indexing of a subsequence.** As `IsConstRescaledLevels.reindex`: constant
-levels with one choice of witnesses along `χ ∘ φ` that relates distinct sources by `D`, with
-points from `Y` and values from `V`, are such levels along `φ` with points from `Y'`, values
-from `V'` and distinct sources related by `D'`, if `f` is injective, `Y' (f s)` allows the
-points `fun ν ↦ w (χ ν)` for the points `w` that `Y s` allows, `V s` implies `V' (f s)`, and
-`D` implies `D'` for the sources moved by `f`. The centres and scales read along `φ` in the new
-witnesses are the old ones read along `χ ∘ φ`, so `D` needs no other hypothesis. -/
-theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevelsAcross U (χ ∘ φ) Y V D G)
-    {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
-    {D' : σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    {f : σ → σ'} (hf : Injective f) (hY : ∀ s w, Y s w → Y' (f s) fun ν ↦ w (χ ν))
-    (hV : ∀ s w m, V s w m → V' (f s) w m)
-    (hD : ∀ s c ε w s' c' ε' w', D s c ε w s' c' ε' w' → D' (f s) c ε w (f s') c' ε' w') :
-    R.IsConstRescaledLevelsAcross U φ Y' V' D' G := by
-  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
-  exact isConstRescaledLevelsAcross_def.2 ⟨{ C with
-    s := fun k ↦ f (C.s k)
-    zQ := fun k i ν ↦ C.zQ k i (χ ν)
-    cQ := fun k j ν ↦ C.cQ k j (χ ν)
-    εQ := fun k j ν ↦ C.εQ k j (χ ν)
-    isRescalingTree := fun k ↦ (C.isRescalingTree k).reindex
-    source_zQ := fun k i ↦ hY _ _ (C.source_zQ k i)
-    source_m := fun k ↦ hV _ _ _ (C.source_m k)
-    nonequivRescalings := fun _ _ hs x x' hne ↦ C.nonequivRescalings (hf hs) x x' hne
-    rel_of_source_ne := fun _ _ hs x x' hne w hw w' hw' ↦
-      hD _ _ _ _ _ _ _ _
-        (C.rel_of_source_ne (fun e ↦ hs (congrArg f e)) x x' hne w hw w' hw') }⟩
-
-/-- **Weaker sources.** As `IsConstRescaledLevels.mono`: constant levels with one choice of
-witnesses that relates distinct sources by `D`, with points from `Y` and values from `V`, are
-such levels with points from `Y'`, values from `V'` and distinct sources related by `D'`, if `f`
-is injective, `Y s` implies `Y' (f s)`, `V s` implies `V' (f s)`, and `D` implies `D'` for the
-sources moved by `f`. -/
-theorem mono (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {σ' : Type*}
-    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
-    {D' : σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    {f : σ → σ'} (hf : Injective f) (hY : ∀ s z, Y s z → Y' (f s) z)
-    (hV : ∀ s w m, V s w m → V' (f s) w m)
-    (hD : ∀ s c ε w s' c' ε' w', D s c ε w s' c' ε' w' → D' (f s) c ε w (f s') c' ε' w') :
-    R.IsConstRescaledLevelsAcross U φ Y' V' D' G :=
-  reindex (χ := id) h hf hY hV hD
-
-/-- **Along a full subtree.** Constant levels with one choice of witnesses that relates distinct
-sources by `D` in `R₁` go to such levels in `R` under an embedding of `R₁` into `R` as a full
-subtree (`IsFullSubtreeEmbedding`), with the same trees and the placements composed with the
-embedding (`IsConstRescaledLevels.map_isFullSubtreeEmbedding`). -/
-theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
-    {U₁ : R₁.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι} (hι : R.IsFullSubtreeEmbedding U R₁ U₁ ι)
-    {G : Set R₁.ι} (h : R₁.IsConstRescaledLevelsAcross U₁ φ Y V D G) :
-    R.IsConstRescaledLevelsAcross U φ Y V D (ι '' G) := by
-  obtain ⟨C⟩ := isConstRescaledLevelsAcross_def.1 h
-  choose B hB using fun k ↦ (C.isPlacedConstLevelsMap k).exists_map_isFullSubtreeEmbedding hι
-  refine isConstRescaledLevelsAcross_def.2 ⟨{ C with
-    ιQ := fun k x ↦ ι (C.ιQ k x)
-    ρ := fun k b ↦ ι (C.ρ k b)
-    B := B
-    isPlacedConstLevelsMap := hB
-    exists_eq := ?_
-    nonequivRescalings := fun _ _ hs x x' hne ↦
-      C.nonequivRescalings hs x x' fun e ↦ hne (congrArg ι e)
-    rel_of_source_ne := fun _ _ hs x x' hne ↦
-      C.rel_of_source_ne hs x x' fun e ↦ hne (congrArg ι e) }⟩
-  rintro _ ⟨X, hX, rfl⟩
-  obtain ⟨k, x, rfl⟩ := C.exists_eq X hX
-  exact ⟨k, x, rfl⟩
-
-end IsConstRescaledLevelsAcross
-
-end Across
 
 /-! ### One choice of witnesses that records the points of the trees -/
 
