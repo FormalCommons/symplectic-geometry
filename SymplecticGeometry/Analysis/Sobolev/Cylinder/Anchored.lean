@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.ContDiff
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
+import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.ContDiff
 import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
 import SymplecticGeometry.Analysis.Sobolev.Strip.SliceAverage
 import TauCeti.Analysis.SpecialFunctions.ImproperIntegrals
@@ -69,8 +70,6 @@ and necks of a glued cylinder. On an end `[0, ∞) × S¹`, read on `[0, ∞) ×
   `‖e^{δ s} (f - c)‖_{Lᵖ[a, ∞)} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ[a, ∞)}`; it and its `C¹` form
   `…_of_contDiffOn` follow from `…_of_eNorm_sub_le`, which assumes only the pointwise bound
   `‖f s - c‖ₑ ≤ ∫⁻_{[s, ∞)} ‖f'‖ₑ`.
-* `eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn`: that pointwise bound for a map that is `C¹`
-  on `[s, ∞)` and tends to `c`, in any normed space.
 * `SymplecticGeometry.tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top_of_contDiffOn`: the
   existence of the limit at `∞` for a `C¹` map into a complete space.
 * `SymplecticGeometry.ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top`: if
@@ -96,10 +95,7 @@ same way, and Schur's test.
 Absolutely continuous maps satisfy the fundamental theorem of calculus only in finite dimension;
 `C¹` maps satisfy it in any complete space, and the bound `‖f b - f a‖ₑ ≤ ∫⁻_{[a, b]} ‖f'‖ₑ` in
 any normed space (`eNorm_sub_le_lintegral_deriv_of_contDiffOn_Icc`). The cylinder-end results
-use the lines `s ↦ ξ (s, t)` of a `C¹` map, so they hold in every complete space. The proof of
-`eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn` adapts that of Tau Ceti's
-`TauCeti.eNorm_le_lintegral_Ici_deriv_of_tendsto_atTop` from absolutely continuous to `C¹` maps:
-the same passage to the limit in the bound on `[x, b]`.
+use the lines `s ↦ ξ (s, t)` of a `C¹` map, so they hold in every complete space.
 
 The limit at `∞` exists because `f'` is integrable on `[a, ∞)`, by Hölder's inequality for
 `e^{δ s} f'(s)` in `Lᵖ` and `e^{-δ s}` in `Lᵖ'`, `p'` the conjugate exponent.
@@ -326,20 +322,6 @@ theorem tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top {δ : ℝ} (hδ : 0 <
   rw [id_eq, (hf b hb).integral_deriv_eq_sub_of_finiteDimensional, add_sub_cancel]
 
 /-! ### The half-line bounds for `C¹` maps into a complete space -/
-
-omit [FiniteDimensional ℝ E] in
-/-- A map `f : ℝ → E` that is `C¹` on `[x, ∞)` and tends to `c` at `∞` satisfies
-`‖f x - c‖ₑ ≤ ∫⁻_{[x, ∞)} ‖f'‖ₑ`. -/
-theorem _root_.eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn {f : ℝ → E} {x : ℝ} {c : E}
-    (hf : ContDiffOn ℝ 1 f (Ici x)) (hc : Tendsto f atTop (𝓝 c)) :
-    ‖f x - c‖ₑ ≤ ∫⁻ t in Ici x, ‖deriv f t‖ₑ := by
-  have hlim : Tendsto (fun b ↦ ‖f b - f x‖ₑ) atTop (𝓝 ‖f x - c‖ₑ) := by
-    rw [← eNorm_neg, neg_sub]
-    exact (hc.sub_const (f x)).eNorm
-  refine le_of_tendsto hlim ?_
-  filter_upwards [eventually_ge_atTop x] with b hb
-  exact (eNorm_sub_le_lintegral_deriv_of_contDiffOn_Icc (hf.mono Icc_subset_Ici_self) hb).trans
-    (lintegral_mono_set Icc_subset_Ici_self)
 
 omit [FiniteDimensional ℝ E] in
 /-- **Weighted Hardy bound on a half-line, for a `C¹` map**: for `δ > 0`, `1 ≤ p ≤ ∞` and `f`
