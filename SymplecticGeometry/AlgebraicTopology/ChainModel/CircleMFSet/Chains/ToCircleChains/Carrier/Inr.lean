@@ -144,6 +144,28 @@ theorem lineBundleModelThomCap_def (m : ℕ) :
           (ModuleCat.of R R))).f m :=
   (rfl)
 
+/-- `lineBundleModelThomCap` on a chain `x`: the factors of `lineBundleModelThomCap_def` applied to
+`x` in turn. -/
+-- Not a consequence of `lineBundleModelThomCap_def` by `simp`: the intermediate modules agree
+-- only up to unfolding `singularChains`, so `ModuleCat.hom_comp` does not rewrite the composite.
+theorem lineBundleModelThomCap_apply (m : ℕ)
+    (x : ((singularChains R).obj (TopCat.of (Y.base.cell i))).X (m + 2)) :
+    (lineBundleModelThomCap P R e σ m).hom x =
+      ((inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
+        (ModuleCat.of R R))).f m).hom
+        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+          (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom.hom
+        (((TopPair.absolutePushforwardCapChainMap (cellFstPairMap Y i) (ModuleCat.of R R) _
+          ((SSet.chainComplexMap (TopCat.toSSet.map
+            (TopPair.Hom.fst (lineBundleModelPairMap P e σ))) (ModuleCat.of R R)).f _ ≫
+              thomCochain R P)
+          (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2)).hom
+        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
+          (ModuleCat.of R R)).f (m + 2)).hom
+        ((((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
+          (ContinuousMap.const _ (0 : ℂ))))).f (m + 2)).hom x)))) :=
+  (rfl)
+
 /-- **The comparison map on the chains pushed forward along $k_\sigma$.** For a singular chain `x`
 of degree `m + 2` of the base cell $\mathrm{cell}(i)$: the relative chain of $(k_\sigma)_* x$ of
 the Borel pair, pushed forward along the zero section $s$ of the Borel line bundle, capped with the
