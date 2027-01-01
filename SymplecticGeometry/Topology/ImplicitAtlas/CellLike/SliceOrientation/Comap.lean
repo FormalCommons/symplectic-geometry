@@ -87,6 +87,7 @@ def comapRegStratumIicSliceHomeomorph {I J : Finset A} (h : I ⊆ J) (s' : S') :
   (σ.comapRegStratumIicHomeomorph e hdim hbdS J s').subtype fun y ↦ by
     rw [mem_preimage, mem_preimage, coe_comapRegStratumIicHomeomorph_apply]
 
+/-- `comapRegStratumIicSliceHomeomorph` is the restriction of `comapRegStratumIicHomeomorph`. -/
 theorem comapRegStratumIicSliceHomeomorph_def {I J : Finset A} (h : I ⊆ J) (s' : S') :
     σ.comapRegStratumIicSliceHomeomorph e hdim hbdS h s' =
       (σ.comapRegStratumIicHomeomorph e hdim hbdS J s').subtype fun y ↦ by
