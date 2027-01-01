@@ -139,10 +139,11 @@ theorem neckSide_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
 theorem continuous_neckSide (ρ₀ : ℝ) (e : x.domain.Flag × Bool) :
     Continuous fun st : ℝ × ℝ ↦ g.neckSide hr ρ₀ e st.1 st.2 := by
   simp only [neckSide_def, neckSidePoint_def]
+  -- The component of the side map is the source of `e`, that of the centred point its flag point.
   exact (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
-    (continuous_sigmaMk.comp
-      ((g.deformDomain.contMDiff_centeredPoint_snd e (n := 0)).continuous.comp
-        (Complex.continuous_neckExp ρ₀)))
+    (((g.deformDomain.contMDiff_centeredPoint e (n := 0)).continuous.comp
+      (Complex.continuous_neckExp ρ₀)).congr fun _ ↦
+        Sigma.ext ((g.deformDomain.fst_centeredPoint e _).trans (serreGraph_src e).symm) HEq.rfl)
 
 /-! ### The neck of a node with nonzero gluing parameter -/
 

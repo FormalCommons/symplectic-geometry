@@ -24,7 +24,8 @@ and whose point `(v, (g.domainMotion hy v)⁻¹ w)` has its class in the punctur
   (`GluingParam.domainMotion_def`, `contMDiff_cutoffTranslationOnePoint_symm`).
 * Off the closed neck discs, the map is `x.u` on the normalization of `x.domain`
   (`TrajectoryDomain.normalizationMap`) read through the inverse of the domain motion. The closed
-  neck discs are finitely many compact sets, so this holds near a point outside them. Read on the
+  neck discs are finitely many compact sets, so this holds near a point outside them
+  (`GluingParam.movedDomainMap_eq_normalizationMap_of_forall_ne`). Read on the
   normalization, `x.u` is smooth at the points whose class lies in the punctured domain
   (`TrajectoryDomain.contMDiffAt_of_contMDiff_cylinderPoint`), and so is its composite with the
   inverse of the domain motion.
@@ -34,9 +35,6 @@ and whose point `(v, (g.domainMotion hy v)⁻¹ w)` has its class in the punctur
 In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
 
 * `contMDiff_domainMotion_symm`: the inverse of the domain motion is smooth.
-* `movedDomainMap_eq_normalizationMap_of_forall_ne`: off the closed neck discs, the map on the
-  moved domain is `x.u`, on the normalization of `x.domain`, read through the inverse of the
-  domain motion.
 * `contMDiffAt_movedDomainMap_of_forall_ne`: the map on the moved domain is smooth at the points
   off the closed neck discs whose point moved back lies in the punctured domain.
 
@@ -81,21 +79,6 @@ theorem contMDiff_domainMotion_symm (hy : g.IsSmallMotion) (v : x.domain.V) {m :
 
 variable (hF : Module.finrank ℝ F = Module.finrank ℝ E) (hy : g.IsSmallMotion)
   {r : x.domain.Flag → ℝ}
-
-/-- **The map off the neck discs, on the normalization.** At a point `p = (v, w)` that lies in no
-closed neck disc of radius `r e.1` at a branch `e` of a node with nonzero gluing parameter, the
-map on the moved domain is `x.u` on the normalization of `x.domain`, with the value
-`x.cylinderMap 0 0` off the punctured domain, at `(v, (g.domainMotion hy v)⁻¹ w)`. -/
-theorem movedDomainMap_eq_normalizationMap_of_forall_ne {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
-    (hn : ∀ (e : x.domain.Flag × Bool) (w : ℂ),
-      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 → ‖w‖ ≤ r e.1 →
-        g.deformDomain.centeredPoint e w ≠ p) :
-    movedDomainMap hF hy r p = x.domain.normalizationMap x.u (x.cylinderMap 0 0)
-      ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ := by
-  classical
-  rw [movedDomainMap_def,
-    dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, hp'⟩ ↦ hn e w he hw hp'),
-    TrajectoryDomain.normalizationMap_def]
 
 /-- **The map on the moved domain is smooth off the closed neck discs.** At a point
 `p = (v, w)` of the normalization of the moved domain that lies in no closed neck disc of radius
