@@ -64,7 +64,6 @@ public section
 noncomputable section
 
 open CategoryTheory Limits Opposite Set TopologicalSpace HomologicalComplex TauCeti Module
-open scoped Manifold
 
 universe w v u
 
