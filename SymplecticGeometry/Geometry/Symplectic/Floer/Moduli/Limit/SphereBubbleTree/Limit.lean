@@ -214,8 +214,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
       (preimage_equivRealProdCLM_symm_ball_subset_closedBall R) (hZR (Finset.mem_coe.2 hz)) hsm
       hlin hint T hT
   · -- The root is a level of the identity rescaling at `z` that keeps the mass `m z` up to `η`.
-    have hl := T.isBubbleLevel T.root
-    rw [T.s_root, T.ε_root, T.w_root] at hl
+    have hl := T.isBubbleLevel_root
     have hunit := (hT.unit T.root).2
     rw [T.mass_root] at hunit
     rw [T.sphere_infty]

@@ -18,7 +18,9 @@ function with finitely many critical points (for instance a Morse function,
 value of `f`, limits of broken trajectories of the negative gradient flow
 `SymplecticGeometry.negGradientFlow g hf` are broken: the records of broken trajectories
 (`Flow.brokenTrajectoryRecords`) form a closed, hence compact, subset of the space of all records,
-and the spaces of broken trajectories (`Flow.brokenTrajectorySpace`) are compact. So the composition
+and the spaces of broken trajectories (`Flow.brokenTrajectorySpace`) are compact; for the space of
+broken trajectories from `x` to `y`, only the levels strictly between `f y` and `f x` need to
+avoid the critical values. So the composition
 maps `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp` are closed embeddings, and the
 boundary of each space of broken trajectories, a finite union of their images, is closed.
 This is the case of the negative gradient flow of
@@ -101,37 +103,44 @@ theorem isCompact_brokenTrajectoryRecords_negGradientFlow (hf : ContMDiff 𝓘(�
   (isClosed_brokenTrajectoryRecords_negGradientFlow g hf hfin hcrit).isCompact
 
 variable (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hfin : (criticalPoints 𝓘(ℝ, E) f).Finite)
-  {c : ι → ℝ} (hc : ∀ i (x : criticalPoints 𝓘(ℝ, E) f), c i ≠ f x)
-include hfin hc
+  {c : ι → ℝ}
+include hfin
 
 /-- **The spaces of broken trajectories of the negative gradient flow are closed** in the space
 of all records on their levels, when `f` has finitely many critical points and none of the
-countably many levels of `c` is a critical value, for any metric. -/
-theorem isClosed_brokenTrajectorySpace_negGradientFlow (x y : M) :
+countably many levels of `c` strictly between `f y` and `f x` is a critical value, for any
+metric. -/
+theorem isClosed_brokenTrajectorySpace_negGradientFlow (x y : M)
+    (hc : ∀ i : c ⁻¹' Ioo (f y) (f x), ∀ z : criticalPoints 𝓘(ℝ, E) f, c i ≠ f z) :
     IsClosed ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
   have := Manifold.metrizableSpace 𝓘(ℝ, E) M
   Flow.isClosed_brokenTrajectorySpace (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset)
-    (fun i y hy ↦ hc i ⟨y, (forall_negGradientFlow_eq_self_iff g hf).1 hy⟩) x y
+    (hfin.subset (setOf_forall_negGradientFlow_eq_self g hf).subset) x y
+    fun i z hz ↦ hc i ⟨z, (forall_negGradientFlow_eq_self_iff g hf).1 hz⟩
 
 /-- **The spaces of broken trajectories of the negative gradient flow are compact**, when `f` has
-finitely many critical points and none of the countably many levels of `c` is a critical value,
-for any metric.
+finitely many critical points and none of the countably many levels of `c` strictly between
+`f y` and `f x` is a critical value, for any metric.
 
 Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isCompact_morseBrokenTrajectorySpace`
 proves this for an adapted Morse–Smale pseudo-gradient of a Morse function; here neither
 adaptedness nor the Morse–Smale condition is assumed. -/
-theorem isCompact_brokenTrajectorySpace_negGradientFlow (x y : M) :
+theorem isCompact_brokenTrajectorySpace_negGradientFlow (x y : M)
+    (hc : ∀ i : c ⁻¹' Ioo (f y) (f x), ∀ z : criticalPoints 𝓘(ℝ, E) f, c i ≠ f z) :
     IsCompact ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
-  (isClosed_brokenTrajectorySpace_negGradientFlow g hf hfin hc x y).isCompact
+  (isClosed_brokenTrajectorySpace_negGradientFlow g hf hfin x y hc).isCompact
 
 /-- **The spaces of broken trajectories of the negative gradient flow are compact spaces**, when
-`f` has finitely many critical points and none of the countably many levels of `c` is a critical
-value, for any metric. -/
-theorem compactSpace_brokenTrajectorySpace_negGradientFlow (x y : M) :
+`f` has finitely many critical points and none of the countably many levels of `c` strictly
+between `f y` and `f x` is a critical value, for any metric. -/
+theorem compactSpace_brokenTrajectorySpace_negGradientFlow (x y : M)
+    (hc : ∀ i : c ⁻¹' Ioo (f y) (f x), ∀ z : criticalPoints 𝓘(ℝ, E) f, c i ≠ f z) :
     CompactSpace ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
-  isCompact_iff_compactSpace.1 (isCompact_brokenTrajectorySpace_negGradientFlow g hf hfin hc x y)
+  isCompact_iff_compactSpace.1 (isCompact_brokenTrajectorySpace_negGradientFlow g hf hfin x y hc)
+
+variable (hc : ∀ i (x : criticalPoints 𝓘(ℝ, E) f), c i ≠ f x)
+include hc
 
 /-- **The composition maps of the negative gradient flow are closed embeddings**, when `f` has
 finitely many critical points and none of the countably many levels of `c` is a critical value,

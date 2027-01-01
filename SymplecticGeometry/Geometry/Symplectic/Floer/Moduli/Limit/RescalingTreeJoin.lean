@@ -44,8 +44,8 @@ and with at least two trees the joined tree is `P` with its leaves replaced
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding`:
   the single tree, or the trees put in place of the leaves of the tree of rescaled differences of
   their points, each a full subtree of the joined tree; the levels of the joined tree that come
-  from none of them are constant levels of a tree of rescaled differences of the points, based
-  at their limit, with the constant sphere `m`.
+  from none of them are constant levels of a tree of rescaled differences whose points are
+  exactly the given points, based at their limit, with the constant sphere `m`.
 
 ## References
 
@@ -139,8 +139,9 @@ is a sphere `V a j` of some `S a` or the constant map `m`, and embeddings `ιS a
   and the constant sphere `m` on the other levels of `P` (`IsReplaceLeavesEmbedding`).
 
 In both cases, every level of `R` is the image of a level of some `S a` or a constant level of a
-tree of rescaled differences along `φ` whose points are among the `z a`
-(`IsConstRescaledLevel`), based at `q`, whose constant sphere is the map `m`. -/
+tree of rescaled differences along `φ` whose points are exactly the `z a`
+(`IsConstRescaledLevelWithPoints`, with the set of points `range z`), based at `q`, whose constant
+sphere is the map `m`. -/
 theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     {z : s → ℕ → ℝ × ℝ} (hz : ∀ᶠ ν in atTop, Injective (z · ν)) {q : ℝ × ℝ}
     (hq : ∀ a, Tendsto (z a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) {S : s → BubbleLevelTree 0}
@@ -155,8 +156,8 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
           (ε : P.ι → ℕ → ℝ), P.IsRescalingTree z q φ e c ε ∧
           ∃ ιP, R.IsReplaceLeavesEmbedding U P e m V ιS ιP) ∧
       ∀ X, (∃ a j, ιS a j = X) ∨
-        R.IsConstRescaledLevel U φ (fun (_ : Unit) y ↦ ∃ a, z a = y)
-          (fun _ wQ m' ↦ wQ = q ∧ m' = m) X := by
+        R.IsConstRescaledLevelWithPoints U φ (fun (_ : Unit) y ↦ ∃ a, z a = y)
+          (fun _ wQ m' ↦ wQ = q ∧ m' = m) (fun _ Z ↦ Z = range z) X := by
   rcases subsingleton_or_nontrivial s with hs | hs
   · -- A single tree, with its root pinned at `w₀`.
     obtain ⟨a⟩ := ‹Nonempty s›
@@ -177,7 +178,8 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     have hR := isReplaceLeavesEmbedding_replaceLeaves P e h.apply_ne_root h.parent_ne_some_apply
       S V m
     refine ⟨φ, hφ, _, _, _, hst, hsame, fun X ↦ ?_, hR.inr, .inr ⟨hs, P, e, c, ε, h, _, hR⟩,
-      hR.exists_eq_or_isConstRescaledLevel h (s := ()) (fun a ↦ ⟨a, rfl⟩) ⟨rfl, rfl⟩⟩
+      hR.exists_eq_or_isConstRescaledLevelWithPoints h (s := ()) (fun a ↦ ⟨a, rfl⟩) ⟨rfl, rfl⟩
+        rfl⟩
     rcases hlev X with ⟨-, -, -, hX⟩ | ⟨a, j, -, hX⟩
     exacts [.inr hX, .inl ⟨a, j, hX⟩]
 
