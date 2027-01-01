@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryMap
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
 
 /-!
@@ -29,19 +29,16 @@ this is why the face is an argument. Each factor of the map is an isomorphism, s
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafCornerMap k hB hF hC`: the morphism from the
   inverse image along `C → B` of `hB.orientationSheaf k` to `hC.orientationSheaf k` made of
   the inverse image to `C` of `hF.orientationSheafRestrictMap` (for the charts
-  `hB.chartedSpace` of `B`), the inverse image to `C` of `hF.orientationSheafBoundaryIso`, and
-  `hC.orientationSheafRestrictMap` (for the charts `hF.boundary.chartedSpace` of `bF`), with
+  `hB.chartedSpace` of `B`) and the boundary map
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryMap` from `F` to `C`, with
   `TopCat.Sheaf.pullbackCompIsoOfEq` between the iterated inverse images. Its unfolding is
-  `orientationSheafCornerMap_def`. It is built like
-  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.regStratumBoundaryMap`, with the
-  restriction from `B` to `F` in front.
+  `orientationSheafCornerMap_def`.
 
 ## Main results
 
 * `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafCornerMap`: the map is an isomorphism,
-  by `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafRestrictMap` for its two restriction
-  maps. The proof follows
-  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.isIso_regStratumBoundaryMap`.
+  by `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafRestrictMap` for its restriction
+  map from `B` to `F` and `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafBoundaryMap`.
 
 ## References
 
@@ -68,9 +65,9 @@ Hausdorff manifold with boundary of dimension `d` with `F ⊆ B` and `F ∖ bF` 
 open in `bF`. This is the morphism of sheaves of `k`-modules on `C` from the inverse image
 of `hB.orientationSheaf k` along `C → B` to `hC.orientationSheaf k` that goes through `F`:
 the inverse image to `C` of the restriction map `orientationSheafRestrictMap` from `B` to `F`,
-then the inverse image to `C` of the boundary isomorphism `orientationSheafBoundaryIso` of `F`,
-then the restriction map from `bF` to `C`. The inverse images along `C → B` and `C → F → B`,
-and along `C → F` and `C → bF → F`, are identified by `TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+then the boundary map `orientationSheafBoundaryMap` from `F` to `C`, which passes through the
+boundary isomorphism of `F` and the restriction map from `bF` to `C`. The inverse images along
+`C → B` and `C → F → B` are identified by `TopCat.Sheaf.pullbackCompIsoOfEq`. -/
 noncomputable def orientationSheafCornerMap (hB : IsManifoldBoundaryPair B bB d)
     (hF : IsManifoldBoundaryPair F bF d) (hC : IsManifoldBoundaryPair C bC (d - 1))
     (hFB : F ⊆ B) (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hCbF : C ⊆ bF)
@@ -78,9 +75,7 @@ noncomputable def orientationSheafCornerMap (hB : IsManifoldBoundaryPair B bB d)
     (TopCat.Sheaf.pullback (ModuleCat.{w} k)
         (TopCat.ofHom (ContinuousMap.inclusion (hCbF.trans (hF.subset.trans hFB))))).obj
         (hB.orientationSheaf k) ⟶ hC.orientationSheaf k :=
-  haveI := hF.t2Space_boundary
   letI := hB.chartedSpace
-  letI := hF.boundary.chartedSpace
   ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
       (TopCat.ofHom_inclusion_comp_ofHom_inclusion (hCbF.trans hF.subset) hFB)).app _).inv ≫
     (TopCat.Sheaf.pullback (ModuleCat.{w} k)
@@ -89,29 +84,19 @@ noncomputable def orientationSheafCornerMap (hB : IsManifoldBoundaryPair B bB d)
           (eqToHom (hB.orientationSheaf_def k)) ≫
         hF.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hFB
           hFopen Module.finrank_ulift_euclideanSpace_fin) ≫
-    ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-      (TopCat.ofHom_inclusion_comp_ofHom_inclusion hCbF hF.subset)).app _).inv ≫
-    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hCbF))).map
-      ((hF.orientationSheafBoundaryIso k).hom ≫ eqToHom (hF.boundary.orientationSheaf_def k)) ≫
-    hC.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} (d - 1).toNat) hCbF
-      hCopen Module.finrank_ulift_euclideanSpace_fin
+    orientationSheafBoundaryMap k hF hC rfl hCbF hCopen
 
 /-- The map `orientationSheafCornerMap` through the face `F` is the comparison of the inverse
 images along `C → B` and `C → F → B`, then the inverse image along `C → F` of
 `orientationSheafRestrictMap` from `B`, with charts `hB.chartedSpace`, to `F`, the orientation
-sheaf of `B` being read through `orientationSheaf_def`, then the comparison of the inverse
-images along `C → F` and `C → bF → F`, then the inverse image along `C → bF` of
-`orientationSheafBoundaryIso` of `F`, read in the orientation sheaf of `bF` for its charts
-through `orientationSheaf_def`, then `orientationSheafRestrictMap` from `bF`, with charts
-`hF.boundary.chartedSpace`, to `C`. -/
+sheaf of `B` being read through `orientationSheaf_def`, then `orientationSheafBoundaryMap` from
+`F` to `C`. -/
 theorem orientationSheafCornerMap_def (hB : IsManifoldBoundaryPair B bB d)
     (hF : IsManifoldBoundaryPair F bF d) (hC : IsManifoldBoundaryPair C bC (d - 1))
     (hFB : F ⊆ B) (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hCbF : C ⊆ bF)
     (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) :
     orientationSheafCornerMap k hB hF hC hFB hFopen hCbF hCopen =
-      haveI := hF.t2Space_boundary
       letI := hB.chartedSpace
-      letI := hF.boundary.chartedSpace
       ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (TopCat.ofHom_inclusion_comp_ofHom_inclusion (hCbF.trans hF.subset) hFB)).app _).inv ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k)
@@ -121,30 +106,21 @@ theorem orientationSheafCornerMap_def (hB : IsManifoldBoundaryPair B bB d)
               (eqToHom (hB.orientationSheaf_def k)) ≫
             hF.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hFB
               hFopen Module.finrank_ulift_euclideanSpace_fin) ≫
-        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-          (TopCat.ofHom_inclusion_comp_ofHom_inclusion hCbF hF.subset)).app _).inv ≫
-        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hCbF))).map
-          ((hF.orientationSheafBoundaryIso k).hom ≫ eqToHom (hF.boundary.orientationSheaf_def k)) ≫
-        hC.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} (d - 1).toNat) hCbF
-          hCopen Module.finrank_ulift_euclideanSpace_fin :=
+        orientationSheafBoundaryMap k hF hC rfl hCbF hCopen :=
   (rfl)
 
-/-- **The map of orientation sheaves through a face at a corner is an isomorphism.** Its two
-restriction maps are isomorphisms by `isIso_orientationSheafRestrictMap`, and its other factors
-are inverse images of isomorphisms or comparisons of inverse images. -/
+/-- **The map of orientation sheaves through a face at a corner is an isomorphism.** Its
+restriction map from `B` to `F` is one by `isIso_orientationSheafRestrictMap`, its boundary map
+by `isIso_orientationSheafBoundaryMap`, and its other factor is a comparison of inverse
+images. -/
 instance isIso_orientationSheafCornerMap (hB : IsManifoldBoundaryPair B bB d)
     (hF : IsManifoldBoundaryPair F bF d) (hC : IsManifoldBoundaryPair C bC (d - 1))
     (hFB : F ⊆ B) (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hCbF : C ⊆ bF)
     (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) :
     IsIso (orientationSheafCornerMap k hB hF hC hFB hFopen hCbF hCopen) := by
-  have := hF.t2Space_boundary
   let := hB.chartedSpace
-  let := hF.boundary.chartedSpace
   have := hF.isIso_orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
     hFB hFopen Module.finrank_ulift_euclideanSpace_fin
-  have := hC.isIso_orientationSheafRestrictMap k
-    (modelWithCornersHalfSpaceOrSelf.{w} (d - 1).toNat) hCbF hCopen
-    Module.finrank_ulift_euclideanSpace_fin
   rw [orientationSheafCornerMap_def]
   infer_instance
 

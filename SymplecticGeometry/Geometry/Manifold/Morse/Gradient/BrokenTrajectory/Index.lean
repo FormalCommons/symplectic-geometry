@@ -52,7 +52,7 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords`: when `ind p ≤ ind r + 1`,
   broken trajectories from `p` to `r` are unbroken;
 * `finite_unstableSet_inter_stableSet_inter_level`: when `ind p = ind r + 1`, every level slice
-  `Wᵘ(p) ∩ Wˢ(r) ∩ {f = c}` is finite.
+  `Wᵘ(p) ∩ Wˢ(r) ∩ f ⁻¹' {c}` is finite.
 
 The finiteness adapts the proof of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.finite_unstableSet_inter_stableSet_inter_level`
@@ -201,14 +201,13 @@ private theorem isClosed_unstableSet_inter_stableSet_inter_level_of_forall_ne
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p ≤ manifoldMorseIndex 𝓘(ℝ, E) f r + 1) {c : ℝ}
     (hcrit : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, c ≠ f y) :
     IsClosed ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
-      {x | f x = c}) := by
+      f ⁻¹' {c}) := by
   have hset : (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
-      {x | f x = c} = (fun x (_ : Unit) ↦ x) ⁻¹'
+      f ⁻¹' {c} = (fun x (_ : Unit) ↦ x) ⁻¹'
         (negGradientFlow g hf).brokenTrajectoryRecords f p r fun _ ↦ c := by
     rw [h.brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords hf hmorse hpr hind]
     ext x
-    simp only [mem_preimage, Flow.mem_trajectoryRecords, mem_inter_iff, mem_ofPred_eq,
-      forall_const]
+    simp only [mem_preimage, Flow.mem_trajectoryRecords, mem_inter_iff, forall_const]
     constructor
     · rintro ⟨hx, hxc⟩
       exact ⟨x, hx, hxc, 0, Flow.map_zero_apply _ x⟩
@@ -221,12 +220,12 @@ private theorem isClosed_unstableSet_inter_stableSet_inter_level_of_forall_ne
 
 /-- **Finiteness of the index-one trajectories on a level.** Let `f` be a Morse function whose
 negative gradient for `g` is Morse–Smale, and `p`, `r` points of `M` with `ind p = ind r + 1`.
-Then for every value `c` the level slice `Wᵘ(p) ∩ Wˢ(r) ∩ {f = c}` is finite. -/
+Then for every value `c` the level slice `Wᵘ(p) ∩ Wˢ(r) ∩ f ⁻¹' {c}` is finite. -/
 theorem finite_unstableSet_inter_stableSet_inter_level (h : IsMorseSmaleGradient g f)
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f r + 1) (c : ℝ) :
     ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
-      {x | f x = c}).Finite := by
+      f ⁻¹' {c}).Finite := by
   have hpr : p ≠ r := by rintro rfl; omega
   by_cases hc : f r < c ∧ c < f p
   swap
@@ -234,7 +233,7 @@ theorem finite_unstableSet_inter_stableSet_inter_level (h : IsMorseSmaleGradient
     refine finite_empty.subset fun y hy ↦ hc ?_
     exact hy.2 ▸ mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpr hy.1
   rcases eq_empty_or_nonempty ((negGradientFlow g hf).unstableSet p ∩
-    (negGradientFlow g hf).stableSet r ∩ {x | f x = c}) with he | ⟨z, hz⟩
+    (negGradientFlow g hf).stableSet r ∩ f ⁻¹' {c}) with he | ⟨z, hz⟩
   · rw [he]
     exact finite_empty
   -- The ends of a trajectory are critical points, hence nondegenerate.
@@ -246,7 +245,7 @@ theorem finite_unstableSet_inter_stableSet_inter_level (h : IsMorseSmaleGradient
   obtain ⟨c', hc', hc'crit⟩ := (Ioo_infinite (hc.1.trans hc.2)).exists_notMem_finite
     (hmorse.finite_criticalPoints.image f)
   have hfin : ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
-      {x | f x = c'}).Finite :=
+      f ⁻¹' {c'}).Finite :=
     (h.isClosed_unstableSet_inter_stableSet_inter_level_of_forall_ne hf hmorse hpr hind.le
       fun y hy hy' ↦ hc'crit ⟨y, hy, hy'.symm⟩).isCompact.finite
       (h.isDiscrete_unstableSet_inter_stableSet_level hf hp hr hind c')
