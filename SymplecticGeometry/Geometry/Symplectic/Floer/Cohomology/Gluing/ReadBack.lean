@@ -293,13 +293,34 @@ def cylinderCoreForm (ρ₀ : ℝ) (i : Fin (x.domain.length + 1))
   (g.coreForm hr ρ₀ (x.domain.cylinders i) η (g.cylinderCorePoint q)).comp
     (OnePoint.cylinderExpDeriv q)
 
-@[simp]
-theorem cylinderCoreForm_apply (ρ₀ : ℝ) (i : Fin (x.domain.length + 1))
+/-- The read-back in the coordinates `(s, t)` on `a` is the read-back `coreForm` at the point
+`e^{2π(s + i t)}` of the core, on the image of `a` under `OnePoint.cylinderExpDeriv`. -/
+theorem cylinderCoreForm_apply_eq_coreForm (ρ₀ : ℝ) (i : Fin (x.domain.length + 1))
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (q : g.cylinderCore ρ₀ i) (a : ℝ × ℝ) :
     g.cylinderCoreForm hr ρ₀ i η q a =
       g.coreForm hr ρ₀ (x.domain.cylinders i) η (g.cylinderCorePoint q)
         (OnePoint.cylinderExpDeriv q a) :=
   (rfl)
+
+/-- The read-back in the coordinates `(s, t)` on `a`: the value of `η`, in the class of the
+cylinder, at the image `g.coreMoebius (x.domain.cylinders i) • z` of the point
+`z = e^{2π(s + i t)}` of the core, on the image of `a` under `OnePoint.cylinderExpDeriv` and then
+under the derivative at `z` of the Möbius transformation.
+
+`simp` does not reach this through `cylinderCoreForm_apply_eq_coreForm`, `coreForm_def` and
+`classForm_apply`: the tangent vector `OnePoint.cylinderExpDeriv q a` lies in the tangent space at
+`e^{2π(s + i t)}`, which is that at `g.cylinderCorePoint q` only by unfolding
+`cylinderCorePoint`, so `classForm_apply` does not match. -/
+@[simp]
+theorem cylinderCoreForm_apply (ρ₀ : ℝ) (i : Fin (x.domain.length + 1))
+    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (q : g.cylinderCore ρ₀ i) (a : ℝ × ℝ) :
+    g.cylinderCoreForm hr ρ₀ i η q a =
+      η (g.coreClass hr (x.domain.cylinders i))
+        (g.coreMoebius (x.domain.cylinders i) • (g.cylinderCorePoint q : OnePoint ℂ))
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+          (g.coreMoebius (x.domain.cylinders i) • · : OnePoint ℂ → OnePoint ℂ)
+          (g.cylinderCorePoint q) (OnePoint.cylinderExpDeriv q a)) :=
+  g.classForm_apply hr _ _ η _ _
 
 /-- **The read-back of a `(0,1)`-form to a cylinder, in the coordinates `(s, t)`, is complex
 antilinear**: if `η` is a `(0,1)`-form at the image of the point `e^{2π(s + i t)}` of the core,
@@ -314,7 +335,7 @@ theorem cylinderCoreForm_apply_zero_one [∀ w z, Module ℂ (V w z)] (ρ₀ : �
         (g.coreMoebius (x.domain.cylinders i) • (g.cylinderCorePoint q : OnePoint ℂ)))) :
     g.cylinderCoreForm hr ρ₀ i η q (0, 1) =
       -(Complex.I • g.cylinderCoreForm hr ρ₀ i η q (1, 0)) := by
-  rw [cylinderCoreForm_apply, cylinderCoreForm_apply, coreForm_def]
+  rw [cylinderCoreForm_apply_eq_coreForm, cylinderCoreForm_apply_eq_coreForm, coreForm_def]
   exact OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm
     (g.isZeroOneForm_classForm hr _ _ _ hη)
 
