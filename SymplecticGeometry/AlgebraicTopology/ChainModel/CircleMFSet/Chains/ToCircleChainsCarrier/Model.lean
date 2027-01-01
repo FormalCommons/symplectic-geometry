@@ -462,6 +462,13 @@ theorem cellFstPairMap_fst_apply (x : Y.base.cell i × ℂ) :
     (B' := (∅ : Set (TopCat.of (Y.base.cell i)))) _ _ x).trans (TopCat.ofHom_apply _ _)
 
 variable (Y i) in
+/-- On ambient spaces, `cellFstPairMap` is the first projection. -/
+theorem cellFstPairMap_fst :
+    TopPair.Hom.fst (cellFstPairMap Y i) =
+      TopCat.ofHom (ContinuousMap.fst : C(Y.base.cell i × ℂ, Y.base.cell i)) :=
+  TopPair.ofSubsetMap_fst _ _
+
+variable (Y i) in
 /-- The zero section $p \mapsto (p, 0)$ of $\mathrm{cell}(i) \times \mathbb C$, as a map of pairs
 with empty subspaces. -/
 def cellZeroSectionPairMap :
@@ -477,6 +484,13 @@ theorem cellZeroSectionPairMap_fst :
       TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk (ContinuousMap.const _ (0 : ℂ))) :=
   TopPair.ofSubsetMap_fst _ _
 
+/-- On ambient spaces, `cellZeroSectionPairMap` is $p \mapsto (p, 0)$, at a point. -/
+@[simp]
+theorem cellZeroSectionPairMap_fst_apply (p : Y.base.cell i) :
+    TopPair.Hom.fst (cellZeroSectionPairMap Y i) p = (p, 0) := by
+  rw [cellZeroSectionPairMap_fst]
+  exact (TopCat.ofHom_apply _ _).trans (ContinuousMap.prod_eval _ _ _)
+
 /-- **The model map lies over $k_\sigma$, as maps of pairs**: $K_\sigma$ followed by the projection
 of the Borel line bundle pair is the first projection followed by $k_\sigma$. -/
 theorem lineBundleModelPairMap_comp_lineBundleProj :
@@ -484,7 +498,7 @@ theorem lineBundleModelPairMap_comp_lineBundleProj :
       cellFstPairMap Y i ≫ pairSectionBorelPairMap P e σ := by
   refine TopPair.hom_ext_of_fst _ ?_
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, lineBundleModelPairMap_fst,
-    pairSectionBorelPairMap_fst, lineBundleProj_app_fst, cellFstPairMap, TopPair.ofSubsetMap_fst]
+    pairSectionBorelPairMap_fst, lineBundleProj_app_fst, cellFstPairMap_fst]
   exact TopCat.hom_ext (thomPairProj_comp_lineBundleModelMap P e σ)
 
 /-- **The model map on the zero section, as maps of pairs**: the zero section
