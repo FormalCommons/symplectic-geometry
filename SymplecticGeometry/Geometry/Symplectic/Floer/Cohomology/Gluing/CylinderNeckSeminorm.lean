@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Sobolev.Cylinder.RestrictSeminorm
+public import TauCeti.Analysis.Sobolev.Cylinder
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Norm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ReadBack
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
@@ -67,8 +67,9 @@ of the cylinder `i` (`GluingParam.glueCylinderForm_apply_eq_coreClass`, which ho
 the frame `(Φ i).toEquiv` of `x.sobolevL`, a relation on the ends with the value of a one-form
 in the class of the cylinder `i`, weighted by `κ` as `x.sobolevDomain` weights the cylinders,
 is a relation with its weighted read-back
-(`GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`); as above, the seminorms on the ends
-then depend only on that weighted read-back.
+(`GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`), so that the `L^r` seminorm
+`MeasureTheory.Lp.restrictSeminorm ℝ` on the ends depends only on that weighted read-back, by
+`MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`.
 
 ## Main definitions
 
