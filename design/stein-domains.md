@@ -259,10 +259,10 @@ holomorphic functions are and what *Holomorphic quantitative
 transversality* needs. API: `contMDiffNear_iff` (`_def` form),
 `ContMDiffNear.mono` (a smaller set), `of_le` (a lower order),
 `contMDiffOn` (on `V` itself), `ContMDiff.contMDiffNear`, `congr` (two
-functions equal near `V`), `add`, `mul`, `smul`, `comp` with a smooth map of
-the target, and `exists_contMDiff_eqOn_nhdsSet` (`[T2Space M]
+functions equal near `V`), `add`, `mul`, `smul`, `ContMDiff.comp_contMDiffNear` (a smooth map of
+the target after it), and `exists_contMDiff_eqOn_nhdsSet` (`[T2Space M]
 [SigmaCompactSpace M]`, `V` closed): a function smooth near `V` agrees near
-`V` with a smooth function on `M`, by Mathlib's
+`V` with a smooth function on `M`, by Tau Ceti's
 `IsClosed.exists_contMDiffMap_eqOn`.
 
 Main result, the agreement with the plan's smooth functions:
@@ -272,10 +272,9 @@ Main result, the agreement with the plan's smooth functions:
   over `EuclideanHalfSpace (n + 1)` and `e : W → M` a smooth embedding with
   `range e = {ρ ≤ 0}`. A function `g : W → F` to a real Banach space is
   smooth exactly when `g = f ∘ e` for some `f` smooth near `{ρ ≤ 0}`. One
-  direction is `ContMDiffOn.comp`; the other transports `g` to the sublevel
+  direction is `ContMDiffOn.comp_contMDiff`; the other transports `g` to the sublevel
   by `scalarRegularSublevelDiffeomorph` and applies
-  `TauCeti.exists_contMDiff_extension_of_forall_mem_atlas_halfSpaceChart`
-  with `TauCeti.forall_mem_atlas_scalarRegularSublevel`.
+  `TauCeti.exists_contMDiff_extension_scalarRegularSublevel`.
 
 ### `Geometry/Manifold/Complex/SteinDomain/Basic.lean`
 
