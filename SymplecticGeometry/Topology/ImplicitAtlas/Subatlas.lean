@@ -55,9 +55,13 @@ uses Mathlib's `Homeomorph.isStrictMap_comp_iff` and the library's
 `MulEquiv.restrict₂_piFinsetMap_eq_one_iff`. The subatlas and its covering hypothesis
 (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_subtype_eq_univ`) follow Tau Ceti's
 `TauCeti.ImplicitAtlas.restrict`, and the API of the subatlas follows Tau Ceti's API of
-`restrict`. Tau Ceti's module does not expose the definition of `TauCeti.ImplicitAtlas.relabel`,
-which this file imports with `import all` to prove `TauCeti.ImplicitAtlas.toCore_relabel` by
-unfolding it.
+`restrict`. That covering hypothesis and
+`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_of_surjective`, used below, are both cases of
+`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_eq_univ`: for an embedding `f : A' ↪ A`, if the
+footprints `V_I` with `(I : Set A) ⊆ Set.range f` cover `X`, then so do the footprints
+`V_(f I)` for finite `I ⊆ A'`. Tau Ceti's module does not expose the definition of
+`TauCeti.ImplicitAtlas.relabel`, which this file imports with `import all` to prove
+`TauCeti.ImplicitAtlas.toCore_relabel` by unfolding it.
 
 An isomorphism of cores `𝒜 ≅ 𝒜'` induces an isomorphism of their relabellings,
 `TauCeti.ImplicitAtlas.Core.Iso.relabelCore`. Tau Ceti states this only for implicit atlases
@@ -84,10 +88,7 @@ For an equivalence `e : A' ≃ A` of index types, relabelling a core along `e` a
 `e.symm` gives a core isomorphic to `𝒜` (`TauCeti.ImplicitAtlas.Core.relabelRelabelSymmIso`). It is
 built from the three isomorphisms above; the covering hypotheses of both relabellings hold since
 `e` and `e.symm` are onto (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_of_surjective`). Tau
-Ceti has no relabelling along an equivalence. This lemma and the covering
-hypothesis of the subatlas are both cases of
-`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_eq_univ`: if the footprints `V_I` with `I` in
-the range of `f` cover `X`, then so do the footprints `V_(f I)`.
+Ceti has no relabelling along an equivalence.
 
 The boundary atlas of the relabelling is the relabelling of the boundary atlas, up to the
 isomorphism `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`, whose pieces are
