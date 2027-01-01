@@ -135,6 +135,32 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
 
 variable (k : Type w) [CommRing k]
 
+/-- **`H⁰` of the relative cone of `N ⊆ F × Y_IJ` along the preimages of the deformation slice,
+as `H⁰` of the relative cone of `univ ×ˢ ∂Y_IJ` along `{0} × L_K`.** Let `F = E_(B ∖ I)`,
+`Y_IJ = regLocusSlice hIJ`, `∂Y_IJ` the range of `regLocusSliceBoundaryAtlasInclusion` and
+`o_S = k ⊗ o(E_S)`. For natural numbers `a = d + dim E_I` and `n = d + dim E_B`, the functor
+`K ↦ H⁰` of the relative cone of `N ⊆ F × Y_IJ` along `deformationSlice⁻¹ Z_K` in degree `n` with
+coefficients `o_B^∨` is the functor `K ↦ H⁰` of the relative cone of
+`univ ×ˢ ∂Y_IJ ⊆ F × Y_IJ` along `{0} × L_K` in degree `dim F + a` with the same coefficients,
+read as the dual of `k ⊗ o(E_B)`. -/
+theorem deformationSliceBoundary_relativeConeKPresheafOf_homology_eq {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
+    relativeConeKPresheafOf ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
+        (𝒜.deformationSliceBoundary hIJ hJB) (𝒜.deformationSliceSupportHom hIJ hJB) n ⋙
+        HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0 =
+      relativeConeKPresheafOf
+          (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α))))
+          (univ ×ˢ range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+          (prodSupportOf {(0 : (α : ↥(B \ I)) → E α)}
+            (𝒜.deformationSliceZeroSupportHom hIJ hJB))
+          (finrank ℝ ((α : ↥(B \ I)) → E α) + a) ⋙
+        HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0 := by
+  rw [← 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion hIJ hJB,
+    ← prodSupportOf_deformationSliceZeroSupportHom,
+    ← finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn,
+    Representation.dualOrientationLine_obj, Nat.cast_add]
+
 /-- **`𝓗⁰` of the relative cone on the slice with coefficients in the dual orientation line of
 `E_B`.** Let `F = E_(B ∖ I)`, `Y_IJ = regLocusSlice hIJ`, `N ⊆ F × Y_IJ` the boundary slice,
 `∂Y_IJ ⊆ Y_IJ` the boundary of the slice (the range of
@@ -159,11 +185,8 @@ def deformationSliceRelativeConeHomologyIso [T2Space X] {I J B : Finset A} (hIJ 
         HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0) ⋙
         tensorRight
           (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) :=
-  eqToIso (by
-    rw [← 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion hIJ hJB,
-      ← prodSupportOf_deformationSliceZeroSupportHom,
-      ← finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn,
-      Representation.dualOrientationLine_obj, Nat.cast_add]) ≪≫
+  eqToIso
+    (𝒜.deformationSliceBoundary_relativeConeKPresheafOf_homology_eq k hIJ hJB ha hn) ≪≫
     relativeConeOrientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α)
       (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) a
       (𝒜.deformationSliceZeroSupportHom hIJ hJB)
@@ -174,11 +197,8 @@ theorem deformationSliceRelativeConeHomologyIso_def [T2Space X] {I J B : Finset 
     (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
     (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
     𝒜.deformationSliceRelativeConeHomologyIso k hIJ hJB ha hn =
-      eqToIso (by
-        rw [← 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion hIJ hJB,
-          ← prodSupportOf_deformationSliceZeroSupportHom,
-          ← finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn,
-          Representation.dualOrientationLine_obj, Nat.cast_add]) ≪≫
+      eqToIso
+        (𝒜.deformationSliceBoundary_relativeConeKPresheafOf_homology_eq k hIJ hJB ha hn) ≪≫
         relativeConeOrientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α)
           (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) a
           (𝒜.deformationSliceZeroSupportHom hIJ hJB)
