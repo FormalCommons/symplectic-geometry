@@ -7,9 +7,11 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceHomologyOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceHomologyZero
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.AbsoluteSliceConeHomologyZero
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceConeHomologyOrientation
 
 /-!
-# `H⁰` of the partial complex over `V_I ∩ V_J`
+# `H⁰` of the partial complexes over `V_I ∩ V_J`
 
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a Hausdorff space `X`,
 `k` a commutative ring where each isotropy group `Γ_α` has invertible order, `I ⊆ J ⊆ B` finite
@@ -31,6 +33,17 @@ is the pullback to `W` of the composite of
 followed by `regLocusSliceTwistedLocalHomologyVirtualRelBoundaryIso`, which covers every natural
 `a`, the case `a = 0` included. Its components are given by
 `partialVirtualComplexHomologyZeroOverlapIso_hom_app`.
+
+The absolute counterpart,
+`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplexHomologyZeroOverlapIso`,
+identifies the pullback to `W` of the cohomology in degree `0` of the absolute partial virtual
+complex `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex` with the K-presheaf of
+the restriction to `W` of the virtual orientation sheaf `virtualOrientationSheaf 𝒜 k`. It is
+built in the same way, from `absolutePartialVirtualSliceComplexHom`
+(`quasiIso_absolutePartialVirtualSliceComplexHom_app`),
+`absolutePartialVirtualSliceComplexHomologyZeroIso` and
+`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso`, and its components are given by
+`absolutePartialVirtualComplexHomologyZeroOverlapIso_hom_app`.
 
 ## References
 
@@ -108,6 +121,57 @@ theorem partialVirtualComplexHomologyZeroOverlapIso_hom_app [T2Space X]
         (𝒜.regLocusSliceTwistedLocalHomologyVirtualRelBoundaryIso k hIJ hJB ha).hom.app K := by
   simp only [partialVirtualComplexHomologyZeroOverlapIso, Iso.trans_hom, Functor.mapIso_hom,
     NatTrans.comp_app, KPresheaf.pullback_map_app, Iso.symm_hom, asIso_inv,
+    NatIso.isIso_inv_app, Functor.whiskerRight_app, HomologicalComplex.homologyFunctor_map,
+    TopCat.hom_ofHom]
+  exact Category.assoc _ _ _
+
+/-- **`H⁰` of the absolute partial complex over `V_I ∩ V_J` as the virtual orientation sheaf.**
+Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a Hausdorff space `X`,
+`k` a commutative ring where each isotropy group `Γ_α` has invertible order, `I ⊆ J ⊆ B` and
+`W = V_I ⊓ V_J`. For a natural number `a = d + dim E_I`, the cohomology in degree `0` of the
+absolute partial virtual complex, pulled back to the compact sets of `W`, is isomorphic, as a
+K-presheaf on `W`, to the K-presheaf of the restriction to `W` of `virtualOrientationSheaf 𝒜 k`. -/
+def absolutePartialVirtualComplexHomologyZeroOverlapIso [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (hIJ : I ⊆ J) (hJB : J ⊆ B) {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) :
+    (KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).subtypeVal)).obj
+        (𝒜.absolutePartialVirtualComplex k I hJB ⋙ HomologicalComplex.homologyFunctor _ _ 0) ≅
+      Presheaf.toKPresheaf ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X)).sheafRestrict.obj (𝒜.virtualOrientationSheaf k)).obj :=
+  haveI := 𝒜.isIso_whiskerRight_absolutePartialVirtualSliceComplexHom_homologyFunctor k hΓ hIJ hJB 0
+  (KPresheaf.pullback _).mapIso
+      ((asIso (Functor.whiskerRight (𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB)
+          (HomologicalComplex.homologyFunctor _ _ 0))).symm ≪≫
+        𝒜.absolutePartialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha
+          (𝒜.natCast_regLocusDim_of_subset (hIJ.trans hJB) ha)) ≪≫
+    𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha
+
+/-- The components of `absolutePartialVirtualComplexHomologyZeroOverlapIso`: at a compact set `K`
+of `W = V_I ⊓ V_J`, with image `K'` in `X`, it is the inverse of the map induced on `H⁰` by
+`absolutePartialVirtualSliceComplexHom` at `K'`, then
+`absolutePartialVirtualSliceComplexHomologyZeroIso` at `K'` (for `n = regLocusDim B`), then
+`regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso` at `K`. -/
+theorem absolutePartialVirtualComplexHomologyZeroOverlapIso_hom_app [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (hIJ : I ⊆ J) (hJB : J ⊆ B) {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (K : (Compacts (TopCat.of (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X))))ᵒᵖ) :
+    haveI := 𝒜.quasiIso_absolutePartialVirtualSliceComplexHom_app k hΓ hIJ hJB
+      (op (K.unop.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J).subtypeVal
+        (map_continuous _)))
+    (𝒜.absolutePartialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB ha).hom.app K =
+      inv (HomologicalComplex.homologyMap ((𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB).app
+          (op (K.unop.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J).subtypeVal
+        (map_continuous _)))) 0) ≫
+        (𝒜.absolutePartialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha
+          (𝒜.natCast_regLocusDim_of_subset (hIJ.trans hJB) ha)).hom.app
+            (op (K.unop.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J).subtypeVal
+        (map_continuous _))) ≫
+        (𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha).hom.app
+          K := by
+  simp only [absolutePartialVirtualComplexHomologyZeroOverlapIso, Iso.trans_hom,
+    Functor.mapIso_hom, NatTrans.comp_app, KPresheaf.pullback_map_app, Iso.symm_hom, asIso_inv,
     NatIso.isIso_inv_app, Functor.whiskerRight_app, HomologicalComplex.homologyFunctor_map,
     TopCat.hom_ofHom]
   exact Category.assoc _ _ _

@@ -1335,7 +1335,7 @@ private theorem IsWeinsteinHomotopy.isWeinsteinStructure_collarFunction [T2Space
   have hn := hH.isNondegenerate_mextDeriv_collarForm Λ hF₀ hΛ hC hχ hχ₁ hχ₀ t
   have hGt : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ G :=
     (hH.contMDiff_collarFunction hχ₁ hχ₀ he hV hfV hFV).comp (contMDiff_const.prodMk contMDiff_id)
-  have hK : IsCompact (f ⁻¹' Iic c'') := hW.isProperMap.isCompact_preimage_Iic hW.bddBelow c''
+  have hK : IsCompact (f ⁻¹' Iic c'') := hW.isCompact_preimage_Iic c''
   have hmorse : IsGeneralizedMorse E G := by
     refine .of_forall_exists_eventuallyEq hGt fun x hx ↦ ?_
     -- Near a critical point, `G t` is `Ft t` or `f`: the collar holds none.

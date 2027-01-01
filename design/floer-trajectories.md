@@ -1780,8 +1780,9 @@ solutions of the linear equation.
   smooth functions of compact support in `Lp` on the cylinders).
 
 Of the plan's condition, unweighted $W^{k,p}$ with $k$ large (`KS994@1`,
-to which `D7YBY@5` defers), this design proves neither the higher orders
-nor the case without weight; `ERRATA.md` records how they relate
+to which `D7YBY@5` defers), this subsection proves neither the higher
+orders, which *The comparison at every order* below plans, nor the case
+without weight; `ERRATA.md` records how they relate
 (*Regular loci of thickened Floer trajectories ask for smooth decaying
 variations*).
 
@@ -1798,6 +1799,254 @@ Issues of the comparison, in build order:
 7. `Sobolev/Fredholm.lean`. Waits for 6.
 8. `Sobolev/Regularity.lean`. Waits for 7 and for issue 8 of the regular
    locus (`Regular/RegLocus.lean`).
+
+#### The comparison at every order (`Regular/Sobolev/HigherOrder/`)
+
+This subsection is the design that #33739 asks for before it is built. It
+plans the comparison of `regLocus` with the weighted `W^{k,p}`
+realizations, for every `k ≥ 1` and `2 ≤ p < ∞` with `k p > 2`. It
+follows the recommendation of item 6 of *The Sobolev class of the
+gluing* in `design/hamiltonian-floer-cohomology.md`, and the shorter
+route of the outside review on #33739, in place of that study's separate
+treatment of kernels and cokernels. No file of the subsection above
+changes, and nothing in `Floer/Cohomology/Gluing/` waits for these files.
+Nor do these files import anything under `Floer/Cohomology/`, since
+*Hamiltonian Floer cohomology* builds on this part: the single-trajectory
+lemmas of `Gluing/Linear/Exponent/` that `HigherOrder/H1.lean` uses move
+first to `Regular/Sobolev/`, by an issue of their own (issue 8 below).
+
+**Conventions.** As in Tau Ceti's `sobolevSuccL`, the index `k` of a
+declaration below is the order of the codomain: the realization of index
+`k` goes from order `k + 1` to order `k`, and the pairs of #33739 are
+`(k + 1, p)` with `2 < (k + 1) p`. The order-one realization is the
+existing `x.sobolevL w Φ hf 𝒜 κ r`, `2 < r < ∞`.
+
+**What it answers.**
+
+- *The directions `ė`.* They are already in `sobolevL`: the factor
+  `∀ α : A, α.val.2.E` of `SobolevProduct` is a variable of the domain,
+  and `sobolevFiniteTermL` carries it. The realization of every order
+  has the same finite factors and the same finite term, so "onto modulo
+  the directions `ė`" is plain surjectivity, as at order one.
+- *The regular locus.* The main theorem is stated through
+  `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`: its
+  right side keeps `Subsingleton (CategoryTheory.Aut x)` and the
+  quantifier over unfoldings `w` as they are, and only the surjectivity
+  of `sobolevL` is exchanged for that of the order-`k` realization, by
+  a linear statement at fixed `w`. It is phrased on the same footprint
+  and the same thickening `A'`; no larger thickening enters.
+- *Weights and exponents.* The weight stays `e^κ`, the same admissible
+  `κ` at every order, applied by conjugation as at order one. The
+  comparison is made with the order-one realization at an exponent
+  `r ≥ p`: `r = p` when `p > 2`, and any `2 < r < ∞` when `p = 2`
+  (then `k ≥ 1`). On a unit window, `W^{k + 1, p}` lies in `W^{1,r}`
+  when `p ≤ r` and `1/p - k/2 ≤ 1/r`, and the window norms sum in
+  `ℓ^p ⊂ ℓ^r`, with norm one. So the order-`(k + 1)` space lies in the
+  order-one space with the same weight. The remark of the review on the
+  rates concerns the anchored norms of bubble necks in the uniform
+  gluing, which do not occur here.
+- *The kept node.* At a fixed trajectory the spheres are closed surfaces
+  and the nodes are point conditions, as in `sobolevDomain`; there is no
+  anchored node, so the gap that the review found in item 3 (ii) of the
+  study does not arise. It concerns the uniform route only.
+- *Frames.* The window estimates of order `k` need bounds on `k`
+  derivatives of the coefficient field, uniformly on the cylinder.
+  `CylinderFrame` asks only for `C¹` convergence at the ends, and its
+  uses stay. The order-`k` statements ask that the coefficient field
+  lie in Tau Ceti's `TauCeti.smoothBoundedDerivatives`, below, with a
+  theorem that every cylinder has a frame for which it does, built as
+  in `Frame/Exists.lean`:
+  near each end that frame is `Ĝ (t, v (s, t))`, with `Ĝ` smooth, so its
+  derivatives are bounded once those of `v` are.
+
+**The route.** Write `X_h`, `Y_h` for the domain and codomain of index
+`k` at exponent `p`, `X_l`, `Y_l` for those of `sobolevL` at `r`,
+`i : X_h → X_l` and `j : Y_h → Y_l` for the inclusions, and `D_h`, `D_l`
+for the realizations, with `D_l ∘ i = j ∘ D_h`. This is the square of
+Tau Ceti's `TauCeti/Analysis/Fredholm/Regularity.lean` and
+`TauCeti/Algebra/Module/LinearMap/Index.lean`. Then `i` and `j` are
+injective, `j` has dense range (smooth sections of compact support lie in
+both codomains), the range of `D_l` is closed (`x.isFredholm_sobolevL`),
+and elliptic regularity gives: if `D_l ξ ∈ range j`, then
+`ξ ∈ range i`. From these alone, `i` maps `ker D_h` onto `ker D_l`, and
+`D_h` is onto if and only if `D_l` is: if `D_l` is onto, a preimage of
+`j η` is `i ξ'` and `D_h ξ' = η` by injectivity of `j`; if `D_h` is onto,
+the range of `D_l` is closed and contains the dense `range j`. Adjoint
+solutions are not used, so their decay is not assumed. Tau Ceti has
+these steps, so no abstract file is added: the kernels are
+`LinearMap.map_ker_eq_ker_of_regularity`, and the surjectivity follows
+from `LinearMap.comap_range_eq_range_of_regularity` with
+`ContinuousLinearMap.IsFredholm.range_sup_range_eq_top`, applied to the
+`IsFredholm` of `x.isFredholm_sobolevL`.
+
+**Files.**
+
+- `Analysis/Sobolev/Cylinder/Wkp/Basic.lean`:
+  `SymplecticGeometry.CylinderSobolev.Wkp F p k`, for `1 ≤ p < ∞`, the
+  closure in `Lp` of the strip, with values in the iterated jets
+  `∀ j : Fin (k + 1), ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ ℝ × ℝ) F`,
+  of the iterated jets of the test sections, as Tau Ceti's
+  `TauCeti.CylinderSobolev.W1p` is for one derivative. API: the
+  truncation `Wkp.truncL : Wkp F p (k + 1) →L[ℝ] Wkp F p k`, injective,
+  and `Wkp.toW1pL : Wkp F p (k + 1) →L[ℝ] W1p F p`, injective;
+  `Wkp.toLpL : Wkp F p k →L[ℝ] Lp F p stripMeasure`, injective, with
+  dense range; `Wkp.iteratedJet_mem`, the analogue of
+  `TauCeti.CylinderSobolev.toLp_jet_mem_W1p`: a smooth section of period
+  one whose iterated jet is in `Lp` defines an element, in particular
+  one of compact support in `s`.
+- `Analysis/Sobolev/Cylinder/Wkp/Embedding.lean`:
+  `Wkp.inclusionL (hpr : p ≤ r) (hk : p⁻¹ - k / 2 ≤ r⁻¹)` (in `ℝ≥0∞`,
+  with `r < ∞`): `Wkp F p (k + 1) →L[ℝ] W1p F r`, injective, agreeing
+  with the value, from Tau Ceti's Sobolev embedding on discs
+  (`Analysis/Sobolev/Local/SobolevEmbedding.lean`) on unit windows and
+  `ℓ^p ⊂ ℓ^r`; the same for the codomains,
+  `Wkp F p k →L[ℝ] Lp F r stripMeasure`. For `(k + 1) p > 2` and
+  `2 < r`, `continuousValue` of the image is the value of the section at
+  each point.
+- `Analysis/Sobolev/Cylinder/Wkp/Estimate.lean`: the window estimate of
+  order `k`, built on `TauCeti.crInteriorEstimate` (with `J` the
+  constant `Complex.I`, and `S` the term of order zero of the field,
+  translated to the window) and `TauCeti.IsWeakCRSolution.memWkpLoc_succ`,
+  not by differentiating `LocalEstimate.lean`. For a continuous field
+  `a` on jets with principal part `b + Complex.I • c`, of period one,
+  whose term of order zero satisfies `TauCeti.BddDerivOn ℝ k` on the
+  whole cylinder, and
+  `1 < p < ∞`: there is `A` with
+  `eLpNormWkp p (window c) (k + 1) ζ ≤ A (eLpNormWkp p (window₂ c) k (a (jet ζ)) + eLpNorm ζ p (window₂ c))`
+  for every `c` and every `ζ` of `W^{1,p}` on the wider window. What is
+  left beyond Tau Ceti is the passage from discs of `ℂ` to periodic
+  windows, as in `LocalEstimate.lean` and `Embedding.lean`. Then
+  `Wkp.mem_range_toW1pL_of_jetOperator_mem`: if `ζ ∈ W1p F p` and
+  `jetOperator p stripMeasure a ζ` lies in the range of `Wkp.toLpL` at
+  order `k`, then `ζ` lies in the range of `Wkp.toW1pL`, by the window
+  estimate summed in `ℓ^p`, by induction on `k`.
+- `Analysis/Sobolev/Cylinder/Wkp/Operator.lean`: `Wkp.jetOperatorL a p k`,
+  the operator of a field as in `Estimate.lean` (its term of order zero
+  with `TauCeti.BddDerivOn ℝ k`) from `Wkp F p (k + 1)` to `Wkp F p k`,
+  with `toLpL ∘L jetOperatorL = jetOperator p stripMeasure a ∘L toW1pL`.
+- `Regular/Sobolev/HigherOrder/Frame.lean`, with no new predicate: the
+  condition on a frame `Φ` is
+  `Φ.frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`, whose
+  smoothness half is `contDiff_frameCoeff`.
+  `CylinderFrame.weightedCoeff_mem_smoothBoundedDerivatives`: the same
+  for `Φ.weightedCoeff κ` when `κ` is admissible, since `deriv κ` is
+  constant off a compact interval, by `add_mem`;
+  `x.exists_cylinderFrame_frameCoeff_mem_smoothBoundedDerivatives i hdim`,
+  a frame with the condition. Its proof takes the frame of
+  `Frame/End/Basic.lean`, normalized as in `Frame/End/Limit.lean`, and needs
+  `ThickenedTrajectory.exists_loopChart_cylinderMap_atTop` of
+  `EndDecay.lean` with every derivative of `v` bounded for `s > a`:
+  `v` solves the Floer equation in the loop chart,
+  `∂ₛ v + J'_t(v) ∂ₜ v = J'_t(v) X_t(v)`, a real Cauchy–Riemann equation
+  whose coefficient `J'_t(v(s, t))` is bounded in `W^{m, ∞}` on windows
+  once `v` is bounded in `C^m`, so `TauCeti.crInteriorEstimate` and Tau
+  Ceti's chain-rule bounds (`Analysis/Sobolev/Local/ChainRule/`) give
+  `v` in `W^{m + 1, q}` on windows, uniformly, and Morrey's estimate
+  `C^m` bounds, by induction on `m`. These bounds are the statements
+  `exists_loopChart_cylinderMap_bounded_atTop` and `_atBot` of
+  `HigherOrder/EndBound.lean`, a file of its own so that `EndDecay.lean`
+  stays as it is. Exponential decay of the derivatives is not needed.
+- `Regular/Sobolev/HigherOrder/FiniteTerm.lean`:
+  `CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm`, the finite
+  term read in the frame is smooth in `z`, from the smoothness of the
+  structure, the Hamiltonian and the marks; with
+  `exists_cylinderFiniteTerm_eq_zero` its weighted reading lies in every
+  `Wkp F p k` (`iteratedJet_mem` of `Wkp/Basic.lean`).
+- `Regular/Sobolev/HigherOrder/Realization.lean`, for
+  `hΦ : ∀ i, (Φ i).frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`,
+  `1 < p < ∞` and
+  `2 < (k + 1) p`: `x.sobolevDomainSucc Φ 𝒜 κ p k`, the closed subspace of
+  `(∀ i, Wkp F p (k + 1)) × (∀ a, SobolevSection (𝒜 a) volume p (k + 1))
+  × (directions) × (∀ α : A, α.val.2.E)` cut out by the same node and
+  direction conditions as `sobolevDomain`, with the values read through
+  `inclusionL` at any `r ≥ p` with `2 < r` (`sobolevEvalL` does not
+  depend on `r`); the codomain
+  `(∀ i, Wkp F p k) × (∀ a, zeroOneSobolevSections (𝒜 a) volume p k)`;
+  `x.sobolevSuccL w Φ hf hΦ 𝒜 κ p k`, on the cylinder `i` the
+  `Wkp.jetOperatorL` of `(Φ i).weightedCoeff κ` plus the weighted finite
+  term, on the sphere `a` `sphereSobolevSuccL (hf a) (𝒜 a) p k` plus
+  `sphereSobolevK`; `sobolevSuccL_apply`. The inclusions
+  `x.sobolevDomainInclusionL` into `sobolevDomain Φ 𝒜 κ r` and
+  `x.sobolevCodomainInclusionL` into the codomain of `sobolevL … r`, for
+  `p ≤ r`, `2 < r < ∞` and `p⁻¹ - k / 2 ≤ r⁻¹`, injective, the second with
+  dense range; `sobolevL_comp_sobolevDomainInclusionL`, the square
+  `D_l ∘ i = j ∘ D_h` of *The route*, on the cylinders from the square
+  of `Wkp/Operator.lean` and `Wkp.inclusionL`.
+- `Regular/Sobolev/HigherOrder/Regularity.lean`:
+  `x.mem_range_sobolevDomainInclusionL_of_sobolevL_mem`, the regularity
+  hypothesis of *The route*, for `κ` admissible. On the cylinders, for
+  `p = r` by `Wkp.mem_range_toW1pL_of_jetOperator_mem`; for `p = 2 < r`
+  first `IsAdmissibleWeight.exists_mem_H1_of_weightedOperatorL_mem`, an
+  element of `W1p F r` whose image lies also in `L²` is in `H¹`, the
+  inhomogeneous form of `exists_mem_H1_of_weightedOperatorL_eq_zero`
+  (in `Gluing/Linear/Exponent/Kernel/Regularity.lean` until issue 8
+  moves it): the image is in the closed range of the `H¹` operator, since by
+  `weightedAnnihilatorEquiv` (`Exponent/Cokernel.lean`, moved likewise)
+  it is killed by every `L²` annihilator, and the difference of the two preimages is a
+  solution of the homogeneous equation in `W^{1,2}_loc` whose window
+  norms tend to zero, so it decays exponentially
+  (`WeightedDecay.lean`) and lies in both spaces; this lemma sits in
+  `HigherOrder/H1.lean`. On the spheres, Tau Ceti's
+  `exists_chartValuesL_eq_of_chartValuesL_sobolevL_eq`
+  (`CauchyRiemann/HigherOrder/Regularity.lean`). The finite term is of
+  the regularity of every order by `FiniteTerm.lean`.
+- `Regular/Sobolev/HigherOrder/Comparison.lean`, the main theorems, for
+  `κ` admissible, `hΦ`, `2 ≤ p < ∞`, `2 < (k + 1) p`:
+  - `x.surjective_sobolevSuccL_iff`: for `r` as in *Weights and
+    exponents*,
+    `Function.Surjective (x.sobolevSuccL w Φ hf hΦ 𝒜 κ p k) ↔
+    Function.Surjective (x.sobolevL w Φ hf 𝒜 κ r)`, from
+    `LinearMap.comap_range_eq_range_of_regularity` and
+    `IsFredholm.range_sup_range_eq_top`;
+  - `x.map_ker_sobolevSuccL_eq`: `(ker (x.sobolevSuccL …)).map
+    x.sobolevDomainInclusionL = ker (x.sobolevL … r)` for every such
+    `r`, from `LinearMap.map_ker_eq_ker_of_regularity`. Two realizations
+    of indices `k ≥ 1` at `p` and `p'` map onto the kernel of `sobolevL` at any
+    common `r ≥ max p p'` with `2 < r`, and one of index `0` at `p > 2`
+    maps onto that at `r = p`, as does the one of index `1` at `p`; so,
+    read as sections, all the kernels are one space, whose sections are
+    smooth by `Regularity.lean` of the order-one design;
+  - `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevSuccL`
+    (`hx : x.IsStable`):
+    `mk x hx ∈ regLocus σ p q β h 𝔰 A ↔ Subsingleton (CategoryTheory.Aut x) ∧
+    ∃ w, Function.Surjective (x.sobolevSuccL w Φ hf hΦ 𝒜 κ p k)`, by
+    `mk_mem_regLocus_iff_surjective_sobolevL` at `r` and
+    `surjective_sobolevSuccL_iff`. This is the theorem that #33739 asks
+    for.
+
+When it lands, the `ERRATA.md` entry *Regular loci of thickened Floer
+trajectories ask for smooth decaying variations* changes: the library
+then compares its condition with weighted `W^{k,p}` to weighted
+`W^{k-1,p}` for every `k ≥ 1`, `2 ≤ p < ∞`, `k p > 2`, for frames with
+bounded derivatives of the coefficients, which covers the source's
+weighted `W^{k,2}` for `k ≥ 2`; the independence of `(k, p)` in that
+range is proved; what stays unstated is the unweighted condition and
+`1 < p < 2`.
+
+Issues of the comparison at every order, in build order:
+
+1. `Analysis/Sobolev/Cylinder/Wkp/Basic.lean`. Needs nothing new.
+2. `Wkp/Embedding.lean`. Waits for 1.
+3. `Wkp/Estimate.lean`: the window estimate, then the lifting. Waits
+   for 1.
+4. `Wkp/Operator.lean`. Waits for 1.
+5. `HigherOrder/EndBound.lean`. Needs nothing new.
+6. `HigherOrder/Frame.lean`. Waits for 5.
+7. `HigherOrder/FiniteTerm.lean`. Waits for 1.
+8. A refactor that moves `Exponent/AdjointDecay.lean`,
+   `Exponent/Cokernel.lean` and `Exponent/Kernel/Regularity.lean` of
+   `Floer/Cohomology/Gluing/Linear/` under `Regular/Sobolev/`, keeping
+   their namespace `Floer.ThickenedTrajectory.IsAdmissibleWeight`, with
+   the uses and `design/hamiltonian-floer-cohomology.md`. They import
+   nothing under `Floer/Cohomology/`. Needs nothing new.
+9. `HigherOrder/H1.lean`. Waits for 8.
+10. `HigherOrder/Realization.lean`. Waits for 2, 4, 6 and 7.
+11. `HigherOrder/Regularity.lean`. Waits for 3, 9 and 10.
+12. `HigherOrder/Comparison.lean`, with the change of the `ERRATA.md`
+    entry. Waits for 11.
+
+The sizes are a few hundred lines each; 3 and 10 are the largest, and
+3 may be split into the estimate and the lifting.
 
 #### Decay of the cylinder maps at the ends (`Sobolev/EndDecay.lean`)
 
