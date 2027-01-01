@@ -75,7 +75,10 @@ variable {R} in
 /-- **Naturality of the quotient onto relative chains, on chains.** For a map of pairs
 `f : P ⟶ Q` and a singular `j`-chain `x` of `P.fst`, the relative chain of `Q` of the
 pushforward of `x` along the ambient map of `f` is the image under the map of relative chains of
-`f` of the relative chain of `x`. -/
+`f` of the relative chain of `x`.
+
+This is Tau Ceti's `TopPair.singularRelπ_naturality`, a square of chain maps that also writes the
+ambient chains as `singularChains R`, taken in degree `j` and applied to `x`. -/
 theorem singularChainComplexπ_f_singularChains_map_f_apply {P Q : TopPair.{u}} (f : P ⟶ Q)
     {j : ℕ} (x : ((singularChains R).obj P.fst).X j) :
     ((Q.singularChainComplexπ (ModuleCat.of R R)).f j).hom
