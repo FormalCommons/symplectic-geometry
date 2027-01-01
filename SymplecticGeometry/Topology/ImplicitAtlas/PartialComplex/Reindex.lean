@@ -19,6 +19,14 @@ the complex of invariant chains of the deformation pairs, placed in the cochain 
 complex formed in dimension `d'` is the shift by `-n` of the one formed in dimension `d`,
 interval by interval and compatibly with the weighted interval arrows.
 
+The file first completes Tau Ceti's component formula for the reindexing of the invariant chains
+`TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso`: the formula for its inverse
+(`TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso_inv_app_f`), and the formulas in each
+degree for a map of invariant chains induced by an equivariant map of pairs, followed by the
+reindexing or preceded by its inverse
+(`TauCeti.ImplicitAtlas.invariantChainsFunctor_map_comp_invariantChainsFunctorReindexIso_hom_app_f`,
+`TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso_inv_app_comp_invariantChainsFunctor_map_f`).
+
 * `TauCeti.ImplicitAtlas.Core.partialVirtualComplexReindexIso`: the isomorphism of K-presheaves
   `R_IJ^(d') ≅ R_IJ^d[-n]`, the reindexing of the invariant chains
   `TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso` on the deformation pairs. In cochain
