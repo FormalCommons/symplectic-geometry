@@ -8,8 +8,8 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
+public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -47,8 +47,6 @@ node, which [Pardon2016], §C.4 and §C.6, uses on the ends and necks of glued c
 
 ## Main results
 
-* `OnePoint.smul_coe_eq_infty_iff`, `OnePoint.smul_coe_of_ne_zero`: a Möbius transformation sends
-  `k` to `∞` exactly where `c k + d = 0`, and to `(a k + b) / (c k + d)` elsewhere.
 * `Matrix.GeneralLinearGroup.smul_coe_eq_cylinderExp_cylinderChart`: on the disc,
   `A • w = cylinderExp ((cylinderChart A w).1, [(cylinderChart A w).2])` in `OnePoint ℂ`.
 * `Matrix.GeneralLinearGroup.hasFDerivAt_cylinderChart`,
@@ -70,24 +68,6 @@ public section
 
 open Metric Real
 open scoped OnePoint
-
-namespace OnePoint
-
-/-- A Möbius transformation sends `k` to `∞` exactly where its denominator `c k + d` vanishes. -/
-theorem smul_coe_eq_infty_iff {K : Type*} [Field K] [DecidableEq K]
-    {g : GL (Fin 2) K} {k : K} : g • (k : OnePoint K) = ∞ ↔ g 1 0 * k + g 1 1 = 0 := by
-  rw [smul_some_eq_ite]
-  split_ifs with h <;> simp [h]
-
-/-- Where its denominator `c k + d` does not vanish, a Möbius transformation sends `k` to
-`(a k + b) / (c k + d)`. -/
-theorem smul_coe_of_ne_zero {K : Type*} [Field K] [DecidableEq K]
-    {g : GL (Fin 2) K} {k : K} (h : g 1 0 * k + g 1 1 ≠ 0) :
-    g • (k : OnePoint K) = (((g 0 0 * k + g 0 1) / (g 1 0 * k + g 1 1) : K) : OnePoint K) := by
-  rw [smul_some_eq_ite]
-  simp [h]
-
-end OnePoint
 
 namespace Matrix.GeneralLinearGroup
 
@@ -162,6 +142,12 @@ theorem cylinderChartDeriv_def (w : ℂ) :
       (ContinuousLinearMap.lsmul ℝ ℂ (A.moebiusLogDeriv w / (2 * π))) :=
   (rfl)
 
+@[simp]
+theorem cylinderChartDeriv_apply (w v : ℂ) :
+    A.cylinderChartDeriv w v = Complex.equivRealProdCLM (A.moebiusLogDeriv w / (2 * π) * v) := by
+  rw [cylinderChartDeriv_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.lsmul_apply,
+    smul_eq_mul, ContinuousLinearEquiv.coe_coe]
+
 variable {A} {ρ : ℝ}
 
 /-- If `x w + y` vanishes nowhere on the closed disc of radius `ρ`, then `‖(x / y) w‖ < 1` on it:
@@ -214,7 +200,7 @@ theorem hasFDerivAt_cylinderChart {w : ℂ} (hw : w ∈ A.moebiusLogDomain) :
     ((((hasDerivAt_moebiusLog hw).div_const (2 * π)).hasFDerivAt).restrictScalars ℝ)
   convert h using 1
   · ext v <;> simp [cylinderChart_def, -cylinderChart_fst, -cylinderChart_snd]
-  · ext v <;> simp [cylinderChartDeriv_def, mul_comm]
+  · ext v <;> simp [mul_comm]
 
 /-- The cylinder chart is smooth on the domain of `Matrix.GeneralLinearGroup.moebiusLog`, an open
 set (`Matrix.GeneralLinearGroup.isOpen_moebiusLogDomain`) that contains the closed disc that `A`
@@ -239,7 +225,7 @@ include hA
 /-- On the closed disc that `A` sends into `ℂ \ {0}`, the denominator `c w + d` vanishes
 nowhere. -/
 private theorem denom_ne_zero {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) : A 1 0 * w + A 1 1 ≠ 0 :=
-  mt OnePoint.smul_coe_eq_infty_iff.2 (hA w hw).1
+  mt OnePoint.smul_some_eq_infty_iff.2 (hA w hw).1
 
 /-- On the closed disc that `A` sends into `ℂ \ {0}`, the numerator `a w + b` vanishes nowhere. -/
 private theorem num_ne_zero {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) : A 0 0 * w + A 0 1 ≠ 0 := by
