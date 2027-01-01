@@ -267,10 +267,9 @@ variable {σ} in
 parent map `p`, whose components are `f ν` on the trajectories `x ν`, read through the
 diffeomorphisms `g ν` of the sphere, with limits `L` and trees `T d` with spheres `u d`, the
 predicate says that `d` is `a` or a descendant of it and that the sequence `w` is a point of the
-merged tree of `a` from a source with component `d` (`Trajectory.MergedTreeSource`):
-
-from `⟨d, (c, Rd, q)⟩`, for a level `c` of `T d`, `Rd` and `q` are readings and centres of the
-levels of `T d` (`SphereBubbleTreeLimit.IsLevelReadings`), and `w` is the reading
+merged tree of `a` from a source `⟨d, (c, Rd, q)⟩` (`Trajectory.MergedTreeSource`): for a level
+`c` of `T d`, `Rd` and `q` are readings and centres of the levels of `T d`
+(`SphereBubbleTreeLimit.IsLevelReadings`), and `w` is the reading
 `Rd c ν ((g ν d).symm y)` of the point `y` of `f ν b` on `f ν d`, for a child `b` of `d`, or the
 centre `q c'` of a child `c'` of `c` in `T d`.
 

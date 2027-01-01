@@ -58,10 +58,9 @@ is not `0`.
   `⟨d, (c₀, Rd, q)⟩` with readings and centres `Rd`, `q` of `S.S d`, a ghost level of a tree of
   rescaled differences (`BubbleLevelTree.IsRescalingTree`), at a point that is not the place of a
   child of the level, eventually gives points that are not special points of `S.f ν d`, provided
-  each
-  node of `S.f ν d` toward a child, read by `Rd c₀ ν`, either approaches one of the points of
-  the tree faster than the scales of the level, or has readings of which the limit of the tree is
-  not a cluster point. The chosen point is then eventually a point of `ℂ`, and so not the node
+  each node of `S.f ν d` toward a child, read by `Rd c₀ ν`, either approaches one of the points
+  of the tree faster than the scales of the level, or has readings of which the limit of the tree
+  is not a cluster point. The chosen point is then eventually a point of `ℂ`, and so not the node
   toward the parent, since the readings at every level of `S.S d` are eventually onto the plane
   (`SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`);
   `eventually_ghostLevelPoint_some_notMem_specialPoints_of_surjective` states it for any readings
@@ -69,8 +68,8 @@ is not `0`.
 * `SphereComponentLimits.prodMk_val_f_ghostLevelPoint_ne_of_ne`: points of ghost levels on
   distinct components differ.
 * `SphereComponentLimits.eventually_ghostLevelPoint_some_ne`: on one component, for one tree of
-  rescaled differences,
-  the points of two constant levels at two points of the plane are eventually distinct, under the
+  rescaled differences, the points of two constant levels at two points of the plane are
+  eventually distinct, under the
   hypotheses of `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`, since the
   rescaled points are (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`)
   and the point
