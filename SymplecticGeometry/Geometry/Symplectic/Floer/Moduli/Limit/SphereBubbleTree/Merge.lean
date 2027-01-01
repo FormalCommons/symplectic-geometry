@@ -279,7 +279,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
               (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z),
           ∃ φ₁ ψ₁ : ℕ → ℕ, StrictMono φ₁ ∧ StrictMono ψ₁ ∧ φ = φ₁ ∘ ψ₁ ∧
           ∃ C : R.LevelSources U T u S ι ψ₁
-            (fun c ↦ {z | (∃ j, z =fun ν ↦ D.R c (φ₁ ν) (y j (φ₁ ν))) ∨
+            (fun c ↦ {z | (∃ j, z = fun ν ↦ D.R c (φ₁ ν) (y j (φ₁ ν))) ∨
               ∃ c', T.parent c' = Option.some c ∧ z = fun ν ↦ D.p c' (φ₁ ν)}),
             ∀ c ∉ C.D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z' := by
   classical
