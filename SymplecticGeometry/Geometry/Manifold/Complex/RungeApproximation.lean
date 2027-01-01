@@ -6,20 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
+import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Existence
 import SymplecticGeometry.Geometry.Manifold.Complex.WeightedPointwise
+import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.RiemannianBound
 import SymplecticGeometry.Topology.Order.Sublevel
-import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
+import TauCeti.Topology.Maps.Proper.Basic
 import TauCeti.Topology.Maps.Proper.LocallyCompact
 
 /-!
 # Runge approximation on a sublevel of a Stein function
 
-Let `M` be a Hausdorff, second countable complex manifold and `φ` a Stein function on `M`. For
+Let `M` be a Hausdorff complex manifold and `φ` a Stein function on `M`. For
 levels `c < c₂`, every function holomorphic on an open neighbourhood of the sublevel
 `{φ ≤ c}` is a uniform limit on `{φ ≤ c}` of functions holomorphic on the larger sublevel
 `{φ < c₂}` (`SymplecticGeometry.IsSteinFunction.exists_mdifferentiableOn_norm_sub_lt_of_lt`).
@@ -31,11 +32,12 @@ smooth Riemannian metric on `M` and its volume `μ`, and let `H` be holomorphic 
 `U ⊇ {φ ≤ c}`.
 
 * Compactness of the sublevels gives `κ > 0` with `{φ ≤ c + 2κ} ⊆ U` and `c + 2κ ≤ c₂`
-  (`exists_pos_sublevel_subset_of_isCompact_preimage_Icc`). A smooth cutoff `χ`, equal to `1`
-  near `{φ ≤ c + κ}` with compact support in `{φ < c + 2κ}`
-  (`IsCompact.exists_contMDiff_one_nhds_tsupport_subset`), turns `H` into a smooth function
-  `F₀ = χ H` on `M`, holomorphic on `{φ < c + κ}`. So `|∂̄ F₀|² ≤ b`, where `b` vanishes on
-  `{φ < c + κ}` and is a constant `B` elsewhere
+  (`exists_pos_sublevel_subset_of_isCompact_preimage_Icc`). Since `{φ ≤ c + κ}` is compact,
+  `IsCompact.exists_contMDiff_hasCompactSupport_eventuallyEq` gives a smooth function `F₀` on
+  `M` with compact support that equals `H` near `{φ ≤ c + κ}`. So `F₀` is holomorphic on
+  `{φ < c + κ}`, where `∂̄ F₀` vanishes
+  (`TauCeti.SmoothAlmostComplexStructure.mvfderiv_add_I_smul_mvfderiv_ofComplexManifold_eq_zero`),
+  and `|∂̄ F₀|² ≤ b`, where `b` vanishes on `{φ < c + κ}` and is a constant `B` elsewhere
   (`TauCeti.SmoothAlmostComplexStructure.exists_norm_mvfderiv_add_I_smul_mvfderiv_apply_sq_le`).
 * On `Ω = {φ < c₂}`, which has compact closure and on whose frontier `φ = c₂`, the weighted
   estimate `exists_mdifferentiableOn_lintegral_sub_le` with the weight `t φ`, for large `t`,
@@ -71,29 +73,6 @@ namespace IsSteinFunction
 
 variable {φ : M → ℝ}
 
-/-- The cutoff of `H`: a smooth function on `M` with compact support that agrees with `H` near
-`{φ ≤ c + κ}`, when `κ < κ'` and `{φ ≤ c + κ'}` lies in the open set `U` where `H` is
-holomorphic. -/
-private theorem exists_cutoff (hφ : IsSteinFunction E φ) {c κ κ' : ℝ} (hκ : κ < κ')
-    {U : Set M} (hU : IsOpen U) (hcU : {x | φ x ≤ c + κ'} ⊆ U) {H : M → ℂ}
-    (hH : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H U) :
-    ∃ F₀ : M → ℂ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ ∧ HasCompactSupport F₀ ∧
-      ∀ x, φ x ≤ c + κ → F₀ =ᶠ[𝓝 x] H := by
-  have : FiniteDimensional ℝ E := Module.Finite.trans ℂ E
-  have hφc : Continuous φ := hφ.contMDiff.continuous
-  obtain ⟨χ, hχ, hχ1, hχc, hχW, -⟩ := (hφ.isProperMap.isCompact_preimage_Iic hφ.bddBelow
-      (c + κ)).exists_contMDiff_one_nhds_tsupport_subset
-      𝓘(ℝ, E) (isOpen_lt hφc continuous_const) fun x (hx : φ x ≤ c + κ) ↦
-        (show φ x < c + κ' by linarith)
-  have hχU : tsupport χ ⊆ U := hχW.trans fun x (hx : φ x < c + κ') ↦ hcU (le_of_lt hx)
-  have hHs : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ H U := (hH.contMDiffOn hU).restrictScalars' ℝ
-  refine ⟨χ • H, contMDiff_of_tsupport fun x hx ↦ ?_, hχc.smul_right, fun x hx ↦ ?_⟩
-  · have hxU : x ∈ U := hχU (tsupport_smul_subset_left χ H hx)
-    exact (hχ x).smul ((hHs x hxU).contMDiffAt (hU.mem_nhds hxU))
-  · filter_upwards [hχ1.filter_mono (nhds_le_nhdsSet (show x ∈ φ ⁻¹' Iic (c + κ) from hx))]
-      with y hy
-    simp [hy]
-
 section Riemannian
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
@@ -118,7 +97,10 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
   have hκ : 0 < κ := half_pos hκ'
   have hκκ' : κ < κ' := half_lt_self hκ'
   have : c + κ < c₂ := by linarith
-  obtain ⟨F₀, hF₀, hF₀c, hF₀H⟩ := hφ.exists_cutoff (c := c) (half_lt_self hκ') hU hκ'U hH
+  obtain ⟨F₀, hF₀, hF₀c, -, hF₀H⟩ :=
+    (hsub (c + κ)).exists_contMDiff_hasCompactSupport_eventuallyEq (n := ⊤)
+      𝓘(ℝ, E) hU (fun x (hx : φ x ≤ c + κ) ↦ hκ'U (show φ x ≤ c + κ' by linarith))
+      ((hH.contMDiffOn hU).restrictScalars' ℝ)
   -- `∂̄ F₀` vanishes on `{φ < c + κ}` and is bounded by `B` elsewhere.
   set J := ofComplexManifold E M
   obtain ⟨B, hB0, hB⟩ :=
@@ -126,17 +108,10 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
   set Ω' := {x | φ x < c + κ}
   have hΩ'U : Ω' ⊆ U := fun x (hx : φ x < c + κ) ↦ hκ'U (show φ x ≤ c + κ' by linarith)
   have hdbar : ∀ x ∈ Ω', ∀ v : TangentSpace 𝓘(ℝ, E) x,
-      ‖mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x (J x v)‖ = 0 := by
-    intro x hx v
-    have hhol : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) F₀ x :=
-      ((hH x (hΩ'U hx)).mdifferentiableAt (hU.mem_nhds (hΩ'U hx))).congr_of_eventuallyEq
-        (hF₀H x (le_of_lt hx))
-    have h0 := (J.dbarFunction_eq_zero_iff_isPseudoholomorphicAt
-      ((hF₀ x).mdifferentiableAt (by simp))).2 (isPseudoholomorphicAt_ofComplexManifold_iff.2 hhol)
-    have h := J.norm_dbarFunction_apply (f := F₀) v
-    have h' : ‖J.dbarFunction F₀ x v‖ = 0 := by simp [h0]
-    rw [h'] at h
-    linarith [norm_nonneg (mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x (J x v))]
+      mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x (J x v) = 0 := fun x hx ↦
+    mvfderiv_add_I_smul_mvfderiv_ofComplexManifold_eq_zero
+      (((hH x (hΩ'U hx)).mdifferentiableAt (hU.mem_nhds (hΩ'U hx))).congr_of_eventuallyEq
+        (hF₀H.filter_mono (nhds_le_nhdsSet (show φ x ≤ c + κ from le_of_lt hx))))
   set b : M → ℝ := fun x ↦ if φ x < c + κ then 0 else B
   have hb : ∀ x ∈ {x | φ x < c₂}, ∀ v : TangentSpace 𝓘(ℝ, E) x,
       ‖mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x (J x v)‖ ^ 2 ≤
@@ -188,8 +163,8 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
   have hpt : ∀ y ∈ Ω', ‖H y - H' y‖ₑ ^ 2 ≤
       ENNReal.ofReal e * (‖F₀ y - H' y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * φ y)))) := by
     intro y (hy : φ y < c + κ)
-    rw [(hF₀H y (le_of_lt hy)).self_of_nhds, mul_left_comm, ← ENNReal.ofReal_mul (by positivity),
-      ← Real.exp_add]
+    rw [hF₀H.self_of_nhdsSet (show φ y ≤ c + κ from le_of_lt hy), mul_left_comm,
+      ← ENNReal.ofReal_mul (by positivity), ← Real.exp_add]
     refine le_mul_of_one_le_right zero_le (ENNReal.one_le_ofReal.2 (Real.one_le_exp ?_))
     nlinarith
   have hbpt : ∀ y ∈ Ω, ENNReal.ofReal (b y * Real.exp (-(t * φ y))) ≤
@@ -239,23 +214,23 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
 
 end Riemannian
 
-/-- **Runge approximation on a sublevel of a Stein function.** Let `M` be a Hausdorff, second
-countable complex manifold, `φ` a Stein function on `M` and `c < c₂`. Every `H : M → ℂ`
+/-- **Runge approximation on a sublevel of a Stein function.** Let `M` be a Hausdorff complex
+manifold, `φ` a Stein function on `M` and `c < c₂`. Every `H : M → ℂ`
 holomorphic on an open set containing `{x | φ x ≤ c}` is uniformly approximated on
 `{x | φ x ≤ c}` by functions holomorphic on `{x | φ x < c₂}`: for every `ε > 0` some such `F`
 has `‖F x - H x‖ < ε` whenever `φ x ≤ c`.
 
 The proof is Hörmander's `L²` method for the Runge theorem [Hormander1990], run on the sublevels
 of `φ`. -/
-theorem exists_mdifferentiableOn_norm_sub_lt_of_lt [SecondCountableTopology M]
+theorem exists_mdifferentiableOn_norm_sub_lt_of_lt
     (hφ : IsSteinFunction E φ) {c c₂ : ℝ} (hc : c < c₂) {U : Set M} (hU : IsOpen U)
     (hcU : {x | φ x ≤ c} ⊆ U) {H : M → ℂ} (hH : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H U) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ F : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) F {x | φ x < c₂} ∧
       ∀ x, φ x ≤ c → ‖F x - H x‖ < ε := by
   have : FiniteDimensional ℝ E := Module.Finite.trans ℂ E
-  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
-  have : SigmaCompactSpace M := sigmaCompactSpace_of_locallyCompact_secondCountable
+  have : SigmaCompactSpace M := hφ.isProperMap.sigmaCompactSpace
+  have : SecondCountableTopology M := ChartedSpace.secondCountable_of_sigmaCompact E M
   obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓘(ℝ, E)) (n := ⊤) (F := E)
     (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
