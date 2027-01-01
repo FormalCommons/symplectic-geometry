@@ -27,6 +27,9 @@ everywhere solution of a first-order equation on the strip, then the map is a cl
 * `TauCeti.CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn`: for `2 < p < ∞`, if the
   continuous representative of `x ∈ W^{1,p}` of the cylinder is `C¹` on the open strip, then `x`
   is almost everywhere the jet of that representative.
+* `TauCeti.CylinderSobolev.apply_jet_eq_of_apply_jet_ae_eq`: for a continuous `t`-periodic
+  coefficient field `a` and a continuous `t`-periodic map `g`, a `C¹` periodic map `ζ` with
+  `a z (jet ζ z) = g z` almost everywhere on the strip satisfies it at every point `z`.
 * `TauCeti.CylinderSobolev.apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq`: for a continuous,
   essentially bounded, `t`-periodic coefficient field `a` on a real normed space and a continuous
   `t`-periodic map `g`, a `C¹` periodic map `ζ` whose jet represents an element `x` with
@@ -93,6 +96,22 @@ open TauCeti.StripSobolev (jet continuous_jet stripMeasure)
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {a : ℝ × ℝ → F × F × F →L[ℝ] F} {g : ℝ × ℝ → F}
 
+/-- **A `C¹` periodic almost everywhere solution of `a (jet ζ) = g` is a classical solution.**
+Let `a` be a continuous coefficient field of period one in `t` and `g` a continuous map of period
+one in `t`. If `ζ` is of class `C¹` and of period one in `t`, and `a z (jet ζ z) = g z` for almost
+every `z` of the strip, then `a z (jet ζ z) = g z` at every point `z` of the plane. -/
+theorem apply_jet_eq_of_apply_jet_ae_eq (hac : Continuous a)
+    (haper : ∀ s t, a (s, t + 1) = a (s, t)) (hgc : Continuous g)
+    (hgper : ∀ s t, g (s, t + 1) = g (s, t)) {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ)
+    (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
+    (h : (fun z ↦ a z (jet ζ z)) =ᵐ[stripMeasure] g) (z : ℝ × ℝ) :
+    a z (jet ζ z) = g z := by
+  refine sub_eq_zero.1 (congrFun (eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet ζ z) - g z)
+    ((hac.clm_apply (continuous_jet hζ)).sub hgc) (fun s t ↦ ?_) ?_) z)
+  · rw [haper, jet_add_one_of_periodic hζper, hgper]
+  · filter_upwards [h] with z hz
+    rw [Pi.zero_apply, hz, sub_self]
+
 /-- **A `C¹` periodic representative of a solution of `D x = g` is a classical solution.** Let
 `a` be a continuous, essentially bounded coefficient field of period one in `t`, let `g` be a
 continuous map of period one in `t`, and let `x` satisfy `jetOperator p stripMeasure a x = g`
@@ -106,11 +125,9 @@ theorem apply_jet_eq_of_ae_eq_jet_of_jetOperator_ae_eq (hac : Continuous a)
     {ζ : ℝ × ℝ → F} (hζ : ContDiff ℝ 1 ζ) (hζper : ∀ s t, ζ (s, t + 1) = ζ (s, t))
     (hjet : (x : ℝ × ℝ → F × F × F) =ᵐ[stripMeasure] jet ζ) (z : ℝ × ℝ) :
     a z (jet ζ z) = g z := by
-  refine sub_eq_zero.1 (congrFun (eq_zero_of_ae_eq_zero (ξ := fun z ↦ a z (jet ζ z) - g z)
-    ((hac.clm_apply (continuous_jet hζ)).sub hgc) (fun s t ↦ ?_) ?_) z)
-  · rw [haper, jet_add_one_of_periodic hζper, hgper]
-  · filter_upwards [hjet, coeFn_jetOperator haL x, hx] with z hz h h'
-    rw [Pi.zero_apply, ← hz, ← h, h', sub_self]
+  refine apply_jet_eq_of_apply_jet_ae_eq hac haper hgc hgper hζ hζper ?_ z
+  filter_upwards [hjet, coeFn_jetOperator haL x, hx] with z hz h h'
+  rw [← hz, ← h, h']
 
 end NormedSpace
 
