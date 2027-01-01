@@ -384,11 +384,8 @@ theorem gluedCurveHomeomorph_glueDomainZeroIso_restrictGluedIncl_mk_gluedSegment
             ((0 : x.GluingParam).glueStop hr α))
           (Quotient.mk _ ((0 : x.GluingParam).gluedSegmentPoint hr α p))) =
       Quotient.mk _ (⟨p.1.val, p.2⟩ : Σ _ : x.domain.V, OnePoint ℂ) := by
-  rw [restrictGluedIncl_mk_gluedSegmentPoint, glueDomainZeroIso_def]
-  -- Composed as a term: the nodes of `x.domain` are those of the moved domain only up to
-  -- unfolding `deformDomain`, so `rw` cannot use the lemma; the cast along `deformDomain_zero`
-  -- is then the identity.
-  exact TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl _ _ _ _ _ _
+  rw [restrictGluedIncl_mk_gluedSegmentPoint]
+  exact gluedCurveHomeomorph_glueDomainZeroIso_glueIncl hr _
 
 /-- An admissible position of an extra mark, read in the segment of the moved domain, lies off the
 square-root cores of that segment and is no flag point of a node with vanishing gluing

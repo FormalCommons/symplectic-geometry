@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Basic
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
 
 /-!
 # Pullbacks of the degree-`0` sheaf of a pure K-presheaf
@@ -26,6 +27,10 @@ pullbacks of `hP.homologyZeroSheaf` along `f` and of `hQ.homologyZeroSheaf` alon
   K-sheaves `f^* hP.homologyZeroKSheaf ≅ g^* hQ.homologyZeroKSheaf`, componentwise an `eqToHom`.
 * `TopCat.KPresheaf.IsPure.homologyZeroSheafPullbackIso hP hQ hf hg h`: the isomorphism between
   the sheaf pullbacks of `hP.homologyZeroSheaf` along `f` and of `hQ.homologyZeroSheaf` along `g`.
+* `TopCat.KPresheaf.IsPure.sheafRestrictHomologyZeroSheafIso hF U e`: for an open set `U`, the
+  isomorphism between the restrictions to `U` of `hF.homologyZeroSheaf` and of a sheaf `𝒮` given
+  by an isomorphism `e` from the pullback to `U` of `K ↦ H⁰(F K)` to the K-presheaf of the
+  restriction of `𝒮`.
 
 ## Main results
 
@@ -123,6 +128,45 @@ lemma homologyZeroSheafPullbackIso_def :
         Sheaf.pullbackObjIsoOfKSheafPullbackIso hf hg
           (homologyZeroKSheafPullbackIso hP hQ hf hg h) ≪≫
         (Sheaf.pullback _ g).mapIso (eqToIso hQ.homologyZeroSheaf_def.symm) :=
+  (rfl)
+
+end TopCat.KPresheaf.IsPure
+
+namespace TopCat.KPresheaf.IsPure
+
+variable {X : TopCat.{w}} [T2Space X] [LocallyCompactSpace X] {R : Type w} [Ring R]
+  {F : KPresheaf (CochainComplex (ModuleCat.{w} R) ℤ) X} (hF : F.IsPure)
+
+/-- **The restriction of the degree-`0` sheaf of a pure K-presheaf to an open set.** For an open
+set `U` of `X`, an isomorphism between the pullback to `U` of `K ↦ H⁰(F K)` and the K-presheaf
+of the restriction to `U` of a sheaf `𝒮` on `X` gives an isomorphism between the restrictions to
+`U` of `hF.homologyZeroSheaf` and of `𝒮`: the restriction of the former is the sheaf of the
+pulled-back K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`). -/
+def sheafRestrictHomologyZeroSheafIso (U : Opens X) {𝒮 : Sheaf (ModuleCat.{w} R) X}
+    (e : (KPresheaf.pullback (ofHom U.subtypeVal)).obj
+        (F ⋙ homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) 0) ≅
+      Presheaf.toKPresheaf (U.sheafRestrict.obj 𝒮).obj) :
+    U.sheafRestrict.obj hF.homologyZeroSheaf ≅ U.sheafRestrict.obj 𝒮 :=
+  U.sheafRestrict.mapIso (eqToIso hF.homologyZeroSheaf_def) ≪≫
+    (Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app hF.homologyZeroKSheaf ≪≫
+    (sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).inverse.mapIso
+      (ObjectProperty.isoMk _
+        (eqToIso (congrArg (KPresheaf.pullback _).obj hF.homologyZeroKSheaf_obj) ≪≫ e ≪≫
+          eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
+    ((sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).unitIso.app _).symm
+
+lemma sheafRestrictHomologyZeroSheafIso_def (U : Opens X) {𝒮 : Sheaf (ModuleCat.{w} R) X}
+    (e : (KPresheaf.pullback (ofHom U.subtypeVal)).obj
+        (F ⋙ homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) 0) ≅
+      Presheaf.toKPresheaf (U.sheafRestrict.obj 𝒮).obj) :
+    hF.sheafRestrictHomologyZeroSheafIso U e =
+      U.sheafRestrict.mapIso (eqToIso hF.homologyZeroSheaf_def) ≪≫
+        (Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app hF.homologyZeroKSheaf ≪≫
+        (sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).inverse.mapIso
+          (ObjectProperty.isoMk _
+            (eqToIso (congrArg (KPresheaf.pullback _).obj hF.homologyZeroKSheaf_obj) ≪≫ e ≪≫
+              eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
+        ((sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).unitIso.app _).symm :=
   (rfl)
 
 end TopCat.KPresheaf.IsPure
