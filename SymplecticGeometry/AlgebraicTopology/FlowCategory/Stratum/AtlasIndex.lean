@@ -1129,6 +1129,24 @@ lemma restrict_univ (s : Stratum t) :
         atlasIndex (fun T ↦ (Set.univ : Set (Abar T))) s ≃ atlasIndex Abar s).toEmbedding :=
   DFunLike.ext _ _ fun _ ↦ atlasIndex.ext (place_restrict ..) (snd_restrict_heq ..)
 
+variable (Abar) in
+/-- Along a face map, the inclusion of the index sets for the full sub-families `univ ⊆ Abar T`
+is that for `Abar`, once both index sets are identified with those for `Abar` by the
+equivalences of `restrict_univ`. -/
+lemma symm_trans_faceInclusion_univ (h : t.IsFace k t') (s : Stratum t') :
+    (Equiv.sigmaCongrRight fun x : s.placesAbove ↦
+        Equiv.Set.univ (Abar x.val.triple)).symm.toEmbedding.trans
+      (faceInclusion (fun T ↦ (Set.univ : Set (Abar T))) h s) =
+    (faceInclusion Abar h s).trans (Equiv.sigmaCongrRight fun x : (s.face h).placesAbove ↦
+        Equiv.Set.univ (Abar x.val.triple)).symm.toEmbedding := by
+  have H := faceInclusion_trans_restrict (B := fun T ↦ (Set.univ : Set (Abar T))) h s
+  rw [restrict_univ, restrict_univ] at H
+  ext a : 1
+  have := DFunLike.congr_fun H ((Equiv.sigmaCongrRight fun x : s.placesAbove ↦
+    Equiv.Set.univ (Abar x.val.triple)).symm a)
+  simp only [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.apply_symm_apply] at this
+  simp only [Function.Embedding.trans_apply, Equiv.coe_toEmbedding, ← this, Equiv.symm_apply_apply]
+
 /-- Restricting to sub-families `B T ⊆ Abar T` and then to `C T ⊆ B T` is restricting to the
 images `Subtype.val '' C T ⊆ Abar T`, once the index sets for `C` and for these images are
 identified at each place by `Equiv.Set.image`. -/

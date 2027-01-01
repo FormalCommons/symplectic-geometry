@@ -687,6 +687,30 @@ lemma isoFace_restrict_orderIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t'
   exact OrderIso.trans_refl _
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The isomorphism of atlases of the second compatibility of the restriction, for a face map: that
+of `𝒜` relabelled along `Stratum.atlasIndex.restrict`, followed by the isomorphism
+`relabelRelabelCongrIso` of the two relabellings along the commuting square
+`Stratum.atlasIndex.faceInclusion_trans_restrict`. -/
+lemma isoFace_restrict_toIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t')
+    (s : D.strata t') :
+    ((𝒜.restrict B hB).isoFace h s).toIso =
+      ((𝒜.isoFace h s).toIso.relabelCore (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)
+        ((𝒜.atlas t' s).iUnion_footprint_transport_map _ (hB.iUnion_footprint_eq_univ t' s) _
+          _)).trans
+        ((𝒜.strat t ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩).relabelRelabelCongrIso
+          (𝒜.iUnion_footprint_faceInclusion h s)
+          ((𝒜.isoFace h s).toIso.iUnion_footprint_eq_univ
+            ((𝒜.atlas t' s).iUnion_footprint_transport_map _ (hB.iUnion_footprint_eq_univ t' s) _
+              _))
+          (hB.iUnion_footprint_eq_univ _ _) (iUnion_footprint_restrict_faceInclusion hB h s)
+          (Stratum.atlasIndex.faceInclusion_trans_restrict h s.val).symm).toIso := by
+  apply (trans_toIso _ _).trans
+  apply (congrArg (ImplicitAtlas.Core.Iso.trans · _) (ofEq_toIso _)).trans
+  apply (ImplicitAtlas.Core.Iso.refl_trans _).trans
+  apply (trans_toIso _ _).trans
+  exact congrArg (ImplicitAtlas.Core.Iso.trans · _) (relabel_toIso ..)
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of the third compatibility of the restriction, for a product map, is
 that of `𝒜`. -/
 lemma isoProd_restrict_orderIso {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
@@ -765,6 +789,50 @@ open Classical CellLikeStratification in
 theorem restrictUnivStratIso_orderIso (t : Triple D.P) (s : D.strata t) :
     (𝒜.restrictUnivStratIso t s).orderIso = OrderIso.refl _ := by
   rw [restrictUnivStratIso, Iso.relabelSymm_orderIso, relabelCongrIso_orderIso]
+
+open Classical CellLikeStratification in
+/-- **The restriction to all indices is compatible with the face isomorphisms.** For a face map
+`h` and a stratum `s`, the second compatibility of `𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ`,
+relabelled back along the equivalence of index sets and composed with `restrictUnivStratIso` at
+`s.face h` (through `relabelRelabelCongrIso` along
+`Stratum.atlasIndex.symm_trans_faceInclusion_univ`), is the transport of `restrictUnivStratIso` at `s` followed by the second compatibility of `𝒜`. -/
+theorem isoFace_restrictUnivStratIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t')
+    (s : D.strata t') :
+    (Iso.ofEq (transport_relabel ((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t' s) _
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
+        (D.faceHomeomorph h s) (D.boundary_eq_preimage_faceHomeomorph h s))).trans
+      ((((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).isoFace h s).relabel
+        (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
+          Equiv.Set.univ (𝒜.Abar x.val.triple)).symm.toEmbedding
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)).trans
+      ((((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t
+          ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩).relabelRelabelCongrIso _ _
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
+          ((𝒜.restrictUnivStratIso t _).symm.toIso.iUnion_footprint_eq_univ
+            (𝒜.iUnion_footprint_faceInclusion h s))
+          (Stratum.atlasIndex.symm_trans_faceInclusion_univ 𝒜.Abar h s.val)).trans
+        ((𝒜.restrictUnivStratIso t _).relabel (Stratum.atlasIndex.faceInclusion 𝒜.Abar h s.val)
+          _))) =
+    ((𝒜.restrictUnivStratIso t' s).transport (D.faceHomeomorph h s)
+        (D.boundary_eq_preimage_faceHomeomorph h s)
+        (D.boundary_eq_preimage_faceHomeomorph h s)).trans (𝒜.isoFace h s) := by
+  ext1
+  · -- The isomorphisms of atlases; see the pull request for the state of this proof.
+    sorry
+  · have h1 : (𝒜.isoFace h s).orderIso = _ := (OrderIso.refl_trans _).symm
+    refine Eq.trans ?_ ((congrArg (OrderIso.trans · _) ((restrictUnivStratIso_orderIso ..).symm.trans
+      (Iso.transport_orderIso ..).symm)).trans (Iso.trans_orderIso _ _).symm)
+    apply (Iso.trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans
+    apply (OrderIso.refl_trans _).trans
+    apply (Iso.trans_orderIso _ _).trans
+    refine (congrArg (OrderIso.trans · _) (Iso.relabel_orderIso _ _ _)).trans ?_
+    refine (congrArg (OrderIso.trans · _) (isoFace_restrict_orderIso 𝒜.covers_univ h s)).trans ?_
+    apply (congrArg (OrderIso.trans _ ·) ((Iso.trans_orderIso _ _).trans
+      ((congrArg (OrderIso.trans · _) (relabelRelabelCongrIso_orderIso ..)).trans
+      ((OrderIso.refl_trans _).trans ((Iso.relabel_orderIso ..).trans
+        (restrictUnivStratIso_orderIso ..)))))).trans
+    exact (OrderIso.trans_refl _).trans h1
 
 /-- The classical decidable equality of a set `S` of indices of a restriction `𝒜.restrict B hB` at
 a triple `T`, such as the sub-index-sets `C T` of `(𝒜.restrict B hB).restrict C hC`: that of
