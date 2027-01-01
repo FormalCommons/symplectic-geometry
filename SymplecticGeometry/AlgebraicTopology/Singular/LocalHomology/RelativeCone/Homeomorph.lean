@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 public import SymplecticGeometry.Topology.Sets.Compacts
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Disjoint
 
 /-!
 # Transport of the relative cone along a homeomorphism
@@ -36,6 +38,25 @@ compact sets, the transported section has at a compact `K ⊆ M'` the image unde
 of `φ` of the component of the section at any compact `L ⊇ φ⁻¹(K)`, restricted to `φ⁻¹(K)`
 (`SymplecticGeometry.relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict`).
 
+Away from `N` and `N'`, the transport is read in local homology:
+
+* `SymplecticGeometry.homologyMap_relativeConeKPresheafOfPushforwardIsoOfHomeomorph_hom_app_comp`:
+  at a compact set `K ⊆ M'` disjoint from `N'` whose preimage `φ⁻¹(K)` is disjoint from `N`, the
+  map on `H⁰` of the transport of the relative cones, read in local homology at both ends
+  (`SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`), is the map
+  `H_(m+1)(M, M ∖ φ⁻¹(K)) ⟶ H_(m+1)(M', M' ∖ K)` of `φ`. This is
+  `SymplecticGeometry.relativeConeKPresheafOfHomologyIsoOfDisjoint_hom_naturality` for the map of
+  relative cones that `φ` induces, with the cone of `(M, N)` at `φ⁻¹(K)` read as the value at `K`
+  of the cone along `K ↦ φ⁻¹(K)`
+  (`SymplecticGeometry.homologyMap_eqToHom_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom`).
+* `SymplecticGeometry.relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph_hom_app_germ_comp`:
+  at a point `p ∉ N`, the germ at `φ p` of a transported section, read in `H_(n+1)(M', M' ∖ φ p)`,
+  is the germ of the section at `p`, read in `H_(n+1)(M, M ∖ p)`, followed by the map of local
+  homology of `φ`. It follows from the components lemma
+  `SymplecticGeometry.relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict`
+  and the lemma above. It is the counterpart for cones of the germ lemma
+  `orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`.
+
 The construction follows that of `TauCeti.localHomologySheafPushforwardIso` for the local homology
 K-sheaves, with the maps of relative cones in place of those of local homology.
 
@@ -50,7 +71,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Opposite Set TopologicalSpace TauCeti
+open CategoryTheory HomologicalComplex Opposite Set TopologicalSpace TauCeti
 open scoped Manifold
 
 universe w v u
@@ -159,6 +180,69 @@ lemma relativeConeKPresheafOfPushforwardIsoOfHomeomorph_inv (φ : M ≃ₜ M') (
         eqToHom (pushforward_obj_relativeConeKPresheafOf R p (Compacts.coeOrderHom (TopCat.of M))
           (Y' := TopCat.of M') φ.toContinuousMap φ.isProperMap).symm :=
   (rfl)
+
+/-- For a homeomorphism `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, and a compact set
+`K ⊆ M'` disjoint from `N'` whose preimage `φ⁻¹(K)` is disjoint from `N`, the map on `H⁰` of the
+component at `K` of `relativeConeKPresheafOfPushforwardIsoOfHomeomorph`, from the cone of `(M, N)`
+at `φ⁻¹(K)` to that of `(M', N')` at `K`, read in local homology at both ends
+(`relativeConeHomologyZeroIsoOfDisjoint`), is the map
+`H_(m+1)(M, M ∖ φ⁻¹(K)) ⟶ H_(m+1)(M', M' ∖ K)` of `φ`. -/
+theorem homologyMap_relativeConeKPresheafOfPushforwardIsoOfHomeomorph_hom_app_comp (m : ℕ)
+    (φ : M ≃ₜ M') (hN : MapsTo φ N N') (hN' : MapsTo φ.symm N' N) {K : Compacts M'}
+    (hK : Disjoint N' (Compacts.coeOrderHom (TopCat.of M') K))
+    (hK' : Disjoint N (Compacts.coeOrderHom (TopCat.of M)
+      (Compacts.properPreimage φ.isProperMap K))) :
+    homologyMap ((relativeConeKPresheafOfPushforwardIsoOfHomeomorph R (m + 1) φ hN hN').hom.app
+        (op K)) 0 ≫ (relativeConeHomologyZeroIsoOfDisjoint R m hK).hom =
+      (relativeConeHomologyZeroIsoOfDisjoint R m hK').hom ≫
+        localHomologyMap R φ.toContinuousMap
+          (S := (Compacts.properPreimage φ.isProperMap K : Set M)) (T := (K : Set M'))
+          Subset.rfl (m + 1) := by
+  have hZ : Compacts.coeOrderHom (TopCat.of M) (Compacts.properPreimage φ.isProperMap K) =
+      ((Compacts.coeOrderHom (TopCat.of M)).comp
+        (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap)) K :=
+    -- the value at `K` of the composite of the two monotone maps, by definition
+    rfl
+  -- the component at `K` of the identification `pushforward_obj_relativeConeKPresheafOf` is the
+  -- identification of the cone of `(M, N)` at `φ⁻¹(K)` with the value at `K` of the cone along
+  -- `K ↦ φ⁻¹(K)`
+  have he : (eqToHom (pushforward_obj_relativeConeKPresheafOf R (m + 1)
+      (Compacts.coeOrderHom (TopCat.of M)) (Y' := TopCat.of M') φ.toContinuousMap
+      φ.isProperMap)).app (op K) =
+        eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R (m + 1) (N := N) (Y := TopCat.of M')
+          (Z := (Compacts.coeOrderHom (TopCat.of M)).comp
+            (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap))
+          (Z' := Compacts.coeOrderHom (TopCat.of M)) (K := op K)
+          (K' := op (Compacts.properPreimage φ.isProperMap K)) hZ.symm) :=
+    eqToHom_app _ _
+  rw [relativeConeKPresheafOfPushforwardIsoOfHomeomorph_hom, NatTrans.comp_app, he,
+    relativeConeHomologyZeroIsoOfDisjoint_def, relativeConeHomologyZeroIsoOfDisjoint_def]
+  -- the cohomology of the cone of `(M, N)` at `φ⁻¹(K)` is also that of the value at `K` of the
+  -- cone along `K ↦ φ⁻¹(K)`, and `rw` does not see through this, so the steps are joined by
+  -- `Eq.trans`
+  refine (eq_whisker (homologyMap_comp _ _ _) _).trans ((Category.assoc _ _ _).trans ?_)
+  refine (whisker_eq _ (relativeConeKPresheafOfHomologyIsoOfDisjoint_hom_naturality R (m + 1)
+    φ.toContinuousMap hN (Z := (Compacts.coeOrderHom (TopCat.of M)).comp
+      (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap))
+    (Z' := Compacts.coeOrderHom (TopCat.of M')) (fun _ ↦ Subset.rfl) hK' hK (m + 1) (i := 0)
+    (by simp))).trans ((Category.assoc _ _ _).symm.trans ?_)
+  refine (eq_whisker (homologyMap_eqToHom_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom
+    R (m + 1) (Y := TopCat.of M) (Z := Compacts.coeOrderHom (TopCat.of M))
+    (L := Compacts.properPreimage φ.isProperMap K) (Y' := TopCat.of M')
+    (Z' := (Compacts.coeOrderHom (TopCat.of M)).comp
+      (Compacts.properPreimageOrderHom (f := φ.toContinuousMap) φ.isProperMap)) (L' := K)
+    hZ hK' hK' _ (m + 1) (i := 0) (by simp)) _).trans ?_
+  have key : ∀ (S : Set M) (hS : Compacts.coeOrderHom (TopCat.of M)
+      (Compacts.properPreimage φ.isProperMap K) = S) (h : φ ⁻¹' K ⊆ S),
+      eqToHom (congrArg (localHomology R · (m + 1)) hS) ≫
+        localHomologyMap R φ.toContinuousMap h (m + 1) =
+      localHomologyMap R φ.toContinuousMap
+        (S := (Compacts.properPreimage φ.isProperMap K : Set M)) (T := (K : Set M')) Subset.rfl
+        (m + 1) := by
+    rintro _ rfl _
+    -- `exact`: the sets `Compacts.coeOrderHom _ (φ⁻¹(K))` and `φ⁻¹(K)` agree by unfolding
+    exact Category.id_comp _
+  exact (Category.assoc _ _ _).trans (whisker_eq _ (key _ hZ _))
 
 end KPresheaf
 
@@ -397,6 +481,83 @@ theorem relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph_hom_app_kRestric
     (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj S hN').symm
     (relativeConeHomologyZeroSheaf_presheaf S hN) (relativeConeHomologyZeroSheaf_presheaf S hN'))]
   exact whisker_eq _ (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).trans key₂)))
+
+/-- For a homeomorphism `φ : M ≃ₜ M'` of Hausdorff `(n + 1)`-manifolds with boundary and tame
+boundary subsets `N`, `N'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, a point `p ∉ N` of `M` and an
+open `W ∋ φ p` of `M'`, the germ at `φ p` of the image under
+`relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph` of a section over `φ⁻¹(W)`, read in
+`H_(n+1)(M', M' ∖ φ p)` (`relativeConeHomologyZeroSheafStalkIso` and
+`relativeConeHomologyZeroIsoOfNotMem`, as `φ p ∉ N'`), is the germ of the section at `p`, read in
+`H_(n+1)(M, M ∖ p)` in the same way, followed by the map of local homology that `φ` induces. -/
+theorem relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph_hom_app_germ_comp
+    (hN : IsTameBoundarySubset n N) (hN' : IsTameBoundarySubset n N') (φ : M ≃ₜ M')
+    (hφN : MapsTo φ N N') (hφN' : MapsTo φ.symm N' N) (W : Opens M') {p : M} (hp : p ∉ N)
+    (hW : φ p ∈ W) :
+    (relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph S φ hN hN' hφN hφN').hom.hom.app
+          (op W) ≫
+        (relativeConeHomologyZeroSheaf S hN').presheaf.germ W (φ p) hW ≫
+        (relativeConeHomologyZeroSheafStalkIso S hN' (φ p)).hom ≫
+        (relativeConeHomologyZeroIsoOfNotMem S n
+          (fun h ↦ hp (by simpa using hφN' h) : φ p ∉ N')).hom =
+      (relativeConeHomologyZeroSheaf S hN).presheaf.germ
+          ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of M') φ).hom).obj W) p
+          (Opens.mem_map.2 hW) ≫
+        (relativeConeHomologyZeroSheafStalkIso S hN p).hom ≫
+        (relativeConeHomologyZeroIsoOfNotMem S n hp).hom ≫
+        localHomologyMap S φ.toContinuousMap (S := {p}) (T := {φ p})
+          (fun _ hx ↦ φ.injective (Set.mem_singleton_iff.1 hx)) (n + 1) := by
+  have hL : (({p} : Compacts M) : Set M) ⊆
+      (Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of M') φ).hom).obj W := by
+    rintro _ rfl
+    exact hW
+  have hKL : Compacts.properPreimage φ.isProperMap {φ p} ≤ {p} := fun x hx ↦
+    φ.injective (Set.mem_singleton_iff.1 hx)
+  rw [germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc,
+    germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc,
+    relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict_assoc
+      S φ hN hN' hφN hφN' W {φ p} _ {p} hL hKL]
+  simp only [eqToHom_trans_assoc]
+  refine whisker_eq _ (whisker_eq _ (whisker_eq _ ?_))
+  have hset : ∀ (A : Set M) (B : Set M') (hA : A = {p}) (hB : B = {φ p}) (h : φ ⁻¹' B ⊆ A),
+      localHomologyMap S φ.toContinuousMap h (n + 1) ≫
+        eqToHom (congrArg (fun s ↦ localHomology S s (n + 1)) hB) =
+      eqToHom (congrArg (fun s ↦ localHomology S s (n + 1)) hA) ≫
+        localHomologyMap S φ.toContinuousMap (S := {p}) (T := {φ p})
+          (fun _ hx ↦ φ.injective (Set.mem_singleton_iff.1 hx)) (n + 1) := by
+    rintro _ _ rfl rfl _
+    simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  have hK : Disjoint N' (Compacts.coeOrderHom (TopCat.of M') {φ p}) := by
+    rw [Compacts.coeOrderHom_singleton, disjoint_singleton_right]
+    exact fun h ↦ hp (by simpa using hφN' h)
+  have hpL : Disjoint N (Compacts.coeOrderHom (TopCat.of M) {p}) := by
+    rwa [Compacts.coeOrderHom_singleton, disjoint_singleton_right]
+  rw [relativeConeHomologyZeroIsoOfNotMem_hom, relativeConeHomologyZeroIsoOfNotMem_hom,
+    Category.assoc (relativeConeHomologyZeroIsoOfDisjoint _ _ _).hom,
+    ← hset _ _ (Compacts.coeOrderHom_singleton p) (Compacts.coeOrderHom_singleton (φ p))
+      fun _ hx ↦ hKL hx]
+  -- the map of relative cones of `φ`, restricted from `{p}` to `φ⁻¹{φ p}` and read in local
+  -- homology, is the map of local homology of `φ`
+  have hA : homologyMap ((relativeConeKPresheafOf S N
+        (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).map (homOfLE hKL).op) 0 ≫
+      homologyMap ((relativeConeKPresheafOfPushforwardIsoOfHomeomorph S (n + 1)
+        φ hφN hφN').hom.app (op {φ p})) 0 ≫
+      (relativeConeHomologyZeroIsoOfDisjoint S n hK).hom =
+    (relativeConeHomologyZeroIsoOfDisjoint S n hpL).hom ≫
+      localHomologyMap S φ.toContinuousMap
+        (S := (({p} : Compacts M) : Set M)) (T := (({φ p} : Compacts M') : Set M'))
+        (fun _ hx ↦ hKL hx) (n + 1) := by
+    -- the composites meet at the cohomology of the cone of `(M, N)` at `φ⁻¹{φ p}`, spelled as a
+    -- value of the pushforward on one side and of the cone itself on the other, so `rw` does
+    -- not see them and the steps are joined by `Eq.trans`
+    exact (whisker_eq _ (homologyMap_relativeConeKPresheafOfPushforwardIsoOfHomeomorph_hom_app_comp
+        S n φ hφN hφN' hK
+        (hpL.mono_right ((Compacts.coeOrderHom (TopCat.of M)).monotone hKL)))).trans
+      ((reassoc_of% (relativeConeHomologyZeroIsoOfDisjoint_hom_naturality S n hKL hpL)) _ |>.trans
+        (whisker_eq _ (localHomologyRestriction_comp_localHomologyMap _ _ _ _ _)))
+  refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _))
+  refine Eq.trans ?_ (eq_whisker hA _)
+  exact (whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm
+
 end SymplecticGeometry
 
 end
