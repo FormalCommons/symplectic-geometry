@@ -44,7 +44,8 @@ the flag points of the nodes with `τ f = 0`, at the points of their vectors
 `TreeCurve.offSqrtCores C Z τ` is the smaller set of points whose coordinates at every such branch
 satisfy `‖τ f‖ * ‖b‖ ^ 2 < ‖a‖ ^ 2`, outside the disc of radius `√‖τ f‖`. It does not mention
 the radii, and since `‖τ f‖ < r f ^ 2` it lies off the necks for all radii that fit them
-(`TreeCurve.NeckDiscs.offSqrtCores_subset_offNecks`).
+(`TreeCurve.NeckDiscs.offSqrtCores_subset_offNecks`). The surviving special points lie in it too
+(`TreeCurve.NeckDiscs.mk_specialPoint_mem_offSqrtCores`).
 
 `TreeCurve.smoothingIncl C τ h hy` sends a point `⟨u, z⟩` of the normalization to the glued curve
 of the smoothed tree `C.smoothing τ h hy` of `Smoothing/Basic.lean`: to the class of `u`, at the
@@ -269,6 +270,37 @@ theorem NeckDiscs.offSqrtCores_subset_offNecks (h : C.NeckDiscs Z y τ r) :
     _ ≤ ‖τ e.1‖ * a ^ 2 := mul_le_mul_of_nonneg_left hlt.le (norm_nonneg _)
     _ < r e.1 ^ 2 * a ^ 2 := mul_lt_mul_of_pos_right hτ (by positivity)
     _ = (r e.1 * a) ^ 2 := by ring
+
+variable {C Z y τ r} in
+/-- **The surviving special points lie off the square-root cores.** If the radii fit the necks, a
+mark or a flag point of a node with `τ f = 0`, at the point of its vector, lies off the square-root
+cores: at a branch over `f` it lies outside the closed disc of radius `r f`, which contains the
+disc of radius `√‖τ f‖`. -/
+theorem NeckDiscs.mk_specialPoint_mem_offSqrtCores (h : C.NeckDiscs Z y τ r)
+    {p : C.Flag × Bool ⊕ L} (hp : ∀ e, p = .inl e → τ e.1 = 0) :
+    (⟨(C.marking.specialPoint p).1, OnePoint.ofHomogeneous (y p)⟩ : Σ _ : C.V, OnePoint ℂ) ∈
+      C.offSqrtCores Z τ := by
+  rw [mem_offSqrtCores_iff]
+  intro e he hu
+  have hlt := h.lt_norm e p hu.symm (fun hpe ↦ he (hp e hpe))
+  have hyp : y p ≠ 0 := fun h0 ↦ by simp [h0] at hlt
+  obtain ⟨c, hc, hcy⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hyp
+  dsimp only
+  rw [hcy, Matrix.mulVec_smul]
+  simp only [Pi.smul_apply, smul_eq_mul, norm_mul]
+  have hτ := h.norm_lt_sq e.1
+  have hr := h.pos e.1
+  have hc' : 0 < ‖c‖ ^ 2 := by positivity
+  set a := ‖((Z e).adjugate *ᵥ y p) 0‖
+  set b := ‖((Z e).adjugate *ᵥ y p) 1‖
+  -- `‖τ‖ * b ^ 2 ≤ (r * b) ^ 2 < a ^ 2`, then scale by `‖c‖ ^ 2`.
+  have hab : ‖τ e.1‖ * b ^ 2 < a ^ 2 := by
+    calc ‖τ e.1‖ * b ^ 2 ≤ r e.1 ^ 2 * b ^ 2 := by gcongr
+      _ = (r e.1 * b) ^ 2 := by ring
+      _ < a ^ 2 := by gcongr
+  calc ‖τ e.1‖ * (‖c‖ * b) ^ 2 = ‖c‖ ^ 2 * (‖τ e.1‖ * b ^ 2) := by ring
+    _ < ‖c‖ ^ 2 * a ^ 2 := mul_lt_mul_of_pos_left hab hc'
+    _ = (‖c‖ * a) ^ 2 := by ring
 
 /-- **The flag points that survive the smoothing.** The points `⟨u, z⟩` of the normalization of
 `C` at the flag points `e` of the nodes with `τ e.1 = 0`, on their components `u`, at the points
