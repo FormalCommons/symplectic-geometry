@@ -46,6 +46,9 @@ restriction of `σ`, with `1 ≤ n`, to a `C^n` one
 The proof applies the naturality of the Lie derivative along related fields,
 `TauCeti.mpullback_mlieDerivForm_of_related`: `Φ^* (L_X σ) = L_Y (Φ^* σ)`.
 
+The Lie derivative is linear in the form, so `X` is also a Liouville field of every constant
+multiple `c • σ` (`TauCeti.IsLiouvilleVectorField.smul`).
+
 Liouville fields also move forward along local diffeomorphisms
 (`TauCeti.IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt`). Let `ψ` be a
 local diffeomorphism at `p` and `X'` a smooth Liouville field, on an open set `U ∋ p`, of a form
@@ -163,6 +166,13 @@ variable {E H M E' H' M' : Type*}
   [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E' H'}
   [IsManifold I 2 M] [IsManifold I' 2 M']
+
+omit [IsManifold I 2 M] in
+/-- A Liouville field of `σ` is a Liouville field of every constant multiple `c • σ`, since the
+Lie derivative is linear in the form. -/
+theorem IsLiouvilleVectorField.smul {σ : RoughForm I M ℝ 2} {X : (x : M) → TangentSpace I x}
+    (h : IsLiouvilleVectorField σ X) (c : ℝ) : IsLiouvilleVectorField (c • σ) X := by
+  rw [isLiouvilleVectorField_iff, mlieDerivForm_smul, isLiouvilleVectorField_iff.1 h]
 
 omit [IsManifold I 2 M] in
 open scoped Topology in

@@ -31,6 +31,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.Maps.Proper.Metric
 import TauCeti.Geometry.Manifold.Morse.Interior
+import TauCeti.Geometry.Symplectic.Manifold.Rescale
 
 /-!
 # Weinstein structures
@@ -72,6 +73,8 @@ results that need it take.
 * `SymplecticGeometry.isWeinsteinStructure_add_const_iff`: `(ω, X, f + c)` is a Weinstein
   structure exactly when `(ω, X, f)` is one, by the case `h = (· + c)` of the previous item, and
   `SymplecticGeometry.isWeinsteinStructure_sub_const_iff`, the same for `f - c`.
+* `SymplecticGeometry.IsWeinsteinStructure.smul`: `(a • ω, X, f)` is a Weinstein structure for
+  every real constant `a ≠ 0`.
 * `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`: `(ω, Y, g)` is a Weinstein structure
   for a smooth Liouville field `Y` that equals `X` off a compact set and a smooth `g` that equals
   `f` off a compact set, for which `Y` is gradient-like, and whose critical points in that set are
@@ -469,6 +472,16 @@ one. -/
 theorem isWeinsteinStructure_sub_const_iff (c : ℝ) :
     IsWeinsteinStructure ω X (fun x ↦ f x - c) ↔ IsWeinsteinStructure ω X f := by
   simp only [sub_eq_add_neg, isWeinsteinStructure_add_const_iff]
+
+/-- **Scaling the form.** If `(ω, X, f)` is a Weinstein structure, then so is `(a • ω, X, f)` for
+every real constant `a ≠ 0`, with the same field and function: `a • ω` is symplectic
+(`TauCeti.SmoothTwoForm.IsSymplectic.smul`) and `X` is a Liouville field of it
+(`TauCeti.IsLiouvilleVectorField.smul`); the other conditions do not involve the form. -/
+theorem IsWeinsteinStructure.smul (hW : IsWeinsteinStructure ω X f) {a : ℝ} (ha : a ≠ 0) :
+    IsWeinsteinStructure (a • ω) X f :=
+  ⟨hW.isSymplectic.smul a ha, hW.contMDiff_field, hW.isLiouvilleVectorField.smul a,
+    hW.isCompleteVectorField, hW.isProperMap, hW.bddBelow, hW.isGeneralizedMorse,
+    hW.isGradientLike⟩
 
 /-! ### The radial Weinstein structure of a symplectic vector space -/
 
