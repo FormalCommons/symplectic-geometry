@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic
 public import SymplecticGeometry.Topology.Stratification.CornerChart
 import SymplecticGeometry.Topology.Stratification.OrderIso
 

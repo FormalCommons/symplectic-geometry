@@ -40,7 +40,7 @@ of a relabelled atlas agree with those for the identity or a composite embedding
 `Finset.map_refl` and `Finset.map_map`, not by definition. The isomorphisms are
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelReflIso` and
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelIso`, in
-`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso`.
+`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic`.
 
 ## References
 
