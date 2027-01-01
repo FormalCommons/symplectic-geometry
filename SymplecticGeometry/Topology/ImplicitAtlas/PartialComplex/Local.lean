@@ -535,16 +535,15 @@ theorem quasiIso_singularChainComplexMap_ofSubsetMap_restrictMapsTo_deformationS
   -- `Φ` and `h` are homeomorphisms of pairs, for the supports of `K ∩ ∂X` in the boundary atlas.
   have hΦ : ∀ p, p ∈ (𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K))ᶜ ↔
       Φ p ∈ (𝒜.boundarySupportHom I hJB K)ᶜ := fun p ↦ by
-    rw [mem_compl_iff, mem_compl_iff, boundarySupportHom_apply, mem_preimage,
-      val_deformationBoundaryHomeomorph, deformationBoundaryInclusion_mem_deformationSupport_iff]
+    rw [boundarySupportHom_apply, ← preimage_deformationBoundaryHomeomorph_deformationSupport,
+      ← preimage_compl, mem_preimage]
   have hh : ∀ q, q ∈ (𝒜.boundaryAtlas.deformationSlice hIJ hJB ⁻¹'
         𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K))ᶜ ↔
       h q ∈ (relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
         (𝒜.deformationSliceSupportHom hIJ hJB) K)ᶜ := fun q ↦ by
-    rw [mem_compl_iff, mem_compl_iff, relativeConeSupportOf_apply, mem_preimage, mem_preimage,
-      deformationSliceSupportHom_apply, mem_preimage, coe_deformationSliceBoundaryHomeomorph_apply,
-      ← coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice,
-      val_deformationBoundaryHomeomorph, deformationBoundaryInclusion_mem_deformationSupport_iff]
+    rw [relativeConeSupportOf_apply, deformationSliceSupportHom_apply,
+      ← preimage_deformationSliceBoundaryHomeomorph_deformationSupport, ← preimage_compl,
+      mem_preimage]
   -- Through them, the slice on the boundary slice is the slice of the boundary atlas.
   have hsq := TopPair.ofSubsetMap_comp_ofSubsetMap_eq
     (g := TopCat.ofHom h.toContinuousMap) (hB := fun q ↦ (hh q).1)
