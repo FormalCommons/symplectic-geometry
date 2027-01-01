@@ -55,7 +55,8 @@ $(X, \emptyset)$ (`CirclePair.ofSpace`) are $X \times ES^1$ and its orbit space,
 action given by the action on $X$ (`circleBorel.totalSpaceOfSpaceHomeomorph`,
 `circleBorel.baseSpaceOfSpaceHomeomorph`). These are homeomorphisms and not equalities, since
 `CirclePair.mulAction` is not exposed: outside `CirclePair.lean`, the action that it reads off
-`CirclePair.ofSpace X` is the given action on $X$ only through `CirclePair.ofSpace_act_fst_apply'`.
+`CirclePair.ofSpace X` is the given action on $X$ only up to lemmas such as
+`CirclePair.ofSpace_act_fst_apply'`.
 
 For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the product circle pair
 `CirclePair.prodObj P Q`, reordering the factors is a homeomorphism
