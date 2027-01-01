@@ -39,8 +39,9 @@ name without a namespace is in `SymplecticGeometry`.
   $\theta=-\lambda$: a map $L$ is exact for the plan, with
   $dh=L^*\lambda$, exactly when it is Tau Ceti's exact Lagrangian map for
   $\theta=-\lambda$ with primitive $-h$. The lemma
-  `isExactLagrangianMap_neg_interior_iff` of `Lefschetz/Basic.lean` states
-  this once; no statement elsewhere repeats the sign.
+  `TauCeti.SmoothTwoForm.IsNondegenerate.isExactLagrangianMap_neg_iff`
+  (`Geometry/Symplectic/Lagrangian/Exact.lean`), stated for any one-form,
+  says this once; no statement elsewhere repeats the sign.
 - **The plane.** On $\mathbb C$, with $z=x+iy$, the part uses the form
   $2\,dx\wedge dy$, the field $\frac12(x\partial_x+y\partial_y)$ and the
   function $|z|^2$, as the plan does, so that
@@ -111,7 +112,7 @@ name without a namespace is in `SymplecticGeometry`.
 3. **"Given up to $O(k+1)$" and "defined up to deformation".** A vanishing
    cycle is carried as a parametrization, a smooth embedding of the sphere;
    two parametrizations that differ by an element of the orthogonal group
-   are identified by `VanishingCycle.Rel`, and the total space is a
+   are identified by `OrthogonalReparamRel`, and the total space is a
    predicate, `IsTotalSpace`, not a function. Its three theorems say what
    the plan means: a total space exists
    (`IsAbstractWeinsteinLefschetzFibration.exists_isTotalSpace`), any two
@@ -200,10 +201,9 @@ field and the function $f\circ\mathrm{pr}_1+g\circ\mathrm{pr}_2$.
 
 ### `Geometry/Symplectic/Weinstein/Lefschetz/Basic.lean`
 
-- `isExactLagrangianMap_neg_interior_iff`: the sign lemma of *Signs and
-  setting*.
 - `IsVanishingCycle ω₀ X₀ f₀ L`, for
-  `L : sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → M₀`: a smooth
+  `L : sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → M₀` and a Weinstein
+  structure $(\omega_0,X_0,f_0)$, which the predicate includes: a smooth
   embedding (`Manifold.IsSmoothEmbedding`) into $\{f_0<0\}$ that is an
   exact Lagrangian map for $\theta=-\iota_{X_0}\omega_0$ with some
   primitive. API: `isVanishingCycle_iff`, `IsVanishingCycle.comp_orthogonal`
@@ -213,8 +213,9 @@ field and the function $f\circ\mathrm{pr}_1+g\circ\mathrm{pr}_2$.
   constant for $k\ge1$, by Tau Ceti's
   `IsExactLagrangianMap.exists_eq_add_const`; for $k=0$ by any function on
   the two points).
-- `VanishingCycle.Rel L L'`: $L'=L\circ A$ for an element $A$ of the
-  orthogonal group; an equivalence relation (`VanishingCycle.rel_equivalence`).
+- `OrthogonalReparamRel L L'`: $L'=L\circ A$ for an element $A$ of the
+  orthogonal group; an equivalence relation
+  (`orthogonalReparamRel_equivalence`).
 - `IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ L`, for
   `L : Fin m → sphere … → M₀`: `IsWeinsteinStructure ω₀ X₀ f₀`,
   `TauCeti.IsMorse 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * k))) f₀`,
@@ -419,7 +420,7 @@ deformations of domains by `IsWeinsteinHomotopy.exists_diffeotopy_preimage_Iic_e
   the spheres by a Legendrian isotopy in the boundary of one domain, so
   `IsCriticalHandleAttachment.areDeformationEquivalent` applies.
 - `isTotalSpace_congr_rel`: the predicate depends on each `L j` only
-  through its `VanishingCycle.Rel` class.
+  through its `OrthogonalReparamRel` class.
 
 The docstring of `IsAbstractWeinsteinLefschetzFibration` points here; the
 three theorems together are the total space of `1JFZD@1`, and each of
@@ -523,9 +524,8 @@ for a Stein domain $V$ with a Morse function $\psi$. The route of
   whose compact-support hypothesis the pulled-back homotopy meets. This is
   chosen over an argument that the functions have no interior maximum,
   because the lemma exists.
-- *Second half.* A variant of
-  `IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
-  (`Stein/Domain.lean`) that also returns the Stein structure
+- *Second half.* `IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
+  (`Stein/Domain.lean`), which also returns the Stein structure
   of its call to `exists_isSteinStructureOn_top_smul` at the end of the
   finite homotopy. With `isWeinsteinHomotopy_one_sub_mul_add_mul` this
   joins the end of the first half to that Stein structure. The remaining
@@ -608,8 +608,8 @@ including what it names of parts 77 and 79.
    `Weinstein/Deformation.lean`.
 9. `Lefschetz/TotalSpace.lean`. Needs 4, 7, 8, and part 77's
    `Weinstein/Deformation.lean`.
-10. `IsWeinsteinHomotopy.inv_smul` and the variant of
-    `exists_isSteinFunction_preimage_Iic_eq_range` that returns its
+10. `IsWeinsteinHomotopy.inv_smul` and
+    `exists_isSteinFunction_preimage_Iic_eq_range` returning its
     witnesses: a refactor issue of its own for `Stein/Domain.lean`.
 11. `Stein/Level.lean`: `isWeinsteinHomotopy_mpullbackDCSegment`.
 12. `Stein/Deformation.lean`. Needs 10, 11 and part 77.
