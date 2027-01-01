@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Framing
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
 public import TauCeti.Dynamics.Flow.LevelCrossing
+public import TauCeti.Geometry.Manifold.Morse.Hessian
 
 /-!
 # Attaching critical Weinstein handles to a Weinstein domain
@@ -35,8 +36,8 @@ together with the levels `c₀ < c₁` and the map `e : W → M`, is such an att
   `e ∘ Λ j`, and `e ∘ Λ j` is a smooth embedding that defines the same framing
   (`SymplecticGeometry.FramingRel`) as the attaching sphere of `p j`: the image in a local
   stable disc at `p j` of the round sphere of a small radius `s`, under a linear equivalence of
-  `ℝᵏ⁺¹` with the stable subspace that takes the Euclidean norm to the negative of the Hessian
-  of `F'`, carried down to the level `c₀` along the flow.
+  `ℝᵏ⁺¹` with the stable subspace that takes the Euclidean norm to the negative of the critical
+  Hessian of `F'`, carried down to the level `c₀` along the flow.
 
 The new domain is then the regular sublevel `{F' ≤ c₁}`, a Weinstein domain by
 `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`.
@@ -61,12 +62,12 @@ the completion of `W` changes the function on a collar of the boundary.
 A sphere in `M` has many parametrizations. The attaching sphere of `p j` is carried by
 `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc` and a continuous linear equivalence
 `L` of `ℝᵏ⁺¹` with the stable subspace such that `-H (L u) (L u) = ‖u‖ ^ 2`, where `H` is the
-Hessian of `F'` at `p j` read in the chart at `p j`
+critical Hessian `TauCeti.criticalHessian` of `F'` at `p j`
 (`SymplecticGeometry.IsGradientLike.exists_continuousLinearEquiv_stableSubspace`). The radius
-`s` is small enough that `s • L u` lies in a ball of the disc on which `-H` read through the disc
-decreases strictly along the forward orbits, as
-`SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.exists_forall_flow_strictAntiOn`
-provides; then the sphere is a level of a function that decreases along the orbits, and each
+`s` is small enough that `s • L u` lies, for every `u` of the unit sphere, in a ball of the
+disc on which `-H` read through the disc decreases strictly along the forward orbits
+(`SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.IsHessianStrictAntiRadius`); then the
+sphere is a level of a function that decreases along the orbits, and each
 orbit of the stable set crosses it at most once. A linear isometry for the norm of the chart
 would not do: nothing ties that norm to the linearization of `X'`, and in a skewed chart the
 orbits of the linearized field cross every small round sphere twice, so that the map carried down
@@ -118,11 +119,13 @@ attaching `m` critical handles to `(W, σ, Y, f, c)` along the spheres `Λ j`:
   `γ u = φ_{τ(u)} (ι (s • L u))` of `p j`. Here `φ` is the flow of `X'`, `ι` a local stable
   disc at `p j` with left inverse `π` and radius `ρ`, over the stable subspace of the
   linearization of `X'` at `p j`, and `L` a continuous linear equivalence of `ℝᵏ⁺¹` with that
-  subspace such that `-H (L u) (L u) = ‖u‖ ^ 2`, `H` being the second derivative of `F'` at
-  `p j` read in the chart at `p j`. The radius `s > 0` is such that every `s • L u` lies in a
-  ball of radius `ρ' ∈ (0, ρ]` on which the forward orbit of each `ι z` stays on the disc and,
-  for `z ≠ 0`, `t ↦ -H (π (φ_t (ι z))) (π (φ_t (ι z)))` has a negative derivative at each
-  `t ≥ 0` and is strictly antitone on `[0, ∞)`.
+  subspace such that `-H (L u) (L u) = ‖u‖ ^ 2` for every `u`, `H` being the critical Hessian
+  of `F'` at `p j`. The radius `s > 0` is such that `s • L u` lies, for every `u` of the unit
+  sphere, in a ball of radius `ρ' ∈ (0, ρ]` on which the forward orbit of each `ι z` stays on the
+  disc and, for `z ≠ 0`, `t ↦ -H (π (φ_t (ι z))) (π (φ_t (ι z)))` has a negative derivative at
+  each `t ≥ 0` and is strictly antitone on `[0, ∞)` (`LocalStableDisc.IsHessianStrictAntiRadius`).
+  Such data exist at every nondegenerate critical point of index `k + 1`
+  (`IsWeinsteinStructure.exists_localStableDisc_continuousLinearEquiv_isHessianStrictAntiRadius`).
   Finally `τ(u)` is the time at which the orbit of `ι (s • L u)` crosses the level `c₀`.
 
 Beyond the Weinstein domain, `f` enters only through its critical points, not its values; the
@@ -179,27 +182,12 @@ structure IsCriticalHandleAttachment (σ : SmoothTwoForm (𝓡∂ (2 * k + 1 + 1
           (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) M),
         A = sectionLinearization (F := EuclideanSpace ℝ (Fin (2 * k + 1 + 1)))
           (𝓡 (2 * k + 1 + 1)) id X' (p j) ∧
-        (∀ u, -fderiv ℝ (fderiv ℝ (F' ∘ (extChartAt (𝓡 (2 * k + 1 + 1)) (p j)).symm))
-          (extChartAt (𝓡 (2 * k + 1 + 1)) (p j) (p j)) (L u) (L u) = ‖u‖ ^ 2) ∧
-        ρ' ∈ Ioc 0 D.ρ ∧
-        (∀ z ∈ Metric.ball (0 : A.stableSubspace) ρ',
-          (∀ t, 0 ≤ t →
-            D.π (isElementaryWeinsteinCobordism.isWeinsteinStructure.flow t (D.ι z)) ∈
-                Metric.ball 0 D.ρ ∧
-              D.ι (D.π (isElementaryWeinsteinCobordism.isWeinsteinStructure.flow t (D.ι z))) =
-                isElementaryWeinsteinCobordism.isWeinsteinStructure.flow t (D.ι z)) ∧
-          (z ≠ 0 → (∀ t, 0 ≤ t → ∃ d < 0, HasDerivAt (fun r ↦
-            -fderiv ℝ (fderiv ℝ (F' ∘ (extChartAt (𝓡 (2 * k + 1 + 1)) (p j)).symm))
-              (extChartAt (𝓡 (2 * k + 1 + 1)) (p j) (p j))
-              (D.π (isElementaryWeinsteinCobordism.isWeinsteinStructure.flow r (D.ι z)))
-              (D.π (isElementaryWeinsteinCobordism.isWeinsteinStructure.flow r (D.ι z)))) d t) ∧
-            StrictAntiOn (fun t ↦
-              -fderiv ℝ (fderiv ℝ (F' ∘ (extChartAt (𝓡 (2 * k + 1 + 1)) (p j)).symm))
-                (extChartAt (𝓡 (2 * k + 1 + 1)) (p j) (p j))
-                (D.π (isElementaryWeinsteinCobordism.isWeinsteinStructure.flow t (D.ι z)))
-                (D.π (isElementaryWeinsteinCobordism.isWeinsteinStructure.flow t (D.ι z))))
-              (Ici 0))) ∧
-        0 < s ∧ (∀ u, s • L u ∈ Metric.ball 0 ρ') ∧ ⇑g = e ∘ Λ j ∧
+        (∀ u, -criticalHessian (𝓡 (2 * k + 1 + 1)) F' (p j)
+          (L u : EuclideanSpace ℝ (Fin (2 * k + 1 + 1)))
+          (L u : EuclideanSpace ℝ (Fin (2 * k + 1 + 1))) = ‖u‖ ^ 2) ∧
+        ρ' ∈ Ioc 0 D.ρ ∧ D.IsHessianStrictAntiRadius ρ' ∧ 0 < s ∧
+        (∀ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1,
+          s • L u ∈ Metric.ball 0 ρ') ∧ ⇑g = e ∘ Λ j ∧
         (∀ u, γ u = isElementaryWeinsteinCobordism.isWeinsteinStructure.flow
           (Flow.levelCrossingTime isElementaryWeinsteinCobordism.isWeinsteinStructure.flow F' c₀
             (D.ι (s • L u))) (D.ι (s • L u))) ∧

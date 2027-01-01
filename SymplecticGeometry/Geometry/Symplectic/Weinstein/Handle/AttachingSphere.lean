@@ -98,6 +98,11 @@ that level, and horizontal for its contact form.
   immersion with a left inverse is a smooth injective immersion;
   `SymplecticGeometry.IsWeinsteinStructure.range_comp_smul_coe_sphere_subset`: for the local
   stable disc, it lies in the stable set, below `f p`, off the critical points.
+* `IsWeinsteinStructure.exists_localStableDisc_continuousLinearEquiv_isHessianStrictAntiRadius`:
+  at index `m + 1`, a local stable disc, a continuous linear equivalence `L` of `ℝᵐ⁺¹` with the
+  stable subspace that takes the Euclidean norm to the negative of the critical Hessian, a radius
+  of the disc on which that negative decreases along the orbits, and a scale `s > 0` that puts
+  `s • L u` in that ball for every `u` of the unit sphere.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_sphere_existsUnique_flow_apply_mem_range`: at
   index `m + 1` and for each level `a < f p`, a smoothly immersed sphere in the stable set
   above `a`, transverse to `X`, that every orbit of the stable set other than `p` meets exactly
@@ -620,6 +625,37 @@ theorem exists_flow_apply_mem_diff_of_isCompact {p x : M} {K G : Set M} (hK : Is
     ⟨t₀, ⟨le_rfl, ht₀T⟩, ht₀⟩ ⟨T, ⟨ht₀T, le_rfl⟩, hT⟩
   exact h₁ (hGK ⟨(Flow.apply_mem_stableSet_iff _ t).2 hx, h₂⟩)
 
+/-- **The data of an attaching sphere.** Let `(ω, X, f)` be a Weinstein structure, `p` a
+nondegenerate critical point of `f` of Morse index `m + 1`, `A` the linearization of `X` at `p`
+and `H` the critical Hessian of `f` at `p`. There are a local stable disc `D` of `p` over the
+stable subspace of `A`, a continuous linear equivalence `L` of `EuclideanSpace ℝ (Fin (m + 1))`
+with that subspace such that `-H (L u) (L u) = ‖u‖ ^ 2` for every `u`, a radius
+`ρ' ∈ (0, ρ]` of `D` on which `-H` decreases along the orbits
+(`LocalStableDisc.IsHessianStrictAntiRadius`), and `s > 0` such that `s • L u` lies in the ball
+of radius `ρ'` for every `u` of the unit sphere. -/
+theorem exists_localStableDisc_continuousLinearEquiv_isHessianStrictAntiRadius {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {m : ℕ}
+    (hm : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {A : E →L[ℝ] E}
+    (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) :
+    ∃ (D : hW.LocalStableDisc p A) (L : EuclideanSpace ℝ (Fin (m + 1)) ≃L[ℝ] A.stableSubspace)
+      (ρ' s : ℝ),
+      (∀ u, -criticalHessian 𝓘(ℝ, E) f p (L u : E) (L u : E) = ‖u‖ ^ 2) ∧
+      ρ' ∈ Ioc 0 D.ρ ∧ D.IsHessianStrictAntiRadius ρ' ∧ 0 < s ∧
+      ∀ u : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, s • L u ∈ ball 0 ρ' := by
+  obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
+  obtain ⟨ρ', hρ', hdec⟩ := D.exists_forall_flow_strictAntiOn hp hA
+  obtain ⟨L, hL⟩ := hW.isGradientLike.exists_continuousLinearEquiv_stableSubspace hp
+    (hW.mdifferentiableAt_field p) hA hm
+  set L' := L.toContinuousLinearMap
+  have hs : 0 < ρ' / (2 * (‖L'‖ + 1)) := div_pos hρ'.1 (by positivity)
+  have hsL : ρ' / (2 * (‖L'‖ + 1)) * ‖L'‖ < ρ' := by
+    rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+    nlinarith [norm_nonneg L', hρ'.1]
+  refine ⟨D, L, ρ', _, fun u ↦ ?_, hρ', hdec, hs, fun u ↦ ?_⟩
+  · rw [criticalHessian_def]
+    exact hL u
+  · exact mem_ball_zero_iff.2 (norm_smul_apply_coe_sphere_lt (L := L') hs.le hsL u)
+
 /-- **A sphere in the local stable disc crossed once by each orbit.** Let `(ω, X, f)` be a
 Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f` of Morse index
 `m + 1`, and `a < f p`. There is a smooth injective immersion `σ` of the unit sphere of
@@ -644,6 +680,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   set S := A.stableSubspace
   obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
   obtain ⟨ρ', ⟨hρ', hρ'ρ⟩, hdec⟩ := D.exists_forall_flow_strictAntiOn hp hA
+  rw [LocalStableDisc.isHessianStrictAntiRadius_def] at hdec
   obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   have hρ := D.ρ_pos
   have hι0 := D.ι_zero
@@ -664,7 +701,9 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   set e := extChartAt 𝓘(ℝ, E) p
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
   set L' : V →L[ℝ] S := L.toContinuousLinearMap
-  have hHL (v : V) : -H (L' v) (L' v) = ‖v‖ ^ 2 := hL v
+  have hHL (v : V) : -criticalHessian 𝓘(ℝ, E) f p (L' v : E) (L' v : E) = ‖v‖ ^ 2 := by
+    rw [criticalHessian_def]
+    exact hL v
   -- An open neighbourhood `W` of `p` whose points in the stable set lie on the disc.
   set W : Set M := O ∩ e.source
   have hWo : IsOpen W := hO.inter (isOpen_extChartAt_source p)
@@ -729,13 +768,14 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
     have hzeq : z = L' (s • (u : V)) := (map_smul L' s (u : V)).symm
     have hz : z ∈ ball 0 ρ' := hzeq ▸ hLρ' (hus u).le
     obtain ⟨d, hd0, hd⟩ := ((hdec z hz).2 (hzeq ▸ hL0 (hus u))).1 0 le_rfl
-    set h : M → ℝ := fun y ↦ -H (π y) (π y)
+    set h : M → ℝ := fun y ↦ -criticalHessian 𝓘(ℝ, E) f p (π y : E) (π y : E)
     have hc (u' : sphere (0 : V) 1) : (h ∘ σ) u' = s ^ 2 := by
       simp only [Function.comp_apply, hσdef, h]
       rw [← map_smul, hπL (hus u').le, hHL, hus]
     -- The derivative of `h` along the orbit of `σ u` at time `0` is `d < 0`.
-    have hg : ContDiff ℝ 1 fun ζ : S ↦ -H ζ ζ :=
-      ((H.contDiff.comp S.subtypeL.contDiff).clm_apply S.subtypeL.contDiff).neg
+    have hg : ContDiff ℝ 1 fun ζ : S ↦ -criticalHessian 𝓘(ℝ, E) f p (ζ : E) (ζ : E) := by
+      rw [criticalHessian_def]
+      exact ((H.contDiff.comp S.subtypeL.contDiff).clm_apply S.subtypeL.contDiff).neg
     have hhd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) h (σ u) :=
       ((hg.contMDiff.comp_contMDiffOn (hπ.of_le (by simp))).contMDiffAt
         ((isOpen_extChartAt_source p).mem_nhds (hzeq ▸ hLW (hus u).le).2)).mdifferentiableAt
