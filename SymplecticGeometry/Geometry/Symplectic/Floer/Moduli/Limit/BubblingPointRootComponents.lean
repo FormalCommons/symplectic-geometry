@@ -33,7 +33,8 @@ its components and its centre. These are the data that
 (`BubbleTreeHang/Necks.lean`) takes. The points are those of the plane of the cylinder, seen as
 finite points of the Riemann sphere, and the readings at a level are the level coordinates of
 `T` (`TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord`); the centres are the centres `T.s'` of
-the levels.
+the levels. The readings of the points of a component in a neck, at the level above that neck,
+tend to `∞` in norm.
 
 ## Proof
 
@@ -116,7 +117,7 @@ Then there is one subsequence `φ` along which:
   of `T` and its spheres, for the points `y l` seen as finite points of the Riemann sphere,
   their readings `T.levelCoord` at the levels of `T`, and the centres `T.s'` of the levels: the
   components of `s` on a level at a point that does not bubble, those of `t` in the neck above a
-  level with a parent. -/
+  level `n' a` with a parent, at which the readings of `y a` tend to `∞`. -/
 theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -160,7 +161,8 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
           T.toBubbleLevelTree.IsLevelsAndNecks T.sphere
             (fun o ν w ↦ T.levelCoord o ν (equivRealProdCLM (affineChart w))) T.s'
             (fun (l : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (y l ν) : OnePoint ℂ))
-            (fun l : {l // l ∉ r} ↦ q l) φ s t j q' n' m' := by
+            (fun l : {l // l ∉ r} ↦ q l) φ s t j q' n' m' ∧
+          ∀ a : t, Tendsto (fun ν ↦ ‖T.levelCoord (n' a) (φ ν) (y a (φ ν))‖) atTop atTop := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_level_of_parent_eq_none he he_inj hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa ↦ ⟨(H hη hχ hz T hTb hTa).1,
@@ -169,12 +171,12 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
   have hyinj (k : ℕ) : Injective (y · k) :=
     (x (χ k)).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha k) (hpar · k) (hidx · k)
       fun l ↦ (hy l).cylinderCoord_eq k
-  obtain ⟨N, r, hr, s, t, j, q', n', m', hst, hD⟩ :=
+  obtain ⟨N, r, hr, s, t, j, q', n', m', hst, hD, hdiv⟩ :=
     T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit (U := T.sphere)
       T.eventually_ε_ne_zero_of_isConvergentRoot (Y := y)
       (.of_forall hyinj) hφ.tendsto_atTop (fun l ↦ (hy l).tendsto.comp hφ.tendsto_atTop) hL
   exact ⟨fun ν ↦ φ (ν + N), hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, r, hr, s, t, j, q', n',
-    m', hst, hD⟩
+    m', hst, hD, hdiv⟩
 
 /-- **The root components at a bubbling point of the limit cylinder, on the tree with a constant
 root above the tree of the bubbling point.** Take the setting and the conclusion of
@@ -196,7 +198,9 @@ with `y' l = y l ∘ φ`:
   plane of the new root. Each of these levels has a parent in `T'`, the image of `m' a` or the new
   root, its sphere takes at `∞` the value `q` of the component, and the centres `p'` of the levels
   of `T'` are the centres `T.s'` of the levels of `T` along `φ` on the images of the levels of
-  `T`. -/
+  `T`;
+* the readings of the points of each neck at the level above it tend to `∞`: those of `y' a`
+  at `n' a`, for `a` in `t`, and those of `y' l` at the root of `T`, for `l` in `r`. -/
 theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -252,13 +256,15 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
             (T.addRoot z).IsNeckData
               (Sum.elim (fun a ↦ T.addRootEmb z (n' a)) fun _ : r ↦ T.addRootEmb z T.root) p'
               (Sum.elim (fun a ν ↦ T.levelCoord (m' a) (φ ν) (y a (φ ν)))
-                fun l ν ↦ y l (φ ν)) := by
+                fun l ν ↦ y l (φ ν)) ∧
+            ∀ a : t ⊕ r, Tendsto (fun ν ↦ ‖T.levelCoord (Sum.elim n' (fun _ ↦ T.root) a) (φ ν)
+              (y (Sum.elim (fun a ↦ a.val.val) (fun a ↦ a.val) a) (φ ν))‖) atTop atTop := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none he he_inj hZ hvper
       hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa ↦ ⟨(H hη hχ hz T hTb hTa).1,
     fun κ _ a ha hpar hidx y hy q hq ↦ ?_⟩⟩
-  obtain ⟨φ, hφ, r, hr, s, t, j, q', n', m', hst, hD⟩ :=
+  obtain ⟨φ, hφ, r, hr, s, t, j, q', n', m', hst, hD, hdiv⟩ :=
     (H hη hχ hz T hTb hTa).2 ha hpar hidx hy hq
   -- At the centre of the root of `T`, the reading at the root is `0`, so a point of the neck at
   -- the root eventually differs from that centre.
@@ -282,10 +288,11 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
   refine ⟨fun ν ↦ φ (ν + N), hφN, r,
     fun l hl ↦ ⟨(hr l hl).1.comp (tendsto_add_atTop_nat N), (hr l hl).2⟩, s, t, hD.disjoint, hst,
     ⟨j, q', by simpa using hD'.isLevelData.addRoot z⟩, n', m', p', fun j ν ↦ by rw [hp'], hpar',
-    fun a ↦ ?_, by simpa using hneck⟩
-  rcases a with a | l
+    fun a ↦ ?_, by simpa using hneck, fun a ↦ ?_⟩ <;> rcases a with a | l
   · simp [hD'.apply_eq a]
   · simp [(hr l l.property).2]
+  · exact (hdiv a).comp (tendsto_add_atTop_nat N)
+  · exact (hr l l.property).1.comp (tendsto_add_atTop_nat N)
 
 end SymplecticGeometry.Floer.Trajectory
 

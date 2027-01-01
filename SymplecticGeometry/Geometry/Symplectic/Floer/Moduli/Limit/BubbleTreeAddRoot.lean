@@ -42,7 +42,9 @@ neck above the old root is the neck above a level with a parent.
 * `SymplecticGeometry.Floer.BubbleLevelTree.eq_root_or_exists_addRootEmb_eq`: every level is the
   new root or a level of `T`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.natCard_addRoot_parent_eq_some_root`: the new root has
-  exactly one child.
+  exactly one child; the other levels with constant spheres have at least two children when those
+  of `T` have them
+  (`SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_addRoot_of_addRootSphere_eq`).
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_eq_addRootEmb_of_parent_eq_some`: the children
   of a level of `T` are its children in `T`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isFullSubtreeEmbedding_addRootEmb`: `T` with its
@@ -233,6 +235,16 @@ theorem isFullSubtreeEmbedding_addRootEmb (u : T.ι → OnePoint ℂ → M) :
     (T.addRoot w₁).IsFullSubtreeEmbedding (T.addRootSphere w₁ u) T u (T.addRootEmb w₁) := by
   rw [addRootSphere_def, addRootEmb_def]
   exact isFullSubtreeEmbedding_graftInr (T := single w₁) _ (fun _ ↦ u) ()
+
+/-- **The new root keeps the levels of `T` stable**: if every level of `T` with a constant sphere
+has at least two children, so has every level of `addRoot T w₁` other than its root with a
+constant sphere. -/
+theorem two_le_natCard_addRoot_of_addRootSphere_eq {u : T.ι → OnePoint ℂ → M}
+    (hu : T.IsStable u) {x : (T.addRoot w₁).ι} (hx : x ≠ (T.addRoot w₁).root)
+    (hc : ∀ z z', T.addRootSphere w₁ u x z = T.addRootSphere w₁ u x z') :
+    2 ≤ Nat.card {c // (T.addRoot w₁).parent c = some x} :=
+  two_le_natCard_graft_of_graftSphere_eq x (fun _ hi _ ↦ absurd (hi ▸ graft_root ..).symm hx)
+    (fun _ ↦ hu) (addRootSphere_def T w₁ u ▸ hc)
 
 end Sphere
 
