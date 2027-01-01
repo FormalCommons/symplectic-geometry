@@ -386,9 +386,10 @@ theorem lineBundleModelMap_res_apply (t : (Y.base.cell i).Idx)
     (x : Y.base.cell (Y.base.faceIdx i t) × ℂ) :
     lineBundleModelMap P e ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) x =
       lineBundleModelMap P e σ (faceRotation Y i t x) := by
-  rw [lineBundleModelMap_apply, lineBundleModelMap_apply, faceRotation_apply, ← e.res_val i t,
-    equivariantFamily_res, equivariantFamily_res, EquivariantCellMap.faceAt_map_apply_mk_zero,
-    EquivariantCellMap.faceAt_map_apply_mk_zero, Prod.smul_fst, Prod.smul_fst]
+  rw [lineBundleModelMap_apply, lineBundleModelMap_apply, faceRotation_apply,
+    MFSet.cellFaceMap_apply, ← e.res_val i t, equivariantFamily_res, equivariantFamily_res,
+    EquivariantCellMap.faceAt_map_apply_mk_zero, EquivariantCellMap.faceAt_map_apply_mk_zero,
+    Prod.smul_fst, Prod.smul_fst]
   -- Moving both coordinates of a point of $E(X)$ by `g` moves the vector by `g`. The action of
   -- `Circle` on `totalSpace P` is that of the product (`totalSpace` is `TopCat.of` of it), so
   -- `g • (a, b)` is `(g • a, g • b)` by definition.

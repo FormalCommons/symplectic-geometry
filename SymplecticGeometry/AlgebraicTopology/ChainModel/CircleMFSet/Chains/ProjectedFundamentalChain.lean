@@ -377,16 +377,13 @@ theorem singularChains_d_totalFundamentalChain {n : ℕ}
     _ _).mpr
     fun x => ?_
   -- The map of the face of the generator with the identity is the face map of total cells.
-  exact (MFSet.cellFaceMap_apply (simplicial hE).toMFSet ⟨⟨n + 1⟩, f⟩
+  exact (congrArg ((simplicial hE).toMFSet.cellFaceMap ⟨⟨n + 1⟩, f⟩
     ((PLCell.simplexFacet i, ⊤) :
-      ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).Idx × PLCell.circle.Idx) x).symm.trans
-    (congrArg ((simplicial hE).toMFSet.cellFaceMap ⟨⟨n + 1⟩, f⟩
-      ((PLCell.simplexFacet i, ⊤) :
-        ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).Idx × PLCell.circle.Idx))
-      (by
-        rw [(simplicial hE).base.eqToHom_cell_prod_circle_apply
-          (MFSet.singular_faceIdx_simplexFacet f i)]
-        exact Prod.ext (eqToHom_symm_eqToHom_apply _ x.1) rfl)).symm
+      ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).Idx × PLCell.circle.Idx))
+    (by
+      rw [(simplicial hE).base.eqToHom_cell_prod_circle_apply
+        (MFSet.singular_faceIdx_simplexFacet f i)]
+      exact Prod.ext (eqToHom_symm_eqToHom_apply _ x.1) rfl)).symm
 
 end SymplecticGeometry.CircleMFSet
 

@@ -101,8 +101,8 @@ companions `TopPair.map_singularChainsRepπ_singularChainsRepForget₂Iso_hom` a
 * `SymplecticGeometry.MFSet.orientationEquiv_eqToHom_simplicial_faceCoeff_stdSimplexOrientation`:
   the same, read in the orientation module of the standard simplex of dimension `n` for a face
   of the standard simplex of dimension `n + 1`.
-* `SymplecticGeometry.MFSet.simplexFacetIncl_eq_cellFaceMap_comp`: the inclusion of the face
-  opposite to a vertex is a cast followed by the face map of `simplicial`.
+* `SymplecticGeometry.MFSet.simplicial_cellFaceMap_comp_eqToHom_simplexFacet`: the face map of
+  `simplicial` at the face opposite to a vertex, after a cast, is the inclusion of that face.
 * `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`: the faces of the
   generator of a singular simplex are the generators of its faces, with the signs `(-1) ^ i`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_simplicialChainsIso_hom`,
@@ -212,16 +212,18 @@ theorem orientationEquiv_eqToHom_simplicial_faceCoeff_stdSimplexOrientation {n :
   rw [simplicial_faceCoeff_stdSimplexOrientation i hdim, map_zsmul,
     PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down h)]
 
-/-- **The inclusion of a facet is the face map of the standard simplicial MF-set.** For
-`i : Fin (n + 2)`, the inclusion `PLCell.simplexFacetIncl i` of the face of the standard
-`(n + 1)`-simplex opposite to the vertex `i` is the cast `eqToHom` along
-`PLCell.card_simplexFacet_sub_one i` followed by the face map `MFSet.cellFaceMap` of `simplicial`
-at `PLCell.simplexFacet i`. -/
-theorem simplexFacetIncl_eq_cellFaceMap_comp {n : ℕ} (i : Fin (n + 2)) :
-    PLCell.simplexFacetIncl.{u} i =
-      (simplicial.cellFaceMap ⟨n + 1⟩ (PLCell.simplexFacet i)).comp
+/-- **The face map of the standard simplicial MF-set at a facet is its inclusion.** For
+`i : Fin (n + 2)`, the face map `MFSet.cellFaceMap` of `simplicial` at the face
+`PLCell.simplexFacet i` of the standard `(n + 1)`-simplex opposite to the vertex `i`, after the
+cast `eqToHom` along `PLCell.card_simplexFacet_sub_one i`, is the inclusion
+`PLCell.simplexFacetIncl i` of that face.
+`SymplecticGeometry.MFSet.singular_cellFaceMap_comp_eqToHom_simplexFacet` is the same statement
+for the MF-set of singular simplices. -/
+theorem simplicial_cellFaceMap_comp_eqToHom_simplexFacet {n : ℕ} (i : Fin (n + 2)) :
+    (simplicial.cellFaceMap ⟨n + 1⟩ (PLCell.simplexFacet i)).comp
         (ContinuousMap.ofClass (ConcreteCategory.hom
-          (eqToHom (congrArg PLCell.simplex.{u} (PLCell.card_simplexFacet_sub_one i).symm)))) := by
+          (eqToHom (congrArg PLCell.simplex.{u} (PLCell.card_simplexFacet_sub_one i).symm)))) =
+      PLCell.simplexFacetIncl.{u} i := by
   refine ContinuousMap.ext fun x => ?_
   rw [PLCell.simplexFacetIncl_apply, ContinuousMap.comp_apply, cellFaceMap_apply,
     ← simplicial_faceIso, ContinuousMap.coe_ofClass]
