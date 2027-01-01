@@ -49,8 +49,7 @@ continuous map.
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
   natural in the diagram
-  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`, and in
-  conjugated form `pushforward_map_intervalDiagramTotalMap`), and a map
+  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`), and a map
   of flag totals out of the pushed-forward diagram, on the pushforward of the inclusion of a
   vertex, is the component at that vertex (`pushforward_map_intervalDiagramTotalVertexι_comp`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
@@ -59,13 +58,20 @@ continuous map.
   pushed-forward diagram, the inclusion of a vertex followed by the map of flag totals, a change
   of truncation degree and this identification is the component at that vertex followed by the
   pushforward of the inclusion
-  (`intervalDiagramTotalVertexι_comp_totalMap_truncIso_pushforwardIso_hom`). Through the
-  identifications `intervalDiagramTotalPushforwardIso`, the components at a flag total of
-  `TopCat.KPresheaf.pushforwardEq` and of the inverse of `TopCat.KPresheaf.pushforwardComp` are
-  the maps of flag totals of the whiskered transformations
-  (`pushforwardEq_hom_app_intervalDiagramTotal`, `pushforwardComp_inv_app_intervalDiagramTotal`).
-  A degree bound on the values of a diagram holds for the pushed-forward diagram
+  (`intervalDiagramTotalVertexι_comp_totalMap_truncIso_pushforwardIso_hom`). A degree bound on
+  the values of a diagram holds for the pushed-forward diagram
   (`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`).
+* **Maps of flag totals between pushforwards.** For proper maps `f : X ⟶ Z` and `g : Y ⟶ Z` and
+  a map `φ` from a diagram on `X` pushed forward along `f` to a diagram on `Y` pushed forward
+  along `g`, `TopCat.KPresheaf.intervalDiagramTotalPushforwardMap N φ` is the map of flag totals
+  of `φ` read between the pushforwards of the flag totals through
+  `intervalDiagramTotalPushforwardIso`. These maps compose
+  (`intervalDiagramTotalPushforwardMap_comp`, `intervalDiagramTotalPushforwardMap_id`). The
+  pushforward of a map of flag totals is such a map
+  (`pushforward_map_intervalDiagramTotalMap`), and so are the components at a flag total of
+  `TopCat.KPresheaf.pushforwardEq` and, up to the identification for the inner pushforward, of
+  the inverse of `TopCat.KPresheaf.pushforwardComp` (`pushforwardEq_hom_app_intervalDiagramTotal`,
+  `pushforwardComp_inv_app_intervalDiagramTotal`).
 * **The pullback.** For a continuous map `f : Y ⟶ X`, the flag total of the diagram pulled back
   along `f` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the pullback of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPullbackIso`, whose components are identities. It is
@@ -437,19 +443,6 @@ theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwar
         (pushforward f pf).map (intervalDiagramTotalMap N φ) :=
   intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPrecompIso_hom _ D N φ
 
-/-- The pushforward along `f` of the map of flag totals of a map `φ : D ⟶ D'` of interval diagrams
-on `X` is, through the identifications of the pushforwards of the flag totals with the flag totals
-of the pushed-forward diagrams, the map of flag totals of `φ` whiskered by the pushforward. -/
-@[reassoc]
-theorem pushforward_map_intervalDiagramTotalMap
-    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D ⟶ D') :
-    (pushforward f pf).map (intervalDiagramTotalMap N φ) =
-      (intervalDiagramTotalPushforwardIso f pf D N).inv ≫
-        intervalDiagramTotalMap N (Functor.whiskerRight φ (pushforward f pf)) ≫
-        (intervalDiagramTotalPushforwardIso f pf D' N).hom := by
-  rw [Iso.eq_inv_comp,
-    intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom]
-
 /-- The map out of the flag total of the diagram `D` pushed forward along `f`, induced on a compact
 set `K` of `Y` by a compatible family of maps, is the map out of the flag total of `D` induced on
 `f⁻¹(K)` by the same family: the values of `D ⋙ pushforward f pf` on `K` are those of `D` on
@@ -476,29 +469,89 @@ instance isStrictlyLE_pushforward_obj_obj {X' Y' : Type w} [TopologicalSpace X']
     (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N :=
   inferInstanceAs (((D.obj I).obj _).IsStrictlyLE N)
 
+end Pushforward
+
+/-! ### Maps of flag totals between pushforwards -/
+
+section PushforwardMap
+
+variable {Y Z W : TopCat.{w}} {f : X ⟶ Z} {pf : IsProperMap f} {g : Y ⟶ Z} {pg : IsProperMap g}
+  {h : W ⟶ Z} {ph : IsProperMap h} {D : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)}
+  {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)}
+  {D'' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) W)} (N : ℤ)
+
+/-- **The map of flag totals between pushforwards.** For proper maps `f : X ⟶ Z` and `g : Y ⟶ Z`
+and a map `φ` from the interval diagram `D` on `X` pushed forward along `f` to the interval diagram
+`D'` on `Y` pushed forward along `g`, the map from the pushforward along `f` of the flag total of
+`D` to the pushforward along `g` of the flag total of `D'`: the map of flag totals of `φ`, read
+between the flag totals of the pushed-forward diagrams and the pushforwards of the flag totals
+(`intervalDiagramTotalPushforwardIso`). -/
+def intervalDiagramTotalPushforwardMap (φ : D ⋙ pushforward f pf ⟶ D' ⋙ pushforward g pg) :
+    (pushforward f pf).obj (intervalDiagramTotal D N) ⟶
+      (pushforward g pg).obj (intervalDiagramTotal D' N) :=
+  (intervalDiagramTotalPushforwardIso f pf D N).inv ≫ intervalDiagramTotalMap N φ ≫
+    (intervalDiagramTotalPushforwardIso g pg D' N).hom
+
+/-- `intervalDiagramTotalPushforwardMap N φ` is the inverse of the identification for `f`, then the
+map of flag totals of `φ`, then the identification for `g`. -/
+theorem intervalDiagramTotalPushforwardMap_def
+    (φ : D ⋙ pushforward f pf ⟶ D' ⋙ pushforward g pg) :
+    intervalDiagramTotalPushforwardMap N φ =
+      (intervalDiagramTotalPushforwardIso f pf D N).inv ≫ intervalDiagramTotalMap N φ ≫
+        (intervalDiagramTotalPushforwardIso g pg D' N).hom :=
+  (rfl)
+
+/-- The map of flag totals between pushforwards of the identity is the identity. -/
+@[simp]
+theorem intervalDiagramTotalPushforwardMap_id :
+    intervalDiagramTotalPushforwardMap N (𝟙 (D ⋙ pushforward f pf)) = 𝟙 _ := by
+  rw [intervalDiagramTotalPushforwardMap_def, intervalDiagramTotalMap_id, Category.id_comp,
+    Iso.inv_hom_id]
+
+/-- Maps of flag totals between pushforwards compose: the one of `φ` followed by the one of `ψ` is
+the one of `φ ≫ ψ`. -/
+@[reassoc (attr := simp)]
+theorem intervalDiagramTotalPushforwardMap_comp
+    (φ : D ⋙ pushforward f pf ⟶ D' ⋙ pushforward g pg)
+    (ψ : D' ⋙ pushforward g pg ⟶ D'' ⋙ pushforward h ph) :
+    intervalDiagramTotalPushforwardMap N φ ≫ intervalDiagramTotalPushforwardMap N ψ =
+      intervalDiagramTotalPushforwardMap N (φ ≫ ψ) := by
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc,
+    intervalDiagramTotalMap_comp]
+
+/-- The pushforward along `f` of the map of flag totals of a map `φ : D₁ ⟶ D₂` of interval diagrams
+on `X` is the map of flag totals between pushforwards of `φ` whiskered by the pushforward. -/
+@[reassoc]
+theorem pushforward_map_intervalDiagramTotalMap
+    {D₁ D₂ : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D₁ ⟶ D₂) :
+    (pushforward f pf).map (intervalDiagramTotalMap N φ) =
+      intervalDiagramTotalPushforwardMap N (Functor.whiskerRight φ (pushforward f pf)) := by
+  rw [intervalDiagramTotalPushforwardMap_def, Iso.eq_inv_comp,
+    intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom]
+
+variable (D)
+
 /-- The component at the flag total of `D` of `TopCat.KPresheaf.pushforwardEq`, which identifies
-the pushforwards along equal proper maps `f₁ = f₂`, is, through the identifications of the
-pushforwards of the flag total with the flag totals of the pushed-forward diagrams, the map of
-flag totals of `D` whiskered by `pushforwardEq`. -/
-theorem pushforwardEq_hom_app_intervalDiagramTotal {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂)
+the pushforwards along equal proper maps `f₁ = f₂`, is the map of flag totals between pushforwards
+of `D` whiskered by `pushforwardEq`. -/
+theorem pushforwardEq_hom_app_intervalDiagramTotal {f₁ f₂ : X ⟶ Z} (e : f₁ = f₂)
     (pf₁ : IsProperMap f₁) (pf₂ : IsProperMap f₂) :
-    (pushforwardEq h pf₁ pf₂).hom.app (intervalDiagramTotal D N) =
-      (intervalDiagramTotalPushforwardIso f₁ pf₁ D N).inv ≫
-        intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardEq h pf₁ pf₂).hom) ≫
-        (intervalDiagramTotalPushforwardIso f₂ pf₂ D N).hom := by
-  subst h
-  simp
+    (pushforwardEq e pf₁ pf₂).hom.app (intervalDiagramTotal D N) =
+      intervalDiagramTotalPushforwardMap N
+        (Functor.whiskerLeft D (pushforwardEq e pf₁ pf₂).hom) := by
+  subst e
+  simp [intervalDiagramTotalPushforwardMap_def]
 
 /-- The component at the flag total of `D` of the inverse of `TopCat.KPresheaf.pushforwardComp`,
 which identifies the pushforward along `f ≫ g` with the pushforward along `f` and then along `g`,
-is, through the identifications of the pushforwards of the flag total with the flag totals of the
-pushed-forward diagrams, the map of flag totals of `D` whiskered by that inverse. -/
-theorem pushforwardComp_inv_app_intervalDiagramTotal {Z : TopCat.{w}} {g : Y ⟶ Z}
+is the map of flag totals between pushforwards of `D` whiskered by that inverse, followed by the
+pushforward along `g` of the identification of the flag total of `D` pushed forward along `f` with
+the pushforward of the flag total. -/
+theorem pushforwardComp_inv_app_intervalDiagramTotal {f : X ⟶ Y} (pf : IsProperMap f)
     (pg : IsProperMap g) :
     (pushforwardComp pf pg).inv.app (intervalDiagramTotal D N) =
-      (intervalDiagramTotalPushforwardIso (f ≫ g) (pg.comp pf) D N).inv ≫
-        intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardComp pf pg).inv) ≫
-        (intervalDiagramTotalPushforwardIso g pg (D ⋙ pushforward f pf) N).hom ≫
+      intervalDiagramTotalPushforwardMap (D' := D ⋙ pushforward f pf) N
+          (Functor.whiskerLeft D (pushforwardComp pf pg).inv) ≫
         (pushforward g pg).map (intervalDiagramTotalPushforwardIso f pf D N).hom := by
   have hiso : (intervalDiagramTotalPushforwardIso g pg (D ⋙ pushforward f pf) N).hom ≫
       (pushforward g pg).map (intervalDiagramTotalPushforwardIso f pf D N).hom =
@@ -509,10 +562,11 @@ theorem pushforwardComp_inv_app_intervalDiagramTotal {Z : TopCat.{w}} {g : Y ⟶
     -- The three identities are typed through the values at `K` of the flag totals of the diagrams
     -- pushed forward along `f` and `g` and along `f ≫ g`, which agree by definition.
     exact Category.comp_id _
-  rw [pushforwardComp_eq, Functor.mapIso_inv, Iso.eq_inv_comp, hiso]
+  rw [intervalDiagramTotalPushforwardMap_def, Category.assoc, Category.assoc, hiso,
+    pushforwardComp_eq, Functor.mapIso_inv, Iso.eq_inv_comp]
   exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N _).symm
 
-end Pushforward
+end PushforwardMap
 
 /-! ### The pullback -/
 

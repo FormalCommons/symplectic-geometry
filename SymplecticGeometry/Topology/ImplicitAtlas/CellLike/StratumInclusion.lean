@@ -561,16 +561,17 @@ theorem pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal {C' : Type*} [Cat
     Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
     Functor.whiskerLeft_comp, TopCat.KPresheaf.intervalDiagramTotalMap_comp, Category.assoc]
   rw [TopCat.KPresheaf.pushforwardEq_hom_app_intervalDiagramTotal]
-  simp only [Category.assoc]
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc]
   erw [TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc]
   erw [TopCat.KPresheaf.pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal]
   simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_map_assoc]
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
   rw [← intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom_assoc]
   refine congrArg (_ ≫ ·) ?_
   erw [NatTrans.naturality, TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc, Functor.comp_map]
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc,
+    Functor.comp_map]
   -- the two sides differ only in how the whiskerings by `D` and by the pullback, and the composites
   -- of functors, are grouped
   rfl
@@ -880,17 +881,22 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
     intro _ _ _ _ h c pc b pb _ _ _ _ ψ₁ ψ₂ χ
     rw [Category.assoc, ← Functor.map_comp_assoc, Category.assoc, ← Functor.map_comp_assoc,
       Category.assoc, Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
-      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap_assoc, Iso.hom_inv_id_assoc,
-      Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
       TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap_assoc,
-      Iso.hom_inv_id, Category.comp_id]
+      TopCat.KPresheaf.intervalDiagramTotalPushforwardMap_def]
+    simp only [Category.assoc]
+    rw [Iso.hom_inv_id_assoc, Iso.hom_inv_id_assoc,
+      ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
+      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap_assoc,
+      TopCat.KPresheaf.intervalDiagramTotalPushforwardMap_def]
+    simp only [Category.assoc]
+    rw [Iso.hom_inv_id, Category.comp_id]
     -- the two identifications are for the same diagram, grouped differently
     exact Iso.hom_inv_id_assoc _ _
-  have reassoc : ∀ {a b c d e f g h : TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+  have reassoc : ∀ {a b c d e f g h l : TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
       (TopCat.of X)} (x : a ⟶ b) (y : b ⟶ c) (m₁ : c ⟶ d) (m₂ : d ⟶ e) (i : e ⟶ f) (w : c ⟶ f)
-      (z : f ⟶ g) (r : g ⟶ h), m₁ ≫ m₂ ≫ i = w → (x ≫ y ≫ m₁) ≫ m₂ ≫ i ≫ z ≫ r =
-        x ≫ (y ≫ w ≫ z) ≫ r := by
-    intro _ _ _ _ _ _ _ _ x y m₁ m₂ i w z r hw
+      (z : f ⟶ g) (r₁ : g ⟶ h) (r₂ : h ⟶ l), m₁ ≫ m₂ ≫ i = w →
+        (x ≫ y ≫ m₁) ≫ m₂ ≫ (i ≫ z ≫ r₁) ≫ r₂ = x ≫ (y ≫ w ≫ z) ≫ r₁ ≫ r₂ := by
+    intro _ _ _ _ _ _ _ _ _ x y m₁ m₂ i w z r₁ r₂ hw
     rw [← hw]
     simp only [Category.assoc]
   unfold virtualComplexBoundaryIicInclusion partialVirtualDiagramBoundaryIicInclusion
@@ -900,8 +906,9 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
     ImplicitAtlas.Core.virtualComplexShrinking_def,
     ImplicitAtlas.Core.virtualComplexPushforwardInclusion_def,
     σ.pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal hst,
-    TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
-  refine reassoc _ _ _ _ _ _ _ _ ?_
+    TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal,
+    TopCat.KPresheaf.intervalDiagramTotalPushforwardMap_def]
+  refine reassoc _ _ _ _ _ _ _ _ _ ?_
   exact middle (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap) _
     (isStratification_iff.1
       (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
