@@ -60,6 +60,12 @@ for the ghost levels from a level.
 
 ## Main results
 
+* `ChainLimit.tendsto_comp_u_sourcePoint_inr_of_tendsto`: after `e`, the maps of `y ν` at points
+  of the neck above `n` that tend to `T.w n`, and whose readings at `n` tend to infinity in norm,
+  tend to `e` of `T.sphere n ∞`.
+* `ChainLimit.tendsto_norm_levelCoord_levelRescale_center_add_smul` and
+  `ChainLimit.tendsto_norm_levelCoord_root_center_add_smul`: the readings at `n`, or at the root,
+  of the points of `x` tend to infinity in norm.
 * `ChainLimit.tendsto_comp_u_sourcePoint_inr_center_add_smul`: for `w ν → w'`, with `w'` not the
   place of a child of `x`, the maps of `y ν` at the points of `x` at `w ν`, after `e`, tend to `e`
   of `T.sphere n ∞`.
@@ -71,6 +77,9 @@ for the ghost levels from a level.
   `ChainLimit.tendsto_u_sourcePoint_inr_root_center_add_smul` and
   `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inr_root_center_add_smul`: the same in the
   neck above the root, with the limit `T.sphere T.root ∞`.
+* `ChainLimit.tendsto_norm_levelCoord_sourceRescale_inr_center_add_smul`: the same divergence for
+  the ghost levels of `B.tree q` from the neck above any level `n`, with the facts that
+  `ChainLimit.isLevelSourceOfMem_of_mem_Z` records as hypotheses.
 * `ChainLimit.tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere`,
   `ChainLimit.tendsto_u_sourcePoint_inr_center_add_smul_sphere` and
   `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul_sphere`: the same for
@@ -109,6 +118,62 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 variable (h : B.ChainLimit e E₀ y hL c)
 
+/-- **The maps at points of a neck whose readings diverge.** Let `n` be a level of the tree
+`T = h.T i z`, and let `p ν` be points tending to the place `T.w n` of `n`, in the plane of the
+parent of `n`, or of the level `i` of `B` when `n` is the root, such that the readings at `n` of
+`T.sourceRescale (.inr n) ν (p ν)` tend to infinity in norm. Then after `e`, the maps of `y ν` at
+the points named by `p ν` in the neck above `n` tend to `e` of the value of the sphere of `n` at
+`∞`. -/
+theorem tendsto_comp_u_sourcePoint_inr_of_tendsto {i : Fin (B.k + 1)} {z : h.Z i}
+    {n : (h.T i z).ι} {p : ℕ → ℝ × ℝ} (hp : Tendsto p atTop (𝓝 ((h.T i z).w n)))
+    (hp' : Tendsto (fun ν ↦ ‖(h.T i z).levelCoord n ν ((h.T i z).sourceRescale (.inr n) ν (p ν))‖)
+      atTop atTop) :
+    Tendsto (fun ν ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (p ν) ν))) atTop
+      (𝓝 (e ((h.T i z).sphere n ∞))) := by
+  rcases hn : (h.T i z).parent n with _ | c₀
+  · -- The neck above the root: the points named there are the points of `p ν` on the level `i`.
+    obtain rfl := ((h.T i z).parent_eq_none_iff n).1 hn
+    rw [(h.T i z).w_root] at hp
+    simp only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root] at hp'
+    simpa only [sourcePoint_inr_root] using h.tendsto_u_levelPoint_sphere_root i z hp hp'
+  · -- The neck above a level with a parent `c₀`: the shifted cylinders between `c₀` and `n`
+    -- converge to the sphere of `c₀` at `T.w n`, which is the sphere of `n` at `∞`.
+    have hpa := (h.T i z).tendsto_levelCoord_levelRescale_of_tendsto
+      ((h.T i z).eventually_ε_ne_zero_of_isConvergentRoot c₀) hp
+    simp only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn] at hp'
+    have hlim := h.tendsto_sphere_of_parent_eq_some_T i z hn hpa hp'
+    rw [← BubbleLevelTree.isAttached_iff.1 (h.isBubblingTree_T i z).isAttached hn] at hlim
+    simpa only [u_sourcePoint,
+      SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn] using hlim
+
+/-- **In the neck above a non-root level, the readings of the points of a constant level
+diverge.** Let `n` be a level of the tree `T = h.T i z` with parent `c₀`, and let `Q` be a tree of
+rescaled differences along `id` of points `zQ a`, with centres `cQ` and scales `εQ`, where
+`zQ a₀` is the centre `T.s' n` of `n` and the readings at `n` of the rescalings at `c₀` of the
+other points tend to infinity in norm. Let `x` be a constant level of `Q` and `w ν → w'`, where
+`w'` is not the place of a child of `x`. Then the readings at `n` of the rescalings at `c₀` of the
+points `cQ x ν + εQ x ν • w ν` tend to infinity in norm. -/
+theorem tendsto_norm_levelCoord_levelRescale_center_add_smul {i : Fin (B.k + 1)} {z : h.Z i}
+    {n c₀ : (h.T i z).ι} (hn : (h.T i z).parent n = some c₀)
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {a₀ : s} (ha₀ : zQ a₀ = (h.T i z).s' n)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦
+      ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (zQ a ν))‖) atTop atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦
+      ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (cQ x ν + εQ x ν • w ν))‖)
+      atTop atTop := by
+  have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
+    (h.T i z).eventually_ε_mul_ε'_ne_zero ((h.T i z).eventually_ε_ne_zero_of_isConvergentRoot c₀)
+  -- Read at `n`, a point rescaled at `c₀` is its difference with the centre of `n`, divided by
+  -- the scale of `n`.
+  have hδ (a : s) (ha : a ≠ a₀) :
+      Tendsto (fun ν ↦ ‖((h.T i z).ε' n (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop :=
+    (hzQ a ha).congr' (hε.mono fun ν hν ↦ by
+      simp only [(h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν, ha₀, id_eq])
+  exact (hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw').congr' (hε.mono fun ν hν ↦ by
+    simp only [(h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν, ha₀, id_eq])
+
 /-- **The maps at moving points of a constant level in the neck above a non-root level.** Let
 `n` be a level of the tree `T = h.T i z` with parent `c₀`, and let `Q` be a tree of rescaled
 differences along `id` of points `zQ a` of the plane of `c₀` that tend to the place `T.w n` of
@@ -126,31 +191,10 @@ theorem tendsto_comp_u_sourcePoint_inr_center_add_smul {i : Fin (B.k + 1)} {z : 
     {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
     (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
     Tendsto (fun ν ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w ν) ν))) atTop
-      (𝓝 (e ((h.T i z).sphere n ∞))) := by
-  have hε₀ : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν ≠ 0 :=
-    (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot c₀
-  have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
-    (h.T i z).eventually_ε_mul_ε'_ne_zero hε₀
-  -- Read at `n`, the points of `Q` other than the centre of `n`, and then the points of `x`, are
-  -- their differences with the centre of `n`, divided by the scales of `n`.
-  have hδ (a : s) (ha : a ≠ a₀) :
-      Tendsto (fun ν ↦ ‖((h.T i z).ε' n (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop :=
-    (hzQ a ha).congr' (hε.mono fun ν hν ↦ by
-      simp only [(h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν, ha₀, id_eq])
-  have hpb : Tendsto (fun ν ↦
-      ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (cQ x ν + εQ x ν • w ν))‖)
-      atTop atTop :=
-    (hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw').congr' (hε.mono fun ν hν ↦ by
-      simp only [(h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν, ha₀, id_eq])
-  have hpa : Tendsto (fun ν ↦
-      (h.T i z).levelCoord c₀ ν ((h.T i z).levelRescale c₀ ν (cQ x ν + εQ x ν • w ν)))
-      atTop (𝓝 ((h.T i z).w n)) :=
-    (h.T i z).tendsto_levelCoord_levelRescale_of_tendsto hε₀
-      (hwQ ▸ hQ.tendsto_center_add_smul hx hw)
-  have hlim := h.tendsto_sphere_of_parent_eq_some_T i z hn hpa hpb
-  rw [← BubbleLevelTree.isAttached_iff.1 (h.isBubblingTree_T i z).isAttached hn] at hlim
-  simpa only [u_sourcePoint,
-    SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn] using hlim
+      (𝓝 (e ((h.T i z).sphere n ∞))) :=
+  h.tendsto_comp_u_sourcePoint_inr_of_tendsto (hwQ ▸ hQ.tendsto_center_add_smul hx hw)
+    (by simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn] using
+      h.tendsto_norm_levelCoord_levelRescale_center_add_smul hn hQ ha₀ hzQ hx hw hw')
 
 /-- **The maps at moving points of a constant level in the neck above a non-root level, in
 `M`.** In the setting of `tendsto_comp_u_sourcePoint_inr_center_add_smul`, with `e` inducing, the
@@ -190,6 +234,31 @@ theorem tendstoLocallyUniformlyOn_u_sourcePoint_inr_center_add_smul {i : Fin (B.
 
 /-! ### The neck above the root -/
 
+/-- **In the neck above the root, the readings of the points of a constant level diverge.** Let
+`Q` be a tree of rescaled differences along `id` of points `zQ a`, with centres `cQ` and scales
+`εQ`, where `zQ a₀` is the centre `T.s' T.root` of the root of the tree `T = h.T i z` and the
+readings at the root of the other points tend to infinity in norm. Let `x` be a constant level of
+`Q` and `w ν → w'`, where `w'` is not the place of a child of `x`. Then the readings at the root
+of the points `cQ x ν + εQ x ν • w ν` tend to infinity in norm. -/
+theorem tendsto_norm_levelCoord_root_center_add_smul {i : Fin (B.k + 1)} {z : h.Z i}
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {a₀ : s}
+    (ha₀ : zQ a₀ = (h.T i z).s' (h.T i z).root)
+    (hzQ : ∀ a ≠ a₀, Tendsto (fun ν ↦ ‖(h.T i z).levelCoord (h.T i z).root ν (zQ a ν)‖) atTop
+      atTop)
+    {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ ‖(h.T i z).levelCoord (h.T i z).root ν (cQ x ν + εQ x ν • w ν)‖) atTop
+      atTop := by
+  -- The root has the centres `0` and the scales `1` of the identity rescaling, so the reading at
+  -- the root is the difference with the centre of the root, divided by its scale.
+  have hcoord (ν : ℕ) (p : ℝ × ℝ) : (h.T i z).levelCoord (h.T i z).root ν p =
+      ((h.T i z).ε' (h.T i z).root ν)⁻¹ • (p - (h.T i z).s' (h.T i z).root ν) := by
+    simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, one_mul, one_smul, zero_add]
+  have hδ (a : s) (ha : a ≠ a₀) : Tendsto (fun ν ↦
+      ‖((h.T i z).ε' (h.T i z).root (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop := by
+    simpa only [hcoord, ha₀, id_eq] using hzQ a ha
+  simpa only [hcoord, ha₀, id_eq] using hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw'
+
 /-- **The maps at moving points of a constant level in the neck above the root.** Let `Q` be a
 tree of rescaled differences along `id` of points `zQ a` of the plane of the level `i` of `B`
 that tend to the place `T.w T.root` of the root of the tree `T = h.T i z`, which is the bubbling
@@ -207,20 +276,10 @@ theorem tendsto_comp_u_sourcePoint_inr_root_center_add_smul {i : Fin (B.k + 1)} 
     (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
     Tendsto (fun ν ↦ e ((y ν).u
       (h.sourcePoint i z (.inr (h.T i z).root) (cQ x ν + εQ x ν • w ν) ν))) atTop
-      (𝓝 (e ((h.T i z).sphere (h.T i z).root ∞))) := by
-  -- The root has the centres `0` and the scales `1` of the identity rescaling, so the reading at
-  -- the root is the difference with the centre of the root, divided by its scale.
-  have hcoord (ν : ℕ) (p : ℝ × ℝ) : (h.T i z).levelCoord (h.T i z).root ν p =
-      ((h.T i z).ε' (h.T i z).root ν)⁻¹ • (p - (h.T i z).s' (h.T i z).root ν) := by
-    simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, one_mul, one_smul, zero_add]
-  have hδ (a : s) (ha : a ≠ a₀) : Tendsto (fun ν ↦
-      ‖((h.T i z).ε' (h.T i z).root (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop := by
-    simpa only [hcoord, ha₀, id_eq] using hzQ a ha
-  have hp := hQ.tendsto_center_add_smul hx hw
-  simp only [hwQ, (h.T i z).w_root, id_eq] at hp
-  have hp' := hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw'
-  simpa only [sourcePoint_inr_root] using
-    h.tendsto_u_levelPoint_sphere_root i z hp (by simpa only [hcoord, ha₀, id_eq] using hp')
+      (𝓝 (e ((h.T i z).sphere (h.T i z).root ∞))) :=
+  h.tendsto_comp_u_sourcePoint_inr_of_tendsto (hwQ ▸ hQ.tendsto_center_add_smul hx hw)
+    (by simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root] using
+      h.tendsto_norm_levelCoord_root_center_add_smul hQ ha₀ hzQ hx hw hw')
 
 /-- **The maps at moving points of a constant level in the neck above the root, in `M`.** In the
 setting of `tendsto_comp_u_sourcePoint_inr_root_center_add_smul`, with `e` inducing, the maps of
@@ -267,6 +326,42 @@ section Ghost
 variable {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {A : Option R.ι}
   {m : M} {ιQ : {x // x ∉ range eQ} → R.ι} {κ : Type*} {Y : κ → ℕ → ℝ × ℝ}
 
+/-- **In a neck, the readings of the points of a ghost level diverge.** Let `Q` be a tree of
+rescaled differences along `id`, with centres `cQ` and scales `εQ`, whose points satisfy
+`T.IsLevelOrNeckPoint Y id (.inr n)` for the tree `T = h.T i z` and a level `n` of it, and have
+among them the centre `T.s' n` (`T.HasNeckCentre (.inr n)`). For a constant level `x` of `Q` and
+points `w ν → w'`, where `w'` is not the place of a child of `x`, the readings at `n` of the
+points named by `cQ x ν + εQ x ν • w ν` in the neck above `n` tend to infinity in norm. -/
+theorem tendsto_norm_levelCoord_sourceRescale_inr_center_add_smul {i : Fin (B.k + 1)}
+    {z : h.Z i} {n : (h.T i z).ι} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hY : ∀ a, (h.T i z).IsLevelOrNeckPoint Y id (.inr n) (zQ a))
+    (hc : (h.T i z).HasNeckCentre (.inr n) (range zQ)) {x : Q.ι} (hx : x ∉ range eQ)
+    {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    Tendsto (fun ν ↦ ‖(h.T i z).levelCoord n ν
+      ((h.T i z).sourceRescale (.inr n) ν (cQ x ν + εQ x ν • w ν))‖) atTop atTop := by
+  obtain ⟨a₀, ha₀, hzQ⟩ :=
+    (h.T i z).exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr hQ.injective hY hc
+  rcases hn : (h.T i z).parent n with _ | c₀
+  · -- The neck above the root: the points other than the centre are the `Y l` themselves.
+    obtain rfl := ((h.T i z).parent_eq_none_iff n).1 hn
+    have hzQ' (a : s) (ha : a ≠ a₀) : Tendsto (fun ν ↦
+        ‖(h.T i z).levelCoord (h.T i z).root ν (zQ a ν)‖) atTop atTop := by
+      obtain ⟨l, hl, hd⟩ := hzQ a ha
+      simpa only [hl, SmoothTwoForm.BubbleTreeLevels.sourceCoord_inr_root, id_eq] using hd
+    simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root] using
+      h.tendsto_norm_levelCoord_root_center_add_smul hQ ha₀ hzQ' hx hw hw'
+  · -- The neck above a level with a parent `c₀`: the points other than the centre are the
+    -- readings of the `Y l` at `c₀`, which the rescaling of `c₀` sends back to the `Y l`.
+    have hzQ' (a : s) (ha : a ≠ a₀) : Tendsto (fun ν ↦
+        ‖(h.T i z).levelCoord n ν ((h.T i z).levelRescale c₀ ν (zQ a ν))‖) atTop atTop := by
+      obtain ⟨l, hl, hd⟩ := hzQ a ha
+      refine hd.congr' (((h.T i z).eventually_sourceRescale_sourceCoord
+        (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot (.inr n)).mono fun ν hν ↦ ?_)
+      simp only [hl, id_eq, ← (h.T i z).sourceRescale_inr_of_parent_eq_some hn, hν]
+    simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn] using
+      h.tendsto_norm_levelCoord_levelRescale_center_add_smul hn hQ ha₀ hzQ' hx hw hw'
+
 /-- **The maps at moving points of a ghost level from a neck converge to its sphere.** Let `Q` be
 a tree of rescaled differences along `id` of points `zQ a`, with centres `cQ` and scales `εQ`, and
 let `ιQ` map the constant levels of `Q` into the levels of a tree `R` with spheres `U`, with
@@ -290,24 +385,9 @@ theorem tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere {i : Fin (B.k + 1)
     Tendsto (fun ν ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w ν) ν))) atTop
       (𝓝 (e (U (ιQ x) (equivRealProdCLM.symm w')))) := by
   obtain ⟨hwQ, rfl⟩ := SmoothTwoForm.BubbleTreeSpheres.isLevelOrNeckValue_inr_iff.1 hm
-  obtain ⟨a₀, ha₀, hzQ⟩ :=
-    (h.T i z).exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr hQ.injective hY hc
   rw [hR.sphere_eq x]
-  rcases hn : (h.T i z).parent n with _ | c₀
-  · -- The neck above the root: the points other than the centre are the `Y l` themselves.
-    obtain rfl := ((h.T i z).parent_eq_none_iff n).1 hn
-    refine h.tendsto_comp_u_sourcePoint_inr_root_center_add_smul hQ hwQ ha₀ (fun a ha ↦ ?_)
-      x.property hw hw'
-    obtain ⟨l, hl, hd⟩ := hzQ a ha
-    simpa only [hl, SmoothTwoForm.BubbleTreeLevels.sourceCoord_inr_root, id_eq] using hd
-  · -- The neck above a level with a parent `c₀`: the points other than the centre are the
-    -- readings of the `Y l` at `c₀`, which the rescaling of `c₀` sends back to the `Y l`.
-    refine h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ (fun a ha ↦ ?_)
-      x.property hw hw'
-    obtain ⟨l, hl, hd⟩ := hzQ a ha
-    refine hd.congr' (((h.T i z).eventually_sourceRescale_sourceCoord
-      (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot (.inr n)).mono fun ν hν ↦ ?_)
-    simp only [hl, id_eq, ← (h.T i z).sourceRescale_inr_of_parent_eq_some hn, hν]
+  exact h.tendsto_comp_u_sourcePoint_inr_of_tendsto (hwQ ▸ hQ.tendsto_center_add_smul x.property hw)
+    (h.tendsto_norm_levelCoord_sourceRescale_inr_center_add_smul hQ hY hc x.property hw hw')
 
 /-- **The maps at moving points of a ghost level from a neck converge to its sphere, in `M`.** In
 the setting of `tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere`, with `e` inducing, the
