@@ -23,8 +23,8 @@ model circle and `f` a singular `0`-simplex of `E/S¹`. The total cell of the in
 This file shows that its pushforward to the model circle along the left unitor
 `SymplecticGeometry.PLCell.simplexZeroProd` (the second projection), read on the universe lift of
 the circle, is the fundamental singular chain of `w` with its coefficients cast from `ULift ℤ` to
-`R` (`TopCat.uliftIntCastChainsHom`, the chain of `SymplecticGeometry.orbitCycle`), plus the
-singular boundary of a `2`-chain
+`R` (`TopCat.uliftIntCastChainsHom`), the chain that `SymplecticGeometry.orbitCycle` pushes forward
+along the orbit maps, plus the singular boundary of a `2`-chain
 (`SymplecticGeometry.CircleMFSet.exists_singularChains_map_totalFundamentalChain_eq_add_d`).
 This is the case `n = 0` of the comparison of the transfer with the orbit cycles in the proof of
 [Pardon2016, Lemma 8.7.10].
@@ -48,7 +48,7 @@ the change of universe and of coefficients commutes with pushforwards and with t
 
 * `SymplecticGeometry.CircleMFSet.exists_singularChains_map_totalFundamentalChain_eq_add_d`: the
   fundamental chain of the total cell of a singular `0`-simplex, pushed to the lifted model circle,
-  is the chain of `orbitCycle` at `w` plus a boundary.
+  is the chain that `orbitCycle` pushes forward along orbit maps, at `w`, plus a boundary.
 
 ## References
 

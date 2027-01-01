@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
-public import TauCeti.AlgebraicTopology.Singular.Empty
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+import TauCeti.AlgebraicTopology.Singular.Empty
 
 /-!
 # Isomorphisms of cells carry fundamental singular chains up to a boundary
@@ -37,7 +37,6 @@ between the two chains is a boundary in the closed stratum, and then in `Y`.
 
 * `TopPair.singularHomologyCongrDegreeIso_hom_homologyπ_moduleCatCyclesMk`: the change of degree
   of relative singular homology on the class of a relative cycle.
-
 * `SymplecticGeometry.PLCell.Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d`:
   the pushforward of a fundamental singular chain along an isomorphism of cells is the
   fundamental singular chain of the transported orientation plus a boundary, when the target
