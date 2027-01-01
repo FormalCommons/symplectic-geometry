@@ -32,20 +32,17 @@ The maps of the tree `h.T i z` are those of `y ν` at the points of the level `i
 The limits are the spheres of the trees `h.T i z`; the field `ChainLimit.hasSameSpheres_of_mem_Z`
 matches the non-constant ones among them with spheres of the trees of `B`.
 
-Off the bubbling points of their levels, these points are eventually distinct from each other and
-from the points `ChainLimit.levelPoint` of the levels of `B` off their points of attachment.
-On one tree this is `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne`, since
-the scales of the levels are positive from some step on. The points of a tree at `z` tend to
-`z` (`TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot`), and the
-bubbling points lie in the strip `ℝ × [0, 1)`, so the points of trees at distinct bubbling points
-of one level tend to distinct points of `ℝ × ℝ/ℤ`, and so do a point of a tree and the point of a
-level at a point that is not a point of attachment. On distinct levels of `B`, the points are
-told apart by `ChainLimit.eventually_levelPoint_ne_of_tendsto`, when the shifts of the levels of
-each cylinder drift apart.
+Off the bubbling points of their levels, the points of one tree are eventually distinct: this is
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne`, since the scales of the
+levels are positive from some step on. That they are eventually not the points of other trees, of
+the levels off their points of attachment, or of other levels, is the case of a level source and
+a constant sequence of the results of `SourcePoint/Ne.lean`.
 
-The same separation shows that a point `w` of a level `j` of a tree, off the bubbling points of
-`j`, is eventually not a node of the domain of `y ν`, when no root sphere component attached at
-`z` is seen at `j` at the point `w`. A node on a cylinder is the point of attachment of a root
+The points of a tree at `z` tend to `z`
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot`). So a point
+`w` of a level `j` of a tree, off the bubbling points of `j`, is eventually not a node of the
+domain of `y ν`, when no root sphere component attached at `z` is seen at `j` at the point `w`.
+A node on a cylinder is the point of attachment of a root
 (`ChainLimit.eventually_levelPoint_notMem_nodeSet_of_eventually_ne`). Roots on other levels of
 the cylinder, or attached near points other than `z`, stay away
 (`ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`), and the roots attached at
@@ -71,12 +68,6 @@ them away from the rescalings of `w`.
   apart.
 * `ChainLimit.eventually_treePoint_ne_treePoint`: the points of distinct levels and points of one
   tree, off the bubbling points of their levels, are eventually distinct.
-* `ChainLimit.eventually_treePoint_ne_treePoint_of_ne`,
-  `ChainLimit.eventually_treePoint_ne_treePoint_of_level_ne`: the points of the trees at distinct
-  bubbling points of one level, or on distinct levels of `B`, are eventually distinct.
-* `ChainLimit.eventually_treePoint_ne_levelPoint`,
-  `ChainLimit.eventually_treePoint_ne_levelPoint_of_level_ne`: the points of a tree are eventually
-  not the points of the level off its points of attachment, nor those of another level.
 * `ChainLimit.eventually_treePoint_notMem_nodeSet`: the point of `w` on a level `j` of a tree,
   off the bubbling points of `j` and the points where roots attached at `z` are seen at `j`, is
   eventually not a node.
@@ -214,55 +205,6 @@ theorem eventually_treePoint_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i} {j j' 
     tendsto_const_nhds tendsto_const_nhds (by rintro rfl rfl; exact hne rfl)
     (fun c hc _ e ↦ hw (e ▸ (h.T i z).mapsTo_w j hc))
     (fun c hc _ e ↦ hw' (e ▸ (h.T i z).mapsTo_w j' hc))
-
-/-- **The points of the trees at distinct bubbling points of one level are eventually
-distinct.** For distinct bubbling points `z ≠ z'` of the level `i` of `B`, levels `j` of the tree
-at `z` and `j'` of the tree at `z'`, and all points `w` and `w'`, the point of `w` on the level
-`j` and that of `w'` on the level `j'` are eventually distinct: they tend to `z` and `z'`, which
-lie in the strip `ℝ × [0, 1)` and so differ in `ℝ × ℝ/ℤ`. -/
-theorem eventually_treePoint_ne_treePoint_of_ne {i : Fin (B.k + 1)} {z z' : h.Z i}
-    (hzz' : z ≠ z') (j : (h.T i z).ι) (j' : (h.T i z').ι) (w w' : ℝ × ℝ) :
-    ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i z' j' w' ν :=
-  h.eventually_levelPoint_ne_levelPoint_of_ne hzz'
-    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
-    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w')
-
-/-- **The points of a tree are eventually not those of the level.** If the image of `p` in
-`ℝ × ℝ/ℤ` is not a point of attachment of the level `i` of `B`, then for every level `j` of the
-tree at a bubbling point `z` of the level `i` and every point `w`, the point of `w` on the level
-`j` and the point of `p` on the level `i` are eventually distinct: the first tends to `z`, whose
-image in `ℝ × ℝ/ℤ` is a point of attachment. -/
-theorem eventually_treePoint_ne_levelPoint {i : Fin (B.k + 1)} {p : ℝ × ℝ}
-    (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) (z : h.Z i) (j : (h.T i z).ι)
-    (w : ℝ × ℝ) : ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.levelPoint i p ν :=
-  h.eventually_levelPoint_ne_levelPoint_of_notMem
-    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w) hp
-
-/-- **The points of trees on distinct levels are eventually distinct.** If on each cylinder the
-shifts of the levels drift apart, then for distinct levels `i ≠ i'` of `B`, bubbling points `z`
-of `i` and `z'` of `i'`, levels `j` and `j'` of the trees at `z` and `z'`, and all points `w` and
-`w'`, the point of `w` on the level `j` and that of `w'` on the level `j'` are eventually
-distinct. -/
-theorem eventually_treePoint_ne_treePoint_of_level_ne
-    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
-    {i i' : Fin (B.k + 1)} (hii' : i ≠ i') (z : h.Z i) (z' : h.Z i') (j : (h.T i z).ι)
-    (j' : (h.T i' z').ι) (w w' : ℝ × ℝ) :
-    ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i' z' j' w' ν :=
-  h.eventually_levelPoint_ne_of_tendsto hc hii'
-    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
-    ((h.T i' z').tendsto_levelRescale_of_isConvergentRoot j' w')
-
-/-- **The points of a tree are eventually not those of another level.** If on each cylinder the
-shifts of the levels drift apart, then for distinct levels `i ≠ i'` of `B`, every level `j` of
-the tree at a bubbling point `z` of `i`, and all points `w` and `p`, the point of `w` on the
-level `j` and the point of `p` on the level `i'` are eventually distinct. -/
-theorem eventually_treePoint_ne_levelPoint_of_level_ne
-    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
-    {i i' : Fin (B.k + 1)} (hii' : i ≠ i') (z : h.Z i) (j : (h.T i z).ι) (w p : ℝ × ℝ) :
-    ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.levelPoint i' p ν :=
-  h.eventually_levelPoint_ne_of_tendsto hc hii'
-    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
-    tendsto_const_nhds
 
 /-! ### The points of the trees are eventually not nodes -/
 
