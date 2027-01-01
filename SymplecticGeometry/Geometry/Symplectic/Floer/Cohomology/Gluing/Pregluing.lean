@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Bub
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Lift
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.CenteredIncl
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Arg
 
 /-!
 # The preglued map
@@ -75,8 +76,10 @@ neck map, so, the centred coordinate being a chart
 neck map. In the neck of a bubble node `f` with `τ = g.nodeParam f ≠ 0` and
 `r f < 4 x.bubbleNeckRadius f`, a point off the necks has a centred coordinate `w` with
 `‖τ‖ / r f < ‖w‖ < r f`, where the neck map is smooth
-(`GluingParam.contMDiffOn_bubbleNeckMap`), and so is the map. Its regularity
-elsewhere is a later step.
+(`GluingParam.contMDiffOn_bubbleNeckMap`), and so is the map. In the neck of a glued break, a
+point off the necks is read at a point of the neck where the neck map is smooth, for small
+parameter and radius, up to an integer shift of `t` from the jump of `Complex.arg`, which the
+neck map does not see. Its regularity elsewhere is a later step.
 
 ## Main definitions
 
@@ -102,8 +105,9 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
 * `movedDomainMap_comp_centeredPoint_eventuallyEq`, `contMDiffAt_movedDomainMap_centeredPoint_iff`:
   near a point of an open neck disc, the map read in the centred coordinate is the neck map of
   its branch, and the map is as smooth there as the neck map.
-* `contMDiffAt_movedDomainMap_centeredPoint_bubble`: the map is smooth at the points off the
-  necks in the open neck disc of a bubble node with nonzero parameter.
+* `contMDiffAt_movedDomainMap_centeredPoint_bubble`,
+  `contMDiffAt_movedDomainMap_centeredPoint_breakNode`: the map is smooth at the points off the
+  necks in the open neck disc of a bubble node with nonzero parameter, and of a glued break.
 * `exists_breakNeckCoord_eq_of_mul_eq`: at a glued break, the points of the neck of the two
   branches at two centred coordinates `w`, `w'` that the plumbing identifies, `w w' = a j ^ (2π)`,
   have the same first coordinate and second coordinates that differ by an integer.
@@ -547,6 +551,67 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_bubble
     rw [norm_div, div_lt_iff₀ hw']
     exact h₁.trans_le (mul_le_mul_of_nonneg_right hrf.le hw'.le)
   exact ((g.contMDiffOn_bubbleNeckMap b).mono hsub).contMDiffAt (hU.mem_nhds ⟨hwτ, hw⟩)
+
+/-- **The map is smooth in the neck of a glued break.** Let the radii `r` fit the necks of the
+moved domain and let `j` be a break with parameter `a = g.breakParam j ≠ 0`, neck length `R` and
+radius `ρ = r (x.domain.breakNode j)`. If the neck map of `x.breakChart hF j`, of heights `a₁`,
+`a₂`, with length `R` is `C^n` on the neck `a₁ - R < s < a₂ + R` (as for small `a`,
+`BreakChart.eventually_contMDiffOn_neckMap`), and `a₁ ≤ -log ρ / (2π)`, `log ρ / (2π) ≤ a₂`, then
+the map is `C^n` at each point off the necks at a centred coordinate `w` of a branch of `j` with
+`‖w‖ < ρ`, where `g.breakNeckCoord j b w` is in the neck, up to a jump of `t` the map ignores. -/
+theorem contMDiffAt_movedDomainMap_centeredPoint_breakNode
+    (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    {j : Fin x.domain.length} (hj : g.breakParam j ≠ 0) {n : WithTop ℕ∞}
+    (hR : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I n ((x.breakChart hF j).neckMap (g.breakNeckLength j))
+      (Ioo ((x.breakChart hF j).a₁ - g.breakNeckLength j)
+        ((x.breakChart hF j).a₂ + g.breakNeckLength j) ×ˢ univ))
+    (ha₁ : (x.breakChart hF j).a₁ ≤ -(Real.log (r (x.domain.breakNode j)) / (2 * π)))
+    (ha₂ : Real.log (r (x.domain.breakNode j)) / (2 * π) ≤ (x.breakChart hF j).a₂)
+    (b : Bool) {w : ℂ}
+    (hp : g.deformDomain.centeredPoint (x.domain.breakNode j, b) w ∈ g.deformDomain.offNecks
+      g.deformDomain.centeredCoord (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hw : ‖w‖ < r (x.domain.breakNode j)) :
+    ContMDiffAt 𝓘(ℝ, ℂ) I n (movedDomainMap hF hy r)
+      (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w) := by
+  have ha : 0 < g.breakParam j := (g.breakParam_nonneg j).lt_of_ne' hj
+  have he := g.glueParam_deformDomain_breakNode_ne_zero hj
+  have hwa := StableCurve.TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks hp he
+  have hpow : 0 < g.breakParam j ^ (2 * π) := Real.rpow_pos_of_pos ha _
+  rw [glueParam_deformDomain, TrajectoryDomain.glueParam_breakNode, Complex.norm_real,
+    Real.norm_of_nonneg hpow.le] at hwa
+  have hw₀ : 0 < ‖w‖ := pos_of_mul_pos_right (hpow.trans hwa) ((norm_nonneg w).trans hw.le)
+  have hc₁ : Real.log ‖w‖ / (2 * π) < Real.log (r (x.domain.breakNode j)) / (2 * π) :=
+    div_lt_div_of_pos_right (Real.log_lt_log hw₀ hw) two_pi_pos
+  have hc₂ : Real.log (g.breakParam j) <
+      Real.log (r (x.domain.breakNode j)) / (2 * π) + Real.log ‖w‖ / (2 * π) := by
+    rw [← add_div, lt_div_iff₀ two_pi_pos, mul_comm, ← Real.log_rpow ha,
+      ← Real.log_mul (hw₀.trans hw).ne' hw₀.ne']
+    exact Real.log_lt_log hpow hwa
+  -- On either side the point of the neck is `(ε (c + R), ε arg w / (2π))` with `ε = ±1`.
+  obtain ⟨ε, hε, hcoord⟩ : ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧ ∀ w', g.breakNeckCoord j b w' =
+      (ε * (Real.log ‖w'‖ / (2 * π) + g.breakNeckLength j), ε * Complex.arg w' / (2 * π)) := by
+    by_cases hb : b = (x.domain.breakBranch j).2
+    · exact ⟨-1, Or.inr rfl, fun w' ↦ by
+        rw [breakNeckCoord_of_eq g hb, Complex.cylinderCoord_fst]; ext <;> simp only <;> ring⟩
+    · exact ⟨1, Or.inl rfl, fun w' ↦ by
+        rw [breakNeckCoord_of_ne g hb, Complex.cylinderCoord_fst]; ext <;> simp only <;> ring⟩
+  refine (contMDiffAt_movedDomainMap_centeredPoint_iff hF hy hr he hw).2 <|
+    ContMDiffAt.congr_of_eventuallyEq ?_ <| Filter.Eventually.of_forall fun w' ↦
+      (g.movedNeckMap_breakNode hF j b w').trans (congrArg _ (hcoord w'))
+  refine contMDiffAt_comp_prodMk_arg (G := fun q : ℝ × ℝ ↦
+      (x.breakChart hF j).neckMap (g.breakNeckLength j) (q.1, ε * q.2 / (2 * π)))
+    (fun p a ↦ ?_) (fun a ↦ ?_) ?_ (norm_pos_iff.1 hw₀)
+  · obtain ⟨m, hm⟩ : ∃ m : ℤ, ε * (a + 2 * π) / (2 * π) = ε * a / (2 * π) + m :=
+      hε.elim (fun h ↦ ⟨1, by subst h; field_simp; push_cast; ring⟩)
+        (fun h ↦ ⟨-1, by subst h; field_simp; push_cast; ring⟩)
+    simp only [hm, BreakChart.neckMap_add_int]
+  · refine (hR.contMDiffAt ((isOpen_Ioo.prod isOpen_univ).mem_nhds ⟨?_, trivial⟩)).comp (_, a)
+      (contDiff_fst.prodMk ((contDiff_const.mul contDiff_snd).div_const _)).contMDiff.contMDiffAt
+    rw [breakNeckLength_def]
+    rcases hε with rfl | rfl <;> constructor <;> linarith
+  · exact contDiffAt_const.mul ((((contDiffAt_norm ℝ (norm_pos_iff.1 hw₀)).log
+      hw₀.ne').div_const _).add contDiffAt_const)
 
 /-- **The map agrees across the plumbing at a bubble node, in centred coordinates.** Let the
 radii `r` fit the necks of the moved domain, and let `f` be a bubble node with nonzero node

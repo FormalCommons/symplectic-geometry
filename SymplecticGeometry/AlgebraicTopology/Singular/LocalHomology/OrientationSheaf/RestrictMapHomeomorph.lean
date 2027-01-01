@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphInterior
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapStalk
 
 /-!
 # Naturality of the restriction map of orientation sheaves under homeomorphisms
@@ -108,6 +109,11 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestr
   let := h.chartedSpace
   have := stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom k I h hYN
     hopen hE y
+  rw [orientationSheafStalkLocalHomologyIso_hom_def] at this
+  simp only [Category.assoc] at this
+  rw [← eqToHom_naturality (fun d ↦ (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+    ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
+    d).inv) (Module.finrank_ulift_euclideanSpace_fin_eq hE)] at this
   refine Eq.trans ?_ ((eq_whisker this _).trans (Category.assoc _ _ _))
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
     Iso.inv_hom_id, Category.comp_id]
