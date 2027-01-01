@@ -93,6 +93,19 @@ variable (h : B.ChainLimit e E₀ y hL c)
 
 /-! ### Where the rescaled points go -/
 
+/-- **The rescaled points of a constant level in the neck above the root tend to the limit point
+of the tree.** Let `Q` be a tree of rescaled differences along `id` of points that tend to `wQ`,
+with centres `cQ` and scales `εQ`, let `x` be a constant level of `Q`, and let `w ν → w'`. In the
+neck above the root of the tree `h.T i z`, the rescalings of the points `cQ x ν + εQ x ν • w ν`
+are these points, and tend to `wQ`. -/
+theorem tendsto_sourceRescale_inr_root_center_add_smul (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    {x : Q.ι} (hx : x ∉ range eQ) (hw : Tendsto w atTop (𝓝 w')) (i : Fin (B.k + 1))
+    (z : h.Z i) :
+    Tendsto (fun ν ↦ (h.T i z).sourceRescale (.inr (h.T i z).root) ν (cQ x ν + εQ x ν • w ν))
+      atTop (𝓝 wQ) := by
+  simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root, id_eq] using
+    hQ.tendsto_center_add_smul hx hw
+
 /-- **The rescaled points of a convergent sequence at a source tend to the bubbling point.** Let
 `q ν → q₀` in the plane, and let `s` be a source of the tree `h.T i z` that is the neck above the
 root only when `q₀ = z`. Then the rescalings `(h.T i z).sourceRescale s ν (q ν)` tend to `z`. -/
