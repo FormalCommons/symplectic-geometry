@@ -57,10 +57,10 @@ is.
 ## References
 
 * [S. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on Morse cochain
-  complexes*, arXiv:1611.07916][Mescher2016], Appendix A.1 (the orientations and the count) and
-  Theorem 5.26.
+  complexes*, arXiv:1611.07916][Mescher2016], the introduction (`δ ∘ δ = 0`), Appendix A.1 (the
+  orientations and the count) and Theorem 5.26.
 * [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math. 24 (2006),
-  127–159][Weber2006], Theorems 3.8, 3.9 and 3.11 and Proposition 4.4.
+  127–159][Weber2006], Theorems 3.8, 3.9, 3.11 and 4.5 and Proposition 4.4.
 -/
 
 public section
@@ -283,6 +283,8 @@ of degree `k` to its graded coboundary. -/
 theorem morseCochainComplex_d_apply (k : ℕ) (c : morseCochainsAt g hf R k) :
     (h.morseCochainComplex hf R hm).d k (k + 1) c = morseCoboundaryAt g hf R k c := by
   rw [morseCochainComplex_d]
+  -- The morphism is typed between the terms of the complex, which are the modules of cochains
+  -- only by definition, so `simp` does not apply `ModuleCat.ofHom_apply` here.
   exact ModuleCat.ofHom_apply _ c
 
 /-- The term of the Morse cochain complex of the unary operation in degree `k` is the module of
@@ -304,6 +306,8 @@ theorem morseUnaryCochainComplex_d (k : ℕ) :
 theorem morseUnaryCochainComplex_d_apply (k : ℕ) (c : morseCochainsAt g hf R k) :
     (h.morseUnaryCochainComplex hf R hm).d k (k + 1) c = morseUnaryAt g hf R k c := by
   rw [morseUnaryCochainComplex_d]
+  -- The morphism is typed between the terms of the complex, which are the modules of cochains
+  -- only by definition, so `simp` does not apply `ModuleCat.ofHom_apply` here.
   exact ModuleCat.ofHom_apply _ c
 
 /-- The Morse cochain complex vanishes above the dimension of `M`. -/
