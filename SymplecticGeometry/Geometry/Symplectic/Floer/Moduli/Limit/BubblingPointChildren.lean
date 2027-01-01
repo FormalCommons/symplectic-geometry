@@ -261,7 +261,7 @@ a level `j` other than the root, the centres `S.s' j` are the readings of the co
 
 Taking `ψ = id` places, along one subsequence, every child whose points tend to `z`. The limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
-(`SphereComponentLimits.lean`) meet the bound on the gap when that theorem is given
+(`SphereComponentLimits/Exists.lean`) meet the bound on the gap when that theorem is given
 `θ = δ₀ / 2`: their gaps are at most `θ b₀ < δ₀ b₀` at their limit point `b₀` of the simplex. -/
 theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
@@ -326,7 +326,7 @@ says, and the points `y k` read in the affine chart, the coordinates of the root
 
 The limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
-(`SphereComponentLimits.lean`) meet the bound on the gap when that theorem is given
+(`SphereComponentLimits/Exists.lean`) meet the bound on the gap when that theorem is given
 `θ = δ₀ / 2`. -/
 theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
