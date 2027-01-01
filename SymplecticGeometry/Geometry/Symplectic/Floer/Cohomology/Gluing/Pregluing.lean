@@ -106,9 +106,9 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
 * `movedDomainMap_centeredPoint_not_of_mul_eq`, `movedDomainMap_eq_of_glueIncl_eq_bubble`: at a
   bubble node with nonzero parameter, the map takes the same value at points identified by the
   plumbing, in centred coordinates and for points off the necks.
-* `movedDomainMap_flagPoint_not`, `movedDomainMap_eq_of_glueIncl_eq`: the map takes the same value
-  at the two flag points of a node with vanishing parameter, and at any two points off the necks
-  with the same image in the glued domain.
+* `movedDomainMap_flagPoint_not`, `movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks`: the map takes
+  the same value at the two flag points of a node with vanishing parameter, and at any two points
+  off the necks with the same image in the glued domain, at any node.
 * `pregluedMap_glueIncl`: the preglued map at the image of a point off the necks is the map on
   the moved domain there, and `eq_pregluedMap`: a map with these values is the preglued map;
   `pregluedMap_glueIncl_of_forall_ne`,
@@ -622,7 +622,7 @@ such points are equal, or the two flag points of a node with vanishing gluing pa
 (`GluingParam.movedDomainMap_flagPoint_not`), or on the two sides of a glued break
 (`GluingParam.movedDomainMap_eq_of_glueIncl_eq_breakNode`) or of a bubble node with nonzero node
 parameter (`GluingParam.movedDomainMap_eq_of_glueIncl_eq_bubble`). -/
-theorem movedDomainMap_eq_of_glueIncl_eq
+theorem movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks
     (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
       (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
     {h : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
@@ -705,8 +705,8 @@ variable (x g) in
 dimension `hF`, radii `r` that fit the necks of the moved domain and a small motion `hy`: the
 punctured lift `TrajectoryDomain.gluePuncturedLift` of the map `GluingParam.movedDomainMap` on
 the normalization of the moved domain. That map agrees across the plumbing
-(`GluingParam.movedDomainMap_eq_of_glueIncl_eq`), so the preglued map sends the image of each
-point `p` off the necks to the value of that map at `p`
+(`GluingParam.movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks`), so the preglued map sends the
+image of each point `p` off the necks to the value of that map at `p`
 (`ThickenedTrajectory.pregluedMap_glueIncl`). -/
 def pregluedMap : (g.glueDomain ⟨r, hr⟩).punctured → M :=
   TrajectoryDomain.gluePuncturedLift hr ⟨r, hr⟩ g.glueBreakParam_nonneg (movedDomainMap hF hy r)
@@ -730,7 +730,8 @@ theorem pregluedMap_glueIncl {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
       movedDomainMap hF hy r p := by
   rw [pregluedMap_def]
   exact TrajectoryDomain.gluePuncturedLift_glueIncl
-    (fun p hp _ q hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq hF hy hr hp hq hpq) hp hpD
+    (fun p hp _ q hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks hF hy hr hp hq hpq)
+    hp hpD
 
 /-- **Uniqueness of the preglued map.** A map on the punctured glued domain `g.glueDomain ⟨r, hr⟩`
 that sends the image under `TrajectoryDomain.glueIncl` of each point `p` off the necks, whose
@@ -746,7 +747,8 @@ theorem eq_pregluedMap {u : (g.glueDomain ⟨r, hr⟩).punctured → M}
     u = x.pregluedMap hF g hr hy := by
   rw [pregluedMap_def]
   exact TrajectoryDomain.eq_gluePuncturedLift
-    (fun _ hp _ _ hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq hF hy hr hp hq hpq) hu
+    (fun _ hp _ _ hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks hF hy hr hp hq hpq)
+    hu
 
 /-- **The preglued map off the neck discs.** At the image under `TrajectoryDomain.glueIncl` of a
 point `p = (v, w)` off the necks, whose class lies in the punctured moved domain and which lies in
