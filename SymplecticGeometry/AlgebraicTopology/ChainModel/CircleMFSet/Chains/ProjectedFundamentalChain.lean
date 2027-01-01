@@ -51,6 +51,8 @@ base.
 
 ## Main results
 
+* `SymplecticGeometry.CircleMFSet.singularChains_map_projectedFundamentalChain`: its pushforward
+  along a map `k : Δⁿ → Z` is the image of the generator at `(n, f)` with the map `k`.
 * `SymplecticGeometry.CircleMFSet.singularChains_d_projectedFundamentalChain`: its singular
   boundary is the alternating sum of the pushforwards along the face inclusions of the chains of
   the faces.
@@ -151,6 +153,31 @@ private theorem projectedChains_chainsMap {Z Z' : Type} [TopologicalSpace Z]
   -- families that it unfolds to.
   rw [MFSet.chainsMap_def] at h3
   rw [h3, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
+
+/-- **The pushforward of a projected fundamental chain.** The pushforward of
+`projectedFundamentalChain τ hτ R w f` along a continuous map `k : Δⁿ → Z` is the image of the
+generator of the chains of `(simplicial hE).base` on `Z` at `(n, f)`, with the map `k` and the
+standard orientation, under the composite that defines the projected fundamental chain, read on
+`Z`: the first projection, `MFSet.Family.chainsCircleShear` of `w`, the triangulation map of `τ`
+and `MFSet.simplicialChainsIso`. -/
+theorem singularChains_map_projectedFundamentalChain {Z : Type} [TopologicalSpace Z] {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E)) (k : C(PLCell.simplex.{0} n, Z)) :
+    (((singularChains R).map (TopCat.ofHom k)).f (n + 1)).hom
+        (projectedFundamentalChain τ hτ R w f) =
+      ((τ.chainsToSimplicial Z R hτ ≫ (MFSet.simplicialChainsIso (TopCat.of Z) R).hom).f
+          (n + 1)).hom
+        (((simplicial hE).toMFSet.cellMapFamily Z).chainsCircleShear R w n
+          (((MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase Z)).f n).hom
+            (MFSet.Family.chainsLof R
+              (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, k⟩ :
+                ((simplicial hE).base.cellMapFamily Z).Generator n)
+              (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)))) := by
+  rw [projectedFundamentalChain_def, ← projectedChains_chainsMap,
+    MFSet.chainsMap_f_chainsLof_apply]
+  -- The generator `CellMapFamily.postcomp k _` has the map `k.comp (ContinuousMap.id _)`, which
+  -- is `k` by definition; the type of the summand depends on the generator, so the two
+  -- generators cannot be rewritten into each other.
+  rfl
 
 /-- **The boundary of the projected fundamental chains** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. For a singular `(n + 1)`-simplex `f` of `E/S¹`, the singular differential of
