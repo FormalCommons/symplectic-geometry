@@ -368,15 +368,11 @@ theorem isHom_regZeroSetOverlapSliceOrientationIso_hom {I J : Finset A} (h : I �
     (𝒜.isLocalHomeomorph_regLocusSliceFootprint h) hψC
   have h1 := (EquivariantStructure.IsHom.inv hL).pullback _ hc
   -- the square `c ≫ ψ_C = p ≫ (P → Z_I → X_I^reg)`
-  have h2 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app
+  have h2 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app_comap_pullback
     (e'' := orientationSheafEquivariantStructure k
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
-    (πf := MonoidHom.id _) (πg := Finset.restrict₂MonoidHom Γ h)
-    (πf' := Finset.restrict₂MonoidHom Γ h) (πg' := MonoidHom.id _) hc hψC hp
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I)) hc hψC hp
     (TopCat.comp_apply_eq_of_semiconj_of_semiconj' _ _ hP hzI)
     (𝒜.regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint h)
-    (by rw [MonoidHom.comp_id, MonoidHom.id_comp])
-  simp only [EquivariantStructure.comap_id] at h2
   -- the pullback along `p` of the splitting of the pullback along `P → Z_I → X_I^reg`
   have h3 := ((EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq'
     (e'' := orientationSheafEquivariantStructure k

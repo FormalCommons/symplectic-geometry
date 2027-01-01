@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle.Degree
 import SymplecticGeometry.AlgebraicTopology.Singular.PointChains
 
 /-!
@@ -34,11 +34,23 @@ $\pi \circ \rho_v$ is constant. On a point the differential out of degree `2` is
 (`SymplecticGeometry.singularChains_map_eq_zero_of_d_eq_zero`). Hence the element
 $((\rho_v)_* c, 0)$ of the cone has the required differential.
 
+Take now for `w` the generator `SymplecticGeometry.circleChains.complexCircleOrientation`, and let
+the subspace of `P` be empty. Since `(thomComparison R).app P` is a chain map, it sends the
+boundary above to a boundary of `(baseChains R).obj P`, and
+`circleChains.exists_d_eq_thomComparison_app_f_fibreCycle_complexCircleOrientation_sub`
+compares the image of the fibre cycle with the class of the point $\pi(v)$. So the image of `g`
+under `toCircleChains` followed by the comparison map is `baseChainsPointClass R P π(v) 1` up
+to a boundary.
+
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.exists_d_eq_toCircleChains_f_chainsLof_sub_fibreCycle`: the image
   of a generator of degree `0` under `toCircleChains` is the fibre cycle of its point up to the
   differential of an element of the cone.
+* `exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation_f_chainsLof_sub`:
+  with `complexCircleOrientation` and an empty subspace, the image of such a generator under
+  `toCircleChains` followed by `thomComparison` is the class of the point $\pi(v)$ of $B(X)$ up
+  to a boundary.
 
 ## References
 
@@ -312,6 +324,43 @@ theorem exists_d_eq_toCircleChains_f_chainsLof_sub_fibreCycle
     circleChains.borelChainMap_app]
   erw [circleChains.chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv]
   simp only [map_add, map_neg]
+  abel
+
+/-- **`toCircleChains` followed by the comparison map, on a generator of degree `0`, is the point
+class up to a boundary** [Pardon2016, §8.7, proof of Lemma 8.7.10]. For a circle pair `P` with
+empty subspace and ambient space `X`, let `g` be the generator of degree `0` of the equivariant
+chains of `simplicial hE` on `X` with index a singular `0`-simplex `f` of `E/S¹` and an
+equivariant map `σ` over it, and let $v = (\sigma(\ast, 0), e_f(\ast, 0))$ be its point of
+$E(X) = X \times F$. The image of `g`, with the standard orientation and read in cochain degree
+`-1`, under `toCircleChains P R e τ hτ complexCircleOrientation` followed by
+`(thomComparison R).app P` differs from the class `baseChainsPointClass R P (quotientMap P v) 1`
+of the point $\pi(v)$ of $B(X)$ by the differential of an element of `(baseChains R).obj P` in
+degree `-2`. -/
+theorem exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation_f_chainsLof_sub
+    [IsEmpty (CirclePair.forget.obj P).snd]
+    (f : C(PLCell.simplex.{0} 0, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨0⟩, f⟩) :
+    ∃ y : ((circleChains.baseChains R).obj P).X (-2),
+      ((circleChains.baseChains R).obj P).d (-2) (-1) y =
+        ((circleChains.thomComparison R).app P).f (-1)
+          ((toCircleChains P R e τ hτ circleChains.complexCircleOrientation).f (-1)
+            ((((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso
+              (embeddingUpIntLE (-1)) (i := 0) (i' := -1) rfl).inv
+              (MFSet.Family.chainsLof R
+                (⟨⟨⟨0⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+                  ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator 0)
+                (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)))) -
+        circleChains.baseChainsPointClass R P (quotientMap P
+          ((EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map
+            ((default : PLCell.simplex.{0} 0), (0 : AddCircle (1 : ℝ)))).1) 1 := by
+  obtain ⟨x, hx⟩ := exists_d_eq_toCircleChains_f_chainsLof_sub_fibreCycle P R e τ hτ
+    circleChains.complexCircleOrientation f σ
+  obtain ⟨y, hy⟩ :=
+    circleChains.exists_d_eq_thomComparison_app_f_fibreCycle_complexCircleOrientation_sub
+      (K := R) ((EquivariantCellMap.pair σ (e.val ⟨⟨0⟩, f⟩)).map
+        ((default : PLCell.simplex.{0} 0), (0 : AddCircle (1 : ℝ)))).1
+  refine ⟨((circleChains.thomComparison R).app P).f (-2) x + y, ?_⟩
+  rw [map_add, hy, HomologicalComplex.Hom.comm_apply, hx, map_sub]
   abel
 
 end CircleMFSet

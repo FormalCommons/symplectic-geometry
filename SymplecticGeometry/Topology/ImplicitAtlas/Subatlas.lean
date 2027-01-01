@@ -300,16 +300,14 @@ omit [DecidableEq A'] in
 variable {f} in
 /-- If the regular footprints `V_(f I)`, for finite `I ⊆ A'`, cover `X`, and every index in the
 range of `f` is in the range of `g : A'' ↪ A`, then the footprints `V_(g J)`, for finite
-`J ⊆ A''`, cover `X` too. -/
+`J ⊆ A''`, cover `X` too: each `f I` lies in the range of `g`, so this is a case of
+`iUnion_footprint_map_eq_univ`. -/
 theorem iUnion_footprint_map_eq_univ_of_range_subset {A'' : Type*} {g : A'' ↪ A}
     (hfg : range f ⊆ range g) (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
     ⋃ J : Finset A'', 𝒜.footprint (J.map g) = univ :=
-  eq_univ_of_forall fun y ↦ by
+  𝒜.iUnion_footprint_map_eq_univ g <| eq_univ_of_forall fun y ↦ by
     obtain ⟨I, hy⟩ := mem_iUnion.1 (hf.ge (mem_univ y))
-    refine mem_iUnion.2 ⟨(I.map f).preimage g g.injective.injOn, ?_⟩
-    refine (map_preimage_of_subset_range fun α hα ↦ hfg ?_).symm ▸ hy
-    rw [coe_map] at hα
-    exact image_subset_range _ _ hα
+    exact mem_iUnion₂.2 ⟨I.map f, by rw [coe_map]; exact (image_subset_range _ _).trans hfg, hy⟩
 
 omit [DecidableEq A'] in
 /-- The regular footprints `V_(f I)` cover `X` when the embedding `f : A' ↪ A` is onto, since
@@ -388,6 +386,15 @@ noncomputable def Iso.relabelCore (Φ : 𝒜.Iso 𝒜') :
     exact Φ.footprintMap_thickeningHomeomorph (map_subset_map.2 h)
       ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf I J ▸ x.property⟩
       (𝒜'.kuranishiZeroSet_relabel f _ I J ▸ hx)
+
+/-- Equal isomorphisms `Φ = Ψ` have equal relabellings. The type of `Φ.relabelCore f hf` depends
+on `Φ` through a proof that the footprints cover `X`, so `simp` does not rewrite `Φ` inside it by
+itself; this congruence lemma lets it do so, as the two types agree by proof irrelevance. -/
+@[congr]
+theorem Iso.relabelCore_congr {Φ Ψ : 𝒜.Iso 𝒜'} (h : Φ = Ψ) :
+    Φ.relabelCore f hf = Ψ.relabelCore f hf := by
+  subst h
+  rfl
 
 @[simp]
 theorem Iso.relabelCore_groupEquiv (Φ : 𝒜.Iso 𝒜') (α : A') :
