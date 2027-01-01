@@ -78,7 +78,7 @@ augmentation `circleChains.baseChainsAugmentation K P` of the image of
 `circleChains.fibreCycle K P v w` under `circleChains.thomComparison K` is the value of the Thom
 cocycle `circleBorel.thomCocycle K P` on $z_K(P, v, w)$. The cycle of the fibre circle is
 $(-a_v, b)$ in the cone, and the comparison map sends it to $p_*(-H_1(a_v) ⌢ \tau) +
-p_*(s_* b ⌢ \tau)$ (`circleChains.inl_v_thomComparison_app_f`,
+p_*(s_* b ⌢ \tau)$ (`circleChains.inl_v_thomComparison_app_f_apply`,
 `circleChains.inr_thomComparison_app`); read through the Thom pair
 (`circleChains.thomCapMap_eq_pushforwardCapChainMap_thomPair`) this is $p_*(z ⌢ \tau)$ for the
 relative cocycle $\tau$, a `0`-chain of $B(Y)$, whose augmentation is $\tau(z)$
@@ -367,10 +367,10 @@ private lemma thomComparisonHomotopy_extend_hom_neg_orbitChain (w : circle.orien
     (show (ComplexShape.embeddingUpIntLE 1).f 2 = -1 from rfl), thomComparisonHomotopy_def,
     Homotopy.compRight_hom, Homotopy.compLeft_hom, map_neg, map_neg, map_neg, orbitChain_apply]
   congr 1
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
-    extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
+  simp only [Functor.comp_obj, ModuleCat.comp_apply]
+  rw [extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
   congr 1
-  simp only [Functor.comp_obj, comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
+  simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 omit [IsEmpty (forget.obj P).snd] in
@@ -400,9 +400,6 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
           (by simp : 2 = Module.finrank ℝ (ULift.{u} ℂ))).hom ≫
         ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex (ModuleCat.of K K) K
           (ModuleCat.of K K)).iCycles _ (thomCocycle K P)) (thomFibreCycle K P v w) := by
-  have hl (x) : ((thomComparison K).app P).f (-1) ((inl K P).v 0 (-1) (by norm_num) x) =
-      ((thomComparisonHomotopy K P).extend (ComplexShape.embeddingUpIntLE 1)).hom 0 (-1) x :=
-    ConcreteCategory.congr_hom (inl_v_thomComparison_app_f K P (-1)) x
   have hr (x) : ((thomComparison K).app P).f (-1) ((inr K P).f (-1) x) =
       (thomComparisonInr K P).f (-1) x := by
     rw [← ModuleCat.comp_apply, ← comp_f, inr_thomComparison_app]
@@ -414,9 +411,9 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
         (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
           (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P))
         (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle K P)) 2 (by simp)) z)
-  rw [fibreCycle_apply, map_add, map_add, hl, hr, thomComparisonHomotopy_extend_hom_neg_orbitChain,
-    thomComparisonInr_f_fibrePointChain, eqToHom_comp_thomCapMap, thomFibreCycle_apply, map_add,
-    map_add]
+  rw [fibreCycle_apply, map_add, map_add, inl_v_thomComparison_app_f_apply K P, hr,
+    thomComparisonHomotopy_extend_hom_neg_orbitChain, thomComparisonInr_f_fibrePointChain,
+    eqToHom_comp_thomCapMap, thomFibreCycle_apply, map_add, map_add]
   exact congrArg₂ (· + ·) (key _) (key _)
 
 /-- **The augmentation of the comparison map on the cycle of a fibre circle comes from
