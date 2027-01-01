@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.RegStratumRelabel
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 
 /-!
 # The slice comparison of the closed strata under relabelling
@@ -37,14 +36,11 @@ and `ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint_
 The statement and its proof follow
 `TauCeti.ImplicitAtlasWithBoundary`
 `.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`
-(`SliceNormalOrientation/Relabel.lean`), for the closed strata in place of the regular loci:
-once the orientation sheaves of the closed strata are read in their charts
-(`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`), it applies
-`SymplecticGeometry.IsNormalCoordinate`
-`.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv`
-to the normal coordinates `isNormalCoordinate_regStratumSlice`, along
-`relabelRegStratumIicHomeomorph` at `J` and `I`, and to the square of the footprint maps into
-the closed strata at `I`.
+(`SliceNormalOrientation/Relabel.lean`), for the closed strata in place of the regular loci. The
+proof is `pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph`
+(`CellLike/SliceOrientation/Basic.lean`) for `relabelRegStratumIicHomeomorph` at `J` and `I`, the
+two squares above, and the identification of the normal factors along `LinearEquiv.piFinsetMap`
+and `LinearEquiv.piFinsetCongr`.
 
 ## References
 
@@ -190,26 +186,9 @@ theorem
             ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)))).obj
           (((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic J s).orientationSheaf k)) ≫
       ((σ.relabel f hf).regStratumSliceNormalOrientationIso k h s).hom := by
-  have h' : I.map f ⊆ J.map f := Finset.map_subset_map.2 h
-  have hC := σ.isNormalCoordinate_regStratumSlice h' s
-  have hC' := (σ.relabel f hf).isNormalCoordinate_regStratumSlice h s
-  let := (σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).chartedSpace
-  let := ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-  let := ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-  let := hC.chartedSpace
-  let := hC'.chartedSpace
-  -- the naturality of the slice comparisons followed by the inverse comparisons along the
-  -- footprint maps into the closed strata at `I`, for `relabelRegStratumIicHomeomorph` at `J`
-  -- and `I` and the identification of the normal factors
-  open IsNormalCoordinate in
-  have key :=
-pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv k
-    (modelWithCornersHalfSpaceOrSelf
-      (dim s + ∑ α ∈ I.map f, (Module.finrank ℝ (E α) : ℤ)).toNat)
-    (modelWithCornersHalfSpaceOrSelf
-      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E (f α)) : ℤ)).toNat)
-    hC hC' (by rw [Finset.sum_map]) (by rw [Finset.sum_map])
+  rw [relabelRegStratumIicOrientationSheafIso_def, relabelRegStratumIicOrientationSheafIso_def]
+  exact σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph k (σ.relabel f hf)
+    (Finset.map_subset_map.2 h) s h s (by rw [Finset.sum_map]) (by rw [Finset.sum_map])
     (σ.relabelRegStratumIicHomeomorph f hf J s)
     (𝒜.regLocusSliceInterRelabelHomeomorph f hf h
       (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s))
@@ -218,64 +197,13 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalH
       ext
       rw [coe_coe_coe_regLocusSliceInterRelabelHomeomorph_apply,
         coe_coe_relabelRegStratumIicHomeomorph_apply])
-    (LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
-      LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).symm.toContinuousLinearEquiv
-    (funext fun y ↦ by
-      rw [Function.comp_apply, Function.comp_apply, LinearEquiv.coe_toContinuousLinearEquiv',
-        LinearEquiv.eq_symm_apply, LinearEquiv.trans_apply,
-        coe_coe_relabelRegStratumIicHomeomorph_apply]
+    (LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I))
+    (fun y ↦ by
+      rw [LinearEquiv.trans_apply, coe_coe_relabelRegStratumIicHomeomorph_apply]
       exact 𝒜.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabel f hf I J _)
-    (𝒜.regLocusSliceInterFootprint h' (σ.regLocusSliceFootprint_mem_regStratumIic_iff h' s))
-    ((𝒜.relabel f hf).regLocusSliceInterFootprint h
-      ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s))
-    (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h'
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h' s))
-    ((𝒜.relabel f hf).isLocalHomeomorph_regLocusSliceInterFootprint h
-      ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s))
-    (fun x ↦ by
-      rw [σ.relabelRegStratumIicHomeomorph_def f hf I s]
-      exact ConcreteCategory.congr_hom
-        (𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h
-          ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)
-          (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)
-          (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s)) x)
-  simp only [LinearEquiv.toLinearEquiv_toContinuousLinearEquiv,
-    LinearEquiv.orientationModuleEquiv_symm, LinearEquiv.baseChange_symm,
-    LinearEquiv.symm_symm] at key
-  rw [regStratumSliceNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_hom,
-    relabelRegStratumIicOrientationSheafIso_def, relabelRegStratumIicOrientationSheafIso_def,
-    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
-    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  -- read the orientation sheaves of the four closed strata in their charts
-  generalize (σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf_def k = e₁
-  generalize (σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k = F₁ at e₁ ⊢
-  subst e₁
-  generalize (σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).orientationSheaf_def k = e₂
-  generalize (σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).orientationSheaf k = F₂ at e₂ ⊢
-  subst e₂
-  generalize ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k =
-    e₃
-  generalize ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic J s).orientationSheaf k =
-    F₃ at e₃ ⊢
-  subst e₃
-  generalize ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k =
-    e₄
-  generalize ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k =
-    F₄ at e₄ ⊢
-  subst e₄
-  simp only [eqToHom_refl, eqToIso_refl, Functor.mapIso_refl, Iso.refl_trans,
-    Iso.trans_refl, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
-  -- the pullbacks along `relabelRegStratumIicHomeomorph` at `J` and `I` are written with
-  -- `TopCat.isoOfHomeo` here and with `TopCat.ofHom` in `key`; the equalities
-  -- `TopCat.isoOfHomeo_hom` that join them go into the comparisons of the commutative squares
-  rw [← Sheaf.pullbackCompIsoOfComm_hom_app_assoc] at key ⊢
-  simp only [Iso.trans_hom, eqToIso.hom, Functor.map_comp (Sheaf.pullback _ _), Category.assoc]
-    at key ⊢
-  rw [Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc
-      (hg := isoOfHomeo_hom _),
-    Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc
-      (hg := isoOfHomeo_hom _)]
-  exact key
+    (fun x ↦ ConcreteCategory.congr_hom
+      (σ.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint_regStratumIic
+        f hf h s) x)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

@@ -7,9 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.RegStratumComap
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
-import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The slice comparison of the closed strata under a change of poset
@@ -36,18 +33,10 @@ agree as subsets of the regular loci (`regStratumIic_comap`), so `W'` and `W` ar
   `E_(J ∖ I)` is the same on both sides and no identification of normal factors enters.
 
 The statements follow those of `CellLike/SliceOrientation/Relabel.lean`, for the change of poset
-in place of the relabelling, and the proof follows the proof of
-`pullback_map_regStratumSliceNormalOrientationIso_hom_comp_relabelRegStratumIicOrientationSheafIso`
-there: once the
-orientation sheaves of the closed strata are read in their charts
-(`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`), it applies
-`SymplecticGeometry.IsNormalCoordinate`
-`.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv`
-to the normal coordinates `isNormalCoordinate_regStratumSlice`, along
-`comapRegStratumIicHomeomorph` at `J` and `I`, with the identity of the normal factor, whose twist
-is removed as in
-`SymplecticGeometry.IsNormalCoordinate`
-`.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp`.
+in place of the relabelling. The main theorem is the case of two stratifications of one atlas,
+`pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq`
+(`CellLike/SliceOrientation/Basic.lean`), for `comapRegStratumIicHomeomorph` at `J` and `I` and
+the two squares above.
 
 ## References
 
@@ -204,82 +193,17 @@ theorem
               ((σ.comap e hdim hbdS).regStratumIic J s' ↓∩ 𝒜.regLocusSlice h)))).map
             (σ.comapRegStratumIicOrientationSheafIso e hdim hbdS J k s').hom) ≫
       ((σ.comap e hdim hbdS).regStratumSliceNormalOrientationIso k h s').hom := by
-  have hC := σ.isNormalCoordinate_regStratumSlice h (e s')
-  have hC' := (σ.comap e hdim hbdS).isNormalCoordinate_regStratumSlice h s'
-  let := (σ.isManifoldBoundaryPair_regStratumIic J (e s')).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I (e s')).chartedSpace
-  let := ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic J s').chartedSpace
-  let := ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic I s').chartedSpace
-  let := hC.chartedSpace
-  let := hC'.chartedSpace
-  -- the naturality of the slice comparisons followed by the inverse comparisons along the
-  -- footprint maps into the closed strata at `I`, for `comapRegStratumIicHomeomorph` at `J` and
-  -- `I` and the identity of the normal factor
-  open IsNormalCoordinate in
-  have key :=
-pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv k
-    (modelWithCornersHalfSpaceOrSelf
-      (dim (e s') + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
-    (modelWithCornersHalfSpaceOrSelf
-      (dim' s' + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
-    hC hC' (by rw [hdim]) (by rw [hdim])
+  rw [comapRegStratumIicOrientationSheafIso_def, comapRegStratumIicOrientationSheafIso_def]
+  exact σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq k
+    (σ.comap e hdim hbdS) h (e s') s' (hdim s').symm
     (σ.comapRegStratumIicHomeomorph e hdim hbdS J s')
     (σ.comapRegStratumIicSliceHomeomorph e hdim hbdS h s')
     (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')
     (σ.coe_comapRegStratumIicSliceHomeomorph_apply e hdim hbdS h s')
-    (ContinuousLinearEquiv.refl ℝ _) (funext fun y ↦ by
-      rw [Function.comp_apply, Function.comp_apply, ContinuousLinearEquiv.coe_refl', id_eq,
-        coe_comapRegStratumIicHomeomorph_apply])
-    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h (e s')))
-    (𝒜.regLocusSliceInterFootprint h
-      ((σ.comap e hdim hbdS).regLocusSliceFootprint_mem_regStratumIic_iff h s'))
-    (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h (e s')))
-    (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
-      ((σ.comap e hdim hbdS).regLocusSliceFootprint_mem_regStratumIic_iff h s'))
+    (fun y ↦ by rw [coe_comapRegStratumIicHomeomorph_apply])
     (fun x ↦ ConcreteCategory.congr_hom
       (σ.ofHom_comapRegStratumIicSliceHomeomorph_comp_regLocusSliceInterFootprint e hdim hbdS
         h s') x)
-  -- the twist by the identity of the normal factor is the identity
-  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl,
-    LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
-    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
-    Category.id_comp] at key
-  rw [regStratumSliceNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_hom,
-    comapRegStratumIicOrientationSheafIso_def, comapRegStratumIicOrientationSheafIso_def,
-    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
-    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  -- read the orientation sheaves of the four closed strata in their charts
-  generalize (σ.isManifoldBoundaryPair_regStratumIic J (e s')).orientationSheaf_def k = e₁
-  generalize (σ.isManifoldBoundaryPair_regStratumIic J (e s')).orientationSheaf k = F₁ at e₁ ⊢
-  subst e₁
-  generalize (σ.isManifoldBoundaryPair_regStratumIic I (e s')).orientationSheaf_def k = e₂
-  generalize (σ.isManifoldBoundaryPair_regStratumIic I (e s')).orientationSheaf k = F₂ at e₂ ⊢
-  subst e₂
-  generalize ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic J s').orientationSheaf_def
-    k = e₃
-  generalize ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic J s').orientationSheaf k =
-    F₃ at e₃ ⊢
-  subst e₃
-  generalize ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic I s').orientationSheaf_def
-    k = e₄
-  generalize ((σ.comap e hdim hbdS).isManifoldBoundaryPair_regStratumIic I s').orientationSheaf k =
-    F₄ at e₄ ⊢
-  subst e₄
-  simp only [eqToHom_refl, eqToIso_refl, Functor.mapIso_refl, CategoryTheory.Functor.map_id,
-    Category.id_comp, Category.comp_id]
-  -- the pullbacks along `comapRegStratumIicHomeomorph` at `J` and `I` are written with
-  -- `TopCat.isoOfHomeo` here and with `TopCat.ofHom` in `key`; the equalities
-  -- `TopCat.isoOfHomeo_hom` that join them go into the comparisons of the commutative squares
-  rw [← Sheaf.pullbackCompIsoOfComm_hom_app_assoc] at key ⊢
-  simp only [Iso.trans_hom, eqToIso.hom, Functor.map_comp (Sheaf.pullback _ _), Category.assoc]
-    at key ⊢
-  simp only [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
-  rw [Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc
-      (hg := isoOfHomeo_hom _),
-    Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc
-      (hg := isoOfHomeo_hom _)]
-  exact key
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
