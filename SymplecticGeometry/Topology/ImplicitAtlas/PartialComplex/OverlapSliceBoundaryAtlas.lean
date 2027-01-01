@@ -30,6 +30,9 @@ same space of `𝒜'`. For `I ⊆ J`, `L = L_(I,J)` and `P = L_(J,I)` are the sp
   regular zero sets (`regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal`), and is
   equivariant for the actions of `Γ_J`
   (`regZeroSetOverlapBoundaryAtlasInclusion_restrictAction`).
+* `regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapInclusion`: for `I ⊆ J`, `ι_L`
+  followed by the inclusion `L → W_IJ` is the inclusion `L' → W'_IJ` followed by the inclusion of
+  the parts `regZeroSetSliceBoundaryAtlasInclusion h`. The next two squares follow from it.
 * `regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap`: for `I ⊆ J`, `ι_L`
   followed by `c` is `c'` followed by the inclusion of the slices
   `regLocusSliceBoundaryAtlasInclusion h`.
@@ -166,6 +169,20 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
+/-- **The square of `ι_L` and the inclusions into the parts `W_IJ`**, for `I ⊆ J`: the inclusion
+`ι_L = regZeroSetOverlapBoundaryAtlasInclusion I J` followed by the inclusion
+`regZeroSetOverlapInclusion h : L → W_IJ` is the inclusion `L' → W'_IJ` of the boundary atlas
+followed by the inclusion of the parts `regZeroSetSliceBoundaryAtlasInclusion h`. -/
+theorem regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapInclusion {I J : Finset A}
+    (h : I ⊆ J) :
+    𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J ≫ 𝒜.regZeroSetOverlapInclusion h =
+      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapInclusion h ≫
+        ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) := by
+  ext z
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
+    coe_regZeroSetOverlapInclusion_apply, coe_regZeroSetSliceBoundaryAtlasInclusion_apply,
+    coe_regZeroSetOverlapInclusion_apply, coe_regZeroSetOverlapBoundaryAtlasInclusion_apply]
+
 /-- **The square of `ι_L` and the inclusions into the slices**, for `I ⊆ J`: the inclusion
 `ι_L = regZeroSetOverlapBoundaryAtlasInclusion I J` followed by `c = regZeroSetOverlapSliceMap h`
 is the map `c'` of the boundary atlas followed by the inclusion of the slices
@@ -175,11 +192,10 @@ theorem regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap {
     𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J ≫ 𝒜.regZeroSetOverlapSliceMap h =
       𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceMap h ≫
         ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h) := by
-  ext z
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
-    coe_regZeroSetOverlapSliceMap_apply, coe_regLocusSliceBoundaryAtlasInclusion_apply,
-    coe_regZeroSetOverlapSliceMap_apply, coe_regZeroSetOverlapBoundaryAtlasInclusion_apply,
-    coe_regZeroSetBoundaryAtlasInclusion_apply]
+  rw [regZeroSetOverlapSliceMap_def, regZeroSetOverlapSliceMap_def, ← Category.assoc,
+    regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapInclusion, Category.assoc,
+    ← ofHom_comp, regZeroSetSliceInclusion_comp_regZeroSetSliceBoundaryAtlasInclusion, ofHom_comp,
+    Category.assoc]
 
 /-- **The square of `ι_L`, `ι_P` and the footprint maps**, for `I ⊆ J`: the footprint map
 `p' = regZeroSetOverlapHom h` of the boundary atlas followed by
@@ -191,18 +207,15 @@ theorem regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion {I J :
         𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I =
       𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J ≫ 𝒜.regZeroSetOverlapHom h := by
   ext z
-  have hc := ConcreteCategory.congr_hom
-    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap h) z
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
-    regZeroSetOverlapSliceMap_def, regZeroSetOverlapSliceMap_def, ConcreteCategory.comp_apply,
-    ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom, ConcreteCategory.hom_ofHom] at hc
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    coe_regZeroSetOverlapBoundaryAtlasInclusion_apply, coe_regZeroSetBoundaryAtlasInclusion_apply,
+    coe_regZeroSetOverlapBoundaryAtlasInclusion_apply,
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.coe_regZeroSetOverlapHom_apply,
-    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.coe_regZeroSetSliceFootprint_apply,
-    𝒜.coe_regZeroSetOverlapHom_apply, 𝒜.coe_regZeroSetSliceFootprint_apply, hc,
-    ← ContinuousMap.comp_apply (𝒜.regLocusSliceFootprint h),
-    regLocusSliceFootprint_comp_regLocusSliceBoundaryAtlasInclusion, ContinuousMap.comp_apply]
+    𝒜.coe_regZeroSetOverlapHom_apply,
+    ← ConcreteCategory.comp_apply (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J),
+    regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapInclusion,
+    ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
+    ← ContinuousMap.comp_apply (𝒜.regZeroSetSliceFootprint h),
+    regZeroSetSliceFootprint_comp_regZeroSetSliceBoundaryAtlasInclusion, ContinuousMap.comp_apply]
 
 /-- **The points of `c ∘ ι_L` lie on the boundary of the slice.** For `I ⊆ J` with
 `hf : halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the inclusion
