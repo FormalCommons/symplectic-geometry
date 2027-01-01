@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.CenteredNeckDisc
+public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BreakNeck
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNeck.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 
 /-!
 # The map on the moved domain before pregluing
@@ -25,7 +26,8 @@ the preglued map is obtained by `TrajectoryDomain.gluePuncturedLift`, piece by p
     `x.breakChart hF j`, with the length `R = -log (a j) / 2` of the neck for the break parameter
     `a j = g.breakParam j` (`GluingParam.breakNeckLength`), at the point `(σ, t)` of the neck
     (`GluingParam.breakNeckCoord`). On the cylinder `j`, whose flag point of the break is at `∞`,
-    `w = 1 / z` and `z = e^{2π (s + i t)}`, so `σ = s - R = -log ‖w‖ / (2π) - R`; on the cylinder
+    `w = 1 / z` and `z = e^{2π (s + i t)}`, so `σ = s - R`, with `s` minus the first cylindrical
+    coordinate `(Complex.cylinderCoord w).1 = log ‖w‖ / (2π)` of `w`; on the cylinder
     `j + 1`, where the flag point is at `0`, `w = z` and `σ = s + R`. The shift `R` on either side
     is that of `TrajectoryDomain.glueIncl_cylinders_cylinderExp`: the two sides are glued when
     their heights differ by `-log (a j) = 2 R`, so both read one function of the glued cylinder;
@@ -103,7 +105,8 @@ variable (g : x.GluingParam)
 /-! ### The neck pieces -/
 
 /-- **The length of the neck of a break**: `R = -log (a j) / 2` for the break parameter
-`a j = g.breakParam j`, so that `a j = e^{-2R}` for `a j > 0`. -/
+`a j = g.breakParam j`, so that `a j = e^{-2R}` for `a j > 0`
+(`GluingParam.exp_neg_two_mul_breakNeckLength`). -/
 def breakNeckLength (j : Fin x.domain.length) : ℝ :=
   -Real.log (g.breakParam j) / 2
 
@@ -111,48 +114,71 @@ theorem breakNeckLength_def (j : Fin x.domain.length) :
     g.breakNeckLength j = -Real.log (g.breakParam j) / 2 :=
   (rfl)
 
+/-- For a positive break parameter `a j`, `e^{-2R} = a j` with `R = g.breakNeckLength j`. -/
+theorem exp_neg_two_mul_breakNeckLength {j : Fin x.domain.length} (hj : 0 < g.breakParam j) :
+    Real.exp (-2 * g.breakNeckLength j) = g.breakParam j := by
+  rw [breakNeckLength_def, show -2 * (-Real.log (g.breakParam j) / 2) = Real.log (g.breakParam j)
+    by ring, Real.exp_log hj]
+
 open scoped Classical in
 /-- **The point of the neck of a break at a centred coordinate.** For the side `b` of the break
 `j` and the centred coordinate `w`: on the side of the cylinder `j` (the side of
 `x.domain.breakBranch j`), where `w = 1 / z` for `z = e^{2π (s + i t)}`, the point
-`(s - R, t) = (-log ‖w‖ / (2π) - R, -arg w / (2π))`; on the side of the cylinder `j + 1`, where
-`w = z`, the point `(s + R, t) = (log ‖w‖ / (2π) + R, arg w / (2π))`. Here
-`R = g.breakNeckLength j`. -/
+`(s - R, t) = (-(Complex.cylinderCoord w).1 - R, -arg w / (2π))`; on the side of the cylinder
+`j + 1`, where `w = z`, the point `(s + R, t) = ((Complex.cylinderCoord w).1 + R, arg w / (2π))`.
+Here `R = g.breakNeckLength j`, and `arg w / (2π)` is the representative of the second
+cylindrical coordinate of `w` that `Complex.exp_two_pi_mul_cylinderCoord` uses. -/
 def breakNeckCoord (j : Fin x.domain.length) (b : Bool) (w : ℂ) : ℝ × ℝ :=
   if b = (x.domain.breakBranch j).2 then
-    (-Real.log ‖w‖ / (2 * π) - g.breakNeckLength j, -Complex.arg w / (2 * π))
-  else (Real.log ‖w‖ / (2 * π) + g.breakNeckLength j, Complex.arg w / (2 * π))
+    (-(Complex.cylinderCoord w).1 - g.breakNeckLength j, -Complex.arg w / (2 * π))
+  else ((Complex.cylinderCoord w).1 + g.breakNeckLength j, Complex.arg w / (2 * π))
 
 open scoped Classical in
 theorem breakNeckCoord_def (j : Fin x.domain.length) (b : Bool) (w : ℂ) :
     g.breakNeckCoord j b w =
       if b = (x.domain.breakBranch j).2 then
-        (-Real.log ‖w‖ / (2 * π) - g.breakNeckLength j, -Complex.arg w / (2 * π))
-      else (Real.log ‖w‖ / (2 * π) + g.breakNeckLength j, Complex.arg w / (2 * π)) :=
+        (-(Complex.cylinderCoord w).1 - g.breakNeckLength j, -Complex.arg w / (2 * π))
+      else ((Complex.cylinderCoord w).1 + g.breakNeckLength j, Complex.arg w / (2 * π)) :=
   (rfl)
 
 theorem breakNeckCoord_of_eq {j : Fin x.domain.length} {b : Bool}
     (hb : b = (x.domain.breakBranch j).2) (w : ℂ) :
     g.breakNeckCoord j b w =
-      (-Real.log ‖w‖ / (2 * π) - g.breakNeckLength j, -Complex.arg w / (2 * π)) := by
+      (-(Complex.cylinderCoord w).1 - g.breakNeckLength j, -Complex.arg w / (2 * π)) := by
   classical
   rw [breakNeckCoord_def, ite_eq_left_of_eq_true _ _ (eq_true hb)]
 
 theorem breakNeckCoord_of_ne {j : Fin x.domain.length} {b : Bool}
     (hb : b ≠ (x.domain.breakBranch j).2) (w : ℂ) :
     g.breakNeckCoord j b w =
-      (Real.log ‖w‖ / (2 * π) + g.breakNeckLength j, Complex.arg w / (2 * π)) := by
+      ((Complex.cylinderCoord w).1 + g.breakNeckLength j, Complex.arg w / (2 * π)) := by
   classical
   rw [breakNeckCoord_def, ite_eq_right_of_eq_false _ _ (eq_false hb)]
 
 /-- **The scale of the flattening at a bubble node**: `√‖τ‖` for the node parameter
-`τ = g.nodeParam f`, positive when `τ ≠ 0`. -/
+`τ = g.nodeParam f`, positive when `τ ≠ 0` (`GluingParam.bubbleNeckScale_pos`). -/
 def bubbleNeckScale (f : x.domain.Flag) : ℝ :=
   Real.sqrt ‖g.nodeParam f‖
 
 theorem bubbleNeckScale_def (f : x.domain.Flag) :
     g.bubbleNeckScale f = Real.sqrt ‖g.nodeParam f‖ :=
   (rfl)
+
+theorem bubbleNeckScale_nonneg (f : x.domain.Flag) : 0 ≤ g.bubbleNeckScale f := by
+  rw [bubbleNeckScale_def]
+  exact Real.sqrt_nonneg _
+
+/-- The scale of the flattening at a bubble node with nonzero node parameter is positive. -/
+theorem bubbleNeckScale_pos {f : x.domain.Flag} (hf : g.nodeParam f ≠ 0) :
+    0 < g.bubbleNeckScale f := by
+  rw [bubbleNeckScale_def]
+  exact Real.sqrt_pos.2 (norm_pos_iff.2 hf)
+
+/-- The square of the scale of the flattening at a bubble node is `‖τ‖`. -/
+@[simp]
+theorem bubbleNeckScale_sq (f : x.domain.Flag) : g.bubbleNeckScale f ^ 2 = ‖g.nodeParam f‖ := by
+  rw [bubbleNeckScale_def]
+  exact Real.sq_sqrt (norm_nonneg _)
 
 open scoped Classical in
 /-- **The neck map of a branch, in its centred coordinate.** For the branch `e` and the centred
