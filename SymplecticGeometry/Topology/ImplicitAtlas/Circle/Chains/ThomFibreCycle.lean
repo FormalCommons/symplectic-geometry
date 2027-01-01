@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relati
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PushforwardAugmentation
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ModelThomCycle
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.FiberEquiv
 
@@ -77,7 +78,7 @@ augmentation `circleChains.baseChainsAugmentation K P` of the image of
 `circleChains.fibreCycle K P v w` under `circleChains.thomComparison K` is the value of the Thom
 cocycle `circleBorel.thomCocycle K P` on $z_K(P, v, w)$. The cycle of the fibre circle is
 $(-a_v, b)$ in the cone, and the comparison map sends it to $p_*(-H_1(a_v) ⌢ \tau) +
-p_*(s_* b ⌢ \tau)$ (`circleChains.inl_v_thomComparison_app_f`,
+p_*(s_* b ⌢ \tau)$ (`circleChains.inl_v_thomComparison_app_f_apply`,
 `circleChains.inr_thomComparison_app`); read through the Thom pair
 (`circleChains.thomCapMap_eq_pushforwardCapChainMap_thomPair`) this is $p_*(z ⌢ \tau)$ for the
 relative cocycle $\tau$, a `0`-chain of $B(Y)$, whose augmentation is $\tau(z)$
@@ -185,18 +186,6 @@ the relative singular chains of the Thom pair sends `thomFibreCycle R P v w` to 
 theorem d_thomFibreCycle (w : circle.orientation ⊤) :
     ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex (ModuleCat.of R R)).d 2 1
       (thomFibreCycle R P v w) = 0 := by
-  -- The image under `π` of the orbit cycle. The naturality square is stated for composites whose
-  -- middle objects `rw` cannot match here (the ambient chains of a pair are the singular chains of
-  -- its ambient space only by unfolding `TopPair.toSSetPair`), so it is applied by `exact`, which
-  -- also reads `(f ≫ g).f 1 a` as `g.f 1 (f.f 1 a)`.
-  have hn : ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 1
-      (((singularChains R).map (TopPair.Hom.fst (circleBorel.app P))).f 1
-        (orbitCycle (forget.obj (total.obj P)).fst R v w)) =
-      (TopPair.singularChainComplexMap (circleBorel.app P) (ModuleCat.of R R)).f 1
-        (((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)).f 1
-          (orbitCycle (forget.obj (total.obj P)).fst R v w)) :=
-    ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-      (TopPair.singularChainComplexπ_pair_naturality (circleBorel.app P) (ModuleCat.of R R)) 1) _
   rw [thomFibreCycle_apply]
   refine TopPair.Homotopy.d_singularChainComplexMap_f_neg_hom_add (ModuleCat.of R R)
     (sphereBundleHomotopy P) (lineBundlePairToThomPair P)
@@ -205,7 +194,10 @@ theorem d_thomFibreCycle (w : circle.orientation ⊤) :
   · exact (Hom.comm_apply _ 1 0 _).trans
       ((congrArg _ (singularChains_d_orbitCycle v w)).trans (map_zero _))
   · exact (Hom.comm_apply _ 2 1 _).trans ((congrArg _
-      (singularChains_d_singularFibrePointChain v w)).trans hn)
+      (singularChains_d_singularFibrePointChain v w)).trans
+      -- The image under `π` of the orbit cycle, by naturality of the quotient onto relative chains.
+      (TopPair.singularChainComplexπ_f_singularChains_map_f_apply (circleBorel.app P)
+        (orbitCycle (forget.obj (total.obj P)).fst R v w)))
 
 section RestrictScalars
 
@@ -298,8 +290,7 @@ private lemma singularChainComplexMap_orbitPairMap_f_orbitCycle {R : Type u} [Ri
           (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) =
       ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)).f 1
         (orbitCycle (forget.obj (total.obj P)).fst R v w) := by
-  refine (ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-    (TopPair.singularChainComplexπ_pair_naturality (orbitPairMap v) (ModuleCat.of R R)) 1)
+  refine (TopPair.singularChainComplexπ_f_singularChains_map_f_apply (orbitPairMap v)
       _).symm.trans (congrArg _ ((singularChains_map_orbitCycle
         (Y := TopCat.of (ULift.{u} Circle)) (Z := (forget.obj (total.obj P)).fst)
         (TopPair.Hom.fst (orbitPairMap v)) (fun g y ↦ ?_) _ w).trans ?_))
@@ -345,9 +336,7 @@ theorem singularChainComplexMap_fiberEquivThomPairMap_f_modelThomCycle
     simp only [TopPair.singularChainComplexMap_comp, comp_f, ModuleCat.comp_apply] at e
     rw [singularFibrePointChain_apply, ← pointPairMap_fst, e]
     congr 2
-    exact (ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-      (TopPair.singularChainComplexπ_pair_naturality (pointPairMap v) (ModuleCat.of R R)) 2)
-        _).symm
+    exact (TopPair.singularChainComplexπ_f_singularChains_map_f_apply (pointPairMap v) _).symm
   rw [modelThomCycle_apply, thomFibreCycle_apply, map_add, map_neg, map_add, map_neg, hb,
     ← singularChainComplexMap_orbitPairMap_f_orbitCycle]
   congr 2
@@ -378,10 +367,10 @@ private lemma thomComparisonHomotopy_extend_hom_neg_orbitChain (w : circle.orien
     (show (ComplexShape.embeddingUpIntLE 1).f 2 = -1 from rfl), thomComparisonHomotopy_def,
     Homotopy.compRight_hom, Homotopy.compLeft_hom, map_neg, map_neg, map_neg, orbitChain_apply]
   congr 1
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
-    extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
+  simp only [Functor.comp_obj, ModuleCat.comp_apply]
+  rw [extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
   congr 1
-  simp only [Functor.comp_obj, comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
+  simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 omit [IsEmpty (forget.obj P).snd] in
@@ -411,9 +400,6 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
           (by simp : 2 = Module.finrank ℝ (ULift.{u} ℂ))).hom ≫
         ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex (ModuleCat.of K K) K
           (ModuleCat.of K K)).iCycles _ (thomCocycle K P)) (thomFibreCycle K P v w) := by
-  have hl (x) : ((thomComparison K).app P).f (-1) ((inl K P).v 0 (-1) (by norm_num) x) =
-      ((thomComparisonHomotopy K P).extend (ComplexShape.embeddingUpIntLE 1)).hom 0 (-1) x :=
-    ConcreteCategory.congr_hom (inl_v_thomComparison_app_f K P (-1)) x
   have hr (x) : ((thomComparison K).app P).f (-1) ((inr K P).f (-1) x) =
       (thomComparisonInr K P).f (-1) x := by
     rw [← ModuleCat.comp_apply, ← comp_f, inr_thomComparison_app]
@@ -425,9 +411,9 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
         (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
           (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P))
         (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle K P)) 2 (by simp)) z)
-  rw [fibreCycle_apply, map_add, map_add, hl, hr, thomComparisonHomotopy_extend_hom_neg_orbitChain,
-    thomComparisonInr_f_fibrePointChain, eqToHom_comp_thomCapMap, thomFibreCycle_apply, map_add,
-    map_add]
+  rw [fibreCycle_apply, map_add, map_add, inl_v_thomComparison_app_f_apply K P, hr,
+    thomComparisonHomotopy_extend_hom_neg_orbitChain, thomComparisonInr_f_fibrePointChain,
+    eqToHom_comp_thomCapMap, thomFibreCycle_apply, map_add, map_add]
   exact congrArg₂ (· + ·) (key _) (key _)
 
 /-- **The augmentation of the comparison map on the cycle of a fibre circle comes from
