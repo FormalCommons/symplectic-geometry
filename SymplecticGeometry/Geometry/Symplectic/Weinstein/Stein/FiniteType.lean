@@ -381,8 +381,8 @@ theorem nonempty_steinSublevelHomotopy_of_injOn [T2Space M]
 
 end SteinStage
 
-/-- **A Weinstein homotopy ending Stein around its critical points.** For a two-form `ω`, a vector
-field `X` and a function `f` on `M`, this bundles a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)`
+/-- **A Weinstein homotopy ending Stein around its critical points.** Given `ω`, `X` and `f`
+on `M` (a two-form, a field, a function), this bundles a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)`
 starting at `(ω, X, f)` (the parent `SymplecticGeometry.WeinsteinHomotopyFrom ω X f`), a factor
 `κ : [0, 1] → ℝ`, levels `c₁` and `l₁`, an almost complex structure `J'` and an open set `O'` of
 `M`, such that:
@@ -621,8 +621,8 @@ theorem exists_diffeotopy_mpullback_inv_smul_eq (hH : IsWeinsteinHomotopy ωt Xt
 
 end IsWeinsteinHomotopy
 
-/-- **A Stein structure with the form fixed, with how it is built.** For a two-form `ω`, a vector
-field `X` and a function `f` on `M`, this bundles:
+/-- **A Stein structure with the form fixed, with how it is built.** Given `ω`, `X` and `f`
+on `M` (a two-form, a field, a function), this bundles:
 * a `SymplecticGeometry.SteinScalingHomotopy` `t ↦ (ωt t, Xt t, ft t)` from `(ω, X, f)`, with
   factor `κ` and level `c₀` (its field `c₁`);
 * an almost complex structure `J₁` and a function `g` such that `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` is
