@@ -586,32 +586,6 @@ theorem IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singlet
   rw [negGradientBrokenTrajectoryNumBreaks_def] at hpos
   exact Set.ncard_eq_one.1 (by omega)
 
-/-- A trajectory broken at `r` only passes through `r` at a level strictly between the ends, and
-through no other critical point at such a level. -/
-private theorem mem_Ioo_and_eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q r : M} {ι : Type*} {c : ι → ℝ}
-    (x : (negGradientFlow g hf).brokenTrajectorySpace f c p q)
-    (hxr : negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r}) :
-    f r ∈ Ioo (f q) (f p) ∧
-      ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
-        f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x (f s) = s →
-          f s ∈ Ioo (f q) (f p) → s = r := by
-  obtain ⟨-, hrp, hrq, hr₀⟩ := (mem_negGradientBrokenTrajectoryBreaks g hf).1
-    (hxr ▸ mem_singleton r)
-  refine ⟨?_, fun s hs hs₀ hsI ↦ ?_⟩
-  · -- The level of `r` is strictly between those of `q` and `p`.
-    have hw := (Flow.mem_brokenTrajectorySpace.1 x.property).2
-    refine ⟨lt_of_not_ge fun hle ↦ hrq ?_, lt_of_not_ge fun hle ↦ hrp ?_⟩
-    · rw [← hr₀]
-      exact Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
-        (fun _ ↦ strictAnti_negGradientFlow g hf) hw hle
-    · rw [← hr₀]
-      exact Flow.brokenTrajectoryLevelPoint_of_apply_le hle
-  · have : s ∈ negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) :=
-      (mem_negGradientBrokenTrajectoryBreaks g hf).2
-        ⟨hs, fun h' ↦ hsI.2.ne (by rw [h']), fun h' ↦ hsI.1.ne' (by rw [h']), hs₀⟩
-    rwa [hxr, mem_singleton_iff] at this
-
 /-- **The pieces of a once-broken trajectory of index difference two.** Let the negative gradient
 of a Morse function `f` for `g` be Morse–Smale, let `p`, `q` be points with `ind p = ind q + 2`,
 `c` levels dense in `(f q, f p)`, and `b`, `a` levels in `(f q, f p)` with every critical value of
@@ -640,7 +614,9 @@ theorem IsMorseSmaleGradient.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryL
   obtain ⟨hrc, hrp, hrq, hr₀⟩ := (mem_negGradientBrokenTrajectoryBreaks g hf).1
     (hxr ▸ mem_singleton r)
   have hr := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hrc
-  obtain ⟨hrI, honce⟩ := mem_Ioo_and_eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton x hxr
+  have hrI := mem_Ioo_of_mem_negGradientBrokenTrajectoryBreaks g hf
+    (Flow.mem_brokenTrajectorySpace.1 x.property).2 (hxr ▸ mem_singleton r)
+  have honce (s : M) := eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton g hf hxr (s := s)
   have hrab := hab r hrc hrI
   have hu := brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet_inter_stableSet_of_lt g hf
     hdense x.property hr₀ hrc hrI.1.le ⟨hrab.2, ha⟩ fun s hs hs₀ hsI ↦
@@ -767,7 +743,9 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
   obtain ⟨hrc, -, -, hr₀⟩ := (mem_negGradientBrokenTrajectoryBreaks g hf).1
     (hxr ▸ mem_singleton r)
   have hr := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hrc
-  obtain ⟨hrI, honce⟩ := mem_Ioo_and_eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton x hxr
+  have hrI := mem_Ioo_of_mem_negGradientBrokenTrajectoryBreaks g hf
+    (Flow.mem_brokenTrajectorySpace.1 x.property).2 (hxr ▸ mem_singleton r)
+  have honce (s : M) := eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton g hf hxr (s := s)
   have hrab := hab r hrc hrI
   -- Weber's signs of the two pieces, as units.
   obtain ⟨εu, hεu⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hp hr (o p) (o r)
