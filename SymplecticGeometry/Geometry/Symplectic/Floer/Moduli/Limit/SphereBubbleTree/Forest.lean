@@ -230,13 +230,6 @@ def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ 
     (s : MergedTreeSource T) : MergedTreeSource T :=
   ⟨s.1, s.2.1, fun c ν ↦ s.2.2.1 c (χ ν), fun c ν ↦ s.2.2.2 c (χ ν)⟩
 
-/-- The source `s` read along `χ` has the component and the level of `s`, with its readings and
-centres precomposed with `χ` in the sequence index. -/
-theorem MergedTreeSource.comp_def {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
-    (s : MergedTreeSource T) :
-    s.comp χ = ⟨s.1, s.2.1, fun c ν ↦ s.2.2.1 c (χ ν), fun c ν ↦ s.2.2.2 c (χ ν)⟩ :=
-  (rfl)
-
 /-- A source read along `χ` keeps its component. -/
 @[simp]
 theorem MergedTreeSource.fst_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)

@@ -363,7 +363,7 @@ The choice never takes `∞` when a point of `ℂ` has the same reading.
 So for the readings of a `BubbleLevelTree.ReadingsAndCentres` at an image `fB z i` of a level of a
 tree at a bubbling point of the chart at `∞`, where the reading sends `↑0` and `∞` to the same
 point, at a step at which the rescaling at `i` of the rescaled point is `0` the point is `↑0`, not
-the node `∞` (`ghostLevelPoint_some_fB`). -/
+the node `∞` (`ghostLevelPoint_fB`). -/
 noncomputable def ghostLevelPoint (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
   h.g ν s.1
@@ -394,10 +394,13 @@ theorem ghostLevelPoint_compStrictMono (s : MergedTreeSource h.S) (c : ℕ → �
     (w : ℝ × ℝ) (ν : ℕ) :
     (h.compStrictMono hχ).ghostLevelPoint (s.comp χ) (c ∘ χ) (ε ∘ χ) w ν =
       h.ghostLevelPoint s c ε w (χ ν) := by
-  -- `erw`: `s.comp χ` is taken as a source of `(h.compStrictMono hχ).S`, which is `h.S` only
-  -- after unfolding `compStrictMono`.
-  erw [ghostLevelPoint_def, ghostLevelPoint_def, MergedTreeSource.comp_def]
+  -- `MergedTreeSource.comp` is not exposed outside `Forest.lean`, so the two sides are not
+  -- equal by `rfl` until `comp_mk` is applied. It takes `erw`: `s.comp χ` is a source of
+  -- `(h.compStrictMono hχ).S`, which is `h.S` only after unfolding `compStrictMono`.
+  obtain ⟨d, c₀, Rd, q⟩ := s
+  erw [MergedTreeSource.comp_mk]
   rfl
+
 end SphereComponentLimits
 
 end SymplecticGeometry.Floer.Trajectory
