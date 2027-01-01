@@ -109,12 +109,12 @@ It is the source of the slice comparison `regLocusSliceNormalOrientationIso`. -/
 -- `sheafCompose` of an internal hom of a pullback, as for `regZeroSetTwistedOrientationSheaf`.
 abbrev regLocusSliceTwistedOrientationSheaf {I J : Finset A} (h : I ⊆ J) :
     (TopCat.of (𝒜.regLocusSlice h)).Sheaf (ModuleCat.{w} k) :=
-  (sheafCompose _ 𝕆[k, E] I J).obj
+  (sheafCompose _ 𝕆[k, E](I, J)).obj
     (𝒜.regLocusSliceOrientationSheaf k h)
 
 theorem regLocusSliceTwistedOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regLocusSliceTwistedOrientationSheaf k h =
-      (sheafCompose _ 𝕆[k, E] I J).obj
+      (sheafCompose _ 𝕆[k, E](I, J)).obj
         (𝒜.regLocusSliceOrientationSheaf k h) :=
   (rfl)
 
@@ -186,7 +186,7 @@ of sheaves of `k`-modules on `Y ↓∩ C`: inside the twist, the identification
 def regLocusSliceInterTwistedOrientationIso {I J : Finset A} (h : I ⊆ J)
     (Y : Set (𝒜.regLocus J)) :
     letI := 𝒜.regLocusChartedSpace J
-    (sheafCompose _ 𝕆[k, E] I J).obj
+    (sheafCompose _ 𝕆[k, E](I, J)).obj
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal (Y ↓∩ 𝒜.regLocusSlice h)))).obj
           ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal Y))).obj
@@ -196,24 +196,24 @@ def regLocusSliceInterTwistedOrientationIso {I J : Finset A} (h : I ⊆ J)
         (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).obj
         (𝒜.regLocusSliceTwistedOrientationSheaf k h) :=
   letI := 𝒜.regLocusChartedSpace J
-  (sheafCompose _ 𝕆[k, E] I J).mapIso
+  (sheafCompose _ 𝕆[k, E](I, J)).mapIso
       ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
         (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
         (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
         (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).symm ≪≫
-    ((TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+    ((TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
         (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).app _).symm
 
 theorem regLocusSliceInterTwistedOrientationIso_def {I J : Finset A} (h : I ⊆ J)
     (Y : Set (𝒜.regLocus J)) :
     𝒜.regLocusSliceInterTwistedOrientationIso k h Y =
       letI := 𝒜.regLocusChartedSpace J
-      (sheafCompose _ 𝕆[k, E] I J).mapIso
+      (sheafCompose _ 𝕆[k, E](I, J)).mapIso
           ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
             (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
             (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
             (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).symm ≪≫
-        ((TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+        ((TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
             (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).app _).symm :=
   (rfl)
 
@@ -224,7 +224,7 @@ theorem regLocusSliceInterTwistedOrientationIso_hom {I J : Finset A} (h : I ⊆ 
     (Y : Set (𝒜.regLocus J)) :
     (𝒜.regLocusSliceInterTwistedOrientationIso k h Y).hom =
       letI := 𝒜.regLocusChartedSpace J
-      (sheafCompose _ 𝕆[k, E] I J).map
+      (sheafCompose _ 𝕆[k, E](I, J)).map
           (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (f := ofHom (ContinuousMap.subtypeVal (Y ↓∩ 𝒜.regLocusSlice h)))
               (g := ofHom (ContinuousMap.subtypeVal Y)) rfl).app _).hom ≫
@@ -232,7 +232,7 @@ theorem regLocusSliceInterTwistedOrientationIso_hom {I J : Finset A} (h : I ⊆ 
               (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
               (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
               (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-        (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+        (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
             (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).inv.app _ := by
   rw [regLocusSliceInterTwistedOrientationIso_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
@@ -257,7 +257,7 @@ def regLocusSliceInterNormalOrientationIso {I J : Finset A} (h : I ⊆ J)
     (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
-    (sheafCompose _ 𝕆[k, E] I J).obj
+    (sheafCompose _ 𝕆[k, E](I, J)).obj
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal (Y ↓∩ 𝒜.regLocusSlice h)))).obj
           ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal Y))).obj
@@ -305,13 +305,13 @@ theorem regLocusSliceInterNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J
     (𝒜.regLocusSliceInterNormalOrientationIso k h hY).hom =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.regLocusChartedSpace I
-      (sheafCompose _ 𝕆[k, E] I J).map
+      (sheafCompose _ 𝕆[k, E](I, J)).map
           (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _).hom ≫
             ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
               (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
               (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-        (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+        (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
             (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).inv.app _ ≫
         (Sheaf.pullback (ModuleCat.{w} k)
             (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).map
@@ -360,7 +360,7 @@ theorem stalkFunctor_map_regLocusSliceNormalOrientationIso_hom {I J : Finset A} 
         (Module.Invertible.linearMapEquivOfEquivTensor
           ((𝒜.isNormalCoordinate_regLocusSlice h).orientationSheafStalkEquiv k x
             (((𝒜.isNormalCoordinate_regLocusSlice h).mem_interior_iff _).1 hx) hx)
-          (((Presheaf.stalkCompIso 𝕆[k, E] I J
+          (((Presheaf.stalkCompIso 𝕆[k, E](I, J)
               (X := TopCat.of (𝒜.regLocusSlice h)) x
               (𝒜.regLocusSliceOrientationSheaf k h).presheaf).hom s ≫
             (Sheaf.stalkPullbackIso (ModuleCat.{w} k)

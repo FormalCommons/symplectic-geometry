@@ -142,12 +142,12 @@ the source of the slice comparison `regStratumIioSliceNormalOrientationIso`. -/
 -- `sheafCompose` of an internal hom of a pullback, as for `regLocusSliceTwistedOrientationSheaf`.
 abbrev regStratumIioSliceTwistedOrientationSheaf {I J : Finset A} (h : I ⊆ J) (t : S) :
     (TopCat.of (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)).Sheaf (ModuleCat.{u} k) :=
-  (sheafCompose _ 𝕆[k, E] I J).obj
+  (sheafCompose _ 𝕆[k, E](I, J)).obj
     (σ.regStratumIioSliceOrientationSheaf k h t)
 
 theorem regStratumIioSliceTwistedOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) (t : S) :
     σ.regStratumIioSliceTwistedOrientationSheaf k h t =
-      (sheafCompose _ 𝕆[k, E] I J).obj
+      (sheafCompose _ 𝕆[k, E](I, J)).obj
         (σ.regStratumIioSliceOrientationSheaf k h t) :=
   (rfl)
 
@@ -172,7 +172,7 @@ def regStratumIioSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) (t : S
   letI := (σ.isManifoldBoundaryPair_regStratumIic J t).boundary.chartedSpace
   letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
   letI := (σ.isNormalCoordinate_regStratumIioSlice h t).chartedSpace
-  (sheafCompose _ 𝕆[k, E] I J).mapIso
+  (sheafCompose _ 𝕆[k, E](I, J)).mapIso
       ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).mapIso
         (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf_def k))) ≪≫
@@ -194,7 +194,7 @@ theorem regStratumIioSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J
       letI := (σ.isManifoldBoundaryPair_regStratumIic J t).boundary.chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
       letI := (σ.isNormalCoordinate_regStratumIioSlice h t).chartedSpace
-      (sheafCompose _ 𝕆[k, E] I J).mapIso
+      (sheafCompose _ 𝕆[k, E](I, J)).mapIso
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).mapIso
             (eqToIso
@@ -223,7 +223,7 @@ theorem regStratumIioSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J
       letI := (σ.isManifoldBoundaryPair_regStratumIic J t).boundary.chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
       letI := (σ.isNormalCoordinate_regStratumIioSlice h t).chartedSpace
-      (sheafCompose _ 𝕆[k, E] I J).map
+      (sheafCompose _ 𝕆[k, E](I, J)).map
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).map
             (eqToHom
