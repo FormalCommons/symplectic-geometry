@@ -257,11 +257,18 @@ theorem fixedPointsMap_id (hf : ∀ i, φ i ≫ (𝟙 F : F ⟶ F).hom = (𝟙 F
   rw [← cancel_mono (fixedPointsι F φ), fixedPointsMap_comp_fixedPointsι, Category.comp_id,
     Category.id_comp]
 
+/-- If `f : F ⟶ F'` intertwines each endomorphism `φ i` of `F` with the endomorphism `φ' i` of
+`F'`, and `f' : F' ⟶ F''` intertwines each `φ' i` with the endomorphism `φ'' i` of `F''`, then
+`f ≫ f'` intertwines each `φ i` with `φ'' i`. -/
+theorem comp_comp_hom_eq_comp_hom_comp (f : F ⟶ F') (f' : F' ⟶ F'')
+    (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) (hf' : ∀ i, φ' i ≫ f'.hom = f'.hom ≫ φ'' i) (i : ι) :
+    φ i ≫ (f ≫ f').hom = (f ≫ f').hom ≫ φ'' i := by
+  rw [ObjectProperty.FullSubcategory.comp_hom]
+  exact ((CommSq.mk (hf i)).vert_comp (CommSq.mk (hf' i))).w
+
 theorem fixedPointsMap_comp (f : F ⟶ F') (f' : F' ⟶ F'') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
     (hf' : ∀ i, φ' i ≫ f'.hom = f'.hom ≫ φ'' i) :
-    fixedPointsMap (f ≫ f') (fun i ↦ by
-        rw [ObjectProperty.FullSubcategory.comp_hom, ← Category.assoc, hf i, Category.assoc,
-          hf' i, Category.assoc]) =
+    fixedPointsMap (f ≫ f') (comp_comp_hom_eq_comp_hom_comp f f' hf hf') =
       fixedPointsMap f hf ≫ fixedPointsMap f' hf' := by
   rw [← cancel_mono (fixedPointsι F'' φ''), fixedPointsMap_comp_fixedPointsι, Category.assoc,
     fixedPointsMap_comp_fixedPointsι, fixedPointsMap_comp_fixedPointsι_assoc]
@@ -283,18 +290,23 @@ def fixedPointsCone : Limits.Cone J where
     ext1
     simp [fixedPointsι_hom_comp]
 
+variable {J} in
+/-- The leg at the object of `SingleObj G` of a cone over an action `J` is fixed by every
+`J.map g`, as a morphism of presheaves. -/
+theorem cone_π_app_hom_comp_map_hom (s : Limits.Cone J) (g : G) :
+    (s.π.app (SingleObj.star G)).hom ≫ (J.map g).hom = (s.π.app (SingleObj.star G)).hom := by
+  rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g]
+
 /-- The subsheaf of the sections that every element of `G` fixes is the limit of the action
 `J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`: the invariants of the action. -/
 def isLimitFixedPointsCone : Limits.IsLimit (fixedPointsCone J) where
-  lift s := fixedPointsLift (s.π.app (SingleObj.star G)) fun g ↦ by
-    rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g]
-  fac s _ := fixedPointsLift_comp_fixedPointsι _ _
-  uniq s m hm := fixedPointsLift_unique _ _ m (hm (SingleObj.star G))
+  lift s := fixedPointsLift (s.π.app (SingleObj.star G)) (cone_π_app_hom_comp_map_hom s)
+  fac _ _ := fixedPointsLift_comp_fixedPointsι _ _
+  uniq _ m hm := fixedPointsLift_unique _ _ m (hm (SingleObj.star G))
 
 theorem isLimitFixedPointsCone_lift (s : Limits.Cone J) :
     (isLimitFixedPointsCone J).lift s =
-      fixedPointsLift (H := s.pt) (s.π.app (SingleObj.star G)) fun g ↦ by
-        rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g] :=
+      fixedPointsLift (s.π.app (SingleObj.star G)) (cone_π_app_hom_comp_map_hom s) :=
   (rfl)
 
 /-- The lift into the subsheaf of fixed sections, followed by its inclusion, is the leg of the
