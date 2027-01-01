@@ -165,14 +165,12 @@ theorem isHom_comapNormalIso_hom :
   set eX := 𝒜.regLocusOrientationSheafEquivariantStructure k I
   set τ := Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line (e s'))
   -- the identification `j'^* ≅ φ^* j^*` of the pullbacks along the two sides of `φ ≫ j = j'`,
-  -- with the identity group homs
-  have h1 := (IsHom.pullbackCompIsoOfEq_inv_app_of_eq (π := MonoidHom.id _)
-    (π' := MonoidHom.id _) (e'' := eX) hφ
+  -- with one group acting throughout
+  have h1 := (IsHom.pullbackCompIsoOfEq_inv_app_of_eq' (e'' := eX) hφ
     (ofHom_subtypeVal_restrictAction (Y := of (𝒜.regLocus I)) (𝒜.regLocusAct I) _ hY)
     (ofHom_subtypeVal_restrictAction (Y := of (𝒜.regLocus I)) (𝒜.regLocusAct I) _ hY')
     (σ.isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal e hdim hbdS I
       s')).twist τ
-  simp only [MonoidHom.id_comp, comap_id] at h1
   -- the move of the twist into the pullback along `φ`
   have h2 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY) τ
     (f := (isoOfHomeo (X := of _) (Y := of _)

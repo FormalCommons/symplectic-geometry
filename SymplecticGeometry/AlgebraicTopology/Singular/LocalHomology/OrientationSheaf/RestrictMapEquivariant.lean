@@ -167,12 +167,11 @@ theorem isHom_pullbackOrientationSheafIso_hom [T2Space X] [ChartedSpace H X] {G 
     fun g y ↦ Subtype.ext ((hρσ g y).trans (ρ.restrictHomeomorph_apply_coe _ (fun _ _ _ ↦ trivial)
       g (ContinuousMap.inclusion (Set.subset_univ Y) y)).symm)
   -- the comparison of the inverse images along `Y → X` and `Y → ⊤ → X`
-  have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
-    (e'' := SymplecticGeometry.orientationSheafEquivariantStructure k I ρ) (π := MonoidHom.id G)
-    (π' := MonoidHom.id G) (p := TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Y)))
+  have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq'
+    (e'' := SymplecticGeometry.orientationSheafEquivariantStructure k I ρ)
+    (p := TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Y)))
     (p' := TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X)))
     (q := TopCat.ofHom (ContinuousMap.subtypeVal Y)) hYT hT hρσ rfl
-  simp only [MonoidHom.comp_id, EquivariantStructure.comap_id] at h1
   -- the inverse image along `Y → ⊤` of the comparison along the open embedding `⊤ → X`
   have hloc : IsLocalHomeomorph (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X)) :=
     (Opens.isOpenEmbedding' (⊤ : Opens X)).isLocalHomeomorph

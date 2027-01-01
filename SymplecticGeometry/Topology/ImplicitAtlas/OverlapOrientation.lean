@@ -207,12 +207,10 @@ theorem isHom_regZeroSetOverlapOrientationIso_hom {I J : Finset A} (h : I ⊆ J)
     (𝒜.mapsTo_restrictAction_regZeroSetSlice h)
   -- the identification of the restriction to `φ_J⁻¹ U_J` with the pullback along `j` of the
   -- restriction to `W_IJ`
-  have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
-    (e'' := 𝒜.regZeroSetOrientationEquivariantStructure k J)
-    (π := MonoidHom.id _) (π' := MonoidHom.id _) hj hw
+  have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq'
+    (e'' := 𝒜.regZeroSetOrientationEquivariantStructure k J) hj hw
     (ofHom_subtypeVal_restrictAction _ _ _)
     (𝒜.regZeroSetOverlapInclusion_comp_ofHom_subtypeVal h)
-  simp only [MonoidHom.comp_id, EquivariantStructure.comap_id] at h1
   -- the pullback along `j` of the equivariance of `regZeroSetSliceOrientationIso`
   have h2 := (𝒜.isHom_regZeroSetSliceOrientationIso_hom k h).pullback _ hj
   rw [EquivariantStructure.restrict_def] at h2
