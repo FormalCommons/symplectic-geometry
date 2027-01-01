@@ -511,7 +511,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq
   have hι := D.contMDiff_ι
   have hK := D.preimage_Iic_eq_range
   have hKc : IsCompact (D.ρ ⁻¹' Iic 0) := hK ▸ isCompact_range hι.continuous
-  obtain ⟨ψ, Θ, hΘK, hΘL, hψ, hψc, hψcrit, hΘω⟩ :=
+  obtain ⟨ψ, Θ, hΘK, hΘL, hψ, hψc, hψcrit, -, hΘω⟩ :=
     D.isSteinFunction.exists_diffeomorph_image_eq_mpullback_eq D.isWeinsteinStructure hKc
       D.mvfderiv_pos D.criticalPoints_subset_preimage_Iio
   have hΘι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ (Θ ∘ D.ι) := Θ.contMDiff.comp hι
