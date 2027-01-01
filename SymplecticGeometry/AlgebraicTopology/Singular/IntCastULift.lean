@@ -58,6 +58,11 @@ different categories, `ModuleCat.{v} (ULift ℤ)` and `ModuleCat.{max v u} R`.
   coefficients `SSet.restrictScalarsChainMap` along a ring homomorphism `f : R →+* S`, it is the
   same map with `S` in place of `R`; with a pushforward in between, this is
   `TopCat.restrictScalarsChainMap_f_singularChains_map_f_uliftIntCastChainsHom`.
+* `TopCat.singularChains_map_isoOfHomeo_inv_f_uliftIntCastChainsHom_simplexChain`,
+  `TopCat.singularChains_map_isoOfHomeo_inv_f_uliftIntCastChainsHom_map`: when `X` and `R` are in
+  one universe, the map followed by the pushforward back along `TopCat.uliftFunctorObjHomeo`
+  sends a simplex `σ` with coefficient `m` to `σ` with coefficient `(m.down : R)`, and is natural
+  in continuous maps.
 
 ## References
 
@@ -427,6 +432,47 @@ theorem restrictScalarsChainMap_f_singularChains_map_f_uliftIntCastChainsHom (f 
   exact restrictScalarsChainMap_f_singularChains_map_f f g n _
 
 end RestrictScalars
+
+section SameUniverse
+
+/-! ### Within one universe
+
+When `X` and `R` are in the same universe, the universe lift of `X` is homeomorphic to `X` by
+`TopCat.uliftFunctorObjHomeo`, so the change of universe and of coefficients followed by the
+pushforward back to `X` is a change of coefficients from `ULift ℤ` to `R` on the chains of `X`. -/
+
+/-- Within one universe, casting integral coefficients to `R` and pushing forward back from the
+universe lift of `X` sends a singular simplex `σ` of `X` with coefficient `m` to `σ` with
+coefficient `(m.down : R)`. -/
+theorem singularChains_map_isoOfHomeo_inv_f_uliftIntCastChainsHom_simplexChain
+    (R : Type u) [Ring R] (X : TopCat.{u}) {n : ℕ} (σ : (toSSet.obj X) _⦋n⦌) (m : ULift.{u} ℤ) :
+    ((singularChains R).map (isoOfHomeo X.uliftFunctorObjHomeo.{u}).inv).f n
+        (uliftIntCastChainsHom.{u, u} R X n (simplexChain σ m)) =
+      simplexChain σ (m.down : R) := by
+  rw [uliftIntCastChainsHom_simplexChain, singularChains_map_f_simplexChain]
+  congr 1
+  -- The lifted simplex, followed by the map back to `X`, is `σ`.
+  apply (X.toSSetObjEquiv _).injective
+  refine ContinuousMap.ext fun x ↦ ?_
+  simp
+
+/-- Within one universe, casting integral coefficients to `R` and pushing forward back from the
+universe lift is natural in continuous maps `f : X ⟶ Y`. -/
+theorem singularChains_map_isoOfHomeo_inv_f_uliftIntCastChainsHom_map (R : Type u) [Ring R]
+    {X Y : TopCat.{u}} (f : X ⟶ Y) (n : ℕ) (c : ((singularChains (ULift.{u} ℤ)).obj X).X n) :
+    ((singularChains R).map (isoOfHomeo Y.uliftFunctorObjHomeo.{u}).inv).f n
+        (uliftIntCastChainsHom.{u, u} R Y n (((singularChains (ULift.{u} ℤ)).map f).f n c)) =
+      ((singularChains R).map f).f n
+        (((singularChains R).map (isoOfHomeo X.uliftFunctorObjHomeo.{u}).inv).f n
+          (uliftIntCastChainsHom.{u, u} R X n c)) := by
+  rw [← singularChains_map_f_uliftIntCastChainsHom, ← ModuleCat.comp_apply,
+    ← HomologicalComplex.comp_f, ← Functor.map_comp, ← ModuleCat.comp_apply,
+    ← HomologicalComplex.comp_f, ← Functor.map_comp]
+  refine congrArg (fun φ ↦ (((singularChains R).map φ).f n).hom _) ?_
+  ext x
+  exact uliftFunctorObjHomeo_symm_naturality_apply f x
+
+end SameUniverse
 
 end TopCat
 

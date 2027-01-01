@@ -211,14 +211,8 @@ theorem chainsToSimplicial_comp_simplicialChainsIso_hom_f_chainsLof_tmul {X : To
     ← singularToSimplicialIntChains_map, tmul_singularToSimplicialIntChains,
     simplicialChainsIso_hom_f, ← simplicialChainsXIso_hom, ← simplicialChainsXIso_inv,
     ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply,
-    ← TopCat.singularChains_map_f_uliftIntCastChainsHom, ← ModuleCat.comp_apply,
-    ← HomologicalComplex.comp_f, ← Functor.map_comp, TopCat.ofHom_hom]
-  -- The lift of the map of `g`, followed by the map back to `X`, is the map back to the cell
-  -- followed by the map of `g`. The two sides are glued by unification: the objects of the
-  -- first are written as `TopCat.of` of the underlying types, those of the second are not.
-  refine congrArg (fun φ ↦ r • (((singularChains R).map φ).f n).hom _) ?_
-  ext x
-  exact TopCat.uliftFunctorObjHomeo_symm_naturality_apply (TopCat.ofHom (τ.generatorMap g)) x
+    TopCat.singularChains_map_isoOfHomeo_inv_f_uliftIntCastChainsHom_map, Functor.map_comp,
+    HomologicalComplex.comp_f, ModuleCat.comp_apply]
 
 section Naturality
 

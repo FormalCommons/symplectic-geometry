@@ -705,17 +705,9 @@ theorem tmul_singularToSimplicialIntChains (R : Type u) [CommRing R] {n : ℕ}
     (fun s ↦ by
       simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, TensorProduct.mk_apply,
         DistribSMul.toAddMonoidHom_apply, tmul_singularToSimplicialIntChains_simplexChain]
-      rw [TopCat.uliftIntCastChainsHom_simplexChain, singularChains_map_f_simplexChain]
+      rw [TopCat.singularChains_map_isoOfHomeo_inv_f_uliftIntCastChainsHom_simplexChain]
       congr 1
-      rw [simplexChain_eq_smul, eq_comm, simplexChain_eq_smul, smul_smul]
-      -- The lifted simplex, followed by the map back to `K`, is `s`.
-      have hs : (TopCat.toSSet.map (TopCat.isoOfHomeo K.uliftFunctorObjHomeo.{u}).inv).app _
-          ((TopCat.toSSetUliftIso K).inv.app _ ((TopCat.toSSet.obj K).uliftFunctorObjEquiv _ s)) =
-          s := by
-        apply (K.toSSetObjEquiv _).injective
-        refine ContinuousMap.ext fun x ↦ ?_
-        simp
-      rw [hs, mul_comm])
+      rw [simplexChain_eq_smul, eq_comm, simplexChain_eq_smul, smul_smul, mul_comm])
   exact DFunLike.congr_fun h c
 
 variable (K) in
