@@ -94,6 +94,12 @@ a broken trajectory use.
   for an unbroken record, it lies on a trajectory from `x` to `y`.
 * `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq`: two records with the
   same point on a trajectory from `q₁` to `q₂` agree on the levels between `f q₂` and `f q₁`.
+* `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_mem_iff_mem_trajectoryRecords`,
+  `SymplecticGeometry.injOn_brokenTrajectoryLevelPoint_negGradientFlow`: on a level strictly
+  between `f y` and `f x`, the point of a broken trajectory lies in `W^u(x) ∩ W^s(y)` exactly when
+  it is unbroken, and it determines the unbroken trajectory. Tau Ceti's analogues for pairs of
+  points on two levels are the private `mem_morseTrajectoryPairs_iff` and `injOn_fst`
+  (`TauCeti/Geometry/Manifold/Morse/Boundary/SignedDifferential.lean`).
 * `SymplecticGeometry.continuousOn_brokenTrajectoryLevelPoint_negGradientFlow`: for isolated
   critical points, it is continuous in the broken trajectory and the level together.
 * `SymplecticGeometry.continuousOn_brokenTrajectoryLevelPoint_negGradientFlow_level`: on a fixed
@@ -261,6 +267,39 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_eq_of_eq {w' : c ⁻¹' Ioo (
     (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
     (Flow.mem_brokenTrajectorySpace.1 hw).2 (Flow.mem_brokenTrajectorySpace.1 hw').2 heq
     hm hb
+
+/-- **The unbroken trajectories are those whose point on a level lies on the level slice.** Let
+`w` be a point of the space of broken trajectories of the negative gradient flow from `x` to `y`,
+on levels `c` dense between `f y` and `f x`, and `a` a level strictly between `f y` and `f x`. The
+point of `w` on the level `a` lies in `W^u(x) ∩ W^s(y) ∩ f ⁻¹' {a}` exactly when `w` is the record
+of a trajectory from `x` to `y`. -/
+theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_iff_mem_trajectoryRecords {a : ℝ}
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y) (ha : a ∈ Ioo (f y) (f x)) :
+    (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a ∈
+        (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet y ∩
+          f ⁻¹' {a} ↔
+      w ∈ (negGradientFlow g hf).trajectoryRecords f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) := by
+  have h := Flow.brokenTrajectoryLevelPoint_mem_iff_mem_trajectoryRecords (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense)
+    (Flow.mem_brokenTrajectorySpace.1 hw).2 ha
+  exact ⟨fun hm ↦ h.1 hm.1, fun hm ↦
+    ⟨h.2 hm, apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw (Ioo_subset_Icc_self ha)⟩⟩
+
+/-- **An unbroken trajectory of the negative gradient flow is determined by its point on one
+level.** On the records of trajectories from `x` to `y`, on levels `c` dense between `f y` and
+`f x`, the point on a level `a` strictly between `f y` and `f x` is injective. -/
+theorem injOn_brokenTrajectoryLevelPoint_negGradientFlow {a : ℝ}
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (ha : a ∈ Ioo (f y) (f x)) :
+    InjOn (fun w ↦ (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a)
+      ((negGradientFlow g hf).trajectoryRecords f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c)) :=
+  Flow.injOn_brokenTrajectoryLevelPoint_trajectoryRecords (hf.continuous (n := 2))
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) ha
 
 /-- **The points on the levels of broken trajectories of the negative gradient flow depend
 continuously on the broken trajectory and the level together.** Let the critical points of `f` be

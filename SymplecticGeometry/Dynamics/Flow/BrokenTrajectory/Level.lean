@@ -134,6 +134,10 @@ In the namespace `Flow`:
 * `brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet_of_mem`: the points of a broken
   trajectory on the levels between `f q₂` and `f q₁` lie on a trajectory from `q₁` to `q₂` as soon
   as one of them does.
+* `brokenTrajectoryLevelPoint_mem_iff_mem_trajectoryRecords`,
+  `injOn_brokenTrajectoryLevelPoint_trajectoryRecords`: on a level strictly between `f r` and
+  `f p`, the point of a broken trajectory lies on a trajectory from `p` to `r` exactly when the
+  broken trajectory is unbroken, and it determines an unbroken trajectory.
 * `apply_notMem_Ioo_of_brokenTrajectoryLevelPoint_eq`,
   `brokenTrajectoryLevelPoint_mem_stableSet_of_eq`,
   `brokenTrajectoryLevelPoint_mem_unstableSet_of_eq`: a broken trajectory through a rest point
@@ -816,6 +820,57 @@ theorem brokenTrajectoryLevelPoint_eq_of_eq {w' : ι → M}
     ⟨hb.1, hb.2⟩
   rw [brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw hmove, heq,
     brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw' (heq ▸ hmove)]
+
+/-- **A broken trajectory whose point on a level lies on a trajectory between its ends is
+unbroken.** Let `w` record a broken trajectory from `p` to `r ≠ p`, on levels dense between `f r`
+and `f p`. If its point on some level lies in `W^u(p) ∩ W^s(r)`, then `w` is the record of the
+trajectory from `p` to `r` through that point. -/
+theorem mem_trajectoryRecords_of_brokenTrajectoryLevelPoint_mem
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    (hpr : p ≠ r)
+    (hm : φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet p ∩ φ.stableSet r) :
+    w ∈ φ.trajectoryRecords f p r c := by
+  have hmove := exists_apply_ne_of_mem_unstableSet_inter_stableSet_of_ne hm hpr
+  refine mem_trajectoryRecords.2
+    ⟨_, hm, fun i ↦ ⟨value_apply_eq_of_mem_brokenTrajectoryRecords hw i, ?_⟩⟩
+  obtain ⟨t, ht⟩ := hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hm
+    (level_mem_Ioo_of_mem_brokenTrajectoryRecords hf hstrict hw i)
+  refine ⟨t, ?_⟩
+  rw [← brokenTrajectoryLevelPoint_apply_level hf hstrict hdense hw i, ← ht,
+    brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw hmove]
+
+/-- **The unbroken records are those whose point on a level lies on a trajectory between the
+ends.** Let `w` record a broken trajectory from `p` to `r`, on levels dense between `f r` and
+`f p`, and let `a` be a level strictly between `f r` and `f p`. The point of `w` on the level `a`
+lies in `W^u(p) ∩ W^s(r)` exactly when `w` is the record of a trajectory from `p` to `r`. -/
+theorem brokenTrajectoryLevelPoint_mem_iff_mem_trajectoryRecords
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
+    (ha : a ∈ Ioo (f r) (f p)) :
+    φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet p ∩ φ.stableSet r ↔
+      w ∈ φ.trajectoryRecords f p r c :=
+  ⟨mem_trajectoryRecords_of_brokenTrajectoryLevelPoint_mem hf hstrict hdense hw
+      (ne_of_apply_ne f (ha.1.trans ha.2).ne'),
+    fun h ↦ brokenTrajectoryLevelPoint_mem_of_mem_trajectoryRecords hf hstrict hdense h ha⟩
+
+/-- **An unbroken record is determined by its point on one level.** On the records of
+trajectories from `p` to `r`, on levels dense between `f r` and `f p`, the point on a level `a`
+strictly between `f r` and `f p` is injective. -/
+theorem injOn_brokenTrajectoryLevelPoint_trajectoryRecords
+    (hdense : Ioo (f r) (f p) ⊆ closure (range c)) (ha : a ∈ Ioo (f r) (f p)) :
+    InjOn (fun w ↦ φ.brokenTrajectoryLevelPoint f p r c w a) (φ.trajectoryRecords f p r c) := by
+  have hpr : p ≠ r := ne_of_apply_ne f (ha.1.trans ha.2).ne'
+  have hsub : ∀ {w}, w ∈ φ.trajectoryRecords f p r c → w ∈ φ.brokenTrajectoryRecords f p r c :=
+    fun {w} hw ↦ by
+      obtain ⟨y, hy, -⟩ := mem_trajectoryRecords.1 hw
+      exact trajectoryRecords_subset_brokenTrajectoryRecords (fixed_of_mem_unstableSet hy.1)
+        (fixed_of_mem_stableSet hy.2) hpr c hw
+  intro w hw w' hw' heq
+  funext i
+  rw [← brokenTrajectoryLevelPoint_apply_level hf hstrict hdense (hsub hw) i,
+    ← brokenTrajectoryLevelPoint_apply_level hf hstrict hdense (hsub hw') i]
+  exact brokenTrajectoryLevelPoint_eq_of_eq hf hstrict hdense (hsub hw) (hsub hw') heq
+    (brokenTrajectoryLevelPoint_mem_of_mem_trajectoryRecords hf hstrict hdense hw ha)
+    (level_mem_Ioo_of_mem_brokenTrajectoryRecords hf hstrict (hsub hw) i)
 
 end LevelPoint
 
