@@ -642,6 +642,17 @@ theorem quasiIso_partialVirtualSliceComplexHom_app [T2Space X]
     (hfK := 𝒜.quasiIso_singularChainComplexMap_ofSubsetMap_deformationSlice
       ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) hIJ hJB K.unop)
 
+/-- The map induced in cohomological degree `i` by `partialVirtualSliceComplexHom` is an
+isomorphism of K-presheaves on a Hausdorff `X`, when the orders of the isotropy groups `Γ_α` are
+units of `k`: each of its components is, by `quasiIso_partialVirtualSliceComplexHom_app`. -/
+theorem isIso_whiskerRight_partialVirtualSliceComplexHom_homologyFunctor [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (i : ℤ) :
+    IsIso (Functor.whiskerRight (𝒜.partialVirtualSliceComplexHom k hIJ hJB)
+      (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) i)) :=
+  (NatTrans.isIso_whiskerRight_homologyFunctor_iff _ i).2 fun K ↦
+    have := 𝒜.quasiIso_partialVirtualSliceComplexHom_app k hΓ hIJ hJB K; inferInstance
+
 
 /-! ### The boundary slice complex and the absolute partial slice complex -/
 

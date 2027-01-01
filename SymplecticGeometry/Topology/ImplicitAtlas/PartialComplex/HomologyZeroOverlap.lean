@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceHomologyOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceHomologyZero
-import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
 # `H⁰` of the partial complex over `V_I ∩ V_J`
@@ -61,32 +60,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k]
 
 variable {I J B : Finset A}
-
-/-- For `I ⊆ B` and a natural number `a = d + dim E_I`, the dimension `regLocusDim B` is
-`d + dim E_B`: the latter is at least `a`, hence not negative. -/
-theorem natCast_regLocusDim_of_subset {a : ℕ} (hIB : I ⊆ B)
-    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) :
-    (𝒜.regLocusDim B : ℤ) = d + Module.finrank ℝ ((α : B) → E α) := by
-  rw [regLocusDim_def, ← Module.natCast_finrank_pi_finset (R := ℝ)]
-  refine Int.toNat_of_nonneg ?_
-  have h : (Module.finrank ℝ ((α : I) → E α) : ℤ) ≤ Module.finrank ℝ ((α : B) → E α) := by
-    rw [Module.natCast_finrank_pi_finset, Module.natCast_finrank_pi_finset]
-    exact Finset.sum_le_sum_of_subset_of_nonneg hIB fun _ _ _ ↦ Int.natCast_nonneg _
-  omega
-
-/-- The map induced in cohomological degree `i` by `partialVirtualSliceComplexHom` is an
-isomorphism of K-presheaves on a Hausdorff `X`, when the orders of the isotropy groups `Γ_α` are
-units of `k`: each of its components is, by `quasiIso_partialVirtualSliceComplexHom_app`. -/
-theorem isIso_whiskerRight_partialVirtualSliceComplexHom_homologyFunctor [T2Space X]
-    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (hIJ : I ⊆ J) (hJB : J ⊆ B) (i : ℤ) :
-    IsIso (Functor.whiskerRight (𝒜.partialVirtualSliceComplexHom k hIJ hJB)
-      (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) i)) := by
-  have (K : (Compacts (TopCat.of X))ᵒᵖ) :
-      IsIso ((Functor.whiskerRight (𝒜.partialVirtualSliceComplexHom k hIJ hJB)
-        (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) i)).app K) := by
-    have := 𝒜.quasiIso_partialVirtualSliceComplexHom_app k hΓ hIJ hJB K
-    exact inferInstanceAs (IsIso (HomologicalComplex.homologyMap _ i))
-  exact NatIso.isIso_of_isIso_app _
 
 /-- **`H⁰` of the partial complex over `V_I ∩ V_J` as the relative virtual orientation sheaf.**
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a Hausdorff space `X`,
