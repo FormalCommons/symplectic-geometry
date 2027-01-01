@@ -709,7 +709,8 @@ variable (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)) {f : A' ↪ A} {f₂
   (h₅ : ⋃ I : Finset A', (ℬ.relabel f₂ h₂).footprint (I.map i') = univ)
 
 /-- The isomorphism of isotropy groups at `α` of the isomorphism induced by `Φ` along a square
-`i'.trans f₂ = f.trans i` is that of `Φ` at `f α`, up to the casts along the square. -/
+`i'.trans f₂ = f.trans i` sends each `x` to an element `≍` to its image under that of `Φ` at
+`f α`. -/
 theorem Iso.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq (α : A') (x : Γ (f α)) :
     ((Φ.relabel f h₃).trans (τ.relabelRelabelCongrIso hi h₄ h₂ h₅ hsq.symm)).toIso.groupEquiv α
       x ≍ Φ.toIso.groupEquiv (f α) x := by
@@ -720,7 +721,8 @@ theorem Iso.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq (α : A') (x : �
   exact mulEquiv_cast_heq _ _
 
 /-- The isomorphism of obstruction spaces at `α` of the isomorphism induced by `Φ` along a
-square `i'.trans f₂ = f.trans i` is that of `Φ` at `f α`, up to the casts along the square. -/
+square `i'.trans f₂ = f.trans i` sends each `x` to an element `≍` to its image under that of
+`Φ` at `f α`. -/
 theorem Iso.relabel_trans_relabelRelabelCongrIso_obstructionEquiv_heq (α : A') (x : E (f α)) :
     ((Φ.relabel f h₃).trans (τ.relabelRelabelCongrIso hi h₄ h₂ h₅ hsq.symm)).toIso.obstructionEquiv
       α x ≍ Φ.toIso.obstructionEquiv (f α) x := by
@@ -733,7 +735,8 @@ theorem Iso.relabel_trans_relabelRelabelCongrIso_obstructionEquiv_heq (α : A') 
   exact linearEquiv_cast_symm_heq _ _
 
 /-- The homeomorphism of thickenings at `J` of the isomorphism induced by `Φ` along a square
-`i'.trans f₂ = f.trans i` is that of `Φ` at `J.map f`, up to the casts along the square. -/
+`i'.trans f₂ = f.trans i` sends each `x` to a point `≍` to its image under that of `Φ` at
+`J.map f`. -/
 theorem Iso.relabel_trans_relabelRelabelCongrIso_thickeningHomeomorph_heq (J : Finset A')
     (x : T (J.map f)) :
     ((Φ.relabel f h₃).trans
