@@ -57,7 +57,10 @@ its two vertical maps are monomorphisms in the relevant degrees
 (`CochainComplex.mappingCone.mono_map_f`), as Tau Ceti's `CochainComplex.mappingCone.isIso_map_f`
 says for isomorphisms. It is additive in the square (`CochainComplex.mappingCone.map_add`), which
 completes Tau Ceti's `CochainComplex.mappingCone.map_sub` and `map_zsmul`; its proof is that of
-`map_sub`.
+`map_sub`. Two composites of maps of mapping cones along commutative squares agree when the
+composites of their vertical maps do (`CochainComplex.mappingCone.map_comp_map`), which
+generalizes Tau Ceti's `CochainComplex.mappingCone.map_comp_map_id_id`; its proof is that of
+`map_comp_map_id_id`.
 
 The file also makes Tau Ceti's mapping cone functor `CategoryTheory.NatTrans.mappingConeFunctor τ`
 of a natural transformation `τ : F ⟶ G`, with values in cochain complexes, functorial in
@@ -285,6 +288,27 @@ protected lemma map_add (a' : K₁ ⟶ K₂) (b' : L₁ ⟶ L₂) (comm' : φ₁
   apply ext_from φ₁ (n + 1) n rfl <;> simp [Preadditive.comp_add]
 
 end Additive
+
+section Comp
+
+variable {K₁ L₁ K₂ L₂ K₁' L₁' K₂' L₂' : CochainComplex C ℤ} {φ₁ : K₁ ⟶ L₁} {φ₂ : K₂ ⟶ L₂}
+  {ψ₁ : K₁' ⟶ L₁'} {ψ₂ : K₂' ⟶ L₂'}
+
+/-- Given commutative squares from `φ₁` to `φ₂`, from `φ₂` to `ψ₂`, from `φ₁` to `ψ₁` and from
+`ψ₁` to `ψ₂`, whose two composites from `φ₁` to `ψ₂` have equal vertical maps, the two
+composites of the induced maps of mapping cones are equal. Tau Ceti's
+`CochainComplex.mappingCone.map_comp_map_id_id` is the case where the squares from `φ₁` to `ψ₁`
+and from `φ₂` to `ψ₂` have identities as vertical maps. -/
+@[reassoc]
+lemma map_comp_map {a : K₁ ⟶ K₂} {b : L₁ ⟶ L₂} (comm : φ₁ ≫ b = a ≫ φ₂) {e₂ : K₂ ⟶ K₂'}
+    {f₂ : L₂ ⟶ L₂'} (comm₂ : φ₂ ≫ f₂ = e₂ ≫ ψ₂) {e₁ : K₁ ⟶ K₁'} {f₁ : L₁ ⟶ L₁'}
+    (comm₁ : φ₁ ≫ f₁ = e₁ ≫ ψ₁) {a' : K₁' ⟶ K₂'} {b' : L₁' ⟶ L₂'} (comm' : ψ₁ ≫ b' = a' ≫ ψ₂)
+    (ha : a ≫ e₂ = e₁ ≫ a') (hb : b ≫ f₂ = f₁ ≫ b') :
+    map φ₁ φ₂ a b comm ≫ map φ₂ ψ₂ e₂ f₂ comm₂ = map φ₁ ψ₁ e₁ f₁ comm₁ ≫ map ψ₁ ψ₂ a' b' comm' := by
+  rw [← map_comp, ← map_comp]
+  congr 1
+
+end Comp
 
 section Triangle
 
