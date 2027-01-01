@@ -13,7 +13,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPa
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Transport
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.RestrictPushforward
-public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.TransportShrinking
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Transport
 public import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
