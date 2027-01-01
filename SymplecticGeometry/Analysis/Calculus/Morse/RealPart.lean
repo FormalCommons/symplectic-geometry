@@ -55,9 +55,9 @@ theorem ContDiffAt.isNondegenerateCriticalPoint_re_iff [FiniteDimensional ℂ E]
   have hR : ContDiffAt ℝ 2 (fun z ↦ (g z).re) x :=
     Complex.reCLM.contDiff.contDiffAt.comp x (hg.restrict_scalars ℝ)
   have hd1 : fderiv ℝ (fun z ↦ (g z).re) x = 0 := by
-    rw [(Complex.reCLM.hasFDerivAt.comp x
-      ((hg.differentiableAt two_ne_zero).hasFDerivAt.restrictScalars ℝ)).fderiv, hcrit]
-    simp
+    have h := (Complex.reCLM.hasFDerivAt.comp x
+      ((hg.differentiableAt two_ne_zero).hasFDerivAt.restrictScalars ℝ)).fderiv
+    simpa [Function.comp_def, hcrit] using h
   have hd2 : fderiv ℝ (fderiv ℝ fun z ↦ (g z).re) x =
       (Φ : (E →L[ℂ] ℂ) →L[ℝ] E →L[ℝ] ℝ).comp ((fderiv ℂ (fderiv ℂ g) x).restrictScalars ℝ) := by
     ext v w
