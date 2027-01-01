@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 import all SymplecticGeometry.Topology.ImplicitAtlas.Basic
 import all SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
@@ -47,6 +48,8 @@ isomorphisms of condition 3.
   of full dimension is that of `σ`; the other, `b.baseChangeIsoSelf k`, depends only on `b`.
 * `Orientation.normalIso_transport_eq_iff`: so `normalIso I t` of the transported data is the
   model isomorphism given by a generator `b` of the line exactly when that of `o` is.
+* `Orientation.isModelAt_transport_iff`: hence the transported data satisfy the model condition
+  `Orientation.IsModelAt` at a stratum of full dimension exactly when `o` does.
 
 ## Implementation notes
 
@@ -158,6 +161,14 @@ theorem normalIso_transport_eq_iff {t : S} (hdim : dim t = d) (b : Module.Basis 
   -- is taken, the restriction of the orientation sheaf of the regular locus of the transport,
   -- which is that of `𝒜` only by definition; no rewrite reaches that implicit argument.
   Iff.rfl
+
+/-- The transported data satisfy the model condition `IsModelAt` at a stratum `t` of full
+dimension if and only if `o` does. -/
+@[simp]
+theorem isModelAt_transport_iff {t : S} (hdim : dim t = d) :
+    (o.transport e hbd).IsModelAt hdim ↔ o.IsModelAt hdim := by
+  rw [isModelAt_iff, isModelAt_iff]
+  exact exists_congr fun b => forall_congr' fun I => o.normalIso_transport_eq_iff e hbd hdim b I
 
 end Orientation
 
