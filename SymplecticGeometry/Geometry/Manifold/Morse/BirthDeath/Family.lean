@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Morse.Cerf.Generic
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.OfCubic
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 
 /-!
 # Generalized Morse perturbations of a family with Morse ends
@@ -33,7 +32,10 @@ near `(-∞, ε / 2] ∪ [1 - ε / 2, ∞)` and whose slice `G t` is a generaliz
 The statement is Tau Ceti's Cerf perturbation
 `ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_sub_mul`
 (`TauCeti.Geometry.Manifold.Morse.Cerf.Generic`), applied with a smooth cutoff `χ` equal to `0`
-for `t ≤ 3ε/4` and for `t ≥ 1 - 3ε/4`, and to `1` on `[ε, 1 - ε]`. At the points of `K` where `χ`
+for `t ≤ 3ε/4` and for `t ≥ 1 - 3ε/4`, and to `1` on `[ε, 1 - ε]`. The construction of this
+cutoff, and the way it is fed to the perturbation, follow Tau Ceti's proof of
+`ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_eq_of_notMem_Ioo`
+(`TauCeti.Geometry.Manifold.Morse.Cerf.Generic`). At the points of `K` where `χ`
 is not locally `1`, the slices are Morse near `K_t`, which gives Tau Ceti's hypothesis by
 `TauCeti.hasManifoldBirthDeathCriticalPointsOn_of_isManifoldNondegenerateCriticalPoint`. Every
 critical point of a slice `G t` in `K_t` is then nondegenerate or a birth–death point
@@ -41,8 +43,8 @@ critical point of a slice `G t` in `K_t` is then nondegenerate or a birth–deat
 birth–death point is the centre of a birth–death chart
 (`SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`). These are moved
 to an open subset `V ⊆ K_t` along the inclusion, a local diffeomorphism
-(`TauCeti.isLocalDiffeomorph_subtype_val`), as in
-`SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph`.
+(`TauCeti.isLocalDiffeomorph_subtype_val`), by
+`SymplecticGeometry.isGeneralizedMorse_comp_of_isLocalDiffeomorph`.
 
 The conclusion holds on the open subsets of `K_t`, that is, on its interior: Tau Ceti's theorem
 controls the degeneracies of `G` only at the points of `K`.
@@ -113,24 +115,18 @@ theorem exists_isGeneralizedMorse_family (F : C^∞⟮𝓘(ℝ).prod 𝓘(ℝ, E
       (isOpen_Iio.union isOpen_Ioi).mem_nhdsSet.2 ?_, fun t ht ↦ (hχ₀ t).1 ?_⟩
     · exact union_subset_union (Iic_subset_Iio.2 (by linarith))
         (Ici_subset_Ioi.2 (by linarith))
-    · exact ht.imp le_of_lt le_of_lt
-  -- The slice `G t` on `V`, through the inclusion `ι : V → M`.
-  have hι : IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (Subtype.val : V → M) :=
-    isLocalDiffeomorph_subtype_val
+    · exact union_subset_union Iio_subset_Iic_self Ioi_subset_Ici_self ht
+  -- The slice `G t` on `V` is its composite with the inclusion `V → M`.
   have hGt : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ fun x ↦ G (t, x) :=
     G.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)
-  refine isGeneralizedMorse_iff.2 ⟨hGt.comp hι.contMDiff, fun y hy ↦ ?_⟩
-  -- Read the slice on `V` as a composite with the inclusion, to move critical points along it.
-  change y ∈ criticalPoints 𝓘(ℝ, E) ((fun x ↦ G (t, x)) ∘ Subtype.val) at hy
-  rw [(hι y).mem_criticalPoints_comp_iff (by simp)] at hy
+  refine isGeneralizedMorse_comp_of_isLocalDiffeomorph hGt isLocalDiffeomorph_subtype_val
+    fun y hy ↦ ?_
   rcases hGK.isManifoldNondegenerateCriticalPoint_or
       (fun z _ ↦ (G.contMDiff.of_le (by norm_cast)).contMDiffAt)
       (z := (t, y.val)) (hVK y.property) hy with hnd | ⟨hbd, -⟩
-  · exact .inl (((hι y).isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hnd)
-  · obtain ⟨φ⟩ : Nonempty (BirthDeathChart E (fun x ↦ G (t, x)) (Subtype.val y)) :=
-      nonempty_birthDeathChart_of_isManifoldBirthDeathPoint
-        (Eventually.of_forall fun x ↦ hGt.contMDiffAt) hbd
-    exact .inr ⟨φ.pullback (E' := E) (hι y) ((hι y).mfderivToContinuousLinearEquiv (by simp))⟩
+  · exact .inl hnd
+  · exact .inr (nonempty_birthDeathChart_of_isManifoldBirthDeathPoint
+      (Eventually.of_forall fun x ↦ hGt.contMDiffAt) hbd)
 
 end SymplecticGeometry
 
