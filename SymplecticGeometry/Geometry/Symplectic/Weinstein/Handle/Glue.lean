@@ -79,8 +79,7 @@ the point `ι₀ (√(c / a) • u)` of the attaching sphere of the handle.
 
 For `N = ∂W`, the boundary of a Weinstein domain with its contact form `fillingContactForm`, this
 identifies a neighbourhood of a horizontal sphere in `∂W` with a neighbourhood of the attaching
-sphere in the lower level of the handle, the first step of Weinstein's handle attachment
-[Weinstein1991], as in [GirouxPardon2017], §6. -/
+sphere in the lower level of the handle: the first step of gluing the handle to `W`. -/
 theorem exists_diffeomorph_opens_mpullback_eq_modelHandle {α : SmoothForm (𝓡 n) N ℝ 1}
     (hα : α.IsContactForm) {Λ : sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → N}
     (hΛ : Manifold.IsSmoothEmbedding (𝓡 k) (𝓡 n) ∞ Λ)
