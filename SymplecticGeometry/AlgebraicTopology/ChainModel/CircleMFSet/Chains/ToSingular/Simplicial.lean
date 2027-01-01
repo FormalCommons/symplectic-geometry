@@ -177,7 +177,7 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
       (((singularChains R).map (TopCat.ofHom (MFSet.simplicialGenerator σ).val)).f n).hom
         (simplexFundamentalChain τ hτ R F (n := n)
           (((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
-            continuous_snd).comp (MFSet.simplicialGenerator σ).val)) := by
+            MulActionHom.continuous_snd).comp (MFSet.simplicialGenerator σ).val)) := by
   -- The generator `g` whose orbit map is `σ`.
   obtain ⟨g, hg⟩ := (bijective_pushforward_simplicialOrbitFamilyHom
     Y.hasPrincipalOrbitBundle X n).2 (MFSet.simplicialGenerator σ)
@@ -301,7 +301,8 @@ theorem simplicialChainsIso_inv_comp_chainsPushforward_comp_chainsToSingular
         chainsToSingular τ hτ X R =
       MFSet.simplexFamilyChainMap (simplexFundamentalChain τ hτ R F)
         (Z := TopCat.of (orbitRel.Quotient Circle (X × Y.space)))
-        ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap continuous_snd)
+        ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
+          MulActionHom.continuous_snd)
         (singularChains_d_simplexFundamentalChain τ hτ R F) := by
   refine HomologicalComplex.hom_ext _ _ fun n =>
     ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
@@ -339,7 +340,8 @@ theorem chainsPushforwardChainsToSingularHomotopy_hom
     (chainsPushforwardChainsToSingularHomotopy τ hτ R F hF).hom i j =
       (MFSet.simplexFamilyHomotopy (simplexFundamentalChain τ hτ R F)
         (Z := TopCat.of (orbitRel.Quotient Circle (X × Y.space)))
-        ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap continuous_snd)
+        ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
+          MulActionHom.continuous_snd)
         (singularChains_d_simplexFundamentalChain τ hτ R F)
         (simplexFundamentalChain_zero τ hτ R F)).hom i j := by
   simp only [chainsPushforwardChainsToSingularHomotopy, Homotopy.trans_hom,

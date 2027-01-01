@@ -299,7 +299,7 @@ theorem tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere {i : Fin (B.k + 1)
     refine h.tendsto_comp_u_sourcePoint_inr_root_center_add_smul hQ hwQ ha₀ (fun a ha ↦ ?_)
       x.property hw hw'
     obtain ⟨l, hl, hd⟩ := hzQ a ha
-    simpa only [hl, hn, Option.elim_none, id_eq] using hd
+    simpa only [hl, SmoothTwoForm.BubbleTreeLevels.sourceCoord_inr_root, id_eq] using hd
   · -- The neck above a level with a parent `c₀`: the points other than the centre are the
     -- readings of the `Y l` at `c₀`, which the rescaling of `c₀` sends back to the `Y l`.
     refine h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ (fun a ha ↦ ?_)
@@ -308,7 +308,7 @@ theorem tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere {i : Fin (B.k + 1)
     have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
       (h.T i z).eventually_ε_mul_ε'_ne_zero ((h.T i z).eventually_ε_ne_zero_of_isConvergentRoot c₀)
     refine hd.congr' (hε.mono fun ν hν ↦ ?_)
-    simp only [hl, hn, Option.elim_some, id_eq,
+    simp only [hl, (h.T i z).sourceCoord_inr_of_parent_eq_some hn, id_eq,
       SmoothTwoForm.BubbleTreeLevels.levelRescale_levelCoord _ hν]
 
 /-- **The maps at moving points of a ghost level from a neck converge to its sphere, in `M`.** In

@@ -324,8 +324,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 adapted pseudo-gradient of the Morse function `f` for the metric `g`, with any proof `hX`, and
 `𝔬` is orientation data for it, then at each critical point `p` and each point `z` of the
 unstable set of `p`, the orientation `SymplecticGeometry.unstableSetOrientation` of the unstable
-manifold, for the orientation of `unstableTangent g hf p` that
-`SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation p`, is the image of
+manifold, for the orientation `𝔬.unstableTangentOrientation g hf hfM p` of
+`unstableTangent g hf p`, which `SymplecticGeometry.unstableTangentChartEquiv` matches with
+`𝔬.orientation p`, is the image of
 `𝔬.orientation p` under the unstable frame `hX.unstableFrame (𝔬.chart p) z`. -/
 theorem unstableSetOrientation_eq_map_unstableSetFrameEquiv
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hfM : IsMorse 𝓘(ℝ, E) f) :
@@ -335,13 +336,11 @@ theorem unstableSetOrientation_eq_map_unstableSetFrameEquiv
       {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p),
       unstableSetOrientation g hf
           (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-            (𝔬.chart p)).symm (𝔬.orientation p))
-          hz =
+          (𝔬.unstableTangentOrientation g hf hfM p) hz =
         Orientation.map _ (unstableSetFrameEquiv g hf (hX.flow_eq_negGradientFlow hf) hfM
           (𝔬.coord_mfderiv_chart p) hz) (𝔬.orientation p) := by
   intro hX 𝔬 p z hz
+  rw [MorseOrientation.unstableTangentOrientation_def]
   exact SymplecticGeometry.unstableSetOrientation_eq_map_unstableSetFrameEquiv g hf
     (hX.flow_eq_negGradientFlow hf) hfM (𝔬.coord_mfderiv_chart p) _ (𝔬.orientation p) hz
 
@@ -360,9 +359,9 @@ metric `g` is Euclidean in a Morse chart at each critical point of the smooth Mo
 then `-∇f` is an adapted pseudo-gradient (`TauCeti.isAdaptedPseudoGradient_neg_mgradient`), and
 for orientation data `𝔬` of it, at each critical point `p` and each point `z` of the unstable set
 of `p`, the orientation `SymplecticGeometry.unstableSetOrientation` of the unstable manifold, for
-the orientation of `unstableTangent g hf₂ p` that `SymplecticGeometry.unstableTangentChartEquiv`
-matches with `𝔬.orientation p`, is the image of `𝔬.orientation p` under the unstable frame in
-the Morse chart `𝔬.chart p`. -/
+the orientation `𝔬.unstableTangentOrientation g hf₂ hfM p` of `unstableTangent g hf₂ p`, which
+`SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation p`, is the image of
+`𝔬.orientation p` under the unstable frame in the Morse chart `𝔬.chart p`. -/
 theorem unstableSetOrientation_eq_map_unstableSetFrameEquiv_of_isEuclidean
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) (hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hfM : IsMorse 𝓘(ℝ, E) f)
@@ -373,10 +372,7 @@ theorem unstableSetOrientation_eq_map_unstableSetFrameEquiv_of_isEuclidean
       {z : M} (hz : z ∈ (negGradientFlow g hf₂).unstableSet p),
       unstableSetOrientation g hf₂
           (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf₂
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-            (𝔬.chart p)).symm
-            (𝔬.orientation p)) hz =
+          (𝔬.unstableTangentOrientation g hf₂ hfM p) hz =
         Orientation.map _ (unstableSetFrameEquiv g hf₂
           ((isAdaptedPseudoGradient_neg_mgradient hf hφ).flow_eq_negGradientFlow hf₂) hfM
           (𝔬.coord_mfderiv_chart p) hz) (𝔬.orientation p) :=

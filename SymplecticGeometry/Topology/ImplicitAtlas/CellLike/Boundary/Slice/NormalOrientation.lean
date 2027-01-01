@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphInterior
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorLocalHomeomorph
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # The slice comparisons of the closed strata of the boundary stratification and of `σ`
@@ -30,18 +29,16 @@ of `𝒜'` and `𝒜`.
   inverse images around the squares `ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph` and
   `ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph`. There is no sign.
 
-It is the case `f = φ_J`, `f' = φ_I` of
-`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_comm_of_homeomorph`
-(`OrientationSheaf/Slice/InteriorLocalHomeomorph.lean`), whose hypotheses on the transports are
-`pullback_map_orientationSheafPullbackIsoOfHomeomorph_hom_comp_pullbackIsoOfIsLocalHomeomorph`
-(`OrientationSheaf/HomeomorphInterior.lean`). That lemma allows the slice `D'` and the normal
-coordinate of `σ'` to equal `φ_J⁻¹(D)` (`boundaryRegStratumIic_preimage_regLocusSlice`) and
-`ν ∘ φ_J` (`kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp`) only up to equality, and the
-orientation sheaves to be read through `TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`.
-The proof follows that of `sliceNormalOrientationIso_regStratumIicOrientationIso`
-(`CellLike/SliceTopStratum.lean`), which applies
-`IsNormalCoordinate.sliceOrientationSheafIso_comm_of_isLocalHomeomorph` to the inclusions of
-closed strata of full dimension.
+It is the case `σ' = σ.boundaryStratification`, `I' = I`, `J' = J`, with `M` the identity of
+`E_(J ∖ I)`, of `pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph`
+(`CellLike/SliceOrientation/Basic.lean`): the normal coordinates correspond by
+`kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp`, and the footprint maps by
+`ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph`. The precomposition
+with the identity twist drops out, as in
+`pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq`, and the rest is a
+rearrangement: the two lemmas read the pullback along `φ` through `TopCat.isoOfHomeo` and
+`TopCat.ofHom`, and identify the iterated inverse images around the two squares in opposite
+directions (`TopCat.Sheaf.pullbackCompIsoOfComm_symm_hom_app`).
 
 ## References
 
@@ -119,31 +116,32 @@ theorem regStratumSliceNormalOrientationIso_boundaryStratification :
           (σ.isManifoldBoundaryPair_regStratumIic I s)
           (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl
           (σ.boundaryRegStratumIicHomeomorph I s)).hom := by
-  have hY := σ.isManifoldBoundaryPair_regStratumIic
-  have hY' := σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic
-  have hfp := σ.regLocusSliceFootprint_mem_regStratumIic_iff h (s : S)
-  have hfp' := σ.boundaryStratification.regLocusSliceFootprint_mem_regStratumIic_iff h s
-  let := (hY J s).chartedSpace
-  let := (hY I s).chartedSpace
-  let := (hY' J s).chartedSpace
-  let := (hY' I s).chartedSpace
-  rw [regStratumSliceNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_hom]
-  exact IsNormalCoordinate.sliceOrientationSheafIso_comm_of_homeomorph k rfl rfl
-    (σ.boundaryRegStratumIicHomeomorph J s) (σ.boundaryRegStratumIicHomeomorph I s) _
-    (isoOfHomeo_hom _) _ (isoOfHomeo_hom _) _ ((hY J s).orientationSheaf_def k) _
-    ((hY' J s).orientationSheaf_def k) _ ((hY I s).orientationSheaf_def k) _
-    ((hY' I s).orientationSheaf_def k) _ _ inferInstance inferInstance
-    (pullback_map_orientationSheafPullbackIsoOfHomeomorph_hom_comp_pullbackIsoOfIsLocalHomeomorph
-      k (hY J s) (hY' J s) _)
-    (pullback_map_orientationSheafPullbackIsoOfHomeomorph_hom_comp_pullbackIsoOfIsLocalHomeomorph
-      k (hY I s) (hY' I s) _)
-    (σ.isNormalCoordinate_regStratumSlice h s)
-    (σ.kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp s)
-    (σ.boundaryRegStratumIic_preimage_regLocusSlice h s)
-    (σ.boundaryStratification.isNormalCoordinate_regStratumSlice h s)
-    _ (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h hfp) _
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceInterFootprint h
-      hfp') _ _ _
+  have key := σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph k
+    σ.boundaryStratification h s h s rfl rfl (σ.boundaryRegStratumIicHomeomorph J s)
+    (σ.boundaryRegStratumSliceHomeomorph h s) (σ.boundaryRegStratumIicHomeomorph I s)
+    (σ.coe_boundaryRegStratumSliceHomeomorph_apply h s) (LinearEquiv.refl ℝ _)
+    (fun y ↦ congrFun (σ.kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp s) y)
+    (fun x ↦ (ConcreteCategory.congr_hom
+      (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s) x).symm)
+  -- the twist by the identity of the normal factor is the identity
+  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
+    LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
+    NatTrans.id_app, Category.id_comp] at key
+  -- write the pullback along `φ` with `TopCat.ofHom`, as `key` does; the proofs of the two
+  -- squares mention `φ`, so they are reverted for the rewrite
+  generalize σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s = w₁
+  generalize σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s = w₂
+  revert w₁ w₂
+  rw [isoOfHomeo_hom (X := of _) (Y := of _) (σ.boundaryRegStratumSliceHomeomorph h s)]
+  intro w₁ w₂
+  -- the square of the footprint maps read the other way, then `key`
+  rw [← Sheaf.pullbackCompIsoOfComm_symm_hom_app, key, Iso.inv_hom_id_app_assoc,
+    ← Functor.map_comp_assoc]
+  congr 2
+  -- inside the twist, the identifications around the first square cancel
+  simp only [Sheaf.pullbackCompIsoOfComm_hom_app, Category.assoc]
+  rw [reassoc_of% Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq _ _ w₁ rfl,
+    Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app_assoc]
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
