@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.PointChains
 

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Model
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Model
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
 
 /-!
@@ -18,7 +18,7 @@ $\mathrm{cell}(i) \times S^1$ to $X \times F = E(X)$, $K_\sigma$ for the model m
 `SymplecticGeometry.CircleMFSet.lineBundleModelMap P e σ` from $\mathrm{cell}(i) \times \mathbb C$
 to the Borel line bundle, and $k_\sigma$ for the map
 `(SymplecticGeometry.CircleMFSet.pairSectionBorelFamilyHom P e).app i σ` from $\mathrm{cell}(i)$
-to $B(X)$ (all in `CircleMFSet/Chains/ToCircleChainsCarrier/Model.lean`).
+to $B(X)$ (all in `CircleMFSet/Chains/ToCircleChains/Carrier/Model.lean`).
 
 The spaces $\mathrm{cell}(i) \times S^1$, $\mathrm{cell}(i) \times \mathbb C$ and
 $\mathrm{cell}(i)$ are read as pairs with empty subspace, so that $K_\sigma$, $k_\sigma$, the
