@@ -150,7 +150,8 @@ theorem d_simplexFillingChain_zero (f : C(PLCell.simplex.{u} 0, B)) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 0))).d 2 1
         (simplexFillingChain P f) = P f :=
   ((simplexOverModelPresentation R B).d_nullHomotopyGen_zero (fillingNatTrans P)
-    (isAcyclicOnMulti_simplexOverModelPresentation R B) (d_fillingNatTrans_app_gen_zero P) f).trans
+    (isAcyclicOnMulti_simplexOverModelPresentation R B).exists_d_eq_of_d_eq_zero
+    (d_fillingNatTrans_app_gen_zero P) f).trans
     (fillingNatTrans_app_gen P 0 f)
 
 include hP in
@@ -165,7 +166,8 @@ theorem d_simplexFillingChain_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), 
         ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 2)
           (simplexFillingChain P (f.comp (PLCell.simplexFacetIncl i))) := by
   have h := (simplexOverModelPresentation R B).d_nullHomotopyGen_succ_add (fillingNatTrans P)
-    (isAcyclicOnMulti_simplexOverModelPresentation R B) (d_fillingNatTrans_app_gen_zero P)
+    (isAcyclicOnMulti_simplexOverModelPresentation R B).exists_d_eq_of_d_eq_zero
+    (d_fillingNatTrans_app_gen_zero P)
     (d_fillingNatTrans_app_gen_succ P hP) n f
   rw [fillingNatTrans_app_gen, fillingModelChain, simplexOverModelPresentation_extend_d_gen] at h
   exact eq_sub_of_add_eq h
