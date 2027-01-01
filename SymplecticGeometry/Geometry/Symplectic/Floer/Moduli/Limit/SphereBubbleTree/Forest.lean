@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.AllChildren
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ConstRescaledLevels
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Order.Monotone.Extraction
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.SimplexPoint
@@ -131,6 +132,10 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 * `Trajectory.isConstRescaledLevelsWithPoints_reindex_sumElim_isMergedTreePoint`: the same for one
   choice of witnesses that also records the points of its trees
   (`BubbleLevelTree.IsConstRescaledLevelsWithPoints`).
+* `Trajectory.isConstRescaledLevelsAcrossWithPoints_reindex_sumElim_isMergedTreePoint`: the same
+  for one choice of witnesses that does both
+  (`BubbleLevelTree.IsConstRescaledLevelsAcrossWithPoints`); the two forms above are derived
+  from it.
 * `Trajectory.IsOutsideChildBubbles.comp`: the relation `Trajectory.IsOutsideChildBubbles` is
   kept along a subsequence; in the form of the hypothesis on the points of the lemmas above,
   `sumElim_isOutsideChildBubbles_comp` and, with the merged-tree sources kept,
@@ -389,6 +394,57 @@ theorem isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint
   · rw [Sum.map_inr, Sum.elim_inr, hρ]
     exact hw.compStrictMono hχ
 
+/-- **Constant levels with one choice of witnesses that relates distinct sources and records the
+points of the trees, and points of merged trees, in the indexing of a subsequence.** The same as
+`Trajectory.isConstRescaledLevels_reindex_sumElim_isMergedTreePoint` below, for one choice of
+witnesses that moreover relates levels of trees with distinct sources by `D` and the set of the
+points of each tree to its source by `W`
+(`BubbleLevelTree.IsConstRescaledLevelsAcrossWithPoints`): the levels of `G` keep such a choice,
+relating distinct sources by `D'` and the points by `W'`, if `D` implies `D'` for the sources
+moved by `ρ` and the centres and scales of both levels read along `χ'`, and `W s Z` implies `W'`
+of the same source moved by `ρ` and of the readings along `χ` of the sequences of `Z`. For the
+relation `IsOutsideChildBubbles` on the merged-tree sources read along `χ₀`,
+`Trajectory.sumElim_isOutsideChildBubbles_comp_comp` gives the hypothesis on `W`. -/
+theorem isConstRescaledLevelsAcrossWithPoints_reindex_sumElim_isMergedTreePoint
+    {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {G : Set R.ι}
+    {σ' κ κ' : Type*} {A A' : σ' → (ℕ → ℝ × ℝ) → Prop} {r : κ → Fin k} {r' : κ' → Fin k}
+    {χ₀ ψ χ' χ : ℕ → ℕ} {V : σ' ⊕ (Σ _ : κ, MergedTreeSource T) → ℝ × ℝ → M → Prop}
+    {V' : σ' ⊕ (Σ _ : κ', MergedTreeSource T) → ℝ × ℝ → M → Prop}
+    {D : σ' ⊕ (Σ _ : κ, MergedTreeSource T) → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ →
+      σ' ⊕ (Σ _ : κ, MergedTreeSource T) → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {D' : σ' ⊕ (Σ _ : κ', MergedTreeSource T) → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ →
+      σ' ⊕ (Σ _ : κ', MergedTreeSource T) → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {W : σ' ⊕ (Σ _ : κ, MergedTreeSource T) → Set (ℕ → ℝ × ℝ) → Prop}
+    {W' : σ' ⊕ (Σ _ : κ', MergedTreeSource T) → Set (ℕ → ℝ × ℝ) → Prop}
+    (hG : R.IsConstRescaledLevelsAcrossWithPoints U ψ
+      (Sum.elim A fun s : Σ _ : κ, MergedTreeSource T ↦
+        IsMergedTreePoint x p f g L T u (r s.1) (s.2.comp χ₀)) V D W G)
+    (hχ' : StrictMono χ') (hχ : StrictMono χ) (hψχ : ψ ∘ χ' = χ)
+    (hA : ∀ s w, A s w → A' s fun ν ↦ w (χ ν)) {ρ : κ → κ'} (hρ_inj : Injective ρ)
+    (hρ : ∀ a, r' (ρ a) = r a)
+    (hV : ∀ s w m, V s w m → V' (Sum.map id (Sigma.map ρ fun _ ↦ id) s) w m)
+    (hD : ∀ s c ε w s₁ c₁ ε₁ w₁, D s c ε w s₁ c₁ ε₁ w₁ →
+      D' (Sum.map id (Sigma.map ρ fun _ ↦ id) s) (c ∘ χ') (ε ∘ χ') w
+        (Sum.map id (Sigma.map ρ fun _ ↦ id) s₁) (c₁ ∘ χ') (ε₁ ∘ χ') w₁)
+    (hW : ∀ s Z, W s Z →
+      W' (Sum.map id (Sigma.map ρ fun _ ↦ id) s) ((fun w ν ↦ w (χ ν)) '' Z)) :
+    R.IsConstRescaledLevelsAcrossWithPoints U id
+      (Sum.elim A' fun s : Σ _ : κ', MergedTreeSource T ↦
+        IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
+          (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) (s.2.comp (χ₀ ∘ χ))) V' D' W' G := by
+  subst hψχ
+  -- The levels hold along `ψ ∘ χ'`, relating distinct sources by `D'` after these are moved by
+  -- `ρ`; they are read in the indexing of `ψ ∘ χ'`, with the same sources, moved by `ρ`.
+  refine (hG.comp_strictMono hχ' (D' := fun s c ε w s₁ c₁ ε₁ w₁ ↦
+      D' (Sum.map id (Sigma.map ρ fun _ ↦ id) s) c ε w
+        (Sum.map id (Sigma.map ρ fun _ ↦ id) s₁) c₁ ε₁ w₁) hD).reindex (χ := ψ ∘ χ') (φ := id)
+    (Sum.map_injective.2 ⟨injective_id, hρ_inj.sigma_map fun _ ↦ injective_id⟩)
+    (fun s w hw ↦ ?_) hV (fun _ _ _ _ _ _ _ _ h ↦ h) hW
+  rcases s with s | s
+  · exact hA s w hw
+  · rw [Sum.map_inr, Sum.elim_inr, Sigma.map, hρ, ← MergedTreeSource.comp_comp]
+    exact hw.compStrictMono hχ
+
 /-- **Constant levels with one choice of witnesses that relates distinct sources, and points of
 merged trees, in the indexing of a subsequence.** The same as
 `Trajectory.isConstRescaledLevels_reindex_sumElim_isMergedTreePoint` below, for one choice of
@@ -416,19 +472,11 @@ theorem isConstRescaledLevelsAcross_reindex_sumElim_isMergedTreePoint
         (Sum.map id (Sigma.map ρ fun _ ↦ id) s₁) (c₁ ∘ χ') (ε₁ ∘ χ') w₁) :
     R.IsConstRescaledLevelsAcross U id (Sum.elim A' fun s : Σ _ : κ', MergedTreeSource T ↦
       IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
-        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) (s.2.comp (χ₀ ∘ χ))) V' D' G := by
-  subst hψχ
-  -- The levels hold along `ψ ∘ χ'`, relating distinct sources by `D'` after these are moved by
-  -- `ρ`; they are read in the indexing of `ψ ∘ χ'`, with the same sources, moved by `ρ`.
-  refine (hG.comp_strictMono hχ' (D' := fun s c ε w s₁ c₁ ε₁ w₁ ↦
-      D' (Sum.map id (Sigma.map ρ fun _ ↦ id) s) c ε w
-        (Sum.map id (Sigma.map ρ fun _ ↦ id) s₁) c₁ ε₁ w₁) hD).reindex (χ := ψ ∘ χ') (φ := id)
-    (Sum.map_injective.2 ⟨injective_id, hρ_inj.sigma_map fun _ ↦ injective_id⟩)
-    (fun s w hw ↦ ?_) hV fun _ _ _ _ _ _ _ _ h ↦ h
-  rcases s with s | s
-  · exact hA s w hw
-  · rw [Sum.map_inr, Sum.elim_inr, Sigma.map, hρ, ← MergedTreeSource.comp_comp]
-    exact hw.compStrictMono hχ
+        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) (s.2.comp (χ₀ ∘ χ))) V' D' G :=
+  isConstRescaledLevelsAcrossWithPoints_true_iff_across.1 <|
+    isConstRescaledLevelsAcrossWithPoints_reindex_sumElim_isMergedTreePoint
+      (isConstRescaledLevelsAcrossWithPoints_true_iff_across.2 hG) hχ' hχ hψχ hA hρ_inj hρ hV hD
+      fun _ _ _ ↦ trivial
 
 /-- **Constant levels with one choice of witnesses and points of merged trees, in the indexing of
 a subsequence.** Let a set `G` of levels of a tree `R` be constant levels of trees of rescaled
@@ -491,17 +539,11 @@ theorem isConstRescaledLevelsWithPoints_reindex_sumElim_isMergedTreePoint
       W' (Sum.map id (Sigma.map ρ fun _ ↦ id) s) ((fun w ν ↦ w (χ ν)) '' Z)) :
     R.IsConstRescaledLevelsWithPoints U id (Sum.elim A' fun s : Σ _ : κ', MergedTreeSource T ↦
       IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
-        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) (s.2.comp (χ₀ ∘ χ))) V' W' G := by
-  subst hψχ
-  -- The levels hold along `ψ ∘ χ'`; they are read in the indexing of `ψ ∘ χ'`, with the same
-  -- sources, moved by `ρ`.
-  refine (hG.comp_strictMono hχ').reindex (χ := ψ ∘ χ') (φ := id)
-    (Sum.map_injective.2 ⟨injective_id, hρ_inj.sigma_map fun _ ↦ injective_id⟩)
-    (fun s w hw ↦ ?_) hV hW
-  rcases s with s | s
-  · exact hA s w hw
-  · rw [Sum.map_inr, Sum.elim_inr, Sigma.map, hρ, ← MergedTreeSource.comp_comp]
-    exact hw.compStrictMono hχ
+        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) (s.2.comp (χ₀ ∘ χ))) V' W' G :=
+  isConstRescaledLevelsAcrossWithPoints_true_iff_withPoints.1 <|
+    isConstRescaledLevelsAcrossWithPoints_reindex_sumElim_isMergedTreePoint
+      (isConstRescaledLevelsAcrossWithPoints_true_iff_withPoints.2 hG) hχ' hχ hψχ hA hρ_inj hρ hV
+      (fun _ _ _ _ _ _ _ _ _ ↦ trivial) hW
 
 /-- Let `d` be `a` or a descendant of it, let `Rd` and `q` be readings and centres of the levels of
 `T d`, and let `j i` be children of `d`. A point of the merged tree of the single component `d`
@@ -650,6 +692,7 @@ theorem sumElim_isOutsideChildBubbles_comp {σ' κ κ' : Type*}
 the relation for the source `s` read along `χ₀` gives the relation, for the trajectories,
 components and maps read along `χ`, for `s` read along `χ₀ ∘ χ` (`MergedTreeSource.comp_comp`).
 This is the hypothesis on the points of
+`Trajectory.isConstRescaledLevelsAcrossWithPoints_reindex_sumElim_isMergedTreePoint` and
 `Trajectory.isConstRescaledLevelsWithPoints_reindex_sumElim_isMergedTreePoint`. -/
 theorem sumElim_isOutsideChildBubbles_comp_comp {σ' κ κ' : Type*}
     {A A' : σ' → Set (ℕ → ℝ × ℝ) → Prop} {χ₀ χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop)
