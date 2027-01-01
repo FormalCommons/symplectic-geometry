@@ -245,8 +245,7 @@ theorem isProperMap_limitFunction : IsProperMap S.limitFunction := by
   refine isProperMap_of_isCompact_preimage_Iic S.contMDiff_limitFunction.continuous fun c ↦ ?_
   obtain ⟨k, hk⟩ := (S.tendsto_e.eventually_ge_atTop c).exists
   rw [preimage_Iic_limitFunction hk]
-  exact (S.isWeinsteinStructure k 1).isProperMap.isCompact_preimage_Iic
-    (S.isWeinsteinStructure k 1).bddBelow c
+  exact (S.isWeinsteinStructure k 1).isCompact_preimage_Iic c
 
 /-- The limit function is a generalized Morse function. -/
 theorem isGeneralizedMorse_limitFunction : IsGeneralizedMorse E S.limitFunction :=

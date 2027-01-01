@@ -314,7 +314,7 @@ smooth embeddings into $\partial W$, horizontal for the kernel of
   indexed bijectively by `Fin m`; the stable set of $p_j$ meets
   $\{F'=c_0\}$ in $e(\Lambda_j(S^k))$; and $e\circ\Lambda_j$ is a
   smooth embedding that defines the same framing (`FramingRel`,
-  `DehnTwist/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$: the
+  `SmoothEmbedding/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$: the
   sphere of radius $s$ of a local stable disc, parametrized by a linear
   isometry onto the stable subspace, carried down to the level along the
   flow. The new domain is
@@ -361,10 +361,9 @@ The construction, in four steps, each a public lemma:
 2. *Flow-out.* A strict contactomorphism between hypersurfaces transverse
    to two Liouville fields extends, by conjugating the flows, to a
    symplectomorphism between their flow-out sets that carries one field
-   to the other (`exists_symplectomorph_flowOut`; the flow-out chart is
-   Tau Ceti's `cylindricalEndPartialDiffeomorph`,
-   `Geometry/Symplectic/Liouville/Flow/Out.lean`, where it applies, and
-   the library's `Weinstein/Flow.lean` otherwise).
+   to the other (`exists_symplectomorph_flowOut`, in
+   `Liouville/Collar.lean`; the flow-out charts are the Liouville collars
+   of the two hypersurfaces on a common domain).
 3. *Gluing.* The completion of $W$ minus the forward flow-out of closed
    neighbourhoods of the spheres, and an open piece of the handle, are
    glued along the open flow-out sets of step 2 with Tau Ceti's
