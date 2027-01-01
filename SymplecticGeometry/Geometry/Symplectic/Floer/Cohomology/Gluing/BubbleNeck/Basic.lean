@@ -6,8 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Calculus.BumpFunction.Flattening
-public import SymplecticGeometry.Analysis.Calculus.BumpFunction.FlatteningCutoff
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNeck.Branch.Motion
+public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # The neck map of a bubble node
@@ -18,11 +19,11 @@ and `g` a gluing parameter of `x` with node parameter `τ = g.nodeParam f`. The 
 sides, in the coordinates centred at the two flag points and in the extended chart of `M` at the
 value `c` of `x.u` at the node. Following Pardon [Pardon2016], §C.6, the map on the neck of the
 plumbing `w w' = τ` flattens both: it is the two-sided flattening
-`annulusFlatten flatteningCutoff (x.branchMap f b) (x.branchMap f !b) τ ρ`
-(`Analysis/Calculus/BumpFunction/Flattening.lean`), with the cut-off `flatteningCutoff`
-(`Analysis/Calculus/BumpFunction/FlatteningCutoff.lean`), carried back to `M` by the inverse of the
-chart, `GluingParam.bubbleNeckMap`. Here `b` is the side whose coordinate `w` the map is read in,
-and the other side has the coordinate `τ / w`.
+`annulusFlatten χ (x.branchMap f b) (x.branchMap f !b) τ ρ`
+(`Analysis/Calculus/BumpFunction/Flattening.lean`), with Tau Ceti's cut-off
+`χ = linearCutoff (.id ℝ ℝ) 1 1`, that is `t ↦ Real.smoothTransition (t - 1)`, carried back to
+`M` by the inverse of the chart, `GluingParam.bubbleNeckMap`. Here `b` is the side whose
+coordinate `w` the map is read in, and the other side has the coordinate `τ / w`.
 
 The scale `ρ > 0` is a parameter, so that the assembly of the preglued map may let it depend on
 `τ`. The lemmas below read the branch maps on the disc of radius `4 r`, where
@@ -242,11 +243,12 @@ in the coordinate `w`, and of that of the other side, in the coordinate `τ / w`
 lie in `(0, x.bubbleNeckRadius f]`. -/
 def bubbleNeckMap (b : Bool) (ρ : ℝ) (w : ℂ) : M :=
   (extChartAt I (x.u (x.domain.nodePoint f))).symm
-    (annulusFlatten flatteningCutoff (x.branchMap f b) (x.branchMap f !b) (g.nodeParam f.val) ρ w)
+    (annulusFlatten (linearCutoff (.id ℝ ℝ) 1 1) (x.branchMap f b) (x.branchMap f !b)
+      (g.nodeParam f.val) ρ w)
 
 theorem bubbleNeckMap_def (b : Bool) (ρ : ℝ) (w : ℂ) :
     g.bubbleNeckMap f b ρ w = (extChartAt I (x.u (x.domain.nodePoint f))).symm
-      (annulusFlatten flatteningCutoff (x.branchMap f b) (x.branchMap f !b)
+      (annulusFlatten (linearCutoff (.id ℝ ℝ) 1 1) (x.branchMap f b) (x.branchMap f !b)
         (g.nodeParam f.val) ρ w) :=
   (rfl)
 
@@ -272,8 +274,10 @@ theorem bubbleNeckMap_eq_of_two_mul_le_norm (hy : g.IsSmallMotion) (b : Bool) (h
   obtain ⟨h, hs, heq⟩ :=
     x.branchMap_eq_extChartAt_of_norm_lt_four_mul_bubbleNeckRadius f g hy hw' b
   refine ⟨h, ?_⟩
-  rw [bubbleNeckMap_def, annulusFlatten_eq_left hρ (fun _ ↦ flatteningCutoff_of_le_one)
-    (fun _ ↦ flatteningCutoff_of_two_le) hw hτ, heq, PartialEquiv.left_inv _ hs]
+  rw [bubbleNeckMap_def, annulusFlatten_eq_left hρ
+    (fun _ ht ↦ linearCutoff_eq_zero_of_le zero_le_one (by simpa using ht))
+    (fun _ ht ↦ linearCutoff_eq_one (by simp; linarith)) hw hτ, heq,
+    PartialEquiv.left_inv _ hs]
 
 /-- **The neck map is `x.u` on the other end of the neck**, read from the other side: for
 `0 < ρ`, `‖w‖ ≤ ρ` and `2 ρ ≤ ‖τ / w‖ < 4 x.bubbleNeckRadius f`, `τ = g.nodeParam f`, the neck
@@ -294,7 +298,8 @@ theorem bubbleNeckMap_eq_of_two_mul_le_norm_div (hy : g.IsSmallMotion) (b : Bool
     x.branchMap_eq_extChartAt_of_norm_lt_four_mul_bubbleNeckRadius f g hy hτw' (!b)
   refine ⟨h, ?_⟩
   rw [bubbleNeckMap_def, annulusFlatten_eq_right (x.branchMap_zero_eq f b (!b)) hρ
-    (fun _ ↦ flatteningCutoff_of_le_one) (fun _ ↦ flatteningCutoff_of_two_le) hw hτw, heq,
+    (fun _ ht ↦ linearCutoff_eq_zero_of_le zero_le_one (by simpa using ht))
+    (fun _ ht ↦ linearCutoff_eq_one (by simp; linarith)) hw hτw, heq,
     PartialEquiv.left_inv _ hs]
 
 /-- **The two sides of the neck agree under the plumbing.** For `τ = g.nodeParam f ≠ 0`, the
@@ -310,7 +315,8 @@ theorem bubbleNeckMap_not_div (hτ : g.nodeParam f.val ≠ 0) (b : Bool) (w : �
 theorem bubbleNeckMap_eq_of_norm_le (b : Bool) (hρ : 0 < ρ) {w : ℂ} (hw : ‖w‖ ≤ ρ)
     (hτ : ‖g.nodeParam f.val‖ ≤ ρ * ‖w‖) :
     g.bubbleNeckMap f b ρ w = x.u (x.domain.nodePoint f) := by
-  rw [bubbleNeckMap_def, annulusFlatten_eq_of_norm_le hρ (fun _ ↦ flatteningCutoff_of_le_one) hw hτ,
+  rw [bubbleNeckMap_def, annulusFlatten_eq_of_norm_le hρ
+    (fun _ ht ↦ linearCutoff_eq_zero_of_le zero_le_one (by simpa using ht)) hw hτ,
     x.branchMap_zero, extChartAt_to_inv]
 
 /-- The neck map at a node with `τ = g.nodeParam f = 0` is the one-sided flattening of the branch
@@ -318,12 +324,12 @@ map of the side `b`, carried back to `M`: at that node the other side adds nothi
 theorem bubbleNeckMap_of_nodeParam_eq_zero (hτ : g.nodeParam f.val = 0) (b : Bool) (ρ : ℝ)
     (w : ℂ) :
     g.bubbleNeckMap f b ρ w = (extChartAt I (x.u (x.domain.nodePoint f))).symm
-      (cutoffFlatten flatteningCutoff (x.branchMap f b) ρ w) := by
+      (cutoffFlatten (linearCutoff (.id ℝ ℝ) 1 1) (x.branchMap f b) ρ w) := by
   rw [bubbleNeckMap_def, annulusFlatten_def, hτ]
   simp only [zero_div]
   rw [cutoffFlatten_apply _ _ _ 0,
-    norm_zero, zero_div, flatteningCutoff_of_le_one zero_le_one, zero_smul, add_zero, sub_self,
-    add_zero]
+    norm_zero, zero_div, linearCutoff_eq_zero_of_le zero_le_one (by simp), zero_smul, add_zero,
+    sub_self, add_zero]
 
 /-- **The neck map is smooth on the punctured annulus.** For every scale `ρ`, the
 neck map is smooth on the set of nonzero `w` with `‖w‖ < 4 x.bubbleNeckRadius f` and
@@ -336,22 +342,24 @@ theorem contMDiffOn_bubbleNeckMap (b : Bool) :
   have hsmooth := x.contDiffOn_branchMap_ball_four_mul_bubbleNeckRadius f
   set U := {w : ℂ | w ≠ 0 ∧ ‖w‖ < 4 * x.bubbleNeckRadius f ∧
     ‖g.nodeParam f.val / w‖ < 4 * x.bubbleNeckRadius f}
-  have hF : ContDiffOn ℝ (⊤ : ℕ∞) (annulusFlatten flatteningCutoff (x.branchMap f b)
-      (x.branchMap f !b) (g.nodeParam f.val) ρ) U := by
-    refine contDiffOn_annulusFlatten (fun _ ↦ flatteningCutoff_of_le_one)
-      contDiff_flatteningCutoff (fun w hw ↦ hw.1) ((hsmooth b).mono fun w hw ↦ ?_)
+  have hF : ContDiffOn ℝ (⊤ : ℕ∞) (annulusFlatten (linearCutoff (.id ℝ ℝ) 1 1)
+      (x.branchMap f b) (x.branchMap f !b) (g.nodeParam f.val) ρ) U := by
+    refine contDiffOn_annulusFlatten
+      (fun _ ht ↦ linearCutoff_eq_zero_of_le zero_le_one (by simpa using ht))
+      (contDiff_linearCutoff _ _ _) (fun w hw ↦ hw.1)
+      ((hsmooth b).mono fun w hw ↦ ?_)
       ((hsmooth (!b)).mono ?_)
     · exact mem_ball_zero_iff.2 hw.2.1
     · rintro _ ⟨w, hw, rfl⟩
       exact mem_ball_zero_iff.2 hw.2.2
-  have hmaps : MapsTo (annulusFlatten flatteningCutoff (x.branchMap f b)
+  have hmaps : MapsTo (annulusFlatten (linearCutoff (.id ℝ ℝ) 1 1) (x.branchMap f b)
       (x.branchMap f !b) (g.nodeParam f.val) ρ) U
       (extChartAt I (x.u (x.domain.nodePoint f))).target := by
     intro w hw
     rw [annulusFlatten_apply, x.branchMap_zero, x.branchMap_zero]
     exact x.add_smul_branchMap_mem_target f hw.2.1 hw.2.2 b
-      ⟨flatteningCutoff_nonneg _, flatteningCutoff_le_one _⟩
-      ⟨flatteningCutoff_nonneg _, flatteningCutoff_le_one _⟩
+      ⟨linearCutoff_nonneg _ _ _ _, linearCutoff_le_one _ _ _ _⟩
+      ⟨linearCutoff_nonneg _ _ _ _, linearCutoff_le_one _ _ _ _⟩
   rw [show g.bubbleNeckMap f b ρ = _ from funext (g.bubbleNeckMap_def f b ρ)]
   exact (contMDiffOn_extChartAt_symm _).comp hF.contMDiffOn hmaps
 
