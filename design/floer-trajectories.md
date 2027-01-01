@@ -1886,9 +1886,9 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   closure in `Lp` of the strip, with values in the iterated jets
   `∀ j : Fin (k + 1), ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ ℝ × ℝ) F`,
   of the iterated jets of the test sections, as Tau Ceti's
-  `TauCeti.CylinderSobolev.W1p` is for one derivative. API: the
-  truncation `Wkp.truncL : Wkp F p (k + 1) →L[ℝ] Wkp F p k`, injective,
-  and `Wkp.toW1pL : Wkp F p (k + 1) →L[ℝ] W1p F p`, injective;
+  `TauCeti.CylinderSobolev.W1p` is for one derivative. API:
+  `Wkp.lowerOrderL : Wkp F p (k + 1) →L[ℝ] Wkp F p k`, injective,
+  and `Wkp.firstOrderL : Wkp F p (k + 1) →L[ℝ] W1p F p`, injective;
   `Wkp.toLpL : Wkp F p k →L[ℝ] Lp F p stripMeasure`, injective, with
   dense range; `Wkp.iteratedJet_mem`, the analogue of
   `TauCeti.CylinderSobolev.toLp_jet_mem_W1p`: a smooth section of period
@@ -1916,14 +1916,14 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   for every `c` and every `ζ` of `W^{1,p}` on the wider window. What is
   left beyond Tau Ceti is the passage from discs of `ℂ` to periodic
   windows, as in `LocalEstimate.lean` and `Embedding.lean`. Then
-  `Wkp.mem_range_toW1pL_of_jetOperator_mem`: if `ζ ∈ W1p F p` and
+  `Wkp.mem_range_firstOrderL_of_jetOperator_mem`: if `ζ ∈ W1p F p` and
   `jetOperator p stripMeasure a ζ` lies in the range of `Wkp.toLpL` at
-  order `k`, then `ζ` lies in the range of `Wkp.toW1pL`, by the window
+  order `k`, then `ζ` lies in the range of `Wkp.firstOrderL`, by the window
   estimate summed in `ℓ^p`, by induction on `k`.
 - `Analysis/Sobolev/Cylinder/Wkp/Operator.lean`: `Wkp.jetOperatorL a p k`,
   the operator of a field as in `Estimate.lean` (its term of order zero
   with `TauCeti.BddDerivOn ℝ k`) from `Wkp F p (k + 1)` to `Wkp F p k`,
-  with `toLpL ∘L jetOperatorL = jetOperator p stripMeasure a ∘L toW1pL`.
+  with `toLpL ∘L jetOperatorL = jetOperator p stripMeasure a ∘L firstOrderL`.
 - `Regular/Sobolev/HigherOrder/Frame.lean`, with no new predicate: the
   condition on a frame `Φ` is
   `Φ.frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`, whose
@@ -1975,7 +1975,7 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
 - `Regular/Sobolev/HigherOrder/Regularity.lean`:
   `x.mem_range_sobolevDomainInclusionL_of_sobolevL_mem`, the regularity
   hypothesis of *The route*, for `κ` admissible. On the cylinders, for
-  `p = r` by `Wkp.mem_range_toW1pL_of_jetOperator_mem`; for `p = 2 < r`
+  `p = r` by `Wkp.mem_range_firstOrderL_of_jetOperator_mem`; for `p = 2 < r`
   first `IsAdmissibleWeight.exists_mem_H1_of_weightedOperatorL_mem`, an
   element of `W1p F r` whose image lies also in `L²` is in `H¹`, the
   inhomogeneous form of `exists_mem_H1_of_weightedOperatorL_eq_zero`
