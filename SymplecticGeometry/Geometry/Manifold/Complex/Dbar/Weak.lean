@@ -25,6 +25,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import TauCeti.MeasureTheory.Function.LpSection.LpSMul
 import TauCeti.LinearAlgebra.LinearPMap.Basic
 import SymplecticGeometry.MeasureTheory.Measure.Haar.Unique
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set
@@ -684,7 +685,7 @@ theorem ae_eq_zero_of_forall_integral_mpullbackWithin_mul_eq_zero (hΩ : IsOpen 
     intro σ
     rw [ae_restrict_iff' hD.measurableSet]
     refine hD.ae_eq_zero_of_integral_contDiff_smul_eq_zero (hf x _) fun g hg hgc hgD ↦ ?_
-    have hg' : ContDiff ℝ ∞ fun y ↦ (g y : ℂ) := Complex.ofRealCLM.contDiff.comp hg
+    have hg' : ContDiff ℝ ∞ fun y ↦ (g y : ℂ) := hg.ofReal
     have := h x (fun i ↦ b (σ i)) _ hg' (hgc.comp_left Complex.ofReal_zero)
       ((tsupport_comp_subset Complex.ofReal_zero g).trans hgD)
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy ↦ by
