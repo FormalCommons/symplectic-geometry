@@ -32,11 +32,12 @@ domain, each in the coordinates of its piece, into one seminorm on sections and 
   `x.domain`; it is counted once, through the first cylinder `i` of its run, the one with
   `g.deformCylinderIndex i` equal to the start `TrajectoryDomain.glueRunStart` of its class;
 * the neck of each bubble node `f` with `g.nodeParam f ≠ 0` (`Gluing/BubbleNodeSeminorm.lean`),
-  of length `g.neckLength ρ₀ f`, in `SymplecticGeometry.anchoredNeckSpace F r δ` with the anchored
-  neck seminorm for sections, and in `SymplecticGeometry.neckFormSpace F r δ` with the weighted
-  neck seminorm for one-forms;
-* each bubble node `f` with `g.nodeParam f = 0`, in `SymplecticGeometry.anchoredNodeSpace F r δ`
-  with the anchored node seminorm for sections, the anchor counted once for the two branches, and
+  of length `g.neckLength ρ₀ f`, in `SymplecticGeometry.anchoredNeckSpace F r δ`, of continuous
+  maps differentiable almost everywhere on the neck, with the anchored neck seminorm for sections,
+  and in `SymplecticGeometry.neckFormSpace F r δ` with the weighted neck seminorm for one-forms;
+* each bubble node `f` with `g.nodeParam f = 0`, in `SymplecticGeometry.anchoredNodeSpace F r δ`,
+  whose two maps are continuous and differentiable almost everywhere on the end, with the anchored
+  node seminorm for sections, the anchor counted once for the two branches, and
   in two copies of `SymplecticGeometry.endFormSpace F r δ`, one for each branch, for one-forms.
 
 A bubble node is a flag of `x.domain` that is not a break (`TrajectoryDomain.breakNode`).
