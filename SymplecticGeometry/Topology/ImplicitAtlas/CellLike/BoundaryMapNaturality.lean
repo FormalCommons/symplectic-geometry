@@ -69,8 +69,9 @@ point to itself in the space of thickenings of `σ` at `I₂`:
   (`pullback_map_regStratumBoundaryMap_comp_comapRegStratumIicOrientationSheafIso_hom` in
   `CellLike/RegStratumComap.lean`), which compares `σ.comap e hdim hbdS` at `I` with `σ` at `I`:
   here `S₁ = S'`, `I₁ = I₂ = I`, the homeomorphisms are `comapRegStratumIicHomeomorph` and
-  `comapRegStratumIioHomeomorph`, the two dimensions agree by `hdim`, and the use goes through
-  `pullback_map_regStratumBoundaryMap_of_homeomorph`.
+  `comapRegStratumIioHomeomorph`, and the two dimensions agree by `hdim`.
+
+The last two uses apply `pullback_map_regStratumBoundaryMap_of_homeomorph` directly.
 
 ## References
 

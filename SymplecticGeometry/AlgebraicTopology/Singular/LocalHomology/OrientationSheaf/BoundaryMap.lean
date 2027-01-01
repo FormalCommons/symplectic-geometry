@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.BoundaryStalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapInclusion
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
 
 /-!
@@ -35,6 +37,10 @@ dimension as `C`, to `C`. It is the boundary map of the square of condition 3 of
 * `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap`:
   read through `TopCat.Sheaf.stalkPullbackIso`, the stalk map of the map at a point of `C` is
   made of the stalk maps of its factors.
+* `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryMap_germ_comp_localHomologyMap`: at a
+  point `y` of `C ∖ bC`, the germ of a section carried by the map to `C`, read in local homology
+  of `C` and mapped to that of `bF` by the inclusion, is its germ at `y` read in local homology of
+  the boundary, `TauCeti.IsManifoldBoundaryPair.orientationSheafGermBoundaryLocalHomology`.
 
 ## References
 
@@ -159,6 +165,48 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap
     stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc,
     ← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+
+open _root_.TopologicalSpace in
+/-- **The boundary map on germs, read in local homology.** Let `y` be a point of `C ∖ bC` and `s`
+a section of `hF.orientationSheaf k` over an open set `U ∋ y` of `F`. Send the germ of `s` at `y`
+to the stalk of the inverse image along `C → F` (`TopCat.Sheaf.stalkPullbackIso`), apply the
+stalk map of `orientationSheafBoundaryMap`, read the result in `H_d(C, C ∖ {y}; k)` through
+`orientationSheafStalkLocalHomologyIso` of `hC`, and map it to `H_d(bF, bF ∖ {y}; k)` by the
+inclusion `C → bF`. The result is the germ of `s` at `y ∈ bF` read in local homology of the
+boundary, `orientationSheafGermBoundaryLocalHomology`. Since the map of local homology of the
+inclusion is an isomorphism (`isIso_localHomologyMap_inclusion`), this determines the stalk map
+of `orientationSheafBoundaryMap` at `y`. -/
+theorem orientationSheafBoundaryMap_germ_comp_localHomologyMap
+    (hF : IsManifoldBoundaryPair F bF n) (hC : IsManifoldBoundaryPair C bC m) (hmn : m = n - 1)
+    (hCbF : C ⊆ bF) (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) (y : C) (hy : (y : X) ∉ bC)
+    {U : Opens F} (hyU : TopCat.ofHom (ContinuousMap.inclusion (hCbF.trans hF.subset)) y ∈ U)
+    {d : ℕ} (hd : m.toNat = d) :
+    letI := hC.chartedSpace
+    (hF.orientationSheaf k).presheaf.germ U _ hyU ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.inclusion (hCbF.trans hF.subset))) (hF.orientationSheaf k)
+        y).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (orientationSheafBoundaryMap k hF hC hmn hCbF hCopen).hom ≫
+      (hC.orientationSheafStalkLocalHomologyIso k hd
+        ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩).hom ≫
+      localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hCbF)
+        (ContinuousMap.preimage_inclusion_singleton hCbF y).subset d =
+    hF.orientationSheafGermBoundaryLocalHomology k (m := d) (by rw [← hd, hmn]) U
+      (Set.inclusion hCbF y) hyU := by
+  have := hF.t2Space_boundary
+  let := hF.boundary.chartedSpace
+  let := hC.chartedSpace
+  rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap_assoc,
+    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
+      k (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat) hC hCbF hCopen
+      (by rw [Module.finrank_ulift_euclideanSpace_fin, hmn])
+      ⟨y, by rw [hC.interior_chartedSpace]; exact hy⟩ hd]
+  refine Eq.trans ?_ (orientationSheafGermBoundaryLocalHomology_eq k hF _ U _ hyU).symm
+  -- `rfl`: the two sides differ only in how they write the point `y ∈ bF` (through `TopCat.ofHom`
+  -- of an inclusion or through `Set.inclusion`), which agree by unfolding, and in the `eqToHom`
+  -- between the stalks of `hF.orientationSheaf k` at these equal points
+  rfl
 
 end TauCeti.IsManifoldBoundaryPair
 
