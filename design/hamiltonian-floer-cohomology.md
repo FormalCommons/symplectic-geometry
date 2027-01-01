@@ -2277,7 +2277,7 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   same dimension: an element of `L^{r'}`, $r'=r/(r-1)<2$, that annihilates
   the range is square integrable
   (`IsAdmissibleWeight.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero`,
-  `Exponent/AdjointDecay.lean`), by
+  `Regular/Sobolev/Weighted/AdjointDecay.lean`), by
   `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`
   (`Analysis/Sobolev/Cylinder/SquareIntegrable.lean`), which adapts the
   proof of Tau Ceti's
@@ -3306,8 +3306,9 @@ stabilizers.
   term of size at most `δ`, which is absorbed since `δ < λ`. The result
   is an `H¹_δ` bound on the neck, independent of `R`. Cut-offs join it to
   the pieces. On the cylinders, their `H¹` realizations have the same
-  kernels and cokernels as the `W^{1,r}` ones (`Gluing/Linear/Exponent/`:
-  `Kernel/Equiv.lean` and `Cokernel.lean`), so the stabilized pieces
+  kernels and cokernels as the `W^{1,r}` ones
+  (`Gluing/Linear/Exponent/Kernel/Equiv.lean` and
+  `Regular/Sobolev/Weighted/Cokernel.lean`), so the stabilized pieces
   have bounded right inverses in `H¹`. This is the patching of Tau Ceti's
   stabilized gluing, in `L²`.
   *Bubble necks.* Split `ξ = m(s) + ξ⊥`, with `m` the circle mean. On
@@ -3375,8 +3376,8 @@ it lies in every weighted `W^{k,p}`. Its pieces, in order:
 | weighted `W^{k,p}` on the cylinder, window norms | Tau Ceti's `Analysis/Sobolev/Cylinder/W1p.lean` and `Analysis/Sobolev/Local/Wkp.lean` | 800 |
 | exponential decay of `u` at the ends to every order; frames `Ψ_t ∘ u` | `Regular/Sobolev/EndDecay.lean`, `Frame/Exists.lean`, window estimates | 900 |
 | window estimates at order `k` | `Analysis/Sobolev/Cylinder/LocalEstimate.lean` | 600 |
-| kernels: smooth and decaying, the same for all `(k, p)` | `Gluing/Linear/Exponent/Kernel/` (the same question for `k = 1` and every `r`), `Regular/Sobolev/WeightedDecay.lean` | 400 |
-| cokernels: through annihilators, or the index | `Gluing/Linear/Exponent/Cokernel.lean`, `AdjointDecay.lean` (the same for `k = 1`) | 300 |
+| kernels: smooth and decaying, the same for all `(k, p)` | `Gluing/Linear/Exponent/Kernel/`, `Regular/Sobolev/Weighted/KernelRegularity.lean` (the same question for `k = 1` and every `r`), `Regular/Sobolev/WeightedDecay.lean` | 400 |
+| cokernels: through annihilators, or the index | `Regular/Sobolev/Weighted/Cokernel.lean`, `AdjointDecay.lean` (the same for `k = 1`) | 300 |
 | spheres | Tau Ceti's `Geometry/Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder/` (Fredholm and regularity at every order on closed surfaces) | 200 |
 
 Total about 3,200 lines. It waits for nothing in `Gluing/`, and nothing

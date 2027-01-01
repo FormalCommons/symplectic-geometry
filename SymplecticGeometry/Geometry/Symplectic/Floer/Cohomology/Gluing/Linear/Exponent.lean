@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Index
-import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent.Cokernel
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cokernel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent.Kernel.Equiv
 
 /-!
@@ -30,7 +30,7 @@ index theorems for cylinder operators apply.
 The index is the dimension of the kernel minus that of the cokernel. The kernels have the same
 dimension by `IsAdmissibleWeight.finrank_ker_weightedOperatorL_eq` (`Exponent/Kernel/Equiv.lean`),
 and the cokernels by `IsAdmissibleWeight.finrank_quotient_range_weightedOperatorL_eq`
-(`Exponent/Cokernel.lean`).
+(`Regular/Sobolev/Weighted/Cokernel.lean`).
 
 ## The model space
 

@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Convex.Uniform.Space
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Precomp
 import SymplecticGeometry.MeasureTheory.Function.LpSpace.AEEqEquiv
 import SymplecticGeometry.MeasureTheory.Function.LpSpace.InnerProductDual
-import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Linear.Exponent.AdjointDecay
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.AdjointDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Fredholm
 import TauCeti.Analysis.Convex.Uniform.Basic
 import TauCeti.Data.ENNReal.Holder
@@ -23,9 +23,9 @@ public import TauCeti.MeasureTheory.Function.Lp.Dual
 Let `Φ i : x.CylinderFrame i F` be frames along the cylinders of a thickened Floer trajectory,
 `κ` an admissible weight (`ThickenedTrajectory.IsAdmissibleWeight`) and `2 < r < ∞`. This file
 shows that the cokernels of `(Φ i).weightedOperatorL κ r : W1p F r → Lʳ` and of
-`(Φ i).weightedOperatorL κ 2 : H1 F → L²` have the same dimension. With
-`Kernel/Equiv.lean`, which does the same for the kernels, this says that the index of the weighted
-operator does not depend on the exponent.
+`(Φ i).weightedOperatorL κ 2 : H1 F → L²` have the same dimension. Together
+with the same statement for the kernels, it shows that the index of the weighted operator does not
+depend on the exponent.
 
 ## Main results
 
