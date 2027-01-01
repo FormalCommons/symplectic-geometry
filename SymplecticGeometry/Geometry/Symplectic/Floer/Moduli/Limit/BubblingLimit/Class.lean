@@ -23,7 +23,7 @@ the trees of the limit cylinders and to the trees of the sphere components by
 `SymplecticGeometry.Floer.HasSphereSum`, as follows from the identification of their spheres
 (`SymplecticGeometry.Floer.HasSameSpheres`) that
 `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`) gives.
+(`Limit/SphereComponentTrees/Basic.lean`) gives.
 
 This file shows that `β` differs from the concatenation
 of the classes `CylinderClass.ofAsymptotic` of the limit cylinders `v r j` by minus the sum of the

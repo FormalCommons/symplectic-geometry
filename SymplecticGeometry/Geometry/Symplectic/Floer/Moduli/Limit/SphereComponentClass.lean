@@ -25,7 +25,7 @@ limit cylinders at the points of `Z j`, and suppose that the spheres are related
 `SymplecticGeometry.Floer.HasSphereSum`, as follows from the identification of the spheres
 (`SymplecticGeometry.Floer.HasSameSpheres`) that
 `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`) gives.
+(`Limit/SphereComponentTrees/Basic.lean`) gives.
 This file shows that, when the gaps of the `L a` are below a threshold on the simplex, for all
 large `ν` the spherical classes of the sphere components of `x ν` add up to
 
@@ -110,9 +110,9 @@ minus the classes of the spheres `V j z` at the points of `Z j`.
 
 All this is what
 `exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`) gives for `x ∘ ψ`, with `δ₀` as its threshold `θ`, the trees
-`T` of the limit cylinders at the bubbling points as `V`, and as `P j` the points off `Z j` of the
-root components on the level `j` at which it gives a tree. -/
+(`Limit/SphereComponentTrees/Basic.lean`) gives for `x ∘ ψ`, with `δ₀` as its threshold `θ`,
+the trees `T` of the limit cylinders at the bubbling points as `V`, and as `P j` the points off
+`Z j` of the root components on the level `j` at which it gives a tree. -/
 theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
     (σ : JHSimplex ω n) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧

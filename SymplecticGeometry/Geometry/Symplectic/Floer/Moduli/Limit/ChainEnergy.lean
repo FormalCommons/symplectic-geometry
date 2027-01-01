@@ -176,7 +176,7 @@ energy of `v j` over the strip and of the masses `m j z` of the points of `Z j`.
 Apart from the separation of the levels and the convergence of the densities, these are among the
 hypotheses of
 `exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`),
+(`Limit/SphereComponentTrees/Basic.lean`),
 and the convergence of the densities is the form in which
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`
 (`Limit/CylinderBubbling.lean`)

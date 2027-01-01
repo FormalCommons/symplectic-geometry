@@ -47,6 +47,8 @@ application of these chain models.
 * `SymplecticGeometry.MFSet.Hom.id`, `SymplecticGeometry.MFSet.Hom.comp`: the identity and the
   composite of morphisms.
 * `SymplecticGeometry.MFSet.instCategory`: the category of MF-sets.
+* `SymplecticGeometry.MFSet.cellFaceMap`: the face map of a cell at a stratum, the inverse of the
+  face identification followed by the inclusion of the face.
 * `SymplecticGeometry.MFSet.isoOfEquiv`: the isomorphism given by a morphism of MF-sets that is
   bijective on indices.
 
@@ -217,6 +219,19 @@ theorem inv_faceIso_inv_faceIso_apply_coe_of_eq {i : Y.ι} {s : (Y.cell i).Idx}
       (inv (Y.faceIso i w) (ConcreteCategory.hom (eqToHom (congrArg Y.cell h)) x)).val := by
   subst hu hw
   exact Y.inv_faceIso_faceIso_apply_coe i s t x
+
+/-- The **face map** of the cell of `i` at a stratum `s`: the continuous map from the cell of the
+face index `Y.faceIdx i s` to the cell of `i` that is the inverse of the face identification
+`Y.faceIso i s` followed by the inclusion of the face at `s`. -/
+def cellFaceMap (i : Y.ι) (s : (Y.cell i).Idx) : C(Y.cell (Y.faceIdx i s), Y.cell i) :=
+  ((Y.cell i).faceVal s).comp (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.faceIso i s))))
+
+/-- The face map of the cell of `i` at `s` sends a point `x` of the cell of the face index to the
+point of the face at `s` that the face identification `Y.faceIso i s` sends to `x`. -/
+@[simp]
+theorem cellFaceMap_apply (i : Y.ι) (s : (Y.cell i).Idx) (x : Y.cell (Y.faceIdx i s)) :
+    Y.cellFaceMap i s x = (inv (Y.faceIso i s) x).val :=
+  (rfl)
 
 /-! ### Morphisms -/
 
