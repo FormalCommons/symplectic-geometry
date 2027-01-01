@@ -79,15 +79,15 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k]
 
 /-- **The untwisted boundary square on the zeros above `V_I ∩ V_J`**, for `I ⊆ J`. Write
-`δ_I = regLocusOrientationSheafBoundaryMap k I`, `s : P → Z_I → X_I^reg` for the inclusions and
-`K : c^* ψ^* ≅ p^* s^*` for the identification of iterated pullbacks along the square
-`regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint` (and `K'` for that of `𝒜'`). Then
-`c^*` of `ψ^* δ_I` and of the base change morphism of the square of `ψ`, `ψ'` and the inclusions
-of the boundary atlas, followed by the base change morphism of the square `c' ≫ ι_Y = ι_L ≫ c`
-and by `ι_L_* K'`, is `K` followed by `p^*` of the restriction to `P` of the untwisted raw
-boundary map `regZeroSetOrientationSheafUntwistedBoundaryMap k I` and of the base change
-morphism of the square of `ι_P`, and by the base change morphism of the square of `ι_L`, `ι_P`,
-`p` and `p'`. -/
+`δ_I = regLocusOrientationSheafBoundaryMap k I`, `ι : P → Z_I` and `j : Z_I → X_I^reg` for the
+inclusions and `K : c^* ψ^* ⟶ p^* ι^* j^*` for the identification of iterated pullbacks along the
+square `regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint` (and `K'` for that of
+`𝒜'`). Then `c^*` of `ψ^* δ_I` and of the base change morphism of the square of `ψ`, `ψ'` and
+the inclusions of the boundary atlas, followed by the base change morphism of the square
+`c' ≫ ι_Y = ι_L ≫ c` and by `ι_L_* K'`, is `K` followed by `p^*` of the restriction to `P` of
+the untwisted raw boundary map `regZeroSetOrientationSheafUntwistedBoundaryMap k I` and of the
+base change morphism of the square of `ι_P`, and by the base change morphism of the square of
+`ι_L`, `ι_P`, `p` and `p'`. -/
 theorem regZeroSetOverlapSliceMap_pullback_regLocusOrientationSheafBoundaryMap_eq
     {I J : Finset A} (h : I ⊆ J) :
     letI := 𝒜.regLocusChartedSpace I
