@@ -60,7 +60,8 @@ sums of Mescher's signs of the rigid trajectories
   `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.finite_morseTrajectorySlice`
   (`TauCeti/Geometry/Manifold/Morse/Boundary/Basic.lean`) is for an adapted Morse–Smale
   pseudo-gradient. This file's slice is the analogue of
-  `TauCeti.IsAdaptedPseudoGradient.morseTrajectorySlice` there.
+  `TauCeti.IsAdaptedPseudoGradient.morseTrajectorySlice` there, and agrees with it when `-∇f` is
+  adapted (`TauCeti.IsAdaptedPseudoGradient.morseTrajectorySlice_eq_negGradientTrajectorySlice`).
 * `SymplecticGeometry.morseCoboundary_apply`: for a Morse function with Morse–Smale negative
   gradient, the coboundary as a finite sum over the critical points `q` with
   `ind q + 1 = ind p` and the rigid trajectories from `p` to `q`.
@@ -98,7 +99,7 @@ coboundary is the analogue of `TauCeti.IsAdaptedPseudoGradient.orientationLineBo
 
 public section
 
-open Bundle Set TauCeti Module
+open Bundle Set TauCeti TauCeti.Manifold Module
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -131,6 +132,19 @@ theorem mem_negGradientTrajectorySlice :
         f z = (f p + f q) / 2 := by
   simp only [negGradientTrajectorySlice_def, mem_inter_iff, mem_preimage, mem_singleton_iff,
     and_assoc]
+
+variable {g} in
+/-- For any proof `hX` that `-∇f` is an adapted pseudo-gradient, Tau Ceti's slice of
+trajectories `hX.morseTrajectorySlice p q` is the middle-level slice of the negative gradient flow
+from `p` to `q`. -/
+theorem _root_.TauCeti.IsAdaptedPseudoGradient.morseTrajectorySlice_eq_negGradientTrajectorySlice :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) (p q : M),
+      hX.morseTrajectorySlice p q = negGradientTrajectorySlice g hf p q := by
+  intro hX p q
+  ext z
+  rw [IsAdaptedPseudoGradient.mem_morseTrajectorySlice, mem_negGradientTrajectorySlice,
+    hX.flow_eq_negGradientFlow hf]
 
 /-- The points of the middle-level slice lie on trajectories from `p` to `q`. -/
 theorem negGradientTrajectorySlice_subset (p q : M) :
