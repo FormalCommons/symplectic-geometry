@@ -426,7 +426,7 @@ the proof of `hX.IsMorseSmale` that the first lemma derives from `h`.
 - `TauCeti.IsAdaptedPseudoGradient.isMorseSmaleGradient_iff`
   (`Morse/Gradient/MorseSmale.lean`, existing):
   `IsMorseSmaleGradient g f ↔ hX.IsMorseSmale`, for any `hX`.
-- `IsMorseSmaleGradient.trajectorySign_eq_neg_weberSign`: Tau Ceti's
+- `TauCeti.IsAdaptedPseudoGradient.trajectorySign_eq_neg_weberSign`: Tau Ceti's
   `trajectorySign` of `𝔬` at a point of a rigid trajectory is
   `-weberSign` for the orientations that `unstableOrientationLineChartEquiv`
   matches with `𝔬.orientation`. The comparison map of `Boundary/Sign.lean`
