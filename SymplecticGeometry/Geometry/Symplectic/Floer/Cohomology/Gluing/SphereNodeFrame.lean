@@ -33,8 +33,19 @@ reading of the section in the chart, at the chart point
 `i` is one whose domain contains the points near `∞`; nothing here depends on that.
 
 Following [Pardon2016], §C.6, values at a node are read in one frame for both of its sides; this
-file gives the change from the charts of the sphere side to that frame. Its smoothness in `w` needs
-a hypothesis on `Ψ` and is not proved here.
+file gives the change from the charts of the sphere side to that frame.
+
+The change of frame is as smooth in `w` as the frame `Ψ` read through one fixed trivialization
+`τ` of `TM`, at a point `y₀ : M` near the value of the map at the node
+(`GluingParam.contDiffOn_nodeFrameChange`): it is that reading composed with the inverse of the
+trivialization `(𝒜 a).triv i`, read in `E` and then through `τ`, which is smooth on the domain of
+the chart by `SmoothAlmostComplexStructure`'s
+`contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL`,
+taken at the point `p_w`, which is smooth in `w`. So, when the points of centred coordinate in a
+closed disc lie in the domain of the chart, it is smooth on an open set containing the disc
+(`GluingParam.exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`). This holds for a flag
+point at `∞` too, as the point of centred coordinate `w` is smooth in `w` in every case
+(`StableCurve.TreeCurve.contMDiff_snd_centeredPoint`).
 
 ## Main definitions
 
@@ -45,6 +56,11 @@ a hypothesis on `Ψ` and is not proved here.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.symm_sobolevEvalL_centeredPoint`: the
   value of `sobolevEvalL` read in `Ψ` is the change of frame applied to the reading in the chart.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.contDiffOn_nodeFrameChange`: the
+  change of frame is as smooth as the frame `Ψ` read through a trivialization of `TM`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`: the change of frame
+  is smooth on an open set containing a closed disc of centred coordinates.
 
 ## References
 
@@ -125,6 +141,68 @@ theorem nodeFrameChange_def (w : ℂ) :
                 ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 : _ →L[ℝ] E) ∘L
           ((𝒜 ⟨_, he⟩).triv i).symmL ℝ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 :=
   (rfl)
+
+/-- **The change of frame at a sphere side of a node is as smooth as the frame of the node, read
+in a trivialization of `TM`.** Let `τ = trivializationAt E (TangentSpace I) y₀` be the
+trivialization of `TM` at a point `y₀ : M`, and write `p_w` for the point of centred coordinate
+`w` of `e` and `z_w` for its image in the glued domain under `TrajectoryDomain.glueIncl`. Let `U`
+be a set of coordinates `w` at which `f a p_w` lies in the base set of `τ`. If the map sending `w`
+to the inverse of `Ψ z_w` composed with the inverse of `τ` at `f a p_w` is `C^n` on `U`, then the
+change of frame `nodeFrameChange` is `C^n` on the points `w` of `U` at which `p_w` lies in the
+domain of the chart `i` of `𝒜 a`. -/
+theorem contDiffOn_nodeFrameChange {n : ℕ∞} (y₀ : M) {U : Set ℂ}
+    (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
+      (trivializationAt E (TangentSpace I) y₀).baseSet)
+    (hΨ : ContDiffOn ℝ n (fun w ↦
+      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+        (trivializationAt E (TangentSpace I) y₀).symmL ℝ
+          (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U) :
+    ContDiffOn ℝ n (nodeFrameChange 𝒜 hr Ψ e he i)
+      (U ∩ (fun w ↦ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) ⁻¹'
+        (𝒜 ⟨_, he⟩).dom i) := by
+  -- The trivialization of the chart `i`, read in `E` and then through `τ`, is smooth on the
+  -- domain of the chart; so it is at `p_w`, which is smooth in `w`.
+  have hL := contMDiffOn_iff_contDiffOn.1
+    (((σ.J _).contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL
+      G (f ⟨_, he⟩).contMDiff ((𝒜 ⟨_, he⟩).center i) y₀).comp
+      ((0 : x.GluingParam).deformDomain.contMDiff_snd_centeredPoint e).contMDiffOn
+      (s := U ∩ (fun w ↦ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) ⁻¹'
+        (𝒜 ⟨_, he⟩).dom i)
+      fun w hw ↦ ⟨(𝒜 ⟨_, he⟩).dom_subset_baseSet i hw.2, hfU w hw.1⟩)
+  refine ((hΨ.mono inter_subset_left).clm_comp
+    (hL.of_le (WithTop.coe_le_coe.2 le_top))).congr fun w hw ↦ ?_
+  -- At such a point, the inverse of `τ` cancels `τ`.
+  ext v
+  rw [nodeFrameChange_def]
+  -- `ContinuousLinearMap.comp_apply` does not rewrite the right side: there `glueIncl` takes the
+  -- node parameter of `x.domain` where that of the moved domain is expected, the same only up to
+  -- unfolding. The two sides agree once the compositions are applied.
+  exact congrArg _ (Bundle.Trivialization.symmL_continuousLinearMapAt _ (hfU w hw.1) _).symm
+
+/-- **The change of frame at a sphere side of a node is smooth near a closed disc.** Suppose that
+the points `p_w` of centred coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart
+`i` of `𝒜 a`, and that `U` is an open set containing the closed disc `closedBall 0 ρ₀` that
+satisfies the hypotheses of `contDiffOn_nodeFrameChange`: `f a` sends `p_w` into the base set of
+the trivialization `τ` of `TM` at `y₀` for `w ∈ U`, and the frame `Ψ` read through `τ` is `C^n`
+on `U`. Then the change of frame `nodeFrameChange` is `C^n` on an open set containing the closed
+disc. -/
+theorem exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange {n : ℕ∞} (y₀ : M) {ρ₀ : ℝ}
+    (hdom : ∀ w ∈ Metric.closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
+    {U : Set ℂ} (hU : IsOpen U) (hρU : Metric.closedBall 0 ρ₀ ⊆ U)
+    (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
+      (trivializationAt E (TangentSpace I) y₀).baseSet)
+    (hΨ : ContDiffOn ℝ n (fun w ↦
+      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+        (trivializationAt E (TangentSpace I) y₀).symmL ℝ
+          (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U) :
+    ∃ V, IsOpen V ∧ Metric.closedBall 0 ρ₀ ⊆ V ∧
+      ContDiffOn ℝ n (nodeFrameChange 𝒜 hr Ψ e he i) V :=
+  ⟨_, hU.inter (((𝒜 ⟨_, he⟩).isOpen_dom i).preimage
+      ((0 : x.GluingParam).deformDomain.contMDiff_snd_centeredPoint e (n := 0)).continuous),
+    fun w hw ↦ ⟨hρU hw, hdom w hw⟩, contDiffOn_nodeFrameChange 𝒜 hr Ψ e he i y₀ hfU hΨ⟩
 
 variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)]
   [Fact (2 < r)]
