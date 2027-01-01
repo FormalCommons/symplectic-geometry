@@ -60,7 +60,8 @@ completes Tau Ceti's `CochainComplex.mappingCone.map_sub` and `map_zsmul`; its p
 `map_sub`. Two composites of maps of mapping cones along commutative squares agree when the
 composites of their vertical maps do (`CochainComplex.mappingCone.map_comp_map`), which
 generalizes Tau Ceti's `CochainComplex.mappingCone.map_comp_map_id_id`; its proof is that of
-`map_comp_map_id_id`.
+`map_comp_map_id_id`. Along equal squares the maps agree through `eqToHom` of the equal cones
+(`CochainComplex.mappingCone.map_congr`).
 
 The file also makes Tau Ceti's mapping cone functor `CategoryTheory.NatTrans.mappingConeFunctor τ`
 of a natural transformation `τ : F ⟶ G`, with values in cochain complexes, functorial in
@@ -305,6 +306,16 @@ lemma map_comp_map {a : K₁ ⟶ K₂} {b : L₁ ⟶ L₂} (comm : φ₁ ≫ b =
     map φ₁ φ₂ a b comm ≫ map φ₂ ψ₂ e₂ f₂ comm₂ = map φ₁ ψ₁ e₁ f₁ comm₁ ≫ map ψ₁ ψ₂ a' b' comm' := by
   rw [← map_comp, ← map_comp]
   congr 1
+
+/-- The map of mapping cones along a commutative square is, through `eqToHom` of the equal
+cones, the map along the square with equal horizontal and vertical maps. -/
+lemma map_congr {φ₁' : K₁ ⟶ L₁} {φ₂' : K₂ ⟶ L₂} {a a' : K₁ ⟶ K₂} {b b' : L₁ ⟶ L₂}
+    (h₁ : φ₁ = φ₁') (h₂ : φ₂ = φ₂') (ha : a = a') (hb : b = b') (comm : φ₁ ≫ b = a ≫ φ₂) :
+    map φ₁ φ₂ a b comm =
+      eqToHom (by rw [h₁]) ≫ map φ₁' φ₂' a' b' (by subst h₁ h₂ ha hb; exact comm) ≫
+        eqToHom (by rw [h₂]) := by
+  subst h₁ h₂ ha hb
+  simp
 
 end Comp
 

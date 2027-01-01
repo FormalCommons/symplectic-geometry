@@ -24,6 +24,8 @@ compatibilities with the base homeomorphisms and the footprint maps.
   `LinearEquiv.refl` by definition (`ofThickeningHomeomorph_groupEquiv`,
   `ofThickeningHomeomorph_obstructionEquiv`). These are the hypotheses that the virtual complex
   of an isomorphism and the shrinking of an isomorphism ask for.
+* `TauCeti.ImplicitAtlas.Core.Iso.ofEq`: equal atlases are isomorphic by identities, which
+  identifies atlases that are equal by a theorem and not by definition.
 * `TauCeti.ImplicitAtlas.Core.Iso.symm_groupEquiv_eq_refl`,
   `TauCeti.ImplicitAtlas.Core.Iso.trans_groupEquiv_eq_refl` and their analogues for obstruction
   spaces: the inverse of such an isomorphism, and the composite of two, are again identities on
@@ -75,6 +77,39 @@ def ofThickeningHomeomorph (Φ : ∀ I, T I ≃ₜ T' I)
   kuranishi_thickeningHomeomorph := kuranishi_thickeningHomeomorph
   thickeningHomeomorph_mem_regLocus_iff := thickeningHomeomorph_mem_regLocus_iff
   footprintMap_thickeningHomeomorph := footprintMap_thickeningHomeomorph
+
+section OfEq
+
+variable {𝒜₀ : ImplicitAtlas.Core Γ E ρ T act X}
+
+/-- Equal atlases are isomorphic by identities: the isomorphism whose homeomorphisms of
+thickenings, isomorphisms of isotropy groups and isomorphisms of obstruction spaces are
+identities. -/
+def ofEq (h : 𝒜 = 𝒜₀) : 𝒜.Iso 𝒜₀ :=
+  ofThickeningHomeomorph (fun I ↦ Homeomorph.refl (T I)) (fun _ _ _ ↦ rfl)
+    (by subst h; intros; rfl) (by subst h; intros; rfl) (by subst h; intros; rfl)
+    (by subst h; intros; rfl)
+
+@[simp]
+theorem ofEq_groupEquiv (h : 𝒜 = 𝒜₀) (α : A) : (ofEq h).groupEquiv α = MulEquiv.refl _ :=
+  (rfl)
+
+@[simp]
+theorem ofEq_obstructionEquiv (h : 𝒜 = 𝒜₀) (α : A) :
+    (ofEq h).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+@[simp]
+theorem ofEq_thickeningHomeomorph (h : 𝒜 = 𝒜₀) (I : Finset A) :
+    (ofEq h).thickeningHomeomorph I = Homeomorph.refl (T I) :=
+  (rfl)
+
+variable (𝒜) in
+@[simp]
+theorem ofEq_rfl : ofEq (rfl : 𝒜 = 𝒜) = refl 𝒜 := by
+  ext <;> simp
+
+end OfEq
 
 variable {T'' : Finset A → Type*} [∀ I, TopologicalSpace (T'' I)] [∀ I, T2Space (T'' I)]
   {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
