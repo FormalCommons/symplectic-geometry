@@ -26,7 +26,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.Order.Fin.Basic
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Geometry.Manifold.ChartedSpace
-import TauCeti.Topology.Closure
 import TauCeti.Topology.Order.OrderClosed
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 
