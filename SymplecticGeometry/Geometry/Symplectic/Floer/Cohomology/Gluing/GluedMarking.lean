@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedSegment
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Marking
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
@@ -31,8 +32,8 @@ For these images to form a `Marking`, the positions `w` must be admissible (`adm
 each `w j` lies off the square-root cores of the necks (`TreeCurve.offSqrtCores`), no `w j` is a
 special point of the segment of the moved domain, and the `w j` are pairwise distinct. These
 conditions do not involve the radii of `hr`, which are only known to exist. Off the square-root
-cores the map into the smoothed tree is injective (`TreeCurve.injOn_smoothingIncl`) and misses the
-flag points (`TreeCurve.NeckDiscs.smoothingNormalizationMap_notMem_flagPointSet`), and a point
+cores the images in the smoothed tree of the extra marks of `deformSegmentMarking` form a marking
+(`TreeCurve.smoothingMarking`), so they are pairwise distinct and miss the flag points, and a point
 there that is not a special point does not meet the two marks
 (`TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne`). The marking itself adds the
 extra marks to those of the glued segment by `TauCeti.NodalGluing.Marking.sumElim`.
@@ -199,212 +200,6 @@ theorem mem_admissibleMarks_iff {α : A} {r : ℕ}
       Function.Injective w :=
   Iff.rfl
 
-/-! ### The marking of the glued segment -/
-
-variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
-  g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
-
-/-- **A point of the segment of a datum, in the glued segment.** The point `p` of the segment of
-`x.domain`, read in the segment of the moved domain (`deformSegmentPoint`), sent into the
-normalization of the gluing of that segment by `TreeCurve.smoothingNormalizationMap` and
-`TrajectoryDomain.glueSmoothingIso`, and then into the glued segment by `gluedSegmentIso`. -/
-def gluedSegmentPoint (α : A)
-    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
-    Σ _ : (g.gluedSegment hr α).V, OnePoint ℂ :=
-  g.gluedSegmentIso hr α (TrajectoryDomain.glueSmoothingIso
-    (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
-    (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)
-    ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-      (g.deformStart_lt_deformStop α)).toTreeCurve.smoothingNormalizationMap _ _
-      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-        (g.deformStart_lt_deformStop α)).eq_of_det_specialVector_eq_zero
-      (g.deformSegmentPoint α p)))
-
-theorem gluedSegmentPoint_def (α : A)
-    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
-    g.gluedSegmentPoint hr α p =
-      g.gluedSegmentIso hr α (TrajectoryDomain.glueSmoothingIso
-        (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
-        (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)
-        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-          (g.deformStart_lt_deformStop α)).toTreeCurve.smoothingNormalizationMap _ _
-          (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-            (g.deformStart_lt_deformStop α)).eq_of_det_specialVector_eq_zero
-          (g.deformSegmentPoint α p))) :=
-  (rfl)
-
-/-- **The class of a point of the segment in the glued domain.** The class of
-`g.gluedSegmentPoint hr α p` in the glued curve of the glued segment, read in the glued curve of
-`g.glueDomain hr`, is the image under `TrajectoryDomain.glueIncl` of the moved domain of the point
-of `x.domain` of the same component and coordinate as `p`. -/
-theorem restrictGluedIncl_mk_gluedSegmentPoint (α : A)
-    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
-    (g.glueDomain hr).data.restrictGluedIncl
-        ((g.glueDomain hr).segmentSet (g.glueStart hr α) (g.glueStop hr α))
-        (Quotient.mk _ (g.gluedSegmentPoint hr α p)) =
-      TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-        (⟨p.1.val, p.2⟩ : Σ _ : g.deformDomain.V, OnePoint ℂ) := by
-  have h1 : Quotient.mk _ (g.gluedSegmentPoint hr α p) =
-      (g.gluedSegmentIso hr α).toIso.gluedCurveHomeomorph (TrajectoryDomain.glueIncl
-        (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
-        (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)
-        (g.deformSegmentPoint α p)) := by
-    rw [TrajectoryDomain.glueIncl_def, TreeCurve.smoothingIncl_def]
-    -- `erw`: the flags of `x.domain` are those of `g.deformDomain` only after unfolding
-    -- `deformDomain`, so `rw` does not see the terms as type correct.
-    erw [NodalGluing.Iso.gluedCurveHomeomorph_mk, NodalGluing.Iso.gluedCurveHomeomorph_mk]
-    rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.coe_toIso, gluedSegmentPoint_def]
-  erw [h1]
-  rw [restrictGluedIncl_gluedCurveHomeomorph_gluedSegmentIso_glueIncl,
-    segmentIncl_deformSegmentPoint]
-
-/-- An admissible position of an extra mark, read in the segment of the moved domain, lies off the
-square-root cores of that segment and is no flag point of a node with vanishing gluing
-parameter. -/
-theorem deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints {α : A} {r : ℕ}
-    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
-    g.deformSegmentPoint α (w j) ∈
-      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-        (g.deformStart_lt_deformStop α)).offSqrtCores
-        (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-          (g.deformStart_lt_deformStop α)).centeredCoord
-        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-          (g.deformStart_lt_deformStop α)).glueParam
-          (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
-          (g.nodeParam ∘ Subtype.val)) \
-      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-        (g.deformStart_lt_deformStop α)).zeroFlagPoints
-        (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-          (g.deformStart_lt_deformStop α)).specialVector
-        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-          (g.deformStart_lt_deformStop α)).glueParam
-          (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
-          (g.nodeParam ∘ Subtype.val)) := by
-  refine ⟨TrajectoryDomain.mem_offSqrtCores_segment _ (hw.1 j), ?_⟩
-  · intro hz
-    obtain ⟨e, -, he⟩ := TreeCurve.mem_zeroFlagPoints_iff.1 hz
-    rw [TreeCurve.ofHomogeneous_specialVector] at he
-    exact hw.2.1 j (.inl e) he
-
-/-- Admissible positions of extra marks give pairwise distinct points of the glued segment:
-off the square-root cores, `TreeCurve.smoothingIncl` is injective (`TreeCurve.injOn_smoothingIncl`).
--/
-private theorem gluedSegmentPoint_injective {α : A} {r : ℕ}
-    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) :
-    Function.Injective fun j ↦ g.gluedSegmentPoint hr α (w j) := by
-  intro j k hjk
-  simp only [gluedSegmentPoint_def, EmbeddingLike.apply_eq_iff_eq] at hjk
-  refine hw.2.2 (g.deformSegmentPoint_injective α (TreeCurve.injOn_smoothingIncl
-    (h := TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
-    (hy := TreeCurve.eq_of_det_specialVector_eq_zero _) (TreeCurve.specialVector_ne_zero _)
-    (g.deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints hw j)
-    (g.deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints hw k) ?_))
-  rw [TreeCurve.smoothingIncl_def, TreeCurve.smoothingIncl_def, hjk]
-
-/-- The point of an admissible position of an extra mark in the glued segment is no flag point
-(`TreeCurve.NeckDiscs.smoothingNormalizationMap_notMem_flagPointSet`). -/
-private theorem gluedSegmentPoint_notMem_flagPointSet {α : A} {r : ℕ}
-    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
-    g.gluedSegmentPoint hr α (w j) ∉ flagPointSet (g.gluedSegment hr α).data := by
-  have hP := g.deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints hw j
-  have hr' := (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α)
-    hr).choose_spec
-  rw [gluedSegmentPoint_def, AuxiliaryIso.apply_mem_flagPointSet_iff,
-    AuxiliaryIso.apply_mem_flagPointSet_iff]
-  exact hr'.smoothingNormalizationMap_notMem_flagPointSet
-    (TreeCurve.specialVector_ne_zero _) ⟨hr'.offSqrtCores_subset_offNecks hP.1, hP.2⟩
-
-/-- The point of an admissible position of an extra mark in the glued segment is neither of the
-two marks of the glued segment
-(`TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne`). -/
-private theorem gluedSegmentPoint_ne_marking_point {α : A} {r : ℕ}
-    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) (l : Fin 2) :
-    g.gluedSegmentPoint hr α (w j) ≠ (g.gluedSegment hr α).marking.point l := by
-  have hP := g.deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints hw j
-  have hr' := (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α)
-    hr).choose_spec
-  intro heq
-  rw [← (g.gluedSegmentIso hr α).apply_point l, gluedSegmentPoint_def,
-    EmbeddingLike.apply_eq_iff_eq] at heq
-  refine TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne
-    (h := TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
-    (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg) hr'
-    (hr'.offSqrtCores_subset_offNecks hP.1) (hw.2.1 j) (σ := .inr l) (by simp) ?_
-  rw [Marking.specialPoint_inr, TrajectoryDomain.glueIncl_marking_point,
-    TrajectoryDomain.glueIncl_def, TreeCurve.smoothingIncl_def]
-  -- `erw`, as in `restrictGluedIncl_mk_gluedSegmentPoint`: the flags of `x.domain` are those of
-  -- `g.deformDomain` only after unfolding.
-  erw [NodalGluing.Iso.gluedCurveHomeomorph_mk]
-  rw [AuxiliaryIso.coe_toIso]
-  exact congrArg (Quotient.mk _) heq
-
-/-- **The marking of the glued segment by the extra marks.** For admissible positions `w` of `r`
-extra marks (`admissibleMarks`), the marks of the glued segment `g.gluedSegment hr α` labelled by
-`Fin 2 ⊕ Fin r`: the label `inl l` marks the mark `l` of the glued segment, and the label `inr j`
-the point `g.gluedSegmentPoint hr α (w j)` (`TauCeti.NodalGluing.Marking.sumElim`). -/
-def gluedMarking (α : A) {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
-    Marking (g.gluedSegment hr α).data (Fin 2 ⊕ Fin r) :=
-  (g.gluedSegment hr α).marking.sumElim (fun j ↦ g.gluedSegmentPoint hr α (w j))
-    (g.gluedSegmentPoint_injective hr hw) fun j ↦
-      ⟨g.gluedSegmentPoint_notMem_flagPointSet hr hw j,
-        g.gluedSegmentPoint_ne_marking_point hr hw j⟩
-
-/-- The mark `inl l` of `gluedMarking` is the mark `l` of the glued segment. -/
-@[simp]
-theorem gluedMarking_point_inl (α : A) {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (l : Fin 2) :
-    (g.gluedMarking hr α w hw).point (.inl l) = (g.gluedSegment hr α).marking.point l :=
-  Marking.point_sumElim_inl ..
-
-/-- The mark `inr j` of `gluedMarking` is the point of `w j` in the glued segment. -/
-@[simp]
-theorem gluedMarking_point_inr (α : A) {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
-    (g.gluedMarking hr α w hw).point (.inr j) = g.gluedSegmentPoint hr α (w j) :=
-  Marking.point_sumElim_inr ..
-
-/-- Forgetting the extra marks of `gluedMarking` gives back the marking of the glued segment. -/
-@[simp]
-theorem reindex_inl_gluedMarking (α : A) {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
-    (g.gluedMarking hr α w hw).reindex .inl = (g.gluedSegment hr α).marking :=
-  Marking.reindex_inl_sumElim ..
-
-/-- The special points of a component for `gluedMarking` are those for the marking of the glued
-segment, together with the extra marks that lie on that component. -/
-@[simp]
-theorem specialPoints_gluedMarking (α : A) {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (i : (g.gluedSegment hr α).V) :
-    (g.gluedMarking hr α w hw).specialPoints i =
-      (g.gluedSegment hr α).marking.specialPoints i ∪
-        Sigma.mk (β := fun _ ↦ OnePoint ℂ) i ⁻¹'
-          Set.range fun j ↦ g.gluedSegmentPoint hr α (w j) :=
-  Marking.specialPoints_sumElim ..
-
-/-- **The class of the mark `inr j` in the glued domain.** The class of the mark `inr j` of
-`gluedMarking` in the glued curve of the glued segment, read in the glued curve of
-`g.glueDomain hr`, is the image under `TrajectoryDomain.glueIncl` of the moved domain of the point
-of `x.domain` of the same component and coordinate as `w j`. -/
-theorem restrictGluedIncl_mk_gluedMarking_point_inr (α : A) {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
-    (g.glueDomain hr).data.restrictGluedIncl
-        ((g.glueDomain hr).segmentSet (g.glueStart hr α) (g.glueStop hr α))
-        (Quotient.mk _ ((g.gluedMarking hr α w hw).point (.inr j))) =
-      TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-        (⟨(w j).1.val, (w j).2⟩ : Σ _ : g.deformDomain.V, OnePoint ℂ) := by
-  rw [gluedMarking_point_inr, restrictGluedIncl_mk_gluedSegmentPoint]
-
 /-! ### The marking of the segment of the moved domain -/
 
 /-- **The marks of the segment of the moved domain** are those of the segment of `x.domain`,
@@ -492,6 +287,224 @@ theorem deformSegmentMarking_point (α : A) {r : ℕ}
   rcases l with l | j
   · rw [deformSegmentMarking_point_inl, Sum.elim_inl, deformSegmentPoint_marking_point]
   · rw [deformSegmentMarking_point_inr, Sum.elim_inr]
+
+/-! ### The marking of the glued segment -/
+
+variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
+  g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+
+/-- **A point of the segment of a datum, in the glued segment.** The point `p` of the segment of
+`x.domain`, read in the segment of the moved domain (`deformSegmentPoint`), sent into the
+normalization of the gluing of that segment by `TreeCurve.smoothingNormalizationMap` and
+`TrajectoryDomain.glueSmoothingIso`, and then into the glued segment by `gluedSegmentIso`. -/
+def gluedSegmentPoint (α : A)
+    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    Σ _ : (g.gluedSegment hr α).V, OnePoint ℂ :=
+  g.gluedSegmentIso hr α (TrajectoryDomain.glueSmoothingIso
+    (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+    (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)
+    ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).toTreeCurve.smoothingNormalizationMap _ _
+      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).eq_of_det_specialVector_eq_zero
+      (g.deformSegmentPoint α p)))
+
+theorem gluedSegmentPoint_def (α : A)
+    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    g.gluedSegmentPoint hr α p =
+      g.gluedSegmentIso hr α (TrajectoryDomain.glueSmoothingIso
+        (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+        (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)
+        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).toTreeCurve.smoothingNormalizationMap _ _
+          (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+            (g.deformStart_lt_deformStop α)).eq_of_det_specialVector_eq_zero
+          (g.deformSegmentPoint α p))) :=
+  (rfl)
+
+/-- **The class of a point of the segment in the glued domain.** The class of
+`g.gluedSegmentPoint hr α p` in the glued curve of the glued segment, read in the glued curve of
+`g.glueDomain hr`, is the image under `TrajectoryDomain.glueIncl` of the moved domain of the point
+of `x.domain` of the same component and coordinate as `p`. -/
+theorem restrictGluedIncl_mk_gluedSegmentPoint (α : A)
+    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    (g.glueDomain hr).data.restrictGluedIncl
+        ((g.glueDomain hr).segmentSet (g.glueStart hr α) (g.glueStop hr α))
+        (Quotient.mk _ (g.gluedSegmentPoint hr α p)) =
+      TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+        (⟨p.1.val, p.2⟩ : Σ _ : g.deformDomain.V, OnePoint ℂ) := by
+  have h1 : Quotient.mk _ (g.gluedSegmentPoint hr α p) =
+      (g.gluedSegmentIso hr α).toIso.gluedCurveHomeomorph (TrajectoryDomain.glueIncl
+        (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+        (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)
+        (g.deformSegmentPoint α p)) := by
+    rw [TrajectoryDomain.glueIncl_def, TreeCurve.smoothingIncl_def]
+    -- `erw`: the flags of `x.domain` are those of `g.deformDomain` only after unfolding
+    -- `deformDomain`, so `rw` does not see the terms as type correct.
+    erw [NodalGluing.Iso.gluedCurveHomeomorph_mk, NodalGluing.Iso.gluedCurveHomeomorph_mk]
+    rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.coe_toIso, gluedSegmentPoint_def]
+  erw [h1]
+  rw [restrictGluedIncl_gluedCurveHomeomorph_gluedSegmentIso_glueIncl,
+    segmentIncl_deformSegmentPoint]
+
+/-- An admissible position of an extra mark, read in the segment of the moved domain, lies off the
+square-root cores of that segment and is no flag point of a node with vanishing gluing
+parameter. -/
+theorem deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints {α : A} {r : ℕ}
+    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
+    g.deformSegmentPoint α (w j) ∈
+      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).offSqrtCores
+        (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).centeredCoord
+        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).glueParam
+          (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
+          (g.nodeParam ∘ Subtype.val)) \
+      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).zeroFlagPoints
+        (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).specialVector
+        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).glueParam
+          (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
+          (g.nodeParam ∘ Subtype.val)) := by
+  refine ⟨TrajectoryDomain.mem_offSqrtCores_segment _ (hw.1 j), fun hz ↦ ?_⟩
+  apply TreeCurve.marking_point_notMem_zeroFlagPoints
+    (m := (g.deformSegmentMarking α w hw).reindex Function.Embedding.inr) _ j
+  rwa [Marking.point_reindex, Function.Embedding.inr_apply, deformSegmentMarking_point_inr]
+
+/-- The point of an admissible position of an extra mark in the glued segment is the image, under
+`TrajectoryDomain.glueSmoothingIso` and `gluedSegmentIso`, of the mark of the smoothed segment
+given by `TreeCurve.smoothingMarking` for the extra marks of `deformSegmentMarking`. -/
+private theorem gluedSegmentPoint_eq_smoothingMarking_point {α : A} {r : ℕ}
+    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
+    g.gluedSegmentPoint hr α (w j) =
+      g.gluedSegmentIso hr α (TrajectoryDomain.glueSmoothingIso
+        (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+        (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)
+        ((TreeCurve.smoothingMarking
+          (m := (g.deformSegmentMarking α w hw).reindex Function.Embedding.inr) _
+          (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+          (TreeCurve.eq_of_det_specialVector_eq_zero _)
+          fun k ↦ by
+            rw [Marking.point_reindex, Function.Embedding.inr_apply,
+              deformSegmentMarking_point_inr]
+            exact (g.deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints hw k).1).point
+          j)) := by
+  rw [gluedSegmentPoint_def, TreeCurve.smoothingMarking_point, Marking.point_reindex,
+    Function.Embedding.inr_apply, deformSegmentMarking_point_inr]
+
+/-- Admissible positions of extra marks give pairwise distinct points of the glued segment, by
+`TreeCurve.smoothingMarking`. -/
+private theorem gluedSegmentPoint_injective {α : A} {r : ℕ}
+    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) :
+    Function.Injective fun j ↦ g.gluedSegmentPoint hr α (w j) := by
+  intro j k hjk
+  simp only [g.gluedSegmentPoint_eq_smoothingMarking_point hr hw,
+    EmbeddingLike.apply_eq_iff_eq] at hjk
+  exact Marking.point_injective _ hjk
+
+/-- The point of an admissible position of an extra mark in the glued segment is no flag point,
+by `TreeCurve.smoothingMarking`. -/
+private theorem gluedSegmentPoint_notMem_flagPointSet {α : A} {r : ℕ}
+    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
+    g.gluedSegmentPoint hr α (w j) ∉ flagPointSet (g.gluedSegment hr α).data := by
+  rw [g.gluedSegmentPoint_eq_smoothingMarking_point hr hw, AuxiliaryIso.apply_mem_flagPointSet_iff,
+    AuxiliaryIso.apply_mem_flagPointSet_iff]
+  exact Marking.point_notMem_flagPointSet _ j
+
+/-- The point of an admissible position of an extra mark in the glued segment is neither of the
+two marks of the glued segment
+(`TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne`). -/
+private theorem gluedSegmentPoint_ne_marking_point {α : A} {r : ℕ}
+    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) (l : Fin 2) :
+    g.gluedSegmentPoint hr α (w j) ≠ (g.gluedSegment hr α).marking.point l := by
+  have hP := (g.deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints hw j).1
+  have hr' := (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α)
+    hr).choose_spec
+  intro heq
+  rw [← (g.gluedSegmentIso hr α).apply_point l, gluedSegmentPoint_def,
+    EmbeddingLike.apply_eq_iff_eq] at heq
+  refine TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne
+    (h := TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+    (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg) hr'
+    (hr'.offSqrtCores_subset_offNecks hP) (hw.2.1 j) (σ := .inr l) (by simp) ?_
+  rw [Marking.specialPoint_inr, TrajectoryDomain.glueIncl_marking_point,
+    TrajectoryDomain.glueIncl_def, TreeCurve.smoothingIncl_def]
+  -- `erw`, as in `restrictGluedIncl_mk_gluedSegmentPoint`: the flags of `x.domain` are those of
+  -- `g.deformDomain` only after unfolding.
+  erw [NodalGluing.Iso.gluedCurveHomeomorph_mk]
+  rw [AuxiliaryIso.coe_toIso]
+  exact congrArg (Quotient.mk _) heq
+
+/-- **The marking of the glued segment by the extra marks.** For admissible positions `w` of `r`
+extra marks (`admissibleMarks`), the marks of the glued segment `g.gluedSegment hr α` labelled by
+`Fin 2 ⊕ Fin r`: the label `inl l` marks the mark `l` of the glued segment, and the label `inr j`
+the point `g.gluedSegmentPoint hr α (w j)` (`TauCeti.NodalGluing.Marking.sumElim`). -/
+def gluedMarking (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
+    Marking (g.gluedSegment hr α).data (Fin 2 ⊕ Fin r) :=
+  (g.gluedSegment hr α).marking.sumElim (fun j ↦ g.gluedSegmentPoint hr α (w j))
+    (g.gluedSegmentPoint_injective hr hw) fun j ↦
+      ⟨g.gluedSegmentPoint_notMem_flagPointSet hr hw j,
+        g.gluedSegmentPoint_ne_marking_point hr hw j⟩
+
+/-- The mark `inl l` of `gluedMarking` is the mark `l` of the glued segment. -/
+@[simp]
+theorem gluedMarking_point_inl (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (l : Fin 2) :
+    (g.gluedMarking hr α w hw).point (.inl l) = (g.gluedSegment hr α).marking.point l :=
+  Marking.point_sumElim_inl ..
+
+/-- The mark `inr j` of `gluedMarking` is the point of `w j` in the glued segment. -/
+@[simp]
+theorem gluedMarking_point_inr (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
+    (g.gluedMarking hr α w hw).point (.inr j) = g.gluedSegmentPoint hr α (w j) :=
+  Marking.point_sumElim_inr ..
+
+/-- Forgetting the extra marks of `gluedMarking` gives back the marking of the glued segment. -/
+@[simp]
+theorem reindex_inl_gluedMarking (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
+    (g.gluedMarking hr α w hw).reindex .inl = (g.gluedSegment hr α).marking :=
+  Marking.reindex_inl_sumElim ..
+
+/-- The special points of a component for `gluedMarking` are those for the marking of the glued
+segment, together with the extra marks that lie on that component. -/
+@[simp]
+theorem specialPoints_gluedMarking (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (i : (g.gluedSegment hr α).V) :
+    (g.gluedMarking hr α w hw).specialPoints i =
+      (g.gluedSegment hr α).marking.specialPoints i ∪
+        Sigma.mk (β := fun _ ↦ OnePoint ℂ) i ⁻¹'
+          Set.range fun j ↦ g.gluedSegmentPoint hr α (w j) :=
+  Marking.specialPoints_sumElim ..
+
+/-- **The class of the mark `inr j` in the glued domain.** The class of the mark `inr j` of
+`gluedMarking` in the glued curve of the glued segment, read in the glued curve of
+`g.glueDomain hr`, is the image under `TrajectoryDomain.glueIncl` of the moved domain of the point
+of `x.domain` of the same component and coordinate as `w j`. -/
+theorem restrictGluedIncl_mk_gluedMarking_point_inr (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
+    (g.glueDomain hr).data.restrictGluedIncl
+        ((g.glueDomain hr).segmentSet (g.glueStart hr α) (g.glueStop hr α))
+        (Quotient.mk _ ((g.gluedMarking hr α w hw).point (.inr j))) =
+      TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+        (⟨(w j).1.val, (w j).2⟩ : Σ _ : g.deformDomain.V, OnePoint ℂ) := by
+  rw [gluedMarking_point_inr, restrictGluedIncl_mk_gluedSegmentPoint]
 
 /-! ### Small gluing parameters give admissible positions -/
 
