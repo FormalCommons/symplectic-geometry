@@ -356,6 +356,22 @@ theorem deformationSliceBoundaryPairPresheaf_obj_obj {I J B : Finset A} (hIJ : I
           (𝒜.deformationSliceSupportHom hIJ hJB) K.unop)ᶜ :=
   (rfl)
 
+/-- An element `g` of `Γ_B` acts on the pair on the boundary slice `N` of a compact set `K` by the
+map of pairs induced by `q ↦ g • q`, for the action `deformationSliceBoundaryMulAction` on `N`. -/
+theorem deformationSliceBoundaryPairPresheaf_obj_map {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (g : (α : B) → Γ α) :
+    ((𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB).obj K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+      TopPair.ofSubsetMap
+        (TopCat.ofHom (X := TopCat.of (𝒜.deformationSliceBoundary hIJ hJB))
+          ⟨(g • ·), continuous_const_smul g⟩)
+        (mapsTo_smul_compl_relativeConeSupportOf coe_deformationSliceBoundaryMulAction_smul
+          (mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K.unop)) :=
+  (rfl)
+
 /-- The restrictions of the pairs on the boundary slice `N` are induced by the identity of `N`. -/
 theorem deformationSliceBoundaryPairPresheaf_map_app {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) {K L : (Compacts (TopCat.of X))ᵒᵖ} (h : K ⟶ L)
