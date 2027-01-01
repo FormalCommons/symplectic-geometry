@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Model
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
+import TauCeti.Algebra.Homology.Embedding.Extend
 public import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
@@ -64,6 +65,8 @@ chains of the simplices of the generators.
 
 ## Main results
 
+* `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap_comp_d`: `lineBundleModelThomCap`
+  commutes with the singular differentials.
 * `SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply`:
   $p_*(s_* (k_\sigma)_* x ⌢ \tau) = (k_\sigma)_* \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$.
 * `SymplecticGeometry.CircleMFSet.thomComparisonInr_f_fibreFillingCochain_v_chainsLof`:
@@ -166,6 +169,32 @@ theorem lineBundleModelThomCap_apply (m : ℕ)
         ((((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
           (ContinuousMap.const _ (0 : ℂ))))).f (m + 2)).hom x)))) :=
   (rfl)
+
+/-- **`lineBundleModelThomCap` commutes with the singular differentials.** For a singular chain
+`x` of degree `m + 3` of the base cell $\mathrm{cell}(i)$,
+$p_*((\iota_0)_* \partial x ⌢ K_\sigma^* \tau) = \partial \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$.
+No sign appears, since the sign of `TopPair.absolutePushforwardCapChainMap` is already part of
+that chain map. -/
+@[reassoc]
+theorem lineBundleModelThomCap_comp_d (m : ℕ) :
+    lineBundleModelThomCap P R e σ (m + 1) ≫
+        ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 1) m =
+      ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 3) (m + 2) ≫
+        lineBundleModelThomCap P R e σ m := by
+  -- Each factor of `lineBundleModelThomCap_def` commutes with the differentials: the chain maps by
+  -- `Hom.comm`, and the identification of a complex with its extension along `embeddingDownAdd 2`
+  -- by Tau Ceti's `HomologicalComplex.extend_d_comp_extendXIso_hom`.
+  -- The factors pass from one form of the singular chains of a space to another (as a space
+  -- and as the ambient space of a pair with empty subspace), which agree only up to unfolding
+  -- `singularChains`, so the rewrites are up to instances.
+  rw [lineBundleModelThomCap_def, lineBundleModelThomCap_def]
+  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
+    Hom.comm (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
+      (ModuleCat.of R R))) (m + 1) m,
+    ← extend_d_comp_extendXIso_hom_assoc _ _ (i' := m + 1 + 2) (j' := m + 2) (i := m + 1) (j := m)
+      (by simp) (by simp), Hom.comm_assoc, Hom.comm_assoc, Hom.comm_assoc]
+  -- The two sides differ only in writing the degree `m + 3` as `m + 1 + 2`.
+  rfl
 
 /-- **The comparison map on the chains pushed forward along $k_\sigma$.** For a singular chain `x`
 of degree `m + 2` of the base cell $\mathrm{cell}(i)$: the relative chain of $(k_\sigma)_* x$ of
