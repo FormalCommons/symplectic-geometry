@@ -110,10 +110,10 @@ def universalSwap [ContinuousSMul Circle X] :
       totalSpace (ofSpace (TopCat.of X)) × E where
   toFun := universalSwapHomeomorph X E
   map_smul' g p := by
-    refine Prod.ext (totalSpace.ext ?_ rfl) rfl
-    have h := smul_fst (ofSpace (TopCat.of X)) g ((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.2)
-    rw [ofSpace_act_fst_apply', Homeomorph.apply_symm_apply] at h
-    exact h.symm
+    refine Prod.ext ?_ rfl
+    have h := totalSpaceOfSpaceHomeomorph_symm_smul X g (p.1.1, p.2)
+    rw [totalSpaceOfSpaceHomeomorph_symm_apply, totalSpaceOfSpaceHomeomorph_symm_apply] at h
+    exact h
 
 variable [ContinuousSMul Circle X]
 
@@ -132,10 +132,8 @@ lemma universalSwap_apply (p : (X × E) × ULift.{u} circleUniversalSpace) :
 def universalSwapIso :
     TopCat.of (orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace)) ≅
       TopCat.of (orbitRel.Quotient Circle (totalSpace (ofSpace (TopCat.of X)) × E)) :=
-  TopCat.isoOfHomeo <| Homeomorph.Quotient.congr (universalSwapHomeomorph X E) fun a b ↦ by
-    rw [orbitRel_apply, orbitRel_apply, mem_orbit_iff, mem_orbit_iff]
-    refine exists_congr fun g ↦ ?_
-    rw [← (universalSwapHomeomorph X E).injective.eq_iff, ← coe_universalSwap, map_smul]
+  TopCat.isoOfHomeo <| Homeomorph.orbitRelQuotientCongr (universalSwapHomeomorph X E)
+    (coe_universalSwap X E ▸ map_smul (universalSwap X E))
 
 /-- `universalSwapIso` sends the orbit of `p` to the orbit of `universalSwap X E p`. -/
 -- The map is applied as a continuous map between the orbit spaces, not between the `TopCat.of`
@@ -146,7 +144,7 @@ lemma universalSwapIso_hom_mk (p : (X × E) × ULift.{u} circleUniversalSpace) :
     DFunLike.coe (F := C(orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace),
         orbitRel.Quotient Circle (totalSpace (ofSpace (TopCat.of X)) × E)))
       (universalSwapIso X E).hom.hom (Quotient.mk _ p) = Quotient.mk _ (universalSwap X E p) :=
-  (rfl)
+  Homeomorph.orbitRelQuotientCongr_mk _ _ p
 
 /-- The equivariant map $(X \times E) \times ES^1 \to E(X)$, `((x, e), u) ↦ (x, u)`. -/
 def universalProj :
