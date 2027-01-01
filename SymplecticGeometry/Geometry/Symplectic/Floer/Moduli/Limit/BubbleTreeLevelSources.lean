@@ -82,7 +82,11 @@ of an unstable root.
   subsequence (`IsConstRescaledLevels.of_comp`), read in the indexing of a subsequence
   (`IsConstRescaledLevels.reindex`), with weaker sources (`IsConstRescaledLevels.mono`), along an
   embedding as a full subtree (`IsConstRescaledLevels.map_isFullSubtreeEmbedding`), and for a
-  smaller set of levels (`IsConstRescaledLevels.subset`). The maps of sources are injective,
+  smaller set of levels (`IsConstRescaledLevels.subset`), and in `R` with its root pinned at
+  another point (`isConstRescaledLevels_recenter_iff`). A single level has one choice of
+  witnesses exactly when it is a constant level
+  (`IsConstRescaledLevel.isConstRescaledLevels_singleton`,
+  `isConstRescaledLevels_singleton_iff`). The maps of sources are injective,
   since two trees whose sources become equal must already have had rescalings that are not
   equivalent.
 
@@ -789,6 +793,32 @@ theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w
   exact ⟨k, x, rfl⟩
 
 end IsConstRescaledLevels
+
+/-- **One level.** A constant level of a tree of rescaled differences forms, on its own, a set of
+constant levels with one choice of witnesses. -/
+theorem IsConstRescaledLevel.isConstRescaledLevels_singleton {X : R.ι}
+    (h : R.IsConstRescaledLevel U φ Y V X) : R.IsConstRescaledLevels U φ Y V {X} := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hι, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  exact (hι.isConstRescaledLevels hQ hY hV).subset (singleton_subset_iff.2 ⟨x, rfl⟩)
+
+/-- A single level has one choice of witnesses exactly when it is a constant level of a tree of
+rescaled differences. -/
+theorem isConstRescaledLevels_singleton_iff {X : R.ι} :
+    R.IsConstRescaledLevels U φ Y V {X} ↔ R.IsConstRescaledLevel U φ Y V X :=
+  ⟨fun h ↦ h.isConstRescaledLevel rfl, IsConstRescaledLevel.isConstRescaledLevels_singleton⟩
+
+/-- **Pinning the root elsewhere.** A set of levels has one choice of witnesses in
+`R.recenter w₁` exactly when it has one in `R`, with the same witnesses: the two trees have the
+same levels and parents (`isPlacedConstLevelsMap_recenter_iff`). -/
+@[simp]
+theorem isConstRescaledLevels_recenter_iff (w₁ : ℝ × ℝ) {G : Set R.ι} :
+    (R.recenter w₁).IsConstRescaledLevels U φ Y V G ↔ R.IsConstRescaledLevels U φ Y V G := by
+  simp only [isConstRescaledLevels_def]
+  exact ⟨fun ⟨C⟩ ↦ ⟨{ C with isPlacedConstLevelsMap := fun k ↦
+      (isPlacedConstLevelsMap_recenter_iff w₁).1 (C.isPlacedConstLevelsMap k) }⟩,
+    fun ⟨C⟩ ↦ ⟨{ C with isPlacedConstLevelsMap := fun k ↦
+      (isPlacedConstLevelsMap_recenter_iff w₁).2 (C.isPlacedConstLevelsMap k) }⟩⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
