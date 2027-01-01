@@ -99,6 +99,9 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
 
 * `movedDomainMap_of_forall_ne`: off the closed neck discs, the map is `x.u` read through the
   domain motion.
+* `movedDomainMap_eq_normalizationMap_of_forall_ne`: off the closed neck discs, the map is `x.u`
+  on the normalization of `x.domain` (`TrajectoryDomain.normalizationMap`), read through the
+  inverse of the domain motion.
 * `movedDomainMap_centeredPoint`, `movedDomainMap_centeredPoint_breakNode`,
   `movedDomainMap_centeredPoint_bubble`: in a closed neck disc, it is the neck map of its branch;
   at a break, `BreakChart.neckMap`, and at a bubble node, `GluingParam.bubbleNeckMap`.
@@ -430,6 +433,21 @@ theorem movedDomainMap_of_forall_ne {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
     dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, hp'⟩ ↦ hn e w he hw hp'),
     dite_eq_left_of_eq_true (eq_true hp)]
 
+/-- **The map off the neck discs, on the normalization.** At a point `p = (v, w)` that lies in no
+closed neck disc of radius `r e.1` at a branch `e` of a node with nonzero gluing parameter, the
+map on the moved domain is `x.u` on the normalization of `x.domain`, with the value
+`x.cylinderMap 0 0` off the punctured domain, at `(v, (g.domainMotion hy v)⁻¹ w)`. -/
+theorem movedDomainMap_eq_normalizationMap_of_forall_ne {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
+    (hn : ∀ (e : x.domain.Flag × Bool) (w : ℂ),
+      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 → ‖w‖ ≤ r e.1 →
+        g.deformDomain.centeredPoint e w ≠ p) :
+    movedDomainMap hF hy r p = x.domain.normalizationMap x.u (x.cylinderMap 0 0)
+      ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ := by
+  classical
+  rw [movedDomainMap_def,
+    dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, hp'⟩ ↦ hn e w he hw hp'),
+    TrajectoryDomain.normalizationMap_def]
+
 /-- **The map in a neck disc.** If the radii `r` fit the necks of the moved domain, then at the
 point of the centred coordinate `w` at a branch `e` of a node with nonzero gluing parameter, with
 `‖w‖ ≤ r e.1`, the map is the neck map of `e` at `w`. -/
@@ -744,18 +762,9 @@ private theorem movedDomainMap_eq_of_mk_eq {p q : Σ _ : g.deformDomain.V, OnePo
     (hpq : Quotient.mk (gluedRelSetoid x.domain.data) ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ =
       Quotient.mk (gluedRelSetoid x.domain.data) ⟨q.1, (g.domainMotion hy q.1).symm q.2⟩) :
     movedDomainMap hF hy r p = movedDomainMap hF hy r q := by
-  classical
-  by_cases hp : Quotient.mk (gluedRelSetoid x.domain.data)
-      ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ ∈ x.domain.punctured
-  · rw [movedDomainMap_of_forall_ne hF hy hpn hp, movedDomainMap_of_forall_ne hF hy hqn (hpq ▸ hp)]
-    exact congrArg x.u (Subtype.ext hpq)
-  · have hq : Quotient.mk (gluedRelSetoid x.domain.data)
-        ⟨q.1, (g.domainMotion hy q.1).symm q.2⟩ ∉ x.domain.punctured := hpq ▸ hp
-    rw [movedDomainMap_def, movedDomainMap_def,
-      dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, h⟩ ↦ hpn e w he hw h),
-      dite_eq_right_of_eq_false (eq_false hp),
-      dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, h⟩ ↦ hqn e w he hw h),
-      dite_eq_right_of_eq_false (eq_false hq)]
+  rw [movedDomainMap_eq_normalizationMap_of_forall_ne hF hy hpn,
+    movedDomainMap_eq_normalizationMap_of_forall_ne hF hy hqn]
+  exact x.domain.normalizationMap_eq_of_mk_eq_mk x.u _ hpq
 
 /-- **The map agrees at the two flag points of a node with vanishing gluing parameter.** If the
 radii `r` fit the necks of the moved domain and the gluing parameter of the node `f` vanishes, the

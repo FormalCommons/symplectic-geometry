@@ -378,13 +378,11 @@ theorem isHom_regZeroSetOverlapSliceOrientationIso_hom {I J : Finset A} (h : I �
     (by rw [MonoidHom.comp_id, MonoidHom.id_comp])
   simp only [EquivariantStructure.comap_id] at h2
   -- the pullback along `p` of the splitting of the pullback along `P → Z_I → X_I^reg`
-  have h3 := ((EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq
+  have h3 := ((EquivariantStructure.IsHom.pullbackCompIsoOfEq_inv_app_of_eq'
     (e'' := orientationSheafEquivariantStructure k
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
-    (π := MonoidHom.id _) (π' := MonoidHom.id _) hP hzI
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I)) hP hzI
     (TopCat.comp_apply_eq_of_semiconj_of_semiconj (MonoidHom.id _) (MonoidHom.id _) _ _ hP hzI)
     rfl).comap (Finset.restrict₂MonoidHom Γ h)).pullback _ hp
-  simp only [MonoidHom.comp_id, EquivariantStructure.comap_id] at h3
   have hA := (h1.comp (h2.comp h3)).twist
     (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
       (Finset.restrict₂MonoidHom Γ h))

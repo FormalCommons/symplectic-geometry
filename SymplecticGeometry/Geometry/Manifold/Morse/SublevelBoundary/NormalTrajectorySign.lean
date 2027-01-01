@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.Boundary.Sign
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellFrame
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.NormalComparison
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TangentSpace
+import SymplecticGeometry.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
@@ -104,11 +105,8 @@ private theorem map_prodCongr_trajectoryTargetOrientation (φq : MorseChart E f 
             ((Basis.singleton (Fin 1) ℝ).orientation.prod
               (EuclideanSpace.basisFun (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) ℝ).toBasis.orientation
               (finrank_self ℝ) finrank_euclideanSpace_fin)) := by
-  have h1 : Orientation.map (Fin 1) (LinearEquiv.smulOfNeZero ℝ ℝ c hc.ne)
-      (Basis.singleton (Fin 1) ℝ).orientation = -(Basis.singleton (Fin 1) ℝ).orientation := by
-    refine (Orientation.map_eq_neg_iff_det_neg _ _ (by simp)).2 ?_
-    simpa using hc
-  rw [trajectoryTargetOrientation_def, Orientation.map_reindex, Orientation.map_prod, h1,
+  rw [trajectoryTargetOrientation_def, Orientation.map_reindex, Orientation.map_prod,
+    Orientation.map_smulOfNeZero_of_neg_self _ hc,
     Orientation.map_trans, Orientation.map_smulOfNeZero_of_pos _ ha, hu,
     Orientation.prod_neg_left, Orientation.prod_units_smul_right,
     Orientation.reindex_finCongr_reindex_finCongr]

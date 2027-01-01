@@ -7,13 +7,13 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Basic
 import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.Topology.Sheaves.Abelian
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.SliceIso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Cross.BoundarySliceMap
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarNeighbourhood
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.RelativeClass
 import SymplecticGeometry.Algebra.Category.ModuleCat.Stalk
+import SymplecticGeometry.Topology.Sheaves.Abelian
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
@@ -226,10 +226,6 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
       ((-1 : ℤ) ^ finrank ℝ F) • (boundarySliceOrientationSheafMap k hf hn h).hom := by
     simpa using (sheafToPresheaf _ _).map_zsmul (f := boundarySliceOrientationSheafMap k hf hn h)
       (r := (-1 : ℤ) ^ finrank ℝ F)
-  -- instance search does not find the additivity of the stalk functor here, so name it
-  have := TopCat.instAdditivePresheafStalkFunctor (C := ModuleCat.{w} k)
-    (X := TopCat.of C) ((TopCat.ofHom (ContinuousMap.subtypeVal
-      ((f'.halfSpaceModelWithCorners hf').boundary C))) (h.boundarySliceHomeomorph x))
   have hz2 := (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
     ((TopCat.ofHom (ContinuousMap.subtypeVal
       ((f'.halfSpaceModelWithCorners hf').boundary C))) (h.boundarySliceHomeomorph x))).map_zsmul

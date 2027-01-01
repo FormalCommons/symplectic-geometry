@@ -52,13 +52,6 @@ so the two agree on cohomology in every degree, and in particular on `H⁰`.
 Nothing here uses a manifold structure; for a manifold `M` with boundary, the boundary case is
 `N = ∂M`.
 
-For `X = F` with `T = {0}` and `Z = Compacts.coeOrderHom`, the target is the pullback along the
-zero section `TopCat.zeroSectionProd F M` of the relative cone K-presheaf of `univ ×ˢ N ⊆ F × M`
-along `Compacts.coeOrderHom`
-(`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`, from
-`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf`); the last section of the file proves
-this, and compares the supports of the two cones at `K` and at its image under the zero section.
-
 ## Main definitions
 
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCross`: the cross product with `c` as a morphism
@@ -409,47 +402,5 @@ theorem whiskerRight_relativeConeKPresheafOfCycleCross_homologyFunctor_eq (n : �
     (relativeConeKPresheafOfCycleCrossHomotopy μ hc N Z p hc' h hcc' K).homologyMap_eq n
 
 end Homotopy
-
-section ZeroSection
-
-variable {A : Type*} [Category* A] [HasCoproducts.{u} A] [Abelian A] (R' : A) (F : Type u)
-  [Zero F] [TopologicalSpace F] (q : ℤ)
-
-/-- For any `N' ⊆ F × M`, the pullback along the zero section `y ↦ (0, y)` of the relative cone
-K-presheaf of `N'` along `Compacts.coeOrderHom` is the relative cone K-presheaf of `N'` along
-`K ↦ {0} × K` on `M`. -/
-theorem pullback_obj_relativeConeKPresheafOf_zeroSectionProd (N' : Set (F × M)) :
-    (TopCat.KPresheaf.pullback (TopCat.zeroSectionProd F M)).obj
-        (relativeConeKPresheafOf R' N' (Compacts.coeOrderHom (TopCat.of (F × M))) q) =
-      relativeConeKPresheafOf R' N'
-        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) q := by
-  rw [pullback_obj_relativeConeKPresheafOf, coeOrderHom_comp_map_zeroSectionProd]
-
-/-- For the zero section `z : y ↦ (0, y)`, the support of the relative cone of `univ ×ˢ N ⊆ F × M`
-along `Compacts.coeOrderHom` at `z(K)` is its support along `K ↦ {0} ×ˢ K` at `K`. -/
-lemma relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (K : Compacts (TopCat.of M)) :
-    relativeConeSupportOf (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
-        (Compacts.map (TopCat.zeroSectionProd F M)
-          (TopCat.zeroSectionProd F M).hom.continuous K) =
-      relativeConeSupportOf (Set.univ ×ˢ N)
-        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) K := by
-  rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply,
-    ← coeOrderHom_comp_map_zeroSectionProd F]
-  rfl
-
-/-- The preimage under `F × N → univ ×ˢ N` of the support of the relative cone of
-`univ ×ˢ N ⊆ F × M` along `Compacts.coeOrderHom` at `z(K)` lies in `{0} ×ˢ (N ∩ K)`. -/
-lemma preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset
-    (K : Compacts (TopCat.of M)) :
-    prodSubtypeToSubtypeProd (X := F) N ⁻¹'
-        relativeConeSupportOf (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
-          (Compacts.map (TopCat.zeroSectionProd F M)
-          (TopCat.zeroSectionProd F M).hom.continuous K) ⊆
-      prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))
-        K := by
-  rw [relativeConeSupportOf_coeOrderHom_map_zeroSectionProd]
-  exact preimage_relativeConeSupportOf_prodSupportOf_subset N _ K
-
-end ZeroSection
 
 end SymplecticGeometry
