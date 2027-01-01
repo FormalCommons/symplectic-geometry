@@ -108,9 +108,8 @@ variable {G X Y : Type*} [Group G] [MulAction G X] [MulAction G Y]
 `e : X ≃ₜ Y` that commutes with the actions of `G`. -/
 def orbitRelQuotientCongr (e : X ≃ₜ Y) (he : ∀ (g : G) (x : X), e (g • x) = g • e x) :
     MulAction.orbitRel.Quotient G X ≃ₜ MulAction.orbitRel.Quotient G Y :=
-  Homeomorph.Quotient.congr e fun _ _ ↦ exists_congr fun _ ↦ by
-    beta_reduce
-    rw [← he, e.injective.eq_iff]
+  Homeomorph.Quotient.congr e fun _ _ ↦ by
+    simp only [MulAction.orbitRel_apply, MulAction.mem_orbit_iff, ← he, e.injective.eq_iff]
 
 /-- The homeomorphism of orbit spaces induced by `e` sends the orbit of `x` to the orbit of
 `e x`. -/
