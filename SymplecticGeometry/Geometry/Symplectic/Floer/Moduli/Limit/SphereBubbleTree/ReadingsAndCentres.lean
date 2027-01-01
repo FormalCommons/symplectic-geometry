@@ -64,6 +64,10 @@ In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 * `ReadingsAndCentres.surjective_R_root`, `ReadingsAndCentres.surjective_R_fA` and
   `ReadingsAndCentres.surjective_R_fB`: at the root and, where the scales are nonzero, at the
   images of the levels of the trees, the readings send the points of `ℂ` onto the plane.
+* `ReadingsAndCentres.R_fA_of_parent_eq_some`, `ReadingsAndCentres.R_fB_of_parent_eq_some` and
+  `ReadingsAndCentres.R_fA_root`: the reading at the image of a child level is the reading at the
+  image of its parent, recentred and rescaled, and likewise at the image of the root of `SA z`
+  from the root of `T`.
 
 ## References
 
@@ -366,6 +370,36 @@ theorem ReadingsAndCentres.surjective_R_fB (z : B) (i : (SB z).ι) {n : ℕ}
     dsimp only
     rw [D.R_fB, invChart_coe, inv_inv, ContinuousLinearEquiv.apply_symm_apply,
       (SB z).levelCoord_levelRescale hn]⟩
+
+/-- **The reading at a child level of a tree of the affine chart.** If `j` is a child of the level
+`i` of `SA z` and the composed scale of `i` at the step `n` is not zero, the reading at `fA z j`
+is the reading at `fA z i`, recentred at the centre `D.p (fA z j)` and divided by the relative
+scale `(SA z).ε' j n`. -/
+theorem ReadingsAndCentres.R_fA_of_parent_eq_some {z : A} {i j : (SA z).ι}
+    (hij : (SA z).parent j = Option.some i) {n : ℕ} (hn : (SA z).ε i n * (SA z).ε' i n ≠ 0)
+    (y : OnePoint ℂ) :
+    D.R (fA z j) n y = ((SA z).ε' j n)⁻¹ • (D.R (fA z i) n y - D.p (fA z j) n) := by
+  rw [D.R_fA, D.R_fA, D.p_fA z j ((SA z).ne_root_of_parent_eq_some hij),
+    (SA z).levelCoord_of_parent_eq_some hij hn]
+
+/-- **The reading at a child level of a tree of the chart at `∞`.** If `j` is a child of the
+level `i` of `SB z` and the composed scale of `i` at the step `n` is not zero, the reading at
+`fB z j` is the reading at `fB z i`, recentred at the centre `D.p (fB z j)` and divided by the
+relative scale `(SB z).ε' j n`. -/
+theorem ReadingsAndCentres.R_fB_of_parent_eq_some {z : B} {i j : (SB z).ι}
+    (hij : (SB z).parent j = Option.some i) {n : ℕ} (hn : (SB z).ε i n * (SB z).ε' i n ≠ 0)
+    (y : OnePoint ℂ) :
+    D.R (fB z j) n y = ((SB z).ε' j n)⁻¹ • (D.R (fB z i) n y - D.p (fB z j) n) := by
+  rw [D.R_fB, D.R_fB, D.p_fB z j ((SB z).ne_root_of_parent_eq_some hij),
+    (SB z).levelCoord_of_parent_eq_some hij hn]
+
+/-- **The reading at the root of a tree of the affine chart.** At every step, the reading at the
+image of the root of `SA z` is the reading at the root of `T`, recentred at the centre
+`D.p (fA z (SA z).root)` and divided by `ε₀A z n * (SA z).ε' (SA z).root n`. -/
+theorem ReadingsAndCentres.R_fA_root (z : A) (n : ℕ) (y : OnePoint ℂ) :
+    D.R (fA z (SA z).root) n y = (ε₀A z n * (SA z).ε' (SA z).root n)⁻¹ •
+      (D.R T.root n y - D.p (fA z (SA z).root) n) := by
+  rw [D.R_fA, D.R_root, D.p_fA_root, (SA z).levelCoord_root, (SA z).s_root, (SA z).ε_root]
 
 end surjective
 

@@ -41,6 +41,8 @@ chart of the maximal atlas.
   boundary, every chart of the maximal atlas has an open extended target.
 * `ModelWithCorners.isHomeomorph_subtypeVal_interior`: in a manifold without boundary, the
   inclusion of the interior is a homeomorphism.
+* `ModelWithCorners.interior_eq_interior_of_boundaryless`: two models for which `M` has no
+  boundary give it the same interior.
 * `ModelWithCorners.notMem_of_mem_interior_of_subset_boundary`: a point of the interior of `M`
   does not lie in a subset of the boundary.
 * `ModelWithCorners.notMem_compl_union_boundary_of_mem_interior`: a point of `K` in the interior
@@ -152,6 +154,12 @@ theorem isHomeomorph_subtypeVal_interior [BoundarylessManifold I M] :
     IsHomeomorph (ContinuousMap.subtypeVal (I.interior M)) :=
   (Homeomorph.subtypeUnivEquiv
     (Set.eq_univ_iff_forall.1 (I.interior_eq_univ (M := M)))).isHomeomorph
+
+/-- Two models for which `M` has no boundary give it the same interior, all of `M`. -/
+theorem interior_eq_interior_of_boundaryless {E' H' : Type*} [NormedAddCommGroup E']
+    [NormedSpace 𝕜 E'] [TopologicalSpace H'] {J : ModelWithCorners 𝕜 E' H'} [ChartedSpace H' M]
+    [BoundarylessManifold I M] [BoundarylessManifold J M] : I.interior M = J.interior M :=
+  interior_eq_univ.trans interior_eq_univ.symm
 
 /-- A point of the interior of `M` does not lie in a subset `N` of the boundary of `M`. -/
 theorem notMem_of_mem_interior_of_subset_boundary {N : Set M} {x : M} (hx : x ∈ I.interior M)
