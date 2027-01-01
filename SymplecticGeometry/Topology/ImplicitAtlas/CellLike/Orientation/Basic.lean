@@ -19,7 +19,6 @@ import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 import SymplecticGeometry.RepresentationTheory.Trivial
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
@@ -269,16 +268,14 @@ structure Orientation where
   structure of `o_(X_I^reg)`, twisted by `k ⊗ o_s` with the trivial action, to the equivariant
   structure of the orientation sheaf of `Y_I^s` for the restricted action of `Γ_I`. -/
   normalIso_isHom : ∀ (I : Finset A) (s : S),
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
     EquivariantStructure.IsHom
       (((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (σ.regStratumIic I s)
           (σ.mapsTo_regLocusAct_regStratumIic I s)).twist
         (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] line s)))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I s)
           (σ.mapsTo_regLocusAct_regStratumIic I s)))
-      ((normalIso I s).hom ≫
-        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k))
+      (normalIso I s).hom
   /-- The compatibility of `normalIso` with the footprint maps: on `C_IJ ∩ Y_J^s`, the pullback
   of `normalIso J s` followed by the slice comparison of the closed strata agrees with the swap
   of the twists (`Sheaf.sheafComposeIhomCompIhomIso`), the slice comparison of the regular loci
@@ -1072,33 +1069,28 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
 
 open EquivariantStructure in
 /-- **Condition 3 of the restricted orientation data is `Γ_I`-equivariant.** For `t ≤ s`, the
-isomorphism `restrictNormalIso s I t`, read in the orientation sheaf of the closed stratum `Y'` of
-`t` of `σ.restrictCellLikeStratification s` through
-`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`, is a morphism of equivariant sheaves: from
-the restriction to `Y'` of the equivariant structure of the orientation sheaf of the regular locus
-of `σ.restrictAtlas s` at `I`, twisted by `k ⊗ (o_t ⊗ o_s^∨)` with the trivial action, to the
-equivariant structure of the orientation sheaf of `Y'` for the action of `Γ_I` restricted from
-that regular locus. This is the field `normalIso_isHom` for the restricted data. -/
+isomorphism `restrictNormalIso s I t` into the orientation sheaf of the closed stratum `Y'` of
+`t` of `σ.restrictCellLikeStratification s` is a morphism of equivariant sheaves: from the
+restriction to `Y'` of the equivariant structure of the orientation sheaf of the regular locus of
+`σ.restrictAtlas s` at `I`, twisted by `k ⊗ (o_t ⊗ o_s^∨)` with the trivial action, to
+`TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of `Y'` for the action of
+`Γ_I` restricted from that regular locus. This is the field `normalIso_isHom` for the restricted
+data. -/
 theorem isHom_restrictNormalIso_hom :
-    letI := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-      t).chartedSpace
     EquivariantStructure.IsHom
       ((((σ.restrictAtlas s).regLocusOrientationSheafEquivariantStructure k I).restrict
           ((σ.restrictCellLikeStratification s).regStratumIic I t)
           ((σ.restrictCellLikeStratification s).mapsTo_regLocusAct_regStratumIic I t)).twist
         (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.restrictLine s t)))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+          t).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of ((σ.restrictAtlas s).regLocus I))
           ((σ.restrictAtlas s).regLocusAct I)
           ((σ.restrictCellLikeStratification s).regStratumIic I t)
           ((σ.restrictCellLikeStratification s).mapsTo_regLocusAct_regStratumIic I t)))
-      ((o.restrictNormalIso s I t).hom ≫
-        eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-          t).orientationSheaf_def k)) := by
+      (o.restrictNormalIso s I t).hom := by
   let := (σ.restrictAtlas s).regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace I
-  let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-      t).chartedSpace
   -- the inclusion `ι : Y_I^t → Y_I^s` is equivariant
   have hι : ∀ (g : (α : I) → Γ α) y,
       ofHom (ContinuousMap.inclusion
@@ -1152,9 +1144,7 @@ theorem isHom_restrictNormalIso_hom :
     rw [Iso.app_hom, TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom]
     exact IsHom.pullbackPushforwardBaseChange_app _ _ _ _ _ _
   have h3 := ((σ.isHom_restrictRegLocusOrientationSheafIso_hom k I s).comp
-    (IsHom.inv (φ := o.normalIso I s)
-      ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
-        (o.normalIso_isHom I s)))).pullback _ hι
+    (IsHom.inv (φ := o.normalIso I s) (o.normalIso_isHom I s))).pullback _ hι
   have h4 := IsHom.pullbackSheafComposeIso_hom_app_twist (eX.restrict _ hYs)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s)) hι
   have h5 : IsHom ((eX.restrict _ hYs).pullback _ hι) (eX.restrict _ hYt)
@@ -1187,13 +1177,9 @@ theorem isHom_restrictNormalIso_hom :
     rw [Representation.trivial_tprod_trivial]
     exact isHom_twist_trivial_sheafCompose_map_pre_app (eX.restrict _ hYt)
       (o.restrictLineBaseChangeIso s t).inv.hom
-  have h8 := (IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
-    (o.normalIso_isHom I t)
-  have h9 := (IsHom.inv (φ := σ.restrictRegStratumIicOrientationSheafIso k I s t)
-      (σ.isHom_restrictRegStratumIicOrientationSheafIso_hom k I s t)).comp
-    ((((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-      t).isHom_eqToHom_orientationSheaf_def k _).pushforward _
-      (σ.restrictRegStratumIicHomeomorph_restrictAction I s t))
+  have h8 := o.normalIso_isHom I t
+  have h9 := IsHom.inv (φ := σ.restrictRegStratumIicOrientationSheafIso k I s t)
+    (σ.isHom_restrictRegStratumIicOrientationSheafIso_hom k I s t)
   have key := h1.comp ((((h2.comp (h3.comp (h4.comp (h5.twist _)))).twist _).comp
     (h6.comp (h7.comp (h8.comp h9)))))
   convert key using 1
