@@ -316,9 +316,10 @@ theorem contMDiffAt_comp_centeredPoint_iff {E' H' N : Type*} [NormedAddCommGroup
     Diffeomorph.constSmul 𝓘(ℝ, ℂ) ⊤ (C.centeredMoebius e)
   have hF : F ∘ C.centeredPoint e =
       ((F ∘ Sigma.mk (flagPoint C.data e).1) ∘ Φ) ∘ ((↑) : ℂ → OnePoint ℂ) :=
-    funext fun w ↦ congrArg F (Sigma.ext rfl (heq_of_eq (C.snd_centeredPoint e w)))
+    funext fun w ↦ congrArg F
+      (Sigma.ext (C.fst_centeredPoint e w) (heq_of_eq (C.snd_centeredPoint e w)))
   have hp : C.centeredPoint e w = ⟨(flagPoint C.data e).1, Φ w⟩ :=
-    Sigma.ext rfl (heq_of_eq (C.snd_centeredPoint e w))
+    Sigma.ext (C.fst_centeredPoint e w) (heq_of_eq (C.snd_centeredPoint e w))
   rw [hF, hp, TauCeti.contMDiffAt_sigma_iff, ← Φ.contMDiffAt_comp_diffeomorph_iff le_top]
   exact (OnePoint.isLocalDiffeomorph_coe_real (n := ⊤) w).contMDiffAt_comp_iff le_top
 
