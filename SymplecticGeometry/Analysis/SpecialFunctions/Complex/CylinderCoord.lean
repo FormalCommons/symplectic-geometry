@@ -43,6 +43,8 @@ coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `�
   through `Complex.cylinderExp`.
 * `Complex.cylinderExp_add`, `Complex.cylinderCoord_mul`: they exchange addition on the
   cylinder and multiplication on `ℂ \ {0}`.
+* `Complex.cylinderCoord_ofReal_of_nonneg`: the cylindrical coordinates of a real `r ≥ 0` are
+  `(log r / (2π), 0)`.
 * `OnePoint.cylinderCoord_coe_mul`: on the Riemann sphere, the dilation by `a ≠ 0` adds
   `Complex.cylinderCoord a` to the cylindrical coordinates, translating `s` by `log ‖a‖ / (2π)`
   and rotating `t` by the class of `arg a / (2π)`.
@@ -99,6 +101,13 @@ theorem cylinderCoord_snd (z : ℂ) :
 @[simp]
 theorem cylinderCoord_zero : cylinderCoord 0 = (0, 0) := by
   simp [cylinderCoord_def]
+
+/-- The cylindrical coordinates of a nonnegative real `r` are `(log r / (2π), 0)`; for `r = 0`
+both sides are `(0, 0)`. -/
+@[simp]
+theorem cylinderCoord_ofReal_of_nonneg {r : ℝ} (hr : 0 ≤ r) :
+    cylinderCoord (r : ℂ) = (Real.log r / (2 * π), 0) := by
+  simp [cylinderCoord_def, arg_ofReal_of_nonneg hr, abs_of_nonneg hr]
 
 /-- The angular coordinate of `z`, seen in the unit circle, is `exp (i arg z)`. -/
 theorem toCircle_cylinderCoord_snd (z : ℂ) :

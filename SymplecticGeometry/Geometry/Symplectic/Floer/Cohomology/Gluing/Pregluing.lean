@@ -76,8 +76,11 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
 * `movedDomainMap_centeredPoint`, `movedDomainMap_centeredPoint_breakNode`,
   `movedDomainMap_centeredPoint_bubble`: in a closed neck disc, it is the neck map of its branch;
   at a break, `BreakChart.neckMap`, and at a bubble node, `GluingParam.bubbleNeckMap`.
+* `exists_breakNeckCoord_eq_of_mul_eq`: at a glued break, the points of the neck of the two
+  branches at two centred coordinates `w`, `w'` that the plumbing identifies, `w w' = a j ^ (2π)`,
+  have the same first coordinate and second coordinates that differ by an integer.
 * `movedNeckMap_breakNode_eq_of_mul_eq`: at a glued break, the neck maps of the two branches
-  agree at two centred coordinates `w`, `w'` that the plumbing identifies, `w w' = a j ^ (2π)`.
+  agree at two centred coordinates `w`, `w'` that the plumbing identifies.
 * `movedDomainMap_of_breakParam_eq_zero_of_nodeParam_eq_zero`, `movedDomainMap_zero`: the map
   when every parameter vanishes, and at `g = 0`.
 * `movedDomainMap_centeredPoint_not_of_mul_eq`, `movedDomainMap_eq_of_glueIncl_eq_bubble`: at a
@@ -237,68 +240,75 @@ theorem movedNeckMap_bubble (hF : Module.finrank ℝ F = Module.finrank ℝ E)
   classical
   rw [movedNeckMap_def, dite_eq_right_of_eq_false (eq_false f.property)]
 
-/-- The case of `GluingParam.movedNeckMap_breakNode_eq_of_mul_eq` where `b` is the side of the
-cylinder `j`. -/
-private theorem neckMap_breakNeckCoord_eq_of_mul_eq (hF : Module.finrank ℝ F = Module.finrank ℝ E)
-    {j : Fin x.domain.length} (hj : 0 < g.breakParam j) {w w' : ℂ}
-    (hww : w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ)) {b : Bool}
-    (hb : b = (x.domain.breakBranch j).2) :
-    (x.breakChart hF j).neckMap (g.breakNeckLength j) (g.breakNeckCoord j b w) =
-      (x.breakChart hF j).neckMap (g.breakNeckLength j) (g.breakNeckCoord j (!b) w') := by
-  have hpos : 0 < g.breakParam j ^ (2 * π) := Real.rpow_pos_of_pos hj _
-  have hw : w ≠ 0 := by
-    rintro rfl
-    rw [zero_mul, eq_comm, Complex.ofReal_eq_zero] at hww
-    exact hpos.ne' hww
-  have hw' : w' ≠ 0 := by
-    rintro rfl
-    rw [mul_zero, eq_comm, Complex.ofReal_eq_zero] at hww
-    exact hpos.ne' hww
-  -- The moduli: `log ‖w‖ + log ‖w'‖ = 2π log (a j)`.
-  have hnorm : Real.log ‖w‖ + Real.log ‖w'‖ = 2 * π * Real.log (g.breakParam j) := by
-    rw [← Real.log_mul (norm_ne_zero_iff.2 hw) (norm_ne_zero_iff.2 hw'), ← norm_mul, hww,
-      Complex.norm_real, Real.norm_of_nonneg hpos.le, Real.log_rpow hj]
-  -- The arguments: `arg w + arg w' ∈ 2πℤ`, since `w w'` is a positive real.
-  obtain ⟨n, hn⟩ : ∃ n : ℤ, n • (2 * π) = Complex.arg w + Complex.arg w' := by
-    have h := Complex.arg_mul_coe_angle hw hw'
-    rw [hww, Complex.arg_ofReal_of_nonneg hpos.le, ← Real.Angle.coe_add, eq_comm] at h
-    exact Real.Angle.coe_eq_zero_iff.1 (by exact_mod_cast h)
-  rw [zsmul_eq_mul] at hn
-  have hb' : (!b) ≠ (x.domain.breakBranch j).2 := by simp [hb]
-  rw [breakNeckCoord_of_eq g hb, breakNeckCoord_of_ne g hb', Complex.cylinderCoord_fst,
-    Complex.cylinderCoord_fst]
-  have h₁ : -(Real.log ‖w‖ / (2 * π)) - g.breakNeckLength j =
-      Real.log ‖w'‖ / (2 * π) + g.breakNeckLength j := by
-    rw [breakNeckLength_def]
-    field_simp
-    linarith
-  have h₂ : -Complex.arg w / (2 * π) = Complex.arg w' / (2 * π) + ((-n : ℤ) : ℝ) := by
+/-- **The points of the neck at two centred coordinates that the plumbing identifies.** For a
+positive break parameter `a j = g.breakParam j` and two centred coordinates `w`, `w'` with
+`w * w' = a j ^ (2π)`, the point `g.breakNeckCoord j b w` of the side `b` and the point
+`g.breakNeckCoord j (!b) w'` of the other side have the same first coordinate, and second
+coordinates that differ by an integer `n`. -/
+theorem exists_breakNeckCoord_eq_of_mul_eq {j : Fin x.domain.length} (hj : 0 < g.breakParam j)
+    {w w' : ℂ} (hww : w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ)) (b : Bool) :
+    ∃ n : ℤ, g.breakNeckCoord j b w =
+      ((g.breakNeckCoord j (!b) w').1, (g.breakNeckCoord j (!b) w').2 + n) := by
+  -- The case where `b` is the side of the cylinder `j`; the other follows by exchanging `w`, `w'`.
+  have key : ∀ {w w' : ℂ}, w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ) →
+      ∀ {b : Bool}, b = (x.domain.breakBranch j).2 → ∃ n : ℤ, g.breakNeckCoord j b w =
+        ((g.breakNeckCoord j (!b) w').1, (g.breakNeckCoord j (!b) w').2 + n) := by
+    intro w w' hww b hb
+    have hpos : 0 < g.breakParam j ^ (2 * π) := Real.rpow_pos_of_pos hj _
+    have hw : w ≠ 0 := by
+      rintro rfl
+      rw [zero_mul, eq_comm, Complex.ofReal_eq_zero] at hww
+      exact hpos.ne' hww
+    have hw' : w' ≠ 0 := by
+      rintro rfl
+      rw [mul_zero, eq_comm, Complex.ofReal_eq_zero] at hww
+      exact hpos.ne' hww
+    -- `w w'` is the positive real `a j ^ (2π)`, with cylindrical coordinates `(log (a j), 0)`.
+    have hc := Complex.cylinderCoord_mul hw hw'
+    rw [hww, Complex.cylinderCoord_ofReal_of_nonneg hpos.le, Real.log_rpow hj] at hc
+    have h₁ := congrArg Prod.fst hc
+    have h₂ := congrArg Prod.snd hc
+    rw [Prod.fst_add, Complex.cylinderCoord_fst, Complex.cylinderCoord_fst] at h₁
+    rw [Prod.snd_add, Complex.cylinderCoord_snd, Complex.cylinderCoord_snd, ← AddCircle.coe_add,
+      eq_comm, AddCircle.coe_eq_zero_iff] at h₂
+    obtain ⟨n, hn⟩ := h₂
+    rw [zsmul_eq_mul, mul_one] at hn
+    have hb' : (!b) ≠ (x.domain.breakBranch j).2 := by simp [hb]
+    refine ⟨-n, ?_⟩
+    rw [breakNeckCoord_of_eq g hb, breakNeckCoord_of_ne g hb', Complex.cylinderCoord_fst,
+      Complex.cylinderCoord_fst, breakNeckLength_def]
+    refine Prod.ext ?_ ?_
+    · field_simp at h₁ ⊢
+      linarith
+    · push_cast
+      field_simp at hn ⊢
+      linarith
+  by_cases hb : b = (x.domain.breakBranch j).2
+  · exact key hww hb
+  · have hb' : (!b) = (x.domain.breakBranch j).2 := by
+      revert hb
+      cases b <;> cases (x.domain.breakBranch j).2 <;> simp
+    obtain ⟨n, hn⟩ := key (w := w') (w' := w) (by rwa [mul_comm]) hb'
+    rw [Bool.not_not] at hn
+    refine ⟨-n, ?_⟩
+    rw [hn]
+    refine Prod.ext rfl ?_
     push_cast
-    field_simp
-    linarith
-  rw [h₁, h₂, BreakChart.neckMap_add_int]
+    ring
 
 /-- **The neck maps of the two branches of a glued break agree across the plumbing.** For a
 positive break parameter `a j = g.breakParam j` and two centred coordinates `w`, `w'` that the
 plumbing of the break identifies, `w * w' = a j ^ (2π)`, the neck map of the branch
 `(x.domain.breakNode j, b)` at `w` equals that of the other branch `(x.domain.breakNode j, !b)`
 at `w'`: the two points of the neck have the same first coordinate, and second coordinates that
-differ by an integer. -/
+differ by an integer (`GluingParam.exists_breakNeckCoord_eq_of_mul_eq`). -/
 theorem movedNeckMap_breakNode_eq_of_mul_eq (hF : Module.finrank ℝ F = Module.finrank ℝ E)
     {j : Fin x.domain.length} (hj : 0 < g.breakParam j) {w w' : ℂ}
     (hww : w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ)) (b : Bool) :
     g.movedNeckMap hF (x.domain.breakNode j, b) w =
       g.movedNeckMap hF (x.domain.breakNode j, !b) w' := by
-  rw [movedNeckMap_breakNode, movedNeckMap_breakNode]
-  by_cases hb : b = (x.domain.breakBranch j).2
-  · exact g.neckMap_breakNeckCoord_eq_of_mul_eq hF hj hww hb
-  · have hb' : (!b) = (x.domain.breakBranch j).2 := by
-      revert hb
-      cases b <;> cases (x.domain.breakBranch j).2 <;> simp
-    have h := g.neckMap_breakNeckCoord_eq_of_mul_eq hF hj (w := w') (w' := w)
-      (by rwa [mul_comm]) hb'
-    rw [Bool.not_not] at h
-    exact h.symm
+  obtain ⟨n, hn⟩ := g.exists_breakNeckCoord_eq_of_mul_eq hj hww b
+  rw [movedNeckMap_breakNode, movedNeckMap_breakNode, hn, BreakChart.neckMap_add_int]
 
 /-! ### The map on the moved domain -/
 
