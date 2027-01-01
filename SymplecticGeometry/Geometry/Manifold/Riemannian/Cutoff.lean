@@ -199,7 +199,7 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
     ∃ β, IsSmallCutoff I h K W ε β := by
   classical
   -- Split `K` into finitely many compact pieces, each inside one chart source.
-  obtain ⟨t, L, hLc, hLK, hLs, hKL⟩ := hK.exists_finset_isCompact_subset_chartAt_source (H := H)
+  obtain ⟨t, L, hLc, hLK, hLs, hKL⟩ := hK.exists_finset_isCompact_subset_chartAt_source H
   -- For a finite union of pieces, cut-offs with bound `δ` per piece give the bound `#s * δ`.
   have key : ∀ (s : Finset M), ∀ δ > 0,
       ∃ β, IsSmallCutoff I h (⋃ i ∈ s, L i) W (s.card * δ) β := by

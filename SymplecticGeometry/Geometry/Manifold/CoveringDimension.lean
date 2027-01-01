@@ -66,7 +66,7 @@ theorem hasCoveringDimensionLE_finrank_of_subset_source (I : ModelWithCorners �
 theorem hasCoveringDimensionLE_finrank_of_chartedSpace (I : ModelWithCorners ℝ E H)
     [ChartedSpace H M] [T2Space M] {K : Set M} (hK : IsCompact K) :
     HasCoveringDimensionLE K (finrank ℝ E) := by
-  obtain ⟨t, L, hLc, -, hLs, rfl⟩ := hK.exists_finset_isCompact_subset_chartAt_source (H := H)
+  obtain ⟨t, L, hLc, -, hLs, rfl⟩ := hK.exists_finset_isCompact_subset_chartAt_source H
   rw [show (⋃ x ∈ t, L x) = ⋃ x : t, L x by simp [iUnion_subtype]]
   exact hasCoveringDimensionLE_iUnion (fun x : t => (hLc x).isClosed)
     fun x => (hLc x).hasCoveringDimensionLE_finrank_of_subset_source I (chartAt H x.val) (hLs x)

@@ -70,7 +70,7 @@ theorem IsCompact.exists_finset_norm_fderiv_comp_extChartAt_symm_le [T2Space M] 
       ∀ x ∈ s, ∀ y ∈ L x, ∀ (f : M → F) (ε : ℝ), MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, F) f U →
         (∀ z ∈ U, ‖f z‖ ≤ ε) →
           ‖fderiv ℂ (f ∘ (extChartAt 𝓘(ℂ, E) x).symm) (extChartAt 𝓘(ℂ, E) x y)‖ ≤ C * ε := by
-  obtain ⟨t, L, hLc, hLK, hLs, hKL⟩ := hK.exists_finset_isCompact_subset_chartAt_source (H := E)
+  obtain ⟨t, L, hLc, hLK, hLs, hKL⟩ := hK.exists_finset_isCompact_subset_chartAt_source E
   choose C hC0 hC using fun x ↦
     (hLc x).exists_norm_fderiv_comp_extChartAt_symm_le (F := F) hU ((hLK x).trans hKU) (hLs x)
   refine ⟨t, L, ∑ x ∈ t, C x, Finset.sum_nonneg fun x _ ↦ hC0 x, hKL,
