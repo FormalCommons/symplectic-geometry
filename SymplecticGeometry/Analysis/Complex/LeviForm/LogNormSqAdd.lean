@@ -92,8 +92,8 @@ theorem leviForm_log_norm_sq_complexToRealEuclidean_add_sq (hδ : δ ≠ 0) (z v
   field_simp
   ring
 
-/-- The real part of the Levi form of `log (|z|² + δ²)` on the diagonal: for `δ ≠ 0` and
-`S = |z|² + δ²`, it is `|v|² / S - ‖star z ⬝ᵥ v‖² / S²`. -/
+/-- For `δ ≠ 0` and `S = |z|² + δ²`, writing `L` for the Levi form of `y ↦ log (|y|² + δ²)` at
+`z`, one has `Re L(v, v) = |v|² / S - ‖star z ⬝ᵥ v‖² / S²`. -/
 theorem re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self (hδ : δ ≠ 0)
     (z v : ι → ℂ) :
     (leviForm (fun y ↦ Real.log (‖complexToRealEuclidean ι y‖ ^ 2 + δ ^ 2)) z v v).re =
@@ -105,8 +105,8 @@ theorem re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self (hδ : 
     Complex.normSq_eq_norm_sq]
   simp only [norm_sq_complexToRealEuclidean]
 
-/-- **`log (|z|² + δ²)` is plurisubharmonic.** For `δ ≠ 0`, the real part of the Levi form of
-`y ↦ log (|y|² + δ²)` on `ι → ℂ` is nonnegative on the diagonal at every point. -/
+/-- **`log (|z|² + δ²)` is plurisubharmonic.** For `δ ≠ 0`, at every point `z` of `ι → ℂ`
+the Levi form `L` of `y ↦ log (|y|² + δ²)` satisfies `0 ≤ Re L(v, v)` for every `v`. -/
 theorem re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self_nonneg (hδ : δ ≠ 0)
     (z v : ι → ℂ) :
     0 ≤ (leviForm (fun y ↦ Real.log (‖complexToRealEuclidean ι y‖ ^ 2 + δ ^ 2)) z v v).re := by
