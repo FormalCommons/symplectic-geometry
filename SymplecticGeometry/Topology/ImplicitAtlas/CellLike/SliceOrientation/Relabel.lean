@@ -28,6 +28,12 @@ says that the slice comparison `regStratumSliceNormalOrientationIso` of `σ.rela
 and `I`, and the identification of the normal factors along `LinearEquiv.piFinsetMap` and
 `LinearEquiv.piFinsetCongr`.
 
+The two squares that this uses, of `W' ≃ₜ W` and `relabelRegStratumIicHomeomorph` with the
+inclusions into the closed strata at `J` and `f J` and with the footprint maps into those at `I`
+and `f I`, are stated as morphisms of `TopCat`, with `relabelRegStratumIicHomeomorph` through
+`TopCat.isoOfHomeo`: `ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal_regStratumIic`
+and `ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint_regStratumIic`.
+
 The statement and its proof follow
 `TauCeti.ImplicitAtlasWithBoundary`
 `.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`
@@ -69,6 +75,43 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   (k : Type u) [CommRing k] {A' : Type u} [DecidableEq A'] (f : A' ↪ A)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
+/-- For `I ⊆ J` and a stratum `s`, the homeomorphism `regLocusSliceInterRelabelHomeomorph` of the
+parts of the slices in the closed strata of `s` at `J` and `f J` and
+`relabelRegStratumIicHomeomorph f hf J s` commute with the inclusions of these parts into the
+closed strata, as a square of morphisms of `TopCat`, with the latter through `TopCat.isoOfHomeo`. -/
+theorem ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal_regStratumIic
+    {I J : Finset A'} (h : I ⊆ J) (s : S) :
+    ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h
+        (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)).toContinuousMap ≫
+      ofHom (ContinuousMap.subtypeVal
+        (σ.regStratumIic (J.map f) s ↓∩ 𝒜.regLocusSlice (Finset.map_subset_map.2 h))) =
+    ofHom (ContinuousMap.subtypeVal
+        ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)) ≫
+      (isoOfHomeo (X := of _) (Y := of _) (σ.relabelRegStratumIicHomeomorph f hf J s)).hom := by
+  rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf J s]
+  exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal f hf h
+    (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)
+
+/-- For `I ⊆ J` and a stratum `s`, the homeomorphism `regLocusSliceInterRelabelHomeomorph` of the
+parts of the slices in the closed strata of `s` at `J` and `f J` and
+`relabelRegStratumIicHomeomorph f hf I s` commute with the footprint maps of these parts into the
+closed strata at `I` and `f I`, as a square of morphisms of `TopCat`, with the latter through
+`TopCat.isoOfHomeo`. -/
+theorem ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint_regStratumIic
+    {I J : Finset A'} (h : I ⊆ J) (s : S) :
+    ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h
+        (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)).toContinuousMap ≫
+      ofHom (𝒜.regLocusSliceInterFootprint (Finset.map_subset_map.2 h)
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff (Finset.map_subset_map.2 h) s)) =
+    ofHom ((𝒜.relabel f hf).regLocusSliceInterFootprint h
+        ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
+      (isoOfHomeo (X := of _) (Y := of _) (σ.relabelRegStratumIicHomeomorph f hf I s)).hom := by
+  rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf I s]
+  exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h
+    ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)
+    (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)
+    (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s)
+
 /-- **The slice comparison of the closed strata commutes with relabelling.** For `I ⊆ J` in `A'`
 and a stratum `s`, write `W'` for the part of the slice of the relabelled atlas at `I ⊆ J` in the
 closed stratum of `s` of `σ.relabel f hf` at `J`, and `W` for the part of the slice of `𝒜` at
@@ -104,12 +147,8 @@ theorem
           ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)))
         (g' := (isoOfHomeo (X := of _) (Y := of _)
           (σ.relabelRegStratumIicHomeomorph f hf I s)).hom)
-        (by
-          rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf I s]
-          exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h
-            ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)
-            (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)
-            (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf I s))).hom.app
+        (σ.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint_regStratumIic
+          f hf h s)).hom.app
         ((σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).orientationSheaf k) ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((𝒜.relabel f hf).regLocusSliceInterFootprint h
           ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
@@ -130,10 +169,8 @@ theorem
                 ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)) ≫
               (isoOfHomeo (X := of _) (Y := of _)
                 (σ.relabelRegStratumIicHomeomorph f hf J s)).hom)
-            (by
-              rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf J s]
-              exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal f hf h
-                (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s))).hom.app
+            (σ.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal_regStratumIic f hf h
+              s)).hom.app
             ((σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k) ≫
           (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
             (f := ofHom (ContinuousMap.subtypeVal
