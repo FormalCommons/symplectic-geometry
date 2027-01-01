@@ -40,6 +40,9 @@ generators of the faces `f ∘ dⁱ` whose maps are identities
   `singular B` at the faces opposite to the vertices are the signs `(-1) ^ i`.
 * `SymplecticGeometry.MFSet.singular_faceIdx_simplexFacet`: the face of a singular simplex `f`
   opposite to the vertex `i` is `f ∘ PLCell.simplexFacetIncl i`.
+* `SymplecticGeometry.MFSet.singular_cellFaceMap_comp_eqToHom_simplexFacet`: the face map of the
+  cell of `f` at that face, read on the simplex of `f ∘ dⁱ`, is the inclusion
+  `dⁱ = PLCell.simplexFacetIncl i`.
 * `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular_cast`: the faces of a generator
   of a family over `singular B`.
 * `SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`: the differential of a generator of
@@ -100,6 +103,20 @@ theorem singular_faceIdx_simplexFacet {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1
       ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩ :=
   singular_sigma_ext (ULift.ext (PLCell.card_simplexFacet_sub_one i)) fun x => by
     simp [PLCell.simplexFacetIncl_apply, PLCell.eqToHom_apply]
+
+/-- The face map `MFSet.cellFaceMap` of the cell of a singular `(n + 1)`-simplex `f` of `B` at
+the face opposite to the vertex `i`, read on the simplex of `f ∘ dⁱ` through
+`singular_faceIdx_simplexFacet`, is the inclusion `dⁱ = PLCell.simplexFacetIncl i` of that
+face. -/
+theorem singular_cellFaceMap_comp_eqToHom_simplexFacet {n : ℕ}
+    (f : C(PLCell.simplex.{u} (n + 1), B)) (i : Fin (n + 2)) :
+    ((singular B).cellFaceMap ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i)).comp
+        (ContinuousMap.ofClass (ConcreteCategory.hom (eqToHom (congrArg (singular B).cell
+          (singular_faceIdx_simplexFacet f i).symm)))) =
+      PLCell.simplexFacetIncl i :=
+  ContinuousMap.ext fun x => by
+    rw [ContinuousMap.comp_apply, cellFaceMap_apply, PLCell.simplexFacetIncl_apply,
+      singular_faceIso, ContinuousMap.coe_ofClass, PLCell.eqToHom_apply]
 
 /-- **The faces of a generator of a family over the MF-set of singular simplices.** Let `F` be a
 family over `singular B` and `g` a generator of degree `n + 1` of its chains whose index is a
