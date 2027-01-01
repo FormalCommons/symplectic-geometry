@@ -40,9 +40,13 @@ of the restriction to `W` of the virtual orientation sheaf relative to the bound
 
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomologyLimIso`: the isomorphism
   of K-presheaves on `W`.
-* `TauCeti.ImplicitAtlasWithBoundary.coe_regZeroSetOverlapSliceRelBoundaryInvariantKIso_hom_app_regLocusSliceTwistedLocalHomologyLimIso_hom_app_apply`:
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomologyLimIso_hom_app_apply`:
   it sends an invariant `∑ mᵢ ⊗ λᵢ` to the section whose image under
   `regZeroSetOverlapSliceRelBoundaryInvariantKIso` is `v ↦ ∑ λᵢ(v) • mᵢ`.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceLocalHomology_ihom_eq` and
+  `TauCeti.ImplicitAtlasWithBoundary.whiskerLeft_ihomConjAction_comp_eqToHom`:
+  the K-presheaf `K ↦ Hom(o_I, Hₐ(Y_IJ, Y_IJ ∖ L_K; k))` as a pushforward of the relative
+  orientation K-sheaf of `Y_IJ`, compatibly with the actions of `Γ_J`.
 
 ## References
 
@@ -75,8 +79,11 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k]
 
-/-- The action of `g ∈ Γ_J` on the dual orientation line `o_I^∨` through `Γ_J → Γ_I` is the dual
-of its action on `o_I`. -/
+omit [DecidableEq A] [∀ α, Finite (Γ α)] in
+/-- An element `g ∈ Γ_J` acts on the dual orientation line `o_I^∨` of `E_I`, through
+`Γ_J → Γ_I`, by the contragredient of the action of `Γ_J` on `o_I = k ⊗ o(E_I)` through
+`Γ_J → Γ_I`, stated as the hypothesis of
+`CategoryTheory.Functor.limTensorDualIsoFixedSubfunctor` for the identity of `o_I^∨`. -/
 theorem partialVirtualCoefficients_map_restrict₂ {I J : Finset A} (hIJ : I ⊆ J)
     (g : (α : J) → Γ α) :
     (SingleObj.mapHom _ _ (Finset.restrict₂MonoidHom Γ hIJ) ⋙
@@ -88,9 +95,9 @@ theorem partialVirtualCoefficients_map_restrict₂ {I J : Finset A} (hIJ : I ⊆
         (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
           (Finset.restrict₂MonoidHom Γ hIJ)) g) := by
   ext f : 2
-  simp only [Iso.refl_hom, Category.comp_id, Category.id_comp, ModuleCat.hom_ofHom]
+  simp only [Iso.refl_hom, Category.id_comp]
   erw [Representation.dualOrientationLine_map]
-  simp [Representation.dual_apply, map_inv]
+  simp [Representation.dual_apply]
   rfl
 
 /-- The dimension `regLocusDim I` is `a` for a natural number `a = d + dim E_I`. -/
@@ -102,6 +109,13 @@ section RelBoundary
 
 variable {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
 
+/-- **The twisted slice local homology as a pushforward.** For `a = d + dim E_I` and
+`halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the K-presheaf
+`K ↦ Hom(o_I, Hₐ(Y_IJ, Y_IJ ∖ L_K; k))` on the compact sets `K ⊆ W = V_I ⊓ V_J`, read as compact
+sets of `X`, is the pushforward along the footprint `φ = regZeroSetOverlapFootprint hIJ` of the
+twisted pullback along `c = regZeroSetOverlapSliceMap hIJ` of `orientationRelBoundaryKSheaf` of
+`Y_IJ`: both are local homology of `Y_IJ` in degree `a = regLocusDim I`, along
+`L_K = c(φ⁻¹ K)` (`coe_map_properPreimage_regZeroSetOverlapFootprint`), twisted by `o_I`. -/
 theorem regLocusSliceLocalHomology_ihom_eq {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
@@ -142,7 +156,11 @@ theorem regLocusSliceLocalHomology_ihom_eq {a : ℕ}
     (OrderHom.ext _ _ (funext fun K ↦
       (𝒜.coe_map_properPreimage_regZeroSetOverlapFootprint hIJ hJB K).symm)) _ _ hn.symm
 
-theorem ihomConjAction_comp_eqToHom_regLocusSliceLocalHomology_ihom_eq {a : ℕ}
+/-- Under `regLocusSliceLocalHomology_ihom_eq`, the action `ψ ↦ a_g ∘ ψ ∘ τ(g⁻¹)` of `g ∈ Γ_J`
+on `Hom(o_I, Hₐ(Y_IJ, Y_IJ ∖ L_K; k))`, where `a_g` is induced by the action of `g` on `Y_IJ`
+and `τ` is the action on `o_I` through `Γ_J → Γ_I`, is `regZeroSetOverlapSliceRelBoundaryKAction`
+of `g`. -/
+theorem whiskerLeft_ihomConjAction_comp_eqToHom {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) (g : (α : J) → Γ α) :
     letI := 𝒜.regLocusChartedSpace J
@@ -200,6 +218,17 @@ theorem ihomConjAction_comp_eqToHom_regLocusSliceLocalHomology_ihom_eq {a : ℕ}
     (𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB g _)
     (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset hIJ g K.unop) _ _ _ _ _
 
+/-- **The invariant twisted local homology of the slice as the relative virtual orientation
+sheaf.** Let `I ⊆ J ⊆ B`, `W = V_I ⊓ V_J` and `a = d + dim E_I` with
+`halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. The K-presheaf on `W` of the `Γ_J`-invariants
+`(Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨)^(Γ_J)` of `regLocusSliceTwistedLocalHomology`, at compact sets
+`K ⊆ W` read as compact sets of `X`, is isomorphic to the K-presheaf of the restriction to `W` of
+the virtual orientation sheaf relative to the boundary, `virtualOrientationRelBoundary 𝒜 k`.
+
+It is `CategoryTheory.Functor.limTensorDualIsoFixedSubfunctor`, then the identification
+`regLocusSliceLocalHomology_ihom_eq` of the fixed elements, then the inverse of
+`regZeroSetOverlapSliceRelBoundaryInvariantKIso`. On sections it is described by
+`regLocusSliceTwistedLocalHomologyLimIso_hom_app_apply`. -/
 noncomputable def regLocusSliceTwistedLocalHomologyLimIso {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
@@ -219,8 +248,65 @@ noncomputable def regLocusSliceTwistedLocalHomologyLimIso {a : ℕ}
           (Finset.restrict₂MonoidHom Γ hIJ)) (e := Iso.refl _)
         (partialVirtualCoefficients_map_restrict₂ k hIJ) ≪≫
     Functor.fixedSubfunctorIso (eqToIso (𝒜.regLocusSliceLocalHomology_ihom_eq k hIJ hJB ha hf))
-      (𝒜.ihomConjAction_comp_eqToHom_regLocusSliceLocalHomology_ihom_eq k hIJ hJB ha hf) ≪≫
+      (𝒜.whiskerLeft_ihomConjAction_comp_eqToHom k hIJ hJB ha hf) ≪≫
     (𝒜.regZeroSetOverlapSliceRelBoundaryInvariantKIso k hIJ hf).symm
+
+theorem regLocusSliceTwistedLocalHomologyLimIso_def {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regLocusSliceTwistedLocalHomologyLimIso k hIJ hJB ha hf =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+      haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+        (𝒜.regLocusSlice hIJ)
+      ((Compacts.map_mono (α := TopCat.of (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+            Opens (TopCat.of X))) (β := TopCat.of X) Subtype.val continuous_subtypeVal).functor.op ⋙
+          𝒜.regLocusSliceLocalHomology k hIJ hJB a).limTensorDualIsoFixedSubfunctor
+            (σ := ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+              (Finset.restrict₂MonoidHom Γ hIJ)) (e := Iso.refl _)
+            (partialVirtualCoefficients_map_restrict₂ k hIJ) ≪≫
+        Functor.fixedSubfunctorIso
+          (eqToIso (𝒜.regLocusSliceLocalHomology_ihom_eq k hIJ hJB ha hf))
+          (𝒜.whiskerLeft_ihomConjAction_comp_eqToHom k hIJ hJB ha hf) ≪≫
+        (𝒜.regZeroSetOverlapSliceRelBoundaryInvariantKIso k hIJ hf).symm :=
+  (rfl)
+
+/-- **`regLocusSliceTwistedLocalHomologyLimIso` on sections.** An invariant `x`, with image
+`∑ mᵢ ⊗ λᵢ` in `Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨`, goes to the section over `K` whose image under
+`regZeroSetOverlapSliceRelBoundaryInvariantKIso` is the homomorphism `v ↦ ∑ λᵢ(v) • mᵢ` from
+`o_I` (Mathlib's `dualTensorHom`), read through `regLocusSliceLocalHomology_ihom_eq`. Together
+with `coe_regZeroSetOverlapSliceRelBoundaryInvariantKIso_hom_app_kGerm_apply`, this computes the
+isomorphism on germs of sections. -/
+theorem regLocusSliceTwistedLocalHomologyLimIso_hom_app_apply
+    {a : ℕ} (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α))
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
+    (K : (Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X)))))ᵒᵖ)
+    (x : ((Compacts.map_mono (α := TopCat.of (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+        Opens (TopCat.of X))) (β := TopCat.of X) Subtype.val continuous_subtypeVal).functor.op ⋙
+        𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a ⋙ lim).obj K) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (𝒜.regLocusSlice hIJ)
+    ((𝒜.regZeroSetOverlapSliceRelBoundaryInvariantKIso k hIJ hf).hom.app K
+        ((𝒜.regLocusSliceTwistedLocalHomologyLimIso k hIJ hJB ha hf).hom.app K x)).val =
+      (eqToHom (Functor.congr_obj (𝒜.regLocusSliceLocalHomology_ihom_eq k hIJ hJB ha hf) K)).hom
+        (ModuleCat.ofHom (dualTensorHom k (k ⊗[ℤ] orientationModule ((α : I) → E α)) _
+          (TensorProduct.comm _ _ _ (limit.π (((Compacts.map_mono (α := TopCat.of
+            (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))) (β := TopCat.of X)
+              Subtype.val continuous_subtypeVal).functor.op ⋙
+                𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K)
+                  (SingleObj.star _) x)))) := by
+  rw [regLocusSliceTwistedLocalHomologyLimIso_def]
+  erw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, NatTrans.comp_app,
+    ModuleCat.comp_apply, ModuleCat.comp_apply, Iso.inv_hom_id_app_apply]
+  erw [Functor.coe_fixedSubfunctorIso_hom_app_apply, eqToIso.hom, eqToHom_app]
+  congr 1
+  refine ModuleCat.hom_ext ?_
+  erw [Functor.limTensorDualIsoFixedSubfunctor_hom_app_apply, Iso.refl_hom, ModuleCat.hom_id,
+    LinearMap.lTensor_id]
+  rfl
 
 end RelBoundary
 
