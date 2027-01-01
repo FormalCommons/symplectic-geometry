@@ -60,8 +60,8 @@ to the limit along the subsequence
 below a threshold that depends on `σ`, `e` and the structure `J₀` of the tree, as it does for
 the limits of
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
-(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereComponentLimits.lean`), whose
-gaps are bounded by any positive function of the limit point of the simplex.
+(`SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/SphereComponentLimits/Exists.lean`),
+whose gaps are bounded by any positive function of the limit point of the simplex.
 
 ## Main results
 
