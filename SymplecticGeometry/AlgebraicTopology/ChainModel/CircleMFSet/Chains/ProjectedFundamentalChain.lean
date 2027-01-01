@@ -39,7 +39,8 @@ The chains satisfy the boundary relation of singular simplices
 commutes with the differentials (`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`
 for the map of degree one, with no sign), the differential of the generator is the sum, with the
 signs `(-1) ^ i`, of the images of the generators of the faces `f ∘ dⁱ` under the face inclusions
-`dⁱ` (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular`), and each map is natural in the
+`dⁱ` (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`, with the faces read through
+`SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`), and each map is natural in the
 space (`SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_cellMapFamilyHomCircleShearBase` for
 the first projection). The proof adapts that of
 `SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain` for the chains of the
@@ -312,16 +313,14 @@ theorem singularChains_d_projectedFundamentalChain {n : ℕ}
   -- over the base of `(simplicial hE).toMFSet`.
   erw [HomologicalComplex.Hom.comm]
   rw [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- The MF-set of bases of `simplicial hE` is `MFSet.singular` only by definition
-  -- (`simplicial_base`), and the generator's type depends on it, so `rw` does not match the
-  -- boundary lemma of `MFSet.singular` here.
-  erw [MFSet.chains_d_chainsLof_singular R f]
-  rw [map_sum, map_sum, map_sum]
+  rw [MFSet.chains_d_chainsLof_singular_cast, map_sum, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower,
-    projectedChains_chainsMap, projectedFundamentalChain_def]
-  -- The two sides differ only in reading the cell of the generator of the face on
-  -- `MFSet.singular` or on `(simplicial hE).base`, which are equal by definition.
+    MFSet.cast_face_val_simplexFacet_singular, projectedFundamentalChain_def,
+    ← projectedChains_chainsMap, MFSet.chainsMap_f_chainsLof_apply]
+  -- The generator with the map `id ∘ dⁱ` is the image under `dⁱ` of the generator with the
+  -- identity (`MFSet.CellMapFamily.postcomp_mk_id`), which `rw` does not match: that generator
+  -- is read on `PLCell.simplex n`, the cell of its index only by definition.
   rfl
 
 /-- **The boundary of the fundamental chain of a total cell** [Pardon2016, §8.7, proof of
