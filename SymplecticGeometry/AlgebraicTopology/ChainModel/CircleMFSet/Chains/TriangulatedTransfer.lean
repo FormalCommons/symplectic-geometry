@@ -91,8 +91,8 @@ the total cell, pushed to the model circle, is the chain of `SymplecticGeometry.
 a boundary
 (`SymplecticGeometry.CircleMFSet.exists_singularChains_map_totalFundamentalChain_eq_add_d`),
 the image of a generator of degree `0` is the orbit cycle of `v` plus the boundary of the
-pushforward of a `2`-chain of the circle along the orbit map
-(`CircleMFSet.exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d`).
+pushforward of a `2`-chain of the circle along the orbit map, as stated by
+`SymplecticGeometry.CircleMFSet.exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d`.
 
 ## Main definitions
 
@@ -116,8 +116,8 @@ pushforward of a `2`-chain of the circle along the orbit map
   composite with the chains of the orbit projection $X \times F \to (X \times F)/S^1$.
 * `SymplecticGeometry.CircleMFSet.transferTriangulation_f_chainsLof`: for `simplicial hE`, the
   composite on a generator, a pushforward of the fundamental chain of its total cell.
-* `CircleMFSet.exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d`:
-  for `simplicial hE`, the composite on a generator of degree `0`, the orbit cycle of its point
+* `SymplecticGeometry.CircleMFSet.exists_transferTriangulation_f_zero_chainsLof_eq_orbitCycle_add_d`
+  (for `simplicial hE`): the composite on a generator of degree `0`, the orbit cycle of its point
   up to the boundary of the pushforward of a `2`-chain of the circle along the orbit map.
 * `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle_comp_borelChainMap_v_chainsLof`:
   for `simplicial hE`, the composite of the cocycle with the chains of the Borel projection on a
