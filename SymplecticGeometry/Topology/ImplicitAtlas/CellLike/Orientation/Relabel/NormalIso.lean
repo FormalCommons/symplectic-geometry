@@ -88,10 +88,10 @@ of `σ`, the isomorphism `Hom(k ⊗ o_s, j'^* o_(X'_I^reg)) ≅ o_(Y'_I^s)` on t
 `Y'_I^s` of `s` of `σ.relabel f hf` at `I`, for the inclusion `j'` of `Y'_I^s` in the regular
 locus `X'_I^reg` of `𝒜.relabel f hf` at `I`: the pullback along
 `φ = relabelRegStratumIicHomeomorph f hf I s : Y'_I^s ≃ₜ Y_(f I)^s` of `o.normalIso (I.map f) s`,
-composed on the source with the comparison `regLocusRelabelOrientationIso` of the orientation
-sheaves of the regular loci, restricted to `Y'_I^s` and moved past the twist, and on the target
-with the comparison `relabelRegStratumIicOrientationSheafIso k f hf I s` of the orientation
-sheaves of the closed strata. -/
+composed on the source with the inverse of the comparison `regLocusRelabelOrientationIso` of the
+orientation sheaves of the regular loci, restricted to `Y'_I^s` and moved past the twist, and on
+the target with the comparison `relabelRegStratumIicOrientationSheafIso k f hf I s` of the
+orientation sheaves of the closed strata. -/
 def relabelNormalIso :
     letI := (𝒜.relabel f hf).regLocusChartedSpace I
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).obj
