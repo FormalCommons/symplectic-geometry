@@ -44,13 +44,16 @@ As the design of the gluing says, these are seminorms on the product over the pi
 spaces, `GluingParam.GluedSectionProduct` and `GluingParam.GluedFormProduct`, and not on sections
 of the glued domain themselves: a section or a one-form is measured through a family of
 representatives, one on each piece, which agree almost everywhere on the piece with its read-back,
-read in the frames of the piece and weighted as the piece says. That the seminorm of such a family
-depends only on the section or one-form is, piece by piece, the content of the congruence lemmas
-of the files above (`GluingParam.sphereCoreSeminorm_congr_coreSection`,
+read in the frames of the piece and weighted as the piece says. On the bubble necks and at the
+unsmoothed bubble nodes, a one-form is measured by its framed read-back itself. The seminorm of a
+family depends only on its values on each piece (`GluingParam.gluedSectionSeminorm_congr`,
+`GluingParam.gluedFormSeminorm_congr`); with the lemmas of the files above that read the
+read-backs on each piece (such as `GluingParam.sphereCoreSeminorm_congr_coreSection`,
 `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`,
 `GluingParam.w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection`,
-`GluingParam.anchoredNeckSeminorm_eq_of_neckFrameSection`,
-`GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection` and their analogues for one-forms).
+`GluingParam.anchoredNeckSeminorm_eq_of_neckFrameSection` and
+`GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection`), this says that the seminorm measures
+the section or one-form and not the choice of representatives.
 
 Each seminorm is the sum of the seminorms of its pieces (`GluingParam.gluedSectionSeminorm_apply`,
 `GluingParam.gluedFormSeminorm_apply`), and bounds the seminorm of each piece (the lemmas
@@ -78,6 +81,8 @@ necks carry exponential weights as in §C.6.
   `GluingParam.anchoredNeckSeminorm_le_gluedSectionSeminorm`,
   `GluingParam.anchoredNodeSeminorm_le_gluedSectionSeminorm` and their analogues for
   `(0,1)`-forms: the seminorm of each piece is at most the seminorm of the glued domain.
+* `GluingParam.gluedSectionSeminorm_congr`, `GluingParam.gluedFormSeminorm_congr`: the seminorms
+  depend only on the values of the representatives on each piece.
 
 ## References
 
@@ -260,6 +265,51 @@ theorem anchoredNodeSeminorm_le_gluedSectionSeminorm (w : g.GluedSectionProduct 
       f ∉ range x.domain.breakNode ∧ g.nodeParam f = 0} ↦ anchoredNodeSeminorm r δ (w.2.2.2.2 e))
     (fun _ _ ↦ apply_nonneg _ _) (Finset.mem_univ f)
 
+/-- **The seminorm of the glued domain on sections depends only on the values on each piece**:
+two families `w`, `w'` of representatives have the same seminorm if their Sobolev sections on
+each sphere `a` are represented by sections that agree on its core, if on the core of each
+cylinder, and on the necks and ends of each cylinder of the glued domain, their elements of
+`W1p F r` have values that agree almost everywhere, if on each bubble neck of positive length
+their elements agree almost everywhere for the neck measure, and if at each unsmoothed bubble node
+their anchors agree and their two maps agree almost everywhere on the end. The derivatives that
+the `W^{1,r}` pieces also measure then agree almost everywhere too. So two families of
+representatives of one section of the glued domain, which agree on each piece with its
+read-back, have the same seminorm. -/
+theorem gluedSectionSeminorm_congr [CompleteSpace F] {w w' : g.GluedSectionProduct F 𝒜 r δ ρ₀}
+    {s s' : ∀ a z, V a z} (hs : ∀ a, (w.1 a).Represents (s a))
+    (hs' : ∀ a, (w'.1 a).Represents (s' a))
+    (hss' : ∀ a, ∀ z ∈ g.deformDomain.core ρ₀ a.val, s a z = s' a z)
+    (hcore : ∀ i, ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i),
+      ((w.2.1 i : Lp (F × F × F) r stripMeasure) q).1 =
+        ((w'.2.1 i : Lp (F × F × F) r stripMeasure) q).1)
+    (hends : ∀ i : {i : Fin (x.domain.length + 1) // g.deformCylinderIndex i =
+        g.deformDomain.glueRunStart g.glueBreakParam g.nodeParam (g.cylinderClass i)},
+      ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i.val),
+        ((w.2.2.1 i : Lp (F × F × F) r stripMeasure) q).1 =
+          ((w'.2.2.1 i : Lp (F × F × F) r stripMeasure) q).1)
+    (hL : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ g.nodeParam f ≠ 0},
+      0 < g.neckLength ρ₀ f)
+    (hneck : ∀ f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ g.nodeParam f ≠ 0},
+      (w.2.2.2.1 f : ℝ × ℝ → F) =ᵐ[neckMeasure (g.neckLength ρ₀ f)] w'.2.2.2.1 f)
+    (hnode₀ : ∀ f, (w.2.2.2.2 f : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).1 =
+      (w'.2.2.2.2 f : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).1)
+    (hnode₁ : ∀ f, (w.2.2.2.2 f : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.1 =ᵐ[cylinderEndMeasure]
+      (w'.2.2.2.2 f : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.1)
+    (hnode₂ : ∀ f, (w.2.2.2.2 f : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2 =ᵐ[cylinderEndMeasure]
+      (w'.2.2.2.2 f : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2) :
+    g.gluedSectionSeminorm F 𝒜 r δ ρ₀ w = g.gluedSectionSeminorm F 𝒜 r δ ρ₀ w' := by
+  classical
+  rw [gluedSectionSeminorm_apply, gluedSectionSeminorm_apply]
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) (congrArg₂ (· + ·) (congrArg₂ (· + ·)
+    (Finset.sum_congr rfl fun a _ ↦ sphereCoreSeminorm_congr (hs a) (hs' a) (hss' a))
+    (Finset.sum_congr rfl fun i _ ↦ CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq
+      (hcore i) (ae_of_all _ fun _ ↦ rfl)))
+    (Finset.sum_congr rfl fun i _ ↦ CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq
+      (hends i) (ae_of_all _ fun _ ↦ rfl)))
+    (Finset.sum_congr rfl fun f _ ↦ anchoredNeckSeminorm_congr_ae (hL f) (hneck f)))
+    (Finset.sum_congr rfl fun f _ ↦ anchoredNodeSeminorm_congr_ae (hnode₀ f) (hnode₁ f)
+      (hnode₂ f))
+
 /-! ### `(0,1)`-forms -/
 
 variable (g F 𝒜 r δ ρ₀) [∀ a z, IsTopologicalAddGroup (V a z)] [∀ a z, ContinuousSMul ℂ (V a z)]
@@ -432,6 +482,36 @@ theorem endFormSeminorm_add_le_gluedFormSeminorm (w : g.GluedFormProduct F 𝒜 
       f ∉ range x.domain.breakNode ∧ g.nodeParam f = 0} ↦
       endFormSeminorm r δ (w.2.2.2.2 e).1 + endFormSeminorm r δ (w.2.2.2.2 e).2)
     (fun _ _ ↦ add_nonneg (apply_nonneg _ _) (apply_nonneg _ _)) (Finset.mem_univ e)
+
+/-- **The seminorm of the glued domain on `(0,1)`-forms depends only on the values on each
+piece**: two families `w`, `w'` of representatives have the same seminorm if their Sobolev
+`(0,1)`-forms on each sphere `a` are represented by one-forms that agree on its core, if on the
+core of each cylinder, and on the necks and ends of each cylinder of the glued domain, their
+elements of `Lp F r stripMeasure` agree almost everywhere, and if their one-forms on the bubble
+necks and at the unsmoothed bubble nodes are the same. On these last pieces the weighted norms
+integrate over the piece only, so a one-form of the glued domain is measured there by its framed
+read-back itself, and two families that measure one one-form agree there. -/
+theorem gluedFormSeminorm_congr {w w' : g.GluedFormProduct F 𝒜 r δ ρ₀}
+    {η η' : ∀ a z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V a z}
+    (hη : ∀ a, ((w.1 a : zeroOneSobolevSections (𝒜 a) volume r 0) :
+      SobolevSection (𝒜 a).tangentHom volume r 0).Represents (η a))
+    (hη' : ∀ a, ((w'.1 a : zeroOneSobolevSections (𝒜 a) volume r 0) :
+      SobolevSection (𝒜 a).tangentHom volume r 0).Represents (η' a))
+    (hηη' : ∀ a, ∀ z ∈ g.deformDomain.core ρ₀ a.val, η a z = η' a z)
+    (hcore : ∀ i, ∀ᵐ q ∂stripMeasure.restrict (g.cylinderCore ρ₀ i), w.2.1 i q = w'.2.1 i q)
+    (hends : ∀ i : {i : Fin (x.domain.length + 1) // g.deformCylinderIndex i =
+        g.deformDomain.glueRunStart g.glueBreakParam g.nodeParam (g.cylinderClass i)},
+      ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i.val), w.2.2.1 i q = w'.2.2.1 i q)
+    (hnodes : w.2.2.2 = w'.2.2.2) :
+    g.gluedFormSeminorm F 𝒜 r δ ρ₀ w = g.gluedFormSeminorm F 𝒜 r δ ρ₀ w' := by
+  classical
+  rw [gluedFormSeminorm_apply, gluedFormSeminorm_apply, hnodes]
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) (congrArg₂ (· + ·) (congrArg₂ (· + ·)
+    (Finset.sum_congr rfl fun a _ ↦ sphereCoreFormSeminorm_congr (hη a) (hη' a) (hηη' a))
+    (Finset.sum_congr rfl fun i _ ↦ Lp.restrictSeminorm_eq_of_ae_eq ℝ (hcore i)
+      (ae_of_all _ fun _ ↦ rfl)))
+    (Finset.sum_congr rfl fun i _ ↦ Lp.restrictSeminorm_eq_of_ae_eq ℝ (hends i)
+      (ae_of_all _ fun _ ↦ rfl))) rfl) rfl
 
 end GluingParam
 
