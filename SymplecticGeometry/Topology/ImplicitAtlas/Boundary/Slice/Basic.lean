@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.OrientationSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
-import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientation.BoundaryMap
 
 /-!
 # The slices of the boundary atlas inside those of an implicit atlas with boundary
@@ -206,10 +205,14 @@ theorem regLocusSliceBoundaryAtlasInclusion_regLocusAct {I J : Finset A} (hIJ : 
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regLocusSlice hIJ) h y) =
       (𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) h
         (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ y) := by
-  refine Subtype.ext ?_
-  rw [coe_regLocusSliceBoundaryAtlasInclusion_apply, MonoidHom.restrictHomeomorph_apply_coe,
-    MonoidHom.restrictHomeomorph_apply_coe, coe_regLocusSliceBoundaryAtlasInclusion_apply,
-    regLocusBoundaryAtlasInclusion_act]
+  have := TopCat.restrictAction_comp_apply_of_comm (Y' := TopCat.of (𝒜.regLocus J))
+    (π := MonoidHom.id _) (p := TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion J))
+    (q := TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+    (𝒜.regLocusBoundaryAtlasInclusion_act J)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regLocusSlice hIJ)
+    (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) rfl h y
+  rwa [TopCat.restrictAction_def, TopCat.restrictAction_def, MonoidHom.comp_id,
+    CategoryTheory.ConcreteCategory.hom_ofHom] at this
 
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim J)` is nonzero, the inclusion of the slices
 sends the point of the slice of the boundary atlas given by `regLocusBoundaryHomeomorph J` at a

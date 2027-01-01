@@ -188,13 +188,10 @@ theorem preimage_regLocusSliceBoundaryAtlasInclusion_deformationSliceZeroSupport
   ext y
   have h := congrArg ((0, y) ∈ ·)
     (𝒜.preimage_deformationSliceBoundaryHomeomorph_deformationSupport hIJ hJB K)
-  rw [mem_preimage, mem_preimage, mem_preimage, coe_deformationSliceBoundaryHomeomorph_apply,
-    ImplicitAtlas.coe_deformationSlice, preimage_comp, mem_preimage] at h
-  rw [mem_preimage, deformationSliceZeroSupportHom_apply, deformationSliceZeroSupportHom_apply,
-    mem_preimage, mem_preimage, deformationSliceSupportHom_apply, deformationSliceSupportHom_apply,
-    mem_preimage, mem_preimage, ImplicitAtlas.deformationSupport_toImplicitAtlasWithBoundary,
-    mem_preimage, Compacts.coe_properPreimage, Compacts.carrier_eq_coe]
-  exact h.to_iff
+  rw [deformationSliceZeroSupportHom_apply, deformationSliceZeroSupportHom_apply,
+    deformationSliceSupportHom_apply, deformationSliceSupportHom_apply,
+    ImplicitAtlas.deformationSupport_toImplicitAtlasWithBoundary]
+  simpa [ImplicitAtlas.coe_deformationSlice] using h
 
 /-! ### Negative degree -/
 
