@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComp
 public import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Smoothness of the cylinder and neck coordinates on the Riemann sphere
@@ -35,6 +36,10 @@ the necks of the nodes of glued curves are read, have derivative
 
 ## Main results
 
+* `OnePoint.apply_eq_apply_tangentSpaceCastModel_symm`: a linear map on a tangent space of the
+  sphere, applied to a complex number, is applied to that number read as a tangent vector; as a
+  `simp` lemma it keeps the values of `OnePoint.cylinderExpDeriv` and `OnePoint.neckExpDeriv`,
+  which `simp` writes as complex numbers, in reach of lemmas about tangent vectors.
 * `OnePoint.hasMFDerivAt_coe_cylinderExp_mk`, `OnePoint.contMDiff_coe_cylinderExp_mk`,
   `OnePoint.mfderiv_coe_cylinderExp_mk`, `OnePoint.mfderiv_coe_cylinderExp_mk_apply`: the map into
   the Riemann sphere is `C^n` for every `n`, with derivative `OnePoint.cylinderExpDeriv`. They
@@ -91,8 +96,29 @@ theorem cylinderExpDeriv_def (q : ℝ × ℝ) :
       (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ) : (ℝ × ℝ) →L[ℝ] ℂ) :=
   (rfl)
 
+/-- **A tangent vector of the sphere written as a complex number.** A real linear map `f` on the
+tangent space of the Riemann sphere at `z`, applied to a complex number `a`, which is a tangent
+vector there only because that tangent space is `ℂ` by definition, is `f` applied to `a` read
+as a tangent vector at `z` through Mathlib's `tangentSpaceCastModel`.
+
+As a `simp` lemma it restores the type of such a vector: `cylinderExpDeriv_apply` and
+`neckExpDeriv_apply` write one as a complex number, and lemmas whose argument is a tangent vector,
+such as Tau Ceti's `TauCeti.formPullback_apply`, then match it again. It does not apply to its own
+right-hand side, whose argument is typed as a tangent vector. -/
+@[simp]
+theorem apply_eq_apply_tangentSpaceCastModel_symm {z : OnePoint ℂ} {F : Type*} [AddCommMonoid F]
+    [Module ℝ F] [TopologicalSpace F] (f : TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] F) (a : ℂ) :
+    f a = f ((tangentSpaceCastModel 𝓘(ℝ, ℂ) z).symm a) :=
+  -- the inverse of `tangentSpaceCastModel` sends each vector to itself
+  congrArg f (tangentSpaceCastModel_symm_apply z a).symm
+
 /-- The differential of the cylinder coordinates at `(s, t)` sends `(a, b)` to
 `2π e^{2π(s + i t)} (a + i b)`. -/
+-- How `simp` handles the complex number on the right: it stays a complex number, so that the
+-- lemmas about complex numbers apply to it, and `apply_eq_apply_tangentSpaceCastModel_symm`
+-- retypes it as a tangent vector wherever a linear map on the tangent space is applied to it,
+-- so that lemmas about such maps, such as `TauCeti.formPullback_apply`, still apply. The same
+-- holds for `neckExpDeriv_apply`.
 @[simp]
 theorem cylinderExpDeriv_apply (q v : ℝ × ℝ) :
     cylinderExpDeriv q v =
@@ -207,6 +233,8 @@ theorem neckExpDeriv_def (ρ₀ : ℝ) (q : ℝ × ℝ) :
 
 /-- The differential of the neck coordinates at `(s, t)` sends `(a, b)` to
 `-ρ₀ e^{-s - 2π i t} (a + 2π i b)`. -/
+-- As for `cylinderExpDeriv_apply`, `apply_eq_apply_tangentSpaceCastModel_symm` retypes the
+-- right-hand side as a tangent vector where a linear map on the tangent space is applied to it.
 @[simp]
 theorem neckExpDeriv_apply (ρ₀ : ℝ) (q v : ℝ × ℝ) :
     neckExpDeriv ρ₀ q v = (-neckExp ρ₀ q * (v.1 + 2 * π * I * v.2) : ℂ) := by
