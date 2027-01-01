@@ -808,11 +808,17 @@ lemma pullback_X : (D.pullback f).X = D.X.pullback f := (rfl)
 lemma pullback_obj (t : Triple (D.pullback f).P) : (D.pullback f).X.obj t = D.X.obj (t.map f) :=
   (rfl)
 
+/-- The stratum of a point of the flow space of the pullback at `t` is the image of its stratum
+in `D` under the inverse of the order isomorphism `FlowModule.strataPullbackOrderIso`. -/
+lemma pullback_stratum (t : Triple (D.pullback f).P) (x : (D.pullback f).X.obj t) :
+    (D.pullback f).stratum t x = (D.X.strataPullbackOrderIso f _ t).symm (D.stratum (t.map f) x) :=
+  (rfl)
+
 /-- The stratum of a point of the flow space of the pullback at `t` is the stratum of `t` whose
 image under `Stratum.map f` is its stratum in `D`. -/
 lemma coe_pullback_stratum (t : Triple (D.pullback f).P) (x : (D.pullback f).X.obj t) :
-    ((D.pullback f).stratum t x : Stratum t) = (D.stratum (t.map f) x).val.comap f :=
-  FlowModule.coe_strataPullbackOrderIso_symm_apply ..
+    ((D.pullback f).stratum t x : Stratum t) = (D.stratum (t.map f) x).val.comap f := by
+  rw [pullback_stratum, FlowModule.coe_strataPullbackOrderIso_symm_apply]
 
 /-- The image under `Stratum.map f` of the stratum of a point of the flow space of the pullback
 is its stratum in `D`. -/
@@ -834,6 +840,7 @@ lemma pullback_stratum_preimage_Iic (s : (D.pullback f).strata t) :
     (D.pullback f).stratum t ⁻¹' Set.Iic s =
       D.stratum (t.map f) ⁻¹' Set.Iic (D.X.strataPullbackOrderIso f _ t s) := by
   ext x
+  rw [Set.mem_preimage, Set.mem_preimage, Set.mem_Iic, Set.mem_Iic, pullback_stratum]
   exact (D.X.strataPullbackOrderIso f _ t).symm_apply_le
 
 /-- The closed stratum of a stratum `s` of the pullback at `t` is homeomorphic to the closed
@@ -875,7 +882,8 @@ theorem boundary_eq_preimage_pullbackHomeomorph (s : (D.pullback f).strata t) :
     closedStratumBoundary s =
       pullbackHomeomorph s ⁻¹' closedStratumBoundary (D.X.strataPullbackOrderIso f _ t s) := by
   ext x
-  rw [Set.mem_preimage, mem_closedStratumBoundary, mem_closedStratumBoundary]
+  rw [Set.mem_preimage, mem_closedStratumBoundary, mem_closedStratumBoundary, pullback_stratum,
+    coe_pullbackHomeomorph_apply]
   exact (D.X.strataPullbackOrderIso f _ t).symm_apply_lt
 
 /-- The face homeomorphism of the pullback along `h` is that of `D` along `h.map f`, on the points
