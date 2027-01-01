@@ -75,6 +75,11 @@ several sets of levels into one for their union.
   and a set of levels has one in `R` with its root pinned at another point exactly when it has one
   in `R` (`isConstRescaledLevels_recenter_iff`). The maps of sources are injective, since two
   trees whose sources become equal must already have had rescalings that are not equivalent.
+* `BubbleLevelTree.LevelSources.isConstRescaledLevelsAcross_iUnion_range_ιP`:
+  the images of the constant levels of all the trees of rescaled differences of an account
+  `LevelSources` have one choice of witnesses, the source of each tree being the level of `T` at
+  which it sits. One tree is kept for each level of `T` and base point (`range_ιP_eq`), and two
+  kept trees at one level have distinct base points (`IsRescalingTree.nonequivRescalings_of_ne`).
 
 ## References
 
@@ -1313,6 +1318,72 @@ theorem add_const (h : R.IsConstRescaledLevels U φ Y V G) {σ' : Type*}
       fun _ _ _ ↦ trivial)
 
 end IsConstRescaledLevels
+
+namespace LevelSources
+
+variable {T : BubbleLevelTree w₁} {u : T.ι → OnePoint ℂ → M} {κ : Type*} {wS : κ → ℝ × ℝ}
+  {S : ∀ k, BubbleLevelTree (wS k)} {ι : ∀ k, (S k).ι ↪ R.ι} {Z : T.ι → Set (ℕ → ℝ × ℝ)}
+
+open Classical in
+/-- **The constant levels of an account of the levels of `R`.** For an account `C` of where the
+levels of `R` come from (`LevelSources`), the images `⋃ k, range (C.ιP k)` of the levels other
+than the leaves of its trees `C.P k` have one choice of witnesses, whose trees are some of the
+`C.P k`, each with source `C.level k` and so with points in `Z (C.level k)`, and which asks
+nothing of the constant values or of trees at distinct levels of `T`.
+
+One tree is kept for each pair of a level of `T` and a base point; by `range_ιP_eq` the kept
+trees still cover the set. Within one kept tree the rescalings are related by
+`IsRescalingTree.nonequivRescalings`, as in `IsPlacedConstLevelsMap.isConstRescaledLevelsAcross`,
+and two kept trees at one level of `T` have distinct base points, so
+`IsRescalingTree.nonequivRescalings_of_ne` relates them. -/
+theorem isConstRescaledLevelsAcross_iUnion_range_ιP (C : R.LevelSources U T u S ι φ Z) :
+    R.IsConstRescaledLevelsAcross U φ (fun c z ↦ z ∈ Z c) (fun _ _ _ ↦ True)
+      (fun _ _ _ _ _ _ _ _ ↦ True) (⋃ k, range (C.ιP k)) := by
+  -- the kept tree `r q` for each pair `q` of a level of `T` and a base point
+  let p : C.κP → T.ι × (ℝ × ℝ) := fun k ↦ (C.level k, C.wP k)
+  let r : range p → C.κP := fun q ↦ q.property.choose
+  have hr : ∀ q, p (r q) = q := fun q ↦ q.property.choose_spec
+  -- two trees that are one tree, or that have distinct base points, have related rescalings
+  have key : ∀ k k' : C.κP, (k = k' ∨ C.wP k ≠ C.wP k') →
+      ∀ (x : {x // x ∉ range (C.eP k)}) (x' : {x // x ∉ range (C.eP k')}),
+        C.ιP k x ≠ C.ιP k' x' → NonequivRescalings (C.cP k x.val ∘ φ) (C.εP k x.val ∘ φ)
+          (C.cP k' x'.val ∘ φ) (C.εP k' x'.val ∘ φ) := by
+    rintro k k' (rfl | hw) x x' hne
+    · exact (C.isRescalingTree k).nonequivRescalings x.property x'.property
+        fun e ↦ hne (congrArg (C.ιP k) (Subtype.ext e))
+    · exact (C.isRescalingTree k).nonequivRescalings_of_ne (C.isRescalingTree k') hw x.property
+        x'.property
+  refine isConstRescaledLevelsAcross_def.2 ⟨{
+    κ := range p
+    s := fun q ↦ C.level (r q)
+    wQ := fun q ↦ C.wP (r q)
+    Q := fun q ↦ C.P (r q)
+    τ := fun q ↦ C.mP (r q)
+    eQ := fun q ↦ C.eP (r q)
+    zQ := fun q ↦ C.zP (r q)
+    cQ := fun q ↦ C.cP (r q)
+    εQ := fun q ↦ C.εP (r q)
+    ιQ := fun q ↦ C.ιP (r q)
+    ρ := fun q ↦ C.ρP (r q)
+    B := fun q ↦ if h : C.level (r q) ∈ C.D then some (C.ιT ⟨C.level (r q), h⟩) else none
+    m := fun q ↦ C.m (r q)
+    isRescalingTree := fun q ↦ C.isRescalingTree (r q)
+    source_zQ := fun q ↦ C.zP_mem (r q)
+    source_m := fun _ ↦ trivial
+    isPlacedConstLevelsMap := fun q ↦ C.isPlacedConstLevelsMap (r q)
+    exists_eq := ?_
+    nonequivRescalings := fun q q' hs ↦ key (r q) (r q') <| or_iff_not_imp_right.2 fun hw ↦
+      congrArg r (Subtype.ext (by rw [← hr q, ← hr q']; exact Prod.ext hs (not_not.1 hw)))
+    rel_of_source_ne := fun _ _ _ _ _ _ _ _ _ _ ↦ trivial }⟩
+  simp only [mem_iUnion, mem_range]
+  rintro _ ⟨k, x, rfl⟩
+  have h := hr ⟨p k, k, rfl⟩
+  obtain ⟨x', hx'⟩ : C.ιP k x ∈ range (C.ιP (r ⟨p k, k, rfl⟩)) := by
+    rw [C.range_ιP_eq _ k (congrArg Prod.fst h) (congrArg Prod.snd h)]
+    exact mem_range_self x
+  exact ⟨_, x', hx'⟩
+
+end LevelSources
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
