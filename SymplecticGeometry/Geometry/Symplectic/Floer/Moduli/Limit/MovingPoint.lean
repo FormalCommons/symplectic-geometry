@@ -47,8 +47,7 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   of the level are eventually nonzero (`eventually_injective_levelCoord`).
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injective_sourceRescale`: if the scales of
   every level are eventually nonzero, the rescaling of every source is eventually injective, since
-  it is the rescaling of a level (`exists_sourceRescale_eq_levelRescale`, `levelRescale_injective`)
-  or the identity.
+  the reading at the source eventually inverts it (`eventually_sourceCoord_sourceRescale`).
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceRescale_sourceCoord` and
   `TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceCoord_sourceRescale`: at a step where the level at
   which a source is read has nonzero composed scale, the rescaling of the source and the reading
@@ -405,18 +404,6 @@ theorem exists_sourceRescale_eq_levelRescale {s : T.ι ⊕ T.ι} (hs : s ≠ .in
   · obtain ⟨j, hj⟩ := T.exists_parent_eq_some fun e ↦ hs (e ▸ rfl)
     exact ⟨j, funext₂ fun n y ↦ T.sourceRescale_inr_of_parent_eq_some hj n y⟩
 
-/-- **The rescaling of a source is eventually injective.** If the scales `T.ε i n` of every level
-are eventually nonzero, then for every source `s` the rescaling `T.sourceRescale s n` is
-eventually injective: it is the rescaling of a level, or the identity for the neck above the
-root. -/
-theorem eventually_injective_sourceRescale (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
-    (s : T.ι ⊕ T.ι) : ∀ᶠ n in atTop, Function.Injective (T.sourceRescale s n) := by
-  by_cases hs : s = .inr T.root
-  · subst hs
-    exact .of_forall fun n y y' e ↦ by simpa only [sourceRescale_inr_root] using e
-  · obtain ⟨j, hj⟩ := T.exists_sourceRescale_eq_levelRescale hs
-    simpa only [hj] using T.eventually_injective_levelRescale (hε j)
-
 /-- **The rescaling of a source inverts the reading at it.** At a step where the composed scale
 `T.ε j n * T.ε' j n` of the level `j` at which the source `s` is read is not zero, the rescaling
 of `s` sends the reading `T.sourceCoord s n y` of every point `y` of the plane back to `y`. The
@@ -466,6 +453,13 @@ the rescaling of every point is that point. -/
 theorem eventually_sourceCoord_sourceRescale (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
     (s : T.ι ⊕ T.ι) : ∀ᶠ n in atTop, ∀ y, T.sourceCoord s n (T.sourceRescale s n y) = y :=
   (T.eventually_forall_mem_ε_mul_ε'_ne_zero hε s).mono fun _ hn ↦ T.sourceCoord_sourceRescale hn
+
+/-- **The rescaling of a source is eventually injective.** If the scales `T.ε i n` of every level
+are eventually nonzero, then for every source `s` the rescaling `T.sourceRescale s n` is
+eventually injective, since the reading at `s` eventually inverts it. -/
+theorem eventually_injective_sourceRescale (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
+    (s : T.ι ⊕ T.ι) : ∀ᶠ n in atTop, Function.Injective (T.sourceRescale s n) :=
+  (T.eventually_sourceCoord_sourceRescale hε s).mono fun _ h ↦ Function.LeftInverse.injective h
 
 /-- **The rescaling of a child level.** If `c` is a child of `i`, the rescaling of `w` at `c` is
 the rescaling at `i` of the point `T.s' c n + T.ε' c n • w`, since `c` is found in the composed
