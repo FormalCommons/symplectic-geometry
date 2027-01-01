@@ -7,15 +7,14 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.TopStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Prod
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Stratification.CornerChart
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Prod
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
@@ -316,12 +315,9 @@ structure ImplicitAtlas (D : FlowCategoryDiagram.{w, w, w} Z) (k : Type w) [Comm
   orientation (t : Triple D.P) (s : D.strata t) : (strat t s).Orientation k
   /-- At the top stratum the orientation data are those of the model: the line of `⊤` has a
   generator `b` such that, with `k ⊗ o_⊤` identified with `k` by `b` (`baseChangeIsoSelf`),
-  `normalIso I ⊤` is `regStratumIicOrientationIso`. -/
+  `normalIso I ⊤` is `regStratumIicOrientationIso` (`Orientation.IsModelAt`). -/
   orientation_model (t : Triple D.P) (s : D.strata t) :
-    ∃ b : Module.Basis Unit ℤ ((orientation t s).line ⊤), ∀ I, (orientation t s).normalIso I ⊤ =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit
-          (b.baseChangeIsoSelf k)).app _ ≪≫
-        (strat t s).regStratumIicOrientationIso I k (atlasDim_top s)
+    (orientation t s).IsModelAt (atlasDim_top s)
   /-- For strata `s ≤ s'`, the regular footprints of the index sets over `s'` cover `X t ^≤ s`. -/
   iUnion_footprint_inclusion {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s') :
     ⋃ I : Finset (Stratum.atlasIndex Abar s'.val),
@@ -553,9 +549,7 @@ noncomputable def restrict : D.ImplicitAtlas k where
     exact 𝒜.isCornerChartedOn_regLocus t s _
   orientation t s := (𝒜.orientation t s).relabel _ (hB.iUnion_footprint_eq_univ t s)
   orientation_model t s :=
-    (𝒜.orientation t s).exists_relabel_normalIso_eq _ (hB.iUnion_footprint_eq_univ t s)
-      (atlasDim_top s)
-      (𝒜.orientation_model t s)
+    (𝒜.orientation_model t s).relabel _ (hB.iUnion_footprint_eq_univ t s)
   iUnion_footprint_inclusion h := iUnion_footprint_restrict_inclusion hB h
   isoLE {t s s'} h :=
     let σ' := 𝒜.strat t s'
