@@ -6,9 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso.Basic
-import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Footprint.LeftSide
-import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Footprint.RightSide
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Footprint
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Sign
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # The boundary normal isomorphisms are compatible with the footprint maps
@@ -20,16 +25,25 @@ isomorphisms `o.boundaryNormalIso I s`, with the lines `o_s`, satisfy the equati
 `normalIso_footprintMap` of `CellLikeStratification.Orientation` for `σ'` (Pardon,
 Definition 6.1.6).
 
-The proof rewrites the left side of the equation by
-`Orientation.pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientationIso_hom`
-(`CellLike/Boundary/Footprint/LeftSide.lean`) and its right side by
-`Orientation.map_regLocusSliceInterNormalOrientationIso_hom_comp_pullback_map_boundaryNormalIso_hom`
-(`CellLike/Boundary/Footprint/RightSide.lean`). Both are then the same composite of comparisons
-around the pullback along the homeomorphism of the slice parts, of the two sides of
-`o.normalIso_footprintMap h s`, times the signs `(-1)^(m_J)` and `(-1)^(m_I) · (-1)^(dim E_(J∖I))`
-for `m_K = ∑ α ∈ K, dim E_α`. The field of `σ` identifies the composites, and the signs agree since
-`m_J = m_I + dim E_(J∖I)` (`Module.finrank_pi_finset_eq_add_sdiff`). So the sign that
-`Orientation.boundarySignIso` chose is the one the field asks for.
+The theorem is the case of `Orientation.normalIso_footprintMap_of_homeomorph`
+(`CellLike/Orientation/Footprint.lean`) for the homeomorphisms `boundaryRegStratumIicHomeomorph`
+of the closed strata at `J` and `I` and `boundaryRegStratumSliceHomeomorph h s` of the slice
+parts. The comparison `α_K` of the regular loci that it takes is the sign `(-1)^(m_K)` of
+`Orientation.boundarySignIso`, for `m_K = ∑ α ∈ K, dim E_α`, times the pullback of the inverse of
+`regLocusOrientationSheafBoundaryIso k K` and the identification of the square of the inclusions;
+the twist by `k ⊗ o_s` is additive, so the sign moves from the line into `α_K`
+(`Orientation.sheafComposeMapIso_boundarySignIso_hom_app`). The comparison `β_K` of the closed
+strata is the transport of orientation sheaves along the homeomorphism, and the morphism of the
+normal factors is the identity, since the boundary atlas has the same obstruction spaces.
+
+The slice comparison of the closed strata is
+`pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph`
+(`CellLike/SliceOrientation/Basic.lean`), with no sign. That of the regular loci is
+`pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryIso`
+(`CellLike/Boundary/Slice/Sign.lean`), with the sign `(-1)^(dim E_(J∖I))`. With the signs of
+`α_J` and `α_I`, it holds since `m_J = m_I + dim E_(J∖I)`
+(`Module.finrank_pi_finset_eq_add_sdiff`). So the sign that `Orientation.boundarySignIso` chose
+is the one the field asks for.
 
 ## References
 
@@ -94,9 +108,78 @@ theorem boundaryNormalIso_footprintMap {I J : Finset A} (h : I ⊆ J) (s : bdS) 
         (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceInterFootprint h
           (σ.boundaryStratification.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
         (o.boundaryNormalIso I s).hom := by
-  rw [o.pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientationIso_hom h s,
-    o.map_regLocusSliceInterNormalOrientationIso_hom_comp_pullback_map_boundaryNormalIso_hom h s,
-    o.normalIso_footprintMap h s, Module.finrank_pi_finset_eq_add_sdiff h, pow_add]
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.regLocusChartedSpace I
+  -- the comparisons `α_K` of the regular loci: the sign `(-1)^(m_K)` of `boundaryNormalIso` times
+  -- `c K`, the pullback of the inverse of `regLocusOrientationSheafBoundaryIso k K` followed by
+  -- the identification of the square of the inclusions
+  let c : ∀ K : Finset A, _ := fun K ↦
+    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace K
+    letI := 𝒜.regLocusChartedSpace K
+    (Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic K s)))).mapIso
+        (𝒜.regLocusOrientationSheafBoundaryIso k K).symm ≪≫
+      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+        (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion K s)).app
+        (orientationSheaf k (𝒜.regLocus K) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K)))
+  let α : ∀ K : Finset A, _ := fun K ↦ (-1 : ℤˣ) ^ Module.finrank ℝ ((i : K) → E i) • c K
+  -- the transports `β_K` of the orientation sheaves of the closed strata
+  let β : ∀ K : Finset A, _ := fun K ↦
+    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
+      (σ.isManifoldBoundaryPair_regStratumIic K s)
+      (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic K s) rfl
+      (σ.boundaryRegStratumIicHomeomorph K s)
+  have hN : ∀ K : Finset A,
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace K
+      letI := 𝒜.regLocusChartedSpace K
+      (o.boundaryNormalIso K s).hom =
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map (α K).hom ≫
+        (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+          (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph K s)).hom).inv.app
+          _ ≫
+        (Sheaf.pullback (ModuleCat.{u} k)
+          (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph K s)).hom).map
+          (o.normalIso K s).hom ≫
+        (β K).hom := fun K ↦ by
+    rw [boundaryNormalIso_hom, sheafComposeMapIso_boundarySignIso_hom_app]
+    simp only [α, c, β, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom,
+      Preadditive.smul_iso_hom, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
+      Units.val_one, Functor.map_zsmul, Preadditive.zsmul_comp, Category.id_comp]
+  have sqi := (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s).symm
+  have sqψ := (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s).symm
+  -- the slice comparison of the closed strata, with the identity of the normal factors
+  have hSR := σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph k
+    σ.boundaryStratification h s h s rfl rfl (σ.boundaryRegStratumIicHomeomorph J s)
+    (σ.boundaryRegStratumSliceHomeomorph h s) (σ.boundaryRegStratumIicHomeomorph I s)
+    (σ.coe_boundaryRegStratumSliceHomeomorph_apply h s) (LinearEquiv.refl ℝ _)
+    (fun y ↦ congrFun (σ.kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp s) y)
+    (σ.regLocusSliceInterFootprint_boundaryRegStratumSliceHomeomorph h s)
+  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
+    LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id] at hSR
+  -- the slice comparison of the regular loci: its sign `(-1)^(dim E_(J∖I))` and the signs of
+  -- `α_J` and `α_I` cancel, since `m_J = m_I + dim E_(J∖I)`
+  have hIR :=
+    pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryIso
+      σ k h s
+  refine normalIso_footprintMap_of_homeomorph σ.boundaryStratification o h s h s
+    (σ.boundaryRegStratumIicHomeomorph J s) (σ.boundaryRegStratumIicHomeomorph I s)
+    (σ.boundaryRegStratumSliceHomeomorph h s) sqi sqψ (α J) (α I) (β J) (β I)
+    (o.boundaryNormalIso J s) (o.boundaryNormalIso I s) (hN J) (hN I) (𝟙 _) hSR ?_
+  simp only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp, α, c,
+    Iso.trans_inv, Functor.mapIso_inv, Iso.symm_inv, Iso.app_inv, Preadditive.smul_iso_inv,
+    Int.units_inv_eq_self, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+    Functor.map_zsmul, Preadditive.zsmul_comp, Preadditive.comp_zsmul, Functor.map_comp]
+  rw [Module.finrank_pi_finset_eq_add_sdiff h, pow_add, mul_smul]
+  congr 1
+  rw [← Sheaf.pullbackCompIsoOfComm_symm_hom_app
+      (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s),
+    ← Sheaf.pullbackCompIsoOfComm_symm_hom_app
+      (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s)] at hIR
+  simp only [Functor.map_comp, Category.assoc] at hIR
+  -- `hIR` pulls back along `(isoOfHomeo φ).hom`, which is `ofHom φ.toContinuousMap` by definition
+  exact hIR
 
 end Orientation
 

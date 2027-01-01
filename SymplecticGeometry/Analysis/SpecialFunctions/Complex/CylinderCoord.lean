@@ -182,6 +182,12 @@ theorem cylinderExp_add (p q : ℝ × AddCircle (1 : ℝ)) :
     AddCircle.toCircle_add, mul_add, Real.exp_add, Circle.coe_mul, ofReal_mul]
   ring
 
+/-- The parametrization turns negation on the cylinder into inversion: the point `(-s, -t)` goes
+to the inverse of the image of `(s, t)`. -/
+theorem cylinderExp_neg (p : ℝ × AddCircle (1 : ℝ)) : cylinderExp (-p) = (cylinderExp p)⁻¹ := by
+  rw [← mul_eq_one_iff_eq_inv₀ (cylinderExp_ne_zero _), ← cylinderExp_add, neg_add_cancel]
+  simp [cylinderExp_def]
+
 @[fun_prop]
 theorem continuous_cylinderExp : Continuous cylinderExp := by
   rw [show cylinderExp = _ from funext cylinderExp_def]
