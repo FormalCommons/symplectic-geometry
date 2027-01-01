@@ -9,7 +9,9 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Br
 public import TauCeti.Analysis.SpecialFunctions.Exp.Negative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.TangentCone.Curve
 
 /-!
 # The signed factor `e^{-T}` at an end of a one-dimensional space of broken trajectories
@@ -42,6 +44,10 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   (`Flow.levelCrossingTime`), and the derivative of `y ↦ εᵤ εᵥ · e^{-t(y)}` at `yₙ` along a
   vector positive for `unstableSetInterStableSetLevelOrientation` of `p`, `q` is negative. So the
   coordinate `s` *decreases* along the orientation at the unbroken trajectories near `w₀`.
+* `eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto`: the same fact read as
+  an order. For a family `G` with `G z` increasing along the orientation of the level slice
+  `S = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {a}` at each `z ∈ S`, eventually `εᵤ εᵥ · t` orders `S` near `yₙ` as
+  `G yₙ` does, on both sides of `yₙ`.
 
 The sign of the derivative comes from
 `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace`, where the
@@ -56,6 +62,14 @@ orientations, as Tau Ceti does for an adapted pseudo-gradient, in the namespace
 The strict extremum here adapts the first of these: near the broken end the other points are
 unbroken, and there the coordinate has a sign; the factor `e^{-T}` of the transit time takes the
 place of Tau Ceti's leaving coordinate in a Morse chart.
+
+The order follows Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.eventually_eventually_mul_lt_iff_and_of_mvfderiv_pos`
+(`Morse/Boundary/Broken/LeavingCoordinate.lean`), with the time `t` in place of the leaving
+coordinate: a slice chart of `S` at `yₙ`
+(`IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank`) and
+`TauCeti.IsSliceChart.eventually_mul_lt_iff_and_of_mvfderiv_pos` compare `εᵤ εᵥ · t` with `G yₙ`
+along a positive vector of the tangent line.
 
 ## References
 
@@ -238,6 +252,140 @@ theorem eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tends
   lift (negGradientFlow g hf).brokenTrajectoryTransitTime f p q
     ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a b to ℝ≥0 using hT with t
   rw [ENNReal.expNeg_coe, Real.coe_toNNReal _ (Real.exp_pos _).le, ENNReal.coe_toReal]
+
+/-- **Near a once-broken trajectory, `εᵤ εᵥ · t` orders the level slice as the orientation does.**
+Under the hypotheses of
+`eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tendsto`, let `yₙ` be the
+point of `w n` on the level `a`, `t` the time to the level `b`, `Flow.levelCrossingTime φ f b`,
+and `S = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {a}`. Let `G : M → M → ℝ` be such that at each `z ∈ S`, `G z` is
+differentiable at `z` with positive derivative along each vector `b' 0` spanning the tangent line
+of `S` at `z` whose orientation is `unstableSetInterStableSetLevelOrientation` of `p`, `q`. Then
+eventually `yₙ ∈ S`, and for `y` in `S` near `yₙ`, `εᵤ εᵥ · t y > εᵤ εᵥ · t yₙ` exactly when
+`G yₙ y > G yₙ yₙ`, and `εᵤ εᵥ · t y < εᵤ εᵥ · t yₙ` exactly when `G yₙ y < G yₙ yₙ`.
+
+So `εᵤ εᵥ · t` increases along the orientation of the level slice at the unbroken trajectories near
+`w₀`: equivalently, `εᵤ εᵥ · e^{-t}` decreases along it. This is the form of the hypothesis `hnear`
+of `TauCeti.exists_orientingCoordinate_of_tendsto_atBot`, with `t` for its `κ`, once the unit
+`εᵤ εᵥ` is replaced by its sign. -/
+theorem eventually_eventually_units_mul_levelCrossingTime_lt_iff_and_of_tendsto
+    (h : IsMorseSmaleGradient g f) (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {ι : Type*}
+    {c : ι → ℝ} {p r q : M} {a b : ℝ}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
+    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
+    {w₀ : c ⁻¹' Ioo (f q) (f p) → M}
+    (hisol : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 s, y ∈ criticalPoints 𝓘(ℝ, E) f → y = s)
+    (hdense : Ioo (f q) (f p) ⊆ closure (range c))
+    (hw₀ : w₀ ∈ (negGradientFlow g hf).brokenTrajectorySpace f c p q)
+    (hr₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f r) = r)
+    (honce : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f s) = s →
+        f s ∈ Ioo (f q) (f p) → s = r)
+    (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f q) (f r))
+    {w : ℕ → c ⁻¹' Ioo (f q) (f p) → M} (hw : Tendsto w atTop (𝓝 w₀))
+    (hwR : ∀ᶠ n in atTop, w n ∈ (negGradientFlow g hf).trajectoryRecords f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c)) {εu εv : ℝˣ}
+    (hεu : ∀ (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f r)
+      (hy₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a ∈
+        (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a)}),
+      h.unstableSetInterStableSetLevelOrientation hf hp hr op or hk₁ hy₀ =
+        εu • positiveOrientation)
+    (hεv : ∀ (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+      (hz₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b ∈
+        (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b)}),
+      h.unstableSetInterStableSetLevelOrientation hf hr hq or oq hk₂ hz₀ =
+        εv • positiveOrientation)
+    {G : M → M → ℝ}
+    (hG : ∀ (z : M) (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩
+        (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {a}),
+      MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (G z) z ∧
+      ∀ b' : Module.Basis (Fin 1) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {a}) z)),
+        b'.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1)
+          (by omega) hz →
+        0 < mvfderiv 𝓘(ℝ, E) (G z) z (b' 0).val) :
+    ∀ᶠ n in atTop, (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+        ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a ∈
+          (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {a} ∧
+      ∀ᶠ y in 𝓝[(negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {a}] (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a,
+        (((εu * εv : ℝˣ) : ℝ) * Flow.levelCrossingTime (negGradientFlow g hf) f b
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a) <
+            ((εu * εv : ℝˣ) : ℝ) * Flow.levelCrossingTime (negGradientFlow g hf) f b y ↔
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a)
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a) <
+            G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a) y) ∧
+        (((εu * εv : ℝˣ) : ℝ) * Flow.levelCrossingTime (negGradientFlow g hf) f b y <
+            ((εu * εv : ℝˣ) : ℝ) * Flow.levelCrossingTime (negGradientFlow g hf) f b
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a) ↔
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a) y <
+            G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a)
+              ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+                ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a)) := by
+  have hpq : p ≠ q := (Flow.mem_brokenTrajectorySpace.1 hw₀).1
+  have hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = 1 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q := by omega
+  have ha' : a ∈ Icc (f q) (f p) := ⟨(hb.1.trans (hb.2.trans ha.1)).le, ha.2.le⟩
+  have hS :=
+    h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace
+      hf₃ hp hr hq op or oq hk hisol hdense hw₀ hr₀ honce ha hb hw hwR hεu hεv
+  filter_upwards [hS, hwR] with n hSn hwn
+  obtain ⟨hyn, hpos⟩ := hSn
+  have hfa := apply_brokenTrajectoryLevelPoint_negGradientFlow g hf
+    (trajectoryRecords_negGradientFlow_subset_brokenTrajectorySpace g hf hpq hwn) ha'
+  refine ⟨⟨hyn, hfa⟩, ?_⟩
+  generalize (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+    ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a = y at hyn hpos hfa ⊢
+  subst hfa
+  set ε : ℝ := ((εu * εv : ℝˣ) : ℝ)
+  -- A slice chart of the level slice at `y`, and a positive vector `b₀ 0` of its tangent line.
+  obtain ⟨q', hq', hyq', L, hs, hL⟩ :=
+    h.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank hf hp hq hk₁ ⟨hyn, rfl⟩
+  have hcard : Fintype.card (Fin 1) = Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {f y}) y)) := by
+    rw [Fintype.card_fin, h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp
+      hq hk₁ ⟨hyn, rfl⟩]
+  set b₀ := (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1) (by omega)
+    ⟨hyn, rfl⟩).someBasis hcard
+  have hb₀ : b₀.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1)
+      (by omega) ⟨hyn, rfl⟩ :=
+    Orientation.someBasis_orientation _ _
+  -- The derivative of `ε t` along `b₀ 0` is positive.
+  have hD : 0 < mvfderiv 𝓘(ℝ, E) (ε • Flow.levelCrossingTime (negGradientFlow g hf) f b) y
+      (b₀ 0).val := by
+    have hsmul (v : TangentSpace 𝓘(ℝ, E) y) :
+        mvfderiv 𝓘(ℝ, E) (ε • Flow.levelCrossingTime (negGradientFlow g hf) f b) y v =
+          ε * mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f b) y v := by
+      rw [mvfderiv_const_smul_field, smul_apply, smul_eq_mul]
+    exact (hpos b₀ hb₀).trans_eq (hsmul _).symm
+  obtain ⟨hGd, hGpos⟩ := hG y ⟨hyn, rfl⟩
+  have key := hs.eventually_mul_lt_iff_and_of_mvfderiv_pos (n := ∞) (by simp) hq' hL hyq'
+    ⟨hyn, rfl⟩ (mdifferentiableAt_of_mvfderiv_apply_ne_zero hD.ne') hGd (b₀ 0).property
+    (Or.inl rfl) (by simpa using hD) (hGpos b₀ hb₀)
+    (κ := ε • Flow.levelCrossingTime (negGradientFlow g hf) f b)
+    (.of_forall fun _ ↦ ⟨Iff.rfl, Iff.rfl⟩)
+  simpa only [Int.cast_one, one_mul, Pi.smul_apply, smul_eq_mul] using key
 
 end IsMorseSmaleGradient
 

@@ -19,16 +19,17 @@ be monotone maps of compact sets, as in
 interval `I ⊆ J ⊆ B`, which map the complements of the supports `Z_(φ₁ K)` into those of
 `Z_(φ₂ K)` and commute with the comparison maps of deformation spaces, induces maps of partial
 virtual complexes `R^{𝒜₁}_IJ ∘ φ₁ ⟶ R^{𝒜₂}_IJ ∘ φ₂` that commute with the interval arrows
-(`whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexArrow_app`). This file assembles
-them into a map of interval diagrams, once for all such families. All its results are in the
-namespace `TauCeti.ImplicitAtlas.Core`:
+(`whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexArrow_app`). This file
+assembles them into a map of interval diagrams, once for all such families. All its results
+are in the namespace `TauCeti.ImplicitAtlas.Core`:
 
 * `TauCeti.ImplicitAtlas.Core.partialVirtualDiagramSupportHom`: the map of interval diagrams of
   partial virtual complexes, from the diagram of `𝒜₁` read along `φ₁` to that of `𝒜₂` read along
   `φ₂`, and its components (`partialVirtualDiagramSupportHom_app_app`);
 * its compatibility with the reindexing along the virtual dimension, on each partial complex
-  (`whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexReindexIso_hom_app`) and on
-  the diagrams (`partialVirtualDiagramSupportHom_comp_partialVirtualDiagramReindexIso_hom_app_app`),
+  (`whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexReindexIso_hom_app`)
+  and on the diagrams
+  (`partialVirtualDiagramSupportHom_comp_partialVirtualDiagramReindexIso_hom_app_app`),
   by the naturality of Tau Ceti's `TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso`.
 
 The map of interval diagrams of a shrinking
@@ -75,7 +76,7 @@ the reindexing `R^{𝒜₂(d')}_IJ ≅ R^{𝒜₂(d)}_IJ[-n]` at `φ₂ K`
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexReindexIso`), is the reindexing at `φ₁ K`
 followed by the shift by `-n` of the map formed in dimension `d`. -/
 @[reassoc]
-theorem whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexReindexIso_hom_app
+theorem whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexReindexIso_hom_app
     (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (f : C(𝒜₁.deformationSpace I hJB, 𝒜₂.deformationSpace I hJB))
     (hf : ∀ (g : (α : B) → Γ α) p, f (g • p) = g • f p)
@@ -83,21 +84,13 @@ theorem whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexReinde
       (𝒜₂.deformationSupportHom I hJB (φ₂ K))ᶜ)
     {d d' : ℤ} (n : ℤ) (h : d + n = d') (K : (Compacts (TopCat.of X))ᵒᵖ) :
     (Functor.whiskerRight
-        (supportPairPresheafHom (Z := (𝒜₁.deformationSupportHom I hJB).comp φ₁)
-          (hZ := fun g K ↦ 𝒜₁.mapsTo_smul_compl_deformationSupportHom I hJB g (φ₁ K))
-          (Z' := (𝒜₂.deformationSupportHom I hJB).comp φ₂)
-          (hZ' := fun g K ↦ 𝒜₂.mapsTo_smul_compl_deformationSupportHom I hJB g (φ₂ K))
-          f hf hfZ)
+        (deformationPairPresheafHom φ₁ φ₂ I hJB f hf hfZ)
         (invariantChainsFunctor ρ k B (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))).app K ≫
         (𝒜₂.partialVirtualComplexReindexIso k I hJB n h).hom.app (op (φ₂ K.unop)) =
       (𝒜₁.partialVirtualComplexReindexIso k I hJB n h).hom.app (op (φ₁ K.unop)) ≫
         (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-n)).map
           ((Functor.whiskerRight
-            (supportPairPresheafHom (Z := (𝒜₁.deformationSupportHom I hJB).comp φ₁)
-              (hZ := fun g K ↦ 𝒜₁.mapsTo_smul_compl_deformationSupportHom I hJB g (φ₁ K))
-              (Z' := (𝒜₂.deformationSupportHom I hJB).comp φ₂)
-              (hZ' := fun g K ↦ 𝒜₂.mapsTo_smul_compl_deformationSupportHom I hJB g (φ₂ K))
-              f hf hfZ)
+            (deformationPairPresheafHom φ₁ φ₂ I hJB f hf hfZ)
             (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))).app K) := by
   rw [Functor.whiskerRight_app, Functor.whiskerRight_app, partialVirtualComplexReindexIso_hom_app,
     partialVirtualComplexReindexIso_hom_app]
@@ -126,22 +119,18 @@ interval `I ⊆ J ⊆ B`, which map the complements of the supports `Z_(φ₁ K)
 the interval diagram of partial virtual complexes of `𝒜₁`, read along `φ₁`, to that of `𝒜₂`, read
 along `φ₂`: on the interval `I ⊆ J` it is the map of invariant relative chains induced by
 `f_(I,J)`, which commutes with the weighted interval arrows
-(`whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexArrow_app`). -/
+(`whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexArrow_app`). -/
 def partialVirtualDiagramSupportHom (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ) :
     𝒜₁.partialVirtualDiagram k hΓ d B ⋙
         (Functor.whiskeringLeft _ _ _).obj φ₁.monotone.functor.op ⟶
       𝒜₂.partialVirtualDiagram k hΓ d B ⋙
         (Functor.whiskeringLeft _ _ _).obj φ₂.monotone.functor.op where
   app x := Functor.whiskerRight
-    (supportPairPresheafHom
-      (Z := (𝒜₁.deformationSupportHom x.unop.fst.val x.unop.snd.property).comp φ₁)
-      (hZ := fun g K ↦ 𝒜₁.mapsTo_smul_compl_deformationSupportHom _ _ g (φ₁ K))
-      (Z' := (𝒜₂.deformationSupportHom x.unop.fst.val x.unop.snd.property).comp φ₂)
-      (hZ' := fun g K ↦ 𝒜₂.mapsTo_smul_compl_deformationSupportHom _ _ g (φ₂ K))
-      (f _ _) (hf _ _) (hfZ _ _))
+    (deformationPairPresheafHom φ₁ φ₂ x.unop.fst.val x.unop.snd.property (f _ _) (hf _ _)
+      (hfZ _ _))
     (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
   naturality x y g := NatTrans.ext (funext fun K ↦
-    (whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexArrow_app k d hΓ
+    (whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexArrow_app k d hΓ
       (NonemptyInterval.le_def.1 (leOfHom g.unop)).1 y.unop.fst_le_snd
       (NonemptyInterval.le_def.1 (leOfHom g.unop)).2 x.unop.snd.property
       _ _ _ _ _ _ (hff _ y.unop.fst_le_snd _ _) K).symm)
@@ -157,12 +146,8 @@ theorem partialVirtualDiagramSupportHom_app_app (hΓ : ∀ α, IsUnit (Nat.card 
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (Compacts (TopCat.of X))ᵒᵖ) :
     ((partialVirtualDiagramSupportHom k f hf hfZ hff hΓ d).app x).app K =
       (Functor.whiskerRight
-        (supportPairPresheafHom
-          (Z := (𝒜₁.deformationSupportHom x.unop.fst.val x.unop.snd.property).comp φ₁)
-          (hZ := fun g K ↦ 𝒜₁.mapsTo_smul_compl_deformationSupportHom _ _ g (φ₁ K))
-          (Z' := (𝒜₂.deformationSupportHom x.unop.fst.val x.unop.snd.property).comp φ₂)
-          (hZ' := fun g K ↦ 𝒜₂.mapsTo_smul_compl_deformationSupportHom _ _ g (φ₂ K))
-          (f _ _) (hf _ _) (hfZ _ _))
+        (deformationPairPresheafHom φ₁ φ₂ x.unop.fst.val x.unop.snd.property (f _ _) (hf _ _)
+          (hfZ _ _))
         (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))).app K :=
   (rfl)
 
@@ -182,8 +167,8 @@ theorem partialVirtualDiagramSupportHom_comp_partialVirtualDiagramReindexIso_hom
           (((partialVirtualDiagramSupportHom k f hf hfZ hff hΓ d).app x).app K) := by
   rw [partialVirtualDiagramSupportHom_app_app, partialVirtualDiagramSupportHom_app_app,
     partialVirtualDiagramReindexIso_hom_app, partialVirtualDiagramReindexIso_hom_app]
-  exact whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexReindexIso_hom_app k _ _
-    _ _ _ n h K
+  exact whiskerRight_deformationPairPresheafHom_app_comp_partialVirtualComplexReindexIso_hom_app k
+    _ _ _ _ _ n h K
 
 end TauCeti.ImplicitAtlas.Core
 

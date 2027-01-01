@@ -27,6 +27,12 @@ signed components and the check of the differentials follow Tau Ceti's
 `CochainComplex.restrictionAddIsoShift`. The file also gives the inverse of Tau Ceti's
 comparison in each degree, `CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift_inv_app_f`, the
 counterpart of its `extendFunctorEmbeddingUpIntLEIsoShift_hom_app_f`.
+
+Read in chain degrees and followed by
+`CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso`, Tau Ceti's comparison is
+the constant sign `(-1)^(n * N')` times the identification of both restrictions with the chain
+complex itself
+(`CochainComplex.restrictionMap_extendFunctorEmbeddingUpIntLEIsoShift_hom_app_comp`).
 -/
 
 public section
@@ -118,6 +124,45 @@ theorem extendFunctorEmbeddingUpIntLEIsoShift_inv_app_f (h : n₀' + k = n₀)
   rw [HomologicalComplex.Hom.isoApp_hom, Iso.app_hom,
     extendFunctorEmbeddingUpIntLEIsoShift_hom_app_f _ _ _ _ hq hq']
   simp [shiftFunctorObjXIso, smul_smul]
+
+/-- **The two comparisons with the shift, in chain degrees.** For `N + n = N'` and a chain complex
+`K` indexed by `ℕ`, reading in the chain degrees `N' - •` Tau Ceti's comparison
+`extendFunctorEmbeddingUpIntLEIsoShift` of the extension of `K` along `embeddingUpIntLE N'` with
+the shift by `-n` of its extension along `embeddingUpIntLE N`, followed by
+`shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso`, is `(-1)^(n * N')` times the
+identification of both restrictions with `K` itself. In chain degree `j` the first carries the
+sign `(-1)^(n * (N' - j))` and the second `(-1)^(n * j)`. -/
+theorem restrictionMap_extendFunctorEmbeddingUpIntLEIsoShift_hom_app_comp (h : N + n = N')
+    (K : ChainComplex C ℕ) :
+    HomologicalComplex.restrictionMap
+        ((extendFunctorEmbeddingUpIntLEIsoShift C (-n) (n' := N') (n := N) (by omega)).hom.app K)
+        (embeddingUpIntLE N') ≫
+      (shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso C n h).hom.app
+        (K.extend (embeddingUpIntLE N)) =
+    (n * N').negOnePow •
+      ((Embedding.extendFunctorCompRestrictionFunctorIso C (embeddingUpIntLE N')).hom.app K ≫
+        (Embedding.extendFunctorCompRestrictionFunctorIso C (embeddingUpIntLE N)).inv.app K) := by
+  ext j
+  rw [HomologicalComplex.comp_f, HomologicalComplex.restrictionMap_f' _ _ (embeddingUpIntLE_f N' j),
+    extendFunctorEmbeddingUpIntLEIsoShift_hom_app_f C (-n) _ K (embeddingUpIntLE_f N' j)
+      (by rw [embeddingUpIntLE_f]; omega),
+    shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso_hom_app_f]
+  simp only [Embedding.extendFunctorCompRestrictionFunctorIso_hom_app_f,
+    Embedding.extendFunctorCompRestrictionFunctorIso_inv_app_f, HomologicalComplex.comp_f,
+    HomologicalComplex.units_smul_f_apply, shiftFunctorObjXIso, smul_smul, ← Int.negOnePow_add,
+    Linear.comp_units_smul, Linear.units_smul_comp, Category.assoc]
+  congr 1
+  · exact (Int.negOnePow_eq_iff _ _).2 ⟨n * j - n * N', by ring⟩
+  · -- All the identifications are `eqToHom`s between terms of the extensions of `K`, some of
+    -- them typed through the unfolded terms, so they are composed by `key` rather than by `simp`.
+    have key : ∀ {X₀ X₁ X₂ X₃ X₄ Y₁ : C} (a₁ : X₀ = X₁) (a₂ : X₁ = X₂) (a₃ : X₂ = X₃)
+        (a₄ : X₃ = X₄) (b₁ : X₀ = Y₁) (b₂ : Y₁ = X₄),
+        eqToHom a₁ ≫ eqToHom a₂ ≫ eqToHom a₃ ≫ eqToHom a₄ = eqToHom b₁ ≫ eqToHom b₂ := by
+      intros; subst_vars; simp
+    simp only [HomologicalComplex.restrictionXIso, HomologicalComplex.extendXIso,
+      HomologicalComplex.extend.XIso, HomologicalComplex.XIsoOfEq, eqToIso.hom, eqToIso.inv,
+      eqToHom_trans]
+    exact key _ _ _ _ _ _
 
 end Extend
 
