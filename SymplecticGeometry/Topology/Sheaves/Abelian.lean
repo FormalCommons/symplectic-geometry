@@ -30,7 +30,12 @@ The file also makes instance search find the additivity of the stalk functor at 
 written `TopCat.of X`, such as a subspace (`TopCat.Presheaf.additive_stalkFunctor`). Mathlib's
 instance `TopCat.instAdditivePresheafStalkFunctor` covers every space, but instance search indexes
 it under the carrier `X.1` of a bundled space `X`; the carrier of `TopCat.of X` reduces to `X`, so
-the search never tries Mathlib's instance there.
+the search never tries Mathlib's instance there. It also makes instance search find the additivity
+of the forgetful functor from sheaves to presheaves, for every space and values in any preadditive
+category (`TopCat.Sheaf.additive_forget`), and on `TopCat.of X` in particular
+(`TopCat.Sheaf.additive_forget_of`). Mathlib's instance for `TopCat.Sheaf.forget` asks for an
+abelian category with sheafification, and instance search misses it on `TopCat.of X` for the same
+reason.
 
 ## Main results
 
@@ -65,6 +70,20 @@ instance additive_stalkFunctor {X : Type u} [TopologicalSpace X] (x : X) {C : Ty
 end TopCat.Presheaf
 
 namespace TopCat.Sheaf
+
+/-- The forgetful functor from sheaves to presheaves on a space `X`, with values in a preadditive
+category, is additive. This is Mathlib's instance for `sheafToPresheaf`, which instance search does
+not see through the definition `TopCat.Sheaf.forget`. -/
+instance additive_forget {C : Type*} [Category* C] [Preadditive C] (X : TopCat.{u}) :
+    (forget C X).Additive :=
+  inferInstanceAs (sheafToPresheaf _ C).Additive
+
+/-- The forgetful functor from sheaves to presheaves on a space written `TopCat.of X` is additive.
+This is `TopCat.Sheaf.additive_forget`, which instance search does not find for `TopCat.of X`: it
+is indexed under the carrier of a bundled space, which for `TopCat.of X` reduces to `X`. -/
+instance additive_forget_of {C : Type*} [Category* C] [Preadditive C] {X : Type u}
+    [TopologicalSpace X] : (forget C (TopCat.of X)).Additive :=
+  additive_forget (TopCat.of X)
 
 variable {C : Type v} [Category.{u} C] [HasColimits C] [HasLimits C]
   {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
