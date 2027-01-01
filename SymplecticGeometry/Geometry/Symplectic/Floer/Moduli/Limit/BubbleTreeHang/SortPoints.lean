@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 
 /-!
 # Sorting points onto the levels and into the necks of a tree of levels
@@ -38,6 +39,10 @@ many steps are dropped. For a tree of levels, the level coordinates are eventual
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`), and the
 level or neck data of each point come from
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck` with `f = id`.
+The place of a point is then fixed by the limits of its readings, since a moving point is seen at
+one place of one level at most, falls in no neck if it is seen so, and falls in one neck at most
+(`BubbleTreeLevel/Basic.lean`), the tree being read along the subsequence
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.compStrictMono`).
 
 ## Main definitions
 
@@ -51,7 +56,10 @@ level or neck data of each point come from
   with level or neck data (`IsLevelOrNeck`), sorted along one subsequence;
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit`:
   points placed in a tree of levels, sorted into those of the neck at the root and the level and
-  neck data of the others.
+  neck data of the others;
+* `exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono`, in the same namespace: along a
+  strictly increasing subsequence, the same sorting, in which the limits of the readings of a
+  point fix its place.
 
 ## References
 
@@ -268,6 +276,129 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
       (𝓝 (equivRealProdCLM.symm (c l) : OnePoint ℂ)) :=
     tendsto_coe_equivRealProdCLM_symm ((hc l).comp hshift)
   exact coe_ne_infty _ (tendsto_nhds_unique hc' (hD.tendsto_infty l hst.1 hst.2))
+
+/-- **Points placed in a tree of levels are sorted by the limits of their readings.** Take the
+setting of `exists_isLevelsAndNecks_of_isLevelOrNeckLimit`, with `φ` strictly increasing and the
+property `P` of roots kept along subsequences. Then the number `N` and the sorting that it gives
+can be chosen so that, moreover, the limits of the readings of a point along `ν ↦ φ (ν + N)` fix
+its place:
+
+* if its readings at a level `o` tend to a point `w ∉ S.Z o`, it is in `s`, on the level `o`
+  at the point `w`;
+* if its readings at the root of `S` tend to `∞`, it is in `r`;
+* if its readings at the parent `p` of a level `o` tend to `S.w o`, and those at `o` to `∞`, it
+  is in `t`, in the neck above `o`.
+
+A moving point is seen at one place of one level at most
+(`eq_and_eq_of_tendsto_levelCoord`), falls in no neck if it is seen so
+(`not_tendsto_levelCoord_of_tendsto_norm_levelCoord`), and falls in one neck at most
+(`eq_of_tendsto_norm_levelCoord`); these apply to the levels of `S` read along the subsequence
+(`compStrictMono`). -/
+theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
+    (S : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) {U : S.ι → OnePoint ℂ → M}
+    (hP : ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
+      ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    (hε : ∀ i, ∀ᶠ n in atTop, S.ε i n ≠ 0) {κ : Type*} [Finite κ] {Y : κ → ℕ → ℝ × ℝ}
+    {v : κ → M} (hY : ∀ᶠ n in atTop, Injective (Y · n)) {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    {c : κ → ℝ × ℝ} (hc : ∀ l, Tendsto (fun n ↦ Y l (φ n)) atTop (𝓝 (c l)))
+    (h : ∀ l, S.IsLevelOrNeckLimit S.toBubbleLevelTree U id φ (Y l) (v l)) :
+    ∃ N : ℕ, ∃ r : Set κ,
+      (∀ l ∈ r, Tendsto (fun ν ↦ ‖S.levelCoord S.root (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop
+        atTop ∧ v l = U S.root ∞) ∧
+      ∃ (s t : Set {l // l ∉ r}) (j : s → S.ι) (q : s → ℝ × ℝ) (nt mt : t → S.ι),
+        (∀ k, k ∈ s ∨ k ∈ t) ∧
+        S.toBubbleLevelTree.IsLevelsAndNecks U
+          (fun i ν y ↦ S.levelCoord i ν (equivRealProdCLM (affineChart y))) S.s'
+          (fun (k : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (Y k ν) : OnePoint ℂ))
+          (fun k : {l // l ∉ r} ↦ v k)
+          (fun ν ↦ φ (ν + N)) s t j q nt mt ∧
+        (∀ a : t, Tendsto (fun ν ↦ ‖S.levelCoord (nt a) (φ (ν + N)) (Y a (φ (ν + N)))‖) atTop
+          atTop) ∧
+        (∀ l (o : S.ι) (w : ℝ × ℝ), w ∉ S.Z o →
+          Tendsto (fun ν ↦ S.levelCoord o (φ (ν + N)) (Y l (φ (ν + N)))) atTop (𝓝 w) →
+          ∃ (hl : l ∉ r) (hs : ⟨l, hl⟩ ∈ s), j ⟨_, hs⟩ = o ∧ q ⟨_, hs⟩ = w) ∧
+        (∀ l, Tendsto (fun ν ↦ ‖S.levelCoord S.root (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop
+          atTop → l ∈ r) ∧
+        ∀ l (o p : S.ι), S.parent o = Option.some p →
+          Tendsto (fun ν ↦ S.levelCoord p (φ (ν + N)) (Y l (φ (ν + N)))) atTop (𝓝 (S.w o)) →
+          Tendsto (fun ν ↦ ‖S.levelCoord o (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop atTop →
+          ∃ (hl : l ∉ r) (ht : ⟨l, hl⟩ ∈ t), nt ⟨_, ht⟩ = o := by
+  obtain ⟨N, r, hr, s, t, j, q, nt, mt, hst, hD, hdiv⟩ :=
+    S.exists_isLevelsAndNecks_of_isLevelOrNeckLimit hε hY hφ.tendsto_atTop hc h
+  refine ⟨N, r, hr, s, t, j, q, nt, mt, hst, hD, hdiv, ?_⟩
+  -- The levels of `S` read along the subsequence, to which the lemmas on the place of a moving
+  -- point apply.
+  have hφ' : StrictMono fun ν ↦ φ (ν + N) := hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N
+  let S' := S.compStrictMono hφ' (hP hφ')
+  have hε' (i : S.ι) : ∀ᶠ ν in atTop, S'.ε i ν ≠ 0 := by
+    simpa [S', compStrictMono_ε] using hφ'.tendsto_atTop.eventually (hε i)
+  have hroot (Z : ℕ → ℝ × ℝ) (i : S.ι) (hi : S'.parent S.root = Option.some i) :
+      Tendsto (fun ν ↦ S'.levelCoord i ν (Z ν)) atTop (𝓝 (S'.w S.root)) := by
+    simp [S', SymplecticGeometry.Floer.BubbleLevelTree.parent_root] at hi
+  -- The data of the points on levels, in necks and in the neck at the root, read by `S'`.
+  have hsT (b : s) : Tendsto (fun ν ↦ S'.levelCoord (j b) ν (Y b (φ (ν + N)))) atTop
+      (𝓝 (q b)) := by
+    simpa [S', affineChart_coe] using hD.isLevelData.tendsto b
+  have hsw (b : s) (c : S.ι) (hc : S'.parent c = Option.some (j b)) : S'.w c ≠ q b :=
+    hD.isLevelData.w_ne b c (by simpa [S'] using hc)
+  have htT (a : t) (i : S.ι) (hi : S'.parent (nt a) = Option.some i) :
+      Tendsto (fun ν ↦ S'.levelCoord i ν (Y a (φ (ν + N)))) atTop (𝓝 (S'.w (nt a))) := by
+    have hi' : i = mt a := Option.some_injective _
+      ((show Option.some i = S.parent (nt a) by simpa [S'] using hi.symm).trans (hD.parent_eq a))
+    simpa [S', affineChart_coe, hi'] using hD.isNeckData.tendsto a
+  have htn (a : t) : Tendsto (fun ν ↦ ‖S'.levelCoord (nt a) ν (Y a (φ (ν + N)))‖) atTop atTop := by
+    simpa [S'] using hdiv a
+  have hrT (l : κ) (hl : l ∈ r) :
+      Tendsto (fun ν ↦ ‖S'.levelCoord S.root ν (Y l (φ (ν + N)))‖) atTop atTop := by
+    simpa [S'] using (hr l hl).1
+  -- Each point falls in the neck at the root, on a level, or in a neck above a level.
+  have hcases (l : κ) : l ∈ r ∨ ∃ hl : l ∉ r, (⟨l, hl⟩ : {l // l ∉ r}) ∈ s ∨ ⟨l, hl⟩ ∈ t := by
+    by_cases hl : l ∈ r
+    · exact .inl hl
+    · exact .inr ⟨hl, hst ⟨l, hl⟩⟩
+  refine ⟨fun l o w hw hlim ↦ ?_, fun l hlim ↦ ?_, fun l o p hop hlim hdiv' ↦ ?_⟩
+  · -- A point seen at a level `o` off its bubbling points is on that level.
+    have hlim' : Tendsto (fun ν ↦ S'.levelCoord o ν (Y l (φ (ν + N)))) atTop (𝓝 w) := by
+      simpa [S'] using hlim
+    have hw' (c : S.ι) (hc : S'.parent c = Option.some o) : S'.w c ≠ w := fun e ↦
+      hw (by simpa [S'] using e ▸ S'.mapsTo_w o hc)
+    rcases hcases l with hl | ⟨hl, hs | ht⟩
+    · exact (S'.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε' (hrT l hl) (hroot _) hw'
+        hlim').elim
+    · obtain ⟨h₁, h₂⟩ := S'.eq_and_eq_of_tendsto_levelCoord hε' (hsT ⟨_, hs⟩) hlim'
+        (hsw ⟨_, hs⟩) hw'
+      exact ⟨hl, hs, h₁, h₂⟩
+    · exact (S'.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε' (htn ⟨_, ht⟩)
+        (htT ⟨_, ht⟩) hw' hlim').elim
+  · -- A point whose readings at the root tend to `∞` is in the neck at the root.
+    have hlim' : Tendsto (fun ν ↦ ‖S'.levelCoord S.root ν (Y l (φ (ν + N)))‖) atTop atTop := by
+      simpa [S'] using hlim
+    rcases hcases l with hl | ⟨hl, hs | ht⟩
+    · exact hl
+    · exact (S'.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε' hlim' (hroot _)
+        (hsw ⟨_, hs⟩) (hsT ⟨_, hs⟩)).elim
+    · have h := S'.eq_of_tendsto_norm_levelCoord hε' hlim' (hroot _) (htn ⟨_, ht⟩)
+        (htT ⟨_, ht⟩)
+      have hpar := hD.parent_eq ⟨_, ht⟩
+      rw [← h, SymplecticGeometry.Floer.BubbleLevelTree.parent_root] at hpar
+      exact (Option.some_ne_none _ hpar.symm).elim
+  · -- A point in the neck above a level `o` with a parent is in that neck.
+    have hlim' : Tendsto (fun ν ↦ S'.levelCoord p ν (Y l (φ (ν + N)))) atTop (𝓝 (S'.w o)) := by
+      simpa [S'] using hlim
+    have hdiv'' : Tendsto (fun ν ↦ ‖S'.levelCoord o ν (Y l (φ (ν + N)))‖) atTop atTop := by
+      simpa [S'] using hdiv'
+    have hp (i : S.ι) (hi : S'.parent o = Option.some i) :
+        Tendsto (fun ν ↦ S'.levelCoord i ν (Y l (φ (ν + N)))) atTop (𝓝 (S'.w o)) := by
+      have hi' : i = p := Option.some_injective _
+        ((show Option.some i = S.parent o by simpa [S'] using hi.symm).trans hop)
+      exact hi' ▸ hlim'
+    rcases hcases l with hl | ⟨hl, hs | ht⟩
+    · have h := S'.eq_of_tendsto_norm_levelCoord hε' (hrT l hl) (hroot _) hdiv'' hp
+      rw [← h, SymplecticGeometry.Floer.BubbleLevelTree.parent_root] at hop
+      exact (Option.some_ne_none _ hop.symm).elim
+    · exact (S'.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε' hdiv'' hp (hsw ⟨_, hs⟩)
+        (hsT ⟨_, hs⟩)).elim
+    · exact ⟨hl, ht, S'.eq_of_tendsto_norm_levelCoord hε' (htn ⟨_, ht⟩) (htT ⟨_, ht⟩) hdiv'' hp⟩
 
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 

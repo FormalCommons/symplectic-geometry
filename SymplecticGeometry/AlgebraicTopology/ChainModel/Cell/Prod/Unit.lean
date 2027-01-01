@@ -45,6 +45,8 @@ points. These are the unit laws that the product of MF-sets needs [Pardon2016, �
   associator.
 * `SymplecticGeometry.PLCell.simplexZeroProd_face_comp_eqToHom`,
   `SymplecticGeometry.PLCell.prodSimplexZero_face_comp_eqToHom`: the faces of the unitors.
+* `SymplecticGeometry.PLCell.realizes_prodSimplexZero`: the right unitor is realized by the map of
+  vertices `Prod.Lex.prodUnique`.
 
 ## References
 
@@ -137,6 +139,17 @@ theorem simplexZeroProd_idxIso_symm_apply (s : X.Idx) :
 theorem prodSimplexZero_idxIso_symm_apply (s : X.Idx) :
     (prodSimplexZero X).idxIso.symm s = ((s, ⊤) : (X.prod (simplex.{u} 0)).Idx) :=
   Prod.ext (rfl) (Subsingleton.elim _ _)
+
+/-! ### The map of vertices of the right unitor -/
+
+/-- The map of vertices `(v, pt) ↦ v`, Mathlib's `Prod.Lex.prodUnique`, realizes the right unitor
+of cells: the barycentric coordinates of the first coordinate of a point are those of the point
+pushed forward along this map. -/
+theorem realizes_prodSimplexZero :
+    (X.prod (simplex.{u} 0)).triangulation.Realizes X.triangulation
+      (Prod.Lex.prodUnique X.triangulation.ι (ULift.{u} (Fin 1))) (prodSimplexZero X) := by
+  rw [coe_prodSimplexZero]
+  exact OrderedTriangulation.realizes_fst X.triangulation (simplex.{u} 0).triangulation
 
 /-! ### Naturality -/
 

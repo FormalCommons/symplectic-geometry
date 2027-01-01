@@ -225,7 +225,9 @@ theorem eventually_sourcePoint_inr_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i}
   refine h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
     (h.tendsto_sourceRescale_of_tendsto hq fun e ↦ ?_)
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w'')
-    ((h.T i z).eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hk (fun j' hj' ↦ ?_) hw'')
+    ((h.T i z).eventually_ne_of_tendsto_norm_levelCoord_of_tendsto hε hk
+      (fun j' hj' ↦ ?_) (q := w'') (fun c hc e ↦ hw'' (e ▸ (h.T i z).mapsTo_w j hc))
+      ((h.T i z).tendsto_levelCoord_levelRescale (hε j) w''))
   · rw [Sum.inr_injective e, SymplecticGeometry.Floer.BubbleLevelTree.w_root]
   · -- Read at the parent `j'` of `k`, the rescalings at the neck above `k` are the points `q ν`.
     simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hj'] using

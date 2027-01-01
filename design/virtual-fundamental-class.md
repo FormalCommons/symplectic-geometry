@@ -961,12 +961,14 @@ them fails.
      `quasiIso_partialVirtualSliceComplexHom_app`.
      Local orientability is not used.
 5. `PartialComplex/HomologyZero.lean` (its issue may split the boundary
-   square off). For a locally orientable `𝒜` with `hΓ`:
-   - `partialVirtualComplexHomologyZeroIso 𝒜 k hΓ h𝒜 hIJ hJB :
-     𝓗⁰(𝒜.partialVirtualComplex k d I hJB) ≅
-     ((W.extendByZero _).obj (W.sheafRestrict.obj
-       (virtualOrientationRelBoundary 𝒜 k))).val.toKPresheaf`, for
-     `W` the open set $W_{IJ}$, and `absolutePartialVirtualComplexHomologyZeroIso`,
+   square off). For `𝒜` with `hΓ` on a Hausdorff, locally compact `X`:
+   - `partialVirtualComplexHomologyZeroIso 𝒜 k hΓ hIJ hJB :
+     𝒜.partialVirtualComplex k d I hJB ⋙ homologyFunctor _ _ 0 ≅
+     ((Sheaf.extendByZeroRestrictFunctor
+       (virtualOrientationRelBoundary 𝒜 k)).obj W).presheaf.toKPresheaf`,
+     for `W = 𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J`, the open set
+     $W_{IJ}$; local orientability is not used. For a locally orientable
+     `𝒜`, `absolutePartialVirtualComplexHomologyZeroIso`,
      the same with `absolutePartialVirtualComplex` and
      `virtualOrientationSheaf 𝒜 k`. These are isomorphisms of K-presheaves
      on `X` from $\mathcal H^0$ to the germs of $j_!j^*\mathfrak

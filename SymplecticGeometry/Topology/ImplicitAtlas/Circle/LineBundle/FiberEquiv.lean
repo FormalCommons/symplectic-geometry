@@ -31,10 +31,24 @@ number `u` to the point `sphereBundleHomeomorph P (u • v)` of the unit circle 
 (`SymplecticGeometry.circleBorel.fiberEquivThomPairMap_fst_apply_circle`), since
 $[u \cdot v, 1] = [v, u]$ (`SymplecticGeometry.circleBorel.coe_sphereBundleHomeomorph_smul`).
 
+The class `[v, c]` also depends continuously on the pair `(v, c)`:
+`SymplecticGeometry.circleBorel.lineBundleMk P` is the map $(v, c) \mapsto [v, c]$ from
+$E(Y) \times \mathbb{C}$ to the total space of $L_Y$, continuous by Tau Ceti's
+`TauCeti.AssociatedBundle.continuous_totalSpaceMk_mk`, since the total space of the fibres of
+$E(Y) \to B(Y)$ carries the topology of $E(Y)$ (`TauCeti.MapFiber.totalSpaceHomeomorph`). At
+`c = 1` it is `sphereBundleHomeomorph P`
+(`SymplecticGeometry.circleBorel.coe_sphereBundleHomeomorph_eq_lineBundleMk`); it commutes with
+the maps of line bundles `lineBundleMap`
+(`SymplecticGeometry.circleBorel.lineBundleMap_lineBundleMk`); and its value is the zero vector
+exactly when `c = 0` (`SymplecticGeometry.circleBorel.lineBundleMk_zero`,
+`SymplecticGeometry.circleBorel.lineBundleMk_snd_eq_zero_iff`).
+
 ## Main definitions
 
 * `SymplecticGeometry.circleBorel.fiberEquiv`: the complex linear isomorphism $c \mapsto [v, c]$
   from `ULift ℂ` to the fibre of `lineBundle P` over $\pi(v)$.
+* `SymplecticGeometry.circleBorel.lineBundleMk`: the continuous map `(v, c) ↦ [v, c]` from
+  $E(Y) \times \mathbb{C}$ to the total space of `lineBundle P`.
 * `SymplecticGeometry.circleBorel.fiberEquivThomPairMap`: the same map, as a map of pairs from
   $(\mathbb{C}, \mathbb{C} \setminus 0)$ into the Thom pair of `lineBundle P`.
 
@@ -93,6 +107,67 @@ theorem fiberEquiv_symm_mk (v : totalSpace P) (c : ULift.{u} ℂ) :
       c := by
   rw [← fiberEquiv_apply]
   exact (fiberEquiv P v).symm_apply_apply c
+
+/-! ### The class map `(v, c) ↦ [v, c]` -/
+
+variable (P) in
+/-- **The class map of the Borel line bundle**: the continuous map $E(Y) \times \mathbb{C} \to L_Y$
+sending a point `v` of the Borel total space of `P` and a vector `c` of the model fibre `ULift ℂ`
+to the class `[v, c]`, the point `fiberEquiv P v c` of the fibre over the orbit of `v`. -/
+def lineBundleMk : C(totalSpace P × ULift.{u} ℂ, TotalSpace (ULift.{u} ℂ) (lineBundle P)) where
+  toFun x := ⟨Quotient.mk _ x.1, fiberEquiv P x.1 x.2⟩
+  continuous_toFun :=
+    -- `(v, c) ↦ (⟨[v], v⟩, c)`, through the inverse of `MapFiber.totalSpaceHomeomorph`, followed
+    -- by the class map of the associated bundle.
+    ((AssociatedBundle.continuous_totalSpaceMk_mk Circle (fiber P) (ULift.{u} ℂ)).comp
+      (((MapFiber.totalSpaceHomeomorph Circle _).symm.continuous.comp continuous_fst).prodMk
+        continuous_snd)).congr fun x ↦ by
+      rw [Function.comp_apply, Function.comp_apply, MapFiber.totalSpaceHomeomorph_symm_apply,
+        fiberEquiv_apply]
+
+/-- The class map sends `(v, c)` to `fiberEquiv P v c` over the orbit of `v`. -/
+theorem lineBundleMk_apply (x : totalSpace P × ULift.{u} ℂ) :
+    lineBundleMk P x = ⟨Quotient.mk _ x.1, fiberEquiv P x.1 x.2⟩ :=
+  (rfl)
+
+/-- The class `[v, c]` lies over the orbit of `v`. -/
+@[simp]
+theorem proj_lineBundleMk (x : totalSpace P × ULift.{u} ℂ) :
+    (lineBundleMk P x).proj = Quotient.mk _ x.1 :=
+  (rfl)
+
+/-- The class `[v, 0]` is the zero vector over the orbit of `v`. -/
+@[simp]
+theorem lineBundleMk_zero (v : totalSpace P) :
+    lineBundleMk P (v, 0) = zeroSection (ULift.{u} ℂ) (lineBundle P) (Quotient.mk _ v) := by
+  rw [lineBundleMk_apply, map_zero, zeroSection]
+
+/-- The class `[v, c]` is the zero vector of its fibre exactly when `c = 0`. -/
+@[simp]
+theorem lineBundleMk_snd_eq_zero_iff (x : totalSpace P × ULift.{u} ℂ) :
+    (lineBundleMk P x).snd = 0 ↔ x.2 = 0 :=
+  map_eq_zero_iff _ (fiberEquiv P x.1).injective
+
+/-- The homeomorphism `sphereBundleHomeomorph` of $E(Y)$ with the unit circle bundle is the class
+map at `c = 1`: it sends `v` to `[v, 1]`. -/
+theorem coe_sphereBundleHomeomorph_eq_lineBundleMk (v : totalSpace P) :
+    (sphereBundleHomeomorph P v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
+      lineBundleMk P (v, 1) := by
+  rw [coe_sphereBundleHomeomorph_apply, lineBundleMk_apply, fiberEquiv_apply]
+  exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
+    (B := MulAction.orbitRel.Quotient Circle (totalSpace P))
+    (p₁ := ⟨v, (quotientMap_apply P v).symm⟩) (p₂ := ⟨v, rfl⟩) rfl _
+
+/-- **Naturality of the class map.** The map of Borel line bundles induced by `f : P ⟶ Q` sends
+`[v, c]` to `[f(v), c]`. -/
+@[simp]
+theorem lineBundleMap_lineBundleMk {Q : CirclePair.{u}} (f : P ⟶ Q)
+    (x : totalSpace P × ULift.{u} ℂ) :
+    lineBundleMap f (lineBundleMk P x) = lineBundleMk Q (totalSpaceMap f x.1, x.2) := by
+  rw [lineBundleMk_apply, lineBundleMk_apply, fiberEquiv_apply, fiberEquiv_apply]
+  refine (lineBundleMap_mk f (b := Quotient.mk _ x.1) _ _).trans ?_
+  exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
+    ((OrbitFiber.coe_map _ _ _ _).trans (congrFun (coe_totalSpaceMulActionHom f) x.1)) _
 
 /-- **The circle bundle in the fibre through `v`.** For `u : Circle`, the point
 `sphereBundleHomeomorph P (u • v)`, the class `[u • v, 1]`, is the class `[v, u]` over the orbit
