@@ -93,6 +93,14 @@ their stalk maps differ by the sign `-1`.
   of `C` by `TopPair.eq_neg_of_singularHomologyδOfSubset_of_add_eq`. The sign holds for the
   connecting-map convention of the boundary isomorphism [Pardon2016, Definition A.6.2], which both
   faces share.
+* `TauCeti.IsManifoldBoundaryPair.orientationSheafCornerMap_eq_neg`: if every point of `C ∖ bC`
+  has such a neighbourhood, the two maps themselves differ by `-1`, by `orientationSheaf_hom_ext`.
+* `stalkFunctor_map_orientationSheafBoundaryIso_comp_orientationSheafCornerMap_eq_neg` and
+  `orientationSheafBoundaryIso_comp_orientationSheafCornerMap_eq_neg`:
+  the same, on stalks and for the morphisms, when `B` is the boundary of a manifold with boundary
+  `(Y, B)` and the maps start with the inverse image along `C → B` of the boundary isomorphism
+  `orientationSheafBoundaryIso` of `(Y, B)`: these are the two composites of two boundary maps from
+  `Y` to `C`, through `F` and through `F'`, which enter [Pardon2016, Definition 6.1.6].
 
 ## References
 
@@ -643,6 +651,106 @@ theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
     (hK'.subset.trans Set.inter_subset_left) α α' hPK β hαβ y hKy γ γ' hγ hγ'
   simp only [Preadditive.neg_comp, Preadditive.comp_neg, ModuleCat.hom_neg, LinearMap.neg_apply]
   exact h'.trans (hneg.trans (congrArg Neg.neg h.symm))
+
+
+open _root_.Topology in
+/-- **At a corner of codimension two, the maps through the two faces differ by a sign.** In the
+setting of `stalkFunctor_map_orientationSheafCornerMap_eq_neg`, suppose that every point `y` of
+`C ∖ bC` has a neighbourhood `W` in `X` with `W ∩ B ⊆ F ∪ F'` and `W ∩ F ∩ F' ⊆ C`. Then the
+morphism `orientationSheafCornerMap` through `F'` is minus that through `F`. Both are morphisms
+into the orientation sheaf of `C`, so it is enough to compare their stalk maps at the points of
+`C ∖ bC` (`orientationSheaf_hom_ext`). -/
+theorem orientationSheafCornerMap_eq_neg [T2Space X]
+    (hB : IsManifoldBoundaryPair B ∅ d) (hF : IsManifoldBoundaryPair F bF d)
+    {F' bF' : Set X} (hF' : IsManifoldBoundaryPair F' bF' d)
+    (hC : IsManifoldBoundaryPair C bC (d - 1)) (hFB : F ⊆ B)
+    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hF'B : F' ⊆ B)
+    (hF'open : IsOpen ((↑) ⁻¹' (F' \ bF') : Set B)) (hCbF : C ⊆ bF)
+    (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) (hCbF' : C ⊆ bF')
+    (hCopen' : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF'))
+    (hW : ∀ y ∈ C \ bC, ∃ W ∈ 𝓝 y, W ∩ B ⊆ F ∪ F' ∧ W ∩ F ∩ F' ⊆ C) :
+    orientationSheafCornerMap k hB hF' hC hF'B hF'open hCbF' hCopen' =
+      -orientationSheafCornerMap k hB hF hC hFB hFopen hCbF hCopen := by
+  refine hC.orientationSheaf_hom_ext k fun y hy ↦ ?_
+  obtain ⟨W, hWy, hWB, hWC⟩ := hW y ⟨y.property, hy⟩
+  rw [stalkFunctor_map_orientationSheafCornerMap_eq_neg k hB hF hF' hC hFB hFopen hF'B hF'open
+    hCbF hCopen hCbF' hCopen' y hy hWy hWB hWC]
+  -- compare the two maps on germs, where the negation of a morphism is taken sectionwise
+  refine TopCat.Presheaf.stalk_hom_ext _ fun U hyU ↦ ?_
+  rw [Preadditive.comp_neg, TopCat.Presheaf.stalkFunctor_map_germ,
+    TopCat.Presheaf.stalkFunctor_map_germ, ← ObjectProperty.ι_map (f := -_), Functor.map_neg,
+    ObjectProperty.ι_map, NatTrans.app_neg, Preadditive.neg_comp]
+
+open _root_.TopCat.Sheaf _root_.Topology in
+/-- **At a corner of codimension two, the two boundary composites from a manifold with boundary
+differ by a sign, on stalks.** In a Hausdorff space `X`, let `(Y, B)` be a manifold with boundary
+of dimension `n`, `(F, bF)` and `(F', bF')` manifolds with boundary of dimension `n - 1` with
+`F, F' ⊆ B` and `F ∖ bF`, `F' ∖ bF'` open in `B`, and `(C, bC)` a manifold with boundary of
+dimension `n - 2` with `C ⊆ bF ∩ bF'` and `C ∖ bC` open in `bF` and in `bF'`. Through the face
+`F`, the morphism from the inverse image along `C → Y` of the orientation sheaf of `Y` to that of
+`C` is the comparison of the inverse images along `C → Y` and `C → B → Y`, the inverse image
+along `C → B` of the boundary isomorphism `orientationSheafBoundaryIso` of `(Y, B)`, and
+`orientationSheafCornerMap` through `F` for the manifold `B` without boundary
+(`IsManifoldBoundaryPair.boundary`). At a point `y` of `C ∖ bC` with a neighbourhood `W` in `X`
+such that `W ∩ B ⊆ F ∪ F'` and `W ∩ F ∩ F' ⊆ C`, the stalk map at `y` of this composite through
+`F'` is minus that through `F`. The first two factors do not depend on the face, so this is
+`stalkFunctor_map_orientationSheafCornerMap_eq_neg`. -/
+theorem stalkFunctor_map_orientationSheafBoundaryIso_comp_orientationSheafCornerMap_eq_neg
+    [T2Space X] {Y : Set X} [T2Space Y] {n : ℤ} (hY : IsManifoldBoundaryPair Y B n)
+    (hF : IsManifoldBoundaryPair F bF (n - 1)) {F' bF' : Set X}
+    (hF' : IsManifoldBoundaryPair F' bF' (n - 1)) (hC : IsManifoldBoundaryPair C bC (n - 1 - 1))
+    (hFB : F ⊆ B) (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hF'B : F' ⊆ B)
+    (hF'open : IsOpen ((↑) ⁻¹' (F' \ bF') : Set B)) (hCbF : C ⊆ bF)
+    (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) (hCbF' : C ⊆ bF')
+    (hCopen' : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF')) (y : C) (hy : (y : X) ∉ bC) {W : Set X}
+    (hW : W ∈ 𝓝 (y : X)) (hWB : W ∩ B ⊆ F ∪ F') (hWC : W ∩ F ∩ F' ⊆ C) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (((pullbackCompIsoOfEq (ModuleCat.{w} k) (TopCat.ofHom_inclusion_comp_ofHom_inclusion
+            (hCbF.trans (hF.subset.trans hFB)) hY.subset)).app _).inv ≫
+          (pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion
+            (hCbF.trans (hF.subset.trans hFB))))).map (hY.orientationSheafBoundaryIso k).hom ≫
+          orientationSheafCornerMap k hY.boundary hF' hC hF'B hF'open hCbF' hCopen').hom =
+      -(TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (((pullbackCompIsoOfEq (ModuleCat.{w} k) (TopCat.ofHom_inclusion_comp_ofHom_inclusion
+            (hCbF.trans (hF.subset.trans hFB)) hY.subset)).app _).inv ≫
+          (pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion
+            (hCbF.trans (hF.subset.trans hFB))))).map (hY.orientationSheafBoundaryIso k).hom ≫
+          orientationSheafCornerMap k hY.boundary hF hC hFB hFopen hCbF hCopen).hom := by
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  rw [stalkFunctor_map_orientationSheafCornerMap_eq_neg k hY.boundary hF hF' hC hFB hFopen hF'B
+    hF'open hCbF hCopen hCbF' hCopen' y hy hW hWB hWC, Preadditive.comp_neg,
+    Preadditive.comp_neg]
+
+open _root_.TopCat.Sheaf _root_.Topology in
+/-- **At a corner of codimension two, the two boundary composites from a manifold with boundary
+differ by a sign.** In the setting of
+`stalkFunctor_map_orientationSheafBoundaryIso_comp_orientationSheafCornerMap_eq_neg`, suppose
+that every point `y` of `C ∖ bC` has a neighbourhood `W` in `X` with `W ∩ B ⊆ F ∪ F'` and
+`W ∩ F ∩ F' ⊆ C`. Then the morphism from the inverse image along `C → Y` of the orientation sheaf
+of `Y` to that of `C` through `F'` (the comparison of inverse images, the inverse image of the
+boundary isomorphism of `(Y, B)`, and `orientationSheafCornerMap` through `F'`) is minus that
+through `F`. This is `orientationSheafCornerMap_eq_neg` for the manifold `B` without boundary. -/
+theorem orientationSheafBoundaryIso_comp_orientationSheafCornerMap_eq_neg
+    [T2Space X] {Y : Set X} [T2Space Y] {n : ℤ} (hY : IsManifoldBoundaryPair Y B n)
+    (hF : IsManifoldBoundaryPair F bF (n - 1)) {F' bF' : Set X}
+    (hF' : IsManifoldBoundaryPair F' bF' (n - 1)) (hC : IsManifoldBoundaryPair C bC (n - 1 - 1))
+    (hFB : F ⊆ B) (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hF'B : F' ⊆ B)
+    (hF'open : IsOpen ((↑) ⁻¹' (F' \ bF') : Set B)) (hCbF : C ⊆ bF)
+    (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) (hCbF' : C ⊆ bF')
+    (hCopen' : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF'))
+    (hW : ∀ y ∈ C \ bC, ∃ W ∈ 𝓝 y, W ∩ B ⊆ F ∪ F' ∧ W ∩ F ∩ F' ⊆ C) :
+    ((pullbackCompIsoOfEq (ModuleCat.{w} k) (TopCat.ofHom_inclusion_comp_ofHom_inclusion
+        (hCbF.trans (hF.subset.trans hFB)) hY.subset)).app _).inv ≫
+      (pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion
+        (hCbF.trans (hF.subset.trans hFB))))).map (hY.orientationSheafBoundaryIso k).hom ≫
+      orientationSheafCornerMap k hY.boundary hF' hC hF'B hF'open hCbF' hCopen' =
+    -(((pullbackCompIsoOfEq (ModuleCat.{w} k) (TopCat.ofHom_inclusion_comp_ofHom_inclusion
+        (hCbF.trans (hF.subset.trans hFB)) hY.subset)).app _).inv ≫
+      (pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion
+        (hCbF.trans (hF.subset.trans hFB))))).map (hY.orientationSheafBoundaryIso k).hom ≫
+      orientationSheafCornerMap k hY.boundary hF hC hFB hFopen hCbF hCopen) := by
+  rw [orientationSheafCornerMap_eq_neg k hY.boundary hF hF' hC hFB hFopen hF'B hF'open hCbF
+    hCopen hCbF' hCopen' hW, Preadditive.comp_neg, Preadditive.comp_neg]
 
 end TauCeti.IsManifoldBoundaryPair
 
