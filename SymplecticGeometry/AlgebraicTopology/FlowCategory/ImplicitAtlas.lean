@@ -46,7 +46,9 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
 * `FlowCategoryDiagram.ImplicitAtlas.empty`: the implicit atlas on the empty diagram.
 * `FlowCategoryDiagram.ImplicitAtlas.Covers 𝒜 B`: the covering axiom for sub-index-sets
   `B t ⊆ Abar t`, that the regular footprints of the atlas over each stratum `s` at the finite
-  sets of indices of `B` cover `X t ^≤ s`.
+  sets of indices of `B` cover `X t ^≤ s`. The full index sets satisfy it (`covers_univ`), and
+  sub-index-sets that satisfy it for a restriction of `𝒜` satisfy it for `𝒜`
+  (`Covers.of_restrict`).
 * `FlowCategoryDiagram.ImplicitAtlas.restrict 𝒜 B hB`: the restriction of `𝒜` to sub-index-sets
   that satisfy the covering axiom, the subatlas on `B`, whose atlases,
   stratifications and orientation data are those of `𝒜` relabelled along
@@ -410,6 +412,13 @@ theorem Covers.iUnion_footprint_eq_univ (hB : 𝒜.Covers B) (t : Triple D.P) (s
       (𝒜.atlas t s).footprint (I.map (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)) = univ :=
   covers_iff 𝒜 B |>.1 hB t s
 
+open Classical in
+/-- The full index sets `Abar t` satisfy the covering axiom, since the regular footprints of each
+atlas `𝒜.atlas t s` cover its base. -/
+theorem covers_univ : 𝒜.Covers fun _ ↦ univ := fun t s ↦
+  (𝒜.atlas t s).iUnion_footprint_map_of_surjective _ fun a ↦ by
+    simpa using (Stratum.atlasIndex.range_restrict (B := fun _ ↦ univ) s.val).ge (mem_univ a)
+
 /-- The classical decidable equality of the sub-index-sets `B T`: the one that
 `FlowCategoryDiagram.ImplicitAtlas` puts on the index sets of its atlases. It is a scoped instance
 of high priority, so that the index sets of `restrict` and the statements of its lemmas
@@ -686,6 +695,25 @@ lemma isoProd_restrict_orderIso {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t�
   apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
   apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
   exact OrderIso.trans_refl _
+
+open Classical in
+/-- **Covering through a double restriction.** If sub-index-sets `C t ⊆ B t` satisfy the covering
+axiom for the restriction `𝒜.restrict B hB`, then their images in `Abar t` satisfy it for `𝒜`. -/
+theorem Covers.of_restrict {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Covers C) :
+    𝒜.Covers fun t ↦ Subtype.val '' C t := fun t s ↦ by
+  have h := hC.iUnion_footprint_eq_univ t s
+  rw [atlas_restrict] at h
+  simp only [footprint_relabel, Finset.map_map] at h
+  refine (𝒜.atlas t s).iUnion_footprint_map_eq_univ_of_range_subset ?_ h
+  rintro _ ⟨a, rfl⟩
+  -- `a`, read as an index over `s` for `B`, has its index in `C`
+  have hx := (Stratum.atlasIndex.range_restrict (B := C) s.val).subset (mem_range_self a)
+  refine ⟨⟨_, _, mem_image_of_mem _ hx⟩, Stratum.atlasIndex.ext ?_ ?_⟩ <;>
+    rw [Function.Embedding.trans_apply]
+  · rw [Stratum.atlasIndex.place_restrict, Stratum.atlasIndex.place_restrict,
+      Stratum.atlasIndex.place_mk, Stratum.atlasIndex.place_def]
+  · exact (Stratum.atlasIndex.snd_restrict_heq ..).trans
+      (Stratum.atlasIndex.snd_restrict_heq ..).symm
 
 end restrict
 
