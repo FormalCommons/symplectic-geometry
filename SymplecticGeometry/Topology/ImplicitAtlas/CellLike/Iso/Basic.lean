@@ -652,6 +652,48 @@ variable {S₂ : Type*} [Preorder S₂] {dim₂ : S₂ → ℤ} {bdS₂ : LowerS
   {A'' A₂'' A''' A₂''' : Type*} [DecidableEq A''] [DecidableEq A₂''] [DecidableEq A''']
   [DecidableEq A₂''']
 
+/-- A composite of `MulEquiv.cast` with identities sends `y` to an element `≍ y`. -/
+private theorem mulEquiv_cast_heq {ι : Type*} {M : ι → Type*} [∀ i, Mul (M i)] {a b : ι}
+    (hab : a = b) (y : M a) :
+    ((MulEquiv.refl (M a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b)))) y ≍ y := by
+  subst hab
+  simp
+
+/-- The inverse of a composite of `MulEquiv.cast` with identities sends `y` to an element `≍ y`. -/
+private theorem mulEquiv_cast_symm_heq {ι : Type*} {M : ι → Type*} [∀ i, Mul (M i)] {a b : ι}
+    (hab : a = b) (y : M b) :
+    ((MulEquiv.refl (M b)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b))).symm) y ≍ y := by
+  subst hab
+  simp
+
+/-- A composite of `LinearEquiv.cast` with identities sends `y` to an element `≍ y`. -/
+private theorem linearEquiv_cast_heq {ι : Type*} {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
+    [∀ i, Module ℝ (M i)] {a b : ι} (hab : a = b) (y : M a) :
+    (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (M b))) y ≍ y := by
+  subst hab
+  simp
+
+/-- A composite of `LinearEquiv.cast` with identities and an inverse sends `y` to an element
+`≍ y`. -/
+private theorem linearEquiv_cast_symm_heq {ι : Type*} {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
+    [∀ i, Module ℝ (M i)] {a b : ι} (hab : a = b) (y : M a) :
+    (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ (LinearEquiv.refl ℝ (M b)).symm)) y ≍
+      y := by
+  subst hab
+  simp
+
+/-- `Homeomorph.cast` sends `y` to an element `≍ y`. -/
+private theorem homeomorph_cast_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
+    {a b : ι} (hab : a = b) (y : M a) : Homeomorph.cast M hab y ≍ y := by
+  subst hab
+  simp
+
+/-- The inverse of `Homeomorph.cast` sends `y` to an element `≍ y`. -/
+private theorem homeomorph_cast_symm_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
+    {a b : ι} (hab : a = b) (y : M b) : (Homeomorph.cast M hab).symm y ≍ y := by
+  subst hab
+  simp
+
 /-- **A square of relabellings along equivalences.** Let `Φ : σ.transport φ ≅ τ.relabel i`, and
 let `f : A' ↪ A` and `f₂ : A₂' ↪ A₂` be embeddings of index sets that are equivalences `e` and
 `e₂`, with `i'.trans f₂ = f.trans i`. The isomorphism `(σ.relabel f).transport φ ≅
@@ -713,34 +755,17 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
           Φ.toIso.groupEquiv a x ≍ Φ.toIso.groupEquiv b y := by
         rintro a b rfl x y ⟨⟩
         rfl
-      have H1 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M a),
-          ((MulEquiv.refl (M a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b)))) y ≍
-            y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
-      have H2 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M b),
-          ((MulEquiv.refl (M b)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b))).symm) y ≍
-            y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
       have H0 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M a),
           MulEquiv.cast hab y ≍ y := by
         intros _ _ _ _ _ hab _
         subst hab
         simp
-      have H1Γ : ∀ {a b : A} (hab : a = b) (y : Γ a),
-          ((MulEquiv.refl (Γ a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (Γ b)))) y ≍
-            y := by
-        intros _ _ hab _
-        subst hab
-        simp
       apply eq_of_heq
-      refine (H1 _ _).trans ((cast_heq _ _).trans ((H2 (DFunLike.congr_fun hsq _) _).trans ?_))
+      refine (mulEquiv_cast_heq _ _).trans ((cast_heq _ _).trans
+        ((mulEquiv_cast_symm_heq (DFunLike.congr_fun hsq _) _).trans ?_))
       refine key (by simp) _ _ ((H0 rfl g).symm.trans ?_)
       apply HEq.symm
-      exact H1Γ (congrArg (fun g : A ↪ A ↦ g α)
+      exact mulEquiv_cast_heq (congrArg (fun g : A ↪ A ↦ g α)
         (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e)) _
     · erw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv (Ψ := Φ.toIso)]
       simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
@@ -756,22 +781,7 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
           Φ.toIso.obstructionEquiv a x ≍ Φ.toIso.obstructionEquiv b y := by
         rintro a b rfl x y ⟨⟩
         rfl
-      have L1₂ : ∀ {a b : A₂} (hab : a = b) (y : E₂ a), (LinearEquiv.refl ℝ (E₂ a) ≪≫ₗ
-          (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (E₂ b))) y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
-      have L2₂ : ∀ {a b : A₂} (hab : a = b) (y : E₂ a), (LinearEquiv.refl ℝ (E₂ a) ≪≫ₗ
-          (LinearEquiv.cast hab ≪≫ₗ (LinearEquiv.refl ℝ (E₂ b)).symm)) y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
       have LC₂ : ∀ {a b : A₂} (hab : a = b) (y : E₂ a), LinearEquiv.cast (R := ℝ) hab y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
-      have L1 : ∀ {a b : A} (hab : a = b) (y : E a), (LinearEquiv.refl ℝ (E a) ≪≫ₗ
-          (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (E b))) y ≍ y := by
         intros _ _ hab _
         subst hab
         simp
@@ -780,12 +790,12 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
         subst hab
         simp
       apply eq_of_heq
-      refine (L1₂ _ _).trans ((LC₂ _ _).trans
-        ((L2₂ (congrArg e₂.toEmbedding (DFunLike.congr_fun hsq' α)) _).trans
-        ((L2₂ (DFunLike.congr_fun hsq.symm _) _).trans ?_)))
+      refine (linearEquiv_cast_heq _ _).trans ((LC₂ _ _).trans
+        ((linearEquiv_cast_symm_heq (congrArg e₂.toEmbedding (DFunLike.congr_fun hsq' α)) _).trans
+        ((linearEquiv_cast_symm_heq (DFunLike.congr_fun hsq.symm _) _).trans ?_)))
       refine key (by simp) _ _ ((LC rfl g).symm.trans ?_)
       apply HEq.symm
-      exact L1 (congrArg (fun g : A ↪ A ↦ g α)
+      exact linearEquiv_cast_heq (congrArg (fun g : A ↪ A ↦ g α)
         (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e)) _
     · erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph (Ψ := Φ.toIso)]
       simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
@@ -801,35 +811,12 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
           Φ.toIso.thickeningHomeomorph a x ≍ Φ.toIso.thickeningHomeomorph b y := by
         rintro a b rfl x y ⟨⟩
         rfl
-      have C₂ : ∀ {a b : Finset A₂} (hab : a = b) (y : T₂ a), Homeomorph.cast T₂ hab y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
-      have S₂ : ∀ {a b : Finset A₂} (hab : a = b) (y : T₂ b),
-          (Homeomorph.cast T₂ hab).symm y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
-      have C₂' : ∀ {a b : Finset A₂'} (hab : a = b) (y : T₂ (a.map e₂.toEmbedding)),
-          Homeomorph.cast (fun I ↦ T₂ (I.map e₂.toEmbedding)) hab y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
-      have S₂' : ∀ {a b : Finset A₂'} (hab : a = b) (y : T₂ (b.map e₂.toEmbedding)),
-          (Homeomorph.cast (fun I ↦ T₂ (I.map e₂.toEmbedding)) hab).symm y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
-      have C : ∀ {a b : Finset A} (hab : a = b) (y : T a), Homeomorph.cast T hab y ≍ y := by
-        intros _ _ hab _
-        subst hab
-        simp
       apply eq_of_heq
-      repeat (first | refine (C₂ _ _).trans ?_ | refine (S₂ _ _).trans ?_ |
-        refine (C₂' _ _).trans ?_ | refine (S₂' _ _).trans ?_)
+      repeat (first | refine (homeomorph_cast_heq _ _ _).trans ?_ |
+        refine (homeomorph_cast_symm_heq _ _ _).trans ?_)
       refine key (e.finset_map_map_symm α) _ _ ?_
       apply HEq.symm
-      repeat refine (C _ _).trans ?_
+      repeat refine (homeomorph_cast_heq _ _ _).trans ?_
       rfl
   · refine (Iso.trans_orderIso _ _).trans ?_
     refine (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans ?_
@@ -843,7 +830,6 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
       OrderIso.refl_trans, OrderIso.trans_refl]
 
 /-- Composing with `ofEq h` on the left does not change the isomorphism of atlases. -/
-@[simp]
 theorem Iso.ofEq_trans_toIso {S' : Type*} [Preorder S'] {dim' : S' → ℤ} {bdS' : LowerSet S'}
     {σ τ : 𝒜.CellLikeStratification S dim bdS} {σ' : 𝒜'.CellLikeStratification S' dim' bdS'}
     (h : σ = τ) (Ψ : τ.Iso σ') : ((Iso.ofEq h).trans Ψ).toIso = Ψ.toIso := by
@@ -851,53 +837,10 @@ theorem Iso.ofEq_trans_toIso {S' : Type*} [Preorder S'] {dim' : S' → ℤ} {bdS
   simp
 
 /-- Composing with `ofEq h` on the left does not change the order isomorphism. -/
-@[simp]
 theorem Iso.ofEq_trans_orderIso {S' : Type*} [Preorder S'] {dim' : S' → ℤ} {bdS' : LowerSet S'}
     {σ τ : 𝒜.CellLikeStratification S dim bdS} {σ' : 𝒜'.CellLikeStratification S' dim' bdS'}
     (h : σ = τ) (Ψ : τ.Iso σ') : ((Iso.ofEq h).trans Ψ).orderIso = Ψ.orderIso := by
   subst h
-  simp
-
-/-- A composite of `MulEquiv.cast` with identities sends `y` to an element `≍ y`. -/
-private theorem mulEquiv_cast_heq {ι : Type*} {M : ι → Type*} [∀ i, Mul (M i)] {a b : ι}
-    (hab : a = b) (y : M a) :
-    ((MulEquiv.refl (M a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b)))) y ≍ y := by
-  subst hab
-  simp
-
-/-- The inverse of a composite of `MulEquiv.cast` with identities sends `y` to an element `≍ y`. -/
-private theorem mulEquiv_cast_symm_heq {ι : Type*} {M : ι → Type*} [∀ i, Mul (M i)] {a b : ι}
-    (hab : a = b) (y : M b) :
-    ((MulEquiv.refl (M b)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b))).symm) y ≍ y := by
-  subst hab
-  simp
-
-/-- A composite of `LinearEquiv.cast` with identities sends `y` to an element `≍ y`. -/
-private theorem linearEquiv_cast_heq {ι : Type*} {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
-    [∀ i, Module ℝ (M i)] {a b : ι} (hab : a = b) (y : M a) :
-    (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (M b))) y ≍ y := by
-  subst hab
-  simp
-
-/-- A composite of `LinearEquiv.cast` with identities and an inverse sends `y` to an element
-`≍ y`. -/
-private theorem linearEquiv_cast_symm_heq {ι : Type*} {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
-    [∀ i, Module ℝ (M i)] {a b : ι} (hab : a = b) (y : M a) :
-    (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ (LinearEquiv.refl ℝ (M b)).symm)) y ≍
-      y := by
-  subst hab
-  simp
-
-/-- `Homeomorph.cast` sends `y` to an element `≍ y`. -/
-private theorem homeomorph_cast_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
-    {a b : ι} (hab : a = b) (y : M a) : Homeomorph.cast M hab y ≍ y := by
-  subst hab
-  simp
-
-/-- The inverse of `Homeomorph.cast` sends `y` to an element `≍ y`. -/
-private theorem homeomorph_cast_symm_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
-    {a b : ι} (hab : a = b) (y : M b) : (Homeomorph.cast M hab).symm y ≍ y := by
-  subst hab
   simp
 
 /-- **A square of two relabellings.** Let `Φ : σ.transport φ ≅ τ.relabel i`, let
