@@ -71,6 +71,11 @@ An isomorphism relates stratifications indexed by the same set, so a stratificat
 commuting square `g.trans f = e.trans f'` whose side `e` is an equivalence, relabelling `σ` along
 `f`, then `g`, then back along `e.symm` gives the relabelling along `f'`
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelRelabelSymmIso`).
+These identifications are compatible with isomorphisms: for `Φ : σ.transport φ ≅ τ.relabel i`
+and embeddings of index sets that are equivalences and commute with `i`, the isomorphism of the
+relabellings induced by `Φ`, relabelled back along the equivalences, is `Φ` up to `Iso.relabelSymm`
+of `relabelCongrIso` on both sides
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelSymm_square`).
 
 ## References
 
@@ -624,6 +629,213 @@ theorem relabelRelabelRelabelSymmIso_orderIso (h : g.trans f = e'.toEmbedding.tr
   rw [relabelRelabelRelabelSymmIso, Iso.relabelSymm_orderIso, relabelRelabelCongrIso_orderIso]
 
 end RelabelEquiv
+
+section RelabelEquivSquare
+
+variable {S₂ : Type*} [Preorder S₂] {dim₂ : S₂ → ℤ} {bdS₂ : LowerSet S₂}
+  {A₂ : Type*} [DecidableEq A₂] {Y : Type*} [TopologicalSpace Y]
+  {Γ₂ : A₂ → Type*} [∀ α, Group (Γ₂ α)] [∀ α, Finite (Γ₂ α)]
+  {E₂ : A₂ → Type*} [∀ α, NormedAddCommGroup (E₂ α)] [∀ α, NormedSpace ℝ (E₂ α)]
+  [∀ α, FiniteDimensional ℝ (E₂ α)] {ρ₂ : ∀ α, Representation ℝ (Γ₂ α) (E₂ α)}
+  {T₂ : Finset A₂ → Type*} [∀ I, TopologicalSpace (T₂ I)] [∀ I, T2Space (T₂ I)]
+  {act₂ : ∀ I : Finset A₂, ((α : I) → Γ₂ α) →* (T₂ I ≃ₜ T₂ I)} {bdY : Set Y} {d₂ : ℤ}
+  {ℬ : ImplicitAtlasWithBoundary Γ₂ E₂ ρ₂ T₂ act₂ Y bdY d₂}
+  {σ : 𝒜.CellLikeStratification S dim bdS} {τ : ℬ.CellLikeStratification S₂ dim₂ bdS₂}
+  {φ : X ≃ₜ Y} {hbd : bd = φ ⁻¹' bdY} {i : A ↪ A₂}
+  {hi : ⋃ I : Finset A, ℬ.footprint (I.map i) = univ}
+  {A' A₂' : Type*} [DecidableEq A'] [DecidableEq A₂']
+
+/-- **A square of relabellings along equivalences.** Let `Φ : σ.transport φ ≅ τ.relabel i`, and
+let `f : A' ↪ A` and `f₂ : A₂' ↪ A₂` be embeddings of index sets that are equivalences `e` and
+`e₂`, with `i'.trans f₂ = f.trans i`. The isomorphism `(σ.relabel f).transport φ ≅
+(τ.relabel f₂).relabel i'` induced by `Φ`, relabelled back along `e.symm` and composed with
+`relabelRelabelCongrIso` and with the relabelling along `i` of `Iso.relabelSymm` of
+`relabelCongrIso` at `τ`, is the transport of `Iso.relabelSymm` of `relabelCongrIso` at `σ`,
+followed by `Φ`. -/
+theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)) (e : A' ≃ A)
+    (e₂ : A₂' ≃ A₂) (i' : A' ↪ A₂') (f : A' ↪ A) (f₂ : A₂' ↪ A₂) (hf : f = e.toEmbedding)
+    (hf₂ : f₂ = e₂.toEmbedding) (hsq : i'.trans f₂ = f.trans i)
+    (hsq' : e.symm.toEmbedding.trans i' = i.trans e₂.symm.toEmbedding)
+    (h₁ : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+    (h₂ : ⋃ I : Finset A₂', ℬ.footprint (I.map f₂) = univ)
+    (h₃ : ⋃ I : Finset A', ((𝒜.transport φ hbd)).footprint (I.map f) = univ)
+    (h₄ : ⋃ I : Finset A', (ℬ.relabel i hi).footprint (I.map f) = univ)
+    (h₅ : ⋃ I : Finset A', (ℬ.relabel f₂ h₂).footprint (I.map i') = univ)
+    (h₆ : ⋃ I : Finset A', 𝒜.footprint (I.map e.toEmbedding) = univ)
+    (h₇ : ⋃ I : Finset A₂', ℬ.footprint (I.map e₂.toEmbedding) = univ)
+    (h₈ : ⋃ I : Finset A, (𝒜.relabel f h₁).footprint (I.map e.symm.toEmbedding) = univ)
+    (h₉ : ⋃ I : Finset A₂, (ℬ.relabel f₂ h₂).footprint (I.map e₂.symm.toEmbedding) = univ)
+    (h₁₀ : ⋃ I : Finset A, ((ℬ.relabel f₂ h₂).relabel e₂.symm.toEmbedding h₉).footprint
+      (I.map i) = univ)
+    (h₁₁ : ⋃ I : Finset A, (((𝒜.relabel f h₁).transport φ hbd)).footprint
+      (I.map e.symm.toEmbedding) = univ) :
+    (Iso.ofEq (transport_relabel (σ.relabel f h₁) e.symm.toEmbedding h₈ φ hbd)).trans
+      ((((Iso.ofEq (transport_relabel σ f h₁ φ hbd)).trans
+          ((Φ.relabel f h₃).trans (τ.relabelRelabelCongrIso hi h₄ h₂ h₅ hsq.symm))).relabel
+          e.symm.toEmbedding h₁₁).trans
+        (((τ.relabel f₂ h₂).relabelRelabelCongrIso h₅ _ h₉ h₁₀ hsq').trans
+          ((Iso.relabelSymm e₂ (τ.relabelCongrIso h₂ hf₂ h₇)).relabel i h₁₀))) =
+    ((Iso.relabelSymm e (σ.relabelCongrIso h₁ hf h₆)).transport φ hbd hbd).trans Φ := by
+  subst hf hf₂
+  ext1
+  · refine (Iso.trans_toIso _ _).trans ?_
+    refine (congrArg (ImplicitAtlas.Core.Iso.trans · _) (Iso.ofEq_toIso _)).trans ?_
+    refine (ImplicitAtlas.Core.Iso.refl_trans _).trans ?_
+    refine (Iso.trans_toIso _ _).trans ?_
+    refine (congrArg (ImplicitAtlas.Core.Iso.trans · _) (Iso.relabel_toIso _ _ _)).trans ?_
+    refine (congrArg (fun X => ImplicitAtlas.Core.Iso.trans
+      (ImplicitAtlas.Core.Iso.relabelCore _ _ X) _) (Iso.trans_toIso _ _)).trans ?_
+    refine (congrArg (fun X => ImplicitAtlas.Core.Iso.trans
+      (ImplicitAtlas.Core.Iso.relabelCore _ _ (ImplicitAtlas.Core.Iso.trans X _)) _)
+      (Iso.ofEq_toIso _)).trans ?_
+    refine (congrArg (fun X => ImplicitAtlas.Core.Iso.trans
+      (ImplicitAtlas.Core.Iso.relabelCore _ _ X) _) (ImplicitAtlas.Core.Iso.refl_trans _)).trans ?_
+    simp only [Iso.trans_toIso, Iso.relabel_toIso, relabelRelabelCongrIso_toIso,
+      Iso.relabelSymm_toIso, relabelCongrIso_toIso, Iso.transport_toIso,
+      ImplicitAtlas.Core.Iso.relabelCore_trans]
+    ext α g
+    · erw [ImplicitAtlas.Core.Iso.trans_groupEquiv (Ψ := Φ.toIso)]
+      simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+        ImplicitAtlas.Core.Iso.trans_groupEquiv, Iso.trans_toIso, Iso.relabel_toIso,
+        relabelRelabelCongrIso_toIso, MulEquiv.trans_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
+        ImplicitAtlas.Core.relabelCongrIso_groupEquiv, ImplicitAtlas.Core.relabelReflIso_groupEquiv,
+        ImplicitAtlas.Core.Iso.symm_groupEquiv, ImplicitAtlas.Core.Iso.transport_groupEquiv,
+        ImplicitAtlas.Core.Iso.relabelCore_groupEquiv]
+      have key : ∀ {a b : A} (_ : a = b) (x : Γ a) (y : Γ b), x ≍ y →
+          Φ.toIso.groupEquiv a x ≍ Φ.toIso.groupEquiv b y := by
+        rintro a b rfl x y ⟨⟩
+        rfl
+      have H1 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M a),
+          ((MulEquiv.refl (M a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b)))) y ≍
+            y := by
+        intros _ _ _ _ _ hab _
+        subst hab
+        simp
+      have H2 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M b),
+          ((MulEquiv.refl (M b)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b))).symm) y ≍
+            y := by
+        intros _ _ _ _ _ hab _
+        subst hab
+        simp
+      have H0 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M a),
+          MulEquiv.cast hab y ≍ y := by
+        intros _ _ _ _ _ hab _
+        subst hab
+        simp
+      have H1Γ : ∀ {a b : A} (hab : a = b) (y : Γ a),
+          ((MulEquiv.refl (Γ a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (Γ b)))) y ≍
+            y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      apply eq_of_heq
+      refine (H1 _ _).trans ((cast_heq _ _).trans ((H2 (DFunLike.congr_fun hsq _) _).trans ?_))
+      refine key (by simp) _ _ ((H0 rfl g).symm.trans ?_)
+      apply HEq.symm
+      exact H1Γ (congrArg (fun g : A ↪ A ↦ g α)
+        (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e)) _
+    · erw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv (Ψ := Φ.toIso)]
+      simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+        ImplicitAtlas.Core.Iso.trans_obstructionEquiv, Iso.trans_toIso, Iso.relabel_toIso,
+        relabelRelabelCongrIso_toIso, LinearEquiv.trans_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
+        ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
+        ImplicitAtlas.Core.relabelReflIso_obstructionEquiv,
+        ImplicitAtlas.Core.Iso.symm_obstructionEquiv,
+        ImplicitAtlas.Core.Iso.transport_obstructionEquiv,
+        ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv]
+      have key : ∀ {a b : A} (_ : a = b) (x : E a) (y : E b), x ≍ y →
+          Φ.toIso.obstructionEquiv a x ≍ Φ.toIso.obstructionEquiv b y := by
+        rintro a b rfl x y ⟨⟩
+        rfl
+      have L1₂ : ∀ {a b : A₂} (hab : a = b) (y : E₂ a), (LinearEquiv.refl ℝ (E₂ a) ≪≫ₗ
+          (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (E₂ b))) y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have L2₂ : ∀ {a b : A₂} (hab : a = b) (y : E₂ a), (LinearEquiv.refl ℝ (E₂ a) ≪≫ₗ
+          (LinearEquiv.cast hab ≪≫ₗ (LinearEquiv.refl ℝ (E₂ b)).symm)) y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have LC₂ : ∀ {a b : A₂} (hab : a = b) (y : E₂ a), LinearEquiv.cast (R := ℝ) hab y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have L1 : ∀ {a b : A} (hab : a = b) (y : E a), (LinearEquiv.refl ℝ (E a) ≪≫ₗ
+          (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (E b))) y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have LC : ∀ {a b : A} (hab : a = b) (y : E a), LinearEquiv.cast (R := ℝ) hab y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      apply eq_of_heq
+      refine (L1₂ _ _).trans ((LC₂ _ _).trans
+        ((L2₂ (congrArg e₂.toEmbedding (DFunLike.congr_fun hsq' α)) _).trans
+        ((L2₂ (DFunLike.congr_fun hsq.symm _) _).trans ?_)))
+      refine key (by simp) _ _ ((LC rfl g).symm.trans ?_)
+      apply HEq.symm
+      exact L1 (congrArg (fun g : A ↪ A ↦ g α)
+        (Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding e)) _
+    · erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph (Ψ := Φ.toIso)]
+      simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+        ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Iso.trans_toIso, Iso.relabel_toIso,
+        relabelRelabelCongrIso_toIso, Homeomorph.trans_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
+      have key : ∀ {a b : Finset A} (_ : a = b) (x : T a) (y : T b), x ≍ y →
+          Φ.toIso.thickeningHomeomorph a x ≍ Φ.toIso.thickeningHomeomorph b y := by
+        rintro a b rfl x y ⟨⟩
+        rfl
+      have C₂ : ∀ {a b : Finset A₂} (hab : a = b) (y : T₂ a), Homeomorph.cast T₂ hab y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have S₂ : ∀ {a b : Finset A₂} (hab : a = b) (y : T₂ b),
+          (Homeomorph.cast T₂ hab).symm y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have C₂' : ∀ {a b : Finset A₂'} (hab : a = b) (y : T₂ (a.map e₂.toEmbedding)),
+          Homeomorph.cast (fun I ↦ T₂ (I.map e₂.toEmbedding)) hab y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have S₂' : ∀ {a b : Finset A₂'} (hab : a = b) (y : T₂ (b.map e₂.toEmbedding)),
+          (Homeomorph.cast (fun I ↦ T₂ (I.map e₂.toEmbedding)) hab).symm y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      have C : ∀ {a b : Finset A} (hab : a = b) (y : T a), Homeomorph.cast T hab y ≍ y := by
+        intros _ _ hab _
+        subst hab
+        simp
+      apply eq_of_heq
+      repeat (first | refine (C₂ _ _).trans ?_ | refine (S₂ _ _).trans ?_ |
+        refine (C₂' _ _).trans ?_ | refine (S₂' _ _).trans ?_)
+      refine key (e.finset_map_map_symm α) _ _ ?_
+      apply HEq.symm
+      repeat refine (C _ _).trans ?_
+      rfl
+  · refine (Iso.trans_orderIso _ _).trans ?_
+    refine (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans ?_
+    refine (OrderIso.refl_trans _).trans ?_
+    refine (Iso.trans_orderIso _ _).trans ?_
+    refine (congrArg (OrderIso.trans · _) (Iso.relabel_orderIso _ _ _)).trans ?_
+    refine (congrArg (OrderIso.trans · _) (Iso.trans_orderIso _ _)).trans ?_
+    refine (congrArg (fun X ↦ OrderIso.trans (OrderIso.trans X _) _) (Iso.ofEq_orderIso _)).trans ?_
+    simp only [Iso.trans_orderIso, Iso.relabel_orderIso, relabelRelabelCongrIso_orderIso,
+      Iso.relabelSymm_orderIso, relabelCongrIso_orderIso, Iso.transport_orderIso,
+      OrderIso.refl_trans, OrderIso.trans_refl]
+
+end RelabelEquivSquare
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 
