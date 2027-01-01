@@ -55,7 +55,7 @@ is taken relative to the complement of a collar segment in place of the compleme
   of index `i : ℕ` is the sum of the chains of the strata of codimension `i` (that is,
   `dim s = d - i`), with the stratum maps as first differential. Its square vanishes
   (`SymplecticGeometry.stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnD`): through
-  the diamond property of cell-like stratifications (`TauCeti.IsCellLike.ncard_Ioo_eq_two`)
+  the diamond property of cell-like stratifications (`TauCeti.IsCellLike.exists_Ioo_eq_pair`)
   exactly two strata lie between two strata of codimension two when the lower stratum is
   nonempty, and their contributions cancel by the sign hypothesis; when the lower stratum is
   empty, so is its closed stratum (`TauCeti.IsCellLike.preimage_Iic_eq_empty_iff`), and its
@@ -493,13 +493,10 @@ theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnD [Finite S
     all_goals simp
   have hdim : dim u.val = dim (σ x) + 2 := by
     have := s.property; have := u.property; rw [hx]; push_cast at *; omega
-  obtain ⟨a, b, hab, hIoo⟩ := ncard_eq_two.1 (h.ncard_Ioo_eq_two (hx ▸ hsu) hdim)
-  rw [hx] at hIoo
+  obtain ⟨a, b, hab, hIoo, hda, hdb, -⟩ := h.exists_Ioo_eq_pair (hx ▸ hsu) hdim
+  rw [hx] at hIoo hda hdb
   have ha : a ∈ Ioo s.val u.val := hIoo ▸ mem_insert a {b}
   have hb : b ∈ Ioo s.val u.val := hIoo ▸ mem_insert_of_mem a rfl
-  have hda := h.dim_eq_add_one_of_mem_Ioo (hx ▸ ha) hdim
-  have hdb := h.dim_eq_add_one_of_mem_Ioo (hx ▸ hb) hdim
-  rw [hx] at hda hdb
   have hs := s.property
   have hu := u.property
   let a' : {s : S // dim s = d - ↑(i + 1)} := ⟨a, by push_cast at *; omega⟩
