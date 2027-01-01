@@ -321,9 +321,9 @@ theorem topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint {I J :
   -- slice comparison of the regular loci and the exchange of the two twists
   rw [← Functor.map_comp_assoc,
     TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app,
-    Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
-    at hf
-  simp only [NatTrans.naturality_assoc, Functor.id_map,
+    Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_comp_map_of_eq_assoc _ _ _
+      (Category.comp_id _).symm] at hf
+  simp only [Functor.id_obj, CategoryTheory.Functor.map_id, Category.id_comp,
     Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc] at hf
   -- the space `D` is given explicitly: unified from the goal, it is not the one of `hf`
   rw [cancel_epi, TopCat.Sheaf.sheafCompose_ihom_map_locallyConstantSMulEnd
