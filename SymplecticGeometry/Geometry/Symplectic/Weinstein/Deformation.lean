@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import TauCeti.Geometry.Manifold.IntegralCurve.Interior
 
 /-!
 # Isomorphisms of Weinstein domains
@@ -34,9 +35,10 @@ domain at level `c`, so is `(σ, Y, f)`.
 
 The strong filling pulls back by `SymplecticGeometry.IsStrongFilling.pullback`; the boundary and
 the interior are preserved by Mathlib's `Diffeomorph.preimage_boundary` and
-`Diffeomorph.preimage_interior`. On the charted interiors, `Φ` restricts to Tau Ceti's
-`Homeomorph.restrictInterior`, a local diffeomorphism with the same differential as `Φ`
-(`Diffeomorph.isLocalDiffeomorph_restrictInterior`, `Diffeomorph.mfderiv_restrictInterior`), so
+`Diffeomorph.preimage_interior`. On the charted interiors, `Φ` restricts to a diffeomorphism
+`Diffeomorph.restrictInterior` with the same differential as `Φ`
+(`Diffeomorph.mfderiv_restrictInterior`), which carries the restriction of `Y'` to the interior
+(Tau Ceti's `ModelWithCorners.restrictInterior`) back to that of the pull-back of `Y'`. So
 the function stays generalized Morse and the field gradient-like by
 `SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
 This follows `SymplecticGeometry.IsWeinsteinStructure.pullback` for boundaryless manifolds.
@@ -139,10 +141,10 @@ theorem IsWeinsteinDomain.of_iso {c : ℝ} (hW : IsWeinsteinDomain σ' Y' f' c)
   have hi (x : W) : x ∈ (𝓡∂ (n + 1)).interior W ↔ Φ x ∈ (𝓡∂ (n + 1)).interior W' := by
     rw [← Φ.preimage_interior (by simp), mem_preimage]
   -- The restriction `ψ` of `Φ` to the charted interiors, a local diffeomorphism.
-  set ψ := Φ.toHomeomorph.restrictInterior (𝓡∂ (n + 1))
+  set ψ := Φ.restrictInterior
   have hψ : IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1)))
       𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) ∞ ψ :=
-    Φ.isLocalDiffeomorph_restrictInterior
+    ψ.isLocalDiffeomorph
   have hfψ : (fun x : (𝓡∂ (n + 1)).interior W ↦ (f' ∘ Φ) x) =
       (fun y : (𝓡∂ (n + 1)).interior W' ↦ f' y) ∘ ψ := by
     ext x
@@ -156,23 +158,23 @@ theorem IsWeinsteinDomain.of_iso {c : ℝ} (hW : IsWeinsteinDomain σ' Y' f' c)
   · rw [hfψ]
     exact hW.isGeneralizedMorse.comp_isLocalDiffeomorph hψ
   · rw [hfψ]
-    -- The field `Y'` on the interior of `W'`, in the tangent spaces of the charted interior.
-    let Y'ᵢ (y : (𝓡∂ (n + 1)).interior W') :
-        TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) y :=
-      Y' y
     have hY : VectorField.mpullback 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1)))
-        𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) ψ Y'ᵢ =
+        𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) ψ ((𝓡∂ (n + 1)).restrictInterior Y') =
         fun x : (𝓡∂ (n + 1)).interior W ↦ (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y' x :
           EuclideanSpace ℝ (Fin (n + 1))) := by
       ext x : 1
       rw [VectorField.mpullback_apply, VectorField.mpullback_apply,
         Φ.mfderiv_restrictInterior (by simp)]
-      simp only [Y'ᵢ, ψ]
-      rw [Homeomorph.coe_restrictInterior_apply, Diffeomorph.coe_toHomeomorph]
+      rw [ModelWithCorners.restrictInterior_apply, Diffeomorph.coe_restrictInterior_apply]
       -- The two sides differ only in the tangent spaces they are typed in, those of the charted
       -- interior and those of `W'`: both are `ℝⁿ⁺¹`.
       rfl
-    rw [← hY]
+    -- `IsWeinsteinDomain` states its gradient-like condition for `fun y ↦ Y' y`, not for the
+    -- restriction `ModelWithCorners.restrictInterior`.
+    have hR : (𝓡∂ (n + 1)).restrictInterior Y' =
+        fun y : (𝓡∂ (n + 1)).interior W' ↦ (Y' y : EuclideanSpace ℝ (Fin (n + 1))) :=
+      funext fun y ↦ ModelWithCorners.restrictInterior_apply (𝓡∂ (n + 1)) y
+    rw [← hY, hR]
     exact hW.isGradientLike.mpullback hψ.contMDiff fun x ↦ (hψ x).isInvertible_mfderiv (by simp)
 
 end SymplecticGeometry
