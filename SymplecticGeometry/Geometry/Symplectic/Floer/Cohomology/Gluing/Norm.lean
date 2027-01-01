@@ -16,9 +16,10 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 /-!
 # The norms of the glued domain: the glued admissible weight
 
-This file is to hold the norms in which the gluing of thickened trajectories is uniform in the
-gluing parameter. It starts with the weight that these norms put on the cylinders of the glued
-domain.
+This file holds the weight that the norms of the glued domain, in which the gluing of thickened
+trajectories is uniform in the gluing parameter, put on the cylinders of the glued domain. The
+norms themselves, which sum the seminorms of the pieces of the glued domain, are in
+`Gluing/GluedNorm.lean`.
 
 Let `D` be a trajectory domain, `a` the break parameters and `t` the node parameters of
 `Glue/Param.lean`, and `c` a class of the glued domain, whose cylinders `j, …, k` of `D` form
