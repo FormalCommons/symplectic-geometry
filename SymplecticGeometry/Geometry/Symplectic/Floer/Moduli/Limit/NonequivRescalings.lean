@@ -138,7 +138,7 @@ differences `ε⁻¹ • (c' - c)`, and if `ε / ε' → 0`, that `w'` is not th
 `ε'⁻¹ • (c - c')`. Then `c ν + ε ν • w ≠ c' ν + ε' ν • w'` for all large `ν`.
 
 For two constant levels of a tree of rescaled differences, the limits excluded are places of
-children of the larger level, as in
+children of the larger level that are ancestors of the smaller one, as in
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`. -/
 theorem eventually_add_smul_ne (h : NonequivRescalings c ε c' ε')
     (hε : ∀ᶠ ν in atTop, 0 < ε ν) (hε' : ∀ᶠ ν in atTop, 0 < ε' ν) {w w' : ℝ × ℝ}
