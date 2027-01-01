@@ -113,7 +113,7 @@ noncomputable def compatibleSpaceComplexStructure :
       cont := ω.compatibleModelComplexStructure.toLinearMap.continuous_of_finiteDimensional }
     ω.compatibleModelComplexStructure.apply_apply fun {x y _} hz _ =>
       -- The global chart is the chart at every point, by definition.
-      SymplecticGeometry.tangentCoordChange_apply_clm_apply_of_chartAt_eq (x := x) (y := y) rfl
+      SymplecticGeometry.tangentCoordChange_apply_apply_of_chartAt_eq (x := x) (y := y) rfl
         hz.1 _ _
 
 theorem compatibleSpaceComplexStructure_def :
@@ -122,7 +122,7 @@ theorem compatibleSpaceComplexStructure_def :
         { toLinearMap := ω.compatibleModelComplexStructure.toLinearMap
           cont := ω.compatibleModelComplexStructure.toLinearMap.continuous_of_finiteDimensional }
         ω.compatibleModelComplexStructure.apply_apply fun {x y _} hz _ =>
-          SymplecticGeometry.tangentCoordChange_apply_clm_apply_of_chartAt_eq (x := x) (y := y) rfl
+          SymplecticGeometry.tangentCoordChange_apply_apply_of_chartAt_eq (x := x) (y := y) rfl
             hz.1 _ _ :=
   (rfl)
 

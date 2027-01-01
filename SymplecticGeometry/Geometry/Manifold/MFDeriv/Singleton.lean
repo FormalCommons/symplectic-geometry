@@ -23,8 +23,8 @@ space, at points whose preferred charts coincide; on a one-chart manifold that h
 
 * `tangentCoordChange_of_chartAt_eq`: if `chartAt H x = chartAt H y`, the tangent coordinate
   change from `x` to `y` is the identity on the source of that chart.
-* `tangentCoordChange_apply_clm_apply_of_chartAt_eq`: there, it commutes with every continuous
-  linear endomorphism of the model vector space.
+* `tangentCoordChange_apply_apply_of_chartAt_eq`: there, it commutes with every map from
+  the model vector space to itself.
 * `mfderiv_chartAt_of_chartAt_eq`: if `chartAt H x = chartAt H y`, the differential at `x` of the
   chart at `y` is the identity.
 * `mfderiv_chartAt_symm_eq_tangentCoordChange`: at a point `z` of the target of the chart at `x`,
@@ -61,10 +61,10 @@ theorem tangentCoordChange_of_chartAt_eq {x y z : M} (h : chartAt H x = chartAt 
     tangentCoordChange_self (by simpa using hz), ContinuousLinearMap.id_apply]
 
 /-- If the preferred charts at `x` and `y` coincide, the tangent coordinate change from `x` to `y`
-commutes with every continuous linear endomorphism `A` of the model vector space, at every point
-`z` of the source of that chart. -/
-theorem tangentCoordChange_apply_clm_apply_of_chartAt_eq {x y z : M}
-    (h : chartAt H x = chartAt H y) (hz : z ∈ (chartAt H x).source) (A : E →L[𝕜] E) (v : E) :
+commutes with every map `A` from the model vector space to itself, at every point `z` of the
+source of that chart. -/
+theorem tangentCoordChange_apply_apply_of_chartAt_eq {x y z : M}
+    (h : chartAt H x = chartAt H y) (hz : z ∈ (chartAt H x).source) (A : E → E) (v : E) :
     tangentCoordChange I x y z (A v) = A (tangentCoordChange I x y z v) := by
   rw [tangentCoordChange_of_chartAt_eq h hz, ContinuousLinearMap.id_apply,
     ContinuousLinearMap.id_apply]
