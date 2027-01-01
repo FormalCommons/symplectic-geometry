@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
+import TauCeti.Topology.Closure
 
 /-!
 # Broken trajectories of a negative gradient flow as records through chains
@@ -22,9 +23,11 @@ that `SymplecticGeometry.IsMorseSmaleGradient.exists_levelChart` takes, so that 
 of that theorem exists at every point of the space of broken trajectories.
 
 The file also states, for the negative gradient flow, the facts on the record through a chain of
-critical points that `Dynamics/Flow/BrokenTrajectory/Through.lean` proves for any flow with a
-continuous strict Lyapunov function: it is a broken trajectory, its point on the level of `z s` is
-`z s`, and a broken trajectory whose points on some levels lie in the sets
+critical points that `Dynamics/Flow/BrokenTrajectory/Through.lean` and
+`Dynamics/Flow/BrokenTrajectory/Level.lean` prove for any flow with a continuous strict Lyapunov
+function: its values lie on the orbits of the points `z s`, it is a broken trajectory, its point
+on the level of `z s` is `z s` and its points on the levels that the orbit of `z s` crosses lie in
+`Wᵘ(c s) ∩ Wˢ(c (s + 1))`, and a broken trajectory whose points on some levels lie in the sets
 `Wᵘ(c s) ∩ Wˢ(c (s + 1))` is the record through them. Here the hypotheses on the flow are
 discharged once: `f` is continuous, it decreases strictly along each orbit that is not a rest
 point, and critical points are rest points.
@@ -43,12 +46,15 @@ adapted pseudo-gradient.
 
 * `SymplecticGeometry.exists_eq_brokenRecordThrough_negGradientFlow`: every broken trajectory of
   the negative gradient flow is the record through a chain of critical points.
-* `SymplecticGeometry.brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace`,
+* `SymplecticGeometry.apply_brokenRecordThrough_negGradientFlow_and_exists`,
+  `SymplecticGeometry.brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace`,
   `SymplecticGeometry.brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_eq`,
+  `SymplecticGeometry.brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_mem`,
   `SymplecticGeometry.eq_brokenRecordThrough_negGradientFlow_of_brokenTrajectoryLevelPoint_mem`:
-  the record through a chain of critical points is a broken trajectory of the negative gradient
-  flow, with point `z s` on the level `f (z s)`, and a broken trajectory whose points on some
-  levels lie in the strata is the record through them.
+  the values of the record through a chain of critical points lie on the orbits of its points, it
+  is a broken trajectory of the negative gradient flow, with point `z s` on the level `f (z s)`
+  and its points on the levels crossed by the orbit of `z s` in the stratum of `z s`, and a broken
+  trajectory whose points on some levels lie in the strata is the record through them.
 * `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientBrokenTrajectorySpaceComp_of_le`,
   `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientBrokenTrajectorySpaceComp_of_ge`: the
   level points of a composite are those of its factors.
@@ -108,6 +114,19 @@ variable (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {ι : Type*} {c : ι → �
   (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
   (hc : ∀ i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0)), ∀ j, c i ≠ f (x j))
 
+include hz hc in
+/-- **The values of the record through points of the strata lie on their orbits.** Let
+`z s ∈ Wᵘ(x s) ∩ Wˢ(x (s + 1))` for each `s`. If no level of `c` between the ends is a value
+`f (x j)`, the value of the record through the points `z s` on each level lies on that level and
+on the orbit of some `z s` under the negative gradient flow. -/
+theorem apply_brokenRecordThrough_negGradientFlow_and_exists
+    (i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))) :
+    f (Flow.brokenRecordThrough (negGradientFlow g hf) f c x z i) = c i ∧
+      ∃ s t, negGradientFlow g hf t (z s) =
+        Flow.brokenRecordThrough (negGradientFlow g hf) f c x z i :=
+  Flow.apply_brokenRecordThrough_and_exists hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) hz hc i
+
 include hxc hxne hz hc in
 /-- **The record through a chain of critical points is a broken trajectory of the negative
 gradient flow.** Let `x 0, …, x (k + 1)` be critical points of `f`, consecutive ones distinct, and
@@ -136,6 +155,25 @@ theorem brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_of_apply_
   exact Flow.brokenTrajectoryLevelPoint_brokenRecordThrough_value_point hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf) hxne hdense
     (fun j ↦ negGradientFlow_eq_self g hf (hxc j)) hz hc s
+
+include hxc hxne hz hdense hc in
+/-- **The points of the record through a chain of critical points on the levels crossed by one of
+its orbits.** Under the hypotheses of
+`SymplecticGeometry.brokenRecordThrough_negGradientFlow_mem_brokenTrajectorySpace`, for levels `c`
+dense between the ends: the point of the record through the points `z` on a level `a` strictly
+between `f (x (s + 1))` and `f (x s)` lies in `Wᵘ(x s) ∩ Wˢ(x (s + 1))`, on the level `a`. -/
+theorem brokenTrajectoryLevelPoint_brokenRecordThrough_negGradientFlow_mem
+    {s : Fin (k + 1)} {a : ℝ} (ha : a ∈ Ioo (f (x s.succ)) (f (x s.castSucc))) :
+    (negGradientFlow g hf).brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+        ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c)
+        (Flow.brokenRecordThrough (negGradientFlow g hf) f c x z) a ∈
+      (negGradientFlow g hf).unstableSet (x s.castSucc) ∩
+        (negGradientFlow g hf).stableSet (x s.succ) ∩ f ⁻¹' {a} :=
+  Flow.brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf)
+    (TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) rfl rfl
+    (fun j ↦ negGradientFlow_eq_self g hf (hxc j)) hxne hz
+    (apply_brokenRecordThrough_negGradientFlow_and_exists g hf hz hc) ha
 
 include hxne hdense hc in
 /-- **A broken trajectory of the negative gradient flow through points of the strata is the record
