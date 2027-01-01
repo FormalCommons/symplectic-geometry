@@ -2623,9 +2623,10 @@ first, then density and the continuity of point evaluation for
 applied to the circle means, plus Poincaré's inequality on each circle
 for `ξ` minus its circle mean, with constants independent of `L`. Second, at `g = 0`, in
 the frames of `x`, no node is smoothed: on a disc about a
-node, `z = ρ₀ e^{-s - i t}` turns the weighted `L^r(ds dt)` norms of the
-derivatives and of the one-forms into the flat `L^r` norms on the disc
-(this is why `δ_b = 1 - 2/r`), and with the Hardy bound the norm at
+node, `z = ρ₀ e^{-s - 2π i t}` makes the weighted `L^r(ds dt)` norms of
+the derivatives and of the one-forms equivalent to the flat `L^r` norms
+on the disc, with constants that depend on `ρ₀` and `r` (this is why
+`δ_b = 1 - 2/r`), and with the Hardy bound the norm at
 `g = 0` is equivalent to that of `x.sobolevDomain`, with constants that
 depend on `x` and `r` only. So nothing changes at `g = 0`: `sobolevL`,
 its kernel and `surjective_gluingSectionDeriv_iff` are the same in
