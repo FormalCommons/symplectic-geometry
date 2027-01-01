@@ -16,7 +16,6 @@ public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
 import SymplecticGeometry.Algebra.Category.ModuleCat.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.VirtualComplex
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Diamond
-import SymplecticGeometry.Topology.Stratification.Antisymmetrization
 import SymplecticGeometry.Topology.Stratification.CellLike
 import TauCeti.Topology.Stratification.Dimension
 
@@ -109,8 +108,8 @@ of dimension `dim s + 1` is zero (`stratumVirtualComplexMap_comp`), following Pa
 [Pardon2016], Lemma 6.1.5 and Definition 6.2.2. If a regular locus `X_I^reg` meets the closed
 stratum `X_I^≤s`, then some regular point lies in the stratum `s` itself
 (`TauCeti.IsCellLikeOn.inter_preimage_singleton_nonempty_iff`), so exactly two strata lie
-between `s` and `u` (`TauCeti.IsCellLikeOn.ncard_Ioo_eq_two`), incomparable since both have
-dimension `dim s + 1` (`TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`). The untwisted composites
+between `s` and `u`, incomparable since both have dimension `dim s + 1`
+(`TauCeti.IsCellLikeOn.exists_Ioo_eq_pair`). The untwisted composites
 through them agree, as above, and condition 3 makes the two composites of coboundaries opposite
 (`Orientation.baseChange_coboundary_comp_coboundary_eq_neg`,
 `CellLike/Orientation/Diamond.lean`), so the two terms cancel. Otherwise the piece of `s`
@@ -732,21 +731,16 @@ theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
   by_cases hsu : s < u
   swap
   · exact Finset.sum_eq_zero fun t _ ↦ absurd (t.property.1.trans t.property.2.1) hsu
-  -- exactly two strata `a`, `b` lie strictly between `s` and `u`, of dimension `dim s + 1`
+  -- exactly two strata `a`, `b` lie strictly between `s` and `u`, of dimension `dim s + 1` and
+  -- incomparable
   have hdim' : dim u + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) =
       dim (σ.stratum I x) + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) + 2 := by
     rw [hx, hdim]; ring
-  obtain ⟨a, b, hab, hIoo⟩ := ncard_eq_two.1
-    (hc.ncard_Ioo_eq_two (σ.isStratification_stratum I) hxU (hx ▸ hsu) hdim')
-  rw [hx] at hIoo
+  obtain ⟨a, b, hab, hIoo, hda, hdb, hnle⟩ :=
+    hc.exists_Ioo_eq_pair (σ.isStratification_stratum I) hxU (hx ▸ hsu) hdim'
+  rw [hx] at hIoo hda hdb
   have ha : a ∈ Ioo s u := hIoo ▸ mem_insert a {b}
   have hb : b ∈ Ioo s u := hIoo ▸ mem_insert_of_mem a rfl
-  have hda := hc.dim_eq_add_one_of_mem_Ioo hxU (hx ▸ ha) hdim'
-  have hdb := hc.dim_eq_add_one_of_mem_Ioo hxU (hx ▸ hb) hdim'
-  rw [hx] at hda hdb
-  -- `a` and `b` are incomparable, since both have dimension `dim s + 1`
-  have hnle : ¬a ≤ b := fun hle ↦ hc.not_le_of_mem_Ioo hxU (hx ▸ hb) (hx ▸ ha)
-    (lt_of_le_of_ne hle hab).not_ge hdim' hle
   have hda' : dim a = dim s + 1 := by omega
   have hdb' : dim b = dim s + 1 := by omega
   have hua : dim u = dim a + 1 := by omega
