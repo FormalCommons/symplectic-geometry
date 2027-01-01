@@ -66,6 +66,9 @@ them away from the rescalings of `w`.
   at `w'`.
 * `ChainLimit.tendstoLocallyUniformlyOn_u_treePoint`: after `e`, they do so locally uniformly in
   `w` off those bubbling points.
+* `ChainLimit.eventually_treePoint_ne_treePoint_of_tendsto`: on one tree `h.T i z`, the points of
+  two levels at converging moving points are eventually distinct when the tree tells their limits
+  apart.
 * `ChainLimit.eventually_treePoint_ne_treePoint`: the points of distinct levels and points of one
   tree, off the bubbling points of their levels, are eventually distinct.
 * `ChainLimit.eventually_treePoint_ne_treePoint_of_ne`,
@@ -176,6 +179,29 @@ theorem tendstoLocallyUniformlyOn_u_treePoint (i : Fin (B.k + 1)) (z : h.Z i)
 
 /-! ### The points of the trees are eventually distinct -/
 
+/-- **Moving points of one tree at a bubbling point are eventually distinct.** Let `j` and `j'` be
+levels of the tree `h.T i z`, and let `w ν → w'` and `v ν → v'` in the plane. Suppose that
+`w' ≠ v'` if `j = j'`, that `w'` is not the place of a child of `j` that is an ancestor of `j'`,
+and that `v'` is not the place of a child of `j'` that is an ancestor of `j`. Then the point of
+`w ν` on the level `j` and that of `v ν` on the level `j'` are eventually distinct: their
+rescalings tend to `z` and are eventually distinct
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`). -/
+theorem eventually_treePoint_ne_treePoint_of_tendsto {i : Fin (B.k + 1)} {z : h.Z i}
+    {j j' : (h.T i z).ι} {w v : ℕ → ℝ × ℝ} {w' v' : ℝ × ℝ}
+    (hw : Tendsto w atTop (𝓝 w')) (hv : Tendsto v atTop (𝓝 v'))
+    (hjj : j = j' → w' ≠ v')
+    (hw' : ∀ c, (h.T i z).parent c = Option.some j → IsAncestor (h.T i z).parent c j' →
+      (h.T i z).w c ≠ w')
+    (hv' : ∀ c, (h.T i z).parent c = Option.some j' → IsAncestor (h.T i z).parent c j →
+      (h.T i z).w c ≠ v') :
+    ∀ᶠ ν in atTop, h.treePoint i z j (w ν) ν ≠ h.treePoint i z j' (v ν) ν := by
+  simp only [treePoint_def]
+  exact h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
+    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto j hw)
+    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto j' hv)
+    ((h.T i z).eventually_levelRescale_ne_of_tendsto
+      (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot hw hv hjj hw' hv')
+
 /-- **The points of one tree are eventually distinct.** For distinct pairs `(j, w)` and
 `(j', w')` of a level of the tree `h.T i z` and a point that is not a bubbling point of that
 level, the points of `w` on the level `j` and of `w'` on the level `j'` are eventually
@@ -184,11 +210,10 @@ theorem eventually_treePoint_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i} {j j' 
     {w w' : ℝ × ℝ} (hne : (j, w) ≠ (j', w')) (hw : w ∉ (h.T i z).Z j)
     (hw' : w' ∉ (h.T i z).Z j') :
     ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i z j' w' ν :=
-  h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
-    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
-    ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j' w')
-    ((h.T i z).eventually_levelRescale_ne
-      (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot hne hw hw')
+  h.eventually_treePoint_ne_treePoint_of_tendsto (w := fun _ ↦ w) (v := fun _ ↦ w')
+    tendsto_const_nhds tendsto_const_nhds (by rintro rfl rfl; exact hne rfl)
+    (fun c hc _ e ↦ hw (e ▸ (h.T i z).mapsTo_w j hc))
+    (fun c hc _ e ↦ hw' (e ▸ (h.T i z).mapsTo_w j' hc))
 
 /-- **The points of the trees at distinct bubbling points of one level are eventually
 distinct.** For distinct bubbling points `z ≠ z'` of the level `i` of `B`, levels `j` of the tree
