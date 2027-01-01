@@ -61,7 +61,7 @@ exactly when `φ` is an isomorphism.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.coeff_comp`: the coefficient function of a composite
   is the product of the coefficient functions.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.smul_id_eq_zero_iff`: over a nonempty space, a
-  scalar acts as zero on such a sheaf only if it is zero.
+  scalar acts as zero on such a sheaf exactly when it is zero.
 * `TopCat.Sheaf.sheafCompose_ihom_map_locallyConstantSMulEnd`: for a `k`-module `L`, the twist
   `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`.
 
@@ -360,7 +360,7 @@ theorem isIso_locallyConstantSMulEnd_iff (c : LocallyConstant X k) :
   rw [hF.isIso_iff_forall_isUnit_coeff, coeff_locallyConstantSMulEnd]
 
 /-- On a sheaf locally constant with value `k` over a nonempty space, a scalar `c : k` acts as
-zero only if `c = 0`: `c • 𝟙 F` is multiplication by the constant function `c`, and
+zero exactly when `c = 0`: `c • 𝟙 F` is multiplication by the constant function `c`, and
 multiplication by locally constant functions is injective. -/
 theorem smul_id_eq_zero_iff [Nonempty X] {c : k} : c • 𝟙 F = 0 ↔ c = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, zero_smul]⟩
