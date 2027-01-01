@@ -31,8 +31,8 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
   seen as a real manifold through Tau Ceti's
   `TauCeti.ComplexManifold.isManifold_real`, as in `Plurisubharmonic.lean`
   and `Dbar/Existence.lean`. The Stein structure is
-  `φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯` with `IsSteinFunction E φ`; *exhausting* is the
-  two fields `isProperMap` and `bddBelow`. A proper function on a
+  `φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯` with `IsSteinFunction E φ`, whose fields `isProperMap`
+  and `bddBelow` say that φ exhausts `M`. A proper function on a
   Hausdorff manifold makes it σ-compact and so second countable; the files
   that call `Dbar/Existence.lean` derive `SecondCountableTopology M` and
   install the measurable structure and a Riemannian metric locally, so
