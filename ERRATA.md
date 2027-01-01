@@ -3750,9 +3750,9 @@ GinzburgGurel2016, Weinstein1991.
   (`design/stein-domains.md`) takes the second, with the field
   `nijenhuis_eq_zero` of `SymplecticGeometry.IsSteinDeformation`. It is a
   priori weaker, so the relation `SymplecticGeometry.SteinDeformationEquivalent`
-  may be larger than the one of the first reading. The gap is closed by
-  the Newlander–Nirenberg theorem in the interior together with its
-  version up to a strictly pseudoconvex boundary (Catlin; Hanges and
+  may be larger than the one of the first reading. The gap would be
+  closed by the Newlander–Nirenberg theorem in the interior together
+  with its version up to a strictly pseudoconvex boundary (Catlin; Hanges and
   Jacobowitz), which gives such charts near the boundary; neither the
   library nor Tau Ceti has these results.
 - **Compared with:** the plan alone, and what is generally known of the

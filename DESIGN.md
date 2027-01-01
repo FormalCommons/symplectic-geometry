@@ -4575,7 +4575,8 @@ are about, and the two deformation relations in which they are stated.
   (a smooth one-parameter family of functions becomes, after a change
   that is $C^2$-small on a compact set and fixes the ends, a family of
   generalized Morse functions on that set in the sense of *Stein and
-  Weinstein structures*, from Tau Ceti's genericity of birth–death families in
+  Weinstein structures*, from Tau Ceti's genericity of birth–death
+  families in
   `Geometry/Manifold/Morse/Cerf/Generic.lean` and its normal form
   `TauCeti.HasManifoldBirthDeathCriticalPointsOn.exists_birthDeathPotential_chart`),
   `Geometry/Symplectic/Weinstein/Deformation.lean` (deformation

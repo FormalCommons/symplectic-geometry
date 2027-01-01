@@ -487,8 +487,9 @@ sublevels `{F t ≤ 0}`, `t ∈ [0, 1]`, and `U` its interior. If `0` is a
 regular value of each `F t`, then for `G` close enough to `F` in the
 $C^1$ sense on `[0, 1] × K` the value `0` stays regular for each `G t`,
 and `{G t ≤ 0}` stays inside `U`, since it lies in `{F t ≤ 0}` and the
-support of `P`. The reparametrization does not change the set of slices. The use of this in
-`Weinstein/OfSteinDomain.lean` checks these two facts in its proof.
+support of `P`. The reparametrization does not change the set of
+slices. The use of this in `Weinstein/OfSteinDomain.lean` checks these
+two facts in its proof.
 
 ### `Geometry/Symplectic/Weinstein/Deformation.lean`
 
@@ -613,7 +614,8 @@ The Weinstein domain $\mathcal W(V,\phi)$.
   (`Boundary/RegularDomain.lean`), transverse cuts
   (`Corners/TransverseCut.lean`), the Nijenhuis tensor and its pull-back
   (`Geometry/Symplectic/Manifold/Nijenhuis.lean`, `Nijenhuis/Pullback.lean`),
-  `SmoothAlmostComplexStructure.pullback`, `dC` and `mpullback_dC`,
+  `SmoothAlmostComplexStructure.pullback`, `SmoothTwoForm.Tames` and
+  `Tames.pullback`,
   `IsManifoldStrictlyPlurisubharmonicAt` and `scalar_comp`
   (`Geometry/Manifold/Complex/LeviForm.lean`), and Cerf genericity
   (`Geometry/Manifold/Morse/Cerf/Generic.lean`).
