@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Framing
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere.Parametrized
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
 
 /-!
@@ -63,9 +63,11 @@ A sphere in `M` has many parametrizations. The attaching sphere of `p j`, in the
 `L` of `ℝᵏ⁺¹` with the stable subspace such that `-H (L u) (L u) = ‖u‖ ^ 2`, where `H` is the
 critical Hessian `TauCeti.criticalHessian` of `F'` at `p j`
 (`SymplecticGeometry.IsGradientLike.exists_continuousLinearEquiv_stableSubspace`). The radius
-`s` is small enough that `s • L u` lies, for every `u` of the unit sphere, in a ball of the
+`s` is small enough that `s * ‖L‖` is less than the radius of a ball of the
 disc on which `-H` read through the disc decreases strictly along the forward orbits
-(`SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.IsHessianStrictAntiRadius`); then the
+(`SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.IsHessianStrictAntiRadius`), that the
+image of the closed ball of radius `s` lies in an open set whose points of the stable set are on
+the disc, and that the sphere lies above the level `c₀`; then the
 sphere is a level of a function that decreases along the orbits, and each
 orbit of the stable set crosses it at most once. A linear isometry for the norm of the chart
 would not do: nothing ties that norm to the linearization of `X'`, and in a skewed chart the
@@ -121,10 +123,12 @@ attaching `m` critical handles to `(W, σ, Y, f, c)` along the spheres `Λ j`:
   stable subspace of the
   linearization of `X'` at `p j`, and `L` a continuous linear equivalence of `ℝᵏ⁺¹` with that
   subspace such that `-H (L u) (L u) = ‖u‖ ^ 2` for every `u`, `H` being the critical Hessian
-  of `F'` at `p j`. The radius `s > 0` is such that `s • L u` lies, for every `u` of the unit
-  sphere, in a ball of radius `ρ' ∈ (0, ρ]` on which the forward orbit of each `ι z` stays on the
+  of `F'` at `p j`. The radius `s > 0` is such that `s * ‖L‖ < ρ'` for a radius
+  `ρ' ∈ (0, ρ]` on which the forward orbit of each `ι z` stays on the
   disc and, for `z ≠ 0`, `t ↦ -H (π (φ_t (ι z))) (π (φ_t (ι z)))` has a negative derivative at
-  each `t ≥ 0` and is strictly antitone on `[0, ∞)` (`LocalStableDisc.IsHessianStrictAntiRadius`).
+  each `t ≥ 0` and is strictly antitone on `[0, ∞)` (`LocalStableDisc.IsHessianStrictAntiRadius`);
+  the points `ι (L v)` with `‖v‖ ≤ s` lie in an open set whose points of the stable set of `p j`
+  are on the disc, and the points `ι (s • L u)` lie above the level `c₀`.
   Finally `τ(u)` is the time at which the orbit of `ι (s • L u)` crosses the level `c₀`.
   At the lower level of an elementary Weinstein cobordism, such a `γ` exists, with image the
   stable set on that level, and lifts to a smooth embedding into the boundary of the sublevel

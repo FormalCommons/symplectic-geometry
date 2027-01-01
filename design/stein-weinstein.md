@@ -15413,7 +15413,7 @@ Weinstein theory before Theorem 13.9.
 
 - `Cobordism.lean` (issue 15): Weinstein cobordisms between two regular
   levels; elementary cobordisms (critical points in one level).
-- `Linearization.lean`, `StableDisc.lean` and `AttachingSphere.lean`
+- `Linearization.lean`, `StableDisc.lean` and `AttachingSphere/`
   (issues 15c–15e, after issue 15b in
   `Analysis/ODE/LyapunovPerron/ParameterDerivative.lean`): the stable disc
   of a nondegenerate critical point is isotropic and its boundary sphere is
@@ -15567,7 +15567,7 @@ are set on compact manifolds. Three pieces are missing:
   `A.stableSubspace` is defined from `P`); and the main results
   `IsWeinsteinStructure.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet`
   and `IsWeinsteinStructure.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`.
-- Issue 15e, `Weinstein/Handle/AttachingSphere.lean`, for
+- Issue 15e, `Weinstein/Handle/AttachingSphere/`, for
   `IsElementaryWeinsteinCobordism ω X f a b` and `p` in the region:
   `IsWeinsteinCobordism.stableSet_inter_preimage_eq_empty` for
   `k = 0` (the stable set is `{p}`), and, for `k = m + 1`,
@@ -15596,7 +15596,7 @@ isotropic; at a hyperbolic zero the center is `0`) and Lemma 11.13 (a)
 Weinstein manifold, so its trace on a regular level is isotropic for the
 contact structure). These are the numbers that
 `Linearization.lean`, `StableDisc.lean`, `StableManifold.lean` and
-`AttachingSphere.lean` cite. The book's Weinstein structures have Morse
+`AttachingSphere/` cite. The book's Weinstein structures have Morse
 functions there (its Definition 11.10 and Remark 11.11 (ii)), so the
 nondegeneracy assumed above is the book's case, and the pointwise form of
 isotropy, for every `C¹` map into the stable set, gives the contact
@@ -22078,7 +22078,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 15b | The bounded parameter derivative of local stable solutions | `LyapunovPerron/ParameterDerivative.lean` | 15a | 250 |
 | 15c | The linearization at a nondegenerate critical point; the index bound | `Handle/Linearization.lean`, `Morse/Linearization.lean` | 15a | 400 |
 | 15d | Stable discs are isotropic | `Handle/StableDisc.lean` | 15b, 15c | 450 |
-| 15e | The attaching sphere in the lower level | `Handle/AttachingSphere.lean` | 15d | 500 |
+| 15e | The attaching sphere in the lower level | `Handle/AttachingSphere/` | 15d | 500 |
 | 16a | Design: standard Weinstein handles and their attachment | this file | 15, 15e | — |
 | 16b | The standard Weinstein handle | `Handle/Model.lean` | 16a | 400 |
 | 16c | Orbits across a sublevel transverse to the Liouville field | `Handle/Attachment.lean` | 16a | 400 |
