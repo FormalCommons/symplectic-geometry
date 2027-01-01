@@ -176,6 +176,26 @@ theorem fibreFillingPushforward_chainsLof {n : ℕ}
     PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul,
     HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.id_apply]
 
+/-- **The pushforward along $k_g$ after a map of simplices.** For a singular `n`-simplex `f` of
+`E/S¹`, an equivariant map `σ` over it and a continuous map `h : Δᵐ → Δⁿ`, the pushforward of
+singular chains along `h` followed by the pushforward along
+$k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^n$ to $B(X)$ is the pushforward along
+$k_g \circ h$. This is `Functor.map_comp` for `singularChains R`, stated with the codomain of
+$k_g$ written as the ambient space of the Borel base pair, as in `fibreFillingPushforward`,
+which the codomain of `pairSectionOrbitFamilyHom` is only after unfolding. -/
+theorem singularChains_map_comp_map_pairSectionOrbitFamilyHom_app {m n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩)
+    (h : C(PLCell.simplex.{0} m, PLCell.simplex.{0} n)) :
+    (singularChains R).map (TopCat.ofHom h) ≫
+        (singularChains R).map (X := TopCat.of (PLCell.simplex.{0} n))
+          (Y := (circleBorel.base.obj P).fst)
+          (TopCat.ofHom ((pairSectionOrbitFamilyHom _ e).app _ σ)) =
+      (singularChains R).map (X := TopCat.of (PLCell.simplex.{0} m))
+          (Y := (circleBorel.base.obj P).fst)
+        (TopCat.ofHom (((pairSectionOrbitFamilyHom _ e).app _ σ).comp h)) :=
+  ((singularChains R).map_comp _ _).symm
+
 /-- **The boundary of a pushed-forward filling chain in degree `0`** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. For a singular `0`-simplex `f` of `E/S¹`, an equivariant map `σ` over it and
 `r : R`, the singular boundary of `r` times the pushforward of `fibreFillingChain τ hτ R w f`
@@ -240,12 +260,10 @@ theorem singularChains_d_map_fibreFillingChain {n : ℕ}
   rw [map_zsmul, map_zsmul, fibreFillingPushforward_chainsLof,
     MFSet.app_cast_face_val_simplexFacet_singular, smul_comm r]
   congr 2
-  -- `singularChains_d_fibreFillingChain` applies the pushforward along `dⁱ` by
-  -- `ConcreteCategory.hom`, and the goal the pushforward along the composite by
-  -- `ModuleCat.Hom.hom`; so `rw` does not match, and the last step is that change.
-  erw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, ← Functor.map_comp,
-    ← TopCat.ofHom_comp]
-  rfl
+  -- The pushforward along `dⁱ` followed by that along `k_g` is the pushforward along the
+  -- composite.
+  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f,
+    singularChains_map_comp_map_pairSectionOrbitFamilyHom_app]
 
 /-- **The cochain of the filling chains into the chains of the Borel base.** For a circle pair `P`
 with ambient space `X`: the cochain of degree `0` from the equivariant chains of `simplicial hE`
