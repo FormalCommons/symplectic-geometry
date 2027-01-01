@@ -77,29 +77,36 @@ through `𝓘(ℝ, E)`, as the library's Stein functions are
   `(J t).nijenhuis = 0` (`Geometry/Symplectic/Manifold/Nijenhuis.lean`).
   On a boundaryless manifold this follows from `IsIntegrable`
   (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable.nijenhuis_eq_zero`),
-  and it is what a complex structure restricted to a domain satisfies.
-  The statement asks for no more of the $J_t$ at interior times, so the
-  part asks for no more.
-- **Strict plurisubharmonicity for a structure `J`.** Part 65 chose not to
-  define it for a general `J`. This part needs it on `W` for each $J_t$. It
-  is pointwise: for a smooth `φ : C^∞⟮I, W; 𝓘(ℝ), ℝ⟯` and
+  and it is what a complex structure restricted to a domain satisfies. It
+  is a priori weaker than integrability by charts, which the plan's
+  definition `DDVFM` and the library use: holomorphic charts come from it
+  only through the Newlander–Nirenberg theorem in the interior and, at the
+  boundary, its version up to a strictly pseudoconvex boundary (Catlin;
+  Hanges–Jacobowitz). Neither the library nor Tau Ceti has these, so the
+  relation of this part may be larger than the plan's. The plan's wording
+  admits both readings, since a chart with values in $\mathbb C^n$ is not
+  defined at a boundary point; `ERRATA.md` records the difference.
+- **Strict plurisubharmonicity for a structure `J` is tameness.** Part 65
+  chose not to define it for a general `J`, and this part adds no
+  predicate for it. For a smooth `φ : C^∞⟮I, W; 𝓘(ℝ), ℝ⟯` and
   `J : SmoothAlmostComplexStructure I W`, for any model `I` (boundary
-  included),
+  included), the condition is that the form $\omega_\phi$ of the
+  conventions of `DESIGN.md` tames `J`, with Tau Ceti's
+  `TauCeti.SmoothTwoForm.Tames` (`Geometry/Symplectic/Manifold/TwoForm.lean`):
 
   ```lean
-  def IsStrictlyPlurisubharmonicFor (J : SmoothAlmostComplexStructure I W)
-      (φ : C^∞⟮I, W; 𝓘(ℝ), ℝ⟯) : Prop :=
-    ∀ x (v : TangentSpace I x), v ≠ 0 →
-      0 < mextDerivₗ I 1 (J.dC (SmoothForm.ofFunction φ)) x v (J x v)
+  (mextDerivₗ I 1 (J.covectorComplexStructure
+    (mextDerivₗ I 0 (SmoothForm.ofFunction φ)))).Tames J
   ```
 
-  with Tau Ceti's $d^c$ (`TauCeti.SmoothAlmostComplexStructure.dC`,
-  `Geometry/Manifold/DifferentialForm/Dolbeault/DC.lean`), so that the
-  form is $\omega_\phi=dd^c\phi$ of the conventions of `DESIGN.md`. On a
-  complex manifold with `J = ofComplexManifold E M` it is
-  `∀ x, IsManifoldStrictlyPlurisubharmonicAt E φ x`, by the library's
+  This is the form that the library's
   `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos`
-  and `TauCeti.SmoothAlmostComplexStructure.dC_apply_apply`.
+  (`Geometry/Manifold/Complex/Plurisubharmonic.lean`) and
+  `SymplecticGeometry.IsSteinStructureOn` (`Weinstein/OfStein.lean`)
+  already use. On a complex manifold with `J = ofComplexManifold E M` the
+  condition is `∀ x, IsManifoldStrictlyPlurisubharmonicAt E φ x`, by
+  `isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos` and
+  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`.
 - **The Weinstein deformation relation lives on a manifold with boundary.**
   `SymplecticGeometry.IsWeinsteinHomotopy` (`Weinstein/Homotopy.lean`) is a
   family on a boundaryless manifold, with a regular barrier at infinity, and
@@ -153,6 +160,12 @@ in one complex manifold, which are the ones the later parts use, and not
 for the plan's general deformations with structures $J_t$ on `W`.
 `ERRATA.md` records this as a difference (*Giroux–Pardon's passage from
 Stein to Weinstein deformations only for families of sublevels*).
+
+The structures $J_t$ on `W` are asked to have vanishing Nijenhuis tensor,
+not holomorphic charts up to the boundary, as *Decisions* explains; this
+reading of the plan's definition is recorded in `ERRATA.md` as a
+difference (*Integrable structures on a manifold with boundary read as a
+vanishing Nijenhuis tensor*).
 
 ## Files
 
@@ -340,14 +353,21 @@ compact regular sublevel, is a Stein domain function in the sense here;
 
 Deformation equivalence of Stein domains.
 
-- `IsStrictlyPlurisubharmonicFor`, as in *Decisions*, with
-  `isStrictlyPlurisubharmonicFor_ofComplexManifold_iff` and
-  `IsStrictlyPlurisubharmonicFor.pullback` along a diffeomorphism, for
-  `TauCeti.SmoothAlmostComplexStructure.pullback`
-  (`Geometry/Symplectic/Manifold/AlmostComplex/Pullback.lean`), from Tau
-  Ceti's `TauCeti.mpullback_dC`. It also follows for a convex combination
-  of two functions, since the form is linear in the function
-  (`IsStrictlyPlurisubharmonicFor.convex_combination`).
+- The API of the tameness condition of *Decisions*, stated on
+  `TauCeti.SmoothTwoForm.Tames`:
+  - its value for `J = ofComplexManifold E M`, an iff with
+    `∀ x, IsManifoldStrictlyPlurisubharmonicAt E φ x`;
+  - the pull-back along a diffeomorphism `h`: the form of `φ ∘ h` tames
+    `J.pullback h` (`TauCeti.SmoothAlmostComplexStructure.pullback`,
+    `Geometry/Symplectic/Manifold/AlmostComplex/Pullback.lean`), from Tau
+    Ceti's `TauCeti.SmoothTwoForm.Tames.pullback` and the library's
+    `TauCeti.SmoothAlmostComplexStructure.mpullback_potentialForm`
+    (`Geometry/Manifold/DifferentialForm/Dolbeault/Potential.lean`);
+  - convexity: at a fixed `J`, a convex combination of two functions whose
+    forms tame `J` has a form that tames `J`, since the form is linear in
+    the function (`TauCeti.SmoothAlmostComplexStructure.potentialForm`
+    is `ℝ`-linear), and tameness is kept by positive multiples
+    (`TauCeti.SmoothTwoForm.Tames.smul`) and by sums.
 - The family, on a compact manifold `W` over `EuclideanHalfSpace (n + 1)`:
 
   ```lean
@@ -360,7 +380,8 @@ Deformation equivalence of Stein domains.
     contMDiff_function : ContMDiff ((𝓡∂ 1).prod (𝓡∂ (n + 1))) 𝓘(ℝ) ∞
       fun p : unitInterval × W ↦ φ p.1 p.2
     nijenhuis_eq_zero : ∀ t, (J t).nijenhuis = 0
-    isStrictlyPlurisubharmonicFor : ∀ t, IsStrictlyPlurisubharmonicFor (J t) (φ t)
+    tames : ∀ t, (mextDerivₗ (𝓡∂ (n + 1)) 1 ((J t).covectorComplexStructure
+      (mextDerivₗ (𝓡∂ (n + 1)) 0 (SmoothForm.ofFunction (φ t))))).Tames (J t)
     le_zero : ∀ t x, φ t x ≤ 0
     preimage_zero : ∀ t, φ t ⁻¹' {0} = (𝓡∂ (n + 1)).boundary W
     isRegularPoint : ∀ t, ∀ x ∈ (𝓡∂ (n + 1)).boundary W,
@@ -423,28 +444,29 @@ Deformation equivalence of Stein domains.
   sublevel `W` of `F 0`, $J_t$ is the pull-back by `η t` of the complex
   structure of `M` and $\phi_t = F_t\circ\eta_t$. The Nijenhuis tensor of
   $J_t$ vanishes by `TauCeti.SmoothAlmostComplexStructure.nijenhuis_pullback_eq_zero_iff`,
-  and `IsStrictlyPlurisubharmonicFor.pullback` gives the rest. A family of
+  and the pull-back lemma for tameness above gives the rest. A family of
   Stein functions with regular value `0` is the case of most use; the
   docstring says so.
 
 ### `Geometry/Manifold/Morse/BirthDeath/Family.lean`
 
-A family of functions made generalized Morse away from a closed set. Let
-`M` be boundaryless, finite-dimensional and Hausdorff, `F` a smooth family
-`ℝ × M → ℝ` (a `C^∞⟮𝓘(ℝ).prod I, ℝ × M; 𝓘(ℝ), ℝ⟯`), `K ⊆ M` compact, `A`
-closed, with no critical point of `F t` on `A ∩ K` for `t ∈ [0, 1]`, and
-`F 0`, `F 1` generalized Morse on a neighbourhood of `K`.
+A family of functions made generalized Morse on a compact set, with its
+ends fixed. Let `M` be boundaryless, finite-dimensional and Hausdorff, `F`
+a smooth family `ℝ × M → ℝ` (a `C^∞⟮𝓘(ℝ).prod I, ℝ × M; 𝓘(ℝ), ℝ⟯`),
+`K ⊆ M` compact and `U ⊇ K` open, with `F 0`, `F 1` generalized Morse on a
+neighbourhood of `K`.
 
 - `exists_isGeneralizedMorse_family`: every weak Whitney neighbourhood of
   `F` contains a family `G = F - χ(t) P(x)`, with `P` smooth with compact
-  support off `A` and `χ` vanishing near `0` and `1`, such that each
-  `G t` is generalized Morse on a neighbourhood of `K` (as
-  `SymplecticGeometry.IsGeneralizedMorse` of its restriction to an open
-  set) for `t ∈ [0, 1]`. This is Tau Ceti's
+  support in `U` and `χ` vanishing near `0` and `1`, so that `G t = F t`
+  for `t` near `0` and near `1`, such that each `G t` is generalized Morse
+  on a neighbourhood of `K` (as `SymplecticGeometry.IsGeneralizedMorse` of
+  its restriction to an open set) for `t ∈ [0, 1]`. This is Tau Ceti's
   `ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_sub_mul` and
   `ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_eq_of_notMem_Ioo`
   (`Geometry/Manifold/Morse/Cerf/Generic.lean`) on `K' = [0, 1] × K`,
-  with `U` a neighbourhood of `K` minus `A`, read through the library's
+  after `t` is reparametrized by `Real.smoothTransition` so that `F` is
+  constant in `t` near `0` and near `1`, read through the library's
   `SymplecticGeometry.nonempty_birthDeathChart_of_isManifoldBirthDeathPoint`
   (`Morse/BirthDeath/OfCubic.lean`), which turns Tau Ceti's birth–death
   points into the charts of `IsGeneralizedMorse`. Tau Ceti needs
@@ -455,9 +477,18 @@ closed, with no critical point of `F t` on `A ∩ K` for `t ∈ [0, 1]`, and
   set, since the Levi form depends continuously on the 2-jet in a chart
   (`TauCeti.manifoldLeviForm` in `Geometry/Manifold/Complex/LeviForm.lean`)
   and `K` is covered by finitely many charts. So the perturbation above
-  can be chosen inside the strictly plurisubharmonic families, and with
-  `A` a neighbourhood of the levels `{F t = 0}` it leaves the levels and
-  the sublevels unchanged: this is how it is kept away from the boundary.
+  can be chosen inside the strictly plurisubharmonic families.
+
+The perturbation moves the levels `{G t = 0}`: no closed set fixed in `t`
+can hold every level and no critical point of any slice, since a level of
+one slice may pass through a critical point of another. It is kept
+harmless instead by being small. Take `K` a compact neighbourhood of the
+sublevels `{F t ≤ 0}`, `t ∈ [0, 1]`, and `U` its interior. If `0` is a
+regular value of each `F t`, then for `G` close enough to `F` in the
+$C^1$ sense on `[0, 1] × K` the value `0` stays regular for each `G t`,
+and `{G t ≤ 0}` stays inside `U`, since it lies in `{F t ≤ 0}` and the
+support of `P`. The reparametrization does not change the set of slices. The use of this in
+`Weinstein/OfSteinDomain.lean` checks these two facts in its proof.
 
 ### `Geometry/Symplectic/Weinstein/Deformation.lean`
 
@@ -544,9 +575,14 @@ The Weinstein domain $\mathcal W(V,\phi)$.
   `IsWeinsteinDomain` allowing the birth–death points.
 - `IsSteinDomainFunction.exists_weinsteinDeformationEquivalent_of_isRegularValue`:
   the same without the generalized Morse hypothesis at interior times,
-  after the perturbation of `Morse/BirthDeath/Family.lean` with `A` a
-  neighbourhood of the levels, chosen among the strictly plurisubharmonic
-  families by `isOpen_setOf_forall_isManifoldStrictlyPlurisubharmonicAt`.
+  after the perturbation of `Morse/BirthDeath/Family.lean` on a compact
+  neighbourhood `K` of the sublevels `{F t ≤ 0}`, `t ∈ [0, 1]`, chosen
+  among the strictly plurisubharmonic families by
+  `isOpen_setOf_forall_isManifoldStrictlyPlurisubharmonicAt` and close
+  enough to `F` in the $C^1$ sense on `[0, 1] × K` that `0` stays a
+  regular value of each slice. It leaves the ends and the family off a
+  compact set unchanged, so the perturbed family meets the hypotheses of
+  the theorem above, and its ends are `F 0` and `F 1`.
   Hence, among the functions of one ambient family, the choice of `φ`
   changes $\mathcal W(V,\phi)$ only up to deformation.
 

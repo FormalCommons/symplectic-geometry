@@ -4567,15 +4567,15 @@ are about, and the two deformation relations in which they are stated.
   regular value is one, and every Stein domain is such a sublevel after a
   change of the function near the boundary),
   `Geometry/Manifold/Complex/SteinDomain/Deformation.lean` (deformation
-  equivalence of Stein domains, with the plan's integrable structures
-  $J_t$ on a fixed manifold with boundary; it is an equivalence relation;
-  and a family of regular sublevels of one complex manifold, smooth in the
+  equivalence of Stein domains, with structures $J_t$ of vanishing
+  Nijenhuis tensor on a fixed manifold with boundary; it is an
+  equivalence relation; and a family of regular sublevels of one
+  complex manifold, smooth in the
   parameter, is a deformation), `Geometry/Manifold/Morse/BirthDeath/Family.lean`
-  (a smooth one-parameter family of functions on a compact manifold with
-  boundary, with a regular level at the boundary, becomes after a
-  $C^2$-small change away from the boundary a family of generalized Morse
-  functions in the sense of *Stein and Weinstein structures*, from Tau
-  Ceti's genericity of birth–death families in
+  (a smooth one-parameter family of functions becomes, after a change
+  that is $C^2$-small on a compact set and fixes the ends, a family of
+  generalized Morse functions on that set in the sense of *Stein and
+  Weinstein structures*, from Tau Ceti's genericity of birth–death families in
   `Geometry/Manifold/Morse/Cerf/Generic.lean` and its normal form
   `TauCeti.HasManifoldBirthDeathCriticalPointsOn.exists_birthDeathPotential_chart`),
   `Geometry/Symplectic/Weinstein/Deformation.lean` (deformation
@@ -4586,9 +4586,9 @@ are about, and the two deformation relations in which they are stated.
   `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` (the Weinstein domain
   $\mathcal W(V,\phi)$ of a Stein domain whose function is Morse, on an
   embedded manifold with boundary, with the field
-  `SymplecticGeometry.dCLiouvilleField`; a deformation of Stein domains
-  whose functions are generalized Morse gives a deformation of their
-  Weinstein domains).
+  `SymplecticGeometry.dCLiouvilleField`; a family of regular sublevels
+  of one complex manifold whose functions are generalized Morse gives a
+  deformation of their Weinstein domains).
 - **Builds on:** the merged *Stein and Weinstein structures*
   (`Geometry/Manifold/Complex/Plurisubharmonic.lean`,
   `Weinstein/Basic.lean`, `Weinstein/OfStein.lean` and

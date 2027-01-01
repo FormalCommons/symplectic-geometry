@@ -3733,6 +3733,32 @@ GinzburgGurel2016, Weinstein1991.
 - **Compared with:** the plan and [Pardon2016], arXiv:1309.2370.
 - **Issue:** #17334.
 
+### Integrable structures on a manifold with boundary read as a vanishing Nijenhuis tensor
+
+- **Kind:** `difference`.
+- **Where:** `WRB03` *Stein domain*, statement `GDV1F@1`, and `DDVFM`
+  *Integrable almost complex structure — definition*.
+- **Difference:** the deformation relation of Stein domains in `GDV1F@1`
+  asks for integrable almost complex structures $J_t$ on a compact
+  manifold `W` with boundary, and `DDVFM` defines integrability by charts
+  to $\mathbb C^n$ that carry $J$ to the standard structure, as the
+  library's `TauCeti.SmoothAlmostComplexStructure.IsIntegrable` does. At a
+  boundary point such a chart is not defined, so the plan's wording can be
+  read in two ways: charts from neighbourhoods of boundary points into
+  $\mathbb C^n$ that carry $J_t$ to the standard structure, or the
+  vanishing of the Nijenhuis tensor. The design of *Stein domains*
+  (`design/stein-domains.md`) takes the second, with the field
+  `nijenhuis_eq_zero` of `SymplecticGeometry.IsSteinDeformation`. It is a
+  priori weaker, so the relation `SymplecticGeometry.SteinDeformationEquivalent`
+  may be larger than the one of the first reading. The gap is closed by
+  the Newlander–Nirenberg theorem in the interior together with its
+  version up to a strictly pseudoconvex boundary (Catlin; Hanges and
+  Jacobowitz), which gives such charts near the boundary; neither the
+  library nor Tau Ceti has these results.
+- **Compared with:** the plan alone, and what is generally known of the
+  Newlander–Nirenberg theorem up to the boundary.
+- **Issue:** #33648.
+
 ### The map $s_*$ of the virtual complexes needs weights
 
 - **Kind:** `error`.
