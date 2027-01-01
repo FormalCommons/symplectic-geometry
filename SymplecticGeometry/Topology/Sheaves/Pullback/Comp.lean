@@ -142,7 +142,10 @@ identification (`cancel_mono`).
   (`TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`, and on components
   `TopCat.Sheaf.pullbackCompIsoOfComm_symm_hom_app`). Its naturality in the sheaf, with the
   composite functors unfolded, is `TopCat.Sheaf.pullbackCompIsoOfComm_hom_naturality` and
-  `TopCat.Sheaf.pullbackCompIsoOfComm_inv_naturality`. On
+  `TopCat.Sheaf.pullbackCompIsoOfComm_inv_naturality`. For a square `h ≫ 𝟙 Z = f' ≫ g'` whose
+  sides are equal, `f' ≫ g' = h`, it reduces, after `TopCat.Sheaf.pullbackIdIso`, to the
+  inverse of `TopCat.Sheaf.pullbackCompIsoOfEq`
+  (`TopCat.Sheaf.pullback_map_pullbackIdIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`). On
   sections, it sends the image of a section under the units for `g` and `f` to its image under
   the units for `g'` and `f'`
   (`TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`).
@@ -870,6 +873,19 @@ square `f' ≫ g' = f ≫ g` is the inverse of the identification for the square
 theorem pullbackCompIsoOfComm_symm_hom_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) :
     (pullbackCompIsoOfComm A w.symm).hom.app F = (pullbackCompIsoOfComm A w).inv.app F := by
   rw [← Iso.app_hom, ← pullbackCompIsoOfComm_symm_app, Iso.app_hom, Iso.symm_hom]
+
+/-- For `f' ≫ g' = h`, the identification of `TopCat.Sheaf.pullbackCompIsoOfComm` for the square
+`h ≫ 𝟙 Z = f' ≫ g'`, preceded by `h^*` of the inverse of the isomorphism `(𝟙 Z)^* F ≅ F` of
+`TopCat.Sheaf.pullbackIdIso`, is the inverse of the identification `f'^* g'^* F ≅ h^* F` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+@[reassoc]
+theorem pullback_map_pullbackIdIso_inv_app_comp_pullbackCompIsoOfComm_hom_app {h : W ⟶ Z}
+    (e : f' ≫ g' = h) (w : h ≫ 𝟙 Z = f' ≫ g') (F : Z.Sheaf A) :
+    (pullback A h).map ((pullbackIdIso A Z).inv.app F) ≫ (pullbackCompIsoOfComm A w).hom.app F =
+      (pullbackCompIsoOfEq A e).inv.app F := by
+  subst e
+  rw [pullbackCompIsoOfComm_hom_app, pullbackCompIsoOfEq_hom_app_comp_id, ← Functor.map_comp_assoc,
+    Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- The identification `f^* g^* F ≅ f'^* g'^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm` respects
 a change of the map `g'` along an equality `g' = g''`: followed by `f'^*` of the equality
