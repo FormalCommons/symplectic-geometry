@@ -1121,6 +1121,32 @@ theorem pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIso
   exact pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
     _ _ _ _ hE hM (χ.modelWithCornersInterior_eq_symm_chartedSpace _ _ hE) ψ' hψ'
 
+/-- **`orientationSheafPullbackIsoOfFinrankEq` before a comparison, in the forward direction.**
+In the setting of
+`pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph`,
+`ψ'^*` of the isomorphism `χ^* 𝔬_N ≅ 𝔬_N'` of `orientationSheafPullbackIsoOfFinrankEq`, followed
+by the isomorphism `ψ'^* 𝔬_N'(J₁) ≅ 𝔬_M'(I₁)` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`,
+is the identification `ψ'^* χ^* ≅ ψ^*`, followed by the isomorphism `ψ^* 𝔬_N(J₂) ≅ 𝔬_M'(I₂)` and
+the equality of the two orientation sheaves of `M'`. -/
+theorem pullback_map_orientationSheafPullbackIsoOfFinrankEq_hom_comp_pullbackIsoOfIsLocalHomeomorph
+    [ChartedSpace H₁ M'] [ChartedSpace H₂ M'] [ChartedSpace H₁' N'] [ChartedSpace H₂' N]
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (hM : I₁.interior M' = I₂.interior M') (χ : N' ≃ₜ N)
+    (ψ : C(M', N)) (ψ' : C(M', N')) (hψ : IsLocalHomeomorph ψ) (hψ' : IsLocalHomeomorph ψ')
+    (hw : χ.toContinuousMap.comp ψ' = ψ) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ')).map
+        (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE χ).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ J₁ ψ' hψ').hom =
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ψ')
+        (g := TopCat.ofHom χ.toContinuousMap) (h := TopCat.ofHom ψ) (by rw [← hw]; rfl)).hom.app
+        (orientationSheaf k N J₂) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ ψ hψ).hom ≫
+      eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₂ I₁ hE.symm hM.symm) := by
+  have key := (Iso.inv_comp_eq ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+    (TopCat.ofHom ψ')).mapIso (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE χ))).1
+    (pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph
+      k I₁ I₂ J₁ J₂ hE hM χ ψ ψ' hψ hψ' hw)
+  rw [reassoc_of% key, Functor.mapIso_hom, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
 end ChangeOfModels
 
 end FinrankEq
