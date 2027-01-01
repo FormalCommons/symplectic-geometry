@@ -112,6 +112,15 @@ theorem regLocusDim_eq_of_natCast_eq {I : Finset A} {a : ℕ}
     (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) : 𝒜.regLocusDim I = a := by
   rw [regLocusDim_def, ← Module.natCast_finrank_pi_finset (R := ℝ), ← ha, Int.toNat_natCast]
 
+/-- For a natural number `a = d + dim E_I` and `regLocusDim I ≠ 0`, `a` is
+`(regLocusDim I - 1) + 1`, the dimension in which a regular locus of positive dimension is read
+as a manifold with boundary. -/
+theorem natCast_eq_regLocusDim_sub_one_add_one {I : Finset A} {a : ℕ}
+    (ha : (a : ℤ) = d + Module.finrank ℝ ((α : I) → E α)) (h : 𝒜.regLocusDim I ≠ 0) :
+    (a : ℤ) = ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ) := by
+  rw [𝒜.regLocusDim_eq_of_natCast_eq ha] at h ⊢
+  omega
+
 /-- The dimension `regLocusDim I` is `d + dim E_I` where the latter is not negative. -/
 theorem natCast_regLocusDim {I : Finset A}
     (h : 0 ≤ d + Module.finrank ℝ ((α : I) → E α)) :
