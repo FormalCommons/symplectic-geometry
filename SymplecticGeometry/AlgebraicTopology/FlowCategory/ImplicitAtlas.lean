@@ -18,7 +18,6 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Stratification.CornerChart
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Prod
-import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
 
 /-!
@@ -53,7 +52,9 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
 * `FlowCategoryDiagram.ImplicitAtlas.restrict 𝒜 B hB`: the restriction of `𝒜` to sub-index-sets
   that satisfy the covering axiom, the subatlas on `B`, whose atlases,
   stratifications and orientation data are those of `𝒜` relabelled along
-  `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`).
+  `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`), and
+  whose three compatibilities have the order isomorphisms of those of `𝒜`
+  (`isoLE_restrict_orderIso`, `isoFace_restrict_orderIso`, `isoProd_restrict_orderIso`).
 
 ## Implementation notes
 
@@ -84,7 +85,12 @@ state lemmas about the restriction open `SymplecticGeometry.FlowCategoryDiagram.
 that `atlas_restrict` and its neighbours elaborate and rewrite with the same decidable equality.
 `restrict` is reducible, so that `simp` sees through it to the fields of `𝒜` it is built from
 (`(𝒜.restrict B hB).Abar t` is `B t`) and rewrites its atlases with the lemmas about relabelling,
-such as `ImplicitAtlasWithBoundary.footprint_relabel`.
+such as `ImplicitAtlasWithBoundary.footprint_relabel`. For the same reason `simp` unfolds the
+compatibilities of the restriction into the composites that define them, so the lemmas that give
+their order isomorphisms (`isoLE_restrict_orderIso` and its neighbours) are not simp lemmas and are
+used with `rw`. Their proofs go through each isomorphism of the composite with `apply`, since the
+intermediate atlases agree with the stated ones only up to definitional unfolding, which `rw` and
+`simp` do not see through.
 
 All the atlases of a triple and a stratum live in one universe `w`, with the coefficient ring of
 the orientation data, as the orientation data
@@ -409,13 +415,10 @@ theorem Covers.iUnion_footprint_eq_univ (hB : 𝒜.Covers B) (t : Triple D.P) (s
 open Classical in
 /-- The full index sets `Abar t` satisfy the covering axiom, since the regular footprints of each
 atlas `𝒜.atlas t s` cover its base. -/
-theorem covers_univ : 𝒜.Covers fun _ ↦ univ := fun t s ↦ by
-  refine eq_univ_of_forall fun x ↦ mem_iUnion.2 ?_
-  obtain ⟨I, hI⟩ := mem_iUnion.1 ((𝒜.atlas t s).iUnion_footprint.ge (mem_univ x))
-  refine ⟨I.preimage _ (Stratum.atlasIndex.restrict 𝒜.Abar _ s.val).injective.injOn, ?_⟩
-  rwa [Finset.map_preimage_of_subset_range fun a _ ↦ ⟨⟨a.fst, a.snd, mem_univ _⟩,
-    Stratum.atlasIndex.ext (by rw [Stratum.atlasIndex.place_restrict, Stratum.atlasIndex.place_mk,
-      Stratum.atlasIndex.place_def]) (Stratum.atlasIndex.snd_restrict_heq ..)⟩]
+theorem covers_univ : 𝒜.Covers fun _ ↦ univ := fun t s ↦
+  (𝒜.atlas t s).iUnion_footprint_map_eq_univ_of_range_subset (f := .refl _)
+    (fun a _ ↦ by simp [Stratum.atlasIndex.range_restrict])
+    (by simpa using (𝒜.atlas t s).iUnion_footprint)
 
 /-- The classical decidable equality of the sub-index-sets `B T`: the one that
 `FlowCategoryDiagram.ImplicitAtlas` puts on the index sets of its atlases. It is a scoped instance
@@ -642,32 +645,75 @@ lemma orientation_restrict (t : Triple D.P) (s : D.strata t) :
         (hB.iUnion_footprint_eq_univ t s) :=
   (rfl)
 
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of the first compatibility of the restriction, for strata `s ≤ s'`, is
+that of `𝒜`. -/
+lemma isoLE_restrict_orderIso {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s') :
+    ((𝒜.restrict B hB).isoLE h).orderIso = (𝒜.isoLE h).orderIso := by
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (transportCongr_orderIso ..)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
+    (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of the second compatibility of the restriction, for a face map, is that
+of `𝒜`. -/
+lemma isoFace_restrict_orderIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t')
+    (s : D.strata t') :
+    ((𝒜.restrict B hB).isoFace h s).orderIso = (𝒜.isoFace h s).orderIso := by
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of the third compatibility of the restriction, for a product map, is
+that of `𝒜`. -/
+lemma isoProd_restrict_orderIso {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
+    (s₂ : D.strata t₂) :
+    ((𝒜.restrict B hB).isoProd h s₁ s₂).orderIso = (𝒜.isoProd h s₁ s₂).orderIso := by
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans ((symm_orderIso _).trans
+    ((congrArg OrderIso.symm (relabelProdIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
+
 open Classical in
 /-- **Covering through a double restriction.** If sub-index-sets `C t ⊆ B t` satisfy the covering
 axiom for the restriction `𝒜.restrict B hB`, then their images in `Abar t` satisfy it for `𝒜`. -/
 theorem Covers.of_restrict {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Covers C) :
     𝒜.Covers fun t ↦ Subtype.val '' C t := fun t s ↦ by
-  refine eq_univ_of_forall fun x ↦ mem_iUnion.2 ?_
-  obtain ⟨I, hI⟩ := mem_iUnion.1 ((hC.iUnion_footprint_eq_univ t s).ge (mem_univ x))
-  rw [atlas_restrict, footprint_relabel, Finset.map_map] at hI
-  refine ⟨(I.map ((Stratum.atlasIndex.restrict _ C s.val).trans
-    (Stratum.atlasIndex.restrict 𝒜.Abar B s.val))).preimage _
-      (Stratum.atlasIndex.restrict 𝒜.Abar _ s.val).injective.injOn, ?_⟩
-  rwa [Finset.map_preimage_of_subset_range]
-  intro b hb
-  obtain ⟨a, -, rfl⟩ := Finset.mem_map.1 hb
-  rw [Function.Embedding.trans_apply]
-  -- the index `a` over `C`, read in the index set of `B` and then in that of `Abar`
-  set a₁ := Stratum.atlasIndex.restrict _ C s.val a
-  have hp : a₁.place = a.place := Stratum.atlasIndex.place_restrict ..
-  have hT : a₁.fst.val.triple = a.fst.val.triple := by
-    rw [← Stratum.atlasIndex.place_def, ← Stratum.atlasIndex.place_def, hp]
-  refine ⟨⟨a.fst, a.snd.val.val, mem_image_of_mem _ a.snd.property⟩, Stratum.atlasIndex.ext ?_ ?_⟩
-  · rw [Stratum.atlasIndex.place_restrict, Stratum.atlasIndex.place_restrict, hp,
+  have h := hC.iUnion_footprint_eq_univ t s
+  rw [atlas_restrict] at h
+  simp only [footprint_relabel, Finset.map_map] at h
+  refine (𝒜.atlas t s).iUnion_footprint_map_eq_univ_of_range_subset ?_ h
+  rintro _ ⟨a, rfl⟩
+  -- `a`, read as an index over `s` for `B`, has its index in `C`
+  have hx := (Stratum.atlasIndex.range_restrict (B := C) s.val).subset (mem_range_self a)
+  refine ⟨⟨_, _, mem_image_of_mem _ hx⟩, Stratum.atlasIndex.ext ?_ ?_⟩ <;>
+    rw [Function.Embedding.trans_apply]
+  · rw [Stratum.atlasIndex.place_restrict, Stratum.atlasIndex.place_restrict,
       Stratum.atlasIndex.place_mk, Stratum.atlasIndex.place_def]
-  · refine (Stratum.atlasIndex.snd_restrict_heq ..).trans ?_
-    refine HEq.trans ?_ (Stratum.atlasIndex.snd_restrict_heq ..).symm
-    exact congr_arg₂_heq (fun T (z : B T) ↦ (z : 𝒜.Abar T)) hT.symm
+  · exact (Stratum.atlasIndex.snd_restrict_heq ..).trans
       (Stratum.atlasIndex.snd_restrict_heq ..).symm
 
 end restrict

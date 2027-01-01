@@ -12,6 +12,7 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
 public import SymplecticGeometry.Algebra.Group.Pi.Finset
+import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Topology.Homeomorph.Cast
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
@@ -273,6 +274,21 @@ theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
     classical
     obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
     exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
+
+omit [DecidableEq A'] in
+variable {f} in
+/-- If the regular footprints `V_(f I)`, for finite `I ⊆ A'`, cover `X`, and every index in the
+range of `f` is in the range of `g : A'' ↪ A`, then the footprints `V_(g J)`, for finite
+`J ⊆ A''`, cover `X` too. -/
+theorem iUnion_footprint_map_eq_univ_of_range_subset {A'' : Type*} {g : A'' ↪ A}
+    (hfg : range f ⊆ range g) (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+    ⋃ J : Finset A'', 𝒜.footprint (J.map g) = univ :=
+  eq_univ_of_forall fun y ↦ by
+    obtain ⟨I, hy⟩ := mem_iUnion.1 (hf.ge (mem_univ y))
+    refine mem_iUnion.2 ⟨(I.map f).preimage g g.injective.injOn, ?_⟩
+    refine (map_preimage_of_subset_range fun α hα ↦ hfg ?_).symm ▸ hy
+    rw [coe_map] at hα
+    exact image_subset_range _ _ hα
 
 section Transport
 

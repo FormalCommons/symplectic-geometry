@@ -1066,6 +1066,16 @@ lemma snd_restrict_heq (s : Stratum t) (a : atlasIndex (fun T ↦ B T) s) :
     (restrict Abar B s a).snd ≍ a.snd.val :=
   (heq_of_eq (snd_restrict s a)).trans (cast_heq _ _)
 
+/-- The indices over `s` for `Abar` that come from the sub-family `B` are those whose index of
+`Abar` lies in `B`. -/
+lemma range_restrict (s : Stratum t) :
+    Set.range (restrict Abar B s) = {a | a.snd ∈ B a.fst.val.triple} := by
+  ext a
+  refine ⟨?_, fun ha ↦ ⟨⟨a.fst, a.snd, ha⟩, atlasIndex.ext (place_restrict ..) ?_⟩⟩
+  · rintro ⟨b, rfl⟩
+    exact b.snd.property
+  · exact snd_restrict_heq ..
+
 /-- The inclusion of the index sets of a sub-family commutes with the inclusions for larger
 strata. -/
 lemma restrict_inclusion (hst : s ≤ s') (a : atlasIndex (fun T ↦ B T) s') :
