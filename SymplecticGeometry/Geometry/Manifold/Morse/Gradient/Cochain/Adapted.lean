@@ -7,9 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.TrajectorySign
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.Coboundary
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.Square
 public import TauCeti.Geometry.Manifold.Morse.Boundary.Sign
 public import TauCeti.Geometry.Manifold.Morse.Boundary.GradedIntegral
+public import TauCeti.Geometry.Manifold.Morse.Boundary.SignedCochainComplex
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Adapted.Stable
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Adapted.Unstable
 import SymplecticGeometry.LinearAlgebra.Orientation.Basic
@@ -46,7 +47,13 @@ matched orientations identifies the Morse cochains of degree `k` with the additi
 integral chains of index `k`, the terms of Tau Ceti's Morse cochain complex
 (`SymplecticGeometry.adaptedCochainEquiv`). Under this identification the unary operation, the
 coboundary times `(-1) ^ (n + 1 + n * k)`, is `(-1) ^ (n + k)` times the transpose of Tau Ceti's
-boundary, since `k * k` and `k` have the same parity.
+boundary, since `k * k` and `k` have the same parity. Rescaling the identification in degree `k` by
+the sign `s_k` of `SymplecticGeometry.adaptedCochainSign`, with `s_0 = 1` and
+`s_(k + 1) = (-1) ^ (n + k) * s_k`, absorbs these signs, and gives an isomorphism from the Morse
+cochain complex of the unary operation onto Tau Ceti's Morse cochain complex
+(`SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainIso`). For this last statement `M` lives
+in a universe at least that of `E`, so that the two complexes are complexes of modules in the
+same universe.
 
 ## Main results
 
@@ -57,6 +64,8 @@ boundary, since `k * k` and `k` have the same parity.
 * `SymplecticGeometry.adaptedCochainEquiv`: the cochains of degree `k` against Tau Ceti's.
 * `SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainEquiv_morseUnaryAt`: the unary operation
   is `(-1) ^ (n + k)` times the transpose of Tau Ceti's boundary.
+* `SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainIso`: the Morse cochain complex of the
+  unary operation is isomorphic to Tau Ceti's Morse cochain complex.
 
 ## References
 
@@ -72,7 +81,7 @@ coboundary to Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.trajectorySign`
 
 public section
 
-open Bundle TauCeti TauCeti.Manifold SymplecticGeometry
+open Bundle CategoryTheory TauCeti TauCeti.Manifold SymplecticGeometry
 open scoped ContDiff Manifold
 
 namespace TauCeti.IsAdaptedPseudoGradient
@@ -251,6 +260,31 @@ theorem adaptedCochainEquiv_symm_apply :
   intro 𝔬 k a x
   rw [← adaptedCochainEquiv_apply_single hf hm R 𝔬, LinearEquiv.apply_symm_apply]
 
+/-- The signs `s_k` by which the isomorphisms `adaptedCochainEquiv` of the cochains of degree `k`
+are rescaled to form an isomorphism of cochain complexes in `n = dim M`: `s_0 = 1` and
+`s_(k + 1) = (-1) ^ (n + k) * s_k`. -/
+def adaptedCochainSign (n : ℕ) : ℕ → ℤˣ
+  | 0 => 1
+  | k + 1 => (-1) ^ (n + k) * adaptedCochainSign n k
+
+/-- The sign in degree `0` is `1`. -/
+@[simp]
+theorem adaptedCochainSign_zero (n : ℕ) : adaptedCochainSign n 0 = 1 :=
+  (rfl)
+
+/-- The sign in degree `k + 1` is `(-1) ^ (n + k)` times the sign in degree `k`. -/
+@[simp]
+theorem adaptedCochainSign_succ (n k : ℕ) :
+    adaptedCochainSign n (k + 1) = (-1) ^ (n + k) * adaptedCochainSign n k :=
+  (rfl)
+
+/-- The sign `(-1) ^ (n + k)` that relates the two differentials in degree `k` carries
+`adaptedCochainSign n (k + 1)` back to `adaptedCochainSign n k`. -/
+theorem neg_one_pow_mul_adaptedCochainSign_succ (n k : ℕ) :
+    (-1) ^ (n + k) * adaptedCochainSign n (k + 1) = adaptedCochainSign n k := by
+  rw [adaptedCochainSign_succ, ← mul_assoc, ← pow_add, ← two_mul, pow_mul, Int.units_sq, one_pow,
+    one_mul]
+
 namespace IsMorseSmaleGradient
 
 /-- **The unary operation against Tau Ceti's coboundary, for an adapted negative gradient.** Let
@@ -305,6 +339,109 @@ theorem adaptedCochainEquiv_morseUnaryAt (h : IsMorseSmaleGradient g f) :
   congr 1
   rcases Nat.even_or_odd' k with ⟨a, rfl | rfl⟩ <;>
     rcases Nat.even_or_odd' d with ⟨b, rfl | rfl⟩ <;> ring_nf <;> omega
+
+end IsMorseSmaleGradient
+
+end SymplecticGeometry
+
+namespace SymplecticGeometry
+
+universe u v w
+
+/- The Morse cochains are modules in the universe of `E`, `M` and `R`, and Tau Ceti's cochains in
+that of `M` and `R`; with `M` in a universe at least that of `E` the two complexes are complexes of
+modules in the same universe. -/
+variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type max u v} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
+  {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hm : IsMorse 𝓘(ℝ, E) f) (R : Type w) [Ring R]
+
+namespace IsMorseSmaleGradient
+
+/-- **The Morse cochain complex of the unary operation is Tau Ceti's, for an adapted negative
+gradient.** Let the negative gradient of the Morse function `f` for `g` be Morse–Smale, and an
+adapted pseudo-gradient with any proof `hX`, and let `𝔬` be orientation data for it. The
+isomorphism from the Morse cochain complex of the unary operation `morseUnaryAt` to Tau Ceti's Morse
+cochain complex `signedMorseCochainComplex` whose component in degree `k` is
+`adaptedCochainEquiv` of degree `k` times the sign `adaptedCochainSign n k`, with `n = dim M`. The
+coefficients are in any ring `R`, and `M` lives in a universe at least that of `E`.
+
+Milestone: *Comparing the Morse unary operation with Tau Ceti for adapted fields* (`CH30X`,
+`CH30X@3`), the isomorphism of cochain complexes. -/
+noncomputable def adaptedCochainIso (h : IsMorseSmaleGradient g f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
+      (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)),
+      h.morseUnaryCochainComplex hf R hm ≅
+        ((hX.isMorseSmaleGradient_iff h.contMDiff).1 h).signedMorseCochainComplex 𝔬 hm R :=
+  fun hX 𝔬 ↦ HomologicalComplex.Hom.isoOfComponents
+    (fun k ↦ ((adaptedCochainEquiv hf hm R 𝔬 k).trans (DistribMulAction.toLinearEquiv R _
+      (adaptedCochainSign (Module.finrank ℝ E) k))).toModuleIso)
+    fun i j hij ↦ by
+      obtain rfl : i + 1 = j := hij
+      rw [morseUnaryCochainComplex_d,
+        IsAdaptedPseudoGradient.IsMorseSmale.signedMorseCochainComplex_d]
+      refine ModuleCat.hom_ext (LinearMap.ext fun (c : morseCochainsAt g hf R i) ↦ ?_)
+      have key : (adaptedCochainSign (Module.finrank ℝ E) i • adaptedCochainEquiv hf hm R 𝔬 i c) ∘ₗ
+          hX.signedMorseBoundaryAt 𝔬 hm ℤ i =
+          adaptedCochainSign (Module.finrank ℝ E) (i + 1) •
+            adaptedCochainEquiv hf hm R 𝔬 (i + 1) (morseUnaryAt g hf R i c) := by
+        have hc := LinearMap.congr_fun (h.adaptedCochainEquiv_morseUnaryAt hf hm R hX 𝔬 i) c
+        simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap,
+          LinearMap.lcomp_apply'] at hc
+        rw [hc, LinearMap.smul_comp, ← neg_one_pow_mul_adaptedCochainSign_succ _ i, mul_smul,
+          smul_comm]
+        simp [Units.smul_def]
+      -- The terms of both complexes are the modules of the components only by definition
+      -- (`morseUnaryCochainComplex_X`, `signedMorseCochainComplex_X`), so `simp` cannot rewrite the
+      -- composite and the elementwise identity is applied with `exact`.
+      exact key
+
+/-- The component of `adaptedCochainIso` in degree `k` sends a cochain `c` of degree `k` to
+`adaptedCochainSign n k` times its image under `adaptedCochainEquiv`, with `n = dim M`. -/
+-- The component is a morphism between the terms of the two complexes, which are the modules of
+-- cochains only by definition, so its source and target are named.
+@[simp]
+theorem adaptedCochainIso_hom_f_apply (h : IsMorseSmaleGradient g f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
+      (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) {k : ℕ}
+      (c : morseCochainsAt g hf R k),
+      ConcreteCategory.hom (X := ModuleCat.of R (morseCochainsAt g hf R k))
+        (Y := ModuleCat.of R
+          (({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R))
+        ((h.adaptedCochainIso hf hm R hX 𝔬).hom.f k) c =
+        adaptedCochainSign (Module.finrank ℝ E) k • adaptedCochainEquiv hf hm R 𝔬 k c := by
+  intro hX 𝔬 k c
+  -- The component is the composite of the two linear equivalences by definition of
+  -- `HomologicalComplex.Hom.isoOfComponents` and `LinearEquiv.toModuleIso`.
+  rfl
+
+/-- The component of the inverse of `adaptedCochainIso` in degree `k` sends an additive map `a` on
+the integral chains of index `k` to `adaptedCochainSign n k` times its image under the inverse of
+`adaptedCochainEquiv`, with `n = dim M`. -/
+-- As for `adaptedCochainIso_hom_f_apply`, the source and target of the component are named.
+@[simp]
+theorem adaptedCochainIso_inv_f_apply (h : IsMorseSmaleGradient g f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
+      (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) {k : ℕ}
+      (a : ({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R),
+      ConcreteCategory.hom
+        (X := ModuleCat.of R
+          (({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R))
+        (Y := ModuleCat.of R (morseCochainsAt g hf R k))
+        ((h.adaptedCochainIso hf hm R hX 𝔬).inv.f k) a =
+        adaptedCochainSign (Module.finrank ℝ E) k • (adaptedCochainEquiv hf hm R 𝔬 k).symm a := by
+  intro _ 𝔬 k a
+  have ha : ((adaptedCochainEquiv hf hm R 𝔬 k).trans (DistribMulAction.toLinearEquiv R _
+      (adaptedCochainSign (Module.finrank ℝ E) k))).symm a =
+      adaptedCochainSign (Module.finrank ℝ E) k • (adaptedCochainEquiv hf hm R 𝔬 k).symm a := by
+    simp [Units.smul_def]
+  -- The component of the inverse is the inverse of the component only by definition of
+  -- `HomologicalComplex.Hom.isoOfComponents` between the terms of the complexes.
+  exact ha
 
 end IsMorseSmaleGradient
 
