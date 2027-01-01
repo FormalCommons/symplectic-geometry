@@ -244,16 +244,17 @@ theorem hasFDerivAt_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) :
   simp only [IsNegApply.neg_apply, hGp]
   rw [smul_smul, smul_neg, ← neg_smul]
 
-@[fun_prop]
-theorem continuous_neckExp (ρ₀ : ℝ) : Continuous (neckExp ρ₀) :=
-  continuous_iff_continuousAt.2 fun q ↦ (hasFDerivAt_neckExp ρ₀ q).continuousAt
-
 /-- The neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` are `C^n` for every `n`. -/
 theorem contDiff_neckExp (ρ₀ : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (neckExp ρ₀) := by
   have h1 : ContDiff ℝ n fun q : ℝ × ℝ ↦ (q.1 : ℂ) := ofRealCLM.contDiff.comp contDiff_fst
   have h2 : ContDiff ℝ n fun q : ℝ × ℝ ↦ (q.2 : ℂ) := ofRealCLM.contDiff.comp contDiff_snd
   simp only [funext_iff.mpr (neckExp_def ρ₀)]
   fun_prop
+
+/-- The neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` are continuous. -/
+@[fun_prop]
+theorem continuous_neckExp (ρ₀ : ℝ) : Continuous (neckExp ρ₀) :=
+  (contDiff_neckExp ρ₀ (n := 0)).continuous
 
 /-- The neck coordinates have norm `‖ρ₀ e^{-s - 2π i t}‖ = |ρ₀| e^{-s}`. -/
 @[simp]
