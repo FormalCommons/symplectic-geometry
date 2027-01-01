@@ -9,8 +9,8 @@ public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.CategoryTheory.Limits.IsLimit
 public import Mathlib.CategoryTheory.SingleObj
 public import SymplecticGeometry.Algebra.Category.ModuleCat.FixedSubmodule
-public import SymplecticGeometry.CategoryTheory.ObjectProperty.FullSubcategory
 public import SymplecticGeometry.Topology.Sheaves.Submodule
+public import TauCeti.CategoryTheory.CommSq
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
@@ -260,8 +260,7 @@ theorem fixedPointsMap_id (hf : ∀ i, φ i ≫ (𝟙 F : F ⟶ F).hom = (𝟙 F
 
 theorem fixedPointsMap_comp (f : F ⟶ F') (f' : F' ⟶ F'') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
     (hf' : ∀ i, φ' i ≫ f'.hom = f'.hom ≫ φ'' i) :
-    fixedPointsMap (f ≫ f') (fun i ↦
-      ObjectProperty.FullSubcategory.comp_comp_hom_eq_comp_hom_comp f f' (hf i) (hf' i)) =
+    fixedPointsMap (f ≫ f') (fun i ↦ CommSq.vert_comp_w_of_eq (hf i) (hf' i) rfl rfl) =
       fixedPointsMap f hf ≫ fixedPointsMap f' hf' := by
   rw [← cancel_mono (fixedPointsι F'' φ''), fixedPointsMap_comp_fixedPointsι, Category.assoc,
     fixedPointsMap_comp_fixedPointsι, fixedPointsMap_comp_fixedPointsι_assoc]
