@@ -37,10 +37,11 @@ file gives the change from the charts of the sphere side to that frame.
 
 The change of frame is as smooth in `w` as the frame `Ψ` read through one fixed trivialization
 `τ` of `TM`, at a point `y₀ : M` near the value of the map at the node
-(`GluingParam.contDiffOn_nodeFrameChange`): it is that reading composed with the chart of `𝒜 a`
-read through `τ`, which is smooth by
-`contDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL_chart_symm`, taken at
-the chart point of `p_w`, which is smooth in `w`. So, when the points of centred coordinate in a
+(`GluingParam.contDiffOn_nodeFrameChange`): it is that reading composed with the inverse of the
+trivialization `(𝒜 a).triv i`, read in `E` and then through `τ`, which is smooth on the domain of
+the chart by `SmoothAlmostComplexStructure`'s
+`contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL`,
+taken at the point `p_w`, which is smooth in `w`. So, when the points of centred coordinate in a
 closed disc lie in the domain of the chart, it is smooth on an open set containing the disc
 (`GluingParam.exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`). This holds for a flag
 point at `∞` too, as the point of centred coordinate `w` is smooth in `w` in every case
@@ -57,7 +58,8 @@ point at `∞` too, as the point of centred coordinate `w` is smooth in `w` in e
   value of `sobolevEvalL` read in `Ψ` is the change of frame applied to the reading in the chart.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.contDiffOn_nodeFrameChange`: the
   change of frame is as smooth as the frame `Ψ` read through a trivialization of `TM`.
-* `GluingParam.exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`: the change of frame
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`: the change of frame
   is smooth on an open set containing a closed disc of centred coordinates.
 
 ## References
@@ -159,31 +161,18 @@ theorem contDiffOn_nodeFrameChange {n : ℕ∞} (y₀ : M) {U : Set ℂ}
     ContDiffOn ℝ n (nodeFrameChange 𝒜 hr Ψ e he i)
       (U ∩ (fun w ↦ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) ⁻¹'
         (𝒜 ⟨_, he⟩).dom i) := by
-  -- The chart point of `p_w` is smooth in `w` where `p_w` lies in the domain of the chart.
-  have hφ : ContDiffOn ℝ ∞
-      (fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)
-      ((fun w ↦ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) ⁻¹'
-        (𝒜 ⟨_, he⟩).dom i) :=
-    contMDiffOn_iff_contDiffOn.1 (contMDiffOn_chart.comp
+  -- The trivialization of the chart `i`, read in `E` and then through `τ`, is smooth on the
+  -- domain of the chart; so it is at `p_w`, which is smooth in `w`.
+  have hL := contMDiffOn_iff_contDiffOn.1
+    (((σ.J _).contMDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL
+      G (f ⟨_, he⟩).contMDiff ((𝒜 ⟨_, he⟩).center i) y₀).comp
       ((0 : x.GluingParam).deformDomain.contMDiff_snd_centeredPoint e).contMDiffOn
-        fun _ hw ↦ (𝒜 ⟨_, he⟩).dom_subset_chart_source i hw)
-  -- The chart of `𝒜 a` read through `τ`, at the chart point of `p_w`, is smooth in `w`.
-  have hL :=
-    ((σ.J _).contDiffOn_continuousLinearMapAt_comp_pullbackFiberEquivModel_comp_symmL_chart_symm
-    G (f ⟨_, he⟩).contMDiff (𝒜 ⟨_, he⟩) i y₀).comp (hφ.mono inter_subset_right)
-      (fun w hw ↦ ⟨(𝒜 ⟨_, he⟩).mem_image.2 ⟨_, hw.2, rfl⟩, by
-        rw [mem_preimage, mem_preimage,
-          ((𝒜 ⟨_, he⟩).chart i).left_inv ((𝒜 ⟨_, he⟩).dom_subset_chart_source i hw.2)]
-        exact hfU w hw.1⟩)
+      (s := U ∩ (fun w ↦ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) ⁻¹'
+        (𝒜 ⟨_, he⟩).dom i)
+      fun w hw ↦ ⟨(𝒜 ⟨_, he⟩).dom_subset_baseSet i hw.2, hfU w hw.1⟩)
   refine ((hΨ.mono inter_subset_left).clm_comp
     (hL.of_le (WithTop.coe_le_coe.2 le_top))).congr fun w hw ↦ ?_
-  -- At such a point, the inverse chart cancels the chart, and the inverse of `τ` cancels `τ`.
-  have hw' := ((𝒜 ⟨_, he⟩).chart i).left_inv ((𝒜 ⟨_, he⟩).dom_subset_chart_source i hw.2)
-  simp only [Function.comp_apply]
-  generalize hq : ((𝒜 ⟨_, he⟩).chart i).symm
-    (((𝒜 ⟨_, he⟩).chart i) ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) = q
-  rw [hw'] at hq
-  subst hq
+  -- At such a point, the inverse of `τ` cancels `τ`.
   ext v
   rw [nodeFrameChange_def]
   -- `ContinuousLinearMap.comp_apply` does not rewrite the right side: there `glueIncl` takes the
