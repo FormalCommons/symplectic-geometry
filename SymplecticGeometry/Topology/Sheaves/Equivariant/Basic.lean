@@ -766,6 +766,20 @@ section PushforwardIso
 
 variable {Z : TopCat.{u}} {f : X ⟶ Z} {q : Y ⟶ Z}
 
+/-- For a `G`-invariant map `p : Y ⟶ X` and `p ≫ f = q`, the identification
+`TopCat.Sheaf.pushforwardCompIsoOfEq` of `f_* p_* F` with `q_* F` takes the pushforward along `f`
+of the action of `G` on `p_* F` to the action on `q_* F`: the naturality of that identification
+as a morphism of the functors `SingleObj G ⥤ Z.Sheaf (ModuleCat k)` that the two actions give. -/
+theorem pushforward_map_singleObjFunctor_map_comp_pushforwardCompIsoOfEq_hom_app
+    (hp : ∀ g y, p (ρ g y) = p y) (hpq : p ≫ f = q) {a b : SingleObj G} (g : a ⟶ b) :
+    (Sheaf.pushforward _ f).map ((SingleObj.functor (e.pushforwardActionHom p hp)).map g) ≫
+        (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F =
+      (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.app F ≫
+        (SingleObj.functor
+          (e.pushforwardActionHom q (hpq ▸ comp_apply_eq_of_apply_eq hp f))).map g := by
+  simp only [SingleObj.functor_map, pushforwardActionHom_apply_asHom]
+  exact e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hpq g
+
 /-- For a `G`-invariant map `p : Y ⟶ X` and continuous maps `f : X ⟶ Z` and `q : Y ⟶ Z` with
 `p ≫ f = q`, so that `q` is `G`-invariant too (`TopCat.comp_apply_eq_of_apply_eq`), the
 pushforward along `f` of the sheaf of invariant sections of `p_* F` is the sheaf of invariant
@@ -780,9 +794,8 @@ noncomputable def invariantPushforwardPushforwardIso (hp : ∀ g y, p (ρ g y) =
   Limits.IsLimit.conePointsIsoOfNatIso
     (Limits.isLimitOfPreserves (Sheaf.pushforward _ f) (e.isLimitInvariantPushforwardCone p hp))
     (e.isLimitInvariantPushforwardCone q (hpq ▸ comp_apply_eq_of_apply_eq hp f))
-    (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F) fun g ↦ by
-      simp only [Functor.comp_map, SingleObj.functor_map, pushforwardActionHom_apply_asHom]
-      exact e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hpq g)
+    (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F)
+      (e.pushforward_map_singleObjFunctor_map_comp_pushforwardCompIsoOfEq_hom_app p hp hpq))
 
 theorem invariantPushforwardPushforwardIso_def (hp : ∀ g y, p (ρ g y) = p y)
     (hpq : p ≫ f = q) :
@@ -791,10 +804,8 @@ theorem invariantPushforwardPushforwardIso_def (hp : ∀ g y, p (ρ g y) = p y)
         (Limits.isLimitOfPreserves (Sheaf.pushforward _ f)
           (e.isLimitInvariantPushforwardCone p hp))
         (e.isLimitInvariantPushforwardCone q (hpq ▸ comp_apply_eq_of_apply_eq hp f))
-        (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F) fun g ↦ by
-          simp only [Functor.comp_map, SingleObj.functor_map, pushforwardActionHom_apply_asHom]
-          exact
-            e.pushforward_map_pushforwardAction_comp_pushforwardCompIsoOfEq_hom_app p hp hpq g) :=
+        (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardCompIsoOfEq _ hpq).app F)
+          (e.pushforward_map_singleObjFunctor_map_comp_pushforwardCompIsoOfEq_hom_app p hp hpq)) :=
   (rfl)
 
 /-- The isomorphism `invariantPushforwardPushforwardIso`, followed by the inclusion of the
