@@ -11,7 +11,6 @@ public import TauCeti.Topology.Sheaves.KSheaf.Homotopy
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
 import TauCeti.Topology.Algebra.ProperAction.Basic
-import TauCeti.Topology.Algebra.GroupAction.Quotient
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -173,21 +172,14 @@ $(M, M \setminus Z(K))$ is the orbit space of $M \times ES^1$. -/
 private def baseSpaceHomeomorph (K : (Compacts X)ᵒᵖ) :
     circleBorel.baseSpace ((circleLocalPair Z hZ).obj K) ≃ₜ
       TopCat.of (MulAction.orbitRel.Quotient Circle (M × ULift.{u} circleUniversalSpace)) :=
-  Topology.IsQuotientMap.orbitRelQuotientHomeomorph
-    (q := Quotient.mk _ ∘ totalSpaceHomeomorph Z hZ K)
-    (isQuotientMap_quotient_mk'.comp (totalSpaceHomeomorph Z hZ K).isQuotientMap)
-    fun x y ↦ by
-      rw [Function.comp_apply, Function.comp_apply, eq_comm,
-        TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq, MulAction.mem_orbit_iff]
-      exact exists_congr fun g ↦ by
-        rw [← totalSpaceHomeomorph_smul, (totalSpaceHomeomorph Z hZ K).injective.eq_iff]
+  Homeomorph.orbitRelQuotientCongr (totalSpaceHomeomorph Z hZ K) (totalSpaceHomeomorph_smul Z hZ K)
 
 private lemma baseSpaceHomeomorph_quotientMap (K : (Compacts X)ᵒᵖ)
     (x : circleBorel.totalSpace ((circleLocalPair Z hZ).obj K)) :
     baseSpaceHomeomorph Z hZ K (circleBorel.quotientMap _ x) =
       Quotient.mk _ (totalSpaceHomeomorph Z hZ K x) := by
   rw [circleBorel.quotientMap_apply]
-  exact Topology.IsQuotientMap.orbitRelQuotientHomeomorph_mk _ _ x
+  exact Homeomorph.orbitRelQuotientCongr_mk _ _ x
 
 private lemma mem_totalSubset_iff (K : (Compacts X)ᵒᵖ)
     (x : circleBorel.totalSpace ((circleLocalPair Z hZ).obj K)) :
