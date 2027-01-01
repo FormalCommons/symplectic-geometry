@@ -13,6 +13,7 @@ public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
 public import SymplecticGeometry.Algebra.Group.Pi.Finset
 import SymplecticGeometry.Topology.Homeomorph.Cast
+import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
@@ -83,7 +84,10 @@ For an equivalence `e : A' ≃ A` of index types, relabelling a core along `e` a
 `e.symm` gives a core isomorphic to `𝒜` (`TauCeti.ImplicitAtlas.Core.relabelRelabelSymmIso`). It is
 built from the three isomorphisms above; the covering hypotheses of both relabellings hold since
 `e` and `e.symm` are onto (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_of_surjective`). Tau
-Ceti has no relabelling along an equivalence.
+Ceti has no relabelling along an equivalence. This lemma and the covering
+hypothesis of the subatlas are both cases of
+`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_eq_univ`: if the footprints `V_I` with `I` in
+the range of `f` cover `X`, then so do the footprints `V_(f I)`.
 
 The boundary atlas of the relabelling is the relabelling of the boundary atlas, up to the
 isomorphism `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`, whose pieces are
@@ -272,25 +276,30 @@ theorem footprint_relabel (I : Finset A') :
     exact ⟨⟨x.val, (𝒜.kuranishiZeroSet_relabel f hf ∅ I).symm ▸ x.property⟩, hx, rfl⟩
 
 omit [DecidableEq A'] in
+/-- If the regular footprints `V_I` with `I` inside the range of the embedding `f : A' ↪ A` cover
+`X`, then so do the footprints `V_(f I)` of the finite sets of indices `I` of `A'`: each such `I`
+is the image under `f` of its preimage. -/
+theorem iUnion_footprint_map_eq_univ
+    (h : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ range f), 𝒜.footprint I = univ) :
+    ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ :=
+  eq_univ_of_forall fun y ↦ by
+    obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (h.ge (mem_univ y))
+    exact mem_iUnion.2 ⟨I.preimage f f.injective.injOn, by rwa [map_preimage_of_subset_range hIS]⟩
+
+omit [DecidableEq A'] in
 /-- If the regular footprints `V_I` with `I ⊆ S` cover `X`, then so do the footprints of the
 finite sets of indices of `S`, mapped into `A`. -/
 theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
     (hS : ⋃ (I : Finset A) (_ : (I : Set A) ⊆ S), 𝒜.footprint I = univ) :
     ⋃ I : Finset S, 𝒜.footprint (I.map (.subtype (· ∈ S))) = univ :=
-  eq_univ_of_forall fun y ↦ by
-    classical
-    obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
-    exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
+  𝒜.iUnion_footprint_map_eq_univ _ (by simpa using hS)
 
 omit [DecidableEq A'] in
 /-- The regular footprints `V_(f I)` cover `X` when the embedding `f : A' ↪ A` is onto, since
 every finite set of indices of `A` is then the image of one of `A'`. -/
 theorem iUnion_footprint_map_of_surjective (hsurj : Function.Surjective f) :
     ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ :=
-  eq_univ_of_forall fun y ↦ by
-    obtain ⟨I, hy⟩ := mem_iUnion.1 (𝒜.iUnion_footprint.ge (mem_univ y))
-    refine mem_iUnion.2 ⟨I.preimage f f.injective.injOn, ?_⟩
-    rwa [map_eq_image, image_preimage_of_bijective I ⟨f.injective, hsurj⟩]
+  𝒜.iUnion_footprint_map_eq_univ f (by simpa [hsurj.range_eq] using 𝒜.iUnion_footprint)
 
 section Transport
 
