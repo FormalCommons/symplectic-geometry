@@ -39,6 +39,8 @@ defines the weighted, anchored seminorms carried by a long neck `[0, L] × S¹` 
   of the anchor value `ξ₀` plus `weightedJetENorm` anchored at `ξ₀`.
 * `SymplecticGeometry.anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂`: at a node, two ends that share the anchor
   `ξ₀`, which is counted once.
+* `SymplecticGeometry.endFormENorm r δ η`: for a one-form `η`, the `Lʳ` norm on the end of
+  `η (∂s)` weighted by `e^{δ s}`.
 
 These are `ℝ≥0∞`-valued. Each is absolutely homogeneous
 (`SymplecticGeometry.anchoredNeckENorm_smul`, and likewise for the others), and for `1 ≤ r`
@@ -46,8 +48,9 @@ subadditive on maps that are differentiable almost everywhere on the neck or the
 middle slice is integrable for the neck (`SymplecticGeometry.anchoredNeckENorm_add_le`, and
 likewise). So on the differentiable maps where it is finite it is a seminorm, by the construction
 `SymplecticGeometry.IsENNRealSeminormOn.seminorm`: `SymplecticGeometry.anchoredNeckSeminorm`,
-`SymplecticGeometry.anchoredEndSeminorm`, `SymplecticGeometry.anchoredNodeSeminorm` and
-`SymplecticGeometry.neckFormSeminorm`.
+`SymplecticGeometry.anchoredEndSeminorm`, `SymplecticGeometry.anchoredNodeSeminorm`,
+`SymplecticGeometry.neckFormSeminorm` and `SymplecticGeometry.endFormSeminorm` (on the one-forms
+where they are finite).
 
 The Hardy bounds for these quantities are not proved here.
 
@@ -527,6 +530,63 @@ theorem anchoredNodeSeminorm_apply [Fact (1 ≤ r)] (x : anchoredNodeSpace E r �
     anchoredNodeSeminorm r δ x = (anchoredNodeENorm r δ (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1
       (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2).toReal :=
   IsENNRealSeminormOn.seminorm_apply _ x
+
+/-! ### One-forms on the end -/
+
+variable (r δ) in
+/-- The weighted norm on the end of a one-form `η`: the `Lʳ` norm of `η (∂s)` weighted by
+`e^{δ s}`. -/
+def endFormENorm (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) : ℝ≥0∞ :=
+  eLpNorm (fun z ↦ Real.exp (δ * z.1) • η z (1, 0)) r cylinderEndMeasure
+
+theorem endFormENorm_def (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    endFormENorm r δ η = eLpNorm (fun z ↦ Real.exp (δ * z.1) • η z (1, 0)) r cylinderEndMeasure :=
+  (rfl)
+
+@[simp]
+theorem endFormENorm_zero : endFormENorm r δ (0 : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) = 0 := by
+  simp [endFormENorm_def]
+
+theorem endFormENorm_add_le (hr : 1 ≤ r) (η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    endFormENorm r δ (η + η') ≤ endFormENorm r δ η + endFormENorm r δ η' := by
+  have h : (fun z ↦ Real.exp (δ * z.1) • (η + η') z (1, 0)) =
+      (fun z ↦ Real.exp (δ * z.1) • η z (1, 0)) + fun z ↦ Real.exp (δ * z.1) • η' z (1, 0) := by
+    funext z; simp [smul_add]
+  rw [endFormENorm_def, h]
+  exact eLpNorm_add_le hr
+
+theorem endFormENorm_smul (c : ℝ) (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
+    endFormENorm r δ (c • η) = ‖c‖ₑ * endFormENorm r δ η := by
+  have h : (fun z ↦ Real.exp (δ * z.1) • (c • η) z (1, 0)) =
+      c • fun z ↦ Real.exp (δ * z.1) • η z (1, 0) := by
+    funext z; simp [smul_comm c]
+  rw [endFormENorm_def, h, eLpNorm_const_smul, endFormENorm_def]
+
+variable (E δ) in
+/-- For `1 ≤ r`, the weighted end norm of one-forms is subadditive and absolutely
+homogeneous. -/
+theorem isENNRealSeminormOn_endFormENorm (hr : 1 ≤ r) :
+    IsENNRealSeminormOn (⊤ : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))) (endFormENorm r δ) where
+  add_le η _ η' _ := endFormENorm_add_le hr η η'
+  smul c η _ := endFormENorm_smul c η
+
+variable (E r δ) in
+/-- The one-forms whose weighted end norm is finite, a submodule for `1 ≤ r`. -/
+def endFormSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :=
+  (isENNRealSeminormOn_endFormENorm E δ (Fact.out : 1 ≤ r)).finiteSubmodule
+
+theorem mem_endFormSpace_iff [Fact (1 ≤ r)] {η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)} :
+    η ∈ endFormSpace E r δ ↔ endFormENorm r δ η ≠ ∞ := by
+  simp [endFormSpace]
+
+variable (r δ) in
+/-- The weighted end norm of one-forms as a seminorm on the one-forms where it is finite. -/
+def endFormSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (endFormSpace E r δ) :=
+  (isENNRealSeminormOn_endFormENorm E δ (Fact.out : 1 ≤ r)).seminorm
+
+theorem endFormSeminorm_apply [Fact (1 ≤ r)] (η : endFormSpace E r δ) :
+    endFormSeminorm r δ η = (endFormENorm r δ (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))).toReal :=
+  IsENNRealSeminormOn.seminorm_apply _ η
 
 end SymplecticGeometry
 
