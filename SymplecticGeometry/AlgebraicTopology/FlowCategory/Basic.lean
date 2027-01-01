@@ -78,6 +78,7 @@ hold for the action of the generators.
   `FlowModule.iicPullbackOrderIso` (`restrictPreimage_pullbackHomeomorph_apply`), and it
   intertwines the face and product homeomorphisms of the pullback with those of `D` along
   `h.map f` (`faceHomeomorph_trans_pullbackHomeomorph`,
+  `pullbackHomeomorph_symm_trans_faceHomeomorph`,
   `prodHomeomorph_trans_pullbackHomeomorph`), up to the equalities of strata
   `FlowModule.strataPullbackOrderIso_face` and `FlowModule.strataPullbackOrderIso_strataProdMk`.
 * `FlowCategoryDiagram.EquivariantStructure.pullback E f`: an equivariant structure on `D` gives
@@ -234,6 +235,15 @@ variable {D} in
 lemma mem_closedStratumBoundary {s : D.strata t} {x : D.stratum t ⁻¹' Set.Iic s} :
     x ∈ closedStratumBoundary s ↔ D.stratum t x < s := by
   simp [closedStratumBoundary_def, ← Subtype.coe_lt_coe]
+
+variable {D} in
+/-- For equal strata `s' = s`, the identification `Homeomorph.setCongr` of their closed strata
+carries the boundary of the closed stratum of `s'` onto that of `s`. -/
+lemma closedStratumBoundary_eq_preimage_setCongr {s s' : D.strata t} (h : s' = s) :
+    closedStratumBoundary s' =
+      Homeomorph.setCongr (congrArg (D.stratum t ⁻¹' Set.Iic ·) h) ⁻¹' closedStratumBoundary s := by
+  subst h
+  rfl
 
 /-- For a face map `h : t.IsFace k t'` and a stratum `s` of `D` at `t'`, the face map `D.X.face h`
 restricts to a homeomorphism from the closed stratum `X t' ^≤ s` onto the closed stratum
@@ -915,6 +925,22 @@ theorem faceHomeomorph_trans_pullbackHomeomorph (h : t.IsFace k t')
         (Homeomorph.setCongr (congrArg (D.stratum (t.map f) ⁻¹' Set.Iic ·)
           (FlowModule.strataPullbackOrderIso_face h s).symm)) :=
   Homeomorph.ext fun x ↦ Subtype.ext (coe_pullbackHomeomorph_faceHomeomorph_apply h s x)
+
+/-- The inverse of `pullbackHomeomorph s` followed by the face homeomorphism of the pullback along
+`h` is the face homeomorphism of `D` along `h.map f`, followed by the identification of the closed
+strata of the two equal strata of `D` (`FlowModule.strataPullbackOrderIso_face`) and the inverse
+of `pullbackHomeomorph`: `faceHomeomorph_trans_pullbackHomeomorph`, solved for the face
+homeomorphism of the pullback. -/
+theorem pullbackHomeomorph_symm_trans_faceHomeomorph (h : t.IsFace k t')
+    (s : (D.pullback f).strata t') :
+    (pullbackHomeomorph s).symm.trans ((D.pullback f).faceHomeomorph h s) =
+      (D.faceHomeomorph (h.map f) _).trans ((Homeomorph.setCongr
+        (congrArg (D.stratum _ ⁻¹' Set.Iic ·)
+          (FlowModule.strataPullbackOrderIso_face h s).symm)).trans
+        (pullbackHomeomorph _).symm) :=
+  Homeomorph.ext fun x ↦ (Homeomorph.eq_symm_apply _).2 <| by
+    simpa using DFunLike.congr_fun (faceHomeomorph_trans_pullbackHomeomorph h s)
+      ((pullbackHomeomorph s).symm x)
 
 /-- The product homeomorphism of the pullback along `h` is that of `D` along `h.map f`, on the
 points of the flow spaces, through `pullbackHomeomorph`. -/
