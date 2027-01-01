@@ -15,6 +15,7 @@ import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.Complex.MvPolynomial.RealCoordinates
 import SymplecticGeometry.Analysis.InnerProductSpace.Avoidance
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.PolylogDegree
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 /-!
@@ -48,7 +49,8 @@ real part of `(z - c) i₀` is the constant `-(c i₀).re`, so substituting it
 estimate `SymplecticGeometry.exists_forall_le_dist_eval_div_of_finite`, applied to this finite
 family with denominator `1`, gives `w` at distance at least `δ / (C * d ^ a)` from all their
 images, and the choice `d = ⌈3 * log (1 / δ)⌉₊`, through
-`Real.eventually_mul_pow_mul_add_div_two_pow_lt`, makes the Taylor error small beside it.
+`Real.eventually_mul_pow_mul_add_div_two_pow_lt` and `Real.lt_div_mul_pow_of_mul_pow_mul_lt`,
+makes the Taylor error small beside it.
 This is the argument of the proof of `SymplecticGeometry.exists_isRealTransverseOn_gaussianDel_sub`
 (`GaussianDel/Transverse.lean`), here for the image of a real hyperplane.
 
@@ -71,25 +73,6 @@ namespace SymplecticGeometry
 
 variable {σ : Type*} [Fintype σ]
 
-/-- The comparison of constants in `exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le`:
-the bound `C₂ (K + 1) (|B| + 1) (d + 1) ^ a (u + v) < δ` on the target and the Taylor error
-makes `B u + K B v` smaller than the distance `δ / (C₂ d ^ a)` of real avoidance. -/
-private theorem add_mul_lt_div_mul_pow {B K C₂ δ u v : ℝ} {d a : ℕ} (hB : 0 ≤ B) (hK : 0 ≤ K)
-    (hC₂ : 0 < C₂) (hd : (0 : ℝ) < d) (hu : 0 ≤ u) (hv : 0 ≤ v)
-    (h : C₂ * (K + 1) * (|B| + 1) * ((d : ℝ) + 1) ^ a * (u + v) < δ) :
-    B * u + K * B * v < δ / (C₂ * d ^ a) := by
-  rw [lt_div_iff₀ (by positivity)]
-  have h3 : B * u + K * B * v ≤ (K + 1) * (|B| + 1) * (u + v) := by
-    rw [abs_of_nonneg hB]
-    nlinarith [mul_nonneg hK hu, mul_nonneg hB hu, mul_nonneg hB hv, mul_nonneg hK hv,
-      mul_nonneg (mul_nonneg hK hB) hu]
-  calc (B * u + K * B * v) * (C₂ * d ^ a) ≤
-        ((K + 1) * (|B| + 1) * (u + v)) * (C₂ * ((d : ℝ) + 1) ^ a) := by
-        gcongr
-        linarith
-    _ = C₂ * (K + 1) * (|B| + 1) * ((d : ℝ) + 1) ^ a * (u + v) := by ring
-    _ < δ := h
-
 /-- **Avoidance along a real hyperplane, for maps bounded by `B`.** Let `i₀ : σ`, `1 < R` and
 `B` be real. There are an exponent `p > 0` and `δ₀ > 0` such that for every `0 < δ < δ₀` we have
 `0 < log (1 / δ)`, and every map `F` holomorphic on `ball 0 R` with `‖F‖ ≤ B` there has a point
@@ -106,15 +89,10 @@ theorem exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le (i₀ : σ) {R
   classical
   set s := Fintype.card σ
   -- The cover by polydiscs, which depends only on `R` and `σ`.
-  set ρ := (R - 1) / (s + 1)
-  have hρ : 0 < ρ := div_pos (by linarith) (by positivity)
-  have hρr : s * ρ < R - 1 := by
-    have : (s + 1) * ρ = R - 1 := mul_div_cancel₀ _ (by positivity)
-    nlinarith
+  obtain ⟨ρ, hρ, hρr⟩ := exists_pos_mul_lt (sub_pos.2 hR) (s : ℝ)
   obtain ⟨T, hT, hcov⟩ :=
     exists_finset_polydisc_cover (isCompact_closedBall (0 : EuclideanSpace ℂ σ) 1) hρ hρr
-  have hth : thickening (R - 1) (closedBall (0 : EuclideanSpace ℂ σ) 1) = ball 0 R := by
-    rw [thickening_closedBall (by linarith) zero_le_one, sub_add_cancel]
+  have hth := thickening_sub_closedBall zero_le_one hR (0 : EuclideanSpace ℂ σ)
   have hU (c : T) (z : EuclideanSpace ℂ σ) (hz : z.ofLp ∈ closedBall c.val ρ) : z ∈ ball 0 R := by
     simpa [hth] using hT c c.prop _ hz
   -- The real coordinates of the hyperplane: all but the real part of `z i₀`.
@@ -186,8 +164,16 @@ theorem exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le (i₀ : σ) {R
     linarith
   -- The comparison of constants.
   have hτ : τ = K * B * (((d : ℝ) + 1) / 2 ^ d) := by simp only [τ]; ring
-  have hmain := add_mul_lt_div_mul_pow hB hK hC₂ (Nat.cast_pos.2 hd1)
-    (by positivity : 0 ≤ δ / L ^ (a + 1)) (by positivity : (0 : ℝ) ≤ ((d : ℝ) + 1) / 2 ^ d) hlt
+  have hu : 0 ≤ δ / L ^ (a + 1) := by positivity
+  have hv : (0 : ℝ) ≤ ((d : ℝ) + 1) / 2 ^ d := by positivity
+  have hE : B * (δ / L ^ (a + 1)) + K * B * (((d : ℝ) + 1) / 2 ^ d) ≤
+      (K + 1) * (|B| + 1) * (δ / L ^ (a + 1) + ((d : ℝ) + 1) / 2 ^ d) := by
+    rw [abs_of_nonneg hB]
+    nlinarith [mul_nonneg hK hu, mul_nonneg hB hu, mul_nonneg hB hv, mul_nonneg hK hv,
+      mul_nonneg (mul_nonneg hK hB) hu]
+  have hmain := Real.lt_div_mul_pow_of_mul_pow_mul_lt hC₂ (Nat.cast_pos.2 hd1)
+    (le_add_of_nonneg_right zero_le_one) (by positivity) hE
+    (by rw [Nat.succ_eq_add_one] at hlt; convert hlt using 1; ring_nf)
   have hne : (F '' (closedBall 0 1 ∩ {z | (z i₀).re = 0})).Nonempty :=
     ⟨F 0, 0, ⟨mem_closedBall_self zero_le_one, by simp⟩, rfl⟩
   refine lt_of_lt_of_le (b := δ / (C₂ * d ^ a) - τ) (by rw [hτ]; linarith) ?_

@@ -24,6 +24,9 @@ a power of `d + 1`, which is only a power of `log (1 / δ)`. This file compares 
   `a < p`, with `L = log (1 / δ)` and `d = ⌈3 * L⌉₊`, every `δ > 0` close enough to `0` has
   `1 < L` and `C * (d + 1) ^ a * (δ / L ^ p + (d + 1) / 2 ^ d) < δ`. This holds since
   `(d + 1) ^ (a + 1) / 2 ^ d` is at most a power of `L` times `δ ^ 2`.
+* `Real.lt_div_mul_pow_of_mul_pow_mul_lt`: the comparison used after it, where the error `E` of
+  a polynomial approximation must be less than the distance `δ / (C * e ^ a)` of avoidance: if
+  `0 ≤ Y`, `E ≤ Y`, `0 < e ≤ f` and `C * f ^ a * Y < δ`, then `E < δ / (C * e ^ a)`.
 
 ## References
 
@@ -121,6 +124,18 @@ theorem eventually_mul_pow_mul_add_div_two_pow_lt (C : ℝ) {a p : ℕ} (hap : a
     _ ≤ |C| * (5 ^ a * L ^ a) * (δ / L ^ (a + k + 1) + ((d : ℝ) + 1) / 2 ^ d) := by gcongr
     _ = K * L ^ a * (δ / L ^ (a + k + 1)) + K * L ^ a * (((d : ℝ) + 1) / 2 ^ d) := by ring
     _ < δ := by linarith
+
+/-- The comparison that follows `eventually_mul_pow_mul_add_div_two_pow_lt` in avoidance
+estimates, where a point is kept at distance `δ / (C * e ^ a)` from a set and an error `E` must
+be smaller than that distance. If `0 < C`, `0 < e ≤ f`, `0 ≤ Y`, `E ≤ Y` and
+`C * f ^ a * Y < δ`, then `E < δ / (C * e ^ a)`. -/
+theorem lt_div_mul_pow_of_mul_pow_mul_lt {C Y E δ e f : ℝ} {a : ℕ} (hC : 0 < C) (he : 0 < e)
+    (hef : e ≤ f) (hY : 0 ≤ Y) (hE : E ≤ Y) (h : C * f ^ a * Y < δ) :
+    E < δ / (C * e ^ a) := by
+  rw [lt_div_iff₀ (by positivity)]
+  calc E * (C * e ^ a) ≤ Y * (C * f ^ a) := mul_le_mul hE (by gcongr) (by positivity) hY
+    _ = C * f ^ a * Y := by ring
+    _ < δ := h
 
 end Real
 
