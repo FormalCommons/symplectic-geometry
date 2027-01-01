@@ -217,8 +217,7 @@ theorem
   refine ⟨T, ⟨hbal, htwo, T.isAttached_sphere hbal fun b ↦ hattz (T.isBubbleLevel b) (T.prop b)⟩,
     ?_⟩
   -- The root of `T` is a level of the identity rescaling that keeps the mass `m z` up to `η`.
-  have hl := T.isBubbleLevel T.root
-  rw [T.s_root, T.ε_root, T.w_root] at hl
+  have hl := T.isBubbleLevel_root
   rw [T.sphere_infty]
   exact hlim hl (T.mass_root.ge.trans (hbal.unit T.root).2)
 
