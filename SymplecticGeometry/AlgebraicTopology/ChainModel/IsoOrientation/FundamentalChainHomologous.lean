@@ -33,11 +33,10 @@ ones is an isomorphism of complexes (Mathlib's `SSetPair.isIso_chainComplexπ`, 
 Tau Ceti's `TopPair.hasDimensionLT_toSSetPair_left_of_isEmpty` supplies), so a relative boundary
 between the two chains is a boundary in the closed stratum, and then in `Y`.
 
-A cell whose strata form a subsingleton, such as the model circle
-`SymplecticGeometry.PLCell.circle`, has no stratum below any other
-(`SymplecticGeometry.PLCell.isEmpty_closedStratumPair_snd`).
-
 ## Main results
+
+* `TopPair.singularHomologyCongrDegreeIso_hom_homologyπ_moduleCatCyclesMk`: the change of degree
+  of relative singular homology on the class of a relative cycle.
 
 * `SymplecticGeometry.PLCell.Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d`:
   the pushforward of a fundamental singular chain along an isomorphism of cells is the
@@ -56,34 +55,32 @@ noncomputable section
 
 open CategoryTheory TauCeti Set
 
-namespace SymplecticGeometry.PLCell
-
 universe u
 
-variable {X Y : PLCell.{u}}
+namespace TopPair
 
-/-- In a cell whose strata form a subsingleton no stratum lies below another, so the union of the
-closed strata below a stratum is empty. -/
-instance isEmpty_closedStratumPair_snd [Subsingleton X.Idx] (s : X.Idx) :
-    IsEmpty (X.closedStratumPair s).snd :=
-  ⟨fun ⟨x, hx⟩ ↦ (lt_irrefl s) (Subsingleton.elim (X.stratum x) s ▸ hx)⟩
+variable {k : Type u} [Ring k] (M : ModuleCat.{u} k) (P : TopPair.{u})
 
-/-- A class in the relative singular homology of a pair, with coefficients `ULift ℤ`, moved along
-an equality of degrees `m = n`, is the class of the relative cycle moved along the same
-equality. -/
-private theorem singularHomologyCongrDegreeIso_hom_homologyπ (P : TopPair.{u}) {m n : ℕ}
-    (hmn : m = n)
-    (x : (P.singularChainComplex (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).X m)
-    (hx : ∀ j, (P.singularChainComplex (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).d m j x = 0) :
-    (P.singularHomologyCongrDegreeIso (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) hmn).hom.hom
-        (((P.singularChainComplex (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).homologyπ m).hom
+/-- The change of degree of relative singular homology with coefficients in a module, along
+`m = n`, sends the class of a relative cycle `x` of degree `m` to the class of `x` moved to degree
+`n` along the same equality. -/
+theorem singularHomologyCongrDegreeIso_hom_homologyπ_moduleCatCyclesMk {m n : ℕ} (h : m = n)
+    (x : (P.singularChainComplex M).X m) (hx : ∀ j, (P.singularChainComplex M).d m j x = 0) :
+    (P.singularHomologyCongrDegreeIso M h).hom.hom
+        (((P.singularChainComplex M).homologyπ m).hom
           (HomologicalComplex.moduleCatCyclesMk _ x _ rfl (hx _))) =
-      ((P.singularChainComplex (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).homologyπ n).hom
+      ((P.singularChainComplex M).homologyπ n).hom
         (HomologicalComplex.moduleCatCyclesMk _
-          (((P.singularChainComplex (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).XIsoOfEq
-            hmn).hom.hom x) _ rfl (by subst hmn; simpa using hx _)) := by
-  subst hmn
+          (((P.singularChainComplex M).XIsoOfEq h).hom.hom x) _ rfl
+          (by subst h; simpa using hx _)) := by
+  subst h
   simp
+
+end TopPair
+
+namespace SymplecticGeometry.PLCell
+
+variable {X Y : PLCell.{u}}
 
 /-- **Isomorphisms of cells carry fundamental singular chains up to a boundary.** Let
 `e : X ⟶ Y` be an isomorphism of cells with `e.idxIso s = t`, where no stratum of `Y` lies below
@@ -123,7 +120,8 @@ theorem Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d (e : X �
   erw [HomologicalComplex.homologyMap_homologyπ_moduleCatCyclesMk] at hcl
   have hcl' := congrArg (Q.singularHomologyCongrDegreeIso M ht).hom.hom hcl
   rw [← ModuleCat.comp_apply (Q.singularHomologyCongrDegreeIso M ht).inv, Iso.inv_hom_id,
-    ModuleCat.id_apply, singularHomologyCongrDegreeIso_hom_homologyπ] at hcl'
+    ModuleCat.id_apply,
+    TopPair.singularHomologyCongrDegreeIso_hom_homologyπ_moduleCatCyclesMk] at hcl'
   -- So their images in the relative chains differ by a relative boundary.
   obtain ⟨y, hy⟩ := ((Q.singularChainComplex M).moduleCat_homologyπ_eq_iff
     (by simp : (ComplexShape.down ℕ).prev (X.dim s) = X.dim s + 1) _ _).mp hcl'.symm
