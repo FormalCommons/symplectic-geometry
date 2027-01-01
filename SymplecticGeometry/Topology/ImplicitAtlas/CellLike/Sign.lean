@@ -19,7 +19,6 @@ import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceTopStratum
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pullback
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The signs of the top strata on the regular loci
@@ -280,8 +279,7 @@ theorem isHom_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
     (((EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app
       _ (b.baseChangeIsoSelf k)).inv
       (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _)).comp
-      ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
-        (o.normalIso_isHom I t)))
+      (o.normalIso_isHom I t))
   rw [topLineEnd_def]
   exact h
 
