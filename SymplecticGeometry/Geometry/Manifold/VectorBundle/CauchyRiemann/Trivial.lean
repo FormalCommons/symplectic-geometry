@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.OfReal
 
 /-!
 # Locality of `∂` and `∂̄` on functions, `∂̄` of a glued sum, and `∂̄` of a real function
@@ -139,7 +140,7 @@ theorem dbarFunction_fun_sum_ofReal_smul {ι : Type*} {s : Finset ι} {χ : ι �
       ∑ i ∈ s, (χ i x : ℂ) • j.dbarFunction (f i) x +
         ∑ i ∈ s, (j.dbarFunction (fun y ↦ (χ i y : ℂ)) x).smulRight (f i x - w) := by
   have hχℂ : ∀ i ∈ s, MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ (χ i y : ℂ)) x := fun i hi ↦
-    Complex.ofRealCLM.differentiableAt.comp_mdifferentiableAt (hχ i hi)
+    (hχ i hi).ofReal
   have hzero := j.sum_dbarFunction_eq_zero hχℂ (c := (c : ℂ)) <| by
     filter_upwards [hsum] with y hy
     rw [← hy, Complex.ofReal_sum]
