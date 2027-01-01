@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.SortPoints
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ReadingsAndCentres
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 
 /-!
 # The level or neck data of one child of a sphere component, in the tree of its limit
@@ -263,11 +264,9 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       · simpa only [D.p_fA z j hj₀, hw] using hj
   · -- At `zB z = 0` the points tend to `∞`; otherwise they tend to a point of `ℂ`.
     by_cases h0 : equivRealProdCLM.symm (zB z) = 0
-    · rw [h0, invChart_symm_zero] at hz
+    · rw [invChart_symm_eq_infty_iff.2 h0] at hz
       exact .inl hz
-    refine .inr ⟨hz.eventually_ne ?_, ?_⟩
-    · rw [invChart_symm_of_ne_zero h0]
-      exact coe_ne_infty _
+    refine .inr ⟨hz.eventually_ne (mt invChart_symm_eq_infty_iff.1 h0), ?_⟩
     rcases hL.exists_level_or_neck hφ (hfB z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, -, hv⟩
     · exact .level (fB z i) q (by simpa only [D.R_fB] using hq) hqc hv
