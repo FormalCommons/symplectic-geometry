@@ -101,8 +101,8 @@ theorem relativeConeSupportOf_coeOrderHom_functor_op_comp_localHomologyFunctor (
       (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal N))
         hN.isProperMap_ofHom_subtypeVal).obj (localHomologyKPresheaf R N k) := by
   have h : relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) =
-      ⟨fun K ↦ (Compacts.properPreimage hN.isProperMap_ofHom_subtypeVal K : Set N),
-        fun _ _ h ↦ Compacts.properPreimage_mono hN.isProperMap_ofHom_subtypeVal h⟩ := by
+      (Compacts.coeOrderHom (TopCat.of N)).comp
+        (Compacts.properPreimageOrderHom hN.isProperMap_ofHom_subtypeVal) := by
     ext K : 2
     rw [relativeConeSupportOf_apply, Compacts.coeOrderHom_apply]
     -- both sides are the preimage of `K` under the inclusion, written as `Subtype.val` and as the
