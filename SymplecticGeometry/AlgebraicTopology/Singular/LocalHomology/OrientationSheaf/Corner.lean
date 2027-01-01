@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RelativeClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapInclusion
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
+import SymplecticGeometry.Topology.Sheaves.Abelian
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
@@ -673,8 +674,6 @@ theorem orientationSheafCornerMap_eq_neg [T2Space X]
   obtain ⟨W, hWy, hWB, hWC⟩ := hW y ⟨y.property, hy⟩
   rw [stalkFunctor_map_orientationSheafCornerMap_eq_neg k hB hF hF' hC hFB hFopen hF'B hF'open
     hCbF hCopen hCbF' hCopen' y hy hWy hWB hWC]
-  -- instance search does not find Mathlib's `Additive` instance for the stalk functor here
-  have := TopCat.instAdditivePresheafStalkFunctor (C := ModuleCat.{w} k) (X := TopCat.of C) y
   rw [← ObjectProperty.ι_map (f := -_), Functor.map_neg, Functor.map_neg, ObjectProperty.ι_map]
 
 open _root_.TopCat.Sheaf in
