@@ -19,7 +19,11 @@ continuous Riemannian metric `⟪·, ·⟫` on its real tangent spaces. If `ρ :
 and strictly plurisubharmonic at `p`, then the real part of its Levi form is bounded below by a
 fixed positive multiple of the metric near `p`: there is `a > 0` with
 `a ⟪w, w⟫ ≤ Re L_ρ(x)(w, w)` for all `x` near `p` and all tangent vectors `w` at `x`
-(`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le`). If `ρ` is
+(`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le`). At `p`
+itself no metric is needed: the real part of the Levi form at `p` is at least a positive multiple
+of `‖v‖ ^ 2` on the model space
+(`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exists_pos_mul_sq_norm_le_re_manifoldLeviForm`).
+If `ρ` is
 `C²` and strictly plurisubharmonic at every point of a compact set `L`, one `a > 0` serves for all
 of `L` (`IsCompact.exists_pos_forall_mul_inner_le_re_manifoldLeviForm`).
 
@@ -48,6 +52,27 @@ open Bundle Filter Topology
 open scoped Manifold ContDiff InnerProductSpace
 
 namespace TauCeti
+
+section Pointwise
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {ρ : M → ℝ} {p : M}
+
+/-- **A lower bound for the Levi form at a strictly plurisubharmonic point.** If `ρ` is strictly
+plurisubharmonic at `p`, then there is `a > 0` such that `a ‖v‖ ^ 2 ≤ Re L_ρ(p)(v, v)` for every
+`v` in the model space `E`. -/
+theorem IsManifoldStrictlyPlurisubharmonicAt.exists_pos_mul_sq_norm_le_re_manifoldLeviForm
+    (h : IsManifoldStrictlyPlurisubharmonicAt E ρ p) :
+    ∃ a > 0, ∀ v : E, a * ‖v‖ ^ 2 ≤ (manifoldLeviForm E ρ p v v).re := by
+  -- A positive form on a finite-dimensional space is coercive: apply Tau Ceti's bound on a
+  -- compact set to the single point `p`, with the Levi form at `p` read in the chart at `p`.
+  simp only [isManifoldStrictlyPlurisubharmonicAt_iff, manifoldLeviForm_def, leviForm_def] at h ⊢
+  obtain ⟨a, ha, hL⟩ := (isCompact_singleton (x := p)).exists_pos_mul_sq_norm_le_re_leviForm
+    (B := fun _ ↦ fderiv ℝ (fderiv ℝ (ρ ∘ (chartAt E p).symm)) (chartAt E p p))
+    continuousOn_const fun _ _ ↦ h
+  exact ⟨a, ha, hL p rfl⟩
+
+end Pointwise
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 2 M]

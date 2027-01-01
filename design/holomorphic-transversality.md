@@ -246,16 +246,16 @@ It cites [GirouxPardon2017], Proposition 4.1.
 
 The quantity of the milestone. For `φ` as in *Conventions* and `x : M`:
 
-- `levelTangency φ x : Submodule ℂ E`: the $v$ with
-  `mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ x v = 0` and
-  `mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ x (Complex.I • v) = 0`, the tangent space of
+- `levelTangency E φ x : Submodule ℂ E`: the $v$ with
+  `mvfderiv 𝓘(ℝ, E) φ x v = 0` and
+  `mvfderiv 𝓘(ℝ, E) φ x (Complex.I • v) = 0`, the tangent space of
   `M` at `x` being `E`; `mem_levelTangency_iff`; at a regular point it has
   complex codimension one (`finrank_levelTangency_add_one`), and
   `levelTangency_eq_top_of_mfderiv_eq_zero` at a critical point;
 - `levelCovectorNorm φ x ℓ : ℝ`, for `ℓ : E →L[ℝ] ℂ`: the supremum of
-  `‖ℓ v‖` over `v ∈ levelTangency φ x` with $\omega_\phi(v,Jv)\le1$, as an
+  `‖ℓ v‖` over `v ∈ levelTangency E φ x` with $\omega_\phi(v,Jv)\le1$, as an
   `sSup`; `levelCovectorNorm_def`, `norm_apply_le_levelCovectorNorm`,
-  `lt_levelCovectorNorm_iff` (it exceeds `a ≥ 0` iff some such `v` has
+  `lt_levelCovectorNorm_iff` (it exceeds `a` iff some such `v` has
   `a < ‖ℓ v‖`; the set contains `0`, and is bounded since $g_\phi$ is
   positive at `x`), `levelCovectorNorm_nonneg`, `levelCovectorNorm_add_le`,
   `levelCovectorNorm_smul`, and `levelCovectorNorm_le_of_forall` (a bound
@@ -277,7 +277,7 @@ function and `K ⊆ M` compact, with $n\ge1$ and `Fintype.card τ = n - 1`:
   $\psi_p^*g_\phi=g_{\mathbb C^n}+O(|z|)$; if `φ p = 0`,
   $\phi\circ\psi_p=a\operatorname{Re}z_{\mathrm{none}}+O(|z|^2)$ with
   $a=|d\phi(p)|>0$, and $d\psi_p(0)$ sends `{v | v none = 0}` onto
-  `levelTangency φ p`; and
+  `levelTangency E φ p`; and
   $\phi-c_1|z|^2\le\operatorname{Re}u_p\le\phi-c_2|z|^2$ on the image,
   read in $\psi_p$, for universal $0<c_2<c_1$ (Giroux–Pardon have
   $\frac34$ and $\frac14$ of their squared distance; the factor between
