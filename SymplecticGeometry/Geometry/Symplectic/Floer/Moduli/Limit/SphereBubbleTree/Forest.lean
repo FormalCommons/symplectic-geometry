@@ -127,6 +127,15 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   choice of witnesses that also relates trees with distinct sources
   (`BubbleLevelTree.IsConstRescaledLevelsAcross`).
 * `Trajectory.IsOutsideChildBubbles.comp`: that relation is kept along a subsequence.
+* `Trajectory.IsOutsideChildBubbles.tendsto_div_scale_of_isAncestor`: for a tree of rescaled
+  differences whose points are in that relation with a source with level `c₀`, one of them the
+  centre of a child `c'` of `c₀`, the scale of `c'` relative to `c₀` is infinitely smaller than
+  the scales of the constant levels above that centre, where the readings at `c'` are affine in
+  those at `c₀`; with the cases of a child level of a tree in the affine chart or in the chart at
+  `∞` (`Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fA`,
+  `Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fB`) and of the root of a
+  tree in the affine chart below the root
+  (`Trajectory.IsOutsideChildBubbles.tendsto_mul_ε'_root_div_scale_of_isAncestor`).
 
 ## References
 
@@ -331,6 +340,47 @@ theorem IsMergedTreePoint.compStrictMono {s : MergedTreeSource T}
     · exact isMergedTreePoint_mk_some_iff.2
         ⟨had, hRd.compStrictMono hχ, .inr ⟨c', hc', rfl⟩⟩
 
+/-- **A constant level with points of merged trees and its points recorded, in the indexing of a
+subsequence.** Let a level `X` of a tree `R` be a constant level of a tree of rescaled differences
+along `ψ` whose points come from sources `A`, or from the merged tree of a component `r a` of the
+forest, with the set of its points related to its source by `W`
+(`BubbleLevelTree.IsConstRescaledLevelWithPoints`). Let `χ = ψ ∘ χ'` with `χ'` and `χ` strictly
+increasing. If the source `A' s` allows the points `w ∘ χ` for the points `w` that `A s` allows,
+and `r' (ρ a) = r a`, then `X` is such a level along the whole sequence for the sources `A'` and
+the merged trees of the components `r' a` of the data read along `χ`. If the relation `V` between
+a source, the base point and the value of the constant sphere implies the relation `V'` for that
+source read along `χ`, the level keeps it; if `W s Z` implies `W'` of that source read along `χ`
+and of the readings along `χ` of the sequences of `Z`, the set of the points of the new witness
+satisfies `W'`. It combines `BubbleLevelTree.IsConstRescaledLevelWithPoints.comp_strictMono`,
+`BubbleLevelTree.IsConstRescaledLevelWithPoints.reindex` and
+`Trajectory.IsMergedTreePoint.compStrictMono`. -/
+theorem isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint
+    {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {X : R.ι}
+    {σ' κ κ' : Type*} {A A' : σ' → (ℕ → ℝ × ℝ) → Prop} {r : κ → Fin k} {r' : κ' → Fin k}
+    {ψ χ' χ : ℕ → ℕ} {V : σ' ⊕ (Σ _ : κ, MergedTreeSource T) → ℝ × ℝ → M → Prop}
+    {V' : σ' ⊕ (Σ _ : κ', MergedTreeSource T) → ℝ × ℝ → M → Prop}
+    {W : σ' ⊕ (Σ _ : κ, MergedTreeSource T) → Set (ℕ → ℝ × ℝ) → Prop}
+    {W' : σ' ⊕ (Σ _ : κ', MergedTreeSource T) → Set (ℕ → ℝ × ℝ) → Prop}
+    (hX : R.IsConstRescaledLevelWithPoints U ψ (Sum.elim A fun s : Σ _ : κ, MergedTreeSource T ↦
+      IsMergedTreePoint x p f g L T u (r s.1) s.2) V W X)
+    (hχ' : StrictMono χ') (hχ : StrictMono χ) (hψχ : ψ ∘ χ' = χ)
+    (hA : ∀ s w, A s w → A' s fun ν ↦ w (χ ν)) (ρ : κ → κ') (hρ : ∀ a, r' (ρ a) = r a)
+    (hV : ∀ s w m, V s w m → V' (Sum.map id (fun s ↦ ⟨ρ s.1, s.2.comp χ⟩) s) w m)
+    (hW : ∀ s Z, W s Z →
+      W' (Sum.map id (fun s ↦ ⟨ρ s.1, s.2.comp χ⟩) s) ((fun w ν ↦ w (χ ν)) '' Z)) :
+    R.IsConstRescaledLevelWithPoints U id (Sum.elim A' fun s : Σ _ : κ', MergedTreeSource T ↦
+      IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
+        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) V' W' X := by
+  subst hψχ
+  -- The level holds along `ψ ∘ χ'`; it is read in the indexing of `ψ ∘ χ'`, with the sources
+  -- read along `ψ ∘ χ'`.
+  refine (hX.comp_strictMono hχ').reindex (χ := ψ ∘ χ') (φ := id)
+    (Sum.map id fun s ↦ ⟨ρ s.1, s.2.comp (ψ ∘ χ')⟩) (fun s w hw ↦ ?_) hV hW
+  rcases s with s | s
+  · exact hA s w hw
+  · rw [Sum.map_inr, Sum.elim_inr, hρ]
+    exact hw.compStrictMono hχ
+
 /-- **A constant level with points of merged trees, in the indexing of a subsequence.** Let a
 level `X` of a tree `R` be a constant level of a tree of rescaled differences along `ψ` whose
 points come from sources `A`, or from the merged tree of a component `r a` of the forest. Let
@@ -339,8 +389,8 @@ for the points `w` that `A s` allows, and `r' (ρ a) = r a`, then `X` is such a 
 whole sequence for the sources `A'` and the merged trees of the components `r' a` of the data
 read along `χ`. If the relation `V` between a source, the base point and the value of the
 constant sphere implies the relation `V'` for that source read along `χ`, the level keeps it.
-It combines `BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`,
-`BubbleLevelTree.IsConstRescaledLevel.reindex` and `Trajectory.IsMergedTreePoint.compStrictMono`. -/
+This is `Trajectory.isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint` with
+nothing recorded of the points (`BubbleLevelTree.isConstRescaledLevelWithPoints_true_iff`). -/
 theorem isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
     {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {X : R.ι}
     {σ' κ κ' : Type*} {A A' : σ' → (ℕ → ℝ × ℝ) → Prop} {r : κ → Fin k} {r' : κ' → Fin k}
@@ -353,16 +403,11 @@ theorem isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
     (hV : ∀ s w m, V s w m → V' (Sum.map id (fun s ↦ ⟨ρ s.1, s.2.comp χ⟩) s) w m) :
     R.IsConstRescaledLevel U id (Sum.elim A' fun s : Σ _ : κ', MergedTreeSource T ↦
       IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
-        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) V' X := by
-  subst hψχ
-  -- The level holds along `ψ ∘ χ'`; it is read in the indexing of `ψ ∘ χ'`, with the sources
-  -- read along `ψ ∘ χ'`.
-  refine (hX.comp_strictMono hχ').reindex (χ := ψ ∘ χ') (φ := id)
-    (Sum.map id fun s ↦ ⟨ρ s.1, s.2.comp (ψ ∘ χ')⟩) (fun s w hw ↦ ?_) hV
-  rcases s with s | s
-  · exact hA s w hw
-  · rw [Sum.map_inr, Sum.elim_inr, hρ]
-    exact hw.compStrictMono hχ
+        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) V' X :=
+  BubbleLevelTree.isConstRescaledLevelWithPoints_true_iff.1
+    (isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint
+      (BubbleLevelTree.isConstRescaledLevelWithPoints_true_iff.2 hX) hχ' hχ hψχ hA ρ hρ hV
+      fun _ _ _ ↦ trivial)
 
 /-- **Constant levels with one choice of witnesses that relates distinct sources, and points of
 merged trees, in the indexing of a subsequence.** The same as
@@ -580,6 +625,123 @@ theorem sumElim_isOutsideChildBubbles_comp {σ' κ κ' : Type*}
   rcases s with s | s
   · exact hA s Z h
   · exact IsOutsideChildBubbles.comp h hχ
+
+/-- **The scale of a child level is small against the constant levels above its centre.** Let
+`Q` be a tree of rescaled differences of points `zQ` along `φ`, tending to infinity, whose set of
+points is in relation with the source `⟨d, some (c₀, Rd, q)⟩`, and let `c'` be a child of `c₀`
+whose centre `q c'` is the point `zQ a₀`. Let the readings at `c'` be, eventually, those at `c₀`
+minus `q c'`, divided by `δ`. If every other point of `Q` is the reading at `c₀` of the node of a
+child of `d`, or is already far from `zQ a₀` at the scale `δ`, then for each constant level `xQ`
+of `Q` above `zQ a₀`, the ratio `δ (φ ν) / εQ xQ (φ ν)` tends to `0`.
+
+The relation places the nodes of the children of `d` far from `q c'` at the scale `δ`, which is
+the hypothesis of `BubbleLevelTree.IsRescalingTree.tendsto_div_scale_of_isAncestor`. The relation
+says nothing of the centres of the other children of `c₀`, so a point of `Q` that is one of them
+has to be far from `zQ a₀` at the scale `δ` by the second alternative. -/
+theorem IsOutsideChildBubbles.tendsto_div_scale_of_isAncestor {w₀ : ℝ × ℝ} {s : Type*}
+    {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {wQ : ℝ × ℝ} {φ : ℕ → ℕ} {eQ : s ↪ Q.ι}
+    {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ)
+    (hφ : Tendsto φ atTop atTop) {c₀ c' : (T d).ι} {Rd : (T d).ι → ℕ → OnePoint ℂ → ℝ × ℝ}
+    {q : (T d).ι → ℕ → ℝ × ℝ}
+    (h : IsOutsideChildBubbles x p f g T ⟨d, Option.some (c₀, Rd, q)⟩ (range zQ))
+    (hc' : (T d).parent c' = Option.some c₀) {δ : ℕ → ℝ}
+    (hR : ∀ᶠ ν in atTop, ∀ y, Rd c' ν y = (δ ν)⁻¹ • (Rd c₀ ν y - q c' ν)) {a₀ : s}
+    (ha₀ : zQ a₀ = q c')
+    (hZ : ∀ a ≠ a₀, (∃ b, p b = Option.some d ∧ zQ a = fun ν ↦ Rd c₀ ν ((g ν d).symm
+        ((x ν).domain.flagPointToward (f ν d) (f ν b)))) ∨
+      Tendsto (fun ν ↦ ‖(δ ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) atTop atTop)
+    {xQ : Q.ι} (hx : xQ ∉ range eQ) (hxa : IsAncestor Q.parent xQ (eQ a₀)) :
+    Tendsto (fun ν ↦ δ (φ ν) / εQ xQ (φ ν)) atTop (𝓝 0) := by
+  refine hQ.tendsto_div_scale_of_isAncestor (δ := fun ν ↦ δ (φ ν)) (fun a ha ↦ ?_) hx hxa
+  refine Tendsto.comp (g := fun ν ↦ ‖(δ ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) ?_ hφ
+  rcases hZ a ha with ⟨b, hb, ha'⟩ | h'
+  · -- The point `zQ a` is the reading at `c₀` of the node of `b`, which, read at `c'`, tends to
+    -- infinity by the relation.
+    refine (h.tendsto_of_mem hc' (ha₀ ▸ mem_range_self a₀) hb (ha' ▸ mem_range_self a)).congr' ?_
+    filter_upwards [hR] with ν hν
+    rw [hν, ha₀, ha']
+  · exact h'
+
+omit [NormedSpace ℝ F]
+
+variable {A B : Type*} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M}
+  {e : M → F} {uA uB : ℕ → ℝ × ℝ → M} {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
+  {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
+  {mA : A → ℝ} {mB : B → ℝ}
+  {SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
+    (mA z)} {fA : ∀ z, (SA z).ι → (T d).ι}
+  {SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
+    (mB z)} {fB : ∀ z, (SB z).ι → (T d).ι}
+  {w₀ : ℝ × ℝ} {s : Type*} {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {wQ : ℝ × ℝ}
+  {φ : ℕ → ℕ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+
+/-- **The scale of a child level of a tree in the affine chart.** Let `D` be readings and centres
+of the levels of `T d` (`BubbleLevelTree.ReadingsAndCentres`), and let `j` be a child of a level
+`i` of a tree `SA z` at a bubbling point in the affine chart, where the composed scales of `i` are
+eventually nonzero, with `fA z j` a child of `fA z i` in `T d`. Let the set of points of a tree
+`Q` of rescaled differences along `φ`, tending to infinity, be in relation with the source
+`⟨d, some (fA z i, D.R, D.p)⟩`, with `zQ a₀` the centre `D.p (fA z j)`, and let every other point
+of `Q` be the reading at `fA z i` of the node of a child of `d`, or be far from `zQ a₀` at the
+scale `(SA z).ε' j`. Then for each constant level `xQ` of `Q` above `zQ a₀`, the ratio
+`(SA z).ε' j (φ ν) / εQ xQ (φ ν)` tends to `0`. -/
+theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fA
+    (D : (T d).ReadingsAndCentres SA fA SB fB) (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ)
+    (hφ : Tendsto φ atTop atTop) {z : A} {i j : (SA z).ι} (hij : (SA z).parent j = Option.some i)
+    (hc' : (T d).parent (fA z j) = Option.some (fA z i))
+    (hε : ∀ᶠ ν in atTop, (SA z).ε i ν * (SA z).ε' i ν ≠ 0)
+    (h : IsOutsideChildBubbles x p f g T ⟨d, Option.some (fA z i, D.R, D.p)⟩ (range zQ))
+    {a₀ : s} (ha₀ : zQ a₀ = D.p (fA z j))
+    (hZ : ∀ a ≠ a₀, (∃ b, p b = Option.some d ∧ zQ a = fun ν ↦ D.R (fA z i) ν ((g ν d).symm
+        ((x ν).domain.flagPointToward (f ν d) (f ν b)))) ∨
+      Tendsto (fun ν ↦ ‖((SA z).ε' j ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) atTop atTop)
+    {xQ : Q.ι} (hx : xQ ∉ range eQ) (hxa : IsAncestor Q.parent xQ (eQ a₀)) :
+    Tendsto (fun ν ↦ (SA z).ε' j (φ ν) / εQ xQ (φ ν)) atTop (𝓝 0) :=
+  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (hε.mono fun _ hν ↦ D.R_fA_of_parent_eq_some hij hν)
+    ha₀ hZ hx hxa
+
+/-- **The scale of a child level of a tree in the chart at `∞`.** The same as
+`Trajectory.IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fA` for a child `j` of a level
+`i` of a tree `SB z` at a bubbling point in the chart at `∞`: the readings at `fB z j` are those
+at `fB z i`, recentred at `(SB z).s' j` and divided by `(SB z).ε' j`. -/
+theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fB
+    (D : (T d).ReadingsAndCentres SA fA SB fB) (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ)
+    (hφ : Tendsto φ atTop atTop) {z : B} {i j : (SB z).ι} (hij : (SB z).parent j = Option.some i)
+    (hc' : (T d).parent (fB z j) = Option.some (fB z i))
+    (hε : ∀ᶠ ν in atTop, (SB z).ε i ν * (SB z).ε' i ν ≠ 0)
+    (h : IsOutsideChildBubbles x p f g T ⟨d, Option.some (fB z i, D.R, D.p)⟩ (range zQ))
+    {a₀ : s} (ha₀ : zQ a₀ = D.p (fB z j))
+    (hZ : ∀ a ≠ a₀, (∃ b, p b = Option.some d ∧ zQ a = fun ν ↦ D.R (fB z i) ν ((g ν d).symm
+        ((x ν).domain.flagPointToward (f ν d) (f ν b)))) ∨
+      Tendsto (fun ν ↦ ‖((SB z).ε' j ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) atTop atTop)
+    {xQ : Q.ι} (hx : xQ ∉ range eQ) (hxa : IsAncestor Q.parent xQ (eQ a₀)) :
+    Tendsto (fun ν ↦ (SB z).ε' j (φ ν) / εQ xQ (φ ν)) atTop (𝓝 0) :=
+  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (hε.mono fun _ hν ↦ D.R_fB_of_parent_eq_some hij hν)
+    ha₀ hZ hx hxa
+
+/-- **The scale of the root of a tree in the affine chart, below the root.** Let `D` be readings
+and centres of the levels of `T d` (`BubbleLevelTree.ReadingsAndCentres`), and let the image
+`fA z (SA z).root` of the root of a tree `SA z` at a bubbling point in the affine chart be a child
+of the root of `T d`. Let the set of points of a tree `Q` of rescaled differences along `φ`,
+tending to infinity, be in relation with the source `⟨d, some ((T d).root, D.R, D.p)⟩`, with
+`zQ a₀` the centre `D.p (fA z (SA z).root)`, and let every other point of `Q` be the reading at
+the root of `T d` of the node of a child of `d`, or be far from `zQ a₀` at the scale
+`ε₀A z ν * (SA z).ε' (SA z).root ν`. Then for each constant level `xQ` of `Q` above `zQ a₀`, the
+ratio of that scale at `φ ν` to `εQ xQ (φ ν)` tends to `0`.
+
+For the trees of `SphereBubbleTreeLimit.IsLevelReadings`, `ε₀A z` is `1`. -/
+theorem IsOutsideChildBubbles.tendsto_mul_ε'_root_div_scale_of_isAncestor
+    (D : (T d).ReadingsAndCentres SA fA SB fB) (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ)
+    (hφ : Tendsto φ atTop atTop) {z : A}
+    (hc' : (T d).parent (fA z (SA z).root) = Option.some (T d).root)
+    (h : IsOutsideChildBubbles x p f g T ⟨d, Option.some ((T d).root, D.R, D.p)⟩ (range zQ))
+    {a₀ : s} (ha₀ : zQ a₀ = D.p (fA z (SA z).root))
+    (hZ : ∀ a ≠ a₀, (∃ b, p b = Option.some d ∧ zQ a = fun ν ↦ D.R (T d).root ν ((g ν d).symm
+        ((x ν).domain.flagPointToward (f ν d) (f ν b)))) ∨
+      Tendsto (fun ν ↦ ‖(ε₀A z ν * (SA z).ε' (SA z).root ν)⁻¹ • (zQ a ν - zQ a₀ ν)‖) atTop atTop)
+    {xQ : Q.ι} (hx : xQ ∉ range eQ) (hxa : IsAncestor Q.parent xQ (eQ a₀)) :
+    Tendsto (fun ν ↦ ε₀A z (φ ν) * (SA z).ε' (SA z).root (φ ν) / εQ xQ (φ ν)) atTop (𝓝 0) :=
+  h.tendsto_div_scale_of_isAncestor hQ hφ hc' (.of_forall (D.R_fA_root z)) ha₀ hZ hx hxa
 
 end IsOutsideChildBubbles
 
