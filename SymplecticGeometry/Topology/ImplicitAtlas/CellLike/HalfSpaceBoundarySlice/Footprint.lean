@@ -155,7 +155,7 @@ boundary isomorphism `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso
 (`regStratumIioSliceFootprintOrientationSheafMap_def`). -/
 def regStratumIioSliceFootprintOrientationSheafMap {I J : Finset A} (h : I ⊆ J) (t : S) :
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumIioSliceInclusion h t))).obj
-        ((sheafCompose _ 𝕆[k, E] I J).obj
+        ((sheafCompose _ 𝕆[k, E](I, J)).obj
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).obj
             ((σ.isManifoldBoundaryPair_regStratumIic J t).orientationSheaf k))) ⟶
@@ -269,7 +269,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
       (σ.regStratumBoundarySliceFootprintOrientationSheafIso k h t hf).hom =
     (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
         (σ.ofHom_boundaryPreimageHomeomorph_comp_regStratumIioSliceInclusion h t hf)).hom.app
-        ((sheafCompose _ 𝕆[k, E] I J).obj
+        ((sheafCompose _ 𝕆[k, E](I, J)).obj
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).obj
             ((σ.isManifoldBoundaryPair_regStratumIic J t).orientationSheaf k))) ≫
@@ -280,7 +280,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
             (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
               ).halfSpaceModelWithCorners hf).boundary
                 (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))).map
-            ((sheafCompose _ 𝕆[k, E] I J).map
+            ((sheafCompose _ 𝕆[k, E](I, J)).map
                 ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
                     (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
                   (eqToHom (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k

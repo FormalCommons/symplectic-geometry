@@ -128,7 +128,9 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
   -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
   have hk (k : κ) := (h k).tendsto_infty_or_eventually_ne_and_isLevelOrNeck hrA hrB hwA hfA hfB
     D htA₀ (fun z ↦ (htB₀ z).congr fun ν ↦ (D.p_fB_root z ν).symm) hφ.tendsto_atTop
-  exact ⟨D, BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck hRinj hy hφ.tendsto_atTop hk⟩
+  obtain ⟨N, s, t, l, q, n, m, hD, -⟩ :=
+    BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck hRinj hy hφ.tendsto_atTop hk
+  exact ⟨D, N, s, t, l, q, n, m, hD⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 

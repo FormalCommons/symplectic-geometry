@@ -86,7 +86,7 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     {t : S} (hdim : dim t = d) :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
-    (sheafCompose _ (𝕆[k, E] I J)).map ((Sheaf.pullback (ModuleCat.{u} k)
+    (sheafCompose _ (𝕆[k, E](I, J))).map ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
           (regStratumIicOrientationIso (σ := σ) J k hdim).hom) ≫
       (σ.regStratumSliceNormalOrientationIso k h t).hom =
