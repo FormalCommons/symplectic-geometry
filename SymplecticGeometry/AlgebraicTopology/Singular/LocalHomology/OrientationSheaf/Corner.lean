@@ -17,7 +17,7 @@ import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
-# Orientation sheaves at a corner, through one face
+# Orientation sheaves at a corner: the maps through the faces
 
 Let `(B, bB)` be a Hausdorff manifold with boundary of dimension `d` inside a space `X` (at a
 corner `B` has no boundary, `bB = ∅`, but the construction does not use this), let `(F, bF)` be
@@ -31,6 +31,8 @@ orientations of implicit atlases with cell-like stratification [Pardon2016, Defi
 the boundary isomorphism is that of [Pardon2016, Definition A.6.2]. At a corner of codimension
 two, where `C` lies in the boundaries of two faces, there are two of them, one for each face;
 this is why the face is an argument. Each factor of the map is an isomorphism, so the map is one.
+The file then compares the two maps at such a corner and shows that at each point of `C ∖ bC`
+their stalk maps differ by the sign `-1`.
 
 ## Main definitions
 
@@ -574,22 +576,17 @@ theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
   have : Mono e := by dsimp only [e]; infer_instance
   rw [← cancel_mono e, ← cancel_epi (stalkPullbackIso (ModuleCat.{w} k)
     (TopCat.ofHom (ContinuousMap.inclusion hCB)) (hB.orientationSheaf k) y).hom]
-  refine TopCat.Presheaf.stalk_hom_ext _ fun U hyU ↦ ConcreteCategory.hom_ext _ _ fun s ↦ ?_
-  -- a compact neighbourhood `K` of `y` inside `U ∩ W` on which the classes split along the faces
-  obtain ⟨t, ht, htU⟩ := isOpen_induced_iff.1 U.isOpen
-  have hyt : (y : X) ∈ t := by
-    have h := hyU
-    rw [← SetLike.mem_coe, ← htU] at h
-    simpa using h
+  refine TopCat.Presheaf.stalk_hom_ext_of_isInducing
+    (f := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) Topology.IsInducing.subtypeVal _
+    fun V hyV ↦ ConcreteCategory.hom_ext _ _ fun s ↦ ?_
+  -- a compact neighbourhood `K` of `y` inside `V ∩ W` on which the classes split along the faces
   obtain ⟨K, hK, hK', hKc, hKB, hKy, hKN, hsplit, hiso, hiso'⟩ :=
     hB.exists_isIso_biprodDesc_singularHomologyMap (ModuleCat.of k k) hF hF' hFB hF'B hCbF hCbF'
-      y.property hW hWB hWC (N := t ∩ W)
-      (Filter.inter_mem (ht.mem_nhds hyt) hW)
-  have hKU : ∀ x : B, (x : X) ∈ K → x ∈ U := fun x hx ↦ by
-    rw [← SetLike.mem_coe, ← htU]; exact (hKN hx).1
+      y.property hW hWB hWC (N := V ∩ W) (Filter.inter_mem (V.isOpen.mem_nhds hyV) hW)
   have hKC : K ∩ F ∩ F' ⊆ C := fun x hx ↦ hWC ⟨⟨(hKN hx.1.1).2, hx.1.2⟩, hx.2⟩
   -- a class `β` of `B` with the germs of `s` on `K`, and its two face components `α`, `α'`
-  obtain ⟨β, hβ⟩ := hB.exists_singularHomology_eq_germ_orientationSheaf k hd s hKc hKB hKU
+  obtain ⟨β, hβ⟩ := hB.exists_singularHomology_eq_germ_orientationSheaf k hd s hKc hKB
+    (fun x hx ↦ (hKN hx).1)
     (P := {x | (x : X) ∉ K}) fun x ↦ by simp
   have hPK : ∀ x : B, x ∈ {x : B | (x : X) ∉ K} → (x : X) ∉ K := fun _ h ↦ h
   have hsplit := hsplit (n + 1)
@@ -624,7 +621,7 @@ theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
   have h := orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset k hB hF hC hFB hFopen
     hCbF hCopen hd (Set.preimage_mono Set.subset_union_left) (fun _ ↦ by simp)
     (fun _ ↦ by simp) (B' := {b | (b : X) ∉ K}) (fun _ ↦ Iff.rfl) (hiso n) y hy hKF
-    s hyU _ γ hs hγ
+    s hyV _ γ hs hγ
   -- the face `F'`
   have hs' := germ_eq_singularHomologyMap_of_add_eq k hB hF' hF'B hF'open hFB hF.subset hCbF'
     (hK'.subset.trans Set.inter_subset_left) (hK.subset.trans Set.inter_subset_left)
@@ -639,7 +636,7 @@ theorem stalkFunctor_map_orientationSheafCornerMap_eq_neg [T2Space X]
   have h' := orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset k hB hF' hC hF'B
     hF'open hCbF' hCopen' hd (Set.preimage_mono Set.subset_union_left)
     (fun _ ↦ by simp) (fun _ ↦ by simp) (B' := {b | (b : X) ∉ K})
-    (fun _ ↦ Iff.rfl) (hiso' n) y hy hKF' s hyU _ γ' hs' hγ'
+    (fun _ ↦ Iff.rfl) (hiso' n) y hy hKF' s hyV _ γ' hs' hγ'
   -- the two classes of `C` are opposite
   have hneg := TopPair.eq_neg_of_singularHomologyδOfSubset_of_add_eq (ModuleCat.of k k) hFB hF'B
     hF.subset hF'.subset hCbF hCbF' (hK.subset.trans Set.inter_subset_left)
