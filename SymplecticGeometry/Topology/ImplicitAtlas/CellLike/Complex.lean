@@ -380,6 +380,7 @@ from `dim u - 1` to `dim u`. There is no sign besides those of the two reindexin
 `σ.restrictAtlas u`; in particular the composite through `t` equals the composite through any
 other such stratum (`virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr`).
 -/
+@[reassoc]
 theorem virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap {s t u : S}
     (hst : s < t) (htu : t < u) (hdim : dim t = dim s + 1) (hdim' : dim u = dim t + 1) :
     σ.virtualComplexStratumMap hst hdim k hΓ B ≫
@@ -504,6 +505,7 @@ theorem virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap {s t
 of the untwisted stratum maps through `t` equals the composite through `t'`: both are the map of
 `virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap`, which does not involve the
 stratum in between. -/
+@[reassoc]
 theorem virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr {s t t' u : S}
     (hst : s < t) (htu : t < u) (hdim : dim t = dim s + 1) (hdim' : dim u = dim t + 1)
     (hst' : s < t') (htu' : t' < u) (hdim₂ : dim t' = dim s + 1) (hdim₂' : dim u = dim t' + 1) :
@@ -521,6 +523,7 @@ a compact set `K` and in degree `q`, the component of degree `q` of the untwiste
 `s` to `t` followed by the component of degree `q + 1` of the one from `t` to `u` equals the same
 composite through `t'`. This is
 `virtualComplexStratumMap_comp_whiskerRight_virtualComplexStratumMap_congr` in each degree. -/
+@[reassoc]
 theorem virtualComplexStratumMap_app_f_comp_virtualComplexStratumMap_app_f_congr {s t t' u : S}
     (hst : s < t) (htu : t < u) (hdim : dim t = dim s + 1) (hdim' : dim u = dim t + 1)
     (hst' : s < t') (htu' : t' < u) (hdim₂ : dim t' = dim s + 1) (hdim₂' : dim u = dim t' + 1)
