@@ -176,26 +176,25 @@ theorem lineBundleMk_smul (g : Circle) (v : totalSpace P) (c : ULift.{u} ℂ) :
     ← AssociatedBundle.mk_smul]
   exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq (by rw [OrbitFiber.coe_op_smul]) _
 
+/-- The homeomorphism `sphereBundleHomeomorph` of $E(Y)$ with the unit circle bundle is the class
+map at `c = 1`: it sends `v` to `[v, 1]`. -/
+theorem coe_sphereBundleHomeomorph_eq_lineBundleMk (v : totalSpace P) :
+    (sphereBundleHomeomorph P v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
+      lineBundleMk P (v, 1) := by
+  rw [coe_sphereBundleHomeomorph_apply, lineBundleMk_apply, fiberEquiv_apply]
+  exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
+    (B := MulAction.orbitRel.Quotient Circle (totalSpace P))
+    (p₁ := ⟨v, (quotientMap_apply P v).symm⟩) (p₂ := ⟨v, rfl⟩) rfl _
+
 /-- **The circle bundle in the fibre through `v`.** For `u : Circle`, the point
 `sphereBundleHomeomorph P (u • v)`, the class `[u • v, 1]`, is the class `[v, u]` over the orbit
 of `v`. -/
 theorem coe_sphereBundleHomeomorph_smul (v : totalSpace P) (u : Circle) :
     (sphereBundleHomeomorph P (u • v) : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
       lineBundleMk P (v, ULift.up (u : ℂ)) := by
-  rw [coe_sphereBundleHomeomorph_apply, lineBundleMk_apply, fiberEquiv_apply]
-  have h : (ULift.up (u : ℂ) : ULift.{u} ℂ) = u • (1 : ULift.{u} ℂ) := by
-    refine ULift.ext ?_
-    simp [Circle.smul_def]
-  rw [h, ← AssociatedBundle.mk_smul]
-  exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq (by rw [OrbitFiber.coe_op_smul]) _
-
-/-- The homeomorphism `sphereBundleHomeomorph` of $E(Y)$ with the unit circle bundle is the class
-map at `c = 1`: it sends `v` to `[v, 1]`. -/
-theorem coe_sphereBundleHomeomorph_eq_lineBundleMk (v : totalSpace P) :
-    (sphereBundleHomeomorph P v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
-      lineBundleMk P (v, 1) := by
-  have h : (1 : ULift.{u} ℂ) = ULift.up ((1 : Circle) : ℂ) := ULift.ext (by simp)
-  rw [h, ← coe_sphereBundleHomeomorph_smul, one_smul]
+  rw [coe_sphereBundleHomeomorph_eq_lineBundleMk, lineBundleMk_smul]
+  refine congrArg (fun c ↦ lineBundleMk P (v, c)) (ULift.ext ?_)
+  simp [Circle.smul_def]
 
 variable (P) in
 /-- **The fibre map through `v` as a map of pairs**: $c \mapsto [v, c]$ from
