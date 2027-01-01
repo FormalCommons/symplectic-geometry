@@ -31,6 +31,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import TauCeti.Analysis.Calculus.TangentCone.Basic
+public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.LinearAlgebra.TotallyReal.Basic
@@ -129,11 +130,13 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
   inverse is smooth on the source of the chart, the chart image of the disc grows at most
   linearly near `0`, and orbits of points of the disc close to `p` stay in the disc at small
   values of the left inverse.
+* `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.IsHessianStrictAntiRadius`: a
+  radius of the disc on whose ball, for `H` the critical Hessian of `f` at `p`, the value of
+  `-H` at the left inverse strictly decreases along each orbit through a nonzero point, with a
+  negative derivative at every time `t ≥ 0`.
 * `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.exists_forall_flow_strictAntiOn`: on
-  every local stable disc of a nondegenerate critical point `p`, for `H` the second derivative of
-  `f` read in the chart at `p`, the value of `-H` at the left inverse strictly decreases along
-  each orbit through a nonzero point of a small ball, with a negative derivative at every time
-  `t ≥ 0`.
+  every local stable disc of a nondegenerate critical point `p`, some radius `ρ' ∈ (0, ρ]` is
+  such a radius.
 * `SymplecticGeometry.IsWeinsteinStructure.mpullback_interior_eq_zero_of_bounded` and
   `SymplecticGeometry.IsWeinsteinStructure.mpullback_eq_zero_of_bounded`: a map `γ` with `γ y`
   in the stable set of `p` pulls `ι_X ω` and `ω` back to zero at `y`, if the derivative at `y`
@@ -779,28 +782,49 @@ theorem exists_forall_π_flow_mem_ball_and_ι_eq
   refine ⟨hxV.2, ?_⟩
   rw [← hwx, D.π_ι hw]
 
-/-- **`-H` decreases along a local stable disc.** Let `D` be a local stable disc, with map `ι`,
-radius `ρ` and left inverse `π`, of a nondegenerate critical point `p` of the function of a
-Weinstein structure `(ω, X, f)` with flow `φ`, over the stable subspace of the linearization `A`
-of `X` at `p`. Let `e` be the extended chart at `p` and
-`H = fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)` the second derivative of `f` read in `e`. There is a
-radius `ρ' ∈ (0, ρ]` such that for `z` in the ball of radius `ρ'` and `t ≥ 0`, the point
-`ζ t = π (φ_t (ι z))` lies in the ball of radius `ρ` and `ι (ζ t) = φ_t (ι z)`; and if `z ≠ 0`,
-then `t ↦ -H (ζ t) (ζ t)` has a negative derivative at every `t ≥ 0`, so it is strictly antitone
-on `[0, ∞)`. -/
-theorem exists_forall_flow_strictAntiOn
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) :
-    ∃ ρ' ∈ Ioc 0 D.ρ, ∀ z ∈ ball (0 : A.stableSubspace) ρ',
+/-- A radius `ρ'` on which `-H` decreases along the orbits of a local stable disc `D`, with map
+`ι`, radius `ρ` and left inverse `π`, of a point `p` for a Weinstein structure with function `f`
+and flow `φ`, where `H` is the critical Hessian of `f` at `p`: for every `z` in the ball of
+radius `ρ'` and every `t ≥ 0`, the point `ζ t = π (φ_t (ι z))` lies in the ball of radius `ρ`
+and `ι (ζ t) = φ_t (ι z)`; and if `z ≠ 0`, then `t ↦ -H (ζ t) (ζ t)` has a negative derivative
+at every `t ≥ 0` and is strictly antitone on `[0, ∞)`. -/
+def IsHessianStrictAntiRadius (ρ' : ℝ) : Prop :=
+  ∀ z ∈ ball (0 : A.stableSubspace) ρ',
+    (∀ t, 0 ≤ t →
+      D.π (hW.flow t (D.ι z)) ∈ ball 0 D.ρ ∧ D.ι (D.π (hW.flow t (D.ι z))) = hW.flow t (D.ι z)) ∧
+    (z ≠ 0 → (∀ t, 0 ≤ t → ∃ d < 0, HasDerivAt (fun s ↦
+      -criticalHessian 𝓘(ℝ, E) f p (D.π (hW.flow s (D.ι z)) : E)
+        (D.π (hW.flow s (D.ι z)) : E)) d t) ∧
+      StrictAntiOn (fun t ↦
+        -criticalHessian 𝓘(ℝ, E) f p (D.π (hW.flow t (D.ι z)) : E)
+          (D.π (hW.flow t (D.ι z)) : E))
+        (Ici 0))
+
+/-- The defining property of `LocalStableDisc.IsHessianStrictAntiRadius`. -/
+theorem isHessianStrictAntiRadius_def (ρ' : ℝ) :
+    D.IsHessianStrictAntiRadius ρ' ↔ ∀ z ∈ ball (0 : A.stableSubspace) ρ',
       (∀ t, 0 ≤ t →
         D.π (hW.flow t (D.ι z)) ∈ ball 0 D.ρ ∧ D.ι (D.π (hW.flow t (D.ι z))) = hW.flow t (D.ι z)) ∧
       (z ≠ 0 → (∀ t, 0 ≤ t → ∃ d < 0, HasDerivAt (fun s ↦
-        -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
-          (D.π (hW.flow s (D.ι z))) (D.π (hW.flow s (D.ι z)))) d t) ∧
+        -criticalHessian 𝓘(ℝ, E) f p (D.π (hW.flow s (D.ι z)) : E)
+          (D.π (hW.flow s (D.ι z)) : E)) d t) ∧
         StrictAntiOn (fun t ↦
-          -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
-            (D.π (hW.flow t (D.ι z))) (D.π (hW.flow t (D.ι z))))
-          (Ici 0)) := by
+          -criticalHessian 𝓘(ℝ, E) f p (D.π (hW.flow t (D.ι z)) : E)
+            (D.π (hW.flow t (D.ι z)) : E))
+          (Ici 0)) :=
+  Iff.rfl
+
+/-- **`-H` decreases along a local stable disc.** Let `D` be a local stable disc, with radius
+`ρ`, of a nondegenerate critical point `p` of the function `f` of a Weinstein structure
+`(ω, X, f)`, over the stable subspace of the linearization `A` of `X` at `p`. There is a radius
+`ρ' ∈ (0, ρ]` on which the negative of the critical Hessian of `f` at `p`, read through the left
+inverse of `D`, decreases strictly along the forward orbits of the nonzero points of the disc
+(`LocalStableDisc.IsHessianStrictAntiRadius`). -/
+theorem exists_forall_flow_strictAntiOn
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) :
+    ∃ ρ' ∈ Ioc 0 D.ρ, D.IsHessianStrictAntiRadius ρ' := by
+  simp only [isHessianStrictAntiRadius_def, criticalHessian_def]
   obtain ⟨C, δ₁, hδ₁, hC⟩ := D.exists_norm_centeredExtChartAt_ι_le
   set e := extChartAt 𝓘(ℝ, E) p
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
