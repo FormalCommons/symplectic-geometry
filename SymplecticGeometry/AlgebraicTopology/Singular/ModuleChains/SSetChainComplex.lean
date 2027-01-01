@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.TopAdj
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
+public import TauCeti.AlgebraicTopology.Singular.Relative
 
 /-!
 # Singular chains as the chain complex of the singular simplicial set
@@ -22,7 +23,11 @@ says how the resulting `eqToHom` acts on chains:
 * `TauCeti.singularChains_obj`: `(singularChains R).obj X` is
   `(TopCat.toSSet.obj X).chainComplex (ModuleCat.of R R)`;
 * `TauCeti.eqToHom_singularChains_obj_X_apply`: in each degree, the `eqToHom` of that equality
-  sends a chain to itself.
+  sends a chain to itself;
+* `TopPair.singularChainComplexπ_f_singularChains_map_f_apply`: on each chain, the quotient map
+  onto the relative singular chains is natural in maps of pairs, with the ambient chains in the
+  form `singularChains R` (Tau Ceti's `TopPair.singularChainComplexπ_pair_naturality` states the
+  square of chain maps with the ambient chains in the form `SSet.chainComplex`).
 -/
 
 public section
@@ -59,5 +64,27 @@ theorem eqToHom_singularChains_obj_X_apply (X : TopCat.{u}) (n : ℕ)
   rfl
 
 end TauCeti
+
+namespace TopPair
+
+open TauCeti
+
+variable (R : Type u) [Ring R]
+
+variable {R} in
+/-- **Naturality of the quotient onto relative chains, on chains.** For a map of pairs
+`f : P ⟶ Q` and a singular `j`-chain `x` of `P.fst`, the relative chain of `Q` of the
+pushforward of `x` along the ambient map of `f` is the image under the map of relative chains of
+`f` of the relative chain of `x`. -/
+theorem singularChainComplexπ_f_singularChains_map_f_apply {P Q : TopPair.{u}} (f : P ⟶ Q)
+    {j : ℕ} (x : ((singularChains R).obj P.fst).X j) :
+    ((Q.singularChainComplexπ (ModuleCat.of R R)).f j).hom
+        ((((singularChains R).map (Hom.fst f)).f j).hom x) =
+      ((singularChainComplexMap f (ModuleCat.of R R)).f j).hom
+        (((P.singularChainComplexπ (ModuleCat.of R R)).f j).hom x) :=
+  ConcreteCategory.congr_hom
+    (HomologicalComplex.congr_hom (singularChainComplexπ_pair_naturality f (ModuleCat.of R R)) j) x
+
+end TopPair
 
 end

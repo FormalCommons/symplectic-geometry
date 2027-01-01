@@ -39,7 +39,9 @@ $(-1)^{n j}$ of Tau Ceti's `TopPair.pushforwardCapChainMap` is $1$ here, since $
 degree `finrank ℝ (ULift ℂ) = 2`. Then, by `CochainComplex.mappingCone.desc`:
 
 * on the chains of the orbit pair, the map is the zero section $s$ followed by this cap
-  (`circleChains.thomComparisonInr`), $y \mapsto p_*(s_* y ⌢ \tau)$;
+  (`circleChains.thomComparisonInr`), $y \mapsto p_*(s_* y ⌢ \tau)$, which on the relative chain
+  of a singular chain of $B(Y)$ is `thomCapMap` after $s_*$
+  (`circleChains.thomComparisonInr_f_chainsFunctorπ_f_extendXIso_inv`);
 * on the chains of the total pair, it is the chain homotopy of the fibrewise homotopy
   `circleBorel.sphereBundleHomotopy` from $s \circ \pi$ to the inclusion of $E(Y)$ as the unit
   circle bundle, followed by the cap (`circleChains.thomComparisonHomotopy`, extended to cochain
@@ -319,6 +321,30 @@ theorem thomComparisonInr_def (P : CirclePair.{u}) :
     thomComparisonInr R P = extendMap (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
       (ModuleCat.of R R)).map (lineBundleZeroSection.app P) ≫ thomCapMap R P) _ :=
   (rfl)
+
+/-- **`thomComparisonInr` on the image of a singular chain**: for a singular chain `x` of degree
+`j + 2` of $B(Y)$, read in cochain degree `p` through `chainsFunctorπ`, the comparison map sends it
+to the image of its relative chain under the zero section followed by `thomCapMap R P` (with the
+identification `TopPair.singularChainComplexFunctor_obj_obj` of the two forms of the relative
+chains), read in the same cochain degree. -/
+theorem thomComparisonInr_f_chainsFunctorπ_f_extendXIso_inv (P : CirclePair.{u}) (j : ℕ) {p : ℤ}
+    (hq : (ComplexShape.embeddingUpIntLE 1).f (j + 2) = p)
+    (x : ((TauCeti.singularChains R).obj (base.obj P).fst).X (j + 2)) :
+    (thomComparisonInr R P).f p ((chainsFunctorπ R 1 (base.obj P)).f p
+      ((((TauCeti.singularChains R).obj (base.obj P).fst).extendXIso _ hq).inv x)) =
+      ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        (base.obj P)).extend (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))
+          |>.extendXIso (ComplexShape.embeddingUpIntLE 1) hq).inv
+        ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P).f
+          (j + 2)
+          ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R)).f
+            (j + 2) (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f (j + 2) x))) := by
+  rw [thomComparisonInr_def, extendMap_f _ _ hq]
+  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
+  rw [TopPair.singularChainComplexFunctor_obj_map]
+  congr 1
+  simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp]
 
 /-- **The homotopy behind the comparison map**: the chain homotopy of the fibrewise homotopy
 `circleBorel.sphereBundleHomotopy P`, from the Borel projection followed by the zero section to
