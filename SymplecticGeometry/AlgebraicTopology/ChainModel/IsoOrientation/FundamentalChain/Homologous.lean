@@ -7,8 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
+import SymplecticGeometry.Algebra.Homology.ModuleCat.HomologyEqToHom
+import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
-import TauCeti.AlgebraicTopology.Singular.Empty
 
 /-!
 # Isomorphisms of cells carry fundamental singular chains up to a boundary
@@ -28,15 +29,11 @@ naturality of the orientation classes under isomorphisms of cells
 (`SymplecticGeometry.PLCell.Iso.orientationEquivSingularHomology_orientationEquiv`) and since the
 fundamental singular chain in the closed stratum represents the orientation class
 (`SymplecticGeometry.PLCell.homologyπ_fundamentalSingularChainOn`). As the second space of the
-pair is empty, the quotient map from the singular chains of the closed stratum to the relative
-ones is an isomorphism of complexes (Mathlib's `SSetPair.isIso_chainComplexπ`, whose hypothesis
-Tau Ceti's `TopPair.hasDimensionLT_toSSetPair_left_of_isEmpty` supplies), so a relative boundary
-between the two chains is a boundary in the closed stratum, and then in `Y`.
+pair is empty, a relative boundary between the two chains is a boundary in the closed stratum
+(`TopPair.exists_d_eq_of_singularChainComplexπ_f_eq_d`), and then in `Y`.
 
 ## Main results
 
-* `TopPair.singularHomologyCongrDegreeIso_hom_homologyπ_moduleCatCyclesMk`: the change of degree
-  of relative singular homology on the class of a relative cycle.
 * `SymplecticGeometry.PLCell.Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d`:
   the pushforward of a fundamental singular chain along an isomorphism of cells is the
   fundamental singular chain of the transported orientation plus a boundary, when the target
@@ -55,27 +52,6 @@ noncomputable section
 open CategoryTheory TauCeti Set
 
 universe u
-
-namespace TopPair
-
-variable {k : Type u} [Ring k] (M : ModuleCat.{u} k) (P : TopPair.{u})
-
-/-- The change of degree of relative singular homology with coefficients in a module, along
-`m = n`, sends the class of a relative cycle `x` of degree `m` to the class of `x` moved to degree
-`n` along the same equality. -/
-theorem singularHomologyCongrDegreeIso_hom_homologyπ_moduleCatCyclesMk {m n : ℕ} (h : m = n)
-    (x : (P.singularChainComplex M).X m) (hx : ∀ j, (P.singularChainComplex M).d m j x = 0) :
-    (P.singularHomologyCongrDegreeIso M h).hom.hom
-        (((P.singularChainComplex M).homologyπ m).hom
-          (HomologicalComplex.moduleCatCyclesMk _ x _ rfl (hx _))) =
-      ((P.singularChainComplex M).homologyπ n).hom
-        (HomologicalComplex.moduleCatCyclesMk _
-          (((P.singularChainComplex M).XIsoOfEq h).hom.hom x) _ rfl
-          (by subst h; simpa using hx _)) := by
-  subst h
-  simp
-
-end TopPair
 
 namespace SymplecticGeometry.PLCell
 
@@ -102,7 +78,7 @@ theorem Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d (e : X �
   set M := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)
   set Q := Y.closedStratumPair t
   set F := e.closedStratumPairHom h
-  set K := (TopPair.toSSetPair.obj Q).right.chainComplex M
+  set K := (singularChains (ULift.{u} ℤ)).obj (TopCat.of (Y.stratum ⁻¹' Iic t))
   -- The two chains of the closed stratum of `t`, in degree `X.dim s`.
   set a : K.X (X.dim s) :=
     ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst F)) M).f (X.dim s)).hom
@@ -119,8 +95,8 @@ theorem Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d (e : X �
   erw [HomologicalComplex.homologyMap_homologyπ_moduleCatCyclesMk] at hcl
   have hcl' := congrArg (Q.singularHomologyCongrDegreeIso M ht).hom.hom hcl
   rw [← ModuleCat.comp_apply (Q.singularHomologyCongrDegreeIso M ht).inv, Iso.inv_hom_id,
-    ModuleCat.id_apply,
-    TopPair.singularHomologyCongrDegreeIso_hom_homologyπ_moduleCatCyclesMk] at hcl'
+    ModuleCat.id_apply, TopPair.singularHomologyCongrDegreeIso_hom,
+    (Q.singularChainComplex M).eqToHom_homologyπ_moduleCatCyclesMk ht] at hcl'
   -- So their images in the relative chains differ by a relative boundary.
   obtain ⟨y, hy⟩ := ((Q.singularChainComplex M).moduleCat_homologyπ_eq_iff
     (by simp : (ComplexShape.down ℕ).prev (X.dim s) = X.dim s + 1) _ _).mp hcl'.symm
@@ -143,16 +119,12 @@ theorem Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d (e : X �
       (Y.fundamentalSingularChainOn t (e.orientationEquiv h z))
   rw [h1, h2] at hy
   replace hy : ((Q.singularChainComplex M).d (X.dim s + 1) (X.dim s)).hom y =
-      ((Q.singularChainComplexπ M).f (X.dim s)).hom (a - c) := by
-    rw [hy, map_sub]
-  -- The second space of `Q` is empty, so the quotient map to the relative chains is invertible
-  -- and `a - c` is a boundary in the closed stratum.
-  have : IsIso (Q.singularChainComplexπ M) := SSetPair.isIso_chainComplexπ _ M
-  set b₀ := ((inv (Q.singularChainComplexπ M)).f (X.dim s + 1)).hom y
-  have hb₀ : (K.d (X.dim s + 1) (X.dim s)).hom b₀ = a - c := by
-    rw [HomologicalComplex.Hom.comm_apply, hy, ← ModuleCat.comp_apply,
-      ← HomologicalComplex.comp_f, IsIso.hom_inv_id, HomologicalComplex.id_f,
-      ModuleCat.id_apply]
+      ((Q.singularChainComplexπ M).f (X.dim s)).hom (a - c) :=
+    -- The chains `a` and `c` live in `K`, the source of the quotient map up to unfolding
+    -- `TopPair.toSSetPair_obj_right`, so `map_sub` is applied to them as a term.
+    hy.trans (map_sub ((Q.singularChainComplexπ M).f (X.dim s)).hom a c).symm
+  -- The second space of `Q` is empty, so `a - c` is a boundary in the closed stratum.
+  obtain ⟨b₀, hb₀⟩ := TopPair.exists_d_eq_of_singularChainComplexπ_f_eq_d Q (a - c) y hy
   -- Push everything forward to `Y` along the inclusion of the closed stratum.
   have hinc : TopPair.Hom.fst F ≫ TopCat.ofHom (ContinuousMap.subtypeVal (Y.stratum ⁻¹' Iic t)) =
       TopCat.ofHom (ContinuousMap.subtypeVal (X.stratum ⁻¹' Iic s)) ≫
@@ -177,20 +149,12 @@ theorem Iso.exists_singularChains_map_fundamentalSingularChain_eq_add_d (e : X �
       ((singularChains (ULift.{u} ℤ)).map ι) ht)
       (Y.fundamentalSingularChainOn t (e.orientationEquiv h z))).symm
   refine ⟨(((singularChains (ULift.{u} ℤ)).map ι).f (X.dim s + 1)).hom b₀, ?_⟩
-  -- `K` is the complex of singular chains of the closed stratum only up to unfolding
-  -- `TopPair.toSSetPair`, so `hb₀` is restated there.
-  have hb₀' : (((singularChains (ULift.{u} ℤ)).obj (TopCat.of (Y.stratum ⁻¹' Iic t))).d
-      (X.dim s + 1) (X.dim s)).hom b₀ = a - c := hb₀
   have hd : (((singularChains (ULift.{u} ℤ)).obj (TopCat.of Y)).d (X.dim s + 1) (X.dim s)).hom
       ((((singularChains (ULift.{u} ℤ)).map ι).f (X.dim s + 1)).hom b₀) =
       (((singularChains (ULift.{u} ℤ)).map ι).f (X.dim s)).hom (a - c) :=
     (HomologicalComplex.Hom.comm_apply ((singularChains (ULift.{u} ℤ)).map ι) _ _ b₀).trans
-      (congrArg (((singularChains (ULift.{u} ℤ)).map ι).f (X.dim s)).hom hb₀')
-  -- `erw`: the subtraction in `hs` is that of `K`, which is the subtraction of the singular
-  -- chains of the closed stratum only up to unfolding.
-  have hs := map_sub (((singularChains (ULift.{u} ℤ)).map ι).f (X.dim s)).hom a c
-  rw [hd]
-  erw [hs, ha, hc]
+      (congrArg (((singularChains (ULift.{u} ℤ)).map ι).f (X.dim s)).hom hb₀)
+  rw [hd, map_sub, ha, hc]
   exact (add_sub_cancel _ _).symm
 
 end SymplecticGeometry.PLCell

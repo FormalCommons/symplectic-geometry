@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Unit
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ProjectedFundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.Singular.IntCastULift
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChainHomologous
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain.Homologous
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
