@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Volume
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+import SymplecticGeometry.Analysis.Complex.SingularWeight
 import SymplecticGeometry.Analysis.Complex.WeightedMeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
@@ -44,6 +45,12 @@ continuous on `Ω`, there is `A` such that every `f` holomorphic on `Ω` with
 mean value inequality on a ball of fixed radius in the preferred chart, the one-ball step
 `DiffContOnCl.norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le` with `F₀ = 0`,
 combined with the same chart comparison as below; finitely many such neighbourhoods cover `K`.
+
+Last, the vanishing to first order of a holomorphic function `f` near `p` whose square is
+integrable against `‖φ - φ p‖ ^ (-2 (n + 1))`, for the preferred chart `φ` at `p`
+(`MDifferentiableOn.eq_zero_and_mfderiv_eq_zero_of_setLIntegral_div_ne_top`): the same chart
+comparison reduces it to the statement in a normed space,
+`DifferentiableOn.eq_zero_and_fderiv_eq_zero_of_setLIntegral_div_ne_top`.
 
 ## The argument
 
@@ -388,3 +395,66 @@ theorem IsCompact.exists_norm_sq_le_mul_of_setLIntegral_le {K Ω : Set M} (hK : 
   obtain ⟨A, hA⟩ := hK.exists_norm_sq_le_mul_of_setLIntegral_mul_exp_le (E := E) hΩ hKΩ
     (continuousOn_const (c := (0 : ℝ)))
   exact ⟨A, fun f hf a ha hint ↦ hA f hf a ha (by simpa using hint)⟩
+
+/-- **A holomorphic function square-integrable against `‖φ - φ p‖ ^ (-2 (n + 1))` in a chart
+vanishes to first order at `p`.** Let `M` be a complex manifold modelled on a finite-dimensional
+complex space `E`, with a continuous Riemannian metric and its volume `μ`, `n = finrank ℂ E`, and
+`φ` the preferred chart at `p`. Let `f : M → F` be holomorphic on a neighbourhood `U` of `p`. If
+the integral of `‖f‖ ^ 2 / ‖φ - φ p‖ ^ (2 * (n + 1))` over the part of `U` in the source of `φ`
+is finite, then `f p = 0` and the differential of `f` at `p` is zero. -/
+theorem MDifferentiableOn.eq_zero_and_mfderiv_eq_zero_of_setLIntegral_div_ne_top
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F] {f : M → F} {p : M}
+    {U : Set M} (hf : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, F) f U) (hU : U ∈ 𝓝 p)
+    (hI : ∫⁻ y in U ∩ (extChartAt 𝓘(ℂ, E) p).source, ‖f y‖ₑ ^ 2 /
+        ‖extChartAt 𝓘(ℂ, E) p y - extChartAt 𝓘(ℂ, E) p p‖ₑ ^ (2 * (finrank ℂ E + 1))
+        ∂riemannianVolume 𝓘(ℝ, E) M ≠ (⊤ : ℝ≥0∞)) :
+    f p = 0 ∧ mfderiv 𝓘(ℂ, E) 𝓘(ℂ, F) f p = 0 := by
+  have heC : extChartAt 𝓘(ℂ, E) p = extChartAt 𝓘(ℝ, E) p := by
+    rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
+      ModelWithCorners.extChartAt_restrictScalars]
+  rw [heC] at hI
+  set e := extChartAt 𝓘(ℝ, E) p
+  set Ω := interior (U ∩ e.source)
+  have hΩ : IsOpen Ω := isOpen_interior
+  have hpΩ : p ∈ Ω := mem_interior_iff_mem_nhds.2 (inter_mem hU (extChartAt_source_mem_nhds p))
+  set D := e.target ∩ e.symm ⁻¹' Ω
+  have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage hΩ p
+  have hpD : e p ∈ D := ⟨mem_extChartAt_target p, by simpa [e] using hpΩ⟩
+  obtain ⟨r, hr, hrD⟩ := nhds_basis_closedBall.mem_iff.1 (hD.mem_nhds hpD)
+  -- The chart comparison on `closedBall (e p) r`, for the weight `0`.
+  obtain ⟨C, hC, hCle⟩ :=
+    exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict
+      (I := 𝓘(ℝ, E)) hΩ (continuousOn_const (c := (0 : ℝ))) p Measure.addHaar
+      (isCompact_closedBall _ _) hrD
+  set f' := f ∘ e.symm
+  have hf' : DifferentiableOn ℂ f' D := by
+    have h := mdifferentiableOn_iff_differentiableOn.1 (hf.comp
+      ((mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := p)).mono
+        (inter_subset_left (t := (extChartAt 𝓘(ℂ, E) p).symm ⁻¹' Ω)))
+      fun z hz ↦ by rw [heC] at hz ⊢; exact (interior_subset (s := U ∩ e.source) hz.2).1)
+    rwa [heC] at h
+  set g : M → ℝ≥0∞ := fun y ↦ ‖f y‖ₑ ^ 2 / ‖e y - e p‖ₑ ^ (2 * (finrank ℂ E + 1))
+  have hint : ∫⁻ y in ball (e p) r, ‖f' y‖ₑ ^ 2 / ‖y - e p‖ₑ ^ (2 * (finrank ℂ E + 1))
+      ∂Measure.addHaar ≠ (⊤ : ℝ≥0∞) := by
+    refine ne_top_of_le_ne_top (ENNReal.mul_ne_top hC hI) ?_
+    calc _ ≤ ∫⁻ y in closedBall (e p) r, g (e.symm y) ∂Measure.addHaar := by
+          refine (lintegral_mono_set ball_subset_closedBall).trans_eq
+            (setLIntegral_congr_fun measurableSet_closedBall fun y hy ↦ ?_)
+          simp only [g, f', Function.comp_apply, e.right_inv (hrD hy).1]
+      _ ≤ C * ∫⁻ q, g q ∂(riemannianVolume 𝓘(ℝ, E) M).weightedRestrict Ω fun _ ↦ 0 :=
+          hCle g
+      _ ≤ _ := by
+          rw [MeasureTheory.lintegral_weightedRestrict aemeasurable_const]
+          simp only [neg_zero, Real.exp_zero, ENNReal.ofReal_one, one_mul]
+          gcongr
+          exact interior_subset
+  obtain ⟨h0, hd⟩ := DifferentiableOn.eq_zero_and_fderiv_eq_zero_of_setLIntegral_div_ne_top
+    (hf'.mono (ball_subset_closedBall.trans hrD)) hr hint
+  have hp : e.symm (e p) = p := e.left_inv (mem_extChartAt_source p)
+  refine ⟨by simpa [f', hp] using h0, ?_⟩
+  have hdiff : DifferentiableAt ℂ (f ∘ (extChartAt 𝓘(ℂ, E) p).symm) (extChartAt 𝓘(ℂ, E) p p) := by
+    rw [heC]; exact hf'.differentiableAt (hD.mem_nhds hpD)
+  have hd' : fderiv ℂ (f ∘ (extChartAt 𝓘(ℂ, E) p).symm) (extChartAt 𝓘(ℂ, E) p p) = 0 := by
+    rw [heC]; exact hd
+  exact (TauCeti.mfderiv_eq_zero_iff_fderiv_comp_extChartAt_symm_eq_zero
+    (mem_extChartAt_source p) hdiff).2 hd'
