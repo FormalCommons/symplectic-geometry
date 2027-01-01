@@ -20,7 +20,7 @@ import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
-# Pointwise bounds along a `C¹` map from a weighted `L²` bound on a complex manifold
+# Pointwise bounds from a weighted `L²` bound on a complex manifold
 
 Let `M` be a complex manifold modelled on a finite-dimensional complex space `E` of complex
 dimension `n`, with a continuous Riemannian metric and its volume `μ`. Let `P` be a subset
@@ -34,6 +34,15 @@ constant `A` that depends neither on `t`, nor on `H`, nor on the point
 
 Bounding the derivative along `γ` rather than on `M` avoids measuring tangent vectors of `M` in
 charts that change from point to point.
+
+The file also has the plain mean value bound on `M`: for `Ω ⊆ M` open, `K ⊆ Ω` compact and `ψ`
+continuous on `Ω`, there is `A` such that every `f` holomorphic on `Ω` with
+`∫_Ω |f|² e^{-ψ} dμ ≤ a` has `|f|² ≤ A a` on `K`
+(`IsCompact.exists_norm_sq_le_mul_of_setLIntegral_mul_exp_le`, and without weight
+`IsCompact.exists_norm_sq_le_mul_of_setLIntegral_le`). Near each point of `K`, it is the `L²`
+mean value inequality on a ball of fixed radius in the preferred chart, the one-ball step
+`DiffContOnCl.norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le` with `F₀ = 0`,
+combined with the same chart comparison as below; finitely many such neighbourhoods cover `K`.
 
 ## The argument
 
@@ -276,3 +285,107 @@ theorem IsCompact.exists_norm_sub_sq_le_and_norm_fderiv_comp_sub_sq_le_of_setLIn
     obtain ⟨r, hr, hbd⟩ := exists_bounds_near hW hΩ hPW hPΩ hF₀ hF₀P hρ hρ0 hρP hU hγ hK hKU
       hKP hx₀
     exact ⟨K ∩ closedBall x₀ r, inter_mem_nhdsWithin K (closedBall_mem_nhds x₀ hr), hbd⟩
+
+/-- The mean value bound near one point `x₀` of `Ω`: it holds on a neighbourhood of `x₀`, read in
+the preferred chart at `x₀`. -/
+private theorem exists_norm_sq_le_mul_near {Ω : Set M} (hΩ : IsOpen Ω) {ψ : M → ℝ}
+    (hψ : ContinuousOn ψ Ω) {x₀ : M} (hx₀ : x₀ ∈ Ω) :
+    ∃ N ∈ 𝓝 x₀, ∃ A : ℝ, ∀ f : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) f Ω → ∀ a : ℝ, 0 ≤ a →
+      ∫⁻ x in Ω, ‖f x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-ψ x))
+          ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
+      ∀ x ∈ N, ‖f x‖ ^ 2 ≤ A * a := by
+  have : ProperSpace E := FiniteDimensional.proper ℂ E
+  have heC : extChartAt 𝓘(ℂ, E) x₀ = extChartAt 𝓘(ℝ, E) x₀ := by
+    rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
+      ModelWithCorners.extChartAt_restrictScalars]
+  set e := extChartAt 𝓘(ℝ, E) x₀
+  set D := e.target ∩ e.symm ⁻¹' Ω
+  have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage hΩ x₀
+  have hx₀D : e x₀ ∈ D := ⟨mem_extChartAt_target x₀, by simpa [e] using hx₀⟩
+  obtain ⟨r, hr, hrD⟩ := nhds_basis_closedBall.mem_iff.1 (hD.mem_nhds hx₀D)
+  -- The chart comparison on `closedBall (e x₀) r`, for the weight `ψ`.
+  obtain ⟨C, hC, hCle⟩ :=
+    exists_setLIntegral_addHaar_comp_extChartAt_symm_le_mul_lintegral_weightedRestrict
+      (I := 𝓘(ℝ, E)) hΩ hψ x₀ Measure.addHaar (isCompact_closedBall _ _) hrD
+  set c := C.toReal
+  set v := (Measure.addHaar : Measure E).real (ball (0 : E) (r / 2))
+  refine ⟨e.source ∩ e ⁻¹' ball (e x₀) (r / 2),
+    inter_mem (extChartAt_source_mem_nhds x₀)
+      (continuousAt_extChartAt x₀ (ball_mem_nhds _ (half_pos hr))),
+    2 * c / v, fun f hf a ha hint x hx ↦ ?_⟩
+  set f' := f ∘ e.symm
+  have hf' : DifferentiableOn ℂ f' D := by
+    have h := mdifferentiableOn_iff_differentiableOn.1 (hf.comp
+      ((mdifferentiableOn_extChartAt_symm (I := 𝓘(ℂ, E)) (x := x₀)).mono inter_subset_left)
+      fun z hz ↦ hz.2)
+    rwa [heC] at h
+  -- The ball of radius `r / 2` about the chart image of `x` lies in `closedBall (e x₀) r`.
+  set z := e x
+  have hzr : dist z (e x₀) < r / 2 := hx.2
+  have hcl : closedBall z (r / 2) ⊆ closedBall (e x₀) r :=
+    closedBall_subset_closedBall' (by linarith)
+  have hint' : ∫⁻ y in ball z (r / 2), ‖f' y - 0‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(0 : ℝ)))
+      ∂Measure.addHaar ≤ ENNReal.ofReal (c * a) := by
+    simp only [sub_zero, neg_zero, Real.exp_zero, ENNReal.ofReal_one, mul_one]
+    calc _ ≤ ∫⁻ y in closedBall (e x₀) r, ‖f' y‖ₑ ^ 2 ∂Measure.addHaar :=
+          lintegral_mono_set (ball_subset_closedBall.trans hcl)
+      _ ≤ C * ∫⁻ p in Ω, ‖f p‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-ψ p))
+          ∂riemannianVolume 𝓘(ℝ, E) M := by
+          refine (hCle fun p ↦ ‖f p‖ₑ ^ 2).trans_eq ?_
+          rw [MeasureTheory.lintegral_weightedRestrict (hψ.aemeasurable hΩ.measurableSet)]
+          simp_rw [mul_comm (ENNReal.ofReal _)]
+      _ ≤ C * ENNReal.ofReal a := by gcongr
+      _ = ENNReal.ofReal (c * a) := by
+          rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hC]
+  -- The `L²` mean value bound on `ball z (r / 2)`, with `F₀ = 0` and the weight `1`.
+  obtain ⟨hmv, -⟩ :=
+    ((hf'.mono (hcl.trans hrD)).diffContOnCl_ball
+      le_rfl).norm_sub_sq_le_and_norm_fderiv_sub_sq_le_of_setLIntegral_le (μ := Measure.addHaar)
+      (half_pos hr) continuousOn_const (L := 0) (B := 0) (by simp)
+      (mul_nonneg ENNReal.toReal_nonneg ha) (fun _ _ ↦ le_rfl) hint'
+  rw [Measure.addHaar_real_ball_center, sub_zero,
+    show f' z = f x from congrArg f (e.left_inv hx.1)] at hmv
+  calc ‖f x‖ ^ 2 ≤ 2 * (Real.exp 0 * (c * a) / v) + 2 * 0 ^ 2 * (r / 2) ^ 4 := hmv
+    _ = 2 * c / v * a := by rw [Real.exp_zero]; ring
+
+/-- **A uniform bound on a compact set from a weighted `L²` bound, for holomorphic functions on a
+complex manifold.** Let `M` be a complex manifold modelled on a finite-dimensional complex space
+`E`, with a continuous Riemannian metric and its volume `μ`, let `Ω ⊆ M` be open, `K ⊆ Ω` compact
+and `ψ : M → ℝ` continuous on `Ω`. There is `A` such that for every `f : M → ℂ` holomorphic on `Ω`
+and every `a ≥ 0` with `∫_Ω ‖f‖² e^{-ψ} dμ ≤ a`, `‖f x‖ ^ 2 ≤ A * a` at every `x ∈ K`. -/
+theorem IsCompact.exists_norm_sq_le_mul_of_setLIntegral_mul_exp_le {K Ω : Set M}
+    (hK : IsCompact K) (hΩ : IsOpen Ω) (hKΩ : K ⊆ Ω) {ψ : M → ℝ} (hψ : ContinuousOn ψ Ω) :
+    ∃ A : ℝ, ∀ f : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) f Ω → ∀ a : ℝ, 0 ≤ a →
+      ∫⁻ x in Ω, ‖f x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-ψ x))
+          ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
+      ∀ x ∈ K, ‖f x‖ ^ 2 ≤ A * a := by
+  refine hK.induction_on (p := fun S ↦ ∃ A : ℝ, ∀ f : M → ℂ,
+      MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) f Ω → ∀ a : ℝ, 0 ≤ a →
+      ∫⁻ x in Ω, ‖f x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-ψ x))
+          ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
+      ∀ x ∈ S, ‖f x‖ ^ 2 ≤ A * a)
+    ⟨0, by simp⟩ ?_ ?_ ?_
+  · rintro S T hST ⟨A, h⟩
+    exact ⟨A, fun f hf a ha hint x hx ↦ h f hf a ha hint x (hST hx)⟩
+  · rintro S T ⟨A₁, h₁⟩ ⟨A₂, h₂⟩
+    refine ⟨max A₁ A₂, fun f hf a ha hint x hx ↦ ?_⟩
+    rcases hx with hx | hx
+    · exact (h₁ f hf a ha hint x hx).trans (by gcongr; exact le_max_left _ _)
+    · exact (h₂ f hf a ha hint x hx).trans (by gcongr; exact le_max_right _ _)
+  · intro x₀ hx₀
+    obtain ⟨N, hN, A, hA⟩ := exists_norm_sq_le_mul_near (E := E) hΩ hψ (hKΩ hx₀)
+    exact ⟨N, mem_nhdsWithin_of_mem_nhds hN, A, hA⟩
+
+/-- **A uniform bound on a compact set from an `L²` bound, for holomorphic functions on a complex
+manifold.** Let `M` be a complex manifold modelled on a finite-dimensional complex space `E`, with
+a continuous Riemannian metric and its volume `μ`, let `Ω ⊆ M` be open and `K ⊆ Ω` compact. There
+is `A` such that for every `f : M → ℂ` holomorphic on `Ω` and every `a ≥ 0` with
+`∫_Ω ‖f‖² dμ ≤ a`, `‖f x‖ ^ 2 ≤ A * a` at every `x ∈ K`. -/
+theorem IsCompact.exists_norm_sq_le_mul_of_setLIntegral_le {K Ω : Set M} (hK : IsCompact K)
+    (hΩ : IsOpen Ω) (hKΩ : K ⊆ Ω) :
+    ∃ A : ℝ, ∀ f : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) f Ω → ∀ a : ℝ, 0 ≤ a →
+      ∫⁻ x in Ω, ‖f x‖ₑ ^ 2 ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
+      ∀ x ∈ K, ‖f x‖ ^ 2 ≤ A * a := by
+  obtain ⟨A, hA⟩ := hK.exists_norm_sq_le_mul_of_setLIntegral_mul_exp_le (E := E) hΩ hKΩ
+    (continuousOn_const (c := (0 : ℝ)))
+  exact ⟨A, fun f hf a ha hint ↦ hA f hf a ha (by simpa using hint)⟩
