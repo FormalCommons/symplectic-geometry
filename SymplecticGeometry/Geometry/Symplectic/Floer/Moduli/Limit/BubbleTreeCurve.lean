@@ -10,6 +10,7 @@ public import TauCeti.Combinatorics.DepthFirstForest.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.ParentForest
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
@@ -441,7 +442,7 @@ def nodeData : FlagPairData T.ι {i // i ≠ T.root} (fun _ ↦ OnePoint ℂ) wh
       have hg := (Option.some_get (T.isSome_parent g.property)).symm
       rw [← hfg] at hg
       rw [Subtype.ext
-        (T.injOn_w _ hf hg (equivRealProdCLM.symm.injective (OnePoint.coe_injective hwfg)))]
+        (T.injOn_w _ hf hg (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective hwfg))]
     · exact absurd h.2 (OnePoint.coe_ne_infty _)
     · exact absurd h.2.symm (OnePoint.coe_ne_infty _)
     · rw [Subtype.ext h.1]

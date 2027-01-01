@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import TauCeti.SetTheory.Cardinal.Finite
 
 /-!
@@ -83,7 +84,7 @@ theorem two_lt_encard_specialPoints_componentEquiv_inr (x : (i : Fin (L.k + 1)) 
     BubbleLevelTree.specialPoints_treeCurve]
   set f : (L.tree x).ι → OnePoint ℂ := fun b ↦ ((equivRealProdCLM.symm ((L.tree x).w b) : ℂ))
   have hf : f b₁ ≠ f b₂ := fun h ↦ hne (Subtype.ext ((L.tree x).injOn_w a hb₁ hb₂
-    (equivRealProdCLM.symm.injective (OnePoint.coe_injective h))))
+    (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective h)))
   refine (by norm_num : (2 : ℕ∞) < 3).trans_le ?_
   rw [← ENat.card_coe_set_eq]
   exact ENat.three_le_card_of_ne (a := ⟨∞, mem_insert _ _⟩)
