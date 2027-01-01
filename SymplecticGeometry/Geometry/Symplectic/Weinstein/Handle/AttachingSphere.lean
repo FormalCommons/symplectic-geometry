@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
@@ -200,13 +200,12 @@ on one orbit, which crosses `σ` only once. It is onto the part of the stable se
 `y` since the orbit meets the level `a` only once. In an elementary cobordism, the critical level
 `c = f p` bounds such a band, so the elementary version is a corollary.
 
-For horizontality, the contact form at a boundary point `w` of the sublevel is `-ι_Y σ`, with
-`σ` and `Y` the pullbacks of `ω` and `X` along the inclusion `ι` of the sublevel into `M`. Since
-the differential of `ι` is invertible, it sends `Y w` to `X (ι w)`, so `ι_Y σ` is the pullback of
-`ι_X ω` along `ι` (`TauCeti.mpullback_interior_at`). With the chain rule, the contact form on a
-tangent vector of the map is `ι_X ω` on its image in `M`, which vanishes by
+For horizontality, the contact form on a tangent vector of a map into the boundary of the sublevel
+is `-ι_X ω` on its image in `M`
+(`SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel`,
+which proves this for any regular sublevel that is a strong filling), and `ι_X ω` vanishes there
+by
 `SymplecticGeometry.IsWeinsteinStructure.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet`.
-No smoothness of the map is needed: where it is not differentiable, its differential is zero.
 
 The attaching sphere lifts the injective immersion `τ` into the level `a` to the boundary of the
 sublevel, which is that level (`TauCeti.boundary_scalarRegularSublevel`). Tau Ceti's
@@ -890,31 +889,10 @@ theorem isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stabl
   have hf := hW.isGeneralizedMorse.contMDiff
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) ha hn
   have := isManifold_scalarRegularSublevel ha hn (by simp) hf
-  have hι := contMDiff_subtypeVal_scalarRegularSublevel ha hn (by simp) hf
-  have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) ha hn
-  have hb :=
-    (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞)) {x | f x ≤ a}).contMDiff
   intro γ hs
-  rw [isHorizontalMap_iff_range_mfderiv_le]
-  intro y
-  by_cases hγ : MDifferentiableAt IN (𝓡 n) γ y
-  swap
-  · simp [mfderiv_zero_of_not_mdifferentiableAt hγ]
-  rintro _ ⟨v, rfl⟩
-  let w : {x | f x ≤ a} := (γ y).val
-  have hιw : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ, E) Subtype.val w :=
-    (hι w).mdifferentiableAt (by simp)
-  have hbw := (hb (γ y)).mdifferentiableAt (by simp)
-  have hbγ := hbw.comp y hγ
-  have h0 := hW.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet hp
-    (hιw.comp y hbγ) hs v
-  rw [mfderiv_comp_apply y hιw hbγ, mfderiv_comp_apply y hbw hγ, Function.comp_apply,
-    Function.comp_apply, ← mpullback_apply_one, mpullback_interior_at _ _ _ _
-    (VectorField.mfderiv_apply_mpullback (hinv w) X)] at h0
-  rw [SmoothForm.mem_kerDistribution, coe_fillingContactForm, Pi.neg_apply,
-    neg_apply, mpullback_apply_one, IsStrongFilling.coe_fieldSection,
-    SmoothForm.coe_mpullback]
-  exact neg_eq_zero.2 h0
+  exact isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel hn hf ha
+    (fun hs hγ v ↦ hW.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet hp hγ hs v)
+    (hW.isWeinsteinDomain_scalarRegularSublevel hn ha).isStrongFilling hs
 
 end Horizontal
 
