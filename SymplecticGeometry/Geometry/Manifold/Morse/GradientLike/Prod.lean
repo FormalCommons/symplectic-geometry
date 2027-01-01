@@ -103,11 +103,7 @@ theorem prodVectorField (hX : IsGradientLike f X) (hY : IsGradientLike g Y)
     let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g₁.toRiemannianMetric⟩
     let : RiemannianBundle (fun y : N ↦ TangentSpace 𝓘(ℝ, E') y) := ⟨g₂.toRiemannianMetric⟩
     -- The product metric is the one that Tau Ceti's scoped instance builds from the factors.
-    have hinst : (⟨(g₁.prodTangentSpace g₂).toRiemannianMetric⟩ :
-        RiemannianBundle (fun p : M × N ↦ TangentSpace (𝓘(ℝ, E).prod 𝓘(ℝ, E')) p)) =
-        instRiemannianBundleProd := by
-      rw [ContMDiffRiemannianMetric.prodTangentSpace_toRiemannianMetric]
-      exact congrArg RiemannianBundle.mk riemannianBundleProd_g.symm
+    have hinst := g₁.prodTangentSpace_riemannianBundle_eq_instRiemannianBundleProd g₂
     have hgrad :
         letI : RiemannianBundle (fun p : M × N ↦ TangentSpace (𝓘(ℝ, E).prod 𝓘(ℝ, E')) p) :=
           ⟨(g₁.prodTangentSpace g₂).toRiemannianMetric⟩
