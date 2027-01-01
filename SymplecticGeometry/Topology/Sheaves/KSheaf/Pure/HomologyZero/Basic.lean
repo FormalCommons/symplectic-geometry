@@ -187,12 +187,14 @@ lemma homologyZeroKSheafMap_id : hF.homologyZeroKSheafMap hF (𝟙 F) = 𝟙 _ :
   ext1
   simp [homologyZeroKSheafMap_hom]
 
-/-- `homologyZeroKSheafMap` sends a composition to the composition. It is not a `simp` lemma, since
-its left side does not determine the purity `hG` of the middle K-presheaf. -/
+/-- `homologyZeroKSheafMap` sends a composition to the composition. The composite of the two maps
+is on the left, where the purity `hG` of the middle K-presheaf appears, so that `simp` can merge
+such composites. -/
+@[reassoc (attr := simp)]
 lemma homologyZeroKSheafMap_comp {H : KPresheaf (CochainComplex (ModuleCat.{w} R) ℤ) X}
     (hH : H.IsPure) (φ : F ⟶ G) (ψ : G ⟶ H) :
-    hF.homologyZeroKSheafMap hH (φ ≫ ψ) =
-      hF.homologyZeroKSheafMap hG φ ≫ hG.homologyZeroKSheafMap hH ψ := by
+    hF.homologyZeroKSheafMap hG φ ≫ hG.homologyZeroKSheafMap hH ψ =
+      hF.homologyZeroKSheafMap hH (φ ≫ ψ) := by
   ext1
   simp [homologyZeroKSheafMap_hom]
 
@@ -215,13 +217,17 @@ lemma homologyZeroSheafMap_def (φ : F ⟶ G) :
 lemma homologyZeroSheafMap_id : hF.homologyZeroSheafMap hF (𝟙 F) = 𝟙 _ := by
   simp [homologyZeroSheafMap_def]
 
-/-- `homologyZeroSheafMap` sends a composition to the composition. It is not a `simp` lemma, since
-its left side does not determine the purity `hG` of the middle K-presheaf. -/
+/-- `homologyZeroSheafMap` sends a composition to the composition. The composite of the two maps
+is on the left, where the purity `hG` of the middle K-presheaf appears, so that `simp` can merge
+such composites. -/
+@[reassoc (attr := simp)]
 lemma homologyZeroSheafMap_comp {H : KPresheaf (CochainComplex (ModuleCat.{w} R) ℤ) X}
     (hH : H.IsPure) (φ : F ⟶ G) (ψ : G ⟶ H) :
-    hF.homologyZeroSheafMap hH (φ ≫ ψ) =
-      hF.homologyZeroSheafMap hG φ ≫ hG.homologyZeroSheafMap hH ψ := by
-  simp [homologyZeroSheafMap_def, homologyZeroKSheafMap_comp _ hG]
+    hF.homologyZeroSheafMap hG φ ≫ hG.homologyZeroSheafMap hH ψ =
+      hF.homologyZeroSheafMap hH (φ ≫ ψ) := by
+  rw [homologyZeroSheafMap_def, homologyZeroSheafMap_def, homologyZeroSheafMap_def,
+    ← homologyZeroKSheafMap_comp hF hG hH, Functor.map_comp]
+  simp
 
 /-- The isomorphisms `homologyZeroSheafStalkIso` are natural: on the stalks at `x`,
 `hF.homologyZeroSheafMap hG φ` is the map induced by `φ` on the cohomology in degree `0` of the
