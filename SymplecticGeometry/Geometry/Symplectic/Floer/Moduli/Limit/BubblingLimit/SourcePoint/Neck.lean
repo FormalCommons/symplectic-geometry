@@ -128,7 +128,7 @@ theorem tendsto_comp_u_sourcePoint_inr_center_add_smul {i : Fin (B.k + 1)} {z : 
     Tendsto (fun ν ↦ e ((y ν).u (h.sourcePoint i z (.inr n) (cQ x ν + εQ x ν • w ν) ν))) atTop
       (𝓝 (e ((h.T i z).sphere n ∞))) := by
   have hε₀ : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν ≠ 0 :=
-    ((h.T i z).prop c₀).eventually_pos.mono fun _ hε ↦ hε.ne'
+    (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot c₀
   have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
     (h.T i z).eventually_ε_mul_ε'_ne_zero hε₀
   -- Read at `n`, the points of `Q` other than the centre of `n`, and then the points of `x`, are
