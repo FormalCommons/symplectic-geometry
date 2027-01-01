@@ -65,7 +65,12 @@ continuous map.
   a map `φ` from a diagram on `X` pushed forward along `f` to a diagram on `Y` pushed forward
   along `g`, `TopCat.KPresheaf.intervalDiagramTotalPushforwardMap N φ` is the map of flag totals
   of `φ` read between the pushforwards of the flag totals through
-  `intervalDiagramTotalPushforwardIso`. These maps compose
+  `intervalDiagramTotalPushforwardIso`: the identification for `f` followed by it is the map of
+  flag totals of `φ` followed by the identification for `g`
+  (`intervalDiagramTotalPushforwardIso_hom_comp_intervalDiagramTotalPushforwardMap`), and after
+  the pushforward of the inclusion of a vertex it is the component of `φ` there
+  (`pushforward_map_intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardMap`). These
+  maps compose
   (`intervalDiagramTotalPushforwardMap_comp`, `intervalDiagramTotalPushforwardMap_id`). The
   pushforward of a map of flag totals is such a map
   (`pushforward_map_intervalDiagramTotalMap`), and so are the components at a flag total of
@@ -500,6 +505,31 @@ theorem intervalDiagramTotalPushforwardMap_def
       (intervalDiagramTotalPushforwardIso f pf D N).inv ≫ intervalDiagramTotalMap N φ ≫
         (intervalDiagramTotalPushforwardIso g pg D' N).hom :=
   (rfl)
+
+/-- **The square characterizing the map of flag totals between pushforwards.** The identification
+for `f` followed by `intervalDiagramTotalPushforwardMap N φ` is the map of flag totals of `φ`
+followed by the identification for `g`. -/
+@[reassoc (attr := simp)]
+theorem intervalDiagramTotalPushforwardIso_hom_comp_intervalDiagramTotalPushforwardMap
+    (φ : D ⋙ pushforward f pf ⟶ D' ⋙ pushforward g pg) :
+    (intervalDiagramTotalPushforwardIso f pf D N).hom ≫ intervalDiagramTotalPushforwardMap N φ =
+      intervalDiagramTotalMap N φ ≫ (intervalDiagramTotalPushforwardIso g pg D' N).hom := by
+  rw [intervalDiagramTotalPushforwardMap_def, Iso.hom_inv_id_assoc]
+
+/-- The pushforward along `f` of the inclusion of a vertex `m` into the flag total of `D`, followed
+by the map of flag totals between pushforwards of `φ`, is the component of `φ` at `m` followed by
+the pushforward along `g` of the inclusion of `m` into the flag total of `D'`. -/
+@[reassoc (attr := simp)]
+theorem pushforward_map_intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardMap
+    (φ : D ⋙ pushforward f pf ⟶ D' ⋙ pushforward g pg) (m : S) :
+    (pushforward f pf).map (intervalDiagramTotalVertexι D N m) ≫
+        intervalDiagramTotalPushforwardMap N φ =
+      φ.app (op (NonemptyInterval.pure m)) ≫
+        (pushforward g pg).map (intervalDiagramTotalVertexι D' N m) := by
+  rw [← intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom, Category.assoc,
+    intervalDiagramTotalPushforwardIso_hom_comp_intervalDiagramTotalPushforwardMap,
+    intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap_assoc,
+    intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom]
 
 /-- The map of flag totals between pushforwards of the identity is the identity. -/
 @[simp]

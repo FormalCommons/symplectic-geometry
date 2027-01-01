@@ -282,19 +282,15 @@ theorem virtualComplexStratumMap_eq_intervalDiagramTotalMap :
       {W : KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Yₜ}
       (φ : Dₛ ⋙ pushforward fₛ pₛ ⟶ D ⋙ pushforward g pg ⋙ pushforward fₜ pₜ)
       (ι : D ⋙ pushforward g pg ⟶ Dₜ) (R : intervalDiagramTotal Dₜ N ⟶ W),
-      ((intervalDiagramTotalPushforwardIso fₛ pₛ Dₛ N).inv ≫
-          intervalDiagramTotalMap N φ ≫
-          (intervalDiagramTotalPushforwardIso fₜ pₜ (D ⋙ pushforward g pg) N).hom ≫
+      (intervalDiagramTotalPushforwardMap (D' := D ⋙ pushforward g pg) N φ ≫
           (pushforward fₜ pₜ).map (intervalDiagramTotalPushforwardIso g pg D N).hom) ≫
         (pushforward fₜ pₜ).map
           ((intervalDiagramTotalPushforwardIso g pg D N).inv ≫ intervalDiagramTotalMap N ι ≫ R) =
       intervalDiagramTotalPushforwardMap N (φ ≫ Functor.whiskerRight ι (pushforward fₜ pₜ)) ≫
         (pushforward fₜ pₜ).map R := by
     intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ ι R
-    simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, ← Functor.map_comp,
-      Iso.hom_inv_id_assoc, intervalDiagramTotalMap_comp]
-    rw [Functor.map_comp, pushforward_map_intervalDiagramTotalMap_assoc,
-      intervalDiagramTotalPushforwardMap_def, Category.assoc, Category.assoc, Iso.hom_inv_id_assoc]
+    rw [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_assoc, Functor.map_comp,
+      pushforward_map_intervalDiagramTotalMap_assoc, intervalDiagramTotalPushforwardMap_comp_assoc]
   rw [virtualComplexStratumMap_def]
   exact congrArg (_ ≫ ·) ((congrArg (· ≫ _)
     (σ.virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap hst k hΓ (dim t - 1) B)).trans
