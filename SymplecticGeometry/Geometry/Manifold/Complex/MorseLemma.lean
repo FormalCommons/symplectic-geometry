@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Model
 public import TauCeti.Geometry.Manifold.Morse.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.RealPart
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.EventuallyEq
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.ExtChartAt.SelfModel
 import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
@@ -31,16 +33,16 @@ Conversely, if `f` is written as `f p` plus the sum of squares `LefschetzModel.q
 holomorphic chart centred at `p`, after a complex linear change of coordinates, then the real part
 of `f` has a nondegenerate critical point at `p`. In the model the origin is nondegenerate
 (`LefschetzModel.manifoldMorseIndex_re_mul_quadric`), this survives the linear change of
-coordinates and the added constant, and Tau Ceti's
-`TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas` reads nondegeneracy in any
-chart of the maximal atlas, which a holomorphic chart is for the underlying real manifold.
+coordinates and the added constant, and the library's
+`TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas` reads
+nondegeneracy in any chart of the real `C²` maximal atlas, to which a holomorphic chart belongs.
 
 ## Main results
 
 * `TauCeti.isManifoldNondegenerateCriticalPoint_re_iff`: at a critical point `p` of a function `f`
   holomorphic near `p`, the real part of `f` has a nondegenerate critical point exactly when the
   complex Hessian of `f ∘ (extChartAt 𝓘(ℂ, E) p).symm` at `extChartAt 𝓘(ℂ, E) p p` is injective.
-* `TauCeti.isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric`: if
+* `SymplecticGeometry.isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric`: if
   `f x = f p + LefschetzModel.quadric (A (e x))` on the source of a holomorphic chart `e` with
   `e p = 0`, for a complex linear equivalence `A`, then the real part of `f` has a nondegenerate
   critical point at `p`.
@@ -83,6 +85,16 @@ theorem isManifoldNondegenerateCriticalPoint_re_iff
     ← extChartAt_modelWithCornersSelf_eq (𝕜 := ℂ)]
   exact hg.isNondegenerateCriticalPoint_re_iff hcrit'
 
+end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
+  {f : M → ℂ} {p : M}
+
 /-- **Nondegeneracy from the quadric normal form.** Let `e` be a holomorphic chart of `M` at `p`
 with `e p = 0`, and `A : E ≃L[ℂ] (ι → ℂ)` a linear equivalence, such that
 `f x = f p + ∑ i, (A (e x)) i ^ 2` on the source of `e`. Then the real part of `f` has a
@@ -90,32 +102,28 @@ nondegenerate critical point at `p`, for the underlying real manifold. -/
 theorem isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric {ι : Type*} [Fintype ι]
     {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M)
     (hp : p ∈ e.source) (hep : e p = 0) (A : E ≃L[ℂ] (ι → ℂ))
-    (hf : ∀ x ∈ e.source, f x = f p + SymplecticGeometry.LefschetzModel.quadric (A (e x))) :
+    (hf : ∀ x ∈ e.source, f x = f p + LefschetzModel.quadric (A (e x))) :
     IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (fun x ↦ (f x).re) p := by
   have : IsManifold 𝓘(ℝ, E) 2 M :=
     (IsManifold.of_ne_zero 2 one_ne_zero ‹IsManifold 𝓘(ℂ, E) 1 M›).restrictScalars ℝ
-  have heR : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M :=
-    IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 2 (by simp) he
-  rw [isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas heR hp]
-  simp only [OpenPartialHomeomorph.extend_coe, OpenPartialHomeomorph.extend_coe_symm,
-    modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id, Function.id_comp,
-    hep]
+  rw [isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 2 (by simp) he) hp, hep]
   -- The model: the real part of the quadric, read through `A`, plus the constant `Re (f p)`.
-  have hq : IsNondegenerateCriticalPoint
-      (fun z : ι → ℂ ↦ (SymplecticGeometry.LefschetzModel.quadric z).re) 0 := by
+  have hq : IsNondegenerateCriticalPoint (fun z : ι → ℂ ↦ (LefschetzModel.quadric z).re) 0 := by
     simpa [isManifoldNondegenerateCriticalPoint_modelSpace_iff] using
-      (SymplecticGeometry.LefschetzModel.manifoldMorseIndex_re_mul_quadric
-        (ι := ι) one_ne_zero).1
-  have hA : IsNondegenerateCriticalPoint
-      (fun y : E ↦ (SymplecticGeometry.LefschetzModel.quadric (A y)).re) 0 := by
-    have h := (show IsNondegenerateCriticalPoint _ (A.restrictScalars' ℝ 0) by simpa using hq).comp
-      (A.restrictScalars' ℝ).contDiff.contDiffAt
+      (LefschetzModel.manifoldMorseIndex_re_mul_quadric (ι := ι) one_ne_zero).1
+  have hA : IsNondegenerateCriticalPoint (fun y : E ↦ (LefschetzModel.quadric (A y)).re) 0 := by
+    rw [← map_zero (A.restrictScalars' ℝ)] at hq
+    have h := hq.comp (A.restrictScalars' ℝ).contDiff.contDiffAt
       (by rw [ContinuousLinearEquiv.fderiv]; exact ContinuousLinearMap.isInvertible_equiv)
     simpa [Function.comp_def] using h
-  refine ((isNondegenerateCriticalPoint_add_const_iff (f p).re).2 hA).congr_of_eventuallyEq ?_
-  filter_upwards [e.open_target.mem_nhds (hep ▸ e.map_source hp)] with y hy
-  simp [hf _ (e.map_target hy), e.right_inv hy, add_comm]
+  have hloc := e.comp_symm_eventuallyEq_of_eventuallyEq_comp (g := fun x ↦ (f x).re)
+    (h := fun y ↦ (LefschetzModel.quadric (A y)).re + (f p).re) hp
+    (eventually_of_mem (e.open_source.mem_nhds hp) fun x hx ↦ by simp [hf x hx, add_comm])
+  rw [hep] at hloc
+  exact ((isNondegenerateCriticalPoint_add_const_iff (f p).re).2 hA).congr_of_eventuallyEq
+    hloc.symm
 
-end TauCeti
+end SymplecticGeometry
 
 end

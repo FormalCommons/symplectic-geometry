@@ -219,8 +219,8 @@ The holomorphic Morse lemma on a complex manifold.
   analytic maps).
 - `isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric`: the
   converse, from `LefschetzModel.manifoldMorseIndex_re_mul_quadric` and
-  Tau Ceti's
-  `TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas`.
+  the library's
+  `TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`.
 
 Expected size: 350 lines.
 
