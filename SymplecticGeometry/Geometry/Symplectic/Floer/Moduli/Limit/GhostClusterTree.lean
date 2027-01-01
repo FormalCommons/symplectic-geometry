@@ -100,10 +100,12 @@ its limit configuration has two points at distance one.
 * `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`,
   `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_eventually_ne`:
   points near the centres of two constant levels, at rescaled positions whose limits are not
-  places of children, are eventually distinct, unless the levels and the limits agree; on one
-  level, points at eventually distinct rescaled positions are eventually distinct.
+  places of children of their level that are ancestors of the other level, are eventually
+  distinct, unless the levels and the limits agree; on one level, points at eventually distinct
+  rescaled positions are eventually distinct.
 * `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`: the same for fixed
-  points of the plane, under the same hypotheses.
+  points of the plane, each of which is not the place of a child of its level that is an
+  ancestor of the other level.
 * `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`: a point near the
   centres of a constant level, at a rescaled position whose limit is not the place of a child of
   the level, is eventually none of the points `z a`.
