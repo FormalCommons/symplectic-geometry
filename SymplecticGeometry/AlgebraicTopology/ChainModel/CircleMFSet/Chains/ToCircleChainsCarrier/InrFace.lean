@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Inr
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
-import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The base-chain carrier chain of a generator on its faces
@@ -72,17 +71,6 @@ section Model
 
 variable {Y : CircleMFSet.{0}} (P : CirclePair.{0}) (R : Type) [CommRing R]
   (e : (Y.equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
-
-/-- The model map of an equivariant map cast along an equality of indices `h : j = j'` is the model
-map of the equivariant map, after the identification of the cells along `h`. -/
-theorem lineBundleModelMap_cast {j j' : Y.base.ι} (h : j = j')
-    (σ : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj j) (x : Y.base.cell j' × ℂ) :
-    lineBundleModelMap P e
-        (_root_.cast (congrArg (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj h) σ) x =
-      lineBundleModelMap P e σ (eqToHom (congrArg Y.base.cell h.symm) x.1, x.2) := by
-  subst h
-  rw [cast_eq, eqToHom_apply_self]
-
 variable {i j : Y.base.ι} (σ : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj i)
   (σ' : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj j)
 
@@ -154,61 +142,12 @@ theorem singularChains_map_lineBundleModelThomCap_apply
     · exact (hzero q).symm
   have hι' := congr_hom hι (m + 2)
   rw [comp_f, comp_f] at hι'
-  -- The inverses of the quotient maps onto the relative chains are natural along `φ`.
-  have hinv (k : Y.base.ι)
-      (y : ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell k)))).singularChainComplex
-        (ModuleCat.of R R)).X m) :
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell k)))).singularChainComplexπ
-        (ModuleCat.of R R)).f m).hom (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of
-          (Y.base.cell k)))).singularChainComplexπ (ModuleCat.of R R))).f m).hom y) = y := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← comp_f, IsIso.inv_hom_id, id_f,
-      ModuleCat.id_apply]
-  have hinv' (k : Y.base.ι) (y : ((singularChains R).obj (TopCat.of (Y.base.cell k))).X m) :
-      ((inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell k)))).singularChainComplexπ
-        (ModuleCat.of R R))).f m).hom ((((TopPair.ofSubset (∅ : Set (TopCat.of
-          (Y.base.cell k)))).singularChainComplexπ (ModuleCat.of R R)).f m).hom y) = y := by
-    erw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← comp_f, IsIso.hom_inv_id, id_f,
-      ModuleCat.id_apply]
-  have hinvφ (y : ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j)))).singularChainComplex
-      (ModuleCat.of R R)).X m) :
-      ((inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-        (ModuleCat.of R R))).f m).hom (((TopPair.singularChainComplexMap φp
-          (ModuleCat.of R R)).f m).hom y) =
-      (((singularChains R).map (TopCat.ofHom φ)).f m).hom
-        (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j)))).singularChainComplexπ
-          (ModuleCat.of R R))).f m).hom y) := by
-    have h := TopPair.singularChainComplexπ_f_singularChains_map_f_apply φp
-      (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j)))).singularChainComplexπ
-          (ModuleCat.of R R))).f m).hom y)
-    rw [hinv j] at h
-    rw [← h]
-    erw [hinv' i, TopPair.ofSubsetMap_fst]
-  have happ (k : Y.base.ι) (σ₀ : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj k)
-      (z : ((singularChains R).obj (TopCat.of (Y.base.cell k))).X (m + 2)) :
-      (lineBundleModelThomCap P R e σ₀ m).hom z =
-        ((inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell k)))).singularChainComplexπ
-          (ModuleCat.of R R))).f m).hom
-          ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell k)))).singularChainComplex
-            (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom.hom
-          (((TopPair.absolutePushforwardCapChainMap (cellFstPairMap Y k) (ModuleCat.of R R) _
-            ((SSet.chainComplexMap (TopCat.toSSet.map
-              (TopPair.Hom.fst (lineBundleModelPairMap P e σ₀))) (ModuleCat.of R R)).f _ ≫
-                thomCochain R P)
-            (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2)).hom
-          ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell k × ℂ)))).singularChainComplexπ
-            (ModuleCat.of R R)).f (m + 2)).hom
-          ((((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell k)).prodMk
-            (ContinuousMap.const _ (0 : ℂ))))).f (m + 2)).hom z)))) := by
-    -- Applying a composite of linear maps is applying its factors in turn (`ModuleCat.hom_comp`);
-    -- `simp` cannot rewrite this, since the intermediate modules agree only up to unfolding
-    -- `singularChains`.
-    rw [lineBundleModelThomCap_def]
-    rfl
-  rw [happ i σ, happ j σ']
-  erw [elementwise_of% hι', TopPair.singularChainComplexπ_f_singularChains_map_f_apply ρp,
-    elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp)]
+  rw [lineBundleModelThomCap_apply, lineBundleModelThomCap_apply, elementwise_of% hι',
+    TopPair.singularChainComplexπ_f_singularChains_map_f_apply ρp, elementwise_of% hnat,
+    extendMap_f _ _ (i := m) (by simp)]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
-  erw [hinvφ]
+  rw [TopPair.inv_singularChainComplexπ_f_singularChainComplexMap_f_apply φp,
+    TopPair.ofSubsetMap_fst]
 
 end Model
 
