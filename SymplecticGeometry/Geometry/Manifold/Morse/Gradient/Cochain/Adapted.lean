@@ -48,12 +48,12 @@ integral chains of index `k`, the terms of Tau Ceti's Morse cochain complex
 (`SymplecticGeometry.adaptedCochainEquiv`). Under this identification the unary operation, the
 coboundary times `(-1) ^ (n + 1 + n * k)`, is `(-1) ^ (n + k)` times the transpose of Tau Ceti's
 boundary, since `k * k` and `k` have the same parity. Rescaling the identification in degree `k` by
-the sign `s_k` of `SymplecticGeometry.adaptedCochainSign`, with `s_0 = 1` and
-`s_(k + 1) = (-1) ^ (n + k) * s_k`, absorbs these signs, and gives an isomorphism from the Morse
-cochain complex of the unary operation onto Tau Ceti's Morse cochain complex
-(`SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainIso`). For this last statement `M` lives
-in a universe at least that of `E`, so that the two complexes are complexes of modules in the
-same universe.
+the sign `s_k` of `SymplecticGeometry.adaptedCochainSign`, which starts at `1` in degree `0` and
+gains a factor `(-1) ^ (n + k)` from degree `k` to `k + 1`, absorbs these signs, and gives an
+isomorphism from the Morse cochain complex of the unary operation onto Tau Ceti's Morse cochain
+complex (`SymplecticGeometry.IsMorseSmaleGradient.adaptedCochainIso`). For this last statement `M`
+lives in a universe at least that of `E`, so that the two complexes are complexes of modules in
+the same universe.
 
 ## Main results
 
@@ -261,8 +261,8 @@ theorem adaptedCochainEquiv_symm_apply :
   rw [← adaptedCochainEquiv_apply_single hf hm R 𝔬, LinearEquiv.apply_symm_apply]
 
 /-- The signs `s_k` by which the isomorphisms `adaptedCochainEquiv` of the cochains of degree `k`
-are rescaled to form an isomorphism of cochain complexes in `n = dim M`: `s_0 = 1` and
-`s_(k + 1) = (-1) ^ (n + k) * s_k`. -/
+are rescaled to form an isomorphism of cochain complexes in `n = dim M`. The sign is `1` in
+degree `0`, and the sign in degree `k + 1` is `(-1) ^ (n + k)` times the sign in degree `k`. -/
 def adaptedCochainSign (n : ℕ) : ℕ → ℤˣ
   | 0 => 1
   | k + 1 => (-1) ^ (n + k) * adaptedCochainSign n k
