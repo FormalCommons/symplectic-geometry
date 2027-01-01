@@ -484,13 +484,15 @@ private theorem singularHomologyMap_singularHomologyδOfSubset_eq_localHomologyM
     ⟨fun x ↦ ⟨x.val.val, mem_of_subset_of_mem
       (sdiff_union_subset_sdiff_union_inter hFB (hbFF.trans hFB) hbFK) x.property⟩,
       by fun_prop⟩
+  have hι_apply (x) : (ι x : X) = x.val.val := rfl
   have hι : ι ⁻¹' {Set.inclusion hCA y} ⊆ {((ContinuousMap.inclusion hbFF).codRestrict
       (Subtype.val ⁻¹' ((F \ K) ∪ bF)) hP (Set.inclusion hCbF y))} := by
     intro x hx
     simp only [mem_preimage, mem_singleton_iff] at hx ⊢
     ext1; ext1
     rw [ContinuousMap.coe_codRestrict_apply (ContinuousMap.inclusion hbFF) _ hP]
-    exact (congrArg Subtype.val hx :)
+    rw [← hι_apply, hx]
+    simp
   have hι' : MapsTo ι {((ContinuousMap.inclusion hbFF).codRestrict
       (Subtype.val ⁻¹' ((F \ K) ∪ bF)) hP (Set.inclusion hCbF y))}ᶜ
       {Set.inclusion hCA y}ᶜ := fun x hx h ↦ hx (hι h)
@@ -508,8 +510,82 @@ private theorem singularHomologyMap_singularHomologyδOfSubset_eq_localHomologyM
       localHomologyMap_comp, localHomologyMap_comp]
     rw [localHomologyMap_congr M (j₂ := ContinuousMap.inclusion hCA) (by
       ext x
-      exact (congrArg Subtype.val (ContinuousMap.coe_codRestrict_apply
-        (ContinuousMap.inclusion hbFF) _ hP (Set.inclusion hCbF x)) :))]
+      simp only [ContinuousMap.comp_apply, hι_apply, ContinuousMap.coe_codRestrict_apply]
+      simp)]
+
+open TauCeti in
+/-- The sum of the two faces at the corner, for `eq_neg_of_singularHomologyδOfSubset_of_add_eq`:
+with `A = (B ∖ K) ∪ (Cr ∩ K)`, if the images of `α` and `α'` in `Hₙ(B, A; M)` add up to the image
+of `β ∈ Hₙ(B, P; M)`, then their images in `Hₙ(X, A; M)` add up to the image of `β` there taken
+through `Hₙ(X, B ∖ K; M)`, as `TopTriple.singularHomologyδOfSubset_map_apply_add_eq_zero` needs. -/
+private theorem singularHomologyMap_ofSubsetMap_subtypeVal_add_eq (M : ModuleCat.{w} k)
+    (hFB : F ⊆ B) (hF'B : F' ⊆ B) (hbFF : bF ⊆ F) (hbF'F' : bF' ⊆ F')
+    (hAB : (B \ K) ∪ (Cr ∩ K) ⊆ B)
+    (hm : ∀ x : F, (x : X) ∈ (F \ K) ∪ bF → (ContinuousMap.inclusion hFB x : X) ∈
+      (B \ K) ∪ (Cr ∩ K))
+    (hm' : ∀ x : F', (x : X) ∈ (F' \ K) ∪ bF' → (ContinuousMap.inclusion hF'B x : X) ∈
+      (B \ K) ∪ (Cr ∩ K))
+    {P : Set B} (hmP : MapsTo (𝟙 (TopCat.of B)) P (Subtype.val ⁻¹' ((B \ K) ∪ (Cr ∩ K))))
+    (hmPK : MapsTo (TopCat.ofHom (ContinuousMap.subtypeVal B)) P (B \ K))
+    (hA₁ : MapsTo (TopCat.ofHom (ContinuousMap.subtypeVal F)) (Subtype.val ⁻¹' ((F \ K) ∪ bF))
+      ((B \ K) ∪ (Cr ∩ K)))
+    (hA₂ : MapsTo (TopCat.ofHom (ContinuousMap.subtypeVal F'))
+      (Subtype.val ⁻¹' ((F' \ K) ∪ bF')) ((B \ K) ∪ (Cr ∩ K))) {n : ℕ}
+    (α : ↑((ofInclusion (X := TopCat.of X) (union_subset sdiff_subset hbFF :
+      (F \ K) ∪ bF ⊆ F)).singularHomology M n))
+    (α' : ↑((ofInclusion (X := TopCat.of X) (union_subset sdiff_subset hbF'F' :
+      (F' \ K) ∪ bF' ⊆ F')).singularHomology M n))
+    (β : ↑((ofSubset (X := TopCat.of B) P).singularHomology M n))
+    (hαβ : TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X)
+        (union_subset sdiff_subset hbFF) hAB (ContinuousMap.inclusion hFB) hm) M n α +
+      TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X)
+        (union_subset sdiff_subset hbF'F') hAB (ContinuousMap.inclusion hF'B) hm') M n α' =
+      TopPair.singularHomologyMap (ofSubsetMap (𝟙 (TopCat.of B)) hmP ≫
+        (ofSubsetPreimageValIso (X := TopCat.of X) hAB).hom) M n β) :
+    TopPair.singularHomologyMap (ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal F)) hA₁) M n
+        (TopPair.singularHomologyMap (ofSubsetPreimageValIso (X := TopCat.of X)
+          (union_subset sdiff_subset hbFF : (F \ K) ∪ bF ⊆ F)).inv M n α) +
+      TopPair.singularHomologyMap (ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal F')) hA₂)
+        M n (TopPair.singularHomologyMap (ofSubsetPreimageValIso (X := TopCat.of X)
+          (union_subset sdiff_subset hbF'F' : (F' \ K) ∪ bF' ⊆ F')).inv M n α') =
+      TopPair.singularHomologyMap (ofSubsetMap (𝟙 (TopCat.of X))
+          (subset_union_left : B \ K ⊆ (B \ K) ∪ (Cr ∩ K))) M n
+        (TopPair.singularHomologyMap (ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal B))
+          hmPK) M n β) := by
+  have hmA : MapsTo (TopCat.ofHom (ContinuousMap.subtypeVal B))
+      (Subtype.val ⁻¹' ((B \ K) ∪ (Cr ∩ K))) ((B \ K) ∪ (Cr ∩ K)) := fun _ hz ↦ hz
+  -- the map from `(B, A)` to `(X, A)`, through which the three maps of the statement factor
+  let j := (ofSubsetPreimageValIso (X := TopCat.of X) hAB).inv ≫
+    ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal B)) hmA
+  have h₁ : (ofSubsetPreimageValIso (X := TopCat.of X) (union_subset sdiff_subset hbFF)).inv ≫
+      ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal F)) hA₁ =
+      ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X) (union_subset sdiff_subset hbFF) hAB
+        (ContinuousMap.inclusion hFB) hm ≫ j := by
+    refine hom_ext_of_fst _ ?_
+    simp only [j, Hom.fst_comp, ofSubsetPreimageValIso_inv_fst, ofSubsetMap_fst, ofInclusionMap_fst]
+    ext x
+    simp
+  have h₂ : (ofSubsetPreimageValIso (X := TopCat.of X) (union_subset sdiff_subset hbF'F')).inv ≫
+      ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal F')) hA₂ =
+      ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X) (union_subset sdiff_subset hbF'F') hAB
+        (ContinuousMap.inclusion hF'B) hm' ≫ j := by
+    refine hom_ext_of_fst _ ?_
+    simp only [j, Hom.fst_comp, ofSubsetPreimageValIso_inv_fst, ofSubsetMap_fst, ofInclusionMap_fst]
+    ext x
+    simp
+  have h₃ : ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal B)) hmPK ≫
+      ofSubsetMap (𝟙 (TopCat.of X)) (subset_union_left : B \ K ⊆ (B \ K) ∪ (Cr ∩ K)) =
+      (ofSubsetMap (𝟙 (TopCat.of B)) hmP ≫ (ofSubsetPreimageValIso (X := TopCat.of X) hAB).hom) ≫
+        j := by
+    simp only [j, Category.assoc, Iso.hom_inv_id_assoc]
+    exact ofSubsetMap_comp_ofSubsetMap_eq _ _ hmP hmA (by rw [Category.comp_id, Category.id_comp])
+  have e := congrArg (TopPair.singularHomologyMap j M n) hαβ
+  rw [map_add, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply, ← singularHomologyMap_comp, ← singularHomologyMap_comp,
+    ← singularHomologyMap_comp] at e
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    ← singularHomologyMap_comp, ← singularHomologyMap_comp, ← singularHomologyMap_comp, h₁, h₂, h₃]
+  exact e
 
 open TauCeti in
 /-- **At a corner, classes of the corner matching the connecting images of the two face
@@ -523,14 +599,7 @@ for a subset `P` of `B` that misses `K`, be such that the images of `α` and `α
 `δ α ∈ Hₙ(P_F, F ∖ K; M)` of the triple `(F, P_F, F ∖ K)`, and `γ'` the same for `F'` and `α'`
 (the hypothesis `hγ` of
 `TauCeti.IsManifoldBoundaryPair.orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset`
-for each face). Then `γ' = -γ`.
-
-With `A = (B ∖ K) ∪ (Cr ∩ K)`, the images of the two connecting images in `Hₙ(A, B ∖ K; M)` add up
-to zero (`TauCeti.TopTriple.singularHomologyδOfSubset_map_apply_add_eq_zero`), since the sum of
-the images of `α` and `α'` comes from `Hₙ₊₁(B, B ∖ K; M)`. In `Hₙ(A, A ∖ {y}; M)` they are the
-images of `γ` and `γ'` under the inclusion `Cr → A`, which is an isomorphism there
-(`TauCeti.isIso_localHomologyMap_inclusion_of_mem_nhdsWithin`) since `A` and `Cr` agree near
-`y`. -/
+for each face). Then `γ' = -γ`. -/
 theorem eq_neg_of_singularHomologyδOfSubset_of_add_eq [T1Space X] (M : ModuleCat.{w} k)
     (hFB : F ⊆ B) (hF'B : F' ⊆ B) (hbFF : bF ⊆ F) (hbF'F' : bF' ⊆ F') (hCbF : Cr ⊆ bF)
     (hCbF' : Cr ⊆ bF') (hbFK : bF ∩ K ⊆ Cr) (hbF'K : bF' ∩ K ⊆ Cr) {n : ℕ}
@@ -621,8 +690,6 @@ theorem eq_neg_of_singularHomologyδOfSubset_of_add_eq [T1Space X] (M : ModuleCa
     mem_of_subset_of_mem (sdiff_union_subset_sdiff_union_inter hF'B (hbF'F'.trans hF'B) hbF'K) hx
   have hmP : MapsTo (𝟙 (TopCat.of B)) P (Subtype.val ⁻¹' ((B \ K) ∪ (Cr ∩ K))) :=
     fun y hy ↦ Or.inl ⟨y.property, hPK y hy⟩
-  have hmA : MapsTo (TopCat.ofHom (ContinuousMap.subtypeVal B))
-      (Subtype.val ⁻¹' ((B \ K) ∪ (Cr ∩ K))) ((B \ K) ∪ (Cr ∩ K)) := fun _ hz ↦ hz
   have hmPK : MapsTo (TopCat.ofHom (ContinuousMap.subtypeVal B)) P (B \ K) :=
     fun z hz ↦ ⟨z.property, hPK z hz⟩
   replace hαβ : TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of X) (Y := TopCat.of X)
@@ -660,22 +727,9 @@ theorem eq_neg_of_singularHomologyδOfSubset_of_add_eq [T1Space X] (M : ModuleCa
     (TopPair.singularHomologyMap (ofSubsetPreimageValIso (X := TopCat.of X)
       (union_subset sdiff_subset hbF'F' : (F' \ K) ∪ bF' ⊆ F')).inv M (n + 1) α')
     (TopPair.singularHomologyMap (ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal B))
-      hmPK) M (n + 1) β) ?_
-  swap
-  · have e := congrArg (TopPair.singularHomologyMap ((ofSubsetPreimageValIso (X := TopCat.of X)
-      hAB).inv ≫ ofSubsetMap (TopCat.ofHom (ContinuousMap.subtypeVal B)) hmA) M (n + 1)) hαβ
-    simp only [map_add, ← ConcreteCategory.comp_apply, ← singularHomologyMap_comp] at e ⊢
-    -- each goal compares two maps of pairs whose maps of ambient spaces are both the map into
-    -- `X`; after the `fst` lemmas, the last step is the evaluation of composites of inclusions
-    convert e using 3 <;> first
-      | exact congrArg (fun f ↦ ConcreteCategory.hom (TopPair.singularHomologyMap f M (n + 1)))
-          (hom_ext_of_fst _ (by
-            simp only [Hom.fst_comp, ofSubsetPreimageValIso_inv_fst, ofSubsetMap_fst,
-              ofInclusionMap_fst]
-            ext; rfl))
-      | exact congrArg (TopPair.singularHomologyMap · M (n + 1)) (hom_ext_of_fst _ (by
-          simp only [Hom.fst_comp, ofSubsetPreimageValIso_inv_fst, ofSubsetPreimageValIso_hom_fst,
-            ofSubsetMap_fst]; ext x; exact ofSubsetMap_fst_apply _ _ _))
+      hmPK) M (n + 1) β)
+    (singularHomologyMap_ofSubsetMap_subtypeVal_add_eq M hFB hF'B hbFF hbF'F' hAB hm hm' hmP hmPK
+      hA₁ hA₂ α α' β hαβ)
   have h1 := singularHomologyMap_singularHomologyδOfSubset_eq_localHomologyMap
     M hFB hbFF hCbF hbFK _ hCA hA₁ hB₁ y hy _ _ γ hγ
   have h1' := singularHomologyMap_singularHomologyδOfSubset_eq_localHomologyMap
