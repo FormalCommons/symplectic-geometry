@@ -40,10 +40,11 @@ The isomorphism is natural in the diagram
 and commutes with the identification of the flag total of a diagram pushed forward along a proper
 map with the pushforward of the flag total
 (`intervalDiagramTotalShiftIso_hom_comp_whiskerRight_intervalDiagramTotalPushforwardIso_hom`).
-Together with `TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap`, these
-give `intervalDiagramTotalMap_pushforward_comp_map_intervalDiagramTotalShiftIso_hom`: a map of flag
-totals between pushforwards along two proper maps commutes with maps of flag totals into shifted
-diagrams followed by the isomorphism, when the maps of diagrams commute.
+Together with `TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap`, these give
+`intervalDiagramTotalPushforwardMap_comp_map_intervalDiagramTotalShiftIso_hom`: a map of flag
+totals between pushforwards along two proper maps (`intervalDiagramTotalPushforwardMap`)
+commutes with maps of flag totals into shifted diagrams followed by the isomorphism, when the maps
+of diagrams commute.
 
 ## References
 
@@ -365,12 +366,13 @@ theorem intervalDiagramTotalShiftIso_hom_comp_whiskerRight_intervalDiagramTotalP
 `ρ₁ : D₁' ⟶ D₁[-n]` and `ρ₂ : D₂' ⟶ D₂[-n]` into the diagrams shifted by `-n` on each value,
 and let `φ'`, `φ` be maps from the pushforwards along `f : X ⟶ Z` of `D₁'`, `D₁` to those
 along `g : Y ⟶ Z` of `D₂'`, `D₂` that the pushed-forward `ρ₁`, `ρ₂` carry to each other. Then
-the map of flag totals of `φ'`, in the chain degrees `N' - •`, read between the pushforwards of
-the flag totals (`intervalDiagramTotalPushforwardIso`), followed by the pushforward of the map of
+the map of flag totals between pushforwards of `φ'` (`intervalDiagramTotalPushforwardMap`), in
+the chain degrees `N' - •`, followed by the pushforward of the map of
 flag totals of `ρ₂` and of `intervalDiagramTotalShiftIso`, is the same composite for `ρ₁` followed
-by the shift by `-n` of the map of flag totals of `φ` so read, in the chain degrees `N - •`. -/
+by the shift by `-n` of the map of flag totals between pushforwards of `φ`, in the chain degrees
+`N - •`. -/
 @[reassoc]
-theorem intervalDiagramTotalMap_pushforward_comp_map_intervalDiagramTotalShiftIso_hom
+theorem intervalDiagramTotalPushforwardMap_comp_map_intervalDiagramTotalShiftIso_hom
     {Y Z : TopCat.{w}} {f : X ⟶ Z} {pf : IsProperMap f} {g : Y ⟶ Z} {pg : IsProperMap g}
     {D₁ D₁' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)}
     {D₂ D₂' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)}
@@ -382,19 +384,16 @@ theorem intervalDiagramTotalMap_pushforward_comp_map_intervalDiagramTotalShiftIs
       Functor.whiskerRight ρ₁ (pushforward f pf) ≫
         Functor.whiskerRight φ
           ((Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n)))) :
-    ((intervalDiagramTotalPushforwardIso f pf D₁' N').inv ≫ intervalDiagramTotalMap N' φ' ≫
-        (intervalDiagramTotalPushforwardIso g pg D₂' N').hom) ≫
+    intervalDiagramTotalPushforwardMap N' φ' ≫
       (pushforward g pg).map
         (intervalDiagramTotalMap N' ρ₂ ≫ (intervalDiagramTotalShiftIso D₂ n h).hom) =
     (pushforward f pf).map
         (intervalDiagramTotalMap N' ρ₁ ≫ (intervalDiagramTotalShiftIso D₁ n h).hom) ≫
-      Functor.whiskerRight
-        ((intervalDiagramTotalPushforwardIso f pf D₁ N).inv ≫ intervalDiagramTotalMap N φ ≫
-          (intervalDiagramTotalPushforwardIso g pg D₂ N).hom)
+      Functor.whiskerRight (intervalDiagramTotalPushforwardMap N φ)
         (shiftFunctor (CochainComplex C ℤ) (-n)) := by
   rw [Functor.map_comp, Functor.map_comp, pushforward_map_intervalDiagramTotalMap,
     pushforward_map_intervalDiagramTotalMap]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc]
   rw [← intervalDiagramTotalMap_comp_assoc, hφ, intervalDiagramTotalMap_comp_assoc,
     ← intervalDiagramTotalShiftIso_hom_comp_whiskerRight_intervalDiagramTotalPushforwardIso_hom,
     ← Category.assoc (intervalDiagramTotalPushforwardIso f pf _ N').hom,
