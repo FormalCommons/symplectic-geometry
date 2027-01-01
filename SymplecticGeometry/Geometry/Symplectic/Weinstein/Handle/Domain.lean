@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.DehnTwist.Framing
+public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Framing
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
 public import TauCeti.Dynamics.Flow.LevelCrossing
