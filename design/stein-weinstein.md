@@ -20689,12 +20689,12 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_sub
       (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
       (κ : unitInterval → ℝ) (c₀ : ℝ) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (g : M → ℝ)
       (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
-      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ) (c₁ : ℝ),
-      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₁ < c ∧
-      (∀ x, c₁ ≤ f x → X' x = X x) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁ ∧
+      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ),
+      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₀ < c ∧
+      (∀ x, c₀ < f x → X' x = X x) ∧
+      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iic c₀ ∧
       ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite) ∧
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₀ < c₁ ∧
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
       ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
       (∀ t x, c₀ ≤ f x →
         (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
@@ -20710,7 +20710,7 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_sub
 ```
 
 The form is `ω` itself, on all of `M`; the field is `X` on
-`{f ≥ c₁}`, since `Φ 1` is the identity on the open set off `K`; the
+`{f > c₀}`, since `Φ 1` is the identity on the open set off `K`; the
 critical points are those of `ft 1` moved by `(Φ 1)⁻¹`, which maps `K`
 onto itself, so they are finite when those of `f` are (27b: no step
 creates one). `φ` is not `f` near `{f = c}`: the end function changes
@@ -20753,8 +20753,8 @@ theorem IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq
 
 `ι` is `toCompletion` read in `N`; the pullback of the completion's
 form is `σW` (`mpullback_toCompletion_completionForm`), and its field
-is `Y` on `W` (`mfderiv_toCompletion_apply`); `F ≥ c₁` near `∂W`, as
-`F = c` there. In odd real dimension no such `E` exists and the
+is `Y` on `W` (`mfderiv_toCompletion_apply`); `F > c₀` near `∂W`, as
+`F = c > c₀` there. In odd real dimension no such `E` exists and the
 statement is vacuous. `ω_φ` and the field of `φ` are equal to `σW` and
 `Y` on `W`, so the Liouville forms agree near `∂W`: the pullback of
 $d^c\varphi$ is $\iota_Y\sigma_W$ there, and on all of `W` the two
@@ -21027,7 +21027,8 @@ be: row 27 uses it only on `{ψ < 0}`.
 of 27d up to the complex manifold `N` with the Stein function `φ`,
 then 27e4 with `ρ` the function `F - c` of the completion read in
 `N`: `dF` is positive on the field there, which is `Y` near `∂W`, and
-the critical points of `φ` lie in `{F < c₁}`. The pullback of `ω_ψ`
+the critical points of `φ` lie in `{F ≤ c₀}`, so in `{F < c}`. The
+pullback of `ω_ψ`
 is `σW`, since that of `ω_φ` is (27d). The critical points of `ψ` in
 `ψ ⁻¹' Iic 0` are among those of `φ`, which lie in the compact image
 of `W`, where the generalized Morse function `φ` has finitely many
