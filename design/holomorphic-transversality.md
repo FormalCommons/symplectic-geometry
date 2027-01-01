@@ -12,12 +12,13 @@ Giroux–Pardon [GirouxPardon2017], Theorem 1.7 and its proof in §§2–4, read
 in the authors' arXiv version (arXiv:1411.6176v3). That proof is
 Donaldson's method [Donaldson1996] in Auroux's form [Auroux2000],
 [Auroux2002], for holomorphic functions with the weight $e^{-k\phi}$ and
-with transversality along a real hypersurface. Its two inputs from real
-algebraic geometry are Auroux's lemma on images of polynomial maps
-([GirouxPardon2017], Lemma 4.3) and Wongkew's bound on the volume of tubes
-around real algebraic sets [Wongkew1993] ([GirouxPardon2017], Lemma 4.4),
-whose proof uses Milnor's bound on the number of connected components of
-a real algebraic set [Milnor1964].
+with transversality along a real hypersurface. Its algebraic step puts the
+image of a real polynomial map in a real hypersurface
+([GirouxPardon2017], Lemma 4.3), then bounds the tubes around that
+hypersurface by a volume estimate ([GirouxPardon2017], Lemma 4.4). The
+part builds no such volume estimate: the library's real avoidance
+estimate `exists_forall_le_dist_eval_div_of_finite` gives the whole step,
+with a tube bound proved by Markov's inequality.
 
 All names below are in the namespace `SymplecticGeometry` unless written
 with another one. Paths are under `SymplecticGeometry/`; Tau Ceti paths are
@@ -121,9 +122,6 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
   with $0$), `exists_finset_polydisc_cover` (a cover of a compact set by
   polydiscs), `exists_pos_forall_mul_div_log_pow_le` (absorbing constants
   into a power of $\log(1/\delta)$);
-  `exists_mvPolynomial_ne_zero_eval_eq_zero`
-  (`RingTheory/MvPolynomial/ImageHypersurface.lean`), which holds over any
-  field, taken over `ℝ` with $2n-1$ variables and $2n$ polynomials;
   `MvPolynomial.exists_re_im_eval`
   (`Analysis/Complex/MvPolynomial/RealCoordinates.lean`), the real and
   imaginary parts of a complex polynomial as real polynomials of no larger
@@ -133,10 +131,17 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
   (`MeasureTheory/Measure/AlgebraicTube.lean`) is for complex
   hypersurfaces. Here the image of the real hypersurface
   $\{\operatorname{Re}z_1=0\}$ in $\mathbb C^n$ has real codimension one,
-  and lies in a real algebraic hypersurface. The part adds Wongkew's real
-  bound and the real avoidance estimate beside them; it does not
-  generalize the complex ones, whose proof (averages of $\log|P|$ along
-  complex lines) has no real analogue.
+  and lies in a real algebraic hypersurface.
+- **Real avoidance** (`Analysis/InnerProductSpace/Avoidance.lean`, of
+  *Stein and Weinstein structures*):
+  `exists_forall_le_dist_eval_div_of_finite`. For `card ι = card σ + 1`
+  and finitely many real rational maps, indexed by `κ`, of degree at most
+  `d`, it gives `w` with `‖w‖ ≤ δ` at distance at least `δ / (C * d ^ a)`
+  from all their images, `C` and `a` depending on `card σ` and `card κ`
+  only. With denominator `1`, `σ` the $2n-1$ real coordinates of the
+  hyperplane and `ι` the $2n$ real coordinates of $\mathbb C^n$, it is
+  the algebraic half of the avoidance estimate along a real hyperplane;
+  `GaussianDel/Transverse.lean` uses it in the same way.
 - **Part 64, local transversality** (`LocalTransversality.lean`).
   `transversalityMap` perturbs by all $n$ linear terms and pairs $f$ with
   its full Wirtinger derivative, and `exists_norm_le_max_ge_of_dbar_le`
@@ -167,12 +172,8 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
   (`Analysis/Complex/UniformLimit.lean`): a locally uniform limit of
   holomorphic functions is holomorphic, used in charts for the Runge
   series.
-- **Not in Tau Ceti, Mathlib or the library:** a bound on the number of
-  connected components of a real algebraic set in terms of its degree
-  (Tau Ceti's `Geometry/RealAlgebraic/` has cylindrical decompositions
-  and finiteness of components, `TauCeti.IsSemialgebraic.finite_image_connectedComponentIn`,
-  with no degree bound), volumes of tubes around real algebraic sets,
-  Oka–Weil or Runge approximation on a Stein manifold (Tau Ceti's
+- **Not in Tau Ceti, Mathlib or the library:** Oka–Weil or Runge
+  approximation on a Stein manifold (Tau Ceti's
   `Geometry/Manifold/Complex/Stein/` has none), and holomorphic peak
   functions for a weight $e^{-k\phi}$.
 
@@ -181,60 +182,6 @@ applies as it is; the others are replaced, not generalized, for the
 reasons above.
 
 ## Files
-
-### `Geometry/RealAlgebraic/ComponentCount.lean`
-
-A bound on the number of bounded connected components of the zero set of a
-real polynomial. For a finite type `ι`:
-
-- `MvPolynomial.exists_ncard_compact_connectedComponents_zeroLocus_le`:
-  there are `C` and `N`, depending on `Fintype.card ι` only, such that for
-  every nonzero `Q : MvPolynomial ι ℝ` of total degree at most `D`, the
-  connected components of `{x | MvPolynomial.eval x Q = 0}` that are
-  compact number at most `C * (D + 1) ^ N`, as an `ncard` of a set of
-  subsets of `ι → ℝ`.
-
-Milnor's bound $D(2D-1)^{m-1}$ [Milnor1964] is the sharp form; the part
-needs only some bound polynomial in $D$ for a fixed number of variables,
-since $D$ will be a power of $\log(1/\delta)$. Milnor's route replaces
-each compact component by a component of a nearby compact nonsingular
-level of $Q^2$, and counts the critical points of a generic linear form
-on it, which solve a polynomial system of degree at most $2D$. A Bézout
-bound for such systems is in neither Mathlib nor Tau Ceti, so the issue
-of this file first searches Tau Ceti's `Geometry/RealAlgebraic/` again
-(its cylindrical decompositions with degrees tracked would also give a
-bound of this form) and splits off the count it lacks. The statement
-above is fixed either way. It
-cites [Milnor1964].
-
-### `MeasureTheory/Measure/RealAlgebraicTube.lean`
-
-Wongkew's bound for real hypersurfaces. For a finite type `ι`:
-
-- `MvPolynomial.exists_volume_thickening_realZeroLocus_inter_le`: there are
-  `C` and `N`, depending on `Fintype.card ι` only, such that for every
-  nonzero `Q : MvPolynomial ι ℝ` of total degree at most `D`, every
-  `t > 0` and every `r > 0`, the part in `Metric.ball 0 r` of the
-  `t`-thickening of the zero set of `Q` in `EuclideanSpace ℝ ι` has volume
-  at most `C * (D + 1) ^ N * r ^ (card ι) * (t / r)`;
-- `MvPolynomial.encard_setOf_isAffineHyperplane_subset_zeroLocus_le`, or
-  its closest Mathlib form: for each coordinate, at most `D` values `c`
-  make the hyperplane `x i = c` lie in the zero set, since then `X i - c`
-  divides `Q`.
-
-The proof is Giroux–Pardon's (Lemma 4.4) for a hypersurface, by induction
-on `card ι`: cut space by the hyperplanes of a grid of step `t`, shifted
-so that none lies in the zero set (the previous lemma, in place of their
-appeal to Bertini's theorem); a point near the zero set is near its trace
-on a grid hyperplane, a zero set of a nonzero polynomial in one variable
-fewer, or in a cube whose interior meets the zero set while its boundary
-does not. Such a cube holds a whole compact component, so
-`ComponentCount.lean` bounds their number. It reads the volumes with
-Mathlib's `EuclideanSpace.volume_ball` and
-`MeasureTheory.measure_iUnion_fintype_le`, and the restriction of a
-polynomial to a hyperplane by `MvPolynomial.eval₂Hom` of the affine
-substitution, of no larger degree. It cites [Wongkew1993] and
-[GirouxPardon2017], Lemma 4.4.
 
 ### `Analysis/Complex/HyperplaneAvoidance.lean`
 
@@ -258,12 +205,12 @@ of his Proposition 2: cover `closedBall 0 1` by polydiscs
 degree $d\approx\log(1/\delta)$ on each (`exists_mvPolynomial_norm_sub_eval_ofLp_le`),
 read their restriction to `H` as a real polynomial map of $2n-1$ real
 variables to $\mathbb R^{2n}$ (`MvPolynomial.exists_re_im_eval` and the
-substitution of $0$ for the real part of `z i₀`), put its image in a real
-hypersurface of degree polynomial in $d$
-(`exists_mvPolynomial_ne_zero_eval_eq_zero` over `ℝ`), and compare the
-volume of the union of the tubes (`RealAlgebraicTube.lean`) with that of
-`ball 0 δ`. It cites [GirouxPardon2017], §4, and [Auroux2000],
-Proposition 2.
+substitution of $0$ for the real part of `z i₀`), and take `w` from
+`exists_forall_le_dist_eval_div_of_finite` with denominator `1`, the
+family indexed by the polydiscs of the cover, which depends on
+`Fintype.card σ` and `R` only. Its distance `δ / (C * d ^ a)` exceeds the
+Taylor error once $\delta$ is small. It cites [GirouxPardon2017], §4,
+and [Auroux2000], Proposition 2.
 
 ### `Geometry/Manifold/Complex/Transversality/Local.lean`
 
@@ -406,9 +353,14 @@ $F_0=\chi e^{ku_p/2}$ (and $\chi e^{ku_p/2}z_j$) for a cut-off $\chi$,
 `exists_mdifferentiableOn_lintegral_sub_le` on `Ω` with `ρ = φ` and
 `t = k`, which bounds the $L^2$ error by $e^{-\varepsilon k}$ since
 $\bar\partial F_0$ lives where $\operatorname{Re}u_p\le\phi-c$; and the
-one-ball step of `WeightedMeanValue.lean` on balls of radius $k^{-1/2}$,
-where the weight $k\phi$ varies by a bounded amount. It cites
-[GirouxPardon2017], Lemma 3.1.
+one-ball step of `WeightedMeanValue.lean`. That step cannot take the
+weight $k\phi$ itself, which varies by order $\sqrt k$ on a ball of
+radius $k^{-1/2}$ about a point of `Y`. So, at each `q ∈ {φ ≤ 1}`, the
+error is divided by $e^{ku_q/2}$, with `u q` from `Chart.lean`, and the
+one-ball step is applied to the quotient in $\psi_{q,k}$: its weight
+$k(\phi-\operatorname{Re}u_q)$ lies between $c_2|z|^2$ and $c_1|z|^2$
+there, so it is bounded on the ball. It cites [GirouxPardon2017],
+Lemma 3.1.
 
 ### `Geometry/Manifold/Complex/Transversality/Net.lean`
 
@@ -485,19 +437,18 @@ It cites [GirouxPardon2017], Theorems 1.7 and 3.2, [Donaldson1996] and
 ## What the part uses
 
 - From Mathlib: `riemannianEDist`, `MDifferentiable`, `mfderiv`,
-  `MvPolynomial`, `EuclideanSpace.volume_ball`, `Metric.infDist`,
-  `Metric.thickening`, Cauchy's estimates in one variable.
+  `MvPolynomial`, `Metric.infDist`, Cauchy's estimates in one variable.
 - From Tau Ceti: `TauCeti.IsRegularValue`,
   `TauCeti.IsManifoldStrictlyPlurisubharmonicAt` and `pos_eval₂`,
   `TauCeti.ComplexManifold.isManifold_real`,
   `TauCeti.card_le_of_le_dist_of_subset_closedBall`,
-  `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`,
-  and its real algebraic tools where `ComponentCount.lean` needs them.
+  `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`.
 - From the library: the merged files named under *What exists*, of
   *Stein and Weinstein structures* (`Plurisubharmonic.lean`, `Dbar/`,
   `WeightedPointwise.lean`, `WeightedMeanValue.lean`,
-  `KahlerCoordinates.lean`) and of *Asymptotically holomorphic sections*
-  (`Avoidance.lean`, `ImageHypersurface.lean`, `RealCoordinates.lean`,
+  `KahlerCoordinates.lean`, `Analysis/InnerProductSpace/Avoidance.lean`)
+  and of *Asymptotically holomorphic sections*
+  (`Analysis/Complex/Avoidance.lean`, `RealCoordinates.lean`,
   `ColoringInduction.lean`, `GreedyColoring.lean`, `SeparatedSet.lean`,
   `GlobalTransversality.lean` for `exists_coloring_iteration_constants`),
   and `Geometry/Manifold/Riemannian/Distance.lean`.
@@ -516,24 +467,19 @@ $n$ only and $f$ holomorphic on all of $\bar V$, the milestone has.
 
 In order; each waits only for those it names. The sizes are estimates.
 
-1. **`Geometry/RealAlgebraic/ComponentCount.lean`**: the count of compact
-   components. Waits for nothing. The largest piece; split it if its
-   route needs a Bézout-type count of its own.
-2. **`MeasureTheory/Measure/RealAlgebraicTube.lean`**: Wongkew's bound
-   for hypersurfaces. Waits for issue 1.
-3. **`Analysis/Complex/HyperplaneAvoidance.lean`**: the avoidance estimate
-   along a real hyperplane. Waits for issue 2.
-4. **`Geometry/Manifold/Complex/Transversality/Local.lean`**:
-   Giroux–Pardon's Proposition 4.1. Waits for issue 3.
-5. **`Geometry/Manifold/Complex/Transversality/Basic.lean`**: the level
+1. **`Analysis/Complex/HyperplaneAvoidance.lean`**: the avoidance estimate
+   along a real hyperplane. Waits for nothing.
+2. **`Geometry/Manifold/Complex/Transversality/Local.lean`**:
+   Giroux–Pardon's Proposition 4.1. Waits for issue 1.
+3. **`Geometry/Manifold/Complex/Transversality/Basic.lean`**: the level
    tangencies and `levelCovectorNorm`. Waits for nothing.
-6. **`Geometry/Manifold/Complex/Transversality/Chart.lean`**: the
-   coordinates and Lemma 2.6. Waits for issue 5.
-7. **`Geometry/Manifold/Complex/RungeApproximation.lean`**: Runge
-   approximation and Cauchy's estimate along $\xi$. Waits for issue 5.
-8. **`Geometry/Manifold/Complex/Transversality/Net.lean`**: nets,
-   counts and colourings of the level. Waits for issue 6.
-9. **`Geometry/Manifold/Complex/Transversality/PeakFunction.lean`**: the
-   holomorphic peak functions. Waits for issue 6.
-10. **`Geometry/Manifold/Complex/Transversality/Global.lean`**: Theorem 3.2
-    on `Ω` and the milestone. Waits for issues 4, 7, 8 and 9.
+4. **`Geometry/Manifold/Complex/Transversality/Chart.lean`**: the
+   coordinates and Lemma 2.6. Waits for issue 3.
+5. **`Geometry/Manifold/Complex/RungeApproximation.lean`**: Runge
+   approximation and Cauchy's estimate along $\xi$. Waits for issue 3.
+6. **`Geometry/Manifold/Complex/Transversality/Net.lean`**: nets,
+   counts and colourings of the level. Waits for issue 4.
+7. **`Geometry/Manifold/Complex/Transversality/PeakFunction.lean`**: the
+   holomorphic peak functions. Waits for issue 4.
+8. **`Geometry/Manifold/Complex/Transversality/Global.lean`**: Theorem 3.2
+   on `Ω` and the milestone. Waits for issues 2, 5, 6 and 7.
