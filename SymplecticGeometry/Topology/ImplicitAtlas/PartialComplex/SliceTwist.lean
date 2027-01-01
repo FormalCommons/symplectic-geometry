@@ -198,6 +198,28 @@ theorem isZero_localHomology_deformationSliceZeroSupportHom_of_neg {k : Type w} 
 
 variable (k : Type w) [CommRing k]
 
+/-- **The local homology of `F × Y_IJ` along the preimages of the deformation slice, as local
+homology along `{0} × L_K`.** Let `F = E_(B ∖ I)`, `Y_IJ = regLocusSlice hIJ` and
+`o_S = k ⊗ o(E_S)`. For natural numbers `a = d + dim E_I` and `n = d + dim E_B`, the functor
+`K ↦ H_n(F × Y_IJ, F × Y_IJ ∖ deformationSlice⁻¹ Z_K; o_B^∨)` is the functor
+`K ↦ H_(dim F + a)(F × Y_IJ, F × Y_IJ ∖ {0} × L_K; o_B^∨)`, the coefficients `o_B^∨` read as the
+dual of `k ⊗ o(E_B)`. -/
+theorem deformationSliceSupportHom_comp_localHomologyFunctor_eq {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
+    (𝒜.deformationSliceSupportHom hIJ hJB).monotone.functor.op ⋙
+        localHomologyFunctor ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
+          (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) n =
+      (prodSupportOf {(0 : (α : ↥(B \ I)) → E α)}
+          (𝒜.deformationSliceZeroSupportHom hIJ hJB)).monotone.functor.op ⋙
+        localHomologyFunctor
+          (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α))))
+          (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ)
+          (finrank ℝ ((α : ↥(B \ I)) → E α) + a) := by
+  rw [← prodSupportOf_deformationSliceZeroSupportHom,
+    ← finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn,
+    Representation.dualOrientationLine_obj]
+
 /-- **The local homology of the slice with coefficients in the dual orientation line of `E_B`.**
 Let `F = E_(B ∖ I)`, `Y_IJ = regLocusSlice hIJ` and `o_S = k ⊗ o(E_S)`. For natural numbers
 `a = d + dim E_I` and `n = d + dim E_B`, the isomorphism of K-presheaves of `k`-modules on a
@@ -217,10 +239,7 @@ def deformationSliceLocalHomologyIso [T2Space X] {I J B : Finset A} (hIJ : I ⊆
         localHomologyFunctor (𝟙_ (ModuleCat.{w} k)) (𝒜.regLocusSlice hIJ) a ⋙
           tensorRight
             (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) :=
-  eqToIso (by
-    rw [← prodSupportOf_deformationSliceZeroSupportHom,
-      ← finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn,
-      Representation.dualOrientationLine_obj]) ≪≫
+  eqToIso (𝒜.deformationSliceSupportHom_comp_localHomologyFunctor_eq k hIJ hJB ha hn) ≪≫
     orientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α) (𝒜.regLocusSlice hIJ) a
       (𝒜.deformationSliceZeroSupportHom hIJ hJB)
       (Representation.orientationSplittingKoszulTensorDualNatIso ρ k (hIJ.trans hJB))
@@ -230,10 +249,7 @@ theorem deformationSliceLocalHomologyIso_def [T2Space X] {I J B : Finset A} (hIJ
     (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
     (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
     𝒜.deformationSliceLocalHomologyIso k hIJ hJB ha hn =
-      eqToIso (by
-        rw [← prodSupportOf_deformationSliceZeroSupportHom,
-          ← finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn,
-          Representation.dualOrientationLine_obj]) ≪≫
+      eqToIso (𝒜.deformationSliceSupportHom_comp_localHomologyFunctor_eq k hIJ hJB ha hn) ≪≫
         orientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α) (𝒜.regLocusSlice hIJ) a
           (𝒜.deformationSliceZeroSupportHom hIJ hJB)
           (Representation.orientationSplittingKoszulTensorDualNatIso ρ k (hIJ.trans hJB))
