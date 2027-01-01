@@ -223,6 +223,7 @@ theorem inv_faceIso_inv_faceIso_apply_coe_of_eq {i : Y.ι} {s : (Y.cell i).Idx}
 /-- The **face map** of the cell of `i` at a stratum `s`: the continuous map from the cell of the
 face index `Y.faceIdx i s` to the cell of `i` that is the inverse of the face identification
 `Y.faceIso i s` followed by the inclusion of the face at `s`. -/
+@[expose]
 def cellFaceMap (i : Y.ι) (s : (Y.cell i).Idx) : C(Y.cell (Y.faceIdx i s), Y.cell i) :=
   ((Y.cell i).faceVal s).comp (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.faceIso i s))))
 

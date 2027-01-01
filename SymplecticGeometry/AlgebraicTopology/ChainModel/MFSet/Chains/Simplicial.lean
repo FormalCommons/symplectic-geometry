@@ -101,6 +101,8 @@ companions `TopPair.map_singularChainsRepπ_singularChainsRepForget₂Iso_hom` a
 * `SymplecticGeometry.MFSet.orientationEquiv_eqToHom_simplicial_faceCoeff_stdSimplexOrientation`:
   the same, read in the orientation module of the standard simplex of dimension `n` for a face
   of the standard simplex of dimension `n + 1`.
+* `SymplecticGeometry.MFSet.simplexFacetIncl_eq_cellFaceMap_comp`: the inclusion of the face
+  opposite to a vertex is a cast followed by the face map of `simplicial`.
 * `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`: the faces of the
   generator of a singular simplex are the generators of its faces, with the signs `(-1) ^ i`.
 * `SymplecticGeometry.MFSet.chainsMap_comp_simplicialChainsIso_hom`,
@@ -209,6 +211,20 @@ theorem orientationEquiv_eqToHom_simplicial_faceCoeff_stdSimplexOrientation {n :
       (-1 : ℤ) ^ (i : ℕ) • PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} n).Idx) := by
   rw [simplicial_faceCoeff_stdSimplexOrientation i hdim, map_zsmul,
     PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down h)]
+
+/-- **The inclusion of a facet is the face map of the standard simplicial MF-set.** For
+`i : Fin (n + 2)`, the inclusion `PLCell.simplexFacetIncl i` of the face of the standard
+`(n + 1)`-simplex opposite to the vertex `i` is the cast `eqToHom` along
+`PLCell.card_simplexFacet_sub_one i` followed by the face map `MFSet.cellFaceMap` of `simplicial`
+at `PLCell.simplexFacet i`. -/
+theorem simplexFacetIncl_eq_cellFaceMap_comp {n : ℕ} (i : Fin (n + 2)) :
+    PLCell.simplexFacetIncl.{u} i =
+      (simplicial.cellFaceMap ⟨n + 1⟩ (PLCell.simplexFacet i)).comp
+        (ContinuousMap.ofClass (ConcreteCategory.hom
+          (eqToHom (congrArg PLCell.simplex.{u} (PLCell.card_simplexFacet_sub_one i).symm)))) := by
+  refine ContinuousMap.ext fun x => ?_
+  rw [PLCell.simplexFacetIncl_apply, ContinuousMap.comp_apply, cellFaceMap_apply,
+    ← simplicial_faceIso, ContinuousMap.coe_ofClass]
 
 /-! ### The chains of the standard simplicial MF-set are the singular chains -/
 

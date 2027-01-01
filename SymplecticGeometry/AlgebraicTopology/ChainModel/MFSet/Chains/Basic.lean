@@ -111,8 +111,7 @@ to a restriction. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)
-  res i t σ := σ.comp (((Y.cell i).faceVal t).comp
-    (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.faceIso i t)))))
+  res i t σ := σ.comp (Y.cellFaceMap i t)
   cast_res_top i σ := (cast_continuousMap_eq_iff (Y.faceIdx_top i) _ σ).mpr fun x =>
     congrArg σ (Y.inv_faceIso_top_apply_coe i x)
   cast_res_res i s u σ := (cast_continuousMap_eq_iff (Y.faceIdx_faceIdx i s u) _ _).mpr fun x =>

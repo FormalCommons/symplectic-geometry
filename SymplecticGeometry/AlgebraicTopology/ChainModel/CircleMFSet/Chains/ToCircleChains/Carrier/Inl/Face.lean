@@ -104,7 +104,7 @@ theorem totalCellRadialHomotopy_toMFSet_cellFaceMap (i : Y.base.ι) (t : (Y.base
   obtain ⟨s, q, a⟩ := p
   rw [toMFSet_cellFaceMap_apply_mk, totalCellRadialHomotopy_apply, totalCellRadialHomotopy_apply,
     faceRotation_apply]
-  refine Prod.ext rfl ?_
+  refine Prod.ext (MFSet.cellFaceMap_apply Y.base i t q).symm ?_
   dsimp only
   rw [sub_eq_neg_add, AddCircle.toCircle_add, Circle.coe_mul]
   ring
@@ -191,7 +191,7 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
     ext x
     rw [TopCat.comp_app, TopCat.comp_app, TopCat.ofHom_apply, TopCat.ofHom_apply,
       TopCat.ofHom_apply, TopCat.ofHom_apply, faceRotation_apply]
-    rw [MFSet.cellFaceMap_apply, ContinuousMap.fst_apply, ContinuousMap.fst_apply]
+    rw [ContinuousMap.fst_apply, ContinuousMap.fst_apply]
   have hnat := TopPair.absolutePushforwardCapChainMap_naturality
     (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ) (ModuleCat.of R R) _ (faceRotationPairMap Y i t)
     (TopPair.ofSubsetEmptyFst (Y.base.cell (Y.base.faceIdx i t)) ℂ)
