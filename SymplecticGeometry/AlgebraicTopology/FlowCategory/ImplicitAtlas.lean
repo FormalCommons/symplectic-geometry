@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Map
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
@@ -172,8 +171,7 @@ The equality is not definitional, since `Triple.map f` transports the generators
 @[simp]
 lemma atlasDim_map {Y : SemiSSet.{u}} {f : Y ⟶ Z} {t : Triple (P.pullback f)} (s : Stratum t) :
     (s.map f).atlasDim = s.atlasDim := by
-  rw [atlasDim_def, atlasDim_def, codim_map, Triple.gr_p_map, Triple.gr_q_map, Triple.n_map,
-    Generators.pullback_gr, Generators.pullback_gr]
+  simp [atlasDim_def]
 
 end Stratum
 
