@@ -391,6 +391,28 @@ theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
           (g.nodeParam ∘ Subtype.val)) f := by
   simp [g.glueParam_segment_deformDomain α x', x.branchScale_sq_ne_zero α, Iso.edgeEquiv_trans]
 
+/-- **The gluing parameters of the plumbed tree along `fibreTreeSerreGraphIso`.** At the image
+under `fibreTreeSerreGraphIso` of a branch `e` of the segment of the moved domain, the gluing
+parameters `p.2.1 ∘ (c.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm` of the plumbed tree of the
+regluing parameter `p = x.reglueParam α g x'` are those of the segment at the node of `e`
+multiplied by `ε⁻²`, for `ε = x.branchScale α` (`reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`).
+This is the hypothesis `hτ` of `StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` along
+`fibreTreeSerreGraphIso`. -/
+theorem reglueGlue_comp_edgeEquiv_symm_fst_fibreTreeSerreGraphIso_equivE
+    (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
+    (e : (serreGraph (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).data).E) :
+    ((x.reglueParam α g x').2.1 ∘
+        (α.val.2.chart.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm)
+        ((g.fibreTreeSerreGraphIso α).equivE e).1 =
+      (((x.branchScale α : ℂ) ^ 2)⁻¹ •
+        (g.deformDomain.segment _ _ (g.deformStart_lt_deformStop α)).glueParam
+          (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
+          (g.nodeParam ∘ Subtype.val)) e.1 := by
+  rw [fibreTreeSerreGraphIso_equivE, Equiv.trans_apply, TauCeti.NodalGluing.Iso.fst_branchEquiv,
+    Equiv.prodCongr_apply, Prod.map_fst]
+  simpa only [Equiv.trans_apply] using g.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso α x' e.1
+
 end GluingParam
 
 /-! ### The coordinates at the branches -/
@@ -760,10 +782,7 @@ def plumbedSegmentIso (hg : g ∈ x.plumbedSegmentParams α)
     (fun v ↦ x.fibreTreeMatrix α (g.deformSegmentVertexEquiv α v))
     (g.fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point α x'
       (g.fst_eq_of_reglueParam_mem_plumbingParameters α hp) hw)
-    (fun e ↦ by
-      rw [fibreTreeSerreGraphIso_equivE, Equiv.trans_apply, TauCeti.NodalGluing.Iso.fst_branchEquiv,
-        Equiv.prodCongr_apply, Prod.map_fst]
-      simpa only [Equiv.trans_apply] using g.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso α x' e.1)
+    (g.reglueGlue_comp_edgeEquiv_symm_fst_fibreTreeSerreGraphIso_equivE α x')
     ((mem_plumbedSegmentParams_iff.1 hg).1 x') ((mem_plumbedSegmentParams_iff.1 hg).2 x' hw)
     (StableCurve.TreeCurve.specialVector_ne_zero _)
     _ _ _ (CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)
@@ -796,11 +815,7 @@ theorem plumbedSegmentIso_def :
       (fun v ↦ x.fibreTreeMatrix α (g.deformSegmentVertexEquiv α v))
       (g.fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point α x'
         (g.fst_eq_of_reglueParam_mem_plumbingParameters α hp) hw)
-      (fun e ↦ by
-        rw [fibreTreeSerreGraphIso_equivE, Equiv.trans_apply,
-          TauCeti.NodalGluing.Iso.fst_branchEquiv, Equiv.prodCongr_apply, Prod.map_fst]
-        simpa only [Equiv.trans_apply] using
-          g.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso α x' e.1)
+      (g.reglueGlue_comp_edgeEquiv_symm_fst_fibreTreeSerreGraphIso_equivE α x')
       -- `by exact` elaborates these after the coordinates and the vectors are fixed by the left
       -- side; elaborated at once, they fix them first, in a form that does not match it.
       (by exact (mem_plumbedSegmentParams_iff.1 hg).1 x')
@@ -940,9 +955,8 @@ def gluedPlumbedTreeIso (hg : g ∈ x.plumbedSegmentParams α)
           (congrFun (StableCurve.TreeCurve.centeredCoord_withMarking _ _) e).symm) rfl
         (g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw) _
         (StableCurve.TreeCurve.eq_of_det_specialVector_eq_zero _)).trans
-      (g.plumbedSegmentIso α hg x' hp hw (by
-        simpa only [StableCurve.TreeCurve.centeredCoord_withMarking] using
-          g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw)))
+      (g.plumbedSegmentIso α hg x' hp hw
+        (g.exists_neckDiscs_withMarking_deformSegmentMarking_centeredCoord hr α hw)))
 
 /-- **The marked glued segment is the plumbed curve** ([Pardon2016], §C.1). Under the hypotheses
 of `gluedPlumbedTreeIso`, this is the arrow, keeping every label, from the glued segment
@@ -986,9 +1000,8 @@ theorem gluedPlumbedTreeIso_def :
               (congrFun (StableCurve.TreeCurve.centeredCoord_withMarking _ _) e).symm) rfl
             (g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw) _
             (StableCurve.TreeCurve.eq_of_det_specialVector_eq_zero _)).trans
-          (g.plumbedSegmentIso α hg x' hp hw (by
-            simpa only [StableCurve.TreeCurve.centeredCoord_withMarking] using
-              g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw))) :=
+          (g.plumbedSegmentIso α hg x' hp hw
+            (g.exists_neckDiscs_withMarking_deformSegmentMarking_centeredCoord hr α hw))) :=
   (rfl)
 
 /-- The arrow from the marked glued segment onto the plumbed curve is

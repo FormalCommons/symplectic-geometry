@@ -76,6 +76,13 @@ theorem contractClassEquiv_symm (φ : (serreGraph d).Iso (serreGraph d'))
       φ.symm.contractClassEquiv fun p ↦ by rw [← h, symm_equivE, Equiv.apply_symm_apply] := by
   rw [contractClassEquiv, contractClassEquiv, ← symm_equivV, collapse_symm]
 
+/-- For equal sets of nodes `S = T` of `d`, the identity isomorphism of the Serre graph of `d`
+sends the branches over nodes of `S` exactly onto the branches over nodes of `T`: this is the
+hypothesis of `TauCeti.SerreGraph.Iso.contractClassEquiv` for the identity. -/
+theorem fst_refl_equivE_mem_iff {T : Set Flag} (hS : S = T) (p : (serreGraph d).E) :
+    ((Iso.refl (serreGraph d)).equivE p).1 ∈ T ↔ p.1 ∈ S := by
+  rw [refl_equivE, Equiv.refl_apply, hS]
+
 /-- The identity isomorphism induces the identity bijection of classes. -/
 @[simp]
 theorem contractClassEquiv_refl

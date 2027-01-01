@@ -619,6 +619,33 @@ theorem smoothingMoebius_congr (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ'
   funext u
   rw [smoothingMoebius_def, smoothingMoebius_def, hB, hS]
 
+/-- **The special points of smoothings at equal branch matrices correspond.** Let `(Z, τ)` and
+`(Z', τ')` have the same branch matrices and the same nodes with nonzero gluing parameter. Map
+the components of the smoothing of `C` at `τ` in the coordinates `Z` to those of the smoothing
+at `τ'` in the coordinates `Z'` through the classes of the components of `C`, and its nodes
+through the nodes of `C` with vanishing gluing parameter. Then the special point of each label
+of the first smoothing, kept at its position on the image of its component, is the special point
+of the second smoothing of the image label. This is the hypothesis of
+`TreeCurve.Iso.ofComponentEquiv` in `TreeCurve.smoothingIsoOfEq`. -/
+theorem specialPoint_smoothing_congr (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
+    (hS : {f | τ f ≠ 0} = {f | τ' f ≠ 0})
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) (p : (C.smoothing τ h hy).Flag × Bool ⊕ L) :
+    (⟨((C.smoothingComponentEquiv τ h hy).trans
+          (((SerreGraph.Iso.refl (serreGraph C.data)).contractClassEquiv
+              (SerreGraph.Iso.fst_refl_equivE_mem_iff hS)).trans
+            (C.smoothingComponentEquiv τ' h' hy).symm))
+          ((C.smoothing τ h hy).marking.specialPoint p).1,
+        ((C.smoothing τ h hy).marking.specialPoint p).2⟩ :
+        Σ _ : (C.smoothing τ' h' hy).V, OnePoint ℂ) =
+      (C.smoothing τ' h' hy).marking.specialPoint
+        (Sum.map (((C.smoothingNodeEquiv τ h hy).trans
+          ((Equiv.subtypeEquivRight fun f ↦ not_iff_not.1 (Set.ext_iff.1 hS f)).trans
+            (C.smoothingNodeEquiv τ' h' hy).symm)).prodCongr (Equiv.refl Bool)) id p) := by
+  rw [specialPoint_smoothing, specialPoint_smoothing, smoothingPoint_congr hB hS]
+  obtain ⟨f, b⟩ | l := p <;> simp
+
 /-- **Smoothings at equal branch matrices are isomorphic.** If the coordinate matrices and gluing
 parameters `(Z, τ)` and `(Z', τ')` have the same branch matrices, the smoothings of `C` at `τ` in
 the coordinates `Z` and at `τ'` in the coordinates `Z'` are isomorphic, by the identity on each
@@ -635,15 +662,13 @@ noncomputable def smoothingIsoOfEq (hB : C.branchMatrix Z τ = C.branchMatrix Z'
     h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero
   Iso.ofComponentEquiv
     ((C.smoothingComponentEquiv τ h hy).trans
-      (((SerreGraph.Iso.refl (serreGraph C.data)).contractClassEquiv fun p ↦ by
-          rw [SerreGraph.Iso.refl_equivE, Equiv.refl_apply, hS]).trans
+      (((SerreGraph.Iso.refl (serreGraph C.data)).contractClassEquiv
+          (SerreGraph.Iso.fst_refl_equivE_mem_iff hS)).trans
         (C.smoothingComponentEquiv τ' h' hy).symm))
     ((C.smoothingNodeEquiv τ h hy).trans
       ((Equiv.subtypeEquivRight fun f ↦ not_iff_not.1 (Set.ext_iff.1 hS f)).trans
         (C.smoothingNodeEquiv τ' h' hy).symm))
-    fun p ↦ by
-      rw [specialPoint_smoothing, specialPoint_smoothing, smoothingPoint_congr hB hS]
-      obtain ⟨f, b⟩ | l := p <;> simp
+    (specialPoint_smoothing_congr hB hS h h' hy)
 
 /-- `TreeCurve.smoothingIsoOfEq` is the isomorphism of `TreeCurve.Iso.ofComponentEquiv` whose
 equivalence of components passes through the classes of the components of `C` (the same for the
@@ -658,15 +683,13 @@ theorem smoothingIsoOfEq_def (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
         h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero
       Iso.ofComponentEquiv
         ((C.smoothingComponentEquiv τ h hy).trans
-          (((SerreGraph.Iso.refl (serreGraph C.data)).contractClassEquiv fun p ↦ by
-              rw [SerreGraph.Iso.refl_equivE, Equiv.refl_apply, hS]).trans
+          (((SerreGraph.Iso.refl (serreGraph C.data)).contractClassEquiv
+              (SerreGraph.Iso.fst_refl_equivE_mem_iff hS)).trans
             (C.smoothingComponentEquiv τ' h' hy).symm))
         ((C.smoothingNodeEquiv τ h hy).trans
           ((Equiv.subtypeEquivRight fun f ↦ not_iff_not.1 (Set.ext_iff.1 hS f)).trans
             (C.smoothingNodeEquiv τ' h' hy).symm))
-        fun p ↦ by
-          rw [specialPoint_smoothing, specialPoint_smoothing, smoothingPoint_congr hB hS]
-          obtain ⟨f, b⟩ | l := p <;> simp :=
+        (specialPoint_smoothing_congr hB hS h h' hy) :=
   (rfl)
 
 /-- `TreeCurve.smoothingIsoOfEq` sends the point `z` of the class of a component `v` to the point
