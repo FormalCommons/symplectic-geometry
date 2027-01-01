@@ -76,9 +76,10 @@ is not `0`.
   distinct components differ.
 * `SphereComponentLimits.eventually_ghostLevelPoint_none_ne` and
   `eventually_ghostLevelPoint_some_ne`: on one component, for one tree of rescaled differences,
-  the points of distinct pairs of a constant level and a point off the places of its children are
-  eventually distinct, since the rescaled points are
-  (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`) and the point
+  the points of two constant levels at two points of the plane are eventually distinct, under the
+  hypotheses of `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`, since the
+  rescaled points are (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`)
+  and the point
   determines its rescaled point (`ghostLevelPoint_none_eq_iff`, `ghostLevelPoint_some_eq_iff`,
   the latter where the readings are onto the plane);
   `eventually_ghostLevelPoint_some_ne_of_surjective` states it for any readings that are
@@ -126,6 +127,15 @@ is not `0`.
   tree of the other chart, the limits of the ghost points from trees at bubbling points differ
   from those of the tree points by `SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ`;
   otherwise the hypothesis is the inequality of the limits, read in the charts where they lie.
+* `SphereComponentLimits.eventually_ghostLevelPoint_some_fA_ne_g_coe_levelRescale` and
+  `eventually_ghostLevelPoint_some_fB_ne_g_invChart_symm_levelRescale`: on one component, the
+  points of a ghost level from a level `i` of a tree at a bubbling point are eventually not the
+  points of the same tree at a level `j`, in the same chart, where their limits on the Riemann
+  sphere may agree. Both are points of that tree of levels: the readings at `i` of the first tend
+  to the limit `p` of the rescaled points, those at `j` of the second are the point `w'` off the
+  bubbling points of `j`, and the tree tells them apart
+  (`SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`) when `p ≠ w'` for
+  `i = j` and `p` is not the place of a child of `i` toward `j`.
 
 ## References
 
@@ -612,18 +622,20 @@ theorem ghostLevelPoint_some_eq_iff {d : Fin S.k} {c₀ : (S.S d).ι}
 /-- **The points of the ghost levels of one tree are eventually distinct, for the source
 `⟨d, none⟩`.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`,
 along the whole sequence), such as that of the merged tree of the component `d` from the source
-`⟨d, none⟩`, and `(x, w)` and `(x', w')` distinct pairs of a constant level of `Q` and a point of
-the plane that is the place of no child of that level. Then eventually the points of the ghost
-levels at `w` for the centres and scales of `x` and at `w'` for those of `x'` differ: their
-rescaled points eventually differ
+`⟨d, none⟩`, and `x`, `x'` constant levels of `Q` and `w`, `w'` points of the plane, where `w`
+differs from the place of each child of `x` that is an ancestor of `x'`, and `w'` from the place
+of each child of `x'` that is an ancestor of `x`. Unless `x = x'` and `w = w'`, eventually the
+points of the ghost levels at `w` for the centres and scales of `x` and at `w'` for those of `x'`
+differ: their rescaled points eventually differ
 (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`), and `S.g ν d` and the
 chart at `∞` are injective. -/
 theorem eventually_ghostLevelPoint_none_ne {d : Fin S.k} {s : Type*} {w₀ wQ : ℝ × ℝ}
     {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ}
     {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x x' : Q.ι}
     (hx : x ∉ Set.range eQ) (hx' : x' ∉ Set.range eQ) {w w' : ℝ × ℝ}
-    (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w) (hw' : ∀ b, Q.parent b = some x' → Q.w b ≠ w')
-    (hne : (x, w) ≠ (x', w')) :
+    (hw : ∀ b, Q.parent b = some x → IsAncestor Q.parent b x' → w ≠ Q.w b)
+    (hw' : ∀ b, Q.parent b = some x' → IsAncestor Q.parent b x → w' ≠ Q.w b)
+    (hne : x ≠ x' ∨ w ≠ w') :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, none⟩ (cQ x) (εQ x) w ν ≠
       S.ghostLevelPoint ⟨d, none⟩ (cQ x') (εQ x') w' ν :=
   (hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne).mono fun _ hν e ↦
@@ -633,17 +645,20 @@ theorem eventually_ghostLevelPoint_none_ne {d : Fin S.k} {s : Type*} {w₀ wQ : 
 plane.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the
 whole sequence), such as that of the merged tree of the component `d` from the source
 `⟨d, some (c₀, Rd, q)⟩`, where eventually every point of the plane is the reading `Rd c₀ ν` of a
-point of `ℂ`. For distinct pairs `(x, w)` and `(x', w')` of a constant level of `Q` and a point
-of the plane that is the place of no child of that level, eventually the points of the ghost
-levels at `w` for the centres and scales of `x` and at `w'` for those of `x'` differ. -/
+point of `ℂ`. For constant levels `x`, `x'` of `Q` and points `w`, `w'` of the plane, where `w`
+differs from the place of each child of `x` that is an ancestor of `x'`, and `w'` from the place
+of each child of `x'` that is an ancestor of `x`, unless `x = x'` and `w = w'`, eventually the
+points of the ghost levels at `w` for the centres and scales of `x` and at `w'` for those of `x'`
+differ. -/
 theorem eventually_ghostLevelPoint_some_ne_of_surjective {d : Fin S.k} {c₀ : (S.S d).ι}
     {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} (q : (S.S d).ι → ℕ → ℝ × ℝ)
     (hsurj : ∀ᶠ ν in atTop, Function.Surjective fun y : ℂ ↦ Rd c₀ ν y) {s : Type*}
     {w₀ wQ : ℝ × ℝ} {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι}
     {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
     {x x' : Q.ι} (hx : x ∉ Set.range eQ) (hx' : x' ∉ Set.range eQ) {w w' : ℝ × ℝ}
-    (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w) (hw' : ∀ b, Q.parent b = some x' → Q.w b ≠ w')
-    (hne : (x, w) ≠ (x', w')) :
+    (hw : ∀ b, Q.parent b = some x → IsAncestor Q.parent b x' → w ≠ Q.w b)
+    (hw' : ∀ b, Q.parent b = some x' → IsAncestor Q.parent b x → w' ≠ Q.w b)
+    (hne : x ≠ x' ∨ w ≠ w') :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ≠
       S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x') (εQ x') w' ν := by
   filter_upwards [hsurj, hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne] with ν hs hν e
@@ -653,10 +668,11 @@ theorem eventually_ghostLevelPoint_some_ne_of_surjective {d : Fin S.k} {c₀ : (
 rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the whole sequence), such as that
 of the merged tree of the component `d` from the source `⟨d, some (c₀, Rd, q)⟩`, where `Rd` and
 `q` are readings and centres of the levels of `S.S d`
-(`SphereBubbleTreeLimit.IsLevelReadings`). For distinct pairs `(x, w)` and `(x', w')` of a
-constant level of `Q` and a point of the plane that is the place of no child of that level,
-eventually the points of the ghost levels at `w` for the centres and scales of `x` and at `w'`
-for those of `x'` differ: the readings are eventually onto the plane
+(`SphereBubbleTreeLimit.IsLevelReadings`). For constant levels `x`, `x'` of `Q` and points `w`,
+`w'` of the plane, where `w` differs from the place of each child of `x` that is an ancestor of
+`x'`, and `w'` from the place of each child of `x'` that is an ancestor of `x`, unless `x = x'`
+and `w = w'`, eventually the points of the ghost levels at `w` for the centres and scales of `x`
+and at `w'` for those of `x'` differ: the readings are eventually onto the plane
 (`SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`). -/
 theorem eventually_ghostLevelPoint_some_ne {d : Fin S.k} {c₀ : (S.S d).ι}
     {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : (S.S d).ι → ℕ → ℝ × ℝ}
@@ -664,8 +680,9 @@ theorem eventually_ghostLevelPoint_some_ne {d : Fin S.k} {c₀ : (S.S d).ι}
     {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ}
     {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x x' : Q.ι}
     (hx : x ∉ Set.range eQ) (hx' : x' ∉ Set.range eQ) {w w' : ℝ × ℝ}
-    (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w) (hw' : ∀ b, Q.parent b = some x' → Q.w b ≠ w')
-    (hne : (x, w) ≠ (x', w')) :
+    (hw : ∀ b, Q.parent b = some x → IsAncestor Q.parent b x' → w ≠ Q.w b)
+    (hw' : ∀ b, Q.parent b = some x' → IsAncestor Q.parent b x → w' ≠ Q.w b)
+    (hne : x ≠ x' ∨ w ≠ w') :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ≠
       S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x') (εQ x') w' ν :=
   S.eventually_ghostLevelPoint_some_ne_of_surjective q
@@ -1301,6 +1318,64 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fB_ne_g_invChart_symm_level
       (OnePoint.isOpenEmbedding_invChart_symm.injective e)))
 
 end
+
+/-! ### The points of a ghost level and of a tree at a bubbling point, on that tree -/
+
+/-- **The points of a ghost level from a tree at a bubbling point of the affine chart are
+eventually not the points of the same tree.** Let `D` be readings and centres of the tree `S.S d`
+whose trees `TA z` have roots converging to `zA z`, let `i` and `j` be levels of `TA z`, and let
+the rescaled points `c ν + ε ν • w` tend to `p`, so that the readings at `i` of the points of the
+ghost level at `w` for the source at `gA z i` tend to `p`. Let `w'` be a point that is not a
+bubbling point of `j`. Suppose that `p ≠ w'` if `i = j`, and that `p` is not the place of a child
+of `i` that is an ancestor of `j`, or `j` itself. Then eventually the point of the ghost level
+differs from the point of `S.f ν d` at the rescaling of `w'` at `j`, in the affine chart: the two
+are points of one tree of levels that it tells apart
+(`SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`). -/
+theorem eventually_ghostLevelPoint_some_fA_ne_g_coe_levelRescale
+    {TA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (IsConvergentRoot (zA z))
+      (s₀A z) (ε₀A z) (zA z) (mA z)} {gA : ∀ z, (TA z).ι → (S.S d).ι}
+    (D : (S.S d).ReadingsAndCentres TA gA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : A)
+    {i j : (TA z).ι} {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w p w' : ℝ × ℝ}
+    (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) (hw' : w' ∉ (TA z).Z j)
+    (hij : i = j → p ≠ w')
+    (hp : ∀ b, (TA z).parent b = Option.some i → IsAncestor (TA z).parent b j → (TA z).w b ≠ p) :
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ c ε w ν ≠
+      S.g ν d (equivRealProdCLM.symm ((TA z).levelRescale j ν w')) := by
+  have hε := (TA z).eventually_ε_ne_zero_of_isConvergentRoot
+  filter_upwards [(TA z).eventually_levelRescale_ne_of_tendsto hε (y' := fun _ ↦ w') h
+      tendsto_const_nhds hij hp (fun _ hc _ e ↦ hw' (e ▸ (TA z).mapsTo_w j hc)),
+    (TA z).eventually_ε_mul_ε'_ne_zero (hε i)] with ν hν hn e
+  rw [S.ghostLevelPoint_some_fA D q z i c ε w hn] at e
+  exact hν (equivRealProdCLM.symm.injective (OnePoint.coe_injective ((S.g ν d).injective e)))
+
+/-- **The points of a ghost level from a tree at a bubbling point of the chart at `∞` are
+eventually not the points of the same tree.** Let `D` be readings and centres of the tree `S.S d`
+whose trees `TB z` have roots converging to `zB z`, let `i` and `j` be levels of `TB z`, and let
+the rescaled points `c ν + ε ν • w` tend to `p`. Let `w'` be a point that is not a bubbling point
+of `j`. Suppose that `p ≠ w'` if `i = j`, and that `p` is not the place of a child of `i` that is
+an ancestor of `j`, or `j` itself. Then eventually the point of the ghost level at `w` for the
+source at `gB z i` differs from the point of `S.f ν d` at the rescaling of `w'` at `j`, in the
+chart at `∞`: read in that chart, the first is the rescaling of `c ν + ε ν • w` at `i`
+(`ghostLevelPoint_some_fB`), and the tree tells the two rescalings apart
+(`SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`). -/
+theorem eventually_ghostLevelPoint_some_fB_ne_g_invChart_symm_levelRescale
+    {TB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (IsConvergentRoot (zB z))
+      (s₀B z) (ε₀B z) (zB z) (mB z)} {gB : ∀ z, (TB z).ι → (S.S d).ι}
+    (D : (S.S d).ReadingsAndCentres SA fA TB gB) (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : B)
+    {i j : (TB z).ι} {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w p w' : ℝ × ℝ}
+    (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) (hw' : w' ∉ (TB z).Z j)
+    (hij : i = j → p ≠ w')
+    (hp : ∀ b, (TB z).parent b = Option.some i → IsAncestor (TB z).parent b j → (TB z).w b ≠ p) :
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ c ε w ν ≠
+      S.g ν d (invChart.symm (equivRealProdCLM.symm ((TB z).levelRescale j ν w'))) := by
+  have hε := (TB z).eventually_ε_ne_zero_of_isConvergentRoot
+  filter_upwards [(TB z).eventually_levelRescale_ne_of_tendsto hε (y' := fun _ ↦ w') h
+      tendsto_const_nhds hij hp (fun _ hc _ e ↦ hw' (e ▸ (TB z).mapsTo_w j hc)),
+    (TB z).eventually_ε_mul_ε'_ne_zero (hε i)] with ν hν hn e
+  rw [S.ghostLevelPoint_some_fB D q z i c ε w hn] at e
+  have e' := congrArg invChart ((S.g ν d).injective e)
+  rw [OnePoint.invChart_coe, inv_inv, OnePoint.invChart_invChart_symm] at e'
+  exact hν (equivRealProdCLM.symm.injective e')
 
 
 end SymplecticGeometry.Floer.Trajectory.SphereComponentLimits
