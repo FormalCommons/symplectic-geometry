@@ -37,6 +37,13 @@ coordinates of the special points); so some radii fit all gluing parameters near
 points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = τ f`, as in Pardon's
 §C.1.
 
+A point at a centred coordinate determines the coordinate (`TreeCurve.centeredPoint_injective`),
+and in the coordinates of its branch it is a nonzero multiple of `![w, 1]`
+(`TreeCurve.exists_adjugate_centeredCoord_mulVec_eq_smul`). So when radii `r` fit the necks in
+these coordinates, a point of the normalization lies in the closed disc `‖w‖ ≤ r e.1` of at most
+one branch `e`, at one coordinate (`TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`), and a map on
+the normalization may be defined disc by disc.
+
 Moving the special points, by `TreeCurve.moveSpecialPoints` or along the stratum by
 `TreeCurve.stratumDeform`, moves the centred coordinates and the special vectors with them
 (`TreeCurve.centeredCoord_moveSpecialPoints`, `TreeCurve.specialVector_moveSpecialPoints`,
@@ -74,6 +81,9 @@ marks of `C` to the marks of the smoothed tree
   special point on its class.
 * `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_centeredPoint_snd`: the point at a centred
   coordinate is smooth in the coordinate.
+* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`: when the radii fit
+  the necks in these coordinates, the closed neck discs of all branches are pairwise disjoint,
+  and the centred coordinate of a point in one of them is unique.
 
 ## References
 
@@ -236,6 +246,13 @@ theorem snd_centeredPoint_of_eq_infty {e : (serreGraph C.data).E}
     OnePoint.ofHomogeneous_eq_coe_div (by simpa using hw)]
   simp
 
+/-- On the component of the branch `e`, distinct centred coordinates give distinct points. -/
+theorem centeredPoint_injective (e : (serreGraph C.data).E) :
+    Function.Injective (C.centeredPoint e) := fun w w' h ↦ by
+  have h2 := congrArg Sigma.snd h
+  simp only [snd_centeredPoint] at h2
+  exact OnePoint.coe_injective (smul_left_cancel _ h2)
+
 /-- The point at the centred coordinate `0` is the flag point. -/
 @[simp]
 theorem centeredPoint_zero (e : (serreGraph C.data).E) :
@@ -324,6 +341,61 @@ theorem smoothingNormalizationMap_marking_point
     heq_of_eq <| by
       rw [snd_smoothingNormalizationMap, snd_marking_point_smoothing,
         C.smoothingPoint_specialVector h.choose_spec.det_ne_zero, Marking.specialPoint_inr]
+
+/-- **The point at a centred coordinate, in the coordinates of its branch.** The vector
+`adjugate (C.centeredCoord e) *ᵥ toHomogeneous z` at the point `z` at the centred coordinate `w`
+is a nonzero multiple of `![w, 1]`. -/
+theorem exists_adjugate_centeredCoord_mulVec_eq_smul (e : (serreGraph C.data).E) (w : ℂ) :
+    ∃ c : ℂ, c ≠ 0 ∧ (C.centeredCoord e).adjugate *ᵥ
+      OnePoint.toHomogeneous (C.centeredPoint e w).2 = c • ![w, 1] := by
+  classical
+  obtain ⟨a, ha, h⟩ := OnePoint.exists_toHomogeneous_smul_eq_smul_mulVec (C.centeredMoebius e)
+    (w : OnePoint ℂ)
+  refine ⟨a * (C.centeredCoord e).det, mul_ne_zero ha (C.det_centeredCoord_ne_zero e), ?_⟩
+  rw [snd_centeredPoint, h, coe_centeredMoebius, OnePoint.toHomogeneous_coe, Matrix.mulVec_smul,
+    Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul]
+
+variable {C} in
+/-- **The closed neck discs are disjoint, with unique centred coordinates.** If the radii `r` fit
+the necks in the centred coordinates, and the points at the centred coordinates `w` at `e` and
+`w'` at `e'`, with `‖w‖ ≤ r e.1` and `‖w'‖ ≤ r e'.1`, are equal, then `e = e'` and `w = w'`. -/
+theorem NeckDiscs.eq_of_centeredPoint_eq {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ} {τ : C.Flag → ℂ}
+    {r : C.Flag → ℝ} (h : C.NeckDiscs C.centeredCoord y τ r) {e e' : (serreGraph C.data).E}
+    {w w' : ℂ} (hw : ‖w‖ ≤ r e.1) (hw' : ‖w'‖ ≤ r e'.1)
+    (he : C.centeredPoint e w = C.centeredPoint e' w') : e = e' ∧ w = w' := by
+  have hv : (flagPoint C.data e).1 = (flagPoint C.data e').1 := by
+    rw [← fst_centeredPoint C e w, ← fst_centeredPoint C e' w', he]
+  by_cases hf : e.1 = e'.1
+  · have hee : e = e' := by
+      by_contra hne
+      have h2 : e' = (e.1, !e.2) := by
+        obtain ⟨f, b⟩ := e
+        obtain ⟨f', b'⟩ := e'
+        simp only at hf
+        subst hf
+        cases b <;> cases b' <;> simp_all
+      exact C.isTree.isAcyclic.src_ne_tgt e (by
+        rw [SerreGraph.tgt_def, serreGraph_src, serreGraph_rev, serreGraph_src, ← h2]
+        exact hv)
+    subst hee
+    exact ⟨rfl, C.centeredPoint_injective e he⟩
+  · exfalso
+    obtain ⟨c, -, hce⟩ := C.exists_adjugate_centeredCoord_mulVec_eq_smul e w
+    obtain ⟨c', hc', hce'⟩ := C.exists_adjugate_centeredCoord_mulVec_eq_smul e' w'
+    rw [← he] at hce'
+    have hlt := h.lt_norm_of_norm_le e e' hf
+      (by rw [C.marking.specialPoint_inl, C.marking.specialPoint_inl]; exact hv)
+      _ (OnePoint.toHomogeneous_ne_zero _) (by
+        rw [hce]
+        simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul,
+          norm_mul, mul_one]
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_right hw (norm_nonneg c))
+    rw [hce'] at hlt
+    simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul, norm_mul,
+      mul_one] at hlt
+    have hc'' := norm_pos_iff.2 hc'
+    nlinarith
 
 end TreeCurve
 
