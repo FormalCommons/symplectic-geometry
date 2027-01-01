@@ -20685,12 +20685,28 @@ statement.
 theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset
     [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
     (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
-    ∃ (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
+    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
+      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
+      (κ : unitInterval → ℝ) (c₀ : ℝ) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (g : M → ℝ)
+      (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
       (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ) (c₁ : ℝ),
       IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₁ < c ∧
       (∀ x, c₁ ≤ f x → X' x = X x) ∧
       criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iio c₁ ∧
-      ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite)
+      ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite) ∧
+      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₀ < c₁ ∧
+      ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
+      (∀ t x, c₀ ≤ f x →
+        (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
+      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
+      IsSteinStructureOn J₁ ((κ 1)⁻¹ • ωt 1) (Xt 1) g ⊤ ∧
+      IsWeinsteinStructure ((κ 1)⁻¹ • ωt 1) (Xt 1) g ∧
+      criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) (ft 1) ∧
+      (∀ t x, c₀ < f x → Φ (t, x) = x) ∧
+      (∀ t, SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
+        ((κ t)⁻¹ • ωt t) = ω) ∧
+      X' = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (Xt 1) ∧
+      φ = g ∘ Φ.timeSlice 1
 ```
 
 The form is `ω` itself, on all of `M`; the field is `X` on
