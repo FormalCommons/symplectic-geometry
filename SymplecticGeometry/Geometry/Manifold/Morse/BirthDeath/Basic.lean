@@ -69,6 +69,8 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_gt`,
   `IsGeneralizedMorse.exists_strictMono_isRegularValue_notMem`,
   `IsGeneralizedMorse.comp` and `IsGeneralizedMorse.comp_isLocalDiffeomorph`.
+* `IsGeneralizedMorse.of_isEmpty` and `IsGeneralizedMorse.of_subsingleton`: every function on an
+  empty manifold, or on one modelled on a zero-dimensional space, is generalized Morse.
 * `IsGeneralizedMorse.isManifoldNondegenerateCriticalPoint_or_nonempty_of_eventuallyEq`: a
   critical point of a function that agrees near it with a generalized Morse function is
   nondegenerate or a birth–death centre. `IsGeneralizedMorse.of_forall_exists_eventuallyEq`: a
@@ -967,6 +969,13 @@ theorem isGeneralizedMorse_of_forall_exists_comp_eventuallyEq [IsManifold 𝓘(�
 theorem _root_.TauCeti.IsMorse.isGeneralizedMorse (hf : IsMorse 𝓘(ℝ, E) f) :
     IsGeneralizedMorse E f :=
   ⟨hf.contMDiff, fun _ hx ↦ .inl (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx)⟩
+
+variable (E) in
+/-- On a manifold modelled on a zero-dimensional space, every function is generalized Morse, since
+it is Morse (`TauCeti.isMorse_of_subsingleton`). -/
+theorem IsGeneralizedMorse.of_subsingleton [Subsingleton E] (f : M → ℝ) :
+    IsGeneralizedMorse E f :=
+  isMorse_of_subsingleton.isGeneralizedMorse
 
 /-- A generalized Morse function with a birth–death chart at no point is a Morse function. -/
 theorem IsGeneralizedMorse.isMorse (hf : IsGeneralizedMorse E f)
