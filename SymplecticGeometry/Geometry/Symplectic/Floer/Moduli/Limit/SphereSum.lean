@@ -44,6 +44,8 @@ identity.
   over the spheres `U` to `D f`.
 * `SymplecticGeometry.Floer.HasSameSpheres`: a bijection between the non-constant spheres of two
   families under which the maps agree.
+* `SymplecticGeometry.Floer.HasNonconstSphereBelow`: a vertex of a forest at which, or at one of
+  whose descendants, some sphere is not constant.
 
 ## Main results
 
@@ -469,6 +471,27 @@ theorem hasSameSpheres_sumElim_sigma_fiber {s X : Type*} [Finite s] {α : s → 
     using 1
   funext ⟨x, b, j⟩
   rfl
+
+/-- **A vertex of a forest with a non-constant sphere below it.** For a forest given by `parent`
+and a family of spheres `u d` at every vertex `d`, some sphere `u d c` at `a` or at a descendant
+`d` of `a` is not constant. -/
+def HasNonconstSphereBelow {V : Type*} (parent : V → Option V) {α : V → Type*}
+    (u : (d : V) → α d → OnePoint ℂ → M) (a : V) : Prop :=
+  ∃ d, TauCeti.IsAncestor parent a d ∧ ∃ c, ∀ m, u d c ≠ fun _ ↦ m
+
+theorem hasNonconstSphereBelow_def {V : Type*} (parent : V → Option V) {α : V → Type*}
+    (u : (d : V) → α d → OnePoint ℂ → M) (a : V) :
+    HasNonconstSphereBelow parent u a ↔
+      ∃ d, TauCeti.IsAncestor parent a d ∧ ∃ c, ∀ m, u d c ≠ fun _ ↦ m :=
+  Iff.rfl
+
+/-- A vertex has no non-constant sphere below it exactly when every sphere at it and at its
+descendants is constant. -/
+theorem not_hasNonconstSphereBelow_iff {V : Type*} {parent : V → Option V} {α : V → Type*}
+    {u : (d : V) → α d → OnePoint ℂ → M} {a : V} :
+    ¬HasNonconstSphereBelow parent u a ↔
+      ∀ d, TauCeti.IsAncestor parent a d → ∀ c, ∃ m, u d c = fun _ ↦ m := by
+  simp [hasNonconstSphereBelow_def]
 
 /-- **The spheres below a vertex of a forest.** Let `parent` describe a forest whose child relation
 is well founded, and let `u d` be a family of spheres at every vertex `d`. If every sphere `u d c`
