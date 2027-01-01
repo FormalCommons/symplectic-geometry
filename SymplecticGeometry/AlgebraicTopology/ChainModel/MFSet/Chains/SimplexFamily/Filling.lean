@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily.Basic
+import SymplecticGeometry.Algebra.Homology.AcyclicModels.NullHomotopy
 import SymplecticGeometry.AlgebraicTopology.Singular.PointChains
 
 /-!
@@ -22,16 +23,15 @@ identity simplices of the standard simplices: chains `D f` in degree `n + 2`
 `d (D f) = P f` in dimension `0` and `d (D f) = P f - ∑ i, (-1) ^ i • (dⁱ)_* D (f ∘ dⁱ)` in
 positive dimension.
 
-The construction is the method of acyclic models [EilenbergMacLane1953Acyclic]: it adapts the
-choice of the elements of Tau Ceti's `TauCeti.AcyclicModels.MultiModelPresentation.homotopy`
-(`TauCeti/Algebra/Homology/AcyclicModels.lean`), for the presentation
+The construction is the method of acyclic models [EilenbergMacLane1953Acyclic]: the chains `P`
+determine a natural map of degree one on the presentation
 `SymplecticGeometry.MFSet.simplexOverModelPresentation` of the singular chains of the spaces over
-`B`, to the chain map of degree one given by `P` in place of the difference of two chain maps of
-degree zero. The faces `∑ i, (-1) ^ i • (dⁱ)_* D (f ∘ dⁱ)` are the image of the boundary of the
-identity simplex under the map `TauCeti.AcyclicModels.MultiModelPresentation.extend` of the
-chains of the previous degree, so that `TauCeti.AcyclicModels.MultiModelPresentation.d_extend`
-shows that the chain to be filled is a cycle; in degree `n + 1 ≥ 1` of the contractible simplex it
-is then a boundary (`SymplecticGeometry.MFSet.isAcyclicOnMulti_simplexOverModelPresentation`).
+`B`, and `D f` is the element that
+`TauCeti.AcyclicModels.MultiModelPresentation.nullHomotopyGen` chooses for it on the identity
+simplex, which exists since the standard simplices are acyclic
+(`SymplecticGeometry.MFSet.isAcyclicOnMulti_simplexOverModelPresentation`). The faces
+`∑ i, (-1) ^ i • (dⁱ)_* D (f ∘ dⁱ)` are the image of the boundary of the identity simplex under
+the map `TauCeti.AcyclicModels.MultiModelPresentation.extend` of the chains of the previous degree.
 In dimension `0`, `P f` is a cycle since the differential of the singular chains of a point out of
 degree `1` vanishes (`SymplecticGeometry.pointSingularChains_d_one_zero`).
 
@@ -86,109 +86,52 @@ private def fillingModelChain (n : ℕ) (f : C(PLCell.simplex.{u} n, B)) :
       ((simplexOverModelPresentation R B).model n f)).X (n + 1) :=
   P f
 
-/-- The chains of the models chosen degree by degree: a chain whose boundary is `P f` in degree
-`0`, and `P f` minus the image of the boundary of the generator under the map determined by the
-chains of the previous degree in positive degree. -/
-private def fillingGen (n : ℕ) (f : C(PLCell.simplex.{u} n, B)) :
+/-- The natural map of degree one determined by the chains `P`, from the singular chains of the
+spaces over `B` to the singular chains of one degree higher. -/
+private def fillingNatTrans (n : ℕ) :
+    (Over.forget (TopCat.of B) ⋙ singularChains R) ⋙ HomologicalComplex.eval _ _ n ⟶
+      (Over.forget (TopCat.of B) ⋙ singularChains R) ⋙ HomologicalComplex.eval _ _ (n + 1) :=
+  (simplexOverModelPresentation R B).extendNatTrans (fillingModelChain P n)
+
+private theorem fillingNatTrans_app_apply (n : ℕ) (X : Over (TopCat.of B))
+    (x : ((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).X n) :
+    (fillingNatTrans P n).app X x =
+      (simplexOverModelPresentation R B).extend (fillingModelChain P n) X x := by
+  rw [fillingNatTrans, MultiModelPresentation.extendNatTrans_app, ModuleCat.ofHom_apply]
+
+/-- On the generator of the model of degree `n` at `f`, the natural map determined by `P` takes
+the value `P f`. -/
+private theorem fillingNatTrans_app_gen (n : ℕ) (f : C(PLCell.simplex.{u} n, B)) :
+    (fillingNatTrans P n).app ((simplexOverModelPresentation R B).model n f)
+        ((simplexOverModelPresentation R B).gen n f) =
+      fillingModelChain P n f := by
+  rw [fillingNatTrans_app_apply, simplexOverModelPresentation_extend_gen]
+
+/-- In degree `0`, the chains `P f` are cycles, since the differential of the singular chains of a
+point out of degree `1` vanishes. -/
+private theorem d_fillingNatTrans_app_gen_zero (f : C(PLCell.simplex.{u} 0, B)) :
     ((Over.forget (TopCat.of B) ⋙ singularChains R).obj
-      ((simplexOverModelPresentation R B).model n f)).X (n + 2) :=
-  match n, f with
-  | 0, f => Function.invFun
-      (fun b => ((Over.forget (TopCat.of B) ⋙ singularChains R).obj
-        ((simplexOverModelPresentation R B).model 0 f)).d 2 1 b) (fillingModelChain P 0 f)
-  | n + 1, f => Function.invFun
-      (fun b => ((Over.forget (TopCat.of B) ⋙ singularChains R).obj
-        ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 3) (n + 2) b)
-      (fillingModelChain P (n + 1) f - (simplexOverModelPresentation R B).extend (fillingGen n)
-        ((simplexOverModelPresentation R B).model (n + 1) f)
-        (((Over.forget (TopCat.of B) ⋙ singularChains R).obj
-          ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 1) n
-          ((simplexOverModelPresentation R B).gen (n + 1) f)))
+        ((simplexOverModelPresentation R B).model 0 f)).d 1 0
+        ((fillingNatTrans P 0).app ((simplexOverModelPresentation R B).model 0 f)
+          ((simplexOverModelPresentation R B).gen 0 f)) = 0 := by
+  rw [fillingNatTrans_app_gen]
+  exact pointSingularChains_d_one_zero (R := R) (P := TopCat.of (PLCell.simplex.{u} 0)) _
 
 include hP in
-/-- The boundary relation of `P`, on the generator of the model of degree `n + 1` at `f`: the
-boundary of `P f` is the image of the boundary of the generator under the map determined by the
-chains `P` of degree `n`. -/
-private theorem d_fillingModelChain (n : ℕ) (f : C(PLCell.simplex.{u} (n + 1), B)) :
+/-- The natural map determined by `P` commutes with the differentials on the generators. -/
+private theorem d_fillingNatTrans_app_gen_succ (n : ℕ) (f : C(PLCell.simplex.{u} (n + 1), B)) :
     ((Over.forget (TopCat.of B) ⋙ singularChains R).obj
         ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 2) (n + 1)
-        (fillingModelChain P (n + 1) f) =
-      (simplexOverModelPresentation R B).extend (fillingModelChain P n)
-        ((simplexOverModelPresentation R B).model (n + 1) f)
+        ((fillingNatTrans P (n + 1)).app ((simplexOverModelPresentation R B).model (n + 1) f)
+          ((simplexOverModelPresentation R B).gen (n + 1) f)) =
+      (fillingNatTrans P n).app ((simplexOverModelPresentation R B).model (n + 1) f)
         (((Over.forget (TopCat.of B) ⋙ singularChains R).obj
           ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 1) n
           ((simplexOverModelPresentation R B).gen (n + 1) f)) := by
-  rw [simplexOverModelPresentation_extend_d_gen]
+  rw [fillingNatTrans_app_gen, fillingNatTrans_app_apply,
+    simplexOverModelPresentation_extend_d_gen]
   simp only [fillingModelChain]
   exact hP f
-
-/-- The natural transformation `x ↦ Pₙ x - Dₙ₋₁ (∂ x)` on the chains of degree `n + 1`, where
-`Pₙ₊₁` and `Dₙ` are the maps determined by the chains `P` and the chosen chains: the boundaries
-prescribed for the chains chosen in degree `n + 1` are its values on the generators. -/
-private def fillingTarget (n : ℕ) :
-    (Over.forget (TopCat.of B) ⋙ singularChains R) ⋙ HomologicalComplex.eval _ _ (n + 1) ⟶
-      (Over.forget (TopCat.of B) ⋙ singularChains R) ⋙ HomologicalComplex.eval _ _ (n + 2) :=
-  (simplexOverModelPresentation R B).extendNatTrans (fillingModelChain P (n + 1)) -
-    (Over.forget (TopCat.of B) ⋙ singularChains R).whiskerLeft
-        (HomologicalComplex.dNatTrans _ _ (n + 1) n) ≫
-      (simplexOverModelPresentation R B).extendNatTrans (fillingGen P n)
-
-private theorem fillingTarget_app_apply (n : ℕ) (X : Over (TopCat.of B))
-    (x : ((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).X (n + 1)) :
-    (fillingTarget P n).app X x =
-      (simplexOverModelPresentation R B).extend (fillingModelChain P (n + 1)) X x -
-        (simplexOverModelPresentation R B).extend (fillingGen P n) X
-          (((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).d (n + 1) n x) := by
-  simp [fillingTarget]
-
-/-- In degree `0`, the chosen chains have the boundaries `P f`. -/
-private theorem d_fillingGen_zero (f : C(PLCell.simplex.{u} 0, B)) :
-    ((Over.forget (TopCat.of B) ⋙ singularChains R).obj
-        ((simplexOverModelPresentation R B).model 0 f)).d 2 1 (fillingGen P 0 f) =
-      fillingModelChain P 0 f := by
-  rw [fillingGen.eq_1]
-  refine Function.invFun_eq ((isAcyclicOnMulti_simplexOverModelPresentation R B)
-    |>.exists_d_eq_of_d_eq_zero 0 f 0 _ ?_)
-  exact pointSingularChains_d_one_zero (R := R) (P := TopCat.of (PLCell.simplex.{u} 0)) _
-
-/-- The maps determined by the chains chosen in degree `0` send a chain `x` to a chain whose
-boundary is the image of `x` under the map determined by the chains `P`. -/
-private theorem d_extend_fillingGen_zero (X : Over (TopCat.of B))
-    (x : ((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).X 0) :
-    ((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).d 2 1
-        ((simplexOverModelPresentation R B).extend (fillingGen P 0) X x) =
-      (simplexOverModelPresentation R B).extend (fillingModelChain P 0) X x := by
-  refine ((simplexOverModelPresentation R B).d_extend (m := 2) (m' := 1) _
-    ((simplexOverModelPresentation R B).extendNatTrans (fillingModelChain P 0)) (fun f => ?_) X
-    x).trans ?_
-  · rw [MultiModelPresentation.extendNatTrans_app, ModuleCat.ofHom_apply, d_fillingGen_zero P,
-      simplexOverModelPresentation_extend_gen]
-  · rw [MultiModelPresentation.extendNatTrans_app, ModuleCat.ofHom_apply]
-
-include hP in
-/-- In positive degree, the chosen chains have the prescribed boundaries. -/
-private theorem d_fillingGen_succ (n : ℕ) :
-    ∀ f : C(PLCell.simplex.{u} (n + 1), B),
-      ((Over.forget (TopCat.of B) ⋙ singularChains R).obj
-          ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 3) (n + 2)
-          (fillingGen P (n + 1) f) =
-        (fillingTarget P n).app ((simplexOverModelPresentation R B).model (n + 1) f)
-          ((simplexOverModelPresentation R B).gen (n + 1) f) := by
-  induction n with
-  | zero =>
-    intro f
-    rw [fillingGen.eq_2, fillingTarget_app_apply, simplexOverModelPresentation_extend_gen]
-    refine Function.invFun_eq ((isAcyclicOnMulti_simplexOverModelPresentation R B)
-      |>.exists_d_eq_of_d_eq_zero 1 f 1 _ ?_)
-    rw [map_sub, d_fillingModelChain P hP, d_extend_fillingGen_zero P, sub_self]
-  | succ n ih =>
-    intro f
-    rw [fillingGen.eq_2, fillingTarget_app_apply, simplexOverModelPresentation_extend_gen]
-    refine Function.invFun_eq ((isAcyclicOnMulti_simplexOverModelPresentation R B)
-      |>.exists_d_eq_of_d_eq_zero (n + 2) f (n + 2) _ ?_)
-    rw [map_sub, d_fillingModelChain P hP,
-      (simplexOverModelPresentation R B).d_extend _ (fillingTarget P n) ih,
-      fillingTarget_app_apply, HomologicalComplex.d_comp_d_apply, map_zero, sub_zero, sub_self]
 
 /-- **The filling chains of a family of chains of one degree higher** on the standard simplices
 over `B`: for `f : C(PLCell.simplex n, B)`, a singular `(n + 2)`-chain `D f` of the standard
@@ -199,14 +142,17 @@ over `B`: for `f : C(PLCell.simplex n, B)`, a singular `(n + 2)`-chain `D f` of 
 of singular simplices. -/
 def simplexFillingChain {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 2) :=
-  fillingGen P n f
+  (simplexOverModelPresentation R B).nullHomotopyGen (fillingNatTrans P) n f
 
 /-- **The boundary of the filling chains in dimension `0`**: for `f : C(PLCell.simplex 0, B)`,
 the boundary of `simplexFillingChain P f` is `P f`. -/
 theorem d_simplexFillingChain_zero (f : C(PLCell.simplex.{u} 0, B)) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 0))).d 2 1
         (simplexFillingChain P f) = P f :=
-  d_fillingGen_zero P f
+  ((simplexOverModelPresentation R B).d_nullHomotopyGen_zero (fillingNatTrans P)
+    (isAcyclicOnMulti_simplexOverModelPresentation R B).exists_d_eq_of_d_eq_zero
+    (d_fillingNatTrans_app_gen_zero P) f).trans
+    (fillingNatTrans_app_gen P 0 f)
 
 include hP in
 /-- **The boundary of the filling chains** in dimension `n + 1`: if `P` satisfies the boundary
@@ -219,9 +165,12 @@ theorem d_simplexFillingChain_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), 
       P f - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 2)
           (simplexFillingChain P (f.comp (PLCell.simplexFacetIncl i))) := by
-  have h := d_fillingGen_succ P hP n f
-  rw [fillingTarget_app_apply, simplexOverModelPresentation_extend_gen] at h
-  exact h.trans (congrArg (P f - ·) (simplexOverModelPresentation_extend_d_gen (fillingGen P n) f))
+  have h := (simplexOverModelPresentation R B).d_nullHomotopyGen_succ_add (fillingNatTrans P)
+    (isAcyclicOnMulti_simplexOverModelPresentation R B).exists_d_eq_of_d_eq_zero
+    (d_fillingNatTrans_app_gen_zero P)
+    (d_fillingNatTrans_app_gen_succ P hP) n f
+  rw [fillingNatTrans_app_gen, fillingModelChain, simplexOverModelPresentation_extend_d_gen] at h
+  exact eq_sub_of_add_eq h
 
 end SymplecticGeometry.MFSet
 
