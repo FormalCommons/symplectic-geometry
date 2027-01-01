@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Loca
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryIsoPullback
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
+import TauCeti.Topology.Category.TopCat.Subspace
 
 /-!
 # The footprint side of the sign of the slice comparison on the boundary slice
@@ -110,13 +111,12 @@ theorem ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint {I J 
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)) =
       ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) ≫
-        ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic I t).subset) := by
-  ext x : 1
-  apply Subtype.ext
-  simp only [hom_comp, hom_ofHom, ContinuousMap.comp_apply,
-    coe_regLocusSliceInterFootprint_apply, ContinuousMap.coe_inclusion, Set.coe_inclusion]
-  exact congrArg (𝒜.regLocusSliceFootprint h)
-    (Subtype.ext (ContinuousMap.coe_coe_preimageValInclusionOfSubset_apply _ _ x))
+        ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic I t).subset) :=
+  𝒜.comp_ofHom_regLocusSliceInterFootprint h _ _
+    (ofHom_inclusion_comp_ofHom_subtypeVal (σ.isManifoldBoundaryPair_regStratumIic J t).subset)
+    (ofHom_inclusion_comp_ofHom_subtypeVal (σ.isManifoldBoundaryPair_regStratumIic I t).subset)
+    (ofHom_preimageValInclusionOfSubset_comp_subtypeVal
+      (σ.isManifoldBoundaryPair_regStratumIic J t).subset (𝒜.regLocusSlice h))
 
 /-- The square that the boundary slice makes with the slice of the boundary of a closed stratum,
 in `TopCat`: for `I ⊆ J` with `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, the
