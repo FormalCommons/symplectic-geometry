@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Sobolev.Cylinder.LocalEstimate
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
 import TauCeti.Analysis.SpecialFunctions.Pow.NNReal
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
+import TauCeti.Topology.EMetricSpace.Basic
 
 /-!
 # Solutions of `∂ₛ + i ∂ₜ + B` on the cylinder are bounded by their local `L²` norm
@@ -31,11 +32,11 @@ and it tends to zero at an end of the cylinder, uniformly in `t`, when those nor
 * `TauCeti.CylinderSobolev.exists_setLIntegral_jet_le_of_jetCoeff_eq_zero`: the local `Lᵖ`
   estimate for solutions, `‖jet ζ‖ᵖ` on a window of radius `1` against `‖ζ‖ᵖ` on the window of
   radius `2`.
-* `TauCeti.CylinderSobolev.exists_eLpNorm_jet_two_le_mul_eLpNorm_of_jetCoeff_eq_zero`,
-  `TauCeti.CylinderSobolev.exists_eLpNorm_three_le_mul_eLpNorm_of_jetCoeff_eq_zero` and
-  `TauCeti.CylinderSobolev.exists_eLpNorm_jet_three_le_mul_eLpNorm_of_jetCoeff_eq_zero`: on every
-  unit window `W_r = [r, r + 1] × [0, 1]`, the `L²` norm of `jet ζ`, the `L³` norm of `ζ` and
-  the `L³` norm of `jet ζ` are at most a fixed multiple of the `L²` norm of `ζ` on a window
+* `TauCeti.CylinderSobolev.exists_eLpNorm_jet_two_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero`,
+  `TauCeti.CylinderSobolev.exists_eLpNorm_three_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero` and
+  `TauCeti.CylinderSobolev.exists_eLpNorm_jet_three_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero`:
+  on every unit window `W_r = [r, r + 1] × [0, 1]`, the `L²` norm of `jet ζ`, the `L³` norm of `ζ`
+  and the `L³` norm of `jet ζ` are at most a fixed multiple of the `L²` norm of `ζ` on a window
   `[r - a, r + b] × [0, 1]` around it.
 * `TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero`: the
   pointwise bound `‖ζ (s, t)‖ ≤ C ‖ζ‖_{L²([s - 6, s + 6] × [0, 1])}`, with `C` independent of `ζ`
@@ -46,11 +47,13 @@ and it tends to zero at an end of the cylinder, uniformly in `t`, when those nor
   `TauCeti.CylinderSobolev.exists_norm_le_of_memLp_of_jetCoeff_eq_zero`: a solution whose `L²`
   norms on the unit windows are bounded, in particular one that is square integrable on the
   strip, is bounded on the plane.
+* `TauCeti.CylinderSobolev.tendstoUniformly_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero`:
+  if the `L²` norms of a solution on the unit windows tend to zero along a filter that is
+  invariant under translations, then `ζ (s, t)` tends to zero along it, uniformly in `t`.
 * `TauCeti.CylinderSobolev.tendstoUniformly_atTop_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero`
   and
   `TauCeti.CylinderSobolev.tendstoUniformly_atBot_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero`:
-  if the `L²` norms of a solution on the unit windows tend to zero as `s → ±∞`, then so does
-  `ζ (s, t)`, uniformly in `t`.
+  its cases `s → ∞` and `s → -∞`.
 
 ## Proof
 
@@ -64,7 +67,7 @@ estimate, now at the exponent `3`, bounds the `L³` norm of `jet ζ` on each `W_
 estimate on windows, `TauCeti.CylinderSobolev.exists_enorm_le_mul_add_eLpNorm_jet`, gives the
 pointwise bound. Every constant is independent of the window, so the bound is uniform, and each
 step enlarges the window by a fixed amount. The window `[s - 6, s + 6] × [0, 1]` is covered by
-twelve unit windows (`MeasureTheory.eLpNorm_restrict_biUnion_finset_le`), which gives the two
+twelve unit windows (`MeasureTheory.eLpNorm_restrict_Icc_prod_Icc_le_sum`), which gives the two
 consequences for the norms on unit windows.
 
 This is the usual bootstrap of interior elliptic estimates and Sobolev embeddings in dimension
@@ -115,7 +118,7 @@ theorem exists_setLIntegral_jet_le_of_jetCoeff_eq_zero {p : ℝ≥0} (hp : 1 < p
 strip `ℝ × [0, 1]`. There is a constant `C` such that every `C¹` map `ζ` of period one in `t` with
 `M z (jet ζ z) = 0` on the strip satisfies
 `‖jet ζ‖_{L²([r, r + 1] × [0, 1])} ≤ C ‖ζ‖_{L²([r - 2, r + 3] × [0, 1])}` for every `r`. -/
-theorem exists_eLpNorm_jet_two_le_mul_eLpNorm_of_jetCoeff_eq_zero (hMc : Continuous M)
+theorem exists_eLpNorm_jet_two_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero (hMc : Continuous M)
     (hM : ∀ z v, M z v = v.2.1 + I • v.2.2 + B z v.1)
     (hBK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, ‖B z‖ ≤ K) :
     ∃ C : ℝ≥0, ∀ ζ : ℝ × ℝ → F, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
@@ -145,14 +148,14 @@ theorem exists_eLpNorm_jet_two_le_mul_eLpNorm_of_jetCoeff_eq_zero (hMc : Continu
 strip `ℝ × [0, 1]`. There is a constant `C` such that every `C¹` map `ζ` of period one in `t` with
 `M z (jet ζ z) = 0` on the strip satisfies
 `‖ζ‖_{L³([s, s + 1] × [0, 1])} ≤ C ‖ζ‖_{L²([s - 3, s + 4] × [0, 1])}` for every `s`. -/
-theorem exists_eLpNorm_three_le_mul_eLpNorm_of_jetCoeff_eq_zero (hMc : Continuous M)
+theorem exists_eLpNorm_three_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero (hMc : Continuous M)
     (hM : ∀ z v, M z v = v.2.1 + I • v.2.2 + B z v.1)
     (hBK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, ‖B z‖ ≤ K) :
     ∃ C : ℝ≥0, ∀ ζ : ℝ × ℝ → F, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
       (∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, M z (jet ζ z) = 0) → ∀ s : ℝ,
       eLpNorm ζ ((3 : ℝ≥0) : ℝ≥0∞) (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
         C * eLpNorm ζ 2 (volume.restrict (Icc (s - 3) (s + 4) ×ˢ Icc 0 1)) := by
-  obtain ⟨c, hc⟩ := exists_eLpNorm_jet_two_le_mul_eLpNorm_of_jetCoeff_eq_zero hMc hM hBK
+  obtain ⟨c, hc⟩ := exists_eLpNorm_jet_two_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero hMc hM hBK
   obtain ⟨Cq, hCq⟩ := exists_eLpNorm_le_mul_add_eLpNorm_jet (V := F) (q := 3) (by norm_num)
   refine ⟨Cq * (3 * c), fun ζ hζ hper h0 s ↦ (hCq hζ hper s).trans ?_⟩
   set N := eLpNorm ζ 2 (volume.restrict (Icc (s - 3) (s + 4) ×ˢ Icc 0 1))
@@ -173,7 +176,7 @@ theorem exists_eLpNorm_three_le_mul_eLpNorm_of_jetCoeff_eq_zero (hMc : Continuou
 strip `ℝ × [0, 1]`. There is a constant `C` such that every `C¹` map `ζ` of period one in `t` with
 `M z (jet ζ z) = 0` on the strip satisfies
 `‖jet ζ‖_{L³([r, r + 1] × [0, 1])} ≤ C ‖ζ‖_{L²([r - 5, r + 6] × [0, 1])}` for every `r`. -/
-theorem exists_eLpNorm_jet_three_le_mul_eLpNorm_of_jetCoeff_eq_zero (hMc : Continuous M)
+theorem exists_eLpNorm_jet_three_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero (hMc : Continuous M)
     (hM : ∀ z v, M z v = v.2.1 + I • v.2.2 + B z v.1)
     (hBK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, ‖B z‖ ≤ K) :
     ∃ C : ℝ≥0, ∀ ζ : ℝ × ℝ → F, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
@@ -182,7 +185,7 @@ theorem exists_eLpNorm_jet_three_le_mul_eLpNorm_of_jetCoeff_eq_zero (hMc : Conti
         C * eLpNorm ζ 2 (volume.restrict (Icc (r - 5) (r + 6) ×ˢ Icc 0 1)) := by
   obtain ⟨A, hA⟩ := exists_setLIntegral_jet_le_of_jetCoeff_eq_zero (p := 3) (by norm_num)
     hMc hM hBK
-  obtain ⟨L, hL⟩ := exists_eLpNorm_three_le_mul_eLpNorm_of_jetCoeff_eq_zero hMc hM hBK
+  obtain ⟨L, hL⟩ := exists_eLpNorm_three_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero hMc hM hBK
   have hc : ((A : ℝ≥0∞) * 4) ^ (((3 : ℝ≥0) : ℝ))⁻¹ ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg
     (by positivity) (ENNReal.mul_ne_top ENNReal.coe_ne_top (by norm_num))
   refine ⟨(((A : ℝ≥0∞) * 4) ^ (((3 : ℝ≥0) : ℝ))⁻¹).toNNReal * L, fun ζ hζ hper h0 r ↦ ?_⟩
@@ -215,7 +218,7 @@ theorem exists_enorm_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero (hMc : Continuo
     ∃ C : ℝ≥0, ∀ ζ : ℝ × ℝ → F, ContDiff ℝ 1 ζ → (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
       (∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, M z (jet ζ z) = 0) →
       ∀ z, ‖ζ z‖ₑ ≤ C * eLpNorm ζ 2 (volume.restrict (Icc (z.1 - 6) (z.1 + 6) ×ˢ Icc 0 1)) := by
-  obtain ⟨c, hc⟩ := exists_eLpNorm_jet_three_le_mul_eLpNorm_of_jetCoeff_eq_zero hMc hM hBK
+  obtain ⟨c, hc⟩ := exists_eLpNorm_jet_three_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero hMc hM hBK
   obtain ⟨Kp, hKp⟩ := exists_enorm_le_mul_add_eLpNorm_jet (V := F) (p := 3) (by norm_num)
   refine ⟨Kp * (2 * c), fun ζ hζ hper h0 z ↦ (hKp hζ hper z).trans ?_⟩
   set N := eLpNorm ζ 2 (volume.restrict (Icc (z.1 - 6) (z.1 + 6) ×ˢ Icc 0 1))
@@ -276,9 +279,13 @@ theorem exists_norm_le_of_eLpNorm_restrict_le_of_jetCoeff_eq_zero (hMc : Continu
     simpa using h
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h'
 
-/-- A solution whose local `L²` norms tend to zero along a filter `l` that is invariant under
-translations tends to zero uniformly in `t` along `l`. -/
-private theorem tendstoUniformly_of_tendsto_eLpNorm_restrict {l : Filter ℝ}
+/-- **Solutions of `∂ₛ + i ∂ₜ + B` decay where their local `L²` norms do.** Let
+`M z (v₀, v₁, v₂) = v₁ + i v₂ + B z v₀` be a continuous coefficient field with `‖B z‖ ≤ K` on the
+strip `ℝ × [0, 1]`, and `l` a filter on `ℝ` that every translation `s ↦ s + c` maps into itself.
+If `ζ` is `C¹`, `1`-periodic in `t`, satisfies `M z (jet ζ z) = 0` on the strip, and its `L²`
+norms on the unit windows `[s, s + 1] × [0, 1]` tend to zero along `l`, then `ζ (s, t) → 0` along
+`l`, uniformly in `t`. -/
+theorem tendstoUniformly_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero {l : Filter ℝ}
     (hl : ∀ c : ℝ, Tendsto (· + c) l l) (hMc : Continuous M)
     (hM : ∀ z v, M z v = v.2.1 + I • v.2.2 + B z v.1)
     (hBK : ∀ z ∈ (univ : Set ℝ) ×ˢ Icc 0 1, ‖B z‖ ≤ K) {ζ : ℝ × ℝ → F}
@@ -297,14 +304,9 @@ private theorem tendstoUniformly_of_tendsto_eLpNorm_restrict {l : Filter ℝ}
     simp only [g, Function.comp_apply, ← add_assoc, ← sub_eq_add_neg]
   have hle : ∀ s t, ‖ζ (s, t)‖ₑ ≤ g s := fun s t ↦
     (hC ζ hζ hper h0 (s, t)).trans (mul_le_mul_right (eLpNorm_restrict_Icc_le_sum ζ s) _)
-  rw [Metric.tendstoUniformly_iff]
-  intro ε hε
-  filter_upwards [(ENNReal.tendsto_nhds_zero.1 hg) (ENNReal.ofReal (ε / 2))
-    (by simpa using half_pos hε)] with s hs t
-  rw [Pi.zero_apply, dist_zero_left]
-  have h := (hle s t).trans hs
-  rw [← ofReal_norm, ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
-  linarith
+  rw [← tendstoUniformlyOn_univ]
+  exact TauCeti.tendstoUniformlyOn_of_edist_le hg
+    (.of_forall fun s t _ ↦ by simpa [eDist_eq_eNorm_sub] using hle s t)
 
 /-- **Solutions of `∂ₛ + i ∂ₜ + B` decay where their local `L²` norms do, as `s → ∞`.** Let
 `M z (v₀, v₁, v₂) = v₁ + i v₂ + B z v₀` be a continuous coefficient field with `‖B z‖ ≤ K` on the
@@ -319,8 +321,8 @@ theorem tendstoUniformly_atTop_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero
     (hlim : Tendsto (fun s ↦ eLpNorm ζ 2 (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)))
       atTop (𝓝 0)) :
     TendstoUniformly (fun s t ↦ ζ (s, t)) 0 atTop :=
-  tendstoUniformly_of_tendsto_eLpNorm_restrict (fun c ↦ Filter.tendsto_atTop_add_const_right _ c
-    Filter.tendsto_id) hMc hM hBK hζ hper h0 hlim
+  tendstoUniformly_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero
+    (fun c ↦ Filter.tendsto_atTop_add_const_right _ c Filter.tendsto_id) hMc hM hBK hζ hper h0 hlim
 
 /-- **Solutions of `∂ₛ + i ∂ₜ + B` decay where their local `L²` norms do, as `s → -∞`.** Let
 `M z (v₀, v₁, v₂) = v₁ + i v₂ + B z v₀` be a continuous coefficient field with `‖B z‖ ≤ K` on the
@@ -335,8 +337,8 @@ theorem tendstoUniformly_atBot_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero
     (hlim : Tendsto (fun s ↦ eLpNorm ζ 2 (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)))
       atBot (𝓝 0)) :
     TendstoUniformly (fun s t ↦ ζ (s, t)) 0 atBot :=
-  tendstoUniformly_of_tendsto_eLpNorm_restrict (fun c ↦ Filter.tendsto_atBot_add_const_right _ c
-    Filter.tendsto_id) hMc hM hBK hζ hper h0 hlim
+  tendstoUniformly_of_tendsto_eLpNorm_restrict_of_jetCoeff_eq_zero
+    (fun c ↦ Filter.tendsto_atBot_add_const_right _ c Filter.tendsto_id) hMc hM hBK hζ hper h0 hlim
 
 /-- **Square-integrable solutions of `∂ₛ + i ∂ₜ + B` are bounded.** Let
 `M z (v₀, v₁, v₂) = v₁ + i v₂ + B z v₀` be a continuous coefficient field with `‖B z‖ ≤ K` on the
