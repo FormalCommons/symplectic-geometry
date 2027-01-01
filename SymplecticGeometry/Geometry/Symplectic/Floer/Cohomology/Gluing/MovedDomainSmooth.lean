@@ -46,8 +46,9 @@ read through the inverse of the domain motion near `w`:
   `log ρ / (2π) < a₂` and `ρ < x.motionRadius`, the point of the neck at a centred coordinate
   `w` near the circle lies where the neck map is one of the two cylinders
   (`BreakChart.neckMap_of_le_neg_one`, `BreakChart.neckMap_of_one_le`), at the point `1 / w` or
-  `w` of that cylinder, which the inverse of the domain motion fixes
-  (`GluingParam.movedNeckMap_breakNode_eq_normalizationMap`).
+  `w` of that cylinder, the point to which the inverse of the domain motion carries the moved
+  point (`GluingParam.mk_domainMotion_symm_centeredPoint_deformDomain`,
+  `GluingParam.movedNeckMap_breakNode_eq_normalizationMap`).
 
 ## Main results
 
@@ -272,21 +273,22 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_bubble_of_norm_eq
 /-- **The neck map of a break is `x.u` on the ends of the neck.** Let `j` be a break with neck
 length `R = g.breakNeckLength j` and chart data `x.breakChart hF j` of heights `a₁`, `a₂`, and let
 `w` be a centred coordinate at a branch `e = (x.domain.breakNode j, b)` with
-`0 < ‖w‖ < x.motionRadius`, `1 + |c| < R`, `a₁ < -c` and `c < a₂` for `c = log ‖w‖ / (2π)`. Let
+`0 < ‖w‖ ≤ x.motionRadius`, `1 + |c| < R`, `a₁ < -c` and `c < a₂` for `c = log ‖w‖ / (2π)`. Let
 `(v, w')` be the point at the centred coordinate `w` of `e` in the moved domain. Then the point
 `(v, (g.domainMotion hy v)⁻¹ w')` has its class in the punctured domain of `x.domain`, and the neck
 map of `e` at `w` is `x.u` on the normalization of `x.domain` at that point.
 
-On the side of the cylinder `j.castSucc`, whose flag point is `∞`, `w' = 1 / w`, the point of the
-neck is `(-c - R, -arg w / (2π))`, and the neck map there is `x.cylinderMap j.castSucc` at
-`(-c, -arg w / (2π))` (`BreakChart.neckMap_of_le_neg_one`), the value of `x.u` at `1 / w`, which
-the inverse of the domain motion fixes (`GluingParam.domainMotion_symm_eq_self_of_le_norm`). On
-the side of the cylinder `j.succ`, whose flag point is `0`, `w' = w`, and the neck map is
+The inverse of the domain motion carries `(v, w')` to the point of the coordinate `w` centred at
+the flag point of `e` in `x.domain` (`GluingParam.mk_domainMotion_symm_centeredPoint_deformDomain`).
+On the side of the cylinder `j.castSucc`, whose flag point is `∞`, that point is `1 / w`, the point
+of the neck is `(-c - R, -arg w / (2π))`, and the neck map there is `x.cylinderMap j.castSucc` at
+`(-c, -arg w / (2π))` (`BreakChart.neckMap_of_le_neg_one`), the value of `x.u` at `1 / w`, since
+`1 / w` is the image of `(-c, -arg w / (2π))` (`Complex.cylinderExp_neg`). On the side of the
+cylinder `j.succ`, whose flag point is `0`, that point is `w`, and the neck map is
 `x.cylinderMap j.succ` at `(c, arg w / (2π))` (`BreakChart.neckMap_of_one_le`), the value of
-`x.u` at `w`, which the inverse of the domain motion fixes
-(`GluingParam.domainMotion_symm_cylinders_eq_self`). -/
+`x.u` at `w`. -/
 theorem movedNeckMap_breakNode_eq_normalizationMap (j : Fin x.domain.length) (b : Bool) {w : ℂ}
-    (hw₀ : 0 < ‖w‖) (hw : ‖w‖ < x.motionRadius)
+    (hw₀ : 0 < ‖w‖) (hw : ‖w‖ ≤ x.motionRadius)
     (hR : 1 + |Real.log ‖w‖ / (2 * π)| < g.breakNeckLength j)
     (ha₁ : (x.breakChart hF j).a₁ < -(Real.log ‖w‖ / (2 * π)))
     (ha₂ : Real.log ‖w‖ / (2 * π) < (x.breakChart hF j).a₂) :
@@ -301,35 +303,28 @@ theorem movedNeckMap_breakNode_eq_normalizationMap (j : Fin x.domain.length) (b 
             (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w).2⟩ := by
   have hw0 : w ≠ 0 := norm_pos_iff.1 hw₀
   have hc := neg_abs_le (Real.log ‖w‖ / (2 * π))
-  rw [movedNeckMap_breakNode, g.deformDomain.fst_centeredPoint]
+  rw [movedNeckMap_breakNode]
+  -- The statement elaborates the branch at the flags of `g.deformDomain`.
+  set e : g.deformDomain.Flag × Bool := (x.domain.breakNode j, b) with he
+  rw [g.mk_domainMotion_symm_centeredPoint_deformDomain hy e hw]
   by_cases hb : b = (x.domain.breakBranch j).2
   · -- The side of the cylinder `j`, with flag point `∞`.
-    have hfp : flagPoint g.deformDomain.data (x.domain.breakNode j, b) =
+    have hfp : flagPoint x.domain.data e =
         ⟨x.domain.cylinders j.castSucc, ∞⟩ := by
-      have h := domainMotion_flagPoint hy (x.domain.breakBranch j)
-      rw [TrajectoryDomain.flagPoint_breakBranch, domainMotion_infty] at h
-      convert h using 2
+      rw [he, ← TrajectoryDomain.flagPoint_breakBranch]
       refine congrArg _ (Prod.ext ?_ ?_)
       exacts [TrajectoryDomain.breakNode_def _ j, hb]
+    have hpt : x.domain.centeredPoint e w =
+        ⟨x.domain.cylinders j.castSucc, ((1 / w : ℂ) : OnePoint ℂ)⟩ :=
+      Sigma.ext ((StableCurve.TreeCurve.fst_centeredPoint _ _ w).trans (by rw [hfp]))
+        (heq_of_eq (StableCurve.TreeCurve.snd_centeredPoint_of_eq_infty _ (by rw [hfp]) hw0))
     have hinv : (1 / w : ℂ) = Complex.cylinderExp
         (-(Real.log ‖w‖ / (2 * π)), ((-Complex.arg w / (2 * π) : ℝ) : AddCircle (1 : ℝ))) := by
-      have hl : (2 * π * (((-(Real.log ‖w‖ / (2 * π)) : ℝ) : ℂ) +
-          ((-Complex.arg w / (2 * π) : ℝ) : ℂ) * Complex.I) : ℂ) = -Complex.log w := by
-        apply Complex.ext <;>
-          simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-            Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.neg_re,
-            Complex.neg_im, Complex.log_re, Complex.log_im, Complex.re_ofNat,
-            Complex.im_ofNat] <;> field_simp <;> ring
-      rw [Complex.cylinderExp_mk, hl, Complex.exp_neg, Complex.exp_log hw0, one_div]
-    have hmot : (g.domainMotion hy (x.domain.cylinders j.castSucc)).symm (1 / w : ℂ) =
-        ((1 / w : ℂ) : OnePoint ℂ) := by
-      refine g.domainMotion_symm_eq_self_of_le_norm hy
-        (x.domain.infty_mem_specialPoints_cylinders _) ?_
-      rw [norm_div, norm_one]
-      exact one_div_le_one_div_of_le hw₀ (by linarith [x.motionRadius_pos])
-    rw [hfp, g.deformDomain.snd_centeredPoint_of_eq_infty (by rw [hfp]) hw0]
-    dsimp only
-    rw [hmot]
+      have hneg : (-(Real.log ‖w‖ / (2 * π)),
+          ((-Complex.arg w / (2 * π) : ℝ) : AddCircle (1 : ℝ))) = -Complex.cylinderCoord w := by
+        rw [Complex.cylinderCoord_def, Prod.neg_mk, neg_div, AddCircle.coe_neg]
+      rw [hneg, Complex.cylinderExp_neg, Complex.cylinderExp_cylinderCoord hw0, one_div]
+    rw [hpt]
     refine ⟨x.domain.mk_coe_mem_punctured _ (one_div_ne_zero hw0), ?_⟩
     rw [breakNeckCoord_of_eq g hb, Complex.cylinderCoord_fst,
       BreakChart.neckMap_of_le_neg_one _ (by linarith) (by linarith), sub_add_cancel,
@@ -339,20 +334,21 @@ theorem movedNeckMap_breakNode_eq_normalizationMap (j : Fin x.domain.length) (b 
     dsimp only
     rw [← hinv]
   · -- The side of the cylinder `j + 1`, with flag point `0`.
-    have hfp : flagPoint g.deformDomain.data (x.domain.breakNode j, b) =
+    have hfp : flagPoint x.domain.data e =
         ⟨x.domain.cylinders j.succ, ((0 : ℂ) : OnePoint ℂ)⟩ := by
-      have h := domainMotion_flagPoint hy ((serreGraph x.domain.data).rev (x.domain.breakBranch j))
-      rw [TrajectoryDomain.flagPoint_rev_breakBranch, domainMotion_cylinders_zero] at h
-      convert h using 2
-      rw [serreGraph_rev]
+      rw [he, ← TrajectoryDomain.flagPoint_rev_breakBranch, serreGraph_rev]
       refine congrArg _ (Prod.ext ?_ ?_)
       exacts [TrajectoryDomain.breakNode_def _ j, Bool.eq_not.2 hb]
+    have hpt : x.domain.centeredPoint e w =
+        ⟨x.domain.cylinders j.succ, (w : OnePoint ℂ)⟩ := by
+      refine Sigma.ext ((StableCurve.TreeCurve.fst_centeredPoint _ _ w).trans (by rw [hfp]))
+        (heq_of_eq ?_)
+      exact (StableCurve.TreeCurve.snd_centeredPoint_of_eq_coe _ (by rw [hfp]) w).trans
+        (by rw [add_zero])
     have hexp : w = Complex.cylinderExp
         (Real.log ‖w‖ / (2 * π), ((Complex.arg w / (2 * π) : ℝ) : AddCircle (1 : ℝ))) := by
       rw [← Complex.cylinderCoord_def, Complex.cylinderExp_cylinderCoord hw0]
-    rw [hfp, g.deformDomain.snd_centeredPoint_of_eq_coe (by rw [hfp]), add_zero]
-    dsimp only
-    rw [g.domainMotion_symm_cylinders_eq_self hy _ hw.le]
+    rw [hpt]
     refine ⟨x.domain.mk_coe_mem_punctured _ hw0, ?_⟩
     rw [breakNeckCoord_of_ne g hb, Complex.cylinderCoord_fst,
       BreakChart.neckMap_of_one_le _ (by linarith) (by linarith), add_sub_cancel_right,
@@ -403,9 +399,9 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_breakNode_of_norm_eq
   obtain ⟨h₀, h₁, h₂, h₃, h₄⟩ := hnear.self_of_nhds
   refine contMDiffAt_movedDomainMap_centeredPoint_of_eventuallyEq hF hy hr
     (g.glueParam_deformDomain_breakNode_ne_zero hj) hw.le ?_
-    (g.movedNeckMap_breakNode_eq_normalizationMap hF hy j b h₀ h₁ h₂ h₃ h₄).1
+    (g.movedNeckMap_breakNode_eq_normalizationMap hF hy j b h₀ h₁.le h₂ h₃ h₄).1
   filter_upwards [hnear] with w' ⟨h₀, h₁, h₂, h₃, h₄⟩
-  have h := (g.movedNeckMap_breakNode_eq_normalizationMap hF hy j b h₀ h₁ h₂ h₃ h₄).2
+  have h := (g.movedNeckMap_breakNode_eq_normalizationMap hF hy j b h₀ h₁.le h₂ h₃ h₄).2
   rw [g.deformDomain.fst_centeredPoint] at h ⊢
   exact h
 
