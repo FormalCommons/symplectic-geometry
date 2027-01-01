@@ -18,6 +18,9 @@ Every continuous real-linear functional `ℓ : ℂ →L[ℝ] ℝ` is `t ↦ Re (
 
 * `ContinuousLinearMap.exists_apply_eq_re_mul`: every `ℓ : ℂ →L[ℝ] ℝ` is `t ↦ (c * t).re` for
   some `c : ℂ`.
+* `ContinuousLinearMap.reCLM_comp_restrictScalars_eq_zero_iff`: a continuous complex-linear
+  functional on a complex normed space vanishes exactly when its real part does, since
+  `Im (L v) = -Re (L (I • v))`.
 -/
 
 public section
@@ -31,6 +34,18 @@ theorem exists_apply_eq_re_mul (ℓ : ℂ →L[ℝ] ℝ) : ∃ c : ℂ, ∀ t, �
   simp only [smul_eq_mul, Complex.mul_re, Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
     Complex.ofReal_im, Complex.mul_im, Complex.I_re, Complex.I_im]
   ring
+
+/-- A continuous complex-linear functional vanishes exactly when its real part
+`v ↦ Re (L v)` does, since `Im (L v) = -Re (L (I • v))`. -/
+theorem reCLM_comp_restrictScalars_eq_zero_iff {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (L : E →L[ℂ] ℂ) :
+    Complex.reCLM.comp (L.restrictScalars ℝ) = 0 ↔ L = 0 := by
+  refine ⟨fun h ↦ ext fun v ↦ Complex.ext ?_ ?_, fun h ↦ by simp [h]⟩
+  · simpa using congr($h v)
+  · have h' := congr($h (Complex.I • v))
+    simp only [comp_apply, coe_restrictScalars', map_smul, smul_eq_mul, Complex.reCLM_apply,
+      Complex.mul_re, Complex.I_re, Complex.I_im, zero_apply] at h'
+    simpa using h'
 
 end ContinuousLinearMap
 
