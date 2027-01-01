@@ -175,10 +175,10 @@ theorem mapsTo_smul_compl_deformationSliceSupportHom {I J B : Finset A} (hIJ : I
     letI := 𝒜.deformationSliceMulAction hIJ hJB
     MapsTo (g • ·)
       (𝒜.deformationSliceSupportHom hIJ hJB K)ᶜ (𝒜.deformationSliceSupportHom hIJ hJB K)ᶜ :=
-  fun q hq h ↦ hq <| by
-    rw [deformationSliceSupportHom_apply, mem_preimage,
-      deformationSlice_smul] at h
-    exact (deformationAction_mem_deformationSupport_iff g _).1 h
+  by
+    rw [deformationSliceSupportHom_apply, ← preimage_compl, ← deformationSupportHom_apply]
+    exact Function.Semiconj.mapsTo_preimage (fun q ↦ deformationSlice_smul g q)
+      (𝒜.mapsTo_smul_compl_deformationSupportHom I hJB g K)
 
 /-- The slice maps the complement of `deformationSlice⁻¹ Z_K` into the complement of `Z_K`. -/
 theorem mapsTo_deformationSlice_compl_deformationSliceSupportHom {I J B : Finset A}
