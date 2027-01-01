@@ -49,6 +49,11 @@ which is one more than its number of breaks: the record through a chain `x : Fin
   isolated, the number of breaks is positive exactly when there is a break.
 * `SymplecticGeometry.mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero`: a
   broken trajectory without breaks is the record of an unbroken trajectory.
+* `SymplecticGeometry.negGradientBrokenTrajectoryBreaks_eq_empty_of_mem_trajectoryRecords`: an
+  unbroken trajectory has no breaks.
+* `SymplecticGeometry.isOpen_preimage_val_trajectoryRecords_negGradientFlow`: when the critical
+  points are isolated, the unbroken trajectories form an open subset of the space of broken
+  trajectories.
 
 ## References
 
