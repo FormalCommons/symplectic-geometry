@@ -8,8 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Comap.NormalIso
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Comap
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.InterMap
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Swap
-import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Footprint
 
 /-!
 # The isomorphisms of condition 3 under a change of poset are compatible with the footprint maps
@@ -24,25 +23,19 @@ of the field `normalIso_footprintMap` of orientation data of `σ.comap e hdim hb
 
 Write `φ : W' ≃ₜ W` for `comapRegStratumIicSliceHomeomorph`, from the part `W'` of the slice of
 `X_J^reg` over `X_I^reg` in the closed stratum of `s'` of the change of poset to its part `W` in
-the closed stratum `Y_J^(e s')` of `σ`. The proof composes both sides of the equation on the left
-with an isomorphism of their sources, made of the moves of the twists past `φ^*`, the square of `φ`
-with the inclusions into the closed strata, and the identification of the pullbacks along the
-inclusions of the two closed strata, which are the same set of `X_J^reg`. The two composites are
-then the pullbacks along `φ` of the two sides of the field `o.normalIso_footprintMap` at `e s'`,
-followed by the square of the footprint maps and `comapRegStratumIicOrientationSheafIso` at `I`.
+the closed stratum `Y_J^(e s')` of `σ`. The theorem is the case of
+`Orientation.normalIso_footprintMap_of_homeomorph` (`CellLike/Orientation/Footprint.lean`) for
+`φ`, the homeomorphisms `comapRegStratumIicHomeomorph` of the closed strata at `J` and `I`, the
+identifications `TopCat.Sheaf.pullbackCompIsoOfEq` of the pullbacks along the inclusions of the two
+closed strata, which are the same set of the regular locus, and the comparisons
+`comapRegStratumIicOrientationSheafIso` of the closed strata. The change of poset keeps the atlas,
+so the normal factors are the same and the morphism of normal factors is the identity.
 
-For the left sides, this is the slice comparison of the closed strata under the change of poset,
+The slice comparison of the closed strata that this needs is
 `pullback_map_regStratumSliceNormalOrientationIso_hom_comp_comapRegStratumIicOrientationSheafIso`
-(`CellLike/SliceOrientation/Comap.lean`). For the right sides, it is the restricted slice
-comparison of the regular loci along the maps of the sets,
+(`CellLike/SliceOrientation/Comap.lean`). That of the regular loci is
 `pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_pullbackCompIsoOfEq`
-(`SliceNormalOrientation/InterMap.lean`), with the pullback of the swap of the twists along `φ`
-(`TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app`).
-
-The proof follows that of `Orientation.normalIso_footprintMap_relabelNormalIso`
-(`CellLike/Orientation/Relabel/Footprint.lean`) for the relabelled stratification. Since the atlas
-does not change, the comparison of the orientation sheaves of the regular loci and the
-identification of the normal factors drop out.
+(`SliceNormalOrientation/InterMap.lean`), for the maps of the closed strata.
 
 ## References
 
@@ -105,102 +98,34 @@ theorem normalIso_footprintMap_comapNormalIso :
         (o.comapNormalIso e hdim hbdS I s').hom := by
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
-  set v := ofHom (σ.comapRegStratumIicSliceHomeomorph e hdim hbdS h s').toContinuousMap
-  have hN (K : Finset A) := o.comapNormalIso_hom e hdim hbdS K s'
-  -- the square of `φ : W' ≃ₜ W` and the inclusions into the closed strata at `J`
-  have sqi := σ.ofHom_comapRegStratumIicSliceHomeomorph_comp_subtypeVal e hdim hbdS h s'
-  -- the square of `φ` and the footprint maps into the closed strata at `I`
-  have sqψ :=
-    σ.ofHom_comapRegStratumIicSliceHomeomorph_comp_regLocusSliceInterFootprint e hdim hbdS h s'
   have eJ := σ.isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal e hdim hbdS J s'
   have eI := σ.isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal e hdim hbdS I s'
-  -- the restricted slice comparison of the regular loci along the maps of the closed strata
-  have hIR := 𝒜.pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_pullbackCompIsoOfEq
-    k h ((σ.comap e hdim hbdS).regLocusSliceFootprint_mem_regStratumIic_iff h s')
-    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h (e s')) _ _ v eJ eI sqi
-  -- the field of `o` at `e s'`, pulled back along `φ` and followed by the comparison of the
-  -- closed strata at `I`
-  have key := congrArg (fun χ ↦ (Sheaf.pullback (ModuleCat.{u} k) v).map χ ≫
-    (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) sqψ).hom.app _ ≫
-    (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
-      ((σ.comap e hdim hbdS).regLocusSliceFootprint_mem_regStratumIic_iff h s')))).map
-      (σ.comapRegStratumIicOrientationSheafIso e hdim hbdS I k s').hom)
-    (o.normalIso_footprintMap h (e s'))
-  simp only at key
-  -- the slice comparison of the closed strata under the change of poset
-  have hSR :=
+  have sqi := σ.ofHom_comapRegStratumIicSliceHomeomorph_comp_subtypeVal e hdim hbdS h s'
+  -- the normal factors are the same on both sides, so the morphism `m` of the shared lemma is the
+  -- identity, and its precomposition drops out of the two slice comparisons
+  exact normalIso_footprintMap_of_homeomorph (σ.comap e hdim hbdS) o h (e s') h s'
+    (σ.comapRegStratumIicHomeomorph e hdim hbdS J s')
+    (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')
+    (σ.comapRegStratumIicSliceHomeomorph e hdim hbdS h s') sqi
+    (σ.ofHom_comapRegStratumIicSliceHomeomorph_comp_regLocusSliceInterFootprint e hdim hbdS h s')
+    ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) eJ).symm.app
+      (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))
+    ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) eI).symm.app
+      (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
+    (σ.comapRegStratumIicOrientationSheafIso e hdim hbdS J k s')
+    (σ.comapRegStratumIicOrientationSheafIso e hdim hbdS I k s')
+    (o.comapNormalIso e hdim hbdS J s') (o.comapNormalIso e hdim hbdS I s')
+    (o.comapNormalIso_hom e hdim hbdS J s') (o.comapNormalIso_hom e hdim hbdS I s') (𝟙 _)
+    (by
+      simpa only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp] using
    pullback_map_regStratumSliceNormalOrientationIso_hom_comp_comapRegStratumIicOrientationSheafIso
-    σ e hdim hbdS k h s'
-  refine (@cancel_epi _ _ _ _ _ ((Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J) v).hom.app _ ≫
-    (sheafCompose _ 𝕆[k, E](I, J)).map
-      ((Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line (e s')))) v).hom.app _ ≫
-        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line (e s'))))).map
-          ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) sqi).hom.app _ ≫
-            (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
-                ((σ.comap e hdim hbdS).regStratumIic J s' ↓∩ 𝒜.regLocusSlice h)))).map
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) eJ).hom.app
-                (orientationSheaf k (𝒜.regLocus J)
-                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))))) ?_ _ _).1 ?_
-  · infer_instance
-  refine Eq.trans ?_ (key.trans ?_)
-  · -- the left sides: the slice comparison of the closed strata under the change of poset
-    conv_rhs => rw [Functor.map_comp, Category.assoc, hSR]
-    rw [Sheaf.pullbackSheafComposeIso_hom_naturality_assoc]
-    simp only [Category.assoc]
-    refine whisker_eq _ ?_
-    simp only [← Functor.map_comp_assoc]
-    refine eq_whisker (congrArg _ ?_) _
-    -- what is left is an equation of sheaves on `W'`
-    rw [hN]
-    simp only [Functor.map_comp, Category.assoc]
-    rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
-    -- the identifications of the pullbacks along the inclusions of the closed strata cancel
-    simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app]
-    simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp]
-    -- the pullback of `normalIso J (e s')` moved past the square of `φ`
-    conv_rhs => rw [Functor.map_comp, Category.assoc,
-      ← Sheaf.pullbackCompIsoOfComm_hom_app_assoc sqi,
-      Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc]
-    simp only [Functor.map_comp, Category.assoc]
-    -- the moves of the twist past the pullbacks around the square of `φ`
-    rw [← Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app _ sqi]
-    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc]
-    exact Iso.hom_inv_id_app_assoc _ _ _
-  · -- the right sides: the restricted slice comparison of the regular loci
-    rw [hN I]
-    conv_lhs => simp only [Functor.map_comp, Category.assoc]
-    rw [Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc]
-    simp only [Category.assoc]
-    rw [Functor.map_comp (sheafCompose _ 𝕆[k, E](I, J)), Category.assoc]
-    have nat := (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.line (e s')))
-      (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-      (J := Opens.grothendieckTopology
-        ((σ.comap e hdim hbdS).regStratumIic J s' ↓∩ 𝒜.regLocusSlice h))).hom.naturality
-    simp only [Functor.comp_map] at nat
-    rw [reassoc_of% nat]
-    -- the restricted slice comparison for the change of poset, by that of `σ`
-    have hIR' := (Iso.eq_inv_comp (Iso.app
-      (Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J) v) _)).mpr hIR.symm
-    rw [Iso.app_inv] at hIR'
-    conv_rhs => rw [← Functor.map_comp_assoc, hIR']
-    -- the identifications of the pullbacks along the inclusions of the closed strata at `I`
-    -- cancel
-    conv_rhs => simp only [Functor.map_comp, Category.assoc]
-    rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
-    simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app]
-    simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp]
-    simp only [Functor.map_comp, Category.assoc]
-    -- the moves of the twist past the pullbacks around the square of the footprint maps
-    rw [← Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app _ sqψ]
-    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc]
-    simp only [Functor.map_comp, Category.assoc]
-    -- the swap of the twists pulled back along `φ`
-    conv_rhs => rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
-      Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc]
-    simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app]
-    simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp,
-      Iso.hom_inv_id_app_assoc]
-    simp only [v, Functor.map_comp, Category.assoc]
+          σ e hdim hbdS k h s')
+    (by
+      simpa only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp,
+        Iso.app_inv, Iso.symm_inv] using
+        𝒜.pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_pullbackCompIsoOfEq k h
+          ((σ.comap e hdim hbdS).regLocusSliceFootprint_mem_regStratumIic_iff h s')
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h (e s')) _ _ _ eJ eI sqi)
 
 end Orientation
 
