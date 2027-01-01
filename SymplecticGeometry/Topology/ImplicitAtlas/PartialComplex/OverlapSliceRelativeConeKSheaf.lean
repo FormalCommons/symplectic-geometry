@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Homeomorph
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Equivariant
-import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Footprint
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
 
 /-!
@@ -35,15 +34,6 @@ same way as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`.
 
 ## Main definitions and results
 
-* `SymplecticGeometry.interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace`: for a
-  space charted on `HalfSpaceOrSelf n` with `n ≠ 0`, the model `modelWithCornersHalfSpaceOrSelf n`
-  and the reading in `EuclideanHalfSpace (n - 1 + 1)` give the same interior, the hypothesis under
-  which `orientationSheafRelativeConeIso` applies.
-* `boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion`, in the namespace
-  `TauCeti.ImplicitAtlasWithBoundary`:
-  the boundary of `Y_IJ`, read in `EuclideanHalfSpace (a - 1 + 1)`, is the range of the inclusion
-  `regLocusSliceBoundaryAtlasInclusion h` of the slice of the boundary atlas, the set along which
-  `regLocusSliceRelativeConeHomology` (`PartialComplex/ConeSliceTwist.lean`) takes its cones.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf`: the
   isomorphism from the K-sheaf (`TopCat.sheafEquivKSheaf`) of `𝓞_IJ` to the twist `Hom(o, c^* -)`
   (`TopCat.KSheaf.compose` of `ihom o` and `TopCat.KSheaf.pullback` along `c`) of
@@ -51,7 +41,8 @@ same way as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`.
   of the twisted pullback along `c` of `orientationSheafRelativeConeIso`, read through
   `TopCat.KSheaf.sheafComposePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`.
 * `regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm`, in the same namespace: the
-  isomorphism on germs.
+  isomorphism on germs, the case of `orientationSheafRelativeConeIso` of
+  `SymplecticGeometry.ihom_map_pullbackPushforwardUnit_app_kGerm_twist_pullback_of_iso`.
 * `kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app`, in the same
   namespace: the isomorphism is `Γ_J`-equivariant on germs along `φ⁻¹(K)`,
   `φ = regZeroSetOverlapFootprint h`. On the cone side `g` acts by `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`, as in
@@ -59,12 +50,10 @@ same way as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`.
   the map on `H⁰` that the action of `g` on `Y_IJ` induces
   (`SymplecticGeometry.relativeConeKPresheafOfPushforwardIsoOfHomeomorph`, made of
   `SymplecticGeometry.relativeConeKPresheafOfMap`). It follows from
-  `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso`, the
-  equivariance of `orientationSheafRelativeConeIso`
-  (`SymplecticGeometry.isHom_orientationSheafRelativeConeIso_hom`) and the action on the cone sheaf
-  on components at compact sets
-  (`relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict`, in the
-  namespace `SymplecticGeometry`).
+  `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso` and
+  the action of the orientation sheaf read on components of the cone sheaf
+  (`orientationSheafEquivariantStructure_iso_hom_app_orientationSheafRelativeConeIso_kRestrict`,
+  in the namespace `SymplecticGeometry`).
 
 ## References
 
@@ -81,27 +70,6 @@ open scoped TensorProduct Manifold
 
 universe w
 
-namespace SymplecticGeometry
-
-/-- For a space `M` charted on `HalfSpaceOrSelf n` with `halfSpaceFunctionalOrZero n ≠ 0`, that is
-`n ≠ 0`, the model `modelWithCornersHalfSpaceOrSelf n` gives `M` the interior that it has when read
-in `EuclideanHalfSpace (n - 1 + 1)` (`ContinuousLinearMap.euclideanHalfSpaceChartedSpace`). This
-is the hypothesis of `SymplecticGeometry.orientationSheafRelativeConeIso` for such an `M`. -/
-theorem interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace {n : ℕ}
-    (hf : halfSpaceFunctionalOrZero.{w} n ≠ 0) (M : Type*) [TopologicalSpace M]
-    [ChartedSpace (HalfSpaceOrSelf.{w} n) M] :
-    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
-      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) M
-    (modelWithCornersHalfSpaceOrSelf.{w} n).interiorOpens M = (𝓡∂ (n - 1 + 1)).interiorOpens M := by
-  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
-    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) M
-  exact (congrArg (fun I' : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n)))
-      (HalfSpaceOrSelf.{w} n) ↦ I'.interiorOpens M)
-    (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf)).symm.trans
-    (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf _ _).symm
-
-end SymplecticGeometry
-
 namespace TauCeti.ImplicitAtlasWithBoundary
 
 variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -112,53 +80,7 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
-/-- **The boundary of the slice is the range of the slice of the boundary atlas.** For `I ⊆ J`
-with `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the boundary of the slice
-`Y_IJ = regLocusSlice h`, charted by `isNormalCoordinate_regLocusSlice` and read in
-`EuclideanHalfSpace (regLocusDim I - 1 + 1)` (`ContinuousLinearMap.euclideanHalfSpaceChartedSpace`),
-is the range of the inclusion `regLocusSliceBoundaryAtlasInclusion h` of the slice of the boundary
-atlas. -/
-theorem boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion {I J : Finset A}
-    (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
-    letI := 𝒜.regLocusChartedSpace J
-    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
-      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
-    (𝓡∂ (𝒜.regLocusDim I - 1 + 1)).boundary (𝒜.regLocusSlice h) =
-      range (𝒜.regLocusSliceBoundaryAtlasInclusion h) := by
-  let := 𝒜.regLocusChartedSpace J
-  rw [ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace]
-  -- The charts of `Y_IJ` come from a normal coordinate for the models
-  -- `modelWithCornersHalfSpaceOrSelf`, those of `regLocusSliceBoundaryHomeomorph` from one for the
-  -- half-space models, which are equal to them but not by definition; so both models are
-  -- generalized and then identified.
-  have key : ∀ {I₁ : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))
-      (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))}
-      {J₁ : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))))
-      (HalfSpaceOrSelf.{w} (𝒜.regLocusDim J))}
-      (p : IsNormalCoordinate J₁ I₁ (fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y)
-        (𝒜.regLocusSlice h)),
-      (halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf = I₁ →
-      (halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
-        (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf) = J₁ →
-      (letI := p.chartedSpace;
-        ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
-          (𝒜.regLocusSlice h)) = range (𝒜.regLocusSliceBoundaryAtlasInclusion h) := by
-    rintro I₁ J₁ p rfl rfl
-    let := p.chartedSpace
-    refine Subset.antisymm (fun x hx ↦ ⟨𝒜.regLocusSliceBoundaryHomeomorph h hf ⟨x, hx⟩, ?_⟩) ?_
-    · exact
-        (𝒜.regLocusSliceBoundaryAtlasInclusion_regLocusSliceBoundaryHomeomorph_apply h hf ⟨x, hx⟩)
-    · rintro _ ⟨y, rfl⟩
-      obtain ⟨x, rfl⟩ := (𝒜.regLocusSliceBoundaryHomeomorph h hf).surjective y
-      rw [𝒜.regLocusSliceBoundaryAtlasInclusion_regLocusSliceBoundaryHomeomorph_apply h hf x]
-      exact x.property
-  exact key (𝒜.isNormalCoordinate_regLocusSlice h)
-    (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf)
-    (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero _)
-
 variable (k : Type w) [CommRing k]
-
 
 /-- **The K-sheaf of `𝓞_IJ` as a twisted pullback of `H⁰` of the relative cone of
 `∂Y_IJ ⊆ Y_IJ`**, for `I ⊆ J` with `f = halfSpaceFunctionalOrZero (regLocusDim I)` nonzero. Read
@@ -284,18 +206,19 @@ theorem regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm {I J : Finset 
     (𝒜.regLocusSlice h)
   rw [regZeroSetOverlapSliceRelativeConeKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom,
     Iso.app_hom]
-  refine (whisker_eq _
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{w} k) _ L' _
-      hL _)).trans ?_
   simp only [Iso.trans_hom, Functor.mapIso_hom]
-  erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  rw [sheafCompose_map_hom, Functor.whiskerRight_app]
-  erw [Category.assoc, ← Functor.map_comp_assoc, ← Sheaf.pullbackPushforwardUnit_naturality_app,
-    Functor.map_comp, Category.assoc, eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
-    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
+  -- `erw`: as in `regZeroSetOverlapSliceKSheafIso_hom_app_kGerm`, the germ is taken in sheaves on
+  -- `TopCat.of L`, while `sheafCompose` in the general lemma gives sheaves on `L` with the
+  -- topology of the subtype, equal only by unfolding
+  erw [ihom_map_pullbackPushforwardUnit_app_kGerm_twist_pullback_of_iso
+    (𝒜.injective_regZeroSetOverlapSliceMap h) (orientationSheafRelativeConeIso k
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+      (interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace hf
+        (𝒜.regLocusSlice h)) ≪≫
+      eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ _)) V L' hL]
   congr 1
-  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc, eqToIso.hom,
-    TopCat.Sheaf.eqToHom_hom_app, eqToHom_trans_assoc]
+  rw [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+    eqToIso.hom, TopCat.Sheaf.eqToHom_hom_app, eqToHom_trans_assoc]
 
 /-- **`regZeroSetOverlapSliceRelativeConeKSheafIso` intertwines the actions of `Γ_J`**, for `I ⊆ J`
 with `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. Let `K` be a compact subset of
@@ -400,60 +323,12 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_
     (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
       (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
         (𝒜.mapsTo_regLocusAct_regLocusSlice h))) g K
-    (eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
-        (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
-          (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
-        (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
-        (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1) (𝒜.regLocusSlice h)))) ≫
-      HomologicalComplex.homologyMap
-        ((relativeConeKPresheafOf (ModuleCat.of k k)
-          ((𝓡∂ (𝒜.regLocusDim I - 1 + 1)).boundary (𝒜.regLocusSlice h))
-          (Compacts.coeOrderHom (TopCat.of (𝒜.regLocusSlice h)))
-          ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)).map (homOfLE hKL).op) 0 ≫
-      HomologicalComplex.homologyMap
-        ((relativeConeKPresheafOfPushforwardIsoOfHomeomorph (ModuleCat.of k k)
-          ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)
-          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
-            (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g)
-          ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
-            (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).mapsTo_boundary
-              (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))
-          ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
-            (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).symm.mapsTo_boundary
-              (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))).hom.app
-          (op ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map
-            (𝒜.regZeroSetOverlapSliceMap h) (𝒜.regZeroSetOverlapSliceMap h).hom.continuous))) 0 ≫
-      eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
-        (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
-          (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
-        (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
-        (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1) (𝒜.regLocusSlice h)))).symm)
-    (fun V hV hV' ↦ by
-      have hk := relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict k
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
-          (𝒜.mapsTo_regLocusAct_regLocusSlice h))
-        (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
-        (interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace hf
-          (𝒜.regLocusSlice h)) g V _ hV _ hV' hKL
-      simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-        eqToIso.hom, TopCat.Sheaf.eqToHom_hom_app, Category.assoc, eqToHom_trans_assoc]
-      rw [← (isHom_orientationSheafRelativeConeIso_hom k
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
-          (𝒜.mapsTo_regLocusAct_regLocusSlice h))
-        (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
-        (interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace
-          hf (𝒜.regLocusSlice h))).comm_app_assoc g V]
-      congr 1
-      refine (cancel_mono (eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
-          (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
-            (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
-        (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
-          (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1) (𝒜.regLocusSlice h)))))).1 ?_
-      simp only [Category.assoc]
-      refine hk.trans ?_
-      rw [eqToHom_trans_assoc]
-      erw [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-      rfl)
+    _ (orientationSheafEquivariantStructure_iso_hom_app_orientationSheafRelativeConeIso_kRestrict k
+      (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+        (𝒜.mapsTo_regLocusAct_regLocusSlice h))
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+      (interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace hf (𝒜.regLocusSlice h))
+      g _ hKL)
   rw [regZeroSetOverlapSliceRelativeConeKSheafIso_def,
     regZeroSetOverlapSliceOrientationEquivariantStructure_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom] at h2 ⊢
