@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Complex.Basic
+public import SymplecticGeometry.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
@@ -22,6 +23,13 @@ in the same generality, and follow from `RCLike.ofRealCLM` and `ContinuousLinear
 The lemma `Complex.contDiff_ofReal` sits beside `RCLike.contDiff_ofReal`, as Mathlib's
 `Complex.continuous_ofReal` sits beside `RCLike.continuous_ofReal`, so that `fun_prop` applies
 to `Complex.ofReal` itself.
+
+For `K = ℂ` the coercion elaborates as `Complex.ofReal`, which the `RCLike.ofReal` in the
+statement of `ContDiffWithinAt.ofReal` does not match. For that goal `fun_prop` uses
+`Complex.contDiff_ofReal` through the composition rule `ContDiffAt.comp_contDiffWithinAt`,
+which `SymplecticGeometry.Analysis.Calculus.ContDiff.Comp` registers, and which this file
+imports publicly so that every file importing it has the rule. The examples at the end of the
+file test the four goals for `ℂ`.
 
 ## Main results
 
@@ -66,5 +74,14 @@ theorem ContDiffOn.ofReal (hf : ContDiffOn ℝ n f s) : ContDiffOn ℝ n (fun y 
 @[fun_prop]
 theorem ContDiff.ofReal (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun y ↦ (f y : K)) :=
   RCLike.contDiff_ofReal.comp hf
+
+example (hf : ContDiffWithinAt ℝ n f s x) : ContDiffWithinAt ℝ n (fun y ↦ (f y : ℂ)) s x := by
+  fun_prop
+
+example (hf : ContDiffAt ℝ n f x) : ContDiffAt ℝ n (fun y ↦ (f y : ℂ)) x := by fun_prop
+
+example (hf : ContDiffOn ℝ n f s) : ContDiffOn ℝ n (fun y ↦ (f y : ℂ)) s := by fun_prop
+
+example (hf : ContDiff ℝ n f) : ContDiff ℝ n (fun y ↦ (f y : ℂ)) := by fun_prop
 
 end

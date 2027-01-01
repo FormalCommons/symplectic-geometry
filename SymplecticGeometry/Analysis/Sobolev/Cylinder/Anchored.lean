@@ -53,6 +53,11 @@ the limit `v` is not `f a`.
 * `SymplecticGeometry.eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le`: on any set `S ⊆ ℝ`, the
   kernel `1_{s ≤ u} e^{-δ (u - s)}` acts on `ℝ≥0∞`-valued functions with the weight `e^{δ s}` with
   norm at most `δ⁻¹` in `Lᵖ(S)`; `…_Iic_le` is its mirror.
+* `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_const_le_of_eNorm_sub_le`: on any measurable set
+  `S ⊆ ℝ`, `‖e^{δ s} (f - c)‖_{Lᵖ(S)} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ(S)}` whenever
+  `‖f s - c‖ₑ ≤ ∫⁻_{S ∩ [s, ∞)} ‖f'‖ₑ` on `S`;
+  `eLpNorm_exp_mul_sub_smul_sub_const_le_of_eNorm_sub_le` is its mirror. The interval and
+  half-line bounds below follow from these two.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_right_le`: on `[a, b]`,
   `‖e^{δ s} (f - f b)‖_{Lᵖ[a, b]} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ[a, b]}`, with a constant independent of
   `b - a`; `…_of_contDiffOn` is its form for `C¹` maps into any normed space, and both follow
@@ -212,6 +217,47 @@ theorem eLpNorm_ofReal_exp_mul_setLIntegral_Iic_le {δ : ℝ} (hδ : 0 < δ) (b 
     ring_nf
   · simp [h, indicator, mem_Iic, hu]
 
+/-- **Weighted Hardy bound on a set, from a tail bound**: for `δ > 0`, `1 ≤ p ≤ ∞`, a measurable
+set `S ⊆ ℝ` and `f` a.e. strongly measurable on `S`, with `deriv f` a.e. strongly measurable on
+`S` and `‖f s - c‖ₑ ≤ ∫⁻_{S ∩ [s, ∞)} ‖f'‖ₑ` for every `s ∈ S`,
+`‖e^{δ s} (f s - c)‖_{Lᵖ(S)} ≤ δ⁻¹ ‖e^{δ s} f'(s)‖_{Lᵖ(S)}`. -/
+theorem eLpNorm_exp_mul_smul_sub_const_le_of_eNorm_sub_le {δ : ℝ} (hδ : 0 < δ) {f : ℝ → E}
+    {S : Set ℝ} (hS : MeasurableSet S) (hf : AEStronglyMeasurable f (volume.restrict S))
+    (hf' : AEStronglyMeasurable (deriv f) (volume.restrict S)) {c : E}
+    (hv : ∀ s ∈ S, ‖f s - c‖ₑ ≤ ∫⁻ u in S ∩ Ici s, ‖deriv f u‖ₑ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm (fun s ↦ rexp (δ * s) • (f s - c)) p (volume.restrict S) ≤
+      ENNReal.ofReal δ⁻¹ *
+        eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict S) := by
+  have hw : Continuous fun s ↦ rexp (δ * s) := by fun_prop
+  rw [← eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le) (hw.aestronglyMeasurable.smul hf')]
+  refine le_trans (eLpNorm_mono_eNorm_ae (hw.aestronglyMeasurable.smul
+      (hf.sub aestronglyMeasurable_const)) (ae_restrict_of_forall_mem hS fun s hs ↦ ?_))
+    (eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le hδ hf'.eNorm hp)
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (exp_pos _).le, eNorm_eq_self]
+  gcongr
+  exact hv s hs
+
+/-- The mirror of `eLpNorm_exp_mul_smul_sub_const_le_of_eNorm_sub_le`: for `δ > 0`, `1 ≤ p ≤ ∞`,
+`b : ℝ`, a measurable set `S ⊆ ℝ` and `f` a.e. strongly measurable on `S`, with `deriv f` a.e.
+strongly measurable on `S` and `‖f s - c‖ₑ ≤ ∫⁻_{S ∩ (-∞, s]} ‖f'‖ₑ` for every `s ∈ S`,
+`‖e^{δ (b - s)} (f s - c)‖_{Lᵖ(S)} ≤ δ⁻¹ ‖e^{δ (b - s)} f'(s)‖_{Lᵖ(S)}`. -/
+theorem eLpNorm_exp_mul_sub_smul_sub_const_le_of_eNorm_sub_le {δ : ℝ} (hδ : 0 < δ) (b : ℝ)
+    {f : ℝ → E} {S : Set ℝ} (hS : MeasurableSet S)
+    (hf : AEStronglyMeasurable f (volume.restrict S))
+    (hf' : AEStronglyMeasurable (deriv f) (volume.restrict S)) {c : E}
+    (hv : ∀ s ∈ S, ‖f s - c‖ₑ ≤ ∫⁻ u in S ∩ Iic s, ‖deriv f u‖ₑ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm (fun s ↦ rexp (δ * (b - s)) • (f s - c)) p (volume.restrict S) ≤
+      ENNReal.ofReal δ⁻¹ *
+        eLpNorm (fun s ↦ rexp (δ * (b - s)) • deriv f s) p (volume.restrict S) := by
+  have hw : Continuous fun s ↦ rexp (δ * (b - s)) := by fun_prop
+  rw [← eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le) (hw.aestronglyMeasurable.smul hf')]
+  refine le_trans (eLpNorm_mono_eNorm_ae (hw.aestronglyMeasurable.smul
+      (hf.sub aestronglyMeasurable_const)) (ae_restrict_of_forall_mem hS fun s hs ↦ ?_))
+    (eLpNorm_ofReal_exp_mul_setLIntegral_Iic_le hδ b hf'.eNorm hp)
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (exp_pos _).le, eNorm_eq_self]
+  gcongr
+  exact hv s hs
+
 /-- **Weighted Hardy bound towards the right end of an interval, from a variation bound**: for
 `δ > 0`, `1 ≤ p ≤ ∞` and `f` continuous on `[a, b]`, with `deriv f` a.e. strongly measurable on
 `[a, b]` and `‖f b - f s‖ₑ ≤ ∫⁻_{[s, b]} ‖f'‖ₑ` for every `s ∈ [a, b]`,
@@ -223,16 +269,11 @@ theorem eLpNorm_exp_mul_smul_sub_right_le_of_eNorm_sub_le {δ : ℝ} (hδ : 0 < 
     (hv : ∀ s ∈ Icc a b, ‖f b - f s‖ₑ ≤ ∫⁻ u in Icc s b, ‖deriv f u‖ₑ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun s ↦ rexp (δ * s) • (f s - f b)) p (volume.restrict (Icc a b)) ≤
       ENNReal.ofReal δ⁻¹ *
-        eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Icc a b)) := by
-  have hw : Continuous fun s ↦ rexp (δ * s) := by fun_prop
-  rw [← eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le) (hw.aestronglyMeasurable.smul hf')]
-  refine le_trans (eLpNorm_mono_eNorm_ae ((hw.continuousOn.smul
-      (hf.sub continuousOn_const)).aestronglyMeasurable measurableSet_Icc)
-    (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ ?_))
-    (eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le hδ hf'.eNorm hp)
-  rw [eNorm_smul, Real.eNorm_eq_ofReal (exp_pos _).le, eNorm_eq_self, ← eNorm_neg, neg_sub]
-  gcongr
-  exact (hv s hs).trans (lintegral_mono_set fun u hu ↦ ⟨⟨hs.1.trans hu.1, hu.2⟩, hu.1⟩)
+        eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Icc a b)) :=
+  eLpNorm_exp_mul_smul_sub_const_le_of_eNorm_sub_le hδ measurableSet_Icc
+    (hf.aestronglyMeasurable measurableSet_Icc) hf' (fun s hs ↦ by
+      rw [← eNorm_neg, neg_sub]
+      exact (hv s hs).trans (lintegral_mono_set fun u hu ↦ ⟨⟨hs.1.trans hu.1, hu.2⟩, hu.1⟩)) hp
 
 /-- **Weighted Hardy bound towards the left end of an interval, from a variation bound**: for
 `δ > 0`, `1 ≤ p ≤ ∞` and `f` continuous on `[a, b]`, with `deriv f` a.e. strongly measurable on
@@ -245,16 +286,10 @@ theorem eLpNorm_exp_mul_smul_sub_left_le_of_eNorm_sub_le {δ : ℝ} (hδ : 0 < �
     (hv : ∀ s ∈ Icc a b, ‖f s - f a‖ₑ ≤ ∫⁻ u in Icc a s, ‖deriv f u‖ₑ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun s ↦ rexp (δ * (b - s)) • (f s - f a)) p (volume.restrict (Icc a b)) ≤
       ENNReal.ofReal δ⁻¹ *
-        eLpNorm (fun s ↦ rexp (δ * (b - s)) • deriv f s) p (volume.restrict (Icc a b)) := by
-  have hw : Continuous fun s ↦ rexp (δ * (b - s)) := by fun_prop
-  rw [← eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le) (hw.aestronglyMeasurable.smul hf')]
-  refine le_trans (eLpNorm_mono_eNorm_ae ((hw.continuousOn.smul
-      (hf.sub continuousOn_const)).aestronglyMeasurable measurableSet_Icc)
-    (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ ?_))
-    (eLpNorm_ofReal_exp_mul_setLIntegral_Iic_le hδ b hf'.eNorm hp)
-  rw [eNorm_smul, Real.eNorm_eq_ofReal (exp_pos _).le, eNorm_eq_self]
-  gcongr
-  exact (hv s hs).trans (lintegral_mono_set fun u hu ↦ ⟨⟨hu.1, hu.2.trans hs.2⟩, hu.2⟩)
+        eLpNorm (fun s ↦ rexp (δ * (b - s)) • deriv f s) p (volume.restrict (Icc a b)) :=
+  eLpNorm_exp_mul_sub_smul_sub_const_le_of_eNorm_sub_le hδ b measurableSet_Icc
+    (hf.aestronglyMeasurable measurableSet_Icc) hf' (fun s hs ↦
+      (hv s hs).trans (lintegral_mono_set fun _ hu ↦ ⟨⟨hu.1, hu.2.trans hs.2⟩, hu.2⟩)) hp
 
 /-- **Weighted Hardy bound towards the right end of an interval**: for `δ > 0`, `1 ≤ p ≤ ∞` and
 `f` absolutely continuous on `[a, b]` with values in a finite-dimensional space,
@@ -328,17 +363,11 @@ theorem eLpNorm_exp_mul_smul_sub_lim_le_of_eNorm_sub_le {δ : ℝ} (hδ : 0 < δ
     (hc : ∀ s, a ≤ s → ‖f s - c‖ₑ ≤ ∫⁻ u in Ici s, ‖deriv f u‖ₑ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (fun s ↦ rexp (δ * s) • (f s - c)) p (volume.restrict (Ici a)) ≤
       ENNReal.ofReal δ⁻¹ *
-        eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) := by
-  have hw : Continuous fun s ↦ rexp (δ * s) := by fun_prop
-  rw [← eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le) (hw.aestronglyMeasurable.smul hf')]
-  refine le_trans (eLpNorm_mono_eNorm_ae ((hw.continuousOn.smul
-      (hf.sub continuousOn_const)).aestronglyMeasurable measurableSet_Ici)
-    (ae_restrict_of_forall_mem measurableSet_Ici fun s (hs : a ≤ s) ↦ ?_))
-    (eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le hδ hf'.eNorm hp)
-  rw [eNorm_smul, Real.eNorm_eq_ofReal (exp_pos _).le, eNorm_eq_self,
-    inter_eq_right.2 (Ici_subset_Ici.2 hs)]
-  gcongr
-  exact hc s hs
+        eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) :=
+  eLpNorm_exp_mul_smul_sub_const_le_of_eNorm_sub_le hδ measurableSet_Ici
+    (hf.aestronglyMeasurable measurableSet_Ici) hf' (fun s (hs : a ≤ s) ↦ by
+      rw [inter_eq_right.2 (Ici_subset_Ici.2 hs)]
+      exact hc s hs) hp
 
 /-- **Weighted Hardy bound on a half-line**: for `δ > 0`, `1 ≤ p ≤ ∞` and `f` absolutely
 continuous on every `[a, b]`, with values in a finite-dimensional space and `f → c` at `∞`,

@@ -2198,6 +2198,31 @@ of their own, so that `Compactness.lean` holds only the statements of
   `TrajectoryDomain` with $w$ converging in the graph sense of
   `GromovTopology.lean`; and the $s$-dependent data along a broken flow
   line, through Gromov's graph construction of `Floer/Graph/`.
+
+  Each sphere component of `x ν` is read through a Möbius map `g ν a`
+  that sends `∞` to its node toward its parent (toward its cylinder, for
+  a root of the forest). What is left free is a dilation `z ↦ λ z`, and
+  it is taken large enough for two conditions at once: the energy of the
+  component on the unit disc of the chart at `∞` is below half the energy
+  quantum, so that `∞` does not bubble; and the nodes toward all the
+  children of the component, read through `(g ν a).symm`, lie in the
+  open unit disc of the affine chart. Both hold for every large enough
+  `λ`, since a component has finitely many children and none of them is
+  at its node toward the parent. So the limit `ζ a b` of the point of a
+  child `b` on `a` is never `∞`, and every child is placed in the tree of
+  the limit of `a` in the affine chart (`Merge.lean`): children that come
+  together at a point, or that fall into a neck, hang under the constant
+  levels of a tree of rescaled differences, and the root of such a tree
+  meets the rest of the component at its own point `∞`, which is the
+  side of the parent, as the mark of a tree requires. The children are
+  not gathered by rescaled differences about the node toward the parent,
+  read in the chart at `∞`: the root of such a tree would face the body
+  of the component and its leaf `0` the parent, the two exchanged, and
+  the marked domains of the sequence would in general not converge to
+  the marked domain of the resulting tree (four flags split as
+  {parent, `C`} | {`A`, `B`} in the limit, as {parent, `A`} | {`B`, `C`}
+  in such a tree, for children at `n`, `n²`, `n³` on a constant
+  component).
 - `Limit/Breaking.lean`: the broken limit along a sequence of broken flow
   lines on $\Delta^n$: levels at regular action values and their necks,
   from Tau Ceti's `Floer/Breaking/Manifold.lean` (the limit along a neck),

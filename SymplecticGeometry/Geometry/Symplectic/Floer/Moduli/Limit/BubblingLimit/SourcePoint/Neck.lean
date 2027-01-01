@@ -305,11 +305,9 @@ theorem tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere {i : Fin (B.k + 1)
     refine h.tendsto_comp_u_sourcePoint_inr_center_add_smul hn hQ hwQ ha₀ (fun a ha ↦ ?_)
       x.property hw hw'
     obtain ⟨l, hl, hd⟩ := hzQ a ha
-    have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
-      (h.T i z).eventually_ε_mul_ε'_ne_zero ((h.T i z).eventually_ε_ne_zero_of_isConvergentRoot c₀)
-    refine hd.congr' (hε.mono fun ν hν ↦ ?_)
-    simp only [hl, (h.T i z).sourceCoord_inr_of_parent_eq_some hn, id_eq,
-      SmoothTwoForm.BubbleTreeLevels.levelRescale_levelCoord _ hν]
+    refine hd.congr' (((h.T i z).eventually_sourceRescale_sourceCoord
+      (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot (.inr n)).mono fun ν hν ↦ ?_)
+    simp only [hl, id_eq, ← (h.T i z).sourceRescale_inr_of_parent_eq_some hn, hν]
 
 /-- **The maps at moving points of a ghost level from a neck converge to its sphere, in `M`.** In
 the setting of `tendsto_comp_u_sourcePoint_inr_center_add_smul_sphere`, with `e` inducing, the

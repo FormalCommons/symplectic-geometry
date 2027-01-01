@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.FiberEquiv
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Pair
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The model map from a base cell times `ℂ` to the Borel line bundle
@@ -403,6 +404,16 @@ theorem lineBundleModelMap_comp_faceRotation (t : (Y.base.cell i).Idx) :
     (lineBundleModelMap P e σ).comp (faceRotation Y i t) =
       lineBundleModelMap P e ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) :=
   ContinuousMap.ext fun x ↦ (lineBundleModelMap_res_apply P e σ t x).symm
+
+/-- The model map of an equivariant map cast along an equality of indices `h : j = j'` is the model
+map of the equivariant map, after the identification of the cells along `h`. -/
+theorem lineBundleModelMap_cast {j j' : Y.base.ι} (h : j = j')
+    (σ : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj j) (x : Y.base.cell j' × ℂ) :
+    lineBundleModelMap P e
+        (_root_.cast (congrArg (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj h) σ) x =
+      lineBundleModelMap P e σ (eqToHom (congrArg Y.base.cell h.symm) x.1, x.2) := by
+  subst h
+  rw [cast_eq, eqToHom_apply_self]
 
 /-! ### The model map and $k_\sigma$ as maps of pairs -/
 
