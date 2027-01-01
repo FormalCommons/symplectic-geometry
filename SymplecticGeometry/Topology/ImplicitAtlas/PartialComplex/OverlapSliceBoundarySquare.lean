@@ -356,6 +356,66 @@ theorem regZeroSetOverlapSliceOrientationIso_hom_comp_regZeroSetOrientationSheaf
   simp only [Category.assoc]
   rfl
 
+theorem isHom_regZeroSetOverlapSliceOrientationSheafBoundaryMap {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    EquivariantStructure.IsHom (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
+      ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapSliceOrientationEquivariantStructure
+          k h).pushforward (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J)
+        (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction I J))
+      (𝒜.regZeroSetOverlapSliceOrientationSheafBoundaryMap k h hf) := by
+  -- the boundary map of `Y_IJ` on `L` is the raw boundary map conjugated by the isomorphisms
+  have hsq := 𝒜.regZeroSetOverlapSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap
+    k h hf
+  rw [← Functor.mapIso_hom, ← Iso.comp_inv_eq, Functor.mapIso_inv] at hsq
+  rw [← hsq]
+  have h1 := 𝒜.isHom_regZeroSetOverlapSliceOrientationIso_hom k h
+  have hBCP := EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure k I)
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm
+    (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction I)
+    (𝒜.ofHom_subtypeVal_regZeroSetOverlapAct J I)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct J I)
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)
+  have hR := (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I).restrict _
+    (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)
+  rw [EquivariantStructure.restrict_def, EquivariantStructure.restrict_def] at hR
+  rw [EquivariantStructure.restrict_def] at h1
+  have h2 := ((hR.comp hBCP).comap (Finset.restrict₂MonoidHom Γ h)).pullback _
+    (𝒜.regZeroSetOverlapHom_restrictAction h)
+  have h3 := EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app
+    (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+      k I).pullback _
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct
+        J I)).comap (Finset.restrict₂MonoidHom Γ h))
+    (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)
+    (fun g ↦ 𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I
+      (Finset.restrict₂MonoidHom Γ h g))
+    (𝒜.regZeroSetOverlapHom_restrictAction h)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapHom_restrictAction h)
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction I J)
+  -- restricting the group along `Γ_J → Γ_I` commutes with the pushforward along `ι_P`
+  have hc : (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+      k I).pullback _
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct
+        J I)).pushforward _ (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)).comap
+        (Finset.restrict₂MonoidHom Γ h) =
+      ((((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+        k I).pullback _
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct
+          J I)).comap (Finset.restrict₂MonoidHom Γ h)).pushforward _
+        (fun g ↦ 𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I
+          (Finset.restrict₂MonoidHom Γ h g))) :=
+    EquivariantStructure.ext (funext fun g ↦ by
+      rw [EquivariantStructure.comap_iso, EquivariantStructure.pushforward_iso,
+        EquivariantStructure.pushforward_iso, EquivariantStructure.pushforwardIso_def,
+        EquivariantStructure.pushforwardIso_def, EquivariantStructure.comap_iso]
+      rfl)
+  rw [← hc] at h3
+  have h4 := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isHom_regZeroSetOverlapSliceOrientationIso_hom
+    k h).inv.pushforward _ (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction I J)
+  rw [EquivariantStructure.restrict_def] at h4
+  exact h1.comp (h2.comp (h3.comp h4))
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
