@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Homology.Functor
 public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumInclusion
@@ -18,11 +17,10 @@ import SymplecticGeometry.Algebra.Category.ModuleCat.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.VirtualComplex
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Diamond
 import SymplecticGeometry.Topology.Stratification.CellLike
-import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
-# The pieces of the stratified virtual complex, the stratum maps and the double complex
+# The pieces of the stratified virtual complex and the stratum maps
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` by a finite preorder
 `S` with dimension function `dim`, with orientation data `o` over a commutative ring `k`
@@ -30,8 +28,7 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 set of indices. Following Pardon [Pardon2016], Definition 6.2.2, the stratified virtual complex is
 built from one piece for each stratum and one map for each pair of adjacent strata. This file
 defines both, and the inclusion of closed strata between the virtual complexes that the
-stratum maps are built from, shows that the square of the stratum maps vanishes, and assembles
-them into a double complex.
+stratum maps are built from, and shows that the square of the stratum maps vanishes.
 
 * `stratumVirtualComplex o hΓ B s`: the piece `C_vir(− ∩ X^≤s rel ∂; B) ⊗ o_s` of the stratum `s`,
   as a K-presheaf of cochain complexes on `X`. It is the pushforward along the closed inclusion
@@ -58,12 +55,6 @@ them into a double complex.
 * `stratumVirtualComplexMap o hΓ B hst hdim`: the stratum map, `virtualComplexStratumMap` tensored
   with the base change to `k` of the coboundary `o.coboundary hst hdim : o_s ≅ o_t`, from the piece
   of `s` to the shift by `1` of the piece of `t`.
-* `stratifiedVirtualDoubleComplex o hΓ B`: for a poset `S`, the K-presheaf on `X` of double
-  complexes whose column of index `p` is `stratifiedVirtualColumn o hΓ B p`, the biproduct of the
-  pieces of the strata of dimension `p`, each shifted by `p`, and whose horizontal differential
-  `stratifiedVirtualColumnD` has the shifts of the stratum maps as components
-  (`ι_stratifiedVirtualColumnD_π`). It is built with `CochainComplex.of` in the category of
-  K-presheaves of cochain complexes and `HomologicalComplex.asFunctor`.
 
 The lemmas `virtualComplexStratumMap_def` and `stratumVirtualComplexMap_def` state the composites,
 and `stratumVirtualComplexMap_app_f` gives the stratum map in each degree as the tensor product of
@@ -127,14 +118,6 @@ vanishes, as above. The proof has the structure of
 (`AlgebraicTopology/Singular/StratifiedChains/Along.lean`), its analogue for the stratified
 chains of a manifold. It uses that `S` is a poset: in a preorder, several equivalent strata may
 lie between `s` and `u`, and only their equivalence classes are two.
-
-**The stratified double complex.** The square of `stratifiedVirtualColumnD` vanishes
-(`stratifiedVirtualColumnD_comp_stratifiedVirtualColumnD`): its component from the piece of `s`
-to that of `u` is the shift by `p` of the sum of `stratumVirtualComplexMap_comp`, followed by
-identifications of shifts (`shiftFunctorAdd'`) that do not depend on the stratum in between. On a
-compact set, the column of index `p` is the biproduct of the shifted pieces at that set
-(`stratifiedVirtualDoubleComplexXIso`), and it vanishes when no stratum has dimension `p`
-(`isZero_stratifiedVirtualDoubleComplex_obj_X`).
 
 ## Conventions
 
@@ -700,63 +683,6 @@ theorem stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_
 
 end Twisted
 
-/-! ### The columns of the stratified double complex and their differential -/
-
-section Columns
-
-open Limits
-
-variable {σ} {k : Type u} [CommRing k] (o : σ.Orientation k)
-  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A)
-
-attribute [local instance] Abelian.hasFiniteBiproducts
-
-/-- **The column of index `p` of the stratified double complex.** The K-presheaf of cochain
-complexes on `X` that is the finite biproduct, over the strata `s` with `dim s = p`, of the piece
-of `s` shifted by `p` (Mathlib's shift). The term of degree `q` of the piece of `s` is thus in
-degree `q - p` of the column, and in total degree `q` of the double complex. -/
-abbrev stratifiedVirtualColumn (p : ℤ) :
-    TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) (TopCat.of X) :=
-  ⨁ fun s : {s : S // dim s = p} ↦
-    stratumVirtualComplex o hΓ B s.val ⋙ shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) p
-
-/-- **The horizontal differential of the stratified double complex**, from the column of index
-`p` to that of index `p + 1`. Its component from the piece of `s` to that of `t` is, for `s < t`,
-the shift by `p` of the stratum map `stratumVirtualComplexMap`, followed by the identification of
-the shift by `1` and then by `p` with the shift by `p + 1` (`shiftFunctorAdd'`), and zero
-otherwise (`ι_stratifiedVirtualColumnD_π`). -/
-def stratifiedVirtualColumnD (p : ℤ) :
-    stratifiedVirtualColumn o hΓ B p ⟶ stratifiedVirtualColumn o hΓ B (p + 1) :=
-  open scoped Classical in
-  biproduct.desc fun (s : {s : S // dim s = p}) ↦
-    biproduct.lift fun (t : {t : S // dim t = p + 1}) ↦
-      if hst : s.val < t.val then
-        Functor.whiskerRight
-            (stratumVirtualComplexMap o hΓ B hst (by rw [s.property, t.property]))
-            (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) p) ≫
-          Functor.whiskerLeft (stratumVirtualComplex o hΓ B t.val)
-            (shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 p (p + 1) (by ring)).inv
-      else 0
-
-/-- **The components of the horizontal differential.** The component of
-`stratifiedVirtualColumnD` from the piece of `s` to that of `t` is, for `s < t`, the shift by `p`
-of the stratum map followed by `shiftFunctorAdd'`, and zero otherwise. -/
-@[reassoc]
-theorem ι_stratifiedVirtualColumnD_π (p : ℤ) (s : {s : S // dim s = p})
-    (t : {t : S // dim t = p + 1}) :
-    open scoped Classical in
-    biproduct.ι _ s ≫ stratifiedVirtualColumnD o hΓ B p ≫ biproduct.π _ t =
-      if hst : s.val < t.val then
-        Functor.whiskerRight
-            (stratumVirtualComplexMap o hΓ B hst (by rw [s.property, t.property]))
-            (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) p) ≫
-          Functor.whiskerLeft (stratumVirtualComplex o hΓ B t.val)
-            (shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 p (p + 1) (by ring)).inv
-      else 0 := by
-  rw [stratifiedVirtualColumnD, biproduct.ι_desc_assoc, biproduct.lift_π]
-
-end Columns
-
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
 /-! ### The square of the stratum maps vanishes -/
@@ -842,154 +768,6 @@ theorem stratumVirtualComplexMap_comp {s u : S} (hdim : dim u = dim s + 2) :
   -- `exact` rather than `rw`.
   rw [ModuleCat.ofHom_neg, tensorHom_def', tensorHom_def', whiskerLeft_neg]
   exact Preadditive.neg_comp _ _
-
-/-! ### The stratified double complex -/
-
-section DoubleComplex
-
-open Limits
-
-attribute [local instance] Abelian.hasFiniteBiproducts
-
-/-- **The square of the horizontal differential vanishes.** The component from the piece of `s` to
-that of `u` of the composite of two horizontal differentials is the shift by `p` of the sum that
-`stratumVirtualComplexMap_comp` shows to vanish, followed by identifications of shifts that do not
-depend on the stratum in between. -/
-theorem stratifiedVirtualColumnD_comp_stratifiedVirtualColumnD (p : ℤ) :
-    stratifiedVirtualColumnD o hΓ B p ≫ stratifiedVirtualColumnD o hΓ B (p + 1) = 0 := by
-  classical
-  have := Fintype.ofFinite S
-  refine biproduct.hom_ext' _ _ fun s ↦ biproduct.hom_ext _ _ fun u ↦ ?_
-  rw [comp_zero, zero_comp, ← Category.id_comp (stratifiedVirtualColumnD o hΓ B (p + 1)),
-    ← biproduct.total]
-  simp only [Preadditive.comp_sum, Preadditive.sum_comp, Category.assoc]
-  let G (n : ℤ) (s : {s : S // dim s = n}) :=
-    stratumVirtualComplex o hΓ B s.val ⋙ shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) n
-  -- the composite through the piece of `t`, as the shift of a composite of stratum maps
-  have hι : ∀ t, biproduct.ι _ s ≫ stratifiedVirtualColumnD o hΓ B p ≫
-      biproduct.π (G (p + 1)) t ≫
-      biproduct.ι (G (p + 1)) t ≫ stratifiedVirtualColumnD o hΓ B (p + 1) ≫ biproduct.π _ u =
-      Functor.whiskerRight
-        (if h : s.val < t.val ∧ t.val < u.val then
-          stratumVirtualComplexMap o hΓ B h.1 (by rw [s.property, t.property]) ≫
-            Functor.whiskerRight
-              (stratumVirtualComplexMap o hΓ B h.2 (by rw [t.property, u.property]))
-              (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ))
-        else 0) (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) p) ≫
-        Functor.whiskerLeft (stratumVirtualComplex o hΓ B u.val ⋙
-            shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ))
-          (shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 p (p + 1) (by ring)).inv ≫
-        Functor.whiskerLeft (stratumVirtualComplex o hΓ B u.val)
-          (shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 (p + 1) (p + 1 + 1)
-            (by ring)).inv := by
-    intro t
-    dsimp only [G]
-    rw [ι_stratifiedVirtualColumnD_π_assoc, ι_stratifiedVirtualColumnD_π]
-    by_cases hst : s.val < t.val
-    · by_cases htu : t.val < u.val
-      · simp only [hst, htu, and_self, ↓reduceDIte, Functor.whiskerRight_comp, Category.assoc]
-        congr 1
-        rw [← Category.assoc, ← Category.assoc]
-        congr 1
-        ext K : 2
-        exact ((shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 p (p + 1)
-          (by ring)).inv.naturality _).symm
-      · simp [hst, htu]
-    · simp [hst]
-  refine (Finset.sum_congr rfl fun t _ ↦ hι t).trans ?_
-  rw [← Preadditive.sum_comp]
-  convert zero_comp
-  simp only [← Functor.whiskeringRight_obj_map]
-  refine (Functor.map_sum _ _ _).symm.trans ((congrArg _ ?_).trans (Functor.map_zero _ _ _))
-  have hcomp := stratumVirtualComplexMap_comp o hΓ B (s := s.val) (u := u.val)
-    (by rw [s.property, u.property]; ring)
-  rw [finsum_eq_sum_of_fintype] at hcomp
-  refine Eq.trans ?_ hcomp
-  -- the strata between `s` and `u` of dimension `p + 1`, among those of dimension `p + 1`
-  let e : {t : S // s.val < t ∧ t < u.val ∧ dim t = dim s.val + 1} →
-      {t : S // dim t = p + 1} :=
-    fun t ↦ ⟨t.val, by rw [t.property.2.2, s.property]⟩
-  have he : Function.Injective e := fun a b h ↦ Subtype.ext (congrArg Subtype.val h :)
-  symm
-  apply Fintype.sum_of_injective e he
-  · intro t ht
-    rw [dite_eq_right_iff]
-    exact fun h ↦ absurd ⟨⟨t.val, h.1, h.2, by rw [t.property, s.property]⟩, rfl⟩ ht
-  · intro t
-    simp only [e, t.property.1, t.property.2.1, and_self, ↓reduceDIte,
-      Functor.whiskeringRight_obj_map]
-
-/-- **The stratified double complex.** The K-presheaf on `X` of double complexes whose column of
-index `p` is `stratifiedVirtualColumn o hΓ B p`, the sum of the pieces of the strata of dimension
-`p` shifted by `p`, and whose horizontal differential is `stratifiedVirtualColumnD`, given by the
-stratum maps. Its total complex has in degree `q` the sum, over all strata, of the terms of
-degree `q` of their pieces. This is the double complex of Pardon [Pardon2016], Definition 6.2.2,
-without Koszul signs since the lines carry no parity; see the module docstring. -/
--- Exposed so that its columns and differentials on a compact set can be stated as those of
--- `stratifiedVirtualColumn` and `stratifiedVirtualColumnD`.
-@[expose]
-def stratifiedVirtualDoubleComplex :
-    TopCat.KPresheaf
-      (HomologicalComplex₂ (ModuleCat.{u} k) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
-      (TopCat.of X) :=
-  (CochainComplex.of (stratifiedVirtualColumn o hΓ B) (stratifiedVirtualColumnD o hΓ B)
-    (stratifiedVirtualColumnD_comp_stratifiedVirtualColumnD o hΓ B)).asFunctor
-
-/-- The stratified double complex is the functor given by the cochain complex of K-presheaves
-with columns `stratifiedVirtualColumn` and differential `stratifiedVirtualColumnD`. -/
-theorem stratifiedVirtualDoubleComplex_def :
-    stratifiedVirtualDoubleComplex o hΓ B =
-      (CochainComplex.of (stratifiedVirtualColumn o hΓ B) (stratifiedVirtualColumnD o hΓ B)
-        (stratifiedVirtualColumnD_comp_stratifiedVirtualColumnD o hΓ B)).asFunctor :=
-  (rfl)
-
-/-- The column of index `p` of the stratified double complex, as a K-presheaf of cochain
-complexes, is `stratifiedVirtualColumn o hΓ B p`. -/
-theorem stratifiedVirtualDoubleComplex_comp_eval (p : ℤ) :
-    stratifiedVirtualDoubleComplex o hΓ B ⋙ HomologicalComplex.eval _ (ComplexShape.up ℤ) p =
-      stratifiedVirtualColumn o hΓ B p :=
-  (rfl)
-
-/-- On a compact set `K`, the column of index `p` of the stratified double complex is that of
-`stratifiedVirtualColumn o hΓ B p`. -/
-@[simp]
-theorem stratifiedVirtualDoubleComplex_obj_X (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ)
-    (p : ℤ) :
-    ((stratifiedVirtualDoubleComplex o hΓ B).obj K).X p =
-      (stratifiedVirtualColumn o hΓ B p).obj K :=
-  (rfl)
-
-/-- On a compact set `K`, the horizontal differential of the stratified double complex from the
-column of index `p` to that of index `p + 1` is `stratifiedVirtualColumnD` at `K`. -/
-@[simp]
-theorem stratifiedVirtualDoubleComplex_obj_d (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ)
-    (p : ℤ) :
-    ((stratifiedVirtualDoubleComplex o hΓ B).obj K).d p (p + 1) =
-      (stratifiedVirtualColumnD o hΓ B p).app K := by
-  -- the statement is typed through `stratifiedVirtualDoubleComplex_obj_X`, so `rw` with the
-  -- definition gives no type-correct motive: the differential of `CochainComplex.of` is compared
-  -- after unfolding
-  exact congrArg (NatTrans.app · K) (CochainComplex.of_d _ _ p)
-
-/-- **The columns of the stratified double complex on a compact set.** On a compact set `K`, the
-column of index `p` is the biproduct, over the strata `s` with `dim s = p`, of the pieces of `s`
-at `K` shifted by `p`: evaluation at `K` preserves biproducts. -/
-def stratifiedVirtualDoubleComplexXIso (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ)
-    (p : ℤ) :
-    ((stratifiedVirtualDoubleComplex o hΓ B).obj K).X p ≅
-      ⨁ fun s : {s : S // dim s = p} ↦ ((stratumVirtualComplex o hΓ B s.val).obj K)⟦p⟧ :=
-  ((evaluation _ _).obj K).mapBiproduct _
-
-/-- **The columns of index without strata vanish.** If no stratum has dimension `p`, then the
-column of index `p` of the stratified double complex is zero on every compact set. -/
-theorem isZero_stratifiedVirtualDoubleComplex_obj_X {p : ℤ} (hp : ∀ s, dim s ≠ p)
-    (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
-    IsZero (((stratifiedVirtualDoubleComplex o hΓ B).obj K).X p) := by
-  rw [stratifiedVirtualDoubleComplex_obj_X]
-  have : IsEmpty {s : S // dim s = p} := ⟨fun s ↦ hp s.val s.property⟩
-  exact (TauCeti.isZero_biproduct_of_isEmpty _).obj K
-
-end DoubleComplex
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
