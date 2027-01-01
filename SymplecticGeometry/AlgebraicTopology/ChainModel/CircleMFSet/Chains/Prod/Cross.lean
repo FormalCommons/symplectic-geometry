@@ -593,42 +593,6 @@ universe t
 variable {Y Y' : CircleMFSet.{0}} {X X' : Type} [TopologicalSpace X] [MulAction Circle X]
   [TopologicalSpace X'] [MulAction Circle X'] {R : Type t} [CommRing R]
 
-/-- The Leibniz rule `SymplecticGeometry.CircleMFSet.chains_d_comp_chainsCross` for chains of
-degrees `p + 1` and `q + 1`, written with the differential of the truncation. -/
-theorem truncate_chains_d_comp_chainsCross (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
-    (h : p + 1 + (q + 1) = n + 1) :
-    ((ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)).d (n + 1) n).hom ∘ₗ
-        chainsCross Y Y' X X' R w (p + 1) (q + 1) (n + 1) h =
-      chainsCross Y Y' X X' R w p (q + 1) n (by omega) ∘ₗ
-          ((Y.chains X R).d (p + 1) p).hom.rTensor ((Y'.chains X' R).X (q + 1)) +
-        (-1 : ℤ) ^ (p + 1) •
-          chainsCross Y Y' X X' R w (p + 1) q n (by omega) ∘ₗ
-            ((Y'.chains X' R).d (q + 1) q).hom.lTensor ((Y.chains X R).X (p + 1)) := by
-  rw [ChainComplex.truncate_obj_d]
-  exact chains_d_comp_chainsCross w h
-
-/-- The Leibniz rule `SymplecticGeometry.CircleMFSet.chains_d_comp_chainsCross_zero_left` for
-chains of degrees `0` and `q + 1`, written with the differential of the truncation. -/
-theorem truncate_chains_d_comp_chainsCross_zero_left (w : PLCell.circle.orientation ⊤) {q n : ℕ}
-    (h : 0 + (q + 1) = n + 1) :
-    ((ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)).d (n + 1) n).hom ∘ₗ
-        chainsCross Y Y' X X' R w 0 (q + 1) (n + 1) h =
-      chainsCross Y Y' X X' R w 0 q n (by omega) ∘ₗ
-        ((Y'.chains X' R).d (q + 1) q).hom.lTensor ((Y.chains X R).X 0) := by
-  rw [ChainComplex.truncate_obj_d]
-  exact chains_d_comp_chainsCross_zero_left w h
-
-/-- The Leibniz rule `SymplecticGeometry.CircleMFSet.chains_d_comp_chainsCross_zero_right` for
-chains of degrees `p + 1` and `0`, written with the differential of the truncation. -/
-theorem truncate_chains_d_comp_chainsCross_zero_right (w : PLCell.circle.orientation ⊤)
-    {p n : ℕ} (h : p + 1 + 0 = n + 1) :
-    ((ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)).d (n + 1) n).hom ∘ₗ
-        chainsCross Y Y' X X' R w (p + 1) 0 (n + 1) h =
-      chainsCross Y Y' X X' R w p 0 n (by omega) ∘ₗ
-        ((Y.chains X R).d (p + 1) p).hom.rTensor ((Y'.chains X' R).X 0) := by
-  rw [ChainComplex.truncate_obj_d]
-  exact chains_d_comp_chainsCross_zero_right w h
-
 variable (Y Y' X X' R) in
 /-- The **product of equivariant chains** over a commutative ring `R`, for an orientation `w` of
 the model circle, as a morphism of complexes from the tensor product of the complexes of
@@ -639,9 +603,9 @@ def chainsProd (w : PLCell.circle.orientation ⊤) :
     Y.chains X R ⊗ Y'.chains X' R ⟶ ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R) :=
   ChainComplex.linearTensorDesc (K := Y.chains X R) (L := Y'.chains X' R)
     (M := ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)) (chainsCross Y Y' X X' R w)
-    (fun _ _ _ h => truncate_chains_d_comp_chainsCross w h)
-    (fun _ _ h => truncate_chains_d_comp_chainsCross_zero_left w h)
-    (fun _ _ h => truncate_chains_d_comp_chainsCross_zero_right w h)
+    (fun _ _ _ h => chains_d_comp_chainsCross w h)
+    (fun _ _ h => chains_d_comp_chainsCross_zero_left w h)
+    (fun _ _ h => chains_d_comp_chainsCross_zero_right w h)
 
 variable (Y Y' X X' R) in
 /-- `SymplecticGeometry.CircleMFSet.chainsProd` unfolded. -/
@@ -650,9 +614,9 @@ theorem chainsProd_def (w : PLCell.circle.orientation ⊤) :
       ChainComplex.linearTensorDesc (K := Y.chains X R) (L := Y'.chains X' R)
         (M := ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R))
         (chainsCross Y Y' X X' R w)
-        (fun _ _ _ h => truncate_chains_d_comp_chainsCross w h)
-        (fun _ _ h => truncate_chains_d_comp_chainsCross_zero_left w h)
-        (fun _ _ h => truncate_chains_d_comp_chainsCross_zero_right w h) :=
+        (fun _ _ _ h => chains_d_comp_chainsCross w h)
+        (fun _ _ h => chains_d_comp_chainsCross_zero_left w h)
+        (fun _ _ h => chains_d_comp_chainsCross_zero_right w h) :=
   (rfl)
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the product of complexes of
