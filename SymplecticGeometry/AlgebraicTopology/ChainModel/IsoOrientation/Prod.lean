@@ -129,7 +129,8 @@ is `1` since the point has dimension `0`.
   the standard orientation `o` of the point.
 * `SymplecticGeometry.PLCell.orientationEquiv_prodSimplexZero_comp_orientationProd`,
   `SymplecticGeometry.PLCell.orientationEquiv_simplexZeroProd_comp_orientationProd`: the same, as
-  equalities of linear maps.
+  equalities of linear maps through `TensorProduct.rid` and `TensorProduct.lid`, with the
+  orientation module of the point identified with `ℤ` by `PLCell.stdSimplexOrientationEquiv`.
 
 ## References
 
@@ -505,21 +506,23 @@ theorem orientationEquiv_prodSimplexZero_orientationProd_tmul (s : X.Idx)
   exact ha
 
 /-- **Product orientations and the right unitor of products.** For a stratum `s` of `X`, the
-product isomorphism `PLCell.orientationProd` at `(s, ⊤)`, applied to `z ⊗ o` with `o` the
-standard orientation `PLCell.stdSimplexOrientation ⊤` of the point, followed by the transport
-along the right unitor `PLCell.prodSimplexZero X`, is the identity of the orientation module
-of `s`. -/
+product isomorphism `PLCell.orientationProd` at `(s, ⊤)` followed by the transport along the
+right unitor `PLCell.prodSimplexZero X` is the right unitor `TensorProduct.rid` of the
+orientation module of `s`, once the orientation module of the point is identified with `ℤ` by
+`PLCell.stdSimplexOrientationEquiv ⊤`. -/
 theorem orientationEquiv_prodSimplexZero_comp_orientationProd (s : X.Idx) :
     ((prodSimplexZero X).orientationEquiv
         (prodSimplexZero_idxIso_apply X ((s, ⊤) : (X.prod (simplex.{u} 0)).Idx) :
           _ = s)).toLinearMap ∘ₗ
-        (X.orientationProd (simplex.{u} 0) s ⊤).toLinearMap ∘ₗ
-          (TensorProduct.mk ℤ (X.orientation s) ((simplex.{u} 0).orientation ⊤)).flip
-            (stdSimplexOrientation ⊤) =
-      LinearMap.id :=
-  LinearMap.ext fun z ↦ orientationEquiv_prodSimplexZero_orientationProd_tmul s z
+        (X.orientationProd (simplex.{u} 0) s ⊤).toLinearMap =
+      (TensorProduct.rid ℤ (X.orientation s)).toLinearMap ∘ₗ
+        LinearMap.lTensor _
+          (stdSimplexOrientationEquiv (⊤ : (simplex.{u} 0).Idx)).symm.toLinearMap := by
+  refine TensorProduct.ext' fun z o ↦ ?_
+  obtain ⟨k, rfl⟩ := exists_zsmul_stdSimplexOrientation_eq o
+  simpa [TensorProduct.tmul_smul] using
+    congrArg (k • ·) (orientationEquiv_prodSimplexZero_orientationProd_tmul s z)
 
-open CategoryTheory in
 /-- **Product orientations and the left unitor of products**, on pure tensors. For an
 orientation `z` of a stratum `s` of `X`, the transport along the left unitor
 `PLCell.simplexZeroProd X` of the product orientation `o ⊗ z` of `(⊤, s)`, where `o` is the
@@ -539,19 +542,23 @@ theorem orientationEquiv_simplexZeroProd_orientationProd_tmul (s : X.Idx)
     orientationEquiv_prodSimplexZero_orientationProd_tmul]
 
 /-- **Product orientations and the left unitor of products.** For a stratum `s` of `X`, the
-product isomorphism `PLCell.orientationProd` at `(⊤, s)`, applied to `o ⊗ z` with `o` the
-standard orientation `PLCell.stdSimplexOrientation ⊤` of the point, followed by the transport
-along the left unitor `PLCell.simplexZeroProd X`, is the identity of the orientation module
-of `s`. -/
+product isomorphism `PLCell.orientationProd` at `(⊤, s)` followed by the transport along the
+left unitor `PLCell.simplexZeroProd X` is the left unitor `TensorProduct.lid` of the
+orientation module of `s`, once the orientation module of the point is identified with `ℤ` by
+`PLCell.stdSimplexOrientationEquiv ⊤`. -/
 theorem orientationEquiv_simplexZeroProd_comp_orientationProd (s : X.Idx) :
     ((simplexZeroProd X).orientationEquiv
         (simplexZeroProd_idxIso_apply X ((⊤, s) : ((simplex.{u} 0).prod X).Idx) :
           _ = s)).toLinearMap ∘ₗ
-        ((simplex.{u} 0).orientationProd X ⊤ s).toLinearMap ∘ₗ
-          TensorProduct.mk ℤ ((simplex.{u} 0).orientation ⊤) (X.orientation s)
-            (stdSimplexOrientation ⊤) =
-      LinearMap.id :=
-  LinearMap.ext fun z ↦ orientationEquiv_simplexZeroProd_orientationProd_tmul s z
+        ((simplex.{u} 0).orientationProd X ⊤ s).toLinearMap =
+      (TensorProduct.lid ℤ (X.orientation s)).toLinearMap ∘ₗ
+        LinearMap.rTensor _
+          (stdSimplexOrientationEquiv (⊤ : (simplex.{u} 0).Idx)).symm.toLinearMap := by
+  refine TensorProduct.ext' fun o z ↦ ?_
+  obtain ⟨k, rfl⟩ := exists_zsmul_stdSimplexOrientation_eq o
+  simpa [← TensorProduct.smul_tmul'] using
+    congrArg (k • ·) (orientationEquiv_simplexZeroProd_orientationProd_tmul s z)
+
 end PLCell
 
 end SymplecticGeometry
