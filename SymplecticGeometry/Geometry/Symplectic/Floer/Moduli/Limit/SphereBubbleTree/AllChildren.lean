@@ -913,7 +913,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
         fun ⟨c', hc', h⟩ ↦ ⟨Rd.p c', h.trans (funext fun ν ↦ (hpΨ c' (φ₁ ν)).symm),
           isMergedLevelPoint_some_iff.2 (.inr ⟨c', hc', rfl⟩)⟩)
       hsomeA (fun h ↦ ⟨(hnoneA h).1, (hnoneA h).2.1 ▸ (hnoneA h).2.2⟩) hfull hφ' fun X ↦
-        (hcov X).imp_right fun h ↦ h.of_comp (hΨ.comp hφ).injective (fun _ ↦ none)
+        (hcov X).imp_right fun h ↦ h.isConstRescaledLevel.of_comp (hΨ.comp hφ).injective
+          (fun _ ↦ none)
           (fun _ _ ⟨⟨i, _⟩, h⟩ ↦ by
             subst h
             cases i with
