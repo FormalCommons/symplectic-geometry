@@ -19,7 +19,6 @@ import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 import SymplecticGeometry.RepresentationTheory.Trivial
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
@@ -1090,11 +1089,8 @@ theorem isHom_restrictNormalIso_hom :
           ((σ.restrictCellLikeStratification s).regStratumIic I t)
           ((σ.restrictCellLikeStratification s).mapsTo_regLocusAct_regStratumIic I t)))
       (o.restrictNormalIso s I t).hom := by
-  rw [← IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff]
   let := (σ.restrictAtlas s).regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace I
-  let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-      t).chartedSpace
   -- the inclusion `ι : Y_I^t → Y_I^s` is equivariant
   have hι : ∀ (g : (α : I) → Γ α) y,
       ofHom (ContinuousMap.inclusion
@@ -1182,11 +1178,8 @@ theorem isHom_restrictNormalIso_hom :
     exact isHom_twist_trivial_sheafCompose_map_pre_app (eX.restrict _ hYt)
       (o.restrictLineBaseChangeIso s t).inv.hom
   have h8 := o.normalIso_isHom I t
-  have h9 := (IsHom.inv (φ := σ.restrictRegStratumIicOrientationSheafIso k I s t)
-      (σ.isHom_restrictRegStratumIicOrientationSheafIso_hom k I s t)).comp
-    ((((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-      t).isHom_eqToHom_orientationSheaf_def k _).pushforward _
-      (σ.restrictRegStratumIicHomeomorph_restrictAction I s t))
+  have h9 := IsHom.inv (φ := σ.restrictRegStratumIicOrientationSheafIso k I s t)
+    (σ.isHom_restrictRegStratumIicOrientationSheafIso_hom k I s t)
   have key := h1.comp ((((h2.comp (h3.comp (h4.comp (h5.twist _)))).twist _).comp
     (h6.comp (h7.comp (h8.comp h9)))))
   convert key using 1

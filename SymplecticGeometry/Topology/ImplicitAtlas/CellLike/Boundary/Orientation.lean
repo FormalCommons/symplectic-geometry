@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso.Coboundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Footprint.Compatibility
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The orientation data of the boundary stratification

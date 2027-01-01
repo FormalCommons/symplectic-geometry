@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.RegStratumComap
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The isomorphisms of condition 3 of a cell-like stratification with its poset changed

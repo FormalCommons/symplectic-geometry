@@ -19,7 +19,6 @@ import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceTopStratum
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pullback
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The signs of the top strata on the regular loci

@@ -10,7 +10,6 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.RegStratumRelab
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
 import SymplecticGeometry.RepresentationTheory.Trivial
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The isomorphisms of condition 3 of a relabelled cell-like stratification
