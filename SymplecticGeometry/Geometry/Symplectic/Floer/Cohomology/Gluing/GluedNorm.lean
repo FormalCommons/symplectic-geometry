@@ -365,28 +365,23 @@ of the `f i`, of the `L^r` seminorms on the necks and ends of the glued cylinder
 of the weighted neck seminorms of the `υ e`, and of the weighted end seminorms of the two
 components of each `υ' e`. -/
 def gluedFormSeminorm : Seminorm ℝ (g.GluedFormProduct F 𝒜 r δ ρ₀) :=
-  -- The identity fixes the domain of each composite of projections as the product, with the
-  -- instances above; with the domain left to unification, the search for its additive group
-  -- structure goes through the factors and does not end within the default limits.
-  let idL : g.GluedFormProduct F 𝒜 r δ ρ₀ →ₗ[ℝ] g.GluedFormProduct F 𝒜 r δ ρ₀ := LinearMap.id
   (∑ a, (g.sphereCoreFormSeminorm (𝒜 a) r ρ₀ a.val).comp
-      (LinearMap.proj a ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ idL)) +
+      (LinearMap.proj a ∘ₗ LinearMap.fst ℝ _ _)) +
     (∑ i, (Lp.restrictSeminorm ℝ (g.cylinderCore ρ₀ i)).comp
-      (LinearMap.proj i ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ idL)) +
+      (LinearMap.proj i ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _)) +
     (∑ i, (Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ i.val)).comp
-      (LinearMap.proj i ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ
-        idL)) +
+      (LinearMap.proj i ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _)) +
     (∑ e : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ g.nodeParam f ≠ 0},
       (neckFormSeminorm r δ (g.neckLength ρ₀ e)).comp
         (LinearMap.proj e ∘ₗ LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ
-          LinearMap.snd ℝ _ _ ∘ₗ idL)) +
+          LinearMap.snd ℝ _ _)) +
     (∑ e : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ g.nodeParam f = 0},
       ((endFormSeminorm r δ).comp (LinearMap.fst ℝ _ _ ∘ₗ LinearMap.proj e ∘ₗ
           LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ
-          LinearMap.snd ℝ _ _ ∘ₗ idL) +
+          LinearMap.snd ℝ _ _) +
         (endFormSeminorm r δ).comp (LinearMap.snd ℝ _ _ ∘ₗ LinearMap.proj e ∘ₗ
           LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _ ∘ₗ
-          LinearMap.snd ℝ _ _ ∘ₗ idL)))
+          LinearMap.snd ℝ _ _)))
 
 open Classical in
 /-- The seminorm of the glued domain on `(0,1)`-forms is the sum of the seminorms of the

@@ -451,8 +451,7 @@ theorem neckFormSeminorm_apply [Fact (1 ≤ r)] (η : neckFormSpace E r δ L) :
 /-- One-forms that agree almost everywhere on the neck have the same weighted neck norm. -/
 theorem neckFormENorm_congr_ae {η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)} (h : η =ᵐ[neckMeasure L] η') :
     neckFormENorm r δ L η = neckFormENorm r δ L η' := by
-  rw [neckFormENorm_def, neckFormENorm_def]
-  exact eLpNorm_congr_ae (h.mono fun z hz ↦ by simp only [hz])
+  rw [neckFormENorm_def, neckFormENorm_def, weightedFormENorm_congr_ae h]
 
 /-- Two elements of `SymplecticGeometry.neckFormSpace E r δ L` that agree almost everywhere on the
 neck have the same weighted neck seminorm. -/

@@ -2537,8 +2537,10 @@ from its ends with its own metric, the norms below keep each old
 component at its own scale.
 
 The file uses nothing of the later steps: the norms take as parameter
-a radius `ρ₀ > 0` below which the discs about the special points of
-each component are pairwise disjoint. The frames in which sections and
+a radius `ρ₀ : ℝ`, with no condition on it; their uses choose `ρ₀ > 0`
+below which the discs about the special points of each component are
+pairwise disjoint, and that condition enters only through the
+representatives. The frames in which sections and
 one-forms are read as vector-valued functions, at each bubble node a
 frame `Ψ : GluedCurve _ → F ≃L[ℝ] E` on the glued domain, one for both
 sides (a trivialization of `TM` near the value of `x.u` at the node,
