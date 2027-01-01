@@ -26,7 +26,7 @@ first projection and the radial homotopy `SymplecticGeometry.CircleMFSet.totalCe
 become maps and a homotopy of pairs
 (`SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`,
 `SymplecticGeometry.CircleMFSet.pairSectionBorelPairMap`,
-`SymplecticGeometry.CircleMFSet.cellFstPairMap`,
+`SymplecticGeometry.CircleMFSet.cellFstPairMap`, in `Model.lean`, and
 `SymplecticGeometry.CircleMFSet.totalCellRadialPairHomotopy`).
 
 For `m : ℕ`, the linear map `SymplecticGeometry.CircleMFSet.radialThomCapChain P e σ R m` sends a
@@ -117,59 +117,6 @@ private def totalCellPairMap :
   TopPair.ofSubsetLift (TopCat.ofHom (X := TopCat.of (Y.circleCell i).total)
     (Y := ((circleBorel.total ⋙ CirclePair.forget).obj P).fst)
     (ContinuousMap.fst.comp (σ.pair (e.val i)).map)) (Set.mapsTo_empty _ _)
-
-/-- **The model map as a map of pairs**: $K_\sigma$ from $\mathrm{cell}(i) \times \mathbb C$ with
-empty subspace to the pair of the Borel line bundle of `P`. -/
-def lineBundleModelPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) ⟶ lineBundlePair.obj P :=
-  TopPair.ofSubsetLift (TopCat.ofHom (Y := (lineBundlePair.obj P).fst)
-    (lineBundleModelMap P e σ)) (Set.mapsTo_empty _ _)
-
-/-- On ambient spaces, `lineBundleModelPairMap` is the model map. -/
-@[simp]
-theorem lineBundleModelPairMap_fst_apply (x : Y.base.cell i × ℂ) :
-    TopPair.Hom.fst (lineBundleModelPairMap P e σ) x = lineBundleModelMap P e σ x :=
-  (TopPair.ofSubsetLift_fst_apply _ _ x).trans (TopCat.ofHom_apply _ _)
-
-/-- **The map $k_\sigma$ as a map of pairs**: from $\mathrm{cell}(i)$ with empty subspace to the
-Borel base pair of `P`. -/
-def pairSectionBorelPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) ⟶ circleBorel.base.obj P :=
-  TopPair.ofSubsetLift (TopCat.ofHom ((pairSectionBorelFamilyHom P e).app i σ))
-    (Set.mapsTo_empty _ _)
-
-/-- On ambient spaces, `pairSectionBorelPairMap` is $k_\sigma$. -/
-@[simp]
-theorem pairSectionBorelPairMap_fst_apply (p : Y.base.cell i) :
-    TopPair.Hom.fst (pairSectionBorelPairMap P e σ) p = (pairSectionBorelFamilyHom P e).app i σ p :=
-  (TopPair.ofSubsetLift_fst_apply _ _ p).trans (TopCat.ofHom_apply _ _)
-
-variable (Y i) in
-/-- The first projection $\mathrm{cell}(i) \times \mathbb C \to \mathrm{cell}(i)$, as a map of
-pairs with empty subspaces. -/
-def cellFstPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) :=
-  TopPair.ofSubsetMap (TopCat.ofHom ContinuousMap.fst) (Set.mapsTo_empty _ _)
-
-/-- On ambient spaces, `cellFstPairMap` is the first projection. -/
-@[simp]
-theorem cellFstPairMap_fst_apply (x : Y.base.cell i × ℂ) :
-    TopPair.Hom.fst (cellFstPairMap Y i) x = x.1 :=
-  (TopPair.ofSubsetMap_fst_apply (B := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
-    (B' := (∅ : Set (TopCat.of (Y.base.cell i)))) _ _ x).trans (TopCat.ofHom_apply _ _)
-
-/-- The model map lies over $k_\sigma$, as maps of pairs: $K_\sigma$ followed by the projection of
-the Borel line bundle pair is the first projection followed by $k_\sigma$. -/
-theorem lineBundleModelPairMap_comp_lineBundleProj :
-    lineBundleModelPairMap P e σ ≫ lineBundleProj.app P =
-      cellFstPairMap Y i ≫ pairSectionBorelPairMap P e σ := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
-    cellFstPairMap_fst_apply, pairSectionBorelPairMap_fst_apply]
-  exact (lineBundleProj_app_fst_apply _).trans ((congrArg TotalSpace.proj
-    (lineBundleModelPairMap_fst_apply P e σ x)).trans (proj_lineBundleModelMap P e σ x))
 
 variable (Y i) in
 /-- **The radial homotopy as a homotopy of pairs**: `totalCellRadialHomotopy Y i`, from
@@ -303,8 +250,7 @@ theorem thomComparisonHomotopy_hom_map_totalCell (m : ℕ)
       ext p
       rw [TopCat.Homotopy.h_hom_apply, TopCat.Homotopy.h_hom_apply,
         totalCellRadialPairHomotopy_fst_apply]
-    rw [totalCellPairMap, lineBundleModelPairMap, TopPair.ofSubsetLift_fst,
-      TopPair.ofSubsetLift_fst, hrad]
+    rw [totalCellPairMap, lineBundleModelPairMap_fst, TopPair.ofSubsetLift_fst, hrad]
     exact ofHom_pair_map_fst_whiskerRight_sphereBundleHomotopy P e σ
   have hnat := TopPair.absolutePushforwardCapChainMap_naturality (lineBundleProj.app P)
     (ModuleCat.of R R) _ (lineBundleModelPairMap P e σ) (cellFstPairMap Y i)
