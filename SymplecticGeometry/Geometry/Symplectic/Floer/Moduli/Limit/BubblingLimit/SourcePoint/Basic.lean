@@ -36,6 +36,8 @@ maps of `y ν` at it are those of that point.
 
 * `ChainLimit.sourcePoint_inl`, `ChainLimit.sourcePoint_inr_of_parent_eq_some`,
   `ChainLimit.sourcePoint_inr_root`: the three cases.
+* `ChainLimit.sourcePoint_inr_s'`: in the neck above a level, its centre names the point of `0`
+  on that level.
 * `ChainLimit.cylinderCoord_sourcePoint`, `ChainLimit.alongCylinders_sourcePoint`,
   `ChainLimit.u_sourcePoint`: its cylindrical coordinates, the curves read along the cylinders at
   it, and the map of `y ν` at it.
@@ -104,6 +106,18 @@ theorem sourcePoint_inr_of_parent_eq_some (i : Fin (B.k + 1)) (z : h.Z i) {k j :
 theorem sourcePoint_inr_root (i : Fin (B.k + 1)) (z : h.Z i) (p : ℝ × ℝ) (ν : ℕ) :
     h.sourcePoint i z (.inr (h.T i z).root) p ν = h.levelPoint i p ν := by
   rw [sourcePoint_def, SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root]
+
+/-- In the neck above a level `k`, the point of the centre `(h.T i z).s' k ν` of `k` is the point
+of `0` on the level `k`. -/
+theorem sourcePoint_inr_s' (i : Fin (B.k + 1)) (z : h.Z i) (k : (h.T i z).ι) (ν : ℕ) :
+    h.sourcePoint i z (.inr k) ((h.T i z).s' k ν) ν = h.treePoint i z k 0 ν := by
+  rw [sourcePoint_def, treePoint_def]
+  congr 1
+  rcases hk : (h.T i z).parent k with _ | j
+  · obtain rfl := ((h.T i z).parent_eq_none_iff k).1 hk
+    simp [SmoothTwoForm.BubbleTreeLevels.levelRescale_def]
+  · rw [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hk,
+      SmoothTwoForm.BubbleTreeLevels.levelRescale_of_parent_eq_some _ hk, smul_zero, add_zero]
 
 /-- The cylindrical coordinates of the point of `p` in the coordinates of a source `s` are those
 of the rescaled point `(h.T i z).sourceRescale s ν p`, shifted by `c (lev i) ν` in the first
