@@ -226,10 +226,10 @@ def intervalDiagramTotalMappingConeIso :
       NatTrans.mappingConeFunctor_map]
     refine (Category.assoc _ _ _).symm.trans ((this =≫ _).trans ?_)
     refine (Category.assoc _ _ _).trans ((_ ≫= ?_).trans (Category.assoc _ _ _).symm)
-    refine (mappingCone.map_comp ..).symm.trans (Eq.trans ?_ (mappingCone.map_comp ..))
     -- Up to the identities, both sides are the restrictions of the flag totals of `D` and `D'`,
     -- which are by definition (`intervalDiagramTotal`) these maps of extended flag totals.
-    congr 1 <;> (rw [Category.comp_id]; exact (Category.id_comp _).symm)
+    refine mappingCone.map_comp_map _ _ _ _ ?_ ?_ <;>
+      (rw [Category.comp_id]; exact (Category.id_comp _).symm)
 
 /-- On a compact set `K`, `intervalDiagramTotalMappingConeIso` is the isomorphism
 `TauCeti.IntervalDiagram.extendTotalMappingConeIso` of the map of interval diagrams of cochain
