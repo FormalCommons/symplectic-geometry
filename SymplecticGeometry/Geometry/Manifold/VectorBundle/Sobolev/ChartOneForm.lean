@@ -12,8 +12,8 @@ public import SymplecticGeometry.MeasureTheory.Function.LpSpace.CompFDeriv
 /-!
 # `Lᵖ` one-forms of a finite bundle atlas read through a chart along a `C¹` map
 
-Let `A` be a finite bundle atlas of a vector bundle `V` over a manifold modelled on a
-finite-dimensional real inner product space `E`, and let `θ` be an element of order `0` of the
+Let `A` be a finite bundle atlas of a vector bundle `V` over a manifold with model space
+`E`, a real inner product space of finite dimension, and let `θ` be an element of order `0` of the
 Sobolev space of `V`-valued one-forms, `TauCeti.SobolevSection A.tangentHom μ p 0`. Its chart
 value in chart `i` is an `Lᵖ` function on the chart image `A.image i` with values in `E →L[ℝ] F`.
 Let `φ : E → E` be `C¹` on an open set `Ω`, injective with invertible derivative on a compact set
