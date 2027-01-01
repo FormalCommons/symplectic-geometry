@@ -14,6 +14,7 @@ import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 import SymplecticGeometry.Analysis.Complex.WeightedMeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.Dbar.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
@@ -116,9 +117,8 @@ private theorem exists_bounds_near {P W Ω : Set M} (hW : IsOpen W) (hΩ : IsOpe
         ‖H (γ x) - F₀ (γ x)‖ ^ 2 ≤ A * (t ^ finrank ℂ E * a + t⁻¹ ^ 2) ∧
         ‖fderiv ℝ (H ∘ γ) x - fderiv ℝ (F₀ ∘ γ) x‖ ^ 2 ≤
           A * (t ^ (finrank ℂ E + 1) * a + t⁻¹) := by
-  have heC : extChartAt 𝓘(ℂ, E) (γ x₀) = extChartAt 𝓘(ℝ, E) (γ x₀) := by
-    rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
-      ModelWithCorners.extChartAt_restrictScalars]
+  have heC : extChartAt 𝓘(ℂ, E) (γ x₀) = extChartAt 𝓘(ℝ, E) (γ x₀) :=
+    extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ (γ x₀)
   set e := extChartAt 𝓘(ℝ, E) (γ x₀)
   -- The open set of `X` where `γ` is `C¹` and lands in the source of `e`.
   set U' := U ∩ γ ⁻¹' (chartAt E (γ x₀)).source
@@ -295,9 +295,8 @@ private theorem exists_norm_sq_le_mul_near {Ω : Set M} (hΩ : IsOpen Ω) {ψ : 
           ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal a →
       ∀ x ∈ N, ‖f x‖ ^ 2 ≤ A * a := by
   have : ProperSpace E := FiniteDimensional.proper ℂ E
-  have heC : extChartAt 𝓘(ℂ, E) x₀ = extChartAt 𝓘(ℝ, E) x₀ := by
-    rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
-      ModelWithCorners.extChartAt_restrictScalars]
+  have heC : extChartAt 𝓘(ℂ, E) x₀ = extChartAt 𝓘(ℝ, E) x₀ :=
+    extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ x₀
   set e := extChartAt 𝓘(ℝ, E) x₀
   set D := e.target ∩ e.symm ⁻¹' Ω
   have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage hΩ x₀

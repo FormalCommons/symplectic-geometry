@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ImaginaryCoordinate
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.AlmostHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Complex.TangentCoordinates
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.MFDeriv
@@ -523,9 +524,8 @@ private theorem exists_eventually_norm_conjWirtingerDeriv_extChartAt_le {N : ℕ
   -- `τ`: the change of charts, holomorphic on the open set `T`.
   set τ := κ₁ ∘ κ₂.symm
   set T := κ₂.target ∩ κ₂.symm ⁻¹' κ₁.source
-  have hκ (x : M) : extChartAt 𝓘(ℝ, E) x = extChartAt 𝓘(ℂ, E) x := by
-    rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
-      ModelWithCorners.extChartAt_restrictScalars]
+  have hκ (x : M) : extChartAt 𝓘(ℝ, E) x = extChartAt 𝓘(ℂ, E) x :=
+    extChartAt_modelWithCornersSelf_congr_scalars ℝ ℂ x
   have hT : IsOpen T := isOpen_extChartAt_target_inter_preimage (isOpen_extChartAt_source x₁) x₂
   have hτ : ContDiffOn ℂ 1 τ T := by
     have h := contDiffOn_ext_coord_change (I := 𝓘(ℂ, E)) (n := 1) x₁ x₂
