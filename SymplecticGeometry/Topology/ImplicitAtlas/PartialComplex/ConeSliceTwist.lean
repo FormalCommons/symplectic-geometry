@@ -623,6 +623,7 @@ theorem absolutePartialSliceConeIso_hom_naturality {I J B : Finset A} (hIJ : I �
     exact congrArg TopCat.ofHom (ContinuousMap.ext fun q ↦
       Subtype.ext (coe_deformationSliceBoundaryMulAction_smul g q))
   · rw [deformationSlicePairPresheaf_obj_map]
+    -- the two maps of pairs differ only in their proofs that `g • ·` keeps the complements
     rfl
 
 /-- `absolutePartialSliceConeIso` commutes with the restrictions along `K ⟶ L`: those of the
@@ -649,6 +650,8 @@ theorem absolutePartialSliceConeIso_hom_naturality_restriction {I J B : Finset A
     refine (ext.map_comp _ _).trans (congrArg (_ ≫ ·) ?_)
     refine (ComplexShape.Embedding.extendFunctor_map _ _ _).trans ?_
     rw [localChainKPresheaf_map, localChainRestriction_def]
+    -- both sides are the chain map of `ofSubsetMap (𝟙 _)`, with the restrictions of the pairs
+    -- written as values of the functors on one side
     rfl
 
 /-- The component of `deformationSliceRelativeConeHomologyActionIso` at `K`:
