@@ -76,7 +76,7 @@ level and from those of its trees.
   `ChainLimit.tendsto_u_levelPoint_center_add_smul_sphere`: over `z ∈ h.P i`, when the points of
   `Q` tend to `z` and its constant levels are mapped with the constant value `B.cylinderMap i wQ`,
   the same maps converge to the sphere of the image of `x`.
-* `ChainLimit.eventually_levelPoint_center_add_smul_notMem_nodeSet`: over `z`, when the points of
+* `ChainLimit.eventually_levelPoint_center_add_smul_notMem_nodeSet`: when the points of
   `Q` tend to `z` and every lift of a point of attachment of a root at `z` is among them, the
   points of `x` at `w ν → w'`, with `w'` off the places of the children of `x`, are eventually not
   nodes.
