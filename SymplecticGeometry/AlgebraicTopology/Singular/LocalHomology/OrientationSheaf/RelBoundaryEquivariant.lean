@@ -64,14 +64,6 @@ open TopCat (actionHom)
 
 universe w
 
-/-- A homeomorphism of a space charted with corners on a finite-dimensional space maps the
-interior into itself. -/
-theorem Homeomorph.mapsTo_interiorOpens {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*}
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E] [TopologicalSpace H]
-    (I : ModelWithCorners 𝕜 E H) {N : Type*} [TopologicalSpace N] [ChartedSpace H N]
-    (φ : N ≃ₜ N) : Set.MapsTo φ (I.interiorOpens N) (I.interiorOpens N) :=
-  φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl
-
 namespace SymplecticGeometry
 
 variable (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Space M]
