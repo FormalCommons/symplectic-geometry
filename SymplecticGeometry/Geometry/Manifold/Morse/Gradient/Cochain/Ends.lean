@@ -889,7 +889,7 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
     {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p q : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    (o : ∀ s, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f s →
+    (o : (s : criticalPoints 𝓘(ℝ, E) f) →
       Orientation ℝ (unstableTangent g hf s) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f s)))
     (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
     {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
@@ -904,8 +904,8 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
           ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
             f ⁻¹' {a}) z)),
         e.orientation =
-          h.unstableSetInterStableSetLevelOrientation hf hp hq (o p hp) (o q hq) (k := 1)
-          (by omega) hz →
+          h.unstableSetInterStableSetLevelOrientation hf hp hq (o ⟨p, hp.mem_criticalPoints⟩)
+            (o ⟨q, hq.mem_criticalPoints⟩) (k := 1) (by omega) hz →
         0 < mvfderiv 𝓘(ℝ, E) (G z) z (e 0).val)
     {Uref : (negGradientFlow g hf).brokenTrajectorySpace f c p q →
       Set ((negGradientFlow g hf).brokenTrajectorySpace f c p q)}
@@ -951,11 +951,15 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
           (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
             (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
-          (weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-             weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = -1 →
+          (weberSign g hf hp hr (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩)
+              hk₁ hu *
+             weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
+              hk₂ hv = -1 →
             IsLocalMin ψ x) ∧
-          (weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-             weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = 1 →
+          (weberSign g hf hp hr (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩)
+              hk₁ hu *
+             weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
+              hk₂ hv = 1 →
             IsLocalMax ψ x) := by
   obtain ⟨r, hxr⟩ :=
     h.exists_negGradientBrokenTrajectoryBreaks_eq_singleton hmorse hg hf hk hdense hc x hbr
@@ -967,31 +971,30 @@ theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajecto
   have honce (s : M) := eq_of_negGradientBrokenTrajectoryBreaks_eq_singleton g hf hxr (s := s)
   have hrab := hab r hrc hrI
   -- Weber's signs of the two pieces, as units.
-  obtain ⟨εu, hεu⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hp hr (o p hp) (o r hr)
+  obtain ⟨εu, hεu⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hp hr
+    (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩)
     ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
       ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x a)
-  obtain ⟨εv, hεv⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hr hq (o r hr) (o q hq)
+  obtain ⟨εv, hεv⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hr hq
+    (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
     ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
       ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b)
   obtain ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, hmin, hmax⟩ :=
-    h.exists_orientingCoordinate_brokenTrajectorySpace hmorse hg hf₃ hp hr hq (o p hp) (o r hr)
-      (o q hq) hk hdense hc x hr₀ honce ⟨hrab.2, ha⟩ ⟨hb, hrab.1⟩ (εu := εu) (εv := εv)
+    h.exists_orientingCoordinate_brokenTrajectorySpace hmorse hg hf₃ hp hr hq
+      (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
+      hk hdense hc x hr₀ honce ⟨hrab.2, ha⟩ ⟨hb, hrab.1⟩ (εu := εu) (εv := εv)
       (fun hk₁ hy ↦ (hεu hk₁ hy).1) (fun hk₂ hz ↦ (hεv hk₂ hz).1) hG hUref
   refine ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, fun r' hr' hxr' hk₁ hk₂ hu hv ↦ ?_⟩
   obtain rfl : r' = r := singleton_injective (hxr'.symm.trans hxr)
-  have hsign : ((εu * εv : ℝˣ) : ℝ) =
-      ((weberSign g hf hp hr' (o p hp) (o r' hr') hk₁ hu *
-        weberSign g hf hr' hq (o r' hr') (o q hq) hk₂ hv : ℤ) : ℝ) := by
-    rw [Units.val_mul, Int.cast_mul, ← (hεu (by omega) ⟨hu, rfl⟩).2,
-      ← (hεv (by omega) ⟨hv, rfl⟩).2]
-  refine ⟨fun h' ↦ hmin ?_, fun h' ↦ hmax ?_⟩
-  · rw [hsign, h']; norm_num
-  · rw [hsign, h']; norm_num
+  refine ⟨fun h' ↦ hmin ?_, fun h' ↦ hmax ?_⟩ <;>
+  · rw [Units.val_mul, ← (hεu (by omega) ⟨hu, rfl⟩).2, ← (hεv (by omega) ⟨hv, rfl⟩).2,
+      ← Int.cast_mul, h']
+    norm_num
 
 /-- **Orienting coordinates on a one-dimensional space of broken trajectories.** Let the negative
 gradient of a Morse function `f` (of class `C³`) for `g` be Morse–Smale, with the Riemannian
 structure of `g`, let `p` and `q` be critical points with `ind p = ind q + 2`, `o s` an orientation
-of the unstable tangent space at each nondegenerate critical point `s`, and `c` levels dense
+of the unstable tangent space at each critical point `s`, and `c` levels dense
 between `f q` and `f p`, where no level of `c` in `(f q, f p)` is a critical value. Let `b < a` be
 levels in `(f q, f p)` such that each critical value in `(f q, f p)` lies in `(b, a)`, and write
 `π w` for the point of `w` on the level `a`.
@@ -1021,7 +1024,7 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
     {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p q : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    (o : ∀ s, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f s →
+    (o : (s : criticalPoints 𝓘(ℝ, E) f) →
       Orientation ℝ (unstableTangent g hf s) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f s)))
     (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
     {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
@@ -1045,8 +1048,8 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
               f ⁻¹' {a})
             ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x a))),
-          e.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq (o p hp) (o q hq)
-            (k := 1) (by omega) hx →
+          e.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq
+            (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩) (k := 1) (by omega) hx →
           0 < mvfderiv 𝓘(ℝ, E) F ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
             ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x a) (e 0).val) →
         ∀ᶠ w in 𝓝 x, (φ x x < φ x w ↔
@@ -1065,11 +1068,15 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
           (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
             (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
-          (weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-             weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = -1 →
+          (weberSign g hf hp hr (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩)
+              hk₁ hu *
+             weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
+              hk₂ hv = -1 →
             IsLocalMin (φ x) x) ∧
-          (weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-             weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = 1 →
+          (weberSign g hf hp hr (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩)
+              hk₁ hu *
+             weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
+              hk₂ hv = 1 →
             IsLocalMax (φ x) x) := by
   set S := (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {a}
   set π : (negGradientFlow g hf).brokenTrajectorySpace f c p q → M := fun w ↦
@@ -1095,13 +1102,15 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
     (injOn_brokenTrajectoryLevelPoint_negGradientFlow g hf hdense ha' ((hmemS w).1 hw)
       ((hmemS w').1 hw') he)
   -- The orienting coordinates of the level slice, read on `Y` through `π`.
-  obtain ⟨US, gS, hgS, hgp⟩ := h.exists_isOrientingCoordinates hp hq (o p hp) (o q hq) hk₁ a
+  obtain ⟨US, gS, hgS, hgp⟩ :=
+    h.exists_isOrientingCoordinates hp hq (o ⟨p, hp.mem_criticalPoints⟩)
+      (o ⟨q, hq.mem_criticalPoints⟩) hk₁ a
   obtain ⟨G, Uref, hG, hUref, hcoh⟩ := exists_extend_pullback_orientingCoordinates (π := π) hgS
     (fun x z hz ↦ (hgp x z hz).1.continuousAt) hπc hP' hπi
   have hGS (z : M) (hz : z ∈ S) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (G z) z ∧
       ∀ e : Module.Basis (Fin 1) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S z)),
-        e.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq (o p hp) (o q hq)
-          (k := 1) (by omega) hz →
+        e.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq
+          (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩) (k := 1) (by omega) hz →
         0 < mvfderiv 𝓘(ℝ, E) (G z) z (e 0).val := by
     have hz' := hgp ⟨z, hz⟩ ⟨z, hz⟩ (hgS.mem _)
     rw [hG z hz]
@@ -1127,8 +1136,8 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
   · -- At an unbroken point, the coordinate is `G (π x) ∘ π`, which orders `S` near `π x` as `F`.
     rw [(hφP x hx).2]
     obtain ⟨e, he⟩ :=
-      h.exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation hp hq (o p hp)
-        (o q hq) hk₁ hx
+      h.exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation hp hq
+        (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩) hk₁ hx
     have hord := h.eventually_mul_lt_iff_and_of_mvfderiv_pos hp hq hk₁ hx (hGS _ hx).1 hFd
       (e 0).property (ε := 1) (.inl rfl) (by simpa using (hGS _ hx).2 e he)
       (hFpos e he) (κ := G (π x)) (.of_forall fun _ ↦ ⟨Iff.rfl, Iff.rfl⟩)
@@ -1162,7 +1171,7 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
     {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p q : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    (o : ∀ s, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f s →
+    (o : (s : criticalPoints 𝓘(ℝ, E) f) →
       Orientation ℝ (unstableTangent g hf s) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f s)))
     (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
     {ι : Type*} [Countable ι] {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
@@ -1180,9 +1189,10 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
           (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
             (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
-          weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-            weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv =
-            -1}.ncard =
+          weberSign g hf hp hr (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩)
+              hk₁ hu *
+            weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
+              hk₂ hv = -1}.ncard =
       {x : (negGradientFlow g hf).brokenTrajectorySpace f c p q | ∃ (r : M)
         (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r),
         negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r} ∧
@@ -1194,9 +1204,10 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
           (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
             (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
-          weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-            weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv =
-            1}.ncard := by
+          weberSign g hf hp hr (o ⟨p, hp.mem_criticalPoints⟩) (o ⟨r, hr.mem_criticalPoints⟩)
+              hk₁ hu *
+            weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) (o ⟨q, hq.mem_criticalPoints⟩)
+              hk₂ hv = 1}.ncard := by
   set B := {x : (negGradientFlow g hf).brokenTrajectorySpace f c p q |
     (negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M)).Nonempty}
   have := compactSpace_brokenTrajectorySpace_negGradientFlow g hf hmorse.finite_criticalPoints p q
@@ -1214,6 +1225,8 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
   obtain ⟨U, φ, hφ, -, hQ⟩ :=
     h.exists_isOrientingCoordinates_brokenTrajectorySpace hmorse hg hf₃ hp hq o hk hdense hc ha hb
       hba hab
+  set op := (o ⟨p, hp.mem_criticalPoints⟩)
+  set oq := (o ⟨q, hq.mem_criticalPoints⟩)
   -- At a point broken at `r` only, the local maxima and minima of the coordinate are read off the
   -- product of Weber's signs, which is `1` or `-1`.
   have hread (x : (negGradientFlow g hf).brokenTrajectorySpace f c p q) (r : M)
@@ -1228,23 +1241,17 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
           ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
         (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q) :
       (IsLocalMax (φ x) x ↔
-        weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-          weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = 1) ∧
+        weberSign g hf hp hr op (o ⟨r, hr.mem_criticalPoints⟩) hk₁ hu *
+          weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) oq hk₂ hv = 1) ∧
       (IsLocalMin (φ x) x ↔
-        weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-          weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv =
+        weberSign g hf hp hr op (o ⟨r, hr.mem_criticalPoints⟩) hk₁ hu *
+          weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) oq hk₂ hv =
           -1) := by
-    have hpm : weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-        weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv =
-        1 ∨
-        weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-          weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = -1 := by
-      rcases h.weberSign_eq_one_or_eq_neg_one hf hp hr (o p hp) (o r hr) hk₁ hu with h1 | h1 <;>
-      rcases h.weberSign_eq_one_or_eq_neg_one hf hr hq (o r hr) (o q hq) hk₂ hv with h2 | h2 <;>
-      simp [h1, h2]
     obtain ⟨hmin, hmax⟩ := hQ x r hr hxr hk₁ hk₂ hu hv
     exact hφ.isLocalMax_iff_and_isLocalMin_iff_of_forall_exists_homeomorph_Ico
-      (Module.finrank_self ℝ) hBm hXm (hmemB x r hxr) hpm hmax hmin
+      (Module.finrank_self ℝ) hBm hXm (hmemB x r hxr) (Int.isUnit_iff.1 <| IsUnit.mul
+        (Int.isUnit_iff.2 (h.weberSign_eq_one_or_eq_neg_one hf hp hr _ _ hk₁ hu))
+        (Int.isUnit_iff.2 (h.weberSign_eq_one_or_eq_neg_one hf hr hq _ _ hk₂ hv))) hmax hmin
   -- So the two sets are the local minima and the local maxima in `B`, which are as many.
   have hset (ε : ℤ) (P : (negGradientFlow g hf).brokenTrajectorySpace f c p q → Prop)
       (hP : ∀ (x : (negGradientFlow g hf).brokenTrajectorySpace f c p q) (r : M)
@@ -1258,8 +1265,8 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
           (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
             (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
-          (P x ↔ weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-            weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = ε)) :
+          (P x ↔ weberSign g hf hp hr op (o ⟨r, hr.mem_criticalPoints⟩) hk₁ hu *
+            weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) oq hk₂ hv = ε)) :
       {x : (negGradientFlow g hf).brokenTrajectorySpace f c p q | ∃ (r : M)
         (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r),
         negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r} ∧
@@ -1271,8 +1278,8 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
           (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
               ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
             (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
-          weberSign g hf hp hr (o p hp) (o r hr) hk₁ hu *
-            weberSign g hf hr hq (o r hr) (o q hq) hk₂ hv = ε} =
+          weberSign g hf hp hr op (o ⟨r, hr.mem_criticalPoints⟩) hk₁ hu *
+            weberSign g hf hr hq (o ⟨r, hr.mem_criticalPoints⟩) oq hk₂ hv = ε} =
         {x ∈ B | P x} := by
     ext x
     refine ⟨fun ⟨r, hr, hxr, hk₁, hk₂, hu, hv, hε⟩ ↦
@@ -1295,43 +1302,43 @@ theorem IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_n
 
 /-- **Weber's signs cancel over the broken index-two trajectories.** Let the negative gradient of a
 Morse function `f` (of class `C³`) for `g` be Morse–Smale, with the Riemannian structure of `g`,
-let `p` and `r` be nondegenerate critical points with `ind p = ind r + 2`, and let `o s` be an
-orientation of the unstable tangent space at each nondegenerate critical point `s`. Then the sum,
+let `p` and `r` be critical points with `ind p = ind r + 2`, and let `o s` be an orientation of
+the unstable tangent space at each critical point `s`. Then the sum,
 over the critical points `q` with `ind q = ind r + 1`, the points `u` of the middle-level slice of
 trajectories from `p` to `q` and the points `v` of that from `q` to `r`, of
 `weberSign (o p) (o q) u * weberSign (o q) (o r) v` is zero.
 
 The pairs `(u, v)` are, through their points on two levels, the broken trajectories from `p` to
 `r` with a break, and the sum is the number of those of product `1` minus the number of those of
-product `-1`, which
-`IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_ncard_setOf_eq_one` shows
-to be equal. This is Tau Ceti's `IsMorseSmale.finsum_mem_brokenTrajectorySign_eq_zero`, in the
-namespace `TauCeti.IsAdaptedPseudoGradient`, for the negative gradient of `f` and Weber's signs. -/
+product `-1`, which are as many by
+`IsMorseSmaleGradient.ncard_setOf_weberSign_mul_weberSign_eq_neg_one_eq_ncard_setOf_eq_one`. This
+is Tau Ceti's `IsMorseSmale.finsum_mem_brokenTrajectorySign_eq_zero`, in the namespace
+`TauCeti.IsAdaptedPseudoGradient`, for the negative gradient of `f` and Weber's signs. -/
 theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
     (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p r : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
-    (o : ∀ s, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f s →
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f)
+    (p r : criticalPoints 𝓘(ℝ, E) f)
+    (o : (s : criticalPoints 𝓘(ℝ, E) f) →
       Orientation ℝ (unstableTangent g hf s) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f s)))
     (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f r + 2) :
     ∑ᶠ q : {q : criticalPoints 𝓘(ℝ, E) f //
         manifoldMorseIndex 𝓘(ℝ, E) f q = manifoldMorseIndex 𝓘(ℝ, E) f r + 1},
       ∑ᶠ u : negGradientTrajectorySlice g hf p q, ∑ᶠ v : negGradientTrajectorySlice g hf q r,
-        weberSign g hf hp
+        weberSign g hf
+            (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
             (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.val.property)
-            (o p hp)
-            (o q (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
-              q.val.property))
-            (by rw [hk, q.property]) (negGradientTrajectorySlice_subset g hf _ _ u.property) *
+            (o p) (o q.val) (by rw [hk, q.property])
+            (negGradientTrajectorySlice_subset g hf _ _ u.property) *
           weberSign g hf
-            (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.val.property) hr
-            (o q (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
-              q.val.property))
-            (o r hr) q.property (negGradientTrajectorySlice_subset g hf _ _ v.property) = 0 := by
+            (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.val.property)
+            (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints r.property)
+            (o q.val) (o r) q.property
+            (negGradientTrajectorySlice_subset g hf _ _ v.property) = 0 := by
   classical
+  have hp := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property
+  have hr := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints r.property
   have hQ (q : {q : criticalPoints 𝓘(ℝ, E) f //
       manifoldMorseIndex 𝓘(ℝ, E) f q = manifoldMorseIndex 𝓘(ℝ, E) f r + 1}) :=
     hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.val.property
@@ -1341,16 +1348,16 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
         manifoldMorseIndex 𝓘(ℝ, E) f q = manifoldMorseIndex 𝓘(ℝ, E) f r + 1 ∧
         u ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∧
         v ∈ (negGradientFlow g hf).unstableSet q ∩ (negGradientFlow g hf).stableSet r then
-      weberSign g hf hp hq.1 (o p hp) (o q hq.1) (by rw [hk, hq.2.1]) hq.2.2.1 *
-        weberSign g hf hq.1 hr (o q hq.1) (o r hr) hq.2.1 hq.2.2.2
+      weberSign g hf hp hq.1 (o p) (o ⟨q, hq.1.mem_criticalPoints⟩) (by omega) hq.2.2.1 *
+        weberSign g hf hq.1 hr (o ⟨q, hq.1.mem_criticalPoints⟩) (o r) hq.2.1 hq.2.2.2
     else 0 with hw
   -- It is constant along the trajectories of `u` and of `v`.
   have hwu (q u v : M) (t : ℝ) : w q (negGradientFlow g hf t u) v = w q u v := by
-    simp only [hw, (Flow.isInvariant_unstableSet_inter_stableSet _ p q).flow_apply_mem_iff]
+    simp only [hw, (Flow.isInvariant_unstableSet_inter_stableSet _ (p : M) q).flow_apply_mem_iff]
     split_ifs with hq
     exacts [congrArg (· * _) (weberSign_negGradientFlow hf hp hq.1 _ _ _ hq.2.2.1 t), rfl]
   have hwv (q u v : M) (t : ℝ) : w q u (negGradientFlow g hf t v) = w q u v := by
-    simp only [hw, (Flow.isInvariant_unstableSet_inter_stableSet _ q r).flow_apply_mem_iff]
+    simp only [hw, (Flow.isInvariant_unstableSet_inter_stableSet _ q (r : M)).flow_apply_mem_iff]
     split_ifs with hq
     exacts [congrArg (_ * ·) (weberSign_negGradientFlow hf hq.1 hr _ _ _ hq.2.2.2 t), rfl]
   refine (finsum_congr (g := fun q : {q : criticalPoints 𝓘(ℝ, E) f //
@@ -1386,7 +1393,7 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
   -- levels, dense and not critical.
   obtain ⟨a, b, hb, hba, ha, hab⟩ := hmorse.exists_lt_lt_forall_mem_Ioo hlt
   obtain ⟨ι, _, c, hc', hdense'⟩ := hmorse.exists_levels
-  have hdense := hdense' ⟨p, hp.mem_criticalPoints⟩ ⟨r, hr.mem_criticalPoints⟩
+  have hdense := hdense' p r
   have hc : ∀ i : c ⁻¹' Ioo (f r) (f p), ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ≠ c i :=
     fun i s hs ↦ (hc' i ⟨s, hs⟩).symm
   -- The points broken at `q`, and the product of Weber's signs at a point broken once.
@@ -1409,8 +1416,8 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
       (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p r
           ((c ⁻¹' Ioo (f r) (f p)).domRestrict c) x b ∈
         (negGradientFlow g hf).unstableSet s ∩ (negGradientFlow g hf).stableSet r) :
-      G x = weberSign g hf hp hs (o p hp) (o s hs) hk₁ hu *
-        weberSign g hf hs hr (o s hs) (o r hr) hk₂ hv := by
+      G x = weberSign g hf hp hs (o p) (o ⟨s, hs.mem_criticalPoints⟩) hk₁ hu *
+        weberSign g hf hs hr (o ⟨s, hs.mem_criticalPoints⟩) (o r) hk₂ hv := by
     simp only [hG, hB, mem_ofPred_eq] at hxs ⊢
     rw [hxs, finsum_mem_singleton, hw]
     exact dite_eq_left ⟨hs, hk₂, hu, hv⟩
@@ -1431,7 +1438,7 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
     have hqab := hab q q.val.property hqI
     have hbij := h.bijOn_brokenTrajectoryLevelPoint_of_breaks_eq_singleton (hf := hf) hmorse hp hr
       hk hdense hc ha hb hba hab q.val.property q.property
-    have hA := h.finite_unstableSet_inter_stableSet_inter_level hf hmorse (p := p) (r := q)
+    have hA := h.finite_unstableSet_inter_stableSet_inter_level hf hmorse (p := (p : M)) (r := q)
       (by rw [hk, q.property]) a
     have hB' := h.finite_unstableSet_inter_stableSet_inter_level hf hmorse q.property b
     refine ⟨Finite.of_finite_image (hbij.image_eq ▸ hA.prod hB') hbij.injOn, ?_⟩
@@ -1455,7 +1462,6 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
       exact Subtype.ext (Subtype.ext (singleton_injective (hx.symm.trans hx')))
   set U := ⋃ q ∈ (univ : Set {q : criticalPoints 𝓘(ℝ, E) f //
       manifoldMorseIndex 𝓘(ℝ, E) f q = manifoldMorseIndex 𝓘(ℝ, E) f r + 1}), B q with hU
-  -- The points of `U` are those broken once, with the right pieces.
   -- The points of `U` are broken once, at a middle point, with the right pieces.
   have hpiece := fun x (q : M) (hxq : x ∈ B q) ↦
     h.manifoldMorseIndex_eq_add_one_and_brokenTrajectoryLevelPoint_mem hmorse hp hr hk hdense ha hb
@@ -1465,9 +1471,9 @@ theorem IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero
     obtain ⟨hk₁, hk₂, hu, hv⟩ := hpiece x q hxq
     have hq := hQ q
     rw [hGw x q hq hxq hk₁ hk₂ hu hv]
-    rcases h.weberSign_eq_one_or_eq_neg_one hf hp hq (o p hp) (o q hq) hk₁ hu with h1 | h1 <;>
-    rcases h.weberSign_eq_one_or_eq_neg_one hf hq hr (o q hq) (o r hr) hk₂ hv with h2 | h2 <;>
-    simp [h1, h2]
+    exact Int.isUnit_iff.1 <| IsUnit.mul
+      (Int.isUnit_iff.2 (h.weberSign_eq_one_or_eq_neg_one hf hp hq _ _ hk₁ hu))
+      (Int.isUnit_iff.2 (h.weberSign_eq_one_or_eq_neg_one hf hq hr _ _ hk₂ hv))
   rw [← finsum_mem_univ, finsum_mem_congr rfl fun q _ ↦ (hper q).2,
     ← finsum_mem_biUnion hdisj finite_univ fun q _ ↦ (hper q).1, ← hU,
     finsum_mem_eq_ncard_sub_ncard (finite_univ.biUnion fun q _ ↦ (hper q).1) hpm, sub_eq_zero]
