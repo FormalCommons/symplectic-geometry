@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEnd
+public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.RCLike.OperatorNorm
 
 /-!
@@ -18,29 +19,26 @@ measures only `η' (∂s) = η z (-z)`, with the weight `e^{δ s}`. For `0 < r <
 `δ = 1 - 2 / r`, this file proves that it is bounded by a constant times the `Lʳ` norm of `η` on
 the disc, and, conversely, that the `Lʳ` norm of `η` on the disc is bounded by a constant times
 it when `η z` is controlled by its value on `-z`: when `‖η z (w i)‖ ≤ K ‖η z w‖` for all `w`.
-This holds with `K = 1` for a form of type `(0, 1)` with values in a complex normed space, that
-is, with `η z` conjugate-linear, and with `K = ‖J‖` for a form that is conjugate-linear for a
-bounded complex structure `J` on `F`. Without such a condition the converse fails: a form that
-vanishes on the radial direction `-z` has `η' (∂s) = 0`.
+This holds with `K = ‖T‖` when `η z` is complex antilinear from multiplication by `i` on `ℂ` to
+a bounded real-linear map `T` of `F`, such as a complex structure on `F`. Without such a
+condition the converse fails: a form that vanishes on the radial direction `-z` has
+`η' (∂s) = 0`.
 
 ## Main results
 
-* `Complex.fderiv_neckExp_apply`, `Complex.fderiv_neckExp_apply_one_zero`: the derivative of the
-  neck coordinates at `q` on `v` is `-z (v₁ + 2π i v₂)`, at `z = neckExp ρ₀ q`, and `-z` on `∂s`.
 * `SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le`: the weighted end norm of the
   pull-back is at most `ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `η` on the disc.
 * `SymplecticGeometry.eLpNorm_le_endFormENorm_comp_fderiv_neckExp`: if
   `‖η z (w i)‖ ≤ K ‖η z w‖` for almost every `z` of the disc and all `w`, the `Lʳ` norm of `η` on
   the disc is at most `(1 + K) (2π ρ₀²)^{1/r} / ρ₀` times the weighted end norm of the pull-back.
-* `SymplecticGeometry.eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_antilinear`: its case
-  `K = 1` for a conjugate-linear form with values in a complex normed space.
+* `SymplecticGeometry.eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_isComplexAntilinear`: its
+  case `K = ‖T‖` for a form that is complex antilinear from multiplication by `i` to `T`.
 
 Pointwise, `‖η z‖ ‖z‖ ≤ ‖η z (-z)‖ + ‖η z (-z i)‖` by
-`ContinuousLinearMap.opNorm_mul_norm_le_norm_apply_add_norm_apply_mul_I`, and the change of
-variables `SymplecticGeometry.eLpNorm_closedBall_eq_cylinderEndMeasure` turns the factor `‖z‖`
-into the weight, as for the derivatives of maps in
-`SymplecticGeometry.eLpNorm_le_smul_fderiv_comp_neckExp_of_hasFDerivAt`, whose proof the lower
-bound follows.
+`ContinuousLinearMap.opNorm_mul_norm_le_norm_apply_add_norm_apply_mul_I`, and
+`SymplecticGeometry.eLpNorm_closedBall_le_of_norm_mul_norm_neckExp_le` turns such a pointwise
+bound into the bound on the `Lʳ` norms, as for the derivatives of maps in
+`SymplecticGeometry.eLpNorm_le_smul_fderiv_comp_neckExp_of_hasFDerivAt`.
 
 ## References
 
@@ -53,33 +51,12 @@ public section
 
 noncomputable section
 
-open MeasureTheory Metric Set Real
+open MeasureTheory Metric Set Real ContinuousLinearMap
 open scoped ENNReal
-
-namespace Complex
-
-/-- The derivative of the neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` at `q`, applied to
-`v = (v₁, v₂)`, is `-z (v₁ + 2π i v₂)` at `z = neckExp ρ₀ q`. -/
-theorem fderiv_neckExp_apply (ρ₀ : ℝ) (q v : ℝ × ℝ) :
-    fderiv ℝ (neckExp ρ₀) q v = -neckExp ρ₀ q * (v.1 + 2 * π * v.2 * I) := by
-  rw [(hasFDerivAt_neckExp ρ₀ q).fderiv]
-  simp
-  ring
-
-/-- The neck coordinates send `∂s = (1, 0)` at `q` to `-z`, at `z = neckExp ρ₀ q`. -/
-theorem fderiv_neckExp_apply_one_zero (ρ₀ : ℝ) (q : ℝ × ℝ) :
-    fderiv ℝ (neckExp ρ₀) q (1, 0) = -neckExp ρ₀ q := by
-  simp [fderiv_neckExp_apply]
-
-end Complex
 
 namespace SymplecticGeometry
 
-variable {F : Type*} [NormedAddCommGroup F] {ρ₀ : ℝ} {p : ℝ≥0∞}
-
-section Real
-
-variable [NormedSpace ℝ F]
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ₀ : ℝ} {p : ℝ≥0∞}
 
 /-- **The weighted end norm of a pulled-back one-form is bounded on the disc.** Let `0 < r < ∞`,
 `δ = 1 - 2 / r`, `ρ₀ > 0`, and `η` a one-form, almost everywhere strongly measurable on the closed
@@ -112,64 +89,63 @@ theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp (hρ₀ : 0 < ρ₀) (hp0 : 
       ENNReal.ofReal ((1 + K) * (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
         endFormENorm p (1 - 2 / p.toReal)
           (fun q ↦ η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q) := by
-  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
-  have hη' := hη.comp_quasiMeasurePreserving (quasiMeasurePreserving_neckExp hρ₀)
-  -- Move the norm on the disc to the end, and there bound `‖η z‖ ‖z‖` pointwise by
-  -- `(1 + K) ‖η z (-z)‖`, with `‖z‖ = ρ₀ e^{-s}`.
-  rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp hη hη', endFormENorm_def,
-    weightedFormENorm_def]
+  -- Pointwise, `‖η z‖ ‖z‖ ≤ (1 + K) ‖η z (-z)‖`.
+  have hg : ∀ᵐ q ∂cylinderEndMeasure,
+      ‖η (Complex.neckExp ρ₀ q)‖ * ‖Complex.neckExp ρ₀ q‖ ≤
+        (1 + K) * ‖η (Complex.neckExp ρ₀ q) (-Complex.neckExp ρ₀ q)‖ := by
+    filter_upwards [(quasiMeasurePreserving_neckExp hρ₀).ae hK] with q hq
+    have h := (η (Complex.neckExp ρ₀ q)).opNorm_mul_norm_le_norm_apply_add_norm_apply_mul_I
+      (-Complex.neckExp ρ₀ q)
+    rw [norm_neg, RCLike.I_to_complex] at h
+    linarith [hq (-Complex.neckExp ρ₀ q)]
+  have hm := aestronglyMeasurable_smul_apply_comp_neckExp hρ₀ hη
+    (by fun_prop : Continuous fun s ↦ Real.exp ((1 - 2 / p.toReal) * s)) 1
+  simp only [mul_one] at hm
+  have hfun : (fun q : ℝ × ℝ ↦ Real.exp ((1 - 2 / p.toReal) * q.1) *
+        ((1 + K) * ‖η (Complex.neckExp ρ₀ q) (-Complex.neckExp ρ₀ q)‖)) =
+      fun q ↦ (1 + K) * ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
+        η (Complex.neckExp ρ₀ q) (-Complex.neckExp ρ₀ q)‖ := by
+    ext q
+    rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
+    ring
+  refine (eLpNorm_closedBall_le_of_norm_mul_norm_neckExp_le hρ₀ hp0 hp hη hg).trans ?_
+  rw [hfun, endFormENorm_def, weightedFormENorm_def, mul_div_assoc,
+    ENNReal.ofReal_mul' (by positivity), mul_comm (ENNReal.ofReal (1 + K)),
+    mul_assoc (ENNReal.ofReal _)]
   simp only [ContinuousLinearMap.comp_apply, Complex.fderiv_neckExp_apply_one_zero]
-  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    (aestronglyMeasurable_exp_smul_comp_neckExp hη' _ _) ?_ p
-  filter_upwards [(quasiMeasurePreserving_neckExp hρ₀).ae hK] with q hq
-  set z := Complex.neckExp ρ₀ q
-  set L := η z
-  have hop : ‖L‖ * (ρ₀ * Real.exp (-q.1)) ≤ (1 + K) * ‖L (-z)‖ := by
-    have h := L.opNorm_mul_norm_le_norm_apply_add_norm_apply_mul_I (-z)
-    rw [norm_neg, Complex.norm_neckExp, abs_of_pos hρ₀, RCLike.I_to_complex] at h
-    linarith [hq (-z)]
-  rw [norm_smul, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le,
-    Real.norm_of_nonneg (by positivity)]
-  calc (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal) * ‖L‖
-      = (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
-          (‖L‖ * (ρ₀ * Real.exp (-q.1))) := by
-        rw [Real.exp_neg]
-        field_simp
-    _ ≤ (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
-          ((1 + K) * ‖L (-z)‖) := by
-        gcongr
-    _ = (1 + K) * (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ *
-          (Real.exp ((1 - 2 / p.toReal) * q.1) * ‖L (-z)‖) := by
-        rw [Real.exp_one_sub_two_div_mul hpr]
-        ring
+  gcongr
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hm.norm.const_mul (1 + K)) ?_ p
+  filter_upwards [hg] with q hq
+  have h0 : 0 ≤ (1 + K) * ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
+      η (Complex.neckExp ρ₀ q) (-Complex.neckExp ρ₀ q)‖ := by
+    rw [← congrFun hfun q]
+    exact mul_nonneg (Real.exp_pos _).le (hq.trans' (by positivity))
+  rw [Real.norm_of_nonneg h0]
 
-end Real
-
-section Complex
-
-variable [NormedSpace ℂ F]
-
-/-- **A `(0, 1)`-form on the disc is bounded by the weighted end norm of its pull-back.** Let
-`0 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `η` a one-form with values in a complex normed space,
-almost everywhere strongly measurable on the closed disc of radius `ρ₀` about `0`, and
-conjugate-linear at almost every point of the disc: `η z (i w) = -i η z w`. Then the `Lʳ` norm of
-`η` on the disc is at most `2 (2π ρ₀²)^{1/r} / ρ₀` times the weighted end norm of its pull-back
-`q ↦ η z ∘ D neckExp ρ₀ q`, at `z = neckExp ρ₀ q`. -/
-theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_antilinear (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0)
-    (hp : p ≠ ∞) {η : ℂ → ℂ →L[ℝ] F}
-    (hη : AEStronglyMeasurable η (volume.restrict (closedBall 0 ρ₀)))
+/-- **A one-form on the disc that is complex antilinear to `T` is bounded by the weighted end
+norm of its pull-back.** Let `0 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, `T` a bounded real-linear map
+of `F`, and `η` a one-form, almost everywhere strongly measurable on the closed disc of radius `ρ₀`
+about `0`, such that at almost every point `z` of the disc `η z` is complex antilinear from
+multiplication by `i` on `ℂ` to `T`: `η z (i w) = -T (η z w)`. Then the `Lʳ` norm of `η` on the
+disc is at most `(1 + ‖T‖) (2π ρ₀²)^{1/r} / ρ₀` times the weighted end norm of its pull-back
+`q ↦ η z ∘ D neckExp ρ₀ q`, at `z = neckExp ρ₀ q`. No condition on `T`, such as `T² = -1`, is
+needed. -/
+theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_isComplexAntilinear (hρ₀ : 0 < ρ₀)
+    (hp0 : p ≠ 0) (hp : p ≠ ∞) {η : ℂ → ℂ →L[ℝ] F}
+    (hη : AEStronglyMeasurable η (volume.restrict (closedBall 0 ρ₀))) {T : F →L[ℝ] F}
     (hanti : ∀ᵐ z ∂volume.restrict (closedBall 0 ρ₀),
-      ∀ w : ℂ, η z (Complex.I * w) = -(Complex.I • η z w)) :
+      TauCeti.IsComplexAntilinear (lsmul ℝ ℂ Complex.I : ℂ →L[ℝ] ℂ).toLinearMap T.toLinearMap
+        (η z).toLinearMap) :
     eLpNorm η p (volume.restrict (closedBall 0 ρ₀)) ≤
-      ENNReal.ofReal (2 * (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
+      ENNReal.ofReal ((1 + ‖T‖) * (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
         endFormENorm p (1 - 2 / p.toReal)
-          (fun q ↦ η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q) := by
-  have h := eLpNorm_le_endFormENorm_comp_fderiv_neckExp hρ₀ hp0 hp hη (K := 1) (by
+          (fun q ↦ η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q) :=
+  eLpNorm_le_endFormENorm_comp_fderiv_neckExp hρ₀ hp0 hp hη (by
     filter_upwards [hanti] with z hz w
-    rw [mul_comm, hz, norm_neg, norm_smul, Complex.norm_I, one_mul])
-  rwa [show (1 : ℝ) + 1 = 2 by norm_num] at h
-
-end Complex
+    have h := hz.apply w
+    simp only [ContinuousLinearMap.coe_coe, lsmul_apply, smul_eq_mul] at h
+    rw [mul_comm, h, norm_neg]
+    exact T.le_opNorm _)
 
 end SymplecticGeometry
 
