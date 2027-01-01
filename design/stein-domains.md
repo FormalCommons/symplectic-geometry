@@ -456,25 +456,24 @@ and Hausdorff, and `F` a smooth family `ℝ × M → ℝ` (a
 `C^∞⟮𝓘(ℝ).prod I, ℝ × M; 𝓘(ℝ), ℝ⟯`). For `K ⊆ ℝ × M` write
 `K_t = {x | (t, x) ∈ K}` for its slice at `t`.
 
-- `exists_isGeneralizedMorse_family`: let `K ⊆ [0, 1] × M` be compact,
-  `U ⊆ M` open and containing the projection of `K` to `M`, and `ε > 0`
-  with `F t = F 0` for `t ∈ [0, ε]` and `F t = F 1` for `t ∈ [1 - ε, 1]`.
-  Suppose that for each `t` in `[0, ε]` or `[1 - ε, 1]` the function `F t`
-  is Morse (its critical points are nondegenerate) on a neighbourhood of
+- `exists_isGeneralizedMorse_family`: let `K ⊆ ℝ × M` be compact,
+  `U ⊆ M` open and containing the projection of `K` to `M`, and `ε > 0`.
+  Suppose that for each `t ∉ (ε, 1 - ε)` the function `F t`
+  is Morse (Tau Ceti's `IsMorseOn`) on an open set containing
   `K_t`. Then every weak
   Whitney neighbourhood of `F` contains a family `G = F - χ(t) P(x)`, with
   `P` smooth with compact support in `U` and `χ` vanishing on a
   neighbourhood of `(-∞, ε/2] ∪ [1 - ε/2, ∞)`, so that `G t = F t` for
-  `t ∉ (ε/2, 1 - ε/2)`, such that for every `t ∈ [0, 1]` the function
-  `G t` is generalized Morse on a neighbourhood of `K_t` (as
-  `SymplecticGeometry.IsGeneralizedMorse` of its restriction to an open
-  set). This is Tau Ceti's
+  `t ∉ (ε/2, 1 - ε/2)`, such that for every `t` the function
+  `G t` is generalized Morse on every open subset of `K_t` (as
+  `SymplecticGeometry.IsGeneralizedMorse` of its restriction to it), so
+  on the interior of `K_t`. This is Tau Ceti's
   `ContMDiffMap.exists_hasManifoldBirthDeathCriticalPointsOn_sub_mul`
   (`Geometry/Manifold/Morse/Cerf/Generic.lean`), which takes any compact
   subset of `ℝ × M`, with `χ` equal to `1` on `[ε, 1 - ε]`: the points of
-  `K` where `χ` is not locally `1` have `t` in `[0, ε]` or `[1 - ε, 1]`,
-  where Tau Ceti asks `HasManifoldBirthDeathCriticalPointsOn`. There `F`
-  does not depend on `t`, so at a critical point the derivative of
+  `K` where `χ` is not locally `1` have `t ∉ (ε, 1 - ε)`,
+  where Tau Ceti asks `HasManifoldBirthDeathCriticalPointsOn`. Where `F`
+  does not depend on `t`, at a critical point the derivative of
   `(t, x) ↦ d(F t)_x` is onto only if the Hessian of `F t` is
   invertible: this is why the ends must be Morse, not merely generalized
   Morse. At a nondegenerate critical point the condition holds, the cubic
