@@ -195,13 +195,10 @@ theorem exactAt_relativeConeKPresheafOf_deformationSliceSupportHom_singleton_of_
     (hp : p ∉ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens X)) (i : ℤ) :
     ((relativeConeKPresheafOf R (𝒜.deformationSliceBoundary hIJ hJB)
       (𝒜.deformationSliceSupportHom hIJ hJB) (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
-        (op {p})).ExactAt i := by
-  rw [relativeConeKPresheafOf_obj]
-  refine CochainComplex.exactAt_mappingCone _ rfl
-    (exactAt_localChainComplex_deformationSliceSupportHom_singleton_of_notMem R hIJ hJB hp i) ?_
-  rw [localChainKPresheaf_obj, unop_op, relativeConeSupportOf_apply,
-    deformationSliceSupportHom_singleton_eq_empty hIJ hJB hp, preimage_empty]
-  exact localChainComplex_extend_exactAt_of_finite R finite_empty _ fun _ hy ↦ hy.elim
+        (op {p})).ExactAt i :=
+  .of_isZero ((HomologicalComplex.eval _ _ i).map_isZero
+    (SymplecticGeometry.isZero_relativeConeKPresheafOf_obj_of_eq_empty R _
+      (deformationSliceSupportHom_singleton_eq_empty hIJ hJB hp)))
 
 end Chains
 

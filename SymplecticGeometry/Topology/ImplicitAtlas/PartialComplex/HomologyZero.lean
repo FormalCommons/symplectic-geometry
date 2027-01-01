@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.HomologyZeroOverlap
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Purity
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
-import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
 
 /-!
 # `H⁰` of the partial complexes as the virtual orientation sheaves
@@ -86,12 +86,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
 
 variable {I J B : Finset A}
 
-/-- The overlap `W = V_I ⊓ V_J`, as a space, is empty when `d + dim E_I` is negative, since then
-`V_I` is (`footprintOpens_eq_bot_of_neg`). -/
-theorem isEmpty_footprintOpens_inf_of_neg (ha : d + Module.finrank ℝ ((α : I) → E α) < 0) :
-    IsEmpty (TopCat.of (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))) :=
-  ⟨fun x ↦ by simpa [𝒜.footprintOpens_eq_bot_of_neg ha] using x.property.1⟩
-
 variable [T2Space X] [LocallyCompactSpace X]
 
 /-- The restrictions to `W = V_I ⊓ V_J` of the sheaf `𝓗⁰` of the pure partial virtual complex
@@ -110,6 +104,15 @@ def partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg
     (𝒜.partialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB
       (a := (d + Module.finrank ℝ ((α : I) → E α)).toNat) (Int.toNat_of_nonneg ha))
 
+theorem partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg_def
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (ha : 0 ≤ d + Module.finrank ℝ ((α : I) → E α)) :
+    𝒜.partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg k hΓ hIJ hJB ha =
+      (𝒜.isPure_partialVirtualComplex k hΓ hIJ hJB).sheafRestrictHomologyZeroSheafIso _
+        (𝒜.partialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB
+          (a := (d + Module.finrank ℝ ((α : I) → E α)).toNat) (Int.toNat_of_nonneg ha)) :=
+  (rfl)
+
 /-- **`H⁰` of the partial complex and the relative virtual orientation sheaf agree on
 `V_I ∩ V_J`.** Let `𝒜` be an implicit atlas with boundary on a Hausdorff, locally compact space
 `X`, `k` a commutative ring where each isotropy group `Γ_α` has invertible order, `I ⊆ J ⊆ B`
@@ -126,7 +129,7 @@ def partialVirtualComplexHomologyZeroSheafRestrictIso (hΓ : ∀ α, IsUnit (Nat
   if ha : 0 ≤ d + Module.finrank ℝ ((α : I) → E α) then
     𝒜.partialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg k hΓ hIJ hJB ha
   else
-    haveI := 𝒜.isEmpty_footprintOpens_inf_of_neg (J := J) (not_le.1 ha)
+    haveI := 𝒜.isEmpty_footprintOpens_inf_of_neg (𝒜.footprintOpens J) (not_le.1 ha)
     (Sheaf.isTerminalOfIsEmpty _).uniqueUpToIso (Sheaf.isTerminalOfIsEmpty _)
 
 /-- If `d + dim E_I` is not negative, `partialVirtualComplexHomologyZeroSheafRestrictIso` is
@@ -180,6 +183,15 @@ def absolutePartialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg
     (𝒜.absolutePartialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB
       (a := (d + Module.finrank ℝ ((α : I) → E α)).toNat) (Int.toNat_of_nonneg ha))
 
+theorem absolutePartialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg_def
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (ha : 0 ≤ d + Module.finrank ℝ ((α : I) → E α)) :
+    𝒜.absolutePartialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg k hΓ hIJ hJB ha =
+      (𝒜.isPure_absolutePartialVirtualComplex k hΓ hIJ hJB).sheafRestrictHomologyZeroSheafIso _
+        (𝒜.absolutePartialVirtualComplexHomologyZeroOverlapIso k hΓ hIJ hJB
+          (a := (d + Module.finrank ℝ ((α : I) → E α)).toNat) (Int.toNat_of_nonneg ha)) :=
+  (rfl)
+
 /-- **`H⁰` of the absolute partial complex and the virtual orientation sheaf agree on
 `V_I ∩ V_J`.** Let `𝒜` be an implicit atlas with boundary on a Hausdorff, locally compact space
 `X`, `k` a commutative ring where each isotropy group `Γ_α` has invertible order, `I ⊆ J ⊆ B`
@@ -196,7 +208,7 @@ def absolutePartialVirtualComplexHomologyZeroSheafRestrictIso
   if ha : 0 ≤ d + Module.finrank ℝ ((α : I) → E α) then
     𝒜.absolutePartialVirtualComplexHomologyZeroSheafRestrictIsoOfNonneg k hΓ hIJ hJB ha
   else
-    haveI := 𝒜.isEmpty_footprintOpens_inf_of_neg (J := J) (not_le.1 ha)
+    haveI := 𝒜.isEmpty_footprintOpens_inf_of_neg (𝒜.footprintOpens J) (not_le.1 ha)
     (Sheaf.isTerminalOfIsEmpty _).uniqueUpToIso (Sheaf.isTerminalOfIsEmpty _)
 
 /-- If `d + dim E_I` is not negative, `absolutePartialVirtualComplexHomologyZeroSheafRestrictIso`

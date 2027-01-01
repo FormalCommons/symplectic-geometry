@@ -155,6 +155,20 @@ def sheafRestrictHomologyZeroSheafIso (U : Opens X) {𝒮 : Sheaf (ModuleCat.{w}
           eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
     ((sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).unitIso.app _).symm
 
+lemma sheafRestrictHomologyZeroSheafIso_def (U : Opens X) {𝒮 : Sheaf (ModuleCat.{w} R) X}
+    (e : (KPresheaf.pullback (ofHom U.subtypeVal)).obj
+        (F ⋙ homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) 0) ≅
+      Presheaf.toKPresheaf (U.sheafRestrict.obj 𝒮).obj) :
+    hF.sheafRestrictHomologyZeroSheafIso U e =
+      U.sheafRestrict.mapIso (eqToIso hF.homologyZeroSheaf_def) ≪≫
+        (Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app hF.homologyZeroKSheaf ≪≫
+        (sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).inverse.mapIso
+          (ObjectProperty.isoMk _
+            (eqToIso (congrArg (KPresheaf.pullback _).obj hF.homologyZeroKSheaf_obj) ≪≫ e ≪≫
+              eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)) ≪≫
+        ((sheafEquivKSheaf (ModuleCat.{w} R) (TopCat.of U)).unitIso.app _).symm :=
+  (rfl)
+
 end TopCat.KPresheaf.IsPure
 
 end
