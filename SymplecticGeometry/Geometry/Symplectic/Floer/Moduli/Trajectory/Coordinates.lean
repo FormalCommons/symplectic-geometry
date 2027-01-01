@@ -13,6 +13,7 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
+import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderLog
 
 /-!
 # The coordinates `(s, t)` on the domain of a Floer trajectory
@@ -59,6 +60,8 @@ read off as a map on the glued curve.
   continuous on the punctured domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_cylinderPoint`: the point
   `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_contDiffAt_cylinderPoint_eq`: near a finite
+  nonzero point of a cylinder, the point is `cylinderPoint i (ψ z)` for a smooth `ψ`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_spherePoint`: a point of a tree of
   spheres has the coordinates of its point of attachment.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_cylinderPoint_eq_or_exists_spherePoint_eq`:
@@ -317,6 +320,17 @@ theorem continuous_cylinderPoint (i : Fin (D.length + 1)) : Continuous (D.cylind
   exact continuous_quot_mk.comp (continuous_sigmaMk.comp (OnePoint.continuous_coe.comp
     (Complex.continuous_cylinderExp.comp (continuous_fst.prodMk
       ((AddCircle.continuous_mk' 1).comp continuous_snd)))))
+
+/-- **Smooth coordinates `(s, t)` near a point of a cylinder.** Near a finite nonzero point `z₀`
+of the sphere of the cylinder `i`, the point `z` of that sphere is `cylinderPoint i (ψ z)` for a
+map `ψ : ℂ → ℝ × ℝ` that is `C^n` at `z₀` as a real map. -/
+theorem exists_contDiffAt_cylinderPoint_eq (i : Fin (D.length + 1)) {z₀ : ℂ} (hz₀ : z₀ ≠ 0)
+    {n : WithTop ℕ∞} : ∃ ψ : ℂ → ℝ × ℝ, ContDiffAt ℝ n ψ z₀ ∧ ∀ᶠ z in nhds z₀,
+      (D.cylinderPoint i (ψ z) : GluedCurve D.data) =
+        Quotient.mk _ ⟨D.cylinders i, (z : OnePoint ℂ)⟩ := by
+  obtain ⟨ψ, hψ, hψeq⟩ := Complex.exists_contDiffAt_cylinderExp_mk_eq hz₀ (n := n)
+  refine ⟨ψ, hψ, hψeq.mono fun z hz ↦ ?_⟩
+  rw [coe_cylinderPoint, hz]
 
 /-- The coordinates of the point of a cylinder with coordinates `(s, t)` are `(s, t)`. -/
 @[simp]

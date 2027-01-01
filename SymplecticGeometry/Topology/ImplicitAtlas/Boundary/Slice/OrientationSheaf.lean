@@ -169,8 +169,7 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
           (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
           (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
             (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm)).hom =
-    (TopCat.Sheaf.pushforwardSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (TopCat.Sheaf.pushforwardSheafComposeIso 𝕆[k, E] I J
         (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _) ((𝒜.regLocusBoundaryHomeomorph J
           (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
           (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
@@ -185,8 +184,7 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
               (𝒜.regLocus J))
             𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) :
               ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))) →ₗ[ℝ] ℝ))))).inv ≫
-      (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
         ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
             (𝒜.regLocusBoundaryHomeomorph J
@@ -272,7 +270,7 @@ theorem regLocusBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
   congr 1
   simp only [Category.assoc]
   -- the twist by the orientation line of `E_(J∖I)`, and the models of `∂X_J^reg` and `∂C`
-  let G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+  let G := 𝕆[k, E] I J
   let 𝓘J := 𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) :
     ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))) →ₗ[ℝ] ℝ))
   let 𝓘I := 𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
@@ -331,7 +329,7 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   simp only [Functor.map_comp] at hc
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
     ((reassoc_of% hc) _)))))).symm
-  rw [(TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k) _ _).hom.naturality_assoc, Functor.comp_map,
+  rw [TopCat.Sheaf.pushforwardComp_hom_naturality_assoc,
     TopCat.Sheaf.pushforwardCompIsoOfEq_inv_naturality_assoc _
       (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
         hf)]
@@ -451,12 +449,10 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h))).map
         (𝒜.regLocusOrientationSheafBoundaryIso k I).hom =
     (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
-      ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      ((TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).hom.app
           (𝒜.regLocusSliceOrientationSheaf k h) ≫
-        (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        (sheafCompose _ 𝕆[k, E] I J).map
           ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
             (𝒜.ofHom_subtypeVal_regLocusSlice_comp_regLocusBoundaryAtlasInclusion h).symm).hom.app
             (orientationSheaf k (𝒜.regLocus J)

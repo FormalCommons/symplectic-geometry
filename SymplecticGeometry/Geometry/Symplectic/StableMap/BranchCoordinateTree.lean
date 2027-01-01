@@ -9,10 +9,10 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.GluingChart
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.TreeCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Automorphism
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
 # The curve over a point of a genus-zero chart as a tree of spheres with Möbius coordinates
@@ -30,8 +30,9 @@ nodes, as a stable tree of spheres with a matrix at each branch, the language of
   `c.fibreTreeIso b₀` is one such isomorphism;
 * through an arrow `φ` from the curve over `b₀` to the curve of a tree of spheres `T`, such
   as `c.fibreTreeIso b₀`, the coordinate of `ζ` at a branch is a biholomorphism of the Riemann
-  sphere, hence the action of an invertible matrix (Tau Ceti's `Diffeomorph.exists_coe_eq_smul`),
-  `ζ.mobiusMatrix φ e` at the branch `e` of `T`;
+  sphere, hence the action of an invertible matrix, its Möbius matrix
+  (`Diffeomorph.mobiusMatrix`), `ζ.mobiusMatrix φ e` at the branch `e` of `T`, determined up
+  to a nonzero scalar (`CurveChart.BranchCoordinates.exists_eq_smul_mobiusMatrix`);
 * the point with coordinate `u` at the branch `e` is carried to `ofHomogeneous (Z e *ᵥ ![u, 1])`
   on the component of `e` (`CurveChart.BranchCoordinates.apply_pt`), the vectors
   `ζ.specialVector φ`, with `Z e *ᵥ ![0, 1]` at the flag points, are homogeneous coordinates of
@@ -166,23 +167,34 @@ theorem mk_treeCoord (e : (c.fibre b₀).Flag × Bool) (x : OnePoint ℂ) :
 
 /-- **The Möbius matrix of a branch coordinate.** At the branch `e` of the tree
 `T`, the coordinate of `ζ` at the corresponding branch of the curve over `b₀`,
-read through the arrow `φ`, is a biholomorphism of the Riemann sphere, hence the
-action of an element of `GL (Fin 2) ℂ` (`Diffeomorph.exists_coe_eq_smul`); this is one such
-element. It is determined up to a nonzero scalar. -/
+read through the arrow `φ`, is a biholomorphism of the Riemann sphere; this is its Möbius
+matrix (`Diffeomorph.mobiusMatrix`). It is determined up to a nonzero scalar
+(`CurveChart.BranchCoordinates.exists_eq_smul_mobiusMatrix`). -/
 def mobiusMatrix (e : T.Flag × Bool) : GL (Fin 2) ℂ :=
-  (Diffeomorph.exists_coe_eq_smul
-    (ζ.treeCoord φ (φ.toIso.branchEquiv.symm e)) (by simp)).choose
+  (ζ.treeCoord φ (φ.toIso.branchEquiv.symm e)).mobiusMatrix (by simp)
+
+theorem mobiusMatrix_def (e : T.Flag × Bool) :
+    ζ.mobiusMatrix φ e = (ζ.treeCoord φ (φ.toIso.branchEquiv.symm e)).mobiusMatrix (by simp) :=
+  (rfl)
 
 /-- The coordinate at the branch `e`, read through `φ`, is the action of the
 matrix `ζ.mobiusMatrix φ` at the corresponding branch of the tree. -/
 @[simp]
 theorem treeCoord_apply (e : (c.fibre b₀).Flag × Bool) (x : OnePoint ℂ) :
     ζ.treeCoord φ e x = ζ.mobiusMatrix φ (φ.toIso.branchEquiv e) • x := by
-  have h : ζ.treeCoord φ
-      (φ.toIso.branchEquiv.symm (φ.toIso.branchEquiv e)) x =
-        ζ.mobiusMatrix φ (φ.toIso.branchEquiv e) • x :=
-    congrFun (Diffeomorph.exists_coe_eq_smul _ (by simp)).choose_spec x
-  rwa [Equiv.symm_apply_apply] at h
+  have h := Diffeomorph.apply_eq_mobiusMatrix_smul
+    (ζ.treeCoord φ (φ.toIso.branchEquiv.symm (φ.toIso.branchEquiv e))) (by simp) x
+  rwa [← mobiusMatrix_def, Equiv.symm_apply_apply] at h
+
+/-- **The Möbius matrix of a branch coordinate is determined up to a scalar.** An invertible
+matrix `g` whose Möbius transformation is the coordinate at the branch `e`, read through `φ`,
+is a nonzero multiple of the matrix `ζ.mobiusMatrix φ` at the corresponding branch of the
+tree. -/
+theorem exists_eq_smul_mobiusMatrix (e : (c.fibre b₀).Flag × Bool) {g : GL (Fin 2) ℂ}
+    (hg : ∀ x, ζ.treeCoord φ e x = g • x) :
+    ∃ k : ℂ, k ≠ 0 ∧ (g : Matrix (Fin 2) (Fin 2) ℂ) =
+      k • (ζ.mobiusMatrix φ (φ.toIso.branchEquiv e) : Matrix (Fin 2) (Fin 2) ℂ) :=
+  Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff.1 fun x ↦ by rw [← treeCoord_apply, hg]
 
 /-- **The point dictionary.** The arrow `φ` carries the point with coordinate `u`
 at the branch `e` of the curve over `b₀` to the point `ofHomogeneous (Z e' *ᵥ ![u, 1])` of the

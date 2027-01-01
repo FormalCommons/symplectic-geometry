@@ -65,9 +65,9 @@ theorem pullbackPushforwardAdjunction_homEquiv_homEquiv (f : X ⟶ Y) (g : Y ⟶
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, Adjunction.homEquiv_unit,
     pullbackPushforwardAdjunction_comp_unit_app]
   simp only [Category.assoc]
-  erw [← (pushforwardComp A f g).inv.naturality_assoc]
-  rw [Iso.inv_hom_id_app, Category.comp_id]
-  simp only [Functor.comp_map, ← Functor.map_comp, Category.assoc, Iso.hom_inv_id_app_assoc]
+  rw [← pushforwardComp_inv_naturality_assoc]
+  simp only [Functor.comp_obj, Iso.inv_hom_id_app, Category.comp_id, ← Functor.map_comp,
+    Category.assoc, Iso.hom_inv_id_app_assoc]
 
 /-- For `f : X ⟶ Y`, `g : Y ⟶ Z` and `h : X ⟶ Z` with `f ≫ g = h`, the adjoint transpose along
 `g` of the adjoint transpose along `f` of a morphism `φ : f^* g^* F ⟶ H` is the transpose along

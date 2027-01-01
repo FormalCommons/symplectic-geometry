@@ -48,6 +48,12 @@ The orientation data of the boundary stratification are `Orientation.boundary`, 
   and `coe_baseStratum_boundaryStratification`: the strata of the boundary stratification are
   those of `σ`; `stratum_boundaryStratification_le_iff` and
   `baseStratum_boundaryStratification_le_iff` compare them with a boundary face.
+* `preimage_baseStratum_Iic_subset_boundary` and `preimage_stratum_Iic_subset_boundary`: the
+  closed strata of a boundary face lie in `∂X` and `∂X_I`;
+  `preimage_baseStratum_boundaryStratification_Iic` and
+  `preimage_stratum_boundaryStratification_Iic`: the closed strata of the boundary stratification
+  are those of `σ`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -81,6 +87,16 @@ namespace ImplicitAtlasWithBoundary.CellLikeStratification
 
 variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
+
+/-- The closed stratum `X^≤t` of a boundary face `t` lies in `∂X`. -/
+theorem preimage_baseStratum_Iic_subset_boundary {t : S} (ht : t ∈ bdS) :
+    σ.baseStratum ⁻¹' Iic t ⊆ bd := fun _ hy ↦
+  σ.preimage_baseStratum_boundary ▸ bdS.lower hy ht
+
+/-- The closed stratum `X_I^≤t` of a boundary face `t` lies in `∂X_I`. -/
+theorem preimage_stratum_Iic_subset_boundary {t : S} (ht : t ∈ bdS) (I : Finset A) :
+    σ.stratum I ⁻¹' Iic t ⊆ 𝒜.boundary I := fun _ hx ↦
+  σ.mem_boundary_iff.2 (bdS.lower hx ht)
 
 /-- **The boundary stratification.** A cell-like stratification `σ` of an implicit atlas with
 boundary `𝒜` by `(S, ∂S)` restricts to a cell-like stratification of the boundary atlas
@@ -156,6 +172,22 @@ for `σ` is at most `u`. -/
 theorem baseStratum_boundaryStratification_le_iff {y : bd} {u : bdS} :
     σ.boundaryStratification.baseStratum y ≤ u ↔ σ.baseStratum y ≤ u := by
   rw [← Subtype.coe_le_coe, coe_baseStratum_boundaryStratification]
+
+/-- The base of `σ.boundaryStratification.restrictAtlas ⟨t, ht⟩`, a set of points of `∂X`,
+consists of the points of `X` of stratum at most `t`. -/
+theorem preimage_baseStratum_boundaryStratification_Iic {t : S} (ht : t ∈ bdS) :
+    σ.boundaryStratification.baseStratum ⁻¹' Iic ⟨t, ht⟩ =
+      Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iic t) := by
+  ext y
+  simp
+
+/-- The thickening at `I` of `σ.boundaryStratification.restrictAtlas ⟨t, ht⟩`, a set of points of
+`∂X_I`, consists of the points of `T I` of stratum at most `t`. -/
+theorem preimage_stratum_boundaryStratification_Iic {t : S} (ht : t ∈ bdS) (I : Finset A) :
+    σ.boundaryStratification.stratum I ⁻¹' Iic ⟨t, ht⟩ =
+      Subtype.val ⁻¹' (σ.stratum I ⁻¹' Iic t) := by
+  ext x
+  simp
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 

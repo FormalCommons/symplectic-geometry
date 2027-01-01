@@ -140,8 +140,7 @@ theorem regStratumSliceNormalOrientationIso_hom_eq_halfSpaceModelWithCorners {I 
       letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
       letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h s hf).chartedSpace
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
             (eqToHom (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
@@ -196,8 +195,7 @@ theorem regStratumSliceNormalOrientationIso_eq_halfSpaceModelWithCorners {I J : 
       letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
       letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
       letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h s hf).chartedSpace
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+      (sheafCompose _ 𝕆[k, E] I J).mapIso
           ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).mapIso
             (eqToIso (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
