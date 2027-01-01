@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.EndDecay
-import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Exists
 
 /-!
 # The loop-chart reading at the ends of a cylinder, with every derivative bounded
@@ -37,11 +36,11 @@ Hamiltonian of the end read in the charts, cut off away from `0`; these data are
 the closed ball where `v` lies. So the bounds on every derivative of a solution of Floer's equation
 in a vector space, `SymplecticGeometry.Floer.exists_norm_iteratedFDeriv_le_of_floer_atTop`
 (`Floer/ExponentialDecay/HigherOrder.lean`), apply to `v` beyond the point where its first
-derivative is bounded. They are recorded with the chart data by
-`Floer.exists_isLoopChartAtTop_and_forall_norm_iteratedFDeriv_le_of_isDarbouxLoopChart`
+derivative is bounded. For a Floer half-cylinder and charts constructed along its orbit, they
+are recorded with the chart data by
+`SymplecticGeometry.Floer.exists_isLoopChartAtTop_and_forall_norm_iteratedFDeriv_le`
 (`Floer/ExponentialDecay/HalfCylinder.lean`), and its version at `-∞`; this file applies them to
-the ends of the cylinders of `x`, with the charts of
-`SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart`.
+the ends of the cylinders of `x`.
 
 ## References
 
@@ -82,20 +81,14 @@ theorem exists_loopChart_cylinderMap_bounded_atTop
     (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
     ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, IsLoopChartAtTop ω (σ.vertexJ (x.orbit i.succ).1)
       (x.orbit i.succ).2.val (x.cylinderMap i) ρ ψ κ a v ∧
-      ∀ m : ℕ, ∃ C, ∀ s > a, ∀ t, ‖iteratedFDeriv ℝ m v (s, t)‖ ≤ C := by
-  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ := SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart
-    (G := -σ.vertexH (x.orbit i.succ).1) hω
+      ∀ m : ℕ, ∃ C, ∀ s > a, ∀ t, ‖iteratedFDeriv ℝ m v (s, t)‖ ≤ C :=
+  Floer.exists_isLoopChartAtTop_and_forall_norm_iteratedFDeriv_le
+    (H := -σ.vertexH (x.orbit i.succ).1) hω
     (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
-    (σ.compatible_vertexJ _) (x.orbit i.succ).2 hF
-  obtain ⟨a, v, h⟩ :=
-    Floer.exists_isLoopChartAtTop_and_forall_norm_iteratedFDeriv_le_of_isDarbouxLoopChart
-      (H := -σ.vertexH (x.orbit i.succ).1) hω
-      (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
-      (σ.compatible_vertexJ _).tames
-      (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-      (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
-      (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hψ hκ
-  exact ⟨ρ, ψ, κ, a, v, h⟩
+    (σ.compatible_vertexJ _)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop i) (x.orbit i.succ).2
+    (x.tendsto_cylinderMap_atTop_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
 
 /-- **The cylinder map near its negative end, in Darboux charts, with every derivative
 bounded.** Let `F` be a finite-dimensional complex inner product space of the real dimension of
@@ -107,20 +100,14 @@ theorem exists_loopChart_cylinderMap_bounded_atBot
     (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
     ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, IsLoopChartAtBot ω (σ.vertexJ (x.orbit i.castSucc).1)
       (x.orbit i.castSucc).2.val (x.cylinderMap i) ρ ψ κ a v ∧
-      ∀ m : ℕ, ∃ C, ∀ s < a, ∀ t, ‖iteratedFDeriv ℝ m v (s, t)‖ ≤ C := by
-  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ := SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart
-    (G := -σ.vertexH (x.orbit i.castSucc).1) hω
+      ∀ m : ℕ, ∃ C, ∀ s < a, ∀ t, ‖iteratedFDeriv ℝ m v (s, t)‖ ≤ C :=
+  Floer.exists_isLoopChartAtBot_and_forall_norm_iteratedFDeriv_le
+    (H := -σ.vertexH (x.orbit i.castSucc).1) hω
     (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
-    (σ.compatible_vertexJ _) (x.orbit i.castSucc).2 hF
-  obtain ⟨a, v, h⟩ :=
-    Floer.exists_isLoopChartAtBot_and_forall_norm_iteratedFDeriv_le_of_isDarbouxLoopChart
-      (H := -σ.vertexH (x.orbit i.castSucc).1) hω
-      (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
-      (σ.compatible_vertexJ _).tames
-      (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
-      (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
-      (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hψ hκ
-  exact ⟨ρ, ψ, κ, a, v, h⟩
+    (σ.compatible_vertexJ _)
+    (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
+    (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 

@@ -87,7 +87,10 @@ Tau Ceti's `TauCeti.ker_criticalHessian_comp`, which shows the same for the crit
 along a submersion of manifolds.
 
 The second derivative of the reflection `w ↦ f (-w)` at `z` is that of `f` at `-z`
-(`SymplecticGeometry.fderiv_fderiv_comp_neg`), from Tau Ceti's `TauCeti.fderiv_comp_neg`.
+(`SymplecticGeometry.fderiv_fderiv_comp_neg`), from Tau Ceti's `TauCeti.fderiv_comp_neg`; and
+for every `m` the `m`-th derivatives of the two have the same norm at `z` and `-z`
+(`SymplecticGeometry.norm_iteratedFDeriv_comp_neg`), since `-` is a linear isometry (Mathlib's
+`LinearIsometryEquiv.norm_iteratedFDeriv_comp_right`).
 -/
 
 public section
@@ -477,6 +480,14 @@ theorem fderiv_fderiv_comp_neg (f : E → F) (z : E) :
   have h : (fderiv 𝕜 fun w ↦ f (-w)) = fun w ↦ -fderiv 𝕜 f (-w) :=
     funext (TauCeti.fderiv_comp_neg f)
   rw [h, fderiv_fun_neg, TauCeti.fderiv_comp_neg, neg_neg]
+
+/-- **The iterated derivatives of a reflection.** For every `m`, the `m`-th derivative of
+`w ↦ f (-w)` at `z` has the norm of the `m`-th derivative of `f` at `-z`. Like
+`fderiv_fderiv_comp_neg`, this holds for every `f`, since `-` is a linear isometry of `E`. -/
+theorem norm_iteratedFDeriv_comp_neg (f : E → F) (z : E) (m : ℕ) :
+    ‖iteratedFDeriv 𝕜 m (fun w ↦ f (-w)) z‖ = ‖iteratedFDeriv 𝕜 m f (-z)‖ := by
+  have h := (LinearIsometryEquiv.neg 𝕜 (E := E)).norm_iteratedFDeriv_comp_right f z m
+  rwa [LinearIsometryEquiv.coe_neg, Function.comp_def] at h
 
 end SymplecticGeometry
 
