@@ -1115,38 +1115,6 @@ theorem comp_strictMono (h : R.IsConstRescaledLevels U φ Y V G) {ψ : ℕ → �
   isConstRescaledLevelsAcross_true_iff.1 <|
     (isConstRescaledLevelsAcross_true_iff.2 h).comp_strictMono hψ fun _ _ _ _ _ _ _ _ _ ↦ trivial
 
-/-- **Points of a subsequence.** If the points that the sources `Y s` allow are sequences
-`z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, and the
-relation `V s` implies `V' (f s)`, then constant levels with one choice of witnesses along `φ`
-with points from `Y` and values from `V` are such levels along `φ₀ ∘ φ` with points from `Y'`
-and values from `V'` (`IsRescalingTree.of_comp`). The map `f` of sources is injective, so that
-trees with the same new source had the same source. -/
-theorem of_comp (h : R.IsConstRescaledLevels U φ Y V G) {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
-    {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
-    (hf : Injective f) (hY : ∀ s z, Y s z → ∃ z', z = (fun ν ↦ z' (φ₀ ν)) ∧ Y' (f s) z')
-    (hV : ∀ s w m, V s w m → V' (f s) w m) :
-    R.IsConstRescaledLevels U (φ₀ ∘ φ) Y' V' G := by
-  obtain ⟨C⟩ := isConstRescaledLevels_def.1 h
-  choose z' hz' hY' using fun k i ↦ hY _ _ (C.source_zQ k i)
-  -- Centres and scales read through a left inverse of `φ₀`, then along `φ₀ ∘ φ`, are the old
-  -- ones along `φ`.
-  have hl {α : Type} (c : ℕ → α) : (fun n ↦ c (invFun φ₀ n)) ∘ (φ₀ ∘ φ) = c ∘ φ :=
-    funext fun ν ↦ congrArg c (leftInverse_invFun hφ₀ (φ ν))
-  refine isConstRescaledLevels_def.2 ⟨{ C with
-    s := fun k ↦ f (C.s k)
-    zQ := z'
-    cQ := fun k j n ↦ C.cQ k j (invFun φ₀ n)
-    εQ := fun k j n ↦ C.εQ k j (invFun φ₀ n)
-    isRescalingTree := fun k ↦ ?_
-    source_zQ := hY'
-    source_m := fun k ↦ hV _ _ _ (C.source_m k)
-    nonequivRescalings := fun k k' hs x x' hne ↦ ?_ }⟩
-  · have hk := C.isRescalingTree k
-    rw [show C.zQ k = fun i ν ↦ z' k i (φ₀ ν) from funext (hz' k)] at hk
-    exact hk.of_comp hφ₀
-  · rw [hl, hl, hl, hl]
-    exact C.nonequivRescalings (hf hs) x x' hne
-
 /-- **Read in the indexing of a subsequence.** If, for every point `w` that a source `Y s`
 allows, the source `Y' (f s)` allows the point `fun ν ↦ w (χ ν)`, and the relation `V s`
 implies `V' (f s)`, then constant levels with one choice of witnesses along `χ ∘ φ` with points
@@ -1160,16 +1128,6 @@ theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevels U (χ ∘ φ) Y 
     R.IsConstRescaledLevels U φ Y' V' G :=
   isConstRescaledLevelsAcross_true_iff.1 <|
     (isConstRescaledLevelsAcross_true_iff.2 h).reindex hf hY hV fun _ _ _ _ _ _ _ _ _ ↦ trivial
-
-/-- **Weaker sources.** Constant levels with one choice of witnesses whose points come from the
-sources `Y` and whose values come from `V` are such levels with points from `Y'` and values from
-`V'`, if every point that `Y s` allows is allowed by `Y' (f s)`, `V s` implies `V' (f s)`, and
-the map `f` of sources is injective. -/
-theorem mono (h : R.IsConstRescaledLevels U φ Y V G) {σ' : Type*}
-    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
-    (hf : Injective f) (hY : ∀ s z, Y s z → Y' (f s) z) (hV : ∀ s w m, V s w m → V' (f s) w m) :
-    R.IsConstRescaledLevels U φ Y' V' G :=
-  h.of_comp injective_id hf (fun s z hz ↦ ⟨z, rfl, hY s z hz⟩) hV
 
 /-- **Along a full subtree.** Constant levels with one choice of witnesses in `R₁` go to such
 levels in `R` under an embedding of `R₁` into `R` as a full subtree (`IsFullSubtreeEmbedding`),
@@ -1431,6 +1389,42 @@ theorem map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w
   exact ⟨k, x, rfl⟩
 
 end IsConstRescaledLevelsWithPoints
+
+namespace IsConstRescaledLevels
+
+variable {G : Set R.ι}
+
+/-- **Points of a subsequence.** If the points that the sources `Y s` allow are sequences
+`z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, and the
+relation `V s` implies `V' (f s)`, then constant levels with one choice of witnesses along `φ`
+with points from `Y` and values from `V` are such levels along `φ₀ ∘ φ` with points from `Y'`
+and values from `V'` (`IsConstRescaledLevelsWithPoints.of_comp`). The map `f` of sources is
+injective, so that trees with the same new source had the same source. -/
+theorem of_comp (h : R.IsConstRescaledLevels U φ Y V G) {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
+    {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
+    (hf : Injective f) (hY : ∀ s z, Y s z → ∃ z', z = (fun ν ↦ z' (φ₀ ν)) ∧ Y' (f s) z')
+    (hV : ∀ s w m, V s w m → V' (f s) w m) :
+    R.IsConstRescaledLevels U (φ₀ ∘ φ) Y' V' G := by
+  classical
+  -- Lift each point by the choice that `hY` gives; nothing is recorded of the points.
+  let L s z : ℕ → ℝ × ℝ := if hz : Y s z then (hY s z hz).choose else z
+  have hL : ∀ s z, Y s z → z = (fun ν ↦ L s z (φ₀ ν)) ∧ Y' (f s) (L s z) := fun s z hz ↦ by
+    simpa only [L, hz, dite_true] using (hY s z hz).choose_spec
+  exact isConstRescaledLevelsWithPoints_true_iff.1
+    ((isConstRescaledLevelsWithPoints_true_iff.2 h).of_comp (A' := fun _ _ ↦ True) hφ₀ hf L hL hV
+      fun _ _ _ ↦ trivial)
+
+/-- **Weaker sources.** Constant levels with one choice of witnesses whose points come from the
+sources `Y` and whose values come from `V` are such levels with points from `Y'` and values from
+`V'`, if every point that `Y s` allows is allowed by `Y' (f s)`, `V s` implies `V' (f s)`, and
+the map `f` of sources is injective. -/
+theorem mono (h : R.IsConstRescaledLevels U φ Y V G) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
+    (hf : Injective f) (hY : ∀ s z, Y s z → Y' (f s) z) (hV : ∀ s w m, V s w m → V' (f s) w m) :
+    R.IsConstRescaledLevels U φ Y' V' G :=
+  h.of_comp injective_id hf (fun s z hz ↦ ⟨z, rfl, hY s z hz⟩) hV
+
+end IsConstRescaledLevels
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
