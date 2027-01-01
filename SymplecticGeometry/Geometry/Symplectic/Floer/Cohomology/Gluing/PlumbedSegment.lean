@@ -929,7 +929,7 @@ parameter at which the marked segment and the plumbed tree compare (`plumbedSegm
 plumbed tree, with admissible extra marks `w = (x.φ α)⁻¹ ∘ x'`. This is an isomorphism of trees
 of spheres from the glued segment `g.gluedSegment hr α`, marked by `gluedMarking` at `w`, onto the
 plumbed tree `(x.branchCoord α).plumbedTree p hp`: the inverse of `gluedMarkingIso`, followed by
-`TreeCurve.smoothingIsoOfDilation` from the centred coordinates of the marked segment to these
+`TreeCurve.smoothingIsoOfDilation` from the centred coordinates of the segment to these
 coordinates rescaled by `ε = x.branchScale α`, with the gluing parameters multiplied by `ε⁻²`, and
 by `plumbedSegmentIso`. On the points of the segment it acts by `x.φ α`
 (`gluedPlumbedTreeIso_gluedSegmentPoint`). The hypotheses `hg` and `hp` hold for small gluing
@@ -951,12 +951,11 @@ def gluedPlumbedTreeIso (hg : g ∈ x.plumbedSegmentParams α)
           (g.deformStart_lt_deformStop α)).centeredCoord e *
             !![(x.branchScale α : ℂ), 0; 0, 1])
         (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne')
-        (fun e ↦ congrArg (· * _)
-          (congrFun (StableCurve.TreeCurve.centeredCoord_withMarking _ _) e).symm) rfl
+        (fun _ ↦ rfl) rfl
         (g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw) _
         (StableCurve.TreeCurve.eq_of_det_specialVector_eq_zero _)).trans
       (g.plumbedSegmentIso α hg x' hp hw
-        (g.exists_neckDiscs_withMarking_deformSegmentMarking_centeredCoord hr α hw)))
+        (g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw)))
 
 /-- **The marked glued segment is the plumbed curve** ([Pardon2016], §C.1). Under the hypotheses
 of `gluedPlumbedTreeIso`, this is the arrow, keeping every label, from the glued segment
@@ -996,12 +995,11 @@ theorem gluedPlumbedTreeIso_def :
               (g.deformStart_lt_deformStop α)).centeredCoord e *
                 !![(x.branchScale α : ℂ), 0; 0, 1])
             (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne')
-            (fun e ↦ congrArg (· * _)
-              (congrFun (StableCurve.TreeCurve.centeredCoord_withMarking _ _) e).symm) rfl
+            (fun _ ↦ rfl) rfl
             (g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw) _
             (StableCurve.TreeCurve.eq_of_det_specialVector_eq_zero _)).trans
           (g.plumbedSegmentIso α hg x' hp hw
-            (g.exists_neckDiscs_withMarking_deformSegmentMarking_centeredCoord hr α hw))) :=
+            (g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw))) :=
   (rfl)
 
 /-- The arrow from the marked glued segment onto the plumbed curve is
