@@ -2696,7 +2696,7 @@ along `deformDomain_zero`); and its inverse is jointly continuous in
 on the open set of small `y`, jointly smooth
 (`ContDiffOn.parametric_invFunOn`, as in Tau Ceti's
 `LipschitzWith.contDiffAt_idAddSmulHomeomorph_symm`). Off the necks,
-`pregluedMap x g hr hy` at `glueIncl (v, w)` is `x.u (v, (domainMotion g hy v)⁻¹ w)`.
+`pregluedMap x hF g hr hy` at `glueIncl (v, w)` is `x.u (v, (domainMotion g hy v)⁻¹ w)`.
 This fits the coordinates of the paragraph on chart points: in the
 coordinate `w - a'_f` centred at the moved flag point, the preglued map
 near the node is `x.u` in the coordinate `z - a_f` of `x.domain`, so

@@ -538,6 +538,18 @@ theorem domainMotion_flagPoint (e : x.domain.Flag × Bool) :
   refine h.trans (congrArg (Sigma.mk _) ?_)
   rw [← NodalGluing.Marking.specialPoint_inl x.domain.marking e, domainMotion_specialPoint]
 
+/-- **Read back through the domain motion, a moved flag point is its node.** The flag point of
+the branch `e` in `g.deformDomain`, read through the inverse of the domain motion of its
+component, has the node of `e` in `x.domain` as its class. -/
+theorem mk_domainMotion_symm_flagPoint (e : x.domain.Flag × Bool) :
+    Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data)
+        ⟨(NodalGluing.flagPoint g.deformDomain.data e).1,
+          (g.domainMotion hy (NodalGluing.flagPoint g.deformDomain.data e).1).symm
+            (NodalGluing.flagPoint g.deformDomain.data e).2⟩ =
+      NodalGluing.nodeOfFlag x.domain.data e.1 := by
+  simp only [domainMotion_flagPoint hy e, Homeomorph.symm_apply_apply, Sigma.eta,
+    NodalGluing.mk_flagPoint]
+
 /-- The domain motion fixes the point `0` of each cylinder, which the slice keeps in place. -/
 theorem domainMotion_cylinders_zero (i : Fin (x.domain.length + 1)) :
     g.domainMotion hy (x.domain.cylinders i) ((0 : ℂ) : OnePoint ℂ) = ((0 : ℂ) : OnePoint ℂ) := by
