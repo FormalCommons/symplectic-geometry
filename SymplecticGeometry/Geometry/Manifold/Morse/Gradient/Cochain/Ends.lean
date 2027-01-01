@@ -157,8 +157,8 @@ theorem IsMorseSmaleGradient.exists_homeomorph_isOpen_brokenTrajectorySpace
 /-- **Near a once-broken trajectory, the transit time orders the unbroken trajectories as the
 orientation does.** Let the negative gradient of a Morse function `f` of class `C³` for `g` be
 Morse–Smale, with the Riemannian structure of `g`, let `p`, `q` be critical points with
-`ind p = ind q + 2`, and `c` levels dense between `f q` and `f p`, none of them strictly between
-`f q` and `f p` a critical value. Let `w₀` be a point of the space `Y` of broken trajectories
+`ind p = ind q + 2`, and `c` levels dense in `(f q, f p)`, no critical value of `f` in that
+interval being one of them. Let `w₀` be a point of the space `Y` of broken trajectories
 from `p` to `q` broken once, at `r`, let `b < f r < a` be levels strictly between `f q` and
 `f p`, and `εᵤ`, `εᵥ` the signs of the two pieces of `w₀` as in
 `IsMorseSmaleGradient.eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tendsto`.
