@@ -22,7 +22,8 @@ dimension function `dim` (`TauCeti.IsCellLikeOn`, Pardon, Definition 6.1.2).
   two strata `t` lie strictly between `σ x` and `u`
   (`TauCeti.IsCellLikeOn.ncard_Ioo_eq_two`), and each has dimension `dim (σ x) + 1`
   (`TauCeti.IsCellLikeOn.dim_eq_add_one_of_mem_Ioo`), so neither lies below the other
-  (`TauCeti.IsCellLikeOn.exists_Ioo_eq_pair`, which gives the two explicitly).
+  (`TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`, which holds for a preorder too;
+  `TauCeti.IsCellLikeOn.exists_Ioo_eq_pair` gives the two explicitly).
 
 The dimension half of the diamond property holds for a preorder `S` too, as Tau Ceti allows. In
 a preorder the stratum of `s` may be empty even where its closed stratum meets `U`; but some point
@@ -134,7 +135,7 @@ theorem isStratification_iff_isOpen_preimage_Ici [Finite S] :
 
 namespace IsCellLikeOn
 
-variable {U : Set X} {dim : S → ℤ} {x : X} {t u : S}
+variable {U : Set X} {dim : S → ℤ} {x : X} {t t' u : S}
 
 /-- In a cell-like stratification by a preorder on `U`, if the closed stratum of `s` contains a
 point `x ∈ U`, then every neighbourhood of `x` within `U` contains a point of `U` in a stratum
@@ -184,6 +185,20 @@ theorem dim_eq_add_one_of_mem_Ioo (h : IsCellLikeOn σ U dim) (hx : x ∈ U)
   have h₁ := h.dim_lt_of_lt hx ht.1
   have h₂ := h.dim_lt_of_lt hyU (hy.le.trans_lt ht.2)
   rw [h.dim_eq_of_antisymmRel hyU le_rfl hy] at h₂
+  omega
+
+/-- In a stratification by a preorder, cell-like on `U` for `dim`, let `x ∈ U`, let `u`
+lie above `σ x` with `dim u = dim (σ x) + 2`, and let `t` and `t'` lie strictly between `σ x`
+and `u` with `¬ t ≤ t'`. Then `¬ t' ≤ t` as well: both have dimension `dim (σ x) + 1`. -/
+theorem not_le_of_mem_Ioo (h : IsCellLikeOn σ U dim) (hx : x ∈ U) (ht : t ∈ Ioo (σ x) u)
+    (ht' : t' ∈ Ioo (σ x) u) (htt' : ¬t ≤ t') (hdim : dim u = dim (σ x) + 2) : ¬t' ≤ t := by
+  intro hle
+  -- A point `z` of `U` in a stratum equivalent to `t'` would have `dim t' < dim t`.
+  obtain ⟨z, hzU, hzt'⟩ := h.exists_mem_antisymmRel_of_le hx ht'.1.le
+  have hlt := h.dim_lt_of_lt hzU (hzt'.le.trans_lt (lt_of_le_not_ge hle htt'))
+  have := h.dim_eq_of_antisymmRel hzU le_rfl hzt'
+  have := h.dim_eq_add_one_of_mem_Ioo hx ht hdim
+  have := h.dim_eq_add_one_of_mem_Ioo hx ht' hdim
   omega
 
 /-- In a cell-like stratification by a preorder on a manifold with boundary `(U, B)` of
@@ -265,13 +280,8 @@ theorem exists_Ioo_eq_pair [Finite S] (h : IsCellLikeOn σ U dim) (hσ : IsStrat
   have hb : b ∈ Ioo (σ x) u := hIoo ▸ mem_insert_of_mem a rfl
   have hda := h.dim_eq_add_one_of_mem_Ioo hx ha hdim
   have hdb := h.dim_eq_add_one_of_mem_Ioo hx hb hdim
-  refine ⟨a, b, hab, hIoo, hda, hdb, fun hle ↦ ?_⟩
-  -- A point `z` of `U` in the stratum of `a` would give `dim a < dim b`.
-  obtain ⟨z, hzU, hz⟩ := h.inter_preimage_singleton_nonempty_iff.2 ⟨x, hx, ha.1.le⟩
-  rw [mem_preimage, mem_singleton_iff] at hz
-  have := h.dim_lt_of_lt hzU (hz ▸ lt_of_le_of_ne hle hab)
-  rw [hz] at this
-  omega
+  exact ⟨a, b, hab, hIoo, hda, hdb,
+    fun hle ↦ h.not_le_of_mem_Ioo hx hb ha (lt_of_le_of_ne hle hab).not_ge hdim hle⟩
 
 /-- In a cell-like stratification on a manifold with boundary `(U, B)`, let `x ∈ U \ B` lie in
 the closed stratum of `s`. Then the stratum of `s` has a point of `U` off `B`. -/
