@@ -121,7 +121,8 @@ arbitrary metric in place of an adapted pseudo-gradient.
 A level slice that is only a set, as in `bijOn_negGradientFlow_levelCrossingTime`, is written
 `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`. A level slice that is a type, carrying a topology or a charted space
 structure, is written with `{x | f x = c}`, the form of Tau Ceti's
-`Flow.orbitQuotientHomeomorphLevelSlice` and `Flow.levelSliceDiffeomorph`: the two forms are
+`Flow.orbitQuotientHomeomorphLevelSlice` and `Flow.levelSliceHomeomorph`, on which the library's
+`Flow.levelSliceDiffeomorph` is built: the two forms are
 equal only after unfolding the membership in `{c}`, so instance search does not identify the two
 subtypes.
 

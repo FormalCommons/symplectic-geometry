@@ -111,12 +111,12 @@ analogue for the negative gradient of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.morseTrajectorySlice`. -/
 noncomputable def negGradientTrajectorySlice (p q : M) : Set M :=
   (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-    {z | f z = (f p + f q) / 2}
+    f ⁻¹' {(f p + f q) / 2}
 
 theorem negGradientTrajectorySlice_def (p q : M) :
     negGradientTrajectorySlice g hf p q =
       (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-        {z | f z = (f p + f q) / 2} :=
+        f ⁻¹' {(f p + f q) / 2} :=
   (rfl)
 
 @[simp]
@@ -124,7 +124,8 @@ theorem mem_negGradientTrajectorySlice :
     z ∈ negGradientTrajectorySlice g hf p q ↔
       z ∈ (negGradientFlow g hf).unstableSet p ∧ z ∈ (negGradientFlow g hf).stableSet q ∧
         f z = (f p + f q) / 2 := by
-  simp only [negGradientTrajectorySlice_def, mem_inter_iff, mem_ofPred_eq, and_assoc]
+  simp only [negGradientTrajectorySlice_def, mem_inter_iff, mem_preimage, mem_singleton_iff,
+    and_assoc]
 
 /-- The points of the middle-level slice lie on trajectories from `p` to `q`. -/
 theorem negGradientTrajectorySlice_subset (p q : M) :

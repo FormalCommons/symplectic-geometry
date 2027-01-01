@@ -136,8 +136,9 @@ adapted pseudo-gradient.
 A level slice is written `W^u(a) ∩ W^s(b) ∩ f ⁻¹' {c}` where it is a set, and with
 `{x | f x = c}` in `exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`, where it is the
 type of a manifold: that is the form of the slices in
-`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph` and Tau Ceti's
-`Flow.levelSliceDiffeomorph`, which take the structures that it gives.
+`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph` and `Flow.levelSliceDiffeomorph`, which
+take the structures that it gives, and of Tau Ceti's `Flow.orbitQuotientHomeomorphLevelSlice` and
+`Flow.levelSliceHomeomorph`, on which the library's `Flow.levelSliceDiffeomorph` is built.
 
 ## References
 
