@@ -9,7 +9,6 @@ public import Mathlib.Order.Antisymmetrization
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Order.Antisymmetrization
 import SymplecticGeometry.Topology.Stratification.CellLike
-import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # Stratifications by a preorder and its antisymmetrization
@@ -35,9 +34,10 @@ prove for posets apply to it.
   strictly between `σ x` and `u` form exactly two equivalence classes. This is
   `TauCeti.IsCellLikeOn.ncard_Ioo_eq_two` read in the antisymmetrization; the dimension half,
   `TauCeti.IsCellLikeOn.dim_eq_add_one_of_mem_Ioo`, holds for a preorder as it stands.
-* `TauCeti.IsCellLikeOn.antisymmRel_or_antisymmRel_of_mem_Ioo`,
-  `TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`: two strata `t` and `t'` strictly between `σ x` and
-  `u` as above, with `¬ t ≤ t'`, are, up to equivalence, the only ones there, and `¬ t' ≤ t` too.
+* `TauCeti.IsCellLikeOn.antisymmRel_or_antisymmRel_of_mem_Ioo`: two strata `t` and `t'` strictly
+  between `σ x` and `u` as above, with `¬ t ≤ t'`, are, up to equivalence, the only ones there.
+  That `¬ t' ≤ t` too is `TauCeti.IsCellLikeOn.not_le_of_mem_Ioo`, in
+  `SymplecticGeometry/Topology/Stratification/CellLike.lean`.
   In a preorder the hypothesis `t ≠ t'` would not do: a stratum equivalent to `t` but distinct
   from it has the same closed stratum as `t`.
 
@@ -125,21 +125,6 @@ theorem antisymmRel_or_antisymmRel_of_mem_Ioo (h : IsCellLikeOn σ U dim)
   have hr' := hq hr
   rw [← hIoo, mem_insert_iff, mem_singleton_iff] at hr'
   exact hr'.imp (toAntisymmetrization_eq _ _ _).1 (toAntisymmetrization_eq _ _ _).1
-
-omit [Finite S] in
-/-- In a stratification by a preorder, cell-like on `U` for `dim`, let `x ∈ U`, let `u`
-lie above `σ x` with `dim u = dim (σ x) + 2`, and let `t` and `t'` lie strictly between `σ x`
-and `u` with `¬ t ≤ t'`. Then `¬ t' ≤ t` as well: both have dimension `dim (σ x) + 1`. -/
-theorem not_le_of_mem_Ioo (h : IsCellLikeOn σ U dim) (hx : x ∈ U) (ht : t ∈ Ioo (σ x) u)
-    (ht' : t' ∈ Ioo (σ x) u) (htt' : ¬t ≤ t') (hdim : dim u = dim (σ x) + 2) : ¬t' ≤ t := by
-  intro hle
-  -- A point `z` of `U` in a stratum equivalent to `t'` would have `dim t' < dim t`.
-  obtain ⟨z, hzU, hzt'⟩ := h.exists_mem_antisymmRel_of_le hx ht'.1.le
-  have hlt := h.dim_lt_of_lt hzU (hzt'.le.trans_lt (lt_of_le_not_ge hle htt'))
-  have := h.dim_eq_of_antisymmRel hzU le_rfl hzt'
-  have := h.dim_eq_add_one_of_mem_Ioo hx ht hdim
-  have := h.dim_eq_add_one_of_mem_Ioo hx ht' hdim
-  omega
 
 end IsCellLikeOn
 
