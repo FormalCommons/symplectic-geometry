@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 public import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
+public import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -41,15 +42,13 @@ variable (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 noncomputable def riemannianMetricToEuclidean :
     ContMDiffRiemannianMetric 𝓘(ℝ, E) ω E (fun x : E ↦ TangentSpace 𝓘(ℝ, E) x) :=
   (riemannianMetricVectorSpace _).pullback (toEuclidean (E := E))
-    toEuclidean.contDiff.contMDiff fun x ↦ by
-      rw [ContinuousLinearEquiv.mfderiv_eq]; exact (toEuclidean (E := E)).injective
+    toEuclidean.contDiff.contMDiff toEuclidean.injective_mfderiv
 
 /-- `riemannianMetricToEuclidean E` is the pull-back of `riemannianMetricVectorSpace` along
 `toEuclidean`. -/
 theorem riemannianMetricToEuclidean_def :
     riemannianMetricToEuclidean E = (riemannianMetricVectorSpace _).pullback
-      (toEuclidean (E := E)) toEuclidean.contDiff.contMDiff fun x ↦ by
-        rw [ContinuousLinearEquiv.mfderiv_eq]; exact (toEuclidean (E := E)).injective :=
+      (toEuclidean (E := E)) toEuclidean.contDiff.contMDiff toEuclidean.injective_mfderiv :=
   (rfl)
 
 variable {E}

@@ -148,22 +148,26 @@ section CongrEventuallyAddConst
 
 variable {x : M} (φ : MorseChart E f x) (h : ∃ c, g =ᶠ[𝓝 x] fun y ↦ f y + c)
 
+/-- On the source of `φ` cut down to the interior of the set where `g` is `f` plus `g x - f x`,
+`g` is `f` plus `g x - f x`. -/
+theorem eq_add_sub_of_mem_restr_source {y : M}
+    (hy : y ∈ (φ.restr isOpen_interior (mem_interior_setOfPred_eq_add_sub h)).toChart.source) :
+    g y = f y + (g x - f x) := by
+  rw [restr_source] at hy
+  exact interior_subset hy.2
+
 /-- **A Morse chart of `f` as a Morse chart of `g`, where `g` is `f` plus a constant near the
 centre.** The chart `φ` is cut down to the interior of the set where `g` is `f` plus `g x - f x`,
 and read there as a Morse chart of `g`, with the same coordinates and weights. -/
 noncomputable def congrEventuallyAddConst : MorseChart E g x :=
   (φ.restr isOpen_interior (mem_interior_setOfPred_eq_add_sub h)).congrAddConst (c := g x - f x)
-    fun y hy ↦ by
-      rw [restr_source] at hy
-      exact interior_subset hy.2
+    fun _ ↦ φ.eq_add_sub_of_mem_restr_source h
 
 /-- The defining formula of `φ.congrEventuallyAddConst h`. -/
 theorem congrEventuallyAddConst_def :
     φ.congrEventuallyAddConst h =
       (φ.restr isOpen_interior (mem_interior_setOfPred_eq_add_sub h)).congrAddConst (c := g x - f x)
-        fun y hy ↦ by
-          rw [restr_source] at hy
-          exact interior_subset hy.2 :=
+        fun _ ↦ φ.eq_add_sub_of_mem_restr_source h :=
   (rfl)
 
 /-- The chart of `φ.congrEventuallyAddConst h` is that of `φ`, restricted to the interior of the

@@ -274,9 +274,7 @@ noncomputable def smoothCohomologySplitting (hU : IsFiniteGoodCover I U)
     SmoothCohomologySplitting I M :=
   haveI := Fintype.ofFinite ι
   (hU.smoothCohomologySplittingISup (Finset.univ.image ({·} : ι → Finset ι)) (by simp))
-    |>.ofDiffeomorph (Diffeomorph.ofTop _ (by
-      simpa only [Finset.iSup_finset_image, Finset.iInf_singleton, Finset.mem_univ, iSup_pos]
-        using hU.iSup_eq_top)).symm
+    |>.ofDiffeomorph (Diffeomorph.ofTop _ hU.iSup_image_singleton_eq_top).symm
 
 open scoped Classical in
 /-- The splitting of a manifold with a finite good cover `U` is that of the union over the
@@ -286,9 +284,7 @@ theorem smoothCohomologySplitting_def (hU : IsFiniteGoodCover I U)
     hU.smoothCohomologySplitting =
       haveI := Fintype.ofFinite ι
       (hU.smoothCohomologySplittingISup (Finset.univ.image ({·} : ι → Finset ι)) (by simp))
-        |>.ofDiffeomorph (Diffeomorph.ofTop _ (by
-          simpa only [Finset.iSup_finset_image, Finset.iInf_singleton, Finset.mem_univ, iSup_pos]
-            using hU.iSup_eq_top)).symm :=
+        |>.ofDiffeomorph (Diffeomorph.ofTop _ hU.iSup_image_singleton_eq_top).symm :=
   (rfl)
 
 /-- **Smooth cohomology splittings from a finite good cover.** On a Hausdorff σ-compact manifold,

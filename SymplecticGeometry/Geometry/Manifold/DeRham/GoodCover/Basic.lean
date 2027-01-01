@@ -204,6 +204,14 @@ theorem IsFiniteGoodCover.iSup_eq_top {ι : Type*} [Finite ι] {U : ι → Opens
     (hU : IsFiniteGoodCover I U) : (⨆ i, U i) = ⊤ :=
   hU.1
 
+/-- The intersections over the singletons `{i}` of a finite good cover, which are its sets, cover
+the manifold. -/
+theorem IsFiniteGoodCover.iSup_image_singleton_eq_top {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {U : ι → Opens M} (hU : IsFiniteGoodCover I U) :
+    ⨆ a ∈ Finset.univ.image ({·} : ι → Finset ι), ⨅ i ∈ a, U i = ⊤ := by
+  simpa only [Finset.iSup_finset_image, Finset.iInf_singleton, Finset.mem_univ, iSup_pos]
+    using hU.iSup_eq_top
+
 /-- In a finite good cover, the intersection of a nonempty subfamily is smoothly contractible
 when it is nonempty. -/
 theorem IsFiniteGoodCover.isSmoothlyContractible {ι : Type*} [Finite ι] {U : ι → Opens M}

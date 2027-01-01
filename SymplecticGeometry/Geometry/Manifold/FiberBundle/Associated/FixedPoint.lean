@@ -187,6 +187,21 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
   [MulAction G F] [ContinuousSMul G F] {v : F}
   [ContMDiffSMul IG IF n G F] [ContMDiffFiberBundle n G P IB IG]
 
+/-- For a point `v` fixed by `G` and `p` in the fibre of `P` over `b`, the inclusion of the fibre
+over `b` in the trivialization at `b` of the charted total space of `P ×_G F` sends `g • v`, for
+the element `g` of `G` that the trivialization of `P` at `b` gives `p`, to the value at `b` of the
+section through `v`. -/
+theorem fiberInclusionMap_trivAt_smul_eq_fixedPointSection (hv : ∀ g : G, g • v = v) {b : B}
+    (p : P b) :
+    ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap
+        ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b)
+        ((trivializationAt G P b ⟨b, p⟩).2 • v) =
+      ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F)
+        ⟨b, fixedPointSection ⟨v, hv⟩ b⟩ := by
+  rw [fiberInclusionMap_trivAt_mapFiberAtlas_smul
+      ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
+    fixedPointSection_apply ⟨v, hv⟩ p]
+
 include IG in
 variable (IB IG) in
 /-- **The vertical space along the section through a fixed point.** For a `C^n` principal
@@ -208,10 +223,8 @@ def mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b
       (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.mdifferentiable_trivAt hn b) _ _).trans <|
     (tangentSpaceCast _ _ _).ofSubmodules _ _ <|
     map_tangentSpaceCast (fun x ↦ (mfderiv (IB.prod IF) IB
-      (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) x).ker) <| by
-      rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
-        ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
-        fixedPointSection_apply ⟨v, hv⟩ p]
+      (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) x).ker) <|
+      fiberInclusionMap_trivAt_smul_eq_fixedPointSection hv p
 
 /-- `TauCeti.AssociatedBundle.mfderivMkEquiv` is the derivative at `v` of the action of the
 element of `G` that the trivialization of `P` at `b` gives `p`, followed by the derivative of
@@ -232,10 +245,8 @@ theorem mfderivMkEquiv_def (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} 
         (tangentSpaceCast (IB.prod IF) _ (ManifoldTotalSpace.homeomorph F
           (AssociatedBundle G P F) ⟨b, fixedPointSection ⟨v, hv⟩ b⟩)).ofSubmodules _ _ <|
           map_tangentSpaceCast (fun x ↦ (mfderiv (IB.prod IF) IB
-          (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) x).ker) <| by
-          rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
-            ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
-            fixedPointSection_apply ⟨v, hv⟩ p]) :=
+          (ManifoldTotalSpace.proj F (AssociatedBundle G P F)) x).ker) <|
+          fiberInclusionMap_trivAt_smul_eq_fixedPointSection hv p) :=
   (rfl)
 
 /-- `TauCeti.AssociatedBundle.mfderivMkEquiv` is the derivative at `v` of `w ↦ [p, w]`. -/
