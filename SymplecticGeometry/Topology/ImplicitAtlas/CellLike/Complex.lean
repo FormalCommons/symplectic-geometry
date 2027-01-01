@@ -22,13 +22,17 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`), and let `B` be a finite
 set of indices. Following Pardon [Pardon2016], Definition 6.2.2, the stratified virtual complex is
 built from one piece for each stratum and one map for each pair of adjacent strata. This file
-defines both.
+defines both, and the inclusion of closed strata between the virtual complexes that the
+stratum maps are built from.
 
 * `stratumVirtualComplex o hΓ B s`: the piece `C_vir(− ∩ X^≤s rel ∂; B) ⊗ o_s` of the stratum `s`,
   as a K-presheaf of cochain complexes on `X`. It is the pushforward along the closed inclusion
   `X^≤s → X` (`TopCat.KPresheaf.pushforward`) of the virtual complex of Tau Ceti's restricted
   atlas `σ.restrictAtlas s`, formed in its own virtual dimension `dim s`, followed by the
   degreewise tensor product with `k ⊗[ℤ] o_s` (`stratumVirtualComplex_obj`).
+* `virtualComplexIicInclusion h k hΓ n B`: for `s ≤ t`, the map from the pushforward of the virtual
+  complex of `σ.restrictAtlas s` to that of `σ.restrictAtlas t`, in the same virtual dimension
+  `n`, given by the inclusion of closed strata `partialVirtualDiagramIicInclusion` on flag totals.
 * `virtualComplexStratumMap hst hdim k hΓ B`: for `s < t` with `dim t = dim s + 1`, the map of
   degree one of the untwisted pieces, from the pushforward of the virtual complex of
   `σ.restrictAtlas s` to the shift by `1` of that of `σ.restrictAtlas t`. It is the composite of
@@ -55,11 +59,12 @@ boundary chain maps, between the identifications of flag totals with pushforward
 from `virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap`. Since that map of interval
 diagrams is the inclusion of closed strata `partialVirtualDiagramIicInclusion` for `s ≤ t`
 (`partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι`),
-`virtualComplexStratumMap_eq_intervalDiagramTotalMap_partialVirtualDiagramIicInclusion` writes
-`virtualComplexStratumMap` without the boundary atlas, as the map of flag totals of that
-inclusion followed by the reindexing. That map of flag totals commutes with the reindexing for
-any `s ≤ t` and any change of virtual dimension, with no sign
-(`intervalDiagramTotalMap_partialVirtualDiagramIicInclusion_comp_virtualComplexReindexIso_hom`):
+`virtualComplexStratumMap_eq_virtualComplexIicInclusion` writes `virtualComplexStratumMap` without
+the boundary atlas, as `virtualComplexIicInclusion hst.le k hΓ (dim t - 1) B`, the map of flag
+totals of that inclusion between the identifications with pushforwards, followed by the
+reindexing. For any `s ≤ t`, `virtualComplexIicInclusion` commutes with the reindexing for any
+change of virtual dimension, with no sign
+(`virtualComplexIicInclusion_comp_virtualComplexReindexIso_hom`):
 Tau Ceti's reindexing is, up to one constant sign, the map of flag totals of the library's
 reindexing of partial virtual diagrams (`virtualComplexReindexIso_hom_eq`), which commutes with the
 inclusion of closed strata, and the signs of `σ.restrictAtlas s` and `σ.restrictAtlas t` agree.
@@ -125,6 +130,50 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
+
+/-! ### The inclusion of closed strata between the virtual complexes -/
+
+section IicInclusion
+
+variable {s t : S} (h : s ≤ t) (k : Type u) [CommRing k]
+  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (n : ℤ) (B : Finset A)
+
+open KPresheaf in
+/-- **The inclusion of closed strata between the pushed-forward virtual complexes.** For `s ≤ t`,
+a virtual dimension `n` and a finite set `B` of indices, the map of K-presheaves of cochain
+complexes on `X` from the pushforward along `X^≤s → X` of the virtual complex `C_vir(−; B)` of
+`σ.restrictAtlas s` to the pushforward along `X^≤t → X` of that of `σ.restrictAtlas t`, both in
+the virtual dimension `n`. It is the map of flag totals of the inclusion of closed strata
+`partialVirtualDiagramIicInclusion h k hΓ n B`, read between the pushforwards of the flag totals
+(`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`). -/
+def virtualComplexIicInclusion :
+    (pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal).obj
+      ((σ.restrictAtlas s).virtualComplex k hΓ n B) ⟶
+    (pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+      ((σ.restrictAtlas t).virtualComplex k hΓ n B) :=
+  (intervalDiagramTotalPushforwardIso _ _
+      ((σ.restrictAtlas s).partialVirtualDiagram k hΓ n B) _).inv ≫
+    intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion h k hΓ n B) ≫
+    (intervalDiagramTotalPushforwardIso _ _
+      ((σ.restrictAtlas t).partialVirtualDiagram k hΓ n B) _).hom
+
+open KPresheaf in
+/-- `virtualComplexIicInclusion` is the map of flag totals of `partialVirtualDiagramIicInclusion`
+between the identifications of flag totals with pushforwards. -/
+theorem virtualComplexIicInclusion_def :
+    σ.virtualComplexIicInclusion h k hΓ n B =
+      (intervalDiagramTotalPushforwardIso _ _
+          ((σ.restrictAtlas s).partialVirtualDiagram k hΓ n B) _).inv ≫
+        intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion h k hΓ n B) ≫
+        (intervalDiagramTotalPushforwardIso _ _
+          ((σ.restrictAtlas t).partialVirtualDiagram k hΓ n B) _).hom :=
+  (rfl)
+
+end IicInclusion
 
 /-! ### The untwisted stratum maps -/
 
@@ -243,30 +292,26 @@ theorem virtualComplexStratumMap_eq_intervalDiagramTotalMap :
     (σ.virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap hst k hΓ (dim t - 1) B)).trans
       (key _ _ _ _ _ _ _ _ _ _))
 
-open KPresheaf in
 /-- **The untwisted stratum map through the inclusion of closed strata.** After the virtual complex
 of `σ.restrictAtlas s` is read in the virtual dimension `dim t - 1`, the untwisted stratum map is
-the map of flag totals of the map of interval diagrams `partialVirtualDiagramIicInclusion` for
-`s ≤ t`, between the identifications of flag totals with pushforwards along `X^≤s → X` and
-`X^≤t → X` (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`), followed by the pushforward of
-the reindexing from the virtual dimension `dim t - 1` to `dim t`. The boundary atlas of
-`σ.restrictAtlas t` no longer appears. -/
-theorem virtualComplexStratumMap_eq_intervalDiagramTotalMap_partialVirtualDiagramIicInclusion :
+the inclusion of closed strata `virtualComplexIicInclusion` for `s ≤ t`, in the virtual dimension
+`dim t - 1`, followed by the pushforward of the reindexing from the virtual dimension `dim t - 1`
+to `dim t`. The boundary atlas of `σ.restrictAtlas t` no longer appears. -/
+theorem virtualComplexStratumMap_eq_virtualComplexIicInclusion :
     σ.virtualComplexStratumMap hst hdim k hΓ B =
-      (pushforward _ _).map
+      (KPresheaf.pushforward _ _).map
           (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas s).virtualComplex k hΓ n B)
             (by rw [hdim]; ring))) ≫
-        (intervalDiagramTotalPushforwardIso _
-          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
-          ((σ.restrictAtlas s).partialVirtualDiagram k hΓ (dim t - 1) B) _).inv ≫
-        intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion hst.le k hΓ (dim t - 1) B) ≫
-        (intervalDiagramTotalPushforwardIso _
-          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
-          ((σ.restrictAtlas t).partialVirtualDiagram k hΓ (dim t - 1) B) _).hom ≫
-        (pushforward _ _).map
+        σ.virtualComplexIicInclusion hst.le k hΓ (dim t - 1) B ≫
+        (KPresheaf.pushforward _ _).map
           ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B (-1) (by ring)).hom := by
   rw [virtualComplexStratumMap_eq_intervalDiagramTotalMap,
-    partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι]
+    partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι,
+    virtualComplexIicInclusion_def]
+  -- the virtual complexes are flag totals only by definition, so `simp` cannot reassociate the
+  -- composite of `virtualComplexIicInclusion_def` with the reindexing
+  exact congrArg (_ ≫ ·)
+    ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))).symm
 
 /-- **The untwisted stratum map on the top summand.** On the pushforward of the summand `R_BB`
 of the virtual complex of `σ.restrictAtlas s` (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`),
@@ -308,35 +353,20 @@ theorem pushforward_map_virtualComplexTopι_comp_virtualComplexStratumMap :
     ((congrArg (· ≫ _) h).trans (Category.assoc _ _ _)))
 
 open KPresheaf in
-/-- **The inclusion of closed strata on flag totals commutes with the reindexing.** For `s ≤ t`
-and `n + m = n'`, the map of flag totals of the inclusion of closed strata
-`partialVirtualDiagramIicInclusion`, formed in the virtual dimension `n'` and read between the
-pushforwards along `X^≤s → X` and `X^≤t → X` of the virtual complexes of `σ.restrictAtlas s` and
-`σ.restrictAtlas t` (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`), followed by the
-pushforward of Tau Ceti's reindexing `virtualComplexReindexIso` of `σ.restrictAtlas t` from `n'`
-to `n`, is the pushforward of the reindexing of `σ.restrictAtlas s` followed by the shift by `-m`
-of the same map formed in the virtual dimension `n`. There is no sign: both reindexings carry the
-same sign `(-1)^(m n)` (`TauCeti.ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq`). -/
+/-- **The inclusion of closed strata commutes with the reindexing.** For `s ≤ t` and
+`n + m = n'`, the inclusion of closed strata `virtualComplexIicInclusion` in the virtual dimension
+`n'`, followed by the pushforward of Tau Ceti's reindexing `virtualComplexReindexIso` of
+`σ.restrictAtlas t` from `n'` to `n`, is the pushforward of the reindexing of `σ.restrictAtlas s`
+followed by the shift by `-m` of the inclusion of closed strata in the virtual dimension `n`. There
+is no sign: both reindexings carry the same sign `(-1)^(m n)`
+(`TauCeti.ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq`). -/
 @[reassoc]
-theorem intervalDiagramTotalMap_partialVirtualDiagramIicInclusion_comp_virtualComplexReindexIso_hom
+theorem virtualComplexIicInclusion_comp_virtualComplexReindexIso_hom
     (h : s ≤ t) {n n' : ℤ} (m : ℤ) (hn : n + m = n') :
-    ((intervalDiagramTotalPushforwardIso _
-          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
-          ((σ.restrictAtlas s).partialVirtualDiagram k hΓ n' B) _).inv ≫
-        intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion h k hΓ n' B) ≫
-        (intervalDiagramTotalPushforwardIso _
-          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
-          ((σ.restrictAtlas t).partialVirtualDiagram k hΓ n' B) _).hom) ≫
+    σ.virtualComplexIicInclusion h k hΓ n' B ≫
       (pushforward _ _).map ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B m hn).hom =
     (pushforward _ _).map ((σ.restrictAtlas s).virtualComplexReindexIso k hΓ B m hn).hom ≫
-      Functor.whiskerRight
-        ((intervalDiagramTotalPushforwardIso _
-            (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
-            ((σ.restrictAtlas s).partialVirtualDiagram k hΓ n B) _).inv ≫
-          intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion h k hΓ n B) ≫
-          (intervalDiagramTotalPushforwardIso _
-            (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
-            ((σ.restrictAtlas t).partialVirtualDiagram k hΓ n B) _).hom)
+      Functor.whiskerRight (σ.virtualComplexIicInclusion h k hΓ n B)
         (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-m)) := by
   -- the sign `(-1)^(m n)` of both reindexings, moved out of the pushforwards; stated for arbitrary
   -- K-presheaves, so that the virtual complexes are matched with flag totals by unification
@@ -350,11 +380,12 @@ theorem intervalDiagramTotalMap_partialVirtualDiagramIicInclusion_comp_virtualCo
     intro _ _ _ _ _ _ _ _ _ _ _ a x y b c H
     rw [Units.smul_def, Units.smul_def, pushforward_map_smul, pushforward_map_smul,
       Preadditive.comp_zsmul, Preadditive.zsmul_comp, H]
-  rw [ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq,
+  rw [virtualComplexIicInclusion_def, virtualComplexIicInclusion_def,
+    ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq,
     ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq]
   exact key _ _ _ _ _ _ _ _ _
-    (intervalDiagramTotalMap_pushforward_comp_map_intervalDiagramTotalShiftIso_hom m _ _ _ _ _ _ _
-      _ _ (σ.partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom
+    (intervalDiagramTotalMap_pushforward_comp_map_intervalDiagramTotalShiftIso_hom m _
+      (σ.partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom
         h hΓ B m hn))
 
 end Untwisted
