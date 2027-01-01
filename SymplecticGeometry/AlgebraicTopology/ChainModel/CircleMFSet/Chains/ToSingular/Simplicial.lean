@@ -39,9 +39,12 @@ map of exactly one generator, and the steps above are natural in the space
 The chains `c f = simplexFundamentalChain τ hτ R F f` satisfy the boundary relation of singular
 simplices (`SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain`): the
 composite of chain maps that defines `c f` commutes with the differentials, the differential of
-the generator of `f` is the sum, with the signs `(-1) ^ i`, of the images of the generators of the
-faces `f ∘ dⁱ` under the face inclusions `dⁱ = PLCell.simplexFacetIncl i`
-(`SymplecticGeometry.MFSet.chains_d_chainsLof_singular`), and the composite is natural in the
+the generator of `f` is the sum, with the signs `(-1) ^ i`, of the generators of the faces
+`f ∘ dⁱ` with the maps `dⁱ = PLCell.simplexFacetIncl i`
+(`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`, with the faces read through
+`SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`), which are the images of the
+generators of the faces with the identity under the maps of chains of `dⁱ`
+(`SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`), and the composite is natural in the
 space.
 
 Since `c f` is moreover the point in dimension zero, the composite is the chain map
@@ -269,23 +272,19 @@ theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalO
         (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f n).hom
           (simplexFundamentalChain τ hτ R F (f.comp (PLCell.simplexFacetIncl i))) := by
   rw [simplexFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-    HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- The MF-set of bases of `simplicial Y.hasPrincipalOrbitBundle` is `MFSet.singular` only by
-  -- definition (`simplicial_base`), and the generator's type depends on it, so `rw` does not
-  -- match the boundary lemma of `MFSet.singular` here.
-  erw [MFSet.chains_d_chainsLof_singular R f]
-  rw [map_sum]
+    HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
+    MFSet.chains_d_chainsLof_singular_cast, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [LinearMap.map_smul_of_tower]
+  rw [LinearMap.map_smul_of_tower, MFSet.cast_face_val_simplexFacet_singular]
   congr 1
-  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f,
-    ← Category.assoc, MFSet.chainsMap_comp_chainsPushforward, Category.assoc,
-    τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom,
-    simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
-    ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
-  -- The two sides differ only in reading the cell of the generator of the face on
-  -- `MFSet.singular` or on the MF-set of bases of the simplicial circle MF-set, which are equal
-  -- by definition.
+  conv_rhs => rw [simplexFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+    ← HomologicalComplex.comp_f, Category.assoc,
+    ← τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom, ← Category.assoc,
+    ← MFSet.chainsMap_comp_chainsPushforward, Category.assoc, HomologicalComplex.comp_f,
+    ModuleCat.hom_comp, LinearMap.comp_apply, MFSet.chainsMap_f_chainsLof_apply]
+  -- The generator with the map `id ∘ dⁱ` is the image under `dⁱ` of the generator with the
+  -- identity (`MFSet.CellMapFamily.postcomp_mk_id`), which `rw` does not match: that generator is
+  -- read on `PLCell.simplex n`, the cell of its index only by definition.
   rfl
 
 /-- **`chainsToSingular` after the pushforward from the simplicial circle MF-set is the chain map

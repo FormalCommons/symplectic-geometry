@@ -69,11 +69,14 @@ cochain degree `0`. It is checked on the slice `t = 1_I`, through the quasi-isom
 Off the overlap `V_I ∩ V_J` the support `{0} × L_{p}` is empty
 (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceSupportHom_singleton_eq_empty`), since the
 footprint of a zero of `s_J` in `Y_IJ` lies in both `V_I` and `V_J`. The relative chains of
-`(M, M)` vanish, so there the stalks of `R_IJ` are exact in degree `0` too
-(`TauCeti.ImplicitAtlasWithBoundary.exactAt_partialVirtualComplex_obj_singleton_of_notMem`), and
-the sheaf `𝓗⁰` of `R_IJ` has zero stalks outside `V_I ∩ V_J`
-(`TauCeti.ImplicitAtlasWithBoundary.isZero_stalk_homologyZeroSheaf_partialVirtualComplex`), the
-hypothesis of `TopologicalSpace.Opens.isoExtendByZeroObj`.
+`(M, M)` vanish, and so do those of the boundary slice, so there the stalks of `R_IJ` and of
+the absolute partial virtual complex are exact in degree `0` too
+(`TauCeti.ImplicitAtlasWithBoundary.exactAt_partialVirtualComplex_obj_singleton_of_notMem`,
+`TauCeti.ImplicitAtlasWithBoundary.exactAt_absolutePartialVirtualComplex_obj_singleton_of_notMem`),
+and the sheaves `𝓗⁰` of both have zero stalks outside `V_I ∩ V_J`
+(`TauCeti.ImplicitAtlasWithBoundary.isZero_stalk_homologyZeroSheaf_partialVirtualComplex`,
+`TauCeti.ImplicitAtlasWithBoundary.isZero_stalk_homologyZeroSheaf_absolutePartialVirtualComplex`),
+the hypothesis of `TopologicalSpace.Opens.isoExtendByZeroObj`.
 
 Local orientability of the atlas is not used.
 
@@ -182,6 +185,21 @@ theorem exactAt_localChainComplex_deformationSliceSupportHom_singleton_of_notMem
     (finite_deformationSliceSupportHom_singleton hIJ hJB p) _ fun y hy ↦
       by rw [deformationSliceSupportHom_singleton_eq_empty hIJ hJB hp] at hy; exact hy.elim
 
+/-- **The relative cone on the slice at a point off the overlap.** For `I ⊆ J ⊆ B` and a point
+`p` of `X` outside `V_I ∩ V_J`, the library's relative cone of the boundary slice `N` in
+`M = E_(B ∖ I) × Y_IJ`, along the supports `{0} × L_K` and in degree `d + m_B`, is exact at `{p}`
+in every cochain degree, since both supports are empty
+(`deformationSliceSupportHom_singleton_eq_empty`). -/
+theorem exactAt_relativeConeKPresheafOf_deformationSliceSupportHom_singleton_of_notMem
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) {p : X}
+    (hp : p ∉ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens X)) (i : ℤ) :
+    ((relativeConeKPresheafOf R (𝒜.deformationSliceBoundary hIJ hJB)
+      (𝒜.deformationSliceSupportHom hIJ hJB) (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
+        (op {p})).ExactAt i :=
+  .of_isZero ((HomologicalComplex.eval _ _ i).map_isZero
+    (SymplecticGeometry.isZero_relativeConeKPresheafOf_obj_of_eq_empty R _
+      (deformationSliceSupportHom_singleton_eq_empty hIJ hJB hp)))
+
 end Chains
 
 variable (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
@@ -237,6 +255,16 @@ theorem exactAt_absolutePartialVirtualSliceComplex_obj_singleton {I J B : Finset
   ExactAt.of_retract ((𝒜.absolutePartialVirtualSliceComplexRetract hΓ hIJ hJB).app (op {p}))
     (exactAt_relativeConeKPresheafOf_deformationSliceSupportHom_singleton _ hIJ hJB p hi)
 
+/-- **The stalks of the absolute partial slice complex off the overlap.** When the orders of the
+isotropy groups are units of `k`, the absolute partial slice complex at a point `p` of `X` outside
+`V_I ∩ V_J` is exact in every cochain degree. -/
+theorem exactAt_absolutePartialVirtualSliceComplex_obj_singleton_of_notMem {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) {p : X}
+    (hp : p ∉ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens X)) (i : ℤ) :
+    ((𝒜.absolutePartialVirtualSliceComplex k hIJ hJB).obj (op {p})).ExactAt i :=
+  ExactAt.of_retract ((𝒜.absolutePartialVirtualSliceComplexRetract hΓ hIJ hJB).app (op {p}))
+    (exactAt_relativeConeKPresheafOf_deformationSliceSupportHom_singleton_of_notMem _ hIJ hJB hp i)
+
 variable [T2Space X]
 
 /-- **The stalks of the partial virtual complex off the overlap.** When the orders of the isotropy
@@ -249,6 +277,17 @@ theorem exactAt_partialVirtualComplex_obj_singleton_of_notMem {I J B : Finset A}
   have := 𝒜.quasiIso_partialVirtualSliceComplexHom_app k hΓ hIJ hJB (op {p})
   (exactAt_iff_of_quasiIsoAt ((𝒜.partialVirtualSliceComplexHom k hIJ hJB).app (op {p})) _).1
     (exactAt_partialVirtualSliceComplex_obj_singleton_of_notMem k hΓ hIJ hJB hp i)
+
+/-- **The stalks of the absolute partial virtual complex off the overlap.** When the orders of the
+isotropy groups are units of `k`, the absolute partial virtual complex of `I ⊆ J ⊆ B` at a point
+`p` of `X` outside `V_I ∩ V_J` is exact in every cochain degree, degree `0` included. -/
+theorem exactAt_absolutePartialVirtualComplex_obj_singleton_of_notMem {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) {p : X}
+    (hp : p ∉ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens X)) (i : ℤ) :
+    ((𝒜.absolutePartialVirtualComplex k I hJB).obj (op {p})).ExactAt i :=
+  have := 𝒜.quasiIso_absolutePartialVirtualSliceComplexHom_app k hΓ hIJ hJB (op {p})
+  (exactAt_iff_of_quasiIsoAt ((𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB).app (op {p}))
+    _).1 (exactAt_absolutePartialVirtualSliceComplex_obj_singleton_of_notMem k hΓ hIJ hJB hp i)
 
 variable [LocallyCompactSpace X]
 
@@ -293,6 +332,20 @@ theorem isPure_absolutePartialVirtualComplex {I J B : Finset A} (hIJ : I ⊆ J) 
       ((𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB).app (op {p})) _).1
       (exactAt_absolutePartialVirtualSliceComplex_obj_singleton k hΓ hIJ hJB p hi)
   locallyBoundedBelow := 𝒜.locallyBoundedBelow_absolutePartialVirtualComplex hΓ I hJB
+
+/-- **The stalks of `H⁰` of the absolute partial complex vanish off the overlap.** For an implicit
+atlas with boundary on a Hausdorff, locally compact space `X`, when the orders of the isotropy
+groups are units of `k`, the sheaf `𝓗⁰` of the pure absolute partial virtual complex of
+`I ⊆ J ⊆ B` (`TopCat.KPresheaf.IsPure.homologyZeroSheaf`) has zero stalk at every point outside
+`V_I ∩ V_J`. -/
+theorem isZero_stalk_homologyZeroSheaf_absolutePartialVirtualComplex {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    ∀ p ∉ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens X),
+      IsZero ((𝒜.isPure_absolutePartialVirtualComplex k hΓ hIJ hJB).homologyZeroSheaf.presheaf.stalk
+        p) :=
+  fun _ hp ↦
+    (𝒜.isPure_absolutePartialVirtualComplex k hΓ hIJ hJB).isZero_stalk_homologyZeroSheaf_of_exactAt
+      (exactAt_absolutePartialVirtualComplex_obj_singleton_of_notMem k hΓ hIJ hJB hp 0)
 
 end TauCeti.ImplicitAtlasWithBoundary
 

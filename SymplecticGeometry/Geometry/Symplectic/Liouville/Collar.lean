@@ -15,6 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
 # Liouville collars of hypersurfaces
@@ -30,6 +32,13 @@ diffeomorphism from an open neighbourhood `D` of `{0} × Q` in `ℝ × Q` onto a
 form `-d(eˢ α)` and `λ` back to `eˢ α`. For compact `Q` the domain may be taken to be a strip
 `(-ε, ε) × Q`. Together with `TauCeti.SmoothEmbedding.exists_liouville_of_isContactForm` this gives
 McDuff–Salamon's Proposition 3.5.31, without its compactness assumption.
+
+Two hypersurfaces `i : Q → M` and `i' : Q → M'`, transverse to Liouville fields `Y` and `Y'` of
+symplectic forms `σ` and `σ'`, that induce the same one-form on `Q` have Liouville collars on a
+common domain `D`, and both pull their forms back to the same symplectization forms on `D`.
+Composing the inverse of one collar with the other gives a diffeomorphism between neighbourhoods
+of the hypersurfaces, `φ_t (i q) ↦ φ'_t (i' q)`, that matches the forms, the primitives and the
+fields.
 
 The forms appear in Tau Ceti's signs (see `design/liouville-structures.md`): Tau Ceti's primitive
 is `ι_Y σ = -λ`, its symplectization of a one-form `β` on `Q` is `eˢ β`, so the book's `-d(eˢ α)`
@@ -62,6 +71,12 @@ resulting injective local diffeomorphism is made a diffeomorphism onto its image
 * `TauCeti.SmoothEmbedding.exists_liouvilleCollar`: a Liouville collar of variable width.
 * `TauCeti.SmoothEmbedding.exists_liouvilleCollar_of_compactSpace`: for compact `Q`, a Liouville
   collar on a strip `(-ε, ε) × Q`.
+* `SymplecticGeometry.IsLiouvilleCollar.mfderiv_apply_one_zero`: a Liouville collar carries the
+  unit vector `(1, 0)` of the factor `ℝ` to the field.
+* `TauCeti.SmoothEmbedding.exists_symplectomorph_flowOut`: two hypersurfaces transverse to
+  Liouville fields and inducing the same one-form have neighbourhoods related by a diffeomorphism
+  that extends the identification of the hypersurfaces and carries one symplectic form, primitive
+  and Liouville field to the other.
 * `TauCeti.SmoothEmbedding.exists_isContactForm_iff_exists_liouville` and
   `TauCeti.SmoothEmbedding.exists_liouvilleCollar_of_isContactForm`: a hypersurface carries a
   contact form `α` with `dα = -i^*σ` exactly when it has a transverse Liouville field nearby;
@@ -138,6 +153,29 @@ theorem range_subset (h : IsLiouvilleCollar σ Y i α Φ φ) : range i ⊆ V := 
   rintro _ ⟨q, rfl⟩
   rw [← h.coe_apply_mk_zero q]
   exact (Φ _).property
+
+omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [FiniteDimensional ℝ E']
+  [J.Boundaryless] in
+/-- A Liouville collar carries the unit vector `(1, 0)` of the factor `ℝ` to the field: its
+differential at each point `p` of `D` sends `(1, 0)` to `Y (Φ p)`. -/
+theorem mfderiv_apply_one_zero (h : IsLiouvilleCollar σ Y i α Φ φ) (p : D) :
+    mfderiv (𝓘(ℝ).prod J) I (fun p ↦ (Φ p : M)) p (1, 0) = Y (Φ p) := by
+  obtain ⟨⟨t, q⟩, hp⟩ := p
+  have hΦφ : (fun p ↦ (Φ p : M)) = φ ∘ Subtype.val := funext h.coe_apply
+  have hφ : MDifferentiableAt (𝓘(ℝ).prod J) I φ (t, q) := by
+    refine (Manifold.mdifferentiableAt_comp_subtype_val_iff (x := (⟨(t, q), hp⟩ : D))).1 ?_
+    rw [← hΦφ]
+    exact mdifferentiableAt_subtypeVal.comp _ (Φ.mdifferentiable (by simp) _)
+  have hs : {s | (s, q) ∈ D} ∈ nhds t :=
+    (D.isOpen.preimage (continuous_id.prodMk continuous_const)).mem_nhds hp
+  have hγ := ((h.isMIntegralCurveOn q).isMIntegralCurveAt hs).hasMFDerivAt
+  rw [hΦφ]
+  refine (Manifold.mfderiv_comp_subtype_val_apply (U := D) (f := φ) (1, 0)).trans ?_
+  refine (hφ.mfderiv_apply_inl_eq_of_eventuallyEq .rfl (1 : ℝ)).trans ?_
+  rw [hγ.mfderiv, h.coe_apply]
+  -- `smulRight 1 v 1 = 1 • v` by definition; `smulRight_apply` cannot rewrite here, as the
+  -- tangent space at `φ (t, q)` is only definitionally the model space `E`.
+  exact one_smul ℝ _
 
 end IsLiouvilleCollar
 
@@ -350,6 +388,90 @@ theorem SmoothEmbedding.exists_liouvilleCollar_of_isContactForm [SecondCountable
   exact ⟨U, hU, hiU, Y, hY, hYσ, hYi, hYα,
     i.exists_liouvilleCollar hσ hdim hU hiU hY hYσ hYi hYα.symm,
     fun _ ↦ i.exists_liouvilleCollar_of_compactSpace hσ hdim hU hiU hY hYσ hYi hYα.symm⟩
+
+variable {H'' M' : Type*} [TopologicalSpace H''] {I' : ModelWithCorners ℝ E H''} [I'.Boundaryless]
+  [TopologicalSpace M'] [ChartedSpace H'' M'] [IsManifold I' ∞ M'] [T2Space M']
+  {σ' : SmoothTwoForm I' M'} {U' : Set M'} {Y' : (x : M') → TangentSpace I' x}
+
+/-- **The flow-out symplectomorphism.** Let `σ` and `σ'` be symplectic forms on `M` and `M'`,
+manifolds of the same dimension, `i : Q → M` and `i' : Q → M'` smooth embeddings of codimension
+one, and `Y`, `Y'` vector fields, smooth and Liouville (`L_Y σ = σ`, `L_Y' σ' = σ'`) on open
+neighbourhoods `U`, `U'` of the images and transverse along `i` and `i'`. If the two hypersurfaces
+induce the same one-form on `Q`, `i^*(ι_Y σ) = i'^*(ι_Y' σ')`, then there is a diffeomorphism
+`Ψ : V ≃ V'` between open neighbourhoods `V ⊆ U` of the image of `i` and `V' ⊆ U'` of the image
+of `i'` with `Ψ ∘ i = i'`, which pulls `σ'` back to `σ` and `ι_Y' σ'` back to `ι_Y σ`, and whose
+differential carries `Y` to `Y'`. Neither field need be complete, or defined as a Liouville
+field outside `U` and `U'`. -/
+theorem SmoothEmbedding.exists_symplectomorph_flowOut [SecondCountableTopology M]
+    [SecondCountableTopology M'] (hσ : σ.IsSymplectic) (hσ' : σ'.IsSymplectic)
+    (i : SmoothEmbedding J I ∞ Q M) (i' : SmoothEmbedding J I' ∞ Q M')
+    (hdim : finrank ℝ E' + 1 = finrank ℝ E)
+    (hU : IsOpen U) (hiU : range i ⊆ U) (hY : ContMDiffOn I I.tangent (⊤ : ℕ∞) (T% Y) U)
+    (hYσ : ∀ x ∈ U, mlieDerivForm Y σ.val x = σ.val x) (hYi : IsTransverseAlong J Y i)
+    (hU' : IsOpen U') (hiU' : range i' ⊆ U')
+    (hY' : ContMDiffOn I' I'.tangent (⊤ : ℕ∞) (T% Y') U')
+    (hYσ' : ∀ x ∈ U', mlieDerivForm Y' σ'.val x = σ'.val x) (hYi' : IsTransverseAlong J Y' i')
+    (hii' : mpullback J I i (RoughForm.interior Y σ.val) =
+      mpullback J I' i' (RoughForm.interior Y' σ'.val)) :
+    ∃ (V : Opens M) (V' : Opens M') (Ψ : V ≃ₘ⟮I, I'⟯ V'),
+      range i ⊆ V ∧ range i' ⊆ V' ∧ (V : Set M) ⊆ U ∧ (V' : Set M') ⊆ U' ∧
+      (∀ (q : Q) (hq : i q ∈ V), (Ψ ⟨i q, hq⟩ : M') = i' q) ∧
+      mpullback I I' (fun x ↦ (Ψ x : M')) σ'.val = mpullback I I (Subtype.val : V → M) σ.val ∧
+      mpullback I I' (fun x ↦ (Ψ x : M')) (RoughForm.interior Y' σ'.val) =
+        mpullback I I (Subtype.val : V → M) (RoughForm.interior Y σ.val) ∧
+      ∀ x : V, mfderiv I I' (fun x ↦ (Ψ x : M')) x (Y x) = Y' (Ψ x) := by
+  obtain ⟨α, hα, -, -⟩ :=
+    i.exists_isContactForm_eq_neg_mpullback_interior hσ hdim hU hiU hY hYσ hYi
+  obtain ⟨ε, hε, hD⟩ := i.exists_pos_forall_liouvilleCollar hσ hdim hU hiU hY hYσ hYi hα
+  obtain ⟨ε', hε', hD'⟩ := i'.exists_pos_forall_liouvilleCollar hσ' hdim hU' hiU' hY' hYσ' hYi'
+    (hα.trans (by rw [hii']))
+  -- The common domain `{|t| < min (ε q) (ε' q)}` of the two collars.
+  let D : Opens (ℝ × Q) := ⟨{p | |p.1| < ε p.2 ∧ |p.1| < ε' p.2},
+    (isOpen_lt (continuous_abs.comp continuous_fst) (ε.continuous.comp continuous_snd)).inter
+      (isOpen_lt (continuous_abs.comp continuous_fst) (ε'.continuous.comp continuous_snd))⟩
+  have hD0 : ∀ q, ((0 : ℝ), q) ∈ D := fun q ↦
+    ⟨by simpa using hε q, by simpa using hε' q⟩
+  have hDs : ∀ p ∈ D, ∀ s ∈ uIcc 0 p.1, (s, p.2) ∈ D := fun p hp s hs ↦ by
+    have := abs_sub_left_of_mem_uIcc hs
+    simp only [sub_zero] at this
+    exact ⟨this.trans_lt hp.1, this.trans_lt hp.2⟩
+  obtain ⟨V, Φ, φ, hVU, hΦ⟩ := hD D hD0 hDs fun p hp ↦ hp.1
+  obtain ⟨V', Φ', φ', hVU', hΦ'⟩ := hD' D hD0 hDs fun p hp ↦ hp.2
+  set Ψ : V ≃ₘ⟮I, I'⟯ V' := Φ.symm.trans Φ'
+  have hΨ : (fun x ↦ (Ψ x : M')) = (fun p ↦ (Φ' p : M')) ∘ Φ.symm := by
+    simp only [Ψ, Diffeomorph.coe_trans, Function.comp_def]
+  have hΦsymm : (fun p ↦ (Φ p : M)) ∘ Φ.symm = Subtype.val := funext fun x ↦ by simp
+  have hΦd (p : D) : MDifferentiableAt (𝓘(ℝ).prod J) I (fun p ↦ (Φ p : M)) p :=
+    mdifferentiableAt_subtypeVal.comp _ (Φ.mdifferentiable (by simp) _)
+  have hΦ'd (p : D) : MDifferentiableAt (𝓘(ℝ).prod J) I' (fun p ↦ (Φ' p : M')) p :=
+    mdifferentiableAt_subtypeVal.comp _ (Φ'.mdifferentiable (by simp) _)
+  have hΨd (x : V) : MDifferentiableAt I I' (fun x ↦ (Ψ x : M')) x :=
+    mdifferentiableAt_subtypeVal.comp _ (Ψ.mdifferentiable (by simp) _)
+  -- Two forms that the collars pull back to the same form on `D` correspond under `Ψ`.
+  have hpb {k : ℕ} {β : RoughForm I M ℝ k} {β' : RoughForm I' M' ℝ k}
+      (h : mpullback (𝓘(ℝ).prod J) I (fun p ↦ (Φ p : M)) β =
+        mpullback (𝓘(ℝ).prod J) I' (fun p ↦ (Φ' p : M')) β') :
+      mpullback I I' (fun x ↦ (Ψ x : M')) β' = mpullback I I (Subtype.val : V → M) β := by
+    funext x
+    rw [hΨ, mpullback_comp_at (Φ.symm.mdifferentiable (by simp) x) (hΦ'd _), ← h,
+      ← mpullback_comp_at (Φ.symm.mdifferentiable (by simp) x) (hΦd _), hΦsymm]
+  have happly (q : Q) (hq : i q ∈ V) : Φ.symm ⟨i q, hq⟩ = ⟨(0, q), hD0 q⟩ := by
+    have h0 : Φ ⟨(0, q), hD0 q⟩ = ⟨i q, hq⟩ := Subtype.ext (hΦ.coe_apply_mk_zero q)
+    rw [← h0, Φ.symm_apply_apply]
+  refine ⟨V, V', Ψ, hΦ.range_subset, hΦ'.range_subset, hVU, hVU', fun q hq ↦ ?_,
+    hpb (hΦ.mpullback_eq.trans hΦ'.mpullback_eq.symm),
+    hpb (hΦ.mpullback_interior_eq.trans hΦ'.mpullback_interior_eq.symm), fun x ↦ ?_⟩
+  · simp only [Ψ, Diffeomorph.coe_trans, Function.comp_apply, happly q hq]
+    exact hΦ'.coe_apply_mk_zero q
+  · -- The chain rule for `Ψ ∘ Φ = Φ'` at `p = Φ⁻¹ x`, applied to `(1, 0)`.
+    obtain ⟨p, rfl⟩ : ∃ p, Φ p = x := ⟨Φ.symm x, Φ.apply_symm_apply x⟩
+    have hcomp : (fun x ↦ (Ψ x : M')) ∘ Φ = fun p ↦ (Φ' p : M') := funext fun p ↦ by simp [Ψ]
+    have hΦ1 : mfderiv (𝓘(ℝ).prod J) I Φ p (1, 0) = Y (Φ p) :=
+      (Manifold.mfderiv_subtype_val_comp_apply (f := Φ) (1, 0)).symm.trans
+        (hΦ.mfderiv_apply_one_zero p)
+    have h := mfderiv_comp_apply p (hΨd (Φ p)) (Φ.mdifferentiable (by simp) p) (1, 0)
+    rw [hcomp, hΦ'.mfderiv_apply_one_zero, hΦ1] at h
+    rw [← h, Diffeomorph.coe_trans, Function.comp_apply, Φ.symm_apply_apply]
 
 end TauCeti
 
