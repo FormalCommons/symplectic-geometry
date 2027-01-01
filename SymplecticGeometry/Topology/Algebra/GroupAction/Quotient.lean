@@ -38,15 +38,15 @@ section FstSnd
 variable {M α β : Type*} [SMul M α] [SMul M β] [TopologicalSpace α] [TopologicalSpace β]
 
 /-- The first projection `α × β → α`, as an equivariant map `MulActionHom.fst`, is continuous. -/
-@[to_additive /-- The first projection `α × β → α`, as an equivariant map `AddActionHom.fst`, is
-continuous. -/]
+@[to_additive (attr := fun_prop) /-- The first projection `α × β → α`, as an equivariant map
+`AddActionHom.fst`, is continuous. -/]
 theorem continuous_fst : Continuous (fst M α β) := by
   rw [fst_apply]
   exact _root_.continuous_fst
 
 /-- The second projection `α × β → β`, as an equivariant map `MulActionHom.snd`, is continuous. -/
-@[to_additive /-- The second projection `α × β → β`, as an equivariant map `AddActionHom.snd`, is
-continuous. -/]
+@[to_additive (attr := fun_prop) /-- The second projection `α × β → β`, as an equivariant map
+`AddActionHom.snd`, is continuous. -/]
 theorem continuous_snd : Continuous (snd M α β) := by
   rw [snd_apply]
   exact _root_.continuous_snd
