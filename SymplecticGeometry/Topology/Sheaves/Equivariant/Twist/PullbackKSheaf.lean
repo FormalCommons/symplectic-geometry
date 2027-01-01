@@ -34,16 +34,18 @@ identification, the action `EquivariantStructure.kPushforwardAction` of `g` on t
 
 ## Main results
 
+* `SymplecticGeometry.twistPullbackKSheafIso`: for an endofunctor `G` of `k`-modules that
+  preserves limits and filtered colimits and an isomorphism `φ` from a sheaf `P` to the sheaf of
+  `R`, the isomorphism from the K-sheaf of `G(c^* P)` to `K' ↦ G(R(c(K')))`, and
+  `SymplecticGeometry.map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app`, the
+  same isomorphism on the germs of the pullbacks of sections of `P`.
 * `SymplecticGeometry.EquivariantStructure.pullback_kPushforwardAction_app_comp`: the untwisted
   statement, for the K-sheaf of `c^* P` with the structure `e.pullback c _`.
 * `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp`: the
   statement for `Hom(L, c^* P)` with the twisted structure, for a finitely presented `L`.
 * `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso`: the
-  same for a sheaf `P` with its own equivariant structure and an isomorphism to the sheaf of `R`,
-  read in `R` through that isomorphism.
-* `SymplecticGeometry.ihom_map_pullbackPushforwardUnit_app_kGerm_twist_pullback_of_iso`: the
-  isomorphism from the K-sheaf of `Hom(L, c^* P)` to `K' ↦ Hom(L, R(c(K')))` of the previous
-  statement, on the germs of the pullbacks of sections of `P`.
+  same for a sheaf `P` with its own equivariant structure and an isomorphism `φ` to the sheaf of
+  `R`, read in `R` through `twistPullbackKSheafIso` for `G = Hom(L, -)`.
 
 ## Implementation notes
 
@@ -74,6 +76,87 @@ open CategoryTheory TopologicalSpace Opposite TopCat
 universe u
 
 namespace SymplecticGeometry
+
+section TwistPullbackKSheafIso
+
+variable {X Y : TopCat.{u}} [T2Space X] [LocallyCompactSpace X] [T2Space Y]
+  [LocallyCompactSpace Y] {k : Type u} [CommRing k] {c : X ⟶ Y} (hc : Function.Injective c)
+  {R : KSheaf (ModuleCat.{u} k) Y} (G : ModuleCat.{u} k ⥤ ModuleCat.{u} k)
+  [Limits.PreservesLimitsOfSize.{u, u} G] [Limits.PreservesFilteredColimitsOfSize.{u, u} G]
+  {P : TopCat.Sheaf (ModuleCat.{u} k) Y}
+
+/-- **The K-sheaf of a twisted pullback of a sheaf isomorphic to that of a K-sheaf.** Let
+`c : X ⟶ Y` be an injective continuous map of locally compact Hausdorff spaces, `R` a K-sheaf of
+`k`-modules on `Y`, `G` an endofunctor of `k`-modules that preserves limits and filtered colimits,
+and `φ : P ≅ (sheafEquivKSheaf _ Y).inverse.obj R` an isomorphism from a sheaf `P` on `Y` to the
+sheaf of `R`. This is the isomorphism from the K-sheaf (`TopCat.sheafEquivKSheaf`) of the sheaf
+`G(c^* P)` to the K-sheaf `K ↦ G(R(c(K)))`: the K-sheaf of `G(c^* φ)`, followed by
+`TopCat.KSheaf.sheafComposePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`. On germs it
+is described by `map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app`. -/
+noncomputable def twistPullbackKSheafIso
+    (φ : P ≅ (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R) :
+    (sheafEquivKSheaf (ModuleCat.{u} k) X).functor.obj
+        ((sheafCompose _ G).obj ((Sheaf.pullback (ModuleCat.{u} k) c).obj P)) ≅
+      (KSheaf.compose G).obj ((KSheaf.pullback c hc).obj R) :=
+  (sheafEquivKSheaf _ X).functor.mapIso
+      ((sheafCompose _ G).mapIso ((Sheaf.pullback _ c).mapIso φ) ≪≫
+        KSheaf.sheafComposePullbackIso G hc R) ≪≫
+    (sheafEquivKSheaf _ X).counitIso.app _
+
+theorem twistPullbackKSheafIso_def
+    (φ : P ≅ (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R) :
+    twistPullbackKSheafIso hc G φ =
+      (sheafEquivKSheaf _ X).functor.mapIso
+          ((sheafCompose _ G).mapIso ((Sheaf.pullback _ c).mapIso φ) ≪≫
+            KSheaf.sheafComposePullbackIso G hc R) ≪≫
+        (sheafEquivKSheaf _ X).counitIso.app _ :=
+  (rfl)
+
+/-- The morphism of `twistPullbackKSheafIso`: the K-sheaf morphism of `G(c^* φ)` followed by
+`TopCat.KSheaf.sheafComposePullbackIso`, and then the counit of `TopCat.sheafEquivKSheaf`. -/
+theorem twistPullbackKSheafIso_hom
+    (φ : P ≅ (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R) :
+    (twistPullbackKSheafIso hc G φ).hom =
+      (sheafEquivKSheaf _ X).functor.map
+          ((sheafCompose _ G).map ((Sheaf.pullback (ModuleCat.{u} k) c).map φ.hom) ≫
+            (KSheaf.sheafComposePullbackIso G hc R).hom) ≫
+        (sheafEquivKSheaf _ X).counitIso.hom.app _ := by
+  rw [twistPullbackKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.trans_hom,
+    Functor.mapIso_hom, Functor.mapIso_hom, Iso.app_hom]
+
+/-- **`twistPullbackKSheafIso` on germs.** Take a section of `P` over an open `V ⊆ Y`, send it by
+the unit `P ⟶ c_* c^* P` to a section of `c^* P` over `c⁻¹(V)`, apply `G`, and take its germ
+along a compact `K ⊆ c⁻¹(V)`. Then `twistPullbackKSheafIso hc G φ` at `K`, read in `G((c^* R)(K))`
+by `TopCat.KSheaf.compose_obj_obj_obj`, sends it to `G` of the section read in `R` through `φ`,
+its component on `c(K)`, and this component read in `(c^* R)(K)` by
+`TopCat.KSheaf.pullback_obj_obj_obj`. -/
+theorem map_pullbackPushforwardUnit_app_kGerm_twistPullbackKSheafIso_hom_app
+    (φ : P ≅ (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R) (V : Opens Y) (K : Compacts X)
+    (hK : (K : Set X) ⊆ (Opens.map c).obj V) :
+    G.map ((Sheaf.pullbackPushforwardUnit c P).app (op V)) ≫
+        Presheaf.kGerm ((sheafCompose _ G).obj
+          ((Sheaf.pullback (ModuleCat.{u} k) c).obj P)).obj K ((Opens.map c).obj V) hK ≫
+        (twistPullbackKSheafIso hc G φ).hom.hom.app (op K) ≫
+        eqToHom (KSheaf.compose_obj_obj_obj _ _ (op K)) =
+      G.map (φ.hom.hom.app (op V) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ Y R V) ≫
+        R.obj.kRestrict V (K.map c c.hom.continuous)
+          (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hK) ≫
+        eqToHom (KSheaf.pullback_obj_obj_obj hc R K).symm) := by
+  rw [twistPullbackKSheafIso_hom]
+  -- the counit of `sheafEquivKSheaf` sends the germ along `K` to the component on `K`
+  refine (whisker_eq _
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{u} k) _ K _
+      hK _)).trans ?_
+  -- `φ` passes through the unit by naturality, and the twisted pullback reads a section over
+  -- `c⁻¹(V)` through its components on `c(K)`
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
+    Functor.whiskerRight_app, Category.assoc, ← Functor.map_comp_assoc,
+    ← Sheaf.pullbackPushforwardUnit_naturality_app, Functor.map_comp, Category.assoc,
+    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
+
+end TwistPullbackKSheafIso
 
 namespace EquivariantStructure
 
@@ -330,10 +413,10 @@ theorem twist_pullback_kPushforwardAction_app_comp (g : G) (K : Compacts W)
 /-- **The action of `g` on the K-sheaf of a twisted pullback, for a sheaf isomorphic to that of
 `R`.** The form of `twist_pullback_kPushforwardAction_app_comp` for a sheaf `P` on `Y` with an
 equivariant structure `e'` and an isomorphism `φ : P ≅ (sheafEquivKSheaf _ Y).inverse.obj R`. The
-map `Φ` is then preceded by `Hom(L, c^* -)` of `φ`, and the hypothesis on `a` reads the sections
-of `P` in `R` through `φ`: for every open `V ⊇ C`, the isomorphism of `g` of `e'` over `V`,
-followed by `φ` over `V` and the component on `C`, is `φ` over `(ρ g)⁻¹(V)`, followed by the
-component on `C` and by `a`. -/
+map `Φ` is replaced by `twistPullbackKSheafIso hc (ihom L) φ`, which is `Φ` preceded by
+`Hom(L, c^* -)` of `φ`, and the hypothesis on `a` reads the sections of `P` in `R` through `φ`:
+for every open `V ⊇ C`, the isomorphism of `g` of `e'` over `V`, followed by `φ` over `V` and the
+component on `C`, is `φ` over `(ρ g)⁻¹(V)`, followed by the component on `C` and by `a`. -/
 theorem twist_pullback_kPushforwardAction_app_comp_of_iso {P : TopCat.Sheaf (ModuleCat.{u} k) Y}
     (φ : P ≅ (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R)
     (e' : EquivariantStructure ρ P) (g : G) (K : Compacts W)
@@ -348,21 +431,16 @@ theorem twist_pullback_kPushforwardAction_app_comp_of_iso {P : TopCat.Sheaf (Mod
         φ.hom.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
           eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ Y R _) ≫ R.obj.kRestrict _ _ hV' ≫ a) :
     (((e'.pullback c hcσ).twist τ).kPushforwardAction p hp hpp g).app (op K) ≫
-        ((sheafEquivKSheaf _ X).functor.map
-            ((sheafCompose _ (ihom (ModuleCat.of k L))).map
-                ((Sheaf.pullback (ModuleCat.{u} k) c).map φ.hom) ≫
-              (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom) ≫
-          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
+        (twistPullbackKSheafIso hc (ihom (ModuleCat.of k L)) φ).hom.hom.app
+          (op (Compacts.properPreimage hpp K)) ≫
         eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
         (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)) =
-      ((sheafEquivKSheaf _ X).functor.map
-            ((sheafCompose _ (ihom (ModuleCat.of k L))).map
-                ((Sheaf.pullback (ModuleCat.{u} k) c).map φ.hom) ≫
-              (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom) ≫
-          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
+      (twistPullbackKSheafIso hc (ihom (ModuleCat.of k L)) φ).hom.hom.app
+          (op (Compacts.properPreimage hpp K)) ≫
         eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
         (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)) ≫
         (ihom (ModuleCat.of k L)).map a ≫ (MonoidalClosed.pre (ModuleCat.ofHom (τ g⁻¹))).app _ := by
+  rw [twistPullbackKSheafIso_hom]
   -- the structure on the sheaf of `R` for which `φ` is equivariant
   let e := ofIso e' φ.symm
   have hφ : IsHom e' e φ.hom := IsHom.inv (φ := φ.symm) (isHom_ofIso e' φ.symm)
@@ -390,53 +468,5 @@ theorem twist_pullback_kPushforwardAction_app_comp_of_iso {P : TopCat.Sheaf (Mod
 end Twist
 
 end EquivariantStructure
-
-section Germ
-
-variable {X Y : TopCat.{u}} [T2Space X] [LocallyCompactSpace X] [T2Space Y]
-  [LocallyCompactSpace Y] {k : Type u} [CommRing k] {c : X ⟶ Y} (hc : Function.Injective c)
-  {R : KSheaf (ModuleCat.{u} k) Y} {L : Type u} [AddCommGroup L] [Module k L]
-  [Module.FinitePresentation k L]
-
-/-- **The K-sheaf of a twisted pullback on germs, for a sheaf isomorphic to that of `R`.** Let
-`φ : P ≅ (sheafEquivKSheaf _ Y).inverse.obj R` and let `Φ` be the map of
-`twist_pullback_kPushforwardAction_app_comp_of_iso`: the K-sheaf of `Hom(L, c^* -)` of `φ`,
-followed by `TopCat.KSheaf.sheafComposePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`.
-Take a section of `P` over an open `V ⊆ Y`, send it by the unit `P ⟶ c_* c^* P` to a section of
-`c^* P` over `c⁻¹(V)`, apply `Hom(L, -)`, and take its germ along a compact `K ⊆ c⁻¹(V)`. Then `Φ`
-at `K`, read in `Hom(L, (c^* R)(K))` by `TopCat.KSheaf.compose_obj_obj_obj`, sends it to
-`Hom(L, -)` of the section read in `R` through `φ`, its component on `c(K)`, and this component
-read in `(c^* R)(K)` by `TopCat.KSheaf.pullback_obj_obj_obj`. -/
-theorem ihom_map_pullbackPushforwardUnit_app_kGerm_twist_pullback_of_iso
-    {P : TopCat.Sheaf (ModuleCat.{u} k) Y}
-    (φ : P ≅ (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R) (V : Opens Y) (K : Compacts X)
-    (hK : (K : Set X) ⊆ (Opens.map c).obj V) :
-    (ihom (ModuleCat.of k L)).map ((Sheaf.pullbackPushforwardUnit c P).app (op V)) ≫
-        Presheaf.kGerm ((sheafCompose _ (ihom (ModuleCat.of k L))).obj
-          ((Sheaf.pullback (ModuleCat.{u} k) c).obj P)).obj K ((Opens.map c).obj V) hK ≫
-        ((sheafEquivKSheaf _ X).functor.map
-            ((sheafCompose _ (ihom (ModuleCat.of k L))).map
-                ((Sheaf.pullback (ModuleCat.{u} k) c).map φ.hom) ≫
-              (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom) ≫
-          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op K) ≫
-        eqToHom (KSheaf.compose_obj_obj_obj _ _ (op K)) =
-      (ihom (ModuleCat.of k L)).map (φ.hom.hom.app (op V) ≫
-        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ Y R V) ≫
-        R.obj.kRestrict V (K.map c c.hom.continuous)
-          (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hK) ≫
-        eqToHom (KSheaf.pullback_obj_obj_obj hc R K).symm) := by
-  -- the counit of `sheafEquivKSheaf` sends the germ along `K` to the component on `K`
-  refine (whisker_eq _
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{u} k) _ K _
-      hK _)).trans ?_
-  -- `φ` passes through the unit by naturality, and the twisted pullback reads a section over
-  -- `c⁻¹(V)` through its components on `c(K)`
-  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
-    Functor.whiskerRight_app, Category.assoc, ← Functor.map_comp_assoc,
-    ← Sheaf.pullbackPushforwardUnit_naturality_app, Functor.map_comp, Category.assoc,
-    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
-    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
-
-end Germ
 
 end SymplecticGeometry
