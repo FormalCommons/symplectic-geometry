@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # Linear homotopies of asymptotically holomorphic sequences
@@ -135,7 +136,7 @@ theorem eventually_homotopy_contMDiff_and_norm_complexAntilinearPart_lt_norm_com
     with k hk₀ hk₁ hk
   -- The joint smoothness in `(t, y)`.
   have hc : ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ, ℂ) ∞ fun q : unitInterval × M ↦ ((q.1 : ℝ) : ℂ) :=
-    Complex.ofRealCLM.contMDiff.comp (contMDiff_subtypeVal_Icc.comp contMDiff_fst)
+    (contMDiff_subtypeVal_Icc.comp contMDiff_fst).ofReal
   have h₀ : ContMDiff ((𝓡∂ 1).prod I) (I.prod 𝓘(ℝ, 𝕃 k)) ∞
       fun q : unitInterval × M ↦ TotalSpace.mk' (𝕃 k) q.2 (s₀ k q.2) :=
     hk₀.comp contMDiff_snd

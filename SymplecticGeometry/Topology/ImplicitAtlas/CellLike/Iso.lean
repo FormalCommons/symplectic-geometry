@@ -356,6 +356,14 @@ theorem relabel_toIso (Φ : σ.Iso σ') : (Φ.relabel f hf).toIso = Φ.toIso.rel
 theorem relabel_orderIso (Φ : σ.Iso σ') : (Φ.relabel f hf).orderIso = Φ.orderIso :=
   (rfl)
 
+/-- Equal isomorphisms `Φ = Ψ` have equal relabellings. The type of `Φ.relabel f hf` depends on `Φ`
+through a proof that the footprints of the target cover `X`, so `simp` does not rewrite `Φ` inside
+it by itself; this congruence lemma lets it do so, as the two types agree by proof irrelevance. -/
+@[congr]
+theorem relabel_congr {Φ Ψ : σ.Iso σ'} (h : Φ = Ψ) : Φ.relabel f hf = Ψ.relabel f hf := by
+  subst h
+  rfl
+
 end Relabel
 
 section Transport
@@ -539,9 +547,6 @@ theorem relabelRelabelSymmIso_toIso :
     (σ.relabelRelabelSymmIso e).toIso = 𝒜.toCore.relabelRelabelSymmIso e := by
   rw [relabelRelabelSymmIso, Iso.trans_toIso, Iso.trans_toIso, relabelRelabelIso_toIso,
     relabelCongrIso_toIso, relabelReflIso_toIso, ImplicitAtlas.Core.relabelRelabelSymmIso_def]
-  -- The two sides differ only in implicit arguments, `(𝒜.relabel f hf).toCore` on one side and
-  -- `𝒜.toCore.relabel f hf` on the other, which are equal by definition (`toCore_relabel`).
-  rfl
 
 @[simp]
 theorem relabelRelabelSymmIso_orderIso :
@@ -576,9 +581,6 @@ theorem Iso.relabelSymm_toIso {h : ⋃ I : Finset A', 𝒜.footprint (I.map e.to
         (ℬ.toCore.iUnion_footprint_map_of_surjective _ e.symm.surjective)).trans
         (𝒜.toCore.relabelRelabelSymmIso e) := by
   rw [relabelSymm, trans_toIso, relabel_toIso, relabelRelabelSymmIso_toIso]
-  -- As for `relabelRelabelSymmIso_toIso`, the two sides differ only in implicit arguments that are
-  -- equal by definition (`toCore_relabel`).
-  rfl
 
 @[simp]
 theorem Iso.relabelSymm_orderIso {h : ⋃ I : Finset A', 𝒜.footprint (I.map e.toEmbedding) = univ}
