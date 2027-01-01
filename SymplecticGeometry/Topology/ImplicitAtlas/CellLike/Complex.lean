@@ -57,7 +57,13 @@ diagrams is the inclusion of closed strata `partialVirtualDiagramIicInclusion` f
 (`partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι`),
 `virtualComplexStratumMap_eq_intervalDiagramTotalMap_partialVirtualDiagramIicInclusion` writes
 `virtualComplexStratumMap` without the boundary atlas, as the map of flag totals of that
-inclusion followed by the reindexing. On the top summand `R_BB`
+inclusion followed by the reindexing. That map of flag totals commutes with the reindexing for
+any `s ≤ t` and any change of virtual dimension, with no sign
+(`intervalDiagramTotalMap_partialVirtualDiagramIicInclusion_comp_virtualComplexReindexIso_hom`):
+Tau Ceti's reindexing is, up to one constant sign, the map of flag totals of the library's
+reindexing of partial virtual diagrams (`virtualComplexReindexIso_hom_eq`), which commutes with the
+inclusion of closed strata, and the signs of `σ.restrictAtlas s` and `σ.restrictAtlas t` agree.
+On the top summand `R_BB`
 of the virtual complex of `σ.restrictAtlas s`,
 `pushforward_map_virtualComplexTopι_comp_virtualComplexStratumMap` writes
 `virtualComplexStratumMap` as the map of top partial complexes
@@ -300,6 +306,56 @@ theorem pushforward_map_virtualComplexTopι_comp_virtualComplexStratumMap :
       (σ.restrictAtlas t) k hΓ B
   exact (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ _) h).trans (Category.assoc _ _ _)))
+
+open KPresheaf in
+/-- **The inclusion of closed strata on flag totals commutes with the reindexing.** For `s ≤ t`
+and `n + m = n'`, the map of flag totals of the inclusion of closed strata
+`partialVirtualDiagramIicInclusion`, formed in the virtual dimension `n'` and read between the
+pushforwards along `X^≤s → X` and `X^≤t → X` of the virtual complexes of `σ.restrictAtlas s` and
+`σ.restrictAtlas t` (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`), followed by the
+pushforward of Tau Ceti's reindexing `virtualComplexReindexIso` of `σ.restrictAtlas t` from `n'`
+to `n`, is the pushforward of the reindexing of `σ.restrictAtlas s` followed by the shift by `-m`
+of the same map formed in the virtual dimension `n`. There is no sign: both reindexings carry the
+same sign `(-1)^(m n)` (`TauCeti.ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq`). -/
+@[reassoc]
+theorem intervalDiagramTotalMap_partialVirtualDiagramIicInclusion_comp_virtualComplexReindexIso_hom
+    (h : s ≤ t) {n n' : ℤ} (m : ℤ) (hn : n + m = n') :
+    ((intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas s).partialVirtualDiagram k hΓ n' B) _).inv ≫
+        intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion h k hΓ n' B) ≫
+        (intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas t).partialVirtualDiagram k hΓ n' B) _).hom) ≫
+      (pushforward _ _).map ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B m hn).hom =
+    (pushforward _ _).map ((σ.restrictAtlas s).virtualComplexReindexIso k hΓ B m hn).hom ≫
+      Functor.whiskerRight
+        ((intervalDiagramTotalPushforwardIso _
+            (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+            ((σ.restrictAtlas s).partialVirtualDiagram k hΓ n B) _).inv ≫
+          intervalDiagramTotalMap _ (σ.partialVirtualDiagramIicInclusion h k hΓ n B) ≫
+          (intervalDiagramTotalPushforwardIso _
+            (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+            ((σ.restrictAtlas t).partialVirtualDiagram k hΓ n B) _).hom)
+        (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-m)) := by
+  -- the sign `(-1)^(m n)` of both reindexings, moved out of the pushforwards; stated for arbitrary
+  -- K-presheaves, so that the virtual complexes are matched with flag totals by unification
+  have key : ∀ {Y₁ Y₂ Z : TopCat.{u}} (f₁ : Y₁ ⟶ Z) (p₁ : IsProperMap f₁) (f₂ : Y₂ ⟶ Z)
+      (p₂ : IsProperMap f₂) {P P' : KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₁}
+      {Q Q' : KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₂}
+      (a : (pushforward f₁ p₁).obj P ⟶ (pushforward f₂ p₂).obj Q) (x : Q ⟶ Q') (y : P ⟶ P')
+      (b : (pushforward f₁ p₁).obj P' ⟶ (pushforward f₂ p₂).obj Q') (c : ℤˣ),
+      a ≫ (pushforward f₂ p₂).map x = (pushforward f₁ p₁).map y ≫ b →
+        a ≫ (pushforward f₂ p₂).map (c • x) = (pushforward f₁ p₁).map (c • y) ≫ b := by
+    intro _ _ _ _ _ _ _ _ _ _ _ a x y b c H
+    rw [Units.smul_def, Units.smul_def, pushforward_map_smul, pushforward_map_smul,
+      Preadditive.comp_zsmul, Preadditive.zsmul_comp, H]
+  rw [ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq,
+    ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq]
+  exact key _ _ _ _ _ _ _ _ _
+    (intervalDiagramTotalMap_pushforward_comp_map_intervalDiagramTotalShiftIso_hom m _ _ _ _ _ _ _
+      _ _ (σ.partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom
+        h hΓ B m hn))
 
 end Untwisted
 
