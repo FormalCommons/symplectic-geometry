@@ -3260,15 +3260,16 @@ operator.
   fixed `g`, or at `g = 0`, through the square below.
 - *Kernels, cokernels and index.* These are never compared through an
   equality of Banach spaces. Each comparison is a square `D_l ∘ i = j ∘ D_h`
-  with `i`, `j` injective, `j` of dense range, `D_l` of closed range, and
-  the gain: `D_l ξ ∈ range j` implies `ξ ∈ range i`. Tau Ceti's
+  with `i`, `j` injective, `j` of dense range, `D_l` Fredholm, and the
+  gain: `D_l ξ ∈ range j` implies `ξ ∈ range i`. Tau Ceti's
   `LinearMap.map_ker_eq_ker_of_regularity` then gives that `i` maps
-  `ker D_h` onto `ker D_l`, and `LinearMap.comap_range_eq_range_of_regularity`,
-  with the closed and dense ranges, that `D_h` is onto exactly when `D_l`
-  is (`Algebra/Module/LinearMap/Index.lean`). So, read as sections, the
-  kernels of all classes are one space, and surjectivity does not depend
-  on the class; the index is the dimension of that kernel where the
-  operators are onto, which is where the gluing uses it.
+  `ker D_h` onto `ker D_l`; `LinearMap.comap_range_eq_range_of_regularity`
+  with `ContinuousLinearMap.IsFredholm.range_sup_range_eq_top` that `D_h`
+  is onto exactly when `D_l` is (`Algebra/Module/LinearMap/Index.lean`);
+  and `IsFredholm.of_regularity` and `IsFredholm.index_eq_of_regularity`
+  (`Analysis/Fredholm/Regularity.lean`) that `D_h` is Fredholm with the
+  index of `D_l`. So, read as sections, the kernels of all classes are one
+  space, and neither surjectivity nor the index depends on the class.
 
 **At `g = 0` and at a kept node.** At `g = 0` no node is smoothed, and
 `X^{k,p}_0` is the product over the components of `x`, with the pair of
@@ -3299,13 +3300,14 @@ codomains likewise.
 - *`j` has dense range*, as above, and is an inclusion by the same
   computation at order `k - 1` for one-forms, whose flat and anchored
   readings differ by the factor `|z|` of `η(∂_s)`.
-- *`D_l` has closed range.* After subtracting the anchor, an anchored end
+- *`D_l` is Fredholm.* After subtracting the anchor, an anchored end
   is a weighted end of a cylinder whose limit operator, shifted by `δ_b`,
   has no kernel, since `δ_b` is not the rate of an angular mode; the
   anchors add finitely many dimensions. So `D_l` is Fredholm by the
   weighted theory of `Regular/Sobolev/Weighted/` and Tau Ceti's
-  `Analysis/Sobolev/Cylinder/` at order one, and at order `k` by the gain
-  above.
+  `Analysis/Sobolev/Cylinder/` at order one, and at order `k` by
+  `IsFredholm.of_regularity` applied to the inclusion into order one and
+  the gain in `k` above.
 - *The gain.* Let `ξ ∈ X^{k,p}_0` with `D_0 ξ` a flat `W^{k-1,p}`
   one-form. On a disc about a node, `ξ` is continuous, and its flat
   gradient is integrable: `∫ |∇_z ξ| dx dy` is a constant times
