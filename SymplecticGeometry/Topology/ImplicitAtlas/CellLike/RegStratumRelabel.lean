@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum.B
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.BoundaryMapNaturality
 
 /-!
 # The closed strata of a relabelled cell-like stratification
@@ -48,6 +49,14 @@ This file states this, and compares their orientation sheaves, equivariantly:
   of the closed stratum of the relabelling. This is
   `isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`, in the namespace
   `TauCeti.IsManifoldBoundaryPair`, for the two closed strata.
+* `pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationSheafIso_hom`: the
+  boundary maps `regStratumBoundaryMap` of the closed strata of `σ.relabel f hf` at `I` and of `σ`
+  at `f I` agree under `relabelRegStratumIicOrientationSheafIso`, up to the identification of the
+  inverse images along the square `ofHom_inclusion_comp_relabelRegStratumIicHomeomorph`. It is
+  `pushforward_map_regStratumBoundaryMap_of_homeomorph` (`CellLike/BoundaryMapNaturality.lean`)
+  for these homeomorphisms, whose dimensions agree by `Finset.sum_map`, turned into this inverse
+  image form by adjunction (`relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm`,
+  `TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app`).
 
 The statements follow those of `CellLike/Restrict/Basic.lean` for the restricted stratification
 (`restrictRegStratumIicHomeomorph`, `isHom_restrictRegStratumIicOrientationSheafIso_hom`), with a
@@ -316,6 +325,83 @@ theorem isHom_relabelRegStratumIicOrientationSheafIso_hom :
     (σ.relabelRegStratumIicHomeomorph_restrictAction f hf I s)
 
 end Equivariant
+
+section BoundaryMap
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
+  {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
+  (k : Type u) [Ring k] {A' : Type*} [DecidableEq A'] (f : A' ↪ A)
+  (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) (I : Finset A')
+
+open _root_.TopCat
+
+open IsManifoldBoundaryPair in
+/-- `relabelRegStratumIicOrientationSheafIso k f hf I s` is the adjoint transpose, under
+`φ^* ⊣ φ_*` for `φ = relabelRegStratumIicHomeomorph f hf I s`, of the inverse of the transport
+`orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` along `φ` of the
+orientation sheaf of the closed stratum of `s` of `σ.relabel f hf` at `I`. -/
+theorem relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm (s : S) :
+    (σ.relabelRegStratumIicOrientationSheafIso k f hf I s).hom =
+      ((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k)
+          (isoOfHomeo (X := of _) (Y := of _)
+            (σ.relabelRegStratumIicHomeomorph f hf I s)).hom).homEquiv _ _).symm
+        ((σ.isManifoldBoundaryPair_regStratumIic (I.map f)
+          s).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
+          ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s) (by rw [Finset.sum_map])
+          (σ.relabelRegStratumIicHomeomorph f hf I s)).inv := by
+  rw [relabelRegStratumIicOrientationSheafIso_def,
+    ← homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
+    Equiv.symm_apply_apply]
+
+/-- **The boundary maps of the relabelled stratification.** For `s < t` with
+`dim t = dim s + 1`, write `φ_s`, `φ_t` for the homeomorphisms `relabelRegStratumIicHomeomorph`
+of the closed strata of `s` and `t` of `σ.relabel f hf` at `I` with those of `σ` at `f I`,
+`i'`, `i` for the inclusions of the closed strata of `s` in those of `t`, for the relabelled
+stratification and for `σ`, and `C_s`, `C_t` for the comparisons
+`relabelRegStratumIicOrientationSheafIso k f hf I s` and `… t` of the orientation sheaves.
+
+Then the inverse image along `φ_s` of the boundary map `σ.regStratumBoundaryMap (I.map f) k`,
+followed by `C_s`, is the identification `φ_s^* i^* ≅ i'^* φ_t^*` of the square
+`ofHom_inclusion_comp_relabelRegStratumIicHomeomorph`, followed by `i'^*` of `C_t` and by the
+boundary map `(σ.relabel f hf).regStratumBoundaryMap I k`. -/
+theorem pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationSheafIso_hom
+    {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
+    (Sheaf.pullback (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
+        (σ.relabelRegStratumIicHomeomorph f hf I s)).hom).map
+        (σ.regStratumBoundaryMap (I.map f) k hst hdim) ≫
+      (σ.relabelRegStratumIicOrientationSheafIso k f hf I s).hom =
+    (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+        (σ.ofHom_inclusion_comp_relabelRegStratumIicHomeomorph f hf I hst.le).symm).hom.app
+        ((σ.isManifoldBoundaryPair_regStratumIic (I.map f) t).orientationSheaf k) ≫
+      (Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hst.le)))).map
+        (σ.relabelRegStratumIicOrientationSheafIso k f hf I t).hom ≫
+      (σ.relabel f hf).regStratumBoundaryMap I k hst hdim := by
+  have key := pushforward_map_regStratumBoundaryMap_of_homeomorph (σ.relabel f hf) σ I (I.map f)
+    k (e := id) hst hst hdim hdim (by rw [Finset.sum_map]; rfl) _ _
+    (σ.relabelRegStratumIioHomeomorph f hf I t)
+    (σ.ofHom_inclusion_comp_relabelRegStratumIicHomeomorph f hf I hst.le)
+    fun z ↦ congrArg Subtype.val (σ.inclusion_relabelRegStratumIioHomeomorph f hf I t z)
+  -- solve the pushforward form for `σ.regStratumBoundaryMap (I.map f) k` followed by the inverse
+  -- of the pushforward transport at `s`
+  rw [← Iso.eq_comp_inv, Category.assoc, Category.assoc, eq_comm, ← Iso.app_inv, Iso.inv_comp_eq,
+    ← Functor.mapIso_hom, ← Iso.eq_inv_comp, Functor.mapIso_inv, Iso.app_hom] at key
+  -- both comparisons are adjoint transposes of pushforward transports; transpose the claim under
+  -- `φ_s^* ⊣ (φ_s)_*` and move the base change morphism to the inverse image side
+  rw [relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm,
+    relabelRegStratumIicOrientationSheafIso_hom_eq_homEquiv_symm,
+    ← Adjunction.homEquiv_naturality_left_symm, key,
+    Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom, ← Category.assoc,
+    Adjunction.homEquiv_naturality_right_symm,
+    Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app, Category.assoc]
+
+end BoundaryMap
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
