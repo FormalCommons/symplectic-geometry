@@ -574,6 +574,35 @@ theorem ofHom_preimageValInclusion_comp_regLocusSliceFootprint {I J : Finset A} 
   ext x
   exact (congrArg Subtype.val (𝒜.coe_regLocusSliceInterFootprint_apply h hY x)).symm
 
+/-- **The footprint maps of the slice commute with maps of the sets.** Let `Y₁`, `Y₂` be sets of
+`X_J^reg` and `Y₁'`, `Y₂'` sets of `X_I^reg` on which the footprint maps `Yᵢ ↓∩ C_IJ → Yᵢ'` are
+defined, `u : Y₁ → Y₂` and `u' : Y₁' → Y₂'` maps over the identities of the regular loci, and
+`v : Y₁ ↓∩ C_IJ → Y₂ ↓∩ C_IJ` a map with `v ≫ ι₂ = ι₁ ≫ u` for the inclusions `ιᵢ` into `Yᵢ`.
+Then `v` and `u'` commute with the footprint maps, as a square of `TopCat`. -/
+theorem comp_ofHom_regLocusSliceInterFootprint {I J : Finset A} (h : I ⊆ J)
+    {Y₁ Y₂ : Set (𝒜.regLocus J)} {Y₁' Y₂' : Set (𝒜.regLocus I)}
+    (hY₁ : ∀ y : 𝒜.regLocusSlice h,
+      𝒜.regLocusSliceFootprint h y ∈ Y₁' ↔ (y : 𝒜.regLocus J) ∈ Y₁)
+    (hY₂ : ∀ y : 𝒜.regLocusSlice h,
+      𝒜.regLocusSliceFootprint h y ∈ Y₂' ↔ (y : 𝒜.regLocus J) ∈ Y₂)
+    {u : TopCat.of Y₁ ⟶ TopCat.of Y₂} {u' : TopCat.of Y₁' ⟶ TopCat.of Y₂'}
+    {v : TopCat.of (Y₁ ↓∩ 𝒜.regLocusSlice h) ⟶ TopCat.of (Y₂ ↓∩ 𝒜.regLocusSlice h)}
+    (hu : u ≫ TopCat.ofHom (ContinuousMap.subtypeVal Y₂) =
+      TopCat.ofHom (ContinuousMap.subtypeVal Y₁))
+    (hu' : u' ≫ TopCat.ofHom (ContinuousMap.subtypeVal Y₂') =
+      TopCat.ofHom (ContinuousMap.subtypeVal Y₁'))
+    (sqW : v ≫ TopCat.ofHom (ContinuousMap.subtypeVal (Y₂ ↓∩ 𝒜.regLocusSlice h)) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (Y₁ ↓∩ 𝒜.regLocusSlice h)) ≫ u) :
+    v ≫ TopCat.ofHom (𝒜.regLocusSliceInterFootprint h hY₂) =
+      TopCat.ofHom (𝒜.regLocusSliceInterFootprint h hY₁) ≫ u' := by
+  ext y : 1
+  refine Subtype.ext ?_
+  -- the inclusion of `Y₂'` after `u'` is that of `Y₁'` (`hu'`)
+  refine Eq.trans ?_ (ConcreteCategory.congr_hom hu' _).symm
+  refine congrArg (𝒜.regLocusSliceFootprint h) (Subtype.ext ?_)
+  exact (congrArg Subtype.val (ConcreteCategory.congr_hom sqW y)).trans
+    (ConcreteCategory.congr_hom hu _)
+
 /-- **The footprint map of the slice in a set is a local homeomorphism.** For `I ⊆ J` and sets
 `Y` of `X_J^reg` and `Y'` of `X_I^reg` such that a point of `C_IJ` lies in `Y` exactly when `ψ_IJ`
 sends it into `Y'`, the footprint map `Y ↓∩ C_IJ → Y'` is a local homeomorphism: it is the

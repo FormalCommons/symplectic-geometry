@@ -546,11 +546,9 @@ theorem ofIsLocalHomeomorph_virtualOrientationSheafIso_id {g : TopCat.of X ⟶ T
   rw [ofIsLocalHomeomorph_chartIso, regZeroSetTwistedOrientationPullbackIso_id] at hI
   -- the restriction to `Z_I` of `TopCat.Sheaf.pullbackIdIso`, with the square `hψg I` read from
   -- the side of the base
-  have hP := congrArg Iso.hom
-    (Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso (hψg I).symm
-      (𝒜.virtualOrientationSheaf k))
-  rw [Sheaf.pullbackCompIsoOfComm_symm_app] at hP
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom] at hI hP ⊢
+  have hP := Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_pullbackIdIso_hom_app (hψg I)
+    (𝒜.virtualOrientationSheaf k)
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom] at hI ⊢
   rw [hI, eqToIso_refl, Iso.refl_hom, Category.id_comp,
     ← cancel_epi ((Sheaf.pullbackCompIsoOfComm _ (hψg I)).hom.app _), reassoc_of% hP,
     Iso.hom_inv_id_app_assoc]
