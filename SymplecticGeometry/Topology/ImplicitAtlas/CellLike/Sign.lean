@@ -145,8 +145,8 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 `ℤ`-module `L`, such as the line `o_t` of a stratum: the coordinate in the basis `1 ⊗ b ()` of
 the scalar extension (`Module.Basis.baseChangeEquivSelf`), as an isomorphism with the unit
 (`Module.Basis.baseChangeIsoSelf`). It depends only on `b`, so orientation data with the same
-line at a stratum, such as those of a relabelled, transported or reindexed stratification, give
-the same isomorphism. -/
+line at a stratum, such as those of a relabelled or transported stratification or along a change
+of poset, give the same isomorphism. -/
 def topLineIsoUnit {L : ModuleCat.{u} ℤ} (b : Module.Basis Unit ℤ L) :
     ModuleCat.of k (k ⊗[ℤ] L) ≅ 𝟙_ (ModuleCat.{u} k) :=
   b.baseChangeIsoSelf k
