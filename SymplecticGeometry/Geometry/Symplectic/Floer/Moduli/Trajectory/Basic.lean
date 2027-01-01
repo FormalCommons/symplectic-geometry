@@ -761,6 +761,17 @@ theorem normalizationMap_eq_of_mk_eq (u : D.punctured → Y) (c : Y) {z : Σ _ :
   rw [D.normalizationMap_of_mem u c (hp ▸ p.property)]
   exact congrArg u (Subtype.ext hp)
 
+/-- `normalizationMap u c` takes the same value at two points of the normalization with the same
+class in the glued curve. -/
+theorem normalizationMap_eq_of_mk_eq_mk (u : D.punctured → Y) (c : Y)
+    {z z' : Σ _ : D.V, OnePoint ℂ}
+    (h : Quotient.mk (gluedRelSetoid D.data) z = Quotient.mk (gluedRelSetoid D.data) z') :
+    D.normalizationMap u c z = D.normalizationMap u c z' := by
+  by_cases hz : Quotient.mk (gluedRelSetoid D.data) z ∈ D.punctured
+  · rw [D.normalizationMap_eq_of_mk_eq u c (p := ⟨_, hz⟩) rfl,
+      D.normalizationMap_eq_of_mk_eq u c (p := ⟨_, hz⟩) h.symm]
+  · rw [D.normalizationMap_of_notMem u c hz, D.normalizationMap_of_notMem u c (h ▸ hz)]
+
 /-- **A map on the normalization, followed by a map `g`**, is the map on the normalization of
 `g ∘ u`, with the value `g c`. -/
 theorem comp_normalizationMap {Y' : Type*} (g : Y → Y') (u : D.punctured → Y) (c : Y) :
