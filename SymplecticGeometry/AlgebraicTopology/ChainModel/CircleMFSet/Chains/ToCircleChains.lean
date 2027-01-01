@@ -431,6 +431,8 @@ def toCircleChains :
       rw [circleChains.borelChainMap_app]
       exact δ_fibreFillingCochain_add_comp_borelChainMap P R e τ hτ w)
 
+/-- `toCircleChains` is `CochainComplex.mappingCone.lift` of the cocycle of the transfer through a
+triangulation and the cochain of the filling chains. -/
 lemma toCircleChains_def :
     toCircleChains P R e τ hτ w =
       CochainComplex.mappingCone.lift ((circleChains.borelChainMap (ModuleCat.{0} R)).app
@@ -473,7 +475,6 @@ theorem toCircleChains_comp_triangleMor₃ :
   rw [toCircleChains_def, circleChains.triangleMor₃_def]
   exact CochainComplex.mappingCone.lift_comp_triangle_mor₃ _ _ _ _
 
-open scoped CategoryTheory.Prod in
 /-- **`toCircleChains` followed by the transfer** [Pardon2016, §8.7, proof of Lemma 8.7.10].
 Followed by the transfer `(circleChains.transfer R).app P` of the cone to the shifted relative
 chains of `P`, the chain map `toCircleChains P R e τ hτ w`, as a cochain of degree `0`, is minus
@@ -495,7 +496,6 @@ theorem toCircleChains_comp_transfer :
     Cocycle.coe_neg, Cochain.neg_comp, transferTriangulationCocycle_comp_proj,
     Cochain.rightShift_neg]
 
-open scoped CategoryTheory.Prod in
 /-- **`toCircleChains` followed by the transfer, in each degree** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. From the cochain degree $-(n+1)$ of the equivariant chains of degree `n`, the
 chain map `toCircleChains P R e τ hτ w` followed by the transfer `(circleChains.transfer R).app P`
