@@ -9,16 +9,17 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BreakNeck
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNeck.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Lift
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.CenteredIncl
 
 /-!
-# The map on the moved domain before pregluing
+# The preglued map
 
 Let `x` be a thickened trajectory and `g` a gluing parameter with a small motion `hy`. The
 preglued map lives on the glued domain `g.glueDomain`, which glues the moved domain
-`g.deformDomain`. This file defines the map on the normalization of the moved domain from which
-the preglued map is obtained by `TrajectoryDomain.gluePuncturedLift`, piece by piece, for radii
-`r` of the neck discs:
+`g.deformDomain`. This file defines it (`ThickenedTrajectory.pregluedMap`) as the punctured lift
+`TrajectoryDomain.gluePuncturedLift` of a map on the normalization of the moved domain, which it
+first defines piece by piece, for radii `r` of the neck discs:
 
 * in the closed neck disc of radius `r e.1` at a branch `e` of a node with nonzero gluing
   parameter, at the centred coordinate `w` of `g.deformDomain`, the map is a neck map read in `w`
@@ -59,10 +60,14 @@ necks (`TreeCurve.offNecks`, for the same radii `r`) on the two sides of `f` wit
 under `TrajectoryDomain.glueIncl` have the same value. They are the points at centred coordinates
 `w`, `w'` with `w * w' = τ` and `‖w‖, ‖w'‖ < r f`
 (`TreeCurve.NeckDiscs.exists_centeredPoint_of_smoothingIncl_eq`), so both lie in closed neck
-discs, where the two neck maps agree (`GluingParam.bubbleNeckMap_not_div`). The results at a break
-and at a bubble node are cases of the hypothesis of `TrajectoryDomain.gluePuncturedLift_glueIncl`.
-The rest of the compatibility with the plumbing relation, the preglued map itself and its
-regularity are later steps.
+discs, where the two neck maps agree (`GluingParam.bubbleNeckMap_not_div`). At a node with vanishing
+gluing parameter the two flag points are identified, and the map takes the same value at both:
+neither lies in a neck disc (`StableCurve.TreeCurve.NeckDiscs.centeredPoint_ne_flagPoint`), and
+both read `x.u` at the node of `x.domain` (`GluingParam.mk_domainMotion_symm_flagPoint`). By the
+plumbing relation (`StableCurve.TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`) these
+three cases are all, so the map satisfies the hypothesis of
+`TrajectoryDomain.gluePuncturedLift_glueIncl`, and the preglued map takes at the image of each
+point off the necks the value of the map there. Its regularity is a later step.
 
 ## Main definitions
 
@@ -74,6 +79,10 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
 * `movedNeckMap`: the neck map of a branch, in the centred coordinate.
 * `movedDomainMap`: the map on the normalization of the moved domain.
 
+In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
+
+* `pregluedMap`: the preglued map on the punctured glued domain.
+
 ## Main results
 
 * `movedDomainMap_of_forall_ne`: off the closed neck discs, the map is `x.u` read through the
@@ -81,8 +90,11 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
 * `movedDomainMap_centeredPoint`, `movedDomainMap_centeredPoint_breakNode`,
   `movedDomainMap_centeredPoint_bubble`: in a closed neck disc, it is the neck map of its branch;
   at a break, `BreakChart.neckMap`, and at a bubble node, `GluingParam.bubbleNeckMap`.
+* `exists_breakNeckCoord_eq_of_mul_eq`: at a glued break, the points of the neck of the two
+  branches at two centred coordinates `w`, `w'` that the plumbing identifies, `w w' = a j ^ (2π)`,
+  have the same first coordinate and second coordinates that differ by an integer.
 * `movedNeckMap_breakNode_eq_of_mul_eq`: at a glued break, the neck maps of the two branches
-  agree at two centred coordinates `w`, `w'` that the plumbing identifies, `w w' = a j ^ (2π)`.
+  agree at two centred coordinates `w`, `w'` that the plumbing identifies.
 * `movedNeckMap_bubble_eq_of_mul_eq`: at a bubble node with nonzero parameter `τ`, the neck maps
   of the two branches agree at two centred coordinates with `w w' = τ`.
 * `movedDomainMap_eq_of_glueIncl_eq`: at a node with nonzero gluing parameter where the neck maps
@@ -97,6 +109,17 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
 * `movedDomainMap_centeredPoint_not_of_mul_eq`, `movedDomainMap_eq_of_glueIncl_eq_bubble`: at a
   bubble node with nonzero parameter, the map takes the same value at points identified by the
   plumbing, in centred coordinates and for points off the necks.
+* `movedDomainMap_flagPoint_not`, `movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks`: the map takes
+  the same value at the two flag points of a node with vanishing parameter, and at any two points
+  off the necks with the same image in the glued domain, at any node.
+* `pregluedMap_glueIncl`: the preglued map at the image of a point off the necks is the map on
+  the moved domain there, and `eq_pregluedMap`: a map with these values is the preglued map;
+  `pregluedMap_glueIncl_of_forall_ne`,
+  `pregluedMap_glueIncl_centeredPoint_breakNode`, `pregluedMap_glueIncl_centeredPoint_bubble`:
+  so it is `x.u` read through the domain motion off the neck discs, `BreakChart.neckMap` on the
+  neck of a glued break and `GluingParam.bubbleNeckMap` on the neck of a bubble node.
+* `pregluedMap_zero`: at `g = 0`, the preglued map is `x.u`, through
+  `GluingParam.glueDomainZeroIso`.
 
 ## References
 
@@ -251,68 +274,75 @@ theorem movedNeckMap_bubble (hF : Module.finrank ℝ F = Module.finrank ℝ E)
   classical
   rw [movedNeckMap_def, dite_eq_right_of_eq_false (eq_false f.property)]
 
-/-- The case of `GluingParam.movedNeckMap_breakNode_eq_of_mul_eq` where `b` is the side of the
-cylinder `j`. -/
-private theorem neckMap_breakNeckCoord_eq_of_mul_eq (hF : Module.finrank ℝ F = Module.finrank ℝ E)
-    {j : Fin x.domain.length} (hj : 0 < g.breakParam j) {w w' : ℂ}
-    (hww : w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ)) {b : Bool}
-    (hb : b = (x.domain.breakBranch j).2) :
-    (x.breakChart hF j).neckMap (g.breakNeckLength j) (g.breakNeckCoord j b w) =
-      (x.breakChart hF j).neckMap (g.breakNeckLength j) (g.breakNeckCoord j (!b) w') := by
-  have hpos : 0 < g.breakParam j ^ (2 * π) := Real.rpow_pos_of_pos hj _
-  have hw : w ≠ 0 := by
-    rintro rfl
-    rw [zero_mul, eq_comm, Complex.ofReal_eq_zero] at hww
-    exact hpos.ne' hww
-  have hw' : w' ≠ 0 := by
-    rintro rfl
-    rw [mul_zero, eq_comm, Complex.ofReal_eq_zero] at hww
-    exact hpos.ne' hww
-  -- The moduli: `log ‖w‖ + log ‖w'‖ = 2π log (a j)`.
-  have hnorm : Real.log ‖w‖ + Real.log ‖w'‖ = 2 * π * Real.log (g.breakParam j) := by
-    rw [← Real.log_mul (norm_ne_zero_iff.2 hw) (norm_ne_zero_iff.2 hw'), ← norm_mul, hww,
-      Complex.norm_real, Real.norm_of_nonneg hpos.le, Real.log_rpow hj]
-  -- The arguments: `arg w + arg w' ∈ 2πℤ`, since `w w'` is a positive real.
-  obtain ⟨n, hn⟩ : ∃ n : ℤ, n • (2 * π) = Complex.arg w + Complex.arg w' := by
-    have h := Complex.arg_mul_coe_angle hw hw'
-    rw [hww, Complex.arg_ofReal_of_nonneg hpos.le, ← Real.Angle.coe_add, eq_comm] at h
-    exact Real.Angle.coe_eq_zero_iff.1 (by exact_mod_cast h)
-  rw [zsmul_eq_mul] at hn
-  have hb' : (!b) ≠ (x.domain.breakBranch j).2 := by simp [hb]
-  rw [breakNeckCoord_of_eq g hb, breakNeckCoord_of_ne g hb', Complex.cylinderCoord_fst,
-    Complex.cylinderCoord_fst]
-  have h₁ : -(Real.log ‖w‖ / (2 * π)) - g.breakNeckLength j =
-      Real.log ‖w'‖ / (2 * π) + g.breakNeckLength j := by
-    rw [breakNeckLength_def]
-    field_simp
-    linarith
-  have h₂ : -Complex.arg w / (2 * π) = Complex.arg w' / (2 * π) + ((-n : ℤ) : ℝ) := by
+/-- **The points of the neck at two centred coordinates that the plumbing identifies.** For a
+positive break parameter `a j = g.breakParam j` and two centred coordinates `w`, `w'` with
+`w * w' = a j ^ (2π)`, the point `g.breakNeckCoord j b w` of the side `b` and the point
+`g.breakNeckCoord j (!b) w'` of the other side have the same first coordinate, and second
+coordinates that differ by an integer `n`. -/
+theorem exists_breakNeckCoord_eq_of_mul_eq {j : Fin x.domain.length} (hj : 0 < g.breakParam j)
+    {w w' : ℂ} (hww : w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ)) (b : Bool) :
+    ∃ n : ℤ, g.breakNeckCoord j b w =
+      ((g.breakNeckCoord j (!b) w').1, (g.breakNeckCoord j (!b) w').2 + n) := by
+  -- The case where `b` is the side of the cylinder `j`; the other follows by exchanging `w`, `w'`.
+  have key : ∀ {w w' : ℂ}, w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ) →
+      ∀ {b : Bool}, b = (x.domain.breakBranch j).2 → ∃ n : ℤ, g.breakNeckCoord j b w =
+        ((g.breakNeckCoord j (!b) w').1, (g.breakNeckCoord j (!b) w').2 + n) := by
+    intro w w' hww b hb
+    have hpos : 0 < g.breakParam j ^ (2 * π) := Real.rpow_pos_of_pos hj _
+    have hw : w ≠ 0 := by
+      rintro rfl
+      rw [zero_mul, eq_comm, Complex.ofReal_eq_zero] at hww
+      exact hpos.ne' hww
+    have hw' : w' ≠ 0 := by
+      rintro rfl
+      rw [mul_zero, eq_comm, Complex.ofReal_eq_zero] at hww
+      exact hpos.ne' hww
+    -- `w w'` is the positive real `a j ^ (2π)`, with cylindrical coordinates `(log (a j), 0)`.
+    have hc := Complex.cylinderCoord_mul hw hw'
+    rw [hww, Complex.cylinderCoord_ofReal_of_nonneg hpos.le, Real.log_rpow hj] at hc
+    have h₁ := congrArg Prod.fst hc
+    have h₂ := congrArg Prod.snd hc
+    rw [Prod.fst_add, Complex.cylinderCoord_fst, Complex.cylinderCoord_fst] at h₁
+    rw [Prod.snd_add, Complex.cylinderCoord_snd, Complex.cylinderCoord_snd, ← AddCircle.coe_add,
+      eq_comm, AddCircle.coe_eq_zero_iff] at h₂
+    obtain ⟨n, hn⟩ := h₂
+    rw [zsmul_eq_mul, mul_one] at hn
+    have hb' : (!b) ≠ (x.domain.breakBranch j).2 := by simp [hb]
+    refine ⟨-n, ?_⟩
+    rw [breakNeckCoord_of_eq g hb, breakNeckCoord_of_ne g hb', Complex.cylinderCoord_fst,
+      Complex.cylinderCoord_fst, breakNeckLength_def]
+    refine Prod.ext ?_ ?_
+    · field_simp at h₁ ⊢
+      linarith
+    · push_cast
+      field_simp at hn ⊢
+      linarith
+  by_cases hb : b = (x.domain.breakBranch j).2
+  · exact key hww hb
+  · have hb' : (!b) = (x.domain.breakBranch j).2 := by
+      revert hb
+      cases b <;> cases (x.domain.breakBranch j).2 <;> simp
+    obtain ⟨n, hn⟩ := key (w := w') (w' := w) (by rwa [mul_comm]) hb'
+    rw [Bool.not_not] at hn
+    refine ⟨-n, ?_⟩
+    rw [hn]
+    refine Prod.ext rfl ?_
     push_cast
-    field_simp
-    linarith
-  rw [h₁, h₂, BreakChart.neckMap_add_int]
+    ring
 
 /-- **The neck maps of the two branches of a glued break agree across the plumbing.** For a
 positive break parameter `a j = g.breakParam j` and two centred coordinates `w`, `w'` that the
 plumbing of the break identifies, `w * w' = a j ^ (2π)`, the neck map of the branch
 `(x.domain.breakNode j, b)` at `w` equals that of the other branch `(x.domain.breakNode j, !b)`
 at `w'`: the two points of the neck have the same first coordinate, and second coordinates that
-differ by an integer. -/
+differ by an integer (`GluingParam.exists_breakNeckCoord_eq_of_mul_eq`). -/
 theorem movedNeckMap_breakNode_eq_of_mul_eq (hF : Module.finrank ℝ F = Module.finrank ℝ E)
     {j : Fin x.domain.length} (hj : 0 < g.breakParam j) {w w' : ℂ}
     (hww : w * w' = ((g.breakParam j ^ (2 * π) : ℝ) : ℂ)) (b : Bool) :
     g.movedNeckMap hF (x.domain.breakNode j, b) w =
       g.movedNeckMap hF (x.domain.breakNode j, !b) w' := by
-  rw [movedNeckMap_breakNode, movedNeckMap_breakNode]
-  by_cases hb : b = (x.domain.breakBranch j).2
-  · exact g.neckMap_breakNeckCoord_eq_of_mul_eq hF hj hww hb
-  · have hb' : (!b) = (x.domain.breakBranch j).2 := by
-      revert hb
-      cases b <;> cases (x.domain.breakBranch j).2 <;> simp
-    have h := g.neckMap_breakNeckCoord_eq_of_mul_eq hF hj (w := w') (w' := w)
-      (by rwa [mul_comm]) hb'
-    rw [Bool.not_not] at h
-    exact h.symm
+  obtain ⟨n, hn⟩ := g.exists_breakNeckCoord_eq_of_mul_eq hj hww b
+  rw [movedNeckMap_breakNode, movedNeckMap_breakNode, hn, BreakChart.neckMap_add_int]
 
 /-- **The neck maps of the two branches of a bubble node agree across the plumbing.** For a
 bubble node `f` with nonzero node parameter `τ = g.nodeParam f` and two centred coordinates `w`,
@@ -549,6 +579,95 @@ theorem movedDomainMap_eq_of_glueIncl_eq_breakNode
   rw [glueParam_deformDomain, TrajectoryDomain.glueParam_breakNode] at hww
   exact g.movedNeckMap_breakNode_eq_of_mul_eq hF ((g.breakParam_nonneg j).lt_of_ne' hj) hww b
 
+/-- The map takes the same value at two points that lie in no closed neck disc of a node with
+nonzero gluing parameter and whose points read through the inverse of the domain motion have the
+same class in the glued curve of `x.domain`. -/
+private theorem movedDomainMap_eq_of_mk_eq {p q : Σ _ : g.deformDomain.V, OnePoint ℂ}
+    (hpn : ∀ (e : x.domain.Flag × Bool) (w : ℂ),
+      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 → ‖w‖ ≤ r e.1 →
+        g.deformDomain.centeredPoint e w ≠ p)
+    (hqn : ∀ (e : x.domain.Flag × Bool) (w : ℂ),
+      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 → ‖w‖ ≤ r e.1 →
+        g.deformDomain.centeredPoint e w ≠ q)
+    (hpq : Quotient.mk (gluedRelSetoid x.domain.data) ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ =
+      Quotient.mk (gluedRelSetoid x.domain.data) ⟨q.1, (g.domainMotion hy q.1).symm q.2⟩) :
+    movedDomainMap hF hy r p = movedDomainMap hF hy r q := by
+  classical
+  by_cases hp : Quotient.mk (gluedRelSetoid x.domain.data)
+      ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ ∈ x.domain.punctured
+  · rw [movedDomainMap_of_forall_ne hF hy hpn hp, movedDomainMap_of_forall_ne hF hy hqn (hpq ▸ hp)]
+    exact congrArg x.u (Subtype.ext hpq)
+  · have hq : Quotient.mk (gluedRelSetoid x.domain.data)
+        ⟨q.1, (g.domainMotion hy q.1).symm q.2⟩ ∉ x.domain.punctured := hpq ▸ hp
+    rw [movedDomainMap_def, movedDomainMap_def,
+      dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, h⟩ ↦ hpn e w he hw h),
+      dite_eq_right_of_eq_false (eq_false hp),
+      dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, h⟩ ↦ hqn e w he hw h),
+      dite_eq_right_of_eq_false (eq_false hq)]
+
+/-- **The map agrees at the two flag points of a node with vanishing gluing parameter.** If the
+radii `r` fit the necks of the moved domain and the gluing parameter of the node `f` vanishes, the
+map takes the same value at the flag points of the branches `(f, b)` and `(f, !b)`: neither lies
+in a neck disc, and both read `x.u` at the node `f` of `x.domain`. -/
+theorem movedDomainMap_flagPoint_not
+    (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    {f : x.domain.Flag} (hf : g.deformDomain.glueParam g.glueBreakParam g.nodeParam f = 0)
+    (b : Bool) :
+    movedDomainMap hF hy r (flagPoint g.deformDomain.data (f, !b)) =
+      movedDomainMap hF hy r (flagPoint g.deformDomain.data (f, b)) :=
+  movedDomainMap_eq_of_mk_eq hF hy (fun _ _ he hw ↦ hr.centeredPoint_ne_flagPoint
+      (fun h ↦ he (by rw [h]; exact hf)) hw)
+    (fun _ _ he hw ↦ hr.centeredPoint_ne_flagPoint (fun h ↦ he (by rw [h]; exact hf)) hw)
+    ((mk_domainMotion_symm_flagPoint hy (f, !b)).trans
+      (mk_domainMotion_symm_flagPoint hy (f, b)).symm)
+
+/-- **The map agrees across the plumbing.** If the radii `r` fit the necks of the moved domain,
+the map takes the same value at two points off the necks with the same image in the glued domain
+under `TrajectoryDomain.glueIncl`. This is the hypothesis of
+`TrajectoryDomain.gluePuncturedLift_glueIncl`.
+
+By the plumbing relation (`StableCurve.TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`),
+such points are equal, or the two flag points of a node with vanishing gluing parameter
+(`GluingParam.movedDomainMap_flagPoint_not`), or on the two sides of a glued break
+(`GluingParam.movedDomainMap_eq_of_glueIncl_eq_breakNode`) or of a bubble node with nonzero node
+parameter (`GluingParam.movedDomainMap_eq_of_glueIncl_eq_bubble`). -/
+theorem movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks
+    (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    {h : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r} {ha : 0 ≤ g.glueBreakParam}
+    {p q : Σ _ : g.deformDomain.V, OnePoint ℂ}
+    (hp : p ∈ g.deformDomain.offNecks g.deformDomain.centeredCoord
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hq : q ∈ g.deformDomain.offNecks g.deformDomain.centeredCoord
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hpq : TrajectoryDomain.glueIncl h ha p = TrajectoryDomain.glueIncl h ha q) :
+    movedDomainMap hF hy r p = movedDomainMap hF hy r q := by
+  rcases (hr.smoothingIncl_eq_smoothingIncl_iff g.deformDomain.specialVector_ne_zero hp hq).1
+      ((TrajectoryDomain.glueIncl_eq_glueIncl_iff h ha).1 hpq) with
+    rfl | ⟨f, s, hf, rfl, rfl⟩ | ⟨⟨f, b⟩, ht, hs, htg, -⟩
+  · rfl
+  · simp only [StableCurve.TreeCurve.ofHomogeneous_specialVector, Sigma.eta,
+      NodalGluing.Marking.specialPoint_inl]
+    simpa only [Bool.not_not] using movedDomainMap_flagPoint_not hF hy hr hf (!s)
+  · have hps : (flagPoint g.deformDomain.data (f, b)).1 = p.1 := by
+      rw [← serreGraph_src]
+      exact hs
+    have hqs : (flagPoint g.deformDomain.data (f, !b)).1 = q.1 := by
+      rw [← htg, SerreGraph.tgt_def, serreGraph_rev, serreGraph_src]
+    by_cases hb : f ∈ range x.domain.breakNode
+    · obtain ⟨j, rfl⟩ := hb
+      have hj : g.breakParam j ≠ 0 := by
+        rw [glueParam_deformDomain] at ht
+        exact (TrajectoryDomain.glueParam_breakNode_eq_zero_iff (t := g.nodeParam)
+          (ha := g.breakParam_nonneg j)).not.1 ht
+      exact movedDomainMap_eq_of_glueIncl_eq_breakNode hF hy hr hj hp hq hps hqs hpq
+    · have hf : g.nodeParam (⟨f, hb⟩ : {f : x.domain.Flag // f ∉ range x.domain.breakNode}).val
+          ≠ 0 := by
+        rwa [← g.glueParam_deformDomain_of_notMem_range hb]
+      exact movedDomainMap_eq_of_glueIncl_eq_bubble hF hy hr hf hp hq hps hqs hpq
+
 /-- **The map when every parameter vanishes.** If every break parameter and every node parameter
 of `g` vanishes, then at a point `p = (v, w)` whose point `(v, (g.domainMotion hy v)⁻¹ w)` lies in
 the punctured domain of `x.domain`, the map is the value of `x.u` there: no node has a neck. -/
@@ -580,6 +699,148 @@ theorem movedDomainMap_zero (hy : (0 : x.GluingParam).IsSmallMotion)
   rfl
 
 end GluingParam
+
+/-! ### The preglued map -/
+
+open GluingParam
+
+variable (hF : Module.finrank ℝ F = Module.finrank ℝ E) {g : x.GluingParam}
+  {r : x.domain.Flag → ℝ}
+  (hr : g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+    (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+  (hy : g.IsSmallMotion)
+
+variable (x g) in
+/-- **The preglued map** on the punctured glued domain `g.glueDomain ⟨r, hr⟩`, for chart data of
+dimension `hF`, radii `r` that fit the necks of the moved domain and a small motion `hy`: the
+punctured lift `TrajectoryDomain.gluePuncturedLift` of the map `GluingParam.movedDomainMap` on
+the normalization of the moved domain. That map agrees across the plumbing
+(`GluingParam.movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks`), so the preglued map sends the
+image of each point `p` off the necks to the value of that map at `p`
+(`ThickenedTrajectory.pregluedMap_glueIncl`). -/
+def pregluedMap : (g.glueDomain ⟨r, hr⟩).punctured → M :=
+  TrajectoryDomain.gluePuncturedLift hr ⟨r, hr⟩ g.glueBreakParam_nonneg (movedDomainMap hF hy r)
+
+theorem pregluedMap_def :
+    x.pregluedMap hF g hr hy =
+      TrajectoryDomain.gluePuncturedLift hr ⟨r, hr⟩ g.glueBreakParam_nonneg
+        (movedDomainMap hF hy r) :=
+  (rfl)
+
+/-- **The preglued map at the image of a point off the necks.** At the image under
+`TrajectoryDomain.glueIncl` of a point `p` off the necks whose class lies in the punctured moved
+domain, the preglued map is `GluingParam.movedDomainMap` at `p`. -/
+theorem pregluedMap_glueIncl {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
+    (hp : p ∈ g.deformDomain.offNecks g.deformDomain.centeredCoord
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hpD : Quotient.mk _ p ∈ g.deformDomain.punctured) :
+    x.pregluedMap hF g hr hy ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩
+      g.glueBreakParam_nonneg p,
+      TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+      movedDomainMap hF hy r p := by
+  rw [pregluedMap_def]
+  exact TrajectoryDomain.gluePuncturedLift_glueIncl
+    (fun p hp _ q hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks hF hy hr hp hq hpq)
+    hp hpD
+
+/-- **Uniqueness of the preglued map.** A map on the punctured glued domain `g.glueDomain ⟨r, hr⟩`
+that sends the image under `TrajectoryDomain.glueIncl` of each point `p` off the necks, whose
+class lies in the punctured moved domain, to `GluingParam.movedDomainMap` at `p` is the preglued
+map. -/
+theorem eq_pregluedMap {u : (g.glueDomain ⟨r, hr⟩).punctured → M}
+    (hu : ∀ p (hp : p ∈ g.deformDomain.offNecks g.deformDomain.centeredCoord
+        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+      (hpD : Quotient.mk _ p ∈ g.deformDomain.punctured),
+        u ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩ g.glueBreakParam_nonneg p,
+          TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+          movedDomainMap hF hy r p) :
+    u = x.pregluedMap hF g hr hy := by
+  rw [pregluedMap_def]
+  exact TrajectoryDomain.eq_gluePuncturedLift
+    (fun _ hp _ _ hq _ hpq ↦ movedDomainMap_eq_of_glueIncl_eq_of_mem_offNecks hF hy hr hp hq hpq)
+    hu
+
+/-- **The preglued map off the neck discs.** At the image under `TrajectoryDomain.glueIncl` of a
+point `p = (v, w)` off the necks, whose class lies in the punctured moved domain and which lies in
+no closed neck disc of radius `r e.1` at a branch `e` of a node with nonzero gluing parameter, the
+preglued map is `x.u` at `(v, (g.domainMotion hy v)⁻¹ w)`. -/
+theorem pregluedMap_glueIncl_of_forall_ne {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
+    (hp : p ∈ g.deformDomain.offNecks g.deformDomain.centeredCoord
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hpD : Quotient.mk _ p ∈ g.deformDomain.punctured)
+    (hn : ∀ (e : x.domain.Flag × Bool) (w : ℂ),
+      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 → ‖w‖ ≤ r e.1 →
+        g.deformDomain.centeredPoint e w ≠ p) :
+    x.pregluedMap hF g hr hy ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩
+      g.glueBreakParam_nonneg p,
+      TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+      x.u ⟨_, mk_domainMotion_symm_mem_punctured hy hpD⟩ := by
+  rw [pregluedMap_glueIncl hF hr hy hp hpD]
+  exact movedDomainMap_of_forall_ne hF hy hn _
+
+/-- **The preglued map on the neck of a glued break.** If the break parameter of the break `j` is
+nonzero, then at the image under `TrajectoryDomain.glueIncl` of the point at the centred
+coordinate `w` at a branch `(x.domain.breakNode j, b)`, with `‖w‖ ≤ r (x.domain.breakNode j)`,
+off the necks and with class in the punctured moved domain, the preglued map is the neck map
+`BreakChart.neckMap` of the chart data `x.breakChart hF j`, with the length
+`g.breakNeckLength j`, at the point `g.breakNeckCoord j b w` of the neck. -/
+theorem pregluedMap_glueIncl_centeredPoint_breakNode {j : Fin x.domain.length}
+    (hj : g.breakParam j ≠ 0) (b : Bool) {w : ℂ} (hw : ‖w‖ ≤ r (x.domain.breakNode j))
+    (hp : g.deformDomain.centeredPoint (x.domain.breakNode j, b) w ∈
+      g.deformDomain.offNecks g.deformDomain.centeredCoord
+        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hpD : Quotient.mk _ (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w) ∈
+      g.deformDomain.punctured) :
+    x.pregluedMap hF g hr hy ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩
+        g.glueBreakParam_nonneg
+        (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w),
+      TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+      (x.breakChart hF j).neckMap (g.breakNeckLength j) (g.breakNeckCoord j b w) := by
+  rw [pregluedMap_glueIncl hF hr hy hp hpD]
+  exact movedDomainMap_centeredPoint_breakNode hF hy hr hj b hw
+
+/-- **The preglued map on the neck of a bubble node.** If the node parameter of the bubble node
+`f` is nonzero, then at the image under `TrajectoryDomain.glueIncl` of the point at the centred
+coordinate `w` at a branch `(f, b)`, with `‖w‖ ≤ r f`, off the necks and with class in the
+punctured moved domain, the preglued map is the neck map `GluingParam.bubbleNeckMap` of the side
+`b` at the scale `g.bubbleNeckScale f`. -/
+theorem pregluedMap_glueIncl_centeredPoint_bubble
+    {f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}} (hf : g.nodeParam f.val ≠ 0)
+    (b : Bool) {w : ℂ} (hw : ‖w‖ ≤ r f.val)
+    (hp : g.deformDomain.centeredPoint (f.val, b) w ∈
+      g.deformDomain.offNecks g.deformDomain.centeredCoord
+        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+    (hpD : Quotient.mk _ (g.deformDomain.centeredPoint (f.val, b) w) ∈
+      g.deformDomain.punctured) :
+    x.pregluedMap hF g hr hy ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩
+        g.glueBreakParam_nonneg
+        (g.deformDomain.centeredPoint (f.val, b) w),
+      TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+      g.bubbleNeckMap f b (g.bubbleNeckScale f.val) w := by
+  rw [pregluedMap_glueIncl hF hr hy hp hpD]
+  exact movedDomainMap_centeredPoint_bubble hF hy hr hf b hw
+
+/-- **The preglued map at the parameter `0` is `x.u`**, read on the punctured domain of `x.domain`
+through the isomorphism `GluingParam.glueDomainZeroIso` from the glued domain at `0`. -/
+theorem pregluedMap_zero
+    (hr : (0 : x.GluingParam).deformDomain.NeckDiscs (0 : x.GluingParam).deformDomain.centeredCoord
+      (0 : x.GluingParam).deformDomain.specialVector
+      ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
+        (0 : x.GluingParam).nodeParam) r)
+    (hy : (0 : x.GluingParam).IsSmallMotion) :
+    x.pregluedMap hF 0 hr hy =
+      x.u ∘ TrajectoryDomain.puncturedHomeomorph (glueDomainZeroIso ⟨r, hr⟩) := by
+  refine (eq_pregluedMap hF hr hy fun p hp hpD ↦ ?_).symm
+  have hm : ((0 : x.GluingParam).domainMotion hy p.1).symm p.2 = p.2 := by
+    rw [domainMotion_zero hy (v := p.1) y_zero, Homeomorph.refl_symm, Homeomorph.refl_apply, id_eq]
+  have hpx : Quotient.mk (gluedRelSetoid x.domain.data) p ∈ x.domain.punctured := by
+    have h := mk_domainMotion_symm_mem_punctured hy hpD
+    rw [hm] at h
+    exact h
+  rw [Function.comp_apply, movedDomainMap_zero hF hy hpx]
+  refine congrArg x.u (Subtype.ext ?_)
+  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, glueDomainZeroIso_def]
+  exact TrajectoryDomain.gluedCurveHomeomorph_glueIsoOfEqZero_glueIncl _ _ _ _ _ p
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
