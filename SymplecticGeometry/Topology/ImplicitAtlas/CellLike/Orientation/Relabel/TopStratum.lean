@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
@@ -31,7 +32,8 @@ shows that this condition passes from `o` to `o.relabel f hf`:
   `ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel`.
 * `Orientation.relabel_normalIso_eq_of_normalIso_map_eq`: if `o.normalIso (I.map f) t` is the model
   isomorphism for `b`, then so is `(o.relabel f hf).normalIso I t`; and
-  `Orientation.exists_relabel_normalIso_eq` gives the form with a generator for every `I`.
+  `Orientation.IsModelAt.relabel` gives the form with one generator for every `I`, the predicate
+  `Orientation.IsModelAt` (`CellLike/Orientation/TopStratum.lean`).
 
 ## References
 
@@ -143,19 +145,14 @@ theorem relabel_normalIso_eq_of_normalIso_map_eq {t : S} (hdim : dim t = d)
   exact (o.relabel_normalIso f hf I t).trans
     (o.relabelNormalIso_eq_of_normalIso_map_eq f hf hdim b I h)
 
-/-- **The model condition at a stratum of full dimension, for every index set.** If some
-generator `b` of the line of a stratum `t` with `dim t = d` makes `o.normalIso I t` the model
-isomorphism for every finite `I ⊆ A`, then the same generator does so for the relabelled data
-`o.relabel f hf` and every finite `I ⊆ A'`. -/
-theorem exists_relabel_normalIso_eq {t : S} (hdim : dim t = d)
-    (h : ∃ b : Module.Basis Unit ℤ (o.line t), ∀ I, o.normalIso I t =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
-        σ.regStratumIicOrientationIso I k hdim) :
-    ∃ b : Module.Basis Unit ℤ ((o.relabel f hf).line t), ∀ I,
-      (o.relabel f hf).normalIso I t =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
-          (σ.relabel f hf).regStratumIicOrientationIso I k hdim :=
-  h.imp fun b hb I ↦ o.relabel_normalIso_eq_of_normalIso_map_eq f hf hdim b I (hb (I.map f))
+variable {o} in
+/-- **The model condition at a stratum of full dimension passes to the relabelled data.** If `o`
+is the model at a stratum `t` with `dim t = d`, then so is the relabelled data `o.relabel f hf`,
+with the same generator of the line of `t`. -/
+theorem IsModelAt.relabel {t : S} {hdim : dim t = d} (h : o.IsModelAt hdim) :
+    (o.relabel f hf).IsModelAt hdim :=
+  (isModelAt_iff _ _).2 <| ((isModelAt_iff _ _).1 h).imp fun b hb I ↦
+    o.relabel_normalIso_eq_of_normalIso_map_eq f hf hdim b I (hb (I.map f))
 
 end Orientation
 
