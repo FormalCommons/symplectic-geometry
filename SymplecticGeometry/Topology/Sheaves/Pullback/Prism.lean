@@ -28,9 +28,12 @@ of twisted sheaves on two spaces, up to an integer factor, passes to subspaces:
   `Z₀ → Z₁ → Z₂` lying over maps `X₀ → X₁ → X₂`, the restriction to `Z₀` of a composite of
   isomorphisms `φ₀^* F₁ ≅ F₀` and `φ₁^* F₂ ≅ F₁` is the composite of their restrictions, and
   `TopCat.Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso`: the
-  restriction of `(𝟙 X)^* F ≅ F` to `Z` is `(𝟙 Z)^* (i^* F) ≅ i^* F`, with its forms with morphisms
-  `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_pullbackIdIso_hom_app` and
-  `TopCat.Sheaf.pullbackCompIsoOfComm_inv_app_comp_pullback_map_pullbackIdIso_hom_app`;
+  restriction of `(𝟙 X)^* F ≅ F` to `Z` is `(𝟙 Z)^* (i^* F) ≅ i^* F`, with its form with morphisms
+  `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_pullbackIdIso_hom_app`;
+* `TopCat.Sheaf.pullbackCompIsoOfComm_inv_app_comp_pullback_map_pullbackIdIso_hom_app`: for a
+  square `a ≫ 𝟙 R = b ≫ c` with `b ≫ c = a`, the inverse identification along it, followed by
+  `a^*` of `(𝟙 R)^* F ⟶ F`, is the identification `b^* c^* F ⟶ a^* F` of
+  `TopCat.Sheaf.pullbackCompIsoOfEq`;
 * `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_of_eq`: a chain of identifications of
   iterated pullbacks around two commutative squares, with an equality of sheaves and its inverse
   inside, is the identification of `TopCat.Sheaf.pullbackCompIsoOfComm` for the outer square;
