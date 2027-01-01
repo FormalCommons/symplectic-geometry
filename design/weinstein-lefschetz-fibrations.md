@@ -538,11 +538,34 @@ for a Stein domain $V$ with a Morse function $\psi$. The route of
   `isWeinsteinDomain_scalarRegularSublevel` brings the result back from
   the completion to a domain.
 - *Morse.* The $\psi$ of `Domain.lean` has finitely many critical points
-  on $W$ but need not be Morse. A $C^2$-small change away from the
-  boundary makes it Morse and keeps it strictly plurisubharmonic; the
-  linear path to it, for the fixed complex structure, is made generalized
-  Morse by part 77's `Morse/BirthDeath/Family.lean` and gives a
-  deformation of Weinstein domains by part 77's `OfSteinDomain.lean`.
+  on $W$ but need not be Morse. So it is replaced by a Morse function
+  $\psi'$ before the segment of the second half is formed, and the
+  segment is `mpullbackDCSegment Ψ hΨ φ ψ'`: the second half then ends at
+  the Stein data of $\psi'$ itself, and no path in the proof has $\psi$
+  at an end. Part 77's `Morse/BirthDeath/Family.lean` asks both ends of
+  its family to be Morse, which $\psi$ need not be, so this file does not
+  use it. The critical points of $\psi$ in $\{\psi\le0\}$ are among those
+  of $\varphi$ in a compact set, hence finitely many, and none is on the
+  regular level $\{\psi=0\}$, so all lie in $\{\psi<-\delta\}$ for some
+  $\delta>0$. Tau Ceti's
+  `ContMDiffMap.exists_isMorseOn_hasCompactSupport_sub_compl`
+  (`Geometry/Manifold/Morse/Generic/Relative.lean`), for the compact
+  $K=\{\psi\le0\}$ and the closed $C=\{\psi\ge-\delta\}$, on whose
+  intersection $\psi$ has no critical point, gives $\psi'$ Morse on $K$,
+  with $\psi'-\psi$ compactly supported away from $C$, in any weak
+  Whitney neighbourhood of $\psi$. Take one in which $|\psi'-\psi|<\delta$
+  and $\psi'$ is strictly plurisubharmonic at every point of $K$; the
+  second is a weak Whitney open condition by the argument of part 77's
+  `isOpen_setOf_forall_mem_isManifoldStrictlyPlurisubharmonicAt` for one
+  function (Tau Ceti's
+  `exists_isOpen_chartIteratedFDeriv_mem_iff_isManifoldStronglyPseudoconvexAt`
+  with `q = 0` on finitely many charts). Then
+  $\{\psi'\le0\}=\{\psi\le0\}$, $\psi'=\psi$ near $\{\psi\ge-\delta\}$, so
+  $0$ stays a regular value with $d\psi'=d\psi$ along the level, and
+  $\psi'$ is Morse on a neighbourhood of $\{\psi'\le0\}$: the boundary
+  conditions that `Level.lean` checks for the segment hold for $\psi'$
+  as for $\psi$, and part 77's `IsSteinDomainFunction.isWeinsteinDomain`
+  applies to $\psi'$.
 
 ### `Geometry/Symplectic/Weinstein/Lefschetz/Existence.lean`
 
@@ -612,7 +635,8 @@ including what it names of parts 77 and 79.
     `exists_isSteinFunction_preimage_Iic_eq_range` returning its
     witnesses: a refactor issue of its own for `Stein/Domain.lean`.
 11. `Stein/Level.lean`: `isWeinsteinHomotopy_mpullbackDCSegment`.
-12. `Stein/Deformation.lean`. Needs 10, 11 and part 77.
+12. `Stein/Deformation.lean`. Needs 10, 11 and part 77's
+    `Weinstein/Deformation.lean` and `Weinstein/OfSteinDomain.lean`.
 13. `Lefschetz/CompleteConnection.lean`. Needs part 79's `Basic.lean`.
 14. `Lefschetz/Thimble.lean`. Needs 2, 13.
 15. `Lefschetz/SteinTotalSpace.lean`. Needs 9, 14.
