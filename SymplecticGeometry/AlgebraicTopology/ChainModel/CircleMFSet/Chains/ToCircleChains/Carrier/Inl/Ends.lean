@@ -29,7 +29,7 @@ $c_\sigma(x) = \mathrm{fst}_*(H^{\mathrm{rad}}(x) ⌢ K_\sigma^*\tau)$ is comput
 homotopy relation of the chain homotopy $H^{\mathrm{rad}}$.
 
 * At the end $t = 1$, $A$ vanishes on every chain pushed forward along `totalCellUnitCircleMap`
-  (`singularChainComplexMap_totalCellUnitCircleMap_comp_absolutePushforwardCapChainMap`):
+  (`singularChainComplexMap_totalCellUnitCircleMap_comp_absolutePushforwardCapChainMap_eq_zero`):
   on the unit circle, $K_\sigma$ factors through the inclusion of the unit circle bundle
   (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_totalCellUnitCircleMap`), on whose
   chains the Thom cochain vanishes
@@ -46,7 +46,7 @@ of the total space in the proof of [Pardon2016, Lemma 8.7.10].
 
 ## Main results
 
-* `singularChainComplexMap_totalCellUnitCircleMap_comp_absolutePushforwardCapChainMap`:
+* `singularChainComplexMap_totalCellUnitCircleMap_comp_absolutePushforwardCapChainMap_eq_zero`:
   the end $t = 1$ vanishes.
 * `singularChainsIsoOfIsEmpty_inv_absolutePushforwardCapChainMap_totalCellZeroMap`:
   the end $t = 0$ is `lineBundleModelThomCap` of the projected chain.
@@ -81,7 +81,7 @@ the total cell $\mathrm{cell}(i) \times S^1$ forward along `totalCellUnitCircleM
 unit circle of the fibre of $\mathrm{cell}(i) \times \mathbb C$, and then capping with the
 pull-back $K_\sigma^*\tau$ of the Thom cochain along the model map and pushing forward along the
 first projection, is the zero chain map. -/
-theorem singularChainComplexMap_totalCellUnitCircleMap_comp_absolutePushforwardCapChainMap :
+theorem singularChainComplexMap_totalCellUnitCircleMap_comp_absolutePushforwardCapChainMap_eq_zero :
     TopPair.singularChainComplexMap
         (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
           (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
