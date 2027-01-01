@@ -32,8 +32,9 @@ at one point, and the same frame serves both sides of the node.
   A section contributes the anchored neck seminorm `SymplecticGeometry.anchoredNeckSeminorm` of
   its framed read-back (`GluingParam.bubbleNeckSeminorm`), and a one-form the weighted neck
   seminorm `SymplecticGeometry.neckFormSeminorm` of its framed read-back
-  (`GluingParam.bubbleNeckFormSeminorm`). Read from the other side, `s` becomes `L - s`
-  (`GluingParam.neckSide_eq_neckSide_rev`), so one side suffices.
+  (`GluingParam.bubbleNeckFormSeminorm`). Read from the other side, the neck is the same, with
+  `(s, t)` replaced by `(L - s, -t - θ / 2π)` for the argument `θ` of the gluing parameter
+  (`GluingParam.neckSide_eq_neckSide_rev`); these seminorms are defined from one side.
 * For a node with `g.nodeParam e.1 = 0`, each side is an end `s ∈ [0, ∞)`. A section contributes
   the anchored node seminorm `SymplecticGeometry.anchoredNodeSeminorm` of the framed read-backs on
   the ends of `e` and of its reverse `(e.1, !e.2)`, with the framed value at the node point
