@@ -28,7 +28,7 @@ the base cell is the simplex $\Delta^n$. This file proves:
 
 * the projection of $K_\sigma$ to $B(X)$ is the map
   $k_\sigma : p \mapsto [\sigma(p, 0)_1, e_i(p, 0)_1]$ of
-  `SymplecticGeometry.CircleMFSet.pairSectionOrbitFamilyHom`, after the first projection
+  `SymplecticGeometry.CircleMFSet.pairSectionBorelFamilyHom`, after the first projection
   (`SymplecticGeometry.CircleMFSet.thomPairProj_comp_lineBundleModelMap`);
 * on $\mathrm{cell}(i) \times \{0\}$, $K_\sigma$ is the zero section
   `SymplecticGeometry.circleBorel.lineBundleZeroSection` after $k_\sigma$
@@ -107,38 +107,38 @@ theorem lineBundleModelMap_apply (x : Y.base.cell i × ℂ) :
     ((x.1, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total))
   exact congrArg (lineBundleMk P) (Prod.ext h rfl)
 
-/-- The model map lies over the map $k_\sigma$ of `pairSectionOrbitFamilyHom` at the first
+/-- The model map lies over the map $k_\sigma$ of `pairSectionBorelFamilyHom` at the first
 coordinate. -/
 @[simp]
 theorem proj_lineBundleModelMap (x : Y.base.cell i × ℂ) :
-    (lineBundleModelMap P e σ x).proj = (pairSectionOrbitFamilyHom _ e).app i σ x.1 := by
+    (lineBundleModelMap P e σ x).proj = (pairSectionBorelFamilyHom P e).app i σ x.1 := by
   rw [lineBundleModelMap_apply, proj_lineBundleMk]
-  exact (pairSectionOrbitFamilyHom_app_apply _ e i σ x.1).symm
+  exact (pairSectionBorelFamilyHom_app_apply P e i σ x.1).symm
 
 /-- **The projection of the model map.** The model map $K_\sigma$ followed by the projection of
 the Borel line bundle to $B(X)$ is the first projection of $\mathrm{cell}(i) \times \mathbb C$
-followed by the map $k_\sigma$ of `pairSectionOrbitFamilyHom`. -/
+followed by the map $k_\sigma$ of `pairSectionBorelFamilyHom`. -/
 theorem thomPairProj_comp_lineBundleModelMap :
     (thomPairProj (ULift.{0} ℂ) (lineBundle P)).hom.comp (lineBundleModelMap P e σ) =
-      ((pairSectionOrbitFamilyHom _ e).app i σ).comp ContinuousMap.fst :=
+      ((pairSectionBorelFamilyHom P e).app i σ).comp ContinuousMap.fst :=
   ContinuousMap.ext fun x ↦ (thomPairProj_apply _ _ _).trans (proj_lineBundleModelMap P e σ x)
 
 /-- The model map sends `(p, 0)` to the zero vector over $k_\sigma(p)$. -/
 @[simp]
 theorem lineBundleModelMap_mk_zero (p : Y.base.cell i) :
     lineBundleModelMap P e σ (p, 0) =
-      zeroSection (ULift.{0} ℂ) (lineBundle P) ((pairSectionOrbitFamilyHom _ e).app i σ p) := by
-  rw [lineBundleModelMap_apply, pairSectionOrbitFamilyHom_app_apply]
+      zeroSection (ULift.{0} ℂ) (lineBundle P) ((pairSectionBorelFamilyHom P e).app i σ p) := by
+  rw [lineBundleModelMap_apply, pairSectionBorelFamilyHom_app_apply]
   -- `ULift.up 0` is the zero of `ULift ℂ` by definition (`ULift.zero_down`).
   exact lineBundleMk_zero _
 
 /-- **The model map on the zero section.** On $\mathrm{cell}(i) \times \{0\}$, the model map
-$K_\sigma$ is the map $k_\sigma$ of `pairSectionOrbitFamilyHom` followed by the zero section
+$K_\sigma$ is the map $k_\sigma$ of `pairSectionBorelFamilyHom` followed by the zero section
 `lineBundleZeroSection` of the Borel line bundle. -/
 theorem lineBundleModelMap_comp_prodMk_zero :
     (lineBundleModelMap P e σ).comp ((ContinuousMap.id _).prodMk (ContinuousMap.const _ 0)) =
       (TopPair.Hom.fst (lineBundleZeroSection.app P)).hom.comp
-        ((pairSectionOrbitFamilyHom _ e).app i σ) :=
+        ((pairSectionBorelFamilyHom P e).app i σ) :=
   ContinuousMap.ext fun p ↦ (lineBundleModelMap_mk_zero P e σ p).trans
     (lineBundleZeroSection_app_fst_apply _).symm
 

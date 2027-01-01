@@ -148,16 +148,6 @@ theorem lineBundleMk_snd_eq_zero_iff (x : totalSpace P × ULift.{u} ℂ) :
     (lineBundleMk P x).snd = 0 ↔ x.2 = 0 :=
   map_eq_zero_iff _ (fiberEquiv P x.1).injective
 
-/-- The homeomorphism `sphereBundleHomeomorph` of $E(Y)$ with the unit circle bundle is the class
-map at `c = 1`: it sends `v` to `[v, 1]`. -/
-theorem coe_sphereBundleHomeomorph_eq_lineBundleMk (v : totalSpace P) :
-    (sphereBundleHomeomorph P v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
-      lineBundleMk P (v, 1) := by
-  rw [coe_sphereBundleHomeomorph_apply, lineBundleMk_apply, fiberEquiv_apply]
-  exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
-    (B := MulAction.orbitRel.Quotient Circle (totalSpace P))
-    (p₁ := ⟨v, (quotientMap_apply P v).symm⟩) (p₂ := ⟨v, rfl⟩) rfl _
-
 /-- **Naturality of the class map.** The map of Borel line bundles induced by `f : P ⟶ Q` sends
 `[v, c]` to `[f(v), c]`. -/
 @[simp]
@@ -174,13 +164,21 @@ theorem lineBundleMap_lineBundleMk {Q : CirclePair.{u}} (f : P ⟶ Q)
 of `v`. -/
 theorem coe_sphereBundleHomeomorph_smul (v : totalSpace P) (u : Circle) :
     (sphereBundleHomeomorph P (u • v) : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
-      ⟨Quotient.mk _ v, fiberEquiv P v (ULift.up (u : ℂ))⟩ := by
-  rw [coe_sphereBundleHomeomorph_apply, fiberEquiv_apply]
+      lineBundleMk P (v, ULift.up (u : ℂ)) := by
+  rw [coe_sphereBundleHomeomorph_apply, lineBundleMk_apply, fiberEquiv_apply]
   have h : (ULift.up (u : ℂ) : ULift.{u} ℂ) = u • (1 : ULift.{u} ℂ) := by
     refine ULift.ext ?_
     simp [Circle.smul_def]
   rw [h, ← AssociatedBundle.mk_smul]
   exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq (by rw [OrbitFiber.coe_op_smul]) _
+
+/-- The homeomorphism `sphereBundleHomeomorph` of $E(Y)$ with the unit circle bundle is the class
+map at `c = 1`: it sends `v` to `[v, 1]`. -/
+theorem coe_sphereBundleHomeomorph_eq_lineBundleMk (v : totalSpace P) :
+    (sphereBundleHomeomorph P v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
+      lineBundleMk P (v, 1) := by
+  have h : (1 : ULift.{u} ℂ) = ULift.up ((1 : Circle) : ℂ) := ULift.ext (by simp)
+  rw [h, ← coe_sphereBundleHomeomorph_smul, one_smul]
 
 variable (P) in
 /-- **The fibre map through `v` as a map of pairs**: $c \mapsto [v, c]$ from
@@ -207,15 +205,15 @@ theorem fiberEquivThomPairMap_def (v : totalSpace P) :
 @[simp]
 theorem fiberEquivThomPairMap_fst_apply (v : totalSpace P) (c : ULift.{u} ℂ) :
     TopPair.Hom.fst (fiberEquivThomPairMap P v) c =
-      (⟨Quotient.mk _ v, fiberEquiv P v c⟩ : TotalSpace (ULift.{u} ℂ) (lineBundle P)) := by
-  simp [fiberEquivThomPairMap_def, -fiberEquiv_apply]
+      lineBundleMk P (v, c) := by
+  simp [fiberEquivThomPairMap_def, lineBundleMk_apply, -fiberEquiv_apply]
 
 /-- The map of pairs `fiberEquivThomPairMap P v` sends `0` to the zero section over the orbit of
 `v`. -/
 theorem fiberEquivThomPairMap_fst_apply_zero (v : totalSpace P) :
     TopPair.Hom.fst (fiberEquivThomPairMap P v) (0 : ULift.{u} ℂ) =
       zeroSection (ULift.{u} ℂ) (lineBundle P) (Quotient.mk _ v) := by
-  rw [fiberEquivThomPairMap_fst_apply, map_zero, zeroSection]
+  rw [fiberEquivThomPairMap_fst_apply, lineBundleMk_zero]
 
 /-- On the unit circle, the map of pairs `fiberEquivThomPairMap P v` is the orbit of `v` in the
 unit circle bundle: it sends `u : Circle` to `sphereBundleHomeomorph P (u • v)`. -/
