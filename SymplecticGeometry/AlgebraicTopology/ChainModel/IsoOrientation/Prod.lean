@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Unit
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
@@ -24,7 +25,9 @@ of orientation modules (`SymplecticGeometry.PLCell.Iso.orientationEquiv`) along 
 `SymplecticGeometry.PLCell.prodComm X Y : X.prod Y ⟶ Y.prod X` and along the associator
 `SymplecticGeometry.PLCell.prodAssoc X Y Z : (X.prod Y).prod Z ⟶ X.prod (Y.prod Z)`, and
 along products `SymplecticGeometry.PLCell.Iso.prod f g : X.prod Y ⟶ X'.prod Y'` of
-isomorphisms of cells, and then along the interchange `SymplecticGeometry.PLCell.prodRightComm`.
+isomorphisms of cells, and then along the interchange `SymplecticGeometry.PLCell.prodRightComm`
+and the unitors `SymplecticGeometry.PLCell.prodSimplexZero` and
+`SymplecticGeometry.PLCell.simplexZeroProd` of the product with the point `simplex 0`.
 
 
 In barycentric coordinates the symmetry and the associator are realizations of maps of vertices
@@ -76,6 +79,18 @@ symmetry of `Y` and `Z`, followed by the inverse of the associator. Composing th
 transports above gives the Koszul sign `(-1) ^ (Y.dim t * Z.dim r)` of the two factors that
 change places.
 
+### The unitors
+
+The right unitor `X.prod (simplex 0) ⟶ X` is realized by the map of vertices `(a, pt) ↦ a`,
+Mathlib's order isomorphism `Prod.Lex.prodUnique`
+(`SymplecticGeometry.PLCell.realizes_prodSimplexZero`).
+The standard orientation of the point is its only vertex with coefficient `1`, so the signed
+staircase product of `z` with it is `z` with each face `σ` moved to `σ × {pt}`
+(`SymplecticGeometry.staircaseProd_single_singleton_right`), and the map of vertices moves it
+back. The left unitor is the symmetry followed by the right unitor
+(`SymplecticGeometry.PLCell.prodComm_comp_prodSimplexZero`), and the Koszul sign of the symmetry
+is `1` since the point has dimension `0`.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.orientationEquiv_prodComm_orientationProd_tmul`: the transport
@@ -108,6 +123,13 @@ change places.
   transport along `PLCell.prodProdProdComm W X Y Z` of `(x ⊗ y) ⊗ (z ⊗ w)` is
   `(-1) ^ (X.dim b * Y.dim c)` times `(x ⊗ z) ⊗ (y ⊗ w)`, from the associator and the interchange
   `PLCell.prodRightComm` of the last two factors.
+* `SymplecticGeometry.PLCell.orientationEquiv_prodSimplexZero_orientationProd_tmul`,
+  `SymplecticGeometry.PLCell.orientationEquiv_simplexZeroProd_orientationProd_tmul`: the
+  transport along the right unitor of `z ⊗ o`, and along the left unitor of `o ⊗ z`, is `z`, for
+  the standard orientation `o` of the point.
+* `SymplecticGeometry.PLCell.orientationEquiv_prodSimplexZero_comp_orientationProd`,
+  `SymplecticGeometry.PLCell.orientationEquiv_simplexZeroProd_comp_orientationProd`: the same, as
+  equalities of linear maps.
 
 ## References
 
@@ -448,6 +470,88 @@ theorem orientationEquiv_prodProdProdComm_orientationProd_tmul {W : PLCell.{u}} 
     ← smul_tmul', map_zsmul, map_zsmul,
     orientationEquiv_prodAssoc_orientationProd_tmul]
 
+
+/-! ### The unitors -/
+
+/-- **Product orientations and the right unitor of products**, on pure tensors. For an
+orientation `z` of a stratum `s` of `X`, the transport along the right unitor
+`PLCell.prodSimplexZero X` of the product orientation `z ⊗ o` of `(s, ⊤)`, where `o` is the
+standard orientation `PLCell.stdSimplexOrientation ⊤` of the point, is `z`. -/
+theorem orientationEquiv_prodSimplexZero_orientationProd_tmul (s : X.Idx)
+    (z : X.orientation s) :
+    (prodSimplexZero X).orientationEquiv
+        (prodSimplexZero_idxIso_apply X ((s, ⊤) : (X.prod (simplex.{u} 0)).Idx) : _ = s)
+        (X.orientationProd (simplex.{u} 0) s ⊤ (z ⊗ₜ stdSimplexOrientation ⊤)) = z := by
+  refine Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
+  rw [Iso.toFinsetFinsupp_orientationEquiv_apply _
+      (φ := (Prod.Lex.prodUnique X.triangulation.ι (ULift.{u} (Fin 1))).toEquiv.toEmbedding)
+      (realizes_prodSimplexZero X)
+      (fun _ _ ↦ (Prod.Lex.prodUnique X.triangulation.ι
+        (ULift.{u} (Fin 1))).strictMono.strictMonoOn _),
+    toFinsetFinsupp_orientationProd_tmul, toFinsetFinsupp_stdSimplexOrientation_simplex,
+    coe_top_simplex, Finset.univ_unique (α := ULift.{u} (Fin 1)),
+    staircaseProd_single_singleton_right (fun σ hσ ↦ Finset.card_pos.mp (by
+      rw [(mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2]; omega)),
+    ← Finsupp.mapDomain_comp]
+  -- `(v, pt) ↦ v` undoes `v ↦ (v, pt)`, so the two relabellings compose to the identity.
+  refine (congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ ?_)).trans Finsupp.mapDomain_id
+  ext v
+  simp only [Function.comp_apply, Finset.map_map, Finset.mem_map, Function.Embedding.trans_apply,
+    Function.Embedding.sectL_apply, Equiv.coe_toEmbedding, OrderIso.coe_toEquiv, id]
+  -- `simp` does not match `Prod.Lex.prodUnique_apply` against this form of the vertex map, so
+  -- the lemma is applied as a term.
+  refine ⟨fun ⟨a, ha, h⟩ ↦ ?_, fun hv ↦ ⟨v, hv, Prod.Lex.prodUnique_apply (toLex (v, default))⟩⟩
+  obtain rfl : a = v := (Prod.Lex.prodUnique_apply (toLex (a, default))).symm.trans h
+  exact ha
+
+/-- **Product orientations and the right unitor of products.** For a stratum `s` of `X`, the
+product isomorphism `PLCell.orientationProd` at `(s, ⊤)`, applied to `z ⊗ o` with `o` the
+standard orientation `PLCell.stdSimplexOrientation ⊤` of the point, followed by the transport
+along the right unitor `PLCell.prodSimplexZero X`, is the identity of the orientation module
+of `s`. -/
+theorem orientationEquiv_prodSimplexZero_comp_orientationProd (s : X.Idx) :
+    ((prodSimplexZero X).orientationEquiv
+        (prodSimplexZero_idxIso_apply X ((s, ⊤) : (X.prod (simplex.{u} 0)).Idx) :
+          _ = s)).toLinearMap ∘ₗ
+        (X.orientationProd (simplex.{u} 0) s ⊤).toLinearMap ∘ₗ
+          (TensorProduct.mk ℤ (X.orientation s) ((simplex.{u} 0).orientation ⊤)).flip
+            (stdSimplexOrientation ⊤) =
+      LinearMap.id :=
+  LinearMap.ext fun z ↦ orientationEquiv_prodSimplexZero_orientationProd_tmul s z
+
+open CategoryTheory in
+/-- **Product orientations and the left unitor of products**, on pure tensors. For an
+orientation `z` of a stratum `s` of `X`, the transport along the left unitor
+`PLCell.simplexZeroProd X` of the product orientation `o ⊗ z` of `(⊤, s)`, where `o` is the
+standard orientation `PLCell.stdSimplexOrientation ⊤` of the point, is `z`. -/
+theorem orientationEquiv_simplexZeroProd_orientationProd_tmul (s : X.Idx)
+    (z : X.orientation s) :
+    (simplexZeroProd X).orientationEquiv
+        (simplexZeroProd_idxIso_apply X ((⊤, s) : ((simplex.{u} 0).prod X).Idx) : _ = s)
+        ((simplex.{u} 0).orientationProd X ⊤ s (stdSimplexOrientation ⊤ ⊗ₜ z)) = z := by
+  have hsign : (-1 : ℤ) ^ ((simplex.{u} 0).dim ⊤ * X.dim s) = 1 := by
+    rw [simplex_dim_top, zero_mul, pow_zero]
+  rw [Iso.orientationEquiv_congr (prodComm_comp_prodSimplexZero X).symm _
+      (by rw [prodComm_comp_prodSimplexZero, simplexZeroProd_idxIso_apply]),
+    Iso.orientationEquiv_comp _ _ (prodComm_idxIso_apply_mk ⊤ s)
+      (prodSimplexZero_idxIso_apply X _), LinearEquiv.trans_apply,
+    orientationEquiv_prodComm_orientationProd_tmul, hsign, one_smul,
+    orientationEquiv_prodSimplexZero_orientationProd_tmul]
+
+/-- **Product orientations and the left unitor of products.** For a stratum `s` of `X`, the
+product isomorphism `PLCell.orientationProd` at `(⊤, s)`, applied to `o ⊗ z` with `o` the
+standard orientation `PLCell.stdSimplexOrientation ⊤` of the point, followed by the transport
+along the left unitor `PLCell.simplexZeroProd X`, is the identity of the orientation module
+of `s`. -/
+theorem orientationEquiv_simplexZeroProd_comp_orientationProd (s : X.Idx) :
+    ((simplexZeroProd X).orientationEquiv
+        (simplexZeroProd_idxIso_apply X ((⊤, s) : ((simplex.{u} 0).prod X).Idx) :
+          _ = s)).toLinearMap ∘ₗ
+        ((simplex.{u} 0).orientationProd X ⊤ s).toLinearMap ∘ₗ
+          TensorProduct.mk ℤ ((simplex.{u} 0).orientation ⊤) (X.orientation s)
+            (stdSimplexOrientation ⊤) =
+      LinearMap.id :=
+  LinearMap.ext fun z ↦ orientationEquiv_simplexZeroProd_orientationProd_tmul s z
 end PLCell
 
 end SymplecticGeometry
