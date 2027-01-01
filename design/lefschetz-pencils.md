@@ -352,11 +352,12 @@ of real dimension four, not yet compact.
 
 Namespace `SymplecticGeometry.LefschetzModel`.
 
-- `quadric : (Fin 2 → ℂ) → ℂ`, $z_1^2+z_2^2$, with `quadric_def`; its only
+- `quadric : (ι → ℂ) → ℂ` for `[Fintype ι]`, $\sum_i z_i^2$, which is
+  $z_1^2+z_2^2$ for `ι = Fin 2`, with `quadric_apply`; its only
   critical point is `0`, where its complex Hessian is nondegenerate;
 - `manifoldMorseIndex_re_mul_quadric`: for `λ ≠ 0`, `0` is a
   nondegenerate critical point of `fun z ↦ (λ * quadric z).re`, of Morse
-  index `2` (Tau Ceti's `manifoldMorseIndex`);
+  index `Fintype.card ι` (Tau Ceti's `manifoldMorseIndex`);
 - the model $[z_1:z_2]$ on $\mathbb C^2\setminus0$ is `Projectivization.mkNonzero ℂ 1`
   of `Geometry/Manifold/Projectivization/Hopf.lean`, regular at every point
   (`isRegularPoint_mkNonzero`), whose fibres are the punctured complex lines
@@ -985,8 +986,8 @@ part of `fderiv ℝ u 0` at the image of the `j`-th basis vector of
 `Fin 2 → ℂ` under `complexToRealEuclidean`.
 
 - `LefschetzModel.exists_linearEquiv_quadric_comp`, in `Model.lean`: every
-  quadratic form on `Fin 2 → ℂ` whose associated bilinear form is separating
-  is `quadric ∘ A` for a `A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)`, by Mathlib's
+  quadratic form on a finite-dimensional `V` whose associated bilinear form is
+  separating is `quadric ∘ A` for a `A : V ≃ₗ[ℂ] (Fin (finrank ℂ V) → ℂ)`, by Mathlib's
   `QuadraticForm.equivalent_weightedSumSquares_of_isAlgClosed`, which makes
   it equivalent to `QuadraticMap.weightedSumSquares ℂ 1`. Neither Mathlib, Tau Ceti nor
   `Analysis/Complex/HolomorphicQuadratic.lean` states it for `quadric`.
