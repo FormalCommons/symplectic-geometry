@@ -117,7 +117,7 @@ theorem normalIso_footprintMap_comapNormalIso :
   -- the restricted slice comparison of the regular loci along the maps of the closed strata
   have hIR := 𝒜.pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_pullbackCompIsoOfEq
     k h ((σ.comap e hdim hbdS).regLocusSliceFootprint_mem_regStratumIic_iff h s')
-    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h (e s')) _ _ v eJ eI sqi sqψ
+    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h (e s')) _ _ v eJ eI sqi
   -- the field of `o` at `e s'`, pulled back along `φ` and followed by the comparison of the
   -- closed strata at `I`
   have key := congrArg (fun χ ↦ (Sheaf.pullback (ModuleCat.{u} k) v).map χ ≫
