@@ -47,14 +47,12 @@ eventually distinct on the level `i`
   of `j'` and that the fixed point is not `wQ` when its level is `j'`.
 * `ChainLimit.tendsto_sourceRescale_of_tendsto`: the rescalings at a source of a sequence
   `q ν → q₀` tend to `z`, provided that `q₀ = z` when the source is the neck above the root.
-* `ChainLimit.eventually_sourcePoint_ne_treePoint_of_ne` and
-  `ChainLimit.eventually_sourcePoint_ne_sourcePoint_of_ne`: the points of such a sequence at a
-  source are eventually not the points of the tree at another bubbling point of the level, nor the
-  points of such a sequence at a source of that tree.
+* `ChainLimit.eventually_sourcePoint_ne_sourcePoint_of_ne`: the points of such a sequence at a
+  source are eventually not the points of such a sequence at a source of the tree at another
+  bubbling point of the level.
 * `ChainLimit.eventually_sourcePoint_ne_levelPoint`: they are eventually not the points of the
   level off its points of attachment.
-* `ChainLimit.eventually_sourcePoint_ne_levelPoint_of_level_ne`,
-  `ChainLimit.eventually_sourcePoint_ne_treePoint_of_level_ne` and
+* `ChainLimit.eventually_sourcePoint_ne_levelPoint_of_level_ne` and
   `ChainLimit.eventually_sourcePoint_ne_sourcePoint_of_level_ne`: when the shifts of the levels
   drift apart, the points of any convergent sequence at a source are eventually not the points of
   another level.
@@ -63,8 +61,8 @@ For a constant level `x` of `Q`, these results apply to `q ν = cQ x ν + εQ x 
 to `wQ`; in the neck above the root its rescalings tend to `wQ`, which need not be `z`, so the
 results on one level then ask that `wQ = z`. At a source `Sum.inl j` and for a constant sequence
 `q ν = w`, the points at the source are the points `ChainLimit.treePoint h i z j w ν`
-(`ChainLimit.sourcePoint_inl`), so these results also tell the points of the trees apart from
-those of other trees, of the levels, and of other levels.
+(`ChainLimit.sourcePoint_inl`), so these results, applied there with `tendsto_const_nhds`, also
+tell the points of the trees apart from those of other trees, of the levels, and of other levels.
 
 ## References
 
@@ -214,20 +212,6 @@ theorem eventually_sourcePoint_inl_center_add_smul_ne_treePoint
 
 /-! ### The points at a source are eventually not the points of other trees and levels -/
 
-/-- **Points at a source are eventually not the points of the tree at another bubbling point.**
-Let `q ν → q₀` in the plane, and let `s` be a source of the tree at the bubbling point `z` of the
-level `i` of `B` that is the neck above the root only when `q₀ = z`. For a bubbling point
-`z' ≠ z` of the level `i`, a level `j'` of the tree at `z'` and any point `w`, the point of `q ν`
-at `s` and that of `w` on the level `j'` are eventually distinct: they tend to `z` and `z'`. -/
-theorem eventually_sourcePoint_ne_treePoint_of_ne {i : Fin (B.k + 1)} {z z' : h.Z i}
-    (hzz' : z ≠ z') {s : (h.T i z).ι ⊕ (h.T i z).ι} {q : ℕ → ℝ × ℝ} {q₀ : ℝ × ℝ}
-    (hq : Tendsto q atTop (𝓝 q₀)) (hq₀ : s = .inr (h.T i z).root → q₀ = z.val)
-    (j' : (h.T i z').ι) (w : ℝ × ℝ) :
-    ∀ᶠ ν in atTop, h.sourcePoint i z s (q ν) ν ≠ h.treePoint i z' j' w ν := by
-  simp only [sourcePoint_def, treePoint_def]
-  exact h.eventually_levelPoint_ne_levelPoint_of_ne hzz' (h.tendsto_sourceRescale_of_tendsto hq hq₀)
-    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w)
-
 /-- **Points at sources of the trees at distinct bubbling points are eventually distinct.** Let
 `z ≠ z'` be bubbling points of the level `i` of `B`, with sources `s` and `s'` of their trees, and
 let `q ν → q₀` and `q' ν → q₀'` in the plane. If `s` is the neck above the root only when
@@ -273,20 +257,6 @@ theorem eventually_sourcePoint_ne_levelPoint_of_level_ne
     simpa only [sourcePoint_inr_root] using h.eventually_levelPoint_ne_of_tendsto hc hii' hq hq'
   · simpa only [sourcePoint_def] using h.eventually_levelPoint_ne_of_tendsto hc hii'
       ((h.T i z).tendsto_sourceRescale_of_isConvergentRoot_of_tendsto hs hq) hq'
-
-/-- **Points at a source are eventually not the points of a tree on another level.** If on each
-cylinder the shifts of the levels drift apart, then for distinct levels `i ≠ i'` of `B`, a source
-`s` of the tree at a bubbling point `z` of `i`, a convergent sequence `q` in the plane, a level
-`j'` of the tree at a bubbling point `z'` of `i'` and any point `w`, the point of `q ν` at `s` and
-that of `w` on the level `j'` are eventually distinct. -/
-theorem eventually_sourcePoint_ne_treePoint_of_level_ne
-    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
-    {i i' : Fin (B.k + 1)} (hii' : i ≠ i') (z : h.Z i) (s : (h.T i z).ι ⊕ (h.T i z).ι)
-    {q : ℕ → ℝ × ℝ} {q₀ : ℝ × ℝ} (hq : Tendsto q atTop (𝓝 q₀)) (z' : h.Z i') (j' : (h.T i' z').ι)
-    (w : ℝ × ℝ) :
-    ∀ᶠ ν in atTop, h.sourcePoint i z s (q ν) ν ≠ h.treePoint i' z' j' w ν := by
-  simpa only [treePoint_def] using h.eventually_sourcePoint_ne_levelPoint_of_level_ne hc hii' z s
-    hq ((h.T i' z').tendsto_levelRescale_of_isConvergentRoot j' w)
 
 /-- **Points at sources on distinct levels are eventually distinct.** If on each cylinder the
 shifts of the levels drift apart, then for distinct levels `i ≠ i'` of `B`, sources `s` and `s'`
