@@ -20,7 +20,7 @@ public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import all TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 import all TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import all TauCeti.Topology.ImplicitAtlas.Shrinking
-import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Restrict.Basic
 
 /-!

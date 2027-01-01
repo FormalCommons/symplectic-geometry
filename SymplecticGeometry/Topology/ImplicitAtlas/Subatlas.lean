@@ -15,7 +15,7 @@ public import SymplecticGeometry.Algebra.Group.Pi.Finset
 import SymplecticGeometry.Data.Finset.Preimage
 import SymplecticGeometry.Topology.Homeomorph.Cast
 import SymplecticGeometry.Data.Finset.Preimage
-import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
 import TauCeti.Topology.Homeomorph.SetCongr
