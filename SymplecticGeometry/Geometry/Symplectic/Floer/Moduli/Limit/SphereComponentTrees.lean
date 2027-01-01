@@ -146,9 +146,12 @@ The subsequences are taken in this order.
 
 ## Main results
 
-* `Trajectory.SphereComponentLimits.le_sum_totalEnergy`: on stable trajectories, the total
-  energies of the limits of the root components at the point of a root, with their descendants,
-  add up to at least the energy quantum of spheres.
+* `Trajectory.SphereComponentLimits.le_sum_isAncestor_totalEnergy`: on stable trajectories, the
+  total energies of the limits of a component and of its descendants add up to at least the
+  energy quantum of spheres; `Trajectory.SphereComponentLimits.le_sum_totalEnergy` is the same
+  bound for the root components at the point of a root.
+* `Trajectory.SphereComponentLimits.exists_isAncestor_ne_const`: on stable trajectories, the
+  trees of a component and of its descendants have a sphere that is not constant.
 * `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`: a `Trajectory.SphereComponentTrees`
   exists.
 * `Trajectory.SphereComponentTrees.exists_tendsto_nhdsNE`: the limit cylinders have limits at
@@ -309,29 +312,61 @@ theorem exists_lift_attachmentPoint (h : SphereComponentLimits e δ y c τ) (a :
     (hs ▸ h.tendsto_attachmentPoint_fst a) (ht ▸ h.tendsto_attachmentPoint_snd a)
 
 open Classical in
+/-- **The limit energy below a component is at least the quantum.** Let every `y ν` be stable,
+and let every nonconstant pseudoholomorphic sphere for the almost complex structures of `σ` have
+energy at least `ħ`. For every component `a` of the forest `p`, the total energies of the limits
+of `a` and of its descendants add up to at least `ħ`. The argument is that of
+`Trajectory.IsStable.le_energyOn`, carried to the limit: a leaf below `a` numbers a leaf of each
+`y ν`, which carries the quantum. -/
+theorem le_sum_isAncestor_totalEnergy (h : SphereComponentLimits e δ y c τ)
+    (hy : ∀ ν, (y ν).IsStable) {ħ : ℝ} (hħ : σ.IsSphereEnergyQuantum ħ) (a : Fin h.k) :
+    ħ ≤ ∑ d with IsAncestor h.p a d, (h.L d).totalEnergy := by
+  obtain ⟨w, haw, hw⟩ := exists_isAncestor_forall_parent_ne h.wellFounded_p a
+  refine ge_of_tendsto' (tendsto_finsetSum _ fun d _ ↦ (h.L d).tendsto_sphereEnergy_totalEnergy)
+    fun ν ↦ ?_
+  calc ħ ≤ (y ν).sphereEnergy (h.f ν w).property :=
+        (hy ν).le_sphereEnergy_of_forall_parent_ne hħ (h.parent_ne_of_forall_p_ne hw ν)
+    _ ≤ _ :=
+        Finset.single_le_sum (f := fun d ↦ (y ν).sphereEnergy (h.f ν d).property)
+          (fun d _ ↦ (y ν).sphereEnergy_nonneg _)
+          (by simpa using haw)
+
+open Classical in
 /-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be
 stable, and let every nonconstant pseudoholomorphic sphere for the almost complex structures of
 `σ` have energy at least `ħ`. For a root `a` of the forest `p` and a representative `t` of its
 limit coordinate `t₀ a`, the total energies of the limits of the root components on the level of
-`a` at `(s₀ a, t)`, with their descendants, add up to at least `ħ`. The argument is that of
-`Trajectory.IsStable.le_energyOn`, carried to the limit. -/
+`a` at `(s₀ a, t)`, with their descendants, add up to at least `ħ`: the root `a` alone carries
+`ħ` (`le_sum_isAncestor_totalEnergy`). -/
 theorem le_sum_totalEnergy (h : SphereComponentLimits e δ y c τ) (hy : ∀ ν, (y ν).IsStable)
     {ħ : ℝ} (hħ : σ.IsSphereEnergyQuantum ħ) {a : Fin h.k} (ha : h.p a = none) {t : ℝ}
     (ht : (t : AddCircle (1 : ℝ)) = h.t₀ a) :
     ħ ≤ ∑ a' ∈ rootComponentsAt h.p h.i h.s₀ h.t₀ (h.i a) (h.s₀ a, t),
       ∑ d with IsAncestor h.p a' d, (h.L d).totalEnergy := by
-  obtain ⟨w, haw, hw⟩ := exists_isAncestor_forall_parent_ne h.wellFounded_p a
-  refine ge_of_tendsto' (h.tendsto_sum (h.i a) (h.s₀ a, t)) fun ν ↦ ?_
-  have hnn (d : Fin h.k) : 0 ≤ (y ν).sphereEnergy (h.f ν d).property :=
-    (y ν).sphereEnergy_nonneg _
-  -- The leaf `w` below `a` numbers a leaf of `y ν`, which carries the quantum.
-  calc ħ ≤ (y ν).sphereEnergy (h.f ν w).property :=
-        (hy ν).le_sphereEnergy_of_forall_parent_ne hħ (h.parent_ne_of_forall_p_ne hw ν)
-    _ ≤ ∑ d with IsAncestor h.p a d, (y ν).sphereEnergy (h.f ν d).property :=
-        Finset.single_le_sum (fun d _ ↦ hnn d) (by simpa using haw)
-    _ ≤ _ := Finset.single_le_sum (f := fun a' ↦ ∑ d with IsAncestor h.p a' d,
-          (y ν).sphereEnergy (h.f ν d).property) (fun _ _ ↦ Finset.sum_nonneg fun d _ ↦ hnn d)
-        (by simpa using ⟨ha, ht.symm⟩)
+  exact (h.le_sum_isAncestor_totalEnergy hy hħ a).trans <|
+    Finset.single_le_sum (f := fun a' ↦ ∑ d with IsAncestor h.p a' d, (h.L d).totalEnergy)
+      (fun _ _ ↦ Finset.sum_nonneg fun d _ ↦ (h.L d).totalEnergy_nonneg)
+      (by simpa using ⟨ha, ht.symm⟩)
+
+open Classical in
+/-- **Below every component some limit sphere is not constant.** Let `ω` be closed, `M` be
+compact and Hausdorff, and every `y ν` be stable. For every component `a` of the forest `p`,
+some sphere `h.u d c` of the tree of `a` or of one of its descendants `d` is not constant: the
+energies of the spheres of these trees add up to the total energies of the limits
+(`sum_isAncestor_sum_energy_eq_sum_totalEnergy`), hence to at least a positive energy quantum
+(`le_sum_isAncestor_totalEnergy`, `JHSimplex.exists_pos_isSphereEnergyQuantum`), while a
+constant sphere has energy `0`. -/
+theorem exists_isAncestor_ne_const [I.Boundaryless] [CompactSpace M] [T2Space M]
+    (h : SphereComponentLimits e δ y c τ) (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable)
+    (a : Fin h.k) : ∃ d, IsAncestor h.p a d ∧ ∃ c, ∀ m, h.u d c ≠ fun _ ↦ m := by
+  obtain ⟨ħ, hħ0, hħ⟩ := σ.exists_pos_isSphereEnergyQuantum hω
+  by_contra! hc
+  have hle := h.le_sum_isAncestor_totalEnergy hy hħ a
+  rw [← sum_isAncestor_sum_energy_eq_sum_totalEnergy σ h.parent_eq h.L h.isBubbleLevelTreeOf a,
+    Finset.sum_eq_zero fun d hd ↦ Finset.sum_eq_zero fun c _ ↦ ?_] at hle
+  · exact hle.not_gt hħ0
+  obtain ⟨m, hm⟩ := hc d (Finset.mem_filter.1 hd).2 c
+  rw [hm, SmoothTwoForm.energy_const]
 
 /-- **The limits of the sphere components along a subsequence.** The same forest, levels,
 attachment limits, gaps and trees of spheres, with the numberings `f`, the reparametrizations `g`
