@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexBilinearPart
 public import TauCeti.Analysis.Complex.LeviForm.Basic
+public import TauCeti.Analysis.Calculus.Taylor.Polynomial
+import TauCeti.Analysis.Calculus.SecondOrderExpansion
 import TauCeti.Analysis.Calculus.Taylor.Integral
-import TauCeti.Topology.Compactness.Normed
+import TauCeti.Analysis.Calculus.Taylor.UniformOnCompact
 
 /-!
 # The holomorphic part of a 2-jet
@@ -25,21 +27,31 @@ part of the second-order Taylor polynomial of `f` at `x`: in coordinates, the po
 
 By the splitting
 `ContinuousLinearMap.re_complexBilinearPart_apply_self_add_re_leviForm_apply_self` of the
-second-order Taylor term into this part and the Levi form, `f` minus its Levi form at `x` on
-`z - x` differs from the real part of `holomorphicTwoJet f x` by the second-order Taylor remainder
-of `f` at `x`, which Tau Ceti's
-`TauCeti.norm_map_add_sub_sum_iteratedFDeriv_le_of_norm_sub_le` bounds by the oscillation of the
-second derivative.
+second-order Taylor term into this part and the Levi form, the real part of
+`holomorphicTwoJet f x z` minus `f z` plus the Levi form of `f` at `x` on `z - x` is minus the
+second-order Taylor remainder `f z - TauCeti.taylorPolynomial 2 f x z`
+(`SymplecticGeometry.re_holomorphicTwoJet_sub_eq`). The estimates below are then Tau Ceti's
+bounds for that remainder:
+
+* the uniform bound is `IsCompact.exists_pos_forall_norm_sub_taylorPolynomial_le` at `n = 2`;
+* the Peano bound is `ContDiffAt.isLittleO_sub_taylor_two`;
+* the quantitative bound adapts the proof of `ContDiff.norm_taylorRemainder_fderiv_le`, from
+  `TauCeti.norm_map_add_sub_sum_iteratedFDeriv_le_of_norm_sub_le`, with the same steps. That
+  theorem asks for `f` of class `C²` on the whole space and for the bound on the segment from
+  `x` to `z`; here `f` need only be `C²` at each point of a convex set containing `x` and `z`,
+  with the bound on that set.
 
 ## Main results
 
 * `SymplecticGeometry.differentiable_holomorphicTwoJet`: the polynomial is complex
   differentiable.
+* `SymplecticGeometry.re_holomorphicTwoJet_sub_eq`: the error is minus the second-order Taylor
+  remainder.
 * `SymplecticGeometry.abs_re_holomorphicTwoJet_sub_le`: on a convex set `s` containing `x` where
   `f` is `C²` and `‖D²f - D²f(x)‖ ≤ C`, the error is at most `C ‖z - x‖² / 2`.
 * `SymplecticGeometry.exists_pos_forall_abs_re_holomorphicTwoJet_sub_le`: for `f` of class `C²`
   at each point of a compact set `K` and `ε > 0`, one radius `r` gives the error bound
-  `ε ‖z - x‖²` on the ball of radius `r` about every `x ∈ K`.
+  `ε ‖z - x‖²` for every `x ∈ K` and every `z` with `‖z - x‖ ≤ r`.
 * `SymplecticGeometry.isLittleO_re_holomorphicTwoJet_sub`: for `f` of class `C²` at `x`, the
   error is `o(‖z - x‖²)`.
 
@@ -54,7 +66,7 @@ These are the estimates behind Lemma 2.6 of Giroux–Pardon, whose one-chart for
 
 public section
 
-open Asymptotics Complex Filter Metric TauCeti
+open Asymptotics Complex ContinuousLinearMap TauCeti
 open scoped Topology
 
 namespace SymplecticGeometry
@@ -98,6 +110,18 @@ theorem re_holomorphicTwoJet (f : V → ℝ) (x z : V) :
   rw [holomorphicTwoJet_def, add_re, add_re, ofReal_re, h,
     ContinuousLinearMap.re_complexBilinearPart_apply]
 
+
+/-- The real part of the holomorphic part of the 2-jet of `f` at `x` differs from `f z` minus the
+Levi form of `f` at `x` on `z - x` by minus the second-order Taylor remainder of `f` at `x`. -/
+theorem re_holomorphicTwoJet_sub_eq (f : V → ℝ) (x z : V) :
+    (holomorphicTwoJet f x z).re - (f z - (leviForm f x (z - x) (z - x)).re) =
+      -(f z - taylorPolynomial 2 f x z) := by
+  have h := ContinuousLinearMap.re_complexBilinearPart_apply_self_add_re_leviForm_apply_self
+    (fderiv ℝ (fderiv ℝ f) x) (z - x)
+  rw [← leviForm_def, ContinuousLinearMap.re_complexBilinearPart_apply] at h
+  rw [re_holomorphicTwoJet, taylorPolynomial_two, smul_eq_mul]
+  linarith
+
 /-- **A quantitative bound for the holomorphic part of the 2-jet.** Let `s` be a convex set
 containing `x`, and `f` be `C²` at each point of `s`, with `‖D²f(w) - D²f(x)‖ ≤ C` for `w ∈ s`.
 Then for `z ∈ s` the real part of `holomorphicTwoJet f x z` differs from `f z` minus the Levi
@@ -108,69 +132,37 @@ theorem abs_re_holomorphicTwoJet_sub_le {f : V → ℝ} {s : Set V} {x z : V} {C
     (hz : z ∈ s) :
     |(holomorphicTwoJet f x z).re - (f z - (leviForm f x (z - x) (z - x)).re)| ≤
       C * ‖z - x‖ ^ 2 / 2 := by
-  -- The error is minus the second-order Taylor remainder of `f` at `x`.
-  have h := ContinuousLinearMap.re_complexBilinearPart_apply_self_add_re_leviForm_apply_self
-    (fderiv ℝ (fderiv ℝ f) x) (z - x)
-  rw [← leviForm_def, ContinuousLinearMap.re_complexBilinearPart_apply] at h
-  have e : (holomorphicTwoJet f x z).re - (f z - (leviForm f x (z - x) (z - x)).re) =
-      -(f z - (f x + fderiv ℝ f x (z - x) +
-        fderiv ℝ (fderiv ℝ f) x (z - x) (z - x) / 2)) := by
-    rw [re_holomorphicTwoJet]
-    linarith
-  -- Tau Ceti's Taylor bound by the oscillation of the second derivative on the segment.
   have hT := TauCeti.norm_map_add_sub_sum_iteratedFDeriv_le_of_norm_sub_le (f := f) (x := x)
     (y := z - x) (n := 2) (B := C * ‖z - x‖ ^ 2)
     (fun t ht ↦ hf _ (hs.add_smul_sub_mem hx hz ht)) fun t ht ↦ by
-      have hw := hC _ (hs.add_smul_sub_mem hx hz ht)
-      calc _ = ‖(fderiv ℝ (fderiv ℝ f) (x + t • (z - x)) - fderiv ℝ (fderiv ℝ f) x) (z - x)
-              (z - x)‖ := by simp [iteratedFDeriv_two_apply]
-        _ ≤ _ * ‖z - x‖ * ‖z - x‖ := ContinuousLinearMap.le_opNorm₂ _ _ _
-        _ ≤ C * ‖z - x‖ ^ 2 := by rw [mul_assoc, ← sq]; gcongr
-  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
-    Nat.factorial, Nat.cast_one, inv_one, iteratedFDeriv_zero_apply,
-    iteratedFDeriv_one_apply, iteratedFDeriv_two_apply, add_sub_cancel, Nat.succ_eq_add_one,
-    mul_one, smul_eq_mul, Real.norm_eq_abs] at hT
-  rw [e, abs_neg]
-  convert hT using 3
-  ring
+      rw [iteratedFDeriv_two_apply, iteratedFDeriv_two_apply, ← sub_apply,
+        ← sub_apply, pow_two, ← mul_assoc]
+      refine (ContinuousLinearMap.le_opNorm₂ _ _ _).trans ?_
+      gcongr
+      exact hC _ (hs.add_smul_sub_mem hx hz ht)
+  rw [add_sub_cancel, ← taylorPolynomial_apply, Real.norm_eq_abs, Nat.factorial_two,
+    Nat.cast_ofNat] at hT
+  rwa [re_holomorphicTwoJet_sub_eq, abs_neg]
 
 /-- **A uniform radius for the holomorphic part of the 2-jet.** Let `f` be `C²` at each point of
 a compact set `K`. For every `ε > 0` there is `r > 0` such that, for every `x ∈ K` and every `z`
-in the ball of radius `r` about `x`, the real part of `holomorphicTwoJet f x z` differs from
-`f z` minus the Levi form of `f` at `x` on `z - x` by at most `ε ‖z - x‖²`. -/
+with `‖z - x‖ ≤ r`, the real part of `holomorphicTwoJet f x z` differs from `f z` minus the Levi
+form of `f` at `x` on `z - x` by at most `ε ‖z - x‖²`. -/
 theorem exists_pos_forall_abs_re_holomorphicTwoJet_sub_le {f : V → ℝ} {K : Set V}
     (hK : IsCompact K) (hf : ∀ x ∈ K, ContDiffAt ℝ 2 f x) {ε : ℝ} (hε : 0 < ε) :
-    ∃ r > 0, ∀ x ∈ K, ∀ z ∈ ball x r,
+    ∃ r > 0, ∀ x ∈ K, ∀ z, ‖z - x‖ ≤ r →
       |(holomorphicTwoJet f x z).re - (f z - (leviForm f x (z - x) (z - x)).re)| ≤
         ε * ‖z - x‖ ^ 2 := by
-  -- `f` is `C²` on a thickening of `K`.
-  have hU : IsOpen {y | ContDiffAt ℝ 2 f y} :=
-    isOpen_iff_mem_nhds.2 fun y (hy : ContDiffAt ℝ 2 f y) ↦ hy.eventually (by simp)
-  obtain ⟨δ, hδ, hδK⟩ := hK.exists_thickening_subset_open hU hf
-  -- `D²f` is uniformly continuous at `K`.
-  obtain ⟨η, hη, hηK⟩ := hK.exists_pos_forall_norm_sub_le continuousOn_id
-    (Φ := fun p : V × V ↦ fderiv ℝ (fderiv ℝ f) p.2) (fun p hp ↦
-      ((((hf p hp).fderiv_right (m := 1) le_rfl).fderiv_right (m := 0) (by norm_num)).continuousAt
-        ).comp continuousAt_snd) hε
-  refine ⟨min δ η, lt_min hδ hη, fun x hx z hz ↦ ?_⟩
-  have h := abs_re_holomorphicTwoJet_sub_le (x := x) (convex_ball x _)
-    (fun w hw ↦ hδK (ball_subset_thickening hx δ (ball_subset_ball (min_le_left _ _) hw)))
-    (fun w hw ↦ hηK x hx w (by
-      rw [← dist_eq_norm]
-      exact (mem_ball.1 hw).le.trans (min_le_right _ _)))
-    (mem_ball_self (lt_min hδ hη)) hz
-  exact h.trans (by nlinarith [mul_nonneg hε.le (sq_nonneg ‖z - x‖)])
+  simpa only [re_holomorphicTwoJet_sub_eq, abs_neg, Real.norm_eq_abs] using
+    hK.exists_pos_forall_norm_sub_taylorPolynomial_le hf hε
 
 /-- For `f` of class `C²` at `x`, the real part of the holomorphic part of the 2-jet of `f` at
 `x` agrees with `f` minus the Levi form of `f` at `x` on `z - x` up to `o(‖z - x‖²)`. -/
 theorem isLittleO_re_holomorphicTwoJet_sub {f : V → ℝ} {x : V} (hf : ContDiffAt ℝ 2 f x) :
     (fun z ↦ (holomorphicTwoJet f x z).re - (f z - (leviForm f x (z - x) (z - x)).re))
       =o[𝓝 x] fun z ↦ ‖z - x‖ ^ 2 := by
-  refine isLittleO_iff.2 fun ε hε ↦ ?_
-  obtain ⟨r, hr, h⟩ := exists_pos_forall_abs_re_holomorphicTwoJet_sub_le isCompact_singleton
-    (by simpa using hf) hε
-  refine eventually_nhds_iff_ball.2 ⟨r, hr, fun z hz ↦ ?_⟩
-  simpa only [Real.norm_eq_abs, abs_pow, abs_norm] using h x rfl z hz
+  simpa only [re_holomorphicTwoJet_sub_eq, taylorPolynomial_two, smul_eq_mul, sub_sub] using
+    hf.isLittleO_sub_taylor_two.neg_left
 
 end SymplecticGeometry
 
