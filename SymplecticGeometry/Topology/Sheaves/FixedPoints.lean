@@ -200,20 +200,25 @@ section Map
 variable {F φ} {F' F'' : X.Sheaf (ModuleCat.{u} k)} {φ' : ι → (F'.obj ⟶ F'.obj)}
   {φ'' : ι → (F''.obj ⟶ F''.obj)}
 
+/-- If `f : F ⟶ F'` intertwines each endomorphism `φ i` of `F` with the endomorphism `φ' i` of
+`F'`, then the inclusion of the sections of `F` that every `φ i` fixes, followed by `f`, is fixed
+by each `φ' i`. -/
+theorem fixedPointsι_comp_hom_comp (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) (i : ι) :
+    (fixedPointsι F φ ≫ f).hom ≫ φ' i = (fixedPointsι F φ ≫ f).hom := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc, ← hf i, ← Category.assoc,
+    fixedPointsι_hom_comp]
+
 /-- A morphism `f : F ⟶ F'` that intertwines each endomorphism `φ i` of `F` with the endomorphism
 `φ' i` of `F'` maps the sections that every `φ i` fixes to sections that every `φ' i` fixes: the
 lift through the subsheaf of fixed sections of `F'` of the inclusion of that of `F` followed by
 `f`. -/
 def fixedPointsMap (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) :
     fixedPoints F φ ⟶ fixedPoints F' φ' :=
-  fixedPointsLift (fixedPointsι F φ ≫ f) fun i ↦ by
-    rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc, ← hf i, ← Category.assoc,
-      fixedPointsι_hom_comp]
+  fixedPointsLift (fixedPointsι F φ ≫ f) (fixedPointsι_comp_hom_comp f hf)
 
 theorem fixedPointsMap_def (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) :
-    fixedPointsMap f hf = fixedPointsLift (fixedPointsι F φ ≫ f) fun i ↦ by
-      rw [ObjectProperty.FullSubcategory.comp_hom, Category.assoc, ← hf i, ← Category.assoc,
-        fixedPointsι_hom_comp] :=
+    fixedPointsMap f hf =
+      fixedPointsLift (fixedPointsι F φ ≫ f) (fixedPointsι_comp_hom_comp f hf) :=
   (rfl)
 
 @[reassoc (attr := simp)]
