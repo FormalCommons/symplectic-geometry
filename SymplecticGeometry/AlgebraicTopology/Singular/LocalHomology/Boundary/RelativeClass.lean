@@ -29,8 +29,11 @@ interior points of `K` are the restrictions of that component to the points, whi
 computes.
 
 For `M` charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f`, with the model
-`f.halfSpaceModelWithCorners hf`, the compact set can be taken to be a neighbourhood of a given
-point `z ∈ U` inside a given neighbourhood of `z`
+`f.halfSpaceModelWithCorners hf`, the class is stated with the boundary of that model
+(`SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf_halfSpace`), through the
+charts on `EuclideanHalfSpace (n + 1)` that `ContinuousLinearMap.euclideanHalfSpaceChartedSpace`
+gives, which have the same interior and boundary. The compact set can then be taken to be a
+neighbourhood of a given point `z ∈ U` inside a given neighbourhood of `z`
 (`SymplecticGeometry.exists_isCompact_singularHomology_eq_germ_orientationSheaf`). With
 `P = (M ∖ K) ∪ ∂M` and `Q = M ∖ K`, the hypotheses `hs`, `hP` and `hQ` of
 `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset` then hold
@@ -53,6 +56,8 @@ chart `φ` of a compact set star-convex about `φ x`, by Tau Ceti's
 * `SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf`: for a compact `K ⊆ U`,
   a class of `H_(n+1)(M, (M ∖ K) ∪ ∂M; k)` that gives the germs of `s` at the interior points of
   `K`.
+* `SymplecticGeometry.exists_singularHomology_eq_germ_orientationSheaf_halfSpace`: its form for
+  `M` charted on the half-space of a nonzero functional.
 * `SymplecticGeometry.exists_isCompact_singularHomology_eq_germ_orientationSheaf`: its form for
   the half-space model, with `K` a compact neighbourhood of a point inside a neighbourhood of it.
 * `SymplecticGeometry.germ_orientationSheaf_eq_of_injective_localHomologyRestriction` and
@@ -252,6 +257,40 @@ variable {n : ℕ} (k : Type w) [Ring k] {M : Type w} [TopologicalSpace M] [T2Sp
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {f : StrongDual ℝ E} (hf : f ≠ 0) [ChartedSpace {x : E | 0 ≤ f x} M]
 
+/-- **A relative class giving the germs of a section of the orientation sheaf, on a half-space.**
+The form of `exists_singularHomology_eq_germ_orientationSheaf` for `M` charted on the half-space
+`{x | 0 ≤ f x}` of a nonzero functional `f` on a space of dimension `n + 1`. Let `I` be a model on
+that space that gives `M` the interior of the model `f.halfSpaceModelWithCorners hf`, such as that
+model itself, `s` a section of `orientationSheaf k M I` over an open `U`, and `K ⊆ U` compact.
+There is a class `α ∈ H_(n+1)(M, (M ∖ K) ∪ ∂M; k)`, with `∂M` the boundary for the half-space
+model, whose image in `H_(n+1)(M, M ∖ x; k)` is the germ of `s` at `x`, read through
+`orientationSheafStalkIsoOfMemInterior`, for every point `x` of the interior of `M` outside
+`(M ∖ K) ∪ ∂M`, that is, in `K`. -/
+theorem exists_singularHomology_eq_germ_orientationSheaf_halfSpace
+    (hn : Module.finrank ℝ E = n + 1) {H : Type*} [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [ChartedSpace H M]
+    (hI : I.interiorOpens M = (f.halfSpaceModelWithCorners hf).interiorOpens M) {U : Opens M}
+    (s : (orientationSheaf k M I).presheaf.obj (op U)) {K : Set M} (hK : IsCompact K)
+    (hKU : K ⊆ U) :
+    ∃ α : ↑((TopPair.ofSubset (X := TopCat.of M)
+        (Kᶜ ∪ (f.halfSpaceModelWithCorners hf).boundary M)).singularHomology
+        (ModuleCat.of k k) (n + 1)),
+      ∀ (x : I.interior M) (hxU : x.val ∈ U)
+        (hxP : x.val ∉ Kᶜ ∪ (f.halfSpaceModelWithCorners hf).boundary M),
+        ((orientationSheaf k M I).presheaf.germ U x.val hxU ≫
+          (orientationSheafStalkIsoOfMemInterior k M I x).hom ≫
+          eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set M)) hn)) s =
+        TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (subset_compl_singleton_iff.2 hxP))
+          (ModuleCat.of k k) (n + 1) α := by
+  -- The charts on `EuclideanHalfSpace (n + 1)` that those on `{x | 0 ≤ f x}` give have the same
+  -- interior and boundary.
+  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
+  rw [← ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M]
+  exact exists_singularHomology_eq_germ_orientationSheaf k hn
+    (hI.trans (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn M).symm)
+    s hK hKU
+
 /-- **A relative class giving the germs of a section of the orientation sheaf near a point.** Let
 `M` be a Hausdorff space charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on
 a space of dimension `n + 1`, with the model `I = f.halfSpaceModelWithCorners hf`, `s` a section
@@ -279,13 +318,10 @@ theorem exists_isCompact_singularHomology_eq_germ_orientationSheaf
           TopPair.singularHomologyMap
             (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (subset_compl_singleton_iff.2 hxP))
             (ModuleCat.of k k) (n + 1) α := by
-  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := Manifold.locallyCompact_of_finiteDimensional (f.halfSpaceModelWithCorners hf) (M := M)
   obtain ⟨K, hKz, hKUW, hK⟩ := local_compact_nhds (Filter.inter_mem (U.isOpen.mem_nhds hz) hW)
-  rw [← ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M]
   exact ⟨K, hK, hKz, fun y hy ↦ (hKUW hy).1, fun y hy ↦ (hKUW hy).2,
-    exists_singularHomology_eq_germ_orientationSheaf k hn
-      (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn M).symm s hK
+    exists_singularHomology_eq_germ_orientationSheaf_halfSpace k hf hn rfl s hK
       (fun y hy ↦ (hKUW hy).1)⟩
 
 end HalfSpace
