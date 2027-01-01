@@ -142,8 +142,8 @@ theorem exists_pos_forall_tendsto_sphere_root_cylinderMap
   rw [T.s_root, T.ε_root, T.w_root] at hl
   rw [T.sphere_infty]
   refine hneck hχ hz hl (T.mass_root.ge.trans (hT.unit T.root).2) hηδ le_rfl hy ?_
-  simpa only [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, T.s_root, T.ε_root, one_mul,
-    one_smul, zero_add] using hy'
+  simpa only [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, one_mul, one_smul, zero_add]
+    using hy'
 
 /-- **Points in the neck between a level and a child level of a tree of spheres of shifted
 cylinders tend to the sphere of the parent level at the point of the child.** Let `e` be an

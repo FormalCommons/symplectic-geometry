@@ -188,6 +188,13 @@ theorem levelCoord_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     (T.compStrictMono hχ hP).levelCoord i n y = T.levelCoord i (χ n) y :=
   (rfl)
 
+/-- **The reading at the root.** At the root of `T`, whose centres and scales are those `s₀ n`
+and `ε₀ n` of the rescaling, the reading of `y` at step `n` is `y` recentred at
+`s₀ n + ε₀ n • T.s' T.root n` and rescaled by `(ε₀ n * T.ε' T.root n)⁻¹`. -/
+theorem levelCoord_root (n : ℕ) (y : ℝ × ℝ) :
+    T.levelCoord T.root n y = (ε₀ n * T.ε' T.root n)⁻¹ • (y - (s₀ n + ε₀ n • T.s' T.root n)) := by
+  rw [levelCoord_def, T.s_root, T.ε_root]
+
 /-- **The reading at a child level.** If `j` is the child of `i`, and the composed scale of `i`
 at step `n` is not zero, the reading of `y` at `j` is the reading at `i`, recentred at `T.s' j n`
 and rescaled by `(T.ε' j n)⁻¹`. -/

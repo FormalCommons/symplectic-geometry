@@ -191,8 +191,7 @@ theorem tendsto_comp_u_sourcePoint_inr_root_center_add_smul {i : Fin (B.k + 1)} 
   -- the root is the difference with the centre of the root, divided by its scale.
   have hcoord (ν : ℕ) (p : ℝ × ℝ) : (h.T i z).levelCoord (h.T i z).root ν p =
       ((h.T i z).ε' (h.T i z).root ν)⁻¹ • (p - (h.T i z).s' (h.T i z).root ν) := by
-    simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, (h.T i z).s_root,
-      (h.T i z).ε_root, one_mul, one_smul, zero_add]
+    simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, one_mul, one_smul, zero_add]
   have hδ (a : s) (ha : a ≠ a₀) : Tendsto (fun ν ↦
       ‖((h.T i z).ε' (h.T i z).root (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop := by
     simpa only [hcoord, ha₀, id_eq] using hzQ a ha
