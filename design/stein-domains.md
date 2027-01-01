@@ -192,7 +192,7 @@ structure IsDomainWithCorners (I) (V : Set M) : Prop where
   isClosed : IsClosed V
   exists_nhds : ∀ x ∈ frontier V, ∃ U ∈ 𝓝 x, ∃ (k : ℕ) (g : Fin k → M → ℝ),
     (∀ i, ContMDiffOn I 𝓘(ℝ) ∞ (g i) U ∧ g i x = 0) ∧
-      LinearIndependent ℝ (fun i ↦ mfderiv I 𝓘(ℝ) (g i) x) ∧
+      LinearIndependent ℝ (fun i ↦ mvfderiv I (g i) x) ∧
       U ∩ V = U ∩ {y | ∀ i, g i y ≤ 0}
 ```
 
@@ -204,10 +204,11 @@ API and results:
   point, the frontier is the level `{g = 0}` and the interior is
   `{g < 0}`; `IsDomainWithBoundary.closure_interior` and
   `IsDomainWithCorners.closure_interior`: the interior is dense in `V`, as
-  the conventions ask. The local step is Tau Ceti's
+  the conventions ask. The local step is the one of Tau Ceti's
   `TauCeti.IsRegularValue.interior_setOfPred_le` and
-  `frontier_setOfPred_le` (`RegularValue/Scalar/RegularDomain.lean`),
-  applied in a neighbourhood.
+  `frontier_setOfPred_le` (`RegularValue/Scalar/Sublevel/Topology.lean`):
+  a regular point of the level is not a local maximum
+  (`TauCeti.IsRegularPoint.not_isLocalMax`), taken in a neighbourhood.
 - `isDomainWithBoundary_preimage_Iic`: the sublevel `{ρ ≤ 0}` of a smooth
   `ρ : M → ℝ` with regular value `0` is a domain with boundary.
 - `isDomainWithCorners_transverseCut`: for a finite family `g : ι → M → ℝ`
