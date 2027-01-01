@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Hermitian
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import TauCeti.Analysis.InnerProductSpace.Complex.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # Smooth Hermitian metrics and the smoothness of Hermitian products
@@ -163,7 +164,7 @@ theorem ContMDiffWithinAt.inner_bundle_complex [IsContMDiffRiemannianBundle IB n
     ContMDiffWithinAt IM 𝓘(ℝ, ℂ) n (fun m ↦ ⟪v m, w m⟫_ℂ) s x := by
   have hre := hv.inner_bundle hw
   have him := ((contMDiffWithinAt_const (c := Complex.I)).smul_totalSpace hv).inner_bundle hw
-  have hh := (Complex.ofRealCLM.contMDiff.contMDiffAt.comp_contMDiffWithinAt x hre).add
+  have hh := hre.ofReal.add
     (him.smul (contMDiffWithinAt_const (I' := 𝓘(ℝ, ℂ)) (c := Complex.I)))
   have heq (m : M) : ⟪v m, w m⟫_ℂ =
       Complex.ofRealCLM ⟪v m, w m⟫_ℝ + ⟪Complex.I • v m, w m⟫_ℝ • Complex.I := by
