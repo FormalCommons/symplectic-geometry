@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
 import SymplecticGeometry.MeasureTheory.Function.LpSection.Fatou
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # The basic estimate on the domains of `T†` and `S`
@@ -129,7 +130,7 @@ theorem exists_tendsto_adjoint_weakDbar_weakDbarOne_of_ae_eq_smul {Ω : Set M} (
         (𝓝 (weakDbarOne E Ω ψ₂ ψ₃ ⟨F, hS⟩)) := by
   set ηc : ℕ → M → ℂ := fun ν x ↦ (η ν x : ℂ)
   have hηcs (ν : ℕ) : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ (ηc ν) Ω :=
-    Complex.ofRealCLM.contMDiff.comp_contMDiffOn (hη ν)
+    (hη ν).ofReal
   have hηB (ν : ℕ) (x : M) : ‖ηc ν x‖ ≤ 1 := by
     simpa [ηc, abs_of_nonneg (hη01 ν x).1] using (hη01 ν x).2
   -- The conjugate of a real function is itself.

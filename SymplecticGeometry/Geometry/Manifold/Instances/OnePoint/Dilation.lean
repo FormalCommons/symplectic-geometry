@@ -50,6 +50,8 @@ well, since that copy of Tau Ceti's file does not expose the body of `Diffeomorp
 * `Diffeomorph.coe_dilation`: the matrix of `Diffeomorph.dilation c` is `diag(c, 1)`.
 * `Diffeomorph.dilation_smul_zero`, `Diffeomorph.dilation_smul_invChart_symm`: the matrix
   `diag(c, 1)` fixes `0`, and reads as `w ↦ c⁻¹ * w` in the chart at `∞`.
+* `Diffeomorph.exists_pos_forall_le_norm_exists_norm_lt_dilation_smul_eq`: finitely many
+  points other than `∞` are images of points of the unit disc under every large enough dilation.
 * `OnePoint.dilationFixingZeroInfty_apply`: the dilation by a unit `a` acts as the matrix
   `diag(a, 1)`.
 
@@ -106,6 +108,22 @@ theorem dilation_smul_invChart_symm [ProperSpace 𝕜] (c : ({0}ᶜ : Set 𝕜))
   · rw [mul_zero, invChart_symm_zero, dilation_smul_infty]
   · rw [invChart_symm_of_ne_zero hw, invChart_symm_of_ne_zero (mul_ne_zero (inv_ne_zero hc) hw),
       dilation_smul_coe, mul_inv, inv_inv]
+
+/-- **A large dilation brings finitely many points into the unit disc.** Let `q i`, for `i` in a
+finite type, be points of the projective line other than `∞`. Then there is `R > 0` such that,
+for every `c` with `R ≤ ‖c‖`, each `q i` is the image under the dilation `diag(c, 1)` of a point
+`z` of `𝕜` with `‖z‖ < 1`. -/
+theorem exists_pos_forall_le_norm_exists_norm_lt_dilation_smul_eq {ι : Type*} [Finite ι]
+    {q : ι → OnePoint 𝕜} (hq : ∀ i, q i ≠ ∞) :
+    ∃ R > 0, ∀ c : ({0}ᶜ : Set 𝕜), R ≤ ‖(c : 𝕜)‖ →
+      ∀ i, ∃ z : 𝕜, ‖z‖ < 1 ∧ dilation c • (z : OnePoint 𝕜) = q i := by
+  choose w hw using fun i ↦ OnePoint.ne_infty_iff_exists.1 (hq i)
+  obtain ⟨R, hR, hRw⟩ := (Set.finite_range w).isBounded.subset_ball_lt 0 0
+  refine ⟨R, hR, fun c hc i ↦ ⟨(c : 𝕜)⁻¹ * w i, ?_, ?_⟩⟩
+  · have hc0 : (c : 𝕜) ≠ 0 := c.property
+    rw [norm_mul, norm_inv, inv_mul_lt_iff₀ (norm_pos_iff.2 hc0), mul_one]
+    exact (mem_ball_zero_iff.1 (hRw ⟨i, rfl⟩)).trans_le hc
+  · rw [dilation_smul_coe, mul_inv_cancel_left₀ c.property, hw]
 
 end DilationMatrix
 

@@ -270,9 +270,7 @@ theorem thomComparisonHomotopy_hom_map_totalCell (m : ℕ)
         (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
           (ModuleCat.of R R)).f (m + 1) x) := by
     rw [← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, ← Functor.map_comp, ← hψ]
-    exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-      (TopPair.singularChainComplexπ_pair_naturality (totalCellPairMap P e σ)
-        (ModuleCat.of R R)) (m + 1)) x
+    exact TopPair.singularChainComplexπ_f_singularChains_map_f_apply (totalCellPairMap P e σ) x
   rw [hx, circleChains.thomComparisonHomotopy_def, Homotopy.compRight_hom,
     Homotopy.compLeft_hom, circleChains.thomCapMap_def, radialThomCapChain_apply]
   simp only [HomologicalComplex.comp_f, Category.assoc, HomologicalComplex.eqToHom_f,
