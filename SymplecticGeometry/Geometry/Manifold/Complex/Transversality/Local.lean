@@ -11,9 +11,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Complex.HyperplaneAvoidance
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 import TauCeti.Analysis.Complex.UniformLimit
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
 # Local transversality of holomorphic functions along a real hyperplane
@@ -24,19 +24,24 @@ the vectors `v` with `v none = 0`. A holomorphic function `f` on the ball of rad
 bounded by `A`, is perturbed by a small affine function to
 `f_w z = f z + w none + Σ_j w (some j) * z (some j)`, so that on the closed unit ball intersected
 with the hyperplane, `f_w` and its derivatives `∂_j f_w` along the complex tangencies are never
-both small: their maximum is at least `c * δ / log (1 / δ) ^ p` for some `w` with `‖w‖ ≤ δ`.
-The constants depend only on `card τ`, `R` and `A`.
+both small: for every `δ` with `0 < δ < δ₀`, some `w` with `‖w‖ ≤ δ` makes their maximum at least
+`c * δ / log (1 / δ) ^ p`. The constants `p`, `c > 0` and `δ₀ > 0` depend only on `card τ`, `R`
+and `A`.
 
 ## Main definitions
 
 * `SymplecticGeometry.hyperplaneTransversalityMap f`: the holomorphic map
-  `z ↦ (-(f z - Σ_j z (some j) * ∂_j f z), -∂_j f z)`, which sends `z` to the unique `w` for which
-  `f_w z = 0` and `∂_j f_w z = 0` for all `j`.
+  `z ↦ (-(f z - Σ_j z (some j) * ∂_j f z), -∂_j f z)`, which, where `f` is differentiable at `z`,
+  sends `z` to the unique `w` for which `f_w z = 0` and `∂_j f_w z = 0` for all `j`.
 
 ## Main results
 
-* `SymplecticGeometry.differentiableOn_hyperplaneTransversalityMap`: it is holomorphic where `f`
-  is.
+* `SymplecticGeometry.add_hyperplaneTransversalityMap_none_add_sum_mul_eq_zero` and
+  `SymplecticGeometry.fderiv_add_hyperplaneTransversalityMap_none_add_sum_mul_apply_single_eq_zero`:
+  `f_w z = 0`, and `∂_j f_w z = 0` where `f` is differentiable at `z`, for
+  `w = hyperplaneTransversalityMap f z`.
+* `SymplecticGeometry.differentiableOn_hyperplaneTransversalityMap`: `hyperplaneTransversalityMap f`
+  is holomorphic where `f` is.
 * `SymplecticGeometry.norm_hyperplaneTransversalityMap_le`: it is bounded in terms of a bound of
   `f` on a ball about the point, through Cauchy's estimate
   `TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le`.
@@ -119,24 +124,21 @@ theorem norm_hyperplaneTransversalityMap_le {f : EuclideanSpace ℂ (Option τ) 
     {z : EuclideanSpace ℂ (Option τ)} {ρ A : ℝ} (hρ : 0 < ρ) (hf : DifferentiableOn ℂ f (ball z ρ))
     (hA : ∀ y ∈ ball z ρ, ‖f y‖ ≤ A) :
     ‖hyperplaneTransversalityMap f z‖ ≤ (1 + Fintype.card τ * (1 + ‖z‖) / ρ) * A := by
-  have hf0 : ‖f z‖ ≤ A := hA z (mem_ball_self hρ)
   have hd := TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le hf hρ hA
-  have hj (j : τ) : ‖fderiv ℂ f z (EuclideanSpace.single (some j) 1)‖ ≤ A / ρ := by
+  have hj (j : τ) : ‖-fderiv ℂ f z (EuclideanSpace.single (some j) 1)‖ ≤ A / ρ := by
     simpa using (fderiv ℂ f z).le_of_opNorm_le hd (EuclideanSpace.single (some j) 1)
-  have hnone : ‖hyperplaneTransversalityMap f z none‖ ≤
-      A + Fintype.card τ * (‖z‖ * (A / ρ)) := by
-    rw [hyperplaneTransversalityMap_none, norm_neg]
-    refine (norm_sub_le _ _).trans (add_le_add hf0 ?_)
-    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦
-      norm_mul_le_of_le (PiLp.norm_apply_le z (some j)) (hj j)
-  calc _ ≤ ∑ o, ‖hyperplaneTransversalityMap f z o‖ := PiLp.norm_le_sum_norm _
-    _ = ‖hyperplaneTransversalityMap f z none‖ +
-          ∑ j, ‖hyperplaneTransversalityMap f z (some j)‖ := Fintype.sum_option _
-    _ ≤ (A + Fintype.card τ * (‖z‖ * (A / ρ))) + ∑ _j : τ, A / ρ := by
-        refine add_le_add hnone (Finset.sum_le_sum fun j _ ↦ ?_)
-        rw [hyperplaneTransversalityMap_some, norm_neg]
-        exact hj j
-    _ = (1 + Fintype.card τ * (1 + ‖z‖) / ρ) * A := by simp; ring
+  have heq : hyperplaneTransversalityMap f z = WithLp.toLp 2 fun o ↦ Option.elim o
+      (-f z - ∑ j, z (some j) * -fderiv ℂ f z (EuclideanSpace.single (some j) 1))
+      (fun j ↦ -fderiv ℂ f z (EuclideanSpace.single (some j) 1)) := by
+    ext (_ | j)
+    · simp only [hyperplaneTransversalityMap_none, Option.elim_none, mul_neg,
+        Finset.sum_neg_distrib]
+      ring
+    · simp only [hyperplaneTransversalityMap_some, Option.elim_some]
+  rw [heq]
+  refine (PiLp.norm_toLp_optionElim_sub_sum_mul_le (by simpa using hA z (mem_ball_self hρ)) hj
+    fun j ↦ PiLp.norm_apply_le z (some j)).trans_eq ?_
+  field_simp
 
 /-- The derivative of the affine correction `f_w` along the coordinate vector of `some j` is that
 of `f` plus `w (some j)`. -/
@@ -173,30 +175,41 @@ theorem norm_sub_hyperplaneTransversalityMap_le {f : EuclideanSpace ℂ (Option 
   have ha (j : τ) : a j = fderiv ℂ f z (EuclideanSpace.single (some j) 1) + w (some j) :=
     fderiv_add_const_add_sum_mul_single hf w j
   set m := max ‖f z + w none + ∑ j, w (some j) * z (some j)‖ ‖a‖
-  have haj (j : τ) : ‖a j‖ ≤ m := (PiLp.norm_apply_le a j).trans (le_max_right _ _)
-  have hnone : ‖(w - hyperplaneTransversalityMap f z) none‖ ≤
-      m + Fintype.card τ * (‖z‖ * m) := by
-    have : (w - hyperplaneTransversalityMap f z) none =
-        (f z + w none + ∑ j, w (some j) * z (some j)) - ∑ j, z (some j) * a j := by
-      simp only [PiLp.sub_apply, hyperplaneTransversalityMap_none, ha, mul_add,
+  have heq : w - hyperplaneTransversalityMap f z = WithLp.toLp 2 fun o ↦ Option.elim o
+      ((f z + w none + ∑ j, w (some j) * z (some j)) - ∑ j, z (some j) * a j) a := by
+    ext (_ | j)
+    · simp only [PiLp.sub_apply, hyperplaneTransversalityMap_none, Option.elim_none, ha, mul_add,
         Finset.sum_add_distrib]
       simp only [mul_comm (z (some _)) (w (some _))]
       ring
-    rw [this]
-    refine (norm_sub_le _ _).trans (add_le_add (le_max_left _ _) ?_)
-    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦
-      norm_mul_le_of_le (PiLp.norm_apply_le z (some j)) (haj j)
-  have hsome (j : τ) : (w - hyperplaneTransversalityMap f z) (some j) = a j := by
-    rw [PiLp.sub_apply, hyperplaneTransversalityMap_some, ha]
-    ring
-  calc _ ≤ ∑ o, ‖(w - hyperplaneTransversalityMap f z) o‖ := PiLp.norm_le_sum_norm _
-    _ = ‖(w - hyperplaneTransversalityMap f z) none‖ +
-          ∑ j, ‖(w - hyperplaneTransversalityMap f z) (some j)‖ := Fintype.sum_option _
-    _ ≤ (m + Fintype.card τ * (‖z‖ * m)) + ∑ _j : τ, m := by
-        refine add_le_add hnone (Finset.sum_le_sum fun j _ ↦ ?_)
-        rw [hsome]
-        exact haj j
-    _ = (1 + Fintype.card τ * (1 + ‖z‖)) * m := by simp; ring
+    · simp only [PiLp.sub_apply, hyperplaneTransversalityMap_some, Option.elim_some, ha]
+      ring
+  rw [heq]
+  refine (PiLp.norm_toLp_optionElim_sub_sum_mul_le (α := m) (β := m) (le_max_left _ _)
+    (fun j ↦ (PiLp.norm_apply_le a j).trans (le_max_right _ _))
+    fun j ↦ PiLp.norm_apply_le z (some j)).trans_eq ?_
+  ring
+
+/-- At `z`, the affine correction of `f` by `hyperplaneTransversalityMap f z` vanishes:
+`f z + F z none + Σ_j F z (some j) * z (some j) = 0`. -/
+theorem add_hyperplaneTransversalityMap_none_add_sum_mul_eq_zero
+    (f : EuclideanSpace ℂ (Option τ) → ℂ) (z : EuclideanSpace ℂ (Option τ)) :
+    f z + hyperplaneTransversalityMap f z none +
+      ∑ j, hyperplaneTransversalityMap f z (some j) * z (some j) = 0 := by
+  simp only [hyperplaneTransversalityMap_none, hyperplaneTransversalityMap_some, neg_mul,
+    Finset.sum_neg_distrib, mul_comm (z (some _))]
+  ring
+
+/-- Where `f` is differentiable at `z`, the derivatives at `z` of the affine correction of `f` by
+`hyperplaneTransversalityMap f z` along the coordinate vectors of `some j` vanish. -/
+theorem fderiv_add_hyperplaneTransversalityMap_none_add_sum_mul_apply_single_eq_zero
+    {f : EuclideanSpace ℂ (Option τ) → ℂ} {z : EuclideanSpace ℂ (Option τ)}
+    (hf : DifferentiableAt ℂ f z) (j : τ) :
+    fderiv ℂ (fun y ↦ f y + hyperplaneTransversalityMap f z none +
+        ∑ i, hyperplaneTransversalityMap f z (some i) * y (some i)) z
+      (EuclideanSpace.single (some j) 1) = 0 := by
+  rw [fderiv_add_const_add_sum_mul_single hf, hyperplaneTransversalityMap_some]
+  ring
 
 /-- **Local transversality along a real hyperplane.** Let `1 < R` and `A` be real. There are an
 exponent `p`, a constant `c > 0` and `δ₀ > 0`, depending only on `card τ`, `R` and `A`, such that
