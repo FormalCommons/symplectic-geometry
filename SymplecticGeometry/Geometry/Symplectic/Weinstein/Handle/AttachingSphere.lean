@@ -98,6 +98,10 @@ that level, and horizontal for its contact form.
   immersion with a left inverse is a smooth injective immersion;
   `SymplecticGeometry.IsWeinsteinStructure.range_comp_smul_coe_sphere_subset`: for the local
   stable disc, it lies in the stable set, below `f p`, off the critical points.
+* `SymplecticGeometry.IsWeinsteinStructure.IsStableDiscSphere`: a sphere `u ↦ D.ι (s • L u)` in a
+  local stable disc `D`, with `L` normalizing the critical Hessian and `s` small;
+  `SymplecticGeometry.IsWeinsteinStructure.IsAttachingSphere`: such a sphere carried along the
+  flow to a level, the parametrized attaching sphere.
 * `IsWeinsteinStructure.exists_localStableDisc_continuousLinearEquiv_isHessianStrictAntiRadius`:
   at index `m + 1`, a local stable disc, a continuous linear equivalence `L` of `ℝᵐ⁺¹` with the
   stable subspace that takes the Euclidean norm to the negative of the critical Hessian, a radius
@@ -123,7 +127,8 @@ that level, and horizontal for its contact form.
 * `SymplecticGeometry.IsElementaryWeinsteinCobordism.exists_attachingSphere`: in an elementary
   Weinstein cobordism between `a` and `b`, a nondegenerate critical point of index `m + 1` has an
   attaching sphere, a smooth embedding of the unit sphere into the boundary of `{x | f x ≤ a}`
-  whose image in `M` is its stable set on the level `a`, horizontal for the contact form.
+  whose image in `M` is its stable set on the level `a` and an attaching sphere in the sense of
+  `IsAttachingSphere`, horizontal for the contact form.
 
 ## Implementation notes
 
@@ -624,6 +629,62 @@ theorem exists_flow_apply_mem_diff_of_isCompact {p x : M} {K G : Set M} (hK : Is
     ⟨t₀, ⟨le_rfl, ht₀T⟩, ht₀⟩ ⟨T, ⟨ht₀T, le_rfl⟩, hT⟩
   exact h₁ (hGK ⟨(Flow.apply_mem_stableSet_iff _ t).2 hx, h₂⟩)
 
+/-- **A sphere in a local stable disc.** Let `(ω, X, f)` be a Weinstein structure, `p` a point
+of `M`, `A` the linearization of `X` at `p` and `H` the critical Hessian of `f` at `p`. A map
+`σ` from the unit sphere of `EuclideanSpace ℝ (Fin (m + 1))` to `M` is a sphere of a local
+stable disc of `p` if `σ u = D.ι (s • L u)` for every `u`, where `D` is a local stable disc of
+`p` over the stable subspace of `A`, `L` a continuous linear equivalence of
+`EuclideanSpace ℝ (Fin (m + 1))` with that subspace such that `-H (L u) (L u) = ‖u‖ ^ 2` for
+every `u`, and `s > 0` a scale that puts `s • L u`, for every `u` of the unit sphere, in a ball
+of radius `ρ' ∈ (0, ρ]` of `D` on which `-H` read through the disc decreases along the forward
+orbits (`LocalStableDisc.IsHessianStrictAntiRadius`). -/
+def IsStableDiscSphere (p : M) {m : ℕ}
+    (σ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M) : Prop :=
+  ∃ (D : hW.LocalStableDisc p
+      (sectionLinearization (F := E) 𝓘(ℝ, E) id X p : E →L[ℝ] E))
+    (L : EuclideanSpace ℝ (Fin (m + 1)) ≃L[ℝ]
+      (ContinuousLinearMap.stableSubspace (X := E)
+        (sectionLinearization (F := E) 𝓘(ℝ, E) id X p)))
+    (ρ' s : ℝ),
+    (∀ u, -criticalHessian 𝓘(ℝ, E) f p (L u : E) (L u : E) = ‖u‖ ^ 2) ∧
+    ρ' ∈ Ioc 0 D.ρ ∧ D.IsHessianStrictAntiRadius ρ' ∧ 0 < s ∧
+    (∀ u : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, s • L u ∈ ball 0 ρ') ∧
+    ∀ u, σ u = D.ι (s • L u)
+
+theorem isStableDiscSphere_def (p : M) {m : ℕ}
+    (σ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M) :
+    hW.IsStableDiscSphere p σ ↔
+      ∃ (D : hW.LocalStableDisc p
+      (sectionLinearization (F := E) 𝓘(ℝ, E) id X p : E →L[ℝ] E))
+        (L : EuclideanSpace ℝ (Fin (m + 1)) ≃L[ℝ]
+          (ContinuousLinearMap.stableSubspace (X := E)
+            (sectionLinearization (F := E) 𝓘(ℝ, E) id X p)))
+        (ρ' s : ℝ),
+        (∀ u, -criticalHessian 𝓘(ℝ, E) f p (L u : E) (L u : E) = ‖u‖ ^ 2) ∧
+        ρ' ∈ Ioc 0 D.ρ ∧ D.IsHessianStrictAntiRadius ρ' ∧ 0 < s ∧
+        (∀ u : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, s • L u ∈ ball 0 ρ') ∧
+        ∀ u, σ u = D.ι (s • L u) :=
+  Iff.rfl
+
+/-- **The parametrized attaching sphere.** Let `(ω, X, f)` be a Weinstein structure with flow
+`φ`, `p` a point of `M` and `a` a level. A map `γ` from the unit sphere of
+`EuclideanSpace ℝ (Fin (m + 1))` to `M` is an attaching sphere of `p` at the level `a` if
+`γ u = φ_{τ(u)} (σ u)` for every `u`, where `σ` is a sphere of a local stable disc of `p`
+(`IsStableDiscSphere`) and `τ(u) = Flow.levelCrossingTime φ f a (σ u)` is the time at which the
+orbit of `σ u` crosses the level `a`. At the lower level of an elementary Weinstein cobordism,
+`IsElementaryWeinsteinCobordism.exists_attachingSphere` gives one that is a smooth embedding
+onto the points of that level whose orbits tend to `p`. -/
+def IsAttachingSphere (p : M) {m : ℕ} (a : ℝ)
+    (γ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M) : Prop :=
+  ∃ σ, hW.IsStableDiscSphere p σ ∧
+    ∀ u, γ u = hW.flow (Flow.levelCrossingTime hW.flow f a (σ u)) (σ u)
+
+theorem isAttachingSphere_def (p : M) {m : ℕ} (a : ℝ)
+    (γ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M) :
+    hW.IsAttachingSphere p a γ ↔ ∃ σ, hW.IsStableDiscSphere p σ ∧
+      ∀ u, γ u = hW.flow (Flow.levelCrossingTime hW.flow f a (σ u)) (σ u) :=
+  Iff.rfl
+
 /-- **The data of an attaching sphere.** Let `(ω, X, f)` be a Weinstein structure, `p` a
 nondegenerate critical point of `f` of Morse index `m + 1`, `A` the linearization of `X` at `p`
 and `H` the critical Hessian of `f` at `p`. There are a local stable disc `D` of `p` over the
@@ -659,6 +720,7 @@ theorem exists_localStableDisc_continuousLinearEquiv_isHessianStrictAntiRadius {
 Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f` of Morse index
 `m + 1`, and `a < f p`. There is a smooth injective immersion `σ` of the unit sphere of
 `EuclideanSpace ℝ (Fin (m + 1))` into `M` such that:
+* it is a sphere of a local stable disc of `p` (`IsStableDiscSphere`);
 * its image lies in the stable set of `p`, strictly between the levels `a` and `f p`, and
   contains no critical point of `f`;
 * `X` is transverse to it: at no point `u` is `X (σ u)` in the range of the differential of `σ`;
@@ -667,7 +729,7 @@ Weinstein structure with flow `φ`, `p` a nondegenerate critical point of `f` of
 theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {m : ℕ}
     (hm : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {a : ℝ} (ha : a < f p) :
-    ∃ σ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M,
+    ∃ σ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M, hW.IsStableDiscSphere p σ ∧
       ContMDiff (𝓡 m) 𝓘(ℝ, E) (⊤ : ℕ∞) σ ∧ Injective σ ∧
       (∀ u, Injective (mfderiv (𝓡 m) 𝓘(ℝ, E) σ u)) ∧
       range σ ⊆ (hW.flow.stableSet p ∩ f ⁻¹' Ioo a (f p)) \ criticalPoints 𝓘(ℝ, E) f ∧
@@ -679,6 +741,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   set S := A.stableSubspace
   obtain ⟨D⟩ := hW.exists_localStableDisc hp hA
   obtain ⟨ρ', ⟨hρ', hρ'ρ⟩, hdec⟩ := D.exists_forall_flow_strictAntiOn hp hA
+  have hdecD := hdec
   rw [LocalStableDisc.isHessianStrictAntiRadius_def] at hdec
   obtain ⟨O, hO, hpO, hOι⟩ := D.exists_isOpen_stableSet_inter_subset_image_ball
   have hρ := D.ρ_pos
@@ -691,8 +754,8 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   have hπι (z : S) (hz : z ∈ ball 0 D.ρ) := D.π_ι hz
   have hπp := D.π_self
   -- Only these properties of the disc are used below, so its data become plain variables.
-  set ι := D.ι
-  set ρ := D.ρ
+  set ι := D.ι with hιD
+  set ρ := D.ρ with hρD
   set π := D.π
   clear_value ι ρ π
   obtain ⟨L, hL⟩ := hW.isGradientLike.exists_continuousLinearEquiv_stableSubspace hp
@@ -751,7 +814,10 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
           inv_mul_cancel₀ hs.ne']
       · simp only [hσdef]
         rw [map_smul, smul_smul, mul_inv_cancel₀ hs.ne', one_smul]
-  refine ⟨σ, contMDiff_comp_smul_coe_sphere (fun z hz ↦ (hιs z hz).1) hs.le hsLρ,
+  refine ⟨σ, ⟨D, L, ρ', s, hHL, ⟨hρ', hρD ▸ hρ'ρ⟩, hdecD, hs,
+      fun u ↦ mem_ball_zero_iff.2 (norm_smul_apply_coe_sphere_lt hs.le
+        (hsL.trans_le (min_le_right _ _)) u), fun u ↦ congrFun hιD _⟩,
+    contMDiff_comp_smul_coe_sphere (fun z hz ↦ (hιs z hz).1) hs.le hsLρ,
     injective_comp_smul_coe_sphere hπι hs hsLρ L.injective,
     injective_mfderiv_comp_smul_coe_sphere
       (fun z hz ↦ (hιs z hz).2) hs hsLρ L.injective,
@@ -840,7 +906,8 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
 nondegenerate critical point of `f` of Morse index `m + 1`, and `a < f p` a level such that `f`
 has no critical point in `f ⁻¹' Ico a (f p)`. There is a smooth injective immersion `τ` of the
 unit sphere of `EuclideanSpace ℝ (Fin (m + 1))` into `M` whose image is the set of points of the
-level `f ⁻¹' {a}` whose orbits tend to `p`. -/
+level `f ⁻¹' {a}` whose orbits tend to `p`, and which is an attaching sphere of `p` at the level
+`a` (`IsAttachingSphere`). -/
 theorem exists_sphere_range_eq_stableSet_inter_preimage {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {m : ℕ}
     (hm : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {a : ℝ} (ha : a < f p)
@@ -848,9 +915,9 @@ theorem exists_sphere_range_eq_stableSet_inter_preimage {p : M}
     ∃ τ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M,
       ContMDiff (𝓡 m) 𝓘(ℝ, E) (⊤ : ℕ∞) τ ∧ Injective τ ∧
       (∀ u, Injective (mfderiv (𝓡 m) 𝓘(ℝ, E) τ u)) ∧
-      range τ = hW.flow.stableSet p ∩ f ⁻¹' {a} := by
+      range τ = hW.flow.stableSet p ∩ f ⁻¹' {a} ∧ hW.IsAttachingSphere p a τ := by
   set φ := hW.flow
-  obtain ⟨σ, hσ, hσi, hσd, hσr, hσX, hσu⟩ :=
+  obtain ⟨σ, hσD, hσ, hσi, hσd, hσr, hσX, hσu⟩ :=
     hW.exists_sphere_existsUnique_flow_apply_mem_range hp hm ha
   -- The backward map `B` to the level `a`, and the points of the sphere in its domain.
   set B : M → M := fun y ↦ φ (Flow.levelCrossingTime φ f a y) y
@@ -867,7 +934,7 @@ theorem exists_sphere_range_eq_stableSet_inter_preimage {p : M}
       ((isOpen_Ioo.preimage hW.isGeneralizedMorse.contMDiff.continuous).mem_nhds
         (hσI u))).mdifferentiableAt (by simp)
   refine ⟨B ∘ σ, (hW.contMDiffOn_flow_levelCrossingTime hc).comp_contMDiff hσ hσI,
-    fun u v huv ↦ ?_, fun u ↦ ?_, ?_⟩
+    fun u v huv ↦ ?_, fun u ↦ ?_, ?_, σ, hσD, fun u ↦ rfl⟩
   · -- Two points of the sphere with the same image lie on one orbit, which meets the sphere once.
     have huv' : B (σ u) = B (σ v) := huv
     obtain ⟨t, -, ht⟩ := hσu _ (hBa u).1 (hBne u)
@@ -944,7 +1011,8 @@ namespace IsElementaryWeinsteinCobordism
 between the levels `a` and `b`, and `p` a nondegenerate critical point of `f` in the region
 `f ⁻¹' Icc a b`, of Morse index `m + 1`. There is a smooth injective immersion `τ` of
 the unit sphere of `EuclideanSpace ℝ (Fin (m + 1))` into `M` whose image is the set of points of
-the lower level `f ⁻¹' {a}` whose orbits tend to `p`. -/
+the lower level `f ⁻¹' {a}` whose orbits tend to `p`, and which is an attaching sphere of `p` at
+the level `a` (`IsWeinsteinStructure.IsAttachingSphere`). -/
 theorem exists_sphere_range_eq_stableSet_inter_preimage {a b : ℝ}
     (hW : IsElementaryWeinsteinCobordism ω X f a b) {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (hpab : f p ∈ Icc a b) {m : ℕ}
@@ -952,7 +1020,8 @@ theorem exists_sphere_range_eq_stableSet_inter_preimage {a b : ℝ}
     ∃ τ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M,
       ContMDiff (𝓡 m) 𝓘(ℝ, E) (⊤ : ℕ∞) τ ∧ Injective τ ∧
       (∀ u, Injective (mfderiv (𝓡 m) 𝓘(ℝ, E) τ u)) ∧
-      range τ = hW.isWeinsteinStructure.flow.stableSet p ∩ f ⁻¹' {a} := by
+      range τ = hW.isWeinsteinStructure.flow.stableSet p ∩ f ⁻¹' {a} ∧
+      hW.isWeinsteinStructure.IsAttachingSphere p a τ := by
   obtain ⟨c, -, hsub, hc⟩ := hW.exists_criticalPoints_inter_preimage_Ico_eq_empty
   have hpc : f p = c := hsub ⟨hp.mem_criticalPoints, hpab⟩
   exact hW.isWeinsteinStructure.exists_sphere_range_eq_stableSet_inter_preimage hp hm
@@ -965,8 +1034,9 @@ of `f` in the region `f ⁻¹' Icc a b`, of Morse index `m + 1`. Give the sublev
 `IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`, and its boundary `∂W` the contact
 form `α = fillingContactForm σ Y` of that filling. Then there is a smooth embedding `γ` of the
 unit sphere of `EuclideanSpace ℝ (Fin (m + 1))` into `∂W` whose image in `M` is the set of points
-of the lower level `f ⁻¹' {a}` whose orbits tend to `p`, and which is horizontal for the kernel
-distribution of `α`.
+of the lower level `f ⁻¹' {a}` whose orbits tend to `p`, whose image in `M` is an attaching
+sphere of `p` at the level `a` (`IsWeinsteinStructure.IsAttachingSphere`), and which is
+horizontal for the kernel distribution of `α`.
 
 See [CieliebakEliashberg2012], Lemma 11.13 (a). -/
 theorem exists_attachingSphere {a b : ℝ} (hW : IsElementaryWeinsteinCobordism ω X f a b) {n : ℕ}
@@ -981,6 +1051,7 @@ theorem exists_attachingSphere {a b : ℝ} (hW : IsElementaryWeinsteinCobordism 
       Manifold.IsSmoothEmbedding (𝓡 m) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) (⊤ : ℕ∞) γ ∧
       range (fun u ↦ ((γ u : {x | f x ≤ a}) : M)) =
         hW.isWeinsteinStructure.flow.stableSet p ∩ f ⁻¹' {a} ∧
+      hW.isWeinsteinStructure.IsAttachingSphere p a (fun u ↦ ((γ u : {x | f x ≤ a}) : M)) ∧
       IsHorizontalMap (𝓡 m) (SmoothForm.kerDistribution (fillingContactForm
         (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
           hW.isRegularValue_lower hn (by simp)
@@ -991,14 +1062,15 @@ theorem exists_attachingSphere {a b : ℝ} (hW : IsElementaryWeinsteinCobordism 
   have ha := hW.isRegularValue_lower
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) ha hn
   have := isManifold_scalarRegularSublevel ha hn (by simp) hf
-  obtain ⟨τ, hτ, hτi, hτd, hτr⟩ := hW.exists_sphere_range_eq_stableSet_inter_preimage hp hpab hm
+  obtain ⟨τ, hτ, hτi, hτd, hτr, hτA⟩ :=
+    hW.exists_sphere_range_eq_stableSet_inter_preimage hp hpab hm
   have hτa (u) : f (τ u) = a := (hτr.le ⟨u, rfl⟩).2
   -- The lift of `τ` to the boundary of the sublevel, which is the level `f ⁻¹' {a}`.
   have hbd := boundary_scalarRegularSublevel ha hn (by simp) hf
   let γ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → (𝓡∂ (n + 1)).boundary {x | f x ≤ a} :=
     fun u ↦ ⟨⟨τ u, (hτa u).le⟩, hbd ▸ hτa u⟩
   have hγ : (fun u ↦ ((γ u : {x | f x ≤ a}) : M)) = τ := rfl
-  refine ⟨γ, ?_, hγ ▸ hτr, ?_⟩
+  refine ⟨γ, ?_, hγ ▸ hτr, hγ ▸ hτA, ?_⟩
   · refine isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel ha hn
       (by simp) hf (by simp) le_rfl ?_ (hγ ▸ hτi)
     exact hγ ▸ ContMDiff.isImmersion_of_injective_mfderiv hτ (by simp) hτd

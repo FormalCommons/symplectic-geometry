@@ -317,7 +317,9 @@ smooth embeddings into $\partial W$, horizontal for the kernel of
   indexed bijectively by `Fin m`; the stable set of $p_j$ meets
   $\{F'=c_0\}$ in $e(\Lambda_j(S^k))$; and $e\circ\Lambda_j$ is a
   smooth embedding that defines the same framing (`FramingRel`,
-  `SmoothEmbedding/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$:
+  `SmoothEmbedding/Framing.lean`) as a smooth embedding $\gamma_j$ that is an
+  attaching sphere of $p_j$ at $c_0$ (`IsWeinsteinStructure.IsAttachingSphere`,
+  `Handle/AttachingSphere.lean`):
   $u\mapsto\varphi_{\tau(u)}(D.\iota(s\,L u))$, carried down to the level
   along the flow $\varphi$, for a local stable disc $D$ at $p_j$, a
   continuous linear equivalence $L:\mathbb R^{k+1}\to E^s$ onto the stable

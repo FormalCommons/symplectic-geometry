@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Framing
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
-public import TauCeti.Dynamics.Flow.LevelCrossing
-public import TauCeti.Geometry.Manifold.Morse.Hessian
 
 /-!
 # Attaching critical Weinstein handles to a Weinstein domain
@@ -59,7 +57,8 @@ inside one Weinstein manifold. The map `e` identifies `W` with the lower subleve
 symplectic form and the Liouville field are required to correspond, since a construction through
 the completion of `W` changes the function on a collar of the boundary.
 
-A sphere in `M` has many parametrizations. The attaching sphere of `p j` is carried by
+A sphere in `M` has many parametrizations. The attaching sphere of `p j`, in the sense of
+`SymplecticGeometry.IsWeinsteinStructure.IsAttachingSphere`, is carried by
 `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc` and a continuous linear equivalence
 `L` of `ℝᵏ⁺¹` with the stable subspace such that `-H (L u) (L u) = ‖u‖ ^ 2`, where `H` is the
 critical Hessian `TauCeti.criticalHessian` of `F'` at `p j`
@@ -115,18 +114,21 @@ attaching `m` critical handles to `(W, σ, Y, f, c)` along the spheres `Λ j`:
 * the critical points of `F'` in `{c₀ ≤ F' ≤ c₁}` are `m` nondegenerate points `p j` of index
   `k + 1`, with `p` injective;
 * for each `j`, the stable set of `p j` meets `{F' = c₀}` in the image of `e ∘ Λ j`, and
-  `e ∘ Λ j` is a smooth embedding `g` that defines the same framing as the attaching sphere
-  `γ u = φ_{τ(u)} (ι (s • L u))` of `p j`. Here `φ` is the flow of `X'`, `ι` a local stable
-  disc at `p j` with left inverse `π` and radius `ρ`, over the stable subspace of the
+  `e ∘ Λ j` is a smooth embedding `g` that defines the same framing as a smooth embedding `γ`
+  that is an attaching sphere of `p j` at the level `c₀`
+  (`IsWeinsteinStructure.IsAttachingSphere`): `γ u = φ_{τ(u)} (ι (s • L u))`. Here `φ` is the
+  flow of `X'`, `ι` a local stable disc at `p j` with left inverse `π` and radius `ρ`, over the
+  stable subspace of the
   linearization of `X'` at `p j`, and `L` a continuous linear equivalence of `ℝᵏ⁺¹` with that
   subspace such that `-H (L u) (L u) = ‖u‖ ^ 2` for every `u`, `H` being the critical Hessian
   of `F'` at `p j`. The radius `s > 0` is such that `s • L u` lies, for every `u` of the unit
   sphere, in a ball of radius `ρ' ∈ (0, ρ]` on which the forward orbit of each `ι z` stays on the
   disc and, for `z ≠ 0`, `t ↦ -H (π (φ_t (ι z))) (π (φ_t (ι z)))` has a negative derivative at
   each `t ≥ 0` and is strictly antitone on `[0, ∞)` (`LocalStableDisc.IsHessianStrictAntiRadius`).
-  Such data exist at every nondegenerate critical point of index `k + 1`
-  (`IsWeinsteinStructure.exists_localStableDisc_continuousLinearEquiv_isHessianStrictAntiRadius`).
   Finally `τ(u)` is the time at which the orbit of `ι (s • L u)` crosses the level `c₀`.
+  At the lower level of an elementary Weinstein cobordism, such a `γ` exists and is a smooth
+  embedding onto the stable set on that level
+  (`IsElementaryWeinsteinCobordism.exists_attachingSphere`).
 
 Beyond the Weinstein domain, `f` enters only through its critical points, not its values; the
 new domain is the sublevel `{F' ≤ c₁}`. -/
@@ -175,22 +177,10 @@ structure IsCriticalHandleAttachment (σ : SmoothTwoForm (𝓡∂ (2 * k + 1 + 1
       manifoldMorseIndex (𝓡 (2 * k + 1 + 1)) F' (p j) = k + 1 ∧
       isElementaryWeinsteinCobordism.isWeinsteinStructure.flow.stableSet (p j) ∩ F' ⁻¹' {c₀} =
         range (e ∘ Λ j) ∧
-      ∃ (A : EuclideanSpace ℝ (Fin (2 * k + 1 + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (2 * k + 1 + 1)))
-        (D : isElementaryWeinsteinCobordism.isWeinsteinStructure.LocalStableDisc (p j) A)
-        (L : EuclideanSpace ℝ (Fin (k + 1)) ≃L[ℝ] A.stableSubspace) (ρ' s : ℝ)
-        (g γ : SmoothEmbedding (𝓡 k) (𝓡 (2 * k + 1 + 1)) ∞
-          (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) M),
-        A = sectionLinearization (F := EuclideanSpace ℝ (Fin (2 * k + 1 + 1)))
-          (𝓡 (2 * k + 1 + 1)) id X' (p j) ∧
-        (∀ u, -criticalHessian (𝓡 (2 * k + 1 + 1)) F' (p j)
-          (L u : EuclideanSpace ℝ (Fin (2 * k + 1 + 1)))
-          (L u : EuclideanSpace ℝ (Fin (2 * k + 1 + 1))) = ‖u‖ ^ 2) ∧
-        ρ' ∈ Ioc 0 D.ρ ∧ D.IsHessianStrictAntiRadius ρ' ∧ 0 < s ∧
-        (∀ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1,
-          s • L u ∈ Metric.ball 0 ρ') ∧ ⇑g = e ∘ Λ j ∧
-        (∀ u, γ u = isElementaryWeinsteinCobordism.isWeinsteinStructure.flow
-          (Flow.levelCrossingTime isElementaryWeinsteinCobordism.isWeinsteinStructure.flow F' c₀
-            (D.ι (s • L u))) (D.ι (s • L u))) ∧
+      ∃ g γ : SmoothEmbedding (𝓡 k) (𝓡 (2 * k + 1 + 1)) ∞
+          (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) M,
+        ⇑g = e ∘ Λ j ∧
+        isElementaryWeinsteinCobordism.isWeinsteinStructure.IsAttachingSphere (p j) c₀ ⇑γ ∧
         FramingRel g γ
 
 variable {σ : SmoothTwoForm (𝓡∂ (2 * k + 1 + 1)) W}
@@ -232,9 +222,9 @@ theorem comp_orthogonal (h : IsCriticalHandleAttachment σ Y f c Λ ω' X' F' c�
       ω' X' F' c₀ c₁ e := by
   obtain ⟨p, hpi, hp, hpj⟩ := h.exists_criticalPoints
   refine { h with exists_criticalPoints := ⟨p, hpi, hp, fun j ↦ ?_⟩ }
-  obtain ⟨hnd, hind, hst, B, D, L, ρ', s, g, γ, hB, hL, hρ', hdec, hs, hsρ, hg, hγ, hgγ⟩ := hpj j
-  refine ⟨hnd, hind, ?_, B, D, L, ρ', s, g.compDiffeomorph (orthogonalToDiffSphere k ∞ (A j)), γ,
-    hB, hL, hρ', hdec, hs, hsρ, ?_, hγ, (framingRel_comp_orthogonal g (A j)).trans hgγ⟩
+  obtain ⟨hnd, hind, hst, g, γ, hg, hγ, hgγ⟩ := hpj j
+  refine ⟨hnd, hind, ?_, g.compDiffeomorph (orthogonalToDiffSphere k ∞ (A j)), γ, ?_, hγ,
+    (framingRel_comp_orthogonal g (A j)).trans hgγ⟩
   · rw [hst, ← Function.comp_assoc]
     exact ((orthogonalToDiffSphere k ∞ (A j)).surjective.range_comp _).symm
   · funext u

@@ -15574,7 +15574,8 @@ are set on compact manifolds. Three pieces are missing:
   `IsElementaryWeinsteinCobordism.exists_attachingSphere`, a smooth
   embedding of the unit sphere of `EuclideanSpace ℝ (Fin (m + 1))` into
   the boundary of `{x | f x ≤ a}` whose image in `M` is
-  `hW.flow.stableSet p ∩ f ⁻¹' {a}`, horizontal for the contact form of
+  `hW.flow.stableSet p ∩ f ⁻¹' {a}` and an attaching sphere of `p`
+  (`IsWeinsteinStructure.IsAttachingSphere`), horizontal for the contact form of
   that boundary. The sphere is first a small level of $-H$ in the local
   disc, which every orbit of the disc other than `p` crosses once and
   transversally. That disc must be smooth, as `exists_localStableDisc`
