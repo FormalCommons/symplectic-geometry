@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 
 /-!
 # The slice isomorphism under a local homeomorphism, on `HalfSpaceOrSelf` models
@@ -92,11 +93,11 @@ theorem
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).map
         (h.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmn' g hg).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom g)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T (modelWithCornersHalfSpaceOrSelf.{w} n))) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
             (h := TopCat.ofHom j ≫ TopCat.ofHom f) (by subst hgφ hjφ; rfl)).hom.app
@@ -110,7 +111,7 @@ theorem
             (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom j)
             (by subst hjφ; rfl)).inv.app
             (orientationSheaf k T' (modelWithCornersHalfSpaceOrSelf.{w} m))) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom φ)).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))).obj

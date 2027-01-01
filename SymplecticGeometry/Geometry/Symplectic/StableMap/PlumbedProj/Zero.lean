@@ -52,11 +52,17 @@ The route differs from moving the marks of the glued curve by `TreeCurve.moveMar
 
 * `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedCurveZeroIso`: the arrow from the curve
   over `b₀` with its auxiliary marks at `x` to the plumbed curve at `(0, 0, x)`.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedCurveIsoOfEqZero`: the same arrow, onto
+  the plumbed curve at a parameter `p` equal to `(0, 0, x)`.
 
 ## Main results
 
 * `SymplecticGeometry.CurveChart.BranchCoordinates.gluedCurveHomeomorph_plumbedCurveZeroIso_mk`:
   its map of glued curves is the map induced by `ζ.plumbedProj (0, 0, x) hp`.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.gluedCurveHomeomorph_plumbedCurveIsoOfEqZero_mk`:
+  the same at a parameter `p` equal to `(0, 0, x)`, where on the normalizations the arrow is
+  `TreeCurve.smoothingNormalizationMap` after `c.fibreTreeIso b₀`
+  (`SymplecticGeometry.CurveChart.BranchCoordinates.toIso_plumbedCurveIsoOfEqZero_apply`).
 * `SymplecticGeometry.CurveChart.BranchCoordinates.perm_plumbedCurveZeroIso`: it permutes no
   auxiliary mark.
 
@@ -201,6 +207,69 @@ theorem gluedCurveHomeomorph_plumbedCurveZeroIso_mk (z : Σ i, (c.fibre b₀).X 
   exact (NodalGluing.Iso.gluedCurveHomeomorph_mk _ z).trans
     ((congrArg (Quotient.mk _) (ζ.toIso_plumbedCurveZeroIso_apply hx hp z)).trans
       (e.toIso.gluedCurveHomeomorph.injective he))
+
+/-! ### A parameter equal to `(0, 0, x)` -/
+
+section OfEq
+
+variable {p : ReglueParam c b₀} (hp' : p ∈ ζ.plumbingParameters) (hpx : p = (0, 0, x))
+
+include hpx in
+/-- **The plumbed curve at a parameter equal to `(0, 0, x)`.** The arrow
+`ζ.plumbedCurveZeroIso hx`, carried along the equality `p = (0, 0, x)`, from the curve over `b₀`
+with its auxiliary marks at the points `x j` to the plumbed curve `ζ.plumbedCurve p hp'`. -/
+def plumbedCurveIsoOfEqZero : (c.fibre b₀).withAuxiliary x hx ⟶ ζ.plumbedCurve p hp' := by
+  subst hpx
+  exact ζ.plumbedCurveZeroIso hx hp'
+
+/-- Along a trivial equality, `ζ.plumbedCurveIsoOfEqZero` is `ζ.plumbedCurveZeroIso`. -/
+@[simp]
+theorem plumbedCurveIsoOfEqZero_rfl :
+    ζ.plumbedCurveIsoOfEqZero hx hp rfl = ζ.plumbedCurveZeroIso hx hp :=
+  (rfl)
+
+/-- The arrow `ζ.plumbedCurveIsoOfEqZero hx hp' hpx` permutes no auxiliary mark. -/
+@[simp]
+theorem perm_plumbedCurveIsoOfEqZero :
+    AuxiliaryIso.perm (m := ((c.fibre b₀).withAuxiliary x hx).marking)
+      (m' := (ζ.plumbedCurve p hp').marking) (ζ.plumbedCurveIsoOfEqZero hx hp' hpx) = 1 := by
+  subst hpx
+  exact ζ.perm_plumbedCurveZeroIso hx hp'
+
+/-- **The arrow at a parameter equal to `(0, 0, x)` on the normalizations.** The arrow
+`ζ.plumbedCurveIsoOfEqZero hx hp' hpx` sends each point `z` of the normalization of the curve
+over `b₀` to the image under `TreeCurve.smoothingNormalizationMap` of `c.fibreTree b₀`, at the
+data of the plumbed tree at `p`, of the image of `z` under `c.fibreTreeIso b₀`: with every gluing
+parameter zero, that map is the inverse of `TreeCurve.smoothingZeroIso`. -/
+theorem toIso_plumbedCurveIsoOfEqZero_apply (z : Σ i, (c.fibre b₀).X i) :
+    AuxiliaryIso.toIso (m := ((c.fibre b₀).withAuxiliary x hx).marking)
+        (m' := (ζ.plumbedCurve p hp').marking) (ζ.plumbedCurveIsoOfEqZero hx hp' hpx) z =
+      (c.fibreTree b₀).smoothingNormalizationMap
+        (Z := fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ) *
+          !![1, p.1 ((c.fibreTreeIso b₀).toIso.branchEquiv.symm e); 0, 1])
+        (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
+        ⟨_, neckDiscs_of_mem_plumbingParameters hp'⟩
+        (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp')
+        ((c.fibreTreeIso b₀).toIso z) := by
+  subst hpx
+  -- Composed as terms: the plumbed tree at `(0, 0, x)` is the smoothing at gluing parameters `0`
+  -- only up to unfolding, so `rw` cannot use `NodalGluing.Iso.symm_apply_eq` here.
+  exact (ζ.toIso_plumbedCurveZeroIso_apply hx hp' z).trans ((NodalGluing.Iso.symm_apply_eq _).2
+    (StableCurve.TreeCurve.smoothingZeroIso_smoothingNormalizationMap _ _ _).symm)
+
+/-- **The map of glued curves of the arrow at a parameter equal to `(0, 0, x)` is induced by the
+map onto the plumbed curve.** The map of glued curves of `ζ.plumbedCurveIsoOfEqZero hx hp' hpx`
+sends the class of each point `z` of the normalization of the curve over `b₀` to
+`ζ.plumbedProj p hp' z`. -/
+theorem gluedCurveHomeomorph_plumbedCurveIsoOfEqZero_mk (z : Σ i, (c.fibre b₀).X i) :
+    (AuxiliaryIso.toIso (m := ((c.fibre b₀).withAuxiliary x hx).marking)
+        (m' := (ζ.plumbedCurve p hp').marking)
+        (ζ.plumbedCurveIsoOfEqZero hx hp' hpx)).gluedCurveHomeomorph (Quotient.mk _ z) =
+      ζ.plumbedProj p hp' z := by
+  subst hpx
+  exact ζ.gluedCurveHomeomorph_plumbedCurveZeroIso_mk hx hp' z
+
+end OfEq
 
 end BranchCoordinates
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.LocalHomology
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Cross.Section
 import TauCeti.Algebra.Ring.NegOnePow
 
@@ -102,13 +103,13 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
       (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
     (s : letI := h.chartedSpace
       ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
               (orientationSheaf k T (f.halfSpaceModelWithCorners hf)))).obj
         (h.boundarySliceHomeomorph x : C)))
     (hs : letI := h.chartedSpace
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
           (X := TopCat.of C) (h.boundarySliceHomeomorph x : C)
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
@@ -320,13 +321,13 @@ theorem
       (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
     (s : letI := h.chartedSpace
       ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
               (orientationSheaf k T (f.halfSpaceModelWithCorners hf)))).obj
         (h.boundarySliceHomeomorph x : C)))
     (hs : letI := h.chartedSpace
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
           (X := TopCat.of C) (h.boundarySliceHomeomorph x : C)
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
