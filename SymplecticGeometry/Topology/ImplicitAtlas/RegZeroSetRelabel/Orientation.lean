@@ -224,12 +224,11 @@ def regZeroSetRelabelTwistedOrientationIso (I : Finset A') :
 
 theorem regZeroSetRelabelTwistedOrientationIso_def (I : Finset A') :
     𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] (I.map f)
           (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).app
           (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≪≫
         (sheafComposeMapIso _
-          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
+          (G := 𝕆ₑ[k, E] (I.map f))
           (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))
           (MonoidalClosed.internalHom.mapIso
             (Representation.orientationPiFinsetMap ρ k f I).toLinearEquiv.toModuleIso.op)).app
@@ -245,8 +244,7 @@ is the precomposition `CategoryTheory.MonoidalClosed.pre` with
 `Representation.orientationPiFinsetMap`. -/
 theorem regZeroSetRelabelTwistedOrientationIso_hom (I : Finset A') :
     (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).hom =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] (I.map f)
           (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).hom.app
           (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≫
         (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
@@ -269,8 +267,7 @@ theorem regZeroSetRelabelTwistedOrientationIso_inv (I : Finset A') :
         (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           (Representation.orientationPiFinsetMap ρ k f I).symm.toIntertwiningMap.toLinearMap))).app
           _ ≫
-        (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] (I.map f)
           (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).inv.app
           (𝒜.regZeroSetOrientationSheaf k (I.map f)) :=
   regZeroSetTwistedOrientationPullbackIsoOfIso_inv _ _ _ _ _ _
