@@ -48,6 +48,8 @@ presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
   isomorphism on stalks.
 * `TopCat.KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict`: the isomorphism
   `sheafComposePullbackIso` on sections.
+* `TopCat.KSheaf.map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso`: for a sheaf
+  with an isomorphism to the sheaf of a K-sheaf, the same on germs.
 * `TopCat.KSheaf.stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom`: the
   isomorphism `sheafComposePullbackIso` on stalks.
 
@@ -244,6 +246,44 @@ theorem sheafComposePullbackIso_hom_hom_app_kRestrict (U : Opens Y) (L : Compact
   congr 1
   rw [← Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_kRestrict hc R U L hL,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, Iso.app_hom]
+
+variable {R} in
+/-- `sheafComposePullbackIso` on germs, for a sheaf `P` with an isomorphism
+`φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R` to the sheaf of `R`. Let `Φ` be the morphism from
+the K-sheaf of the sheaf `G ∘ c^* P` to `c^* R ⋙ G`: the K-sheaf of `G ∘ c^* φ`, followed by
+`sheafComposePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`. Take a section of `P` over
+an open `V ⊆ Y`, send it by the unit `P ⟶ c_* c^* P` to a section of `c^* P` over `c⁻¹(V)`, apply
+`G`, and take its germ along a compact `K ⊆ c⁻¹(V)`. Then `Φ` at `K`, read in `G((c^* R)(K))` by
+`TopCat.KSheaf.compose_obj_obj_obj`, sends it to `G` of the section read in `R` through `φ`, its
+component on `c(K)`, and this component read in `(c^* R)(K)` by
+`TopCat.KSheaf.pullback_obj_obj_obj`. -/
+theorem map_pullbackPushforwardUnit_app_kGerm_sheafComposePullbackIso
+    {P : TopCat.Sheaf C Y} (φ : P ≅ (sheafEquivKSheaf C Y).inverse.obj R) (V : Opens Y)
+    (K : Compacts X) (hK : (K : Set X) ⊆ (Opens.map c).obj V) :
+    G.map ((Sheaf.pullbackPushforwardUnit c P).app (op V)) ≫
+        Presheaf.kGerm ((sheafCompose _ G).obj ((Sheaf.pullback C c).obj P)).obj K
+          ((Opens.map c).obj V) hK ≫
+        ((sheafEquivKSheaf D X).functor.map
+            ((sheafCompose _ G).map ((Sheaf.pullback C c).map φ.hom) ≫
+              (sheafComposePullbackIso G hc R).hom) ≫
+          (sheafEquivKSheaf D X).counitIso.hom.app _).hom.app (op K) ≫
+        eqToHom (compose_obj_obj_obj G _ (op K)) =
+      G.map (φ.hom.hom.app (op V) ≫ eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y R V) ≫
+        R.obj.kRestrict V (K.map c c.hom.continuous)
+          (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hK) ≫
+        eqToHom (pullback_obj_obj_obj hc R K).symm) := by
+  -- the counit of `sheafEquivKSheaf` sends the germ along `K` to the component on `K`
+  -- (`F` is given: it is not found by unifying the presheaf of the germ, which is its `obj`)
+  refine (whisker_eq _
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
+      (F := (sheafCompose _ G).obj ((Sheaf.pullback C c).obj P)) _ K _ hK _)).trans ?_
+  -- `φ` passes through the unit by naturality, and the twisted pullback reads a section over
+  -- `c⁻¹(V)` through its components on `c(K)`
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
+    Functor.whiskerRight_app, Category.assoc, ← Functor.map_comp_assoc,
+    ← Sheaf.pullbackPushforwardUnit_naturality_app, Functor.map_comp, Category.assoc,
+    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
 
 /-- `sheafComposePullbackIso` on stalks. At a point `x`, read the stalk of the twisted sheaf
 pullback as `G` of the stalk of the sheaf pullback (`TopCat.Presheaf.stalkCompIso`), then as `G`
