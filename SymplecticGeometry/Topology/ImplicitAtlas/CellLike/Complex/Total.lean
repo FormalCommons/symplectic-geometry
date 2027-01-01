@@ -31,8 +31,9 @@ and describes it piece by piece.
 * `stratifiedVirtualComplex_hom_ext`: morphisms out of a degree of the total agree when they agree
   on each piece, from `HomologicalComplex₂.total.hom_ext_of_iso_biproduct`.
 * `stratifiedVirtualComplexXIso o hΓ B K q`: degree `q` of the total on `K` is the biproduct over
-  all strata `s` of the terms of degree `q` of the pieces. Only the finitely many columns of index
-  `dim s` contribute, since the others vanish (`isZero_stratifiedVirtualDoubleComplex_obj_X`).
+  all strata `s` of the terms of degree `q` of the pieces: each stratum sits in the column of
+  index `dim s`, and the columns of the other indices vanish
+  (`isZero_stratifiedVirtualDoubleComplex_obj_X`).
 * `stratifiedVirtualComplexι_D₂` and `stratifiedVirtualComplexι_D₁`: on the piece of `s`, the
   vertical part of the differential is the differential of the piece, and the horizontal part is
   the sum of the stratum maps `stratumVirtualComplexMap` to the strata `t > s` with
