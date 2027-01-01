@@ -48,16 +48,11 @@ be attached at distinct points
 
 ## The place of a component
 
-The sorting does not choose where a component goes: the limits of its readings decide it. A
-sequence of points is seen at one point of one level at most
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eq_and_eq_of_tendsto_levelCoord`), falls in no neck
-when it is seen at a level
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.not_tendsto_levelCoord_of_tendsto_norm_levelCoord`),
-and falls in one neck at most
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.eq_of_tendsto_norm_levelCoord`), the levels of `T`
-being read along the subsequence (`TauCeti.SmoothTwoForm.BubbleTreeLevels.compStrictMono`). So
-a component whose readings have the limits of one of these places is placed there by both
-theorems below.
+The sorting does not choose where a component goes: the limits of its readings decide it. This
+is `exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono`, in the namespace
+`TauCeti.SmoothTwoForm.BubbleTreeLevels` (`BubbleTreeHang/SortPoints.lean`), which the first
+theorem below applies in place of the sorting without places. So a component whose readings have
+the limits of a place on a level or in a neck is placed there by both theorems below.
 
 ## The components of the neck at the root, on a tree with a constant root
 
@@ -196,82 +191,13 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
   have hyinj (k : ℕ) : Injective (y · k) :=
     (x (χ k)).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha k) (hpar · k) (hidx · k)
       fun l ↦ (hy l).cylinderCoord_eq k
-  obtain ⟨N, r, hr, s, t, j, q', n', m', hst, hD, hdiv⟩ :=
-    T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit (U := T.sphere)
-      T.eventually_ε_ne_zero_of_isConvergentRoot (Y := y)
-      (.of_forall hyinj) hφ.tendsto_atTop (fun l ↦ (hy l).tendsto.comp hφ.tendsto_atTop) hL
-  have hφ' : StrictMono fun ν ↦ φ (ν + N) := hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N
-  refine ⟨fun ν ↦ φ (ν + N), hφ', r, hr, s, t, j, q', n', m', hst, hD, hdiv, ?_⟩
-  -- The levels of `T` read along the subsequence, to which the lemmas on the uniqueness of the
-  -- place of a moving point apply.
-  let S := T.toBubbleTreeLevels.compStrictMono hφ' (IsConvergentRoot.comp_strictMono hφ')
-  have hε : ∀ i, ∀ᶠ ν in atTop, S.ε i ν ≠ 0 := S.eventually_ε_ne_zero_of_isConvergentRoot
-  have hroot (Y : ℕ → ℝ × ℝ) (i : T.ι) (hi : S.parent T.root = Option.some i) :
-      Tendsto (fun ν ↦ S.levelCoord i ν (Y ν)) atTop (𝓝 (S.w T.root)) := by
-    simp [S, BubbleLevelTree.parent_root] at hi
-  -- The data of the components on levels, in necks and in the neck at the root, read by `S`.
-  have hsT (b : s) : Tendsto (fun ν ↦ S.levelCoord (j b) ν (y b (φ (ν + N)))) atTop
-      (𝓝 (q' b)) := by
-    simpa [S, affineChart_coe] using hD.isLevelData.tendsto b
-  have hsw (b : s) (c : T.ι) (hc : S.parent c = Option.some (j b)) : S.w c ≠ q' b :=
-    hD.isLevelData.w_ne b c (by simpa [S] using hc)
-  have htT (a : t) (i : T.ι) (hi : S.parent (n' a) = Option.some i) :
-      Tendsto (fun ν ↦ S.levelCoord i ν (y a (φ (ν + N)))) atTop (𝓝 (S.w (n' a))) := by
-    have hi' : i = m' a := Option.some_injective _
-      ((show Option.some i = T.parent (n' a) by simpa [S] using hi.symm).trans (hD.parent_eq a))
-    simpa [S, affineChart_coe, hi'] using hD.isNeckData.tendsto a
-  have htn (a : t) : Tendsto (fun ν ↦ ‖S.levelCoord (n' a) ν (y a (φ (ν + N)))‖) atTop atTop := by
-    simpa [S] using hdiv a
-  have hrT (l : κ) (hl : l ∈ r) :
-      Tendsto (fun ν ↦ ‖S.levelCoord T.root ν (y l (φ (ν + N)))‖) atTop atTop := by
-    simpa [S] using (hr l hl).1
-  -- Each component falls in the neck at the root, on a level, or in a neck above a level.
-  have hcases (l : κ) : l ∈ r ∨ ∃ hl : l ∉ r, (⟨l, hl⟩ : {l // l ∉ r}) ∈ s ∨ ⟨l, hl⟩ ∈ t := by
-    by_cases hl : l ∈ r
-    · exact .inl hl
-    · exact .inr ⟨hl, hst ⟨l, hl⟩⟩
-  refine ⟨fun l o w hw hlim ↦ ?_, fun l hlim ↦ ?_, fun l o p hop hlim hdiv' ↦ ?_⟩
-  · -- A component seen at a level `o` off its bubbling points is on that level.
-    have hlim' : Tendsto (fun ν ↦ S.levelCoord o ν (y l (φ (ν + N)))) atTop (𝓝 w) := by
-      simpa [S] using hlim
-    have hw' (c : T.ι) (hc : S.parent c = Option.some o) : S.w c ≠ w := fun e ↦
-      hw (by simpa [S] using e ▸ S.mapsTo_w o hc)
-    rcases hcases l with hl | ⟨hl, hs | ht⟩
-    · exact (S.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε (hrT l hl) (hroot _) hw'
-        hlim').elim
-    · obtain ⟨h₁, h₂⟩ := S.eq_and_eq_of_tendsto_levelCoord hε (hsT ⟨_, hs⟩) hlim' (hsw ⟨_, hs⟩)
-        hw'
-      exact ⟨hl, hs, h₁, h₂⟩
-    · exact (S.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε (htn ⟨_, ht⟩)
-        (htT ⟨_, ht⟩) hw' hlim').elim
-  · -- A component whose readings at the root tend to `∞` is in the neck at the root.
-    have hlim' : Tendsto (fun ν ↦ ‖S.levelCoord T.root ν (y l (φ (ν + N)))‖) atTop atTop := by
-      simpa [S] using hlim
-    rcases hcases l with hl | ⟨hl, hs | ht⟩
-    · exact hl
-    · exact (S.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε hlim' (hroot _)
-        (hsw ⟨_, hs⟩) (hsT ⟨_, hs⟩)).elim
-    · have h := S.eq_of_tendsto_norm_levelCoord hε hlim' (hroot _) (htn ⟨_, ht⟩) (htT ⟨_, ht⟩)
-      have hpar := hD.parent_eq ⟨_, ht⟩
-      rw [← h, BubbleLevelTree.parent_root] at hpar
-      exact (Option.some_ne_none _ hpar.symm).elim
-  · -- A component in the neck above a level `o` with a parent is in that neck.
-    have hlim' : Tendsto (fun ν ↦ S.levelCoord p ν (y l (φ (ν + N)))) atTop (𝓝 (S.w o)) := by
-      simpa [S] using hlim
-    have hdiv'' : Tendsto (fun ν ↦ ‖S.levelCoord o ν (y l (φ (ν + N)))‖) atTop atTop := by
-      simpa [S] using hdiv'
-    have hp (i : T.ι) (hi : S.parent o = Option.some i) :
-        Tendsto (fun ν ↦ S.levelCoord i ν (y l (φ (ν + N)))) atTop (𝓝 (S.w o)) := by
-      have hi' : i = p := Option.some_injective _
-        ((show Option.some i = T.parent o by simpa [S] using hi.symm).trans hop)
-      exact hi' ▸ hlim'
-    rcases hcases l with hl | ⟨hl, hs | ht⟩
-    · have h := S.eq_of_tendsto_norm_levelCoord hε (hrT l hl) (hroot _) hdiv'' hp
-      rw [← h, BubbleLevelTree.parent_root] at hop
-      exact (Option.some_ne_none _ hop.symm).elim
-    · exact (S.not_tendsto_levelCoord_of_tendsto_norm_levelCoord hε hdiv'' hp (hsw ⟨_, hs⟩)
-        (hsT ⟨_, hs⟩)).elim
-    · exact ⟨hl, ht, S.eq_of_tendsto_norm_levelCoord hε (htn ⟨_, ht⟩) (htT ⟨_, ht⟩) hdiv'' hp⟩
+  obtain ⟨N, r, hr, s, t, j, q', n', m', hst, hD, hdiv, hlev, hroot, hneck⟩ :=
+    T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
+      (U := T.sphere) (fun _ hχ ↦ IsConvergentRoot.comp_strictMono hχ)
+      T.eventually_ε_ne_zero_of_isConvergentRoot (Y := y) (.of_forall hyinj) hφ
+      (fun l ↦ (hy l).tendsto.comp hφ.tendsto_atTop) hL
+  exact ⟨fun ν ↦ φ (ν + N), hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, r, hr, s, t, j, q', n',
+    m', hst, hD, hdiv, hlev, hroot, hneck⟩
 
 /-- **The root components at a bubbling point of the limit cylinder, on the tree with a constant
 root above the tree of the bubbling point.** Take the setting and the conclusion of

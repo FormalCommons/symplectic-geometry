@@ -363,11 +363,11 @@ theorem IsLevelOrNeckLimit.eventually_ne_levelRescale (h : S.IsLevelOrNeckLimit 
     exact S.eventually_ne_of_tendsto_levelCoord hε hi hw' (by rintro rfl rfl; exact hne ⟨hi, hv⟩)
       (fun c hc _ e ↦ hq (e ▸ S.mapsTo_w i hc)) fun c hc _ ↦ hZ c hc
   · -- In the neck above the root, the readings at the root tend to `∞`.
-    exact S.eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hr
-      (fun _ hj' ↦ by simp at hj') hw
+    exact S.eventually_ne_of_tendsto_norm_levelCoord_of_tendsto hε hr
+      (fun _ hj' ↦ by simp at hj') hZ hw'
   · -- In the neck above `j`, the readings tend to `∞` at `j` and to `S.w j` at `i`.
-    exact S.eventually_ne_levelRescale_of_tendsto_norm_levelCoord hε hj
-      (fun _ hj' ↦ Option.some_injective _ (hij.symm.trans hj') ▸ hi) hw
+    exact S.eventually_ne_of_tendsto_norm_levelCoord_of_tendsto hε hj
+      (fun _ hj' ↦ Option.some_injective _ (hij.symm.trans hj') ▸ hi) hZ hw'
 
 /-- **A moving point is seen at one place of a level at most.** Let the scales `S.ε i n` of
 every level of `S` be eventually nonzero. If the readings of points `Y n` at a level `j` tend to
@@ -394,19 +394,9 @@ theorem not_tendsto_levelCoord_of_tendsto_norm_levelCoord
     (hp : ∀ i, S.parent k = Option.some i →
       Tendsto (fun n ↦ S.levelCoord i n (Y n)) atTop (𝓝 (S.w k)))
     {j : S.ι} {q : ℝ × ℝ} (hq : ∀ c, S.parent c = Option.some j → S.w c ≠ q) :
-    ¬ Tendsto (fun n ↦ S.levelCoord j n (Y n)) atTop (𝓝 q) := by
-  intro hj
-  suffices h : ∀ᶠ n in atTop, Y n ≠ Y n from h.exists.elim fun _ hn ↦ hn rfl
-  by_cases hkj : IsAncestor S.parent k j
-  · exact S.eventually_ne_of_tendsto_norm_levelCoord hkj (hε k) hk hj
-  obtain ⟨i, hi⟩ : ∃ i, S.parent k = Option.some i := by
-    refine Option.ne_none_iff_exists'.1 fun hr ↦ hkj ?_
-    rw [(S.parent_eq_none_iff k).1 hr]
-    exact S.isAncestor_root j
-  refine S.eventually_ne_of_tendsto_levelCoord hε (hp i hi) hj ?_
-    (fun c hc hcj e ↦ hkj (S.injOn_w i hc hi e ▸ hcj)) fun c hc _ ↦ hq c hc
-  rintro rfl
-  exact hq k hi
+    ¬ Tendsto (fun n ↦ S.levelCoord j n (Y n)) atTop (𝓝 q) := fun hj ↦
+  (S.eventually_ne_of_tendsto_norm_levelCoord_of_tendsto hε hk hp hq hj).exists.elim
+    fun _ hn ↦ hn rfl
 
 /-- **A moving point falls in one neck at most.** Let the scales `S.ε i n` of every level of `S`
 be eventually nonzero, and let points `Y n` fall in the neck above a level `k` and in the neck
