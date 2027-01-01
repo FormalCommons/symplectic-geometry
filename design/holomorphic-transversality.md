@@ -330,13 +330,16 @@ function and `K ⊆ M` compact, with $n\ge1$ and `Fintype.card τ = n - 1`:
   $\phi\circ\psi_p=a\operatorname{Re}z_{\mathrm{none}}+O(|z|^2)$ with
   $a=|d\phi(p)|>0$, and $d\psi_p(0)$ sends `{v | v none = 0}` onto
   `levelTangency φ p`; and
-  $\phi-\frac34d(\cdot,p)^2\le\operatorname{Re}u_p\le\phi-\frac14d(\cdot,p)^2$
-  on the image, in the chart norm.
+  $\phi-c_1|z|^2\le\operatorname{Re}u_p\le\phi-c_2|z|^2$ on the image,
+  read in $\psi_p$, for universal $0<c_2<c_1$ (Giroux–Pardon have
+  $\frac34$ and $\frac14$ of their squared distance; the factor between
+  their metric and $g_\phi$ only rescales these).
 - `exists_holomorphic_re_sub_le`: the local form of Giroux–Pardon's
   Lemma 2.6 in one chart: for a smooth strictly plurisubharmonic germ at
   `0` of `EuclideanSpace ℂ (Option τ)` whose Levi form at `0` is the
-  identity, and `ε > 0`, the holomorphic quadratic polynomial of its
-  2-jet has real part within `ε |z|²` of $\phi-\frac12|z|^2$ near `0`.
+  identity, and `ε > 0`, the real part of the holomorphic part of its
+  2-jet (constant, linear and $z_iz_j$ terms) differs from $\phi$ minus its
+  Hermitian quadratic part by at most `ε |z|²` near `0`.
 
 The charts are affine normalizations of finitely many fixed holomorphic
 charts covering `K`, which makes the constants uniform; the osculating
@@ -390,16 +393,16 @@ $j$ in `τ`, holomorphic on `Ω`, with:
 
 - `IsSteinFunction.exists_holomorphicPeak` (the name avoids part 64's
   `peakFunction`, as the second note of the review of #33647 asks):
-  $|\tilde\sigma(q)|e^{-k\phi(q)/2}\le e^{-d_k(q,p)^2/9}+e^{-\varepsilon k}$
+  $|\tilde\sigma(q)|e^{-k\phi(q)/2}\le e^{-c\,d_k(q,p)^2}+e^{-\varepsilon k}$
   on `{φ ≤ 1}`, the same for each $\tilde\sigma_{p,j}$, and on the ball of
-  radius 2 of $\psi_{p,k}$, $|\tilde\sigma-e^{ku}|$ and
-  $|\tilde\sigma_{p,j}-e^{ku}z_j|$ at most $e^{-\varepsilon k}e^{k\phi/2}$,
+  radius 2 of $\psi_{p,k}$, $|\tilde\sigma-e^{ku_p/2}|$ and
+  $|\tilde\sigma_{p,j}-e^{ku_p/2}z_j|$ at most $e^{-\varepsilon k}e^{k\phi/2}$,
   together with the same bounds for their derivatives along $\xi$, at most
   a constant of `n` times these.
 
-`ε` and the threshold on `k` depend on `M` and `φ`; the constants $1/9$
-and those of the derivative bounds do not. The proof is Giroux–Pardon's:
-$F_0=\chi e^{ku_p}$ (and $\chi e^{ku_p}z_j$) for a cut-off $\chi$,
+`ε` and the threshold on `k` depend on `M` and `φ`; the constant $c>0$
+(Giroux–Pardon's $1/9$) and those of the derivative bounds do not. The proof is Giroux–Pardon's:
+$F_0=\chi e^{ku_p/2}$ (and $\chi e^{ku_p/2}z_j$) for a cut-off $\chi$,
 `exists_mdifferentiableOn_lintegral_sub_le` on `Ω` with `ρ = φ` and
 `t = k`, which bounds the $L^2$ error by $e^{-\varepsilon k}$ since
 $\bar\partial F_0$ lives where $\operatorname{Re}u_p\le\phi-c$; and the
@@ -425,7 +428,7 @@ it) and $d_k=\sqrt k\cdot$`riemannianEDist`:
   the two distance comparisons of `Geometry/Manifold/Riemannian/Distance.lean`
   and `TauCeti.card_le_of_le_dist_of_subset_closedBall`;
 - `sum_exp_neg_sq_le_of_separated_level`: the Gaussian sums
-  $\sum_{p\in S}e^{-d_k(q,p)^2/9}$ and their shifted forms are at most a
+  $\sum_{p\in S}e^{-c\,d_k(q,p)^2}$ and their shifted forms are at most a
   constant of `n` for every `q` in `{φ ≤ 1}`;
 - `exists_coloring_of_separated_level`: for `R ≥ 1`, a colouring of `S` by
   at most $C(n)R^{2n}$ colours with points of one colour at $d_k\ge R$, by
@@ -470,10 +473,11 @@ theorem exists_mdifferentiable_lt_norm_add_levelCovectorNorm (n : ℕ) :
   manifolds* (`5RWTG`, `PRC31@1`)." The proof treats $n=0$ first, then
   takes `H` from the previous theorem and `f` from
   `IsSteinFunction.exists_mdifferentiable_norm_sub_lt` with $c=1$, $c_1=3$
-  and $\varepsilon$ below $\frac12e^{k\min\phi/2}$ and below $\eta$ over
-  the Cauchy constant of `RungeApproximation.lean` on `Y`; the
-  derivatives of `f` and `H` along $\xi$ are then within $\eta\,k^{1/2}$ of
-  each other on `Y`.
+  and $\varepsilon$ at most $\frac12e^{k\min\phi/2}$ and less than
+  $\eta/(1+C)$, for the constant $C$ of the Cauchy estimate of
+  `RungeApproximation.lean` on `Y`; then, for $k\ge1$,
+  $|f-H|+k^{-1/2}$`levelCovectorNorm` of $d(f-H)$ is less than $\eta$ on
+  `Y`, and $|f|\le e^{k\phi/2}$ on `{φ ≤ 1}`.
 
 It cites [GirouxPardon2017], Theorems 1.7 and 3.2, [Donaldson1996] and
 [Auroux2002].
