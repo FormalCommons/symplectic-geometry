@@ -20,7 +20,9 @@ SymplecticGeometry.relativeConeKPresheafOf R N' Z' p`
 (`SymplecticGeometry.relativeConeKPresheafOfMap`): at each compact set, the map of mapping cones
 `CochainComplex.mappingCone.map` of the two chain maps.
 
-These morphisms take the identity to the identity and composites to composites, and commute with
+These morphisms take the identity to the identity and composites to composites, so that those
+induced by a homeomorphism and by its inverse are inverse to each other
+(`SymplecticGeometry.relativeConeKPresheafOfMap_homeomorph_hom_inv_id`). They commute with
 the inclusions `inr` of the relative chains of `M` and `M'` into the cones. They commute with the
 identifications of coefficients `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso`,
 with the morphisms induced by a map of coefficients
@@ -149,6 +151,38 @@ lemma relativeConeKPresheafOfMap_comp {M'' : Type w} [TopologicalSpace M''] (g' 
   congr 1
   · simp only [localChainKPresheafMap_comp, ← ContinuousMap.restrictMapsTo_comp]
   · exact localChainKPresheafMap_comp R g g' hZ hZ' p
+
+/-- If `g' ∘ g` is the identity of `M`, the morphism of relative cones induced by `g` followed by
+the one induced by `g'` is the identity. -/
+@[reassoc]
+lemma relativeConeKPresheafOfMap_comp_eq_id (g' : C(M', M)) (hN' : MapsTo g' N' N)
+    (hZ' : ∀ K, g' ⁻¹' Z K ⊆ Z' K) (hgg' : g'.comp g = ContinuousMap.id M) :
+    relativeConeKPresheafOfMap g hN hZ p R ≫ relativeConeKPresheafOfMap g' hN' hZ' p R = 𝟙 _ := by
+  rw [relativeConeKPresheafOfMap_comp]
+  -- `hgg'` cannot be rewritten in place, since the proofs of the hypotheses depend on `g' ∘ g`
+  have key : ∀ (f : C(M, M)) (_ : f = ContinuousMap.id M) (hN : MapsTo f N N)
+      (hZ : ∀ K, f ⁻¹' Z K ⊆ Z K), relativeConeKPresheafOfMap f hN hZ p R = 𝟙 _ := by
+    rintro f rfl hN hZ
+    exact relativeConeKPresheafOfMap_id (p := p) (R := R) hN hZ
+  exact key _ hgg' _ _
+
+/-- For a homeomorphism `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, the morphism of relative
+cones induced by `φ` followed by the one induced by `φ.symm` is the identity. -/
+@[reassoc (attr := simp)]
+lemma relativeConeKPresheafOfMap_homeomorph_hom_inv_id (φ : M ≃ₜ M') (hN : MapsTo φ N N')
+    (hN' : MapsTo φ.symm N' N) (hZ : ∀ K, φ ⁻¹' Z' K ⊆ Z K) (hZ' : ∀ K, φ.symm ⁻¹' Z K ⊆ Z' K) :
+    relativeConeKPresheafOfMap φ.toContinuousMap hN hZ p R ≫
+        relativeConeKPresheafOfMap φ.symm.toContinuousMap hN' hZ' p R = 𝟙 _ :=
+  relativeConeKPresheafOfMap_comp_eq_id _ _ _ p R _ _ _ φ.symm_comp_toContinuousMap
+
+/-- For a homeomorphism `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, the morphism of relative
+cones induced by `φ.symm` followed by the one induced by `φ` is the identity. -/
+@[reassoc (attr := simp)]
+lemma relativeConeKPresheafOfMap_homeomorph_inv_hom_id (φ : M ≃ₜ M') (hN : MapsTo φ N N')
+    (hN' : MapsTo φ.symm N' N) (hZ : ∀ K, φ ⁻¹' Z' K ⊆ Z K) (hZ' : ∀ K, φ.symm ⁻¹' Z K ⊆ Z' K) :
+    relativeConeKPresheafOfMap φ.symm.toContinuousMap hN' hZ' p R ≫
+        relativeConeKPresheafOfMap φ.toContinuousMap hN hZ p R = 𝟙 _ :=
+  relativeConeKPresheafOfMap_comp_eq_id _ _ _ p R _ _ _ φ.toContinuousMap_comp_symm
 
 end Map
 

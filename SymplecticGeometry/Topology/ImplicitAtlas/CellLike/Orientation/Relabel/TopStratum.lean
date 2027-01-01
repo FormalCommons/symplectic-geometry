@@ -91,15 +91,13 @@ theorem regStratumIicOrientationIso_relabel_hom (I : Finset A') {t : S} (hdim : 
   let := (𝒜.relabel f hf).regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace (I.map f)
   have w := σ.ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel f hf I t
-  have hw (F) : (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w.symm).hom.app F =
-      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w).inv.app F := by
-    rw [← Iso.app_hom, ← Sheaf.pullbackCompIsoOfComm_symm_app, Iso.app_hom, Iso.symm_hom]
   rw [regStratumIicOrientationIso_def, regStratumIicOrientationIso_def,
     relabelRegStratumIicOrientationSheafIso_def,
     IsManifoldBoundaryPair.pullbackOrientationSheafIso_hom_naturality k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))
       (modelWithCornersHalfSpaceOrSelf ((𝒜.relabel f hf).regLocusDim I)) _ _ _ _
-      (by rw [Finset.sum_map]) (hΦφ := w), hw, regLocusRelabelOrientationIso_def,
+      (by rw [Finset.sum_map]) (hΦφ := w), Sheaf.pullbackCompIsoOfComm_symm_hom_app w,
+    regLocusRelabelOrientationIso_def,
     Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id,
     CategoryTheory.Functor.map_id, Category.id_comp]
 
