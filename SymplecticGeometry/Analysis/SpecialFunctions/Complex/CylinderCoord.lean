@@ -56,6 +56,8 @@ coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `�
   derivative `2π e^{2π(s + i t)}` times the identification `ℝ × ℝ ≃ ℂ`.
 * `Complex.hasFDerivAt_neckExp`: the derivative `(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` of
   the neck coordinates; in particular `Complex.continuous_neckExp`.
+* `Complex.fderiv_neckExp_apply`, `Complex.fderiv_neckExp_apply_one_zero`: that derivative at
+  `q` on `v` is `-z (v₁ + 2π i v₂)`, at `z = neckExp ρ₀ q`, and `-z` on `∂s`.
 * `Complex.norm_neckExp`, `Complex.tendsto_neckExp_atTop_prod_top`: the neck coordinates have
   norm `|ρ₀| e^{-s}` and tend to `0` as `s → +∞`, uniformly in `t`.
 * `Complex.injOn_neckExp`, `Complex.neckExp_image_Ici_prod_Ico`: they are injective on
@@ -251,6 +253,19 @@ theorem hasFDerivAt_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) :
   simp only [IsNegApply.neg_apply, hGp]
   rw [smul_smul, smul_neg, ← neg_smul]
 
+/-- The derivative of the neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` at `q`, applied to
+`v = (v₁, v₂)`, is `-z (v₁ + 2π i v₂)` at `z = neckExp ρ₀ q`. -/
+theorem fderiv_neckExp_apply (ρ₀ : ℝ) (q v : ℝ × ℝ) :
+    fderiv ℝ (neckExp ρ₀) q v = -neckExp ρ₀ q * (v.1 + 2 * π * v.2 * I) := by
+  rw [(hasFDerivAt_neckExp ρ₀ q).fderiv]
+  simp
+  ring
+
+/-- The neck coordinates send `∂s = (1, 0)` at `q` to `-z`, at `z = neckExp ρ₀ q`. -/
+theorem fderiv_neckExp_apply_one_zero (ρ₀ : ℝ) (q : ℝ × ℝ) :
+    fderiv ℝ (neckExp ρ₀) q (1, 0) = -neckExp ρ₀ q := by
+  simp [fderiv_neckExp_apply]
+
 /-- The neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` are `C^n` for every `n`. -/
 theorem contDiff_neckExp (ρ₀ : ℝ) {n : WithTop ℕ∞} : ContDiff ℝ n (neckExp ρ₀) := by
   simp only [funext_iff.mpr (neckExp_def ρ₀)]
@@ -290,11 +305,8 @@ theorem fderiv_comp_neckExp_apply {F : Type*} [NormedAddCommGroup F] [NormedSpac
     {u : ℂ → F} {ρ₀ : ℝ} {q : ℝ × ℝ} (hu : DifferentiableAt ℝ u (neckExp ρ₀ q)) (v : ℝ × ℝ) :
     fderiv ℝ (u ∘ neckExp ρ₀) q v =
       fderiv ℝ u (neckExp ρ₀ q) (-neckExp ρ₀ q * (v.1 + 2 * π * v.2 * I)) := by
-  rw [(hu.hasFDerivAt.comp q (hasFDerivAt_neckExp ρ₀ q)).fderiv]
-  rw [ContinuousLinearMap.comp_apply]
-  congr 1
-  simp
-  ring
+  rw [(hu.hasFDerivAt.comp q (hasFDerivAt_neckExp ρ₀ q)).fderiv, ContinuousLinearMap.comp_apply,
+    ← (hasFDerivAt_neckExp ρ₀ q).fderiv, fderiv_neckExp_apply]
 
 /-- The neck coordinates are injective on `ℝ × [0, 1)` when `ρ₀ ≠ 0`. -/
 theorem injOn_neckExp {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) : InjOn (neckExp ρ₀) (univ ×ˢ Ico 0 1) := by

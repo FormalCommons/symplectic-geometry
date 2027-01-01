@@ -222,28 +222,23 @@ theorem le_sum_isAncestor_totalEnergy (h : SphereComponentLimits e δ y c τ)
           (by simpa using haw)
 
 /-- **A component with a non-constant sphere below it.** Some sphere `h.u d c` of the tree of `a`
-or of one of its descendants `d` is not constant. On stable trajectories every component has one
+or of one of its descendants `d` is not constant (`Floer.HasNonconstSphereBelow` for the forest
+`h.p` and the spheres `h.u`). On stable trajectories every component has one
 (`hasNonconstSphereBelow_of_isStable`). -/
 def HasNonconstSphereBelow (h : SphereComponentLimits e δ y c τ) (a : Fin h.k) : Prop :=
-  ∃ d, IsAncestor h.p a d ∧ ∃ c, ∀ m, h.u d c ≠ fun _ ↦ m
+  Floer.HasNonconstSphereBelow h.p h.u a
 
 theorem hasNonconstSphereBelow_def (h : SphereComponentLimits e δ y c τ) (a : Fin h.k) :
-    h.HasNonconstSphereBelow a ↔ ∃ d, IsAncestor h.p a d ∧ ∃ c, ∀ m, h.u d c ≠ fun _ ↦ m :=
+    h.HasNonconstSphereBelow a ↔ Floer.HasNonconstSphereBelow h.p h.u a :=
   Iff.rfl
-
-/-- A component has no non-constant sphere below it exactly when every sphere of the trees of it
-and of its descendants is constant. -/
-theorem not_hasNonconstSphereBelow_iff (h : SphereComponentLimits e δ y c τ) (a : Fin h.k) :
-    ¬h.HasNonconstSphereBelow a ↔ ∀ d, IsAncestor h.p a d → ∀ c, ∃ m, h.u d c = fun _ ↦ m := by
-  simp [hasNonconstSphereBelow_def]
 
 /-- **A proposition that fails only where the spheres below are constant.** If `P` fails only
 when every sphere of the trees of `a` and of its descendants is constant, then `P` holds at a
 component `a` with a non-constant sphere below it. -/
 theorem HasNonconstSphereBelow.of_not_imp {h : SphereComponentLimits e δ y c τ} {a : Fin h.k}
     (ha : h.HasNonconstSphereBelow a) {P : Prop}
-    (hP : ¬P → ∀ d, IsAncestor h.p a d → ∀ c, ∃ m, h.u d c = fun _ ↦ m) : P :=
-  by_contra fun hnP ↦ (h.not_hasNonconstSphereBelow_iff a).2 (hP hnP) ha
+    (hP : ¬P → ¬Floer.HasNonconstSphereBelow h.p h.u a) : P :=
+  by_contra fun hnP ↦ hP hnP ((h.hasNonconstSphereBelow_def a).1 ha)
 
 open Classical in
 /-- **Below every component some limit sphere is not constant.** Let `ω` be closed, `M` be
@@ -262,7 +257,8 @@ theorem hasNonconstSphereBelow_of_isStable [I.Boundaryless] [CompactSpace M] [T2
   rw [← sum_isAncestor_sum_energy_eq_sum_totalEnergy σ h.parent_eq h.L h.isBubbleLevelTreeOf a,
     Finset.sum_eq_zero fun d hd ↦ Finset.sum_eq_zero fun c _ ↦ ?_] at hle
   · exact hle.not_gt hħ0
-  obtain ⟨m, hm⟩ := (h.not_hasNonconstSphereBelow_iff a).1 hc d (Finset.mem_filter.1 hd).2 c
+  have hc' := Floer.not_hasNonconstSphereBelow_iff.1 ((h.hasNonconstSphereBelow_def a).not.1 hc)
+  obtain ⟨m, hm⟩ := hc' d (Finset.mem_filter.1 hd).2 c
   rw [hm, SmoothTwoForm.energy_const]
 
 /-- **The limits of the sphere components along a subsequence.** The same forest, levels,
