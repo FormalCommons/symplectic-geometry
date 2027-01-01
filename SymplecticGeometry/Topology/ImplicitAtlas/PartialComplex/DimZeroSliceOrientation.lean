@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Category.ModuleCat.InvariantsDualTensor
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.OverlapSliceInvariantKSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceTwist
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceSupportCompact
 
 /-!
@@ -313,11 +313,10 @@ noncomputable def regLocusSliceTwistedLocalHomologyZeroLimIso {I J B : Finset A}
   ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
         Opens (TopCat.of X)).subtypeVal)).obj
         (𝒜.regLocusSliceLocalHomology k hIJ hJB 0)).limTensorDualIsoFixedSubfunctor
-      (e := Iso.refl _) (fun g ↦ by
-        ext f : 2
-        -- by definition up to `≫ 𝟙`: `Category.comp_id` does not rewrite here, since the value
-        -- of the action is the dual of `k ⊗ o(E_I)` only by definition
-        exact congr($(Representation.dualOrientationLine_map_mapHom k _ _ g) f)) ≪≫
+      (e := Iso.refl _)
+      -- by definition up to `≫ 𝟙`: `Category.comp_id` does not rewrite here, since the value
+      -- of the action is the dual of `k ⊗ o(E_I)` only by definition
+      (fun g ↦ ModuleCat.hom_ext (Representation.dualOrientationLine_map_mapHom k _ _ g)) ≪≫
     Functor.fixedSubfunctorIso (𝒜.regLocusSliceLocalHomologyOrientationIso k hIJ hJB h0)
       (𝒜.regLocusSliceLocalHomologyOrientationIso_hom_comm k hIJ hJB h0) ≪≫
     (𝒜.regZeroSetOverlapSliceInvariantKIso k hIJ h0).symm
@@ -335,9 +334,8 @@ theorem regLocusSliceTwistedLocalHomologyZeroLimIso_def {I J B : Finset A} (hIJ 
       ((KPresheaf.pullback (TopCat.ofHom (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
             Opens (TopCat.of X)).subtypeVal)).obj
             (𝒜.regLocusSliceLocalHomology k hIJ hJB 0)).limTensorDualIsoFixedSubfunctor
-          (e := Iso.refl _) (fun g ↦ by
-            ext f : 2
-            exact congr($(Representation.dualOrientationLine_map_mapHom k _ _ g) f)) ≪≫
+          (e := Iso.refl _)
+          (fun g ↦ ModuleCat.hom_ext (Representation.dualOrientationLine_map_mapHom k _ _ g)) ≪≫
         Functor.fixedSubfunctorIso (𝒜.regLocusSliceLocalHomologyOrientationIso k hIJ hJB h0)
           (𝒜.regLocusSliceLocalHomologyOrientationIso_hom_comm k hIJ hJB h0) ≪≫
         (𝒜.regZeroSetOverlapSliceInvariantKIso k hIJ h0).symm :=

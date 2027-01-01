@@ -58,23 +58,31 @@ namespace TauCeti.TopTriple
 
 variable {X Y : TopCat.{u}} {A B : Set X} (h : B ⊆ A) {S : Set Y}
 
+/-- Let `g : Y ⟶ X` be a continuous map with values in `A` that sends `S` into `B`. The
+restriction of `g` from `S` to `B`, followed by the subspace map of the inner pair `(A, B)` of
+`TopTriple.ofSubset h`, is the inclusion of `S` into `Y` followed by the corestriction of `g` to
+`A`. -/
+lemma ofHom_restrictMapsTo_comp_innerPair_obj_ofSubset_map (g : Y ⟶ X) (hA : ∀ y, g y ∈ A)
+    (hB : Set.MapsTo g S B) :
+    TopCat.ofHom (g.hom.restrictMapsTo hB) ≫ (innerPair.obj (ofSubset h)).map =
+      (TopPair.ofSubset S).map ≫ TopCat.codRestrict g A hA := by
+  ext y
+  apply Subtype.ext
+  exact (TopCat.coe_codRestrict_apply g A hA y.val).symm
+
 /-- A continuous map `g : Y ⟶ X` with values in `A` that sends `S` into `B` is a map of pairs
 `(Y, S) ⟶ (A, B)` into the inner pair of the triple `(X, A, B)` of `TopTriple.ofSubset h`. -/
 def ofSubsetInnerPairMap (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B) :
     TopPair.ofSubset S ⟶ innerPair.obj (ofSubset h) :=
-  TopPair.ofHom (TopCat.codRestrict g A hA) (TopCat.ofHom (g.hom.restrictMapsTo hB)) <| by
-    ext y
-    apply Subtype.ext
-    exact (TopCat.coe_codRestrict_apply g A hA y.val).symm
+  TopPair.ofHom (TopCat.codRestrict g A hA) (TopCat.ofHom (g.hom.restrictMapsTo hB))
+    (ofHom_restrictMapsTo_comp_innerPair_obj_ofSubset_map h g hA hB)
 
 /-- The map of pairs `TopTriple.ofSubsetInnerPairMap h g hA hB` is the corestriction of `g` to `A`
 on the ambient spaces, and the restriction of `g` from `S` to `B` on the subspaces. -/
 lemma ofSubsetInnerPairMap_def (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B) :
     ofSubsetInnerPairMap h g hA hB =
-      TopPair.ofHom (TopCat.codRestrict g A hA) (TopCat.ofHom (g.hom.restrictMapsTo hB)) (by
-        ext y
-        apply Subtype.ext
-        exact (TopCat.coe_codRestrict_apply g A hA y.val).symm) :=
+      TopPair.ofHom (TopCat.codRestrict g A hA) (TopCat.ofHom (g.hom.restrictMapsTo hB))
+        (ofHom_restrictMapsTo_comp_innerPair_obj_ofSubset_map h g hA hB) :=
   (rfl)
 
 /-- The map of pairs `TopTriple.ofSubsetInnerPairMap h g hA hB` sends `y` to `g y`. -/
