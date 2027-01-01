@@ -166,21 +166,21 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (hst : s < t) (hdim : dim t = dim s + 1) :
     letI := (σ.isManifoldBoundaryPair_regStratumIic J t).boundary.chartedSpace
     letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
-    (sheafCompose _ (𝕆[k, E] I J)).map ((Sheaf.pullback (ModuleCat.{u} k)
+    (sheafCompose _ (𝕆[k, E](I, J))).map ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
           ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheafRestrictMap k
             (modelWithCornersHalfSpaceOrSelf.{u} (𝔡' t J).toNat)
             (regStratumIic_subset_regStratumIio hst)
             (isOpen_regStratumIic_diff_regStratumIio hst hdim) (by finrank_tac))) ≫
       (σ.regStratumSliceNormalOrientationIso k h s).hom =
-    (sheafCompose _ (𝕆[k, E] I J)).map ((Sheaf.pullback (ModuleCat.{u} k)
+    (sheafCompose _ (𝕆[k, E](I, J))).map ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
             (regStratumIic_subset_regStratumIio hst)))).map (eqToHom
             ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf_def k).symm)) ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).hom.app _ ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (by ext; rfl)).inv.app _) ≫
-      (Sheaf.pullbackSheafComposeIso (𝕆[k, E] I J)
+      (Sheaf.pullbackSheafComposeIso (𝕆[k, E](I, J))
         (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).map
         (σ.regStratumIioSliceNormalOrientationIso k h t).hom ≫
@@ -246,9 +246,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   -- the identifications of inverse images and the twist, where it meets that identification at the
   -- start of the slice comparison of `D'`, and cancels
   rw [Sheaf.map_pullbackCompIsoOfEq_hom_naturality_assoc (A := ModuleCat.{u} k)
-      (sheafCompose _ (𝕆[k, E] I J)),
+      (sheafCompose _ (𝕆[k, E](I, J))),
     Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (A := ModuleCat.{u} k)
-      (sheafCompose _ (𝕆[k, E] I J)),
+      (sheafCompose _ (𝕆[k, E](I, J))),
     ← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
   conv_rhs => rw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{u} k)
     (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))), ← Functor.map_comp,

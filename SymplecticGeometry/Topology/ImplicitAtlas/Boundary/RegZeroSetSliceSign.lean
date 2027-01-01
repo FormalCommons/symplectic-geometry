@@ -224,15 +224,15 @@ def regZeroSetBoundarySliceOrientationSheafMap {I J : Finset A} (h : I ⊆ J) :
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))).obj
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) :=
-  (sheafCompose _ 𝕆[k, E] I J).map
+  (sheafCompose _ 𝕆[k, E](I, J)).map
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
         (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).map
         (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k J)) ≫
-    (sheafCompose _ 𝕆[k, E] I J).map
+    (sheafCompose _ 𝕆[k, E](I, J)).map
       ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
         (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)).app
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) ≫
-    (TopCat.Sheaf.pushforwardSheafComposeIso 𝕆[k, E] I J
+    (TopCat.Sheaf.pushforwardSheafComposeIso 𝕆[k, E](I, J)
       (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)))).obj
@@ -247,15 +247,15 @@ parts `W_IJ`, the move of the twist past `ι_W_*`, and `ι_W_*` of the slice com
 boundary atlas. -/
 theorem regZeroSetBoundarySliceOrientationSheafMap_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetBoundarySliceOrientationSheafMap k h =
-      (sheafCompose _ 𝕆[k, E] I J).map
+      (sheafCompose _ 𝕆[k, E](I, J)).map
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).map
             (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k J)) ≫
-        (sheafCompose _ 𝕆[k, E] I J).map
+        (sheafCompose _ 𝕆[k, E](I, J)).map
           ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
             (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)).app
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) ≫
-        (TopCat.Sheaf.pushforwardSheafComposeIso 𝕆[k, E] I J
+        (TopCat.Sheaf.pushforwardSheafComposeIso 𝕆[k, E](I, J)
           (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
               (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)))).obj
@@ -306,11 +306,11 @@ def regZeroSetSlicePullbackMap {I J : Finset A} (h : I ⊆ J) :
   letI := 𝒜.regLocusChartedSpace J
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   AddMonoidHom.mk' (fun f ↦
-    (sheafCompose _ 𝕆[k, E] I J).map
+    (sheafCompose _ 𝕆[k, E](I, J)).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).hom.app _ ≫
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
         (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
       (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
         f ≫
@@ -345,11 +345,11 @@ theorem regZeroSetSlicePullbackMap_def {I J : Finset A} (h : I ⊆ J)
     𝒜.regZeroSetSlicePullbackMap k h f =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-      (sheafCompose _ 𝕆[k, E] I J).map
+      (sheafCompose _ 𝕆[k, E](I, J)).map
           ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).hom.app _ ≫
             (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _) ≫
-        (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+        (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
           (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
           f ≫

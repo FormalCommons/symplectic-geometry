@@ -98,12 +98,12 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRela
         (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜.relabel f hf).regZeroSetSliceFootprint h))).map
         (𝒜.regZeroSetRelabelOrientationIso f hf k I).hom =
-    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] (I.map f) (J.map f)
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E](I.map f, J.map f)
         (ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap)).hom.app
         ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
           (𝒜.regZeroSetSlice (Finset.map_subset_map.2 h))))).obj
           (𝒜.regZeroSetOrientationSheaf k (J.map f))) ≫
-      (sheafCompose _ 𝕆[k, E] (I.map f) (J.map f)).map
+      (sheafCompose _ 𝕆[k, E](I.map f, J.map f)).map
         ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
             (𝒜.ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph f hf h).symm).hom.app
             (𝒜.regZeroSetOrientationSheaf k (J.map f)) ≫

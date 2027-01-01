@@ -23,7 +23,7 @@ apply.
 
 ## Notation
 
-* `𝕆[k, E] I J`, scoped in `TauCeti.ImplicitAtlasWithBoundary`: the functor
+* `𝕆[k, E](I, J)`, scoped in `TauCeti.ImplicitAtlasWithBoundary`: the functor
   `Hom(k ⊗ o(E_(J∖I)), -)` on `ModuleCat k`.
 * `𝕆ₑ[k, E] I`, scoped in `TauCeti.ImplicitAtlasWithBoundary`: the functor
   `Hom(k ⊗ o(E_I), -)` on `ModuleCat k`.
@@ -47,19 +47,39 @@ sheaf of the regular locus in the virtual orientation sheaf and in its compariso
 -- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
 -- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
 -- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
--- The expansion of `𝕆[k, E] I J` below is this one at `J \ I`; declared later, its delaborator
--- is tried first, so that `𝕆[k, E] I J` does not print as `𝕆ₑ[k, E] (J \ I)`.
+-- The expansion of `𝕆[k, E](I, J)` below is this one at `J \ I`; declared later, its delaborator
+-- is tried first, so that `𝕆[k, E](I, J)` does not print as `𝕆ₑ[k, E] (J \ I)`.
 scoped notation3:max "𝕆ₑ[" k ", " E "] " I:max =>
   CategoryTheory.ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
     ((α : (I : Finset _)) → (E : _ → Type _) α.val))))
 
-/-- `𝕆[k, E] I J` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
+/-- `𝕆[k, E](I, J)` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
 the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. It twists the pullback in
 `regLocusSliceTwistedOrientationSheaf`, the slice comparisons built on that sheaf, and the
 slice isomorphisms of the two steps of the split coordinate in `SplitSliceIso.lean`. -/
--- As for `𝕆ₑ[k, E] I`, `k` and `E` are arguments and `E` is ascribed a type.
-scoped notation3:max "𝕆[" k ", " E "] " I:max J:max =>
+-- As for `𝕆ₑ[k, E] I`, `k` and `E` are arguments and `E` is ascribed a type. `I` and `J` are
+-- written as a pair in parentheses, not side by side: `notation3` puts no space between two
+-- juxtaposed arguments that print in parentheses, and takes no spacing hint there, so
+-- `(I.map f) (J.map f)` would print run together.
+scoped notation3:max "𝕆[" k ", " E "]" "(" I ", " J ")" =>
   CategoryTheory.ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
     ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))
+
+/-! The notation prints back as written, also when its arguments print in parentheses. -/
+
+/--
+trace: E : ℕ → Type
+inst✝¹ : (n : ℕ) → NormedAddCommGroup (E n)
+inst✝ : (n : ℕ) → NormedSpace ℝ (E n)
+I J : Finset ℕ
+f : ℕ ↪ ℕ
+⊢ ∃ F G, F = 𝕆[ℤ, E](Finset.map f I, Finset.map f J) ∧ G = 𝕆[ℤ, E](I, J)
+-/
+#guard_msgs in
+example (E : ℕ → Type) [∀ n, NormedAddCommGroup (E n)] [∀ n, NormedSpace ℝ (E n)]
+    (I J : Finset ℕ) (f : ℕ ↪ ℕ) :
+    ∃ F G, F = 𝕆[ℤ, E](I.map f, J.map f) ∧ G = 𝕆[ℤ, E](I, J) := by
+  trace_state
+  exact ⟨_, _, rfl, rfl⟩
 
 end TauCeti.ImplicitAtlasWithBoundary
