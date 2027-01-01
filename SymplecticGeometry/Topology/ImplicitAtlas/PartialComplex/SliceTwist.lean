@@ -133,8 +133,8 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
 (`singleton_zero_prod_deformationSliceZeroSupportHom`). -/
 def deformationSliceZeroSupportHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     Compacts (TopCat.of X) →o Set (𝒜.regLocusSlice hIJ) :=
-  ⟨fun K ↦ Prod.mk 0 ⁻¹' 𝒜.deformationSliceSupportHom hIJ hJB K,
-    fun _ _ h ↦ preimage_mono ((𝒜.deformationSliceSupportHom hIJ hJB).monotone h)⟩
+  (OrderHom.ofClass (CompleteLatticeHom.setPreimage (Prod.mk 0))).comp
+    (𝒜.deformationSliceSupportHom hIJ hJB)
 
 @[simp]
 theorem deformationSliceZeroSupportHom_apply {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
