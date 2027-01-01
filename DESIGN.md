@@ -4721,9 +4721,10 @@ handles [Weinstein1991].
   Weinstein domain is deformation equivalent to the Weinstein domain of a
   Stein domain, as the route below says).
 - **Route for the last milestone.** The first step of the proof is
-  Cieliebak–Eliashberg's theorem for domains: a compact Weinstein domain
-  $(W,\sigma,Y,f)$ is deformation equivalent to $\mathcal W(V,\phi)$ for a
-  Stein domain $V$ with $\phi$ Morse. The library has only part of it. What
+  Cieliebak–Eliashberg's theorem for domains: for a compact Weinstein
+  domain $(W,\sigma,Y,f)$ there is a Stein domain $V$, with a Morse
+  function $\phi$, whose Weinstein domain $\mathcal W(V,\phi)$ and $W$ are
+  deformation equivalent. The library has only part of it. What
   it has is the finite route of the merged *Stein and Weinstein structures*
   for compact domains. The design does not use that part's milestone for
   manifolds, because its homotopy is infinite and locates no sublevel.
