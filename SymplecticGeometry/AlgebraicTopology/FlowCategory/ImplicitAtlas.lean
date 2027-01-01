@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Map
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Order.Interval.Set.OrderIso
 public import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.CastDim
@@ -18,11 +17,11 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Cas
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Comap.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.TopStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Transport
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Prod
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Stratification.CornerChart
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Prod
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
@@ -366,12 +365,9 @@ structure ImplicitAtlas (D : FlowCategoryDiagram.{w, w, w} Z) (k : Type w) [Comm
   orientation (t : Triple D.P) (s : D.strata t) : (strat t s).Orientation k
   /-- At the top stratum the orientation data are those of the model: the line of `⊤` has a
   generator `b` such that, with `k ⊗ o_⊤` identified with `k` by `b` (`baseChangeIsoSelf`),
-  `normalIso I ⊤` is `regStratumIicOrientationIso`. -/
+  `normalIso I ⊤` is `regStratumIicOrientationIso` (`Orientation.IsModelAt`). -/
   orientation_model (t : Triple D.P) (s : D.strata t) :
-    ∃ b : Module.Basis Unit ℤ ((orientation t s).line ⊤), ∀ I, (orientation t s).normalIso I ⊤ =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit
-          (b.baseChangeIsoSelf k)).app _ ≪≫
-        (strat t s).regStratumIicOrientationIso I k (atlasDim_top s)
+    (orientation t s).IsModelAt (atlasDim_top s)
   /-- For strata `s ≤ s'`, the regular footprints of the index sets over `s'` cover `X t ^≤ s`. -/
   iUnion_footprint_inclusion {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s') :
     ⋃ I : Finset (Stratum.atlasIndex Abar s'.val),
@@ -600,9 +596,7 @@ noncomputable def restrict : D.ImplicitAtlas k where
       (𝒜.isCornerChartedOn_regLocus t s _)
   orientation t s := (𝒜.orientation t s).relabel _ (hB.iUnion_footprint_eq_univ t s)
   orientation_model t s :=
-    (𝒜.orientation t s).exists_relabel_normalIso_eq _ (hB.iUnion_footprint_eq_univ t s)
-      (atlasDim_top s)
-      (𝒜.orientation_model t s)
+    (𝒜.orientation_model t s).relabel _ (hB.iUnion_footprint_eq_univ t s)
   iUnion_footprint_inclusion h := iUnion_footprint_restrict_inclusion hB h
   isoLE {t s s'} h :=
     let σ' := 𝒜.strat t s'
@@ -1014,33 +1008,25 @@ open Classical in
 /-- At the top stratum, the orientation data `pullbackOrientation` are those of the model, as
 those of `𝒜` are. -/
 theorem pullbackOrientation_model :
-    ∃ b : Module.Basis Unit ℤ ((𝒜.pullbackOrientation f s).line ⊤), ∀ I,
-      (𝒜.pullbackOrientation f s).normalIso I ⊤ =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
-          (𝒜.pullbackStrat f s).regStratumIicOrientationIso I k (atlasDim_top s) := by
+    (𝒜.pullbackOrientation f s).IsModelAt (atlasDim_top s) := by
   -- the model condition of `𝒜` at the top stratum, read at the image of the top stratum of the
   -- strata below `s`, which is the top stratum only up to `map_top`
   have key : ∀ (r : Iic (D.X.strataPullbackOrderIso f _ t s)) (_ : r = ⊤)
       (hr : r.val.val.atlasDim = (D.X.strataPullbackOrderIso f _ t s).val.atlasDim),
-      ∃ b : Module.Basis Unit ℤ ((𝒜.orientation (t.map f) _).line r), ∀ I,
-        (𝒜.orientation (t.map f) _).normalIso I r =
-          (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
-            (𝒜.strat (t.map f) _).regStratumIicOrientationIso I k hr := by
+      (𝒜.orientation (t.map f) _).IsModelAt hr := by
     rintro r rfl _
     exact 𝒜.orientation_model _ _
   have hd := (atlasDim_iicPullbackOrderIso s ⊤).trans
     ((atlasDim_top s).trans (atlasDim_strataPullbackOrderIso s).symm)
-  have h₁ := CellLikeStratification.Orientation.exists_relabel_normalIso_eq
-    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)
-    (𝒜.orientation (t.map f) _) hd (key _ (map_top _) hd)
-  have h₂ := CellLikeStratification.Orientation.exists_comap_normalIso_eq
+  have h := (((key _ (map_top _) hd).relabel
+    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)).comap
     (FlowModule.iicPullbackOrderIso s) (atlasDim_iicPullbackOrderIso s)
-    (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top]) _ (t' := ⊤)
-    ((atlasDim_top s).trans (atlasDim_strataPullbackOrderIso s).symm) h₁
-  obtain ⟨b, hb⟩ := CellLikeStratification.Orientation.exists_castDim_normalIso_eq _
-    (atlasDim_strataPullbackOrderIso s) _ h₂
-  exact ⟨b, fun I ↦ (CellLikeStratification.Orientation.normalIso_transport_eq_iff _ _ _ _ _
-    _).2 (hb I)⟩
+    (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top]) (t' := ⊤)
+    ((atlasDim_top s).trans (atlasDim_strataPullbackOrderIso s).symm)).castDim
+    (atlasDim_strataPullbackOrderIso s)
+  exact (CellLikeStratification.Orientation.isModelAt_iff _ _).2 <|
+    ((CellLikeStratification.Orientation.isModelAt_iff _ _).1 h).imp fun b hb I ↦
+      (CellLikeStratification.Orientation.normalIso_transport_eq_iff _ _ _ _ _ _).2 (hb I)
 
 end pullback
 

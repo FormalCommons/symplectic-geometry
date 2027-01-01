@@ -314,7 +314,7 @@ smooth embeddings into $\partial W$, horizontal for the kernel of
   indexed bijectively by `Fin m`; the stable set of $p_j$ meets
   $\{F'=c_0\}$ in $e(\Lambda_j(S^k))$; and $e\circ\Lambda_j$ is a
   smooth embedding that defines the same framing (`FramingRel`,
-  `DehnTwist/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$: the
+  `SmoothEmbedding/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$: the
   sphere of radius $s$ of a local stable disc, parametrized by a linear
   isometry onto the stable subspace, carried down to the level along the
   flow. The new domain is
