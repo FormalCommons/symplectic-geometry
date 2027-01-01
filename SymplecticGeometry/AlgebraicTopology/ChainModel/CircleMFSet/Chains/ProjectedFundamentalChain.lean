@@ -36,10 +36,11 @@ degree one `SymplecticGeometry.MFSet.Family.chainsCircleShear R w`, the chain ma
 The chains satisfy the boundary relation of singular simplices
 (`SymplecticGeometry.CircleMFSet.singularChains_d_projectedFundamentalChain`): each map above
 commutes with the differentials (`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`
-for the map of degree one, with no sign), the faces of the generator are, with the signs
-`(-1) ^ i`, the images of the generators of the faces `f ∘ dⁱ` under the face inclusions `dⁱ`
-(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular`), and each map is natural in the
-space. The proof adapts that of
+for the map of degree one, with no sign), the differential of the generator is the sum, with the
+signs `(-1) ^ i`, of the images of the generators of the faces `f ∘ dⁱ` under the face inclusions
+`dⁱ` (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular`), and each map is natural in the
+space (`SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_cellMapFamilyHomCircleShearBase` for
+the first projection). The proof adapts that of
 `SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain` for the chains of the
 base.
 
@@ -127,13 +128,6 @@ private theorem projectedChains_chainsMap {Z Z' : Type} [TopologicalSpace Z]
           (((simplicial hE).toMFSet.cellMapFamily Z).chainsCircleShear R w m
             (((MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase Z)).f m).hom
               x))) := by
-  -- The first projection is natural in the space.
-  have h1 : MFSet.chainsMap R h ≫
-        MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase Z') =
-      MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase Z) ≫
-        MFSet.Family.chainsMap R ((simplicial hE).toMFSet.cellMapFamilyMap h).circleShearBase := by
-    rw [MFSet.chainsMap_def, ← MFSet.Family.chainsMap_comp, ← MFSet.Family.chainsMap_comp]
-    exact congrArg _ (MFSet.cellMapFamilyMap_comp_cellMapFamilyHomCircleShearBase h)
   -- The triangulation map and `simplicialChainsIso` are natural in the space.
   have h3 : MFSet.chainsMap R h ≫ τ.chainsToSimplicial Z' R hτ ≫
         (MFSet.simplicialChainsIso (TopCat.of Z') R).hom =
@@ -141,6 +135,13 @@ private theorem projectedChains_chainsMap {Z Z' : Type} [TopologicalSpace Z]
         (singularChains R).map (TopCat.ofHom h) := by
     rw [MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, Category.assoc,
       ← MFSet.chainsMap_comp_simplicialChainsIso_hom R (TopCat.ofHom h), TopCat.hom_ofHom]
+  -- The first projection is natural in the space. The statement is read on
+  -- `(simplicial hE).toMFSet`, the sheared product of the lemma by definition.
+  have h1 : MFSet.chainsMap R h ≫
+        MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase Z') =
+      MFSet.Family.chainsMap R (MFSet.cellMapFamilyHomCircleShearBase Z) ≫
+        MFSet.Family.chainsMap R ((simplicial hE).toMFSet.cellMapFamilyMap h).circleShearBase :=
+    MFSet.chainsMap_comp_chainsMap_cellMapFamilyHomCircleShearBase R h
   have h1x := congrArg (fun φ => (φ.f m).hom x) h1
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply] at h1x
   rw [h1x, ← LinearMap.comp_apply (MFSet.Family.chainsCircleShear _ _ _ _),
@@ -150,10 +151,6 @@ private theorem projectedChains_chainsMap {Z Z' : Type} [TopologicalSpace Z]
   -- families that it unfolds to.
   rw [MFSet.chainsMap_def] at h3
   rw [h3, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
-
--- The differential sums over the strata of codimension one of a cell; this makes them a
--- `Fintype`.
-attribute [local instance] PLCell.fintypeCodimOne
 
 /-- **The boundary of the projected fundamental chains** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. For a singular `(n + 1)`-simplex `f` of `E/S¹`, the singular differential of
@@ -168,7 +165,6 @@ theorem singularChains_d_projectedFundamentalChain {n : ℕ}
         (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f
             (n + 1)).hom
           (projectedFundamentalChain τ hτ R w (f.comp (PLCell.simplexFacetIncl i))) := by
-  have hs := PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one.{0} (n := n)
   rw [projectedFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
     HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
     ← LinearMap.comp_apply (((MFSet.Family.chains _ R).d (n + 1 + 1) (n + 1)).hom),
@@ -178,32 +174,18 @@ theorem singularChains_d_projectedFundamentalChain {n : ℕ}
   -- `(simplicial hE).toMFSet` read as a sheared product, which `rw` does not see as the family
   -- over the base of `(simplicial hE).toMFSet`.
   erw [HomologicalComplex.Hom.comm]
-  rw [ModuleCat.hom_comp, LinearMap.comp_apply,
-    MFSet.Family.chains_d_chainsLof_tmul, map_finsum _ (Set.toFinite _),
-    map_finsum _ (Set.toFinite _), map_finsum _ (Set.toFinite _)]
-  refine (PLCell.finsum_codimOne_simplex.{0} _).trans (Finset.sum_congr rfl fun i _ => ?_)
+  rw [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- The MF-set of bases of `simplicial hE` is `MFSet.singular` only by definition
-  -- (`simplicial_base`), and the generator's type depends on it, so `rw` does not match the face
-  -- lemma of `MFSet.singular` here.
-  erw [MFSet.chainsLof_face_simplexFacet_singular R f (ContinuousMap.id _) i (hs i)]
-  rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower]
-  congr 1
-  -- The generator with the map `dⁱ` is the image under `dⁱ` of the generator with the identity.
-  have key : MFSet.Family.chainsLof R
-      (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-        (ContinuousMap.id _).comp (PLCell.simplexFacetIncl i)⟩ :
-          ((simplicial hE).base.cellMapFamily (PLCell.simplex.{0} (n + 1))).Generator n)
-      (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-      ((MFSet.chainsMap R (PLCell.simplexFacetIncl.{0} i)).f n).hom (MFSet.Family.chainsLof R
-        (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-          ContinuousMap.id _⟩ :
-          ((simplicial hE).base.cellMapFamily (PLCell.simplex.{0} n)).Generator n)
-        (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
-    rw [MFSet.chainsMap_f_chainsLof_apply, ContinuousMap.id_comp]
-    -- This is `MFSet.CellMapFamily.postcomp_mk_id`, which `rw` does not match: the generator is
-    -- read on `PLCell.simplex n`, the cell of its index only by definition.
-    rfl
-  rw [key, projectedChains_chainsMap, projectedFundamentalChain_def]
+  -- (`simplicial_base`), and the generator's type depends on it, so `rw` does not match the
+  -- boundary lemma of `MFSet.singular` here.
+  erw [MFSet.chains_d_chainsLof_singular R f]
+  rw [map_sum, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower,
+    projectedChains_chainsMap, projectedFundamentalChain_def]
+  -- The two sides differ only in reading the cell of the generator of the face on
+  -- `MFSet.singular` or on `(simplicial hE).base`, which are equal by definition.
+  rfl
 
 end SymplecticGeometry.CircleMFSet
 

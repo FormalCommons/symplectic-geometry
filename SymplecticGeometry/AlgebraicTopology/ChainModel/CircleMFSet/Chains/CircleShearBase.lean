@@ -102,6 +102,8 @@ from the total cells, after a morphism of families.
   naturalities over `R`.
 * `SymplecticGeometry.MFSet.cellMapFamilyMap_comp_cellMapFamilyHomCircleShearBase`: the
   morphism given by the first projection is natural in the space.
+* `SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_cellMapFamilyHomCircleShearBase`: so is its
+  map of chains.
 
 ## References
 
@@ -569,6 +571,22 @@ theorem _root_.SymplecticGeometry.MFSet.cellMapFamilyMap_comp_cellMapFamilyHomCi
     rw [Hom.comp_app, Hom.comp_app, cellMapFamilyMap_app, cellMapFamilyHomCircleShearBase_app,
       cellMapFamilyHomCircleShearBase_app, Hom.circleShearBase_app, cellMapFamilyMap_app,
       ContinuousMap.comp_assoc]
+
+variable {Z} in
+/-- The **map of chains of the morphism given by the first projection is natural in the space**:
+for `f : C(Z, Z')`, the map of chains of `f` followed by that of
+`MFSet.cellMapFamilyHomCircleShearBase Z'` is the map of chains of
+`MFSet.cellMapFamilyHomCircleShearBase Z` followed by that of the morphism of families over `B`
+induced by `f` on the sheared product. -/
+theorem _root_.SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_cellMapFamilyHomCircleShearBase
+    (R : Type*) [CommRing R] (f : C(Z, Z')) :
+    MFSet.chainsMap R f ≫
+        chainsMap R (cellMapFamilyHomCircleShearBase (c := c) (hc := hc) (hc_top := hc_top)
+          (hc_add := hc_add) Z') =
+      chainsMap R (cellMapFamilyHomCircleShearBase Z) ≫
+        chainsMap R ((B.circleShear c hc hc_top hc_add).cellMapFamilyMap f).circleShearBase := by
+  rw [MFSet.chainsMap_def, ← chainsMap_comp, ← chainsMap_comp]
+  exact congrArg _ (cellMapFamilyMap_comp_cellMapFamilyHomCircleShearBase f)
 
 end FstHom
 
