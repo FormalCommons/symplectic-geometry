@@ -9,14 +9,13 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Contact.Isotropic
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.LinearRange
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
-import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
 # The attaching sphere of the standard handle in its lower level
@@ -28,11 +27,10 @@ is not a Weinstein structure, and the results of `Handle/AttachingSphere.lean` o
 spheres of Weinstein cobordisms do not apply to it. This file proves their analogues for the
 model directly.
 
-* `SymplecticGeometry.isRegularValue_modelHandle`: every `c ≠ 0` is a regular value of `f`, since
-  `0` is its only critical point (`SymplecticGeometry.criticalPoints_modelHandle`).
 * `SymplecticGeometry.isStrongFilling_modelHandle`: the sublevel `{f ≤ c}`, `c ≠ 0`, with Tau
   Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, is a strong filling for the pull-backs
-  of `σ` and `X`. The field is Liouville, and `df(X) > 0` away from `0`
+  of `σ` and `X`. The value `c` is regular (`SymplecticGeometry.isRegularValue_modelHandle`),
+  the field is Liouville, and `df(X) > 0` away from `0`
   (`SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField`), so
   `SymplecticGeometry.isStrongFilling_scalarRegularSublevel` applies. Its boundary is the level
   `{f = c}`, and `IsStrongFilling.isContactForm_fillingContactForm` makes
@@ -43,7 +41,9 @@ model directly.
   (`SymplecticGeometry.prod_imInnerSymplecticForm_eq_zero_of_mem_range_modelDisc`) and `X` is
   tangent to it (`SymplecticGeometry.modelHandleField_modelDisc`).
 * `SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_modelHandle`: so a map
-  into the level whose image lies in the core is horizontal for the kernel of the contact form.
+  into the level whose image lies in the core is horizontal for the kernel of the contact form, by
+  `SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel`,
+  which also gives the analogue for Weinstein structures in `Handle/AttachingSphere.lean`.
 * `SymplecticGeometry.exists_isSmoothEmbedding_isHorizontalMap_modelHandle`: for `0 < c`, the
   sphere `u ↦ ι₀ (√(c / a) • u)` of the unit sphere of `ℝᵏ⁺¹`, which is where the core meets the
   level `-c` (`SymplecticGeometry.range_modelDisc_inter_preimage_modelHandle_neg`), lifts to a
@@ -53,11 +53,6 @@ model directly.
   Ceti's `TauCeti.IsLegendrianEmbedding`: the level has dimension `2k + 1` and the sphere
   dimension `k`. For `k = 0` the level is the hyperbola `{b y² - a x² = -c}` in `ℂ` and the sphere
   is one point on each of its two branches.
-
-The horizontality proof follows the library's
-`IsWeinsteinStructure.isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stableSet`
-(`Handle/AttachingSphere.lean`), with the isotropy of the core of the model in place of that of
-stable sets.
 
 ## References
 
@@ -74,15 +69,6 @@ open scoped Manifold ContDiff
 namespace SymplecticGeometry
 
 variable {k m : ℕ}
-
-/-- For `0 < a` and `0 < b`, every nonzero `c` is a regular value of the model handle function
-`b t - a s` on `ℂᵏ × ℂᵐ`. -/
-theorem isRegularValue_modelHandle {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : c ≠ 0) :
-    IsRegularValue 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 𝓘(ℝ)
-      (modelHandle k m a b) c := by
-  rw [isRegularValue_iff_notMem_image_criticalPoints, criticalPoints_modelHandle ha hb,
-    image_singleton, modelHandle_apply_zero, mem_singleton_iff]
-  exact hc
 
 /-- **The regular sublevels of the standard handle are strong fillings.** On `ℂᵏ × ℂᵐ` of
 dimension `n + 1`, for `0 < a`, `0 < b` and `c ≠ 0`, the sublevel `{b t - a s ≤ c}`, with its atlas
@@ -124,24 +110,6 @@ section Core
 variable {EN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] {HN : Type*} [TopologicalSpace HN]
   {IN : ModelWithCorners ℝ EN HN} {N : Type*} [TopologicalSpace N] [ChartedSpace HN N]
 
-/-- The differential of a map into the core `ι₀ (ℝᵏ)` of `ℂᵏ × ℂᵐ` takes values in the core. -/
-theorem mfderiv_apply_mem_range_modelDisc
-    {g : N → EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
-    (hg : range g ⊆ range (modelDisc k m)) (y : N) (v : TangentSpace IN y) :
-    mfderiv IN 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) g y v ∈
-      range (modelDisc k m) := by
-  by_cases hd : MDifferentiableAt IN 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) g y
-  swap
-  · rw [mfderiv_zero_of_not_mdifferentiableAt hd]
-    exact ⟨0, map_zero _⟩
-  have heq : g = modelDisc k m ∘ (modelDiscProj k m ∘ g) := funext fun z ↦ by
-    obtain ⟨x, hx⟩ := hg ⟨z, rfl⟩
-    rw [comp_apply, comp_apply, ← hx, leftInverse_modelDiscProj x]
-  have hd' : MDifferentiableAt IN 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) (modelDiscProj k m ∘ g) y :=
-    (modelDiscProj k m).mdifferentiableAt.comp y hd
-  rw [heq, mfderiv_comp_apply y (modelDisc k m).mdifferentiableAt hd', mfderiv_modelDisc]
-  exact mem_range_self _
-
 /-- **The handle primitive vanishes on the core.** For every map `g` into the core
 `ι₀ (ℝᵏ)` of `ℂᵏ × ℂᵐ`, the one-form `ι_X σ`, for the handle field `X` and the constant form
 `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`, vanishes at `g y` on the image of the differential of `g`. -/
@@ -159,7 +127,7 @@ theorem interior_modelHandleField_apply_mfderiv_eq_zero_of_range_subset
   refine (RoughForm.interior_apply _ _ _ _).trans ?_
   refine (SymplecticForm.constSmooth_val_apply_pair _ _ _ _).trans ?_
   refine prod_imInnerSymplecticForm_eq_zero_of_mem_range_modelDisc ⟨-x, ?_⟩
-    (mfderiv_apply_mem_range_modelDisc hg y v)
+    ((modelDisc k m).mfderiv_apply_mem_range_of_range_subset _ leftInverse_modelDiscProj hg y v)
   rw [← hx, modelHandleField_modelDisc, map_neg]
 
 /-- **Maps into the core are horizontal in a level of the standard handle.** On `ℂᵏ × ℂᵐ` of
@@ -191,35 +159,10 @@ theorem isHorizontalMap_kerDistribution_fillingContactForm_modelHandle {a b c : 
   have hreg := isRegularValue_modelHandle (k := k) (m := m) ha hb hc
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
   have := isManifold_scalarRegularSublevel hreg hn (by simp) hf
-  have hι := contMDiff_subtypeVal_scalarRegularSublevel hreg hn (by simp) hf
-  have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) hreg hn
-  have hbd := (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞))
-    {p | modelHandle k m a b p ≤ c}).contMDiff
   intro γ hs
-  rw [isHorizontalMap_iff_range_mfderiv_le]
-  intro y
-  by_cases hγ : MDifferentiableAt IN (𝓡 n) γ y
-  swap
-  · simp [mfderiv_zero_of_not_mdifferentiableAt hγ]
-  rintro _ ⟨v, rfl⟩
-  let w : {p | modelHandle k m a b p ≤ c} := (γ y).val
-  have hιw : MDifferentiableAt (𝓡∂ (n + 1))
-      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) Subtype.val w :=
-    (hι w).mdifferentiableAt (by simp)
-  have hbw := (hbd (γ y)).mdifferentiableAt (by simp)
-  have hbγ := hbw.comp y hγ
-  have h0 := interior_modelHandleField_apply_mfderiv_eq_zero_of_range_subset
-    (g := Subtype.val ∘ Subtype.val ∘ γ) hs y v
-  rw [mfderiv_comp_apply y hιw hbγ, mfderiv_comp_apply y hbw hγ, Function.comp_apply,
-    Function.comp_apply, ← mpullback_apply_one] at h0
-  -- `erw`: the handle field enters the statement as a function typed in `ℂᵏ × ℂᵐ` rather than
-  -- in its tangent spaces, so `rw` cannot match the pattern of `mpullback_interior_at`.
-  erw [mpullback_interior_at _ _ _ _
-    (VectorField.mfderiv_apply_mpullback (hinv w) _)] at h0
-  rw [SmoothForm.mem_kerDistribution, coe_fillingContactForm, Pi.neg_apply,
-    neg_apply, mpullback_apply_one, IsStrongFilling.coe_fieldSection,
-    SmoothForm.coe_mpullback]
-  exact neg_eq_zero.2 h0
+  exact isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel hn hf hreg
+    (fun hg _ v ↦ interior_modelHandleField_apply_mfderiv_eq_zero_of_range_subset hg _ v)
+    (isStrongFilling_modelHandle ha hb hc hn) hs
 
 end Core
 
