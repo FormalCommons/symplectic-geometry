@@ -132,7 +132,7 @@ is not `0`.
   sphere may agree. Both are points of that tree of levels: the readings at `i` of the first tend
   to the limit `p` of the rescaled points, those at `j` of the second are the point `w'` off the
   bubbling points of `j`, and the tree tells them apart
-  (`SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`) when `p ≠ w'` for
+  (`SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`) when `p ≠ w'` for
   `i = j` and `p` is not the place of a child of `i` toward `j`.
 
 ## References
@@ -1325,7 +1325,7 @@ bubbling point of `j`. Suppose that `p ≠ w'` if `i = j`, and that `p` is not t
 of `i` that is an ancestor of `j`, or `j` itself. Then eventually the point of the ghost level
 differs from the point of `S.f ν d` at the rescaling of `w'` at `j`, in the affine chart: the two
 are points of one tree of levels that it tells apart
-(`SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`). -/
+(`SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`). -/
 theorem eventually_ghostLevelPoint_some_fA_ne_g_coe_levelRescale
     {TA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (IsConvergentRoot (zA z))
       (s₀A z) (ε₀A z) (zA z) (mA z)} {gA : ∀ z, (TA z).ι → (S.S d).ι}
@@ -1337,10 +1337,7 @@ theorem eventually_ghostLevelPoint_some_fA_ne_g_coe_levelRescale
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ c ε w ν ≠
       S.g ν d (equivRealProdCLM.symm ((TA z).levelRescale j ν w')) := by
   have hε := (TA z).eventually_ε_ne_zero_of_isConvergentRoot
-  filter_upwards [(TA z).eventually_ne_of_tendsto_levelCoord hε
-      ((TA z).tendsto_levelCoord_levelRescale_of_tendsto (hε i) h)
-      ((TA z).tendsto_levelCoord_levelRescale (hε j) w') hij hp
-      (fun b hb _ e ↦ hw' (e ▸ (TA z).mapsTo_w j hb)),
+  filter_upwards [(TA z).eventually_levelRescale_ne_of_tendsto hε h hw' hij hp,
     (TA z).eventually_ε_mul_ε'_ne_zero (hε i)] with ν hν hn e
   rw [S.ghostLevelPoint_some_fA D q z i c ε w hn] at e
   exact hν (equivRealProdCLM.symm.injective (OnePoint.coe_injective ((S.g ν d).injective e)))
@@ -1354,7 +1351,7 @@ an ancestor of `j`, or `j` itself. Then eventually the point of the ghost level 
 source at `gB z i` differs from the point of `S.f ν d` at the rescaling of `w'` at `j`, in the
 chart at `∞`: read in that chart, the first is the rescaling of `c ν + ε ν • w` at `i`
 (`ghostLevelPoint_some_fB`), and the tree tells the two rescalings apart
-(`SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`). -/
+(`SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto`). -/
 theorem eventually_ghostLevelPoint_some_fB_ne_g_invChart_symm_levelRescale
     {TB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (IsConvergentRoot (zB z))
       (s₀B z) (ε₀B z) (zB z) (mB z)} {gB : ∀ z, (TB z).ι → (S.S d).ι}
@@ -1366,10 +1363,7 @@ theorem eventually_ghostLevelPoint_some_fB_ne_g_invChart_symm_levelRescale
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ c ε w ν ≠
       S.g ν d (invChart.symm (equivRealProdCLM.symm ((TB z).levelRescale j ν w'))) := by
   have hε := (TB z).eventually_ε_ne_zero_of_isConvergentRoot
-  filter_upwards [(TB z).eventually_ne_of_tendsto_levelCoord hε
-      ((TB z).tendsto_levelCoord_levelRescale_of_tendsto (hε i) h)
-      ((TB z).tendsto_levelCoord_levelRescale (hε j) w') hij hp
-      (fun b hb _ e ↦ hw' (e ▸ (TB z).mapsTo_w j hb)),
+  filter_upwards [(TB z).eventually_levelRescale_ne_of_tendsto hε h hw' hij hp,
     (TB z).eventually_ε_mul_ε'_ne_zero (hε i)] with ν hν hn e
   rw [S.ghostLevelPoint_some_fB D q z i c ε w hn] at e
   have e' := congrArg invChart ((S.g ν d).injective e)

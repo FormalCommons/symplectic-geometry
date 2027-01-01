@@ -68,7 +68,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   for points that fall in the neck above a level and points seen at or below it.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne`: if the scales of every
   level are eventually nonzero, the rescalings of points off the bubbling points of their levels
-  are eventually distinct for distinct pairs of a level and a point. For a level and one below it,
+  are eventually distinct for distinct pairs of a level and a point. It is the case of fixed
+  points of `eventually_levelRescale_ne_of_tendsto`, where the first point may move and tend to
+  a point that the tree tells apart from the second. For a level and one below it,
   `eventually_levelRescale_ne_of_isAncestor` needs nonzero scales at the upper level only.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot`: if the
   roots of the levels converge to `z`, the rescalings of every point at every level tend to `z`;
@@ -502,17 +504,33 @@ theorem eventually_ne_of_tendsto_norm_levelCoord {a j : T.ι} (haj : IsAncestor 
   rw [e] at h₁
   exact lt_asymm h₁ h₂
 
+/-- **A moving rescaled point and a rescaled point of the same tree.** Let `T` be a tree of levels
+whose scales `T.ε i n` are eventually nonzero at every level, let `yₙ` be points that tend to `p`,
+and let `w'` be a point that is not a bubbling point of a level `j`. Suppose that `p ≠ w'` if
+`i = j`, and that `p` is not the point at which a child of `i` that is an ancestor of `j`, or `j`
+itself, is found. Then eventually the rescaling of `yₙ` at `i` differs from that of `w'` at `j`:
+their readings at `i` and `j` tend to `p` and `w'`
+(`BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`). -/
+theorem eventually_levelRescale_ne_of_tendsto (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0)
+    {i j : T.ι} {y : ℕ → ℝ × ℝ} {p w' : ℝ × ℝ} (hy : Tendsto y atTop (𝓝 p))
+    (hw' : w' ∉ T.Z j) (hij : i = j → p ≠ w')
+    (hp : ∀ b, T.parent b = Option.some i → IsAncestor T.parent b j → T.w b ≠ p) :
+    ∀ᶠ n in atTop, T.levelRescale i n (y n) ≠ T.levelRescale j n w' :=
+  T.eventually_ne_of_tendsto_levelCoord hε
+    (T.tendsto_levelCoord_levelRescale_of_tendsto (hε i) hy)
+    (T.tendsto_levelCoord_levelRescale (hε j) w') hij hp
+    (fun _ hc _ e ↦ hw' (e ▸ T.mapsTo_w j hc))
+
 /-- **Rescaled points of distinct levels are eventually distinct.** Let `T` be a tree of levels
 whose scales `T.ε i n` are eventually nonzero at every level. For two distinct pairs `(j, w)`
 and `(j', w')` of a level and a point that is not a bubbling point of that level, eventually the
-rescaling of `w` at `j` differs from that of `w'` at `j'`: their readings at `j` and `j'` tend to
-`w` and `w'` (`BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`). -/
+rescaling of `w` at `j` differs from that of `w'` at `j'`
+(`BubbleTreeLevels.eventually_levelRescale_ne_of_tendsto` for the constant points `w`). -/
 theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0) {j j' : T.ι}
     {w w' : ℝ × ℝ} (hne : (j, w) ≠ (j', w')) (hw : w ∉ T.Z j) (hw' : w' ∉ T.Z j') :
     ∀ᶠ n in atTop, T.levelRescale j n w ≠ T.levelRescale j' n w' :=
-  T.eventually_ne_of_tendsto_levelCoord hε (T.tendsto_levelCoord_levelRescale (hε j) w)
-    (T.tendsto_levelCoord_levelRescale (hε j') w') (by rintro rfl rfl; exact hne rfl)
-    (fun c hc _ e ↦ hw (e ▸ T.mapsTo_w j hc)) (fun c hc _ e ↦ hw' (e ▸ T.mapsTo_w j' hc))
+  T.eventually_levelRescale_ne_of_tendsto hε tendsto_const_nhds hw'
+    (by rintro rfl rfl; exact hne rfl) (fun c hc _ e ↦ hw (e ▸ T.mapsTo_w j hc))
 
 /-- **Bounded moving points of a tree whose roots converge to `z`.** If the root of every level
 of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j` and
