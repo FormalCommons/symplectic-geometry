@@ -193,25 +193,6 @@ theorem isOpen_offNecks (hZ : ∀ e, (Z e).det ≠ 0) (hr : ∀ f, 0 < r f) :
         _ (hr _)
 
 variable {C Z y τ r} in
-/-- **The surviving special points lie off the necks.** If the radii fit the necks, a mark or a
-flag point of a node with `τ f = 0`, at the point of its vector, lies off the necks: the other
-special points of a component lie outside the closed disc of radius `r f` at a branch over `f`,
-which contains the core of radius `‖τ f‖ / r f`. -/
-theorem NeckDiscs.mk_specialPoint_mem_offNecks (h : C.NeckDiscs Z y τ r)
-    {p : C.Flag × Bool ⊕ L} (hp : ∀ e, p = .inl e → τ e.1 = 0) :
-    (⟨(C.marking.specialPoint p).1, OnePoint.ofHomogeneous (y p)⟩ : Σ _ : C.V, OnePoint ℂ) ∈
-      C.offNecks Z τ r := by
-  rw [mem_offNecks_iff]
-  intro e he hu
-  have hlt := h.lt_norm e p hu.symm (fun hpe ↦ he (hp e hpe))
-  have hyp : y p ≠ 0 := fun h0 ↦ by simp [h0] at hlt
-  obtain ⟨c, hc, hcy⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hyp
-  dsimp only
-  rw [hcy, Matrix.mulVec_smul]
-  simp only [Pi.smul_apply, smul_eq_mul, norm_mul]
-  nlinarith [mul_lt_mul_of_pos_left (h.norm_mul_lt_of_lt e.1 hlt) (norm_pos_iff.2 hc)]
-
-variable {C Z y τ r} in
 /-- **The flag points of a smoothed node lie in the necks.** If the radii fit the necks and the
 vector of the flag point of a branch `e` is `Z e *ᵥ ![0, 1]`, so that its coordinates at `e` are
 `![0, det (Z e)]`, then for `τ e.1 ≠ 0` that flag point, at the point of its vector, is not off the
@@ -301,6 +282,16 @@ theorem NeckDiscs.mk_specialPoint_mem_offSqrtCores (h : C.NeckDiscs Z y τ r)
   calc ‖τ e.1‖ * (‖c‖ * b) ^ 2 = ‖c‖ ^ 2 * (‖τ e.1‖ * b ^ 2) := by ring
     _ < ‖c‖ ^ 2 * a ^ 2 := mul_lt_mul_of_pos_left hab hc'
     _ = (‖c‖ * a) ^ 2 := by ring
+
+variable {C Z y τ r} in
+/-- **The surviving special points lie off the necks.** If the radii fit the necks, a mark or a
+flag point of a node with `τ f = 0`, at the point of its vector, lies off the necks, since it lies
+off the square-root cores. -/
+theorem NeckDiscs.mk_specialPoint_mem_offNecks (h : C.NeckDiscs Z y τ r)
+    {p : C.Flag × Bool ⊕ L} (hp : ∀ e, p = .inl e → τ e.1 = 0) :
+    (⟨(C.marking.specialPoint p).1, OnePoint.ofHomogeneous (y p)⟩ : Σ _ : C.V, OnePoint ℂ) ∈
+      C.offNecks Z τ r :=
+  h.offSqrtCores_subset_offNecks (h.mk_specialPoint_mem_offSqrtCores hp)
 
 /-- **The flag points that survive the smoothing.** The points `⟨u, z⟩` of the normalization of
 `C` at the flag points `e` of the nodes with `τ e.1 = 0`, on their components `u`, at the points
