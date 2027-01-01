@@ -766,10 +766,8 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq
   have key := σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph k τ h s h s'
     (by rw [hdim]) (by rw [hdim]) φJ φC φI hφC (LinearEquiv.refl ℝ _) hν hw
   -- the twist by the identity of the normal factor is the identity
-  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
-    LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
-    NatTrans.id_app, Category.id_comp] at key
-  exact key
+  rwa [LinearEquiv.sheafCompose_map_pre_ofHom_baseChange_orientationModuleEquiv_refl_app,
+    Category.id_comp] at key
 
 end OrientationIso
 
