@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
-import SymplecticGeometry.Analysis.Matrix.ContDiff
 
 /-!
 # The branch maps of a pre-trajectory at a bubble node
@@ -54,9 +53,9 @@ coordinate stays in the punctured domain.
 * `SymplecticGeometry.Floer.PreTrajectory.contDiffAt_branchMap`,
   `SymplecticGeometry.Floer.PreTrajectory.contDiffOn_branchMap` and
   `SymplecticGeometry.Floer.PreTrajectory.exists_pos_contDiffOn_branchMap`: the branch maps are
-  smooth as real maps where they read `x.u` in the chart, so on such a disc about `0`. On a
-  cylinder this reads `x.u` in the coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint`
-  smoothly in `w` (`TrajectoryDomain.exists_contDiffAt_cylinderPoint_eq`).
+  smooth as real maps where they read `x.u` in the chart, so on such a disc about `0`. This
+  follows from the smoothness of `x.u` on the normalization
+  (`TrajectoryDomain.contMDiffAt_of_contMDiff_cylinderPoint`), read in the centred coordinate.
 
 ## References
 
@@ -67,7 +66,7 @@ coordinate stays in the punctured domain.
 public noncomputable section
 
 open Set Filter Topology Metric TauCeti NodalGluing
-open scoped Matrix Manifold
+open scoped Manifold
 
 namespace SymplecticGeometry
 
@@ -119,6 +118,15 @@ theorem branchMap_def (w : ℂ) :
         (extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)))
         (x.domain.centeredPoint (f.val, b) w) :=
   (rfl)
+
+/-- **The branch map as a composite**: the centred point, then `TrajectoryDomain.normalizationMap`
+of `x.u` with the value at the node, then the extended chart at that value. -/
+theorem branchMap_eq_comp :
+    x.branchMap f b = extChartAt I (x.u (x.domain.nodePoint f)) ∘
+      x.domain.normalizationMap x.u (x.u (x.domain.nodePoint f)) ∘
+        x.domain.centeredPoint (f.val, b) := by
+  rw [← Function.comp_assoc, TrajectoryDomain.comp_normalizationMap]
+  exact funext (x.branchMap_def f b)
 
 /-- **The branch map reads `x.u`.** Where the point of the centred coordinate `w` lies in the
 punctured domain, the branch map at `w` is the chart image of the value of `x.u` there. -/
@@ -198,66 +206,26 @@ theorem exists_pos_branchMap_eq_extChartAt :
 /-- **The branch maps are smooth where they read `x.u` in the chart.** At every `w` where the
 point of the centred coordinate lies in the punctured domain and the value of `x.u` there lies in
 the source of the extended chart at the value at the node, the branch map is smooth at `w` as a
-real map. This holds for a flag point at `∞` as well as for a finite one. On a sphere, `x.u` is
-smooth through `PreTrajectory.sphereMap`; on a cylinder, the finite nonzero point of the
-coordinate has coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint` that are smooth in it
-(`TrajectoryDomain.exists_contDiffAt_cylinderPoint_eq`), and `x.u` is smooth in those. -/
+real map. This holds for a flag point at `∞` as well as for a finite one. The branch map is the
+chart read through `TrajectoryDomain.normalizationMap` of `x.u` at the centred point
+(`PreTrajectory.branchMap_eq_comp`); that map on the normalization is smooth at every point whose
+class lies in the punctured domain (`TrajectoryDomain.contMDiffAt_of_contMDiff_cylinderPoint`),
+and the centred coordinate is a chart of the normalization
+(`StableCurve.TreeCurve.contMDiffAt_comp_centeredPoint_iff`). -/
 theorem contDiffAt_branchMap {w : ℂ}
     (h : Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) ∈ x.domain.punctured)
     (hs : x.u ⟨_, h⟩ ∈ (extChartAt I (x.u (x.domain.nodePoint f))).source) :
     ContDiffAt ℝ (⊤ : ℕ∞) (x.branchMap f b) w := by
   set c := x.u (x.domain.nodePoint f)
-  set Z := x.domain.centeredCoord (f.val, b)
   have hext : ContMDiffAt I 𝓘(ℝ, E) (⊤ : ℕ∞) (extChartAt I c) (x.u ⟨_, h⟩) :=
     contMDiffAt_extChartAt' (by rwa [extChartAt_source] at hs)
-  rw [← contMDiffAt_iff_contDiffAt]
-  by_cases hv : (flagPoint x.domain.data (f.val, b)).1 ∈ range x.domain.cylinders
-  · -- On a cylinder: the point of `w'` is finite and nonzero, so it has coordinates `(s, t)`
-    -- that depend smoothly on it.
-    obtain ⟨i, hi⟩ := hv
-    have hq (j : Fin 2) : ContDiff ℂ (⊤ : ℕ∞) fun w' : ℂ ↦ (Z *ᵥ ![w', 1]) j :=
-      Matrix.contDiff_mulVec_vecCons_one_apply Z j
-    have hpt (w' : ℂ) : x.domain.centeredPoint (f.val, b) w' =
-        ⟨x.domain.cylinders i, OnePoint.ofHomogeneous (Z *ᵥ ![w', 1])⟩ := by
-      rw [StableCurve.TreeCurve.centeredPoint_def, hi]
-    have hpunct := x.domain.mk_mem_punctured_iff.1 h i
-    rw [hpt] at hpunct
-    have hq₁ : (Z *ᵥ ![w, 1]) 1 ≠ 0 := fun h1 ↦ hpunct.2 (congrArg (Sigma.mk _) (by
-      rw [OnePoint.ofHomogeneous_def, h1]
-      exact OnePoint.coe_projDiv_coe_zero _))
-    set g : ℂ → ℂ := fun w' ↦ (Z *ᵥ ![w', 1]) 0 / (Z *ᵥ ![w', 1]) 1
-    have hg : ContDiffAt ℝ (⊤ : ℕ∞) g w :=
-      (((hq 0).contDiffAt).div (hq 1).contDiffAt hq₁).restrict_scalars ℝ
-    have hgw : x.domain.centeredPoint (f.val, b) w =
-        ⟨x.domain.cylinders i, (g w : OnePoint ℂ)⟩ := by
-      rw [hpt, OnePoint.ofHomogeneous_eq_coe_div hq₁]
-    have hg₀ : g w ≠ 0 := fun h0 ↦ hpunct.1 (by rw [← hpt, hgw, h0])
-    obtain ⟨ψ, hψ, hψeq⟩ := x.domain.exists_contDiffAt_cylinderPoint_eq i hg₀ (n := (⊤ : ℕ∞))
-    -- Near `w`, the point of `w'` is the point of the cylinder with coordinates `ψ (g w')`.
-    have hmk : ∀ᶠ w' in 𝓝 w, (Quotient.mk _ (x.domain.centeredPoint (f.val, b) w') :
-        GluedCurve x.domain.data) = x.domain.cylinderPoint i (ψ (g w')) := by
-      filter_upwards [((hq 1).continuous.continuousAt (x := w)).eventually_ne hq₁,
-        hg.continuousAt.eventually hψeq] with w' h1 h2
-      rw [h2, hpt, OnePoint.ofHomogeneous_eq_coe_div h1]
-    have heq : ∀ᶠ w' in 𝓝 w, x.branchMap f b w' =
-        extChartAt I c (x.u (x.domain.cylinderPoint i (ψ (g w')))) := by
-      filter_upwards [hmk] with w' hw'
-      rw [branchMap_def, x.domain.normalizationMap_eq_of_mk_eq _ _ hw', Function.comp_apply]
-    have hw : x.domain.cylinderPoint i (ψ (g w)) = ⟨_, h⟩ :=
-      Subtype.ext (hmk.self_of_nhds).symm
-    refine ContMDiffAt.congr_of_eventuallyEq ?_ heq
-    refine ContMDiffAt.comp (I' := I) w (by rwa [hw]) ?_
-    exact (x.contMDiff_cylinder i).contMDiffAt.comp w (hψ.comp w hg).contMDiffAt
-  · -- On a sphere: the branch map is the chart image of the map of the sphere, read at the
-    -- point of the centred coordinate, which is smooth in the coordinate.
-    have hw : x.sphereMap hv (x.domain.centeredPoint (f.val, b) w).2 = x.u ⟨_, h⟩ := by
-      rw [sphereMap_apply]
-      refine congrArg x.u (Subtype.ext ?_)
-      rw [TrajectoryDomain.coe_spherePoint, ← StableCurve.TreeCurve.fst_centeredPoint]
-    rw [show x.branchMap f b = _ from funext (x.branchMap_of_notMem_range f b hv)]
-    refine ContMDiffAt.comp (I' := I) w (by rwa [hw]) ?_
-    exact (x.contMDiff_sphereMap hv).contMDiffAt.comp w
-      (x.domain.contMDiff_centeredPoint_snd (f.val, b)).contMDiffAt
+  have hΦ : ContMDiffAt 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (x.domain.normalizationMap x.u c)
+      (x.domain.centeredPoint (f.val, b) w) :=
+    TrajectoryDomain.contMDiffAt_of_contMDiff_cylinderPoint x.contMDiff_cylinder
+      x.contMDiff_sphere (fun _ hp ↦ x.domain.normalizationMap_of_mem _ _ hp) h
+  rw [← contMDiffAt_iff_contDiffAt, branchMap_eq_comp]
+  refine ContMDiffAt.comp (I' := I) w ?_ (x.domain.contMDiffAt_comp_centeredPoint_iff.2 hΦ)
+  rwa [Function.comp_apply, x.domain.normalizationMap_of_mem _ _ h]
 
 /-- **The branch maps are smooth on a disc where they read `x.u` in the chart.** If, for every
 `w` with `‖w‖ < r`, the point of the centred coordinate `w` lies in the punctured domain and the
