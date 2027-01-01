@@ -27,6 +27,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   corestriction of `f.comp g`.
 * `ContinuousMap.inclusion_comp_codRestrict`: the corestriction of `f` to `s`, followed by the
   inclusion of `s ⊆ t`, is the corestriction of `f` to `t`.
+* `ContinuousMap.preimage_codRestrict_singleton`: the corestriction of `f` sends the same points
+  as `f` to the image of a given point.
 * `ContinuousMap.coe_inclusion`: the bundled inclusion `C(s, t)` of `s ⊆ t` is
   `Set.inclusion` as a function.
 * `ContinuousMap.inclusion_apply` and `ContinuousMap.inclusion_apply_of_opens_le`: the bundled
@@ -97,6 +99,12 @@ the corestriction of `f` to `t`. -/
 theorem inclusion_comp_codRestrict {t : Set β} (hst : s ⊆ t) :
     (inclusion hst).comp (f.codRestrict s h) = f.codRestrict t (fun x ↦ hst (h x)) :=
   ext fun x ↦ Subtype.ext (by simp)
+
+/-- The corestriction of `f` to `s` takes a point `y` to the image of `x` exactly when
+`f y = f x`. -/
+theorem preimage_codRestrict_singleton (x : α) :
+    f.codRestrict s h ⁻¹' {f.codRestrict s h x} = f ⁻¹' {f x} :=
+  Set.ext fun y ↦ by simp [codRestrict_apply, Subtype.ext_iff]
 
 /-- The bundled inclusion of `s ⊆ t` is `Set.inclusion` as a function. -/
 @[simp]

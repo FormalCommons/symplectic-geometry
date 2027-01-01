@@ -235,9 +235,9 @@ theorem eventually_levelPoint_center_add_smul_ne_of_ne {i : Fin (B.k + 1)} {z z'
       h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i (cQ' x' ν + εQ' x' ν • v ν) ν := by
   obtain rfl := hQ.eq_of_tendsto hzQ
   obtain rfl := hQ'.eq_of_tendsto hzQ'
-  exact h.eventually_levelPoint_ne_levelPoint_of_tendsto (hQ.tendsto_center_add_smul hx hw)
-    (hQ'.tendsto_center_add_smul hx' hv) fun e ↦ hzz' (h.injOn_Z_union_P i
-      (Finset.mem_union_right _ hz) (Finset.mem_union_right _ hz') e)
+  exact h.eventually_levelPoint_ne_levelPoint_of_mem_of_ne (Finset.mem_union_right _ hz)
+    (Finset.mem_union_right _ hz') hzz' (hQ.tendsto_center_add_smul hx hw)
+    (hQ'.tendsto_center_add_smul hx' hv)
 
 /-- **Points of constant levels on distinct levels of `B` are eventually distinct.** Let the
 shifts of the levels of each cylinder drift apart. For distinct levels `i ≠ i'` of `B`, trees of
@@ -266,10 +266,8 @@ theorem eventually_levelPoint_center_add_smul_ne_levelPoint {i : Fin (B.k + 1)} 
     (hw : Tendsto w atTop (𝓝 w')) {p : ℝ × ℝ} (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) :
     ∀ᶠ ν in atTop, h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.levelPoint i p ν := by
   obtain rfl := hQ.eq_of_tendsto hzQ
-  refine h.eventually_levelPoint_ne_levelPoint_of_tendsto (hQ.tendsto_center_add_smul hx hw)
-    tendsto_const_nhds fun e ↦ hp ?_
-  rw [← e, h.Z_eq i]
-  exact Finset.mem_image_of_mem _ (Finset.mem_union_right _ hz)
+  exact h.eventually_levelPoint_ne_levelPoint_of_mem_of_notMem (Finset.mem_union_right _ hz)
+    (hQ.tendsto_center_add_smul hx hw) hp
 
 /-- **Points of constant levels are eventually not those of another level of `B`.** Let the
 shifts of the levels of each cylinder drift apart. For distinct levels `i ≠ i'` of `B`, a tree of
@@ -297,11 +295,10 @@ theorem eventually_levelPoint_center_add_smul_ne_treePoint {i : Fin (B.k + 1)} {
     ∀ᶠ ν in atTop, h.levelPoint i (cQ x ν + εQ x ν • w ν) ν ≠ h.treePoint i z' j u ν := by
   obtain rfl := hQ.eq_of_tendsto hzQ
   simp only [treePoint_def]
-  refine h.eventually_levelPoint_ne_levelPoint_of_tendsto (hQ.tendsto_center_add_smul hx hw)
-    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j u) fun e ↦ ?_
-  have hzz' := h.injOn_Z_union_P i (Finset.mem_union_right _ hz)
-    (Finset.mem_union_left _ z'.property) e
-  exact Finset.disjoint_left.1 (h.disjoint_Z_P i) (hzz' ▸ z'.property) hz
+  exact h.eventually_levelPoint_ne_levelPoint_of_mem_of_ne (Finset.mem_union_right _ hz)
+    (Finset.mem_union_left _ z'.property)
+    (fun e ↦ Finset.disjoint_left.1 (h.disjoint_Z_P i) (e ▸ z'.property) hz)
+    (hQ.tendsto_center_add_smul hx hw) ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j u)
 
 /-- **Points of constant levels are eventually not those of the trees of another level of `B`.**
 Let the shifts of the levels of each cylinder drift apart. For distinct levels `i ≠ i'` of `B`, a
