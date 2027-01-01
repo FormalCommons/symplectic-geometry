@@ -14,6 +14,8 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.WithDensity
 import SymplecticGeometry.Analysis.Complex.MeanValue
+import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
+import TauCeti.MeasureTheory.Measure.InterBall
 import TauCeti.MeasureTheory.Measure.OpenPos
 
 /-!
@@ -85,8 +87,7 @@ private theorem setAverage_norm_sq_le_of_setLIntegral_div [Nontrivial E] {f : E 
     · simpa [← ofReal_norm, ENNReal.ofReal_pow] using hlint
     · rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)]
   have hball : μ.real (ball x s) = s ^ (2 * n) * μ.real (ball (0 : E) 1) := by
-    rw [measureReal_def, Measure.addHaar_ball μ x hs.le, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (by positivity), finrank_real_of_complex, ← measureReal_def]
+    rw [μ.addHaar_real_ball_of_pos x hs, finrank_real_of_complex]
   rw [setAverage_eq, smul_eq_mul, hball]
   calc (s ^ (2 * n) * μ.real (ball (0 : E) 1))⁻¹ * ∫ z in ball x s, ‖f z‖ ^ 2 ∂μ
       ≤ (s ^ (2 * n) * μ.real (ball (0 : E) 1))⁻¹ * (s ^ (2 * (n + 1)) * I.toReal) := by
@@ -122,15 +123,8 @@ theorem DifferentiableOn.eq_zero_and_fderiv_eq_zero_of_setLIntegral_div_ne_top {
   have hν (s : ℝ) : ν (ball x s) = ∫⁻ z in ball x s, g z ∂μ :=
     withDensity_apply _ measurableSet_ball
   have hlim : Tendsto (fun s ↦ (ν (ball x s)).toReal) (𝓝[>] 0) (𝓝 0) := by
-    have h := tendsto_measure_biInter_gt (μ := ν) (s := fun s ↦ ball x s) (a := (0 : ℝ))
-      (fun _ _ ↦ measurableSet_ball.nullMeasurableSet)
-      (fun _ _ _ hij ↦ ball_subset_ball hij) ⟨r, hr, by rw [hν]; exact hI⟩
-    have hx : ν (⋂ s > (0 : ℝ), ball x s) = 0 := by
-      refine measure_mono_null (fun z hz ↦ ?_)
-        (withDensity_absolutelyContinuous μ g (measure_singleton x))
-      refine mem_singleton_iff.2 (dist_le_zero.1 (le_of_forall_gt fun ε hε ↦ ?_))
-      exact mem_ball.1 (mem_iInter₂.1 hz ε hε)
-    rw [hx] at h
+    have h := TauCeti.tendsto_measure_ball_nhdsGT_zero (μ := ν) ⟨r, hr, by rw [hν]; exact hI⟩
+    rw [withDensity_absolutelyContinuous μ g (measure_singleton x)] at h
     exact (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp h
   set v := μ.real (ball (0 : E) 1)
   have hv : 0 < v := Metric.measureReal_ball_pos μ 0 one_pos
