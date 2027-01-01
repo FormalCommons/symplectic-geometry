@@ -33,6 +33,8 @@ stratum maps are built from.
 * `virtualComplexIicInclusion h k hΓ n B`: for `s ≤ t`, the map from the pushforward of the virtual
   complex of `σ.restrictAtlas s` to that of `σ.restrictAtlas t`, in the same virtual dimension
   `n`, given by the inclusion of closed strata `partialVirtualDiagramIicInclusion` on flag totals.
+  For `s ≤ t ≤ w` these maps compose
+  (`virtualComplexIicInclusion_comp_virtualComplexIicInclusion`).
 * `virtualComplexStratumMap hst hdim k hΓ B`: for `s < t` with `dim t = dim s + 1`, the map of
   degree one of the untwisted pieces, from the pushforward of the virtual complex of
   `σ.restrictAtlas s` to the shift by `1` of that of `σ.restrictAtlas t`. It is the composite of
@@ -172,6 +174,36 @@ theorem virtualComplexIicInclusion_def :
         (intervalDiagramTotalPushforwardIso _ _
           ((σ.restrictAtlas t).partialVirtualDiagram k hΓ n B) _).hom :=
   (rfl)
+
+open KPresheaf in
+/-- **The inclusions of closed strata compose.** For `s ≤ t ≤ w`, the inclusion of closed strata
+`virtualComplexIicInclusion` for `s ≤ t` followed by the one for `t ≤ w` is the one for `s ≤ w`. -/
+@[reassoc (attr := simp)]
+theorem virtualComplexIicInclusion_comp_virtualComplexIicInclusion {w : S} (htw : t ≤ w) :
+    σ.virtualComplexIicInclusion h k hΓ n B ≫ σ.virtualComplexIicInclusion htw k hΓ n B =
+      σ.virtualComplexIicInclusion (h.trans htw) k hΓ n B := by
+  -- the composite of two maps of flag totals read between pushforwards, for arbitrary spaces and
+  -- diagrams: the virtual complexes are flag totals only by definition, so the step is stated
+  -- with the goal's bracketing and applied by unification
+  have key : ∀ {Y₁ Y₂ Y₃ Z : TopCat.{u}} (f₁ : Y₁ ⟶ Z) (p₁ : IsProperMap f₁) (f₂ : Y₂ ⟶ Z)
+      (p₂ : IsProperMap f₂) (f₃ : Y₃ ⟶ Z) (p₃ : IsProperMap f₃) (N : ℤ)
+      {D₁ : IntervalDiagram (Iic B) (KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₁)}
+      {D₂ : IntervalDiagram (Iic B) (KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₂)}
+      {D₃ : IntervalDiagram (Iic B) (KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₃)}
+      (φ : D₁ ⋙ pushforward f₁ p₁ ⟶ D₂ ⋙ pushforward f₂ p₂)
+      (ψ : D₂ ⋙ pushforward f₂ p₂ ⟶ D₃ ⋙ pushforward f₃ p₃),
+      ((intervalDiagramTotalPushforwardIso f₁ p₁ D₁ N).inv ≫ intervalDiagramTotalMap N φ ≫
+          (intervalDiagramTotalPushforwardIso f₂ p₂ D₂ N).hom) ≫
+        ((intervalDiagramTotalPushforwardIso f₂ p₂ D₂ N).inv ≫ intervalDiagramTotalMap N ψ ≫
+          (intervalDiagramTotalPushforwardIso f₃ p₃ D₃ N).hom) =
+      (intervalDiagramTotalPushforwardIso f₁ p₁ D₁ N).inv ≫ intervalDiagramTotalMap N (φ ≫ ψ) ≫
+        (intervalDiagramTotalPushforwardIso f₃ p₃ D₃ N).hom := by
+    intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ ψ
+    simp [intervalDiagramTotalMap_comp]
+  rw [virtualComplexIicInclusion_def, virtualComplexIicInclusion_def,
+    virtualComplexIicInclusion_def,
+    ← σ.partialVirtualDiagramIicInclusion_comp_partialVirtualDiagramIicInclusion h htw]
+  exact key ..
 
 end IicInclusion
 
