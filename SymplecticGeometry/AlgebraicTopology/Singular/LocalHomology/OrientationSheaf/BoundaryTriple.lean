@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.InteriorStalk
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.BoundaryStalk
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Basic
 
 /-!
@@ -26,14 +26,15 @@ form in which the boundary map of orientation sheaves is defined by Pardon
   let `s` be a section of `h.orientationSheaf k` whose germs at the points off `P` are the images
   of a class `α ∈ H_(d+1)(Y, P; k)`, and let `β ∈ H_d(B, B'; k)` have the image of `α` under the
   connecting map of `(Y, P, Q)` as its image in `H_d(P, Q; k)`. Then at a point `y ∈ B` off `B'`
-  near which `P` lies in `B` and `Q` in `B ∖ {y}`, the stalk at `y` of the image of `s` under
-  `orientationSheafBoundaryIso` is the image of `β` in `H_d(B, B ∖ {y}; k)`.
+  near which `P` lies in `B` and `Q` in `B ∖ {y}`, the germ of `s` at `y`, carried to `B` by
+  `orientationSheafBoundaryIso` and read in local homology
+  (`orientationSheafGermBoundaryLocalHomology`), is the image of `β` in `H_d(B, B ∖ {y}; k)`.
 
 Steps of the proof that are facts of their own, in the namespace `TauCeti.IsManifoldBoundaryPair`:
 
 * `germ_orientationSheafBoundaryIso_hom_eq_localHomologyMap`: at the
-  image `y` of a point `z` of the manifold boundary `∂Y` of the charts, the stalk of
-  `orientationSheafBoundaryIso`, read in local homology, is the half-space boundary map
+  image `y` of a point `z` of the manifold boundary `∂Y` of the charts, the germ of a section
+  read at `y` by `orientationSheafGermBoundaryLocalHomology` is the half-space boundary map
   `SymplecticGeometry.orientationSheafBoundaryMap` read at `z`, followed by the map of local
   homology of `boundaryHomeomorph`.
 * `eqToHom_app_comp_germ_comp_orientationSheafStalkIsoOfMemInterior_hom`:
@@ -140,8 +141,8 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_ofSubsetMap_boundaryHomeomorph_
 under `boundaryHomeomorph hf : ∂Y ≃ₜ B`. The germ at `y` of a section `s` of
 `h.orientationSheaf k`, sent to the stalk at `y` of the inverse image along `B → Y`, then by
 `orientationSheafBoundaryIso` to the stalk of the orientation sheaf of `B`, and read in
-`H_(n-1)(B, B ∖ {y}; k)` through `orientationSheafStalkIsoOfMemInterior` for the charts
-`h.boundary.chartedSpace`, is the image of `s` under the half-space boundary map
+`H_(n-1)(B, B ∖ {y}; k)` (`orientationSheafGermBoundaryLocalHomology`), is the image of `s`
+under the half-space boundary map
 `SymplecticGeometry.orientationSheafBoundaryMap`, read at `z` in `H_(n-1)(∂Y, ∂Y ∖ {z}; k)`,
 followed by the map of local homology of `boundaryHomeomorph hf`. -/
 theorem germ_orientationSheafBoundaryIso_hom_eq_localHomologyMap
@@ -150,24 +151,10 @@ theorem germ_orientationSheafBoundaryIso_hom_eq_localHomologyMap
     (z : letI := h.chartedSpace
       ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y)
     (hzU : z.val ∈ U) :
-    haveI := h.t2Space_boundary
     letI := h.chartedSpace
-    letI := h.boundary.chartedSpace
-    ((h.orientationSheaf k).presheaf.germ U
-        (TopCat.ofHom (ContinuousMap.inclusion h.subset) (h.boundaryHomeomorph hf z))
-        ((congrArg (· ∈ U) (Subtype.ext (h.coe_boundaryHomeomorph_apply hf z))).mpr hzU) ≫
-      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion h.subset))
-        (h.orientationSheaf k) (h.boundaryHomeomorph hf z)).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (h.boundaryHomeomorph hf z)).map
-        (h.orientationSheafBoundaryIso k).hom.hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (h.boundaryHomeomorph hf z)).map
-        (eqToHom (h.boundary.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-        ⟨h.boundaryHomeomorph hf z, by
-          rw [h.boundary.interior_chartedSpace]; exact Set.notMem_empty _⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({h.boundaryHomeomorph hf z} : Set B))
-        (show finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (n - 1).toNat))) = n.toNat - 1 by
-          rw [finrank_ulift_euclideanSpace_fin]; omega))) s =
+    h.orientationSheafGermBoundaryLocalHomology k (m := n.toNat - 1) (by omega) U
+        (h.boundaryHomeomorph hf z)
+        ((congrArg (· ∈ U) (Subtype.ext (h.coe_boundaryHomeomorph_apply hf z))).mpr hzU) s =
       localHomologyMap (ModuleCat.of k k) (h.boundaryHomeomorph hf).toContinuousMap
         (fun _ hx ↦ (h.boundaryHomeomorph hf).injective (Set.mem_singleton_iff.1 hx))
         (n.toNat - 1)
@@ -190,6 +177,7 @@ theorem germ_orientationSheafBoundaryIso_hom_eq_localHomologyMap
   have := h.t2Space_boundary
   let := h.chartedSpace
   let := h.boundary.chartedSpace
+  rw [orientationSheafGermBoundaryLocalHomology_eq]
   rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom_assoc k h hf z]
   -- `erw`: the germ is taken at the inclusion of `B → Y` applied as a morphism of `TopCat`, the
   -- specialization at the same point applied as a function
@@ -235,9 +223,8 @@ every point `x ∈ U ∖ P` of the interior, read in `H_(d+1)(Y, Y ∖ {x}; k)` 
 `y ∈ U ∩ B`, `y ∉ B'`, be a point near which every point of `P` lies in `B` and every point of
 `Q` lies in `B ∖ {y}`. Then the germ of `s` at `y`, sent to the stalk at `y` of the inverse image
 along `B → Y` (`TopCat.Sheaf.stalkPullbackIso`), then by `orientationSheafBoundaryIso` to the
-stalk of the orientation sheaf of `B`, and read in `H_d(B, B ∖ {y}; k)` through
-`orientationSheafStalkIsoOfMemInterior` for the charts `h.boundary.chartedSpace`, is the image of
-`β`. No sign enters.
+stalk of the orientation sheaf of `B`, and read in `H_d(B, B ∖ {y}; k)`, that is
+`orientationSheafGermBoundaryLocalHomology` applied to `s`, is the image of `β`. No sign enters.
 
 This is `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`
 carried to `(Y, B)`. For a compact neighbourhood `K` of `y`, the triple
@@ -264,21 +251,7 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
     (hP : ∀ᶠ x in 𝓝 (Set.inclusion h.subset y), x ∈ P → (x : X) ∈ B)
     (hQ : ∀ᶠ x in 𝓝 (Set.inclusion h.subset y), x ∈ Q →
       (x : X) ∈ B ∧ x ≠ Set.inclusion h.subset y) :
-    haveI := h.t2Space_boundary
-    letI := h.boundary.chartedSpace
-    ((h.orientationSheaf k).presheaf.germ U (TopCat.ofHom (ContinuousMap.inclusion h.subset) y)
-        hyU ≫
-      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion h.subset))
-        (h.orientationSheaf k) y).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-        (h.orientationSheafBoundaryIso k).hom.hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-        (eqToHom (h.boundary.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k B (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-        ⟨y, by rw [h.boundary.interior_chartedSpace]; exact Set.notMem_empty _⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({y} : Set B))
-        (show finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (n - 1).toNat))) = d by
-          rw [finrank_ulift_euclideanSpace_fin]; omega))) s =
+    h.orientationSheafGermBoundaryLocalHomology k (m := d) (by omega) U y hyU s =
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (𝟙 (TopCat.of B)) (Set.subset_compl_singleton_iff.2 hyB'))
         (ModuleCat.of k k) d β := by
