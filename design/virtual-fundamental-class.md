@@ -967,8 +967,8 @@ them fails.
      ((Sheaf.extendByZeroRestrictFunctor
        (virtualOrientationRelBoundary 𝒜 k)).obj W).presheaf.toKPresheaf`,
      for `W = 𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J`, the open set
-     $W_{IJ}$; local orientability is not used. For a locally orientable
-     `𝒜`, `absolutePartialVirtualComplexHomologyZeroIso`,
+     $W_{IJ}$; local orientability is not used.
+     `absolutePartialVirtualComplexHomologyZeroIso`, again without it, is
      the same with `absolutePartialVirtualComplex` and
      `virtualOrientationSheaf 𝒜 k`. These are isomorphisms of K-presheaves
      on `X` from $\mathcal H^0$ to the germs of $j_!j^*\mathfrak
