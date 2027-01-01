@@ -5,11 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.IsManifold.Prod
 public import TauCeti.Geometry.Symplectic.Manifold.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
-# Pull-backs of the product form
+# Pull-backs of the product form, and the product form over `𝓘(ℝ, E × F)`
 
 For two-forms `σ` on `M` and `τ` on `N` and an element `g` of a monoid acting smoothly on both,
 `TauCeti.SmoothTwoForm.mpullback_smul_prod` says that if `g` preserves `σ` and `τ`, it preserves
@@ -24,6 +25,17 @@ On a slice `x ↦ (x, c)` of `M × N` the product form restricts to `σ`
 (`TauCeti.SmoothTwoForm.mpullback_prodMk_left_prod`), by Tau Ceti's
 `TauCeti.SmoothTwoForm.mpullback_prod`, the pull-back of the product form along a map into the
 product.
+
+For manifolds `M` and `N` modelled on normed spaces `E` and `F`, Tau Ceti's product form lives
+over the product model `𝓘(ℝ, E).prod 𝓘(ℝ, F)`. In the product charts `TauCeti.chartedSpaceProd`,
+`M × N` is also a manifold over `𝓘(ℝ, E × F)` (`TauCeti.isManifold_chartedSpaceProd`); the two
+models are equal (`modelWithCornersSelf_prod`) but not definitionally, and both tangent spaces are
+`E × F`. `TauCeti.SmoothTwoForm.prodSelf` is the product form read over `𝓘(ℝ, E × F)`, with the
+same values (`TauCeti.SmoothTwoForm.prodSelf_apply`,
+`TauCeti.SmoothTwoForm.eval₂_prodSelf_mk`), and it is symplectic when both factors are
+(`TauCeti.SmoothTwoForm.IsSymplectic.prodSelf`). Its smoothness over `𝓘(ℝ, E × F)` and its
+symplecticity are transferred from the product model through a model `I₀` equal to it, which is
+then substituted, as in Tau Ceti's `TauCeti.Manifold.contMDiff_prodVectorField_chartedSpaceProd`.
 -/
 
 public section
@@ -63,6 +75,71 @@ theorem mpullback_prodMk_left_prod (σ : SmoothTwoForm I M) (τ : SmoothTwoForm 
       (σ.prod τ) = σ := by
   simp only [mpullback_prod, Function.comp_def, SmoothForm.mpullback_const, add_zero]
   exact SmoothForm.mpullback_eq_self_of_eq_id _ rfl σ
+
+end TauCeti.SmoothTwoForm
+
+/-! ### The product form over the model `𝓘(ℝ, E × F)` -/
+
+namespace TauCeti.SmoothTwoForm
+
+variable {E F M N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [TopologicalSpace N] [ChartedSpace F N] [IsManifold 𝓘(ℝ, F) ∞ N]
+
+attribute [local instance low] chartedSpaceProd
+
+attribute [local instance] isManifold_chartedSpaceProd
+
+/-- The product form `σ.prod τ` is smooth over any model `I₀` of `M × N` equal to the product model
+`𝓘(ℝ, E).prod 𝓘(ℝ, F)`. -/
+private theorem isSmoothForm_prod_of_eq (σ : SmoothTwoForm 𝓘(ℝ, E) M)
+    (τ : SmoothTwoForm 𝓘(ℝ, F) N) (I₀ : ModelWithCorners ℝ (E × F) (E × F))
+    (hI : I₀ = 𝓘(ℝ, E).prod 𝓘(ℝ, F)) [IsManifold I₀ ∞ (M × N)] :
+    IsSmoothForm I₀ ∞ (σ.prod τ).val := by
+  subst hI
+  exact (σ.prod τ).isSmoothForm
+
+/-- The product form `pr₁^* σ + pr₂^* τ` of two-forms `σ` on `M` and `τ` on `N`, over the model
+`𝓘(ℝ, E × F)` of `M × N` in the product charts `TauCeti.chartedSpaceProd`: Tau Ceti's product
+form `σ.prod τ`, which is over the product model `𝓘(ℝ, E).prod 𝓘(ℝ, F)`, read over `𝓘(ℝ, E × F)`;
+both tangent spaces of `M × N` are `E × F`. -/
+noncomputable def prodSelf (σ : SmoothTwoForm 𝓘(ℝ, E) M) (τ : SmoothTwoForm 𝓘(ℝ, F) N) :
+    SmoothTwoForm 𝓘(ℝ, E × F) (M × N) :=
+  ⟨(σ.prod τ).val,
+    (isSmoothForm_prod_of_eq σ τ _ modelWithCornersSelf_prod).mem_smoothBundleForms⟩
+
+/-- The form `prodSelf σ τ` has, at each point, the value of Tau Ceti's product form
+`σ.prod τ`. -/
+theorem prodSelf_apply (σ : SmoothTwoForm 𝓘(ℝ, E) M) (τ : SmoothTwoForm 𝓘(ℝ, F) N) (p : M × N) :
+    (prodSelf σ τ).val p = (σ.prod τ).val p :=
+  (rfl)
+
+/-- The form `prodSelf σ τ` on pairs of tangent vectors: `((a, c), (b, d)) ↦ σ(a, b) + τ(c, d)`. -/
+theorem eval₂_prodSelf_mk (σ : SmoothTwoForm 𝓘(ℝ, E) M) (τ : SmoothTwoForm 𝓘(ℝ, F) N) (p : M × N)
+    (a b : TangentSpace 𝓘(ℝ, E) p.1) (c d : TangentSpace 𝓘(ℝ, F) p.2) :
+    (prodSelf σ τ).eval₂ p (a, c) (b, d) = σ.eval₂ p.1 a b + τ.eval₂ p.2 c d :=
+  -- The pairs are elaborated in `E × F`, not in the tangent space, so `eval₂_apply` and
+  -- `prodSelf_apply` do not rewrite; the two sides evaluate the same value `(σ.prod τ).val p`.
+  (SmoothBundleForm.eval₂_apply (prodSelf σ τ) p (a, c) (b, d)).trans <|
+    (congrArg (fun φ ↦ φ ![(a, c), (b, d)]) (prodSelf_apply σ τ p)).trans <|
+      (SmoothBundleForm.eval₂_apply (σ.prod τ) p (a, c) (b, d)).symm.trans
+        (eval₂_prod_mk σ τ p a b c d)
+
+/-- A form over a model `I₀` of `M × N` equal to the product model `𝓘(ℝ, E).prod 𝓘(ℝ, F)`, with the
+values of the product form of symplectic forms, is symplectic. -/
+private theorem isSymplectic_of_val_eq_prod {σ : SmoothTwoForm 𝓘(ℝ, E) M}
+    {τ : SmoothTwoForm 𝓘(ℝ, F) N} (hσ : σ.IsSymplectic) (hτ : τ.IsSymplectic)
+    (I₀ : ModelWithCorners ℝ (E × F) (E × F)) (hI : I₀ = 𝓘(ℝ, E).prod 𝓘(ℝ, F))
+    [IsManifold I₀ ∞ (M × N)] (Ω : SmoothTwoForm I₀ (M × N)) (hΩ : Ω.val = (σ.prod τ).val) :
+    Ω.IsSymplectic := by
+  subst hI
+  obtain rfl : Ω = σ.prod τ := Subtype.ext hΩ
+  exact hσ.prod hτ
+
+/-- **The product of symplectic manifolds is symplectic**, over the model `𝓘(ℝ, E × F)`. -/
+theorem IsSymplectic.prodSelf {σ : SmoothTwoForm 𝓘(ℝ, E) M} {τ : SmoothTwoForm 𝓘(ℝ, F) N}
+    (hσ : σ.IsSymplectic) (hτ : τ.IsSymplectic) : (prodSelf σ τ).IsSymplectic :=
+  isSymplectic_of_val_eq_prod hσ hτ _ modelWithCornersSelf_prod _ (funext (prodSelf_apply σ τ))
 
 end TauCeti.SmoothTwoForm
 
