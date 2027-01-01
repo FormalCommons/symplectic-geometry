@@ -17,6 +17,7 @@ import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
 import TauCeti.Analysis.SpecialFunctions.Gaussian.Basic
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Cut-off Gaussians, their uniform jet bounds and their model `∂̄`
@@ -264,7 +265,7 @@ theorem contDiff_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
 /-- The Gaussian `exp (-‖z‖ ^ 2 / 4)`, as a complex function, is smooth. -/
 theorem contDiff_ofReal_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
     ContDiff ℝ n fun z : E ↦ (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) :=
-  Complex.ofRealCLM.contDiff.comp (contDiff_gaussian (E := E))
+  (contDiff_gaussian (E := E)).ofReal
 
 /-- The Gaussian `exp (-‖z‖ ^ 2 / 4)`, as a complex function, is differentiable at every point. -/
 theorem differentiableAt_ofReal_gaussian [InnerProductSpace ℝ E] (z : E) :
@@ -336,7 +337,7 @@ theorem contDiff_ofReal_exp_norm_sq_div_four [InnerProductSpace ℝ E] {n : With
   have h : ContDiff ℝ n fun z : E ↦ Real.exp (‖z‖ ^ 2 / 4) := by
     convert (TauCeti.contDiff_exp_mul_norm_sq (E := E) (1 / 4)).of_le le_top using 3
     ring
-  exact Complex.ofRealCLM.contDiff.comp h
+  exact h.ofReal
 
 /-- The jet norms of the Gaussian `exp (-‖z‖ ^ 2 / 4)` are at most a nonnegative constant times
 `exp (-‖z‖ ^ 2 / 8)`: `exists_jetNormAt_exp_neg_mul_norm_sq_le` for `a = 1 / 4`. -/
@@ -356,8 +357,8 @@ private theorem exists_jetNormAt_gaussian_le [InnerProductSpace ℝ E] (r : ℕ)
 theorem contDiff_peakFunction [InnerProductSpace ℝ E] {n : ℕ∞} (k : ℕ) :
     ContDiff ℝ n (peakFunction (E := E) k) := by
   rw [peakFunction_eq_ofRealCLM_comp]
-  exact Complex.ofRealCLM.contDiff.comp ((contDiff_peakCutoff_norm_div (by positivity)).mul
-    contDiff_gaussian)
+  exact ((contDiff_peakCutoff_norm_div (by positivity)).mul
+    contDiff_gaussian).ofReal
 
 /-- The cut-off Gaussian is the Gaussian `exp (-‖z‖ ^ 2 / 4)` on the ball of radius
 `k ^ (1 / 6)`. -/
@@ -687,7 +688,7 @@ private noncomputable def cutoffDbar (s : ℝ) : StdSpace ι → StdSpace ι →
 
 private theorem contDiff_cutoffDbar {n : ℕ∞} {s : ℝ} (hs : 0 ≤ s) :
     ContDiff ℝ n (cutoffDbar (ι := ι) s) :=
-  contDiff_flatDbar (Complex.ofRealCLM.contDiff.comp (contDiff_peakCutoff_norm_div hs))
+  contDiff_flatDbar ((contDiff_peakCutoff_norm_div hs).ofReal)
 
 /-- The jet norms of the flat `∂̄` of the scaled cut-offs are bounded by a constant `A ≥ 0`
 uniformly in `s ≥ 1`. -/
@@ -701,7 +702,7 @@ private theorem exists_jetNormAt_cutoffDbar_le (r : ℕ) :
   have hχ : ContDiff ℝ (r + 1) fun y : StdSpace ι ↦ peakCutoff (‖y‖ / s) :=
     contDiff_peakCutoff_norm_div (by linarith)
   have hχC : ContDiff ℝ (r + 1) (Complex.ofRealCLM ∘ fun y : StdSpace ι ↦ peakCutoff (‖y‖ / s)) :=
-    Complex.ofRealCLM.contDiff.comp hχ
+    hχ.ofReal
   have h1 : jetNormAt ℝ r (cutoffDbar (ι := ι) s) z ≤
       ‖P‖ * jetNormAt ℝ r (fderiv ℝ (Complex.ofRealCLM ∘ fun y : StdSpace ι ↦
         peakCutoff (‖y‖ / s))) z := by
@@ -777,7 +778,7 @@ private theorem modelDbar_peakFunction_eq (k : ℕ) :
       fun z ↦ Real.exp (-‖z‖ ^ 2 / 4) • cutoffDbar ((k : ℝ) ^ (1 / 6 : ℝ)) z := by
   have hχ : ContDiff ℝ 1 fun y : StdSpace ι ↦
       ((peakCutoff (‖y‖ / (k : ℝ) ^ (1 / 6 : ℝ)) : ℝ) : ℂ) :=
-    Complex.ofRealCLM.contDiff.comp (contDiff_peakCutoff_norm_div (by positivity))
+    (contDiff_peakCutoff_norm_div (by positivity)).ofReal
   have hP : peakFunction (E := StdSpace ι) k = fun y ↦
       ((peakCutoff (‖y‖ / (k : ℝ) ^ (1 / 6 : ℝ)) : ℝ) : ℂ) * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
     ext y

@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The weighted formal adjoint of `∂̄` in the unitary coframe of a holomorphic chart
@@ -213,9 +214,8 @@ theorem continuousOn_unitaryCoframeDualDiv (j : ι) :
     ContinuousOn (unitaryCoframeDualDiv b p j) (extChartAt 𝓘(ℝ, E) p).target := by
   have hL : ContDiffOn ℝ ∞ (fun y ↦ (Real.log (riemannianJacobian (I := 𝓘(ℝ, E))
       (Module.finBasis ℝ E) (extChartAt 𝓘(ℝ, E) p).symm y) : ℂ)) (extChartAt 𝓘(ℝ, E) p).target :=
-    Complex.ofRealCLM.contDiff.comp_contDiffOn
-      (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E)
-        p (by simp))
+    (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞) (Module.finBasis ℝ E)
+        p (by simp)).ofReal
   exact (((hL.of_le (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen
     (isOpen_extChartAt_target p) (contDiffOn_unitaryCoframeDualAt b p j).continuousOn).add
     (continuousOn_trace_wirtingerDeriv_unitaryCoframeDualAt b p j)).congr
@@ -255,12 +255,11 @@ theorem wirtingerDeriv_comp_extChartAt_symm_sub_log_riemannianJacobian {Ω : Set
     (hψ.contDiffOn_comp_extChartAt_symm p).mono
       (image_extChartAt_unitaryCoframeDomain_inter_subset_target_inter_preimage p Ω)
   simp only [Complex.ofReal_sub]
-  exact wirtingerDeriv_sub (((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').differentiableOn
+  exact wirtingerDeriv_sub ((hψ'.ofReal.differentiableOn
     (by simp)).differentiableAt
       ((isOpen_image_extChartAt_unitaryCoframeDomain_inter (E := E) p hΩ).mem_nhds hy))
-    (((Complex.ofRealCLM.contDiff.comp_contDiffOn
-      (contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞)
-        (Module.finBasis ℝ E) p (by simp))).differentiableOn (by simp)).differentiableAt
+    (((contDiffOn_log_riemannianJacobian_extChartAt_symm (m := ∞) (n := ∞)
+        (Module.finBasis ℝ E) p (by simp)).ofReal.differentiableOn (by simp)).differentiableAt
       ((isOpen_extChartAt_target p).mem_nhds (hDt hy)))
 
 /-- A step of `SymplecticGeometry.dbarFormalAdjointFun_extChartAt_symm_eq_sum`: for `u` smooth,
@@ -487,7 +486,7 @@ private theorem integral_smul_dbarFormalAdjointFun_sub_sum_eq_zero {Ω : Set M} 
       (by simp)
   have hX (j : ι) : ContDiffOn ℝ 1 (X j) D :=
     ((contDiffOn_unitaryCoframeDualAt b p j).mono hDt).of_le (by simp)
-  have hw : ContDiff ℝ ∞ w := Complex.ofRealCLM.contDiff.comp hg₀
+  have hw : ContDiff ℝ ∞ w := hg₀.ofReal
   -- A function `u₀` on `M` that reads `g₀` in the chart.
   obtain ⟨u₀, hu₀, -, -, hu₀φ⟩ := Manifold.exists_contMDiff_comp_extChartAt_symm_eq
     (I := 𝓘(ℝ, E)) (c := p) hw (hg₀c.comp_left Complex.ofReal_zero)
@@ -591,7 +590,7 @@ theorem dbarFormalAdjointFun_extChartAt_symm_eq_sum {Ω : Set M} (hΩ : IsOpen �
   have hGc : ContinuousOn G D :=
     (continuousOn_finsetSum _ fun j _ ↦ (((hFs j).of_le
       (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo (hXc j)).sub
-        ((((Complex.ofRealCLM.contDiff.comp_contDiffOn hψ').of_le
+        (((hψ'.ofReal.of_le
           (by simp)).continuousOn_wirtingerDeriv_apply_of_isOpen hDo (hXc j)).mul
             (hFs j).continuousOn)).neg.sub (continuousOn_finsetSum _ fun j _ ↦
       ((continuousOn_unitaryCoframeDualDiv b p j).mono hDt).mul (hFs j).continuousOn)

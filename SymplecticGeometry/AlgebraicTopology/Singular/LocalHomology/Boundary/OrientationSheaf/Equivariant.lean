@@ -42,7 +42,10 @@ map is equivariant, for the second by
 `SymplecticGeometry.relativeConeHomologyZeroSheafToOrientationSheaf_naturality_homeomorph`. In
 particular the structure does not depend on the model `I`. On components at compact sets, the
 isomorphism of `g` is therefore the map on `H⁰` of the relative cones induced by `ρ g`
-(`relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict`).
+(`relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict`). Moved across
+`orientationSheafRelativeConeIso`, this describes the action of
+`orientationSheafEquivariantStructure` on the components of the cone sheaf
+(`orientationSheafEquivariantStructure_iso_hom_app_orientationSheafRelativeConeIso_kRestrict`).
 
 The proofs follow those of `SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure`
 and its lemmas in `OrientationSheaf/RelBoundaryEquivariant`, for the relative orientation sheaf.
@@ -229,6 +232,72 @@ theorem relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kR
       k ρ hE hI g) (op U)) _).trans
     (relativeConeHomologyZeroSheafPushforwardIsoOfHomeomorph_hom_app_kRestrict _ (ρ g) _ _ _ _ U
       K hK L hL hKL)
+
+/-- **The action on the orientation sheaf, read on components of the relative cone sheaf.** Let
+`K ⊆ M` be a compact set with `(ρ g)⁻¹(K) ⊆ K`, and `V ⊆ M` an open set that contains `K` and
+`(ρ g)(K)`. Read a section of the orientation sheaf in the sheaf of the K-sheaf
+`relativeConeHomologyZeroKSheaf (ModuleCat.of k k)` at `N = ∂M` through
+`orientationSheafRelativeConeIso`. Then the isomorphism of `g` of
+`orientationSheafEquivariantStructure` over `V`, followed by this reading and the component at
+`K`, is the reading over `(ρ g)⁻¹(V)` and the component at `K`, followed by the map on `H⁰` of the
+relative cones of `(M, ∂M)` that `ρ g` induces: the restriction from `K` to `(ρ g)⁻¹(K)`, then
+the map of cones from `(ρ g)⁻¹(K)` to `K` along `ρ g`. The values of the K-sheaf are read as
+cohomology of the cones by `relativeConeHomologyZeroKSheaf_obj`. This is the hypothesis of
+`SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso` for
+the orientation sheaf of `M` and this reading. -/
+theorem orientationSheafEquivariantStructure_iso_hom_app_orientationSheafRelativeConeIso_kRestrict
+    (hE : Module.finrank ℝ E = n + 1) (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (g : G) (K : Compacts M) (hKL : Compacts.properPreimage (ρ g).isProperMap K ≤ K)
+    (V : Opens M) (hV : (K : Set M) ⊆ V)
+    (hV' : (K : Set M) ⊆ (Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) :
+    haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    ((orientationSheafEquivariantStructure k I ρ).iso g).hom.app (op V) ≫
+        (orientationSheafRelativeConeIso k hE hI ≪≫
+          eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ _)).hom.hom.app
+          (op V) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ (TopCat.of M)
+          (relativeConeHomologyZeroKSheaf (ModuleCat.of k k)
+            (isTameBoundarySubset_boundary (n := n) M)) V) ≫
+        (relativeConeHomologyZeroKSheaf (ModuleCat.of k k)
+          (isTameBoundarySubset_boundary (n := n) M)).obj.kRestrict V K hV =
+      (orientationSheafRelativeConeIso k hE hI ≪≫
+          eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ _)).hom.hom.app
+          (op ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)) ≫
+        eqToHom (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ (TopCat.of M)
+          (relativeConeHomologyZeroKSheaf (ModuleCat.of k k)
+            (isTameBoundarySubset_boundary (n := n) M)) _) ≫
+        (relativeConeHomologyZeroKSheaf (ModuleCat.of k k)
+          (isTameBoundarySubset_boundary (n := n) M)).obj.kRestrict _ K hV' ≫
+        eqToHom (congrArg (fun P ↦ P.obj (op K))
+          (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+            (isTameBoundarySubset_boundary (n := n) M))) ≫
+        HomologicalComplex.homologyMap
+          ((relativeConeKPresheafOf (ModuleCat.of k k) ((𝓡∂ (n + 1)).boundary M)
+            (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).map (homOfLE hKL).op) 0 ≫
+        HomologicalComplex.homologyMap
+          ((relativeConeKPresheafOfPushforwardIsoOfHomeomorph (ModuleCat.of k k) (n + 1) (ρ g)
+            ((ρ g).mapsTo_boundary (𝓡∂ (n + 1)))
+            ((ρ g).symm.mapsTo_boundary (𝓡∂ (n + 1)))).hom.app (op K)) 0 ≫
+        eqToHom (congrArg (fun P ↦ P.obj (op K))
+          (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+            (isTameBoundarySubset_boundary (n := n) M))).symm := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    eqToIso.hom, TopCat.Sheaf.eqToHom_hom_app, Category.assoc, eqToHom_trans_assoc]
+  -- move the action across `orientationSheafRelativeConeIso`, which is equivariant
+  rw [← (isHom_orientationSheafRelativeConeIso_hom k ρ hE hI).comm_app_assoc g V]
+  congr 1
+  refine (cancel_mono (eqToHom (congrArg (fun P ↦ P.obj (op K))
+    (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+      (isTameBoundarySubset_boundary (n := n) M))))).1 ?_
+  simp only [Category.assoc]
+  refine (relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict k ρ hE hI
+    g V K hV K hV' hKL).trans ?_
+  rw [eqToHom_trans_assoc]
+  -- `erw` and `rfl`: the two sides index the cones by `Compacts.coeOrderHom` of `M` and of
+  -- `TopCat.of M`, which agree by unfolding `TopCat.of` only
+  erw [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  rfl
 
 end SymplecticGeometry
 

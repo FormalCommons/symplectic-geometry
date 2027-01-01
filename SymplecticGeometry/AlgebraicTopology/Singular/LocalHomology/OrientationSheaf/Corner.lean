@@ -728,7 +728,7 @@ along `C → Y` and `C → B → Y`, the inverse image along `C → B` of the bo
 manifold `B` without boundary (`IsManifoldBoundaryPair.boundary`), for the dimensions `n - 1`
 and `n - 1 - 1` of `F` and `C`, which that map needs. Both unfold to the same three
 factors, up to the associativity of the comparisons of inverse images
-(`TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`) and their naturality
+(`TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp`) and their naturality
 (`TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`). -/
 theorem orientationSheafBoundaryMapComp_eq [T2Space X] {Y : Set X} {n : ℤ}
     (hY : IsManifoldBoundaryPair Y B n) (hF : IsManifoldBoundaryPair F bF (n - 1))
@@ -741,22 +741,17 @@ theorem orientationSheafBoundaryMapComp_eq [T2Space X] {Y : Set X} {n : ℤ}
         (pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion
           (hCbF.trans (hF.subset.trans hFB))))).map (hY.orientationSheafBoundaryIso k).hom ≫
         orientationSheafCornerMap k hY.boundary hF hC hFB hFopen hCbF hCopen := by
-  have hassoc := pullbackCompIsoOfEq_hom_app_comp (A := ModuleCat.{w} k)
+  have hassoc := pullbackCompIsoOfEq_inv_app_comp (A := ModuleCat.{w} k)
     (TopCat.ofHom_inclusion_comp_ofHom_inclusion hFB hY.subset)
     (TopCat.ofHom_inclusion_comp_ofHom_inclusion (hCbF.trans hF.subset) (hFB.trans hY.subset))
     (TopCat.ofHom_inclusion_comp_ofHom_inclusion (hCbF.trans hF.subset) hFB)
     (TopCat.ofHom_inclusion_comp_ofHom_inclusion (hCbF.trans (hF.subset.trans hFB)) hY.subset)
     (hY.orientationSheaf k)
-  -- the same associativity for the inverses of the comparisons
-  have hassoc' := congrArg Iso.inv (Iso.ext (α := (pullback (ModuleCat.{w} k) _).mapIso
-    ((pullbackCompIsoOfEq _ _).app _) ≪≫ (pullbackCompIsoOfEq _ _).app _)
-    (β := (pullbackCompIsoOfEq _ _).app _ ≪≫ (pullbackCompIsoOfEq _ _).app _) hassoc)
-  simp only [Iso.trans_inv, Functor.mapIso_inv, Iso.app_inv] at hassoc'
   rw [orientationSheafBoundaryMapComp_def, orientationSheafCornerMap_def,
     orientationSheafBoundaryMap_def k hY]
   simp only [Iso.app_inv, Functor.map_comp, Category.assoc,
     pullbackCompIsoOfEq_inv_naturality_assoc]
-  rw [reassoc_of% hassoc']
+  rw [reassoc_of% hassoc]
 
 open _root_.TopCat.Sheaf _root_.Topology in
 /-- **At a corner of codimension two, the two composites of boundary maps differ by a sign, on

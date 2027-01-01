@@ -23,7 +23,11 @@ agree as subsets of the regular loci (`regStratumIic_comap`), so `W'` and `W` ar
 * `ofHom_comapRegStratumIicSliceHomeomorph_comp_subtypeVal` and
   `ofHom_comapRegStratumIicSliceHomeomorph_comp_regLocusSliceInterFootprint`: it commutes with the
   inclusions of `W'`, `W` into `Y'_J`, `Y_J` and with the footprint maps into `Y'_I`, `Y_I`, along
-  `comapRegStratumIicHomeomorph` at `J` and at `I`, as squares of `TopCat`.
+  `comapRegStratumIicHomeomorph` at `J` and at `I`, as squares of `TopCat`. The second is the case
+  of these homeomorphisms of
+  `TauCeti.ImplicitAtlasWithBoundary.comp_ofHom_regLocusSliceInterFootprint`
+  (`NormalCoordinate.lean`), from the first and the squares of `comapRegStratumIicHomeomorph` with
+  the inclusions of the closed strata.
 * The main theorem,
   `pullback_map_regStratumSliceNormalOrientationIso_hom_comp_comapRegStratumIicOrientationSheafIso`:
   the slice comparisons `regStratumSliceNormalOrientationIso` of `σ.comap e hdim hbdS` at `s'` and
@@ -119,15 +123,11 @@ theorem ofHom_comapRegStratumIicSliceHomeomorph_comp_regLocusSliceInterFootprint
     ofHom (𝒜.regLocusSliceInterFootprint h
         ((σ.comap e hdim hbdS).regLocusSliceFootprint_mem_regStratumIic_iff h s')) ≫
       (isoOfHomeo (X := of _) (Y := of _)
-        (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')).hom := by
-  ext y : 1
-  refine Subtype.ext ?_
-  simp only [ConcreteCategory.comp_apply, isoOfHomeo_hom, hom_ofHom,
-    Homeomorph.coe_toContinuousMap, coe_regLocusSliceInterFootprint_apply,
-    coe_comapRegStratumIicHomeomorph_apply]
-  refine congrArg (𝒜.regLocusSliceFootprint h) (Subtype.ext ?_)
-  rw [ContinuousMap.coe_preimageValInclusion_apply, ContinuousMap.coe_preimageValInclusion_apply,
-    coe_comapRegStratumIicSliceHomeomorph_apply, coe_comapRegStratumIicHomeomorph_apply]
+        (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')).hom :=
+  𝒜.comp_ofHom_regLocusSliceInterFootprint h _ _
+    (σ.isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal e hdim hbdS J s')
+    (σ.isoOfHomeo_comapRegStratumIicHomeomorph_hom_comp_ofHom_subtypeVal e hdim hbdS I s')
+    (σ.ofHom_comapRegStratumIicSliceHomeomorph_comp_subtypeVal e hdim hbdS h s')
 
 variable (k : Type u) [CommRing k]
 

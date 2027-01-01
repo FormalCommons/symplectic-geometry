@@ -114,7 +114,9 @@ For it, the boundary and the interior of `M` for the model `𝓡∂ (n + 1)` are
 `f.halfSpaceModelWithCorners hf` (`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`,
 `ContinuousLinearMap.interior_euclideanHalfSpaceChartedSpace` and
 `ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace`), by Tau Ceti's
-`TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff`.
+`TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff`. For `M` charted on
+`HalfSpaceOrSelf n` with `n ≠ 0`, that interior is the one for `modelWithCornersHalfSpaceOrSelf n`
+(`SymplecticGeometry.interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace`).
 
 ## References
 
@@ -991,5 +993,27 @@ theorem interiorOpens_euclideanHalfSpaceChartedSpace [FiniteDimensional ℝ E] :
 end EuclideanHalfSpace
 
 end ContinuousLinearMap
+
+namespace SymplecticGeometry
+
+open scoped Manifold
+
+/-- For a space `M` charted on `HalfSpaceOrSelf n` with `halfSpaceFunctionalOrZero n ≠ 0`, that is
+`n ≠ 0`, the model `modelWithCornersHalfSpaceOrSelf n` gives `M` the interior that it has when read
+in `EuclideanHalfSpace (n - 1 + 1)` (`ContinuousLinearMap.euclideanHalfSpaceChartedSpace`). -/
+theorem interiorOpens_modelWithCornersHalfSpaceOrSelf_eq_euclideanHalfSpace {n : ℕ}
+    (hf : halfSpaceFunctionalOrZero.{w} n ≠ 0) (M : Type*) [TopologicalSpace M]
+    [ChartedSpace (HalfSpaceOrSelf.{w} n) M] :
+    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) M
+    (modelWithCornersHalfSpaceOrSelf.{w} n).interiorOpens M = (𝓡∂ (n - 1 + 1)).interiorOpens M := by
+  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) M
+  exact (congrArg (fun I' : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n)))
+      (HalfSpaceOrSelf.{w} n) ↦ I'.interiorOpens M)
+    (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf)).symm.trans
+    (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf _ _).symm
+
+end SymplecticGeometry
 
 end

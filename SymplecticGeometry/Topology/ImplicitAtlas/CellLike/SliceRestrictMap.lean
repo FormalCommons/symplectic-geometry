@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorLocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapStalk
+import TauCeti.Topology.Category.TopCat.Subspace
 
 /-!
 # The slice comparisons of the closed strata and the restriction maps of orientation sheaves
@@ -21,10 +22,12 @@ the closed stratum of `t`, so that `Y_I^s ⊆ ∂Y_I^t`. Write `C_IJ = regLocusS
 
 * `regStratumSliceToRegStratumIioSlice h hst`: the inclusion of the slice `C_IJ ∩ Y_J^s` in the
   slice `C_IJ ∩ ∂Y_J^t`.
-* `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice`: the footprint maps of the
-  two slices commute with these inclusions and the inclusion `Y_I^s → ∂Y_I^t`.
-  `ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint` is the same square
-  in `TopCat`.
+* `ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint`: the footprint maps
+  of the two slices commute with these inclusions and the inclusion `Y_I^s → ∂Y_I^t`, as a square
+  of `TopCat`; it is the case of these inclusions of
+  `TauCeti.ImplicitAtlasWithBoundary.comp_ofHom_regLocusSliceInterFootprint`
+  (`NormalCoordinate.lean`). `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice`
+  is the same square as an equality of continuous maps.
 * `preimage_inclusion_comp_regStratumIio_inter_regLocusSlice`: under a map to `Y_J^s`, the
   preimages of `C_IJ ∩ ∂Y_J^t` and of `C_IJ ∩ Y_J^s` agree.
 * `sliceNormalOrientationIso_restrictMap`: the slice comparisons
@@ -81,22 +84,10 @@ theorem coe_coe_regStratumSliceToRegStratumIioSlice_apply {I J : Finset A} (h : 
       (y : σ.regStratumIic J s) :=
   (rfl)
 
-/-- The footprint maps of the slices `C_IJ ∩ Y_J^s` and `C_IJ ∩ ∂Y_J^t` agree along the inclusion
-of the first slice in the second and the inclusion `Y_I^s → ∂Y_I^t`. -/
-theorem regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice {I J : Finset A}
-    (h : I ⊆ J) {s t : S} (hst : s < t) :
-    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)).comp
-        (σ.regStratumSliceToRegStratumIioSlice h hst) =
-      (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
-        (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
-  ext y
-  simp only [ContinuousMap.comp_apply, coe_regLocusSliceInterFootprint_apply,
-    ContinuousMap.coe_inclusion, coe_inclusion]
-  congr 1
-
-/-- `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice` as a commutative square
-of `TopCat`: the inclusion `D → ∂Y_J^t ↓∩ C_IJ` followed by the footprint map to `∂Y_I^t` is the
-footprint map `ψ : D → Y_I^s` followed by the inclusion `Y_I^s → ∂Y_I^t`. -/
+/-- The footprint maps of the slices `C_IJ ∩ Y_J^s` and `C_IJ ∩ ∂Y_J^t` commute with the inclusion
+`D → ∂Y_J^t ↓∩ C_IJ` of the first slice in the second and the inclusion `Y_I^s → ∂Y_I^t`, as a
+square of `TopCat`: the inclusion followed by the footprint map to `∂Y_I^t` is the footprint map
+`ψ : D → Y_I^s` followed by the inclusion `Y_I^s → ∂Y_I^t`. -/
 theorem ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint
     {I J : Finset A} (h : I ⊆ J) {s t : S} (hst : s < t) :
     ofHom (σ.regStratumSliceToRegStratumIioSlice h hst) ≫
@@ -104,9 +95,25 @@ theorem ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootpri
           (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) =
       ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
-        ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)) := by
-  rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-    regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice]
+        ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)) :=
+  𝒜.comp_ofHom_regLocusSliceInterFootprint h _ _
+    (ofHom_inclusion_comp_ofHom_subtypeVal (regStratumIic_subset_regStratumIio hst))
+    (ofHom_inclusion_comp_ofHom_subtypeVal (regStratumIic_subset_regStratumIio hst))
+    (ofHom_preimageValInclusionOfSubset_comp_subtypeVal (regStratumIic_subset_regStratumIio hst)
+      (𝒜.regLocusSlice h))
+
+/-- `ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint` as an equality of
+continuous maps: the footprint maps of the slices `C_IJ ∩ Y_J^s` and `C_IJ ∩ ∂Y_J^t` agree along the
+inclusion of the first slice in the second and the inclusion `Y_I^s → ∂Y_I^t`. -/
+theorem regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice {I J : Finset A}
+    (h : I ⊆ J) {s t : S} (hst : s < t) :
+    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)).comp
+        (σ.regStratumSliceToRegStratumIioSlice h hst) =
+      (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+        (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
+  have := congrArg Hom.hom
+    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint h hst)
+  rwa [← ofHom_comp, ← ofHom_comp, hom_ofHom, hom_ofHom] at this
 
 /-- For `s < t` and a map `f` to `Y_J^s`, the preimage of the slice `C_IJ ∩ ∂Y_J^t` under `f`
 followed by the inclusion `Y_J^s → ∂Y_J^t` is the preimage of the slice `C_IJ ∩ Y_J^s` under
