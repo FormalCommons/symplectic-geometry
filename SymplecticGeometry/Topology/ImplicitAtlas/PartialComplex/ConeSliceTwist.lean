@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.FlatCoefficients
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.AbsoluteSliceHomology
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceTwist
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
@@ -77,6 +78,25 @@ boundary atlas.
   for relative cones of `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceLocalHomology` and
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomology`
   (`PartialComplex/SliceTwist.lean`), and are built in the same way.
+* **As representations of `Γ_B`.** The source of the slice isomorphism is, at each `K`, the value
+  at the one object of `SingleObj Γ_B` of the mapping cone functor of the map of chain actions
+  `TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceChainActionInclusion`, up to
+  `TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceConeIso`: the map of mapping cones along
+  Tau Ceti's `TopPair.diagonalChainAction_obj_eq`, in the degree `d + ∑_(α ∈ B) dim E_α`. It
+  turns the action of `g ∈ Γ_B` into the map of relative cones induced by `g` followed by the change
+  of coefficients along `g`
+  (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceConeIso_hom_naturality`, from Tau Ceti's
+  `TopPair.diagonalChainAction_map_comp_eqToHom`), and commutes with the restrictions
+  (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceConeIso_hom_naturality_restriction`).
+  `TauCeti.ImplicitAtlasWithBoundary.deformationSliceRelativeConeHomologyActionIso` is then an
+  isomorphism of functors `(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_B ⥤ ModuleCat k)` from `H⁰` of those
+  mapping cones to the pullback of `regLocusSliceTwistedRelativeConeHomology` along the
+  restriction `Γ_B → Γ_J`, whose components are those of the slice isomorphism
+  (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceRelativeConeHomologyActionIso_hom_app_app`).
+  It is the form for relative cones of
+  `TauCeti.ImplicitAtlasWithBoundary.deformationSliceLocalHomologyActionIso`, and its limit has
+  the source `TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceInvariantHomology` in
+  degree `0` (`PartialComplex/AbsoluteSliceHomology.lean`).
 
 ## References
 
@@ -491,6 +511,306 @@ theorem regLocusSliceTwistedRelativeConeHomology_map_app {I J B : Finset A} (hIJ
             (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
             (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).map f) ▷
         (partialVirtualCoefficients ρ k I).obj (SingleObj.star _) :=
+  (rfl)
+
+/-! ### The slice isomorphism on cones as an isomorphism of representations of `Γ_B` -/
+
+/-- Two maps of mapping cones along squares, composed with the isomorphisms of mapping cones
+induced by isomorphisms of arrows, agree when their components do. -/
+private theorem mappingCone_map_comp_mapIso_hom {C : Type*} [Category* C] [Preadditive C]
+    [Limits.HasBinaryBiproducts C] {K₁ L₁ K₂ L₂ K₁' L₁' K₂' L₂' : CochainComplex C ℤ}
+    {φ₁ : K₁ ⟶ L₁} {φ₂ : K₂ ⟶ L₂} {ψ₁ : K₁' ⟶ L₁'} {ψ₂ : K₂' ⟶ L₂'} {e₁ : K₁ ≅ K₁'}
+    {f₁ : L₁ ≅ L₁'} (comm₁ : φ₁ ≫ f₁.hom = e₁.hom ≫ ψ₁) {e₂ : K₂ ≅ K₂'} {f₂ : L₂ ≅ L₂'}
+    (comm₂ : φ₂ ≫ f₂.hom = e₂.hom ≫ ψ₂) {a : K₁ ⟶ K₂} {b : L₁ ⟶ L₂} (hab : φ₁ ≫ b = a ≫ φ₂)
+    {a' : K₁' ⟶ K₂'} {b' : L₁' ⟶ L₂'} (hab' : ψ₁ ≫ b' = a' ≫ ψ₂)
+    (ha : a ≫ e₂.hom = e₁.hom ≫ a') (hb : b ≫ f₂.hom = f₁.hom ≫ b') :
+    CochainComplex.mappingCone.map φ₁ φ₂ a b hab ≫
+        (CochainComplex.mappingCone.mapIso e₂ f₂ comm₂).hom =
+      (CochainComplex.mappingCone.mapIso e₁ f₁ comm₁).hom ≫
+        CochainComplex.mappingCone.map ψ₁ ψ₂ a' b' hab' := by
+  rw [CochainComplex.mappingCone.mapIso_hom, CochainComplex.mappingCone.mapIso_hom,
+    ← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
+  congr 1
+
+/-- **The cones of the chain actions of the boundary slice are relative cones.** At a compact set
+`K`, the value at the object of `SingleObj Γ_B` of the mapping cone functor of the component of
+`absolutePartialSliceChainActionInclusion` is isomorphic to the relative cone of `N ⊆ F × Y_IJ`
+along `deformationSlice⁻¹ Z_K`, in the degree `d + ∑_(α ∈ B) dim E_α`, with coefficients
+`o_B^∨`: the map of mapping cones along the identifications
+`TopPair.diagonalChainAction_obj_eq` of the values of the diagonal actions with the relative chain
+complexes. -/
+def absolutePartialSliceConeIso {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    ((NatTrans.mappingConeFunctorFunctor
+      (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB)).obj K).obj (SingleObj.star _) ≅
+    (relativeConeKPresheafOf ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
+        (𝒜.deformationSliceBoundary hIJ hJB) (𝒜.deformationSliceSupportHom hIJ hJB)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj K :=
+  CochainComplex.mappingCone.mapIso
+    (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+      (ModuleCat.{w} k)).mapIso (eqToIso (TopPair.diagonalChainAction_obj_eq
+        (partialVirtualCoefficients ρ k B)
+        (P := (𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB).obj K) (SingleObj.star _))))
+    (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+      (ModuleCat.{w} k)).mapIso (eqToIso (TopPair.diagonalChainAction_obj_eq
+        (partialVirtualCoefficients ρ k B)
+        (P := (𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) (SingleObj.star _))))
+    (by
+      rw [absolutePartialSliceChainActionInclusion_app, Functor.whiskerRight_app]
+      let ext := (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+        (ModuleCat.{w} k)
+      refine (ext.map_comp _ _).symm.trans ?_
+      refine (congrArg ext.map (TopPair.diagonalChainActionMap_app_comp_eqToHom _ _ _)).trans ?_
+      refine (ext.map_comp _ _).trans (congrArg (_ ≫ ·) ?_)
+      refine (ComplexShape.Embedding.extendFunctor_map _ _ _).trans ?_
+      refine Eq.trans ?_ (relativeConeInclusion_app _ _ _ _ K).symm
+      rw [localChainMap_def, deformationSliceBoundaryPairInclusion_app_app]
+      -- the inclusion of the boundary slice is `ContinuousMap.subtypeVal`
+      rfl)
+
+/-- `absolutePartialSliceConeIso` intertwines the action of `g ∈ Γ_B` on the mapping cone of the
+chain actions with the map of relative cones induced by its action `deformationSliceMulAction` on
+`F × Y_IJ`, followed by the change of coefficients along its action on `o_B^∨`. -/
+theorem absolutePartialSliceConeIso_hom_naturality {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (g : (α : B) → Γ α)
+    (hN : MapsTo (letI := 𝒜.deformationSliceMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+      (⟨(g • ·), continuous_const_smul g⟩ : C(((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ,
+        ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ)))
+      (𝒜.deformationSliceBoundary hIJ hJB) (𝒜.deformationSliceBoundary hIJ hJB))
+    (hZ : ∀ K, (letI := 𝒜.deformationSliceMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+      (⟨(g • ·), continuous_const_smul g⟩ : C(((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ,
+        ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ))) ⁻¹' 𝒜.deformationSliceSupportHom hIJ hJB K ⊆
+        𝒜.deformationSliceSupportHom hIJ hJB K) :
+    ((NatTrans.mappingConeFunctorFunctor
+      (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB)).obj K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g ≫
+        (𝒜.absolutePartialSliceConeIso k hIJ hJB K).hom =
+      (𝒜.absolutePartialSliceConeIso k hIJ hJB K).hom ≫
+        (relativeConeKPresheafOfMap _ hN hZ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+          ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))).app K ≫
+        (relativeConeKPresheafOfCoefficientMap (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+          ((partialVirtualCoefficients ρ k B).map (X := SingleObj.star _) (Y := SingleObj.star _)
+            g)).app K := by
+  rw [relativeConeKPresheafOfMap_app, relativeConeKPresheafOfCoefficientMap_def,
+    NatTrans.mappingConeFunctorMap_app]
+  refine (mappingCone_map_comp_mapIso_hom _ _
+    (((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K).naturality g).symm _ ?_
+    ?_).trans
+    (congrArg (_ ≫ ·) (CochainComplex.mappingCone.map_comp _ _ _ _ _ _ _ _ _))
+  -- On each term, `g` acts on the value of the diagonal action by the change of coefficients
+  -- followed by the chain map of its action on the pair, which commute.
+  all_goals
+    let ext := (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+      (ModuleCat.{w} k)
+    refine (ext.map_comp _ _).symm.trans ?_
+    refine (congrArg ext.map (TopPair.diagonalChainAction_map_comp_eqToHom _ g)).trans ?_
+    refine (ext.map_comp _ _).trans (congrArg (_ ≫ ·) ?_)
+    refine (ext.map_comp _ _).trans (Eq.trans ?_ (congr_app
+      (localChainKPresheafMap_comp_localChainKPresheafCoefficientMap _ _ _ _ _) K).symm)
+    refine congrArg₂ (· ≫ ·) ((ComplexShape.Embedding.extendFunctor_map _ _ _).trans
+      (localChainKPresheafCoefficientMap_app _ _ _ K).symm) ?_
+    refine (ComplexShape.Embedding.extendFunctor_map _ _ _).trans
+      (Eq.trans ?_ (localChainKPresheafMap_app _ _ _ _ K).symm)
+    rw [localChainMap_def]
+  · -- the action of `g` on the pair on the boundary slice is induced by the restriction to `N`
+    -- of its action on `F × Y_IJ` (`coe_deformationSliceBoundaryMulAction_smul`)
+    congr 2
+    refine TopPair.hom_ext_of_fst _ ((TopPair.ofSubsetMap_fst _ _).trans
+      (Eq.trans ?_ (TopPair.ofSubsetMap_fst _ _).symm))
+    exact congrArg TopCat.ofHom (ContinuousMap.ext fun q ↦
+      Subtype.ext (coe_deformationSliceBoundaryMulAction_smul g q))
+  · rw [deformationSlicePairPresheaf_obj_map]
+    rfl
+
+/-- `absolutePartialSliceConeIso` commutes with the restrictions along `K ⟶ L`: those of the
+mapping cones of the chain actions, and those of the relative cone. -/
+theorem absolutePartialSliceConeIso_hom_naturality_restriction {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) {K L : (Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ L) :
+    ((NatTrans.mappingConeFunctorFunctor
+      (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB)).map f).app (SingleObj.star _) ≫
+        (𝒜.absolutePartialSliceConeIso k hIJ hJB L).hom =
+      (𝒜.absolutePartialSliceConeIso k hIJ hJB K).hom ≫
+        (relativeConeKPresheafOf ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
+          (𝒜.deformationSliceBoundary hIJ hJB) (𝒜.deformationSliceSupportHom hIJ hJB)
+          (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).map f := by
+  rw [relativeConeKPresheafOf_map]
+  refine mappingCone_map_comp_mapIso_hom _ _
+    (congr_app ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).naturality f).symm _) _
+    ?_ ?_
+  -- On each term, the restriction is the chain map of the restriction of the pairs.
+  all_goals
+    let ext := (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
+      (ModuleCat.{w} k)
+    refine (ext.map_comp _ _).symm.trans ?_
+    refine (congrArg ext.map (TopPair.diagonalChainActionMap_app_comp_eqToHom _ _ _)).trans ?_
+    refine (ext.map_comp _ _).trans (congrArg (_ ≫ ·) ?_)
+    refine (ComplexShape.Embedding.extendFunctor_map _ _ _).trans ?_
+    rw [localChainKPresheaf_map, localChainRestriction_def]
+    rfl
+
+/-- The component of `deformationSliceRelativeConeHomologyActionIso` at `K`:
+`absolutePartialSliceConeIso` and the identification of the degree `d + ∑_(α ∈ B) dim E_α` with
+`n`, on `H⁰`, followed by `deformationSliceRelativeConeHomologyIso`. -/
+private def deformationSliceRelativeConeHomologyActionIsoApp [T2Space X] {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    ((NatTrans.mappingConeFunctorFunctor (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB) ⋙
+      (Functor.whiskeringRight _ _ _).obj
+        (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)).obj K).obj
+        (SingleObj.star _) ≅
+      ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K).obj (SingleObj.star _) :=
+  HomologicalComplex.homologyMapIso (𝒜.absolutePartialSliceConeIso k hIJ hJB K ≪≫
+      eqToIso (by rw [hn, natCast_finrank_pi_finset])) 0 ≪≫
+    (𝒜.deformationSliceRelativeConeHomologyIso k hIJ hJB ha hn).app K
+
+/-- The components of `deformationSliceRelativeConeHomologyActionIso` commute with the action of
+`g ∈ Γ_B`: this is `deformationSliceRelativeConeHomologyIso_hom_app_equivariant`, read through
+`absolutePartialSliceConeIso_hom_naturality`. -/
+private theorem deformationSliceRelativeConeHomologyActionIsoApp_hom_naturality [T2Space X]
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) {a n : ℕ}
+    (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ)
+    (g : (α : B) → Γ α) :
+    ((NatTrans.mappingConeFunctorFunctor (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB) ⋙
+      (Functor.whiskeringRight _ _ _).obj
+        (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)).obj K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g ≫
+        (𝒜.deformationSliceRelativeConeHomologyActionIsoApp k hIJ hJB ha hn K).hom =
+      (𝒜.deformationSliceRelativeConeHomologyActionIsoApp k hIJ hJB ha hn K).hom ≫
+        ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K).map
+          (X := SingleObj.star _) (Y := SingleObj.star _) (Finset.restrict₂MonoidHom Γ hJB g) := by
+  obtain rfl := finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn
+  let := 𝒜.deformationSliceMulAction hIJ hJB
+  have := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  let V := (partialVirtualCoefficients ρ k B).obj (SingleObj.star _)
+  let u := (partialVirtualCoefficients ρ k B).map (X := SingleObj.star _) (Y := SingleObj.star _) g
+  have hN : MapsTo (⟨(g • ·), continuous_const_smul g⟩ : C(((α : ↥(B \ I)) → E α) ×
+      𝒜.regLocusSlice hIJ, ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ))
+      (𝒜.deformationSliceBoundary hIJ hJB) (𝒜.deformationSliceBoundary hIJ hJB) :=
+    fun q hq ↦ (smul_mem_deformationSliceBoundary_iff g q).2 hq
+  have hZ : ∀ K, (⟨(g • ·), continuous_const_smul g⟩ : C(((α : ↥(B \ I)) → E α) ×
+      𝒜.regLocusSlice hIJ, ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ)) ⁻¹'
+        𝒜.deformationSliceSupportHom hIJ hJB K ⊆ 𝒜.deformationSliceSupportHom hIJ hJB K :=
+    fun K ↦ compl_subset_compl.1
+      (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K).subset_preimage
+  -- The maps of relative cones induced by `g` commute with the identification of the degrees.
+  have hdeg : ∀ (q : ℤ) (hq : d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) = q),
+      (relativeConeKPresheafOfMap _ hN hZ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) V).app K ≫
+        (relativeConeKPresheafOfCoefficientMap (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) u).app K ≫
+        eqToHom (congrArg (fun q ↦ (relativeConeKPresheafOf V (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) q).obj K) hq) =
+      eqToHom (congrArg (fun q ↦ (relativeConeKPresheafOf V (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) q).obj K) hq) ≫
+        (relativeConeKPresheafOfMap _ hN hZ q V).app K ≫
+        (relativeConeKPresheafOfCoefficientMap (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) q u).app K := by
+    rintro _ rfl
+    rw [eqToHom_refl, Category.comp_id, Category.id_comp]
+  have hp : d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) = ((finrank ℝ ((α : ↥(B \ I)) → E α) + a : ℕ) : ℤ) :=
+    by rw [hn, natCast_finrank_pi_finset]
+  have h₀ := ((reassoc_of% (𝒜.absolutePartialSliceConeIso_hom_naturality k hIJ hJB K g hN hZ))
+    _).trans ((congrArg (_ ≫ ·) (hdeg _ hp)).trans (Category.assoc _ _ _).symm)
+  have h := (HomologicalComplex.homologyMap_comp _ _ 0).symm.trans
+    ((congrArg (HomologicalComplex.homologyMap · 0) h₀).trans
+      ((HomologicalComplex.homologyMap_comp _ _ 0).trans
+        (congrArg (_ ≫ ·) (HomologicalComplex.homologyMap_comp _ _ 0))))
+  rw [regLocusSliceTwistedRelativeConeHomology_obj_map]
+  -- the action of `g` goes through `Finset.restrict₂MonoidHom`, which is not exposed
+  simp only [Finset.coe_restrict₂MonoidHom]
+  refine ((reassoc_of% h) _).trans ?_
+  exact (congrArg (_ ≫ ·)
+    (𝒜.deformationSliceRelativeConeHomologyIso_hom_app_equivariant k hIJ hJB ha hn g K)).trans
+      (Category.assoc _ _ _).symm
+
+/-- The components of `deformationSliceRelativeConeHomologyActionIso` commute with the
+restrictions: this is the naturality of `deformationSliceRelativeConeHomologyIso`, read through
+`absolutePartialSliceConeIso_hom_naturality_restriction`. -/
+private theorem deformationSliceRelativeConeHomologyActionIsoApp_hom_naturality_restriction
+    [T2Space X] {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) {a n : ℕ}
+    (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) {K L : (Compacts (TopCat.of X))ᵒᵖ}
+    (f : K ⟶ L) :
+    ((NatTrans.mappingConeFunctorFunctor (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB) ⋙
+      (Functor.whiskeringRight _ _ _).obj
+        (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)).map f).app
+        (SingleObj.star _) ≫
+        (𝒜.deformationSliceRelativeConeHomologyActionIsoApp k hIJ hJB ha hn L).hom =
+      (𝒜.deformationSliceRelativeConeHomologyActionIsoApp k hIJ hJB ha hn K).hom ≫
+        ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).map f).app
+          (SingleObj.star _) := by
+  let V := (partialVirtualCoefficients ρ k B).obj (SingleObj.star _)
+  -- The restrictions of the relative cone commute with the identification of the degrees.
+  have hdeg : ∀ (q : ℤ) (hq : d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) = q),
+      (relativeConeKPresheafOf V (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).map f ≫
+        eqToHom (congrArg (fun q ↦ (relativeConeKPresheafOf V (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) q).obj L) hq) =
+      eqToHom (congrArg (fun q ↦ (relativeConeKPresheafOf V (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) q).obj K) hq) ≫
+        (relativeConeKPresheafOf V (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) q).map f := by
+    rintro _ rfl
+    simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
+  have hp : d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) = n := by rw [hn, natCast_finrank_pi_finset]
+  have h₀ := ((reassoc_of% (𝒜.absolutePartialSliceConeIso_hom_naturality_restriction k hIJ hJB f))
+    _).trans ((congrArg (_ ≫ ·) (hdeg _ hp)).trans (Category.assoc _ _ _).symm)
+  have h := (HomologicalComplex.homologyMap_comp _ _ 0).symm.trans
+    ((congrArg (HomologicalComplex.homologyMap · 0) h₀).trans
+      (HomologicalComplex.homologyMap_comp _ _ 0))
+  refine ((reassoc_of% h) _).trans ?_
+  exact (congrArg (_ ≫ ·)
+    ((𝒜.deformationSliceRelativeConeHomologyIso k hIJ hJB ha hn).hom.naturality f)).trans
+      (Category.assoc _ _ _).symm
+
+/-- **The slice isomorphism on relative cones as an isomorphism of representations of `Γ_B`,
+natural in `K`.** Let `F = E_(B ∖ I)` and `o_S = k ⊗ o(E_S)`. For natural numbers
+`a = d + dim E_I` and `n = d + dim E_B`, the isomorphism of functors
+`(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_B ⥤ ModuleCat k)` from `H⁰` of the mapping cones of the map of
+chain actions of the boundary slice (`absolutePartialSliceChainActionInclusion`), on which `Γ_B`
+acts diagonally on the relative chains of the pairs and on `o_B^∨`, to the twisted `H⁰` of the
+relative cone `H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨` of
+`regLocusSliceTwistedRelativeConeHomology`, on which `Γ_B` acts through the restriction
+`Γ_B → Γ_J`. Its components are those of `deformationSliceRelativeConeHomologyIso`
+(`deformationSliceRelativeConeHomologyActionIso_hom_app_app`); that they commute with the actions
+is `deformationSliceRelativeConeHomologyIso_hom_app_equivariant`. Composed with `lim`, its source
+is `absolutePartialSliceInvariantHomology` in degree `0`. -/
+def deformationSliceRelativeConeHomologyActionIso [T2Space X] {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
+    NatTrans.mappingConeFunctorFunctor (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB) ⋙
+        (Functor.whiskeringRight _ _ _).obj
+          (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0) ≅
+      𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a ⋙
+        (Functor.whiskeringLeft _ _ _).obj (Finset.restrict₂MonoidHom Γ hJB).toFunctor :=
+  NatIso.ofComponents
+    (fun K ↦ NatIso.ofComponents
+      (fun _ ↦ 𝒜.deformationSliceRelativeConeHomologyActionIsoApp k hIJ hJB ha hn K)
+      (fun {x y} g ↦ by
+        obtain rfl : x = SingleObj.star _ := rfl
+        obtain rfl : y = SingleObj.star _ := rfl
+        exact 𝒜.deformationSliceRelativeConeHomologyActionIsoApp_hom_naturality k hIJ hJB ha hn K
+          g))
+    (fun f ↦ by
+      ext : 2
+      exact 𝒜.deformationSliceRelativeConeHomologyActionIsoApp_hom_naturality_restriction k hIJ
+        hJB ha hn f)
+
+/-- **The components of `deformationSliceRelativeConeHomologyActionIso`**: at a compact set `K`,
+the map on `H⁰` of `absolutePartialSliceConeIso` followed by the identification of the degree
+`d + ∑_(α ∈ B) dim E_α` with `n`, then the component of
+`deformationSliceRelativeConeHomologyIso`. -/
+theorem deformationSliceRelativeConeHomologyActionIso_hom_app_app [T2Space X] {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    ((𝒜.deformationSliceRelativeConeHomologyActionIso k hIJ hJB ha hn).hom.app K).app
+        (SingleObj.star _) =
+      HomologicalComplex.homologyMap ((𝒜.absolutePartialSliceConeIso k hIJ hJB K).hom ≫
+        eqToHom (by rw [hn, natCast_finrank_pi_finset])) 0 ≫
+      (𝒜.deformationSliceRelativeConeHomologyIso k hIJ hJB ha hn).hom.app K :=
   (rfl)
 
 end TauCeti.ImplicitAtlasWithBoundary
