@@ -21,7 +21,8 @@ dimension function `dim` (`TauCeti.IsCellLikeOn`, Pardon, Definition 6.1.2).
 * **The diamond property.** If `x ∈ U` and `σ x < u` with `dim u = dim (σ x) + 2`, then exactly
   two strata `t` lie strictly between `σ x` and `u`
   (`TauCeti.IsCellLikeOn.ncard_Ioo_eq_two`), and each has dimension `dim (σ x) + 1`
-  (`TauCeti.IsCellLikeOn.dim_eq_add_one_of_mem_Ioo`).
+  (`TauCeti.IsCellLikeOn.dim_eq_add_one_of_mem_Ioo`), so neither lies below the other
+  (`TauCeti.IsCellLikeOn.exists_Ioo_eq_pair`, which gives the two explicitly).
 
 The dimension half of the diamond property holds for a preorder `S` too, as Tau Ceti allows. In
 a preorder the stratum of `s` may be empty even where its closed stratum meets `U`; but some point
@@ -251,6 +252,27 @@ theorem ncard_Ioo_eq_two [Finite S] (h : IsCellLikeOn σ U dim) (hσ : IsStratif
     image_subtype_val_Iio_Ioi _
   rw [← himage, ncard_image_of_injective _ Subtype.val_injective, hcount]
 
+/-- **The diamond property, explicitly.** In a cell-like stratification `σ` by a finite poset on
+`U`, let `x ∈ U` and let `u` lie above `σ x` with `dim u = dim (σ x) + 2`. Then the strata
+strictly between `σ x` and `u` are two distinct strata `a` and `b`, both of dimension
+`dim (σ x) + 1`, with `¬ a ≤ b`. -/
+theorem exists_Ioo_eq_pair [Finite S] (h : IsCellLikeOn σ U dim) (hσ : IsStratification σ)
+    (hx : x ∈ U) (hu : σ x < u) (hdim : dim u = dim (σ x) + 2) :
+    ∃ a b, a ≠ b ∧ Ioo (σ x) u = {a, b} ∧ dim a = dim (σ x) + 1 ∧ dim b = dim (σ x) + 1 ∧
+      ¬a ≤ b := by
+  obtain ⟨a, b, hab, hIoo⟩ := ncard_eq_two.1 (h.ncard_Ioo_eq_two hσ hx hu hdim)
+  have ha : a ∈ Ioo (σ x) u := hIoo ▸ mem_insert a {b}
+  have hb : b ∈ Ioo (σ x) u := hIoo ▸ mem_insert_of_mem a rfl
+  have hda := h.dim_eq_add_one_of_mem_Ioo hx ha hdim
+  have hdb := h.dim_eq_add_one_of_mem_Ioo hx hb hdim
+  refine ⟨a, b, hab, hIoo, hda, hdb, fun hle ↦ ?_⟩
+  -- A point `z` of `U` in the stratum of `a` would give `dim a < dim b`.
+  obtain ⟨z, hzU, hz⟩ := h.inter_preimage_singleton_nonempty_iff.2 ⟨x, hx, ha.1.le⟩
+  rw [mem_preimage, mem_singleton_iff] at hz
+  have := h.dim_lt_of_lt hzU (hz ▸ lt_of_le_of_ne hle hab)
+  rw [hz] at this
+  omega
+
 /-- In a cell-like stratification on a manifold with boundary `(U, B)`, let `x ∈ U \ B` lie in
 the closed stratum of `s`. Then the stratum of `s` has a point of `U` off `B`. -/
 theorem exists_mem_preimage_singleton_notMem (h : IsCellLikeOn σ U dim) {B : Set X} {n : ℤ}
@@ -449,6 +471,15 @@ poset, if `σ x < u` and `dim u = dim (σ x) + 2`, then exactly two strata lie s
 theorem ncard_Ioo_eq_two [Finite S] (h : IsCellLike σ dim) {x : X} (hu : σ x < u)
     (hdim : dim u = dim (σ x) + 2) : (Ioo (σ x) u).ncard = 2 :=
   h.isCellLikeOn_univ.ncard_Ioo_eq_two h.isStratification (mem_univ x) hu hdim
+
+/-- **The diamond property, explicitly.** In a cell-like stratification by a finite poset, if
+`σ x < u` and `dim u = dim (σ x) + 2`, then the strata strictly between `σ x` and `u` are two
+distinct strata `a` and `b`, both of dimension `dim (σ x) + 1`, with `¬ a ≤ b`. -/
+theorem exists_Ioo_eq_pair [Finite S] (h : IsCellLike σ dim) {x : X} (hu : σ x < u)
+    (hdim : dim u = dim (σ x) + 2) :
+    ∃ a b, a ≠ b ∧ Ioo (σ x) u = {a, b} ∧ dim a = dim (σ x) + 1 ∧ dim b = dim (σ x) + 1 ∧
+      ¬a ≤ b :=
+  h.isCellLikeOn_univ.exists_Ioo_eq_pair h.isStratification (mem_univ x) hu hdim
 
 /-- In a cell-like stratification of a manifold with boundary `(X, B)`, let `x ∉ B` lie in the
 closed stratum of `s`. Then the stratum of `s` has a point off `B`. -/
