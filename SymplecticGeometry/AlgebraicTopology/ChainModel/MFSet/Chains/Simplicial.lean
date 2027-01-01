@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Comparison.Relative.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.IntCastULift
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.StdSimplexFace
 import SymplecticGeometry.LinearAlgebra.TensorProduct.ULift
 
@@ -53,7 +54,10 @@ as a chain over `ℤ` of `simplicial` by `SymplecticGeometry.MFSet.singularToSim
 `SymplecticGeometry.MFSet.singularToSimplicialChains` with `R = ULift ℤ`, followed by the
 multiplication `ULift ℤ ⊗[ℤ] M → M`, which commutes with base changed maps
 (`LinearMap.liftBaseChange_id_baseChange_ulift`). It commutes with the differentials and is natural
-in the space.
+in the space. Tensored with an element `r` of a commutative ring `R`, it is
+`singularToSimplicialChains` applied to `r` times the chain with its coefficients cast to `R` by
+`TopCat.uliftIntCastChainsHom` and read back on the space
+(`SymplecticGeometry.MFSet.tmul_singularToSimplicialIntChains`).
 
 On a pair `P` (Mathlib's `TopPair`), the relative chains `SymplecticGeometry.MFSet.relChains` of
 `simplicial` and Tau Ceti's relative singular chains `TopPair.singularChainComplex` are both
@@ -679,6 +683,40 @@ theorem tmul_singularToSimplicialIntChains_simplexChain (R : Type u) [CommRing R
       (singularToSimplicialChains K R n).hom (simplexChain σ ((a.down : R) * r)) := by
   rw [singularToSimplicialIntChains_simplexChain, singularToSimplicialChains_simplexChain,
     TensorProduct.tmul_smul, Family.chainsLof_tmul, TensorProduct.smul_tmul', zsmul_eq_mul]
+
+/-- The image of an integral singular chain `c` of `K`, tensored with `r`, is the image under
+`SymplecticGeometry.MFSet.singularToSimplicialChains` of `r` times the chain `c` with its
+coefficients cast to `R`: that is `TopCat.uliftIntCastChainsHom` in one universe, which lands in
+the chains of the universe lift of `K`, followed by the map back to `K`. -/
+theorem tmul_singularToSimplicialIntChains (R : Type u) [CommRing R] {n : ℕ}
+    (c : ((singularChains (ULift.{u} ℤ)).obj K).X n) (r : R) :
+    r ⊗ₜ[ℤ] singularToSimplicialIntChains K n c =
+      (singularToSimplicialChains K R n).hom (r •
+        ((singularChains R).map (TopCat.isoOfHomeo K.uliftFunctorObjHomeo.{u}).inv).f n
+          (TopCat.uliftIntCastChainsHom.{u, u} R K n c)) := by
+  -- Both sides are additive in `c`; compare them on simplices.
+  have h := singularChains_addMonoidHom_ext (R := ULift.{u} ℤ) ULift.ringEquiv
+    (f := (TensorProduct.mk ℤ R _ r).toAddMonoidHom.comp (singularToSimplicialIntChains K n))
+    (g := ((singularToSimplicialChains K R n).hom.toAddMonoidHom.comp
+      (DistribSMul.toAddMonoidHom _ r)).comp
+      ((((singularChains R).map
+        (TopCat.isoOfHomeo K.uliftFunctorObjHomeo.{u}).inv).f n).hom.toAddMonoidHom.comp
+        (TopCat.uliftIntCastChainsHom.{u, u} R K n)))
+    (fun s ↦ by
+      simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, TensorProduct.mk_apply,
+        DistribSMul.toAddMonoidHom_apply, tmul_singularToSimplicialIntChains_simplexChain]
+      rw [TopCat.uliftIntCastChainsHom_simplexChain, singularChains_map_f_simplexChain]
+      congr 1
+      rw [simplexChain_eq_smul, eq_comm, simplexChain_eq_smul, smul_smul]
+      -- The lifted simplex, followed by the map back to `K`, is `s`.
+      have hs : (TopCat.toSSet.map (TopCat.isoOfHomeo K.uliftFunctorObjHomeo.{u}).inv).app _
+          ((TopCat.toSSetUliftIso K).inv.app _ ((TopCat.toSSet.obj K).uliftFunctorObjEquiv _ s)) =
+          s := by
+        apply (K.toSSetObjEquiv _).injective
+        refine ContinuousMap.ext fun x ↦ ?_
+        simp
+      rw [hs, mul_comm])
+  exact DFunLike.congr_fun h c
 
 variable (K) in
 /-- The map `singularToSimplicialIntChains` commutes with the differentials, as

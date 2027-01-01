@@ -33,7 +33,13 @@ fundamental chain, and the generator of `c` along the restriction to `c` is the 
 `PLCell.stdSimplexIsoSimplex`, which carries standard orientations to standard orientations. So
 the chain map sends `r ⊗ z` in the summand of a generator `g` to `r` tensor the pushforward along
 the map of `g` of the fundamental singular chain of the top stratum of `τ.cell g.idx`
-(`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`). It is natural in
+(`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`). When the space and
+the ring are in the universe of `Y`, followed by the isomorphism
+`SymplecticGeometry.MFSet.simplicialChainsIso` with the singular chains, this is `r` times that
+pushforward with its coefficients cast from `ULift ℤ` to `R` by `TopCat.uliftIntCastChainsHom`
+(`MFSet.Triangulation.chainsToSimplicial_comp_simplicialChainsIso_hom_f_chainsLof_tmul`),
+since `r ⊗ c` for an integral singular chain `c` is read through that cast
+(`SymplecticGeometry.MFSet.tmul_singularToSimplicialIntChains`). It is natural in
 the space, and for the standard triangulation of the standard simplicial MF-set it is the identity
 (`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`).
 
@@ -50,6 +56,8 @@ the space, and for the standard triangulation of the standard simplicial MF-set 
   map over `ℤ` on the summand of a generator is the fundamental simplicial chain of its cell.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`: the chain map on
   the summand of a generator.
+* `MFSet.Triangulation.chainsToSimplicial_comp_simplicialChainsIso_hom_f_chainsLof_tmul`:
+  the same, as a singular chain.
 * `SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial`: the chain map is
   natural in the space.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`: for the
@@ -176,6 +184,41 @@ theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ}
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   rw [chainsToSimplicial_def, Family.chainsAlong_def, Family.chainsHom_f_chainsLof_tmul,
     intChainsAlong_cellMapFamilyHomAlong_intChainsLof]
+
+/-- **`chainsToSimplicial` on the summand of a generator, as a singular chain.** For a space `X`
+and a commutative ring `R` in the universe of `Y`, the chain map `chainsToSimplicial` followed by
+the isomorphism `SymplecticGeometry.MFSet.simplicialChainsIso` with the singular chains sends
+`r ⊗ z` in the summand of a generator `g` to `r` times the pushforward along the map of `g` of the
+fundamental singular chain of the top stratum of `τ.cell g.idx`, of the transport of `z` along
+`τ.cellIso g.idx`, moved to degree `n` and with its coefficients cast from `ULift ℤ` to `R` by
+`TopCat.uliftIntCastChainsHom`, which lands in the chains of the universe lift of the cell. -/
+theorem chainsToSimplicial_comp_simplicialChainsIso_hom_f_chainsLof_tmul {X : TopCat.{u}}
+    (R : Type u) [CommRing R] (hτ : τ.IsOrdered) {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
+    (r : R) (z : (Y.cell g.idx).orientation ⊤) :
+    ((τ.chainsToSimplicial X R hτ ≫ (simplicialChainsIso X R).hom).f n).hom
+        (Family.chainsLof R g (r ⊗ₜ z)) =
+      r • ((singularChains R).map ((TopCat.isoOfHomeo
+          (TopCat.of (τ.cell g.idx)).uliftFunctorObjHomeo.{u}).inv ≫
+            TopCat.ofHom (τ.generatorMap g))).f n
+        (TopCat.uliftIntCastChainsHom.{u, u} R (TopCat.of (τ.cell g.idx)) n
+          ((((singularChains (ULift.{u} ℤ)).obj (TopCat.of (τ.cell g.idx))).XIsoOfEq
+            (g.dim_top_triangulation τ)).hom.hom
+            ((τ.cell g.idx).fundamentalSingularChain ⊤
+              (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top
+                z)))) := by
+  rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, chainsToSimplicial_f_chainsLof_tmul,
+    fundamentalSimplicialChain_apply, ← TopCat.hom_ofHom (τ.generatorMap g),
+    ← singularToSimplicialIntChains_map, tmul_singularToSimplicialIntChains,
+    simplicialChainsIso_hom_f, ← simplicialChainsXIso_hom, ← simplicialChainsXIso_inv,
+    ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply,
+    ← TopCat.singularChains_map_f_uliftIntCastChainsHom, ← ModuleCat.comp_apply,
+    ← HomologicalComplex.comp_f, ← Functor.map_comp, TopCat.ofHom_hom]
+  -- The lift of the map of `g`, followed by the map back to `X`, is the map back to the cell
+  -- followed by the map of `g`. The two sides are glued by unification: the objects of the
+  -- first are written as `TopCat.of` of the underlying types, those of the second are not.
+  refine congrArg (fun φ ↦ r • (((singularChains R).map φ).f n).hom _) ?_
+  ext x
+  exact TopCat.uliftFunctorObjHomeo_symm_naturality_apply (TopCat.ofHom (τ.generatorMap g)) x
 
 section Naturality
 
