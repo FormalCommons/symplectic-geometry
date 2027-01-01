@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChainsCarrier.Model
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
+import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
 import TauCeti.AlgebraicTopology.Singular.Empty
 
 /-!
@@ -27,8 +28,8 @@ singular chain $x$ of degree $m + 2$ of $\mathrm{cell}(i)$ into $\mathrm{cell}(i
 along the zero section $\iota_0 : p \mapsto (p, 0)$, cap it with the pull-back $K_\sigma^* \tau$
 and push the result forward along the first projection: this is the singular chain
 `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap P R e σ m x` of degree `m` of
-$\mathrm{cell}(i)$. The cap product is Tau Ceti's, in the form
-`TopPair.absolutePushforwardCapChainMap` of the pairs $(\mathrm{cell}(i) \times \mathbb C,
+$\mathrm{cell}(i)$. The cap product is the library's `TopPair.absolutePushforwardCapChainMap`,
+built on Tau Ceti's cap product, of the pairs $(\mathrm{cell}(i) \times \mathbb C,
 \emptyset)$ and $(\mathrm{cell}(i), \emptyset)$, read back in the absolute chains through the
 quotient map onto the relative chains modulo the empty subspace, an isomorphism (Tau Ceti's
 `TopPair.singularChainComplexInclIso`). Then
@@ -55,9 +56,6 @@ chains of the simplices of the generators.
 
 ## Main definitions
 
-* `SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`,
-  `SymplecticGeometry.CircleMFSet.pairSectionBorelPairMap`: $K_\sigma$ and $k_\sigma$ as maps of
-  pairs out of pairs with empty subspace.
 * `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap`: the chains
   $x \mapsto p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$ of the base cell.
 * `SymplecticGeometry.CircleMFSet.fibreFillingInrChain`: the chain $c^{\mathrm{inr}}_g$ of a
@@ -97,57 +95,6 @@ variable {Y : CircleMFSet.{0}} (P : CirclePair.{0}) (R : Type) [CommRing R]
   (e : (Y.equivariantFamily (ULift.{0} circleUniversalSpace)).Section) {i : Y.base.ι}
   (σ : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj i)
 
-/-- **The model map as a map of pairs**: the model map
-$K_\sigma : \mathrm{cell}(i) \times \mathbb C \to L_X$ (`lineBundleModelMap`), from the pair
-$(\mathrm{cell}(i) \times \mathbb C, \emptyset)$ to the pair `lineBundlePair.obj P` of the Borel
-line bundle. -/
-def lineBundleModelPairMap :
-    TopPair.incl.obj (TopCat.of (Y.base.cell i × ℂ)) ⟶ lineBundlePair.obj P :=
-  TopPair.incl.map (TopCat.ofHom (Y := (lineBundlePair.obj P).fst) (lineBundleModelMap P e σ)) ≫
-    (lineBundlePair.obj P).j
-
-/-- On ambient spaces, `lineBundleModelPairMap` is the model map. -/
-theorem lineBundleModelPairMap_fst :
-    TopPair.Hom.fst (lineBundleModelPairMap P e σ) =
-      TopCat.ofHom (Y := (lineBundlePair.obj P).fst) (lineBundleModelMap P e σ) :=
-  (rfl)
-
-/-- **The map $k_\sigma$ as a map of pairs**: the map
-$k_\sigma : p \mapsto [\sigma(p, 0)_1, e_i(p, 0)_1]$ of `pairSectionBorelFamilyHom`, from the pair
-$(\mathrm{cell}(i), \emptyset)$ to the Borel pair `base.obj P`. -/
-def pairSectionBorelPairMap :
-    TopPair.incl.obj (TopCat.of (Y.base.cell i)) ⟶ circleBorel.base.obj P :=
-  TopPair.incl.map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
-    ((pairSectionBorelFamilyHom P e).app i σ)) ≫ (circleBorel.base.obj P).j
-
-/-- On ambient spaces, `pairSectionBorelPairMap` is the map $k_\sigma$. -/
-theorem pairSectionBorelPairMap_fst :
-    TopPair.Hom.fst (pairSectionBorelPairMap P e σ) =
-      TopCat.ofHom (Y := (circleBorel.base.obj P).fst) ((pairSectionBorelFamilyHom P e).app i σ) :=
-  (rfl)
-
-/-- **The model map lies over $k_\sigma$, as maps of pairs**: `lineBundleModelPairMap` followed by
-the projection of the Borel line bundle pair is the first projection of
-$\mathrm{cell}(i) \times \mathbb C$ followed by `pairSectionBorelPairMap`. -/
-theorem lineBundleModelPairMap_comp_lineBundleProj :
-    lineBundleModelPairMap P e σ ≫ lineBundleProj.app P =
-      TopPair.incl.map (TopCat.ofHom (ContinuousMap.fst : C(Y.base.cell i × ℂ, Y.base.cell i))) ≫
-        pairSectionBorelPairMap P e σ := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  exact (lineBundleProj_app_fst_apply _).trans (proj_lineBundleModelMap P e σ x)
-
-/-- **The model map on the zero section, as maps of pairs**: the zero section
-$p \mapsto (p, 0)$ of $\mathrm{cell}(i) \times \mathbb C$ followed by `lineBundleModelPairMap` is
-`pairSectionBorelPairMap` followed by the zero section of the Borel line bundle pair. -/
-theorem prodMk_zero_comp_lineBundleModelPairMap :
-    TopPair.incl.map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
-        (ContinuousMap.const _ (0 : ℂ)))) ≫ lineBundleModelPairMap P e σ =
-      pairSectionBorelPairMap P e σ ≫ lineBundleZeroSection.app P := by
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext p
-  exact (lineBundleModelMap_mk_zero P e σ p).trans (lineBundleZeroSection_app_fst_apply _).symm
-
 /-- **Capping with the pulled-back Thom cochain in the model.** In degree `m + 2`, the map from the
 singular chains of the base cell $\mathrm{cell}(i)$ to those of degree `m` which sends `x` to
 $p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$: the pushforward along the zero section
@@ -174,6 +121,29 @@ def lineBundleModelThomCap (m : ℕ) :
     (inv ((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplexπ
       (ModuleCat.of R R))).f m
 
+/-- `lineBundleModelThomCap` is the pushforward along the zero section, then the quotient onto the
+relative chains modulo the empty subspace, the cap product with the pulled-back Thom cochain and
+the inverse of the quotient map of the base cell. -/
+theorem lineBundleModelThomCap_def (m : ℕ) :
+    lineBundleModelThomCap P R e σ m =
+      ((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
+          (ContinuousMap.const _ (0 : ℂ))))).f (m + 2) ≫
+        ((TopPair.incl.obj (TopCat.of (Y.base.cell i × ℂ))).singularChainComplexπ
+          (ModuleCat.of R R)).f (m + 2) ≫
+        (TopPair.absolutePushforwardCapChainMap
+          (TopPair.incl.map
+            (TopCat.ofHom (ContinuousMap.fst : C(Y.base.cell i × ℂ, Y.base.cell i))))
+          (ModuleCat.of R R) _
+          ((SSet.chainComplexMap
+            (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
+            (ModuleCat.of R R)).f _ ≫ thomCochain R P)
+          (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2) ≫
+        (((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplex
+          (ModuleCat.of R R)).extendXIso _ (by simp)).hom ≫
+        (inv ((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplexπ
+          (ModuleCat.of R R))).f m :=
+  (rfl)
+
 /-- **The comparison map on the chains pushed forward along $k_\sigma$.** For a singular chain `x`
 of degree `m + 2` of the base cell $\mathrm{cell}(i)$: the relative chain of $(k_\sigma)_* x$ of
 the Borel pair, pushed forward along the zero section $s$ of the Borel line bundle, capped with the
@@ -196,27 +166,6 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
           ((((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
             ((pairSectionBorelFamilyHom P e).app i σ))).f m).hom
               ((lineBundleModelThomCap P R e σ m).hom x))) := by
-  -- The quotient maps onto relative chains commute with the pushforwards along `k_σ` and `ι₀`.
-  have hk (j : ℕ) : ((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
-      ((pairSectionBorelFamilyHom P e).app i σ))).f j ≫
-      ((circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R)).f j =
-      ((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplexπ
-        (ModuleCat.of R R)).f j ≫
-      (TopPair.singularChainComplexMap (pairSectionBorelPairMap P e σ) (ModuleCat.of R R)).f j :=
-    (comp_f _ _ j).symm.trans ((congr_hom (TopPair.singularChainComplexπ_pair_naturality
-      (pairSectionBorelPairMap P e σ) (ModuleCat.of R R)) j).trans (comp_f _ _ j))
-  have h0 : ((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
-      (ContinuousMap.const _ (0 : ℂ))))).f (m + 2) ≫
-      ((TopPair.incl.obj (TopCat.of (Y.base.cell i × ℂ))).singularChainComplexπ
-        (ModuleCat.of R R)).f (m + 2) =
-      ((TopPair.incl.obj (TopCat.of (Y.base.cell i))).singularChainComplexπ
-        (ModuleCat.of R R)).f (m + 2) ≫
-      (TopPair.singularChainComplexMap (TopPair.incl.map (TopCat.ofHom
-        ((ContinuousMap.id (Y.base.cell i)).prodMk (ContinuousMap.const _ (0 : ℂ)))))
-        (ModuleCat.of R R)).f (m + 2) :=
-    (comp_f _ _ _).symm.trans ((congr_hom (TopPair.singularChainComplexπ_pair_naturality
-      (TopPair.incl.map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
-        (ContinuousMap.const _ (0 : ℂ))))) (ModuleCat.of R R)) _).trans (comp_f _ _ _))
   -- The cap product is natural along `K_σ` over `k_σ`.
   have hnat := congr_hom (TopPair.absolutePushforwardCapChainMap_naturality (lineBundleProj.app P)
     (ModuleCat.of R R) _ (lineBundleModelPairMap P e σ) _ _
@@ -243,16 +192,17 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
         (ModuleCat.of R R)).f m).hom (((inv ((TopPair.incl.obj (TopCat.of
           (Y.base.cell i))).singularChainComplexπ (ModuleCat.of R R))).f m).hom y) = y := by
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, hinv, ModuleCat.id_apply]
-  have ap {A B B' C : ModuleCat.{0} R} {f : A ⟶ B} {g : B ⟶ C} {f' : A ⟶ B'} {g' : B' ⟶ C}
-      (h : f ≫ g = f' ≫ g') (y : A) : g.hom (f.hom y) = g'.hom (f'.hom y) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, h, ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- The intermediate modules of the two sides are written as singular chains of a space or as the
-  -- ambient chains of a pair, which agree only up to unfolding `singularChains`, so the rewrites
-  -- are up to instances.
-  erw [ap (hk (m + 2)), ap hs, ← ap h0, ap hnat, extendMap_f _ _ (i := m) (by simp), ap (hk m),
-    lineBundleModelThomCap]
+  -- The quotient maps onto relative chains commute with the pushforwards along `k_σ` and `ι₀`
+  -- (`TopPair.singularChainComplexπ_f_singularChains_map_f_apply`). The intermediate modules of the
+  -- two sides are written as singular chains of a space or as the ambient chains of a pair, which
+  -- agree only up to unfolding `singularChains`, so the rewrites are up to instances.
+  rw [← pairSectionBorelPairMap_fst]
+  erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply, elementwise_of% hs,
+    elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp),
+    TopPair.singularChainComplexπ_f_singularChains_map_f_apply, lineBundleModelThomCap_def]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  erw [hinv']
+  erw [hinv', TopPair.singularChainComplexπ_f_singularChains_map_f_apply (TopPair.incl.map
+    (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk (ContinuousMap.const _ (0 : ℂ)))))]
   -- The two sides differ only in applying the same linear maps by `ModuleCat.Hom.hom` or by the
   -- structure projection `ModuleCat.Hom.hom'`, equal by definition.
   rfl
@@ -294,8 +244,8 @@ equivariant map `σ` over it, and `r : R`. The chain map `circleChains.thomCompa
 sends the value of `fibreFillingCochain P R e τ hτ w` on `r` times `g`, with the standard
 orientation, in cochain degree $-(n+1)$, to `r` times the relative chain of the Borel pair of the
 pushforward of `fibreFillingInrChain P R e τ hτ w f σ` along the map
-$k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^n$ to $B(X)$, in the same cochain degree
-of `(circleChains.baseChains R).obj P`. -/
+$k_g : p \mapsto [\sigma(p, 0)_1, e_f(p, 0)_1]$ from $\Delta^n$ to $B(X)$, in the same cochain
+degree of `(circleChains.baseChains R).obj P`. -/
 theorem thomComparisonInr_f_fibreFillingCochain_v_chainsLof (n : ℕ) {p : ℤ}
     (hp : (embeddingUpIntLE (-1)).f n = p) (hq : (embeddingUpIntLE 1).f (n + 2) = p)
     (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
@@ -323,38 +273,20 @@ theorem thomComparisonInr_f_fibreFillingCochain_v_chainsLof (n : ℕ) {p : ℤ}
                 (fibreFillingInrChain P R e τ hτ w f σ))))) := by
   rw [fibreFillingCochain_v_chainsLof P R e τ hτ w n hp hq (add_zero p) f σ r, map_smul]
   congr 1
-  rw [circleChains.thomComparisonInr_def, extendMap_f _ _ hq]
-  -- The modules of the composite are written with `TopPair.singularChainComplexFunctor` or
-  -- through `TopPair.singularChainComplex`, equal by `TopPair.singularChainComplexFunctor_obj_obj`,
-  -- so the composite is split, and the quotient map read off, up to instances.
-  erw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-    circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv (R := R) 1
-      (circleBorel.base.obj P) hq]
-  -- Through the identifications of the two forms of the relative chains, the zero section
-  -- followed by `thomCapMap` is the zero section followed by the cap product.
-  have h := congr_hom (show eqToHom (TopPair.singularChainComplexFunctor_obj_obj
-      (C := ModuleCat.{0} R) (circleBorel.base.obj P) (ModuleCat.of R R)).symm ≫
-      ((TopPair.singularChainComplexFunctor (ModuleCat.{0} R)).obj (ModuleCat.of R R)).map
-        (lineBundleZeroSection.app P) ≫ circleChains.thomCapMap R P =
-      TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R) ≫
-        TopPair.absolutePushforwardCapChainMap (lineBundleProj.app P) (ModuleCat.of R R) _
+  erw [circleChains.thomComparisonInr_f_chainsFunctorπ_f_extendXIso_inv R P n hq]
+  -- Through the identifications of the two forms of the relative chains, `thomCapMap` is the cap
+  -- product.
+  have h : eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{0} R)
+      (lineBundlePair.obj P) (ModuleCat.of R R)).symm ≫ circleChains.thomCapMap R P =
+      TopPair.absolutePushforwardCapChainMap (lineBundleProj.app P) (ModuleCat.of R R) _
           (thomCochain R P) (d_comp_thomCochain R P) ≫
-        extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ by
-    rw [TopPair.singularChainComplexFunctor_obj_map, circleChains.thomCapMap_def]
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]) (n + 2)
-  rw [comp_f, comp_f, comp_f, comp_f, extendMap_f _ _ (i := n) (by simp)] at h
-  have ap {A B B' C : ModuleCat.{0} R} {f : A ⟶ B} {g : B ⟶ C} {f' : A ⟶ B'} {g' : B' ⟶ C}
-      (h : f ≫ g = f' ≫ g') (y : A) : g.hom (f.hom y) = g'.hom (f'.hom y) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, h, ModuleCat.hom_comp, LinearMap.comp_apply]
-  erw [ap h]
-  conv_lhs => erw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_comp]
-  simp only [LinearMap.coe_comp, Function.comp_apply]
+        extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
+    rw [circleChains.thomCapMap_def, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  rw [congr_hom h (n + 2), comp_f, extendMap_f _ _ (i := n) (by simp)]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   erw [absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply P R e σ n
     (fibreFillingChain τ hτ R w f)]
   rw [Iso.inv_hom_id_apply, fibreFillingInrChain_def]
-  -- The two sides differ only in applying the same linear maps by `ModuleCat.Hom.hom` or by the
-  -- structure projection `ModuleCat.Hom.hom'`, equal by definition.
-  rfl
 
 end Generator
 

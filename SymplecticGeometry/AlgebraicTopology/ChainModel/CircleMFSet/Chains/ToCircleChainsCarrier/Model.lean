@@ -71,7 +71,14 @@ the base cell is the simplex $\Delta^n$. This file proves:
   keeps $z = 0$ and $z \neq 0$
   (`SymplecticGeometry.CircleMFSet.faceRotation_snd_eq_zero_iff`) and commutes with the scaling
   of `z` by real numbers, hence with the radial homotopy $(s, (q, z)) \mapsto (q, s z)$
-  (`SymplecticGeometry.CircleMFSet.faceRotation_mk_smul`).
+  (`SymplecticGeometry.CircleMFSet.faceRotation_mk_smul`);
+* as maps of pairs out of pairs with empty subspace
+  (`SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`,
+  `SymplecticGeometry.CircleMFSet.pairSectionBorelPairMap`), $K_\sigma$ lies over $k_\sigma$
+  (`SymplecticGeometry.CircleMFSet.lineBundleModelPairMap_comp_lineBundleProj`) and is the zero
+  section after $k_\sigma$ on $\mathrm{cell}(i) \times \{0\}$
+  (`SymplecticGeometry.CircleMFSet.prodMk_zero_comp_lineBundleModelPairMap`), which is the form
+  that the naturality of the cap product along $K_\sigma$ takes.
 
 These are the properties of the model map of the proof of [Pardon2016, Lemma 8.7.10] on which the
 comparison of the cocycle `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle` with the
@@ -83,6 +90,9 @@ cap product by the Thom cocycle rests.
 * `SymplecticGeometry.CircleMFSet.totalCellRadialHomotopy`: the radial homotopy from
   $(p, a) \mapsto (p, 0)$ to $(p, a) \mapsto (p, \mathrm{toCircle}(a))$.
 * `SymplecticGeometry.CircleMFSet.faceRotation`: the face rotation $\varphi_t \times r_t$.
+* `SymplecticGeometry.CircleMFSet.lineBundleModelPairMap`,
+  `SymplecticGeometry.CircleMFSet.pairSectionBorelPairMap`: $K_\sigma$ and $k_\sigma$ as maps of
+  pairs.
 
 ## Main results
 
@@ -390,6 +400,61 @@ theorem lineBundleModelMap_comp_faceRotation (t : (Y.base.cell i).Idx) :
     (lineBundleModelMap P e σ).comp (faceRotation Y i t) =
       lineBundleModelMap P e ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) :=
   ContinuousMap.ext fun x ↦ (lineBundleModelMap_res_apply P e σ t x).symm
+
+/-! ### The model map and $k_\sigma$ as maps of pairs -/
+
+/-- **The model map as a map of pairs**: the model map
+$K_\sigma : \mathrm{cell}(i) \times \mathbb C \to L_X$ (`lineBundleModelMap`), from the pair
+$(\mathrm{cell}(i) \times \mathbb C, \emptyset)$ to the pair `lineBundlePair.obj P` of the Borel
+line bundle. -/
+def lineBundleModelPairMap :
+    TopPair.incl.obj (TopCat.of (Y.base.cell i × ℂ)) ⟶ lineBundlePair.obj P :=
+  TopPair.incl.map (TopCat.ofHom (Y := (lineBundlePair.obj P).fst) (lineBundleModelMap P e σ)) ≫
+    (lineBundlePair.obj P).j
+
+/-- On ambient spaces, `lineBundleModelPairMap` is the model map. -/
+theorem lineBundleModelPairMap_fst :
+    TopPair.Hom.fst (lineBundleModelPairMap P e σ) =
+      TopCat.ofHom (Y := (lineBundlePair.obj P).fst) (lineBundleModelMap P e σ) :=
+  (rfl)
+
+/-- **The map $k_\sigma$ as a map of pairs**: the map
+$k_\sigma : p \mapsto [\sigma(p, 0)_1, e_i(p, 0)_1]$ of `pairSectionBorelFamilyHom`, from the pair
+$(\mathrm{cell}(i), \emptyset)$ to the Borel pair `base.obj P`. -/
+def pairSectionBorelPairMap :
+    TopPair.incl.obj (TopCat.of (Y.base.cell i)) ⟶ circleBorel.base.obj P :=
+  TopPair.incl.map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
+    ((pairSectionBorelFamilyHom P e).app i σ)) ≫ (circleBorel.base.obj P).j
+
+/-- On ambient spaces, `pairSectionBorelPairMap` is the map $k_\sigma$. -/
+theorem pairSectionBorelPairMap_fst :
+    TopPair.Hom.fst (pairSectionBorelPairMap P e σ) =
+      TopCat.ofHom (Y := (circleBorel.base.obj P).fst) ((pairSectionBorelFamilyHom P e).app i σ) :=
+  (rfl)
+
+/-- **The model map lies over $k_\sigma$, as maps of pairs**: `lineBundleModelPairMap` followed by
+the projection of the Borel line bundle pair is the first projection of
+$\mathrm{cell}(i) \times \mathbb C$ followed by `pairSectionBorelPairMap`. -/
+theorem lineBundleModelPairMap_comp_lineBundleProj :
+    lineBundleModelPairMap P e σ ≫ lineBundleProj.app P =
+      TopPair.incl.map (TopCat.ofHom (ContinuousMap.fst : C(Y.base.cell i × ℂ, Y.base.cell i))) ≫
+        pairSectionBorelPairMap P e σ := by
+  refine TopPair.hom_ext_of_fst _ ?_
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, lineBundleModelPairMap_fst,
+    pairSectionBorelPairMap_fst, lineBundleProj_app_fst]
+  exact TopCat.hom_ext (thomPairProj_comp_lineBundleModelMap P e σ)
+
+/-- **The model map on the zero section, as maps of pairs**: the zero section
+$p \mapsto (p, 0)$ of $\mathrm{cell}(i) \times \mathbb C$ followed by `lineBundleModelPairMap` is
+`pairSectionBorelPairMap` followed by the zero section of the Borel line bundle pair. -/
+theorem prodMk_zero_comp_lineBundleModelPairMap :
+    TopPair.incl.map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
+        (ContinuousMap.const _ (0 : ℂ)))) ≫ lineBundleModelPairMap P e σ =
+      pairSectionBorelPairMap P e σ ≫ lineBundleZeroSection.app P := by
+  refine TopPair.hom_ext_of_fst _ ?_
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, lineBundleModelPairMap_fst,
+    pairSectionBorelPairMap_fst]
+  exact TopCat.hom_ext (lineBundleModelMap_comp_prodMk_zero P e σ)
 
 end CircleMFSet
 

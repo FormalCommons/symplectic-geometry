@@ -398,13 +398,8 @@ private lemma thomComparisonInr_f_fibrePointChain (w : circle.orientation ⊤) :
           ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of K K)).f 2
             (((base.obj P).singularChainComplexπ (ModuleCat.of K K)).f 2
               (singularFibrePointChain K P v w)))) := by
-  rw [thomComparisonInr_def, fibrePointChain_apply,
-    extendMap_f _ _ (show (ComplexShape.embeddingUpIntLE 1).f 2 = -1 from rfl)]
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
-  rw [TopPair.singularChainComplexFunctor_obj_map]
-  congr 1
-  simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc, eqToHom_trans_assoc,
-    eqToHom_refl, Category.id_comp]
+  rw [fibrePointChain_apply]
+  exact thomComparisonInr_f_chainsFunctorπ_f_extendXIso_inv K P 0 rfl _
 
 /-- **The augmentation of the comparison map on the cycle of a fibre circle is the Thom cocycle**:
 for a circle pair `P` with empty subspace, a point `v` of $E(Y)$ and `w` in the orientation module
