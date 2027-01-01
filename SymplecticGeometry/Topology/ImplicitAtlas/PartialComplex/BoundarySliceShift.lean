@@ -32,10 +32,12 @@ the boundary atlas's partial virtual complex with the shift of the physical boun
   atlas's `partialVirtualSliceComplex`. It is the map of invariant chains induced by the inverse
   of `deformationSliceBoundaryPairIso`, after undoing Tau Ceti's signed reindexing
   `boundaryInvariantChainsShiftIso`.
-* `boundaryPartialSliceComplexShiftIso_hom_app_f`: in cochain degree `q` its component is
-  `(-1)^(q + 1)` times the map of invariant chains of the same dimension induced by the
-  isomorphism of pairs, the sign of the reindexing
-  (`invariantChainsFunctorReindexIso_inv_app_f`).
+* `boundaryPartialSliceComplexShiftIso_hom_app_f` and
+  `boundaryPartialSliceComplexShiftIso_inv_app_f`: in cochain degree `q` the components of the
+  isomorphism and of its inverse are `(-1)^(q + 1)` times the maps of invariant chains of the
+  same dimension induced by the inverse of the isomorphism of pairs and by the isomorphism of
+  pairs. The sign is that of the reindexing
+  (`invariantChainsFunctorReindexIso_hom_app_f`).
 
 The construction follows that of Tau Ceti's
 `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexShiftIso` and
@@ -127,6 +129,47 @@ theorem deformationSliceBoundaryPairIsoApp_hom_app {I J B : Finset A} (hIJ : I �
         (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB)
         (𝒜.mem_compl_deformationSliceSupportHom_boundaryAtlas_iff hIJ hJB K.unop)).hom :=
   (rfl)
+
+/-- The inverse of the isomorphism of pairs over `K` is induced by the inverse of
+`deformationSliceBoundaryHomeomorph`. -/
+theorem deformationSliceBoundaryPairIsoApp_inv_app {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α)) :
+    (𝒜.deformationSliceBoundaryPairIsoApp hIJ hJB K).inv.app Y =
+      (TopPair.ofSubsetIso
+        (X := TopCat.of (((α : ↥(B \ I)) → E α) ×
+          𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ))
+        (Y := TopCat.of (𝒜.deformationSliceBoundary hIJ hJB))
+        (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB)
+        (𝒜.mem_compl_deformationSliceSupportHom_boundaryAtlas_iff hIJ hJB K.unop)).inv :=
+  (rfl)
+
+/-- The isomorphism of pairs over `K` is `deformationSliceBoundaryHomeomorph`. -/
+@[simp]
+theorem deformationSliceBoundaryPairIsoApp_hom_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
+    -- Stated in the type of the right side: the ambient space of the target pair is that type
+    -- only by definition, so `simp` could not close the `a = a` left after the rewrite.
+    Eq (α := 𝒜.deformationSliceBoundary hIJ hJB)
+      (TopPair.Hom.fst ((𝒜.deformationSliceBoundaryPairIsoApp hIJ hJB K).hom.app Y) q)
+      (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB q) := by
+  rw [deformationSliceBoundaryPairIsoApp_hom_app, TopPair.ofSubsetIso_hom]
+  exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of _) _ _ q
+
+/-- The inverse of the isomorphism of pairs over `K` is the inverse of
+`deformationSliceBoundaryHomeomorph`. -/
+@[simp]
+theorem deformationSliceBoundaryPairIsoApp_inv_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
+    (q : 𝒜.deformationSliceBoundary hIJ hJB) :
+    -- Stated in the type of the right side, as
+    -- `deformationSliceBoundaryPairIsoApp_hom_app_fst_apply`.
+    Eq (α := ((α : ↥(B \ I)) → E α) ×
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ)
+      (TopPair.Hom.fst ((𝒜.deformationSliceBoundaryPairIsoApp hIJ hJB K).inv.app Y) q)
+      ((𝒜.deformationSliceBoundaryHomeomorph hIJ hJB).symm q) := by
+  rw [deformationSliceBoundaryPairIsoApp_inv_app, TopPair.ofSubsetIso_inv]
+  exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of _) _ _ q
 
 /-- The isomorphisms of pairs commute with the restrictions to a smaller compact set. -/
 @[reassoc]
