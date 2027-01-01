@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.TriangulatedTransfer
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
 # The chain map into the cone of the Borel projection: the component in the base
@@ -58,6 +59,14 @@ written with the index `(n, f)` the transport is the identity
 * `SymplecticGeometry.CircleMFSet.fibreFillingPushforward_chainsLof`,
   `SymplecticGeometry.CircleMFSet.fibreFillingCochain_v_chainsLof`: their values on a generator
   with the standard orientation.
+* `SymplecticGeometry.CircleMFSet.singularChains_d_map_fibreFillingChain`,
+  `SymplecticGeometry.CircleMFSet.singularChains_d_map_fibreFillingChain_zero`: the boundary of
+  $(k_g)_* D_f$. For a generator `g` of degree `n + 1` it is the image under
+  `fibreFillingPushforward` of the differential of `g`, plus $(-1)^{n+1} (k_g)_* P_f$ with $P_f$ =
+  `SymplecticGeometry.CircleMFSet.projectedFundamentalChain`; for a generator of degree `0` it is
+  $(k_g)_* P_f$. This pushes `SymplecticGeometry.CircleMFSet.singularChains_d_fibreFillingChain`
+  forward along $k_g$: the face of `g` opposite to the vertex `i` has the map $k_g \circ d^i$
+  (`SymplecticGeometry.MFSet.app_cast_face_val_simplexFacet_singular`).
 
 ## References
 
@@ -163,6 +172,105 @@ theorem fibreFillingPushforward_chainsLof {n : ℕ}
   rw [fibreFillingPushforward_chainsLof_tmul,
     PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul,
     HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.id_apply]
+
+/-- **The boundary of a pushed-forward filling chain in degree `0`** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. For a singular `0`-simplex `f` of `E/S¹`, an equivariant map `σ` over it and
+`r : R`, the singular boundary of `r` times the pushforward of `fibreFillingChain τ hτ R w f`
+along the map $k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^0$ to $B(X)$ is `r` times
+the pushforward along $k_g$ of `projectedFundamentalChain τ hτ R w f`. -/
+theorem singularChains_d_map_fibreFillingChain_zero
+    (f : C(PLCell.simplex.{0} 0, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨0⟩, f⟩)
+    (r : R) :
+    (((singularChains R).obj (circleBorel.base.obj P).fst).d 2 1).hom
+        (r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{0} 0))
+          (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
+          ((pairSection _ e ≫
+            (simplicial hE).orbitFamilyHom
+              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
+            (simplicial hE).base.cellMapFamilyMap
+              ((MulActionHom.fst Circle
+                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
+                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
+            σ))).f 2).hom
+          (fibreFillingChain τ hτ R w f)) =
+      r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{0} 0))
+          (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
+          ((pairSection _ e ≫
+            (simplicial hE).orbitFamilyHom
+              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
+            (simplicial hE).base.cellMapFamilyMap
+              ((MulActionHom.fst Circle
+                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
+                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
+            σ))).f 1).hom
+          (projectedFundamentalChain τ hτ R w f) := by
+  rw [map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, HomologicalComplex.Hom.comm,
+    ModuleCat.hom_comp, LinearMap.comp_apply, singularChains_d_fibreFillingChain_zero]
+
+/-- **The boundary of a pushed-forward filling chain** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. Let `g` be the generator of degree `n + 1` of the equivariant chains of
+`simplicial hE` on the ambient space `X` of `P` with index a singular `(n + 1)`-simplex `f` of
+`E/S¹` and an equivariant map `σ` over it, and `r : R`. The singular boundary of `r` times the
+pushforward of `fibreFillingChain τ hτ R w f` along the map
+$k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$ from $\Delta^{n+1}$ to $B(X)$ is the image under
+`fibreFillingPushforward P R e τ hτ w n` of the differential of `r` times `g`, with the standard
+orientation, plus `(-1) ^ (n + 1)` times `r` times the pushforward along $k_g$ of
+`projectedFundamentalChain τ hτ R w f`. -/
+theorem singularChains_d_map_fibreFillingChain {n : ℕ}
+    (f : C(PLCell.simplex.{0} (n + 1), orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n + 1⟩, f⟩)
+    (r : R) :
+    (((singularChains R).obj (circleBorel.base.obj P).fst).d (n + 1 + 2) (n + 2)).hom
+        (r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{0} (n + 1)))
+          (Y := (circleBorel.base.obj P).fst) (TopCat.ofHom
+          ((pairSection _ e ≫
+            (simplicial hE).orbitFamilyHom
+              ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
+            (simplicial hE).base.cellMapFamilyMap
+              ((MulActionHom.fst Circle
+                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
+                (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
+            σ))).f (n + 1 + 2)).hom
+          (fibreFillingChain τ hτ R w f)) =
+      (fibreFillingPushforward P R e τ hτ w n).hom
+          ((((simplicial hE).chains (CirclePair.forget.obj P).fst R).d (n + 1) n).hom
+            (MFSet.Family.chainsLof R
+              (⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+                ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator
+                  (n + 1))
+              (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) +
+        (-1 : ℤ) ^ (n + 1) • r • (((singularChains R).map (Y := (circleBorel.base.obj P).fst)
+          (TopCat.ofHom
+            ((pairSection _ e ≫
+              (simplicial hE).orbitFamilyHom
+                ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace) ≫
+              (simplicial hE).base.cellMapFamilyMap
+                ((MulActionHom.fst Circle
+                  ((CirclePair.forget.obj P).fst × ULift.{0} circleUniversalSpace)
+                  (simplicial hE).space).orbitRelQuotientContinuousMap continuous_fst)).app _
+              σ))).f (n + 2)).hom
+          (projectedFundamentalChain τ hτ R w f) := by
+  -- The differential of `g` is the alternating sum of the generators of its faces, and that of
+  -- the filling chain is `singularChains_d_fibreFillingChain`, pushed forward along `k_g`.
+  rw [MFSet.chains_d_chainsLof_singular_cast
+      (F := (simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst) R f σ r,
+    map_sum, map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+    HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
+    singularChains_d_fibreFillingChain, map_add, map_sum, smul_add, Finset.smul_sum, map_zsmul,
+    smul_comm r ((-1 : ℤ) ^ (n + 1))]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  -- The image of the face of `g` opposite to `i` is `k_g ∘ dⁱ`.
+  rw [map_zsmul, map_zsmul, fibreFillingPushforward_chainsLof,
+    MFSet.app_cast_face_val_simplexFacet_singular, smul_comm r]
+  congr 2
+  -- `singularChains_d_fibreFillingChain` applies the pushforward along `dⁱ` by
+  -- `ConcreteCategory.hom`, and the goal the pushforward along the composite by
+  -- `ModuleCat.Hom.hom`; so `rw` does not match, and the last step is that change.
+  erw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, ← Functor.map_comp,
+    ← TopCat.ofHom_comp]
+  rfl
 
 /-- **The cochain of the filling chains into the chains of the Borel base.** For a circle pair `P`
 with ambient space `X`: the cochain of degree `0` from the equivariant chains of `simplicial hE`
