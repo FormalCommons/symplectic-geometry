@@ -22,8 +22,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Geometry.Manifold.Boundary.Invariance.Homeomorph
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.Boundary.OutwardField
 import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
@@ -70,9 +69,8 @@ the proof of Tau Ceti's `TauCeti.mpullback_flowOf_comp_mextDeriv_apply`.
 
 * `SymplecticGeometry.IsStrongFilling.mono`: the open set may be shrunk to any smaller open
   neighbourhood of the boundary.
-* `TauCeti.IsOutwardPointingField.mpullback` and `SymplecticGeometry.IsStrongFilling.pullback`:
-  along a diffeomorphism `Φ : W' → W` of manifolds with boundary, an outward field `Y` pulls back
-  to the outward field `Φ^* Y`, and a strong filling `(σ, U, Y)` to `(Φ^* σ, Φ⁻¹ U, Φ^* Y)`.
+* `SymplecticGeometry.IsStrongFilling.pullback`: along a diffeomorphism `Φ : W' → W` of manifolds
+  with boundary, a strong filling `(σ, U, Y)` pulls back to `(Φ^* σ, Φ⁻¹ U, Φ^* Y)`.
 * `SymplecticGeometry.IsStrongFilling.of_contMDiffOn`: a field that is smooth only on `U` agrees,
   near the boundary, with the field of a strong filling.
 * `SymplecticGeometry.IsStrongFilling.isContactType`: the boundary inclusion is of contact type,
@@ -87,10 +85,9 @@ the proof of Tau Ceti's `TauCeti.mpullback_flowOf_comp_mextDeriv_apply`.
 
 ## Implementation notes
 
-For the pull-back along `Φ`, `Φ` maps the boundary onto the boundary
-(`Homeomorph.image_boundary`), and `dΦ` carries `Φ^* Y` to `Y`
-(`Diffeomorph.mfderiv_apply_mpullback`) and outward vectors exactly to outward vectors
-(`TauCeti.isOutwardPointing_mfderiv_iff`). The form stays symplectic by
+For the pull-back along `Φ`, the field `Φ^* Y` is outward by
+`TauCeti.IsOutwardPointingField.mpullback`, and `Φ⁻¹ U` contains the boundary by
+`Diffeomorph.preimage_boundary`. The form stays symplectic by
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville on `Φ⁻¹ U` by the
 pointwise naturality of the Lie derivative, `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`, as
 in the proof of `SymplecticGeometry.IsWeinsteinStructure.pullback` for manifolds without boundary.
@@ -105,27 +102,6 @@ public section
 
 open Bundle Set TauCeti
 open scoped Manifold ContDiff
-
-namespace TauCeti.IsOutwardPointingField
-
-variable {n : ℕ} {W W' : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
-  [IsManifold (𝓡∂ (n + 1)) ∞ W] [TopologicalSpace W']
-  [ChartedSpace (EuclideanHalfSpace (n + 1)) W'] [IsManifold (𝓡∂ (n + 1)) ∞ W']
-
-/-- **Pulling back an outward field.** Along a diffeomorphism `Φ : W' → W` of manifolds with
-boundary, the pull-back `x ↦ (dΦ_x)⁻¹ (Y (Φ x))` of an outward-pointing field `Y` on `W` is an
-outward-pointing field on `W'`. -/
-theorem mpullback {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x} (hY : IsOutwardPointingField Y)
-    (Φ : W' ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W) :
-    IsOutwardPointingField (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y) := by
-  refine .intro (Φ.isLocalDiffeomorph.contMDiff_mpullback hY.contMDiff (by simp)) fun x hx ↦ ?_
-  have hΦx : Φ x ∈ (𝓡∂ (n + 1)).boundary W := by
-    rw [← Φ.toHomeomorph.image_boundary (𝓡∂ (n + 1)) (𝓡∂ (n + 1)), Φ.coe_toHomeomorph]
-    exact mem_image_of_mem _ hx
-  rw [← isOutwardPointing_mfderiv_iff (by simp) Φ, Φ.mfderiv_apply_mpullback (by simp)]
-  exact hY.isOutwardPointing hΦx
-
-end TauCeti.IsOutwardPointingField
 
 namespace SymplecticGeometry
 
@@ -182,12 +158,11 @@ theorem pullback (h : IsStrongFilling σ U Y) {W' : Type*} [TopologicalSpace W']
     (Φ : W' ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W) :
     IsStrongFilling (SmoothForm.mpullback Φ Φ.contMDiff σ) (Φ ⁻¹' U)
       (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y) := by
-  have hX := h.isOutwardPointingField.mpullback Φ
+  have hX := h.isOutwardPointingField.mpullback Φ.isLocalDiffeomorph
   refine ⟨(Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective).2 h.isSymplectic,
     h.isOpen.preimage Φ.continuous, ?_, hX, fun x hx ↦ ?_⟩
-  · rw [← image_subset_iff, ← Φ.coe_toHomeomorph,
-      Φ.toHomeomorph.image_boundary (𝓡∂ (n + 1)) (𝓡∂ (n + 1))]
-    exact h.boundary_subset
+  · rw [← Φ.preimage_boundary (by simp)]
+    exact preimage_mono h.boundary_subset
   -- Pointwise, `L_{Φ^* Y} Φ^* σ = Φ^* σ` at `x` is `L_Y σ = σ` at `Φ x`.
   have hσ := ((Φ.isLocalDiffeomorph x).mlieDerivForm_apply_eq_iff
     (by simp) ((σ.contMDiff _).of_le (by simp))
