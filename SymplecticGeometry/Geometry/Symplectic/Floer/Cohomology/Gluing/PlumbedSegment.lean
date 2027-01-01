@@ -662,26 +662,22 @@ theorem eventually_mem_plumbedSegmentParams_and_reglueParam_mem (α : A) :
 variable (x) in
 /-- **The extra marks of the auxiliary marks are admissible near the centre**: for all small
 gluing parameters `g` and all auxiliary marks `x'` near the present ones, the extra marks
-`w = (x.φ α)⁻¹ ∘ x'` are admissible for `g` (`GluingParam.admissibleMarks`). The map
-`x' ↦ (x.φ α)⁻¹ ∘ x'` is continuous, and since `x.φ α` keeps every label (`perm_φ_eq_one`), it
-sends the present auxiliary marks to the extra marks of the datum `α`, near which
+`w = (x.φ α)⁻¹ ∘ x'` are admissible for `g` (`GluingParam.admissibleMarks`). Since `x.φ α`
+keeps every label (`perm_φ_eq_one`), the map `x' ↦ (x.φ α)⁻¹ ∘ x'` is
+`(x.φ α).symm.mapPosition`, which is continuous (`AuxiliaryIso.continuous_mapPosition`) and
+sends the present auxiliary marks to the extra marks of the datum `α`
+(`AuxiliaryIso.mapPosition_point_comp_inr`), near which
 `GluingParam.eventually_marking_mem_admissibleMarks` applies. -/
 theorem eventually_φ_symm_mem_admissibleMarks (α : A) :
     ∀ᶠ q in GluingParam.nearZero x ×ˢ
         𝓝 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr),
       (fun j ↦ (x.φ α).toIso.symm (q.2 j)) ∈ q.1.admissibleMarks α α.val.2.r := by
-  have hc : Continuous fun (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i) j ↦
-      (x.φ α).toIso.symm (x' j) :=
-    continuous_pi fun j ↦ (x.φ α).toIso.symm.continuous.comp (continuous_apply j)
-  have h₀ : (fun j ↦ (x.φ α).toIso.symm
-      (((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) j)) =
-      (x.marking α).point ∘ Sum.inr := by
-    funext j
-    rw [Function.comp_apply, Function.comp_apply, Iso.symm_apply_eq]
-    exact ((AuxiliaryIso.perm_eq_one_iff_forall_apply_point _).1 (x.perm_φ_eq_one α) _).symm
-  exact ((tendsto_id (x := GluingParam.nearZero x)).prodMap
-    ((hc.tendsto ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr)).mono_right
-      (congrArg 𝓝 h₀).le)).eventually
+  have he : ∀ x', (fun j ↦ (x.φ α).toIso.symm (x' j)) = (x.φ α).symm.mapPosition x' := fun x' ↦
+    funext fun j ↦ by
+      simp [AuxiliaryIso.mapPosition_apply, x.perm_φ_eq_one, ← AuxiliaryIso.coe_toIso]
+  simp only [he]
+  exact (tendsto_id.prodMap (((x.φ α).symm.continuous_mapPosition.tendsto _).trans_eq
+    (by rw [AuxiliaryIso.mapPosition_point_comp_inr]))).eventually
     (GluingParam.eventually_marking_mem_admissibleMarks (x := x) α)
 
 namespace GluingParam
