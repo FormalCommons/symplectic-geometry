@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 
 /-!
 # The twists by the orientation lines of `E_(J∖I)` and of `E_I`
@@ -45,13 +45,13 @@ orientation module `o(E_I)` of the whole space `E_I = ∏_(α ∈ I) E_α`. It t
 sheaf of the regular locus in the virtual orientation sheaf and in its comparisons. -/
 -- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
 -- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
--- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
--- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
+-- has no type yet, so that `notation3` builds a delaborator for it. The expansion is the twist
+-- `𝕆ᵥ[k] F` at the product `F = E_I`; it opens the scope `TauCeti` of that notation itself,
+-- so that it elaborates where only this scope is open.
 -- The expansion of `𝕆[k, E](I, J)` below is this one at `J \ I`; declared later, its delaborator
 -- is tried first, so that `𝕆[k, E](I, J)` does not print as `𝕆ₑ[k, E] (J \ I)`.
 scoped notation3:max "𝕆ₑ[" k ", " E "] " I:max =>
-  CategoryTheory.ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
-    ((α : (I : Finset _)) → (E : _ → Type _) α.val))))
+  (open scoped TauCeti in 𝕆ᵥ[k] ((α : (I : Finset _)) → (E : _ → Type _) α.val))
 
 /-- `𝕆[k, E](I, J)` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
 the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. It twists the pullback in
@@ -62,10 +62,11 @@ slice isomorphisms of the two steps of the split coordinate in `SplitSliceIso.le
 -- juxtaposed arguments that print in parentheses, and takes no spacing hint there, so
 -- `(I.map f) (J.map f)` would print run together.
 scoped notation3:max "𝕆[" k ", " E "]" "(" I ", " J ")" =>
-  CategoryTheory.ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
-    ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))
+  (open scoped TauCeti in 𝕆ᵥ[k] ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))
 
-/-! The notation prints back as written, also when its arguments print in parentheses. -/
+/-! The notation prints back as written, also when its arguments print in parentheses. Inside
+this namespace the scope `TauCeti` is open as well, so the delaborator of `𝕆ᵥ[k] F` is active
+too; those of the two notations above take precedence over it. -/
 
 /--
 trace: E : ℕ → Type
@@ -82,4 +83,37 @@ example (E : ℕ → Type) [∀ n, NormedAddCommGroup (E n)] [∀ n, NormedSpace
   trace_state
   exact ⟨_, _, rfl, rfl⟩
 
+/--
+trace: E : ℕ → Type
+inst✝¹ : (n : ℕ) → NormedAddCommGroup (E n)
+inst✝ : (n : ℕ) → NormedSpace ℝ (E n)
+I : Finset ℕ
+f : ℕ ↪ ℕ
+⊢ ∃ F G, F = 𝕆ₑ[ℤ, E] (Finset.map f I) ∧ G = 𝕆ₑ[ℤ, E] I
+-/
+#guard_msgs in
+example (E : ℕ → Type) [∀ n, NormedAddCommGroup (E n)] [∀ n, NormedSpace ℝ (E n)]
+    (I : Finset ℕ) (f : ℕ ↪ ℕ) :
+    ∃ F G, F = 𝕆ₑ[ℤ, E] (I.map f) ∧ G = 𝕆ₑ[ℤ, E] I := by
+  trace_state
+  exact ⟨_, _, rfl, rfl⟩
+
 end TauCeti.ImplicitAtlasWithBoundary
+
+/-! Where only the scope `TauCeti.ImplicitAtlasWithBoundary` is open, the notations elaborate and
+print as inside it. -/
+
+open scoped TauCeti.ImplicitAtlasWithBoundary in
+/--
+trace: E : ℕ → Type
+inst✝¹ : (n : ℕ) → NormedAddCommGroup (E n)
+inst✝ : (n : ℕ) → NormedSpace ℝ (E n)
+I J : Finset ℕ
+⊢ ∃ F G, F = 𝕆[ℤ, E](I, J) ∧ G = 𝕆ₑ[ℤ, E] I
+-/
+#guard_msgs in
+example (E : ℕ → Type) [∀ n, NormedAddCommGroup (E n)] [∀ n, NormedSpace ℝ (E n)]
+    (I J : Finset ℕ) :
+    ∃ F G, F = 𝕆[ℤ, E](I, J) ∧ G = 𝕆ₑ[ℤ, E] I := by
+  trace_state
+  exact ⟨_, _, rfl, rfl⟩
