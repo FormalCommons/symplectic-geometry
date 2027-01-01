@@ -1060,6 +1060,12 @@ lemma snd_restrict (s : Stratum t) (a : atlasIndex (fun T ↦ B T) s) :
     (restrict Abar B s a).snd = cast (by simp only [← place_def, place_restrict]) a.snd.val :=
       (rfl)
 
+/-- The index of `Abar` of an index over `s` for `B`, read in the index set for `Abar`, is its
+index of `B`. -/
+lemma snd_restrict_heq (s : Stratum t) (a : atlasIndex (fun T ↦ B T) s) :
+    (restrict Abar B s a).snd ≍ a.snd.val :=
+  (heq_of_eq (snd_restrict s a)).trans (cast_heq _ _)
+
 /-- The inclusion of the index sets of a sub-family commutes with the inclusions for larger
 strata. -/
 lemma restrict_inclusion (hst : s ≤ s') (a : atlasIndex (fun T ↦ B T) s') :
