@@ -170,8 +170,9 @@ each vector spanning the tangent line of `S` at `z` whose orientation is
 
 Then every `w ∈ Y` near `w₀` other than `w₀` is unbroken, `κ` is continuous at `w`, and for `w'`
 near `w` in `Y`, `εᵤ εᵥ · κ` compares `w'` with `w` as `G (π w) ∘ π` does, on both sides. This is
-the hypothesis `hnear` of `TauCeti.exists_orientingCoordinate_of_tendsto_atBot` at `w₀`, with the
-unit `εᵤ εᵥ` for its sign `ε` and `ref z w = G (π z) (π w)`. -/
+the hypothesis `hnear` of `TauCeti.exists_orientingCoordinate_of_tendsto_atBot` at `w₀`, with
+`ref z w = G (π z) (π w)` and, for its `ε = ±1`, the sign of the unit `εᵤ εᵥ`: the comparisons
+are unchanged when `εᵤ εᵥ` is replaced by its sign. -/
 theorem IsMorseSmaleGradient.eventually_ne_imp_eventually_units_mul_toReal_transitTime_lt_iff
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
