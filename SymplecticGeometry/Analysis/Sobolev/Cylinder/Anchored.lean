@@ -34,11 +34,11 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 For a rate `δ > 0`, an exponent `1 ≤ p ≤ ∞` and a map `f : ℝ → E` into a finite-dimensional real
 normed space, absolutely continuous on compact intervals, or into a complete one and `C¹`, the
-weighted `Lᵖ` norm of `f` minus its
-value at an end is bounded by `δ⁻¹` times the weighted `Lᵖ` norm of its derivative. These are the
-one-dimensional bounds behind the weighted norms on the ends and necks of a glued cylinder. On an
-end `[0, ∞) × S¹`, read on `[0, ∞) × [0, 1]` with the measure `cylinderEndMeasure`, they give the
-same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ = fderiv ℝ ξ (s, t) (1, 0)`.
+weighted `Lᵖ` norm of `f` minus its value at an end is bounded by `δ⁻¹` times the weighted `Lᵖ`
+norm of its derivative. These are the one-dimensional bounds behind the weighted norms on the ends
+and necks of a glued cylinder. On an end `[0, ∞) × S¹`, read on `[0, ∞) × [0, 1]` with the measure
+`cylinderEndMeasure`, they give the same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative
+`∂s ξ = fderiv ℝ ξ (s, t) (1, 0)`.
 
 ## Main results
 
