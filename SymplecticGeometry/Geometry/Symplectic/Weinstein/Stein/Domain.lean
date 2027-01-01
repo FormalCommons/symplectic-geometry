@@ -131,8 +131,10 @@ space `E`, a complex manifold `N` and a manifold `M`, both modelled on `E`, this
   `c₀` (the field `c₁` of the homotopy) below `c`, with Stein structure `(J, σ, X', φ')` on
   all of `M`;
 * a diffeomorphism `e : N → M` with `ι = e⁻¹ ∘ j`, `φ = φ' ∘ e` and `ρ = F ∘ e - c`, pulling
-  `σ` back to `ω_φ` and `X'` back to `X_φ`, such that every critical point of `φ` lies in
-  `{F ∘ e ≤ c₀}`.
+  `σ` back to `ω_φ` and `X'` back to `X_φ`.
+
+Every critical point of `φ` then lies in `{F ∘ e ≤ c₀}`: this is
+`SymplecticGeometry.SteinSublevelEmbedding.criticalPoints_subset_preimage_Iic`.
 
 It is what `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
 gives, with `M` the completion of `W`, re-modelled on `E`. -/
@@ -219,9 +221,6 @@ structure SteinSublevelEmbedding (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))
   /-- The diffeomorphism pulls the field of `stein` back to the Liouville field of `φ`. -/
   mpullback_e_field : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e stein.X' = dCLiouvilleField φ
-  /-- Every critical point of `φ` lies in `{F ∘ e ≤ c₀}`, at the level of the homotopy. -/
-  criticalPoints_subset_preimage_Iic :
-    criticalPoints 𝓘(ℝ, E) φ ⊆ (F ∘ e) ⁻¹' Iic stein.homotopy.c₁
 
 omit [T2Space W] [CompactSpace W] in
 /-- Two `SymplecticGeometry.SteinSublevelEmbedding`s are equal if their maps `j`, their
@@ -262,6 +261,20 @@ theorem SteinSublevelEmbedding.ext {E : Type*} [NormedAddCommGroup E] [NormedSpa
   exact FixedFormSteinStructure.ext
     (SteinScalingHomotopy.ext hωt hXt hft hκ hc₀ hl₁ hJ' hO') hJ₁ hg hΦ hJ hX' hφ
 
+omit [T2Space W] [CompactSpace W] in
+/-- Every critical point of the Stein function `φ` of a
+`SymplecticGeometry.SteinSublevelEmbedding` lies in `{F ∘ e ≤ c₀}`, where `c₀` is the level of
+the homotopy of its Stein structure: `φ` is the function of that structure read through the
+diffeomorphism `e`. -/
+theorem SteinSublevelEmbedding.criticalPoints_subset_preimage_Iic {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {N : Type*}
+    [TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℂ, E) ∞ N] {M : Type*}
+    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+    (S : SteinSublevelEmbedding σW Y c E N M) :
+    criticalPoints 𝓘(ℝ, E) S.φ ⊆ (S.F ∘ S.e) ⁻¹' Iic S.stein.homotopy.c₁ := fun y hy ↦ by
+  rw [S.φ_eq, S.e.isLocalDiffeomorph.criticalPoints_comp (by simp)] at hy
+  exact S.stein.criticalPoints_subset hy
+
 namespace IsWeinsteinDomain
 
 /-- **A Weinstein domain in a Stein manifold, as a sublevel.** The embedding of
@@ -279,8 +292,9 @@ is the image of `j` and `{F = c}` the image of the boundary of `W`, and every cr
 `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
 for `(σ, Ŷ, F)`, whose level `c₀` lies below `c`; and a diffeomorphism `e : N → M` with
 `ι = e⁻¹ ∘ j`, `ρ = F ∘ e - c` and `φ` the Stein function of that data read through `e`, pulling
-`σ` back to the form of `φ` and the field of that data back to `X_φ`, such that every critical
-point of `φ` lies in `{F ∘ e ≤ c₀}`. -/
+`σ` back to the form of `φ` and the field of that data back to `X_φ`. Every critical point of `φ`
+then lies in `{F ∘ e ≤ c₀}`, by
+`SymplecticGeometry.SteinSublevelEmbedding.criticalPoints_subset_preimage_Iic`. -/
 theorem exists_isSteinFunction_preimage_Iic_eq_range
     (hW : IsWeinsteinDomain σW Y f c) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [FiniteDimensional ℂ E] (hE : finrank ℝ E = n + 1) :
@@ -380,8 +394,7 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
     φ_eq := hφN
     ρ_apply := hρy
     mpullback_e := hω
-    mpullback_e_field := hXN
-    criticalPoints_subset_preimage_Iic := hφcritN }⟩⟩
+    mpullback_e_field := hXN }⟩⟩
   · -- The form.
     rw [← hω, ← SmoothForm.mpullback_mpullback _ _ hj e.symm.contMDiff,
       SmoothForm.mpullback_symm_mpullback, hjω]
