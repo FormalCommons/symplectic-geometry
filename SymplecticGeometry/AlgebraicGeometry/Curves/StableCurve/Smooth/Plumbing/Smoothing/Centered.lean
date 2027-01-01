@@ -7,10 +7,15 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.LocalDiffeomorph
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Notation
+import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
+import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 
 /-!
 # Coordinates centred at the flag points of a tree of spheres
@@ -27,8 +32,9 @@ at the flag point of the branch `e`, and `TreeCurve.specialVector C p` the homog
 of the special point `p`. The point of the component of `e` at the value `w` of that coordinate
 is `TreeCurve.centeredPoint C e w`; it is the flag point at `w = 0`
 (`TreeCurve.centeredPoint_zero`), it moves smoothly with `w` on its component
-(`TreeCurve.contMDiff_centeredPoint_snd`), and its class in the glued curve moves continuously
-with `w` (`TreeCurve.continuous_mk_centeredPoint`). Two special points of one component
+(`TreeCurve.contMDiff_centeredPoint_snd`), the coordinate is a chart of the normalization
+(`TreeCurve.contMDiffAt_comp_centeredPoint_iff`), and its class in the glued curve moves
+continuously with `w` (`TreeCurve.continuous_mk_centeredPoint`). Two special points of one component
 have dependent vectors only if they are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`),
 since the special points of a component are distinct
 (`TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq` says this for any nonzero homogeneous
@@ -84,6 +90,9 @@ marks of `C` to the marks of the smoothed tree
   special point on its class.
 * `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_centeredPoint_snd`: the point at a centred
   coordinate is smooth in the coordinate.
+* `SymplecticGeometry.StableCurve.TreeCurve.contMDiffAt_comp_centeredPoint_iff`: the centred
+  coordinate is a chart of the normalization, so a map on it is smooth at a point of the
+  coordinate exactly when it is smooth read in the coordinate.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`: when the radii fit
   the necks in these coordinates, the closed neck discs of all branches are pairwise disjoint,
   and the centred coordinate of a point in one of them is unique.
@@ -292,6 +301,31 @@ theorem contMDiff_centeredPoint_snd (e : (serreGraph C.data).E) {n : WithTop ℕ
     (C.det_centeredCoord_ne_zero e))).comp OnePoint.contMDiff_coe_real).congr fun w ↦ ?_
   simp [centeredPoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous,
     OnePoint.toHomogeneous_coe]
+
+/-- **The centred coordinate is a chart of the normalization.** A map `F` on the normalization is
+`C^n` at the point at the centred coordinate `w` of the branch `e` exactly when `F` read in that
+coordinate, `F ∘ C.centeredPoint e`, is `C^n` at `w`. The point is the image of `w` under the
+inclusion `ℂ → OnePoint ℂ` (`OnePoint.isLocalDiffeomorph_coe`, a local biholomorphism and so a
+local diffeomorphism of the underlying real surfaces by `IsLocalDiffeomorph.restrictScalars`),
+the Möbius transformation `C.centeredMoebius e`, and the inclusion of the component of `e`, each
+a local diffeomorphism. -/
+theorem contMDiffAt_comp_centeredPoint_iff {E' H' N : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N]
+    [ChartedSpace H' N] {F : (Σ _ : C.V, OnePoint ℂ) → N} {e : (serreGraph C.data).E} {w : ℂ}
+    {n : WithTop ℕ∞} :
+    ContMDiffAt 𝓘(ℝ, ℂ) I' n (F ∘ C.centeredPoint e) w ↔
+      ContMDiffAt 𝓘(ℝ, ℂ) I' n F (C.centeredPoint e w) := by
+  let Φ : OnePoint ℂ ≃ₘ^(⊤ : WithTop ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ :=
+    Diffeomorph.constSmul 𝓘(ℝ, ℂ) ⊤ (C.centeredMoebius e)
+  have hF : F ∘ C.centeredPoint e =
+      ((F ∘ Sigma.mk (flagPoint C.data e).1) ∘ Φ) ∘ ((↑) : ℂ → OnePoint ℂ) :=
+    funext fun w ↦ congrArg F
+      (Sigma.ext (C.fst_centeredPoint e w) (heq_of_eq (C.snd_centeredPoint e w)))
+  have hp : C.centeredPoint e w = ⟨(flagPoint C.data e).1, Φ w⟩ :=
+    Sigma.ext (C.fst_centeredPoint e w) (heq_of_eq (C.snd_centeredPoint e w))
+  rw [hF, hp, TauCeti.contMDiffAt_sigma_iff, ← Φ.contMDiffAt_comp_diffeomorph_iff le_top]
+  exact ((OnePoint.isLocalDiffeomorph_coe (n := ⊤)).restrictScalars ℝ w).contMDiffAt_comp_iff
+    le_top
 
 /-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
 homogeneous coordinates of the position of each special point `p`. Two special points of one

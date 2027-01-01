@@ -415,10 +415,7 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
     (relativeConeHomologyZeroSheaf S hN).obj.map (homOfLE hVU).op ≫
       eqToHom (Opens.sheafRestrict_obj_obj_obj' (X := TopCat.of M) ⟨s, hs⟩ _ V).symm ≫
       ((Opens.sheafRestrict (X := TopCat.of M) ⟨s, hs⟩).map (eqToHom
-        ((relativeConeHomologyZeroSheaf_def S hN).trans <|
-          (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf_def.trans <|
-            congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
-              (relativeConeHomologyZeroKSheaf_def S hN).symm))).hom.app (op V) ≫
+        (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj S hN))).hom.app (op V) ≫
       eqToHom ((Opens.sheafRestrict_obj_obj_obj' (X := TopCat.of M) ⟨s, hs⟩ _ V).trans
         (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _ (relativeConeHomologyZeroKSheaf S hN) _)) ≫
       (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict
@@ -445,10 +442,7 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
       eqToHom (by rw [hF]; rfl) ≫
         (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict U (L.map _ continuous_subtypeVal)
           ((Set.image_mono hL).trans hVU) from
-    this _ ((relativeConeHomologyZeroSheaf_def S hN).trans <|
-      (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf_def.trans <|
-        congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
-          (relativeConeHomologyZeroKSheaf_def S hN).symm)
+    this _ (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj S hN)
   rintro _ rfl
   simp only [eqToHom_refl, CategoryTheory.Functor.map_id, ObjectProperty.FullSubcategory.id_hom,
     NatTrans.id_app]
@@ -482,11 +476,8 @@ def relativeConeHomologyZeroSheafRestrictIso
       (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I) :=
   haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-      (eqToIso ((relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN).trans <|
-        (TopCat.KPresheaf.IsPure.homologyZeroSheaf_def
-          (isPure_relativeConeKPresheafOf_coeOrderHom (ModuleCat.of k k) hN)).trans <|
-          congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
-            (relativeConeHomologyZeroKSheaf_def (ModuleCat.of k k) hN).symm)) ≪≫
+      (eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+        (ModuleCat.of k k) hN)) ≪≫
     orientationSheafInteriorRestrictIsoOf k M I
       (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN)
       (relativeConeHomologyZeroKSheafPullbackIso (ModuleCat.of k k) hE hNI hN)
@@ -500,11 +491,8 @@ lemma relativeConeHomologyZeroSheafRestrictIso_def
     relativeConeHomologyZeroSheafRestrictIso k hE hNI hN =
       haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-          (eqToIso ((relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN).trans <|
-            (TopCat.KPresheaf.IsPure.homologyZeroSheaf_def
-              (isPure_relativeConeKPresheafOf_coeOrderHom (ModuleCat.of k k) hN)).trans <|
-              congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
-                (relativeConeHomologyZeroKSheaf_def (ModuleCat.of k k) hN).symm)) ≪≫
+          (eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+            (ModuleCat.of k k) hN)) ≪≫
         orientationSheafInteriorRestrictIsoOf k M I
           (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN)
           (relativeConeHomologyZeroKSheafPullbackIso (ModuleCat.of k k) hE hNI hN) :=
@@ -544,11 +532,8 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
         (orientationKSheaf (ModuleCat.of k k) (I.interior M)
           (E)).obj.kRestrict V L hL =
       (U.sheafRestrict.map
-          (eqToHom ((relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN).trans <|
-            (TopCat.KPresheaf.IsPure.homologyZeroSheaf_def
-              (isPure_relativeConeKPresheafOf_coeOrderHom (ModuleCat.of k k) hN)).trans <|
-              congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
-                (relativeConeHomologyZeroKSheaf_def (ModuleCat.of k k) hN).symm))).hom.app (op V) ≫
+          (eqToHom (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+            (ModuleCat.of k k) hN))).hom.app (op V) ≫
         eqToHom ((U.sheafRestrict_obj_obj_obj' _ V).trans
           (TopCat.sheafEquivKSheaf_inverse_obj_obj_obj _ _
             (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN) _)) ≫
