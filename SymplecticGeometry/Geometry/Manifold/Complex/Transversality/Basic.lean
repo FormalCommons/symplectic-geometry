@@ -185,7 +185,7 @@ private theorem bddAbove_image_norm_apply [FiniteDimensional ℂ E]
         ((ofComplexManifold E M).toEndomorphism x v) ≤ 1}) := by
   -- The Levi form at `x` is at least `a ‖v‖ ^ 2`.
   obtain ⟨a, ha, hL⟩ :=
-    hφ.exists_pos_mul_sq_norm_le_re_manifoldLeviForm (φ.contMDiff.contMDiffAt.of_le (by simp))
+    hφ.exists_pos_mul_sq_norm_le_re_manifoldLeviForm
   refine ⟨‖ℓ‖ * max 1 (4 * a)⁻¹, ?_⟩
   rintro _ ⟨v, ⟨-, hω⟩, rfl⟩
   -- `ω_φ(v, J v) = 4 Re L_φ(v, v)`, with `v` read as a tangent vector at `x`.

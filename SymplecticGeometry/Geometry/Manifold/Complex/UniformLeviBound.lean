@@ -58,20 +58,19 @@ section Pointwise
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {ρ : M → ℝ} {p : M}
 
-/-- **A lower bound for the Levi form at a strictly plurisubharmonic point.** If `ρ` is real `C²`
-at `p` and strictly plurisubharmonic at `p`, then there is `a > 0` such that
-`a ‖v‖ ^ 2 ≤ Re L_ρ(p)(v, v)` for every `v` in the model space `E`. -/
+/-- **A lower bound for the Levi form at a strictly plurisubharmonic point.** If `ρ` is strictly
+plurisubharmonic at `p`, then there is `a > 0` such that `a ‖v‖ ^ 2 ≤ Re L_ρ(p)(v, v)` for every
+`v` in the model space `E`. -/
 theorem IsManifoldStrictlyPlurisubharmonicAt.exists_pos_mul_sq_norm_le_re_manifoldLeviForm
-    (h : IsManifoldStrictlyPlurisubharmonicAt E ρ p) (hρ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 ρ p) :
+    (h : IsManifoldStrictlyPlurisubharmonicAt E ρ p) :
     ∃ a > 0, ∀ v : E, a * ‖v‖ ^ 2 ≤ (manifoldLeviForm E ρ p v v).re := by
-  -- In the chart at `p`, the Levi form of `ρ` read in the chart is uniformly positive near the
-  -- image of `p`, so in particular at that point.
-  obtain ⟨a, ha, hL⟩ :=
-    IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_leviForm
-      (isStrictlyPlurisubharmonicAt_iff.2 fun u hu ↦ by
-        rw [← manifoldLeviForm_def]; exact isManifoldStrictlyPlurisubharmonicAt_iff.1 h u hu)
-      hρ.contDiffAt_comp_chartAt_symm
-  exact ⟨a, ha, fun v ↦ by rw [manifoldLeviForm_def]; exact hL.self_of_nhds v⟩
+  -- A positive form on a finite-dimensional space is coercive: apply Tau Ceti's bound on a
+  -- compact set to the single point `p`, with the Levi form at `p` read in the chart at `p`.
+  simp only [isManifoldStrictlyPlurisubharmonicAt_iff, manifoldLeviForm_def, leviForm_def] at h ⊢
+  obtain ⟨a, ha, hL⟩ := (isCompact_singleton (x := p)).exists_pos_mul_sq_norm_le_re_leviForm
+    (B := fun _ ↦ fderiv ℝ (fderiv ℝ (ρ ∘ (chartAt E p).symm)) (chartAt E p p))
+    continuousOn_const fun _ _ ↦ h
+  exact ⟨a, ha, hL p rfl⟩
 
 end Pointwise
 
