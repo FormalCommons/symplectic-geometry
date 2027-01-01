@@ -216,6 +216,14 @@ def restrictOfEq {t : S'} (ht : Φ.orderIso s = t) :
   subst ht
   exact Φ.restrict s
 
+variable {s} in
+/-- The order isomorphism of `restrictOfEq` acts as that of `Φ`. -/
+@[simp]
+theorem coe_restrictOfEq_orderIso_apply {t : S'} (ht : Φ.orderIso s = t) (x : Iic s) :
+    ((Φ.restrictOfEq ht).orderIso x : S') = Φ.orderIso x := by
+  subst ht
+  simp [restrictOfEq]
+
 end Iso
 
 /-! ### Restriction along a transport -/
