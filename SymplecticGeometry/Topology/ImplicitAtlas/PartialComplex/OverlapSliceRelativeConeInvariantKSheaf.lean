@@ -39,8 +39,8 @@ isomorphism has no step through `virtualOrientationRelBoundaryι`.
 
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelativeConeKAction`: the action of
   `g ∈ Γ_J` on the K-presheaf `K ↦ Hom(o, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along c(φ⁻¹ K); k))` on `W`,
-  `SymplecticGeometry.EquivariantStructure.kPushforwardActionConj` for this K-sheaf, with `…_one`,
-  `…_mul` and `…_app_comp`, its value `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`.
+  `SymplecticGeometry.EquivariantStructure.kPushforwardActionConj` for this K-sheaf, with
+  `…_app_comp`, its value `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelativeConeInvariantKIso`: the
   isomorphism from the K-presheaf of the restriction to `W` of `virtualOrientationSheaf 𝒜 k` to
   the subfunctor of the elements that the action fixes, with
@@ -138,25 +138,6 @@ theorem regZeroSetOverlapSliceRelativeConeKAction_def {I J : Finset A} (h : I �
           ((ObjectProperty.ι _).mapIso
             (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf))) g :=
   (rfl)
-
-/-- The unit of `Γ_J` acts trivially: `regZeroSetOverlapSliceRelativeConeKAction` of `1` is the
-identity. -/
-@[simp]
-theorem regZeroSetOverlapSliceRelativeConeKAction_one {I J : Finset A} (h : I ⊆ J)
-    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
-    𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf 1 = 𝟙 _ := by
-  rw [regZeroSetOverlapSliceRelativeConeKAction_def]
-  exact EquivariantStructure.kPushforwardActionConj_one _ _ _ _ _
-
-/-- `regZeroSetOverlapSliceRelativeConeKAction` is a left action: `g * g'` acts as `g'` followed
-by `g`. -/
-theorem regZeroSetOverlapSliceRelativeConeKAction_mul {I J : Finset A} (h : I ⊆ J)
-    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) (g g' : (α : J) → Γ α) :
-    𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf (g * g') =
-      𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf g' ≫
-        𝒜.regZeroSetOverlapSliceRelativeConeKAction k h hf g := by
-  simp only [regZeroSetOverlapSliceRelativeConeKAction_def]
-  exact EquivariantStructure.kPushforwardActionConj_mul _ _ _ _ _ g g'
 
 /-- **The action of `Γ_J` on `Hom(o, H⁰(cone(∂Y_IJ ⊆ Y_IJ) along C; k))`**, for `I ⊆ J` with
 `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, a compact `K ⊆ W = V_I ⊓ V_J` and
