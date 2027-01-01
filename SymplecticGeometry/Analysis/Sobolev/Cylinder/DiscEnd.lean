@@ -257,4 +257,166 @@ theorem eLpNorm_closedBall_eq_cylinderEndMeasure (hρ₀ : 0 < ρ₀) (hp0 : p �
   congr 3
   field_simp
 
+section Bounds
+
+variable {u : ℂ → F} {U : Set ℂ}
+
+/-- The exponent `1 - 2 / r` of the weight splits as `e^{(1 - 2/r) s} = e^{-2s/r} e^s`. -/
+private theorem exp_weight_eq (p : ℝ≥0∞) (hp : p.toReal ≠ 0) (s : ℝ) :
+    Real.exp ((1 - 2 / p.toReal) * s) = Real.exp (-2 * s / p.toReal) * Real.exp s := by
+  rw [← Real.exp_add]
+  congr 1
+  field_simp
+  ring
+
+/-- On the end, a `C¹` map `u` on a neighbourhood of the closed disc is differentiable at the
+neck coordinates, and its derivative there is continuous. -/
+private theorem differentiableAt_and_continuousOn (hρ₀ : 0 < ρ₀) (hU : IsOpen U)
+    (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
+    (∀ q ∈ Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1, DifferentiableAt ℝ u (Complex.neckExp ρ₀ q)) ∧
+      ContinuousOn (fun q ↦ fderiv ℝ u (Complex.neckExp ρ₀ q)) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) := by
+  have hmaps : MapsTo (Complex.neckExp ρ₀) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) U :=
+    fun q hq ↦ hsub (Complex.neckExp_mem_closedBall hρ₀.le hq.1)
+  exact ⟨fun q hq ↦ (hu.differentiableOn one_ne_zero _ (hmaps hq)).differentiableAt
+      (hU.mem_nhds (hmaps hq)),
+    (hu.continuousOn_fderiv_of_isOpen hU le_rfl).comp (Complex.continuous_neckExp ρ₀).continuousOn
+      hmaps⟩
+
+/-- The weighted derivatives of `u ∘ neckExp ρ₀` are measurable on the end. -/
+private theorem aestronglyMeasurable_smul_fderiv_comp_neckExp (hρ₀ : 0 < ρ₀) (hU : IsOpen U)
+    (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) {c : ℝ → ℝ} (hc : Continuous c)
+    (v : ℝ × ℝ) :
+    AEStronglyMeasurable (fun q ↦ c q.1 • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q v)
+      cylinderEndMeasure := by
+  obtain ⟨hdiff, hcont⟩ := differentiableAt_and_continuousOn hρ₀ hU hsub hu
+  rw [cylinderEndMeasure_def]
+  refine ContinuousOn.aestronglyMeasurable ?_ (measurableSet_Ici.prod measurableSet_Icc)
+  refine ContinuousOn.congr (f := fun q ↦ c q.1 • fderiv ℝ u (Complex.neckExp ρ₀ q)
+      (-Complex.neckExp ρ₀ q * (v.1 + 2 * π * v.2 * Complex.I))) ?_ fun q hq ↦ ?_
+  · exact (hc.comp continuous_fst).continuousOn.smul
+      (hcont.clm_apply (by fun_prop : Continuous fun q : ℝ × ℝ ↦
+        -Complex.neckExp ρ₀ q * (v.1 + 2 * π * v.2 * Complex.I)).continuousOn)
+  · simp only
+    rw [Complex.fderiv_comp_neckExp_apply (hdiff q hq)]
+
+/-- **The weighted derivatives on the end are bounded by the derivative on the disc.** Let
+`0 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be `C¹` on a neighbourhood of the closed disc of
+radius `ρ₀` about `0`. Then the `Lʳ` norm on the end of `e^{δ s}` times the derivative of
+`ξ = u ∘ neckExp ρ₀` in the direction `v = (v₁, v₂)` is at most
+`ρ₀ |v₁ + 2π i v₂| (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `fderiv ℝ u` on the disc. For
+`v = (1, 0)` and `v = (0, 1)` these are the weighted norms of `∂s ξ` and `∂t ξ`. -/
+theorem eLpNorm_smul_fderiv_comp_neckExp_le (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0) (hp : p ≠ ∞)
+    (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) (v : ℝ × ℝ) :
+    eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q v)
+        p cylinderEndMeasure ≤
+      ENNReal.ofReal (ρ₀ * ‖(v.1 + 2 * π * v.2 * Complex.I : ℂ)‖ /
+          (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹) *
+        eLpNorm (fderiv ℝ u) p (volume.restrict (closedBall 0 ρ₀)) := by
+  obtain ⟨hdiff, hcont⟩ := differentiableAt_and_continuousOn hρ₀ hU hsub hu
+  have hK : MeasurableSet (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) := measurableSet_Ici.prod measurableSet_Icc
+  have hG : AEStronglyMeasurable (fderiv ℝ u) (volume.restrict (closedBall 0 ρ₀)) :=
+    ((hu.continuousOn_fderiv_of_isOpen hU le_rfl).mono hsub).aestronglyMeasurable
+      measurableSet_closedBall
+  have hG' : AEStronglyMeasurable (fderiv ℝ u ∘ Complex.neckExp ρ₀) cylinderEndMeasure := by
+    rw [cylinderEndMeasure_def]
+    exact hcont.aestronglyMeasurable hK
+  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
+  rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp hG hG']
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀
+    hU hsub hu (by fun_prop : Continuous fun s ↦ Real.exp ((1 - 2 / p.toReal) * s)) v) ?_ p
+  rw [cylinderEndMeasure_def]
+  refine (ae_restrict_iff' hK).2 (Filter.Eventually.of_forall fun q hq ↦ ?_)
+  rw [Complex.fderiv_comp_neckExp_apply (hdiff q hq), norm_smul, norm_smul,
+    Real.norm_of_nonneg (Real.exp_pos _).le, Real.norm_of_nonneg (by positivity)]
+  set L := fderiv ℝ u (Complex.neckExp ρ₀ q)
+  set c : ℂ := v.1 + 2 * π * v.2 * Complex.I
+  have hA : 0 < (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ := by positivity
+  calc Real.exp ((1 - 2 / p.toReal) * q.1) * ‖L (-Complex.neckExp ρ₀ q * c)‖
+      ≤ Real.exp ((1 - 2 / p.toReal) * q.1) * (‖L‖ * (ρ₀ * Real.exp (-q.1) * ‖c‖)) := by
+        gcongr
+        refine (L.le_opNorm _).trans_eq ?_
+        rw [norm_mul, norm_neg, Complex.norm_neckExp, abs_of_pos hρ₀]
+    _ = ρ₀ * ‖c‖ / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ *
+        ((2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal) * ‖L‖) := by
+        rw [exp_weight_eq p hpr, Real.exp_neg]
+        field_simp
+
+/-- **The derivative on the disc is bounded by the weighted derivatives on the end.** Let
+`1 ≤ r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be `C¹` on a neighbourhood of the closed disc of
+radius `ρ₀` about `0`. Then the `Lʳ` norm of `fderiv ℝ u` on the disc is at most
+`(2π ρ₀²)^{1/r} / ρ₀` times the sum of the `Lʳ` norms on the end of `e^{δ s} ∂s ξ` and
+`e^{δ s} ∂t ξ`, for `ξ = u ∘ neckExp ρ₀`. -/
+theorem eLpNorm_fderiv_le_smul_fderiv_comp_neckExp (hρ₀ : 0 < ρ₀) (hp1 : 1 ≤ p) (hp : p ≠ ∞)
+    (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
+    eLpNorm (fderiv ℝ u) p (volume.restrict (closedBall 0 ρ₀)) ≤
+      ENNReal.ofReal ((2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
+        (eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+            fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)) p cylinderEndMeasure +
+          eLpNorm (fun q ↦ Real.exp ((1 - 2 / p.toReal) * q.1) •
+            fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)) p cylinderEndMeasure) := by
+  obtain ⟨hdiff, hcont⟩ := differentiableAt_and_continuousOn hρ₀ hU hsub hu
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
+  have hK : MeasurableSet (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) := measurableSet_Ici.prod measurableSet_Icc
+  have hG : AEStronglyMeasurable (fderiv ℝ u) (volume.restrict (closedBall 0 ρ₀)) :=
+    ((hu.continuousOn_fderiv_of_isOpen hU le_rfl).mono hsub).aestronglyMeasurable
+      measurableSet_closedBall
+  have hG' : AEStronglyMeasurable (fderiv ℝ u ∘ Complex.neckExp ρ₀) cylinderEndMeasure := by
+    rw [cylinderEndMeasure_def]
+    exact hcont.aestronglyMeasurable hK
+  have hpr : p.toReal ≠ 0 := (ENNReal.toReal_pos hp0 hp).ne'
+  have h₁ := aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀ hU hsub hu
+    (by fun_prop : Continuous fun s ↦ Real.exp ((1 - 2 / p.toReal) * s)) (1, 0)
+  have h₂ := aestronglyMeasurable_smul_fderiv_comp_neckExp hρ₀ hU hsub hu
+    (by fun_prop : Continuous fun s ↦ Real.exp ((1 - 2 / p.toReal) * s)) (0, 1)
+  have hw : AEStronglyMeasurable (fun q : ℝ × ℝ ↦
+      ((2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal)) •
+        fderiv ℝ u (Complex.neckExp ρ₀ q)) cylinderEndMeasure :=
+    (by fun_prop : Continuous fun q : ℝ × ℝ ↦
+      (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal)).aestronglyMeasurable.smul hG'
+  rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp hG hG']
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hw (c := (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) (g := (fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) *
+      q.1) • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖) + fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) *
+      q.1) • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖) ?_ p).trans ?_
+  · rw [cylinderEndMeasure_def]
+    refine (ae_restrict_iff' hK).2 (Filter.Eventually.of_forall fun q hq ↦ ?_)
+    rw [Pi.add_apply, Real.norm_of_nonneg (by positivity),
+      Complex.fderiv_comp_neckExp_apply (hdiff q hq), Complex.fderiv_comp_neckExp_apply (hdiff q hq),
+      norm_smul, norm_smul, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le,
+      Real.norm_of_nonneg (by positivity)]
+    set L := fderiv ℝ u (Complex.neckExp ρ₀ q)
+    set z := Complex.neckExp ρ₀ q
+    have hz : ‖z‖ = ρ₀ * Real.exp (-q.1) := by
+      rw [Complex.norm_neckExp, abs_of_pos hρ₀]
+    have hz0 : z ≠ 0 := by
+      rw [← norm_ne_zero_iff, hz]
+      positivity
+    have e₁ : -z * (((1, 0) : ℝ × ℝ).1 + 2 * π * ((1, 0) : ℝ × ℝ).2 * Complex.I) = -z := by simp
+    have e₂ : -z * (((0, 1) : ℝ × ℝ).1 + 2 * π * ((0, 1) : ℝ × ℝ).2 * Complex.I) =
+        (2 * π : ℝ) • (-z * Complex.I) := by
+      rw [Complex.real_smul]
+      push_cast
+      ring
+    rw [e₁, e₂, map_smul, norm_smul, Real.norm_of_nonneg (by positivity)]
+    have hop := L.opNorm_mul_norm_le_norm_apply_add_norm_apply_mul_I (neg_ne_zero.2 hz0)
+    rw [norm_neg, hz] at hop
+    have h2π : ‖L (-z * Complex.I)‖ ≤ 2 * π * ‖L (-z * Complex.I)‖ :=
+      le_mul_of_one_le_left (norm_nonneg _) (by linarith [two_le_pi])
+    calc (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal) * ‖L‖
+        = (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
+            (‖L‖ * (ρ₀ * Real.exp (-q.1))) := by
+          rw [Real.exp_neg]
+          field_simp
+      _ ≤ (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀ * (Real.exp (-2 * q.1 / p.toReal) * Real.exp q.1) *
+            (‖L (-z)‖ + 2 * π * ‖L (-z * Complex.I)‖) := by
+          gcongr
+          linarith
+      _ = _ := by
+          rw [← exp_weight_eq p hpr]
+          ring
+  · gcongr
+    refine (eLpNorm_add_le hp1).trans_eq ?_
+    rw [eLpNorm_norm _ h₁, eLpNorm_norm _ h₂]
+
+end Bounds
+
 end SymplecticGeometry
