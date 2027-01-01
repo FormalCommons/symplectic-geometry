@@ -178,7 +178,8 @@ def lineBundleModelThomCap (m : ℕ) :
 of degree `m + 2` of the base cell $\mathrm{cell}(i)$: the relative chain of $(k_\sigma)_* x$ of
 the Borel pair, pushed forward along the zero section $s$ of the Borel line bundle, capped with the
 Thom cochain and pushed forward along the projection $p$, is $(k_\sigma)_*$ of the chain
-`lineBundleModelThomCap P R e σ m x`, as a relative chain of degree `m` of the Borel pair:
+`lineBundleModelThomCap P R e σ m x`, as a relative chain of degree `m` of the Borel pair read in
+degree `m + 2` of its extension along `embeddingDownAdd (finrank ℝ (ULift ℂ))`:
 $p_*(s_* (k_\sigma)_* x ⌢ \tau) = (k_\sigma)_* \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$. -/
 theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.base.cell i))).X (m + 2)) :
