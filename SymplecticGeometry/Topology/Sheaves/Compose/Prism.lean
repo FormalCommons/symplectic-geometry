@@ -85,8 +85,10 @@ theorem sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_of_prism
       (pullback B ι').map ((pullbackSheafComposeIso Gt φt).inv.app ((pullback A jt).obj F)) := by
   -- move `c` to the front on the left, and cancel it
   rw [pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app_assoc]
-  -- `rw` does not match `sheafCompose_map` against the two forms of the composite functors
-  erw [(sheafCompose_map _ c).naturality_assoc, (sheafCompose_map _ c).naturality_assoc]
+  -- unfold `(js^* ⋙ φs^*).obj F`, the target of the face `hS`, to `φs^* (js^* F)`, where `c`
+  -- is applied
+  simp only [Functor.comp_obj]
+  rw [(sheafCompose_map _ c).naturality_assoc, (sheafCompose_map _ c).naturality_assoc]
   congr 1
   -- move `θ` to the front on the right, and cancel it
   conv_rhs => rw [pullbackSheafComposeIso_inv_naturality_assoc, ← Functor.map_comp_assoc,
@@ -94,7 +96,6 @@ theorem sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_of_prism
   congr 1
   -- move `Gt` past the square `hι` on the left and past `ι'` on the right
   rw [pullbackSheafComposeIso_inv_naturality_assoc]
-  simp only [Functor.comp_obj]
   rw [pullbackSheafComposeIso_inv_app_comp_pullback_map_inv_app_of_comm_assoc Gt hι]
   rw [pullbackCompIsoOfComm_hom_app (w := hι)]
   simp only [Iso.inv_hom_id_app_assoc, Iso.hom_inv_id_app, Functor.comp_obj, Category.comp_id]
