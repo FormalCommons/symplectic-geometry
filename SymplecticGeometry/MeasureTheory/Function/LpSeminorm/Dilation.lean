@@ -17,7 +17,9 @@ import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
 Let `E` be a finite-dimensional real normed space with an additive Haar measure `μ`. For a
 function `f ∈ Lᵖ(μ)` with `p < ∞`, the dilates `f (c • ·)` tend to `f` in `Lᵖ` as the real
-factor `c` tends to `1` (`MeasureTheory.MemLp.tendsto_eLpNorm_comp_smul_sub`).
+factor `c` tends to `1` (`MeasureTheory.MemLp.tendsto_eLpNorm_comp_smul_sub`), and so do the
+normalized dilates `c • f (c • ·)` for values in a real normed space
+(`MeasureTheory.MemLp.tendsto_eLpNorm_smul_comp_smul_sub`).
 
 The proof is by density. A continuous compactly supported function `g` has dilates that converge
 pointwise and, for `c` near `1`, are supported in a fixed compact set and bounded, so dominated
@@ -178,6 +180,30 @@ theorem MemLp.tendsto_eLpNorm_comp_smul_sub {f : E → F} (hf : MemLp f p μ) (h
     by_cases h₁ : c • x ∈ s <;> by_cases h₂ : x ∈ s <;> simp [h₁, h₂]
   exact tendsto_eLpNorm_comp_smul_sub_of_approx fun _ hε ↦
     hf.induction_dense hp P (fun a s hs hμs _ _ ↦ ⟨_, by simp, hind a hs hμs⟩) hadd hε
+
+/-- **Continuity of the normalized dilation in `Lᵖ`.** For `f ∈ Lᵖ` on a finite-dimensional real
+normed space with an additive Haar measure and `p < ∞`, the maps `c • f (c • ·)` tend to `f` in
+`Lᵖ` as the real factor `c` tends to `1`. These are the weak derivatives of the dilates of a map
+with weak derivative `f`. -/
+theorem MemLp.tendsto_eLpNorm_smul_comp_smul_sub {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {f : E → G} (hf : MemLp f p μ) (hp : p ≠ ∞) :
+    Tendsto (fun c : ℝ ↦ eLpNorm (fun x ↦ c • f (c • x) - f x) p μ) (𝓝 1) (𝓝 0) := by
+  -- `c • f (c • x) - f x = c • (f (c • x) - f x) + (c - 1) • f x`.
+  have hnorm (a : ℝ) : Tendsto (fun c : ℝ ↦ ‖c - a‖ₑ) (𝓝 1) (𝓝 ‖1 - a‖ₑ) :=
+    (continuous_id.sub continuous_const).eNorm.tendsto 1
+  have hlim := ENNReal.Tendsto.const_mul ((ENNReal.Tendsto.mul (hnorm 0) (by simp)
+    (hf.tendsto_eLpNorm_comp_smul_sub hp) (by simp)).add
+    (ENNReal.Tendsto.mul_const (hnorm 1) (Or.inr hf.eLpNorm_lt_top.ne)))
+    (Or.inr (ENNReal.LpAddConst_lt_top p).ne)
+  simp only [sub_zero, sub_self, eNorm_zero, mul_zero, zero_mul, add_zero] at hlim
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ ↦ zero_le)
+    fun c ↦ le_of_eq_of_le ?_ ((eLpNorm_add_le' (f := c • fun x ↦ f (c • x) - f x)
+      (g := (c - 1) • f) (μ := μ) p).trans ?_)
+  · congr 1
+    ext1 x
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_sub, sub_smul, one_smul]
+    abel
+  · rw [eLpNorm_const_smul, eLpNorm_const_smul]
 
 end MeasureTheory
 
