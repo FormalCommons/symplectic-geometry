@@ -854,6 +854,48 @@ theorem Iso.ofEq_trans_orderIso {S' : Type*} [Preorder S'] {dim' : S' → ℤ} {
   subst h
   simp
 
+/-- A composite of `MulEquiv.cast` with identities sends `y` to an element `≍ y`. -/
+private theorem mulEquiv_cast_heq {ι : Type*} {M : ι → Type*} [∀ i, Mul (M i)] {a b : ι}
+    (hab : a = b) (y : M a) :
+    ((MulEquiv.refl (M a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b)))) y ≍ y := by
+  subst hab
+  simp
+
+/-- The inverse of a composite of `MulEquiv.cast` with identities sends `y` to an element `≍ y`. -/
+private theorem mulEquiv_cast_symm_heq {ι : Type*} {M : ι → Type*} [∀ i, Mul (M i)] {a b : ι}
+    (hab : a = b) (y : M b) :
+    ((MulEquiv.refl (M b)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b))).symm) y ≍ y := by
+  subst hab
+  simp
+
+/-- A composite of `LinearEquiv.cast` with identities sends `y` to an element `≍ y`. -/
+private theorem linearEquiv_cast_heq {ι : Type*} {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
+    [∀ i, Module ℝ (M i)] {a b : ι} (hab : a = b) (y : M a) :
+    (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (M b))) y ≍ y := by
+  subst hab
+  simp
+
+/-- A composite of `LinearEquiv.cast` with identities and an inverse sends `y` to an element
+`≍ y`. -/
+private theorem linearEquiv_cast_symm_heq {ι : Type*} {M : ι → Type*} [∀ i, AddCommMonoid (M i)]
+    [∀ i, Module ℝ (M i)] {a b : ι} (hab : a = b) (y : M a) :
+    (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ (LinearEquiv.refl ℝ (M b)).symm)) y ≍
+      y := by
+  subst hab
+  simp
+
+/-- `Homeomorph.cast` sends `y` to an element `≍ y`. -/
+private theorem homeomorph_cast_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
+    {a b : ι} (hab : a = b) (y : M a) : Homeomorph.cast M hab y ≍ y := by
+  subst hab
+  simp
+
+/-- The inverse of `Homeomorph.cast` sends `y` to an element `≍ y`. -/
+private theorem homeomorph_cast_symm_heq {ι : Type*} (M : ι → Type*) [∀ i, TopologicalSpace (M i)]
+    {a b : ι} (hab : a = b) (y : M b) : (Homeomorph.cast M hab).symm y ≍ y := by
+  subst hab
+  simp
+
 /-- **A square of two relabellings.** Let `Φ : σ.transport φ ≅ τ.relabel i`, let
 `f : A' ↪ A`, `f₂ : A₂' ↪ A₂` and `i'` commute with `i`, let `g : A'' ↪ A'`, `g₂ : A₂'' ↪ A₂'`
 and `i''` commute with `i'`, and let `F : A''' ↪ A`, `F₂ : A₂''' ↪ A₂` and `I` commute with
@@ -917,9 +959,7 @@ theorem Iso.relabelRelabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabe
       (Iso.ofEq_trans_toIso _ _)).trans ?_
     repeat (first | rw [Iso.trans_toIso] | rw [Iso.relabel_toIso] |
       rw [relabelRelabelCongrIso_toIso])
-    refine (congrArg (fun Z => ImplicitAtlas.Core.Iso.trans (ImplicitAtlas.Core.Iso.relabelCore _ _
-      (ImplicitAtlas.Core.Iso.trans (ImplicitAtlas.Core.Iso.relabelCore _ _ Z) _)) _)
-      (Iso.ofEq_trans_toIso _ _)).trans ?_
+    erw [Iso.ofEq_trans_toIso]
     repeat (first | rw [Iso.trans_toIso] | rw [Iso.relabel_toIso] |
       rw [relabelRelabelCongrIso_toIso])
     ext α x
@@ -947,38 +987,14 @@ theorem Iso.relabelRelabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabe
           Φ.toIso.groupEquiv a x ≍ Φ.toIso.groupEquiv b y := by
         rintro a b rfl x y ⟨⟩
         rfl
-      have H1 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M a),
-          ((MulEquiv.refl (M a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b)))) y ≍
-            y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
-      have H2 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M b),
-          ((MulEquiv.refl (M b)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b))).symm) y ≍
-            y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
-      have H1Γ : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M a),
-          ((MulEquiv.refl (M a)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b)))) y ≍
-            y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
-      have H2Γ : ∀ {ι : Type _} {M : ι → Type _} [∀ i, Mul (M i)] {a b : ι} (hab : a = b) (y : M b),
-          ((MulEquiv.refl (M b)).trans ((MulEquiv.cast hab).trans (MulEquiv.refl (M b))).symm) y ≍
-            y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
       apply eq_of_heq
-      apply HEq.trans (H1 _ _)
-      repeat apply HEq.trans (H2 _ _)
-      refine HEq.trans ?_ (H2 (DFunLike.congr_fun hsq₃ α) _).symm
-      refine key (by simpa using DFunLike.congr_fun hr (e.symm α)) _ _ ?_
-      apply HEq.symm
-      refine HEq.trans (H1Γ (by simp) _) ?_
-      exact H2Γ (DFunLike.congr_fun hr (e.symm α)).symm _
+      apply HEq.trans (mulEquiv_cast_heq _ _)
+      repeat apply HEq.trans (mulEquiv_cast_symm_heq _ _)
+      on_goal 1 => refine HEq.trans ?_ (mulEquiv_cast_symm_heq (DFunLike.congr_fun hsq₃ α) _).symm
+      on_goal 1 => refine key (by simpa using DFunLike.congr_fun hr (e.symm α)) _ _ ?_
+      on_goal 1 => apply HEq.symm
+      on_goal 1 => refine HEq.trans (mulEquiv_cast_heq (by simp) _) ?_
+      on_goal 1 => exact mulEquiv_cast_symm_heq (DFunLike.congr_fun hr (e.symm α)).symm _
       all_goals first
         | exact DFunLike.congr_fun hsq _
         | exact congrArg f₂ (DFunLike.congr_fun hsq₂ _)
@@ -1013,44 +1029,15 @@ theorem Iso.relabelRelabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabe
           Φ.toIso.obstructionEquiv a x ≍ Φ.toIso.obstructionEquiv b y := by
         rintro a b rfl x y ⟨⟩
         rfl
-      have L1 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, AddCommMonoid (M i)] [∀ i, Module ℝ (M i)]
-          {a b : ι} (hab : a = b) (y : M a),
-          (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (M b))) y ≍
-            y := by
-        intros _ _ _ _ _ _ hab _
-        subst hab
-        simp
-      have L2 : ∀ {ι : Type _} {M : ι → Type _} [∀ i, AddCommMonoid (M i)] [∀ i, Module ℝ (M i)]
-          {a b : ι} (hab : a = b) (y : M a),
-          (LinearEquiv.refl ℝ (M a) ≪≫ₗ
-            (LinearEquiv.cast hab ≪≫ₗ (LinearEquiv.refl ℝ (M b)).symm)) y ≍
-            y := by
-        intros _ _ _ _ _ _ hab _
-        subst hab
-        simp
-      have L1E : ∀ {ι : Type _} {M : ι → Type _} [∀ i, AddCommMonoid (M i)] [∀ i, Module ℝ (M i)]
-          {a b : ι} (hab : a = b) (y : M a),
-          (LinearEquiv.refl ℝ (M a) ≪≫ₗ (LinearEquiv.cast hab ≪≫ₗ LinearEquiv.refl ℝ (M b))) y ≍
-            y := by
-        intros _ _ _ _ _ _ hab _
-        subst hab
-        simp
-      have L2E : ∀ {ι : Type _} {M : ι → Type _} [∀ i, AddCommMonoid (M i)] [∀ i, Module ℝ (M i)]
-          {a b : ι} (hab : a = b) (y : M a),
-          (LinearEquiv.refl ℝ (M a) ≪≫ₗ
-            (LinearEquiv.cast hab ≪≫ₗ (LinearEquiv.refl ℝ (M b)).symm)) y ≍
-            y := by
-        intros _ _ _ _ _ _ hab _
-        subst hab
-        simp
       apply eq_of_heq
-      apply HEq.trans (L1 _ _)
-      repeat apply HEq.trans (L2 _ _)
-      refine HEq.trans ?_ (L2 (DFunLike.congr_fun hsq₃ α).symm _).symm
-      refine key (by simpa using DFunLike.congr_fun hr (e.symm α)) _ _ ?_
-      apply HEq.symm
-      refine HEq.trans (L1E (by simp) _) ?_
-      exact L2E (DFunLike.congr_fun hr (e.symm α)) _
+      apply HEq.trans (linearEquiv_cast_heq _ _)
+      repeat apply HEq.trans (linearEquiv_cast_symm_heq _ _)
+      on_goal 1 => refine HEq.trans ?_
+                          (linearEquiv_cast_symm_heq (DFunLike.congr_fun hsq₃ α).symm _).symm
+      on_goal 1 => refine key (by simpa using DFunLike.congr_fun hr (e.symm α)) _ _ ?_
+      on_goal 1 => apply HEq.symm
+      on_goal 1 => refine HEq.trans (linearEquiv_cast_heq (by simp) _) ?_
+      on_goal 1 => exact linearEquiv_cast_symm_heq (DFunLike.congr_fun hr (e.symm α)) _
       all_goals first
         | exact congrArg f₂ (DFunLike.congr_fun hsq₂ _).symm
         | exact congrArg (fun a => f₂ (g₂ a)) (DFunLike.congr_fun hsq' α)
@@ -1083,38 +1070,21 @@ theorem Iso.relabelRelabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabe
           Φ.toIso.thickeningHomeomorph a x ≍ Φ.toIso.thickeningHomeomorph b y := by
         rintro a b rfl x y ⟨⟩
         rfl
-      have C₂ : ∀ {ι : Type _} (M : ι → Type _) [∀ i, TopologicalSpace (M i)] {a b : ι}
-          (hab : a = b) (y : M a), Homeomorph.cast M hab y ≍ y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
-      have S₂ : ∀ {ι : Type _} (M : ι → Type _) [∀ i, TopologicalSpace (M i)] {a b : ι}
-          (hab : a = b) (y : M b), (Homeomorph.cast M hab).symm y ≍ y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
-      have C₁ : ∀ {ι : Type _} (M : ι → Type _) [∀ i, TopologicalSpace (M i)] {a b : ι}
-          (hab : a = b) (y : M a), Homeomorph.cast M hab y ≍ y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
-      have S₁ : ∀ {ι : Type _} (M : ι → Type _) [∀ i, TopologicalSpace (M i)] {a b : ι}
-          (hab : a = b) (y : M b), (Homeomorph.cast M hab).symm y ≍ y := by
-        intros _ _ _ _ _ hab _
-        subst hab
-        simp
       apply eq_of_heq
-      repeat (first | apply HEq.trans (C₂ _ _ _) | apply HEq.trans (S₂ _ _ _))
+      repeat (first | apply HEq.trans (homeomorph_cast_heq _ _ _) |
+        apply HEq.trans (homeomorph_cast_symm_heq _ _ _))
       apply HEq.symm
-      repeat apply HEq.trans (S₂ _ _ _)
+      repeat (first | apply HEq.trans (homeomorph_cast_heq _ _ _) |
+        apply HEq.trans (homeomorph_cast_symm_heq _ _ _))
       refine key ?_ _ _ ?_
       swap
-      repeat (first | apply HEq.trans (C₁ _ _ _) | apply HEq.trans (S₁ _ _ _))
-      rfl
-      all_goals try simp only [Finset.map_map]
-      all_goals congr 1
-      all_goals first | rw [hr] | rw [hsq] | rw [hsq₂] | rw [hsq'] | rw [hr₂] |
-        (ext a; simpa using (DFunLike.congr_fun hr (e.symm a)).symm)
+      repeat (first | apply HEq.trans (homeomorph_cast_heq _ _ _) |
+        apply HEq.trans (homeomorph_cast_symm_heq _ _ _))
+      on_goal 1 => rfl
+      simp only [Finset.map_map]
+      congr 1
+      ext a
+      simpa using (DFunLike.congr_fun hr (e.symm a)).symm
   · refine (Iso.ofEq_trans_orderIso _ _).trans ?_
     refine Eq.trans ?_ (congrArg (OrderIso.trans _ ·) (Iso.ofEq_trans_orderIso _ _)).symm
     repeat (first | rw [Iso.trans_orderIso] | rw [Iso.relabel_orderIso] |
