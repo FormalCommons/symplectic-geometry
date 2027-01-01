@@ -922,10 +922,10 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
 
 /-- **The oriented count of the ends of a one-dimensional space of broken trajectories.** Under the
 hypotheses of `IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace`, with
-countably many levels `c`, the broken trajectories `x` from `p` to `q` broken at some `r` whose
-product `weberSign (o p) (o r) u * weberSign (o r) (o q) v` of Weber's signs of the pieces is `-1`
-are as many as those for which it is `1`, where `u` and `v` are the points of `x` on the levels `a`
-and `b`.
+countably many levels `c`, the broken trajectories `x` from `p` to `q` broken at a single point
+`r` whose product `weberSign (o p) (o r) u * weberSign (o r) (o q) v` of Weber's signs of the
+pieces is `-1` are as many as those for which it is `1`, where `u` and `v` are the points of `x` on
+the levels `a` and `b`.
 
 This is Tau Ceti's
 `IsMorseSmale.ncard_sep_brokenTrajectorySign_eq_neg_one_eq_ncard_sep_brokenTrajectorySign_eq_one`,
