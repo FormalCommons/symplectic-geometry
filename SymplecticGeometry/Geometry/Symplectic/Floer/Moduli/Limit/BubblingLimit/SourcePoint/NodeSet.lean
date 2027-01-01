@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.SourcePoint.Ne
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.SourcePoint.Neck
 
 /-!
 # The points of constant levels at a source of a tree are eventually not nodes
@@ -34,15 +35,13 @@ a subsequence only if its readings tended there to `wQ`; at a level, the lift is
 `s`, so its reading is a point of `Q`, which the points of `x` avoid
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`).
 In the neck above `n`, the readings at `n` of the points of `x` tend to infinity in norm
-(`BubbleLevelTree.IsRescalingTree.tendsto_norm_smul_center_add_smul_sub_apply`, with the scales
-of `n`, as in `SourcePoint/Neck.lean`), so such a lift is also placed at `s`, and the same
-argument applies. This follows the proof of `ChainLimit.eventually_treePoint_notMem_nodeSet`,
-which treats the points of the levels of the tree in place of those of its ghost levels.
+(`ChainLimit.tendsto_norm_levelCoord_sourceRescale_inr_center_add_smul`, in
+`SourcePoint/Neck.lean`), so such a lift is also placed at `s`, and the same argument applies.
+This follows the proof of `ChainLimit.eventually_treePoint_notMem_nodeSet`, which treats the
+points of the levels of the tree in place of those of its ghost levels.
 
 ## Main results
 
-* `ChainLimit.tendsto_norm_levelCoord_sourceRescale_inr_center_add_smul`: in the neck above a level
-  `n`, the readings at `n` of the rescaled points of a constant level tend to infinity in norm.
 * `ChainLimit.eventually_sourcePoint_center_add_smul_notMem_nodeSet`: the points of a constant
   level, off the places of its children, are eventually not nodes.
 
@@ -71,60 +70,9 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {hL : ∀ ν, (y ν).domain.length = L} {K : Fin (L + 1) → ℕ} {c : ∀ r, Fin (K r + 1) → ℕ → ℝ}
   {B : BubblingLimit σ γx γy β}
   {w₁ : ℝ × ℝ} {α : Type*} {Q : BubbleLevelTree w₁} {zQ : α → ℕ → ℝ × ℝ} {wQ : ℝ × ℝ}
-  {eQ : α ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ} {κ : Type*}
+  {eQ : α ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
 
 variable (h : B.ChainLimit e E₀ y hL c)
-
-/-- **In a neck, the readings of the points of a constant level diverge.** Let `Q` be a tree of
-rescaled differences along `id`, with centres `cQ` and scales `εQ`, whose points satisfy
-`T.IsLevelOrNeckPoint Y id (.inr n)` for the tree `T = h.T i z` and a level `n` of it, and have
-among them the centre `T.s' n` (`T.HasNeckCentre (.inr n)`). For a constant level `x` of `Q` and
-points `w ν → w'`, where `w'` is not the place of a child of `x`, the readings at `n` of the points
-named by `cQ x ν + εQ x ν • w ν` in the neck above `n` tend to infinity in norm. -/
-theorem tendsto_norm_levelCoord_sourceRescale_inr_center_add_smul {i : Fin (B.k + 1)}
-    {z : h.Z i} {n : (h.T i z).ι} {Y : κ → ℕ → ℝ × ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
-    (hY : ∀ a, (h.T i z).IsLevelOrNeckPoint Y id (.inr n) (zQ a))
-    (hc : (h.T i z).HasNeckCentre (.inr n) (range zQ)) {x : Q.ι} (hx : x ∉ range eQ)
-    {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
-    (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
-    Tendsto (fun ν ↦ ‖(h.T i z).levelCoord n ν
-      ((h.T i z).sourceRescale (.inr n) ν (cQ x ν + εQ x ν • w ν))‖) atTop atTop := by
-  obtain ⟨a₀, ha₀, hzQ⟩ :=
-    (h.T i z).exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr hQ.injective hY hc
-  rcases hn : (h.T i z).parent n with _ | c₀
-  · -- The neck above the root: the reading at the root is the difference with its centre,
-    -- divided by its scale.
-    obtain rfl := ((h.T i z).parent_eq_none_iff n).1 hn
-    have hcoord (ν : ℕ) (p : ℝ × ℝ) : (h.T i z).levelCoord (h.T i z).root ν p =
-        ((h.T i z).ε' (h.T i z).root ν)⁻¹ • (p - (h.T i z).s' (h.T i z).root ν) := by
-      simp only [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, one_mul, one_smul, zero_add]
-    have hδ (a : α) (ha : a ≠ a₀) : Tendsto (fun ν ↦
-        ‖((h.T i z).ε' (h.T i z).root (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop atTop := by
-      obtain ⟨l, hl, hd⟩ := hzQ a ha
-      simpa only [hl, SmoothTwoForm.BubbleTreeLevels.sourceCoord_inr_root, hcoord, ha₀,
-        id_eq] using hd
-    simpa only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root, hcoord, ha₀, id_eq] using
-      hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw'
-  · -- The neck above a level with a parent `c₀`: read at `n`, a point rescaled at `c₀` is its
-    -- difference with the centre of `n`, divided by the scale of `n`.
-    have hε₀ : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν ≠ 0 :=
-      (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot c₀
-    have hε : ∀ᶠ ν in atTop, (h.T i z).ε c₀ ν * (h.T i z).ε' c₀ ν ≠ 0 :=
-      (h.T i z).eventually_ε_mul_ε'_ne_zero hε₀
-    have hδ (a : α) (ha : a ≠ a₀) :
-        Tendsto (fun ν ↦ ‖((h.T i z).ε' n (id ν))⁻¹ • (zQ a (id ν) - zQ a₀ (id ν))‖) atTop
-          atTop := by
-      obtain ⟨l, hl, hd⟩ := hzQ a ha
-      refine hd.congr' ((hε.and ((h.T i z).eventually_sourceRescale_sourceCoord
-        (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot (.inr n))).mono fun ν hν ↦ ?_)
-      simp only [id_eq, ha₀]
-      rw [← (h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν.1]
-      simp only [hl, ← SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn,
-        hν.2]
-    refine (hQ.tendsto_norm_smul_center_add_smul_sub_apply hδ hx hw hw').congr'
-      (hε.mono fun ν hν ↦ ?_)
-    simp only [SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hn,
-      (h.T i z).levelCoord_levelRescale_of_parent_eq_some hn hν, ha₀, id_eq]
 
 /-- **The points of a ghost level from a source of a bubbling point's tree are eventually not
 nodes.** Let the shifts of the levels drift apart on each cylinder, let `z` be a bubbling point of
@@ -183,11 +131,12 @@ theorem eventually_sourcePoint_center_add_smul_notMem_nodeSet
     rcases s with j | n
     · obtain ⟨b₀⟩ := hQ.nonempty
       simpa only [SmoothTwoForm.BubbleTreeLevels.sourceCoord_inl] using
-        SmoothTwoForm.BubbleTreeLevels.hasPlacedLifts_inl_iff.1 hYQ l trivial ψ hψ (zQ b₀)
-          ⟨b₀, rfl⟩ wQ ((hQ.tendsto_apply b₀).comp hψ.tendsto_atTop)
-          (by simpa only [SmoothTwoForm.BubbleTreeLevels.sourceCoord_inl, id_eq] using hrψ)
-    · refine (SmoothTwoForm.BubbleTreeLevels.hasPlacedLifts_inr_iff.1 hYQ).2 l trivial ψ hψ
-        (by simpa only [hwQ n rfl, id_eq] using hrψ) ?_
+        (hYQ.comp_strictMono hψ).mem_of_tendsto_inl trivial ⟨b₀, rfl⟩
+          ((hQ.tendsto_apply b₀).comp hψ.tendsto_atTop)
+          (by simpa only [SmoothTwoForm.BubbleTreeLevels.sourceCoord_inl, Function.comp_apply,
+            id_eq] using hrψ)
+    · refine (hYQ.comp_strictMono hψ).mem_of_tendsto_inr trivial
+        (by simpa only [hwQ n rfl, Function.comp_apply, id_eq] using hrψ) ?_
       -- Read at `n`, the lift along `ψ` is a point of `x`, whose readings at `n` diverge.
       refine ((h.tendsto_norm_levelCoord_sourceRescale_inr_center_add_smul hQ hzQ
         hYQ.hasNeckCentre hx hw hw').comp hψ.tendsto_atTop).congr'
