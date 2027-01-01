@@ -33,15 +33,16 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
 
 ## Main declarations
 
-* `SymplecticGeometry.SteinSublevelHomotopy`: a Weinstein homotopy that ends as a Stein structure
-  around a sublevel holding every critical point, that above a level `c₁` only scales the form by
-  a factor `κ t`, and whose barriers are the regular values outside `Ioc a c₁`.
+* `SymplecticGeometry.SteinScalingHomotopy`: a Weinstein homotopy from `(ω, X, f)` that ends as a
+  Stein structure around a sublevel holding every critical point and that above a level `c₁` of
+  a function `f₀` only scales the form by a factor `κ t`.
+* `SymplecticGeometry.SteinSublevelHomotopy`: such a homotopy whose level `c₁` lies between
+  given bounds and whose barriers are the regular values outside `Ioc a c₁`.
 * `SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn`: the homotopy above,
   for the stage `S`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`:
-  for a Weinstein structure `(ω, X, f)` all of whose critical points lie below a level `c`, a
-  homotopy from `(ω, X, f)` ending Stein around a sublevel that holds every critical point and
-  only scaling the form above a level `c₁ < c`.
+  for a Weinstein structure `(ω, X, f)` all of whose critical points lie below a level `c`, such
+  a homotopy with `c₁ < c`.
 * `IsWeinsteinStructure.exists_isSteinStructureOn_top_smul`: for a Weinstein structure
   `(ω, X, f)` that is Stein on an open set holding `{f < l}` and every critical point, and a
   constant `a > 0`, a Stein structure on all of `M` with the form `a • ω` and the field `X`,
@@ -50,11 +51,14 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
   Weinstein homotopy from `(ω, X)` that, above a level `c₁` of a proper function `f` bounded
   below, keeps the field and multiplies the form by `κ t`, a diffeotopy fixing `{f > c₁}` that
   pulls `(κ t)⁻¹ • ωt t` back to `ω`.
+* `SymplecticGeometry.FixedFormSteinStructure`: a Stein structure on all of `M` with the form
+  `ω`, together with the homotopy, the Stein structure at its end and Moser's diffeotopy from
+  which it is built.
 * `IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`: for a Weinstein
   structure `(ω, X, f)` all of whose critical points lie below a level `c`, a Stein structure on
   all of `M` with the form `ω` itself, whose field is `X` above a level `c₀ < c` and whose
-  critical points lie in `{f ≤ c₀}`, finitely many if `f` has finitely many; it also returns the
-  homotopy, the Stein structure at its end and Moser's diffeotopy from which it is built.
+  critical points lie in `{f ≤ c₀}`, finitely many if `f` has finitely many, as a
+  `SymplecticGeometry.FixedFormSteinStructure`.
 
 The proof of `SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn` is an
 induction on the number of critical points of `f₀` above `c''`, which is finite since they lie
@@ -143,42 +147,38 @@ open Set TopologicalSpace TauCeti TauCeti.Manifold
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
 
-/-- **A Weinstein homotopy ending Stein below a level.** For a function `f₀`, a two-form `σ`, a
-vector field `X`, a function `f` and levels `a`, `c''`, `c'`, `c` on `M`, this bundles a Weinstein
-homotopy `t ↦ (ωt t, Xt t, ft t)` starting at `(σ, X, f)` (the parent
-`SymplecticGeometry.WeinsteinHomotopyFrom σ X f`), a factor `κ : [0, 1] → ℝ`, levels `c₁` and
+/-- **A Weinstein homotopy ending Stein, scaling the form above a level.** For functions `f₀`
+and `f`, a two-form `ω` and a vector field `X` on `M`, this bundles a Weinstein homotopy
+`t ↦ (ωt t, Xt t, ft t)` starting at `(ω, X, f)` (the parent
+`SymplecticGeometry.WeinsteinHomotopyFrom ω X f`), a factor `κ : [0, 1] → ℝ`, levels `c₁` and
 `l₁`, an almost complex structure `J'` and an open set `O'` of `M`, such that:
-* `max c' c'' ≤ c₁ < c`;
 * `κ` is smooth and positive, with `κ 0 = 1`;
-* on `{f₀ ≥ c₁}`, the form at time `t` is `κ t • σ`, and the field and the function are `X` and
+* on `{f₀ ≥ c₁}`, the form at time `t` is `κ t • ω`, and the field and the function are `X` and
   `f`;
 * every critical point of every `ft t` is a critical point of `f`;
-* every regular value of `f` outside `Ioc a c₁` is a regular value of every `ft t`;
 * `l₁ < c₁`, every critical point of `ft 1` lies in `{ft 1 < l₁}`, which lies in `O'`, and
   `(J', ωt 1, Xt 1, ft 1)` is a Stein structure on `O'`.
 
-This is what the induction over critical levels gives a stage
-(`SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn`). -/
+The levels are measured with `f₀`, which need not be `f`: the induction over critical levels
+(`SymplecticGeometry.SteinSublevelHomotopy`) measures them with the function it starts from,
+while `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`
+gives one with `f₀ = f`. -/
 @[ext]
-structure SteinSublevelHomotopy (f₀ : M → ℝ) (σ : SmoothTwoForm 𝓘(ℝ, E) M)
-    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ) (a c'' c' c : ℝ)
-    extends WeinsteinHomotopyFrom σ X f where
+structure SteinScalingHomotopy (f₀ : M → ℝ) (ω : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ)
+    extends WeinsteinHomotopyFrom ω X f where
   /-- The factor by which the form is scaled above `c₁`. -/
   κ : unitInterval → ℝ
   /-- The level above which the homotopy only scales the form. -/
   c₁ : ℝ
-  /-- The level `c₁` lies above `c'` and `c''`. -/
-  max_le_c₁ : max c' c'' ≤ c₁
-  /-- The level `c₁` lies below `c`. -/
-  c₁_lt : c₁ < c
   /-- The factor is smooth. -/
   contMDiff_κ : ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ
   /-- The factor is `1` at time `0`. -/
   κ_zero : κ 0 = 1
   /-- The factor is positive. -/
   κ_pos (t : unitInterval) : 0 < κ t
-  /-- Above `c₁` the form at time `t` is `σ` scaled by `κ t`. -/
-  ωt_apply_of_le (t : unitInterval) {x : M} (hx : c₁ ≤ f₀ x) : (ωt t).val x = κ t • σ.val x
+  /-- Above `c₁` the form at time `t` is `ω` scaled by `κ t`. -/
+  ωt_apply_of_le (t : unitInterval) {x : M} (hx : c₁ ≤ f₀ x) : (ωt t).val x = κ t • ω.val x
   /-- The fields are fixed above `c₁`. -/
   Xt_apply_of_le (t : unitInterval) {x : M} (hx : c₁ ≤ f₀ x) : Xt t x = X x
   /-- The functions are fixed above `c₁`. -/
@@ -186,9 +186,6 @@ structure SteinSublevelHomotopy (f₀ : M → ℝ) (σ : SmoothTwoForm 𝓘(ℝ,
   /-- No critical point is created. -/
   criticalPoints_subset (t : unitInterval) :
     criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f
-  /-- Every regular value of `f` outside `Ioc a c₁` stays a regular value. -/
-  isRegularValue_ft {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f v) (hva : v ∉ Ioc a c₁)
-    (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) v
   /-- The level below which the end is Stein. -/
   l₁ : ℝ
   /-- The almost complex structure of the end. -/
@@ -203,6 +200,27 @@ structure SteinSublevelHomotopy (f₀ : M → ℝ) (σ : SmoothTwoForm 𝓘(ℝ,
   criticalPoints_subset_preimage_Iio : criticalPoints 𝓘(ℝ, E) (ft 1) ⊆ ft 1 ⁻¹' Iio l₁
   /-- The end is a Stein structure on `O'`. -/
   isSteinStructureOn : IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) O'
+
+/-- **A Weinstein homotopy ending Stein below a level.** For a function `f₀`, a two-form `σ`, a
+vector field `X`, a function `f` and levels `a`, `c''`, `c'`, `c` on `M`, this is a
+`SymplecticGeometry.SteinScalingHomotopy f₀ σ X f` (the parent) whose level `c₁` satisfies
+`max c' c'' ≤ c₁ < c`, and such that every regular value of `f` outside `Ioc a c₁` is a regular
+value of every `ft t`.
+
+This is what the induction over critical levels gives a stage
+(`SymplecticGeometry.SteinStage.nonempty_steinSublevelHomotopy_of_injOn`). -/
+@[ext]
+structure SteinSublevelHomotopy (f₀ : M → ℝ) (σ : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ) (a c'' c' c : ℝ)
+    extends SteinScalingHomotopy f₀ σ X f where
+  /-- The level `c₁` lies above `c'` and `c''`. -/
+  max_le_c₁ : max c' c'' ≤ c₁
+  /-- The level `c₁` lies below `c`. -/
+  c₁_lt : c₁ < c
+  /-- Every regular value of `f` outside `Ioc a c₁` stays a regular value. -/
+  isRegularValue_ft {v : ℝ} (hv : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f v) (hva : v ∉ Ioc a c₁)
+    (t : unitInterval) : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (ft t) v
+
 
 namespace SteinStage
 
@@ -381,30 +399,20 @@ namespace IsWeinsteinStructure
 variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
 
 /-- **A Stein structure around every critical point.** Let `(ω, X, f)` be a Weinstein structure
-on a Hausdorff manifold all of whose critical points lie in `{f < c}`. Then there are a Weinstein
-homotopy `t ↦ (ωt t, Xt t, ft t)` from `(ω, X, f)`, a smooth positive `κ : [0, 1] → ℝ` with
-`κ 0 = 1`, and a level `c₁ < c` such that:
+on a Hausdorff manifold all of whose critical points lie in `{f < c}`. Then there is a
+`SymplecticGeometry.SteinScalingHomotopy f ω X f` whose level `c₁` lies below `c`: a
+Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` from `(ω, X, f)` and a smooth positive
+`κ : [0, 1] → ℝ` with `κ 0 = 1` such that:
 * on `{f ≥ c₁}`, the form at time `t` is `κ t • ω`, and the field and the function are `X` and
   `f`;
 * every critical point of every `ft t` is a critical point of `f`;
-* for a level `l < c₁`, every critical point of `ft 1` lies in `{ft 1 < l}`, which lies in an open
-  set `O` on which `(ωt 1, Xt 1, ft 1)` is the Stein structure of `ft 1` for some almost complex
-  structure `J`. -/
+* for a level `l₁ < c₁`, every critical point of `ft 1` lies in `{ft 1 < l₁}`, which lies in an
+  open set `O'` on which `(ωt 1, Xt 1, ft 1)` is the Stein structure of `ft 1` for some almost
+  complex structure `J'`. -/
 theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
     [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
     (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
-    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
-      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
-      (κ : unitInterval → ℝ) (c₁ : ℝ),
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₁ < c ∧
-      ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
-      (∀ t x, c₁ ≤ f x →
-        (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
-      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
-      ∃ (l : ℝ) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O : Opens M),
-        l < c₁ ∧ ft 1 ⁻¹' Iio l ⊆ O ∧
-        criticalPoints 𝓘(ℝ, E) (ft 1) ⊆ ft 1 ⁻¹' Iio l ∧
-        IsSteinStructureOn J (ωt 1) (Xt 1) (ft 1) O := by
+    ∃ H : SteinScalingHomotopy f ω X f, H.c₁ < c := by
   have := hW.isProperMap.sigmaCompactSpace
   -- A level `c' < c` above every critical value.
   obtain ⟨c', hc'c, hc'⟩ := exists_lt_criticalPoints_subset_preimage_Iio
@@ -436,26 +444,48 @@ theorem exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
     (fun v hv hvc ↦ hreg₁ v hv (hc''c₁.trans_lt (not_le.1 hvc)))
     fun v hv hvc ↦ H.isRegularValue_ft (hreg₁ v hv (hc''c₁.trans_lt (not_le.1 hvc)) 1)
       fun h ↦ hvc h.2
-  refine ⟨_, _, _, collaredConcat (fun _ ↦ 1) H.κ, H.c₁, hG, by simp, by simp [hX₁0],
-    by simp [hF0], H.c₁_lt, contMDiff_const.collaredConcat H.contMDiff_κ (by simp [H.κ_zero])
-      (by simp), by simp,
-    fun t ↦ mem_Ioi.1 (collaredConcat_mem (s := Ioi (0 : ℝ)) (fun _ ↦ mem_Ioi.2 one_pos)
-      (fun t ↦ mem_Ioi.2 (H.κ_pos t)) t), fun t x hx ↦ ?_,
-    collaredConcat_mem (s := {g | criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f}) hcrit₁
-      fun t ↦ (H.criticalPoints_subset t).trans (hcrit₁ 1),
-    H.l₁, H.J', H.O', H.l₁_lt, by rw [collaredConcat_one]; exact H.preimage_Iio_subset,
-    by rw [collaredConcat_one]; exact H.criticalPoints_subset_preimage_Iio,
-    by simpa only [collaredConcat_one] using H.isSteinStructureOn⟩
   -- Above `c₁`, the first homotopy fixes everything, and the induction scales the form.
-  have hx' : c' ≤ f x := by linarith
-  obtain ⟨hX₁x, hFx⟩ := habove₁ 1 x hx'
-  rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
-  · simp only [collaredConcat_of_le ht]
-    exact ⟨(one_smul _ _).symm, habove₁ _ x hx'⟩
-  · simp only [collaredConcat_of_lt ht]
-    have hx₁ : H.c₁ ≤ F 1 x := hFx ▸ hx
-    exact ⟨H.ωt_apply_of_le _ hx₁, (H.Xt_apply_of_le _ hx₁).trans hX₁x,
-      (H.ft_apply_of_le _ hx₁).trans hFx⟩
+  have habove (t : unitInterval) {x : M} (hx : H.c₁ ≤ f x) :
+      (collaredConcat (fun _ ↦ ω) H.ωt t).val x =
+          collaredConcat (fun _ ↦ (1 : ℝ)) H.κ t • ω.val x ∧
+        collaredConcat X₁ H.Xt t x = X x ∧ collaredConcat F H.ft t x = f x := by
+    have hx' : c' ≤ f x := by linarith
+    obtain ⟨hX₁x, hFx⟩ := habove₁ 1 x hx'
+    rcases le_or_gt (t : ℝ) (1 / 2) with ht | ht
+    · simp only [collaredConcat_of_le ht]
+      exact ⟨(one_smul _ _).symm, habove₁ _ x hx'⟩
+    · simp only [collaredConcat_of_lt ht]
+      have hx₁ : H.c₁ ≤ F 1 x := hFx ▸ hx
+      exact ⟨H.ωt_apply_of_le _ hx₁, (H.Xt_apply_of_le _ hx₁).trans hX₁x,
+        (H.ft_apply_of_le _ hx₁).trans hFx⟩
+  exact ⟨{
+    ωt := collaredConcat (fun _ ↦ ω) H.ωt
+    Xt := collaredConcat X₁ H.Xt
+    ft := collaredConcat F H.ft
+    isWeinsteinHomotopy := hG
+    ωt_zero := by simp
+    Xt_zero := by simp [hX₁0]
+    ft_zero := by simp [hF0]
+    κ := collaredConcat (fun _ ↦ 1) H.κ
+    c₁ := H.c₁
+    contMDiff_κ := contMDiff_const.collaredConcat H.contMDiff_κ (by simp [H.κ_zero]) (by simp)
+    κ_zero := by simp
+    κ_pos := fun t ↦ mem_Ioi.1 (collaredConcat_mem (s := Ioi (0 : ℝ))
+      (fun _ ↦ mem_Ioi.2 one_pos) (fun t ↦ mem_Ioi.2 (H.κ_pos t)) t)
+    ωt_apply_of_le := fun t _ hx ↦ (habove t hx).1
+    Xt_apply_of_le := fun t _ hx ↦ (habove t hx).2.1
+    ft_apply_of_le := fun t _ hx ↦ (habove t hx).2.2
+    criticalPoints_subset :=
+      collaredConcat_mem (s := {g | criticalPoints 𝓘(ℝ, E) g ⊆ criticalPoints 𝓘(ℝ, E) f})
+        hcrit₁ fun t ↦ (H.criticalPoints_subset t).trans (hcrit₁ 1)
+    l₁ := H.l₁
+    J' := H.J'
+    O' := H.O'
+    l₁_lt := H.l₁_lt
+    preimage_Iio_subset := by rw [collaredConcat_one]; exact H.preimage_Iio_subset
+    criticalPoints_subset_preimage_Iio := by
+      rw [collaredConcat_one]; exact H.criticalPoints_subset_preimage_Iio
+    isSteinStructureOn := by simpa only [collaredConcat_one] using H.isSteinStructureOn }, H.c₁_lt⟩
 
 /-- **A Stein structure on all of `M`, with the form scaled by a constant.** Let `(ω, X, f)` be a
 Weinstein structure on a Hausdorff manifold that is a Stein structure for `J` on an open set `O`,
@@ -550,6 +580,70 @@ theorem exists_diffeotopy_mpullback_inv_smul_eq (hH : IsWeinsteinHomotopy ωt Xt
 
 end IsWeinsteinHomotopy
 
+/-- **A Stein structure with the form fixed, with how it is built.** Given `ω`, `X` and `f`
+on `M` (a two-form, a field, a function), this bundles:
+* a `SymplecticGeometry.SteinScalingHomotopy f ω X f` `t ↦ (ωt t, Xt t, ft t)`, with
+  factor `κ` and level `c₀` (its field `c₁`);
+* an almost complex structure `J₁` and a function `g` such that `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` is
+  a Stein structure on all of `M`, `((κ 1)⁻¹ • ωt 1, Xt 1, g)` is a Weinstein structure, and `g`
+  has the critical points of `ft 1`;
+* a diffeotopy `Φ` fixing at all times every point of `{f > c₀}`, with
+  `Φ_t^* ((κ t)⁻¹ • ωt t) = ω` for every `t`;
+* an almost complex structure `J`, a vector field `X'` and a function `φ` such that
+  `(J, ω, X', φ)` is a Stein structure on all of `M`, `(ω, X', φ)` is a Weinstein structure,
+  `X' = X` on `{f > c₀}`, every critical point of `φ` lies in `{f ≤ c₀}`, `φ` has finitely many
+  critical points if `f` does, and `X'` and `φ` are the pullbacks of `Xt 1` and `g` by `Φ_1`.
+
+It is what
+`SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
+gives. -/
+@[ext]
+structure FixedFormSteinStructure (ω : SmoothTwoForm 𝓘(ℝ, E) M)
+    (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (f : M → ℝ) where
+  /-- The homotopy to a structure that is Stein around its critical points. -/
+  homotopy : SteinScalingHomotopy f ω X f
+  /-- The almost complex structure of the Stein structure at the end, with the form divided. -/
+  J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M
+  /-- The function of the Stein structure at the end, with the form divided. -/
+  g : M → ℝ
+  /-- The end, with the form divided by `κ 1` and the function `g`, is Stein on all of `M`. -/
+  isSteinStructureOn_end :
+    IsSteinStructureOn J₁ ((homotopy.κ 1)⁻¹ • homotopy.ωt 1) (homotopy.Xt 1) g ⊤
+  /-- The end, with the form divided by `κ 1` and the function `g`, is a Weinstein structure. -/
+  isWeinsteinStructure_end :
+    IsWeinsteinStructure ((homotopy.κ 1)⁻¹ • homotopy.ωt 1) (homotopy.Xt 1) g
+  /-- The function `g` has the critical points of the end. -/
+  criticalPoints_g : criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) (homotopy.ft 1)
+  /-- Moser's diffeotopy. -/
+  Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M
+  /-- The diffeotopy fixes every point above the level of the homotopy. -/
+  Φ_apply_of_lt (t : unitInterval) {x : M} (hx : homotopy.c₁ < f x) : Φ (t, x) = x
+  /-- The diffeotopy pulls the divided forms back to `ω`. -/
+  mpullback_timeSlice (t : unitInterval) :
+    SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
+      ((homotopy.κ t)⁻¹ • homotopy.ωt t) = ω
+  /-- The almost complex structure of the Stein structure with the form `ω`. -/
+  J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M
+  /-- The field of the Stein structure with the form `ω`. -/
+  X' : (x : M) → TangentSpace 𝓘(ℝ, E) x
+  /-- The function of the Stein structure with the form `ω`. -/
+  φ : M → ℝ
+  /-- `(J, ω, X', φ)` is a Stein structure on all of `M`. -/
+  isSteinStructureOn : IsSteinStructureOn J ω X' φ ⊤
+  /-- `(ω, X', φ)` is a Weinstein structure. -/
+  isWeinsteinStructure : IsWeinsteinStructure ω X' φ
+  /-- The field is `X` above the level of the homotopy. -/
+  X'_apply_of_lt {x : M} (hx : homotopy.c₁ < f x) : X' x = X x
+  /-- Every critical point of `φ` lies at or below the level of the homotopy. -/
+  criticalPoints_subset : criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iic homotopy.c₁
+  /-- The function `φ` has finitely many critical points if `f` does. -/
+  finite_criticalPoints :
+    (criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite
+  /-- The field is the pullback of the field at the end of the homotopy by `Φ_1`. -/
+  X'_eq : X' = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (homotopy.Xt 1)
+  /-- The function is the pullback of `g` by `Φ_1`. -/
+  φ_eq : φ = g ∘ Φ.timeSlice 1
+
 namespace IsWeinsteinStructure
 
 variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
@@ -561,77 +655,68 @@ almost complex structure `J`, a vector field `X'`, a function `φ` and a level `
 `X' = X` on `{f > c₀}`, every critical point of `φ` lies in `{f ≤ c₀}`, and `φ` has finitely many
 critical points if `f` does.
 
-The statement also returns how these are built, for later use:
-* a Weinstein homotopy `t ↦ (ωt t, Xt t, ft t)` from `(ω, X, f)`, a smooth positive
-  `κ : [0, 1] → ℝ` with `κ 0 = 1` such that on `{f ≥ c₀}` the form at time
-  `t` is `κ t • ω` and the field and the function are `X` and `f`, and every critical point of
-  every `ft t` is one of `f`;
-* an almost complex structure `J₁` and a function `g` such that `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` is
-  a Stein structure on all of `M`, `((κ 1)⁻¹ • ωt 1, Xt 1, g)` is a Weinstein structure, and `g`
-  has the critical points of `ft 1`;
-* a diffeotopy `Φ` fixing at all times every point of `{f > c₀}`, with
-  `Φ_t^* ((κ t)⁻¹ • ωt t) = ω` for every `t`, such that `X'` and `φ` are the pullbacks of `Xt 1`
-  and `g` by `Φ_1`. -/
+The statement bundles these, with how they are built, as a
+`SymplecticGeometry.FixedFormSteinStructure` whose homotopy has its level `c₀` (the field `c₁`
+of the homotopy) below `c`: the homotopy of
+`exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`, the Stein structure
+`(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` at its end, and Moser's diffeotopy `Φ`, fixing `{f > c₀}`, such
+that `X'` and `φ` are the pullbacks of `Xt 1` and `g` by `Φ_1`. -/
 theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
     [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
     (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
-    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
-      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
-      (κ : unitInterval → ℝ) (c₀ : ℝ) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (g : M → ℝ)
-      (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
-      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ),
-      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₀ < c ∧
-      (∀ x, c₀ < f x → X' x = X x) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iic c₀ ∧
-      ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite) ∧
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
-      ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
-      (∀ t x, c₀ ≤ f x →
-        (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
-      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
-      IsSteinStructureOn J₁ ((κ 1)⁻¹ • ωt 1) (Xt 1) g ⊤ ∧
-      IsWeinsteinStructure ((κ 1)⁻¹ • ωt 1) (Xt 1) g ∧
-      criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) (ft 1) ∧
-      (∀ t x, c₀ < f x → Φ (t, x) = x) ∧
-      (∀ t, SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
-        ((κ t)⁻¹ • ωt t) = ω) ∧
-      X' = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (Xt 1) ∧
-      φ = g ∘ Φ.timeSlice 1 := by
+    ∃ S : FixedFormSteinStructure ω X f, S.homotopy.c₁ < c := by
   -- A homotopy to a structure that is Stein around its critical points, scaling `ω` above `c₀`.
-  obtain ⟨ωt, Xt, ft, κ, c₀, hH, hω0, hX0, hf0, hc₀c, hκ, hκ0, hκpos, habove, hcrit, l, J₀, O,
-    hlc₀, hlO, hcritl, hS⟩ :=
-    hW.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset hc
+  obtain ⟨H, hc₀c⟩ := hW.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset hc
   -- Its end, with the form divided by `κ 1`, is Stein on all of `M`.
-  obtain ⟨J₁, g, hgS, hgW, hgcrit⟩ := (hH.isWeinsteinStructure 1).exists_isSteinStructureOn_top_smul
-    hS hlO hcritl (inv_pos.2 (hκpos 1))
+  obtain ⟨J₁, g, hgS, hgW, hgcrit⟩ := (H.isWeinsteinStructure 1).exists_isSteinStructureOn_top_smul
+    H.isSteinStructureOn H.preimage_Iio_subset H.criticalPoints_subset_preimage_Iio
+    (inv_pos.2 (H.κ_pos 1))
   -- Moser's diffeotopy, fixing `{f > c₀}`, brings that form back to `ω`.
-  obtain ⟨Φ, hΦfix, hΦ⟩ := hH.exists_diffeotopy_mpullback_inv_smul_eq hω0 hX0 hW.isProperMap
-    hW.bddBelow c₀ hκ hκ0 hκpos (fun t x hx ↦ (habove t x hx.le).1)
-    fun t x hx ↦ (habove t x hx.le).2.1
+  obtain ⟨Φ, hΦfix, hΦ⟩ := H.isWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq
+    H.ωt_zero H.Xt_zero hW.isProperMap hW.bddBelow H.c₁ H.contMDiff_κ H.κ_zero H.κ_pos
+    (fun t _ hx ↦ H.ωt_apply_of_le t hx.le) fun t _ hx ↦ H.Xt_apply_of_le t hx.le
   set ψ := Φ.timeSlice 1
   have hSψ := hgS.pullback ψ.isLocalDiffeomorph
   rw [map_top] at hSψ
   have hWψ := hgW.pullback ψ
   rw [hΦ 1] at hSψ hWψ
-  have hfix (x : M) (hx : c₀ < f x) : ψ =ᶠ[𝓝 x] id :=
+  have hfix (x : M) (hx : H.c₁ < f x) : ψ =ᶠ[𝓝 x] id :=
     (hW.isProperMap.continuous.continuousAt.eventually_const_lt hx).mono
       fun y hy ↦ (Φ.timeSlice_apply 1 y).trans (hΦfix 1 y hy)
-  -- The critical points of `g ∘ ψ` are the preimages of those of `ft 1`, which lie below `l`.
-  have hcritψ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) = ψ ⁻¹' criticalPoints 𝓘(ℝ, E) (ft 1) := by
+  -- The critical points of `g ∘ ψ` are the preimages of those of `ft 1`, which lie below `l₁`.
+  have hcritψ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) = ψ ⁻¹' criticalPoints 𝓘(ℝ, E) (H.ft 1) := by
     rw [ψ.isLocalDiffeomorph.criticalPoints_comp (by simp), hgcrit]
-  have hcritc₀ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) ⊆ f ⁻¹' Iic c₀ := fun x hx ↦ by
+  have hcritc₀ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) ⊆ f ⁻¹' Iic H.c₁ := fun x hx ↦ by
     by_contra h
-    have h : c₀ < f x := not_le.1 h
+    have h : H.c₁ < f x := not_le.1 h
     rw [hcritψ, mem_preimage, (hfix x h).eq_of_nhds] at hx
-    have hl := hcritl hx
-    rw [mem_preimage, id_eq, (habove 1 x h.le).2.2] at hl
-    exact (hlc₀.trans h).not_gt (mem_Iio.1 hl)
-  refine ⟨ωt, Xt, ft, κ, c₀, J₁, g, Φ, _, _, _, hSψ, hWψ, hc₀c, fun x hx ↦ ?_, hcritc₀,
-    fun hfin ↦ ?_, hH, hω0, hX0, hf0, hκ, hκ0, hκpos, habove, hcrit, hgS, hgW, hgcrit, hΦfix, hΦ,
-    rfl, rfl⟩
-  · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hfix x hx), (habove 1 x hx.le).2.1]
+    have hl := H.criticalPoints_subset_preimage_Iio hx
+    rw [mem_preimage, id_eq, H.ft_apply_of_le 1 h.le] at hl
+    exact (H.l₁_lt.trans h).not_gt (mem_Iio.1 hl)
+  refine ⟨{
+    homotopy := H
+    J₁ := J₁
+    g := g
+    isSteinStructureOn_end := hgS
+    isWeinsteinStructure_end := hgW
+    criticalPoints_g := hgcrit
+    Φ := Φ
+    Φ_apply_of_lt := fun t x hx ↦ hΦfix t x hx
+    mpullback_timeSlice := hΦ
+    J := _
+    X' := _
+    φ := _
+    isSteinStructureOn := hSψ
+    isWeinsteinStructure := hWψ
+    X'_apply_of_lt := fun {x} hx ↦ ?_
+    criticalPoints_subset := hcritc₀
+    finite_criticalPoints := fun hfin ↦ ?_
+    X'_eq := rfl
+    φ_eq := rfl }, hc₀c⟩
+  · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hfix x hx),
+      H.Xt_apply_of_le 1 hx.le]
   · rw [hcritψ]
-    exact (hfin.subset (hcrit 1)).preimage ψ.injective.injOn
+    exact (hfin.subset (H.criticalPoints_subset 1)).preimage ψ.injective.injOn
 
 end IsWeinsteinStructure
 
