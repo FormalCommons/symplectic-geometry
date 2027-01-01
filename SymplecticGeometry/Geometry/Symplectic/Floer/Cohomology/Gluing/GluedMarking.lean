@@ -544,8 +544,9 @@ theorem deformSegmentMarking_point_mem_offSqrtCores (α : A) {r : ℕ}
           (g.nodeParam ∘ Subtype.val)) := by
   rcases l with l | j
   · rw [deformSegmentMarking_point_inl]
-    exact (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α)
-      hr).choose_spec.marking_point_mem_offSqrtCores _ l
+    have := (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α)
+      hr).choose_spec.mk_specialPoint_mem_offSqrtCores (p := .inr l) (by simp)
+    rwa [TreeCurve.ofHomogeneous_specialVector, Marking.specialPoint_inr, Sigma.eta] at this
   · rw [deformSegmentMarking_point_inr]
     exact (g.deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints hw j).1
 
