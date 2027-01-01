@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Sobolev.Cylinder.RestrictSeminorm
+public import TauCeti.Analysis.Sobolev.Cylinder
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Norm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ReadBack
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
@@ -50,9 +50,9 @@ of `Lp F r stripMeasure` that agrees there with
 `q ↦ e^{w(q.1)} (Φ q)⁻¹ (g.glueCylinderForm hr i η q (1, 0))`. The seminorms are the general
 seminorms on a set, `TauCeti.CylinderSobolev.W1p.restrictSeminorm F r` and
 `MeasureTheory.Lp.restrictSeminorm ℝ`, on `g.glueCylinderEnds ρ₀ i`; they depend only on these
-weighted read-backs
-(`GluingParam.w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection`,
-`GluingParam.lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm`). The frame is a map
+weighted read-backs, by the general lemmas
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq` (whose derivative part is
+Stampacchia's theorem) and `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`. The frame is a map
 `ℝ × ℝ → F ≃L[ℝ] E` and not a frame `x.CylinderFrame i F` of `x`, which is a frame along the map
 of the one cylinder `i`, while a glued cylinder is made of the cylinders of a whole run.
 
@@ -64,10 +64,12 @@ value of `ξ` at the image of the point `(s, t)` of the cylinder `i` of `x.domai
 (`GluingParam.glueCylinderSection_zero_apply`), and that of a one-form is its value in the class
 of the cylinder `i` (`GluingParam.glueCylinderForm_apply_eq_coreClass`, which holds for every
 `g`). So for a family of isomorphisms `Φ : ℝ × ℝ → F ≃L[ℝ] E` along the cylinder `i`, such as
-the frame `(Φ i).toEquiv` of `x.sobolevL`, the seminorms are those of the ends of the cylinder `i`
-of `x.domain`, with the weight `e^{κ}` of `x.sobolevDomain`
-(`GluingParam.w1pRestrictSeminorm_cylinderEnds_zero_eq_of_glueIncl`,
-`GluingParam.lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass`).
+the frame `(Φ i).toEquiv` of `x.sobolevL`, a relation on the ends with the value of a one-form
+in the class of the cylinder `i`, weighted by `κ` as `x.sobolevDomain` weights the cylinders,
+is a relation with its weighted read-back
+(`GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`), so that the `L^r` seminorm
+`MeasureTheory.Lp.restrictSeminorm ℝ` on the ends depends only on that weighted read-back, by
+`MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`.
 
 ## Main definitions
 
@@ -83,15 +85,8 @@ of `x.domain`, with the weight `e^{κ}` of `x.sobolevDomain`
   its value at the point `(s + c_i, t)` of the cylinder `i` of `D`, through `glueIncl`.
 * `GluingParam.notMem_glueCylinderEnds_of_mem_cylinderCore`: the ends of the glued cylinder miss
   the translated cores.
-* `GluingParam.w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection`,
-  `GluingParam.lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm`: the weighted
-  seminorms on the ends depend only on the weighted read-backs.
 * `GluingParam.glueCylinderEnds_zero`: at `g = 0`, the ends of the glued cylinder of `i` are those
   of the cylinder `i`.
-* `GluingParam.w1pRestrictSeminorm_cylinderEnds_zero_eq_of_glueIncl`,
-  `GluingParam.lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass`: at `g = 0`, the seminorms of
-  the ends of the cylinder `i` of `x.domain`, read in a family of isomorphisms such as a frame of
-  `x`, weighted by `κ`.
 * `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`: at `g = 0`, a relation on the ends of
   the glued cylinder with the value of a one-form in the class of the cylinder `i`, weighted by
   `κ`, is the relation with its read-back `glueCylinderForm`, weighted by the glued weight.
@@ -312,51 +307,6 @@ theorem glueCylinderForm_apply_eq_coreClass {E' : Type*} [AddCommGroup E'] [Modu
   exact congrArg (fun w ↦ η w _ (OnePoint.cylinderExpDeriv q a))
     (g.cylinders_glueDomain_glueCylinderIndex hr i)
 
-/-! ### The weighted seminorms on the ends -/
-
-variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ₀ ε : ℝ} {κ : ℝ → ℝ}
-  {i : Fin (x.domain.length + 1)} (Φ : ℝ × ℝ → F ≃L[ℝ] E) {r : ℝ≥0∞} [Fact (1 ≤ r)]
-
-/-- **The weighted `W^{1,r}` seminorm on the ends measures the read-back of a section**: two
-elements `ζ`, `ζ'` of `W1p F r` whose values both agree almost everywhere on the ends of the glued
-cylinder with the weighted read-back `q ↦ e^{w(q.1)} (Φ q)⁻¹ (g.glueCylinderSection hr i ξ q)` of
-a section `ξ` of the glued domain with values in `E`, `w` being the glued weight of `κ` of width
-`ε` on the class of `i`, have the same seminorm there: their derivatives then agree almost
-everywhere there too, by Stampacchia's theorem
-(`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`). -/
-theorem w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection
-    {ξ : NodalGluing.GluedCurve (g.glueDomain hr).data → E} {ζ ζ' : CylinderSobolev.W1p F r}
-    (hζ : ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i),
-      ((ζ : Lp (F × F × F) r stripMeasure) q).1 =
-        Real.exp (g.deformDomain.glueWeight g.glueBreakParam g.nodeParam κ ε
-          (g.cylinderClass i) q.1) • (Φ q).symm (g.glueCylinderSection hr i ξ q))
-    (hζ' : ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i),
-      ((ζ' : Lp (F × F × F) r stripMeasure) q).1 =
-        Real.exp (g.deformDomain.glueWeight g.glueBreakParam g.nodeParam κ ε
-          (g.cylinderClass i) q.1) • (Φ q).symm (g.glueCylinderSection hr i ξ q)) :
-    CylinderSobolev.W1p.restrictSeminorm F r (g.glueCylinderEnds ρ₀ i) ζ =
-      CylinderSobolev.W1p.restrictSeminorm F r (g.glueCylinderEnds ρ₀ i) ζ' := by
-  have := (Φ 0).toLinearEquiv.symm.finiteDimensional
-  exact CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq hζ hζ'
-
-/-- **The weighted `L^r` seminorm on the ends measures the read-back of a one-form**: two
-elements `f`, `f'` of `Lp F r stripMeasure` that both agree almost everywhere on the ends of the
-glued cylinder with the weighted read-back
-`q ↦ e^{w(q.1)} (Φ q)⁻¹ (g.glueCylinderForm hr i η q (1, 0))` of a one-form `η` of the glued
-domain with values in `E`, `w` being the glued weight of `κ` of width `ε` on the class of `i`,
-have the same seminorm there. -/
-theorem lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm
-    {η : ∀ _ z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] E} {f f' : Lp F r stripMeasure}
-    (hf : ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i),
-      f q = Real.exp (g.deformDomain.glueWeight g.glueBreakParam g.nodeParam κ ε
-          (g.cylinderClass i) q.1) • (Φ q).symm (g.glueCylinderForm hr i η q (1, 0)))
-    (hf' : ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i),
-      f' q = Real.exp (g.deformDomain.glueWeight g.glueBreakParam g.nodeParam κ ε
-          (g.cylinderClass i) q.1) • (Φ q).symm (g.glueCylinderForm hr i η q (1, 0))) :
-    Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ i) f =
-      Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ i) f' :=
-  Lp.restrictSeminorm_eq_of_ae_eq ℝ hf hf'
-
 end GluingParam
 
 /-! ### At the gluing parameter `0` -/
@@ -383,63 +333,16 @@ theorem glueCylinderSection_zero_apply {W : Type*} [AddCommMonoid W] [Module ℝ
     cylinders_deformCylinderIndex]
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ₀ : ℝ} {κ : ℝ → ℝ}
-  {i : Fin (x.domain.length + 1)} (Φ : ℝ × ℝ → F ≃L[ℝ] E) {r : ℝ≥0∞} [Fact (1 ≤ r)]
+  {i : Fin (x.domain.length + 1)} (Φ : ℝ × ℝ → F ≃L[ℝ] E) {r : ℝ≥0∞}
 
-/-- **At the gluing parameter `0`, the weighted `W^{1,r}` seminorm on the ends is that of the ends
-of the cylinder `i` of `x.domain`**: two elements `ζ`, `ζ'` of `W1p F r` whose values both agree
-almost everywhere on `cylinderEnds ρ₀` with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (ξ (s, t))`, the value of `ξ`
-at the image of the point `(s, t)` of the cylinder `i` of `x.domain`, read in the isomorphisms
-`Φ` and weighted by `κ` itself, as `x.sobolevDomain` weights the cylinders, have the same seminorm
-there. -/
-theorem w1pRestrictSeminorm_cylinderEnds_zero_eq_of_glueIncl
-    {ξ : NodalGluing.GluedCurve ((0 : x.GluingParam).glueDomain hr).data → E}
-    {ζ ζ' : CylinderSobolev.W1p F r}
-    (hζ : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      ((ζ : Lp (F × F × F) r stripMeasure) q).1 = Real.exp (κ q.1) • (Φ q).symm
-        (ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ⟨x.domain.cylinders i,
-            ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩)))
-    (hζ' : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      ((ζ' : Lp (F × F × F) r stripMeasure) q).1 = Real.exp (κ q.1) • (Φ q).symm
-        (ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ⟨x.domain.cylinders i,
-            ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩))) :
-    CylinderSobolev.W1p.restrictSeminorm F r (cylinderEnds ρ₀) ζ =
-      CylinderSobolev.W1p.restrictSeminorm F r (cylinderEnds ρ₀) ζ' := by
-  have := (Φ 0).toLinearEquiv.symm.finiteDimensional
-  exact CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq hζ hζ'
-
-/-- **At the gluing parameter `0`, the weighted `L^r` seminorm on the ends is that of the ends of
-the cylinder `i` of `x.domain`**: two elements `f`, `f'` of `Lp F r stripMeasure` that both agree
-almost everywhere on `cylinderEnds ρ₀` with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (η (∂_s))`, the value on
-`∂_s` of a one-form `η`, in the class `GluingParam.coreClass` of the cylinder `i` at the point
-`e^{2π(s + i t)}`, read in the isomorphisms `Φ` and weighted by `κ` itself, have the same
-seminorm there. -/
-theorem lpRestrictSeminorm_cylinderEnds_zero_eq_of_coreClass
-    {η : ∀ (_ : ((0 : x.GluingParam).glueDomain hr).V) (z : OnePoint ℂ),
-      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] E} {f f' : Lp F r stripMeasure}
-    (hf : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      f q = Real.exp (κ q.1) • (Φ q).symm
-        (η ((0 : x.GluingParam).coreClass hr (x.domain.cylinders i))
-          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
-          (OnePoint.cylinderExpDeriv q (1, 0))))
-    (hf' : ∀ᵐ q ∂stripMeasure.restrict (cylinderEnds ρ₀),
-      f' q = Real.exp (κ q.1) • (Φ q).symm
-        (η ((0 : x.GluingParam).coreClass hr (x.domain.cylinders i))
-          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
-          (OnePoint.cylinderExpDeriv q (1, 0)))) :
-    Lp.restrictSeminorm ℝ (cylinderEnds ρ₀) f = Lp.restrictSeminorm ℝ (cylinderEnds ρ₀) f' :=
-  Lp.restrictSeminorm_eq_of_ae_eq ℝ hf hf'
-
-omit [Fact (1 ≤ r)] in
 /-- **On the necks and ends at the gluing parameter `0`, the read-back in the class of the
 cylinder is the read-back `glueCylinderForm`**: let `ζ` be a one-form of the glued domain of the
 parameter `0` with values in `E`, and let `f` agree almost everywhere on the necks and ends of
 the glued cylinder of `i` with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (ζ (∂_s))`, the value on `∂_s` of `ζ` in
 the class `GluingParam.coreClass` of the cylinder `i` at the point `e^{2π(s + i t)}`, read in the
 isomorphisms `Φ` and weighted by `κ`. Then `f` agrees almost everywhere there with the read-back
-`GluingParam.glueCylinderForm` of `ζ`, weighted by the glued weight of `κ` of any width `ε`: this
-is the relation of `GluingParam.lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm`. At
+`GluingParam.glueCylinderForm` of `ζ`, weighted by the glued weight of `κ` of any width `ε`: this is
+the form of relation that `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq` takes on the ends. At
 the parameter `0` the glued weight is `κ` (`TrajectoryDomain.glueWeight_of_eq_zero`). -/
 theorem ae_eq_glueCylinderForm_zero_of_coreClass (ε : ℝ)
     {ζ : ∀ (_ : ((0 : x.GluingParam).glueDomain hr).V) (z : OnePoint ℂ),
