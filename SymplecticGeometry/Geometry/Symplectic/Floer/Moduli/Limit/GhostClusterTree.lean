@@ -91,6 +91,10 @@ its limit configuration has two points at distance one.
   `SymplecticGeometry.Floer.BubbleLevelTree.tendsto_of_isAncestor`, which the trees of levels of
   `MovingPoint.lean` use too, with the step
   `BubbleLevelTree.IsRescalingTree.tendsto_smul_sub_center_of_parent_eq_some`.
+* `BubbleLevelTree.IsRescalingTree.tendsto_smul_center_sub_center_of_isAncestor`,
+  `BubbleLevelTree.IsRescalingTree.tendsto_scale_div_of_isAncestor`: seen from a level `y`, the
+  centres of a constant level below a child `b` of `y` tend to the place of `b`, and its scales
+  are infinitely smaller than those of `y`.
 * `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`,
   `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_eventually_ne`:
   points near the centres of two constant levels, at rescaled positions whose limits are not
@@ -677,6 +681,32 @@ theorem tendsto_smul_center_add_smul_sub_center_of_isAncestor
       (𝓝 (T.w b)) :=
   h.tendsto_smul_sub_center_of_isAncestor hb hbx hx
     (h.tendsto_smul_center_add_smul_sub_center hx hw)
+
+/-- **The centres of a constant level below a child, seen from the parent.** If `b` is a child of
+`y` and the constant level `x` lies below `b` or is `b`, the differences of the centres of `x`
+and of `y`, rescaled by the scales of `y`, tend to the place `T.w b` of `b` along `φ`. -/
+theorem tendsto_smul_center_sub_center_of_isAncestor (h : T.IsRescalingTree z q φ e c ε)
+    {y b x : T.ι} (hb : T.parent b = some y) (hbx : IsAncestor T.parent b x) (hx : x ∉ range e) :
+    Tendsto (fun ν ↦ (ε y (φ ν))⁻¹ • (c x (φ ν) - c y (φ ν))) atTop (𝓝 (T.w b)) := by
+  simpa only [smul_zero, add_zero] using
+    h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx
+      (tendsto_const_nhds (x := (0 : ℝ × ℝ)))
+
+/-- **The scales of a constant level below a child are infinitely smaller than the parent's.** If
+`b` is a child of `y` and the constant level `x` lies below `b` or is `b`, then
+`ε x / ε y → 0` along `φ`. -/
+theorem tendsto_scale_div_of_isAncestor (h : T.IsRescalingTree z q φ e c ε) {y b x : T.ι}
+    (hb : T.parent b = some y) (hbx : IsAncestor T.parent b x) (hx : x ∉ range e) :
+    Tendsto (fun ν ↦ ε x (φ ν) / ε y (φ ν)) atTop (𝓝 0) := by
+  -- The points `c x + ε x • (1, 0)`, seen from `y`, tend to the place of `b`, as `c x` does; the
+  -- first coordinate of the difference is `ε x / ε y`.
+  have h₁ := h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx
+    (tendsto_const_nhds (x := ((1 : ℝ), (0 : ℝ))))
+  have hd := (continuous_fst.tendsto _).comp
+    (h₁.sub (h.tendsto_smul_center_sub_center_of_isAncestor hb hbx hx))
+  rw [sub_self, Prod.fst_zero] at hd
+  refine hd.congr fun ν ↦ ?_
+  simp [← smul_sub, div_eq_inv_mul]
 
 /-- **Points of two constant levels are eventually distinct.** Let `x` and `x'` be constant
 levels and `w ν → w'`, `v ν → v'` points of the plane, where `w'` differs from the place

@@ -107,12 +107,12 @@ theorem sideMoebius_def (e : x.domain.Flag × Bool) :
   (rfl)
 
 /-- The point at `(s, t)` on the side of `e` is the image of its centred coordinate
-`w = ρ₀ e^{-s - 2π i t}` under `g.deformDomain.centeredMoebius e`. -/
+`w = Complex.neckExp ρ₀ (s, t)` under `g.deformDomain.centeredMoebius e`
+(`StableCurve.TreeCurve.snd_centeredPoint`). -/
 theorem neckSidePoint_eq_smul (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
     g.neckSidePoint ρ₀ e s t =
-      g.deformDomain.centeredMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ) := by
-  rw [Complex.neckExp_mk, neckSidePoint_def, ← g.deformDomain.snd_centeredPoint e]
-  exact congrArg Sigma.snd (g.deformDomain.centeredPoint_def e _).symm
+      g.deformDomain.centeredMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ) :=
+  (g.neckSidePoint_def ρ₀ e s t).trans (g.deformDomain.snd_centeredPoint e _)
 
 variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
