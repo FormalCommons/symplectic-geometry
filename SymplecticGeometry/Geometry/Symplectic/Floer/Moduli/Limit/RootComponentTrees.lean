@@ -282,7 +282,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
     -- are those of `T`; the spheres of `T.compStrictMono hΨ _` are those of `T`.
-    exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl (fun _ _ hw ↦
+    exact .inr (.inr (hX.isConstRescaledLevel.of_comp hΨ.injective Sum.inl (fun _ _ hw ↦
       SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.of_compStrictMono
         (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw)
       fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).1))
@@ -487,7 +487,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     fun a ↦ (hy a).add_sub hzs.symm hzt.symm, P, K, V, Dl, ι, ιS,
     fun a ↦ ⟨hK a, hfull a⟩, fun a ha ↦ (not_not.1 ha).1,
     fun a d hd c ↦ by rw [(hfull a).sphere_eq, (hK a).sphere_eq d hd c],
-    fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩) id⟩
+    fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩)
+      (·.isConstRescaledLevel)⟩
   · -- The energies over the joined tree, regrouped over the components and their descendants.
     rw [(hUW.hasSphereSum_sigma_finset_sigma_subtype (V := fun _ d ↦ u d)).sum_energy]
     refine Finset.sum_congr rfl fun a ha ↦ hD z ⟨a, ?_⟩

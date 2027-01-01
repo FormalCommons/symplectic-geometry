@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Uniform
@@ -208,9 +209,7 @@ theorem g_invChart_symm_ne_flagPoint_parentDart_iff (ν : ℕ) (a : Fin S.k) {w 
     S.g ν a (invChart.symm w) ≠
         (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2 ↔ w ≠ 0 := by
   rw [← S.g_apply_infty]
-  refine ⟨fun h hw ↦ h (by rw [hw, invChart_symm_zero]), fun hw h ↦ ?_⟩
-  rw [invChart_symm_of_ne_zero hw] at h
-  exact coe_ne_infty _ ((S.g ν a).injective h)
+  exact (S.g ν a).injective.ne_iff.trans invChart_symm_eq_infty_iff.not
 
 /-- **A criterion for points of a component not to be special points.** Let `p ν` be points of the
 Riemann sphere. Suppose that eventually `S.g ν a (p ν)` is not the node of the component `S.f ν a`
@@ -266,11 +265,8 @@ theorem eventually_g_coe_notMem_specialPoints {a : Fin S.k} {w : ℂ}
     · refine ⟨_, fun e ↦ hw ?_, hz⟩
       rw [← coe_injective e, ContinuousLinearEquiv.apply_symm_apply]
       exact z.property
-    · refine ⟨_, fun e ↦ ?_, hz⟩
-      have h1 := invChart_symm_eq_coe_iff.1 e
-      refine hw' (right_ne_zero_of_mul_eq_one h1) ?_
-      rw [← eq_inv_of_mul_eq_one_left h1, ContinuousLinearEquiv.apply_symm_apply]
-      exact z.property
+    · exact ⟨_, invChart_symm_equivRealProdCLM_symm_ne_coe
+        fun h0 e ↦ hw' h0 (e ▸ z.property), hz⟩
   refine S.eventually_g_notMem_specialPoints (p := fun _ ↦ (w : OnePoint ℂ))
     (.of_forall fun ν ↦ S.g_coe_ne_flagPoint_parentDart ν a w) fun b ↦ ?_
   obtain ⟨l, hl, h⟩ := hlim b

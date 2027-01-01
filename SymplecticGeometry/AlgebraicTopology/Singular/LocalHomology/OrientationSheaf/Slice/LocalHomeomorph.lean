@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.IsLocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import TauCeti.Topology.IsLocalHomeomorph.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
@@ -601,11 +602,11 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
         (h.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' φ hφ).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom φ)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map α ≫
+      (sheafCompose _ 𝕆ᵥ[k] F).map α ≫
       (h'.sliceOrientationSheafIso k).hom := by
   let := h.chartedSpace
   let := h'.chartedSpace
@@ -613,7 +614,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv
   obtain ⟨x, hxC'⟩ := y
   have hxC := hφ.mapsTo_modelWithCorners_interior I' I' rfl hxC'
   rw [← cancel_epi (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom φ)
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+    ((sheafCompose _ 𝕆ᵥ[k] F).obj
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
         (orientationSheaf k T I))) x).hom]
   simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
@@ -670,11 +671,11 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
         (h.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' (f.restrictPreimage C)
         (hf.restrictPreimage C)).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom (f.restrictPreimage C))).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (f.restrictPreimage C))
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
@@ -736,11 +737,11 @@ theorem
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).map
         (h.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I'' I' g hg).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom g)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
             (h := TopCat.ofHom j ≫ TopCat.ofHom f) (by subst hgφ hjφ; rfl)).hom.app
@@ -752,7 +753,7 @@ theorem
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom φ)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C))) (h := TopCat.ofHom j)
             (by subst hjφ; rfl)).inv.app (orientationSheaf k T' I₀)) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom φ)).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))).obj (orientationSheaf k T' I₀)) ≫
@@ -777,7 +778,7 @@ theorem
   -- move the twist past `φ^*` and merge it with the twist moved past `f_C^*`
   simp only [Category.assoc]
   rw [← cancel_mono ((TopCat.Sheaf.pullbackSheafComposeIso
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ)).hom.app _)]
+    𝕆ᵥ[k] F (TopCat.ofHom φ)).hom.app _)]
   simp only [Category.assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
   rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality,
     TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality_assoc,
@@ -822,11 +823,11 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage {f : C(T', T)}
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).map
         (h.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' g hg).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom g)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
           (orientationSheaf k T I)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
             (h := TopCat.ofHom (ContinuousMap.subtypeVal S) ≫ TopCat.ofHom f)
@@ -891,11 +892,11 @@ theorem pullback_map_sliceOrientationSheafIso_comp_eqToHom_of_preimage_eq_preima
       eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂
         (c₁ := h₁'.chartedSpace) (c₂ := h₂'.chartedSpace) hE
         (h₁'.interior_eq.trans h₂'.interior_eq.symm)) =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom g₁)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C₁))).obj
           (orientationSheaf k T I)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g₁)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal C₁))
             (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
@@ -906,7 +907,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_eqToHom_of_preimage_eq_preima
             (h := TopCat.ofHom (ContinuousMap.subtypeVal W) ≫ TopCat.ofHom f)
             (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp, hg₂f])).inv.app
             (orientationSheaf k T I)) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom g₂)).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C₂))).obj
           (orientationSheaf k T I)) ≫
@@ -1022,11 +1023,11 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_interior_eq
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ₁)).map
         (h₁.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I'' I₁ φ₁ hφ₁).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom φ₁)).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₁))).obj
           (orientationSheaf k T' J₁)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom φ₁)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal S₁)) (h := TopCat.ofHom j)
             (by subst hj₁; rfl)).hom.app (orientationSheaf k T' J₁) ≫
@@ -1035,7 +1036,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_interior_eq
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom φ₂)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal S₂)) (h := TopCat.ofHom j)
             (by subst hj₂; rfl)).inv.app (orientationSheaf k T' J₂)) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom φ₂)).inv.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₂))).obj
           (orientationSheaf k T' J₂)) ≫
@@ -1058,7 +1059,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_interior_eq
   simp only [← Category.assoc]
   congr 2
   rw [← cancel_mono ((TopCat.Sheaf.pullbackSheafComposeIso
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (TopCat.ofHom φ₁)).hom.app _)]
+    𝕆ᵥ[k] F (TopCat.ofHom φ₁)).hom.app _)]
   simp only [Category.assoc, Iso.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
   rw [TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality]
   simp only [← Functor.map_comp]

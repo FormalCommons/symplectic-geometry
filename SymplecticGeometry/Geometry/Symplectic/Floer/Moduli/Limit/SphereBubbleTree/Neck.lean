@@ -128,8 +128,8 @@ theorem exists_pos_forall_tendsto_sphere_root_of_chartBubbleTreeLimit (σ : JHSi
   have hunit := (hT.unit T.root).2
   rw [T.mass_root] at hunit
   have hy'' : Tendsto (fun k ↦ ‖(T.ε' T.root k)⁻¹ • (y k - T.s' T.root k)‖) atTop atTop := by
-    simpa only [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, T.s_root, T.ε_root, one_mul,
-      one_smul, zero_add] using hy'
+    simpa only [SmoothTwoForm.BubbleTreeLevels.levelCoord_root, one_mul, one_smul, zero_add]
+      using hy'
   -- The masses of `L` at its points in the disc of radius `ρ`, an open set.
   have hV : IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) ρ ∩
       equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2) :=

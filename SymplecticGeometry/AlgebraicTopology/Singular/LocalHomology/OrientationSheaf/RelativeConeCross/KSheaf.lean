@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Boundary
 
 /-!
@@ -148,7 +149,7 @@ def relativeConeOrientationLineCrossBoundaryKSheafIso :
     letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hE M
     relativeConeHomologyZeroKSheaf (ModuleCat.of k k)
         (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hE) ≅
-      (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+      (TopCat.KSheaf.compose 𝕆ᵥ[k] F).obj
         ((TopCat.KSheaf.pullback (zeroSectionProd F M) (injective_zeroSectionProd F M)).obj
           (prodBoundaryRelativeConeHomologyZeroKSheaf k F M hf hE)) :=
   letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hE M

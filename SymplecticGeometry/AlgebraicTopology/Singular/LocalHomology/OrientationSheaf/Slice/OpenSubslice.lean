@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
@@ -202,11 +203,11 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_subset {ν₁ ν₂ : T �
         (h₂.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' (ContinuousMap.inclusion hS)
         hι).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom (ContinuousMap.inclusion hS))).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₂))).obj
           (orientationSheaf k T I)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (ContinuousMap.inclusion hS))
             (g := TopCat.ofHom (ContinuousMap.subtypeVal S₂))
@@ -266,11 +267,11 @@ theorem pullback_map_sliceOrientationSheafIso_comp_ofEq_of_subset (hmn' : m' = n
         (h₂.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmn' (ContinuousMap.inclusion hS)
         hι).hom =
-    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+    (TopCat.Sheaf.pullbackSheafComposeIso 𝕆ᵥ[k] F
         (TopCat.ofHom (ContinuousMap.inclusion hS))).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₂))).obj
           (orientationSheaf k T I)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+      (sheafCompose _ 𝕆ᵥ[k] F).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := TopCat.ofHom (ContinuousMap.inclusion hS))
             (g := TopCat.ofHom (ContinuousMap.subtypeVal S₂))

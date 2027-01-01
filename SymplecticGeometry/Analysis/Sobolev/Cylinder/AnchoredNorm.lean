@@ -35,14 +35,14 @@ defines the weighted, anchored seminorms carried by a long neck `[0, L] × S¹` 
   `m = SymplecticGeometry.neckMean L ξ` of `ξ` over the middle circle `s = L / 2` (Tau Ceti's
   slice average `TauCeti.StripSobolev.sliceAverage` there), plus `weightedJetENorm` anchored at
   `m`.
-* `SymplecticGeometry.neckFormENorm r δ L η`: for a one-form `η`, the weighted `Lʳ` norm on the
-  neck of `η (∂s)`.
 * `SymplecticGeometry.anchoredEndENorm r δ ξ₀ ξ`: on the end, with the weight `e^{δ s}`, the norm
   of the anchor value `ξ₀` plus `weightedJetENorm` anchored at `ξ₀`.
 * `SymplecticGeometry.anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂`: at a node, two ends that share the anchor
   `ξ₀`, which is counted once.
 * `SymplecticGeometry.weightedFormENorm r μ w η`: for a one-form `η`, the `Lʳ(μ)` norm of
   `w(s) η (∂s)`.
+* `SymplecticGeometry.neckFormENorm r δ L η`: `weightedFormENorm` on the neck, with the weight
+  `neckWeight δ L`.
 * `SymplecticGeometry.endFormENorm r δ η`: `weightedFormENorm` on the end, with the weight
   `e^{δ s}`.
 
@@ -390,13 +390,13 @@ theorem anchoredNeckSeminorm_congr_ae [Fact (1 ≤ r)] (hL : 0 < L)
 /-! ### One-forms on the neck -/
 
 variable (r δ L) in
-/-- The weighted norm on the neck of a one-form `η`: the `Lʳ` norm of `η (∂s)` weighted by
-`e^{δ min (s, L - s)}`. -/
+/-- The weighted norm on the neck of a one-form `η`: with the weight `e^{δ min (s, L - s)}`, the
+weighted form norm `SymplecticGeometry.weightedFormENorm` on the neck. -/
 def neckFormENorm (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) : ℝ≥0∞ :=
-  eLpNorm (fun z ↦ neckWeight δ L z.1 • η z (1, 0)) r (neckMeasure L)
+  weightedFormENorm r (neckMeasure L) (neckWeight δ L) η
 
 theorem neckFormENorm_def (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
-    neckFormENorm r δ L η = eLpNorm (fun z ↦ neckWeight δ L z.1 • η z (1, 0)) r (neckMeasure L) :=
+    neckFormENorm r δ L η = weightedFormENorm r (neckMeasure L) (neckWeight δ L) η :=
   (rfl)
 
 @[simp]
@@ -405,18 +405,13 @@ theorem neckFormENorm_zero : neckFormENorm r δ L (0 : ℝ × ℝ → (ℝ × �
 
 theorem neckFormENorm_add_le (hr : 1 ≤ r) (η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
     neckFormENorm r δ L (η + η') ≤ neckFormENorm r δ L η + neckFormENorm r δ L η' := by
-  have h : (fun z ↦ neckWeight δ L z.1 • (η + η') z (1, 0)) =
-      (fun z ↦ neckWeight δ L z.1 • η z (1, 0)) + fun z ↦ neckWeight δ L z.1 • η' z (1, 0) := by
-    funext z; simp [smul_add]
-  rw [neckFormENorm_def, h]
-  exact eLpNorm_add_le hr
+  simp only [neckFormENorm_def]
+  exact weightedFormENorm_add_le hr η η'
 
 theorem neckFormENorm_smul (c : ℝ) (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :
     neckFormENorm r δ L (c • η) = ‖c‖ₑ * neckFormENorm r δ L η := by
-  have h : (fun z ↦ neckWeight δ L z.1 • (c • η) z (1, 0)) =
-      c • fun z ↦ neckWeight δ L z.1 • η z (1, 0) := by
-    funext z; simp [smul_comm c]
-  rw [neckFormENorm_def, h, eLpNorm_const_smul, neckFormENorm_def]
+  simp only [neckFormENorm_def]
+  exact weightedFormENorm_smul c η
 
 variable (E δ L) in
 /-- For `1 ≤ r`, the weighted neck norm of one-forms is subadditive and absolutely
