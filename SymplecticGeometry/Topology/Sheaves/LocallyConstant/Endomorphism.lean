@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import TauCeti.CategoryTheory.Sites.Linear
 import SymplecticGeometry.LinearAlgebra.LinearMap.RankOne
 import SymplecticGeometry.Topology.LocallyConstant.Units
 
@@ -47,6 +49,8 @@ exactly when `φ` is an isomorphism.
 * `TopCat.Sheaf.germ_locallyConstantSMulEnd_hom_app_apply`,
   `TopCat.Sheaf.stalkFunctor_map_locallyConstantSMulEnd_apply`: on germs and on stalks,
   `locallyConstantSMulEnd F c` is multiplication by `c x`.
+* `TopCat.Sheaf.locallyConstantSMulEnd_const`: multiplication by a constant function `c` is
+  `c • 𝟙 F`.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.existsUnique_locallyConstantSMulEnd_eq`: every
   endomorphism of a sheaf locally constant with value `k` is multiplication by a unique locally
   constant function.
@@ -56,6 +60,10 @@ exactly when `φ` is an isomorphism.
   an isomorphism exactly when every value of its coefficient function is a unit.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.coeff_comp`: the coefficient function of a composite
   is the product of the coefficient functions.
+* `CategoryTheory.Sheaf.IsLocallyConstantIn.coeff_smul_id`: the coefficient function of `c • 𝟙 F`
+  is the constant function `c`.
+* `CategoryTheory.Sheaf.IsLocallyConstantIn.smul_id_eq_zero_iff`: over a nonempty space, a
+  scalar acts as zero on such a sheaf exactly when it is zero.
 * `TopCat.Sheaf.sheafCompose_ihom_map_locallyConstantSMulEnd`: for a `k`-module `L`, the twist
   `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`.
 
@@ -157,6 +165,14 @@ theorem locallyConstantSMulEnd_mul (c d : LocallyConstant X k) :
     F.locallyConstantSMulEnd (c * d) = F.locallyConstantSMulEnd c ≫ F.locallyConstantSMulEnd d := by
   ext ⟨U⟩ t
   exact Presheaf.section_ext F _ _ _ fun x hx ↦ by simp [mul_comm (c x), mul_smul]
+
+/-- Multiplication by the constant function with value `c` is the scalar multiple `c • 𝟙 F` of
+the identity. -/
+@[simp]
+theorem locallyConstantSMulEnd_const (c : k) :
+    F.locallyConstantSMulEnd (LocallyConstant.const X c) = c • 𝟙 F := by
+  ext ⟨U⟩ t
+  exact Presheaf.section_ext F _ _ _ fun x hx ↦ by simp
 
 /-- Multiplication by locally constant functions commutes with morphisms of sheaves of
 `k`-modules. -/
@@ -319,6 +335,12 @@ theorem coeff_comp (φ ψ : F ⟶ F) : hF.coeff (φ ≫ ψ) = hF.coeff φ * hF.c
   rw [coeff_eq_iff, locallyConstantSMulEnd_mul, locallyConstantSMulEnd_coeff,
     locallyConstantSMulEnd_coeff]
 
+/-- The coefficient function of the scalar multiple `c • 𝟙 F` of the identity is the constant
+function `c`. -/
+@[simp]
+theorem coeff_smul_id (c : k) : hF.coeff (c • 𝟙 F) = LocallyConstant.const X c := by
+  rw [coeff_eq_iff, locallyConstantSMulEnd_const]
+
 /-- The stalk map of an endomorphism `φ` at `x` is multiplication by the value at `x` of its
 coefficient function. -/
 theorem stalkFunctor_map_apply_eq_coeff_smul (φ : F ⟶ F) (x : X) (y : F.presheaf.stalk x) :
@@ -345,6 +367,13 @@ isomorphism exactly when the function takes its values in the units of `k`. -/
 theorem isIso_locallyConstantSMulEnd_iff (c : LocallyConstant X k) :
     IsIso (F.locallyConstantSMulEnd c) ↔ ∀ x, IsUnit (c x) := by
   rw [hF.isIso_iff_forall_isUnit_coeff, coeff_locallyConstantSMulEnd]
+
+/-- On a sheaf locally constant with value `k` over a nonempty space, a scalar `c : k` acts as
+zero exactly when `c = 0`, since the coefficient function of `c • 𝟙 F` is the constant
+function `c`. -/
+theorem smul_id_eq_zero_iff [Nonempty X] {c : k} : c • 𝟙 F = 0 ↔ c = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
+  simpa using DFunLike.congr_fun congr(hF.coeff $h) (Classical.arbitrary X)
 
 end CategoryTheory.Sheaf.IsLocallyConstantIn
 

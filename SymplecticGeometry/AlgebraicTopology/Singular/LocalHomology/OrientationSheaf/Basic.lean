@@ -180,7 +180,10 @@ identifies these local homology groups with `k` (`TauCeti.nontrivial_localHomolo
 the stalks of the orientation sheaf are nontrivial at the points of `M°`
 (`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_mem_interior`) and at every point of a
 manifold without boundary
-(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_boundarylessManifold`).
+(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_boundarylessManifold`). Over any ring,
+the chart at `x ∈ M°` makes the stalk there isomorphic to `k` itself
+(`SymplecticGeometry.orientationSheafInteriorStalkIsoSelf`, through
+`TauCeti.singularHomologyComplSingletonFinrankIso`).
 
 `OrientationSheaf/ExtensionByZero.lean` compares the two orientation sheaves on the interior and
 identifies the relative one with an extension by zero.
@@ -1205,6 +1208,27 @@ theorem nontrivial_stalk_orientationSheaf_of_mem_interior (x : I.interior M) :
   haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
     (mem_chart_source E x) rfl
   (orientationSheafInteriorStalkIso k M I x).toLinearEquiv.toEquiv.nontrivial
+
+variable {M} in
+/-- At a point `x` of the interior `M°` of `M`, the stalk of the orientation sheaf of `M` is
+isomorphic to `k`, a free `k`-module of rank one: `orientationSheafInteriorStalkIso` to
+`Hₙ(M°, M° ∖ {x}; k)`, `n = dim E`, followed by the identification of that local homology with
+`k` through the chart of `M°` at `x` (`TauCeti.singularHomologyComplSingletonFinrankIso`). -/
+def orientationSheafInteriorStalkIsoSelf (x : I.interior M) :
+    (orientationSheaf k M I).presheaf.stalk x.val ≅ ModuleCat.of k k :=
+  orientationSheafInteriorStalkIso k M I x ≪≫
+    TauCeti.singularHomologyComplSingletonFinrankIso (ModuleCat.of k k) (chartAt E x)
+      (mem_chart_source E x)
+
+variable {M} in
+/-- `orientationSheafInteriorStalkIsoSelf` is `orientationSheafInteriorStalkIso` followed by
+`TauCeti.singularHomologyComplSingletonFinrankIso` for the chart of `M°` at `x`. -/
+theorem orientationSheafInteriorStalkIsoSelf_def (x : I.interior M) :
+    orientationSheafInteriorStalkIsoSelf k I x =
+      orientationSheafInteriorStalkIso k M I x ≪≫
+        TauCeti.singularHomologyComplSingletonFinrankIso (ModuleCat.of k k) (chartAt E x)
+          (mem_chart_source E x) :=
+  (rfl)
 
 end Interior
 
