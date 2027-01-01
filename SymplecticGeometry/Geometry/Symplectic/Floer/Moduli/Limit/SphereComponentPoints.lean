@@ -262,9 +262,7 @@ theorem eventually_g_coe_notMem_specialPoints {a : Fin S.k} {w : ℂ}
     · refine ⟨q, fun e ↦ hne b ?_, hq⟩
       obtain rfl := coe_injective e
       exact ⟨hqT, hq, hv⟩
-    · refine ⟨_, fun e ↦ hw ?_, hz⟩
-      rw [← coe_injective e, ContinuousLinearEquiv.apply_symm_apply]
-      exact z.property
+    · exact ⟨_, coe_equivRealProdCLM_symm_ne_coe fun e ↦ hw (e ▸ z.property), hz⟩
     · exact ⟨_, invChart_symm_equivRealProdCLM_symm_ne_coe
         fun h0 e ↦ hw' h0 (e ▸ z.property), hz⟩
   refine S.eventually_g_notMem_specialPoints (p := fun _ ↦ (w : OnePoint ℂ))
