@@ -22,12 +22,12 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Exp
 import SymplecticGeometry.Geometry.Manifold.Riemannian.DivergenceTheorem
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Complexification
-import SymplecticGeometry.Topology.VectorBundle.Hom
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Support
 import TauCeti.Geometry.Manifold.DifferentialForm.Dolbeault.Leibniz
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.RiemannianBound
 
 /-!
 # The weighted formal adjoint of `∂̄` on `(0,1)`-forms
@@ -99,9 +99,9 @@ For a real function `h`, the real and imaginary parts of `∂̄h` are `dh / 2` a
 squared Gram norm of `∂̄h` is the sum of their squared operator norms
 (`SymplecticGeometry.WithHermitianGram.norm_toWithHermitianGram_ofSubsingleton_sq`). So
 `|∂̄h| ≤ (1 + ‖J‖) / 2 · ‖dh‖` pointwise, `‖J‖` being the operator norm of `J` for the metric. As
-`J` is continuous, `‖J‖` is bounded on a compact set (the library's
-`IsCompact.exists_bound_of_continuousOn_bundle`), which bounds `|∂̄h|` there by a fixed
-multiple of `‖dh‖`.
+`J` is continuous, `‖J‖` is bounded on a compact set
+(`TauCeti.SmoothAlmostComplexStructure.exists_pos_norm_toEndomorphism_le_of_isCompact`), which
+bounds `|∂̄h|` there by a fixed multiple of `‖dh‖`.
 
 The same cut-off error for `∂̄` itself on a smooth complex `1`-form `f` comes from Tau Ceti's
 Leibniz rule `TauCeti.SmoothAlmostComplexStructure.delBar_wedgeWith`. For `g = h f` with `h`
@@ -719,12 +719,11 @@ theorem exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact {L 
     ∃ K, 0 ≤ K ∧ ∀ x ∈ L, ∀ h : M → ℝ,
       ‖SymplecticGeometry.WithHermitianGram.toWithHermitianGram I M 1 x
           (J.dbarRoughForm (fun y ↦ (h y : ℂ)) x)‖ ≤ K * ‖mvfderiv I h x‖ := by
-  obtain ⟨C, hCL⟩ := hL.exists_bound_of_continuousOn_bundle (b := id)
-    J.toEndomorphism.contMDiff.continuous.continuousOn
-  refine ⟨(1 + max C 0) / 2, by positivity, fun x hx h ↦ ?_⟩
+  obtain ⟨C, hC, hCL⟩ := J.exists_pos_norm_toEndomorphism_le_of_isCompact hL
+  refine ⟨(1 + C) / 2, by positivity, fun x hx h ↦ ?_⟩
   refine (J.norm_toWithHermitianGram_dbarRoughForm_ofReal_le h x).trans ?_
   gcongr
-  exact (hCL x hx).trans (le_max_left C 0)
+  exact hCL x hx
 
 omit [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] in
 /-- **The Leibniz rule for `∂̄` on a `1`-form multiplied by a real function.** Let `Ω` be open in
