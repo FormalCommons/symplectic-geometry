@@ -5,30 +5,19 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Normed.Operator.ComplexBilinearPart
-public import TauCeti.Analysis.Complex.LeviForm.Basic
-import TauCeti.Analysis.Calculus.SecondOrderExpansion
+public import SymplecticGeometry.Analysis.Complex.HolomorphicTwoJet
 
 /-!
 # Holomorphic charts for quantitative transversality
 
 This file collects the local coordinates that Giroux–Pardon use at the points of a compact set of
-a Stein manifold. It starts with the one-chart form of their Lemma 2.6: the second-order Taylor
-polynomial of a real function on a complex normed space splits into the real part of a
-holomorphic polynomial and the Levi form.
-
-For `f : V → ℝ` and a point `x`, `SymplecticGeometry.holomorphicTwoJet f x` is the holomorphic
-polynomial `z ↦ f x + ∂f(x)(z - x) + Q(z - x)`, where the complex-linear term is the
-complex-linear extension `StrongDual.extendRCLike` of the real differential of `f` at `x`, and `Q`
-is the complex quadratic form of the complex-bilinear part
-`ContinuousLinearMap.complexBilinearPart` of the second derivative of `f` at `x` (in coordinates,
-the constant, `z_i` and `z_i z_j` terms of the Taylor polynomial). It is complex differentiable
-(`SymplecticGeometry.differentiable_holomorphicTwoJet`). By Tau Ceti's second-order Taylor
-expansion `ContDiffAt.isLittleO_sub_taylor_two` and the splitting
-`ContinuousLinearMap.re_complexBilinearPart_apply_self_add_re_leviForm_apply_self`, for `f` of
-class `C²` at `x` the function `f` minus the Levi form of `f` at `x` on `z - x` differs from the
-real part of `holomorphicTwoJet f x` by `o(‖z - x‖²)`
-(`SymplecticGeometry.isLittleO_re_holomorphicTwoJet_sub`).
+a Stein manifold. It starts with the one-chart form of their Lemma 2.6: near a point where the
+Levi form of a real function is the identity, the function minus the squared norm is, to second
+order, the real part of the holomorphic polynomial `SymplecticGeometry.holomorphicTwoJet`, whose
+real part is the constant, linear and `(2,0) + (0,2)` part of the second-order Taylor polynomial.
+The estimate comes from `SymplecticGeometry.isLittleO_re_holomorphicTwoJet_sub`; its form with
+one radius for all points of a compact set is
+`SymplecticGeometry.exists_pos_forall_abs_re_holomorphicTwoJet_sub_le`.
 
 ## Main results
 
@@ -51,64 +40,11 @@ only the `C²` regularity of `φ` at `0` is used.
 
 public section
 
-open Asymptotics Complex Filter Metric TauCeti
-open scoped Topology
+open Metric TauCeti
 
 namespace SymplecticGeometry
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
-
-/-- The **holomorphic part of the 2-jet** of a real function `f` at `x`: the holomorphic
-polynomial `z ↦ f x + ∂f(x)(z - x) + Q(z - x)`, whose linear term is the complex-linear extension
-of the real differential of `f` at `x` and whose quadratic term `Q` is the complex-bilinear part
-of the second derivative of `f` at `x` on the diagonal. -/
-noncomputable def holomorphicTwoJet (f : V → ℝ) (x z : V) : ℂ :=
-  f x + StrongDual.extendRCLike (fderiv ℝ f x) (z - x) +
-    ContinuousLinearMap.complexBilinearPart (fderiv ℝ (fderiv ℝ f) x) (z - x) (z - x)
-
-theorem holomorphicTwoJet_def (f : V → ℝ) (x z : V) :
-    holomorphicTwoJet f x z = f x + StrongDual.extendRCLike (fderiv ℝ f x) (z - x) +
-      ContinuousLinearMap.complexBilinearPart (fderiv ℝ (fderiv ℝ f) x) (z - x) (z - x) :=
-  (rfl)
-
-/-- The holomorphic part of the 2-jet of `f` at `x` takes the value `f x` at `x`. -/
-@[simp]
-theorem holomorphicTwoJet_self (f : V → ℝ) (x : V) : holomorphicTwoJet f x x = f x := by
-  simp [holomorphicTwoJet_def]
-
-/-- The holomorphic part of the 2-jet is complex differentiable. -/
-theorem differentiable_holomorphicTwoJet (f : V → ℝ) (x : V) :
-    Differentiable ℂ (holomorphicTwoJet f x) := by
-  have hsub : Differentiable ℂ fun z : V ↦ z - x := differentiable_id.sub_const x
-  rw [show holomorphicTwoJet f x = _ from funext (holomorphicTwoJet_def f x)]
-  exact ((differentiable_const _).add ((StrongDual.extendRCLike (fderiv ℝ f x)).differentiable.comp
-    hsub)).add ((ContinuousLinearMap.complexBilinearPart
-      (fderiv ℝ (fderiv ℝ f) x)).isBoundedBilinearMap.differentiable.comp (hsub.prodMk hsub))
-
-/-- The real part of the holomorphic part of the 2-jet of `f` at `x`: the value and the
-differential of `f` at `x`, and the part of its second-order term that changes sign under
-`v ↦ I • v`. -/
-theorem re_holomorphicTwoJet (f : V → ℝ) (x z : V) :
-    (holomorphicTwoJet f x z).re = f x + fderiv ℝ f x (z - x) +
-      (fderiv ℝ (fderiv ℝ f) x (z - x) (z - x) -
-        fderiv ℝ (fderiv ℝ f) x (I • (z - x)) (I • (z - x))) / 4 := by
-  have h : (StrongDual.extendRCLike (𝕜 := ℂ) (fderiv ℝ f x) (z - x)).re = fderiv ℝ f x (z - x) :=
-    StrongDual.re_extendRCLike_apply (𝕜 := ℂ) _ _
-  rw [holomorphicTwoJet_def, add_re, add_re, ofReal_re, h,
-    ContinuousLinearMap.re_complexBilinearPart_apply]
-
-/-- For `f` of class `C²` at `x`, the real part of the holomorphic part of the 2-jet of `f` at
-`x` agrees with `f` minus the Levi form of `f` at `x` on `z - x` up to `o(‖z - x‖²)`. -/
-theorem isLittleO_re_holomorphicTwoJet_sub {f : V → ℝ} {x : V} (hf : ContDiffAt ℝ 2 f x) :
-    (fun z ↦ (holomorphicTwoJet f x z).re - (f z - (leviForm f x (z - x) (z - x)).re))
-      =o[𝓝 x] fun z ↦ ‖z - x‖ ^ 2 := by
-  refine (hf.isLittleO_sub_taylor_two.neg_left).congr_left fun z ↦ ?_
-  have h := ContinuousLinearMap.re_complexBilinearPart_apply_self_add_re_leviForm_apply_self
-    (fderiv ℝ (fderiv ℝ f) x) (z - x)
-  rw [← leviForm_def] at h
-  rw [re_holomorphicTwoJet, smul_eq_mul]
-  rw [ContinuousLinearMap.re_complexBilinearPart_apply] at h
-  linarith
 
 /-- **The one-chart form of Giroux–Pardon's Lemma 2.6.** Let `φ` be a real function of class
 `C²` at `0` of a complex normed space whose Levi form at `0` is the identity on the diagonal.
