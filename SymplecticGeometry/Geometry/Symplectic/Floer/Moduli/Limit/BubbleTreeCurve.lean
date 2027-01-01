@@ -10,6 +10,7 @@ public import TauCeti.Combinatorics.DepthFirstForest.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.ParentForest
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
@@ -441,7 +442,7 @@ def nodeData : FlagPairData T.ι {i // i ≠ T.root} (fun _ ↦ OnePoint ℂ) wh
       have hg := (Option.some_get (T.isSome_parent g.property)).symm
       rw [← hfg] at hg
       rw [Subtype.ext
-        (T.injOn_w _ hf hg (equivRealProdCLM.symm.injective (OnePoint.coe_injective hwfg)))]
+        (T.injOn_w _ hf hg (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective hwfg))]
     · exact absurd h.2 (OnePoint.coe_ne_infty _)
     · exact absurd h.2.symm (OnePoint.coe_ne_infty _)
     · rw [Subtype.ext h.1]
@@ -646,20 +647,26 @@ section lift
 
 variable {M : Type*}
 
+/-- **An attached family of maps agrees at the two points of every node** of the tree of
+spheres: the map of the level's own sphere at `∞` and the map of its parent's sphere at the
+point `w` of the level. -/
+theorem IsAttached.apply_fstPoint_eq_apply_sndPoint {u : T.ι → OnePoint ℂ → M}
+    (hu : T.IsAttached u) (f : {i // i ≠ T.root}) :
+    u (fstPoint T.nodeData f).1 (fstPoint T.nodeData f).2 =
+      u (sndPoint T.nodeData f).1 (sndPoint T.nodeData f).2 := by
+  simp only [fstPoint_def, sndPoint_def, nodeData_fstPt, nodeData_snd, nodeData_sndPt]
+  exact (hu.apply_infty (nodeData_fst_eq_iff.1 rfl)).symm
+
 /-- **A map on the tree of spheres of a rooted tree of levels**, given one map `u a` on the
 sphere of each level `a`, attached at the nodes (`IsAttached`): the map `u a` on the component
 of `a` (`lift_mk`). It descends from the disjoint union of the spheres through
-`TauCeti.NodalGluing.GluedCurve.lift`, since the maps agree at the two points of every node. -/
+`TauCeti.NodalGluing.GluedCurve.lift`, since the maps agree at the two points of every node
+(`IsAttached.apply_fstPoint_eq_apply_sndPoint`). -/
 def lift (u : T.ι → OnePoint ℂ → M) (hu : T.IsAttached u) : GluedCurve T.nodeData → M :=
-  GluedCurve.lift _ (fun y ↦ u y.1 y.2) fun f ↦ by
-    simp only [fstPoint_def, sndPoint_def, nodeData_fstPt, nodeData_snd, nodeData_sndPt]
-    exact (hu.apply_infty (nodeData_fst_eq_iff.1 rfl)).symm
+  GluedCurve.lift _ (fun y ↦ u y.1 y.2) hu.apply_fstPoint_eq_apply_sndPoint
 
 theorem lift_def (u : T.ι → OnePoint ℂ → M) (hu : T.IsAttached u) :
-    T.lift u hu =
-      GluedCurve.lift _ (fun y ↦ u y.1 y.2) fun f ↦ by
-        simp only [fstPoint_def, sndPoint_def, nodeData_fstPt, nodeData_snd, nodeData_sndPt]
-        exact (hu.apply_infty (nodeData_fst_eq_iff.1 rfl)).symm :=
+    T.lift u hu = GluedCurve.lift _ (fun y ↦ u y.1 y.2) hu.apply_fstPoint_eq_apply_sndPoint :=
   (rfl)
 
 /-- **The map on a tree of spheres reads as `u a` on the sphere of the level `a`.** -/

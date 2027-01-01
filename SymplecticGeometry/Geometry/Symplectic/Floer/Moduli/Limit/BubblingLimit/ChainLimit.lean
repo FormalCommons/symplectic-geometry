@@ -267,7 +267,8 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   lifts of the points of attachment of these root components or come from the merged tree of one
   of them (`Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem`). From the lifts, the
   constant sphere takes the value `B.cylinderMap q.1 wQ` at the base point `wQ` of the tree of
-  rescaled differences. -/
+  rescaled differences, and that tree has among its points the lift of every such root component
+  below which some sphere of the trees of the components is not constant. -/
   isLevelSourceOfNotMem_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfNotMem q.1 z (B.cylinderMap q.1) (B.tree q) (B.sphere q)

@@ -79,18 +79,16 @@ def normalAlmostComplexStructureAt (f : SmoothEmbedding I' I n M X)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn)) (x : M) :
     AlmostComplexStructure (f.isImmersion.NormalSpace x hn) :=
-  (J.almostComplexStructureAt (f x)).quotient (f.isImmersion.tangentRange x hn) fun v hv ↦ by
-    rw [SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
-    exact hJ x hv
+  (J.almostComplexStructureAt (f x)).quotient (f.isImmersion.tangentRange x hn) fun v hv ↦
+    (J.almostComplexStructureAt_apply (f x) v).symm ▸ hJ x hv
 
 theorem normalAlmostComplexStructureAt_def (f : SmoothEmbedding I' I n M X)
     (J : SmoothAlmostComplexStructure I X)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn)) (x : M) :
     f.normalAlmostComplexStructureAt J hJ x =
-      (J.almostComplexStructureAt (f x)).quotient (f.isImmersion.tangentRange x hn) fun v hv ↦ by
-        rw [SmoothAlmostComplexStructure.almostComplexStructureAt_apply]
-        exact hJ x hv :=
+      (J.almostComplexStructureAt (f x)).quotient (f.isImmersion.tangentRange x hn) fun v hv ↦
+        (J.almostComplexStructureAt_apply (f x) v).symm ▸ hJ x hv :=
   (rfl)
 
 /-- The induced almost complex structure acts as Tau Ceti's normal complex structure

@@ -270,6 +270,20 @@ theorem homMk_pushforwardAction_comp_pushforwardComp_hom_app
     ObjectProperty.FullSubcategory.id_hom]
   exact (Category.id_comp _).symm
 
+/-- The identification `TopCat.Sheaf.pushforwardComp` of `(j ≫ p)_* F` with `p_* j_* F` is
+natural as a morphism of the functors `SingleObj G ⥤ X.Sheaf (ModuleCat k)` given by the action
+of `G` on `(j ≫ p)_* F` and by its action on `p_* j_* F` for the pushforward structure
+(`homMk_pushforwardAction_comp_pushforwardComp_hom_app`). -/
+theorem singleObjFunctor_map_comp_pushforwardComp_hom_app (hj : ∀ g y, j (σ g y) = ρ g (j y))
+    (hp : ∀ g y, p (ρ g y) = p y) {a b : SingleObj G} (g : a ⟶ b) :
+    (SingleObj.functor (e.pushforwardActionHom (j ≫ p)
+        (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))).map g ≫
+        (Sheaf.pushforwardComp _ j p).hom.app F =
+      (Sheaf.pushforwardComp _ j p).hom.app F ≫
+        (SingleObj.functor ((e.pushforward j hj).pushforwardActionHom p hp)).map g := by
+  simpa only [SingleObj.functor_map, pushforwardActionHom_apply_asHom] using
+    e.homMk_pushforwardAction_comp_pushforwardComp_hom_app j p hj hp g
+
 /-- For a `G`-invariant map `p : Y ⟶ X`, the sheaf of invariant sections of `(j ≫ p)_* F` for `e`
 is that of `p_* j_* F` for the pushforward structure, through the identification
 `TopCat.Sheaf.pushforwardComp` of `(j ≫ p)_* F` with `p_* j_* F`, which intertwines the two
@@ -282,9 +296,8 @@ noncomputable def invariantPushforwardCompIso (hj : ∀ g y, j (σ g y) = ρ g (
     (e.isLimitInvariantPushforwardCone (j ≫ p)
       (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))
     ((e.pushforward j hj).isLimitInvariantPushforwardCone p hp)
-    (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F) fun g ↦ by
-      simpa only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom] using
-        e.homMk_pushforwardAction_comp_pushforwardComp_hom_app j p hj hp g)
+    (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F)
+      (e.singleObjFunctor_map_comp_pushforwardComp_hom_app j p hj hp))
 
 theorem invariantPushforwardCompIso_def (hj : ∀ g y, j (σ g y) = ρ g (j y))
     (hp : ∀ g y, p (ρ g y) = p y) :
@@ -293,9 +306,8 @@ theorem invariantPushforwardCompIso_def (hj : ∀ g y, j (σ g y) = ρ g (j y))
         (e.isLimitInvariantPushforwardCone (j ≫ p)
           (comp_apply_eq_of_semiconj_of_apply_eq (MonoidHom.id G) hj hp))
         ((e.pushforward j hj).isLimitInvariantPushforwardCone p hp)
-        (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F) fun g ↦ by
-          simpa only [SingleObj.functor_map, pushforwardActionHom_apply_asHom, Iso.app_hom] using
-            e.homMk_pushforwardAction_comp_pushforwardComp_hom_app j p hj hp g) :=
+        (NatIso.ofComponents (fun _ ↦ (Sheaf.pushforwardComp _ j p).app F)
+          (e.singleObjFunctor_map_comp_pushforwardComp_hom_app j p hj hp)) :=
   (rfl)
 
 /-- The isomorphism `invariantPushforwardCompIso`, followed by the inclusion of the invariant
