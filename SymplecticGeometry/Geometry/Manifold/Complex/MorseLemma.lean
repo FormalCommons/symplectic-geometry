@@ -113,20 +113,17 @@ private theorem exists_analyticAt_eventually_eq_add_fderiv_fderiv {n : ℕ}
   obtain ⟨B, hBa, hBb, hB0, hBs, hBeq⟩ := hT g
     (fun y hy ↦ (hball (by simpa [h2r] using hy)).1)
     (fun y hy ↦ (hball (by simpa [h2r] using hy)).2.le)
+  have hB0' : B 0 = H.toBilinForm.toMatrix' := by
+    rw [← ContinuousLinearMap.toMatrix₂'_eq_toMatrix']
+    ext i j
+    rw [hB0, ContinuousLinearMap.toMatrix₂'_apply, Matrix.of_apply, iteratedFDeriv_two_apply]
+    simp [H]
   have hB0H (v w : Fin n → ℂ) : (B 0).toBilin' v w = H v w := by
-    have hB0' : B 0 = ContinuousLinearMap.toMatrix₂' (Fin n) ℂ H := by
-      ext i j
-      rw [hB0, ContinuousLinearMap.toMatrix₂'_apply, Matrix.of_apply, iteratedFDeriv_two_apply]
-      simp [H]
-    rw [hB0', ContinuousLinearMap.toMatrix₂'_eq_toMatrix', Matrix.toBilin'_toMatrix',
-      ContinuousLinearMap.toBilinForm_apply]
+    rw [hB0', Matrix.toBilin'_toMatrix', ContinuousLinearMap.toBilinForm_apply]
   have hdet : (B 0).det ≠ 0 := by
-    rw [← Matrix.separatingLeft_iff_det_ne_zero]
-    intro v hv
-    refine hH (ContinuousLinearMap.ext fun u ↦ ?_)
-    have hvu := hv u
-    rw [map_zero, ← hB0H, Matrix.toBilin'_apply']
-    convert hvu
+    rw [hB0', ← Matrix.separatingLeft_iff_det_ne_zero,
+      LinearMap.BilinForm.separatingLeft_toMatrix'_iff]
+    exact fun v hv ↦ hH (ContinuousLinearMap.ext fun u ↦ by simpa using hv u)
   -- The chart `h` that carries the form `B y` at `y` to `B 0`.
   obtain ⟨R, _, hR, hRr, _, hC⟩ := TauCeti.exists_bounded_analytic_quadratic_chart
     (K := {B 0}) isCompact_singleton (by simpa using hdet) hr Mb
@@ -181,7 +178,8 @@ theorem AnalyticAt.exists_openPartialHomeomorph_eq_add_quadric {g : E → ℂ} {
   obtain ⟨Θ, hΘ, h0Θ, hΘs, hΘa, hΘi⟩ := hha.exists_openPartialHomeomorph
     (L := ContinuousLinearEquiv.refl ℂ _) (by rw [hhd, ContinuousLinearEquiv.coe_refl]) hs
   -- The normal form `A` of the quadratic form `½ H`.
-  have hsymm : ∀ u v, H u v = H v u := (hg.contDiffAt (n := ω)).isSymmSndFDerivAt_of_omega
+  have hsymm (u v : E) : H u v = H v u :=
+    (hg.contDiffAt (n := ω)).isSymmSndFDerivAt_of_omega u v
   obtain ⟨A, hA⟩ := LefschetzModel.exists_linearEquiv_quadric_comp
     (((2 : ℂ)⁻¹ • H.toBilinForm).toQuadraticMap) (by
       rw [QuadraticMap.associated_left_inverse _ (fun u v ↦ by simp [hsymm u v])]
