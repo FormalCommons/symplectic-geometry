@@ -89,8 +89,9 @@ and `π` is injective on them (`Morse/Gradient/BrokenTrajectory/`). Every other 
 exactly once (`IsMorseSmaleGradient.exists_negGradientBrokenTrajectoryBreaks_eq_singleton`), and
 there `IsMorseSmaleGradient.exists_orientingCoordinate_brokenTrajectorySpace` gives a coordinate,
 with the signs `εᵤ`, `εᵥ` of the two pieces taken to be their Weber signs through
-`IsMorseSmaleGradient.weberSign_eq_one_iff` and `IsMorseSmaleGradient.weberSign_eq_neg_one_iff`.
-`TauCeti.exists_isOrientingCoordinates_of_forall_notMem_of_eq`
+`IsMorseSmaleGradient.weberSign_eq_one_iff` and `IsMorseSmaleGradient.weberSign_eq_neg_one_iff`
+(`IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajectorySpace`).
+`TauCeti.exists_isOrientingCoordinates_and_eq_of_forall_notMem`
 (`Geometry/Manifold/Boundary/EndpointCoordinate.lean`) assembles the two kinds of coordinates and
 keeps the pulled-back ones at the unbroken points. So the coordinate at a broken point has a local
 minimum when the product of the Weber signs of its pieces is `-1` and a local maximum when it is
@@ -572,6 +573,132 @@ private theorem IsMorseSmaleGradient.exists_units_forall_orientation_eq_and_webe
       exact (h.weberSign_eq_neg_one_iff hf hp hr op or (by omega) hk₁' hy').1 h1
   · exact ⟨1, fun hk₁ hy ↦ absurd ⟨hk₁, hy, trivial⟩ H⟩
 
+/-- **The coordinate at a once-broken point, with Weber's signs.** Under the hypotheses of
+`IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace`, let `G z` be a
+function on `M` for each point `z` of the level slice `S = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {a}`,
+differentiable at `z` with derivative positive along the orientation of `S` at `z`, and let the
+functions `G (π z) ∘ π` be continuous and injective on open neighbourhoods `Uref z` of the
+unbroken points `z`, where `π w` is the point of `w` on the level `a`. Then a broken trajectory
+`x` from `p` to `q` with a break has a coordinate `ψ`, continuous and injective on an open
+neighbourhood `V` of `x`, whose other points are unbroken and near each of which `ψ` orders the
+points as `G (π z) ∘ π` does. Moreover, if `x` is broken at `r` only, with `u` its point on the
+level `a` and `v` its point on the level `b`, then `ψ` has a local minimum at `x` when
+`weberSign (o p) (o r) u * weberSign (o r) (o q) v = -1` and a local maximum when it is `1`. -/
+theorem IsMorseSmaleGradient.exists_orientingCoordinate_weberSign_brokenTrajectorySpace
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {p q : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (o : ∀ s : M, Orientation ℝ (unstableTangent g hf s) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f s)))
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
+    {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
+    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ≠ c i)
+    {a b : ℝ} (ha : a < f p) (hb : f q < b)
+    (hab : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ∈ Ioo (f q) (f p) → f s ∈ Ioo b a)
+    {G : M → M → ℝ}
+    (hG : ∀ (z : M) (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩
+        (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {a}),
+      MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) (G z) z ∧
+      ∀ e : Module.Basis (Fin 1) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {a}) z)),
+        e.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq (o p) (o q) (k := 1)
+          (by omega) hz →
+        0 < mvfderiv 𝓘(ℝ, E) (G z) z (e 0).val)
+    {Uref : (negGradientFlow g hf).brokenTrajectorySpace f c p q →
+      Set ((negGradientFlow g hf).brokenTrajectorySpace f c p q)}
+    (hUref : ∀ z : (negGradientFlow g hf).brokenTrajectorySpace f c p q,
+      (z : c ⁻¹' Ioo (f q) (f p) → M) ∈ (negGradientFlow g hf).trajectoryRecords f p q
+        ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) →
+      IsOpen (Uref z) ∧ z ∈ Uref z ∧
+        ContinuousOn (fun w : (negGradientFlow g hf).brokenTrajectorySpace f c p q ↦
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)) (Uref z) ∧
+        InjOn (fun w : (negGradientFlow g hf).brokenTrajectorySpace f c p q ↦
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a)) (Uref z))
+    (x : (negGradientFlow g hf).brokenTrajectorySpace f c p q)
+    (hbr : (negGradientBrokenTrajectoryBreaks g hf c p q
+      (x : c ⁻¹' Ioo (f q) (f p) → M)).Nonempty) :
+    ∃ (V : Set ((negGradientFlow g hf).brokenTrajectorySpace f c p q))
+      (ψ : (negGradientFlow g hf).brokenTrajectorySpace f c p q → ℝ),
+      IsOpen V ∧ x ∈ V ∧ ContinuousOn ψ V ∧ InjOn ψ V ∧
+      (∀ z ∈ V, z ≠ x →
+        (z : c ⁻¹' Ioo (f q) (f p) → M) ∈ (negGradientFlow g hf).trajectoryRecords f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) ∧
+        ∀ᶠ w in 𝓝 z, (ψ z < ψ w ↔
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a) <
+          G ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) z a)
+            ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a))) ∧
+      ∀ (r : M) (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r),
+        negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r} →
+        ∀ (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f r + 1)
+          (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = manifoldMorseIndex 𝓘(ℝ, E) f q + 1)
+          (hu : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x a ∈
+            (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r)
+          (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
+            (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
+          (weberSign g hf hp hr (o p) (o r) hk₁ hu * weberSign g hf hr hq (o r) (o q) hk₂ hv = -1 →
+            IsLocalMin ψ x) ∧
+          (weberSign g hf hp hr (o p) (o r) hk₁ hu * weberSign g hf hr hq (o r) (o q) hk₂ hv = 1 →
+            IsLocalMax ψ x) := by
+  obtain ⟨r, hxr⟩ :=
+    h.exists_negGradientBrokenTrajectoryBreaks_eq_singleton hmorse hg hf hk hdense hc x hbr
+  obtain ⟨hrc, hrp, hrq, hr₀⟩ := (mem_negGradientBrokenTrajectoryBreaks g hf).1
+    (hxr ▸ mem_singleton r)
+  have hr := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hrc
+  -- The level of `r` is strictly between those of `q` and `p`.
+  have hrI : f r ∈ Ioo (f q) (f p) := by
+    have hw := (Flow.mem_brokenTrajectorySpace.1 x.property).2
+    refine ⟨lt_of_not_ge fun hle ↦ hrq ?_, lt_of_not_ge fun hle ↦ hrp ?_⟩
+    · rw [← hr₀]
+      exact Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
+        (fun _ ↦ strictAnti_negGradientFlow g hf) hw hle
+    · rw [← hr₀]
+      exact Flow.brokenTrajectoryLevelPoint_of_apply_le hle
+  have hrab := hab r hrc hrI
+  have honce : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x (f s) = s →
+        f s ∈ Ioo (f q) (f p) → s = r := fun s hs hs₀ hsI ↦ by
+    have : s ∈ negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) :=
+      (mem_negGradientBrokenTrajectoryBreaks g hf).2
+        ⟨hs, fun h' ↦ hsI.2.ne (by rw [h']), fun h' ↦ hsI.1.ne' (by rw [h']), hs₀⟩
+    rwa [hxr, mem_singleton_iff] at this
+  -- Weber's signs of the two pieces, as units.
+  obtain ⟨εu, hεu⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hp hr (o p) (o r)
+    ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x a)
+  obtain ⟨εv, hεv⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hr hq (o r) (o q)
+    ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b)
+  obtain ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, hmin, hmax⟩ :=
+    h.exists_orientingCoordinate_brokenTrajectorySpace hmorse hg hf₃ hp hr hq (o p) (o r) (o q)
+      hk hdense hc x hr₀ honce ⟨hrab.2, ha⟩ ⟨hb, hrab.1⟩ (εu := εu) (εv := εv)
+      (fun hk₁ hy ↦ (hεu hk₁ hy).1) (fun hk₂ hz ↦ (hεv hk₂ hz).1) hG hUref
+  refine ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, fun r' hr' hxr' hk₁ hk₂ hu hv ↦ ?_⟩
+  obtain rfl : r' = r := singleton_injective (hxr'.symm.trans hxr)
+  have hsign : ((εu * εv : ℝˣ) : ℝ) =
+      ((weberSign g hf hp hr' (o p) (o r') hk₁ hu *
+        weberSign g hf hr' hq (o r') (o q) hk₂ hv : ℤ) : ℝ) := by
+    rw [Units.val_mul, Int.cast_mul, ← (hεu (by omega) ⟨hu, rfl⟩).2,
+      ← (hεv (by omega) ⟨hv, rfl⟩).2]
+  refine ⟨fun h' ↦ hmin ?_, fun h' ↦ hmax ?_⟩
+  · rw [hsign, h']; norm_num
+  · rw [hsign, h']; norm_num
+
 /-- **Orienting coordinates on a one-dimensional space of broken trajectories.** Let the negative
 gradient of a Morse function `f` (of class `C³`) for `g` be Morse–Smale, with the Riemannian
 structure of `g`, let `p` and `q` be critical points with `ind p = ind q + 2`, `o s` an orientation
@@ -687,74 +814,23 @@ theorem IsMorseSmaleGradient.exists_isOrientingCoordinates_brokenTrajectorySpace
     have hz' := hgp ⟨z, hz⟩ ⟨z, hz⟩ (hgS.mem _)
     rw [hG z hz]
     exact ⟨hz'.1.mdifferentiableAt (by simp), fun e he ↦ hz'.2 e he.symm⟩
-  obtain ⟨U, φ, hφ, hφP, hQ⟩ := exists_isOrientingCoordinates_of_forall_notMem_of_eq
+  obtain ⟨U, φ, hφ, hφP, hQ⟩ := exists_isOrientingCoordinates_and_eq_of_forall_notMem
     (ref := fun z w ↦ G (π z) (π w)) hUref hcoh
-    (fun x ψ ↦ ∀ (r : M) (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r),
-        negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) = {r} →
-        ∀ (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f r + 1)
-          (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = manifoldMorseIndex 𝓘(ℝ, E) f q + 1)
-          (hu : π x ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r)
-          (hv : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-              ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b ∈
-            (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q),
-          (weberSign g hf hp hr (o p) (o r) hk₁ hu * weberSign g hf hr hq (o r) (o q) hk₂ hv = -1 →
-            IsLocalMin ψ x) ∧
-          (weberSign g hf hp hr (o p) (o r) hk₁ hu * weberSign g hf hr hq (o r) (o q) hk₂ hv = 1 →
-            IsLocalMax ψ x)) fun x hx ↦ by
-      -- A point that `π` does not send into `S` is broken, once, at some `r`.
-      have hxU : (x : c ⁻¹' Ioo (f q) (f p) → M) ∉ (negGradientFlow g hf).trajectoryRecords f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) := fun h' ↦ hx ((hmemS x).2 h')
+    _ fun x hx ↦ by
+      -- A point that `π` does not send into `S` is broken.
       have hbr : (negGradientBrokenTrajectoryBreaks g hf c p q
           (x : c ⁻¹' Ioo (f q) (f p) → M)).Nonempty := by
         rw [← negGradientBrokenTrajectoryNumBreaks_pos_iff g hf hisol, Nat.pos_iff_ne_zero]
-        exact fun h0 ↦ hxU (mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero
-          g hf hdense hc x.property h0)
-      obtain ⟨r, hxr⟩ :=
-        h.exists_negGradientBrokenTrajectoryBreaks_eq_singleton hmorse hg hf hk hdense hc x hbr
-      obtain ⟨hrc, hrp, hrq, hr₀⟩ := (mem_negGradientBrokenTrajectoryBreaks g hf).1
-        (hxr ▸ mem_singleton r)
-      have hr := hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hrc
-      -- The level of `r` is strictly between those of `q` and `p`.
-      have hrI : f r ∈ Ioo (f q) (f p) := by
-        have hw := (Flow.mem_brokenTrajectorySpace.1 x.property).2
-        refine ⟨lt_of_not_ge fun hle ↦ hrq ?_, lt_of_not_ge fun hle ↦ hrp ?_⟩
-        · rw [← hr₀]
-          exact Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
-            (fun _ ↦ strictAnti_negGradientFlow g hf) hw hle
-        · rw [← hr₀]
-          exact Flow.brokenTrajectoryLevelPoint_of_apply_le hle
-      have hrab := hab r hrc hrI
-      have honce : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
-          f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x (f s) = s →
-            f s ∈ Ioo (f q) (f p) → s = r := fun s hs hs₀ hsI ↦ by
-        have : s ∈ negGradientBrokenTrajectoryBreaks g hf c p q (x : c ⁻¹' Ioo (f q) (f p) → M) :=
-          (mem_negGradientBrokenTrajectoryBreaks g hf).2
-            ⟨hs, fun h' ↦ hsI.2.ne (by rw [h']), fun h' ↦ hsI.1.ne' (by rw [h']), hs₀⟩
-        rwa [hxr, mem_singleton_iff] at this
-      -- Weber's signs of the two pieces, as units.
-      obtain ⟨εu, hεu⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hp hr (o p) (o r)
-        (π x)
-      obtain ⟨εv, hεv⟩ := h.exists_units_forall_orientation_eq_and_weberSign_eq hr hq (o r) (o q)
-        ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
-          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) x b)
-      obtain ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, hmin, hmax⟩ :=
-        h.exists_orientingCoordinate_brokenTrajectorySpace hmorse hg hf₃ hp hr hq (o p) (o r) (o q)
-          hk hdense hc x hr₀ honce ⟨hrab.2, ha⟩ ⟨hb, hrab.1⟩ (εu := εu) (εv := εv)
-          (fun hk₁ hy ↦ (hεu hk₁ hy).1) (fun hk₂ hz ↦ (hεv hk₂ hz).1) (G := G) hGS
+        exact fun h0 ↦ hx ((hmemS x).2
+          (mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero
+            g hf hdense hc x.property h0))
+      obtain ⟨V, ψ, hVo, hxV, hψc, hψi, hψ, hsign⟩ :=
+        h.exists_orientingCoordinate_weberSign_brokenTrajectorySpace hmorse hg hf₃ hp hq o hk
+          hdense hc ha hb hab hGS
           (fun z hz ↦ have ⟨hUo, hUm, _, hUc, hUi⟩ := hUref z ((hmemS z).2 hz)
-            ⟨hUo, hUm, hUc, hUi⟩)
-      refine ⟨V, ψ, hVo, hxV, hψc, hψi, fun z hz hzx ↦ ?_, fun r' hr' hxr' hk₁ hk₂ hu hv ↦ ?_⟩
-      · obtain ⟨hzU, hzo⟩ := hψ z hz hzx
-        exact ⟨(hmemS z).2 hzU, hzo⟩
-      obtain rfl : r' = r := singleton_injective (hxr'.symm.trans hxr)
-      have hsign : ((εu * εv : ℝˣ) : ℝ) =
-          ((weberSign g hf hp hr' (o p) (o r') hk₁ hu *
-            weberSign g hf hr' hq (o r') (o q) hk₂ hv : ℤ) : ℝ) := by
-        rw [Units.val_mul, Int.cast_mul, ← (hεu (by omega) ⟨hu, rfl⟩).2,
-          ← (hεv (by omega) ⟨hv, rfl⟩).2]
-      refine ⟨fun h' ↦ hmin ?_, fun h' ↦ hmax ?_⟩
-      · rw [hsign, h']; norm_num
-      · rw [hsign, h']; norm_num
+            ⟨hUo, hUm, hUc, hUi⟩) x hbr
+      exact ⟨V, ψ, hVo, hxV, hψc, hψi, fun z hz hzx ↦ ⟨(hmemS z).2 (hψ z hz hzx).1,
+        (hψ z hz hzx).2⟩, hsign⟩
   refine ⟨U, φ, hφ, fun x hx F hFd hFpos ↦ ?_, fun x r hr hxr ↦ hQ x (fun hx ↦ ?_) r hr hxr⟩
   · -- At an unbroken point, the coordinate is `G (π x) ∘ π`, which orders `S` near `π x` as `F`.
     rw [(hφP x hx).2]

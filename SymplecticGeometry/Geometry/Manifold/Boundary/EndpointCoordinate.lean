@@ -15,7 +15,7 @@ Tau Ceti's `TauCeti.exists_isOrientingCoordinates_of_forall_notMem`
 by coordinates (`TauCeti.IsOrientingCoordinates`) assembled from coordinates `ref z` at the points
 `z` of a set `P'` and a coordinate at each point outside `P'`. Its conclusion records a property
 of the coordinates only at the points outside `P'`.
-`TauCeti.exists_isOrientingCoordinates_of_forall_notMem_of_eq` also records that at each point `x`
+`TauCeti.exists_isOrientingCoordinates_and_eq_of_forall_notMem` also records that at each point `x`
 of `P'` the assembled coordinate is `ref x` itself, so that the orientation of `Y` restricts on
 `P'` to the one that the coordinates `ref` give. Its proof is that of
 `TauCeti.exists_isOrientingCoordinates_of_forall_notMem`, which builds the coordinates this way.
@@ -35,7 +35,7 @@ ordering `Y` like `ref z` near each point `z ≠ x` of `V`, which lies in `P'`, 
 property `Q x ψ`, then `Y` is oriented by coordinates (`TauCeti.IsOrientingCoordinates`) whose
 coordinate at each `x ∈ P'` is `ref x`, on the domain `Uref x`, and whose coordinate at each
 `x ∉ P'` satisfies `Q x`. -/
-theorem exists_isOrientingCoordinates_of_forall_notMem_of_eq {Y : Type*} [TopologicalSpace Y]
+theorem exists_isOrientingCoordinates_and_eq_of_forall_notMem {Y : Type*} [TopologicalSpace Y]
     {P' : Set Y} {ref : Y → Y → ℝ} {Uref : Y → Set Y}
     (hUref : ∀ z ∈ P', IsOpen (Uref z) ∧ z ∈ Uref z ∧ Uref z ⊆ P' ∧ ContinuousOn (ref z) (Uref z) ∧
       InjOn (ref z) (Uref z))
