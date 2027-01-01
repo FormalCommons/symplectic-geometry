@@ -156,10 +156,8 @@ theorem contMDiffAt_movedDomainMap_of_forall_ne {p : Σ _ : g.deformDomain.V, On
     ⋃ (e : x.domain.Flag × Bool)
       (_ : g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0),
       g.deformDomain.centeredPoint e '' closedBall 0 (r e.1)
-  have hc (e : x.domain.Flag × Bool) : Continuous (g.deformDomain.centeredPoint e) :=
-    (g.deformDomain.contMDiff_centeredPoint e (n := 0)).continuous
-  have hS : IsClosed S := isClosed_iUnion_of_finite fun e ↦ isClosed_iUnion_of_finite fun _ ↦
-    ((isCompact_closedBall _ _).image (hc e)).isClosed
+  have hS : IsClosed S := g.deformDomain.isClosed_iUnion_centeredPoint_image_closedBall
+    (fun e ↦ g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0) fun e ↦ r e.1
   have hpS : p ∉ S := by
     simp only [S, mem_iUnion, mem_image, mem_closedBall_zero_iff]
     rintro ⟨e, he, w, hw, rfl⟩
@@ -204,18 +202,18 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_of_eventuallyEq
   -- The union of the closed neck discs of the other branches.
   let S : Set (Σ _ : g.deformDomain.V, OnePoint ℂ) :=
     ⋃ (e' : x.domain.Flag × Bool)
-      (_ : g.deformDomain.glueParam g.glueBreakParam g.nodeParam e'.1 ≠ 0) (_ : e' ≠ e),
+      (_ : g.deformDomain.glueParam g.glueBreakParam g.nodeParam e'.1 ≠ 0 ∧ e' ≠ e),
       g.deformDomain.centeredPoint e' '' closedBall 0 (r e'.1)
-  have hc (e : x.domain.Flag × Bool) : Continuous (g.deformDomain.centeredPoint e) :=
-    (g.deformDomain.contMDiff_centeredPoint e (n := 0)).continuous
-  have hS : IsClosed S := isClosed_iUnion_of_finite fun e' ↦ isClosed_iUnion_of_finite fun _ ↦
-    isClosed_iUnion_of_finite fun _ ↦ ((isCompact_closedBall _ _).image (hc e')).isClosed
+  have hS : IsClosed S := g.deformDomain.isClosed_iUnion_centeredPoint_image_closedBall
+    (fun e' ↦ g.deformDomain.glueParam g.glueBreakParam g.nodeParam e'.1 ≠ 0 ∧ e' ≠ e)
+    fun e' ↦ r e'.1
   have hpS : g.deformDomain.centeredPoint e w ∉ S := by
     simp only [S, mem_iUnion, mem_image, mem_closedBall_zero_iff]
-    rintro ⟨e', -, he', w', hw', h⟩
+    rintro ⟨e', ⟨-, he'⟩, w', hw', h⟩
     exact he' (hr.eq_of_centeredPoint_eq hw' hw h).1
   have hU : ∀ᶠ w' in 𝓝 w, g.deformDomain.centeredPoint e w' ∉ S :=
-    (hc e).continuousAt.preimage_mem_nhds (hS.isOpen_compl.mem_nhds hpS)
+    (g.deformDomain.continuous_centeredPoint e).continuousAt.preimage_mem_nhds
+      (hS.isOpen_compl.mem_nhds hpS)
   have hG := g.deformDomain.contMDiffAt_comp_centeredPoint_iff.2
     (contMDiffAt_normalizationMap_domainMotion_symm hy hp)
   refine g.deformDomain.contMDiffAt_comp_centeredPoint_iff.1 (hG.congr_of_eventuallyEq ?_)
@@ -227,8 +225,8 @@ theorem contMDiffAt_movedDomainMap_centeredPoint_of_eventuallyEq
     by_cases hee : e'' = e
     · subst hee
       exact hw' (g.deformDomain.centeredPoint_injective _ h ▸ hw'')
-    · exact hw'S (mem_iUnion₂.2 ⟨e'', he'', mem_iUnion.2
-        ⟨hee, w'', mem_closedBall_zero_iff.2 hw'', h⟩⟩)
+    · exact hw'S (mem_iUnion₂.2 ⟨e'', ⟨he'', hee⟩,
+        w'', mem_closedBall_zero_iff.2 hw'', h⟩)
 
 /-- **The map is smooth on the circle of the neck disc of a bubble node.** Let the radii `r` fit
 the necks of the moved domain, and let `f` be a bubble node with nonzero node parameter
