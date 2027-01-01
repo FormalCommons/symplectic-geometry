@@ -65,8 +65,9 @@ several sets of levels into one for their union.
   `ConstRescaledLevelsAcrossWithPoints.iUnion` for a family, indexed by the sigma type; the same
   for `ConstRescaledLevelsAcross` (`union`, `isConstRescaledLevelsAcross_union`, `iUnion`). This
   is what a join of trees does to their ghost levels. These four constructions are `@[expose]` and
-  `@[reducible]`, and `simp` lemmas such as `union_s_inl` and `iUnion_cQ` read the trees of each
-  piece in them.
+  `@[implicit_reducible]`, and `simp` lemmas such as `union_s_inl` and `iUnion_cQ` rewrite a
+  field of a union, at an index of one piece, to the field of that piece, also when the union is
+  a piece of a further union.
 * Each level of a set with one choice of witnesses is a constant level
   (`IsConstRescaledLevels.isConstRescaledLevel`,
   `IsConstRescaledLevelsWithPoints.isConstRescaledLevelWithPoints`); a single level has one
@@ -810,11 +811,13 @@ for `G₁ ∪ G₂`, whose trees are indexed by the sum `C₁.κ ⊕ C₂.κ` of
 the conditions across the pieces `ConstRescaledLevels.Compatible` hold in both orders (`h₁₂`,
 `h₂₁`).
 
-It is `@[expose]` and `@[reducible]`, so that other files can reduce its index type and its
-fields: since `κ` is a dependent field, its trees can be read only through the definition, as the
-lemmas `union_s_inl` and the like below do. Reducibility lets `simp` see that `κ` is
-`C₁.κ ⊕ C₂.κ`, which these lemmas need when a union is itself a piece of a union. -/
-@[expose, reducible]
+It is `@[expose]`, so that other files see that its index type is `C₁.κ ⊕ C₂.κ`: since `κ` is
+a dependent field, its trees can be read only through the definition. The `simp` lemmas
+`union_s_inl` and the like below rewrite its fields at `Sum.inl k₁` and `Sum.inr k₂` to those of
+`C₁` and `C₂`. It is `@[implicit_reducible]` and not `@[reducible]`: `simp` then does not unfold
+a union into its fields, but it can check that `Sum.inl (Sum.inr k₂)` has the index type of a
+union of `C₁.union C₂ h₁₂ h₂₁` with a further piece, so that these lemmas apply there too. -/
+@[expose, implicit_reducible]
 def union (C₁ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₁)
     (C₂ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₂)
     (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
@@ -902,9 +905,9 @@ the conditions across the pieces `ConstRescaledLevels.Compatible` hold for any t
 indices `i ≠ j`, in this order (`h`). This covers the trees `P k` of a `LevelSources`, one piece
 for each.
 
-It is `@[expose]` and `@[reducible]` for the same reason as `union`; the lemmas `iUnion_s` and
-the like below read its fields. -/
-@[expose, reducible]
+It is `@[expose]` and `@[implicit_reducible]` for the same reasons as `union`; the `simp` lemmas
+`iUnion_s` and the like below rewrite its fields at `⟨i, k⟩` to those of `C i`. -/
+@[expose, implicit_reducible]
 def iUnion {ι : Type} {G : ι → Set R.ι}
     (C : ∀ i, R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A (G i))
     (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels) :
@@ -972,9 +975,10 @@ variable {G₁ G₂ : Set R.ι}
 
 /-- **The union of two choices of witnesses that relate distinct sources**, as
 `ConstRescaledLevelsAcrossWithPoints.union`, of which it is the case that records nothing of the
-points. It is `@[expose]` and `@[reducible]` for the same reason; the lemmas `union_s_inl` and
-the like below read its fields. -/
-@[expose, reducible]
+points. It is `@[expose]` and `@[implicit_reducible]` for the same reasons; the `simp` lemmas
+`union_s_inl` and the like below rewrite its fields at `Sum.inl k₁` and `Sum.inr k₂` to those of
+`C₁` and `C₂`. -/
+@[expose, implicit_reducible]
 def union (C₁ : R.ConstRescaledLevelsAcross U φ Y V D G₁)
     (C₂ : R.ConstRescaledLevelsAcross U φ Y V D G₂)
     (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
@@ -1024,9 +1028,9 @@ theorem isConstRescaledLevelsAcross_union (C₁ : R.ConstRescaledLevelsAcross U 
 
 /-- **The union of a family of choices of witnesses that relate distinct sources**, as
 `ConstRescaledLevelsAcrossWithPoints.iUnion`, of which it is the case that records nothing of
-the points. It is `@[expose]` and `@[reducible]` for the same reason; the lemmas `iUnion_s`
-and the like below read its fields. -/
-@[expose, reducible]
+the points. It is `@[expose]` and `@[implicit_reducible]` for the same reasons; the `simp` lemmas
+`iUnion_s` and the like below rewrite its fields at `⟨i, k⟩` to those of `C i`. -/
+@[expose, implicit_reducible]
 def iUnion {ι : Type} {G : ι → Set R.ι} (C : ∀ i, R.ConstRescaledLevelsAcross U φ Y V D (G i))
     (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels) :
     R.ConstRescaledLevelsAcross U φ Y V D (⋃ i, G i) :=
