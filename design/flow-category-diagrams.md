@@ -629,7 +629,8 @@ Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
   translation commutes with the three inclusions.
 - `ImplicitAtlas.pullback`, and `ImplicitAtlas.restrict` to a family of
   sub-index-sets, which is again an atlas when it satisfies the covering
-  axiom on every triple (`ImplicitAtlas.restrict_of_covers`), for the
+  axiom on every triple and stratum (`ImplicitAtlas.Covers`, the hypothesis of
+  `ImplicitAtlas.restrict`), for the
   subatlas $\mathcal B$ of the resolution.
 
 ### `Orientation.lean`

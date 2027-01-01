@@ -25,6 +25,9 @@ argument `arg z / 2π`, the form in which a loop `ℝ → M` of period `1` meets
 
 ## Main results
 
+* `contMDiffAt_comp_prodMk_arg`: a map of a parameter and the argument, `2π`-periodic in the
+  argument, is smooth at a nonzero point where the parameter is smooth, if it is smooth at the
+  parameter's value there for every argument.
 * `ContMDiff.contMDiffAt_comp_prodMk_arg`: a smooth map of a parameter and the argument,
   `2π`-periodic in the argument, is smooth away from the origin wherever the parameter is.
 * `ContMDiff.contMDiffAt_comp_arg`: a smooth `2π`-periodic map of the argument is smooth away
@@ -41,20 +44,29 @@ open scoped Manifold ContDiff Real
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
 
+/-- A map `G : F × ℝ → M`, `2π`-periodic in its second argument and smooth at `(r z, a)` for every
+`a`, gives a map `w ↦ G (r w, arg w)` that is smooth at the nonzero complex number `z` if
+`r : ℂ → F` is smooth at `z`. -/
+theorem contMDiffAt_comp_prodMk_arg {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {n : WithTop ℕ∞} {G : F × ℝ → M} (hper : ∀ p a, G (p, a + 2 * π) = G (p, a)) {r : ℂ → F}
+    {z : ℂ} (hG : ∀ a, ContMDiffAt 𝓘(ℝ, F × ℝ) I n G (r z, a)) (hr : ContDiffAt ℝ n r z)
+    (hz : z ≠ 0) : ContMDiffAt 𝓘(ℝ, ℂ) I n (fun w ↦ G (r w, arg w)) z := by
+  rcases mem_slitPlane_or_neg_mem_slitPlane hz with h | h
+  · exact (hG _).comp z (hr.prodMk (contDiffAt_arg h)).contMDiffAt
+  · have h' : ContDiffAt ℝ n (fun w : ℂ ↦ (r w, arg (-w) + π)) z :=
+      hr.prodMk (((contDiffAt_arg h).comp z contDiff_neg.contDiffAt).add contDiffAt_const)
+    refine ((hG _).comp z h'.contMDiffAt).congr_of_eventuallyEq ?_
+    filter_upwards [isOpen_ne.mem_nhds hz] with w hw
+    exact Periodic.apply_arg_eq_apply_arg_neg_add_pi (g := fun a ↦ G (r w, a)) (hper _) hw
+
 /-- A smooth map `G : F × ℝ → M`, `2π`-periodic in its second argument, gives a map
 `w ↦ G (r w, arg w)` that is smooth at every nonzero complex number `z` at which `r : ℂ → F` is
 smooth. -/
 theorem ContMDiff.contMDiffAt_comp_prodMk_arg {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℝ F] {n : WithTop ℕ∞} {G : F × ℝ → M} (hG : ContMDiff 𝓘(ℝ, F × ℝ) I n G)
     (hper : ∀ p a, G (p, a + 2 * π) = G (p, a)) {r : ℂ → F} {z : ℂ} (hr : ContDiffAt ℝ n r z)
-    (hz : z ≠ 0) : ContMDiffAt 𝓘(ℝ, ℂ) I n (fun w ↦ G (r w, arg w)) z := by
-  rcases mem_slitPlane_or_neg_mem_slitPlane hz with h | h
-  · exact hG.contMDiffAt.comp z (hr.prodMk (contDiffAt_arg h)).contMDiffAt
-  · have h' : ContDiffAt ℝ n (fun w : ℂ ↦ (r w, arg (-w) + π)) z :=
-      hr.prodMk (((contDiffAt_arg h).comp z contDiff_neg.contDiffAt).add contDiffAt_const)
-    refine (hG.contMDiffAt.comp z h'.contMDiffAt).congr_of_eventuallyEq ?_
-    filter_upwards [isOpen_ne.mem_nhds hz] with w hw
-    exact Periodic.apply_arg_eq_apply_arg_neg_add_pi (g := fun a ↦ G (r w, a)) (hper _) hw
+    (hz : z ≠ 0) : ContMDiffAt 𝓘(ℝ, ℂ) I n (fun w ↦ G (r w, arg w)) z :=
+  _root_.contMDiffAt_comp_prodMk_arg hper (fun _ ↦ hG.contMDiffAt) hr hz
 
 /-- A smooth `2π`-periodic map `g` from `ℝ` to a manifold gives a map `w ↦ g (arg w)` that is
 smooth at every nonzero complex number. -/

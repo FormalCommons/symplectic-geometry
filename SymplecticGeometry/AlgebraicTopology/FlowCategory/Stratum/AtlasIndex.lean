@@ -74,6 +74,11 @@ a family `Abar` of types at the triple of that place.
   In particular `map`, `faceInclusion` and `prodInclusion` commute with `inclusion`
   (`atlasIndex.map_inclusion`, `atlasIndex.faceInclusion_inclusion`,
   `atlasIndex.prodInclusion_inclusion`).
+* `Stratum.atlasIndex.restrict`: for sub-families `B T ⊆ Abar T`, the embedding of the index set
+  over `s` for `B` into that for `Abar`, the relabelling along the identity of places and the
+  inclusions `B T ↪ Abar T`. It commutes with `inclusion`, `faceInclusion` and `prodInclusion`
+  (`atlasIndex.inclusion_trans_restrict`, `atlasIndex.faceInclusion_trans_restrict`,
+  `atlasIndex.prodInclusion_trans_restrict`).
 
 ## References
 
@@ -1027,6 +1032,74 @@ lemma relabel_prodInclusion {hp : t.IsProd t₁ t₂} {hp' : t'.IsProd t₁' t�
     exact heq_of_eq (relabel_map hφr ..)
 
 end relabel
+
+/-! #### The index sets of sub-families -/
+
+section restrict
+
+variable (Abar) (B : ∀ T, Set (Abar T))
+
+/-- For sub-families `B T ⊆ Abar T`, the index set over `s` for `B` is a part of that for `Abar`:
+the relabelling along the identity of places and the inclusions `B T ↪ Abar T`. -/
+def restrict (s : Stratum t) : atlasIndex (fun T ↦ B T) s ↪ atlasIndex Abar s :=
+  relabel (F := id) id Function.injective_id (Set.mapsTo_id _) (fun _ ↦ rfl)
+    fun _ ↦ Function.Embedding.subtype _
+
+lemma restrict_def (s : Stratum t) : restrict Abar B s =
+    relabel (F := id) id Function.injective_id (Set.mapsTo_id _) (fun _ ↦ rfl)
+      (fun _ ↦ Function.Embedding.subtype _) := (rfl)
+
+variable {Abar B}
+
+@[simp]
+lemma place_restrict (s : Stratum t) (a : atlasIndex (fun T ↦ B T) s) :
+    (restrict Abar B s a).place = a.place := (rfl)
+
+@[simp]
+lemma snd_restrict (s : Stratum t) (a : atlasIndex (fun T ↦ B T) s) :
+    (restrict Abar B s a).snd = cast (by simp only [← place_def, place_restrict]) a.snd.val :=
+      (rfl)
+
+/-- The inclusion of the index sets of a sub-family commutes with the inclusions for larger
+strata. -/
+lemma restrict_inclusion (hst : s ≤ s') (a : atlasIndex (fun T ↦ B T) s') :
+    restrict Abar B s (inclusion _ hst a) = inclusion Abar hst (restrict Abar B s' a) :=
+  relabel_inclusion _ _ hst hst a
+
+lemma inclusion_trans_restrict (hst : s ≤ s') :
+    (inclusion (fun T ↦ B T) hst).trans (restrict Abar B s) =
+      (restrict Abar B s').trans (inclusion Abar hst) :=
+  DFunLike.ext _ _ (restrict_inclusion hst)
+
+variable {t' t₁ t₂ : Triple P} {k : ℕ}
+
+/-- The inclusion of the index sets of a sub-family commutes with the inclusions along face
+maps. -/
+lemma restrict_faceInclusion (h : t.IsFace k t') (s : Stratum t') (a : atlasIndex (fun T ↦ B T) s) :
+    restrict Abar B (s.face h) (faceInclusion _ h s a) =
+      faceInclusion Abar h s (restrict Abar B s a) :=
+  eq_of_heq (relabel_faceInclusion (φ := id) (φ₀ := id) (fun _ ↦ rfl) _ _ rfl a)
+
+lemma faceInclusion_trans_restrict (h : t.IsFace k t') (s : Stratum t') :
+    (faceInclusion (fun T ↦ B T) h s).trans (restrict Abar B (s.face h)) =
+      (restrict Abar B s).trans (faceInclusion Abar h s) :=
+  DFunLike.ext _ _ (restrict_faceInclusion h s)
+
+/-- The inclusion of the index sets of a sub-family commutes with the inclusions along product
+maps. -/
+lemma restrict_prodInclusion (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
+    (a : atlasIndex (fun T ↦ B T) s₁ ⊕ atlasIndex (fun T ↦ B T) s₂) :
+    restrict Abar B (prod h s₁ s₂) (prodInclusion _ h s₁ s₂ a) =
+      prodInclusion Abar h s₁ s₂ (Sum.map (restrict Abar B s₁) (restrict Abar B s₂) a) :=
+  eq_of_heq (relabel_prodInclusion (φ := id) (φ₁ := id) (φ₂ := id) (fun _ ↦ rfl) (fun _ ↦ rfl)
+    _ _ _ rfl a)
+
+lemma prodInclusion_trans_restrict (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    (prodInclusion (fun T ↦ B T) h s₁ s₂).trans (restrict Abar B (prod h s₁ s₂)) =
+      ((restrict Abar B s₁).sumMap (restrict Abar B s₂)).trans (prodInclusion Abar h s₁ s₂) :=
+  DFunLike.ext _ _ (restrict_prodInclusion h s₁ s₂)
+
+end restrict
 
 end atlasIndex
 
