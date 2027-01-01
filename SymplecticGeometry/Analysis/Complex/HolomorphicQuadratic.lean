@@ -8,6 +8,7 @@ module
 public import TauCeti.Analysis.Complex.QuadraticLeviForm
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
+import SymplecticGeometry.Analysis.Calculus.Morse.RealPart
 
 /-!
 # Nondegeneracy of holomorphic quadratic models
@@ -16,8 +17,9 @@ For a continuous complex bilinear form `q` on a finite-dimensional complex norme
 this file shows that the origin is a nondegenerate critical point of `z ↦ Re (q z z)` as soon as
 the polarization `q.flip + q` is injective. It complements Tau Ceti's
 `ContinuousLinearMap.morseIndex_re_apply_self_of_ker_eq_bot`, which computes the Morse index of
-that critical point, and its proof uses Tau Ceti's
-`ContinuousLinearMap.radical_hessianQuadraticForm_re_apply_self`.
+that critical point. It is the case `g z = q z z` of the library's
+`ContDiffAt.isNondegenerateCriticalPoint_re_iff`, since the complex Hessian of `z ↦ q z z` is
+`q.flip + q` (Tau Ceti's `ContinuousLinearMap.fderiv_fderiv_apply_self`).
 
 On a complex inner product space, adding a real multiple of the squared norm changes the radical
 of the Hessian: for `z ↦ a ‖z‖ ^ 2 + Re (q z z)` it consists of the `v` whose functional
@@ -60,14 +62,9 @@ of the real part `z ↦ Re (q z z)` of the holomorphic quadratic form. -/
 theorem isNondegenerateCriticalPoint_re_apply_self_of_ker_eq_bot (q : V →L[ℂ] V →L[ℂ] ℂ)
     (hq : LinearMap.ker (q.flip + q).toLinearMap = ⊥) :
     IsNondegenerateCriticalPoint (fun z ↦ (q z z).re) 0 := by
-  have : FiniteDimensional ℝ V := FiniteDimensional.complexToReal V
-  refine isNondegenerateCriticalPoint_iff_hessianQuadraticForm_nondegenerate.2
-    ⟨(Complex.reCLM.contDiff.comp (q.contDiff_apply_self.restrict_scalars ℝ)).contDiffAt, ?_, ?_⟩
-  · have h := Complex.reCLM.hasFDerivAt.comp (0 : V)
-      ((q.hasFDerivAt_apply_self 0).restrictScalars ℝ)
-    simpa [Function.comp_def] using h.fderiv
-  · rw [QuadraticMap.nondegenerate_iff_radical_eq_bot,
-      q.radical_hessianQuadraticForm_re_apply_self, hq, Submodule.restrictScalars_bot]
+  rw [q.contDiff_apply_self.contDiffAt.isNondegenerateCriticalPoint_re_iff
+    (by simp [q.fderiv_apply_self]), q.fderiv_fderiv_apply_self]
+  exact LinearMap.ker_eq_bot.1 hq
 
 section NormedSpace
 
