@@ -258,7 +258,7 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
       letI := hF.chartedSpace
       ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior F)
         (hxU : TopCat.ofHom (ContinuousMap.inclusion hFB) x.val ∈ U) (hxP : x.val ∉ P),
-        hB.orientationSheafGermLocalHomology k hd U
+        hB.orientationSheafGermLocalHomology k (m := n + 1) (by omega) U
             ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩ hxU s =
           TopPair.singularHomologyMap (TopPair.ofSubsetMap
             (TopCat.ofHom (ContinuousMap.inclusion hFB))
@@ -375,14 +375,12 @@ theorem orientationSheafCornerMap_germ_eq_of_singularHomologyδOfSubset [T1Space
     -- unfolding, and in the `eqToHom`s between the stalks at these equal points
     rfl
   · intro x hxU hxP
-    rw [orientationSheafGermLocalHomology_def]
     refine orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap k
       (modelWithCornersHalfSpaceOrSelf.{w} (n + 1 : ℤ).toNat) hF hFB hFopen
       finrank_ulift_euclideanSpace_fin sB α fun x hxU hxP ↦ by
         refine Eq.trans ?_ (hs x hxU hxP)
-        simp only [orientationSheafGermLocalHomology_def, ConcreteCategory.comp_apply, sB]
-        congr 2
-        exact (TopCat.Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _).symm
+        simp only [orientationSheafGermLocalHomology_eq, ConcreteCategory.comp_apply, sB,
+          TopCat.hom_ofHom]
       x hxU hxP
 
 omit [T2Space B] [T2Space F] in
@@ -503,7 +501,7 @@ theorem germ_eq_singularHomologyMap_of_add_eq (hB : IsManifoldBoundaryPair B bB 
     (hβ : letI := hB.chartedSpace
       ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B) (hxU : x.val ∈ U)
         (hxP : x.val ∉ P),
-        hB.orientationSheafGermLocalHomology k hd U x hxU s =
+        hB.orientationSheafGermLocalHomology k (m := n + 1) (by omega) U x hxU s =
           TopPair.singularHomologyMap
             (TopPair.ofSubsetMap (𝟙 (TopCat.of B)) (Set.subset_compl_singleton_iff.2 hxP))
             (ModuleCat.of k k) (n + 1) β) :
@@ -512,7 +510,7 @@ theorem germ_eq_singularHomologyMap_of_add_eq (hB : IsManifoldBoundaryPair B bB 
     ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior F)
       (hxU : TopCat.ofHom (ContinuousMap.inclusion hFB) x.val ∈ U)
       (hxP : x.val ∉ (Subtype.val ⁻¹' ((F \ K) ∪ bF) : Set F)),
-      hB.orientationSheafGermLocalHomology k hd U
+      hB.orientationSheafGermLocalHomology k (m := n + 1) (by omega) U
           ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩ hxU s =
         TopPair.singularHomologyMap (TopPair.ofSubsetMap
           (TopCat.ofHom (ContinuousMap.inclusion hFB))
