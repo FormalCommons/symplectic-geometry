@@ -198,33 +198,15 @@ theorem neckForm_def (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
 
 /-- The read-back in the coordinates `(s, t)` on `a` is the read-back
 `GluingParam.classForm` at the centred coordinate `w = ρ₀ e^{-s - 2π i t}`, on the image of `a`
-under `OnePoint.neckExpDeriv`. -/
+under `OnePoint.neckExpDeriv`. With `classForm_apply`, `simp` takes it on to the value of `η` at
+the image `g.sideMoebius e • w` of that coordinate. -/
+@[simp]
 theorem neckForm_apply_eq_classForm (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (st : ℝ × ℝ) (a : ℝ × ℝ) :
     g.neckForm hr ρ₀ e η st a =
       g.classForm hr (g.coreClass hr ((serreGraph g.deformDomain.data).src e)) (g.sideMoebius e)
         η _ (OnePoint.neckExpDeriv ρ₀ st a) :=
   (rfl)
-
-/-- The read-back in the coordinates `(s, t)` on `a`: the value of `η`, in the class
-of the source of `e`, at the image `g.sideMoebius e • w` of the centred coordinate
-`w = ρ₀ e^{-s - 2π i t}`, on the image of `a` under `OnePoint.neckExpDeriv` and then under the
-derivative at `w` of the Möbius transformation.
-
-Through `neckForm_apply_eq_classForm` and `classForm_apply`, `simp` reaches this only after
-rewriting `OnePoint.neckExpDeriv ρ₀ (s, t) a` to a complex number by
-`OnePoint.neckExpDeriv_apply`, which `OnePoint.apply_eq_apply_tangentSpaceCastModel_symm` then
-retypes as a tangent vector; this lemma keeps the vector `OnePoint.neckExpDeriv ρ₀ (s, t) a`. -/
-@[simp]
-theorem neckForm_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
-    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (st : ℝ × ℝ) (a : ℝ × ℝ) :
-    g.neckForm hr ρ₀ e η st a =
-      η (g.coreClass hr ((serreGraph g.deformDomain.data).src e))
-        (g.sideMoebius e • (Complex.neckExp ρ₀ st : OnePoint ℂ))
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (g.sideMoebius e • · : OnePoint ℂ → OnePoint ℂ)
-          (Complex.neckExp ρ₀ st : OnePoint ℂ)
-          (OnePoint.neckExpDeriv ρ₀ st a)) :=
-  g.classForm_apply hr _ _ η _ _
 
 /-- The read-back of the sum of two one-forms is the sum of their read-backs. -/
 @[simp]
