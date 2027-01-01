@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import TauCeti.Analysis.Normed.MulAction
-import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
@@ -218,10 +217,8 @@ by
 `SymplecticGeometry.IsWeinsteinStructure.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet`.
 
 The attaching sphere lifts the injective immersion `τ` into the level `a` to the boundary of the
-sublevel, which is that level (`TauCeti.boundary_scalarRegularSublevel`). Tau Ceti's
-`ContMDiff.isImmersion_of_injective_mfderiv` makes `τ` an immersion, and since the sphere is
-compact, the lift is a smooth embedding by
-`TauCeti.isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel`.
+sublevel, which is that level, and since the sphere is compact the lift is a smooth embedding:
+`TauCeti.exists_isSmoothEmbedding_lift_boundary_scalarRegularSublevel`.
 
 ## References
 
@@ -1065,19 +1062,12 @@ theorem exists_attachingSphere {a b : ℝ} (hW : IsElementaryWeinsteinCobordism 
   have := isManifold_scalarRegularSublevel ha hn (by simp) hf
   obtain ⟨τ, hτ, hτi, hτd, hτr, hτA⟩ :=
     hW.exists_sphere_range_eq_stableSet_inter_preimage hp hpab hm
-  have hτa (u) : f (τ u) = a := (hτr.le ⟨u, rfl⟩).2
-  -- The lift of `τ` to the boundary of the sublevel, which is the level `f ⁻¹' {a}`.
-  have hbd := boundary_scalarRegularSublevel ha hn (by simp) hf
-  let γ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → (𝓡∂ (n + 1)).boundary {x | f x ≤ a} :=
-    fun u ↦ ⟨⟨τ u, (hτa u).le⟩, hbd ▸ hτa u⟩
-  have hγ : (fun u ↦ ((γ u : {x | f x ≤ a}) : M)) = τ := rfl
-  refine ⟨γ, ?_, hγ ▸ hτr, hγ ▸ hτA, ?_⟩
-  · refine isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel ha hn
-      (by simp) hf (by simp) le_rfl ?_ (hγ ▸ hτi)
-    exact hγ ▸ ContMDiff.isImmersion_of_injective_mfderiv hτ (by simp) hτd
-  · exact hW.isWeinsteinStructure
-      |>.isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stableSet hn ha hp
-        (hγ ▸ hτr.le.trans inter_subset_left)
+  obtain ⟨γ, hγ, hγe⟩ := exists_isSmoothEmbedding_lift_boundary_scalarRegularSublevel ha hn
+    (by simp) hf (by simp) le_rfl hτ hτi hτd fun u ↦ (hτr.le ⟨u, rfl⟩).2
+  refine ⟨γ, hγe, hγ ▸ hτr, hγ ▸ hτA, ?_⟩
+  exact hW.isWeinsteinStructure
+    |>.isHorizontalMap_kerDistribution_fillingContactForm_of_range_subset_stableSet hn ha hp
+      (hγ ▸ hτr.le.trans inter_subset_left)
 
 end IsElementaryWeinsteinCobordism
 

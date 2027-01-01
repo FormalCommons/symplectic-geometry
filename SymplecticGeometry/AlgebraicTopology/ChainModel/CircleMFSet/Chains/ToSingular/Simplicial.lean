@@ -62,6 +62,8 @@ it to the identity of the singular chains of `(X × E)/S¹`.
 
 ## Main results
 
+* `SymplecticGeometry.CircleMFSet.singularChains_map_simplexFundamentalChain`: the pushforward of
+  `simplexFundamentalChain` along a map `k` is the image of the generator with the map `k`.
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_comp_chainsToSingular`: the map of equivariant
   chains of the morphism followed by `chainsToSingular`, computed through the orbit maps of the
   simplicial circle MF-set.
@@ -131,6 +133,34 @@ theorem simplexFundamentalChain_def (F : simplicial Y.hasPrincipalOrbitBundle �
           (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) :=
   (rfl)
 
+/-- **The pushforward of the chain `c f`.** The pushforward of `simplexFundamentalChain τ hτ R F f`
+along a continuous map `k` from the standard `n`-simplex to `Z` is the image of the generator of
+the chains of `MFSet.singular (E/S¹)` on `Z` at the index `(n, f)`, with the map `k` and the
+standard orientation, under the pushforward along `Hom.base F`, the chain map
+`MFSet.Triangulation.chainsToSimplicial` of `τ` and `MFSet.simplicialChainsIso` for `Z`. -/
+theorem singularChains_map_simplexFundamentalChain (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
+    {Z : Type} [TopologicalSpace Z] {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle Y.space))
+    (k : C(PLCell.simplex.{0} n, Z)) :
+    (((singularChains R).map (TopCat.ofHom k)).f n).hom (simplexFundamentalChain τ hτ R F f) =
+      ((MFSet.chainsPushforward Z R (Hom.base F) ≫ τ.chainsToSimplicial Z R hτ ≫
+          (MFSet.simplicialChainsIso (TopCat.of Z) R).hom).f n).hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, k⟩ :
+            ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily Z).Generator n)
+          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
+  -- The pushforward along `Hom.base F`, the triangulation map and `simplicialChainsIso` are
+  -- natural in the space.
+  rw [simplexFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+    ← HomologicalComplex.comp_f, Category.assoc,
+    ← τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom, ← Category.assoc,
+    ← MFSet.chainsMap_comp_chainsPushforward, Category.assoc, HomologicalComplex.comp_f,
+    ModuleCat.hom_comp, LinearMap.comp_apply, MFSet.chainsMap_f_chainsLof_apply]
+  -- The generator `CellMapFamily.postcomp k _` has the map `k.comp (ContinuousMap.id _)`, which
+  -- is `k` by definition; the type of the summand depends on the generator, so `rw` cannot
+  -- rewrite one generator into the other.
+  rfl
+
 /-- **`chainsToSingular` after the pushforward from the simplicial circle MF-set**: for
 `F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` whose map of spaces is the identity of `Y.space`,
 the map of equivariant chains of `F` followed by `chainsToSingular τ hτ` is the map of chains of
@@ -190,33 +220,12 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
     HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
     MFSet.Family.chainsMap_f_chainsLof_apply]
   obtain ⟨x, hx, rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq _ X hg
-  -- The image of the generator of an equivariant map `y` whose orbit map is `v` is `v` after the
-  -- generator with the identity of the standard simplex.
-  have key (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle Y.space))
-      (y : (simplicial Y.hasPrincipalOrbitBundle).EquivariantCellMap X ⟨⟨n⟩, f⟩)
-      (v : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle (X × Y.space)))
-      (hy : EquivariantCellMap.orbitMap (Y := simplicial _) y = v) :
-      MFSet.Family.chainsLof R (MFSet.Family.Generator.map
-        ((simplicial Y.hasPrincipalOrbitBundle).orbitFamilyHom X)
-          ⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, y⟩) (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-        ((MFSet.chainsMap R (X := PLCell.simplex.{0} n) v).f n).hom (MFSet.Family.chainsLof R
-          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, ContinuousMap.id _⟩ :
-            ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
-              (PLCell.simplex.{0} n)).Generator n)
-          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
-    rw [MFSet.chainsMap_f_chainsLof_apply]
-    congr 2
-    -- The generator with the identity map is read on `PLCell.simplex n`, the cell of its index
-    -- by definition, so `rw` does not match it with `MFSet.CellMapFamily.postcomp_mk_id`.
-    refine Eq.trans ?_ (MFSet.CellMapFamily.postcomp_mk_id
-      (Y := (simplicial Y.hasPrincipalOrbitBundle).base) (i := ⟨⟨n⟩, f⟩) _ v).symm
-    exact MFSet.Family.Generator.ext rfl ((orbitFamilyHom_app _ _).trans hy)
-  rw [key _ x _ hx, ← LinearMap.comp_apply,
-    ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f, ← Category.assoc,
-    MFSet.chainsMap_comp_chainsPushforward, Category.assoc,
-    τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom,
-    simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
-    ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
+  -- The image of the generator of the equivariant map `x` is the generator with its orbit map,
+  -- which is the map of `σ`. The index of that generator is read through the cells of
+  -- `simplicial Y.hasPrincipalOrbitBundle`, so `rw` does not match it with the lemma's.
+  refine Eq.trans ?_ (singularChains_map_simplexFundamentalChain τ hτ R F _ _).symm
+  congr
+  exact MFSet.Family.Generator.ext rfl ((orbitFamilyHom_app _ _).trans hx)
 
 open PreAbstractSimplicialComplex in
 /-- **The chain `c f` in dimension zero** [Pardon2016, §8.7, proof of Lemma 8.7.10]: for every
@@ -275,16 +284,11 @@ theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalO
     HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
     MFSet.chains_d_chainsLof_singular_cast, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [LinearMap.map_smul_of_tower, MFSet.cast_face_val_simplexFacet_singular]
-  congr 1
-  conv_rhs => rw [simplexFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-    ← HomologicalComplex.comp_f, Category.assoc,
-    ← τ.chainsMap_comp_chainsToSimplicial_comp_simplicialChainsIso_hom, ← Category.assoc,
-    ← MFSet.chainsMap_comp_chainsPushforward, Category.assoc, HomologicalComplex.comp_f,
-    ModuleCat.hom_comp, LinearMap.comp_apply, MFSet.chainsMap_f_chainsLof_apply]
-  -- The generator with the map `id ∘ dⁱ` is the image under `dⁱ` of the generator with the
-  -- identity (`MFSet.CellMapFamily.postcomp_mk_id`), which `rw` does not match: that generator is
-  -- read on `PLCell.simplex n`, the cell of its index only by definition.
+  rw [LinearMap.map_smul_of_tower, MFSet.cast_face_val_simplexFacet_singular,
+    singularChains_map_simplexFundamentalChain]
+  -- The generator of the face has the map `id ∘ dⁱ`, where `id` is the identity of the cell of
+  -- `(n + 1, f)`, which is the standard simplex only by definition, so `ContinuousMap.id_comp`
+  -- does not match it; the map is `dⁱ` by definition.
   rfl
 
 /-- **`chainsToSingular` after the pushforward from the simplicial circle MF-set is the chain map
