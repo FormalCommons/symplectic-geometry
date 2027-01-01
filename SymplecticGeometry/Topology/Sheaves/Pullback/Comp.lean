@@ -106,7 +106,9 @@ identification (`cancel_mono`).
   for a map equal to `𝟙 Y` is
   `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app_of_eq`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`, as
-  an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
+  an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`
+  and the inverse form of that component,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_inv_app_comp_hom_app`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its
   left and right units, as isomorphisms of functors through `TopCat.Sheaf.pullbackIdIso`, with
   their components `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_id_comp`,
@@ -601,6 +603,21 @@ theorem pullbackCompIsoOfEq_hom_app_comp {W : TopCat.{v}} {f : W ⟶ X} {g : X �
       (pullbackCompIsoOfEq A e).hom.app ((pullback A h).obj F) ≫
         (pullbackCompIsoOfEq A e').hom.app F := by
   simpa using (congrArg (fun φ ↦ φ.hom.app F) (pullbackCompIsoOfEq_comp (A := A) w w' e e')).symm
+
+/-- The inverse form of `pullbackCompIsoOfEq_hom_app_comp`: the identification `l^* F ≅ f^* k^* F`,
+then `f^*` of the identification `k^* F ≅ g^* h^* F`, then `f^* g^* h^* F ≅ m^* h^* F`, is the
+identification `l^* F ≅ m^* h^* F`. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_inv_app_comp_pullback_map_inv_app_comp_hom_app {W : TopCat.{v}}
+    {f : W ⟶ X} {g : X ⟶ Y} {h : Y ⟶ Z} {k : X ⟶ Z} {l : W ⟶ Z} {m : W ⟶ Y} (w : g ≫ h = k)
+    (w' : f ≫ k = l) (e : f ≫ g = m) (e' : m ≫ h = l) (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq A w').inv.app F ≫
+        (pullback A f).map ((pullbackCompIsoOfEq A w).inv.app F) ≫
+          (pullbackCompIsoOfEq A e).hom.app ((pullback A h).obj F) =
+      (pullbackCompIsoOfEq A e').inv.app F := by
+  rw [← cancel_mono ((pullbackCompIsoOfEq A e').hom.app F), Category.assoc, Category.assoc,
+    ← pullbackCompIsoOfEq_hom_app_comp w w' e e', ← Functor.map_comp_assoc, Iso.inv_hom_id_app,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app, Iso.inv_hom_id_app]
 
 /-- The identification `f^* g^* F ≅ h^* F` of Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`, for
 `f ≫ g = h`, is natural in the sheaf `F`, written with the composite functors unfolded, the form
