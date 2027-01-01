@@ -1190,7 +1190,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
         exact .inr (.inl ⟨a.val, d, had, c', hc'⟩)
       · exact .inr (.inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff 0).2
           (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
-            h hχ₂' hχ₂ rfl
+            h.isConstRescaledLevel hχ₂' hχ₂ rfl
             (fun _ _ hw ↦ (hw.comp_tendsto hχ₂'.tendsto_atTop).compStrictMono hχ₂ (hP z))
             Subtype.val (fun _ ↦ rfl) (Sum.forall.2
               ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2,
