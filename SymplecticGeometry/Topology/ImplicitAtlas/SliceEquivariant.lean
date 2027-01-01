@@ -38,8 +38,8 @@ Both follow the definitions of the isomorphisms step by step, composing the equi
 step (`SymplecticGeometry.EquivariantStructure.IsHom.comp`): the identifications of iterated
 pullbacks along commutative squares
 (`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app'` and
-`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app`), the moves of a
-twist past a pullback
+`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app_pullback_comap`), the
+moves of a twist past a pullback
 (`SymplecticGeometry.EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist` and
 its inverse), the precomposition with the inverse of the signed splitting
 `Representation.orientationSplittingKoszul`, an equivalence of representations of `Γ_J`
@@ -176,14 +176,12 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
     hw hzJ hr hc (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)
   rw [Sheaf.pullbackCompIsoOfComm_hom_app] at h1
-  have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app
+  have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app_pullback_comap
     (e'' := orientationSheafEquivariantStructure k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
-    (πf := Finset.restrict₂MonoidHom Γ h) (πg := MonoidHom.id _) (πf' := MonoidHom.id _)
-    (πg' := Finset.restrict₂MonoidHom Γ h) (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h)
-    hzI hr hψC (𝒜.ofHom_regZeroSetSliceFootprint_comp h) rfl
+    (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h) hzI hr hψC
+    (𝒜.ofHom_regZeroSetSliceFootprint_comp h)
   rw [Sheaf.pullbackCompIsoOfComm_inv_app] at h4
-  simp only [EquivariantStructure.comap_id] at h4
   -- Unfold the isomorphism into its steps and compose their equivariance: the identification
   -- `h1`, the move of the twist past the pullback to `W_IJ`, the middle `hM`, then `h4`.
   rw [regLocusOrientationSheafEquivariantStructure_def,
