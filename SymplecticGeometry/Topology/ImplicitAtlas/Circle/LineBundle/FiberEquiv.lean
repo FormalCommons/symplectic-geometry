@@ -39,8 +39,9 @@ $E(Y) \to B(Y)$ carries the topology of $E(Y)$ (`TauCeti.MapFiber.totalSpaceHome
 `c = 1` it is `sphereBundleHomeomorph P`
 (`SymplecticGeometry.circleBorel.coe_sphereBundleHomeomorph_eq_lineBundleMk`); it commutes with
 the maps of line bundles `lineBundleMap`
-(`SymplecticGeometry.circleBorel.lineBundleMap_lineBundleMk`); and its value is the zero vector
-exactly when `c = 0` (`SymplecticGeometry.circleBorel.lineBundleMk_zero`,
+(`SymplecticGeometry.circleBorel.lineBundleMap_lineBundleMk`); moving `v` by `g : Circle` is
+moving `c` by `g` (`SymplecticGeometry.circleBorel.lineBundleMk_smul`); and its value is the
+zero vector exactly when `c = 0` (`SymplecticGeometry.circleBorel.lineBundleMk_zero`,
 `SymplecticGeometry.circleBorel.lineBundleMk_snd_eq_zero_iff`).
 
 ## Main definitions
@@ -158,6 +159,14 @@ theorem lineBundleMap_lineBundleMk {Q : CirclePair.{u}} (f : P ⟶ Q)
   refine (lineBundleMap_mk f (b := Quotient.mk _ x.1) _ _).trans ?_
   exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
     ((OrbitFiber.coe_map _ _ _ _).trans (congrFun (coe_totalSpaceMulActionHom f) x.1)) _
+
+/-- **The class map and the circle action.** Moving the point `v` of $E(Y)$ by `g : Circle` is
+moving the vector by `g`: $[g \cdot v, c] = [v, g \cdot c]$. -/
+theorem lineBundleMk_smul (g : Circle) (v : totalSpace P) (c : ULift.{u} ℂ) :
+    lineBundleMk P (g • v, c) = lineBundleMk P (v, g • c) := by
+  rw [lineBundleMk_apply, lineBundleMk_apply, fiberEquiv_apply, fiberEquiv_apply,
+    ← AssociatedBundle.mk_smul]
+  exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq (by rw [OrbitFiber.coe_op_smul]) _
 
 /-- **The circle bundle in the fibre through `v`.** For `u : Circle`, the point
 `sphereBundleHomeomorph P (u • v)`, the class `[u • v, 1]`, is the class `[v, u]` over the orbit
