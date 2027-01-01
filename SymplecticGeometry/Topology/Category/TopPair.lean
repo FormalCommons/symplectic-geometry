@@ -50,6 +50,10 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   (`TopPair.toOfSubset_fst`), it is the only such map of pairs (`TopPair.eq_toOfSubset`), and
   `TopPair.comp_toOfSubset` and `TopPair.toOfSubset_comp_ofSubsetMap` compose it with maps of
   pairs on either side.
+* `TopPair.ofSubsetEmptyFst` and `TopPair.ofSubsetEmptyZeroSection`: the first projection
+  `X × V → X` and the zero section `x ↦ (x, 0)`, as maps of pairs with empty subspaces, with
+  their maps of ambient spaces (`TopPair.ofSubsetEmptyFst_fst`,
+  `TopPair.ofSubsetEmptyZeroSection_fst`) and their values at points.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -436,6 +440,49 @@ theorem toOfSubset_comp_ofSubsetMap {Z : TopCat.{w}} {C : Set Z} (k : Y ⟶ Z)
     exact congrArg (g ≫ ·) (ofSubsetMap_fst k hk))
 
 end toOfSubset
+
+section ofSubsetEmptyProd
+
+variable (X V : Type w) [TopologicalSpace X] [TopologicalSpace V]
+
+/-- The first projection `X × V → X`, as a map of pairs with empty subspaces. -/
+noncomputable def ofSubsetEmptyFst :
+    ofSubset (∅ : Set (TopCat.of (X × V))) ⟶ ofSubset (∅ : Set (TopCat.of X)) :=
+  ofSubsetMap (TopCat.ofHom ContinuousMap.fst) (Set.mapsTo_empty _ _)
+
+/-- On ambient spaces, `TopPair.ofSubsetEmptyFst` is the first projection. -/
+theorem ofSubsetEmptyFst_fst :
+    Hom.fst (ofSubsetEmptyFst X V) = TopCat.ofHom (ContinuousMap.fst : C(X × V, X)) :=
+  ofSubsetMap_fst _ _
+
+variable {X V} in
+/-- On ambient spaces, `TopPair.ofSubsetEmptyFst` is the first projection, at a point. -/
+@[simp]
+theorem ofSubsetEmptyFst_fst_apply (x : X × V) : Hom.fst (ofSubsetEmptyFst X V) x = x.1 := by
+  rw [ofSubsetEmptyFst_fst]
+  exact TopCat.ofHom_apply _ _
+
+/-- The zero section `x ↦ (x, 0)` of `X × V`, as a map of pairs with empty subspaces. -/
+noncomputable def ofSubsetEmptyZeroSection [Zero V] :
+    ofSubset (∅ : Set (TopCat.of X)) ⟶ ofSubset (∅ : Set (TopCat.of (X × V))) :=
+  ofSubsetMap (TopCat.ofHom ((ContinuousMap.id X).prodMk (ContinuousMap.const X (0 : V))))
+    (Set.mapsTo_empty _ _)
+
+/-- On ambient spaces, `TopPair.ofSubsetEmptyZeroSection` is `x ↦ (x, 0)`. -/
+theorem ofSubsetEmptyZeroSection_fst [Zero V] :
+    Hom.fst (ofSubsetEmptyZeroSection X V) =
+      TopCat.ofHom ((ContinuousMap.id X).prodMk (ContinuousMap.const X (0 : V))) :=
+  ofSubsetMap_fst _ _
+
+variable {X} in
+/-- On ambient spaces, `TopPair.ofSubsetEmptyZeroSection` is `x ↦ (x, 0)`, at a point. -/
+@[simp]
+theorem ofSubsetEmptyZeroSection_fst_apply [Zero V] (x : X) :
+    Hom.fst (ofSubsetEmptyZeroSection X V) x = (x, 0) := by
+  rw [ofSubsetEmptyZeroSection_fst]
+  exact (TopCat.ofHom_apply _ _).trans (ContinuousMap.prod_eval _ _ _)
+
+end ofSubsetEmptyProd
 
 /-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
 range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs

@@ -6,10 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.CastDim
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
-public import SymplecticGeometry.Algebra.Category.ModuleCat.Basis
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
 
 /-!
 # Orientation data under a change of the dimension
@@ -36,10 +33,10 @@ along `h` by `subst`.
   the identification `eqToIso`, given by `h`, of the orientation sheaves of the regular loci.
 * `Orientation.castDim_rfl`, `Orientation.castDim_castDim`: the change along `rfl` gives `o`, and
   two changes compose.
-* `Orientation.castDim_normalIso_eq_of_normalIso_eq`, `Orientation.exists_castDim_normalIso_eq`:
-  the model condition at a stratum `t` with `dim t = d` carries over to the new data, at `t` with
+* `Orientation.castDim_normalIso_eq_of_normalIso_eq`, `Orientation.IsModelAt.castDim`: the model
+  condition at a stratum `t` with `dim t = d` carries over to the new data, at `t` with
   `dim t = d'`, in the forms of `Orientation.relabel_normalIso_eq_of_normalIso_map_eq` and
-  `Orientation.exists_relabel_normalIso_eq`.
+  `Orientation.IsModelAt.relabel`.
 
 ## References
 
@@ -136,19 +133,14 @@ theorem castDim_normalIso_eq_of_normalIso_eq {t : S} (hdim : dim t = d)
   subst h
   exact hb
 
+variable {o} in
 /-- **The model condition at a stratum of full dimension carries over to the new dimension.** If
-some generator `b` of the line of a stratum `t` with `dim t = d` makes `o.normalIso I t` the model
-isomorphism for every finite `I`, then the same generator does so for `o.castDim h`, at the
-stratum `t` with `dim t = d'`. -/
-theorem exists_castDim_normalIso_eq {t : S} (hdim : dim t = d)
-    (hex : ∃ b : Module.Basis Unit ℤ (o.line t), ∀ I, o.normalIso I t =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
-        σ.regStratumIicOrientationIso I k hdim) :
-    ∃ b : Module.Basis Unit ℤ ((o.castDim h).line t), ∀ I,
-      (o.castDim h).normalIso I t =
-        (Sheaf.sheafComposeIhomIsoOfIsoUnit (b.baseChangeIsoSelf k)).app _ ≪≫
-          (σ.castDim h).regStratumIicOrientationIso I k (hdim.trans h) :=
-  hex.imp fun b hb I ↦ o.castDim_normalIso_eq_of_normalIso_eq h hdim b I (hb I)
+`o` is the model at a stratum `t` with `dim t = d`, then `o.castDim h` is the model at `t`, with
+`dim t = d'`, with the same generator of the line. -/
+theorem IsModelAt.castDim {t : S} {hdim : dim t = d} (h' : o.IsModelAt hdim) :
+    (o.castDim h).IsModelAt (hdim.trans h) :=
+  (isModelAt_iff _ _).2 <| ((isModelAt_iff _ _).1 h').imp fun b hb I ↦
+    o.castDim_normalIso_eq_of_normalIso_eq h hdim b I (hb I)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
 
