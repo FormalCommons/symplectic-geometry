@@ -198,14 +198,14 @@ noncomputable def regZeroSetOverlapSliceRelBoundaryIso {I J : Finset A} (h : I �
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
     letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+    (sheafCompose _ 𝕆ₑ[k, E] I).obj
         ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
           (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf)) ≅
       (Sheaf.extendByZeroRestrictFunctor (𝒜.regZeroSetOverlapSliceOrientationSheaf k h)).obj
         (𝒜.regZeroSetOverlapInteriorOpens I J) :=
   letI := 𝒜.regLocusChartedSpace J
   letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+  (sheafCompose _ 𝕆ₑ[k, E] I).mapIso
       ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
           (orientationRelBoundarySheafIso k (𝒜.regLocusSlice h) hf ≪≫
             eqToIso (by rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf])) ≪≫
@@ -219,7 +219,7 @@ noncomputable def regZeroSetOverlapSliceRelBoundaryIso {I J : Finset A} (h : I �
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))).mapIso
           (eqToIso (𝒜.map_regZeroSetOverlapSliceMap_interiorOpens h))) ≪≫
     (𝒜.regZeroSetOverlapInteriorOpens I J).sheafComposeExtendByZeroRestrictIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+      𝕆ₑ[k, E] I
       ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
         (orientationSheaf k (𝒜.regLocusSlice h)
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
@@ -229,7 +229,7 @@ theorem regZeroSetOverlapSliceRelBoundaryIso_def {I J : Finset A} (h : I ⊆ J)
     𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf =
       letI := 𝒜.regLocusChartedSpace J
       letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+      (sheafCompose _ 𝕆ₑ[k, E] I).mapIso
           ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
               (orientationRelBoundarySheafIso k (𝒜.regLocusSlice h) hf ≪≫
                 eqToIso (by rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf])) ≪≫
@@ -243,7 +243,7 @@ theorem regZeroSetOverlapSliceRelBoundaryIso_def {I J : Finset A} (h : I ⊆ J)
                   (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))).mapIso
               (eqToIso (𝒜.map_regZeroSetOverlapSliceMap_interiorOpens h))) ≪≫
         (𝒜.regZeroSetOverlapInteriorOpens I J).sheafComposeExtendByZeroRestrictIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+          𝕆ₑ[k, E] I
           ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
             (orientationSheaf k (𝒜.regLocusSlice h)
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) :=
@@ -264,7 +264,7 @@ theorem regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit {I J : Finset A} (h
     (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom ≫
         ((𝒜.regZeroSetOverlapInteriorOpens I J).extendByZeroAdjunction
           (ModuleCat.{w} k)).counit.app (𝒜.regZeroSetOverlapSliceOrientationSheaf k h) =
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+      (sheafCompose _ 𝕆ₑ[k, E] I).map
         ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).map
           (orientationRelBoundarySheafToOrientationSheaf k (𝒜.regLocusSlice h) hf ≫
             eqToHom (congrArg (fun I' ↦ orientationSheaf k (𝒜.regLocusSlice h) I')
@@ -303,8 +303,7 @@ theorem stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSlice
     (hz : z ∈ 𝒜.regZeroSetOverlapInteriorOpens I J)
     (t : letI := 𝒜.regLocusChartedSpace J
       letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-      ↑(Presheaf.stalk (Sheaf.presheaf ((sheafCompose _
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+      ↑(Presheaf.stalk (Sheaf.presheaf ((sheafCompose _ 𝕆ₑ[k, E] I).obj
           ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
             (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf)))) z))
     (l : k ⊗[ℤ] orientationModule ((α : I) → E α)) :
@@ -313,7 +312,7 @@ theorem stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSlice
     (Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)
         (orientationSheaf k (𝒜.regLocusSlice h)
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) z).inv
-      (((Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+      (((Presheaf.stalkCompIso 𝕆ₑ[k, E] I
           z ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
             (orientationSheaf k (𝒜.regLocusSlice h)
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).presheaf).hom
@@ -327,8 +326,7 @@ theorem stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSlice
             (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf))).hom
         ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)
             (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf) z).inv
-          (((Presheaf.stalkCompIso
-              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) z
+          (((Presheaf.stalkCompIso 𝕆ₑ[k, E] I z
               ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
                 (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf)).presheaf).hom t).hom
             l)) := by
@@ -341,7 +339,7 @@ theorem stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSlice
       ((𝒜.regZeroSetOverlapInteriorOpens I J).extendByZeroRestrictStalkIso
         (𝒜.regZeroSetOverlapSliceOrientationSheaf k h) hz).hom =
       (Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+        ((sheafCompose _ 𝕆ₑ[k, E] I).map
           ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).map
             (orientationRelBoundarySheafToOrientationSheaf k (𝒜.regLocusSlice h) hf ≫
               eqToHom (congrArg (fun I' ↦ orientationSheaf k (𝒜.regLocusSlice h) I')

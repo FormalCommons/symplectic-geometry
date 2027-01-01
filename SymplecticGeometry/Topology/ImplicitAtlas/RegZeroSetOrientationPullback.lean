@@ -307,14 +307,13 @@ def regZeroSetTwistedOrientationPullbackIsoOfIso (π : ((α : I') → Γ' α) �
       𝒜'.regZeroSetOrientationSheaf k I') :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ)).obj (𝒜.regZeroSetTwistedOrientationSheaf k I) ≅
       𝒜'.regZeroSetTwistedOrientationSheaf k I' :=
-  (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) (ofHom ψ)).app
+  (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom ψ)).app
       (𝒜.regZeroSetOrientationSheaf k I) ≪≫
     (sheafComposeMapIso _
-      (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-      (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I') → E' α))))
+      (G := 𝕆ₑ[k, E] I)
+      (G' := 𝕆ₑ[k, E'] I')
       (MonoidalClosed.internalHom.mapIso L.toLinearEquiv.toModuleIso.op)).app _ ≪≫
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I') → E' α))))).mapIso Ψ
+    (sheafCompose _ 𝕆ₑ[k, E'] I').mapIso Ψ
 
 theorem regZeroSetTwistedOrientationPullbackIsoOfIso_def
     (π : ((α : I') → Γ' α) →* ((α : I) → Γ α))
@@ -323,15 +322,13 @@ theorem regZeroSetTwistedOrientationPullbackIsoOfIso_def
     (Ψ : (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ)).obj (𝒜.regZeroSetOrientationSheaf k I) ≅
       𝒜'.regZeroSetOrientationSheaf k I') :
     𝒜'.regZeroSetTwistedOrientationPullbackIsoOfIso 𝒜 k π L Ψ =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) (ofHom ψ)).app
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom ψ)).app
           (𝒜.regZeroSetOrientationSheaf k I) ≪≫
         (sheafComposeMapIso _
-          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-          (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I') → E' α))))
+          (G := 𝕆ₑ[k, E] I)
+          (G' := 𝕆ₑ[k, E'] I')
           (MonoidalClosed.internalHom.mapIso L.toLinearEquiv.toModuleIso.op)).app _ ≪≫
-        (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I') → E' α))))).mapIso Ψ :=
+        (sheafCompose _ 𝕆ₑ[k, E'] I').mapIso Ψ :=
   (rfl)
 
 /-- The forward map of `regZeroSetTwistedOrientationPullbackIsoOfIso`, as the composite of the
@@ -344,13 +341,11 @@ theorem regZeroSetTwistedOrientationPullbackIsoOfIso_hom
     (Ψ : (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ)).obj (𝒜.regZeroSetOrientationSheaf k I) ≅
       𝒜'.regZeroSetOrientationSheaf k I') :
     (𝒜'.regZeroSetTwistedOrientationPullbackIsoOfIso 𝒜 k π L Ψ).hom =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) (ofHom ψ)).hom.app
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom ψ)).hom.app
           (𝒜.regZeroSetOrientationSheaf k I) ≫
         (sheafCompose_map _ (MonoidalClosed.pre
           (ModuleCat.ofHom L.toIntertwiningMap.toLinearMap))).app _ ≫
-        (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I') → E' α))))).map Ψ.hom := by
+        (sheafCompose _ 𝕆ₑ[k, E'] I').map Ψ.hom := by
   rw [regZeroSetTwistedOrientationPullbackIsoOfIso_def, Iso.trans_hom, Iso.trans_hom,
     Functor.mapIso_hom, Iso.app_hom, Iso.app_hom,
     Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, LinearEquiv.toModuleIso_hom,
@@ -366,12 +361,10 @@ theorem regZeroSetTwistedOrientationPullbackIsoOfIso_inv
     (Ψ : (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ)).obj (𝒜.regZeroSetOrientationSheaf k I) ≅
       𝒜'.regZeroSetOrientationSheaf k I') :
     (𝒜'.regZeroSetTwistedOrientationPullbackIsoOfIso 𝒜 k π L Ψ).inv =
-      (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I') → E' α))))).map Ψ.inv ≫
+      (sheafCompose _ 𝕆ₑ[k, E'] I').map Ψ.inv ≫
         (sheafCompose_map _ (MonoidalClosed.pre
           (ModuleCat.ofHom L.symm.toIntertwiningMap.toLinearMap))).app _ ≫
-        (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) (ofHom ψ)).inv.app
+        (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom ψ)).inv.app
           (𝒜.regZeroSetOrientationSheaf k I) := by
   rw [regZeroSetTwistedOrientationPullbackIsoOfIso_def, Iso.trans_inv, Iso.trans_inv,
     Functor.mapIso_inv, Iso.app_inv, Iso.app_inv,
@@ -673,19 +666,16 @@ def regZeroSetTwistedOrientationPullbackIso (hφ : IsLocalHomeomorph φ) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ)).obj
         (𝒜.regZeroSetTwistedOrientationSheaf k I) ≅
       𝒜'.regZeroSetTwistedOrientationSheaf k I :=
-  (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) (ofHom ψ)).app
+  (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom ψ)).app
       (𝒜.regZeroSetOrientationSheaf k I) ≪≫
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+    (sheafCompose _ 𝕆ₑ[k, E] I).mapIso
       (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h hψ hφ)
 
 theorem regZeroSetTwistedOrientationPullbackIso_def (hφ : IsLocalHomeomorph φ) :
     𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h hψ hφ =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) (ofHom ψ)).app
+      (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom ψ)).app
           (𝒜.regZeroSetOrientationSheaf k I) ≪≫
-        (sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+        (sheafCompose _ 𝕆ₑ[k, E] I).mapIso
           (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h hψ hφ) :=
   (rfl)
 

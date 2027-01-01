@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbling
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
@@ -224,7 +225,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     have hcont : Continuous fun y : ℝ × ℝ ↦ w₀ (c (equivRealProdCLM.symm y)) := by
       simp only [hg]
       exact hw₀.comp ((continuous_const_smul g).comp
-        (continuous_coe.comp equivRealProdCLM.symm.continuous))
+        isOpenEmbedding_coe_equivRealProdCLM_symm.continuous)
     exact tendsto_nhds_unique (hroot (b := φ ∘ p) hw hhol ⟨g, hg⟩ hV hvint hm hv hχ hz hzV
         (hZR (Finset.mem_coe.2 hz)) hl hunit
         (hηδ.trans_le (min_le_right _ _)))

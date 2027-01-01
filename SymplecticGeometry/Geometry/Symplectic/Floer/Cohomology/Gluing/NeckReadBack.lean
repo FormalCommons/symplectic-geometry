@@ -107,12 +107,12 @@ theorem sideMoebius_def (e : x.domain.Flag × Bool) :
   (rfl)
 
 /-- The point at `(s, t)` on the side of `e` is the image of its centred coordinate
-`w = ρ₀ e^{-s - 2π i t}` under `g.deformDomain.centeredMoebius e`. -/
+`w = Complex.neckExp ρ₀ (s, t)` under `g.deformDomain.centeredMoebius e`
+(`StableCurve.TreeCurve.snd_centeredPoint`). -/
 theorem neckSidePoint_eq_smul (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
     g.neckSidePoint ρ₀ e s t =
-      g.deformDomain.centeredMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ) := by
-  rw [Complex.neckExp_mk, neckSidePoint_def, ← g.deformDomain.snd_centeredPoint e]
-  exact congrArg Sigma.snd (g.deformDomain.centeredPoint_def e _).symm
+      g.deformDomain.centeredMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ) :=
+  (g.neckSidePoint_def ρ₀ e s t).trans (g.deformDomain.snd_centeredPoint e _)
 
 variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
@@ -188,14 +188,37 @@ theorem neckForm_def (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
         (g.sideMoebius e) η _).comp (OnePoint.neckExpDeriv ρ₀ ((st.1 : ℝ), st.2)) :=
   (rfl)
 
-@[simp]
-theorem neckForm_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
+/-- The read-back on the neck in the coordinates `(s, t)` on `a` is the read-back
+`GluingParam.classForm` at the centred coordinate `w = ρ₀ e^{-s - 2π i t}`, on the image of `a`
+under `OnePoint.neckExpDeriv`. -/
+theorem neckForm_apply_eq_classForm (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (st : Icc 0 (g.neckLength ρ₀ e.1) × ℝ)
     (a : ℝ × ℝ) :
     g.neckForm hr ρ₀ e η st a =
       g.classForm hr (g.coreClass hr ((serreGraph g.deformDomain.data).src e)) (g.sideMoebius e)
         η _ (OnePoint.neckExpDeriv ρ₀ ((st.1 : ℝ), st.2) a) :=
   (rfl)
+
+/-- The read-back on the neck in the coordinates `(s, t)` on `a`: the value of `η`, in the class
+of the source of `e`, at the image `g.sideMoebius e • w` of the centred coordinate
+`w = ρ₀ e^{-s - 2π i t}`, on the image of `a` under `OnePoint.neckExpDeriv` and then under the
+derivative at `w` of the Möbius transformation.
+
+`simp` does not reach this through `neckForm_apply_eq_classForm` and `classForm_apply`: it first
+rewrites `OnePoint.neckExpDeriv ρ₀ (s, t) a` by `OnePoint.neckExpDeriv_apply` to a complex
+number, which is a tangent vector of the sphere only up to unfolding `TangentSpace`, and then
+`classForm_apply` does not match. -/
+@[simp]
+theorem neckForm_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
+    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (st : Icc 0 (g.neckLength ρ₀ e.1) × ℝ)
+    (a : ℝ × ℝ) :
+    g.neckForm hr ρ₀ e η st a =
+      η (g.coreClass hr ((serreGraph g.deformDomain.data).src e))
+        (g.sideMoebius e • (Complex.neckExp ρ₀ ((st.1 : ℝ), st.2) : OnePoint ℂ))
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (g.sideMoebius e • · : OnePoint ℂ → OnePoint ℂ)
+          (Complex.neckExp ρ₀ ((st.1 : ℝ), st.2) : OnePoint ℂ)
+          (OnePoint.neckExpDeriv ρ₀ ((st.1 : ℝ), st.2) a)) :=
+  g.classForm_apply hr _ _ η _ _
 
 /-- The read-back on the neck of the sum of two one-forms is the sum of their read-backs. -/
 @[simp]
@@ -238,7 +261,7 @@ theorem neckForm_apply_zero_one [∀ w z, Module ℂ (V w z)] (ρ₀ : ℝ) (e :
           (Complex.neckExp ρ₀ ((st.1 : ℝ), st.2) : OnePoint ℂ)))) :
     g.neckForm hr ρ₀ e η st (0, 1) =
       -((2 * π : ℝ) • (Complex.I • g.neckForm hr ρ₀ e η st (1, 0))) := by
-  rw [neckForm_apply, neckForm_apply]
+  rw [neckForm_apply_eq_classForm, neckForm_apply_eq_classForm]
   exact OnePoint.apply_neckExpDeriv_zero_one_of_isZeroOneForm
     (g.isZeroOneForm_classForm hr _ _ _ hη)
 

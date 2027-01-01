@@ -8,8 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Restrict.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
-public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
-public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Transport
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Transport
 import SymplecticGeometry.Topology.LocallyConstant.Units
 
 /-!
@@ -32,12 +31,10 @@ on the deformation spaces of the second atlas. This file carries it to the defor
 
 * `deformationBoundaryRestrictMap ht I hJB`: the continuous map from the deformation spaces
   `D_(I,J,B)` of `σ.restrictAtlas t` to those of `σ.boundaryStratification.restrictAtlas ⟨t, ht⟩`,
-  the identification of the transport followed by the embedding of the shrinking
-  `TauCeti.ImplicitAtlas.Core.Shrinking.ofIso` of `boundaryRestrictAtlasIso ht`. It is
-  `(e, t', x) ↦ (e, t', x)` (`val_deformationBoundaryRestrictMap_apply`). It is equivariant, as
-  both of its factors are, and it commutes with the comparison maps
-  `TauCeti.ImplicitAtlas.Core.deformationMap`, as both composites send a point to the same
-  triple. It follows `deformationIicInclusion` (`CellLike/StratumInclusion.lean`).
+  the map of deformation spaces `TauCeti.ImplicitAtlas.Core.Iso.transportDeformationMap` of
+  `boundaryRestrictAtlasIso ht`. It is `(e, t', x) ↦ (e, t', x)`
+  (`val_deformationBoundaryRestrictMap_apply`), it is equivariant, and it commutes with the
+  comparison maps `TauCeti.ImplicitAtlas.Core.deformationMap`, by the lemmas of that map.
 * `Orientation.boundaryDeformationTopLineSign o ht I hdim hJB b`: for `dim t = d - 1`, the sign
   `o.boundary.deformationTopLineSign` pulled back along `deformationBoundaryRestrictMap ht`, a
   locally constant function on the deformation spaces of `σ.restrictAtlas t`.
@@ -85,18 +82,13 @@ variable [Finite S]
 
 /-- **The deformation spaces of a boundary face in the boundary atlas.** For a boundary face `t`,
 the continuous map `D_(I,J,B) → D'_(I,J,B)` from the deformation spaces of `σ.restrictAtlas t` to
-those of `σ.boundaryStratification.restrictAtlas ⟨t, ht⟩`: the identification of the deformation
-spaces of the transport of `σ.restrictAtlas t`
-(`TauCeti.ImplicitAtlas.Core.deformationSpaceTransportHomeomorph`) followed by the embedding
-`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding` of `boundaryRestrictAtlasIso ht`. -/
+those of `σ.boundaryStratification.restrictAtlas ⟨t, ht⟩`: the map of deformation spaces
+`TauCeti.ImplicitAtlas.Core.Iso.transportDeformationMap` of `boundaryRestrictAtlasIso ht`. -/
 def deformationBoundaryRestrictMap (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     C((σ.restrictAtlas t).deformationSpace I hJB,
       (σ.boundaryStratification.restrictAtlas ⟨t, ht⟩).deformationSpace I hJB) :=
-  ((ImplicitAtlas.Core.Shrinking.ofIso (σ.boundaryRestrictAtlasIso ht)
-      (σ.boundaryRestrictAtlasIso_groupEquiv ht)
-      (σ.boundaryRestrictAtlasIso_obstructionEquiv ht)).deformationEmbedding I hJB).comp
-    ((σ.restrictAtlas t).toCore.deformationSpaceTransportHomeomorph
-      (σ.boundaryRestrictBaseHomeomorph ht) I hJB).symm.toContinuousMap
+  (σ.boundaryRestrictAtlasIso ht).transportDeformationMap (σ.boundaryRestrictAtlasIso_groupEquiv ht)
+    (σ.boundaryRestrictAtlasIso_obstructionEquiv ht) I hJB
 
 /-- The map `deformationBoundaryRestrictMap` is `(e, t', x) ↦ (e, t', x)`: it sends a point `x` of
 the thickening of `σ.restrictAtlas t` at `J` to the same point of `T J`. -/
@@ -105,37 +97,27 @@ theorem val_deformationBoundaryRestrictMap_apply (I : Finset A) {J B : Finset A}
     (p : (σ.restrictAtlas t).deformationSpace I hJB) :
     (σ.deformationBoundaryRestrictMap ht I hJB p).val =
       (p.val.1, p.val.2.1, σ.boundaryRestrictThickeningHomeomorph ht J p.val.2.2) := by
-  rw [deformationBoundaryRestrictMap, ContinuousMap.comp_apply,
-    ImplicitAtlas.Core.Shrinking.val_deformationEmbedding_apply]
-  simp
+  rw [deformationBoundaryRestrictMap, ImplicitAtlas.Core.Iso.val_transportDeformationMap_apply,
+    boundaryRestrictAtlasIso_thickeningHomeomorph]
 
 /-- The map `deformationBoundaryRestrictMap` is equivariant for `Γ_B`. -/
 theorem deformationBoundaryRestrictMap_deformationAction (I : Finset A) {J B : Finset A}
     (hJB : J ⊆ B) (g : (α : B) → Γ α) (p : (σ.restrictAtlas t).deformationSpace I hJB) :
     σ.deformationBoundaryRestrictMap ht I hJB ((σ.restrictAtlas t).deformationAction I hJB g p) =
       (σ.boundaryStratification.restrictAtlas ⟨t, ht⟩).deformationAction I hJB g
-        (σ.deformationBoundaryRestrictMap ht I hJB p) := by
-  rw [deformationBoundaryRestrictMap, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
-    ← ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationAction]
-  congr 1
-  apply (ImplicitAtlas.Core.deformationSpaceTransportHomeomorph _ _ I hJB).injective
-  simp [ImplicitAtlas.Core.deformationSpaceTransportHomeomorph_deformationAction]
+        (σ.deformationBoundaryRestrictMap ht I hJB p) :=
+  ImplicitAtlas.Core.Iso.transportDeformationMap_deformationAction _ _ _ g p
 
 /-- The map `deformationBoundaryRestrictMap` commutes with the comparison maps
-`D_(I,J,B) × E_(B' \ B) → D_(I',J',B')` (`TauCeti.ImplicitAtlas.Core.deformationMap`): both
-composites send `(e, t', x)` and `e'` to `(e ⊕ e', t' ⊕ 0, ψ_J'J(x))`. -/
+`D_(I,J,B) × E_(B' \ B) → D_(I',J',B')` (`TauCeti.ImplicitAtlas.Core.deformationMap`). -/
 theorem deformationBoundaryRestrictMap_deformationMap {I I' J J' B B' : Finset A} (hII' : I ⊆ I')
     (hIJ' : I ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (hBB' : B ⊆ B')
     (p : (σ.restrictAtlas t).deformationSpace I hJB) (e' : (α : ↥(B' \ B)) → E α) :
     σ.deformationBoundaryRestrictMap ht I' (hJ'J.trans (hJB.trans hBB'))
         ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e') =
       (σ.boundaryStratification.restrictAtlas ⟨t, ht⟩).deformationMap hII' hIJ' hJ'J hJB hBB'
-        (σ.deformationBoundaryRestrictMap ht I hJB p) e' := by
-  rw [deformationBoundaryRestrictMap, ContinuousMap.comp_apply, deformationBoundaryRestrictMap,
-    ContinuousMap.comp_apply, ← ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationMap]
-  congr 1
-  apply (ImplicitAtlas.Core.deformationSpaceTransportHomeomorph _ _ _ _).injective
-  simp [ImplicitAtlas.Core.deformationSpaceTransportHomeomorph_deformationMap]
+        (σ.deformationBoundaryRestrictMap ht I hJB p) e' :=
+  ImplicitAtlas.Core.Iso.transportDeformationMap_deformationMap _ _ _ hII' hIJ' hJ'J hJB hBB' p e'
 
 namespace Orientation
 
