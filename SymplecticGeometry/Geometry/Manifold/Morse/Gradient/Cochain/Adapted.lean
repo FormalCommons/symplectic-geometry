@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.Orient
 public import TauCeti.Geometry.Manifold.Morse.Boundary.Sign
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Adapted.Stable
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Adapted.Unstable
-import TauCeti.LinearAlgebra.Orientation.Basic
+import SymplecticGeometry.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Orientation.Prod
 
 /-!
@@ -108,16 +108,10 @@ theorem trajectorySign_eq_neg_weberSign (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
     exact stableSetNormalEquiv_mk g hf hXg (𝔬.coord_mfderiv_chart q) hz.2 _
   have hN := hX.orientation_map_stableSetNormalEquiv_stableCoorientation hf hfM 𝔬 q hz.2
   rw [← Equiv.eq_symm_apply, Orientation.map_symm] at hN
-  -- `-1` reverses the standard orientation of `ℝ`.
-  have hneg : Orientation.map (Fin 1) (LinearEquiv.neg ℝ)
-      (Module.Basis.singleton (Fin 1) ℝ).orientation =
-        -(Module.Basis.singleton (Fin 1) ℝ).orientation := by
-    rw [Orientation.map_linearEquiv_neg _ (by simp), Module.finrank_self, pow_one,
-      Module.Ray.units_smul_of_neg _ (by simp)]
   rw [weberSign_def, hX.unstableSetOrientation_eq_map_unstableSetFrameEquiv hf hfM 𝔬 p hz.1,
     trajectorySign_def, ← Orientation.linearMapSign_map_map Fr _ hL,
     MorseChart.trajectoryTargetOrientation_def, Orientation.map_reindex, Orientation.map_prod, ← hN,
-    hneg, Orientation.prod_neg_left, Orientation.reindex_neg,
+    Orientation.map_linearEquiv_neg_self, Orientation.prod_neg_left, Orientation.reindex_neg,
     Orientation.linearMapSign_neg_right (by
       rw [Fintype.card_fin, finrank_prod_quotient_span_mtangentConeAt_stableSet g hf
           (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property) hz.2, hpq,
