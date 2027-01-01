@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Limits.IsLimit
 public import Mathlib.CategoryTheory.SingleObj
 public import SymplecticGeometry.Algebra.Category.ModuleCat.FixedSubmodule
 public import SymplecticGeometry.Topology.Sheaves.Submodule
+public import TauCeti.CategoryTheory.CommSq
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
@@ -259,9 +260,7 @@ theorem fixedPointsMap_id (hf : ∀ i, φ i ≫ (𝟙 F : F ⟶ F).hom = (𝟙 F
 
 theorem fixedPointsMap_comp (f : F ⟶ F') (f' : F' ⟶ F'') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
     (hf' : ∀ i, φ' i ≫ f'.hom = f'.hom ≫ φ'' i) :
-    fixedPointsMap (f ≫ f') (fun i ↦ by
-        rw [ObjectProperty.FullSubcategory.comp_hom, ← Category.assoc, hf i, Category.assoc,
-          hf' i, Category.assoc]) =
+    fixedPointsMap (f ≫ f') (fun i ↦ CommSq.vert_comp_w_of_eq (hf i) (hf' i) rfl rfl) =
       fixedPointsMap f hf ≫ fixedPointsMap f' hf' := by
   rw [← cancel_mono (fixedPointsι F'' φ''), fixedPointsMap_comp_fixedPointsι, Category.assoc,
     fixedPointsMap_comp_fixedPointsι, fixedPointsMap_comp_fixedPointsι_assoc]
@@ -286,15 +285,15 @@ def fixedPointsCone : Limits.Cone J where
 /-- The subsheaf of the sections that every element of `G` fixes is the limit of the action
 `J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`: the invariants of the action. -/
 def isLimitFixedPointsCone : Limits.IsLimit (fixedPointsCone J) where
-  lift s := fixedPointsLift (s.π.app (SingleObj.star G)) fun g ↦ by
-    rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g]
-  fac s _ := fixedPointsLift_comp_fixedPointsι _ _
-  uniq s m hm := fixedPointsLift_unique _ _ m (hm (SingleObj.star G))
+  lift s := fixedPointsLift (s.π.app (SingleObj.star G)) fun g ↦
+    (sheafToPresheaf _ _).congr_map (s.w g)
+  fac _ _ := fixedPointsLift_comp_fixedPointsι _ _
+  uniq _ m hm := fixedPointsLift_unique _ _ m (hm (SingleObj.star G))
 
 theorem isLimitFixedPointsCone_lift (s : Limits.Cone J) :
     (isLimitFixedPointsCone J).lift s =
-      fixedPointsLift (H := s.pt) (s.π.app (SingleObj.star G)) fun g ↦ by
-        rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g] :=
+      fixedPointsLift (s.π.app (SingleObj.star G)) fun g ↦
+        (sheafToPresheaf _ _).congr_map (s.w g) :=
   (rfl)
 
 /-- The lift into the subsheaf of fixed sections, followed by its inclusion, is the leg of the
