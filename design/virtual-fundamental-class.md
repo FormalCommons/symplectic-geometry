@@ -1005,24 +1005,26 @@ them fails.
        the compacts of $Y_{IJ}$, `orientationLineCrossRelBoundaryKSheafIso`,
        is not used on this route; it is kept, as the relative counterpart
        of the absolute form below;
-     - in the absolute case, the cross product with the orientation line
-       of $F$, written first, over the base $Y_{IJ}$, which has boundary,
-       with the same splitting. Both sides are $\mathcal H^0$ of
-       `relativeConeKPresheafOf`, K-sheaves by purity (step 4 and Tau
-       Ceti's `IsPure.isKSheaf_homology_zero`), and the isomorphism is
-       `relativeConeOrientationLineCrossBoundaryKSheafIso`: the
-       chain-level cross product of pairs (`shufflePair`, which underlies
-       `singularHomologyCrossRelPair`) with a cycle of $(F,F\setminus0)$
-       that represents the generator commutes with the inclusion of
-       $\partial Y_{IJ}$, so it induces a map of cones
-       (`CochainComplex.mappingCone.map`), and the map is its
-       $\mathcal H^0$. At a point it is an isomorphism by the five lemma on
-       the exact sequence of the cone, whose other terms are the relative
-       case and the cross product over $\partial Y_{IJ}$, which has no
-       boundary; the squares with the connecting maps commute by
-       `singularHomologyCrossRelPair_comp_singularHomologyδOfSubset`.
-       For $a=0$, $Y_{IJ}$ has no boundary and
-       `orientationLineCrossKSheafIso` applies;
+     - in the absolute case, `absolutePartialVirtualSliceComplexHomologyZeroIso`
+       (`PartialComplex/AbsoluteSliceConeHomologyZero.lean`), which
+       identifies $\mathcal H^0$ of `absolutePartialVirtualSliceComplex`
+       with the K-presheaf $K\mapsto(H^0(\mathrm{cone}(\partial Y_{IJ}\subseteq
+       Y_{IJ})\text{ along }L_K;k)\otimes\mathfrak o_{E_I}^\vee)^{\Gamma_J}$
+       (`regLocusSliceTwistedRelativeConeHomology`, taken in degree $a$).
+       It is built as the relative one: from invariant chains to invariant
+       cohomology of the cones, then the slice isomorphism on relative
+       cones as representations of $\Gamma_B$,
+       `deformationSliceRelativeConeHomologyActionIso`
+       (`PartialComplex/ConeSliceTwist.lean`), then the comparison of the
+       invariants of $\Gamma_B$ and $\Gamma_J$. The slice isomorphism
+       `deformationSliceRelativeConeHomologyIso` is the cross product with
+       the orientation line of $F$ on relative cones along the closed sets
+       $L_K$ (`relativeConeOrientationLineCrossTensorIso`), composed with
+       the same Koszul-signed splitting. Like the relative case, it uses
+       only that each $L_K$ is closed, so $a=0$ needs no case of its own.
+       The K-sheaf form on the compacts of $Y_{IJ}$,
+       `relativeConeOrientationLineCrossBoundaryKSheafIso`, is not used on
+       this route;
      - the local homology of $Y_{IJ}$ along $L_K$ in degree $a$, read only
        at the compacts $K\subseteq W_{IJ}$, since the gluing below compares
        the two sides on $W_{IJ}$. For such `K`, $L_K$ is the image, under
