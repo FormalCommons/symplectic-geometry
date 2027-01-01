@@ -587,8 +587,8 @@ $2(k+1)$ covers every Weinstein domain.
 
 ## Building issues
 
-In this order; an issue may start when those it names are merged. The
-issues after 9 need parts 77 and 79 as said.
+In this order; an issue may start when those it names are merged,
+including what it names of parts 77 and 79.
 
 1. `Weinstein/Prod.lean`: products of Weinstein structures.
 2. `Lefschetz/Basic.lean`: vanishing cycles, the predicate, the agreement
@@ -604,7 +604,8 @@ issues after 9 need parts 77 and 79 as said.
 7. `Handle/Glue.lean`, steps 3–4, and
    `IsWeinsteinDomain.exists_isCriticalHandleAttachment`. Needs 6.
 8. `Handle/Uniqueness.lean`, with the `ERRATA.md` entry it refines if the
-   proof differs from Decision 5. Needs 7.
+   proof differs from Decision 5. Needs 7 and part 77's
+   `Weinstein/Deformation.lean`.
 9. `Lefschetz/TotalSpace.lean`. Needs 4, 7, 8, and part 77's
    `Weinstein/Deformation.lean`.
 10. `IsWeinsteinHomotopy.inv_smul` and the variant of
@@ -615,9 +616,10 @@ issues after 9 need parts 77 and 79 as said.
 13. `Lefschetz/CompleteConnection.lean`. Needs part 79's `Basic.lean`.
 14. `Lefschetz/Thimble.lean`. Needs 2, 13.
 15. `Lefschetz/SteinTotalSpace.lean`. Needs 9, 14.
-16. `Lefschetz/SmoothingDeformation.lean`. Needs 15 and part 79's
-    `Smoothing.lean`.
-17. `Lefschetz/VanishingCycle.lean`. Needs 16.
+16. `Lefschetz/SmoothingDeformation.lean`. Needs 15, part 79's
+    `Smoothing.lean` and part 77's `Weinstein/OfSteinDomain.lean`.
+17. `Lefschetz/VanishingCycle.lean`. Needs 16 and part 77's
+    `Weinstein/OfSteinDomain.lean` and `Morse/BirthDeath/Family.lean`.
 18. `Lefschetz/Existence.lean`. Needs 12, 17 and part 79's
     `Existence.lean`.
 
