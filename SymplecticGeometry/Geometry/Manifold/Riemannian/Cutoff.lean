@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
+import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
@@ -25,7 +26,8 @@ This file reduces the construction of such cut-offs to compact sets that lie in 
 chart: two cut-offs `β₁`, `β₂` for `K₁` and `K₂` combine into the cut-off
 `1 - (1 - β₁) * (1 - β₂)` for `K₁ ∪ K₂`, whose differential
 `(1 - β₂) dβ₁ + (1 - β₁) dβ₂` has norm at most `‖dβ₁‖ + ‖dβ₂‖`, so the bounds add up. A compact
-`K` is a finite union of compact pieces inside chart sources (`IsCompact.finite_compact_cover`).
+`K` is a finite union of compact pieces inside chart sources
+(`IsCompact.exists_finset_isCompact_subset_chartAt_source`).
 
 Inside one chart `ψ` of a boundaryless manifold, such a cut-off exists when `h` is `C¹` near `K`
 and zero on `K`. Read in the chart, `h` is `C¹` (`PartialDiffeomorph.contDiffOn_comp_symm`) and
@@ -196,27 +198,22 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
     {ε : ℝ} (hε : 0 < ε) {W : Set M} (hW : IsOpen W) (hKW : K ⊆ W) :
     ∃ β, IsSmallCutoff I h K W ε β := by
   classical
-  -- Finitely many chart sources cover `K`; split `K` into compact pieces inside them.
-  obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun p : K ↦ (chartAt H (p : M)).source)
-    (fun p ↦ (chartAt H (p : M)).open_source)
-    (fun x hx ↦ mem_iUnion.2 ⟨⟨x, hx⟩, mem_chart_source H x⟩)
-  obtain ⟨L, hLc, hLs, hKL⟩ := hK.finite_compact_cover t (fun p : K ↦ (chartAt H (p : M)).source)
-    (fun p _ ↦ (chartAt H (p : M)).open_source) ht
+  -- Split `K` into finitely many compact pieces, each inside one chart source.
+  obtain ⟨t, L, hLc, hLK, hLs, hKL⟩ := hK.exists_finset_isCompact_subset_chartAt_source H
   -- For a finite union of pieces, cut-offs with bound `δ` per piece give the bound `#s * δ`.
-  have key : ∀ (s : Finset K), s ⊆ t → ∀ δ > 0,
+  have key : ∀ (s : Finset M), ∀ δ > 0,
       ∃ β, IsSmallCutoff I h (⋃ i ∈ s, L i) W (s.card * δ) β := by
-    intro s hs δ hδ
+    intro s δ hδ
     induction s using Finset.induction_on with
     | empty => exact ⟨0, (IsSmallCutoff.zero le_rfl).mono (by simp) subset_rfl (by simp)⟩
     | insert i s hi ih =>
-      have hiK : L i ⊆ K := hKL ▸ subset_biUnion_of_mem (u := L) (hs (Finset.mem_insert_self _ _))
-      obtain ⟨β₁, hβ₁⟩ := hloc (L i) hiK (hLc i) ⟨i, hLs i⟩ δ hδ W hW (hiK.trans hKW)
-      obtain ⟨β₂, hβ₂⟩ := ih ((Finset.subset_insert _ _).trans hs)
+      obtain ⟨β₁, hβ₁⟩ := hloc (L i) (hLK i) (hLc i) ⟨i, hLs i⟩ δ hδ W hW ((hLK i).trans hKW)
+      obtain ⟨β₂, hβ₂⟩ := ih
       refine ⟨_, (hβ₁.union hβ₂).mono (by rw [Finset.set_biUnion_insert]) subset_rfl ?_⟩
       rw [Finset.card_insert_of_notMem hi]
       push_cast
       linarith
-  obtain ⟨β, hβ⟩ := key t subset_rfl (ε / (t.card + 1)) (by positivity)
+  obtain ⟨β, hβ⟩ := key t (ε / (t.card + 1)) (by positivity)
   refine ⟨β, hβ.mono hKL.le subset_rfl ?_⟩
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   nlinarith

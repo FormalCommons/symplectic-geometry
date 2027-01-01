@@ -186,7 +186,7 @@ theorem exists_flow_apply_neg {a b : ℝ} (hg : Continuous g)
     ∃ t ≤ 0, g (hW.flow t x) < 0 := by
   have hf := hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp)
   rcases hW.isGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot hW.isMIntegralCurve_flow hf
-    (hW.isProperMap.isCompact_preimage isCompact_Icc) hx with ⟨t, ht, hft⟩ | ⟨⟨z, hz⟩, hcrit⟩
+    (hW.isCompact_preimage_Icc _ _) hx with ⟨t, ht, hft⟩ | ⟨⟨z, hz⟩, hcrit⟩
   · exact ⟨t, ht, hK (Or.inl hft)⟩
   · -- The cluster point `z` is a rest point in the region, so `g z < 0`, and the backward orbit
     -- comes back near `z` at arbitrarily negative times.
@@ -227,9 +227,9 @@ theorem exists_flow_apply_eq_upper {a b : ℝ}
   rcases lt_or_ge (f x) a with hxa | hxa
   · exact Or.inl hxa.le
   · obtain ⟨p, hp, hxp⟩ := hW.isGradientLike.exists_mem_stableSet_of_isCompact
-      hW.isMIntegralCurve_flow hf (hW.isProperMap.isCompact_preimage isCompact_Icc)
+      hW.isMIntegralCurve_flow hf (hW.isCompact_preimage_Icc _ _)
       (hW.isGeneralizedMorse.finite_criticalPoints_inter
-        (hW.isProperMap.isCompact_preimage isCompact_Icc)) hxa hb
+        (hW.isCompact_preimage_Icc _ _)) hxa hb
     exact Or.inr (mem_biUnion hp hxp)
 
 omit [T2Space M] in
@@ -239,7 +239,7 @@ sublevel `{f ≤ a}` of the function of a Weinstein structure, and let `f ≤ b`
 theorem isCompact_preimage_zero {a b : ℝ} (hg : Continuous g)
     (ha : {x | f x ≤ a} ⊆ {x | g x < 0}) (hgb : ∀ x, g x = 0 → f x ≤ b) :
     IsCompact (g ⁻¹' {0}) :=
-  (hW.isProperMap.isCompact_preimage isCompact_Icc).of_isClosed_subset
+  (hW.isCompact_preimage_Icc _ _).of_isClosed_subset
     (isClosed_singleton.preimage hg) fun x hx ↦
       ⟨(not_le.1 fun hxa ↦ (ha hxa : g x < 0).ne hx).le, hgb x hx⟩
 

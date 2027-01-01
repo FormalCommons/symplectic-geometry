@@ -391,7 +391,7 @@ theorem exists_pos_forall_mem_Ioo_preimage_Iic_subset {l : ℝ}
   have hρc : s.ρ 1 < s.c'' := (s.ρ_le 1).trans_lt s.m_lt_c''
   -- A uniform margin above the compact sublevel `{ft 1 ≤ ρ 1} = {f ≤ m}` inside `O'`.
   obtain ⟨δ, hδ, hδc, hδO⟩ := exists_pos_sublevel_subset_of_isCompact_preimage_Icc hcont hρc
-    (hW.isProperMap.isCompact_preimage isCompact_Icc)
+    (hW.isCompact_preimage_Icc _ _)
     (s.O'.isOpen.mem_nhdsSet.2 ((s.preimage_Iic_ρ 1).trans_subset s.preimage_Iic_m_subset))
   have hpl : l ≤ f p := (show p ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc l b from hcrit ▸ rfl).2.1
   -- The critical points of `ft 1` above a level `l' ∈ (ρ 1, b]`.

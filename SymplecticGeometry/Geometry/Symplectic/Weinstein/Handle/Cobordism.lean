@@ -130,7 +130,7 @@ namespace IsWeinsteinCobordism
 
 /-- The region `f ⁻¹' Icc a b` of a Weinstein cobordism is compact. -/
 theorem isCompact (h : IsWeinsteinCobordism ω X f a b) : IsCompact (f ⁻¹' Icc a b) :=
-  h.isWeinsteinStructure.isProperMap.isCompact_preimage isCompact_Icc
+  h.isWeinsteinStructure.isCompact_preimage_Icc a b
 
 /-- The region `f ⁻¹' Icc a b` of a Weinstein cobordism is a compact space. -/
 theorem compactSpace (h : IsWeinsteinCobordism ω X f a b) : CompactSpace (f ⁻¹' Icc a b) :=
