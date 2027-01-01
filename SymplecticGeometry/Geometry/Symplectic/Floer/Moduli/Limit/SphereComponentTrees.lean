@@ -352,9 +352,9 @@ theorem le_sum_totalEnergy (h : SphereComponentLimits e δ y c τ) (hy : ∀ ν,
 
 open Classical in
 /-- **Below every component some limit sphere is not constant.** Let `ω` be closed, `M` be
-Hausdorff, and every `y ν` be stable. For every component `a` of the forest `p`, some sphere
-`h.u d c` of the tree of `a` or of one of its descendants `d` is not constant: the energies of
-the spheres of these trees add up to the total energies of the limits
+compact and Hausdorff, and every `y ν` be stable. For every component `a` of the forest `p`,
+some sphere `h.u d c` of the tree of `a` or of one of its descendants `d` is not constant: the
+energies of the spheres of these trees add up to the total energies of the limits
 (`sum_isAncestor_sum_energy_eq_sum_totalEnergy`), hence to at least a positive energy quantum
 (`le_sum_isAncestor_totalEnergy`, `JHSimplex.exists_pos_isSphereEnergyQuantum`), while a
 constant sphere has energy `0`. -/
