@@ -70,13 +70,13 @@ variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {Y B : Set X} [
 /-- At a point `x` of the interior of `Y`, two readings of the germs of the orientation sheaf of
 `(Y, B)` in local homology agree: through `h.orientationSheaf_eq_halfSpaceModelWithCorners`, as
 germs of the orientation sheaf of `Y` for the half-space model of the nonzero functional
-`halfSpaceFunctionalOrZero n.toNat`, and through `h.orientationSheaf_def`, as germs of the
-orientation sheaf of `Y` for the model `modelWithCornersHalfSpaceOrSelf n.toNat` of the charts
-`h.chartedSpace`. Both are read by `orientationSheafStalkIsoOfMemInterior`, followed by the same
-change of degree. -/
+`halfSpaceFunctionalOrZero n.toNat`, read by `orientationSheafStalkIsoOfMemInterior` and a change of
+degree to `m`, and by `orientationSheafGermLocalHomology` in degree `m`, which reads them through
+`h.orientationSheaf_def` as germs of the orientation sheaf of `Y` for the model
+`modelWithCornersHalfSpaceOrSelf n.toNat` of the charts `h.chartedSpace`. -/
 theorem eqToHom_app_comp_germ_comp_orientationSheafStalkIsoOfMemInterior_hom
     (h : IsManifoldBoundaryPair Y B n) (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0)
-    {m : ℕ} (hm : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = m) {U : Opens Y}
+    {m : ℕ} (hm : n.toNat = m) {U : Opens Y}
     (x : letI := h.chartedSpace
       ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).interior Y)
     (hxU : x.val ∈ U) :
@@ -86,15 +86,13 @@ theorem eqToHom_app_comp_germ_comp_orientationSheafStalkIsoOfMemInterior_hom
         ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)).presheaf.germ U
         x.val hxU ≫
       (orientationSheafStalkIsoOfMemInterior k Y _ x).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set Y)) hm) =
-    (h.orientationSheaf k).presheaf.germ U x.val hxU ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x.val).map
-        (eqToHom (h.orientationSheaf_def k)).hom ≫
-      (orientationSheafStalkIsoOfMemInterior k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        ⟨x.val, by
-          rw [← halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf]; exact x.property⟩).hom ≫
-      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set Y)) hm) := by
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set Y))
+        (finrank_ulift_euclideanSpace_fin.trans hm)) =
+    h.orientationSheafGermLocalHomology k hm U
+      ⟨x.val, by rw [← halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf]; exact x.property⟩
+      hxU := by
   let := h.chartedSpace
+  rw [orientationSheafGermLocalHomology_def]
   have hint : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y =
       ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).interior Y := by
     rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
@@ -258,7 +256,7 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
     (hs : letI := h.chartedSpace
       ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) (hxU : x.val ∈ U)
         (hxP : x.val ∉ P),
-        h.orientationSheafGermLocalHomology k hd U x hxU s =
+        h.orientationSheafGermLocalHomology k (m := d + 1) (by omega) U x hxU s =
           TopPair.singularHomologyMap
             (TopPair.ofSubsetMap (𝟙 (TopCat.of Y)) (Set.subset_compl_singleton_iff.2 hxP))
             (ModuleCat.of k k) (d + 1) α)
@@ -331,10 +329,9 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
     (fun x hxU hxP ↦ by
       have hsx := hs ⟨x.val, by
         rw [← halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf]; exact x.property⟩ hxU hxP
-      rw [orientationSheafGermLocalHomology_def] at hsx
       rw [← ConcreteCategory.comp_apply]
       exact (ConcreteCategory.congr_hom
-        (h.eqToHom_app_comp_germ_comp_orientationSheafStalkIsoOfMemInterior_hom k hf hE x hxU)
+        (h.eqToHom_app_comp_germ_comp_orientationSheafStalkIsoOfMemInterior_hom k hf hnd x hxU)
         s).trans hsx)
     z hzU (fun hz ↦ hyB' (Set.mem_preimage.1 hz)) hP' hQ'
   refine (h.germ_orientationSheafBoundaryIso_hom_eq_localHomologyMap k hf s z hzU).trans ?_

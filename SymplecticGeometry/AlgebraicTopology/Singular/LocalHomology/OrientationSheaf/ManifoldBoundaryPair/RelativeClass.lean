@@ -67,7 +67,7 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hB : IsManifoldBoundar
       letI := hB.chartedSpace
       ∀ (x : (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior B) (hxU : x.val ∈ U)
         (hxP : x.val ∉ P),
-        hB.orientationSheafGermLocalHomology k hd U x hxU s =
+        hB.orientationSheafGermLocalHomology k (m := n + 1) (by omega) U x hxU s =
           TopPair.singularHomologyMap
             (TopPair.ofSubsetMap (𝟙 (TopCat.of B)) (subset_compl_singleton_iff.2 hxP))
             (ModuleCat.of k k) (n + 1) β := by
@@ -92,9 +92,7 @@ theorem exists_singularHomology_eq_germ_orientationSheaf (hB : IsManifoldBoundar
   obtain ⟨β, hβ⟩ := exists_singularHomology_eq_germ_orientationSheaf_halfSpace k hf hn hI
     ((eqToHom (hB.orientationSheaf_def k)).hom.app (op U) s) hKc hKU
   refine ⟨β, fun x hxU hxP ↦ ?_⟩
-  rw [orientationSheafGermLocalHomology_def, ← hβ x hxU hxP, ← Category.assoc,
-    TopCat.Presheaf.stalkFunctor_map_germ]
-  rw [Category.assoc, ConcreteCategory.comp_apply]
+  rw [orientationSheafGermLocalHomology_eq, ← hβ x hxU hxP, ConcreteCategory.comp_apply]
 
 end TauCeti.IsManifoldBoundaryPair
 
