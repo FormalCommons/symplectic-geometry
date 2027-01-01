@@ -178,7 +178,8 @@ theorem singularChains_map_lineBundleModelThomCap_apply
   refine (TopPair.singularChainsIsoOfIsEmpty_inv_f_singularChainComplexπ_f_apply
     (P := TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))) _).symm.trans ?_
   rw [← TopPair.ofSubsetMap_fst (TopCat.ofHom φ) (Set.mapsTo_empty _ _),
-    TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply φp]
+    TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply φp,
+    TopPair.ofSubsetMap_fst]
 
 end Model
 
