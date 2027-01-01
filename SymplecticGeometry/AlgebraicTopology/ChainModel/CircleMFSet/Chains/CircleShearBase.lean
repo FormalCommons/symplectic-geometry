@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Pushforward
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Orientation
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.CircleShear
 
@@ -53,6 +54,13 @@ isomorphisms of cells `(n, u) ↦ (f.iso i n, k i n + u)` transport `z ⊗ w` to
 transport of `z` along `f.iso i` and of `w`
 (`SymplecticGeometry.PLCell.orientationEquiv_circleShearProd_orientationProd_tmul`).
 
+For a space `Z`, precomposition with the first projection `(B.cell i) × S¹ → B.cell i` is a
+morphism of families over `B` (`SymplecticGeometry.MFSet.cellMapFamilyHomCircleShearBase`) from
+the family of continuous maps from the cells of `B` to `Z` to the family over `B` of the family of
+continuous maps from the cells of the sheared product to `Z`. It commutes with the restrictions
+since the face identifications of the sheared product act on the first coordinate as those of `B`
+(`SymplecticGeometry.MFSet.inv_circleShearFaceIso_apply_fst`), and it is natural in `Z`.
+
 The transfer from the equivariant chains of a circle MF-set to the chains of its MF-set of total
 cells (`SymplecticGeometry.CircleMFSet.intTransfer`) is this map for the family of continuous maps
 from the total cells, after a morphism of families.
@@ -70,6 +78,8 @@ from the total cells, after a morphism of families.
 * `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the linear map of degree one from the
   chains of `G.circleShearBase` to those of `G`, for an orientation `w` of the circle.
 * `SymplecticGeometry.MFSet.Family.chainsCircleShear`: its base change to a commutative ring `R`.
+* `SymplecticGeometry.MFSet.cellMapFamilyHomCircleShearBase`: the morphism of families over `B`
+  given by precomposition with the first projection of `(B.cell i) × S¹`.
 
 ## Main results
 
@@ -90,6 +100,8 @@ from the total cells, after a morphism of families.
 * `SymplecticGeometry.MFSet.Family.chainsMap_f_comp_chainsCircleShear`,
   `SymplecticGeometry.MFSet.Family.chainsPushforward_f_comp_chainsCircleShear`: the same two
   naturalities over `R`.
+* `SymplecticGeometry.MFSet.cellMapFamilyMap_comp_cellMapFamilyHomCircleShearBase`: the
+  morphism given by the first projection is natural in the space.
 
 ## References
 
@@ -511,6 +523,54 @@ theorem chainsPushforward_f_comp_chainsCircleShear (R : Type*) [CommRing R]
     ← LinearMap.baseChange_comp, intChainsPushforward_comp_intChainsCircleShear]
 
 end HomOver
+
+/-! ### Maps from the cells of `B`, read on the cells of the sheared product -/
+
+section FstHom
+
+variable (Z : Type) [TopologicalSpace Z] {Z' : Type} [TopologicalSpace Z']
+
+/-- The **morphism of families over `B` given by the first projection**: precomposition with the
+first projection `(B.cell i) × S¹ → B.cell i`, from the family of continuous maps from the cells
+of `B` to `Z` to the family over `B` of the family of continuous maps from the cells of the
+sheared product `B.circleShear` to `Z`. It commutes with the restrictions since the inverse of the
+face identification of the sheared product at `(s, ⊤)` acts on the first coordinate as the
+inverse of the face identification of `B` at `s`
+(`SymplecticGeometry.MFSet.inv_circleShearFaceIso_apply_fst`). -/
+def _root_.SymplecticGeometry.MFSet.cellMapFamilyHomCircleShearBase :
+    (B.cellMapFamily Z).Hom ((B.circleShear c hc hc_top hc_add).cellMapFamily Z).circleShearBase
+    where
+  app _ σ := σ.comp ContinuousMap.fst
+  app_res i s σ := ContinuousMap.ext fun q =>
+    congrArg σ (inv_circleShearFaceIso_apply_fst (c := c) (hc := hc) i
+      ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) q).symm
+
+/-- The morphism of families given by the first projection sends a map `σ` from the cell of `i`
+to `σ ∘ Prod.fst`. -/
+@[simp]
+theorem _root_.SymplecticGeometry.MFSet.cellMapFamilyHomCircleShearBase_app (i : B.ι)
+    (σ : (B.cellMapFamily Z).obj i) :
+    (cellMapFamilyHomCircleShearBase (c := c) (hc := hc) (hc_top := hc_top) (hc_add := hc_add)
+      Z).app i σ = σ.comp ContinuousMap.fst :=
+  (rfl)
+
+variable {Z} in
+/-- The morphism of families given by the first projection is natural in the space: for
+`f : C(Z, Z')`, composing with `f` and then precomposing with the first projection is
+precomposing first and then composing with `f`. -/
+theorem _root_.SymplecticGeometry.MFSet.cellMapFamilyMap_comp_cellMapFamilyHomCircleShearBase
+    (f : C(Z, Z')) :
+    (B.cellMapFamilyMap f).comp
+        (cellMapFamilyHomCircleShearBase (c := c) (hc := hc) (hc_top := hc_top)
+          (hc_add := hc_add) Z') =
+      (cellMapFamilyHomCircleShearBase Z).comp
+        ((B.circleShear c hc hc_top hc_add).cellMapFamilyMap f).circleShearBase :=
+  Hom.ext fun i σ => by
+    rw [Hom.comp_app, Hom.comp_app, cellMapFamilyMap_app, cellMapFamilyHomCircleShearBase_app,
+      cellMapFamilyHomCircleShearBase_app, Hom.circleShearBase_app, cellMapFamilyMap_app,
+      ContinuousMap.comp_assoc]
+
+end FstHom
 
 end Family
 
