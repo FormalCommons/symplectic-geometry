@@ -29,11 +29,6 @@ element of the face of a generator `(f, φ)` is `φ ∘ dⁱ`
 `Φ` into that family of maps, the image under `Φ` of the cast element of the face of `(f, x)` is
 `Φ x ∘ dⁱ` (`SymplecticGeometry.MFSet.app_cast_face_val_simplexFacet_singular`).
 
-Summing over the faces, the differential of the generator of `f` whose map is the identity of the
-standard simplex is the alternating sum of the images, under the inclusions of the faces, of the
-generators of the faces `f ∘ dⁱ` whose maps are identities
-(`SymplecticGeometry.MFSet.chains_d_chainsLof_singular`).
-
 ## Main results
 
 * `SymplecticGeometry.MFSet.singular_faceCoeff_stdSimplexOrientation`: the face coefficients of
@@ -47,8 +42,6 @@ generators of the faces `f ∘ dⁱ` whose maps are identities
   of a family over `singular B`.
 * `SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`: the differential of a generator of
   a family over `singular B`.
-* `SymplecticGeometry.MFSet.chains_d_chainsLof_singular`: the differential of the generator of a
-  singular simplex with the identity map.
 
 ## References
 
@@ -107,16 +100,16 @@ theorem singular_faceIdx_simplexFacet {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1
 /-- The face map `MFSet.cellFaceMap` of the cell of a singular `(n + 1)`-simplex `f` of `B` at
 the face opposite to the vertex `i`, read on the simplex of `f ∘ dⁱ` through
 `singular_faceIdx_simplexFacet`, is the inclusion `dⁱ = PLCell.simplexFacetIncl i` of that
-face. -/
+face. It is `SymplecticGeometry.MFSet.simplicial_cellFaceMap_comp_eqToHom_simplexFacet`, since the
+face identifications of `singular B` and of `simplicial` are both `PLCell.simplexFaceIso`. -/
 theorem singular_cellFaceMap_comp_eqToHom_simplexFacet {n : ℕ}
     (f : C(PLCell.simplex.{u} (n + 1), B)) (i : Fin (n + 2)) :
     ((singular B).cellFaceMap ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i)).comp
         (ContinuousMap.ofClass (ConcreteCategory.hom (eqToHom (congrArg (singular B).cell
           (singular_faceIdx_simplexFacet f i).symm)))) =
-      PLCell.simplexFacetIncl i :=
-  ContinuousMap.ext fun x => by
-    rw [ContinuousMap.comp_apply, cellFaceMap_apply, PLCell.simplexFacetIncl_apply,
-      singular_faceIso, ContinuousMap.coe_ofClass, PLCell.eqToHom_apply]
+      PLCell.simplexFacetIncl i := by
+  rw [singular_cellFaceMap]
+  exact simplicial_cellFaceMap_comp_eqToHom_simplexFacet i
 
 /-- **The faces of a generator of a family over the MF-set of singular simplices.** Let `F` be a
 family over `singular B` and `g` a generator of degree `n + 1` of its chains whose index is a
@@ -209,33 +202,6 @@ theorem chains_d_chainsLof_singular_cast {F : Family.{u, v'} (singular B)} {n : 
   refine (PLCell.finsum_codimOne_simplex.{u} _).trans (Finset.sum_congr rfl fun i _ => ?_)
   -- `exact` does not see the two sides as equal within the recursion limit; `rw` matches.
   rw [chainsLof_face_simplexFacet_singular_cast]
-
-/-- **The boundary of the standard generator of a singular simplex.** Let `f` be a singular
-`(n + 1)`-simplex of `B`. The differential of the generator `(f, id)` of the chains of
-`singular B` on the standard `(n + 1)`-simplex, on the standard generator, is the alternating sum
-over the vertices `i` of the images, under the map of chains of the inclusion
-`dⁱ = PLCell.simplexFacetIncl i` of the face opposite to `i`, of the generators `(f ∘ dⁱ, id)` on
-the standard `n`-simplex, on the standard generator. -/
-theorem chains_d_chainsLof_singular {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B)) :
-    (((singular B).chains (PLCell.simplex.{u} (n + 1)) R).d (n + 1) n).hom
-        (Family.chainsLof R
-          (⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, ContinuousMap.id _⟩ :
-            ((singular B).cellMapFamily (PLCell.simplex.{u} (n + 1))).Generator (n + 1))
-          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
-      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
-        ((chainsMap R (PLCell.simplexFacetIncl.{u} i)).f n).hom
-          (Family.chainsLof R
-            (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-              ContinuousMap.id _⟩ :
-              ((singular B).cellMapFamily (PLCell.simplex.{u} n)).Generator n)
-            (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
-  rw [chains_d_chainsLof_singular_cast]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [cast_face_val_simplexFacet_singular, chainsMap_f_chainsLof_apply]
-  -- The generator with the map `id ∘ dⁱ` is the image under `dⁱ` of the generator with the
-  -- identity (`CellMapFamily.postcomp_mk_id`), which `rw` does not match: that generator is read on
-  -- `PLCell.simplex n`, the cell of its index only by definition.
-  rfl
 
 end SymplecticGeometry.MFSet
 

@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Boundary
 public import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Lift
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
 /-!
@@ -39,7 +40,10 @@ So a map `g'` into the boundary is as regular as the map `ι ∘ g'` into `M`, w
   of `g'` followed by those of the two inclusions;
 * `TauCeti.isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel`: if the source
   of `g'` is compact and boundaryless, `M` is Hausdorff and `ι ∘ g'` is an injective `C^k`
-  immersion, `1 ≤ k ≤ m`, then `g'` is a `C^k` smooth embedding.
+  immersion, `1 ≤ k ≤ m`, then `g'` is a `C^k` smooth embedding;
+* `TauCeti.exists_isSmoothEmbedding_lift_boundary_scalarRegularSublevel`: so an injective `C^k`
+  map from a compact boundaryless manifold to `M`, with values in `f⁻¹(a)` and injective
+  differential, is `ι ∘ γ` for a `C^k` smooth embedding `γ` into the boundary.
 * `TauCeti.boundaryScalarRegularSublevelDiffeomorphOfLeftInverse`: a `C^m` map `g : N → M` whose
   range is `f⁻¹(a)`, with a left inverse that is `C^m` on that range, is a `C^m` diffeomorphism
   from `N` onto the boundary.
@@ -166,6 +170,27 @@ theorem isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel
   have := isManifold_boundary (n := n) (k := k) {x | f x ≤ a}
   exact ((isSmoothEmbedding_coe_boundary_scalarRegularSublevel hreg hn hm hfm).of_le hkm).of_comp
     hk ⟨himm, (himm.contMDiff.continuous.isClosedEmbedding hinj).isEmbedding⟩
+
+/-- **Compact injective immersions into a regular level lift to embeddings into the boundary of
+the sublevel.** Let `a` be a regular value of a `C^m` function `f : M → ℝ` on a Hausdorff manifold,
+and `1 ≤ k ≤ m`. A `C^k` map `τ` from a compact boundaryless manifold to `M`, with values in the
+level `{x | f x = a}`, injective and with injective differential at every point, is the composite
+of a `C^k` smooth embedding `γ` into the boundary of the sublevel `{x | f x ≤ a}` with the
+inclusion of that boundary into `M`. -/
+theorem exists_isSmoothEmbedding_lift_boundary_scalarRegularSublevel [T2Space M]
+    [J.Boundaryless] [CompactSpace N] {k : ℕ∞ω} [IsManifold J k N] (hk : 1 ≤ k) (hkm : k ≤ m)
+    {τ : N → M} (hτ : ContMDiff J I k τ) (hτi : Injective τ)
+    (hτd : ∀ y, Injective (mfderiv J I τ y)) (hτa : ∀ y, f (τ y) = a) :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    ∃ γ : N → (𝓡∂ (n + 1)).boundary {x | f x ≤ a},
+      (fun y ↦ ((γ y : {x | f x ≤ a}) : M)) = τ ∧
+        IsSmoothEmbedding J 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) k γ := by
+  let := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+  have : IsManifold I k M := .of_le hkm
+  have hb := boundary_scalarRegularSublevel hreg hn hm hfm
+  exact ⟨fun y ↦ ⟨⟨τ y, (hτa y).le⟩, hb ▸ hτa y⟩, rfl,
+    isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel hreg hn hm hfm hk hkm
+      (hτ.isImmersion_of_injective_mfderiv hk hτd) hτi⟩
 
 /-- **A parametrization of the level gives a diffeomorphism onto the boundary of a regular
 sublevel.** Let `a` be a regular value of a `C^m` function `f : M → ℝ`, `1 ≤ m`, and `g : N → M` a
