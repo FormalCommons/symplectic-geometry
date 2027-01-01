@@ -254,9 +254,7 @@ theorem eventually_prodMk_val_f_g_invChart_symm_levelRescale_ne_coe {a a' : Fin 
     (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T.tendsto_levelRescale_of_isConvergentRoot j w)) tendsto_const_nhds ?_
   rcases eq_or_ne a a' with rfl | h
-  · refine .inr (OnePoint.coe_ne_invChart_symm_of_ne_inv fun h0 e ↦ ?_).symm
-    subst e
-    exact hw' (inv_ne_zero h0) (by rwa [inv_inv, ContinuousLinearEquiv.apply_symm_apply])
+  · exact .inr (OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe fun h0 e ↦ hw' h0 (e ▸ hz))
   · exact .inl h
 
 /-! ### The points of the trees are eventually not special points -/

@@ -708,17 +708,15 @@ rescaled differences (`BubbleLevelTree.IsRescalingTree.tendsto_center_add_smul`)
 `w` for the source `⟨d, none⟩` differs from the point `S.g ν a' w'` of any component `S.f ν a'`:
 for `a' = d`, the first, taken back to the Riemann sphere, tends to `p` read in the chart at `∞`
 (`tendsto_symm_ghostLevelPoint_none`), which is not `w'`
-(`OnePoint.coe_ne_invChart_symm_of_ne_inv`). -/
+(`OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe`). -/
 theorem eventually_prodMk_val_f_ghostLevelPoint_none_ne_coe {d a' : Fin S.k} {c : ℕ → ℝ × ℝ}
     {ε : ℕ → ℝ} {w p : ℝ × ℝ} (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) {w' : ℂ}
     (hw' : w' ≠ 0 → p ≠ equivRealProdCLM w'⁻¹) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V), S.ghostLevelPoint ⟨d, none⟩ c ε w ν) ≠
-      ((S.f ν a' : (y ν).domain.V), S.g ν a' w') := by
-  refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, none⟩)
+      ((S.f ν a' : (y ν).domain.V), S.g ν a' w') :=
+  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, none⟩)
     (S.tendsto_symm_ghostLevelPoint_none d h) (tendsto_const_nhds (x := (w' : OnePoint ℂ)))
-    (.inr (OnePoint.coe_ne_invChart_symm_of_ne_inv fun h0 e ↦ ?_).symm)
-  subst e
-  exact hw' (inv_ne_zero h0) (by rw [inv_inv, ContinuousLinearEquiv.apply_symm_apply])
+    (.inr (OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe fun h0 e ↦ hw' h0 e.symm))
 
 /-- **The points of a ghost level from the root of a component's tree are eventually not those of
 a root level.** For readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the tree
@@ -777,7 +775,7 @@ ghost level at `w` for the source at `gB z i` differs from the point `S.g ν a' 
 component `S.f ν a'`: the first, taken back to the Riemann sphere, tends to `zB z` read in the
 chart at `∞` (`tendsto_symm_ghostLevelPoint_some_fB`; `zB z ≠ 0`, since the limits of a
 `SphereComponentLimits` do not bubble at `0` of that chart), which for `a' = d` is not `w'`
-(`OnePoint.coe_ne_invChart_symm_of_ne_inv`). -/
+(`OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe`). -/
 theorem eventually_prodMk_val_f_ghostLevelPoint_some_fB_ne_coe
     {TB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (IsConvergentRoot (zB z))
       (s₀B z) (ε₀B z) (zB z) (mB z)} {gB : ∀ z, (TB z).ι → (S.S d).ι}
@@ -796,9 +794,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fB_ne_coe
     (S.tendsto_symm_ghostLevelPoint_some_fB D q z (fun e ↦ hz0 (by rw [e, map_zero])) i h)
     (tendsto_const_nhds (x := (w' : OnePoint ℂ))) ?_
   rcases eq_or_ne d a' with rfl | hd
-  · refine .inr (OnePoint.coe_ne_invChart_symm_of_ne_inv fun h0 e ↦ ?_).symm
-    subst e
-    exact hw' (inv_ne_zero h0) (by rwa [inv_inv, ContinuousLinearEquiv.apply_symm_apply])
+  · exact .inr (OnePoint.invChart_symm_equivRealProdCLM_symm_ne_coe fun h0 e ↦ hw' h0 (e ▸ hz))
   · exact .inl hd
 
 /-! ### The points of ghost levels with distinct limits are eventually distinct -/
