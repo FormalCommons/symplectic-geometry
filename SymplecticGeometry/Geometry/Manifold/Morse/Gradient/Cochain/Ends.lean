@@ -153,7 +153,7 @@ closure of the pairs of points on two levels.
 
 `IsMorseSmaleGradient.sum_weberSign_mul_weberSign_eq_zero` sums the product of Weber's signs over
 the critical points `q` of the middle index and the points `u`, `v` of the middle-level slices
-(`negGradientTrajectorySlice`, `Cochain/Coboundary.lean`) from `p` to `q` and from `q` to `r`,
+(`negGradientTrajectorySlice`, `Cochain/Coboundary.lean`) of the trajectories `p → q` and `q → r`,
 and finds zero. The slices are moved to the levels `a` and `b` by
 `finsum_mem_negGradientTrajectorySlice_eq_of_level`, the pairs become the points with a break as
 above, and the sum becomes the number of those of product `1` minus the number of those of product
