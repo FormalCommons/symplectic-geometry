@@ -65,6 +65,9 @@ So do the seminorms of the elements of their spaces
 (`SymplecticGeometry.anchoredNeckSeminorm_congr_ae`,
 `SymplecticGeometry.anchoredNodeSeminorm_congr_ae` and
 `SymplecticGeometry.anchoredNodeSeminorm_congr_ae_swap`, the latter two for equal anchors).
+The weighted norms of one-forms depend only on the classes of the one-forms up to null sets, with
+no continuity needed (`SymplecticGeometry.neckFormSeminorm_congr_ae`,
+`SymplecticGeometry.endFormSeminorm_congr_ae`).
 
 The Hardy bounds for these quantities are not proved here.
 
@@ -205,6 +208,12 @@ theorem weightedFormENorm_smul (c : ℝ) (η : ℝ × ℝ → (ℝ × ℝ →L[�
   have h : (fun z ↦ w z.1 • (c • η) z (1, 0)) = c • fun z ↦ w z.1 • η z (1, 0) := by
     funext z; simp [smul_comm c]
   rw [weightedFormENorm_def, h, eLpNorm_const_smul, weightedFormENorm_def]
+
+/-- One-forms that agree almost everywhere for `μ` have the same weighted norm. -/
+theorem weightedFormENorm_congr_ae {η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)} (h : η =ᵐ[μ] η') :
+    weightedFormENorm r μ w η = weightedFormENorm r μ w η' := by
+  rw [weightedFormENorm_def, weightedFormENorm_def]
+  exact eLpNorm_congr_ae (h.mono fun z hz ↦ by simp only [hz])
 
 end WeightedJet
 
@@ -438,6 +447,18 @@ def neckFormSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (neckFormSpace E r δ L) :=
 theorem neckFormSeminorm_apply [Fact (1 ≤ r)] (η : neckFormSpace E r δ L) :
     neckFormSeminorm r δ L η = (neckFormENorm r δ L (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))).toReal :=
   IsENNRealSeminormOn.seminorm_apply _ η
+
+/-- One-forms that agree almost everywhere on the neck have the same weighted neck norm. -/
+theorem neckFormENorm_congr_ae {η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)} (h : η =ᵐ[neckMeasure L] η') :
+    neckFormENorm r δ L η = neckFormENorm r δ L η' := by
+  rw [neckFormENorm_def, neckFormENorm_def, weightedFormENorm_congr_ae h]
+
+/-- Two elements of `SymplecticGeometry.neckFormSpace E r δ L` that agree almost everywhere on the
+neck have the same weighted neck seminorm. -/
+theorem neckFormSeminorm_congr_ae [Fact (1 ≤ r)] {η η' : neckFormSpace E r δ L}
+    (h : (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) =ᵐ[neckMeasure L] η') :
+    neckFormSeminorm r δ L η = neckFormSeminorm r δ L η' := by
+  rw [neckFormSeminorm_apply, neckFormSeminorm_apply, neckFormENorm_congr_ae h]
 
 /-! ### The end and the node -/
 
@@ -738,6 +759,19 @@ def endFormSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (endFormSpace E r δ) :=
 theorem endFormSeminorm_apply [Fact (1 ≤ r)] (η : endFormSpace E r δ) :
     endFormSeminorm r δ η = (endFormENorm r δ (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))).toReal :=
   IsENNRealSeminormOn.seminorm_apply _ η
+
+/-- One-forms that agree almost everywhere on the end have the same weighted end norm. -/
+theorem endFormENorm_congr_ae {η η' : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)}
+    (h : η =ᵐ[cylinderEndMeasure] η') :
+    endFormENorm r δ η = endFormENorm r δ η' := by
+  rw [endFormENorm_def, endFormENorm_def, weightedFormENorm_congr_ae h]
+
+/-- Two elements of `SymplecticGeometry.endFormSpace E r δ` that agree almost everywhere on the
+end have the same weighted end seminorm. -/
+theorem endFormSeminorm_congr_ae [Fact (1 ≤ r)] {η η' : endFormSpace E r δ}
+    (h : (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) =ᵐ[cylinderEndMeasure] η') :
+    endFormSeminorm r δ η = endFormSeminorm r δ η' := by
+  rw [endFormSeminorm_apply, endFormSeminorm_apply, endFormENorm_congr_ae h]
 
 end SymplecticGeometry
 
