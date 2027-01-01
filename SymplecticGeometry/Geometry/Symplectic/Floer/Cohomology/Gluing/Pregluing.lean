@@ -97,11 +97,11 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
 
 ## Main results
 
-* `movedDomainMap_of_forall_ne`: off the closed neck discs, the map is `x.u` read through the
-  domain motion.
 * `movedDomainMap_eq_normalizationMap_of_forall_ne`: off the closed neck discs, the map is `x.u`
   on the normalization of `x.domain` (`TrajectoryDomain.normalizationMap`), read through the
   inverse of the domain motion.
+* `movedDomainMap_of_forall_ne`: off the closed neck discs, the map is `x.u` read through the
+  domain motion.
 * `movedDomainMap_centeredPoint`, `movedDomainMap_centeredPoint_breakNode`,
   `movedDomainMap_centeredPoint_bubble`: in a closed neck disc, it is the neck map of its branch;
   at a break, `BreakChart.neckMap`, and at a bubble node, `GluingParam.bubbleNeckMap`.
@@ -417,22 +417,6 @@ theorem movedDomainMap_def (hF : Module.finrank ℝ F = Module.finrank ℝ E) (h
 variable (hF : Module.finrank ℝ F = Module.finrank ℝ E) (hy : g.IsSmallMotion)
   {r : x.domain.Flag → ℝ}
 
-/-- **The map off the neck discs.** At a point `p = (v, w)` that lies in no closed neck disc of
-radius `r e.1` at a branch `e` of a node with nonzero gluing parameter, and whose point
-`(v, (g.domainMotion hy v)⁻¹ w)` lies in the punctured domain of `x.domain`, the map is the value
-of `x.u` there. -/
-theorem movedDomainMap_of_forall_ne {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
-    (hn : ∀ (e : x.domain.Flag × Bool) (w : ℂ),
-      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 → ‖w‖ ≤ r e.1 →
-        g.deformDomain.centeredPoint e w ≠ p)
-    (hp : Quotient.mk (gluedRelSetoid x.domain.data)
-      ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ ∈ x.domain.punctured) :
-    movedDomainMap hF hy r p = x.u ⟨_, hp⟩ := by
-  classical
-  rw [movedDomainMap_def,
-    dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, hp'⟩ ↦ hn e w he hw hp'),
-    dite_eq_left_of_eq_true (eq_true hp)]
-
 /-- **The map off the neck discs, on the normalization.** At a point `p = (v, w)` that lies in no
 closed neck disc of radius `r e.1` at a branch `e` of a node with nonzero gluing parameter, the
 map on the moved domain is `x.u` on the normalization of `x.domain`, with the value
@@ -447,6 +431,20 @@ theorem movedDomainMap_eq_normalizationMap_of_forall_ne {p : Σ _ : g.deformDoma
   rw [movedDomainMap_def,
     dite_eq_right_of_eq_false (eq_false fun ⟨e, w, he, hw, hp'⟩ ↦ hn e w he hw hp'),
     TrajectoryDomain.normalizationMap_def]
+
+/-- **The map off the neck discs.** At a point `p = (v, w)` that lies in no closed neck disc of
+radius `r e.1` at a branch `e` of a node with nonzero gluing parameter, and whose point
+`(v, (g.domainMotion hy v)⁻¹ w)` lies in the punctured domain of `x.domain`, the map is the value
+of `x.u` there. -/
+theorem movedDomainMap_of_forall_ne {p : Σ _ : g.deformDomain.V, OnePoint ℂ}
+    (hn : ∀ (e : x.domain.Flag × Bool) (w : ℂ),
+      g.deformDomain.glueParam g.glueBreakParam g.nodeParam e.1 ≠ 0 → ‖w‖ ≤ r e.1 →
+        g.deformDomain.centeredPoint e w ≠ p)
+    (hp : Quotient.mk (gluedRelSetoid x.domain.data)
+      ⟨p.1, (g.domainMotion hy p.1).symm p.2⟩ ∈ x.domain.punctured) :
+    movedDomainMap hF hy r p = x.u ⟨_, hp⟩ := by
+  rw [movedDomainMap_eq_normalizationMap_of_forall_ne hF hy hn,
+    TrajectoryDomain.normalizationMap_of_mem]
 
 /-- **The map in a neck disc.** If the radii `r` fit the necks of the moved domain, then at the
 point of the centred coordinate `w` at a branch `e` of a node with nonzero gluing parameter, with
