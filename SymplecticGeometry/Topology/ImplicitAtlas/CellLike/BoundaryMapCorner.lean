@@ -30,9 +30,6 @@ boundary `(Y_I^u, ∂Y_I^u)`, the faces `Y_I^t` and `Y_I^t'` of `∂Y_I^u` and t
 Its hypotheses are the openness statements `isOpen_regStratumIic_diff_regStratumIio` and the
 local picture `exists_mem_nhds_inter_regStratumIio_subset_union` near the interior of `Y_I^s`,
 which comes from the diamond property of cell-like stratifications [Pardon2016, Lemma 6.1.5].
-The corner lemma takes the dimensions of the faces and of the corner to be `n - 1` and
-`n - 1 - 1` as terms, while those of the closed strata are `dim t + m_I` and `dim s + m_I`,
-so the proof first states it for dimensions that are only equal to these.
 
 ## References
 
@@ -86,38 +83,10 @@ theorem regStratumBoundaryMap_comp_regStratumBoundaryMap_eq_neg [Finite S] (hst 
         (regStratumIic_subset_regStratumIic (σ := σ) (I := I) hst.le)))).map
         (σ.regStratumBoundaryMap I k htu (by omega)) ≫
       σ.regStratumBoundaryMap I k hst hdt) := by
-  -- The corner lemma for dimensions of the faces and of the corner that are only equal to
-  -- `n - 1` and `n - 1 - 1`.
-  have key : ∀ {Y B F bF F' bF' C bC : Set (𝒜.regLocus I)} {n nF nF' nC : ℤ}
-      (hY : IsManifoldBoundaryPair Y B n) (hF : IsManifoldBoundaryPair F bF nF)
-      (hF' : IsManifoldBoundaryPair F' bF' nF') (hC : IsManifoldBoundaryPair C bC nC)
-      (e : nF = n - 1) (e' : nF' = n - 1) (eC : nC = nF - 1) (eC' : nC = nF' - 1)
-      (hFB : F ⊆ B) (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) (hF'B : F' ⊆ B)
-      (hF'open : IsOpen ((↑) ⁻¹' (F' \ bF') : Set B)) (hCbF : C ⊆ bF)
-      (hCopen : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF)) (hCbF' : C ⊆ bF')
-      (hCopen' : IsOpen ((↑) ⁻¹' (C \ bC) : Set bF'))
-      (_ : ∀ y ∈ C \ bC, ∃ W ∈ 𝓝 y, W ∩ B ⊆ F ∪ F' ∧ W ∩ F ∩ F' ⊆ C),
-      ((pullbackCompIsoOfEq (ModuleCat.{u} k) (TopCat.ofHom_inclusion_comp_ofHom_inclusion
-          (hCbF'.trans hF'.subset) (hF'B.trans hY.subset))).app _).inv ≫
-        (pullback (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
-          (hCbF'.trans hF'.subset)))).map
-          (IsManifoldBoundaryPair.orientationSheafBoundaryMap k hY hF' e' hF'B hF'open) ≫
-        IsManifoldBoundaryPair.orientationSheafBoundaryMap k hF' hC eC' hCbF' hCopen' =
-      -(((pullbackCompIsoOfEq (ModuleCat.{u} k) (TopCat.ofHom_inclusion_comp_ofHom_inclusion
-          (hCbF.trans hF.subset) (hFB.trans hY.subset))).app _).inv ≫
-        (pullback (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
-          (hCbF.trans hF.subset)))).map
-          (IsManifoldBoundaryPair.orientationSheafBoundaryMap k hY hF e hFB hFopen) ≫
-        IsManifoldBoundaryPair.orientationSheafBoundaryMap k hF hC eC hCbF hCopen) := by
-    intro Y B F bF F' bF' C bC n nF nF' nC hY hF hF' hC e e' eC eC' hFB hFopen hF'B hF'open
-      hCbF hCopen hCbF' hCopen' hW
-    subst e e' eC
-    have h := IsManifoldBoundaryPair.orientationSheafBoundaryMapComp_eq_neg k hY hF hF' hC hFB
-      hFopen hF'B hF'open hCbF hCopen hCbF' hCopen' hW
-    rwa [IsManifoldBoundaryPair.orientationSheafBoundaryMapComp_def,
-      IsManifoldBoundaryPair.orientationSheafBoundaryMapComp_def] at h
-  simp only [regStratumBoundaryMap_def]
-  exact key (σ.isManifoldBoundaryPair_regStratumIic I u)
+  simp only [regStratumBoundaryMap_def,
+    ← IsManifoldBoundaryPair.orientationSheafBoundaryMapComp_def]
+  exact IsManifoldBoundaryPair.orientationSheafBoundaryMapComp_eq_neg k
+    (σ.isManifoldBoundaryPair_regStratumIic I u)
     (σ.isManifoldBoundaryPair_regStratumIic I t) (σ.isManifoldBoundaryPair_regStratumIic I t')
     (σ.isManifoldBoundaryPair_regStratumIic I s) _ _ _ _ (regStratumIic_subset_regStratumIio htu)
     (isOpen_regStratumIic_diff_regStratumIio htu (by omega))
