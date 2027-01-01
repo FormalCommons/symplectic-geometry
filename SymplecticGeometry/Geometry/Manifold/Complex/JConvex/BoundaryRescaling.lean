@@ -43,18 +43,21 @@ and `φ₂` and `φ` increase along the Liouville field `X` of `φ`. Then `φ₂
 there and below it on `{φ = v}`. The function `ψ` is the smoothed maximum of `φ₂` and `φ₃` on
 `{φ > v - δ}`, glued to `φ₃` below (`SymplecticGeometry.contMDiff_piecewise_smoothedMax`), and
 is strictly plurisubharmonic on `K`
-(`SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`). Its
-critical points in `K` are those of `φ₃`, since `dφ₂(X)` and `dφ₃(X)` are positive on the collar
-(`SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`).
+(`SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`). It equals
+`φ₃` on the open set `{φ < v - δ} ∪ {φ₂ + ε < φ₃}`, `ε` the smoothing width, which contains
+the critical points of `φ` in `K`; at the other points of `K` its differential is a convex
+combination of `dφ₂` and `dφ₃`, both positive on `X`
+(`MDifferentiableAt.mvfderiv_smoothedMax_apply_pos`). So its critical points in `K` are those
+of `φ` (`SymplecticGeometry.AffineNearCriticalPoints.criticalPoints_inter_subset_criticalPoints`).
 
 ## Main declarations
 
 * `SymplecticGeometry.AffineNearCriticalPoints`: an open set around the critical points of `φ`
   on which `ψ = a φ + b` with `a > 0`, such that off it both `φ` and `ψ` increase along the
-  Liouville field of `φ`. The construction gives one for `K = {φ ≤ v}`: the set
-  `{φ < v - δ} ∪ {φ₂ + ε < φ₃}`, on which `ψ = φ₃`.
+  Liouville field of `φ`. Then the critical points of `ψ` in `K` are critical points of `φ`
+  (`SymplecticGeometry.AffineNearCriticalPoints.criticalPoints_inter_subset_criticalPoints`).
 * `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul`: the
-  function `ψ` above.
+  function `ψ` above, with an `AffineNearCriticalPoints` for `K`.
 
 ## References
 

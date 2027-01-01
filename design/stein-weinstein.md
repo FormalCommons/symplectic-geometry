@@ -20856,11 +20856,16 @@ used here, and the statement below claims neither. The smoothing is
 the library's `SymplecticGeometry.contMDiff_piecewise_smoothedMax`
 with `isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`
 (`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
-with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`; its
-critical points are those of `φ₃`, by
-`mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`
-(`Geometry/Manifold/SmoothedMax.lean`), since in the collar `dφ₂`
-and `dφ₃` are both positive on `X_φ`. Outside `{φ ≤ v}` the function
+with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`. It equals
+`φ₃` on the open set `U = {φ₁ < -δ} ∪ {φ₂ + ε < φ₃}`, `ε` the
+smoothing width, which holds the critical points of `φ` in
+`{φ ≤ v}`; at the other points of `{φ ≤ v}` its differential is a
+convex combination of `dφ₂` and `dφ₃`, both positive on `X_φ` in
+the collar. The statement returns this as
+`AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)`, and its critical
+points in `{φ ≤ v}` are those of `φ` by
+`AffineNearCriticalPoints.criticalPoints_inter_subset_criticalPoints`.
+Outside `{φ ≤ v}` the function
 is at least `φ₂ > 0`; inside it is negative for a small smoothing
 width. In
 `Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`:
@@ -20876,7 +20881,8 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       (∀ x ∈ U', IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
       (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x = w x • mvfderiv 𝓘(ℝ, E) φ x) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ
+      criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+      Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v))
 ```
 
 Since `ψ` and `φ - v` share the level `{φ = v}`, the equality of
@@ -20997,6 +21003,7 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
       criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+      Nonempty (AffineNearCriticalPoints φ ψ (ψ ⁻¹' Iic 0)) ∧
       ∀ x, ρ x ≤ 0 →
         (SmoothForm.mpullback Θ Θ.contMDiff ω_ψ).val x = ω_φ.val x
 ```
