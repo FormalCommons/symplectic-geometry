@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.NormalIso
 import SymplecticGeometry.LinearAlgebra.Pi
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Cube
+import SymplecticGeometry.Topology.Sheaves.Compose.Prism
 
 /-!
 # The coboundary compatibility of the relabelled isomorphisms of condition 3
@@ -30,10 +30,10 @@ boundary map of `σ` at `f I` to that of `σ.relabel f hf` by
 `pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationSheafIso_hom`
 (`CellLike/RegStratumRelabel.lean`), and identifies the signs through
 `LinearEquiv.piFinsetMap`. What remains is a coherence of the identifications of iterated
-pullbacks and of the moves of the twist out of them, for the cube formed by the closed strata of
-`s` and `t` of the two stratifications and their regular loci:
-`TopCat.Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_pre_of_cube_comp`
-(`Topology/Sheaves/Pullback/Ihom/Cube.lean`). The proof follows that of
+pullbacks and of the moves of the twist out of them, for the triangular prism formed by the closed
+strata of `s` and `t` of the two stratifications and their regular loci:
+`TopCat.Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_of_prism_comp`
+(`Topology/Sheaves/Compose/Prism.lean`). The proof follows that of
 `Orientation.restrictNormalIso_coboundary` (`CellLike/Orientation/Basic.lean`) for the
 restriction to a closed stratum, with pullbacks in place of pushforwards.
 
@@ -107,11 +107,11 @@ theorem normalIso_coboundary_relabelNormalIso {s t : S} (hst : s < t)
   -- `rw` does not see through the two forms `↥(TopCat.of _)` and `↥_` of the closed stratum
   erw [Preadditive.comp_zsmul, Preadditive.comp_zsmul]
   congr 1
-  exact TopCat.Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_pre_of_cube_comp
+  exact TopCat.Sheaf.sheafCompose_map_comp_pullbackSheafComposeIso_inv_app_of_prism_comp
     (by ext; simp) (by ext; simp)
     (σ.ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel f hf I s)
     (σ.ofHom_subtypeVal_regStratumIic_comp_setCongr_regLocus_relabel f hf I t)
-    (σ.ofHom_inclusion_comp_relabelRegStratumIicHomeomorph f hf I hst.le).symm _ _ _
+    (σ.ofHom_inclusion_comp_relabelRegStratumIicHomeomorph f hf I hst.le).symm (pre _) _ _
     (𝒜.regLocusRelabelOrientationIso f hf k I).inv (o.normalIso (I.map f) t).hom _ _ _ _
     (σ.pullback_map_regStratumBoundaryMap_comp_relabelRegStratumIicOrientationSheafIso_hom k f hf
       I hst hdim)
