@@ -24,8 +24,8 @@ bounds the operator norm of such a section on a compact set. The same argument b
 (`SymplecticGeometry/Geometry/Manifold/Complex/Dbar/FormalAdjoint.lean`).
 
 For a complex-valued `C¹` function `f` with compact support, it follows that the expression
-`df(v) + i df(J v)`, twice the `(1, 0)`-part of `df` when `J` is the complex structure of a
-complex manifold, is bounded by a constant times `‖v‖` on all of `M`: `df` is bounded
+`df(v) + i df(J v)`, twice the `(0, 1)`-part `∂̄f` of `df` when `J` is the complex structure
+of a complex manifold, is bounded by a constant times `‖v‖` on all of `M`: `df` is bounded
 (`HasCompactSupport.exists_pos_bound_norm_mvfderiv`) and vanishes off the support of `f`, where
 `J` is bounded.
 
