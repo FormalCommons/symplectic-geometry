@@ -28,7 +28,12 @@ of twisted sheaves on two spaces, up to an integer factor, passes to subspaces:
   `Z₀ → Z₁ → Z₂` lying over maps `X₀ → X₁ → X₂`, the restriction to `Z₀` of a composite of
   isomorphisms `φ₀^* F₁ ≅ F₀` and `φ₁^* F₂ ≅ F₁` is the composite of their restrictions, and
   `TopCat.Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso`: the
-  restriction of `(𝟙 X)^* F ≅ F` to `Z` is `(𝟙 Z)^* (i^* F) ≅ i^* F`;
+  restriction of `(𝟙 X)^* F ≅ F` to `Z` is `(𝟙 Z)^* (i^* F) ≅ i^* F`, with its form with morphisms
+  `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_pullbackIdIso_hom_app`;
+* `TopCat.Sheaf.pullbackCompIsoOfComm_inv_app_comp_pullback_map_pullbackIdIso_hom_app`: for a
+  square `a ≫ 𝟙 R = b ≫ c` with `b ≫ c = a`, the inverse identification along it, followed by
+  `a^*` of `(𝟙 R)^* F ⟶ F`, is the identification `b^* c^* F ⟶ a^* F` of
+  `TopCat.Sheaf.pullbackCompIsoOfEq`;
 * `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_of_eq`: a chain of identifications of
   iterated pullbacks around two commutative squares, with an equality of sheaves and its inverse
   inside, is the identification of `TopCat.Sheaf.pullbackCompIsoOfComm` for the outer square;
@@ -180,6 +185,33 @@ theorem pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso {Z X 
     ← pullbackCompIsoOfEq_hom_app_id_comp (Category.id_comp i),
     pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq h (Category.comp_id i) rfl
       (Category.id_comp i), Iso.hom_inv_id_app_assoc]
+
+/-- The form of `pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso` with
+morphisms: for a continuous map `i : Z ⟶ X` and the square `𝟙 Z ≫ i = i ≫ 𝟙 X`, the
+identification `(𝟙 Z)^* i^* F ⟶ i^* (𝟙 X)^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm`, followed
+by `i^*` of `(𝟙 X)^* F ⟶ F` of `TopCat.Sheaf.pullbackIdIso`, is `(𝟙 Z)^* (i^* F) ⟶ i^* F`. -/
+@[reassoc]
+theorem pullbackCompIsoOfComm_hom_app_comp_pullback_map_pullbackIdIso_hom_app {Z X : TopCat.{w}}
+    {i : Z ⟶ X} (h : 𝟙 Z ≫ i = i ≫ 𝟙 X) (F : X.Sheaf A) :
+    (pullbackCompIsoOfComm A h).hom.app F ≫ (pullback A i).map ((pullbackIdIso A X).hom.app F) =
+      (pullbackIdIso A Z).hom.app ((pullback A i).obj F) := by
+  simpa only [Iso.trans_hom, pullbackCompIsoOfComm_symm_app, Iso.app_hom, Functor.mapIso_hom]
+    using congrArg Iso.hom (pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso
+      h.symm F)
+
+/-- For continuous maps with `a ≫ 𝟙 R = b ≫ c` and `b ≫ c = a`, the inverse of the
+identification `a^* (𝟙 R)^* F ≅ b^* c^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm`, followed by
+`a^*` of the isomorphism `(𝟙 R)^* F ≅ F` of `TopCat.Sheaf.pullbackIdIso`, is the identification
+`b^* c^* F ≅ a^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+@[reassoc]
+theorem pullbackCompIsoOfComm_inv_app_comp_pullback_map_pullbackIdIso_hom_app
+    {P Q R : TopCat.{w}} {a : P ⟶ R} {b : P ⟶ Q} {c : Q ⟶ R} (h : a ≫ 𝟙 R = b ≫ c)
+    (hb : b ≫ c = a) (F : R.Sheaf A) :
+    (pullbackCompIsoOfComm A h).inv.app F ≫ (pullback A a).map ((pullbackIdIso A R).hom.app F) =
+      (pullbackCompIsoOfEq A hb).hom.app F := by
+  rw [pullbackCompIsoOfComm_inv_app, ← pullbackCompIsoOfEq_hom_app_comp_id (Category.comp_id a),
+    Category.assoc, pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq h (Category.comp_id a) rfl hb,
+    Iso.hom_inv_id_app_assoc]
 
 /-- Let `a ≫ b = g`, `v ≫ i = m` and `g ≫ c = f ≫ m` be continuous maps, with `b ≫ c = h` and
 `d ≫ i = h` two factorizations of a map `h` and `a ≫ d = f ≫ v` a commutative square. For an

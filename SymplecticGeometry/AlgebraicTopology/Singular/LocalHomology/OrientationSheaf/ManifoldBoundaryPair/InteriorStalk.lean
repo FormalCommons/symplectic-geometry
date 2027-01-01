@@ -18,6 +18,10 @@ Let `(B, bB)` be a Hausdorff manifold with boundary of dimension `d` inside a sp
 and `SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`. This file names that isomorphism of
 the stalk, and the map that sends a section over an open set `U ∋ x` to its germ at `x`, read in
 that local homology, so that statements about stalks and germs need not write the composite out.
+It also reads the stalk at a point outside `bB` as `k` itself. (That a scalar acting as zero on
+`hB.orientationSheaf k` is zero, once `B` is nonempty, is
+`CategoryTheory.Sheaf.IsLocallyConstantIn.smul_id_eq_zero_iff` for
+`TauCeti.IsManifoldBoundaryPair.orientationSheaf_isLocallyConstant`.)
 
 ## Main definitions
 
@@ -29,6 +33,10 @@ that local homology, so that statements about stalks and germs need not write th
   the sections of `hB.orientationSheaf k` over `U` to `H_m(B, B ∖ {x}; k)` that takes the germ at
   `x` and reads it through `orientationSheafStalkLocalHomologyIso`. Its unfolding is
   `orientationSheafGermLocalHomology_def`.
+* `TauCeti.IsManifoldBoundaryPair.orientationSheafStalkIsoSelf k hB x hx`: for a point `x` of `B`
+  outside `bB`, an isomorphism from the stalk of `hB.orientationSheaf k` at `x` to `k`, from
+  `SymplecticGeometry.orientationSheafInteriorStalkIsoSelf`. Its unfolding is
+  `orientationSheafStalkIsoSelf_def`.
 
 ## Main results
 
@@ -195,6 +203,33 @@ theorem orientationSheafGermLocalHomology_res' (hB : IsManifoldBoundaryPair B bB
         hB.orientationSheafGermLocalHomology k hm U x hxU =
       hB.orientationSheafGermLocalHomology k hm V x (i.unop.le hxU) :=
   orientationSheafGermLocalHomology_res k hB hm i.unop x hxU
+
+/-- **The stalk of the orientation sheaf of a manifold with boundary at an interior point is
+`k`.** Let `(B, bB)` be a Hausdorff manifold with boundary and `x` a point of `B` outside `bB`.
+The stalk of `hB.orientationSheaf k` at `x` is isomorphic to `k`: pass to the library's
+orientation sheaf by `orientationSheaf_def`, and apply
+`SymplecticGeometry.orientationSheafInteriorStalkIsoSelf` at `x`, a point of the manifold interior
+for the charts `hB.chartedSpace` (`interior_chartedSpace`). -/
+noncomputable def orientationSheafStalkIsoSelf (hB : IsManifoldBoundaryPair B bB d) (x : B)
+    (hx : (x : X) ∉ bB) : (hB.orientationSheaf k).presheaf.stalk x ≅ ModuleCat.of k k :=
+  letI := hB.chartedSpace
+  (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of B) x).mapIso
+      ((TopCat.Sheaf.forget _ _).mapIso (eqToIso (hB.orientationSheaf_def k))) ≪≫
+    SymplecticGeometry.orientationSheafInteriorStalkIsoSelf k
+      (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) ⟨x, hB.interior_chartedSpace.symm.subset hx⟩
+
+/-- `orientationSheafStalkIsoSelf` is the stalk map at `x` of `orientationSheaf_def`, followed by
+`SymplecticGeometry.orientationSheafInteriorStalkIsoSelf`. -/
+theorem orientationSheafStalkIsoSelf_def (hB : IsManifoldBoundaryPair B bB d) (x : B)
+    (hx : (x : X) ∉ bB) :
+    hB.orientationSheafStalkIsoSelf k x hx =
+      letI := hB.chartedSpace
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of B) x).mapIso
+          ((TopCat.Sheaf.forget _ _).mapIso (eqToIso (hB.orientationSheaf_def k))) ≪≫
+        SymplecticGeometry.orientationSheafInteriorStalkIsoSelf k
+          (modelWithCornersHalfSpaceOrSelf.{w} d.toNat)
+          ⟨x, hB.interior_chartedSpace.symm.subset hx⟩ :=
+  (rfl)
 
 end TauCeti.IsManifoldBoundaryPair
 
