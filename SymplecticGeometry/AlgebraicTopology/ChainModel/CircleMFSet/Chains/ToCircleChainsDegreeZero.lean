@@ -47,7 +47,7 @@ to a boundary.
 * `SymplecticGeometry.CircleMFSet.exists_d_eq_toCircleChains_f_chainsLof_sub_fibreCycle`: the image
   of a generator of degree `0` under `toCircleChains` is the fibre cycle of its point up to the
   differential of an element of the cone.
-* `SymplecticGeometry.CircleMFSet.exists_d_eq_thomComparison_app_f_toCircleChains_f_chainsLof_sub`:
+* `exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation_f_chainsLof_sub`:
   with `complexCircleOrientation` and an empty subspace, the image of such a generator under
   `toCircleChains` followed by `thomComparison` is the class of the point $\pi(v)$ of $B(X)$ up
   to a boundary.
@@ -336,7 +336,7 @@ $E(X) = X \times F$. The image of `g`, with the standard orientation and read in
 `(thomComparison R).app P` differs from the class `baseChainsPointClass R P (quotientMap P v) 1`
 of the point $\pi(v)$ of $B(X)$ by the differential of an element of `(baseChains R).obj P` in
 degree `-2`. -/
-theorem exists_d_eq_thomComparison_app_f_toCircleChains_f_chainsLof_sub
+theorem exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation_f_chainsLof_sub
     [IsEmpty (CirclePair.forget.obj P).snd]
     (f : C(PLCell.simplex.{0} 0, orbitRel.Quotient Circle E))
     (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨0⟩, f⟩) :
