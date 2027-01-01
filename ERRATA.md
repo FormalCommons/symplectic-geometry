@@ -3394,6 +3394,25 @@ GinzburgGurel2016, Weinstein1991.
   version 1411.6176v3.
 - **Issue:** #33651.
 
+### Vanishing cycles in the interior of the central fibre
+
+- **Kind:** `difference`.
+- **Where:** `38Z5X` *Abstract Weinstein Lefschetz fibration*, statement
+  `1JFZD@1`; [GirouxPardon2017], Definition 1.9;
+  `SymplecticGeometry.IsVanishingCycle` in
+  `Geometry/Symplectic/Weinstein/Lefschetz/Basic.lean`.
+- **Difference:** Giroux and Pardon ask only that each vanishing cycle be an
+  exact parametrized Lagrangian sphere contained in the central fibre
+  $W_0$. The plan, and the library with it, ask that the sphere lie in the
+  interior of $W_0$: `IsVanishingCycle` asks for $f_0<0$ on the sphere,
+  where the fibre is $\{f_0\le0\}$ and $0$ is a regular value. So a sphere
+  of $W_0$ that meets $\partial W_0$ is a vanishing cycle for the source's
+  wording but not for the library's. Nothing is claimed about whether such
+  spheres occur.
+- **Compared with:** [GirouxPardon2017] itself, in the authors' arXiv
+  version 1411.6176v3.
+- **Issue:** #33796.
+
 ### Gromov compactness of stable maps is a hypothesis
 
 - **Kind:** `difference`.
