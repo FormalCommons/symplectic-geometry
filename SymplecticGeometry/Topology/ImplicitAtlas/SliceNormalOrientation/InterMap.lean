@@ -163,7 +163,7 @@ theorem pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_pullbackCom
       rw [one_zsmul, hId', ← Sheaf.pullbackCompIsoOfComm_hom_app_assoc, hId',
         Sheaf.pullbackSheafComposeIso_hom_app_id_assoc]
       exact (Sheaf.pullbackIdIso _ _).hom.naturality _)
-  rw [one_zsmul, hId, hId] at key
+  rw [one_zsmul, hId _ hu, hId _ hu'] at key
   rw [regLocusSliceInterNormalOrientationIso_hom, regLocusSliceInterNormalOrientationIso_hom]
   exact key
 
