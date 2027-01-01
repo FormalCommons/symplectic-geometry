@@ -8,12 +8,13 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Analysis.Complex.LeviForm.Basic
+import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
-# The Levi form of `log (|z|² + δ²)` on `ι → ℂ`
+# The Levi form of `log (|z|² + δ²)`
 
 For a finite type `ι`, write `s(z) = |z|² = ‖complexToRealEuclidean ι z‖ ^ 2` on `ι → ℂ`, and for
 `δ ≠ 0` let `g_δ(z) = log (s(z) + δ²)`. As `δ → 0` these smooth functions increase to `log |z|²`,
@@ -36,6 +37,20 @@ a plurisubharmonic weight with a logarithmic pole at `0` of the kind used in [Ho
   uniformly in `δ ∈ (0, 1]`.
 * `TauCeti.strictMonoOn_log_norm_sq_complexToRealEuclidean_add_sq`: `g_δ(z)` is strictly
   increasing in `δ > 0`.
+
+The last section does the same on a complex inner product space `E`, for `x ↦ log (‖x‖² + c)`
+with `0 < c`. There the norm comes from the inner product, so the bound on the differential needs
+no factor like `‖complexToRealEuclidean ι‖` above.
+
+* `TauCeti.leviForm_log_norm_sq_add_apply`: the Levi form at `x` is
+  `⟪v, w⟫ / S - ⟪v, x⟫ ⟪x, w⟫ / S²`, with `S = ‖x‖² + c`. The proof follows Tau Ceti's
+  `TauCeti.leviForm_neg_log_one_sub_norm_sq_apply`, with `t ↦ log (t + c)` in place of
+  `t ↦ -log (1 - t)`: the chain rule `TauCeti.leviForm_scalar_comp_apply`, with
+  `TauCeti.leviForm_norm_sq` and `TauCeti.extendRCLike_fderiv_norm_sq`.
+* `TauCeti.re_leviForm_log_norm_sq_add_apply_self_nonneg`: the function is plurisubharmonic, by
+  Cauchy–Schwarz (`norm_inner_le_norm`).
+* `TauCeti.norm_fderiv_log_norm_sq_add_le`: its differential at `x` has norm at most
+  `2 ‖x‖ / (‖x‖² + c)`.
 
 ## References
 
@@ -166,6 +181,73 @@ theorem strictMonoOn_log_norm_sq_complexToRealEuclidean_add_sq (z : ι → ℂ) 
   fun a ha b _ hab ↦ by
     have ha : 0 < a := ha
     exact Real.log_lt_log (by positivity) (by gcongr)
+
+section InnerProductSpace
+
+/-! ### `log (‖x‖² + c)` on a complex inner product space -/
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] {c : ℝ}
+
+/-- **The Levi form of `log (‖x‖² + c)`** on a complex inner product space. For `0 < c` and
+`S = ‖x‖² + c`, the Levi form of `z ↦ log (‖z‖² + c)` at `x` is
+`⟪v, w⟫ / S - ⟪v, x⟫ ⟪x, w⟫ / S²`. -/
+theorem leviForm_log_norm_sq_add_apply (hc : 0 < c) (x v w : E) :
+    leviForm (fun z ↦ Real.log (‖z‖ ^ 2 + c)) x v w =
+      inner ℂ v w / ((‖x‖ ^ 2 + c : ℝ) : ℂ) -
+        inner ℂ v x * inner ℂ x w / ((‖x‖ ^ 2 + c : ℝ) : ℂ) ^ 2 := by
+  have hpos : 0 < ‖x‖ ^ 2 + c := by positivity
+  have hlog : ContDiffAt ℝ 2 (fun t ↦ Real.log (t + c)) (‖x‖ ^ 2) :=
+    (Real.contDiffAt_log.2 hpos.ne').comp (f := fun t ↦ t + c) _
+      (contDiffAt_id.add contDiffAt_const)
+  have h := leviForm_scalar_comp_apply (f := fun z : E ↦ ‖z‖ ^ 2) (x := x) hlog
+    (contDiff_norm_sq ℂ).contDiffAt v w
+  simp only [Function.comp_def] at h
+  have h1 : deriv (fun t ↦ Real.log (t + c)) = fun t ↦ (t + c)⁻¹ :=
+    funext fun t ↦ by rw [deriv_comp_add_const, Real.deriv_log]
+  rw [h, iteratedDeriv_two, h1, deriv_comp_add_const, deriv_inv, leviForm_norm_sq,
+    extendRCLike_fderiv_norm_sq, extendRCLike_fderiv_norm_sq]
+  simp only [innerₛₗ_apply_apply, map_mul, inner_conj_symm, Complex.conj_ofNat,
+    Complex.ofReal_neg, Complex.ofReal_inv, Complex.ofReal_pow]
+  ring
+
+/-- For `0 < c` and `S = ‖x‖² + c`, writing `L` for the Levi form of `z ↦ log (‖z‖² + c)` at `x`
+on a complex inner product space, one has `Re L(v, v) = ‖v‖² / S - ‖⟪x, v⟫‖² / S²`. -/
+theorem re_leviForm_log_norm_sq_add_apply_self (hc : 0 < c) (x v : E) :
+    (leviForm (fun z ↦ Real.log (‖z‖ ^ 2 + c)) x v v).re =
+      ‖v‖ ^ 2 / (‖x‖ ^ 2 + c) - ‖inner ℂ x v‖ ^ 2 / (‖x‖ ^ 2 + c) ^ 2 := by
+  rw [leviForm_log_norm_sq_add_apply hc, Complex.sub_re, ← inner_conj_symm x v,
+    Complex.mul_conj, ← Complex.ofReal_pow, Complex.div_ofReal_re, Complex.div_ofReal_re,
+    inner_self_eq_norm_sq_to_K, Complex.ofReal_re, Complex.normSq_eq_norm_sq, Complex.norm_conj]
+  norm_cast
+
+/-- **`log (‖x‖² + c)` is plurisubharmonic.** For `0 < c`, at every point `x` of a complex inner
+product space the Levi form `L` of `z ↦ log (‖z‖² + c)` satisfies `0 ≤ Re L(v, v)` for every
+`v`. -/
+theorem re_leviForm_log_norm_sq_add_apply_self_nonneg (hc : 0 < c) (x v : E) :
+    0 ≤ (leviForm (fun z ↦ Real.log (‖z‖ ^ 2 + c)) x v v).re := by
+  rw [re_leviForm_log_norm_sq_add_apply_self hc]
+  have hS : 0 < ‖x‖ ^ 2 + c := by positivity
+  -- Cauchy–Schwarz, and `‖x‖² ≤ ‖x‖² + c`.
+  have h1 : ‖inner ℂ x v‖ ^ 2 ≤ (‖x‖ ^ 2 + c) * ‖v‖ ^ 2 :=
+    calc ‖inner ℂ x v‖ ^ 2 ≤ (‖x‖ * ‖v‖) ^ 2 := by gcongr; exact norm_inner_le_norm x v
+      _ ≤ (‖x‖ ^ 2 + c) * ‖v‖ ^ 2 := by nlinarith [sq_nonneg ‖v‖]
+  rw [sub_nonneg, div_le_div_iff₀ (by positivity) hS]
+  nlinarith [mul_le_mul_of_nonneg_right h1 hS.le]
+
+/-- **A bound on the differential of `log (‖x‖² + c)`.** For `0 < c`, the differential of
+`z ↦ log (‖z‖² + c)` at `x`, on a complex inner product space, has norm at most
+`2 ‖x‖ / (‖x‖² + c)`. -/
+theorem norm_fderiv_log_norm_sq_add_le (hc : 0 < c) (x : E) :
+    ‖fderiv ℝ (fun z ↦ Real.log (‖z‖ ^ 2 + c)) x‖ ≤ 2 * ‖x‖ / (‖x‖ ^ 2 + c) := by
+  -- The derivative of `‖·‖²` is stated for the underlying real inner product space.
+  let := InnerProductSpace.complexToReal (G := E)
+  have hS : 0 < ‖x‖ ^ 2 + c := by positivity
+  rw [(((hasStrictFDerivAt_norm_sq x).hasFDerivAt.add_const c).log hS.ne').fderiv, norm_smul,
+    Real.norm_of_nonneg (inv_nonneg.2 hS.le), inv_mul_le_iff₀ hS, mul_div_cancel₀ _ hS.ne']
+  refine norm_nsmul_le.trans ?_
+  rw [innerSL_apply_norm, Nat.cast_ofNat]
+
+end InnerProductSpace
 
 end TauCeti
 
