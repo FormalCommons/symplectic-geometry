@@ -131,11 +131,10 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
       (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t) x).symm)
   -- expand the restricted slice comparison; the two identifications `ι^* ψ_IJ^* ≅ ψ^* j_I^*`, for
   -- `ψ_IJ` the footprint map of the slice, through the square of footprint maps agree
-  have hU := congrArg Iso.hom (Sheaf.pullbackCompIsoOfComm_symm_app (A := ModuleCat.{u} k)
+  have hU := (Sheaf.pullbackCompIsoOfComm_symm_hom_app (A := ModuleCat.{u} k)
     (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h hfp).symm
-    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
-  simp only [Iso.app_hom, Iso.symm_hom, Sheaf.pullbackCompIsoOfComm_inv_app,
-    Sheaf.pullbackCompIsoOfComm_hom_app] at hU
+    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).symm
+  simp only [Sheaf.pullbackCompIsoOfComm_inv_app, Sheaf.pullbackCompIsoOfComm_hom_app] at hU
   rw [regLocusSliceInterNormalOrientationIso_hom]
   simp only [Iso.app_hom, Iso.app_inv, Category.assoc]
   rw [reassoc_of% hU]
