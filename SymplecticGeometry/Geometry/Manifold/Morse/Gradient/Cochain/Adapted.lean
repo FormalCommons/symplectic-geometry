@@ -87,8 +87,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 of the Morse function `f` for the metric `g`, with any proof `hX`, and `𝔬` orientation data for
 it. For critical points `p` and `q` with `ind p = ind q + 1` and a point `z` of
 `W^u(p) ∩ W^s(q)`, Tau Ceti's sign `hX.trajectorySign` of `z` for the charts and orientations of
-`𝔬` is minus Weber's sign `SymplecticGeometry.weberSign` of `z`, for the orientations of
-`unstableTangent g hf p` and `unstableTangent g hf q` that
+`𝔬` is minus Weber's sign `SymplecticGeometry.weberSign` of `z`, for the orientations
+`𝔬.unstableTangentOrientation g hf hfM p` and `𝔬.unstableTangentOrientation g hf hfM q` of
+`unstableTangent g hf p` and `unstableTangent g hf q`, which
 `SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation p` and
 `𝔬.orientation q`. -/
 theorem trajectorySign_eq_neg_weberSign (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
@@ -102,12 +103,7 @@ theorem trajectorySign_eq_neg_weberSign (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
       hX.trajectorySign (𝔬.chart p) (𝔬.chart q) (𝔬.orientation p) (𝔬.orientation q) hpq z =
         -weberSign g hf (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
           (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-            (𝔬.chart p)).symm (𝔬.orientation p))
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hfM.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-            (𝔬.chart q)).symm (𝔬.orientation q))
+          (𝔬.unstableTangentOrientation g hf hfM p) (𝔬.unstableTangentOrientation g hf hfM q)
           hpq hz := by
   intro hX 𝔬 p q hpq z hz
   have hXg := hX.flow_eq_negGradientFlow hf
@@ -152,18 +148,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The coboundary entries against Tau Ceti's.** Let `-∇f` be an adapted pseudo-gradient of the
 Morse function `f` for the metric `g`, with any proof `hX`, and `𝔬` orientation data for it. For the
-orientations of the unstable tangent spaces that `SymplecticGeometry.unstableTangentChartEquiv`
-matches with `𝔬.orientation`, the entry `SymplecticGeometry.morseCoboundaryEntry` of the Morse
-coboundary from `q` to `p` is `(-1) ^ (ind q * (n - ind q) + 1)` times Tau Ceti's boundary
-coefficient `hX.signedMorseBoundaryCoeff 𝔬 p q`, with `n = dim M`. No Morse–Smale hypothesis is
-needed. -/
+orientations `𝔬.unstableTangentOrientation g hf hm` of the unstable tangent spaces, which
+`SymplecticGeometry.unstableTangentChartEquiv` matches with `𝔬.orientation`, the entry
+`SymplecticGeometry.morseCoboundaryEntry` of the Morse coboundary from `q` to `p` is
+`(-1) ^ (ind q * (n - ind q) + 1)` times Tau Ceti's boundary coefficient
+`hX.signedMorseBoundaryCoeff 𝔬 p q`, with `n = dim M`. No Morse–Smale hypothesis is needed. -/
 theorem morseCoboundaryEntry_eq_neg_one_pow_mul_signedMorseBoundaryCoeff :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
       (𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) (p q : criticalPoints 𝓘(ℝ, E) f),
-      morseCoboundaryEntry hm (fun x ↦ Orientation.map _ (unstableTangentChartEquiv g hf
-          (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.property)
-          (𝔬.chart x)).symm (𝔬.orientation x)) p q =
+      morseCoboundaryEntry hm (𝔬.unstableTangentOrientation g hf hm) p q =
         (-1) ^ (manifoldMorseIndex 𝓘(ℝ, E) f q *
             (Module.finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f q) + 1) *
           hX.signedMorseBoundaryCoeff 𝔬 p q := by
@@ -177,12 +171,7 @@ theorem morseCoboundaryEntry_eq_neg_one_pow_mul_signedMorseBoundaryCoeff :
     have hz (z : negGradientTrajectorySlice g hf p q) :
         mescherSign g hf (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
           (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
-            (𝔬.chart p)).symm (𝔬.orientation p))
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.property)
-            (𝔬.chart q)).symm (𝔬.orientation q)) hpq
+          (𝔬.unstableTangentOrientation g hf hm p) (𝔬.unstableTangentOrientation g hf hm q) hpq
           (negGradientTrajectorySlice_subset g hf _ _ z.property) =
         (-1) ^ (manifoldMorseIndex 𝓘(ℝ, E) f q *
             (Module.finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f q) + 1) *
@@ -204,8 +193,9 @@ degree `k` onto the additive maps on the integral chains of index `k`, which are
 degree `k` of Tau Ceti's Morse cochain complex
 (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.signedMorseCochainComplex_X`) when `-∇f` is a
 Morse–Smale adapted pseudo-gradient. A cochain `c` goes to the additive map whose value at a
-critical point `x` of index `k` is `c x` evaluated at the orientation of `unstableTangent g hf x`
-that `unstableTangentChartEquiv` matches with `𝔬.orientation x`. -/
+critical point `x` of index `k` is `c x` evaluated at the orientation
+`𝔬.unstableTangentOrientation g hf hm x` of `unstableTangent g hf x`, which
+`unstableTangentChartEquiv` matches with `𝔬.orientation x`. -/
 noncomputable def adaptedCochainEquiv :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (_𝔬 : MorseOrientation f (fun y ↦ -mgradient 𝓘(ℝ, E) f y)) (k : ℕ),
@@ -213,9 +203,7 @@ noncomputable def adaptedCochainEquiv :
         (({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R) :=
   fun 𝔬 k ↦
     haveI := hm.finite_criticalPoints.to_subtype
-    (morseCochainsAtEquiv R hm (fun x ↦ Orientation.map _ (unstableTangentChartEquiv g hf
-      (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.property)
-      (𝔬.chart x)).symm (𝔬.orientation x)) k).trans
+    (morseCochainsAtEquiv R hm (𝔬.unstableTangentOrientation g hf hm) k).trans
       ((Finsupp.linearEquivFunOnFinite R R _).trans (Finsupp.llift R ℤ R _))
 
 /-- The image under `adaptedCochainEquiv` of a cochain `c` of degree `k` takes at a critical point
@@ -227,9 +215,7 @@ theorem adaptedCochainEquiv_apply_single :
       (c : morseCochainsAt g hf R k)
       (x : {x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k}),
       adaptedCochainEquiv hf hm R 𝔬 k c (Finsupp.single x 1) =
-        (c.val x.val : _ → R) (Orientation.map _ (unstableTangentChartEquiv g hf
-          (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.val.property)
-          (𝔬.chart x.val)).symm (𝔬.orientation x.val)) := by
+        (c.val x.val : _ → R) (𝔬.unstableTangentOrientation g hf hm x.val) := by
   intro 𝔬 k c x
   have := hm.finite_criticalPoints.to_subtype
   simp [adaptedCochainEquiv]
@@ -244,9 +230,7 @@ theorem adaptedCochainEquiv_symm_apply :
       (a : ({x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k} →₀ ℤ) →ₗ[ℤ] R)
       (x : {x : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f x = k}),
       (((adaptedCochainEquiv hf hm R 𝔬 k).symm a).val x.val : _ → R)
-          (Orientation.map _ (unstableTangentChartEquiv g hf
-            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.val.property)
-            (𝔬.chart x.val)).symm (𝔬.orientation x.val)) =
+          (𝔬.unstableTangentOrientation g hf hm x.val) =
         a (Finsupp.single x 1) := by
   intro 𝔬 k a x
   rw [← adaptedCochainEquiv_apply_single hf hm R 𝔬, LinearEquiv.apply_symm_apply]
@@ -280,9 +264,7 @@ theorem adaptedCochainEquiv_morseUnaryAt (h : IsMorseSmaleGradient g f) :
   -- The values of `adaptedCochainEquiv` are the evaluations at the matched orientations.
   have he {j : ℕ} (c : morseCochainsAt g hf R j) x :
       adaptedCochainEquiv hf hm R 𝔬 j c (Finsupp.single x 1) =
-        morseCochainsAtEquiv R hm (fun x ↦ Orientation.map _ (unstableTangentChartEquiv g hf
-          (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints x.property)
-          (𝔬.chart x)).symm (𝔬.orientation x)) j c x := by
+        morseCochainsAtEquiv R hm (𝔬.unstableTangentOrientation g hf hm) j c x := by
     rw [adaptedCochainEquiv_apply_single, morseCochainsAtEquiv_apply]
   -- Compare the values at each critical point `p` of index `k + 1`, as sums over index `k`.
   refine LinearMap.ext fun c ↦ Finsupp.lhom_ext' fun p ↦ LinearMap.ext_ring ?_

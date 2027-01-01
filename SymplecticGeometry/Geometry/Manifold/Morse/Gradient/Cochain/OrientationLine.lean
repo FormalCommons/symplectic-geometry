@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Dynamics.Flow.Stable
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+public import TauCeti.Geometry.Manifold.Morse.Boundary.Integral
 public import TauCeti.Geometry.Manifold.Morse.Boundary.OrientationLine.Basic
 public import TauCeti.Geometry.Manifold.Morse.Hessian
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
@@ -57,6 +58,10 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
 * `SymplecticGeometry.unstableOrientationLineChartEquiv`: the isomorphism it induces from the
   orientation line of `p` onto the orientation line `TauCeti.MorseChart.unstableOrientationLine`
   of the Morse chart.
+* `TauCeti.MorseOrientation.unstableTangentOrientation`: for orientation data `𝔬` of a Morse
+  function (`TauCeti.MorseOrientation`), the orientation of `unstableTangent g hf p` that
+  `SymplecticGeometry.unstableTangentChartEquiv`, in the chart `𝔬.chart p`, carries to
+  `𝔬.orientation p`.
 
 ## Main results
 
@@ -410,5 +415,50 @@ theorem unstableOrientationLineChartEquiv_trans_negativeChange {p : M}
   rw [LinearEquiv.orientationLineCongr_apply, LinearEquiv.orientationLineCongr_apply, hmap]
 
 end SymplecticGeometry
+
+namespace TauCeti.MorseOrientation
+
+open SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (𝔬 : MorseOrientation f X)
+  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+  (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hm : IsMorse 𝓘(ℝ, E) f)
+
+/-- **The orientation of the unstable tangent space given by orientation data.** For orientation
+data `𝔬` of the Morse function `f` and a critical point `p`, the orientation of the unstable
+tangent space `unstableTangent g hf p` that `SymplecticGeometry.unstableTangentChartEquiv`, in the
+Morse chart `𝔬.chart p`, carries to the orientation `𝔬.orientation p` of the coordinates of
+negative weight. -/
+noncomputable def unstableTangentOrientation (p : criticalPoints 𝓘(ℝ, E) f) :
+    Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)) :=
+  Orientation.map _ (unstableTangentChartEquiv g hf
+    (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property) (𝔬.chart p)).symm
+    (𝔬.orientation p)
+
+theorem unstableTangentOrientation_def (p : criticalPoints 𝓘(ℝ, E) f) :
+    𝔬.unstableTangentOrientation g hf hm p =
+      Orientation.map _ (unstableTangentChartEquiv g hf
+        (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.property)
+        (𝔬.chart p)).symm (𝔬.orientation p) :=
+  (rfl)
+
+/-- Reversing the orientation data on a set `S` of critical points reverses the orientations of
+the unstable tangent spaces at the points of `S`, and keeps the others. -/
+theorem unstableTangentOrientation_reverse (S : Set (criticalPoints 𝓘(ℝ, E) f))
+    [DecidablePred (· ∈ S)] (p : criticalPoints 𝓘(ℝ, E) f) :
+    (𝔬.reverse S).unstableTangentOrientation g hf hm p =
+      if p ∈ S then -𝔬.unstableTangentOrientation g hf hm p
+      else 𝔬.unstableTangentOrientation g hf hm p := by
+  rw [unstableTangentOrientation_def, unstableTangentOrientation_def, reverse_orientation]
+  -- `(𝔬.reverse S).chart` is `𝔬.chart` by definition (`TauCeti.MorseOrientation.reverse_chart`),
+  -- and the types of the orientations depend on the chart, so it is not rewritten.
+  split_ifs
+  · exact Orientation.map_neg _ _
+  · rfl
+
+end TauCeti.MorseOrientation
 
 end
