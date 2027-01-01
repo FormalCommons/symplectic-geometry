@@ -43,7 +43,10 @@ At every point where there is a tree, the statement also says where each level o
 from, along one strictly increasing sequence for all the points: from the tree of the limit
 cylinder at a bubbling point, from a fixed tree `S d`, with its sphere, or from a tree of rescaled
 differences, with a constant sphere, whose points are named, as
-`BubbleLevelTree.IsConstRescaledLevel` says.
+`BubbleLevelTree.IsConstRescaledLevel` says. At a bubbling point, the set of the points of such a
+tree from the neck above a level `n` of the tree of the limit cylinder contains the centre of `n`
+(`BubbleLevelTree.IsConstRescaledLevelWithPoints`,
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`).
 
 The trees of the limit cylinders and the limits of the components are produced only along a
 subsequence, while the gap for which the trees are balanced has to be fixed before that
@@ -83,7 +86,7 @@ there.
   That sequence depends on the point at first; as there are finitely many bubbling points, one
   further subsequence serves them all (`TauCeti.extraction_forall_of_finite`), since the tree at
   each point stays the same and the account of its levels holds along every further subsequence
-  (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`).
+  (`BubbleLevelTree.IsConstRescaledLevelWithPoints.comp_strictMono`).
 * At a point `z` where the limit cylinder does not bubble, the merged trees of the root components
   that fall at `z` are joined, if there are several of them, by putting them in place of the
   leaves of the tree of rescaled differences of their attachment points
@@ -188,14 +191,20 @@ are full subtrees through embeddings `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbe
   level below it along `Ψ ∘ φ`, or from the sources `Y l` of a
   component `l` with `P l`. For a source at a level `c` or in the neck above a level `n` of `T`,
   its constant sphere has the value that theorem gives: `T.sphere c` at its base point, which is
-  not a bubbling point of `c`, or `T.sphere n ∞` with base point `T.w n`.
+  not a bubbling point of `c`, or `T.sphere n ∞` with base point `T.w n`. For a source in the
+  neck above a level `n` of `T`, the centre `T.s' n` is moreover one of the points of the
+  witnessing tree (`BubbleLevelTree.IsConstRescaledLevelWithPoints` with the relation
+  `SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`); nothing is recorded of the points for the
+  other sources.
 
 The trees `T` and `L` are read along `Ψ` (`SmoothTwoForm.BubbleTreeSpheres.compStrictMono`,
 `SphereBubbleTreeLimit.compStrictMono`) before that theorem is applied; the levels of the trees of
 the components are carried into the tree by
 `BubbleLevelTree.IsConstRescaledLevel.map_isFullSubtreeEmbedding`, and those of the trees of
 rescaled differences at `z` back to the indexing of `x ∘ χ` by
-`BubbleLevelTree.IsConstRescaledLevel.of_comp`. -/
+`BubbleLevelTree.IsConstRescaledLevelWithPoints.of_comp`, through a lift of the points that sends
+the readings of the centres of `T` back to these centres
+(`SmoothTwoForm.BubbleTreeLevels.exists_lift_isLevelOrNeckPoint_compStrictMono`). -/
 theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_parent_eq_none
     {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {x : ℕ → Trajectory σ γx γy β} {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ}
@@ -253,10 +262,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
           (∀ c, U (ιT c) = T.sphere c) ∧
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ c, ιT c = X) ∨ (∃ l c, Q l c ∧ ιS l c = X) ∨
-            R.IsConstRescaledLevel U (Ψ ∘ φ)
+            R.IsConstRescaledLevelWithPoints U (Ψ ∘ φ)
               (Sum.elim (T.IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) (Ψ ∘ φ))
                 fun s : Σ l, τ l ↦ Y s.1 s.2)
-              (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) X := by
+              (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True)
+              (Sum.elim T.HasNeckCentre fun _ _ ↦ True) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) he he_inj hℓ hZ hvper hvint hm hv
@@ -277,15 +287,19 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
     -- constant level of a tree of rescaled differences of that component, carried into `R`.
     rcases (hS l).2.2.2 c with hc | hc
     · exact .inr (.inl ⟨l, c, hc, rfl⟩)
-    · exact .inr (.inr (((hc.map_isFullSubtreeEmbedding (hιS l)).comp_strictMono hφ).mono
-        (fun s ↦ Sum.inr ⟨l, s⟩) (fun _ _ h ↦ h) fun _ _ _ _ ↦ trivial))
+    · exact .inr (.inr ((BubbleLevelTree.isConstRescaledLevelWithPoints_true_iff.2
+        ((hc.map_isFullSubtreeEmbedding (hιS l)).comp_strictMono hφ)).mono
+        (fun s ↦ Sum.inr ⟨l, s⟩) (fun _ _ h ↦ h) (fun _ _ _ _ ↦ trivial) fun _ _ _ ↦ trivial))
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
-    -- are those of `T`; the spheres of `T.compStrictMono hΨ _` are those of `T`.
-    exact .inr (.inr (hX.isConstRescaledLevel.of_comp hΨ.injective Sum.inl (fun _ _ hw ↦
-      SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.of_compStrictMono
-        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw)
-      fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).1))
+    -- are those of `T`; the spheres of `T.compStrictMono hΨ _` are those of `T`. The lift of the
+    -- points sends the reading of a centre back to the centre.
+    obtain ⟨Lw, hLw, hLc⟩ :=
+      SmoothTwoForm.BubbleTreeLevels.exists_lift_isLevelOrNeckPoint_compStrictMono
+      (T := T.toBubbleTreeLevels) hΨ (hPΨ z) (fun l ν ↦ y l (χ ν)) φ
+    exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl Lw hLw
+      (fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).1)
+      fun s _ hs ↦ hs.of_compStrictMono hΨ (hPΨ z) fun n hn ↦ hn ▸ hLc n))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **The root components at a point of a level.** In the setting of
@@ -487,7 +501,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     fun a ↦ (hy a).add_sub hzs.symm hzt.symm, P, K, V, Dl, ι, ιS,
     fun a ↦ ⟨hK a, hfull a⟩, fun a ha ↦ (not_not.1 ha).1,
     fun a d hd c ↦ by rw [(hfull a).sphere_eq, (hK a).sphere_eq d hd c],
-    fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩) id⟩
+    fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩)
+      (·.isConstRescaledLevel)⟩
   · -- The energies over the joined tree, regrouped over the components and their descendants.
     rw [(hUW.hasSphereSum_sigma_finset_sigma_subtype (V := fun _ d ↦ u d)).sum_energy]
     refine Finset.sum_congr rfl fun a ha ↦ hD z ⟨a, ?_⟩
@@ -551,7 +566,8 @@ and point `z`:
   such a level from a source at a level `c` or in the neck above a level `n` of `T j z` has the
   constant value `(T j z).sphere c` at the base point of its tree of rescaled differences, a
   point that is not a bubbling point of `c`, or `(T j z).sphere n ∞` with base point
-  `(T j z).w n`;
+  `(T j z).w n`; from the neck above `n`, its tree of rescaled differences has the centre
+  `(T j z).s' n` among its points (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`);
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
   `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose non-constant spheres
   correspond one to one, maps included, to those of the `u d`, for `a ∈ A` and its descendants
@@ -646,11 +662,12 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           (∀ a d, IsAncestor p a.val.val d → ∀ c, U (ιS a (ι a d c)) = u d c) ∧
           ∀ X, (∃ c, ιT c = X) ∨
           (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧ ∃ c, ιS a (ι a d c) = X) ∨
-          R.IsConstRescaledLevel U φ (Sum.elim
+          R.IsConstRescaledLevelWithPoints U φ (Sum.elim
             ((T j z hz).IsLevelOrNeckPoint (fun a ν ↦ y a (χ ν)) φ)
             fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
               IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
-            (Sum.elim (T j z hz).IsLevelOrNeckValue fun _ _ _ ↦ True) X) ∧
+            (Sum.elim (T j z hz).IsLevelOrNeckValue fun _ _ _ ↦ True)
+            (Sum.elim (T j z hz).HasNeckCentre fun _ _ ↦ True) X) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
@@ -754,8 +771,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK j z a).sphere_eq d hd c],
         fun X ↦ (hcov X).imp id
           (Or.imp_left fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩)⟩
-      simp only [hUsum, hD]
-      exact congrArg (m j z + ·) (Finset.sum_coe_sort _ D)
+      simpa only [hUsum, hD] using congrArg (m j z + ·) (Finset.sum_coe_sort _ D)
     · -- At the lifts of the point `(s₀ a, t₀ a)` of the level `i a` that do not bubble.
       exact (exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem σ he he_inj hℓ hvper hw
         hχ hp hlev (fun ν a ↦ (hg ν a).1) L hL0 hSu hφF hF (i a) (s₀ a) (t₀ a) hψ).imp
@@ -766,7 +782,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       exact ⟨R, U, hU, hUsum, hUW, y, hy, ιT, hιT, P, K, V, E, ι, ιS, hK, hP0, hιS,
         fun X ↦ (hcov X).imp_right (Or.imp_right fun hX ↦
           (hX.comp_strictMono (φ := φF ∘ ψ) hψ').mono id (Sum.forall.2 ⟨fun _ _ hw ↦
-            hw.comp_tendsto hψ'.tendsto_atTop, fun _ _ hw ↦ hw⟩) fun _ _ _ hV ↦ hV)⟩
+            hw.comp_tendsto hψ'.tendsto_atTop, fun _ _ ↦ id⟩) (fun _ _ _ ↦ id) fun _ _ ↦ id)⟩
     · -- The same at the lifts of a point that does not bubble.
       exact fun j z hz hZ ↦ (h j z hz hZ).imp
         (fun ⟨R, U, hU, hUs, hUW, y, hy, P, K, V, E, ι, ιS, hK, hP0, hιS, hcov⟩ ↦
