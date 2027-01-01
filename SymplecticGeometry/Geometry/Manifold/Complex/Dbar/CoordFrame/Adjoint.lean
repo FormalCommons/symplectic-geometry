@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.CoordFrameRe
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartComparison
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The adjoint of the weak `∂̄` on rough forms, in the coordinate frame of a chart
@@ -116,7 +117,7 @@ theorem contDiffOn_weakDbarAdjointCoordCoeff {Ω : Set M} {ψ : M → ℝ}
   have he : ContDiffOn ℝ ∞ (fun z ↦ Real.exp (-ψ ((extChartAt 𝓘(ℝ, E) p).symm z)))
       ((extChartAt 𝓘(ℝ, E) p).target ∩ (extChartAt 𝓘(ℝ, E) p).symm ⁻¹' Ω) :=
     Real.contDiff_exp.comp_contDiffOn (hψ.contDiffOn_comp_extChartAt_symm p).neg
-  exact (Complex.ofRealCLM.contDiff.comp_contDiffOn (hκ.mul he)).mul
+  exact (hκ.mul he).ofReal.mul
     (ContDiffOn.sum fun j _ ↦ (hd j m).mul
       ((Complex.conjCLE.restrictScalars ℝ).contDiff.comp_contDiffOn (hd j k)))
 

@@ -26,7 +26,8 @@ of an unstable root.
   of `T`, of points from a given set `Z (level k)` of sequences, mapped into `R` by `ιP k` as
   `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap` says, with levels `ρP k b`
   of `R` in place of its leaves: below the image of `level k` when it is in `D`, at the root of
-  `R` otherwise, with its bubbling points away from the root of `R`. The centres of the root of
+  `R` otherwise, with its bubbling points away from the root of `R`. Two trees at one level of
+  `T` with one base point have the same images (`range_ιP_eq`). The centres of the root of
   `P k` tend to its base point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.comap`: such an account passed to a
   tree `R'` along an injection `f` into `R` that keeps parents and the bubbling points away from
@@ -112,7 +113,8 @@ whose levels other than their leaves go into `R` by `ιP k` as `IsPlacedConstLev
 level `ρP k b` taking the place of the leaf `eP k b`: below the image of `level k` when it is in
 `D`, at the root of `R` otherwise, with the constant sphere at `m k`, and with the bubbling points
 of `P k` away from the root of `R`; such that every level of `R` is `ιT c`, `ι k j` or
-`ιP k x`. -/
+`ιP k x`; and such that two trees `P k`, `P k'` at one level of `T` with one base point have
+the same images of their constant levels in `R`. -/
 structure LevelSources (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
     (T : BubbleLevelTree w₁) (u : T.ι → OnePoint ℂ → M) {κ : Type*} {wS : κ → ℝ × ℝ}
     (S : ∀ k, BubbleLevelTree (wS k)) (ι : ∀ k, (S k).ι ↪ R.ι) (φ : ℕ → ℕ)
@@ -166,6 +168,9 @@ structure LevelSources (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ →
   w_eq : ∀ k x, R.parent (ιP k x) ≠ none → R.w (ιP k x) = (P k).w x.val
   /-- Every level of `R` comes from `D`, from some `S k` or from some `P k`. -/
   exists_eq : ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ι k j = X) ∨ ∃ k x, ιP k x = X
+  /-- Two trees of rescaled differences at one level of `T` with one base point are one tree:
+  their constant levels have the same images in `R`. -/
+  range_ιP_eq : ∀ k k', level k = level k' → wP k = wP k' → range (ιP k) = range (ιP k')
 
 namespace LevelSources
 
@@ -278,6 +283,14 @@ their images in `R`. -/
     · exact .inr (.inl ⟨k, j, hf ((hι' k j).trans h)⟩)
     · exact .inr (.inr ⟨k, x,
         hf ((Classical.choose_spec (hrange _ (C.ιP_ne_root hP k x))).trans h)⟩)
+  range_ιP_eq k k' h h' := by
+    -- The images of the constant levels of `P k` in `R'` are the preimages of those in `R`.
+    have key (k) : range (fun x ↦ Classical.choose (hrange _ (C.ιP_ne_root hP k x))) =
+        f ⁻¹' range (C.ιP k) := by
+      rw [← hf.preimage_image (range _), ← range_comp]
+      exact congrArg (fun g ↦ f ⁻¹' range g)
+        (funext fun x ↦ Classical.choose_spec (hrange _ (C.ιP_ne_root hP k x)))
+    rw [key, key, C.range_ιP_eq k k' h h']
 
 section comap
 

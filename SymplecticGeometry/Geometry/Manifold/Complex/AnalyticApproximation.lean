@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # Real analytic approximation of a totally real map into a complex manifold
@@ -191,7 +192,7 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   obtain ⟨V, hVo, hφV, G, hG, hGφ⟩ := exists_pi_near_piOfRealCLM hU hφ hK''U hσ fun i ↦
     hφ.exists_mdifferentiableOn_near hcard hU hinj hK''c hK''U (fun x hx ↦ htr x (hK''U hx))
       (f := fun x ↦ (x i : ℂ))
-      ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : ι ↦ ℝ) i)).contDiffOn)
+      ((contDiff_apply ℝ (fun _ : ι ↦ ℝ) i).ofReal.contDiffOn)
       (half_pos hσ)
   obtain ⟨V', hV'o, hφV', hV'V, hGinj, hGbij⟩ := hchart G V hVo hφV hG fun x hx ↦
     ⟨(hGφ x hx).1.trans_le hσε₂, (hGφ x hx).2.trans_le hσε₂⟩

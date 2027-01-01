@@ -25,6 +25,7 @@ import TauCeti.Analysis.Normed.Operator.Compact.Estimate
 import TauCeti.Analysis.Sobolev.Local.Norm.ContDiff
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Rellich
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.CovariantDerivative.Chart
+import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
 
 /-!
 # The Cauchy–Riemann operators `D_J` of `𝒪(1)` on Sobolev sections
@@ -621,7 +622,7 @@ theorem exists_eLpNormWkp_coord_smul_le
   have hKW : K ⊆ A.image i := fun y hy ↦ A.mem_image.2 (image_mono hχi hy)
   set χ' : ℂ → ℂ := fun y ↦ (χ ((A.chart i).symm y) : ℂ)
   have hχ' : ContDiffOn ℝ ∞ χ' (A.chart i).target :=
-    Complex.ofRealCLM.contDiff.comp_contDiffOn (A.contDiffOn_comp_chart_symm hχ i)
+    (A.contDiffOn_comp_chart_symm hχ i).ofReal
   have hχK (z : ℂ) (hz : z ∈ A.image i) (hzK : z ∉ K) : χ' z = 0 := by
     by_contra h
     exact hzK ⟨_, subset_tsupport _ fun h' ↦ h (by simp [χ', h']),

@@ -11,7 +11,6 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.CategoryTheory.Preadditive.ZSMul
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # The cross product with the orientation line on `𝓗⁰` of relative cones at closed supports
@@ -101,17 +100,13 @@ private lemma localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app_subty
   rw [localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app k F (Y := N) j
     (relativeConeSupportOf N Z) Z (ContinuousLinearEquiv.refl ℝ F) (ContinuousMap.subtypeVal N)
     (subtypeVal_preimage_subset_relativeConeSupportOf N Z) K]
-  have hpre : ModuleCat.ofHom (((ContinuousLinearEquiv.refl ℝ F).toLinearEquiv
-      |>.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap) =
-        𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) := by
-    rw [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl,
-      LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
-      ModuleCat.ofHom_id]
   have hg : (ContinuousMap.ofClass ((ContinuousLinearEquiv.refl ℝ F : F →L[ℝ] F))).prodMap
       (ContinuousMap.subtypeVal N) =
       (ContinuousMap.subtypeVal (univ ×ˢ N)).comp (prodSubtypeToSubtypeProd N) := by
     ext <;> simp
-  rw [hpre, pre_id, NatTrans.id_app, Category.comp_id, Category.assoc]
+  rw [ContinuousLinearEquiv.toLinearEquiv_refl,
+    LinearEquiv.ofHom_baseChange_orientationModuleEquiv_refl_symm, pre_id, NatTrans.id_app,
+    Category.comp_id, Category.assoc]
   refine congrArg (_ ≫ ·) ((congrArg (ihom _).map ?_).trans ((ihom _).map_comp _ _))
   have hc := localHomologyMap_comp (ModuleCat.of k k) (j := prodSubtypeToSubtypeProd (X := F) N)
     (ContinuousMap.subtypeVal (univ ×ˢ N))
