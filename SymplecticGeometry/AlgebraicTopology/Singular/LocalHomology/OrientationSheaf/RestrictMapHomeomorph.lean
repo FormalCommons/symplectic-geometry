@@ -280,10 +280,12 @@ variable [T2Space X] [ChartedSpace H X] [T2Space X'] [ChartedSpace H' X']
 
 omit [T2Space X'] in
 /-- The left side of `pullbackOrientationSheafIso_hom_naturality` on the manifold interior
-`Y'°`: its inverse image along `j' : Y'° → Y'`, read in the charts `h'.chartedSpace` and followed
-by the comparison along `j'`, is the identification of the iterated inverse image along
-`Y'° → Y' → Y → X` with the inverse image along `Φ ∘ j' ∘ (Y'° → Y')`, followed by the comparison
-along that local homeomorphism, for the charts of `Y'°` on `E`. -/
+`Y'°`, for `n' = n`: write `i : Y'° → Y'` for the inclusion, read the orientation sheaf of
+`(Y', B')` in the charts `h'.chartedSpace`, and let `γ : Y'° → X` be `Φ ∘ j' ∘ i`, where
+`j' : Y' → X'` is the inclusion. The inverse image along `i` of the left side, followed by the
+comparison along `i`, is the identification `i^* φ^* j^* ≅ γ^*` along `j ∘ φ ∘ i = γ`, followed by
+the comparison along the local homeomorphism `γ`, for the charts of `Y'°` on `E`, and by the
+equality of the orientation sheaves of `Y'°` for its two charted structures. -/
 private theorem pullbackOrientationSheafIso_hom_naturality_left
     (h : IsManifoldBoundaryPair Y B n) (hopen : IsOpen (Y \ B)) (hE : finrank ℝ E = n.toNat)
     (h' : IsManifoldBoundaryPair Y' B' n) (Φ : X' ≃ₜ X) (φ : Y' ≃ₜ Y)
@@ -326,16 +328,9 @@ private theorem pullbackOrientationSheafIso_hom_naturality_left
   let := h'.chartedSpace
   let := h'.interiorChartedSpace hE
   simp only [Functor.map_comp, Category.assoc]
-  have key : ∀ (g : TopCat.of Y' ⟶ TopCat.of Y) (e : g = TopCat.ofHom φ.toContinuousMap)
-      {F G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y)} (f : F ⟶ G),
-      (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).map f =
-        eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj F) e) ≫
-          (TopCat.Sheaf.pullback (ModuleCat.{w} k) _).map f ≫
-          eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj G)
-            e.symm) := by
-    rintro _ rfl F G f
-    simp
-  rw [key _ (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ),
+  -- read the inverse image along `(TopCat.isoOfHomeo φ).hom` as the one along `φ`
+  rw [Functor.congr_hom (congrArg (TopCat.Sheaf.pullback (ModuleCat.{w} k))
+      (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ)),
     show (h.pullbackOrientationSheafIso k I hopen hE).hom =
       ((h.pullbackOrientationSheafIso k I hopen hE).hom ≫ eqToHom (h.orientationSheaf_def k)) ≫
         eqToHom (h.orientationSheaf_def k).symm by simp]
@@ -358,7 +353,9 @@ private theorem pullbackOrientationSheafIso_hom_naturality_left
     (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) rfl
   have hψ : IsLocalHomeomorph ψ := hφ.isLocalHomeomorph_restrictModelWithCornersInterior _ _ rfl
   have hψe : (ContinuousMap.subtypeVal _).comp ψ =
-      φ.toContinuousMap.comp (ContinuousMap.subtypeVal _) := rfl
+      φ.toContinuousMap.comp (ContinuousMap.subtypeVal _) := by
+    ext x
+    simp [ψ]
   have hjU : IsLocalHomeomorph (ContinuousMap.subtypeVal
       ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)) :=
     ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior
@@ -439,9 +436,9 @@ private theorem pullbackOrientationSheafIso_hom_naturality_left
 
 omit [T2Space Y] in
 /-- The right side of `pullbackOrientationSheafIso_hom_naturality` on the manifold interior
-`Y'°`: its inverse image along `j' : Y'° → Y'`, read in the charts `h'.chartedSpace` and followed
-by the comparison along `j'`, is the same as that of the left side
-(`pullbackOrientationSheafIso_hom_naturality_left`). -/
+`Y'°`, for `n' = n`: with `i`, `j'` and `γ` as in `pullbackOrientationSheafIso_hom_naturality_left`,
+the inverse image along `i` of the right side, followed by the comparison along `i`, is the same
+morphism as there. -/
 private theorem pullbackOrientationSheafIso_hom_naturality_right (hE : finrank ℝ E = n.toNat)
     (h' : IsManifoldBoundaryPair Y' B' n) (hopen' : IsOpen (Y' \ B'))
     (hE' : finrank ℝ E' = n.toNat) (Φ : X' ≃ₜ X) (φ : Y' ≃ₜ Y)
