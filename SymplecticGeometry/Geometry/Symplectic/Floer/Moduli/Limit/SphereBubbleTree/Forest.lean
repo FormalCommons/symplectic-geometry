@@ -115,10 +115,14 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   masses.
 * `Trajectory.IsMergedTreePoint.compStrictMono`: a point of the merged tree of a component,
   read along a subsequence, is one for the data and the limits read along it.
-* `Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint`: a constant level whose
-  points come from given sources or from merged trees stays one when it is read along a further
-  subsequence, in the indexing of that subsequence, with the relation of the value of its
-  constant sphere to its source.
+* `Trajectory.isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint`: a constant
+  level whose points come from given sources or from merged trees stays one when it is read along
+  a further subsequence, in the indexing of that subsequence, with the relation of the value of
+  its constant sphere to its source, and with the relation of the set of the points of its
+  witness to its source, both carried to the sources read along the subsequence.
+* `Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint`: its case in which nothing
+  is recorded of the points, through the trivial relation
+  (`BubbleLevelTree.isConstRescaledLevelWithPoints_true_iff`).
 * `Trajectory.isConstRescaledLevels_reindex_sumElim_isMergedTreePoint`: the same for a set of
   constant levels with one choice of witnesses (`BubbleLevelTree.IsConstRescaledLevels`), with
   each source kept, up to an injective relabelling, and the map along which the points of a merged
