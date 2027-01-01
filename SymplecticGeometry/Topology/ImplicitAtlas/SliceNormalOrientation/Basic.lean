@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineTwist
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
@@ -46,11 +47,6 @@ The slice comparison over the regular zeros, `regZeroSetSliceNormalOrientationIs
 `SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`, is defined as this isomorphism
 for the regular zero sets, `Y = Z_J` and `Y' = Z_I`.
 
-## Notation
-
-* `𝕆[k, E] I J`, scoped in `TauCeti.ImplicitAtlasWithBoundary`: the twist
-  `Hom(k ⊗ o(E_(J∖I)), -)`, the twist of `regLocusSliceTwistedOrientationSheaf`.
-
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -71,17 +67,6 @@ open SymplecticGeometry CategoryTheory TopCat TensorProduct Set.Notation
 universe w
 
 namespace TauCeti.ImplicitAtlasWithBoundary
-
-/-- `𝕆[k, E] I J` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
-the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. It twists the pullback in
-`regLocusSliceTwistedOrientationSheaf`, and the slice comparisons built on that sheaf. -/
--- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
--- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
--- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
--- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
-scoped notation3:max "𝕆[" k ", " E "] " I:max J:max =>
-  ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
-    ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))
 
 variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
   {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
