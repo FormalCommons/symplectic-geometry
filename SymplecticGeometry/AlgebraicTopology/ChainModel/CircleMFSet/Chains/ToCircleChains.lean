@@ -434,23 +434,19 @@ theorem δ_fibreFillingCochain_add_comp_borelChainMap :
         rw [embeddingUpIntLE_f] at hk hp; omega).eq_of_tgt
       ((HomologicalComplex.extend ((simplicial hE).chains (CirclePair.forget.obj P).fst R)
         (embeddingUpIntLE (-1))).d p (p + 1)) 0]
-    -- The boundary lemma is stated in the degrees `2`, `1` and applies the differential by
-    -- `ModuleCat.Hom.hom`; the goal has `0 + 2`, `0 + 1` and `ConcreteCategory.hom`.
-    erw [singularChains_d_map_fibreFillingChain_zero P R e τ hτ w f σ r]
+    rw [singularChains_d_map_fibreFillingChain_zero P R e τ hτ w f σ r]
     simp only [ModuleCat.hom_zero, LinearMap.zero_apply, map_zero, neg_zero, add_zero, map_smul,
       Nat.cast_zero, zero_add, Int.negOnePow_one, Units.neg_smul, one_smul]
-    -- The two terms differ only by `0 + 1` against `1` and by the two ways of applying a map.
     exact add_neg_cancel _
   · -- Generators of degree `k + 1`: the source term is the image of the differential of `g`,
     -- which cancels the same term of the boundary of `(k_g)_* D_f`.
     have hp₁ : (embeddingUpIntLE (-1)).f k = p + 1 := by rw [embeddingUpIntLE_f] at hp ⊢; omega
     rw [HomologicalComplex.extend_d_eq _ _ hp hp₁,
       fibreFillingCochain_v P R e τ hτ w k hp₁ hq (by omega)]
-    -- As in degree `0`: `k + 1 + 1` against `k + 2`, and the two ways of applying a map.
-    erw [singularChains_d_map_fibreFillingChain P R e τ hτ w f σ r]
+    rw [singularChains_d_map_fibreFillingChain P R e τ hτ w f σ r]
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply, map_add]
     rw [add_right_comm _ _ (-_)]
-    erw [add_neg_cancel, zero_add, map_zsmul, map_zsmul, map_smul, map_smul]
+    rw [add_neg_cancel, zero_add, map_zsmul, map_zsmul, map_smul, map_smul]
     -- The signs `(-1) ^ (k + 1)` and `(k + 2).negOnePow` are opposite.
     rw [Int.negOnePow_succ, Units.neg_smul, Units.smul_def, Int.coe_negOnePow_natCast]
     exact add_neg_cancel _
