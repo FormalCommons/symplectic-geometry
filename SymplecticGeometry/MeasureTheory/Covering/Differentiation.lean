@@ -9,6 +9,7 @@ public import Mathlib.MeasureTheory.Covering.Differentiation
 public import TauCeti.MeasureTheory.Function.MemLpLoc
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
@@ -29,6 +30,8 @@ Lebesgue point of `f`: the means of `‖f - f x‖ ^ p` over sets shrinking to `
 * `TauCeti.MemLpLoc.ae_tendsto_lintegral_ball_eNorm_sub_rpow_div`: if `f` is locally `Lᵖ` on an
   open set `Ω` of a finite-dimensional real normed space with an additive Haar measure, the same
   holds along the open balls `ball x r`, `r → 0⁺`, for almost every `x ∈ Ω`.
+* `MeasureTheory.eventually_eLpNorm_sub_le_mul_rpow`: at such a point `x` of an `n`-dimensional
+  space, the `Lᵖ` norm of `f - f x` on `ball x r` is `o(r ^ (n / p))` as `r → 0⁺`.
 
 The proof of the second result follows Mathlib's proof of
 `VitaliFamily.ae_tendsto_lintegral_eNorm_sub_div'_of_integrable`: the Lebesgue differentiation
@@ -48,7 +51,7 @@ arbitrary Vitali family.
 
 public section
 
-open Filter MeasureTheory Metric Set
+open Filter MeasureTheory Metric Module Set
 open scoped ENNReal Topology
 
 namespace VitaliFamily
@@ -192,5 +195,47 @@ theorem MemLpLoc.ae_tendsto_lintegral_ball_eNorm_sub_rpow_div {p : ℝ≥0∞} (
   rw [indicator_of_mem (hsub hz), indicator_of_mem hyK]
 
 end TauCeti
+
+namespace MeasureTheory
+
+variable {E G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure] [NormedAddCommGroup G]
+
+/-- **`Lᵖ` norms at an `Lᵖ` Lebesgue point.** Let `μ` be an additive Haar measure on a real normed
+space `E` of finite dimension `n`, and `0 < p < ∞`. If the ratio
+`(∫⁻ y in ball z r, ‖f y - f z‖ₑ ^ p ∂μ) / μ (ball z r)` tends to `0` as `r → 0⁺`, and `f` is a.e.
+strongly measurable on small balls about `z`, then for every `ε ≠ 0` the `Lᵖ` norm of `f - f z` on
+`ball z r` is at most `ε r ^ (n / p)` for all small `r > 0`. -/
+theorem eventually_eLpNorm_sub_le_mul_rpow {p : ℝ≥0∞}
+    (hp0 : p ≠ 0) (hp : p ≠ ∞) {f : E → G} {z : E}
+    (hf : ∀ᶠ r in 𝓝[>] 0, AEStronglyMeasurable f (μ.restrict (ball z r)))
+    (hz : Tendsto (fun r => (∫⁻ y in ball z r, ‖f y - f z‖ₑ ^ p.toReal ∂μ) / μ (ball z r))
+      (𝓝[>] 0) (𝓝 0)) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
+    ∀ᶠ r in 𝓝[>] 0, eLpNorm (fun y => f y - f z) p (μ.restrict (ball z r)) ≤
+      ε * ENNReal.ofReal r ^ ((finrank ℝ E : ℝ) / p.toReal) := by
+  have hq : 0 < p.toReal := ENNReal.toReal_pos hp0 hp
+  set M := μ (ball (0 : E) 1)
+  have hM0 : M ≠ 0 := (measure_ball_pos μ 0 one_pos).ne'
+  have hMt : M ≠ ∞ := measure_ball_lt_top.ne
+  have hδ : ε ^ p.toReal / M ≠ 0 :=
+    ENNReal.div_ne_zero.2 ⟨by simp [ENNReal.rpow_eq_zero_iff, hε, hq.not_gt], hMt⟩
+  filter_upwards [(tendsto_order.1 hz).2 _ (pos_iff_ne_zero.2 hδ), self_mem_nhdsWithin, hf]
+    with r hr (hr0 : 0 < r) hfr
+  have hB : μ (ball z r) = ENNReal.ofReal r ^ finrank ℝ E * M := by
+    rw [Measure.addHaar_ball_of_pos μ z hr0, ENNReal.ofReal_pow hr0.le]
+  have hint : ∫⁻ y in ball z r, ‖f y - f z‖ₑ ^ p.toReal ∂μ ≤
+      ε ^ p.toReal * ENNReal.ofReal r ^ finrank ℝ E := by
+    refine ((ENNReal.div_le_iff_le_mul (Or.inl (measure_ball_pos μ z hr0).ne')
+      (Or.inl measure_ball_lt_top.ne)).1 hr.le).trans_eq ?_
+    rw [hB, mul_comm (ENNReal.ofReal r ^ _), ← mul_assoc, ENNReal.div_mul_cancel hM0 hMt]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (f := fun y => f y - f z) hp0 hp
+    (hfr.sub aestronglyMeasurable_const)]
+  calc (∫⁻ y in ball z r, ‖f y - f z‖ₑ ^ p.toReal ∂μ) ^ (1 / p.toReal)
+      ≤ (ε ^ p.toReal * ENNReal.ofReal r ^ finrank ℝ E) ^ (1 / p.toReal) := by gcongr
+    _ = ε * ENNReal.ofReal r ^ ((finrank ℝ E : ℝ) / p.toReal) := by
+      rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), one_div,
+        ENNReal.rpow_rpow_inv hq.ne', ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, div_eq_mul_inv]
+
+end MeasureTheory
 
 end
