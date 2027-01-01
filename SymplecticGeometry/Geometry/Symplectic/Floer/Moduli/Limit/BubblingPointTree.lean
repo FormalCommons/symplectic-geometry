@@ -254,14 +254,14 @@ the `y l` at that level or in that neck of `T`, for the subsequence `χ ∘ φ`,
 `χ` is `w`, and that moreover
 
 * sends the reading `fun ν ↦ T.s' n (χ ν)` of the centre of the neck above a level `n` back to
-  `T.s' n`, as `HasNeckCentre.of_compStrictMono` asks;
+  `T.s' n`;
 * sends the reading along `χ` of the reading `fun ν ↦ T.levelCoord c ν (y l ν)` at a level `c`
   back to it, when distinct indices `l` give distinct such readings along `χ`;
 * sends the reading along `χ` of `y l` read at the parent of a level `n` (or of `y l` itself when
   `n` is the root) back to it, when distinct indices give distinct such readings along `χ` and
   this one is not the reading of the centre of `n`.
 
-The last two are what `HasPlacedLifts.of_compStrictMono` asks. -/
+These three are what `HasPlacedLifts.of_compStrictMono` asks. -/
 theorem exists_lift_isLevelOrNeckPoint_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
     (y : κ → ℕ → ℝ × ℝ) (φ : ℕ → ℕ) :
@@ -285,9 +285,12 @@ theorem exists_lift_isLevelOrNeckPoint_compStrictMono {χ : ℕ → ℕ} (hχ : 
       (∃ l, w = fun ν ↦ T.levelCoord c (χ ν) (y l (χ ν))) →
       ∃ l, (w = fun ν ↦ T.levelCoord c (χ ν) (y l (χ ν))) ∧
         Lc c w = fun ν ↦ T.levelCoord c ν (y l ν) :=
-    ⟨fun c w ↦ if h : ∃ l, w = fun ν ↦ T.levelCoord c (χ ν) (y l (χ ν)) then
-      fun ν ↦ T.levelCoord c ν (y h.choose ν) else w,
-      fun c w h ↦ ⟨h.choose, h.choose_spec, dite_eq_left_of_eq_true (eq_true h)⟩⟩
+    ⟨fun c ↦ extend (fun l ν ↦ T.levelCoord c (χ ν) (y l (χ ν)))
+      (fun l ν ↦ T.levelCoord c ν (y l ν)) id, fun c w ⟨l, hl⟩ ↦ by
+        have h : ∃ l, (fun ν ↦ T.levelCoord c (χ ν) (y l (χ ν))) = w := ⟨l, hl.symm⟩
+        dsimp only
+        rw [extend_def, dite_eq_left_of_eq_true (eq_true h)]
+        exact ⟨_, h.choose_spec.symm, rfl⟩⟩
   -- In a neck, the reading of the centre goes to the centre; another reading goes to the lift of
   -- an index that has it, chosen among the indices whose readings diverge at `n` if there is one.
   obtain ⟨Ln, hLs, hLn⟩ : ∃ Ln : T.ι → (ℕ → ℝ × ℝ) → ℕ → ℝ × ℝ,
@@ -301,24 +304,26 @@ theorem exists_lift_isLevelOrNeckPoint_compStrictMono {χ : ℕ → ℕ} (hχ : 
           Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖) atTop atTop) ∧
         Ln n w = fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν) := by
     refine ⟨fun n w ↦ if w = (fun ν ↦ T.s' n (χ ν)) then T.s' n else
-      if h : ∃ l, (w = fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l (χ ν))) ∧
-          Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖) atTop atTop then
-        fun ν ↦ (T.parent n).elim (y h.choose ν) fun c ↦ T.levelCoord c ν (y h.choose ν)
-      else if h' : ∃ l, w = fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-          T.levelCoord c (χ ν) (y l (χ ν)) then
-        fun ν ↦ (T.parent n).elim (y h'.choose ν) fun c ↦ T.levelCoord c ν (y h'.choose ν)
-      else w, fun n ↦ ite_eq_left_of_eq_true _ _ (eq_true rfl), fun n w hc h' ↦ ?_⟩
-    by_cases h : ∃ l, (w = fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
-        T.levelCoord c (χ ν) (y l (χ ν))) ∧
-        Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖) atTop atTop
-    · refine ⟨h.choose, h.choose_spec.1, fun _ ↦ h.choose_spec.2, ?_⟩
-      dsimp only
-      rw [ite_eq_right_of_eq_false _ _ (eq_false hc), dite_eq_left_of_eq_true (eq_true h)]
-    · refine ⟨h'.choose, h'.choose_spec, fun h'' ↦ (h h'').elim, ?_⟩
-      dsimp only
-      rw [ite_eq_right_of_eq_false _ _ (eq_false hc), dite_eq_right_of_eq_false (eq_false h),
-        dite_eq_left_of_eq_true (eq_true h')]
+      extend
+        (fun (l : {l // Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖)
+            atTop atTop}) ν ↦ (T.parent n).elim (y l.val (χ ν)) fun c ↦
+          T.levelCoord c (χ ν) (y l.val (χ ν)))
+        (fun l ν ↦ (T.parent n).elim (y l.val ν) fun c ↦ T.levelCoord c ν (y l.val ν))
+        (extend (fun l ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
+            T.levelCoord c (χ ν) (y l (χ ν)))
+          (fun l ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) id) w,
+      fun n ↦ ite_eq_left_of_eq_true _ _ (eq_true rfl), fun n w hc ⟨l, hl⟩ ↦ ?_⟩
+    dsimp only
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hc)]
+    by_cases h : ∃ l : {l // Tendsto (fun ν ↦ ‖T.levelCoord n (χ (φ ν)) (y l (χ (φ ν)))‖)
+        atTop atTop}, (fun ν ↦ (T.parent n).elim (y l.val (χ ν)) fun c ↦
+          T.levelCoord c (χ ν) (y l.val (χ ν))) = w
+    · rw [extend_def, dite_eq_left_of_eq_true (eq_true h)]
+      exact ⟨_, h.choose_spec.symm, fun _ ↦ h.choose.property, rfl⟩
+    · have h' : ∃ l, (fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦
+          T.levelCoord c (χ ν) (y l (χ ν))) = w := ⟨l, hl.symm⟩
+      rw [extend_apply' _ _ _ h, extend_def, dite_eq_left_of_eq_true (eq_true h')]
+      exact ⟨_, h'.choose_spec.symm, fun ⟨l', hl', hd⟩ ↦ (h ⟨⟨l', hd⟩, hl'.symm⟩).elim, rfl⟩
   refine ⟨Sum.elim Lc Ln, ?_, hLs, fun c hinj l ↦ ?_, fun n hinj l hne ↦ ?_⟩
   -- The two `change`s below read `Sum.elim Lc Ln` at a source as `Lc` or `Ln`: the sources are
   -- typed as those of `T.compStrictMono hχ hP`, so `Sum.elim_inl` does not rewrite there.
@@ -616,9 +621,7 @@ theorem HasPlacedLifts.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ
       (by simpa only [levelCoord_compStrictMono, comp_apply] using hlw)
     simp only [levelCoord_compStrictMono] at h'
     exact ⟨_, h', hLc c rfl l hl⟩
-  · have hs := h.1
-    rw [compStrictMono_s'] at hs
-    refine ⟨⟨_, hs, hLs n rfl⟩, fun l hl ψ hψ hlw hld ↦ ?_⟩
+  · refine ⟨h.hasNeckCentre.of_compStrictMono hχ hP hLs, fun l hl ψ hψ hlw hld ↦ ?_⟩
     have h' := h.2 l hl ψ hψ
       (by simpa only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree, comp_apply]
         using hlw)
