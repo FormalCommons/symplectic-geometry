@@ -603,21 +603,20 @@ theorem simplexFamilyHomotopy_hom_simplexChain {n : ℕ} (σ : (TopCat.toSSet.ob
   rw [simplexChain_eq_smul, map_smul, e]
   exact congrArg (a • ·) (key _)
 
-/-- The components of the homotopy `SymplecticGeometry.MFSet.simplexFamilyHomotopy` are the maps
+/-- The component `hom n (n + 1)` of the homotopy
+`SymplecticGeometry.MFSet.simplexFamilyHomotopy` is the map
 `TauCeti.AcyclicModels.MultiModelPresentation.extend` of
 `SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by the chains
 `SymplecticGeometry.MFSet.simplexHomotopyGen` on the models. -/
 theorem simplexFamilyHomotopy_hom_apply_eq_extend {n : ℕ} (x : ((singularChains R).obj Z).X n) :
     (simplexFamilyHomotopy c p hc hc₀).hom n (n + 1) x =
       (simplexOverModelPresentation R B).extend (G := Over.forget (TopCat.of B) ⋙ singularChains R)
-        (fun f => simplexHomotopyGen c hc hc₀ f) (Over.mk (TopCat.ofHom p)) x := by
-  refine LinearMap.congr_fun (singularChains_linearMap_ext (L := ModuleCat.Hom.hom _)
-    fun σ => ?_) x
-  refine (simplexFamilyHomotopy_hom_simplexChain c p hc hc₀ σ 1).trans (Eq.trans ?_
-    (simplexOverModelPresentation_extend_simplexChain
-      (G := Over.forget (TopCat.of B) ⋙ singularChains R)
-      (fun f => simplexHomotopyGen c hc hc₀ f) (Over.mk (TopCat.ofHom p)) σ 1).symm)
-  simp only [Functor.comp_map, Over.forget_map, simplexOverHom_left, Over.mk_hom, TopCat.hom_ofHom]
+        (fun f => simplexHomotopyGen c hc hc₀ f) (Over.mk (TopCat.ofHom p)) x :=
+  (simplexOverModelPresentation R B).eq_extend (G := Over.forget (TopCat.of B) ⋙ singularChains R)
+    (m := n + 1) (n := n)
+    { app X := (simplexFamilyHomotopy c X.hom.hom hc hc₀).hom n (n + 1)
+      naturality X Y g := simplexFamilyHomotopy_hom_naturality c (p := X.hom.hom) hc hc₀ g.left
+        (by rw [← Over.w g]; rfl) n (n + 1) } (Over.mk (TopCat.ofHom p)) x
 
 /-- **The boundary of the chains `h f` in dimension `0`** vanishes. -/
 theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) :
