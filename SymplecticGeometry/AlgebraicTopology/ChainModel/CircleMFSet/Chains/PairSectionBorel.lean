@@ -50,7 +50,7 @@ When `E` is contractible, the two projections of $((X \times F) \times E)/S^1$ c
 homology through `SymplecticGeometry.circleBorel.universalChainsHomologyIso`
 (`SymplecticGeometry.circleBorel.homologyMap_prodFstBase`): they are the maps
 `circleBorel.universalSnd` and `circleBorel.universalFst` of $W = (X \times E) \times F$, after
-the homeomorphism of orbit spaces that reorders the factors (`circleBorel.prodSwap`). Hence, on
+the map of orbit spaces that reorders the factors (`circleBorel.prodSwap`). Hence, on
 homology in every degree, $\Psi$ is `simplicialChainsIso` for `X` followed by
 `universalChainsHomologyIso` (`SymplecticGeometry.CircleMFSet.homologyMap_pairSectionBorel`),
 the identifications through which

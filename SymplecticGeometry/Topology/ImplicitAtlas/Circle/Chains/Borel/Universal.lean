@@ -39,7 +39,7 @@ inverse of the first composed with the second. Both maps commute with the maps i
 continuous equivariant map `f : X → X'`, which gives the naturality
 (`circleBorel.universalHomologyIso_hom_naturality`).
 
-The same two maps, read on $((X \times ES^1) \times E)/S^1$ through the homeomorphism
+The same two maps, read on $((X \times ES^1) \times E)/S^1$ through the map
 `circleBorel.prodSwap` that reorders the factors, are the projections that forget `E`
 (`circleBorel.prodFstBase`) and $ES^1$. Hence, on the homology of singular chains, the first is
 the second followed by `circleBorel.universalChainsHomologyIso`
