@@ -109,8 +109,7 @@ theorem sum_mescherSign_mul_mescherSign_eq_zero (h : IsMorseSmaleGradient g f)
   set ε : ℤ := (-1) ^ ((manifoldMorseIndex 𝓘(ℝ, E) f r + 1) *
       (finrank ℝ E - (manifoldMorseIndex 𝓘(ℝ, E) f r + 1))) *
     (-1) ^ (manifoldMorseIndex 𝓘(ℝ, E) f r * (finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f r))
-  rw [← mul_zero ε, ← h.sum_weberSign_mul_weberSign_eq_zero hmorse rfl
-      (h.contMDiff.of_le (by simp)) p r o hk,
+  rw [← mul_zero ε, ← h.sum_weberSign_mul_weberSign_eq_zero hmorse rfl p r o hk,
     mul_finsum]
   refine finsum_congr fun q ↦ ?_
   have hpq := h.finite_negGradientTrajectorySlice hf hmorse (p := p) (q := q)
