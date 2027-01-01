@@ -56,6 +56,10 @@ that family, with the coefficients of faces of the MF-set of bases.
   an equality of indices, described on points.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_faceAt_top`,
   `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_faceAt_faceAt`: the two laws of a family.
+* `SymplecticGeometry.CircleMFSet.toMFSet_cellFaceMap_apply_mk`: the face map
+  `SymplecticGeometry.MFSet.cellFaceMap` of the MF-set of total cells at `(t, ⊤)` in coordinates;
+  `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt_map`: the restriction to a face is
+  `σ` after that face map.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt_map_apply_mk`: the restriction to a
   face on points of the total cell of the face index, in coordinates: the circle coordinate is
   moved by minus the face shift.
@@ -86,6 +90,25 @@ universe v w
 namespace CircleMFSet
 
 variable (Y : CircleMFSet.{v}) (X : Type w) [TopologicalSpace X] [MulAction Circle X]
+
+-- The difference is written as in `MFSet.inv_circleShearFaceIso_apply_snd`.
+/-- The face map of total cells `MFSet.cellFaceMap` of the MF-set of total cells at `(t, ⊤)`, for
+a stratum `t` of the base cell of `i`, sends `(q, a)` to `(n, a - faceShift i t n)`, where `n` is
+the point of the face at `t` that the face identification of the bases `Y.base.faceIso i t` sends
+to `q`. -/
+theorem toMFSet_cellFaceMap_apply_mk (i : Y.base.ι) (t : (Y.base.cell i).Idx)
+    (q : Y.base.cell (Y.base.faceIdx i t)) (a : AddCircle (1 : ℝ)) :
+    Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)
+        ((q, a) : (Y.circleCell (Y.base.faceIdx i t)).total) =
+      (((inv (Y.base.faceIso i t) q).val,
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) a
+          (Y.faceShift i t (inv (Y.base.faceIso i t) q))) : (Y.circleCell i).total) := by
+  rw [MFSet.cellFaceMap_apply]
+  refine Prod.ext ?_ ?_
+  · rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_fst]
+  · rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_snd]
+    congr 2
+    exact Subtype.ext (MFSet.inv_circleShearFaceIso_apply_fst _ _ _)
 
 /-- An **equivariant map over the index** `i` of a circle MF-set `Y`, to a space `X` with an
 action of `Circle`: a continuous map from the total cell of the circle cell of `i` to
@@ -177,26 +200,30 @@ at `(t, ⊤)`, read through the inverse of the face identification of the MF-set
 `SymplecticGeometry.CircleMFSet.toMFSet`. -/
 def faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).Idx) :
     Y.EquivariantCellMap X (Y.base.faceIdx i t) where
-  map := ⟨fun x => σ.map (inv (Y.toMFSet.faceIso i
-      ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)) x).val,
-    σ.map.continuous.comp (continuous_subtypeVal.comp
-      (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.toMFSet.faceIso i
-        ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx))))).continuous)⟩
+  map := σ.map.comp (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx))
   map_add p a b := by
-    simp only [ContinuousMap.coe_mk]
-    rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_add, σ.map_add]
+    rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, MFSet.cellFaceMap_apply,
+      MFSet.cellFaceMap_apply, toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_add, σ.map_add]
     rfl
   snd_map p := by
-    simp only [ContinuousMap.coe_mk]
-    rw [σ.snd_map, ← totalMap_toMFSet_faceIso_apply, IsIso.inv_hom_id_apply]
+    rw [ContinuousMap.comp_apply, MFSet.cellFaceMap_apply, σ.snd_map,
+      ← totalMap_toMFSet_faceIso_apply, IsIso.inv_hom_id_apply]
+
+/-- The map of the restriction of `σ` to the face at `t` is the map of `σ` after the face map
+`MFSet.cellFaceMap` of the MF-set of total cells at `(t, ⊤)`. -/
+theorem faceAt_map {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).Idx) :
+    (σ.faceAt t).map =
+      σ.map.comp (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)) :=
+  (rfl)
 
 /-- The map of the restriction of `σ` to the face at `t` is the map of `σ`, read on the face of
 the total cell at `(t, ⊤)` through the inverse of the face identification of total cells. -/
 @[simp]
 theorem faceAt_map_apply {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).Idx)
     (x : (Y.circleCell (Y.base.faceIdx i t)).total) :
-    (σ.faceAt t).map x = σ.map (inv (Y.toMFSet.faceIso i ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
-  (rfl)
+    (σ.faceAt t).map x =
+      σ.map (inv (Y.toMFSet.faceIso i ((t, ⊤) : _ × PLCell.circle.Idx)) x).val := by
+  rw [faceAt_map, ContinuousMap.comp_apply, MFSet.cellFaceMap_apply]
 
 -- The difference is written as in `MFSet.inv_circleShearFaceIso_apply_snd`.
 /-- The map of the restriction of `σ` to the face at `t`, at a point `(q, a)` of the total cell of
@@ -208,12 +235,7 @@ theorem faceAt_map_apply_mk {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
       σ.map (((inv (Y.base.faceIso i t) q).val,
         HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) a
           (Y.faceShift i t (inv (Y.base.faceIso i t) q))) : (Y.circleCell i).total) := by
-  rw [faceAt_map_apply]
-  refine congrArg σ.map (Prod.ext ?_ ?_)
-  · rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_fst]
-  · rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_snd]
-    congr 2
-    exact Subtype.ext (MFSet.inv_circleShearFaceIso_apply_fst _ _ _)
+  rw [faceAt_map, ContinuousMap.comp_apply, toMFSet_cellFaceMap_apply_mk]
 
 /-- The map of the restriction of `σ` to the face at `t`, at a point `(q, 0)` of the total cell of
 the face index: the value of `σ` at `(n, 0)` moved by the rotation `-faceShift i t n`, where `n` is
