@@ -9,20 +9,22 @@ public import Mathlib.Geometry.Manifold.Instances.Real
 public import TauCeti.Geometry.Contact.Isotropic
 
 /-!
-# Horizontal embeddings of half-dimensional manifolds are Legendrian
+# Horizontal maps of half-dimensional manifolds are Legendrian
 
-Let `M` be a `(2 k + 1)`-dimensional manifold with a contact form `α`. A smooth embedding
-`f : L → M` of a nonempty manifold of dimension `k` that is horizontal for `ker α` is a Legendrian
-embedding (`TauCeti.SmoothForm.IsContactForm.isLegendrianEmbedding_of_isHorizontalMap`): the
-kernel of `α` is a contact structure
-(`TauCeti.SmoothForm.isContactForm_iff_isContactDistribution_kerDistribution`), and `L` has the
-largest dimension that Tau Ceti's bound `TauCeti.isLegendrianImmersion_iff_finrank_le` allows.
+Let `M` be a `(2 k + 1)`-dimensional manifold with a contact form `α`. A smooth immersion
+`f : L → M` of a manifold of dimension `k` that is horizontal for `ker α` is a Legendrian
+immersion (`TauCeti.SmoothForm.IsContactForm.isLegendrianImmersion_of_isHorizontalMap`), and a
+smooth embedding that is horizontal for `ker α` is a Legendrian embedding
+(`TauCeti.SmoothForm.IsContactForm.isLegendrianEmbedding_of_isHorizontalMap`). The kernel of `α`
+is a contact structure
+(`TauCeti.SmoothForm.isContactForm_iff_isContactDistribution_kerDistribution`), and the model
+spaces of `L` and `M` have the dimensions `k` and `2 k + 1` that Tau Ceti's
+`TauCeti.IsLegendrianImmersion` asks for.
 
 ## References
 
 * H. Geiges, *An Introduction to Contact Topology*, Cambridge Studies in Advanced Mathematics 109
-  (2008), Chapters 1 and 2 (isotropic and Legendrian submanifolds and the bound on their
-  dimension).
+  (2008), Chapters 1 and 2 (isotropic and Legendrian submanifolds).
 -/
 
 public section
@@ -33,23 +35,28 @@ namespace TauCeti.SmoothForm.IsContactForm
 
 variable {k : ℕ} {M L : Type*} [TopologicalSpace M]
   [ChartedSpace (EuclideanSpace ℝ (Fin (2 * k + 1))) M] [IsManifold (𝓡 (2 * k + 1)) ∞ M]
-  [TopologicalSpace L] [ChartedSpace (EuclideanSpace ℝ (Fin k)) L] [IsManifold (𝓡 k) ∞ L]
-  [Nonempty L]
+  [TopologicalSpace L] [ChartedSpace (EuclideanSpace ℝ (Fin k)) L]
+  {α : SmoothForm (𝓡 (2 * k + 1)) M ℝ 1} {f : L → M}
+
+/-- **A horizontal immersion of a half-dimensional manifold is Legendrian.** Let `M` be a
+`(2 k + 1)`-dimensional manifold with a contact form `α`, and `f : L → M` a smooth immersion
+of a manifold of dimension `k`, horizontal for `ker α`. Then `f` is a Legendrian immersion for
+`ker α`. -/
+theorem isLegendrianImmersion_of_isHorizontalMap (hα : α.IsContactForm)
+    (hf : Manifold.IsImmersion (𝓡 k) (𝓡 (2 * k + 1)) ∞ f)
+    (hfα : IsHorizontalMap (𝓡 k) α.kerDistribution f) :
+    IsLegendrianImmersion (𝓡 k) α.kerDistribution f :=
+  ⟨isContactForm_iff_isContactDistribution_kerDistribution (n := 1) |>.1 hα, hf, hfα, by simp⟩
 
 /-- **A horizontal embedding of a half-dimensional manifold is Legendrian.** Let `M` be a
 `(2 k + 1)`-dimensional manifold with a contact form `α`, and `f : L → M` a smooth embedding
-of a nonempty manifold of dimension `k`, horizontal for `ker α`. Then `f` is a Legendrian
-embedding for `ker α`. -/
-theorem isLegendrianEmbedding_of_isHorizontalMap
-    {α : SmoothForm (𝓡 (2 * k + 1)) M ℝ 1} (hα : α.IsContactForm) {f : L → M}
+of a manifold of dimension `k`, horizontal for `ker α`. Then `f` is a Legendrian embedding for
+`ker α`. -/
+theorem isLegendrianEmbedding_of_isHorizontalMap (hα : α.IsContactForm)
     (hf : Manifold.IsSmoothEmbedding (𝓡 k) (𝓡 (2 * k + 1)) ∞ f)
     (hfα : IsHorizontalMap (𝓡 k) α.kerDistribution f) :
-    IsLegendrianEmbedding (𝓡 k) α.kerDistribution f := by
-  refine (isLegendrianEmbedding_iff_of_isSmoothEmbedding hf).2 <|
-    (isLegendrianImmersion_iff_finrank_le
-      (isContactForm_iff_isContactDistribution_kerDistribution (n := 1) |>.1 hα) le_rfl
-      hf.isImmersion hfα).2 ?_
-  simp
+    IsLegendrianEmbedding (𝓡 k) α.kerDistribution f :=
+  ⟨hα.isLegendrianImmersion_of_isHorizontalMap hf.isImmersion hfα, hf.isEmbedding⟩
 
 end TauCeti.SmoothForm.IsContactForm
 

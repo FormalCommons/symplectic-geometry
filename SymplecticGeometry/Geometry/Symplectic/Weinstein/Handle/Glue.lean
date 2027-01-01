@@ -117,8 +117,9 @@ theorem exists_diffeomorph_opens_mpullback_eq_modelHandle {α : SmoothForm (𝓡
   have := isManifold_boundary (n := n) (k := 2) {p | modelHandle (k + 1) 0 a b p ≤ -c}
   obtain ⟨γ, hγ, hγL⟩ := exists_isLegendrianEmbedding_modelHandle ha hb hc hn
   obtain rfl := eq_two_mul_add_one_of_finrank_euclideanSpace_prod_eq hn
+  -- Tau Ceti's germ theorem asks for a nonempty source.
   have := NormedSpace.sphere_nonempty_rclike ℝ (E := EuclideanSpace ℝ (Fin (k + 1))) zero_le_one
-  have hΛL := (hα.isLegendrianEmbedding_of_isHorizontalMap hΛ hΛα).toIsLegendrianImmersion
+  have hΛL := hα.isLegendrianImmersion_of_isHorizontalMap hΛ.isImmersion hΛα
   have hΛe := SmoothEmbedding.coe_ofIsSmoothEmbedding Λ hΛ
   have hγe := SmoothEmbedding.coe_ofIsSmoothEmbedding γ hγL.isSmoothEmbedding
   obtain ⟨Φ, hsrc, hcomp, hpull⟩ :=

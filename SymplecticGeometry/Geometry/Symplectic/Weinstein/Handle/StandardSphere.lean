@@ -293,7 +293,6 @@ theorem exists_isLegendrianEmbedding_modelHandle {a b c : ℝ} (ha : 0 < a) (hb 
   have := isManifold_boundary (n := n) (k := 2) {p | modelHandle (k + 1) 0 a b p ≤ -c}
   obtain ⟨γ, hγ, hemb, hhor⟩ := exists_isSmoothEmbedding_isHorizontalMap_modelHandle ha hb hc hn
   obtain rfl := eq_two_mul_add_one_of_finrank_euclideanSpace_prod_eq hn
-  have := NormedSpace.sphere_nonempty_rclike ℝ (E := EuclideanSpace ℝ (Fin (k + 1))) zero_le_one
   exact ⟨γ, hγ, (isStrongFilling_modelHandle ha hb (neg_ne_zero.2 hc.ne')
     hn).isContactForm_fillingContactForm.isLegendrianEmbedding_of_isHorizontalMap hemb hhor⟩
 
