@@ -279,6 +279,24 @@ theorem HasNeckCentre.mono {s : T.ι ⊕ T.ι} {Z Z' : Set (ℕ → ℝ × ℝ)}
   · trivial
   · exact hZ h
 
+/-- **The points in a neck, with its centre among them.** Let `zQ` be an injective family of
+points of the moving points `y l` in the neck above a level `n` of `T` (`IsLevelOrNeckPoint`),
+with the centre `T.s' n` among them (`HasNeckCentre`). Then `zQ a₀ = T.s' n` for some `a₀`, and
+every other `zQ a` is the reading of some `y l` at the parent of `n` (or `y l` itself when `n` is
+the root), whose readings at `n` tend to infinity in norm along `φ`. -/
+theorem exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr {s : Type*} {zQ : s → ℕ → ℝ × ℝ}
+    (hz : Injective zQ) {y : κ → ℕ → ℝ × ℝ} {φ : ℕ → ℕ} {n : T.ι}
+    (hy : ∀ a, T.IsLevelOrNeckPoint y φ (.inr n) (zQ a))
+    (hc : T.HasNeckCentre (.inr n) (range zQ)) :
+    ∃ a₀, zQ a₀ = T.s' n ∧ ∀ a ≠ a₀, ∃ l,
+      (zQ a = fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∧
+        Tendsto (fun ν ↦ ‖T.levelCoord n (φ ν) (y l (φ ν))‖) atTop atTop := by
+  obtain ⟨a₀, ha₀⟩ := hasNeckCentre_inr_iff.1 hc
+  refine ⟨a₀, ha₀, fun a ha ↦ ?_⟩
+  rcases isLevelOrNeckPoint_inr_iff.1 (hy a) with hs | hl
+  · exact absurd (hz (hs.trans ha₀.symm)) ha
+  · exact hl
+
 /-- **Along a subsequence.** The tree of levels read along a strictly increasing `χ` has the
 centres `T.s' n ∘ χ` (`compStrictMono_s'`), so a set `Z` has the centre of a neck of it exactly
 when the set of the sequences whose readings along `χ` lie in `Z` has the centre of that neck
@@ -701,8 +719,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     α W P S V hS hS0 ↦ ?_⟩
   -- The components, given for every `k`, are taken along `χ`.
   have H' := (H hη hχ hz T hT.isBalanced hT.isAttached).2
-  obtain ⟨φ₁, hφ₁, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', hp', hpar', hval, hneck,
-      hdiv⟩ :=
+  obtain ⟨φ₁, hφ₁, r, -, -, s, t, hdisj, hst, ⟨j, q', hj, -⟩, n', m', p', hp', hpar', hval,
+      hneck, hdiv, -⟩ :=
     H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
       (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
       (fun l ↦ (hy l).comp_strictMono hχ) (fun l ↦ (hq l).comp hχ.tendsto_atTop)

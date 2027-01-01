@@ -490,8 +490,7 @@ lemma hasDesc_localChainCycleCrossRestriction (S : Set Y) (p : ℤ) :
     Category.assoc]
   obtain _ | m := b
   · -- for `b = 0` the target vanishes in cochain degree `p + 1`
-    refine (isZero_extend_X _ _ _ fun i h ↦ ?_).eq_of_tgt _ _
-    simp only [ComplexShape.embeddingUpIntLE_f, CharP.cast_eq_zero, zero_add] at h
+    refine (CochainComplex.isZero_of_isStrictlyLE _ ((0 : ℕ) + p) _ ?_).eq_of_tgt _ _
     lia
   · have hm : (ComplexShape.embeddingUpIntLE ((m + 1 : ℕ) + p)).f m = p + 1 := by
       simp only [ComplexShape.embeddingUpIntLE_f]
