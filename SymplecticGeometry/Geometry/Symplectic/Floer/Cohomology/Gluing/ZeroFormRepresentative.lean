@@ -12,10 +12,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Zer
 
 Let `x` be a thickened trajectory, with frames `Φ` on its cylinders, bundle atlases `𝒜` on its
 spheres, a weight `κ` and an exponent `2 < r`. An element `η = (f, θ)` of the codomain
-`(∀ i, Lp F r stripMeasure) × (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)` of the weighted
-realization `x.sobolevL Φ 𝒜 κ r` gives, at the gluing parameter `0`, a family of representatives
-in `GluingParam.GluedFormProduct` (`Gluing/GluedNorm.lean`), the product over the pieces of the
-glued domain of the spaces that measure `(0,1)`-forms:
+`ThickenedTrajectory.SobolevFormProduct F 𝒜 r` of the weighted realization `x.sobolevL Φ 𝒜 κ r`
+gives, at the gluing parameter `0`, a family of representatives in `GluingParam.GluedFormProduct`
+(`Gluing/GluedNorm.lean`), the product over the pieces of the glued domain of the spaces that
+measure `(0,1)`-forms:
 
 * on the core of each sphere `a`, the Sobolev `(0,1)`-form `θ a`: at the parameter `0` the core
   is that of `x.domain` (`GluingParam.core_deformDomain_zero`);
@@ -54,11 +54,7 @@ relation with the read-back `GluingParam.glueCylinderForm` and the glued weight 
 ## Main results
 
 * `GluingParam.gluedFormSeminorm_sobolevCodomainZeroRepL_le`: the seminorm of the glued domain of
-  the family is at most `∑ a, ‖θ a‖ + 2 (ℓ + 1) ‖f‖`, with `ℓ + 1` the number of cylinders, plus
-  the seminorms of the components `N η` at the bubble nodes. The bound is stated through the norms
-  of the components, since the search for the norm of the product over the spheres of
-  `zeroOneSobolevSections` does not end within the default limits; each of them is at most the
-  norm of `η`.
+  the family is at most `C ‖η‖` plus the seminorms of the components `N η` at the bubble nodes.
 
 ## References
 
@@ -118,13 +114,10 @@ parameter `0`**: for `η = (f, θ)` in the codomain of `x.sobolevL Φ 𝒜 κ r`
 (`GluingParam.isEmpty_smoothedBubbleNode_zero`), and of the given `N η` at the bubble nodes. It is
 linear in `η`. -/
 def sobolevCodomainZeroRepL
-    (N : ((∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) →ₗ[ℝ]
+    (N : SobolevFormProduct F 𝒜 r →ₗ[ℝ]
       ({f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ (0 : x.GluingParam).nodeParam f = 0} →
         endFormSpace F r δ × endFormSpace F r δ)) :
-    ((∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) →ₗ[ℝ]
-      (0 : x.GluingParam).GluedFormProduct F 𝒜 r δ ρ₀ :=
+    SobolevFormProduct F 𝒜 r →ₗ[ℝ] (0 : x.GluingParam).GluedFormProduct F 𝒜 r δ ρ₀ :=
   LinearMap.snd ℝ _ _ |>.prod <| LinearMap.fst ℝ _ _ |>.prod <|
     (LinearMap.pi fun i ↦ LinearMap.proj i.val ∘ₗ LinearMap.fst ℝ _ _).prod (LinearMap.prod 0 N)
 
@@ -133,52 +126,49 @@ variable {𝒜 r F δ ρ₀}
 open Classical in
 @[simp]
 theorem sobolevCodomainZeroRepL_apply
-    (N : ((∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) →ₗ[ℝ]
+    (N : SobolevFormProduct F 𝒜 r →ₗ[ℝ]
       ({f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ (0 : x.GluingParam).nodeParam f = 0} →
         endFormSpace F r δ × endFormSpace F r δ))
-    (η : (∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) :
+    (η : SobolevFormProduct F 𝒜 r) :
     sobolevCodomainZeroRepL F 𝒜 r δ ρ₀ N η = (η.2, η.1, fun i ↦ η.1 i.val, 0, N η) :=
   (rfl)
 
 /-! ### The bound -/
 
 /-- **The seminorm of the glued domain of the family of representatives at the parameter `0` is
-bounded by the norms of the components**: for `η = (f, θ)` in the codomain of
-`x.sobolevL Φ 𝒜 κ r`, the seminorm of the glued domain on `(0,1)`-forms of
-`GluingParam.sobolevCodomainZeroRepL … N η` is at most the sum of the norms `‖θ a‖` over the
-spheres, plus `2 (ℓ + 1) ‖f‖`, with `ℓ + 1` the number of cylinders of `x.domain`, plus the
-weighted end seminorms of the two components of each `N η e` at the bubble nodes: each sphere
-core and each cylinder core is measured once, and each glued cylinder, of which there are at
-most as many as cylinders, once on its necks and ends. -/
+bounded by the norm**: for `η = (f, θ)` in the codomain of `x.sobolevL Φ 𝒜 κ r`, the seminorm of
+the glued domain on `(0,1)`-forms of `GluingParam.sobolevCodomainZeroRepL … N η` is at most
+`(s + 2 (ℓ + 1)) ‖η‖`, with `s` the number of spheres and `ℓ + 1` the number of cylinders of
+`x.domain`, plus the weighted end seminorms of the two components of each `N η e` at the bubble
+nodes: each sphere core and each cylinder core is measured once, and each glued cylinder, of which
+there are at most as many as cylinders, once on its necks and ends. -/
 theorem gluedFormSeminorm_sobolevCodomainZeroRepL_le
-    (N : ((∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) →ₗ[ℝ]
+    (N : SobolevFormProduct F 𝒜 r →ₗ[ℝ]
       ({f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ (0 : x.GluingParam).nodeParam f = 0} →
         endFormSpace F r δ × endFormSpace F r δ))
-    (η : (∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) :
+    (η : SobolevFormProduct F 𝒜 r) :
     (0 : x.GluingParam).gluedFormSeminorm F 𝒜 r δ ρ₀ (sobolevCodomainZeroRepL F 𝒜 r δ ρ₀ N η) ≤
-      ∑ a, ‖η.2 a‖ + 2 * (x.domain.length + 1) * ‖η.1‖ +
+      (Fintype.card {a : x.domain.V // a ∉ range x.domain.cylinders} +
+          2 * (x.domain.length + 1) : ℝ) * ‖η‖ +
         ∑ e, (endFormSeminorm r δ (N η e).1 + endFormSeminorm r δ (N η e).2) := by
   classical
   have h₁ : ∑ a, (0 : x.GluingParam).sphereCoreFormSeminorm (𝒜 a) r ρ₀ a.val (η.2 a) ≤
-      ∑ a, ‖η.2 a‖ :=
-    Finset.sum_le_sum fun a _ ↦ (0 : x.GluingParam).sphereCoreFormSeminorm_le_norm
-      (𝒜 a) r ρ₀ a.val (η.2 a)
+      Fintype.card {a : x.domain.V // a ∉ range x.domain.cylinders} * ‖η‖ := by
+    refine (Finset.sum_le_sum fun a _ ↦ ((0 : x.GluingParam).sphereCoreFormSeminorm_le_norm
+      (𝒜 a) r ρ₀ a.val (η.2 a)).trans (η.norm_snd_apply_le a)).trans_eq ?_
+    simp
   have h₂ : ∑ i, Lp.restrictSeminorm ℝ ((0 : x.GluingParam).cylinderCore ρ₀ i) (η.1 i) ≤
-      (x.domain.length + 1) * ‖η.1‖ := by
+      (x.domain.length + 1) * ‖η‖ := by
     refine (Finset.sum_le_sum fun i _ ↦ (Lp.restrictSeminorm_le_norm ℝ _
-      (η.1 i)).trans (norm_le_pi_norm η.1 i)).trans_eq ?_
+      (η.1 i)).trans (η.norm_fst_apply_le i)).trans_eq ?_
     simp
   have h₃ : ∑ i : {i : Fin (x.domain.length + 1) // (0 : x.GluingParam).deformCylinderIndex i =
         (0 : x.GluingParam).deformDomain.glueRunStart (0 : x.GluingParam).glueBreakParam
           (0 : x.GluingParam).nodeParam ((0 : x.GluingParam).cylinderClass i)},
       Lp.restrictSeminorm ℝ ((0 : x.GluingParam).glueCylinderEnds ρ₀ i.val) (η.1 i.val) ≤
-        (x.domain.length + 1) * ‖η.1‖ := by
-    refine (Finset.sum_le_sum (g := fun _ ↦ ‖η.1‖) fun i _ ↦
-      (Lp.restrictSeminorm_le_norm ℝ _ (η.1 i.val)).trans (norm_le_pi_norm η.1 i.val)).trans ?_
+        (x.domain.length + 1) * ‖η‖ := by
+    refine (Finset.sum_le_sum (g := fun _ ↦ ‖η‖) fun i _ ↦
+      (Lp.restrictSeminorm_le_norm ℝ _ (η.1 i.val)).trans (η.norm_fst_apply_le i.val)).trans ?_
     rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
     gcongr
     exact_mod_cast (Fintype.card_le_of_injective _ Subtype.val_injective).trans
