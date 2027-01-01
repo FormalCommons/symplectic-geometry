@@ -396,12 +396,9 @@ theorem sliceOrientationSheafIso_comm_of_homeomorph
     f.toContinuousMap _ f'.toContinuousMap _ _ _ cY cY' hθ hθ' hN' hN ψC hψC ψ hψ
     (fun x ↦ ConcreteCategory.congr_hom hsqI x)
   -- write both squares the other way round, as `key` has them
-  have eJ := congrArg Iso.hom
-    (Sheaf.pullbackCompIsoOfComm_symm_app hsqJ.symm (orientationSheaf k Z IZ))
-  have eI := congrArg Iso.hom
-    (Sheaf.pullbackCompIsoOfComm_symm_app hsqI (orientationSheaf k Z' IZ'))
-  rw [Iso.app_hom, Iso.symm_hom, Iso.app_hom] at eJ eI
-  rw [← eJ, eI, Sheaf.pullbackCompIsoOfComm_hom_app, Sheaf.pullbackCompIsoOfComm_inv_app]
+  rw [Sheaf.pullbackCompIsoOfComm_symm_hom_app hsqJ.symm (orientationSheaf k Z IZ),
+    ← Sheaf.pullbackCompIsoOfComm_symm_hom_app hsqI (orientationSheaf k Z' IZ'),
+    Sheaf.pullbackCompIsoOfComm_hom_app, Sheaf.pullbackCompIsoOfComm_inv_app]
   simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id,
     Functor.map_comp, Category.assoc] at key ⊢
   exact key

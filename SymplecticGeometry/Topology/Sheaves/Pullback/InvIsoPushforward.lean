@@ -140,8 +140,7 @@ theorem homEquiv_symm_pullbackCompPushforwardIsoOfComm_inv_app (H : X ≅ Y) {f 
   rw [pullbackCompPushforwardIsoOfComm_inv_app, ← Category.assoc,
     Adjunction.homEquiv_naturality_right_symm,
     homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforwardHom_hom_app _ w.symm,
-    ← pullbackCompIsoOfComm_hom_app, ← Iso.app_hom, ← pullbackCompIsoOfComm_symm_app, Iso.app_hom,
-    Iso.symm_hom]
+    ← pullbackCompIsoOfComm_hom_app, pullbackCompIsoOfComm_symm_hom_app]
 
 end TopCat.Sheaf
 
