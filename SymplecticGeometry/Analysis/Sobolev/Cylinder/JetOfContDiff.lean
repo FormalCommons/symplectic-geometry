@@ -41,8 +41,12 @@ everywhere solution of a first-order equation on the strip, then the map is a cl
 (`TauCeti.CylinderSobolev.W1p_le_stripW1p`), so the result is a special case of
 `TauCeti.StripSobolev.ae_eq_jet_of_fst_ae_eq`. Periodicity of `ζ₀` is not needed. For
 `2 < p < ∞`, the continuous representative agrees almost everywhere with the value of `x`
-(`TauCeti.CylinderSobolev.fst_ae_eq_continuousValue`), so it can play the part of `ζ₀`. With
-`ζ₀ = 0`, the first result shows that the value map of `W^{1,p}` is injective.
+(`TauCeti.CylinderSobolev.fst_ae_eq_continuousValue`), so it can play the part of `ζ₀`. The
+value map of `W^{1,p}` is injective because the inclusion into the strip
+(`TauCeti.CylinderSobolev.toStripW1p`) is injective and Tau Ceti proves the strip case for every
+`p` (`TauCeti.StripSobolev.valueL_injective`). This follows Tau Ceti's proof of
+`TauCeti.CylinderSobolev.valueL_injective`, the case `p = 2`, through
+`TauCeti.CylinderSobolev.valueL_eq_strip`, which `valueL_eq_strip_toStripW1p` extends to every `p`.
 
 For the pointwise equation, the continuous, periodic map `z ↦ a z (jet ζ z) - g z` vanishes almost
 everywhere on the strip, hence everywhere (`TauCeti.CylinderSobolev.eq_zero_of_ae_eq_zero`). This
@@ -89,20 +93,22 @@ theorem ae_eq_jet_continuousValue_of_contDiffOn (hp : 2 < p) (hpt : p ≠ ∞) (
       StripSobolev.jet (continuousValue p x) :=
   ae_eq_jet_of_fst_ae_eq x.property hx (fst_ae_eq_continuousValue hp hpt x)
 
+omit [CompleteSpace V] in
+/-- The value of an element of `W^{1,p}` of the cylinder is its value as an element of
+`W^{1,p}` of the strip with free boundary conditions, for every `1 ≤ p ≤ ∞`. Tau Ceti's
+`TauCeti.CylinderSobolev.valueL_eq_strip` is the case `p = 2`. -/
+theorem valueL_eq_strip_toStripW1p (x : W1p V p) :
+    valueL p x = StripSobolev.valueL ⊤ ⊤ p (toStripW1p V p x) := by
+  refine Lp.ext ((coeFn_valueL x).trans ?_)
+  filter_upwards [StripSobolev.coeFn_valueL (toStripW1p V p x)] with z hz
+  rw [hz, coe_toStripW1p]
+
 /-- **An element of `W^{1,p}` of the cylinder is determined by its value**, for every
 `1 ≤ p ≤ ∞`: the value map `(ξ, ξ_s, ξ_t) ↦ ξ` is injective on `W1p V p`. Tau Ceti's
 `TauCeti.CylinderSobolev.valueL_injective` is the case `p = 2`. -/
-theorem valueL_injective' : Function.Injective (valueL (V := V) p) := by
-  refine (injective_iff_map_eq_zero _).2 fun x hx ↦ Subtype.ext (Lp.ext ?_)
-  have h0 : valueL p x =ᵐ[StripSobolev.stripMeasure] 0 := by
-    rw [hx]
-    exact Lp.coeFn_zero _ _ _
-  have hjet := ae_eq_jet_of_fst_ae_eq x.property (ζ₀ := 0) contDiffOn_const (by
-    filter_upwards [coeFn_valueL x, h0] with z h₁ h₂
-    rw [← h₁, h₂, Pi.zero_apply])
-  filter_upwards [hjet, Lp.coeFn_zero (V × V × V) p StripSobolev.stripMeasure] with z h₁ h₂
-  rw [h₁, ZeroMemClass.coe_zero, h₂, Pi.zero_apply, StripSobolev.jet_apply]
-  simp
+theorem valueL_injective' : Function.Injective (valueL (V := V) p) := fun x y h ↦
+  (toStripW1p V p).injective <| StripSobolev.valueL_injective (F₀ := ⊤) (F₁ := ⊤) <| by
+    rw [← valueL_eq_strip_toStripW1p, ← valueL_eq_strip_toStripW1p, h]
 
 section NormedSpace
 open TauCeti.StripSobolev (jet continuous_jet stripMeasure)

@@ -587,9 +587,7 @@ theorem coeFn_firstOrderL (x : Wkp F p (k + 1)) :
 theorem firstOrderL_toWkp (ξ : smoothTestSection F) :
     firstOrderL F p k (toWkp p (k + 1) ξ) =
       TauCeti.CylinderSobolev.toW1p p (Submodule.inclusion smoothTestSection_le_testSection ξ) :=
-  Subtype.ext <| by
-    rw [coe_firstOrderL, coe_toWkp, compLpL_firstOrderL_iteratedJetLp,
-      TauCeti.StripSobolev.coe_toJetClosure]
+  by rw [firstOrderL_def, sliceL_toWkp]; congr 2
 
 /-- The value of the `W^{1,p}` part of an element of `W^{k+1,p}` is its value. -/
 @[simp]
