@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Calculus.BumpFunction.Flattening
+public import SymplecticGeometry.Analysis.Calculus.BumpFunction.FlatteningCutoff
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNeck.Branch.Motion
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # The neck map of a bubble node
@@ -18,8 +18,9 @@ and `g` a gluing parameter of `x` with node parameter `τ = g.nodeParam f`. The 
 sides, in the coordinates centred at the two flag points and in the extended chart of `M` at the
 value `c` of `x.u` at the node. Following Pardon [Pardon2016], §C.6, the map on the neck of the
 plumbing `w w' = τ` flattens both: it is the two-sided flattening
-`annulusFlatten bubbleNeckCutoff (x.branchMap f b) (x.branchMap f !b) τ ρ`
-(`Analysis/Calculus/BumpFunction/Flattening.lean`) carried back to `M` by the inverse of the
+`annulusFlatten flatteningCutoff (x.branchMap f b) (x.branchMap f !b) τ ρ`
+(`Analysis/Calculus/BumpFunction/Flattening.lean`), with the cut-off `flatteningCutoff`
+(`Analysis/Calculus/BumpFunction/FlatteningCutoff.lean`), carried back to `M` by the inverse of the
 chart, `GluingParam.bubbleNeckMap`. Here `b` is the side whose coordinate `w` the map is read in,
 and the other side has the coordinate `τ / w`.
 
@@ -40,8 +41,8 @@ may move while the node stays a node.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.bubbleNeckCutoff`: the cut-off of the
-  flattening, `0` on `(-∞, 1]` and `1` on `[2, ∞)`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.IsBubbleNeckRadius`: the properties of a radius
+  at which the bubble node can be flattened, as a structure with one field for each.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.bubbleNeckRadius`: the radius below which the
   scale of the flattening is taken.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.bubbleNeckMap`: the neck map.
@@ -81,29 +82,6 @@ namespace Floer
 
 namespace ThickenedTrajectory
 
-/-- **The cut-off of the bubble necks**: `t ↦ Real.smoothTransition (t - 1)`, a smooth function
-that vanishes on `(-∞, 1]`, equals `1` on `[2, ∞)` and takes values in `[0, 1]`. -/
-def bubbleNeckCutoff (t : ℝ) : ℝ :=
-  Real.smoothTransition (t - 1)
-
-theorem bubbleNeckCutoff_def (t : ℝ) : bubbleNeckCutoff t = Real.smoothTransition (t - 1) :=
-  (rfl)
-
-theorem bubbleNeckCutoff_of_le_one {t : ℝ} (ht : t ≤ 1) : bubbleNeckCutoff t = 0 :=
-  Real.smoothTransition.zero_of_nonpos (by linarith)
-
-theorem bubbleNeckCutoff_of_two_le {t : ℝ} (ht : 2 ≤ t) : bubbleNeckCutoff t = 1 :=
-  Real.smoothTransition.one_of_one_le (by linarith)
-
-theorem bubbleNeckCutoff_nonneg (t : ℝ) : 0 ≤ bubbleNeckCutoff t :=
-  Real.smoothTransition.nonneg _
-
-theorem bubbleNeckCutoff_le_one (t : ℝ) : bubbleNeckCutoff t ≤ 1 :=
-  Real.smoothTransition.le_one _
-
-theorem contDiff_bubbleNeckCutoff {n : ℕ∞} : ContDiff ℝ n bubbleNeckCutoff :=
-  Real.smoothTransition.contDiff.comp (contDiff_id.sub contDiff_const)
-
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
@@ -122,25 +100,33 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 read `x.u` in the chart through the domain motion of every small motion, are smooth, and stay
 so close to the centre of the chart that every point `c + s (v₁ - c) + t (v₂ - c)` with
 `s, t ∈ [0, 1]` and values `v₁`, `v₂` of the two branch maps there lies in its target. -/
-def IsBubbleNeckRadius (r : ℝ) : Prop :=
-  4 * r ≤ x.motionRadius ∧
-    (∀ (g : x.GluingParam) (hy : g.IsSmallMotion), ∀ w ∈ ball (0 : ℂ) (4 * r), ∀ b,
+structure IsBubbleNeckRadius (r : ℝ) : Prop where
+  /-- Four times the radius is at most the motion radius. -/
+  four_mul_le_motionRadius : 4 * r ≤ x.motionRadius
+  /-- On the disc of radius `4 r`, each branch map reads `x.u` in the chart through the domain
+  motion of every small motion. -/
+  branchMap_eq_extChartAt : ∀ (g : x.GluingParam) (hy : g.IsSmallMotion),
+    ∀ w ∈ ball (0 : ℂ) (4 * r), ∀ b,
       ∃ h : Quotient.mk (gluedRelSetoid x.domain.data)
           ⟨(flagPoint x.domain.data (f.val, b)).1,
             (g.domainMotion hy (flagPoint x.domain.data (f.val, b)).1).symm
               (g.deformDomain.centeredPoint ((f.val, b) : x.domain.Flag × Bool) w).2⟩ ∈
             x.domain.punctured,
         x.u ⟨_, h⟩ ∈ (extChartAt I (x.u (x.domain.nodePoint f))).source ∧
-          x.branchMap f b w = extChartAt I (x.u (x.domain.nodePoint f)) (x.u ⟨_, h⟩)) ∧
-    (∀ b, ContDiffOn ℝ (⊤ : ℕ∞) (x.branchMap f b) (ball (0 : ℂ) (4 * r))) ∧
-    ∀ w₁ ∈ ball (0 : ℂ) (4 * r), ∀ w₂ ∈ ball (0 : ℂ) (4 * r), ∀ b, ∀ s ∈ Icc (0 : ℝ) 1,
-      ∀ t ∈ Icc (0 : ℝ) 1,
-        extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)) +
-            s • (x.branchMap f b w₁ -
-              extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f))) +
-            t • (x.branchMap f (!b) w₂ -
-              extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f))) ∈
-          (extChartAt I (x.u (x.domain.nodePoint f))).target
+          x.branchMap f b w = extChartAt I (x.u (x.domain.nodePoint f)) (x.u ⟨_, h⟩)
+  /-- Both branch maps are smooth on the disc of radius `4 r`. -/
+  contDiffOn_branchMap : ∀ b, ContDiffOn ℝ (⊤ : ℕ∞) (x.branchMap f b) (ball (0 : ℂ) (4 * r))
+  /-- Every point `c + s (v₁ - c) + t (v₂ - c)` with `s, t ∈ [0, 1]`, `c` the centre of the chart
+  and `v₁`, `v₂` values of the two branch maps on the disc of radius `4 r`, lies in the target
+  of the chart. -/
+  add_smul_mem_target : ∀ w₁ ∈ ball (0 : ℂ) (4 * r), ∀ w₂ ∈ ball (0 : ℂ) (4 * r), ∀ b,
+    ∀ s ∈ Icc (0 : ℝ) 1, ∀ t ∈ Icc (0 : ℝ) 1,
+      extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)) +
+          s • (x.branchMap f b w₁ -
+            extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f))) +
+          t • (x.branchMap f (!b) w₂ -
+            extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f))) ∈
+        (extChartAt I (x.u (x.domain.nodePoint f))).target
 
 /-- Some `r > 0` is a radius at which the bubble node `f` can be flattened. -/
 theorem exists_pos_isBubbleNeckRadius : ∃ r > 0, x.IsBubbleNeckRadius f r := by
@@ -166,7 +152,7 @@ theorem exists_pos_isBubbleNeckRadius : ∃ r > 0, x.IsBubbleNeckRadius f r := b
     have := x.motionRadius_pos
     positivity
   have h4r : 4 * r = min (min x.motionRadius r₁) (min r₂ r₃) := by ring
-  refine ⟨r, hr, ?_, ?_, ?_, ?_⟩
+  refine ⟨r, hr, ⟨?_, ?_, ?_, ?_⟩⟩
   · rw [h4r]
     exact (min_le_left _ _).trans (min_le_left _ _)
   · refine fun g hy w hw b ↦ hb₁ g hy w (ball_subset_ball ?_ hw) b
@@ -209,7 +195,41 @@ theorem isBubbleNeckRadius_bubbleNeckRadius : x.IsBubbleNeckRadius f (x.bubbleNe
 
 /-- Four times the radius of the neck of a bubble node is at most the motion radius. -/
 theorem four_mul_bubbleNeckRadius_le : 4 * x.bubbleNeckRadius f ≤ x.motionRadius :=
-  (x.isBubbleNeckRadius_bubbleNeckRadius f).1
+  (x.isBubbleNeckRadius_bubbleNeckRadius f).four_mul_le_motionRadius
+
+/-- On the disc of four times the radius of the neck, each branch map reads `x.u` in the chart
+through the domain motion of every small motion. -/
+theorem branchMap_eq_extChartAt_of_norm_lt_four_mul_bubbleNeckRadius (g : x.GluingParam)
+    (hy : g.IsSmallMotion) {w : ℂ} (hw : ‖w‖ < 4 * x.bubbleNeckRadius f) (b : Bool) :
+    ∃ h : Quotient.mk (gluedRelSetoid x.domain.data)
+        ⟨(flagPoint x.domain.data (f.val, b)).1,
+          (g.domainMotion hy (flagPoint x.domain.data (f.val, b)).1).symm
+            (g.deformDomain.centeredPoint ((f.val, b) : x.domain.Flag × Bool) w).2⟩ ∈
+          x.domain.punctured,
+      x.u ⟨_, h⟩ ∈ (extChartAt I (x.u (x.domain.nodePoint f))).source ∧
+        x.branchMap f b w = extChartAt I (x.u (x.domain.nodePoint f)) (x.u ⟨_, h⟩) :=
+  (x.isBubbleNeckRadius_bubbleNeckRadius f).branchMap_eq_extChartAt g hy w
+    (mem_ball_zero_iff.2 hw) b
+
+/-- Both branch maps are smooth on the disc of four times the radius of the neck. -/
+theorem contDiffOn_branchMap_ball_four_mul_bubbleNeckRadius (b : Bool) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (x.branchMap f b) (ball (0 : ℂ) (4 * x.bubbleNeckRadius f)) :=
+  (x.isBubbleNeckRadius_bubbleNeckRadius f).contDiffOn_branchMap b
+
+/-- On the disc of four times the radius of the neck, every point `c + s (v₁ - c) + t (v₂ - c)`
+with `s, t ∈ [0, 1]`, `c` the centre of the chart and `v₁`, `v₂` values of the two branch
+maps, lies in the target of the chart. -/
+theorem add_smul_branchMap_mem_target {w₁ w₂ : ℂ} (hw₁ : ‖w₁‖ < 4 * x.bubbleNeckRadius f)
+    (hw₂ : ‖w₂‖ < 4 * x.bubbleNeckRadius f) (b : Bool) {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
+    (ht : t ∈ Icc (0 : ℝ) 1) :
+    extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)) +
+        s • (x.branchMap f b w₁ -
+          extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f))) +
+        t • (x.branchMap f (!b) w₂ -
+          extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f))) ∈
+      (extChartAt I (x.u (x.domain.nodePoint f))).target :=
+  (x.isBubbleNeckRadius_bubbleNeckRadius f).add_smul_mem_target w₁ (mem_ball_zero_iff.2 hw₁) w₂
+    (mem_ball_zero_iff.2 hw₂) b s hs t ht
 
 namespace GluingParam
 
@@ -222,11 +242,11 @@ in the coordinate `w`, and of that of the other side, in the coordinate `τ / w`
 lie in `(0, x.bubbleNeckRadius f]`. -/
 def bubbleNeckMap (b : Bool) (ρ : ℝ) (w : ℂ) : M :=
   (extChartAt I (x.u (x.domain.nodePoint f))).symm
-    (annulusFlatten bubbleNeckCutoff (x.branchMap f b) (x.branchMap f !b) (g.nodeParam f.val) ρ w)
+    (annulusFlatten flatteningCutoff (x.branchMap f b) (x.branchMap f !b) (g.nodeParam f.val) ρ w)
 
 theorem bubbleNeckMap_def (b : Bool) (ρ : ℝ) (w : ℂ) :
     g.bubbleNeckMap f b ρ w = (extChartAt I (x.u (x.domain.nodePoint f))).symm
-      (annulusFlatten bubbleNeckCutoff (x.branchMap f b) (x.branchMap f !b)
+      (annulusFlatten flatteningCutoff (x.branchMap f b) (x.branchMap f !b)
         (g.nodeParam f.val) ρ w) :=
   (rfl)
 
@@ -250,10 +270,10 @@ theorem bubbleNeckMap_eq_of_two_mul_le_norm (hy : g.IsSmallMotion) (b : Bool) (h
           x.domain.punctured,
       g.bubbleNeckMap f b ρ w = x.u ⟨_, h⟩ := by
   obtain ⟨h, hs, heq⟩ :=
-    (x.isBubbleNeckRadius_bubbleNeckRadius f).2.1 g hy w (mem_ball_zero_iff.2 hw') b
+    x.branchMap_eq_extChartAt_of_norm_lt_four_mul_bubbleNeckRadius f g hy hw' b
   refine ⟨h, ?_⟩
-  rw [bubbleNeckMap_def, annulusFlatten_eq_left hρ (fun _ ↦ bubbleNeckCutoff_of_le_one)
-    (fun _ ↦ bubbleNeckCutoff_of_two_le) hw hτ, heq, PartialEquiv.left_inv _ hs]
+  rw [bubbleNeckMap_def, annulusFlatten_eq_left hρ (fun _ ↦ flatteningCutoff_of_le_one)
+    (fun _ ↦ flatteningCutoff_of_two_le) hw hτ, heq, PartialEquiv.left_inv _ hs]
 
 /-- **The neck map is `x.u` on the other end of the neck**, read from the other side: for
 `0 < ρ`, `‖w‖ ≤ ρ` and `2 ρ ≤ ‖τ / w‖ < 4 x.bubbleNeckRadius f`, `τ = g.nodeParam f`, the neck
@@ -270,11 +290,11 @@ theorem bubbleNeckMap_eq_of_two_mul_le_norm_div (hy : g.IsSmallMotion) (b : Bool
               (g.nodeParam f.val / w)).2⟩ ∈
           x.domain.punctured,
       g.bubbleNeckMap f b ρ w = x.u ⟨_, h⟩ := by
-  obtain ⟨h, hs, heq⟩ := (x.isBubbleNeckRadius_bubbleNeckRadius f).2.1 g hy _
-    (mem_ball_zero_iff.2 hτw') (!b)
+  obtain ⟨h, hs, heq⟩ :=
+    x.branchMap_eq_extChartAt_of_norm_lt_four_mul_bubbleNeckRadius f g hy hτw' (!b)
   refine ⟨h, ?_⟩
   rw [bubbleNeckMap_def, annulusFlatten_eq_right (x.branchMap_zero_eq f b (!b)) hρ
-    (fun _ ↦ bubbleNeckCutoff_of_le_one) (fun _ ↦ bubbleNeckCutoff_of_two_le) hw hτw, heq,
+    (fun _ ↦ flatteningCutoff_of_le_one) (fun _ ↦ flatteningCutoff_of_two_le) hw hτw, heq,
     PartialEquiv.left_inv _ hs]
 
 /-- **The two sides of the neck agree under the plumbing.** For `τ = g.nodeParam f ≠ 0`, the
@@ -290,7 +310,7 @@ theorem bubbleNeckMap_not_div (hτ : g.nodeParam f.val ≠ 0) (b : Bool) (w : �
 theorem bubbleNeckMap_eq_of_norm_le (b : Bool) (hρ : 0 < ρ) {w : ℂ} (hw : ‖w‖ ≤ ρ)
     (hτ : ‖g.nodeParam f.val‖ ≤ ρ * ‖w‖) :
     g.bubbleNeckMap f b ρ w = x.u (x.domain.nodePoint f) := by
-  rw [bubbleNeckMap_def, annulusFlatten_eq_of_norm_le hρ (fun _ ↦ bubbleNeckCutoff_of_le_one) hw hτ,
+  rw [bubbleNeckMap_def, annulusFlatten_eq_of_norm_le hρ (fun _ ↦ flatteningCutoff_of_le_one) hw hτ,
     x.branchMap_zero, extChartAt_to_inv]
 
 /-- The neck map at a node with `τ = g.nodeParam f = 0` is the one-sided flattening of the branch
@@ -298,11 +318,11 @@ map of the side `b`, carried back to `M`: at that node the other side adds nothi
 theorem bubbleNeckMap_of_nodeParam_eq_zero (hτ : g.nodeParam f.val = 0) (b : Bool) (ρ : ℝ)
     (w : ℂ) :
     g.bubbleNeckMap f b ρ w = (extChartAt I (x.u (x.domain.nodePoint f))).symm
-      (cutoffFlatten bubbleNeckCutoff (x.branchMap f b) ρ w) := by
+      (cutoffFlatten flatteningCutoff (x.branchMap f b) ρ w) := by
   rw [bubbleNeckMap_def, annulusFlatten_def, hτ]
   simp only [zero_div]
   rw [cutoffFlatten_apply _ _ _ 0,
-    norm_zero, zero_div, bubbleNeckCutoff_of_le_one zero_le_one, zero_smul, add_zero, sub_self,
+    norm_zero, zero_div, flatteningCutoff_of_le_one zero_le_one, zero_smul, add_zero, sub_self,
     add_zero]
 
 /-- **The neck map is smooth on the punctured annulus.** For every scale `ρ`, the
@@ -313,25 +333,25 @@ theorem contMDiffOn_bubbleNeckMap (b : Bool) :
     ContMDiffOn 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (g.bubbleNeckMap f b ρ)
       {w | w ≠ 0 ∧ ‖w‖ < 4 * x.bubbleNeckRadius f ∧
         ‖g.nodeParam f.val / w‖ < 4 * x.bubbleNeckRadius f} := by
-  obtain ⟨-, -, hsmooth, htarget⟩ := x.isBubbleNeckRadius_bubbleNeckRadius f
+  have hsmooth := x.contDiffOn_branchMap_ball_four_mul_bubbleNeckRadius f
   set U := {w : ℂ | w ≠ 0 ∧ ‖w‖ < 4 * x.bubbleNeckRadius f ∧
     ‖g.nodeParam f.val / w‖ < 4 * x.bubbleNeckRadius f}
-  have hF : ContDiffOn ℝ (⊤ : ℕ∞) (annulusFlatten bubbleNeckCutoff (x.branchMap f b)
+  have hF : ContDiffOn ℝ (⊤ : ℕ∞) (annulusFlatten flatteningCutoff (x.branchMap f b)
       (x.branchMap f !b) (g.nodeParam f.val) ρ) U := by
-    refine contDiffOn_annulusFlatten (fun _ ↦ bubbleNeckCutoff_of_le_one)
-      contDiff_bubbleNeckCutoff (fun w hw ↦ hw.1) ((hsmooth b).mono fun w hw ↦ ?_)
+    refine contDiffOn_annulusFlatten (fun _ ↦ flatteningCutoff_of_le_one)
+      contDiff_flatteningCutoff (fun w hw ↦ hw.1) ((hsmooth b).mono fun w hw ↦ ?_)
       ((hsmooth (!b)).mono ?_)
     · exact mem_ball_zero_iff.2 hw.2.1
     · rintro _ ⟨w, hw, rfl⟩
       exact mem_ball_zero_iff.2 hw.2.2
-  have hmaps : MapsTo (annulusFlatten bubbleNeckCutoff (x.branchMap f b)
+  have hmaps : MapsTo (annulusFlatten flatteningCutoff (x.branchMap f b)
       (x.branchMap f !b) (g.nodeParam f.val) ρ) U
       (extChartAt I (x.u (x.domain.nodePoint f))).target := by
     intro w hw
     rw [annulusFlatten_apply, x.branchMap_zero, x.branchMap_zero]
-    exact htarget w (mem_ball_zero_iff.2 hw.2.1) _ (mem_ball_zero_iff.2 hw.2.2) b _
-      ⟨bubbleNeckCutoff_nonneg _, bubbleNeckCutoff_le_one _⟩ _
-      ⟨bubbleNeckCutoff_nonneg _, bubbleNeckCutoff_le_one _⟩
+    exact x.add_smul_branchMap_mem_target f hw.2.1 hw.2.2 b
+      ⟨flatteningCutoff_nonneg _, flatteningCutoff_le_one _⟩
+      ⟨flatteningCutoff_nonneg _, flatteningCutoff_le_one _⟩
   rw [show g.bubbleNeckMap f b ρ = _ from funext (g.bubbleNeckMap_def f b ρ)]
   exact (contMDiffOn_extChartAt_symm _).comp hF.contMDiffOn hmaps
 
