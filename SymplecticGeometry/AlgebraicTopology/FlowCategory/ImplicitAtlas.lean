@@ -1247,11 +1247,7 @@ private noncomputable def pullbackIsoProdAux₁ :
   have he : ((pullbackHomeomorph s₁).symm.prodCongr (pullbackHomeomorph s₂).symm).trans
       ((D.pullback f).prodHomeomorph h s₁ s₂) =
       (D.prodHomeomorph (h.map f) _ _).trans (prodPullbackHomeomorph f h s₁ s₂) :=
-    Homeomorph.ext fun x ↦ Subtype.ext <| by
-      have := coe_pullbackHomeomorph_prodHomeomorph_apply h s₁ s₂
-        (((pullbackHomeomorph s₁).symm.prodCongr (pullbackHomeomorph s₂).symm) x)
-      simp only [coe_pullbackHomeomorph_apply, Homeomorph.coe_prodCongr] at this
-      simpa [Homeomorph.setCongr_apply] using this
+    pullbackHomeomorph_symm_prodCongr_trans_prodHomeomorph h s₁ s₂
   (((𝒜.pullbackStratIso f s₁).prod (𝒜.pullbackStratIso f s₂)).transport _ hp hp).trans <|
     ((prodTransportIso R₁ R₂ _ _ hb₁ hb₂ hπ).transport _ hp hp).trans <|
     (Iso.ofEq (CellLikeStratification.transport_trans (R₁.prod R₂) _ hπ _ hp)).trans <|
