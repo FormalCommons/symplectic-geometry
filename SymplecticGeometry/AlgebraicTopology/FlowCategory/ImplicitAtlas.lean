@@ -1028,7 +1028,247 @@ theorem pullbackOrientation_model :
     ((CellLikeStratification.Orientation.isModelAt_iff _ _).1 h).imp fun b hb I ↦
       (CellLikeStratification.Orientation.normalIso_transport_eq_iff _ _ _ _ _ _).2 (hb I)
 
+open Classical CellLikeStratification in
+/-- The cell-like stratified atlas `pullbackStrat` of the pullback over `s` is isomorphic to that of
+`𝒜` over the image of `s`, relabelled along `strataPullbackAtlasIndexEquiv` and transported along
+the inverse of `pullbackHomeomorph s`, by the changes of poset and of dimension that define it
+(`comapIso`, `castDimIso`). -/
+noncomputable def pullbackStratIso :
+    (𝒜.pullbackStrat f s).Iso
+      (((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+        (𝒜.iUnion_footprint_pullback f s)).transport (pullbackHomeomorph s).symm
+        (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)) :=
+  ((castDimIso _ _).trans (comapIso _ _ _ _)).transport _ _ _
+
+open Classical in
+/-- The order isomorphism of `pullbackStratIso` is `FlowModule.iicPullbackOrderIso s`. -/
+theorem pullbackStratIso_orderIso :
+    (𝒜.pullbackStratIso f s).orderIso = FlowModule.iicPullbackOrderIso s := by
+  apply (CellLikeStratification.Iso.transport_orderIso ..).trans
+  apply (CellLikeStratification.Iso.trans_orderIso ..).trans
+  rw [CellLikeStratification.castDimIso_orderIso, CellLikeStratification.comapIso_orderIso]
+  exact OrderIso.refl_trans _
+
 end pullback
+
+/-! ### The compatibility of the pullback with face maps -/
+
+section congr
+
+variable {D : FlowCategoryDiagram.{w, w, w} Z} {k : Type w} [CommRing k] (𝒜 : D.ImplicitAtlas k)
+  {T : Triple D.P} {u u' : D.strata T} (hu : u' = u) {A : Type*} [DecidableEq A]
+  {g : A ↪ Stratum.atlasIndex 𝒜.Abar u.val} {g' : A ↪ Stratum.atlasIndex 𝒜.Abar u'.val}
+
+omit [DecidableEq A] in
+open Classical in
+include hu in
+/-- For equal strata `u' = u`, if the regular footprints of the atlas over `u'` cover its base at
+the images of the finite sets of indices under `g'`, those of the atlas over `u` cover its base at
+their images under an embedding `g` that agrees with `g'`. -/
+lemma iUnion_footprint_atlas_congr (hg : ∀ a, g' a ≍ g a)
+    (hf' : ⋃ I : Finset A, (𝒜.atlas T u').footprint (I.map g') = univ) :
+    ⋃ I : Finset A, (𝒜.atlas T u).footprint (I.map g) = univ := by
+  subst hu
+  obtain rfl : g' = g := Function.Embedding.ext fun a ↦ eq_of_heq (hg a)
+  exact hf'
+
+include hu in
+/-- For equal strata `u' = u`, the closed strata `X t ^≤ u'` and `X t ^≤ u` are the same set. -/
+lemma preimage_stratum_Iic_congr :
+    D.stratum T ⁻¹' Iic u' = D.stratum T ⁻¹' Iic u :=
+  congrArg (D.stratum T ⁻¹' Iic ·) hu
+
+lemma closedStratumBoundary_eq_preimage_setCongr :
+    closedStratumBoundary u' =
+      Homeomorph.setCongr (preimage_stratum_Iic_congr hu) ⁻¹' closedStratumBoundary u := by
+  subst hu
+  rfl
+
+open Classical in
+/-- For equal strata `u' = u`, the cell-like stratified atlas of `𝒜` over `u'`, moved to
+`X t ^≤ u` and relabelled along `g'`, is isomorphic to that over `u` relabelled along an
+embedding `g` that agrees with `g'`. The two strata are equal only propositionally, so the index
+sets of the two atlases are different types; the isomorphism compares them after the
+relabellings. -/
+noncomputable def stratRelabelCongrIso (hg : ∀ a, g' a ≍ g a)
+    (hf' : ⋃ I : Finset A, ((𝒜.atlas T u').transport (Homeomorph.setCongr
+      (preimage_stratum_Iic_congr hu)) (closedStratumBoundary_eq_preimage_setCongr hu)).footprint
+        (I.map g') = univ)
+    (hf : ⋃ I : Finset A, (𝒜.atlas T u).footprint (I.map g) = univ) :
+    (((𝒜.strat T u').transport (Homeomorph.setCongr (preimage_stratum_Iic_congr hu))
+        (closedStratumBoundary_eq_preimage_setCongr hu)).relabel g' hf').Iso
+      ((𝒜.strat T u).relabel g hf) := by
+  subst hu
+  exact ((CellLikeStratification.Iso.transportCongr _ _ _ (e' := Homeomorph.refl _)
+    (Homeomorph.ext fun _ ↦ rfl) rfl).relabel g' hf').trans
+    ((𝒜.strat T u').relabelCongrIso _ (Function.Embedding.ext fun a ↦ eq_of_heq (hg a)) hf)
+
+open Classical in
+/-- The order isomorphism of `stratRelabelCongrIso` is the identification of the posets of the
+strata below `u'` and below `u`. -/
+theorem stratRelabelCongrIso_orderIso (hg : ∀ a, g' a ≍ g a)
+    (hf' : ⋃ I : Finset A, ((𝒜.atlas T u').transport (Homeomorph.setCongr
+      (preimage_stratum_Iic_congr hu)) (closedStratumBoundary_eq_preimage_setCongr hu)).footprint
+        (I.map g') = univ)
+    (hf : ⋃ I : Finset A, (𝒜.atlas T u).footprint (I.map g) = univ) :
+    (𝒜.stratRelabelCongrIso hu hg hf' hf).orderIso =
+      Set.orderIsoOfEq _ _ (congrArg Iic hu) := by
+  subst hu
+  dsimp only [stratRelabelCongrIso]
+  apply (CellLikeStratification.Iso.trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans _ ·) (CellLikeStratification.relabelCongrIso_orderIso ..)).trans
+  apply (OrderIso.trans_refl _).trans
+  apply (CellLikeStratification.Iso.relabel_orderIso ..).trans
+  apply (CellLikeStratification.Iso.transportCongr_orderIso ..).trans
+  rfl
+
+end congr
+
+section pullbackFace
+
+open FlowModule (strataPullbackAtlasIndexEquiv atlasDim_strataPullbackOrderIso
+  atlasDim_iicPullbackOrderIso)
+
+variable {Y : SemiSSet.{w}} {D : FlowCategoryDiagram.{w, w, w} Z} {k : Type w} [CommRing k]
+  (𝒜 : D.ImplicitAtlas k) (f : Y ⟶ Z) {t t' : Triple (D.pullback f).P} {n : ℕ}
+  (h : t.IsFace n t') (s : (D.pullback f).strata t')
+
+open Classical in
+/-- Taking images of indices under `f` turns the inclusion of index sets along a face map `h`
+of the pullback into that along `h.map f`, up to the equality of the strata of `D` below
+(`FlowModule.strataPullbackOrderIso_face`). -/
+lemma strataPullbackAtlasIndexEquiv_faceInclusion
+    (a : Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val) :
+    Stratum.atlasIndex.faceInclusion 𝒜.Abar (h.map f) _ (strataPullbackAtlasIndexEquiv s 𝒜.Abar a) ≍
+      strataPullbackAtlasIndexEquiv ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩ 𝒜.Abar
+        (Stratum.atlasIndex.faceInclusion _ h s.val a) :=
+  (Stratum.atlasIndex.mapEquiv_faceInclusion h s.val a).symm
+
+open Classical in
+/-- The regular footprints of the atlas of `𝒜` over the face along `h.map f` of the image of `s`
+cover its base at the finite sets of indices of the pullback over `s`, through
+`strataPullbackAtlasIndexEquiv` and the inclusion of index sets along `h.map f`. -/
+lemma iUnion_footprint_faceInclusion_pullback :
+    ⋃ I : Finset (Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val),
+      (𝒜.atlas (t.map f) ⟨(D.X.strataPullbackOrderIso f _ t' s).val.face (h.map f),
+        FlowModule.face_mem_strata (h.map f) (D.X.strataPullbackOrderIso f _ t' s).prop⟩).footprint
+        (I.map ((strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding.trans
+          (Stratum.atlasIndex.faceInclusion 𝒜.Abar (h.map f) _))) = univ := by
+  have H := 𝒜.iUnion_footprint_faceInclusion (h.map f) (D.X.strataPullbackOrderIso f _ t' s)
+  rw [← (strataPullbackAtlasIndexEquiv s 𝒜.Abar).finsetCongr.surjective.iUnion_comp] at H
+  simpa only [Equiv.finsetCongr_apply, Finset.map_map] using H
+
+open Classical in
+/-- For a face map `h` of the pullback and a stratum `s` of its face, the regular footprints of
+the atlas of the pullback over `s.face h`, at the finite sets of indices over `s`, cover its base:
+through `strataPullbackAtlasIndexEquiv` they are those of `𝒜` along the face map `h.map f`
+(`iUnion_footprint_faceInclusion`). -/
+lemma iUnion_footprint_pullback_faceInclusion :
+    ⋃ I : Finset (Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s.val),
+      (𝒜.pullbackAtlas f ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩).footprint
+        (I.map (Stratum.atlasIndex.faceInclusion _ h s.val)) = univ := by
+  refine ImplicitAtlasWithBoundary.iUnion_footprint_transport_map _ _ ?_ _ _
+  simp only [footprint_castDim, footprint_relabel, Finset.map_map]
+  exact 𝒜.iUnion_footprint_atlas_congr (FlowModule.strataPullbackOrderIso_face h s).symm
+    (𝒜.strataPullbackAtlasIndexEquiv_faceInclusion f h s)
+    (𝒜.iUnion_footprint_faceInclusion_pullback f h s)
+
+/-- The homeomorphism of closed strata that moves the pullback along a face map `h`, read through
+`pullbackHomeomorph`: the face homeomorphism of `D` along `h.map f`, followed by the
+identification of the closed strata of the two equal strata of `D`
+(`FlowModule.strataPullbackOrderIso_face`) and the inverse of `pullbackHomeomorph`. -/
+lemma pullbackHomeomorph_symm_trans_faceHomeomorph :
+    (pullbackHomeomorph s).symm.trans ((D.pullback f).faceHomeomorph h s) =
+      (D.faceHomeomorph (h.map f) _).trans ((Homeomorph.setCongr
+        (preimage_stratum_Iic_congr (FlowModule.strataPullbackOrderIso_face h s).symm)).trans
+        (pullbackHomeomorph _).symm) :=
+  Homeomorph.ext fun x ↦ (Homeomorph.eq_symm_apply _).2 <| by
+    simpa using DFunLike.congr_fun (faceHomeomorph_trans_pullbackHomeomorph h s)
+      ((pullbackHomeomorph s).symm x)
+
+open Classical CellLikeStratification in
+/-- **The second compatibility of the pullback**, for a face map `h` of the pullback and a stratum
+`s` of its face: the cell-like stratified atlas of the pullback over `s`, transported along the
+face homeomorphism, is isomorphic to that over `s.face h` relabelled along
+`Stratum.atlasIndex.faceInclusion`. It is the isomorphism `isoFace` of `𝒜` along `h.map f`,
+relabelled along `strataPullbackAtlasIndexEquiv` and transported along `pullbackHomeomorph`, with
+the changes of poset and of dimension of `pullbackStrat` taken off on one side and put back on the
+other (`comapIso`, `castDimIso`); the two strata of `D` below, `(s.face h).map f` and
+`(s.map f).face (h.map f)`, are equal only propositionally, and `stratRelabelCongrIso` compares
+their atlases. -/
+noncomputable def pullbackIsoFace :
+    ((𝒜.pullbackStrat f s).transport ((D.pullback f).faceHomeomorph h s)
+        ((D.pullback f).boundary_eq_preimage_faceHomeomorph h s)).Iso
+      ((𝒜.pullbackStrat f ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩).relabel
+        (Stratum.atlasIndex.faceInclusion _ h s.val)
+        (𝒜.iUnion_footprint_pullback_faceInclusion f h s)) :=
+  let s' := D.X.strataPullbackOrderIso f _ t' s
+  let sf : (D.pullback f).strata t := ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩
+  let u := D.X.strataPullbackOrderIso f _ t sf
+  let u' : D.strata (t.map f) :=
+    ⟨s'.val.face (h.map f), FlowModule.face_mem_strata (h.map f) s'.prop⟩
+  let hu := (FlowModule.strataPullbackOrderIso_face h s).symm
+  have hbf := closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm sf
+  let g' := (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding.trans
+    (Stratum.atlasIndex.faceInclusion 𝒜.Abar (h.map f) s'.val)
+  let g := (Stratum.atlasIndex.faceInclusion _ h s.val).trans
+    (strataPullbackAtlasIndexEquiv sf 𝒜.Abar).toEmbedding
+  have hg' := 𝒜.iUnion_footprint_faceInclusion_pullback f h s
+  have hg := 𝒜.iUnion_footprint_atlas_congr hu (𝒜.strataPullbackAtlasIndexEquiv_faceInclusion f h s)
+    hg'
+  have hg'' := ImplicitAtlasWithBoundary.iUnion_footprint_transport_map (f := g') (hf := hg')
+    (e := Homeomorph.setCongr (preimage_stratum_Iic_congr hu))
+    (hbd := closedStratumBoundary_eq_preimage_setCongr hu)
+  let e₂ := (Homeomorph.setCongr (preimage_stratum_Iic_congr hu)).trans (pullbackHomeomorph sf).symm
+  have hb₂ : closedStratumBoundary (⟨s'.val.face (h.map f), FlowModule.face_mem_strata (h.map f)
+      s'.prop⟩ : D.strata (t.map f)) = e₂ ⁻¹' closedStratumBoundary sf :=
+    (closedStratumBoundary_eq_preimage_setCongr hu).trans
+      (congrArg _ (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm sf))
+  ((𝒜.pullbackStratIso f s).transport ((D.pullback f).faceHomeomorph h s)
+    ((D.pullback f).boundary_eq_preimage_faceHomeomorph h s)
+    ((D.pullback f).boundary_eq_preimage_faceHomeomorph h s)).trans <|
+  (Iso.transportCongr ((𝒜.strat (t'.map f) s').relabel
+    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s))
+    ((pullbackHomeomorph s).symm.trans ((D.pullback f).faceHomeomorph h s))
+    ((closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s).trans
+      (congrArg _ ((D.pullback f).boundary_eq_preimage_faceHomeomorph h s)))
+    (pullbackHomeomorph_symm_trans_faceHomeomorph f h s)
+    ((D.boundary_eq_preimage_faceHomeomorph (h.map f) s').trans (congrArg _ hb₂))).trans <|
+  (Iso.ofEq (transport_relabel (𝒜.strat (t'.map f) s')
+    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)
+    ((D.faceHomeomorph (h.map f) s').trans e₂)
+    ((D.boundary_eq_preimage_faceHomeomorph (h.map f) s').trans (congrArg _ hb₂)))).trans <|
+  (((𝒜.isoFace (h.map f) s').transport e₂ hb₂ hb₂).relabel
+    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding _).trans <|
+  ((Iso.ofEq (transport_relabel (𝒜.strat (t.map f) u') (Stratum.atlasIndex.faceInclusion 𝒜.Abar
+    (h.map f) s'.val) (𝒜.iUnion_footprint_faceInclusion (h.map f) s') e₂ hb₂)).relabel
+    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding _).trans <|
+  (relabelRelabelIso ((𝒜.strat (t.map f) u').transport e₂ hb₂)
+    (Stratum.atlasIndex.faceInclusion 𝒜.Abar (h.map f) s'.val)
+    (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding _ _).trans <|
+  (Iso.ofEq (transport_relabel ((𝒜.strat (t.map f) u').transport
+    (Homeomorph.setCongr (preimage_stratum_Iic_congr hu))
+    (closedStratumBoundary_eq_preimage_setCongr hu)) g' hg''
+    (pullbackHomeomorph sf).symm hbf)).symm.trans <|
+  ((𝒜.stratRelabelCongrIso hu (𝒜.strataPullbackAtlasIndexEquiv_faceInclusion f h s) hg''
+    hg).transport (pullbackHomeomorph sf).symm hbf hbf).trans <|
+  (Iso.ofEq (transport_relabel (𝒜.strat (t.map f) u) g hg (pullbackHomeomorph sf).symm hbf)).trans <|
+  (relabelRelabelIso ((𝒜.strat (t.map f) u).transport (pullbackHomeomorph sf).symm hbf)
+    (strataPullbackAtlasIndexEquiv sf 𝒜.Abar).toEmbedding
+    (Stratum.atlasIndex.faceInclusion _ h s.val)
+    (ImplicitAtlasWithBoundary.iUnion_footprint_transport_map
+      (f := (strataPullbackAtlasIndexEquiv sf 𝒜.Abar).toEmbedding)
+      (hf := 𝒜.iUnion_footprint_pullback f sf) (e := (pullbackHomeomorph sf).symm) (hbd := hbf))
+    (by
+      simpa only [footprint_relabel, Finset.map_map] using
+        (ImplicitAtlasWithBoundary.iUnion_footprint_transport_map (f := g) (hf := hg)
+          (e := (pullbackHomeomorph sf).symm) (hbd := hbf)))).symm.trans <|
+  ((Iso.ofEq (transport_relabel (𝒜.strat (t.map f) u)
+    (strataPullbackAtlasIndexEquiv sf 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f sf)
+    (pullbackHomeomorph sf).symm hbf)).symm.relabel _ _).trans <|
+  ((𝒜.pullbackStratIso f sf).symm.relabel _ _)
+
+end pullbackFace
 
 end ImplicitAtlas
 
