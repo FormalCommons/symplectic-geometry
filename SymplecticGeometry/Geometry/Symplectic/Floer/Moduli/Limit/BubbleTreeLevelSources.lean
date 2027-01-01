@@ -542,6 +542,15 @@ namespace IsConstRescaledLevelWithPoints
 
 variable {X : R.ι}
 
+/-- **The points come from their source.** A constant level with its points recorded by `A` is
+one with its points recorded by `A` together with the claim that the source `Y s` allows every
+point of the set. -/
+theorem and_forall_mem (h : R.IsConstRescaledLevelWithPoints U φ Y V A X) :
+    R.IsConstRescaledLevelWithPoints U φ Y V (fun s Z ↦ A s Z ∧ ∀ z ∈ Z, Y s z) X := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, _, hQ, hY, hV, hA, hι, x, rfl⟩ :=
+    (isConstRescaledLevelWithPoints_def ..).1 h
+  exact hι.isConstRescaledLevelWithPoints hQ hY hV ⟨hA, forall_mem_range.2 hY⟩ x
+
 /-- **Along a further subsequence.** A constant level with its points recorded along `φ` is one
 along `φ ∘ ψ`, for a strictly increasing `ψ`, with the same points. -/
 theorem comp_strictMono (h : R.IsConstRescaledLevelWithPoints U φ Y V A X) {ψ : ℕ → ℕ}
