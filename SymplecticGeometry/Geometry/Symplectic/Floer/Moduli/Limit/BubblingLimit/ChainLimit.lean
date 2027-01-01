@@ -256,8 +256,9 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   `T`, its constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the base
   point `wQ` of the tree of rescaled differences, and `wQ` is not a bubbling point of `c`
   (`wQ ∉ T.Z c`); from the readings in the neck above a level `n`, the value `T.sphere n ∞`,
-  and `wQ` is then `T.w n`, and the readings at `n` of its points other than the centre of `n`
-  tend to infinity in norm. -/
+  and `wQ` is then `T.w n`, the readings at `n` of its points other than the centre of `n`
+  tend to infinity in norm, and the centre `T.s' n` of `n` is one of these points
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.HasNeckCentre`). -/
   isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfMem q.1 z (T q.1 ⟨z, hz⟩) (B.tree q) (B.sphere q)
