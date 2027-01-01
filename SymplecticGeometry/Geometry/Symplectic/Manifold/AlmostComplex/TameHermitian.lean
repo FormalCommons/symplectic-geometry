@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.OfReal
 
 /-!
 # Hermitian products on the tangent bundle of a tame almost complex structure
@@ -191,12 +192,9 @@ theorem contMDiffWithinAt_hermitianCoreAt_inner [ENat.LEInfty n] {ω : SmoothTwo
     (2 : ℝ)
   have him := ((ω.contMDiffWithinAt_eval₂ hv hw).add (ω.contMDiffWithinAt_eval₂ hJv hJw)).div_const
     (2 : ℝ)
-  have hofReal {f : N → ℝ} (hf : ContMDiffWithinAt I' 𝓘(ℝ) n f s y₀) :
-      ContMDiffWithinAt I' 𝓘(ℝ, ℂ) n (fun y ↦ (f y : ℂ)) s y₀ :=
-    Complex.ofRealCLM.contMDiff.contMDiffAt.comp_contMDiffWithinAt y₀ hf
   simp only [Tames.hermitianCoreAt_inner]
   have hIm := (Complex.I • Complex.ofRealCLM).contMDiff.contMDiffAt.comp_contMDiffWithinAt y₀ him
-  refine ((hofReal hre).add hIm).congr (fun y _ ↦ ?_) ?_ <;> simp
+  refine (hre.ofReal.add hIm).congr (fun y _ ↦ ?_) ?_ <;> simp
 
 end Regularity
 
