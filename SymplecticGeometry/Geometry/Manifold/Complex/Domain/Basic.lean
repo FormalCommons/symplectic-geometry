@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.Corners.TransverseCut
 import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Topology.Closure
+import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
 # Domains with boundary and with corners
@@ -32,9 +33,9 @@ Nothing here is complex: a complex manifold enters through its underlying real m
 
 * `SymplecticGeometry.IsDomainWithBoundary.isDomainWithCorners`: a domain with boundary is a
   domain with corners, with one function.
-* `SymplecticGeometry.IsDomainWithBoundary.interior_eq` and
-  `SymplecticGeometry.IsDomainWithBoundary.frontier_eq`: near a frontier point, the interior of a
-  domain with boundary is `{g < 0}` and its frontier is `{g = 0}`.
+* `SymplecticGeometry.IsDomainWithBoundary.exists_isOpen_inter_interior_eq` and
+  `SymplecticGeometry.IsDomainWithBoundary.exists_isOpen_inter_frontier_eq`: near a frontier
+  point, the interior of a domain with boundary is `{g < 0}` and its frontier is `{g = 0}`.
 * `SymplecticGeometry.IsDomainWithBoundary.closure_interior` and
   `SymplecticGeometry.IsDomainWithCorners.closure_interior`: a domain is the closure of its
   interior.
@@ -47,7 +48,9 @@ Nothing here is complex: a complex manifold enters through its underlying real m
 
 The local description of the interior and frontier follows Tau Ceti's
 `TauCeti.IsRegularValue.interior_setOfPred_le` and `TauCeti.IsRegularValue.frontier_setOfPred_le`
-(a regular point of the level is not a local maximum) in a neighbourhood of a frontier point. The
+in a neighbourhood of a frontier point: a regular point of the level is not a local maximum, so
+the topological `inter_interior_eq_of_inter_eq_preimage_Iic` and
+`inter_frontier_eq_of_inter_eq_preimage_Iic` apply. The
 density of the interior of a domain with corners uses Tau Ceti's chart
 `TauCeti.exists_transverseCutChart` for the functions `-g i`, in which the constraints are
 coordinates.
@@ -113,62 +116,10 @@ theorem IsDomainWithBoundary.isDomainWithCorners (hV : IsDomainWithBoundary I V)
   · exact linearIndependent_unique_iff.2 (isRegularPoint_iff_mvfderiv_ne_zero.1 hreg)
   · simpa [Set.ext_iff] using hUV
 
-/-- If `V` is, in a neighbourhood `U` of `y`, cut out by inequalities `g i ≤ 0` between functions
-continuous at `y`, and `g i y < 0` for every `i`, then `y` is an interior point of `V`. -/
-theorem mem_interior_of_inter_eq_setOf_forall_le {ι : Type*} [Finite ι] {U : Set M}
-    {g : ι → M → ℝ} (hUV : U ∩ V = U ∩ {y | ∀ i, g i y ≤ 0}) {y : M} (hU : U ∈ 𝓝 y)
-    (hg : ∀ i, ContinuousAt (g i) y) (hy : ∀ i, g i y < 0) : y ∈ interior V := by
-  rw [mem_interior_iff_mem_nhds]
-  have hlt : ∀ᶠ z in 𝓝 y, ∀ i, g i z < 0 :=
-    eventually_all.2 fun i ↦ (hg i).eventually (gt_mem_nhds (hy i))
-  filter_upwards [hU, hlt] with z hzU hz
-  have : z ∈ U ∩ V := hUV ▸ ⟨hzU, fun i ↦ (hz i).le⟩
-  exact this.2
-
 section Local
-
-variable [I.Boundaryless] {U : Set M} {g : M → ℝ}
-
-/-- If, on an open set `U`, `V` is the sublevel `{g ≤ 0}` of a function `g` continuous on `U`
-that is regular at each zero in `U`, then the interior of `V` is `{g < 0}` on `U`. -/
-theorem inter_interior_eq_of_inter_eq_preimage_Iic (hU : IsOpen U) (hg : ContinuousOn g U)
-    (hreg : ∀ y ∈ U, g y = 0 → IsRegularPoint I 𝓘(ℝ) g y) (hUV : U ∩ V = U ∩ g ⁻¹' Iic 0) :
-    U ∩ interior V = U ∩ g ⁻¹' Iio 0 := by
-  have key : ∀ z ∈ U, z ∈ V ↔ g z ≤ 0 := fun z hz ↦ by
-    simpa [hz] using congrArg (z ∈ ·) hUV
-  ext y
-  refine ⟨fun ⟨hyU, hyV⟩ ↦ ⟨hyU, ?_⟩, fun ⟨hyU, hy⟩ ↦ ⟨hyU, ?_⟩⟩
-  · have hle : g y ≤ 0 := (key y hyU).1 (interior_subset hyV)
-    refine lt_of_le_of_ne hle fun h0 ↦ (hreg y hyU h0).not_isLocalMax
-      BoundarylessManifold.isInteriorPoint ?_
-    filter_upwards [mem_interior_iff_mem_nhds.1 hyV, hU.mem_nhds hyU] with z hzV hzU
-    exact h0 ▸ (key z hzU).1 hzV
-  · exact mem_interior_of_inter_eq_setOf_forall_le (ι := Unit) (g := fun _ ↦ g)
-      (by simpa [Set.ext_iff] using hUV) (hU.mem_nhds hyU)
-      (fun _ ↦ hg.continuousAt (hU.mem_nhds hyU)) fun _ ↦ hy
-
-/-- If, on an open set `U`, a closed set `V` is the sublevel `{g ≤ 0}` of a function `g`
-continuous on `U` that is regular at each zero in `U`, then the frontier of `V` is the level
-`{g = 0}` on `U`. -/
-theorem inter_frontier_eq_of_inter_eq_preimage_Iic (hV : IsClosed V) (hU : IsOpen U)
-    (hg : ContinuousOn g U) (hreg : ∀ y ∈ U, g y = 0 → IsRegularPoint I 𝓘(ℝ) g y)
-    (hUV : U ∩ V = U ∩ g ⁻¹' Iic 0) : U ∩ frontier V = U ∩ g ⁻¹' {0} := by
-  have hint := inter_interior_eq_of_inter_eq_preimage_Iic hU hg hreg hUV
-  rw [hV.frontier_eq]
-  ext y
-  have h₁ := congrArg (y ∈ ·) hUV
-  have h₂ := congrArg (y ∈ ·) hint
-  simp only [mem_inter_iff, mem_preimage, mem_Iic, mem_Iio, eq_iff_iff] at h₁ h₂
-  simp only [mem_inter_iff, Set.mem_sdiff, mem_preimage, mem_singleton_iff]
-  constructor
-  · rintro ⟨hyU, hyV, hyi⟩
-    exact ⟨hyU, le_antisymm ((h₁.1 ⟨hyU, hyV⟩).2) (not_lt.1 fun h ↦ hyi (h₂.2 ⟨hyU, h⟩).2)⟩
-  · rintro ⟨hyU, hy⟩
-    exact ⟨hyU, (h₁.2 ⟨hyU, hy.le⟩).2, fun hyi ↦ (h₂.1 ⟨hyU, hyi⟩).2.ne hy⟩
 
 variable [IsManifold I ∞ M]
 
-omit [I.Boundaryless] in
 /-- Near a frontier point, a domain with boundary is the sublevel `{g ≤ 0}` of a smooth function
 on an open set `U` that is regular at each of its zeros in `U`. -/
 theorem IsDomainWithBoundary.exists_isOpen_forall_isRegularPoint (hV : IsDomainWithBoundary I V)
@@ -185,23 +136,27 @@ theorem IsDomainWithBoundary.exists_isOpen_forall_isRegularPoint (hV : IsDomainW
   exact ⟨fun ⟨hyW, hyV⟩ ↦ ⟨hyW, (this.1 ⟨(hWU hyW).1, hyV⟩).2⟩,
     fun ⟨hyW, hy⟩ ↦ ⟨hyW, (this.2 ⟨(hWU hyW).1, hy⟩).2⟩⟩
 
+variable [I.Boundaryless]
+
 /-- Near a frontier point, the interior of a domain with boundary is the strict sublevel
 `{g < 0}` of its local function. -/
-theorem IsDomainWithBoundary.interior_eq (hV : IsDomainWithBoundary I V) {x : M}
+theorem IsDomainWithBoundary.exists_isOpen_inter_interior_eq (hV : IsDomainWithBoundary I V) {x : M}
     (hx : x ∈ frontier V) : ∃ U, IsOpen U ∧ x ∈ U ∧ ∃ g : M → ℝ, ContMDiffOn I 𝓘(ℝ) ∞ g U ∧
       g x = 0 ∧ U ∩ V = U ∩ g ⁻¹' Iic 0 ∧ U ∩ interior V = U ∩ g ⁻¹' Iio 0 := by
   obtain ⟨U, hU, hxU, g, hg, hgx, hreg, hUV⟩ := hV.exists_isOpen_forall_isRegularPoint hx
   exact ⟨U, hU, hxU, g, hg, hgx, hUV,
-    inter_interior_eq_of_inter_eq_preimage_Iic hU hg.continuousOn hreg hUV⟩
+    inter_interior_eq_of_inter_eq_preimage_Iic hU hg.continuousOn
+      (fun y hy h0 ↦ (hreg y hy h0).not_isLocalMax BoundarylessManifold.isInteriorPoint) hUV⟩
 
 /-- Near a frontier point, the frontier of a domain with boundary is the zero level `{g = 0}` of
 its local function. -/
-theorem IsDomainWithBoundary.frontier_eq (hV : IsDomainWithBoundary I V) {x : M}
+theorem IsDomainWithBoundary.exists_isOpen_inter_frontier_eq (hV : IsDomainWithBoundary I V) {x : M}
     (hx : x ∈ frontier V) : ∃ U, IsOpen U ∧ x ∈ U ∧ ∃ g : M → ℝ, ContMDiffOn I 𝓘(ℝ) ∞ g U ∧
       g x = 0 ∧ U ∩ V = U ∩ g ⁻¹' Iic 0 ∧ U ∩ frontier V = U ∩ g ⁻¹' {0} := by
   obtain ⟨U, hU, hxU, g, hg, hgx, hreg, hUV⟩ := hV.exists_isOpen_forall_isRegularPoint hx
   exact ⟨U, hU, hxU, g, hg, hgx, hUV,
-    inter_frontier_eq_of_inter_eq_preimage_Iic hV.isClosed hU hg.continuousOn hreg hUV⟩
+    inter_frontier_eq_of_inter_eq_preimage_Iic hV.isClosed hU hg.continuousOn
+      (fun y hy h0 ↦ (hreg y hy h0).not_isLocalMax BoundarylessManifold.isInteriorPoint) hUV⟩
 
 end Local
 
@@ -311,11 +266,8 @@ is closed and has empty frontier. -/
 theorem IsDomainWithBoundary.of_finrank_eq_zero [FiniteDimensional ℝ E] (hE : finrank ℝ E = 0)
     (V : Set M) : IsDomainWithBoundary I V := by
   have : Subsingleton E := finrank_zero_iff.1 hE
-  have : Subsingleton H := I.injective.subsingleton
-  have : DiscreteTopology M := ChartedSpace.discreteTopology H M
-  refine ⟨isClosed_discrete V, fun x hx ↦ ?_⟩
-  rw [frontier, (isOpen_discrete V).interior_eq, (isClosed_discrete V).closure_eq, sdiff_self] at hx
-  exact absurd hx (notMem_empty x)
+  have := I.discreteTopology M
+  exact ⟨isClosed_discrete V, by simp⟩
 
 end SymplecticGeometry
 

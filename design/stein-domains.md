@@ -200,7 +200,8 @@ API and results:
 
 - `isDomainWithBoundary_iff`, `isDomainWithCorners_iff`;
   `IsDomainWithBoundary.isDomainWithCorners` (`k = 1`).
-- `IsDomainWithBoundary.frontier_eq` and `interior_eq`: near a frontier
+- `IsDomainWithBoundary.exists_isOpen_inter_frontier_eq` and
+  `exists_isOpen_inter_interior_eq`: near a frontier
   point, the frontier is the level `{g = 0}` and the interior is
   `{g < 0}`; `IsDomainWithBoundary.closure_interior` and
   `IsDomainWithCorners.closure_interior`: the interior is dense in `V`, as
@@ -296,8 +297,9 @@ def IsSteinDomain (V : Set M) : Prop := ∃ φ, IsSteinDomainFunction E V φ
 ```
 
 The frontier of `V` in `M` is its manifold boundary by
-`IsDomainWithBoundary.frontier_eq`; strict plurisubharmonicity at a point of
-`V` is that of the extension, which is open, so it holds near `V`. The
+`IsDomainWithBoundary.exists_isOpen_inter_frontier_eq`; strict
+plurisubharmonicity at a point of `V` is that of the extension, which is
+open, so it holds near `V`. The
 definition is the milestone; its docstring ends with the line
 "Milestone: *Stein domain* (`WRB03`, `GDV1F@1`)", and says that the
 definition of deformation and $\mathcal W(V,\phi)$ are in the two files
