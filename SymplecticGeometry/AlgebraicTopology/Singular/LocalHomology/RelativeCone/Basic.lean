@@ -197,7 +197,7 @@ variable {Y : TopCat.{w}} (Z : Compacts Y →o Set M) (p : ℤ)
 /-- The subset `N ∩ Z K` of `N`, for a monotone map `Z` from the compact subsets of a space `Y` to
 the subsets of `M`: the preimage of `Z K` under the inclusion of `N` in `M`. -/
 def relativeConeSupportOf : Compacts Y →o Set N :=
-  ⟨fun K ↦ (↑) ⁻¹' Z K, fun _ _ h ↦ preimage_mono (Z.monotone h)⟩
+  (OrderHom.ofClass (CompleteLatticeHom.setPreimage ((↑) : N → M))).comp Z
 
 omit [TopologicalSpace M] in
 variable {N Z} in
