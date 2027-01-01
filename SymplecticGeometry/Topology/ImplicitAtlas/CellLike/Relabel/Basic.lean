@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
+public import SymplecticGeometry.Topology.Stratification.CornerChart
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 
 /-!
@@ -26,6 +28,8 @@ that keep these data:
   `I ⊆ J` are those of `σ` at `f I ⊆ f J`, with the coordinates of `E_(f J ∖ f I)` relabelled by
   `J ∖ I ≃ f J ∖ f I`, as in `TauCeti.ImplicitAtlasWithBoundary.relabel`; the dimension shift
   `m_I = ∑ α ∈ I, dim E_(f α)` is `m_(f I)` (`Finset.sum_map`).
+  So the regular locus of the relabelling at `I` has corner charts for its strata exactly when
+  that of `𝒜` at `f I` has them for those of `σ` (`isCornerChartedOn_regLocus_relabel_iff`).
 * `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.transport`: for a homeomorphism
   `e : X ≃ₜ X'`, the transported atlas `𝒜.transport e hbd` (`Transport.lean`) has the same
   thickenings and data, so `σ` itself is a cell-like stratification of it. Its base stratification
@@ -122,6 +126,18 @@ theorem baseStratum_relabel (y : X) : (σ.relabel f hf).baseStratum y = σ.baseS
   -- `∅.map f` is `∅` by definition; `Finset.map_empty` cannot rewrite the index, on which
   -- the type `T (∅.map f)` of the point depends.
   rfl
+
+/-- The regular locus `X_I^reg` of `𝒜.relabel f hf` has corner charts for the strata of
+`σ.relabel f hf`, in its dimension, exactly when the regular locus `X_(f I)^reg` of `𝒜` has them
+for the strata of `σ`, in its dimension. -/
+theorem isCornerChartedOn_regLocus_relabel_iff (I : Finset A') :
+    SymplecticGeometry.IsCornerChartedOn ((σ.relabel f hf).stratum I)
+        ((𝒜.relabel f hf).regLocus I) ((𝒜.relabel f hf).regLocusDim I) ↔
+      SymplecticGeometry.IsCornerChartedOn (σ.stratum (I.map f)) (𝒜.regLocus (I.map f))
+        (𝒜.regLocusDim (I.map f)) := by
+  have h : (σ.relabel f hf).stratum I = σ.stratum (I.map f) :=
+    funext (σ.stratum_relabel f hf I)
+  rw [h, regLocusDim_relabel, regLocus_relabel]
 
 end Relabel
 
