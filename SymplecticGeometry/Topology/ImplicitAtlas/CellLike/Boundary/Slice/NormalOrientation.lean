@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # The slice comparisons of the closed strata of the boundary stratification and of `σ`
@@ -124,9 +123,8 @@ theorem regStratumSliceNormalOrientationIso_boundaryStratification :
     (fun x ↦ (ConcreteCategory.congr_hom
       (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s) x).symm)
   -- the twist by the identity of the normal factor is the identity
-  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
-    LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
-    NatTrans.id_app, Category.id_comp] at key
+  rw [LinearEquiv.sheafCompose_map_pre_ofHom_baseChange_orientationModuleEquiv_refl_app,
+    Category.id_comp] at key
   -- write the pullback along `φ` with `TopCat.ofHom`, as `key` does; the proofs of the two
   -- squares mention `φ`, so they are reverted for the rewrite
   generalize σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s = w₁
