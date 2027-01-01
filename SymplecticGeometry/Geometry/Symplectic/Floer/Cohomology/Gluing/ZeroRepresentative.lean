@@ -249,8 +249,8 @@ theorem w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL {u u' : SobolevProdu
 (`ThickenedTrajectory.sobolevEvalL`). Then, almost everywhere on the necks and ends of the glued
 cylinder of `i`, the cylinder component `u.1 i` is the read-back of `ξ`
 (`GluingParam.glueCylinderSection`) read in the frame `Φ i` with the glued weight of `κ`, of any
-width `ε`: this is the relation of
-`GluingParam.w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection`. At the parameter `0`
+width `ε`, so that the seminorm on the ends depends only on `ξ`, by
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. At the parameter `0`
 the glued weight is `κ` (`TrajectoryDomain.glueWeight_of_eq_zero`). -/
 theorem fst_ae_eq_glueCylinderSection_of_sobolevEvalL {u : SobolevProduct F 𝒜 r} (hrt : r ≠ ⊤)
     (i : Fin (x.domain.length + 1)) (ε : ℝ)
