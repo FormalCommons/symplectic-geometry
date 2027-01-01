@@ -465,16 +465,6 @@ theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠
     (T.tendsto_levelCoord_levelRescale (hε j') w') (by rintro rfl rfl; exact hne rfl)
     (fun c hc _ e ↦ hw (e ▸ T.mapsTo_w j hc)) (fun c hc _ e ↦ hw' (e ▸ T.mapsTo_w j' hc))
 
-/-- **The rescaled points of a tree whose roots converge to `z` tend to `z`.** If the root of
-every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), as for the trees of
-spheres at a bubbling point `z`, then for every level `j` and every point `w`, the rescalings
-`T.levelRescale j n w` tend to `z`, since the composed scales of the level tend to `0`. -/
-theorem tendsto_levelRescale_of_isConvergentRoot {z : ℝ × ℝ}
-    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
-    (j : T.ι) (w : ℝ × ℝ) : Tendsto (fun n ↦ T.levelRescale j n w) atTop (𝓝 z) := by
-  obtain ⟨-, ⟨_, hε⟩, hsw⟩ := T.prop j
-  simpa only [← levelRescale_def] using (T.isBubbleLevel j).tendsto_add_smul hε hsw w
-
 /-- **Bounded moving points of a tree whose roots converge to `z`.** If the root of every level
 of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j` and
 every sequence `y` of points of the plane whose norms are eventually bounded, the rescalings
@@ -491,13 +481,23 @@ theorem tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder {z : ℝ × �
 /-- **Converging moving points of a tree whose roots converge to `z`.** If the root of every level
 of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j` and
 every sequence `y` of points of the plane that converges, the rescalings
-`T.levelRescale j n (y n)` tend to `z`. This extends
-`BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot` from a fixed point to moving ones. -/
+`T.levelRescale j n (y n)` tend to `z`. Its case of a constant sequence is
+`BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot`. -/
 theorem tendsto_levelRescale_of_isConvergentRoot_of_tendsto {z : ℝ × ℝ}
     (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
     (j : T.ι) {y : ℕ → ℝ × ℝ} {w : ℝ × ℝ} (hy : Tendsto y atTop (𝓝 w)) :
     Tendsto (fun n ↦ T.levelRescale j n (y n)) atTop (𝓝 z) :=
   T.tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder j hy.norm.isBoundedUnder_le
+
+/-- **The rescaled points of a tree whose roots converge to `z` tend to `z`.** If the root of
+every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), as for the trees of
+spheres at a bubbling point `z`, then for every level `j` and every point `w`, the rescalings
+`T.levelRescale j n w` tend to `z`. This is the case of a constant sequence of
+`BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot_of_tendsto`. -/
+theorem tendsto_levelRescale_of_isConvergentRoot {z : ℝ × ℝ}
+    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
+    (j : T.ι) (w : ℝ × ℝ) : Tendsto (fun n ↦ T.levelRescale j n w) atTop (𝓝 z) :=
+  T.tendsto_levelRescale_of_isConvergentRoot_of_tendsto j tendsto_const_nhds
 
 /-- **The scales of a tree whose roots converge are eventually nonzero.** If the root of every
 level of `T` converges (`SymplecticGeometry.IsConvergentRoot`), then at every level `i` the scales
