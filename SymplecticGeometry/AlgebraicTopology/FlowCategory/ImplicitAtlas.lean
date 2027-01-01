@@ -48,7 +48,7 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
   `B t ⊆ Abar t`, that the regular footprints of the atlas over each stratum `s` at the finite
   sets of indices of `B` cover `X t ^≤ s`.
 * `FlowCategoryDiagram.ImplicitAtlas.restrict 𝒜 B hB`: the restriction of `𝒜` to sub-index-sets
-  that satisfy the covering axiom, the subatlas on `B` [Pardon2016, §7.5], whose atlases,
+  that satisfy the covering axiom, the subatlas on `B`, whose atlases,
   stratifications and orientation data are those of `𝒜` relabelled along
   `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`).
 
