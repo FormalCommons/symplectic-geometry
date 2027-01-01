@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 public import Mathlib.GroupTheory.GroupAction.Blocks
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Topology.Algebra.GroupAction.Orbit.Trivialization
+import SymplecticGeometry.Topology.Algebra.GroupAction.Quotient
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
 import TauCeti.Topology.Algebra.GroupAction.Quotient
 
@@ -299,7 +300,7 @@ theorem HasPrincipalOrbitBundle.comap (h : HasPrincipalOrbitBundle G Y) (φ : X 
 theorem HasPrincipalOrbitBundle.prod {X : Type*} [TopologicalSpace X] [MulAction G X]
     [ContinuousSMul G X] (h : HasPrincipalOrbitBundle G X) (X' : Type*) [TopologicalSpace X']
     [MulAction G X'] [ContinuousSMul G X'] : HasPrincipalOrbitBundle G (X × X') :=
-  h.comap (MulActionHom.fst G X X') continuous_fst
+  h.comap (MulActionHom.fst G X X') MulActionHom.continuous_fst
 
 end SymplecticGeometry
 

@@ -251,14 +251,11 @@ lemma prodFstBase_apply
       (prodFstBase X E).hom q =
         (baseSpaceOfSpaceHomeomorph X).symm
           ((MulActionHom.fst Circle (X × ULift.{u} circleUniversalSpace)
-            E).orbitRelQuotientContinuousMap continuous_fst q) := by
+            E).orbitRelQuotientContinuousMap MulActionHom.continuous_fst q) := by
   obtain ⟨p, rfl⟩ := Quotient.mk_surjective q
   refine (prodFstBase_mk X E p).trans ?_
-  rw [← totalSpaceOfSpaceHomeomorph_symm_apply, ← baseSpaceOfSpaceHomeomorph_symm_mk]
-  -- `orbitRelQuotientContinuousMap_mk` cannot be rewritten here, as `continuous_fst` is stated
-  -- for `Prod.fst` and not for the coercion of `MulActionHom.fst`.
-  exact congrArg _ ((MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p).trans
-    (congrArg (Quotient.mk _) (congrFun (MulActionHom.fst_apply _ _ _) p))).symm
+  rw [← totalSpaceOfSpaceHomeomorph_symm_apply, ← baseSpaceOfSpaceHomeomorph_symm_mk,
+    MulActionHom.orbitRelQuotientContinuousMap_mk, MulActionHom.fst_apply]
 
 variable [ContinuousSMul Circle E]
 
@@ -292,8 +289,8 @@ singular homology. -/
 lemma isIso_singularHomologyMap_universalFst (hE : HasPrincipalOrbitBundle Circle E) :
     IsIso (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} R) n).obj M).map
       (universalFst X E)) :=
-  (hE.comap (MulActionHom.snd Circle X E) continuous_snd).isIso_singularHomologyMap_orbitProdFstHom
-    M n
+  (hE.comap (MulActionHom.snd Circle X E)
+    MulActionHom.continuous_snd).isIso_singularHomologyMap_orbitProdFstHom M n
 
 /-- If `E` is contractible, `universalSnd` induces isomorphisms on singular homology. -/
 instance isIso_singularHomologyMap_universalSnd [ContractibleSpace E] :
@@ -367,7 +364,8 @@ lemma universalFst_naturality :
       (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p)).trans
       ((orbitProdMap_mk f hf _).trans
         ((MulActionHom.orbitRelQuotientContinuousMap_mk
-          (MulActionHom.fst Circle (X' × E) (ULift.{u} circleUniversalSpace)) continuous_fst
+          (MulActionHom.fst Circle (X' × E) (ULift.{u} circleUniversalSpace))
+          MulActionHom.continuous_fst
           ((f p.1.1, p.1.2), p.2)).symm.trans
           (congrArg (universalFst X' E) (orbitProdMap_mk (F := ULift.{u} circleUniversalSpace)
             (f.prodMap (ContinuousMap.id E)) _ p).symm)))
