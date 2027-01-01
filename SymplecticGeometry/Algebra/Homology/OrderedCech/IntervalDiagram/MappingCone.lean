@@ -224,12 +224,10 @@ lemma extendTotalMappingConeIso_hom_naturality {A' B' : IntervalDiagram S (Cocha
   rw [extendTotalMappingConeIso_hom, extendTotalMappingConeIso_hom,
     flagFlipBicomplexTotalIso_hom_naturality_assoc, ← HomologicalComplex₂.total.map_comp_assoc,
     flagFlipBicomplexMappingConeIso_hom_naturality, HomologicalComplex₂.total.map_comp,
-    Category.assoc, Category.assoc, ← HomologicalComplex₂.totalMappingConeIso_inv_naturality_assoc,
-    ← mappingCone.map_comp]
+    Category.assoc, Category.assoc, ← HomologicalComplex₂.totalMappingConeIso_inv_naturality_assoc]
   simp only [Category.assoc]
-  rw [← mappingCone.map_comp]
-  congr 3
-  congr 1 <;> exact flagFlipBicomplexTotalIso_inv_naturality _ N
+  exact _ ≫= _ ≫= _ ≫= mappingCone.map_comp_map _ _ _ _
+    (flagFlipBicomplexTotalIso_inv_naturality _ N) (flagFlipBicomplexTotalIso_inv_naturality _ N)
 
 end Total
 

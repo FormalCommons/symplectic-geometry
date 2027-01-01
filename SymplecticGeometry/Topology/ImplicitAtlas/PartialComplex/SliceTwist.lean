@@ -82,7 +82,8 @@ module `N`, given a natural isomorphism `H ⊗ M ≅ Hom(o_F, H) ⊗ N`.
   `CategoryTheory.SingleObj.functor` makes of the action `TauCeti.localHomologyKPresheafAction`
   of `Γ_J` on the local homology K-presheaf along `L_K`.
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomology` is its tensor product
-  with `o_I^∨`, on which `Γ_J` acts through `Γ_J → Γ_I`.
+  with `o_I^∨`, on which `Γ_J` acts through `Γ_J → Γ_I`: by the contragredient of its action on
+  `o_I` (`TauCeti.ImplicitAtlas.partialVirtualCoefficients_map_restrict₂`).
   `TauCeti.ImplicitAtlasWithBoundary.deformationSliceLocalHomologyActionIso` is an isomorphism of
   functors `(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_B ⥤ ModuleCat k)` from the homology in degree `n` of
   the diagonal action of `Γ_B` on the relative chains of the pairs on the slice to the pullback
@@ -578,6 +579,24 @@ theorem regLocusSliceTwistedLocalHomology_map_app {I J B : Finset A} (hIJ : I �
         ((𝒜.deformationSliceZeroSupportHom hIJ hJB).monotone (leOfHom f.unop)) a ▷
           (partialVirtualCoefficients ρ k I).obj (SingleObj.star _) :=
   (rfl)
+
+omit [DecidableEq A] [∀ α, Finite (Γ α)] in
+/-- The dual orientation line `o_I^∨`, on which `Γ_J` acts through `Γ_J → Γ_I` as in
+`regLocusSliceTwistedLocalHomology`, is the contragredient of the action of `Γ_J` on
+`o_I = k ⊗ o(E_I)` through `Γ_J → Γ_I`. -/
+theorem _root_.TauCeti.ImplicitAtlas.partialVirtualCoefficients_map_restrict₂ {I J : Finset A}
+    (hIJ : I ⊆ J) (g : (α : J) → Γ α) :
+    (SingleObj.mapHom _ _ (Finset.restrict₂MonoidHom Γ hIJ) ⋙
+        partialVirtualCoefficients ρ k I).map (X := SingleObj.star _) (Y := SingleObj.star _) g =
+      ModuleCat.ofHom (Representation.dual
+        (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+          (Finset.restrict₂MonoidHom Γ hIJ)) g) := by
+  ext f : 2
+  -- `erw`: the action is on the value of `dualOrientationLine`, the dual of `k ⊗ o(E_I)` only by
+  -- definition (`Representation.dualOrientationLine_obj`)
+  erw [Representation.dualOrientationLine_map]
+  simp [Representation.dual_apply]
+  rfl
 
 /-! ### The slice isomorphism as an isomorphism of representations of `Γ_B` -/
 
