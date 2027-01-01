@@ -19,7 +19,8 @@ level `i` of `B` has, in each `y ν`, a counterpart: the point `ChainLimit.level
 coordinates `(c (lev i) ν + s, t)` on the cylinder of `y ν` that carries the level `lev i`. It
 is a point of the punctured domain of `y ν`, so it is never a puncture. This file shows that
 these points tell apart the points of the levels of `B`, and that the maps of the `y ν` at them
-converge to the map of `B`. When the `y ν` are stable, `ω` is closed and `M` is compact, the
+converge to the map of `B`, and, in the necks of the trees at the bubbling points, to their
+spheres. When the `y ν` are stable, `ω` is closed and `M` is compact, the
 points of a level off its points of attachment are, from some `ν` on, not nodes of the domains
 of the `y ν`: a node on a cylinder is where a root sphere component is attached, and the roots
 on the cylinder of the level are attached near points of attachment of `B` or near other levels.
@@ -46,6 +47,11 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
   `y ν` at the points of `p` tend to the map of `B` at `p`.
 * `ChainLimit.tendstoLocallyUniformlyOn_u_levelPoint`: and they do so locally uniformly in `p`,
   after `e`, off the bubbling points.
+* `ChainLimit.tendsto_u_levelPoint_sphere_root`,
+  `ChainLimit.tendsto_u_levelPoint_sphere_of_parent_eq_some`: after `e`, at moving points in the
+  neck above the root of the tree `h.T i z` at a bubbling point, or in the neck between a level of
+  that tree and a child level, the maps of the `y ν` tend to the root sphere at `∞`, or to the
+  sphere of the parent level at the point where the child is found.
 * `ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`: the point of attachment of
   a sphere component on the cylinder of a level eventually differs from the points of moving
   points `q ν → q₀` on that level, unless the component lies on the level with limit point `q₀`.
@@ -66,6 +72,7 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
 public section
 
 open Filter Function Set Topology TauCeti NodalGluing
+open scoped OnePoint
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
@@ -237,6 +244,31 @@ theorem tendstoLocallyUniformlyOn_u_levelPoint (i : Fin (B.k + 1)) :
       (fun p ↦ e (B.cylinderMap i p)) atTop {p : ℝ × ℝ | (p.1, Int.fract p.2) ∉ h.Z i} := by
   simp only [u_levelPoint]
   exact (h.isCylinderLevelLimit i).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp
+
+/-- **The maps converge in the neck above the root of a tree at a bubbling point.** Let `z` be a
+bubbling point of the level `i` of `B` and `p ν → z` points of the plane whose readings at the
+root of the tree `h.T i z` tend to infinity in norm. Then, after `e`, the maps of the `y ν` at the
+points of `p ν` on the level `i` tend to `e` of the root sphere of `h.T i z` at `∞`. -/
+theorem tendsto_u_levelPoint_sphere_root (i : Fin (B.k + 1)) (z : h.Z i) {p : ℕ → ℝ × ℝ}
+    (hp : Tendsto p atTop (𝓝 z.val))
+    (hp' : Tendsto (fun ν ↦ ‖(h.T i z).levelCoord (h.T i z).root ν (p ν)‖) atTop atTop) :
+    Tendsto (fun ν ↦ e ((y ν).u (h.levelPoint i (p ν) ν))) atTop
+      (𝓝 (e ((h.T i z).sphere (h.T i z).root ∞))) := by
+  simpa only [u_levelPoint] using h.tendsto_sphere_root_T i z hp hp'
+
+/-- **The maps converge in the neck between two levels of a tree at a bubbling point.** Let `z` be
+a bubbling point of the level `i` of `B`, let `b` be a child of the level `a` in the tree
+`h.T i z`, and let `p ν` be points of the plane whose readings at `a` tend to the point
+`(h.T i z).w b` at which `b` is found and whose readings at `b` tend to infinity in norm. Then,
+after `e`, the maps of the `y ν` at the points of `p ν` on the level `i` tend to `e` of the sphere
+of `a` at `(h.T i z).w b`, read in the complex coordinate. -/
+theorem tendsto_u_levelPoint_sphere_of_parent_eq_some (i : Fin (B.k + 1)) (z : h.Z i)
+    {a b : (h.T i z).ι} (hab : (h.T i z).parent b = some a) {p : ℕ → ℝ × ℝ}
+    (hpa : Tendsto (fun ν ↦ (h.T i z).levelCoord a ν (p ν)) atTop (𝓝 ((h.T i z).w b)))
+    (hpb : Tendsto (fun ν ↦ ‖(h.T i z).levelCoord b ν (p ν)‖) atTop atTop) :
+    Tendsto (fun ν ↦ e ((y ν).u (h.levelPoint i (p ν) ν))) atTop
+      (𝓝 (e ((h.T i z).sphere a (Complex.equivRealProdCLM.symm ((h.T i z).w b))))) := by
+  simpa only [u_levelPoint] using h.tendsto_sphere_of_parent_eq_some_T i z hab hpa hpb
 
 /-- **The point of attachment of a sphere component eventually differs from moving points.** Let
 the shifts of the levels drift apart on each cylinder, and let `a` be a sphere component whose
