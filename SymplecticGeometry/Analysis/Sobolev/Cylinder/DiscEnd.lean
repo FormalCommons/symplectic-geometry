@@ -67,8 +67,9 @@ theorem injOn_neckExp {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) : InjOn (neckExp ρ�
   obtain ⟨n, hn⟩ := exp_eq_exp_iff_exists_int.1 (mul_left_cancel₀ (ofReal_ne_zero.2 hρ₀) h)
   have hre := congrArg re hn
   have him := congrArg im hn
-  simp at hre him
-  have hn' : (n : ℝ) * (2 * π) = 2 * π * (t' - t) := by linarith
+  simp only [neg_add_rev, add_re, neg_re, mul_re, re_ofNat, ofReal_re, im_ofNat, ofReal_im,
+    mul_zero, sub_zero, mul_im, zero_mul, add_zero, I_re, I_im, mul_one, sub_self, neg_zero,
+    zero_add, intCast_re, intCast_im, neg_inj, add_im, neg_im] at hre him
   have hnt : (n : ℝ) = t' - t := by
     have := pi_pos
     nlinarith
@@ -78,9 +79,9 @@ theorem injOn_neckExp {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) : InjOn (neckExp ρ�
     have : n < 1 := by exact_mod_cast h1
     have : -1 < n := by exact_mod_cast h2
     omega
-  simp only [Prod.mk.injEq]
-  subst hn0
-  constructor <;> simp at hnt <;> linarith
+  rw [hn0, Int.cast_zero] at hnt
+  rw [Prod.mk.injEq]
+  exact ⟨by linarith, by linarith⟩
 
 /-- For `ρ₀ > 0`, the neck coordinates map the half-strip `[0, ∞) × [0, 1)` onto the punctured
 closed disc of radius `ρ₀` about `0`. -/
@@ -127,7 +128,7 @@ theorem lintegral_image_neckExp (ρ₀ : ℝ) {s : Set (ℝ × ℝ)} (hs : Measu
   set e := measurableEquivRealProd
   have he : ∀ w, e w = equivRealProdCLM w := fun w ↦ by
     rw [measurableEquivRealProd_apply, equivRealProdCLM_apply]
-  set F : ℂ → ℂ := fun w ↦ neckExp ρ₀ (equivRealProdCLM w) with hF
+  set F : ℂ → ℂ := fun w ↦ neckExp ρ₀ (equivRealProdCLM w)
   have himg : neckExp ρ₀ '' s = F '' (e ⁻¹' s) := by
     rw [← e.image_preimage s, ← image_comp, e.image_preimage s]
     exact congrArg (· '' _) (funext fun w ↦ by rw [Function.comp_apply, he])
@@ -141,7 +142,17 @@ theorem lintegral_image_neckExp (ρ₀ : ℝ) {s : Set (ℝ × ℝ)} (hs : Measu
       (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ))).comp
       (equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)) : ℂ →L[ℝ] ℂ).det| = 2 * π * ‖z‖ ^ 2 := by
     rw [ContinuousLinearMap.det, LinearMap.det_complex, ← normSq_eq_norm_sq, normSq_apply]
-    simp [mul_re, mul_im]
+    simp only [smul_add, neg_smul, ContinuousLinearMap.add_comp, ContinuousLinearMap.neg_comp,
+      ContinuousLinearMap.smul_comp, ContinuousLinearMap.toLinearMap_add,
+      ContinuousLinearMap.toLinearMap_neg, ContinuousLinearMap.toLinearMap_smul,
+      ContinuousLinearMap.toLinearMap_comp, ofRealCLM_coe, ContinuousLinearMap.coe_fst,
+      ContinuousLinearEquiv.toLinearMap_toContinuousLinearMap, ContinuousLinearMap.coe_snd,
+      LinearMap.add_apply, LinearMap.neg_apply, LinearMap.smul_apply, LinearMap.coe_comp,
+      AlgHom.coe_toLinearMap, ofRealAm_coe, LinearMap.coe_fst, LinearEquiv.coe_toLinearMap,
+      ContinuousLinearEquiv.coe_toLinearEquiv, Function.comp_apply, equivRealProdCLM_apply, one_re,
+      one_im, ofReal_one, smul_eq_mul, mul_one, LinearMap.coe_snd, ofReal_zero, mul_zero, neg_zero,
+      add_zero, neg_re, I_re, I_im, zero_add, neg_im, mul_im, mul_re, re_ofNat, ofReal_re, im_ofNat,
+      ofReal_im, sub_zero, zero_mul, sub_self, mul_neg, neg_mul, neg_neg, zero_sub, sub_neg_eq_add]
     rw [abs_eq_self.2 (by nlinarith [sq_nonneg z.re, sq_nonneg z.im, pi_pos])]
     ring
   have hdet (w : ℂ) : |(D w).det| = 2 * π * ρ₀ ^ 2 * Real.exp (-2 * (e w).1) := by
@@ -330,7 +341,6 @@ theorem eLpNorm_smul_fderiv_comp_neckExp_le (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0)
     Real.norm_of_nonneg (Real.exp_pos _).le, Real.norm_of_nonneg (by positivity)]
   set L := fderiv ℝ u (Complex.neckExp ρ₀ q)
   set c : ℂ := v.1 + 2 * π * v.2 * Complex.I
-  have hA : 0 < (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ := by positivity
   calc Real.exp ((1 - 2 / p.toReal) * q.1) * ‖L (-Complex.neckExp ρ₀ q * c)‖
       ≤ Real.exp ((1 - 2 / p.toReal) * q.1) * (‖L‖ * (ρ₀ * Real.exp (-q.1) * ‖c‖)) := by
         gcongr
@@ -374,13 +384,16 @@ theorem eLpNorm_fderiv_le_smul_fderiv_comp_neckExp (hρ₀ : 0 < ρ₀) (hp1 : 1
     (by fun_prop : Continuous fun q : ℝ × ℝ ↦
       (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ * Real.exp (-2 * q.1 / p.toReal)).aestronglyMeasurable.smul hG'
   rw [eLpNorm_closedBall_eq_cylinderEndMeasure hρ₀ hp0 hp hG hG']
-  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hw (c := (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) (g := (fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) *
-      q.1) • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖) + fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) *
-      q.1) • fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖) ?_ p).trans ?_
+  refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hw (c := (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀)
+    (g := (fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
+        fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (1, 0)‖) +
+      fun q ↦ ‖Real.exp ((1 - 2 / p.toReal) * q.1) •
+        fderiv ℝ (u ∘ Complex.neckExp ρ₀) q (0, 1)‖) ?_ p).trans ?_
   · rw [cylinderEndMeasure_def]
     refine (ae_restrict_iff' hK).2 (Filter.Eventually.of_forall fun q hq ↦ ?_)
     rw [Pi.add_apply, Real.norm_of_nonneg (by positivity),
-      Complex.fderiv_comp_neckExp_apply (hdiff q hq), Complex.fderiv_comp_neckExp_apply (hdiff q hq),
+      Complex.fderiv_comp_neckExp_apply (hdiff q hq),
+      Complex.fderiv_comp_neckExp_apply (hdiff q hq),
       norm_smul, norm_smul, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le,
       Real.norm_of_nonneg (by positivity)]
     set L := fderiv ℝ u (Complex.neckExp ρ₀ q)
