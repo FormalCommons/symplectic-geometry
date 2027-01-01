@@ -154,12 +154,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 level `c` of `T` (the source `Sum.inl c`), the sequence `w` is the reading
 `ν ↦ T.levelCoord c ν (y l ν)` at `c` of one of the sequences `y l`. For the neck above a level
 `n` of `T` (the source `Sum.inr n`), it is the centre `T.s' n` of `n`, or one of the `y l` read at
-the parent of `n`, or `y l` itself when `n` is the root, whose readings
+the parent of `n`, or `y l` itself when `n` is the root (`T.sourceCoord (.inr n)`), whose readings
 `T.levelCoord n (φ ν) (y l (φ ν))` at `n` tend to infinity in norm along the subsequence `φ`. -/
 def IsLevelOrNeckPoint (y : κ → ℕ → ℝ × ℝ) (φ : ℕ → ℕ) : T.ι ⊕ T.ι → (ℕ → ℝ × ℝ) → Prop :=
   Sum.elim (fun c w ↦ ∃ l, w = fun ν ↦ T.levelCoord c ν (y l ν))
-    fun n w ↦ w = T.s' n ∨ ∃ l, (w = fun ν ↦
-      (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∧
+    fun n w ↦ w = T.s' n ∨ ∃ l, (w = fun ν ↦ T.sourceCoord (.inr n) ν (y l ν)) ∧
         Tendsto (fun ν ↦ ‖T.levelCoord n (φ ν) (y l (φ ν))‖) atTop atTop
 
 variable {T}
@@ -174,7 +173,7 @@ theorem isLevelOrNeckPoint_inl_iff {y : κ → ℕ → ℝ × ℝ} {φ : ℕ →
 theorem isLevelOrNeckPoint_inr_iff {y : κ → ℕ → ℝ × ℝ} {φ : ℕ → ℕ} {n : T.ι}
     {w : ℕ → ℝ × ℝ} :
     T.IsLevelOrNeckPoint y φ (.inr n) w ↔
-      w = T.s' n ∨ ∃ l, (w = fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∧
+      w = T.s' n ∨ ∃ l, (w = fun ν ↦ T.sourceCoord (.inr n) ν (y l ν)) ∧
         Tendsto (fun ν ↦ ‖T.levelCoord n (φ ν) (y l (φ ν))‖) atTop atTop :=
   Iff.rfl
 
@@ -203,7 +202,7 @@ theorem IsLevelOrNeckPoint.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMon
       isLevelOrNeckPoint_inl_iff.2 ⟨l, rfl⟩⟩
   · rcases isLevelOrNeckPoint_inr_iff.1 h with rfl | ⟨l, rfl, hl⟩
     · exact ⟨T.s' n, T.compStrictMono_s' hχ hP n, isLevelOrNeckPoint_inr_iff.2 (.inl rfl)⟩
-    · refine ⟨fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν), by simp,
+    · refine ⟨fun ν ↦ T.sourceCoord (.inr n) ν (y l ν), by simp,
         isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l, rfl, ?_⟩)⟩
       simpa only [levelCoord_compStrictMono, comp_apply] using hl
 
@@ -298,7 +297,7 @@ theorem exists_eq_s'_forall_ne_of_isLevelOrNeckPoint_inr {s : Type*} {zQ : s →
     (hy : ∀ a, T.IsLevelOrNeckPoint y φ (.inr n) (zQ a))
     (hc : T.HasNeckCentre (.inr n) (range zQ)) :
     ∃ a₀, zQ a₀ = T.s' n ∧ ∀ a ≠ a₀, ∃ l,
-      (zQ a = fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∧
+      (zQ a = fun ν ↦ T.sourceCoord (.inr n) ν (y l ν)) ∧
         Tendsto (fun ν ↦ ‖T.levelCoord n (φ ν) (y l (φ ν))‖) atTop atTop := by
   obtain ⟨a₀, ha₀⟩ := hasNeckCentre_inr_iff.1 hc
   refine ⟨a₀, ha₀, fun a ha ↦ ?_⟩
@@ -374,10 +373,9 @@ def HasPlacedLifts (y : κ → ℕ → ℝ × ℝ) (p : κ → Prop) (φ : ℕ �
       Tendsto (fun ν ↦ T.levelCoord c (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 w) →
       (fun ν ↦ T.levelCoord c ν (y l ν)) ∈ Z)
     fun n Z ↦ T.s' n ∈ Z ∧ ∀ l, p l → ∀ ψ : ℕ → ℕ, StrictMono ψ →
-      Tendsto (fun ν ↦ (T.parent n).elim (y l (φ (ψ ν))) fun c ↦
-        T.levelCoord c (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w n)) →
+      Tendsto (fun ν ↦ T.sourceCoord (.inr n) (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w n)) →
       Tendsto (fun ν ↦ ‖T.levelCoord n (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
-      (fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∈ Z
+      (fun ν ↦ T.sourceCoord (.inr n) ν (y l ν)) ∈ Z
 
 section HasPlacedLifts
 
@@ -394,10 +392,9 @@ theorem hasPlacedLifts_inl_iff {c : T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
 @[simp]
 theorem hasPlacedLifts_inr_iff {n : T.ι} {Z : Set (ℕ → ℝ × ℝ)} :
     T.HasPlacedLifts y p φ (.inr n) Z ↔ T.s' n ∈ Z ∧ ∀ l, p l → ∀ ψ : ℕ → ℕ, StrictMono ψ →
-      Tendsto (fun ν ↦ (T.parent n).elim (y l (φ (ψ ν))) fun c ↦
-        T.levelCoord c (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w n)) →
+      Tendsto (fun ν ↦ T.sourceCoord (.inr n) (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 (T.w n)) →
       Tendsto (fun ν ↦ ‖T.levelCoord n (φ (ψ ν)) (y l (φ (ψ ν)))‖) atTop atTop →
-      (fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∈ Z :=
+      (fun ν ↦ T.sourceCoord (.inr n) ν (y l ν)) ∈ Z :=
   Iff.rfl
 
 /-- **The centre of a neck.** A set with the placed lifts of a source has the centre of the neck
@@ -424,10 +421,9 @@ along `φ` to `T.w n` while its readings at `n` tend to infinity in norm, then `
 parent of `n` is in `Z`. -/
 theorem HasPlacedLifts.mem_of_tendsto_inr {n : T.ι} {Z : Set (ℕ → ℝ × ℝ)}
     (h : T.HasPlacedLifts y p φ (.inr n) Z) {l : κ} (hl : p l)
-    (hlw : Tendsto (fun ν ↦ (T.parent n).elim (y l (φ ν)) fun c ↦
-      T.levelCoord c (φ ν) (y l (φ ν))) atTop (𝓝 (T.w n)))
+    (hlw : Tendsto (fun ν ↦ T.sourceCoord (.inr n) (φ ν) (y l (φ ν))) atTop (𝓝 (T.w n)))
     (hld : Tendsto (fun ν ↦ ‖T.levelCoord n (φ ν) (y l (φ ν))‖) atTop atTop) :
-    (fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)) ∈ Z :=
+    (fun ν ↦ T.sourceCoord (.inr n) ν (y l ν)) ∈ Z :=
   h.2 l hl id strictMono_id hlw hld
 
 /-- **Fewer indices.** The relation for a predicate `p` gives the relation for every predicate
@@ -469,8 +465,8 @@ theorem hasPlacedLifts_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMono �
       · simpa only [comp_apply, hz'] using hzw
   · refine and_congr ?_ (forall₂_congr fun l _ ↦ forall₂_congr fun ψ _ ↦ ?_)
     · rw [compStrictMono_s', mem_preimage, comp_def]
-    · simp only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree, mem_preimage,
-        comp_apply]
+    · simp only [levelCoord_compStrictMono, sourceCoord_compStrictMono,
+        compStrictMono_toBubbleLevelTree, mem_preimage, comp_apply]
 
 /-- **Read along a subsequence.** If a set `Z` has the placed lifts of the moving points `y l` at
 a source of `T`, for the subsequence `χ ∘ φ`, then the readings along a strictly increasing `χ`
@@ -486,7 +482,8 @@ theorem HasPlacedLifts.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     simp only [levelCoord_compStrictMono] at hlw ⊢
     exact ⟨_, h l hl ψ hψ z hz w hzw hlw, rfl⟩
   · refine ⟨⟨T.s' n, h.1, (T.compStrictMono_s' hχ hP n).symm⟩, fun l hl ψ hψ hlw hld ↦ ?_⟩
-    simp only [levelCoord_compStrictMono, compStrictMono_toBubbleLevelTree] at hlw hld ⊢
+    simp only [levelCoord_compStrictMono, sourceCoord_compStrictMono,
+      compStrictMono_toBubbleLevelTree] at hlw hld ⊢
     exact ⟨_, h.2 l hl ψ hψ hlw hld, rfl⟩
 
 end HasPlacedLifts
@@ -506,15 +503,14 @@ private theorem exists_sum_elim_eq_of_tendsto {r : Set κ} {t : Set {l // l ∉ 
       Tendsto (fun ν ↦ ‖T.levelCoord o (φ (ψ ν)) (Y l (φ (ψ ν)))‖) atTop atTop →
       ∃ (hl : l ∉ r) (ht : ⟨l, hl⟩ ∈ t), n' ⟨_, ht⟩ = o)
     {ψ : ℕ → ℕ} (hψ : StrictMono ψ) {l : κ} {o : T.ι}
-    (hp : Tendsto (fun ν ↦ (T.parent o).elim (Y l (φ (ψ ν))) fun j ↦
-      T.levelCoord j (φ (ψ ν)) (Y l (φ (ψ ν)))) atTop (𝓝 (T.w o)))
+    (hp : Tendsto (fun ν ↦ T.sourceCoord (.inr o) (φ (ψ ν)) (Y l (φ (ψ ν)))) atTop (𝓝 (T.w o)))
     (hd : Tendsto (fun ν ↦ ‖T.levelCoord o (φ (ψ ν)) (Y l (φ (ψ ν)))‖) atTop atTop) :
     ∃ a : t ⊕ r, Sum.elim (fun a ↦ a.val.val) (fun a ↦ a.val) a = l ∧
       Sum.elim n' (fun _ ↦ T.root) a = o := by
   rcases hpo : T.parent o with _ | p
   · obtain rfl := (T.parent_eq_none_iff _).1 hpo
     exact ⟨.inr ⟨l, hroot ψ hψ l hd⟩, rfl, rfl⟩
-  · rw [hpo] at hp
+  · simp only [T.sourceCoord_inr_of_parent_eq_some hpo] at hp
     obtain ⟨hl, ht, rfl⟩ := hneck ψ hψ l o p hpo hp hd
     exact ⟨.inl ⟨⟨l, hl⟩, ht⟩, rfl, rfl⟩
 
@@ -895,16 +891,15 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none :
             ∃ b, l₁ k b = l) ∧
           (∀ k, w₂ k = T.w (n₂ k)) ∧
           (∀ k, (P₂ k).IsRescalingTree (fun x ν ↦ x.elim (T.s' (n₂ k) ν) fun b ↦
-                (T.parent (n₂ k)).elim (y (l₂ k b) (χ ν)) fun j ↦
-                  T.levelCoord j ν (y (l₂ k b) (χ ν)))
+                T.sourceCoord (.inr (n₂ k)) ν (y (l₂ k b) (χ ν)))
               (T.w (n₂ k)) φ (e₂ k) (c₂ k) (ε₂ k) ∧
             ∃ B, R.IsPlacedConstLevelsMap U (P₂ k) (e₂ k) B (T.sphere (n₂ k) ∞) (ρ₂ k)
               (ι₂ k)) ∧
           (∀ k b, Tendsto (fun ν ↦ ‖T.levelCoord (n₂ k) (φ ν) (y (l₂ k b) (χ (φ ν)))‖) atTop
             atTop) ∧
           (∀ k (ψ : ℕ → ℕ), StrictMono ψ → ∀ l, P l →
-            Tendsto (fun ν ↦ (T.parent (n₂ k)).elim (y l (χ (φ (ψ ν)))) fun j ↦
-              T.levelCoord j (φ (ψ ν)) (y l (χ (φ (ψ ν))))) atTop (𝓝 (T.w (n₂ k))) →
+            Tendsto (fun ν ↦ T.sourceCoord (.inr (n₂ k)) (φ (ψ ν)) (y l (χ (φ (ψ ν))))) atTop
+              (𝓝 (T.w (n₂ k))) →
             Tendsto (fun ν ↦ ‖T.levelCoord (n₂ k) (φ (ψ ν)) (y l (χ (φ (ψ ν))))‖) atTop atTop →
             ∃ b, l₂ k b = l) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨ (∃ k x, ι₁ k x = X) ∨
@@ -995,11 +990,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none :
   have hzn (a : ↑t ⊕ ↑r) (ν : ℕ) :
       Sum.elim (fun (a : t) ν ↦ T.levelCoord (m' a) (φ₁ ν) (y a.val.val (χ (φ₁ ν))))
         (fun (l : r) ν ↦ y l.val (χ (φ₁ ν))) a ν =
-      (T.parent (n₂ a)).elim (y (ιn a) (χ (φ₁ ν))) fun j₀ ↦
-        T.levelCoord j₀ (φ₁ ν) (y (ιn a) (χ (φ₁ ν))) := by
+      T.sourceCoord (.inr (n₂ a)) (φ₁ ν) (y (ιn a) (χ (φ₁ ν))) := by
     rcases a with a | a
-    · simp only [Sum.elim_inl, n₂, hm' a, Option.elim_some, ιn]
-    · simp only [Sum.elim_inr, n₂, BubbleLevelTree.parent_root, Option.elim_none, ιn]
+    · simp only [Sum.elim_inl, n₂, T.sourceCoord_inr_of_parent_eq_some (hm' a), ιn]
+    · simp only [Sum.elim_inr, n₂, T.sourceCoord_inr_root, ιn]
   refine ⟨R, U, ⟨⟨hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS⟩,
     fun X ↦ (hreg X).1, fun X ↦ (hreg X).2⟩, ?_, hsame, hsum, φ₁ ∘ φ₂, hφ₁.comp hφ₂, ιT', ιS',
     _, j₁, _, _, fun k b ↦ b.val.val.val.val, Pc, eP, fun k i ν ↦ cP k i (invFun φ₁ ν),

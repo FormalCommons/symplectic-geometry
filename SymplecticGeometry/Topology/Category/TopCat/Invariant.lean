@@ -36,7 +36,8 @@ along such maps, equivariant maps wherever sheaves are pulled back along them.
 * `TopCat.apply_eq_one_apply_of_apply_eq`: an invariant map is equivariant for the trivial action
   on its target.
 * `TopCat.comp_apply_eq_of_semiconj_of_semiconj`: two equivariant maps, along monoid homs `π` and
-  `π'`, compose to a map that is equivariant along `π'.comp π`.
+  `π'`, compose to a map that is equivariant along `π'.comp π`; its case
+  `TopCat.comp_apply_eq_of_semiconj_of_semiconj'` is for actions of one monoid.
 * `TopCat.apply_ker_apply_eq_of_semiconj`: for a map equivariant along a hom `π` out of a group,
   the kernel of `π` acts along its fibres.
 * `TopCat.exists_comp_apply_eq_one_of_comp_apply_eq`: for a map `p` equivariant along a
@@ -171,6 +172,14 @@ theorem comp_apply_eq_of_semiconj_of_semiconj {M' M'' : Type*} [Monoid M'] [Mono
     (hp' : ∀ g y, p' (ρ g y) = (τ.comp π') g (p' y)) :
     ∀ g y, (p ≫ p') (σ g y) = (τ.comp (π'.comp π)) g ((p ≫ p') y) := fun g y ↦ by
   simp only [ConcreteCategory.comp_apply, hp, hp', MonoidHom.comp_apply]
+
+/-- If `p ∘ σ g = ρ g ∘ p` and `p' ∘ ρ g = τ g ∘ p'` for every `g`, for actions of one monoid `M`,
+then `(p ≫ p') ∘ σ g = τ g ∘ (p ≫ p')` for every `g`. This is
+`comp_apply_eq_of_semiconj_of_semiconj` for identity monoid homs. -/
+theorem comp_apply_eq_of_semiconj_of_semiconj' {Y' Y'' : TopCat.{u}} {σ : M →* (Y' ≃ₜ Y')}
+    {τ : M →* (Y'' ≃ₜ Y'')} (p : Y' ⟶ Y) (p' : Y ⟶ Y'') (hp : ∀ g y, p (σ g y) = ρ g (p y))
+    (hp' : ∀ g y, p' (ρ g y) = τ g (p' y)) : ∀ g y, (p ≫ p') (σ g y) = τ g ((p ≫ p') y) :=
+  fun g y ↦ by rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hp, hp']
 
 /-- If `p ∘ σ g = ρ (π g) ∘ p` for every `g`, for a hom `π` out of a group, then each element of
 the kernel of `π` acts on `Y'` along the fibres of `p`: `p ∘ σ g = p`. -/

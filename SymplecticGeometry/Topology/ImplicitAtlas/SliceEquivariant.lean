@@ -37,7 +37,7 @@ This file shows that the comparison isomorphisms of
 Both follow the definitions of the isomorphisms step by step, composing the equivariance of each
 step (`SymplecticGeometry.EquivariantStructure.IsHom.comp`): the identifications of iterated
 pullbacks along commutative squares
-(`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app` and
+(`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app'` and
 `SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app`), the moves of a
 twist past a pullback
 (`SymplecticGeometry.EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist` and
@@ -171,13 +171,11 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
     (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h)
   have hzI := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
     (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I)
-  have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app
+  have h1 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app'
     (e'' := orientationSheafEquivariantStructure k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)) (𝒜.regLocusAct J))
-    (πf := MonoidHom.id _) (πg := MonoidHom.id _) (πf' := MonoidHom.id _)
-    (πg' := MonoidHom.id _) hw hzJ hr hc (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h) rfl
+    hw hzJ hr hc (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)
   rw [Sheaf.pullbackCompIsoOfComm_hom_app] at h1
-  simp only [EquivariantStructure.comap_id] at h1
   have h4 := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app
     (e'' := orientationSheafEquivariantStructure k
       (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I))
