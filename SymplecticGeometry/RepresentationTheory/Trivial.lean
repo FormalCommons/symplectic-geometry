@@ -8,10 +8,12 @@ module
 public import Mathlib.RepresentationTheory.Basic
 
 /-!
-# Tensor products of trivial representations
+# Trivial representations
 
 The tensor product of two trivial representations of a monoid `G` over a commutative ring `k` is
-the trivial representation on the tensor product: `Representation.trivial_tprod_trivial`.
+the trivial representation on the tensor product: `Representation.trivial_tprod_trivial`. The
+restriction of a trivial representation along a monoid homomorphism is trivial:
+`Representation.trivial_comp`.
 -/
 
 public section
@@ -29,5 +31,12 @@ representation on `V ⊗[k] W`. -/
 theorem trivial_tprod_trivial : (trivial k G V).tprod (trivial k G W) = trivial k G (V ⊗[k] W) := by
   ext
   simp
+
+/-- The trivial representation of `G` on `V`, restricted along a monoid homomorphism
+`π : H →* G`, is the trivial representation of `H` on `V`. -/
+@[simp]
+theorem trivial_comp {H : Type*} [Monoid H] (π : H →* G) :
+    (trivial k G V).comp π = trivial k H V :=
+  MonoidHom.ext fun _ ↦ rfl
 
 end Representation
