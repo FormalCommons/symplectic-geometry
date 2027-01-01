@@ -103,10 +103,12 @@ results that need it take.
   `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints` and
   `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints_interior`: the critical points of
   `f` are interior points, and there are finitely many of them, also for `f` on the interior.
-* `SymplecticGeometry.IsWeinsteinStructure.compactSpace_sublevel` and
-  `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`: a sublevel
-  `{f ≤ c}` of a Weinstein structure at a regular value `c` is compact, and with the pulled-back
-  form and field it is a Weinstein domain.
+* `SymplecticGeometry.IsWeinsteinStructure.isCompact_preimage_Iic`,
+  `SymplecticGeometry.IsWeinsteinStructure.isCompact_preimage_Icc` and
+  `SymplecticGeometry.IsWeinsteinStructure.compactSpace_sublevel`: the sets `f ⁻¹' Iic c` and
+  `f ⁻¹' Icc a b` of a Weinstein structure are compact, for all values `a`, `b`, `c`.
+* `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`: at a regular
+  value `c`, the sublevel `{f ≤ c}` with the pulled-back form and field is a Weinstein domain.
 * `SymplecticGeometry.isWeinsteinDomain_norm_sq_le_one`: the closed unit ball of a symplectic
   inner product space is a Weinstein domain.
 
@@ -659,6 +661,12 @@ function is proper and bounded below. -/
 theorem isCompact_preimage_Iic (hW : IsWeinsteinStructure ω X f) (c : ℝ) :
     IsCompact (f ⁻¹' Iic c) :=
   hW.isProperMap.isCompact_preimage_Iic hW.bddBelow c
+
+/-- The region `f ⁻¹' Icc a b` of the function of a Weinstein structure is compact, since the
+function is proper. -/
+theorem isCompact_preimage_Icc (hW : IsWeinsteinStructure ω X f) (a b : ℝ) :
+    IsCompact (f ⁻¹' Icc a b) :=
+  hW.isProperMap.isCompact_preimage isCompact_Icc
 
 /-- The sublevel `{x | f x ≤ c}` of the function of a Weinstein structure, as a subtype, is a
 compact space. -/
