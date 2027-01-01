@@ -354,12 +354,7 @@ theorem cast_cylinderLift_faceAt_atZero_top (i : Y.base.ι) (x : Y.EquivariantCe
     triangulationCylinderFaceShift_cyl_atZero_apply, Y.faceShift_top,
     sub_zero (G := AddCircle (1 : ℝ))]
   refine congrArg (fun z => x.map (z, a)) ?_
-  refine (congrArg (fun z => inv (τ.cellIso i) z.1)
-    (MFSet.inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe _ i ⊤ q)).trans ?_
-  dsimp only
-  rw [PLCell.fst_cylinderAtZero, τ.inv_faceIso_apply_coe, inv_faceIso_top_apply_coe]
-  simp only [PLCell.PLTriangulation.isoToPLCell_apply,
-    PLCell.PLTriangulation.inv_isoToPLCell_apply]
+  exact MFSet.inv_cellIso_fst_inv_triangulationCylinder_faceIso_cyl_atZero_top_apply _ i q
 
 /-- The image under the inclusion `triangulationCylinderι₁ τ hτ` of the end `1` of an equivariant
 map over the copy of `k`, read as one of `simplicialPL`, is the map itself: that inclusion is the

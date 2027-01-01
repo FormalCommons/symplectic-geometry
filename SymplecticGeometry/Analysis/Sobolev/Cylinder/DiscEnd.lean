@@ -54,15 +54,13 @@ each other in the same way.
 * `SymplecticGeometry.eLpNorm_sub_le_exp_mul_smul_comp_neckExp_sub`: for `u` continuous on the
   closed disc, the `Lʳ` norm of `u - u 0` on the disc is at most `(2π ρ₀²)^{1/r}` times the
   norm on the end of `e^{(1 - 2 / r) s} (ξ - u 0)`.
-* `SymplecticGeometry.eLpNorm_exp_mul_smul_comp_neckExp_sub_le`: for `δ > 0` and values in a
-  complete space, the `Lʳ` norm on the end of `e^{δ s} (ξ - u 0)` is at most `δ⁻¹`
-  times that of `e^{δ s} ∂s ξ`.
+* `SymplecticGeometry.eLpNorm_exp_mul_smul_comp_neckExp_sub_le`: for `δ > 0`, the `Lʳ` norm on
+  the end of `e^{δ s} (ξ - u 0)` is at most `δ⁻¹` times that of `e^{δ s} ∂s ξ`.
 * `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le`,
-  `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_mul`: for `2 < r < ∞` and values in a
-  complete space, the anchored end norm of `ξ` with anchor value `u 0` is bounded by
-  `‖u 0‖` plus a constant times the `Lʳ` norm of `fderiv ℝ u` on the disc, hence by a constant
-  times `‖u 0‖` plus the `W^{1,r}` norm of `u` on the disc, read as the sum of the `Lʳ` norms of
-  `u` and of `fderiv ℝ u`.
+  `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_mul`: for `2 < r < ∞`, the anchored end
+  norm of `ξ` with anchor value `u 0` is bounded by `‖u 0‖` plus a constant times the `Lʳ` norm
+  of `fderiv ℝ u` on the disc, hence by a constant times `‖u 0‖` plus the `W^{1,r}` norm of `u` on
+  the disc, read as the sum of the `Lʳ` norms of `u` and of `fderiv ℝ u`.
 * `SymplecticGeometry.eLpNorm_add_eLpNorm_fderiv_le_anchoredEndENorm`: conversely, for
   `1 ≤ r < ∞`, that `W^{1,r}` norm is bounded by a constant times the anchored end norm.
 
@@ -398,12 +396,11 @@ end Bounds
 
 section Anchored
 
-variable {u : ℂ → F} {U : Set ℂ} [CompleteSpace F]
+variable {u : ℂ → F} {U : Set ℂ}
 
 /-- **Hardy bound on the end for maps on a disc.** Let `δ > 0`, `1 ≤ r ≤ ∞`, `ρ₀ > 0` and `u` be
-`C¹` on a neighbourhood of the closed disc of radius `ρ₀` about `0`, with values in a
-complete space. For `ξ = u ∘ neckExp ρ₀`, the `Lʳ` norm on the end of
-`e^{δ s} (ξ - u 0)` is at most `δ⁻¹` times that of `e^{δ s} ∂s ξ`. -/
+`C¹` on a neighbourhood of the closed disc of radius `ρ₀` about `0`. For `ξ = u ∘ neckExp ρ₀`,
+the `Lʳ` norm on the end of `e^{δ s} (ξ - u 0)` is at most `δ⁻¹` times that of `e^{δ s} ∂s ξ`. -/
 theorem eLpNorm_exp_mul_smul_comp_neckExp_sub_le (hρ₀ : 0 < ρ₀) {δ : ℝ} (hδ : 0 < δ)
     (hp1 : 1 ≤ p) (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
     eLpNorm (fun q ↦ Real.exp (δ * q.1) • ((u ∘ Complex.neckExp ρ₀) q - u 0)) p
@@ -448,9 +445,9 @@ theorem eLpNorm_exp_mul_smul_comp_neckExp_sub_le (hρ₀ : 0 < ρ₀) {δ : ℝ}
 
 /-- **The anchored end norm is bounded by the norms on the disc.** Let `2 < r < ∞`,
 `δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be `C¹` on a neighbourhood of the closed disc of radius `ρ₀`
-about `0`, with values in a complete space. Then the anchored end norm of
-`ξ = u ∘ neckExp ρ₀` with anchor value `u 0` is at most `‖u 0‖` plus
-`(δ⁻¹ + 1 + 2π) ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `fderiv ℝ u` on the disc. -/
+about `0`. Then the anchored end norm of `ξ = u ∘ neckExp ρ₀` with anchor value `u 0` is at most
+`‖u 0‖` plus `(δ⁻¹ + 1 + 2π) ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `fderiv ℝ u` on the
+disc. -/
 theorem anchoredEndENorm_comp_neckExp_le (hρ₀ : 0 < ρ₀) (hp2 : 2 < p) (hp : p ≠ ∞)
     (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U) (hu : ContDiffOn ℝ 1 u U) :
     anchoredEndENorm p (1 - 2 / p.toReal) (u 0) (u ∘ Complex.neckExp ρ₀) ≤
@@ -515,7 +512,6 @@ theorem anchoredEndENorm_comp_neckExp_le_mul (hρ₀ : 0 < ρ₀) (hp2 : 2 < p) 
   refine add_le_add (le_mul_of_one_le_left' (ENNReal.one_le_ofReal.2 (le_max_left _ _))) ?_
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal (le_max_right _ _)) le_add_self
 
-omit [CompleteSpace F] in
 /-- **The `W^{1,r}` norm on the disc is bounded by the anchored end norm.** Let `1 ≤ r < ∞`,
 `δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be `C¹` on a neighbourhood of the closed disc of radius `ρ₀`
 about `0`. Then the sum of the `Lʳ` norms of `u` and of `fderiv ℝ u` on the disc is at most
