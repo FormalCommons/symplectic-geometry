@@ -39,7 +39,8 @@ of a one-form of the glued domain is one of these components, as
 `Gluing/ZeroRepresentative.lean`, `f i` carries the weight `e^{κ}` of the codomain, while the
 second of these lemmas reads the core without weight; two components with the same weighted
 relation still have the same seminorm, by `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`. On
-the necks and ends, `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass` turns the relation of
+the necks and ends, `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`
+(`Gluing/CylinderNeckSeminorm.lean`) turns the relation of
 `f i` with a one-form `ζ` of the glued domain, read in the class of the cylinder `i`, into the
 relation with the read-back `GluingParam.glueCylinderForm` and the glued weight that
 `GluingParam.lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm` takes.
@@ -52,9 +53,6 @@ relation with the read-back `GluingParam.glueCylinderForm` and the glued weight 
 
 ## Main results
 
-* `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`: on the necks and ends at the parameter
-  `0`, the relation with the read-back of a one-form in the class of the cylinder is the relation
-  with its read-back `glueCylinderForm`, weighted by the glued weight.
 * `GluingParam.gluedFormSeminorm_sobolevCodomainZeroRepL_le`: the seminorm of the glued domain of
   the family is at most `∑ a, ‖θ a‖ + 2 (ℓ + 1) ‖f‖`, with `ℓ + 1` the number of cylinders, plus
   the seminorms of the components `N η` at the bubble nodes. The bound is stated through the norms
@@ -143,41 +141,6 @@ theorem sobolevCodomainZeroRepL_apply
         (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) :
     sobolevCodomainZeroRepL F 𝒜 r δ ρ₀ N η = (η.2, η.1, fun i ↦ η.1 i.val, 0, N η) :=
   (rfl)
-
-/-! ### The necks and ends -/
-
-variable (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
-    (0 : x.GluingParam).deformDomain.centeredCoord (0 : x.GluingParam).deformDomain.specialVector
-    ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
-      (0 : x.GluingParam).nodeParam) r)
-
-omit [Fact (1 ≤ r)] in
-/-- **On the necks and ends at the gluing parameter `0`, the read-back in the class of the
-cylinder is the read-back `glueCylinderForm`**: let `ζ` be a one-form of the glued domain of the
-parameter `0` with values in `E`, and let `f` agree almost everywhere on the necks and ends of
-the glued cylinder of `i` with `q ↦ e^{κ(q.1)} (Φ q)⁻¹ (ζ (∂_s))`, the value on `∂_s` of `ζ` in
-the class `GluingParam.coreClass` of the cylinder `i` at the point `e^{2π(s + i t)}`, read in the
-frame `Φ` and weighted by `κ`. Then `f` agrees almost everywhere there with the read-back
-`GluingParam.glueCylinderForm` of `ζ`, weighted by the glued weight of `κ` of any width `ε`: this
-is the relation of `GluingParam.lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm`. At
-the parameter `0` the glued weight is `κ` (`TrajectoryDomain.glueWeight_of_eq_zero`). -/
-theorem ae_eq_glueCylinderForm_zero_of_coreClass {ρ₀ : ℝ} {κ : ℝ → ℝ}
-    {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F) (ε : ℝ)
-    {ζ : ∀ (_ : ((0 : x.GluingParam).glueDomain hr).V) (z : OnePoint ℂ),
-      TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] E} {f : Lp F r stripMeasure}
-    (hf : ∀ᵐ q ∂stripMeasure.restrict ((0 : x.GluingParam).glueCylinderEnds ρ₀ i),
-      f q = Real.exp (κ q.1) • (Φ.toEquiv q).symm
-        (ζ ((0 : x.GluingParam).coreClass hr (x.domain.cylinders i))
-          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
-          (OnePoint.cylinderExpDeriv q (1, 0)))) :
-    ∀ᵐ q ∂stripMeasure.restrict ((0 : x.GluingParam).glueCylinderEnds ρ₀ i),
-      f q = Real.exp ((0 : x.GluingParam).deformDomain.glueWeight
-          (0 : x.GluingParam).glueBreakParam (0 : x.GluingParam).nodeParam κ ε
-          ((0 : x.GluingParam).cylinderClass i) q.1) •
-        (Φ.toEquiv q).symm ((0 : x.GluingParam).glueCylinderForm hr i ζ q (1, 0)) := by
-  filter_upwards [hf] with q hq
-  rw [TrajectoryDomain.glueWeight_of_eq_zero glueBreakParam_zero nodeParam_zero,
-    glueCylinderForm_apply_eq_coreClass, hq]
 
 /-! ### The bound -/
 
