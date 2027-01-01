@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ReadingsAndCentres
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees.Limits
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentPoints
 import SymplecticGeometry.Topology.Separation.Hausdorff
@@ -23,9 +23,9 @@ merged tree (`BubbleLevelTree.IsConstRescaledLevel`) is read through a source
 level, which that predicate gives only as existentials and which are therefore taken here as
 arguments. A point `w` of the plane names, at step `ν`, the rescaled point `c ν + ε ν • w`, and
 through it a point of the component `S.f ν d`, `S.ghostLevelPoint ⟨d, s⟩ c ε w ν`
-(`SphereComponentLimits.ghostLevelPoint`, defined in `SphereComponentTrees.lean` with its unfolding
-lemmas `ghostLevelPoint_none` and `ghostLevelPoint_some`, where the level-source predicates use
-it):
+(`SphereComponentLimits.ghostLevelPoint`, defined in `SphereComponentTrees/Limits.lean` with its
+unfolding lemmas `ghostLevelPoint_none` and `ghostLevelPoint_some`, where the level-source
+predicates use it):
 
 * for `s = none`, the rescaled point is read in the chart at `∞` and carried to the component by
   `S.g ν d`;
