@@ -6,8 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.OverlapSliceKSheaf
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Equivariant
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Footprint
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Homeomorph
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Equivariant
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Footprint
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
 
 /-!
@@ -32,7 +35,8 @@ same way as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`.
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion`:
+* `boundary_regLocusSlice_eq_range_regLocusSliceBoundaryAtlasInclusion`, in the namespace
+  `TauCeti.ImplicitAtlasWithBoundary`:
   the boundary of `Y_IJ`, read in `EuclideanHalfSpace (a - 1 + 1)`, is the range of the inclusion
   `regLocusSliceBoundaryAtlasInclusion h` of the slice of the boundary atlas, the set along which
   `regLocusSliceRelativeConeHomology` (`PartialComplex/ConeSliceTwist.lean`) takes its cones.
@@ -46,15 +50,17 @@ same way as `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso`.
   isomorphism on germs.
 * `kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app`, in the same
   namespace: the isomorphism is `Γ_J`-equivariant on germs along `φ⁻¹(K)`,
-  `φ = regZeroSetOverlapFootprint h`. On the cone side `g` acts by the map on `H⁰` that the action
-  of `g` on `Y_IJ` induces (`SymplecticGeometry.relativeConeKPresheafOfPushforwardIsoOfHomeomorph`,
-  made of `SymplecticGeometry.relativeConeKPresheafOfMap`), composed with `ψ ↦ a ∘ ψ ∘ τ(g⁻¹)` as
-  in `kPushforwardAction_app_comp_regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app`. It follows
-  from `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso`,
-  the equivariance of `orientationSheafRelativeConeIso`
+  `φ = regZeroSetOverlapFootprint h`. On the cone side `g` acts by `ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`, as in
+  `kPushforwardAction_app_comp_regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app`, where `β` is
+  the map on `H⁰` that the action of `g` on `Y_IJ` induces
+  (`SymplecticGeometry.relativeConeKPresheafOfPushforwardIsoOfHomeomorph`, made of
+  `SymplecticGeometry.relativeConeKPresheafOfMap`). It follows from
+  `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso`, the
+  equivariance of `orientationSheafRelativeConeIso`
   (`SymplecticGeometry.isHom_orientationSheafRelativeConeIso_hom`) and the action on the cone sheaf
   on components at compact sets
-  (`SymplecticGeometry.relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict`).
+  (`relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict`, in the
+  namespace `SymplecticGeometry`).
 
 ## References
 
@@ -284,6 +290,166 @@ theorem regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app_kGerm {I J : Finset 
   congr 1
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc, eqToIso.hom,
     TopCat.Sheaf.eqToHom_hom_app, eqToHom_trans_assoc]
+
+/-- **`regZeroSetOverlapSliceRelativeConeKSheafIso` intertwines the actions of `Γ_J`**, for `I ⊆ J`
+with `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. Let `K` be a compact subset of
+`W = V_I ⊓ V_J`, `φ = regZeroSetOverlapFootprint h : L → W`, `c = regZeroSetOverlapSliceMap h`,
+`C = c(φ⁻¹(K))`, and `g ∈ Γ_J`, acting on `Y_IJ` by the homeomorphism `ρ_g` restricted from
+`X_J^reg`. On the germs of `𝓞_IJ` along `φ⁻¹(K)`, `g` acts by
+`SymplecticGeometry.EquivariantStructure.kPushforwardAction` for the structure
+`regZeroSetOverlapSliceOrientationEquivariantStructure`. The component at `φ⁻¹(K)` of the
+isomorphism, read in `Hom(o, R(C))`, `o = k ⊗ o(E_I)` and `R` the K-sheaf
+`relativeConeHomologyZeroKSheaf (ModuleCat.of k k)` of `Y_IJ` at `∂Y_IJ`, through
+`TopCat.KSheaf.compose_obj_obj_obj` and `TopCat.KSheaf.pullback_obj_obj_obj`, takes this action to
+`ψ ↦ β ∘ ψ ∘ τ(g⁻¹)`. Here `β` is read in `R(C) = H⁰(cone(∂Y_IJ ⊆ Y_IJ) along C; k)` through
+`SymplecticGeometry.relativeConeHomologyZeroKSheaf_obj`, and there it is the map on `H⁰` induced by
+`ρ_g`: the restriction of the cone from `C` to `ρ_g⁻¹(C) ⊆ C`
+(`preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset`), followed by the map of cones
+from `ρ_g⁻¹(C)` to `C` that `ρ_g` induces
+(`SymplecticGeometry.relativeConeKPresheafOfPushforwardIsoOfHomeomorph`, made of
+`SymplecticGeometry.relativeConeKPresheafOfMap`), `ρ_g` mapping `∂Y_IJ` onto itself
+(`Homeomorph.mapsTo_boundary`). And `τ` is the action of `Γ_J` on `o` through `Γ_J → Γ_I`, the
+twist of `regZeroSetOverlapSliceOrientationEquivariantStructure`. -/
+theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceRelativeConeKSheafIso_hom_app
+    {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
+    (g : (α : J) → Γ α)
+    (K : Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))))) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
+    haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (𝒜.regLocusSlice h)
+    ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).kPushforwardAction
+        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+        (𝒜.isProperMap_regZeroSetOverlapFootprint h) g).app (op K) ≫
+      (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf).hom.hom.app
+        (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
+      eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
+      (𝕆ₑ[k, E] I).map
+        (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _)) =
+    (𝒜.regZeroSetOverlapSliceRelativeConeKSheafIso k h hf).hom.hom.app
+        (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
+      eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
+      (𝕆ₑ[k, E] I).map
+        (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _)) ≫
+      (𝕆ₑ[k, E] I).map
+        (eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+            (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+              (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+            (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+              (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1) (𝒜.regLocusSlice h)))) ≫
+          HomologicalComplex.homologyMap
+            ((relativeConeKPresheafOf (ModuleCat.of k k)
+              ((𝓡∂ (𝒜.regLocusDim I - 1 + 1)).boundary (𝒜.regLocusSlice h))
+              (Compacts.coeOrderHom (TopCat.of (𝒜.regLocusSlice h)))
+              ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)).map
+              (homOfLE (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset h g
+                K)).op) 0 ≫
+          HomologicalComplex.homologyMap
+            ((relativeConeKPresheafOfPushforwardIsoOfHomeomorph (ModuleCat.of k k)
+              ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)
+              (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+                (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g)
+              ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+                (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).mapsTo_boundary
+                  (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))
+              ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+                (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).symm.mapsTo_boundary
+                  (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))).hom.app
+              (op ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map
+                (𝒜.regZeroSetOverlapSliceMap h)
+                (𝒜.regZeroSetOverlapSliceMap h).hom.continuous))) 0 ≫
+          eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+            (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+              (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+            (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+              (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1)
+                (𝒜.regLocusSlice h)))).symm) ≫
+      (MonoidalClosed.pre (ModuleCat.ofHom
+        ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+          (Finset.restrict₂MonoidHom Γ h)) g⁻¹))).app _ := by
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf
+    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusSlice h)
+  have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+    (𝒜.regLocusSlice h)
+  have hKL : Compacts.properPreimage (restrictAction (Y := TopCat.of (𝒜.regLocus J))
+      (𝒜.regLocusAct J) (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).isProperMap
+      ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map
+        (𝒜.regZeroSetOverlapSliceMap h) (𝒜.regZeroSetOverlapSliceMap h).hom.continuous) ≤ _ :=
+    𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset h g K
+  have h2 := EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso
+    (𝒜.injective_regZeroSetOverlapSliceMap h) (𝒜.regZeroSetOverlapSliceMap_restrictAction h)
+    (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+    (𝒜.isProperMap_regZeroSetOverlapFootprint h)
+    (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+      (Finset.restrict₂MonoidHom Γ h))
+    (orientationSheafRelativeConeIso k
+        (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+        (𝒜.interiorOpens_regLocusSlice_eq_interiorOpens_euclideanHalfSpace h hf) ≪≫
+      eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ _))
+    (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+        (𝒜.mapsTo_regLocusAct_regLocusSlice h))) g K
+    (eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+        (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+          (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+        (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+        (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1) (𝒜.regLocusSlice h)))) ≫
+      HomologicalComplex.homologyMap
+        ((relativeConeKPresheafOf (ModuleCat.of k k)
+          ((𝓡∂ (𝒜.regLocusDim I - 1 + 1)).boundary (𝒜.regLocusSlice h))
+          (Compacts.coeOrderHom (TopCat.of (𝒜.regLocusSlice h)))
+          ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)).map (homOfLE hKL).op) 0 ≫
+      HomologicalComplex.homologyMap
+        ((relativeConeKPresheafOfPushforwardIsoOfHomeomorph (ModuleCat.of k k)
+          ((𝒜.regLocusDim I - 1 : ℕ) + 1 : ℤ)
+          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+            (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g)
+          ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+            (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).mapsTo_boundary
+              (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))
+          ((restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
+            (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).symm.mapsTo_boundary
+              (𝓡∂ (𝒜.regLocusDim I - 1 + 1)))).hom.app
+          (op ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map
+            (𝒜.regZeroSetOverlapSliceMap h) (𝒜.regZeroSetOverlapSliceMap h).hom.continuous))) 0 ≫
+      eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+        (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+          (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+        (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+        (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1) (𝒜.regLocusSlice h)))).symm)
+    (fun V hV hV' ↦ by
+      have hk := relativeConeHomologyZeroSheafBoundaryEquivariantStructure_iso_hom_app_kRestrict k
+        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+          (𝒜.mapsTo_regLocusAct_regLocusSlice h))
+        (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+        (𝒜.interiorOpens_regLocusSlice_eq_interiorOpens_euclideanHalfSpace h hf) g V _ hV _ hV' hKL
+      simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+        eqToIso.hom, TopCat.Sheaf.eqToHom_hom_app, Category.assoc, eqToHom_trans_assoc]
+      rw [← (isHom_orientationSheafRelativeConeIso_hom k
+        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+          (𝒜.mapsTo_regLocusAct_regLocusSlice h))
+        (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+        (𝒜.interiorOpens_regLocusSlice_eq_interiorOpens_euclideanHalfSpace h
+          hf)).comm_app_assoc g V]
+      congr 1
+      refine (cancel_mono (eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+          (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+            (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+        (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k)
+          (isTameBoundarySubset_boundary (n := 𝒜.regLocusDim I - 1) (𝒜.regLocusSlice h)))))).1 ?_
+      simp only [Category.assoc]
+      refine hk.trans ?_
+      rw [eqToHom_trans_assoc]
+      erw [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+      rfl)
+  rw [regZeroSetOverlapSliceRelativeConeKSheafIso_def,
+    regZeroSetOverlapSliceOrientationEquivariantStructure_def]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom] at h2 ⊢
+  exact h2
 
 end TauCeti.ImplicitAtlasWithBoundary
 
