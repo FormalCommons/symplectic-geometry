@@ -43,7 +43,11 @@ The section `Ghost` reads this limit on the tree of `B` at a point of attachment
 bubbling point (`ChainLimit.fract_notMem_Z_of_mem_P`, in `ChainLimit.lean`). The field
 `ChainLimit.isLevelSourceOfNotMem_of_mem_P` maps the constant levels of `Q` to levels of that tree
 with the constant sphere at `B.cylinderMap i wQ`, so the limit above is the value of the sphere of
-the image level, at every point.
+the image level, at every point. The same section shows that the points of `x`, off the places
+of its children, are eventually not nodes of the domains of the `y ν` when every lift is a point
+of `Q` (`ChainLimit.eventually_levelPoint_notMem_nodeSet_of_tendsto`): the roots attached at `z`
+are attached at their lifts, which these points avoid
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`).
 
 The last section separates these points, off the places of the children of their levels, from
 the other points of `y ν` that the limit reads. On one tree `Q` they are told apart by
@@ -72,6 +76,10 @@ level and from those of its trees.
   `ChainLimit.tendsto_u_levelPoint_center_add_smul_sphere`: over `z ∈ h.P i`, when the points of
   `Q` tend to `z` and its constant levels are mapped with the constant value `B.cylinderMap i wQ`,
   the same maps converge to the sphere of the image of `x`.
+* `ChainLimit.eventually_levelPoint_center_add_smul_notMem_nodeSet`: over `z`, when the points of
+  `Q` tend to `z` and every lift of a point of attachment of a root at `z` is among them, the
+  points of `x` at `w ν → w'`, with `w'` off the places of the children of `x`, are eventually not
+  nodes.
 * `ChainLimit.eventually_levelPoint_center_add_smul_ne`: on one tree, the points of distinct
   pairs `(x, w')` of constant levels and limits off the places of their children above the other
   level are eventually distinct.
@@ -92,7 +100,7 @@ level and from those of its trees.
 
 public section
 
-open Filter Set Topology TauCeti
+open Filter Set Topology TauCeti NodalGluing
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
@@ -191,6 +199,40 @@ theorem tendsto_u_levelPoint_center_add_smul_sphere (he : IsInducing e) {i : Fin
   obtain rfl := hQ.eq_of_tendsto hzQ
   rw [hR.sphere_eq x, hm]
   exact h.tendsto_u_levelPoint_center_add_smul he hQ x.property (h.fract_notMem_Z_of_mem_P hz) hw
+
+/-- **The points of a constant level of a tree of the lifts are eventually not nodes.** Let the
+shifts of the levels drift apart on each cylinder, and let `Y a` be lifts to the plane,
+tending to `z`, of the shifted points of attachment of the root components `a` attached at `z` on
+the level `i` (`TrajectoryDomain.IsAttachmentLift`). Let `Q` be a tree of rescaled differences
+along `id`, with centres `cQ` and scales `εQ`, of points `zQ b` that tend to `z`, and with every
+lift `Y a` among its points. Then for each constant level `x` of `Q` and points `w ν → w'` with
+`w'` not the place `Q.w b` of a child `b` of `x`, the point
+`h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` is eventually not a node of the domain of `y ν`.
+
+On stable trajectories with `ω` closed, the trees behind the ghost levels over `z ∈ h.P i` whose
+points are the lifts satisfy these hypotheses:
+`Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem.exists_forall_mem_of_isStable`, applied
+to the field `ChainLimit.isLevelSourceOfNotMem_of_mem_P`, gives such lifts and such trees. -/
+theorem eventually_levelPoint_center_add_smul_notMem_nodeSet
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i : Fin (B.k + 1)} {z : ℝ × ℝ}
+    {Y : rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ i z → ℕ → ℝ × ℝ}
+    (hY : ∀ a, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
+      (fun ν ↦ h.spheres.f ν a.val) (fun ν ↦ c (h.lev i).1 (h.lev i).2 ν) z (Y a))
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) (hzQ : ∀ b, Tendsto (zQ b) atTop (𝓝 z))
+    (hYQ : ∀ a, Y a ∈ range zQ) {x : Q.ι} (hx : x ∉ range eQ) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ}
+    (hw : Tendsto w atTop (𝓝 w')) (hw' : ∀ b, Q.parent b = some x → Q.w b ≠ w') :
+    ∀ᶠ ν in atTop, (h.levelPoint i (cQ x ν + εQ x ν • w ν) ν : GluedCurve (y ν).domain.data) ∉
+      nodeSet (y ν).domain.data := by
+  obtain rfl : wQ = z := hQ.eq_of_tendsto hzQ
+  refine h.eventually_levelPoint_notMem_nodeSet_of_tendsto hc (hQ.tendsto_center_add_smul hx hw)
+    fun a ha hi hst ↦ ?_
+  -- A root attached at `wQ` has its lift among the points of `Q`, which these points avoid.
+  have ha' : a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ i wQ :=
+    mem_rootComponentsAt.2 ⟨ha, hi, congrArg Prod.fst hst, congrArg Prod.snd hst⟩
+  obtain ⟨b, hb⟩ := hYQ ⟨a, ha'⟩
+  exact ⟨Y ⟨a, ha'⟩, hY ⟨a, ha'⟩,
+    (hQ.eventually_center_add_smul_ne_apply hx hw hw' b).mono fun ν hν ↦ hb ▸ hν.symm⟩
 
 end Ghost
 
