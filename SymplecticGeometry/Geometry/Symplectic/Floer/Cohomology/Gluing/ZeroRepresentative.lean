@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedNorm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.VectorField
 
 /-!
 # Representatives of the weighted domain at the gluing parameter `0`: cores and cylinder ends
@@ -50,8 +50,6 @@ number of spheres and of cylinders of `x.domain`.
 
 ## Main results
 
-* `ThickenedTrajectory.sobolevEvalL_cylinderExp`: on a cylinder, the value of `u` at the point
-  `e^{2π(s + i t)}` is the weighted value of its cylinder component at `(s, t)`, for every `t`.
 * `GluingParam.toSection_eq_coreSection_of_sobolevEvalL`,
   `GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL` and
   `GluingParam.fst_ae_eq_glueCylinderSection_of_sobolevEvalL`: the components agree with the
@@ -101,27 +99,6 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteS
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
         (f a)).Fiber)
   (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)] [Fact (2 < r)]
-
-/-- **The value of an element of the weighted product at a point of a cylinder**: at the point
-`e^{2π(s + i t)}` of the cylinder `i`, the value of `u` is the weighted value
-`Φ i (s, t) (e^{-κ(s)} ζ_i(s, t))` of its cylinder component `ζ_i = u.1 i`, for every real `t`
-and not only for `t ∈ [0, 1)`: the frame and the continuous representative have period `1` in
-`t`. The proof is that of `ThickenedTrajectory.sobolevVectorFieldL_apply_cylinderPoint`. -/
-theorem sobolevEvalL_cylinderExp (u : SobolevProduct F 𝒜 r) (i : Fin (x.domain.length + 1))
-    (q : ℝ × ℝ) :
-    sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
-        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u =
-      (Φ i).weightedEvalL κ r q (u.1 i) := by
-  obtain ⟨s, t⟩ := q
-  rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ r (mem_range_self i),
-    TrajectoryDomain.attachedIndex_cylinders]
-  simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp,
-    CylinderFrame.weightedEvalL_apply]
-  have hΦ : Function.Periodic (fun t ↦ Φ i (s, t)) 1 := (Φ i).apply_add_one s
-  have hζ : Function.Periodic (fun t ↦ CylinderSobolev.continuousValue r (u.1 i) (s, t)) 1 :=
-    CylinderSobolev.continuousValue_periodic _ s
-  rw [← hΦ.lift_coe, AddCircle.coe_equivIco, hΦ.lift_coe, ← hζ.lift_coe, AddCircle.coe_equivIco,
-    hζ.lift_coe]
 
 namespace GluingParam
 

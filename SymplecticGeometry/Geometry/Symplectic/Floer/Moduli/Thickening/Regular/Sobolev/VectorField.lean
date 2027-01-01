@@ -28,6 +28,9 @@ the value at a point `z` is `sobolevEvalL Φ 𝒜 κ r` of `u` at any point of t
 
 * `Floer.ThickenedTrajectory.sobolevVectorFieldL_apply_eq_sobolevEvalL`: the value at `z` is
   `sobolevEvalL` of `u` at every point of the normalization over `z`.
+* `Floer.ThickenedTrajectory.sobolevEvalL_cylinderExp`: the value of `u` at the point
+  `e^{2π(s + i t)}` of the cylinder `i` is the weighted value of its section on that cylinder at
+  `(s, t)`, for every `t`.
 * `Floer.ThickenedTrajectory.sobolevVectorFieldL_apply_cylinderPoint`: the value at
   `cylinderPoint i z` is the weighted value `(Φ i).weightedEvalL κ r z` of the section of `u` on
   the cylinder `i`, for every `z : ℝ × ℝ`.
@@ -140,6 +143,27 @@ theorem sobolevVectorFieldL_apply_eq_sobolevEvalL (u : sobolevDomain Φ 𝒜 κ 
   · rw [Quotient.out_eq]
     exact z.property
 
+/-- **The value of an element of the weighted product at a point of a cylinder**: at the point
+`e^{2π(s + i t)}` of the cylinder `i`, the value of `u` is the weighted value
+`Φ i (s, t) (e^{-κ(s)} ζ_i(s, t))` of its cylinder component `ζ_i = u.1 i`, for every real `t`
+and not only for `t ∈ [0, 1)`: the frame and the continuous representative have period `1` in
+`t`. -/
+theorem sobolevEvalL_cylinderExp (u : SobolevProduct F 𝒜 r) (i : Fin (x.domain.length + 1))
+    (q : ℝ × ℝ) :
+    sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u =
+      (Φ i).weightedEvalL κ r q (u.1 i) := by
+  obtain ⟨s, t⟩ := q
+  rw [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ r (mem_range_self i),
+    TrajectoryDomain.attachedIndex_cylinders]
+  simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp,
+    CylinderFrame.weightedEvalL_apply]
+  have hΦ : Function.Periodic (fun t ↦ Φ i (s, t)) 1 := (Φ i).apply_add_one s
+  have hζ : Function.Periodic (fun t ↦ CylinderSobolev.continuousValue r (u.1 i) (s, t)) 1 :=
+    CylinderSobolev.continuousValue_periodic _ s
+  rw [← hΦ.lift_coe, AddCircle.coe_equivIco, hΦ.lift_coe, ← hζ.lift_coe, AddCircle.coe_equivIco,
+    hζ.lift_coe]
+
 variable {Φ 𝒜 κ r} in
 /-- **The vector field on a cylinder.** The value of the vector field of `u` at the point
 `cylinderPoint i z` of the cylinder `i` is the weighted value `Φ i z (e^{-κ(s)} ζ_i(z))` of the
@@ -149,18 +173,8 @@ theorem sobolevVectorFieldL_apply_cylinderPoint (u : sobolevDomain Φ 𝒜 κ r)
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     sobolevVectorFieldL Φ 𝒜 κ r u (x.domain.cylinderPoint i z) =
       (Φ i).weightedEvalL κ r z (u.val.1 i) := by
-  obtain ⟨s, t⟩ := z
-  rw [sobolevVectorFieldL_apply_eq_sobolevEvalL u (x.domain.coe_cylinderPoint i (s, t)).symm,
-    sobolevEvalL_apply_of_mem_range Φ 𝒜 κ r (mem_range_self i),
-    TrajectoryDomain.attachedIndex_cylinders]
-  simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp,
-    CylinderFrame.weightedEvalL_apply]
-  have hΦ : Function.Periodic (fun t ↦ Φ i (s, t)) 1 := (Φ i).apply_add_one s
-  have hζ : Function.Periodic
-      (fun t ↦ CylinderSobolev.continuousValue r (u.val.1 i) (s, t)) 1 :=
-    CylinderSobolev.continuousValue_periodic _ s
-  rw [← hΦ.lift_coe, AddCircle.coe_equivIco, hΦ.lift_coe, ← hζ.lift_coe, AddCircle.coe_equivIco,
-    hζ.lift_coe]
+  rw [sobolevVectorFieldL_apply_eq_sobolevEvalL u (x.domain.coe_cylinderPoint i z).symm]
+  exact sobolevEvalL_cylinderExp Φ 𝒜 κ r u.val i z
 
 variable {Φ 𝒜 κ r} in
 /-- **The vector field on a sphere.** The value of the vector field of `u` at the point
