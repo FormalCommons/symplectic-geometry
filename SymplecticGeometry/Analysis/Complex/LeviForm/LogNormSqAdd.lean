@@ -9,7 +9,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.QuadraticLeviForm
-import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
@@ -24,10 +23,9 @@ a plurisubharmonic weight with a logarithmic pole at `0` of the kind used in [Ho
 
 * `TauCeti.contDiff_log_norm_sq_complexToRealEuclidean_add_sq`: `g_δ` is `C^n` for every `n`.
 * `TauCeti.leviForm_log_norm_sq_complexToRealEuclidean_add_sq`: the Levi form of `g_δ` at `z` is
-  `(star v ⬝ᵥ w) / (s + δ²) - conj (star z ⬝ᵥ v) (star z ⬝ᵥ w) / (s + δ²)²`, by the chain rule
-  `TauCeti.leviForm_scalar_comp_apply` applied to `Real.log` and `s + δ²`, with the Levi form and
-  the differential of `s` from `TauCeti.leviForm_norm_sq_complexToRealEuclidean` and
-  `TauCeti.extendRCLike_fderiv_norm_sq_complexToRealEuclidean`.
+  `(star v ⬝ᵥ w) / (s + δ²) - conj (star z ⬝ᵥ v) (star z ⬝ᵥ w) / (s + δ²)²`, by the Levi form of
+  a radial function, `TauCeti.leviForm_comp_norm_sq_complexToRealEuclidean`, applied to
+  `t ↦ log (t + δ²)`.
 * `TauCeti.re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self_nonneg`: `g_δ` is
   plurisubharmonic, by Cauchy–Schwarz (`Matrix.norm_star_dotProduct_sq_le`) and `s ≤ s + δ²`.
 * `TauCeti.norm_fderiv_log_norm_sq_complexToRealEuclidean_add_sq_le`: the differential of `g_δ`
@@ -54,16 +52,11 @@ namespace TauCeti
 
 variable {ι : Type*} [Fintype ι] {δ : ℝ}
 
-/-- For `δ ≠ 0`, the function `|z|² + δ²` on `ι → ℂ` is positive. -/
-theorem norm_sq_complexToRealEuclidean_add_sq_pos (hδ : δ ≠ 0) (z : ι → ℂ) :
-    0 < ‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 := by
-  positivity
-
 /-- For `δ ≠ 0`, the function `log (|z|² + δ²)` on `ι → ℂ` is `C^n` for every `n`. -/
 theorem contDiff_log_norm_sq_complexToRealEuclidean_add_sq {n : WithTop ℕ∞} (hδ : δ ≠ 0) :
     ContDiff ℝ n fun z : ι → ℂ ↦ Real.log (‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2) :=
   (contDiff_norm_sq_complexToRealEuclidean.add contDiff_const).log fun z ↦
-    (norm_sq_complexToRealEuclidean_add_sq_pos hδ z).ne'
+    (by positivity)
 
 /-- **The Levi form of `log (|z|² + δ²)`.** For `δ ≠ 0` and `S = |z|² + δ²`, the Levi form of
 `y ↦ log (|y|² + δ²)` on `ι → ℂ` at `z` is
@@ -73,23 +66,14 @@ theorem leviForm_log_norm_sq_complexToRealEuclidean_add_sq (hδ : δ ≠ 0) (z v
       (star v ⬝ᵥ w) / ((‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 : ℝ) : ℂ) -
         conj (star z ⬝ᵥ v) * (star z ⬝ᵥ w) /
           ((‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 : ℝ) : ℂ) ^ 2 := by
-  set s : (ι → ℂ) → ℝ := fun y ↦ ‖complexToRealEuclidean ι y‖ ^ 2
-  set f : (ι → ℂ) → ℝ := fun y ↦ s y + δ ^ 2
-  have hpos : 0 < f z := norm_sq_complexToRealEuclidean_add_sq_pos hδ z
-  have hs : ContDiffAt ℝ 2 s z := contDiff_norm_sq_complexToRealEuclidean.contDiffAt
-  have hf : ContDiffAt ℝ 2 f z := hs.add contDiffAt_const
-  have hlog : ContDiffAt ℝ 2 Real.log (f z) := Real.contDiffAt_log.2 hpos.ne'
-  have hL : leviForm f z = leviForm s z := by
-    rw [show f = s + fun _ ↦ δ ^ 2 from rfl, leviForm_add hs contDiffAt_const, leviForm_const,
-      add_zero]
-  have hD : fderiv ℝ f z = fderiv ℝ s z := fderiv_add_const _
-  rw [← Function.comp_def Real.log f, leviForm_scalar_comp_apply hlog hf,
-    hL, hD, leviForm_norm_sq_complexToRealEuclidean,
-    extendRCLike_fderiv_norm_sq_complexToRealEuclidean,
-    extendRCLike_fderiv_norm_sq_complexToRealEuclidean, iteratedDeriv_two]
-  simp only [Real.deriv_log', deriv_inv', map_mul, Complex.conj_ofNat,
-    Complex.ofReal_neg, Complex.ofReal_inv, Complex.ofReal_pow]
-  field_simp
+  have hpos : 0 < ‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 := by positivity
+  have hlog : ContDiffAt ℝ 2 (fun t ↦ Real.log (t + δ ^ 2)) (‖complexToRealEuclidean ι z‖ ^ 2) :=
+    (Real.contDiffAt_log.2 hpos.ne').comp (f := fun t ↦ t + δ ^ 2) _
+      (contDiffAt_id.add contDiffAt_const)
+  have h1 : deriv (fun t ↦ Real.log (t + δ ^ 2)) = fun t ↦ (t + δ ^ 2)⁻¹ :=
+    funext fun t ↦ by rw [deriv_comp_add_const, Real.deriv_log]
+  rw [leviForm_comp_norm_sq_complexToRealEuclidean z hlog, h1, deriv_comp_add_const, deriv_inv]
+  simp only [Complex.ofReal_neg, Complex.ofReal_inv, Complex.ofReal_pow]
   ring
 
 /-- For `δ ≠ 0` and `S = |z|² + δ²`, writing `L` for the Levi form of `y ↦ log (|y|² + δ²)` at
@@ -111,7 +95,7 @@ theorem re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self_nonneg 
     (z v : ι → ℂ) :
     0 ≤ (leviForm (fun y ↦ Real.log (‖complexToRealEuclidean ι y‖ ^ 2 + δ ^ 2)) z v v).re := by
   rw [re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self hδ]
-  have hS := norm_sq_complexToRealEuclidean_add_sq_pos hδ z
+  have hS : 0 < ‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 := by positivity
   have hCS : ‖star z ⬝ᵥ v‖ ^ 2 ≤
       ‖complexToRealEuclidean ι z‖ ^ 2 * ‖complexToRealEuclidean ι v‖ ^ 2 := by
     simpa only [norm_sq_complexToRealEuclidean] using Matrix.norm_star_dotProduct_sq_le z v
@@ -129,7 +113,7 @@ theorem hasFDerivAt_log_norm_sq_complexToRealEuclidean_add_sq (hδ : δ ≠ 0) (
         (2 • (innerSL ℝ (complexToRealEuclidean ι z)).comp
           (complexToRealEuclidean ι : (ι → ℂ) →L[ℝ] EuclideanSpace ℝ (ι ⊕ ι)))) z :=
   (((complexToRealEuclidean ι).hasFDerivAt (x := z)).norm_sq.add_const (δ ^ 2)).log
-    (norm_sq_complexToRealEuclidean_add_sq_pos hδ z).ne'
+    (by positivity)
 
 /-- **A bound on the differential of `log (|z|² + δ²)`.** For `δ ≠ 0`, with
 `E = complexToRealEuclidean ι`, the differential of `y ↦ log (|y|² + δ²)` at `z` has norm at most
@@ -138,7 +122,7 @@ theorem norm_fderiv_log_norm_sq_complexToRealEuclidean_add_sq_le (hδ : δ ≠ 0
     ‖fderiv ℝ (fun y ↦ Real.log (‖complexToRealEuclidean ι y‖ ^ 2 + δ ^ 2)) z‖ ≤
       2 * ‖(complexToRealEuclidean ι : (ι → ℂ) →L[ℝ] EuclideanSpace ℝ (ι ⊕ ι))‖ *
         ‖complexToRealEuclidean ι z‖ / (‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2) := by
-  have hS := norm_sq_complexToRealEuclidean_add_sq_pos hδ z
+  have hS : 0 < ‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 := by positivity
   rw [(hasFDerivAt_log_norm_sq_complexToRealEuclidean_add_sq hδ z).fderiv, norm_smul,
     Real.norm_of_nonneg (inv_nonneg.2 hS.le), inv_mul_le_iff₀ hS, mul_div_cancel₀ _ hS.ne']
   refine norm_nsmul_le.trans ?_
@@ -179,8 +163,9 @@ theorem exists_abs_log_norm_sq_complexToRealEuclidean_add_sq_le {r : ℝ} (hr : 
 increasing in `δ > 0`. -/
 theorem strictMonoOn_log_norm_sq_complexToRealEuclidean_add_sq (z : ι → ℂ) :
     StrictMonoOn (fun δ : ℝ ↦ Real.log (‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2)) (Ioi 0) :=
-  fun a ha b _ hab ↦ Real.log_lt_log (norm_sq_complexToRealEuclidean_add_sq_pos
-    (mem_Ioi.1 ha).ne' z) (by gcongr; exact (mem_Ioi.1 ha).le)
+  fun a ha b _ hab ↦ by
+    have ha : 0 < a := ha
+    exact Real.log_lt_log (by positivity) (by gcongr)
 
 end TauCeti
 
