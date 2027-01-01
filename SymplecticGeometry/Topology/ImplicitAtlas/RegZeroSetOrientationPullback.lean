@@ -856,12 +856,12 @@ theorem pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSet
           (𝒜.regZeroSetOrientationSheaf k I) ≫
         (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
           (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hI hψI hφI).hom =
-      (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+      (Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
           (ofHom g)).hom.app
           ((Sheaf.pullback (ModuleCat.{w} k)
             (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
             (𝒜.regZeroSetOrientationSheaf k J)) ≫
-        (sheafCompose _ 𝕆[k, E] I J).map
+        (sheafCompose _ 𝕆[k, E](I, J)).map
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hw).hom.app
               (𝒜.regZeroSetOrientationSheaf k J) ≫
             (Sheaf.pullback (ModuleCat.{w} k)
