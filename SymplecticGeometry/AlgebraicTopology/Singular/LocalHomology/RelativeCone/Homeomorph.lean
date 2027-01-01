@@ -18,9 +18,9 @@ For a proper map `g : Y → Y'`, the pushforward along `g` of the relative cone 
 (`SymplecticGeometry.pushforward_obj_relativeConeKPresheafOf`). So, for a homeomorphism
 `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, the maps of relative cones that `φ` and
 `φ.symm` induce (`SymplecticGeometry.relativeConeKPresheafOfMap`), which are inverse to each other
-(`SymplecticGeometry.relativeConeKPresheafOfMap_homeomorph_hom_inv_id`), identify the pushforward
-along `φ` of the relative cone K-presheaf of `(M, N)` with that of `(M', N')`
-(`SymplecticGeometry.relativeConeKPresheafOfPushforwardIsoOfHomeomorph`).
+by `SymplecticGeometry.relativeConeKPresheafOfMap_homeomorph_hom_inv_id` of `RelativeCone/Map`,
+identify the pushforward along `φ` of the relative cone K-presheaf of `(M, N)` with that of
+`(M', N')` (`SymplecticGeometry.relativeConeKPresheafOfPushforwardIsoOfHomeomorph`).
 
 For tame boundary subsets `N` and `N'` of Hausdorff `(n + 1)`-manifolds with boundary, taking the
 cohomology in degree `0` gives the transport of the K-sheaf
@@ -94,32 +94,6 @@ theorem pushforward_obj_relativeConeKPresheafOf {Y Y' : TopCat.{w}} (Z : Compact
   exact key _ (OrderHom.ext _ _ (funext fun K ↦ by
     simp only [OrderHom.comp_coe, Function.comp_apply]
     rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply]; rfl)) _
-
-/-- For a homeomorphism `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, the map of relative
-cones that `φ` induces, followed by the one that `φ.symm` induces, is the identity. -/
-@[reassoc (attr := simp)]
-lemma relativeConeKPresheafOfMap_homeomorph_hom_inv_id {Y : TopCat.{w}} {Z : Compacts Y →o Set M}
-    {Z' : Compacts Y →o Set M'} (φ : M ≃ₜ M') (hN : MapsTo φ N N') (hN' : MapsTo φ.symm N' N)
-    (hZ : ∀ K, φ ⁻¹' Z' K ⊆ Z K) (hZ' : ∀ K, φ.symm ⁻¹' Z K ⊆ Z' K) :
-    relativeConeKPresheafOfMap φ.toContinuousMap hN hZ p R ≫
-        relativeConeKPresheafOfMap φ.symm.toContinuousMap hN' hZ' p R = 𝟙 _ := by
-  refine (relativeConeKPresheafOfMap_comp _ _ _ _ _ _ _ _).trans ?_
-  -- the composite is the identity of `M` only up to an equality, which is generalized here
-  have key : ∀ (g : C(M, M)) (_ : g = ContinuousMap.id M) (hN : MapsTo g N N)
-      (hZ : ∀ K, g ⁻¹' Z K ⊆ Z K), relativeConeKPresheafOfMap g hN hZ p R = 𝟙 _ := by
-    rintro g rfl hN hZ
-    exact relativeConeKPresheafOfMap_id (p := p) (R := R) hN hZ
-  exact key _ (by ext; simp) _ _
-
-/-- For a homeomorphism `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, the map of relative
-cones that `φ.symm` induces, followed by the one that `φ` induces, is the identity. -/
-@[reassoc (attr := simp)]
-lemma relativeConeKPresheafOfMap_homeomorph_inv_hom_id {Y : TopCat.{w}} {Z : Compacts Y →o Set M}
-    {Z' : Compacts Y →o Set M'} (φ : M ≃ₜ M') (hN : MapsTo φ N N') (hN' : MapsTo φ.symm N' N)
-    (hZ : ∀ K, φ ⁻¹' Z' K ⊆ Z K) (hZ' : ∀ K, φ.symm ⁻¹' Z K ⊆ Z' K) :
-    relativeConeKPresheafOfMap φ.symm.toContinuousMap hN' hZ' p R ≫
-        relativeConeKPresheafOfMap φ.toContinuousMap hN hZ p R = 𝟙 _ := by
-  simpa using relativeConeKPresheafOfMap_homeomorph_hom_inv_id R p φ.symm hN' hN hZ' hZ
 
 /-- For a homeomorphism `φ : M ≃ₜ M'` with `φ(N) ⊆ N'` and `φ⁻¹(N') ⊆ N`, the pushforward along
 `φ` of the relative cone K-presheaf of `(M, N)` is that of `(M', N')`: at a compact `K ⊆ M'`,
