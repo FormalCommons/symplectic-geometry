@@ -128,10 +128,11 @@ private theorem d_fillingNatTrans_app_gen_succ (n : ℕ) (f : C(PLCell.simplex.{
         (((Over.forget (TopCat.of B) ⋙ singularChains R).obj
           ((simplexOverModelPresentation R B).model (n + 1) f)).d (n + 1) n
           ((simplexOverModelPresentation R B).gen (n + 1) f)) := by
-  rw [fillingNatTrans_app_gen, fillingNatTrans_app_apply,
-    simplexOverModelPresentation_extend_d_gen]
+  rw [fillingNatTrans_app_gen, fillingNatTrans_app_apply]
   simp only [fillingModelChain]
-  exact hP f
+  -- the model at `f` and its generator are, by definition, the standard simplex over `B` through
+  -- `f` and its identity simplex; rewriting the model would also change the types around it
+  exact (hP f).trans (simplexOverModelPresentation_extend_d_gen _ f).symm
 
 /-- **The filling chains of a family of chains of one degree higher** on the standard simplices
 over `B`: for `f : C(PLCell.simplex n, B)`, a singular `(n + 2)`-chain `D f` of the standard
@@ -169,8 +170,12 @@ theorem d_simplexFillingChain_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), 
     (isAcyclicOnMulti_simplexOverModelPresentation R B).exists_d_eq_of_d_eq_zero
     (d_fillingNatTrans_app_gen_zero P)
     (d_fillingNatTrans_app_gen_succ P hP) n f
-  rw [fillingNatTrans_app_gen, fillingModelChain, simplexOverModelPresentation_extend_d_gen] at h
-  exact eq_sub_of_add_eq h
+  rw [fillingNatTrans_app_gen, fillingModelChain] at h
+  -- as in `d_fillingNatTrans_app_gen_succ`, the model at `f` and its generator are the standard
+  -- simplex over `B` through `f` and its identity simplex, by definition
+  refine eq_sub_of_add_eq (Eq.trans ?_ h)
+  congr 1
+  exact (simplexOverModelPresentation_extend_d_gen _ f).symm
 
 end SymplecticGeometry.MFSet
 

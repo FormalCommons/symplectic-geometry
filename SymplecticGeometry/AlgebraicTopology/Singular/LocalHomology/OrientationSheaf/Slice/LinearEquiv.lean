@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
 import SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
@@ -288,14 +289,14 @@ theorem sliceOrientationSheafIso_continuousLinearEquiv_comp_hom (L : F ≃L[ℝ]
   rw [stalkFunctor_map_sliceOrientationSheafIso_hom hν k y]
   set M := L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _
   -- the germ `s`, read as a linear map `Λ' → (orientationSheaf k T I)_y`
-  set g := ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F')))
+  set g := ((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F'
       (X := TopCat.of C) (y : C)
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
         (orientationSheaf k T I)).presheaf).hom s ≫
     (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
       (orientationSheaf k T I) (y : C)).inv).hom
   -- precomposition with `M` on germs
-  have hpre : ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+  have hpre : ((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F
       (X := TopCat.of C) (y : C)
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
         (orientationSheaf k T I)).presheaf).hom

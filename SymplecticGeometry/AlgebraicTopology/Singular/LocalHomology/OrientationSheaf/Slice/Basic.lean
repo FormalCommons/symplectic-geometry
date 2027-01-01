@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Twisted
 public import SymplecticGeometry.Topology.Sheaves.GlueHom
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
 
 /-!
 # The twisted slice isomorphism over the interior of a slice
@@ -98,7 +99,7 @@ def twistedSliceIso :
     letI := h.chartedSpace
     haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
     haveI := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+    (sheafCompose _ 𝕆ᵥ[k] F).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
             (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) ≅
@@ -153,7 +154,7 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk
     (s : letI := h.chartedSpace
       haveI := ChartedSpace.locallyCompactSpace E (I.interior T)
       ↑(TopCat.Presheaf.stalk (X := TopCat.of (I'.interior C))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((sheafCompose _ 𝕆ᵥ[k] F).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
             ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
               (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).obj y)) :
@@ -167,7 +168,7 @@ theorem orientationSheafInteriorStalkIso_inv_twistedSliceIso_stalk
       Module.Invertible.linearMapEquivOfEquivTensor
         (h.orientationSheafStalkEquiv k (y : C) ((h.mem_interior_iff _).1 y.property)
           y.property)
-        (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) y
+        (((TopCat.Presheaf.stalkCompIso 𝕆ᵥ[k] F y
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
               ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                 (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom s ≫

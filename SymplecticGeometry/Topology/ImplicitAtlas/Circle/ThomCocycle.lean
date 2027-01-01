@@ -71,6 +71,8 @@ representing the images of one integral class).
 * `SymplecticGeometry.circleBorel.lineBundleOrientation`: the complex orientation of the Borel
   line bundle, indexed by its real rank.
 * `SymplecticGeometry.circleBorel.thomCocycle`: the Thom cocycle of the Borel line bundle.
+* `SymplecticGeometry.circleBorel.lineBundleEulerClass`: the Euler class of the Borel line bundle,
+  taken of the class of the Thom cocycle, as a class of the ambient space of the Borel pair.
 
 ## Main results
 
@@ -383,6 +385,29 @@ theorem eulerClass_thomCocycle (P : CirclePair.{u}) :
   rw [← ho] at this
   rw [this, complexEulerClass_def,
     ← VectorBundleOrientation.eulerClass_canonicalThomClassIntCast K _ (n := 2 * 0 + 1)]
+
+/-- **The Euler class of the Borel line bundle, on the Borel pair.** The Euler class
+(`TauCeti.eulerClass`, with coefficients `K`) of the Borel line bundle, taken of the class of
+`thomCocycle K P`, as a class in degree `finrank ℝ (ULift ℂ) = 2` of the cohomology of the ambient
+space `(base.obj P).fst` of the Borel pair. Tau Ceti's class lies in the cohomology of `TopCat.of`
+of the orbit space, which is that ambient space by definition (`base_obj_fst`). This definition
+makes that identification once, so that the cap products of the Borel pair take the class without
+unfolding `base`; `lineBundleEulerClass_def` gives it back as Tau Ceti's class. -/
+def lineBundleEulerClass (P : CirclePair.{u}) :
+    (base.obj P).fst.singularCohomology (ModuleCat.of K K) K (ModuleCat.of K K)
+      (finrank ℝ (ULift.{u} ℂ)) :=
+  eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) (ULift.{u} ℂ) (lineBundle P) _
+    (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+      (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ _ (thomCocycle K P))
+
+/-- `lineBundleEulerClass K P` is Tau Ceti's Euler class of the Borel line bundle, taken of the
+class of `thomCocycle K P`. -/
+theorem lineBundleEulerClass_def (P : CirclePair.{u}) :
+    lineBundleEulerClass K P =
+      eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) (ULift.{u} ℂ) (lineBundle P) _
+        (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+          (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ _ (thomCocycle K P)) :=
+  (rfl)
 
 /-- **The Thom cocycle on integral relative cycles.** On an integral relative `2`-cycle `z` of the
 Thom pair of the Borel line bundle, with its coefficients cast to `K`, the Thom cocycle over `K`
