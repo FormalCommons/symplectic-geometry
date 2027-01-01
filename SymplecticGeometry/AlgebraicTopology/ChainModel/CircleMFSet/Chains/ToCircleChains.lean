@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.TriangulatedTransfer
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.HomComplexIsStrictlyLE
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
@@ -378,8 +379,9 @@ theorem δ_fibreFillingCochain_add_comp_borelChainMap :
     · exact Or.inr h
   swap
   · -- In the cochain degrees `p ≥ 0` the extended equivariant chains are zero.
-    exact (HomologicalComplex.isZero_extend_X _ _ p fun n hn => by
-      rw [embeddingUpIntLE_f] at hn; omega).eq_of_src _ _
+    rw [Cochain.v_eq_zero_of_isStrictlyLE_src (a := -1) (p := p) _ _ (by omega),
+      Cochain.v_eq_zero_of_isStrictlyLE_src (a := -1) (p := p) _ _ (by omega),
+      add_zero]
   rw [← cancel_epi (((simplicial hE).chains (CirclePair.forget.obj P).fst R).extendXIso _ hp).inv,
     Limits.comp_zero]
   refine MFSet.Family.chains_hom_ext_of_span_eq_top (fun _ => PLCell.stdSimplexOrientation ⊤)
@@ -387,36 +389,29 @@ theorem δ_fibreFillingCochain_add_comp_borelChainMap :
   obtain ⟨⟨⟨m⟩, f⟩, hd, σ⟩ := g
   obtain rfl : n = m := (PLCell.simplex_dim_top.symm.trans hd).symm
   have hq : (embeddingUpIntLE 1).f (n + 1) = q := by rw [embeddingUpIntLE_f] at hp ⊢; omega
-  have hp' : (embeddingUpIntLE 1).f (n + 2) = p := by rw [embeddingUpIntLE_f] at hp ⊢; omega
-  -- For a cochain of degree `0`, `δ` is the differential of the target after the cochain, minus
-  -- the cochain after the differential of the source.
-  rw [δ_v 0 1 (zero_add 1) _ p q hpq p (p + 1) (by omega) rfl, Int.negOnePow_one]
-  simp only [Preadditive.comp_add, Units.neg_smul, one_smul,
-    Preadditive.comp_neg, ModuleCat.hom_add, ModuleCat.hom_neg, ModuleCat.hom_comp,
-    LinearMap.add_apply, LinearMap.neg_apply, LinearMap.comp_apply, ModuleCat.hom_zero,
-    LinearMap.zero_apply]
-  rw [transferTriangulationCocycle_comp_borelChainMap_v_chainsLof P R e τ hτ w n hp hq hpq,
-    fibreFillingCochain_v_chainsLof P R e τ hτ w n hp hp' (add_zero p), ← map_smul, ← map_smul,
-    circleChains.d_chainsFunctorπ_f_extendXIso_inv 1 _ hp' hq]
+  -- `δ β` is `δ` of the cochain `ChainComplex.extendCochain` followed by the quotient map.
+  rw [fibreFillingCochain, δ_comp_ofHom, Cochain.comp_zero_cochain_v, Cochain.ofHom_v]
+  simp only [Preadditive.comp_add, ModuleCat.hom_add, ModuleCat.hom_comp, LinearMap.add_apply,
+    LinearMap.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply]
+  rw [transferTriangulationCocycle_comp_borelChainMap_v_chainsLof P R e τ hτ w n hp hq hpq]
   rcases n with _ | k
-  · -- Generators of degree `0`: the extended equivariant chains vanish in cochain degree `0`.
-    rw [(HomologicalComplex.isZero_extend_X _ _ (p + 1) fun k hk => by
-        rw [embeddingUpIntLE_f] at hk hp; omega).eq_of_tgt
-      ((HomologicalComplex.extend ((simplicial hE).chains (CirclePair.forget.obj P).fst R)
-        (embeddingUpIntLE (-1))).d p (p + 1)) 0]
-    rw [singularChains_d_map_fibreFillingChain_zero P R e τ hτ w f σ r]
-    simp only [ModuleCat.hom_zero, LinearMap.zero_apply, map_zero, neg_zero, add_zero, map_smul,
-      Nat.cast_zero, zero_add, Int.negOnePow_one, Units.neg_smul, one_smul]
+  · -- Generators of degree `0`: only the boundary of `(k_g)_* D_f` is left.
+    rw [ChainComplex.δ_extendCochain_v_zero _ _ _ (zero_add 1) 1 hp hq]
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
+    rw [fibreFillingPushforward_chainsLof,
+      singularChains_d_map_fibreFillingChain_zero P R e τ hτ w f σ r]
+    simp only [map_smul, Nat.cast_zero, zero_add, Int.negOnePow_one, Units.neg_smul, one_smul]
     exact add_neg_cancel _
-  · -- Generators of degree `k + 1`: the source term is the image of the differential of `g`,
-    -- which cancels the same term of the boundary of `(k_g)_* D_f`.
-    have hp₁ : (embeddingUpIntLE (-1)).f k = p + 1 := by rw [embeddingUpIntLE_f] at hp ⊢; omega
-    rw [HomologicalComplex.extend_d_eq _ _ hp hp₁,
-      fibreFillingCochain_v P R e τ hτ w k hp₁ hq (by omega)]
-    rw [singularChains_d_map_fibreFillingChain P R e τ hτ w f σ r]
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply, map_add]
-    rw [add_right_comm _ _ (-_)]
-    rw [add_neg_cancel, zero_add, map_zsmul, map_zsmul, map_smul, map_smul]
+  · -- Generators of degree `k + 1`: the image of the differential of `g` cancels the same term
+    -- of the boundary of `(k_g)_* D_f`.
+    rw [ChainComplex.δ_extendCochain_v_succ _ _ _ (zero_add 1) k hp hq]
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_add, LinearMap.comp_apply, LinearMap.add_apply,
+      Iso.inv_hom_id_apply, Int.negOnePow_one, Units.neg_smul, one_smul,
+      ModuleCat.hom_neg, LinearMap.neg_apply]
+    rw [fibreFillingPushforward_chainsLof,
+      singularChains_d_map_fibreFillingChain P R e τ hτ w f σ r]
+    simp only [map_add, map_neg, map_zsmul, map_smul]
+    rw [add_right_comm _ _ (-_), add_neg_cancel, zero_add]
     -- The signs `(-1) ^ (k + 1)` and `(k + 2).negOnePow` are opposite.
     rw [Int.negOnePow_succ, Units.neg_smul, Units.smul_def, Int.coe_negOnePow_natCast]
     exact add_neg_cancel _

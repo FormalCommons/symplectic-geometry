@@ -676,6 +676,20 @@ lemma relativeConeHomologyZeroSheaf_presheaf (hN : IsTameBoundarySubset n N) :
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf_presheaf
 
+/-- The sheaf `relativeConeHomologyZeroSheaf S hN` is the sheaf, under the equivalence of sheaves
+and K-sheaves, of the K-sheaf `relativeConeHomologyZeroKSheaf S hN`. -/
+lemma relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroSheaf S hN =
+      haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of M)).inverse.obj
+        (relativeConeHomologyZeroKSheaf S hN) := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  exact (relativeConeHomologyZeroSheaf_def _ hN).trans <|
+    (isPure_relativeConeKPresheafOf_coeOrderHom _ hN).homologyZeroSheaf_def.trans <|
+      congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
+        (relativeConeHomologyZeroKSheaf_def _ hN).symm
+
 /-- `relativeConeHomologyZeroSheafStalkIso` sends the germ at `x` of a section over `U` to its
 component on `{x}`, in the cohomology in degree `0` of the cone on `{x}`. -/
 @[reassoc (attr := simp)]
