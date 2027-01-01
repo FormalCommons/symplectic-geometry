@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.IntegralCurve.Prod
 import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.FiberBundle.Separation
@@ -716,36 +717,22 @@ theorem mfderiv_completionEnd_apply {q : ℝ × (𝓡∂ (n + 1)).boundary W}
   simp only [dite_eq_left hz]
   rw [h.injOn_completionEnd hz.choose_spec.1 hq hz.choose_spec.2, tangentSpaceCast_self]
 
-/-- On `(-ε, 0) × ∂W`, the differential of the collar map sends `∂_s` to `Y`, since its lines are
-integral curves of `Y`. -/
-private theorem mfderiv_collarFlow_apply {q : ℝ × (𝓡∂ (n + 1)).boundary W}
-    (hq : q ∈ Ioo (-h.collarWidth) 0 ×ˢ univ) :
-    mfderiv (𝓘(ℝ).prod (𝓡 n)) (𝓡∂ (n + 1)) h.collarFlow q
-        (Manifold.prodVectorField (constVectorField (1 : ℝ))
-          (0 : (x : (𝓡∂ (n + 1)).boundary W) → TangentSpace (𝓡 n) x) q) =
-      Y (h.collarFlow q) := by
-  obtain ⟨s, x⟩ := q
-  have hs : s ∈ Ioo (-h.collarWidth) 0 := hq.1
-  have := MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq
-    (h.mdifferentiableAt_collarFlow hq) .rfl (1 : ℝ)
-  rw [(((h.isMIntegralCurveOn_collarFlow x) s (Ioo_subset_Ioc_self hs)).hasMFDerivAt
-    (Ioc_mem_nhds hs.1 hs.2)).mfderiv] at this
-  rw [Manifold.prodVectorField_constVectorField_zero_apply]
-  exact this.trans (one_smul ℝ _)
-
 /-- At interior points of `W`, the inclusion sends `Y` to the Liouville field of the completion. -/
 private theorem mfderiv_toCompletion_apply_of_mem_interior {p : W}
     (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
     mfderiv (𝓡∂ (n + 1)) (𝓡 (n + 1)) h.toCompletion p (Y p) =
       h.completionField (h.toCompletion p) := by
   by_cases hz : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = h.toCompletion p
-  · obtain ⟨q, hq, hpq⟩ := hz
+  · obtain ⟨⟨s, x⟩, hq, hpq⟩ := hz
     obtain ⟨hq0, rfl⟩ := (h.completionEnd_eq_toCompletion_iff hq.1).1 hpq
-    have hq' : q ∈ Ioo (-h.collarWidth) 0 ×ˢ univ :=
+    have hq' : (s, x) ∈ Ioo (-h.collarWidth) 0 ×ˢ univ :=
       ⟨⟨hq.1, hq0.lt_of_ne (h.fst_ne_zero_of_collarFlow_mem_interior hp)⟩, trivial⟩
+    -- The line `t ↦ Φ (t, x)` is an integral curve of `Y` near `s`, so `dΦ (1, 0) = Y`.
+    have hY := ((h.isMIntegralCurveOn_collarFlow x).isMIntegralCurveAt
+      (Ioc_mem_nhds hq'.1.1 hq'.1.2)).mfderiv_apply_one_zero (h.mdifferentiableAt_collarFlow hq')
     have key := h.mfderiv_completionEnd_apply hq
     rw [hpq, h.mfderiv_completionEnd_eq_comp hq', ContinuousLinearMap.comp_apply,
-      h.mfderiv_collarFlow_apply hq'] at key
+      Manifold.prodVectorField_constVectorField_zero_apply, hY] at key
     exact key
   · have hz' : ∃ p', h.toCompletion p' = h.toCompletion p := ⟨p, rfl⟩
     unfold completionField
