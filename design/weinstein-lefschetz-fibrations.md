@@ -193,12 +193,15 @@ field and the function $f\circ\mathrm{pr}_1+g\circ\mathrm{pr}_2$.
   `TauCeti.SmoothTwoForm.interior_prodVectorField_prod_of_interior_eq`
   and complete as a product of complete fields, the sum is proper and
   bounded below, generalized Morse as a sum where one factor is Morse
-  (`TauCeti.IsMorse` of a sum: `Geometry/Manifold/Morse/Prod.lean`), and
+  (`IsGeneralizedMorse.comp_fst_add_comp_snd_chartedSpaceProd`,
+  `Morse/BirthDeath/Prod.lean`), and
   the quantitative gradient-like inequality adds.
-- `criticalPoints_prod_add`: the critical points of the sum are the pairs
-  of critical points, with the sum of the Morse indices
-  (`manifoldMorseIndex_prod_add`).
-- `IsWeinsteinStructure.isMorse_prod`: the sum is Morse when both are.
+- The critical points of the sum, their Morse indices, and the sum of two
+  Morse functions being Morse are Tau Ceti's
+  `criticalPoints_comp_fst_add_comp_snd_chartedSpaceProd`,
+  `manifoldMorseIndex_comp_fst_add_comp_snd_chartedSpaceProd` and
+  `IsMorse.comp_fst_add_comp_snd_chartedSpaceProd`
+  (`Geometry/Manifold/Morse/Prod.lean`); the file adds none of them.
 
 ### `Geometry/Symplectic/Weinstein/Lefschetz/Basic.lean`
 
