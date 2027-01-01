@@ -93,6 +93,8 @@ marks of `C` to the marks of the smoothed tree
 * `SymplecticGeometry.StableCurve.TreeCurve.contMDiffAt_comp_centeredPoint_iff`: the centred
   coordinate is a chart of the normalization, so a map on it is smooth at a point of the
   coordinate exactly when it is smooth read in the coordinate.
+* `SymplecticGeometry.StableCurve.TreeCurve.contMDiff_centeredPoint`: the point at a centred
+  coordinate, as a point of the normalization, is smooth in the coordinate.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`: when the radii fit
   the necks in these coordinates, the closed neck discs of all branches are pairwise disjoint,
   and the centred coordinate of a point in one of them is unique.
@@ -326,6 +328,13 @@ theorem contMDiffAt_comp_centeredPoint_iff {E' H' N : Type*} [NormedAddCommGroup
   rw [hF, hp, TauCeti.contMDiffAt_sigma_iff, ← Φ.contMDiffAt_comp_diffeomorph_iff le_top]
   exact ((OnePoint.isLocalDiffeomorph_coe (n := ⊤)).restrictScalars ℝ w).contMDiffAt_comp_iff
     le_top
+
+/-- **The point at a centred coordinate is smooth in the coordinate.** The map
+`C.centeredPoint e` from `ℂ` to the normalization is `C^n` for every `n`: read in the centred
+coordinate, it is the identity (`TreeCurve.contMDiffAt_comp_centeredPoint_iff`). -/
+theorem contMDiff_centeredPoint (e : (serreGraph C.data).E) {n : WithTop ℕ∞} :
+    ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) n (C.centeredPoint e) := fun _ ↦
+  (C.contMDiffAt_comp_centeredPoint_iff (F := id)).2 contMDiffAt_id
 
 /-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
 homogeneous coordinates of the position of each special point `p`. Two special points of one
