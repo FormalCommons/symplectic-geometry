@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 
@@ -26,6 +26,9 @@ In a pseudometric space, a point of the closed `δ`-thickening of a set, with `�
 distance at most `δ` from it. Unlike Tau Ceti's `TauCeti.mem_cthickening_iff_infDist_le`, this
 direction needs no nonemptiness hypothesis, since `infDist x ∅ = 0`.
 
+In a real normed space, for `0 ≤ r < R`, the open `(R - r)`-thickening of `closedBall x r` is
+`ball x R`, a form of Mathlib's `thickening_closedBall` for a ball of given radius.
+
 In a proper pseudometric space, a point close to a subset `K` of a set `Z` has a nearest point
 in `closure Z`, and that point is itself close to `K`.
 
@@ -45,6 +48,8 @@ A `1`-Lipschitz map into a seminormed group whose norm is at most `B` on a set h
   `f i '' cthickening δ (K i)` are pairwise disjoint when the sets `f i '' K i` are.
 * `Metric.infDist_le_of_mem_cthickening`: `infDist x s ≤ δ` for `x ∈ cthickening δ s` and
   `0 ≤ δ`.
+* `Metric.thickening_sub_closedBall`: `thickening (R - r) (closedBall x r) = ball x R` for
+  `0 ≤ r < R`.
 * `Metric.exists_mem_closure_dist_eq_infDist_of_mem_thickening`: a point within `δ` of `K ⊆ Z`
   has a nearest point `z` of `closure Z` with `dist x z = infDist x Z < δ`, and `z` lies within
   `2 * δ` of `K`.
@@ -101,6 +106,13 @@ from `s`. The set `s` may be empty. -/
 theorem infDist_le_of_mem_cthickening {α : Type*} [PseudoMetricSpace α] {s : Set α} {δ : ℝ}
     (hδ : 0 ≤ δ) {x : α} (hx : x ∈ cthickening δ s) : infDist x s ≤ δ :=
   ENNReal.toReal_le_of_le_ofReal hδ (mem_cthickening_iff.1 hx)
+
+/-- In a real normed space, for `0 ≤ r < R`, the open `(R - r)`-thickening of the closed ball
+of radius `r` about `x` is the open ball of radius `R` about `x`. -/
+theorem thickening_sub_closedBall {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+    {r R : ℝ} (hr : 0 ≤ r) (hrR : r < R) (x : E) :
+    thickening (R - r) (closedBall x r) = ball x R := by
+  rw [thickening_closedBall (sub_pos.2 hrR) hr, sub_add_cancel]
 
 /-- Near a set `K ⊆ Z`, a point `x` has a nearest point `z` of `closure Z` that is close to `K`:
 if `x` lies within `δ` of `K`, then `dist x z = infDist x Z < δ` and `z` lies within `2 * δ`
