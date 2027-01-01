@@ -195,9 +195,9 @@ The avoidance estimate along a real hyperplane. For `σ` finite and
   `w` with `‖w‖ ≤ δ` and
   `c * δ / Real.log (1 / δ) ^ p ≤ infDist w (F '' (closedBall 0 1 ∩ H))`;
 - `exists_norm_le_lt_infDist_image_realHyperplane_of_norm_le`: the same for
-  `‖F‖ ≤ K` with any `K`, by dividing by `max K 1` and absorbing the factor
-  with `exists_pos_forall_mul_div_log_pow_le`, as part 64's
-  `exists_norm_le_lt_infDist_image_of_norm_le` does.
+  `‖F‖ ≤ K` with any `K`, with the bound `K * (δ / Real.log (1 / δ) ^ p)`,
+  proved directly, the Taylor error growing linearly in `K`; the first is
+  its case `K = 1`.
 
 The proof follows Giroux–Pardon's proof of Proposition 4.1 and Auroux's
 of his Proposition 2: cover `closedBall 0 1` by polydiscs
