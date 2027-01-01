@@ -296,7 +296,7 @@ variable (X R) in
 `0` of the chains of the MF-set of total cells, the one differential that the truncation forgets:
 the image of the transfer in degree `0` is a chain along the circle
 (`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear_zero`). -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem transfer_f_zero_comp_d (w : PLCell.circle.orientation ⊤) :
     (transfer (Y := Y) X R w).f 0 ≫ (Y.toMFSet.chains X R).d 1 0 = 0 := by
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
