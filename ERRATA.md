@@ -3901,6 +3901,30 @@ GinzburgGurel2016, Weinstein1991.
   LaTeX source of the e-print, Definition 4.1.2.
 - **Issue:** #19148.
 
+### Local transversality along a real hyperplane for small δ only
+
+- **Kind:** `difference`.
+- **Where:** [GirouxPardon2017], Proposition 4.1, a step of the proof of
+  `5RWTG` *Quantitatively transverse holomorphic functions on Stein
+  manifolds*, statement `PRC31@1`.
+- **Difference:** Giroux–Pardon take $f$ holomorphic on $B(1+\epsilon)$
+  with $|f|\le1$, and for every $\eta$ with $0<\eta<\frac13$ find $w$ with
+  $|w|\le\eta|\log\eta|^{p}$ such that
+  $|f_w|+|df_w|_\xi|>\eta$ on $B(1)\cap\{\operatorname{Re}z_1=0\}$, with
+  $p$ depending on $n$ and $\epsilon$ only. The library's
+  `exists_norm_le_forall_le_max_of_differentiableOn`
+  (`Geometry/Manifold/Complex/Transversality/Local.lean`) allows any bound
+  $A$ on $|f|$, but gives, for $\delta$ below a threshold $\delta_0$ that
+  it does not make explicit, some $w$ with $|w|\le\delta$ and the lower
+  bound $c\,\delta/\log(1/\delta)^p$ for
+  $\max(|f_w|,|(\partial_jf_w)_j|)$, with an unspecified constant $c>0$
+  and with $p$, $c$ and $\delta_0$ depending on $n$, $R=1+\epsilon$ and
+  $A$. It says nothing for $\eta$ or $\delta$ near $\frac13$. The milestone's
+  proof needs the estimate only for small $\delta$.
+- **Compared with:** [GirouxPardon2017], read in the TeX source of the
+  authors' arXiv version, arXiv:1411.6176v3, Proposition 4.1 and its proof.
+- **Issue:** #33785.
+
 ### Morse–Smale metrics for a fixed Morse function: one metric, not a generic or nearby one
 
 - **Kind:** `difference`.

@@ -40,6 +40,9 @@ and so is its composition with a continuous map that tends to infinity at infini
 (`IsProperMap.comp_of_tendsto_atTop`), or, on the sublevel set `f ⁻¹' Iio c`, with a map
 continuous on `Iio c` that tends to infinity at `c` from the left
 (`IsProperMap.comp_of_tendsto_nhdsLT`).
+The separated sum `(x, y) ↦ f x + g y` of two proper maps bounded below, into an ordered additive
+group with compact closed intervals, is proper on the product (`IsProperMap.comp_fst_add_comp_snd`),
+as its sublevel sets lie in products of sublevel sets of `f` and `g`.
 The pointwise minimum of two proper maps into a linear order is proper (`IsProperMap.min`), with
 no bound below, no compact intervals and no compact coherence needed: along an ultrafilter, the
 minimum eventually agrees with one of the two maps.
@@ -151,6 +154,25 @@ theorem IsProperMap.of_le [OrderClosedTopology α] {f g : X → α} (hf : IsProp
   isProperMap_of_isCompact_preimage_Iic hg fun b ↦
     (hf.isCompact_preimage_Iic hbdd b).of_isClosed_subset (isClosed_Iic.preimage hg)
       fun x hx ↦ (hfg x).trans hx
+
+/-- The separated sum `(x, y) ↦ f x + g y` of two proper maps into an ordered additive group with
+compact closed intervals, both with range bounded below, is proper on `X × Y`. -/
+theorem IsProperMap.comp_fst_add_comp_snd [OrderClosedTopology α] [AddCommGroup α]
+    [IsOrderedAddMonoid α] [ContinuousAdd α] {Y : Type*} [TopologicalSpace Y] {f : X → α}
+    {g : Y → α} (hf : IsProperMap f) (hfb : BddBelow (range f)) (hg : IsProperMap g)
+    (hgb : BddBelow (range g)) : IsProperMap (f ∘ Prod.fst + g ∘ Prod.snd) := by
+  obtain ⟨a, ha⟩ := hfb
+  obtain ⟨b, hb⟩ := hgb
+  -- The sublevel set `{f x + g y ≤ c}` lies in `{f ≤ c - b} × {g ≤ c - a}`.
+  refine isProperMap_of_isCompact_preimage_Iic
+    ((hf.continuous.comp continuous_fst).add (hg.continuous.comp continuous_snd)) fun c ↦
+    ((hf.isCompact_preimage_Iic ⟨a, ha⟩ (c - b)).prod
+      (hg.isCompact_preimage_Iic ⟨b, hb⟩ (c - a))).of_isClosed_subset
+      (isClosed_Iic.preimage ((hf.continuous.comp continuous_fst).add
+        (hg.continuous.comp continuous_snd))) fun p hp ↦ ?_
+  have hp' : f p.1 + g p.2 ≤ c := hp
+  exact ⟨le_sub_iff_add_le.2 ((add_le_add le_rfl (hb ⟨p.2, rfl⟩)).trans hp'),
+    le_sub_iff_add_le'.2 ((add_le_add (ha ⟨p.1, rfl⟩) le_rfl).trans hp')⟩
 
 /-- A proper map `f` into a linear order with compact closed intervals, whose range is bounded
 below, stays proper after composition with a continuous `h` into a linear order that tends to
