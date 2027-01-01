@@ -1115,7 +1115,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_none_ne_g_coe_levelRescale {a' :
         S.g ν a' (equivRealProdCLM.symm (T'.levelRescale j' ν w'))) :=
   S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, none⟩)
     (S.tendsto_symm_ghostLevelPoint_none d h)
-    ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
     (hne.imp_right fun h ↦ (OnePoint.coe_ne_invChart_symm_of_ne_inv h).symm)
 
@@ -1136,8 +1136,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_none_ne_g_invChart_symm_levelRes
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) :=
   S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, none⟩)
     (S.tendsto_symm_ghostLevelPoint_none d h)
-    ((OnePoint.continuous_invChart_symm.comp
-      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
     (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective
       (OnePoint.isOpenEmbedding_invChart_symm.injective e)))
@@ -1162,7 +1161,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_root_ne_g_coe_levelRescale
         S.g ν a' (equivRealProdCLM.symm (T'.levelRescale j' ν w'))) :=
   S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, some ((S.S d).root, D.R, q)⟩)
     (S.tendsto_symm_ghostLevelPoint_some_root D q h)
-    ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
     (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective (OnePoint.coe_injective e)))
 
@@ -1187,8 +1186,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_root_ne_g_invChart_symm_lev
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) :=
   S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, some ((S.S d).root, D.R, q)⟩)
     (S.tendsto_symm_ghostLevelPoint_some_root D q h)
-    ((OnePoint.continuous_invChart_symm.comp
-      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
     (hne.imp_right OnePoint.coe_ne_invChart_symm_of_ne_inv)
 
@@ -1215,7 +1213,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fA_ne_g_coe_levelRescale
         S.g ν a' (equivRealProdCLM.symm (T'.levelRescale j' ν w'))) :=
   S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, some (gA z i, D.R, q)⟩)
     (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h)
-    ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
     (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective (OnePoint.coe_injective e)))
 
@@ -1244,8 +1242,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fA_ne_g_invChart_symm_level
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) := by
   refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, some (gA z i, D.R, q)⟩)
     (S.tendsto_symm_ghostLevelPoint_some_fA D q z i h)
-    ((OnePoint.continuous_invChart_symm.comp
-      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w')) ?_
   rcases eq_or_ne d a' with rfl | h
   · exact .inr (SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ hz hz')
@@ -1281,7 +1278,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fB_ne_g_coe_levelRescale
       (S.zero_notMem_atInfty_Z d) hz (by rw [e, map_zero])
   refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, some (gB z i, D.R, q)⟩)
     (S.tendsto_symm_ghostLevelPoint_some_fB D q z hz0 i h)
-    ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w')) ?_
   rcases eq_or_ne d a' with rfl | h
   · exact .inr (SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ hz' hz).symm
@@ -1311,8 +1308,7 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_some_fB_ne_g_invChart_symm_level
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) :=
   S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, some (gB z i, D.R, q)⟩)
     (S.tendsto_symm_ghostLevelPoint_some_fB D q z hz i h)
-    ((OnePoint.continuous_invChart_symm.comp
-      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
     (hne.imp_right fun h e ↦ h (equivRealProdCLM.symm.injective
       (OnePoint.isOpenEmbedding_invChart_symm.injective e)))
