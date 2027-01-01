@@ -184,11 +184,9 @@ theorem orbitMap_pushforward_apply {Z : CircleMFSet.{v}} (f : Y ⟶ Z) {i : Y.ba
           (Y.circleCell i).total))) := by
   rw [orbitMap_apply, pushforward_map_apply, CircleCell.Hom.inv_totalIso,
     CircleCell.Hom.totalIso_apply, CircleCell.inv_baseIso, Hom.cellHom_baseIso]
-  set b : AddCircle (1 : ℝ) := CircleCell.Hom.shift (inv (Hom.cellHom f i)) n + 0
-  dsimp only
   rw [map_mk_eq_smul]
   exact Quotient.sound (orbitRel_apply.mpr
-    ⟨b.toCircle, Prod.ext rfl (Hom.spaceMap_smul f _ _).symm⟩)
+    ⟨_, Prod.ext rfl (Hom.spaceMap_smul f _ _).symm⟩)
 
 variable [ContinuousSMul Circle X]
 
