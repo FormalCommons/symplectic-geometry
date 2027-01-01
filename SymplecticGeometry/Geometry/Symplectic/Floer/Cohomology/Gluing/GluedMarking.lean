@@ -600,6 +600,54 @@ theorem exists_neckDiscs_withMarking_deformSegmentMarking (α : A) {r : ℕ}
     (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
     (g.deformSegmentMarking_point_mem_offSqrtCores hr α hw)
 
+include hr in
+/-- Radii fit the necks of the segment of the moved domain marked by `deformSegmentMarking`, in
+the centred coordinates of the segment and with the vectors of the marked segment, at the gluing
+parameters of the segment: `exists_neckDiscs_withMarking_deformSegmentMarking`, since marking the
+segment does not change its centred coordinates (`TreeCurve.centeredCoord_withMarking`). -/
+theorem exists_neckDiscs_withMarking_deformSegmentMarking_centeredCoord (α : A) {r : ℕ}
+    {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) :
+    ∃ ρ, ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+          (g.deformSegmentMarking α w hw)).NeckDiscs
+      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).centeredCoord
+      ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+          (g.deformSegmentMarking α w hw)).specialVector
+      ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).glueParam
+        (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
+        (g.nodeParam ∘ Subtype.val)) ρ := by
+  simpa only [TreeCurve.centeredCoord_withMarking] using
+    g.exists_neckDiscs_withMarking_deformSegmentMarking hr α hw
+
+/-- **The marks of the smoothed marked segment go to the marks of the marked glued segment.**
+The isomorphism `TrajectoryDomain.glueSmoothingIso` of the segment of the moved domain, followed
+by `gluedSegmentIso`, sends the mark of each label of `TreeCurve.smoothingMarking` of
+`deformSegmentMarking` at `w` to the mark of the same label of `gluedMarking` at `w`. -/
+theorem glueSmoothingIso_trans_gluedSegmentIso_smoothingMarking_point (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (l : Fin 2 ⊕ Fin r) :
+    ((TrajectoryDomain.glueSmoothingIso
+        (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+        (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)).trans
+          (g.gluedSegmentIso hr α)).toIso
+        ((TreeCurve.smoothingMarking _
+          (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+          (TreeCurve.eq_of_det_specialVector_eq_zero _)
+          (g.deformSegmentMarking_point_mem_offSqrtCores hr α hw)).point l) =
+      (g.gluedMarking hr α w hw).point l := by
+  rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, TreeCurve.smoothingMarking_point]
+  rcases l with l | j
+  · rw [deformSegmentMarking_point_inl, TreeCurve.smoothingNormalizationMap_marking_point,
+      TreeCurve.Iso.apply_point, gluedMarking_point_inl]
+    -- Not `rw`: the flags of `x.domain` are those of `g.deformDomain` only after unfolding
+    -- `deformDomain`, as in `restrictGluedIncl_mk_gluedSegmentPoint`.
+    exact (g.gluedSegmentIso hr α).apply_point l
+  · rw [deformSegmentMarking_point_inr, gluedMarking_point_inr, gluedSegmentPoint_def]
+
 /-- **The smoothing of the marked segment of the moved domain is the marked glued segment.** For
 admissible positions `w` of `r` extra marks, the segment of the moved domain `g.deformDomain`
 between `g.deformStart α` and `g.deformStop α`, marked by `deformSegmentMarking` and smoothed at
@@ -627,16 +675,8 @@ def gluedMarkingIso (α : A) {r : ℕ}
     (TreeCurve.Iso.mk' ((TrajectoryDomain.glueSmoothingIso
         (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
         (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)).trans
-          (g.gluedSegmentIso hr α)).toIso fun l ↦ by
-      rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, TreeCurve.marking_withMarking,
-        TreeCurve.marking_withMarking, TreeCurve.smoothingMarking_point]
-      rcases l with l | j
-      · rw [deformSegmentMarking_point_inl, TreeCurve.smoothingNormalizationMap_marking_point,
-          TreeCurve.Iso.apply_point, gluedMarking_point_inl]
-        -- Not `rw`: the flags of `x.domain` are those of `g.deformDomain` only after unfolding
-        -- `deformDomain`, as in `restrictGluedIncl_mk_gluedSegmentPoint`.
-        exact (g.gluedSegmentIso hr α).apply_point l
-      · rw [deformSegmentMarking_point_inr, gluedMarking_point_inr, gluedSegmentPoint_def])
+          (g.gluedSegmentIso hr α)).toIso
+      (g.glueSmoothingIso_trans_gluedSegmentIso_smoothingMarking_point hr α w hw))
 
 /-- `gluedMarkingIso` is `TreeCurve.smoothingWithMarkingIso`, followed by the isomorphism of marked
 trees given by `TrajectoryDomain.glueSmoothingIso` and `gluedSegmentIso` of the segment. -/
@@ -651,15 +691,8 @@ theorem gluedMarkingIso_def (α : A) {r : ℕ}
         (TreeCurve.Iso.mk' ((TrajectoryDomain.glueSmoothingIso
             (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
             (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)).trans
-              (g.gluedSegmentIso hr α)).toIso fun l ↦ by
-          rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, TreeCurve.marking_withMarking,
-            TreeCurve.marking_withMarking, TreeCurve.smoothingMarking_point]
-          rcases l with l | j
-          · rw [deformSegmentMarking_point_inl, TreeCurve.smoothingNormalizationMap_marking_point,
-              TreeCurve.Iso.apply_point, gluedMarking_point_inl]
-            -- Not `rw`: as in `gluedMarkingIso`.
-            exact (g.gluedSegmentIso hr α).apply_point l
-          · rw [deformSegmentMarking_point_inr, gluedMarking_point_inr, gluedSegmentPoint_def]) :=
+              (g.gluedSegmentIso hr α)).toIso
+          (g.glueSmoothingIso_trans_gluedSegmentIso_smoothingMarking_point hr α w hw)) :=
   (rfl)
 
 /-- **`gluedMarkingIso` on the image of a point of the segment.** The isomorphism `gluedMarkingIso`
