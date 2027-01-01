@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Marking
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedSegment
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Marking
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
@@ -612,6 +612,30 @@ def gluedMarkingIso (α : A) {r : ℕ}
         exact (g.gluedSegmentIso hr α).apply_point l
       · rw [deformSegmentMarking_point_inr, gluedMarking_point_inr, gluedSegmentPoint_def])
 
+/-- `gluedMarkingIso` is `TreeCurve.smoothingWithMarkingIso`, followed by the isomorphism of marked
+trees given by `TrajectoryDomain.glueSmoothingIso` and `gluedSegmentIso` of the segment. -/
+theorem gluedMarkingIso_def (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
+    g.gluedMarkingIso hr α w hw =
+      (TreeCurve.smoothingWithMarkingIso _
+          (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+          (TreeCurve.eq_of_det_specialVector_eq_zero _) _ _
+          (g.deformSegmentMarking_point_mem_offSqrtCores hr α hw)).trans
+        (TreeCurve.Iso.mk' ((TrajectoryDomain.glueSmoothingIso
+            (TrajectoryDomain.exists_neckDiscs_segment (g.deformStart_lt_deformStop α) hr)
+            (TrajectoryDomain.segmentParam_nonneg _ g.glueBreakParam_nonneg)).trans
+              (g.gluedSegmentIso hr α)).toIso fun l ↦ by
+          rw [AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply, TreeCurve.marking_withMarking,
+            TreeCurve.marking_withMarking, TreeCurve.smoothingMarking_point]
+          rcases l with l | j
+          · rw [deformSegmentMarking_point_inl, TreeCurve.smoothingNormalizationMap_marking_point,
+              TreeCurve.Iso.apply_point, gluedMarking_point_inl]
+            -- Not `rw`: as in `gluedMarkingIso`.
+            exact (g.gluedSegmentIso hr α).apply_point l
+          · rw [deformSegmentMarking_point_inr, gluedMarking_point_inr, gluedSegmentPoint_def]) :=
+  (rfl)
+
 /-- **`gluedMarkingIso` on the image of a point of the segment.** The isomorphism `gluedMarkingIso`
 sends the image of a point `p` of the segment of the moved domain under
 `TreeCurve.smoothingNormalizationMap` of the marked segment to its image under that of the
@@ -634,8 +658,8 @@ theorem gluedMarkingIso_smoothingNormalizationMap (α : A) {r : ℕ}
           (g.deformStart_lt_deformStop α)).toTreeCurve.smoothingNormalizationMap _ _
           (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
             (g.deformStart_lt_deformStop α)).eq_of_det_specialVector_eq_zero p)) := by
-  rw [gluedMarkingIso, AuxiliaryIso.trans_apply, TreeCurve.Iso.coe_mk', AuxiliaryIso.coe_toIso,
-    AuxiliaryIso.trans_apply]
+  rw [gluedMarkingIso_def, AuxiliaryIso.trans_apply, TreeCurve.Iso.coe_mk',
+    AuxiliaryIso.coe_toIso, AuxiliaryIso.trans_apply]
   -- Not `rw`: as in `gluedMarkingIso`, the flags of `x.domain` are those of `g.deformDomain`
   -- only after unfolding, so the rewrite is not type correct.
   exact congrArg (fun q ↦ g.gluedSegmentIso hr α (TrajectoryDomain.glueSmoothingIso _ _ q))

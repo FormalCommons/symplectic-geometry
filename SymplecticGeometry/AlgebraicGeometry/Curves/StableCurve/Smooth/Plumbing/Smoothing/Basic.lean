@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.SpecialPoints
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
@@ -645,6 +645,30 @@ noncomputable def smoothingIsoOfEq (hB : C.branchMatrix Z τ = C.branchMatrix Z'
       rw [specialPoint_smoothing, specialPoint_smoothing, smoothingPoint_congr hB hS]
       obtain ⟨f, b⟩ | l := p <;> simp
 
+/-- `TreeCurve.smoothingIsoOfEq` is the isomorphism of `TreeCurve.Iso.ofComponentEquiv` whose
+equivalence of components passes through the classes of the components of `C` (the same for the
+two data), and whose equivalence of nodes passes through the nodes of `C` with vanishing gluing
+parameter. -/
+theorem smoothingIsoOfEq_def (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) :
+    smoothingIsoOfEq hB h h' hy =
+      have hS : {f | τ f ≠ 0} = {f | τ' f ≠ 0} := C.setOf_ne_zero_eq_of_branchMatrix_eq hB
+        h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero
+      Iso.ofComponentEquiv
+        ((C.smoothingComponentEquiv τ h hy).trans
+          (((SerreGraph.Iso.refl (serreGraph C.data)).contractClassEquiv fun p ↦ by
+              rw [SerreGraph.Iso.refl_equivE, Equiv.refl_apply, hS]).trans
+            (C.smoothingComponentEquiv τ' h' hy).symm))
+        ((C.smoothingNodeEquiv τ h hy).trans
+          ((Equiv.subtypeEquivRight fun f ↦ not_iff_not.1 (Set.ext_iff.1 hS f)).trans
+            (C.smoothingNodeEquiv τ' h' hy).symm))
+        fun p ↦ by
+          rw [specialPoint_smoothing, specialPoint_smoothing, smoothingPoint_congr hB hS]
+          obtain ⟨f, b⟩ | l := p <;> simp :=
+  (rfl)
+
 /-- `TreeCurve.smoothingIsoOfEq` sends the point `z` of the class of a component `v` to the point
 `z` of the class of `v`. -/
 theorem smoothingIsoOfEq_mk (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
@@ -654,7 +678,7 @@ theorem smoothingIsoOfEq_mk (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
     smoothingIsoOfEq hB h h' hy
         ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ =
       ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ := by
-  rw [smoothingIsoOfEq, Iso.ofComponentEquiv_apply]
+  rw [smoothingIsoOfEq_def, Iso.ofComponentEquiv_apply]
   simp
 
 /-- `TreeCurve.smoothingIsoOfEq` commutes with the maps `TreeCurve.smoothingNormalizationMap` from
@@ -686,6 +710,17 @@ noncomputable def smoothingIsoOfDilation {c : ℂ} (hc : c ≠ 0)
   smoothingIsoOfEq
     (by rw [funext hZ, hτ, C.branchMatrix_mul_dilation Z τ hc]) h h' hy
 
+/-- `TreeCurve.smoothingIsoOfDilation` is `TreeCurve.smoothingIsoOfEq`, at the equation of branch
+matrices given by `TreeCurve.branchMatrix_mul_dilation`. -/
+theorem smoothingIsoOfDilation_def {c : ℂ} (hc : c ≠ 0)
+    (hZ : ∀ e, Z' e = Z e * !![c, 0; 0, 1]) (hτ : τ' = (c ^ 2)⁻¹ • τ)
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) :
+    smoothingIsoOfDilation hc hZ hτ h h' hy =
+      smoothingIsoOfEq (by rw [funext hZ, hτ, C.branchMatrix_mul_dilation Z τ hc]) h h' hy :=
+  (rfl)
+
 /-- `TreeCurve.smoothingIsoOfDilation` sends the point `z` of the class of a component `v` to the
 point `z` of the class of `v`. -/
 theorem smoothingIsoOfDilation_mk {c : ℂ} (hc : c ≠ 0)
@@ -695,8 +730,8 @@ theorem smoothingIsoOfDilation_mk {c : ℂ} (hc : c ≠ 0)
       (Matrix.of ![y p, y q]).det = 0 → p = q) (v : C.V) (z : OnePoint ℂ) :
     smoothingIsoOfDilation hc hZ hτ h h' hy
         ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ =
-      ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ :=
-  smoothingIsoOfEq_mk ..
+      ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ := by
+  rw [smoothingIsoOfDilation_def, smoothingIsoOfEq_mk]
 
 /-- `TreeCurve.smoothingIsoOfDilation` commutes with the maps
 `TreeCurve.smoothingNormalizationMap` from the normalization of `C` to those of the two
@@ -708,8 +743,8 @@ theorem smoothingIsoOfDilation_smoothingNormalizationMap {c : ℂ} (hc : c ≠ 0
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q) (p : Σ _ : C.V, OnePoint ℂ) :
     smoothingIsoOfDilation hc hZ hτ h h' hy (C.smoothingNormalizationMap τ h hy p) =
-      C.smoothingNormalizationMap τ' h' hy p :=
-  smoothingIsoOfEq_smoothingNormalizationMap ..
+      C.smoothingNormalizationMap τ' h' hy p := by
+  rw [smoothingIsoOfDilation_def, smoothingIsoOfEq_smoothingNormalizationMap]
 
 end OfEq
 
