@@ -1426,9 +1426,9 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
           (isConstRescaledLevelWithPoints_reindex_sumElim_isMergedTreePoint h hχ₂' hχ₂ rfl
             (fun _ _ hw ↦ (hw.comp_tendsto hχ₂'.tendsto_atTop).compStrictMono hχ₂ (hP z))
             Subtype.val (fun _ ↦ rfl) (Sum.forall.2
-              ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2,
-                fun _ _ _ _ ↦ trivial⟩)
-            (Sum.forall.2 ⟨fun _ _ hZ ↦ hZ.compStrictMono hχ₂ (hP z), fun _ _ _ ↦ trivial⟩))))
+              ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2, fun _ _ _ _ ↦ trivial⟩)
+            (Sum.forall.2 ⟨fun _ _ hZ ↦ hZ.hasNeckCentre.compStrictMono hχ₂ (hP z),
+              fun _ _ _ ↦ trivial⟩))))
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
       (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, E, ι, ιS, _, hPc, hι, hX⟩ ↦
         let ⟨E', ιE, hιE₁, hιE₂⟩ := hιE E ι ιS
