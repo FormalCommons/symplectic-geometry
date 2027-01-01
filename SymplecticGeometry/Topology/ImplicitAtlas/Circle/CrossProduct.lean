@@ -762,7 +762,7 @@ lemma totalShuffle_comp_map_proj :
   refine (Category.id_comp _).trans ?_
   rw [TopPair.Hom.fst_id]
   congr 1
-  exact ConcreteCategory.hom_ext _ _ fun x ↦ proj_app_fst_apply x
+  exact proj_app_fst P
 
 /-- The product `circleChains.totalCross` followed by the projection
 $E(Y \times Z) \to Y \times Z$ is the projection $E(Y) \to Y$ tensored with the chains of `Q`,

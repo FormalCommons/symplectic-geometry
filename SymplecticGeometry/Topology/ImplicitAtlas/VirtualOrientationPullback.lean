@@ -345,12 +345,12 @@ def ofIsLocalHomeomorph (hφ : ∀ I, IsLocalHomeomorph (φ I))
         (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₀.regZeroSetSliceFootprint h))).map
           (𝒜₀.regZeroSetOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ I) (hψ I)
             (hφ I)).hom =
-      (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
+      (Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J)
           (ofHom (s h))).hom.app
           ((Sheaf.pullback (ModuleCat.{w} k)
             (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
             (𝒜.regZeroSetOrientationSheaf k J)) ≫
-        (sheafCompose _ 𝕆[k, E] I J).map
+        (sheafCompose _ 𝕆[k, E](I, J)).map
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (hw h)).hom.app
               (𝒜.regZeroSetOrientationSheaf k J) ≫
             (Sheaf.pullback (ModuleCat.{w} k)
