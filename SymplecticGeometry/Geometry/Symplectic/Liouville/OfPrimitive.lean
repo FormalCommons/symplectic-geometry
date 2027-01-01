@@ -44,7 +44,9 @@ When `dα` is nondegenerate, the field is smooth and a Liouville field of `dα`,
   the flat map of `d (f^* α)` is invertible at `x` exactly when that of `dα` is invertible at
   `f x`, and then `d_x f` sends the field of `f^* α` at `x` to the field of `α` at `f x`. The
   second follows from `TauCeti.SmoothForm.liouvilleField_eq_iff`, since `d` commutes with the
-  pull-back (Tau Ceti's `TauCeti.SmoothForm.mextDerivₗ_mpullback`).
+  pull-back (Tau Ceti's `TauCeti.SmoothForm.mextDerivₗ_mpullback`). In the form of
+  `TauCeti.SmoothForm.liouvilleField_mpullback_apply`, the field of `f^* α` at `x` is the
+  pull-back `VectorField.mpullback` of the field of `α`.
 * `SymplecticGeometry.IsSmoothFamily.contMDiffAt_liouvilleField`: for a smooth family `α` of
   one-forms over a manifold `N`, the map `(t, x) ↦ (α t).liouvilleField x` is smooth at each
   point where the flat map of `d (α t)` at `x` is invertible, since it is the Moser field, with
@@ -170,6 +172,17 @@ theorem mfderiv_liouvilleField_mpullback (hf : ContMDiff I I' ∞ f)
   obtain ⟨u, rfl⟩ := hdf.surjective w
   rw [← eval₂_mpullback f hf, ← mextDerivₗ_mpullback f hf, eval₂_liouvilleField hα',
     mpullback_apply_one]
+
+/-- **The Liouville field of a pulled-back one-form is the pulled-back field.** Let `f` be a
+smooth map whose differential at `x` is invertible, and `α` a one-form such that the flat map of
+`dα` is invertible at `f x`. Then the Liouville field of `f^* α` at `x` is the pull-back along
+`f` of the Liouville field of `α`, that is, `(d_x f)⁻¹` applied to its value at `f x`. -/
+theorem liouvilleField_mpullback_apply (hf : ContMDiff I I' ∞ f)
+    (hdf : (mfderiv I I' f x).IsInvertible) {α : SmoothForm I' M' ℝ 1}
+    (hα : (SmoothTwoForm.flat (mextDerivₗ I' 1 α) (f x)).IsInvertible) :
+    (mpullback f hf α).liouvilleField x = VectorField.mpullback I I' f α.liouvilleField x := by
+  rw [VectorField.mpullback_apply, eq_comm, hdf.inverse_apply_eq,
+    mfderiv_liouvilleField_mpullback hf hdf hα]
 
 end Pullback
 
