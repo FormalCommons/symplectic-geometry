@@ -45,7 +45,9 @@ Moving the special points, by `TreeCurve.moveSpecialPoints` or along the stratum
 With the vectors `TreeCurve.specialVector` and any invertible coordinate matrices, the position
 `TreeCurve.smoothingPoint` of a special point on its class is the image of its point under the
 Möbius transformation `TreeCurve.smoothingMoebius` of its component
-(`TreeCurve.smoothingPoint_specialVector`).
+(`TreeCurve.smoothingPoint_specialVector`). So `TreeCurve.smoothingNormalizationMap` sends the
+marks of `C` to the marks of the smoothed tree
+(`TreeCurve.smoothingNormalizationMap_marking_point`).
 
 ## Main definitions
 
@@ -307,6 +309,21 @@ theorem smoothingPoint_specialVector {Z : (serreGraph C.data).E → Matrix (Fin 
       C.smoothingMoebius Z τ (C.marking.specialPoint p).1 • (C.marking.specialPoint p).2 := by
   rw [← C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ (C.specialVector_ne_zero p),
     ofHomogeneous_specialVector]
+
+/-- **The marks of the smoothed tree are the images of the marks.** The map
+`TreeCurve.smoothingNormalizationMap` sends the mark of a label of `C` to the mark of the same
+label of the smoothed tree, for gluing data with the vectors `C.specialVector`. -/
+theorem smoothingNormalizationMap_marking_point
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (τ : C.Flag → ℂ)
+    (h : ∃ r, C.NeckDiscs Z C.specialVector τ r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![C.specialVector p, C.specialVector q]).det = 0 → p = q) (l : L) :
+    C.smoothingNormalizationMap τ h hy (C.marking.point l) =
+      (C.smoothing τ h hy).marking.point l :=
+  Sigma.ext (by rw [fst_smoothingNormalizationMap, fst_marking_point_smoothing]) <|
+    heq_of_eq <| by
+      rw [snd_smoothingNormalizationMap, snd_marking_point_smoothing,
+        C.smoothingPoint_specialVector h.choose_spec.det_ne_zero, Marking.specialPoint_inr]
 
 end TreeCurve
 
