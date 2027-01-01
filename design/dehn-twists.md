@@ -167,7 +167,7 @@ dependence:
   in the weak Whitney topology (`TauCeti.Diffeotopy.toPath`,
   `Diffeotopy/Path.lean`), so each class of the path reading is a union of
   classes here. The two readings agree, by
-  `SymplecticGeometry.framingRel_iff_exists_joined` (`Framing.lean`), from
+  `SymplecticGeometry.framingRel_iff_exists_joined` (`SmoothEmbedding/Framing.lean`), from
   Tau Ceti's `TauCeti.joined_iff_exists_diffeotopy_mul_final_eq`
   (`Diffeomorphism/Sphere/LocalIsotopy.lean`): two diffeomorphisms
   of the sphere are joined by a path exactly when they differ by the final
@@ -474,7 +474,7 @@ Expected size: 700 lines, as two issues: profiles, the definition,
 smoothness, support and equivariance (350); the primitive, symplecticity
 and the two Hamiltonian statements (350).
 
-### `Geometry/Symplectic/DehnTwist/Framing.lean`
+### `Geometry/Manifold/SmoothEmbedding/Framing.lean`
 
 ```lean
 /-- Two parametrizations `f₁ f₂ : Sⁿ → M` define the same framing: `f₁ = f₂ ∘ Φ₁ ∘ A`
@@ -654,7 +654,7 @@ In this order; each is blocked by the ones listed. All are sub-issues of
 | 6 | The normalized geodesic flow | `DehnTwist/Geodesic.lean` (flow) | 5 | 300 |
 | 7 | The model Dehn twist | `DehnTwist/Model.lean` (profiles, definition, smoothness) | 1, 6 | 350 |
 | 8 | Exactness and Hamiltonian isotopies of the model twist | `DehnTwist/Model.lean` (the rest) | 7 | 350 |
-| 9 | Framings of a sphere | `DehnTwist/Framing.lean` | — | 200 |
+| 9 | Framings of a sphere | `Geometry/Manifold/SmoothEmbedding/Framing.lean` | — | 200 |
 | 10 | The twist along a Lagrangian sphere | `DehnTwist/Sphere.lean` (definition, properties, choices) | 7, 8 | 300 |
 | 11 | Independence of the choices and exactness | `DehnTwist/Sphere.lean` (the rest, the milestone) | 3, 4, 8, 9, 10 | 350 |
 

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.DehnTwist.Model
-public import SymplecticGeometry.Geometry.Symplectic.DehnTwist.Framing
+public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Framing
 public import TauCeti.Geometry.Symplectic.Lagrangian.Manifold
 public import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.IsSymplectic
 public import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.WeinsteinChart
