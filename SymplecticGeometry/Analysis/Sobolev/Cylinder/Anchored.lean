@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.ContDiff
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
 import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
 import SymplecticGeometry.Analysis.Sobolev.Strip.SliceAverage
@@ -32,7 +33,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Exponentially weighted Hardy bounds on a half-line, an interval, a neck and a cylinder end
 
 For a rate `δ > 0`, an exponent `1 ≤ p ≤ ∞` and a map `f : ℝ → E` into a finite-dimensional real
-normed space, absolutely continuous on compact intervals, the weighted `Lᵖ` norm of `f` minus its
+normed space, absolutely continuous on compact intervals, or into a complete one and `C¹`, the
+weighted `Lᵖ` norm of `f` minus its
 value at an end is bounded by `δ⁻¹` times the weighted `Lᵖ` norm of its derivative. These are the
 one-dimensional bounds behind the weighted norms on the ends and necks of a glued cylinder. On an
 end `[0, ∞) × S¹`, read on `[0, ∞) × [0, 1]` with the measure `cylinderEndMeasure`, they give the
@@ -64,7 +66,13 @@ same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ =
 * `SymplecticGeometry.tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top`: if
   `e^{δ s} f'(s)` is in `Lᵖ[a, ∞)`, then `f` has a limit at `∞`.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_lim_le`: if `f → c` at `∞`, then
-  `‖e^{δ s} (f - c)‖_{Lᵖ[a, ∞)} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ[a, ∞)}`.
+  `‖e^{δ s} (f - c)‖_{Lᵖ[a, ∞)} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ[a, ∞)}`; it and its `C¹` form
+  `…_of_contDiffOn` follow from `…_of_eNorm_sub_le`, which assumes only the pointwise bound
+  `‖f s - c‖ₑ ≤ ∫⁻_{[s, ∞)} ‖f'‖ₑ`.
+* `eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn`: that pointwise bound for a map that is `C¹`
+  on `[s, ∞)` and tends to `c`, in any normed space.
+* `SymplecticGeometry.tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top_of_contDiffOn`: the
+  existence of the limit at `∞` for a `C¹` map into a complete space.
 * `SymplecticGeometry.ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top`: if
   `e^{δ s} ∂s ξ` is in `Lʳ` of the end, then for almost every `t ∈ [0, 1]` the line
   `s ↦ ξ (s, t)` has the limit `ξ∞ t = ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds` at `∞`.
@@ -84,6 +92,14 @@ proof here does not pass through it. The proofs of `eLpNorm_ofReal_exp_mul_setLI
 and of its mirror adapt that of Tau Ceti's `TauCeti.eLpNorm_rpow_mul_setLIntegral_Ici_multHaar_le`
 to the additive variable `s = log t`: the same indicator kernel, moved into the integral in the
 same way, and Schur's test.
+
+Absolutely continuous maps satisfy the fundamental theorem of calculus only in finite dimension;
+`C¹` maps satisfy it in any complete space, and the bound `‖f b - f a‖ₑ ≤ ∫⁻_{[a, b]} ‖f'‖ₑ` in
+any normed space (`eNorm_sub_le_lintegral_deriv_of_contDiffOn_Icc`). The cylinder-end results
+use the lines `s ↦ ξ (s, t)` of a `C¹` map, so they hold in every complete space. The proof of
+`eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn` adapts that of Tau Ceti's
+`TauCeti.eNorm_le_lintegral_Ici_deriv_of_tendsto_atTop` from absolutely continuous to `C¹` maps:
+the same passage to the limit in the bound on `[x, b]`.
 
 The limit at `∞` exists because `f'` is integrable on `[a, ∞)`, by Hölder's inequality for
 `e^{δ s} f'(s)` in `Lᵖ` and `e^{-δ s}` in `Lᵖ'`, `p'` the conjugate exponent.
@@ -235,6 +251,29 @@ theorem eLpNorm_exp_mul_smul_sub_left_le {δ : ℝ} (hδ : 0 < δ) {f : ℝ → 
   · rw [uIcc_of_le hs.1]
     exact fun u hu ↦ ⟨⟨hu.1, hu.2.trans hs.2⟩, hu.2⟩
 
+omit [FiniteDimensional ℝ E] in
+/-- **Weighted Hardy bound on a half-line, from a tail bound**: for `δ > 0`, `1 ≤ p ≤ ∞` and `f`
+continuous on `[a, ∞)` with `‖f s - c‖ₑ ≤ ∫⁻_{[s, ∞)} ‖f'‖ₑ` for every `s ≥ a`,
+`‖e^{δ s} (f s - c)‖_{Lᵖ[a, ∞)} ≤ δ⁻¹ ‖e^{δ s} f'(s)‖_{Lᵖ[a, ∞)}`. -/
+theorem eLpNorm_exp_mul_smul_sub_lim_le_of_eNorm_sub_le [CompleteSpace E] {δ : ℝ} (hδ : 0 < δ)
+    {f : ℝ → E} {a : ℝ} (hf : ContinuousOn f (Ici a)) {c : E}
+    (hc : ∀ s, a ≤ s → ‖f s - c‖ₑ ≤ ∫⁻ u in Ici s, ‖deriv f u‖ₑ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm (fun s ↦ rexp (δ * s) • (f s - c)) p (volume.restrict (Ici a)) ≤
+      ENNReal.ofReal δ⁻¹ *
+        eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) := by
+  have hw : Continuous fun s ↦ rexp (δ * s) := by fun_prop
+  rw [← eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le)
+    (hw.aestronglyMeasurable.smul (aestronglyMeasurable_deriv f _))]
+  refine le_trans (eLpNorm_mono_eNorm_ae ((hw.continuousOn.smul
+      (hf.sub continuousOn_const)).aestronglyMeasurable measurableSet_Ici)
+    (ae_restrict_of_forall_mem measurableSet_Ici fun s (hs : a ≤ s) ↦ ?_))
+    (eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le hδ
+      (aestronglyMeasurable_deriv f _).eNorm hp)
+  rw [eNorm_smul, Real.eNorm_eq_ofReal (exp_pos _).le, eNorm_eq_self,
+    inter_eq_right.2 (Ici_subset_Ici.2 hs)]
+  gcongr
+  exact hc s hs
+
 /-- **Weighted Hardy bound on a half-line**: for `δ > 0`, `1 ≤ p ≤ ∞` and `f` absolutely
 continuous on every `[a, b]` with `f → c` at `∞`,
 `‖e^{δ s} (f s - c)‖_{Lᵖ[a, ∞)} ≤ δ⁻¹ ‖e^{δ s} f'(s)‖_{Lᵖ[a, ∞)}`. By
@@ -246,18 +285,8 @@ theorem eLpNorm_exp_mul_smul_sub_lim_le {δ : ℝ} (hδ : 0 < δ) {f : ℝ → E
     eLpNorm (fun s ↦ rexp (δ * s) • (f s - c)) p (volume.restrict (Ici a)) ≤
       ENNReal.ofReal δ⁻¹ *
         eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) := by
-  have hw : Continuous fun s ↦ rexp (δ * s) := by fun_prop
-  rw [← eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le)
-    (hw.aestronglyMeasurable.smul (aestronglyMeasurable_deriv f _))]
-  refine le_trans (eLpNorm_mono_eNorm_ae ((hw.continuousOn.smul
-      ((TauCeti.continuousOn_Ici_of_absolutelyContinuousOnInterval hf).sub
-      continuousOn_const)).aestronglyMeasurable measurableSet_Ici)
-    (ae_restrict_of_forall_mem measurableSet_Ici fun s (hs : a ≤ s) ↦ ?_))
-    (eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le hδ
-      (aestronglyMeasurable_deriv f _).eNorm hp)
-  rw [eNorm_smul, Real.eNorm_eq_ofReal (exp_pos _).le, eNorm_eq_self,
-    inter_eq_right.2 (Ici_subset_Ici.2 hs)]
-  gcongr
+  refine eLpNorm_exp_mul_smul_sub_lim_le_of_eNorm_sub_le hδ
+    (TauCeti.continuousOn_Ici_of_absolutelyContinuousOnInterval hf) (fun s hs ↦ ?_) hp
   have hderiv : deriv (fun x ↦ f x - c) = deriv f := funext fun x ↦ deriv_sub_const c
   rw [← hderiv]
   refine TauCeti.eNorm_le_lintegral_Ici_deriv_of_tendsto_atTop (γ := fun x ↦ f x - c)
@@ -295,6 +324,54 @@ theorem tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top {δ : ℝ} (hδ : 0 <
   refine ((intervalIntegral_tendsto_integral_Ioi a hint tendsto_id).const_add (f a)).congr' ?_
   filter_upwards [eventually_ge_atTop a] with b hb
   rw [id_eq, (hf b hb).integral_deriv_eq_sub_of_finiteDimensional, add_sub_cancel]
+
+/-! ### The half-line bounds for `C¹` maps into a complete space -/
+
+omit [FiniteDimensional ℝ E] in
+/-- A map `f : ℝ → E` that is `C¹` on `[x, ∞)` and tends to `c` at `∞` satisfies
+`‖f x - c‖ₑ ≤ ∫⁻_{[x, ∞)} ‖f'‖ₑ`. -/
+theorem _root_.eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn {f : ℝ → E} {x : ℝ} {c : E}
+    (hf : ContDiffOn ℝ 1 f (Ici x)) (hc : Tendsto f atTop (𝓝 c)) :
+    ‖f x - c‖ₑ ≤ ∫⁻ t in Ici x, ‖deriv f t‖ₑ := by
+  have hlim : Tendsto (fun b ↦ ‖f b - f x‖ₑ) atTop (𝓝 ‖f x - c‖ₑ) := by
+    rw [← eNorm_neg, neg_sub]
+    exact (hc.sub_const (f x)).eNorm
+  refine le_of_tendsto hlim ?_
+  filter_upwards [eventually_ge_atTop x] with b hb
+  exact (eNorm_sub_le_lintegral_deriv_of_contDiffOn_Icc (hf.mono Icc_subset_Ici_self) hb).trans
+    (lintegral_mono_set Icc_subset_Ici_self)
+
+omit [FiniteDimensional ℝ E] in
+/-- **Weighted Hardy bound on a half-line, for a `C¹` map**: for `δ > 0`, `1 ≤ p ≤ ∞` and `f`
+that is `C¹` on `[a, ∞)` with values in a complete space and `f → c` at `∞`,
+`‖e^{δ s} (f s - c)‖_{Lᵖ[a, ∞)} ≤ δ⁻¹ ‖e^{δ s} f'(s)‖_{Lᵖ[a, ∞)}`. By
+`tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top_of_contDiffOn` the limit exists when the
+right side is finite. -/
+theorem eLpNorm_exp_mul_smul_sub_lim_le_of_contDiffOn [CompleteSpace E] {δ : ℝ} (hδ : 0 < δ)
+    {f : ℝ → E} {a : ℝ} (hf : ContDiffOn ℝ 1 f (Ici a)) {c : E} (hc : Tendsto f atTop (𝓝 c))
+    {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm (fun s ↦ rexp (δ * s) • (f s - c)) p (volume.restrict (Ici a)) ≤
+      ENNReal.ofReal δ⁻¹ *
+        eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) :=
+  eLpNorm_exp_mul_smul_sub_lim_le_of_eNorm_sub_le hδ hf.continuousOn
+    (fun _ hs ↦ eNorm_sub_le_lintegral_Ici_deriv_of_contDiffOn (hf.mono (Ici_subset_Ici.2 hs)) hc)
+    hp
+
+omit [FiniteDimensional ℝ E] in
+/-- **Existence of the limit at `∞`, for a `C¹` map**: if `f` is `C¹` on `[a, ∞)` with values in a
+complete space and `e^{δ s} f'(s)` is in `Lᵖ[a, ∞)` for some `δ > 0` and `1 ≤ p ≤ ∞`, then `f`
+has the limit `f a + ∫_{(a, ∞)} f'` at `∞`. -/
+theorem tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top_of_contDiffOn [CompleteSpace E]
+    {δ : ℝ} (hδ : 0 < δ) {f : ℝ → E} {a : ℝ} (hf : ContDiffOn ℝ 1 f (Ici a)) {p : ℝ≥0∞}
+    (hp : 1 ≤ p)
+    (hfin : eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) ≠ ∞) :
+    Tendsto f atTop (𝓝 (f a + ∫ u in Ioi a, deriv f u)) := by
+  have hint := (integrableOn_deriv_Ici_of_eLpNorm_exp_mul_smul_ne_top hδ hp hfin).mono_set
+    Ioi_subset_Ici_self
+  refine ((intervalIntegral_tendsto_integral_Ioi a hint tendsto_id).const_add (f a)).congr' ?_
+  filter_upwards [eventually_ge_atTop a] with b hb
+  rw [id_eq, intervalIntegral.integral_deriv_of_contDiffOn_Icc (hf.mono Icc_subset_Ici_self) hb,
+    add_sub_cancel]
 
 /-! ### The bound towards the middle circle of a neck -/
 
@@ -454,20 +531,18 @@ theorem eLpNorm_neckWeight_smul_sub_neckMean_le {δ : ℝ} (hδ : 0 < δ) {r : �
 
 section CylinderEnd
 
+omit [FiniteDimensional ℝ E]
+
 variable {ξ : ℝ × ℝ → E}
 
-omit [FiniteDimensional ℝ E] in
-/-- The lines `s ↦ ξ (s, t)` of a `C¹` map have derivative `∂s ξ` and are absolutely continuous on
-every interval: the two facts that the one-variable bounds need on each line. -/
-private theorem deriv_comp_prodMk_left_and_absolutelyContinuousOnInterval
-    (hξ : ContDiff ℝ 1 ξ) (t : ℝ) :
+/-- The lines `s ↦ ξ (s, t)` of a `C¹` map are `C¹`, with derivative `∂s ξ`: the two facts that
+the one-variable bounds need on each line. -/
+private theorem deriv_comp_prodMk_left_and_contDiff (hξ : ContDiff ℝ 1 ξ) (t : ℝ) :
     deriv (fun s ↦ ξ (s, t)) = (fun s ↦ fderiv ℝ ξ (s, t) (1, 0)) ∧
-      ∀ b, (0 : ℝ) ≤ b → AbsolutelyContinuousOnInterval (fun s ↦ ξ (s, t)) 0 b :=
+      ContDiff ℝ 1 (fun s ↦ ξ (s, t)) :=
   ⟨funext fun _ ↦ (TauCeti.hasDerivAt_slice_left (hξ.differentiable one_ne_zero _)).deriv,
-    fun b _ ↦ (hξ.comp (contDiff_id.prodMk contDiff_const)).locallyLipschitz
-      |>.absolutelyContinuousOnInterval 0 b⟩
+    hξ.comp (contDiff_id.prodMk contDiff_const)⟩
 
-omit [FiniteDimensional ℝ E] in
 /-- `e^{δ s} ∂s ξ` is continuous for a `C¹` map `ξ`. -/
 private theorem continuous_exp_mul_smul_fderiv_one_zero {δ : ℝ} (hξ : ContDiff ℝ 1 ξ) :
     Continuous fun z : ℝ × ℝ ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0) := by
@@ -478,8 +553,8 @@ private theorem continuous_exp_mul_smul_fderiv_one_zero {δ : ℝ} (hξ : ContDi
 /-- **Limits on an end of the cylinder.** If `ξ : ℝ × ℝ → E` is `C¹` and `e^{δ s} ∂s ξ` is in
 `Lʳ([0, ∞) × [0, 1])` for some `δ > 0` and `1 ≤ r ≤ ∞`, then for almost every `t ∈ [0, 1]` the
 map `s ↦ ξ (s, t)` tends to `ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds` as `s → ∞`. -/
-theorem ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top {δ : ℝ} (hδ : 0 < δ)
-    (hξ : ContDiff ℝ 1 ξ) {r : ℝ≥0∞} (hr : 1 ≤ r)
+theorem ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top [CompleteSpace E] {δ : ℝ}
+    (hδ : 0 < δ) (hξ : ContDiff ℝ 1 ξ) {r : ℝ≥0∞} (hr : 1 ≤ r)
     (hfin : eLpNorm (fun z ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0)) r cylinderEndMeasure ≠ ∞) :
     ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), Tendsto (fun s ↦ ξ (s, t)) atTop
       (𝓝 (ξ (0, t) + ∫ s in Ioi 0, fderiv ℝ ξ (s, t) (1, 0))) := by
@@ -487,17 +562,17 @@ theorem ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top {δ : ℝ} (hδ :
     (continuous_exp_mul_smul_fderiv_one_zero hξ).aestronglyMeasurable] at hfin
   filter_upwards [TauCeti.ae_lt_top_of_eLpNorm_ne_top (zero_lt_one.trans_le hr).ne' hfin]
     with t ht
-  obtain ⟨hd, hac⟩ := deriv_comp_prodMk_left_and_absolutelyContinuousOnInterval hξ t
-  simpa only [hd] using
-    tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top hδ hac hr (by rw [hd]; exact ht.ne)
+  obtain ⟨hd, hc⟩ := deriv_comp_prodMk_left_and_contDiff hξ t
+  simpa only [hd] using tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top_of_contDiffOn hδ
+    hc.contDiffOn hr (by rw [hd]; exact ht.ne)
 
 /-- **Weighted Hardy bound on an end of the cylinder.** For `δ > 0`, `1 ≤ r ≤ ∞` and a `C¹` map
 `ξ : ℝ × ℝ → E`, with `ξ∞ t = ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds`,
 `‖e^{δ s} (ξ - ξ∞)‖_{Lʳ([0, ∞) × [0, 1])} ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_{Lʳ([0, ∞) × [0, 1])}`. Where the
 right side is finite, `ξ∞ t` is the limit of `ξ (s, t)` as `s → ∞` for almost every `t`, by
 `ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top`. -/
-theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le {δ : ℝ} (hδ : 0 < δ) (hξ : ContDiff ℝ 1 ξ)
-    {r : ℝ≥0∞} (hr : 1 ≤ r) :
+theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le [CompleteSpace E] {δ : ℝ} (hδ : 0 < δ)
+    (hξ : ContDiff ℝ 1 ξ) {r : ℝ≥0∞} (hr : 1 ≤ r) :
     eLpNorm (fun z ↦ rexp (δ * z.1) •
         (ξ z - (ξ (0, z.2) + ∫ s in Ioi 0, fderiv ℝ ξ (s, z.2) (1, 0)))) r cylinderEndMeasure ≤
       ENNReal.ofReal δ⁻¹ *
@@ -519,20 +594,21 @@ theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le {δ : ℝ} (hδ : 0 < δ) (hξ :
     ← eLpNorm_const_mul_ennreal_of_pos (zero_lt_one.trans_le hr)]
   refine eLpNorm_mono_eNorm_ae hF.eLpNorm_prod_left (.of_forall fun t ↦ ?_)
   simp only [eNorm_eq_self]
-  obtain ⟨hd, hac⟩ := deriv_comp_prodMk_left_and_absolutelyContinuousOnInterval hξ t
+  obtain ⟨hd, hc⟩ := deriv_comp_prodMk_left_and_contDiff hξ t
   rcases eq_or_ne (eLpNorm (fun s ↦ rexp (δ * s) • fderiv ℝ ξ (s, t) (1, 0)) r
     (volume.restrict (Ici 0))) ∞ with hB | hB
   · rw [hB, ENNReal.mul_top (by simpa using hδ)]
     exact le_top
-  simpa only [hd] using eLpNorm_exp_mul_smul_sub_lim_le hδ hac
-    (tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top hδ hac hr (by rwa [hd])) hr
+  simpa only [hd] using eLpNorm_exp_mul_smul_sub_lim_le_of_contDiffOn hδ hc.contDiffOn
+    (tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top_of_contDiffOn hδ hc.contDiffOn hr
+      (by rwa [hd])) hr
 
 /-- **Weighted Hardy bound on an end of the cylinder, for any line limit.** For `δ > 0`,
 `1 ≤ r ≤ ∞`, a `C¹` map `ξ : ℝ × ℝ → E` and `c : ℝ → E` such that `ξ (s, t) → c t` as `s → ∞`
 for almost every `t ∈ [0, 1]`,
 `‖e^{δ s} (ξ - c)‖_{Lʳ([0, ∞) × [0, 1])} ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_{Lʳ([0, ∞) × [0, 1])}`. -/
-theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto {δ : ℝ} (hδ : 0 < δ)
-    (hξ : ContDiff ℝ 1 ξ) {c : ℝ → E}
+theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto [CompleteSpace E] {δ : ℝ}
+    (hδ : 0 < δ) (hξ : ContDiff ℝ 1 ξ) {c : ℝ → E}
     (hlim : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), Tendsto (fun s ↦ ξ (s, t)) atTop (𝓝 (c t)))
     {r : ℝ≥0∞} (hr : 1 ≤ r) :
     eLpNorm (fun z ↦ rexp (δ * z.1) • (ξ z - c z.2)) r cylinderEndMeasure ≤
