@@ -15,8 +15,9 @@ A level of a tree `R` of bubble levels is a constant level of a tree of rescaled
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`, in
 `Limit/BubbleTreeLevelSources.lean`) when it is the image of a level of such a tree. This file
 chooses these witnesses once for a whole set `G` of levels, so that conditions relating the
-levels of distinct trees can be stated, and carries such a choice along subsequences, reindexings,
-weaker sources and embeddings as full subtrees.
+levels of distinct trees can be stated, carries such a choice along subsequences, reindexings,
+weaker sources, translations and embeddings as full subtrees, and puts together the choices for
+several sets of levels into one for their union.
 
 ## Main definitions
 
@@ -58,11 +59,13 @@ weaker sources and embeddings as full subtrees.
   are derived from those of the joint form.
 * Choices of witnesses for several sets of levels of one tree put together into one for their
   union, under the conditions across the pieces (`NonequivRescalings` for equal sources, `D` for
-  distinct ones): `ConstRescaledLevelsAcrossWithPoints.union`, indexed by the sum of the index
-  types, with its statement `isConstRescaledLevelsAcrossWithPoints_union`, and
+  distinct ones, bundled as `ConstRescaledLevels.Compatible`):
+  `ConstRescaledLevelsAcrossWithPoints.union`, indexed by the sum of the index types, with its
+  statement `isConstRescaledLevelsAcrossWithPoints_union`, and
   `ConstRescaledLevelsAcrossWithPoints.iUnion` for a family, indexed by the sigma type; the same
   for `ConstRescaledLevelsAcross` (`union`, `isConstRescaledLevelsAcross_union`, `iUnion`). This
-  is what a join of trees does to their ghost levels.
+  is what a join of trees does to their ghost levels. These four constructions are `@[expose]`,
+  and `simp` lemmas such as `union_s_inl` and `iUnion_cQ` read the trees of each piece in them.
 * Each level of a set with one choice of witnesses is a constant level
   (`IsConstRescaledLevels.isConstRescaledLevel`,
   `IsConstRescaledLevelsWithPoints.isConstRescaledLevelWithPoints`); a single level has one
@@ -764,6 +767,38 @@ end IsConstRescaledLevelsAcross
 
 /-! ### Putting together choices of witnesses for several sets of levels -/
 
+namespace ConstRescaledLevels
+
+variable {G₁ G₂ : Set R.ι}
+
+/-- **The conditions across two choices of witnesses.** For choices of witnesses `C₁` and `C₂`
+for sets `G₁` and `G₂` of levels of one tree `R`, and distinct images `C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂`
+of levels other than leaves: when the two trees have equal sources, the rescalings of the two
+levels are related by `NonequivRescalings`; when their sources differ, `D` relates the level of
+`C₁`, at any point of its plane other than the bubbling points of its children, to the level of
+`C₂`, at any such point of its own plane. These are the fields `nonequivRescalings` and
+`rel_of_source_ne` of `ConstRescaledLevelsAcross`, for a level of `C₁` and a level of `C₂` in
+this order; `ConstRescaledLevelsAcrossWithPoints.union` asks for them in both orders. -/
+structure Compatible
+    (D : σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop)
+    (C₁ : R.ConstRescaledLevels U φ Y V G₁) (C₂ : R.ConstRescaledLevels U φ Y V G₂) : Prop where
+  /-- Distinct images of levels of trees with equal sources have rescalings that are not
+  equivalent. -/
+  nonequivRescalings : ∀ ⦃k₁ k₂⦄, C₁.s k₁ = C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
+    (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
+      NonequivRescalings (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) (C₂.cQ k₂ x₂.val ∘ φ)
+        (C₂.εQ k₂ x₂.val ∘ φ)
+  /-- Distinct images of levels of trees with distinct sources, at points of their planes other
+  than the bubbling points of their children, are related by `D`. -/
+  rel_of_source_ne : ∀ ⦃k₁ k₂⦄, C₁.s k₁ ≠ C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
+    (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
+    ∀ w, (∀ b, (C₁.Q k₁).parent b = some x₁.val → w ≠ (C₁.Q k₁).w b) →
+    ∀ w', (∀ b, (C₂.Q k₂).parent b = some x₂.val → w' ≠ (C₂.Q k₂).w b) →
+      D (C₁.s k₁) (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w (C₂.s k₂)
+        (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w'
+
+end ConstRescaledLevels
+
 namespace ConstRescaledLevelsAcrossWithPoints
 
 variable {G₁ G₂ : Set R.ι}
@@ -771,29 +806,17 @@ variable {G₁ G₂ : Set R.ι}
 /-- **The union of two choices of witnesses.** Two choices of witnesses
 `ConstRescaledLevelsAcrossWithPoints` for sets `G₁` and `G₂` of levels of one tree `R` give one
 for `G₁ ∪ G₂`, whose trees are indexed by the sum `C₁.κ ⊕ C₂.κ` of their index types, provided
-the two conditions across the pieces hold: distinct images of levels of a tree of `C₁` and a tree
-of `C₂` with equal sources have rescalings related by `NonequivRescalings` (`hN`; the relation is
-symmetric, so one order suffices), and when the sources differ they are related by `D`, in both
-orders, at points of their planes other than the bubbling points of their children (`hD₁₂`,
-`hD₂₁`). -/
+the conditions across the pieces `ConstRescaledLevels.Compatible` hold in both orders (`h₁₂`,
+`h₂₁`).
+
+It is `@[expose]`, so that other files can reduce its index type and its fields: since `κ` is a
+dependent field, its trees can be read only through the definition, as the lemmas `union_s_inl`
+and the like below do. -/
+@[expose]
 def union (C₁ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₁)
     (C₂ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₂)
-    (hN : ∀ ⦃k₁ k₂⦄, C₁.s k₁ = C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-        NonequivRescalings (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) (C₂.cQ k₂ x₂.val ∘ φ)
-          (C₂.εQ k₂ x₂.val ∘ φ))
-    (hD₁₂ : ∀ ⦃k₁ k₂⦄, C₁.s k₁ ≠ C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-      ∀ w, (∀ b, (C₁.Q k₁).parent b = some x₁.val → w ≠ (C₁.Q k₁).w b) →
-      ∀ w', (∀ b, (C₂.Q k₂).parent b = some x₂.val → w' ≠ (C₂.Q k₂).w b) →
-        D (C₁.s k₁) (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w (C₂.s k₂)
-          (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w')
-    (hD₂₁ : ∀ ⦃k₂ k₁⦄, C₂.s k₂ ≠ C₁.s k₁ → ∀ (x₂ : {x // x ∉ range (C₂.eQ k₂)})
-      (x₁ : {x // x ∉ range (C₁.eQ k₁)}), C₂.ιQ k₂ x₂ ≠ C₁.ιQ k₁ x₁ →
-      ∀ w, (∀ b, (C₂.Q k₂).parent b = some x₂.val → w ≠ (C₂.Q k₂).w b) →
-      ∀ w', (∀ b, (C₁.Q k₁).parent b = some x₁.val → w' ≠ (C₁.Q k₁).w b) →
-        D (C₂.s k₂) (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w (C₁.s k₁)
-          (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w') :
+    (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
+    (h₂₁ : C₂.Compatible D C₁.toConstRescaledLevels) :
     R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A (G₁ ∪ G₂) where
   κ := C₁.κ ⊕ C₂.κ
   s := Sum.elim C₁.s C₂.s
@@ -821,15 +844,43 @@ def union (C₁ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₁)
       exact ⟨.inr k, x, hx⟩
   nonequivRescalings
     | .inl _, .inl _, hs, x, x', hne => C₁.nonequivRescalings hs x x' hne
-    | .inl _, .inr _, hs, x, x', hne => hN hs x x' hne
-    | .inr _, .inl _, hs, x, x', hne => (hN hs.symm x' x hne.symm).symm
+    | .inl _, .inr _, hs, x, x', hne => h₁₂.nonequivRescalings hs x x' hne
+    | .inr _, .inl _, hs, x, x', hne => h₂₁.nonequivRescalings hs x x' hne
     | .inr _, .inr _, hs, x, x', hne => C₂.nonequivRescalings hs x x' hne
   rel_of_source_ne
     | .inl _, .inl _, hs, x, x', hne => C₁.rel_of_source_ne hs x x' hne
-    | .inl _, .inr _, hs, x, x', hne => hD₁₂ hs x x' hne
-    | .inr _, .inl _, hs, x, x', hne => hD₂₁ hs x x' hne
+    | .inl _, .inr _, hs, x, x', hne => h₁₂.rel_of_source_ne hs x x' hne
+    | .inr _, .inl _, hs, x, x', hne => h₂₁.rel_of_source_ne hs x x' hne
     | .inr _, .inr _, hs, x, x', hne => C₂.rel_of_source_ne hs x x' hne
   source_range | .inl k => C₁.source_range k | .inr k => C₂.source_range k
+
+section union
+
+variable (C₁ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₁)
+  (C₂ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₂)
+  (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
+  (h₂₁ : C₂.Compatible D C₁.toConstRescaledLevels)
+
+theorem union_κ : (C₁.union C₂ h₁₂ h₂₁).κ = (C₁.κ ⊕ C₂.κ) := rfl
+
+variable (k₁ : C₁.κ) (k₂ : C₂.κ)
+
+@[simp] theorem union_s_inl : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inl k₁) = C₁.s k₁ := rfl
+@[simp] theorem union_s_inr : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inr k₂) = C₂.s k₂ := rfl
+@[simp] theorem union_wQ_inl : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inl k₁) = C₁.wQ k₁ := rfl
+@[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inr k₂) = C₂.wQ k₂ := rfl
+@[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inl k₁) = C₁.Q k₁ := rfl
+@[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inr k₂) = C₂.Q k₂ := rfl
+@[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inl k₁) = C₁.eQ k₁ := rfl
+@[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inr k₂) = C₂.eQ k₂ := rfl
+@[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inl k₁) = C₁.cQ k₁ := rfl
+@[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inr k₂) = C₂.cQ k₂ := rfl
+@[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inl k₁) = C₁.εQ k₁ := rfl
+@[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inr k₂) = C₂.εQ k₂ := rfl
+@[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inl k₁) = C₁.ιQ k₁ := rfl
+@[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inr k₂) = C₂.ιQ k₂ := rfl
+
+end union
 
 /-- **The union of two choices of witnesses**, as a statement: under the conditions across the
 pieces of `union`, the levels of `G₁ ∪ G₂` have one choice of witnesses that relates distinct
@@ -837,47 +888,24 @@ sources by `D` and records the points by `A`. -/
 theorem isConstRescaledLevelsAcrossWithPoints_union
     (C₁ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₁)
     (C₂ : R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A G₂)
-    (hN : ∀ ⦃k₁ k₂⦄, C₁.s k₁ = C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-        NonequivRescalings (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) (C₂.cQ k₂ x₂.val ∘ φ)
-          (C₂.εQ k₂ x₂.val ∘ φ))
-    (hD₁₂ : ∀ ⦃k₁ k₂⦄, C₁.s k₁ ≠ C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-      ∀ w, (∀ b, (C₁.Q k₁).parent b = some x₁.val → w ≠ (C₁.Q k₁).w b) →
-      ∀ w', (∀ b, (C₂.Q k₂).parent b = some x₂.val → w' ≠ (C₂.Q k₂).w b) →
-        D (C₁.s k₁) (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w (C₂.s k₂)
-          (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w')
-    (hD₂₁ : ∀ ⦃k₂ k₁⦄, C₂.s k₂ ≠ C₁.s k₁ → ∀ (x₂ : {x // x ∉ range (C₂.eQ k₂)})
-      (x₁ : {x // x ∉ range (C₁.eQ k₁)}), C₂.ιQ k₂ x₂ ≠ C₁.ιQ k₁ x₁ →
-      ∀ w, (∀ b, (C₂.Q k₂).parent b = some x₂.val → w ≠ (C₂.Q k₂).w b) →
-      ∀ w', (∀ b, (C₁.Q k₁).parent b = some x₁.val → w' ≠ (C₁.Q k₁).w b) →
-        D (C₂.s k₂) (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w (C₁.s k₁)
-          (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w') :
+    (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
+    (h₂₁ : C₂.Compatible D C₁.toConstRescaledLevels) :
     R.IsConstRescaledLevelsAcrossWithPoints U φ Y V D A (G₁ ∪ G₂) :=
-  ⟨C₁.union C₂ hN hD₁₂ hD₂₁⟩
+  ⟨C₁.union C₂ h₁₂ h₂₁⟩
 
 /-- **The union of a family of choices of witnesses.** Choices of witnesses
 `ConstRescaledLevelsAcrossWithPoints` for sets `G i` of levels of one tree `R`, for `i` in a type
 `ι`, give one for `⋃ i, G i`, whose trees are indexed by the sigma type `Σ i, (C i).κ`, provided
-the two conditions across distinct pieces `i ≠ j` hold: distinct images of levels of trees of
-`C i` and `C j` with equal sources have rescalings related by `NonequivRescalings` (`hN`), and
-when the sources differ they are related by `D` at points of their planes other than the bubbling
-points of their children (`hD`). This covers the trees `P k` of a `LevelSources`, one piece for
-each. -/
+the conditions across the pieces `ConstRescaledLevels.Compatible` hold for any two distinct
+indices `i ≠ j`, in this order (`h`). This covers the trees `P k` of a `LevelSources`, one piece
+for each.
+
+It is `@[expose]` for the same reason as `union`; the lemmas `iUnion_s` and the like below read
+its fields. -/
+@[expose]
 def iUnion {ι : Type} {G : ι → Set R.ι}
     (C : ∀ i, R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A (G i))
-    (hN : ∀ ⦃i j⦄, i ≠ j → ∀ ⦃k k'⦄, (C i).s k = (C j).s k' →
-      ∀ (x : {x // x ∉ range ((C i).eQ k)}) (x' : {x // x ∉ range ((C j).eQ k')}),
-        (C i).ιQ k x ≠ (C j).ιQ k' x' →
-          NonequivRescalings ((C i).cQ k x.val ∘ φ) ((C i).εQ k x.val ∘ φ)
-            ((C j).cQ k' x'.val ∘ φ) ((C j).εQ k' x'.val ∘ φ))
-    (hD : ∀ ⦃i j⦄, i ≠ j → ∀ ⦃k k'⦄, (C i).s k ≠ (C j).s k' →
-      ∀ (x : {x // x ∉ range ((C i).eQ k)}) (x' : {x // x ∉ range ((C j).eQ k')}),
-        (C i).ιQ k x ≠ (C j).ιQ k' x' →
-      ∀ w, (∀ b, ((C i).Q k).parent b = some x.val → w ≠ ((C i).Q k).w b) →
-      ∀ w', (∀ b, ((C j).Q k').parent b = some x'.val → w' ≠ ((C j).Q k').w b) →
-        D ((C i).s k) ((C i).cQ k x.val ∘ φ) ((C i).εQ k x.val ∘ φ) w ((C j).s k')
-          ((C j).cQ k' x'.val ∘ φ) ((C j).εQ k' x'.val ∘ φ) w') :
+    (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels) :
     R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A (⋃ i, G i) where
   κ := Σ i, (C i).κ
   s k := (C k.1).s k.2
@@ -905,14 +933,34 @@ def iUnion {ι : Type} {G : ι → Set R.ι}
     by_cases hij : i = j
     · subst hij
       exact (C i).nonequivRescalings hs x x' hne
-    · exact hN hij hs x x' hne
+    · exact (h hij).nonequivRescalings hs x x' hne
   rel_of_source_ne := by
     rintro ⟨i, k⟩ ⟨j, k'⟩ hs x x' hne
     by_cases hij : i = j
     · subst hij
       exact (C i).rel_of_source_ne hs x x' hne
-    · exact hD hij hs x x' hne
+    · exact (h hij).rel_of_source_ne hs x x' hne
   source_range k := (C k.1).source_range k.2
+
+section iUnion
+
+variable {ι : Type} {G : ι → Set R.ι}
+  (C : ∀ i, R.ConstRescaledLevelsAcrossWithPoints U φ Y V D A (G i))
+  (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels)
+
+theorem iUnion_κ : (iUnion C h).κ = (Σ i, (C i).κ) := rfl
+
+variable (i : ι) (k : (C i).κ)
+
+@[simp] theorem iUnion_s : (iUnion C h).s (Sigma.mk i k) = (C i).s k := rfl
+@[simp] theorem iUnion_wQ : (iUnion C h).wQ (Sigma.mk i k) = (C i).wQ k := rfl
+@[simp] theorem iUnion_Q : (iUnion C h).Q (Sigma.mk i k) = (C i).Q k := rfl
+@[simp] theorem iUnion_eQ : (iUnion C h).eQ (Sigma.mk i k) = (C i).eQ k := rfl
+@[simp] theorem iUnion_cQ : (iUnion C h).cQ (Sigma.mk i k) = (C i).cQ k := rfl
+@[simp] theorem iUnion_εQ : (iUnion C h).εQ (Sigma.mk i k) = (C i).εQ k := rfl
+@[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (Sigma.mk i k) = (C i).ιQ k := rfl
+
+end iUnion
 
 end ConstRescaledLevelsAcrossWithPoints
 
@@ -922,73 +970,85 @@ variable {G₁ G₂ : Set R.ι}
 
 /-- **The union of two choices of witnesses that relate distinct sources**, as
 `ConstRescaledLevelsAcrossWithPoints.union`, of which it is the case that records nothing of the
-points. -/
+points. It is `@[expose]` for the same reason; the lemmas `union_s_inl` and the like below read
+its fields. -/
+@[expose]
 def union (C₁ : R.ConstRescaledLevelsAcross U φ Y V D G₁)
     (C₂ : R.ConstRescaledLevelsAcross U φ Y V D G₂)
-    (hN : ∀ ⦃k₁ k₂⦄, C₁.s k₁ = C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-        NonequivRescalings (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) (C₂.cQ k₂ x₂.val ∘ φ)
-          (C₂.εQ k₂ x₂.val ∘ φ))
-    (hD₁₂ : ∀ ⦃k₁ k₂⦄, C₁.s k₁ ≠ C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-      ∀ w, (∀ b, (C₁.Q k₁).parent b = some x₁.val → w ≠ (C₁.Q k₁).w b) →
-      ∀ w', (∀ b, (C₂.Q k₂).parent b = some x₂.val → w' ≠ (C₂.Q k₂).w b) →
-        D (C₁.s k₁) (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w (C₂.s k₂)
-          (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w')
-    (hD₂₁ : ∀ ⦃k₂ k₁⦄, C₂.s k₂ ≠ C₁.s k₁ → ∀ (x₂ : {x // x ∉ range (C₂.eQ k₂)})
-      (x₁ : {x // x ∉ range (C₁.eQ k₁)}), C₂.ιQ k₂ x₂ ≠ C₁.ιQ k₁ x₁ →
-      ∀ w, (∀ b, (C₂.Q k₂).parent b = some x₂.val → w ≠ (C₂.Q k₂).w b) →
-      ∀ w', (∀ b, (C₁.Q k₁).parent b = some x₁.val → w' ≠ (C₁.Q k₁).w b) →
-        D (C₂.s k₂) (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w (C₁.s k₁)
-          (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w') :
+    (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
+    (h₂₁ : C₂.Compatible D C₁.toConstRescaledLevels) :
     R.ConstRescaledLevelsAcross U φ Y V D (G₁ ∪ G₂) :=
   (ConstRescaledLevelsAcrossWithPoints.union (A := fun _ _ ↦ True)
     { C₁ with source_range := fun _ ↦ trivial } { C₂ with source_range := fun _ ↦ trivial }
-    hN hD₁₂ hD₂₁).toConstRescaledLevelsAcross
+    h₁₂ h₂₁).toConstRescaledLevelsAcross
+
+section union
+
+variable (C₁ : R.ConstRescaledLevelsAcross U φ Y V D G₁)
+  (C₂ : R.ConstRescaledLevelsAcross U φ Y V D G₂)
+  (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
+  (h₂₁ : C₂.Compatible D C₁.toConstRescaledLevels)
+
+theorem union_κ : (C₁.union C₂ h₁₂ h₂₁).κ = (C₁.κ ⊕ C₂.κ) := rfl
+
+variable (k₁ : C₁.κ) (k₂ : C₂.κ)
+
+@[simp] theorem union_s_inl : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inl k₁) = C₁.s k₁ := rfl
+@[simp] theorem union_s_inr : (C₁.union C₂ h₁₂ h₂₁).s (Sum.inr k₂) = C₂.s k₂ := rfl
+@[simp] theorem union_wQ_inl : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inl k₁) = C₁.wQ k₁ := rfl
+@[simp] theorem union_wQ_inr : (C₁.union C₂ h₁₂ h₂₁).wQ (Sum.inr k₂) = C₂.wQ k₂ := rfl
+@[simp] theorem union_Q_inl : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inl k₁) = C₁.Q k₁ := rfl
+@[simp] theorem union_Q_inr : (C₁.union C₂ h₁₂ h₂₁).Q (Sum.inr k₂) = C₂.Q k₂ := rfl
+@[simp] theorem union_eQ_inl : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inl k₁) = C₁.eQ k₁ := rfl
+@[simp] theorem union_eQ_inr : (C₁.union C₂ h₁₂ h₂₁).eQ (Sum.inr k₂) = C₂.eQ k₂ := rfl
+@[simp] theorem union_cQ_inl : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inl k₁) = C₁.cQ k₁ := rfl
+@[simp] theorem union_cQ_inr : (C₁.union C₂ h₁₂ h₂₁).cQ (Sum.inr k₂) = C₂.cQ k₂ := rfl
+@[simp] theorem union_εQ_inl : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inl k₁) = C₁.εQ k₁ := rfl
+@[simp] theorem union_εQ_inr : (C₁.union C₂ h₁₂ h₂₁).εQ (Sum.inr k₂) = C₂.εQ k₂ := rfl
+@[simp] theorem union_ιQ_inl : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inl k₁) = C₁.ιQ k₁ := rfl
+@[simp] theorem union_ιQ_inr : (C₁.union C₂ h₁₂ h₂₁).ιQ (Sum.inr k₂) = C₂.ιQ k₂ := rfl
+
+end union
 
 /-- **The union of two choices of witnesses that relate distinct sources**, as a statement:
 under the conditions across the pieces of `union`, the levels of `G₁ ∪ G₂` have one choice of
 witnesses that relates distinct sources by `D`. -/
 theorem isConstRescaledLevelsAcross_union (C₁ : R.ConstRescaledLevelsAcross U φ Y V D G₁)
     (C₂ : R.ConstRescaledLevelsAcross U φ Y V D G₂)
-    (hN : ∀ ⦃k₁ k₂⦄, C₁.s k₁ = C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-        NonequivRescalings (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) (C₂.cQ k₂ x₂.val ∘ φ)
-          (C₂.εQ k₂ x₂.val ∘ φ))
-    (hD₁₂ : ∀ ⦃k₁ k₂⦄, C₁.s k₁ ≠ C₂.s k₂ → ∀ (x₁ : {x // x ∉ range (C₁.eQ k₁)})
-      (x₂ : {x // x ∉ range (C₂.eQ k₂)}), C₁.ιQ k₁ x₁ ≠ C₂.ιQ k₂ x₂ →
-      ∀ w, (∀ b, (C₁.Q k₁).parent b = some x₁.val → w ≠ (C₁.Q k₁).w b) →
-      ∀ w', (∀ b, (C₂.Q k₂).parent b = some x₂.val → w' ≠ (C₂.Q k₂).w b) →
-        D (C₁.s k₁) (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w (C₂.s k₂)
-          (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w')
-    (hD₂₁ : ∀ ⦃k₂ k₁⦄, C₂.s k₂ ≠ C₁.s k₁ → ∀ (x₂ : {x // x ∉ range (C₂.eQ k₂)})
-      (x₁ : {x // x ∉ range (C₁.eQ k₁)}), C₂.ιQ k₂ x₂ ≠ C₁.ιQ k₁ x₁ →
-      ∀ w, (∀ b, (C₂.Q k₂).parent b = some x₂.val → w ≠ (C₂.Q k₂).w b) →
-      ∀ w', (∀ b, (C₁.Q k₁).parent b = some x₁.val → w' ≠ (C₁.Q k₁).w b) →
-        D (C₂.s k₂) (C₂.cQ k₂ x₂.val ∘ φ) (C₂.εQ k₂ x₂.val ∘ φ) w (C₁.s k₁)
-          (C₁.cQ k₁ x₁.val ∘ φ) (C₁.εQ k₁ x₁.val ∘ φ) w') :
+    (h₁₂ : C₁.Compatible D C₂.toConstRescaledLevels)
+    (h₂₁ : C₂.Compatible D C₁.toConstRescaledLevels) :
     R.IsConstRescaledLevelsAcross U φ Y V D (G₁ ∪ G₂) :=
-  ⟨C₁.union C₂ hN hD₁₂ hD₂₁⟩
+  ⟨C₁.union C₂ h₁₂ h₂₁⟩
 
 /-- **The union of a family of choices of witnesses that relate distinct sources**, as
 `ConstRescaledLevelsAcrossWithPoints.iUnion`, of which it is the case that records nothing of
-the points. -/
+the points. It is `@[expose]` for the same reason; the lemmas `iUnion_s` and the like below read
+its fields. -/
+@[expose]
 def iUnion {ι : Type} {G : ι → Set R.ι} (C : ∀ i, R.ConstRescaledLevelsAcross U φ Y V D (G i))
-    (hN : ∀ ⦃i j⦄, i ≠ j → ∀ ⦃k k'⦄, (C i).s k = (C j).s k' →
-      ∀ (x : {x // x ∉ range ((C i).eQ k)}) (x' : {x // x ∉ range ((C j).eQ k')}),
-        (C i).ιQ k x ≠ (C j).ιQ k' x' →
-          NonequivRescalings ((C i).cQ k x.val ∘ φ) ((C i).εQ k x.val ∘ φ)
-            ((C j).cQ k' x'.val ∘ φ) ((C j).εQ k' x'.val ∘ φ))
-    (hD : ∀ ⦃i j⦄, i ≠ j → ∀ ⦃k k'⦄, (C i).s k ≠ (C j).s k' →
-      ∀ (x : {x // x ∉ range ((C i).eQ k)}) (x' : {x // x ∉ range ((C j).eQ k')}),
-        (C i).ιQ k x ≠ (C j).ιQ k' x' →
-      ∀ w, (∀ b, ((C i).Q k).parent b = some x.val → w ≠ ((C i).Q k).w b) →
-      ∀ w', (∀ b, ((C j).Q k').parent b = some x'.val → w' ≠ ((C j).Q k').w b) →
-        D ((C i).s k) ((C i).cQ k x.val ∘ φ) ((C i).εQ k x.val ∘ φ) w ((C j).s k')
-          ((C j).cQ k' x'.val ∘ φ) ((C j).εQ k' x'.val ∘ φ) w') :
+    (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels) :
     R.ConstRescaledLevelsAcross U φ Y V D (⋃ i, G i) :=
   (ConstRescaledLevelsAcrossWithPoints.iUnion (A := fun _ _ ↦ True)
-    (fun i ↦ { C i with source_range := fun _ ↦ trivial }) hN hD).toConstRescaledLevelsAcross
+    (fun i ↦ { C i with source_range := fun _ ↦ trivial }) h).toConstRescaledLevelsAcross
+
+section iUnion
+
+variable {ι : Type} {G : ι → Set R.ι} (C : ∀ i, R.ConstRescaledLevelsAcross U φ Y V D (G i))
+  (h : ∀ ⦃i j⦄, i ≠ j → (C i).Compatible D (C j).toConstRescaledLevels)
+
+theorem iUnion_κ : (iUnion C h).κ = (Σ i, (C i).κ) := rfl
+
+variable (i : ι) (k : (C i).κ)
+
+@[simp] theorem iUnion_s : (iUnion C h).s (Sigma.mk i k) = (C i).s k := rfl
+@[simp] theorem iUnion_wQ : (iUnion C h).wQ (Sigma.mk i k) = (C i).wQ k := rfl
+@[simp] theorem iUnion_Q : (iUnion C h).Q (Sigma.mk i k) = (C i).Q k := rfl
+@[simp] theorem iUnion_eQ : (iUnion C h).eQ (Sigma.mk i k) = (C i).eQ k := rfl
+@[simp] theorem iUnion_cQ : (iUnion C h).cQ (Sigma.mk i k) = (C i).cQ k := rfl
+@[simp] theorem iUnion_εQ : (iUnion C h).εQ (Sigma.mk i k) = (C i).εQ k := rfl
+@[simp] theorem iUnion_ιQ : (iUnion C h).ιQ (Sigma.mk i k) = (C i).ιQ k := rfl
+
+end iUnion
 
 end ConstRescaledLevelsAcross
 
@@ -1140,6 +1200,22 @@ theorem mono (h : R.IsConstRescaledLevelsWithPoints U φ Y V A G) {σ' : Type*}
   isConstRescaledLevelsAcrossWithPoints_true_iff_withPoints.1 <|
     (isConstRescaledLevelsAcrossWithPoints_true_iff_withPoints.2 h).mono hf hY hV
       (fun _ _ _ _ _ _ _ _ _ ↦ trivial) hA
+/-- **Translated points.** As `IsConstRescaledLevelsAcrossWithPoints.add_const`, relating
+nothing across distinct sources: if `f` is an injective map of sources, `Y' (f s)` allows `z + v`
+for the points `z` that `Y s` allows, `V s w m` implies `V' (f s) (w + v) m`, and `A s Z` implies
+`A' (f s)` of the set of the translates by `v` of the sequences of `Z`, then constant levels with
+one choice of witnesses that records the points by `A` are such levels that record them by
+`A'`. -/
+theorem add_const (h : R.IsConstRescaledLevelsWithPoints U φ Y V A G) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop}
+    {A' : σ' → Set (ℕ → ℝ × ℝ) → Prop} {f : σ → σ'} (hf : Injective f) (v : ℝ × ℝ)
+    (hY : ∀ s z, Y s z → Y' (f s) fun ν ↦ z ν + v)
+    (hV : ∀ s w m, V s w m → V' (f s) (w + v) m)
+    (hA : ∀ s Z, A s Z → A' (f s) ((fun z ν ↦ z ν + v) '' Z)) :
+    R.IsConstRescaledLevelsWithPoints U φ Y' V' A' G :=
+  isConstRescaledLevelsAcrossWithPoints_true_iff_withPoints.1 <|
+    (isConstRescaledLevelsAcrossWithPoints_true_iff_withPoints.2 h).add_const hf v hY hV
+      (fun _ _ _ _ _ _ _ _ _ ↦ trivial) hA
 
 /-- **Along a full subtree.** Constant levels with one choice of witnesses that records the
 points of the trees in `R₁` go to such levels in `R` under an embedding of `R₁` into `R` as a
@@ -1187,6 +1263,18 @@ theorem mono (h : R.IsConstRescaledLevels U φ Y V G) {σ' : Type*}
     (hf : Injective f) (hY : ∀ s z, Y s z → Y' (f s) z) (hV : ∀ s w m, V s w m → V' (f s) w m) :
     R.IsConstRescaledLevels U φ Y' V' G :=
   h.of_comp injective_id hf (fun s z hz ↦ ⟨z, rfl, hY s z hz⟩) hV
+/-- **Translated points.** As `IsConstRescaledLevelsWithPoints.add_const`, recording nothing of
+the points: if `f` is an injective map of sources, `Y' (f s)` allows `z + v` for the points `z`
+that `Y s` allows, and `V s w m` implies `V' (f s) (w + v) m`, then constant levels with one
+choice of witnesses with points from `Y` and values from `V` are such levels with points from
+`Y'` and values from `V'`. -/
+theorem add_const (h : R.IsConstRescaledLevels U φ Y V G) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
+    (hf : Injective f) (v : ℝ × ℝ) (hY : ∀ s z, Y s z → Y' (f s) fun ν ↦ z ν + v)
+    (hV : ∀ s w m, V s w m → V' (f s) (w + v) m) : R.IsConstRescaledLevels U φ Y' V' G :=
+  isConstRescaledLevelsWithPoints_true_iff.1
+    ((isConstRescaledLevelsWithPoints_true_iff.2 h).add_const (A' := fun _ _ ↦ True) hf v hY hV
+      fun _ _ _ ↦ trivial)
 
 end IsConstRescaledLevels
 
