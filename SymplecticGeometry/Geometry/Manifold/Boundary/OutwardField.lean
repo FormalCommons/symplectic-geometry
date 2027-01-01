@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Boundary.Orientation
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
-import TauCeti.Geometry.Manifold.Boundary.Invariance
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
