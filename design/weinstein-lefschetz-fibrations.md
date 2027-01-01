@@ -192,12 +192,15 @@ field and the function $f\circ\mathrm{pr}_1+g\circ\mathrm{pr}_2$.
   `TauCeti.SmoothTwoForm.interior_prodVectorField_prod_of_interior_eq`
   and complete as a product of complete fields, the sum is proper and
   bounded below, generalized Morse as a sum where one factor is Morse
-  (`TauCeti.IsMorse` of a sum: `Geometry/Manifold/Morse/Prod.lean`), and
+  (`IsGeneralizedMorse.comp_fst_add_comp_snd_chartedSpaceProd`,
+  `Morse/BirthDeath/Prod.lean`), and
   the quantitative gradient-like inequality adds.
-- `criticalPoints_prod_add`: the critical points of the sum are the pairs
-  of critical points, with the sum of the Morse indices
-  (`manifoldMorseIndex_prod_add`).
-- `IsWeinsteinStructure.isMorse_prod`: the sum is Morse when both are.
+- The critical points of the sum, their Morse indices, and the sum of two
+  Morse functions being Morse are Tau Ceti's
+  `criticalPoints_comp_fst_add_comp_snd_chartedSpaceProd`,
+  `manifoldMorseIndex_comp_fst_add_comp_snd_chartedSpaceProd` and
+  `IsMorse.comp_fst_add_comp_snd_chartedSpaceProd`
+  (`Geometry/Manifold/Morse/Prod.lean`); the file adds none of them.
 
 ### `Geometry/Symplectic/Weinstein/Lefschetz/Basic.lean`
 
@@ -537,11 +540,67 @@ for a Stein domain $V$ with a Morse function $\psi$. The route of
   `isWeinsteinDomain_scalarRegularSublevel` brings the result back from
   the completion to a domain.
 - *Morse.* The $\psi$ of `Domain.lean` has finitely many critical points
-  on $W$ but need not be Morse. A $C^2$-small change away from the
-  boundary makes it Morse and keeps it strictly plurisubharmonic; the
-  linear path to it, for the fixed complex structure, is made generalized
-  Morse by part 77's `Morse/BirthDeath/Family.lean` and gives a
-  deformation of Weinstein domains by part 77's `OfSteinDomain.lean`.
+  on $W$ but need not be Morse: they are critical points of $\varphi$,
+  which is only generalized Morse, so some may be birth–death points. So
+  $\psi$ is replaced by a Morse function $\psi'=\psi+\epsilon h$ before
+  the segment of the second half is formed, and the segment is
+  `mpullbackDCSegment Ψ hΨ φ ψ'`. Part 77's `Morse/BirthDeath/Family.lean`
+  is not used: it asks both ends of its family to be Morse, and the end
+  $\varphi$ need not be. Instead $h$ unfolds each birth–death point of
+  $\varphi$ in the direction that removes it, so that every slice of the
+  segment is generalized Morse.
+  - *What is used of $\psi$.* The construction of
+    `BoundaryRescaling.lean` makes $\psi=a\varphi+b$, with $a>0$, on the
+    open set $U$ below its collar, which contains every critical point of
+    $\varphi$ in $\{\psi\le0\}$, and makes $\varphi$ and $\psi$ both
+    increase along $X_\varphi$ = `dCLiouvilleField φ` on the collar
+    $\{\psi\le0\}\setminus U$. Neither
+    `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` nor
+    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` returns
+    this yet; both statements are extended to return $U$, $a$, $b$ and the
+    two inequalities (build order, item 12).
+  - *The perturbation.* The birth–death points of $\varphi$ in
+    $\{\psi\le0\}$ are finitely many. At each, $p$, take a
+    `BirthDeathChart` of $\varphi$ with chart $e$, normal form $N$ and
+    cubic coordinate vector $v_0$, restricted (`BirthDeathChart.restr`)
+    to lie in $U$, the sources pairwise disjoint, and a covector $\mu$
+    with $\mu v_0=1$.
+    `OpenPartialHomeomorph.exists_contMDiff_tsupport_subset_apply_symm_eq_smul`
+    gives a smooth $h_p$, supported in a compact $K_p$ inside the source,
+    with $h_p=\mu\circ e$ near $p$; $h=\sum_p h_p$.
+  - *The slices.* On $U$, $(1-s)\varphi+s\psi'=c(\varphi+\tau h)+sb$ with
+    $c=1-s+sa>0$ and $\tau=s\epsilon/c\in[0,\tau_0]$,
+    $\tau_0=\epsilon\max(1,1/a)$, so there the slices have the critical
+    points of $\varphi+\tau h$, of the same kinds. Near each $p$ this reads
+    $N+\tau\mu$ in the chart, which has no critical point for $\tau>0$
+    (`BirthDeathChart.fderiv_normalForm_add_smul_apply_pos`). On the
+    compact rest $A$ of $\bigcup_pK_p$, $d\varphi(X_\varphi)>0$, and
+    `IsCompact.eventually_forall_mvfderiv_add_mul_apply_add_smul_pos`,
+    with $l=0$, keeps $d(\varphi+\tau h)(X_\varphi)>0$ on $A$ for all
+    $\tau\in[0,\tau_0]$ once $\epsilon$ is small. Off $\bigcup_pK_p$ the
+    slices are $c\varphi+sb$ on $U$, with the nondegenerate critical
+    points of $\varphi$ there, and have none on the collar, where both
+    ends increase along $X_\varphi$. So on a neighbourhood of
+    $\{\psi\le0\}$ the slice at $s=0$ is $\varphi$, generalized Morse, and
+    every slice with $s>0$ has only the nondegenerate critical points of
+    $\varphi$ off $\bigcup_pK_p$; in particular $\psi'$ is Morse there.
+    This is the function half of the removal of a birth–death point in
+    `Handle/Homotopy/BirthDeath.lean`; here the fields need no change,
+    since each is the Liouville field of its slice.
+  - *The other conditions.* Take $\epsilon$ small enough that also
+    $\psi'<0$ on $\bigcup_pK_p$ and $\psi'$ is strictly plurisubharmonic at
+    every point of $\{\psi\le0\}$; the second is a weak Whitney open
+    condition by the argument of part 77's
+    `isOpen_setOf_forall_mem_isManifoldStrictlyPlurisubharmonicAt` for one
+    function (Tau Ceti's
+    `exists_isOpen_chartIteratedFDeriv_mem_iff_isManifoldStronglyPseudoconvexAt`
+    with `q = 0` on finitely many charts). Since $h$ vanishes off $U$,
+    $\{\psi'\le0\}=\{\psi\le0\}$ and $\psi'=\psi$ near the collar, so $0$
+    stays a regular value with $d\psi'=d\psi$ along the level: the
+    boundary conditions that `Level.lean` checks for the segment hold for
+    $\psi'$ as for $\psi$, its slices are strictly plurisubharmonic where
+    $\varphi$ and $\psi'$ are, and part 77's
+    `IsSteinDomainFunction.isWeinsteinDomain` applies to $\psi'$.
 
 ### `Geometry/Symplectic/Weinstein/Lefschetz/Existence.lean`
 
@@ -611,7 +670,13 @@ including what it names of parts 77 and 79.
     `exists_isSteinFunction_preimage_Iic_eq_range` returning its
     witnesses: a refactor issue of its own for `Stein/Domain.lean`.
 11. `Stein/Level.lean`: `isWeinsteinHomotopy_mpullbackDCSegment`.
-12. `Stein/Deformation.lean`. Needs 10, 11 and part 77.
+12. `Stein/Deformation.lean`. Needs 10, 11, part 77's
+    `Weinstein/Deformation.lean` and `Weinstein/OfSteinDomain.lean`, and
+    `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` and
+    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` returning
+    the set where $\psi$ is affine in $\varphi$ (the *Morse* step): a
+    refactor issue of its own for `BoundaryRescaling.lean` and
+    `Stein/Level.lean`.
 13. `Lefschetz/CompleteConnection.lean`. Needs part 79's `Basic.lean`.
 14. `Lefschetz/Thimble.lean`. Needs 2, 13.
 15. `Lefschetz/SteinTotalSpace.lean`. Needs 9, 14.

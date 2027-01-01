@@ -21,7 +21,9 @@ Ceti's `PiLp.norm_le_sqrt_card_mul_norm_ofLp` improves this to `√(card ι) * B
 coordinate spaces the vectors with all coordinates of norm at most `B` form a compact set, and for
 `p ≥ 1` each coordinate map is `1`-Lipschitz. When the coordinates lie in normed star groups,
 applying `star` to every coordinate preserves the norm, for every `p`, by Tau Ceti's
-`PiLp.norm_eq_of_forall_norm_eq`.
+`PiLp.norm_eq_of_forall_norm_eq`. Finally, a vector indexed by `Option σ` whose coordinate
+`none` is `c - Σ_j z_j a_j` and whose coordinate `some j` is `a_j` is bounded in terms of bounds
+on `c`, the `a_j` and the `z_j`.
 
 ## Main results
 
@@ -38,6 +40,8 @@ applying `star` to every coordinate preserves the norm, for every `p`, by Tau Ce
 * `PiLp.lipschitzWith_apply`: the coordinate map `x ↦ x i` is `1`-Lipschitz, for `p ≥ 1`.
 * `PiLp.norm_toLp_star`, `PiLp.norm_toLp_conj`: `‖toLp p (star f)‖ = ‖toLp p f‖`, and the same
   with the conjugation `starRingEnd R` written coordinatewise.
+* `PiLp.norm_toLp_optionElim_sub_sum_mul_le`: `‖(c - Σ_j z_j a_j, a)‖ ≤ α + card σ * ((1 + ζ) β)`
+  when `‖c‖ ≤ α`, `‖a_j‖ ≤ β` and `‖z_j‖ ≤ ζ`.
 -/
 
 public section
@@ -144,6 +148,30 @@ theorem norm_toLp_conj {R : Type*} [SeminormedCommRing R] [StarRing R] [NormedSt
     ext i
     rw [starRingEnd_apply, Pi.star_apply]
   rw [h, norm_toLp_star, WithLp.toLp_ofLp]
+
+end PiLp
+
+namespace PiLp
+
+variable {p : ENNReal} [Fact (1 ≤ p)] {R σ : Type*} [NonUnitalSeminormedRing R] [Fintype σ]
+
+/-- For `p ≥ 1`, the vector of `Lᵖ(Option σ, R)` whose coordinate `none` is `c - Σ_j z_j a_j` and
+whose coordinate `some j` is `a_j` has norm at most `α + card σ * ((1 + ζ) * β)` when `‖c‖ ≤ α`,
+`‖a_j‖ ≤ β` and `‖z_j‖ ≤ ζ` for every `j`. -/
+theorem norm_toLp_optionElim_sub_sum_mul_le {c : R} {a z : σ → R} {α β ζ : ℝ} (hc : ‖c‖ ≤ α)
+    (ha : ∀ j, ‖a j‖ ≤ β) (hz : ∀ j, ‖z j‖ ≤ ζ) :
+    ‖(WithLp.toLp p fun o ↦ Option.elim o (c - ∑ j, z j * a j) a : PiLp p fun _ : Option σ ↦ R)‖
+      ≤ α + Fintype.card σ * ((1 + ζ) * β) := by
+  have hnone : ‖c - ∑ j, z j * a j‖ ≤ α + Fintype.card σ * (ζ * β) := by
+    refine (norm_sub_le _ _).trans (add_le_add hc ?_)
+    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hz j) (ha j)
+  calc _ ≤ ∑ o, ‖Option.elim o (c - ∑ j, z j * a j) a‖ := norm_le_sum_norm _
+    _ = ‖c - ∑ j, z j * a j‖ + ∑ j, ‖a j‖ := Fintype.sum_option _
+    _ ≤ (α + Fintype.card σ * (ζ * β)) + ∑ _j : σ, β :=
+        add_le_add hnone (Finset.sum_le_sum fun j _ ↦ ha j)
+    _ = α + Fintype.card σ * ((1 + ζ) * β) := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        ring
 
 end PiLp
 
