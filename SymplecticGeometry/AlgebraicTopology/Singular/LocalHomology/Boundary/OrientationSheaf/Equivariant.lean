@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Interior.Homeomorph
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.OfMono
 
 /-!
@@ -15,7 +16,7 @@ public import SymplecticGeometry.Topology.Sheaves.Equivariant.OfMono
 
 Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, charted on `EuclideanHalfSpace (n + 1)`,
 `k` a ring, and `I` a model of `M` on a space `E` of dimension `n + 1` that gives `M` the
-interior of `𝓡∂ (n + 1)`, as in `Boundary/OrientationSheaf`. Let a group `G` act on `M` by
+interior of `𝓡∂ (n + 1)`, as in `Boundary/OrientationSheaf/Basic`. Let a group `G` act on `M` by
 homeomorphisms through `ρ : G →* (M ≃ₜ M)`.
 
 Transporting the structure `SymplecticGeometry.orientationSheafEquivariantStructure` of the
@@ -62,14 +63,6 @@ open TopCat (actionHom)
 open scoped Manifold
 
 universe w
-
-/-- A homeomorphism of a space charted with corners on a finite-dimensional space maps the
-boundary into itself. -/
-theorem Homeomorph.mapsTo_boundary {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*}
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E] [TopologicalSpace H]
-    (I : ModelWithCorners 𝕜 E H) {N : Type*} [TopologicalSpace N] [ChartedSpace H N]
-    (φ : N ≃ₜ N) : MapsTo φ (I.boundary N) (I.boundary N) :=
-  φ.isLocalHomeomorph.mapsTo_modelWithCorners_boundary I I rfl
 
 namespace SymplecticGeometry
 
