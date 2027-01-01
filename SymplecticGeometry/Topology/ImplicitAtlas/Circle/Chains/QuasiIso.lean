@@ -183,20 +183,19 @@ private theorem complChainMap_comp_thomCapMap :
 
 
 /-- The map from the cone of the chains of the complement of the zero section to `baseChains`:
-zero on the complement, and `thomCapChains` on the line bundle. -/
+zero on the complement, and `thomCapChains` on the line bundle. It is Mathlib's
+`CochainComplex.mappingCone.descShortComplex` for these two maps, whose composite vanishes. -/
 private def complConeDesc :
     CochainComplex.mappingCone (extendMap (complChainMap R P) (ComplexShape.embeddingUpIntLE 1)) ⟶
       (baseChains R).obj P :=
-  CochainComplex.mappingCone.desc _ 0 (thomCapChains R P)
-    ((CochainComplex.HomComplex.δ_zero _ _).trans <|
-      (CochainComplex.HomComplex.Cochain.ofHom_zero _ _).symm.trans <| congrArg _ <|
-        ((extendMap_zero _ _ _).symm.trans
-          (congrArg (extendMap · _) (complChainMap_comp_thomCapMap R P).symm)).trans
-        (extendMap_comp _ _ _))
+  CochainComplex.mappingCone.descShortComplex (ShortComplex.mk _ (thomCapChains R P)
+    ((extendMap_comp _ _ _).symm.trans <|
+      (congrArg (extendMap · _) (complChainMap_comp_thomCapMap R P)).trans (extendMap_zero _ _ _)))
 
 private theorem quasiIso_complConeDesc : QuasiIso (complConeDesc R P) := by
   have := (quasiIso_extendMap_iff (thomPairCapMap R P) (ComplexShape.embeddingUpIntLE 1)).2
     (quasiIso_thomPairCapMap R P)
+  rw [complConeDesc, CochainComplex.mappingCone.descShortComplex]
   exact @CochainComplex.mappingCone.quasiIso_desc_of_shortExact _ _ _ _
     ((thomShortComplex_shortExact R P).extend (ComplexShape.embeddingUpIntLE 1))
     _ (extendMap (thomPairCapMap R P) _) this _
@@ -207,23 +206,20 @@ private theorem quasiIso_complConeDesc : QuasiIso (complConeDesc R P) := by
 private theorem inl_v_complConeDesc_f (p q : ℤ) (hpq : p + -1 = q) :
     (CochainComplex.mappingCone.inl (extendMap (complChainMap R P)
       (ComplexShape.embeddingUpIntLE 1))).v p q hpq ≫ (complConeDesc R P).f q = 0 :=
-  (CochainComplex.mappingCone.inl_v_desc_f _ _ _ _ _ _ _).trans
-    (CochainComplex.HomComplex.Cochain.zero_v _ _ _)
+  CochainComplex.mappingCone.inl_v_descShortComplex_f
+    (ShortComplex.mk _ (thomCapChains R P) _) _ _ _
 
 private theorem inr_f_complConeDesc_f (p : ℤ) :
     (CochainComplex.mappingCone.inr (extendMap (complChainMap R P)
       (ComplexShape.embeddingUpIntLE 1))).f p ≫ (complConeDesc R P).f p =
       (thomCapChains R P).f p :=
-  CochainComplex.mappingCone.inr_f_desc_f _ _ _ _ _
+  CochainComplex.mappingCone.inr_f_descShortComplex_f
+    (ShortComplex.mk _ (thomCapChains R P) _) _
 
 private theorem inr_complConeDesc :
     CochainComplex.mappingCone.inr (extendMap (complChainMap R P)
       (ComplexShape.embeddingUpIntLE 1)) ≫ complConeDesc R P = thomCapChains R P :=
-  CochainComplex.mappingCone.inr_desc _ _ _ _
-
-
-/-- The chains of $(E(Y), \emptyset)$, mapped into the chains of the complement of the zero section
-by the inclusion of $E(Y)$ as the unit circle bundle. -/
+  CochainComplex.mappingCone.inr_descShortComplex (ShortComplex.mk _ (thomCapChains R P) _)
 private def totalComplMap :
     ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
         (forget.obj (total.obj P)) ⟶
