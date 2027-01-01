@@ -195,7 +195,7 @@ theorem
       ((σ.comap e hdim hbdS).regStratumSliceNormalOrientationIso k h s').hom := by
   rw [comapRegStratumIicOrientationSheafIso_def, comapRegStratumIicOrientationSheafIso_def]
   exact σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq k
-    (σ.comap e hdim hbdS) h (e s') s' (by rw [hdim]) (by rw [hdim])
+    (σ.comap e hdim hbdS) h (e s') s' (hdim s').symm
     (σ.comapRegStratumIicHomeomorph e hdim hbdS J s')
     (σ.comapRegStratumIicSliceHomeomorph e hdim hbdS h s')
     (σ.comapRegStratumIicHomeomorph e hdim hbdS I s')

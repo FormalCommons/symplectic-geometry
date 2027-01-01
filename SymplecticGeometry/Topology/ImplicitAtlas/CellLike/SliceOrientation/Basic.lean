@@ -711,16 +711,12 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalH
 
 /-- **The slice comparison of the closed strata under homeomorphisms, for one atlas.** The case of
 `pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph` in which `τ` is a second
-cell-like stratification of the same atlas `𝒜`, at the same `I ⊆ J`, and `φ_J` preserves the
-normal coordinate `s_(J ∖ I)`, so that `M` is the identity of `E_(J ∖ I)` and there is no
-precomposition between the two twists. -/
+cell-like stratification of the same atlas `𝒜`, with `dim' s' = dim s`, at the same `I ⊆ J`, and
+`φ_J` preserves the normal coordinate `s_(J ∖ I)`, so that `M` is the identity of `E_(J ∖ I)` and
+there is no precomposition between the two twists. -/
 theorem pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq
     (τ : 𝒜.CellLikeStratification S' dim' bdS') {I J : Finset A} (h : I ⊆ J) (s : S) (s' : S')
-    (hJ : dim' s' + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) =
-      dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ))
-    (hI : dim' s' + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) =
-      dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ))
-    (φJ : τ.regStratumIic J s' ≃ₜ σ.regStratumIic J s)
+    (hdim : dim' s' = dim s) (φJ : τ.regStratumIic J s' ≃ₜ σ.regStratumIic J s)
     (φC : τ.regStratumIic J s' ↓∩ 𝒜.regLocusSlice h ≃ₜ σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)
     (φI : τ.regStratumIic I s' ≃ₜ σ.regStratumIic I s)
     (hφC : ∀ x, (φC x : σ.regStratumIic J s) = φJ x)
@@ -745,7 +741,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq
           (τ.regLocusSliceFootprint_mem_regStratumIic_iff h s')))).map
         ((σ.isManifoldBoundaryPair_regStratumIic I
           s).orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          (τ.isManifoldBoundaryPair_regStratumIic I s') hI φI).hom =
+          (τ.isManifoldBoundaryPair_regStratumIic I s') (by rw [hdim]) φI).hom =
     (Sheaf.pullbackSheafComposeIso 𝕆[k, E](I, J) (ofHom φC.toContinuousMap)).hom.app
         ((Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).obj
@@ -765,15 +761,16 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph_of_eq
               (τ.regStratumIic J s' ↓∩ 𝒜.regLocusSlice h)))).map
             ((σ.isManifoldBoundaryPair_regStratumIic J
               s).orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
-              (τ.isManifoldBoundaryPair_regStratumIic J s') hJ φJ).hom) ≫
+              (τ.isManifoldBoundaryPair_regStratumIic J s') (by rw [hdim]) φJ).hom) ≫
       (τ.regStratumSliceNormalOrientationIso k h s').hom := by
   have key := σ.pullback_map_regStratumSliceNormalOrientationIso_hom_of_homeomorph k τ h s h s'
-    hJ hI φJ φC φI hφC (LinearEquiv.refl ℝ _) hν hw
+    (by rw [hdim]) (by rw [hdim]) φJ φC φI hφC (LinearEquiv.refl ℝ _) hν hw
   -- the twist by the identity of the normal factor is the identity
   simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
     LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
     NatTrans.id_app, Category.id_comp] at key
   exact key
+
 end OrientationIso
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
