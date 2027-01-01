@@ -19,9 +19,7 @@ Let `M` be a manifold whose tangent spaces carry a continuous Riemannian metric,
 be invariant under a smooth almost complex structure `J`. On a compact set `K`, the operator norm
 of `J x` for that metric is bounded: `J` is a smooth, hence continuous, section of the
 endomorphism bundle of `TM`, and the library's `IsCompact.exists_bound_of_continuousOn_bundle`
-bounds the operator norm of such a section on a compact set. The same argument bounds `J` in
-`exists_norm_toWithHermitianGram_dbarRoughForm_ofReal_le_of_isCompact`
-(`SymplecticGeometry/Geometry/Manifold/Complex/Dbar/FormalAdjoint.lean`).
+bounds the operator norm of such a section on a compact set.
 
 For a complex-valued `C¹` function `f` with compact support, it follows that the expression
 `df(v) + i df(J v)`, twice the `(0, 1)`-part `∂̄f` of `df` when `J` is the complex structure
@@ -31,6 +29,8 @@ of a complex manifold, is bounded by a constant times `‖v‖` on all of `M`: `
 
 ## Main results
 
+* `TauCeti.SmoothAlmostComplexStructure.exists_pos_norm_toEndomorphism_le_of_isCompact`: on a
+  compact set there is `C > 0` with `‖J x‖ ≤ C` for the operator norm.
 * `TauCeti.SmoothAlmostComplexStructure.exists_pos_norm_apply_le_of_isCompact`: on a compact set
   there is `C > 0` with `‖J x v‖ ≤ C * ‖v‖`.
 * `TauCeti.SmoothAlmostComplexStructure.exists_norm_mvfderiv_add_I_smul_mvfderiv_apply_sq_le`:
@@ -52,14 +52,21 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (J : SmoothAlmostComplexStructure I M)
 
 /-- **A smooth almost complex structure is bounded on a compact set.** For a continuous
-Riemannian metric on `TM` and a compact set `K`, there is `C > 0` with `‖J x v‖ ≤ C * ‖v‖` for
-every point `x` of `K` and every tangent vector `v` at `x`. -/
-theorem exists_pos_norm_apply_le_of_isCompact {K : Set M} (hK : IsCompact K) :
-    ∃ C > 0, ∀ x ∈ K, ∀ v : TangentSpace I x, ‖J x v‖ ≤ C * ‖v‖ := by
+Riemannian metric on `TM` and a compact set `K`, there is `C > 0` bounding the operator norm of
+`J x` for that metric at every point `x` of `K`. -/
+theorem exists_pos_norm_toEndomorphism_le_of_isCompact {K : Set M} (hK : IsCompact K) :
+    ∃ C > 0, ∀ x ∈ K, ‖J.toEndomorphism x‖ ≤ C := by
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn_bundle (b := id)
     J.toEndomorphism.contMDiff.continuous.continuousOn
-  refine ⟨max C 1, zero_lt_one.trans_le (le_max_right C 1), fun x hx v ↦ ?_⟩
-  exact (J.toEndomorphism x).le_of_opNorm_le ((hC x hx).trans (le_max_left C 1)) v
+  exact ⟨max C 1, zero_lt_one.trans_le (le_max_right C 1),
+    fun x hx ↦ (hC x hx).trans (le_max_left C 1)⟩
+
+/-- For a continuous Riemannian metric on `TM` and a compact set `K`, there is `C > 0` with
+`‖J x v‖ ≤ C * ‖v‖` for every point `x` of `K` and every tangent vector `v` at `x`. -/
+theorem exists_pos_norm_apply_le_of_isCompact {K : Set M} (hK : IsCompact K) :
+    ∃ C > 0, ∀ x ∈ K, ∀ v : TangentSpace I x, ‖J x v‖ ≤ C * ‖v‖ := by
+  obtain ⟨C, hC, hJC⟩ := J.exists_pos_norm_toEndomorphism_le_of_isCompact hK
+  exact ⟨C, hC, fun x hx v ↦ (J.toEndomorphism x).le_of_opNorm_le (hJC x hx) v⟩
 
 /-- For a complex-valued `C¹` function `f` with compact support, and a continuous Riemannian
 metric on `TM`, there is `C ≥ 0` with `‖df(v) + i df(J v)‖ ^ 2 ≤ C * ‖v‖ ^ 2` for every point
