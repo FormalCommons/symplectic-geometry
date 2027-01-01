@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Notation
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 
@@ -39,7 +40,9 @@ points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = �
 
 A point at a centred coordinate determines the coordinate (`TreeCurve.centeredPoint_injective`),
 and in the coordinates of its branch it is a nonzero multiple of `![w, 1]`
-(`TreeCurve.exists_adjugate_centeredCoord_mulVec_eq_smul`). So when radii `r` fit the necks in
+(`TreeCurve.exists_adjugate_centeredCoord_mulVec_eq_smul`); conversely, a point of the source of
+`e` whose coordinates `![a, b]` at `e` have `b ≠ 0` is the point at the centred coordinate
+`a / b` (`TreeCurve.eq_centeredPoint_div`). So when radii `r` fit the necks in
 these coordinates, a point of the normalization lies in the closed disc `‖w‖ ≤ r e.1` of at most
 one branch `e`, at one coordinate (`TreeCurve.NeckDiscs.eq_of_centeredPoint_eq`), and a map on
 the normalization may be defined disc by disc.
@@ -354,6 +357,24 @@ theorem exists_adjugate_centeredCoord_mulVec_eq_smul (e : (serreGraph C.data).E)
   refine ⟨a * (C.centeredCoord e).det, mul_ne_zero ha (C.det_centeredCoord_ne_zero e), ?_⟩
   rw [snd_centeredPoint, h, coe_centeredMoebius, OnePoint.toHomogeneous_coe, Matrix.mulVec_smul,
     Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul]
+
+/-- **A point in the centred coordinate of its branch.** A point `p` of the source of the branch
+`e` whose coordinates `![a, b] = adjugate (C.centeredCoord e) *ᵥ OnePoint.toHomogeneous p.2` at
+`e` have `b ≠ 0` is the point at the centred coordinate `a / b`. -/
+theorem eq_centeredPoint_div {e : (serreGraph C.data).E} {p : Σ _ : C.V, OnePoint ℂ}
+    (hs : (serreGraph C.data).src e = p.1)
+    (hb : ((C.centeredCoord e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1 ≠ 0) :
+    p = C.centeredPoint e (((C.centeredCoord e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0 /
+      ((C.centeredCoord e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1) := by
+  obtain ⟨v, z⟩ := p
+  rw [centeredPoint_def]
+  refine Sigma.ext (by rw [← serreGraph_src]; exact hs.symm) (heq_of_eq ?_)
+  dsimp only at hb ⊢
+  rw [← Matrix.inv_smul_eq_vec2_div_one hb, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
+    Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul,
+    OnePoint.ofHomogeneous_smul_of_ne_zero
+      (mul_ne_zero (inv_ne_zero hb) (C.det_centeredCoord_ne_zero e)),
+    OnePoint.ofHomogeneous_toHomogeneous]
 
 variable {C} in
 /-- **The closed neck discs are disjoint, with unique centred coordinates.** If the radii `r` fit
