@@ -148,8 +148,7 @@ The subsequences are taken in this order.
 
 * `Trajectory.SphereComponentLimits.le_sum_isAncestor_totalEnergy`: on stable trajectories, the
   total energies of the limits of a component and of its descendants add up to at least the
-  energy quantum of spheres; `Trajectory.SphereComponentLimits.le_sum_totalEnergy` is the same
-  bound for the root components at the point of a root.
+  energy quantum of spheres.
 * `Trajectory.SphereComponentLimits.exists_isAncestor_ne_const`: on stable trajectories, the
   trees of a component and of its descendants have a sphere that is not constant.
 * `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`: a `Trajectory.SphereComponentTrees`
@@ -330,23 +329,6 @@ theorem le_sum_isAncestor_totalEnergy (h : SphereComponentLimits e δ y c τ)
         Finset.single_le_sum (f := fun d ↦ (y ν).sphereEnergy (h.f ν d).property)
           (fun d _ ↦ (y ν).sphereEnergy_nonneg _)
           (by simpa using haw)
-
-open Classical in
-/-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be
-stable, and let every nonconstant pseudoholomorphic sphere for the almost complex structures of
-`σ` have energy at least `ħ`. For a root `a` of the forest `p` and a representative `t` of its
-limit coordinate `t₀ a`, the total energies of the limits of the root components on the level of
-`a` at `(s₀ a, t)`, with their descendants, add up to at least `ħ`: the root `a` alone carries
-`ħ` (`le_sum_isAncestor_totalEnergy`). -/
-theorem le_sum_totalEnergy (h : SphereComponentLimits e δ y c τ) (hy : ∀ ν, (y ν).IsStable)
-    {ħ : ℝ} (hħ : σ.IsSphereEnergyQuantum ħ) {a : Fin h.k} (ha : h.p a = none) {t : ℝ}
-    (ht : (t : AddCircle (1 : ℝ)) = h.t₀ a) :
-    ħ ≤ ∑ a' ∈ rootComponentsAt h.p h.i h.s₀ h.t₀ (h.i a) (h.s₀ a, t),
-      ∑ d with IsAncestor h.p a' d, (h.L d).totalEnergy := by
-  exact (h.le_sum_isAncestor_totalEnergy hy hħ a).trans <|
-    Finset.single_le_sum (f := fun a' ↦ ∑ d with IsAncestor h.p a' d, (h.L d).totalEnergy)
-      (fun _ _ ↦ Finset.sum_nonneg fun d _ ↦ (h.L d).totalEnergy_nonneg)
-      (by simpa using ⟨ha, ht.symm⟩)
 
 open Classical in
 /-- **Below every component some limit sphere is not constant.** Let `ω` be closed, `M` be
