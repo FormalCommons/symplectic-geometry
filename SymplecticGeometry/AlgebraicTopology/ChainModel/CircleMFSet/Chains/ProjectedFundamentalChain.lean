@@ -9,7 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.ToSimplicial
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The projected fundamental chains of the total cells of the simplicial circle MF-set
@@ -55,6 +56,16 @@ pushforward along any continuous map `k` from the total cell is the image of the
 the map `k` (`SymplecticGeometry.CircleMFSet.singularChains_map_totalFundamentalChain`), since the
 chain map of `τ` and the isomorphism with singular chains are natural in the space.
 
+Its singular boundary is the alternating sum over the vertices `i` of the pushforwards of the
+fundamental chains of the faces `f ∘ dⁱ` along the face maps of total cells
+`SymplecticGeometry.MFSet.cellFaceMap` of `(simplicial hE).toMFSet` at the strata
+`(PLCell.simplexFacet i, ⊤)`
+(`SymplecticGeometry.CircleMFSet.singularChains_d_totalFundamentalChain`). The generator is the
+image of a generator over the bases under the map of degree one, which commutes with the
+differentials with no sign; the boundary of the generator over the bases is that of a singular
+simplex (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`), and each face is read
+through the pushforward lemma above.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.projectedFundamentalChain`: the fundamental chain of the total
@@ -74,6 +85,9 @@ chain map of `τ` and the isomorphism with singular chains are natural in the sp
   generator at `(n, f)` with the map `k`.
 * `SymplecticGeometry.CircleMFSet.singularChains_map_fst_totalFundamentalChain`: its pushforward
   along the first projection is the projected fundamental chain.
+* `SymplecticGeometry.CircleMFSet.singularChains_d_totalFundamentalChain`: its singular boundary
+  is the alternating sum of the pushforwards along the face maps of total cells of the chains of
+  the faces.
 
 ## References
 
@@ -309,6 +323,70 @@ theorem singularChains_d_projectedFundamentalChain {n : ℕ}
   -- The two sides differ only in reading the cell of the generator of the face on
   -- `MFSet.singular` or on `(simplicial hE).base`, which are equal by definition.
   rfl
+
+/-- **The boundary of the fundamental chain of a total cell** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. For a singular `(n + 1)`-simplex `f` of `E/S¹`, the singular differential of
+`totalFundamentalChain τ hτ R w f` is the alternating sum over the vertices `i` of the
+pushforwards of the chains `totalFundamentalChain τ hτ R w (f ∘ dⁱ)` of the faces along the face
+maps of total cells `MFSet.cellFaceMap` of `(simplicial hE).toMFSet` at
+`(PLCell.simplexFacet i, ⊤)`, read on the total cell of `f ∘ dⁱ` through
+`MFSet.singular_faceIdx_simplexFacet`. The signs `(-1) ^ i` are those of the faces of the
+simplex: the circle comes second in the orientation `orientationProdCircle w` and has no
+boundary. -/
+theorem singularChains_d_totalFundamentalChain {n : ℕ}
+    (f : C(PLCell.simplex.{0} (n + 1), orbitRel.Quotient Circle E)) :
+    (((singularChains R).obj (TopCat.of ((simplicial hE).toMFSet.cell ⟨⟨n + 1⟩, f⟩))).d
+        (n + 1 + 1) (n + 1)).hom (totalFundamentalChain τ hτ R w f) =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+        (((singularChains R).map (TopCat.ofHom
+          (X := TopCat.of
+            ((simplicial hE).circleCell ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩).total)
+          (((simplicial hE).toMFSet.cellFaceMap ⟨⟨n + 1⟩, f⟩
+            ((PLCell.simplexFacet i, ⊤) :
+              ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).Idx × PLCell.circle.Idx)).comp
+            ((ContinuousMap.ofClass (ConcreteCategory.hom (eqToHom
+              (congrArg (simplicial hE).base.cell
+                (MFSet.singular_faceIdx_simplexFacet f i).symm)))).prodMap
+                  (ContinuousMap.id (AddCircle (1 : ℝ))))))).f (n + 1)).hom
+          (totalFundamentalChain τ hτ R w (f.comp (PLCell.simplexFacetIncl i))) := by
+  rw [totalFundamentalChain_def, show (1 : R) ⊗ₜ[ℤ]
+      ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).orientationProdCircle w
+        (PLCell.stdSimplexOrientation ⊤) =
+      (((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).orientationProdCircle w).baseChange R
+        (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) from (LinearMap.baseChange_tmul _ _ _).symm]
+  -- The generator of the total cell is the image of the generator over the bases under the map
+  -- of degree one. `chainsCircleShear_chainsLof` is stated at the types that `simp` reaches, not
+  -- at the `ModuleCat.of` objects of the goal, so `rw` does not match it.
+  erw [← MFSet.Family.chainsCircleShear_chainsLof]
+  -- The triangulation map and the map of degree one commute with the differentials.
+  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, HomologicalComplex.Hom.comm,
+    ModuleCat.hom_comp, LinearMap.comp_apply,
+    ← LinearMap.comp_apply (((MFSet.Family.chains _ R).d (n + 1 + 1) (n + 1)).hom),
+    MFSet.Family.chains_d_comp_chainsCircleShear, LinearMap.comp_apply]
+  rw [MFSet.chains_d_chainsLof_singular_cast, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower,
+    singularChains_map_totalFundamentalChain, MFSet.Family.chainsCircleShear_chainsLof,
+    LinearMap.baseChange_tmul]
+  -- The two generators have the same index; their maps agree through the identification of
+  -- the total cells of the two readings of the index of the face.
+  congr 4
+  refine MFSet.Family.Generator.ext rfl ((cast_eq _ _).trans ?_)
+  refine (MFSet.cast_continuousMap_eq_iff (Y := (simplicial hE).toMFSet)
+    (X := (simplicial hE).toMFSet.cell ⟨⟨n + 1⟩, f⟩) (MFSet.singular_faceIdx_simplexFacet f i)
+    _ _).mpr
+    fun x => ?_
+  -- The map of the face of the generator with the identity is the face map of total cells.
+  exact (MFSet.cellFaceMap_apply (simplicial hE).toMFSet ⟨⟨n + 1⟩, f⟩
+    ((PLCell.simplexFacet i, ⊤) :
+      ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).Idx × PLCell.circle.Idx) x).symm.trans
+    (congrArg ((simplicial hE).toMFSet.cellFaceMap ⟨⟨n + 1⟩, f⟩
+      ((PLCell.simplexFacet i, ⊤) :
+        ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩).Idx × PLCell.circle.Idx))
+      (by
+        rw [(simplicial hE).base.eqToHom_cell_prod_circle_apply
+          (MFSet.singular_faceIdx_simplexFacet f i)]
+        exact Prod.ext (eqToHom_symm_eqToHom_apply _ x.1) rfl)).symm
 
 end SymplecticGeometry.CircleMFSet
 
