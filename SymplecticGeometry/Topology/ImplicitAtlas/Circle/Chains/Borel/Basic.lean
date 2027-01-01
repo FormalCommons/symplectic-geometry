@@ -464,6 +464,12 @@ lemma forget_obj_total (P : CirclePair.{u}) :
     forget.obj (total.obj P) = TopPair.ofSubset (totalSubset P) :=
   (rfl)
 
+/-- The ambient space of the total Borel pair of `P` is $Y \times ES^1$. -/
+lemma forget_obj_total_fst (P : CirclePair.{u}) :
+    (forget.obj (total.obj P)).fst =
+      TopCat.of ((forget.obj P).fst × ULift.{u} circleUniversalSpace) :=
+  (rfl)
+
 /-- The subspace of the total Borel pair of `P`, as a subset of $E(Y)$, is $E(Y')$. -/
 lemma range_forget_obj_total_map (P : CirclePair.{u}) :
     Set.range (forget.obj (total.obj P)).map = totalSubset P :=
