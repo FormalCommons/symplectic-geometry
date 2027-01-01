@@ -43,6 +43,9 @@ along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
   it is the connecting morphism of `(X, A)` followed by the map to the relative homology of that
   pair, by `TopPair.singularHomologyπ_comp_singularHomologyMap_ofSubsetPreimageValIso_inv` for the
   inner pair.
+* `TauCeti.TopTriple.singularHomologyMap_ofSubsetMap_comp_singularHomologyδOfSubset`: the map
+  `Hₙ(X, B) ⟶ Hₙ(X, A)` of `TopPair.ofSubsetMap (𝟙 X) h` followed by the connecting morphism is
+  zero, Tau Ceti's `TauCeti.TopTriple.comp_singularHomologyδ` with that map of pairs.
 * `TauCeti.TopTriple.singularHomologyδ_coefficient_naturality`: the connecting morphism of any
   triple is natural in the coefficients;
   `TauCeti.TopTriple.singularHomologyδOfSubset_coefficient_naturality` is its form for nested
@@ -52,6 +55,12 @@ along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
 * `TauCeti.TopTriple.singularHomologyδOfSubset_naturality`: the connecting morphism of triples of
   nested subsets is natural along the map of triples `TauCeti.TopTriple.ofSubsetMap` given by a
   continuous map.
+* `TauCeti.TopTriple.comp_singularHomologyδOfSubset_comp_add_eq_zero`: for two maps of triples
+  `(X₁, A₁, B₁) ⟶ (X, A, B)` and `(X₂, A₂, B₂) ⟶ (X, A, B)` and classes whose images in
+  `Hₙ(X, A)` add up to the image of a class of `Hₙ(X, B)`, the images in `Hₘ(A, B)` of their
+  connecting images add up to zero;
+  `TauCeti.TopTriple.singularHomologyδOfSubset_map_apply_add_eq_zero` is its form for elements,
+  with coefficients in a category of modules.
 * `TopPair.shortExact_singularChainComplexMap` and
   `TopPair.shortExact_singularChainComplexFunctor_obj_map`: maps of pairs
   `(X₁, A₁) ⟶ (X₂, A₂) ⟶ (X₃, A₃)` that are, up to isomorphism, the pairs of the triple
@@ -68,6 +77,8 @@ along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
 
 * [S. Eilenberg and N. Steenrod, *Foundations of Algebraic Topology*][EilenbergSteenrod1952],
   Chapters I–III, the exact sequence of a triple.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1, the long exact sequence of a
+  triple and its naturality.
 -/
 
 public section
@@ -175,6 +186,19 @@ lemma singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso
         g').trans <|
       Category.assoc _ _ _
 
+/-- The map `Hₙ(X, B) ⟶ Hₙ(X, A)` of the inclusion of pairs, followed by the connecting morphism
+`Hₙ(X, A) ⟶ Hₘ(A, B)` of the triple of nested subsets `B ⊆ A ⊆ X`, is zero: Tau Ceti's
+`TauCeti.TopTriple.comp_singularHomologyδ` for `TopTriple.ofSubset h`, with the map of pairs
+written as `TopPair.ofSubsetMap (𝟙 X) h`. -/
+-- Not a `rw` by `TauCeti.TopTriple.totalToOuter_app_ofSubset`: the pairs of the triple are
+-- `TopPair.ofSubset B` and `TopPair.ofSubset A` only up to unfolding.
+@[reassoc (attr := simp), elementwise (attr := simp)]
+lemma singularHomologyMap_ofSubsetMap_comp_singularHomologyδOfSubset (n m : ℕ)
+    (hm : m + 1 = n) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 X) h) R n ≫
+      singularHomologyδOfSubset R h n m hm = 0 :=
+  totalToOuter_app_ofSubset h ▸ (ofSubset h).comp_singularHomologyδ R n m hm
+
 section Coefficient
 
 variable {R} {R' : C} (φ : R ⟶ R') (T : TopTriple.{w})
@@ -238,7 +262,7 @@ variable {Y : TopCat.{w}} {A' B' : Set Y} (h' : B' ⊆ A')
 `f : X ⟶ Y` sending `A` into `A'` and `B` into `B'`, the connecting morphism
 `Hₙ(X, A) ⟶ Hₘ(A, B)` followed by the map `Hₘ(A, B) ⟶ Hₘ(A', B')` of `f` is the map
 `Hₙ(X, A) ⟶ Hₙ(Y, A')` of `f` followed by the connecting morphism `Hₙ(Y, A') ⟶ Hₘ(A', B')`. -/
-@[reassoc]
+@[reassoc, elementwise]
 lemma singularHomologyδOfSubset_naturality (f : X ⟶ Y) (hA : Set.MapsTo f A A')
     (hB : Set.MapsTo f B B') (n m : ℕ) (hm : m + 1 = n) :
     singularHomologyδOfSubset R h n m hm ≫
@@ -248,6 +272,53 @@ lemma singularHomologyδOfSubset_naturality (f : X ⟶ Y) (hA : Set.MapsTo f A A
   outerPair_map_ofSubsetMap h h' f hA hB ▸ singularHomologyδ_naturality _ R n m hm
 
 end Naturality
+
+section SumOfMaps
+
+variable {X₁ X₂ : TopCat.{w}} {A₁ B₁ : Set X₁} {A₂ B₂ : Set X₂} (h₁ : B₁ ⊆ A₁) (h₂ : B₂ ⊆ A₂)
+  (f₁ : X₁ ⟶ X) (f₂ : X₂ ⟶ X) (hA₁ : Set.MapsTo f₁ A₁ A) (hB₁ : Set.MapsTo f₁ B₁ B)
+  (hA₂ : Set.MapsTo f₂ A₂ A) (hB₂ : Set.MapsTo f₂ B₂ B)
+
+/-- Let `f₁ : (X₁, A₁, B₁) ⟶ (X, A, B)` and `f₂ : (X₂, A₂, B₂) ⟶ (X, A, B)` be maps of triples of
+nested subsets, and let `a₁ : Z ⟶ Hₙ(X₁, A₁)`, `a₂ : Z ⟶ Hₙ(X₂, A₂)` and `b : Z ⟶ Hₙ(X, B)` be
+such that `a₁` and `a₂` followed by the maps to `Hₙ(X, A)` add up to `b` followed by the map
+`Hₙ(X, B) ⟶ Hₙ(X, A)`. Then `a₁` and `a₂`, followed by the connecting morphisms to `Hₘ(A₁, B₁)`
+and `Hₘ(A₂, B₂)` and then by the maps to `Hₘ(A, B)`, add up to zero. -/
+lemma comp_singularHomologyδOfSubset_comp_add_eq_zero (n m : ℕ) (hm : m + 1 = n) {Z : C}
+    (a₁ : Z ⟶ (TopPair.ofSubset A₁).singularHomology R n)
+    (a₂ : Z ⟶ (TopPair.ofSubset A₂).singularHomology R n)
+    (b : Z ⟶ (TopPair.ofSubset B).singularHomology R n)
+    (hab : a₁ ≫ TopPair.singularHomologyMap (TopPair.ofSubsetMap f₁ hA₁) R n +
+        a₂ ≫ TopPair.singularHomologyMap (TopPair.ofSubsetMap f₂ hA₂) R n =
+      b ≫ TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 X) h) R n) :
+    a₁ ≫ singularHomologyδOfSubset R h₁ n m hm ≫
+        TopPair.singularHomologyMap (innerPair.map (ofSubsetMap h₁ h f₁ hA₁ hB₁)) R m +
+      a₂ ≫ singularHomologyδOfSubset R h₂ n m hm ≫
+        TopPair.singularHomologyMap (innerPair.map (ofSubsetMap h₂ h f₂ hA₂ hB₂)) R m = 0 := by
+  rw [singularHomologyδOfSubset_naturality, singularHomologyδOfSubset_naturality,
+    ← Category.assoc, ← Category.assoc, ← Preadditive.add_comp, hab, Category.assoc,
+    singularHomologyMap_ofSubsetMap_comp_singularHomologyδOfSubset, comp_zero]
+
+/-- `comp_singularHomologyδOfSubset_comp_add_eq_zero` for classes, with coefficients in a category
+of modules: if the images of `α₁ ∈ Hₙ(X₁, A₁)` and `α₂ ∈ Hₙ(X₂, A₂)` in `Hₙ(X, A)` add up to the
+image of `β ∈ Hₙ(X, B)`, then the images in `Hₘ(A, B)` of the connecting images
+`δ α₁ ∈ Hₘ(A₁, B₁)` and `δ α₂ ∈ Hₘ(A₂, B₂)` add up to zero. -/
+lemma singularHomologyδOfSubset_map_apply_add_eq_zero {k : Type*} [Ring k] (R : ModuleCat.{w} k)
+    (n m : ℕ) (hm : m + 1 = n) (α₁ : ((TopPair.ofSubset A₁).singularHomology R n : ModuleCat k))
+    (α₂ : ((TopPair.ofSubset A₂).singularHomology R n : ModuleCat k))
+    (β : ((TopPair.ofSubset B).singularHomology R n : ModuleCat k))
+    (hαβ : TopPair.singularHomologyMap (TopPair.ofSubsetMap f₁ hA₁) R n α₁ +
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap f₂ hA₂) R n α₂ =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 X) h) R n β) :
+    TopPair.singularHomologyMap (innerPair.map (ofSubsetMap h₁ h f₁ hA₁ hB₁)) R m
+        (singularHomologyδOfSubset R h₁ n m hm α₁) +
+      TopPair.singularHomologyMap (innerPair.map (ofSubsetMap h₂ h f₂ hA₂ hB₂)) R m
+        (singularHomologyδOfSubset R h₂ n m hm α₂) = 0 := by
+  rw [singularHomologyδOfSubset_naturality_apply, singularHomologyδOfSubset_naturality_apply,
+    ← map_add, hαβ]
+  simp
+
+end SumOfMaps
 
 section Inclusion
 

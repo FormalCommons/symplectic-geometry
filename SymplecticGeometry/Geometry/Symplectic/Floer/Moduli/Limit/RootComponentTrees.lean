@@ -186,8 +186,8 @@ are full subtrees through embeddings `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbe
 * or a constant level of a tree of rescaled differences along `Ψ ∘ φ`, whose points come from a
   level or a neck of `T`, read along `χ` as in that theorem, or from the sources `Y l` of a
   component `l` with `P l`. For a source at a level `c` or in the neck above a level `n` of `T`,
-  its constant sphere has the value that theorem gives: `T.sphere c` at its base point, or
-  `T.sphere n ∞`.
+  its constant sphere has the value that theorem gives: `T.sphere c` at its base point, which is
+  not a bubbling point of `c`, or `T.sphere n ∞`.
 
 The trees `T` and `L` are read along `Ψ` (`SmoothTwoForm.BubbleTreeSpheres.compStrictMono`,
 `SphereBubbleTreeLimit.compStrictMono`) before that theorem is applied; the levels of the trees of
@@ -547,8 +547,8 @@ and point `z`:
   of the children of some `a ∈ A` with `P a` or of a descendant (`Trajectory.IsMergedTreePoint`),
   as in `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`;
   such a level from a source at a level `c` or in the neck above a level `n` of `T j z` has the
-  constant value `(T j z).sphere c` at the base point of its tree of rescaled differences, or
-  `(T j z).sphere n ∞`;
+  constant value `(T j z).sphere c` at the base point of its tree of rescaled differences, a
+  point that is not a bubbling point of `c`, or `(T j z).sphere n ∞`;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
   `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose non-constant spheres
   correspond one to one, maps included, to those of the `u d`, for `a ∈ A` and its descendants
@@ -739,8 +739,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (hroot j z) (hidx j z) (hs j z) (ht j z) rfl
       obtain ⟨R, U, hU, hUsum, hUW, φ, hφ, ιT, ιS, hιT, hιS, hcov⟩ := HB j (hη j) hχ hz
         (T j z hz) (hT j z hz) (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (hroot j z)
-        (hidx j z) hy (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z)
-        (S := K j z)
+        (hidx j z) hy (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z) (S := K j z)
         (V := V j z) (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
         (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι j z a d c = X)
         (fun a ↦ ⟨(hK j z a).toIsStablePseudoholomorphic, (hK j z a).hasSameSpheres,

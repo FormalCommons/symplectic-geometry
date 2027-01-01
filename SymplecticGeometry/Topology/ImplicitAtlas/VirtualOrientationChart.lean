@@ -961,12 +961,10 @@ theorem pullback_map_virtualOrientationSheafHomOfChartIso_comp_virtualOrientatio
   have hφI := congrArg Iso.hom
     (𝒜.pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso k h (φ I) (hφ I))
   rw [Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom, ← hV, Functor.map_comp] at hφI
-  have hn :=
-    (Sheaf.pullbackCompIsoOfEq (ModuleCat k) (𝒜.regZeroSetToBase_def I).symm).inv.naturality
-      (𝒜.virtualOrientationSheafHomOfChartIso k φ hφ hc)
   rw [← hφI, virtualOrientationSheafChartIso_def, Iso.trans_hom, Iso.trans_hom, Iso.app_hom,
-    Iso.symm_hom, Functor.mapIso_hom, ← Category.assoc, ← Category.assoc, hn, Functor.comp_map,
-    Iso.app_hom, Iso.symm_hom, Category.assoc, Category.assoc, Category.assoc]
+    Iso.symm_hom, Functor.mapIso_hom, ← Category.assoc, ← Category.assoc,
+    Sheaf.pullbackCompIsoOfEq_inv_naturality, Iso.app_hom, Iso.symm_hom, Category.assoc,
+    Category.assoc, Category.assoc]
 
 /-- **Morphisms are determined on the charts.** Two morphisms `f g : F ⟶ G` of sheaves of
 `k`-modules on `X` are equal if their pullbacks along the maps `regZeroSetToBase 𝒜 I : Z_I → X`,
