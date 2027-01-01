@@ -3113,21 +3113,39 @@ that a building issue needs. The sizes are estimates.
 - *(c) The source's route: marks as functions of the correction.* The
   evaluation `(ξ, a) ↦ ξ a` on `W^{k,p}(P) × P` is of class `C^j` when
   `(k - j) p > 2`, with the `j`-th derivative in `a` Hölder continuous.
-  The Newton step with marks determined by `ξ` needs `j = 1` with a
-  uniform modulus of continuity. That is, `(k - 1) p > 2`: `k ≥ 2` for
-  `p > 2`, and `k ≥ 3` for `p = 2`. Then `W^{k,p}` embeds in
-  `C^{1,γ}` on the patch, with `γ = k - 1 - 2/p` when that is below
-  `1`, every `γ < 1` when it equals `1`, and `γ = 1` when
-  `(k - 2) p > 2`. The remainder then has a two-point bound
-  `C (‖ζ₁‖ + ‖ζ₂‖)^γ ‖ζ₁ - ζ₂‖`. Tau Ceti's
-  `TauCeti.exists_mem_range_norm_le_add_add_eq_zero` asks for `γ = 1`,
-  so route (c) can use it as it stands only for `k ≥ 3` with `p > 2`, and
-  for `k ≥ 4` with `p = 2`. Below that, it needs a Hölder form of that
-  theorem, about 200 lines. At `k = 1` the marks are only Hölder
-  continuous functions of `ξ`. At `(2, 2)`, `H²` does not embed in `C¹`,
-  so there is no derivative of the marks with respect to `ξ`. In both
-  cases route (c) gives no linearization with mark velocities, so those
-  classes need (a), or a comparison.
+  The Newton step with marks determined by `ξ` needs `j = 1`, that is
+  `(k - 1) p > 2`: `k ≥ 2` for `p > 2`, and `k ≥ 3` for `p = 2`. This
+  is also enough for Tau Ceti's
+  `TauCeti.exists_mem_range_norm_le_add_add_eq_zero` as it stands. Its
+  hypothesis on the remainder is the two-point bound
+  `‖N ζ₁ - N ζ₂‖ ≤ (L/2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` on a ball, and this
+  follows from the bound `‖DF(ζ) - DF(0)‖ ≤ C ‖ζ‖` at each `ζ` of the
+  ball by integrating `DF - DF(0)` along the segment from `ζ₂` to `ζ₁`.
+  In mark coordinates, `E(ξ, z) = ξ z` has
+  `DE(ξ, z)[η, h] = η z + dξ(z) h`, whose change from `(0, a)` is at
+  most `C (|z - a| + ‖dξ‖_∞) ‖(η, h)‖`. On the patch `W^{k,p}` embeds in
+  `C¹`, so `‖dξ‖_∞ ≤ C ‖ξ‖`. With a smooth background whose central hit
+  is uniformly transverse, the implicit function theorem gives
+  `|z(ξ) - a| ≤ C ‖ξ‖`, and differentiating the equation of the hit,
+  with the identity `A⁻¹ - B⁻¹ = A⁻¹ (B - A) B⁻¹`, gives the same centred
+  bound for the derivative of `z(ξ)`. No bound on `dξ z₁ - dξ z₂` at two
+  points is used, so no Hölder exponent of `dξ` enters. At `(2, 3)`,
+  `(k - 1) p = 3 > 2`, and at `(3, 2)`, `(k - 1) p = 4 > 2`: both meet
+  the theorem as stated. What remains there, as on any route, is the
+  uniform estimates for the equation and for the perturbations. At
+  `(2, 2)`, `H²` does not embed in `C¹`, and at `k = 1` neither does
+  `W^{1,p}`, so there is no derivative of the marks with respect to `ξ`
+  and no linearization with mark velocities; those classes need (a), or
+  a comparison. At these classes not even a continuous choice of the
+  nearby hit exists on a whole ball. Flatten the normal map `z ↦ z` of
+  a transverse hit on a disc to `a(r) z`, with `a = 0` for `r ≤ ε` and
+  `a` rising to `1` at a fixed `R` as a smooth step in
+  `log (r/ε) / log (R/ε)`. The change tends to zero in `W^{1,p}` for
+  every finite `p` and in `H²` as `ε → 0`. For fixed `ε`, adding small
+  constants `t` and `-t` moves the unique nearby zero to opposite points
+  of the circle `r = ε`. What holds at these classes is the continuity
+  of the joint evaluation `(ξ, z) ↦ ξ z`, and of transverse hits of
+  solutions with local `C¹` control.
 
 *Recommendation, if a uniform proof were wanted:* (b) for the inverse,
 with the marks as in (a). Route (c) would be used nowhere: it covers a
@@ -3347,8 +3365,9 @@ same space of smooth sections. This is the order-`k` form of
 `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`, and it
 is what the `ERRATA.md` entry above leaves open. It also gives the
 smaller statement of the issue: at fixed `g`, the glued trajectory
-`x.glue g κ` is smooth (`Floer/Sobolev/Regularity.lean`, read in the
-charts) and decays exponentially with every derivative at its ends, so
+`x.glue g κ` is smooth, as the map of every pre-trajectory is
+(`Floer.PreTrajectory.contMDiff_cylinder` and `contMDiff_sphere`), and
+decays exponentially with every derivative at its ends, so
 it lies in every weighted `W^{k,p}`. Its pieces, in order:
 
 | Piece | Uses | Lines |
@@ -3368,9 +3387,7 @@ also needs: the glued norms at order `k` with representatives, and
 their equivalence for fixed `g` (900); item 4 without the window
 estimates that the comparison has (1,900); item 5 (2,450 with the
 converse); the node comparison of item 3 (500). That is about 5,750
-beyond the comparison, and about 9,000 lines of new work in all, with
-200 more for a Hölder form of Tau Ceti's correction theorem if route
-(c) were used.
+beyond the comparison, and about 9,000 lines of new work in all.
 
 *Files.* With the recommendation, every file of `Floer/Cohomology/Gluing/`
 and of `Thickening/Regular/Sobolev/` stays as it is. The comparison adds
@@ -3389,21 +3406,25 @@ class. No file would be replaced.
 **Route (c), as the experts asked.** For each class of the range:
 
 - *Based section and its differentiability.* With marks as functions of
-  `ξ`, it is of class `C¹` when `(k - 1) p > 2`, and `C^{1,1}` when
-  `(k - 2) p > 2` (item 1). At `k = 1` and at `(2, 2)`, the marks are
-  only continuous (Hölder) in `ξ`, so there is no linearization with mark
-  velocities. The statements without extra marks hold there as on the
+  `ξ`, it is of class `C¹` when `(k - 1) p > 2`, with the centred bound
+  on its derivative of item 1. At `k = 1` and at `(2, 2)`, the marks are
+  not even a continuous function of `ξ` on a ball (item 1), so there is
+  no linearization with mark velocities; only the joint evaluation is
+  continuous. The statements without extra marks hold there as on the
   present route.
 - *Right inverse.* This does not depend on the treatment of the marks:
   it is item 4 for every class, with the mark velocities at the smooth
   base point `u_g`, where they exist at every class.
-- *Quadratic estimate and Newton.* In the form of Tau Ceti's theorem for
-  `(k - 2) p > 2`; in the Hölder form for `(k - 1) p > 2 ≥ (k - 2) p`;
-  none below that.
+- *Quadratic estimate and Newton.* By Tau Ceti's theorem as it stands,
+  wherever `(k - 1) p > 2`, `(2, 3)` and `(3, 2)` included; none below
+  that.
 - *Gluing map, continuity, surjectivity.* Where the Newton step holds,
-  as on the present route. At `k = 1` with marks, route (c) gives
-  continuity of the marks in `ξ`, but no correction, since the contraction
-  needs the affine rows of the present route.
+  as on the present route. At `k = 1` and at `(2, 2)` with marks, route
+  (c) gives only the continuity of the joint evaluation, and of
+  transverse hits of solutions with local `C¹` control, and no
+  correction, since the contraction needs the affine rows of the present
+  route. This does not change the conclusion, which rests on the
+  present route at these classes.
 - *Lost at `k = 1` and `(2, 2)`, compared with the present route.* The
   correction itself: the present route proves it at these classes, and
   route (c) does not.
@@ -3417,8 +3438,9 @@ class. No file would be replaced.
 
 So of the three choices that the experts named, the note takes the third:
 the proof at order one, with the comparison added. Route (c) is parked:
-it would add a Hölder Newton step and the order-`k` linear theory, and
-would still need the present route below `(k - 1) p > 2`.
+it would use Tau Ceti's correction theorem as it stands where
+`(k - 1) p > 2`, but it would add the order-`k` linear theory, and
+would still need the present route at `k = 1` and at `(2, 2)`.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Orientation.lean`
 
