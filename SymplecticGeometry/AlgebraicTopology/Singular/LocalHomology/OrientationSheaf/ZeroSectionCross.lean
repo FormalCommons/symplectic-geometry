@@ -25,7 +25,6 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
-import SymplecticGeometry.Topology.Sets.Compacts
 import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
 
 /-!
