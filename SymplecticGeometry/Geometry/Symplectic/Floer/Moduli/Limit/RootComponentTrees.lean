@@ -23,7 +23,7 @@ line `ℓ j` off the translates of a finite set `Z j` of bubbling points with ma
 every bubbling point a stable, balanced, attached tree of spheres of the shifted cylinders, as
 `CylinderBubbleTree/Sphere.lean` gives it. Let the sphere components of `x ν` form one forest
 `Fin k`, each component on a level `i a` with shifted attachment coordinates tending to
-`(s₀ a, t₀ a)`, with limits `L a` as `SphereComponentLimits.lean` gives them. At every point `z`
+`(s₀ a, t₀ a)`, with limits `L a` from `SphereComponentLimits/Exists.lean`. At every point `z`
 of every level `j`, this file gives the limit of the energies of the root components of the forest
 that fall at `z` and of their descendants, and a tree of attached, smooth, pseudoholomorphic spheres
 whose energies add up to that limit, plus the mass of `z` if `z` bubbles. If `z` bubbles, the root
@@ -430,7 +430,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
           R.IsConstRescaledLevel U φF
             (IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u a)
             (fun _ _ _ ↦ True) X) ∨
-      (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+      ¬HasNonconstSphereBelow p u a ∧
       HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
         fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
     (j : Fin N) (s : ℝ) (t : AddCircle (1 : ℝ)) {ψ : ℕ → ℕ} (hψ : StrictMono ψ) :
@@ -456,7 +456,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
             (∀ a, (K a).IsMergedTree (σ.J (L a.val.val).b₀) (V a) ((L a.val.val).w₀ ∞) p
                 a.val.val u (fun d ↦ (L d).w₀) (E a) (ι a) ∧
               R.IsFullSubtreeEmbedding U (K a) (V a) (ιS a)) ∧
-            (∀ a, ¬P a → ∀ d, IsAncestor p a.val d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+            (∀ a, ¬P a → ¬HasNonconstSphereBelow p u a.val) ∧
             (∀ a d, IsAncestor p a.val.val d → ∀ c, U (ιS a (ι a d c)) = u d c) ∧
             ∀ X, (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧
                 ∃ c, ιS a (ι a d c) = X) ∨
@@ -468,7 +468,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
                 (Sum.elim (fun _ W ↦ ∀ a, P a → (fun ν ↦ y a (χ ν)) ∈ W) fun _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
-          ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
+          ¬HasNonconstSphereBelow p u a) := by
   have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
   set B : Fin N → ℝ × ℝ → Type := fun j z ↦ rootComponentsAt p i s₀ t₀ j z
   choose hroot hidx hs ht hb₀ using
@@ -491,8 +491,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     (fun a ↦ hidx j z₀ a) (fun a ↦ hs j z₀ a) (fun a ↦ ht j z₀ a) rfl
   -- The root components there with a merged tree, and their trees.
   set P : B j z₀ → Prop := fun a ↦
-    ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+    ¬ (¬HasNonconstSphereBelow p u a ∧ HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
         fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
   choose K V Dl ι hK hKcov using fun a : {a // P a} ↦ (hF a.val.val).resolve_right a.property
   by_cases hP : ∃ a, P a
@@ -526,7 +525,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
       (fun a ↦ ⟨(hK a).toIsStableAttached, fun X ↦ ⟨(hK a).contMDiff X,
         hb a ▸ (hK a).isPseudoholomorphic X⟩, (hK a).hasSameSpheres,
         fun X ↦ (hKcov a X).imp_right (·.comp_strictMono hψ)⟩)
-      fun a ha ⟨⟨d, hd⟩, c⟩ ↦ (not_not.1 ha).1 d hd c
+      fun a ha ⟨⟨d, hd⟩, c⟩ ↦ not_hasNonconstSphereBelow_iff.1 (not_not.1 ha).1 d hd c
   refine ⟨ψ', hψ', fun z hs' ht' _ ↦ ?_⟩
   subst hs' ht'
   obtain ⟨R, U, ιS, hR, hUQ, hUW, hfull, hcov⟩ := H z hzs.symm hzt.symm
@@ -702,7 +701,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           (∀ a, (K a).IsMergedTree (σ.J (L a.val.val).b₀) (V a) ((L a.val.val).w₀ ∞) p a.val.val u
               (fun d ↦ (L d).w₀) (E a) (ι a) ∧
             R.IsFullSubtreeEmbedding U (K a) (V a) (ιS a)) ∧
-          (∀ a, ¬P a → ∀ d, IsAncestor p a.val d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+          (∀ a, ¬P a → ¬HasNonconstSphereBelow p u a.val) ∧
           (∀ a d, IsAncestor p a.val.val d → ∀ c, U (ιS a (ι a d c)) = u d c) ∧
           ∀ X, (∃ c, ιT c = X) ∨
           (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧ ∃ c, ιS a (ι a d c) = X) ∨
@@ -733,7 +732,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             (∀ a, (K a).IsMergedTree (σ.J (L a.val.val).b₀) (V a) ((L a.val.val).w₀ ∞) p
                 a.val.val u (fun d ↦ (L d).w₀) (E a) (ι a) ∧
               R.IsFullSubtreeEmbedding U (K a) (V a) (ιS a)) ∧
-            (∀ a, ¬P a → ∀ d, IsAncestor p a.val d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+            (∀ a, ¬P a → ¬HasNonconstSphereBelow p u a.val) ∧
             (∀ a d, IsAncestor p a.val.val d → ∀ c, U (ιS a (ι a d c)) = u d c) ∧
             ∀ X, (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧
                 ∃ c, ιS a (ι a d c) = X) ∨
@@ -745,7 +744,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
                 (Sum.elim (fun _ W ↦ ∀ a, P a → (fun ν ↦ y a (χ ν)) ∈ W) fun _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
-          ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
+          ¬HasNonconstSphereBelow p u a) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   obtain ⟨δ₀, hδ₀, HF⟩ :=
     exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero σ
@@ -763,6 +762,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   obtain ⟨S, u, hSu, φF, hφF, hF⟩ := HF (x := fun ν ↦ x (χ ν)) (f := fun ν ↦ f (χ ν))
     (fun ν ↦ hp (χ ν)) hg L hη' hL0 hdisc
     fun a ↦ ((hL a).comp hχ.tendsto_atTop).congr fun ν ↦ by rw [comp_apply, (hg ν a).1]
+  replace hF a := (hF a).imp_right (And.imp_left not_hasNonconstSphereBelow_iff.2)
   refine ⟨S, u, hSu, ?_⟩
   -- The root components at a point `z` of a level `j`.
   set B : Fin N → ℝ × ℝ → Type := fun j z ↦ rootComponentsAt p i s₀ t₀ j z
@@ -775,8 +775,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     hb₀ j z a ▸ sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
   -- The root components at a bubbling point with a merged tree, their trees and embeddings.
   set P : ∀ j z, B j z → Prop := fun j z a ↦
-    ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+    ¬ (¬HasNonconstSphereBelow p u a ∧ HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
         fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
   choose K V Dl ι hK hKcov using fun j z (a : {a // P j z a}) ↦ (hF _).resolve_right a.property
   -- One refinement `ψ₀` of `φF` for the finitely many bubbling points and for the lifts of the
@@ -807,7 +806,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun a ↦ ⟨(hK j z a).toIsStablePseudoholomorphic, (hK j z a).hasSameSpheres,
           (hK j z a).hasSameSpheres.hasSphereSum_sigma_subtype,
           fun X ↦ (hKcov j z a X).imp_right (·.comp_strictMono hψ)⟩)
-        fun a ha ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ (not_not.1 ha).1 d hd c, (not_not.1 ha).2⟩
+        fun a ha ↦ (not_not.1 ha).imp_left fun h X ↦ not_hasNonconstSphereBelow_iff.1 h _ X.1.prop _
       refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, hy, ιT, hιT, P j z, K j z, V j z,
         Dl j z, ι j z, ιS, fun a ↦ ⟨hK j z a, hιS a⟩, fun a ha ↦ (not_not.1 ha).1,
         fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK j z a).sphere_eq d hd c],

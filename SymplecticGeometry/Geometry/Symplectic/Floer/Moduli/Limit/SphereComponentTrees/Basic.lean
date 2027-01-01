@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Levels
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentTrees
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees.LevelSources
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits.LevelSources
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits.Exists
 import TauCeti.Order.Filter.AtTopBot
 
 /-!
@@ -128,9 +128,9 @@ The subsequences are taken in this order.
 
 * `Trajectory.SphereComponentTrees`: the data above along one subsequence, with its properties as
   named fields; its field `toLimits` is a `Trajectory.SphereComponentLimits`
-  (`Limit/SphereComponentTrees/Limits.lean`), and the fields on the levels of the trees at the
+  (`Limit/SphereComponentLimits/Basic.lean`), and the fields on the levels of the trees at the
   points are stated with `SphereComponentLimits.IsLevelSourceOfMem` and
-  `SphereComponentLimits.IsLevelSourceOfNotMem` (`Limit/SphereComponentTrees/LevelSources.lean`).
+  `SphereComponentLimits.IsLevelSourceOfNotMem` (`Limit/SphereComponentLimits/LevelSources.lean`).
 
 ## Main results
 
@@ -543,7 +543,8 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
               -- `P a` holds, as the spheres below a root without `P` are constant.
               exact ⟨_, hW a (ha.of_not_imp (hPc a)), rfl⟩⟩⟩)
       fun h ↦ by
-        simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using h }⟩
+        simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy,
+          not_hasNonconstSphereBelow_iff] using h }⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

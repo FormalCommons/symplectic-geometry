@@ -20,7 +20,7 @@ Let `x ν` be Floer trajectories whose sphere components form one forest `Fin k`
 `p`, through equivalences `f ν`, and let every component `a`, read through a Möbius map `g ν a`
 that sends `∞` to its node toward its parent, have a limit `L a` that does not bubble at `∞`,
 as `Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
-(`SphereComponentLimits.lean`) provides along a subsequence. This file merges, for every
+(`SphereComponentLimits/Exists.lean`) provides along a subsequence. This file merges, for every
 component `a`, the limit of `a` with those of all its descendants into one tree of spheres.
 
 The proof is a well-founded induction from the leaves of the forest, since the parent map of the
