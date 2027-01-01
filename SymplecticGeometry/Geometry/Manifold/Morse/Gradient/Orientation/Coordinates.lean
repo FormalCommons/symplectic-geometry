@@ -24,9 +24,16 @@ turns these pointwise orientations into orienting coordinates of `S` in the sens
 
 ## Main results
 
-* `SymplecticGeometry.IsMorseSmaleGradient.exists_isOrientingCoordinates`: orienting coordinates
-  of a one-dimensional level slice, smooth on their domains and with positive derivative along the
-  positive tangent vectors of the slice.
+In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
+
+* `exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation`: at each point of a
+  level slice, a basis of its tangent space whose orientation is
+  `unstableSetInterStableSetLevelOrientation`.
+* `eventually_mul_lt_iff_and_of_mvfderiv_pos`: on a one-dimensional level slice, if `κ` orders
+  the slice near a point as `G` does, and `ε G` and `g'` increase along a tangent vector there,
+  `ε = ± 1`, then near that point `ε κ` orders the slice as `g'` does.
+* `exists_isOrientingCoordinates`: orienting coordinates of a one-dimensional level slice, smooth
+  on their domains and with positive derivative along the positive tangent vectors of the slice.
 
 ## Implementation notes
 
@@ -42,6 +49,12 @@ positive derivative along a positive tangent vector at `x`
 orientation at every point of `S`
 (`IsMorseSmaleGradient.eventually_unstableSetInterStableSetLevelOrientation_eq_iff_mvfderiv_pos`),
 and Tau Ceti's `TauCeti.isOrientingCoordinates_of_mvfderiv_pos` assembles these coordinates.
+
+The signed order `eventually_mul_lt_iff_and_of_mvfderiv_pos` follows Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.eventually_mul_lt_iff_and_of_mvfderiv_pos` in the
+same file, with an arbitrary vector of the tangent line of the slice in place of the unstable frame
+of a vector in the kernel of Tau Ceti's comparison map: a slice chart of the level slice, followed
+by `TauCeti.IsSliceChart.eventually_mul_lt_iff_and_of_mvfderiv_pos`.
 
 ## References
 
@@ -66,6 +79,58 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p q : M}
 
 namespace IsMorseSmaleGradient
+
+/-- **A positive basis of the tangent space of a level slice.** Let the negative gradient of `f`
+be Morse–Smale, `p`, `q` nondegenerate critical points with `ind p = k + 1 + ind q` and
+`k ≠ 0`, and `op`, `oq` orientations of their unstable tangent spaces. At each point `z` of the
+level slice `S = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, the span of the tangent cone of `S` at `z` has a
+basis indexed by `Fin k` whose orientation is `unstableSetInterStableSetLevelOrientation`. For
+`k = 0` this fails when that orientation is negative, since the empty basis has the positive
+orientation. -/
+theorem exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation
+    (h : IsMorseSmaleGradient g f) (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    {k : ℕ} [NeZero k]
+    (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q) {c : ℝ} {z : M}
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    ∃ b : Module.Basis (Fin k) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {c}) z)),
+      b.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz :=
+  ⟨_, Orientation.someBasis_orientation _ (by
+    rw [Fintype.card_fin, h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp
+      hq hk₁ hz])⟩
+
+/-- **Signed orders along a one-dimensional level slice.** Let the negative gradient of `f` be
+Morse–Smale, `p`, `q` nondegenerate critical points with `ind p = 1 + 1 + ind q`, `z` a point of
+the level slice `S = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, and `τ` a vector of the tangent line of `S` at
+`z` along which a function `g'` increases and `ε G` increases, `ε = ± 1`. If near `z` the function
+`κ` orders `S` as `G` does, then near `z`, `ε κ` orders `S` as `g'` does, on both sides of `z`. -/
+theorem eventually_mul_lt_iff_and_of_mvfderiv_pos
+    (h : IsMorseSmaleGradient g f) (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = 1 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q) {c : ℝ}
+    {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c})
+    {G g' κ : M → ℝ} (hG : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) G z)
+    (hg' : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) g' z) {τ : TangentSpace 𝓘(ℝ, E) z}
+    (hτ : τ ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}) z))
+    {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (hGτ : 0 < (ε : ℝ) * mvfderiv 𝓘(ℝ, E) G z τ)
+    (hg'τ : 0 < mvfderiv 𝓘(ℝ, E) g' z τ)
+    (hκ : ∀ᶠ w in 𝓝[(negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}] z, (κ z < κ w ↔ G z < G w) ∧ (κ w < κ z ↔ G w < G z)) :
+    ∀ᶠ w in 𝓝[(negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}] z,
+      ((ε : ℝ) * κ z < ε * κ w ↔ g' z < g' w) ∧ ((ε : ℝ) * κ w < ε * κ z ↔ g' w < g' z) := by
+  obtain ⟨q', hq', hzq', L, hs, hL⟩ :=
+    h.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank hf hp hq hk₁ hz
+  exact hs.eventually_mul_lt_iff_and_of_mvfderiv_pos (by simp) hq' hL hzq' hz hG hg' hτ hε hGτ
+    hg'τ hκ
 
 /-- **Orienting coordinates on a one-dimensional level slice.** Let the negative gradient of `f`
 be Morse–Smale, `p`, `q` nondegenerate critical points with `ind p = 1 + 1 + ind q`, and `op`,
@@ -95,11 +160,6 @@ theorem exists_isOrientingCoordinates
               b.orientation →
             0 < mvfderiv 𝓘(ℝ, E) (φ x) z (b 0 : E) := by
   set S := (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {c}
-  -- The tangent lines of `S` have dimension one.
-  have hcard (z : M) (hz : z ∈ S) : Fintype.card (Fin 1) =
-      Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S z)) := by
-    rw [Fintype.card_fin, h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp
-      hq hk₁ hz]
   -- At each point `x` of `S`, a coordinate `ℓ ∘ q'`, injective along `S` on the source of `q'`,
   -- which on an open neighbourhood `V` of `x` increases exactly along the orientation.
   have hcoord (x : S) : ∃ (q' : OpenPartialHomeomorph M E) (ℓ : E →L[ℝ] ℝ) (V : Set M),
@@ -112,11 +172,9 @@ theorem exists_isOrientingCoordinates
     obtain ⟨q', hq', hxq', L, hs, hL⟩ :=
       h.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank hf hp hq hk₁ x.property
     -- A positive vector `b₀ 0` of the tangent line at `x`.
-    set b₀ := (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ x.property).someBasis
-      (hcard x x.property)
-    have hb₀ : h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ x.property =
-        b₀.orientation :=
-      (Orientation.someBasis_orientation _ _).symm
+    obtain ⟨b₀, hb₀⟩ :=
+      h.exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation hp hq op oq hk₁
+        x.property
     have hτ0 : (b₀ 0 : E) ≠ 0 :=
       fun h0 ↦ b₀.ne_zero 0 (Subtype.ext h0)
     obtain ⟨ℓ, hinj, hpos⟩ :=
@@ -126,7 +184,7 @@ theorem exists_isOrientingCoordinates
         ((contMDiffAt_of_mem_maximalAtlas hq' hxq').of_le (by simp))
     obtain ⟨V, hVS, hV, hxV⟩ := eventually_nhds_iff.1
       (h.eventually_unstableSetInterStableSetLevelOrientation_eq_iff_mvfderiv_pos hp hq op oq hk₁
-        x.property hG b₀ hb₀ hpos)
+        x.property hG b₀ hb₀.symm hpos)
     exact ⟨q', ℓ, V ∩ q'.source, hq', hV.inter q'.open_source, ⟨hxV, hxq'⟩, inter_subset_right,
       hinj, fun z hz ↦ hVS z hz.1⟩
   choose q' ℓ V hq' hV hxV hVq hinj hpos using hcoord
@@ -142,10 +200,9 @@ theorem exists_isOrientingCoordinates
     fun x z hz ↦ ⟨hdiff x z hz, fun b hb ↦ (hpos x z hz z.property b).1 hb⟩⟩
   -- At `z`, a positive vector of the tangent line has positive derivative under every coordinate
   -- defined there.
-  set b := (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz).someBasis
-    (hcard z hz)
-  exact ⟨_, (b 0).property, fun x hzx ↦
-    (hpos x z hzx hz b).1 (Orientation.someBasis_orientation _ _).symm⟩
+  obtain ⟨b, hb⟩ :=
+    h.exists_basis_orientation_eq_unstableSetInterStableSetLevelOrientation hp hq op oq hk₁ hz
+  exact ⟨_, (b 0).property, fun x hzx ↦ (hpos x z hzx hz b).1 hb.symm⟩
 
 end IsMorseSmaleGradient
 

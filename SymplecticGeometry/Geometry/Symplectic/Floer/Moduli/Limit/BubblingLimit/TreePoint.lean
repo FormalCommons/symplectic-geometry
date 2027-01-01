@@ -197,15 +197,12 @@ at `z` and `j'` of the tree at `z'`, and all points `w` and `w'`, the point of `
 lie in the strip `ℝ × [0, 1)` and so differ in `ℝ × ℝ/ℤ`. -/
 theorem eventually_treePoint_ne_treePoint_of_ne {i : Fin (B.k + 1)} {z z' : h.Z i}
     (hzz' : z ≠ z') (j : (h.T i z).ι) (j' : (h.T i z').ι) (w w' : ℝ × ℝ) :
-    ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i z' j' w' ν := by
-  refine h.eventually_levelPoint_ne_levelPoint_of_tendsto
+    ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i z' j' w' ν :=
+  h.eventually_levelPoint_ne_levelPoint_of_tendsto
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
-    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w') fun e ↦ hzz' (Subtype.ext ?_)
-  have hI : ∀ x : h.Z i, x.val.2 ∈ Set.Ico (0 : ℝ) (0 + 1) := fun x ↦ by
-    rw [zero_add]
-    exact (Set.mem_prod.1 (h.subset_univ_prod_Ico i (Finset.mem_union_left _ x.property))).2
-  obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 e
-  exact Prod.ext h₁ ((AddCircle.coe_eq_coe_iff_of_mem_Ico (hI z) (hI z')).1 h₂)
+    ((h.T i z').tendsto_levelRescale_of_isConvergentRoot j' w') fun e ↦ hzz' (Subtype.ext
+      (h.injOn_Z_union_P i (Finset.mem_union_left _ z.property)
+        (Finset.mem_union_left _ z'.property) e))
 
 /-- **The points of a tree are eventually not those of the level.** If the image of `p` in
 `ℝ × ℝ/ℤ` is not a point of attachment of the level `i` of `B`, then for every level `j` of the

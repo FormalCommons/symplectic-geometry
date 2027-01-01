@@ -28,10 +28,12 @@ reads sections and one-forms of the glued domain back to the core, in the coordi
 * a one-form, given in the coordinate of each class `w` of the glued domain as a family
   `η w z : T_z (OnePoint ℂ) →L[ℝ] V w z`, is read back by Tau Ceti's pullback of forms
   `TauCeti.formPullback` along the Möbius transformation `z ↦ g.coreMoebius v • z`
-  (`GluingParam.coreForm`). A Möbius transformation is holomorphic, so its derivative commutes
-  with the complex structure of the sphere, and by Tau Ceti's `TauCeti.isZeroOneForm_formPullback`
-  the read-back of a `(0,1)`-form is again a `(0,1)`-form
-  (`GluingParam.isZeroOneForm_coreForm`).
+  (`GluingParam.coreForm`). This is a case of the read-back `GluingParam.classForm` of `η` along
+  any Möbius transformation `z ↦ A • z` into the coordinate of a class `w`, which
+  `Gluing/NeckReadBack.lean` also uses. A Möbius transformation is holomorphic, so its
+  derivative commutes with the complex structure of the sphere, and by Tau Ceti's
+  `TauCeti.isZeroOneForm_formPullback` the read-back of a `(0,1)`-form is again a `(0,1)`-form
+  (`GluingParam.isZeroOneForm_classForm`).
 
 On a cylinder `x.domain.cylinders i` the points of the core are `e^{2π(s + i t)}` for `(s, t)` in
 the set `g.cylinderCore ρ₀ i`, and the two read-backs are also given in the coordinates `(s, t)`
@@ -45,6 +47,8 @@ its own component.
 
 ## Main definitions
 
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.classForm`: the read-back of a
+  one-form along a Möbius transformation into the coordinate of a class of the glued domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreSection`,
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreForm`: the read-back of a section
   and of a one-form to the core of `v`.
@@ -55,8 +59,8 @@ its own component.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isZeroOneForm_coreForm`: the
-  read-back of a `(0,1)`-form is a `(0,1)`-form, in the coordinate of `v`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isZeroOneForm_classForm`: the
+  read-back of a `(0,1)`-form along a Möbius transformation is a `(0,1)`-form.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinderCoreForm_apply_zero_one`: on
   a cylinder, the read-back of a `(0,1)`-form in the coordinates `(s, t)` takes the vector
   `(0, 1)` to `-i` times its value on `(1, 0)`, by
@@ -130,42 +134,41 @@ theorem coreSection_apply_eq_mk (ρ₀ : ℝ) (v : x.domain.V)
 variable {V : (g.glueDomain hr).V → OnePoint ℂ → Type*} [∀ w z, AddCommGroup (V w z)]
   [∀ w z, Module ℝ (V w z)] [∀ w z, TopologicalSpace (V w z)]
 
-/-- **The read-back of a one-form to a core**: a one-form of the glued domain `g.glueDomain hr`,
-given in the coordinate of each class `w` as a family `η w z : T_z (OnePoint ℂ) →L[ℝ] V w z`,
-read on the core of the component `v` of `x.domain` in the coordinate of `v`: its pullback
-`TauCeti.formPullback` along the Möbius transformation `z ↦ g.coreMoebius v • z` of the core into
-the class `g.coreClass hr v`. At `z` it is `η (g.coreClass hr v) (g.coreMoebius v • z)` composed
-with the derivative of that transformation at `z` (`coreForm_apply`). -/
-def coreForm (ρ₀ : ℝ) (v : x.domain.V)
-    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (z : g.deformDomain.core ρ₀ v) :
-    TangentSpace 𝓘(ℝ, ℂ) (z : OnePoint ℂ) →L[ℝ]
-      V (g.coreClass hr v) (g.coreMoebius v • (z : OnePoint ℂ)) :=
-  formPullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (g.coreMoebius v • · : OnePoint ℂ → OnePoint ℂ)
-    (η (g.coreClass hr v)) z
+/-- **The read-back of a one-form along a Möbius transformation**: a one-form of the glued domain
+`g.glueDomain hr`, given in the coordinate of each class `w` as a family
+`η w z : T_z (OnePoint ℂ) →L[ℝ] V w z`, read in another coordinate of the class `w` that the
+Möbius transformation `z ↦ A • z` sends to the coordinate of `w`: its pullback
+`TauCeti.formPullback` along `z ↦ A • z`. At `z` it is `η w (A • z)` composed with the derivative
+of that transformation at `z` (`classForm_apply`). The read-backs to a core (`coreForm`) and to the
+coordinate centred at a flag point (`Gluing/NeckReadBack.lean`) are of this form. -/
+def classForm (w : (g.glueDomain hr).V) (A : GL (Fin 2) ℂ)
+    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (z : OnePoint ℂ) :
+    TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w (A • z) :=
+  formPullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (A • · : OnePoint ℂ → OnePoint ℂ) (η w) z
 
-theorem coreForm_def (ρ₀ : ℝ) (v : x.domain.V) (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z)
-    (z : g.deformDomain.core ρ₀ v) :
-    g.coreForm hr ρ₀ v η z = formPullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
-      (g.coreMoebius v • · : OnePoint ℂ → OnePoint ℂ) (η (g.coreClass hr v)) z :=
+theorem classForm_def (w : (g.glueDomain hr).V) (A : GL (Fin 2) ℂ)
+    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (z : OnePoint ℂ) :
+    g.classForm hr w A η z =
+      formPullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (A • · : OnePoint ℂ → OnePoint ℂ) (η w) z :=
   (rfl)
 
-/-- The read-back of a one-form `η` at the point `z` of the core, on a tangent vector `a`: the
-value of `η` at the image `g.coreMoebius v • z` of `z`, on the image of `a` under the derivative
-of the Möbius transformation. -/
+/-- The read-back of a one-form `η` along `z ↦ A • z` at `z`, on a tangent vector `a`: the value
+of `η` at `A • z` on the image of `a` under the derivative of the Möbius transformation. -/
 @[simp]
-theorem coreForm_apply (ρ₀ : ℝ) (v : x.domain.V) (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z)
-    (z : g.deformDomain.core ρ₀ v) (a : TangentSpace 𝓘(ℝ, ℂ) (z : OnePoint ℂ)) :
-    g.coreForm hr ρ₀ v η z a = η (g.coreClass hr v) (g.coreMoebius v • (z : OnePoint ℂ))
-      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (g.coreMoebius v • · : OnePoint ℂ → OnePoint ℂ) z a) :=
+theorem classForm_apply (w : (g.glueDomain hr).V) (A : GL (Fin 2) ℂ)
+    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (z : OnePoint ℂ)
+    (a : TangentSpace 𝓘(ℝ, ℂ) z) :
+    g.classForm hr w A η z a =
+      η w (A • z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (A • · : OnePoint ℂ → OnePoint ℂ) z a) :=
   formPullback_apply _ _ a
 
 /-- The read-back of the sum of two one-forms is the sum of their read-backs. -/
 @[simp]
-theorem coreForm_add [∀ w z, IsTopologicalAddGroup (V w z)] (ρ₀ : ℝ) (v : x.domain.V)
-    (η θ : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) :
-    g.coreForm hr ρ₀ v (η + θ) = g.coreForm hr ρ₀ v η + g.coreForm hr ρ₀ v θ := by
+theorem classForm_add [∀ w z, IsTopologicalAddGroup (V w z)] (w : (g.glueDomain hr).V)
+    (A : GL (Fin 2) ℂ) (η θ : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) :
+    g.classForm hr w A (η + θ) = g.classForm hr w A η + g.classForm hr w A θ := by
   funext z
-  simp only [coreForm_def, Pi.add_apply]
+  simp only [classForm_def, Pi.add_apply]
   rw [formPullback_add]
   -- The two sides differ only in how the fibre is written: the pullback fibre `(f *ᵖ V) z` on
   -- the left, which is `V (f z)` by definition, on the right.
@@ -174,41 +177,54 @@ theorem coreForm_add [∀ w z, IsTopologicalAddGroup (V w z)] (ρ₀ : ℝ) (v :
 /-- The read-back of a constant multiple of a one-form, by a scalar of any topological
 `ℝ`-algebra `S` acting on the fibres (such as `ℂ`), is that multiple of its read-back. -/
 @[simp]
-theorem coreForm_const_smul {S : Type*} [CommSemiring S] [Algebra ℝ S] [TopologicalSpace S]
+theorem classForm_const_smul {S : Type*} [CommSemiring S] [Algebra ℝ S] [TopologicalSpace S]
     [∀ w z, Module S (V w z)] [∀ w z, IsScalarTower ℝ S (V w z)]
-    [∀ w z, ContinuousSMul S (V w z)] (ρ₀ : ℝ) (v : x.domain.V) (c : S)
+    [∀ w z, ContinuousSMul S (V w z)] (w : (g.glueDomain hr).V) (A : GL (Fin 2) ℂ) (c : S)
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) :
-    g.coreForm hr ρ₀ v (c • η) = c • g.coreForm hr ρ₀ v η := by
+    g.classForm hr w A (c • η) = c • g.classForm hr w A η := by
   funext z
-  simp only [coreForm_def, Pi.smul_apply]
+  simp only [classForm_def, Pi.smul_apply]
   rw [formPullback_const_smul]
-  -- As in `coreForm_add`, the fibres differ only in how they are written.
+  -- As in `classForm_add`, the fibres differ only in how they are written.
   rfl
 
 /-- The read-back of the zero one-form is zero. -/
 @[simp]
-theorem coreForm_zero (ρ₀ : ℝ) (v : x.domain.V) :
-    g.coreForm hr ρ₀ v (0 : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) = 0 := by
+theorem classForm_zero (w : (g.glueDomain hr).V) (A : GL (Fin 2) ℂ) :
+    g.classForm hr w A (0 : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) = 0 := by
   funext z
-  simp only [coreForm_def, Pi.zero_apply]
+  simp only [classForm_def, Pi.zero_apply]
   rw [formPullback_zero]
-  -- As in `coreForm_add`, the fibres differ only in how they are written.
+  -- As in `classForm_add`, the fibres differ only in how they are written.
   rfl
 
-/-- **The read-back of a `(0,1)`-form is a `(0,1)`-form.** If the one-form `η` of the class
-`g.coreClass hr v` is complex antilinear at the image `g.coreMoebius v • z` of the point `z` of
-the core, for the complex structure of the sphere and complex structures of the fibres, then its
-read-back is complex antilinear at `z`. The Möbius transformation is holomorphic, so this is
-Tau Ceti's `TauCeti.isZeroOneForm_formPullback`. -/
-theorem isZeroOneForm_coreForm [∀ w z, Module ℂ (V w z)] (ρ₀ : ℝ) (v : x.domain.V)
-    {η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z} (z : g.deformDomain.core ρ₀ v)
-    (hη : OnePoint.almostComplexStructure.IsZeroOneForm
-      (V := V (g.coreClass hr v)) (η (g.coreClass hr v) (g.coreMoebius v • (z : OnePoint ℂ)))) :
-    OnePoint.almostComplexStructure.IsZeroOneForm
-      (V := fun z ↦ V (g.coreClass hr v) (g.coreMoebius v • z)) (g.coreForm hr ρ₀ v η z) :=
+/-- **The read-back of a `(0,1)`-form is a `(0,1)`-form.** If the one-form `η` of the class `w` is
+complex antilinear at `A • z`, for the complex structure of the sphere and complex structures of
+the fibres, then its read-back along `z ↦ A • z` is complex antilinear at `z`. The Möbius
+transformation is holomorphic, so this is Tau Ceti's `TauCeti.isZeroOneForm_formPullback`. -/
+theorem isZeroOneForm_classForm [∀ w z, Module ℂ (V w z)] (w : (g.glueDomain hr).V)
+    (A : GL (Fin 2) ℂ) {η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z} (z : OnePoint ℂ)
+    (hη : OnePoint.almostComplexStructure.IsZeroOneForm (V := V w) (η w (A • z))) :
+    OnePoint.almostComplexStructure.IsZeroOneForm (V := fun z ↦ V w (A • z))
+      (g.classForm hr w A η z) :=
   isZeroOneForm_formPullback
-    ((isPseudoholomorphic_const_smul (M := OnePoint ℂ) (g.coreMoebius v)).isPseudoholomorphicAt
-      _) hη
+    ((isPseudoholomorphic_const_smul (M := OnePoint ℂ) A).isPseudoholomorphicAt _) hη
+
+/-- **The read-back of a one-form to a core**: a one-form `η` of the glued domain `g.glueDomain hr`
+read on the core of the component `v` of `x.domain` in the coordinate of `v`, that is, its
+read-back `classForm` along the Möbius transformation `z ↦ g.coreMoebius v • z` of the core into
+the class `g.coreClass hr v`, at the points of the core. -/
+def coreForm (ρ₀ : ℝ) (v : x.domain.V)
+    (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (z : g.deformDomain.core ρ₀ v) :
+    TangentSpace 𝓘(ℝ, ℂ) (z : OnePoint ℂ) →L[ℝ]
+      V (g.coreClass hr v) (g.coreMoebius v • (z : OnePoint ℂ)) :=
+  g.classForm hr (g.coreClass hr v) (g.coreMoebius v) η z
+
+@[simp]
+theorem coreForm_def (ρ₀ : ℝ) (v : x.domain.V) (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z)
+    (z : g.deformDomain.core ρ₀ v) :
+    g.coreForm hr ρ₀ v η z = g.classForm hr (g.coreClass hr v) (g.coreMoebius v) η z :=
+  (rfl)
 
 /-! ### The read-backs on a cylinder, in the coordinates `(s, t)` -/
 
@@ -298,9 +314,9 @@ theorem cylinderCoreForm_apply_zero_one [∀ w z, Module ℂ (V w z)] (ρ₀ : �
         (g.coreMoebius (x.domain.cylinders i) • (g.cylinderCorePoint q : OnePoint ℂ)))) :
     g.cylinderCoreForm hr ρ₀ i η q (0, 1) =
       -(Complex.I • g.cylinderCoreForm hr ρ₀ i η q (1, 0)) := by
-  rw [cylinderCoreForm_apply, cylinderCoreForm_apply]
+  rw [cylinderCoreForm_apply, cylinderCoreForm_apply, coreForm_def]
   exact OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm
-    (g.isZeroOneForm_coreForm hr ρ₀ (x.domain.cylinders i) (g.cylinderCorePoint q) hη)
+    (g.isZeroOneForm_classForm hr _ _ _ hη)
 
 end GluingParam
 
