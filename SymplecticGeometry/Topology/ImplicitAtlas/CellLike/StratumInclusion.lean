@@ -79,11 +79,9 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   by the inclusions of the base of the cut in `X^<t`, of `X^<t` in `X^≤t` and of `X^≤t` in `X`,
   and pushforward along the homeomorphism is pullback along its inverse; the natural isomorphism
   `pushforwardBoundaryIicIso hst` says so for the pushforward functors
-  (`TopCat.KPresheaf.pushforwardEq`, `TopCat.KPresheaf.pushforwardComp`,
-  `TopCat.KPresheaf.pushforwardIsoPullbackSymm`), and `pushforwardBaseBoundaryIso t` splits the
-  pushforward along `X^<t → X^≤t → X` into its two steps. The properness of the composite
-  inclusions is `isProperMap_ofHom_subtypeVal_comp_baseBoundary` and
-  `isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic`. The pullback along the inverse of the
+  (`TopCat.KPresheaf.pushforwardIsoPullbackSymmComp`), and `pushforwardBaseBoundaryIso t` splits
+  the pushforward along `X^<t → X^≤t → X` into its two steps; that composite is proper by
+  `isProperMap_ofHom_subtypeVal_comp_baseBoundary`. The pullback along the inverse of the
   homeomorphism is identified with the virtual complex of the transport by
   `TauCeti.ImplicitAtlas.Core.virtualComplexTransportIso`;
   `TauCeti.ImplicitAtlas.Core.virtualComplexIso` of `restrictAtlasBoundaryIicIso hst` takes this
@@ -111,8 +109,8 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   `virtualComplexBoundaryIicInclusion` as the map of flag totals between pushforwards of this map
   of diagrams (`TopCat.KPresheaf.intervalDiagramTotalPushforwardMap`), followed by the
   pushforward of an identification of a flag total with a pushforward. Its proof
-  uses `pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal`, the same statement for
-  `pushforwardBoundaryIicIso hst` at the flag total of any interval diagram on `X^≤s`.
+  uses `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp_hom_app_intervalDiagramTotal`, the same
+  statement for `pushforwardBoundaryIicIso hst` at the flag total of any interval diagram.
 
 The three maps are composites through the cut, which is Tau Ceti's restriction of the boundary
 atlas to a subthickening, with the same regular loci, only by definition. This file therefore
@@ -425,27 +423,11 @@ theorem isProperMap_ofHom_subtypeVal_comp_baseBoundary (t : S) :
   (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal.comp
     (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal
 
-/-- For `s < t`, the inclusion in `X` of the base of `σ.restrictAtlasBoundaryIic hst`, through
-`X^<t` and `X^≤t`, is proper. -/
-theorem isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic :
-    IsProperMap ⇑(TopCat.ofHom (ContinuousMap.subtypeVal
-        ((σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
-          Iic ⟨⟨s, hst.le⟩, hst⟩)) ≫
-      (TopCat.ofHom (ContinuousMap.subtypeVal
-          (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))) ≫
-        TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))) :=
-  (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t).comp
-    (isStratification_iff.1
-      (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
-      _).isProperMap_ofHom_subtypeVal
-
 /-- **Pushforward from the closed stratum of `s` through the boundary of that of `t`.** For
 `s < t`, pushing a K-presheaf on `X^≤s` forward to `X` is, naturally, pulling it back along the
 inverse of `boundaryBaseIicHomeomorph hst`, pushing it forward to `X^<t`, and pushing that forward
-along `X^<t → X^≤t → X`: the inclusion `X^≤s → X` factors through these maps
-(`TopCat.KPresheaf.pushforwardEq`, `TopCat.KPresheaf.pushforwardComp`), and pushforward along a
-homeomorphism is pullback along its inverse
-(`TopCat.KPresheaf.pushforwardIsoPullbackSymm`). -/
+along `X^<t → X^≤t → X`: the inclusion `X^≤s → X` is the composite of the base homeomorphism and
+these inclusions (`TopCat.KPresheaf.pushforwardIsoPullbackSymmComp`). -/
 def pushforwardBoundaryIicIso :
     TopCat.KPresheaf.pushforward (A := C)
         (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
@@ -459,42 +441,16 @@ def pushforwardBoundaryIicIso :
             (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
             _).isProperMap_ofHom_subtypeVal ⋙
         TopCat.KPresheaf.pushforward _ (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t) :=
-  TopCat.KPresheaf.pushforwardEq
-      (f' := TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).toContinuousMap ≫
-        (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
-          TopCat.ofHom (ContinuousMap.subtypeVal _))))
-      (by ext x; simp) _
-      -- the proof of properness is typed through the functions underlying the composites
-      (by exact (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst).comp
-            (σ.boundaryBaseIicHomeomorph hst).isProperMap) ≪≫
-    (TopCat.KPresheaf.pushforwardComp (σ.boundaryBaseIicHomeomorph hst).isProperMap
-      (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst)).symm ≪≫
-    Functor.isoWhiskerRight (TopCat.KPresheaf.pushforwardIsoPullbackSymm (X := TopCat.of _)
-      (Y := TopCat.of _) (σ.boundaryBaseIicHomeomorph hst)) _ ≪≫
-    Functor.isoWhiskerLeft _ (TopCat.KPresheaf.pushforwardComp _
-      (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)).symm
+  TopCat.KPresheaf.pushforwardIsoPullbackSymmComp (X := TopCat.of _) (Y := TopCat.of _)
+    (σ.boundaryBaseIicHomeomorph hst) _ _ _ (by ext x; simp)
 
-/-- `pushforwardBoundaryIicIso` is `TopCat.KPresheaf.pushforwardEq`, then the inverse of
-`TopCat.KPresheaf.pushforwardComp` for the base homeomorphism, then
-`TopCat.KPresheaf.pushforwardIsoPullbackSymm`, then the inverse of
-`TopCat.KPresheaf.pushforwardComp` for the inclusion of the base of the cut in `X^<t`. -/
+/-- `pushforwardBoundaryIicIso` is `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp` for the base
+homeomorphism `boundaryBaseIicHomeomorph hst` and the inclusions of the base of the cut in `X^<t`
+and of `X^<t` in `X` through `X^≤t`. -/
 theorem pushforwardBoundaryIicIso_def :
     σ.pushforwardBoundaryIicIso hst (C := C) =
-      TopCat.KPresheaf.pushforwardEq
-          (f' := TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).toContinuousMap ≫
-            (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
-              (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
-                TopCat.ofHom (ContinuousMap.subtypeVal _))))
-          (by ext x; simp) _
-          -- the proof of properness is typed through the functions underlying the composites
-          (by exact (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst).comp
-                (σ.boundaryBaseIicHomeomorph hst).isProperMap) ≪≫
-        (TopCat.KPresheaf.pushforwardComp (σ.boundaryBaseIicHomeomorph hst).isProperMap
-          (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst)).symm ≪≫
-        Functor.isoWhiskerRight (TopCat.KPresheaf.pushforwardIsoPullbackSymm (X := TopCat.of _)
-          (Y := TopCat.of _) (σ.boundaryBaseIicHomeomorph hst)) _ ≪≫
-        Functor.isoWhiskerLeft _ (TopCat.KPresheaf.pushforwardComp _
-          (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)).symm :=
+      TopCat.KPresheaf.pushforwardIsoPullbackSymmComp (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.boundaryBaseIicHomeomorph hst) _ _ _ (by ext x; simp) :=
   (rfl)
 
 /-- **Pushforward from the boundary of the closed stratum of `t`.** Pushing a K-presheaf on
@@ -514,63 +470,6 @@ def pushforwardBaseBoundaryIso (t : S) :
 theorem pushforwardBaseBoundaryIso_def (t : S) :
     σ.pushforwardBaseBoundaryIso t (C := C) = TopCat.KPresheaf.pushforwardComp _ _ :=
   (rfl)
-
-open TopCat.KPresheaf in
-/-- **`pushforwardBoundaryIicIso` on flag totals.** At the flag total of an interval diagram `D`
-on `X^≤s`, the natural isomorphism `pushforwardBoundaryIicIso hst` is the map of flag totals
-between pushforwards (`TopCat.KPresheaf.intervalDiagramTotalPushforwardMap`) of `D` whiskered by
-it, followed by the pushforward of the identifications of the pushforward and the pullback of a flag
-total with the flag totals of the pushed-forward and pulled-back diagrams. -/
-theorem pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal {C' : Type*} [Category C']
-    [Preadditive C'] [HasZeroObject C'] [HasFiniteCoproducts C'] {S' : Type v} [PartialOrder S']
-    [HasCoproducts.{v} C']
-    (D : IntervalDiagram S' (TopCat.KPresheaf (CochainComplex C' ℤ)
-      (TopCat.of (σ.baseStratum ⁻¹' Iic s)))) (N : ℤ) :
-    (σ.pushforwardBoundaryIicIso hst).hom.app (TopCat.KPresheaf.intervalDiagramTotal D N) =
-      TopCat.KPresheaf.intervalDiagramTotalPushforwardMap
-          (D' := D ⋙ TopCat.KPresheaf.pullback (X := TopCat.of _) (Y := TopCat.of _)
-              (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap) ⋙
-            TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
-                ((σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
-                  Iic ⟨⟨s, hst.le⟩, hst⟩)))
-              (isStratification_iff.1
-            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
-                _).isProperMap_ofHom_subtypeVal) N
-          (Functor.whiskerLeft D (σ.pushforwardBoundaryIicIso hst).hom) ≫
-        (TopCat.KPresheaf.pushforward _ (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)).map
-          ((TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _
-              (isStratification_iff.1
-            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
-                _).isProperMap_ofHom_subtypeVal
-              (D ⋙ TopCat.KPresheaf.pullback (X := TopCat.of _) (Y := TopCat.of _)
-                (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap)) N).hom ≫
-            (TopCat.KPresheaf.pushforward _
-              (isStratification_iff.1
-            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
-                _).isProperMap_ofHom_subtypeVal).map
-              (TopCat.KPresheaf.intervalDiagramTotalPullbackIso (X := TopCat.of _)
-                (Y := TopCat.of _)
-                (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap)
-                D N).hom) := by
-  rw [pushforwardBoundaryIicIso_def, intervalDiagramTotalPushforwardMap_def]
-  simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
-    Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-    Functor.whiskerLeft_comp, TopCat.KPresheaf.intervalDiagramTotalMap_comp, Category.assoc]
-  rw [TopCat.KPresheaf.pushforwardEq_hom_app_intervalDiagramTotal]
-  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc]
-  erw [TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
-  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc]
-  erw [TopCat.KPresheaf.pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal]
-  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_map_assoc]
-  refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
-  rw [← intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom_assoc]
-  refine congrArg (_ ≫ ·) ?_
-  erw [NatTrans.naturality, TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
-  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc,
-    Functor.comp_map]
-  -- the two sides differ only in how the whiskerings by `D` and by the pullback, and the composites
-  -- of functors, are grouped
-  rfl
 
 /-- **The map of partial virtual complexes from a closed stratum to the boundary of a larger
 one.** For `s < t`, intervals `I ⊆ J ⊆ B` and a virtual dimension `n`, a map of K-presheaves on
@@ -877,7 +776,8 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
   erw [TopCat.KPresheaf.intervalDiagramTotalMap_comp,
     ImplicitAtlas.Core.Iso.transportVirtualComplexHom_eq_intervalDiagramTotalMap,
     ImplicitAtlas.Core.virtualComplexPushforwardInclusion_def,
-    σ.pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal hst,
+    pushforwardBoundaryIicIso_def,
+    TopCat.KPresheaf.pushforwardIsoPullbackSymmComp_hom_app_intervalDiagramTotal,
     TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal,
     TopCat.KPresheaf.intervalDiagramTotalPushforwardMap_def,
     TopCat.KPresheaf.intervalDiagramTotalPushforwardMap_def]
@@ -1100,7 +1000,8 @@ theorem
   -- `partialVirtualComplexBoundaryIicInclusion` has no public `_def` lemma (see the module
   -- docstring), so it is unfolded here
   unfold partialVirtualComplexBoundaryIicInclusion
-  simp only [NatTrans.comp_app, pushforwardBoundaryIicIso_def, pushforwardBaseBoundaryIso_def,
+  simp only [NatTrans.comp_app, pushforwardBoundaryIicIso_def,
+    TopCat.KPresheaf.pushforwardIsoPullbackSymmComp_def, pushforwardBaseBoundaryIso_def,
     Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
     Functor.whiskerRight_app, Functor.whiskerLeft_app,
     ImplicitAtlas.Core.partialVirtualComplex_map, TopCat.KPresheaf.pushforwardEq_hom_app_app,
