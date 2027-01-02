@@ -820,7 +820,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
           ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
             R.IsConstRescaledLevel U φ
               (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) (fun _ _ _ ↦ True) X) ∨
-        (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+        ¬HasNonconstSphereBelow p u a ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
   obtain ⟨δ₀, hδ₀, H⟩ :=
@@ -846,10 +846,10 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       ⟨R, U, D, ι, hR, fun X ↦ (hcov X).imp id fun h ↦ h.comp_strictMono hψ⟩) id)
     fun a Ψ hΨ ih ↦ ?_
   -- The children of `a` with a tree: those below which not every sphere is constant.
-  set P : Fin k → Prop := fun b ↦ ¬ ∀ d, IsAncestor p b d → ∀ c, ∃ m, u d c = fun _ ↦ m
+  set P : Fin k → Prop := fun b ↦ HasNonconstSphereBelow p u b
   choose S V DV ιV hV hVcov using
     fun b : {b // p b = Option.some a ∧ P b} ↦ (ih b.val b.property.1).resolve_right
-      fun h ↦ b.property.2 h.1
+      fun h ↦ h.1 b.property.2
   obtain ⟨φ, hφ, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
     (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2)
@@ -866,7 +866,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   -- fixed tree of `a` and of the fixed trees of the descendants of the children with a tree: the
   -- descendants of a child without a tree have only constant spheres.
   have hsame := (HasSameSpheres.sumElim_sigma .rfl fun b ↦ (hV b).hasSameSpheres).trans
-    (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b _ hPb ↦ not_not.1 hPb)
+    (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun _ _ ↦ id)
   rcases hres with hm | hsame0
   · obtain ⟨m⟩ := hm
     -- One embedding of the levels of each fixed tree into the merged tree `m.R` of the merge
@@ -902,7 +902,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
           fun h ↦ (hda h).elim, fun b' hb' hb'd ↦ (hb ⟨⟨b', hb'⟩, hb'd⟩).elim⟩
         obtain rfl | ⟨b', hb', hb'd⟩ := isAncestor_iff_eq_or_exists_parent_eq_some.1 had
         · exact (hda rfl).elim
-        exact not_not.1 (fun hP ↦ hb ⟨⟨b', hb', hP⟩, hb'd⟩) d hb'd
+        exact not_hasNonconstSphereBelow_iff.1 (fun hP ↦ hb ⟨⟨b', hb', hP⟩, hb'd⟩) d hb'd
     choose D' ι' hι'U hι'D hι'T hι'K using hι
     refine .inl ⟨m.R, m.U, D', ι', ⟨m.isStablePseudoholomorphic, m.hasSameSpheres.trans hsame,
       fun d _ ↦ hι'U d, hι'D⟩, fun X ↦ ?_⟩
@@ -923,8 +923,8 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val) (fun b ↦ b.property.1) .rfl
           m.isLevelReadings hz) fun _ _ _ _ ↦ trivial)
   · have hU := hsame0.trans hsame
-    exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
-      hU.hasSphereSum_sigma_subtype⟩
+    exact .inr ⟨not_hasNonconstSphereBelow_iff.2 fun d hd c ↦
+      hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩, hU.hasSphereSum_sigma_subtype⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in
