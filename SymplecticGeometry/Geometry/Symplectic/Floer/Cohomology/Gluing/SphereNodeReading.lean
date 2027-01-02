@@ -20,9 +20,9 @@ representative of the sphere component `u.2.1 a` in the chart `i`, at the chart 
 point of centred coordinate `w` of `e`, and moves it to the frame `Ψ` by the change of frame
 `GluingParam.nodeFrameChange`: the result is `GluingParam.sphereNodeFrameReading`, a function of
 `w ∈ ℂ`. Where the point of centred coordinate `w` lies in the domain of the chart, it is the value
-of `sobolevEvalL` read in `Ψ`
-(`GluingParam.symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading`); on a set of such `w`,
-the reading is linear in `u` (`GluingParam.sphereNodeFrameReadingₗ`).
+of `sobolevEvalL` read in `Ψ`, that is, of `GluingParam.sphereNodeSection`
+(`GluingParam.sphereNodeSection_eq_sphereNodeFrameReading`, in `Gluing/SphereNodeSection.lean`),
+which is linear in `u` on all of `ℂ`.
 
 When the points of centred coordinate in the closed disc `closedBall 0 ρ₀` lie in the domain of
 the chart, and `Ψ` read through a trivialization of `TM` is `C¹` near the disc, there is a constant
@@ -47,15 +47,9 @@ of that reading at the gluing parameter `0`.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeFrameReading`: the sphere
   component read in the chart `i` at the centred coordinate `w`, and moved to the frame `Ψ`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeFrameReadingₗ`: the same
-  reading, as a linear map to the functions on a set of coordinates in the domain of the chart.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
-  `symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading`: where the point of centred
-  coordinate lies in the domain of the chart, the reading is the value of `sobolevEvalL` read in
-  the frame `Ψ`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_forall_hasWeakFDerivOn_sphereNodeFrameReading`: on a closed disc, the reading is
   continuous, has a weak derivative in `Lʳ`, and it and its derivative are bounded by `C ‖u‖`.
@@ -131,49 +125,6 @@ theorem sphereNodeFrameReading_def (u : SobolevProduct F 𝒜 r) (w : ℂ) :
   (rfl)
 
 variable [Fact (2 < r)]
-
-/-- **The reading of the sphere side of a node is the value in the frame of the node.** If the
-point `p` of centred coordinate `w` of `e` lies in the domain of the chart `i` of `𝒜 a`, then for
-every element `u` of the product of the weighted spaces, the value `sobolevEvalL Φ 𝒜 κ r p u`, read
-in the frame `Ψ` at the image of `p` in the glued domain, is `sphereNodeFrameReading` of `u` at
-`w`. -/
-theorem symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading [CompleteSpace F]
-    (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (u : SobolevProduct F 𝒜 r) {w : ℂ}
-    (hw : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
-    (Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm
-        (sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) =
-      sphereNodeFrameReading 𝒜 r hr Ψ e he i u w :=
-  (symm_sobolevEvalL_centeredPoint 𝒜 hr Ψ e he i Φ κ r u hw).trans
-    (sphereNodeFrameReading_def 𝒜 r hr Ψ e he i u w).symm
-
-/-- **The reading of the sphere side of a node is linear.** On a set `s` of coordinates `w`
-whose points of centred coordinate lie in the domain of the chart `i`, the reading
-`sphereNodeFrameReading` as a linear map from the product of the weighted spaces to the functions
-on `s`: the projection to the sphere component `u.2.1 a`, followed by its reading in the chart
-along the chart point (`TauCeti.SobolevSection.coordCompₗ`), followed by the change of frame at
-each point. -/
-def sphereNodeFrameReadingₗ {s : Set ℂ}
-    (hs : ∀ w ∈ s, ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
-    SobolevProduct F 𝒜 r →ₗ[ℝ] s → F :=
-  (LinearMap.pi fun w : s ↦ (nodeFrameChange 𝒜 hr Ψ e he i w).toLinearMap ∘ₗ LinearMap.proj w) ∘ₗ
-    SobolevSection.coordCompₗ (.of_finrank_lt (by
-        rw [Complex.finrank_real_complex]; exact_mod_cast (Fact.out : 2 < r))) i
-      (fun w hw ↦ (𝒜 ⟨_, he⟩).mem_image.2 ⟨_, hs w hw, rfl⟩) ∘ₗ
-    (LinearMap.proj (⟨_, he⟩ : {a : x.domain.V // a ∉ range x.domain.cylinders}) ∘ₗ
-      LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _)
-
-@[simp]
-theorem sphereNodeFrameReadingₗ_apply {s : Set ℂ}
-    (hs : ∀ w ∈ s, ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
-    (u : SobolevProduct F 𝒜 r) (w : s) :
-    sphereNodeFrameReadingₗ 𝒜 r hr Ψ e he i hs u w =
-      sphereNodeFrameReading 𝒜 r hr Ψ e he i u w := by
-  delta sphereNodeFrameReadingₗ
-  rw [sphereNodeFrameReading_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.pi_apply,
-    LinearMap.comp_apply, LinearMap.proj_apply, ContinuousLinearMap.coe_coe]
-  -- `rw` cannot match `coordCompₗ_apply` here, as the flag point of `e` is stated for the moved
-  -- domain; the lemma closes the goal once the projections of `u` are applied.
-  exact congrArg _ (SobolevSection.coordCompₗ_apply _ i _ _ w)
 
 /-- **The sphere side of a node read in the frame of the node, on a closed disc.** Suppose that
 the points of centred coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart `i` of

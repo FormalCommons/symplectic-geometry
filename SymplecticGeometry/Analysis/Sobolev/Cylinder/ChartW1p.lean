@@ -65,7 +65,7 @@ factor `Dφ w` is bounded on the compact set `K`.
   disc about `0` is continuous, has a weak derivative on the open disc, in `Lʳ`, with `Lʳ` norm
   at most `C ‖x‖` (`SymplecticGeometry.exists_forall_hasWeakFDerivOn_clm_apply_eLpNorm_le`),
   satisfies `‖m 0‖ ≤ C ‖x‖`, and its anchored end norm in the neck coordinates is at most
-  `C ‖x‖`, by `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`.
+  `C ‖x‖`, by `SymplecticGeometry.exists_anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`.
 
 ## References
 
@@ -254,22 +254,17 @@ theorem exists_clm_apply_continuousValue_comp_anchoredEndENorm_le [FiniteDimensi
     hsub' ball_subset_closedBall hT (C := C₁.toNNReal) (N := fun x : W1p V r ↦ ‖x‖ₑ) hc hD hDp
     (fun x ↦ by rw [Opens.coe_mk, hball, ENNReal.coe_toNNReal hC₁]; exact hDle x)
     (fun x w _ ↦ by rw [ENNReal.coe_toNNReal hC₁]; exact hpt x w)
-  set K₀ : ℝ≥0∞ := ENNReal.ofReal (((1 - 2 / r.toReal)⁻¹ + 1 + 2 * Real.pi) * ρ₀ /
-    (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹)
-  refine ⟨(1 + K₀) * C₂, by finiteness, fun x ↦ ?_⟩
+  obtain ⟨C₃, hC₃, h₃⟩ := exists_anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn (F := G)
+    hρ₀ hr hrt (C := (C₂ : ℝ≥0∞)) ENNReal.coe_ne_top
+  refine ⟨max (C₂ : ℝ≥0∞) C₃, by finiteness, fun x ↦ ?_⟩
   obtain ⟨hc', hD', hD'p, hderiv, hptT⟩ := h₂ x
   -- Both the derivative and the anchor value are at most `C₂ ‖x‖`.
-  rw [Opens.coe_mk, hball] at hderiv
+  rw [Opens.coe_mk] at hderiv
   have hval := hptT 0 (mem_closedBall_self hρ₀.le)
-  have hX : (1 + K₀) * C₂ * ‖x‖ₑ = C₂ * ‖x‖ₑ + K₀ * (C₂ * ‖x‖ₑ) := by ring
-  refine ⟨hc', ⟨_, hD', hD'p, hderiv.trans ?_⟩, hval.trans ?_, ?_⟩
-  · rw [hX]
-    exact le_self_add
-  · rw [hX]
-    exact le_self_add
-  · refine (anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn hρ₀ hr hrt hc' hD' hD'p).trans ?_
-    rw [hX]
-    exact add_le_add hval (by gcongr)
+  refine ⟨hc', ⟨_, hD', hD'p, ?_⟩, hval.trans (by gcongr; exact le_max_left _ _),
+    (h₃ _ _ _ hc' hD' hD'p hval hderiv).trans (by gcongr; exact le_max_right _ _)⟩
+  rw [← hball]
+  exact hderiv.trans (by gcongr; exact le_max_left _ _)
 
 end SymplecticGeometry
 
