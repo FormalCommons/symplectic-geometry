@@ -61,9 +61,11 @@ Tau Ceti's stationary-time gluing `ContMDiff.glue_collaredHalves`, of maps on `M
 holds for maps on `[0, 1] × M` (`ContMDiff.glue_collaredHalves_left`). The concatenation of two
 families `a b : [0, 1] → α` with these time maps is `SymplecticGeometry.collaredConcat a b`; it
 starts where `a` starts and ends where `b` ends (`collaredConcat_zero`, `collaredConcat_one`), and
-it is `C^n` when `a` and `b` are and meet at the seam (`ContMDiff.collaredConcat`). Its values
-are values of `a` or of `b` (`exists_collaredConcat_eq`), so it stays in any set that contains
-both families (`collaredConcat_mem`), and it is constant when both families
+it is `C^n` when `a` and `b` are and meet at the seam (`ContMDiff.collaredConcat`). More
+generally, for `g : α → M → N`, the map `(t, x) ↦ g (collaredConcat a b t) x` is `C^n` when
+`a 1 = b 0` and the same maps for `a` and `b` are `C^n` (`ContMDiff.glue_collaredConcat`). Its
+values are values of `a` or of `b` (`exists_collaredConcat_eq`), so it stays in any set that
+contains both families (`collaredConcat_mem`), and it is constant when both families
 are the same constant (`collaredConcat_const`). Two such
 concatenations give a smooth path in the square `[0, 1] × [0, 1]` from `(0, 0)` to `(1, 0)` that
 stays on the three other sides (`unitInterval.exists_contMDiff_path_sq_boundary`).
@@ -458,6 +460,19 @@ theorem ContMDiff.glue_collaredHalves_left {f g : unitInterval × M → N}
     -- The time maps depend on `hn` only through a proof, so both sides unfold to the same map.
     simp only [collaredConcat_def, collaredFirstHalf_apply, collaredSecondHalf_apply,
       Function.comp_apply, Prod.swap_prod_mk, Prod.fst_swap, Prod.snd_swap]
+
+/-- **Gluing smooth families along a concatenation.** Let `g : α → M → N`, and let
+`a b : [0, 1] → α` be families with `a 1 = b 0` such that `(t, x) ↦ g (a t) x` and
+`(t, x) ↦ g (b t) x` are `C^n` on `[0, 1] × M`. Then `(t, x) ↦ g (collaredConcat a b t) x` is
+`C^n` on `[0, 1] × M`. -/
+theorem ContMDiff.glue_collaredConcat {α : Type*} {a b : unitInterval → α} {g : α → M → N}
+    (ha : ContMDiff ((𝓡∂ 1).prod I) J n fun p : unitInterval × M ↦ g (a p.1) p.2)
+    (hb : ContMDiff ((𝓡∂ 1).prod I) J n fun p : unitInterval × M ↦ g (b p.1) p.2)
+    (hab : a 1 = b 0) (hn : n ≤ ∞) :
+    ContMDiff ((𝓡∂ 1).prod I) J n fun p : unitInterval × M ↦
+      g (SymplecticGeometry.collaredConcat a b p.1) p.2 :=
+  (ha.glue_collaredHalves_left hb (fun x ↦ by simp only [hab]) hn).congr fun p ↦
+    SymplecticGeometry.apply_collaredConcat (fun γ ↦ g γ p.2) a b p.1
 
 open SymplecticGeometry in
 /-- **Concatenation of curves.** Two `C^n` curves `a b : [0, 1] → N` with `a 1 = b 0`
