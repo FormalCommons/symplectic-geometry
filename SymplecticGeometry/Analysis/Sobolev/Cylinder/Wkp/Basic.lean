@@ -249,6 +249,30 @@ theorem iteratedJet_smul {k : ℕ} (c : ℝ) (hξ : ContDiff ℝ k ξ) :
 theorem continuous_iteratedJet {k : ℕ} (hξ : ContDiff ℝ k ξ) : Continuous (iteratedJet k ξ) :=
   continuous_pi fun j ↦ hξ.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 j.isLt)
 
+/-- The first jet `(ξ z, Dξ z)` has the larger of the norms of `ξ z` and `Dξ z` as its norm. -/
+theorem norm_iteratedJet_one (z : ℝ × ℝ) :
+    ‖iteratedJet 1 ξ z‖ = max ‖ξ z‖ ‖fderiv ℝ ξ z‖ := by
+  refine le_antisymm ((pi_norm_le_iff_of_nonneg (by positivity)).2 fun j ↦ ?_)
+    (max_le (by simpa using norm_le_pi_norm (iteratedJet 1 ξ z) 0)
+      (by simpa [norm_iteratedFDeriv_one] using norm_le_pi_norm (iteratedJet 1 ξ z) 1))
+  fin_cases j
+  · simp
+  · simp [norm_iteratedFDeriv_one]
+
+/-- The iterated jet of order `k` is bounded by the iterated jet of order `k + 1`. -/
+theorem norm_iteratedJet_le_norm_iteratedJet_succ (k : ℕ) (z : ℝ × ℝ) :
+    ‖iteratedJet k ξ z‖ ≤ ‖iteratedJet (k + 1) ξ z‖ :=
+  (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j ↦ by
+    simpa using norm_le_pi_norm (iteratedJet (k + 1) ξ z) ⟨j, by omega⟩
+
+/-- The iterated jet of order `k` of the derivative `Dξ` is bounded by the iterated jet of order
+`k + 1` of `ξ`. -/
+theorem norm_iteratedJet_fderiv_le (k : ℕ) (z : ℝ × ℝ) :
+    ‖iteratedJet k (fderiv ℝ ξ) z‖ ≤ ‖iteratedJet (k + 1) ξ z‖ :=
+  (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j ↦ by
+    simpa [norm_iteratedFDeriv_fderiv] using
+      norm_le_pi_norm (iteratedJet (k + 1) ξ z) ⟨j + 1, by omega⟩
+
 /-- The iterated jet of a smooth test section lies in every `Lᵖ` of the strip. -/
 theorem memLp_iteratedJet (hξ : ξ ∈ smoothTestSection F) (k : ℕ) (p : ℝ≥0∞) :
     MemLp (iteratedJet k ξ) p stripMeasure := by
