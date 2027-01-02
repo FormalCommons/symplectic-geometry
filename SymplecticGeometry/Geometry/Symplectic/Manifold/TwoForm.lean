@@ -47,6 +47,8 @@ a vector space.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.even_finrank`: a nonempty manifold with a nondegenerate
   two-form has a model space of even dimension, by Tau Ceti's `TauCeti.SymplecticForm.even_finrank`
   at any point.
+* `TauCeti.SmoothTwoForm.isSymplectic_of_subsingleton`: on a manifold modelled on a
+  zero-dimensional space, every smooth two-form is symplectic.
 * `TauCeti.SymplecticForm.constSmooth_val_apply_pair`: at every point, the constant form
   `σ.constSmooth` takes the pair `![a, b]` to `σ a b`.
 * `TauCeti.SymplecticForm.fromTangentSpace_constSmooth_val_apply_pair`: the same for a pair of
@@ -103,6 +105,14 @@ theorem IsNondegenerate.even_finrank [Nonempty M₀] {ω₀ : SmoothTwoForm I₀
   by_cases hE : FiniteDimensional ℝ E₀
   · exact (hω₀.symplecticFormAt (Classical.arbitrary M₀)).even_finrank
   · simp [Module.finrank_of_infinite_dimensional hE]
+
+/-- On a manifold modelled on a zero-dimensional space, every smooth two-form is symplectic: it is
+closed since there are no nonzero three-forms, and nondegenerate since the tangent spaces are
+zero. -/
+theorem isSymplectic_of_subsingleton [Subsingleton E₀] (ω₀ : SmoothTwoForm I₀ M₀) :
+    ω₀.IsSymplectic :=
+  ⟨SmoothForm.isClosed_of_finrank_le (by rw [Module.finrank_zero_of_subsingleton]; omega) ω₀,
+    isNondegenerate_of_subsingleton ω₀⟩
 
 section IsConstPullbackOn
 

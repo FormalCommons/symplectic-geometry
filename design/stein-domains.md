@@ -149,8 +149,11 @@ no entry in `ERRATA.md`.
 Definition 1.8 asks a Weinstein domain's function to be Morse, with
 $\partial W$ a regular level. `SymplecticGeometry.IsWeinsteinDomain`
 already allows birth–death points in the interior and takes the top level
-as a parameter; $\mathcal W(V,\phi)$ below adds the Morse condition as the
-plan does.
+as a parameter. $\mathcal W(V,\phi)$ below asks only that $\phi$ be
+generalized Morse on the interior of `V`, as `IsWeinsteinDomain` does, so
+that it also covers the ends of the deformations of §6.1, which may have
+birth–death points; Definition 1.8's Morse case is a special case, by
+`TauCeti.IsMorse.isGeneralizedMorse`.
 
 In §6.1 the paper says that every deformation of Stein domains whose
 functions are generalized Morse gives a deformation of their Weinstein
@@ -259,10 +262,10 @@ holomorphic functions are and what *Holomorphic quantitative
 transversality* needs. API: `contMDiffNear_iff` (`_def` form),
 `ContMDiffNear.mono` (a smaller set), `of_le` (a lower order),
 `contMDiffOn` (on `V` itself), `ContMDiff.contMDiffNear`, `congr` (two
-functions equal near `V`), `add`, `mul`, `smul`, `comp` with a smooth map of
-the target, and `exists_contMDiff_eqOn_nhdsSet` (`[T2Space M]
+functions equal near `V`), `add`, `mul`, `smul`, `ContMDiff.comp_contMDiffNear` (a smooth map of
+the target after it), and `exists_contMDiff_eqOn_nhdsSet` (`[T2Space M]
 [SigmaCompactSpace M]`, `V` closed): a function smooth near `V` agrees near
-`V` with a smooth function on `M`, by Mathlib's
+`V` with a smooth function on `M`, by Tau Ceti's
 `IsClosed.exists_contMDiffMap_eqOn`.
 
 Main result, the agreement with the plan's smooth functions:
@@ -272,10 +275,9 @@ Main result, the agreement with the plan's smooth functions:
   over `EuclideanHalfSpace (n + 1)` and `e : W → M` a smooth embedding with
   `range e = {ρ ≤ 0}`. A function `g : W → F` to a real Banach space is
   smooth exactly when `g = f ∘ e` for some `f` smooth near `{ρ ≤ 0}`. One
-  direction is `ContMDiffOn.comp`; the other transports `g` to the sublevel
+  direction is `ContMDiffOn.comp_contMDiff`; the other transports `g` to the sublevel
   by `scalarRegularSublevelDiffeomorph` and applies
-  `TauCeti.exists_contMDiff_extension_of_forall_mem_atlas_halfSpaceChart`
-  with `TauCeti.forall_mem_atlas_scalarRegularSublevel`.
+  `TauCeti.exists_contMDiff_extension_scalarRegularSublevel`.
 
 ### `Geometry/Manifold/Complex/SteinDomain/Basic.lean`
 
@@ -586,9 +588,19 @@ The Weinstein domain $\mathcal W(V,\phi)$.
 
 - `IsSteinDomainFunction.isWeinsteinDomain`: let `finrank ℝ E = n + 1`,
   `φ` a Stein domain function of `V`, `U` the open set of `exists_isOpen`
-  with its complex manifold structure, and `φ` Morse on `U`
-  (Tau Ceti's `TauCeti.IsMorse 𝓘(ℝ, E)`, `Geometry/Manifold/Morse/Basic.lean`;
-  its critical points lie in the interior of `V`).
+  with its complex manifold structure, and `φ` generalized Morse on the
+  interior of `V`: `IsGeneralizedMorse E (fun x : interior V ↦ φ x)`, with
+  `interior V` an open subset of `M` (`Morse/BirthDeath/Basic.lean`).
+  Nothing is asked on the frontier, whose points are regular, or on the
+  rest of `U`. The interior of `V` is `{x ∈ V | φ x < 0}`, which is the
+  interior of the manifold with boundary below, and the condition passes
+  to it by `IsGeneralizedMorse.comp_isLocalDiffeomorph`. The Morse form
+  is a special case: if `φ` is Morse on an open set `O ⊇ V` (Tau Ceti's
+  `TauCeti.IsMorse 𝓘(ℝ, E)`, `Geometry/Manifold/Morse/Basic.lean`), then
+  `TauCeti.IsMorse.isGeneralizedMorse` and restriction to `interior V` by
+  `IsGeneralizedMorse.comp_isLocalDiffeomorph` give the hypothesis; so
+  does the weaker condition that each critical point of `φ` in `V` is
+  nondegenerate.
   Then the sublevel `{x : U | φ x ≤ 0}`, with Tau Ceti's atlas, the
   pull-backs along `Subtype.val` of
   `mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E U).covectorComplexStructure
@@ -606,13 +618,17 @@ The Weinstein domain $\mathcal W(V,\phi)$.
   paper's.
 - `IsSteinDomainFunction.weinsteinDeformationEquivalent_of_isRegularValue`:
   in the situation of `steinDeformationEquivalent_of_isRegularValue`, if
-  moreover each `F t` is generalized Morse on a neighbourhood of
-  `{F t ≤ 0}` and `F 0`, `F 1` are Morse there, then
+  moreover each `F t`, for `t ∈ [0, 1]`, is generalized Morse on the
+  interior of `{F t ≤ 0}`, as in the theorem above, then
   $\mathcal W(\{F_0\le0\},F_0)$ and $\mathcal W(\{F_1\le0\},F_1)$ are
-  deformation equivalent. The family is the one of the criterion: the
-  forms, fields and functions of $F_t\circ\eta_t$ on the sublevel of `F 0`,
-  each a Weinstein domain by the argument of the theorem above, with
-  `IsWeinsteinDomain` allowing the birth–death points.
+  deformation equivalent. The ends are slices like the others, so they
+  may have birth–death points. The family is the one of the criterion:
+  the forms, fields and functions of $F_t\circ\eta_t$ on the sublevel of
+  `F 0`, each a Weinstein domain by the argument of the theorem above,
+  with `IsWeinsteinDomain` allowing the birth–death points; the ends enter
+  only through that theorem. A family generalized Morse on neighbourhoods
+  of the sublevels, with Morse ends, is a special case, by restriction as
+  above.
 - `IsSteinDomainFunction.exists_weinsteinDeformationEquivalent_of_isRegularValue`:
   the same without the generalized Morse hypothesis at interior times:
   only `F 0` and `F 1` are Morse on neighbourhoods of their own sublevels

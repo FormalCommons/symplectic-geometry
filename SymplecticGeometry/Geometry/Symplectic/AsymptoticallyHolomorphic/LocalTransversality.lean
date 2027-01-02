@@ -8,6 +8,7 @@ module
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Avoidance
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
@@ -35,10 +36,11 @@ The steps of the estimate with a bound `A` are public, since the estimate for ma
 `SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Local` applies them to each
 component:
 
-* `SymplecticGeometry.transversalityMap`, with `transversalityMap_none` and
-  `transversalityMap_some`: the map `G` below, and its coordinates.
+* `SymplecticGeometry.transversalityMap`, with `transversalityMap_def`, `transversalityMap_none`
+  and `transversalityMap_some`: the map `G` below, its definition and its coordinates.
 * `SymplecticGeometry.contDiffAt_transversalityMap`: `G` is `C¹` where `f` is `C²`.
-* `SymplecticGeometry.norm_transversalityMap_le`: the bound on `|G|`.
+* `SymplecticGeometry.norm_transversalityMap_le`: the bound on `|G|`, an instance of
+  `PiLp.norm_toLp_optionElim_sub_sum_mul_le`.
 * `SymplecticGeometry.norm_conjWirtingerDeriv_transversalityMap_le`: the bound on `∂̄G`.
 * `SymplecticGeometry.norm_transversalityMap_sub_le`: the bound on `|G - w|` by the perturbed
   function and its Wirtinger derivative.
@@ -89,6 +91,12 @@ noncomputable def transversalityMap (f : EuclideanSpace ℂ σ → ℂ)
     (f z - ∑ j, z j * wirtingerDeriv f z (EuclideanSpace.single j 1))
     (fun j ↦ wirtingerDeriv f z (EuclideanSpace.single j 1))
 
+theorem transversalityMap_def (f : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ) :
+    transversalityMap f z = WithLp.toLp 2 fun o ↦ Option.elim o
+      (f z - ∑ j, z j * wirtingerDeriv f z (EuclideanSpace.single j 1))
+      (fun j ↦ wirtingerDeriv f z (EuclideanSpace.single j 1)) :=
+  (rfl)
+
 theorem transversalityMap_none (f : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ) :
     transversalityMap f z none =
       f z - ∑ j, z j * wirtingerDeriv f z (EuclideanSpace.single j 1) :=
@@ -115,19 +123,11 @@ theorem norm_transversalityMap_le {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} {A : ℝ} (hf0 : ‖f z‖ ≤ A) (hf1 : ‖fderiv ℝ f z‖ ≤ A)
     (hz : ‖z‖ ≤ 2) :
     ‖transversalityMap f z‖ ≤ (3 * Fintype.card σ + 1) * A := by
-  have hj (j : σ) : ‖wirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ A :=
-    (norm_wirtingerDeriv_apply_single_le f z j).trans hf1
-  have hnone : ‖transversalityMap f z none‖ ≤ A + Fintype.card σ * (2 * A) := by
-    rw [transversalityMap_none]
-    refine (norm_sub_le _ _).trans (add_le_add hf0 ?_)
-    simpa using norm_sum_le_of_le Finset.univ fun j _ ↦
-      norm_mul_le_of_le ((PiLp.norm_apply_le z j).trans hz) (hj j)
-  calc _ ≤ ∑ o, ‖transversalityMap f z o‖ := PiLp.norm_le_sum_norm _
-    _ = ‖transversalityMap f z none‖ + ∑ j, ‖transversalityMap f z (some j)‖ :=
-        Fintype.sum_option _
-    _ ≤ (A + Fintype.card σ * (2 * A)) + ∑ _j : σ, A :=
-        add_le_add hnone (Finset.sum_le_sum fun j _ ↦ hj j)
-    _ = (3 * Fintype.card σ + 1) * A := by simp; ring
+  rw [transversalityMap_def]
+  refine (PiLp.norm_toLp_optionElim_sub_sum_mul_le hf0
+    (fun j ↦ (norm_wirtingerDeriv_apply_single_le f z j).trans hf1)
+    fun j ↦ (PiLp.norm_apply_le z j).trans hz).trans_eq ?_
+  ring
 
 /-- `∂̄ (transversalityMap f)` is bounded by `(3 n + 1) ε` at a point `z` with `|z| ≤ 2` where
 `f` is `C²`, `‖∂̄f‖ ≤ ε` and the derivative of each `∂̄f(·) b` is bounded by `ε ‖b‖`. -/

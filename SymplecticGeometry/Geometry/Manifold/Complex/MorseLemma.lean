@@ -10,6 +10,11 @@ public import TauCeti.Geometry.Manifold.Morse.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.RealPart
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.EventuallyEq
+import TauCeti.Analysis.Analytic.Inverse
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
+import TauCeti.Analysis.Complex.QuadraticChart
+import TauCeti.Analysis.Complex.Taylor.AveragedHessian
+import TauCeti.Analysis.Matrix.ContinuousBilinearForm
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.ExtChartAt.SelfModel
 import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
@@ -36,6 +41,16 @@ coordinates and the added constant, and the library's
 `TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas` reads
 nondegeneracy in any chart of the real `C²` maximal atlas, to which a holomorphic chart belongs.
 
+It also proves the holomorphic Morse lemma in the model space `E`: near a critical point with
+injective complex Hessian, an analytic function is a constant plus the sum of squares
+`LefschetzModel.quadric` in a biholomorphic chart followed by a linear isomorphism `E ≃L[ℂ] ℂⁿ`.
+The proof reads the function in linear coordinates centred at the point, writes it with Tau
+Ceti's analytic Taylor matrix (`TauCeti.exists_bounded_analytic_taylor_matrix`), reduces that
+matrix to its value at the point by Tau Ceti's analytic chart
+(`TauCeti.exists_bounded_analytic_quadratic_chart`), inverts the chart by Tau Ceti's analytic
+inverse function theorem (`AnalyticAt.exists_openPartialHomeomorph`), and diagonalizes the
+Hessian by `LefschetzModel.exists_linearEquiv_quadric_comp`.
+
 ## Main results
 
 * `TauCeti.isManifoldNondegenerateCriticalPoint_re_iff`: at a critical point `p` of a function `f`
@@ -45,6 +60,8 @@ nondegeneracy in any chart of the real `C²` maximal atlas, to which a holomorph
   `f x = f p + LefschetzModel.quadric (A (e x))` on the source of a holomorphic chart `e` with
   `e p = 0`, for a complex linear equivalence `A`, then the real part of `f` has a nondegenerate
   critical point at `p`.
+* `AnalyticAt.exists_openPartialHomeomorph_eq_add_quadric`: the holomorphic Morse lemma in `E`,
+  with a chart whose source lies in a given neighbourhood of the point.
 
 ## References
 
@@ -124,5 +141,140 @@ theorem isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric {ι : Type*} [
     hloc.symm
 
 end SymplecticGeometry
+
+section NormedSpace
+
+open Metric Set SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+
+/-- The holomorphic Morse lemma on `Fin n → ℂ`, before the Hessian is diagonalized: near a
+critical point `0` of an analytic `g` with injective complex Hessian `H`, the function `g` is
+`g 0 + ½ H (h y) (h y)` for an analytic `h` with `h 0 = 0` and derivative the identity at `0`. -/
+private theorem exists_analyticAt_eventually_eq_add_fderiv_fderiv {n : ℕ}
+    {g : (Fin n → ℂ) → ℂ} (hg : AnalyticAt ℂ g 0) (hcrit : fderiv ℂ g 0 = 0)
+    (hH : Function.Injective (fderiv ℂ (fderiv ℂ g) 0)) :
+    ∃ h : (Fin n → ℂ) → Fin n → ℂ, AnalyticAt ℂ h 0 ∧ h 0 = 0 ∧
+      fderiv ℂ h 0 = ContinuousLinearMap.id ℂ _ ∧
+      ∀ᶠ y in 𝓝 0, g y = g 0 + 2⁻¹ * fderiv ℂ (fderiv ℂ g) 0 (h y) (h y) := by
+  set H := fderiv ℂ (fderiv ℂ g) 0
+  -- A ball of radius `ε` on which `g` is analytic and bounded.
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 (hg.eventually_analyticAt.and
+    (hg.continuousAt.norm.eventually (gt_mem_nhds (lt_add_one ‖g 0‖))))
+  have hr : 0 < ε / 2 := half_pos hε
+  have h2r : 2 * (ε / 2) = ε := by ring
+  -- The Taylor matrix `B` of `g`, whose value at `0` is the matrix of `H`.
+  obtain ⟨Mb, -, hT⟩ := TauCeti.exists_bounded_analytic_taylor_matrix n (ε / 2) (‖g 0‖ + 1)
+  obtain ⟨B, hBa, hBb, hB0, hBs, hBeq⟩ := hT g
+    (fun y hy ↦ (hball (by simpa [h2r] using hy)).1)
+    (fun y hy ↦ (hball (by simpa [h2r] using hy)).2.le)
+  have hB0' : B 0 = H.toBilinForm.toMatrix' := by
+    rw [← ContinuousLinearMap.toMatrix₂'_eq_toMatrix']
+    ext i j
+    rw [hB0, ContinuousLinearMap.toMatrix₂'_apply, Matrix.of_apply, iteratedFDeriv_two_apply]
+    simp [H]
+  have hB0H (v w : Fin n → ℂ) : (B 0).toBilin' v w = H v w := by
+    rw [hB0', Matrix.toBilin'_toMatrix', ContinuousLinearMap.toBilinForm_apply]
+  have hdet : (B 0).det ≠ 0 := by
+    rw [hB0', ← Matrix.separatingLeft_iff_det_ne_zero,
+      LinearMap.BilinForm.separatingLeft_toMatrix'_iff]
+    exact H.separatingLeft_toBilinForm_iff_injective.2 hH
+  -- The chart `h` that carries the form `B y` at `y` to `B 0`.
+  obtain ⟨R, _, hR, hRr, _, hC⟩ := TauCeti.exists_bounded_analytic_quadratic_chart
+    (K := {B 0}) isCompact_singleton (by simpa using hdet) hr Mb
+  obtain ⟨h, hha, -, hh0, hhd, hheq⟩ := hC B hBa hBb rfl hBs
+  refine ⟨h, hha 0 (mem_ball_self hR), hh0, hhd,
+    Filter.mem_of_superset (ball_mem_nhds 0 hR) fun y hy ↦ ?_⟩
+  rw [Set.mem_ofPred_eq, hBeq y (ball_subset_ball hRr hy), hcrit, hheq y hy, hB0H]
+  simp
+
+/-- **The holomorphic Morse lemma in a normed space.** Let `g` be analytic at a critical point
+`x₀` of a finite-dimensional complex normed space `E`, with injective complex Hessian. Then on
+every neighbourhood `U` of `x₀` there is a biholomorphic chart `φ` of `E`, with source in `U`,
+sending `x₀` to `0`, and a linear isomorphism `A : E ≃L[ℂ] ℂⁿ`, `n = dim E`, such that
+`g x = g x₀ + ∑ᵢ (A (φ x))ᵢ ^ 2` on the source of `φ`. -/
+theorem AnalyticAt.exists_openPartialHomeomorph_eq_add_quadric {g : E → ℂ} {x₀ : E}
+    (hg : AnalyticAt ℂ g x₀) (hcrit : fderiv ℂ g x₀ = 0)
+    (hH : Function.Injective (fderiv ℂ (fderiv ℂ g) x₀)) {U : Set E} (hU : U ∈ 𝓝 x₀) :
+    ∃ (φ : OpenPartialHomeomorph E E) (A : E ≃L[ℂ] (Fin (Module.finrank ℂ E) → ℂ)),
+      x₀ ∈ φ.source ∧ φ.source ⊆ U ∧ φ x₀ = 0 ∧ AnalyticOnNhd ℂ φ φ.source ∧
+      AnalyticOnNhd ℂ φ.symm φ.target ∧
+      ∀ x ∈ φ.source, g x = g x₀ + LefschetzModel.quadric (A (φ x)) := by
+  set n := Module.finrank ℂ E
+  set H := fderiv ℂ (fderiv ℂ g) x₀
+  let e : E ≃L[ℂ] (Fin n → ℂ) := ContinuousLinearEquiv.ofFinrankEq (by simp [n])
+  -- `g₀ y = g (e⁻¹ y + x₀)`, the reading of `g` in the coordinates `ψ x = e (x - x₀)`.
+  let ψ : E ≃ₜ (Fin n → ℂ) := (Homeomorph.subRight x₀).trans e.toHomeomorph
+  have hψ (x : E) : ψ x = e (x - x₀) := by simp [ψ]
+  have hψs (y : Fin n → ℂ) : ψ.symm y = e.symm y + x₀ := by simp [ψ]
+  set g₀ : (Fin n → ℂ) → ℂ := (fun z ↦ g (z + x₀)) ∘ e.symm with hg₀
+  have hg₀ψ (x : E) : g₀ (ψ x) = g x := by simp [g₀, hψ]
+  have hg₀a : AnalyticAt ℂ g₀ 0 :=
+    (hg.comp_of_eq (analyticAt_id.add analyticAt_const) (by simp)).comp (e.symm.analyticAt 0)
+  have hd₀ : fderiv ℂ g₀ 0 = 0 := by
+    rw [hg₀, e.symm.comp_right_fderiv, fderiv_comp_add_right, map_zero, zero_add, hcrit,
+      ContinuousLinearMap.zero_comp]
+  have hH₀ (v w : Fin n → ℂ) : fderiv ℂ (fderiv ℂ g₀) 0 v w = H (e.symm v) (e.symm w) := by
+    rw [hg₀, e.symm.fderiv_fderiv_comp_right_apply_apply, TauCeti.fderiv_fderiv_comp_add_right,
+      map_zero, zero_add]
+  have hHinj : Function.Injective (fderiv ℂ (fderiv ℂ g₀) 0) := by
+    intro v w hvw
+    refine e.symm.injective (hH (ContinuousLinearMap.ext fun u ↦ ?_))
+    simpa [hH₀] using congr($hvw (e u))
+  obtain ⟨h, hha, hh0, hhd, hev⟩ :=
+    exists_analyticAt_eventually_eq_add_fderiv_fderiv hg₀a hd₀ hHinj
+  -- The analytic inverse function theorem for `h`, with source where the formula holds and in
+  -- the image of `U`.
+  have hs : {y | g₀ y = g₀ 0 + 2⁻¹ * fderiv ℂ (fderiv ℂ g₀) 0 (h y) (h y)} ∩ ψ.symm ⁻¹' U ∈
+      𝓝 (0 : Fin n → ℂ) :=
+    inter_mem hev (ψ.symm.continuous.continuousAt.preimage_mem_nhds (by simpa [hψs] using hU))
+  obtain ⟨Θ, hΘ, h0Θ, hΘs, hΘa, hΘi⟩ := hha.exists_openPartialHomeomorph
+    (L := ContinuousLinearEquiv.refl ℂ _) (by rw [hhd, ContinuousLinearEquiv.coe_refl]) hs
+  -- The normal form `A` of the quadratic form `½ H`.
+  have hsymm (u v : E) : H u v = H v u :=
+    (hg.contDiffAt (n := ω)).isSymmSndFDerivAt_of_omega u v
+  obtain ⟨A, hA⟩ := LefschetzModel.exists_linearEquiv_quadric_comp
+    (((2 : ℂ)⁻¹ • H.toBilinForm).toQuadraticMap) (by
+      rw [QuadraticMap.associated_left_inverse _ (fun u v ↦ by simp [hsymm u v])]
+      intro u hu
+      exact H.separatingLeft_toBilinForm_iff_injective.2 hH u fun v ↦ by simpa using hu v)
+  -- The chart `x ↦ e⁻¹ (h (e (x - x₀)))`.
+  have hsource : ((ψ.transOpenPartialHomeomorph Θ).transHomeomorph e.symm.toHomeomorph).source =
+      ψ ⁻¹' Θ.source := by simp
+  have hφ (x : E) : ((ψ.transOpenPartialHomeomorph Θ).transHomeomorph e.symm.toHomeomorph) x =
+      e.symm (h (ψ x)) := by simp [hΘ]
+  refine ⟨(ψ.transOpenPartialHomeomorph Θ).transHomeomorph e.symm.toHomeomorph,
+    A.toContinuousLinearEquiv, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa [hsource, hψ] using h0Θ
+  · intro x hx
+    rw [hsource] at hx
+    simpa [hψs, hψ] using (hΘs hx).2
+  · simp [hψ, hh0, hΘ]
+  · intro x hx
+    rw [hsource] at hx
+    rw [show ⇑((ψ.transOpenPartialHomeomorph Θ).transHomeomorph e.symm.toHomeomorph) =
+      fun x ↦ e.symm (h (ψ x)) from funext hφ]
+    refine (e.symm.analyticAt _).comp ((hΘa _ hx).comp ?_)
+    rw [show ⇑ψ = fun x ↦ e (x - x₀) from funext hψ]
+    exact (e.analyticAt _).comp (analyticAt_id.sub analyticAt_const)
+  · intro y hy
+    simp only [OpenPartialHomeomorph.transHomeomorph_target, mem_preimage,
+      Homeomorph.transOpenPartialHomeomorph_target, ← ContinuousLinearEquiv.toHomeomorph_symm,
+      ContinuousLinearEquiv.symm_symm, ContinuousLinearEquiv.coe_toHomeomorph] at hy
+    have hsy : ⇑((ψ.transOpenPartialHomeomorph Θ).transHomeomorph e.symm.toHomeomorph).symm =
+        fun y ↦ e.symm (Θ.symm (e y)) + x₀ := by
+      ext1 y
+      simp [hψs]
+    rw [hsy]
+    exact (((e.symm.analyticAt _).comp (hΘi _ hy)).comp (e.analyticAt y)).add analyticAt_const
+  · intro x hx
+    rw [hsource] at hx
+    have hx' : g₀ (ψ x) = g₀ 0 + 2⁻¹ * fderiv ℂ (fderiv ℂ g₀) 0 (h (ψ x)) (h (ψ x)) :=
+      (hΘs hx).1
+    rw [hφ, LinearEquiv.coe_toContinuousLinearEquiv',
+      ← Function.comp_apply (f := LefschetzModel.quadric), ← hA, ← hg₀ψ, hx', hH₀]
+    simp [g₀]
+
+end NormedSpace
 
 end
