@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.LeviMetricChart
-import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
@@ -35,12 +34,13 @@ finitely many compact sets, each inside the source of one chart, gives the same 
 constants that do not depend on the chart
 (`IsCompact.exists_finset_bounds_leviMetricInChart`).
 
-The radius is that of a closed thickening of the image of `K` that stays inside the chart's
-target. On that compact thickening the first two derivatives of `f` and the first derivative of
-`G` are bounded, which gives the upper bounds through the mean value inequality (for the
-remainder of `f`, Tau Ceti's `LipschitzOnWith.norm_sub_sub_fderiv_le`); the lower bound
-is Tau Ceti's uniform coercivity of a continuous family of positive forms on a compact set,
-`IsCompact.exists_pos_forall_mul_norm_sq_le`.
+The proof applies Tau Ceti's estimates over a compact set to the image of `K` in the chart. Its
+`IsCompact.exists_pos_cthickening_subset_forall_mul_norm_sq_le` gives a closed thickening of the
+image inside the chart's target on which `G` is uniformly coercive, and
+`IsCompact.exists_forall_le_mul_norm_sq` bounds `G` above on it. For the constant families
+`fun _ ↦ G` and `fun _ ↦ f`, `IsCompact.exists_pos_forall_norm_sub_le_mul` gives the Lipschitz
+bound on `G` and `IsCompact.exists_pos_forall_norm_sub_sub_fderiv_sub_le_mul` the quadratic
+remainder of `f`. The radius is the least of the radii that these lemmas give.
 
 ## References
 
@@ -101,70 +101,60 @@ theorem _root_.IsCompact.exists_bounds_leviMetricInChart {φ : C^∞⟮𝓘(ℝ,
   have hTU : e '' K ⊆ e.target := by
     rintro _ ⟨x, hx, rfl⟩
     exact e.map_source (hKe hx)
-  -- A closed thickening `S` of the image of `K` inside the target, compact.
-  obtain ⟨r, hr, hrU⟩ := hT.exists_cthickening_subset_open hU hTU
-  set S := cthickening r (e '' K)
-  have hS : IsCompact S := hT.cthickening
-  have hball : ∀ x ∈ K, closedBall (e x) r ⊆ S := fun x hx ↦
-    closedBall_subset_cthickening (mem_image_of_mem e hx) r
-  -- Smoothness of `f` and `G` on the target, and bounds on `S`.
   have hf : ContDiffOn ℝ ∞ f e.target := by
     have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
     rw [hf_def, he, extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
     exact contMDiffOn_iff_contDiffOn.1 <|
       φ.contMDiff.comp_contMDiffOn (contMDiffOn_extChartAt_symm x₀)
   have hG : ContDiffOn ℝ ∞ G e.target := contDiffOn_leviMetricInChart φ x₀
-  have hf₁ : ContDiffOn ℝ ∞ (fderiv ℝ f) e.target := hf.fderiv_of_isOpen hU (by simp)
-  have hdiff₁ : ∀ z ∈ S, DifferentiableAt ℝ f z := fun z hz ↦
-    (hf.differentiableOn (by simp) z (hrU hz)).differentiableAt (hU.mem_nhds (hrU hz))
-  have hdiff₂ : ∀ z ∈ S, DifferentiableAt ℝ (fderiv ℝ f) z := fun z hz ↦
-    (hf₁.differentiableOn (by simp) z (hrU hz)).differentiableAt (hU.mem_nhds (hrU hz))
-  have hdiffG : ∀ z ∈ S, DifferentiableAt ℝ G z := fun z hz ↦
-    (hG.differentiableOn (by simp) z (hrU hz)).differentiableAt (hU.mem_nhds (hrU hz))
-  obtain ⟨A₁, hA₁⟩ := hS.exists_bound_of_continuousOn
-    ((hf.continuousOn_fderiv_of_isOpen hU (by simp)).mono hrU)
-  obtain ⟨A₂, hA₂⟩ := hS.exists_bound_of_continuousOn
-    ((hf₁.continuousOn_fderiv_of_isOpen hU (by simp)).mono hrU)
-  obtain ⟨A₃, hA₃⟩ := hS.exists_bound_of_continuousOn
-    ((hG.continuousOn_fderiv_of_isOpen hU (by simp)).mono hrU)
-  obtain ⟨B, hB⟩ := hS.exists_bound_of_continuousOn (f := G) (hG.continuousOn.mono hrU)
-  -- The lower bound: `G` is a continuous family of positive forms on `S`.
-  obtain ⟨c, hc, hcG⟩ := hS.exists_pos_forall_mul_norm_sq_le (hG.continuousOn.mono hrU)
-    fun z hz v hv ↦ leviMetricInChart_apply_self_pos (hrU hz) (hφ _) hv
-  refine ⟨r, hr, c, hc, max B c, le_max_right _ _, max A₁ (max A₂ A₃), fun x hx ↦ ?_⟩
+  -- A closed thickening of the image of `K` inside the target, on which `G` is coercive.
+  obtain ⟨ρ, hρ, hρU, c, hc, hcG⟩ := hT.exists_pos_cthickening_subset_forall_mul_norm_sq_le hU
+    hTU hG.continuousOn fun z hz v hv ↦ leviMetricInChart_apply_self_pos (hTU hz) (hφ _) hv
+  -- The upper bound on `G` over that compact thickening.
+  obtain ⟨B, hB⟩ := hT.cthickening.exists_forall_le_mul_norm_sq (hG.continuousOn.mono hρU)
+  -- The Lipschitz bound on `G` and the quadratic remainder of `f` at the points of `e '' K`,
+  -- for the constant families `fun _ ↦ G` and `fun _ ↦ f` over `e '' K`.
+  have hGT : ∀ z ∈ e '' K, ContDiffAt ℝ 1 (Function.uncurry fun (_ : E) ↦ G) (z, z) :=
+    fun z hz ↦ by simpa [Function.uncurry_def, Function.comp_def] using
+      ((hG.contDiffAt (hU.mem_nhds (hTU hz))).of_le (by simp)).comp (z, z) contDiffAt_snd
+  have hfT : ∀ z ∈ e '' K, ContDiffAt ℝ 2 (Function.uncurry fun (_ : E) ↦ f) (z, z) :=
+    fun z hz ↦ by simpa [Function.uncurry_def, Function.comp_def] using
+      ((hf.contDiffAt (hU.mem_nhds (hTU hz))).of_le (by simp)).comp (z, z) contDiffAt_snd
+  obtain ⟨δ₁, hδ₁, L₁, hL₁⟩ :=
+    hT.exists_pos_forall_norm_sub_le_mul hGT (x := fun z ↦ z) continuousOn_id
+  obtain ⟨δ₂, hδ₂, L₂, hL₂⟩ :=
+    hT.exists_pos_forall_norm_sub_sub_fderiv_sub_le_mul hfT (x := fun z ↦ z) continuousOn_id
+  -- The bound on `Df` over `e '' K`.
+  obtain ⟨A, hA⟩ := hT.exists_bound_of_continuousOn
+    ((hf.continuousOn_fderiv_of_isOpen hU (by simp)).mono hTU)
+  set r := min ρ (min δ₁ δ₂)
+  have hball : ∀ x ∈ K, closedBall (e x) r ⊆ cthickening ρ (e '' K) := fun x hx ↦
+    (closedBall_subset_closedBall (min_le_left _ _)).trans
+      (closedBall_subset_cthickening (mem_image_of_mem e hx) ρ)
+  refine ⟨r, by positivity, c, hc, max B c, le_max_right _ _, max A (max L₁ L₂), fun x hx ↦ ?_⟩
   have hxe : x ∈ e.source := hKe hx
-  have hz₀ : e x ∈ closedBall (e x) r := mem_closedBall_self hr.le
-  have hz₀S : e x ∈ S := hball x hx hz₀
-  refine ⟨(hball x hx).trans hrU, fun z hz ↦ ⟨fun v ↦ ⟨hcG z (hball x hx hz) v, ?_⟩, ?_, ?_⟩,
-    (hA₁ _ hz₀S).trans (le_max_left _ _), fun u v ↦ ?_⟩
-  · -- The upper bound on `G`.
-    calc G z v v ≤ ‖G z v v‖ := Real.le_norm_self _
-      _ ≤ ‖G z‖ * ‖v‖ * ‖v‖ := (G z).le_opNorm₂ v v
-      _ = ‖G z‖ * ‖v‖ ^ 2 := by ring
-      _ ≤ max B c * ‖v‖ ^ 2 := by
-        gcongr
-        exact (hB z (hball x hx hz)).trans (le_max_left _ _)
-  · -- The Lipschitz bound on `G`.
-    refine ((convex_closedBall (e x) r).norm_image_sub_le_of_norm_fderiv_le
-      (fun w hw ↦ hdiffG w (hball x hx hw)) (fun w hw ↦ hA₃ w (hball x hx hw)) hz₀ hz).trans ?_
-    gcongr
-    exact (le_max_right _ _).trans (le_max_right _ _)
-  · -- The first-order remainder of `f`: its derivative is Lipschitz on the ball.
-    have hA₂0 : 0 ≤ A₂ := (norm_nonneg _).trans (hA₂ _ hz₀S)
-    have hlip : LipschitzOnWith (Real.toNNReal A₂) (fderiv ℝ f) (closedBall (e x) r) :=
-      (convex_closedBall _ _).lipschitzOnWith_of_nnNorm_fderiv_le
-        (fun y hy ↦ hdiff₂ y (hball x hx hy)) fun y hy ↦ by
-          rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hA₂0]
-          exact hA₂ y (hball x hx hy)
-    have hrem := LipschitzOnWith.norm_sub_sub_fderiv_le hlip (fun w hw ↦ hdiff₁ w (hball x hx hw))
-      (convex_closedBall _ _) hz₀ hz
-    have hfx : f (e x) = φ x := by rw [hf_def, Function.comp_apply, e.left_inv hxe]
-    rw [hfx, Real.norm_eq_abs, Real.coe_toNNReal _ hA₂0] at hrem
-    refine hrem.trans ?_
-    gcongr
-    exact (le_max_left _ _).trans (le_max_right _ _)
+  have hex : e x ∈ e '' K := mem_image_of_mem e hx
+  refine ⟨(hball x hx).trans hρU, fun z hz ↦ ?_, (hA _ hex).trans (le_max_left _ _), fun u v ↦ ?_⟩
+  · have hzr : ‖z - e x‖ ≤ r := by rwa [← dist_eq_norm, ← mem_closedBall]
+    refine ⟨fun v ↦ ⟨hcG z (hball x hx hz) v, ?_⟩, ?_, ?_⟩
+    · -- The upper bound on `G`.
+      exact (hB z (hball x hx hz) v).trans (by gcongr; exact le_max_left _ _)
+    · -- The Lipschitz bound on `G`.
+      refine (hL₁ _ hex z (hzr.trans ((min_le_right _ _).trans (min_le_left _ _)))).trans ?_
+      gcongr
+      exact (le_max_left _ _).trans (le_max_right _ _)
+    · -- The first-order remainder of `f`.
+      have hrem := hL₂ _ hex (z - e x) 0 (hzr.trans ((min_le_right _ _).trans (min_le_right _ _)))
+        (by simpa using hδ₂.le)
+      have hfx : f (e x) = φ x := by rw [hf_def, Function.comp_apply, e.left_inv hxe]
+      simp only [add_sub_cancel, add_zero, sub_zero, norm_zero, norm_nonneg, max_eq_left, hfx,
+        Real.norm_eq_abs] at hrem
+      refine hrem.trans ?_
+      rw [mul_assoc, ← sq]
+      gcongr
+      exact (le_max_right _ _).trans (le_max_right _ _)
   · -- The metric at `x` read in the chart.
-    have h := leviMetric_mfderiv_extChartAt_symm φ (hTU (mem_image_of_mem e hx)) u v
+    have h := leviMetric_mfderiv_extChartAt_symm φ (hTU hex) u v
     rwa [e.left_inv hxe] at h
 
 /-- **Uniform bounds in finitely many holomorphic charts.** Let `φ` be a smooth real function on
