@@ -497,12 +497,25 @@ theorem regLocusSliceSupport_def {I J : Finset A} (hIJ : I ⊆ J) (K : Set X) :
       ((fun z : 𝒜.regZeroSetSlice hIJ ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K) :=
   (rfl)
 
+@[simp]
 theorem mem_regLocusSliceSupport {I J : Finset A} {hIJ : I ⊆ J} {K : Set X}
     {x : 𝒜.regLocusSlice hIJ} :
     x ∈ 𝒜.regLocusSliceSupport hIJ K ↔
       ∃ z : 𝒜.regZeroSetSlice hIJ, (𝒜.regZeroSetFootprint J z.val : X) ∈ K ∧
         𝒜.regZeroSetSliceInclusion hIJ z = x := by
   simp only [regLocusSliceSupport_def, mem_image, mem_preimage]
+
+/-- A point `regZeroSetSliceInclusion hIJ z` of the slice lies in `L_K` exactly when the footprint
+of `z` in `X` lies in `K`, since the inclusion is injective. -/
+@[simp high]
+theorem regZeroSetSliceInclusion_mem_regLocusSliceSupport_iff {I J : Finset A} {hIJ : I ⊆ J}
+    {K : Set X} {z : 𝒜.regZeroSetSlice hIJ} :
+    𝒜.regZeroSetSliceInclusion hIJ z ∈ 𝒜.regLocusSliceSupport hIJ K ↔
+      (𝒜.regZeroSetFootprint J z.val : X) ∈ K := by
+  rw [regLocusSliceSupport_def]
+  refine Function.Injective.mem_set_image ?_
+  intro a b h
+  exact Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val h))
 
 theorem regLocusSliceSupport_mono {I J : Finset A} (hIJ : I ⊆ J) :
     Monotone (𝒜.regLocusSliceSupport hIJ) :=
