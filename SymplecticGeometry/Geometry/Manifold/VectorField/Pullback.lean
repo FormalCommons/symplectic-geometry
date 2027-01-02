@@ -360,6 +360,8 @@ theorem VectorField.contMDiffAt_family_mpullback [CompleteSpace E] [IsManifold I
   set Y : Π q : P × N, TangentSpace (IP.prod J) q := fun q ↦ ((0 : EP), X q.1 q.2)
   have hYs : ContMDiffAt (IP.prod J) (IP.prod J).tangent m
       (fun q : P × N ↦ (⟨q, Y q⟩ : TangentBundle (IP.prod J) (P × N))) (Prod.map id f z) := by
+    -- It is the zero section of `TP` paired with the family, read through
+    -- `equivTangentBundleProd`, whose inverse only repackages the pair.
     have e : (fun q : P × N ↦ (⟨q, Y q⟩ : TangentBundle (IP.prod J) (P × N))) =
         (equivTangentBundleProd IP P J N).symm ∘
           fun q ↦ (Bundle.zeroSection EP (TangentSpace IP) q.1, ⟨q.2, X q.1 q.2⟩) :=
