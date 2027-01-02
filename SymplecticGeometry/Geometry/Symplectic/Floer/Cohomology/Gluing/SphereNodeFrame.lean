@@ -51,9 +51,9 @@ point at `∞` too, as the point of centred coordinate `w` is smooth in `w` in e
 (`StableCurve.TreeCurve.contMDiff_snd_centeredPoint`).
 
 Under the same hypothesis on the closed disc, the chart point `φ w` of `p_w` in the chart `i`
-(`GluingParam.sphereNodeChartCoord`) is a chart of the disc in its own right
-(`GluingParam.exists_isOpen_closedBall_subset_chart_centeredPoint`): `p_w` is the image of `w`
-under the Möbius transformation `StableCurve.TreeCurve.centeredMoebius`
+(`GluingParam.sphereNodeChartCoord`) is a chart of the disc in its own right, on the open set
+`GluingParam.sphereNodeChartDomain` of the `w` with `p_w` in the source of the chart: `p_w` is the
+image of `w` under the Möbius transformation `StableCurve.TreeCurve.centeredMoebius`
 (`StableCurve.TreeCurve.snd_centeredPoint`), and a Möbius transformation read in a chart of
 `OnePoint ℂ` is a local diffeomorphism at each point that it sends into the source of the chart
 (`OnePoint.isLocalDiffeomorphAt_chartAt_smul_coe`), and injective there
@@ -69,6 +69,8 @@ coordinate in which a sphere component is read.
   from the chart `i` of `𝒜 a` to the frame `Ψ`, at the point of centred coordinate `w` of `e`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeChartCoord`: the chart point
   `φ w` of the point of centred coordinate `w` of `e`, in the chart `i`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeChartDomain`: the open set
+  of the `w` whose point lies in the source of the chart `i`.
 
 ## Main results
 
@@ -79,10 +81,17 @@ coordinate in which a sphere component is read.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`: the change of frame
   is smooth on an open set containing a closed disc of centred coordinates.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
-  `exists_isOpen_closedBall_subset_chart_centeredPoint`: the chart point of the centred
-  coordinate is smooth, with invertible derivative, and injective on an open set containing a
-  closed disc of centred coordinates, and sends the disc into the chart image.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.contDiffOn_sphereNodeChartCoord`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `det_fderiv_sphereNodeChartCoord_ne_zero`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.injOn_sphereNodeChartCoord`: the
+  chart coordinate is smooth, with invertible derivative, and injective on its domain;
+  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `closedBall_subset_sphereNodeChartDomain`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `mapsTo_sphereNodeChartCoord_closedBall`: that domain contains a closed disc of centred
+  coordinates in the domain of the chart, and the chart coordinate sends the disc into the chart
+  image.
 
 ## References
 
@@ -237,52 +246,88 @@ theorem sphereNodeChartCoord_def (w : ℂ) :
       (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 :=
   (rfl)
 
-/-- **The chart point of the centred coordinate is a chart near a closed disc.** Suppose that the
-points `p_w` of centred coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart `i`
-of `𝒜 a`, and let `φ = sphereNodeChartCoord` send `w` to the chart point of `p_w` in that
-chart. Then there is an open set `W`
-containing the closed disc `closedBall 0 ρ₀` on which `φ` is `C^n` for every `n`, has a derivative
-of nonzero determinant and is injective, and `φ` sends the closed disc into the chart image
-`(𝒜 a).image i`. The set `W` is that of the `w` with `p_w` in the source of the chart. -/
-theorem exists_isOpen_closedBall_subset_chart_centeredPoint {ρ₀ : ℝ}
+/-- **The domain of the chart coordinate at a sphere side of a node**: the set of centred
+coordinates `w` of `e` whose point lies in the source of the chart `i` of `𝒜 a`. -/
+def sphereNodeChartDomain : Set ℂ :=
+  (fun w ↦ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) ⁻¹'
+    ((𝒜 ⟨_, he⟩).chart i).source
+
+theorem sphereNodeChartDomain_def :
+    sphereNodeChartDomain 𝒜 e he i =
+      (fun w ↦ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2) ⁻¹'
+        ((𝒜 ⟨_, he⟩).chart i).source :=
+  (rfl)
+
+theorem mem_sphereNodeChartDomain_iff {w : ℂ} :
+    w ∈ sphereNodeChartDomain 𝒜 e he i ↔
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ ((𝒜 ⟨_, he⟩).chart i).source := by
+  rw [sphereNodeChartDomain_def, mem_preimage]
+
+theorem isOpen_sphereNodeChartDomain : IsOpen (sphereNodeChartDomain 𝒜 e he i) := by
+  rw [sphereNodeChartDomain_def]
+  exact ((𝒜 ⟨_, he⟩).chart i).open_source.preimage
+    ((0 : x.GluingParam).deformDomain.contMDiff_snd_centeredPoint e (n := 0)).continuous
+
+/-- If the points of centred coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart
+`i` of `𝒜 a`, then the closed disc of radius `ρ₀` lies in the domain of the chart coordinate. -/
+theorem closedBall_subset_sphereNodeChartDomain {ρ₀ : ℝ}
     (hdom : ∀ w ∈ Metric.closedBall (0 : ℂ) ρ₀,
       ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
-    ∃ W, IsOpen W ∧ Metric.closedBall 0 ρ₀ ⊆ W ∧
-      (∀ n : WithTop ℕ∞, ContDiffOn ℝ n (sphereNodeChartCoord 𝒜 e he i) W) ∧
-      (∀ w ∈ W, (fderiv ℝ (sphereNodeChartCoord 𝒜 e he i) w).det ≠ 0) ∧
-      InjOn (sphereNodeChartCoord 𝒜 e he i) W ∧
-      MapsTo (sphereNodeChartCoord 𝒜 e he i) (Metric.closedBall 0 ρ₀) ((𝒜 ⟨_, he⟩).image i) := by
-  set C := (0 : x.GluingParam).deformDomain
-  -- The point of centred coordinate `w` is the image of `w` under a Möbius transformation, so the
-  -- chart point is that transformation read in the chart.
-  have hp : (fun w ↦ (C.centeredPoint e w).2) =
-      fun w : ℂ ↦ C.centeredMoebius e • (w : OnePoint ℂ) :=
-    funext (C.snd_centeredPoint e)
-  have hφ : sphereNodeChartCoord 𝒜 e he i =
-      fun w : ℂ ↦ (𝒜 ⟨_, he⟩).chart i (C.centeredMoebius e • (w : OnePoint ℂ)) :=
-    funext fun w ↦ (sphereNodeChartCoord_def 𝒜 e he i w).trans (congrArg _ (congrFun hp w))
-  have hW : ∀ w ∈ (fun w ↦ (C.centeredPoint e w).2) ⁻¹' ((𝒜 ⟨_, he⟩).chart i).source,
-      C.centeredMoebius e • (w : OnePoint ℂ) ∈ ((𝒜 ⟨_, he⟩).chart i).source := by
-    rw [hp]; exact fun _ hw ↦ mem_preimage.1 hw
-  -- On the reals, it is a local diffeomorphism at each point of `W`.
-  have hL : ∀ w ∈ (fun w ↦ (C.centeredPoint e w).2) ⁻¹' ((𝒜 ⟨_, he⟩).chart i).source,
-      IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ω
-        (sphereNodeChartCoord 𝒜 e he i) w := fun w hw ↦ by
-    rw [hφ]
-    exact (OnePoint.isLocalDiffeomorphAt_chartAt_smul_coe _ _ (hW w hw)).restrictScalars ℝ
-  refine ⟨_, ((𝒜 ⟨_, he⟩).chart i).open_source.preimage
-      (C.contMDiff_snd_centeredPoint e (n := 0)).continuous,
-    fun w hw ↦ (𝒜 ⟨_, he⟩).dom_subset_chart_source i (hdom w hw),
-    fun n w hw ↦ ((contMDiffAt_iff_contDiffAt.1 (hL w hw).contMDiffAt).of_le le_top
-      ).contDiffWithinAt,
-    fun w hw ↦ ?_, fun w hw w' hw' h ↦ ?_,
-    fun w hw ↦ (𝒜 ⟨_, he⟩).mem_image.2
-      ⟨_, hdom w hw, (sphereNodeChartCoord_def 𝒜 e he i w).symm⟩⟩
-  · have h := (hL w hw).isInvertible_mfderiv (by simp)
-    rw [mfderiv_eq_fderiv] at h
-    exact ContinuousLinearMap.isInvertible_iff_det_ne_zero.1 h
-  · rw [hφ] at h
-    exact OnePoint.injOn_chartAt_smul_coe _ _ (hW w hw) (hW w' hw') h
+    Metric.closedBall 0 ρ₀ ⊆ sphereNodeChartDomain 𝒜 e he i := fun w hw ↦
+  (mem_sphereNodeChartDomain_iff 𝒜 e he i).2 ((𝒜 ⟨_, he⟩).dom_subset_chart_source i (hdom w hw))
+
+/-- The chart coordinate is the Möbius transformation `StableCurve.TreeCurve.centeredMoebius` of
+`e` read in the chart `i`. -/
+theorem sphereNodeChartCoord_eq_chart_smul (w : ℂ) :
+    sphereNodeChartCoord 𝒜 e he i w =
+      (𝒜 ⟨_, he⟩).chart i
+        ((0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ)) := by
+  rw [sphereNodeChartCoord_def, (0 : x.GluingParam).deformDomain.snd_centeredPoint e w]
+
+theorem centeredMoebius_smul_mem_chart_source {w : ℂ} (hw : w ∈ sphereNodeChartDomain 𝒜 e he i) :
+    (0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ) ∈
+      ((𝒜 ⟨_, he⟩).chart i).source := by
+  rw [← (0 : x.GluingParam).deformDomain.snd_centeredPoint e w]
+  exact (mem_sphereNodeChartDomain_iff 𝒜 e he i).1 hw
+
+/-- On the reals, the chart coordinate is a local diffeomorphism at each point of its domain. -/
+theorem isLocalDiffeomorphAt_sphereNodeChartCoord {w : ℂ}
+    (hw : w ∈ sphereNodeChartDomain 𝒜 e he i) :
+    IsLocalDiffeomorphAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ω (sphereNodeChartCoord 𝒜 e he i) w := by
+  rw [funext (sphereNodeChartCoord_eq_chart_smul 𝒜 e he i)]
+  exact (OnePoint.isLocalDiffeomorphAt_chartAt_smul_coe _ _
+    (centeredMoebius_smul_mem_chart_source 𝒜 e he i hw)).restrictScalars ℝ
+
+/-- The chart coordinate is `C^n` for every `n` on its domain. -/
+theorem contDiffOn_sphereNodeChartCoord (n : WithTop ℕ∞) :
+    ContDiffOn ℝ n (sphereNodeChartCoord 𝒜 e he i) (sphereNodeChartDomain 𝒜 e he i) :=
+  fun _ hw ↦ ((contMDiffAt_iff_contDiffAt.1
+    (isLocalDiffeomorphAt_sphereNodeChartCoord 𝒜 e he i hw).contMDiffAt).of_le le_top
+      ).contDiffWithinAt
+
+/-- The derivative of the chart coordinate has nonzero determinant at each point of its domain. -/
+theorem det_fderiv_sphereNodeChartCoord_ne_zero {w : ℂ}
+    (hw : w ∈ sphereNodeChartDomain 𝒜 e he i) :
+    (fderiv ℝ (sphereNodeChartCoord 𝒜 e he i) w).det ≠ 0 := by
+  have h := (isLocalDiffeomorphAt_sphereNodeChartCoord 𝒜 e he i hw).isInvertible_mfderiv (by simp)
+  rw [mfderiv_eq_fderiv] at h
+  exact ContinuousLinearMap.isInvertible_iff_det_ne_zero.1 h
+
+/-- The chart coordinate is injective on its domain. -/
+theorem injOn_sphereNodeChartCoord :
+    InjOn (sphereNodeChartCoord 𝒜 e he i) (sphereNodeChartDomain 𝒜 e he i) := fun w hw w' hw' h ↦ by
+  rw [sphereNodeChartCoord_eq_chart_smul, sphereNodeChartCoord_eq_chart_smul] at h
+  exact OnePoint.injOn_chartAt_smul_coe _ _ (centeredMoebius_smul_mem_chart_source 𝒜 e he i hw)
+    (centeredMoebius_smul_mem_chart_source 𝒜 e he i hw') h
+
+/-- If the points of centred coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart
+`i` of `𝒜 a`, then the chart coordinate sends the closed disc of radius `ρ₀` into the chart image
+`(𝒜 a).image i`. -/
+theorem mapsTo_sphereNodeChartCoord_closedBall {ρ₀ : ℝ}
+    (hdom : ∀ w ∈ Metric.closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
+    MapsTo (sphereNodeChartCoord 𝒜 e he i) (Metric.closedBall 0 ρ₀) ((𝒜 ⟨_, he⟩).image i) :=
+  fun w hw ↦ (𝒜 ⟨_, he⟩).mem_image.2 ⟨_, hdom w hw, (sphereNodeChartCoord_def 𝒜 e he i w).symm⟩
 
 variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)]
   [Fact (2 < r)]

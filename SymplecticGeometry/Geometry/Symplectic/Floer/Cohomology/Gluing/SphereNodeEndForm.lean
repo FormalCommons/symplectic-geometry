@@ -26,8 +26,8 @@ coordinate `w` of `e` (`StableCurve.TreeCurve.centeredPoint`) for `‖w‖ ≤ �
 has three steps.
 
 * The chart coordinate `φ = GluingParam.sphereNodeChartCoord` of the point of centred coordinate
-  `w` is a chart of the closed disc
-  (`GluingParam.exists_isOpen_closedBall_subset_chart_centeredPoint`).
+  `w` is a chart on the open set `GluingParam.sphereNodeChartDomain`, which contains the closed
+  disc.
   Pulling the chart value of a `(0,1)`-form back along it gives an `Lʳ` one-form on the disc
   (`TauCeti.SobolevSection.chartValueCompFDerivL`); this is `GluingParam.sphereNodeChartPullbackL`.
 * A representative of that class is chosen linearly (`MeasureTheory.Lp.linearRepr`), and its
@@ -37,11 +37,10 @@ has three steps.
 * The framed disc form is pulled back along the neck coordinates `Complex.neckExp ρ₀`, giving
   `q ↦ ζ (neckExp ρ₀ q) ∘L D neckExp ρ₀ q`; this is `GluingParam.sphereNodeEndForm`.
 
-The bound follows the three steps: the pull-back to the disc is bounded by the operator norm of
-`chartValueCompFDerivL` (`TauCeti.SobolevSection.eLpNorm_chartValueCompFDerivL_le_norm_zeroOne`);
-the change of frame, if it is continuous on the compact disc, multiplies the `Lʳ` norm there by at
-most its supremum; and `SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le` passes from the
-disc to the end.
+The bound follows the three steps: the pull-back to the disc, a continuous linear map, is bounded
+by its operator norm; the change of frame, if it is continuous on the compact disc, multiplies the
+`Lʳ` norm there by at most its supremum; and
+`SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le` passes from the disc to the end.
 
 Following [Pardon2016], §C.4 and §C.6, each old component is measured at its own scale, and the
 two sides of a node are read in one frame.
@@ -57,10 +56,8 @@ two sides of a node are read in one frame.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coeFn_sphereNodeChartPullbackL`,
-  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
-  `exists_eLpNorm_sphereNodeChartPullbackL_le`: the pull-back to the disc is
-  `w ↦ c (φ w) ∘L Dφ(w)` almost everywhere, and its `Lʳ` norm is at most `C ‖θ‖`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coeFn_sphereNodeChartPullbackL`: the
+  pull-back to the disc is `w ↦ c (φ w) ∘L Dφ(w)` almost everywhere.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeDiscForm_ae_eq`: the framed
   disc form is `w ↦ T w ∘L c (φ w) ∘L Dφ(w)` almost everywhere on the disc.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
@@ -135,10 +132,32 @@ def sphereNodeChartPullbackL
       ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
     zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0 →L[ℝ]
       Lp (ℂ →L[ℝ] G) r (volume.restrict (closedBall (0 : ℂ) ρ₀)) :=
-  have h := (exists_isOpen_closedBall_subset_chart_centeredPoint 𝒜 e he i hdom).choose_spec
-  (SobolevSection.chartValueCompFDerivL (𝒜 ⟨_, he⟩) volume r 0 i h.1 (h.2.2.1 1)
-    (isCompact_closedBall _ _) h.2.1 (h.2.2.2.2.1.mono h.2.1) (fun w hw ↦ h.2.2.2.1 w (h.2.1 hw))
-    h.2.2.2.2.2.image_subset).comp (zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0).subtypeL
+  (SobolevSection.chartValueCompFDerivL (𝒜 ⟨_, he⟩) volume r 0 i
+    (isOpen_sphereNodeChartDomain 𝒜 e he i) (contDiffOn_sphereNodeChartCoord 𝒜 e he i 1)
+    (isCompact_closedBall _ _) (closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom)
+    ((injOn_sphereNodeChartCoord 𝒜 e he i).mono
+      (closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom))
+    (fun _ hw ↦ det_fderiv_sphereNodeChartCoord_ne_zero 𝒜 e he i
+      (closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom hw))
+    (mapsTo_sphereNodeChartCoord_closedBall 𝒜 e he i hdom).image_subset).comp
+    (zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0).subtypeL
+
+theorem sphereNodeChartPullbackL_def
+    (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
+    sphereNodeChartPullbackL 𝒜 e he i r hdom =
+      ((SobolevSection.chartValueCompFDerivL (𝒜 ⟨_, he⟩) volume r 0 i
+        (isOpen_sphereNodeChartDomain 𝒜 e he i) (contDiffOn_sphereNodeChartCoord 𝒜 e he i 1)
+        (isCompact_closedBall _ _) (closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom)
+        ((injOn_sphereNodeChartCoord 𝒜 e he i).mono
+          (closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom))
+        (fun _ hw ↦ det_fderiv_sphereNodeChartCoord_ne_zero 𝒜 e he i
+          (closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom hw))
+        (mapsTo_sphereNodeChartCoord_closedBall 𝒜 e he i hdom).image_subset).comp
+        (zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0).subtypeL :
+          zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0 →L[ℝ]
+            Lp (ℂ →L[ℝ] G) r (volume.restrict (closedBall (0 : ℂ) ρ₀))) :=
+  (rfl)
 
 variable {𝒜 e he i r}
 
@@ -152,24 +171,9 @@ theorem coeFn_sphereNodeChartPullbackL
       fun w ↦ (𝒜 ⟨_, he⟩).tangentHom.sectionChartData.chartValueL volume r 0 i
         (θ : SobolevSection (𝒜 ⟨_, he⟩).tangentHom volume r 0)
           (sphereNodeChartCoord 𝒜 e he i w) ∘L fderiv ℝ (sphereNodeChartCoord 𝒜 e he i) w := by
-  -- The pull-back is `chartValueCompFDerivL` on an open set chosen by
-  -- `exists_isOpen_closedBall_subset_chart_centeredPoint`, restricted to `(0,1)`-forms; the
-  -- statement does not depend on that set, so no lemma names it, and `exact` unfolds the
-  -- definition. Rewriting with its equation lemma does not end within the default limits.
+  rw [sphereNodeChartPullbackL_def]
+  simp only [ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply]
   exact SobolevSection.coeFn_chartValueCompFDerivL _ _ _ _ _ _ _ _
-
-/-- **The `Lʳ` bound of the pull-back to the disc**: there is a constant `C` such that the `Lʳ`
-seminorm on the disc of the pull-back `sphereNodeChartPullbackL` of every `(0,1)`-form `θ` is at
-most `C ‖θ‖`, measured with the norm of `zeroOneSobolevSections`. -/
-theorem exists_eLpNorm_sphereNodeChartPullbackL_le
-    (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
-      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
-    ∃ C : ℝ, ∀ θ : zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0,
-      eLpNorm (sphereNodeChartPullbackL 𝒜 e he i r hdom θ) r
-        (volume.restrict (closedBall (0 : ℂ) ρ₀)) ≤ ENNReal.ofReal (C * ‖θ‖) :=
-  ⟨_, fun θ ↦ by
-    -- As in `coeFn_sphereNodeChartPullbackL`, `exact` unfolds the definition.
-    exact SobolevSection.eLpNorm_chartValueCompFDerivL_le_norm_zeroOne _ _ _ _ _ _ _ θ⟩
 
 /-! ### The framed disc form -/
 
@@ -237,9 +241,8 @@ theorem exists_endFormENorm_sphereNodeDiscForm_le (hρ₀ : 0 < ρ₀) (hrtop : 
           fderiv ℝ (Complex.neckExp ρ₀) q) ≤ ENNReal.ofReal (C * ‖θ‖) := by
   obtain ⟨CT, hCT⟩ := (isCompact_closedBall (0 : ℂ) ρ₀).exists_bound_of_continuousOn hT
   set P := sphereNodeChartPullbackL 𝒜 e he i r hdom
-  obtain ⟨CP, hCP⟩ := exists_eLpNorm_sphereNodeChartPullbackL_le (r := r) hdom
   have hr0 : r ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ r)).ne'
-  refine ⟨ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹ * (max CT 0 * max CP 0), by positivity,
+  refine ⟨ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹ * (max CT 0 * ‖P‖), by positivity,
     fun θ ↦ ?_⟩
   have hL := Lp.linearRepr_ae_eq ℝ (P θ)
   -- The framed disc form is almost everywhere strongly measurable on the disc.
@@ -262,13 +265,12 @@ theorem exists_endFormENorm_sphereNodeDiscForm_le (hρ₀ : 0 < ρ₀) (hrtop : 
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
       (mul_le_mul_of_nonneg_right ((hCT w hw).trans (le_max_left _ _)) (norm_nonneg _))
   have h₂ : eLpNorm (Lp.linearRepr ℝ (P θ)) r (volume.restrict (closedBall 0 ρ₀)) ≤
-      ENNReal.ofReal (max CP 0 * ‖θ‖) := by
-    rw [eLpNorm_congr_ae hL]
-    exact (hCP θ).trans (ENNReal.ofReal_le_ofReal
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)))
+      ENNReal.ofReal (‖P‖ * ‖θ‖) := by
+    rw [eLpNorm_congr_ae hL, ← Lp.eNorm_def, ← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal (P.le_opNorm θ)
   refine (endFormENorm_comp_fderiv_neckExp_le hρ₀ hr0 hrtop hm).trans ?_
   calc _ ≤ ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) *
-        (ENNReal.ofReal (max CT 0) * ENNReal.ofReal (max CP 0 * ‖θ‖)) := by
+        (ENNReal.ofReal (max CT 0) * ENNReal.ofReal (‖P‖ * ‖θ‖)) := by
         gcongr
         exact h₁.trans (by gcongr)
     _ = _ := by

@@ -44,6 +44,12 @@ noncomputable def linearRepr : Lp E p μ →ₗ[𝕜] α → E :=
     ⇑(Module.Basis.ofVectorSpace 𝕜 (Lp E p μ) j)
 
 variable (𝕜) in
+theorem linearRepr_def :
+    linearRepr 𝕜 = (Module.Basis.ofVectorSpace 𝕜 (Lp E p μ)).constr 𝕜 fun j ↦
+      ⇑(Module.Basis.ofVectorSpace 𝕜 (Lp E p μ) j) :=
+  (rfl)
+
+variable (𝕜) in
 /-- The linear representative `linearRepr 𝕜 f` of an `Lᵖ` class `f` agrees with `f` almost
 everywhere. -/
 theorem linearRepr_ae_eq (f : Lp E p μ) : linearRepr 𝕜 f =ᵐ[μ] f := by
@@ -54,7 +60,7 @@ theorem linearRepr_ae_eq (f : Lp E p μ) : linearRepr 𝕜 f =ᵐ[μ] f := by
   induction hf using Submodule.span_induction with
   | mem g hg =>
     obtain ⟨j, rfl⟩ := hg
-    rw [linearRepr, b.constr_basis]
+    rw [linearRepr_def, b.constr_basis]
   | zero => rw [map_zero]; exact (coeFn_zero E p μ).symm
   | add g h _ _ hg hh => rw [map_add]; exact (hg.add hh).trans (coeFn_add g h).symm
   | smul c g _ hg => rw [map_smul]; exact (hg.const_smul c).trans (coeFn_smul c g).symm
