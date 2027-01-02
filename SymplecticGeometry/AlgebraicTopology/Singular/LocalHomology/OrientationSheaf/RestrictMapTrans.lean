@@ -107,19 +107,19 @@ theorem pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeom
     𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
     (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) g' (ContinuousMap.subtypeVal _) g hg'
     hj.isLocalHomeomorph hg rfl
-  have hc₁' := (Iso.comp_inv_eq _).1 hc₁
   -- the comparison along `f` through the one along `Y° → N`, with `Y°` charted on `E`
   let := h.interiorChartedSpace hE
   have hc₂ := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k 𝓘(ℝ, E) 𝓘(ℝ, E) I g'
     ((ContinuousMap.inclusion hYN).comp (ContinuousMap.subtypeVal _)) f hg' hij hf e
-  have hc₂' := (Iso.comp_inv_eq _).1 hc₂
   -- the change of charts on `Y°` and on `Z`
-  have hch := pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
+  have hch :=
+    pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
     k 𝓘(ℝ, E) 𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) 𝓘(ℝ, E)
     𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) hfr
     ModelWithCorners.interior_eq_interior_of_boundaryless
     ModelWithCorners.interior_eq_interior_of_boundaryless g' hg'
-  have hY := pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
+  have hY :=
+    pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
     k I h hYN hopen hE
   have k₁ := congrArg (fun t ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g')).map
     (orientationSheafPullbackIsoOfIsLocalHomeomorph k
@@ -137,10 +137,80 @@ theorem pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeom
   rw [TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map e₁, Category.assoc,
     Category.assoc, ← k₁, ← Functor.map_comp_assoc, hY, Functor.map_comp, Functor.map_comp,
     Category.assoc, Category.assoc]
+  -- `refine` rather than `rw`: the charts of `Y°` in `hch` and in the goal agree only by
+  -- unfolding
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _ hch))).trans ?_
   rw [reassoc_of% k₂]
   rw [TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app_assoc,
     TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app_assoc]
+
+/-- **Transitivity of the restriction map of orientation sheaves.** Let `(V, C)` and `(Y, B)` be
+Hausdorff manifolds with boundary of dimension `n` with `Y ⊆ V ⊆ N`, `V ∖ C` open in `N`, and
+`Y ∖ B` open in `V` and in `N`. Then the restriction map from `N` to `Y` is the identification
+`(Y → N)^* ≅ (Y → V)^* (V → N)^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, followed by the inverse
+image along `Y → V` of the restriction map from `N` to `V`, read in the library's orientation
+sheaf of `V` through `orientationSheaf_def`, and by the restriction map from `V`, charted by
+`hV.chartedSpace`, to `Y`. -/
+theorem orientationSheafRestrictMap_trans {V C : Set X} [T2Space V]
+    (hV : IsManifoldBoundaryPair V C n) (h : IsManifoldBoundaryPair Y B n) (hYV : Y ⊆ V)
+    (hVN : V ⊆ N) (hopenV : IsOpen ((↑) ⁻¹' (V \ C) : Set N))
+    (hopenYV : IsOpen ((↑) ⁻¹' (Y \ B) : Set V)) (hopenYN : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
+    (hE : finrank ℝ E = n.toNat) :
+    h.orientationSheafRestrictMap k I (hYV.trans hVN) hopenYN hE =
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+          (f := TopCat.ofHom (ContinuousMap.inclusion hYV))
+          (g := TopCat.ofHom (ContinuousMap.inclusion hVN))
+          (h := TopCat.ofHom (ContinuousMap.inclusion (hYV.trans hVN))) rfl).inv.app
+          (SymplecticGeometry.orientationSheaf k N I) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYV))).map
+          (hV.orientationSheafRestrictMap k I hVN hopenV hE ≫ eqToHom (hV.orientationSheaf_def k)) ≫
+        letI := hV.chartedSpace
+        h.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) hYV hopenYV
+          Module.finrank_ulift_euclideanSpace_fin := by
+  let := h.chartedSpace
+  let := hV.chartedSpace
+  have hYN := hYV.trans hVN
+  have hj := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y
+  have hjB (y : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) : (y.val : X) ∉ B :=
+    (Set.ext_iff.1 h.interior_chartedSpace y).1 y.property
+  -- both sides are compared after the inverse image along the inclusion `j : Y° → Y`
+  rw [← cancel_mono (eqToHom (h.orientationSheaf_def k))]
+  refine orientationSheaf_hom_ext_of_pullback_map k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+    (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun y hy ↦ ⟨⟨y, hy⟩, rfl⟩) ?_
+  rw [← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+    𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
+    (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (ContinuousMap.subtypeVal _)
+    hj.isLocalHomeomorph).hom]
+  -- the restriction map from `V` to `Y` on `Y°`
+  have hYV' :=
+    pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeomorph_of_notMem
+    k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) h hYV hopenYV
+    Module.finrank_ulift_euclideanSpace_fin (ContinuousMap.subtypeVal _) hj.isLocalHomeomorph hjB
+    _ (isOpenEmbedding_inclusion_comp_subtypeVal h hYV hopenYV).isLocalHomeomorph rfl
+  -- `Y°` charted on `E`
+  let := h.interiorChartedSpace hE
+  have hf := (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopenYN).isLocalHomeomorph
+  -- the restriction map from `N` to `Y` on `Y°`
+  have hYN' :=
+    pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeomorph_of_notMem
+    k I h hYN hopenYN hE (ContinuousMap.subtypeVal _) hj.isLocalHomeomorph hjB _ hf rfl
+  -- the restriction map from `N` to `V` on `Y°`, through `Y° → V`
+  have hVN' :=
+    pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeomorph_of_notMem
+    k I hV hVN hopenV hE _
+    (isOpenEmbedding_inclusion_comp_subtypeVal h hYV hopenYV).isLocalHomeomorph
+    (fun y ↦ ?_) _ hf rfl
+  · simp only [Functor.map_comp, Category.assoc] at hYN' hYV' hVN' ⊢
+    rw [hYN', hYV', TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
+      TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc, reassoc_of% hVN', eqToHom_trans,
+      TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app_assoc]
+    -- `erw`: the objects of the triple pullback in the goal are written differently from those
+    -- of the lemma, and agree only by unfolding
+    open TopCat.Sheaf in
+    erw [pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app_assoc]
+  · exact (Set.ext_iff.1 hV.interior_chartedSpace _).1
+      (inclusion_mem_interior (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) h hYV hopenYV
+        Module.finrank_ulift_euclideanSpace_fin y)
 
 end TauCeti.IsManifoldBoundaryPair
 
