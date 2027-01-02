@@ -32,7 +32,7 @@ about `0` under `y ↦ σ + κ y`. Finally, if centres `sₖ` tend to `z`, radii
 `TauCeti.eventually_forall_equivRealProdCLM_mem_closedBall`; hence for all small enough `ρ > 0`
 the discs `|w - sₖ| ≤ ρ` eventually lie in `U`. A bounded set of `ℝ × ℝ` lies in the real
 coordinates of a disc about `0`, and the open disc of radius `R` about `0` lies in the closed
-square of radius `R`. The real coordinates, as a continuous linear map, have norm at most one.
+square of radius `R`. The real coordinates, as a continuous linear map, have norm one.
 
 ## Main results
 
@@ -48,7 +48,7 @@ square of radius `R`. The real coordinates, as a continuous linear map, have nor
   the real coordinates of a disc of `ℂ` about `0`;
 * `Complex.preimage_equivRealProdCLM_symm_ball_subset_closedBall`: the open disc of radius `R`
   about `0`, read in the real coordinates, lies in the closed square of radius `R`;
-* `Complex.norm_equivRealProdCLM_le_one`: the real coordinates have operator norm at most one;
+* `Complex.equivRealProdCLM_norm`: the real coordinates have operator norm one;
 * `Complex.fderiv_comp_im_prod`, `Complex.norm_fderiv_comp_im_prod_le` and
   `Complex.norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le`: the chain rule for
   `z ↦ g (z.im, w z)`, a map on `ℝ × V` read on `ℂ` along its first coordinate, and two bounds
@@ -161,11 +161,13 @@ theorem preimage_equivRealProdCLM_symm_ball_subset_closedBall (R : ℝ) :
     equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R ⊆ closedBall 0 R := fun _ hy ↦
   TauCeti.setOf_norm_equivRealProdCLM_symm_le_subset_closedBall R (mem_ball_zero_iff.1 hy).le
 
-/-- The real coordinates `Complex.equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ` have operator norm at most
-one, for the sup norm of `ℝ × ℝ`; this is Mathlib's pointwise `Complex.equivRealProd_apply_le`. -/
-theorem norm_equivRealProdCLM_le_one : ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)‖ ≤ 1 :=
-  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
-    simpa using equivRealProd_apply_le z
+/-- The real coordinates `Complex.equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ` have operator norm one, for
+the sup norm of `ℝ × ℝ`. The bound by one is Mathlib's pointwise `Complex.equivRealProd_apply_le`,
+and the norm is attained at `1`. -/
+theorem equivRealProdCLM_norm : ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)‖ = 1 := by
+  refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
+    simpa using equivRealProd_apply_le z) ?_
+  simpa using (equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ).le_opNorm 1
 
 section CompImProd
 

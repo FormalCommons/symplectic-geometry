@@ -45,12 +45,11 @@ norms of its classical iterated derivatives (`TauCeti.eLpNormWkp_eq_sum_eLpNorm_
 The translation by `(s, 0)` carries the unit square onto `W_s`, and preserves the measure and the
 derivatives, so the constant does not depend on `s`; the change of variables `ℂ ≃ ℝ × ℝ` does not
 increase the norms of the derivatives (`ContinuousLinearEquiv.norm_iteratedFDeriv_comp_right_le`).
-The open square about `W_s` is the ball of radius one about its centre for the norm of `ℝ × ℝ`.
-It lies in three periods of a window of width two
-(`TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_of_periodic`), and the unit windows
-`W_{s - 1}`, `W_s`, `W_{s + 1}` cover that window. This passage from the disc to the windows
-follows the proof of `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_add_eLpNorm_jet` in
-`Cylinder/Embedding.lean`, which treats order one with `p = 2`.
+The open square about `W_s` is the ball of radius one about its centre for the norm of `ℝ × ℝ`,
+and `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_of_periodic` bounds the
+`Lᵖ` norm of the periodic iterated jet on it by its norms on `W_{s - 1}`, `W_s` and `W_{s + 1}`.
+The proof has the shape of that of `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_add_eLpNorm_jet`
+in `Cylinder/Embedding.lean`, which treats order one with `p = 2`.
 
 The bound for the first jet applies the first bound to `ξ` and to `Dξ`; the iterated jet of `Dξ`
 of order `k` is bounded by that of `ξ` of order `k + 1` (`norm_iteratedFDeriv_fderiv`).
@@ -131,10 +130,6 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_iteratedJet [FiniteDimensional ℝ F] 
     have h : ((s + 1 / 2 : ℝ), (1 / 2 : ℝ)) = ((1 / 2 : ℝ), (1 / 2 : ℝ)) + (s, 0) := by
       simp [add_comm]
     simp only [T, W, mem_preimage, TopologicalSpace.Opens.coe_mk, mem_ball, h, dist_add_right]
-  -- The iterated jet of `ξ` has period one in `t`.
-  have hP : Function.Periodic ξ ((0 : ℝ), (1 : ℝ)) := fun ⟨a, b⟩ ↦ by simpa using hper a b
-  have hJper : ∀ a b : ℝ, iteratedJet k ξ (a, b + 1) = iteratedJet k ξ (a, b) := fun a b ↦
-    funext fun j ↦ by simpa using hP.iteratedFDeriv (𝕜 := ℝ) j (a, b)
   -- The derivatives of `ξ` read in the chart are bounded by the iterated jet of `ξ`.
   have hpt : ∀ l ≤ k, ∀ z, ‖iteratedFDeriv ℝ l (ξ ∘ T) z‖ ≤ ‖iteratedJet k ξ (T z)‖ := by
     intro l hl z
@@ -143,20 +138,9 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_iteratedJet [FiniteDimensional ℝ F] 
     refine (e.norm_iteratedFDeriv_comp_right_le _ z l).trans ?_
     rw [iteratedFDeriv_comp_add_right]
     refine (mul_le_of_le_one_left (norm_nonneg _)
-      (pow_le_one₀ (norm_nonneg _) Complex.norm_equivRealProdCLM_le_one)).trans ?_
-    simpa using norm_le_pi_norm (iteratedJet k ξ (T z)) ⟨l, Nat.lt_succ_of_le hl⟩
+      (pow_le_one₀ (norm_nonneg _) Complex.equivRealProdCLM_norm.le)).trans ?_
+    exact norm_iteratedFDeriv_le_norm_iteratedJet hl (T z)
   have hTd : ContDiff ℝ k T := e.contDiff.add contDiff_const
-  set w : Fin 3 → Set (ℝ × ℝ) :=
-    ![Icc (s - 1) s ×ˢ Icc 0 1, Icc s (s + 1) ×ˢ Icc 0 1, Icc (s + 1) (s + 2) ×ˢ Icc 0 1]
-  have hcover : Ioo ((s + 1 / 2, (1 / 2 : ℝ)).1 - 1) ((s + 1 / 2, (1 / 2 : ℝ)).1 + 1) ×ˢ
-      Icc (0 : ℝ) 1 ⊆ ⋃ i, w i := by
-    rintro ⟨a, b⟩ ⟨⟨h₁, h₂⟩, hb⟩
-    rw [mem_iUnion]
-    rcases le_total a s with h | h
-    · exact ⟨0, ⟨by linarith, h⟩, hb⟩
-    rcases le_total a (s + 1) with h' | h'
-    · exact ⟨1, ⟨h, h'⟩, hb⟩
-    · exact ⟨2, ⟨h', by linarith⟩, hb⟩
   calc eLpNorm ξ r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1))
       = eLpNorm (ξ ∘ T) r (volume.restrict V) := by
         rw [← hV, hT.eLpNorm_comp_restrict_preimage hTe]
@@ -176,18 +160,16 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_iteratedJet [FiniteDimensional ℝ F] 
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, ← hW,
           hT.eLpNorm_comp_restrict_preimage hTe]
     _ ≤ C₀ * (((k + 1 : ℕ) : ℝ≥0∞) *
-          (3 * ∑ i, eLpNorm (iteratedJet k ξ) p (volume.restrict (w i)))) := by
+          (3 * (eLpNorm (iteratedJet k ξ) p (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) +
+            eLpNorm (iteratedJet k ξ) p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) +
+            eLpNorm (iteratedJet k ξ) p
+              (volume.restrict (Icc (s + 1) (s + 2) ×ˢ Icc 0 1))))) := by
         gcongr
-        exact (TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_of_periodic
-          (continuous_iteratedJet hξ).stronglyMeasurable hJper hp _).trans
-          (by
-            gcongr
-            exact eLpNorm_restrict_le_sum_of_subset_iUnion _ (by exact_mod_cast hp) hcover)
+        exact TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_of_periodic
+          (continuous_iteratedJet hξ).stronglyMeasurable (iteratedJet_add_one_of_periodic k hper)
+          hp s
     _ = _ := by
-        rw [Fin.sum_univ_three]
         push_cast
-        simp only [w, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
         ring
 
 /-- **The Sobolev embedding of order `k` on unit windows, for the first jet.** Let `F` be

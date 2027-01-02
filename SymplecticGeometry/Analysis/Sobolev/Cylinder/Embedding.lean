@@ -34,6 +34,9 @@ gives.
 * `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_of_periodic`: the `Lᵖ` norm on a
   ball of radius one of a function of period one in `t` is at most three times its `Lᵖ` norm on a
   window of width two.
+* `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_of_periodic`: the same norm on
+  the ball of radius one about the centre of `W_s` is at most three times the sum of its `Lᵖ`
+  norms on `W_{s - 1}`, `W_s` and `W_{s + 1}`, where `W_r = [r, r + 1] × [0, 1]`.
 * `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_eLpNorm_jet_restrict_ball`: for `1 ≤ q < ∞`,
   `‖ξ‖_{L^q([s, s + 1] × [0, 1])} ≤ C ‖jet ξ‖_{L²(B)}` for every `C¹` map `ξ`, periodic or not,
   where `B` is the ball of radius one about the centre of the window.
@@ -105,6 +108,37 @@ theorem eLpNorm_restrict_ball_le_three_mul_of_periodic {E : Type*} [NormedAddCom
     ENNReal.coe_ne_top hf.aestronglyMeasurable (w := f)
     ((setLIntegral_ball_le_three_mul_setLIntegral_Ioo_prod_of_periodic
       (fun s t ↦ by rw [hper]) z).trans (by gcongr; simpa using h3))
+
+/-- **`Lᵖ` norms over unit balls of the cylinder and unit windows.** For `1 ≤ p < ∞`, the `Lᵖ`
+norm over the ball of radius one about the centre `(s + 1 / 2, 1 / 2)` of the window
+`W_s = [s, s + 1] × [0, 1]` of a strongly measurable function of period one in `t` is at most
+three times the sum of its `Lᵖ` norms on `W_{s - 1}`, `W_s` and `W_{s + 1}`. -/
+theorem eLpNorm_restrict_ball_le_three_mul_add_of_periodic {E : Type*} [NormedAddCommGroup E]
+    {f : ℝ × ℝ → E} (hf : StronglyMeasurable f) (hper : ∀ s t, f (s, t + 1) = f (s, t))
+    {p : ℝ≥0} (hp : 1 ≤ p) (s : ℝ) :
+    eLpNorm f p (volume.restrict (ball (s + 1 / 2, 1 / 2) 1)) ≤
+      3 * (eLpNorm f p (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) +
+        eLpNorm f p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) +
+        eLpNorm f p (volume.restrict (Icc (s + 1) (s + 2) ×ˢ Icc 0 1))) := by
+  have hp' : (1 : ℝ≥0∞) ≤ p := by exact_mod_cast hp
+  set w : Fin 3 → Set (ℝ × ℝ) :=
+    ![Icc (s - 1) s ×ˢ Icc 0 1, Icc s (s + 1) ×ˢ Icc 0 1, Icc (s + 1) (s + 2) ×ˢ Icc 0 1]
+  have hcover : Ioo (s + 1 / 2 - 1) (s + 1 / 2 + 1) ×ˢ Icc (0 : ℝ) 1 ⊆ ⋃ i, w i := by
+    rintro ⟨a, b⟩ ⟨⟨h₁, h₂⟩, hb⟩
+    rw [mem_iUnion]
+    rcases le_total a s with h | h
+    · exact ⟨0, ⟨by linarith, h⟩, hb⟩
+    rcases le_total a (s + 1) with h' | h'
+    · exact ⟨1, ⟨h, h'⟩, hb⟩
+    · exact ⟨2, ⟨h', by linarith⟩, hb⟩
+  calc eLpNorm f p (volume.restrict (ball (s + 1 / 2, 1 / 2) 1))
+      ≤ 3 * ∑ i, eLpNorm f p (volume.restrict (w i)) :=
+        (eLpNorm_restrict_ball_le_three_mul_of_periodic hf hper hp _).trans
+          (by gcongr; exact eLpNorm_restrict_le_sum_of_subset_iUnion _ hp' hcover)
+    _ = _ := by
+        rw [Fin.sum_univ_three]
+        simp only [w, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+          Matrix.head_cons, Matrix.tail_cons]
 
 /-- **The Sobolev embedding on unit windows, local form.** For `1 ≤ q < ∞` there is a constant
 `C` such that every `C¹` map `ξ : ℝ × ℝ → V` satisfies, for every `s`,
