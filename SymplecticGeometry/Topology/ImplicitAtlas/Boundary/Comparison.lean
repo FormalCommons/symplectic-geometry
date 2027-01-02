@@ -255,6 +255,7 @@ of the virtual complex of dimension `d`. The square of diagrams
 (`boundaryPartialVirtualDiagramι_comp_partialVirtualDiagramReindexIso_hom`) has no sign; the sign
 `(-1)^d` is the one between Tau Ceti's reindexing of the virtual complex and the flag total of the
 reindexing of the partial virtual diagram (`virtualComplexReindexIso_hom_eq`). -/
+@[reassoc]
 theorem boundaryPartialVirtualDiagramTotalIso_hom_comp_whiskerRight_intervalDiagramTotalMap :
     (𝒜.boundaryPartialVirtualDiagramTotalIso k hΓ B).hom ≫
         Functor.whiskerRight (TopCat.KPresheaf.intervalDiagramTotalMap

@@ -38,6 +38,8 @@ The comparison of pushforward of sheaves with pushforward of K-sheaves is in
   K-presheaves along a composite and along equal maps.
 * `TopCat.KPresheaf.pushforwardIsoPullbackSymm`: pushforward of K-presheaves along a homeomorphism
   is pullback along its inverse.
+* `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp`: pushforward along a map `e ≫ g ≫ i`, with `e`
+  a homeomorphism, is pullback along `e.symm` followed by pushforward along `g` and then `i`.
 
 ## References
 
@@ -181,6 +183,37 @@ theorem pushforwardIsoPullbackSymm_inv_app_app (e : X ≃ₜ Y) (P : KPresheaf A
   -- the images of `K` under `e.symm` and under `(ofHom e.symm.toContinuousMap).hom` agree by
   -- definition
   rfl
+
+/-- **Pushforward along a map that factors through a homeomorphism.** For a homeomorphism
+`e : X ≃ₜ Y` and proper maps `g : Y ⟶ Z`, `i : Z ⟶ W` and `f : X ⟶ W` with `f = e ≫ g ≫ i`,
+pushing a K-presheaf forward along `f` is, naturally, pulling it back along `e.symm`, pushing it
+forward along `g` and then along `i`. It is `pushforwardEq h`, the inverse of `pushforwardComp`
+for `e` and `g ≫ i`, `pushforwardIsoPullbackSymm e`, and the inverse of `pushforwardComp` for `g`
+and `i`. -/
+def pushforwardIsoPullbackSymmComp {W : TopCat.{w}} (e : X ≃ₜ Y) {g : Y ⟶ Z} (pg : IsProperMap g)
+    {i : Z ⟶ W} (pi : IsProperMap i) {f : X ⟶ W} (pf : IsProperMap f)
+    (h : f = ofHom e.toContinuousMap ≫ g ≫ i) :
+    pushforward (A := A) f pf ≅
+      pullback (ofHom e.symm.toContinuousMap) ⋙ pushforward g pg ⋙ pushforward i pi :=
+  pushforwardEq h pf ((pi.comp pg).comp e.isProperMap) ≪≫
+    (pushforwardComp (f := ofHom e.toContinuousMap) e.isProperMap (g := g ≫ i)
+      (pi.comp pg)).symm ≪≫
+    Functor.isoWhiskerRight (pushforwardIsoPullbackSymm e) _ ≪≫
+    Functor.isoWhiskerLeft _ (pushforwardComp pg pi).symm
+
+/-- `pushforwardIsoPullbackSymmComp e pg pi pf h` is `pushforwardEq h`, then the inverse of
+`pushforwardComp` for `e` and `g ≫ i`, then `pushforwardIsoPullbackSymm e`, then the inverse of
+`pushforwardComp` for `g` and `i`. -/
+theorem pushforwardIsoPullbackSymmComp_def {W : TopCat.{w}} (e : X ≃ₜ Y) {g : Y ⟶ Z}
+    (pg : IsProperMap g) {i : Z ⟶ W} (pi : IsProperMap i) {f : X ⟶ W} (pf : IsProperMap f)
+    (h : f = ofHom e.toContinuousMap ≫ g ≫ i) :
+    pushforwardIsoPullbackSymmComp (A := A) e pg pi pf h =
+      pushforwardEq h pf ((pi.comp pg).comp e.isProperMap) ≪≫
+        (pushforwardComp (f := ofHom e.toContinuousMap) e.isProperMap (g := g ≫ i)
+          (pi.comp pg)).symm ≪≫
+        Functor.isoWhiskerRight (pushforwardIsoPullbackSymm e) _ ≪≫
+        Functor.isoWhiskerLeft _ (pushforwardComp pg pi).symm :=
+  (rfl)
 
 end TopCat.KPresheaf
 

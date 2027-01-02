@@ -34,16 +34,21 @@ partial complexes of `𝒜`, the source of the boundary chain map of the cone in
 
 * `pushforwardBoundaryFaceIso hs`: pushing a K-presheaf on `X^≤s` forward to `X` is pulling it back
   along the inverse of `boundaryRestrictBaseHomeomorph hs`, pushing it forward to `∂X`, and pushing
-  that forward to `X`.
+  that forward to `X`. It is `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp` for these maps.
+* `partialVirtualDiagramBoundaryFaceCutInclusion hs k hΓ n B`: the map from the pushforward to `∂X`
+  of the interval diagram of partial virtual complexes of the cut `τ.restrictAtlas ⟨s, hs⟩` to that
+  of the boundary atlas, `TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion`
+  for that subthickening.
 * `partialVirtualDiagramBoundaryFaceInclusion hs k hΓ n B`: the map from the pushforward along
   `X^≤s → X` of the interval diagram of partial virtual complexes of `σ.restrictAtlas s` to the
   pushforward along `∂X → X` of that of the boundary atlas, both in the virtual dimension `n`. It is
   the composite of `pushforwardBoundaryFaceIso hs`, the map of diagrams of the isomorphism from a
   transport `TauCeti.ImplicitAtlas.Core.Iso.transportPartialVirtualDiagramHom` of
-  `boundaryRestrictAtlasIso hs`, and the inclusion of the cut in the boundary atlas
-  `TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion`. In the virtual dimension
-  `d - 1` its target is Tau Ceti's `boundaryPartialVirtualDiagram`.
-* `virtualComplexBoundaryFaceInclusion hs hdim k hΓ B`: the map of K-presheaves on `X` from the
+  `boundaryRestrictAtlasIso hs`, and `partialVirtualDiagramBoundaryFaceCutInclusion hs`
+  (`partialVirtualDiagramBoundaryFaceInclusion_def`, and at each interval
+  `partialVirtualDiagramBoundaryFaceInclusion_app`). In the virtual dimension `d - 1` its target is
+  Tau Ceti's `boundaryPartialVirtualDiagram`.
+* `virtualComplexBoundaryFaceInclusion hs k hΓ B hdim`: the map of K-presheaves on `X` from the
   pushforward along `X^≤s → X` of the virtual complex `C_vir(−; B)` of `σ.restrictAtlas s`, in its
   virtual dimension `dim s`, to the shift by `1` of the flag total, formed at `d + m_B`, of the
   boundary partial complexes `boundaryPartialComplexDiagram`. It reads the virtual complex in the
@@ -72,9 +77,12 @@ partial complexes of `𝒜`, the source of the boundary chain map of the cone in
 The cut `τ.restrictAtlas ⟨s, hs⟩` is Tau Ceti's restriction of the boundary atlas to a
 subthickening, with the same regular loci, only by definition, so this file imports with
 `import all` the modules of Tau Ceti that define `restrictAtlas`, `boundaryAtlas` and
-`ImplicitAtlas.Core.restrictRegLocus`, as `CellLike/StratumInclusion.lean` does. The construction
-follows `partialVirtualDiagramBoundaryIicInclusion` and `pushforwardBoundaryIicIso` of that file,
-with `∂X` in place of the boundary of a larger closed stratum.
+`ImplicitAtlas.Core.restrictRegLocus`, as `CellLike/StratumInclusion.lean` does. For the same
+reason the inclusion of the cut is a definition of its own,
+`partialVirtualDiagramBoundaryFaceCutInclusion`: the statements of the `_def` and `_app` lemmas of
+`partialVirtualDiagramBoundaryFaceInclusion` name it, and only its body unfolds the cut. The
+construction follows `partialVirtualDiagramBoundaryIicInclusion` and `pushforwardBoundaryIicIso`
+of that file, with `∂X` in place of the boundary of a larger closed stratum.
 
 ## References
 
@@ -103,24 +111,11 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   (hs : s ∈ bdS) {C : Type*} [Category C] (k : Type u) [CommRing k]
   (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (n : ℤ) (B : Finset A)
 
-omit [Finite S] in
-/-- For a boundary face `s`, the inclusion in `X`, through `∂X`, of the base of
-`σ.boundaryStratification.restrictAtlas ⟨s, hs⟩` is proper. -/
-theorem isProperMap_ofHom_subtypeVal_comp_boundaryRestrictBase :
-    IsProperMap ⇑(TopCat.ofHom (ContinuousMap.subtypeVal
-        (σ.boundaryStratification.baseStratum ⁻¹' Iic ⟨s, hs⟩)) ≫
-      TopCat.ofHom (ContinuousMap.subtypeVal bd)) :=
-  𝒜.isClosed_baseBoundary.isProperMap_subtypeVal.comp
-    (isStratification_iff.1 σ.boundaryStratification.isStratification_baseStratum
-      _).isProperMap_ofHom_subtypeVal
-
 /-- **Pushforward from the closed stratum of a boundary face through `∂X`.** For a boundary face
 `s`, pushing a K-presheaf on `X^≤s` forward to `X` is, naturally, pulling it back along the
 inverse of `boundaryRestrictBaseHomeomorph hs`, pushing it forward to `∂X`, and pushing that
-forward along `∂X → X`: the inclusion `X^≤s → X` factors through these maps
-(`TopCat.KPresheaf.pushforwardEq`, `TopCat.KPresheaf.pushforwardComp`), and pushforward along a
-homeomorphism is pullback along its inverse
-(`TopCat.KPresheaf.pushforwardIsoPullbackSymm`). -/
+forward along `∂X → X`: the inclusion `X^≤s → X` is the composite of the base homeomorphism and
+these inclusions (`TopCat.KPresheaf.pushforwardIsoPullbackSymmComp`). -/
 def pushforwardBoundaryFaceIso :
     TopCat.KPresheaf.pushforward (A := C)
         (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
@@ -133,42 +128,40 @@ def pushforwardBoundaryFaceIso :
             _).isProperMap_ofHom_subtypeVal ⋙
         TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
           𝒜.isClosed_baseBoundary.isProperMap_subtypeVal :=
-  TopCat.KPresheaf.pushforwardEq
-      (f' := TopCat.ofHom (σ.boundaryRestrictBaseHomeomorph hs).toContinuousMap ≫
-        (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ TopCat.ofHom (ContinuousMap.subtypeVal bd)))
-      (by ext x; simp) _
-      -- the proof of properness is typed through the functions underlying the composites
-      (by exact (σ.isProperMap_ofHom_subtypeVal_comp_boundaryRestrictBase hs).comp
-            (σ.boundaryRestrictBaseHomeomorph hs).isProperMap) ≪≫
-    (TopCat.KPresheaf.pushforwardComp (σ.boundaryRestrictBaseHomeomorph hs).isProperMap
-      (σ.isProperMap_ofHom_subtypeVal_comp_boundaryRestrictBase hs)).symm ≪≫
-    Functor.isoWhiskerRight (TopCat.KPresheaf.pushforwardIsoPullbackSymm (X := TopCat.of _)
-      (Y := TopCat.of _) (σ.boundaryRestrictBaseHomeomorph hs)) _ ≪≫
-    Functor.isoWhiskerLeft _ (TopCat.KPresheaf.pushforwardComp _
-      𝒜.isClosed_baseBoundary.isProperMap_subtypeVal).symm
+  TopCat.KPresheaf.pushforwardIsoPullbackSymmComp (X := TopCat.of _) (Y := TopCat.of _)
+    (σ.boundaryRestrictBaseHomeomorph hs) _ _ _ (by ext x; simp)
 
 omit [Finite S] in
-/-- `pushforwardBoundaryFaceIso` is `TopCat.KPresheaf.pushforwardEq`, then the inverse of
-`TopCat.KPresheaf.pushforwardComp` for the base homeomorphism, then
-`TopCat.KPresheaf.pushforwardIsoPullbackSymm`, then the inverse of
-`TopCat.KPresheaf.pushforwardComp` for the inclusion of the base of the cut in `∂X`. -/
+/-- `pushforwardBoundaryFaceIso` is `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp` for the base
+homeomorphism `boundaryRestrictBaseHomeomorph hs` and the inclusions of the base of the cut in
+`∂X` and of `∂X` in `X`. -/
 theorem pushforwardBoundaryFaceIso_def :
     σ.pushforwardBoundaryFaceIso hs (C := C) =
-      TopCat.KPresheaf.pushforwardEq
-          (f' := TopCat.ofHom (σ.boundaryRestrictBaseHomeomorph hs).toContinuousMap ≫
-            (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
-              TopCat.ofHom (ContinuousMap.subtypeVal bd)))
-          (by ext x; simp) _
-          -- the proof of properness is typed through the functions underlying the composites
-          (by exact (σ.isProperMap_ofHom_subtypeVal_comp_boundaryRestrictBase hs).comp
-                (σ.boundaryRestrictBaseHomeomorph hs).isProperMap) ≪≫
-        (TopCat.KPresheaf.pushforwardComp (σ.boundaryRestrictBaseHomeomorph hs).isProperMap
-          (σ.isProperMap_ofHom_subtypeVal_comp_boundaryRestrictBase hs)).symm ≪≫
-        Functor.isoWhiskerRight (TopCat.KPresheaf.pushforwardIsoPullbackSymm (X := TopCat.of _)
-          (Y := TopCat.of _) (σ.boundaryRestrictBaseHomeomorph hs)) _ ≪≫
-        Functor.isoWhiskerLeft _ (TopCat.KPresheaf.pushforwardComp _
-          𝒜.isClosed_baseBoundary.isProperMap_subtypeVal).symm :=
+      TopCat.KPresheaf.pushforwardIsoPullbackSymmComp (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.boundaryRestrictBaseHomeomorph hs) _ _ _ (by ext x; simp) :=
   (rfl)
+
+/-- **The cut of a boundary face in the boundary atlas.** For a boundary face `s`, the map from the
+pushforward along the inclusion of its base in `∂X` of the interval diagram of partial virtual
+complexes of the cut `σ.boundaryStratification.restrictAtlas ⟨s, hs⟩` to that of the boundary atlas
+`𝒜.boundaryAtlas`, both in the virtual dimension `n`. It is
+`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion` for that subthickening of
+the boundary atlas. -/
+def partialVirtualDiagramBoundaryFaceCutInclusion :
+    (σ.boundaryStratification.restrictAtlas ⟨s, hs⟩).partialVirtualDiagram k hΓ n B ⋙
+        TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+            (σ.boundaryStratification.baseStratum ⁻¹' Iic ⟨s, hs⟩)))
+          (isStratification_iff.1 σ.boundaryStratification.isStratification_baseStratum
+            _).isProperMap_ofHom_subtypeVal ⟶
+      𝒜.boundaryAtlas.partialVirtualDiagram k hΓ n B :=
+  -- `σ.boundaryStratification.restrictAtlas ⟨s, hs⟩` is, by definition, Tau Ceti's restriction of
+  -- the boundary atlas to a subthickening, and shrinking it to its own regular loci gives it back
+  ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion
+    (𝒜 := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
+    (hC := σ.boundaryStratification.isSubthickening_preimage_Iic _)
+    (hY := σ.boundaryStratification.preimage_stratum_empty_Iic _)
+    (σ.boundaryStratification.restrictAtlas ⟨s, hs⟩).toCore.isRegLocusShrinking_regLocus
+    (isStratification_iff.1 σ.boundaryStratification.isStratification_baseStratum _) k hΓ n B
 
 /-- **The map of interval diagrams of partial virtual complexes from the closed stratum of a
 boundary face to the boundary atlas.** For a boundary face `s`, a finite set `B` of indices and a
@@ -178,8 +171,7 @@ boundary atlas `𝒜.boundaryAtlas`. It is the composite of whiskered natural tr
 `pushforwardBoundaryFaceIso hs`, the map of diagrams of the isomorphism of atlases
 `boundaryRestrictAtlasIso hs` from a transport
 (`TauCeti.ImplicitAtlas.Core.Iso.transportPartialVirtualDiagramHom`), and the inclusion of the cut
-`σ.boundaryStratification.restrictAtlas ⟨s, hs⟩` in the boundary atlas
-(`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion`). -/
+in the boundary atlas, `partialVirtualDiagramBoundaryFaceCutInclusion hs`. -/
 def partialVirtualDiagramBoundaryFaceInclusion :
     (σ.restrictAtlas s).partialVirtualDiagram k hΓ n B ⋙
         TopCat.KPresheaf.pushforward
@@ -194,18 +186,48 @@ def partialVirtualDiagramBoundaryFaceInclusion :
           ((σ.boundaryRestrictAtlasIso hs).transportPartialVirtualDiagramHom
               (σ.boundaryRestrictAtlasIso_groupEquiv hs)
               (σ.boundaryRestrictAtlasIso_obstructionEquiv hs) k hΓ n B) _ ≫
-        -- `σ.boundaryStratification.restrictAtlas ⟨s, hs⟩` is, by definition, Tau Ceti's
-        -- restriction of the boundary atlas to a subthickening, and shrinking it to its own
-        -- regular loci gives it back
-        ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion
-          (𝒜 := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
-          (hC := σ.boundaryStratification.isSubthickening_preimage_Iic _)
-          (hY := σ.boundaryStratification.preimage_stratum_empty_Iic _)
-          (σ.boundaryStratification.restrictAtlas ⟨s, hs⟩).toCore.isRegLocusShrinking_regLocus
-          (isStratification_iff.1 σ.boundaryStratification.isStratification_baseStratum _)
-          k hΓ n B)
+        σ.partialVirtualDiagramBoundaryFaceCutInclusion hs k hΓ n B)
       (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
         𝒜.isClosed_baseBoundary.isProperMap_subtypeVal)
+
+/-- `partialVirtualDiagramBoundaryFaceInclusion` is the composite of `pushforwardBoundaryFaceIso`,
+the map of diagrams `transportPartialVirtualDiagramHom` of `boundaryRestrictAtlasIso hs`, and the
+inclusion `partialVirtualDiagramBoundaryFaceCutInclusion` of the cut in the boundary atlas. -/
+theorem partialVirtualDiagramBoundaryFaceInclusion_def :
+    σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ n B =
+      Functor.whiskerLeft _ (σ.pushforwardBoundaryFaceIso hs).hom ≫
+        Functor.whiskerRight
+          (Functor.whiskerRight
+              ((σ.boundaryRestrictAtlasIso hs).transportPartialVirtualDiagramHom
+                  (σ.boundaryRestrictAtlasIso_groupEquiv hs)
+                  (σ.boundaryRestrictAtlasIso_obstructionEquiv hs) k hΓ n B) _ ≫
+            σ.partialVirtualDiagramBoundaryFaceCutInclusion hs k hΓ n B)
+          (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
+            𝒜.isClosed_baseBoundary.isProperMap_subtypeVal) :=
+  (rfl)
+
+/-- The component at an interval of `partialVirtualDiagramBoundaryFaceInclusion` is the component
+of `pushforwardBoundaryFaceIso` at the partial virtual complex of `σ.restrictAtlas s`, followed by
+the pushforward along `∂X → X` of the pushforward to `∂X` of the component of
+`transportPartialVirtualDiagramHom` of `boundaryRestrictAtlasIso hs`, composed with the component
+of `partialVirtualDiagramBoundaryFaceCutInclusion hs`. -/
+theorem partialVirtualDiagramBoundaryFaceInclusion_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ n B).app x =
+      (σ.pushforwardBoundaryFaceIso hs).hom.app
+          (((σ.restrictAtlas s).partialVirtualDiagram k hΓ n B).obj x) ≫
+        (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
+            𝒜.isClosed_baseBoundary.isProperMap_subtypeVal).map
+          ((TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+              (σ.boundaryStratification.baseStratum ⁻¹' Iic ⟨s, hs⟩)))
+              (isStratification_iff.1 σ.boundaryStratification.isStratification_baseStratum
+                _).isProperMap_ofHom_subtypeVal).map
+            (((σ.boundaryRestrictAtlasIso hs).transportPartialVirtualDiagramHom
+              (σ.boundaryRestrictAtlasIso_groupEquiv hs)
+              (σ.boundaryRestrictAtlasIso_obstructionEquiv hs) k hΓ n B).app x) ≫
+          (σ.partialVirtualDiagramBoundaryFaceCutInclusion hs k hΓ n B).app x) := by
+  rw [partialVirtualDiagramBoundaryFaceInclusion_def, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app,
+    Functor.whiskerRight_app]
 
 variable {n}
 
@@ -264,6 +286,7 @@ its flag total with the flag total of the pushed-forward diagram, apply the map 
 and reindex this to the shift by `1` of the virtual complex of dimension `d` (Tau Ceti's
 `virtualComplexReindexIso`). The sign comes from
 `boundaryPartialVirtualDiagramTotalIso_hom_comp_whiskerRight_intervalDiagramTotalMap`. -/
+@[reassoc]
 theorem virtualComplexBoundaryFaceInclusion_comp_whiskerRight_intervalDiagramTotalMap
     (hdim : d = dim s + 1) :
     σ.virtualComplexBoundaryFaceInclusion hs k hΓ B hdim ≫
