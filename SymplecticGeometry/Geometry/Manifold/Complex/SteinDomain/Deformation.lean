@@ -26,7 +26,7 @@ the API of that condition.
 * `SymplecticGeometry.tames_mextDerivₗ_covectorComplexStructure_ofComplexManifold_iff`: on a
   complex manifold, with `J` its complex structure, `ω_φ` tames `J` exactly when `φ` is strictly
   plurisubharmonic at every point, since `ω_φ(v, J v)` is the metric
-  `SymplecticGeometry.leviMetric φ x v v`, four times the real part of the Levi form.
+  `SymplecticGeometry.leviMetric φ x v v`, that is `4 Re L_φ(v, v)`.
 * `SymplecticGeometry.tames_mextDerivₗ_covectorComplexStructure_comp`: along a diffeomorphism
   `h`, if `ω_φ` tames `J`, then the form of `φ ∘ h` for `J.pullback h` tames `J.pullback h`. It
   is the pull-back of `ω_φ` (`TauCeti.SmoothAlmostComplexStructure.mpullback_potentialForm`), so
