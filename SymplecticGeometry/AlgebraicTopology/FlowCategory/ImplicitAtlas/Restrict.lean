@@ -44,8 +44,8 @@ all indices, and a restriction of a restriction, with `𝒜` and with a single r
   isomorphisms are the identity.
   Both isomorphisms are compatible with the face compatibilities
   (`isoFace_restrictUnivStratIso`, `isoFace_restrictRestrictStratIso`).
-  The first is also compatible with the product compatibilities
-  (`isoProd_restrictUnivStratIso`).
+  Both are also compatible with the product compatibilities
+  (`isoProd_restrictUnivStratIso`, `isoProd_restrictRestrictStratIso`).
 
 ## Implementation notes
 
@@ -632,6 +632,77 @@ theorem isoFace_restrictRestrictStratIso {C : ∀ t, Set (B t)} (hC : (𝒜.rest
     (hsq₃ := Stratum.atlasIndex.faceInclusion_trans_restrict h s.val)
     (hr := Stratum.atlasIndex.restrict_trans_restrict C s.val)
     (hr₂ := Stratum.atlasIndex.restrict_trans_restrict C (s.val.face h)) ..
+
+open Classical CellLikeStratification in
+/-- **The double restriction is compatible with the product isomorphisms.** For sub-index-sets
+`C t ⊆ B t` satisfying the covering axiom for `𝒜.restrict B hB`, a product map `h` and strata
+`s₁`, `s₂`, the third compatibility of `(𝒜.restrict B hB).restrict C hC`, relabelled back along
+the equivalences of index sets of the two factors and composed on its source with
+`relabelProdIso` and `transportRelabelIso`, and on its target with `restrictRestrictStratIso` at
+the product stratum (through `relabelRelabelCongrIso`, along the product inclusions of index
+sets, which commute with these equivalences by `Stratum.atlasIndex.prodInclusion_trans_restrict`),
+is the transport of the product of `restrictRestrictStratIso` at `s₁` and at `s₂` followed by the
+third compatibility of `𝒜.restrict (fun t ↦ Subtype.val '' C t)`. It is
+`Iso.prod_relabelRelabelSymm_square`, the index sets being identified by
+`Stratum.atlasIndex.restrict_trans_restrict`. -/
+theorem isoProd_restrictRestrictStratIso {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Covers C)
+    {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (s₂ : D.strata t₂) :
+    ((relabelProdIso _ _ (((𝒜.restrict B hB).restrict C hC).strat t₁ s₁)
+        (((𝒜.restrict B hB).restrict C hC).strat t₂ s₂)
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm
+          (Equiv.sigmaCongrRight fun x : s₁.val.placesAbove ↦
+            Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective)).surjective)
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm
+          (Equiv.sigmaCongrRight fun x : s₂.val.placesAbove ↦
+            Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective)).surjective)
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+          (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))).symm
+        |>.transport (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)
+          (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
+      ((((((𝒜.restrict B hB).restrict C hC).strat t₁ s₁).prod
+          (((𝒜.restrict B hB).restrict C hC).strat t₂ s₂)).transportRelabelIso _
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+            (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))
+          (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
+      (((((𝒜.restrict B hB).restrict C hC).isoProd h s₁ s₂).relabel _
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+          (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))).trans
+      (((((𝒜.restrict B hB).restrict C hC).strat t
+          (FlowModule.strataProdMk h s₁ s₂)).relabelRelabelCongrIso _
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+            (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
+          ((restrictRestrictStratIso hB hC t (FlowModule.strataProdMk h s₁ s₂)).symm.toIso
+            |>.iUnion_footprint_eq_univ ((𝒜.restrict (fun t ↦ Subtype.val '' C t)
+              (hB.of_restrict hC)).iUnion_footprint_prodInclusion h s₁ s₂))
+          (Function.Embedding.equiv_symm_trans_eq_trans_equiv_symm (e := Equiv.sumCongr _ _)
+            (Function.Embedding.trans_equiv_eq_equiv_trans
+              (Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
+              (Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
+              (Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
+              (by
+                ext (a | b) <;>
+                [simpa using DFunLike.congr_fun
+                  (Stratum.atlasIndex.restrict_trans_restrict C s₁.val) a;
+                 simpa using DFunLike.congr_fun
+                  (Stratum.atlasIndex.restrict_trans_restrict C s₂.val) b])
+              (Stratum.atlasIndex.restrict_trans_restrict C
+                (Stratum.prod h s₁.val s₂.val))))).trans
+        ((restrictRestrictStratIso hB hC t (FlowModule.strataProdMk h s₁ s₂)).relabel
+          (Stratum.atlasIndex.prodInclusion (fun T ↦ Subtype.val '' C T) h s₁.val s₂.val) _)))) =
+    (((restrictRestrictStratIso hB hC t₁ s₁).prod (restrictRestrictStratIso hB hC t₂ s₂)).transport
+        (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)
+        (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
+      ((𝒜.restrict (fun t ↦ Subtype.val '' C t) (hB.of_restrict hC)).isoProd h s₁ s₂) := by
+  rw [isoProd_restrict, isoProdRelabel_def, isoProd_restrict, isoProdRelabel_def,
+    isoProd_restrict, isoProdRelabel_def]
+  exact Iso.prod_relabelRelabelSymm_square (𝒜.isoProd h s₁ s₂)
+    (hsq := Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
+    (hsq₂ := Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
+    (hsq₃ := Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
+    (hr₁ := Stratum.atlasIndex.restrict_trans_restrict C s₁.val)
+    (hr₂ := Stratum.atlasIndex.restrict_trans_restrict C s₂.val)
+    (hr := Stratum.atlasIndex.restrict_trans_restrict C (Stratum.prod h s₁.val s₂.val)) ..
 
 end restrict
 
