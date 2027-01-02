@@ -74,11 +74,8 @@ theorem exists_mem_nhds_inter_regStratumIio_subset_union [Finite S] (hst : s < t
       W ∩ σ.regStratumIic I t ∩ σ.regStratumIic I t' ⊆ σ.regStratumIic I s := by
   have h := σ.isCellLikeOn_regLocus I
   have hσ := σ.isStratification_stratum I
+  have hsy := le_stratum_of_mem_regStratumIic_of_notMem hy hy'
   rw [mem_regStratumIic_iff] at hy
-  rw [mem_regStratumIio_iff] at hy'
-  have hsy : s ≤ σ.stratum I y := by
-    by_contra hn
-    exact hy' (lt_of_le_not_ge hy hn)
   -- Read the diamond property at `y`, whose stratum is equivalent to `s`.
   have hdimy := h.dim_eq_of_antisymmRel y.property le_rfl ⟨hy, hsy⟩
   have hIoo {r : S} (hsr : s < r) (hru : r < u) : r ∈ Ioo (σ.stratum I y) u :=
@@ -91,8 +88,7 @@ theorem exists_mem_nhds_inter_regStratumIio_subset_union [Finite S] (hst : s < t
       hdimu (hIoo hsr hru)
   have ht't := h.not_le_of_mem_Ioo y.property (hIoo hst htu) (hIoo hst' htu') htt' hdimu
   -- The neighbourhood: the points whose stratum is at least `s`.
-  refine ⟨Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s),
-    ((hσ.isOpen_preimage (IsUpperSet.Ici s)).preimage continuous_subtypeVal).mem_nhds hsy, ?_, ?_⟩
+  refine ⟨Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s), preimage_stratum_Ici_mem_nhds hsy, ?_, ?_⟩
   · rintro x ⟨hxs, hxu⟩
     rw [mem_regStratumIio_iff] at hxu
     by_cases hx : σ.stratum I x ≤ s
