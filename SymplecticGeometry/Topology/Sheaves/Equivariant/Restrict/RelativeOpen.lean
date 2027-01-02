@@ -22,8 +22,8 @@ preimage of Tau Ceti's `TopologicalSpace.Opens.relativeOpen h` under the restric
 inclusions of `W''` into `Y` through `W` and through `W'` form a commutative square
 (`TopologicalSpace.Opens.preimageRelativeOpenIso_hom_comp_ofHomVal`).
 
-Since `EquivariantStructure.restrict` is the pullback along the inclusion
-(`EquivariantStructure.restrict_def`), the identification `TopCat.Sheaf.pullbackCompIsoOfComm`
+Since `EquivariantStructure.restrictOpen` is the pullback along the inclusion `Opens.ofHomVal`
+(`EquivariantStructure.restrictOpen_def`), the identification `TopCat.Sheaf.pullbackCompIsoOfComm`
 of that square identifies the restriction to `W''` of the restriction of `F` to `W` with the
 pullback along `W'' ≅ W'` of the restriction of `F` to `W'`. This file shows that this
 identification and its inverse are equivariant, for the restricted structures on one side and the
@@ -31,11 +31,11 @@ pullback structure along the equivariant isomorphism
 (`TopologicalSpace.Opens.preimageRelativeOpenIso_hom_opensRestrictAction`) on the other.
 
 The square is one of a restriction of a pullback, for the inclusion `p : W → Y`, the subsets
-`W''` of `W` and `W'` of `Y`, and `q = preimageRelativeOpenIso`, so the first result is the
+opens `W''` of `W` and `W'` of `Y`, and `q = preimageRelativeOpenIso`, so the first result is the
 case of `EquivariantStructure.IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm`
 for that square. The body of `preimageRelativeOpenIso` is not exposed, so its `hom` is not
 definitionally the restriction `p⁻¹ W' → W'` of `p`, and the case
-`EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app` for `Z = W'` does not
+`EquivariantStructure.IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app` for `V = W'` does not
 apply to it directly.
 
 For sheaves of modules and `q ∘ ρ g = q`, the file then compares two sheaves of invariant sections
@@ -51,8 +51,8 @@ of invariant pushforwards that the inverse of the equivariant identification abo
 
 ## Main results
 
-* `EquivariantStructure.IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_hom_app` and
-  `EquivariantStructure.IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_inv_app`: the
+* `EquivariantStructure.IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_hom_app` and
+  `EquivariantStructure.IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_inv_app`: the
   identification and its inverse are equivariant.
 * `EquivariantStructure.invariantPushforwardRestrictRelativeOpenIso`: the isomorphism of the two
   sheaves of invariant sections on the relative open, with its inverse on sections
@@ -87,7 +87,7 @@ preimage `W''` of the open `U'` of `U` under `q⁻¹ U → U`, through `q⁻¹ U
 `preimageRelativeOpenIso`, through `q⁻¹ U'`, is equivariant: from the restriction to `W''` of
 the restriction of the structure to `q⁻¹ U`, to the pullback along `W'' ≅ q⁻¹ U'` of the
 restriction of the structure to `q⁻¹ U'`. -/
-theorem IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_hom_app :
+theorem IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_hom_app :
     IsHom ((e.restrictOpen _ hW).restrictOpen _
         (Opens.mapsTo_relativeOpen_opensRestrictAction ((Opens.map q).monotone h) ρ hW hW'))
       ((e.restrictOpen _ hW').pullback _
@@ -103,10 +103,10 @@ theorem IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_hom_app :
   exact key
 
 /-- The inverse of the identification of
-`IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_hom_app`, from the pullback along
+`IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_hom_app`, from the pullback along
 `W'' ≅ q⁻¹ U'` of the restriction of the structure to `q⁻¹ U'` to the restriction to `W''` of
 the restriction of the structure to `q⁻¹ U`, is equivariant. -/
-theorem IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_inv_app :
+theorem IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_inv_app :
     IsHom ((e.restrictOpen _ hW').pullback _
         (Opens.preimageRelativeOpenIso_hom_opensRestrictAction q h ρ hW hW'))
       ((e.restrictOpen _ hW).restrictOpen _
@@ -115,7 +115,7 @@ theorem IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_inv_app :
         (Opens.preimageRelativeOpenIso_hom_comp_ofHomVal q h).symm).inv.app F) :=
   IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm A
     (Opens.preimageRelativeOpenIso_hom_comp_ofHomVal q h).symm).app F)
-    (IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_hom_app e h hW hW')
+    (IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_hom_app e h hW hW')
 
 end Restrict
 
@@ -133,7 +133,7 @@ in the relative open through Tau Ceti's `relativeOpenIso h`, of the restriction 
 isomorphism `preimageRelativeOpenIso q h : W'' ≅ q⁻¹ U'`, the isomorphism
 `invariantPushforwardIsoOfEq` for the two equal maps from `W''` to the relative open, and the map
 of invariant pushforwards induced by the equivariant identification of
-`IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_inv_app`. -/
+`IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_inv_app`. -/
 noncomputable def invariantPushforwardRestrictRelativeOpenIso :
     ((e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U)).restrictOpen _
         (mapsTo_map_obj_of_apply_eq _ (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U)
@@ -167,7 +167,7 @@ noncomputable def invariantPushforwardRestrictRelativeOpenIso :
         -- the lemma names the preimage of the relative open as Tau Ceti's `relativeOpen` of
         -- `q⁻¹ U' ≤ q⁻¹ U`, which it is by definition
         -- (`map_ofHomRestrictPreimage_obj_relativeOpen`)
-        exact IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_inv_app e h _ _)).symm
+        exact IsHom.restrictOpen_relativeOpen_pullbackCompIsoOfComm_inv_app e h _ _)).symm
 
 /-- On sections over an open `V` of the relative open, read through `invariantPushforwardObjEquiv`
 on both sides, the inverse of `invariantPushforwardRestrictRelativeOpenIso` sends an invariant

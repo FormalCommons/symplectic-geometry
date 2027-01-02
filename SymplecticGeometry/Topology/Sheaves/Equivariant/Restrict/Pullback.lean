@@ -17,12 +17,15 @@ Let `π : G →* G'` be a hom of groups acting on spaces `Y` and `Y'`, through `
 `q ∘ ρ' g' = q`, and let `F'` be a `G'`-equivariant sheaf of modules on `Y'`. For an open `U` of
 `X`, put `W' = q⁻¹ U` and `W = (p ≫ q)⁻¹ U = p⁻¹ W'`, both mapped into themselves by the actions,
 and let `p_W : W ⟶ W'` be the restriction of `p`, equivariant along `π` for the restricted actions
-(`TopCat.restrictPreimage_restrictAction_comp_apply`).
+(`TopologicalSpace.Opens.ofHomRestrictPreimage_restrictAction_comp_apply`). The restrictions of
+actions and of equivariant structures to these preimages are the open-set forms
+`TopologicalSpace.Opens.restrictAction` and `EquivariantStructure.restrictOpen`.
 
 The restriction to `W` of `p^* F'` and the pullback along `p_W` of the restriction of `F'` to
 `W'` are identified by `TopCat.Sheaf.pullbackCompIsoOfComm`, for the square
-`i_W ≫ p = p_W ≫ i_W'` of Tau Ceti's `TopCat.ofHom_subtypeVal_comp`, and that identification is
-equivariant (`IsHom.restrict_pullbackCompIsoOfComm_hom_app` with `Z = W'`, and its inverse). It
+`i_W ≫ p = p_W ≫ i_W'` of `TopologicalSpace.Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp`,
+and that identification is equivariant (`IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app` with
+`V = W'`, and its inverse). It
 thus induces an isomorphism of the sheaves of invariant sections of the pushforwards of both
 along the restriction `W ⟶ U` of `p ≫ q` (`invariantPushforwardRestrictPullbackIso`), a map that
 is `p_W` followed by the restriction `W' ⟶ U` of `q`. On sections it is that identification
@@ -40,8 +43,8 @@ of the pullbacks along the two sides of the square
 
 When `π` is onto and `p` is a surjective open map whose fibres are orbits of the kernel of `π`,
 so is `p_W` (Mathlib's `Set.restrictPreimage_surjective` and `IsOpenMap.restrictPreimage`, and
-`TopCat.exists_restrictAction_eq_of_restrictPreimage_apply_eq`), and the same holds for
-`invariantPushforwardPullbackCompIso`, whose forward map is that morphism
+`TopologicalSpace.Opens.exists_restrictAction_eq_of_ofHomRestrictPreimage_apply_eq`), and the same
+holds for `invariantPushforwardPullbackCompIso`, whose forward map is that morphism
 (`sheafRestrict_mapIso_invariantPushforwardPullbackCompIso_trans`).
 -/
 
@@ -63,7 +66,7 @@ variable {G G' : Type*} [Group G] [Group G'] {Y Y' X : TopCat.{u}} {ρ : G →* 
 variable {k : Type u} [Ring k] {F' : Y'.Sheaf (ModuleCat.{u} k)} (e' : EquivariantStructure ρ' F')
 
 /-- The isomorphism of the sheaves of invariant sections on `U` induced by the equivariant
-identification of `IsHom.restrict_pullbackCompIsoOfComm_hom_app` for `Z = q⁻¹ U`: from the
+identification of `IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app` for `V = q⁻¹ U`: from the
 invariant pushforward of the restriction of `p^* F'` to `(p ≫ q)⁻¹ U`, along the restriction of
 `p ≫ q`, to that of the pullback along `(p ≫ q)⁻¹ U ⟶ q⁻¹ U` of the restriction of `F'` to
 `q⁻¹ U`, along that map followed by the restriction `q⁻¹ U ⟶ U` of `q`. The two maps to `U` agree
@@ -92,7 +95,7 @@ noncomputable def invariantPushforwardRestrictPullbackIso :
 
 /-- The forward map of `invariantPushforwardRestrictPullbackIso` is the map of invariant
 pushforwards induced by the equivariant identification
-`IsHom.restrict_pullbackCompIsoOfComm_hom_app`. -/
+`IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app`. -/
 theorem invariantPushforwardRestrictPullbackIso_hom :
     (invariantPushforwardRestrictPullbackIso hp hq U e').hom =
       invariantPushforwardMap _ _ _
@@ -101,7 +104,7 @@ theorem invariantPushforwardRestrictPullbackIso_hom :
   invariantPushforwardMapIso_hom _ _ _ _
 
 /-- The inverse of `invariantPushforwardRestrictPullbackIso` is the map of invariant pushforwards
-induced by the inverse identification `IsHom.restrict_pullbackCompIsoOfComm_inv_app`. -/
+induced by the inverse identification `IsHom.restrictOpen_pullbackCompIsoOfComm_inv_app`. -/
 theorem invariantPushforwardRestrictPullbackIso_inv :
     (invariantPushforwardRestrictPullbackIso hp hq U e').inv =
       invariantPushforwardMap _ _ _

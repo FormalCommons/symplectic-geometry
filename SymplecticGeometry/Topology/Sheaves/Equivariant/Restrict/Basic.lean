@@ -18,9 +18,12 @@ import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 Let a group `G` act on a space `Y` through `ρ : G →* (Y ≃ₜ Y)`, let `F` be a `G`-equivariant
 sheaf of modules on `Y`, and let `q : Y ⟶ X` satisfy `q ∘ ρ g = q`. For an open `U` of `X`, the
 preimage `W = q⁻¹ U` is mapped into itself by every `ρ g` (`TopCat.mapsTo_map_obj_of_apply_eq`),
-so the restriction `i^* F` of `F` along the inclusion `i : W → Y` is `G`-equivariant
-(`EquivariantStructure.restrict`), and `q` restricts to a map `q_U : W → U` with
-`q_U ∘ ρ_W g = q_U` (`TopCat.restrictPreimage_restrictAction_apply`). This file
+so the restriction `i^* F` of `F` along the inclusion `i = W.ofHomVal : W → Y` is
+`G`-equivariant (`EquivariantStructure.restrictOpen`, for the action
+`TopologicalSpace.Opens.restrictAction` on `TopCat.of W`), and `q` restricts to a map
+`q_U : W → U` with `q_U ∘ ρ_W g = q_U`
+(`TopologicalSpace.Opens.ofHomRestrictPreimage_restrictAction_apply`). Both live on the source
+`TopCat.of W` of `U.ofHomRestrictPreimage q`. This file
 shows that the restriction to `U` of the sheaf of invariant sections of `q_* F` is the sheaf of
 invariant sections of `(q_U)_* i^* F` (`EquivariantStructure.sheafRestrictInvariantPushforwardIso`):
 the equivariant counterpart of
@@ -44,13 +47,13 @@ lift is bijective on sections, and an isomorphism by `TopCat.Sheaf.isIso_of_bije
 
 The isomorphism is natural in the equivariant sheaf: an equivariant morphism `φ : F₁ ⟶ F₂` induces
 maps of invariant pushforwards (`EquivariantStructure.invariantPushforwardMap`), along `q` for `φ`
-and along `q_U` for its restriction `i^* φ` (equivariant by `EquivariantStructure.IsHom.restrict`),
-and the isomorphism intertwines the restriction to `U` of the first with the second. Before the
-lift, this is the naturality of `pushforwardCompSheafRestrictIsoRestrictPreimage` and of the
-restriction to `q⁻¹ U` of the unit of `i^* ⊣ i_*` followed by `IsOpen.sheafRestrictPushforwardIso`
-(`IsOpen.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality`), the isomorphism
-`TopologicalSpace.Opens.sheafRestrictPushforwardIso` for `i` written as `ContinuousMap.subtypeVal`
-as in the rest of this file; that composite is the component at `F` of the inverse
+and along `q_U` for its restriction `i^* φ` (equivariant by
+`EquivariantStructure.IsHom.restrictOpen`), and the isomorphism intertwines the restriction to
+`U` of the first with the second. Before the lift, this is the naturality of
+`pushforwardCompSheafRestrictIsoRestrictPreimage` and of the restriction to `q⁻¹ U` of the unit
+of `i^* ⊣ i_*` followed by `TopologicalSpace.Opens.sheafRestrictPushforwardIso`
+(`TopologicalSpace.Opens.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality`);
+that composite is the component at `F` of the inverse
 of `TopologicalSpace.Opens.pullbackIsoSheafRestrict`, the isomorphism between the two left
 adjoints of `i_*`
 (`TopologicalSpace.Opens.pullbackIsoSheafRestrict_inv_app_eq_sheafRestrict_map_unit_comp`); the
@@ -437,9 +440,8 @@ theorem sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map {φ 
         e₂.sheafRestrictInvariantPushforwardToPushforward q hq U := by
   rw [sheafRestrictInvariantPushforwardToPushforward_def,
     sheafRestrictInvariantPushforwardToPushforward_def]
-  -- `rw` and `simp` cannot work on the whole goal: the map `q⁻¹ U → U` is typed by its domain
-  -- `q⁻¹ U` as a set, which is the open `q⁻¹ U` only up to unfolding `Opens.map`, so each step
-  -- is an explicit equation
+  -- `simp only [Category.assoc, ← U.sheafRestrict.map_comp_assoc]` leaves a stuck instance
+  -- problem here, so each step is an explicit equation
   refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans ?_
   refine Eq.trans ?_ (U.sheafRestrict.map_comp_assoc _ _ _)
   refine Eq.trans ?_ (eq_whisker (congrArg U.sheafRestrict.map
@@ -453,7 +455,7 @@ theorem sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map {φ 
   refine ((Functor.map_comp _ _ _).symm.trans ?_).trans (Functor.map_comp _ _ _)
   refine congrArg _ ?_
   -- the naturality of the restriction of the unit of the inclusion followed by
-  -- `IsOpen.sheafRestrictPushforwardIso`
+  -- `Opens.sheafRestrictPushforwardIso`
   exact (Opens.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality
     ((Opens.map q).obj U) φ).symm
 
@@ -472,8 +474,8 @@ theorem sheafRestrictInvariantPushforwardHom_comp_invariantPushforwardMap {φ : 
             φ) (hφ.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U)) =
       U.sheafRestrict.map (invariantPushforwardMap q hq φ hφ) ≫
         e₂.sheafRestrictInvariantPushforwardHom q hq U := by
-  -- the instance is given by hand: instance search does not find it for the map `q⁻¹ U → U`,
-  -- whose domain is `q⁻¹ U` as a set rather than as an open
+  -- the instance is given by hand: instance search does not find `mono_invariantPushforwardι`
+  -- for this morphism
   rw [← @cancel_mono _ _ _ _ _
     ((e₂.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U)).invariantPushforwardι
       (U.ofHomRestrictPreimage q)

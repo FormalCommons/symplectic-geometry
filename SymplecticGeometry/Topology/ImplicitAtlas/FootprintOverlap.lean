@@ -46,9 +46,10 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
 * `footprintInterIsoInf I J`: the homeomorphism from `U_I` to the open
   `footprintOpens I ⊓ footprintOpens J` of `X` that keeps each point of `X`, from
   `Homeomorph.Set.preimageValInter`.
-* `regZeroSetOverlapAct I J`: the action of `Γ_J` on `(Opens.map φ_J).obj U_J`, restricted from
-  its action `TauCeti.ImplicitAtlas.Core.regZeroSetAct J` on `Z_J`, which maps that preimage into
-  itself (`mapsTo_regZeroSetAct_map_footprintInter`, from `TopCat.mapsTo_map_obj_of_apply_eq`).
+* `regZeroSetOverlapAct I J`: the action of `Γ_J` on `(Opens.map φ_J).obj U_J`, restricted
+  (`TopologicalSpace.Opens.restrictAction`) from its action
+  `TauCeti.ImplicitAtlas.Core.regZeroSetAct J` on `Z_J`, which maps that preimage into itself
+  (`mapsTo_regZeroSetAct_map_footprintInter`, from `TopCat.mapsTo_map_obj_of_apply_eq`).
 * `regZeroSetOverlapInclusion h`: the inclusion `j` of `(Opens.map φ_J).obj U_J` into `W_IJ`, as a
   morphism of `TopCat`. It is onto (`surjective_regZeroSetOverlapInclusion`), an open map
   (`isOpenMap_regZeroSetOverlapInclusion`) and `Γ_J`-equivariant
