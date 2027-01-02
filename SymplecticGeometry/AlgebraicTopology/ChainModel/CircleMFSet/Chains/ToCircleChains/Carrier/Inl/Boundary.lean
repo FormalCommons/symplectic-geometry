@@ -130,7 +130,7 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain (m : 
       (ModuleCat.of R R)).comm_succ_apply (m + 1) y]
     abel
   have h1 := ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
-    (singularChainComplexMap_totalCellUnitCircleMap_comp_absolutePushforwardCapChainMap_eq_zero
+    (singularChainComplexMap_totalCellUnitCircleMap_comp_modelThomCapMap_eq_zero
       P R e σ) (m + 2))
     (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
         (ModuleCat.of R R)).f (m + 2) x)
@@ -161,7 +161,7 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain (m : 
   -- relation gives the boundary of the homotopy, and the end `t = 1` vanishes.
   erw [Hom.comm_apply, hE, Hom.comm_apply, hd, map_sub, map_sub, h1]
   erw [map_zero, sub_zero, map_sub, map_sub, map_sub,
-    singularChainsIsoOfIsEmpty_inv_absolutePushforwardCapChainMap_totalCellZeroMap, Hom.comm_apply]
+    singularChainsIsoOfIsEmpty_inv_modelThomCapMap_totalCellZeroMap, Hom.comm_apply]
   -- The two sides write the differential of the total cell on its chains as a space, or on the
   -- chains of the ambient space of the pair, which agree only up to unfolding `singularChains`.
   rfl
