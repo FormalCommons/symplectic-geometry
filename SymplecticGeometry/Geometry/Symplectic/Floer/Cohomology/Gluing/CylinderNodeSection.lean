@@ -19,9 +19,10 @@ Let `x` be a thickened trajectory with frames `Φ` on its cylinders, `g : x.Glui
 parameter with radii `hr` that fit the necks, `Ψ` a frame of the glued domain `g.glueDomain hr`,
 and `e` a branch of `x.domain`. Write `q = (g.sideMoebius e).cylinderChart` for the cylinder
 coordinates of the centred coordinate `w` of `e` (`Analysis/SpecialFunctions/Complex/MoebiusLog`),
-and `z w` for the point `g.sideMoebius e • w` of the class of the source of `e` in the glued
-domain, the point that the side map `g.neckSide hr ρ₀ e` reaches at `(s, t)` for
-`w = Complex.neckExp ρ₀ (s, t)` (`GluingParam.neckSide_eq_mk`).
+and `z w = g.centeredIncl hr e w` for the point of the glued domain over `w`
+(`GluingParam.centeredIncl`), the point `g.sideMoebius e • w` of the class of the source of `e`
+(`GluingParam.centeredIncl_eq_mk`) that the side map `g.neckSide hr ρ₀ e` reaches at `(s, t)` for
+`w = Complex.neckExp ρ₀ (s, t)` (`GluingParam.neckSide_eq_centeredIncl`).
 
 This file reads the component `ζ = u.1 i` on the cylinder `i` of an element `u` of the weighted
 product `SobolevProduct F 𝒜 r` in the coordinate `w`, in the frame `Ψ`
@@ -116,21 +117,17 @@ variable (g : x.GluingParam)
 /-- **The change of frame at a cylinder side of a node.** For a frame `Φ` of the cylinder `i` and
 a weight `κ`, at the centred coordinate `w` of the branch `e`, with cylinder coordinates
 `(s, t) = q w`, `q = (g.sideMoebius e).cylinderChart`, it is `e^{-κ(s)} (Ψ z)⁻¹ ∘ Φ (s, t)`, where
-`z` is the point `g.sideMoebius e • w` of the class of the source of `e` in the glued domain. -/
+`z = g.centeredIncl hr e w` is the point of the glued domain over `w`. -/
 def cylinderNodeFrameChange {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F) (w : ℂ) :
     F →L[ℝ] F :=
   Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) •
-    ((Ψ (Quotient.mk _ (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
-      g.sideMoebius e • (w : OnePoint ℂ)⟩ : Σ _ : (g.glueDomain hr).V, OnePoint ℂ))).symm :
-        E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w)
+    ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w)
 
 theorem cylinderNodeFrameChange_def {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F)
     (w : ℂ) :
     g.cylinderNodeFrameChange hr Ψ κ e Φ w =
       Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) •
-        ((Ψ (Quotient.mk _ (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
-          g.sideMoebius e • (w : OnePoint ℂ)⟩ : Σ _ : (g.glueDomain hr).V, OnePoint ℂ))).symm :
-            E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w) :=
+        ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w) :=
   (rfl)
 
 variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (r : ℝ≥0∞) [Fact (1 ≤ r)]
@@ -139,24 +136,22 @@ variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (r : ℝ≥0∞) [F
 /-- **A cylinder component read in the centred coordinate of a node.** For `u` in the weighted
 product, the function of the centred coordinate `w` of the branch `e` whose value at `w` is
 `(Ψ z)⁻¹` of the weighted value `(Φ i).weightedEvalL κ r (q w) (u.1 i)` of the component of `u` on
-the cylinder `i` at the point `q w = (g.sideMoebius e).cylinderChart w`, where `z` is the point
-`g.sideMoebius e • w` of the class of the source of `e` in the glued domain. It is linear in `u`.
+the cylinder `i` at the point `q w = (g.sideMoebius e).cylinderChart w`, where
+`z = g.centeredIncl hr e w` is the point of the glued domain over `w`. It is linear in `u`.
 For `g = 0` and a branch over a bubble node whose source is the cylinder `i`, it reads the value of
 `u` at `z` in the frame `Ψ`; otherwise it is just this formula. -/
 def cylinderNodeSection : SobolevProduct F 𝒜 r →ₗ[ℝ] ℂ → F :=
   LinearMap.pi fun w ↦
-    (((Ψ (Quotient.mk _ (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
-      g.sideMoebius e • (w : OnePoint ℂ)⟩ : Σ _ : (g.glueDomain hr).V, OnePoint ℂ))).symm :
-        E →L[ℝ] F) ∘L (Φ i).weightedEvalL κ r ((g.sideMoebius e).cylinderChart w) :
+    (((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
+        (Φ i).weightedEvalL κ r ((g.sideMoebius e).cylinderChart w) :
           CylinderSobolev.W1p F r →ₗ[ℝ] F) ∘ₗ
       LinearMap.proj i ∘ₗ LinearMap.fst ℝ _ _
 
 @[simp]
 theorem cylinderNodeSection_apply (u : SobolevProduct F 𝒜 r) (w : ℂ) :
     g.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u w =
-      (Ψ (Quotient.mk _ (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
-        g.sideMoebius e • (w : OnePoint ℂ)⟩ : Σ _ : (g.glueDomain hr).V, OnePoint ℂ))).symm
-          ((Φ i).weightedEvalL κ r ((g.sideMoebius e).cylinderChart w) (u.1 i)) :=
+      (Ψ (g.centeredIncl hr e w)).symm
+        ((Φ i).weightedEvalL κ r ((g.sideMoebius e).cylinderChart w) (u.1 i)) :=
   (rfl)
 
 /-- The reading of the cylinder component at `w` is the change of frame
