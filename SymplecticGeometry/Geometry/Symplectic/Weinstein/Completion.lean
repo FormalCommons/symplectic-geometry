@@ -280,7 +280,8 @@ theorem notMem_criticalPoints_interior_of_mvfderiv_pos (hW : IsWeinsteinDomain �
       (hW.isStrongFilling.completionField (hW.isStrongFilling.toCompletion p))) :
     p ∉ criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x := by
   intro hp
-  have hY : Y p = 0 := hW.isGradientLike.eq_zero_iff.2 hp
+  have hY : Y p = 0 :=
+    ((𝓡∂ (n + 1)).restrictInterior_apply p).symm.trans (hW.isGradientLike.eq_zero_iff.2 hp)
   rw [← hW.isStrongFilling.mfderiv_toCompletion_apply, hY, map_zero, map_zero] at hpos
   exact lt_irrefl 0 hpos
 
@@ -574,9 +575,7 @@ theorem isWeinsteinStructure_completion (hW : IsWeinsteinDomain σ Y f c)
         (h.contMDiff_completionField.contMDiffAt.of_le (by simp)) (hFpos z hz)
     · obtain ⟨p, rfl, hp⟩ := hint hz
       exact hW.isGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt (hΦ p) hp
-        (Filter.Eventually.of_forall fun p' ↦ by
-          have hp' := h.mfderiv_toCompletion_comp_subtypeVal_apply p'
-          rwa [ModelWithCorners.restrictInterior_apply] at hp')
+        (Filter.Eventually.of_forall h.mfderiv_toCompletion_comp_subtypeVal_apply)
 
 /-- **A Weinstein structure on the completion of a Weinstein domain.** Let `(W, σ, Y, f)` be a
 compact Weinstein domain with top level `c`, and `Ŵ` the completion of its Liouville domain, with
