@@ -105,10 +105,10 @@ Two such pushforwards glue pointwise: for `f₁ : M → M''` injective on `s₁`
 `f₂ : M' → M''`, `TauCeti.RoughForm.glue I'' f₁ s₁ f₂ α₁ α₂` is the pushforward of `α₁` on
 `f₁ '' s₁` and that of `α₂` at the other points of the range of `f₂`. It pulls back to `α₁` and
 `α₂` there (`TauCeti.RoughForm.mpullback_glue_apply_of_mem`,
-`TauCeti.RoughForm.mpullback_glue_apply_of_notMem`), and it is `C^m` when `α₁` and `α₂` are,
+`TauCeti.RoughForm.mpullback_glue_apply_of_notMem`), and it is `C^m` when `α₁` is `C^m` on `s₁`,
 `f₁` and `f₂` are `C^n` local diffeomorphisms with `m + 1 ≤ n` whose images cover `M''`, and
-its pull-back by `f₂` is `α₂` near each point off `f₁ '' s₁`
-(`TauCeti.RoughForm.isSmoothForm_glue`), by Tau Ceti's
+each point off `f₁ '' s₁` is `f₂ y` for a `y` at which `α₂` is `C^m` and near which the
+pull-back by `f₂` is `α₂` (`TauCeti.RoughForm.isSmoothForm_glue`), by Tau Ceti's
 `IsLocalDiffeomorphAt.contMDiffAt_mpullback_form_iff`.
 
 Let `g : M → M'` be a local diffeomorphism pulling a form `σ` back to `τ`, and `Λ` a
@@ -256,14 +256,17 @@ theorem RoughForm.mpullback_glue_apply_of_notMem (hf₂ : Function.Injective f�
   mpullback_apply_eq_of_apply_eq_pushforwardAt hd (glue_apply_of_notMem hf₂ hy)
 
 /-- Let `m + 1 ≤ n`, let `f₁` be a `C^n` local diffeomorphism on an open set `s₁`, injective
-there, and let `α₁` and `α₂` be `C^m` forms. If every point off `f₁ '' s₁` is `f₂ y` for a point
-`y` at which `f₂` is a `C^n` local diffeomorphism and near which the glued form pulls back along
-`f₂` to `α₂`, then the glued form is `C^m`. -/
+there, and let `α₁` be `C^m` on `s₁`. If every point off `f₁ '' s₁` is `f₂ y` for a point `y` at
+which `f₂` is a `C^n` local diffeomorphism and `α₂` is `C^m`, and near which the glued form pulls
+back along `f₂` to `α₂`, then the glued form is `C^m`. -/
 theorem RoughForm.isSmoothForm_glue [IsManifold I 1 M] [IsManifold I' 1 M']
     [IsManifold I'' 1 M''] {m : WithTop ℕ∞} (hmn : m + 1 ≤ n) (hs₁ : IsOpen s₁)
-    (hf₁ : InjOn f₁ s₁) (hd₁ : IsLocalDiffeomorphOn I I'' n f₁ s₁) (hα₁ : IsSmoothForm I m α₁)
-    (hα₂ : IsSmoothForm I' m α₂)
+    (hf₁ : InjOn f₁ s₁) (hd₁ : IsLocalDiffeomorphOn I I'' n f₁ s₁)
+    (hα₁ : ContMDiffOn I (I.prod 𝓘(ℝ, E [⋀^Fin k]→L[ℝ] F)) m
+      (fun x ↦ Bundle.TotalSpace.mk' (E [⋀^Fin k]→L[ℝ] F) x (α₁ x)) s₁)
     (h₂ : ∀ z ∉ f₁ '' s₁, ∃ y, f₂ y = z ∧ IsLocalDiffeomorphAt I' I'' n f₂ y ∧
+      ContMDiffAt I' (I'.prod 𝓘(ℝ, E' [⋀^Fin k]→L[ℝ] F)) m
+        (fun y ↦ Bundle.TotalSpace.mk' (E' [⋀^Fin k]→L[ℝ] F) y (α₂ y)) y ∧
       ∀ᶠ r in 𝓝 y, mpullback I' I'' f₂ (glue I'' f₁ s₁ f₂ α₁ α₂) r = α₂ r) :
     IsSmoothForm I'' m (glue I'' f₁ s₁ f₂ α₁ α₂) := by
   have hn : n ≠ 0 := by rintro rfl; simp at hmn
@@ -272,12 +275,11 @@ theorem RoughForm.isSmoothForm_glue [IsManifold I 1 M] [IsManifold I' 1 M']
   by_cases hz : z ∈ f₁ '' s₁
   · obtain ⟨x, hx, rfl⟩ := hz
     refine ((hd₁ ⟨x, hx⟩).contMDiffAt_mpullback_form_iff hmn).1
-      ((hα₁.contMDiff x).congr_of_eventuallyEq ?_)
+      (((hα₁ x hx).contMDiffAt (hs₁.mem_nhds hx)).congr_of_eventuallyEq ?_)
     filter_upwards [hs₁.mem_nhds hx] with r hr
     rw [mpullback_glue_apply_of_mem hf₁ hr ((hd₁ ⟨r, hr⟩).isInvertible_mfderiv hn)]
-  · obtain ⟨y, rfl, hy, hc⟩ := h₂ z hz
-    refine (hy.contMDiffAt_mpullback_form_iff hmn).1
-      ((hα₂.contMDiff y).congr_of_eventuallyEq ?_)
+  · obtain ⟨y, rfl, hy, hα₂, hc⟩ := h₂ z hz
+    refine (hy.contMDiffAt_mpullback_form_iff hmn).1 (hα₂.congr_of_eventuallyEq ?_)
     filter_upwards [hc] with r hr
     rw [hr]
 
