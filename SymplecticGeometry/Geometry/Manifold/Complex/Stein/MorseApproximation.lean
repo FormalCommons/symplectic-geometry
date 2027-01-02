@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.MorsePersistence
 import SymplecticGeometry.Geometry.Manifold.Complex.MorsePerturbation
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.Immersion.Family
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Holomorphic approximation with Morse real part on a Stein manifold
@@ -98,16 +99,9 @@ theorem exists_finset_isCompact_forall_injective_mfderiv [IsManifold 𝓘(ℂ, E
   choose P hPx hPU hPc using fun x ↦ local_compact_nhds (hU x)
   obtain ⟨s, -, hKs⟩ := hK.elim_nhds_subcover P fun x _ ↦ hPx x
   refine ⟨s, P, fun x i ↦ ℓ i ∘ F x, hKs, hPc, fun x i ↦ (ℓ i).mdifferentiable.comp (hF x),
-    fun x y hy v w hvw ↦ hPU x hy ?_⟩
-  -- The differential of `ℓ i ∘ F x` is `ℓ i` composed with that of `F x`.
-  have hd (i) (u : E) : mfderiv 𝓘(ℂ, E) 𝓘(ℂ) (ℓ i ∘ F x) y u =
-      L (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (F x) y u) i := by
-    rw [mfderiv_comp y (ℓ i).mdifferentiableAt (hF x y), ContinuousLinearMap.mfderiv_eq]
-    -- The tangent spaces are `E` and `ℂ` only by definition, so the rewrites by
-    -- `ContinuousLinearMap.comp_apply` find no instances; both sides agree by definition.
-    rfl
-  refine L.injective (funext fun i ↦ ?_)
-  exact (hd i v).symm.trans ((congrFun hvw i).trans (hd i w))
+    fun x y hy v w hvw ↦ hPU x hy (L.injective (funext fun i ↦ ?_))⟩
+  exact ((ℓ i).mvfderiv_comp_apply (hF x y) v).symm.trans
+    ((congrFun hvw i).trans ((ℓ i).mvfderiv_comp_apply (hF x y) w))
 
 end TauCeti.IsSteinManifold
 
