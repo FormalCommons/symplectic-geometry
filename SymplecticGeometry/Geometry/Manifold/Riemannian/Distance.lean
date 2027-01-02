@@ -53,6 +53,20 @@ This exit-time argument adapts the proof of Tau Ceti's
 `setOfPred_riemannianEDist_lt_subset_nhds`. Here the path is kept in a ball of a chart rather
 than in an annulus of an asymptotically Euclidean end.
 
+## Charts from a normed space
+
+The last section turns the chart around: `ψ` is a `C¹` partial diffeomorphism from `F` to `M`
+whose source contains the ball of radius `r` about `0`, and whose differential at the points of
+that ball satisfies `‖dψ_z v‖ ≤ b * ‖v‖` and `‖v‖ ≤ c * ‖dψ_z v‖`. Along a segment of the ball,
+the mean value inequality bounds the distance between the images of its ends `a` and `b'` by
+`b * ‖a - b'‖`. The lower bound makes the differential of `ψ.symm` stretch tangent vectors by at
+most `c`, so the two bounds above, applied to `ψ.symm`, give `‖z‖ ≤ c * d(ψ 0, ψ z)` for `z` in
+the ball, and put every point outside the image of the ball at distance at least `r / c` from
+`ψ 0`. The proofs adapt those of
+`SymplecticGeometry.RescaledUnitaryCharts.rescaledEDist_symm_symm_le` and
+`SymplecticGeometry.RescaledUnitaryCharts.ofReal_mul_norm_le_rescaledEDist_symm`, which make the
+same comparison for rescaled unitary charts, here for any chart from the model space to `M`.
+
 ## Main results
 
 * `Manifold.riemannianEDist_le_of_norm_mfderiv_le`: the mean value inequality for
@@ -63,6 +77,10 @@ than in an annulus of an asymptotically Euclidean end.
   Riemannian distance by distances in the chart.
 * `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`: a point outside the preimage of
   the ball is at distance at least `R / C` from `x`.
+* `PartialDiffeomorph.riemannianEDist_le_of_norm_mfderiv_le`,
+  `PartialDiffeomorph.ofReal_norm_le_mul_riemannianEDist_of_le_mul_norm_mfderiv` and
+  `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_le_mul_norm_mfderiv`: the same bounds
+  for a chart from `F` to `M` with bounds `b` and `c` on its differential.
 
 ## References
 
@@ -254,6 +272,90 @@ theorem ofReal_le_mul_riemannianEDist_of_notMem [T2Space M] [ProperSpace F]
   calc ENNReal.ofReal R = C * (ENNReal.ofReal R / C) :=
         (ENNReal.mul_div_cancel hC0' ENNReal.coe_ne_top).symm
     _ ≤ C * Manifold.riemannianEDist I x y := by gcongr
+
+/-! ### Charts from a normed space -/
+
+/-- **Distances in a chart with bounded differential.** Let `ψ` be a `C¹` partial
+diffeomorphism from a real normed space `F` to a manifold with a Riemannian metric, whose source
+contains the ball of radius `r` about `0`, and whose differential at the points of that ball
+stretches vectors by at most `b`. Then the Riemannian distance between the images of two points
+`a` and `b'` of the ball is at most `b * ‖a - b'‖`. -/
+theorem riemannianEDist_le_of_norm_mfderiv_le (ψ : PartialDiffeomorph 𝓘(ℝ, F) I F M n)
+    (hn : 1 ≤ n) {r : ℝ} (hr : ball (0 : F) r ⊆ ψ.source) {b : ℝ}
+    (hb : ∀ z ∈ ball (0 : F) r, ∀ v : F, ‖mfderiv 𝓘(ℝ, F) I ψ z v‖ ≤ b * ‖v‖)
+    {a b' : F} (ha : a ∈ ball (0 : F) r) (hb' : b' ∈ ball (0 : F) r) :
+    Manifold.riemannianEDist I (ψ a) (ψ b') ≤ ENNReal.ofReal (b * ‖a - b'‖) := by
+  have hseg : segment ℝ a b' ⊆ ball (0 : F) r := (convex_ball _ _).segment_subset ha hb'
+  refine Manifold.riemannianEDist_le_of_norm_mfderiv_le
+    (fun z hz ↦ (ψ.contMDiffAt (hr (hseg hz))).of_le hn) fun z hz ↦ ?_
+  rw [← norm_sub_rev]
+  exact hb z (hseg hz) _
+
+/-- If `‖v‖ ≤ c * ‖dψ_z v‖` for every `v`, at a point `z` of the source of the `C^n` partial
+diffeomorphism `ψ` with `n ≠ 0`, then the differential of the inverse of `ψ` at `ψ z` stretches
+tangent vectors by at most `c`. -/
+theorem norm_mvfderiv_symm_le_of_le_mul_norm_mfderiv (ψ : PartialDiffeomorph 𝓘(ℝ, F) I F M n)
+    (hn : n ≠ 0) {z : F} (hz : z ∈ ψ.source) {c : ℝ}
+    (hc : ∀ v : F, ‖v‖ ≤ c * ‖mfderiv 𝓘(ℝ, F) I ψ z v‖) (v : TangentSpace I (ψ z)) :
+    ‖mvfderiv I ψ.symm (ψ z) v‖ ≤ c * ‖v‖ := by
+  have hsz : ψ.symm (ψ z) = z := ψ.left_inv hz
+  -- The differential of `ψ` at `z` undoes that of `ψ.symm` at `ψ z`. The point `ψ.symm (ψ z)`
+  -- is rewritten to `z` first: the Riemannian norm of a tangent vector depends on its base point.
+  have heq : mfderiv 𝓘(ℝ, F) I ψ z (mvfderiv I ψ.symm (ψ z) v) = v := by
+    have h := ψ.mfderiv_apply_mfderiv_symm_apply hn (ψ.map_source hz) v
+    rw [hsz] at h
+    rwa [mvfderiv_eq_mfderiv_apply]
+  have h := hc (mvfderiv I ψ.symm (ψ z) v)
+  rwa [heq] at h
+
+/-- **Chart norms are bounded by the Riemannian distance.** Let `M` be Hausdorff with a
+Riemannian metric, `F` a proper real normed space, and `ψ` a `C¹` partial diffeomorphism from
+`F` to `M` whose source contains the ball of radius `r` about `0`, such that
+`‖v‖ ≤ c * ‖dψ_z v‖` at the points `z` of that ball, with `c > 0`. Then every `z` of the ball
+satisfies `‖z‖ ≤ c * d(ψ 0, ψ z)`, for `d` the Riemannian extended distance. -/
+theorem ofReal_norm_le_mul_riemannianEDist_of_le_mul_norm_mfderiv [T2Space M] [ProperSpace F]
+    (ψ : PartialDiffeomorph 𝓘(ℝ, F) I F M n) (hn : 1 ≤ n) {r : ℝ}
+    (hr : ball (0 : F) r ⊆ ψ.source) {c : ℝ} (hc0 : 0 < c)
+    (hc : ∀ z ∈ ball (0 : F) r, ∀ v : F, ‖v‖ ≤ c * ‖mfderiv 𝓘(ℝ, F) I ψ z v‖)
+    {z : F} (hz : z ∈ ball (0 : F) r) :
+    ENNReal.ofReal ‖z‖ ≤ ENNReal.ofReal c * Manifold.riemannianEDist I (ψ 0) (ψ z) := by
+  have h0 : (0 : F) ∈ ψ.source := hr (mem_ball_self ((norm_nonneg z).trans_lt (by simpa using hz)))
+  have hs0 : ψ.symm (ψ 0) = 0 := ψ.left_inv h0
+  have h := ψ.symm.ofReal_norm_sub_le_mul_riemannianEDist hn (x := ψ 0) (ψ.map_source h0)
+    (R := r) (by rw [hs0]; exact hr) (C := c.toNNReal) (by simpa using hc0)
+    (fun y hy hyr v ↦ by
+      obtain ⟨z', hz', rfl⟩ : ∃ z' ∈ ψ.source, ψ z' = y :=
+        ⟨_, ψ.map_target hy, ψ.right_inv hy⟩
+      rw [hs0, PartialDiffeomorph.symm_toPartialEquiv, ψ.left_inv hz'] at hyr
+      rw [Real.coe_toNNReal _ hc0.le]
+      exact ψ.norm_mvfderiv_symm_le_of_le_mul_norm_mfderiv (zero_lt_one.trans_le hn).ne' hz'
+        (hc z' hyr) v)
+    (z := z) (by rwa [hs0])
+  rwa [hs0, sub_zero, ψ.symm_symm, ENNReal.ofNNReal_toNNReal] at h
+
+/-- **Points outside a chart's ball are far.** Under the hypotheses of
+`PartialDiffeomorph.ofReal_norm_le_mul_riemannianEDist_of_le_mul_norm_mfderiv`, with `r > 0`,
+every point `y` of `M` that is not `ψ z` for any `z` of the ball of radius `r` about `0`
+satisfies `r ≤ c * d(ψ 0, y)`, for `d` the Riemannian extended distance. -/
+theorem ofReal_le_mul_riemannianEDist_of_le_mul_norm_mfderiv [T2Space M] [ProperSpace F]
+    (ψ : PartialDiffeomorph 𝓘(ℝ, F) I F M n) (hn : 1 ≤ n) {r : ℝ} (hr0 : 0 < r)
+    (hr : ball (0 : F) r ⊆ ψ.source) {c : ℝ} (hc0 : 0 < c)
+    (hc : ∀ z ∈ ball (0 : F) r, ∀ v : F, ‖v‖ ≤ c * ‖mfderiv 𝓘(ℝ, F) I ψ z v‖)
+    {y : M} (hy : y ∉ ψ '' ball (0 : F) r) :
+    ENNReal.ofReal r ≤ ENNReal.ofReal c * Manifold.riemannianEDist I (ψ 0) y := by
+  have h0 : (0 : F) ∈ ψ.source := hr (mem_ball_self hr0)
+  have hs0 : ψ.symm (ψ 0) = 0 := ψ.left_inv h0
+  have h := ψ.symm.ofReal_le_mul_riemannianEDist_of_notMem hn (x := ψ 0) (ψ.map_source h0)
+    (R := r) (by rw [hs0]; exact hr) (C := c.toNNReal) (by simpa using hc0)
+    (fun y hy hyr v ↦ by
+      obtain ⟨z', hz', rfl⟩ : ∃ z' ∈ ψ.source, ψ z' = y :=
+        ⟨_, ψ.map_target hy, ψ.right_inv hy⟩
+      rw [hs0, PartialDiffeomorph.symm_toPartialEquiv, ψ.left_inv hz'] at hyr
+      rw [Real.coe_toNNReal _ hc0.le]
+      exact ψ.norm_mvfderiv_symm_le_of_le_mul_norm_mfderiv (zero_lt_one.trans_le hn).ne' hz'
+        (hc z' hyr) v)
+    (y := y) (fun ⟨hyt, hyr⟩ ↦ hy ⟨ψ.symm y, by rwa [hs0] at hyr, ψ.right_inv hyt⟩)
+  rwa [ENNReal.ofNNReal_toNNReal] at h
 
 end PartialDiffeomorph
 
