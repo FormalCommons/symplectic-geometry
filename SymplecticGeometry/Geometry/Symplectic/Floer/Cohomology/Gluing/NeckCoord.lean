@@ -34,7 +34,7 @@ vanishing gluing parameter can use it for `s ≥ 0`. For a node `f` that is not 
 `‖g.nodeParam f‖ < ρ₀²` (`GluingParam.neckLength_pos`); the neck map `GluingParam.neckMap` is the
 restriction of `GluingParam.neckSide` to it. The plumbing identifies `w` on the side of `e` with
 `w'` on the side of the reverse branch when `w * w' = g.nodeParam e.1`
-(`StableCurve.TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq_centered`), so the point at
+(`GluingParam.centeredIncl_eq_centeredIncl_rev`), so the point at
 `(s, t)` from the side of `e` is the point at `(L - s, -t - θ / (2π))` from the other side, for
 `θ` an argument of `g.nodeParam e.1` (`GluingParam.neckSide_eq_neckSide_rev`).
 
@@ -64,7 +64,6 @@ domain on these necks in the coordinates `(s, t)`.
 public noncomputable section
 
 open Set TauCeti NodalGluing Real
-open scoped Matrix
 
 namespace SymplecticGeometry
 
@@ -158,26 +157,9 @@ theorem neckSide_eq_neckSide_rev {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) {e : x.dom
     g.neckSide hr ρ₀ e s t =
       g.neckSide hr ρ₀ ((serreGraph g.deformDomain.data).rev e) (g.neckLength ρ₀ e.1 - s)
         (-t - θ / (2 * π)) := by
-  have hτ' := g.glueParam_deformDomain_of_notMem_range he
-  -- The point at `(s, t)` has homogeneous coordinates `Z f *ᵥ ![w, 1]` for its centred
-  -- coordinate `w = Complex.neckExp ρ₀ (s, t)`.
-  have hpt (f : x.domain.Flag × Bool) (s t : ℝ) :
-      (g.deformDomain.centeredPoint f (Complex.neckExp ρ₀ (s, t))).2 =
-        OnePoint.ofHomogeneous
-          (g.deformDomain.centeredCoord f *ᵥ ![Complex.neckExp ρ₀ (s, t), 1]) :=
-    congrArg Sigma.snd (g.deformDomain.centeredPoint_def _ _)
-  rw [neckSide_def, neckSide_def g hr ρ₀ ((serreGraph g.deformDomain.data).rev e), centeredIncl_def,
-    centeredIncl_def g hr ((serreGraph g.deformDomain.data).rev e)]
-  refine ((congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-      ⟨(serreGraph g.deformDomain.data).src e, z⟩) (hpt e s t)).trans ?_).trans
-    (congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-      ⟨(serreGraph g.deformDomain.data).src ((serreGraph g.deformDomain.data).rev e), z⟩)
-      (hpt _ _ _)).symm
-  -- Both sides are values of `glueIncl`, which the plumbing relation identifies.
-  refine (TrajectoryDomain.glueIncl_eq_glueIncl_iff hr g.glueBreakParam_nonneg).2 ?_
-  refine StableCurve.TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq_centered
-    g.deformDomain.det_centeredCoord_ne_zero (hτ'.symm ▸ hτ) ?_
-  rw [hτ', ← hθ]
+  rw [neckSide_def, neckSide_def g hr ρ₀ ((serreGraph g.deformDomain.data).rev e)]
+  refine g.centeredIncl_eq_centeredIncl_rev hr he hτ ?_
+  rw [← hθ]
   have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
   calc Complex.neckExp ρ₀ (s, t) *
         Complex.neckExp ρ₀ (g.neckLength ρ₀ e.1 - s, -t - θ / (2 * π))

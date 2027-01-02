@@ -21,7 +21,10 @@ of `Smoothing/Centered.lean`, where the plumbing at a node is `w * w' = τ f`, a
 
 A point at the centred coordinate `w` at a branch `e` that lies off the necks satisfies
 `‖τ e.1‖ < r e.1 * ‖w‖` when `τ e.1 ≠ 0`
-(`TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks`).
+(`TreeCurve.norm_lt_mul_norm_of_centeredPoint_mem_offNecks`). The points at centred coordinates
+`w` at `e` and `w'` at its reverse have the same image when `w * w' = τ e.1`
+(`TreeCurve.smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev`, which reads
+`TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq_centered` in these coordinates).
 
 So, when the radii `r` fit the necks, two points `p` and `q` off the necks on the source and the
 target of a branch `e` with `τ e.1 ≠ 0` have the same image exactly when they are the points at
@@ -36,6 +39,8 @@ in the annulus `‖τ e.1‖ / r e.1 < ‖w‖ < r e.1`
 
 ## Main results
 
+* `TreeCurve.smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev`:
+  the points at centred coordinates with `w * w' = τ e.1` have the same image.
 * `TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff_centeredPoint`:
   the points off the necks at the two ends of a smoothed node that the map identifies are those
   at centred coordinates with `w * w' = τ e.1`.
@@ -74,6 +79,20 @@ theorem norm_lt_mul_norm_of_centeredPoint_mem_offNecks {τ : C.Flag → ℂ} {r 
   simp only [Pi.smul_apply, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul, norm_mul,
     mul_one] at h
   exact lt_of_mul_lt_mul_right (by linarith) (norm_nonneg c)
+
+/-- **The plumbing relation at centred coordinates.** At a branch `e` with `τ e.1 ≠ 0`, the point
+at the centred coordinate `w` at `e` and the point at the centred coordinate `w'` at the reverse
+branch have the same image in the glued curve of the smoothed tree when `w * w' = τ e.1`. -/
+theorem smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev {τ : C.Flag → ℂ}
+    {h : ∃ r, C.NeckDiscs C.centeredCoord C.specialVector τ r} {e : (serreGraph C.data).E}
+    (ht : τ e.1 ≠ 0) {w w' : ℂ} (hw : w * w' = τ e.1) :
+    C.smoothingIncl τ h C.eq_of_det_specialVector_eq_zero (C.centeredPoint e w) =
+      C.smoothingIncl τ h C.eq_of_det_specialVector_eq_zero
+        (C.centeredPoint ((serreGraph C.data).rev e) w') := by
+  have := smoothingIncl_eq_smoothingIncl_of_mul_eq_centered (h := h)
+    (hy := C.eq_of_det_specialVector_eq_zero) C.det_centeredCoord_ne_zero ht hw
+  rwa [centeredPoint_def, centeredPoint_def, ← serreGraph_src, ← serreGraph_src,
+    SerreGraph.src_rev]
 
 namespace NeckDiscs
 
@@ -133,10 +152,7 @@ theorem smoothingIncl_eq_smoothingIncl_iff_centeredPoint
       rw [div_mul_div_comm, hrel]
       field_simp
   · rintro ⟨w, w', rfl, rfl, hw⟩
-    have := smoothingIncl_eq_smoothingIncl_of_mul_eq_centered (h := h)
-      (hy := C.eq_of_det_specialVector_eq_zero) C.det_centeredCoord_ne_zero ht hw
-    rwa [centeredPoint_def, centeredPoint_def, ← serreGraph_src, ← serreGraph_src,
-      SerreGraph.src_rev]
+    exact smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev ht hw
 
 /-- **Identified points off the necks lie in the open annulus of the neck.** Let the radii `r`
 fit the necks in the centred coordinates, and let `p` and `q` be points off the necks on the

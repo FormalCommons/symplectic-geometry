@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Core
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.CenteredIncl
 
 /-!
 # The cores of the components of the moved domain and their maps into the glued domain
@@ -44,6 +45,10 @@ use as the one name of that point. In the coordinate of the class of the source 
 the point `g.coreMoebius v • (g.deformDomain.centeredMoebius e • w)`
 (`GluingParam.centeredIncl_apply` and `StableCurve.TreeCurve.snd_centeredPoint`), as for the
 cores.
+At a node that is not a break and has nonzero parameter `τ`, the plumbing identifies the point
+over `w` on the side of `e` with the point over `w'` on the side of the reverse branch when
+`w * w' = τ` (`GluingParam.centeredIncl_eq_centeredIncl_rev`, from
+`StableCurve.TreeCurve.smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev`).
 
 For `0 < ρ₀`, one family of radii fits the necks for all small gluing parameters, and then every
 core lies off the necks and off the flag points of the nodes with vanishing gluing parameter
@@ -79,6 +84,8 @@ such radii.
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.centeredIncl_apply`: the image of the
   point of centred coordinate `w` under `TrajectoryDomain.glueIncl` is `centeredIncl`, and that
   point in the coordinate of the class of the source of the branch.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.centeredIncl_eq_centeredIncl_rev`:
+  the plumbing identification of the points over centred coordinates of the two sides of a node.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinders_glueDomain_glueCylinderIndex`:
   the cylinder of the glued domain that contains a cylinder of `x.domain` is the class of its
   core (`GluingParam.glueComponentEquiv_cylinderClass`).
@@ -279,6 +286,23 @@ theorem continuous_centeredIncl (e : x.domain.Flag × Bool) :
   simp only [← funext (g.glueIncl_centeredPoint hr e)]
   exact (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
     (g.deformDomain.contMDiff_centeredPoint e (n := 0)).continuous
+
+/-- **The plumbing identification over centred coordinates.** At a node `e.1` that is not a
+break and whose parameter `g.nodeParam e.1` is nonzero, the point of the glued domain over the
+centred coordinate `w` of `e` is the point over the centred coordinate `w'` of the reverse
+branch, whenever `w * w' = g.nodeParam e.1`. -/
+theorem centeredIncl_eq_centeredIncl_rev {e : x.domain.Flag × Bool}
+    (he : e.1 ∉ range x.domain.breakNode) (hτ : g.nodeParam e.1 ≠ 0) {w w' : ℂ}
+    (hw : w * w' = g.nodeParam e.1) :
+    g.centeredIncl hr e w =
+      g.centeredIncl hr ((NodalGluing.serreGraph g.deformDomain.data).rev e) w' := by
+  have hτ' := g.glueParam_deformDomain_of_notMem_range he
+  -- Both sides are values of `glueIncl`, which the plumbing relation identifies.
+  refine (g.glueIncl_centeredPoint hr e w).symm.trans
+    (Eq.trans ?_ (g.glueIncl_centeredPoint hr _ w'))
+  exact (TrajectoryDomain.glueIncl_eq_glueIncl_iff hr g.glueBreakParam_nonneg).2
+    (StableCurve.TreeCurve.smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev
+      (hτ'.symm ▸ hτ) (hτ'.symm ▸ hw))
 
 /-- **The class of a cylinder in the glued domain is the class of its core**: the component of
 the glued domain that `TrajectoryDomain.glueComponentEquiv` gives the class of the cylinder `i` is
