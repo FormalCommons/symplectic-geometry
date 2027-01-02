@@ -8,12 +8,16 @@ module
 public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Algebra.Order.Interval.Set.Group
+import Mathlib.Algebra.Order.ToIntervalMod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
+import TauCeti.Analysis.MeanInequalities
+import SymplecticGeometry.Analysis.MeanInequalities
 
 /-!
 # Integrals over the windows `I × [0, 1]` of the strip
@@ -37,6 +41,15 @@ windows `I × [0, 1]`, as they appear in the window estimates on the cylinder `�
 * `MeasureTheory.eLpNorm_restrict_Icc_prod_Icc_le_sum`: for `1 ≤ p`, the `Lᵖ` seminorm on
   `[a, a + n] × [0, 1]` is at most the sum of those on the `n` unit windows that cover it, by
   Tau Ceti's `MeasureTheory.eLpNorm_restrict_biUnion_finset_le`.
+* `MeasureTheory.lintegral_stripMeasure_eq_tsum` and
+  `MeasureTheory.eLpNorm_stripMeasure_rpow_eq_tsum`: integrals over the strip `ℝ × [0, 1]` are
+  sums over the unit windows `[n, n + 1] × [0, 1]`, `n ∈ ℤ`, so the `L^r` seminorm on the strip
+  is the `ℓ^r` norm of the window seminorms.
+* `MeasureTheory.eLpNorm_stripMeasure_le_three_mul_of_forall_eLpNorm_le`: for `1 ≤ p ≤ r < ∞`,
+  bounds of the `L^r` seminorm of `f` on each unit window by `C` times the `Lᵖ` seminorms of `g`
+  on that window and its two neighbours give `‖f‖_{L^r} ≤ 3 C ‖g‖_{Lᵖ}` on the strip, by
+  Minkowski's inequality in `ℓ^r` (Tau Ceti's `ENNReal.Lp_add_le_tsum`) and the inclusion
+  `ℓᵖ ⊂ ℓ^r` (`ENNReal.tsum_rpow_le_rpow_tsum`).
 * `MeasureTheory.setLIntegral_Ioo_prod_Icc_enorm_rpow_le_of_eLpNorm_le`: bounds
   `‖f‖_{Lᵖ} ≤ C e^{l r}` on those four unit windows give
   `∫_{(c - 2, c + 2) × [0, 1]} ‖f‖ᵖ ≤ 4 |C|ᵖ e^{2 p |l|} e^{p l c}`.
@@ -260,6 +273,105 @@ theorem exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le {f : ℝ × ℝ → G}
           ENNReal.ofReal_toReal (ENNReal.rpow_ne_top_of_nonneg (by positivity) hE')]
         congr 3
         field_simp
+
+/-- **The strip as a union of unit windows.** The integral of a function `g ≥ 0` over the strip
+`ℝ × [0, 1]` is the sum of its integrals over the windows `[n, n + 1] × [0, 1]`, `n ∈ ℤ`, which
+overlap only on null sets. -/
+theorem lintegral_stripMeasure_eq_tsum (g : ℝ × ℝ → ℝ≥0∞) :
+    ∫⁻ z, g z ∂stripMeasure = ∑' n : ℤ, ∫⁻ z in Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1, g z := by
+  have hU : (univ : Set ℝ) ×ˢ Icc (0 : ℝ) 1 = ⋃ n : ℤ, Ico (n : ℝ) (n + 1) ×ˢ Icc 0 1 := by
+    rw [← iUnion_prod_const, iUnion_Ico_intCast]
+  rw [stripMeasure, hU, lintegral_iUnion (fun n ↦ measurableSet_Ico.prod measurableSet_Icc)
+    (fun m n hmn ↦ ((pairwise_disjoint_Ico_intCast ℝ hmn).set_prod_left _ _))]
+  refine tsum_congr fun n ↦ setLIntegral_congr ?_
+  rw [Measure.volume_eq_prod]
+  exact Measure.set_prod_ae_eq Ico_ae_eq_Icc (by rfl)
+
+/-- For `0 < r < ∞`, the `r`-th power of the `L^r` seminorm of `f` on the strip `ℝ × [0, 1]` is
+the sum of the `r`-th powers of its `L^r` seminorms on the windows `[n, n + 1] × [0, 1]`,
+`n ∈ ℤ`. -/
+theorem eLpNorm_stripMeasure_rpow_eq_tsum {ε : Type*} [TopologicalSpace ε] [ContinuousENorm ε]
+    {f : ℝ × ℝ → ε} (hf : AEStronglyMeasurable f stripMeasure) {r : ℝ≥0∞} (hr : r ≠ 0)
+    (hrt : r ≠ ∞) :
+    eLpNorm f r stripMeasure ^ r.toReal =
+      ∑' n : ℤ, eLpNorm f r (volume.restrict (Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1)) ^ r.toReal := by
+  have hr0 : 0 < r.toReal := ENNReal.toReal_pos hr hrt
+  have hw : ∀ n : ℤ, eLpNorm f r (volume.restrict (Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1)) ^ r.toReal =
+      ∫⁻ z in Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1, ‖f z‖ₑ ^ r.toReal := fun n ↦ by
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr hrt
+      (hf.mono_measure (volume_restrict_prod_Icc_le_stripMeasure _)), ← ENNReal.rpow_mul,
+      one_div, inv_mul_cancel₀ hr0.ne', ENNReal.rpow_one]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr hrt hf, ← ENNReal.rpow_mul, one_div,
+    inv_mul_cancel₀ hr0.ne', ENNReal.rpow_one, lintegral_stripMeasure_eq_tsum]
+  exact tsum_congr fun n ↦ (hw n).symm
+
+/-- **From window bounds to a bound on the strip.** Let `1 ≤ p ≤ r < ∞`. If the `L^r` seminorm
+of `f` on each window `W_n = [n, n + 1] × [0, 1]`, `n ∈ ℤ`, is at most `C` times the sum of the
+`Lᵖ` seminorms of `g` on `W_{n - 1}`, `W_n` and `W_{n + 1}`, then
+`‖f‖_{L^r(ℝ × [0, 1])} ≤ 3 C ‖g‖_{Lᵖ(ℝ × [0, 1])}`. The `L^r` seminorm on the strip is the
+`ℓ^r` norm of the window seminorms; Minkowski's inequality in `ℓ^r` and the inclusion
+`ℓᵖ ⊂ ℓ^r` of norm one give the bound. -/
+theorem eLpNorm_stripMeasure_le_three_mul_of_forall_eLpNorm_le {ε ε' : Type*} [TopologicalSpace ε]
+    [ContinuousENorm ε] [TopologicalSpace ε'] [ContinuousENorm ε'] {f : ℝ × ℝ → ε}
+    {g : ℝ × ℝ → ε'} (hf : AEStronglyMeasurable f stripMeasure)
+    (hg : AEStronglyMeasurable g stripMeasure) {p r : ℝ≥0∞} (hp : 1 ≤ p) (hpr : p ≤ r)
+    (hr : r ≠ ∞) {C : ℝ≥0∞}
+    (h : ∀ n : ℤ, eLpNorm f r (volume.restrict (Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1)) ≤
+      C * (eLpNorm g p (volume.restrict (Icc ((n : ℝ) - 1) n ×ˢ Icc 0 1)) +
+        eLpNorm g p (volume.restrict (Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1)) +
+        eLpNorm g p (volume.restrict (Icc ((n : ℝ) + 1) (n + 2) ×ˢ Icc 0 1)))) :
+    eLpNorm f r stripMeasure ≤ 3 * C * eLpNorm g p stripMeasure := by
+  have hr0 : r ≠ 0 := (one_pos.trans_le (hp.trans hpr)).ne'
+  have hp0 : p ≠ 0 := (one_pos.trans_le hp).ne'
+  have hpt : p ≠ ∞ := ne_top_of_le_ne_top hr hpr
+  have hr1 : 1 ≤ r.toReal := by simpa using ENNReal.toReal_mono hr (hp.trans hpr)
+  have hpr' : p.toReal ≤ r.toReal := ENNReal.toReal_mono hr hpr
+  have hp1 : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
+  -- Both seminorms are the `ℓ^r` and `ℓᵖ` norms of the sequences of window seminorms.
+  have hroot : ∀ {q : ℝ≥0∞} (x : ℝ≥0∞), q ≠ 0 → q ≠ ∞ → (x ^ q.toReal) ^ (1 / q.toReal) = x :=
+    fun x hq hqt ↦ by
+      rw [← ENNReal.rpow_mul, mul_one_div_cancel (ENNReal.toReal_pos hq hqt).ne',
+        ENNReal.rpow_one]
+  rw [← hroot (eLpNorm f r stripMeasure) hr0 hr, ← hroot (eLpNorm g p stripMeasure) hp0 hpt,
+    eLpNorm_stripMeasure_rpow_eq_tsum hf hr0 hr, eLpNorm_stripMeasure_rpow_eq_tsum hg hp0 hpt]
+  set b : ℤ → ℝ≥0∞ := fun n ↦ eLpNorm g p (volume.restrict (Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1))
+  have hb : ∀ n : ℤ, eLpNorm f r (volume.restrict (Icc (n : ℝ) (n + 1) ×ˢ Icc 0 1)) ≤
+      C * (b (n + -1) + b n + b (n + 1)) := fun n ↦ by
+    convert h n using 4 <;> simp [b] <;> ring_nf
+  set N : (ℤ → ℝ≥0∞) → ℝ≥0∞ := fun c ↦ (∑' n, c n ^ r.toReal) ^ (1 / r.toReal)
+  have hshift : ∀ m : ℤ, N (fun n ↦ b (n + m)) = N b := fun m ↦ by
+    simp only [N]
+    congr 1
+    exact (Equiv.addRight m).tsum_eq (fun n ↦ b n ^ r.toReal)
+  have hadd : ∀ c d : ℤ → ℝ≥0∞, N (c + d) ≤ N c + N d := fun c d ↦
+    ENNReal.Lp_add_le_tsum c d hr1
+  have hNmono : ∀ c d : ℤ → ℝ≥0∞, c ≤ d → N c ≤ N d := fun c d hcd ↦ by
+    simp only [N]
+    gcongr with n
+    exact hcd n
+  have hNmul : ∀ c : ℤ → ℝ≥0∞, N (fun n ↦ C * c n) = C * N c := fun c ↦ by
+    simp only [N, ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ r.toReal),
+      ENNReal.tsum_mul_left]
+    rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), hroot C hr0 hr]
+  -- `ℓᵖ ⊂ ℓ^r` with norm one.
+  have hlp : N b ≤ (∑' n, b n ^ p.toReal) ^ (1 / p.toReal) := by
+    have h1 := ENNReal.tsum_rpow_le_rpow_tsum (fun n ↦ b n ^ p.toReal)
+      (t := r.toReal / p.toReal) ((one_le_div hp1).2 hpr')
+    simp_rw [← ENNReal.rpow_mul, mul_div_cancel₀ _ hp1.ne'] at h1
+    calc N b ≤ ((∑' n, b n ^ p.toReal) ^ (r.toReal / p.toReal)) ^ (1 / r.toReal) := by
+          simp only [N]; gcongr
+      _ = _ := by
+        rw [← ENNReal.rpow_mul]
+        congr 1
+        field_simp
+  calc N _ ≤ N (fun n ↦ C * ((fun n ↦ b (n + -1)) + b + fun n ↦ b (n + 1)) n) := hNmono _ _ hb
+    _ = C * N ((fun n ↦ b (n + -1)) + b + fun n ↦ b (n + 1)) := hNmul _
+    _ ≤ C * (N b + N b + N b) := by
+        gcongr
+        refine (hadd _ _).trans (add_le_add ((hadd _ _).trans ?_) (hshift 1).le)
+        rw [hshift]
+    _ = 3 * C * N b := by ring
+    _ ≤ _ := by gcongr
 
 end MeasureTheory
 
