@@ -7,9 +7,8 @@ module
 
 public import Mathlib.Algebra.Ring.Periodic
 public import TauCeti.Analysis.Calculus.ContDiff.BoundedDerivatives
-import Mathlib.Analysis.Normed.Operator.Prod
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
-import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 
 /-!
@@ -42,6 +41,9 @@ are bounded there; the Faà di Bruno bound then bounds the derivatives of `f`.
 The composition step is Tau Ceti's `IsCompact.exists_norm_iteratedFDeriv_comp_le_mul_pow`, a form
 of Mathlib's Faà di Bruno bound `norm_iteratedFDeriv_comp_le`, applied after a shift of `t` by an
 integer that brings the point into the compact set `[0, 1] × K`. The proof of
+`TauCeti.BddDerivOn.comp_snd_prodMk_of_periodic` is that of Tau Ceti's
+`exists_bound_iteratedFDeriv_comp_of_isCompact`, done on an open set after the shift of `t` by
+`⌊t⌋`. The proof of
 `TauCeti.bddDerivOn_of_forall_exists_bound` is that of Tau Ceti's
 `exists_forall_norm_iteratedFDeriv_le_of_forall_exists`, which does the same for bounds on the
 whole space, done on a set.
@@ -109,17 +111,7 @@ theorem BddDerivOn.comp_snd_prodMk_of_periodic {Θ : ℝ × W → G} {U : Set (�
     rw [iteratedFDeriv_sub_const_apply hj₁, iteratedFDeriv_prodMk contDiffAt_snd
       hwp (by exact_mod_cast hj), ContinuousMultilinearMap.opNorm_prod]
     refine max_le ?_ ((hC j hj p hp).trans ((le_max_right _ _).trans (le_self_pow₀ hD (by omega))))
-    -- `fun q ↦ q.2` is `snd ∘ id` by definition, which the first step of the `calc` uses.
-    have h : ‖iteratedFDeriv ℝ j (fun q : ℝ × ℝ ↦ q.2) p‖ ≤ 1 :=
-      calc ‖iteratedFDeriv ℝ j (ContinuousLinearMap.snd ℝ ℝ ℝ ∘ id) p‖
-          ≤ ‖ContinuousLinearMap.snd ℝ ℝ ℝ‖ * ‖iteratedFDeriv ℝ j (id : ℝ × ℝ → ℝ × ℝ) p‖ :=
-            (ContinuousLinearMap.snd ℝ ℝ ℝ).norm_iteratedFDeriv_comp_left contDiffAt_id le_rfl
-        _ ≤ 1 * 1 := by
-            gcongr
-            · exact ContinuousLinearMap.norm_snd_le ℝ ℝ ℝ
-            · exact norm_iteratedFDeriv_id_le_one hj₁ p
-        _ = 1 := one_mul 1
-    exact h.trans (one_le_pow₀ hD)
+    exact (norm_iteratedFDeriv_snd_le_one hj₁ p).trans (one_le_pow₀ hD)
   · exact (pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le hA₁ hD) hi).trans (le_max_right _ _)
 
 end TauCeti
