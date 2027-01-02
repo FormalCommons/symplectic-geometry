@@ -45,6 +45,12 @@ prove for posets apply to it.
   dimension `n`, any two strata above the stratum of a point of `B` whose stratum has dimension
   `n - 1` are equivalent. This is Tau Ceti's `TauCeti.IsCellLikeOn.ncard_Ioi_eq_one` (Pardon,
   Lemma 6.1.5) read in the antisymmetrization.
+* `TauCeti.IsCellLikeOn.ncard_Ioi_toAntisymmetrization_eq_two_of_le`,
+  `TauCeti.IsCellLikeOn.antisymmRel_or_antisymmRel_of_lt`: on such a manifold with boundary, if
+  the closed stratum of a stratum `s` of dimension `n - 1` contains a point of `U \ B`, the strata
+  above `s` form exactly two equivalence classes, so two strata `t` and `t'` above `s` with
+  `¬ t ≤ t'` are, up to equivalence, the only ones there. This is
+  `TauCeti.IsCellLikeOn.ncard_Ioi_eq_two_of_le` read in the antisymmetrization.
 
 ## References
 
@@ -117,19 +123,13 @@ theorem antisymmRel_or_antisymmRel_of_mem_Ioo (h : IsCellLikeOn σ U dim)
     (hσ : IsStratification σ) (hx : x ∈ U) (ht : t ∈ Ioo (σ x) u) (ht' : t' ∈ Ioo (σ x) u)
     (htt' : ¬t ≤ t') (hdim : dim u = dim (σ x) + 2) {r : S} (hr : r ∈ Ioo (σ x) u) :
     AntisymmRel (· ≤ ·) r t ∨ AntisymmRel (· ≤ ·) r t' := by
-  let q : S → Antisymmetrization S (· ≤ ·) := _root_.toAntisymmetrization (· ≤ ·)
-  have hq {r : S} (hr : r ∈ Ioo (σ x) u) : q r ∈ Ioo (q (σ x)) (q u) :=
+  have hq {r : S} (hr : r ∈ Ioo (σ x) u) : _root_.toAntisymmetrization (· ≤ ·) r ∈
+      Ioo (_root_.toAntisymmetrization (· ≤ ·) (σ x)) (_root_.toAntisymmetrization (· ≤ ·) u) :=
     ⟨toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.1,
       toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.2⟩
-  have hne : q t ≠ q t' := fun he ↦ htt' ((toAntisymmetrization_eq _ _ _).1 he).le
-  -- The two classes of `t` and `t'` fill the interval, which has two elements.
-  have hIoo : ({q t, q t'} : Set _) = Ioo (q (σ x)) (q u) :=
-    eq_of_subset_of_ncard_le (insert_subset (hq ht) (singleton_subset_iff.2 (hq ht')))
-      (by rw [h.ncard_Ioo_toAntisymmetrization_eq_two hσ hx (ht.1.trans ht.2) hdim,
-        ncard_pair hne])
-  have hr' := hq hr
-  rw [← hIoo, mem_insert_iff, mem_singleton_iff] at hr'
-  exact hr'.imp (toAntisymmetrization_eq _ _ _).1 (toAntisymmetrization_eq _ _ _).1
+  exact antisymmRel_or_antisymmRel_of_ncard_eq_two
+    (h.ncard_Ioo_toAntisymmetrization_eq_two hσ hx (ht.1.trans ht.2) hdim) (hq ht) (hq ht') htt'
+    (hq hr)
 
 /-- **One stratum above a boundary face, for a preorder.** In a stratification by a finite
 preorder, cell-like on a manifold with boundary `(U, B)` of dimension `n` for `dim`, let `x ∈ B`
@@ -149,6 +149,34 @@ theorem antisymmRel_of_lt_of_mem (h : IsCellLikeOn σ U dim) (hσ : IsStratifica
     rw [← mem_singleton_iff, ← ha]
     exact toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr
   exact (toAntisymmetrization_eq _ _ _).1 ((hq ht).trans (hq ht').symm)
+
+/-- **Two strata above an interior face, for a preorder, counting.** In a stratification by a
+finite preorder, cell-like on a manifold with boundary `(U, B)` of dimension `n` for `dim`, let
+`s` have dimension `n - 1`, and let its closed stratum contain a point `x ∈ U \ B`. Then the
+strata above `s` fall into exactly two equivalence classes. This is
+`TauCeti.IsCellLikeOn.ncard_Ioi_eq_two_of_le` read in the antisymmetrization. -/
+theorem ncard_Ioi_toAntisymmetrization_eq_two_of_le (h : IsCellLikeOn σ U dim)
+    (hσ : IsStratification σ) {B : Set X} {n : ℤ} (hU : IsManifoldBoundaryPair U B n)
+    (hx : x ∈ U) (hxB : x ∉ B) {s : S} (hs : σ x ≤ s) (hdim : dim s + 1 = n) :
+    (Ioi (_root_.toAntisymmetrization (· ≤ ·) s)).ncard = 2 := by
+  refine h.toAntisymmetrization.ncard_Ioi_eq_two_of_le hσ.toAntisymmetrization hU hx hxB
+    (toAntisymmetrization_le_toAntisymmetrization_iff.2 hs) ?_
+  simp only [Function.comp_apply]
+  rw [h.dim_ofAntisymmetrization_toAntisymmetrization hx hs, hdim]
+
+/-- **Two strata above an interior face, for a preorder.** In a stratification by a finite
+preorder, cell-like on a manifold with boundary `(U, B)` of dimension `n` for `dim`, let `s` have
+dimension `n - 1`, let its closed stratum contain a point `x ∈ U \ B`, and let `t` and `t'` lie
+above `s` with `¬ t ≤ t'`. Then every stratum above `s` is equivalent to `t` or to `t'`. -/
+theorem antisymmRel_or_antisymmRel_of_lt (h : IsCellLikeOn σ U dim) (hσ : IsStratification σ)
+    {B : Set X} {n : ℤ} (hU : IsManifoldBoundaryPair U B n) (hx : x ∈ U) (hxB : x ∉ B) {s : S}
+    (hs : σ x ≤ s) (hdim : dim s + 1 = n) (ht : s < t) (ht' : s < t') (htt' : ¬t ≤ t') {r : S}
+    (hr : s < r) : AntisymmRel (· ≤ ·) r t ∨ AntisymmRel (· ≤ ·) r t' :=
+  antisymmRel_or_antisymmRel_of_ncard_eq_two
+    (h.ncard_Ioi_toAntisymmetrization_eq_two_of_le hσ hU hx hxB hs hdim)
+    (toAntisymmetrization_lt_toAntisymmetrization_iff.2 ht)
+    (toAntisymmetrization_lt_toAntisymmetrization_iff.2 ht') htt'
+    (toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr)
 
 end IsCellLikeOn
 
