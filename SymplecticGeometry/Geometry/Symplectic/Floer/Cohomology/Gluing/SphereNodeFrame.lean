@@ -340,14 +340,14 @@ theorem symm_sobolevEvalL_centeredPoint (u : SobolevProduct F 𝒜 r) {w : ℂ}
     (Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm
         (sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) =
       nodeFrameChange 𝒜 hr Ψ e he i w ((𝒜 ⟨_, he⟩).coord i
-        (SobolevSection.toSection (u.2.1 ⟨_, he⟩))
-        ((𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) := by
+        (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (sphereNodeChartCoord 𝒜 e he i w)) := by
   -- The point of centred coordinate `w` lies on the component of the flag point of `e`.
   have hp : (0 : x.GluingParam).deformDomain.centeredPoint e w =
       ⟨(flagPoint (0 : x.GluingParam).deformDomain.data e).1,
         ((0 : x.GluingParam).deformDomain.centeredPoint e w).2⟩ :=
     Sigma.ext ((0 : x.GluingParam).deformDomain.fst_centeredPoint e w) HEq.rfl
-  rw [nodeFrameChange_def, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+  rw [sphereNodeChartCoord_def, nodeFrameChange_def, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply,
     (𝒜 ⟨_, he⟩).symmL_coord_chart ((𝒜 ⟨_, he⟩).dom_subset_chart_source i hw)
       ((𝒜 ⟨_, he⟩).dom_subset_baseSet i hw),
     (congrArg (fun z ↦ sobolevEvalL Φ 𝒜 κ r z u) hp).trans
