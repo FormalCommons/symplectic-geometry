@@ -45,7 +45,9 @@ pointwise form `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`, 
 subspace `Y₂` as in the proof of Tau Ceti's
 `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`. So if `Y₂ \ B₂` is open in a
 subset `N` of `X`, then so is `Y₁ \ B₁`
-(`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff_trans`).
+(`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff_trans`). The same pointwise lemma, used once
+in each direction, shows that two such boundaries agree on every open set `W` of `X` with
+`W ∩ Y₂ ⊆ Y₁`: `W ∩ B₁ = W ∩ B₂` (`TauCeti.IsManifoldBoundaryPair.inter_eq_inter_of_isOpen`).
 
 When `B` is the boundary of a manifold with boundary filling the whole space `X`, every point of
 `B` has a local collar inside any given neighbourhood
@@ -185,6 +187,21 @@ theorem isOpen_preimage_diff_trans {Y₁ B₁ Y₂ B₂ N : Set X} (h₁ : IsMan
   refine ⟨fun hx ↦ ⟨hsub hx, ?_⟩, fun hx ↦ ?_⟩
   · exact (Set.ext_iff.1 hUY ⟨x, (hsub hx).1⟩).2 hx
   · exact (Set.ext_iff.1 hUY ⟨x, hx.1.1⟩).1 hx.2
+
+/-- **Two manifolds with boundary of the same dimension have the same boundary where one fills
+the other.** Let `(Y, B)` and `(F, bF)` be topological manifolds with boundary of the same
+dimension `n`, with `F ⊆ Y`, and let `W` be an open set of `X` with `W ∩ Y ⊆ F`. Then
+`W ∩ bF = W ∩ B`. -/
+theorem inter_eq_inter_of_isOpen {F bF : Set X} (h : IsManifoldBoundaryPair Y B n)
+    (hF : IsManifoldBoundaryPair F bF n) (hFY : F ⊆ Y) {W : Set X} (hW : IsOpen W)
+    (hWY : W ∩ Y ⊆ F) : W ∩ bF = W ∩ B := by
+  ext x
+  refine ⟨fun ⟨hxW, hx⟩ ↦ ⟨hxW, by_contra fun hxB ↦ ?_⟩,
+    fun ⟨hxW, hx⟩ ↦ ⟨hxW, by_contra fun hxbF ↦ ?_⟩⟩
+  · exact (h.notMem_and_diff_mem_nhdsWithin hF (hFY (hF.subset hx)) hxB
+      (mem_nhdsWithin.2 ⟨W, hW, hxW, hWY⟩)).1 hx
+  · exact (hF.notMem_and_diff_mem_nhdsWithin h (hWY ⟨hxW, h.subset hx⟩) hxbF
+      (Filter.mem_of_superset self_mem_nhdsWithin hFY)).1 hx
 
 end IsManifoldBoundaryPair
 
