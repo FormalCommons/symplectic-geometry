@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Local
 
 /-!
-# The two ends of the homotopy of slices along an arrow agree in local homology
+# The two ends of the homotopy of slices along an arrow agree in local homology and on cones
 
 Let `𝒜` be an implicit atlas with boundary, `I ⊆ I' ⊆ J' ⊆ J ⊆ B` finite sets of indices, and
 `e` a chart as in `SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.ArrowHomotopy`,
@@ -44,12 +44,28 @@ sends a point of `N_e` into `Z_K` exactly when the point lies over `{0} × L_K`
 `TopPair.Homotopy.singularChainComplexMap`, then gives the equality. The homotopy is not
 equivariant, so this is a statement about local homology before invariants are taken.
 
+The absolute partial complexes are built from relative cones along the boundary, and
+`whiskerRight_relativeConeKPresheafOfMap_deformationMap_comp_deformationSlice` is the same
+statement for them: on the cohomology of the relative cones of the boundary slices of `(I, J)` and
+of `(I', J')`, of `N_e` and of the physical boundaries `∂ₓD_(I,J,B)` and `∂ₓD_(I',J',B)`,
+the two composites induce the same maps, for a chart `e` whose chart
+`n = e.zeroSliceProdChart hC` keeps the boundary of `Y_(I'J')`. The homotopy and the chart then
+send the points of `N_e` over the boundary slice of `(I, J)` into the physical boundary and into
+the boundary slice of `(I', J')`
+(`deformationArrowSliceHomotopy_mem_deformationBoundary_of_mem`,
+`deformationArrowSliceChart_mem_deformationSliceBoundary_of_mem`, from the homotopy and the chart
+on the boundary, read in the boundary atlas), and the homotopy invariance of the maps of relative
+cones, `SymplecticGeometry.whiskerRight_relativeConeKPresheafOfMap_homologyFunctor_eq_of_homotopy`,
+gives the equality. It holds in every degree and for any coefficients, in particular in degree `0`
+with the coefficients of `deformationSliceRelativeConeHomologyIso`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.1
   (the deformation spaces and their comparison maps) and Section 4.3 (the local computation of
-  the partial virtual complexes).
+  the partial virtual complexes), and Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4), for the
+  relative cones.
 -/
 
 public section
@@ -201,8 +217,11 @@ theorem whiskerRight_relativeConeKPresheafOfMap_deformationMap_comp_deformationS
             (Z := 𝒜.deformationSliceSupportHom hI'J' (hJ'J.trans hJB))
             (Z' := 𝒜.deformationSupportHom I' (hJ'J.trans hJB)) (fun _ ↦ by rfl) p R)
         (HomologicalComplex.homologyFunctor 𝓒 (ComplexShape.up ℤ) i) := by
-  erw [relativeConeKPresheafOfMap_comp, relativeConeKPresheafOfMap_comp,
-    relativeConeKPresheafOfMap_comp]
+  -- `rw [relativeConeKPresheafOfMap_comp]` finds no instance of its left side here, although
+  -- the composites unify with it, so the three steps are composed by `Eq.trans`.
+  refine (congrArg (Functor.whiskerRight · _) ((congrArg (_ ≫ ·)
+    (relativeConeKPresheafOfMap_comp ..)).trans (relativeConeKPresheafOfMap_comp ..))).trans
+    (Eq.trans ?_ (congrArg (Functor.whiskerRight · _) (relativeConeKPresheafOfMap_comp ..)).symm)
   refine whiskerRight_relativeConeKPresheafOfMap_homologyFunctor_eq_of_homotopy R p _ _ _ _
     { toContinuousMap := 𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst
       map_zero_left q := deformationArrowSliceHomotopy_zero hfst q

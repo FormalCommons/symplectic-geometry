@@ -110,6 +110,12 @@ normal slice chart, with the manifold boundary of the slice in place of that ran
   `preimage_deformationBoundaryHomeomorph_deformationSupport`.
 * `deformationArrowSliceBoundaryPairHomotopy`: hence a homotopy of maps of pairs between the two
   ends, as `deformationArrowSlicePairHomotopy` is for `𝒜`.
+* `deformationArrowSliceHomotopy_mem_deformationBoundary_of_mem` and
+  `deformationArrowSliceChart_mem_deformationSliceBoundary_of_mem`: read back in `𝒜`, the homotopy
+  sends the points of `N_e` over the boundary slice `deformationSliceBoundary` of `(I, J)` into
+  `∂ₓD_(I',J',B)` at every time, and `deformationArrowSliceChart` sends them into the boundary
+  slice of `(I', J')`, since each such point is `(f, ι x')` for a point `(f, x')` of the part of
+  `N_e` over the boundary.
 
 The homotopy is not equivariant. It serves to compare the local homology of the slices of
 `(I, J)` and of `(I', J')` along the comparison map, before invariants are taken.
