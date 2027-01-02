@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.Domain.Holomorphic
+public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Near
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Geometry.Manifold.Domain.Basic
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
