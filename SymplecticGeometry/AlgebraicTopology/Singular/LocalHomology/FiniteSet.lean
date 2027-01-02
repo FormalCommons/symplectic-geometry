@@ -28,17 +28,31 @@ determined by their restrictions to the points of `S`
 `TopPair.singularHomology_iInter_hom_ext` for the sets `M ∖ {x}`, `x ∈ S`: they are open, any two
 of them cover `M`, and their intersection is `M ∖ S`.
 
+The bilimit argument adapts the proof of Tau Ceti's
+`TopPair.isColimitCofanSingularHomologyOfDisjointClosed`
+(`TauCeti/AlgebraicTopology/Singular/DisjointClosed.lean`), which splits the homology of a pair
+along finitely many disjoint closed sets in the same way: a bicone whose relations between
+inclusions and projections are checked point by point, and a total relation obtained from
+`TopPair.singularHomology_iInter_hom_ext`.
+
+The inclusion of the summand at `x` does not depend on the chosen neighbourhood:
+`TauCeti.localHomologyBicone_ι_eq_localHomologyAlong` identifies it with
+`TauCeti.localHomologyAlong` for any open set that meets `S` only in `x`.
+
 ## Main results
 
 * `TauCeti.localHomology_hom_ext_of_finite`: two maps into `Hₖ(M, M ∖ S)` that agree after the
   restriction to every point of `S` are equal.
 * `TauCeti.localHomologyBicone`: the bicone on the groups `Hₖ(M, M ∖ {x})`, `x ∈ S`, with point
   `Hₖ(M, M ∖ S)`, the restrictions as projections and `TauCeti.localHomologyAlong` as inclusions.
+* `TauCeti.localHomologyBicone_ι_eq_localHomologyAlong`: the inclusion at `x` is
+  `TauCeti.localHomologyAlong` for any open neighbourhood of `x` that meets `S` only in `x`.
 * `TauCeti.isBilimitLocalHomologyBicone`: this bicone is a biproduct.
 * `TauCeti.isIso_biproductLift_localHomologyRestriction`: the restrictions together give an
   isomorphism from `Hₖ(M, M ∖ S)` onto the biproduct of the `Hₖ(M, M ∖ {x})`.
 * `TauCeti.localHomology_hom_ext_of_finite_of_localHomologyAlong`: two maps out of
-  `Hₖ(M, M ∖ S)` that agree on the summand of every point of `S` are equal.
+  `Hₖ(M, M ∖ S)` that agree after composing with `TauCeti.localHomologyAlong`, for an open
+  neighbourhood of each point of `S` that meets `S` only in that point, are equal.
 
 ## References
 
@@ -126,14 +140,32 @@ instance isIso_biproductLift_localHomologyRestriction (S : Set M) [Finite S] (k 
       localHomologyRestriction R (singleton_subset_iff.2 x.property) k) :=
   (biproduct.uniqueUpToIso _ (isBilimitLocalHomologyBicone R S k)).isIso_hom
 
+/-- In a `T₁` space, the inclusion of the summand at `x` in `localHomologyBicone` is
+`TauCeti.localHomologyAlong` for any open neighbourhood `U` of `x` that meets `S` only in `x`. -/
+theorem localHomologyBicone_ι_eq_localHomologyAlong {S : Set M} [Finite S] {k : ℕ}
+    {U : Set M} (hU : IsOpen U) (x : S) (hx : (x : M) ∈ U)
+    (hUS : ∀ z ∈ U, z ∈ S → z = x) :
+    (localHomologyBicone R S k).ι x = localHomologyAlong R hU hx hUS k := by
+  refine localHomology_hom_ext_of_finite R fun y hy ↦ ?_
+  by_cases hxy : y = x
+  · subst hxy
+    simp
+  · simp [localHomologyAlong_comp_localHomologyRestriction_of_ne _ _ _ _ hy hxy]
+
 /-- **Maps out of local homology along a finite set are determined at its points.** In a `T₁`
-space, two maps out of `Hₖ(M, M ∖ S)`, for a finite set `S`, are equal once they agree on the
-summand `Hₖ(M, M ∖ {x})` of `localHomologyBicone` for every `x ∈ S`. -/
+space, let `S` be a finite set and, for each `x ∈ S`, let `U x` be an open neighbourhood of `x`
+that meets `S` only in `x`. Two maps out of `Hₖ(M, M ∖ S)` are equal once they agree after
+composing with `TauCeti.localHomologyAlong` for `U x`, for every `x ∈ S`. -/
 theorem localHomology_hom_ext_of_finite_of_localHomologyAlong {S : Set M} [Finite S] {k : ℕ}
-    {Y : A} {f g : localHomology R S k ⟶ Y}
-    (h : ∀ x : S, (localHomologyBicone R S k).ι x ≫ f = (localHomologyBicone R S k).ι x ≫ g) :
+    {Y : A} {f g : localHomology R S k ⟶ Y} {U : S → Set M} (hU : ∀ x, IsOpen (U x))
+    (hx : ∀ x, (x : M) ∈ U x) (hUS : ∀ x, ∀ z ∈ U x, z ∈ S → z = x)
+    (h : ∀ x, localHomologyAlong R (hU x) (hx x) (hUS x) k ≫ f =
+      localHomologyAlong R (hU x) (hx x) (hUS x) k ≫ g) :
     f = g :=
-  (isBilimitLocalHomologyBicone R S k).isColimit.hom_ext fun x ↦ h x.as
+  (isBilimitLocalHomologyBicone R S k).isColimit.hom_ext fun x ↦ by
+    rw [Bicone.toCocone_ι_app, localHomologyBicone_ι_eq_localHomologyAlong R (hU x.as) x.as
+      (hx x.as) (hUS x.as)]
+    exact h x.as
 
 end TauCeti
 
