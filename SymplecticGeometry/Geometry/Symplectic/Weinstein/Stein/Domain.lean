@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Global
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Level
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
+import TauCeti.Data.Fintype.Lattice
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
@@ -693,11 +694,10 @@ theorem exists_diffeomorph_interior_mpullback_eq
     exact le_trans hy (neg_nonpos.2 hε.le)
   · rw [SmoothForm.mpullback_congr _ hgs (hloc.coe_diffeomorphOfBijective hbij), hgω]
   · -- A finite set of negative values lies below some `-ε < 0`.
-    have hev : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ p ∈ criticalPoints 𝓘(ℝ, E) ψ, ψ p ≤ -ε :=
-      hcfin.eventually_all.2 fun p _ ↦ nhdsWithin_le_nhds <|
-        (eventually_lt_nhds (neg_pos.2 (hψU p))).mono fun ε hε ↦ le_neg.2 hε.le
-    obtain ⟨ε, hε, hεpos⟩ := (hev.and self_mem_nhdsWithin).exists
-    exact ⟨ε, hεpos, hε⟩
+    have := hcfin.to_subtype
+    obtain ⟨ε, hε, hεψ⟩ :=
+      TauCeti.Finite.exists_pos_forall_le_of_pos fun p : criticalPoints 𝓘(ℝ, E) ψ ↦ -ψ p
+    exact ⟨ε, hε, fun p hp ↦ le_neg.2 (hεψ ⟨p, hp⟩ (neg_pos.2 (hψU p)))⟩
 
 end IsWeinsteinDomain
 
