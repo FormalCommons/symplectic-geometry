@@ -93,6 +93,7 @@ theorem exists_finset_isCompact_forall_injective_mfderiv [IsManifold 𝓘(ℂ, E
   set L := (Module.finBasis ℂ E).equivFunL
   let ℓ : Fin (Module.finrank ℂ E) → E →L[ℂ] ℂ := fun i ↦
     (ContinuousLinearMap.proj i).comp L.toContinuousLinearMap
+  have hℓ (i : Fin (Module.finrank ℂ E)) (u : E) : ℓ i u = L u i := rfl
   have hU (x : M) : {y | Injective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (F x) y)} ∈ 𝓝 x :=
     ((hF x).contMDiff (n := 1)).contMDiffAt.eventually_injective_mfderiv_of_injective le_rfl
       (hFx x)
@@ -100,8 +101,12 @@ theorem exists_finset_isCompact_forall_injective_mfderiv [IsManifold 𝓘(ℂ, E
   obtain ⟨s, -, hKs⟩ := hK.elim_nhds_subcover P fun x _ ↦ hPx x
   refine ⟨s, P, fun x i ↦ ℓ i ∘ F x, hKs, hPc, fun x i ↦ (ℓ i).mdifferentiable.comp (hF x),
     fun x y hy v w hvw ↦ hPU x hy (L.injective (funext fun i ↦ ?_))⟩
-  exact ((ℓ i).mvfderiv_comp_apply (hF x y) v).symm.trans
-    ((congrFun hvw i).trans ((ℓ i).mvfderiv_comp_apply (hF x y) w))
+  have hv := (ℓ i).mvfderiv_comp_apply (hF x y) v
+  have hw := (ℓ i).mvfderiv_comp_apply (hF x y) w
+  rw [mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply,
+    mvfderiv_apply_eq_fromTangentSpace_mfderiv_apply, NormedSpace.fromTangentSpace_apply,
+    NormedSpace.fromTangentSpace_apply] at hv hw
+  exact (hℓ i _).symm.trans (hv.symm.trans ((congrFun hvw i).trans (hw.trans (hℓ i _))))
 
 end TauCeti.IsSteinManifold
 
