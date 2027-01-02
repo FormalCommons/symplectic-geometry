@@ -56,7 +56,7 @@ function on the glued domain whose values at the points of the cylinder `i` are 
 (`ThickenedTrajectory.sobolevEvalL`, in the form of `Gluing/ZeroRepresentative.lean`). Write
 `m = GluingParam.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i`. Then the framed read-back
 `GluingParam.neckFrameSection hr Ψ ρ₀ e ξ` is `m u ∘ Complex.neckExp ρ₀` at every point `(s, t)`
-with `s ≥ 0` (`GluingParam.neckFrameSection_zero_eq_cylinderNodeSection`), and the value of `ξ`
+with `s ≥ 0` (`GluingParam.neckFrameSection_zero_eqOn_cylinderNodeSection`), and the value of `ξ`
 at the node point `GluingParam.endNode`, read in `Ψ`, is `m u 0`
 (`GluingParam.symm_apply_endNode_eq_cylinderNodeSection`). So the bound above bounds the anchored
 end norm of the framed read-back with that anchor
@@ -79,7 +79,7 @@ node of the glued domain.
   reading is the change of frame applied to the continuous representative.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.exists_cylinderNodeSection_le`: the
   weak derivative on the disc and the bounds by `C ‖u‖`.
-* `GluingParam.neckFrameSection_zero_eq_cylinderNodeSection`:
+* `GluingParam.neckFrameSection_zero_eqOn_cylinderNodeSection`:
   at the gluing parameter `0`, the framed read-back agrees with the reading on the end.
 * `GluingParam.exists_anchoredEndENorm_neckFrameSection_zero_le`:
   the anchored end bound of the framed read-back, anchored at the framed value at the node.
@@ -320,7 +320,7 @@ component**: under the hypotheses of
 `p = (s, t)` with `s ≥ 0` the framed read-back `GluingParam.neckFrameSection hr Ψ ρ₀ e ξ` is the
 reading `GluingParam.cylinderNodeSection` of the cylinder component of `u` at the centred
 coordinate `Complex.neckExp ρ₀ p`. -/
-theorem neckFrameSection_zero_eq_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
+theorem neckFrameSection_zero_eqOn_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
     (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
     (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
       (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
@@ -340,7 +340,7 @@ theorem neckFrameSection_zero_eq_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
 
 /-- The framed read-back to the side of a cylinder at the gluing parameter `0` agrees
 `cylinderEndMeasure`-almost everywhere with the reading of the cylinder component on the end
-(`GluingParam.neckFrameSection_zero_eq_cylinderNodeSection`). -/
+(`GluingParam.neckFrameSection_zero_eqOn_cylinderNodeSection`). -/
 theorem neckFrameSection_zero_ae_eq_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
     (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
     (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
@@ -355,7 +355,7 @@ theorem neckFrameSection_zero_ae_eq_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
       (0 : x.GluingParam).cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u ∘ Complex.neckExp ρ₀ := by
   rw [cylinderEndMeasure_def]
   filter_upwards [ae_restrict_mem (measurableSet_Ici.prod measurableSet_Icc)] with p hp
-  exact neckFrameSection_zero_eq_cylinderNodeSection hr Ψ hρ₀ hsrc he hξ hp.1
+  exact neckFrameSection_zero_eqOn_cylinderNodeSection hr Ψ hρ₀ hsrc he hξ hp.1
 
 /-- **The anchor of the framed read-back is the reading at the node**: under the hypotheses of
 `GluingParam.symm_apply_centeredIncl_eq_cylinderNodeSection`, with `0 ≤ ρ₀`, the value of `ξ` at
@@ -407,8 +407,9 @@ theorem exists_anchoredEndENorm_neckFrameSection_zero_le [FiniteDimensional ℝ 
     Fact.out hrt hρ₀ hU hsub hM
   refine ⟨C, hC, fun u ξ hξ ↦ ?_⟩
   rw [symm_apply_endNode_eq_cylinderNodeSection hr Ψ hρ₀.le hsrc he hξ,
-    anchoredEndENorm_congr_of_eqOn _
-      (neckFrameSection_zero_eq_cylinderNodeSection hr Ψ hρ₀.le hsrc he hξ)]
+    anchoredEndENorm_congr_of_eqOn _ fun _ hp ↦
+      neckFrameSection_zero_eqOn_cylinderNodeSection hr Ψ hρ₀.le hsrc he hξ
+        (mem_ofPred.2 (mem_ofPred.1 hp).le)]
   exact (hbd u).2.2
 
 /-- **The anchored end bound for the function with the values of `u`**:

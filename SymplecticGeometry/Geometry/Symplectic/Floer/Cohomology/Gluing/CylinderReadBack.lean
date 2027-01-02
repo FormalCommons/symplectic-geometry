@@ -346,10 +346,12 @@ theorem glueIncl_cylinders_cylinderExp_zero (i : Fin (x.domain.length + 1)) (q :
         (⟨(0 : x.GluingParam).coreClass hr (x.domain.cylinders i),
           ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
             Σ _ : ((0 : x.GluingParam).glueDomain hr).V, OnePoint ℂ) := by
-  -- Read back the function `p ↦ single p 1`, which is injective, in two ways.
-  have h := glueCylinderSection_zero_apply hr i (fun p ↦ Finsupp.single p (1 : ℝ)) q
-  rw [glueCylinderSection_apply] at h
-  rw [← Finsupp.single_left_injective one_ne_zero h]
+  have h := TrajectoryDomain.glueIncl_cylinders_cylinderExp (h := hr)
+    (ha := (0 : x.GluingParam).glueBreakParam_nonneg) ((0 : x.GluingParam).deformCylinderIndex i)
+    q.1 q.2
+  rw [TrajectoryDomain.glueShift_of_eq_zero glueBreakParam_zero nodeParam_zero, sub_zero,
+    cylinders_deformCylinderIndex] at h
+  rw [h, Prod.mk.eta]
   exact (((0 : x.GluingParam).glueDomain hr).coe_cylinderPoint _ q).trans <| congrArg
     (fun v ↦ Quotient.mk _ (⟨v, _⟩ : Σ _ : ((0 : x.GluingParam).glueDomain hr).V, OnePoint ℂ))
     ((0 : x.GluingParam).cylinders_glueDomain_glueCylinderIndex hr i)
