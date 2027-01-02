@@ -36,9 +36,10 @@ sphere `u ↦ φ_{τ(u)} (D.ι (s • L u))` at a level `a` does not depend on t
 
 A sphere at a smaller scale `s` lies on the forward orbits of the sphere at the scale `s₂`: the
 orbit of `D.ι (s • L u)` meets the larger sphere at some time `t`
-(`IsStableDiscSphere.exists_flow_apply_mem_range`), and `t ≤ 0` because `-H ∘ D.π` decreases
-along the forward orbits and is `s ^ 2` at the start and `s₂ ^ 2` at time `t`. Since `f`
-increases along the orbits, the smaller sphere lies above the level `a` too.
+(`IsStableDiscSphere.exists_flow_apply_mem_range`), and `t ≤ 0`, since a positive time would
+carry a point of norm `s` in the disc to one of the larger norm `s₂`, against
+`IsWeinsteinStructure.LocalStableDisc.norm_lt_of_flow_apply_ι_eq`. Since `f` increases along the
+orbits, the smaller sphere lies above the level `a` too.
 
 For the framing, the scale follows the path `c t = s₁ + (s₂ - s₁) * smoothTransition t`, which
 stays in `[s₁, s₂]` for every real `t`. The attaching spheres `γ_{c t}` are smooth embeddings with
@@ -116,25 +117,15 @@ theorem lt_apply_ι_smul_of_le
   -- The larger sphere is met at a time `t ≤ 0`, since `-H ∘ D.π` decreases along the orbit.
   have ht : t ≤ 0 := by
     by_contra! ht
-    have hz (r : ℝ) (hr : 0 ≤ r) (hr₂ : r ≤ s₂)
-        (v : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :
-        r • L v ∈ ball 0 ρ' :=
-      mem_ball_zero_iff.2 (norm_smul_apply_coe_sphere_lt (L := L') hr
-        ((mul_le_mul_of_nonneg_right hr₂ (norm_nonneg _)).trans_lt hsL) v)
-    have hπ (r : ℝ) (hr : 0 ≤ r) (hr₂ : r ≤ s₂)
-        (v : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :
-        -criticalHessian 𝓘(ℝ, E) f p (D.π (D.ι (r • L v)) : E) (D.π (D.ι (r • L v)) : E) =
-          r ^ 2 := by
-      rw [D.π_ι (ball_subset_ball hρ'.2 (hz r hr hr₂ v)), ← map_smul, hHL,
-        norm_smul_of_mem_sphere hr v]
-    have hz0 : s • L u ≠ 0 := by
-      rw [← map_smul, ne_eq, L.map_eq_zero_iff]
-      exact fun h ↦ hs.ne' (by rw [← norm_smul_of_mem_sphere hs.le u, h, norm_zero])
-    have hanti := (((D.isHessianStrictAntiRadius_def ρ').1 hdec _ (hz s hs.le hs₂ u)).2 hz0).2
-      (mem_Ici.2 le_rfl) (mem_Ici.2 ht.le) ht
-    simp only [Flow.map_zero_apply, ← hw] at hanti
-    rw [hπ s hs.le hs₂ u, hπ s₂ (hs.le.trans hs₂) le_rfl w] at hanti
-    nlinarith
+    have hu := norm_smul_of_mem_sphere hs.le u
+    have hw₂ := norm_smul_of_mem_sphere (hs.le.trans hs₂) w
+    have h : hW.flow t (D.ι (L' (s • (u : EuclideanSpace ℝ (Fin (m + 1)))))) =
+        D.ι (L' (s₂ • (w : EuclideanSpace ℝ (Fin (m + 1))))) := by
+      simp only [L', ContinuousLinearEquiv.coe_coe, map_smul, ← hw]
+    have hlt := D.norm_lt_of_flow_apply_ι_eq (L := L') hHL hρ'.2 hdec hsL (hu.trans_le hs₂)
+      hw₂.le (norm_ne_zero_iff.1 (by rw [hu]; exact hs.ne')) ht h
+    rw [hu, hw₂] at hlt
+    exact hlt.not_ge hs₂
   -- `f` increases along the orbit, so it is larger at time `0` than at time `t`.
   calc a < f (D.ι (s₂ • L w)) := ha w
     _ = f (hW.flow t (D.ι (s • L u))) := congrArg f hw

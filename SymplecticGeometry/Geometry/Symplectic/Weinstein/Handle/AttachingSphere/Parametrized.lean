@@ -426,11 +426,7 @@ theorem IsStableDiscSphere.existsUnique_flow_apply_mem_range (hσ : hW.IsStableD
   set V := EuclideanSpace ℝ (Fin (m + 1))
   obtain ⟨D, L, ρ', s, hHL, ⟨-, hρ'ρ⟩, hdec, hs, hsL, -, hσe⟩ := hσ
   obtain rfl : σ = fun u : sphere (0 : V) 1 ↦ D.ι (s • L u) := funext hσe
-  replace hdec := (D.isHessianStrictAntiRadius_def ρ').1 hdec
-  have hL {v : V} (hv : ‖v‖ ≤ s) : L v ∈ ball 0 ρ' ∧ D.π (D.ι (L v)) = L v := by
-    simpa only [ContinuousLinearEquiv.coe_coe] using
-      D.mem_ball_and_π_ι_apply_of_norm_le hρ'ρ hsL hv
-  -- Two crossings would give the same value `s ^ 2` of `-H` at two times along the disc.
+  -- Two crossings would give two points of norm `s`, the later one of smaller norm.
   have hle (t₁ t₂ : ℝ) (h₁ : hW.flow t₁ x ∈ range fun u : sphere (0 : V) 1 ↦ D.ι (s • L u))
       (h₂ : hW.flow t₂ x ∈ range fun u : sphere (0 : V) 1 ↦ D.ι (s • L u)) : t₂ ≤ t₁ := by
     by_contra! hlt
@@ -438,16 +434,11 @@ theorem IsStableDiscSphere.existsUnique_flow_apply_mem_range (hσ : hW.IsStableD
       (mem_range_comp_smul_coe_sphere_iff (ι := D.ι) (L := (L : V →L[ℝ] _)) hs).1 h₁
     obtain ⟨v₂, hv₂, he₂⟩ :=
       (mem_range_comp_smul_coe_sphere_iff (ι := D.ι) (L := (L : V →L[ℝ] _)) hs).1 h₂
-    simp only [ContinuousLinearEquiv.coe_coe] at he₁ he₂
-    have hL0 : L v₁ ≠ 0 := fun h ↦ by
-      rw [L.map_eq_zero_iff.1 h, norm_zero] at hv₁
-      exact hs.ne hv₁
-    have hanti := ((hdec (L v₁) (hL hv₁.le).1).2 hL0).2
-    have h' : hW.flow (t₂ - t₁) (D.ι (L v₁)) = D.ι (L v₂) := by
+    have h' : hW.flow (t₂ - t₁) (D.ι ((L : V →L[ℝ] _) v₁)) = D.ι ((L : V →L[ℝ] _) v₂) := by
       rw [he₁, ← Flow.map_add, sub_add_cancel, he₂]
-    have := hanti (mem_Ici.2 le_rfl) (mem_Ici.2 (sub_nonneg.2 hlt.le)) (sub_pos.2 hlt)
-    simp only [Flow.map_zero_apply, h'] at this
-    rw [(hL hv₁.le).2, (hL hv₂.le).2, hHL, hHL, hv₁, hv₂] at this
+    have := D.norm_lt_of_flow_apply_ι_eq hHL hρ'ρ hdec hsL hv₁.le hv₂.le
+      (norm_ne_zero_iff.1 (hv₁ ▸ hs.ne')) (sub_pos.2 hlt) h'
+    rw [hv₁, hv₂] at this
     exact lt_irrefl _ this
   exact ⟨t, ht, fun t' ht' ↦ le_antisymm (hle t t' ht ht') (hle t' t ht' ht)⟩
 
