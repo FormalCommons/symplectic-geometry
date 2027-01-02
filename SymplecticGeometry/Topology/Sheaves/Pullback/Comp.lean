@@ -8,7 +8,6 @@ module
 public import TauCeti.CategoryTheory.Sites.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
 # The unit of the sheaf pullback along a composite map and along the identity
@@ -126,7 +125,8 @@ identification (`cancel_mono`).
   `f^* g^* φ` and for `h^* φ`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom`: it respects a change of
   the second map along an equality, and
-  `TopCat.Sheaf.eqToHom_comp_pullbackCompIsoOfEq_hom_app` the same for the first map.
+  `TopCat.Sheaf.eqToHom_comp_pullbackCompIsoOfEq_hom_app` and
+  `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_eq_inv_app_comp_eqToHom` the same for the first map.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq`: for maps `h₁` and `h₂` that are
   equal, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
   `f^* g^* F ≅ h₂^* F` is the same for every factorization `f ≫ g` of them.
@@ -710,6 +710,18 @@ theorem eqToHom_comp_pullbackCompIsoOfEq_hom_app {f f' : X ⟶ Y} {g : Y ⟶ Z} 
     eqToHom (congrArg (fun f ↦ (pullback A f).obj ((pullback A g).obj F)) hf) ≫
         (pullbackCompIsoOfEq A e).hom.app F =
       (pullbackCompIsoOfEq A (hf ▸ e)).hom.app F := by
+  subst hf
+  simp
+
+/-- The identification `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` respects a change
+of the first map along an equality `f = f'`: the inverse of the identification for `f ≫ g = h` is
+that for `f' ≫ g = h` followed by the equality `f'^* g^* F = f^* g^* F`. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_inv_app_eq_inv_app_comp_eqToHom {f f' : X ⟶ Y} {g : Y ⟶ Z}
+    {h : X ⟶ Z} (hf : f = f') (e : f ≫ g = h) (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq A e).inv.app F =
+      (pullbackCompIsoOfEq A (hf ▸ e)).inv.app F ≫
+        eqToHom (congrArg (fun f ↦ (pullback A f).obj ((pullback A g).obj F)) hf.symm) := by
   subst hf
   simp
 

@@ -13,6 +13,7 @@ import Mathlib.FieldTheory.IsRealClosed.Real
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.DerivGrowth
 import SymplecticGeometry.Topology.Algebra.MvPolynomial
 import TauCeti.Analysis.MvPolynomial.Jacobian
+import TauCeti.Data.Fintype.Lattice
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.Differentiable
 
@@ -142,11 +143,9 @@ private theorem exists_curve_minSet (P : MvPolynomial ι ℝ) (a : ι → ℝ) {
   choose p hp C ε hε hC using fun i ↦
     (hcoord i).exists_abs_deriv_le_mul_rpow hδ hD' (hbound i)
   choose ε' hε' hdiff _ using fun i ↦ (hcoord i).exists_pos_differentiableOn_Ioo hδ hD'
-  -- A common exponent `q ≤ p i`.
-  have hqev : ∀ᶠ q in 𝓝[>] (0 : ℝ), (∀ i, q < p i) ∧ q ∈ Ioi 0 :=
-    (eventually_all.2 fun i ↦ eventually_nhdsWithin_of_eventually_nhds
-      (eventually_lt_nhds (hp i))).and self_mem_nhdsWithin
-  obtain ⟨q, hqp, hq⟩ := hqev.exists
+  -- A common exponent `q < p i`: at most the least `p i / 2`.
+  obtain ⟨q, hq, hqp⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun i ↦ p i / 2
+  replace hqp (i : ι) : q < p i := (hqp i (half_pos (hp i))).trans_lt (half_lt_self (hp i))
   refine ⟨fun t ↦ f ![t], hxS, q, hq, ∑ i, |C i| + 1, by positivity, ?_⟩
   filter_upwards [Ioo_mem_nhdsGT one_pos, eventually_all.2 fun i ↦ Ioo_mem_nhdsGT (hε' i),
     eventually_all.2 fun i ↦ Ioo_mem_nhdsGT (hε i)] with t ht ht' ht''

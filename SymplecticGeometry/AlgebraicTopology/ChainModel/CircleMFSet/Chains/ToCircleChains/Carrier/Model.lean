@@ -444,7 +444,7 @@ theorem lineBundleModelMap_cast {j j' : Y.base.ι} (h : j = j')
 /-- **The model map as a map of pairs**: $K_\sigma$ from $\mathrm{cell}(i) \times \mathbb C$ with
 empty subspace to the pair of the Borel line bundle of `P`. -/
 def lineBundleModelPairMap :
-    TopPair.ofSubset (X := TopCat.of (Y.base.cell i × ℂ)) (∅ : Set (Y.base.cell i × ℂ)) ⟶
+    TopPair.ofSubsetEmpty (Y.base.cell i × ℂ) ⟶
       lineBundlePair.obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom (Y := (lineBundlePair.obj P).fst)
     (lineBundleModelMap P e σ)) (Set.mapsTo_empty _ _)
@@ -464,7 +464,7 @@ theorem lineBundleModelPairMap_fst_apply (x : Y.base.cell i × ℂ) :
 /-- **The map $k_\sigma$ as a map of pairs**: from $\mathrm{cell}(i)$ with empty subspace to the
 Borel base pair of `P`. -/
 def pairSectionBorelPairMap :
-    TopPair.ofSubset (X := TopCat.of (Y.base.cell i)) (∅ : Set (Y.base.cell i)) ⟶
+    TopPair.ofSubsetEmpty (Y.base.cell i) ⟶
       circleBorel.base.obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom ((pairSectionBorelFamilyHom P e).app i σ))
     (Set.mapsTo_empty _ _)
@@ -506,11 +506,13 @@ theorem ofSubsetEmptyZeroSection_comp_lineBundleModelPairMap :
 `totalCellZeroMap`, $(p, a) \mapsto (p, 0)$, is the first projection of the total cell followed by
 the zero section `TopPair.ofSubsetEmptyZeroSection` of $\mathrm{cell}(i) \times \mathbb C$. -/
 theorem ofSubsetMap_totalCellZeroMap :
-    TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-        (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+    TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+        (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+        (B' := (∅ : Set (Y.base.cell i × ℂ)))
         (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _) =
-      TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-          (B' := (∅ : Set (TopCat.of (Y.base.cell i))))
+      TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+          (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i))
+          (B' := (∅ : Set (Y.base.cell i)))
           (TopCat.ofHom (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i)))
           (Set.mapsTo_empty _ _) ≫
         TopPair.ofSubsetEmptyZeroSection (Y.base.cell i) ℂ := by
@@ -525,8 +527,9 @@ component $\psi$ of the pair of `σ` and $e_i$ followed by the inclusion `sphere
 unit circle bundle: `lineBundleModelMap_comp_totalCellUnitCircleMap` for maps of pairs. -/
 theorem ofSubsetMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst :
     TopPair.Hom.fst
-        (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-          (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+        (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+          (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+          (B' := (∅ : Set (Y.base.cell i × ℂ)))
           (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _)) ≫
       TopPair.Hom.fst (lineBundleModelPairMap P e σ) =
         TopCat.ofHom (Y := ((circleBorel.total ⋙ CirclePair.forget).obj P).fst)
@@ -546,9 +549,9 @@ caps with the pull-back $K_\sigma^*\tau$ of the Thom cochain `thomCochain R P` a
 and pushes forward along the first projection: `TopPair.absolutePushforwardCapChainMap` along
 `TopPair.ofSubsetEmptyFst`. Its sign $(-1)^{2j}$ is `1`. -/
 def modelThomCapMap :
-    (TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplex
+    (TopPair.ofSubsetEmpty (Y.base.cell i × ℂ)).singularChainComplex
         (ModuleCat.of R R) ⟶
-      ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+      ((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
         (ModuleCat.of R R)).extend
           (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ))) :=
   TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
