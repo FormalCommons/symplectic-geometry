@@ -164,9 +164,9 @@ def localHomologyProdSubtypeToSubtypeProdIso {A : Type*} [Category* A] [Abelian 
     [HasCoproducts.{u} A] (S : A) (K : Compacts W) (j : ℕ) :
     localHomology S (prodSupportOf T (relativeConeSupportOf N Z) K) j ≅
       localHomology S (relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z) K) j :=
-  have := isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := X) (T := T) N Z S K j
-  asIso (localHomologyMap S (prodSubtypeToSubtypeProd (X := X) N)
-    (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K) j)
+  have h := preimage_relativeConeSupportOf_prodSupportOf (X := X) (T := T) N Z K
+  localHomologyIsoOfIsHomeomorph S (isHomeomorph_prodSubtypeToSubtypeProd N) h.subset
+    (h ▸ Set.image_preimage_subset _ _) j
 
 @[simp]
 lemma localHomologyProdSubtypeToSubtypeProdIso_hom {A : Type*} [Category* A] [Abelian A]
@@ -174,7 +174,7 @@ lemma localHomologyProdSubtypeToSubtypeProdIso_hom {A : Type*} [Category* A] [Ab
     (localHomologyProdSubtypeToSubtypeProdIso (X := X) (T := T) N Z S K j).hom =
       localHomologyMap S (prodSubtypeToSubtypeProd (X := X) N)
         (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K) j :=
-  (rfl)
+  localHomologyIsoOfIsHomeomorph_hom _ _ _ _ _
 
 /-- The cross product with `c` on the term of `N` of the relative cone: the morphism from the
 K-presheaf `K ↦ C_(p - •)(N, N ∖ Z K)` to the K-presheaf of the relative chains of `univ ×ˢ N`
@@ -209,7 +209,8 @@ def localHomologyProdSubtypeToSubtypeProdNatIso {A : Type*} [Category* A] [Abeli
   NatIso.ofComponents
     (fun K ↦ localHomologyProdSubtypeToSubtypeProdIso (T := T) N Z S K.unop j)
     fun f ↦ by
-      rw [Functor.comp_map, Functor.comp_map, localHomologyFunctor_map, localHomologyFunctor_map]
+      rw [Functor.comp_map, Functor.comp_map, localHomologyFunctor_map, localHomologyFunctor_map,
+        localHomologyProdSubtypeToSubtypeProdIso_hom, localHomologyProdSubtypeToSubtypeProdIso_hom]
       -- The maps of both functors are restrictions of local homology.
       exact (localHomologyRestriction_comp_localHomologyMap S _ _ _ j).trans
         (localHomologyMap_comp_localHomologyRestriction S _ _ _ j).symm
@@ -221,7 +222,7 @@ theorem localHomologyProdSubtypeToSubtypeProdNatIso_hom_app {A : Type*} [Categor
     (localHomologyProdSubtypeToSubtypeProdNatIso N Z S T j).hom.app K =
       localHomologyMap S (prodSubtypeToSubtypeProd N)
         (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K.unop) j :=
-  (rfl)
+  localHomologyProdSubtypeToSubtypeProdIso_hom _ _ _ _ _
 
 theorem localHomologyProdSubtypeToSubtypeProdNatIso_inv_app {A : Type*} [Category* A] [Abelian A]
     [HasCoproducts.{u} A] (S : A) (T : Set X) (j : ℕ) (K : (Compacts W)ᵒᵖ) :
