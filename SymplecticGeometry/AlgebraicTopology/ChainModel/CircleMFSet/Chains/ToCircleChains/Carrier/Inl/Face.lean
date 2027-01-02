@@ -42,7 +42,7 @@ the face rotation (`TopPair.Homotopy.singularChainComplexMap_hom_comm`). The fac
 over $\varphi_t$, and pulls the cocycle $K_\sigma^*\tau$ back to $K_{\sigma_t}^*\tau$
 (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_faceRotation`), so that the naturality
 of the cap product and push-forward along maps over maps of base cells,
-`SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality`,
+`SymplecticGeometry.CircleMFSet.modelThomCapMap_naturality`,
 moves the face rotation through the cap product.
 
 For the standard simplicial circle MF-set `simplicial hE`, a generator `g` of degree `n + 1` with
@@ -160,7 +160,7 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
           x) := by
   -- The face rotation lies over the face map of the bases and pulls the cocycle of `σ` back to
   -- that of its restriction, so it moves through the cap product.
-  have hnat := absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality
+  have hnat := modelThomCapMap_naturality
     P R e σ ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) (faceRotation Y i t)
     (Y.base.cellFaceMap i t) (lineBundleModelMap_comp_faceRotation P e σ t) fun x ↦ by
       rw [faceRotation_apply, MFSet.cellFaceMap_apply]

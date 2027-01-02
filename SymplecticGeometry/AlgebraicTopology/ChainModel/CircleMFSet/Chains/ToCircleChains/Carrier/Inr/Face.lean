@@ -26,7 +26,7 @@ $$\varphi_* \, p_*((\iota_0)_* x ⌢ K_{\sigma'}^* \tau) =
 (`SymplecticGeometry.CircleMFSet.singularChains_map_lineBundleModelThomCap_apply`): since `ρ`
 keeps the zero section and lies over `φ`, $\rho \circ \iota_0 = \iota_0 \circ \varphi$, and the
 cap product is natural along `ρ` over `φ`. The second step, which does not use the zero section,
-is `SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality`
+is `SymplecticGeometry.CircleMFSet.modelThomCapMap_naturality`
 (an instance of `TopPair.absolutePushforwardCapChainMap_naturality`); the face relation of the
 total-space carrier chain uses it too.
 
@@ -52,7 +52,7 @@ for the projected fundamental chain $P_f$ of `f`
 
 ## Main results
 
-* `SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality`:
+* `SymplecticGeometry.CircleMFSet.modelThomCapMap_naturality`:
   naturality of the cap product with $K_\sigma^* \tau$ along maps over maps of base cells.
 * `SymplecticGeometry.CircleMFSet.singularChains_map_lineBundleModelThomCap_apply`: naturality of
   `lineBundleModelThomCap` along maps of base cells.
@@ -97,24 +97,14 @@ $K_\sigma \circ \rho = K_{\sigma'}$. Then, as maps of chain complexes of pairs w
 subspaces, pushing forward along `ρ`, capping with $K_\sigma^* \tau$ and pushing forward to
 $\mathrm{cell}(i)$ is capping with $K_{\sigma'}^* \tau$, pushing forward to $\mathrm{cell}(j)$ and
 then along `φ`: $p_*(\rho_* x ⌢ K_\sigma^* \tau) = \varphi_* \, p_*(x ⌢ K_{\sigma'}^* \tau)$. -/
-theorem absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality
+theorem modelThomCapMap_naturality
     (ρ : C(Y.base.cell j × ℂ, Y.base.cell i × ℂ)) (φ : C(Y.base.cell j, Y.base.cell i))
     (hK : (lineBundleModelMap P e σ).comp ρ = lineBundleModelMap P e σ')
     (hfst : ∀ x, (ρ x).1 = φ x.1) :
     TopPair.singularChainComplexMap (TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _))
         (ModuleCat.of R R) ≫
-      TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
-        (ModuleCat.of R R) _
-        ((SSet.chainComplexMap (TopCat.toSSet.map
-          (TopPair.Hom.fst (lineBundleModelPairMap P e σ))) (ModuleCat.of R R)).f _ ≫
-          thomCochain R P)
-        (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P)) =
-    TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell j) ℂ)
-        (ModuleCat.of R R) _
-        ((SSet.chainComplexMap (TopCat.toSSet.map
-          (TopPair.Hom.fst (lineBundleModelPairMap P e σ'))) (ModuleCat.of R R)).f _ ≫
-          thomCochain R P)
-        (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P)) ≫
+      modelThomCapMap P e σ R =
+    modelThomCapMap P e σ' R ≫
       extendMap (TopPair.singularChainComplexMap
         (TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)) (ModuleCat.of R R))
         (embeddingDownAdd _) := by
@@ -134,7 +124,8 @@ theorem absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality
     -- `TopCat.ofHom_comp` up to the topology of the Borel line bundle, which `rw` does not see
     -- through.
     rfl
-  rw [TopPair.absolutePushforwardCapChainMap_naturality _ _ _ _ _ _ hsq]
+  rw [modelThomCapMap_def, modelThomCapMap_def,
+    TopPair.absolutePushforwardCapChainMap_naturality _ _ _ _ _ _ hsq]
   congr 2
   rw [← Category.assoc, ← comp_f, ← Functor.map_comp, ← Functor.map_comp, ← TopPair.Hom.fst_comp,
     hKp]
@@ -164,7 +155,7 @@ theorem singularChains_map_lineBundleModelThomCap_apply
     TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)
   -- The cap product is natural along `ρ` over `φ`.
   have hnat := congr_hom
-    (absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality
+    (modelThomCapMap_naturality
       P R e σ σ' ρ φ hK hfst) (m + 2)
   rw [comp_f, comp_f] at hnat
   -- `ι₀ ∘ φ = ρ ∘ ι₀`.
