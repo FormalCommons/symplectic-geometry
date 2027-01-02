@@ -12,6 +12,8 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.Compactness.Normed
@@ -417,16 +419,12 @@ theorem isSmoothEmbedding_toCompletion_comp {E H M : Type*} [NormedAddCommGroup 
     (hL : Manifold.IsSmoothEmbedding I (𝓡∂ (n + 1)) ∞ L)
     (hLint : ∀ x, L x ∈ (𝓡∂ (n + 1)).interior W) :
     Manifold.IsSmoothEmbedding I (𝓡 (n + 1)) ∞ (h.toCompletion ∘ L) := by
-  have hLd : MDifferentiable I (𝓡∂ (n + 1)) L := hL.contMDiff.mdifferentiable (by simp)
-  refine ⟨(h.contMDiff_toCompletion.comp hL.contMDiff).isImmersion_of_injective_mfderiv
-    (by simp) fun x ↦ ?_, ?_⟩
-  · rw [mfderiv_comp x ((h.contMDiff_toCompletion.mdifferentiable (by simp)) _) (hLd x),
-      ContinuousLinearMap.coe_comp]
-    exact ((h.isLocalDiffeomorphAt_toCompletion (hLint x)).isInvertible_mfderiv
-      (by simp)).injective.comp (hL.isImmersion.mfderiv_injective (by simp) x)
-  · -- `L` factors through the interior, which the completion contains as an open subset.
-    exact h.isOpenEmbedding_toCompletion_comp_subtypeVal.isEmbedding.comp
-      (hL.isEmbedding.codRestrict _ hLint)
+  have := h.isSmoothEmbedding_toCompletion_comp_subtypeVal.comp
+    (((𝓡∂ (n + 1)).interiorOpensDiffeomorph W ∞).isSmoothEmbedding_comp (by simp)
+      (hL.codRestrict _ fun x ↦ (𝓡∂ (n + 1)).mem_interiorOpens_iff_mem_interior.2 (hLint x)))
+    (by simp)
+  rwa [Function.comp_assoc, ← Function.comp_assoc Subtype.val,
+    ModelWithCorners.subtypeVal_comp_interiorOpensDiffeomorph] at this
 
 /-- The inclusion of the interior of `W` in the completion sends the restriction of `Y` to the
 interior to the Liouville field of the completion. -/

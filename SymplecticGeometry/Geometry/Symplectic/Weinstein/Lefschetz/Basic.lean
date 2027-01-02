@@ -284,26 +284,21 @@ theorem IsStrongFilling.isVanishingCycle_toCompletion_comp (h : IsStrongFilling 
     (hG0 : ∀ x, G (h.toCompletion (L x)) < 0) :
     IsVanishingCycle h.completionForm h.completionField G (h.toCompletion ∘ L) := by
   have hemb := h.isSmoothEmbedding_toCompletion_comp hL hLint
-  have hinj := hemb.isImmersion.mfderiv_injective (by simp)
   -- The primitive `-ι_Ŷ ω̂` of the vanishing cycle is the primitive `λ̂` of the completion.
   have hθ : -h.completionForm.interiorₗ hG.fieldSection = h.completionPrimitive := by
     ext1
     rw [NegMemClass.coe_neg, SmoothTwoForm.coe_interiorₗ, IsWeinsteinStructure.coe_fieldSection,
       h.interior_completionField_completionForm, NegMemClass.coe_neg, neg_neg]
-  have hpull : mpullback (𝓡 k) (𝓡 (n + 1)) (h.toCompletion ∘ L) h.completionPrimitive.val =
-      mpullback (𝓡 k) (𝓡∂ (n + 1)) L (-σ.interiorₗ h.fieldSection).val := by
-    rw [mpullback_comp (hL.contMDiff.mdifferentiable (by simp))
-        (h.contMDiff_toCompletion.mdifferentiable (by simp)),
-      ← SmoothForm.coe_mpullback _ h.contMDiff_toCompletion,
-      h.mpullback_toCompletion_completionPrimitive]
   have : Nonempty (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) :=
     (NormedSpace.sphere_nonempty.mpr zero_le_one).to_subtype
   refine ⟨hG, hemb, hG0, g, ?_⟩
-  rw [hθ, SmoothTwoForm.IsNondegenerate.isExactLagrangianMap_iff_of_finrank
-    (by rw [h.mextDerivₗ_completionPrimitive, neg_neg]) hemb.contMDiff hinj
+  rw [hθ]
+  exact hLg.comp_of_mpullback_eq hL.contMDiff h.contMDiff_toCompletion
+    h.mpullback_toCompletion_completionPrimitive
+    (by rw [h.mextDerivₗ_completionPrimitive, neg_neg])
+    (hemb.isImmersion.mfderiv_injective (by simp))
     (hLg.isLagrangianMap.two_mul_finrank
-      (hL.isImmersion.mfderiv_injective (by simp) (Classical.arbitrary _))), hpull]
-  exact ⟨hLg.contMDiff_primitive, hLg.mpullback_eq⟩
+      (hL.isImmersion.mfderiv_injective (by simp) (Classical.arbitrary _)))
 
 end Completion
 
