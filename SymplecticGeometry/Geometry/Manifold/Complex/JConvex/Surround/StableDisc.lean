@@ -228,7 +228,7 @@ private theorem eq_zero_of_mvfderiv_eq_zero_of_eq_radial {ι : F → M}
   rw [heq.mem_criticalPoints_iff, mem_criticalPoints_scalar_comp_iff hn'.mdifferentiableAt
       (hg' _).ne',
     mem_criticalPoints_scalar_comp_iff hn.mdifferentiableAt (by simp [ha.ne']),
-    criticalPoints_norm_sq] at hc
+    criticalPoints_norm_sq, mem_singleton_iff] at hc
   exact hc
 
 /-- **The disc lies in the stable set of the Stein gradient of the surrounding.** Let
