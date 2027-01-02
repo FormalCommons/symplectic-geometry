@@ -122,7 +122,8 @@ theorem deformationSliceSupportHom_singleton_eq_empty {I J B : Finset A} (hIJ : 
     (hJB : J ⊆ B) {p : X}
     (hp : p ∉ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens X)) :
     𝒜.deformationSliceSupportHom hIJ hJB {p} = ∅ := by
-  rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport]
+  rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport,
+    regLocusSliceSupport_def]
   refine prod_eq_empty_iff.2 (Or.inr (image_eq_empty.2
     (eq_empty_of_forall_notMem fun z hz ↦ hp ?_)))
   have hz : (𝒜.regZeroSetFootprint J z.val : X) = p := by simpa using hz

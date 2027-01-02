@@ -63,8 +63,7 @@ theorem deformationSliceZeroSupportHom_eq_image_preimage {I J B : Finset A} (hIJ
     𝒜.deformationSliceZeroSupportHom hIJ hJB K =
       𝒜.regZeroSetOverlapSliceMap hIJ ''
         (𝒜.regZeroSetOverlapFootprint hIJ ⁻¹' (Subtype.val ⁻¹' (K : Set X))) := by
-  rw [deformationSliceZeroSupportHom_apply, deformationSliceSupportHom_apply,
-    preimage_deformationSlice_deformationSupport, mk_preimage_prod_right (mem_singleton 0),
+  rw [deformationSliceZeroSupportHom_eq_regLocusSliceSupport, regLocusSliceSupport_def,
     regZeroSetOverlapSliceMap_def, ConcreteCategory.coe_comp, image_comp,
     ← (𝒜.surjective_regZeroSetOverlapInclusion hIJ).image_preimage (_ ⁻¹' _), ← preimage_comp]
   congr 2
