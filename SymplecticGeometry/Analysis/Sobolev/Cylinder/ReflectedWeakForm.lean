@@ -26,8 +26,10 @@ This file shows that the value `ξ`, reflected to `y (s, t) = ξ (-s, t)`, pairs
 adjoint field `a† = TauCeti.CylinderSobolev.reflectedAdjointCoeff a` as `D x` pairs with the
 reflected test section: for every test section `ζ` of the cylinder, `∫ Re ⟪y, a† (jet ζ)⟫`
 equals `∫ Re ⟪D x, ζ ∘ ρ⟫` over the strip, with `ρ (s, t) = (-s, t)`, and the first integrand is
-integrable for every `x ∈ Lᵖ`. When `D x = 0`, `y` is a weak annihilator of `a†`. Together with
-`y ∈ Lᵖ` (`TauCeti.StripSobolev.memLp_fst_apply_neg_fst`), this is the hypothesis of
+integrable for every `x ∈ Lᵖ`. So the difference of the reflected values of `x₁ ∈ W^{1,p₁}` and
+`x₂ ∈ W^{1,p₂}` with the same image is a weak annihilator of `a†`, and for `x₂ = 0`, when
+`D x = 0`, so is `y`. Together with `y ∈ Lᵖ`
+(`TauCeti.StripSobolev.memLp_fst_apply_neg_fst`), this is the hypothesis of
 `TauCeti.CylinderSobolev.exists_contDiff_periodic_ae_eq_of_forall_integral_inner_jet_eq_zero`
 (for `1 < p < ∞`, when `a` has period one in `t` and `B` is smooth), which then gives `y`, hence
 `ξ`, a smooth periodic representative.
@@ -38,8 +40,6 @@ integrable for every `x ∈ Lᵖ`. When `D x = 0`, `y` is a weak annihilator of 
   reflected value of `x ∈ Lᵖ` with `a† (jet ζ)` is integrable on the strip.
 * `TauCeti.CylinderSobolev.integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply`:
   for `x ∈ W^{1,p}`, the integral of that pairing is that of `Re ⟪a (x), ζ ∘ ρ⟫`.
-* `TauCeti.CylinderSobolev.integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero`:
-  the reflected value of a kernel element in `W^{1,p}` annihilates the reflected adjoint field.
 * `integral_re_inner_sub_reflectedAdjointCoeff_eq_zero_of_jetOperator_ae_eq`, in the namespace
   `TauCeti.CylinderSobolev`:
   the difference of the reflected values of `x₁ ∈ W^{1,p₁}` and `x₂ ∈ W^{1,p₂}` with the same image
@@ -215,25 +215,6 @@ theorem integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply
   have hsum := integral_add (hA.sub (hs₁.add hs₂)) (ht₁.add ht₂)
   simp only [Pi.sub_apply, Pi.add_apply] at hsum
   rw [hsum, integral_sub hA (by exact hs₁.add hs₂), hs, ht]
-  simp
-
-/-- **The reflected value of a kernel element annihilates the reflected adjoint field.** Let `a`
-be an essentially bounded coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, with
-principal part `a z (0, b, c) = b + i c`, and let `x ∈ W^{1,p}` of the cylinder satisfy
-`TauCeti.jetOperator p stripMeasure a x = 0`. Then the reflected value
-`y (s, t) = (x (-s, t)).1` satisfies `∫ Re ⟪y, a† (jet ζ)⟫ = 0` over the strip for every test
-section `ζ` of the cylinder, where `a† = TauCeti.CylinderSobolev.reflectedAdjointCoeff a`. -/
-theorem integral_re_inner_reflectedAdjointCoeff_eq_zero_of_jetOperator_eq_zero
-    {a : ℝ × ℝ → F × F × F →L[ℝ] F} (ha : ∀ z b c, a z (0, b, c) = b + I • c)
-    (haL : MemLp a ⊤ stripMeasure) {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    {x : Lp (F × F × F) p stripMeasure} (hx : x ∈ CylinderSobolev.W1p F p)
-    (hDx : jetOperator p stripMeasure a x = 0) {ζ : ℝ × ℝ → F} (hζ : ζ ∈ testSection F) :
-    ∫ z, (inner ℂ (x (-z.1, z.2)).1 (reflectedAdjointCoeff a z (jet ζ z))).re
-      ∂stripMeasure = 0 := by
-  rw [integral_re_inner_reflectedAdjointCoeff_eq_integral_re_inner_apply ha haL hx hζ]
-  refine integral_eq_zero_of_ae ?_
-  filter_upwards [coeFn_jetOperator haL x, Lp.coeFn_zero F p stripMeasure] with z h₁ h₂
-  rw [← h₁, hDx, h₂]
   simp
 
 /-- **The difference of the reflected values of two `W^{1,p}` elements with the same image

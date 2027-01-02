@@ -236,6 +236,20 @@ lemma atlasDim_iicPullbackOrderIso (r : Iic s) :
     (iicPullbackOrderIso s r).val.val.atlasDim = r.val.val.atlasDim := by
   rw [coe_coe_iicPullbackOrderIso_apply, Stratum.atlasDim_map]
 
+omit s in
+variable (Abar : Triple P → Type*) in
+/-- Taking images of indices under `f` turns the inclusion of index sets along a face map `h`
+of the pullback into that along `h.map f`, up to the equality of the strata below
+(`FlowModule.strataPullbackOrderIso_face`), as `Stratum.atlasIndex.mapEquiv_faceInclusion`
+says of `Stratum.atlasIndex.mapEquiv`. -/
+lemma strataPullbackAtlasIndexEquiv_faceInclusion {t t' : Triple (P.pullback f)} {n : ℕ}
+    (h : t.IsFace n t') (s : (W.pullback f).strata empty t')
+    (a : Stratum.atlasIndex (fun u ↦ Abar (u.map f)) s.val) :
+    Stratum.atlasIndex.faceInclusion Abar (h.map f) _ (strataPullbackAtlasIndexEquiv s Abar a) ≍
+      strataPullbackAtlasIndexEquiv ⟨s.val.face h, face_mem_strata h s.prop⟩ Abar
+        (Stratum.atlasIndex.faceInclusion _ h s.val a) :=
+  (Stratum.atlasIndex.mapEquiv_faceInclusion h s.val a).symm
+
 end FlowModule
 
 /-! ### Supporting constructions -/

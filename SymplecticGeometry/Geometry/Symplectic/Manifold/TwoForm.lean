@@ -47,6 +47,8 @@ a vector space.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.even_finrank`: a nonempty manifold with a nondegenerate
   two-form has a model space of even dimension, by Tau Ceti's `TauCeti.SymplecticForm.even_finrank`
   at any point.
+* `TauCeti.SmoothTwoForm.IsSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph`: a smooth
+  local diffeomorphism pulls a symplectic form back to a symplectic form, with no surjectivity.
 * `TauCeti.SmoothTwoForm.isSymplectic_of_subsingleton`: on a manifold modelled on a
   zero-dimensional space, every smooth two-form is symplectic.
 * `TauCeti.SymplecticForm.constSmooth_val_apply_pair`: at every point, the constant form
@@ -105,6 +107,15 @@ theorem IsNondegenerate.even_finrank [Nonempty M₀] {ω₀ : SmoothTwoForm I₀
   by_cases hE : FiniteDimensional ℝ E₀
   · exact (hω₀.symplecticFormAt (Classical.arbitrary M₀)).even_finrank
   · simp [Module.finrank_of_infinite_dimensional hE]
+
+/-- A smooth local diffeomorphism `f`, such as a diffeomorphism or the inclusion of an open
+set, pulls a symplectic form back to a symplectic form. For a surjective `f`, Tau Ceti's
+`IsLocalDiffeomorph.isSymplectic_mpullback_iff` also gives the converse. -/
+theorem IsSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph {ω₁ : SmoothTwoForm I₁ M₁}
+    (hω₁ : ω₁.IsSymplectic) {f : M₀ → M₁} (hf : IsLocalDiffeomorph I₀ I₁ ∞ f) :
+    SmoothTwoForm.IsSymplectic (SmoothForm.mpullback f hf.contMDiff ω₁) :=
+  ⟨hω₁.isClosed.mpullback f hf.contMDiff,
+    hω₁.isNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph hf⟩
 
 /-- On a manifold modelled on a zero-dimensional space, every smooth two-form is symplectic: it is
 closed since there are no nonzero three-forms, and nondegenerate since the tangent spaces are
