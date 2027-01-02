@@ -74,8 +74,8 @@ theorem eventually_forall_mem_criticalPoints_add_smul_imp_mem (hf : ContMDiff I 
     (hf.comp contMDiff_snd).add (contMDiff_fst.mul (hg.comp contMDiff_snd))
   set Fc := ContMDiffMap.manifoldWeakWhitneyCurry (⟨F, hF⟩ : C^2⟮𝓘(ℝ).prod I, ℝ × M; 𝓘(ℝ), ℝ⟯)
   have hFc (t : ℝ) : ⇑(Fc t) = f + t • g := funext fun x ↦ by
-    rw [show Fc t x = F (t, x) from ContMDiffMap.manifoldWeakWhitneyCurry_apply _ t x]
-    rfl
+    rw [show Fc t x = F (t, x) from ContMDiffMap.manifoldWeakWhitneyCurry_apply _ t x,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   -- Near each `p ∈ S`, the members close to `f` have exactly one critical point, nondegenerate.
   have hloc (p : M) (hp : p ∈ S) : ∃ V ∈ 𝓝 p, ∀ᶠ t in 𝓝 (0 : ℝ), ∃ y ∈ V,
       IsManifoldNondegenerateCriticalPoint I (f + t • g) y ∧
