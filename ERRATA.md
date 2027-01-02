@@ -4825,7 +4825,8 @@ GinzburgGurel2016, Weinstein1991.
   $\iota:W\to M_0$ onto $\{f_0\le0\}$ with $\iota^*\omega_0=\sigma$,
   $d\iota(Y)=X_0\circ\iota$, and the spheres sent to the vanishing cycles.
   It gives $f_0\circ\iota=f-c$ only off a thin collar of $\partial W$, the
-  image of $(-\delta,0]\times\partial W$ under the collar map, where the
+  image of $(-\delta,0]\times\partial W$ under the collar map, for some
+  $\delta>0$ with $2\delta$ less than the collar width, where the
   completion replaces $f$ by another function
   (`SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`).
   So the fibration recovers the form, the Liouville field and the spheres of

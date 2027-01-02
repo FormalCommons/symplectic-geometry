@@ -88,7 +88,7 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
 * [E. Giroux, J. Pardon, *Existence of Lefschetz fibrations on Stein and Weinstein
   domains*][GirouxPardon2017], Definition 1.9 and Definition 6.3.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
-  Remark 7.4.6
+  Remark 7.4.6.
 -/
 
 public section
@@ -455,7 +455,7 @@ Lagrangian maps for `-ι_Y σ`. Then there are a boundaryless manifold `M₀` of
 `2 (k + 1)`, an abstract Weinstein Lefschetz fibration `(ω₀, X₀, f₀)` on it with the vanishing
 cycles `ι ∘ L j`, and a smooth map `ι : W → M₀`, a closed embedding onto the fibre `{f₀ ≤ 0}`,
 that pulls `ω₀` back to `σ`, sends `Y` to `X₀`, and has `f₀ ∘ ι = f - c` off the image of
-`(-δ, 0] × ∂W` under the collar map, for some `δ > 0`.
+`(-δ, 0] × ∂W` under the collar map, for some `δ > 0` with `2 δ` less than the collar width.
 
 Milestone: *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`), every compact Weinstein
 domain of positive dimension, with a Morse function and exact Lagrangian spheres in its
@@ -480,8 +480,9 @@ theorem IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre
         SmoothForm.mpullback ι hι ω₀ = σ ∧
         (∀ p, mfderiv (𝓡∂ (2 * k + 1 + 1)) 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) ι p (Y p) =
           X₀ (ι p)) ∧
-        ∃ δ > 0, ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
-          f₀ (ι p) = f p - c := by
+        ∃ δ > 0, 2 * δ < hW.isStrongFilling.collarWidth ∧
+          ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+            f₀ (ι p) = f p - c := by
   set h := hW.isStrongFilling
   obtain ⟨ε, hε, δ, hδ0, hδ, F, hF, hFf, hFend, hFpos⟩ := hW.exists_isWeinsteinStructure_completion
   have hF₀ : IsWeinsteinStructure h.completionForm h.completionField fun z ↦ F z - c :=
@@ -491,13 +492,9 @@ theorem IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre
     h.completionField, fun z ↦ F z - c, h.toCompletion, ⟨hF₀, ?_, ?_, fun z hz ↦ ?_, fun j ↦ ?_⟩,
     h.contMDiff_toCompletion,
     h.contMDiff_toCompletion.continuous.isClosedEmbedding h.injective_toCompletion, ?_,
-    h.mpullback_toCompletion_completionForm, h.mfderiv_toCompletion_apply, δ, hδ0,
+    h.mpullback_toCompletion_completionForm, h.mfderiv_toCompletion_apply, δ, hδ0, hδ,
     fun p hp ↦ congrArg (· - c) (hFf p hp)⟩
-  · -- `F - c` is Morse, since `F` is.
-    rw [← isMorseOn_univ, isMorseOn_iff_criticalPoints] at hM ⊢
-    refine ⟨hM.1.sub contMDiffOn_const, fun z _ hz ↦
-      (isManifoldNondegenerateCriticalPoint_sub_const_iff c).2 (hM.2 z trivial ?_)⟩
-    rwa [criticalPoints_sub_const] at hz
+  · exact (isMorse_sub_const_iff c).2 hM
   · refine (isRegularValue_sub_const_iff c).2 ?_
     rw [zero_add]
     exact hW.isRegularValue_completion hδ0 hδ hFf hFpos
