@@ -159,9 +159,9 @@ theorem isLocallyClosed [T2Space X] (h : IsManifoldBoundaryPair Y B n) : IsLocal
   have := h.locallyCompactSpace
   isLocallyClosed_of_locallyCompactSpace
 
-/-- **A manifold with boundary as a space of its own.** If `(Y, B)` is a topological manifold with
-boundary of dimension `n` inside `X`, then in the subspace `Y`, the whole space is a topological
-manifold with boundary `Subtype.val ⁻¹' B` of dimension `n`. -/
+/-- **A manifold with boundary as a space of its own.** Let `(Y, B)` be an `n`-dimensional
+topological manifold with boundary in `X`. Read in the subspace `Y`, the whole space `univ` is an
+`n`-dimensional manifold with boundary `Subtype.val ⁻¹' B`. -/
 theorem univ_preimage_subtypeVal (h : IsManifoldBoundaryPair Y B n) :
     IsManifoldBoundaryPair (univ : Set Y) (Subtype.val ⁻¹' B) n := by
   simpa using h.preimage_subtypeVal subset_rfl
