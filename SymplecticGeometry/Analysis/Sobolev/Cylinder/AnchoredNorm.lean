@@ -678,6 +678,27 @@ theorem anchoredEndENorm_congr_ae (ξ₀ : E) {ξ ξ' : ℝ × ℝ → E} (hξ :
   rw [anchoredEndENorm_def, anchoredEndENorm_def,
     weightedJetENorm_congr_ae h (fderiv_ae_eq_cylinderEndMeasure_of_ae_eq hξ hξ' h)]
 
+/-- **The anchored end norm depends only on the values for `s ≥ 0`**: two maps that agree at every
+point `(s, t)` with `s ≥ 0` have the same anchored end norm, for every anchor value. Unlike
+`SymplecticGeometry.anchoredEndENorm_congr_ae`, this asks for no continuity: the maps agree on the
+open half-plane `s > 0`, so their derivatives agree there, and the line `s = 0` is null. -/
+theorem anchoredEndENorm_congr_of_eqOn (ξ₀ : E) {ξ ξ' : ℝ × ℝ → E}
+    (h : EqOn ξ ξ' {z | 0 ≤ z.1}) :
+    anchoredEndENorm r δ ξ₀ ξ = anchoredEndENorm r δ ξ₀ ξ' := by
+  have hpos : ∀ᵐ z ∂cylinderEndMeasure, 0 < z.1 := by
+    have hnull : ∀ᵐ z : ℝ × ℝ ∂volume, z.1 ≠ 0 := by
+      have hset : {z : ℝ × ℝ | ¬z.1 ≠ 0} = {0} ×ˢ univ := by ext; simp
+      rw [ae_iff, hset, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_singleton,
+        zero_mul]
+    rw [cylinderEndMeasure_def]
+    filter_upwards [ae_restrict_of_ae hnull,
+      ae_restrict_mem (measurableSet_Ici.prod measurableSet_Icc)] with z hz hmem
+    exact lt_of_le_of_ne hmem.1 (Ne.symm hz)
+  rw [anchoredEndENorm_def, anchoredEndENorm_def, weightedJetENorm_congr_ae
+    (hpos.mono fun z hz ↦ h (le_of_lt hz))
+    (hpos.mono fun z hz ↦ Filter.EventuallyEq.fderiv_eq (Filter.eventually_of_mem
+      ((isOpen_lt continuous_const continuous_fst).mem_nhds hz) fun y hy ↦ h (le_of_lt hy)))]
+
 /-- **The anchored node norm depends only on the values on the two ends**: if `ξ₁, ξ₁'` and
 `ξ₂, ξ₂'` are pairs of continuous maps that agree almost everywhere on the end, then the anchored
 node norms of `(ξ₀, ξ₁, ξ₂)` and `(ξ₀, ξ₁', ξ₂')` agree. -/
