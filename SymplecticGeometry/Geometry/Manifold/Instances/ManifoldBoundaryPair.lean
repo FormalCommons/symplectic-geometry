@@ -186,10 +186,11 @@ theorem coe_apply_mem_iff_of_isLocalHomeomorph {X' : Type u} [TopologicalSpace X
     hf.mem_modelWithCorners_boundary_iff (modelWithCornersHalfSpaceOrSelf.{u} n.toNat)
       (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (by simp) y
 
-/-- **A manifold with boundary of the same dimension has the same boundary where it fills.** Let
-`(Y, B)` and `(F, bF)` be manifolds with boundary of the same dimension `n`, with `F ⊆ Y`, and
-let `W` be an open set of `X` with `W ∩ Y ⊆ F`. Then `W ∩ bF = W ∩ B`. The set `W ∩ F` is a
-manifold with boundary `W ∩ bF` (`TauCeti.IsManifoldBoundaryPair.of_isLocalHomeomorph`), and
+/-- **Two manifolds with boundary of the same dimension have the same boundary where one fills
+the other.** Let `(Y, B)` and `(F, bF)` be manifolds with boundary of the same dimension `n`,
+with `F ⊆ Y`, and let `W` be an open set of `X` with `W ∩ Y ⊆ F`. Then `W ∩ bF = W ∩ B`. The set
+`W ∩ F` is a manifold with boundary `W ∩ bF`
+(`TauCeti.IsManifoldBoundaryPair.of_isLocalHomeomorph`), and
 its inclusion into `Y` is an open embedding, so this is
 `TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph` for that inclusion. -/
 theorem inter_eq_inter_of_isOpen {F bF : Set X} (h : IsManifoldBoundaryPair Y B n)
