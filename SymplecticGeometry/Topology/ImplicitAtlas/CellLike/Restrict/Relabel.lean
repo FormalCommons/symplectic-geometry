@@ -210,7 +210,7 @@ to the closed stratum of `s`, transported along `e`, with the relabelling of `σ
 `σ.relabel f hf` to the closed stratum of `s`, transported along the identity of the closed strata
 followed by `e`, to `(σ₁.relabel g hg).relabel ι' hι'`. It is `Θ` relabelled along `f`, composed
 with the isomorphisms that move the relabelling out of the restriction
-(`restrictCellLikeStratificationRelabelIso`) and out of the transport (`transport_relabel`), and
+(`restrictCellLikeStratificationRelabelIso`) and out of the transport (`transportRelabelIso`), and
 with the identification of the two composite relabellings (`relabelRelabelCongrIso`). Its order
 isomorphism is that of `Θ` (`Iso.restrictRelabel_orderIso`). -/
 noncomputable def Iso.restrictRelabel
@@ -222,10 +222,9 @@ noncomputable def Iso.restrictRelabel
         (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).Iso
       ((σ₁.relabel g hg).relabel ι' hι') :=
   ((σ.restrictCellLikeStratificationRelabelIso f hf s).transport e hbd hbd).trans <|
-    (Iso.ofEq (transport_relabel (σ.restrictCellLikeStratification s) f
-      (σ.iUnion_footprint_restrictAtlas_map f hf s) e hbd)).trans <|
-    (Θ.relabel f ((σ.restrictAtlas s).iUnion_footprint_transport_map f
-      (σ.iUnion_footprint_restrictAtlas_map f hf s) e hbd)).trans <|
+    ((σ.restrictCellLikeStratification s).transportRelabelIso f
+      (σ.iUnion_footprint_restrictAtlas_map f hf s) e hbd).trans <|
+    (Θ.relabel f _).trans <|
     σ₁.relabelRelabelCongrIso hι _ hg hι' hcomp
 
 /-- The order isomorphism of `Θ.restrictRelabel f hf hg hι' hcomp` is that of `Θ`. -/
@@ -234,19 +233,7 @@ theorem Iso.restrictRelabel_orderIso
     (Θ : ((σ.restrictCellLikeStratification s).transport e hbd).Iso (σ₁.relabel ι hι))
     (hcomp : f.trans ι = ι'.trans g) :
     (Θ.restrictRelabel f hf hg hι' hcomp).orderIso = Θ.orderIso := by
-  -- the atlases between the steps agree with the stated ones only up to unfolding, so `rw` cannot
-  -- go through the composite and each step is taken with `apply`
-  apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) ((Iso.transport_orderIso ..).trans
-    (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (Iso.relabel_orderIso ..)).trans
-  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
-  exact OrderIso.trans_refl _
+  simp [Iso.restrictRelabel]
 
 end RestrictRelabel
 
