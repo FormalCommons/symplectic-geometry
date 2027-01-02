@@ -37,7 +37,7 @@ gives.
 * `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_of_periodic`: the same norm on
   the ball of radius one about the centre of `W_s` is at most three times the sum of its `Lᵖ`
   norms on `W_{s - 1}`, `W_s` and `W_{s + 1}`, where `W_r = [r, r + 1] × [0, 1]`.
-* `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_two_of_periodic`: the same norm
+* `eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic`: the same norm
   on the ball of radius one about `z` is at most three times the sum of its `Lᵖ` norms on
   `W_{z.1 - 1}` and `W_{z.1}`.
 * `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_eLpNorm_jet_restrict_ball`: for `1 ≤ q < ∞`,
@@ -147,7 +147,7 @@ theorem eLpNorm_restrict_ball_le_three_mul_add_of_periodic {E : Type*} [NormedAd
 `Lᵖ` norm over the ball of radius one about `z` of a strongly measurable function of period one in
 `t` is at most three times the sum of its `Lᵖ` norms on `W_{z.1 - 1}` and `W_{z.1}`, where
 `W_r = [r, r + 1] × [0, 1]`. -/
-theorem eLpNorm_restrict_ball_le_three_mul_add_two_of_periodic {E : Type*}
+theorem eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic {E : Type*}
     [NormedAddCommGroup E] {f : ℝ × ℝ → E} (hf : StronglyMeasurable f)
     (hper : ∀ s t, f (s, t + 1) = f (s, t)) {p : ℝ≥0} (hp : 1 ≤ p) (z : ℝ × ℝ) :
     eLpNorm f p (volume.restrict (ball z 1)) ≤
@@ -312,7 +312,7 @@ theorem exists_enorm_le_mul_add_eLpNorm_jet [CompleteSpace V] {p : ℝ≥0} (hp 
     _ ≤ K * (3 * (eLpNorm (jet ξ) p (volume.restrict (Icc (z.1 - 1) z.1 ×ˢ Icc 0 1)) +
           eLpNorm (jet ξ) p (volume.restrict (Icc z.1 (z.1 + 1) ×ˢ Icc 0 1)))) := by
         gcongr
-        exact eLpNorm_restrict_ball_le_three_mul_add_two_of_periodic
+        exact eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic
           (continuous_jet hξ).stronglyMeasurable (jet_add_one_of_periodic hper)
           (one_lt_two.trans hp).le z
     _ = _ := by
