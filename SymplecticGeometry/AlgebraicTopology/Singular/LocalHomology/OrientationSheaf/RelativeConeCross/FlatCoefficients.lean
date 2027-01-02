@@ -232,15 +232,13 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_comp_relativeConeHomol
       ((-1 : ℤ) ^ finrank ℝ F) •
         ((relativeConeHomologyZeroδ V (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
             (finrank ℝ F + q)).app K ≫
-          (@asIso _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F)
-            (T := {(0 : F)}) N Z V K.unop (finrank ℝ F + q))).inv ≫
+          (localHomologyProdSubtypeToSubtypeProdIso (X := F) (T := {(0 : F)}) N Z V K.unop
+            (finrank ℝ F + q)).inv ≫
           (orientationLineCrossTensorIso k F N q (relativeConeSupportOf N Z) e
             fun K ↦ isClosed_relativeConeSupportOf (hZ K)).hom.app K) := by
   have hZ' : ∀ K, IsClosed (relativeConeSupportOf N Z K) :=
     fun K ↦ isClosed_relativeConeSupportOf (hZ K)
   have := isIso_orientationLineCrossKPresheafHomOf k F N q (relativeConeSupportOf N Z) hZ'
-  have hmk := isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F) (T := {(0 : F)}) N Z
-    (ModuleCat.of k k) K.unop (finrank ℝ F + q)
   have hcl := NatIso.isIso_app_of_isIso
     (orientationLineCrossKPresheafHomOf k F N q (relativeConeSupportOf N Z)) K
   -- the square with the cross products
@@ -261,6 +259,7 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_comp_relativeConeHomol
   have hm := localHomologyTensorIso_hom_naturality V (prodSubtypeToSubtypeProd N)
     (preimage_relativeConeSupportOf_prodSupportOf_subset (T := {(0 : F)}) N Z K.unop)
     (finrank ℝ F + q)
+  rw [← localHomologyProdSubtypeToSubtypeProdIso_hom (S := V)] at hm
   -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
   -- combined by a general identity in `ModuleCat k`, applied by `refine`
   have G : ∀ {A B₀ B₁ X₁ X₂ X₃ Y₀ Y₁ Y₂ D D₂ : ModuleCat.{w} k} {s : ℤ}
@@ -293,8 +292,10 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_comp_relativeConeHomol
     simp
   refine G ?_ ?_ hs hsq hT (e.hom.naturality _) hδ hO (e.hom.naturality _) hm
   · exact hcl
-  -- `@`: instance search does not match `hmk` with this goal, whose objects are those of the
-  -- K-presheaves
-  · exact @Functor.map_isIso _ _ _ _ _ _ _ _ hmk
+  -- the source of the goal's map is an object of the K-presheaf, which is that of the isomorphism
+  -- only up to unfolding `Functor.comp_obj`, so `rwa` closes it up to defeq
+  · have := ((𝕆ᵥ[k] F).mapIso (localHomologyProdSubtypeToSubtypeProdIso (X := F)
+      (T := {(0 : F)}) N Z (ModuleCat.of k k) K.unop (finrank ℝ F + q))).isIso_hom
+    rwa [Functor.mapIso_hom, localHomologyProdSubtypeToSubtypeProdIso_hom] at this
 
 end SymplecticGeometry
