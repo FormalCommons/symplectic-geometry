@@ -56,10 +56,11 @@ the boundary atlas's partial virtual complex with the shift of the physical boun
   of the isotropy groups are units of `k`, the isomorphism followed by the pushforward of the
   boundary atlas's slice map is a quasi-isomorphism at every compact set, by
   `quasiIso_partialVirtualSliceComplexHom_app` for the boundary atlas.
-* `absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary_eq`: the
+* `absolutePartialVirtualSliceComplexHom_comp_toBoundary_eq_comp_pushforward_map`: the
   slice map of the absolute partial complexes followed by Tau Ceti's projection
   `absolutePartialVirtualComplexToBoundary` is the projection of the slice cone onto its boundary
-  term followed by the isomorphism above and the pushforward of the boundary atlas's slice map.
+  term followed by the isomorphism above and the pushforward of the boundary atlas's slice map
+  and of `TauCeti.ImplicitAtlas.Core.partialVirtualComplexIso`.
   It combines the square of `PartialComplex/Local.lean` with the one above, so that the boundary
   projection can be computed on the slices of the boundary atlas.
 
@@ -429,12 +430,12 @@ isomorphism `boundaryPartialSliceComplexShiftIso` to the pushforward of the boun
 partial slice complex, and then by the pushforward of the slice map
 `partialVirtualSliceComplexHom` of `𝒜.boundaryAtlas.toImplicitAtlasWithBoundary` and of the
 identification `TauCeti.ImplicitAtlas.Core.partialVirtualComplexIso` of its partial virtual
-complex with that of `𝒜.boundaryAtlas`. It combines
-`absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary` with
-`boundaryPartialSliceComplexShiftIso_hom_comp_pushforward_map`. The map on the boundary terms is
-a quasi-isomorphism at every compact set under the hypotheses of
-`quasiIso_boundaryPartialSliceComplexShiftIso_hom_app_comp`. -/
-theorem absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary_eq
+complex with that of `𝒜.boundaryAtlas`. Up to that identification, the map on the boundary
+terms is the composite that `quasiIso_boundaryPartialSliceComplexShiftIso_hom_app_comp` shows to
+be a quasi-isomorphism at every compact set, on a Hausdorff `X` when the orders of the isotropy
+groups are units of `k`. -/
+@[reassoc]
+theorem absolutePartialVirtualSliceComplexHom_comp_toBoundary_eq_comp_pushforward_map
     {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB ≫
         𝒜.absolutePartialVirtualComplexToBoundary k I hJB =
