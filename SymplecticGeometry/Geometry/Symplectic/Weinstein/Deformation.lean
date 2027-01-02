@@ -160,21 +160,15 @@ theorem IsWeinsteinDomain.of_iso {c : ℝ} (hW : IsWeinsteinDomain σ' Y' f' c)
   · rw [hfψ]
     have hY : VectorField.mpullback 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1)))
         𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) ψ ((𝓡∂ (n + 1)).restrictInterior Y') =
-        fun x : (𝓡∂ (n + 1)).interior W ↦ (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y' x :
-          EuclideanSpace ℝ (Fin (n + 1))) := by
+        (𝓡∂ (n + 1)).restrictInterior (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y') := by
       ext x : 1
-      rw [VectorField.mpullback_apply, VectorField.mpullback_apply,
-        Φ.mfderiv_restrictInterior (by simp)]
-      rw [ModelWithCorners.restrictInterior_apply, Diffeomorph.coe_restrictInterior_apply]
+      rw [ModelWithCorners.restrictInterior_apply, VectorField.mpullback_apply,
+        VectorField.mpullback_apply, Φ.mfderiv_restrictInterior (by simp),
+        ModelWithCorners.restrictInterior_apply, Diffeomorph.coe_restrictInterior_apply]
       -- The two sides differ only in the tangent spaces they are typed in, those of the charted
       -- interior and those of `W'`: both are `ℝⁿ⁺¹`.
       rfl
-    -- `IsWeinsteinDomain` states its gradient-like condition for `fun y ↦ Y' y`, not for the
-    -- restriction `ModelWithCorners.restrictInterior`.
-    have hR : (𝓡∂ (n + 1)).restrictInterior Y' =
-        fun y : (𝓡∂ (n + 1)).interior W' ↦ (Y' y : EuclideanSpace ℝ (Fin (n + 1))) :=
-      funext fun y ↦ ModelWithCorners.restrictInterior_apply (𝓡∂ (n + 1)) y
-    rw [← hY, hR]
+    rw [← hY]
     exact hW.isGradientLike.mpullback hψ.contMDiff fun x ↦ (hψ x).isInvertible_mfderiv (by simp)
 
 end SymplecticGeometry

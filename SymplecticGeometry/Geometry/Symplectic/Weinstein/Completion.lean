@@ -47,6 +47,9 @@ end, and is proper and bounded below. With the form `completionForm` and the fie
   nondegeneracy and Morse indices, and
   `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints_completion`: there are finitely
   many of them.
+* `SymplecticGeometry.IsWeinsteinDomain.isMorse_completion`,
+  `SymplecticGeometry.IsWeinsteinDomain.isRegularValue_completion`: such a function, if smooth, is
+  Morse when `f` is Morse on the interior of `W`, and `c` is a regular value of it.
 * `SymplecticGeometry.IsWeinsteinDomain.preimage_Iic_completion_eq_range`,
   `SymplecticGeometry.IsWeinsteinDomain.preimage_singleton_completion_eq_image_boundary`: for
   a function on the completion that is `f` off a thin collar of `∂W`, increasing along `Ŷ` on
@@ -280,7 +283,8 @@ theorem notMem_criticalPoints_interior_of_mvfderiv_pos (hW : IsWeinsteinDomain �
       (hW.isStrongFilling.completionField (hW.isStrongFilling.toCompletion p))) :
     p ∉ criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x := by
   intro hp
-  have hY : Y p = 0 := hW.isGradientLike.eq_zero_iff.2 hp
+  have hY : Y p = 0 :=
+    ((𝓡∂ (n + 1)).restrictInterior_apply p).symm.trans (hW.isGradientLike.eq_zero_iff.2 hp)
   rw [← hW.isStrongFilling.mfderiv_toCompletion_apply, hY, map_zero, map_zero] at hpos
   exact lt_irrefl 0 hpos
 
@@ -381,6 +385,40 @@ theorem manifoldMorseIndex_completion (hW : IsWeinsteinDomain σ Y f c)
   rw [← manifoldMorseIndex_congr_of_eventuallyEq heq]
   exact (hΦ.manifoldMorseIndex_comp (by simp) hF
     ((hΦ.mem_criticalPoints_comp_iff (by simp)).1 (heq.mem_criticalPoints_iff.2 hp))).symm
+
+/-- **A function on the completion is Morse.** Let `(W, σ, Y, f)` be a Weinstein domain whose
+function `f` is Morse on the interior of `W`, and `F` a smooth function on the completion as in
+`criticalPoints_completion_eq_image`. Then `F` is a Morse function. -/
+theorem isMorse_completion (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ} (hF : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ F)
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z))
+    (hf : IsMorse (𝓡 (n + 1)) fun p : (𝓡∂ (n + 1)).interior W ↦ f p) :
+    IsMorse (𝓡 (n + 1)) F := by
+  rw [← isMorseOn_univ, isMorseOn_iff_criticalPoints]
+  refine ⟨hF.contMDiffOn, fun z _ hz ↦ ?_⟩
+  rw [hW.criticalPoints_completion_eq_image hδ0 hδ hFf hFpos] at hz
+  obtain ⟨p, hp, rfl⟩ := hz
+  exact (hW.isManifoldNondegenerateCriticalPoint_completion_iff hδ0 hδ hFf hFpos p).2
+    (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hp)
+
+/-- **The top level is a regular value on the completion.** For `F` as in
+`criticalPoints_completion_subset_preimage_Iio`, the top level `c` of the Weinstein domain is a
+regular value of `F`. -/
+theorem isRegularValue_completion (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
+    IsRegularValue (𝓡 (n + 1)) 𝓘(ℝ) F c := by
+  rw [isRegularValue_iff_notMem_image_criticalPoints]
+  rintro ⟨z, hz, hzc⟩
+  exact (hW.criticalPoints_completion_subset_preimage_Iio hδ0 hδ hFf hFpos hz).ne hzc
 
 private theorem contMDiff_completionFunction (hW : IsWeinsteinDomain σ Y f c) (hδ0 : 0 < δ)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) :
@@ -574,9 +612,7 @@ theorem isWeinsteinStructure_completion (hW : IsWeinsteinDomain σ Y f c)
         (h.contMDiff_completionField.contMDiffAt.of_le (by simp)) (hFpos z hz)
     · obtain ⟨p, rfl, hp⟩ := hint hz
       exact hW.isGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt (hΦ p) hp
-        (Filter.Eventually.of_forall fun p' ↦ by
-          have hp' := h.mfderiv_toCompletion_comp_subtypeVal_apply p'
-          rwa [ModelWithCorners.restrictInterior_apply] at hp')
+        (Filter.Eventually.of_forall h.mfderiv_toCompletion_comp_subtypeVal_apply)
 
 /-- **A Weinstein structure on the completion of a Weinstein domain.** Let `(W, σ, Y, f)` be a
 compact Weinstein domain with top level `c`, and `Ŵ` the completion of its Liouville domain, with

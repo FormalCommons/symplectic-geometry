@@ -59,7 +59,10 @@ restriction of `e`.
 * `SymplecticGeometry.EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app`: the base
   change morphism of a commutative square of equivariant maps is equivariant;
   `EquivariantStructure.IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app` is the
-  case of the restriction to an invariant subset.
+  case of the restriction to an invariant subset, and
+  `EquivariantStructure.IsHom.comap_pullbackPushforwardBaseChange_app` the case of a square whose
+  maps `f`, `f'` are equivariant along a hom of groups `π : G →* G'`, for the restrictions
+  along `π`.
 
 ## Implementation notes
 
@@ -496,6 +499,32 @@ theorem IsHom.pullbackPushforwardBaseChange_app (h : f' ≫ j = j' ≫ f)
   exact congrArg (_ ≫ _ ≫ ((Sheaf.pullback A f').obj F).obj.map ·) (Subsingleton.elim _ _)
 
 end Square
+
+section SquareComap
+
+variable {G' : Type*} [Group G'] {X' X Y₁ Y : TopCat.{u}} {τ' : G →* (X' ≃ₜ X')}
+  {τ : G →* (X ≃ₜ X)} {σ : G' →* (Y₁ ≃ₜ Y₁)} {ρ : G' →* (Y ≃ₜ Y)} {F : Y₁.Sheaf A}
+  (e : EquivariantStructure σ F) (π : G →* G') {f' : X' ⟶ Y₁} {j : Y₁ ⟶ Y} {j' : X' ⟶ X}
+  {f : X ⟶ Y}
+
+/-- **Equivariance of the base change morphism along a hom of groups.** Let `G'` act on `Y₁` and
+`Y` through `σ` and `ρ`, and `G` on `X'` and `X` through `τ'` and `τ`, with a hom `π : G →* G'`.
+For a commutative square `f' ≫ j = j' ≫ f` where `j` is `G'`-equivariant, `j'` is
+`G`-equivariant and `f`, `f'` are equivariant along `π`, the base change morphism
+`f^* j_* F ⟶ j'_* f'^* F` is equivariant, from the pullback along `f` of the restriction along
+`π` of the pushforward structure of `j_* F` to the pushforward along `j'` of the pullback along
+`f'` of the restriction of `e` along `π`. -/
+theorem IsHom.comap_pullbackPushforwardBaseChange_app (h : f' ≫ j = j' ≫ f)
+    (hj : ∀ g y, j (σ g y) = ρ g (j y))
+    (hf : ∀ g x, f (τ g x) = (ρ.comp π) g (f x)) (hf' : ∀ g x, f' (τ' g x) = (σ.comp π) g (f' x))
+    (hj' : ∀ g x, j' (τ' g x) = τ g (j' x)) :
+    IsHom (((e.pushforward j hj).comap π).pullback f hf)
+      (((e.comap π).pullback f' hf').pushforward j' hj')
+      ((Sheaf.pullbackPushforwardBaseChange A h).app F) := by
+  rw [comap_pushforward]
+  exact IsHom.pullbackPushforwardBaseChange_app (e.comap π) h _ hf hf' hj'
+
+end SquareComap
 
 variable {Y₁ Y : TopCat.{u}} {σ : G →* (Y₁ ≃ₜ Y₁)} {ρ : G →* (Y ≃ₜ Y)} {F : Y₁.Sheaf A}
   (e : EquivariantStructure σ F) (j : Y₁ ⟶ Y)
