@@ -121,7 +121,7 @@ theorem pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeom
   have hY :=
     pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
     k I h hYN hopen hE
-  have k₁ := congrArg (fun t ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g')).map
+  have hcomp₁ := congrArg (fun t ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g')).map
     (orientationSheafPullbackIsoOfIsLocalHomeomorph k
       𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
       (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (ContinuousMap.subtypeVal _)
@@ -129,18 +129,18 @@ theorem pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeom
     (orientationSheafPullbackIsoOfIsLocalHomeomorph k
         𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
         (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) g hg).hom) hc₁
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.hom_inv_id_map_assoc] at k₁
-  have k₂ := congrArg (fun t ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g')).map
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.hom_inv_id_map_assoc] at hcomp₁
+  have hcomp₂ := congrArg (fun t ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g')).map
     (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E) I _ hij).hom ≫ t ≫
     (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E) I f hf).hom) hc₂
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.hom_inv_id_map_assoc] at k₂
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.hom_inv_id_map_assoc] at hcomp₂
   rw [TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map e₁, Category.assoc,
-    Category.assoc, ← k₁, ← Functor.map_comp_assoc, hY, Functor.map_comp, Functor.map_comp,
+    Category.assoc, ← hcomp₁, ← Functor.map_comp_assoc, hY, Functor.map_comp, Functor.map_comp,
     Category.assoc, Category.assoc]
   -- `refine` rather than `rw`: the charts of `Y°` in `hch` and in the goal agree only by
   -- unfolding
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _ hch))).trans ?_
-  rw [reassoc_of% k₂]
+  rw [reassoc_of% hcomp₂]
   rw [TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app_assoc,
     TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app_assoc]
 
