@@ -424,12 +424,12 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     {u : ∀ d, (S d).ι → OnePoint ℂ → M} (hSu : ∀ d, (L d).IsBubbleLevelTreeOf (S d) (u d))
     {φF : ℕ → ℕ} (hφF : StrictMono φF)
     (hF : ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M) (D : ∀ d, Set (S d).ι)
-        (ι : ∀ d, D d ↪ R.ι),
+        (ι : ∀ d, D d ↪ R.ι) (G : Set R.ι),
         R.IsMergedTree (σ.J (L a).b₀) U ((L a).w₀ ∞) p a u (fun d ↦ (L d).w₀) D ι ∧
-        ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
-          R.IsConstRescaledLevel U φF
+        (∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨ X ∈ G) ∧
+          R.IsConstRescaledLevelsAcross U φF
             (IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u a)
-            (fun _ _ _ ↦ True) X) ∨
+            (fun _ _ _ ↦ True) (fun _ _ _ _ _ _ _ _ ↦ True) G) ∨
       ¬HasNonconstSphereBelow p u a)
     (j : Fin N) (s : ℝ) (t : AddCircle (1 : ℝ)) {ψ : ℕ → ℕ} (hψ : StrictMono ψ) :
     ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∀ z : ℝ × ℝ, s = z.1 → t = z.2 →
@@ -489,7 +489,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     (fun a ↦ hidx j z₀ a) (fun a ↦ hs j z₀ a) (fun a ↦ ht j z₀ a) rfl
   -- The root components there with a merged tree, and their trees.
   set P : B j z₀ → Prop := fun a ↦ HasNonconstSphereBelow p u a
-  choose K V Dl ι hK hKcov using fun a : {a // P a} ↦
+  choose K V Dl ι GK hK hKcov hGK using fun a : {a // P a} ↦
     (hF a.val.val).resolve_right fun h ↦ h a.property
   by_cases hP : ∃ a, P a
   swap
@@ -523,7 +523,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
       (Y := fun a ↦ IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u a.val.val)
       (fun a ↦ ⟨(hK a).toIsStableAttached, fun X ↦ ⟨(hK a).contMDiff X,
         hb a ▸ (hK a).isPseudoholomorphic X⟩, (hK a).hasSameSpheres,
-        fun X ↦ (hKcov a X).imp_right (·.comp_strictMono hψ)⟩)
+        fun X ↦ (hKcov a X).imp_right fun hX ↦
+          ((hGK a).isConstRescaledLevels.isConstRescaledLevel hX).comp_strictMono hψ⟩)
       fun a ha ⟨⟨d, hd⟩, c⟩ ↦ not_hasNonconstSphereBelow_iff.1 ha d hd c
   refine ⟨ψ', hψ', fun z hs' ht' _ ↦ ?_⟩
   subst hs' ht'
@@ -773,7 +774,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     hb₀ j z a ▸ sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
   -- The root components at a bubbling point with a merged tree, their trees and embeddings.
   set P : ∀ j z, B j z → Prop := fun j z a ↦ HasNonconstSphereBelow p u a
-  choose K V Dl ι hK hKcov using fun j z (a : {a // P j z a}) ↦
+  choose K V Dl ι GK hK hKcov hGK using fun j z (a : {a // P j z a}) ↦
     (hF _).resolve_right fun h ↦ h a.property
   -- One refinement `ψ₀` of `φF` for the finitely many bubbling points and for the lifts of the
   -- points `(s₀ a, t₀ a)` of the levels `i a`. Along further refinements only the subsequence of
@@ -802,7 +803,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι j z a d c = X)
         (fun a ↦ ⟨(hK j z a).toIsStablePseudoholomorphic, (hK j z a).hasSameSpheres,
           (hK j z a).hasSameSpheres.hasSphereSum_sigma_subtype,
-          fun X ↦ (hKcov j z a X).imp_right (·.comp_strictMono hψ)⟩)
+          fun X ↦ (hKcov j z a X).imp_right fun hX ↦
+            ((hGK j z a).isConstRescaledLevels.isConstRescaledLevel hX).comp_strictMono hψ⟩)
         fun a ha ↦ ⟨fun X ↦ not_hasNonconstSphereBelow_iff.1 ha _ X.1.prop _,
           hasSphereSum_of_not_hasNonconstSphereBelow ha⟩
       refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, hy, ιT, hιT, P j z, K j z, V j z,
