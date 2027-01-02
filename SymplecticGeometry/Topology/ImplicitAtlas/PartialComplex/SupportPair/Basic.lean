@@ -23,7 +23,9 @@ it is the map of pairs induced by `f`. These maps compose as the maps `f` do
 (`TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom`, and
 `TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq` for a map
 equal to the composite), and the identity of `Y` induces the identity
-(`TauCeti.ImplicitAtlas.supportPairPresheafHom_eq_id`).
+(`TauCeti.ImplicitAtlas.supportPairPresheafHom_eq_id`). So an equivariant homeomorphism that
+matches the complements of the supports induces an isomorphism of these K-presheaves
+(`TauCeti.ImplicitAtlas.supportPairPresheafIso`).
 
 It then passes quasi-isomorphisms from all chains to invariant chains. When the orders of the
 isotropy groups are units of `k`, the map of invariant chains induced by an equivariant map of
@@ -185,6 +187,45 @@ theorem supportPairPresheafHom_comp_supportPairPresheafHom {Y'' : Type u}
       supportPairPresheafHom (f'.comp f) (fun g y ↦ (congrArg f' (hf g y)).trans (hf' g (f y)))
         fun K ↦ (hfZ' K).comp (hfZ K) :=
   supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq rfl
+
+/-- **The isomorphism of pairs along supports induced by an equivariant homeomorphism.** A
+`Γ_B`-equivariant homeomorphism `h : Y ≃ₜ Y'` that carries `Y ∖ Z_K` onto `Y' ∖ Z'_K` for every
+compact set `K ⊆ X` induces an isomorphism of K-presheaves of pairs with actions of `Γ_B`,
+`(Y, Y ∖ Z_K) ≅ (Y', Y' ∖ Z'_K)`, whose two directions are the maps of pairs along supports
+induced by `h` and by `h.symm`. -/
+def supportPairPresheafIso (h : Y ≃ₜ Y')
+    (hh : ∀ (g : (α : B) → Γ α) (y : Y), h (g • y) = g • h y)
+    (hhZ : ∀ K y, y ∈ (Z K)ᶜ ↔ h y ∈ (Z' K)ᶜ) :
+    supportPairPresheaf Y Z hZ ≅ supportPairPresheaf Y' Z' hZ' where
+  hom := supportPairPresheafHom h.toContinuousMap hh fun K y ↦ (hhZ K y).1
+  inv := supportPairPresheafHom h.symm.toContinuousMap
+    (fun g y ↦ by rw [Homeomorph.coe_toContinuousMap, h.symm_apply_eq, hh, h.apply_symm_apply])
+    fun K y hy ↦ (hhZ K _).2 <| by rwa [Homeomorph.coe_toContinuousMap, h.apply_symm_apply]
+  hom_inv_id := (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
+    (f'' := ContinuousMap.id Y) (hf'' := fun _ _ ↦ rfl) (hfZ'' := fun _ ↦ mapsTo_id _)
+    h.symm_comp_toContinuousMap).trans (supportPairPresheafHom_eq_id rfl)
+  inv_hom_id := (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
+    (f'' := ContinuousMap.id Y') (hf'' := fun _ _ ↦ rfl) (hfZ'' := fun _ ↦ mapsTo_id _)
+    h.toContinuousMap_comp_symm).trans (supportPairPresheafHom_eq_id rfl)
+
+/-- The isomorphism of pairs along supports induced by `h` is the map induced by `h`. -/
+theorem supportPairPresheafIso_hom (h : Y ≃ₜ Y')
+    (hh : ∀ (g : (α : B) → Γ α) (y : Y), h (g • y) = g • h y)
+    (hhZ : ∀ K y, y ∈ (Z K)ᶜ ↔ h y ∈ (Z' K)ᶜ) :
+    (supportPairPresheafIso (hZ := hZ) (hZ' := hZ') h hh hhZ).hom =
+      supportPairPresheafHom h.toContinuousMap hh fun K y ↦ (hhZ K y).1 :=
+  (rfl)
+
+/-- The inverse of the isomorphism of pairs along supports induced by `h` is the map induced by
+`h.symm`. -/
+theorem supportPairPresheafIso_inv (h : Y ≃ₜ Y')
+    (hh : ∀ (g : (α : B) → Γ α) (y : Y), h (g • y) = g • h y)
+    (hhZ : ∀ K y, y ∈ (Z K)ᶜ ↔ h y ∈ (Z' K)ᶜ) :
+    (supportPairPresheafIso (hZ := hZ) (hZ' := hZ') h hh hhZ).inv =
+      supportPairPresheafHom h.symm.toContinuousMap
+        (fun g y ↦ by rw [Homeomorph.coe_toContinuousMap, h.symm_apply_eq, hh, h.apply_symm_apply])
+        fun K y hy ↦ (hhZ K _).2 <| by rwa [Homeomorph.coe_toContinuousMap, h.apply_symm_apply] :=
+  (rfl)
 
 /-! ### Invariant chains of equivariant maps -/
 

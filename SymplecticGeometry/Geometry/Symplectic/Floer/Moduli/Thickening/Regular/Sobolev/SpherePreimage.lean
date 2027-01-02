@@ -118,7 +118,7 @@ theorem exists_contMDiffSection_of_sobolevL_snd_eq (u : sobolevDomain Φ 𝒜 κ
         (ContMDiffSection.ofLE (by simp) (x.sphereSplittingForm w G (hf a) Q)) =
       SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume r 0
         (ContMDiffSection.ofLE ENat.LEInfty.out η) := by
-    rwa [sobolevL_apply, Submodule.coe_add, coe_sphereSobolevK] at hu
+    rwa [sobolevL_apply, SobolevFormProduct.snd_mk, Submodule.coe_add, coe_sphereSobolevK] at hu
   rw [sphereSobolevSuccL_def] at hD
   exact
     IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_add_eq_ofContMDiffSection

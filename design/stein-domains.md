@@ -106,7 +106,7 @@ through `𝓘(ℝ, E)`, as the library's Stein functions are
   already use. On a complex manifold with `J = ofComplexManifold E M` the
   condition is `∀ x, IsManifoldStrictlyPlurisubharmonicAt E φ x`, by
   `isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos` and
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`.
+  `SymplecticGeometry.leviMetric_apply_self_pos`.
 - **The Weinstein deformation relation lives on a manifold with boundary.**
   `SymplecticGeometry.IsWeinsteinHomotopy` (`Weinstein/Homotopy.lean`) is a
   family on a boundaryless manifold, with a regular barrier at infinity, and
@@ -244,7 +244,7 @@ the sublevel is a boundary defining function in Tau Ceti's sense,
 `TauCeti.isBoundaryDefiningFunctionOn_scalarRegularSublevel`
 (`Boundary/DefiningFunction/Sublevel.lean`).
 
-### `Geometry/Manifold/Complex/Domain/Holomorphic.lean`
+### `Geometry/Manifold/ContMDiff/Near.lean`
 
 Smooth and holomorphic functions on a domain.
 
@@ -263,7 +263,7 @@ transversality* needs. API: `contMDiffNear_iff` (`_def` form),
 `ContMDiffNear.mono` (a smaller set), `of_le` (a lower order),
 `contMDiffOn` (on `V` itself), `ContMDiff.contMDiffNear`, `congr` (two
 functions equal near `V`), `add`, `mul`, `smul`, `ContMDiff.comp_contMDiffNear` (a smooth map of
-the target after it), and `exists_contMDiff_eqOn_nhdsSet` (`[T2Space M]
+the target after it), and `ContMDiffNear.exists_contMDiff_eventuallyEq` (`[T2Space M]
 [SigmaCompactSpace M]`, `V` closed): a function smooth near `V` agrees near
 `V` with a smooth function on `M`, by Tau Ceti's
 `IsClosed.exists_contMDiffMap_eqOn`.
@@ -691,7 +691,7 @@ In this order; each is one pull request of a few hundred lines.
 2. The global defining function
    `IsDomainWithBoundary.exists_isRegularValue_preimage_Iic_eq`, in the same
    file (after 1).
-3. `Geometry/Manifold/Complex/Domain/Holomorphic.lean` (after 1).
+3. `Geometry/Manifold/ContMDiff/Near.lean` (after 1).
 4. `Geometry/Manifold/Complex/SteinDomain/Basic.lean`, with the milestone
    (after 1 and 3).
 5. `Geometry/Manifold/Complex/SteinDomain/Deformation.lean`: the predicate
