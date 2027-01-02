@@ -35,11 +35,12 @@ to the pushforward along `k_g` of the identity simplex.
 When moreover `c f x` is the identity simplex in degree `0`, the pushforwards of the chains
 `SymplecticGeometry.MFSet.Family.simplexHomotopyGen c f x` along the maps `k_g` form a homotopy
 from the first chain map to the second
-(`SymplecticGeometry.MFSet.Family.singularPushforwardHomotopy`), by the boundary formulas
-`SymplecticGeometry.MFSet.Family.d_simplexHomotopyGen_zero` and
-`SymplecticGeometry.MFSet.Family.d_simplexHomotopyGen_succ`. This is the homotopy of the method of
-acyclic models [EilenbergMacLane1953Acyclic], read on the generators of `F`, as in the proof of
-Lemma 8.7.10 of [Pardon2016]. The map in each degree follows
+(`SymplecticGeometry.MFSet.Family.singularPushforwardHomotopy`). In degree `0` the homotopy
+condition holds because `c f x` is the identity simplex there and
+`SymplecticGeometry.MFSet.Family.simplexHomotopyGen_zero` makes the chain `0`; in higher degrees
+it is the boundary formula `SymplecticGeometry.MFSet.Family.d_simplexHomotopyGen_succ`. This is
+the homotopy of the method of acyclic models [EilenbergMacLane1953Acyclic], read on the
+generators of `F`, as in the proof of Lemma 8.7.10 of [Pardon2016]. The map in each degree follows
 `SymplecticGeometry.CircleMFSet.fibreFillingPushforward`, and the homotopy is built by Tau Ceti's
 `Homotopy.mkChainComplex`.
 
@@ -140,6 +141,7 @@ theorem singularPushforwardDesc_chainsLof_tmul (e : ℕ → ℕ)
 /-- **The value of `SymplecticGeometry.MFSet.Family.singularPushforwardDesc` on a generator.** It
 sends `r` times the generator `(f, x)` of degree `n`, with the standard orientation, to
 `r • (k_g)_* c f x`, where `k_g = k.app _ x`. -/
+@[simp]
 theorem singularPushforwardDesc_chainsLof (e : ℕ → ℕ)
     (c : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, f⟩ →
       ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (e n)) {n : ℕ}
@@ -217,6 +219,7 @@ theorem singularPushforwardChainMap_f (n : ℕ) :
 /-- **The value of `SymplecticGeometry.MFSet.Family.singularPushforwardChainMap` on a
 generator.** It sends `r` times the generator `(f, x)` of degree `n`, with the standard
 orientation, to `r • (k_g)_* c f x`, where `k_g = k.app _ x`. -/
+@[simp]
 theorem singularPushforwardChainMap_f_chainsLof {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
     ((singularPushforwardChainMap k c hc).f n).hom
@@ -247,6 +250,7 @@ theorem identitySimplexPushforwardChainMap_def :
 /-- **The value of `SymplecticGeometry.MFSet.Family.identitySimplexPushforwardChainMap` on a
 generator.** It sends `r` times the generator `(f, x)` of degree `n`, with the standard
 orientation, to `r` times the pushforward of the identity simplex along `k_g = k.app _ x`. -/
+@[simp]
 theorem identitySimplexPushforwardChainMap_f_chainsLof {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
     ((identitySimplexPushforwardChainMap k).f n).hom
@@ -302,6 +306,7 @@ theorem singularPushforwardHomotopy_hom (n : ℕ) :
 generator.** Its component from degree `n` to degree `n + 1` sends `r` times the generator
 `(f, x)` of degree `n`, with the standard orientation, to `r` times the pushforward along
 `k_g = k.app _ x` of `SymplecticGeometry.MFSet.Family.simplexHomotopyGen c f x`. -/
+@[simp]
 theorem singularPushforwardHomotopy_hom_chainsLof {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
     ((singularPushforwardHomotopy k c hc hc₀).hom n (n + 1)).hom
