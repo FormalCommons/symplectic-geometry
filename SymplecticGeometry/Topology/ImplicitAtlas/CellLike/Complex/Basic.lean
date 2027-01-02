@@ -99,6 +99,11 @@ vanishes on every compact set (`isZero_stratumVirtualComplex_obj`). This is the 
 regular locus `X_I^reg` meets the closed stratum `X_I^≤s`, by
 `preimage_baseStratum_Iic_eq_empty` (`Topology/ImplicitAtlas/CellLike/ClosedStratum/Basic.lean`).
 
+On a locally compact Hausdorff space, each piece is a homotopy K-sheaf
+(`isHomotopyKSheaf_stratumVirtualComplex`): Tau Ceti's virtual complex is one, pushforward along
+the proper inclusion `X^≤s → X` keeps the property (Pardon [Pardon2016], Lemma A.3.3), and
+`k ⊗[ℤ] o_s` is isomorphic to `k`, as the invertible `ℤ`-module `o_s` is free.
+
 **The square of the stratum maps vanishes.** In each degree, the composite of the stratum map
 from `s` to `t` with the shift of the one from `t` to `u` is the tensor product of the composite
 of the untwisted stratum maps with that of the coboundaries
@@ -145,8 +150,8 @@ appear.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Lemma 6.1.5
-  and Definition 6.2.2.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Lemma 6.1.5,
+  Definition 6.2.2 and Lemma A.3.3.
 -/
 
 public section
@@ -680,6 +685,28 @@ theorem stratumVirtualComplexMap_comp_whiskerRight_stratumVirtualComplexMap_app_
     stratumVirtualComplexMap_app_f, ModuleCat.hom_comp, LinearMap.baseChange_comp,
     ModuleCat.ofHom_comp]
   exact tensorHom_comp_tensorHom _ _ _ _
+
+include hΓ in
+/-- **The pieces are homotopy K-sheaves.** If `X` is Hausdorff and locally compact, the piece
+of a stratum `s` is a homotopy K-sheaf: the virtual complex of `σ.restrictAtlas s` is one
+(`TauCeti.ImplicitAtlas.Core.isHomotopyKSheaf_virtualComplex`), so is its pushforward along the
+proper inclusion of the closed stratum `X^≤s` (`TopCat.KPresheaf.IsHomotopyKSheaf.pushforward`,
+Pardon [Pardon2016], Lemma A.3.3), and the tensor product with `k ⊗[ℤ] o_s` in each degree gives
+an isomorphic K-presheaf, since `k ⊗[ℤ] o_s ≅ k`: the invertible `ℤ`-module `o_s` is free of rank
+one. -/
+theorem isHomotopyKSheaf_stratumVirtualComplex [T2Space X] [LocallyCompactSpace X] (s : S) :
+    (stratumVirtualComplex o hΓ B s).IsHomotopyKSheaf := by
+  have : LocallyCompactSpace (σ.baseStratum ⁻¹' Iic s) :=
+    (isStratification_iff.1 σ.isStratification_baseStratum s).locallyCompactSpace
+  obtain ⟨e⟩ := Module.Invertible.free_iff_linearEquiv.1 (inferInstance : Free ℤ (o.line s))
+  -- `k ⊗[ℤ] o_s ≅ k ⊗[ℤ] ℤ ≅ k`, the unit of the monoidal category of `k`-modules
+  let e' : ModuleCat.of k (k ⊗[ℤ] o.line s) ≅ 𝟙_ (ModuleCat.{u} k) :=
+    ((e.baseChange ℤ k _ _).trans (AlgebraTensorModule.rid ℤ k k)).toModuleIso
+  rw [stratumVirtualComplex_def]
+  exact (((σ.restrictAtlas s).isHomotopyKSheaf_virtualComplex k hΓ (dim s) B).pushforward
+    _ _).of_iso (Functor.isoWhiskerLeft _ (NatIso.mapHomologicalComplex
+      ((tensoringRight _).mapIso e' ≪≫ rightUnitorNatIso _) _ ≪≫
+        Functor.mapHomologicalComplexIdIso _ _)).symm
 
 end Twisted
 
