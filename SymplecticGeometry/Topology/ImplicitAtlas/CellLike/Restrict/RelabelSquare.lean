@@ -69,7 +69,7 @@ theorem Iso.restrictRelabelSymm_square
     (hbd' : Subtype.val ⁻¹' ((σ.relabel f h₁).baseStratum ⁻¹' Iio r) = φ' ⁻¹' bdY)
     (h₁₁ : ⋃ I : Finset A, (((σ.relabel f h₁).restrictAtlas r).transport φ' hbd').footprint
       (I.map e.symm.toEmbedding) = univ)
-    (ht : (Iso.relabelSymm e (σ.relabelCongrIso h₁ hf h₆)).orderIso r = r) :
+    (ht : (Iso.relabelSymm e (σ.relabelCongrIso h₁ hf h₆)).orderIso r = r := by simp) :
     ((Iso.transportCongr
         (((σ.relabel f h₁).relabel e.symm.toEmbedding h₈).restrictCellLikeStratification r)
         ((Homeomorph.setCongr
@@ -112,7 +112,7 @@ theorem Iso.restrictRelabelSymm_square
       Iso.transport_toIso, restrictCellLikeStratificationRelabelIso_toIso]
     erw [Iso.trans_toIso]
     simp only [Iso.trans_toIso, Iso.transport_toIso,
-      restrictCellLikeStratificationRelabelIso_toIso, Iso.ofEq_trans_toIso,
+      restrictCellLikeStratificationRelabelIso_toIso,
       ImplicitAtlas.Core.Iso.relabelCore_trans]
     ext α g
     · erw [Iso.ofEq_trans_toIso]
@@ -124,14 +124,14 @@ theorem Iso.restrictRelabelSymm_square
         ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
         ImplicitAtlas.Core.relabelCongrIso_groupEquiv,
         ImplicitAtlas.Core.relabelReflIso_groupEquiv,
-        ImplicitAtlas.Core.Iso.symm_groupEquiv, Iso.transport_toIso,
+        ImplicitAtlas.Core.Iso.symm_groupEquiv,
         ImplicitAtlas.Core.Iso.transport_groupEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_groupEquiv,
         Iso.relabelSymm_toIso, relabelCongrIso_toIso, Iso.transportCongr_groupEquiv,
         Iso.restrictOfEq_groupEquiv, restrictAtlasRelabelIso_groupEquiv]
       repeat erw [ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply]
       simp only [Iso.transportCongr_groupEquiv, ImplicitAtlas.Core.Iso.transport_groupEquiv,
-        restrictAtlasRelabelIso_groupEquiv, MulEquiv.refl_apply]
+        restrictAtlasRelabelIso_groupEquiv]
       apply eq_of_heq
       repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
         refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
@@ -155,7 +155,7 @@ theorem Iso.restrictRelabelSymm_square
       repeat erw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply]
       simp only [Iso.transportCongr_obstructionEquiv,
         ImplicitAtlas.Core.Iso.transport_obstructionEquiv,
-        restrictAtlasRelabelIso_obstructionEquiv, LinearEquiv.refl_apply]
+        restrictAtlasRelabelIso_obstructionEquiv]
       apply eq_of_heq
       repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
         refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
@@ -177,7 +177,7 @@ theorem Iso.restrictRelabelSymm_square
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph,
         Iso.transportCongr_thickeningHomeomorph]
       repeat erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply]
-      simp only [Iso.transportCongr_thickeningHomeomorph, Homeomorph.refl_apply, id_eq,
+      simp only [Iso.transportCongr_thickeningHomeomorph,
         ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph]
       have key : ∀ {I J : Finset A} (_ : I = J) (x : σ.stratum I ⁻¹' Iic r)
           (y : σ.stratum J ⁻¹' Iic r), (x : T I) ≍ (y : T J) → x ≍ y := by
@@ -197,7 +197,6 @@ theorem Iso.restrictRelabelSymm_square
         ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
         ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph,
         ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph,
-        ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph,
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
       apply HEq.symm
       repeat refine (Homeomorph.cast_apply_heq _ _ _).trans ?_
@@ -209,13 +208,11 @@ theorem Iso.restrictRelabelSymm_square
     simp only [Iso.trans_orderIso, Iso.relabel_orderIso, relabelRelabelCongrIso_orderIso,
       Iso.relabelSymm_orderIso, relabelCongrIso_orderIso, Iso.transport_orderIso,
       transportRelabelIso_orderIso, transportCongr_orderIso,
-      restrictCellLikeStratificationRelabelIso_orderIso, Iso.ofEq_orderIso, OrderIso.refl_trans,
+      restrictCellLikeStratificationRelabelIso_orderIso, OrderIso.refl_trans,
       OrderIso.trans_refl]
     apply (Iso.trans_orderIso _ _).trans
-    simp only [Iso.trans_orderIso, Iso.relabel_orderIso, relabelRelabelCongrIso_orderIso,
-      Iso.transport_orderIso, transportCongr_orderIso,
-      restrictCellLikeStratificationRelabelIso_orderIso, Iso.ofEq_orderIso, OrderIso.refl_trans,
-      OrderIso.trans_refl]
+    simp only [Iso.trans_orderIso, Iso.transport_orderIso, transportCongr_orderIso,
+      restrictCellLikeStratificationRelabelIso_orderIso, OrderIso.refl_trans]
     refine (OrderIso.refl_trans _).trans ((Iso.ofEq_trans_orderIso _ _).trans ?_)
     simp only [Iso.trans_orderIso, Iso.relabel_orderIso, relabelRelabelCongrIso_orderIso,
       OrderIso.trans_refl]
