@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glu
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 
 /-!
-# The weighted seminorms on the necks and ends of the glued cylinders
+# Reading sections and one-forms of the glued domain on the glued cylinders and their ends
 
 Let `x` be a thickened trajectory, `g : x.GluingParam` a gluing parameter with radii `hr` that fit
 the necks, `ρ₀` a radius and `i` a cylinder of `x.domain`. Write `D = g.deformDomain`, and `c` for
@@ -21,8 +21,9 @@ its cylinders `j, …, k` of `D` (the run `D.glueRun`) form the cylinder
 `TrajectoryDomain.glueCylinderIndex hr _ i` of the glued domain, and the coordinate `s` of that
 cylinder is `s_j - c_j` on the cylinder `j`, `c_j` being the shift `TrajectoryDomain.glueShift`
 (`TrajectoryDomain.glueIncl_cylinders_cylinderExp`). This file reads sections and one-forms of
-the glued domain on that cylinder, in its coordinates `(s, t)`, and measures them on its necks
-and ends, with the glued admissible weight of `Gluing/Norm.lean`:
+the glued domain on that cylinder, in its coordinates `(s, t)`, and gives the set of its necks
+and ends, on which `Gluing/GluedNorm.lean` measures them with the glued admissible weight of
+`Gluing/Norm.lean`:
 
 * the read-back of a section `ξ`, a function on the glued domain with values in a real vector
   space, is `(s, t) ↦ ξ (e^{2π(s + i t)})` on that cylinder (`GluingParam.glueCylinderSection`);
@@ -42,14 +43,14 @@ and ends, with the glued admissible weight of `Gluing/Norm.lean`:
   disjoint from the discs about `0` and `∞`.
 
 As `x.sobolevDomain` measures the section `Φ i η` of a cylinder of `x.domain` by the element
-`ζ = e^{κ} η` of `TauCeti.CylinderSobolev.W1p F r`, for an admissible weight `κ`, the weighted
-seminorms here measure a section `ξ` of the glued domain, read in a frame
-`Φ : ℝ × ℝ → F ≃L[ℝ] E` along the glued cylinder, by an element of `W1p F r` whose value agrees
-on the ends with `q ↦ e^{w(q.1)} (Φ q)⁻¹ (g.glueCylinderSection hr i ξ q)`, `w` being the glued
+`ζ = e^{κ} η` of `TauCeti.CylinderSobolev.W1p F r`, for an admissible weight `κ`, a section `ξ`
+of the glued domain, read in a frame `Φ : ℝ × ℝ → F ≃L[ℝ] E` along the glued cylinder, is
+measured on the ends by an element of `W1p F r` whose value agrees there with
+`q ↦ e^{w(q.1)} (Φ q)⁻¹ (g.glueCylinderSection hr i ξ q)`, `w` being the glued
 weight `TrajectoryDomain.glueWeight D _ _ κ ε c` of width `ε`; and a one-form `η` by an element
 of `Lp F r stripMeasure` that agrees there with
-`q ↦ e^{w(q.1)} (Φ q)⁻¹ (g.glueCylinderForm hr i η q (1, 0))`. The seminorms are the general
-seminorms on a set, `TauCeti.CylinderSobolev.W1p.restrictSeminorm F r` and
+`q ↦ e^{w(q.1)} (Φ q)⁻¹ (g.glueCylinderForm hr i η q (1, 0))`. The seminorms that do so are the
+general seminorms on a set, `TauCeti.CylinderSobolev.W1p.restrictSeminorm F r` and
 `MeasureTheory.Lp.restrictSeminorm ℝ`, on `g.glueCylinderEnds ρ₀ i`; they depend only on these
 weighted read-backs, by the general lemmas
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq` (whose derivative part is

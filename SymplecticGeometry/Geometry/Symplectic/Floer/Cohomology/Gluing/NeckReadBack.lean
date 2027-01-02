@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.MoebiusLog
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CylinderExp
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.NeckCoord
@@ -59,6 +60,9 @@ on the ends.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckSide_eq_mk`: the side map in the
   coordinate of the class of the source of `e`, through `sideMoebius`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckSide_eq_mk_cylinderExp`: where
+  `g.sideMoebius e` sends the closed disc of radius `ρ₀` into `ℂ \ {0}`, the side map on `s ≥ 0`
+  in cylinder coordinates, through `Matrix.GeneralLinearGroup.cylinderChart`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckForm_apply_zero_one`: in the
   coordinates `(s, t)`, the read-back of a `(0,1)`-form takes `(0, 1)` to `-2π i` times its
   value on `(1, 0)`, by `OnePoint.apply_neckExpDeriv_zero_one_of_isZeroOneForm`.
@@ -129,6 +133,25 @@ theorem neckSide_eq_mk (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
         g.sideMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ)⟩ :
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
   rw [neckSide_apply, neckSidePoint_eq_smul, sideMoebius_def, mul_smul]
+
+/-- **The side map in cylinder coordinates**: if `g.sideMoebius e` sends the closed disc of radius
+`ρ₀ ≥ 0` into `ℂ \ {0}`, then for `s ≥ 0` the point at `(s, t)` on the side of `e` is the point
+`exp (2π (s' + i t'))` of the class of the source of `e`, where `(s', t')` are the cylinder
+coordinates `Matrix.GeneralLinearGroup.cylinderChart` of the centred coordinate
+`w = ρ₀ e^{-s - 2π i t}`. -/
+theorem neckSide_eq_mk_cylinderExp {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) (e : x.domain.Flag × Bool)
+    (he : ∀ w ∈ Metric.closedBall (0 : ℂ) ρ₀, g.sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
+      g.sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    {s : ℝ} (hs : 0 ≤ s) (t : ℝ) :
+    g.neckSide hr ρ₀ e s t = Quotient.mk _
+      (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
+        ((Complex.cylinderExp
+          (((g.sideMoebius e).cylinderChart (Complex.neckExp ρ₀ (s, t))).1,
+            (((g.sideMoebius e).cylinderChart (Complex.neckExp ρ₀ (s, t))).2 :
+              AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
+        Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
+  rw [neckSide_eq_mk, Matrix.GeneralLinearGroup.smul_coe_eq_cylinderExp_cylinderChart he
+    (Complex.neckExp_mem_closedBall hρ₀ (q := (s, t)) hs)]
 
 /-! ### The read-back of sections -/
 

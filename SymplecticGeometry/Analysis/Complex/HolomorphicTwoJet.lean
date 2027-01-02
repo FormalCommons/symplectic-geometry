@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexBilinearPart
 public import TauCeti.Analysis.Complex.LeviForm.Basic
 public import TauCeti.Analysis.Calculus.Taylor.Polynomial
+import SymplecticGeometry.Analysis.Calculus.MeanValue
 import TauCeti.Analysis.Calculus.SecondOrderExpansion
-import TauCeti.Analysis.Calculus.Taylor.Integral
 import TauCeti.Analysis.Calculus.Taylor.UniformOnCompact
 
 /-!
@@ -30,16 +30,14 @@ By the splitting
 second-order Taylor term into this part and the Levi form, the real part of
 `holomorphicTwoJet f x z` minus `f z` plus the Levi form of `f` at `x` on `z - x` is minus the
 second-order Taylor remainder `f z - TauCeti.taylorPolynomial 2 f x z`
-(`SymplecticGeometry.re_holomorphicTwoJet_sub_eq`). The estimates below are then Tau Ceti's
-bounds for that remainder:
+(`SymplecticGeometry.re_holomorphicTwoJet_sub_eq`). The estimates below then come from bounds
+for that remainder:
 
-* the uniform bound is `IsCompact.exists_pos_forall_norm_sub_taylorPolynomial_le` at `n = 2`;
-* the Peano bound is `ContDiffAt.isLittleO_sub_taylor_two`;
-* the quantitative bound adapts the proof of `ContDiff.norm_taylorRemainder_fderiv_le`, from
-  `TauCeti.norm_map_add_sub_sum_iteratedFDeriv_le_of_norm_sub_le`, with the same steps. That
-  theorem asks for `f` of class `C²` on the whole space and for the bound on the segment from
-  `x` to `z`; here `f` need only be `C²` at each point of a convex set containing `x` and `z`,
-  with the bound on that set.
+* the uniform bound is Tau Ceti's `IsCompact.exists_pos_forall_norm_sub_taylorPolynomial_le` at
+  `n = 2`;
+* the Peano bound is Tau Ceti's `ContDiffAt.isLittleO_sub_taylor_two`;
+* the quantitative bound is the convex-set bound `Convex.norm_sub_taylorPolynomial_two_le` of
+  `SymplecticGeometry/Analysis/Calculus/MeanValue.lean`.
 
 ## Main results
 
@@ -132,17 +130,8 @@ theorem abs_re_holomorphicTwoJet_sub_le {f : V → ℝ} {s : Set V} {x z : V} {C
     (hz : z ∈ s) :
     |(holomorphicTwoJet f x z).re - (f z - (leviForm f x (z - x) (z - x)).re)| ≤
       C * ‖z - x‖ ^ 2 / 2 := by
-  have hT := TauCeti.norm_map_add_sub_sum_iteratedFDeriv_le_of_norm_sub_le (f := f) (x := x)
-    (y := z - x) (n := 2) (B := C * ‖z - x‖ ^ 2)
-    (fun t ht ↦ hf _ (hs.add_smul_sub_mem hx hz ht)) fun t ht ↦ by
-      rw [iteratedFDeriv_two_apply, iteratedFDeriv_two_apply, ← sub_apply,
-        ← sub_apply, pow_two, ← mul_assoc]
-      refine (ContinuousLinearMap.le_opNorm₂ _ _ _).trans ?_
-      gcongr
-      exact hC _ (hs.add_smul_sub_mem hx hz ht)
-  rw [add_sub_cancel, ← taylorPolynomial_apply, Real.norm_eq_abs, Nat.factorial_two,
-    Nat.cast_ofNat] at hT
-  rwa [re_holomorphicTwoJet_sub_eq, abs_neg]
+  simpa only [re_holomorphicTwoJet_sub_eq, abs_neg, Real.norm_eq_abs] using
+    hs.norm_sub_taylorPolynomial_two_le hf hC hx hz
 
 /-- **A uniform radius for the holomorphic part of the 2-jet.** Let `f` be `C²` at each point of
 a compact set `K`. For every `ε > 0` there is `r > 0` such that, for every `x ∈ K` and every `z`

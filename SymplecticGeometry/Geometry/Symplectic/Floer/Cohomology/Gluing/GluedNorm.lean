@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNodeSeminorm
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.RestrictSeminorm
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderNeckSeminorm
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderReadBack
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereCore
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 
@@ -27,7 +27,7 @@ domain, each in the coordinates of its piece, into one seminorm on sections and 
   (`Gluing/ReadBack.lean`), in `TauCeti.CylinderSobolev.W1p F r` for sections and
   `Lp F r stripMeasure` for one-forms;
 * the necks and ends `g.glueCylinderEnds ρ₀ i` of each cylinder of the glued domain
-  (`Gluing/CylinderNeckSeminorm.lean`), in the same spaces, where the representatives carry the
+  (`Gluing/CylinderReadBack.lean`), in the same spaces, where the representatives carry the
   glued admissible weight. A cylinder of the glued domain is the class of several cylinders of
   `x.domain`; it is counted once, through the first cylinder `i` of its run, the one with
   `g.deformCylinderIndex i` equal to the start `TrajectoryDomain.glueRunStart` of its class;
@@ -51,11 +51,11 @@ unsmoothed bubble nodes, a one-form is measured by its framed read-back itself. 
 family depends only on its values on each piece, up to null sets
 (`GluingParam.gluedSectionSeminorm_congr`, `GluingParam.gluedFormSeminorm_congr`); with the lemmas
 of the files above and the general lemmas that read the
-read-backs on each piece (such as `GluingParam.sphereCoreSeminorm_congr_coreSection`,
+read-backs on each piece (such as `GluingParam.sphereCoreSeminorm_congr`,
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype`,
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`,
-`GluingParam.anchoredNeckSeminorm_eq_of_neckFrameSection` and
-`GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection`), this says that the seminorm measures
+`SymplecticGeometry.anchoredNeckSeminorm_congr_ae` and
+`SymplecticGeometry.anchoredNodeSeminorm_congr_ae`), this says that the seminorm measures
 the section or one-form and not the choice of representatives.
 
 Each seminorm is the sum of the seminorms of its pieces (`GluingParam.gluedSectionSeminorm_apply`,

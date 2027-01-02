@@ -40,7 +40,8 @@ restriction of `e`.
 
 * `SymplecticGeometry.EquivariantStructure.pushforward`: the equivariant structure of `j_* F`,
   with its isomorphisms on sections (`EquivariantStructure.pushforward_iso_hom_app` and
-  `EquivariantStructure.pushforward_iso_inv_app`).
+  `EquivariantStructure.pushforward_iso_inv_app`), and its restriction along a monoid hom
+  `π : H →* G` (`EquivariantStructure.comap_pushforward`).
 * `SymplecticGeometry.EquivariantStructure.pushforwardAction_pushforward`: for a `G`-invariant map
   `p : Y ⟶ X`, the action of `g` on `p_* j_* F` for this structure is that of `g` on
   `(j ≫ p)_* F` for `e`.
@@ -179,6 +180,18 @@ theorem pushforward_iso_inv_app (hj : ∀ g y, j (σ g y) = ρ g (j y)) (g : G) 
         F.obj.map (eqToHom (congrArg op (map_map_actionHom_obj j hj g V).symm)) ≫
         (Sheaf.pushforwardObjObjIso j F ((Opens.map (actionHom ρ g)).obj V)).inv := by
   rw [pushforward_iso, pushforwardIso_inv_app]
+
+/-- Restricting the group along a monoid hom `π : H →* G` commutes with the pushforward along
+`j`: the restriction along `π` of `j_* e` is the pushforward along `j` of the restriction of
+`e`. -/
+theorem comap_pushforward {H : Type*} [Monoid H] (hj : ∀ g y, j (σ g y) = ρ g (j y))
+    (π : H →* G) :
+    (e.pushforward j hj).comap π = (e.comap π).pushforward j (fun g ↦ hj (π g)) :=
+  EquivariantStructure.ext (funext fun g ↦ by
+    rw [comap_iso, pushforward_iso, pushforward_iso, pushforwardIso_def, pushforwardIso_def,
+      comap_iso]
+    -- `rfl`: the action of `g` through `ρ.comp π` is, by definition, that of `π g`
+    rfl)
 
 variable {F₁ F₂ : Y₁.Sheaf C} {e₁ : EquivariantStructure σ F₁} {e₂ : EquivariantStructure σ F₂}
   {φ : F₁ ⟶ F₂}

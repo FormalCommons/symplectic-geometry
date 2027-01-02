@@ -41,7 +41,8 @@ component:
 * `SymplecticGeometry.contDiffAt_transversalityMap`: `G` is `C¹` where `f` is `C²`.
 * `SymplecticGeometry.norm_transversalityMap_le`: the bound on `|G|`, an instance of
   `PiLp.norm_toLp_optionElim_sub_sum_mul_le`.
-* `SymplecticGeometry.norm_conjWirtingerDeriv_transversalityMap_le`: the bound on `∂̄G`.
+* `SymplecticGeometry.norm_conjWirtingerDeriv_transversalityMap_le`: the bound on `∂̄G`, also an
+  instance of `PiLp.norm_toLp_optionElim_sub_sum_mul_le`.
 * `SymplecticGeometry.norm_transversalityMap_sub_le`: the bound on `|G - w|` by the perturbed
   function and its Wirtinger derivative.
 
@@ -137,48 +138,36 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
     (hε1 : ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤ ε * ‖b‖) (hz : ‖z‖ ≤ 2)
     (v : EuclideanSpace ℂ σ) :
     ‖conjWirtingerDeriv (transversalityMap f) z v‖ ≤ (3 * Fintype.card σ + 1) * ε * ‖v‖ := by
-  have hd : DifferentiableAt ℝ (transversalityMap f) z :=
-    (contDiffAt_transversalityMap hf).differentiableAt one_ne_zero
-  have hcomp (o : Option σ) : conjWirtingerDeriv (transversalityMap f) z v o =
-      conjWirtingerDeriv (fun y ↦ transversalityMap f y o) z v :=
-    conjWirtingerDeriv_euclidean_apply hd v o
   have hdj (j : σ) : DifferentiableAt ℝ
       (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z :=
     (hf.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero
   have hcj (j : σ) : DifferentiableAt ℂ (fun y : EuclideanSpace ℂ σ ↦ y j) z := by fun_prop
-  have hsome (j : σ) : ‖conjWirtingerDeriv
-      (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v‖ ≤ ε * ‖v‖ := by
-    -- `∂̄` of `∂_j f` is `∂_j` of `∂̄f(·) v`, which the `C¹` bound on `∂̄f` controls.
-    exact (hf.norm_conjWirtingerDeriv_wirtingerDeriv_apply_single_apply_le j v).trans (hε1 v)
-  have hnone : ‖conjWirtingerDeriv (fun y ↦ transversalityMap f y none) z v‖ ≤
-      (1 + 2 * Fintype.card σ) * ε * ‖v‖ := by
-    have hsum : DifferentiableAt ℝ
-        (fun y ↦ ∑ j, y j * wirtingerDeriv f y (EuclideanSpace.single j 1)) z :=
-      DifferentiableAt.fun_sum fun j _ ↦ ((hcj j).restrictScalars ℝ).mul (hdj j)
-    simp only [transversalityMap_none]
-    rw [conjWirtingerDeriv_fun_sub (hf.differentiableAt two_ne_zero) hsum,
-      conjWirtingerDeriv_fun_sum
-        (g := fun j y ↦ y j * wirtingerDeriv f y (EuclideanSpace.single j 1))
-        fun j _ ↦ ((hcj j).restrictScalars ℝ).mul (hdj j)]
-    simp only [conjWirtingerDeriv_fun_mul ((hcj _).restrictScalars ℝ) (hdj _),
-      (hcj _).conjWirtingerDeriv_eq_zero, smul_zero, add_zero]
-    calc _ ≤ ε * ‖v‖ + ∑ _j : σ, 2 * (ε * ‖v‖) := by
-          simp only [sub_apply, sum_apply, smul_apply]
-          refine (norm_sub_le _ _).trans (add_le_add
-            ((conjWirtingerDeriv f z).le_of_opNorm_le hε0 v) ?_)
-          exact norm_sum_le_of_le Finset.univ fun j _ ↦ (norm_smul _ _).trans_le
-            (mul_le_mul ((PiLp.norm_apply_le z j).trans hz) (hsome j) (norm_nonneg _)
-              zero_le_two)
-      _ = (1 + 2 * Fintype.card σ) * ε * ‖v‖ := by simp; ring
-  calc _ ≤ ∑ o, ‖conjWirtingerDeriv (transversalityMap f) z v o‖ := PiLp.norm_le_sum_norm _
-    _ = ‖conjWirtingerDeriv (fun y ↦ transversalityMap f y none) z v‖ +
-          ∑ j, ‖conjWirtingerDeriv
-            (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v‖ := by
-        rw [Fintype.sum_option]
-        simp only [hcomp, transversalityMap_some]
-    _ ≤ (1 + 2 * Fintype.card σ) * ε * ‖v‖ + ∑ _j : σ, ε * ‖v‖ :=
-        add_le_add hnone (Finset.sum_le_sum fun j _ ↦ hsome j)
-    _ = (3 * Fintype.card σ + 1) * ε * ‖v‖ := by simp; ring
+  -- `∂̄G(z) v` has the shape `(c - Σ_j z_j a_j, a_1, …, a_n)` of the shared coordinate bound.
+  have heq : conjWirtingerDeriv (transversalityMap f) z v = WithLp.toLp 2 fun o ↦ Option.elim o
+      (conjWirtingerDeriv f z v - ∑ j, z j *
+        conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v)
+      fun j ↦ conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z v := by
+    ext (_ | j) <;> rw [conjWirtingerDeriv_euclidean_apply
+      ((contDiffAt_transversalityMap hf).differentiableAt one_ne_zero)]
+    · have hsum : DifferentiableAt ℝ
+          (fun y ↦ ∑ j, y j * wirtingerDeriv f y (EuclideanSpace.single j 1)) z :=
+        DifferentiableAt.fun_sum fun j _ ↦ ((hcj j).restrictScalars ℝ).mul (hdj j)
+      simp only [transversalityMap_none]
+      rw [conjWirtingerDeriv_fun_sub (hf.differentiableAt two_ne_zero) hsum,
+        conjWirtingerDeriv_fun_sum
+          (g := fun j y ↦ y j * wirtingerDeriv f y (EuclideanSpace.single j 1))
+          fun j _ ↦ ((hcj j).restrictScalars ℝ).mul (hdj j)]
+      simp only [conjWirtingerDeriv_fun_mul ((hcj _).restrictScalars ℝ) (hdj _),
+        (hcj _).conjWirtingerDeriv_eq_zero, smul_zero, add_zero, sub_apply, sum_apply,
+        smul_apply, smul_eq_mul, Option.elim_none]
+    · simp only [transversalityMap_some, Option.elim_some]
+  rw [heq]
+  -- `∂̄` of `∂_j f` is `∂_j` of `∂̄f(·) v`, which the `C¹` bound on `∂̄f` controls.
+  refine (PiLp.norm_toLp_optionElim_sub_sum_mul_le
+    ((conjWirtingerDeriv f z).le_of_opNorm_le hε0 v)
+    (fun j ↦ (hf.norm_conjWirtingerDeriv_wirtingerDeriv_apply_single_apply_le j v).trans (hε1 v))
+    fun j ↦ (PiLp.norm_apply_le z j).trans hz).trans_eq ?_
+  ring
 
 /-- For `|z| ≤ 1` and the affine correction `f_w = f - w none - Σ_j w (some j) z_j`,
 `|transversalityMap f z - w| ≤ (n + 2) max |f_w z| ‖∂f_w(z)‖`. -/

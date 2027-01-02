@@ -19,6 +19,14 @@ the complex of invariant chains of the deformation pairs, placed in the cochain 
 complex formed in dimension `d'` is the shift by `-n` of the one formed in dimension `d`,
 interval by interval and compatibly with the weighted interval arrows.
 
+The file first completes Tau Ceti's component formula for the reindexing of the invariant chains
+`TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso`: the formula for its inverse
+(`TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso_inv_app_f`), and the formulas in each
+degree for a map of invariant chains induced by an equivariant map of pairs, followed by the
+reindexing or preceded by its inverse
+(`TauCeti.ImplicitAtlas.invariantChainsFunctor_map_comp_invariantChainsFunctorReindexIso_hom_app_f`,
+`TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso_inv_app_comp_invariantChainsFunctor_map_f`).
+
 * `TauCeti.ImplicitAtlas.Core.partialVirtualComplexReindexIso`: the isomorphism of K-presheaves
   `R_IJ^(d') ≅ R_IJ^d[-n]`, the reindexing of the invariant chains
   `TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso` on the deformation pairs. In cochain
@@ -53,6 +61,106 @@ noncomputable section
 open CategoryTheory Opposite TopologicalSpace Module
 
 universe u
+
+namespace TauCeti.ImplicitAtlas
+
+section InvariantChains
+
+open Limits
+
+variable {A : Type u} {Γ : A → Type u} [∀ α, Group (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] (ρ : ∀ α, Representation ℝ (Γ α) (E α))
+  (k : Type u) [CommRing k] (B : Finset A)
+
+/-- In the degree `q = n' - i`, the inverse of the reindexing of the invariant chains of a pair
+`P` is `(-1)^(d (q - d))` times the composite of the identifications of both terms with the
+invariant chains of dimension `i`, the reverse of `invariantChainsFunctorReindexIso_hom_app_f`. -/
+theorem invariantChainsFunctorReindexIso_inv_app_f {n n' : ℤ} (d : ℤ) (h : n + d = n')
+    (P : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u}) {i : ℕ} {q : ℤ}
+    (hq : (ComplexShape.embeddingUpIntLE n').f i = q)
+    (hq' : (ComplexShape.embeddingUpIntLE n).f i = q + -d) :
+    ((invariantChainsFunctorReindexIso ρ k B d h).inv.app P).f q =
+      (d * (q - d)).negOnePow •
+        (((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq').hom ≫
+          ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq).inv) := by
+  -- The component is the inverse of that of the reindexing, and the sign squares to `1`.
+  refine Iso.inv_ext (f := (HomologicalComplex.eval _ _ q).mapIso
+    ((invariantChainsFunctorReindexIso ρ k B d h).app P)) ?_
+  rw [Functor.mapIso_hom, HomologicalComplex.eval_map, Iso.app_hom,
+    invariantChainsFunctorReindexIso_hom_app_f ρ k B d h P hq hq']
+  have e : ((d * (q - d)).negOnePow •
+        (((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq).hom ≫
+          ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq').inv)) ≫
+      ((d * (q - d)).negOnePow •
+        (((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq').hom ≫
+          ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq).inv)) = 𝟙 _ := by
+    rw [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul, Int.units_mul_self, one_smul,
+      Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id]
+  -- The values of the invariant chains and of their shift are the extensions of the limits by
+  -- definition (`invariantChainsFunctor_obj`), which `rw` cannot see through.
+  exact e
+
+/-- **The reindexing of the invariant chains after a map of pairs, in each degree.** For an
+equivariant map of pairs `τ : P ⟶ Q`, in the degree `q = n' - i`, the map of invariant chains
+induced by `τ` followed by the reindexing at `Q` is `(-1)^(d (q - d))` times the map of invariant
+chains of dimension `i` induced by `τ`, read through the identifications of both terms with these
+chains. -/
+theorem invariantChainsFunctor_map_comp_invariantChainsFunctorReindexIso_hom_app_f {n n' : ℤ}
+    (d : ℤ) (h : n + d = n') {P Q : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u}} (τ : P ⟶ Q)
+    {i : ℕ} {q : ℤ} (hq : (ComplexShape.embeddingUpIntLE n').f i = q)
+    (hq' : (ComplexShape.embeddingUpIntLE n).f i = q + -d) :
+    ((invariantChainsFunctor ρ k B n').map τ ≫
+        (invariantChainsFunctorReindexIso ρ k B d h).hom.app Q).f q =
+      (d * (q - d)).negOnePow •
+        (((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq).hom ≫
+          (lim.map (TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B) τ)).f i ≫
+          ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) Q)).extendXIso
+            _ hq').inv) := by
+  rw [HomologicalComplex.comp_f, invariantChainsFunctor_map,
+    HomologicalComplex.extendMap_f _ _ hq,
+    invariantChainsFunctorReindexIso_hom_app_f ρ k B d h Q hq hq']
+  refine (Linear.comp_units_smul _ _ _).trans (congrArg _ ?_)
+  -- The values of the invariant chains are the extensions of the limits by definition
+  -- (`invariantChainsFunctor_obj`), which `rw` cannot see through.
+  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
+    (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc _ _))))
+
+/-- **The inverse reindexing of the invariant chains before a map of pairs, in each degree.** For
+an equivariant map of pairs `τ : P ⟶ Q`, in the degree `q = n' - i`, the inverse of the
+reindexing at `P` followed by the map of invariant chains induced by `τ` is `(-1)^(d (q - d))`
+times the map of invariant chains of dimension `i` induced by `τ`, read through the
+identifications of both terms with these chains. -/
+theorem invariantChainsFunctorReindexIso_inv_app_comp_invariantChainsFunctor_map_f {n n' : ℤ}
+    (d : ℤ) (h : n + d = n') {P Q : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u}} (τ : P ⟶ Q)
+    {i : ℕ} {q : ℤ} (hq : (ComplexShape.embeddingUpIntLE n').f i = q)
+    (hq' : (ComplexShape.embeddingUpIntLE n).f i = q + -d) :
+    ((invariantChainsFunctorReindexIso ρ k B d h).inv.app P ≫
+        (invariantChainsFunctor ρ k B n').map τ).f q =
+      (d * (q - d)).negOnePow •
+        (((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)).extendXIso
+            _ hq').hom ≫
+          (lim.map (TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B) τ)).f i ≫
+          ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) Q)).extendXIso
+            _ hq).inv) := by
+  rw [HomologicalComplex.comp_f, invariantChainsFunctor_map,
+    HomologicalComplex.extendMap_f _ _ hq,
+    invariantChainsFunctorReindexIso_inv_app_f ρ k B d h P hq hq']
+  refine (Linear.units_smul_comp _ _ _).trans (congrArg _ ?_)
+  -- The values of the invariant chains are the extensions of the limits by definition
+  -- (`invariantChainsFunctor_obj`), which `rw` cannot see through.
+  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc _ _))
+
+end InvariantChains
+
+end TauCeti.ImplicitAtlas
 
 namespace TauCeti.ImplicitAtlas.Core
 

@@ -872,8 +872,8 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val) (fun b ↦ b.property.1) .rfl
           m.isLevelReadings hz) fun _ _ _ _ ↦ trivial)
   · have hU := hsame0.trans hsame
-    exact .inr ⟨not_hasNonconstSphereBelow_iff.2 fun d hd c ↦
-      hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩, hU.hasSphereSum_sigma_subtype⟩
+    have h := not_hasNonconstSphereBelow_iff_hasSameSpheres.2 hU.symm
+    exact .inr ⟨h, hasSphereSum_of_not_hasNonconstSphereBelow h⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in
