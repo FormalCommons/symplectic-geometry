@@ -50,7 +50,7 @@ bubble node of the representatives of `η`; its sphere side is built from the sp
 ## Main results
 
 * `GluingParam.exists_endFormSeminorm_cylinderNodeEndFormL_le`: its weighted end seminorm is at
-  most `C ‖η‖`, with `C` independent of `η`.
+  most `C ‖η‖`, with `C` independent of `η` and of the sphere data `f`, `𝒜`.
 * `GluingParam.ae_neckFrameForm_zero_eq_cylinderNodeEndFormL`: at the gluing parameter `0`, it
   agrees almost everywhere on the end with the framed read-back of a one-form of the glued domain
   that is related to the cylinder component of `η`.
@@ -157,17 +157,24 @@ variable {g : x.GluingParam}
 include hρ₀ hrt he hκ hΦΨ in
 /-- **The weighted end norm of the one-form of the cylinder component is bounded**: under the
 hypotheses of `GluingParam.exists_eLpNorm_cylinderNodeForm_le`, for `0 < ρ₀` and `r < ∞` there
-is a finite constant `C` such that for every `η = (f, θ)`, the weighted end norm
-`endFormENorm r (1 - 2 / r)` of `g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀ η` is at most `C` times
-the `Lʳ` norm of `f i`. -/
+is a finite constant `C` such that for every family `f` of maps of the sphere components, every
+family `𝒜` of bundle atlases over them and every `η` in `SobolevFormProduct F 𝒜 r`, the weighted
+end norm `endFormENorm r (1 - 2 / r)` of `g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀ η` is at most
+`C` times the `Lʳ` norm of the cylinder component `η.1 i`. So `C` depends neither on `f` nor on
+`𝒜` nor on `η`. -/
 theorem exists_endFormENorm_cylinderNodeEndFun_le :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ η : SobolevFormProduct F 𝒜 r,
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (f : ∀ _ : {a : x.domain.V // a ∉ range x.domain.cylinders},
+        C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯)
+      -- the type of `𝒜`, a family of bundle atlases over the spheres `f`, is that of the
+      -- argument of `SobolevFormProduct`
+      (𝒜 : _)
+      (η : SobolevFormProduct (G := G) (f := f) F 𝒜 r),
       endFormENorm r (1 - 2 / r.toReal) (g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀ η) ≤
         C * eLpNorm (η.1 i) r stripMeasure := by
   obtain ⟨C, hC, hle⟩ := exists_eLpNorm_cylinderNodeForm_le he hκ hΦΨ (F := F) r
   have hr0 : r ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ r)).ne'
   refine ⟨ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) * C,
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun η ↦ ?_⟩
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun _ 𝒜 η ↦ ?_⟩
   have hmeas := aestronglyMeasurable_cylinderNodeForm he hκ hΦΨ
     (Lp.aestronglyMeasurable_linearLift ℝ (η.1 i))
   calc _ ≤ ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) *
@@ -195,8 +202,9 @@ end with the framed read-back of the one-forms of the glued domain related to `f
 def cylinderNodeEndFormL :
     SobolevFormProduct F 𝒜 r →ₗ[ℝ] endFormSpace F r (1 - 2 / r.toReal) :=
   (g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀).codRestrict _ fun η ↦ by
-    obtain ⟨C, hC, hle⟩ := exists_endFormENorm_cylinderNodeEndFun_le (𝒜 := 𝒜) hρ₀ hrt he hκ hΦΨ
-    exact mem_endFormSpace_iff.2 ((hle η).trans_lt
+    obtain ⟨C, hC, hle⟩ :=
+      exists_endFormENorm_cylinderNodeEndFun_le (G := G) hρ₀ hrt he hκ hΦΨ
+    exact mem_endFormSpace_iff.2 ((hle _ 𝒜 η).trans_lt
       (ENNReal.mul_lt_top hC.lt_top (Lp.eLpNorm_lt_top (η.1 i)))).ne
 
 theorem coe_cylinderNodeEndFormL_apply (η : SobolevFormProduct F 𝒜 r) :
@@ -206,19 +214,26 @@ theorem coe_cylinderNodeEndFormL_apply (η : SobolevFormProduct F 𝒜 r) :
 
 include hρ₀ hrt he hκ hΦΨ in
 /-- **The weighted end seminorm of the cylinder side of a bubble node is bounded by the norm**:
-under the hypotheses of `GluingParam.cylinderNodeEndFormL`, there is a constant `C ≥ 0`, which
-depends on `x`, `g`, `Ψ`, `Φ`, `κ`, `e`, `r` and `ρ₀` but not on `η`, such that
-`endFormSeminorm r (1 - 2 / r) (cylinderNodeEndFormL … η) ≤ C ‖η‖` for every `η` in the codomain
-of `x.sobolevL Φ 𝒜 κ r`. -/
+under the hypotheses of `GluingParam.cylinderNodeEndFormL`, there is a constant `C ≥ 0` such
+that `endFormSeminorm r (1 - 2 / r) (cylinderNodeEndFormL … η) ≤ C ‖η‖` for every family `f` of
+maps of the sphere components, every family `𝒜` of bundle atlases over them and every `η` in the
+codomain `SobolevFormProduct F 𝒜 r` of `x.sobolevL Φ 𝒜 κ r`. So `C` depends neither on `f` nor
+on `𝒜` nor on `η`. -/
 theorem exists_endFormSeminorm_cylinderNodeEndFormL_le :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ η : SobolevFormProduct F 𝒜 r,
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (f : ∀ _ : {a : x.domain.V // a ∉ range x.domain.cylinders},
+        C^∞⟮𝓘(ℝ, ℂ), OnePoint ℂ; I, M⟯)
+      -- the type of `𝒜`, a family of bundle atlases over the spheres `f`, is that of the
+      -- argument of `SobolevFormProduct`
+      (𝒜 : _)
+      (η : SobolevFormProduct (G := G) (f := f) F 𝒜 r),
       endFormSeminorm r (1 - 2 / r.toReal) (cylinderNodeEndFormL 𝒜 hρ₀ hrt he hκ hΦΨ η) ≤
         C * ‖η‖ := by
-  obtain ⟨C, hC, hle⟩ := exists_endFormENorm_cylinderNodeEndFun_le (𝒜 := 𝒜) hρ₀ hrt he hκ hΦΨ
-  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun η ↦ ?_⟩
+  obtain ⟨C, hC, hle⟩ :=
+    exists_endFormENorm_cylinderNodeEndFun_le (G := G) hρ₀ hrt he hκ hΦΨ
+  refine ⟨C.toReal, ENNReal.toReal_nonneg, fun _ 𝒜 η ↦ ?_⟩
   rw [endFormSeminorm_apply, coe_cylinderNodeEndFormL_apply]
   calc _ ≤ (C * eLpNorm (η.1 i) r stripMeasure).toReal :=
-        ENNReal.toReal_mono (ENNReal.mul_ne_top hC (Lp.eLpNorm_ne_top (η.1 i))) (hle η)
+        ENNReal.toReal_mono (ENNReal.mul_ne_top hC (Lp.eLpNorm_ne_top (η.1 i))) (hle _ 𝒜 η)
     _ = C.toReal * ‖η.1 i‖ := by rw [ENNReal.toReal_mul, Lp.norm_def]
     _ ≤ C.toReal * ‖η‖ := by gcongr; exact η.norm_fst_apply_le i
 
