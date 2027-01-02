@@ -855,7 +855,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
     choose D' ι' hι'U hι'D hι'T hι'K using hι
     refine .inl ⟨m.R, m.U, D', ι', ⟨m.isStablePseudoholomorphic, m.hasSameSpheres.trans hsame,
       fun d _ ↦ hι'U d, hι'D⟩, fun X ↦ ?_⟩
-    rcases m.levels X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
+    rcases m.exists_or_isConstRescaledLevel X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
     · -- A level of the fixed tree of `a`.
       obtain ⟨c', hc'⟩ := hι'T a rfl c
       exact .inl ⟨a, .rfl, c', hc'⟩
