@@ -33,9 +33,8 @@ isomorphism from `ℂⁿ` onto `E →L[ℂ] ℂ` (built from Tau Ceti's
 `TauCeti.piRingContinuousLinearEquiv` and `ContinuousLinearEquiv.arrowCongr`), so it carries an
 additive Haar measure to one (`ContinuousLinearEquiv.isAddHaarMeasure_map`). The model-space
 statement `DifferentiableOn.ae_hasNondegenerateCriticalPointsOn_re_add` then gives the result on
-the chart,
-since holomorphic charts belong to the maximal `C²` atlas of the underlying real manifold
-(`IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero`), in which critical points
+the chart, since holomorphic charts belong to the maximal `C²` atlas of the underlying real
+manifold (`IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero`), in which critical points
 (`TauCeti.mfderiv_eq_zero_iff_of_eqOn`) and their nondegeneracy
 (`TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`) can be
 read. Finitely many charts cover `K`, and a finite union of null sets is null. These steps, a
@@ -115,7 +114,7 @@ private theorem exists_mem_nhds_ae_isManifoldNondegenerateCriticalPoint (hU : Is
   simp only [ContinuousLinearEquiv.coe_toHomeomorph] at hmodel
   refine ⟨e.source, e.open_source.mem_nhds hxe, ?_⟩
   filter_upwards [hmodel] with a ha y hy hcrit
-  -- On the source of `e`, the function is the model `m` read through `e`.
+  -- On the source of `e`, the function is the model-space function read through `e`.
   have hfm : EqOn (fun y ↦ (g y + ∑ i, a i * h i y).re)
       ((fun w ↦ (G w + Ψ a w).re) ∘ e) e.source := fun y hy ↦ by
     simp only [comp_apply, G, e.left_inv hy, hΨ]
