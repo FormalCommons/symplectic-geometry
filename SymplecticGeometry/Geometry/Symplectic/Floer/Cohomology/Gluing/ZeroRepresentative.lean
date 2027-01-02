@@ -178,8 +178,9 @@ Then at each point of the core the continuous representative of the sphere compo
 is the read-back of `ξ` (`GluingParam.coreSection`), carried to the fibre by the inverse of the
 identification of the fibre with `E`. With
 `TauCeti.SobolevSection.chartValueL_ae_eq_coord_toSection`, which says that `u.2.1 a` is
-represented by its continuous representative, this is the relation on the core that
-`GluingParam.sphereCoreSeminorm_congr` asks for. -/
+represented by its continuous representative, this lets `GluingParam.sphereCoreSeminorm_congr`
+compare the seminorm over the core of `u.2.1 a` with that of any element represented on the core
+by the same read-back. -/
 theorem toSection_eq_coreSection_of_sobolevEvalL {u : SobolevProduct F 𝒜 r}
     (a : {a : x.domain.V // a ∉ range x.domain.cylinders})
     (hξ : ∀ z ∈ x.domain.core ρ₀ a.val,
