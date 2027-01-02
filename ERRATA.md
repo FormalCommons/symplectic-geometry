@@ -4109,11 +4109,12 @@ GinzburgGurel2016, Weinstein1991.
   $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata,
   the sign of Tau Ceti's reindexing of the virtual complex: the untwisted
   stratum map factors through the pushforward of that reindexing
-  (`virtualComplexStratumMap_eq_virtualComplexIicInclusion`, with
-  `stratumVirtualComplexMap_app_f` for the coboundary), and Lean states the
-  sign of that pushforward in each degree
-  (`pushforward_map_virtualComplexReindexIso_hom_app_f`), not yet that of
-  the stratum map itself (#34325). So, reading the plan's and Pardon's maps
+  (`virtualComplexStratumMap_eq_virtualComplexIicInclusion`). Lean states
+  this sign on the stratum maps themselves, in each degree: for the
+  untwisted map (`virtualComplexStratumMap_app_f`) and for the map
+  tensored with the coboundary
+  (`stratumVirtualComplexMap_app_f_eq_negOnePow_smul`). So, reading the
+  plan's and Pardon's maps
   as that induced map, the
   library's stratified virtual complex is Pardon's, and the
   quasi-isomorphism of `QHR06@1` is the one for Pardon's complex. For the
@@ -4138,7 +4139,7 @@ GinzburgGurel2016, Weinstein1991.
   definitions `CSTcomplexdef`, `Ccomplexdef`, `homotopycolimit`, `manordef` and
   Definition 6.2.2); the plan's
   `6DN98@1` does not give the parity of the cochains.
-- **Issue:** #17335, #17402, #33729.
+- **Issue:** #17335, #17402, #33729, #34325.
 
 ### Signs in condition 3 of cell-like stratified atlases without parity
 

@@ -176,7 +176,7 @@ theorem intChainsAlong_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn 
     rw [PLCell.subdivisionSimplexHomeomorphToTop_apply,
       PLCell.Iso.coe_toPLHomeomorph]
     refine congrArg (fun y => X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n y).down) ?_
-    rw [PLCell.Iso.subdivision_apply_of_subdivision, PLCell.inv_subdivisionIso_apply]
+    rw [PLCell.Iso.subdivision_apply, PLCell.inv_subdivisionIso_apply]
     simp only [E, ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
     -- The index of the generator of `σ` is `n` by definition.
     exact (IsIso.hom_inv_id_apply (f.iso ⟨n⟩) _).trans
