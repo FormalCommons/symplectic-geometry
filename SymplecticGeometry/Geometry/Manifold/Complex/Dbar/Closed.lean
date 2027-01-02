@@ -12,7 +12,11 @@ import SymplecticGeometry.Geometry.Manifold.WeightedL2.ChartReading
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.IntegrationByParts
 import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.Normed.Module.Convex
+import SymplecticGeometry.MeasureTheory.Measure.WeightedRestrict
 import TauCeti.Analysis.InnerProductSpace.Projection.Minimal
+import TauCeti.MeasureTheory.Function.Lp.Integral.Functional
+import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 
 /-!
 # The weak `∂̄` operators are closed
@@ -40,6 +44,16 @@ closed bounded convex sets; when each is nonempty they have a common point
 (`SymplecticGeometry.hasWeakDbarOn_iUnion`). This takes the place of the weak limit of a
 subsequence in Hörmander's existence argument.
 
+The same intersection argument, with a fixed set and varying weights, passes to the limit of a
+decreasing sequence of weights `φ 0 ≥ φ 1 ≥ ⋯`. In the weighted `L²` space of weight `φ 0`, the
+classes that solve `∂̄u = f` with `∫_Ω |u|² e^{-φ m} ≤ K` form, for each `m`, a closed bounded
+convex set: the integral, taken against the weighted measure of weight `φ m`, which has the same
+null sets, has closed convex sublevel sets by Tau Ceti's
+`TauCeti.lowerSemicontinuous_lintegral_ofReal_comp_Lp` and
+`TauCeti.convex_setOf_lintegral_ofReal_comp_Lp_le`. These sets decrease, so they have a common
+point, and monotone convergence gives the bound for the supremum of the `e^{-φ m}`. The proof
+adapts that of `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`.
+
 ## Main results
 
 * `SymplecticGeometry.isClosed_weakDbar`, `SymplecticGeometry.isClosed_weakDbarOne`: the weak
@@ -50,6 +64,8 @@ subsequence in Hörmander's existence argument.
   when `Ω'` is open.
 * `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`: bounded solutions on increasing open
   subsets of `Ω` give one, with the same bound, on their union.
+* `SymplecticGeometry.exists_hasWeakDbarOn_lintegral_iSup_le`: solutions with a common bound
+  for a decreasing sequence of weights give one with that bound for the limit weight.
 
 ## References
 
@@ -234,6 +250,98 @@ theorem exists_norm_le_hasWeakDbarOn_iUnion (hΩ : IsOpen Ω) {ψ : M → ℝ}
   have hvm (m : ℕ) := mem_iInter.1 hv m
   exact ⟨v, mem_closedBall_zero_iff.1 (hvm 0).1,
     hasWeakDbarOn_iUnion hmono.directed_le ho fun m ↦ (hvm m).2⟩
+
+/-- **Solutions for a decreasing sequence of weights.** Let `Ω` be open and `φ m` weights
+continuous on `Ω` with `φ 0 ≥ φ 1 ≥ ⋯` on `Ω`. If for every `m` some function `u`, almost
+everywhere strongly measurable on `Ω`, solves `∂̄u = f` weakly on `Ω` with
+`∫_Ω |u|² e^{-φ m} ≤ K`, then some `u` solves it with `∫_Ω |u|² sup_m e^{-φ m} ≤ K`, hence with
+`∫_Ω |u|² e^{-φ m} ≤ K` for every `m`. The integrals are lower Lebesgue integrals, and `K` may
+be `∞`. -/
+theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M → ℝ}
+    (hφ : ∀ m, ContinuousOn (φ m) Ω) (hanti : ∀ x ∈ Ω, Antitone fun m ↦ φ m x)
+    (f : RoughForm 𝓘(ℝ, E) M ℂ 1) {K : ℝ≥0∞}
+    (h : ∀ m, ∃ u : M → ℂ, AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) ∧
+      HasWeakDbarOn Ω u f ∧ ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x))
+        ∂riemannianVolume 𝓘(ℝ, E) M ≤ K) :
+    ∃ u : M → ℂ, HasWeakDbarOn Ω u f ∧
+      ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ⨆ m, ENNReal.ofReal (Real.exp (-φ m x))
+        ∂riemannianVolume 𝓘(ℝ, E) M ≤ K := by
+  set μ := riemannianVolume 𝓘(ℝ, E) M
+  have hφm (m : ℕ) : AEMeasurable (φ m) (μ.restrict Ω) := (hφ m).aemeasurable hΩ.measurableSet
+  -- The weighted integral for the weight `φ m`, as an integral against the weighted measure.
+  have hI (m : ℕ) (g : M → ℂ) : ∫⁻ x, ENNReal.ofReal (‖g x‖ ^ 2) ∂μ.weightedRestrict Ω (φ m) =
+      ∫⁻ x in Ω, ‖g x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x)) ∂μ := by
+    rw [lintegral_weightedRestrict (hφm m)]
+    refine lintegral_congr fun x ↦ ?_
+    rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, mul_comm]
+  have hle {m m' : ℕ} (hm : m ≤ m') (g : M → ℂ) :
+      ∫⁻ x in Ω, ‖g x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x)) ∂μ ≤
+        ∫⁻ x in Ω, ‖g x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m' x)) ∂μ :=
+    setLIntegral_mono' hΩ.measurableSet fun x hx ↦ mul_le_mul_right
+      (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg (hanti x hx hm)))) _
+  -- If `K = ∞`, a solution for the weight `φ 0` does.
+  by_cases hK : K = (∞ : ℝ≥0∞)
+  · obtain ⟨u, -, hu, -⟩ := h 0
+    exact ⟨u, hu, hK ▸ le_top⟩
+  -- Otherwise the solutions with the bound for `φ m`, in the weighted `L²` space of weight
+  -- `φ 0`, are nested, closed, convex and bounded, so they meet.
+  let : InnerProductSpace ℝ (Lp ℂ 2 (μ.weightedRestrict Ω (φ 0))) :=
+    InnerProductSpace.rclikeToReal ℂ _
+  have hac (m : ℕ) : μ.weightedRestrict Ω (φ m) ≪ μ.weightedRestrict Ω (φ 0) :=
+    weightedRestrict_absolutelyContinuous.trans (absolutelyContinuous_weightedRestrict (hφm 0))
+  have hsq : Continuous fun z : ℂ ↦ ‖z‖ ^ 2 := continuous_norm.pow 2
+  set S : ℕ → Set (Lp ℂ 2 (μ.weightedRestrict Ω (φ 0))) := fun m ↦
+    {v | ∫⁻ x, ENNReal.ofReal (‖v x‖ ^ 2) ∂μ.weightedRestrict Ω (φ m) ≤ K} ∩
+      {v | HasWeakDbarOn Ω v f}
+  have hS (m : ℕ) (v : Lp ℂ 2 (μ.weightedRestrict Ω (φ 0))) : v ∈ S m ↔
+      ∫⁻ x in Ω, ‖v x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x)) ∂μ ≤ K ∧
+        HasWeakDbarOn Ω v f := by
+    simp only [S, mem_inter_iff, mem_ofPred_eq, hI]
+  -- For each `m`, the class of a solution for the weight `φ m`.
+  have hne (m : ℕ) : (S m).Nonempty := by
+    obtain ⟨u, hum, hu, hub⟩ := h m
+    have hu0 := (hle (Nat.zero_le m) u).trans hub
+    have hmem : MemLp u 2 (μ.weightedRestrict Ω (φ 0)) := by
+      have hae := hum.mono_ac (weightedRestrict_absolutelyContinuous (ψ := φ 0))
+      have h2 : eLpNorm u 2 (μ.weightedRestrict Ω (φ 0)) ^ 2 ≤ K := by
+        rw [eLpNorm_two_sq_eq_lintegral hae]
+        simp_rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
+        exact (hI 0 u).trans_le hu0
+      refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+        (lt_top_iff_ne_top.2 fun htop ↦ hK (top_le_iff.1 ?_))
+      rwa [htop, ENNReal.top_pow two_ne_zero] at h2
+    have hv := (ae_weightedRestrict_iff (hφm 0)).1 hmem.coeFn_toLp
+    refine ⟨hmem.toLp, (hS m _).2 ⟨?_, hu.congr_ae hΩ hv (ae_of_all _ fun _ ↦ rfl)⟩⟩
+    exact (lintegral_congr_ae (hv.mono fun x hx ↦ by rw [hx])).trans_le hub
+  -- Every class with the bound for `φ 0` has norm at most `√K`.
+  have hbdd : S 0 ⊆ Metric.closedBall 0 (Real.sqrt K.toReal) := fun v hv ↦ by
+    rw [mem_closedBall_zero_iff, Real.le_sqrt (norm_nonneg _) ENNReal.toReal_nonneg,
+      ← ENNReal.ofReal_le_iff_le_toReal hK, ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm,
+      Lp.eNorm_sq_weightedRestrict (hφm 0)]
+    exact ((hS 0 v).1 hv).1
+  obtain ⟨v, hv⟩ := nonempty_iInter_of_antitone_isClosed_convex (K := S)
+    (fun m m' hm v hv ↦ (hS m v).2 ⟨(hle hm v).trans ((hS m' v).1 hv).1, ((hS m' v).1 hv).2⟩)
+    hne
+    (fun m ↦ ((lowerSemicontinuous_lintegral_ofReal_comp_Lp (hac m) hsq).isClosed_preimage
+      K).inter (isClosed_setOfPred_hasWeakDbarOn hΩ (hφ 0) subset_rfl f))
+    (fun m ↦ (convex_setOf_lintegral_ofReal_comp_Lp_le (hac m) hsq
+      ((convexOn_norm convex_univ).pow (fun _ _ ↦ norm_nonneg _) 2) K).inter
+      (convex_setOfPred_hasWeakDbarOn (hφm 0) hΩ subset_rfl f))
+    (Metric.isBounded_closedBall.subset hbdd)
+  -- The common class `v` has the bound for every `φ m`, hence, by monotone convergence, for
+  -- their supremum.
+  have hvm (m : ℕ) := (hS m v).1 (mem_iInter.1 hv m)
+  refine ⟨v, (hvm 0).2, ?_⟩
+  have hmeas (m : ℕ) : AEMeasurable
+      (fun x ↦ ‖v x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x))) (μ.restrict Ω) :=
+    (((Lp.aestronglyMeasurable v).mono_ac
+      (absolutelyContinuous_weightedRestrict (hφm 0))).eNorm.pow_const 2).mul
+      (hφm m).neg.exp.ennreal_ofReal
+  simp_rw [ENNReal.mul_iSup]
+  rw [lintegral_iSup' hmeas ((ae_restrict_mem hΩ.measurableSet).mono fun x hx m m' hm ↦
+    mul_le_mul_right (ENNReal.ofReal_le_ofReal
+      (Real.exp_le_exp.2 (neg_le_neg (hanti x hx hm)))) _)]
+  exact iSup_le fun m ↦ (hvm m).1
 
 end WeakDbar
 
