@@ -40,16 +40,15 @@ smooth Riemannian metric on `M` and its volume `μ`, and let `H` be holomorphic 
   and `|∂̄ F₀|² ≤ b`, where `b` vanishes on `{φ < c + κ}` and is a constant `B` elsewhere
   (`TauCeti.SmoothAlmostComplexStructure.exists_norm_mvfderiv_add_I_smul_mvfderiv_apply_sq_le`).
 * On `Ω = {φ < c₂}`, which has compact closure and on whose frontier `φ = c₂`, the weighted
-  estimate `exists_mdifferentiableOn_lintegral_sub_le` with the weight `t φ`, for large `t`,
-  gives `H'` holomorphic on `Ω` with
+  estimate `exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le` with the weight `t φ`, for
+  large `t`, gives `H'` holomorphic on `Ω` with
   `∫_Ω |F₀ - H'|² e^{-tφ} ≤ C / (t - A) · B e^{-t(c + κ)} μ(Ω)`. On `{φ < c + κ}` the weight is
   at least `e^{-t(c + κ)}` and `F₀ = H`, so `∫_{φ < c + κ} |H - H'|² ≤ C B μ(Ω) / (t - A)`,
   which tends to `0`; no convex reparametrization of `φ` is needed.
 * The mean value bound `IsCompact.exists_norm_sq_le_mul_of_setLIntegral_le` turns this into a
   uniform bound on `{φ ≤ c}`, and a large `t` gives the approximation.
 
-The choice of a smooth metric follows `ContMDiffOn.exists_mdifferentiableOn_near`
-(`SymplecticGeometry/Geometry/Manifold/Complex/TotallyReal/HolomorphicApproximation.lean`).
+The smooth metric is chosen by Tau Ceti's `TauCeti.of_forall_riemannianBundle`.
 
 ## References
 
@@ -88,17 +87,15 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
     (hε : 0 < ε) :
     ∃ F : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) F {x | φ x < c₂} ∧
       ∀ x, φ x ≤ c → ‖F x - H x‖ < ε := by
-  have hφc : Continuous φ := hφ.contMDiff.continuous
-  have hsub (a : ℝ) : IsCompact {x | φ x ≤ a} := hφ.isProperMap.isCompact_preimage_Iic hφ.bddBelow a
   -- The margin `κ`, and the cutoff `F₀` of `H`.
-  obtain ⟨κ', hκ', hκ'c, hκ'U⟩ := exists_pos_sublevel_subset_of_isCompact_preimage_Icc hφc hc
-    (hφ.isProperMap.isCompact_preimage isCompact_Icc) (hU.mem_nhdsSet.2 hcU)
+  obtain ⟨κ', hκ', hκ'c, hκ'U⟩ := exists_pos_sublevel_subset_of_isCompact_preimage_Icc
+    hφ.continuous hc (hφ.isProperMap.isCompact_preimage isCompact_Icc) (hU.mem_nhdsSet.2 hcU)
   set κ := κ' / 2
   have hκ : 0 < κ := half_pos hκ'
   have hκκ' : κ < κ' := half_lt_self hκ'
   have : c + κ < c₂ := by linarith
   obtain ⟨F₀, hF₀, hF₀c, -, hF₀H⟩ :=
-    (hsub (c + κ)).exists_contMDiff_hasCompactSupport_eventuallyEq (n := ⊤)
+    (hφ.isCompact_setOf_le (c + κ)).exists_contMDiff_hasCompactSupport_eventuallyEq (n := ⊤)
       𝓘(ℝ, E) hU (fun x (hx : φ x ≤ c + κ) ↦ hκ'U (show φ x ≤ c + κ' by linarith))
       ((hH.contMDiffOn hU).restrictScalars' ℝ)
   -- `∂̄ F₀` vanishes on `{φ < c + κ}` and is bounded by `B` elsewhere.
@@ -123,24 +120,23 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
     · simpa [b, hx] using hB x v
   -- The domain `Ω = {φ < c₂}` and Hörmander's estimate on it with the weight `t φ`.
   set Ω := {x | φ x < c₂}
-  have hΩ : IsOpen Ω := isOpen_lt hφc continuous_const
+  have hΩ : IsOpen Ω := isOpen_lt hφ.continuous continuous_const
   have hΩc : IsCompact (closure Ω) :=
-    (hsub c₂).of_isClosed_subset isClosed_closure (closure_lt_subset_le hφc continuous_const)
-  obtain ⟨A, C, hsol⟩ := exists_mdifferentiableOn_lintegral_sub_le hΩ hΩc isOpen_univ
-    (subset_univ _) hφ.contMDiff.contMDiffOn (fun p _ ↦ hφ.isStrictlyPlurisubharmonic p)
-    (fun x hx ↦ hx) fun x hx ↦ frontier_lt_subset_eq hφc continuous_const hx
+    (hφ.isCompact_setOf_le c₂).of_isClosed_subset isClosed_closure
+      (closure_lt_subset_le hφ.continuous continuous_const)
+  obtain ⟨A, C', hC', hsol⟩ := exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le hΩ hΩc
+    isOpen_univ (subset_univ _) hφ.contMDiff.contMDiffOn
+    (fun p _ ↦ hφ.isStrictlyPlurisubharmonic p) (fun x hx ↦ hx)
+    fun x hx ↦ frontier_lt_subset_eq hφ.continuous continuous_const hx
   -- The mean value bound on `{φ ≤ c} ⊆ Ω'`.
-  have hΩ' : IsOpen Ω' := isOpen_lt hφc continuous_const
-  obtain ⟨A₂, hA₂⟩ := (hsub c).exists_norm_sq_le_mul_of_setLIntegral_le (E := E) hΩ'
-    fun x (hx : φ x ≤ c) ↦ (show φ x < c + κ by linarith)
+  have hΩ' : IsOpen Ω' := isOpen_lt hφ.continuous continuous_const
+  obtain ⟨A₂, hA₂⟩ := (hφ.isCompact_setOf_le c).exists_norm_sq_le_mul_of_setLIntegral_le (E := E)
+    hΩ' fun x (hx : φ x ≤ c) ↦ (show φ x < c + κ by linarith)
   -- The choice of `t`.
   set μ := riemannianVolume 𝓘(ℝ, E) M
-  have hμΩ : μ Ω ≠ ⊤ := (measure_mono subset_closure).trans_lt hΩc.measure_lt_top |>.ne
   set m := (μ Ω).toReal
-  set C' := max C 0
   set D := max A₂ 0 * (C' * B * m)
   have hD : 0 ≤ D := by
-    have : 0 ≤ C' := le_max_right _ _
     have : 0 ≤ max A₂ 0 := le_max_right _ _
     positivity
   set t := max A 0 + D / ε ^ 2 + 1
@@ -148,15 +144,21 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
   have htA : D / ε ^ 2 + 1 ≤ t - A := by linarith [le_max_left A 0]
   have htA0 : 0 < t - A := by linarith [div_nonneg hD (sq_nonneg ε)]
   set a := C' * B * m / (t - A)
-  have ha : 0 ≤ a := by have : 0 ≤ C' := le_max_right _ _; positivity
+  have ha : 0 ≤ a := by positivity
   have hDa : max A₂ 0 * a < ε ^ 2 := by
     have : max A₂ 0 * a = D / (t - A) := by simp only [a, D]; ring
     rw [this, div_lt_iff₀ htA0]
     have := mul_le_mul_of_nonneg_left htA (sq_nonneg ε)
     rw [mul_add, mul_div_cancel₀ _ (by positivity)] at this
     nlinarith
+  have hbpt : ∀ y ∈ Ω, b y * Real.exp (-(t * φ y)) ≤ B * Real.exp (-(t * (c + κ))) := by
+    intro y _
+    by_cases hy : φ y < c + κ
+    · simp only [b, hy, ite_true, zero_mul]; positivity
+    · simp only [b, hy, ite_false]
+      exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) hB0
   obtain ⟨H', hH', hint⟩ := hsol t (by linarith [le_max_left A 0]) univ isOpen_univ
-    (subset_univ _) F₀ hF₀.contMDiffOn b hb
+    (subset_univ _) F₀ hF₀.contMDiffOn b hb _ hbpt
   refine ⟨H', hH', fun x hx ↦ ?_⟩
   -- The unweighted `L²` bound on `Ω'`.
   set e := Real.exp (t * (c + κ))
@@ -167,14 +169,6 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
       ← ENNReal.ofReal_mul (by positivity), ← Real.exp_add]
     refine le_mul_of_one_le_right zero_le (ENNReal.one_le_ofReal.2 (Real.one_le_exp ?_))
     nlinarith
-  have hbpt : ∀ y ∈ Ω, ENNReal.ofReal (b y * Real.exp (-(t * φ y))) ≤
-      ENNReal.ofReal (B * Real.exp (-(t * (c + κ)))) := by
-    intro y _
-    refine ENNReal.ofReal_le_ofReal ?_
-    by_cases hy : φ y < c + κ
-    · simp only [b, hy, ite_true, zero_mul]; positivity
-    · simp only [b, hy, ite_false]
-      exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) hB0
   have hint' : ∫⁻ y in Ω', ‖H y - H' y‖ₑ ^ 2 ∂μ ≤ ENNReal.ofReal a := by
     calc ∫⁻ y in Ω', ‖H y - H' y‖ₑ ^ 2 ∂μ
         ≤ ∫⁻ y in Ω', ENNReal.ofReal e *
@@ -187,21 +181,15 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
             ∫⁻ y in Ω, ‖F₀ y - H' y‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * φ y))) ∂μ := by
           gcongr
           exact fun y (hy : φ y < c + κ) ↦ (show φ y < c₂ by linarith)
-      _ ≤ ENNReal.ofReal e * (ENNReal.ofReal (C' / (t - A)) *
-            (ENNReal.ofReal (B * Real.exp (-(t * (c + κ)))) * μ Ω)) := by
+      _ ≤ ENNReal.ofReal e *
+            ENNReal.ofReal (C' * (B * Real.exp (-(t * (c + κ)))) * m / (t - A)) := by
           gcongr
-          refine hint.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) ?_)
-          · exact div_le_div_of_nonneg_right (le_max_left _ _) htA0.le
-          · rw [← setLIntegral_const]
-            exact setLIntegral_mono' hΩ.measurableSet hbpt
       _ = ENNReal.ofReal a := by
-          have : 0 ≤ C' := le_max_right _ _
-          rw [← ENNReal.ofReal_toReal hμΩ, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+          rw [← ENNReal.ofReal_mul (by positivity)]
           congr 1
           have he : e * Real.exp (-(t * (c + κ))) = 1 := by
             rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-          calc e * (C' / (t - A) * (B * Real.exp (-(t * (c + κ))) * m))
+          calc e * (C' * (B * Real.exp (-(t * (c + κ)))) * m / (t - A))
               = C' * B * m / (t - A) * (e * Real.exp (-(t * (c + κ)))) := by ring
             _ = a := by rw [he, mul_one]
   have hx' := hA₂ (fun y ↦ H y - H' y) ((hH.mono hΩ'U).sub
@@ -231,13 +219,8 @@ theorem exists_mdifferentiableOn_norm_sub_lt_of_lt
   have : FiniteDimensional ℝ E := Module.Finite.trans ℂ E
   have : SigmaCompactSpace M := hφ.isProperMap.sigmaCompactSpace
   have : SecondCountableTopology M := ChartedSpace.secondCountable_of_sigmaCompact E M
-  obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓘(ℝ, E)) (n := ⊤) (F := E)
-    (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  let : MeasurableSpace M := borel M
-  have : BorelSpace M := ⟨rfl⟩
-  let : MeasurableSpace E := borel E
-  have : BorelSpace E := ⟨rfl⟩
+  refine of_forall_riemannianBundle (I := 𝓘(ℝ, E)) (M := M) fun {_ _} ↦ ?_
+  borelize M E
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   exact hφ.exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian hc hU hcU hH hε
