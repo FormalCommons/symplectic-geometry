@@ -55,6 +55,10 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
   equivalence relation.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.isCompact_fibre`: the fibre
   `{f₀ ≤ 0}` is compact.
+* `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre`: in positive
+  dimension, the fibre `{f₀ ≤ 0}` is a Weinstein domain, by
+  `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel` at the
+  regular value `0`.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.of_isEmpty`: with no vanishing
   cycles, the conditions on the fibre suffice.
 * `SymplecticGeometry.isAbstractWeinsteinLefschetzFibration_dim_zero_iff`: for `k = 0`, the
@@ -329,6 +333,44 @@ theorem congr_orthogonalReparamRel (hF : IsAbstractWeinsteinLefschetzFibration �
 end IsAbstractWeinsteinLefschetzFibration
 
 end Fibration
+
+/-! ### The fibre as a Weinstein domain -/
+
+section Fibre
+
+variable {M₀ : Type*} [TopologicalSpace M₀]
+  [ChartedSpace (EuclideanSpace ℝ (Fin (2 * (k + 1)))) M₀]
+  [IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) (⊤ : ℕ∞) M₀]
+  {ω₀ : SmoothTwoForm 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) M₀}
+  {X₀ : (x : M₀) → TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) x} {f₀ : M₀ → ℝ}
+  {m : ℕ} {L : Fin m → Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1 + 1))) 1 → M₀}
+
+/-- **The fibre is a Weinstein domain.** For an abstract Weinstein Lefschetz fibration whose
+fibre has positive dimension `2 (k + 1)`, the fibre `{f₀ ≤ 0}`, a manifold with boundary for
+Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` at the regular value `0`, with the
+pull-back of `ω₀` along the inclusion `ι`, the pull-back `x ↦ (dι_x)⁻¹ (X₀ x)` of `X₀`, the
+restriction of `f₀` and the level `0`, is a compact Weinstein domain of dimension `2 (k + 1)`.
+
+Milestone: *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`), the fibre in positive
+dimension is a Weinstein domain. -/
+theorem IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre
+    (hF : IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ L) :
+    letI := scalarRegularSublevelChartedSpace
+      (hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff.of_le (by simp)) hF.isRegularValue
+      (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1)
+    haveI := isManifold_scalarRegularSublevel hF.isRegularValue
+      (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1) (by simp)
+      hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff
+    IsWeinsteinDomain
+      (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
+        hF.isRegularValue (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1)
+        (by simp) hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff) ω₀)
+      (VectorField.mpullback (𝓡∂ (2 * k + 1 + 1)) 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1))))
+        Subtype.val X₀)
+      (fun x : {x | f₀ x ≤ 0} ↦ f₀ x) 0 :=
+  hF.isWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel _ hF.isRegularValue
+
+end Fibre
 
 /-! ### Dimension zero -/
 
