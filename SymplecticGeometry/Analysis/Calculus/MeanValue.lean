@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import TauCeti.Analysis.Calculus.Taylor.Polynomial
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.IntervalCases
@@ -14,16 +15,21 @@ import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Calculus.PeriodicDeriv
+import TauCeti.Analysis.Calculus.Taylor.Integral
 import TauCeti.Topology.Compactness.Normed
 
 /-!
-# First-order Taylor estimates
+# Taylor estimates
 
 For a map `f : E → F` and a field `G : E → E →L[ℝ] F` of linear maps, this file compares the
 first-order Taylor maps `x ↦ f a + G a (x - a)` at different base points, and bounds the remainder
 `f x - f a - G a (x - a)` uniformly over a compact set. When `G = fderiv ℝ f` these are the usual
 first-order Taylor expansions; for a general `G` they are the holonomic sections used in the proof
 of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
+
+The file also bounds derivatives on a convex set by the mean value inequality and, at second
+order, bounds the remainder `f z - TauCeti.taylorPolynomial 2 f x z` on a convex set where `f` is
+`C²` and its second derivative stays within `C` of `D²f(x)`.
 
 ## Main results
 
@@ -57,6 +63,13 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   convex set where `f` is `C^(k+1)`, a bound `A` on `D^(k+1) f` makes `D^k f` `A`-Lipschitz.
 * `Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le`: on a convex set where `f` is `C²`,
   a bound `A` on `D²f` makes `Df` `A`-Lipschitz. It is the case `k = 1` of the bound above.
+* `Convex.norm_sub_taylorPolynomial_two_le`: on a convex set containing `x` and `z` where `f` is
+  `C²` and `D²f` stays within `C` of `D²f(x)`, the second-order Taylor remainder
+  `f z - TauCeti.taylorPolynomial 2 f x z` has norm at most `C ‖z - x‖² / 2`. Its proof adapts
+  that of Tau Ceti's `ContDiff.norm_taylorRemainder_fderiv_le`, from
+  `TauCeti.norm_map_add_sub_sum_iteratedFDeriv_le_of_norm_sub_le`, with the same steps. That
+  theorem asks for `f` of class `C²` on the whole space and for the bound on the segment from
+  `x` to `z`; here `f` need only be `C²` at each point of the convex set, with the bound there.
 * `SymplecticGeometry.norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le`: on a closed ball
   about `c`, bounds `b` on `‖D^k f(c)‖` and `A` on `‖D^(k+1) f‖` give `‖D^k f‖ ≤ b + A r` on the
   ball.
@@ -281,6 +294,25 @@ theorem Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {s
   simpa only [TauCeti.fderiv_eq_continuousMultilinearCurryFin1_comp, Function.comp_apply,
     ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
     hs.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le (k := 1) hf hA hx hy
+
+/-- **The second-order Taylor bound on a convex set.** Let `s` be a convex set containing `x` and
+`z`, and `f` be `C²` at each point of `s`, with `‖D²f(w) - D²f(x)‖ ≤ C` for `w ∈ s`. Then the
+second-order Taylor polynomial of `f` at `x` approximates `f z` with error at most
+`C ‖z - x‖² / 2`. -/
+theorem Convex.norm_sub_taylorPolynomial_two_le {f : E → F} {s : Set E} {x z : E} {C : ℝ}
+    (hs : Convex ℝ s) (hf : ∀ w ∈ s, ContDiffAt ℝ 2 f w)
+    (hC : ∀ w ∈ s, ‖fderiv ℝ (fderiv ℝ f) w - fderiv ℝ (fderiv ℝ f) x‖ ≤ C) (hx : x ∈ s)
+    (hz : z ∈ s) :
+    ‖f z - TauCeti.taylorPolynomial 2 f x z‖ ≤ C * ‖z - x‖ ^ 2 / 2 := by
+  have hT := TauCeti.norm_map_add_sub_sum_iteratedFDeriv_le_of_norm_sub_le (f := f) (x := x)
+    (y := z - x) (n := 2) (B := C * ‖z - x‖ ^ 2)
+    (fun t ht ↦ hf _ (hs.add_smul_sub_mem hx hz ht)) fun t ht ↦ by
+      rw [iteratedFDeriv_two_apply, iteratedFDeriv_two_apply, ← sub_apply,
+        ← sub_apply, pow_two, ← mul_assoc]
+      refine (ContinuousLinearMap.le_opNorm₂ _ _ _).trans ?_
+      gcongr
+      exact hC _ (hs.add_smul_sub_mem hx hz ht)
+  rwa [add_sub_cancel, ← TauCeti.taylorPolynomial_apply, Nat.factorial_two, Nat.cast_ofNat] at hT
 
 namespace SymplecticGeometry
 

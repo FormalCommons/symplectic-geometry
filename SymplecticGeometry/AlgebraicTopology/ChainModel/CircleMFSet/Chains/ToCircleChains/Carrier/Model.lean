@@ -434,7 +434,8 @@ theorem lineBundleModelMap_cast {j j' : Y.base.ι} (h : j = j')
 /-- **The model map as a map of pairs**: $K_\sigma$ from $\mathrm{cell}(i) \times \mathbb C$ with
 empty subspace to the pair of the Borel line bundle of `P`. -/
 def lineBundleModelPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) ⟶ lineBundlePair.obj P :=
+    TopPair.ofSubset (X := TopCat.of (Y.base.cell i × ℂ)) (∅ : Set (Y.base.cell i × ℂ)) ⟶
+      lineBundlePair.obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom (Y := (lineBundlePair.obj P).fst)
     (lineBundleModelMap P e σ)) (Set.mapsTo_empty _ _)
 
@@ -453,7 +454,8 @@ theorem lineBundleModelPairMap_fst_apply (x : Y.base.cell i × ℂ) :
 /-- **The map $k_\sigma$ as a map of pairs**: from $\mathrm{cell}(i)$ with empty subspace to the
 Borel base pair of `P`. -/
 def pairSectionBorelPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) ⟶ circleBorel.base.obj P :=
+    TopPair.ofSubset (X := TopCat.of (Y.base.cell i)) (∅ : Set (Y.base.cell i)) ⟶
+      circleBorel.base.obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom ((pairSectionBorelFamilyHom P e).app i σ))
     (Set.mapsTo_empty _ _)
 

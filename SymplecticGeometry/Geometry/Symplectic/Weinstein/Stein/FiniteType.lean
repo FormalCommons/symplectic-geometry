@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Rescale
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.End
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.CriticalValue
 import SymplecticGeometry.Topology.Maps.Proper
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 
 /-!
 # A Stein structure after finitely many critical levels
@@ -54,6 +55,11 @@ above a level `c₁ < c` only scales the form by a smooth positive factor `κ t`
 * `SymplecticGeometry.FixedFormSteinStructure`: a Stein structure on all of `M` with the form
   `ω`, together with the homotopy, the Stein structure at its end and Moser's diffeotopy from
   which it is built.
+* `SymplecticGeometry.FixedFormSteinStructure.isSteinStructureOn`: the pullback
+  `(J, ω, X', φ)` of the Stein structure at the end by the time-one map of the diffeotopy is a
+  Stein structure on all of `M`; `X'_apply_of_lt`, `criticalPoints_subset_preimage_Iic` and
+  `finite_criticalPoints` in the same namespace give its field above `c₀` and its critical
+  points.
 * `IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`: for a Weinstein
   structure `(ω, X, f)` all of whose critical points lie below a level `c`, a Stein structure on
   all of `M` with the form `ω` itself, whose field is `X` above a level `c₀ < c` and whose
@@ -588,11 +594,13 @@ on `M` (a two-form, a field, a function), this bundles:
   a Stein structure on all of `M`, `((κ 1)⁻¹ • ωt 1, Xt 1, g)` is a Weinstein structure, and `g`
   has the critical points of `ft 1`;
 * a diffeotopy `Φ` fixing at all times every point of `{f > c₀}`, with
-  `Φ_t^* ((κ t)⁻¹ • ωt t) = ω` for every `t`;
-* an almost complex structure `J`, a vector field `X'` and a function `φ` such that
-  `(J, ω, X', φ)` is a Stein structure on all of `M`, `(ω, X', φ)` is a Weinstein structure,
-  `X' = X` on `{f > c₀}`, every critical point of `φ` lies in `{f ≤ c₀}`, `φ` has finitely many
-  critical points if `f` does, and `X'` and `φ` are the pullbacks of `Xt 1` and `g` by `Φ_1`.
+  `Φ_t^* ((κ t)⁻¹ • ωt t) = ω` for every `t`.
+
+The pullbacks `J`, `X'` and `φ` of `J₁`, `Xt 1` and `g` by `Φ_1`
+(`SymplecticGeometry.FixedFormSteinStructure.J`, `.X'` and `.φ`) then make `(J, ω, X', φ)` a
+Stein structure on all of `M` and `(ω, X', φ)` a Weinstein structure, with `X' = X` on
+`{f > c₀}`, every critical point of `φ` in `{f ≤ c₀}`, and finitely many if `f` has finitely
+many.
 
 It is what
 `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
@@ -622,27 +630,86 @@ structure FixedFormSteinStructure (ω : SmoothTwoForm 𝓘(ℝ, E) M)
   mpullback_timeSlice (t : unitInterval) :
     SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
       ((homotopy.κ t)⁻¹ • homotopy.ωt t) = ω
-  /-- The almost complex structure of the Stein structure with the form `ω`. -/
-  J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M
-  /-- The field of the Stein structure with the form `ω`. -/
-  X' : (x : M) → TangentSpace 𝓘(ℝ, E) x
-  /-- The function of the Stein structure with the form `ω`. -/
-  φ : M → ℝ
-  /-- `(J, ω, X', φ)` is a Stein structure on all of `M`. -/
-  isSteinStructureOn : IsSteinStructureOn J ω X' φ ⊤
-  /-- `(ω, X', φ)` is a Weinstein structure. -/
-  isWeinsteinStructure : IsWeinsteinStructure ω X' φ
-  /-- The field is `X` above the level of the homotopy. -/
-  X'_apply_of_lt {x : M} (hx : homotopy.c₁ < f x) : X' x = X x
-  /-- Every critical point of `φ` lies at or below the level of the homotopy. -/
-  criticalPoints_subset : criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iic homotopy.c₁
-  /-- The function `φ` has finitely many critical points if `f` does. -/
-  finite_criticalPoints :
-    (criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite
-  /-- The field is the pullback of the field at the end of the homotopy by `Φ_1`. -/
-  X'_eq : X' = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (homotopy.Xt 1)
-  /-- The function is the pullback of `g` by `Φ_1`. -/
-  φ_eq : φ = g ∘ Φ.timeSlice 1
+
+namespace FixedFormSteinStructure
+
+variable {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+  (S : FixedFormSteinStructure ω X f)
+
+/-- The almost complex structure of the Stein structure with the form `ω`: the pullback of `J₁`
+by the time-one map `Φ_1` of the diffeotopy. -/
+noncomputable def J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M :=
+  SmoothAlmostComplexStructure.localPullback (S.Φ.timeSlice 1).isLocalDiffeomorph S.J₁
+
+theorem J_def :
+    S.J = SmoothAlmostComplexStructure.localPullback (S.Φ.timeSlice 1).isLocalDiffeomorph S.J₁ :=
+  (rfl)
+
+/-- The field of the Stein structure with the form `ω`: the pullback of the field `Xt 1` at the
+end of the homotopy by the time-one map `Φ_1` of the diffeotopy. -/
+noncomputable def X' : (x : M) → TangentSpace 𝓘(ℝ, E) x :=
+  VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (S.Φ.timeSlice 1) (S.homotopy.Xt 1)
+
+theorem X'_def :
+    S.X' = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (S.Φ.timeSlice 1) (S.homotopy.Xt 1) :=
+  (rfl)
+
+/-- The function of the Stein structure with the form `ω`: the function `g` of the end
+composed with the time-one map `Φ_1` of the diffeotopy. -/
+noncomputable def φ : M → ℝ :=
+  S.g ∘ S.Φ.timeSlice 1
+
+theorem φ_def : S.φ = S.g ∘ S.Φ.timeSlice 1 :=
+  (rfl)
+
+/-- `(J, ω, X', φ)` is a Stein structure on all of `M`. -/
+theorem isSteinStructureOn : IsSteinStructureOn S.J ω S.X' S.φ ⊤ := by
+  have h := S.isSteinStructureOn_end.pullback (S.Φ.timeSlice 1).isLocalDiffeomorph
+  rwa [map_top, S.mpullback_timeSlice 1, ← S.J_def, ← S.X'_def, ← S.φ_def] at h
+
+/-- `(ω, X', φ)` is a Weinstein structure. -/
+theorem isWeinsteinStructure : IsWeinsteinStructure ω S.X' S.φ := by
+  have h := S.isWeinsteinStructure_end.pullback (S.Φ.timeSlice 1)
+  rwa [S.mpullback_timeSlice 1, ← S.X'_def, ← S.φ_def] at h
+
+/-- At every time `t`, the time slice `Φ_t` of the diffeotopy is the identity near every point
+above the level of the homotopy. -/
+theorem timeSlice_eventuallyEq_id (t : unitInterval) {x : M} (hx : S.homotopy.c₁ < f x) :
+    S.Φ.timeSlice t =ᶠ[𝓝 x] id :=
+  Diffeotopy.timeSlice_eventuallyEq_id
+    (isOpen_lt continuous_const S.homotopy.isWeinsteinStructure_start.isProperMap.continuous)
+    (fun _ hy ↦ S.Φ_apply_of_lt t hy) hx
+
+/-- The field `X'` is `X` above the level of the homotopy. -/
+theorem X'_apply_of_lt {x : M} (hx : S.homotopy.c₁ < f x) : S.X' x = X x := by
+  rw [X'_def, VectorField.mpullback_apply_eq_self_of_eventuallyEq_id
+    (S.timeSlice_eventuallyEq_id 1 hx), S.homotopy.Xt_apply_of_le 1 hx.le]
+
+/-- The critical points of `φ` are the preimages by `Φ_1` of those of the function `ft 1` at
+the end of the homotopy. -/
+theorem criticalPoints_φ : criticalPoints 𝓘(ℝ, E) S.φ =
+    S.Φ.timeSlice 1 ⁻¹' criticalPoints 𝓘(ℝ, E) (S.homotopy.ft 1) := by
+  rw [φ_def, (S.Φ.timeSlice 1).isLocalDiffeomorph.criticalPoints_comp (by simp),
+    S.criticalPoints_g]
+
+/-- Every critical point of `φ` lies at or below the level of the homotopy. -/
+theorem criticalPoints_subset_preimage_Iic :
+    criticalPoints 𝓘(ℝ, E) S.φ ⊆ f ⁻¹' Iic S.homotopy.c₁ := fun x hx ↦ by
+  by_contra h
+  have h : S.homotopy.c₁ < f x := not_le.1 h
+  rw [criticalPoints_φ, mem_preimage, (S.timeSlice_eventuallyEq_id 1 h).eq_of_nhds] at hx
+  have hl := S.homotopy.criticalPoints_subset_preimage_Iio hx
+  rw [mem_preimage, id_eq, S.homotopy.ft_apply_of_le 1 h.le] at hl
+  exact (S.homotopy.l₁_lt.trans h).not_gt (mem_Iio.1 hl)
+
+/-- The function `φ` has finitely many critical points if `f` does. -/
+theorem finite_criticalPoints (hf : (criticalPoints 𝓘(ℝ, E) f).Finite) :
+    (criticalPoints 𝓘(ℝ, E) S.φ).Finite := by
+  rw [criticalPoints_φ]
+  exact (hf.subset (S.homotopy.criticalPoints_subset 1)).preimage
+    (S.Φ.timeSlice 1).injective.injOn
+
+end FixedFormSteinStructure
 
 namespace IsWeinsteinStructure
 
@@ -655,12 +722,12 @@ almost complex structure `J`, a vector field `X'`, a function `φ` and a level `
 `X' = X` on `{f > c₀}`, every critical point of `φ` lies in `{f ≤ c₀}`, and `φ` has finitely many
 critical points if `f` does.
 
-The statement bundles these, with how they are built, as a
+The statement gives these through how they are built, as a
 `SymplecticGeometry.FixedFormSteinStructure` whose homotopy has its level `c₀` (the field `c₁`
 of the homotopy) below `c`: the homotopy of
 `exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset`, the Stein structure
-`(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` at its end, and Moser's diffeotopy `Φ`, fixing `{f > c₀}`, such
-that `X'` and `φ` are the pullbacks of `Xt 1` and `g` by `Φ_1`. -/
+`(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` at its end, and Moser's diffeotopy `Φ`, fixing `{f > c₀}`;
+`J`, `X'` and `φ` are the pullbacks of `J₁`, `Xt 1` and `g` by `Φ_1`. -/
 theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
     [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
     (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
@@ -675,25 +742,7 @@ theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
   obtain ⟨Φ, hΦfix, hΦ⟩ := H.isWeinsteinHomotopy.exists_diffeotopy_mpullback_inv_smul_eq
     H.ωt_zero H.Xt_zero hW.isProperMap hW.bddBelow H.c₁ H.contMDiff_κ H.κ_zero H.κ_pos
     (fun t _ hx ↦ H.ωt_apply_of_le t hx.le) fun t _ hx ↦ H.Xt_apply_of_le t hx.le
-  set ψ := Φ.timeSlice 1
-  have hSψ := hgS.pullback ψ.isLocalDiffeomorph
-  rw [map_top] at hSψ
-  have hWψ := hgW.pullback ψ
-  rw [hΦ 1] at hSψ hWψ
-  have hfix (x : M) (hx : H.c₁ < f x) : ψ =ᶠ[𝓝 x] id :=
-    (hW.isProperMap.continuous.continuousAt.eventually_const_lt hx).mono
-      fun y hy ↦ (Φ.timeSlice_apply 1 y).trans (hΦfix 1 y hy)
-  -- The critical points of `g ∘ ψ` are the preimages of those of `ft 1`, which lie below `l₁`.
-  have hcritψ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) = ψ ⁻¹' criticalPoints 𝓘(ℝ, E) (H.ft 1) := by
-    rw [ψ.isLocalDiffeomorph.criticalPoints_comp (by simp), hgcrit]
-  have hcritc₀ : criticalPoints 𝓘(ℝ, E) (g ∘ ψ) ⊆ f ⁻¹' Iic H.c₁ := fun x hx ↦ by
-    by_contra h
-    have h : H.c₁ < f x := not_le.1 h
-    rw [hcritψ, mem_preimage, (hfix x h).eq_of_nhds] at hx
-    have hl := H.criticalPoints_subset_preimage_Iio hx
-    rw [mem_preimage, id_eq, H.ft_apply_of_le 1 h.le] at hl
-    exact (H.l₁_lt.trans h).not_gt (mem_Iio.1 hl)
-  refine ⟨{
+  exact ⟨{
     homotopy := H
     J₁ := J₁
     g := g
@@ -702,21 +751,7 @@ theorem exists_isSteinStructureOn_top_of_criticalPoints_subset
     criticalPoints_g := hgcrit
     Φ := Φ
     Φ_apply_of_lt := fun t x hx ↦ hΦfix t x hx
-    mpullback_timeSlice := hΦ
-    J := _
-    X' := _
-    φ := _
-    isSteinStructureOn := hSψ
-    isWeinsteinStructure := hWψ
-    X'_apply_of_lt := fun {x} hx ↦ ?_
-    criticalPoints_subset := hcritc₀
-    finite_criticalPoints := fun hfin ↦ ?_
-    X'_eq := rfl
-    φ_eq := rfl }, hc₀c⟩
-  · rw [VectorField.mpullback_apply_eq_self_of_eventuallyEq_id (hfix x hx),
-      H.Xt_apply_of_le 1 hx.le]
-  · rw [hcritψ]
-    exact (hfin.subset (H.criticalPoints_subset 1)).preimage ψ.injective.injOn
+    mpullback_timeSlice := hΦ }, hc₀c⟩
 
 end IsWeinsteinStructure
 
