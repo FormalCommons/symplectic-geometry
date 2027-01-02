@@ -63,7 +63,7 @@ component lemmas of `transportRelabelIso` and
 and its neighbours, they show that the components of the induced isomorphism are those of `Θ` up
 to `≍` (`Iso.restrictRelabel_trans_relabelRelabelCongrIso_groupEquiv_heq` and its two
 neighbours), and that its order isomorphism is that of `Θ`
-(`Iso.restrictRelabel_trans_relabelRelabelCongrIso_orderIso`). The proofs of both squares use
+(`Iso.restrictRelabel_trans_relabelRelabelCongrIso_orderIso`). The proofs of both squares apply
 these to each induced isomorphism they contain, and the lemmas of the identification once more at
 `e.symm`, where the isomorphism that follows is not an induced one.
 
