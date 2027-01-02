@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.LeviForm.RealPart
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
-import TauCeti.Geometry.Manifold.MFDeriv.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 
 /-!
@@ -136,18 +136,8 @@ theorem leviMetricInChart_apply_self_pos {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} 
   have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
   rw [← leviMetric_mfderiv_extChartAt_symm φ hz]
   refine leviMetric_apply_self_pos hφ fun h ↦ hv ?_
-  -- The differential of the inverse chart has a left inverse, the differential of the chart.
+  -- The real differential of the inverse chart is invertible, hence injective.
   rw [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ] at hz h
-  have hopen : IsOpen (extChartAt 𝓘(ℝ, E) x₀).target := isOpen_extChartAt_target x₀
-  have hs : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x₀).symm z :=
-    (mdifferentiableOn_extChartAt_symm z hz).mdifferentiableAt (hopen.mem_nhds hz)
-  have hc : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℝ, E) x₀)
-      ((extChartAt 𝓘(ℝ, E) x₀).symm z) :=
-    mdifferentiableAt_extChartAt (by simpa using (extChartAt 𝓘(ℝ, E) x₀).map_target hz)
-  have hid := hc.mfderiv_apply_mfderiv_of_eventuallyEq_id hs
-    (Filter.eventually_of_mem (hopen.mem_nhds hz) fun y hy ↦
-      (extChartAt 𝓘(ℝ, E) x₀).right_inv hy) v
-  rw [h] at hid
-  exact hid.symm.trans (ContinuousLinearMap.map_zero _)
+  exact (isInvertible_mfderiv_extChartAt_symm hz).injective (h.trans (map_zero _).symm)
 
 end SymplecticGeometry
