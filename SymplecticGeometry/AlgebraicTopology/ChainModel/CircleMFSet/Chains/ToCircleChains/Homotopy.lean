@@ -22,12 +22,11 @@ pushforward along $k_g : \Delta^n \to B(X)$ of the identity simplex of $\Delta^n
 This file places $\Psi$ where the two can be compared. The map `CircleMFSet.pairSectionBorel`
 is a chain map of `ℕ`-graded complexes into the singular chains of $B(X)$. Followed by the
 homeomorphism `circleBorel.baseSpaceOfSpaceHomeomorph` onto the ambient space of the Borel base
-pair, the quotient map to the chains relative to its subspace and the identification
-`TopPair.singularChainComplexFunctor_obj_obj`, it lands in the relative chains of the Borel base
-pair. Extending both sides to `ℤ`, with degree `n` in cochain degree $-(n+1)$, and identifying
-the extension of the relative chains along `embeddingUpIntLE (-1)` with their extension along
-`embeddingDownAdd 2` and then `embeddingUpIntLE 1` (Tau Ceti's
-`HomologicalComplex.extendExtendIso`), gives a chain map
+pair and the quotient map `TopPair.singularChainComplexFunctorπ` to the chains relative to its
+subspace, it lands in the relative chains of the Borel base pair. Extending both sides to `ℤ`,
+with degree `n` in cochain degree $-(n+1)$, and identifying the extension of the relative chains
+along `embeddingUpIntLE (-1)` with their extension along `embeddingDownAdd 2` and then
+`embeddingUpIntLE 1` (Tau Ceti's `HomologicalComplex.extendExtendIso`), gives a chain map
 `SymplecticGeometry.CircleMFSet.pairSectionBaseChains` with the source of `toCircleChains` and
 the target `(circleChains.baseChains R).obj P` of `(circleChains.thomComparison R).app P`.
 
@@ -90,9 +89,8 @@ def pairSectionBaseChains :
   extendMap (pairSectionBorel hE (CirclePair.forget.obj P).fst R e ≫
       (singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
         (baseSpaceOfSpaceHomeomorph (CirclePair.forget.obj P).fst).toContinuousMap) ≫
-      (circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R) ≫
-      eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{0} R)
-        (circleBorel.base.obj P) (ModuleCat.of R R)).symm) (embeddingUpIntLE (-1)) ≫
+      (circleBorel.base.obj P).singularChainComplexFunctorπ (ModuleCat.of R R))
+        (embeddingUpIntLE (-1)) ≫
     (extendExtendIso (fun _ => by simp; lia) _).inv
 
 lemma pairSectionBaseChains_def :
@@ -100,19 +98,18 @@ lemma pairSectionBaseChains_def :
       extendMap (pairSectionBorel hE (CirclePair.forget.obj P).fst R e ≫
           (singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
             (baseSpaceOfSpaceHomeomorph (CirclePair.forget.obj P).fst).toContinuousMap) ≫
-          (circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R) ≫
-          eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{0} R)
-            (circleBorel.base.obj P) (ModuleCat.of R R)).symm) (embeddingUpIntLE (-1)) ≫
+          (circleBorel.base.obj P).singularChainComplexFunctorπ (ModuleCat.of R R))
+            (embeddingUpIntLE (-1)) ≫
         (extendExtendIso (fun _ => by simp; lia) _).inv :=
   (rfl)
 
 /-- **The components of `pairSectionBaseChains`.** Out of the cochain degree $-(n+1)$ of the
 equivariant chains of degree `n`, the chain map `pairSectionBaseChains P R e` is
 `pairSectionBorel` in degree `n`, followed by the pushforward along `baseSpaceOfSpaceHomeomorph`,
-the quotient map to the relative chains of the Borel base pair and the identification
-`TopPair.singularChainComplexFunctor_obj_obj`, read through the identifications of the terms of
-the extensions: the relative chains of degree `n` are the term of degree `n + 2` of their
-extension along `embeddingDownAdd 2`, which sits in cochain degree $-(n+1)$. -/
+and the quotient map `TopPair.singularChainComplexFunctorπ` to the relative chains of the Borel
+base pair, read through the identifications of the terms of the extensions: the relative chains of
+degree `n` are the term of degree `n + 2` of their extension along `embeddingDownAdd 2`, which
+sits in cochain degree $-(n+1)$. -/
 theorem pairSectionBaseChains_f (n : ℕ) {p : ℤ} (hp : (embeddingUpIntLE (-1)).f n = p)
     (hq : (embeddingUpIntLE 1).f (n + 2) = p) :
     (pairSectionBaseChains P R e).f p =
@@ -120,9 +117,7 @@ theorem pairSectionBaseChains_f (n : ℕ) {p : ℤ} (hp : (embeddingUpIntLE (-1)
         (pairSectionBorel hE (CirclePair.forget.obj P).fst R e).f n ≫
         ((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
           (baseSpaceOfSpaceHomeomorph (CirclePair.forget.obj P).fst).toContinuousMap)).f n ≫
-        ((circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R)).f n ≫
-        (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{0} R)
-          (circleBorel.base.obj P) (ModuleCat.of R R)).symm).f n ≫
+        ((circleBorel.base.obj P).singularChainComplexFunctorπ (ModuleCat.of R R)).f n ≫
         ((((TopPair.singularChainComplexFunctor (ModuleCat.{0} R)).obj
           (ModuleCat.of R R)).obj (circleBorel.base.obj P)).extendXIso
             (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ))) (by simp)).inv ≫
@@ -150,11 +145,10 @@ theorem pairSectionBaseChains_f (n : ℕ) {p : ℤ} (hp : (embeddingUpIntLE (-1)
   rw [pairSectionBaseChains_def, comp_f, extendMap_f _ _ hp, extendExtendIso_inv_f,
     extendExtendXIso_inv _ _ hp, key (by simp) hq]
   simp only [comp_f, Category.assoc, Iso.inv_hom_id_assoc]
-  -- The composite of the quotient map and `eqToHom` is read between complexes that are only
-  -- definitionally the relative chains, so `simp` and `rw` do not split it, and the two sides
-  -- agree only up to these complexes after `erw` has.
+  -- The component of the composite of the pushforward and `singularChainComplexFunctorπ` is read
+  -- between complexes that are only definitionally the singular chains of the ambient space, so
+  -- `simp` and `rw` do not split it, and the two sides agree only up to these after `erw` has.
   erw [comp_f, Category.assoc]
-  rfl
 
 /-- **The value of `pairSectionBaseChains` on a generator** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. Let `g` be the generator of degree `n` of the equivariant chains of
@@ -182,12 +176,10 @@ theorem pairSectionBaseChains_f_chainsLof (n : ℕ) {p : ℤ}
         (((((TopPair.singularChainComplexFunctor (ModuleCat.{0} R)).obj
           (ModuleCat.of R R)).obj (circleBorel.base.obj P)).extendXIso
             (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ))) (by simp)).inv.hom
-          (((eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{0} R)
-              (circleBorel.base.obj P) (ModuleCat.of R R)).symm).f n).hom
-            ((((circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R)).f n).hom
-              ((((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
-                ((pairSectionBorelFamilyHom P e).app _ σ))).f n).hom
-                (simplexChain (MFSet.identitySimplex n) 1))))) := by
+          ((((circleBorel.base.obj P).singularChainComplexFunctorπ (ModuleCat.of R R)).f n).hom
+            ((((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
+              ((pairSectionBorelFamilyHom P e).app _ σ))).f n).hom
+              (simplexChain (MFSet.identitySimplex n) 1)))) := by
   rw [pairSectionBaseChains_f P R e n hp hq]
   erw [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
   erw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply]

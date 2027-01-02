@@ -286,13 +286,11 @@ chain degree $n$ read in cochain degree $N - n$ on both sides, so that its targe
 noncomputable def chainsFunctorπ (N : ℤ) (Q : TopPair.{u}) :
     ((TauCeti.singularChains R).obj Q.fst).extend (ComplexShape.embeddingUpIntLE N) ⟶
       (chainsFunctor (ModuleCat.{u} R) N).obj (ModuleCat.of R R, Q) :=
-  HomologicalComplex.extendMap (Q.singularChainComplexπ (ModuleCat.of R R) ≫
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _
+  HomologicalComplex.extendMap (Q.singularChainComplexFunctorπ (ModuleCat.of R R)) _
 
 lemma chainsFunctorπ_def (N : ℤ) (Q : TopPair.{u}) :
-    chainsFunctorπ R N Q = HomologicalComplex.extendMap
-      (Q.singularChainComplexπ (ModuleCat.of R R) ≫
-        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ :=
+    chainsFunctorπ R N Q =
+      HomologicalComplex.extendMap (Q.singularChainComplexFunctorπ (ModuleCat.of R R)) _ :=
   (rfl)
 
 variable {R} in
@@ -304,18 +302,10 @@ lemma chainsFunctorπ_naturality (N : ℤ) {Q Q' : TopPair.{u}} (f : Q ⟶ Q') :
     chainsFunctorπ R N Q ≫ (chainsFunctor (ModuleCat.{u} R) N).map (𝟙 (ModuleCat.of R R) ×ₘ f) =
       HomologicalComplex.extendMap ((TauCeti.singularChains R).map (TopPair.Hom.fst f)) _ ≫
         chainsFunctorπ R N Q' := by
-  have h : (Q.singularChainComplexπ (ModuleCat.of R R) ≫
-      eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) ≫
-        ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map f =
-      (TauCeti.singularChains R).map (TopPair.Hom.fst f) ≫
-        (Q'.singularChainComplexπ (ModuleCat.of R R) ≫
-          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) := by
-    rw [TopPair.singularChainComplexFunctor_obj_map]
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    exact (TopPair.singularChainComplexπ_pair_naturality_assoc f _ _).symm
   rw [chainsFunctor_map_id_prod]
   exact (HomologicalComplex.extendMap_comp _ _ _).symm.trans
-    ((congrArg (HomologicalComplex.extendMap · _) h).trans
+    ((congrArg (HomologicalComplex.extendMap · _)
+      (TopPair.singularChainComplexFunctorπ_pair_naturality f (ModuleCat.of R R)).symm).trans
       (HomologicalComplex.extendMap_comp _ _ _))
 
 variable {R} in
@@ -338,15 +328,14 @@ lemma d_chainsFunctorπ_f_extendXIso_inv (N : ℤ) (Q : TopPair.{u}) {i j : ℕ}
 variable {R} in
 /-- The image under `chainsFunctorπ` of a singular `i`-chain `x` of the ambient space of a pair
 `Q`, read in cochain degree `i'`, is in chain degree `i` of the relative chains the image of `x`
-under Tau Ceti's quotient map `TopPair.singularChainComplexπ`. -/
+under the quotient map `TopPair.singularChainComplexFunctorπ` onto the relative chains. -/
 lemma extendXIso_hom_chainsFunctorπ_f_extendXIso_inv (N : ℤ) (Q : TopPair.{u}) {i : ℕ} {i' : ℤ}
     (hi : (ComplexShape.embeddingUpIntLE N).f i = i')
     (x : ((TauCeti.singularChains R).obj Q.fst).X i) :
     ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
         Q).extendXIso _ hi).hom ((chainsFunctorπ R N Q).f i'
           ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hi).inv x)) =
-      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} R) Q
-        (ModuleCat.of R R)).symm).f i ((Q.singularChainComplexπ (ModuleCat.of R R)).f i x) := by
+      (Q.singularChainComplexFunctorπ (ModuleCat.of R R)).f i x := by
   rw [chainsFunctorπ_def]
   exact (HomologicalComplex.extendMap_f_comp_extendXIso_hom_apply _ _ hi _).trans
     (congrArg _ (Iso.inv_hom_id_apply _ _))

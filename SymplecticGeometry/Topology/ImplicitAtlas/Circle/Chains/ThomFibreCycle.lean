@@ -371,9 +371,12 @@ private lemma thomComparisonHomotopy_extend_hom_neg_orbitChain (w : circle.orien
   congr 1
   simp only [Functor.comp_obj, ModuleCat.comp_apply]
   rw [extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
-  congr 1
-  simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  refine congrArg _ (congrArg _ (congrArg _ ?_))
+  -- The source of `TopPair.singularChainComplexFunctorπ` is the singular chains of the ambient
+  -- space, where the orbit cycle lies, only up to unfolding, so the composite is formed at it up
+  -- to that unfolding.
+  refine (ConcreteCategory.comp_apply _ _ _).symm.trans ?_
+  rw [← comp_f, TopPair.singularChainComplexFunctorπ_comp_eqToHom]
 
 omit [IsEmpty (forget.obj P).snd] in
 /-- `thomComparisonInr` sends `fibrePointChain K P v w` to the image under `thomCapMap` of $s_* b$.
