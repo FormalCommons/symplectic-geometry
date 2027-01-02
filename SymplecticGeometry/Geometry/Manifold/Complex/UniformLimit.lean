@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-import Mathlib.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Analysis.Complex.UniformLimit
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 
@@ -51,8 +51,7 @@ theorem TendstoLocallyUniformlyOn.mdifferentiableOn {ι : Type*} {l : Filter ι}
   have hlim : TendstoLocallyUniformlyOn (fun n ↦ F n ∘ e.symm) (f ∘ e.symm) l V :=
     h.comp e.symm (fun _ hy ↦ hy.2) ((continuousOn_extChartAt_symm x).mono inter_subset_left)
   have hFV : ∀ᶠ n in l, DifferentiableOn ℂ (F n ∘ e.symm) V := by
-    filter_upwards [hF] with n hn
-    simpa [Function.comp_def, e, V] using (mdifferentiableOn_iff.1 hn).2 x (0 : G)
+    filter_upwards [hF] with n hn using hn.differentiableOn_comp_extChartAt_symm x
   have : ProperSpace E := FiniteDimensional.proper ℂ E
   have hd := hlim.differentiableOn_of_locallyCompactSpace hFV hV
   have hxV : e x ∈ V := ⟨mem_extChartAt_target x, by simpa [e, extChartAt_to_inv] using hx⟩
