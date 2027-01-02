@@ -59,6 +59,12 @@ two sides of a node are read in one frame.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeDiscForm_ae_eq`: the framed
   disc form is `w ↦ T w ∘L c (φ w) ∘L Dφ(w)` almost everywhere on the disc.
+* `TauCeti.SobolevSection.exists_eLpNorm_chartValueCompFDerivL_le_norm_zeroOne`: the bound of
+  the pull-back to the disc by the norm of `zeroOneSobolevSections`. It is stated for any atlas
+  over `OnePoint ℂ`, where the norm of the Sobolev space is found quickly; with the atlas of a
+  sphere of `x`, the search for that norm does not end within the default limits.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `exists_endFormENorm_sphereNodeDiscForm_le`: the bound of the weighted end norm.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_endFormSeminorm_sphereNodeEndForm_le`:
   the bound `endFormSeminorm r δ (sphereNodeEndForm η) ≤ C ‖η.2 a‖`.
@@ -87,9 +93,9 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
   {ψ : ℂ → ℂ} {U L : Set ℂ}
 
 /-- **The `Lᵖ` bound for `(0,1)`-forms.** For a `(0,1)`-form `θ` of order `0` of a finite bundle
+atlas over `OnePoint ℂ`, the `Lᵖ(L)` seminorm of the pull-back `chartValueCompFDerivL` of `θ`
 through chart `j` is at most `C ‖θ‖`, measured with the norm of `zeroOneSobolevSections`, where
 the constant `C` is the same for all `θ`. -/
-constant `C` that does not depend on `θ`. -/
 theorem exists_eLpNorm_chartValueCompFDerivL_le_norm_zeroOne (hU : IsOpen U)
     (hψ : ContDiffOn ℝ 1 ψ U) (hL : IsCompact L) (hLU : L ⊆ U) (hinj : InjOn ψ L)
     (hdet : ∀ x ∈ L, (fderiv ℝ ψ x).det ≠ 0) (hψL : ψ '' L ⊆ B.image j) :
