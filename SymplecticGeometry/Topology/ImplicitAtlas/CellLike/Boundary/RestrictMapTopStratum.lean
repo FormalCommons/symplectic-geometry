@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.TopStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientation.BoundaryIsoPair
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapStalk
 
@@ -31,12 +32,10 @@ there is a restriction map `ι^* 𝔬_(∂X_I^reg) ⟶ 𝔬_Y` along the inclusi
 stratum `Y'` of `s` for `σ'` has full dimension in `X'_I^reg`, so it carries the isomorphism
 `regStratumIicOrientationIso : ι'^* 𝔬_(X'_I^reg) ≅ 𝔬_(Y')` (`CellLike/TopStratum.lean`). This file
 shows that the two agree through the homeomorphisms `φ : Y' ≃ₜ Y`
-(`boundaryRegStratumIicHomeomorph`) and `θ : X'_I^reg ≃ₜ ∂X_I^reg`, both of which send a point to
-itself in `T I`.
+(`boundaryRegStratumIicHomeomorph`) and `θ : X'_I^reg ≃ₜ ∂X_I^reg`
+(`regLocusBoundaryAtlasHomeomorphPreimage`), both of which send a point to itself in `T I`.
 
 ## Main definitions and results
-
-* `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryAtlasHomeomorphPreimage I`: the homeomorphism
   `θ`, the embedding `regLocusBoundaryAtlasInclusion I` onto its range.
 * `ofHom_subtypeVal_comp_regLocusBoundaryAtlasHomeomorphPreimage`: the square `ι' ≫ θ = φ ≫ ι`.
 * `pullback_map_orientationSheafRestrictMap_regStratumIic_comp`: the inverse image along `φ` of the
@@ -77,29 +76,11 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
-  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (I : Finset A)
-
-/-- **The regular locus of the boundary atlas as the boundary of `X_I^reg`.** The homeomorphism
-from the regular locus `X'_I^reg` of the boundary atlas onto the set of points of `X_I^reg` in
-`∂X_I`, as a subset of `X_I^reg`, sending each point to itself: the embedding
-`regLocusBoundaryAtlasInclusion I` onto its range. -/
-def regLocusBoundaryAtlasHomeomorphPreimage :
-    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I ≃ₜ
-      (Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I) : Set (𝒜.regLocus I)) :=
-  (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).toHomeomorph.trans
-    (Homeomorph.setCongr (by rw [range_regLocusBoundaryAtlasInclusion]; ext x; simp))
-
-/-- `regLocusBoundaryAtlasHomeomorphPreimage` is `regLocusBoundaryAtlasInclusion` followed by the
-inclusion into `X_I^reg`. -/
-theorem coe_regLocusBoundaryAtlasHomeomorphPreimage_apply
-    (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
-    (𝒜.regLocusBoundaryAtlasHomeomorphPreimage I y : 𝒜.regLocus I) =
-      𝒜.regLocusBoundaryAtlasInclusion I y :=
-  (rfl)
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} (I : Finset A)
 
 namespace CellLikeStratification
 
-variable {𝒜} {S : Type*} [Preorder S] {dim : S → ℤ} {bdS : LowerSet S}
+variable {S : Type*} [Preorder S] {dim : S → ℤ} {bdS : LowerSet S}
   {σ : 𝒜.CellLikeStratification S dim bdS}
 
 /-- The square of `boundaryRegStratumIicHomeomorph I s` and
