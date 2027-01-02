@@ -679,7 +679,7 @@ theorem exists_diffeomorph_interior_mpullback_eq
   refine ⟨U, _, _, inferInstance, ψ, e, hψU, fun p ↦ ?_, fun ε hε ↦ ?_, ?_, hcfin, ?_⟩
   · -- Strict plurisubharmonicity restricts along the holomorphic inclusion.
     rw [hψ]
-    exact (hpsh _ (hψ₀ p)).comp_subtypeVal (ψ₀.contMDiff.of_le (by simp)).contMDiffAt
+    exact (hpsh _ (hψ₀ p)).comp_subtypeVal
   · -- `{ψ ≤ -ε}` is a closed subset of the compact image of `W`, inside `N`.
     have himage : Subtype.val '' (ψ ⁻¹' Iic (-ε)) = ψ₀ ⁻¹' Iic (-ε) := by
       ext y

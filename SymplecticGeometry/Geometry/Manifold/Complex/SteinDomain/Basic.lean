@@ -337,7 +337,7 @@ theorem exists_isSteinFunction [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E
   · -- Strict plurisubharmonicity of `κ ∘ φ`, restricted along the holomorphic inclusion.
     have h := (hpsh y (hUU₁ y.property)).scalar_comp ((hκy y).of_le (by simp))
       ((hφy y).of_le (by simp)) (hκ₁ _ (hφε y)) (hκ₂ _ (hφε y))
-    exact h.comp_subtypeVal (((hκy y).comp_contMDiffAt (hφy y)).of_le (by simp))
+    exact h.comp_subtypeVal
   · -- At a zero of `ψ`, `φ` vanishes and `ψ = φ` nearby.
     have h0 : φ y = 0 := by
       have hle : φ y ≤ 0 := (hκnonpos (hφε y)).1 hy.le
