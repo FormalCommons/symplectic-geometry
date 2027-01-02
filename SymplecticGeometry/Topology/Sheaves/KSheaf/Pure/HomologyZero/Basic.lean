@@ -24,7 +24,8 @@ This file bundles it as a K-sheaf and as the sheaf on `X` that corresponds to it
 * `TopCat.KPresheaf.IsPure.homologyZeroSheafStalkIso hF x`: the stalk at `x` of that sheaf is the
   cohomology in degree `0` of `F {x}` (`TopCat.KSheaf.sheafStalkIso`);
   `TopCat.KPresheaf.IsPure.germ_homologyZeroSheafStalkIso_hom` says that it sends a germ to the
-  restriction of its section to `{x}`.
+  restriction of its section to `{x}`, and `TopCat.KPresheaf.IsPure.homologyZeroSheafStalkIso_hom`
+  that it is `TopCat.KSheaf.sheafStalkIso` up to the defining equalities.
 * `TopCat.KPresheaf.IsPure.homologyZeroIsoOfSheafIso hF e`: an isomorphism of sheaves
   `e : hF.homologyZeroSheaf ≅ 𝒮` read as an isomorphism of K-presheaves `F ⋙ H⁰ ≅ 𝒮`, through the
   equivalence of sheaves and K-sheaves.
@@ -85,6 +86,17 @@ lemma homologyZeroSheaf_presheaf :
 def homologyZeroSheafStalkIso (x : X) :
     hF.homologyZeroSheaf.presheaf.stalk x ≅ (F.obj (op {x})).homology 0 :=
   KSheaf.sheafStalkIso hF.homologyZeroKSheaf x
+
+/-- `hF.homologyZeroSheafStalkIso x` is `TopCat.KSheaf.sheafStalkIso` of `hF.homologyZeroKSheaf`,
+read through the equalities `homologyZeroSheaf_def` and `homologyZeroKSheaf_obj`. -/
+lemma homologyZeroSheafStalkIso_hom (x : X) :
+    (hF.homologyZeroSheafStalkIso x).hom =
+      eqToHom (congrArg (fun S : Sheaf (ModuleCat.{w} R) X ↦ S.presheaf.stalk x)
+          hF.homologyZeroSheaf_def) ≫
+        (KSheaf.sheafStalkIso hF.homologyZeroKSheaf x).hom ≫
+        eqToHom (congrArg (fun P ↦ P.obj (op {x})) hF.homologyZeroKSheaf_obj) :=
+  -- both equalities hold by definition, so the `eqToHom`s are identities
+  ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 /-- `hF.homologyZeroSheafStalkIso x` sends the germ at `x` of a section over `U` to its component
 on `{x}`, in the cohomology in degree `0` of `F {x}`. -/

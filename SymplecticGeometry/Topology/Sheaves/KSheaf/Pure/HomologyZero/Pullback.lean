@@ -193,44 +193,35 @@ theorem sheafRestrictStalkMap_sheafRestrictHomologyZeroSheafIso_hom (U : Opens X
         e.hom.app (op {x}) ≫
         (Presheaf.stalkIsoToKPresheafObj (X := TopCat.of U) (U.sheafRestrict.obj 𝒮).obj x).inv ≫
         (U.sheafRestrictStalkIso 𝒮 x).hom := by
-  rw [Opens.sheafRestrictStalkMap_def, Iso.inv_comp_eq]
-  simp only [← Category.assoc, cancel_mono]
-  rw [Iso.eq_comp_inv]
-  refine Presheaf.stalk_hom_ext _ fun V hx ↦ ?_
-  simp only [Category.assoc]
-  rw [Presheaf.stalkFunctor_map_germ_assoc, Presheaf.germ_stalkIsoToKPresheafObj_hom,
-    Opens.germ_sheafRestrictStalkIso_hom_assoc, germ_homologyZeroSheafStalkIso_hom_assoc,
-    sheafRestrictHomologyZeroSheafIso_def]
-  have hu := sheafEquivKSheaf_unitIso_inv_app_hom_app_comp_kGerm (U.sheafRestrict.obj 𝒮) V {x}
-    (Set.singleton_subset_iff.2 hx)
-  simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    Category.assoc, Iso.symm_hom, Iso.app_inv, Iso.app_hom, Functor.mapIso_hom, hu]
-  have hR := Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V {x}
-    (Set.singleton_subset_iff.2 hx)
-    ((isKSheaf (ModuleCat.{w} R) (TopCat.of U)).isoMk
-      (eqToIso (congrArg (KPresheaf.pullback _).obj hF.homologyZeroKSheaf_obj) ≪≫ e ≪≫
-        eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _).symm)).hom
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp] at hR
-  -- `hR` ends with the component on `{x}` of the K-presheaf of the K-sheaf of the restriction of
-  -- `𝒮`, which is the K-presheaf of the restriction only by unfolding `TopCat.sheafEquivKSheaf`;
-  -- so it is used through `Eq.trans`, which unifies the two up to that unfolding
-  refine Eq.trans (whisker_eq _ hR) ?_
-  simp only [ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom, Iso.trans_hom, NatTrans.comp_app,
-    eqToIso.hom, eqToHom_app, eqToHom_map, ObjectProperty.eqToHom_hom, eqToHom_trans_assoc]
-  -- the component on the image `Subtype.val '' {x}` of `{x}` is the component on `{(x : X)}`
-  -- followed by the map of the K-presheaf along the equality of the two compact sets
-  refine (whisker_eq _ (whisker_eq _ (eq_whisker (hF.homologyZeroKSheaf.obj.kRestrict_map _
-    (eqToHom (congrArg op (Compacts.map_singleton continuous_subtypeVal x).symm))
-    (Set.singleton_subset_iff.2 ((IsOpenMap.apply_mem_functor_obj_iff
-      U.isOpenEmbedding_ofHomVal.isOpenMap U.isOpenEmbedding_ofHomVal.injective).2 hx))).symm
-    _))).trans ?_
-  -- `erw`: the objects between the factors are written differently on the two sides of each
-  -- `≫`, the values of the pulled-back K-presheaf on `{x}` being those of `F` on its image only
-  -- by unfolding `TopCat.KPresheaf.pullback`; the last `eqToHom` is an identity for the reason
-  -- given above, and the two sides then differ only in these spellings, which `rfl` unfolds
-  erw [Category.assoc, eqToHom_map, eqToHom_trans_assoc, eqToHom_trans_assoc, eqToIso.hom,
-    eqToHom_app, eqToHom_trans_assoc, eqToHom_refl, Category.comp_id]
+  rw [Opens.sheafRestrictStalkMap_def, Iso.inv_comp_eq, sheafRestrictHomologyZeroSheafIso_def,
+    homologyZeroSheafStalkIso_hom]
+  -- the stalk maps of the four factors: the inverse of the unit, then the sheaf of a morphism of
+  -- K-sheaves, are read on the values on `{x}`
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Iso.app_hom, Functor.mapIso_hom,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc,
+    KSheaf.stalkFunctor_map_sheafEquivKSheaf_unitIso_inv_app_hom,
+    KSheaf.sheafStalkIso_hom_naturality_assoc, ObjectProperty.isoMk_hom,
+    ObjectProperty.homMk_hom, NatTrans.comp_app, eqToIso.hom, eqToHom_app, eqToHom_map,
+    ObjectProperty.eqToHom_hom, eqToHom_trans_assoc]
+  -- the first factor, the restriction of the `eqToHom` of `homologyZeroSheaf_def`, is moved past
+  -- `sheafRestrictStalkIso`
+  refine Eq.trans (whisker_eq _ ?_)
+    (Opens.eqToHom_comp_sheafRestrictStalkIso_hom_assoc U hF.homologyZeroSheaf_def x _)
+  -- the second factor, by the stalk lemma for `sheafEquivKSheafInverseSheafRestrictIso`
+  have key := fun {Z} (g : _ ⟶ Z) ↦ open Sheaf in
+    stalkFunctor_map_sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_sheafStalkIso_hom_assoc
+      U hF.homologyZeroKSheaf x (eqToHom (KSheaf.pullback_obj_obj_obj_singleton (X := TopCat.of U)
+        (f := ofHom U.subtypeVal) Subtype.val_injective hF.homologyZeroKSheaf x).symm ≫ g)
+  simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at key
+  -- the goal is not type-correct at the transparency of `rw` and `simp`, since the pullback to `U`
+  -- is stated with `Subtype.val_injective`, so the remaining steps are composed as terms
+  refine (key _).trans ((Category.assoc _ _ _).trans (whisker_eq _ (whisker_eq _ ?_)))
+  refine (whisker_eq _ (eq_whisker ((NatTrans.congr_app (eqToIso.hom _) _).trans
+    (eqToHom_app _ _)) _)).trans ?_
+  refine (eqToHom_trans_assoc _ _ _).trans ?_
+  refine (whisker_eq _ (whisker_eq _
+    ((eq_whisker (eqToHom_refl _ _) _).trans (Category.id_comp _)))).trans ?_
+  -- the two sides differ only in the proofs of the equality under the first `eqToHom`
   rfl
 
 end TopCat.KPresheaf.IsPure
