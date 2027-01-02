@@ -221,19 +221,45 @@ omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F]
 forest, a source is a component `d` with a level `c` of `T d` and a pair `(Rd, q)` of readings
 and centres of the levels of `T d`, for the readings and centres of the children of `c` through
 that one pair (`Trajectory.IsMergedTreePoint`). -/
-abbrev MergedTreeSource {k : ℕ} (T : Fin k → BubbleLevelTree 0) : Type :=
-  Σ d, (T d).ι × ((T d).ι → ℕ → OnePoint ℂ → ℝ × ℝ) × ((T d).ι → ℕ → ℝ × ℝ)
+@[ext]
+structure MergedTreeSource {k : ℕ} (T : Fin k → BubbleLevelTree 0) : Type where
+  /-- The component of the forest. -/
+  component : Fin k
+  /-- The level of the tree of the component. -/
+  level : (T component).ι
+  /-- The readings of the levels of the tree of the component. -/
+  readings : (T component).ι → ℕ → OnePoint ℂ → ℝ × ℝ
+  /-- The centres of the levels of the tree of the component. -/
+  centres : (T component).ι → ℕ → ℝ × ℝ
 
 /-- A source of points of merged trees read along `χ`: the readings and centres that it carries
 are taken along `χ`, and its component and level are kept. -/
-def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+@[expose] def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
     (s : MergedTreeSource T) : MergedTreeSource T :=
-  ⟨s.1, s.2.1, fun c ν ↦ s.2.2.1 c (χ ν), fun c ν ↦ s.2.2.2 c (χ ν)⟩
+  ⟨s.component, s.level, fun c ν ↦ s.readings c (χ ν), fun c ν ↦ s.centres c (χ ν)⟩
 
 /-- A source read along `χ` keeps its component. -/
 @[simp]
-theorem MergedTreeSource.fst_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
-    (s : MergedTreeSource T) : (s.comp χ).1 = s.1 :=
+theorem MergedTreeSource.component_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).component = s.component :=
+  (rfl)
+
+/-- A source read along `χ` keeps its level. -/
+@[simp]
+theorem MergedTreeSource.level_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).level = s.level :=
+  (rfl)
+
+/-- The readings of a source read along `χ` are its readings taken along `χ`. -/
+@[simp]
+theorem MergedTreeSource.readings_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).readings = fun c ν ↦ s.readings c (χ ν) :=
+  (rfl)
+
+/-- The centres of a source read along `χ` are its centres taken along `χ`. -/
+@[simp]
+theorem MergedTreeSource.centres_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).centres = fun c ν ↦ s.centres c (χ ν) :=
   (rfl)
 
 @[simp]
@@ -260,11 +286,13 @@ variable {σ} in
 parent map `p`, whose components are `f ν` on the trajectories `x ν`, read through the
 diffeomorphisms `g ν` of the sphere, with limits `L` and trees `T d` with spheres `u d`, the
 predicate says that `d` is `a` or a descendant of it and that the sequence `w` is a point of the
-merged tree of `a` from a source `⟨d, (c, Rd, q)⟩` (`Trajectory.MergedTreeSource`): for a level
+merged tree of `a` from a source `⟨d, c, Rd, q⟩` (`Trajectory.MergedTreeSource`): for a level
 `c` of `T d`, `Rd` and `q` are readings and centres of the levels of `T d`
 (`SphereBubbleTreeLimit.IsLevelReadings`), and `w` is the reading
 `Rd c ν ((g ν d).symm y)` of the point `y` of `f ν b` on `f ν d`, for a child `b` of `d`, or the
-centre `q c'` of a child `c'` of `c` in `T d`.
+centre `q c'` of a child `c'` of `c` in `T d`: a point of the merged tree of the single component
+`d` from the level `c`, for the points of the children of `d` on `d`
+(`BubbleLevelTree.IsMergedLevelPoint`).
 
 So all the points from one source are read through one pair of readings and centres. -/
 def IsMergedTreePoint {e : M → F} {δ : ℝ} {k : ℕ} {η : Fin k → ℝ} (x : ℕ → Trajectory σ γx γy β)
@@ -274,10 +302,12 @@ def IsMergedTreePoint {e : M → F} {δ : ℝ} {k : ℕ} {η : Fin k → ℝ} (x
       (η a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a))
     (T : Fin k → BubbleLevelTree 0) (u : ∀ d, (T d).ι → OnePoint ℂ → M) (a : Fin k)
     (s : MergedTreeSource T) (w : ℕ → ℝ × ℝ) : Prop :=
-  IsAncestor p a s.1 ∧ (L s.1).IsLevelReadings (T s.1) (u s.1) s.2.2.1 s.2.2.2 ∧
-    ((∃ b, p b = Option.some s.1 ∧ w = fun ν ↦ s.2.2.1 s.2.1 ν ((g ν s.1).symm
-      ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))) ∨
-    ∃ c', (T s.1).parent c' = Option.some s.2.1 ∧ w = s.2.2.2 c')
+  IsAncestor p a s.component ∧
+    (L s.component).IsLevelReadings (T s.component) (u s.component) s.readings s.centres ∧
+    (T s.component).IsMergedLevelPoint (κ := {b // p b = Option.some s.component})
+      (fun b ν ↦ (g ν s.component).symm
+        ((x ν).domain.flagPointToward (f ν s.component) (f ν b)))
+      s.readings s.centres s.level w
 
 variable {σ} {e : M → F} {δ : ℝ} {k : ℕ} {η : Fin k → ℝ} {x : ℕ → Trajectory σ γx γy β}
   {p : Fin k → Option (Fin k)} {f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders}}
@@ -292,9 +322,8 @@ theorem isMergedTreePoint_mk_iff {c : (T d).ι} {Rd : (T d).ι → ℕ → OnePo
     {q : (T d).ι → ℕ → ℝ × ℝ} :
     IsMergedTreePoint x p f g L T u a ⟨d, c, Rd, q⟩ w ↔ IsAncestor p a d ∧
       (L d).IsLevelReadings (T d) (u d) Rd q ∧
-        ((∃ b, p b = Option.some d ∧ w = fun ν ↦ Rd c ν ((g ν d).symm
-          ((x ν).domain.flagPointToward (f ν d) (f ν b)))) ∨
-        ∃ c', (T d).parent c' = Option.some c ∧ w = q c') :=
+        (T d).IsMergedLevelPoint (κ := {b // p b = Option.some d})
+          (fun b ν ↦ (g ν d).symm ((x ν).domain.flagPointToward (f ν d) (f ν b))) Rd q c w :=
   Iff.rfl
 
 /-- A point of the merged tree of a descendant `b` of `a` is one of the merged tree of `a`, from
@@ -314,9 +343,11 @@ theorem IsMergedTreePoint.compStrictMono {s : MergedTreeSource T}
     IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
       (fun a ↦ (L a).compStrictMono hχ) T u a (s.comp χ) (fun ν ↦ w (χ ν)) := by
   obtain ⟨d, c, Rd, q⟩ := s
-  obtain ⟨had, hRd, ⟨b, hb, rfl⟩ | ⟨c', hc', rfl⟩⟩ := isMergedTreePoint_mk_iff.1 h
-  · exact isMergedTreePoint_mk_iff.2 ⟨had, hRd.compStrictMono hχ, .inl ⟨b, hb, rfl⟩⟩
-  · exact isMergedTreePoint_mk_iff.2 ⟨had, hRd.compStrictMono hχ, .inr ⟨c', hc', rfl⟩⟩
+  obtain ⟨had, hRd, h⟩ := isMergedTreePoint_mk_iff.1 h
+  refine isMergedTreePoint_mk_iff.2 ⟨had, hRd.compStrictMono hχ, isMergedLevelPoint_iff.2 ?_⟩
+  obtain ⟨b, rfl⟩ | ⟨c', hc', rfl⟩ := isMergedLevelPoint_iff.1 h
+  · exact .inl ⟨b, rfl⟩
+  · exact .inr ⟨c', hc', rfl⟩
 
 /-- **A constant level with points of merged trees and its points recorded, in the indexing of a
 subsequence.** Let a level `X` of a tree `R` be a constant level of a tree of rescaled differences
@@ -442,7 +473,8 @@ theorem isMergedTreePoint_of_isMergedLevelPoint {κ : Type*} {j : κ → Fin k}
       ((x ν).domain.flagPointToward (f ν d) (f ν (j i)))) Rd q c w) :
     IsMergedTreePoint x p f g L T u a ⟨d, c, Rd, q⟩ w :=
   isMergedTreePoint_mk_iff.2
-    ⟨had, hRd, (isMergedLevelPoint_iff.1 h).imp (fun ⟨i, h⟩ ↦ ⟨j i, hj i, h⟩) id⟩
+    ⟨had, hRd, isMergedLevelPoint_iff.2 <|
+      (isMergedLevelPoint_iff.1 h).imp (fun ⟨i, h⟩ ↦ ⟨⟨j i, hj i⟩, h⟩) id⟩
 
 end IsMergedTreePoint
 
@@ -452,7 +484,7 @@ omit [I.Boundaryless] [CompactSpace M]
 
 variable {σ} in
 /-- **Points of a merged-tree source outside the bubbles of the children of its level.** For a
-source `⟨d, (c₀, Rd, q)⟩` and a set `Z` of sequences, the relation says: for every child
+source `⟨d, c₀, Rd, q⟩` and a set `Z` of sequences, the relation says: for every child
 `c'` of `c₀` in `T d`, every child `b` of `d` in the forest, and any two sequences `w, w'` of
 `Z`, the reading at `c'` of the node of `b` on `d`, `Rd c' ν ((g ν d).symm y)`, tends to infinity
 in norm along the indices `ν` at which `w ν` is the centre `q c' ν` and `w' ν` is the reading
@@ -470,11 +502,11 @@ def IsOutsideChildBubbles {k : ℕ} (x : ℕ → Trajectory σ γx γy β) (p : 
     (f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders})
     (g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ)
     (T : Fin k → BubbleLevelTree 0) (s : MergedTreeSource T) (Z : Set (ℕ → ℝ × ℝ)) : Prop :=
-  ∀ c', (T s.1).parent c' = Option.some s.2.1 → ∀ b, p b = Option.some s.1 →
-    ∀ w ∈ Z, ∀ w' ∈ Z, Tendsto (fun ν ↦ ‖s.2.2.1 c' ν ((g ν s.1).symm
-        ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))‖)
-      (atTop ⊓ 𝓟 {ν | w ν = s.2.2.2 c' ν ∧ w' ν = s.2.2.1 s.2.1 ν ((g ν s.1).symm
-        ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))}) atTop
+  ∀ c', (T s.component).parent c' = Option.some s.level → ∀ b, p b = Option.some s.component →
+    ∀ w ∈ Z, ∀ w' ∈ Z, Tendsto (fun ν ↦ ‖s.readings c' ν ((g ν s.component).symm
+        ((x ν).domain.flagPointToward (f ν s.component) (f ν b)))‖)
+      (atTop ⊓ 𝓟 {ν | w ν = s.centres c' ν ∧ w' ν = s.readings s.level ν ((g ν s.component).symm
+        ((x ν).domain.flagPointToward (f ν s.component) (f ν b)))}) atTop
 
 variable {σ} {k : ℕ} {x : ℕ → Trajectory σ γx γy β}
   {p : Fin k → Option (Fin k)} {f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders}}
@@ -507,7 +539,7 @@ theorem IsOutsideChildBubbles.mono {s : MergedTreeSource T} {Z' : Set (ℕ → �
 
 /-- **A node outside the bubble of a child.** If the centre `q c'` of a child `c'` of `c₀` and the
 reading at `c₀` of the node of a child `b` of `d` both lie in a set `Z` in relation with the
-source `⟨d, (c₀, Rd, q)⟩`, then the reading of that node at `c'` tends to infinity in
+source `⟨d, c₀, Rd, q⟩`, then the reading of that node at `c'` tends to infinity in
 norm. -/
 theorem IsOutsideChildBubbles.tendsto_of_mem {c₀ c' : (T d).ι}
     {Rd : (T d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : (T d).ι → ℕ → ℝ × ℝ}
@@ -581,7 +613,7 @@ theorem sumElim_isOutsideChildBubbles_comp_comp {σ' κ κ' : Type*}
 
 /-- **The scale of a child level is small against the constant levels above its centre.** Let
 `Q` be a tree of rescaled differences of points `zQ` along `φ`, tending to infinity, whose set of
-points is in relation with the source `⟨d, (c₀, Rd, q)⟩`, and let `c'` be a child of `c₀`
+points is in relation with the source `⟨d, c₀, Rd, q⟩`, and let `c'` be a child of `c₀`
 whose centre `q c'` is the point `zQ a₀`. Let the readings at `c'` be, eventually, those at `c₀`
 minus `q c'`, divided by `δ`. If every other point of `Q` is the reading at `c₀` of the node of a
 child of `d`, or is already far from `zQ a₀` at the scale `δ`, then for each constant level `xQ`
@@ -634,7 +666,7 @@ of the levels of `T d` (`BubbleLevelTree.ReadingsAndCentres`), and let `j` be a 
 `i` of a tree `SA z` at a bubbling point in the affine chart, where the composed scales of `i` are
 eventually nonzero, with `fA z j` a child of `fA z i` in `T d`. Let the set of points of a tree
 `Q` of rescaled differences along `φ`, tending to infinity, be in relation with the source
-`⟨d, (fA z i, D.R, D.p)⟩`, with `zQ a₀` the centre `D.p (fA z j)`, and let every other point
+`⟨d, fA z i, D.R, D.p⟩`, with `zQ a₀` the centre `D.p (fA z j)`, and let every other point
 of `Q` be the reading at `fA z i` of the node of a child of `d`, or be far from `zQ a₀` at the
 scale `(SA z).ε' j`. Then for each constant level `xQ` of `Q` above `zQ a₀`, the ratio
 `(SA z).ε' j (φ ν) / εQ xQ (φ ν)` tends to `0`. -/
@@ -676,7 +708,7 @@ theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fB
 and centres of the levels of `T d` (`BubbleLevelTree.ReadingsAndCentres`), and let the image
 `fA z (SA z).root` of the root of a tree `SA z` at a bubbling point in the affine chart be a child
 of the root of `T d`. Let the set of points of a tree `Q` of rescaled differences along `φ`,
-tending to infinity, be in relation with the source `⟨d, ((T d).root, D.R, D.p)⟩`, with
+tending to infinity, be in relation with the source `⟨d, (T d).root, D.R, D.p⟩`, with
 `zQ a₀` the centre `D.p (fA z (SA z).root)`, and let every other point of `Q` be the reading at
 the root of `T d` of the node of a child of `d`, or be far from `zQ a₀` at the scale
 `ε₀A z ν * (SA z).ε' (SA z).root ν`. Then for each constant level `xQ` of `Q` above `zQ a₀`, the
@@ -723,8 +755,8 @@ that, for every component `a`, one of the following holds:
   level `X` of `R` is either `ι d c` for a level
   `c` of `T d`, for `d` equal to `a` or a descendant of it; or a constant level of a tree of
   rescaled differences along `φ` (`BubbleLevelTree.IsConstRescaledLevel`), whose points all come
-  from one source `⟨d, s⟩` (`Trajectory.IsMergedTreePoint`, `Trajectory.MergedTreeSource`), for
-  `d` equal to `a` or a descendant of it: `s = (c, Rd, q)`, where `c` is a level of `T d` and
+  from one source `⟨d, c, Rd, q⟩` (`Trajectory.IsMergedTreePoint`, `Trajectory.MergedTreeSource`),
+  for `d` equal to `a` or a descendant of it, where `c` is a level of `T d` and
   `Rd`, `q` are readings and centres of the levels of `T d`
   (`SphereBubbleTreeLimit.IsLevelReadings`), one pair for all these points, and each of them is
   the reading `Rd c ν ((g ν d).symm y)` of the point `y` of `f ν b` on `f ν d`, for a child `b`

@@ -368,26 +368,26 @@ variable (h)
 /-- **Ghost levels from distinct sources on one component are eventually apart.** For sources of
 the points of trees of rescaled differences, centres `c`, `c'` and scales `ε`, `ε'` of two levels,
 and points `w`, `w'` of the plane, the relation says: if both sources are sources `⟨a, t⟩` and
-`⟨a', t'⟩` of points of merged trees, with `t ≠ t'` on one component `t.1 = t'.1`, then the points
-of the two ghost levels (`ghostLevelPoint`) from the sources read along `χ₀` are eventually
-distinct. It says nothing of any other pair of sources.
+`⟨a', t'⟩` of points of merged trees, with `t ≠ t'` on one component
+`t.component = t'.component`, then the points of the two ghost levels (`ghostLevelPoint`) from the
+sources read along `χ₀` are eventually distinct. It says nothing of any other pair of sources.
 
-The comparison is made on the component `h.f ν t.1` itself, where `h.g ν t.1` carries both points,
-and not in the plane of a chart: the readings of distinct levels of a tree `h.S d` are affine in
-the affine chart at some levels and in the chart at `∞` at others (`levelRescale`,
-`BubbleLevelTree.ReadingsAndCentres`), so that a rescaling read through one level is in general
-not a rescaling in the frame of another, and `NonequivRescalings` does not compare them. Distinct
-sources with one `t`, such as `⟨a, t⟩` and `⟨a', t⟩`, give the same points, hence the hypothesis
-`t ≠ t'`. No restriction is put on `w` and `w'`: for a source `⟨d, (c₀, Rd, q)⟩` the point is
-a mere choice only where the rescaled point is not the reading of a point of `ℂ`, and the
-readings of a `BubbleLevelTree.ReadingsAndCentres` are onto the plane at the root and, where the
-scales are nonzero, at the other levels (`BubbleLevelTree.ReadingsAndCentres.surjective_R_root`,
-`surjective_R_fA`, `surjective_R_fB`). -/
+The comparison is made on the component `h.f ν t.component` itself, where `h.g ν t.component`
+carries both points, and not in the plane of a chart: the readings of distinct levels of a tree
+`h.S d` are affine in the affine chart at some levels and in the chart at `∞` at others
+(`levelRescale`, `BubbleLevelTree.ReadingsAndCentres`), so that a rescaling read through one level
+is in general not a rescaling in the frame of another, and `NonequivRescalings` does not compare
+them. Distinct sources with one `t`, such as `⟨a, t⟩` and `⟨a', t⟩`, give the same points, hence
+the hypothesis `t ≠ t'`. No restriction is put on `w` and `w'`: for a source `⟨d, c₀, Rd, q⟩`
+the point is a mere choice only where the rescaled point is not the reading of a point of `ℂ`,
+and the readings of a `BubbleLevelTree.ReadingsAndCentres` are onto the plane at the root and,
+where the scales are nonzero, at the other levels
+(`BubbleLevelTree.ReadingsAndCentres.surjective_R_root`, `surjective_R_fA`, `surjective_R_fB`). -/
 def GhostLevelPointsEventuallyNe (χ₀ : ℕ → ℕ) {σ' κ : Type*}
     (s : σ' ⊕ (Σ _ : κ, MergedTreeSource h.S)) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ)
     (s' : σ' ⊕ (Σ _ : κ, MergedTreeSource h.S)) (c' : ℕ → ℝ × ℝ) (ε' : ℕ → ℝ) (w' : ℝ × ℝ) :
     Prop :=
-  ∀ ⦃a t a' t'⦄, s = .inr ⟨a, t⟩ → s' = .inr ⟨a', t'⟩ → t.1 = t'.1 → t ≠ t' →
+  ∀ ⦃a t a' t'⦄, s = .inr ⟨a, t⟩ → s' = .inr ⟨a', t'⟩ → t.component = t'.component → t ≠ t' →
     ∀ᶠ ν in atTop,
       h.ghostLevelPoint (t.comp χ₀) c ε w ν ≠ h.ghostLevelPoint (t'.comp χ₀) c' ε' w' ν
 
@@ -395,7 +395,7 @@ theorem ghostLevelPointsEventuallyNe_def (χ₀ : ℕ → ℕ) {σ' κ : Type*}
     (s : σ' ⊕ (Σ _ : κ, MergedTreeSource h.S)) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ)
     (s' : σ' ⊕ (Σ _ : κ, MergedTreeSource h.S)) (c' : ℕ → ℝ × ℝ) (ε' : ℕ → ℝ) (w' : ℝ × ℝ) :
     h.GhostLevelPointsEventuallyNe χ₀ s c ε w s' c' ε' w' ↔
-      ∀ ⦃a t a' t'⦄, s = .inr ⟨a, t⟩ → s' = .inr ⟨a', t'⟩ → t.1 = t'.1 → t ≠ t' →
+      ∀ ⦃a t a' t'⦄, s = .inr ⟨a, t⟩ → s' = .inr ⟨a', t'⟩ → t.component = t'.component → t ≠ t' →
         ∀ᶠ ν in atTop,
           h.ghostLevelPoint (t.comp χ₀) c ε w ν ≠ h.ghostLevelPoint (t'.comp χ₀) c' ε' w' ν :=
   Iff.rfl
@@ -435,13 +435,13 @@ trees from them need not have rescalings that are not equivalent.
 The witnesses also relate trees with distinct sources
 (`BubbleLevelTree.IsConstRescaledLevelsAcrossWithPoints`) by `GhostLevelPointsEventuallyNe χ₀`:
 for trees from sources `⟨a, t⟩` and `⟨a', t'⟩` of points of merged trees with `t ≠ t'` on one
-component `t.1 = t'.1`, the points on that component of two distinct levels of `G` read from them
-(`ghostLevelPoint`, with the sources read along `χ₀`), at points of their planes other than the
-places of their children, are eventually distinct. This is stated on the component and not in a
-chart, since the readings of distinct levels of a tree `h.S d` need not be rescalings of one
-another in any one chart; it is the form in which the points of the ghost levels are compared on
-the components. The sources `T.IsLevelOrNeckPoint Y id` do not lie on a component, and nothing
-is asked of them here.
+component `t.component = t'.component`, the points on that component of two distinct levels of `G`
+read from them (`ghostLevelPoint`, with the sources read along `χ₀`), at points of their planes
+other than the places of their children, are eventually distinct. This is stated on the component
+and not in a chart, since the readings of distinct levels of a tree `h.S d` need not be
+rescalings of one another in any one chart; it is the form in which the points of the ghost levels
+are compared on the components. The sources `T.IsLevelOrNeckPoint Y id` do not lie on a
+component, and nothing is asked of them here.
 
 For a tree from a source `⟨a, s⟩` of points of a merged tree, the recorded set of points
 satisfies `Trajectory.IsOutsideChildBubbles` for `s` read along `χ₀`.

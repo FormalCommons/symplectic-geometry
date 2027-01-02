@@ -353,11 +353,11 @@ theorem hasNonconstSphereBelow_compStrictMono {a : Fin (h.compStrictMono hχ).k}
 
 /-! ### The points of the ghost levels -/
 
-/-- **The point of a ghost level.** For a source `⟨d, s⟩` of the points of the merged trees of
-the trees `h.S`, centres `c ν` and scales `ε ν` of a level, and a point `w` of the plane, the point
-of the component `h.f ν d` at step `ν` named by the rescaled point `c ν + ε ν • w`: through
-`h.g ν d`, for `s = (c₀, Rd, q)`, a point of `ℂ` whose reading `Rd c₀ ν` is the rescaled point
-when there is one, chosen by `Function.invFunOn` on the points of `ℂ`.
+/-- **The point of a ghost level.** For a source `⟨d, c₀, Rd, q⟩` of the points of the merged trees
+of the trees `h.S`, centres `c ν` and scales `ε ν` of a level, and a point `w` of the plane, the
+point of the component `h.f ν d` at step `ν` named by the rescaled point `c ν + ε ν • w`: through
+`h.g ν d`, a point of `ℂ` whose reading `Rd c₀ ν` is the rescaled point when there is one,
+chosen by `Function.invFunOn` on the points of `ℂ`.
 
 The choice never takes `∞` when a point of `ℂ` has the same reading.
 So for the readings of a `BubbleLevelTree.ReadingsAndCentres` at an image `fB z i` of a level of a
@@ -366,17 +366,17 @@ point, at a step at which the rescaling at `i` of the rescaled point is `0` the 
 the node `∞` (`ghostLevelPoint_fB`). -/
 noncomputable def ghostLevelPoint (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
-  h.g ν s.1
-    (Function.invFunOn (s.2.2.1 s.2.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
+  h.g ν s.component
+    (Function.invFunOn (s.readings s.level ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
 
 theorem ghostLevelPoint_def (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) :
     h.ghostLevelPoint s c ε w ν =
-      h.g ν s.1
-        (Function.invFunOn (s.2.2.1 s.2.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
+      h.g ν s.component (Function.invFunOn (s.readings s.level ν) (Set.range ((↑) : ℂ → OnePoint ℂ))
+        (c ν + ε ν • w)) :=
   (rfl)
 
-/-- For the source `⟨d, (c₀, Rd, q)⟩`, the point of a ghost level is `h.g ν d` of the point
+/-- For the source `⟨d, c₀, Rd, q⟩`, the point of a ghost level is `h.g ν d` of the point
 that `Function.invFunOn` picks on the points of `ℂ` for the reading `Rd c₀ ν` at the rescaled
 point `c ν + ε ν • w`. -/
 @[simp]
@@ -393,13 +393,10 @@ step `ν` the point of the ghost level of the data from `s` at step `χ ν`. -/
 theorem ghostLevelPoint_compStrictMono (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) :
     (h.compStrictMono hχ).ghostLevelPoint (s.comp χ) (c ∘ χ) (ε ∘ χ) w ν =
-      h.ghostLevelPoint s c ε w (χ ν) := by
-  -- `MergedTreeSource.comp` is not exposed outside `Forest.lean`, so the two sides are not
-  -- equal by `rfl` until `comp_mk` is applied. It takes `erw`: `s.comp χ` is a source of
-  -- `(h.compStrictMono hχ).S`, which is `h.S` only after unfolding `compStrictMono`.
-  obtain ⟨d, c₀, Rd, q⟩ := s
-  erw [MergedTreeSource.comp_mk]
-  rfl
+      h.ghostLevelPoint s c ε w (χ ν) :=
+  -- Not by rewriting with `ghostLevelPoint_def` and `compStrictMono_g`: `s.comp χ` is a source
+  -- of `(h.compStrictMono hχ).S`, whose type is that of `s` only by `compStrictMono_S`.
+  (rfl)
 
 end SphereComponentLimits
 
