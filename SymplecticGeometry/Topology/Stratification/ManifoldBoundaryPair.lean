@@ -38,6 +38,9 @@ and `Homeomorph.locallyCompactSpace_iff` make it locally compact, and Tau Ceti's
 Hausdorff space `X` it is locally closed (`TauCeti.IsManifoldBoundaryPair.isLocallyClosed`,
 through Tau Ceti's `TauCeti.isLocallyClosed_of_locallyCompactSpace`).
 
+Read in the subspace `Y`, a manifold with boundary `(Y, B)` fills the whole space, with boundary
+the preimage of `B` (`TauCeti.IsManifoldBoundaryPair.univ_preimage_subtypeVal`).
+
 If `(Y₁, B₁)` and `(Y₂, B₂)` are manifolds with boundary of the same dimension and `Y₁ ⊆ Y₂`, then
 the manifold interior `Y₁ \ B₁` is open in `Y₂`
 (`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`). This is invariance of domain, in the
@@ -156,6 +159,13 @@ theorem isLocallyClosed [T2Space X] (h : IsManifoldBoundaryPair Y B n) : IsLocal
   have := h.locallyCompactSpace
   isLocallyClosed_of_locallyCompactSpace
 
+/-- **A manifold with boundary as a space of its own.** If `(Y, B)` is a topological manifold with
+boundary of dimension `n` inside `X`, then in the subspace `Y`, the whole space is a topological
+manifold with boundary `Subtype.val ⁻¹' B` of dimension `n`. -/
+theorem univ_preimage_subtypeVal (h : IsManifoldBoundaryPair Y B n) :
+    IsManifoldBoundaryPair (univ : Set Y) (Subtype.val ⁻¹' B) n := by
+  simpa using h.preimage_subtypeVal subset_rfl
+
 /-- **The interior of a manifold with boundary is open in a manifold of the same dimension.** If
 `(Y₁, B₁)` and `(Y₂, B₂)` are topological manifolds with boundary of the same dimension `n` and
 `Y₁ ⊆ Y₂`, then `Y₁ \ B₁` is open in the subspace `Y₂`. -/
@@ -214,9 +224,8 @@ theorem exists_isOpen_forall_isCollar_inclusion {F bF : Set X} (h : IsManifoldBo
       ∃ c : ↥(O ∩ bF) × Ico (0 : ℝ) 1 → F,
         IsCollar (inclusion (inter_subset_right.trans h.subset)) c ∧ (∀ q, (c q : X) ∈ V) ∧
           ∀ q, (c q : X) ∈ bF → (q.2 : ℝ) = 0 := by
-  have hu : IsManifoldBoundaryPair (univ : Set F) (Subtype.val ⁻¹' bF) n := by
-    simpa using h.preimage_subtypeVal subset_rfl
-  obtain ⟨D, c, hDB, hxD, hDo, hc, hcV, hcB⟩ := hu.exists_isCollar_of_mem_nhds
+  obtain ⟨D, c, hDB, hxD, hDo, hc, hcV, hcB⟩ :=
+    h.univ_preimage_subtypeVal.exists_isCollar_of_mem_nhds
     (x := ⟨x, h.subset hx⟩) hx (continuous_subtypeVal.continuousAt.preimage_mem_nhds hV)
   -- The part `D` of the boundary is cut out of it by an open set `G` of `X`.
   obtain ⟨G, hGo, hGD⟩ := (IsInducing.subtypeVal.comp IsInducing.subtypeVal).isOpen_iff.1 hDo
