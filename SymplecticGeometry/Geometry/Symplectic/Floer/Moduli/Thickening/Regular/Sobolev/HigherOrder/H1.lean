@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Bounded
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
-import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
+import SymplecticGeometry.Analysis.Sobolev.JetOperator
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.AdjointDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cokernel
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
 import TauCeti.Analysis.Sobolev.Cylinder.Regularity
