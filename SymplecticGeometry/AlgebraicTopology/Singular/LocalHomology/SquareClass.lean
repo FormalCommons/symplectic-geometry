@@ -98,7 +98,8 @@ namespace SymplecticGeometry
 (`SymplecticGeometry.squareToComplZero_fst_apply`): the affine map
 `TauCeti.cubeBoundaryPairToComplZero 2` of the square onto `[-1, 1]²`, read in `ℂ` through
 `x ↦ x₀ + x₁ i`. -/
-def squareToComplZero : cubeBoundaryPair.{0} 2 ⟶ TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℂ)) :=
+def squareToComplZero :
+    cubeBoundaryPair.{0} 2 ⟶ TopPair.ofSubset (X := TopCat.of ℂ) ({0}ᶜ : Set ℂ) :=
   cubeBoundaryPairToComplZero.{0} 2 ≫ euclideanULiftComplexEquiv.{0}.complZeroPairIso.hom
 
 theorem squareToComplZero_def :
@@ -107,6 +108,7 @@ theorem squareToComplZero_def :
   (rfl)
 
 /-- `SymplecticGeometry.squareToComplZero` sends `y` to `(2 y₀ - 1) + (2 y₁ - 1) i`. -/
+@[simp]
 theorem squareToComplZero_fst_apply (y : (cubeBoundaryPair.{0} 2).fst) :
     (TopPair.Hom.fst squareToComplZero y : ℂ) =
       ((2 * (y.down 0 : ℝ) - 1 : ℝ) : ℂ) + ((2 * (y.down 1 : ℝ) - 1 : ℝ) : ℂ) * Complex.I := by
@@ -203,7 +205,7 @@ theorem complexUnitSquare_ne_of_mem_boundary {p : ℂ} (hp : p ∈ openSquare) {
 `(ℂ, ℂ ∖ {p})`: it sends the boundary of `I²` into `ℂ ∖ {p}`. -/
 theorem mapsTo_complexUnitSquare_boundary {p : ℂ} (hp : p ∈ openSquare) :
     MapsTo complexUnitSquare (Cube.boundary (Fin 2))
-      (range (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of ℂ))).map) := by
+      (range (TopPair.ofSubset (X := TopCat.of ℂ) ({p}ᶜ : Set ℂ)).map) := by
   rw [TopPair.range_ofSubset_map]
   exact fun v hv ↦ complexUnitSquare_ne_of_mem_boundary hp hv
 
@@ -231,12 +233,12 @@ which is `p` only if `y₀ + y₁ i` lies on the segment from `p` to the centre 
 the open square; so it misses `p` on the boundary of the square. -/
 private theorem singularHomologyMap_cubeBoundaryPairHom_complexUnitSquare {p : ℂ}
     (hp : p ∈ openSquare) (k : Type) [Ring k] :
-    TopPair.singularHomologyMap (cubeBoundaryPairHom (P := TopPair.ofSubset
-        ({p}ᶜ : Set (TopCat.of ℂ))) (m := 2) complexUnitSquare
+    TopPair.singularHomologyMap (cubeBoundaryPairHom (P := TopPair.ofSubset (X := TopCat.of ℂ)
+        ({p}ᶜ : Set ℂ)) (m := 2) complexUnitSquare
         (mapsTo_complexUnitSquare_boundary hp)) (ModuleCat.of k k) 2 =
       TopPair.singularHomologyMap (squareToComplZero ≫ TopPair.ofSubsetMap _ (mapsTo_halfAdd p))
         (ModuleCat.of k k) 2 := by
-  set g := cubeBoundaryPairHom (P := TopPair.ofSubset ({p}ᶜ : Set (TopCat.of ℂ))) (m := 2)
+  set g := cubeBoundaryPairHom (P := TopPair.ofSubset (X := TopCat.of ℂ) ({p}ᶜ : Set ℂ)) (m := 2)
     complexUnitSquare (mapsTo_complexUnitSquare_boundary hp)
   set φ := squareToComplZero ≫ TopPair.ofSubsetMap _ (mapsTo_halfAdd p)
   let f₀ : C(ULift.{0} (I^(Fin 2)), ℂ) := (TopPair.Hom.fst g).hom
@@ -283,7 +285,7 @@ is the negative of the local orientation of `ℂ` at `p` given by its complex st
 orientation; the minus sign is Tau Ceti's orientation convention, as in
 `SymplecticGeometry.singularHomologyMap_squareToComplZero_coordinateCubeClass`. -/
 theorem homologyπ_orderedCycleOfCube_complexUnitSquare {p : ℂ} (hp : p ∈ openSquare) :
-    ((TopPair.ofSubset ({p}ᶜ : Set (TopCat.of ℂ))).singularChainComplex
+    ((TopPair.ofSubset (X := TopCat.of ℂ) ({p}ᶜ : Set ℂ)).singularChainComplex
         (ModuleCat.of ℤ ℤ)).homologyπ 2
         (TopPair.orderedCycleOfCube ℤ complexUnitSquare (mapsTo_complexUnitSquare_boundary hp)) =
       (TopPair.uliftIntSingularHomologyIso _ 2).hom

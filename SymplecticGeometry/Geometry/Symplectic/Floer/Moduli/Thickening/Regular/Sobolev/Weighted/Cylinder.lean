@@ -150,6 +150,16 @@ theorem weightedCoeff_apply_zero_fst (κ : ℝ → ℝ) (z : ℝ × ℝ) (b c : 
     Φ.weightedCoeff κ z (0, b, c) = b + Complex.I • c := by
   simp [frameCoeff_apply_zero_fst]
 
+/-- The weighted coefficient field splits into its principal part `b + I c` on the derivative
+components `(b, c)` of a jet and its zero-order part `Φ.weightedCoeff κ z ∘ inl` on the value
+component. -/
+theorem weightedCoeff_apply_eq_add_comp_inl (κ : ℝ → ℝ) (z : ℝ × ℝ) (v : F × F × F) :
+    Φ.weightedCoeff κ z v = v.2.1 + Complex.I • v.2.2 +
+      (Φ.weightedCoeff κ z).comp (ContinuousLinearMap.inl ℝ F (F × F)) v.1 := by
+  conv_lhs => rw [show v = (0, v.2.1, v.2.2) + (v.1, 0, 0) by simp [Prod.ext_iff]]
+  rw [map_add, Φ.weightedCoeff_apply_zero_fst, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.inl_apply, Prod.mk_zero_zero]
+
 /-- **The weighted coefficient field is `C^k`** for a weight whose derivative is `C^k`, `k ≤ ∞`:
 the coefficient field of the frame is smooth (`contDiff_frameCoeff`), and the weight enters the
 field only through `κ'`. -/

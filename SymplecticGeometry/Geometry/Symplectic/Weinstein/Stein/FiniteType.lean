@@ -207,6 +207,23 @@ structure SteinScalingHomotopy (f₀ : M → ℝ) (ω : SmoothTwoForm 𝓘(ℝ, 
   /-- The end is a Stein structure on `O'`. -/
   isSteinStructureOn : IsSteinStructureOn J' (ωt 1) (Xt 1) (ft 1) O'
 
+/-- Every critical point of `f` lies at or below the level `c₁` of a
+`SymplecticGeometry.SteinScalingHomotopy` whose levels are measured with `f` itself: near a point
+above `c₁` the function `ft 1` at the end is `f`, and its critical points lie below `l₁ < c₁`. -/
+theorem SteinScalingHomotopy.criticalPoints_start_subset_preimage_Iic
+    {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+    (H : SteinScalingHomotopy f ω X f) :
+    criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iic H.c₁ := fun x hx ↦ by
+  by_contra h
+  have h : H.c₁ < f x := not_le.1 h
+  have heq : H.ft 1 =ᶠ[𝓝 x] f :=
+    Filter.eventually_of_mem
+      ((isOpen_lt continuous_const H.isWeinsteinStructure_start.isProperMap.continuous).mem_nhds h)
+      fun y hy ↦ H.ft_apply_of_le 1 (le_of_lt hy)
+  have hl := H.criticalPoints_subset_preimage_Iio (heq.mem_criticalPoints_iff.2 hx)
+  rw [mem_preimage, heq.eq_of_nhds] at hl
+  exact (H.l₁_lt.trans h).not_gt (mem_Iio.1 hl)
+
 /-- **A Weinstein homotopy ending Stein below a level.** For a function `f₀`, a two-form `σ`, a
 vector field `X`, a function `f` and levels `a`, `c''`, `c'`, `c` on `M`, this is a
 `SymplecticGeometry.SteinScalingHomotopy f₀ σ X f` (the parent) whose level `c₁` satisfies
@@ -671,6 +688,18 @@ theorem isSteinStructureOn : IsSteinStructureOn S.J ω S.X' S.φ ⊤ := by
 theorem isWeinsteinStructure : IsWeinsteinStructure ω S.X' S.φ := by
   have h := S.isWeinsteinStructure_end.pullback (S.Φ.timeSlice 1)
   rwa [S.mpullback_timeSlice 1, ← S.X'_def, ← S.φ_def] at h
+
+/-- The function `φ` is smooth. -/
+theorem contMDiff_φ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) S.φ :=
+  S.isWeinsteinStructure.isGeneralizedMorse.contMDiff
+
+/-- The function `φ`, bundled as a smooth function on `M`. -/
+noncomputable def smoothφ : C^(⊤ : ℕ∞)⟮𝓘(ℝ, E), M; ℝ⟯ :=
+  ⟨S.φ, S.contMDiff_φ⟩
+
+@[simp]
+theorem coe_smoothφ : ⇑S.smoothφ = S.φ :=
+  ContMDiffMap.coeFn_mk _ _
 
 /-- At every time `t`, the time slice `Φ_t` of the diffeotopy is the identity near every point
 above the level of the homotopy. -/

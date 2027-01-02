@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
+import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseBound
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Window
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Fredholm
@@ -44,6 +45,9 @@ so the solutions of the homogeneous weighted equation decay at some positive rat
 * `ThickenedTrajectory.IsAdmissibleWeight.exists_pos_decay`: for an admissible weight, the
   solutions of the homogeneous weighted equation decay at both ends at one positive rate,
   pointwise and on windows.
+* `ThickenedTrajectory.IsAdmissibleWeight.memLp_jet_of_weightedCoeff_jet_eq_zero`: the jet of a
+  bounded `C¹` solution of the homogeneous weighted equation, of period one in `t`, lies in `Lᵖ`
+  of the strip for every `0 < p < ∞`.
 
 ## Proof
 
@@ -310,6 +314,23 @@ theorem exists_pos_decay (h : IsAdmissibleWeight Φ κ δ) :
     exact ⟨(Φ i).exists_norm_le_mul_exp_atBot_of_weightedCoeff hκb hμ.le le_rfl (hbot i) hζ
       hζper hM hC, fun r hr ↦ (Φ i).exists_eLpNorm_jet_le_mul_exp_atBot_of_weightedCoeff hκb
         hμ.le le_rfl (hbot i) hζ hζper hM hC hr⟩
+
+/-- **Bounded solutions of the weighted equation have jets in `Lᵖ`.** For an admissible weight
+`κ`, if `ξ` is `C¹`, of period one in `t`, bounded, and `(Φ i).weightedCoeff κ z (jet ξ z) = 0` at
+every point `z` of the plane, then the jet `(ξ, ∂ₛ ξ, ∂ₜ ξ)` of `ξ` lies in `Lᵖ` of the strip for
+every `0 < p < ∞`. -/
+theorem memLp_jet_of_weightedCoeff_jet_eq_zero (h : IsAdmissibleWeight Φ κ δ)
+    {i : Fin (x.domain.length + 1)} {ξ : ℝ × ℝ → F} (hξ : ContDiff ℝ 1 ξ)
+    (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t)) {K : ℝ} (hK : ∀ z, ‖ξ z‖ ≤ K)
+    (h0 : ∀ z, (Φ i).weightedCoeff κ z (jet ξ z) = 0) {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ∞) :
+    MemLp (jet ξ) p StripSobolev.stripMeasure := by
+  obtain ⟨μ, hμ, htop, hbot⟩ := h.exists_pos_decay
+  obtain ⟨-, hW₁⟩ := htop i hξ hper (s₀ := 0) (fun z _ ↦ hK z) (fun z _ ↦ h0 z)
+  obtain ⟨-, hW₂⟩ := hbot i hξ hper (s₀ := 0) (fun z _ ↦ hK z) (fun z _ ↦ h0 z)
+  obtain ⟨D₁, hD₁⟩ := hW₁ p hp
+  obtain ⟨D₂, hD₂⟩ := hW₂ p hp
+  exact StripSobolev.memLp_stripMeasure_of_eLpNorm_le_exp hp0 hp
+    (StripSobolev.continuous_jet hξ) hμ hD₁ hD₂
 
 end IsAdmissibleWeight
 

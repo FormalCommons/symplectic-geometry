@@ -153,7 +153,7 @@ abbrev lowerOutsidePair : TopPair.{w} :=
     (lowerOutside_subset_lowerOutsideOrBottom L)
 
 /-- The inclusion `m ↦ (m, 0)` of `(B, B ∖ L)` into `TauCeti.CollarModel.lowerOutsidePair L`. -/
-def toLowerOutside : TopPair.ofSubset (Lᶜ : Set (TopCat.of B)) ⟶ lowerOutsidePair L :=
+def toLowerOutside : TopPair.ofSubset (X := TopCat.of B) (Lᶜ : Set B) ⟶ lowerOutsidePair L :=
   TopPair.ofHom
     (TopCat.ofHom ⟨fun m ↦ ⟨(m, bottom), bottom_lt_half, Or.inr rfl⟩,
       (continuous_id.prodMk continuous_const).subtype_mk _⟩)
@@ -161,12 +161,13 @@ def toLowerOutside : TopPair.ofSubset (Lᶜ : Set (TopCat.of B)) ⟶ lowerOutsid
       (continuous_subtypeVal.prodMk continuous_const).subtype_mk _⟩) rfl
 
 /-- The first component of `TauCeti.CollarModel.toLowerOutside L` is `m ↦ (m, 0)`. -/
+@[simp]
 lemma toLowerOutside_fst_apply (m : B) :
     (TopPair.Hom.fst (toLowerOutside L) m).val = (m, ⟨0, le_rfl, by norm_num⟩) :=
   (rfl)
 
 /-- The projection `(m, s) ↦ m` of `TauCeti.CollarModel.lowerOutsidePair L` onto `(B, B ∖ L)`. -/
-def fromLowerOutside : lowerOutsidePair L ⟶ TopPair.ofSubset (Lᶜ : Set (TopCat.of B)) :=
+def fromLowerOutside : lowerOutsidePair L ⟶ TopPair.ofSubset (X := TopCat.of B) (Lᶜ : Set B) :=
   TopPair.ofHom
     (TopCat.ofHom ⟨fun q : lowerOutsideOrBottom L ↦ (q : B × Ico (0 : ℝ) 1).1, by fun_prop⟩)
     (TopCat.ofHom ⟨fun q : lowerOutside L ↦ ⟨(q : B × Ico (0 : ℝ) 1).1, q.property.2⟩,
@@ -322,7 +323,7 @@ lemma lowerOutsidePairIso_hom_fst_apply (q : lowerOutsideOrBottom L) :
 /-- The map of pairs `(N, N ∖ L) ⟶ (U ∩ (Kᶜ ∪ range f), U ∩ Kᶜ)` given by `m ↦ f m`, for
 `U = c (N × [0, 1 / 2))` and `K = c (L × [0, 1 / 2])`. -/
 def toLowerOutsideImage :
-    TopPair.ofSubset (Lᶜ : Set (TopCat.of N)) ⟶ lowerOutsideImagePair f c L :=
+    TopPair.ofSubset (X := TopCat.of N) (Lᶜ : Set N) ⟶ lowerOutsideImagePair f c L :=
   -- Each `show` states the point `TopCat.ofHom ⟨f, _⟩ m` as `f m`, so that `▸` can rewrite it
   -- along `hc.apply_zero m : c (m, 0) = f m`.
   TopTriple.ofSubsetInnerPairMap (X := TopCat.of X) _ (TopCat.ofHom ⟨f, hc.continuous⟩)
@@ -332,6 +333,7 @@ def toLowerOutsideImage :
       hc.apply_zero m ▸ (hc.apply_mem_lowerOutside_iff L).2 ⟨bottom_lt_half, hm⟩
 
 /-- The map of pairs `TauCeti.IsCollar.toLowerOutsideImage hc L` sends `m` to `f m`. -/
+@[simp]
 lemma toLowerOutsideImage_fst_apply (m : N) :
     (TopPair.Hom.fst (hc.toLowerOutsideImage L) m).val = f m := by
   rw [toLowerOutsideImage]

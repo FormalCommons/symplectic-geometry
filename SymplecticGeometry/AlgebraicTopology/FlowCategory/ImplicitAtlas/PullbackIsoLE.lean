@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iso
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 
 /-!
 # The first compatibility of the pullback of an implicit atlas
@@ -14,7 +15,7 @@ import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iso
 For a map `f : Y ⟶ Z` and an implicit atlas `𝒜` on a flow category diagram `D` over `Z`, this
 file builds the isomorphism that the compatibility `isoLE` of an implicit atlas on `D.pullback f`
 [Pardon2016, Definition 7.2.4] asks for, from the atlases `pullbackAtlas` and stratifications
-`pullbackStrat` of `FlowCategory/ImplicitAtlas.lean`.
+`pullbackStrat` of `FlowCategory/ImplicitAtlas/Pullback.lean`.
 
 ## Main definitions and results
 

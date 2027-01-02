@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Descent
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pushforward
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
@@ -57,6 +58,15 @@ section is `G'`-invariant.
   equivariant sheaf `F'`, for the maps of invariant pushforwards
   (`EquivariantStructure.invariantPushforwardMap`) that an equivariant morphism `F' ⟶ F''` and
   its pullback along `p` induce. This is the naturality of the unit of `p^* ⊣ p_*`.
+* `toInvariantPushforwardPullbackComp_pullbackPushforwardBaseChange`: for a square
+  `p₀ ≫ i' = i ≫ p` of equivariant maps and a map `j` with `q₀ ≫ j = i' ≫ q`, the
+  pushforward along `j` of the morphism for `p₀` on `F₀` is the morphism for `p` on `i'_* F₀`
+  followed by the map that the base change morphism `p^* i'_* F₀ ⟶ i_* p₀^* F₀` induces on
+  invariants (`EquivariantStructure.IsHom.comap_pullbackPushforwardBaseChange_app`), through the
+  identifications `EquivariantStructure.invariantPushforwardPushforwardIsoOfComm`. On sections
+  both send an invariant section of `F₀` to its pullback along `p₀`, restricted, by
+  `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app` and
+  the naturality of the unit.
 -/
 
 public section
@@ -486,6 +496,75 @@ theorem invariantPushforwardPullbackCompIso_trans_invariantPushforwardPullbackCo
   exact toInvariantPushforwardPullbackComp_comp_toInvariantPushforwardPullbackComp e'' hp hp' q hq
 
 end Comp
+
+section BaseChange
+
+variable {G G' : Type*} [Group G] [Group G'] {Y Y₀ Y' Y₀' X X₀ : TopCat.{u}}
+  {ρ : G →* (Y ≃ₜ Y)} {ρ₀ : G →* (Y₀ ≃ₜ Y₀)} {ρ' : G' →* (Y' ≃ₜ Y')} {ρ₀' : G' →* (Y₀' ≃ₜ Y₀')}
+  {k : Type u} [Ring k] {F₀ : Y₀'.Sheaf (ModuleCat.{u} k)} (e₀ : EquivariantStructure ρ₀' F₀)
+  (π : G →* G') {p : Y ⟶ Y'} {p₀ : Y₀ ⟶ Y₀'} {i : Y₀ ⟶ Y} {i' : Y₀' ⟶ Y'}
+  (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) (hp₀ : ∀ g y, p₀ (ρ₀ g y) = (ρ₀'.comp π) g (p₀ y))
+  (hi : ∀ g y, i (ρ₀ g y) = ρ g (i y)) (hi' : ∀ g y, i' (ρ₀' g y) = ρ' g (i' y))
+  (hsq : p₀ ≫ i' = i ≫ p) {q : Y' ⟶ X} {q₀ : Y₀' ⟶ X₀} {j : X₀ ⟶ X}
+  (hq : ∀ g y, q (ρ' g y) = q y) (hq₀ : ∀ g y, q₀ (ρ₀' g y) = q₀ y) (hsq' : q₀ ≫ j = i' ≫ q)
+
+/-- **`toInvariantPushforwardPullbackComp` and base change.** Take a square `p₀ ≫ i' = i ≫ p` of
+maps equivariant along `π` (with `i`, `i'` equivariant), maps `q`, `q₀` invariant under `G'` and
+a map `j` with `q₀ ≫ j = i' ≫ q`. Then the pushforward along `j` of the morphism for `p₀` on
+`F₀` is the morphism for `p` on `i'_* F₀`, followed by the map of invariant pushforwards that the
+base change morphism `p^* i'_* F₀ ⟶ i_* p₀^* F₀` induces, once both are read in the invariant
+pushforward of a pushforward through `invariantPushforwardPushforwardIsoOfComm`. On sections, both
+sides send an invariant section of `F₀` to its pullback along `p₀`, restricted. -/
+@[reassoc]
+theorem toInvariantPushforwardPullbackComp_pullbackPushforwardBaseChange :
+    (Sheaf.pushforward _ j).map (toInvariantPushforwardPullbackComp e₀ π p₀ hp₀ q₀ hq₀) ≫
+        (((e₀.comap π).pullback p₀ hp₀).invariantPushforwardPushforwardIsoOfComm i (p ≫ q)
+          (p₀ ≫ q₀) j hi (comp_apply_eq_of_semiconj_of_apply_eq π hp₀ hq₀)
+          (comp_apply_eq_of_semiconj_of_apply_eq π hp hq)
+          (by rw [Category.assoc, hsq', ← Category.assoc, hsq, Category.assoc])).hom =
+      (e₀.invariantPushforwardPushforwardIsoOfComm i' q q₀ j hi' hq₀ hq hsq').hom ≫
+        toInvariantPushforwardPullbackComp (e₀.pushforward i' hi') π p hp q hq ≫
+          invariantPushforwardMap (p ≫ q) (comp_apply_eq_of_semiconj_of_apply_eq π hp hq)
+            ((Sheaf.pullbackPushforwardBaseChange _ hsq).app F₀)
+            (IsHom.comap_pullbackPushforwardBaseChange_app e₀ π hsq hi' hp hp₀ hi) := by
+  refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  ext s
+  obtain ⟨s, rfl⟩ := (ConcreteCategory.bijective_of_isIso
+    (Sheaf.pushforwardObjObjIso j (e₀.invariantPushforward q₀ hq₀) U).inv).2 s
+  apply ((((e₀.comap π).pullback p₀ hp₀).pushforward i hi).invariantPushforwardObjEquiv (p ≫ q)
+    (comp_apply_eq_of_semiconj_of_apply_eq π hp hq) U).injective
+  refine Subtype.ext ?_
+  apply (ConcreteCategory.bijective_of_isIso (Sheaf.pushforwardObjObjIso i
+    ((Sheaf.pullback _ p₀).obj F₀) ((Opens.map (p ≫ q)).obj U)).hom).injective
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app_apply, NatTrans.comp_app_apply,
+    NatTrans.comp_app_apply]
+  -- the left side: the pullback along `p₀` of the invariant section, restricted
+  rw [← ConcreteCategory.comp_apply (Sheaf.pushforwardObjObjIso j _ U).inv,
+    Sheaf.pushforwardObjObjIso_inv_comp_pushforward_map_hom_app, ConcreteCategory.comp_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply]
+  -- the right side: the unit for `p` followed by base change is the unit for `p₀`, restricted
+  have hBC := ConcreteCategory.congr_hom
+    (Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app
+      (ModuleCat.{u} k) hsq F₀ ((Opens.map q).obj U))
+    ((e₀.pushforward i' hi').invariantPushforwardObjEquiv q hq U
+      ((e₀.invariantPushforwardPushforwardIsoOfComm i' q q₀ j hi' hq₀ hq hsq').hom.hom.app (op U)
+        ((Sheaf.pushforwardObjObjIso j (e₀.invariantPushforward q₀ hq₀) U).inv s)))
+  simp only [ConcreteCategory.comp_apply] at hBC
+  -- `refine`, not `rw`: `hBC` is over `p⁻¹ (q⁻¹ U)` and the goal over `(p ≫ q)⁻¹ U`, which agree
+  -- but not syntactically
+  refine Eq.trans ?_ hBC.symm
+  rw [coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply,
+    NatTrans.naturality_apply, Presheaf.pushforward_obj_map,
+    ← ConcreteCategory.comp_apply (((Sheaf.pullback _ p₀).obj F₀).presheaf.map _),
+    ← Functor.map_comp]
+  -- morphisms between two opens are equal by proof irrelevance
+  rfl
+
+end BaseChange
 
 end EquivariantStructure
 

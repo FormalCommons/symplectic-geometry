@@ -17,8 +17,10 @@ Tau Ceti's `Matrix.toEuclideanCLE A hA` is the continuous linear automorphism of
 identifies its underlying continuous linear map. This file gives the same identification for the
 underlying linear equivalence, read as a linear map. It also identifies the continuous linear
 maps of Tau Ceti's `Matrix.UnitaryGroup.toLinearIsometryEquiv A`, for a unitary matrix `A`, and
-of its inverse. Finally, it relates left inverses of a rectangular matrix to complements of its
-image, and shows that such a complement stays one when the matrix moves continuously.
+of its inverse, and shows that two linear equivalences of `EuclideanSpace 𝕜 ι` with a module that
+carry the squared norm to the same function differ by a unitary matrix. Finally, it relates left
+inverses of a rectangular matrix to complements of its image, and shows that such a complement
+stays one when the matrix moves continuously.
 
 ## Main results
 
@@ -28,6 +30,9 @@ image, and shows that such a complement stays one when the matrix moves continuo
   `UnitaryGroup.toLinearIsometryEquiv A` is `Matrix.toEuclideanCLM A`;
   `Matrix.UnitaryGroup.coe_toLinearIsometryEquiv_symm`: that of its inverse is
   `Matrix.toEuclideanCLM (star A)`.
+* `LinearEquiv.exists_unitaryGroup_forall_apply_eq`: two linear equivalences of
+  `EuclideanSpace 𝕜 ι` with a module that carry the squared norm to the same function differ by
+  a unitary matrix.
 * `Matrix.exists_mul_eq_one_and_ker_toEuclideanLin_eq`: an injective matrix `Z` has, for each
   complement `W` of its image, a left inverse with kernel `W`;
   `Matrix.isCompl_range_toEuclideanLin_of_isUnit_mul`: conversely, if `K` has kernel `W` and
@@ -70,6 +75,21 @@ theorem UnitaryGroup.coe_toLinearIsometryEquiv_symm (A : unitaryGroup ι 𝕜) :
   simp only [ContinuousLinearEquiv.coe_coe, LinearIsometryEquiv.coe_toContinuousLinearEquiv]
   rw [← UnitaryGroup.toLinearIsometryEquiv_inv_apply, UnitaryGroup.toLinearIsometryEquiv_apply,
     UnitaryGroup.inv_val, ← ofLp_toEuclideanCLM, WithLp.toLp_ofLp]
+
+/-- Two linear equivalences `L₁ L₂` of `EuclideanSpace 𝕜 ι` with a module `V` that both take
+the Euclidean norm squared to the same function `g` on `V`, `g (Lᵢ u) = ‖u‖ ^ 2`, differ by a
+unitary matrix `A`: `L₁ u = L₂ (A u)` for every `u`. Indeed `L₂⁻¹ ∘ L₁` preserves the norm. -/
+theorem _root_.LinearEquiv.exists_unitaryGroup_forall_apply_eq {V : Type*} [AddCommGroup V]
+    [Module 𝕜 V] (L₁ L₂ : EuclideanSpace 𝕜 ι ≃ₗ[𝕜] V) (g : V → ℝ)
+    (h₁ : ∀ u, g (L₁ u) = ‖u‖ ^ 2) (h₂ : ∀ u, g (L₂ u) = ‖u‖ ^ 2) :
+    ∃ A : unitaryGroup ι 𝕜, ∀ u, L₁ u = L₂ (UnitaryGroup.toLinearIsometryEquiv A u) := by
+  have hn (u : EuclideanSpace 𝕜 ι) : ‖(L₁.trans L₂.symm) u‖ = ‖u‖ := by
+    have h := h₂ ((L₁.trans L₂.symm) u)
+    rw [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply, h₁] at h
+    exact ((pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h).symm
+  refine ⟨UnitaryGroup.ofLinearIsometryEquiv ⟨L₁.trans L₂.symm, hn⟩, fun u ↦ ?_⟩
+  rw [UnitaryGroup.toLinearIsometryEquiv_ofLinearIsometryEquiv, LinearIsometryEquiv.coe_mk,
+    LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
 
 section LeftInverse
 
