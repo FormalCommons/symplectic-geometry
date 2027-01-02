@@ -100,6 +100,8 @@ and `C / (a t - A) = (C / a) / (t - A / a)`.
   solution of `∂̄ u = ∂̄ F₀` on `Ω`, with an added weight and constants independent of it.
 * `SymplecticGeometry.exists_mdifferentiableOn_lintegral_sub_le`: the weighted `L²`
   approximation of `F₀` by a function holomorphic on `Ω`.
+* `SymplecticGeometry.exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le`: the same, when
+  `b e^{-tρ} ≤ β` on `Ω`, with the bound `C β μ(Ω) / (t - A)` for some `C ≥ 0`.
 
 ## References
 
@@ -640,6 +642,46 @@ theorem exists_mdifferentiableOn_lintegral_sub_le {Ω W : Set M} (hΩ : IsOpen �
         ← ENNReal.ofReal_mul (div_nonneg hC.le (sub_pos.2 hat).le)]
       congr 2
       field_simp
+
+/-- **Weighted `L²` approximation, with the volume of `Ω` in the bound.** Under the hypotheses of
+`exists_mdifferentiableOn_lintegral_sub_le`, there are `A` and `C ≥ 0` with the following
+property. Let `t > A`, `F₀` and `b` as there, and `β` a real number with
+`b x e^{-tρ x} ≤ β` for every `x ∈ Ω`. Then some `H : M → ℂ`, holomorphic on `Ω`, satisfies
+`∫_Ω |F₀ - H|² e^{-tρ} dμ ≤ C β μ(Ω) / (t - A)`; the volume `μ(Ω)` is finite, since `Ω` has
+compact closure. -/
+theorem exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le {Ω W : Set M} (hΩ : IsOpen Ω)
+    (hΩc : IsCompact (closure Ω)) (hW : IsOpen W) (hΩW : closure Ω ⊆ W) {ρ : M → ℝ} {c : ℝ}
+    (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
+    (hsp : ∀ p ∈ closure Ω, IsManifoldStrictlyPlurisubharmonicAt E ρ p)
+    (hρc : ∀ x ∈ Ω, ρ x < c) (hfr : ∀ x ∈ frontier Ω, ρ x = c) :
+    ∃ A C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, A < t → ∀ U : Set M, IsOpen U → closure Ω ⊆ U →
+      ∀ F₀ : M → ℂ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ U → ∀ b : M → ℝ,
+      (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x,
+        ‖mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x
+            (SmoothAlmostComplexStructure.ofComplexManifold E M x v)‖ ^ 2 ≤ b x * ‖v‖ ^ 2) →
+      ∀ β : ℝ, (∀ x ∈ Ω, b x * Real.exp (-(t * ρ x)) ≤ β) →
+      ∃ H : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H Ω ∧
+        ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
+            ∂riemannianVolume 𝓘(ℝ, E) M ≤
+          ENNReal.ofReal (C * β * (riemannianVolume 𝓘(ℝ, E) M Ω).toReal / (t - A)) := by
+  obtain ⟨A, C, hsol⟩ := exists_mdifferentiableOn_lintegral_sub_le hΩ hΩc hW hΩW hρ hsp hρc hfr
+  refine ⟨A, max C 0, le_max_right _ _, fun t ht U hU hΩU F₀ hF₀ b hb β hβ ↦ ?_⟩
+  obtain ⟨H, hH, hint⟩ := hsol t ht U hU hΩU F₀ hF₀ b hb
+  refine ⟨H, hH, hint.trans ?_⟩
+  set μ := riemannianVolume 𝓘(ℝ, E) M
+  have hμΩ : μ Ω ≠ ⊤ := ((measure_mono subset_closure).trans_lt hΩc.measure_lt_top).ne
+  have htA : 0 < t - A := sub_pos.2 ht
+  calc _ ≤ ENNReal.ofReal (max C 0 / (t - A)) * (ENNReal.ofReal β * μ Ω) := by
+        gcongr ?_ * ?_
+        · exact ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right (le_max_left _ _) htA.le)
+        · rw [← setLIntegral_const]
+          exact setLIntegral_mono' hΩ.measurableSet fun x hx ↦ ENNReal.ofReal_le_ofReal (hβ x hx)
+    _ = _ := by
+        rw [← ENNReal.ofReal_toReal hμΩ, mul_comm (ENNReal.ofReal β), ← mul_assoc,
+          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+          ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
+        congr 1
+        ring
 
 end Level
 

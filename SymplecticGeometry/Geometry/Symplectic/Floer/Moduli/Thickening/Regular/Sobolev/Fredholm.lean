@@ -310,8 +310,7 @@ theorem isFredholm_sobolevL {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (hr : r
     -- The spaces are given so that their additive groups are found before their instances are
     -- unified with those in the type of `sobolevL`.
     ContinuousLinearMap.IsFredholm (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ r)
-      (F := (∀ _ : Fin (x.domain.length + 1), Lp F r StripSobolev.stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) (sobolevL w Φ hf 𝒜 κ r) := by
+      (F := SobolevFormProduct F 𝒜 r) (sobolevL w Φ hf 𝒜 κ r) := by
   have h2r : (2 : ℝ≥0∞) < r := Fact.out
   exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_prodMap_piMap_add
     (isClosed_sobolevDomain Φ 𝒜 κ r) (fun i ↦ h.isFredholm_weightedOperatorL i h2r.le hr)
@@ -329,8 +328,7 @@ theorem IsAdmissibleWeight.index_sobolevL_eq_sum {δ : ℝ} (h : IsAdmissibleWei
     (hr : r ≠ ⊤) :
     -- The spaces are given as in `isFredholm_sobolevL`.
     ContinuousLinearMap.index (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ r)
-      (F := (∀ _ : Fin (x.domain.length + 1), Lp F r StripSobolev.stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) (sobolevL w Φ hf 𝒜 κ r) =
+      (F := SobolevFormProduct F 𝒜 r) (sobolevL w Φ hf 𝒜 κ r) =
       ∑ i, ((Φ i).weightedOperatorL κ r).index +
         ∑ a, (sphereSobolevSuccL (hf a) (𝒜 a) r 0).index +
         finrank ℝ x.flowLineDirections + ∑ α : A, finrank ℝ α.val.2.E -
@@ -340,11 +338,13 @@ theorem IsAdmissibleWeight.index_sobolevL_eq_sum {δ : ℝ} (h : IsAdmissibleWei
     rw [Module.finrank_pi_fintype ℝ]
     simp
   have hq := Submodule.finrank_quotient_add_finrank x.flowLineDirections
-  rw [ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add
+  -- `refine` and not `rw`: the lemma is stated for a map into the product itself, which is
+  -- `SobolevFormProduct F 𝒜 r` only up to unfolding.
+  refine (ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add
     (isClosed_sobolevDomain Φ 𝒜 κ r) (fun i ↦ h.isFredholm_weightedOperatorL i h2r.le hr)
     (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2r) hr 0)
-    (hasFiniteRange_sobolevFiniteTermL w hf 𝒜) (sobolevL_apply_eq_add w hf 𝒜),
-    finrank_quotient_sobolevDomain, Module.finrank_prod, Module.finrank_pi_fintype ℝ (ι := A)]
+    (hasFiniteRange_sobolevFiniteTermL w hf 𝒜) (sobolevL_apply_eq_add w hf 𝒜)).trans ?_
+  rw [finrank_quotient_sobolevDomain, Module.finrank_prod, Module.finrank_pi_fintype ℝ (ι := A)]
   push_cast
   zify at hq hV
   linarith
