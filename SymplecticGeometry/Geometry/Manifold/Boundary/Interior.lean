@@ -63,7 +63,11 @@ section characterizes it and shows that every orientation of the interior arises
   `Diffeomorph.toHomeomorph_restrictInterior`, `Diffeomorph.restrictInterior_symm`,
   `Diffeomorph.coe_restrictInterior_symm_apply`, `Diffeomorph.restrictInterior_refl` and
   `Diffeomorph.restrictInterior_trans` relate it to the underlying homeomorphism, the inverse,
-  the identity and composition;
+  the identity and composition. The definition, `Diffeomorph.coe_restrictInterior_apply` and
+  the lemmas `_symm`, `_refl` and `_trans` adapt from the boundary to the interior Tau Ceti's
+  `Diffeomorph.restrictBoundary`, `Diffeomorph.coe_restrictBoundary_apply`,
+  `Diffeomorph.restrictBoundary_symm`, `Diffeomorph.restrictBoundary_refl` and
+  `Diffeomorph.restrictBoundary_trans` (`TauCeti/Geometry/Manifold/Boundary/Diffeomorph.lean`);
   `Homeomorph.subtypeVal_comp_restrictInterior` and `Diffeomorph.subtypeVal_comp_restrictInterior`
   say that the restriction commutes with the inclusions.
 * `TauCeti.Manifold.Orientation.eq_interior_iff`: for an orientation `o` of `M`, Tau Ceti's
