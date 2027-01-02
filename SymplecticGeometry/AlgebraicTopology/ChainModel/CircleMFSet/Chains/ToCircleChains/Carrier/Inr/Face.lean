@@ -104,11 +104,11 @@ theorem singularChains_map_lineBundleModelThomCap_apply
       (lineBundleModelThomCap P R e σ m).hom
         ((((singularChains R).map (TopCat.ofHom φ)).f (m + 2)).hom x) := by
   -- `ρ` and `φ` as maps of pairs with empty subspaces.
-  let ρp : TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j × ℂ))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) :=
+  let ρp : TopPair.ofSubset (X := TopCat.of (Y.base.cell j × ℂ)) (∅ : Set (Y.base.cell j × ℂ)) ⟶
+      TopPair.ofSubset (X := TopCat.of (Y.base.cell i × ℂ)) (∅ : Set (Y.base.cell i × ℂ)) :=
     TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _)
-  let φp : TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) :=
+  let φp : TopPair.ofSubset (X := TopCat.of (Y.base.cell j)) (∅ : Set (Y.base.cell j)) ⟶
+      TopPair.ofSubset (X := TopCat.of (Y.base.cell i)) (∅ : Set (Y.base.cell i)) :=
     TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)
   -- The cap product is natural along `ρ` over `φ`.
   have hnat := congr_hom
