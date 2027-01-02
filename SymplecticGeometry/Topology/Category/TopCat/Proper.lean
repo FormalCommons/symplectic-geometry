@@ -17,6 +17,9 @@ stated for the function underlying `TopCat.ofHom (ContinuousMap.subtypeVal s)`. 
 of K-sheaves `TopCat.KSheaf.pushforward f hf` along a morphism `f` of `TopCat` takes a proof `hf`
 of this type; given Mathlib's proof, whose type is that of the bare `Subtype.val`, the terms built
 from it are well typed only by unfolding `TopCat.ofHom`, which `rw` does not do.
+For the same reason, a homeomorphism `e`, as the morphism `TopCat.ofHom e.toContinuousMap`, is
+proper (`Homeomorph.isProperMap_ofHom`), which is Mathlib's `Homeomorph.isProperMap` for that
+function.
 -/
 
 public section
@@ -29,5 +32,12 @@ theorem IsClosed.isProperMap_ofHom_subtypeVal {X : Type u} [TopologicalSpace X] 
     (hs : IsClosed s) : IsProperMap (TopCat.ofHom (ContinuousMap.subtypeVal s)) :=
   -- the function underlying `TopCat.ofHom (ContinuousMap.subtypeVal s)` is `Subtype.val`
   hs.isProperMap_subtypeVal
+
+/-- A homeomorphism `e`, as the morphism `TopCat.ofHom e.toContinuousMap` of `TopCat`, is a proper
+map. -/
+theorem Homeomorph.isProperMap_ofHom {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
+    (e : X ≃ₜ Y) : IsProperMap (TopCat.ofHom e.toContinuousMap) :=
+  -- the function underlying `TopCat.ofHom e.toContinuousMap` is `e`
+  e.isProperMap
 
 end

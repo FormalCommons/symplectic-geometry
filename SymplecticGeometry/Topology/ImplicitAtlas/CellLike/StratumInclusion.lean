@@ -1105,7 +1105,8 @@ theorem
     Functor.whiskerRight_app, Functor.whiskerLeft_app,
     ImplicitAtlas.Core.partialVirtualComplex_map, TopCat.KPresheaf.pushforwardEq_hom_app_app,
     TopCat.KPresheaf.pushforwardComp_inv_app_app,
-    TopCat.KPresheaf.pushforwardIsoPullbackSymm_hom_app_app, TopCat.KPresheaf.pushforward_map_app,
+    TopCat.KPresheaf.pushforwardIsoPullbackSymm_hom_app_app_eq_map,
+    TopCat.KPresheaf.pushforward_map_app,
     Category.assoc]
   -- the remaining maps are typed through pushforwards along composites, which are the iterated
   -- pushforwards only by definition, so their components are rewritten up to unfolding
