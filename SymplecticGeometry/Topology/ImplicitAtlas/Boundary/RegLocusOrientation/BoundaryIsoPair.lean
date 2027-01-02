@@ -29,6 +29,8 @@ isomorphism `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` of the 
   from the regular locus of the boundary atlas at `I` onto `X_I^reg ∩ ∂X_I`, sending each point to
   itself in `T I`. Followed by the inclusion of `X_I^reg ∩ ∂X_I` into `X_I^reg`, it is the
   inclusion `j_I` (`isoOfHomeo_regLocusBoundaryAtlasHomeomorph_hom_comp`).
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryAtlasHomeomorphPreimage I`: the same
+  homeomorphism, with its codomain read as a subset of the subspace `X_I^reg`.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusOrientationSheafBoundaryIso_hom_eq`:
   `regLocusOrientationSheafBoundaryIso` is the identification `j_I^* ≅ θ^* ι^*` of
   `TopCat.Sheaf.pullbackCompIsoOfEq`, `ι` the inclusion of the boundary of the pair, followed by
@@ -106,6 +108,36 @@ theorem isoOfHomeo_regLocusBoundaryAtlasHomeomorph_hom_comp (I : Finset A) :
       TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) := by
   ext y
   simp [coe_regLocusBoundaryAtlasInclusion_apply]
+
+/-- **The regular locus of the boundary atlas as a subset of `X_I^reg`.** The homeomorphism
+`regLocusBoundaryAtlasHomeomorph I`, with its codomain read as the preimage of
+`X_I^reg ∩ ∂X_I` in the subspace `X_I^reg` (`Homeomorph.Set.preimageVal`); it sends each point to
+itself. -/
+def regLocusBoundaryAtlasHomeomorphPreimage (I : Finset A) :
+    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I ≃ₜ
+      (Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I) : Set (𝒜.regLocus I)) :=
+  (𝒜.regLocusBoundaryAtlasHomeomorph I).trans
+    (Homeomorph.Set.preimageVal (𝒜.isManifoldBoundaryPair_regLocus I).subset).symm
+
+/-- `regLocusBoundaryAtlasHomeomorphPreimage` is `regLocusBoundaryAtlasInclusion` followed by the
+inclusion into `X_I^reg`. -/
+theorem coe_regLocusBoundaryAtlasHomeomorphPreimage_apply (I : Finset A)
+    (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
+    (𝒜.regLocusBoundaryAtlasHomeomorphPreimage I y : 𝒜.regLocus I) =
+      𝒜.regLocusBoundaryAtlasInclusion I y := by
+  ext
+  rw [regLocusBoundaryAtlasHomeomorphPreimage, Homeomorph.trans_apply,
+    Homeomorph.Set.preimageVal_symm_apply, coe_regLocusBoundaryAtlasInclusion_apply]
+  exact 𝒜.coe_regLocusBoundaryAtlasHomeomorph_apply I y
+
+/-- The inverse of `regLocusBoundaryAtlasHomeomorphPreimage`, followed by
+`regLocusBoundaryAtlasInclusion`, is the inclusion into `X_I^reg`. -/
+theorem regLocusBoundaryAtlasInclusion_regLocusBoundaryAtlasHomeomorphPreimage_symm_apply
+    (I : Finset A)
+    (x : (Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I) : Set (𝒜.regLocus I))) :
+    𝒜.regLocusBoundaryAtlasInclusion I ((𝒜.regLocusBoundaryAtlasHomeomorphPreimage I).symm x) =
+      x := by
+  rw [← coe_regLocusBoundaryAtlasHomeomorphPreimage_apply, Homeomorph.apply_symm_apply]
 
 variable (k : Type w) [Ring k]
 
