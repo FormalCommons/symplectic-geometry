@@ -218,8 +218,9 @@ The holomorphic Morse lemma on a complex manifold.
   (Mathlib's `IsManifold.mem_maximalAtlas_iff_contMDiffOn` and the holomorphy of
   analytic maps).
 - `isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric`: the
-  converse, from the generalized
-  `LefschetzModel.isInvertible_fderiv_fderiv_quadric` and the first item.
+  converse, from `LefschetzModel.manifoldMorseIndex_re_mul_quadric` and
+  the library's
+  `TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`.
 
 Expected size: 350 lines.
 
@@ -254,11 +255,11 @@ approximation on sublevels of a Stein function from part 78's
 copy of it.
 
 - `IsSteinFunction.exists_mdifferentiableOn_norm_sub_lt_of_lt`: for
-  `c < c₁ < c₂`, `H` holomorphic on `{x | φ x < c₁}` and `ε > 0`, some
-  function holomorphic on `{x | φ x < c₂}` is within `ε` of `H` on
-  `{x | φ x ≤ c}`;
-- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `c < c₁`, `H`
-  holomorphic on `{x | φ x < c₁}` and `ε > 0`, some `f` with
+  `c < c₂`, `H` holomorphic on an open set `U` containing
+  `{x | φ x ≤ c}` and `ε > 0`, some function holomorphic on
+  `{x | φ x < c₂}` is within `ε` of `H` on `{x | φ x ≤ c}`;
+- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `H` holomorphic
+  on an open set containing `{x | φ x ≤ c}` and `ε > 0`, some `f` with
   `MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f` is within `ε` of `H` on
   `{x | φ x ≤ c}`.
 

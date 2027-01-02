@@ -11,6 +11,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.LinearAlgebra.Basis.Fin
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Sobolev.SmoothCutoff
@@ -60,6 +61,9 @@ the test sections in the `W^{k,p}` norm.
   Tau Ceti's `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` does for `k = 1`. For a smooth test
   section and every `p` this is `iteratedJetLp_mem_Wkp`, since `iteratedJetLp` sends the section
   to the class of its iterated jet (`iteratedJetLp_apply`).
+* `Wkp.denseRange_toLpL`: for `1 ≤ p < ∞`, the values of the elements of `W^{k,p}` are dense in
+  `Lᵖ(ℝ × [0, 1], F)`, since they include the classes of the smooth test sections, which are
+  dense by `TauCeti.StripSobolev.dense_contDiff_periodic_eventually_eq_zero`.
 
 ## Proof
 
@@ -795,6 +799,15 @@ theorem toLpL_injective [CompleteSpace F] : Function.Injective (toLpL F p k) := 
 /-- **An element of `W^{k+1,p}` is determined by its `W^{1,p}` part.** -/
 theorem firstOrderL_injective [CompleteSpace F] : Function.Injective (firstOrderL F p k) :=
   fun x y h ↦ toLpL_injective (by rw [← valueL_firstOrderL, ← valueL_firstOrderL, h])
+
+/-- **The value map of `W^{k,p}` has dense range** in `Lᵖ(ℝ × [0, 1], F)` for `1 ≤ p < ∞`: its
+range contains the classes of the smooth test sections, which are dense. -/
+theorem denseRange_toLpL (hp : p ≠ ⊤) : DenseRange (toLpL F p k) := by
+  refine (TauCeti.StripSobolev.dense_contDiff_periodic_eventually_eq_zero hp).mono ?_
+  rintro f ⟨g, hfg, hg, hgp, R, hR⟩
+  refine ⟨toWkp p k ⟨g, hg, hgp, R, fun s t hs ↦ hR (s, t) hs⟩, ?_⟩
+  rw [toLpL_toWkp]
+  exact Lp.ext ((MemLp.coeFn_toLp _).trans hfg.symm)
 
 end Wkp
 

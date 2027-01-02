@@ -1939,12 +1939,11 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   `ThickenedTrajectory.exists_loopChart_cylinderMap_atTop` of
   `EndDecay.lean` with every derivative of `v` bounded for `s > a`:
   `v` solves the Floer equation in the loop chart,
-  `∂ₛ v + J'_t(v) ∂ₜ v = J'_t(v) X_t(v)`, a real Cauchy–Riemann equation
-  whose coefficient `J'_t(v(s, t))` is bounded in `W^{m, ∞}` on windows
-  once `v` is bounded in `C^m`, so `TauCeti.crInteriorEstimate` and Tau
-  Ceti's chain-rule bounds (`Analysis/Sobolev/Local/ChainRule/`) give
-  `v` in `W^{m + 1, q}` on windows, uniformly, and Morrey's estimate
-  `C^m` bounds, by induction on `m`. These bounds are the statements
+  `∂ₛ v + J'_t(v) ∂ₜ v = J'_t(v) X_t(v)`, so
+  `Floer.exists_norm_iteratedFDeriv_le_of_floer_atTop` of
+  `Floer/ExponentialDecay/HigherOrder.lean` bounds every derivative of
+  `v` once its first derivative is bounded (at `-∞` after the reflection
+  `(s, t) ↦ (-s, -t)`). These bounds are the statements
   `exists_loopChart_cylinderMap_bounded_atTop` and `_atBot` of
   `HigherOrder/EndBound.lean`, a file of its own so that `EndDecay.lean`
   stays as it is. Exponential decay of the derivatives is not needed.

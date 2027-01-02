@@ -122,7 +122,7 @@ The subsequences are taken in this order.
    lifts placed at its sources). At every point, the lift of a root with a sphere below it that
    is not constant is among the points of a ghost level from the lifts or from a source of `T`
    where it is placed, since the roots for which the construction does not record this have
-   only constant spheres below them (`SphereComponentLimits.HasNonconstSphereBelow.of_not_imp`).
+   only constant spheres below them (`not_imp_not`).
 
 ## Main definitions
 
@@ -212,7 +212,7 @@ sets `E a d` of levels of `S d` and embeddings `ιE a d : E a d ↪ R.ι` that k
   `z ∈ Z j`, the readings of the `y a` at a level, or in a neck, of `T`
   (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), and otherwise the `y a`
   themselves; or, in both cases, the points of the merged tree of an `a ∈ A` from a source
-  `⟨d, s⟩` (`IsMergedTreePoint`, for the trajectories `x (ψ ν)`). For readings at a level `c`
+  `s` (`IsMergedTreePoint`, for the trajectories `x (ψ ν)`). For readings at a level `c`
   of `T`, the constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the
   base point `wQ` of the tree of rescaled differences, which is not a bubbling point of `c`;
   for readings in the neck above a level `n`, the value `T.sphere n ∞` and the base point
@@ -516,7 +516,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
             Subtype.val (fun _ ↦ rfl) (Sum.forall.2
               ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2, fun _ _ _ _ ↦ trivial⟩)
             (Sum.forall.2 ⟨fun _ _ hZ ↦ ((hZ.comp_strictMono hχ₂').mono fun a ha ↦
-              ha.of_not_imp (hPc a)).compStrictMono hχ₂ (hP z), fun _ _ _ ↦ trivial⟩))))
+              not_imp_not.1 (hPc a) ha).compStrictMono hχ₂ (hP z), fun _ _ _ ↦ trivial⟩))))
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
       (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, E, ι, ιS, _, hPc, hι, hX⟩ ↦
         let ⟨E', ιE, hιE₁, hιE₂⟩ := hιE E ι ιS
@@ -541,7 +541,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
               · rintro _ _ ⟨a, -, rfl⟩
                 exact ⟨a, rfl⟩
               -- `P a` holds, as the spheres below a root without `P` are constant.
-              exact ⟨_, hW a (ha.of_not_imp (hPc a)), rfl⟩⟩⟩)
+              exact ⟨_, hW a (not_imp_not.1 (hPc a) ha), rfl⟩⟩⟩)
       fun h ↦ by
         simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using h }⟩
 

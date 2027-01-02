@@ -29,8 +29,6 @@ on the subsequence, the limits of the levels or the bounds; a
 ## Main definitions
 
 * `Trajectory.SphereComponentLimits`: the structure above.
-* `Trajectory.SphereComponentLimits.HasNonconstSphereBelow`: a component below which, in its own
-  tree or in the tree of a descendant, some sphere is not constant.
 * `Trajectory.SphereComponentLimits.compStrictMono`: the same data along a subsequence.
 * `Trajectory.SphereComponentLimits.ghostLevelPoint`: the point of a component named by a point of
   the plane of a ghost level read from a source of the points of a merged tree, with its unfolding
@@ -43,10 +41,8 @@ on the subsequence, the limits of the levels or the bounds; a
   total energies of the limits of a component and of its descendants add up to at least the
   energy quantum of spheres.
 * `Trajectory.SphereComponentLimits.hasNonconstSphereBelow_of_isStable`: on stable trajectories,
-  every component has a sphere below it that is not constant.
-* `Trajectory.SphereComponentLimits.HasNonconstSphereBelow.of_not_imp`: a statement that can fail
-  at a component only when all the spheres below it are constant holds at a component with a
-  non-constant sphere below it.
+  every component has a sphere below it that is not constant (`Floer.HasNonconstSphereBelow` for
+  the forest `h.p` and the spheres `h.u`).
 
 ## References
 
@@ -221,25 +217,6 @@ theorem le_sum_isAncestor_totalEnergy (h : SphereComponentLimits e δ y c τ)
           (fun d _ ↦ (y ν).sphereEnergy_nonneg _)
           (by simpa using haw)
 
-/-- **A component with a non-constant sphere below it.** Some sphere `h.u d c` of the tree of `a`
-or of one of its descendants `d` is not constant (`Floer.HasNonconstSphereBelow` for the forest
-`h.p` and the spheres `h.u`). On stable trajectories every component has one
-(`hasNonconstSphereBelow_of_isStable`). -/
-def HasNonconstSphereBelow (h : SphereComponentLimits e δ y c τ) (a : Fin h.k) : Prop :=
-  Floer.HasNonconstSphereBelow h.p h.u a
-
-theorem hasNonconstSphereBelow_def (h : SphereComponentLimits e δ y c τ) (a : Fin h.k) :
-    h.HasNonconstSphereBelow a ↔ Floer.HasNonconstSphereBelow h.p h.u a :=
-  Iff.rfl
-
-/-- **A proposition that fails only where the spheres below are constant.** If `P` fails only
-when every sphere of the trees of `a` and of its descendants is constant, then `P` holds at a
-component `a` with a non-constant sphere below it. -/
-theorem HasNonconstSphereBelow.of_not_imp {h : SphereComponentLimits e δ y c τ} {a : Fin h.k}
-    (ha : h.HasNonconstSphereBelow a) {P : Prop}
-    (hP : ¬P → ¬Floer.HasNonconstSphereBelow h.p h.u a) : P :=
-  by_contra fun hnP ↦ hP hnP ((h.hasNonconstSphereBelow_def a).1 ha)
-
 open Classical in
 /-- **Below every component some limit sphere is not constant.** Let `ω` be closed, `M` be
 compact and Hausdorff, and every `y ν` be stable. Every component `a` of the forest `p` has a
@@ -250,15 +227,14 @@ descendants add up to the total energies of the limits
 constant sphere has energy `0`. -/
 theorem hasNonconstSphereBelow_of_isStable [I.Boundaryless] [CompactSpace M] [T2Space M]
     (h : SphereComponentLimits e δ y c τ) (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable)
-    (a : Fin h.k) : h.HasNonconstSphereBelow a := by
+    (a : Fin h.k) : Floer.HasNonconstSphereBelow h.p h.u a := by
   obtain ⟨ħ, hħ0, hħ⟩ := σ.exists_pos_isSphereEnergyQuantum hω
   by_contra hc
   have hle := h.le_sum_isAncestor_totalEnergy hy hħ a
   rw [← sum_isAncestor_sum_energy_eq_sum_totalEnergy σ h.parent_eq h.L h.isBubbleLevelTreeOf a,
     Finset.sum_eq_zero fun d hd ↦ Finset.sum_eq_zero fun c _ ↦ ?_] at hle
   · exact hle.not_gt hħ0
-  have hc' := Floer.not_hasNonconstSphereBelow_iff.1 ((h.hasNonconstSphereBelow_def a).not.1 hc)
-  obtain ⟨m, hm⟩ := hc' d (Finset.mem_filter.1 hd).2 c
+  obtain ⟨m, hm⟩ := Floer.not_hasNonconstSphereBelow_iff.1 hc d (Finset.mem_filter.1 hd).2 c
   rw [hm, SmoothTwoForm.energy_const]
 
 /-- **The limits of the sphere components along a subsequence.** The same forest, levels,
@@ -346,18 +322,18 @@ theorem compStrictMono_u : (h.compStrictMono hχ).u = h.u :=
 theorem compStrictMono_η' : (h.compStrictMono hχ).η' = h.η' :=
   rfl
 
-@[simp]
 theorem hasNonconstSphereBelow_compStrictMono {a : Fin (h.compStrictMono hχ).k} :
-    (h.compStrictMono hχ).HasNonconstSphereBelow a ↔ h.HasNonconstSphereBelow a :=
+    Floer.HasNonconstSphereBelow (h.compStrictMono hχ).p (h.compStrictMono hχ).u a ↔
+      Floer.HasNonconstSphereBelow h.p h.u a :=
   Iff.rfl
 
 /-! ### The points of the ghost levels -/
 
-/-- **The point of a ghost level.** For a source `⟨d, s⟩` of the points of the merged trees of
-the trees `h.S`, centres `c ν` and scales `ε ν` of a level, and a point `w` of the plane, the point
-of the component `h.f ν d` at step `ν` named by the rescaled point `c ν + ε ν • w`: through
-`h.g ν d`, for `s = (c₀, Rd, q)`, a point of `ℂ` whose reading `Rd c₀ ν` is the rescaled point
-when there is one, chosen by `Function.invFunOn` on the points of `ℂ`.
+/-- **The point of a ghost level.** For a source `⟨d, c₀, Rd, q⟩` of the points of the merged trees
+of the trees `h.S`, centres `c ν` and scales `ε ν` of a level, and a point `w` of the plane, the
+point of the component `h.f ν d` at step `ν` named by the rescaled point `c ν + ε ν • w`: through
+`h.g ν d`, a point of `ℂ` whose reading `Rd c₀ ν` is the rescaled point when there is one,
+chosen by `Function.invFunOn` on the points of `ℂ`.
 
 The choice never takes `∞` when a point of `ℂ` has the same reading.
 So for the readings of a `BubbleLevelTree.ReadingsAndCentres` at an image `fB z i` of a level of a
@@ -366,17 +342,17 @@ point, at a step at which the rescaling at `i` of the rescaled point is `0` the 
 the node `∞` (`ghostLevelPoint_fB`). -/
 noncomputable def ghostLevelPoint (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
-  h.g ν s.1
-    (Function.invFunOn (s.2.2.1 s.2.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
+  h.g ν s.component
+    (Function.invFunOn (s.readings s.level ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
 
 theorem ghostLevelPoint_def (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) :
     h.ghostLevelPoint s c ε w ν =
-      h.g ν s.1
-        (Function.invFunOn (s.2.2.1 s.2.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
+      h.g ν s.component (Function.invFunOn (s.readings s.level ν) (Set.range ((↑) : ℂ → OnePoint ℂ))
+        (c ν + ε ν • w)) :=
   (rfl)
 
-/-- For the source `⟨d, (c₀, Rd, q)⟩`, the point of a ghost level is `h.g ν d` of the point
+/-- For the source `⟨d, c₀, Rd, q⟩`, the point of a ghost level is `h.g ν d` of the point
 that `Function.invFunOn` picks on the points of `ℂ` for the reading `Rd c₀ ν` at the rescaled
 point `c ν + ε ν • w`. -/
 @[simp]
@@ -393,13 +369,10 @@ step `ν` the point of the ghost level of the data from `s` at step `χ ν`. -/
 theorem ghostLevelPoint_compStrictMono (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) :
     (h.compStrictMono hχ).ghostLevelPoint (s.comp χ) (c ∘ χ) (ε ∘ χ) w ν =
-      h.ghostLevelPoint s c ε w (χ ν) := by
-  -- `MergedTreeSource.comp` is not exposed outside `Forest.lean`, so the two sides are not
-  -- equal by `rfl` until `comp_mk` is applied. It takes `erw`: `s.comp χ` is a source of
-  -- `(h.compStrictMono hχ).S`, which is `h.S` only after unfolding `compStrictMono`.
-  obtain ⟨d, c₀, Rd, q⟩ := s
-  erw [MergedTreeSource.comp_mk]
-  rfl
+      h.ghostLevelPoint s c ε w (χ ν) :=
+  -- Not by rewriting with `ghostLevelPoint_def` and `compStrictMono_g`: `s.comp χ` is a source
+  -- of `(h.compStrictMono hχ).S`, whose type is that of `s` only by `compStrictMono_S`.
+  (rfl)
 
 end SphereComponentLimits
 
