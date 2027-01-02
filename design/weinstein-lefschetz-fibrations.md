@@ -633,11 +633,10 @@ for a Stein domain $V$ with a Morse function $\psi$. The route of
     open set $U$ below its collar, which contains every critical point of
     $\varphi$ in $\{\psi\le0\}$, and makes $\varphi$ and $\psi$ both
     increase along $X_\varphi$ = `dCLiouvilleField φ` on the collar
-    $\{\psi\le0\}\setminus U$. Neither
-    `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` nor
-    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` returns
-    this yet; both statements are extended to return $U$, $a$, $b$ and the
-    two inequalities (build order, item 12).
+    $\{\psi\le0\}\setminus U$. Both
+    `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` and
+    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` return
+    this as `AffineNearCriticalPoints` (`BoundaryRescaling.lean`).
   - *The perturbation.* The birth–death points of $\varphi$ in
     $\{\psi\le0\}$ are finitely many. At each, $p$, take a
     `BirthDeathChart` of $\varphi$ with chart $e$, normal form $N$ and
