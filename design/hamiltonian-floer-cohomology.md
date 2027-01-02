@@ -2611,14 +2611,13 @@ weighted as the piece says. So the norms of this file are seminorms on
 the product, over the pieces, of these spaces: the sum of the seminorms
 of the components. They are not seminorms on sections of the glued
 domain itself, since the derivatives that the `W^{1,r}` pieces measure
-belong to the representatives, and the space of `W^{1,r}` sections of
-the glued domain is built only in `Gluing/Section.lean`, after this
-file. Two families of representatives of the same section, or of the
-same one-form, have the same sum: on each piece their values agree
-almost everywhere, hence so do their derivatives, by Stampacchia's
-theorem. `Gluing/Section.lean` measures an element of the glued
-`sobolevDomain` through the family of representatives that it reads
-off that element.
+belong to the representatives, and the spaces of sections of the glued
+domain are built only in `Gluing/GluedSpace.lean` (building issue 15),
+after this file. Two families of representatives of the same section,
+or of the same one-form, have the same sum: on each piece their values
+agree almost everywhere, hence so do their derivatives, by Stampacchia's
+theorem. `Gluing/GluedSpace.lean` reads the family of representatives
+off each element of its spaces, and measures the element through it.
 
 The file proves two things about these norms. First, the Hardy
 bound, in an `Analysis/` file of its own
@@ -2637,12 +2636,11 @@ on the disc, with constants that depend on `ρ₀` and `r` (this is why
 `g = 0` is equivalent to that of `x.sobolevDomain`, with constants that
 depend on `x` and `r` only. So nothing changes at `g = 0`: `sobolevL`,
 its kernel and `surjective_gluingSectionDeriv_iff` are the same in
-either norm. That for each fixed `g` the norms are equivalent to those
-of the glued `sobolevDomain` and of its codomain, so that the spaces,
-their completeness and the Fredholm property are unchanged, is proved in
-`Gluing/Section.lean`, which builds that space from the glued frames;
-its constants may depend on `g`, so the uniform statements below are
-made in these norms and not in the others.
+either norm. At other `g` the spaces are complete by
+`Gluing/GluedSpace.lean` (building issue 15), and the Fredholm property
+at each `g` comes from the squares of *Comparisons across classes* and
+`index_gluingSectionDeriv_eq`; the uniform statements below are made in
+these norms.
 
 In these norms the test above does not defeat the estimate: the motion
 acts only on fixed annuli of the cores, where its defect is `O(d)`. On a
