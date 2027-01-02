@@ -486,7 +486,6 @@ theorem exists_diffeomorph_mpullbackDCSegment {φ : C^∞⟮𝓘(ℝ, E), M; ℝ
           (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
           (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x =
             Real.exp (-τ (Ψ.symm x)) • mvfderiv 𝓘(ℝ, E) φ x) ∧
-          criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
           Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)) ∧
           (∀ s x, ρ x ≤ 0 → ((mextDerivₗ 𝓘(ℝ, E) 1
             (mpullbackDCSegment Ψ Ψ.contMDiff φ ψ s)).bilinFormAt x).Nondegenerate) ∧
@@ -508,10 +507,10 @@ theorem exists_diffeomorph_mpullbackDCSegment {φ : C^∞⟮𝓘(ℝ, E), M; ℝ
   have hKv : IsCompact (φ ⁻¹' Iic v) := hΨK ▸ hK.image Ψ.continuous
   have hvc (x : M) (hx : φ x = v) : x ∉ criticalPoints 𝓘(ℝ, E) φ := fun hcx ↦
     (hv x (hc hcx).le).ne hx
-  obtain ⟨ψ, U', -, hKU', hψ, hψK, hψL, hψw, hψc, hψA⟩ :=
+  obtain ⟨ψ, U', -, hKU', hψ, hψK, hψL, hψw, hψA⟩ :=
     exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul hKv hU hKU hφ hvc
       (w := w) fun x ↦ Real.exp_pos _
-  refine ⟨ψ, fun x hx ↦ hψ x (hKU' hx), hψK, hψL, hψw, hψc, hψA, fun s x hx ↦ ?_,
+  refine ⟨ψ, fun x hx ↦ hψ x (hKU' hx), hψK, hψL, hψw, hψA, fun s x hx ↦ ?_,
     fun s x hx ↦ ?_, fun s x hx ↦ ?_⟩
   · have hx' : Ψ x ∈ φ ⁻¹' Iic v := hΨK ▸ mem_image_of_mem Ψ hx
     exact nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment Ψ.contMDiff
@@ -552,7 +551,6 @@ theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), 
           (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
           (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x =
             Real.exp (-τ (Ψ.symm x)) • mvfderiv 𝓘(ℝ, E) φ x) ∧
-          criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
           Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)) ∧
           ∃ (Λ : unitInterval → SmoothForm 𝓘(ℝ, E) M ℝ 1) (μ : unitInterval → M → ℝ),
             IsSmoothFamily (𝓡∂ 1) Λ ∧
@@ -568,9 +566,9 @@ theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), 
             ∀ r x, ρ x = 0 → (Λ r).val x = μ r x •
               ((ofComplexManifold E M).covectorComplexStructure
                 (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x := by
-  obtain ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, hΨφ, ψ, hψ, hψK, hψL, hψw, hψc, hψA, hnd,
+  obtain ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, hΨφ, ψ, hψ, hψK, hψL, hψw, hψA, hnd,
     hout, hval⟩ := hW.exists_diffeomorph_mpullbackDCSegment hK hρ hc hv hU hKU hφ
-  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψc, hψA, ?_⟩
+  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψA, ?_⟩
   set lφ := (ofComplexManifold E M).covectorComplexStructure
     (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))
   obtain ⟨τ', hτ'⟩ : ∃ τ' : C^∞⟮𝓘(ℝ, E), M; ℝ⟯, ⇑τ' = τ := ⟨⟨τ, hτ⟩, rfl⟩
@@ -662,7 +660,6 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
       Θ '' (ρ ⁻¹' Iic 0) = ψ ⁻¹' Iic 0 ∧ Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0} ∧
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
       Nonempty (AffineNearCriticalPoints φ ψ (ψ ⁻¹' Iic 0)) ∧
       ∀ x, ρ x ≤ 0 →
         (SmoothForm.mpullback Θ Θ.contMDiff (mextDerivₗ 𝓘(ℝ, E) 1
@@ -679,7 +676,7 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
   obtain ⟨b, hb⟩ := (hK.image φ.contMDiff.continuous).bddAbove
   have hv (x : M) (hx : ρ x ≤ 0) : φ x < b + 1 :=
     (hb (mem_image_of_mem φ hx)).trans_lt (lt_add_one b)
-  obtain ⟨τ, -, -, -, -, Ψ, -, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψc, hψA, Λ, μ, hΛ, hΛ0, hΛ1,
+  obtain ⟨τ, -, -, -, -, Ψ, -, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψA, Λ, μ, hΛ, hΛ0, hΛ1,
     hnd, hout, hμ, hμpos, hμ0, hμ1, hΛμ⟩ :=
     hW.exists_diffeomorph_isSmoothFamily_mpullback hK hρ hc hv isOpen_univ (subset_univ _)
       fun x _ ↦ hφ.isStrictlyPlurisubharmonic x
@@ -706,7 +703,6 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
   set Θ := (Φ.timeSlice 1).trans Ψ
   have hΘc : ⇑Θ = Ψ ∘ Φ.timeSlice 1 := Diffeomorph.coe_trans _ _
   refine ⟨ψ, Θ, ?_, ?_, fun x hx ↦ hψ x ((hψK x).1 hx), fun x hx hcx ↦ ?_,
-    fun x hx ↦ hψc ⟨hx.1, (hψK x).1 hx.2⟩,
     (show ψ ⁻¹' Iic 0 = φ ⁻¹' Iic (b + 1) from Set.ext hψK) ▸ hψA, fun x hx ↦ ?_⟩
   · rw [hΘc, image_comp, hΦK, hΨK]
     exact Set.ext fun x ↦ (hψK x).symm

@@ -20864,7 +20864,7 @@ convex combination of `dφ₂` and `dφ₃`, both positive on `X_φ` in
 the collar. The statement returns this as
 `AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)`, and its critical
 points in `{φ ≤ v}` are those of `φ` by
-`AffineNearCriticalPoints.criticalPoints_inter_subset_criticalPoints`.
+`AffineNearCriticalPoints.criticalPoints_inter_eq`.
 Outside `{φ ≤ v}` the function
 is at least `φ₂ > 0`; inside it is negative for a small smoothing
 width. In
@@ -20881,7 +20881,6 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       (∀ x ∈ U', IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
       (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x = w x • mvfderiv 𝓘(ℝ, E) φ x) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
       Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v))
 ```
 
@@ -21002,7 +21001,6 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq
       Θ '' (ρ ⁻¹' Iic 0) = ψ ⁻¹' Iic 0 ∧ Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0} ∧
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
       Nonempty (AffineNearCriticalPoints φ ψ (ψ ⁻¹' Iic 0)) ∧
       ∀ x, ρ x ≤ 0 →
         (SmoothForm.mpullback Θ Θ.contMDiff ω_ψ).val x = ω_φ.val x

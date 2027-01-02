@@ -25,8 +25,8 @@ import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 Let `φ` be a smooth function on a complex manifold, strictly plurisubharmonic near a compact
 sublevel set `K = {φ ≤ v}` whose level `{φ = v}` contains no critical point, and let `w` be a
 smooth positive function. We build a smooth function `ψ`, strictly plurisubharmonic near `K`,
-with `{ψ ≤ 0} = K`, `{ψ = 0} = {φ = v}`, `dψ = w dφ` at the points of `{φ = v}`, and no
-critical point in `K` other than those of `φ`
+with `{ψ ≤ 0} = K`, `{ψ = 0} = {φ = v}`, `dψ = w dφ` at the points of `{φ = v}`, and the
+same critical points in `K` as `φ`
 (`SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul`).
 This is Lemma 19 of [Giroux2017], corrected as `ERRATA.md` records.
 
@@ -48,14 +48,14 @@ is strictly plurisubharmonic on `K`
 the critical points of `φ` in `K`; at the other points of `K` its differential is a convex
 combination of `dφ₂` and `dφ₃`, both positive on `X`
 (`MDifferentiableAt.mvfderiv_smoothedMax_apply_pos`). So its critical points in `K` are those
-of `φ` (`SymplecticGeometry.AffineNearCriticalPoints.criticalPoints_inter_subset_criticalPoints`).
+of `φ` (`SymplecticGeometry.AffineNearCriticalPoints.criticalPoints_inter_eq`).
 
 ## Main declarations
 
 * `SymplecticGeometry.AffineNearCriticalPoints`: an open set around the critical points of `φ`
   on which `ψ = a φ + b` with `a > 0`, such that off it both `φ` and `ψ` increase along the
-  Liouville field of `φ`. Then the critical points of `ψ` in `K` are critical points of `φ`
-  (`SymplecticGeometry.AffineNearCriticalPoints.criticalPoints_inter_subset_criticalPoints`).
+  Liouville field of `φ`. Then `ψ` and `φ` have the same critical points in `K`
+  (`SymplecticGeometry.AffineNearCriticalPoints.criticalPoints_inter_eq`).
 * `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul`: the
   function `ψ` above, with an `AffineNearCriticalPoints` for `K`.
 
@@ -79,9 +79,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
 /-- Data exhibiting a function `ψ` as an increasing affine function of `φ` near the critical
-points of `φ` in a set `K`: an open set `set` containing them and reals `slope > 0` and
-`intercept` with `ψ = slope * φ + intercept` on `set`, such that at the points of `K` outside
-`set` both `φ` and `ψ` increase along the Liouville field `dCLiouvilleField φ` of `φ`. -/
+points of `φ` in a set `K`: an open set `set` and reals `slope > 0` and `intercept` with
+`ψ = slope * φ + intercept` on `set`, such that at the points of `K` outside `set` both `φ` and
+`ψ` increase along the Liouville field `dCLiouvilleField φ` of `φ`. So `set` contains the critical
+points of `φ` in `K` (`AffineNearCriticalPoints.criticalPoints_inter_subset`). -/
 structure AffineNearCriticalPoints (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (ψ : M → ℝ) (K : Set M) where
   /-- The open set on which `ψ` is affine in `φ`. -/
   set : Set M
@@ -92,39 +93,56 @@ structure AffineNearCriticalPoints (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (ψ : 
   isOpen_set : IsOpen set
   slope_pos : 0 < slope
   apply_eq : ∀ x ∈ set, ψ x = slope * φ x + intercept
-  criticalPoints_inter_subset : criticalPoints 𝓘(ℝ, E) φ ∩ K ⊆ set
-  mvfderiv_apply_dCLiouvilleField_pos :
+  /-- Off `set`, in `K`, the function `φ` increases along its Liouville field. -/
+  mvfderiv_apply_dCLiouvilleField_pos_left :
     ∀ x ∈ K \ set, 0 < mvfderiv 𝓘(ℝ, E) φ x (dCLiouvilleField φ x)
-  mvfderiv_apply_dCLiouvilleField_pos' :
+  /-- Off `set`, in `K`, the function `ψ` increases along the Liouville field of `φ`. -/
+  mvfderiv_apply_dCLiouvilleField_pos_right :
     ∀ x ∈ K \ set, 0 < mvfderiv 𝓘(ℝ, E) ψ x (dCLiouvilleField φ x)
 
-omit [FiniteDimensional ℂ E] in
+namespace AffineNearCriticalPoints
+
+omit [FiniteDimensional ℂ E]
+
+variable {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {ψ : M → ℝ} {K : Set M}
+
+/-- The open set of `AffineNearCriticalPoints φ ψ K` contains the critical points of `φ` in `K`. -/
+theorem criticalPoints_inter_subset (A : AffineNearCriticalPoints φ ψ K) :
+    criticalPoints 𝓘(ℝ, E) φ ∩ K ⊆ A.set := fun y ⟨hyc, hyK⟩ ↦ by_contra fun hy ↦
+  notMem_criticalPoints_of_mvfderiv_apply_pos
+    (A.mvfderiv_apply_dCLiouvilleField_pos_left y ⟨hyK, hy⟩) hyc
+
 /-- If `ψ` is affine in `φ` near the critical points of `φ` in `K`, as
-`AffineNearCriticalPoints φ ψ K` says, then every critical point of `ψ` in `K` is a critical
-point of `φ`. -/
-theorem AffineNearCriticalPoints.criticalPoints_inter_subset_criticalPoints
-    {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {ψ : M → ℝ} {K : Set M} (A : AffineNearCriticalPoints φ ψ K) :
-    criticalPoints 𝓘(ℝ, E) ψ ∩ K ⊆ criticalPoints 𝓘(ℝ, E) φ := by
-  rintro y ⟨hyc, hyK⟩
+`AffineNearCriticalPoints φ ψ K` says, then `ψ` and `φ` have the same critical points in `K`. -/
+theorem criticalPoints_inter_eq (A : AffineNearCriticalPoints φ ψ K) :
+    criticalPoints 𝓘(ℝ, E) ψ ∩ K = criticalPoints 𝓘(ℝ, E) φ ∩ K := by
+  ext y
+  refine and_congr_left fun hyK ↦ ?_
   by_cases hy : y ∈ A.set
   · have h : ψ =ᶠ[𝓝 y] fun z ↦ (A.slope • ⇑φ) z + A.intercept :=
       Filter.eventually_of_mem (A.isOpen_set.mem_nhds hy) fun z hz ↦ by
         simp [A.apply_eq z hz]
-    rw [mem_criticalPoints, h.mvfderiv_eq, mvfderiv_add_const, mvfderiv_const_smul_field] at hyc
-    exact mem_criticalPoints.2 ((smul_eq_zero.1 hyc).resolve_left A.slope_pos.ne')
-  · exact (notMem_criticalPoints_of_mvfderiv_apply_pos
-      (A.mvfderiv_apply_dCLiouvilleField_pos' y ⟨hyK, hy⟩) hyc).elim
+    rw [mem_criticalPoints, mem_criticalPoints, h.mvfderiv_eq, mvfderiv_add_const,
+      mvfderiv_const_smul_field, smul_eq_zero, or_iff_right A.slope_pos.ne']
+  · exact iff_of_false
+      (notMem_criticalPoints_of_mvfderiv_apply_pos
+        (A.mvfderiv_apply_dCLiouvilleField_pos_right y ⟨hyK, hy⟩))
+      (notMem_criticalPoints_of_mvfderiv_apply_pos
+        (A.mvfderiv_apply_dCLiouvilleField_pos_left y ⟨hyK, hy⟩))
+
+end AffineNearCriticalPoints
 
 /-- **Rescaling a strictly plurisubharmonic function along a regular level.** Let `φ` be a smooth
 function on a complex manifold, strictly plurisubharmonic on an open set `U` containing the
 compact sublevel set `{φ ≤ v}`, with no critical point on `{φ = v}`, and let `w` be a smooth
 positive function. Then there are a smooth `ψ` and an open set `U' ⊇ {φ ≤ v}` on which `ψ` is
-strictly plurisubharmonic, such that `{ψ ≤ 0} = {φ ≤ v}`, `{ψ = 0} = {φ = v}`,
-`dψ = w dφ` at the points of `{φ = v}`, and every critical point of `ψ` in `{φ ≤ v}` is a
-critical point of `φ`. Moreover `ψ` is an increasing affine function of `φ` on an open set
-containing the critical points of `φ` in `{φ ≤ v}`, and at the other points of `{φ ≤ v}` both
-`φ` and `ψ` increase along `dCLiouvilleField φ` (`AffineNearCriticalPoints`). This is
-[Giroux2017], Lemma 19, corrected. -/
+strictly plurisubharmonic, such that `{ψ ≤ 0} = {φ ≤ v}`, `{ψ = 0} = {φ = v}` and
+`dψ = w dφ` at the points of `{φ = v}`. Moreover `ψ` is an increasing affine function of `φ` on
+an open set containing the critical points of `φ` in `{φ ≤ v}`, and at the other points of
+`{φ ≤ v}` both `φ` and `ψ` increase along `dCLiouvilleField φ` (`AffineNearCriticalPoints`), so
+that `ψ` and `φ` have the same critical points in `{φ ≤ v}`
+(`AffineNearCriticalPoints.criticalPoints_inter_eq`). This is [Giroux2017], Lemma 19,
+corrected. -/
 theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
     {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {v : ℝ} (hK : IsCompact (φ ⁻¹' Iic v))
     {U : Set M} (hU : IsOpen U) (hKU : φ ⁻¹' Iic v ⊆ U)
@@ -135,7 +153,6 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       (∀ x ∈ U', IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
       (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x = w x • mvfderiv 𝓘(ℝ, E) φ x) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
       Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)) := by
   classical
   have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
@@ -304,12 +321,9 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
     refine ⟨φ ⁻¹' Iio (v - δ) ∪ {y | φ₂ y + ε < φ₃ y}, a, b - a * v,
       (isOpen_Iio.preimage hφs.continuous).union
         (isOpen_lt (hφ₂s.continuous.add continuous_const) hφ₃s.continuous),
-      hapos, fun y hy ↦ ?_, fun y ⟨hyc, hy⟩ ↦ ?_, fun y ⟨hy, hyU⟩ ↦ ?_, fun y ⟨hy, hyU⟩ ↦ ?_⟩
+      hapos, fun y hy ↦ ?_, fun y ⟨hy, hyU⟩ ↦ ?_, fun y ⟨hy, hyU⟩ ↦ ?_⟩
     · rw [hφ₃ψ hy, hφ₃y]
       ring
-    · -- A critical point of `φ` is not in the collar, where `dφ (X) > 0`.
-      exact Or.inl (not_le.1 fun h ↦
-        notMem_criticalPoints_of_mvfderiv_apply_pos (hcollar h hy).2.2.2.2 hyc)
     · exact (hcollar (not_lt.1 fun h ↦ hyU (Or.inl h)) hy).2.2.2.2
     · have h1 : v - δ ≤ φ y := not_lt.1 fun h ↦ hyU (Or.inl h)
       have hyO := hcollar h1 hy
@@ -321,8 +335,6 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
   refine ⟨⟨ψf, hψs⟩, {y | IsManifoldStrictlyPlurisubharmonicAt E ψf y},
     isOpen_setOf_isManifoldStrictlyPlurisubharmonicAt (hψs.of_le (by simp)),
     fun y hy ↦ hψK hy, fun y hy ↦ hy, fun y ↦ ?_, fun y ↦ ?_, fun y hy ↦ ?_,
-    -- The critical points of `ψ` in `{φ ≤ v}` are those of `φ₃` in the open set above.
-    by rw [ContMDiffMap.coeFn_mk]; exact A.criticalPoints_inter_subset_criticalPoints,
     by rw [ContMDiffMap.coeFn_mk]; exact ⟨A⟩⟩
   · rw [ContMDiffMap.coeFn_mk]
     rcases lt_trichotomy (φ y) v with h | h | h
