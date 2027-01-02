@@ -10,10 +10,13 @@ public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
+import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
+import Mathlib.Geometry.Manifold.Algebra.Monoid
 import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Analysis.Complex.LeviForm.LogNormSqAdd.Cutoff
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 
 /-!
 # A smooth weight on a manifold with an approximate logarithmic pole at a point
@@ -51,9 +54,19 @@ the closed support of `χ`.
   continuous Riemannian metric `⟪·, ·⟫` on the real tangent spaces, and `L` compact and closed,
   one `B ≥ 0` gives `-B ⟪v, v⟫ ≤ Re L_{ψ_δ}(x)(v, v)` for every `δ ∈ (0, 1]`, every `x` and every
   tangent vector `v` at `x`.
+* For finitely many points `p i`, `i ∈ s`, each with its own `T i`, `χ i` and set `Lᵢ`, the sum
+  `Ψ_δ = ∑ i ∈ s, ψᵢ_δ` of their weights has the same properties:
+  `SymplecticGeometry.support_sum_logPoleWeight_subset` (support in `⋃ i ∈ s, Lᵢ`),
+  `SymplecticGeometry.contMDiff_sum_logPoleWeight`,
+  `SymplecticGeometry.sum_logPoleWeight_eventuallyEq` and
+  `SymplecticGeometry.exp_neg_sum_logPoleWeight_eventuallyEq` (the local form near each `p i`,
+  where the `Lᵢ` are closed and pairwise disjoint),
+  `SymplecticGeometry.monotoneOn_sum_logPoleWeight`,
+  `SymplecticGeometry.exists_abs_sum_logPoleWeight_le` (outside a neighbourhood of every `p i`)
+  and `SymplecticGeometry.exists_neg_mul_inner_le_re_manifoldLeviForm_sum_logPoleWeight`.
 
-Each of these is the corresponding fact of `Cutoff.lean` carried through `z`. For smoothness,
-the weight is a smooth function on `E` read in `z`, a chart of the maximal atlas
+Each result for one point is the corresponding fact of `Cutoff.lean` carried through `z`. For
+smoothness, the weight is a smooth function on `E` read in `z`, a chart of the maximal atlas
 (`centeredExtChartAt_mem_maximalAtlas`), and extended by `0`; its closed support lies in the
 closed set `L`, so in the source of `z`, and Tau Ceti's
 `OpenPartialHomeomorph.contMDiff_indicator_comp_extend_of_tsupport_subset` applies. A cut-off `χ`
@@ -71,6 +84,11 @@ On the compact `L` the coordinates `u` of a tangent vector `v` in the chart at `
 `‖u‖ ≤ K ‖v‖` for one `K` (Tau Ceti's
 `Bundle.Trivialization.exists_norm_continuousLinearMapAt_le_of_isCompact`). Off the closed `L`
 the weight vanishes near `x`, so its Levi form at `x` is `0`.
+
+The results on sums follow term by term from those for one point. Near `p i`, the weights at
+the other points vanish, since `p i ∈ Lᵢ` lies outside the closed `Lⱼ`, `j ≠ i`. The Levi forms
+add (`TauCeti.manifoldLeviForm_sum`), so the bounds `Bᵢ` add up to one for `Ψ_δ`; this needs no
+disjointness.
 
 ## References
 
@@ -296,6 +314,148 @@ theorem exists_neg_mul_inner_le_re_manifoldLeviForm_logPoleWeight
     exact mul_nonneg (by positivity) real_inner_self_nonneg
 
 end LeviForm
+
+/-! ### Sums of weights at finitely many points -/
+
+section Sum
+
+variable {κ : Type*}
+
+/-- **The support of a sum of weights.** The support of `∑ i ∈ s, ψᵢ`, with `ψᵢ` the weight at
+`p i`, lies in the union of the sets `Lᵢ` of points of the source of the centred chart `zᵢ` at
+`p i` that `zᵢ` sends into `tsupport (χ i)`; none of them depends on `δ`. -/
+theorem support_sum_logPoleWeight_subset (s : Finset κ) (p : κ → M) (T : κ → E ≃L[ℂ] (ι → ℂ))
+    (χ : κ → E → ℝ) (δ : ℝ) :
+    Function.support (∑ i ∈ s, logPoleWeight (p i) (T i) (χ i) δ) ⊆
+      ⋃ i ∈ s, (centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
+        centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i) := by
+  rw [Finset.sum_fn]
+  exact (Finset.support_sum s _).trans
+    (biUnion_mono subset_rfl fun i _ ↦ support_logPoleWeight_subset (p i) (T i) (χ i) δ)
+
+/-- **Smoothness of a sum of weights.** If each `χ i`, `i ∈ s`, is `C^k`, each set `Lᵢ` of points
+of the source of the centred chart `zᵢ` at `p i` that `zᵢ` sends into `tsupport (χ i)` is closed,
+and `δ ≠ 0`, then `∑ i ∈ s, ψᵢ` is `C^k` on `M`. -/
+theorem contMDiff_sum_logPoleWeight {k : WithTop ℕ∞} [IsManifold 𝓘(ℝ, E) k M] {s : Finset κ}
+    {p : κ → M} {T : κ → E ≃L[ℂ] (ι → ℂ)} {χ : κ → E → ℝ}
+    (hχ : ∀ i ∈ s, ContDiff ℝ k (χ i))
+    (hL : ∀ i ∈ s, IsClosed ((centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i)))
+    (hδ : δ ≠ 0) :
+    ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) k (∑ i ∈ s, logPoleWeight (p i) (T i) (χ i) δ) :=
+  contMDiff_finsetSum' fun i hi ↦ contMDiff_logPoleWeight (hχ i hi) (hL i hi) hδ
+
+/-- **A sum of weights near one of its points.** Let `i ∈ s` with `χ i = 1` near `0`, and let the
+sets `Lⱼ`, `j ∈ s`, of points of the source of the centred chart `zⱼ` at `p j` that `zⱼ` sends
+into `tsupport (χ j)` be closed and pairwise disjoint. Then near `p i`, `∑ j ∈ s, ψⱼ` is
+`(n + 1) log (|zᵢ x|² + δ²)`. -/
+theorem sum_logPoleWeight_eventuallyEq {s : Finset κ} {p : κ → M} {T : κ → E ≃L[ℂ] (ι → ℂ)}
+    {χ : κ → E → ℝ} {i : κ} (hi : i ∈ s) (hχ : χ i =ᶠ[𝓝 0] 1)
+    (hL : ∀ j ∈ s, IsClosed ((centeredExtChartAt 𝓘(ℝ, E) (p j)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p j) ⁻¹' tsupport (χ j)))
+    (hdisj : (s : Set κ).PairwiseDisjoint fun j ↦ (centeredExtChartAt 𝓘(ℝ, E) (p j)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p j) ⁻¹' tsupport (χ j))
+    (δ : ℝ) :
+    (∑ j ∈ s, logPoleWeight (p j) (T j) (χ j) δ) =ᶠ[𝓝 (p i)] fun x ↦
+      (Module.finrank ℂ E + 1) *
+        Real.log (‖complexToRealEuclidean ι (T i (centeredExtChartAt 𝓘(ℝ, E) (p i) x))‖ ^ 2 +
+          δ ^ 2) := by
+  classical
+  -- `p i` lies in `Lᵢ`, since `zᵢ (p i) = 0` and `χ i = 1` near `0`.
+  have hpi : p i ∈ (centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i) := by
+    refine ⟨mem_centeredExtChartAt_source 𝓘(ℝ, E) (p i), ?_⟩
+    rw [mem_preimage, centeredExtChartAt_self]
+    exact subset_tsupport _ (by simp [hχ.eq_of_nhds])
+  -- So `p i` lies outside the closed `Lⱼ` for `j ≠ i`, and there the weight at `p j` vanishes.
+  have hvan : ∀ᶠ x in 𝓝 (p i), ∀ j ∈ s.erase i, logPoleWeight (p j) (T j) (χ j) δ x = 0 := by
+    refine (s.erase i).eventually_all.2 fun j hj ↦ ?_
+    obtain ⟨hji, hj⟩ := Finset.mem_erase.1 hj
+    filter_upwards [(hL j hj).isOpen_compl.mem_nhds
+      fun h ↦ (hdisj hj hi hji).ne_of_mem h hpi rfl] with x hx
+    exact Function.notMem_support.1 fun h ↦ hx (support_logPoleWeight_subset _ _ _ _ h)
+  filter_upwards [hvan, logPoleWeight_eventuallyEq (T := T i) hχ δ] with x hx hxi
+  rw [Finset.sum_apply, Finset.sum_eq_single_of_mem i hi fun j hj hji ↦
+    hx j (Finset.mem_erase.2 ⟨hji, hj⟩), hxi]
+
+/-- **The density of a sum of weights near one of its points.** Under the hypotheses of
+`sum_logPoleWeight_eventuallyEq`, and for `δ ≠ 0`, near `p i` one has
+`e^{-∑ j ∈ s, ψⱼ(x)} = (|zᵢ x|² + δ²)^{-(n + 1)}`. -/
+theorem exp_neg_sum_logPoleWeight_eventuallyEq {s : Finset κ} {p : κ → M}
+    {T : κ → E ≃L[ℂ] (ι → ℂ)} {χ : κ → E → ℝ} {i : κ} (hi : i ∈ s) (hχ : χ i =ᶠ[𝓝 0] 1)
+    (hL : ∀ j ∈ s, IsClosed ((centeredExtChartAt 𝓘(ℝ, E) (p j)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p j) ⁻¹' tsupport (χ j)))
+    (hdisj : (s : Set κ).PairwiseDisjoint fun j ↦ (centeredExtChartAt 𝓘(ℝ, E) (p j)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p j) ⁻¹' tsupport (χ j))
+    (hδ : δ ≠ 0) :
+    (fun x ↦ Real.exp (-(∑ j ∈ s, logPoleWeight (p j) (T j) (χ j) δ) x)) =ᶠ[𝓝 (p i)] fun x ↦
+      (‖complexToRealEuclidean ι (T i (centeredExtChartAt 𝓘(ℝ, E) (p i) x))‖ ^ 2 + δ ^ 2) ^
+        (-(Module.finrank ℂ E + 1 : ℝ)) := by
+  filter_upwards [sum_logPoleWeight_eventuallyEq (T := T) hi hχ hL hdisj δ,
+    logPoleWeight_eventuallyEq (T := T i) hχ δ, exp_neg_logPoleWeight_eventuallyEq (T := T i) hχ hδ]
+    with x hx hxi hexp
+  rw [hx, ← hxi, hexp]
+
+/-- **Monotonicity of a sum of weights in `δ`.** If each `χ i`, `i ∈ s`, is nonnegative, the
+value of `∑ i ∈ s, ψᵢ` at each point is monotone in `δ > 0`. -/
+theorem monotoneOn_sum_logPoleWeight {s : Finset κ} {p : κ → M} {T : κ → E ≃L[ℂ] (ι → ℂ)}
+    {χ : κ → E → ℝ} (hχ : ∀ i ∈ s, ∀ w, 0 ≤ χ i w) (x : M) :
+    MonotoneOn (fun δ ↦ (∑ i ∈ s, logPoleWeight (p i) (T i) (χ i) δ) x) (Ioi 0) := by
+  simp only [Finset.sum_apply]
+  exact .finsetSum fun i hi ↦ monotoneOn_logPoleWeight (hχ i hi) x
+
+/-- **Bounds on a sum of weights away from its points, uniform in `δ`.** If each `χ i`, `i ∈ s`,
+has compact support and `|χ i| ≤ 1`, then for every set `V` that is a neighbourhood of each
+`p i`, `i ∈ s`, there is `C` with `|∑ i ∈ s, ψᵢ(x)| ≤ C` for every `δ ∈ (0, 1]` and every
+`x ∉ V`. -/
+theorem exists_abs_sum_logPoleWeight_le {s : Finset κ} {p : κ → M} {T : κ → E ≃L[ℂ] (ι → ℂ)}
+    {χ : κ → E → ℝ} (hχc : ∀ i ∈ s, HasCompactSupport (χ i)) (hχ1 : ∀ i ∈ s, ∀ w, |χ i w| ≤ 1)
+    {V : Set M} (hV : ∀ i ∈ s, V ∈ 𝓝 (p i)) :
+    ∃ C, ∀ δ ∈ Ioc (0 : ℝ) 1, ∀ x ∉ V,
+      |(∑ i ∈ s, logPoleWeight (p i) (T i) (χ i) δ) x| ≤ C := by
+  choose! C hC using fun i hi ↦ exists_abs_logPoleWeight_le (T := T i) (hχc i hi) (hχ1 i hi)
+    (hV i hi)
+  refine ⟨∑ i ∈ s, C i, fun δ hδ x hx ↦ ?_⟩
+  rw [Finset.sum_apply]
+  exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi ↦ hC i hi δ hδ x hx)
+
+variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) 2 M] [IsManifold 𝓘(ℝ, E) 1 M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- **A lower bound for the Levi form of a sum of weights, uniform in `δ`.** Let `M` carry a
+continuous Riemannian metric on its real tangent spaces. For each `i ∈ s`, let `χ i` be `C²`,
+nonnegative, with compact support and equal to `1` near `0`, and let the set `Lᵢ` of points of
+the source of the centred chart `zᵢ` at `p i` that `zᵢ` sends into `tsupport (χ i)` be compact
+and closed in `M`. Then there is `B ≥ 0` such that `-B ⟪v, v⟫ ≤ Re L_Ψ(x)(v, v)` for every
+`δ ∈ (0, 1]`, every `x : M` and every tangent vector `v` at `x`, where `L_Ψ` is the Levi form of
+`Ψ = ∑ i ∈ s, ψᵢ`. The sets `Lᵢ` need not be disjoint. -/
+theorem exists_neg_mul_inner_le_re_manifoldLeviForm_sum_logPoleWeight {s : Finset κ}
+    {p : κ → M} {T : κ → E ≃L[ℂ] (ι → ℂ)} {χ : κ → E → ℝ}
+    (hχ : ∀ i ∈ s, ContDiff ℝ 2 (χ i)) (hχc : ∀ i ∈ s, HasCompactSupport (χ i))
+    (hχ0 : ∀ i ∈ s, ∀ w, 0 ≤ χ i w) (hχ1 : ∀ i ∈ s, χ i =ᶠ[𝓝 0] 1)
+    (hL : ∀ i ∈ s, IsCompact ((centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i)))
+    (hLc : ∀ i ∈ s, IsClosed ((centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i))) :
+    ∃ B, 0 ≤ B ∧ ∀ δ ∈ Ioc (0 : ℝ) 1, ∀ (x : M) (v : TangentSpace 𝓘(ℝ, E) x),
+      -(B * ⟪v, v⟫_ℝ) ≤
+        (manifoldLeviForm E (∑ i ∈ s, logPoleWeight (p i) (T i) (χ i) δ) x v v).re := by
+  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.restrictScalars ℝ ‹_›
+  choose! B hB0 hB using fun i hi ↦ exists_neg_mul_inner_le_re_manifoldLeviForm_logPoleWeight
+    (T := T i) (hχ i hi) (hχc i hi) (hχ0 i hi) (hχ1 i hi) (hL i hi) (hLc i hi)
+  refine ⟨∑ i ∈ s, B i, Finset.sum_nonneg hB0, fun δ hδ x v ↦ ?_⟩
+  -- Levi forms add.
+  have hsum (w : E) :
+      (manifoldLeviForm E (∑ i ∈ s, logPoleWeight (p i) (T i) (χ i) δ) x w w).re =
+        ∑ i ∈ s, (manifoldLeviForm E (logPoleWeight (p i) (T i) (χ i) δ) x w w).re := by
+    rw [manifoldLeviForm_sum s fun i hi ↦
+      (contMDiff_logPoleWeight (hχ i hi) (hLc i hi) hδ.1.ne').contMDiffAt,
+      LinearMap.sum_apply, LinearMap.sum_apply, Complex.re_sum]
+  rw [hsum v, Finset.sum_mul, ← Finset.sum_neg_distrib]
+  exact Finset.sum_le_sum fun i hi ↦ hB i hi δ hδ x v
+
+end Sum
 
 end SymplecticGeometry
 

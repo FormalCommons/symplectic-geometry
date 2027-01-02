@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -46,8 +47,7 @@ A `C^n` local diffeomorphism `f` with `2 ≤ n` also pulls a pair with `ι_Y dα
 pair, for the pulled-back field and form
 (`IsLocalDiffeomorph.interior_mextDeriv_mpullback_of_interior_mextDeriv`). The proof combines Tau
 Ceti's `TauCeti.mpullback_mextDeriv_at` and `TauCeti.mpullback_interior`; that the differential of
-`f` sends the pulled-back field to `Y` is `IsLocalDiffeomorphAt.mfderiv_apply_mpullback`, from
-`SymplecticGeometry.Geometry.Manifold.VectorField.Pullback`.
+`f` sends the pulled-back field to `Y` is Tau Ceti's `IsLocalDiffeomorphAt.mfderiv_mpullback_apply`.
 
 For a smooth local diffeomorphism `f`, a smooth form `σ` and a field `Y` that is `C¹` at `f x`,
 the identity `L_{f^* Y} (f^* σ) = f^* σ` at `x` is the identity `L_Y σ = σ` at `f x`
@@ -501,7 +501,7 @@ theorem interior_mextDeriv_mpullback_of_interior_mextDeriv (hf : IsLocalDiffeomo
   have hd : mextDeriv (mpullback I I' f α.val) = mpullback I I' f (mextDeriv α.val) :=
     funext fun x ↦ (mpullback_mextDeriv_at ((hf x).contMDiffAt.of_le hn)
       ((α.contMDiff (f x)).of_le (by simp))).symm
-  have hY (x : M) := (hf x).mfderiv_apply_mpullback (lt_of_lt_of_le (by simp) hn).ne' Y
+  have hY (x : M) := (hf x).mfderiv_mpullback_apply (lt_of_lt_of_le (by simp) hn).ne' Y
   rw [hd, ← mpullback_interior _ _ _ _ hY, hYα]
 
 open scoped ContDiff in
@@ -518,7 +518,7 @@ theorem mlieDerivForm_mpullback_apply_eq_iff [CompleteSpace E] (hf : IsLocalDiff
     ((SmoothForm.mpullback f hf.contMDiff σ).mdifferentiableAt x)
     (.of_forall fun _ ↦ by rw [SmoothForm.coe_mpullback])
     ((hf x).contMDiffAt_mpullback hY (by simp)) hY
-    (.of_forall fun y ↦ (hf y).mfderiv_apply_mpullback (by simp) Y), SmoothForm.coe_mpullback]
+    (.of_forall fun y ↦ (hf y).mfderiv_mpullback_apply (by simp) Y), SmoothForm.coe_mpullback]
 
 end IsLocalDiffeomorph
 

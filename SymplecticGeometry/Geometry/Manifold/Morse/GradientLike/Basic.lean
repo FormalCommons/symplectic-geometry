@@ -70,7 +70,8 @@ All names below are in the namespace `SymplecticGeometry`.
   `IsGradientLike.comp_of_contDiffOn` only asks `h` to be `C¹` on an open set of values of `f`.
 * `IsGradientLike.mpullback`: the pull-back `VectorField.mpullback Φ X` of a gradient-like
   field along a smooth map `Φ` with invertible differential, such as a diffeomorphism, is
-  gradient-like for `f ∘ Φ`.
+  gradient-like for `f ∘ Φ`; `IsGradientLike.restrict` is the case of the inclusion of an open
+  set.
 * `isGradientLike_comp_of_mul_le`: for a smooth `Φ : M → N` with invertible differential and a
   smooth metric on `N`, a constant `c > 0` with `c (‖dΦ X‖² + ‖dφ‖²) ≤ dφ(dΦ X)` at every point
   makes `X` gradient-like for `φ ∘ Φ`, for the metric pulled back along `Φ`; the model of `N` is
@@ -353,6 +354,16 @@ theorem mpullback {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Fin
     have hD : mvfderiv 𝓘(ℝ, E') (f ∘ Φ) x = 0 := mvfderiv_eq_zero_iff.2 (by
       rw [hloc.mfderiv_comp (by simp), hf0, ContinuousLinearMap.zero_comp])
     simp [VectorField.mpullback_apply, hX0x, hD, mgradient_eq_zero_iff.2 hD]
+
+/-- **Gradient-like fields restrict to open sets.** If `X` is gradient-like for `f` on `M`, then
+on an open set `U`, seen as a manifold, the restriction of `X` is gradient-like for the
+restriction of `f`. -/
+theorem restrict (hX : IsGradientLike f X) (U : TopologicalSpace.Opens M) :
+    IsGradientLike (fun x : U ↦ f x) fun x ↦ X x := by
+  -- The restriction is the pull-back along the inclusion `U → M`.
+  refine (congrArg (IsGradientLike _) (funext fun x ↦ ?_)).mp
+    (hX.mpullback contMDiff_subtypeVal isInvertible_mfderiv_subtype_val)
+  exact VectorField.mpullback_subtypeVal_apply X x
 
 end IsGradientLike
 

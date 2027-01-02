@@ -39,7 +39,10 @@ and describes it piece by piece.
   inclusions of the pieces and the identification of the degrees commute with the restriction
   maps to a smaller compact set, those of the total on one side and those of the pieces on the
   other. A morphism of K-presheaves out of the stratified virtual complex is checked through
-  these.
+  these. They are `simp` lemmas: `stratifiedVirtualComplex` is a `def`, so that `simp` keeps the
+  restriction of the total as `(stratifiedVirtualComplex o hΓ B).map f` rather than unfolding it
+  through `Functor.totalComplex_map` (`stratifiedVirtualComplex_map` does that by hand), and
+  those of the pieces stay as `(stratumVirtualComplex o hΓ B s).map f`.
 * `stratifiedVirtualComplexι_D₂` and `stratifiedVirtualComplexι_D₁`: on the piece of `s`, the
   vertical part of the differential is the differential of the piece, and the horizontal part is
   the sum of the stratum maps `stratumVirtualComplexMap` to the strata `t > s` with
@@ -101,11 +104,33 @@ Pardon's Koszul signs, which the stratum maps carry.
 
 Milestone: *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`), the stratified
 complex. -/
-abbrev stratifiedVirtualComplex :
+@[expose] def stratifiedVirtualComplex :
     TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) (TopCat.of X) :=
   (stratifiedVirtualDoubleComplex o hΓ B).totalComplex (ComplexShape.up ℤ)
 
+/-- The stratified virtual complex is the total complex of the stratified double complex. It is
+a `def` rather than an `abbrev`, so that `simp` keeps its restriction maps in the form
+`(stratifiedVirtualComplex o hΓ B).map f` of the naturality lemmas below. -/
+theorem stratifiedVirtualComplex_def :
+    stratifiedVirtualComplex o hΓ B =
+      (stratifiedVirtualDoubleComplex o hΓ B).totalComplex (ComplexShape.up ℤ) := (rfl)
+
 variable (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ)
+
+/-- The value of the stratified virtual complex on a compact set `K` is the total complex of the
+stratified double complex at `K`. -/
+theorem stratifiedVirtualComplex_obj :
+    (stratifiedVirtualComplex o hΓ B).obj K =
+      ((stratifiedVirtualDoubleComplex o hΓ B).obj K).total (ComplexShape.up ℤ) := (rfl)
+
+variable {K} in
+/-- The restriction map of the stratified virtual complex along `f : K ⟶ K'` is the map of total
+complexes induced by the restriction map of the stratified double complex. -/
+theorem stratifiedVirtualComplex_map {K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ}
+    (f : K ⟶ K') :
+    (stratifiedVirtualComplex o hΓ B).map f =
+      HomologicalComplex₂.total.map ((stratifiedVirtualDoubleComplex o hΓ B).map f)
+        (ComplexShape.up ℤ) := (rfl)
 
 /-- The inclusion of the degree-`q` term of the piece of the stratum `s` into degree `q` of the
 stratified virtual complex, on a compact set `K`. It goes through the term of degree `q - dim s`
@@ -228,15 +253,15 @@ variable {K} in
 inclusion `K' ⊆ K`), the inclusion of the degree-`q` term of the piece of `s` at `K`, followed by
 the restriction of the stratified virtual complex, is the restriction of the piece followed by
 its inclusion at `K'`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem stratifiedVirtualComplexι_naturality {K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ}
     (f : K ⟶ K') (s : S) (q : ℤ) :
     stratifiedVirtualComplexι o hΓ B K s q ≫ ((stratifiedVirtualComplex o hΓ B).map f).f q =
       ((stratumVirtualComplex o hΓ B s).map f).f q ≫ stratifiedVirtualComplexι o hΓ B K' s q := by
   refine (stratifiedVirtualComplexι_eq_assoc o hΓ B K s rfl (j := q - dim s) (by ring) _).trans ?_
-  -- the restriction of the stratified virtual complex is `total.map` of that of the double
-  -- complex (`Functor.totalComplex_map`), which `rw` does not see on the total written as
-  -- `stratifiedVirtualComplex`: `ιTotal_map` is applied by unification instead
+  -- `ιTotal` ends at degree `q` of the total written as `total`, and the restriction starts at
+  -- the same degree written as `stratifiedVirtualComplex`, which `rw` does not identify:
+  -- `ιTotal_map` is applied by unification instead
   refine (congrArg (_ ≫ _ ≫ _ ≫ ·) (HomologicalComplex₂.ιTotal_map _ _
     ((stratifiedVirtualDoubleComplex o hΓ B).map f) _ (dim s) (q - dim s) q
       (by simp))).trans ?_
@@ -248,7 +273,7 @@ theorem stratifiedVirtualComplexι_naturality {K' : (TopologicalSpace.Compacts (
   simp only [CochainComplex.shiftFunctor_map_f', CochainComplex.shiftFunctorObjXIso,
     ← HomologicalComplex.XIsoOfEq_inv_naturality_assoc]
   -- the two sides differ only in the implicit target of `≫`, degree `q` of the total written as
-  -- `total` or as `stratifiedVirtualComplex`, which agree by unfolding `Functor.totalComplex`
+  -- `total` or as `stratifiedVirtualComplex`, which agree by unfolding `stratifiedVirtualComplex`
   rfl
 
 variable {K} in
@@ -256,32 +281,27 @@ variable {K} in
 compact sets, the identification `stratifiedVirtualComplexXIso` of degree `q` with the biproduct
 of the degree-`q` terms of the pieces turns the restriction of the stratified virtual complex
 into the biproduct of the restrictions of the pieces. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem stratifiedVirtualComplexXIso_hom_naturality
     {K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ K') (q : ℤ) :
-    ((stratifiedVirtualComplex o hΓ B).map f).f q ≫
-        (stratifiedVirtualComplexXIso o hΓ B K' q).hom =
+    ((stratifiedVirtualComplex o hΓ B).map f).f q ≫ (stratifiedVirtualComplexXIso o hΓ B K' q).hom =
       (stratifiedVirtualComplexXIso o hΓ B K q).hom ≫
         biproduct.map fun s : S ↦ ((stratumVirtualComplex o hΓ B s).map f).f q :=
-  stratifiedVirtualComplex_hom_ext o hΓ B K fun s ↦ by
-    rw [stratifiedVirtualComplexι_naturality_assoc,
-      stratifiedVirtualComplexι_stratifiedVirtualComplexXIso_hom,
-      stratifiedVirtualComplexι_stratifiedVirtualComplexXIso_hom_assoc, biproduct.ι_map]
+  stratifiedVirtualComplex_hom_ext o hΓ B K fun s ↦ by simp
 
 variable {K} in
 /-- **Naturality of the degrees of the stratified virtual complex**, for the inverse of
 `stratifiedVirtualComplexXIso`: the biproduct of the restrictions of the pieces, followed by the
 inverse at `K'`, is the inverse at `K` followed by the restriction of the stratified virtual
 complex. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem stratifiedVirtualComplexXIso_inv_naturality
     {K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ K') (q : ℤ) :
     (biproduct.map fun s : S ↦ ((stratumVirtualComplex o hΓ B s).map f).f q) ≫
         (stratifiedVirtualComplexXIso o hΓ B K' q).inv =
       (stratifiedVirtualComplexXIso o hΓ B K q).inv ≫
-        ((stratifiedVirtualComplex o hΓ B).map f).f q := by
-  rw [Iso.comp_inv_eq, Category.assoc, stratifiedVirtualComplexXIso_hom_naturality,
-    Iso.inv_hom_id_assoc]
+        ((stratifiedVirtualComplex o hΓ B).map f).f q :=
+  biproduct.hom_ext' _ _ fun s ↦ by simp
 
 /-- **The vertical part of the differential on a piece.** On the degree-`q` term of the piece of
 `s`, the part of the differential of the stratified virtual complex that comes from the columns
@@ -309,10 +329,10 @@ horizontal differential of the stratified double complex is the sum, with no sig
 maps to the strata `t > s` with `dim t = dim s + 1`. Both sides are morphisms into degree
 `q + 1` of the total complex of the stratified double complex, the target of `D₁`. -/
 @[reassoc]
-theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
+theorem stratifiedVirtualComplexι_D₁ [Fintype S] [DecidableRel (α := S) (· < ·)] (s : S)
+    (q : ℤ) :
     stratifiedVirtualComplexι o hΓ B K s q ≫
         ((stratifiedVirtualDoubleComplex o hΓ B).obj K).D₁ (ComplexShape.up ℤ) q (q + 1) =
-      open scoped Classical in
       ∑ t : {t : S // dim t = dim s + 1},
         ((if hst : s < t.val then
           ((stratumVirtualComplexMap o hΓ B hst t.property).app K).f q ≫
@@ -320,7 +340,6 @@ theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
         else 0) ≫ stratifiedVirtualComplexι o hΓ B K t.val (q + 1) :
           _ ⟶ (((stratifiedVirtualDoubleComplex o hΓ B).obj K).total
             (ComplexShape.up ℤ)).X (q + 1)) := by
-  classical
   refine (stratifiedVirtualComplexι_eq_assoc o hΓ B K s rfl (j := q - dim s) (by ring) _).trans ?_
   have hε : (ComplexShape.up ℤ).ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (dim s, q - dim s) =
       1 := by simp
@@ -357,12 +376,11 @@ theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
 virtual complex on the degree-`q` term of the piece of `s` is the differential of the piece plus
 the sum, with no signs, of the stratum maps to the strata `t > s` with `dim t = dim s + 1`. -/
 @[reassoc]
-theorem stratifiedVirtualComplexι_d [Fintype S] (s : S) (q : ℤ) :
+theorem stratifiedVirtualComplexι_d [Fintype S] [DecidableRel (α := S) (· < ·)] (s : S) (q : ℤ) :
     stratifiedVirtualComplexι o hΓ B K s q ≫
         ((stratifiedVirtualComplex o hΓ B).obj K).d q (q + 1) =
       ((stratumVirtualComplex o hΓ B s).obj K).d q (q + 1) ≫
           stratifiedVirtualComplexι o hΓ B K s (q + 1) +
-        open scoped Classical in
         ∑ t : {t : S // dim t = dim s + 1},
           (if hst : s < t.val then
             ((stratumVirtualComplexMap o hΓ B hst t.property).app K).f q ≫

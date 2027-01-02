@@ -28,6 +28,7 @@ in place of that of the real one.
 * `ContinuousLinearMap.isMIntegralCurve_flow`: `t ↦ A.flow t x` is an integral curve of `A`.
 * `ContinuousLinearMap.isCompleteVectorField`: the field `x ↦ A x` is complete.
 * `ContinuousLinearMap.flowOf_eq_flow`: its maximal flow is `A.flow`.
+* `ContinuousLinearMap.contMDiff_flow_uncurry`: `(t, x) ↦ A.flow t x` is smooth.
 * `ContinuousLinearMap.flow_eq_of_isMIntegralCurve`: so `A.flow` agrees with every integral
   curve of `A`, which computes it from an explicit solution.
 * `ContinuousLinearMap.globalFlow_apply_eq_apply_flow`: if `j : X → M` sends the field `x ↦ A x`
@@ -87,6 +88,17 @@ theorem flow_eq_of_isMIntegralCurve (A : X →L[ℝ] X) {γ : ℝ → X}
     A.flow t (γ 0) = γ t := by
   rw [← A.flowOf_eq_flow]
   exact hγ.flowOf_eq (fun _ ↦ (A.contMDiff_tangent 1).contMDiffAt) t
+
+/-- **The linear flow is smooth in time and space**: `(t, x) ↦ exp (t • A) x` is `C^n` for every
+`n : ℕ∞`, as the flow of the complete smooth field `x ↦ A x`
+(`TauCeti.contMDiff_globalFlow_uncurry`). -/
+theorem contMDiff_flow_uncurry (A : X →L[ℝ] X) {n : ℕ∞} :
+    ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, X)) 𝓘(ℝ, X) n fun p : ℝ × X ↦ A.flow p.1 p.2 := by
+  have h := contMDiff_globalFlow_uncurry (n := ⊤) A.isCompleteVectorField le_top
+    (A.contMDiff_tangent _)
+  refine (h.congr fun p ↦ ?_).of_le (by exact_mod_cast le_top)
+  rw [← A.flowOf_eq_flow]
+  exact congrFun (congrFun (flowOf_eq_globalFlow ..) _) _
 
 section PushForward
 

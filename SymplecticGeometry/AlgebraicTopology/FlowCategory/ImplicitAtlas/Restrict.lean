@@ -47,8 +47,8 @@ all indices, and a restriction of a restriction, with `𝒜` and with a single r
 The compatibilities of the restriction are those of `𝒜`, relabelled along
 `Stratum.atlasIndex.restrict` (`CellLikeStratification.Iso.relabel`) and composed with the
 isomorphisms that say that relabelling commutes with restriction to a closed stratum, with
-transport and with products (`restrictCellLikeStratificationRelabelIso`, `transport_relabel` and
-`transportRelabelIso`, `relabelProdIso`), and that two successive relabellings are one
+transport and with products (`restrictCellLikeStratificationRelabelIso`, `transportRelabelIso`,
+`relabelProdIso`), and that two successive relabellings are one
 (`relabelRelabelIso`), the embeddings of index sets agreeing by
 `Stratum.atlasIndex.inclusion_trans_restrict` and its neighbours. The covering axiom `Covers` asks
 for the footprints over every stratum; the footprints that the three compatibilities relabel along
@@ -244,9 +244,8 @@ noncomputable def restrict : D.ImplicitAtlas k where
       ((σ'.preimage_restrictAtlas_relabel_boundary ι' hs' ⟨s, h⟩).trans
         (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
     ((σ'.restrictCellLikeStratificationRelabelIso ι' hs' ⟨s, h⟩).transport e hbd hbd).trans <|
-      (CellLikeStratification.Iso.ofEq (CellLikeStratification.transport_relabel
-        (σ'.restrictCellLikeStratification ⟨s, h⟩) ι'
-        (σ'.iUnion_footprint_restrictAtlas_map ι' hs' ⟨s, h⟩) e hbd)).trans <|
+      ((σ'.restrictCellLikeStratification ⟨s, h⟩).transportRelabelIso ι'
+        (σ'.iUnion_footprint_restrictAtlas_map ι' hs' ⟨s, h⟩) e hbd).trans <|
       ((𝒜.isoLE h).relabel ι' ((σ'.restrictAtlas ⟨s, h⟩).iUnion_footprint_transport_map ι'
         (σ'.iUnion_footprint_restrictAtlas_map ι' hs' ⟨s, h⟩) e hbd)).trans <|
       (𝒜.strat t s).relabelRelabelCongrIso _ _ (hB.iUnion_footprint_eq_univ t s) _
@@ -336,7 +335,7 @@ lemma isoLE_restrict_orderIso {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s'
     (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans

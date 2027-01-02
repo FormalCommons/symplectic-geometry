@@ -104,11 +104,11 @@ theorem singularChains_map_lineBundleModelThomCap_apply
       (lineBundleModelThomCap P R e σ m).hom
         ((((singularChains R).map (TopCat.ofHom φ)).f (m + 2)).hom x) := by
   -- `ρ` and `φ` as maps of pairs with empty subspaces.
-  let ρp : TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j × ℂ))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ))) :=
+  let ρp : TopPair.ofSubset (X := TopCat.of (Y.base.cell j × ℂ)) (∅ : Set (Y.base.cell j × ℂ)) ⟶
+      TopPair.ofSubset (X := TopCat.of (Y.base.cell i × ℂ)) (∅ : Set (Y.base.cell i × ℂ)) :=
     TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _)
-  let φp : TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell j))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) :=
+  let φp : TopPair.ofSubset (X := TopCat.of (Y.base.cell j)) (∅ : Set (Y.base.cell j)) ⟶
+      TopPair.ofSubset (X := TopCat.of (Y.base.cell i)) (∅ : Set (Y.base.cell i)) :=
     TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)
   -- The cap product is natural along `ρ` over `φ`.
   have hnat := congr_hom
@@ -154,8 +154,8 @@ variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Ci
 /-- **The chain $c^{\mathrm{inr}}$ of a generator on its faces** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. Let `g = (f, σ)` be a generator of degree `n + 1` of the equivariant chains of
 `simplicial hE`, and `i` a vertex of the standard `(n + 1)`-simplex. The face of `g` opposite to
-`i` has the index `f ∘ dⁱ`, where `dⁱ = PLCell.simplexFacetIncl i`; let `σ'` be its equivariant
-map, cast to that index along `MFSet.singular_faceIdx_simplexFacet`. The pushforward along `dⁱ`
+`i` has the index `f ∘ dⁱ`, where `dⁱ = PLCell.simplexFacetIncl i`, and the equivariant map
+`σ' = MFSet.Family.singularFacet _ f σ i`. The pushforward along `dⁱ`
 of the chain `fibreFillingInrChain` of `(f ∘ dⁱ, σ')` is `lineBundleModelThomCap` for `σ` of the
 pushforward along `dⁱ` of the filling chain of `f ∘ dⁱ`:
 $(d^i)_* \, p_*((\iota_0)_* D_{f \circ d^i} ⌢ K_{g \circ d^i}^* \tau) =
@@ -163,15 +163,10 @@ p_*((\iota_0)_* (d^i)_* D_{f \circ d^i} ⌢ K_g^* \tau)$. -/
 theorem singularChains_map_simplexFacetIncl_fibreFillingInrChain {n : ℕ}
     (f : C(PLCell.simplex.{0} (n + 1), orbitRel.Quotient Circle E))
     (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n + 1⟩, f⟩)
-    (i : Fin (n + 2)) (hs) :
+    (i : Fin (n + 2)) :
     (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f n).hom
         (fibreFillingInrChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
-          (_root_.cast (congrArg
-              ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
-              (MFSet.singular_faceIdx_simplexFacet f i))
-            ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
-              ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator
-                (n + 1)).face (PLCell.simplexFacet i) hs).val)) =
+          (MFSet.Family.singularFacet _ f σ i)) =
       (lineBundleModelThomCap P R e σ n).hom
         ((((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f (n + 2)).hom
           (fibreFillingChain τ hτ R w (f.comp (PLCell.simplexFacetIncl i)))) := by
@@ -183,7 +178,7 @@ theorem singularChains_map_simplexFacetIncl_fibreFillingInrChain {n : ℕ}
           (MFSet.singular_faceIdx_simplexFacet f i).symm)))) (ContinuousMap.id ℂ)))
     (PLCell.simplexFacetIncl i) ?_ (fun x ↦ ?_) (fun q ↦ ?_) n _
   · refine ContinuousMap.ext fun x ↦ ?_
-    rw [MFSet.Family.Generator.face_val,
+    rw [MFSet.Family.singularFacet_def,
       lineBundleModelMap_cast P e (MFSet.singular_faceIdx_simplexFacet f i),
       ← lineBundleModelMap_comp_faceRotation]
     rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, ContinuousMap.comp_apply]
@@ -200,8 +195,8 @@ theorem singularChains_map_simplexFacetIncl_fibreFillingInrChain {n : ℕ}
 Lemma 8.7.10]. Let `g = (f, σ)` be a generator of degree `n + 1` of the equivariant chains of
 `simplicial hE`. The singular boundary of `fibreFillingInrChain P R e τ hτ w f σ` is the
 alternating sum over the vertices `i` of the pushforwards along `dⁱ = PLCell.simplexFacetIncl i`
-of the chains `fibreFillingInrChain` of the faces `g ∘ dⁱ` of `g` (their equivariant maps cast
-to the index `f ∘ dⁱ` along `MFSet.singular_faceIdx_simplexFacet`), plus `(-1) ^ (n + 1)` times
+of the chains `fibreFillingInrChain` of the faces `g ∘ dⁱ` of `g` (with the index `f ∘ dⁱ` and
+the faces `MFSet.Family.singularFacet _ f σ i` of the equivariant map), plus `(-1) ^ (n + 1)` times
 `lineBundleModelThomCap P R e σ n` of the projected fundamental chain `P_f` of `f`:
 $\partial c^{\mathrm{inr}}_g = \sum_i (-1)^i (d^i)_* c^{\mathrm{inr}}_{g \circ d^i} +
 (-1)^{n+1} p_*((\iota_0)_* P_f ⌢ K_g^* \tau)$. -/
@@ -213,13 +208,7 @@ theorem singularChains_d_fibreFillingInrChain {n : ℕ}
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
           (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f n).hom
             (fibreFillingInrChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
-              (_root_.cast (congrArg
-                  ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
-                  (MFSet.singular_faceIdx_simplexFacet f i))
-                ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
-                  ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator
-                    (n + 1)).face (PLCell.simplexFacet i)
-                    (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val)) +
+              (MFSet.Family.singularFacet _ f σ i)) +
         -- The scalar multiplication is given its type: `lineBundleModelThomCap` lands in the chains
         -- of `(simplicial hE).base.cell`, which elaboration does not match with the sum.
         HSMul.hSMul (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} (n + 1)))).X n)
