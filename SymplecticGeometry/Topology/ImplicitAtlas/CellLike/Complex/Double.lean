@@ -102,6 +102,8 @@ the shift by `1` and then by `p` with the shift by `p + 1` (`shiftFunctorAdd'`),
 otherwise (`ι_stratifiedVirtualColumnD_π_of_lt`, `ι_stratifiedVirtualColumnD_π_of_not_lt`). -/
 def stratifiedVirtualColumnD (p : ℤ) :
     stratifiedVirtualColumn o hΓ B p ⟶ stratifiedVirtualColumn o hΓ B (p + 1) :=
+  -- Mathlib's `biproduct.matrix` asks for the index type of the target to be in `Type`, and `S`
+  -- is in any universe, so the matrix is written with `biproduct.desc` and `biproduct.lift`.
   open scoped Classical in
   biproduct.desc fun (s : {s : S // dim s = p}) ↦
     biproduct.lift fun (t : {t : S // dim t = p + 1}) ↦
@@ -233,16 +235,19 @@ theorem stratifiedVirtualColumnD_comp_stratifiedVirtualColumnD (p : ℤ) :
             (by ring)).inv := by
     intro t
     dsimp only [G]
-    rw [ι_stratifiedVirtualColumnD_π_assoc, ι_stratifiedVirtualColumnD_π]
     by_cases hst : s.val < t.val
     · by_cases htu : t.val < u.val
-      · simp only [hst, htu, and_self, ↓reduceDIte, Functor.whiskerRight_comp, Category.assoc]
+      · rw [ι_stratifiedVirtualColumnD_π_of_lt_assoc o hΓ B p s t hst,
+          ι_stratifiedVirtualColumnD_π_of_lt o hΓ B (p + 1) t u htu]
+        simp only [hst, htu, and_self, ↓reduceDIte, Functor.whiskerRight_comp, Category.assoc]
         rw [Functor.whiskerLeft_comp_whiskerRight_assoc]
         -- the two sides differ by the whiskering by `shiftFunctor 1` and then `shiftFunctor p`
         -- against the whiskering by their composite, equal up to associators, which are identities
         rfl
-      · simp [hst, htu]
-    · simp [hst]
+      · rw [ι_stratifiedVirtualColumnD_π_of_not_lt o hΓ B (p + 1) t u htu]
+        simp [htu]
+    · rw [ι_stratifiedVirtualColumnD_π_of_not_lt_assoc o hΓ B p s t hst]
+      simp [hst]
   refine (Finset.sum_congr rfl fun t _ ↦ hι t).trans ?_
   rw [← Preadditive.sum_comp]
   convert zero_comp
