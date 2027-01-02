@@ -17,7 +17,7 @@ import TauCeti.Topology.Stratification.Dimension
 /-!
 # Two faces meeting along a corner of codimension two
 
-Let `(B, bB)` be a topological manifold with boundary of dimension `d` inside a space `X`, and
+Let `(B, bB)` be a topological manifold with boundary, of dimension `d`, inside a space `X`, and
 let `(F, bF)` and `(F', bF')` be manifolds with boundary of the same dimension `d` contained in
 `B`: the two faces at a corner `C ⊆ bF ∩ bF'`. Suppose that near a point `y` the two faces cover
 `B` and meet only in `C`, and that no point near `y` lies in `bB`, so that near `y` the
