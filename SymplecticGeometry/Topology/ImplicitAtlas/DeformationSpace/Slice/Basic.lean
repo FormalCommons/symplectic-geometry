@@ -51,7 +51,10 @@ for `α ∈ B ∖ I`. It is `Γ_B`-equivariant for the actions above, the one on
 preimage of `Z_K` is `{0} × L_K`, with `L_K` the points of `W_IJ = regZeroSetSlice hIJ` over `K`
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceSupport`, with
 `TauCeti.ImplicitAtlasWithBoundary.mem_regLocusSliceSupport`;
-`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`).
+`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`). Over a
+point `p ∈ X` this set is finite
+(`TauCeti.ImplicitAtlasWithBoundary.finite_preimage_deformationSlice_deformationSupport_singleton`,
+with a `Finite` instance), since the zeros of `s_J` over `p` are.
 More generally, the point of `D⁺` with coordinates `(t, e', x)` lies in `Z_K` exactly when
 `e' = 0` and `x` is a zero of `s_J` with footprint in `K`, whatever `t`
 (`val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff`),
@@ -539,6 +542,22 @@ theorem preimage_deformationSlice_deformationSupport {I J B : Finset A} (hIJ : I
       Subtype.ext (𝒜.coe_regZeroSetSliceInclusion_apply hIJ _)⟩, ?_⟩
   rintro ⟨z, hz, rfl⟩
   exact ⟨by simpa using 𝒜.mem_regZeroSet.1 z.val.property, by simpa using hz⟩
+
+/-- **The support in the slice over a point is finite.** For a point `p ∈ X`, the preimage
+`{0} × L_p` of the support `Z_{p} ⊆ D_(I,J,B)` under the slice at `t = 1_I` is a finite set: the
+zeros of `s_J` over `p` form a finite set (`finite_setOf_regZeroSetFootprint_eq`). -/
+theorem finite_preimage_deformationSlice_deformationSupport_singleton {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) (p : X) :
+    (𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB {p}).Finite := by
+  rw [preimage_deformationSlice_deformationSupport, regLocusSliceSupport_def]
+  refine (finite_singleton _).prod (Finite.image _ ?_)
+  refine ((𝒜.finite_setOf_regZeroSetFootprint_eq J p).preimage
+    Subtype.val_injective.injOn).subset fun z hz ↦ ?_
+  simpa using hz
+
+instance {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (p : X) :
+    Finite (𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB {p}) :=
+  (finite_preimage_deformationSlice_deformationSupport_singleton hIJ hJB p).to_subtype
 
 end TauCeti.ImplicitAtlasWithBoundary
 

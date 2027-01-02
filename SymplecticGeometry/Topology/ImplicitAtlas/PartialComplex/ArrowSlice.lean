@@ -6,10 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.ArrowHomotopy
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.FiniteSet
+import SymplecticGeometry.Topology.Separation.Basic
 
 /-!
-# The two ends of the homotopy of slices along an arrow agree in local homology
+# The slices along an arrow in local homology
 
 Let `𝒜` be an implicit atlas with boundary, `I ⊆ I' ⊆ J' ⊆ J ⊆ B` finite sets of indices, and
 `e` a chart as in `SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.ArrowHomotopy`,
@@ -41,6 +43,29 @@ sends a point of `N_e` into `Z_K` exactly when the point lies over `{0} × L_K`
 `TauCeti.localHomologyMap_eq_of_homotopy`, the homology form of
 `TopPair.Homotopy.singularChainComplexMap`, then gives the equality. The homotopy is not
 equivariant, so this is a statement about local homology before invariants are taken.
+
+## Along the points over a point of `X`
+
+For a point `p ∈ X`, the support `{0} × L_p = deformationSlice⁻¹ Z_{p}` is finite
+(`finite_preimage_deformationSlice_deformationSupport_singleton`, with its `Finite` instance), so
+the library's `TauCeti.isIso_biproductLift_localHomologyRestriction` applies to it: the local
+homology of `E_(B ∖ I) × Y_IJ` along `{0} × L_p` is the biproduct of the local homology at its
+points. The set `N_e` is not small enough to read one of these points on it, since with `(0, x)`
+it contains every `(0, x'')` with `ψ_(J'J) x'' = ψ_(J'J) x`; but it contains an open
+neighbourhood of `(0, x)` that meets `{0} × L_p` only in `(0, x)`
+(`exists_isOpen_subset_deformationArrowSliceDomain`, an instance of the general
+`Set.Finite.exists_isOpen_subset_forall_mem_eq`), on which the local homology at `(0, x)` is read
+by excision (Tau Ceti's `TauCeti.localHomologyAlong`).
+
+* `localHomologyAlong_comp_localHomologyMap_deformationMap_comp_deformationSlice`: on such a
+  neighbourhood `U ⊆ N_e`, the component at a point of the map induced by the slice of `(I, J)`
+  and `deformationMap` is the map induced by the inclusion `U → N_e`,
+  `deformationArrowSliceChart` and the slice of `(I', J')`, by the main result above and
+  `TauCeti.localHomologyAlong_eq_inv_comp_localHomologyMap_inclusion`.
+* `localHomologyMap_deformationSlice_comp_localHomologyMap_deformationMap_eq`: hence the map of
+  local homology along `{0} × L_p` induced by the slice of `(I, J)` and `deformationMap` is the
+  only map whose components, each read on such a neighbourhood, are these maps
+  (`TauCeti.localHomology_hom_ext_of_finite_of_localHomologyAlong`).
 
 ## References
 
@@ -108,5 +133,109 @@ theorem localHomologyMap_deformationMap_comp_deformationSlice
       map_one_left p := deformationArrowSliceHomotopy_one hfst p } ?_ _ _ n
   exact fun τ p hp h ↦
     hp ((mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice hfst (τ, p)).1 h)
+
+variable {𝒜 hII' hI'J' hJ'J hJB e hC}
+
+/-- **A neighbourhood in `N_e` of one point of `{0} × L_p`.** For a point `p ∈ X` and a point `z`
+of `N_e`, there is an open set `U ⊆ N_e` of `E_(B ∖ I) × Y_IJ` that contains `z` and no other
+point of the finite set `{0} × L_p = deformationSlice⁻¹ Z_{p}`. The set `N_e` itself need not do:
+it contains, with `(0, x)`, every point `(0, x'')` with `ψ_(J'J) x'' = ψ_(J'J) x`. A point
+`(0, x)` lies in `N_e` exactly when `ψ_(J'J) x` lies in the source of `e`
+(`mk_zero_mem_deformationArrowSliceDomain_iff`). This is
+`Set.Finite.exists_isOpen_subset_forall_mem_eq` for the open set `N_e`. -/
+theorem exists_isOpen_subset_deformationArrowSliceDomain (p : X)
+    {z : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice (hII'.trans (hI'J'.trans hJ'J))}
+    (hz : z ∈ 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    ∃ U, IsOpen U ∧ U ⊆ 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC ∧ z ∈ U ∧
+      ∀ w ∈ U, w ∈ 𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+        𝒜.deformationSupport I hJB {p} → w = z :=
+  Set.Finite.exists_isOpen_subset_forall_mem_eq
+    (finite_preimage_deformationSlice_deformationSupport_singleton _ hJB p)
+    (isOpen_deformationArrowSliceDomain 𝒜 hII' hI'J' hJ'J hJB e hC) hz
+
+/-- **The component at a point of the map of local homology along `{0} × L_K`.** Let `U ⊆ N_e` be
+an open set of `E_(B ∖ I) × Y_IJ` that meets `{0} × L_K = deformationSlice⁻¹ Z_K` only in a point
+`z`. The local homology at `z`, read on `U` by excision and pushed into
+`H_n(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ {0} × L_K)` (`TauCeti.localHomologyAlong`), followed by
+the maps of the slice of `(I, J)` and of the comparison map `deformationMap`, is the inverse of the
+excision isomorphism of `U` followed by the maps of the inclusion `U → N_e`, of
+`deformationArrowSliceChart` and of the slice of `(I', J')`. -/
+theorem localHomologyAlong_comp_localHomologyMap_deformationMap_comp_deformationSlice
+    (hfst : ∀ y ∈ e.source,
+      (e y).1 = kuranishiSdiff 𝒜.kuranishi I I' (𝒜.regLocusSliceFootprint hI'J' y))
+    {K : Set X} {U : Set (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice (hII'.trans (hI'J'.trans hJ'J)))}
+    (hU : IsOpen U) (hUN : U ⊆ 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) {z}
+    (hz : z ∈ U) (hUS : ∀ w ∈ U, w ∈ 𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+        𝒜.deformationSupport I hJB K → w = z) (n : ℕ) :
+    localHomologyAlong R hU hz hUS n ≫
+      localHomologyMap R (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB) subset_rfl n ≫
+        localHomologyMap R
+          ⟨fun p ↦ 𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0,
+            continuous_deformationMap.comp (continuous_id.prodMk continuous_const)⟩
+          (preimage_subset_iff.2 fun p hp ↦
+            ((deformationMap_mem_deformationSupport_iff p 0).1 hp).1) n =
+      (localHomologyIsoOfIsOpenEmbedding R hU.isOpenEmbedding_subtypeVal ⟨z, hz⟩ n).inv ≫
+        localHomologyMap R (ContinuousMap.inclusion hUN)
+          (S := {(⟨z, hz⟩ : U)})
+          (T := Subtype.val ⁻¹' (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+            𝒜.deformationSupport I hJB K))
+          (by intro w hw; exact
+            Subtype.ext (hUS w.val w.property (by simpa using hw))) n ≫
+          localHomologyMap R (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC)
+            (preimage_subset_iff.2 fun p hp ↦
+              (deformationSlice_deformationArrowSliceChart_mem_deformationSupport_iff hfst p).1
+                hp) n ≫
+            localHomologyMap R (𝒜.deformationSlice hI'J' (hJ'J.trans hJB)) subset_rfl n := by
+  rw [localHomologyAlong_eq_inv_comp_localHomologyMap_inclusion R hU hUN, Category.assoc,
+    Category.assoc, localHomologyMap_deformationMap_comp_deformationSlice 𝒜 hII' hI'J' hJ'J hJB e hC
+      R hfst K n]
+
+/-- **The map of local homology along `{0} × L_p` is determined by its components.** For a point
+`p ∈ X`, a map `g` from the local homology of `E_(B ∖ I) × Y_IJ` along the finite set
+`{0} × L_p = deformationSlice⁻¹ Z_{p}` to that of `D_(I',J',B)` along `Z_{p}` is the map induced
+by the slice of `(I, J)` and the comparison map `deformationMap`, once at each point `z` of
+`{0} × L_p` there are a chart `e` as above and an open set `U ⊆ N_e` meeting `{0} × L_p` only in
+`z` on which the component of `g` at `z` (`TauCeti.localHomologyAlong`) is the inverse of the
+excision isomorphism of `U` followed by the maps of the inclusion `U → N_e`, of
+`deformationArrowSliceChart` and of the slice of `(I', J')`. -/
+theorem localHomologyMap_deformationSlice_comp_localHomologyMap_deformationMap_eq (p : X) (n : ℕ)
+    {g : localHomology R (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+        𝒜.deformationSupport I hJB {p}) n ⟶
+      localHomology R (𝒜.deformationSupport I' (hJ'J.trans hJB) {p}) n}
+    (h : ∀ z ∈ 𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+        𝒜.deformationSupport I hJB {p},
+      ∃ (e : OpenPartialHomeomorph (𝒜.regLocusSlice hI'J') (((α : ↥(I' \ I)) → E α) × H))
+        (hC : ∀ y ∈ e.source, y ∈ 𝒜.regLocusSliceFootprint hI'J' ⁻¹' 𝒜.regLocusSlice hII' ↔
+          (e y).1 = 0)
+        (hfst : ∀ y ∈ e.source,
+          (e y).1 = kuranishiSdiff 𝒜.kuranishi I I' (𝒜.regLocusSliceFootprint hI'J' y))
+        (U : Set (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice (hII'.trans (hI'J'.trans hJ'J))))
+        (hU : IsOpen U) (hUN : U ⊆ 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC)
+        (hz : z ∈ U) (hUS : ∀ w ∈ U, w ∈ 𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+          𝒜.deformationSupport I hJB {p} → w = z),
+        localHomologyAlong R hU hz hUS n ≫ g =
+          (localHomologyIsoOfIsOpenEmbedding R hU.isOpenEmbedding_subtypeVal ⟨z, hz⟩ n).inv ≫
+            localHomologyMap R (ContinuousMap.inclusion hUN)
+              (S := {(⟨z, hz⟩ : U)})
+              (T := Subtype.val ⁻¹' (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+                𝒜.deformationSupport I hJB {p}))
+              (by intro w hw; exact
+                Subtype.ext (hUS w.val w.property (by simpa using hw))) n ≫
+              localHomologyMap R (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC)
+                (preimage_subset_iff.2 fun q hq ↦
+                  (deformationSlice_deformationArrowSliceChart_mem_deformationSupport_iff hfst
+                    q).1 hq) n ≫
+                localHomologyMap R (𝒜.deformationSlice hI'J' (hJ'J.trans hJB)) subset_rfl n) :
+    localHomologyMap R (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB) subset_rfl n ≫
+        localHomologyMap R
+          ⟨fun q ↦ 𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl q 0,
+            continuous_deformationMap.comp (continuous_id.prodMk continuous_const)⟩
+          (preimage_subset_iff.2 fun q hq ↦
+            ((deformationMap_mem_deformationSupport_iff q 0).1 hq).1) n = g := by
+  choose e hC hfst U hU hUN hz hUS hg using h
+  refine localHomology_hom_ext_of_finite_of_localHomologyAlong R (U := fun z ↦ U z z.property)
+    (fun z ↦ hU z z.property) (fun z ↦ hz z z.property) (fun z ↦ hUS z z.property) fun z ↦ ?_
+  rw [hg, localHomologyAlong_comp_localHomologyMap_deformationMap_comp_deformationSlice R
+    (hfst z z.property)]
 
 end TauCeti.ImplicitAtlasWithBoundary

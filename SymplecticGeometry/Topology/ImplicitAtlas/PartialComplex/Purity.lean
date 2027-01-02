@@ -112,12 +112,8 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 the support `deformationSlice⁻¹ Z_{p} = {0} × L_{p}` on `E_(B ∖ I) × Y_IJ` is a finite set. -/
 theorem finite_deformationSliceSupportHom_singleton {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (p : X) : (𝒜.deformationSliceSupportHom hIJ hJB {p}).Finite := by
-  rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport,
-    regLocusSliceSupport_def]
-  refine (finite_singleton _).prod (Finite.image _ ?_)
-  refine ((𝒜.finite_setOf_regZeroSetFootprint_eq J p).preimage
-    Subtype.val_injective.injOn).subset fun z hz ↦ ?_
-  simpa using hz
+  rw [deformationSliceSupportHom_apply, Compacts.coe_singleton]
+  exact finite_preimage_deformationSlice_deformationSupport_singleton hIJ hJB p
 
 /-- **The support on the slice is empty off the overlap.** For `I ⊆ J ⊆ B` and a point `p` of `X`
 outside `V_I ∩ V_J`, the support `{0} × L_{p}` on `E_(B ∖ I) × Y_IJ` is empty: the footprint of a
