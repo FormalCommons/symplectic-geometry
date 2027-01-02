@@ -92,8 +92,6 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.compStrictMono`: readings and centres of the
   levels of a tree of `L`, read along a subsequence, are readings and centres for `L` read along
   it.
-* `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge.exists_or_isConstRescaledLevel`: each level
-  of the merged tree, with its own witness when it is a constant level.
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`: for a tree of spheres
   of `L` (`IsBubbleLevelTreeOf`), the readings at each of its levels are eventually onto the
   plane on the points of `ℂ`; so the point that a level names
@@ -563,8 +561,7 @@ sequence of indices. These are the data of the first alternative of
   rescaled differences, whose levels other than its leaves go into `R` with their parents and a
   constant sphere, and whose points come from one source (`BubbleLevelTree.IsMergedLevelPoint`):
   a level `c` of `T`, the points being the readings `Rd c ν (y k ν)` and the centres `q c'` of
-  the children `c'` of `c`. The per-level form of this account is
-  `AllChildrenMerge.exists_or_isConstRescaledLevel`. -/
+  the children `c'` of `c`. -/
 structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
     (y : κ → ℕ → OnePoint ℂ) (S : κ → BubbleLevelTree 0) (V : ∀ k, (S k).ι → OnePoint ℂ → M)
     (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M) (Φ : ℕ → ℕ) where
@@ -596,26 +593,6 @@ structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
   /-- One choice of witnesses for the levels of `G`, whose points come from the levels of `T`. -/
   isConstRescaledLevelsAcross : R.IsConstRescaledLevelsAcross U Φ (T.IsMergedLevelPoint y Rd q)
     (fun _ _ _ ↦ True) (fun _ _ _ _ _ _ _ _ ↦ True) G
-
-namespace AllChildrenMerge
-
-variable {L : SphereBubbleTreeLimit e δ η x v g} {κ : Type} {y : κ → ℕ → OnePoint ℂ}
-  {S : κ → BubbleLevelTree 0} {V : ∀ k, (S k).ι → OnePoint ℂ → M} {T : BubbleLevelTree 0}
-  {u : T.ι → OnePoint ℂ → M} {Φ : ℕ → ℕ}
-
-/-- **Each level of the merged tree, one at a time.** Every level of the merged tree `m.R` is
-`m.ιT c`, `m.ιK k j`, or the image of a level other than a leaf of a tree of rescaled
-differences along `Φ` whose levels other than its leaves go into `m.R` with their parents and a
-constant sphere, and whose points come from one level of `T`
-(`BubbleLevelTree.IsConstRescaledLevel`, `BubbleLevelTree.IsMergedLevelPoint`). This forgets
-that the constant levels have one choice of witnesses (`isConstRescaledLevelsAcross`). -/
-theorem exists_or_isConstRescaledLevel (m : L.AllChildrenMerge y S V T u Φ) (X : m.R.ι) :
-    (∃ c, m.ιT c = X) ∨ (∃ k j, m.ιK k j = X) ∨
-      m.R.IsConstRescaledLevel m.U Φ (T.IsMergedLevelPoint y m.Rd m.q) (fun _ _ _ ↦ True) X :=
-  (m.levels X).imp_right <| Or.imp_right fun hX ↦
-    m.isConstRescaledLevelsAcross.isConstRescaledLevels.isConstRescaledLevel hX
-
-end AllChildrenMerge
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
