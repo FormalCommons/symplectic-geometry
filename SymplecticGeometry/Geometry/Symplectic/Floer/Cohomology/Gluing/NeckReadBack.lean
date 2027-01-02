@@ -178,6 +178,7 @@ theorem cylinderSideFrameChange_def (Ψ : GluedCurve (g.glueDomain hr).data → 
       ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w) :=
   (rfl)
 
+@[simp]
 theorem cylinderSideFrameChange_apply (Ψ : GluedCurve (g.glueDomain hr).data → F ≃L[ℝ] E)
     (e : x.domain.Flag × Bool) (Φ : ℝ × ℝ → F →L[ℝ] E) (w : ℂ) (v : F) :
     g.cylinderSideFrameChange hr Ψ e Φ w v =

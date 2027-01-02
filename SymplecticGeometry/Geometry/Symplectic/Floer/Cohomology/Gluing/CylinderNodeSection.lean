@@ -185,7 +185,7 @@ theorem cylinderNodeSection_apply_eq (u : SobolevProduct F 𝒜 r) (w : ℂ) :
       g.cylinderNodeFrameChange hr Ψ κ e (Φ i) w
         (CylinderSobolev.continuousValue r (u.1 i) ((g.sideMoebius e).cylinderChart w)) := by
   rw [cylinderNodeSection_apply, cylinderNodeFrameChange_def, CylinderFrame.weightedEvalL_apply]
-  simp [cylinderSideFrameChange_apply]
+  simp
 
 variable {ρ₀ : ℝ}
   (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀, g.sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
