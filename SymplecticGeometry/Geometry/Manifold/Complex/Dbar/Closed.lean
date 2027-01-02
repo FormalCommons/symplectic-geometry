@@ -253,20 +253,17 @@ theorem exists_norm_le_hasWeakDbarOn_iUnion (hΩ : IsOpen Ω) {ψ : M → ℝ}
     hasWeakDbarOn_iUnion hmono.directed_le ho fun m ↦ (hvm m).2⟩
 
 /-- **Solutions for a decreasing sequence of weights.** Let `Ω` be open and `φ m` weights
-continuous on `Ω` with `φ 0 ≥ φ 1 ≥ ⋯` on `Ω`. If for every `m` some function `u`, almost
-everywhere strongly measurable on `Ω`, solves `∂̄u = f` weakly on `Ω` with
-`∫_Ω |u|² e^{-φ m} ≤ K`, then some `u`, almost everywhere strongly measurable on `Ω`, solves it
-with `∫_Ω |u|² sup_m e^{-φ m} ≤ K`, hence with
-`∫_Ω |u|² e^{-φ m} ≤ K` for every `m`. The integrals are lower Lebesgue integrals, and `K` may
-be `∞`. -/
+continuous on `Ω` with `φ 0 ≥ φ 1 ≥ ⋯` on `Ω`. If for every `m` some function `u` solves `∂̄u = f`
+weakly on `Ω` with `∫_Ω |u|² e^{-φ m} ≤ K`, then some `u` solves it with
+`∫_Ω |u|² sup_m e^{-φ m} ≤ K`, hence with `∫_Ω |u|² e^{-φ m} ≤ K` for every `m`. The
+integrals are lower Lebesgue integrals, and `K` may be `∞`. -/
 theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M → ℝ}
     (hφ : ∀ m, ContinuousOn (φ m) Ω) (hanti : ∀ x ∈ Ω, Antitone fun m ↦ φ m x)
     (f : RoughForm 𝓘(ℝ, E) M ℂ 1) {K : ℝ≥0∞}
-    (h : ∀ m, ∃ u : M → ℂ, AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) ∧
-      HasWeakDbarOn Ω u f ∧ ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x))
-        ∂riemannianVolume 𝓘(ℝ, E) M ≤ K) :
-    ∃ u : M → ℂ, AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) ∧
-      HasWeakDbarOn Ω u f ∧ ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ⨆ m, ENNReal.ofReal (Real.exp (-φ m x))
+    (h : ∀ m, ∃ u : M → ℂ, HasWeakDbarOn Ω u f ∧
+      ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x)) ∂riemannianVolume 𝓘(ℝ, E) M ≤ K) :
+    ∃ u : M → ℂ, HasWeakDbarOn Ω u f ∧
+      ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ⨆ m, ENNReal.ofReal (Real.exp (-φ m x))
         ∂riemannianVolume 𝓘(ℝ, E) M ≤ K := by
   set μ := riemannianVolume 𝓘(ℝ, E) M
   have hφm (m : ℕ) : AEMeasurable (φ m) (μ.restrict Ω) := (hφ m).aemeasurable hΩ.measurableSet
@@ -285,8 +282,8 @@ theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M
     setLIntegral_mono' hΩ.measurableSet fun x hx ↦ mul_le_mul_right (hexp x hx hm) _
   -- If `K = ∞`, a solution for the weight `φ 0` does.
   by_cases hK : K = (∞ : ℝ≥0∞)
-  · obtain ⟨u, hum, hu, -⟩ := h 0
-    exact ⟨u, hum, hu, hK ▸ le_top⟩
+  · obtain ⟨u, hu, -⟩ := h 0
+    exact ⟨u, hu, hK ▸ le_top⟩
   -- Otherwise the solutions with the bound for `φ m`, in the weighted `L²` space of weight
   -- `φ 0`, are nested, closed, convex and bounded, so they meet.
   let : InnerProductSpace ℝ (Lp ℂ 2 (μ.weightedRestrict Ω (φ 0))) :=
@@ -303,7 +300,8 @@ theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M
     simp only [S, mem_inter_iff, mem_ofPred_eq, hI]
   -- For each `m`, the class of a solution for the weight `φ m`.
   have hne (m : ℕ) : (S m).Nonempty := by
-    obtain ⟨u, hum, hu, hub⟩ := h m
+    obtain ⟨u, hu, hub⟩ := h m
+    have hum := hu.aestronglyMeasurable hΩ
     have hu0 := (hle (Nat.zero_le m) u).trans hub
     have hmem : MemLp u 2 (μ.weightedRestrict Ω (φ 0)) :=
       (memLp_two_and_eLpNorm_le_of_lintegral_sq_le
@@ -332,7 +330,7 @@ theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M
   have hvm (m : ℕ) := (hS m v).1 (mem_iInter.1 hv m)
   have hvae : AEStronglyMeasurable (v : M → ℂ) (μ.restrict Ω) :=
     (Lp.aestronglyMeasurable v).mono_ac (absolutelyContinuous_weightedRestrict (hφm 0))
-  refine ⟨v, hvae, (hvm 0).2, ?_⟩
+  refine ⟨v, (hvm 0).2, ?_⟩
   have hmeas (m : ℕ) : AEMeasurable
       (fun x ↦ ‖v x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x))) (μ.restrict Ω) :=
     (hvae.eNorm.pow_const 2).mul (hφm m).neg.exp.ennreal_ofReal

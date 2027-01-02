@@ -26,6 +26,9 @@ import TauCeti.MeasureTheory.Function.LpSection.LpSMul
 import TauCeti.LinearAlgebra.LinearPMap.Basic
 import SymplecticGeometry.MeasureTheory.Measure.Haar.Unique
 import SymplecticGeometry.Analysis.Calculus.ContDiff.OfReal
+import SymplecticGeometry.Geometry.Manifold.NullSet
+import SymplecticGeometry.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.Null
 
 /-!
 # Weighted `L²` spaces and the weak `∂̄` on an open set
@@ -135,6 +138,10 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   solves `∂̄u = f` weakly for every `1`-form `f` that represents its image almost everywhere.
 * `SymplecticGeometry.HasWeakDbarOn.mono`, `SymplecticGeometry.hasWeakDbarOn_iUnion`: the weak
   equation `∂̄u = f` restricts to smaller sets and passes to directed unions of open sets.
+* `SymplecticGeometry.HasWeakDbarOn.aestronglyMeasurable`: a weak solution of `∂̄u = f` on an open
+  set `Ω` is almost everywhere strongly measurable on `Ω` for the Riemannian volume, since its
+  chart readings are locally integrable and countably many chart domains cover `M`
+  (`MeasureTheory.aestronglyMeasurable_of_forall_nhds`).
 * `SymplecticGeometry.HasWeakDbarOneOn.integral_sub_eq_neg_integral`: the weak equation
   `∂̄f = h` in a chart, for any Haar measure and as integrals over the whole model.
 * `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`: the weak `∂̄` of a `C¹` function is its
@@ -634,6 +641,34 @@ theorem HasWeakDbarOn.congr_ae (hΩ : IsOpen Ω) {u u' : M → ℂ} {f f' : Roug
     rw [hy]
   · filter_upwards [hf'] with y hy
     exact (congrArg (· * θ y) hy).symm
+
+/-- A weak solution of `∂̄u = f` on an open set `Ω` is almost everywhere strongly measurable for
+the Riemannian volume restricted to `Ω`. -/
+theorem HasWeakDbarOn.aestronglyMeasurable (hΩ : IsOpen Ω) {u : M → ℂ}
+    {f : RoughForm 𝓘(ℝ, E) M ℂ 1} (h : HasWeakDbarOn Ω u f) :
+    AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) := by
+  refine aestronglyMeasurable_of_forall_nhds fun x ↦
+    ⟨_, extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) x, ?_⟩
+  set φ := extChartAt 𝓘(ℝ, E) x
+  have hs : MeasurableSet φ.source := (isOpen_extChartAt_source x).measurableSet
+  have hD : MeasurableSet (φ.target ∩ φ.symm ⁻¹' Ω) :=
+    (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet
+  -- On the chart source, `u` is `g ∘ φ` almost everywhere, for `g` strongly measurable and equal
+  -- almost everywhere to the reading of `u` on the chart image of `Ω`.
+  obtain ⟨g, hg, hug⟩ := (h x 0).1.aestronglyMeasurable
+  rw [Measure.restrict_restrict hs]
+  refine (hg.aestronglyMeasurable.comp_aemeasurable
+    (((continuousOn_extChartAt x).mono inter_subset_left).aemeasurable
+      ((isOpen_extChartAt_source x).inter hΩ).measurableSet)).congr ?_
+  rw [Filter.EventuallyEq, ae_restrict_iff' (hs.inter hΩ.measurableSet), ae_riemannianVolume]
+  have hug' : ∀ᵐ y ∂(Module.finBasis ℝ E).addHaar, y ∈ φ.target → φ.symm y ∈ Ω →
+      g (φ (φ.symm y)) = u (φ.symm y) := by
+    filter_upwards [(ae_restrict_iff' hD).1 hug] with y hy hyt hyΩ
+    rw [φ.right_inv hyt]
+    exact (hy ⟨hyt, hyΩ⟩).symm
+  filter_upwards [Manifold.ae_imp_of_ae_extChartAt_symm (x := x)
+    (p := fun q ↦ q ∈ Ω → g (φ q) = u q) _ hug'] with q hq hqΩ
+  exact hq hqΩ.1 hqΩ.2
 
 /-- The weak equation `∂̄f = h` for `1`-forms only depends on `f` and `h` up to null sets of
 `Ω`. -/
