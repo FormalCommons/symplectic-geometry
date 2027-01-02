@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Ring.Periodic
 public import TauCeti.Analysis.Calculus.ContDiff.BoundedDerivatives
+import SymplecticGeometry.Analysis.Calculus.ContDiff.BoundedDerivatives
 import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Calculus.PeriodicDeriv
@@ -23,8 +24,6 @@ are bounded there; the Faà di Bruno bound then bounds the derivatives of `f`.
 
 ## Main results
 
-* `TauCeti.bddDerivOn_of_forall_exists_bound`: a `Cᵏ` map on a set whose derivatives of each
-  order `i ≤ k` are bounded there has bounded derivatives up to order `k` there.
 * `TauCeti.BddDerivOn.comp_snd_prodMk_of_periodic`: if `w` has bounded derivatives up to order
   `k` on an open set `s` and maps it into a compact set `K`, and `Θ` is `Cᵏ` near `ℝ × K` and of
   period one in its first variable, then `p ↦ Θ (p.2, w p)` has bounded derivatives up to order
@@ -38,15 +37,10 @@ are bounded there; the Faà di Bruno bound then bounds the derivatives of `f`.
   reads as `Θ (t, w (s, t))` for `s > S` and as `Θ' (t, w' (s, t))` for `s < -S`, with `w` and
   `w'` as above at all orders.
 
-The composition step is Tau Ceti's `IsCompact.exists_norm_iteratedFDeriv_comp_le_mul_pow`, a form
-of Mathlib's Faà di Bruno bound `norm_iteratedFDeriv_comp_le`, applied after a shift of `t` by an
-integer that brings the point into the compact set `[0, 1] × K`. The proof of
-`TauCeti.BddDerivOn.comp_snd_prodMk_of_periodic` is that of Tau Ceti's
-`exists_bound_iteratedFDeriv_comp_of_isCompact`, done on an open set after the shift of `t` by
-`⌊t⌋`. The proof of
-`TauCeti.bddDerivOn_of_forall_exists_bound` is that of Tau Ceti's
-`exists_forall_norm_iteratedFDeriv_le_of_forall_exists`, which does the same for bounds on the
-whole space, done on a set.
+The composition step is `TauCeti.bddDerivOn_of_forall_eventuallyEq_comp`, from
+`SymplecticGeometry.Analysis.Calculus.ContDiff.BoundedDerivatives`, applied at each point `(s, t)`
+to the map `q ↦ (q.2 - ⌊t⌋, w q)`: by periodicity `Θ` takes the same values along it, and it sends
+`(s, t)` into the compact set `[0, 1] × K`.
 -/
 
 public section
@@ -59,19 +53,6 @@ variable {G W : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
 
 namespace TauCeti
 
-/-- A map that is `Cᵏ` on `s`, with each derivative of order `i ≤ k` bounded on `s`, has bounded
-derivatives up to order `k` on `s`: the bounds of the finitely many orders have a common bound. -/
-theorem bddDerivOn_of_forall_exists_bound {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-    {f : E → F} {s : Set E} {k : ℕ} (hf : ContDiffOn 𝕜 k f s)
-    (hb : ∀ i ≤ k, ∃ C, ∀ x ∈ s, ‖iteratedFDeriv 𝕜 i f x‖ ≤ C) : BddDerivOn 𝕜 k f s := by
-  choose C hC using fun i ↦ (em (i ≤ k)).elim (fun hi ↦ (hb i hi).imp fun _ h _ ↦ h)
-    fun hi ↦ ⟨0, fun h ↦ absurd h hi⟩
-  exact bddDerivOn_iff.2 ⟨hf, ∑ i ∈ Finset.range (k + 1), max (C i) 0,
-    fun i hi x hx ↦ (hC i hi x hx).trans
-    ((le_max_left _ _).trans (Finset.single_le_sum (f := fun i ↦ max (C i) 0)
-      (fun _ _ ↦ le_max_right _ _) (Finset.mem_range.2 (by omega))))⟩
-
 /-- **Bounded derivatives through a function periodic in time.** Let `Θ : ℝ × W → G` be `Cᵏ` on
 an open set `U` containing `ℝ × K`, for a compact set `K ⊆ W`, and of period one in its first
 variable. If `w : ℝ × ℝ → W` has bounded derivatives up to order `k` on an open set `s` and maps
@@ -81,38 +62,23 @@ theorem BddDerivOn.comp_snd_prodMk_of_periodic {Θ : ℝ × W → G} {U : Set (�
     (hKU : univ ×ˢ K ⊆ U) (hΘ : ContDiffOn ℝ k Θ U) (hper : Function.Periodic Θ (1, 0))
     (hs : IsOpen s) (hw : BddDerivOn ℝ k w s) (hwK : MapsTo w s K) :
     BddDerivOn ℝ k (fun p ↦ Θ (p.2, w p)) s := by
-  have hK' : IsCompact (Icc (0 : ℝ) 1 ×ˢ K) := isCompact_Icc.prod hK
-  have hK'U : Icc (0 : ℝ) 1 ×ˢ K ⊆ U := (prod_mono (subset_univ _) subset_rfl).trans hKU
-  obtain ⟨A, hA₁, hA⟩ := hK'.exists_norm_iteratedFDeriv_comp_le_mul_pow (E := ℝ × ℝ) hU hK'U hΘ
-  obtain ⟨B, -, hB⟩ := hΘ.exists_nonneg_bound_iteratedFDeriv_of_isOpen hU hK' hK'U
   obtain ⟨C, hC⟩ := hw.exists_bound
-  set D := max 1 C
-  have hD : 1 ≤ D := le_max_left _ _
-  have hwd : ContDiffOn ℝ k (fun p : ℝ × ℝ ↦ (p.2, w p)) s := contDiffOn_snd.prodMk hw.contDiffOn
-  refine bddDerivOn_iff.2 ⟨hΘ.comp hwd fun p hp ↦ hKU ⟨mem_univ _, hwK hp⟩, max B ((A * D) ^ k),
-    fun i hi p hp ↦ ?_⟩
+  refine bddDerivOn_of_forall_eventuallyEq_comp hU
+    (isCompact_Icc (a := (0 : ℝ)) (b := 1) |>.prod hK)
+    ((prod_mono (subset_univ _) subset_rfl).trans hKU) hΘ (C := max 1 C) fun p hp ↦ ?_
+  have hwp : ContDiffAt ℝ k w p := hw.contDiffOn.contDiffAt (hs.mem_nhds hp)
   -- Shift `t` by the integer `⌊p.2⌋`, which does not change `Θ`, so that the point lies in
   -- `[0, 1] × K`.
-  set φ : ℝ × ℝ → ℝ × W := fun q ↦ (q.2, w q) - ⌊p.2⌋ • ((1 : ℝ), (0 : W))
-  have hφ : (fun q : ℝ × ℝ ↦ Θ (q.2, w q)) = Θ ∘ φ := funext fun q ↦ (hper.sub_zsmul_eq _).symm
-  have hφK : φ p ∈ Icc (0 : ℝ) 1 ×ˢ K := by
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · simp [φ]
-    · simpa [φ] using (Int.fract_lt_one p.2).le
-    · simpa [φ] using hwK hp
-  have hwp : ContDiffAt ℝ k w p := hw.contDiffOn.contDiffAt (hs.mem_nhds hp)
-  have hφd : ContDiffAt ℝ k φ p := (contDiffAt_snd.prodMk hwp).sub contDiffAt_const
-  rw [hφ]
-  rcases Nat.eq_zero_or_pos i with rfl | hi₁
-  · simpa only [norm_iteratedFDeriv_zero, Function.comp_apply] using
-      (hB 0 k.zero_le _ hφK).trans (le_max_left _ _)
-  refine (hA φ p hφK hφd D (fun j hj₁ hj ↦ ?_) i hi₁ hi).trans ?_
-  · -- The derivatives of `φ` of positive order are those of `q ↦ (q.2, w q)`.
-    rw [iteratedFDeriv_sub_const_apply hj₁, iteratedFDeriv_prodMk contDiffAt_snd
-      hwp (by exact_mod_cast hj), ContinuousMultilinearMap.opNorm_prod]
-    refine max_le ?_ ((hC j hj p hp).trans ((le_max_right _ _).trans (le_self_pow₀ hD (by omega))))
-    exact (norm_iteratedFDeriv_snd_le_one hj₁ p).trans (one_le_pow₀ hD)
-  · exact (pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le hA₁ hD) hi).trans (le_max_right _ _)
+  refine ⟨fun q ↦ (q.2, w q) - ⌊p.2⌋ • ((1 : ℝ), (0 : W)),
+    Eventually.of_forall fun q ↦ (hper.sub_zsmul_eq _).symm, ⟨⟨?_, ?_⟩, ?_⟩,
+    (contDiffAt_snd.prodMk hwp).sub contDiffAt_const, fun j hj₁ hj ↦ ?_⟩
+  · simp
+  · simpa using (Int.fract_lt_one p.2).le
+  · simpa using hwK hp
+  -- The derivatives of the shifted map of positive order are those of `q ↦ (q.2, w q)`.
+  rw [iteratedFDeriv_sub_const_apply hj₁, iteratedFDeriv_prodMk contDiffAt_snd
+    hwp (by exact_mod_cast hj), ContinuousMultilinearMap.opNorm_prod]
+  exact max_le_max (norm_iteratedFDeriv_snd_le_one hj₁ p) (hC j hj p hp)
 
 end TauCeti
 
