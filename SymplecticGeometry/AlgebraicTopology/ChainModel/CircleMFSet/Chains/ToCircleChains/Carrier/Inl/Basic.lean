@@ -112,7 +112,7 @@ variable {Y : CircleMFSet.{0}} (P : CirclePair.{0})
 /-- The first component $\psi$ of the pair of `σ` and $e_i$, as a map of pairs from the total cell
 with empty subspace to the Borel total pair of `P`. -/
 private def totalCellPairMap :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total)) ⟶
+    TopPair.ofSubset (X := TopCat.of (Y.circleCell i).total) (∅ : Set (Y.circleCell i).total) ⟶
       CirclePair.forget.obj (total.obj P) :=
   TopPair.ofSubsetLift (TopCat.ofHom (X := TopCat.of (Y.circleCell i).total)
     (Y := ((circleBorel.total ⋙ CirclePair.forget).obj P).fst)

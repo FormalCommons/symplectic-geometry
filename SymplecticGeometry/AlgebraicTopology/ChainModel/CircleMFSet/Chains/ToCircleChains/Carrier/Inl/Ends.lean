@@ -85,8 +85,10 @@ pull-back $K_\sigma^*\tau$ of the Thom cochain along the model map and pushing f
 first projection, is the zero chain map. -/
 theorem singularChainComplexMap_totalCellUnitCircleMap_comp_modelThomCapMap_eq_zero :
     TopPair.singularChainComplexMap
-        (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-          (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+        (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+          (B := (∅ : Set (Y.circleCell i).total))
+          (Y := TopCat.of (Y.base.cell i × ℂ))
+          (B' := (∅ : Set (Y.base.cell i × ℂ)))
           (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _))
         (ModuleCat.of R R) ≫
       modelThomCapMap P e σ R = 0 := by
@@ -115,8 +117,10 @@ theorem singularChainsIsoOfIsEmpty_inv_modelThomCapMap_totalCellZeroMap (m : ℕ
           (i := m) (by simp)).hom.hom
         (((modelThomCapMap P e σ R).f (m + 2)).hom
           (((TopPair.singularChainComplexMap
-            (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-              (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+            (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+              (B := (∅ : Set (Y.circleCell i).total))
+              (Y := TopCat.of (Y.base.cell i × ℂ))
+              (B' := (∅ : Set (Y.base.cell i × ℂ)))
               (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _))
             (ModuleCat.of R R)).f (m + 2)).hom
             (((TopPair.singularChainComplexπ
@@ -131,8 +135,10 @@ theorem singularChainsIsoOfIsEmpty_inv_modelThomCapMap_totalCellZeroMap (m : ℕ
   -- space of a pair, which agree only up to unfolding, so these rewrites are up to instances.
   rw [lineBundleModelThomCap_apply, ← TopPair.ofSubsetEmptyZeroSection_fst]
   erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply]
-  rw [← TopPair.ofSubsetMap_fst (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-    (B' := (∅ : Set (TopCat.of (Y.base.cell i))))
+  rw [← TopPair.ofSubsetMap_fst (X := TopCat.of (Y.circleCell i).total)
+    (B := (∅ : Set (Y.circleCell i).total))
+    (Y := TopCat.of (Y.base.cell i))
+    (B' := (∅ : Set (Y.base.cell i)))
     (TopCat.ofHom (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i)))
     (Set.mapsTo_empty _ _)]
   erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply]
