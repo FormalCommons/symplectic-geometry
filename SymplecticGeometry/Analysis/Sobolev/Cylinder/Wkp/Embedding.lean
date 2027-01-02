@@ -6,19 +6,18 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.Wkp.Basic
-import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.Analysis.Complex.TranslateChart
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Embedding
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
 import SymplecticGeometry.Data.ENNReal.Real
 import Mathlib.Analysis.Normed.Operator.Extend
-import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Analysis.Sobolev.Local.Norm.ContDiff
 import TauCeti.Analysis.Sobolev.Local.SobolevEmbedding
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
 import TauCeti.MeasureTheory.Function.Lp.Closed
-import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
+import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 
 /-!
 # The Sobolev embedding of order `k` on the cylinder
@@ -64,9 +63,10 @@ The local step is Tau Ceti's `TauCeti.exists_eLpNorm_le_mul_eLpNormWkp_of_inv_su
 and `U` the open square of side two with the same centre, both read in `ℂ` through
 `Complex.equivRealProdCLM`. For a map of class `Cᵏ`, `‖u‖_{W^{k,p}(U)}` is the sum of the `Lᵖ(U)`
 norms of its classical iterated derivatives (`TauCeti.eLpNormWkp_eq_sum_eLpNorm_iteratedFDeriv`).
-The translation by `(s, 0)` carries the unit square onto `W_s`, and preserves the measure and the
-derivatives, so the constant does not depend on `s`; the change of variables `ℂ ≃ ℝ × ℝ` does not
-increase the norms of the derivatives (`ContinuousLinearEquiv.norm_iteratedFDeriv_comp_right_le`).
+The chart `TauCeti.translateChart s : ℂ → ℝ × ℝ`, `w ↦ (re w + s, im w)`, carries the unit square
+read in `ℂ` onto `W_s` and preserves the measure (`TauCeti.measurePreserving_translateChart`), so
+the constant does not depend on `s`; it does not increase the norms of the derivatives
+(`TauCeti.norm_iteratedFDeriv_comp_translateChart_le`).
 The open square about `W_s` is the ball of radius one about its centre for the norm of `ℝ × ℝ`,
 and `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_of_periodic` bounds the
 `Lᵖ` norm of the periodic iterated jet on it by its norms on `W_{s - 1}`, `W_s` and `W_{s + 1}`.
@@ -104,18 +104,6 @@ namespace SymplecticGeometry.CylinderSobolev
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- The chart `z ↦ (re z + s, im z)` of `ℝ × ℝ` by `ℂ` preserves the Lebesgue measure. -/
-private theorem measurePreserving_chart (s : ℝ) :
-    MeasurePreserving (fun z : ℂ ↦ Complex.equivRealProdCLM z + (s, 0)) volume volume :=
-  (measurePreserving_add_right (volume.prod volume) ((s, 0) : ℝ × ℝ)).comp
-    Complex.measurePreserving_equivRealProdCLM
-
-/-- The chart `z ↦ (re z + s, im z)` of `ℝ × ℝ` by `ℂ` is a measurable embedding. -/
-private theorem measurableEmbedding_chart (s : ℝ) :
-    MeasurableEmbedding (fun z : ℂ ↦ Complex.equivRealProdCLM z + (s, 0)) :=
-  (Complex.equivRealProdCLM.toHomeomorph.trans
-    (Homeomorph.addRight ((s, 0) : ℝ × ℝ))).measurableEmbedding
-
 /-- **The Sobolev embedding of order `k` on unit windows of the cylinder.** Let `F` be
 finite-dimensional and `1 ≤ p ≤ r < ∞` with `1/p - 1/r ≤ k/2`. There is a constant `C` such that
 every `Cᵏ` map `ξ : ℝ × ℝ → F` of period one in `t` satisfies, for every `s`,
@@ -147,12 +135,13 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_iteratedJet [FiniteDimensional ℝ F] 
   obtain ⟨C₀, hC₀⟩ :=
     TauCeti.exists_eLpNorm_le_mul_eLpNormWkp_of_inv_sub_inv_le_div_two (F := F) hp hpr hk hVc hVW
   refine ⟨C₀ * (k + 1) * 3, fun {ξ} hξ hper s ↦ ?_⟩
-  set T : ℂ → ℝ × ℝ := fun z ↦ e z + (s, 0)
-  have hT : MeasurePreserving T volume volume := measurePreserving_chart s
-  have hTe : MeasurableEmbedding T := measurableEmbedding_chart s
+  set T : ℂ → ℝ × ℝ := ⇑(TauCeti.translateChart s)
+  have hT : MeasurePreserving T volume volume := TauCeti.measurePreserving_translateChart s
+  have hTe : MeasurableEmbedding T := (TauCeti.translateChart s).measurableEmbedding
+  have hTapp : T = fun z ↦ e z + (s, 0) := funext fun z ↦ by simp [T, e]
   have hV : T ⁻¹' (Icc s (s + 1) ×ˢ Icc 0 1) = V := by
     ext z
-    simp only [T, V, mem_preimage, mem_prod, mem_Icc, Prod.fst_add, Prod.snd_add, add_zero]
+    simp only [hTapp, V, mem_preimage, mem_prod, mem_Icc, Prod.fst_add, Prod.snd_add, add_zero]
     constructor
     · rintro ⟨⟨h₁, h₂⟩, h₃⟩
       exact ⟨⟨by linarith, by linarith⟩, h₃⟩
@@ -162,18 +151,12 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_iteratedJet [FiniteDimensional ℝ F] 
     ext z
     have h : ((s + 1 / 2 : ℝ), (1 / 2 : ℝ)) = ((1 / 2 : ℝ), (1 / 2 : ℝ)) + (s, 0) := by
       simp [add_comm]
-    simp only [T, W, mem_preimage, TopologicalSpace.Opens.coe_mk, mem_ball, h, dist_add_right]
+    simp only [hTapp, W, mem_preimage, TopologicalSpace.Opens.coe_mk, mem_ball, h, dist_add_right]
   -- The derivatives of `ξ` read in the chart are bounded by the iterated jet of `ξ`.
-  have hpt : ∀ l ≤ k, ∀ z, ‖iteratedFDeriv ℝ l (ξ ∘ T) z‖ ≤ ‖iteratedJet k ξ (T z)‖ := by
-    intro l hl z
-    have hcomp : ξ ∘ T = (fun w ↦ ξ (w + (s, 0))) ∘ e := rfl
-    rw [hcomp]
-    refine (e.norm_iteratedFDeriv_comp_right_le _ z l).trans ?_
-    rw [iteratedFDeriv_comp_add_right]
-    refine (mul_le_of_le_one_left (norm_nonneg _)
-      (pow_le_one₀ (norm_nonneg _) Complex.equivRealProdCLM_norm.le)).trans ?_
-    exact norm_iteratedFDeriv_le_norm_iteratedJet hl (T z)
-  have hTd : ContDiff ℝ k T := e.contDiff.add contDiff_const
+  have hpt : ∀ l ≤ k, ∀ z, ‖iteratedFDeriv ℝ l (ξ ∘ T) z‖ ≤ ‖iteratedJet k ξ (T z)‖ :=
+    fun l hl z ↦ (TauCeti.norm_iteratedFDeriv_comp_translateChart_le ξ s l z).trans
+      (norm_iteratedFDeriv_le_norm_iteratedJet hl (T z))
+  have hTd : ContDiff ℝ k T := TauCeti.contDiff_translateChart s
   calc eLpNorm ξ r (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1))
       = eLpNorm (ξ ∘ T) r (volume.restrict V) := by
         rw [← hV, hT.eLpNorm_comp_restrict_preimage hTe]
