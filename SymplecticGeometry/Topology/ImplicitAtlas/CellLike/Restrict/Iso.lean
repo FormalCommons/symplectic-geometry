@@ -30,7 +30,9 @@ base.
   restriction of `σ` to `s`, transported along the identity of points of `X^≤s`, to the
   restriction of `τ` to `e s`. With the order isomorphism `Iic s ≃o Iic (e s)` induced by `e`
   (`OrderIso.restrictIic`), it is an isomorphism of cell-like stratified atlases
-  (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrict`).
+  (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrict`). For a stratum `t`
+  of `S'` with a proof of `e s = t`, `Iso.restrictOfEq` is the same isomorphism with target the
+  restriction of `τ` to `t`, for use where the two are equal but not by definition.
 * For a homeomorphism `e : X ≃ₜ X'`, restricting the transport `σ.transport e hbd` to `s` gives
   the thickenings `X_I^≤s` of `σ`, over the closed stratum `e(X^≤s)` of `X'`. So it is
   isomorphic, by the identity on points, to the transport of the restriction of `σ` along the
@@ -187,6 +189,42 @@ theorem restrict_toIso : (Φ.restrict s).toIso = Φ.restrictAtlas s :=
 theorem restrict_orderIso :
     (Φ.restrict s).orderIso = Φ.orderIso.restrictIic s :=
   (rfl)
+
+variable {s} in
+omit [Finite S] [Finite S'] in
+/-- `preimage_baseStratum_Iic` at a stratum `t` of `S'` equal to `Φ.orderIso s`. -/
+theorem preimage_baseStratum_Iic_of_eq {t : S'} (ht : Φ.orderIso s = t) :
+    σ.baseStratum ⁻¹' Iic s = τ.baseStratum ⁻¹' Iic t :=
+  ht ▸ Φ.preimage_baseStratum_Iic s
+
+variable {s} in
+omit [Finite S] [Finite S'] in
+/-- `preimage_restrictAtlas_boundary` at a stratum `t` of `S'` equal to `Φ.orderIso s`. -/
+theorem preimage_restrictAtlas_boundary_of_eq {t : S'} (ht : Φ.orderIso s = t) :
+    Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio s) =
+      Homeomorph.setCongr (Φ.preimage_baseStratum_Iic_of_eq ht) ⁻¹'
+        (Subtype.val ⁻¹' (τ.baseStratum ⁻¹' Iio t)) := by
+  subst ht
+  exact Φ.preimage_restrictAtlas_boundary s
+
+variable {s} in
+/-- **Restriction to a closed stratum along an isomorphism**, at a stratum `t` of `S'` equal to
+the image `Φ.orderIso s` of `s`: `Iso.restrict` with its target the restriction of `τ` to `t`
+itself. This is useful where `Φ.orderIso s` and `t` are equal but not by definition. -/
+def restrictOfEq {t : S'} (ht : Φ.orderIso s = t) :
+    ((σ.restrictCellLikeStratification s).transport
+      (Homeomorph.setCongr (Φ.preimage_baseStratum_Iic_of_eq ht))
+      (Φ.preimage_restrictAtlas_boundary_of_eq ht)).Iso (τ.restrictCellLikeStratification t) := by
+  subst ht
+  exact Φ.restrict s
+
+variable {s} in
+/-- The order isomorphism of `restrictOfEq` acts as that of `Φ`. -/
+@[simp]
+theorem coe_restrictOfEq_orderIso_apply {t : S'} (ht : Φ.orderIso s = t) (x : Iic s) :
+    ((Φ.restrictOfEq ht).orderIso x : S') = Φ.orderIso x := by
+  subst ht
+  simp [restrictOfEq]
 
 end Iso
 
