@@ -17,8 +17,9 @@ If `f : ℂ → G` is `Cᵏ` on an open set `U` and its derivatives of order at 
 by `K` on `U`, then `‖f‖_{W^{k,p}(U)} ≤ (k + 1) μ(U)^{1/p} K`
 (`TauCeti.eLpNormWkp_le_of_norm_iteratedFDeriv_le`), from Tau Ceti's expression of the norm of a
 `Cᵏ` map as the sum of the `Lᵖ` norms of its derivatives,
-`TauCeti.eLpNormWkp_eq_sum_eLpNorm_iteratedFDeriv`. The same expression shows that the
-`W^{m,p}` norm of a constant is its `Lᵖ` norm on `U` (`TauCeti.eLpNormWkp_const`).
+`TauCeti.eLpNormWkp_eq_sum_eLpNorm_iteratedFDeriv`. On any set `U`, the `W^{m,p}` norm of a
+constant is its `Lᵖ` norm on `U` (`TauCeti.eLpNormWkp_const`), as `0` is a weak derivative of a
+constant (`TauCeti.hasWeakFDerivOn_const`).
 -/
 
 public section
@@ -48,16 +49,18 @@ theorem eLpNormWkp_le_of_norm_iteratedFDeriv_le {p : ℝ≥0∞} {U : Set ℂ} (
     _ = _ := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_succ]
 
-/-- The `W^{m,p}` norm of a constant `c` on an open set `U ⊆ ℂ` is the `Lᵖ` norm of `c` on `U`:
-its derivatives of positive order vanish. -/
-theorem eLpNormWkp_const {p : ℝ≥0∞} {U : Set ℂ} (hU : IsOpen U) (m : ℕ) (c : G) :
+/-- The `W^{m,p}` norm of a constant `c` on a set `U ⊆ ℂ` is the `Lᵖ` norm of `c` on `U`: the zero
+function is a weak derivative of `c` on the interior of `U`, and has zero `W^{m-1,p}` norm. The
+completeness of `G` cannot be dropped: for `m ≥ 1` and `G` not complete, no function has a weak
+derivative, so every function has `W^{m,p}` norm `∞`. -/
+theorem eLpNormWkp_const {p : ℝ≥0∞} {U : Set ℂ} (m : ℕ) (c : G) :
     eLpNormWkp p U m (fun _ ↦ c) = eLpNorm (fun _ : ℂ ↦ c) p (volume.restrict U) := by
-  rw [eLpNormWkp_eq_sum_eLpNorm_iteratedFDeriv hU m contDiffOn_const, Finset.sum_range_succ']
-  have h0 : ∀ l ∈ Finset.range m,
-      eLpNorm (iteratedFDeriv ℝ (l + 1) fun _ : ℂ ↦ c) p (volume.restrict U) = 0 := fun l _ ↦ by
-    rw [iteratedFDeriv_const_of_ne l.succ_ne_zero]
-    exact eLpNorm_zero (ε := ContinuousMultilinearMap ℝ (fun _ : Fin (l + 1) ↦ ℂ) G)
-  rw [Finset.sum_eq_zero h0, zero_add, eLpNorm_iteratedFDeriv_zero (𝕜 := ℝ)]
+  cases m with
+  | zero => exact eLpNormWkp_zero
+  | succ m =>
+    refine le_antisymm ((eLpNormWkp_succ_le (hasWeakFDerivOn_const c)).trans_eq ?_)
+      eLpNorm_le_eLpNormWkp
+    rw [← Pi.zero_def, eLpNormWkp_zero_fun, add_zero]
 
 end TauCeti
 

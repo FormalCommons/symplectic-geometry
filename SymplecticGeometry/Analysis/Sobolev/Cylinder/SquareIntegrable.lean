@@ -160,7 +160,7 @@ theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V →L[ℝ]
     rw [hUcl]; exact Icc_reProdIm_Icc_subset_windowRectangle
   set Mb : ℝ≥0 := ‖ContinuousLinearMap.adjoint J₀‖₊ + K
   have hJb : eLpNormWkp ⊤ Ω 1 (fun _ ↦ ContinuousLinearMap.adjoint J₀) ≤ Mb := by
-    rw [eLpNormWkp_const Ω.isOpen]
+    rw [eLpNormWkp_const]
     refine (eLpNorm_le_of_ae_bound aestronglyMeasurable_const (.of_forall fun _ ↦ le_rfl)).trans ?_
     rw [ENNReal.toReal_top, inv_zero, ENNReal.rpow_zero, one_mul,
       ENNReal.ofReal_eq_coe_nnreal (norm_nonneg _), ENNReal.coe_le_coe]

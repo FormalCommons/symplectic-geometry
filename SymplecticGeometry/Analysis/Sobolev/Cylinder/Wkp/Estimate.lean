@@ -135,7 +135,7 @@ theorem exists_eLpNormWkp_succ_le_of_ae_eq {Ω : Opens ℂ} (hΩ : volume (Ω : 
   by_cases hη : eLpNormWkp q Ω k η = ∞
   · simp [hη]
   have hJ : eLpNormWkp p Ω (max k 1) (fun _ ↦ J₀) ≤ M := by
-    rw [← hM, eLpNormWkp_const Ω.isOpen]
+    rw [← hM, eLpNormWkp_const]
     refine (eLpNorm_le_of_ae_bound aestronglyMeasurable_const (.of_forall fun _ ↦ le_rfl)).trans ?_
     rw [Measure.restrict_apply_univ]
     exact le_self_add
