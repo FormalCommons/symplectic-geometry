@@ -43,11 +43,13 @@ with its components `stratifiedVirtualDoubleComplexXIso_hom_π` and
 `ι_stratifiedVirtualDoubleComplexXIso_inv`), and it vanishes when no stratum has dimension `p`
 (`isZero_stratifiedVirtualDoubleComplex_obj_X`). This identification is natural in the compact
 set: it turns the restriction maps of the double complex into the biproduct of those of the
-shifted pieces (`stratifiedVirtualDoubleComplexXIso_hom_naturality` and its inverse form).
+shifted pieces (`stratifiedVirtualDoubleComplexXIso_hom_naturality` and its inverse form). On a
+locally compact Hausdorff space, every column is a homotopy K-sheaf
+(`isHomotopyKSheaf_stratifiedVirtualColumn`), as a finite biproduct of shifts of pieces.
 
 The signs follow the conventions of `Topology/ImplicitAtlas/CellLike/Complex/Basic.lean`: the
 shift by `p` of a column and the total complex's sign cancel, the horizontal differential carries
-no sign, and there are no Koszul signs since the lines carry no parity.
+no sign, and the lines carry no parity, so Pardon's Koszul signs are those of the stratum maps.
 
 ## References
 
@@ -142,6 +144,15 @@ theorem ι_stratifiedVirtualColumnD_π (p : ℤ) (s : {s : S // dim s = p})
       else 0 := by
   rw [stratifiedVirtualColumnD, biproduct.ι_desc_assoc, biproduct.lift_π]
 
+include hΓ in
+/-- **The columns are homotopy K-sheaves.** If `X` is Hausdorff and locally compact, the column
+of index `p` of the stratified double complex is a homotopy K-sheaf: it is a finite biproduct of
+shifts of pieces, which are homotopy K-sheaves (`isHomotopyKSheaf_stratumVirtualComplex`). -/
+theorem isHomotopyKSheaf_stratifiedVirtualColumn [T2Space X] [LocallyCompactSpace X] (p : ℤ) :
+    (stratifiedVirtualColumn o hΓ B p).IsHomotopyKSheaf :=
+  TopCat.KPresheaf.isHomotopyKSheaf_of_isColimit_cofan (biproduct.isColimit _) fun s ↦
+    (isHomotopyKSheaf_stratumVirtualComplex o hΓ B s.val).comp_shiftFunctor p
+
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
 /-! ### The stratified double complex -/
@@ -232,7 +243,7 @@ index `p` is `stratifiedVirtualColumn o hΓ B p`, the sum of the pieces of the s
 `p` shifted by `p`, and whose horizontal differential is `stratifiedVirtualColumnD`, given by the
 stratum maps. Its total complex has in degree `q` the sum, over all strata, of the terms of
 degree `q` of their pieces. This is the double complex of Pardon [Pardon2016], Definition 6.2.2,
-without Koszul signs since the lines carry no parity; see the module docstring. -/
+with ungraded lines, whose Koszul signs the stratum maps carry; see the module docstring. -/
 def stratifiedVirtualDoubleComplex :
     TopCat.KPresheaf
       (HomologicalComplex₂ (ModuleCat.{u} k) (ComplexShape.up ℤ) (ComplexShape.up ℤ))

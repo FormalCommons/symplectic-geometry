@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import SymplecticGeometry.Topology.Category.TopCat.Invariant
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
+public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.Topology.Homeomorph.Congr
 
 /-!
@@ -52,6 +53,16 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
   `p ⁻¹' Z → Z` of such a map `p`; and
   `TopCat.exists_restrictAction_eq_of_restrictPreimage_apply_eq`: if the fibres of `p` are
   orbits of the kernel of that hom, so are those of its restriction.
+
+## Restriction to an open
+
+* `TopologicalSpace.Opens.restrictAction`: for an open `V` of `Y` that each `ρ g` maps into
+  itself, the restricted action typed as an action on `TopCat.of V`, the carrier of the open, which
+  is the source of `TopologicalSpace.Opens.ofHomVal` and of
+  `TopologicalSpace.Opens.ofHomRestrictPreimage`. The inclusion `V.ofHomVal` is equivariant for it
+  (`TopologicalSpace.Opens.ofHomVal_restrictAction`), and for an invariant `q`, the restriction
+  `U.ofHomRestrictPreimage q` of `q` to the preimage of an open `U` is invariant
+  (`TopologicalSpace.Opens.ofHomRestrictPreimage_restrictAction_apply`).
 -/
 
 public section
@@ -257,5 +268,47 @@ theorem exists_restrictAction_eq_of_restrictPreimage_apply_eq {G' : Type*} [Grou
   exact ⟨g, hg, Subtype.ext hgz⟩
 
 end TopCat
+
+namespace TopologicalSpace.Opens
+
+universe u
+
+variable {G : Type*} [Group G] {Y : TopCat.{u}}
+
+/-- The action `MonoidHom.restrictHomeomorphSetLike` of `G` on an open `V` of `Y` that each `ρ g`
+maps into itself, as an action on the object `TopCat.of V` of `TopCat`. This is the source of the
+inclusion `V.ofHomVal` and, for `V = (Opens.map q).obj U`, of `U.ofHomRestrictPreimage q`, whereas
+`TopCat.restrictAction ρ V hV` acts on `TopCat.of ↥(V : Set Y)`. -/
+def restrictAction (ρ : G →* (Y ≃ₜ Y)) (V : Opens Y) (hV : ∀ g, Set.MapsTo (ρ g) V V) :
+    G →* (TopCat.of V ≃ₜ TopCat.of V) :=
+  ρ.restrictHomeomorphSetLike V hV
+
+theorem restrictAction_def (ρ : G →* (Y ≃ₜ Y)) (V : Opens Y) (hV : ∀ g, Set.MapsTo (ρ g) V V) :
+    V.restrictAction ρ hV = ρ.restrictHomeomorphSetLike V hV :=
+  (rfl)
+
+-- Not `@[simp]`, for the same reason as `TopCat.restrictAction_apply_coe`.
+theorem restrictAction_apply_coe (ρ : G →* (Y ≃ₜ Y)) (V : Opens Y)
+    (hV : ∀ g, Set.MapsTo (ρ g) V V) (g : G) (z : TopCat.of V) :
+    (V.restrictAction ρ hV g z : Y) = ρ g z := (rfl)
+
+/-- The inclusion `V.ofHomVal` of an open `V` into `Y` is equivariant for `V.restrictAction ρ hV`
+and `ρ`. -/
+theorem ofHomVal_restrictAction (ρ : G →* (Y ≃ₜ Y)) (V : Opens Y)
+    (hV : ∀ g, Set.MapsTo (ρ g) V V) (g : G) (z : TopCat.of V) :
+    V.ofHomVal (V.restrictAction ρ hV g z) = ρ g (V.ofHomVal z) := (rfl)
+
+/-- If `q ∘ ρ g = q` for every `g`, then the restriction `U.ofHomRestrictPreimage q` of `q` to the
+preimage of an open `U` of `X` is invariant under the restricted action of `G` on the open
+`(Opens.map q).obj U`. -/
+theorem ofHomRestrictPreimage_restrictAction_apply {X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)}
+    (q : Y ⟶ X) (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X) (g : G)
+    (w : TopCat.of ((Opens.map q).obj U)) :
+    U.ofHomRestrictPreimage q
+        (((Opens.map q).obj U).restrictAction ρ (TopCat.mapsTo_map_obj_of_apply_eq q hq U) g w) =
+      U.ofHomRestrictPreimage q w :=
+  Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
+
+end TopologicalSpace.Opens
 
 end
