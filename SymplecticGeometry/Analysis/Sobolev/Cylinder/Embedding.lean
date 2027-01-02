@@ -260,28 +260,26 @@ theorem exists_enorm_le_mul_add_eLpNorm_jet [CompleteSpace V] {p : ℝ≥0} (hp 
           eLpNorm (jet ξ) p (volume.restrict (Icc z.1 (z.1 + 1) ×ˢ Icc 0 1))) := by
   obtain ⟨K, hK⟩ := exists_enorm_le_mul_eLpNorm_jet_restrict_ball (V := V) hp
   have hp1 : (1 : ℝ≥0) ≤ p := (one_lt_two.trans hp).le
+  have hp1' : (1 : ℝ≥0∞) ≤ p := by exact_mod_cast hp1
   refine ⟨3 * K, fun {ξ} hξ hper z ↦ ?_⟩
   -- The window `(z.1 - 1, z.1 + 1) × [0, 1]` is covered by `W_{z.1 - 1}` and `W_{z.1}`.
-  have hcover : Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc (0 : ℝ) 1 ⊆
-      Icc (z.1 - 1) z.1 ×ˢ Icc 0 1 ∪ Icc z.1 (z.1 + 1) ×ˢ Icc 0 1 := by
+  set w : Fin 2 → Set (ℝ × ℝ) := ![Icc (z.1 - 1) z.1 ×ˢ Icc 0 1, Icc z.1 (z.1 + 1) ×ˢ Icc 0 1]
+  have hcover : Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc (0 : ℝ) 1 ⊆ ⋃ i, w i := by
     rintro ⟨a, b⟩ ⟨⟨ha₁, ha₂⟩, hb⟩
+    rw [mem_iUnion]
     rcases le_total a z.1 with h | h
-    · exact Or.inl ⟨⟨ha₁.le, h⟩, hb⟩
-    · exact Or.inr ⟨⟨h, ha₂.le⟩, hb⟩
+    · exact ⟨0, ⟨ha₁.le, h⟩, hb⟩
+    · exact ⟨1, ⟨h, ha₂.le⟩, hb⟩
   calc ‖ξ z‖ₑ ≤ K * eLpNorm (jet ξ) p (volume.restrict (ball z 1)) := hK hξ z
-    _ ≤ K * (3 * eLpNorm (jet ξ) p
-          (volume.restrict (Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc 0 1))) := by
+    _ ≤ K * (3 * ∑ i, eLpNorm (jet ξ) p (volume.restrict (w i))) := by
         gcongr
-        exact eLpNorm_restrict_ball_le_three_mul_of_periodic
-          (continuous_jet hξ).stronglyMeasurable (jet_add_one_of_periodic hper) hp1 z
-    _ ≤ K * (3 * (eLpNorm (jet ξ) p (volume.restrict (Icc (z.1 - 1) z.1 ×ˢ Icc 0 1)) +
-          eLpNorm (jet ξ) p (volume.restrict (Icc z.1 (z.1 + 1) ×ˢ Icc 0 1)))) := by
-        gcongr
-        exact (eLpNorm_mono_measure _ ((Measure.restrict_mono_set _ hcover).trans
-          (Measure.restrict_union_le _ _))).trans
-          (eLpNorm_add_measure_le _ (by exact_mod_cast hp1))
+        exact (eLpNorm_restrict_ball_le_three_mul_of_periodic
+          (continuous_jet hξ).stronglyMeasurable (jet_add_one_of_periodic hper) hp1 z).trans
+          (by gcongr; exact eLpNorm_restrict_le_sum_of_subset_iUnion _ hp1' hcover)
     _ = _ := by
+        rw [Fin.sum_univ_two]
         push_cast
+        simp only [w, Matrix.cons_val_zero, Matrix.cons_val_one]
         ring
 
 /-- **Exponential window bounds of a section from those of its jet.** Fix `1 ≤ q < ∞` and a `C¹`
