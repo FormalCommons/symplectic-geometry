@@ -309,10 +309,10 @@ horizontal differential of the stratified double complex is the sum, with no sig
 maps to the strata `t > s` with `dim t = dim s + 1`. Both sides are morphisms into degree
 `q + 1` of the total complex of the stratified double complex, the target of `D₁`. -/
 @[reassoc]
-theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
+theorem stratifiedVirtualComplexι_D₁ [Fintype S] [DecidableRel (α := S) (· < ·)] (s : S)
+    (q : ℤ) :
     stratifiedVirtualComplexι o hΓ B K s q ≫
         ((stratifiedVirtualDoubleComplex o hΓ B).obj K).D₁ (ComplexShape.up ℤ) q (q + 1) =
-      open scoped Classical in
       ∑ t : {t : S // dim t = dim s + 1},
         ((if hst : s < t.val then
           ((stratumVirtualComplexMap o hΓ B hst t.property).app K).f q ≫
@@ -320,7 +320,6 @@ theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
         else 0) ≫ stratifiedVirtualComplexι o hΓ B K t.val (q + 1) :
           _ ⟶ (((stratifiedVirtualDoubleComplex o hΓ B).obj K).total
             (ComplexShape.up ℤ)).X (q + 1)) := by
-  classical
   refine (stratifiedVirtualComplexι_eq_assoc o hΓ B K s rfl (j := q - dim s) (by ring) _).trans ?_
   have hε : (ComplexShape.up ℤ).ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (dim s, q - dim s) =
       1 := by simp
@@ -357,12 +356,11 @@ theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
 virtual complex on the degree-`q` term of the piece of `s` is the differential of the piece plus
 the sum, with no signs, of the stratum maps to the strata `t > s` with `dim t = dim s + 1`. -/
 @[reassoc]
-theorem stratifiedVirtualComplexι_d [Fintype S] (s : S) (q : ℤ) :
+theorem stratifiedVirtualComplexι_d [Fintype S] [DecidableRel (α := S) (· < ·)] (s : S) (q : ℤ) :
     stratifiedVirtualComplexι o hΓ B K s q ≫
         ((stratifiedVirtualComplex o hΓ B).obj K).d q (q + 1) =
       ((stratumVirtualComplex o hΓ B s).obj K).d q (q + 1) ≫
           stratifiedVirtualComplexι o hΓ B K s (q + 1) +
-        open scoped Classical in
         ∑ t : {t : S // dim t = dim s + 1},
           (if hst : s < t.val then
             ((stratumVirtualComplexMap o hΓ B hst t.property).app K).f q ≫

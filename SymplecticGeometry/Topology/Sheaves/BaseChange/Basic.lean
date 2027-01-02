@@ -97,6 +97,9 @@ over an open set in `SymplecticGeometry.Topology.Sheaves.BaseChange.Opens`.
 * `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app`: the
   same on sections over an open of `Y`, with the identifications
   `TopCat.Sheaf.pushforwardObjObjIso` of the sections of the two pushforwards written out.
+* `pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app`, in
+  `TopCat.Sheaf`: the same from an open `W` of `Y` to an open `O ⊆ f⁻¹ W` of `X`, through the
+  units restricted to smaller opens.
 * `pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app`, in
   `TopCat.Sheaf`: the pullback along `f` of the unit of `i`, followed by the base change morphism,
   is the unit of `i'` followed by the pushforward of `TopCat.Sheaf.pullbackCompIsoOfComm`.
@@ -309,6 +312,37 @@ theorem pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_a
     (pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom h _ W)).trans ?_
   rw [pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
     pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
+
+/-- On sections, for a commutative square `f' ≫ i = i' ≫ f`, an open `W` of `Y` and an open
+`O ⊆ f⁻¹ W` of `X`: the unit `i_* G ⟶ f_* f^* i_* G` over `W`, restricted to `O`, followed by the
+base change morphism over `O`, is the unit `G ⟶ f'_* f'^* G` over `i⁻¹ W`, restricted to
+`i'⁻¹ O ⊆ f'⁻¹ (i⁻¹ W)`. The sections of `i_* G` over `W` are read as those of `G` over `i⁻¹ W`,
+and those of `i'_* f'^* G` over `O` as those of `f'^* G` over `i'⁻¹ O`, through the
+identifications `TopCat.Sheaf.pushforwardObjObjIso`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
+    (h : f' ≫ i = i' ≫ f) (G : Y'.Sheaf A) {W : Opens Y} {O : Opens X}
+    (e : O ⟶ (Opens.map f).obj W)
+    (e' : (Opens.map i').obj O ⟶ (Opens.map f').obj ((Opens.map i).obj W)) :
+    (pullbackPushforwardUnit f ((pushforward A i).obj G)).app (op W) ≫
+        ((pullback A f).obj ((pushforward A i).obj G)).presheaf.map e.op ≫
+        ((pullbackPushforwardBaseChange A h).app G).hom.app (op O) ≫
+          (pushforwardObjObjIso i' ((pullback A f').obj G) O).hom =
+      (pushforwardObjObjIso i G W).hom ≫
+        (pullbackPushforwardUnit f' G).app (op ((Opens.map i).obj W)) ≫
+          ((pullback A f').obj G).presheaf.map e'.op := by
+  -- by `refine`: the sheaf in the middle is spelled differently on the two sides of the
+  -- naturality square, so `rw` does not find it
+  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker
+    (((pullbackPushforwardBaseChange A h).app G).hom.naturality e.op) _).trans
+      (Category.assoc _ _ _)))).trans ?_
+  refine (whisker_eq _ (whisker_eq _
+    (pushforwardObjObjIso_hom_naturality i' ((pullback A f').obj G) e.op))).trans ?_
+  refine (pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc
+    A h G W _).trans (congrArg (_ ≫ ·) ?_)
+  -- two restrictions of `f'^* G` with the same source and target agree
+  exact whisker_eq _ ((((pullback A f').obj G).presheaf.map_comp _ _).symm.trans
+    (congrArg ((pullback A f').obj G).presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _))))
 
 /-- At a point `x` of `X`, not necessarily in the range of `i'`, the base change morphism
 `f^* i_* G ⟶ i'_* f'^* G` of a commutative square `f' ≫ i = i' ≫ f`, preceded by
