@@ -73,6 +73,8 @@ closed set `L`, so in the source of `z`, and Tau Ceti's
 for which `L` is compact and lies in a given neighbourhood of `p` comes from
 `exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset` in
 `Geometry/Manifold/CenteredExtChartAt.lean`; on a Hausdorff manifold that compact `L` is closed.
+For finitely many distinct points, cut-offs with pairwise disjoint such sets come from
+`exists_contDiff_pairwiseDisjoint_centeredExtChartAt_source_inter_preimage_tsupport` there.
 
 For the lower bound on the Levi form, at a point `x ∈ L` the Levi form is read in the chart at
 `p`, with Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`, as in
