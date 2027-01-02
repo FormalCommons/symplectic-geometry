@@ -44,11 +44,12 @@ and the triple is a Weinstein structure.
 * `SymplecticGeometry.shape_fst_modelHandleField_flow`,
   `SymplecticGeometry.shape_snd_modelHandleField_flow`: along it the shape coordinate
   `s = |x|²` contracts and `t = |y|² + |w|²` expands.
-* `SymplecticGeometry.strictMono_modelHandle_modelHandleField_flow`: so the handle function,
-  computed along the flow in `SymplecticGeometry.modelHandle_modelHandleField_flow`, is strictly
-  increasing along every orbit with `s > 0`, and such an orbit meets every negative level
-  (`SymplecticGeometry.exists_modelHandle_modelHandleField_flow_eq`). The set `{s = 0}` is
-  invariant (`SymplecticGeometry.shape_fst_modelHandleField_flow_eq_zero_iff`).
+* `SymplecticGeometry.strictMono_modelHandle_modelHandleField_flow`: for `0 < b` the handle
+  function is strictly increasing along every nonzero orbit, by Tau Ceti's
+  `ContinuousLinearMap.strictMono_apply_exp_smul_apply_of_forall_pos`. Computed along the flow
+  (`SymplecticGeometry.modelHandle_modelHandleField_flow`), it meets every negative level on an
+  orbit with `s > 0` (`SymplecticGeometry.exists_modelHandle_modelHandleField_flow_eq`). The set
+  `{s = 0}` is invariant (`SymplecticGeometry.shape_fst_modelHandleField_flow_eq_zero_iff`).
 * `SymplecticGeometry.exists_norm_modelHandleField_flow_eq`: so an orbit that starts in a ball
   with `t > 0` reaches the sphere at a first time, found by Tau Ceti's `IsOpen.exists_first_exit`.
 * `SymplecticGeometry.isLiouvilleVectorField_modelHandleField`: the handle field is a Liouville
@@ -502,23 +503,22 @@ theorem modelHandle_modelHandleField_flow (a b t : ℝ)
         a * (Real.exp (-t) ^ 2 * (shape p).1) := by
   rw [modelHandle_def, shape_fst_modelHandleField_flow, shape_snd_modelHandleField_flow]
 
-/-- **The handle function increases along the flow where `s > 0`.** For `0 < a`,
-`0 ≤ b` and a point `p` with `s p = |x|² > 0`, the handle function is strictly increasing along
-the orbit of `p`. -/
-theorem strictMono_modelHandle_modelHandleField_flow {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b)
-    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : 0 < (shape p).1) :
+/-- **The handle function increases along the nonzero orbits of the handle field.** For `0 < a`,
+`0 < b` and `p ≠ 0`, the handle function is strictly increasing along the orbit of `p`: it is half
+the symmetric form `modelHandleBilin` on the diagonal, and the handle field is a Lyapunov field for
+that form (`ContinuousLinearMap.strictMono_apply_exp_smul_apply_of_forall_pos`). -/
+theorem strictMono_modelHandle_modelHandleField_flow {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : p ≠ 0) :
     StrictMono fun t ↦ modelHandle k m a b ((modelHandleField k m).flow t p) := by
+  have h := ContinuousLinearMap.strictMono_apply_exp_smul_apply_of_forall_pos
+    (A := modelHandleField k m) (modelHandleBilin_comm a b) (fun v hv ↦ by
+      rw [modelHandleBilin_comm, modelHandleBilin_apply]
+      exact lt_of_lt_of_le (by have := norm_pos_iff.2 hv; positivity)
+        (min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField hb.le v)) hp
   intro s t hst
-  simp only [modelHandle_modelHandleField_flow]
-  have h₁ : Real.exp (2 * s) ≤ Real.exp (2 * t) := Real.exp_le_exp.2 (by linarith)
-  have h₂ : Real.exp (s / 2) ≤ Real.exp (t / 2) := Real.exp_le_exp.2 (by linarith)
-  have h₃ : Real.exp (-t) < Real.exp (-s) := Real.exp_lt_exp.2 (by linarith)
-  have hA : Real.exp (2 * s) ^ 2 * ∑ j, (p.1 j).im ^ 2 + Real.exp (s / 2) ^ 2 * ‖p.2‖ ^ 2 ≤
-      Real.exp (2 * t) ^ 2 * ∑ j, (p.1 j).im ^ 2 + Real.exp (t / 2) ^ 2 * ‖p.2‖ ^ 2 := by
-    gcongr
-  have hB : Real.exp (-t) ^ 2 * (shape p).1 < Real.exp (-s) ^ 2 * (shape p).1 := by
-    gcongr
-  nlinarith [mul_le_mul_of_nonneg_left hA hb, mul_lt_mul_of_pos_left hB ha]
+  have := h hst
+  simp only [← ContinuousLinearMap.flow_apply, modelHandleBilin_apply_self] at this
+  simpa using this
 
 /-- **The set `{s = 0}` is invariant.** The first shape coordinate `s = |x|²` vanishes at
 `φ_t p` exactly when it vanishes at `p`. -/

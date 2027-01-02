@@ -15,7 +15,8 @@ Let `0 < a`, `0 < b` and `0 < c`, and let `∂₋` be the boundary of the sublev
 `{modelHandle (k + 1) 0 a b ≤ -c}` of `ℂᵏ⁺¹ × ℂ⁰`, with the manifold structure of a sublevel at a
 regular value (`TauCeti.scalarRegularSublevelChartedSpace`), as in the statement of
 `SymplecticGeometry.exists_diffeomorph_opens_mpullback_eq_modelHandle`. Its points are those of
-the level `{modelHandle (k + 1) 0 a b = -c}` (`SymplecticGeometry.modelHandle_coe_boundary`, from
+the level `{modelHandle (k + 1) 0 a b = -c}`
+(`TauCeti.apply_eq_of_mem_boundary_scalarRegularSublevel`, from
 `TauCeti.boundary_scalarRegularSublevel`). This file studies the map
 `SymplecticGeometry.modelHandleFlowOut k n a b c : ℝ × ∂₋ → ℂᵏ⁺¹ × ℂ⁰`, `χ (t, v) = φ_t v`,
 where `φ` is the linear flow of the handle field `modelHandleField (k + 1) 0`.
@@ -83,21 +84,6 @@ end FlowOut
 
 variable {a b c : ℝ}
 
-/-- The points of the lower level `∂₋` lie on the level `-c` of the handle function. -/
-theorem modelHandle_coe_boundary (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
-    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
-    letI := scalarRegularSublevelChartedSpace
-      ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
-      (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
-    ∀ v : (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c},
-      modelHandle (k + 1) 0 a b
-        ((v : {p | modelHandle (k + 1) 0 a b p ≤ -c}) :
-          EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = -c := by
-  intro v
-  exact (Set.ext_iff.1 (boundary_scalarRegularSublevel
-    (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn (by simp)
-    (contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff) _).1 v.property
-
 /-- **The flow-out map is smooth**, for the product of the model of `ℝ` and the model `𝓡 n` of
 the boundary `∂₋` of the sublevel. -/
 theorem contMDiff_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
@@ -125,18 +111,25 @@ theorem injective_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
       (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
     Injective (modelHandleFlowOut k n a b c) := by
   intro ⟨t, v⟩ ⟨t', v'⟩ h
+  have hf : ContMDiff 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) 𝓘(ℝ) ∞
+      (modelHandle (k + 1) 0 a b) := (contDiff_modelHandle a b).contMDiff
+  have hreg := isRegularValue_modelHandle (k := k + 1) (m := 0) ha hb (neg_ne_zero.2 hc.ne')
   set A := modelHandleField (k + 1) 0
-  have hv := modelHandle_coe_boundary ha hb hc hn v
-  have hv' := modelHandle_coe_boundary ha hb hc hn v'
+  have hv := apply_eq_of_mem_boundary_scalarRegularSublevel hreg hn (by simp) hf v
+  have hv' := apply_eq_of_mem_boundary_scalarRegularSublevel hreg hn (by simp) hf v'
   rw [modelHandleFlowOut_apply, modelHandleFlowOut_apply] at h
   -- Flowing back by `t'`, the orbit of `v` reaches `v'` at the time `t - t'`.
   have h' : A.flow (t - t') (v : {p | modelHandle (k + 1) 0 a b p ≤ -c}) =
       (v' : {p | modelHandle (k + 1) 0 a b p ≤ -c}) := by
     rw [sub_eq_neg_add, Flow.map_add, h, ← Flow.map_add, neg_add_cancel,
       Flow.map_zero_apply]
-  have hmono := strictMono_modelHandle_modelHandleField_flow ha hb.le
-    (shape_fst_pos_of_modelHandle_eq_neg ha hb.le hc hv)
-  have htt : t - t' = 0 := hmono.injective <| by
+  -- The point `v` is not `0`, where the handle function vanishes.
+  have hv0 : ((v : {p | modelHandle (k + 1) 0 a b p ≤ -c}) :
+      EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) ≠ 0 := by
+    intro h0
+    have := shape_fst_pos_of_modelHandle_neg hb.le (hv ▸ neg_lt_zero.2 hc)
+    simp [h0, shape_zero] at this
+  have htt : t - t' = 0 := (strictMono_modelHandle_modelHandleField_flow ha hb hv0).injective <| by
     simp only [Flow.map_zero_apply, A, h', hv, hv']
   obtain rfl : t = t' := sub_eq_zero.1 htt
   rw [sub_self, Flow.map_zero_apply] at h'
@@ -160,8 +153,9 @@ theorem range_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
   constructor
   · rintro ⟨⟨t, v⟩, rfl⟩
     rw [modelHandleFlowOut_apply, shape_fst_modelHandleField_flow_eq_zero_iff]
-    exact (shape_fst_pos_of_modelHandle_eq_neg ha hb.le hc
-      (modelHandle_coe_boundary ha hb hc hn v)).ne'
+    exact (shape_fst_pos_of_modelHandle_neg hb.le
+      (apply_eq_of_mem_boundary_scalarRegularSublevel hreg hn (by simp) hf v ▸
+        neg_lt_zero.2 hc)).ne'
   · intro hp
     obtain ⟨T, hT⟩ := exists_modelHandle_modelHandleField_flow_eq ha hb.le hc
       (lt_of_le_of_ne (shape_fst_nonneg p) (Ne.symm hp))

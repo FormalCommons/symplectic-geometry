@@ -183,6 +183,17 @@ theorem neg_mul_shape_fst_le_modelHandle {a b : ℝ} (hb : 0 ≤ b)
   rw [modelHandle_def]
   nlinarith [shape_snd_nonneg p]
 
+/-- For `0 ≤ b`, the first shape coordinate `s = |x|²` is positive where the model handle
+function `b t - a s` is negative. -/
+theorem shape_fst_pos_of_modelHandle_neg {a b : ℝ} (hb : 0 ≤ b)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : modelHandle k m a b p < 0) :
+    0 < (shape p).1 := by
+  rw [modelHandle_def] at hp
+  rcases (shape_fst_nonneg p).lt_or_eq with h | h
+  · exact h
+  · rw [← h] at hp
+    nlinarith [shape_snd_nonneg p]
+
 /-- For `0 ≤ b`, `1` plus the model handle function `b t - s` is positive where `s < 1`. -/
 theorem one_add_modelHandle_one_pos {b : ℝ} (hb : 0 ≤ b)
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 < 1) :
@@ -789,15 +800,6 @@ theorem isJOrthogonallyAttached_modelLevel_comp_symm {E : Type*} [NormedAddCommG
           𝓘(ℝ, E) Φ (modelDisc k m x) v)) :
     IsJOrthogonallyAttached E (modelLevel k m ∘ Φ.symm) (Φ ∘ modelDisc k m) :=
   isJOrthogonallyAttached_model.map_partialDiffeomorph hn Φ hsrc hI
-
-/-- On the level `-c < 0` the first shape coordinate `s = |x|²` is positive. -/
-theorem shape_fst_pos_of_modelHandle_eq_neg {a b c : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 < c)
-    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : modelHandle k m a b p = -c) :
-    0 < (shape p).1 := by
-  rw [modelHandle_def] at hp
-  have := shape_snd_nonneg p
-  have : 0 < a * (shape p).1 := by nlinarith
-  exact pos_of_mul_pos_right this ha.le
 
 end Model
 
