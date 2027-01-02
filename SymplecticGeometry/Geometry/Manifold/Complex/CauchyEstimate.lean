@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import SymplecticGeometry.Analysis.Complex.CauchyEstimate
 import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas

@@ -34,7 +34,7 @@ construction needs a change of frame at the nodes.
 The components on the sphere cores and on the cylinder cores are components of `η` itself, so
 a relation of `η` with the read-backs `GluingParam.coreForm` and `GluingParam.cylinderCoreForm`
 of a one-form of the glued domain is one of these components, as
-`GluingParam.sphereCoreFormSeminorm_congr_coreForm` and
+`GluingParam.sphereCoreFormSeminorm_congr` and
 `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq_subtype` take it. As in
 `Gluing/ZeroRepresentative.lean`, `f i` carries the weight `e^{κ}` of the codomain; on the core
 of a cylinder the weighted read-back is a function defined on the core only, so two components

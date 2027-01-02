@@ -320,7 +320,7 @@ API and results:
   point of `U ∩ {φ = 0}` regular. The Weinstein domain below lives on `U`.
 - `IsSteinFunction.isSteinDomainFunction_preimage_Iic`: for a Stein function
   `φ` on `M` with regular value `0`, `{φ ≤ 0}` is a Stein domain with the
-  function `φ`; compact by `IsProperMap.isCompact_preimage_Iic` and a domain
+  function `φ`; compact by `IsSteinFunction.isCompact_setOf_le` and a domain
   by `isDomainWithBoundary_preimage_Iic`.
 - `IsSteinDomainFunction.exists_isSteinFunction`: conversely, there are an
   open `U ⊇ V`, with its structure of complex manifold as an open subset,
