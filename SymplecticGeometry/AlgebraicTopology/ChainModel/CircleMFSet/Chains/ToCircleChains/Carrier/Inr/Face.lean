@@ -184,7 +184,12 @@ theorem singularChains_map_lineBundleModelThomCap_apply
     TopPair.singularChainComplexπ_f_singularChains_map_f_apply ρp, elementwise_of% hnat,
     extendMap_f _ _ (i := m) (by simp)]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
-  rw [TopPair.inv_singularChainComplexπ_f_singularChainComplexMap_f_apply φp,
+  -- The inverse of `TopPair.singularChainsIsoOfIsEmpty` followed by the pushforward along `φ` is
+  -- the map of relative chains of `φp` followed by the inverse.
+  refine (TopPair.singularChainsIsoOfIsEmpty_inv_f_singularChainComplexπ_f_apply
+    (P := TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))) _).symm.trans ?_
+  rw [← TopPair.ofSubsetMap_fst (TopCat.ofHom φ) (Set.mapsTo_empty _ _),
+    TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply φp,
     TopPair.ofSubsetMap_fst]
 
 end Model

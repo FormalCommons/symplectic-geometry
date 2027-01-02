@@ -167,12 +167,6 @@ theorem singularChainsIsoOfIsEmpty_inv_absolutePushforwardCapChainMap_totalCellZ
   erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply]
   rw [hfac, TopPair.singularChainComplexMap_comp, comp_f, ModuleCat.hom_comp,
     LinearMap.comp_apply]
-  congr 1
-  rw [← IsIso.Iso.inv_hom]
-  simp only [TopPair.singularChainsIsoOfIsEmpty_hom]
-  -- The two sides are the inverse of the same quotient map; they differ only in writing its
-  -- source as `singularChainComplexFunctor` or as the chains of the singular simplicial set.
-  rfl
 
 end CircleMFSet
 
