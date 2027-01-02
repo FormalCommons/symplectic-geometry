@@ -224,7 +224,7 @@ theorem localHomologyMap_deformationSlice_comp_localHomologyMap_deformationMap_e
               (T := Subtype.val ⁻¹' (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
                 𝒜.deformationSupport I hJB {p}))
               (by intro w hw; exact
-            Subtype.ext (hUS w.val w.property (by simpa using hw))) n ≫
+                Subtype.ext (hUS w.val w.property (by simpa using hw))) n ≫
               localHomologyMap R (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC)
                 (preimage_subset_iff.2 fun q hq ↦
                   (deformationSlice_deformationArrowSliceChart_mem_deformationSupport_iff hfst
