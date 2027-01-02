@@ -21,10 +21,11 @@ import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 # Following a chart into a normed space by an affine map
 
 For a smooth partial diffeomorphism `φ` from a manifold `M` into a real normed space `G`, a point
-`p : G` and a continuous linear automorphism `A` of `G`, the chart `φ.transAffine p A` is `φ`
-followed by the affine diffeomorphism `z ↦ A (z - p)` of `G`: first the translation by `-p`, then
-`A`. When `p` is in the target of `φ`, the new chart sends `φ.symm p` to `0`, so this is how a
-chart is recentred at a point and normalized by a linear map.
+`p : G` and a continuous linear equivalence `A : G ≃L[ℝ] G'` onto a real normed space `G'`, the
+chart `φ.transAffine p A` into `G'` is `φ` followed by the affine diffeomorphism `z ↦ A (z - p)`
+from `G` onto `G'`: first the translation by `-p`, then `A`. When `p` is in the target of `φ`, the
+new chart sends `φ.symm p` to `0`, so this is how a chart is recentred at a point and normalized
+by a linear map, which may change the model space.
 
 ## Main declarations
 
@@ -47,9 +48,9 @@ open scoped Manifold ContDiff
 
 namespace PartialDiffeomorph
 
-variable {E H M G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+variable {E H M G G' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [NormedAddCommGroup G] [NormedSpace ℝ G]
+  [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup G'] [NormedSpace ℝ G']
 
 /-- The smooth partial diffeomorphism `φ` followed by the translation `z ↦ z - p` of `G`, as a
 smooth partial diffeomorphism. This is the first step of `transAffine`. -/
@@ -57,12 +58,13 @@ noncomputable def transSubRight (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞)
     PartialDiffeomorph I 𝓘(ℝ, G) M G ∞ :=
   φ.trans (Diffeomorph.smulAdd ∞ (1 : ℝ) (-p) one_ne_zero).toPartialDiffeomorph
 
-/-- The smooth partial diffeomorphism `φ` followed by the affine map `z ↦ A (z - p)` of `G`. -/
-noncomputable def transAffine (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (p : G) (A : G ≃L[ℝ] G) :
-    PartialDiffeomorph I 𝓘(ℝ, G) M G ∞ :=
+/-- The smooth partial diffeomorphism `φ` into `G` followed by the affine map `z ↦ A (z - p)`
+from `G` onto `G'`, as a smooth partial diffeomorphism into `G'`. -/
+noncomputable def transAffine (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (p : G) (A : G ≃L[ℝ] G') :
+    PartialDiffeomorph I 𝓘(ℝ, G') M G' ∞ :=
   (φ.transSubRight p).trans A.toDiffeomorph.toPartialDiffeomorph
 
-variable (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (p : G) (A : G ≃L[ℝ] G)
+variable (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (p : G) (A : G ≃L[ℝ] G')
 
 theorem transSubRight_def :
     φ.transSubRight p =
@@ -104,19 +106,19 @@ theorem transAffine_source : (φ.transAffine p A).source = φ.source := by
 theorem transAffine_apply (y : M) : φ.transAffine p A y = A (φ y - p) := by
   simp [transAffine, sub_eq_add_neg]
 
-theorem transAffine_symm_apply (z : G) :
+theorem transAffine_symm_apply (z : G') :
     (φ.transAffine p A).symm z = φ.symm (A.symm z + p) := by
   simp [transAffine, transSubRight, sub_eq_add_neg]
 
 /-- The form of `transAffine_symm_apply` that `simp` uses, since `simp` writes the inverse of a
 partial diffeomorphism through its underlying partial equivalence. -/
 @[simp]
-theorem transAffine_toPartialEquiv_symm_apply (z : G) :
+theorem transAffine_toPartialEquiv_symm_apply (z : G') :
     (φ.transAffine p A).toPartialEquiv.symm z = φ.toPartialEquiv.symm (A.symm z + p) := by
   simp [transAffine, transSubRight, sub_eq_add_neg]
 
 @[simp]
-theorem mem_transAffine_target_iff {z : G} :
+theorem mem_transAffine_target_iff {z : G'} :
     z ∈ (φ.transAffine p A).target ↔ A.symm z + p ∈ φ.target := by
   simp [transAffine, transSubRight, sub_eq_add_neg]
 
@@ -174,8 +176,7 @@ theorem exists_eq_extChartAt_symm_affine (x₀ : M) (A : F ≃L[ℂ] E) (w₀ : 
   have hUt' : ∀ z ∈ U, A z + w₀ ∈ (extChartAt 𝓘(ℝ, E) x₀).target := by
     simpa only [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ] using hUt
   let Φ : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, F) M F ∞ :=
-    ((TauCeti.extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ x₀).transSubRight w₀).trans
-      ((A.restrictScalars' ℝ).symm.toPartialDiffeomorph (n := ∞))
+    (TauCeti.extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ x₀).transAffine w₀ (A.restrictScalars' ℝ).symm
   have hcoe : ⇑(Φ.symm.restrOpen U hU) = fun z ↦ (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀) := by
     ext z
     simp [Φ]

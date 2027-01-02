@@ -63,9 +63,9 @@ factor `Dφ w` is bounded on the compact set `K`.
 * `SymplecticGeometry.exists_clm_apply_continuousValue_comp_anchoredEndENorm_le`: for a `C¹`
   field `T` of linear maps, the product `m w = T w (continuousValue r x (φ w))` on a closed
   disc about `0` is continuous, has a weak derivative on the open disc, in `Lʳ`, with `Lʳ` norm
-  at most `C ‖x‖` (`SymplecticGeometry.exists_hasWeakFDerivOn_clm_apply_eLpNorm_le`), satisfies
-  `‖m 0‖ ≤ C ‖x‖`, and its anchored end norm in the neck coordinates is at most `C ‖x‖`, by
-  `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`.
+  at most `C ‖x‖` (`SymplecticGeometry.exists_forall_hasWeakFDerivOn_clm_apply_eLpNorm_le`),
+  satisfies `‖m 0‖ ≤ C ‖x‖`, and its anchored end norm in the neck coordinates is at most
+  `C ‖x‖`, by `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`.
 
 ## References
 
@@ -246,33 +246,22 @@ theorem exists_clm_apply_continuousValue_comp_anchoredEndENorm_le [FiniteDimensi
         ((fun w ↦ T w (continuousValue r x (φ w))) ∘ Complex.neckExp ρ₀) ≤ C * ‖x‖ₑ := by
   obtain ⟨C₁, hC₁, h₁⟩ := exists_continuousValue_comp_closedBall (V := V) hr hrt hU hsub hφ hinj
     hinv
-  obtain ⟨A, B, h₂⟩ := exists_hasWeakFDerivOn_clm_apply_eLpNorm_le (μ := volume)
-    (Ω := ⟨ball 0 ρ₀, isOpen_ball⟩) (one_le_two.trans hr.le) (isCompact_closedBall 0 ρ₀) hU'
-    hsub' ball_subset_closedBall hT
-  set K₀ : ℝ≥0∞ := ENNReal.ofReal (((1 - 2 / r.toReal)⁻¹ + 1 + 2 * Real.pi) * ρ₀ /
-    (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹)
-  refine ⟨(1 + K₀) * ((A + B) * C₁), by finiteness, fun x ↦ ?_⟩
-  obtain ⟨hc, hpt, D, hD, hDp, hDle⟩ := h₁ x
-  obtain ⟨hc', hD', hD'p, hbd, hptT⟩ := h₂ _ D hc hD hDp
+  choose hc hpt D hD hDp hDle using h₁
   have hball : volume.restrict (ball (0 : ℂ) ρ₀) = volume.restrict (closedBall 0 ρ₀) :=
     (Measure.restrict_closedBall_eq_restrict_ball volume 0 ρ₀).symm
-  -- Both the derivative and the anchor value are at most `X = (A + B) C₁ ‖x‖`.
-  have hderiv : eLpNorm (fun w ↦ (T w).comp (D w) +
-      (fderiv ℝ T w).flip (continuousValue r x (φ w))) r (volume.restrict (closedBall 0 ρ₀)) ≤
-      (A + B) * C₁ * ‖x‖ₑ := by
-    have h := hbd _ fun w _ ↦ hpt w
-    rw [Opens.coe_mk, hball] at h
-    calc _ ≤ _ := h
-      _ ≤ A * (C₁ * ‖x‖ₑ) + B * (C₁ * ‖x‖ₑ) := by gcongr
-      _ = _ := by ring
-  have hval : ‖T 0 (continuousValue r x (φ 0))‖ₑ ≤ (A + B) * C₁ * ‖x‖ₑ :=
-    (hptT 0 (mem_closedBall_self hρ₀.le)).trans <| by
-      rw [mul_assoc]
-      gcongr
-      · exact le_self_add
-      · exact hpt 0
-  have hX : (1 + K₀) * ((A + B) * C₁) * ‖x‖ₑ = (A + B) * C₁ * ‖x‖ₑ + K₀ * ((A + B) * C₁ * ‖x‖ₑ) :=
-    by ring
+  obtain ⟨C₂, h₂⟩ := exists_forall_hasWeakFDerivOn_clm_apply_eLpNorm_le (μ := volume)
+    (Ω := ⟨ball 0 ρ₀, isOpen_ball⟩) (one_le_two.trans hr.le) (isCompact_closedBall 0 ρ₀) hU'
+    hsub' ball_subset_closedBall hT (C := C₁.toNNReal) (N := fun x : W1p V r ↦ ‖x‖ₑ) hc hD hDp
+    (fun x ↦ by rw [Opens.coe_mk, hball, ENNReal.coe_toNNReal hC₁]; exact hDle x)
+    (fun x w _ ↦ by rw [ENNReal.coe_toNNReal hC₁]; exact hpt x w)
+  set K₀ : ℝ≥0∞ := ENNReal.ofReal (((1 - 2 / r.toReal)⁻¹ + 1 + 2 * Real.pi) * ρ₀ /
+    (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹)
+  refine ⟨(1 + K₀) * C₂, by finiteness, fun x ↦ ?_⟩
+  obtain ⟨hc', hD', hD'p, hderiv, hptT⟩ := h₂ x
+  -- Both the derivative and the anchor value are at most `C₂ ‖x‖`.
+  rw [Opens.coe_mk, hball] at hderiv
+  have hval := hptT 0 (mem_closedBall_self hρ₀.le)
+  have hX : (1 + K₀) * C₂ * ‖x‖ₑ = C₂ * ‖x‖ₑ + K₀ * (C₂ * ‖x‖ₑ) := by ring
   refine ⟨hc', ⟨_, hD', hD'p, hderiv.trans ?_⟩, hval.trans ?_, ?_⟩
   · rw [hX]
     exact le_self_add

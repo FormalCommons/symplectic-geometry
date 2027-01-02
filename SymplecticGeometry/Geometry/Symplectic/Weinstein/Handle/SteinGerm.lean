@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shap
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Symplectic.WittExtension
@@ -400,7 +401,7 @@ theorem exists_isLocalDiffeomorph_symplecticFormAt_eq_modelHandle
     refine (VectorField.mpullback_apply_eq_iff ((hq ⟨x, hxW⟩).isInvertible_mfderiv (by simp))
       _ _).2 ?_
     -- `de` sends the pullback of `Z` to `Z`.
-    have h₁ := (hU' ⟨x, hx⟩).mfderiv_apply_mpullback (by simp) Z
+    have h₁ := (hU' ⟨x, hx⟩).mfderiv_mpullback_apply (by simp) Z
     have h₂ : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x
         (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (fun y : U' ↦ e y) Z ⟨x, hx⟩) = Z (e x) :=
       (TauCeti.Manifold.mfderiv_comp_subtype_val_apply (U := U') (f := e) _).symm.trans h₁
