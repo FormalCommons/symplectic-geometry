@@ -51,10 +51,11 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   `TopPair.comp_toOfSubset` and `TopPair.toOfSubset_comp_ofSubsetMap` compose it with maps of
   pairs on either side.
 * `TopPair.ofSubsetEmpty`: the pair `(T, ∅)` of a topological space `T` and its empty subset,
-  typed so that its ambient space is `T` up to reducible unfolding, with its ambient space
-  (`TopPair.ofSubsetEmpty_fst`) and the instance `TopPair.isEmpty_ofSubsetEmpty_snd` saying that
-  its subspace is empty. Mathlib's `TopPair.ofTopCat` is the same pair with the empty type as
-  subspace; this one is a pair `TopPair.ofSubset`, so the maps of pairs built from subsets apply.
+  with its subset typed `∅ : Set T` so that point lemmas about maps of pairs out of it or into it
+  stay in `simp` normal form, with its ambient space (`TopPair.ofSubsetEmpty_fst`) and the
+  instance `TopPair.isEmpty_ofSubsetEmpty_snd` saying that its subspace is empty. Mathlib's
+  `TopPair.ofTopCat` is the same pair with the empty type as subspace; this one is a pair
+  `TopPair.ofSubset`, so the maps of pairs built from subsets apply.
 * `TopPair.ofSubsetEmptyFst` and `TopPair.ofSubsetEmptyZeroSection`: the first projection
   `X × V → X` and the zero section `x ↦ (x, 0)`, as maps of pairs with empty subspaces, with
   their maps of ambient spaces (`TopPair.ofSubsetEmptyFst_fst`,
@@ -452,8 +453,9 @@ section ofSubsetEmpty
 variable (T : Type w) [TopologicalSpace T]
 
 /-- The pair `(T, ∅)` of a topological space `T` and its empty subset. Its subset is typed
-`∅ : Set T`, not `∅ : Set (TopCat.of T)`, so that its ambient space is `T` up to reducible
-unfolding, and point lemmas about maps of pairs out of it or into it match under `simp`. -/
+`∅ : Set T`, not `∅ : Set (TopCat.of T)`: `simp` rewrites the type `Set ↑(TopCat.of T)` to
+`Set T`, so with the second spelling a point lemma about a map of pairs out of or into the pair
+would not match its own left-hand side after `simp`. -/
 abbrev ofSubsetEmpty : TopPair.{w} :=
   ofSubset (X := TopCat.of T) (∅ : Set T)
 
