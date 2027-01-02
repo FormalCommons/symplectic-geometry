@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Boundary.OutwardField
 import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # Strong fillings, their boundary contact form and their Liouville collar
@@ -87,8 +88,8 @@ the proof of Tau Ceti's `TauCeti.mpullback_flowOf_comp_mextDeriv_apply`.
 For the pull-back along `Φ`, the field `Φ^* Y` is outward by
 `TauCeti.IsOutwardPointingField.mpullback`, and `Φ⁻¹ U` contains the boundary by
 `Diffeomorph.preimage_boundary`. The form stays symplectic by
-`IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville on `Φ⁻¹ U` by the
-pointwise naturality of the Lie derivative, in the form of
+`TauCeti.SmoothTwoForm.IsSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph`, and the field
+stays Liouville on `Φ⁻¹ U` by the pointwise naturality of the Lie derivative, in the form of
 `IsLocalDiffeomorph.mlieDerivForm_mpullback_apply_eq_iff` for pulled-back forms and fields.
 
 ## References
@@ -158,7 +159,7 @@ theorem pullback (h : IsStrongFilling σ U Y) {W' : Type*} [TopologicalSpace W']
     IsStrongFilling (SmoothForm.mpullback Φ Φ.contMDiff σ) (Φ ⁻¹' U)
       (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y) := by
   have hX := h.isOutwardPointingField.mpullback Φ.isLocalDiffeomorph
-  refine ⟨(Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective).2 h.isSymplectic,
+  refine ⟨h.isSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph Φ.isLocalDiffeomorph,
     h.isOpen.preimage Φ.continuous, ?_, hX, fun x hx ↦ ?_⟩
   · rw [← Φ.preimage_boundary (by simp)]
     exact preimage_mono h.boundary_subset

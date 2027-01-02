@@ -429,12 +429,13 @@ theorem exists_isWeinsteinDomain_and_hasDiscBundleEmbedding_compl_zeroSet {n : �
     exact (SmoothTwoForm.isSymplecticMapOn_univ.2 hΨσ).eval₂_mfderiv_eq_of_mpullback_eq
       (Set.mem_univ x) (congrFun hη x) ((hΨd x).isInvertible_mfderiv (by simp)).surjective v
   have hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
-      fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1))) := by
+      ((𝓡∂ (n + 1)).restrictInterior Y) := by
     rw [hφΨ]
     refine hgrad h hhU hsmall hΨd (fun x ↦ ?_) _ fun x v ↦ ?_
     · exact (hh.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds (Ψ x).property)).mdifferentiableAt
         (by simp)
-    · -- `Manifold.mfderiv_subtype_val_comp_apply` is stated for `Subtype.val ∘ Ψ` and a tangent
+    · rw [ModelWithCorners.restrictInterior_apply]
+      -- `Manifold.mfderiv_subtype_val_comp_apply` is stated for `Subtype.val ∘ Ψ` and a tangent
       -- vector of the interior, while the goal has `fun x ↦ (Ψ x : M)` and `Y x`, a tangent
       -- vector of `W`: `rw` does not find its pattern, so the equation is stated here first.
       have hd : mfderiv (𝓡 (n + 1)) I (fun x ↦ (Ψ x : M)) x (Y x) =

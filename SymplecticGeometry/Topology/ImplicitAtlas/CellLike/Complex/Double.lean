@@ -41,11 +41,13 @@ proof has the structure of
 `p` is the biproduct of the shifted pieces at that set (`stratifiedVirtualDoubleComplexXIso`,
 with its components `stratifiedVirtualDoubleComplexXIso_hom_π` and
 `ι_stratifiedVirtualDoubleComplexXIso_inv`), and it vanishes when no stratum has dimension `p`
-(`isZero_stratifiedVirtualDoubleComplex_obj_X`).
+(`isZero_stratifiedVirtualDoubleComplex_obj_X`). This identification is natural in the compact
+set: it turns the restriction maps of the double complex into the biproduct of those of the
+shifted pieces (`stratifiedVirtualDoubleComplexXIso_hom_naturality` and its inverse form).
 
 The signs follow the conventions of `Topology/ImplicitAtlas/CellLike/Complex/Basic.lean`: the
 shift by `p` of a column and the total complex's sign cancel, the horizontal differential carries
-no sign, and there are no Koszul signs since the lines carry no parity.
+no sign, and the lines carry no parity, so Pardon's Koszul signs are those of the stratum maps.
 
 ## References
 
@@ -230,7 +232,7 @@ index `p` is `stratifiedVirtualColumn o hΓ B p`, the sum of the pieces of the s
 `p` shifted by `p`, and whose horizontal differential is `stratifiedVirtualColumnD`, given by the
 stratum maps. Its total complex has in degree `q` the sum, over all strata, of the terms of
 degree `q` of their pieces. This is the double complex of Pardon [Pardon2016], Definition 6.2.2,
-without Koszul signs since the lines carry no parity; see the module docstring. -/
+with ungraded lines, whose Koszul signs the stratum maps carry; see the module docstring. -/
 def stratifiedVirtualDoubleComplex :
     TopCat.KPresheaf
       (HomologicalComplex₂ (ModuleCat.{u} k) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
@@ -322,6 +324,54 @@ theorem ι_stratifiedVirtualDoubleComplexXIso_inv
         eqToHom (stratifiedVirtualDoubleComplex_obj_X o hΓ B K p).symm := by
   rw [stratifiedVirtualDoubleComplexXIso_def, Iso.trans_inv, eqToIso.inv, Functor.mapBiproduct_inv]
   exact biproduct.ι_desc_assoc _ _ _
+
+/-- For a map `f : K ⟶ K'` of compact sets (an inclusion `K' ⊆ K`), the restriction of the
+stratified double complex on the column of index `p` is that of `stratifiedVirtualColumn o hΓ B p`,
+once the columns are identified by `stratifiedVirtualDoubleComplex_obj_X`. -/
+theorem stratifiedVirtualDoubleComplex_map_f
+    {K K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ K') (p : ℤ) :
+    ((stratifiedVirtualDoubleComplex o hΓ B).map f).f p =
+      eqToHom (stratifiedVirtualDoubleComplex_obj_X o hΓ B K p) ≫
+        (stratifiedVirtualColumn o hΓ B p).map f ≫
+          eqToHom (stratifiedVirtualDoubleComplex_obj_X o hΓ B K' p).symm := by
+  -- the two `eqToHom` are identities by unfolding `stratifiedVirtualDoubleComplex`, and the map of
+  -- `HomologicalComplex.asFunctor` in degree `p` is the map of the column
+  exact (Category.id_comp _).symm.trans (congrArg _ (Category.comp_id _).symm)
+
+/-- **Naturality of the columns on compact sets.** For a map `f : K ⟶ K'` of compact sets, the
+identification `stratifiedVirtualDoubleComplexXIso` of the column of index `p` with the biproduct
+of the shifted pieces turns the restriction of the stratified double complex into the biproduct
+of the restrictions of the shifted pieces. -/
+@[reassoc (attr := simp)]
+theorem stratifiedVirtualDoubleComplexXIso_hom_naturality
+    {K K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ K') (p : ℤ) :
+    ((stratifiedVirtualDoubleComplex o hΓ B).map f).f p ≫
+        (stratifiedVirtualDoubleComplexXIso o hΓ B K' p).hom =
+      (stratifiedVirtualDoubleComplexXIso o hΓ B K p).hom ≫
+        biproduct.map fun s : {s : S // dim s = p} ↦
+          ((stratumVirtualComplex o hΓ B s.val).map f)⟦p⟧' := by
+  refine biproduct.hom_ext _ _ fun s ↦ ?_
+  rw [Category.assoc, Category.assoc, biproduct.map_π, stratifiedVirtualDoubleComplexXIso_hom_π,
+    stratifiedVirtualDoubleComplexXIso_hom_π_assoc, stratifiedVirtualDoubleComplex_map_f,
+    Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  exact congrArg (_ ≫ ·) ((biproduct.π (fun s : {s : S // dim s = p} ↦
+    stratumVirtualComplex o hΓ B s.val ⋙
+      shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) p) s).naturality f)
+
+/-- **Naturality of the columns on compact sets**, for the inverse of
+`stratifiedVirtualDoubleComplexXIso`: the biproduct of the restrictions of the shifted pieces,
+followed by the inverse at `K'`, is the inverse at `K` followed by the restriction of the
+stratified double complex. -/
+@[reassoc]
+theorem stratifiedVirtualDoubleComplexXIso_inv_naturality
+    {K K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ K') (p : ℤ) :
+    (biproduct.map fun s : {s : S // dim s = p} ↦
+        ((stratumVirtualComplex o hΓ B s.val).map f)⟦p⟧') ≫
+        (stratifiedVirtualDoubleComplexXIso o hΓ B K' p).inv =
+      (stratifiedVirtualDoubleComplexXIso o hΓ B K p).inv ≫
+        ((stratifiedVirtualDoubleComplex o hΓ B).map f).f p := by
+  rw [Iso.comp_inv_eq, Category.assoc, stratifiedVirtualDoubleComplexXIso_hom_naturality,
+    Iso.inv_hom_id_assoc]
 
 /-- **The columns of index without strata vanish.** If no stratum has dimension `p`, then the
 column of index `p` of the stratified double complex is zero on every compact set. -/

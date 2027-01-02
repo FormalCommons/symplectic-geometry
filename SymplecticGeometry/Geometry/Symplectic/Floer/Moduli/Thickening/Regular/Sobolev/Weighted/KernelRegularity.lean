@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetInhomogeneous
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
-import SymplecticGeometry.Analysis.Sobolev.Strip.WindowDecay
+import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.WeightedDecay
 import TauCeti.Analysis.Sobolev.Cylinder.Regularity
 
@@ -46,7 +46,7 @@ bounded, being a bounded continuous function (the Sobolev embedding `W^{1,r} ⊂
 the decay estimates of `Sobolev/WeightedDecay.lean` for the homogeneous equation, at the rate
 `μ > 0` that the admissible weight leaves free (`IsAdmissibleWeight.exists_pos_decay`), bound
 `ξ` and the `Lᵖ` norms of its jet on unit windows by `C e^{-μ |s|}`. Summing the window bounds
-(`TauCeti.StripSobolev.memLp_stripMeasure_of_eLpNorm_le_exp`) puts the jet in `L²`, and Tau
+(`IsAdmissibleWeight.memLp_jet_of_weightedCoeff_jet_eq_zero`) puts the jet in `L²`, and Tau
 Ceti's `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` puts its class in `H1 F`.
 
 The decay of solutions of the linear equation at a nondegenerate end is a linear version of the
@@ -149,18 +149,15 @@ theorem exists_pos_decay_of_weightedOperatorL_eq_zero (hr : 2 < r) (hrt : r ≠ 
   have hM (z : ℝ × ℝ) : ‖ξ z‖ ≤ ‖ξ‖ := ξ.norm_coe_le_norm z
   have h0 (z : ℝ × ℝ) : (Φ i).weightedCoeff κ z (jet ξ z) = 0 :=
     (Φ i).weightedCoeff_jet_continuousValue_eq_zero hκ' hL hr hrt hζ z
-  obtain ⟨⟨C₁, hC₁⟩, hW₁⟩ := htop i hξ hper (s₀ := 0) (fun z _ ↦ hM z) (fun z _ ↦ h0 z)
-  obtain ⟨⟨C₂, hC₂⟩, hW₂⟩ := hbot i hξ hper (s₀ := 0) (fun z _ ↦ hM z) (fun z _ ↦ h0 z)
+  obtain ⟨⟨C₁, hC₁⟩, -⟩ := htop i hξ hper (s₀ := 0) (fun z _ ↦ hM z) (fun z _ ↦ h0 z)
+  obtain ⟨⟨C₂, hC₂⟩, -⟩ := hbot i hξ hper (s₀ := 0) (fun z _ ↦ hM z) (fun z _ ↦ h0 z)
   refine ⟨⟨max C₁ C₂, fun z ↦ ?_⟩, fun p hp0 hp ↦ ?_⟩
   · rcases le_total 0 z.1 with hz | hz
     · rw [abs_of_nonneg hz]
       exact (hC₁ z hz).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le)
     · rw [abs_of_nonpos hz, neg_mul_neg]
       exact (hC₂ z hz).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le)
-  · obtain ⟨D₁, hD₁⟩ := hW₁ p hp
-    obtain ⟨D₂, hD₂⟩ := hW₂ p hp
-    exact StripSobolev.memLp_stripMeasure_of_eLpNorm_le_exp hp0 hp
-      (StripSobolev.continuous_jet hξ) hμ hD₁ hD₂
+  · exact hκ.memLp_jet_of_weightedCoeff_jet_eq_zero hξ hper hM h0 hp0 hp
 
 /-- **Kernel elements of the weighted operator on `W^{1,r}` lie in `H¹`.** For an admissible
 weight `κ` and `2 < r < ∞`, if `ζ ∈ W^{1,r}(ℝ × S¹, F)` lies in the kernel of
@@ -181,10 +178,9 @@ theorem exists_mem_H1_of_weightedOperatorL_eq_zero (hr : 2 < r) (hrt : r ≠ ∞
   have hj : MemLp (jet ξ) 2 stripMeasure := (hdec hζ).2 2 two_ne_zero ENNReal.ofNat_ne_top
   refine ⟨⟨hj.toLp _, toLp_jet_mem_W1p ENNReal.ofNat_ne_top (hξ.of_le (by norm_num))
     (continuousValue_apply_add_one ζ) hj⟩, ?_, hj.coeFn_toLp, ?_⟩
-  · refine Lp.ext (((Φ i).coeFn_weightedOperatorL hL 2 _).trans ?_)
-    filter_upwards [hj.coeFn_toLp, Lp.coeFn_zero F 2 stripMeasure] with z hz h0
-    rw [h0, Pi.zero_apply, hz]
-    exact (Φ i).weightedCoeff_jet_continuousValue_eq_zero hκ' hL hr hrt hζ z
+  · rw [(Φ i).weightedOperatorL_apply]
+    exact jetOperator_toLp_eq_zero hj
+      (.of_forall ((Φ i).weightedCoeff_jet_continuousValue_eq_zero hκ' hL hr hrt hζ))
   · exact hj.coeFn_toLp.trans
       (ae_eq_jet_continuousValue_of_contDiffOn hr hrt ζ (hξ.of_le (by norm_num)).contDiffOn).symm
 
