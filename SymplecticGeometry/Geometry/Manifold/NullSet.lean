@@ -109,10 +109,8 @@ theorem ae_imp_eq_comp_extChartAt_of_ae_restrict [MeasurableSpace E] [BorelSpace
       u ((extChartAt I x).symm y) = G y) :
     ∀ᶠ q in ae I M, q ∈ (extChartAt I x).source → q ∈ Ω → u q = G (extChartAt I x q) := by
   refine ae_imp_of_ae_extChartAt_symm (p := fun q ↦ q ∈ Ω → u q = G (extChartAt I x q)) μ ?_
-  have hm : MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) := by
-    rw [← (extChartAt I x).image_source_inter_eq']
-    exact hΩ.measurableSet_image_extChartAt_source_inter x
-  filter_upwards [(MeasureTheory.ae_restrict_iff' hm).1 h] with y hy hyt hyΩ
+  filter_upwards [(MeasureTheory.ae_restrict_iff'
+    ((isChartMeasurable_def Ω).1 (hΩ.isChartMeasurable (I := I)) x)).1 h] with y hy hyt hyΩ
   rw [(extChartAt I x).right_inv hyt]
   exact hy ⟨hyt, hyΩ⟩
 
