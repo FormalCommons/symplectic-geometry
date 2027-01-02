@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.Stratification.CellLike
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 
 /-!
 # Charts on a topological manifold with boundary inside a space
@@ -42,7 +43,10 @@ universe `Type w`, and the `ULift` puts the model there too, as `orientationShea
   of `Y` is the set of its points outside `B`, and its manifold boundary the set of its points in
   `B`. So a local homeomorphism of two manifolds with boundary of the same dimension sends a
   point into the boundary exactly when the point lies in the boundary
-  (`TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph`).
+  (`TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph`). In particular, if
+  `(F, bF)` is a second one of the same dimension with `F ⊆ Y`, and `W` is an open set of `X`
+  with `W ∩ Y ⊆ F`, then `W ∩ bF = W ∩ B`
+  (`TauCeti.IsManifoldBoundaryPair.inter_eq_inter_of_isOpen`).
 * `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph h hf`: for `n ≥ 1`, where the functional
   `f = halfSpaceFunctionalOrZero n.toNat` is nonzero and the model of the charts is the half-space
   of `f`, the homeomorphism `y ↦ y` from the manifold boundary of `Y` for that model onto `B`.
@@ -181,6 +185,33 @@ theorem coe_apply_mem_iff_of_isLocalHomeomorph {X' : Type u} [TopologicalSpace X
   simpa [h.boundary_chartedSpace, h'.boundary_chartedSpace] using
     hf.mem_modelWithCorners_boundary_iff (modelWithCornersHalfSpaceOrSelf.{u} n.toNat)
       (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (by simp) y
+
+/-- **A manifold with boundary of the same dimension has the same boundary where it fills.** Let
+`(Y, B)` and `(F, bF)` be manifolds with boundary of the same dimension `n`, with `F ⊆ Y`, and
+let `W` be an open set of `X` with `W ∩ Y ⊆ F`. Then `W ∩ bF = W ∩ B`. The set `W ∩ F` is a
+manifold with boundary `W ∩ bF` (`TauCeti.IsManifoldBoundaryPair.of_isLocalHomeomorph`), and
+its inclusion into `Y` is an open embedding, so this is
+`TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph` for that inclusion. -/
+theorem inter_eq_inter_of_isOpen {F bF : Set X} (h : IsManifoldBoundaryPair Y B n)
+    (hF : IsManifoldBoundaryPair F bF n) (hFY : F ⊆ Y) {W : Set X} (hW : IsOpen W)
+    (hWY : W ∩ Y ⊆ F) : W ∩ bF = W ∩ B := by
+  -- the inclusions of `W ∩ F` into `F` and into `Y` are open embeddings, with range `W`
+  have hj (Z : Set X) (hZ : W ∩ F ⊆ Z) (hZF : ∀ z ∈ W ∩ Z, z ∈ F) :
+      IsOpenEmbedding (inclusion hZ) := by
+    refine ⟨IsEmbedding.inclusion _, ?_⟩
+    rw [range_inclusion]
+    convert hW.preimage (continuous_subtypeVal (p := (· ∈ Z))) using 1
+    ext z
+    exact ⟨fun hz ↦ hz.1, fun hz ↦ ⟨hz, hZF _ ⟨hz, z.property⟩⟩⟩
+  have hWF : IsManifoldBoundaryPair (W ∩ F) (W ∩ bF) n :=
+    hF.of_isLocalHomeomorph (hj F inter_subset_right fun _ hz ↦ hz.2).isLocalHomeomorph
+      (inter_subset_inter_right W hF.subset) fun z ↦ and_iff_right z.property.1
+  have hjY := (hj Y (inter_subset_right.trans hFY) fun _ hz ↦ hWY hz).isLocalHomeomorph
+  ext x
+  refine ⟨fun hx ↦ ⟨hx.1, ?_⟩, fun hx ↦ ⟨hx.1, ?_⟩⟩
+  · exact (h.coe_apply_mem_iff_of_isLocalHomeomorph hWF hjY ⟨x, hx.1, hF.subset hx.2⟩).2 hx
+  · exact ((h.coe_apply_mem_iff_of_isLocalHomeomorph hWF hjY
+      ⟨x, hx.1, hWY ⟨hx.1, h.subset hx.2⟩⟩).1 hx.2).2
 
 /-- For the charts `h.chartedSpace`, the manifold boundary of `Y` for the half-space model of the
 nonzero functional `f = halfSpaceFunctionalOrZero n.toNat` is the set of points of `Y` that lie in
