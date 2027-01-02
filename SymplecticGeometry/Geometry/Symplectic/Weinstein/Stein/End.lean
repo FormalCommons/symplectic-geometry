@@ -415,20 +415,14 @@ theorem mpullback_sublevelTimeChangeDiffeomorph_eq_rescaledForm
   have hlam : mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit)
       (RoughForm.interior X ω.val) = fun x ↦ h x • RoughForm.interior Y σ.val x := by
     funext x
-    have hd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E)
-        (fun z ↦ hW.flow (Real.log (deriv κ (f z))) z) x := by
-      refine Manifold.mdifferentiableAt_comp_subtype_val_iff.1 ?_
-      rw [← coe_sublevelTimeChangeDiffeomorph]
-      exact ((hW.sublevelTimeChangeDiffeomorph hκ hκl hmono hκc hcrit).contMDiff x
-        ).mdifferentiableAt (by simp)
     -- `Y` is `Subtype.val`-related to `X`, so `ι_Y σ` is the restriction of `ι_X ω`.
     have hYX (y : hW.sublevelOpens c) :
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Subtype.val y (Y y) = X y := by
       rw [Manifold.mfderiv_subtype_val, ContinuousLinearEquiv.coe_coe,
         Manifold.tangentSpaceOpenEquiv_apply, hY]
-    rw [coe_sublevelTimeChangeDiffeomorph, mpullback_comp_at
-        (contMDiff_subtypeVal.mdifferentiableAt one_ne_zero) hd,
-      mpullback_subtype_val_apply, mpullback_flow_log_deriv_comp_apply hW hκ hκl hmono
+    rw [coe_sublevelTimeChangeDiffeomorph, Function.comp_def,
+      mpullback_comp_subtype_val_apply fun z ↦ hW.flow (Real.log (deriv κ (f z))) z,
+      mpullback_flow_log_deriv_comp_apply hW hκ hκl hmono
         (hW.mem_sublevelOpens.1 x.property), hh, hσ,
       ← mpullback_interior Subtype.val (⇑Y) X ω.val hYX, mpullback_subtype_val_apply]
     -- The two sides differ only in how the fibre at `x` is written, as a fibre over `O_c` or

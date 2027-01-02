@@ -13,8 +13,10 @@ import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 
@@ -220,7 +222,7 @@ theorem apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq
     hf.contMDiffAt_mpullback hX' (by simp)
   have hYX : ∀ᶠ z in 𝓝 (e p), mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z (Y z) = X (e.symm z) := by
     filter_upwards [e.open_target.mem_nhds hep] with z hz
-    exact (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_apply_mpullback
+    exact (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_mpullback_apply
       (by simp) X
   -- Read in the chart, `Y` is a Liouville field of the constant form at `e p`.
   have hL := (hf.mlieDerivForm_apply_eq_iff (by simp) ((σ.contMDiff _).of_le (by simp))
@@ -295,7 +297,7 @@ theorem IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas
     e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hU
   have hY := hΦ.contMDiff_mpullback hZ (by simp)
   have h := hZη.mpullback hΦ.contMDiff hZ (hY.mdifferentiable one_ne_zero)
-    fun x ↦ (hΦ x).mfderiv_apply_mpullback (by simp) Z
+    fun x ↦ (hΦ x).mfderiv_mpullback_apply (by simp) Z
   convert h using 1
   funext x
   have hx := hU x.property
@@ -308,12 +310,8 @@ theorem IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas
   have hσ : TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e η.val x = σ.val x := by
     rw [← e.mpullback_mpullback_symm_apply σ.val hx hd hds]
     exact mpullback_apply_congr (hση x x.property).symm
-  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback]
-  -- `mpullback_comp_at` is stated for a composite `g ∘ f`, which the restriction of `e` to `U`
-  -- is only after unfolding `Function.comp`.
-  change _ = TauCeti.mpullback _ _ (e ∘ Subtype.val) _ x
-  rw [mpullback_comp_at ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero) hd]
-  exact (mpullback_apply_congr hσ).symm
+  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, mpullback_comp_subtype_val_apply,
+    mpullback_subtype_val_apply, hσ]
 
 /-- **Linear Liouville fields read in a chart where the form is constant.** Let `e` be a chart of
 the maximal atlas, `U` an open subset of its source on which `σ` reads in `e` as the constant form

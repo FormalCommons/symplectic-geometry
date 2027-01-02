@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Functor
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Complex.Basic
+import SymplecticGeometry.CategoryTheory.Limits.Preserves.Shapes.Biproducts
 import SymplecticGeometry.CategoryTheory.Preadditive.Biproducts
 import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 
@@ -43,7 +44,9 @@ with its components `stratifiedVirtualDoubleComplexXIso_hom_π` and
 `ι_stratifiedVirtualDoubleComplexXIso_inv`), and it vanishes when no stratum has dimension `p`
 (`isZero_stratifiedVirtualDoubleComplex_obj_X`). This identification is natural in the compact
 set: it turns the restriction maps of the double complex into the biproduct of those of the
-shifted pieces (`stratifiedVirtualDoubleComplexXIso_hom_naturality` and its inverse form). On a
+shifted pieces (`stratifiedVirtualDoubleComplexXIso_hom_naturality` and its inverse form), by the
+naturality of evaluation on a biproduct of functors
+(`CategoryTheory.Functor.evaluation_mapBiproduct_hom_naturality`). On a
 locally compact Hausdorff space, every column is a homotopy K-sheaf
 (`isHomotopyKSheaf_stratifiedVirtualColumn`), as a finite biproduct of shifts of pieces.
 
@@ -99,6 +102,8 @@ the shift by `1` and then by `p` with the shift by `p + 1` (`shiftFunctorAdd'`),
 otherwise (`ι_stratifiedVirtualColumnD_π_of_lt`, `ι_stratifiedVirtualColumnD_π_of_not_lt`). -/
 def stratifiedVirtualColumnD (p : ℤ) :
     stratifiedVirtualColumn o hΓ B p ⟶ stratifiedVirtualColumn o hΓ B (p + 1) :=
+  -- Mathlib's `biproduct.matrix` asks for the index type of the target to be in `Type`, and `S`
+  -- is in any universe, so the matrix is written with `biproduct.desc` and `biproduct.lift`.
   open scoped Classical in
   biproduct.desc fun (s : {s : S // dim s = p}) ↦
     biproduct.lift fun (t : {t : S // dim t = p + 1}) ↦
@@ -230,16 +235,19 @@ theorem stratifiedVirtualColumnD_comp_stratifiedVirtualColumnD (p : ℤ) :
             (by ring)).inv := by
     intro t
     dsimp only [G]
-    rw [ι_stratifiedVirtualColumnD_π_assoc, ι_stratifiedVirtualColumnD_π]
     by_cases hst : s.val < t.val
     · by_cases htu : t.val < u.val
-      · simp only [hst, htu, and_self, ↓reduceDIte, Functor.whiskerRight_comp, Category.assoc]
+      · rw [ι_stratifiedVirtualColumnD_π_of_lt_assoc o hΓ B p s t hst,
+          ι_stratifiedVirtualColumnD_π_of_lt o hΓ B (p + 1) t u htu]
+        simp only [hst, htu, and_self, ↓reduceDIte, Functor.whiskerRight_comp, Category.assoc]
         rw [Functor.whiskerLeft_comp_whiskerRight_assoc]
         -- the two sides differ by the whiskering by `shiftFunctor 1` and then `shiftFunctor p`
         -- against the whiskering by their composite, equal up to associators, which are identities
         rfl
-      · simp [hst, htu]
-    · simp [hst]
+      · rw [ι_stratifiedVirtualColumnD_π_of_not_lt o hΓ B (p + 1) t u htu]
+        simp [htu]
+    · rw [ι_stratifiedVirtualColumnD_π_of_not_lt_assoc o hΓ B p s t hst]
+      simp [hst]
   refine (Finset.sum_congr rfl fun t _ ↦ hι t).trans ?_
   rw [← Preadditive.sum_comp]
   convert zero_comp
@@ -386,19 +394,19 @@ theorem stratifiedVirtualDoubleComplexXIso_hom_naturality
       (stratifiedVirtualDoubleComplexXIso o hΓ B K p).hom ≫
         biproduct.map fun s : {s : S // dim s = p} ↦
           ((stratumVirtualComplex o hΓ B s.val).map f)⟦p⟧' := by
-  refine biproduct.hom_ext _ _ fun s ↦ ?_
-  rw [Category.assoc, Category.assoc, biproduct.map_π, stratifiedVirtualDoubleComplexXIso_hom_π,
-    stratifiedVirtualDoubleComplexXIso_hom_π_assoc, stratifiedVirtualDoubleComplex_map_f,
-    Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  exact congrArg (_ ≫ ·) ((biproduct.π (fun s : {s : S // dim s = p} ↦
-    stratumVirtualComplex o hΓ B s.val ⋙
-      shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) p) s).naturality f)
+  rw [stratifiedVirtualDoubleComplex_map_f, stratifiedVirtualDoubleComplexXIso_def,
+    stratifiedVirtualDoubleComplexXIso_def, Iso.trans_hom, Iso.trans_hom, eqToIso.hom,
+    eqToIso.hom, Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp, Functor.evaluation_mapBiproduct_hom_naturality]
+  -- the two sides differ only in how the summands are written: evaluated at `K` and `K'`, or
+  -- as the shifted pieces at `K` and `K'`, and the map of a composite of functors
+  rfl
 
 /-- **Naturality of the columns on compact sets**, for the inverse of
 `stratifiedVirtualDoubleComplexXIso`: the biproduct of the restrictions of the shifted pieces,
 followed by the inverse at `K'`, is the inverse at `K` followed by the restriction of the
 stratified double complex. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem stratifiedVirtualDoubleComplexXIso_inv_naturality
     {K K' : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ K') (p : ℤ) :
     (biproduct.map fun s : {s : S // dim s = p} ↦

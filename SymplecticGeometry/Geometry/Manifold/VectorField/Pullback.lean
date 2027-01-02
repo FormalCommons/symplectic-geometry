@@ -14,6 +14,8 @@ import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import TauCeti.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 
 /-!
 # Pulling back vector fields along local diffeomorphisms
@@ -27,8 +29,8 @@ pullback is the restriction of a vector field to `U`.
 * `VectorField.mfderiv_apply_mpullback`: at a point where the differential of `f` is
   invertible, it sends the pulled-back field to `V (f x)`; that is, the pullback is
   `f`-related to `V` there. This covers maps that are not local diffeomorphisms, such as the
-  inclusion of a regular sublevel at its boundary. `IsLocalDiffeomorphAt.mfderiv_apply_mpullback`
-  is the case of a local diffeomorphism.
+  inclusion of a regular sublevel at its boundary. Tau Ceti's
+  `IsLocalDiffeomorphAt.mfderiv_mpullback_apply` is the case of a local diffeomorphism.
 * `VectorField.mpullback_apply_eq_iff` and `VectorField.mpullback_apply_eq_zero_iff`: at such a
   point, the value of the pullback is the unique vector that the differential sends to `V (f x)`;
   in particular, the pullback vanishes at `x` exactly when `V` vanishes at `f x`.
@@ -75,6 +77,15 @@ pullback is the restriction of a vector field to `U`.
 * `VectorField.extendSectionByZero_eventuallyEq_of_eventuallyEq`: a field on `U` that agrees with
   a field `V` on `M` near a point of `U` has an extension by zero that agrees with `V` near that
   point.
+* `VectorField.glue`: the vector field glued pointwise from fields on two manifolds along two
+  maps, the image of each field under the differential of its map; `VectorField.glue_apply_of_mem`
+  and `VectorField.glue_apply_of_notMem` give its values where the maps are injective, and
+  `VectorField.mpullback_glue_apply_of_mem` and `VectorField.mpullback_glue_apply_of_notMem` its
+  pull-backs along them where their differentials are also invertible. It is the
+  counterpart for vector fields of the library's `TauCeti.RoughForm.glue` for forms.
+  `VectorField.contMDiff_glue`: the glued field is `C^m` when the two fields are and the maps are
+  local diffeomorphisms where the gluing uses them, as `TauCeti.RoughForm.isSmoothForm_glue` is
+  for forms; at each point, its proof is Tau Ceti's `IsLocalDiffeomorphAt.contMDiffAt_of_related`.
 
 The first item has the proof of Tau Ceti's `Diffeomorph.mfderiv_apply_mpullback` and
 `TauCeti.IsLocalRiemannianIsometry.mfderiv_apply_mpullback`, which state it for a global
@@ -161,13 +172,6 @@ theorem mpullback_eventuallyEq_of_tendsto {x : M} {y : N} {V W : Π z : N, Tange
   rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hz.self_of_nhds]
 
 end VectorField
-
-/-- At a point `x` where `f` is a local diffeomorphism, the differential of `f` sends the pullback
-of a vector field `V` to the value of `V` at `f x`. -/
-theorem IsLocalDiffeomorphAt.mfderiv_apply_mpullback {x : M} (hf : IsLocalDiffeomorphAt I J n f x)
-    (hn : n ≠ 0) (V : Π y : N, TangentSpace J y) :
-    mfderiv I J f x (VectorField.mpullback I J f V x) = V (f x) :=
-  VectorField.mfderiv_apply_mpullback (hf.isInvertible_mfderiv hn) V
 
 /-- The pullback of a vector field that is `C^m` on a set `t` along a `C^n` local diffeomorphism
 `f`, with `m + 1 ≤ n`, is `C^m` on `f ⁻¹' t`. -/
@@ -263,7 +267,7 @@ set `U` is related to `V` by the inclusion of `U`. -/
 theorem mfderiv_subtypeVal_mpullback_subtypeVal {U : Opens M} (V : Π x : M, TangentSpace I x)
     (x : U) :
     mfderiv I I (Subtype.val : U → M) x (VectorField.mpullback I I Subtype.val V x) = V x :=
-  (TauCeti.isLocalDiffeomorph_subtype_val (n := 1) x).mfderiv_apply_mpullback one_ne_zero V
+  (TauCeti.isLocalDiffeomorph_subtype_val (n := 1) x).mfderiv_mpullback_apply one_ne_zero V
 
 /-- At a point `x` of an open set `U`, the restriction `VectorField.mpullback I I Subtype.val V`
 of a vector field `V` to `U` takes the value `V x`, the tangent spaces of `U` and of `M` at `x`
@@ -330,6 +334,99 @@ theorem extendSectionByZero_eventuallyEq_of_eventuallyEq {U : Opens M}
   exact (extendSectionByZero_tangentSpace_of_mem X w.property).trans hw
 
 end VectorField
+
+section Glue
+
+variable {E'' H'' M'' : Type*} [NormedAddCommGroup E''] [NormedSpace 𝕜 E''] [TopologicalSpace H'']
+  {I'' : ModelWithCorners 𝕜 E'' H''} [TopologicalSpace M''] [ChartedSpace H'' M'']
+  {f₁ : M → M''} {s₁ : Set M} {f₂ : N → M''} {X₁ : Π x : M, TangentSpace I x}
+  {X₂ : Π y : N, TangentSpace J y} {x : M} {y : N}
+
+namespace VectorField
+
+open Classical in
+variable (I'') in
+/-- The vector field on `M''` glued pointwise from a vector field `X₁` on `M` and a vector field
+`X₂` on `N` along `f₁ : M → M''` and `f₂ : N → M''`: at a point `f₁ x` with `x ∈ s₁` it is the
+image of `X₁ x` under the differential of `f₁`, at the other points `f₂ y` the image of `X₂ y`
+under the differential of `f₂`, and `0` off both images. It is meant for `f₁` injective on `s₁`
+and `f₂` injective (`glue_apply_of_mem`, `glue_apply_of_notMem`). This is the counterpart for
+vector fields of `TauCeti.RoughForm.glue`. -/
+noncomputable def glue (f₁ : M → M'') (s₁ : Set M) (f₂ : N → M'')
+    (X₁ : Π x : M, TangentSpace I x) (X₂ : Π y : N, TangentSpace J y) :
+    Π z : M'', TangentSpace I'' z := fun z ↦
+  if hz : ∃ x ∈ s₁, f₁ x = z then
+    tangentSpaceCast I'' (f₁ hz.choose) z (mfderiv I I'' f₁ hz.choose (X₁ hz.choose))
+  else if hz' : ∃ y, f₂ y = z then
+    tangentSpaceCast I'' (f₂ hz'.choose) z (mfderiv J I'' f₂ hz'.choose (X₂ hz'.choose))
+  else 0
+
+open Classical in
+variable (I'') in
+theorem glue_def (f₁ : M → M'') (s₁ : Set M) (f₂ : N → M'')
+    (X₁ : Π x : M, TangentSpace I x) (X₂ : Π y : N, TangentSpace J y) (z : M'') :
+    glue I'' f₁ s₁ f₂ X₁ X₂ z =
+      if hz : ∃ x ∈ s₁, f₁ x = z then
+        tangentSpaceCast I'' (f₁ hz.choose) z (mfderiv I I'' f₁ hz.choose (X₁ hz.choose))
+      else if hz' : ∃ y, f₂ y = z then
+        tangentSpaceCast I'' (f₂ hz'.choose) z (mfderiv J I'' f₂ hz'.choose (X₂ hz'.choose))
+      else 0 :=
+  (rfl)
+
+/-- At `f₁ x` with `x ∈ s₁`, where `f₁` is injective on `s₁`, the glued field is the image of
+`X₁ x` under the differential of `f₁`. -/
+theorem glue_apply_of_mem (hf₁ : InjOn f₁ s₁) (hx : x ∈ s₁) :
+    glue I'' f₁ s₁ f₂ X₁ X₂ (f₁ x) = mfderiv I I'' f₁ x (X₁ x) := by
+  have hz : ∃ x' ∈ s₁, f₁ x' = f₁ x := ⟨x, hx, rfl⟩
+  rw [glue_def, dite_eq_left hz, hf₁ hz.choose_spec.1 hx hz.choose_spec.2,
+    TauCeti.tangentSpaceCast_self]
+
+/-- At `f₂ y` off `f₁ '' s₁`, where `f₂` is injective, the glued field is the image of `X₂ y`
+under the differential of `f₂`. -/
+theorem glue_apply_of_notMem (hf₂ : Function.Injective f₂) (hy : f₂ y ∉ f₁ '' s₁) :
+    glue I'' f₁ s₁ f₂ X₁ X₂ (f₂ y) = mfderiv J I'' f₂ y (X₂ y) := by
+  have hz : ¬∃ x ∈ s₁, f₁ x = f₂ y := fun ⟨x, hx, hxy⟩ ↦ hy ⟨x, hx, hxy⟩
+  have hz' : ∃ y', f₂ y' = f₂ y := ⟨y, rfl⟩
+  rw [glue_def, dite_eq_right hz, dite_eq_left hz', hf₂ hz'.choose_spec,
+    TauCeti.tangentSpaceCast_self]
+
+/-- If `f₁` is injective on `s₁` and its differential at `x ∈ s₁` is invertible, the glued field
+pulls back along `f₁` to `X₁` at `x`. -/
+theorem mpullback_glue_apply_of_mem (hf₁ : InjOn f₁ s₁) (hx : x ∈ s₁)
+    (hd : (mfderiv I I'' f₁ x).IsInvertible) :
+    mpullback I I'' f₁ (glue I'' f₁ s₁ f₂ X₁ X₂) x = X₁ x :=
+  (mpullback_apply_eq_iff hd _ _).2 (glue_apply_of_mem hf₁ hx).symm
+
+/-- If `f₂` is injective, `f₂ y` is off `f₁ '' s₁` and the differential of `f₂` at `y` is
+invertible, the glued field pulls back along `f₂` to `X₂` at `y`. -/
+theorem mpullback_glue_apply_of_notMem (hf₂ : Function.Injective f₂) (hy : f₂ y ∉ f₁ '' s₁)
+    (hd : (mfderiv J I'' f₂ y).IsInvertible) :
+    mpullback J I'' f₂ (glue I'' f₁ s₁ f₂ X₁ X₂) y = X₂ y :=
+  (mpullback_apply_eq_iff hd _ _).2 (glue_apply_of_notMem hf₂ hy).symm
+
+/-- Let `m + 1 ≤ n`, let `f₁` be a `C^n` local diffeomorphism on an open set `s₁`, injective
+there, and let `X₁` and `X₂` be `C^m` vector fields. If every point off `f₁ '' s₁` is `f₂ y` for a
+point `y` at which `f₂` is a `C^n` local diffeomorphism and near which the differential of `f₂`
+sends `X₂` to the glued field, then the glued field is `C^m`. This is the counterpart for vector
+fields of `TauCeti.RoughForm.isSmoothForm_glue`. -/
+theorem contMDiff_glue [IsManifold I 1 M] [IsManifold J 1 N] [IsManifold I'' 1 M'']
+    (hmn : m + 1 ≤ n) (hs₁ : IsOpen s₁) (hf₁ : InjOn f₁ s₁)
+    (hd₁ : IsLocalDiffeomorphOn I I'' n f₁ s₁) (hX₁ : ContMDiff I I.tangent m (T% X₁))
+    (hX₂ : ContMDiff J J.tangent m (T% X₂))
+    (h₂ : ∀ z ∉ f₁ '' s₁, ∃ y, f₂ y = z ∧ IsLocalDiffeomorphAt J I'' n f₂ y ∧
+      ∀ᶠ r in 𝓝 y, mfderiv J I'' f₂ r (X₂ r) = glue I'' f₁ s₁ f₂ X₁ X₂ (f₂ r)) :
+    ContMDiff I'' I''.tangent m (T% (glue I'' f₁ s₁ f₂ X₁ X₂)) := by
+  intro z
+  by_cases hz : z ∈ f₁ '' s₁
+  · obtain ⟨x, hx, rfl⟩ := hz
+    exact (hd₁ ⟨x, hx⟩).contMDiffAt_of_related hmn (hX₁ x)
+      (eventually_of_mem (hs₁.mem_nhds hx) fun r hr ↦ (glue_apply_of_mem hf₁ hr).symm)
+  · obtain ⟨y, rfl, hy, hc⟩ := h₂ z hz
+    exact hy.contMDiffAt_of_related hmn (hX₂ y) hc
+
+end VectorField
+
+end Glue
 
 section Real
 

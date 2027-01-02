@@ -31,6 +31,10 @@ the boundary atlas's partial virtual complex with the shift of the physical boun
   `N` (`deformationSliceBoundaryHomeomorph_smul`), which matches the supports
   (`mem_compl_deformationSliceSupportHom_boundaryAtlas_iff`, from
   `preimage_deformationSliceBoundaryHomeomorph_deformationSupport`).
+* `preimage_deformationSliceBoundaryHomeomorph_symm_deformationSliceSupportHom`: the same
+  matching of supports as an equality of sets: the inverse of `deformationSliceBoundaryHomeomorph`
+  pulls the support of `K ∩ ∂X` on the slice of the boundary atlas back to the support
+  `{0} × L_K` on `N`.
 * `boundaryPartialSliceComplexShiftIso`: the isomorphism of K-presheaves of cochain complexes on
   `X` from the shift by `1` of the boundary slice complex to the pushforward of the boundary
   atlas's `partialVirtualSliceComplex`. It is the map of invariant chains induced by the inverse
@@ -115,6 +119,21 @@ theorem mem_compl_deformationSliceSupportHom_boundaryAtlas_iff {I J B : Finset A
     relativeConeSupportOf_apply, deformationSliceSupportHom_apply, Compacts.coe_properPreimage]
   exact Iff.of_eq (congrArg (q ∈ ·)
     (preimage_deformationSliceBoundaryHomeomorph_deformationSupport hIJ hJB K).symm)
+
+/-- **The supports on the boundary slice, through the inverse of its homeomorphism.** The
+preimage under the inverse of `deformationSliceBoundaryHomeomorph : F × Y'_IJ ≃ₜ N` of the
+support of the boundary atlas at `K ∩ ∂X` is the support `deformationSlice⁻¹ Z_K` of `K` on the
+boundary slice `N`. -/
+theorem preimage_deformationSliceBoundaryHomeomorph_symm_deformationSliceSupportHom
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
+    (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB).symm ⁻¹'
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceSupportHom hIJ hJB
+          (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K) =
+      relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
+        (𝒜.deformationSliceSupportHom hIJ hJB) K := by
+  ext y
+  rw [mem_preimage, ← not_iff_not, ← mem_compl_iff, ← mem_compl_iff,
+    mem_compl_deformationSliceSupportHom_boundaryAtlas_iff, Homeomorph.apply_symm_apply]
 
 variable {𝒜}
 

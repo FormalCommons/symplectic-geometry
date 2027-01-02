@@ -31,6 +31,9 @@ identifies the atlases of `𝒜` over two equal strata (`stratCongrIso`).
 
 * `FlowModule.strataPullbackAtlasIndexEquiv s Abar`: for a stratum `s` of a pullback, the
   equivalence of its index set with that of its image under `FlowModule.strataPullbackOrderIso`;
+  it commutes with the inclusions of index sets along an inequality of strata
+  (`FlowModule.strataPullbackAtlasIndexEquiv_inclusion`) and along face maps
+  (`FlowModule.strataPullbackAtlasIndexEquiv_faceInclusion`);
   this image and `FlowModule.iicPullbackOrderIso` keep the atlas dimension
   (`FlowModule.atlasDim_strataPullbackOrderIso`, `FlowModule.atlasDim_iicPullbackOrderIso`).
 * `FlowCategoryDiagram.ImplicitAtlas.pullbackAtlas 𝒜 f s`, `pullbackStrat` and
@@ -41,6 +44,11 @@ identifies the atlases of `𝒜` over two equal strata (`stratCongrIso`).
   of `s` along `pullbackHomeomorph`. They satisfy the conditions of an implicit atlas on
   `D.pullback f` over each stratum (`baseStratum_pullbackStrat`,
   `isCornerChartedOn_regLocus_pullback`, `pullbackOrientation_model`).
+* `FlowCategoryDiagram.ImplicitAtlas.pullbackCastDimComapIso 𝒜 f s` and `pullbackStratIso`: over
+  a stratum `s` of `D.pullback f`, the isomorphism that undoes the change of poset and of dimension
+  of `pullbackStrat`, before and after its transport along `pullbackHomeomorph s`, both with order
+  isomorphism `FlowModule.iicPullbackOrderIso s` (`pullbackCastDimComapIso_orderIso`,
+  `pullbackStratIso_orderIso`).
 * `FlowCategoryDiagram.ImplicitAtlas.pullbackIsoProd 𝒜 f h s₁ s₂`: for a product map `h` of the
   generators of `D.pullback f` and strata `s₁`, `s₂` of the pullback, the isomorphism that the third
   compatibility `isoProd` asks for, with its covering condition
@@ -113,6 +121,17 @@ lemma strataPullbackAtlasIndexEquiv_faceInclusion {t t' : Triple (P.pullback f)}
       strataPullbackAtlasIndexEquiv ⟨s.val.face h, face_mem_strata h s.prop⟩ Abar
         (Stratum.atlasIndex.faceInclusion _ h s.val a) :=
   (Stratum.atlasIndex.mapEquiv_faceInclusion h s.val a).symm
+
+omit s in
+variable (Abar : Triple P → Type*) in
+/-- For strata `s ≤ s'` of the pullback, `strataPullbackAtlasIndexEquiv` carries the inclusion of
+index sets along `s ≤ s'` to that along their images (`Stratum.atlasIndex.mapEquiv_inclusion`). -/
+lemma strataPullbackAtlasIndexEquiv_inclusion {s s' : (W.pullback f).strata empty t} (h : s ≤ s')
+    (x : Stratum.atlasIndex (fun u ↦ Abar (u.map f)) s'.val) :
+    strataPullbackAtlasIndexEquiv s Abar (Stratum.atlasIndex.inclusion _ h x) =
+      Stratum.atlasIndex.inclusion Abar ((W.strataPullbackOrderIso f empty t).monotone h)
+        (strataPullbackAtlasIndexEquiv s' Abar x) :=
+  Stratum.atlasIndex.mapEquiv_inclusion h x
 
 end FlowModule
 
@@ -338,24 +357,56 @@ theorem pullbackOrientation_model :
       (CellLikeStratification.Orientation.normalIso_transport_eq_iff _ _ _ _ _ _).2 (hb I)
 
 open Classical CellLikeStratification in
+/-- Over a stratum `s` of `D.pullback f`, the stratification that `pullbackStrat f s` transports is
+isomorphic to the cell-like stratification of `𝒜` over the image of `s`, relabelled along
+`strataPullbackAtlasIndexEquiv`: the change of dimension and the change of poset are undone
+(`castDimIso`, `comapIso`). Transported along `pullbackHomeomorph s`, it is `pullbackStratIso`. -/
+noncomputable def pullbackCastDimComapIso :
+    ((((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+      (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
+      (atlasDim_iicPullbackOrderIso s) (OrderIso.preimage_lowerSetIio_top _)).castDim
+      (atlasDim_strataPullbackOrderIso s)).Iso
+      ((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
+        (𝒜.iUnion_footprint_pullback f s)) :=
+  (castDimIso _ _).trans (comapIso _ _ _ _)
+
+open Classical CellLikeStratification in
+lemma pullbackCastDimComapIso_def :
+    𝒜.pullbackCastDimComapIso f s = (castDimIso _ _).trans (comapIso _ _ _ _) :=
+  (rfl)
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of `pullbackCastDimComapIso f s` is `FlowModule.iicPullbackOrderIso s`. -/
+@[simp]
+theorem pullbackCastDimComapIso_orderIso :
+    (𝒜.pullbackCastDimComapIso f s).orderIso = FlowModule.iicPullbackOrderIso s := by
+  rw [pullbackCastDimComapIso_def, trans_orderIso, castDimIso_orderIso, comapIso_orderIso,
+    OrderIso.refl_trans]
+
+open Classical CellLikeStratification in
 /-- The cell-like stratified atlas of the pullback over a stratum `s` is isomorphic to that of `𝒜`
 over the image of `s`, relabelled along `strataPullbackAtlasIndexEquiv` and transported to the
-closed stratum of `s`: the change of dimension and the change of poset of `pullbackStrat` are
-undone (`CellLikeStratification.castDimIso`, `CellLikeStratification.comapIso`). Its order
+closed stratum of `s`: it is `pullbackCastDimComapIso f s`, which undoes the change of dimension
+and the change of poset of `pullbackStrat`, transported along `pullbackHomeomorph s`. Its order
 isomorphism is `FlowModule.iicPullbackOrderIso s` (`pullbackStratIso_orderIso`). -/
 noncomputable def pullbackStratIso :
     (𝒜.pullbackStrat f s).Iso
       (((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
           (𝒜.iUnion_footprint_pullback f s)).transport (pullbackHomeomorph s).symm
         (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)) :=
-  ((castDimIso _ _).trans (comapIso _ _ _ _)).transport _ _ _
+  (𝒜.pullbackCastDimComapIso f s).transport _ _ _
+
+open Classical CellLikeStratification in
+lemma pullbackStratIso_def :
+    𝒜.pullbackStratIso f s = (𝒜.pullbackCastDimComapIso f s).transport _ _ _ :=
+  (rfl)
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of `pullbackStratIso s` is `FlowModule.iicPullbackOrderIso s`. -/
+@[simp]
 theorem pullbackStratIso_orderIso :
     (𝒜.pullbackStratIso f s).orderIso = FlowModule.iicPullbackOrderIso s := by
-  rw [pullbackStratIso, transport_orderIso, trans_orderIso, castDimIso_orderIso,
-    comapIso_orderIso, OrderIso.refl_trans]
+  rw [pullbackStratIso_def, transport_orderIso, pullbackCastDimComapIso_orderIso]
 
 end pullback
 
@@ -498,8 +549,8 @@ noncomputable def pullbackIsoProd :
       (𝒜.iUnion_footprint_sumMap_prodInclusion (h.map f) _ _ hm₁ hm₂)).transport _ hb hb).trans <|
     (((𝒜.strat _ _).relabelRelabelIso _ (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val)
       hm hι).symm.transport _ hb hb).trans <|
-    (Iso.ofEq (transport_relabel ((𝒜.strat _ _).relabel _ hm)
-      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb)).trans <|
+    (((𝒜.strat _ _).relabel _ hm).transportRelabelIso
+      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb).trans <|
     (𝒜.pullbackStratIso f _).symm.relabel _ _
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
@@ -552,7 +603,7 @@ theorem pullbackIsoProd_orderIso :
     ((congrArg OrderIso.symm (relabelRelabelIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   exact (relabel_orderIso ..).trans ((symm_orderIso _).trans
     (congrArg OrderIso.symm (pullbackStratIso_orderIso ..)))

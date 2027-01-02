@@ -105,6 +105,10 @@ companions `TopPair.map_singularChainsRepπ_singularChainsRepForget₂Iso_hom` a
   `simplicial` at the face opposite to a vertex, after a cast, is the inclusion of that face.
 * `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`: the faces of the
   generator of a singular simplex are the generators of its faces, with the signs `(-1) ^ i`.
+* `SymplecticGeometry.MFSet.δ_identitySimplex`,
+  `SymplecticGeometry.MFSet.singularChains_d_identitySimplex`: the faces of the identity simplex
+  of the standard `(n + 1)`-simplex are the images of the identity simplex of the standard
+  `n`-simplex under the inclusions of the faces, and its boundary is their alternating sum.
 * `SymplecticGeometry.MFSet.chainsMap_comp_simplicialChainsIso_hom`,
   `SymplecticGeometry.MFSet.simplicialChainsNatIso`: the isomorphism is natural in the space.
 * `SymplecticGeometry.MFSet.relChainsπ_simplicialRelChainsIso_hom`,
@@ -416,7 +420,47 @@ theorem toSSet_map_simplicialGenerator_identitySimplex (σ : (TopCat.toSSet.obj 
   rw [simplicialGenerator_val_identitySimplex] at h
   exact (DFunLike.congr_fun (h.trans (ContinuousMap.comp_id _)) x).trans (by simp)
 
+variable (n) in
+/-- **The faces of the identity simplex.** The face opposite to the vertex `i` of the identity
+singular simplex of the standard `(n + 1)`-simplex is the image of the identity singular simplex
+of the standard `n`-simplex under the inclusion `PLCell.simplexFacetIncl i` of that face. -/
+theorem δ_identitySimplex (i : Fin (n + 2)) :
+    (TopCat.toSSet.obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).δ i (identitySimplex (n + 1)) =
+      (TopCat.toSSet.map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).app _
+        (identitySimplex n) := by
+  refine (simplicialGeneratorEquiv _ n).symm.injective ?_
+  rw [simplicialGeneratorEquiv_symm_apply, simplicialGeneratorEquiv_symm_apply]
+  refine CellMapFamily.generator_ext rfl fun y => ?_
+  rw [simplicialGenerator_val_δ, simplicialGenerator_val_toSSet_map,
+    simplicialGenerator_val_identitySimplex, simplicialGenerator_val_identitySimplex]
+  simp only [ContinuousMap.comp_apply, TopCat.hom_ofHom, eqToHom_refl, ConcreteCategory.id_apply]
+  exact (ContinuousMap.id_apply _).trans (congrArg _ (ContinuousMap.id_apply y)).symm
+
+/-- **A singular simplex as the pushforward of the identity simplex.** The chain of a singular
+simplex `σ` of `X` with coefficient `r` is the image of the chain of the identity singular simplex
+of the standard simplex with coefficient `r` under the map of singular chains of the generator of
+`σ`. -/
+theorem singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex
+    {R : Type u} [Ring R] (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
+    ((singularChains R).map (TopCat.ofHom (simplicialGenerator σ).val)).f n
+        (simplexChain (identitySimplex n) r) = simplexChain σ r := by
+  rw [singularChains_map_f_simplexChain, toSSet_map_simplicialGenerator_identitySimplex]
+
 variable (R : Type u) [CommRing R]
+
+variable (n) in
+/-- **The boundary of the identity simplex** of the standard `(n + 1)`-simplex is the
+alternating sum over the vertices `i` of the pushforwards along `dⁱ = PLCell.simplexFacetIncl i`
+of the identity simplex of the standard `n`-simplex. -/
+theorem singularChains_d_identitySimplex :
+    (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 1) n).hom
+        (simplexChain (identitySimplex (n + 1)) 1) =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+        (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f n).hom
+          (simplexChain (identitySimplex n) 1) := by
+  rw [singularChains_d_simplexChain]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [singularChains_map_f_simplexChain, δ_identitySimplex]
 
 /-- The generator of the singular simplex of a generator `g` of the chains of the standard
 simplicial MF-set is `g`. -/
