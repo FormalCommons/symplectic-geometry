@@ -32,7 +32,9 @@ on the subsequence, the limits of the levels or the bounds; a
 * `Trajectory.SphereComponentLimits.compStrictMono`: the same data along a subsequence.
 * `Trajectory.SphereComponentLimits.ghostLevelPoint`: the point of a component named by a point of
   the plane of a ghost level read from a source of the points of a merged tree, with its unfolding
-  lemmas and its reading along a subsequence (`ghostLevelPoint_compStrictMono`); the other
+  lemmas, its form as the point `BubbleLevelTree.mergedLevelPoint` carried by `g ν d`
+  (`ghostLevelPoint_mk_eq_mergedLevelPoint`) and its reading along a subsequence
+  (`ghostLevelPoint_compStrictMono`); the other
   results on it are in `SphereComponentGhostPoints.lean`.
 
 ## Main results
@@ -362,6 +364,15 @@ theorem ghostLevelPoint_mk (d : Fin h.k) (c₀ : (h.S d).ι)
     h.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν =
       h.g ν d (Function.invFunOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
   (rfl)
+
+/-- For the source `⟨d, c₀, Rd, q⟩`, the point of a ghost level is `h.g ν d` of the point that the
+level `c₀` of `h.S d` names with the readings `Rd` (`BubbleLevelTree.mergedLevelPoint`). -/
+theorem ghostLevelPoint_mk_eq_mergedLevelPoint (d : Fin h.k) (c₀ : (h.S d).ι)
+    (Rd : (h.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : (h.S d).ι → ℕ → ℝ × ℝ) (c : ℕ → ℝ × ℝ)
+    (ε : ℕ → ℝ) (w : ℝ × ℝ) (ν : ℕ) :
+    h.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν =
+      h.g ν d ((h.S d).mergedLevelPoint Rd c₀ c ε w ν) := by
+  rw [ghostLevelPoint_mk, BubbleLevelTree.mergedLevelPoint_def]
 
 /-- **The point of a ghost level along a subsequence.** For the data read along `χ`, the point
 of a ghost level from the source `s` read along `χ`, with centres and scales read along `χ`, is at
