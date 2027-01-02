@@ -48,10 +48,10 @@ theorem eLpNormWkp_le_of_norm_iteratedFDeriv_le {p : ℝ≥0∞} {U : Set ℂ} (
     _ = _ := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_succ]
 
-/-- The `W^{m,p}` norm of a constant `c` on a set `U ⊆ ℂ` is the `Lᵖ` norm of `c` on `U`: the zero
-function is a weak derivative of `c` on the interior of `U`, and has zero `W^{m-1,p}` norm. The
+/-- The `W^{m,p}` norm of a constant `c` on a set `U ⊆ ℂ` is the `Lᵖ` norm of `c` on `U`. The
 completeness of `G` cannot be dropped: for `m ≥ 1` and `G` not complete, no function has a weak
 derivative, so every function has `W^{m,p}` norm `∞`. -/
+@[simp]
 theorem eLpNormWkp_const {p : ℝ≥0∞} {U : Set ℂ} (m : ℕ) (c : G) :
     eLpNormWkp p U m (fun _ ↦ c) = eLpNorm (fun _ : ℂ ↦ c) p (volume.restrict U) := by
   cases m with
