@@ -4106,8 +4106,9 @@ GinzburgGurel2016, Weinstein1991.
   no sign. The library's differential on the piece of $s$ is the
   differential of the piece plus the stratum maps, with no further sign
   (`stratifiedVirtualComplexι_d`), and in degree $q$ the stratum map is
-  $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata,
-  the sign of Tau Ceti's reindexing of the virtual complex: the untwisted
+  $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata
+  (`virtualComplexIicInclusionShiftX`), the sign of Tau Ceti's reindexing of
+  the virtual complex: the untwisted
   stratum map factors through the pushforward of that reindexing
   (`virtualComplexStratumMap_eq_virtualComplexIicInclusion`). Lean states
   this sign on the stratum maps themselves, in each degree: for the
@@ -4139,7 +4140,7 @@ GinzburgGurel2016, Weinstein1991.
   definitions `CSTcomplexdef`, `Ccomplexdef`, `homotopycolimit`, `manordef` and
   Definition 6.2.2); the plan's
   `6DN98@1` does not give the parity of the cochains.
-- **Issue:** #17335, #17402, #33729, #34325.
+- **Issue:** #17335, #17402, #33729, #34325, #34467.
 
 ### Signs in condition 3 of cell-like stratified atlases without parity
 
