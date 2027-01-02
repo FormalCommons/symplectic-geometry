@@ -22,9 +22,8 @@ import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 Let `(B, bB)` be a Hausdorff manifold with boundary of dimension `d` inside a space `X` (near the
 corners that the file compares, `B` has no point of `bB`, but the construction does not use
-this), let `(F, bF)` be
-a manifold with boundary of the same dimension with `F ⊆ B` and `F ∖ bF` open in `B` (a face
-of `B`), and let `(C, bC)` be a manifold with boundary of dimension `d - 1` with
+this), let `(F, bF)` be a manifold with boundary of the same dimension with `F ⊆ B` and `F ∖ bF`
+open in `B` (a face of `B`), and let `(C, bC)` be a manifold with boundary of dimension `d - 1` with
 `C ⊆ bF` and `C ∖ bC` open in `bF` (a stratum of the boundary of that face). All are
 `TauCeti.IsManifoldBoundaryPair`s. This file defines the morphism of orientation sheaves from
 `B` to `C` that passes through the face `F`: restrict from `B` to `F`, pass to the boundary
