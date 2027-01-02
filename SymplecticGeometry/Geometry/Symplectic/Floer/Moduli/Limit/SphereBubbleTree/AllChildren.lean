@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ConstRescaledLevels
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Merge
-import SymplecticGeometry.Analysis.Complex.EquivRealProd
+import SymplecticGeometry.Analysis.Asymptotics.InvSub
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Order.Filter.Frequently
@@ -111,7 +111,7 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
   tree and a child `c₁` of `c`, there are eventually positive scales `δ` such that points whose
   readings at `c` tend to the place of `c₁` have readings at `c₁` that tend to infinity exactly
   when their distances at `c` to the centres of `c₁`, divided by `δ`, do; at the root of a tree of
-  the chart at `∞` this uses `Complex.tendsto_norm_inv_sub_div_atTop_iff`.
+  the chart at `∞` this uses `Asymptotics.isTheta_inv_sub_sub_inv`.
 
 ## References
 
@@ -625,15 +625,22 @@ theorem IsLevelReadings.exists_tendsto_norm_atTop_iff {L : SphereBubbleTreeLimit
         have h := (equivRealProdCLM.symm.continuous.tendsto _).comp hp
         simpa only [Function.comp_def, D.R_root, affineChart_coe, (hB z).w_root,
           ContinuousLinearEquiv.symm_apply_apply] using h
-      refine (tendsto_congr' ?_).trans ((Complex.tendsto_norm_inv_sub_div_atTop_iff
-        (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property) hp'
-        (((equivRealProdCLM.symm.continuous.tendsto _).comp ht.2).mono_left hl)
-        (hl hδ)).trans (tendsto_congr fun ν ↦ ?_))
+      -- Near the bubbling point, which is not `0`, inversion keeps differences of the same
+      -- order; so do the real coordinates, and the division by the scales.
+      have hΘ := (Asymptotics.isTheta_refl
+        (fun ν ↦ ((SB z).ε (SB z).root ν * (SB z).ε' (SB z).root ν)⁻¹) l).smul
+          ((((equivRealProdCLM.isBigO_comp _ _).antisymm
+            (equivRealProdCLM.isBigO_comp_rev _ _)).trans (Asymptotics.isTheta_inv_sub_sub_inv
+              (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property) hp'
+              (((equivRealProdCLM.symm.continuous.tendsto _).comp ht.2).mono_left hl))).trans
+            ((equivRealProdCLM.isBigO_comp_rev _ _).antisymm (equivRealProdCLM.isBigO_comp _ _)))
+      refine (tendsto_congr fun ν ↦ ?_).trans
+        (hΘ.tendsto_norm_atTop_iff.trans (tendsto_congr' ?_))
+      · rw [D.R_fB, SmoothTwoForm.BubbleTreeLevels.levelCoord_def, invChart_coe]
+        simp only [Function.comp_apply, map_sub, ContinuousLinearEquiv.apply_symm_apply]
       · filter_upwards [hl hδ] with ν hν
-        rw [D.R_fB, SmoothTwoForm.BubbleTreeLevels.levelCoord_def, invChart_coe, norm_smul,
-          norm_inv, Real.norm_of_nonneg (le_of_lt hν), inv_mul_eq_div, Function.comp_apply,
-          map_sub, ContinuousLinearEquiv.apply_symm_apply]
-      · rw [D.R_root, D.p_fB_root, affineChart_coe, Function.comp_apply, map_sub]
+        rw [Function.comp_apply, norm_smul, norm_inv, Real.norm_of_nonneg hν.le, inv_mul_eq_div,
+          D.R_root, D.p_fB_root, affineChart_coe, Function.comp_apply, map_sub]
     · obtain ⟨i, hi⟩ := (SB z).exists_parent_eq_some hj
       obtain rfl : c = fB z i := Option.some_injective _
         (hc.symm.trans ((hB z).isFullSubtreeEmbedding.parent_eq j i hi))

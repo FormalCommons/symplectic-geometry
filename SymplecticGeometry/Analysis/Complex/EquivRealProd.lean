@@ -49,10 +49,6 @@ square of radius `R`. The real coordinates, as a continuous linear map, have nor
 * `Complex.preimage_equivRealProdCLM_symm_ball_subset_closedBall`: the open disc of radius `R`
   about `0`, read in the real coordinates, lies in the closed square of radius `R`;
 * `Complex.equivRealProdCLM_norm`: the real coordinates have operator norm one;
-* `Complex.tendsto_norm_inv_sub_div_atTop_iff`: near a point `W ≠ 0`, inversion changes
-  distances, measured in the real coordinates, by a factor that stays between two positive
-  constants, so the distances of two sequences, divided by the same positive scales, tend to
-  infinity together with those of their inverses;
 * `Complex.fderiv_comp_im_prod`, `Complex.norm_fderiv_comp_im_prod_le` and
   `Complex.norm_fderiv_comp_im_prod_le_of_norm_fderiv_apply_le`: the chain rule for
   `z ↦ g (z.im, w z)`, a map on `ℝ × V` read on `ℂ` along its first coordinate, and two bounds
@@ -173,59 +169,6 @@ theorem equivRealProdCLM_norm : ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)
   refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
     simpa using equivRealProd_apply_le z) ?_
   simpa using (equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ).le_opNorm 1
-
-/-- **Inversion near a nonzero point changes distances by a bounded factor.** Let `W ≠ 0`, and let
-`p ν` tend to `W⁻¹` and `M ν` tend to `W` along `l`. For eventually positive `δ ν`, the distances
-`‖(p ν)⁻¹ - M ν‖` in `ℝ × ℝ`, divided by `δ ν`, tend to infinity along `l` if and only if the
-distances `‖p ν - (M ν)⁻¹‖` between the inverses, divided by `δ ν`, do: eventually their ratio
-stays between two positive constants, since `(p ν)⁻¹ - M ν = (p ν - (M ν)⁻¹) * -(M ν / p ν)`. -/
-theorem tendsto_norm_inv_sub_div_atTop_iff {α : Type*} {l : Filter α} {p M : α → ℂ} {W : ℂ}
-    (hW : W ≠ 0) (hp : Tendsto p l (𝓝 W⁻¹)) (hM : Tendsto M l (𝓝 W)) {δ : α → ℝ}
-    (hδ : ∀ᶠ ν in l, 0 < δ ν) :
-    Tendsto (fun ν ↦ ‖equivRealProdCLM ((p ν)⁻¹ - M ν)‖ / δ ν) l atTop ↔
-      Tendsto (fun ν ↦ ‖equivRealProdCLM (p ν - (M ν)⁻¹)‖ / δ ν) l atTop := by
-  set K := ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)‖ * ‖(equivRealProdCLM.symm : ℝ × ℝ →L[ℝ] ℂ)‖
-  have hK : 0 ≤ K := by positivity
-  -- Multiplication by `k` changes the norm in `ℝ × ℝ` by a factor of at most `K * ‖k‖`.
-  have hmul (y k : ℂ) : ‖equivRealProdCLM (y * k)‖ ≤ K * ‖k‖ * ‖equivRealProdCLM y‖ := by
-    have h₁ := (equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ).le_opNorm (y * k)
-    have h₂ := (equivRealProdCLM.symm : ℝ × ℝ →L[ℝ] ℂ).le_opNorm (equivRealProdCLM y)
-    simp only [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply,
-      norm_mul] at h₁ h₂
-    calc _ ≤ _ := h₁
-      _ ≤ ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)‖ *
-          (‖(equivRealProdCLM.symm : ℝ × ℝ →L[ℝ] ℂ)‖ * ‖equivRealProdCLM y‖ * ‖k‖) := by
-        gcongr
-      _ = _ := by ring
-  -- The ratio `M ν / p ν` tends to `W / W⁻¹ ≠ 0`, so it and its inverse stay bounded by `B`.
-  have hW' : W / W⁻¹ ≠ 0 := div_ne_zero hW (inv_ne_zero hW)
-  have hk := hM.div hp (inv_ne_zero hW)
-  set B := ‖W / W⁻¹‖ + ‖(W / W⁻¹)⁻¹‖ + 1
-  have hB₁ : ∀ᶠ ν in l, ‖M ν / p ν‖ ≤ B :=
-    hk.norm.eventually (ge_mem_nhds (by linarith [norm_nonneg (W / W⁻¹)⁻¹]))
-  have hB₂ : ∀ᶠ ν in l, ‖(M ν / p ν)⁻¹‖ ≤ B :=
-    (hk.inv₀ hW').norm.eventually (ge_mem_nhds (by linarith [norm_nonneg (W / W⁻¹)]))
-  have hC : 0 < K * B + 1 := by positivity
-  -- If `a = b * k` with `‖k‖ ≤ B`, then `‖a‖ / δ ≤ (K * B + 1) * (‖b‖ / δ)`.
-  have hle {a b k : ℂ} {d : ℝ} (hd : 0 < d) (hab : a = b * k) (hk : ‖k‖ ≤ B) :
-      ‖equivRealProdCLM a‖ / d ≤ (K * B + 1) * (‖equivRealProdCLM b‖ / d) := by
-    rw [hab, ← mul_div_assoc]
-    gcongr
-    exact (hmul b k).trans (by gcongr; linarith [mul_le_mul_of_nonneg_left hk hK])
-  have hp₀ := hp.eventually_ne (inv_ne_zero hW)
-  have hM₀ := hM.eventually_ne hW
-  have h₁ : ∀ᶠ ν in l, ‖equivRealProdCLM ((p ν)⁻¹ - M ν)‖ / δ ν ≤
-      (K * B + 1) * (‖equivRealProdCLM (p ν - (M ν)⁻¹)‖ / δ ν) := by
-    filter_upwards [hδ, hB₁, hp₀, hM₀] with ν hδν hν hpν hMν
-    exact hle hδν (k := -(M ν / p ν)) (by field_simp; ring) (by rwa [norm_neg])
-  have h₂ : ∀ᶠ ν in l, ‖equivRealProdCLM (p ν - (M ν)⁻¹)‖ / δ ν ≤
-      (K * B + 1) * (‖equivRealProdCLM ((p ν)⁻¹ - M ν)‖ / δ ν) := by
-    filter_upwards [hδ, hB₂, hp₀, hM₀] with ν hδν hν hpν hMν
-    exact hle hδν (k := -(M ν / p ν)⁻¹) (by field_simp; ring) (by rwa [norm_neg])
-  exact ⟨fun h ↦ tendsto_atTop_mono' l (h₁.mono fun _ hν ↦ (inv_mul_le_iff₀ hC).2 hν)
-      (h.const_mul_atTop (inv_pos.2 hC)),
-    fun h ↦ tendsto_atTop_mono' l (h₂.mono fun _ hν ↦ (inv_mul_le_iff₀ hC).2 hν)
-      (h.const_mul_atTop (inv_pos.2 hC))⟩
 
 section CompImProd
 
