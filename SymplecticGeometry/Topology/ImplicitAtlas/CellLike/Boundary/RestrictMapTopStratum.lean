@@ -36,7 +36,6 @@ shows that the two agree through the homeomorphisms `φ : Y' ≃ₜ Y`
 (`regLocusBoundaryAtlasHomeomorphPreimage`), both of which send a point to itself in `T I`.
 
 ## Main definitions and results
-  `θ`, the embedding `regLocusBoundaryAtlasInclusion I` onto its range.
 * `ofHom_subtypeVal_comp_regLocusBoundaryAtlasHomeomorphPreimage`: the square `ι' ≫ θ = φ ≫ ι`.
 * `pullback_map_orientationSheafRestrictMap_regStratumIic_comp`: the inverse image along `φ` of the
   restriction map, followed by the transport
