@@ -17,13 +17,9 @@ Let `x` be a thickened trajectory, `g : x.GluingParam` a gluing parameter with r
 the necks, `ρ₀` a radius and `e` a branch of `x.domain`, over the node `e.1`. On the component of
 the source of `e` in the moved domain `g.deformDomain`, take the coordinate `w` centred at the
 moved flag point of `e`, whose point is `g.deformDomain.centeredPoint e w`
-(`StableCurve.TreeCurve.centeredPoint`). Its image in the glued domain `g.glueDomain hr` under
-`TrajectoryDomain.glueIncl` is `g.centeredIncl hr e w` (`GluingParam.glueIncl_centeredPoint`), the
-one spelling of that point that the later steps use, on the sphere side of a node as on the
-cylinder side. In the coordinate of the class `g.coreClass hr v` of the source `v` of `e`, it is
-the point `g.coreMoebius v • (g.deformDomain.centeredMoebius e • w)`
-(`GluingParam.centeredIncl_apply` and `StableCurve.TreeCurve.snd_centeredPoint`), as for the
-cores in `Gluing/Core.lean`.
+(`StableCurve.TreeCurve.centeredPoint`). Its image in the glued domain `g.glueDomain hr` is
+`g.centeredIncl hr e w` (`GluingParam.centeredIncl`, in `Gluing/Core.lean`), the one spelling of
+that point that the later steps use, on the sphere side of a node as on the cylinder side.
 
 This file reads that side of the node in the coordinates `(s, t) ∈ ℝ × ℝ` given by
 `w = Complex.neckExp ρ₀ (s, t) = ρ₀ e^{-s - 2π i t}`, so that `s = -log (|w| / ρ₀)` as in the
@@ -47,8 +43,6 @@ domain on these necks in the coordinates `(s, t)`.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.centeredIncl`: the point of the glued
-  domain over a given coordinate centred at the moved flag point of `e`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckSide`: the point of the glued
   domain at the coordinates `(s, t)` on the side of `e`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckLength`,
@@ -57,10 +51,6 @@ domain on these necks in the coordinates `(s, t)`.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueIncl_centeredPoint`: the image of
-  the point of centred coordinate `w` under `TrajectoryDomain.glueIncl` is `centeredIncl`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.centeredIncl_apply`: the point over a
-  centred coordinate in the coordinate of the class of the source of `e` in the glued domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckSide_eq_neckSide_rev`: the
   point at `(s, t)` from the side of `e` is the point at `(L - s, -t - θ / (2π))` from the side of
   the reverse branch.
@@ -98,53 +88,8 @@ namespace GluingParam
 
 variable (g : x.GluingParam)
 
-/-! ### The point of the glued domain over a centred coordinate -/
-
 variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
-
-/-- **The point of the glued domain over a centred coordinate**: the image in the glued domain
-of the point of the source of `e` whose coordinate centred at the moved flag point of `e` is
-`w`. -/
-def centeredIncl (e : x.domain.Flag × Bool) (w : ℂ) : GluedCurve (g.glueDomain hr).data :=
-  TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-    ⟨(serreGraph g.deformDomain.data).src e, (g.deformDomain.centeredPoint e w).2⟩
-
-theorem centeredIncl_def (e : x.domain.Flag × Bool) (w : ℂ) :
-    g.centeredIncl hr e w = TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-      ⟨(serreGraph g.deformDomain.data).src e, (g.deformDomain.centeredPoint e w).2⟩ :=
-  (rfl)
-
-/-- The image under `TrajectoryDomain.glueIncl` of the point of centred coordinate `w` of `e`
-is the point of the glued domain over `w`. -/
-theorem glueIncl_centeredPoint (e : x.domain.Flag × Bool) (w : ℂ) :
-    TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg (g.deformDomain.centeredPoint e w) =
-      g.centeredIncl hr e w := by
-  rw [centeredIncl_def]
-  -- The component of the centred point is the flag point of `e`, that is its source.
-  exact congrArg _ (Sigma.ext ((g.deformDomain.fst_centeredPoint e w).trans
-    (serreGraph_src e).symm) HEq.rfl)
-
-/-- **The point over a centred coordinate in the coordinate of the glued domain**: the point over
-the centred coordinate `w` of `e` is the class `g.coreClass hr v` of the source `v` of `e`, at
-the point `g.coreMoebius v • p` of its coordinate, for `p` the point of centred coordinate `w`
-(`GluingParam.glueIncl_eq_mk`), as the points of the core of `v` are
-(`GluingParam.coreIncl_apply`). -/
-theorem centeredIncl_apply (e : x.domain.Flag × Bool) (w : ℂ) :
-    g.centeredIncl hr e w = Quotient.mk _
-      (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
-        g.coreMoebius ((serreGraph g.deformDomain.data).src e) •
-          (g.deformDomain.centeredPoint e w).2⟩ :
-        Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
-  rw [centeredIncl_def]
-  exact g.glueIncl_eq_mk hr _ _
-
-/-- The point of the glued domain over a centred coordinate depends continuously on it. -/
-theorem continuous_centeredIncl (e : x.domain.Flag × Bool) :
-    Continuous (g.centeredIncl hr e) := by
-  simp only [← funext (g.glueIncl_centeredPoint hr e)]
-  exact (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
-    (g.deformDomain.contMDiff_centeredPoint e (n := 0)).continuous
 
 /-! ### The side map -/
 
@@ -221,10 +166,12 @@ theorem neckSide_eq_neckSide_rev {ρ₀ : ℝ} (hρ₀ : ρ₀ ≠ 0) {e : x.dom
         OnePoint.ofHomogeneous
           (g.deformDomain.centeredCoord f *ᵥ ![Complex.neckExp ρ₀ (s, t), 1]) :=
     congrArg Sigma.snd (g.deformDomain.centeredPoint_def _ _)
-  simp only [neckSide_def, centeredIncl_def]
-  refine ((congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg ⟨_, z⟩)
-    (hpt e s t)).trans ?_).trans
-    (congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg ⟨_, z⟩)
+  rw [neckSide_def, neckSide_def g hr ρ₀ ((serreGraph g.deformDomain.data).rev e), centeredIncl_def,
+    centeredIncl_def g hr ((serreGraph g.deformDomain.data).rev e)]
+  refine ((congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+      ⟨(serreGraph g.deformDomain.data).src e, z⟩) (hpt e s t)).trans ?_).trans
+    (congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+      ⟨(serreGraph g.deformDomain.data).src ((serreGraph g.deformDomain.data).rev e), z⟩)
       (hpt _ _ _)).symm
   -- Both sides are values of `glueIncl`, which the plumbing relation identifies.
   refine (TrajectoryDomain.glueIncl_eq_glueIncl_iff hr g.glueBreakParam_nonneg).2 ?_

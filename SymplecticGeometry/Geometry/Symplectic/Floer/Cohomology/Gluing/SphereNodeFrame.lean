@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.NeckCoord
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FirstJet
 import TauCeti.Analysis.Normed.Operator.FiniteDimensional
