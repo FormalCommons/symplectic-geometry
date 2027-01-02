@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 
@@ -309,12 +310,8 @@ theorem IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas
   have hσ : TauCeti.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e η.val x = σ.val x := by
     rw [← e.mpullback_mpullback_symm_apply σ.val hx hd hds]
     exact mpullback_apply_congr (hση x x.property).symm
-  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback]
-  -- `mpullback_comp_at` is stated for a composite `g ∘ f`, which the restriction of `e` to `U`
-  -- is only after unfolding `Function.comp`.
-  change _ = TauCeti.mpullback _ _ (e ∘ Subtype.val) _ x
-  rw [mpullback_comp_at ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero) hd]
-  exact (mpullback_apply_congr hσ).symm
+  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, mpullback_comp_subtype_val_apply,
+    mpullback_subtype_val_apply, hσ]
 
 /-- **Linear Liouville fields read in a chart where the form is constant.** Let `e` be a chart of
 the maximal atlas, `U` an open subset of its source on which `σ` reads in `e` as the constant form
