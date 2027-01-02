@@ -41,9 +41,10 @@ Proposition B.4.9) with the constant complex structure `J = i`, whose weak deriv
 a finite coefficient exponent `p ≥ q` with `1/p + 1/q < 1`
 (`TauCeti.ENNReal.exists_le_and_inv_add_inv_lt_one`). The strong equation is the weak one by
 `TauCeti.IsSobolevCRCoefficients.isWeakCRSolution_iff_ae`, and the coefficients are bounded in
-`W^{max k 1, p}(Ω)` and `W^{k,p}(Ω)` by `TauCeti.eLpNormWkp_const_le` and
-`TauCeti.eLpNormWkp_le_of_norm_iteratedFDeriv_le`, as Tau Ceti's window estimate in
-`TauCeti.Analysis.Sobolev.Cylinder.Annihilator` does at order zero with `p = ∞`.
+`W^{max k 1, p}(Ω)` and `W^{k,p}(Ω)` by `TauCeti.eLpNormWkp_const` with Mathlib's
+`eLpNorm_le_of_ae_bound` and by `TauCeti.eLpNormWkp_le_of_norm_iteratedFDeriv_le`, as Tau
+Ceti's window estimate in `TauCeti.Analysis.Sobolev.Cylinder.Annihilator` does at order zero with
+`p = ∞`.
 
 ## References
 
@@ -83,13 +84,13 @@ theorem exists_eLpNormWkp_succ_le_of_ae_eq {Ω : Opens ℂ} (hΩ : volume (Ω : 
   set J₀ : F →L[ℝ] F := I • ContinuousLinearMap.id ℝ F
   set a : ℝ≥0∞ := volume (Ω : Set ℂ) ^ (p : ℝ≥0∞).toReal⁻¹
   have ha : a ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by positivity) hΩ
-  set M : ℝ≥0 := ((max k 1 + 1) * (a * ENNReal.ofReal ‖J₀‖) +
+  set M : ℝ≥0 := (a * ENNReal.ofReal ‖J₀‖ +
     (k + 1) * (a * ENNReal.ofReal K)).toNNReal
-  have hMt : ((max k 1 + 1) * (a * ENNReal.ofReal ‖J₀‖) +
-      (k + 1) * (a * ENNReal.ofReal K) : ℝ≥0∞) ≠ ∞ := by
-    apply ENNReal.add_ne_top.2 ⟨?_, ?_⟩ <;>
-    exact ENNReal.mul_ne_top (by simp) (ENNReal.mul_ne_top ha ENNReal.ofReal_ne_top)
-  have hM : ((max k 1 + 1) * (a * ENNReal.ofReal ‖J₀‖) +
+  have hMt : (a * ENNReal.ofReal ‖J₀‖ +
+      (k + 1) * (a * ENNReal.ofReal K) : ℝ≥0∞) ≠ ∞ :=
+    ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ha ENNReal.ofReal_ne_top,
+      ENNReal.mul_ne_top (by simp) (ENNReal.mul_ne_top ha ENNReal.ofReal_ne_top)⟩
+  have hM : (a * ENNReal.ofReal ‖J₀‖ +
       (k + 1) * (a * ENNReal.ofReal K) : ℝ≥0∞) = M := (ENNReal.coe_toNNReal hMt).symm
   obtain ⟨C, hC⟩ := crInteriorEstimate_iff.1
     (crInteriorEstimate (V := F) hpq hqp k hUc hUΩ M)
@@ -97,8 +98,10 @@ theorem exists_eLpNormWkp_succ_le_of_ae_eq {Ω : Opens ℂ} (hΩ : volume (Ω : 
   by_cases hη : eLpNormWkp q Ω k η = ∞
   · simp [hη]
   have hJ : eLpNormWkp p Ω (max k 1) (fun _ ↦ J₀) ≤ M := by
-    rw [← hM]
-    exact (eLpNormWkp_const_le Ω.isOpen _ J₀).trans le_self_add
+    rw [← hM, eLpNormWkp_const Ω.isOpen]
+    refine (eLpNorm_le_of_ae_bound aestronglyMeasurable_const (.of_forall fun _ ↦ le_rfl)).trans ?_
+    rw [Measure.restrict_apply_univ]
+    exact le_self_add
   have hSM : eLpNormWkp p Ω k S ≤ M := by
     rw [← hM]
     exact (eLpNormWkp_le_of_norm_iteratedFDeriv_le Ω.isOpen hS hSK).trans le_add_self
