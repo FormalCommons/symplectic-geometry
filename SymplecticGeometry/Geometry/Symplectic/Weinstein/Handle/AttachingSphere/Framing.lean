@@ -21,6 +21,9 @@ level `a`, as smooth embeddings of the unit sphere, are related by `SymplecticGe
 
 * `SymplecticGeometry.IsWeinsteinStructure.framingRel_of_isAttachingSphere`: two smooth
   embeddings that are attaching spheres of `p` at the level `a` define the same framing.
+* `SymplecticGeometry.IsElementaryWeinsteinCobordism.framingRel_of_isAttachingSphere`: the same
+  for a critical point `p` of `f` in the region `f ⁻¹' Icc a b` of an elementary Weinstein
+  cobordism between `a` and `b`.
 
 ## Implementation notes
 
@@ -137,6 +140,26 @@ theorem framingRel_of_isAttachingSphere
   exact h₁.symm.trans ((framingRel_comp_orthogonal η₂ B).trans h₂)
 
 end IsWeinsteinStructure
+
+namespace IsElementaryWeinsteinCobordism
+
+/-- **Any two attaching spheres of a critical point of an elementary cobordism define the same
+framing.** Let `(ω, X, f)` be an elementary Weinstein cobordism between the levels `a` and `b`,
+and `x` a critical point of `f` in the region `f ⁻¹' Icc a b`. If `γ₁` and `γ₂` are smooth
+embeddings of the unit sphere of `EuclideanSpace ℝ (Fin (m + 1))` into `M` that are both
+attaching spheres of `x` at the level `a`, then `γ₁` and `γ₂` define the same framing. -/
+theorem framingRel_of_isAttachingSphere {a b : ℝ} {m : ℕ}
+    (hW : IsElementaryWeinsteinCobordism ω X f a b) {x : M}
+    (hx : x ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b)
+    (γ₁ γ₂ : SmoothEmbedding (𝓡 m) 𝓘(ℝ, E) (⊤ : ℕ∞)
+      (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) M)
+    (hγ₁ : hW.isWeinsteinStructure.IsAttachingSphere x a γ₁)
+    (hγ₂ : hW.isWeinsteinStructure.IsAttachingSphere x a γ₂) :
+    FramingRel γ₁ γ₂ :=
+  IsWeinsteinStructure.framingRel_of_isAttachingSphere
+    (hW.criticalPoints_inter_preimage_Ico_eq_empty hx) γ₁ γ₂ hγ₁ hγ₂
+
+end IsElementaryWeinsteinCobordism
 
 end SymplecticGeometry
 
