@@ -83,19 +83,24 @@ whose class is the image over `K` of the integral generator selected by `Complex
 takes on the model cycle the value `orbitCycleDegree w`, the degree of the orbit cycle, cast to
 `K`. -/
 private lemma iCycles_apply_modelThomCycle {n : ℕ} (hn : 2 = n)
-    (c : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularCochainComplex
+    (c : ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).singularCochainComplex
       (ModuleCat.of K K) K (ModuleCat.of K K)).cycles n)
-    (hc : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularCochainComplex
+    (hc : ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).singularCochainComplex
       (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ n c =
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularCohomologyIntCast K n
+      (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularCohomologyIntCast K n
         (Orientation.modelThomGenerator (Orientation.reindex ℝ (ULift.{u} ℂ) (finCongr hn)
           (Complex.orientation.map (Fin 2)
             (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv))
           (hn ▸ finrank_ulift.trans Complex.finrank_real_complex)))
     (w : circle.orientation ⊤) :
-    ((((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+    ((((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
         (ModuleCat.of K K)).XIsoOfEq hn).hom ≫
-      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularCochainComplex
+      ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularCochainComplex
         (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles n c) (modelThomCycle K w) =
       orbitCycleDegree.{u} w := by
   subst hn
@@ -124,7 +129,8 @@ theorem iCycles_thomCocycle_thomFibreCycle (v : (forget.obj (total.obj P)).fst)
   have e : (TopPair.singularChainComplexMap (fiberEquivThomPairMap P v) (ModuleCat.of K K)).f _ ≫
       ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex (ModuleCat.of K K) K
         (ModuleCat.of K K)).iCycles _ (thomCocycle K P) =
-      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularCochainComplex
+      ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularCochainComplex
         (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _
         (cyclesMap (TopPair.singularCochainComplexMap (fiberEquivThomPairMap P v)) _
           (thomCocycle K P)) :=
