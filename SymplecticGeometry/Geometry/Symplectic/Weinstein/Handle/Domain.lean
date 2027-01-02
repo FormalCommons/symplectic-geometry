@@ -74,9 +74,13 @@ would not do: nothing ties that norm to the linearization of `X'`, and in a skew
 orbits of the linearized field cross every small round sphere twice, so that the map carried down
 to the level is not injective. The radius is small because the disc describes the stable set only
 near `p j`. The parametrization is fixed only up to the choice of the disc, of `L` and of the
-radius; two choices of `L` differ by an orthogonal transformation of `ℝᵏ⁺¹`.
-`SymplecticGeometry.FramingRel` is precisely the relation that forgets these choices, so the
-predicate asks that `e ∘ Λ j` defines the same framing as one such choice.
+radius; two choices of `L` differ by an orthogonal transformation of `ℝᵏ⁺¹`. Since
+`(ω', X', F')` is an elementary cobordism, `F'` has no critical point in
+`F' ⁻¹' Ico c₀ (F' (p j))`
+(`IsElementaryWeinsteinCobordism.exists_criticalPoints_inter_preimage_Ico_eq_empty`),
+so any two such choices give smooth embeddings that define the same framing
+(`SymplecticGeometry.IsWeinsteinStructure.framingRel_of_isAttachingSphere`). The predicate asks
+that `e ∘ Λ j` defines the same framing as one such choice, so it does not depend on which one.
 That this relation is an equivalence relation stable under orthogonal reparametrization
 (`SymplecticGeometry.FramingRel.trans`, `SymplecticGeometry.framingRel_comp_orthogonal`) is
 what makes the predicate depend on each `Λ j` only up to `O(k + 1)`.

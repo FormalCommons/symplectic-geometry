@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Complex.HolomorphicTwoJet
 public import SymplecticGeometry.Geometry.Manifold.Complex.LeviMetricChart
 import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Geometry.Manifold.ChartedSpace
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Topology.Algebra.Module.BilinearForm
@@ -33,6 +35,14 @@ and `G z₀` is `g_φ` at `x` read through the differential of `e.symm`
 finitely many compact sets, each inside the source of one chart, gives the same bounds with
 constants that do not depend on the chart
 (`IsCompact.exists_finset_bounds_leviMetricInChart`).
+
+The last lemma needs no plurisubharmonicity: for any smooth real `φ` and `ε > 0`, one radius
+serves every `x ∈ K` in the estimate of `φ ∘ e.symm` near `e x` by the real part of its
+holomorphic 2-jet `SymplecticGeometry.holomorphicTwoJet` at `e x` minus its Levi form there, with
+error at most `ε ‖z - e x‖²`
+(`IsCompact.exists_pos_forall_abs_re_holomorphicTwoJet_comp_extChartAt_symm_sub_le`). It is
+`SymplecticGeometry.exists_pos_forall_abs_re_holomorphicTwoJet_sub_le` applied to the image of
+`K` in the chart.
 
 The proof applies Tau Ceti's estimates over a compact set to the image of `K` in the chart. Its
 `IsCompact.exists_pos_cthickening_subset_forall_mul_norm_sq_le` gives a closed thickening of the
@@ -209,6 +219,37 @@ theorem _root_.IsCompact.exists_finset_bounds_leviMetricInChart [R1Space M]
   · exact (hv v).2.trans (mul_le_mul_of_nonneg_right (hC₀s i hi) (by positivity))
   · exact mul_le_mul_of_nonneg_right (hL₀s i hi) (norm_nonneg _)
   · exact mul_le_mul_of_nonneg_right (hL₀s i hi) (by positivity)
+
+omit [FiniteDimensional ℂ E] in
+/-- **A uniform radius for the holomorphic 2-jets of a function read in a chart.** Let `φ` be a
+smooth real function on `M` and `K` a compact subset of the source of the holomorphic chart
+`e = extChartAt 𝓘(ℂ, E) x₀`, and write `f = φ ∘ e.symm`. For every `ε > 0` there is `r > 0`
+such that for `x ∈ K` and `‖w - e x‖ ≤ r`, the real part of `holomorphicTwoJet f (e x) w`
+differs from `φ (e.symm w)` minus the Levi form of `f` at `e x` on `w - e x` by at most
+`ε ‖w - e x‖²`. -/
+theorem _root_.IsCompact.exists_pos_forall_abs_re_holomorphicTwoJet_comp_extChartAt_symm_sub_le
+    (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) {x₀ : M} {K : Set M} (hK : IsCompact K)
+    (hKs : K ⊆ (chartAt E x₀).source) {ε : ℝ} (hε : 0 < ε) :
+    ∃ r > 0, ∀ x ∈ K, ∀ w, ‖w - extChartAt 𝓘(ℂ, E) x₀ x‖ ≤ r →
+      |(holomorphicTwoJet (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) (extChartAt 𝓘(ℂ, E) x₀ x) w).re -
+        (φ ((extChartAt 𝓘(ℂ, E) x₀).symm w) -
+          (leviForm (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) (extChartAt 𝓘(ℂ, E) x₀ x)
+            (w - extChartAt 𝓘(ℂ, E) x₀ x) (w - extChartAt 𝓘(ℂ, E) x₀ x)).re)| ≤
+        ε * ‖w - extChartAt 𝓘(ℂ, E) x₀ x‖ ^ 2 := by
+  have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
+  have hsrc : K ⊆ (extChartAt 𝓘(ℂ, E) x₀).source := by
+    rw [extChartAt_source]; exact hKs
+  have hf : ContDiffOn ℝ ∞ (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) (extChartAt 𝓘(ℂ, E) x₀).target := by
+    rw [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
+    exact φ.contMDiff.contDiffOn_comp_extChartAt_symm x₀
+  obtain ⟨r, hr, h⟩ := exists_pos_forall_abs_re_holomorphicTwoJet_sub_le
+    (hK.image_of_continuousOn ((continuousOn_extChartAt x₀).mono hsrc))
+    (f := φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm)
+    (by
+      rintro _ ⟨x, hx, rfl⟩
+      exact (hf.contDiffAt ((isOpen_extChartAt_target x₀).mem_nhds
+        ((extChartAt 𝓘(ℂ, E) x₀).map_source (hsrc hx)))).of_le (by simp)) hε
+  exact ⟨r, hr, fun x hx w hw ↦ h _ ⟨x, hx, rfl⟩ w hw⟩
 
 end SymplecticGeometry
 

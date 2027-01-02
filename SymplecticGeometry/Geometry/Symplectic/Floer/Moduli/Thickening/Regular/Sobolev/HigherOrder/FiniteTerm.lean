@@ -6,29 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.Wkp.Basic
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 
 /-!
 # The term of finite rank of a cylinder, read in a frame, has every order of regularity
 
 Let `Φ` be a frame along the cylinder `i` of a thickened Floer trajectory `x`. The term of finite
 rank `x.cylinderFiniteTerm w i z` of the cylinder linearization (`Sobolev/Comparison.lean`),
-read in the frame, is the operator-valued map `z ↦ (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`. At order
-one, `Weighted/Cylinder.lean` uses that it is continuous. The realizations of every order need
-more: this file shows that it is smooth, and that for a smooth weight `κ` its weighted value at
-each direction is a smooth test section of the cylinder. Its iterated jets therefore lie in every
-`Wkp F p k`, by `CylinderSobolev.iteratedJetLp_mem_Wkp`.
+read in the frame, is the operator-valued map `z ↦ (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, which
+is smooth by `CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm` of `Weighted/Cylinder.lean`.
+The realizations of every order need more than that smoothness: this file shows that for a smooth
+weight `κ` its weighted value at each direction is a smooth test section of the cylinder. Its
+iterated jets therefore lie in every `Wkp F p k`, by `CylinderSobolev.iteratedJetLp_mem_Wkp`.
 
 ## Main results
 
-* `CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm`: the term of finite rank read in the
-  frame is smooth in `z`, as a map into the continuous linear maps to `F`. On each direction it is
-  the reading in the frame (`CylinderFrame.contDiff_toEquiv_symm_apply`) of a vector field along
-  the cylinder that is smooth into the tangent bundle
-  (`contMDiff_cylinderFiniteTerm_tangentBundle`, which rests on the smoothness of the almost
-  complex structures, the Hamiltonians and the marks), and its domain is finite-dimensional.
 * `CylinderFrame.exp_smul_inverse_comp_cylinderFiniteTerm_mem_smoothTestSection`: for a smooth
   weight `κ` and a direction `Q`, the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`
   is a smooth test section: it is smooth, has period one in `t`, as the frame and the term do,
@@ -69,21 +61,6 @@ variable (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
 namespace CylinderFrame
 
 variable {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F)
-
-/-- **The term of finite rank read in a frame is smooth** in the point of the cylinder, as a map
-into the continuous linear maps to `F`: on each direction `Q` it is the reading in the frame of
-the vector field `z ↦ x.cylinderFiniteTerm w i z Q` along the cylinder, which is smooth into the
-tangent bundle (`contMDiff_cylinderFiniteTerm_tangentBundle`), and its domain is
-finite-dimensional. -/
-theorem contDiff_inverse_comp_cylinderFiniteTerm :
-    ContDiff ℝ (⊤ : ℕ∞) fun z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z := by
-  refine contDiff_clm_apply_iff.2 fun Q ↦ ?_
-  -- `simp only [inverse_apply]` fails here: the fibre of the value is `TangentSpace I _`, not `E`.
-  have h : (fun z ↦ ((Φ z).inverse ∘L x.cylinderFiniteTerm w i z) Q) =
-      fun z ↦ (Φ.toEquiv z).symm (x.cylinderFiniteTerm w i z Q) :=
-    funext fun z ↦ Φ.inverse_apply z _
-  exact h ▸ Φ.contDiff_toEquiv_symm_apply le_rfl
-    (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q)
 
 /-- **The weighted term of finite rank is a smooth test section.** For a smooth weight `κ` and a
 direction `Q`, the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)` of the cylinder

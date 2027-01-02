@@ -50,6 +50,10 @@ and the triple is a Weinstein structure.
   (`SymplecticGeometry.modelHandle_modelHandleField_flow`), it meets every negative level on an
   orbit with `s > 0` (`SymplecticGeometry.exists_modelHandle_modelHandleField_flow_eq`). The set
   `{s = 0}` is invariant (`SymplecticGeometry.shape_fst_modelHandleField_flow_eq_zero_iff`).
+  So is its complement, the open set `SymplecticGeometry.modelHandleUnstableSetCompl`
+  (`SymplecticGeometry.isInvariant_modelHandleUnstableSetCompl`), on which the handle function
+  increases strictly along the field
+  (`SymplecticGeometry.mvfderiv_modelHandle_modelHandleField_pos`).
 * `SymplecticGeometry.exists_norm_modelHandleField_flow_eq`: so an orbit that starts in a ball
   with `t > 0` reaches the sphere at a first time, found by Tau Ceti's `IsOpen.exists_first_exit`.
 * `SymplecticGeometry.isLiouvilleVectorField_modelHandleField`: the handle field is a Liouville
@@ -526,6 +530,38 @@ theorem shape_fst_modelHandleField_flow_eq_zero_iff (t : ℝ)
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
     (shape ((modelHandleField k m).flow t p)).1 = 0 ↔ (shape p).1 = 0 := by
   rw [shape_fst_modelHandleField_flow, mul_eq_zero, or_iff_right (by positivity)]
+
+/-! ### The complement of the unstable set -/
+
+/-- The complement of the unstable set `Eᵤ = {p | s p = 0}` of the handle field, as an open set
+of `ℂᵏ × ℂᵐ`: the points `p = (x + i y, w)` with `x ≠ 0`. -/
+noncomputable def modelHandleUnstableSetCompl (k m : ℕ) :
+    TopologicalSpace.Opens (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
+  ⟨{p | (shape p).1 = 0}ᶜ,
+    (isClosed_eq (contDiff_shape (n := 0)).continuous.fst continuous_const).isOpen_compl⟩
+
+@[simp]
+theorem mem_modelHandleUnstableSetCompl
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
+    p ∈ modelHandleUnstableSetCompl k m ↔ (shape p).1 ≠ 0 :=
+  Iff.rfl
+
+/-- The complement of the unstable set is invariant under the flow of the handle field. -/
+theorem isInvariant_modelHandleUnstableSetCompl :
+    IsInvariant (modelHandleField k m).flow (modelHandleUnstableSetCompl k m : Set _) :=
+  fun t _ hp ↦ mem_modelHandleUnstableSetCompl.2
+    ((shape_fst_modelHandleField_flow_eq_zero_iff t).not.2 (mem_modelHandleUnstableSetCompl.1 hp))
+
+/-- **Off the unstable set the handle function increases along the handle field.** For `0 < a`,
+`0 ≤ b` and `p` with `s p ≠ 0`, the derivative `d(bt - as)_p (A p)` is positive. -/
+theorem mvfderiv_modelHandle_modelHandleField_pos {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp : p ∈ modelHandleUnstableSetCompl k m) :
+    0 < mvfderiv 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (modelHandle k m a b) p
+      (modelHandleField k m p) := by
+  rw [mvfderiv_modelHandle_modelHandleField]
+  have := lt_of_le_of_ne (shape_fst_nonneg p) (Ne.symm (mem_modelHandleUnstableSetCompl.1 hp))
+  positivity
 
 /-- **An orbit where `s > 0` crosses every negative level.** For `0 < a`, `0 ≤ b`,
 `0 < c` and a point `p` with `s p = |x|² > 0`, the handle function takes the value `-c` at some
