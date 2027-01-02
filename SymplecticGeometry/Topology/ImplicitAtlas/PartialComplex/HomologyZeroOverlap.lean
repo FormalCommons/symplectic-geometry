@@ -95,7 +95,7 @@ def partialVirtualComplexHomologyZeroOverlapIso [T2Space X]
           (HomologicalComplex.homologyFunctor _ _ 0))).symm ≪≫
         𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha
           (𝒜.natCast_regLocusDim_of_subset (hIJ.trans hJB) ha)) ≪≫
-    𝒜.regLocusSliceTwistedLocalHomologyVirtualRelBoundaryIso k hIJ hJB ha
+    𝒜.regLocusSliceTwistedLocalHomologyVirtualRelBoundaryIso k hIJ ha
 
 /-- The components of `partialVirtualComplexHomologyZeroOverlapIso`: at a compact set `K` of
 `W = V_I ⊓ V_J`, with image `K'` in `X`, it is the inverse of the map induced on `H⁰` by
@@ -118,7 +118,7 @@ theorem partialVirtualComplexHomologyZeroOverlapIso_hom_app [T2Space X]
           (𝒜.natCast_regLocusDim_of_subset (hIJ.trans hJB) ha)).hom.app
             (op (K.unop.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J).subtypeVal
         (map_continuous _))) ≫
-        (𝒜.regLocusSliceTwistedLocalHomologyVirtualRelBoundaryIso k hIJ hJB ha).hom.app K := by
+        (𝒜.regLocusSliceTwistedLocalHomologyVirtualRelBoundaryIso k hIJ ha).hom.app K := by
   simp only [partialVirtualComplexHomologyZeroOverlapIso, Iso.trans_hom, Functor.mapIso_hom,
     NatTrans.comp_app, KPresheaf.pullback_map_app, Iso.symm_hom, asIso_inv,
     NatIso.isIso_inv_app, Functor.whiskerRight_app, HomologicalComplex.homologyFunctor_map,
@@ -145,7 +145,7 @@ def absolutePartialVirtualComplexHomologyZeroOverlapIso [T2Space X]
           (HomologicalComplex.homologyFunctor _ _ 0))).symm ≪≫
         𝒜.absolutePartialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha
           (𝒜.natCast_regLocusDim_of_subset (hIJ.trans hJB) ha)) ≪≫
-    𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha
+    𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ ha
 
 /-- The components of `absolutePartialVirtualComplexHomologyZeroOverlapIso`: at a compact set `K`
 of `W = V_I ⊓ V_J`, with image `K'` in `X`, it is the inverse of the map induced on `H⁰` by
@@ -168,7 +168,7 @@ theorem absolutePartialVirtualComplexHomologyZeroOverlapIso_hom_app [T2Space X]
           (𝒜.natCast_regLocusDim_of_subset (hIJ.trans hJB) ha)).hom.app
             (op (K.unop.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J).subtypeVal
         (map_continuous _))) ≫
-        (𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ hJB ha).hom.app
+        (𝒜.regLocusSliceTwistedRelativeConeHomologyVirtualOrientationIso k hIJ ha).hom.app
           K := by
   simp only [absolutePartialVirtualComplexHomologyZeroOverlapIso, Iso.trans_hom,
     Functor.mapIso_hom, NatTrans.comp_app, KPresheaf.pullback_map_app, Iso.symm_hom, asIso_inv,

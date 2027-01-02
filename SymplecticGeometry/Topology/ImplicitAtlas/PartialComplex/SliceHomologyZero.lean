@@ -94,7 +94,7 @@ def partialVirtualSliceComplexHomologyZeroIso [T2Space X]
     {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
     (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
     𝒜.partialVirtualSliceComplex k hIJ hJB ⋙ HomologicalComplex.homologyFunctor _ _ 0 ≅
-      𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a ⋙ lim :=
+      𝒜.regLocusSliceTwistedLocalHomology k hIJ a ⋙ lim :=
   haveI := Finset.initial_toFunctor_restrict₂MonoidHom Γ hJB
   Functor.isoWhiskerLeft (𝒜.deformationSlicePairPresheaf hIJ hJB)
       (invariantChainsFunctorHomologyIso ρ hΓ B _ (embeddingUpIntLE_f_eq_zero hn)) ≪≫
@@ -116,7 +116,7 @@ theorem partialVirtualSliceComplexHomologyZeroIso_hom_app [T2Space X]
           ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) ≫
         limMap ((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K) ≫
         (Functor.Initial.limIso (Finset.restrict₂MonoidHom Γ hJB).toFunctor).hom.app
-          ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) :=
+          ((𝒜.regLocusSliceTwistedLocalHomology k hIJ a).obj K) :=
   (rfl)
 
 /-- **`partialVirtualSliceComplexHomologyZeroIso` on sections.** At a compact set `K`, once
@@ -133,7 +133,7 @@ theorem extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom
           ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K))).extendHomologyIso
             (ComplexShape.embeddingUpIntLE _) (embeddingUpIntLE_f_eq_zero hn)).inv ≫
         (𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
-          limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) (SingleObj.star _) =
+          limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ a).obj K) (SingleObj.star _) =
       HomologicalComplex.homologyMap (limit.π _ (SingleObj.star _)) n ≫
         ((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K).app
           (SingleObj.star _) := by
@@ -162,7 +162,7 @@ theorem extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom
           ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K))).extendHomologyIso
             (ComplexShape.embeddingUpIntLE _) (embeddingUpIntLE_f_eq_zero hn)).inv ≫
         (𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
-          limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) (SingleObj.star _) ≫
+          limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ a).obj K) (SingleObj.star _) ≫
             h =
       HomologicalComplex.homologyMap (limit.π _ (SingleObj.star _)) n ≫
         ((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K).app

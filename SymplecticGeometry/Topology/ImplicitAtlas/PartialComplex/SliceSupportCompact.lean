@@ -11,9 +11,9 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceTwis
 /-!
 # The supports in the slice over a compact set of the overlap are compact
 
-Let `𝒜` be an implicit atlas with boundary, `I ⊆ J ⊆ B` finite sets of indices, `Y_IJ` the slice
+Let `𝒜` be an implicit atlas with boundary, `I ⊆ J` finite sets of indices, `Y_IJ` the slice
 `regLocusSlice hIJ` of `X_J^reg` over `X_I^reg`, and for a compact set `K ⊆ X` let
-`L_K = deformationSliceZeroSupportHom hIJ hJB K ⊆ Y_IJ` be the support on the slice. Write `L`
+`L_K = deformationSliceZeroSupportHom hIJ K ⊆ Y_IJ` be the support on the slice. Write `L`
 for the points of the regular zero set `Z_J` whose footprint lies in `V_I ∩ V_J`, and
 `p = regZeroSetOverlapFootprint hIJ : L → V_I ∩ V_J` and `c = regZeroSetOverlapSliceMap hIJ :
 L → Y_IJ` for the footprint map and the inclusion.
@@ -58,12 +58,12 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
 /-- The support `L_K ⊆ Y_IJ` on the slice is the image under the inclusion
 `regZeroSetOverlapSliceMap hIJ : L → Y_IJ` of the points of `L` whose footprint
 (`regZeroSetOverlapFootprint hIJ`) lies in `K`. -/
-theorem deformationSliceZeroSupportHom_eq_image_preimage {I J B : Finset A} (hIJ : I ⊆ J)
-    (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
-    𝒜.deformationSliceZeroSupportHom hIJ hJB K =
+theorem deformationSliceZeroSupportHom_eq_image_preimage {I J : Finset A} (hIJ : I ⊆ J)
+    (K : Compacts (TopCat.of X)) :
+    𝒜.deformationSliceZeroSupportHom hIJ K =
       𝒜.regZeroSetOverlapSliceMap hIJ ''
         (𝒜.regZeroSetOverlapFootprint hIJ ⁻¹' (Subtype.val ⁻¹' (K : Set X))) := by
-  rw [deformationSliceZeroSupportHom_eq_regLocusSliceSupport, regLocusSliceSupport_def,
+  rw [deformationSliceZeroSupportHom_apply, regLocusSliceSupport_def,
     regZeroSetOverlapSliceMap_def, ConcreteCategory.coe_comp, image_comp,
     ← (𝒜.surjective_regZeroSetOverlapInclusion hIJ).image_preimage (_ ⁻¹' _), ← preimage_comp]
   congr 2
@@ -75,26 +75,25 @@ theorem deformationSliceZeroSupportHom_eq_image_preimage {I J B : Finset A} (hIJ
 `V_I ∩ V_J`: it is the image under the continuous inclusion `L → Y_IJ` of the preimage of `K`
 under the proper footprint map `L → V_I ∩ V_J`
 (`deformationSliceZeroSupportHom_eq_image_preimage`, `isProperMap_regZeroSetOverlapFootprint`). -/
-theorem isCompact_deformationSliceZeroSupportHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+theorem isCompact_deformationSliceZeroSupportHom {I J : Finset A} (hIJ : I ⊆ J)
     (K : Compacts (TopCat.of X))
     (hK : (K : Set X) ⊆ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))) :
-    IsCompact (𝒜.deformationSliceZeroSupportHom hIJ hJB K) := by
+    IsCompact (𝒜.deformationSliceZeroSupportHom hIJ K) := by
   rw [deformationSliceZeroSupportHom_eq_image_preimage]
   refine ((𝒜.isProperMap_regZeroSetOverlapFootprint hIJ).isCompact_preimage
     (Topology.IsInducing.subtypeVal.isCompact_preimage' K.isCompact ?_)).image
     (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous
   rwa [Subtype.range_coe]
 
-/-- For `I ⊆ J ⊆ B` and a compact `K ⊆ W = V_I ⊓ V_J`, the image `c(φ⁻¹(K))` in `Y_IJ` of the
+/-- For `I ⊆ J` and a compact `K ⊆ W = V_I ⊓ V_J`, the image `c(φ⁻¹(K))` in `Y_IJ` of the
 zeros above `K`, `c = regZeroSetOverlapSliceMap hIJ` and `φ = regZeroSetOverlapFootprint hIJ`,
-is the support `L_K = deformationSliceZeroSupportHom hIJ hJB K` of the slice, `K` read in `X`. -/
-theorem coe_map_properPreimage_regZeroSetOverlapFootprint {I J B : Finset A} (hIJ : I ⊆ J)
-    (hJB : J ⊆ B)
+is the support `L_K = deformationSliceZeroSupportHom hIJ K` of the slice, `K` read in `X`. -/
+theorem coe_map_properPreimage_regZeroSetOverlapFootprint {I J : Finset A} (hIJ : I ⊆ J)
     (K : Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))))) :
     ((Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint hIJ) K).map
         (𝒜.regZeroSetOverlapSliceMap hIJ) (𝒜.regZeroSetOverlapSliceMap hIJ).hom.continuous :
           Set (𝒜.regLocusSlice hIJ)) =
-      𝒜.deformationSliceZeroSupportHom hIJ hJB (K.map Subtype.val continuous_subtypeVal) := by
+      𝒜.deformationSliceZeroSupportHom hIJ (K.map Subtype.val continuous_subtypeVal) := by
   rw [deformationSliceZeroSupportHom_eq_image_preimage, Compacts.coe_map, Compacts.coe_map,
     Subtype.val_injective.preimage_image, Compacts.coe_properPreimage, Compacts.carrier_eq_coe]
 
