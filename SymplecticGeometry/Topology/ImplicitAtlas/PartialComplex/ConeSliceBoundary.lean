@@ -37,8 +37,13 @@ twisted local homology of the slice of the boundary atlas.
   and the equivariance of `ι` (`regLocusSliceBoundaryAtlasInclusion_regLocusAct`).
 * `regLocusSliceRelativeConeHomologyδ_naturality`: it commutes with the restrictions along
   `L ⊆ K`, from the naturality of the connecting morphism in `K`.
-* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedRelativeConeHomologyδ k hIJ hJB q`: the
-  morphism of functors `(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_J ⥤ ModuleCat k)` from
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceRelativeConeHomologyδNatTrans k hIJ hJB q`:
+  these morphisms together, as a morphism of functors
+  `(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_J ⥤ ModuleCat k)` from
+  `regLocusSliceRelativeConeHomology k hIJ hJB (q + 1)` to the pushforward along `∂X → X` of the
+  boundary atlas's `regLocusSliceLocalHomology k hIJ hJB q`.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedRelativeConeHomologyδ k hIJ hJB q`: its
+  whiskering by the tensor product with `o_I^∨`, from
   `regLocusSliceTwistedRelativeConeHomology k hIJ hJB (q + 1)` to the pushforward along
   `∂X → X` of the boundary atlas's `regLocusSliceTwistedLocalHomology k hIJ hJB q`, whose
   component at `K` is `regLocusSliceRelativeConeHomologyδ` tensored with `o_I^∨`
@@ -206,16 +211,47 @@ theorem regLocusSliceRelativeConeHomologyδ_naturality {I J B : Finset A} (hIJ :
   refine congrArg (_ ≫ ·) ((localHomologyRestriction_comp_localHomologyMap _ _ _ _ _).trans ?_)
   exact (localHomologyMap_comp_localHomologyRestriction _ _ _ _ _).symm
 
-/-! ### The morphism of representations -/
+/-! ### The morphisms of representations -/
 
 /-- **The connecting map of the relative cone of the slice, as a morphism of representations of
 `Γ_J` into the boundary atlas.** The morphism of functors
-`(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_J ⥤ ModuleCat k)` from the twisted `H⁰` of the relative cone
-`regLocusSliceTwistedRelativeConeHomology k hIJ hJB (q + 1)`,
+`(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_J ⥤ ModuleCat k)` from `H⁰` of the relative cone
+`regLocusSliceRelativeConeHomology k hIJ hJB (q + 1)`, `K ↦ H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k)`,
+to the pushforward along `∂X → X` of the local homology
+`regLocusSliceLocalHomology k hIJ hJB q` of the slice of the boundary atlas,
+`K ↦ H_q(Y'_IJ, Y'_IJ ∖ L'_(K ∩ ∂X); k)`. Its component at `K` is
+`regLocusSliceRelativeConeHomologyδ` (`regLocusSliceRelativeConeHomologyδNatTrans_app_app`). -/
+def regLocusSliceRelativeConeHomologyδNatTrans {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (q : ℕ) :
+    𝒜.regLocusSliceRelativeConeHomology k hIJ hJB (q + 1) ⟶
+      (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
+        𝒜.isClosed_baseBoundary.isProperMap_subtypeVal).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceLocalHomology k hIJ hJB q) where
+  app K :=
+    { app _ := 𝒜.regLocusSliceRelativeConeHomologyδ k hIJ hJB q K
+      naturality := by
+        rintro ⟨⟩ ⟨⟩ h
+        exact 𝒜.regLocusSliceRelativeConeHomologyδ_equivariant k hIJ hJB q K h }
+  naturality K L f := by
+    ext : 2
+    exact 𝒜.regLocusSliceRelativeConeHomologyδ_naturality k hIJ hJB q f
+
+/-- The component of `regLocusSliceRelativeConeHomologyδNatTrans` at a compact set `K` and at
+the object of `SingleObj Γ_J` is `regLocusSliceRelativeConeHomologyδ` at `K`. -/
+theorem regLocusSliceRelativeConeHomologyδNatTrans_app_app {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (q : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : J) → Γ α)) :
+    ((𝒜.regLocusSliceRelativeConeHomologyδNatTrans k hIJ hJB q).app K).app Y =
+      𝒜.regLocusSliceRelativeConeHomologyδ k hIJ hJB q K :=
+  (rfl)
+
+/-- **The twisted connecting map of the relative cone of the slice, into the boundary atlas.**
+The morphism of functors `(Compacts X)ᵒᵖ ⥤ (SingleObj Γ_J ⥤ ModuleCat k)` from the twisted `H⁰`
+of the relative cone `regLocusSliceTwistedRelativeConeHomology k hIJ hJB (q + 1)`,
 `K ↦ H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨`, to the pushforward along `∂X → X` of the
 twisted local homology `regLocusSliceTwistedLocalHomology k hIJ hJB q` of the slice of the
-boundary atlas, `K ↦ H_q(Y'_IJ, Y'_IJ ∖ L'_(K ∩ ∂X); k) ⊗ o_I^∨`. Its component at `K` is
-`regLocusSliceRelativeConeHomologyδ` tensored with the identity of `o_I^∨`
+boundary atlas, `K ↦ H_q(Y'_IJ, Y'_IJ ∖ L'_(K ∩ ∂X); k) ⊗ o_I^∨`: the whiskering of
+`regLocusSliceRelativeConeHomologyδNatTrans` by the tensor product with `o_I^∨`. Its component at
+`K` is `regLocusSliceRelativeConeHomologyδ` tensored with the identity of `o_I^∨`
 (`regLocusSliceTwistedRelativeConeHomologyδ_app_app`). -/
 def regLocusSliceTwistedRelativeConeHomologyδ {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
     (q : ℕ) :
@@ -223,51 +259,33 @@ def regLocusSliceTwistedRelativeConeHomologyδ {I J B : Finset A} (hIJ : I ⊆ J
       (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
         𝒜.isClosed_baseBoundary.isProperMap_subtypeVal).obj
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomology k hIJ hJB
-          q) where
-  app K :=
-    { app _ := 𝒜.regLocusSliceRelativeConeHomologyδ k hIJ hJB q K ▷
-        (partialVirtualCoefficients ρ k I).obj (SingleObj.star _)
-      naturality := by
-        rintro ⟨⟩ ⟨⟩ h
-        -- the pushforward is evaluated at `K ∩ ∂X` by definition, so its action is that of the
-        -- boundary atlas at `K ∩ ∂X` (`regLocusSliceTwistedLocalHomology_obj_map`)
-        exact (congrArg (· ≫ _)
-          (𝒜.regLocusSliceTwistedRelativeConeHomology_obj_map k hIJ hJB (q + 1) K h)).trans <|
-          (tensorHom_comp_whiskerRight _ _ _).trans <|
-          (congrArg (· ⊗ₘ _)
-            (𝒜.regLocusSliceRelativeConeHomologyδ_equivariant k hIJ hJB q K h)).trans <|
-          (whiskerRight_comp_tensorHom _ _ _).symm.trans <| congrArg (_ ≫ ·)
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomology_obj_map
-            k hIJ hJB q (op (Compacts.properPreimage
-              𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K.unop)) h).symm }
-  naturality K L f := by
-    refine NatTrans.ext (funext fun Y ↦ ?_)
-    -- as above, the restrictions of the pushforward are those of the boundary atlas along
-    -- `L ∩ ∂X ⊆ K ∩ ∂X` (`regLocusSliceTwistedLocalHomology_map_app`)
-    exact (congrArg (· ≫ _)
-      (𝒜.regLocusSliceTwistedRelativeConeHomology_map_app k hIJ hJB (q + 1) f Y)).trans <|
-      (comp_whiskerRight _ _ _).symm.trans <|
-      (congrArg (· ▷ _) (𝒜.regLocusSliceRelativeConeHomologyδ_naturality k hIJ hJB q f)).trans <|
-      (comp_whiskerRight _ _ _).trans <| congrArg (_ ≫ ·)
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomology_map_app
-        k hIJ hJB q ((Compacts.properPreimage_mono
-          𝒜.isClosed_baseBoundary.isProperMap_subtypeVal).functor.op.map f) Y).symm
+          q) :=
+  Functor.whiskerRight (𝒜.regLocusSliceRelativeConeHomologyδNatTrans k hIJ hJB q)
+    (tensorRight (SingleObj.mapHom _ _
+      (Finset.restrict₂MonoidHom Γ hIJ) ⋙ partialVirtualCoefficients ρ k I))
+
+theorem regLocusSliceTwistedRelativeConeHomologyδ_def {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (q : ℕ) :
+    𝒜.regLocusSliceTwistedRelativeConeHomologyδ k hIJ hJB q =
+      Functor.whiskerRight (𝒜.regLocusSliceRelativeConeHomologyδNatTrans k hIJ hJB q)
+        (tensorRight (SingleObj.mapHom _ _
+          (Finset.restrict₂MonoidHom Γ hIJ) ⋙ partialVirtualCoefficients ρ k I)) :=
+  (rfl)
 
 /-- The component of `regLocusSliceTwistedRelativeConeHomologyδ` at a compact set `K` and at the
-object of `SingleObj Γ_J`: the connecting morphism of the relative cone followed by the map of
-local homology along `ι⁻¹`, tensored with the identity of `o_I^∨`. -/
+object of `SingleObj Γ_J` is `regLocusSliceRelativeConeHomologyδ` at `K`, the connecting morphism
+of the relative cone followed by the map of local homology along `ι⁻¹`, tensored with the
+identity of `o_I^∨`. -/
 theorem regLocusSliceTwistedRelativeConeHomologyδ_app_app {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (q : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : J) → Γ α)) :
     ((𝒜.regLocusSliceTwistedRelativeConeHomologyδ k hIJ hJB q).app K).app Y =
-      ((relativeConeHomologyZeroδ (ModuleCat.of k k)
-          (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
-          (𝒜.deformationSliceZeroSupportHom hIJ hJB) q).app K ≫
-        localHomologyMap (ModuleCat.of k k)
-          (𝒜.isEmbedding_regLocusSliceBoundaryAtlasInclusion hIJ).toHomeomorph.symm.toContinuousMap
-          (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ hJB
-            K.unop) q) ▷
-        (partialVirtualCoefficients ρ k I).obj (SingleObj.star _) :=
-  (rfl)
+      𝒜.regLocusSliceRelativeConeHomologyδ k hIJ hJB q K ▷
+        (partialVirtualCoefficients ρ k I).obj (SingleObj.star _) := by
+  rw [regLocusSliceTwistedRelativeConeHomologyδ_def, Functor.whiskerRight_app,
+    ← regLocusSliceRelativeConeHomologyδNatTrans_app_app]
+  -- `tensorRight` is an abbreviation through `curriedTensor`, and the component of the whiskering
+  -- of a morphism of functors is the whiskering of its component by definition
+  rfl
 
 end TauCeti.ImplicitAtlasWithBoundary
 
