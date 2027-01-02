@@ -20761,10 +20761,10 @@ theorem IsWeinsteinStructure.pullback (hW : IsWeinsteinStructure ω X f)
 ```
 
 The lemmas of its proof already allow two models: Tau Ceti's
-`IsLocalDiffeomorph.isSymplectic_mpullback_iff`,
 `MDifferentiable.isCompleteVectorField_of_surjective` and
 `Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`, and the
-library's `IsLiouvilleVectorField.mpullback`,
+library's `IsSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph`,
+`IsLiouvilleVectorField.mpullback`,
 `IsLocalDiffeomorph.contMDiff_mpullback`, `IsGradientLike.mpullback`
 and `IsGeneralizedMorse.comp_isLocalDiffeomorph`, which replaces
 `IsGeneralizedMorse.comp_diffeomorph` in the proof. 27d uses it along
