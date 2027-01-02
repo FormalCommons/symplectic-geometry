@@ -308,10 +308,11 @@ theorem stratifiedVirtualComplexι_d [Fintype S] (s : S) (q : ℤ) :
 
 include hΓ in
 /-- **The stratified virtual complex is a homotopy K-sheaf.** On a locally compact Hausdorff
-space `X`, the stratified virtual complex is a homotopy K-sheaf. This is Pardon's Lemma A.2.11
-(`TopCat.KPresheaf.isHomotopyKSheaf_totalComplex`) [Pardon2016]: the columns of the stratified
-double complex are homotopy K-sheaves (`isHomotopyKSheaf_stratifiedVirtualColumn`), and they
-vanish outside the finite range of `dim` (`isZero_stratifiedVirtualDoubleComplex_obj_X`). -/
+space `X`, the stratified virtual complex is a homotopy K-sheaf. It follows from Pardon's
+Lemma A.2.11 (`TopCat.KPresheaf.isHomotopyKSheaf_totalComplex`) [Pardon2016], since the columns
+of the stratified double complex are homotopy K-sheaves
+(`isHomotopyKSheaf_stratifiedVirtualColumn`), and they vanish outside the finite range of `dim`
+(`isZero_stratifiedVirtualDoubleComplex_obj_X`). -/
 theorem isHomotopyKSheaf_stratifiedVirtualComplex [T2Space X] [LocallyCompactSpace X] :
     (stratifiedVirtualComplex o hΓ B).IsHomotopyKSheaf := by
   obtain ⟨a, ha⟩ := (Set.finite_range dim).bddBelow

@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
 import SymplecticGeometry.Algebra.Category.ModuleCat.Basic
+import SymplecticGeometry.Algebra.Category.ModuleCat.Basis
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.VirtualComplex
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Diamond
 import SymplecticGeometry.Topology.Stratification.CellLike
@@ -699,13 +700,11 @@ theorem isHomotopyKSheaf_stratumVirtualComplex [T2Space X] [LocallyCompactSpace 
   have : LocallyCompactSpace (σ.baseStratum ⁻¹' Iic s) :=
     (isStratification_iff.1 σ.isStratification_baseStratum s).locallyCompactSpace
   obtain ⟨e⟩ := Module.Invertible.free_iff_linearEquiv.1 (inferInstance : Free ℤ (o.line s))
-  -- `k ⊗[ℤ] o_s ≅ k ⊗[ℤ] ℤ ≅ k`, the unit of the monoidal category of `k`-modules
-  let e' : ModuleCat.of k (k ⊗[ℤ] o.line s) ≅ 𝟙_ (ModuleCat.{u} k) :=
-    ((e.baseChange ℤ k _ _).trans (AlgebraTensorModule.rid ℤ k k)).toModuleIso
   rw [stratumVirtualComplex_def]
   exact (((σ.restrictAtlas s).isHomotopyKSheaf_virtualComplex k hΓ (dim s) B).pushforward
     _ _).of_iso (Functor.isoWhiskerLeft _ (NatIso.mapHomologicalComplex
-      ((tensoringRight _).mapIso e' ≪≫ rightUnitorNatIso _) _ ≪≫
+      ((tensoringRight _).mapIso
+        (((Basis.singleton Unit ℤ).map e.symm).baseChangeIsoSelf k) ≪≫ rightUnitorNatIso _) _ ≪≫
         Functor.mapHomologicalComplexIdIso _ _)).symm
 
 end Twisted
