@@ -106,15 +106,15 @@ of the larger atlas along the homeomorphisms of closed strata `restrictHomeomorp
 The compatibilities of the restriction are those of `𝒜`, relabelled along
 `Stratum.atlasIndex.restrict` (`CellLikeStratification.Iso.relabel`) and composed with the
 isomorphisms that say that relabelling commutes with restriction to a closed stratum, with
-transport and with products (`restrictCellLikeStratificationRelabelIso`, `transport_relabel`,
-`relabelProdIso`), and that two successive relabellings are one (`relabelRelabelIso`), the
-embeddings of index sets agreeing by `Stratum.atlasIndex.inclusion_trans_restrict` and its
-neighbours. The covering axiom `Covers` asks for the footprints over every stratum; the
-footprints that the three compatibilities relabel along then cover too
-(`iUnion_footprint_restrict_inclusion` and its neighbours), as isomorphic atlases have the same
-footprints. The index sets of the restriction carry the classical decidable equality that the
-structure puts on index sets (`decidableEqSubIndex`, and `decidableEqRestrictSubIndex` for the
-index sets of a restriction of a restriction). These are scoped instances: other files that
+transport and with products (`restrictCellLikeStratificationRelabelIso`, `transport_relabel` and
+`transportRelabelIso`, `relabelProdIso`), and that two successive relabellings are one
+(`relabelRelabelIso`), the embeddings of index sets agreeing by
+`Stratum.atlasIndex.inclusion_trans_restrict` and its neighbours. The covering axiom `Covers` asks
+for the footprints over every stratum; the footprints that the three compatibilities relabel along
+then cover too (`iUnion_footprint_restrict_inclusion` and its neighbours), as isomorphic atlases
+have the same footprints. The index sets of the restriction carry the classical decidable equality
+that the structure puts on index sets (`decidableEqSubIndex`, and `decidableEqRestrictSubIndex` for
+the index sets of a restriction of a restriction). These are scoped instances: other files that
 state lemmas about the restriction open `SymplecticGeometry.FlowCategoryDiagram.ImplicitAtlas`, so
 that `atlas_restrict` and its neighbours elaborate and rewrite with the same decidable equality.
 `restrict` is reducible, so that `simp` sees through it to the fields of `𝒜` it is built from
@@ -654,10 +654,9 @@ noncomputable def restrict : D.ImplicitAtlas k where
         (Stratum.atlasIndex.inclusion_trans_restrict h).symm
   iUnion_footprint_faceInclusion h s := iUnion_footprint_restrict_faceInclusion hB h s
   isoFace {t t'} _ h s :=
-    (CellLikeStratification.Iso.ofEq (CellLikeStratification.transport_relabel (𝒜.strat t' s)
-      (Stratum.atlasIndex.restrict 𝒜.Abar B s.val) (hB.iUnion_footprint_eq_univ t' s)
-      (D.faceHomeomorph h s)
-      (D.boundary_eq_preimage_faceHomeomorph h s))).trans <|
+    ((𝒜.strat t' s).transportRelabelIso (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)
+      (hB.iUnion_footprint_eq_univ t' s) (D.faceHomeomorph h s)
+      (D.boundary_eq_preimage_faceHomeomorph h s)).trans <|
     ((𝒜.isoFace h s).relabel _ _).trans <|
       (𝒜.strat _ _).relabelRelabelCongrIso _ _ (hB.iUnion_footprint_eq_univ _ _) _
         (Stratum.atlasIndex.faceInclusion_trans_restrict h s.val).symm
@@ -765,7 +764,7 @@ lemma isoFace_restrict_orderIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t'
     (s : D.strata t') :
     ((𝒜.restrict B hB).isoFace h s).orderIso = (𝒜.isoFace h s).orderIso := by
   apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
@@ -863,9 +862,9 @@ transport of `restrictUnivStratIso` at `s` followed by the second compatibility 
 `Stratum.atlasIndex.restrict_univ`. -/
 theorem isoFace_restrictUnivStratIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t')
     (s : D.strata t') :
-    (Iso.ofEq (transport_relabel ((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t' s) _
+    (((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t' s).transportRelabelIso _
         (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
-        (D.faceHomeomorph h s) (D.boundary_eq_preimage_faceHomeomorph h s))).trans
+        (D.faceHomeomorph h s) (D.boundary_eq_preimage_faceHomeomorph h s)).trans
       ((((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).isoFace h s).relabel
         (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
           Equiv.Set.univ (𝒜.Abar x.val.triple)).symm.toEmbedding
@@ -954,9 +953,9 @@ equivalences by `Stratum.atlasIndex.faceInclusion_trans_restrict`), is the trans
 being identified by `Stratum.atlasIndex.restrict_trans_restrict`. -/
 theorem isoFace_restrictRestrictStratIso {C : ∀ t, Set (B t)} (hC : (𝒜.restrict B hB).Covers C)
     {t t' : Triple D.P} {n : ℕ} (h : t.IsFace n t') (s : D.strata t') :
-    (Iso.ofEq (transport_relabel (((𝒜.restrict B hB).restrict C hC).strat t' s) _
+    ((((𝒜.restrict B hB).restrict C hC).strat t' s).transportRelabelIso _
         (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
-        (D.faceHomeomorph h s) (D.boundary_eq_preimage_faceHomeomorph h s))).trans
+        (D.faceHomeomorph h s) (D.boundary_eq_preimage_faceHomeomorph h s)).trans
       (((((𝒜.restrict B hB).restrict C hC).isoFace h s).relabel
         (Equiv.sigmaCongrRight fun x : s.val.placesAbove ↦
           Equiv.Set.image Subtype.val (C x.val.triple) Subtype.val_injective).symm.toEmbedding
