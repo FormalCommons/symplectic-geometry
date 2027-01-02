@@ -8,12 +8,17 @@ module
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
+public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ChartLp
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEnd
+import SymplecticGeometry.Analysis.Sobolev.Leibniz
 import TauCeti.Algebra.Order.Floor.Ring
 import TauCeti.Analysis.Normed.Operator.Prod
 import TauCeti.Analysis.Sobolev.Cylinder.WeakDeriv
 import TauCeti.Analysis.Sobolev.Local.FirstOrder.Submersion
+import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # `W^{1,r}` of the cylinder read through a chart on a compact set
@@ -30,7 +35,10 @@ injective with invertible derivative, `u` is a `W^{1,r}` function controlled by 
 interior of `K` it has the weak derivative `w ↦ D (φ w) ∘ Dφ w`, which lies in `Lʳ(K)`, and whose
 `Lʳ` norm on `K` is at most a constant, independent of `x`, times `‖x‖`. The same field is a weak
 derivative on every smaller open set (`TauCeti.HasWeakFDerivOn.mono`). On a closed disc `u` is
-moreover continuous, and bounded pointwise by a constant times `‖x‖`.
+moreover continuous, and bounded pointwise by a constant times `‖x‖`. Multiplying `u` by a `C¹`
+field `T` of linear maps between finite-dimensional spaces keeps all this, and then the anchored
+end norm of the product, read in the neck coordinates `Complex.neckExp ρ₀` of a disc about `0`,
+is also controlled by `‖x‖`.
 
 The weak derivative is given by the chain rule along a `C¹` map with surjective derivative
 (`TauCeti.HasWeakFDerivOn.comp_contDiffOn_of_surjective_fderiv`). By periodicity `D (φ w)` is
@@ -51,6 +59,12 @@ factor `Dφ w` is bounded on the compact set `K`.
 * `SymplecticGeometry.exists_continuousValue_comp_closedBall`: on a closed disc, the reading is
   continuous, bounded pointwise by `C ‖x‖`, and has a weak derivative on the open disc, in `Lʳ`,
   whose `Lʳ` norm on the closed disc is at most `C ‖x‖`, with `C` independent of `x`.
+* `SymplecticGeometry.exists_clm_apply_continuousValue_comp_anchoredEndENorm_le`: for a `C¹`
+  field `T` of linear maps, the product `w ↦ T w (continuousValue r x (φ w))` on a closed disc
+  about `0` satisfies the same bounds
+  (`SymplecticGeometry.exists_hasWeakFDerivOn_clm_apply_eLpNorm_le`), and its anchored end norm
+  in the neck coordinates is at most `C ‖x‖`, by
+  `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`.
 
 ## References
 
@@ -201,6 +215,72 @@ theorem exists_continuousValue_comp_closedBall (hr : 2 < r) (hrt : r ≠ ∞) {c
     exact ⟨D, hD.mono ball_subset_interior_closedBall,
       hDp.mono_measure (Measure.restrict_mono ball_subset_closedBall le_rfl),
       hDle.trans (mul_le_mul_left (le_max_left _ _) _)⟩
+
+
+/-- **A `C¹` operator-valued factor times the chart reading, and its anchored end bound.** Let
+`2 < r < ∞`, `ρ₀ > 0`, and `φ : ℂ → ℝ × ℝ` be `C¹` on an open set `U` containing the closed disc
+`closedBall 0 ρ₀`, injective on it, with invertible derivative at each of its points. Let `V` and
+`G` be finite-dimensional and `T : ℂ → (V →L[ℝ] G)` be `C¹` on an open set `U'` containing the
+closed disc. Then there is a finite constant `C` such that for every `x ∈ W^{1,r}(ℝ × S¹, V)` the
+map `m w = T w (continuousValue r x (φ w))`
+* is continuous on the closed disc;
+* has on the open disc a weak derivative `D` in `Lʳ` with `‖D‖_{Lʳ(closedBall 0 ρ₀)} ≤ C ‖x‖`;
+* satisfies `‖m 0‖ ≤ C ‖x‖`;
+* satisfies, for `δ = 1 - 2 / r`, that the anchored end norm of `m ∘ neckExp ρ₀` with anchor value
+  `m 0` is at most `C ‖x‖`. -/
+theorem exists_clm_apply_continuousValue_comp_anchoredEndENorm_le [FiniteDimensional ℝ V]
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G] (hr : 2 < r)
+    (hrt : r ≠ ∞) {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U)
+    (hφ : ContDiffOn ℝ 1 φ U) (hinj : InjOn φ (closedBall 0 ρ₀))
+    (hinv : ∀ w ∈ closedBall 0 ρ₀, (fderiv ℝ φ w).IsInvertible) {U' : Set ℂ} (hU' : IsOpen U')
+    (hsub' : closedBall 0 ρ₀ ⊆ U') {T : ℂ → V →L[ℝ] G} (hT : ContDiffOn ℝ 1 T U') :
+    ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ x : W1p V r,
+      ContinuousOn (fun w ↦ T w (continuousValue r x (φ w))) (closedBall 0 ρ₀) ∧
+      (∃ D : ℂ → ℂ →L[ℝ] G,
+        HasWeakFDerivOn volume ⟨ball 0 ρ₀, isOpen_ball⟩
+          (fun w ↦ T w (continuousValue r x (φ w))) D ∧
+        MemLp D r (volume.restrict (ball 0 ρ₀)) ∧
+        eLpNorm D r (volume.restrict (closedBall 0 ρ₀)) ≤ C * ‖x‖ₑ) ∧
+      ‖T 0 (continuousValue r x (φ 0))‖ₑ ≤ C * ‖x‖ₑ ∧
+      anchoredEndENorm r (1 - 2 / r.toReal) (T 0 (continuousValue r x (φ 0)))
+        ((fun w ↦ T w (continuousValue r x (φ w))) ∘ Complex.neckExp ρ₀) ≤ C * ‖x‖ₑ := by
+  obtain ⟨C₁, hC₁, h₁⟩ := exists_continuousValue_comp_closedBall (V := V) hr hrt hU hsub hφ hinj
+    hinv
+  obtain ⟨A, B, h₂⟩ := exists_hasWeakFDerivOn_clm_apply_eLpNorm_le (μ := volume)
+    (Ω := ⟨ball 0 ρ₀, isOpen_ball⟩) (one_le_two.trans hr.le) (isCompact_closedBall 0 ρ₀) hU'
+    hsub' ball_subset_closedBall hT
+  set K₀ : ℝ≥0∞ := ENNReal.ofReal (((1 - 2 / r.toReal)⁻¹ + 1 + 2 * Real.pi) * ρ₀ /
+    (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹)
+  refine ⟨(1 + K₀) * ((A + B) * C₁), by finiteness, fun x ↦ ?_⟩
+  obtain ⟨hc, hpt, D, hD, hDp, hDle⟩ := h₁ x
+  obtain ⟨hc', hD', hD'p, hbd, hptT⟩ := h₂ _ D hc hD hDp
+  have hball : volume.restrict (ball (0 : ℂ) ρ₀) = volume.restrict (closedBall 0 ρ₀) :=
+    (Measure.restrict_closedBall_eq_restrict_ball volume 0 ρ₀).symm
+  -- Both the derivative and the anchor value are at most `X = (A + B) C₁ ‖x‖`.
+  have hderiv : eLpNorm (fun w ↦ (T w).comp (D w) +
+      (fderiv ℝ T w).flip (continuousValue r x (φ w))) r (volume.restrict (closedBall 0 ρ₀)) ≤
+      (A + B) * C₁ * ‖x‖ₑ := by
+    have h := hbd _ fun w _ ↦ hpt w
+    rw [Opens.coe_mk, hball] at h
+    calc _ ≤ _ := h
+      _ ≤ A * (C₁ * ‖x‖ₑ) + B * (C₁ * ‖x‖ₑ) := by gcongr
+      _ = _ := by ring
+  have hval : ‖T 0 (continuousValue r x (φ 0))‖ₑ ≤ (A + B) * C₁ * ‖x‖ₑ :=
+    (hptT 0 (mem_closedBall_self hρ₀.le)).trans <| by
+      rw [mul_assoc]
+      gcongr
+      · exact le_self_add
+      · exact hpt 0
+  have hX : (1 + K₀) * ((A + B) * C₁) * ‖x‖ₑ = (A + B) * C₁ * ‖x‖ₑ + K₀ * ((A + B) * C₁ * ‖x‖ₑ) :=
+    by ring
+  refine ⟨hc', ⟨_, hD', hD'p, hderiv.trans ?_⟩, hval.trans ?_, ?_⟩
+  · rw [hX]
+    exact le_self_add
+  · rw [hX]
+    exact le_self_add
+  · refine (anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn hρ₀ hr hrt hc' hD' hD'p).trans ?_
+    rw [hX]
+    exact add_le_add hval (by gcongr)
 
 end SymplecticGeometry
 
