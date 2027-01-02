@@ -197,7 +197,8 @@ lemma relativeConeSupportOfCycleCross_def :
 /-- **The map `X × N → univ ×ˢ N` on local homology, as an isomorphism of K-presheaves.** The
 isomorphism, natural in the compact set `K`,
 `H_j(X × N, X × N ∖ T × (N ∩ Z K)) ≅ H_j(univ ×ˢ N, univ ×ˢ N ∖ T × Z K)`, whose component at
-`K` is the map of local homology induced by the homeomorphism `X × N → univ ×ˢ N`
+`K` is `SymplecticGeometry.localHomologyProdSubtypeToSubtypeProdIso`, the map of local homology
+induced by the homeomorphism `X × N → univ ×ˢ N`
 (`SymplecticGeometry.localHomologyProdSubtypeToSubtypeProdNatIso_hom_app`). -/
 def localHomologyProdSubtypeToSubtypeProdNatIso {A : Type*} [Category* A] [Abelian A]
     [HasCoproducts.{u} A] (S : A) (T : Set X) (j : ℕ) :
@@ -206,9 +207,7 @@ def localHomologyProdSubtypeToSubtypeProdNatIso {A : Type*} [Category* A] [Abeli
       (relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z)).monotone.functor.op ⋙
         localHomologyFunctor S (Set.univ ×ˢ N : Set (X × M)) j :=
   NatIso.ofComponents
-    (fun K ↦ @asIso _ _ _ _ (localHomologyMap S (prodSubtypeToSubtypeProd N)
-      (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K.unop) j)
-      (isIso_localHomologyMap_prodSubtypeToSubtypeProd N Z S K.unop j))
+    (fun K ↦ localHomologyProdSubtypeToSubtypeProdIso (T := T) N Z S K.unop j)
     fun f ↦ by
       rw [Functor.comp_map, Functor.comp_map, localHomologyFunctor_map, localHomologyFunctor_map]
       -- The maps of both functors are restrictions of local homology.
@@ -227,8 +226,7 @@ theorem localHomologyProdSubtypeToSubtypeProdNatIso_hom_app {A : Type*} [Categor
 theorem localHomologyProdSubtypeToSubtypeProdNatIso_inv_app {A : Type*} [Category* A] [Abelian A]
     [HasCoproducts.{u} A] (S : A) (T : Set X) (j : ℕ) (K : (Compacts W)ᵒᵖ) :
     (localHomologyProdSubtypeToSubtypeProdNatIso N Z S T j).inv.app K =
-      (@asIso _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd (T := T) N Z S K.unop
-        j)).inv :=
+      (localHomologyProdSubtypeToSubtypeProdIso (T := T) N Z S K.unop j).inv :=
   (rfl)
 
 /-- The cross product on the term of `N` of the relative cone is additive in the cycle. -/

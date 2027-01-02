@@ -371,12 +371,12 @@ theorem deformationSliceBoundaryLocalHomologyIso_hom_app [T2Space X] {I J B : Fi
     (𝒜.deformationSliceBoundaryLocalHomologyIso k hIJ hJB ha hn).hom.app K =
       eqToHom (Functor.congr_obj
         (𝒜.deformationSliceBoundary_localHomologyFunctor_eq k hIJ hJB ha hn) K) ≫
-        (@asIso _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd
+        (localHomologyProdSubtypeToSubtypeProdIso
           (X := (α : ↥(B \ I)) → E α) (T := {(0 : (α : ↥(B \ I)) → E α)})
           (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
           (𝒜.deformationSliceZeroSupportHom hIJ hJB)
           (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α)))) K.unop
-          (finrank ℝ ((α : ↥(B \ I)) → E α) + q))).inv ≫
+          (finrank ℝ ((α : ↥(B \ I)) → E α) + q)).inv ≫
         (orientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α)
           (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) q
           (relativeConeSupportOf (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
@@ -410,12 +410,12 @@ theorem deformationSliceBoundaryLocalHomologyIso_hom_app_comp [T2Space X] {I J B
           ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) =
       eqToHom (Functor.congr_obj
         (𝒜.deformationSliceBoundary_localHomologyFunctor_eq k hIJ hJB ha hn) K) ≫
-        (@asIso _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd
+        (localHomologyProdSubtypeToSubtypeProdIso
           (X := (α : ↥(B \ I)) → E α) (T := {(0 : (α : ↥(B \ I)) → E α)})
           (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
           (𝒜.deformationSliceZeroSupportHom hIJ hJB)
           (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α)))) K.unop
-          (finrank ℝ ((α : ↥(B \ I)) → E α) + q))).inv ≫
+          (finrank ℝ ((α : ↥(B \ I)) → E α) + q)).inv ≫
         (localHomologyTensorNatIso
           (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α))))
           (((α : ↥(B \ I)) → E α) × range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
