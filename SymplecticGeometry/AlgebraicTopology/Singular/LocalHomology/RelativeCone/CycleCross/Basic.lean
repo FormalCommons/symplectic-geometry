@@ -58,6 +58,8 @@ Nothing here uses a manifold structure; for a manifold `M` with boundary, the bo
   of relative cone K-presheaves.
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCrossHomotopy`: for homologous relative cycles,
   a homotopy between the components at `K` of the two cross products on relative cones.
+* `SymplecticGeometry.localHomologyProdSubtypeToSubtypeProdIso`: the isomorphism of local homology
+  that `X × N → univ ×ˢ N` induces, from the support `T × (N ∩ Z K)` to `T × Z K`.
 
 ## Main results
 
@@ -154,6 +156,24 @@ theorem isIso_localHomologyMap_prodSubtypeToSubtypeProd {A : Type*} [Category* A
   have h := preimage_relativeConeSupportOf_prodSupportOf (X := X) (T := T) N Z K
   exact isIso_localHomologyMap_of_isHomeomorph S (isHomeomorph_prodSubtypeToSubtypeProd N)
     h.subset (h ▸ Set.image_preimage_subset _ _) j
+
+/-- The isomorphism `H_j(X × N, X × N ∖ T × (N ∩ Z K)) ≅ H_j(univ ×ˢ N, univ ×ˢ N ∖ T × Z K)` of
+local homology induced by the homeomorphism `X × N → univ ×ˢ N`. -/
+def localHomologyProdSubtypeToSubtypeProdIso {A : Type*} [Category* A] [Abelian A]
+    [HasCoproducts.{u} A] (S : A) (K : Compacts W) (j : ℕ) :
+    localHomology S (prodSupportOf T (relativeConeSupportOf N Z) K) j ≅
+      localHomology S (relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z) K) j :=
+  have := isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := X) (T := T) N Z S K j
+  asIso (localHomologyMap S (prodSubtypeToSubtypeProd (X := X) N)
+    (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K) j)
+
+@[simp]
+lemma localHomologyProdSubtypeToSubtypeProdIso_hom {A : Type*} [Category* A] [Abelian A]
+    [HasCoproducts.{u} A] (S : A) (K : Compacts W) (j : ℕ) :
+    (localHomologyProdSubtypeToSubtypeProdIso (X := X) (T := T) N Z S K j).hom =
+      localHomologyMap S (prodSubtypeToSubtypeProd (X := X) N)
+        (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K) j :=
+  (rfl)
 
 /-- The cross product with `c` on the term of `N` of the relative cone: the morphism from the
 K-presheaf `K ↦ C_(p - •)(N, N ∖ Z K)` to the K-presheaf of the relative chains of `univ ×ˢ N`

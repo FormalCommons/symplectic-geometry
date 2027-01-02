@@ -12,6 +12,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
+public import TauCeti.Analysis.Sobolev.Strip.Jet
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 
 /-!
@@ -23,6 +24,10 @@ windows `I × [0, 1]`, as they appear in the window estimates on the cylinder `�
 ## Main results
 
 * `Real.volume_prod_Icc_zero_one`: the volume of `I × [0, 1]` is that of `I`.
+* `Real.isProbabilityMeasure_restrict_Icc_prod_Icc`: a unit window `[s, s + 1] × [0, 1]`
+  carries a probability measure.
+* `MeasureTheory.eLpNorm_restrict_Icc_prod_Icc_le_eLpNorm_stripMeasure`: for `p ≤ q`, the `Lᵖ`
+  seminorm on a unit window is at most the `L^q` seminorm on the strip `ℝ × [0, 1]`.
 * `MeasureTheory.setLIntegral_enorm_rpow_prod_Icc_le_of_intervalIntegral_le`: by Tonelli, if
   `∫₀¹ ‖f (s, t)‖ᵖ dt ≤ Q` for every `s ∈ I`, then `∫_{I × [0, 1]} ‖f‖ᵖ ≤ |I| Q`.
 * `MeasureTheory.setLIntegral_Ioo_prod_Icc_le_four_mul`: the integral over `(c - 2, c + 2) × [0, 1]`
@@ -54,7 +59,27 @@ theorem Real.volume_prod_Icc_zero_one (I : Set ℝ) :
   rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero, ENNReal.ofReal_one,
     mul_one]
 
+/-- Lebesgue measure restricted to a unit window `[s, s + 1] × [0, 1]` is a probability
+measure. -/
+instance Real.isProbabilityMeasure_restrict_Icc_prod_Icc (s : ℝ) :
+    IsProbabilityMeasure (volume.restrict (Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1)) :=
+  ⟨by rw [Measure.restrict_apply_univ, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
+    add_sub_cancel_left, ENNReal.ofReal_one]⟩
+
 namespace MeasureTheory
+
+open TauCeti.StripSobolev (stripMeasure)
+
+/-- **A unit window against the strip.** For `p ≤ q`, the `Lᵖ` seminorm of `f` on a unit window
+`[s, s + 1] × [0, 1]` is at most its `L^q` seminorm on the strip `ℝ × [0, 1]`: the window carries
+a probability measure, so the exponent can be lowered, and that measure is at most
+`stripMeasure`. -/
+theorem eLpNorm_restrict_Icc_prod_Icc_le_eLpNorm_stripMeasure (f : ℝ × ℝ → G) {p q : ℝ≥0∞}
+    (hpq : p ≤ q) (s : ℝ) :
+    eLpNorm f p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤ eLpNorm f q stripMeasure := by
+  have hle : volume.restrict (Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1) ≤ stripMeasure :=
+    Measure.restrict_mono (prod_mono (subset_univ _) le_rfl) le_rfl
+  exact (eLpNorm_le_eLpNorm_of_exponent_le hpq).trans (eLpNorm_mono_measure _ hle)
 
 /-- **Slice bounds give a bound on a window.** If `f` is continuous, `0 ≤ p`, and
 `∫₀¹ ‖f (s, t)‖ᵖ dt ≤ Q` for every `s` in a measurable set `I`, then
@@ -215,9 +240,6 @@ theorem exists_eLpNorm_le_mul_exp_of_setLIntegral_rpow_le {f : ℝ × ℝ → G}
             exact le_add_self
     · exact (hfar s hs hs').trans (by gcongr; exact le_self_add)
   refine ⟨(E' ^ (1 / (p₀ : ℝ))).toReal, fun p hp s hs ↦ ?_⟩
-  have : IsProbabilityMeasure (volume.restrict (Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1)) :=
-    ⟨by rw [Measure.restrict_apply_univ, Real.volume_prod_Icc_zero_one, Real.volume_Icc,
-      add_sub_cancel_left, ENNReal.ofReal_one]⟩
   refine (eLpNorm_le_eLpNorm_of_exponent_le hp).trans ?_
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.coe_ne_zero.2 hp₀) ENNReal.coe_ne_top
     hf.aestronglyMeasurable, ENNReal.coe_toReal]

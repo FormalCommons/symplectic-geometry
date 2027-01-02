@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Manifold
 
 /-!
-# Exact Lagrangian maps: sign of the primitive, reparametrization and dimension zero
+# Exact Lagrangian maps: sign of the primitive, composition and dimension zero
 
 This file adds to Tau Ceti's `TauCeti/Geometry/Symplectic/Lagrangian/Exact.lean`, which defines
 exact Lagrangian maps (`TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap`) for a
@@ -27,6 +27,10 @@ one-form `θ`, meant as a primitive of `σ = -dθ`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap.comp_diffeomorph`: precomposing a
   differentiable exact Lagrangian map with a diffeomorphism `φ` of its source gives an exact
   Lagrangian map, with primitive `h ∘ φ`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.IsExactLagrangianMap.comp_of_mpullback_eq`: following
+  a smooth exact Lagrangian map by a smooth map `ψ` with `ψ^*θ' = θ` gives an exact Lagrangian
+  map for `θ'` with the same primitive, when the composite has injective differentials and half
+  the dimension of the target.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.isExactLagrangianMap_of_subsingleton`: every map between
   zero-dimensional manifolds is an exact Lagrangian map, for every one-form `θ` and with every
   function as primitive.
@@ -75,6 +79,23 @@ theorem IsExactLagrangianMap.comp_diffeomorph [IsManifold J ∞ N] [IsManifold K
     hL.contMDiff_primitive.comp φ.contMDiff, ?_⟩
   rw [mpullback_comp hφ hf, hL.mpullback_eq,
     mpullback_mextDeriv_ofFunction hφ (hL.contMDiff_primitive.mdifferentiable (by simp))]
+
+/-- **Pushforward along a map that pulls back the primitive.** Let `f` be a smooth exact
+Lagrangian map for `θ` with primitive `h`, and `ψ : M → P` a smooth map with `ψ^*θ' = θ`, where
+`θ'` is a one-form on `P` and `τ = -dθ'` is nondegenerate. If `ψ ∘ f` has injective
+differentials and its source has half the dimension of `P`, then `ψ ∘ f` is an exact Lagrangian
+map for `θ'`, with the same primitive `h`. -/
+theorem IsExactLagrangianMap.comp_of_mpullback_eq [IsManifold J ∞ N] [IsManifold K ∞ P]
+    [FiniteDimensional ℝ E''] {τ : SmoothTwoForm K P} {hτ : τ.IsNondegenerate}
+    {θ' : SmoothForm K P ℝ 1} {ψ : M → P} (hL : hσ.IsExactLagrangianMap J θ f h)
+    (hf : ContMDiff J I ∞ f) (hψ : ContMDiff I K ∞ ψ) (hψθ : SmoothForm.mpullback ψ hψ θ' = θ)
+    (hτθ : τ = -mextDerivₗ K 1 θ') (hinj : ∀ x, Function.Injective (mfderiv J K (ψ ∘ f) x))
+    (hdim : 2 * Module.finrank ℝ E' = Module.finrank ℝ E'') :
+    hτ.IsExactLagrangianMap J θ' (ψ ∘ f) h := by
+  rw [isExactLagrangianMap_iff_of_finrank hτθ (hψ.comp hf) hinj hdim,
+    mpullback_comp (hf.mdifferentiable (by simp)) (hψ.mdifferentiable (by simp)),
+    ← SmoothForm.coe_mpullback _ hψ, hψθ]
+  exact ⟨hL.contMDiff_primitive, hL.mpullback_eq⟩
 
 /-! ### Dimension zero -/
 

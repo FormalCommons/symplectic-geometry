@@ -99,21 +99,21 @@ open CategoryTheory TauCeti HomologicalComplex PLCell
 /-- The inclusion of the unit circle into `ULift ℂ`, as a map of pairs from
 $(S, \emptyset)$ to $(\mathbb C, \mathbb C \setminus 0)$. -/
 def unitCircleIncl :
-    TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle))) ⟶
-      TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))) :=
+    TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle)) ⟶
+      TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)) :=
   TopPair.ofSubsetMap (TopCat.ofHom ⟨fun z ↦ ⟨(z.down : ℂ)⟩, by fun_prop⟩) (Set.mapsTo_empty _ _)
 
 /-- The map of pairs from $(S, \emptyset)$ to the point with empty subspace. -/
 def unitCircleToPoint :
-    TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1})) :=
+    TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle)) ⟶
+      TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1}) :=
   TopPair.ofSubsetMap (TopCat.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩) (Set.mapsTo_empty _ _)
 
 /-- The point `0` of `ULift ℂ`, as a map of pairs from the point with empty subspace to
 $(\mathbb C, \mathbb C \setminus 0)$. -/
 def pointToZero :
-    TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1})) ⟶
-      TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))) :=
+    TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1}) ⟶
+      TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)) :=
   TopPair.ofSubsetMap (TopCat.ofHom ⟨fun _ ↦ 0, continuous_const⟩) (Set.mapsTo_empty _ _)
 
 /-- On ambient spaces, the inclusion of the unit circle is `z ↦ z`. -/
@@ -137,20 +137,21 @@ theorem pointToZero_fst :
 
 /-- On ambient spaces, the inclusion of the unit circle sends `z` to `z`. -/
 theorem unitCircleIncl_fst_apply
-    (z : (TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).fst) :
+    (z : (TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle))).fst) :
     TopPair.Hom.fst unitCircleIncl.{u} z = (⟨(z.down : ℂ)⟩ : ULift.{u} ℂ) := by
   rw [unitCircleIncl_fst]
   exact TopCat.ofHom_apply _ _
 
 /-- On ambient spaces, the map to the point sends every point to the point. -/
 theorem unitCircleToPoint_fst_apply
-    (z : (TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).fst) :
+    (z : (TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle))).fst) :
     TopPair.Hom.fst unitCircleToPoint.{u} z = PUnit.unit := by
   rw [unitCircleToPoint_fst]
   exact TopCat.ofHom_apply _ _
 
 /-- On ambient spaces, the map from the point sends it to `0`. -/
-theorem pointToZero_fst_apply (x : (TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).fst) :
+theorem pointToZero_fst_apply
+    (x : (TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1})).fst) :
     TopPair.Hom.fst pointToZero.{u} x = (0 : ULift.{u} ℂ) := by
   rw [pointToZero_fst]
   exact TopCat.ofHom_apply _ _
@@ -185,7 +186,7 @@ theorem unitCircleHomotopy_fst_apply (p : unitInterval × ULift.{u} Circle) :
 `TopPair.ofSubset ({0}ᶜ)` on `ULift ℂ`. -/
 def unitCircleToCompl :
     TopCat.of (ULift.{u} Circle) ⟶
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd :=
+      (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))).snd :=
   TopCat.ofHom ⟨fun z ↦ ⟨⟨(z.down : ℂ)⟩, by simp⟩, by fun_prop⟩
 
 /-- The inclusion of the unit circle into $\mathbb C \setminus 0$ sends `z` to `z`. -/
@@ -196,7 +197,8 @@ theorem unitCircleToCompl_apply (z : ULift.{u} Circle) :
 /-- The inclusion of the unit circle into $\mathbb C \setminus 0$, followed by the inclusion of
 $\mathbb C \setminus 0$ into `ULift ℂ`, is the inclusion `unitCircleIncl` on ambient spaces. -/
 theorem unitCircleToCompl_comp_map :
-    unitCircleToCompl.{u} ≫ (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).map =
+    unitCircleToCompl.{u} ≫ (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).map =
       TopPair.Hom.fst unitCircleIncl.{u} := by
   ext z
   exact (unitCircleIncl_fst_apply z).symm
@@ -218,16 +220,19 @@ of the point read in relative chains. It is additive in `w`, and a relative cycl
 (`d_modelThomCycle`). -/
 def modelThomCycle :
     circle.orientation ⊤ →+
-      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+      ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
         (ModuleCat.of R R)).X 2 :=
   -(((unitCircleHomotopy.{u}.singularChainComplexMap
         (ModuleCat.of R R)).hom 1 2).hom.toAddMonoidHom.comp <|
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).singularChainComplexπ
+      (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
+          (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
         (ModuleCat.of R R)).f 1).hom.toAddMonoidHom.comp
         (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩)) +
     (((TopPair.singularChainComplexMap pointToZero.{u}
         (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp <|
-      (((TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).singularChainComplexπ
+      (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
+          (∅ : Set PUnit.{u + 1})).singularChainComplexπ
         (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp
         (orbitCyclePointChain R (TopCat.of PUnit.{u + 1})))
 
@@ -236,23 +241,28 @@ variable {R}
 theorem modelThomCycle_apply (w : circle.orientation ⊤) :
     modelThomCycle R w =
       -(unitCircleHomotopy.{u}.singularChainComplexMap (ModuleCat.of R R)).hom 1 2
-          (((TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).singularChainComplexπ
+          (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
+              (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
             (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) +
         (TopPair.singularChainComplexMap pointToZero.{u} (ModuleCat.of R R)).f 2
-          (((TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).singularChainComplexπ
+          (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
+              (∅ : Set PUnit.{u + 1})).singularChainComplexπ
             (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w)) :=
   (rfl)
 
 /-- **The model chain is a relative cycle**: the differential of the relative singular chains of
 `(ULift ℂ, ULift ℂ ∖ {0})` sends `modelThomCycle R w` to zero. -/
 theorem d_modelThomCycle (w : circle.orientation ⊤) :
-    ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+    ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
       (ModuleCat.of R R)).d 2 1 (modelThomCycle R w) = 0 := by
   refine (TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f (ModuleCat.of R R)
     unitCircleHomotopy (n := 1)
-    (((TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).singularChainComplexπ
+    (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
+        (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
       (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w))
-    (((TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).singularChainComplexπ
+    (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
+        (∅ : Set PUnit.{u + 1})).singularChainComplexπ
       (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w))
     ((Hom.comm_apply _ 1 0 _).trans <| by
       exact (congrArg _ (singularChains_d_orbitCycle (Y := TopCat.of (ULift.{u} Circle)) (R := R)
@@ -275,7 +285,8 @@ ring homomorphism `f : R →+* S` (`SSetPair.restrictScalarsChainMap` along
 theorem restrictScalarsChainMap_f_modelThomCycle {S : Type u} [Ring S] (f : R →+* S)
     (w : circle.orientation ⊤) :
     (SSetPair.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
-      (TopPair.toSSetPair.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))))).f 2
+      (TopPair.toSSetPair.obj (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))))).f 2
       (modelThomCycle R w) = modelThomCycle S w := by
   rw [modelThomCycle_apply, modelThomCycle_apply, map_add, map_neg,
     ← TopPair.Homotopy.restrictScalarsChainMap_f_comp_singularChainComplexMap_hom_apply]
@@ -297,7 +308,8 @@ theorem restrictScalarsChainMap_f_modelThomCycle {S : Type u} [Ring S] (f : R �
 /-- The image of the orbit cycle of the unit circle in the singular chains of
 $\mathbb C \setminus 0$ is a cycle. -/
 theorem d_map_unitCircleToCompl_orbitCycle (w : circle.orientation ⊤) :
-    ((singularChains R).obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd).d 1 0
+    ((singularChains R).obj (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).snd).d 1 0
       (((singularChains R).map unitCircleToCompl.{u}).f 1
         (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) = 0 := by
   rw [Hom.comm_apply, singularChains_d_orbitCycle, map_zero]
@@ -315,22 +327,25 @@ of a short exact sequence of complexes sends the class of a relative cycle to th
 boundary of any lift (Tau Ceti's `CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ`),
 with no sign. -/
 theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
-    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ
+    (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))).singularHomologyδ
         (ModuleCat.of R R) 2 1 rfl
-      (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+      (((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
         (ModuleCat.of R R)).homologyπ 2
         (moduleCatCyclesMk
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+          ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+              ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
             (ModuleCat.of R R)) (n := 2) (modelThomCycle R w) 1 (ChainComplex.next_nat_succ 1)
           (d_modelThomCycle w))) =
       ((singularChains R).obj
-        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd).homologyπ 1
+        (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+            ({0}ᶜ : Set (ULift.{u} ℂ))).snd).homologyπ 1
         (moduleCatCyclesMk ((singularChains R).obj
-          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd) (n := 1)
+          (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))).snd) (n := 1)
           (((singularChains R).map unitCircleToCompl.{u}).f 1
             (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) 0 (ChainComplex.next_nat_succ 0)
           (d_map_unitCircleToCompl_orbitCycle w)) := by
-  set P := TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))
+  set P := TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))
   set a := orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w
   set β := orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w
   -- The lift of the model cycle to the absolute chains of `ULift ℂ`.
@@ -382,12 +397,15 @@ theorem uliftRadialProjection_singularHomologyδ_modelThomCycle
     (w : circle.orientation ⊤) :
     ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R)).map
         (TopCat.ofHom Circle.uliftRadialProjection.{u})
-      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ
+      ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularHomologyδ
         (ModuleCat.of R R) 2 1 rfl
-        (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+        (((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+            ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
           (ModuleCat.of R R)).homologyπ 2
           (moduleCatCyclesMk
-            ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+            ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+                ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
               (ModuleCat.of R R)) (n := 2) (modelThomCycle R w) 1 (ChainComplex.next_nat_succ 1)
             (d_modelThomCycle w)))) =
       ((singularChains R).obj (TopCat.of (ULift.{u} Circle))).homologyπ 1
