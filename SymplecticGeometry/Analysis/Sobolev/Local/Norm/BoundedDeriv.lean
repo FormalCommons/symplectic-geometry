@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Analysis.Sobolev.Local.Norm
 import TauCeti.Analysis.Calculus.ContDiff.Integrable
-import TauCeti.Analysis.Calculus.IteratedFDeriv.Lp
 import TauCeti.Analysis.Sobolev.Local.Norm.ContDiff
 
 /-!
