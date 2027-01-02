@@ -46,10 +46,15 @@ and the `Lʳ` norm of the derivative on the closed disc, the value at `0` and th
 of the reading on the end `s ≥ 0` in the coordinates `w = ρ₀ e^{-s - 2π i t}` are at most
 `C ‖u‖`. This is `SymplecticGeometry.exists_clm_apply_continuousValue_comp_anchoredEndENorm_le`
 (`Analysis/Sobolev/Cylinder/ChartW1p.lean`) for the chart `q`. The reading on the end is
-continuous and differentiable almost everywhere there
+continuous on the end and differentiable almost everywhere there
 (`GluingParam.continuousOn_cylinderNodeSection_comp_neckExp`,
-`GluingParam.ae_differentiableAt_cylinderNodeSection_comp_neckExp`), the other two conditions of
-`SymplecticGeometry.mem_anchoredEndSpace_iff`.
+`GluingParam.ae_differentiableAt_cylinderNodeSection_comp_neckExp`). It need not be continuous
+on all of `ℝ × ℝ`, as `SymplecticGeometry.mem_anchoredEndSpace_iff` asks: for `s < 0` the point
+`Complex.neckExp ρ₀ (s, t)` lies outside the disc, where nothing is assumed of the frames. Read in
+the neck coordinates clamped to `s ≥ 0`, `(s, t) ↦ Complex.neckExp ρ₀ (max s 0, t)`, which changes
+nothing on the end, it is continuous everywhere, and with the anchor `m 0` it lies in
+`SymplecticGeometry.anchoredEndSpace`
+(`GluingParam.mem_anchoredEndSpace_cylinderNodeSection_comp_neckExp_max`).
 
 At the gluing parameter `0`, let `e` be a branch whose source is the cylinder `i`, and `ξ` a
 function on the glued domain whose values at the points of the cylinder `i` are those of `u`
@@ -79,6 +84,8 @@ node of the glued domain.
   reading is the change of frame applied to the continuous representative.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.exists_cylinderNodeSection_le`: the
   weak derivative on the disc and the bounds by `C ‖u‖`.
+* `GluingParam.mem_anchoredEndSpace_cylinderNodeSection_comp_neckExp_max`: the clamped reading,
+  with its anchor, in the anchored end space.
 * `GluingParam.neckFrameSection_zero_eqOn_cylinderNodeSection`:
   at the gluing parameter `0`, the framed read-back agrees with the reading on the end.
 * `GluingParam.exists_anchoredEndENorm_neckFrameSection_zero_le`:
@@ -263,6 +270,27 @@ theorem ae_differentiableAt_cylinderNodeSection_comp_neckExp [FiniteDimensional 
   exact ae_differentiableAt_comp_neckExp_of_hasWeakFDerivOn hρ₀ hr2
     ((g.continuousOn_cylinderNodeSection 𝒜 hr Ψ κ e Φ r i he
       (hM.continuousOn.mono hsub) u).mono ball_subset_closedBall) hD hDp.memLpLoc
+
+include he in
+/-- **The reading of a cylinder component as an element of the anchored end space.** Under the
+hypotheses of `GluingParam.exists_cylinderNodeSection_le`, the anchor value `m 0` and the reading
+`m = g.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u` in the neck coordinates clamped to `s ≥ 0`,
+`(s, t) ↦ m (Complex.neckExp ρ₀ (max s 0, t))`, lie in the anchored end space with weight
+`e^{(1 - 2/r) s}`. On the end `s ≥ 0` the second map is `m ∘ Complex.neckExp ρ₀`
+(`SymplecticGeometry.eqOn_comp_neckExp_max`). -/
+theorem mem_anchoredEndSpace_cylinderNodeSection_comp_neckExp_max [FiniteDimensional ℝ F]
+    (hr2 : 2 < r) (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀) {U : Set ℂ} (hU : IsOpen U)
+    (hsub : closedBall 0 ρ₀ ⊆ U)
+    (hM : ContDiffOn ℝ 1 (g.cylinderNodeFrameChange hr Ψ κ e (Φ i)) U)
+    (u : SobolevProduct F 𝒜 r) :
+    (g.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u 0,
+      g.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u ∘
+        fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2)) ∈
+      anchoredEndSpace F r (1 - 2 / r.toReal) := by
+  obtain ⟨C, -, hbd⟩ := g.exists_cylinderNodeSection_le 𝒜 hr Ψ κ e Φ r i he hr2 hrt hρ₀ hU hsub hM
+  obtain ⟨⟨D, hD, hDp, -⟩, -⟩ := hbd u
+  exact mem_anchoredEndSpace_comp_neckExp_max_of_hasWeakFDerivOn hρ₀ hr2 hrt
+    (g.continuousOn_cylinderNodeSection 𝒜 hr Ψ κ e Φ r i he (hM.continuousOn.mono hsub) u) hD hDp
 
 end GluingParam
 

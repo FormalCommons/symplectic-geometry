@@ -697,6 +697,16 @@ theorem anchoredEndENorm_congr_of_eqOn (ξ₀ : E) {ξ ξ' : ℝ × ℝ → E}
       (Filter.eventually_of_mem ((isOpen_lt continuous_const continuous_fst).mem_nhds hz)
         fun _ hy ↦ h hy))]
 
+/-- Two maps that agree at every point `(s, t)` with `s > 0` are differentiable at almost every
+point of the end together: the open half-plane `s > 0` is a neighbourhood of each of its points,
+and the line `s = 0` is null. -/
+theorem ae_differentiableAt_congr_of_eqOn {ξ ξ' : ℝ × ℝ → E} (h : EqOn ξ ξ' {z | 0 < z.1}) :
+    (∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ ξ z) ↔
+      ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ ξ' z := by
+  refine Filter.eventually_congr (ae_cylinderEndMeasure_pos.mono fun z hz ↦ ?_)
+  exact Filter.EventuallyEq.differentiableAt_iff (Filter.eventually_of_mem
+    ((isOpen_lt continuous_const continuous_fst).mem_nhds hz) fun _ hy ↦ h hy)
+
 /-- **The anchored node norm depends only on the values on the two ends**: if `ξ₁, ξ₁'` and
 `ξ₂, ξ₂'` are pairs of continuous maps that agree almost everywhere on the end, then the anchored
 node norms of `(ξ₀, ξ₁, ξ₂)` and `(ξ₀, ξ₁', ξ₂')` agree. -/
