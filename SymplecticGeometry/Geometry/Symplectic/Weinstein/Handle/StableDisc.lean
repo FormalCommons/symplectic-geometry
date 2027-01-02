@@ -762,11 +762,8 @@ theorem exists_norm_centeredExtChartAt_ι_le :
 /-- Two local stable discs of `p` over the same operator `A` have the same projection `P`: both
 are the idempotent with range the stable subspace and kernel the unstable subspace of `A`. -/
 theorem P_eq (D' : hW.LocalStableDisc p A) : D.P = D'.P :=
-  ContinuousLinearMap.coe_injective <|
-    LinearMap.IsIdempotentElem.ext
-      (ContinuousLinearMap.IsIdempotentElem.toLinearMap D.isIdempotentElem_P)
-      (ContinuousLinearMap.IsIdempotentElem.toLinearMap D'.isIdempotentElem_P)
-      ⟨D.range_P.trans D'.range_P.symm, D.ker_P.trans D'.ker_P.symm⟩
+  ContinuousLinearMap.IsIdempotentElem.ext D.isIdempotentElem_P D'.isIdempotentElem_P
+    ⟨D.range_P.trans D'.range_P.symm, D.ker_P.trans D'.ker_P.symm⟩
 
 /-- **Uniqueness of local stable discs near the centre.** Two local stable discs `ι` and `ι'` of
 `p` over the same operator `A` agree near `0`: there is `r > 0` with `ι z = ι' z` for every `z`
