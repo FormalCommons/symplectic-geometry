@@ -34,8 +34,8 @@ read after `Hom_k(L, -)`, which is exact since `L ≅ k`
 one in question are the cross products with the orientation line on local homology
 (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`), isomorphisms at closed supports
 (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed`); on the terms of
-`N` they are followed by the map that the homeomorphism `F × N → univ ×ˢ N` induces
-(`SymplecticGeometry.isIso_localHomologyMap_prodSubtypeToSubtypeProd`), and on the terms of degree
+`N` they are followed by the isomorphism that the homeomorphism `F × N → univ ×ˢ N` induces
+(`SymplecticGeometry.localHomologyProdSubtypeToSubtypeProdIso`), and on the terms of degree
 `q` they carry the sign `(-1)^b` of
 `SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`.
 
