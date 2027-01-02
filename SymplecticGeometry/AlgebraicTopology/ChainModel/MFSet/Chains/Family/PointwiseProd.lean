@@ -132,6 +132,7 @@ theorem prod_hom_ext {φ ψ : H.Hom (F.prod G)}
 
 /-- Composing a morphism `χ` with the morphism into the pointwise product given by `φ` and `ψ`
 gives the morphism given by the composites of `χ` with `φ` and with `ψ`. -/
+@[simp]
 theorem comp_prodLift {K : Family.{u, v'''} Y} (χ : K.Hom H) (φ : H.Hom F) (ψ : H.Hom G) :
     χ.comp (prodLift φ ψ) = prodLift (χ.comp φ) (χ.comp ψ) :=
   prod_hom_ext (by simp) (by simp)
