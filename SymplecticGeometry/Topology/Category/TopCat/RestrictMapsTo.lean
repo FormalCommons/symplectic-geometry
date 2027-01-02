@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Category.TopCat.Basic
+public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
@@ -19,6 +20,12 @@ the identity is the inclusion `ContinuousMap.inclusion`, restrictions compose al
 of maps, and they commute with inclusions of subsets on both sides. The inclusion of a subset,
 as a morphism of `TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`) and inducing
 (`TopCat.isInducing_ofHom_subtypeVal`).
+
+For a commutative square `p₁ ≫ i = j ≫ p` and an open `U` of the target of `i` and `p` such
+that `j` sends `p₁⁻¹ (i⁻¹ U)` into `p⁻¹ U`, the restrictions
+`TopologicalSpace.Opens.ofHomRestrictPreimage` over `U` of `p₁`, `i` and `p`, and the restriction
+of `j`, form a commutative square
+(`TopologicalSpace.Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq`).
 -/
 
 public section
@@ -112,5 +119,21 @@ lemma restrictMapsTo_comp_ofHom_inclusion (f : Y ⟶ X) {A A' : Set X} {B : Set 
   (rfl)
 
 end TopCat
+
+namespace TopologicalSpace.Opens
+
+/-- For a commutative square `p₁ ≫ i = j ≫ p` of continuous maps and an open `U` of `X`, where
+`j` maps `p₁⁻¹ (i⁻¹ U)` into `p⁻¹ U`, the restrictions `p₁⁻¹ (i⁻¹ U) ⟶ i⁻¹ U` of `p₁`,
+`i⁻¹ U ⟶ U` of `i`, `p₁⁻¹ (i⁻¹ U) ⟶ p⁻¹ U` of `j` and `p⁻¹ U ⟶ U` of `p` form a commutative
+square. -/
+theorem ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq {Y₁ Y X₁ X : TopCat.{u}}
+    {j : Y₁ ⟶ Y} {p : Y ⟶ X} {p₁ : Y₁ ⟶ X₁} {i : X₁ ⟶ X} (h : p₁ ≫ i = j ≫ p) (U : Opens X)
+    (hj : Set.MapsTo j ((Opens.map p₁).obj ((Opens.map i).obj U)) ((Opens.map p).obj U)) :
+    ((Opens.map i).obj U).ofHomRestrictPreimage p₁ ≫ U.ofHomRestrictPreimage i =
+      TopCat.restrictMapsTo j hj ≫ U.ofHomRestrictPreimage p := by
+  ext y
+  exact ConcreteCategory.congr_hom h y.val
+
+end TopologicalSpace.Opens
 
 end
