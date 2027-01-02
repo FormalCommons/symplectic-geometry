@@ -421,7 +421,7 @@ theorem ae_neckFrameForm_zero_eq_cylinderNodeForm_comp {ρ₀ : ℝ} (hρ₀ : 0
       (congrArg (fun u : ℂ ↦ (OnePoint.cylinderExpDeriv Q (B.cylinderChartDeriv
         (Complex.neckExp ρ₀ p) u) : ℂ)) hN))
   rw [neckFrameForm_apply, neckForm_apply_eq_classForm, classForm_apply,
-    ContinuousLinearMap.comp_apply, cylinderNodeForm_apply_apply, hp, neckSide_eq_centeredIncl,
+    ContinuousLinearMap.comp_apply, cylinderNodeForm_apply_apply, hp, neckSide_def,
     Prod.mk.eta, hL, hcyl, hfr, smul_comm _ (Real.exp _), map_smul (Φ Q) (Real.exp (κ Q.1)),
     map_smul (Ψ _).symm (Real.exp (κ Q.1)), smul_smul,
     ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_smul]

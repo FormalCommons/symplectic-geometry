@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Cutoff
 
 /-!
 # The extended chart at a point, centred at that point
@@ -42,7 +43,11 @@ its source, it vanishes at `x` only (`sourceRestrict_centeredExtChartAt_preimage
 `OpenPartialHomeomorph.sourceRestrict_preimage_singleton`). Its inverse carries some ball about
 the origin into any given neighbourhood of `x`
 (`exists_ball_mapsTo_centeredExtChartAt_symm`, a case of
-`OpenPartialHomeomorph.exists_ball_subset_target_mapsTo_symm`).
+`OpenPartialHomeomorph.exists_ball_subset_target_mapsTo_symm`). When `E` is a finite-dimensional
+real space, there is a smooth cut-off `χ` on `E`, equal to `1` near the origin, whose closed
+support pulls back through the centred chart to a compact subset of any given neighbourhood of `x`
+(`exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset`, a case of
+`OpenPartialHomeomorph.exists_contDiff_isCompact_source_inter_preimage_tsupport_subset`).
 
 ## Main definitions
 
@@ -55,7 +60,7 @@ public section
 noncomputable section
 
 open Set
-open scoped Manifold Topology
+open scoped Manifold Topology ContDiff
 
 namespace SymplecticGeometry
 
@@ -198,6 +203,23 @@ theorem exists_ball_mapsTo_centeredExtChartAt_symm {T : Set M} (hT : T ∈ 𝓝 
   simpa only [centeredExtChartAt_self] using
     (centeredExtChartAt I x).exists_ball_subset_target_mapsTo_symm
       (mem_centeredExtChartAt_source I x) hT
+
+/-- **A cut-off in the centred chart.** On a manifold modelled on a finite-dimensional real space
+through a boundaryless `I`, for every neighbourhood `U` of `x` there is a smooth `χ : E → ℝ` with
+values in `[0, 1]`, equal to `1` near `0` and with compact support, such that the set of points of
+the source of the centred chart at `x` that it sends into `tsupport χ` is compact and lies in
+`U`. -/
+theorem exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
+    (I : ModelWithCorners ℝ E H) [I.Boundaryless] (x : M) {U : Set M} (hU : U ∈ 𝓝 x) :
+    ∃ χ : E → ℝ, ContDiff ℝ ∞ χ ∧ (∀ w, 0 ≤ χ w ∧ χ w ≤ 1) ∧ χ =ᶠ[𝓝 0] 1 ∧
+      HasCompactSupport χ ∧
+      IsCompact ((centeredExtChartAt I x).source ∩ centeredExtChartAt I x ⁻¹' tsupport χ) ∧
+      (centeredExtChartAt I x).source ∩ centeredExtChartAt I x ⁻¹' tsupport χ ⊆ U := by
+  simpa only [centeredExtChartAt_self] using
+    (centeredExtChartAt I x).exists_contDiff_isCompact_source_inter_preimage_tsupport_subset
+      (mem_centeredExtChartAt_source I x) hU
 
 end SymplecticGeometry
 
