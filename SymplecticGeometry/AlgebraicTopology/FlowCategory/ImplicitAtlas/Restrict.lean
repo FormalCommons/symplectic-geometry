@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.TopStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Prod
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Prod
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 
@@ -32,7 +33,9 @@ all indices, and a restriction of a restriction, with `𝒜` and with a single r
   stratifications and orientation data are those of `𝒜` relabelled along
   `Stratum.atlasIndex.restrict` (`atlas_restrict`, `strat_restrict`, `orientation_restrict`), and
   whose three compatibilities have the order isomorphisms of those of `𝒜`
-  (`isoLE_restrict_orderIso`, `isoFace_restrict_orderIso`, `isoProd_restrict_orderIso`).
+  (`isoLE_restrict_orderIso`, `isoFace_restrict_orderIso`, `isoProd_restrict_orderIso`); its
+  third compatibility is `isoProdRelabel` followed by identifications of relabellings
+  (`isoProd_restrict`).
 * `FlowCategoryDiagram.ImplicitAtlas.restrictUnivStratIso`: over each stratum, the cell-like
   stratified atlas of the restriction of `𝒜` to all of its indices is isomorphic to that of `𝒜`;
   `FlowCategoryDiagram.ImplicitAtlas.restrictRestrictStratIso`: that of a restriction of a
@@ -41,6 +44,8 @@ all indices, and a restriction of a restriction, with `𝒜` and with a single r
   isomorphisms are the identity.
   Both isomorphisms are compatible with the face compatibilities
   (`isoFace_restrictUnivStratIso`, `isoFace_restrictRestrictStratIso`).
+  The first is also compatible with the product compatibilities
+  (`isoProd_restrictUnivStratIso`).
 
 ## Implementation notes
 
@@ -319,6 +324,21 @@ lemma orientation_restrict (t : Triple D.P) (s : D.strata t) :
         (hB.iUnion_footprint_eq_univ t s) :=
   (rfl)
 
+open Classical in
+/-- The third compatibility of the restriction, for a product map, is `isoProdRelabel` along the
+inclusions `Stratum.atlasIndex.restrict` of the index sets of the two factors, followed by the
+identification of the relabellings along the two sides of
+`Stratum.atlasIndex.prodInclusion_trans_restrict`. -/
+lemma isoProd_restrict {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
+    (s₂ : D.strata t₂) :
+    (𝒜.restrict B hB).isoProd h s₁ s₂ =
+      (𝒜.isoProdRelabel h _ _ (hB.iUnion_footprint_eq_univ t₁ s₁)
+        (hB.iUnion_footprint_eq_univ t₂ s₂)).trans
+      (((𝒜.strat t _).relabelCongrIso _
+        (Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val).symm _).trans
+        ((𝒜.strat t _).relabelRelabelIso _ _ (hB.iUnion_footprint_eq_univ t _) _).symm) :=
+  (rfl)
+
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of the first compatibility of the restriction, for strata `s ≤ s'`, is
 that of `𝒜`. -/
@@ -454,6 +474,65 @@ theorem isoFace_restrictUnivStratIso {t t' : Triple D.P} {n : ℕ} (h : t.IsFace
   Iso.relabelSymm_square (𝒜.isoFace h s) (hf := Stratum.atlasIndex.restrict_univ 𝒜.Abar s.val)
     (hf₂ := Stratum.atlasIndex.restrict_univ 𝒜.Abar (s.val.face h))
     (hsq := Stratum.atlasIndex.faceInclusion_trans_restrict h s.val) ..
+
+open Classical CellLikeStratification in
+/-- **The restriction to all indices is compatible with the product isomorphisms.** For a product
+map `h` and strata `s₁`, `s₂`, the third compatibility of
+`𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ`, relabelled back along the equivalences of index sets
+of the two factors and composed on its source with `relabelProdIso` and `transportRelabelIso`, and
+on its target with `restrictUnivStratIso` at the product stratum (through
+`relabelRelabelCongrIso`, along the product inclusions of index sets, which commute with these
+equivalences by `Stratum.atlasIndex.prodInclusion_trans_restrict`), is the transport of the
+product of `restrictUnivStratIso` at `s₁` and at `s₂` followed by the third compatibility of `𝒜`.
+It is `Iso.prod_relabelSymm_square`, the index sets of the restriction being identified with those
+of `𝒜` by `Stratum.atlasIndex.restrict_univ`. -/
+theorem isoProd_restrictUnivStratIso {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂)
+    (s₁ : D.strata t₁) (s₂ : D.strata t₂) :
+    ((relabelProdIso _ _ ((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t₁ s₁)
+        ((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t₂ s₂)
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm
+          (Equiv.sigmaCongrRight fun x : s₁.val.placesAbove ↦
+            Equiv.Set.univ (𝒜.Abar x.val.triple))).surjective)
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm
+          (Equiv.sigmaCongrRight fun x : s₂.val.placesAbove ↦
+            Equiv.Set.univ (𝒜.Abar x.val.triple))).surjective)
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+          (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))).symm
+        |>.transport (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)
+          (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
+      (((((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t₁ s₁).prod
+          ((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t₂ s₂)).transportRelabelIso _
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+            (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))
+          (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
+      ((((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).isoProd h s₁ s₂).relabel _
+        (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+          (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))).trans
+      ((((𝒜.restrict (fun _ ↦ univ) 𝒜.covers_univ).strat t
+          (FlowModule.strataProdMk h s₁ s₂)).relabelRelabelCongrIso _
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _
+            (Sum.map_surjective.2 ⟨(Equiv.symm _).surjective, (Equiv.symm _).surjective⟩))
+          (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ (Equiv.symm _).surjective)
+          ((𝒜.restrictUnivStratIso t (FlowModule.strataProdMk h s₁ s₂)).symm.toIso
+            |>.iUnion_footprint_eq_univ (𝒜.iUnion_footprint_prodInclusion h s₁ s₂))
+          (by
+            have hsq := Stratum.atlasIndex.prodInclusion_trans_restrict (B := fun _ ↦ univ)
+              (Abar := 𝒜.Abar) h s₁.val s₂.val
+            rw [Stratum.atlasIndex.restrict_univ, Stratum.atlasIndex.restrict_univ,
+              Stratum.atlasIndex.restrict_univ] at hsq
+            exact Function.Embedding.equiv_symm_trans_eq_trans_equiv_symm
+              (e := Equiv.sumCongr _ _) hsq)).trans
+        ((𝒜.restrictUnivStratIso t (FlowModule.strataProdMk h s₁ s₂)).relabel
+          (Stratum.atlasIndex.prodInclusion 𝒜.Abar h s₁.val s₂.val) _)))) =
+    (((𝒜.restrictUnivStratIso t₁ s₁).prod (𝒜.restrictUnivStratIso t₂ s₂)).transport
+        (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)
+        (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans (𝒜.isoProd h s₁ s₂) := by
+  rw [isoProd_restrict, isoProdRelabel_def]
+  exact Iso.prod_relabelSymm_square (𝒜.isoProd h s₁ s₂)
+    (hf₁ := Stratum.atlasIndex.restrict_univ 𝒜.Abar s₁.val)
+    (hf₂ := Stratum.atlasIndex.restrict_univ 𝒜.Abar s₂.val)
+    (hf := Stratum.atlasIndex.restrict_univ 𝒜.Abar (Stratum.prod h s₁.val s₂.val))
+    (hsq := Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val) ..
 
 /-- The classical decidable equality of a set `S` of indices of a restriction `𝒜.restrict B hB` at
 a triple `T`, such as the sub-index-sets `C T` of `(𝒜.restrict B hB).restrict C hC`: that of
