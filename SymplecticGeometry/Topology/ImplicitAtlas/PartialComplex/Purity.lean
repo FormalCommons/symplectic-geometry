@@ -112,7 +112,8 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 the support `deformationSlice⁻¹ Z_{p} = {0} × L_{p}` on `E_(B ∖ I) × Y_IJ` is a finite set. -/
 theorem finite_deformationSliceSupportHom_singleton {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (p : X) : (𝒜.deformationSliceSupportHom hIJ hJB {p}).Finite := by
-  rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport]
+  rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport,
+    regLocusSliceSupport_def]
   refine (finite_singleton _).prod (Finite.image _ ?_)
   refine ((𝒜.finite_setOf_regZeroSetFootprint_eq J p).preimage
     Subtype.val_injective.injOn).subset fun z hz ↦ ?_
@@ -125,7 +126,8 @@ theorem deformationSliceSupportHom_singleton_eq_empty {I J B : Finset A} (hIJ : 
     (hJB : J ⊆ B) {p : X}
     (hp : p ∉ (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens X)) :
     𝒜.deformationSliceSupportHom hIJ hJB {p} = ∅ := by
-  rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport]
+  rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport,
+    regLocusSliceSupport_def]
   refine prod_eq_empty_iff.2 (Or.inr (image_eq_empty.2
     (eq_empty_of_forall_notMem fun z hz ↦ hp ?_)))
   have hz : (𝒜.regZeroSetFootprint J z.val : X) = p := by simpa using hz
