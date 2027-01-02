@@ -60,7 +60,7 @@ The proofs of `SymplecticGeometry.IsWeinsteinDeformation.refl`, `comp`, `symm` a
 adapt those of `SymplecticGeometry.IsWeinsteinHomotopy.refl`, `comp`, `symm` and `pullback`
 (`Weinstein/Homotopy.lean`) from boundaryless manifolds to manifolds with boundary; the levels
 need no smoothness, and a deformation has no condition at infinity. The pulled-back fields
-stay jointly smooth by `Diffeomorph.contMDiff_mpullback_family`. The members of a pull-back
+stay jointly smooth by `Diffeomorph.contMDiff_family_mpullback`. The members of a pull-back
 are Weinstein domains by `SymplecticGeometry.IsWeinsteinDomain.of_iso`.
 
 ## References
@@ -274,7 +274,7 @@ theorem pullback (h : IsWeinsteinDeformation σ Y f c)
   have hΦ : ContMDiff ((𝓡∂ 1).prod (𝓡∂ (n + 1))) ((𝓡∂ 1).prod (𝓡∂ (n + 1))) ∞
       fun p : unitInterval × W' ↦ (p.1, Φ p.2) :=
     contMDiff_fst.prodMk (Φ.contMDiff.comp contMDiff_snd)
-  exact ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff, Φ.contMDiff_mpullback_family h.contMDiff_field,
+  exact ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff, Φ.contMDiff_family_mpullback h.contMDiff_field,
     h.contMDiff_function.comp hΦ, fun t ↦ (h.isWeinsteinDomain t).of_iso ⟨rfl, rfl, rfl⟩⟩
 
 end IsWeinsteinDeformation

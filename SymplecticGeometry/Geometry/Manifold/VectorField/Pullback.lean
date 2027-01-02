@@ -44,9 +44,11 @@ pullback is the restriction of a vector field to `U`.
   is `C^m` at `f x`, then the pullback is `C^m` at `x`.
 * `PartialDiffeomorph.contMDiffOn_mpullback`: if `ψ` is a `C^n` partial diffeomorphism and `V`
   is `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `ψ.source ∩ ψ ⁻¹' t`.
-* `Diffeomorph.contMDiff_mpullback_family`: a family of vector fields that is smooth in the
+* `Diffeomorph.contMDiff_family_mpullback`: a family of vector fields that is smooth in the
   parameter and the point stays so when it is pulled back along a diffeomorphism `Φ`, since the
-  pullback is the image of the field under the tangent map of `Φ⁻¹`.
+  pullback is the image of the field under the tangent map of `Φ⁻¹`. Tau Ceti's
+  `Diffeomorph.contMDiff_mpullback_family` is the companion result for one vector field and a
+  smooth family of diffeomorphisms.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
@@ -205,7 +207,7 @@ theorem PartialDiffeomorph.contMDiffOn_mpullback [CompleteSpace E] [IsManifold I
 vector fields on `M`, indexed by `p : P`, that is jointly smooth in the parameter and the point,
 and `Φ : M' → M` is a diffeomorphism, then the family of pullbacks `Φ^* (X p)` on `M'` is
 jointly smooth. -/
-theorem Diffeomorph.contMDiff_mpullback_family {M' : Type*} [TopologicalSpace M']
+theorem Diffeomorph.contMDiff_family_mpullback {M' : Type*} [TopologicalSpace M']
     [ChartedSpace H M'] [IsManifold I ∞ M] [IsManifold I ∞ M']
     {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP] [TopologicalSpace HP]
     {IP : ModelWithCorners 𝕜 EP HP} [TopologicalSpace P] [ChartedSpace HP P]
