@@ -257,8 +257,8 @@ copy of it.
   `c < c₁ < c₂`, `H` holomorphic on `{x | φ x < c₁}` and `ε > 0`, some
   function holomorphic on `{x | φ x < c₂}` is within `ε` of `H` on
   `{x | φ x ≤ c}`;
-- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `c < c₁`, `H`
-  holomorphic on `{x | φ x < c₁}` and `ε > 0`, some `f` with
+- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `H` holomorphic
+  on an open set containing `{x | φ x ≤ c}` and `ε > 0`, some `f` with
   `MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f` is within `ε` of `H` on
   `{x | φ x ≤ c}`.
 
