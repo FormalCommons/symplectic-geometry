@@ -58,6 +58,9 @@ convergence (`TauCeti.LpSection.tendsto_of_ae_tendsto`) applies.
 
 * `SymplecticGeometry.exists_norm_dbarRoughForm_sq_mul_exp_le`: for weights continuous on `Ω`,
   the bound above holds whenever `η` is smooth on `Ω` and its support is a compact subset of `Ω`.
+* `SymplecticGeometry.setLIntegral_norm_dbarRoughForm_sq_mul_exp_lt_top`: for `Ω` with compact
+  closure, `F₀` smooth near `closure Ω` and `φ` continuous on `closure Ω`, the integral
+  `∫_Ω |∂̄F₀|² e^{-φ} dμ` is finite; the integrand is continuous on the compact `closure Ω`.
 * `SymplecticGeometry.exists_ofType_ae_eq_smul_dbarRoughForm`: under the bound above, `u ∂̄η` is a
   square-integrable `(0,1)`-form for the weight `ψ₂` whenever `u` is square integrable for `ψ₁`.
 * `SymplecticGeometry.mem_domain_weakDbar_of_ae_eq_mul`: the class of `η u` is in the domain of
@@ -137,6 +140,32 @@ theorem exists_norm_dbarRoughForm_sq_mul_exp_le (hΩ : IsOpen Ω) {ψ ψ' : M �
       norm_zero]
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul]
     positivity
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- **The weighted `L²` norm of `∂̄F₀` over a relatively compact set is finite.** Let `Ω` have
+compact closure, `F₀ : M → ℂ` be smooth on an open set `U ⊇ closure Ω`, and `φ` be continuous on
+`closure Ω`. Then `∫_Ω |∂̄F₀|² e^{-φ} dμ < ∞`, for the Hermitian Gram norm and the Riemannian
+volume `μ`. -/
+theorem setLIntegral_norm_dbarRoughForm_sq_mul_exp_lt_top (hΩc : IsCompact (closure Ω))
+    {U : Set M} (hU : IsOpen U) (hΩU : closure Ω ⊆ U) {F₀ : M → ℂ}
+    (hF₀ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ U) {φ : M → ℝ} (hφ : ContinuousOn φ (closure Ω)) :
+    ∫⁻ x in Ω, ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+        ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀ x)‖ₑ ^ 2 *
+        ENNReal.ofReal (Real.exp (-φ x)) ∂riemannianVolume 𝓘(ℝ, E) M < ⊤ := by
+  set g : M → ℝ := fun x ↦ ‖WithHermitianGram.toWithHermitianGram 𝓘(ℝ, E) M (0 + 1) x
+    ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀ x)‖ ^ 2 *
+    Real.exp (-φ x)
+  have hg : ContinuousOn g (closure Ω) :=
+    ((((SmoothAlmostComplexStructure.continuousOn_toWithHermitianGram_dbarRoughForm _ hU
+      hF₀).norm_bundle_of_continuousFiberNorm).pow 2).mono hΩU).mul
+      (Real.continuous_exp.comp_continuousOn hφ.neg)
+  obtain ⟨C, hC⟩ := hΩc.bddAbove_image hg
+  refine setLIntegral_lt_top_of_le_nnreal
+    ((measure_mono subset_closure).trans_lt hΩc.measure_lt_top).ne ⟨C.toNNReal, fun x hx ↦ ?_⟩
+  rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_of_le_toReal ?_
+  rw [ENNReal.coe_toReal, Real.coe_toNNReal']
+  exact (mem_upperBounds.1 hC _ (mem_image_of_mem g (subset_closure hx))).trans (le_max_left _ _)
 
 omit [MeasurableSpace E] [BorelSpace E] in
 /-- **The error term of the Leibniz rule is square integrable.** Let `Ω` be open, `ψ₁`, `ψ₂`
