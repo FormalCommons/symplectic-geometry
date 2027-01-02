@@ -14,6 +14,7 @@ public import TauCeti.AlgebraicTopology.Singular.Relative
 import SymplecticGeometry.Algebra.Homology.QuasiIso
 import SymplecticGeometry.Algebra.Homology.TotalComplex.AcyclicColumns
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
+import SymplecticGeometry.CategoryTheory.Preadditive.Biproducts
 import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Topology.Stratification.Dimension
 
@@ -461,24 +462,17 @@ theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnD [Finite S
   classical
   have := Fintype.ofFinite S
   refine biproduct.hom_ext' _ _ fun s ↦ biproduct.hom_ext _ _ fun u ↦ ?_
-  rw [comp_zero, zero_comp, ← Category.id_comp (stratifiedChainsAlongColumnD L d hK i),
-    ← biproduct.total]
-  have hι (k : ℕ) (s : {s : S // dim s = d - ↑(k + 1)}) (t : {t : S // dim t = d - ↑k})
-      {Z : ChainComplex C ℕ} (g : stratumChainsAlong C σ K (L.line t.val) t.val ⟶ Z) :
-      biproduct.ι _ s ≫ stratifiedChainsAlongColumnD L d hK k ≫ biproduct.π _ t ≫ g =
-        (if hst : s.val < t.val then stratumChainsAlongMap L hst
-          (by have := s.property; have := t.property; push_cast at *; omega) (hK hst)
-          else 0) ≫ g := by
-    split_ifs with hst
-    · exact ι_stratifiedChainsAlongColumnD_π_of_lt_assoc L d hK k s t hst g
-    · rw [ι_stratifiedChainsAlongColumnD_π_of_not_lt_assoc L d hK k s t hst g, zero_comp]
-  have hι₀ (k : ℕ) (s : {s : S // dim s = d - ↑(k + 1)}) (t : {t : S // dim t = d - ↑k}) :
+  simp only [comp_zero, zero_comp, Category.assoc]
+  rw [biproduct.ι_comp_comp_π_eq_sum]
+  have hι (k : ℕ) (s : {s : S // dim s = d - ↑(k + 1)}) (t : {t : S // dim t = d - ↑k}) :
       biproduct.ι _ s ≫ stratifiedChainsAlongColumnD L d hK k ≫ biproduct.π _ t =
         if hst : s.val < t.val then stratumChainsAlongMap L hst
           (by have := s.property; have := t.property; push_cast at *; omega) (hK hst)
           else 0 := by
-    simpa only [Category.comp_id] using hι k s t (𝟙 _)
-  simp only [Preadditive.comp_sum, Preadditive.sum_comp, Category.assoc, hι, hι₀]
+    split_ifs with hst
+    · exact ι_stratifiedChainsAlongColumnD_π_of_lt L d hK k s t hst
+    · exact ι_stratifiedChainsAlongColumnD_π_of_not_lt L d hK k s t hst
+  simp only [hι]
   -- If the stratum of `s` is empty, so is its closed stratum, and its chains vanish.
   by_cases hs0 : σ ⁻¹' {s.val} = ∅
   · refine (isZero_stratumChainsAlong ?_ _).eq_of_src _ _

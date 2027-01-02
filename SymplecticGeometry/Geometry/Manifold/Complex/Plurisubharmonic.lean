@@ -61,6 +61,9 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
   plurisubharmonic at `x` when `f` is.
 * `SymplecticGeometry.IsSteinFunction E φ`: smooth, proper, bounded below and strictly
   plurisubharmonic everywhere.
+* `SymplecticGeometry.IsSteinFunction.continuous`,
+  `SymplecticGeometry.IsSteinFunction.isCompact_setOf_le`: a Stein function is continuous, and
+  its sublevel sets `{φ ≤ a}` are compact.
 * `SymplecticGeometry.IsSteinFunction.comp`: `h ∘ φ` is a Stein function for a smooth
   `h : ℝ → ℝ` with `h' > 0` and `h'' ≥ 0`.
 * `SymplecticGeometry.IsSteinFunction.exp_comp`: `exp ∘ φ` is a Stein function when `φ` is.
@@ -315,6 +318,16 @@ structure IsSteinFunction (φ : M → ℝ) : Prop where
 namespace IsSteinFunction
 
 variable {φ : M → ℝ}
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- A Stein function is continuous. -/
+theorem continuous (hφ : IsSteinFunction E φ) : Continuous φ :=
+  hφ.contMDiff.continuous
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The sublevel sets `{x | φ x ≤ a}` of a Stein function are compact. -/
+theorem isCompact_setOf_le (hφ : IsSteinFunction E φ) (a : ℝ) : IsCompact {x | φ x ≤ a} :=
+  hφ.isProperMap.isCompact_preimage_Iic hφ.bddBelow a
 
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 variable (E) in
