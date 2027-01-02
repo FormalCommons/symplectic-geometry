@@ -80,9 +80,7 @@ theorem isOpen_regStratumIic_diff_regStratumIio_of_dim_eq (hdim : dim t = d) :
       (Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I))
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) := by
     rw [hdim]
-    convert (𝒜.isManifoldBoundaryPair_regLocus I).preimage_subtypeVal subset_rfl using 1
-    ext x
-    simp
+    exact (𝒜.isManifoldBoundaryPair_regLocus I).univ_preimage_subtypeVal
   exact (Homeomorph.Set.univ _).isOpen_preimage.1
     ((σ.isManifoldBoundaryPair_regStratumIic I t).isOpen_preimage_diff hR (subset_univ _))
 
