@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEndForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ChartOneForm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereNodeFrame
-public import SymplecticGeometry.MeasureTheory.Function.LpSpace.LinearRepresentative
+public import SymplecticGeometry.MeasureTheory.Function.LpSpace.LinearLift
 
 /-!
 # The end component at the sphere side of a bubble node, at the gluing parameter `0`
@@ -30,17 +30,18 @@ has three steps.
   disc.
   Pulling the chart value of a `(0,1)`-form back along it gives an `Lʳ` one-form on the disc
   (`TauCeti.SobolevSection.chartValueCompFDerivL`); this is `GluingParam.sphereNodeChartPullbackL`.
-* A representative of that class is chosen linearly (`MeasureTheory.Lp.linearRepr`), and its
+* A representative of that class is chosen linearly (`MeasureTheory.Lp.linearLift`), and its
   values are read in the frame `Ψ` of the node through the change of frame
   `GluingParam.nodeFrameChange` of `Gluing/SphereNodeFrame.lean`. This is the framed disc form
   `GluingParam.sphereNodeDiscForm`.
-* The framed disc form is pulled back along the neck coordinates `Complex.neckExp ρ₀`, giving
-  `q ↦ ζ (neckExp ρ₀ q) ∘L D neckExp ρ₀ q`; this is `GluingParam.sphereNodeEndForm`.
+* The framed disc form is pulled back along the neck coordinates `Complex.neckExp ρ₀` by
+  `SymplecticGeometry.neckExpPullback`, giving `q ↦ ζ (neckExp ρ₀ q) ∘L D neckExp ρ₀ q`; this is
+  `GluingParam.sphereNodeEndForm`.
 
 The bound follows the three steps: the pull-back to the disc, a continuous linear map, is bounded
 by its operator norm; the change of frame, if it is continuous on the compact disc, multiplies the
 `Lʳ` norm there by at most its supremum; and
-`SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le` passes from the disc to the end.
+`SymplecticGeometry.endFormENorm_neckExpPullback_le` passes from the disc to the end.
 
 Following [Pardon2016], §C.4 and §C.6, each old component is measured at its own scale, and the
 two sides of a node are read in one frame.
@@ -60,6 +61,9 @@ two sides of a node are read in one frame.
   pull-back to the disc is `w ↦ c (φ w) ∘L Dφ(w)` almost everywhere.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeDiscForm_ae_eq`: the framed
   disc form is `w ↦ T w ∘L c (φ w) ∘L Dφ(w)` almost everywhere on the disc.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `exists_eLpNorm_sphereNodeDiscForm_le`: the bound of the `Lʳ` norm of the framed disc form on
+  the disc by `C ‖θ‖`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_endFormENorm_sphereNodeDiscForm_le`: the bound of the weighted end norm by `C ‖θ‖`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
@@ -182,7 +186,7 @@ variable (𝒜 e he i r)
 /-- **The framed disc form of a `(0,1)`-form of a sphere at a node.** Let the points of centred
 coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart `i` of `𝒜 a`. For `θ` in
 `zeroOneSobolevSections (𝒜 a) volume r 0`, this is the linear representative
-`MeasureTheory.Lp.linearRepr` of its pull-back `sphereNodeChartPullbackL` to the closed disc of
+`MeasureTheory.Lp.linearLift` of its pull-back `sphereNodeChartPullbackL` to the closed disc of
 radius `ρ₀`, read in the frame `Ψ` through the change of frame `nodeFrameChange` at each `w`. -/
 def sphereNodeDiscForm
     (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
@@ -191,7 +195,7 @@ def sphereNodeDiscForm
   (LinearMap.pi fun w ↦
       (ContinuousLinearMap.compL ℝ ℂ G F (nodeFrameChange 𝒜 hr Ψ e he i w)).toLinearMap ∘ₗ
         LinearMap.proj w) ∘ₗ
-    Lp.linearRepr (E := ℂ →L[ℝ] G) (p := r) (μ := volume.restrict (closedBall (0 : ℂ) ρ₀)) ℝ ∘ₗ
+    Lp.linearLift (E := ℂ →L[ℝ] G) (p := r) (μ := volume.restrict (closedBall (0 : ℂ) ρ₀)) ℝ ∘ₗ
     (sphereNodeChartPullbackL 𝒜 e he i r hdom).toLinearMap
 
 variable {𝒜 e he i hr Ψ r}
@@ -202,7 +206,7 @@ theorem sphereNodeDiscForm_apply
     (θ : zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0) (w : ℂ) :
     sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ w =
       nodeFrameChange 𝒜 hr Ψ e he i w ∘L
-        Lp.linearRepr ℝ (sphereNodeChartPullbackL 𝒜 e he i r hdom θ) w :=
+        Lp.linearLift ℝ (sphereNodeChartPullbackL 𝒜 e he i r hdom θ) w :=
   (rfl)
 
 /-- **The framed disc form is the framed pull-back of the chart value**: almost everywhere on the
@@ -218,85 +222,103 @@ theorem sphereNodeDiscForm_ae_eq
         ((𝒜 ⟨_, he⟩).tangentHom.sectionChartData.chartValueL volume r 0 i
           (θ : SobolevSection (𝒜 ⟨_, he⟩).tangentHom volume r 0)
             (sphereNodeChartCoord 𝒜 e he i w) ∘L fderiv ℝ (sphereNodeChartCoord 𝒜 e he i) w) := by
-  filter_upwards [Lp.linearRepr_ae_eq ℝ (sphereNodeChartPullbackL 𝒜 e he i r hdom θ),
+  filter_upwards [Lp.linearLift_ae_eq ℝ (sphereNodeChartPullbackL 𝒜 e he i r hdom θ),
     coeFn_sphereNodeChartPullbackL hdom θ]
     with w h₁ h₂
   rw [sphereNodeDiscForm_apply, h₁, h₂]
 
 /-! ### The end component and its bound -/
 
+/-- If the change of frame `nodeFrameChange` is continuous on the closed disc of radius `ρ₀`, the
+framed disc form of `θ` is almost everywhere strongly measurable on that disc. -/
+theorem aestronglyMeasurable_sphereNodeDiscForm
+    (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
+    (hT : ContinuousOn (nodeFrameChange 𝒜 hr Ψ e he i) (closedBall 0 ρ₀))
+    (θ : zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0) :
+    AEStronglyMeasurable (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ)
+      (volume.restrict (closedBall 0 ρ₀)) := by
+  rw [show sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ = fun w ↦ nodeFrameChange 𝒜 hr Ψ e he i w ∘L
+      Lp.linearLift ℝ (sphereNodeChartPullbackL 𝒜 e he i r hdom θ) w from
+    funext (sphereNodeDiscForm_apply hdom θ)]
+  exact (ContinuousLinearMap.compL ℝ ℂ G F).aestronglyMeasurable_comp₂
+    (hT.aestronglyMeasurable measurableSet_closedBall) (Lp.aestronglyMeasurable_linearLift ℝ _)
+
+/-- **The `Lʳ` norm of the framed disc form is bounded.** Let the points of centred coordinate
+`w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart `i` of `𝒜 a`, and let the change of
+frame `nodeFrameChange` be continuous on the closed disc of radius `ρ₀`. Then there is a constant
+`C ≥ 0` such that for every `(0,1)`-form `θ` of the sphere, the `Lʳ` norm on that disc of the
+framed disc form of `θ` is at most `C ‖θ‖`. -/
+theorem exists_eLpNorm_sphereNodeDiscForm_le
+    (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
+    (hT : ContinuousOn (nodeFrameChange 𝒜 hr Ψ e he i) (closedBall 0 ρ₀)) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ θ : zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0,
+      eLpNorm (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ) r
+        (volume.restrict (closedBall 0 ρ₀)) ≤ ENNReal.ofReal (C * ‖θ‖) := by
+  obtain ⟨CT, hCT⟩ := (isCompact_closedBall (0 : ℂ) ρ₀).exists_bound_of_continuousOn hT
+  set P := sphereNodeChartPullbackL 𝒜 e he i r hdom
+  refine ⟨max CT 0 * ‖P‖, by positivity, fun θ ↦ ?_⟩
+  -- The change of frame multiplies the `Lʳ` norm on the disc by at most its supremum.
+  have h₁ : eLpNorm (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ) r
+      (volume.restrict (closedBall 0 ρ₀)) ≤
+        ENNReal.ofReal (max CT 0) *
+          eLpNorm (Lp.linearLift ℝ (P θ)) r (volume.restrict (closedBall 0 ρ₀)) := by
+    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (aestronglyMeasurable_sphereNodeDiscForm hdom hT θ)
+      (ae_restrict_of_forall_mem measurableSet_closedBall fun w hw ↦ ?_) r
+    rw [sphereNodeDiscForm_apply]
+    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+      (mul_le_mul_of_nonneg_right ((hCT w hw).trans (le_max_left _ _)) (norm_nonneg _))
+  have h₂ : eLpNorm (Lp.linearLift ℝ (P θ)) r (volume.restrict (closedBall 0 ρ₀)) ≤
+      ENNReal.ofReal (‖P‖ * ‖θ‖) := by
+    rw [Lp.eLpNorm_linearLift, ← Lp.eNorm_def, ← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal (P.le_opNorm θ)
+  refine h₁.trans ((mul_le_mul_right h₂ _).trans_eq ?_)
+  rw [← ENNReal.ofReal_mul (le_max_right _ _), mul_assoc]
+
 /-- **The weighted end norm of the pulled-back framed disc form is bounded.** Let the points of
 centred coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart `i` of `𝒜 a`, let
 `0 < ρ₀` and `r ≠ ∞`, and let the change of frame `nodeFrameChange` be continuous on the closed
 disc of radius `ρ₀`. Then there is a constant `C ≥ 0` such that for every `(0,1)`-form `θ` of the
 sphere, the weighted end norm `endFormENorm r (1 - 2 / r)` of the pull-back
-`q ↦ ζ (neckExp ρ₀ q) ∘L D neckExp ρ₀ q` of the framed disc form `ζ` of `θ` is at most `C ‖θ‖`. -/
+`neckExpPullback F ρ₀ ζ` along the neck coordinates of the framed disc form `ζ` of `θ` is at most
+`C ‖θ‖`. -/
 theorem exists_endFormENorm_sphereNodeDiscForm_le (hρ₀ : 0 < ρ₀) (hrtop : r ≠ (∞ : ℝ≥0∞))
     (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
       ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
     (hT : ContinuousOn (nodeFrameChange 𝒜 hr Ψ e he i) (closedBall 0 ρ₀)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ θ : zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0,
-      endFormENorm r (1 - 2 / r.toReal) (fun q ↦
-        sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ (Complex.neckExp ρ₀ q) ∘L
-          fderiv ℝ (Complex.neckExp ρ₀) q) ≤ ENNReal.ofReal (C * ‖θ‖) := by
-  obtain ⟨CT, hCT⟩ := (isCompact_closedBall (0 : ℂ) ρ₀).exists_bound_of_continuousOn hT
-  set P := sphereNodeChartPullbackL 𝒜 e he i r hdom
+      endFormENorm r (1 - 2 / r.toReal)
+        (neckExpPullback F ρ₀ (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ)) ≤
+          ENNReal.ofReal (C * ‖θ‖) := by
+  obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_sphereNodeDiscForm_le (r := r) hdom hT
   have hr0 : r ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ r)).ne'
-  refine ⟨ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹ * (max CT 0 * ‖P‖), by positivity,
-    fun θ ↦ ?_⟩
-  have hL := Lp.linearRepr_ae_eq ℝ (P θ)
-  -- The framed disc form is almost everywhere strongly measurable on the disc.
-  have hm : AEStronglyMeasurable (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ)
-      (volume.restrict (closedBall 0 ρ₀)) := by
-    rw [show sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ =
-        fun w ↦ nodeFrameChange 𝒜 hr Ψ e he i w ∘L Lp.linearRepr ℝ (P θ) w from
-      funext (sphereNodeDiscForm_apply hdom θ)]
-    exact (ContinuousLinearMap.compL ℝ ℂ G F).aestronglyMeasurable_comp₂
-      (hT.aestronglyMeasurable measurableSet_closedBall)
-      ((Lp.aestronglyMeasurable _).congr hL.symm)
-  -- The change of frame multiplies the `Lʳ` norm on the disc by at most its supremum.
-  have h₁ : eLpNorm (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ) r
-      (volume.restrict (closedBall 0 ρ₀)) ≤
-        ENNReal.ofReal (max CT 0) *
-          eLpNorm (Lp.linearRepr ℝ (P θ)) r (volume.restrict (closedBall 0 ρ₀)) := by
-    refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm
-      (ae_restrict_of_forall_mem measurableSet_closedBall fun w hw ↦ ?_) r
-    rw [sphereNodeDiscForm_apply]
-    exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-      (mul_le_mul_of_nonneg_right ((hCT w hw).trans (le_max_left _ _)) (norm_nonneg _))
-  have h₂ : eLpNorm (Lp.linearRepr ℝ (P θ)) r (volume.restrict (closedBall 0 ρ₀)) ≤
-      ENNReal.ofReal (‖P‖ * ‖θ‖) := by
-    rw [eLpNorm_congr_ae hL, ← Lp.eNorm_def, ← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (P.le_opNorm θ)
-  refine (endFormENorm_comp_fderiv_neckExp_le hρ₀ hr0 hrtop hm).trans ?_
-  calc _ ≤ ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) *
-        (ENNReal.ofReal (max CT 0) * ENNReal.ofReal (‖P‖ * ‖θ‖)) := by
-        gcongr
-        exact h₁.trans (by gcongr)
-    _ = _ := by
-        rw [← ENNReal.ofReal_mul (le_max_right _ _), ← ENNReal.ofReal_mul (by positivity)]
-        ring_nf
+  refine ⟨ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹ * C, by positivity, fun θ ↦ ?_⟩
+  refine (endFormENorm_neckExpPullback_le hρ₀ hr0 hrtop
+    (aestronglyMeasurable_sphereNodeDiscForm hdom hT θ)).trans ?_
+  rw [mul_assoc (ρ₀ / _), ENNReal.ofReal_mul (by positivity)]
+  exact mul_le_mul_right (hC θ) _
 
 /-- **The end component at the sphere side of a bubble node**, at the gluing parameter `0`: under
 the hypotheses of `exists_endFormENorm_sphereNodeDiscForm_le`, the linear map from the codomain
 `SobolevFormProduct F 𝒜 r` of `x.sobolevL Φ 𝒜 κ r` to `endFormSpace F r (1 - 2 / r)` sending `η`
-to the pull-back `q ↦ ζ (neckExp ρ₀ q) ∘L D neckExp ρ₀ q` of the framed disc form `ζ` of the
-`(0,1)`-form `η.2 a` of the sphere `a`. -/
+to the pull-back `neckExpPullback F ρ₀ ζ` along the neck coordinates of the framed disc form `ζ`
+of the `(0,1)`-form `η.2 a` of the sphere `a`. -/
 def sphereNodeEndForm (hρ₀ : 0 < ρ₀) (hrtop : r ≠ (∞ : ℝ≥0∞))
     (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
       ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
     (hT : ContinuousOn (nodeFrameChange 𝒜 hr Ψ e he i) (closedBall 0 ρ₀)) :
     SobolevFormProduct F 𝒜 r →ₗ[ℝ] endFormSpace F r (1 - 2 / r.toReal) where
-  toFun η := ⟨fun q ↦ sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom (η.2 ⟨_, he⟩)
-      (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q,
-    mem_endFormSpace_iff.2 <| ne_top_of_le_ne_top ENNReal.ofReal_ne_top <|
-      (exists_endFormENorm_sphereNodeDiscForm_le hρ₀ hrtop hdom hT).choose_spec.2 _⟩
-  map_add' η η' := Subtype.ext <| funext fun q ↦ by
-    simp only [SobolevFormProduct.snd_add, SphereFormProduct.add_apply, Pi.add_apply, map_add,
-      ContinuousLinearMap.add_comp, Submodule.coe_add]
-  map_smul' c η := Subtype.ext <| funext fun q ↦ by
-    simp only [SobolevFormProduct.snd_smul, SphereFormProduct.smul_apply, Pi.smul_apply,
-      map_smul, ContinuousLinearMap.smul_comp, Submodule.coe_smul, RingHom.id_apply]
+  toFun η := ⟨neckExpPullback F ρ₀ (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom (η.2 ⟨_, he⟩)),
+    neckExpPullback_mem_endFormSpace hρ₀ hrtop (aestronglyMeasurable_sphereNodeDiscForm hdom hT _)
+      (ne_top_of_le_ne_top ENNReal.ofReal_ne_top
+        ((exists_eLpNorm_sphereNodeDiscForm_le (r := r) hdom hT).choose_spec.2 _))⟩
+  map_add' η η' := Subtype.ext <| by
+    simp only [SobolevFormProduct.snd_add, SphereFormProduct.add_apply, map_add,
+      Submodule.coe_add]
+  map_smul' c η := Subtype.ext <| by
+    simp only [SobolevFormProduct.snd_smul, SphereFormProduct.smul_apply, map_smul,
+      Submodule.coe_smul, RingHom.id_apply]
 
 /-- The end component of `η` is the pull-back along the neck coordinates of the framed disc form
 of `η.2 a`. -/
@@ -306,8 +328,7 @@ theorem coe_sphereNodeEndForm_apply (hρ₀ : 0 < ρ₀) (hrtop : r ≠ (∞ : �
     (hT : ContinuousOn (nodeFrameChange 𝒜 hr Ψ e he i) (closedBall 0 ρ₀))
     (η : SobolevFormProduct F 𝒜 r) :
     (sphereNodeEndForm hρ₀ hrtop hdom hT η : ℝ × ℝ → ℝ × ℝ →L[ℝ] F) =
-      fun q ↦ sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom (η.2 ⟨_, he⟩)
-        (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q :=
+      neckExpPullback F ρ₀ (sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom (η.2 ⟨_, he⟩)) :=
   (rfl)
 
 /-- **The bound of the end component at the sphere side of a bubble node**: there is a constant

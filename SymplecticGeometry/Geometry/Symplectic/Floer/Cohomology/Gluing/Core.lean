@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
@@ -36,6 +37,14 @@ from `TrajectoryDomain.isOpenEmbedding_domRestrict_glueIncl_mk`, which holds on 
 All of this holds for every component `v` of `x.domain`, whichever class of the glued domain it
 falls into, the spheres that the plumbing absorbs included.
 
+For a branch `e` of `x.domain`, the point of the source of `e` whose coordinate centred at the
+moved flag point of `e` is `w` (`StableCurve.TreeCurve.centeredPoint`) maps into the glued
+domain to `g.centeredIncl hr e w` (`GluingParam.glueIncl_centeredPoint`), which the later steps
+use as the one name of that point. In the coordinate of the class of the source `v` of `e` it is
+the point `g.coreMoebius v • (g.deformDomain.centeredMoebius e • w)`
+(`GluingParam.centeredIncl_apply` and `StableCurve.TreeCurve.snd_centeredPoint`), as for the
+cores.
+
 For `0 < ρ₀`, one family of radii fits the necks for all small gluing parameters, and then every
 core lies off the necks and off the flag points of the nodes with vanishing gluing parameter
 (`GluingParam.exists_eventually_neckDiscs_and_mem_offNecks_of_mem_core`). The second half holds
@@ -55,6 +64,8 @@ such radii.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinderClass`: the class of a cylinder
   of `x.domain` under the contraction of the smoothed nodes; its run lists the cylinders of
   `x.domain` that form one cylinder of the glued domain.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.centeredIncl`: the point of the glued
+  domain over a coordinate centred at the moved flag point of a branch.
 
 ## Main results
 
@@ -64,6 +75,10 @@ such radii.
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_apply`: the map of a
   component, and of its core, into the glued domain, in the coordinate of its class, in terms of
   `coreClass` and `coreMoebius`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueIncl_centeredPoint`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.centeredIncl_apply`: the image of the
+  point of centred coordinate `w` under `TrajectoryDomain.glueIncl` is `centeredIncl`, and that
+  point in the coordinate of the class of the source of the branch.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinders_glueDomain_glueCylinderIndex`:
   the cylinder of the glued domain that contains a cylinder of `x.domain` is the class of its
   core (`GluingParam.glueComponentEquiv_cylinderClass`).
@@ -218,6 +233,52 @@ theorem coreIncl_apply (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core �
 theorem continuous_coreIncl (ρ₀ : ℝ) (v : x.domain.V) : Continuous (g.coreIncl hr ρ₀ v) :=
   (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
     (continuous_sigmaMk.comp continuous_subtypeVal)
+
+/-! ### The point of the glued domain over a centred coordinate -/
+
+/-- **The point of the glued domain over a centred coordinate**: the image in the glued domain
+of the point of the source of `e` whose coordinate centred at the moved flag point of `e` is
+`w`. -/
+def centeredIncl (e : x.domain.Flag × Bool) (w : ℂ) :
+    NodalGluing.GluedCurve (g.glueDomain hr).data :=
+  TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+    ⟨(NodalGluing.serreGraph g.deformDomain.data).src e, (g.deformDomain.centeredPoint e w).2⟩
+
+theorem centeredIncl_def (e : x.domain.Flag × Bool) (w : ℂ) :
+    g.centeredIncl hr e w = TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+      ⟨(NodalGluing.serreGraph g.deformDomain.data).src e, (g.deformDomain.centeredPoint e w).2⟩ :=
+  (rfl)
+
+/-- The image under `TrajectoryDomain.glueIncl` of the point of centred coordinate `w` of `e`
+is the point of the glued domain over `w`. -/
+theorem glueIncl_centeredPoint (e : x.domain.Flag × Bool) (w : ℂ) :
+    TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg (g.deformDomain.centeredPoint e w) =
+      g.centeredIncl hr e w := by
+  rw [centeredIncl_def]
+  -- The component of the centred point is the flag point of `e`, that is its source.
+  exact congrArg _ (Sigma.ext ((g.deformDomain.fst_centeredPoint e w).trans
+    (NodalGluing.serreGraph_src e).symm) HEq.rfl)
+
+/-- **The point over a centred coordinate in the coordinate of the glued domain**: the point over
+the centred coordinate `w` of `e` is the class `g.coreClass hr v` of the source `v` of `e`, at
+the point `g.coreMoebius v • p` of its coordinate, for `p` the point of centred coordinate `w`
+(`GluingParam.glueIncl_eq_mk`), as the points of the core of `v` are
+(`GluingParam.coreIncl_apply`). -/
+theorem centeredIncl_apply (e : x.domain.Flag × Bool) (w : ℂ) :
+    g.centeredIncl hr e w = Quotient.mk _
+      (⟨g.coreClass hr ((NodalGluing.serreGraph g.deformDomain.data).src e),
+        g.coreMoebius ((NodalGluing.serreGraph g.deformDomain.data).src e) •
+          (g.deformDomain.centeredPoint e w).2⟩ :
+        Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
+  rw [centeredIncl_def]
+  exact g.glueIncl_eq_mk hr _ _
+
+/-- The point of the glued domain over a centred coordinate depends continuously on it. -/
+theorem continuous_centeredIncl (e : x.domain.Flag × Bool) :
+    Continuous (g.centeredIncl hr e) := by
+  simp only [← funext (g.glueIncl_centeredPoint hr e)]
+  exact (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
+    (g.deformDomain.contMDiff_centeredPoint e (n := 0)).continuous
 
 /-- **The class of a cylinder in the glued domain is the class of its core**: the component of
 the glued domain that `TrajectoryDomain.glueComponentEquiv` gives the class of the cylinder `i` is

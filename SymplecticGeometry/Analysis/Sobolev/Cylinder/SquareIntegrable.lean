@@ -30,13 +30,13 @@ is square integrable on the strip.
 ## Main results
 
 * `CylinderSobolev.memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero_of_norm_le`:
-  the statement above, in the namespace `TauCeti`.
-* `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`: the same for a
+  the statement above.
+* `CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`: the same for a
   finite-dimensional complex inner product space `F`, a coefficient field `a` on jets with principal
   part `b + i c` and zero-order part `a z ∘ inl`, and the pairing `Re ⟪·, ·⟫`.
-* `TauCeti.crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff`: the formal adjoint of
+* `crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff`: the formal adjoint of
   `∂s + J₀ᵀ ∂t - Sᵀ` is `-(∂s + J₀ ∂t + S)`.
-* `TauCeti.CylinderSobolev.exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le`: the local `L²`
+* `CylinderSobolev.exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le`: the local `L²`
   estimate for weak solutions of `∂s ξ + J₀ᵀ ∂t ξ + S ξ = 0`, with one constant for all continuous
   `S` with `‖S‖ ≤ K`.
 
@@ -70,7 +70,9 @@ open MeasureTheory Set Filter Complex
 open ContinuousLinearMap (inl)
 open scoped ENNReal NNReal InnerProductSpace
 
-namespace TauCeti
+namespace SymplecticGeometry
+
+open TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 
@@ -88,12 +90,10 @@ theorem crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff (J₀ : V 
     LinearMap.IsSymmetric.clm_adjoint_eq, sub_zero, neg_apply, neg_add_rev]
   abel
 
-end TauCeti
+namespace CylinderSobolev
 
-namespace TauCeti.CylinderSobolev
-
+open TauCeti.CylinderSobolev
 open StripSobolev (jet jet_apply stripMeasure)
-open SymplecticGeometry.CylinderSobolev (windowRectangle Icc_reProdIm_Icc_subset_windowRectangle)
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
@@ -274,6 +274,8 @@ theorem memLp_two_of_forall_integral_re_inner_jet_eq_zero {F : Type*} [NormedAdd
   simp_rw [← hcoeff]
   simpa only [real_inner_eq_re_inner ℂ, RCLike.re_to_complex] using h ξ hξ
 
-end TauCeti.CylinderSobolev
+end CylinderSobolev
+
+end SymplecticGeometry
 
 end

@@ -10,7 +10,10 @@ public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import SymplecticGeometry.Topology.Sheaves.BaseChange.OpenInclusion
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pushforward
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Restrict.Basic
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
+import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
 # Restricting the pushforward of an equivariant sheaf to the preimage of an open set
@@ -34,6 +37,23 @@ A section of the restriction of `j_* F` of the form that
 the unit of the inclusion of `W` applied to a section `t` of `j_* F` and restricted, is sent to
 the unit of the inclusion of `j⁻¹ W` applied to `t`, read as a section of `F`, and restricted
 (`coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPushforwardIso_hom_app_eq`).
+
+For a further invariant map `p₁ : Y₁ ⟶ X₁` and a map `i : X₁ ⟶ X` with `p₁ ≫ i = j ≫ p`, the
+identification `invariantPushforwardPushforwardIsoOfComm` of `i_* (p₁_* F)^G` with `(p_* j_* F)^G`
+restricts to `U` (`sheafRestrict_map_invariantPushforwardPushforwardIsoOfComm_hom_comp`). Put
+`S = p₁⁻¹ (i⁻¹ U)`, which `j` maps into `W` (by Tau Ceti's
+`TopCat.Hom.mapsTo_preimage_of_comp_eq_comp`); the lemma takes this as a hypothesis, with the sets
+written as opens. The square restricts to one over `U`
+(`TopologicalSpace.Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq`). Read
+through `sheafRestrictInvariantPushforwardIso` on both sides, the restriction of the
+identification for the square, followed by the base change morphism of the square of `j`, its
+restriction `TopCat.restrictMapsTo` from `S` to `W` and the inclusions, is the identification
+for the restricted square. The set `S` and the set `j⁻¹ W` of
+`invariantPushforwardRestrictPushforwardIso` are equal but not by definition, which is why the
+statement uses the base change morphism of the square for `S` and not that isomorphism. As in
+`sheafRestrict_map_toInvariantPushforwardPullbackComp_comp`, both sides are compared on sections,
+where they send an invariant section of `F` to its image under the unit of the inclusion of `S`,
+restricted.
 
 The construction follows `invariantPushforwardRestrictPullbackIso`, its counterpart for a
 pullback, in `SymplecticGeometry/Topology/Sheaves/Equivariant/Restrict/Pullback.lean`.
@@ -184,6 +204,149 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPushforward
   rw [coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPushforwardIso_hom_app_apply,
     hs]
   exact h
+
+section Square
+
+variable {X₁ : TopCat.{u}} {p₁ : Y₁ ⟶ X₁} (hp₁ : ∀ g y, p₁ (σ g y) = p₁ y) {i : X₁ ⟶ X}
+  (h : p₁ ≫ i = j ≫ p)
+
+/-- An invariant section of `F` over `p₁⁻¹ O'` that is heterogeneously equal to one over `p₁⁻¹ O`,
+for `O = O'`, is the latter transported along the equality. -/
+private theorem coe_invariantPushforwardObjEquiv_eq_eqToHom_of_heq {O O' : Opens X₁}
+    (hO : O = O') (x : (e.invariantPushforward p₁ hp₁).obj.obj (op O))
+    (x' : (e.invariantPushforward p₁ hp₁).obj.obj (op O')) (hx : x ≍ x') :
+    (e.invariantPushforwardObjEquiv p₁ hp₁ O' x' : F.obj.obj (op ((Opens.map p₁).obj O'))) =
+      eqToHom (congrArg (fun O ↦ F.obj.obj (op ((Opens.map p₁).obj O))) hO)
+        (e.invariantPushforwardObjEquiv p₁ hp₁ O x : F.obj.obj (op ((Opens.map p₁).obj O))) := by
+  subst hO
+  cases eq_of_heq hx
+  rw [eqToHom_apply_self]
+
+/-- For a subset `S` of `Y₁` with inclusion `ι`, and equal opens `P = P₁` and `P = P₂` of `Y₁`: a
+section `c` of `F` over `P`, transported to `P₁`, taken by the unit of `ι^* ⊣ ι_*` and restricted
+to an open `Q` of `S`, is the same for `P₂` and an open `Q'` of `S` equal to `Q`, up to the
+transport along `Q' = Q`. -/
+private theorem pullback_map_pullbackPushforwardUnit_app_eqToHom_apply (S : Set Y₁)
+    {P P₁ P₂ : Opens Y₁} (h₁ : P = P₁) (h₂ : P = P₂) {Q Q' : Opens (TopCat.of S)} (hQ : Q' = Q)
+    (c : F.obj.obj (op P)) (α : Q ⟶ (Opens.map (ofHom (ContinuousMap.subtypeVal S))).obj P₁)
+    (γ : Q' ⟶ (Opens.map (ofHom (ContinuousMap.subtypeVal S))).obj P₂) :
+    ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal S))).obj F).presheaf.map α.op
+        ((Sheaf.pullbackPushforwardUnit _ F).app (op P₁)
+          (eqToHom (congrArg (fun P ↦ F.obj.obj (op P)) h₁) c)) =
+      eqToHom (congrArg (fun Q ↦ ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal S))).obj
+          F).obj.obj (op Q)) hQ)
+        (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal S))).obj F).presheaf.map γ.op
+          ((Sheaf.pullbackPushforwardUnit _ F).app (op P₂)
+            (eqToHom (congrArg (fun P ↦ F.obj.obj (op P)) h₂) c))) := by
+  subst h₁ h₂ hQ
+  simp only [eqToHom_apply_self]
+  rw [Subsingleton.elim α γ]
+
+/-- **Restricting `invariantPushforwardPushforwardIsoOfComm` to an open `U` of `X`.** Let
+`p₁ ≫ i = j ≫ p` be a square with `p₁ : Y₁ ⟶ X₁` and `p : Y ⟶ X` invariant, and let
+`S = p₁⁻¹ (i⁻¹ U)` and `W = p⁻¹ U`. Given that `j` maps `S` into `W` (`hS`, which Tau Ceti's
+`TopCat.Hom.mapsTo_preimage_of_comp_eq_comp` proves), `j` restricts to `j_S : S ⟶ W` and the square
+restricts to the square `p₁_S ≫ i_U = j_S ≫ p_W` over `U`, of the restrictions
+`p₁_S : S ⟶ i⁻¹ U`, `i_U : i⁻¹ U ⟶ U` and `p_W : W ⟶ U`
+(`TopologicalSpace.Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq`). Then the
+two ways from the restriction to `U` of `i_* (p₁_* F)^G` to `((p_W)_* (j_S)_* (F|_S))^G` agree:
+
+* the restriction to `U` of `invariantPushforwardPushforwardIsoOfComm`, followed by
+  `sheafRestrictInvariantPushforwardIso` for `p` and `j_* F`, and by the map of invariant
+  pushforwards induced by the equivariant base change morphism `(j_* F)|_W ⟶ (j_S)_* (F|_S)` of
+  the square of `j`, `j_S` and the inclusions;
+* `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage` for `i`, followed by
+  the pushforward along `i_U` of `sheafRestrictInvariantPushforwardIso` for `p₁` and `i⁻¹ U`, and
+  by `invariantPushforwardPushforwardIsoOfComm` for the restricted square. -/
+theorem sheafRestrict_map_invariantPushforwardPushforwardIsoOfComm_hom_comp
+    (hS : Set.MapsTo j ((Opens.map p₁).obj ((Opens.map i).obj U)) ((Opens.map p).obj U)) :
+    U.sheafRestrict.map (e.invariantPushforwardPushforwardIsoOfComm j p p₁ i hj hp₁ hp h).hom ≫
+        ((e.pushforward j hj).sheafRestrictInvariantPushforwardIso p hp U).hom ≫
+        invariantPushforwardMap (U.ofHomRestrictPreimage p)
+          (restrictPreimage_restrictAction_apply p hp U)
+          ((Sheaf.pullbackPushforwardBaseChange _
+            (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j hS).symm).app F)
+          (IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app_of_mapsTo e j hj _
+            (mapsTo_map_obj_of_apply_eq p₁ hp₁ ((Opens.map i).obj U)) hS) =
+      (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage i U _).hom.app
+          (e.invariantPushforward p₁ hp₁) ≫
+        (Sheaf.pushforward _ (U.ofHomRestrictPreimage i)).map
+          (e.sheafRestrictInvariantPushforwardIso p₁ hp₁ ((Opens.map i).obj U)).hom ≫
+        ((e.restrict _ (mapsTo_map_obj_of_apply_eq p₁ hp₁
+          ((Opens.map i).obj U))).invariantPushforwardPushforwardIsoOfComm
+          (TopCat.restrictMapsTo j hS)
+          (U.ofHomRestrictPreimage p) (((Opens.map i).obj U).ofHomRestrictPreimage p₁)
+          (U.ofHomRestrictPreimage i)
+          (restrictAction_comp_apply_of_comm (π := MonoidHom.id G) hj _
+            (mapsTo_map_obj_of_apply_eq p hp U)
+            (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j hS).symm)
+          (restrictPreimage_restrictAction_apply p₁ hp₁ _)
+          (restrictPreimage_restrictAction_apply p hp U)
+          (Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq h U hS)).hom := by
+  refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ConcreteCategory.ext_apply fun s ↦ ?_))
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+  -- the middle objects of the composites agree only up to unfolding, so `rw` cannot split them
+  refine (ConcreteCategory.comp_apply _ _ s).trans
+    (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ s).symm)
+  refine (ConcreteCategory.comp_apply _ _ _).trans
+    (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm)
+  -- compare the two sections of `F|_S` over the preimage of `V` in `S`
+  apply (((e.restrict _ (mapsTo_map_obj_of_apply_eq p₁ hp₁ ((Opens.map i).obj U))).pushforward
+    (TopCat.restrictMapsTo j hS)
+    (restrictAction_comp_apply_of_comm (π := MonoidHom.id G) hj _
+      (mapsTo_map_obj_of_apply_eq p hp U)
+      (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j hS).symm)).invariantPushforwardObjEquiv
+    (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) V).injective
+  refine Subtype.ext ?_
+  apply (ConcreteCategory.bijective_of_isIso (Sheaf.pushforwardObjObjIso
+    (TopCat.restrictMapsTo j hS) _
+    ((Opens.map (U.ofHomRestrictPreimage p)).obj V)).hom).1
+  -- the left side: the section lemmas of the three factors, and the base change morphism on the
+  -- images of sections under the unit
+  rw [coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply]
+  have H := fun t ↦ ConcreteCategory.congr_hom
+    (Sheaf.pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
+      (ModuleCat.{u} k) (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j hS).symm F
+      (homOfLE (Opens.map_restrictPreimage_obj_le p U V))
+      (homOfLE fun x hx ↦ ⟨_, hx, rfl⟩)) t
+  simp only [ConcreteCategory.comp_apply] at H
+  rw [H, ← Iso.hom_inv_id_apply (Sheaf.pushforwardObjObjIso i (e.invariantPushforward p₁ hp₁)
+      (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))
+      (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ i).obj
+        (e.invariantPushforward p₁ hp₁)) V) s),
+    coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply]
+  -- the right side: the section lemmas of the three factors
+  rw [← Iso.hom_inv_id_apply (Sheaf.pushforwardObjObjIso (U.ofHomRestrictPreimage i)
+      (((Opens.map i).obj U).sheafRestrict.obj (e.invariantPushforward p₁ hp₁)) V)
+      (((Opens.pushforwardCompSheafRestrictIsoRestrictPreimage i U _).hom.app
+        (e.invariantPushforward p₁ hp₁)).hom.app (op V) s),
+    ← ConcreteCategory.comp_apply _ (((Sheaf.pushforward _ (U.ofHomRestrictPreimage i)).map
+          (e.sheafRestrictInvariantPushforwardIso p₁ hp₁ ((Opens.map i).obj U)).hom).hom.app
+          (op V)),
+    Sheaf.pushforwardObjObjIso_inv_comp_pushforward_map_hom_app, ConcreteCategory.comp_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
+    Opens.pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app', eqToHom_op,
+    eqToHom_map, Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
+    Sheaf.pushforwardObjObjIso_hom_eq_eqToHom]
+  simp only [eqToHom_map, eqToHom_eqToHom_apply]
+  -- on both sides, an invariant section of `F` over `p₁⁻¹ (i⁻¹ V)`, transported along equalities
+  -- of opens, is taken by the unit of the inclusion of `S` and restricted
+  rw [coe_invariantPushforwardObjEquiv_eq_eqToHom_of_heq e hp₁
+    (O := (Opens.map i).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))
+    (Opens.functor_obj_map_restrictPreimage_obj i U V).symm]
+  · refine pullback_map_pullbackPushforwardUnit_app_eqToHom_apply _ ?_ ?_ ?_ _ _ _
+    · rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h]
+    · exact congrArg (Opens.map p₁).obj (Opens.functor_obj_map_restrictPreimage_obj i U V).symm
+    · ext x
+      exact Iff.of_eq (congrArg (· ∈ V) (ConcreteCategory.congr_hom
+        (Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq h U hS) x))
+  · exact (TauCeti.eqToHom_apply_heq _ _).trans ((TauCeti.eqToHom_apply_heq _ _).trans
+      (TauCeti.eqToHom_apply_heq _ _)).symm
+
+end Square
 
 end EquivariantStructure
 

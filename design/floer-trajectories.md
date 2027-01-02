@@ -1915,7 +1915,10 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   whole cylinder, and
   `1 < p < ∞`: there is `A` with
   `eLpNormWkp p (window c) (k + 1) ζ ≤ A (eLpNormWkp p (window₂ c) k (a (jet ζ)) + eLpNorm ζ p (window₂ c))`
-  for every `c` and every `ζ` of `W^{1,p}` on the wider window. What is
+  for every `c` and every `ζ` of `W^{1,p}` on the wider window such that
+  `a (jet ζ)` is in `W^{k,p}_loc` across the lines `t ∈ ℤ` there (as it
+  is when it lies in the range of `Wkp.toLpL`), all read on `ℂ` through
+  `translateChart c` (`exists_eLpNormWkp_succ_window_le`). What is
   left beyond Tau Ceti is the passage from discs of `ℂ` to periodic
   windows, as in `LocalEstimate.lean` and `Embedding.lean`. Then
   `Wkp.mem_range_firstOrderL_of_jetOperator_mem`: if `ζ ∈ W1p F p` and
@@ -1923,9 +1926,10 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   order `k`, then `ζ` lies in the range of `Wkp.firstOrderL`, by the window
   estimate summed in `ℓ^p`, by induction on `k`.
 - `Analysis/Sobolev/Cylinder/Wkp/Operator.lean`: `Wkp.jetOperatorL a p k`,
-  the operator of a field as in `Estimate.lean` (its term of order zero
-  with `TauCeti.BddDerivOn ℝ k`) from `Wkp F p (k + 1)` to `Wkp F p k`,
-  with `toLpL ∘L jetOperatorL = jetOperator p stripMeasure a ∘L firstOrderL`.
+  for `p ≠ ∞` and a field `a` of period one in `t` with
+  `TauCeti.BddDerivOn ℝ k a univ`, from `Wkp F p (k + 1)` to `Wkp W p k`,
+  with `toLpL ∘L jetOperatorL = jetOperator p stripMeasure a ∘L firstOrderL`
+  (`Wkp.toLpL_comp_jetOperatorL`).
 - `Regular/Sobolev/HigherOrder/Frame.lean`, with no new predicate: the
   condition on a frame `Φ` is
   `Φ.frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`, whose

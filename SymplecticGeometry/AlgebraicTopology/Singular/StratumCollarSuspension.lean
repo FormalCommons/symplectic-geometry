@@ -78,9 +78,8 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     hM.exists_closedBall_mem_nhds_of_notMem hpB Filter.univ_mem
   -- The closed stratum `Y = M^{≤t}` is a manifold with boundary `M^{<t}` filling the subspace `Y`.
   set Y := σ ⁻¹' Iic t
-  have hY : IsManifoldBoundaryPair (univ : Set Y) (Subtype.val ⁻¹' (σ ⁻¹' Iio t)) (dim t) := by
-    have := (h.isManifoldBoundaryPair t).preimage_subtypeVal (subset_refl Y)
-    rwa [Subtype.coe_preimage_self] at this
+  have hY : IsManifoldBoundaryPair (univ : Set Y) (Subtype.val ⁻¹' (σ ⁻¹' Iio t)) (dim t) :=
+    (h.isManifoldBoundaryPair t).univ_preimage_subtypeVal
   have hpY : p ∈ Y := mem_preimage.2 hpt.le
   have hV : (Subtype.val ⁻¹' (φ.symm '' closedBall (φ p) r) : Set Y) ∈ 𝓝 ⟨p, hpY⟩ :=
     continuous_subtypeVal.continuousAt.preimage_mem_nhds hrn
