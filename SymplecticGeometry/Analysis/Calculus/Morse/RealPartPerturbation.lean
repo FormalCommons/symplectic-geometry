@@ -29,9 +29,9 @@ values of the map `z ↦ -G'(z)` at the points where its real derivative, the co
 real dimension, Tau Ceti's Sard lemma in equal dimensions,
 `TauCeti.addHaar_image_eq_zero_of_not_surjective_fderivWithin`, shows that these values form a
 null set. The passage from the complex Hessian to nondegeneracy of the real part is
-`ContDiffAt.isNondegenerateCriticalPoint_re_iff`. This is the holomorphic counterpart of the
-argument in [Milnor1963], Section 6, that adding a generic linear function to a smooth function
-makes its critical points nondegenerate.
+`ContDiffAt.isNondegenerateCriticalPoint_re_iff`. The same use of Sard's theorem shows, in
+[Milnor1963], Section 6, that for almost every point `p` of a Euclidean space the squared
+distance from `p` has only nondegenerate critical points on a submanifold.
 
 ## Main results
 
