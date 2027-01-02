@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEndForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ChartOneForm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereNodeFrame
 public import SymplecticGeometry.MeasureTheory.Function.LpSpace.LinearLift
+import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 
 /-!
 # The end component at the sphere side of a bubble node, at the gluing parameter `0`
@@ -43,6 +44,13 @@ by its operator norm; the change of frame, if it is continuous on the compact di
 `Lʳ` norm there by at most its supremum; and
 `SymplecticGeometry.endFormENorm_neckExpPullback_le` passes from the disc to the end.
 
+When a one-form `ψ` of the sphere represents the `(0,1)`-form (`TauCeti.SobolevSection.Represents`),
+its chart value agrees with the reading of `ψ` almost everywhere on the chart image. The chart
+coordinate pushes the measure of the disc forward to at most a multiple of the measure of the
+chart image (`MeasureTheory.exists_map_restrict_le_smul_restrict_of_isCompact`), so that agreement
+pulls back to almost every point of the disc, and the framed disc form is then `ψ` read in the
+frame `Ψ` (`GluingParam.sphereNodeDiscForm_ae_eq_of_represents`).
+
 Following [Pardon2016], §C.4 and §C.6, each old component is measured at its own scale, and the
 two sides of a node are read in one frame.
 
@@ -61,6 +69,10 @@ two sides of a node are read in one frame.
   pull-back to the disc is `w ↦ c (φ w) ∘L Dφ(w)` almost everywhere.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereNodeDiscForm_ae_eq`: the framed
   disc form is `w ↦ T w ∘L c (φ w) ∘L Dφ(w)` almost everywhere on the disc.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `sphereNodeDiscForm_ae_eq_of_represents`: if a one-form `ψ` represents `θ`, the framed disc form
+  is almost everywhere `ψ` at the point of centred coordinate `w`, composed with the derivative of
+  the Möbius transformation of `e` and read in the frame `Ψ`; it does not depend on the chart.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_eLpNorm_sphereNodeDiscForm_le`: the bound of the `Lʳ` norm of the framed disc form on
   the disc by `C ‖θ‖`.
@@ -226,6 +238,57 @@ theorem sphereNodeDiscForm_ae_eq
     coeFn_sphereNodeChartPullbackL hdom θ]
     with w h₁ h₂
   rw [sphereNodeDiscForm_apply, h₁, h₂]
+
+/-- **The framed disc form of a represented `(0,1)`-form.** Let the points `p_w` of centred
+coordinate `w` of `e` with `‖w‖ ≤ ρ₀` lie in the domain of the chart `i` of `𝒜 a`, and let the
+one-form `ψ` of the sphere represent `θ` (`TauCeti.SobolevSection.Represents`). Then, almost
+everywhere on the closed disc of radius `ρ₀`, the framed disc form of `θ` at `w` is `ψ p_w`
+composed with the derivative at `w` of the Möbius transformation
+`StableCurve.TreeCurve.centeredMoebius` of `e`, read in `E` by `pullbackFiberEquivModel (f a)` at
+`p_w` and then in `F` by the inverse of `Ψ` at the point `GluingParam.centeredIncl` over `w`. So
+it does not depend on the chart `i`. -/
+theorem sphereNodeDiscForm_ae_eq_of_represents
+    (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
+    (θ : zeroOneSobolevSections (𝒜 ⟨_, he⟩) volume r 0)
+    {ψ : ∀ z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ]
+      ((σ.J ((x.flowLine (x.domain.attachedIndex
+        (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint
+            (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)).pullbackComplexStructure
+              (f ⟨_, he⟩)).Fiber z}
+    (hψ : (θ : SobolevSection (𝒜 ⟨_, he⟩).tangentHom volume r 0).Represents ψ) :
+    sphereNodeDiscForm 𝒜 e he i hr Ψ r hdom θ =ᵐ[volume.restrict (closedBall 0 ρ₀)]
+      fun w ↦ ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
+        ((σ.J ((x.flowLine (x.domain.attachedIndex (flagPoint
+          (0 : x.GluingParam).deformDomain.data e).1)).curve (OnePoint.cylinderCoord
+            (x.domain.attachmentPoint (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)
+              ).pullbackFiberEquivModel (f ⟨_, he⟩)
+                ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 : _ →L[ℝ] E) ∘L
+          ψ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∘L
+            mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+              (fun w : ℂ ↦ (0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ))
+              w := by
+  have hK := closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom
+  obtain ⟨C, -, hle⟩ := exists_map_restrict_le_smul_restrict_of_isCompact volume
+    (isOpen_sphereNodeChartDomain 𝒜 e he i) (contDiffOn_sphereNodeChartCoord 𝒜 e he i 1)
+    (isCompact_closedBall (0 : ℂ) ρ₀) hK ((injOn_sphereNodeChartCoord 𝒜 e he i).mono hK)
+    (fun _ hw ↦ det_fderiv_sphereNodeChartCoord_ne_zero 𝒜 e he i (hK hw))
+    (mapsTo_sphereNodeChartCoord_closedBall 𝒜 e he i hdom).image_subset
+  -- The representing identity holds almost everywhere on the chart image. The push-forward of
+  -- the measure of the disc by the chart coordinate is at most a multiple of the measure of the
+  -- chart image, so the identity holds at `φ w` for almost every `w` of the disc.
+  have hψi := hψ i
+  rw [FiniteBundleAtlas.image_tangentHom] at hψi
+  have hψ' := ae_comp_of_map_absolutelyContinuous
+    (((contDiffOn_sphereNodeChartCoord 𝒜 e he i 1).continuousOn.mono hK).aemeasurable
+      measurableSet_closedBall) (Measure.absolutelyContinuous_of_le_smul hle) hψi
+  filter_upwards [sphereNodeDiscForm_ae_eq (hr := hr) (Ψ := Ψ) hdom θ, hψ',
+    ae_restrict_mem measurableSet_closedBall] with w h₁ h₂ hw
+  rw [h₁, h₂]
+  -- The goal is the statement of this lemma up to unfolding of implicit arguments, which the
+  -- closing `rfl` of `rw` does not do.
+  exact nodeFrameChange_comp_coord_tangentHom_comp_fderiv 𝒜 hr Ψ e he i (hdom w hw) ψ
 
 /-! ### The end component and its bound -/
 

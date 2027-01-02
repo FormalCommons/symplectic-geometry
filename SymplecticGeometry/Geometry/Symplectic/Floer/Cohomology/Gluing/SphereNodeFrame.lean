@@ -63,6 +63,15 @@ derivative of nonzero determinant, and injective; and it sends the disc into the
 `TauCeti.SobolevSection.exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball` asks of the
 coordinate in which a sphere component is read.
 
+By the chain rule, the derivative of `φ` is the derivative of the chart at `p_w` composed with
+that of the Möbius transformation (`GluingParam.fderiv_sphereNodeChartCoord`). So a one-form `ψ`
+of the sphere, read in the chart `i` at `φ w`, composed with the derivative of `φ` and followed by
+the change of frame, is `ψ p_w` composed with the derivative of the Möbius transformation and read
+in the frame `Ψ` (`GluingParam.nodeFrameChange_comp_coord_tangentHom_comp_fderiv`): the
+trivializations of the chart cancel against their inverses, which makes the result independent
+of the chart. The cancellation follows the steps of Tau Ceti's
+`TauCeti.FiniteBundleAtlas.coord_tangentHom_comp_mfderiv`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nodeFrameChange`: the change of frame
@@ -92,6 +101,11 @@ coordinate in which a sphere component is read.
   `mapsTo_sphereNodeChartCoord_closedBall`: that domain contains a closed disc of centred
   coordinates in the domain of the chart, and the chart coordinate sends the disc into the chart
   image.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.fderiv_sphereNodeChartCoord`: the
+  derivative of the chart coordinate, by the chain rule through the Möbius transformation.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `nodeFrameChange_comp_coord_tangentHom_comp_fderiv`: a one-form read in the chart `i`, pulled
+  back by the chart coordinate and read in the frame `Ψ`, does not depend on the chart.
 
 ## References
 
@@ -309,6 +323,31 @@ theorem det_fderiv_sphereNodeChartCoord_ne_zero {w : ℂ}
   rw [mfderiv_eq_fderiv] at h
   exact ContinuousLinearMap.isInvertible_iff_det_ne_zero.1 h
 
+/-- **The derivative of the chart coordinate, by the chain rule.** At a point `w` of its domain,
+the derivative of the chart coordinate is the derivative of the chart `i` at the image of `w`
+under the Möbius transformation `StableCurve.TreeCurve.centeredMoebius` of `e`, composed with the
+derivative of that transformation at `w`. -/
+theorem fderiv_sphereNodeChartCoord {w : ℂ} (hw : w ∈ sphereNodeChartDomain 𝒜 e he i) :
+    fderiv ℝ (sphereNodeChartCoord 𝒜 e he i) w =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ((𝒜 ⟨_, he⟩).chart i)
+          ((0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ)) ∘L
+        mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+          (fun w : ℂ ↦ (0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ))
+          w := by
+  have hm : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+      (fun w : ℂ ↦ (0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ)) w := by
+    simpa only [(0 : x.GluingParam).deformDomain.snd_centeredPoint e] using
+      ((0 : x.GluingParam).deformDomain.contMDiff_snd_centeredPoint e (n := 1)).mdifferentiable
+        one_ne_zero w
+  have hc := mfderiv_comp (I' := 𝓘(ℝ, ℂ)) w
+    (mdifferentiableAt_atlas (chart_mem_atlas _ _)
+      (centeredMoebius_smul_mem_chart_source 𝒜 e he i hw)) hm
+  rw [mfderiv_eq_fderiv] at hc
+  rw [funext (sphereNodeChartCoord_eq_chart_smul 𝒜 e he i)]
+  -- `mfderiv_eq_fderiv` writes the derivative between the identifications
+  -- `NormedSpace.fromTangentSpace` of `ℂ` with its tangent spaces, which are the identity.
+  exact hc
+
 /-- The chart coordinate is injective on its domain. -/
 theorem injOn_sphereNodeChartCoord :
     InjOn (sphereNodeChartCoord 𝒜 e he i) (sphereNodeChartDomain 𝒜 e he i) := fun w hw w' hw' h ↦ by
@@ -324,6 +363,64 @@ theorem mapsTo_sphereNodeChartCoord_closedBall {ρ₀ : ℝ}
       ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
     MapsTo (sphereNodeChartCoord 𝒜 e he i) (Metric.closedBall 0 ρ₀) ((𝒜 ⟨_, he⟩).image i) :=
   fun w hw ↦ (𝒜 ⟨_, he⟩).mem_image.2 ⟨_, hdom w hw, (sphereNodeChartCoord_def 𝒜 e he i w).symm⟩
+
+/-- **A one-form of the sphere, read in the chart `i` and then in the frame of the node.** Let the
+point `p` of centred coordinate `w` of `e` lie in the domain of the chart `i` of `𝒜 a`, and let
+`ψ` be a one-form of the sphere `a` with values in the fibres of `𝒜 a`. The reading of `ψ` in the
+chart `i` of the one-form atlas, at the chart coordinate `φ w` of `p`, composed with the
+derivative of `φ` at `w` and followed by the change of frame `nodeFrameChange` at `w`, is `ψ p`
+composed with the derivative at `w` of the Möbius transformation
+`StableCurve.TreeCurve.centeredMoebius` of `e`, read in `E` by `pullbackFiberEquivModel (f a)` at
+`p` and then in `F` by the inverse of `Ψ` at the point `GluingParam.centeredIncl` over `w`. So it
+does not depend on the chart `i`. -/
+theorem nodeFrameChange_comp_coord_tangentHom_comp_fderiv {w : ℂ}
+    (hw : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
+    (ψ : ∀ z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ]
+      ((σ.J ((x.flowLine (x.domain.attachedIndex
+        (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).curve
+          (OnePoint.cylinderCoord (x.domain.attachmentPoint
+            (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)).pullbackComplexStructure
+              (f ⟨_, he⟩)).Fiber z) :
+    nodeFrameChange 𝒜 hr Ψ e he i w ∘L
+        ((𝒜 ⟨_, he⟩).tangentHom.coord i ψ (sphereNodeChartCoord 𝒜 e he i w) ∘L
+          fderiv ℝ (sphereNodeChartCoord 𝒜 e he i) w) =
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
+        ((σ.J ((x.flowLine (x.domain.attachedIndex (flagPoint
+          (0 : x.GluingParam).deformDomain.data e).1)).curve (OnePoint.cylinderCoord
+            (x.domain.attachmentPoint (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)
+              ).pullbackFiberEquivModel (f ⟨_, he⟩)
+                ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 : _ →L[ℝ] E) ∘L
+          ψ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∘L
+            mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+              (fun w : ℂ ↦ (0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ))
+              w := by
+  have hsrc := (𝒜 ⟨_, he⟩).dom_subset_chart_source i hw
+  have hsymm : ((𝒜 ⟨_, he⟩).chart i).symm (sphereNodeChartCoord 𝒜 e he i w) =
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 := by
+    rw [sphereNodeChartCoord_def]
+    exact ((𝒜 ⟨_, he⟩).chart i).left_inv hsrc
+  -- The derivative of the chart is the trivialization of the tangent bundle at its centre.
+  have hchart : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ((𝒜 ⟨_, he⟩).chart i)
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 =
+      (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) ((𝒜 ⟨_, he⟩).center i)).continuousLinearMapAt ℝ
+        ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 := by
+    rw [TangentBundle.continuousLinearMapAt_trivializationAt hsrc, extChartAt_coe,
+      modelWithCornersSelf_coe, Function.id_comp]
+  have hb : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
+      (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) ((𝒜 ⟨_, he⟩).center i)).baseSet := by
+    rwa [TangentBundle.trivializationAt_baseSet]
+  rw [FiniteBundleAtlas.coord_tangentHom, fderiv_sphereNodeChartCoord 𝒜 e he i
+      ((mem_sphereNodeChartDomain_iff 𝒜 e he i).2 hsrc), nodeFrameChange_def, hsymm,
+    ← (0 : x.GluingParam).deformDomain.snd_centeredPoint e w, hchart]
+  ext v
+  simp only [ContinuousLinearMap.inCoordinates, ContinuousLinearMap.coe_comp, Function.comp_apply]
+  -- The trivializations of the chart `i`, of the fibres and of the tangent bundle, cancel against
+  -- their inverses. As in `contDiffOn_nodeFrameChange`, the lemma does not rewrite here, where a
+  -- branch of `x.domain` stands for one of the moved domain; the two sides agree once applied.
+  exact congrArg _ (congrArg _
+    ((Bundle.Trivialization.symmL_continuousLinearMapAt (R := ℝ) _
+      ((𝒜 ⟨_, he⟩).dom_subset_baseSet i hw) _).trans
+      (congrArg _ (Bundle.Trivialization.symmL_continuousLinearMapAt (R := ℝ) _ hb _))))
 
 variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)]
   [Fact (2 < r)]
