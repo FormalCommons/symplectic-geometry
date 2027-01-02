@@ -22,10 +22,6 @@ file builds the isomorphism that the compatibility `isoLE` of an implicit atlas 
 * `FlowModule.strataPullbackAtlasIndexEquiv_inclusion`: for strata `s ≤ s'` of a pullback,
   `strataPullbackAtlasIndexEquiv` commutes with the inclusions of index sets
   (`Stratum.atlasIndex.mapEquiv_inclusion`).
-* `FlowCategoryDiagram.ImplicitAtlas.pullbackCastDimComapIso 𝒜 f s`: over a stratum `s` of
-  `D.pullback f`, the isomorphism that undoes the change of poset and of dimension of
-  `pullbackStrat`, with order isomorphism `FlowModule.iicPullbackOrderIso s`
-  (`pullbackCastDimComapIso_orderIso`).
 * `FlowCategoryDiagram.ImplicitAtlas.iUnion_footprint_relabel_pullback_inclusion` and
   `FlowCategoryDiagram.ImplicitAtlas.iUnion_footprint_pullbackAtlas_inclusion`: for strata
   `s ≤ s'` of `D.pullback f`, the regular footprints over `s` at the finite sets of indices over
@@ -37,13 +33,13 @@ file builds the isomorphism that the compatibility `isoLE` of an implicit atlas 
 
 ## Implementation notes
 
-The isomorphism `pullbackCastDimComapIso` at the larger stratum is restricted to the closed
-stratum of the smaller one with `Iso.restrictOfEq`, since its order isomorphism sends that stratum
-to the image of the smaller one only up to a propositional equality. Relabelling commutes with
-transport by `transport_relabel`, which enters twice as an `Iso.ofEq`, as this file does not see
-the bodies of `relabel` and `restrictCellLikeStratification`. The proof of the order isomorphism
-goes through each isomorphism of the composite with `apply`, as that of `isoLE_restrict_orderIso`
-does.
+The isomorphism `pullbackCastDimComapIso` of `Pullback.lean` at the larger stratum is restricted
+to the closed stratum of the smaller one with `Iso.restrictOfEq`, since its order isomorphism sends
+that stratum to the image of the smaller one only up to a propositional equality. Relabelling
+commutes with transport by `transport_relabel`, which enters twice as an `Iso.ofEq`, as this file
+does not see the bodies of `relabel` and `restrictCellLikeStratification`. The proof of the order
+isomorphism goes through each isomorphism of the composite with `apply`, as that of
+`isoLE_restrict_orderIso` does.
 
 ## References
 
@@ -87,28 +83,6 @@ open FlowModule (strataPullbackAtlasIndexEquiv atlasDim_strataPullbackOrderIso
 
 variable {Z Y : SemiSSet.{w}} {D : FlowCategoryDiagram.{w, w, w} Z} {k : Type w} [CommRing k]
   (𝒜 : D.ImplicitAtlas k) (f : Y ⟶ Z) {t : Triple (D.pullback f).P}
-
-open Classical CellLikeStratification in
-/-- Over a stratum `s` of `D.pullback f`, the stratification that `pullbackStrat f s` transports is
-isomorphic to the cell-like stratification of `𝒜` over the image of `s`, relabelled along
-`strataPullbackAtlasIndexEquiv`: the change of dimension and the change of poset are undone
-(`castDimIso`, `comapIso`). Transported along `pullbackHomeomorph s`, it is `pullbackStratIso`. -/
-noncomputable def pullbackCastDimComapIso (s : (D.pullback f).strata t) :
-    ((((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
-      (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
-      (atlasDim_iicPullbackOrderIso s) (OrderIso.preimage_lowerSetIio_top _)).castDim
-      (atlasDim_strataPullbackOrderIso s)).Iso
-      ((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
-        (𝒜.iUnion_footprint_pullback f s)) :=
-  (castDimIso _ _).trans (comapIso _ _ _ _)
-
-open Classical CellLikeStratification Iso in
-/-- The order isomorphism of `pullbackCastDimComapIso f s` is `FlowModule.iicPullbackOrderIso s`. -/
-@[simp]
-theorem pullbackCastDimComapIso_orderIso (s : (D.pullback f).strata t) :
-    (𝒜.pullbackCastDimComapIso f s).orderIso = FlowModule.iicPullbackOrderIso s := by
-  rw [pullbackCastDimComapIso, trans_orderIso, castDimIso_orderIso, comapIso_orderIso,
-    OrderIso.refl_trans]
 
 open Classical in
 /-- For strata `s ≤ s'` of `D.pullback f`, the regular footprints of the relabelled atlas of `𝒜`
