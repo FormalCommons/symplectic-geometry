@@ -20,6 +20,8 @@ Lemmas about heterogeneous equality and existential statements that complement t
   `congr_arg_heq`.
 * `Prod.fst_cast`, `Prod.snd_cast`: casting a pair along an equality of indices casts its
   components.
+* `Prod.heq_of_fst_heq_of_snd_heq`: pairs over equal indices with heterogeneously equal
+  components are heterogeneously equal.
 * `exists_and_imp_of_imp`: a witness that exists under a hypothesis `p` can be taken
   independent of `p`, when some witness satisfies the side condition.
 -/
@@ -45,6 +47,14 @@ theorem Prod.snd_cast {α : Sort*} {A B : α → Type*} {i j : α} (h : i = j) (
     (cast (congrArg (fun k => A k × B k) h) x).2 = cast (congrArg B h) x.2 := by
   subst h
   rfl
+
+/-- Two pairs in `A i × B k` and `A i' × B k'` are heterogeneously equal when `i = i'`,
+`k = k'`, and their first and their second components are heterogeneously equal. -/
+theorem Prod.heq_of_fst_heq_of_snd_heq {α β : Sort*} {A : α → Type*} {B : β → Type*}
+    {i i' : α} {k k' : β} {x : A i × B k} {y : A i' × B k'} (hi : i = i') (hk : k = k')
+    (h₁ : x.1 ≍ y.1) (h₂ : x.2 ≍ y.2) : x ≍ y := by
+  subst hi hk
+  exact heq_of_eq (Prod.ext (eq_of_heq h₁) (eq_of_heq h₂))
 
 /-- If, under a hypothesis `p`, some `x` satisfies `C x ∧ R x`, and some `d` satisfies `C d`,
 then some `x` satisfies `C x` and, under `p`, `R x`. -/
