@@ -193,8 +193,7 @@ inductive NodeSideRegular (e : x.domain.Flag × Bool) : Prop
       (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
         (trivializationAt E (TangentSpace I) y₀).baseSet)
       (hΨ : ContDiffOn ℝ 1 (fun w ↦
-        ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-            ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+        ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
           (trivializationAt E (TangentSpace I) y₀).symmL ℝ
             (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U)
   | cylinder (i : Fin (x.domain.length + 1))
@@ -238,8 +237,9 @@ theorem NodeSideRegular.exists_anchoredEndENorm_nodeEndSectionL_le [FiniteDimens
         (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u))
         (sphereNodeSection 𝒜 Φ κ r hr Ψ e u ∘ Complex.neckExp ρ₀) {st | 0 ≤ st.1} :=
       fun st hst ↦ neckFrameSection_eq_sphereNodeSection_comp_neckExp 𝒜 Φ κ r hr Ψ e hρ₀
-        (fun w _ _ ↦ sobolevGluedFieldZeroL_glueIncl hr hu
-          (hpt _ ((0 : x.GluingParam).deformDomain.fst_centeredPoint e w))) hst
+        (fun w _ _ ↦ glueIncl_centeredPoint (0 : x.GluingParam) hr e w ▸
+          sobolevGluedFieldZeroL_glueIncl hr hu
+            (hpt _ ((0 : x.GluingParam).deformDomain.fst_centeredPoint e w))) hst
     have hfun := nodeEndSectionL_eq_comp_neckExp_max 𝒜 Φ κ r hr Ψ ρ₀ heq
     obtain ⟨hc, hd, -⟩ := mem_anchoredEndSpace_iff.1
       (mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max 𝒜 Φ κ r hr Ψ e he i hrt y₀ hρ₀
