@@ -30,10 +30,11 @@ file builds the isomorphism that the compatibility `isoLE` of an implicit atlas 
 
 ## Implementation notes
 
-The isomorphism `pullbackCastDimComapIso` of `Pullback.lean` at the larger stratum is restricted
-to the closed stratum of the smaller one with `Iso.restrictOfEq`, since its order isomorphism sends
-that stratum to the image of the smaller one only up to a propositional equality. Relabelling
-commutes with transport by `CellLikeStratification.transportRelabelIso`, which enters three times.
+The isomorphism `pullbackCastDimComapIso` of `Pullback/Basic.lean` at the larger stratum is
+restricted to the closed stratum of the smaller one with `Iso.restrictOfEq`, since its order
+isomorphism sends that stratum to the image of the smaller one only up to a propositional equality.
+Relabelling commutes with transport by `CellLikeStratification.transportRelabelIso`, which enters
+three times.
 The proof of the order isomorphism goes through each isomorphism of the composite with `apply`, as
 that of `isoLE_restrict_orderIso` does.
 
