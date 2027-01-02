@@ -101,7 +101,7 @@ derivative `D` on `Ω` that lies in `Lʳ(Ω)`:
 * `‖D'‖_{Lʳ(Ω)} ≤ A ‖D‖_{Lʳ(Ω)} + B M` for every `M` with `‖v w‖ ≤ M` on `K`;
 * `‖T w (v w)‖ ≤ A ‖v w‖` on `K`.
 
-One may take for `A` a bound of `‖T‖` on `K`, and for `B` a bound of `‖DT‖` on `K` times
+The proof takes for `A` a bound of `‖T‖` on `K`, and for `B` a bound of `‖DT‖` on `K` times
 `μ(Ω)^{1/r}`. -/
 theorem exists_hasWeakFDerivOn_clm_apply_eLpNorm_le {r : ℝ≥0∞} (hr : 1 ≤ r) {K U : Set E}
     {Ω : Opens E} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) (hΩK : (Ω : Set E) ⊆ K)
