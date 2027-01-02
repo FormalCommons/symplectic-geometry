@@ -28,7 +28,9 @@ flow category diagram needs.
 * `Stratum.place_translate`: the places of the translate of a stratum are the translates of its
   places. As translating strata is monotone (`Stratum.translate_mono`, in
   `FlowCategory/Basic.lean`), it carries the places above `s` to places above the translate of `s`
-  (`Stratum.mapsTo_translate_placesAbove`).
+  (`Stratum.mapsTo_translate_placesAbove`). The factors of the translate of a stratum are the
+  translates of its factors (`Stratum.factor_translate`), and translating strata reflects their
+  order when every `h +ᵥ ·` is injective (`Stratum.translate_le_translate_iff`).
 * `Stratum.atlasIndex.translate Abar a a_vadd h eA s`: for equivalences
   `eA t : Abar t ≃ Abar (t.translate a a_vadd h)`, the embedding of the index set over `s` into
   that over the translate of `s`, when every `h +ᵥ ·` is injective: the relabelling
@@ -224,6 +226,23 @@ lemma mapsTo_translate_placesAbove (s : Stratum t) :
   obtain ⟨s', hs, i, rfl⟩ := mem_placesAbove_iff.1 hx
   rw [← place_translate]
   exact place_mem_placesAbove (translate_mono a a_vadd h hs) i
+
+/-- The factors of the translate of a stratum are the translates of its factors. -/
+@[simp]
+lemma factor_translate (s : Stratum t) (i : Fin s.m) :
+    (s.translate a a_vadd h).factor i = (s.factor i).translate a a_vadd h :=
+  (triple_place (s.translate a a_vadd h) i).symm.trans <| by
+    rw [place_translate, Triple.Place.triple_translate, triple_place]
+
+/-- Translating strata reflects the order when every map `h +ᵥ ·` of generators is injective. -/
+@[simp]
+lemma translate_le_translate_iff [∀ z, IsLeftCancelVAdd H (P.P z)] {s s' : Stratum t} :
+    s.translate a a_vadd h ≤ s'.translate a a_vadd h ↔ s ≤ s' := by
+  have hinj : Function.Injective
+      (Sigma.map (β₂ := fun v ↦ P.P (vertex t.σ v)) id fun _ ↦ (h +ᵥ ·)) :=
+    Function.injective_id.sigma_map fun _ _ _ e ↦ IsLeftCancelVAdd.left_cancel _ _ _ e
+  rw [le_iff, le_iff, vertices_translate, vertices_translate, cuts_translate, cuts_translate]
+  exact and_congr Iff.rfl (Set.image_subset_image_iff hinj)
 
 end VAdd
 
