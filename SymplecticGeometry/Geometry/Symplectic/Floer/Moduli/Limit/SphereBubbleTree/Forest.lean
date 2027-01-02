@@ -930,20 +930,10 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
           |>.map_isFullSubtreeEmbedding (m.isFullSubtreeEmbedding_ιK b)).mono injective_id
           (fun _ _ h ↦ ⟨h.of_isAncestor (isAncestor_of_parent_eq_some b.property.1), h.1⟩)
           (fun _ _ _ _ ↦ trivial) fun _ _ _ _ _ _ _ _ _ ↦ trivial
-    let C := fun i ↦ Classical.choice (isConstRescaledLevelsAcross_def.1 (hG i))
-    -- Every tree of rescaled differences has a point, so its source is owned by its piece.
-    have hown : ∀ i k, Own i ((C i).s k) := fun i k ↦
-      have ⟨j⟩ := ((C i).isRescalingTree k).nonempty
-      ((C i).source_zQ k j).2
-    let C' : ∀ i, m.R.ConstRescaledLevelsAcross m.U (Ψ ∘ φ)
-        (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) (fun _ _ _ ↦ True)
-        (fun _ _ _ _ _ _ _ _ ↦ True) (Gp i) := fun i ↦
-      { C i with source_zQ := fun k j ↦ ((C i).source_zQ k j).1 }
     refine .inl ⟨m.R, m.U, D', ι', ⋃ i, Gp i, ⟨m.isStablePseudoholomorphic,
       m.hasSameSpheres.trans hsame, fun d _ ↦ hι'U d, hι'D⟩, fun X ↦ ?_,
-      isConstRescaledLevelsAcross_def.2 ⟨ConstRescaledLevelsAcross.iUnion C' fun i j hij ↦
-        ⟨fun k₁ k₂ hs ↦ (hij (hOwn i j _ (hown i k₁) (hs ▸ hown j k₂))).elim,
-          fun _ _ _ _ _ _ _ _ _ _ ↦ trivial⟩⟩⟩
+      IsConstRescaledLevelsAcross.iUnion_of_disjoint hG hOwn
+        fun _ _ _ _ _ _ _ _ _ _ _ _ _ ↦ trivial⟩
     rcases m.levels X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
     · -- A level of the fixed tree of `a`.
       obtain ⟨c', hc'⟩ := hι'T a rfl c
