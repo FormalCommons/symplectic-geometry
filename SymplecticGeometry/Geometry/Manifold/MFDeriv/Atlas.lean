@@ -21,7 +21,9 @@ in an extended chart whose source contains its value
 differentiability of Tau Ceti's `ContMDiffAt.contDiffAt_extChartAt_comp`. In the other
 direction, a function on the manifold that is differentiable on a set `Ω` is differentiable in
 the chart on the part of the chart target that the inverse chart sends into `Ω`
-(`MDifferentiableOn.differentiableOn_comp_extChartAt_symm`).
+(`MDifferentiableOn.differentiableOn_comp_extChartAt_symm`). When the model is the vector space
+itself, the same holds through the inverse of any chart of the maximal atlas
+(`MDifferentiableOn.differentiableOn_comp_symm_of_mem_maximalAtlas`).
 
 For a partial homeomorphism `e` that is differentiable with differentiable inverse, Mathlib's
 `OpenPartialHomeomorph.MDifferentiable.mfderiv` packages its derivative at a point `x` of its
@@ -41,6 +43,8 @@ partial homeomorphisms that are only differentiable with differentiable inverse.
   contains its value.
 * `MDifferentiableOn.differentiableOn_comp_extChartAt_symm`: a function differentiable on `Ω` is
   differentiable in the extended chart at `p` on the part of the target sent into `Ω`.
+* `MDifferentiableOn.differentiableOn_comp_symm_of_mem_maximalAtlas`: the same through the inverse
+  of a chart of the maximal atlas, for a manifold modelled on a normed space.
 * `OpenPartialHomeomorph.MDifferentiable.coe_mfderiv`: the equivalence is the derivative of `e`.
 * `OpenPartialHomeomorph.MDifferentiable.coe_mfderiv_symm`: its inverse is the derivative of
   `e.symm`.
@@ -85,6 +89,20 @@ theorem MDifferentiableOn.differentiableOn_comp_extChartAt_symm {𝕜 : Type*}
       ((extChartAt I p).target ∩ (extChartAt I p).symm ⁻¹' Ω) :=
   mdifferentiableOn_iff_differentiableOn.1 <|
     hf.comp (mdifferentiableOn_extChartAt_symm.mono Set.inter_subset_left) fun _ hz ↦ hz.2
+
+/-- On a manifold modelled on a normed space `E`, a function differentiable on `Ω` is
+differentiable, read through the inverse of a chart `e` of the maximal atlas, on the part of the
+target of `e` that `e.symm` sends into `Ω`. -/
+theorem MDifferentiableOn.differentiableOn_comp_symm_of_mem_maximalAtlas {𝕜 : Type*}
+    [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+    {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(𝕜, E) 1 M] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace 𝕜 F] {f : M → F} {Ω : Set M}
+    (hf : MDifferentiableOn 𝓘(𝕜, E) 𝓘(𝕜, F) f Ω) {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M) :
+    DifferentiableOn 𝕜 (f ∘ e.symm) (e.target ∩ e.symm ⁻¹' Ω) :=
+  mdifferentiableOn_iff_differentiableOn.1 <|
+    hf.comp (((contMDiffOn_symm_of_mem_maximalAtlas he).mdifferentiableOn one_ne_zero).mono
+      Set.inter_subset_left) fun _ hz ↦ hz.2
 
 namespace OpenPartialHomeomorph.MDifferentiable
 
