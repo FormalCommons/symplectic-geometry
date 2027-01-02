@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.RealChart
-import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 
