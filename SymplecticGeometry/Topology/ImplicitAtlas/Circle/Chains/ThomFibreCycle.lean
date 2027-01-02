@@ -238,7 +238,7 @@ omit [IsEmpty (forget.obj P).snd] in
 /-- The orbit map `u ↦ u • v` of `v`, as a map of pairs from the unit circle of `ULift ℂ` with
 empty subspace to $(E(Y), E(Y'))$. -/
 private def orbitPairMap :
-    TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle)) ⟶
+    TopPair.ofSubsetEmpty (ULift.{u} Circle) ⟶
       (total ⋙ forget).obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom (X := TopCat.of (ULift.{u} Circle))
     (Y := (forget.obj (total.obj P)).fst) ⟨fun y ↦ y.down • v,
@@ -252,7 +252,7 @@ private lemma orbitPairMap_fst_apply (y : ULift.{u} Circle) :
 /-- The constant map at $\pi(v)$, as a map of pairs from the point with empty subspace to the
 Borel pair $(B(Y), B(Y'))$. -/
 private def pointPairMap :
-    TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1}) ⟶ base.obj P :=
+    TopPair.ofSubsetEmpty PUnit.{u + 1} ⟶ base.obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
     (TopPair.Hom.fst (circleBorel.app P) v))) (Set.mapsTo_empty _ _)
 

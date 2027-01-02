@@ -50,6 +50,11 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   (`TopPair.toOfSubset_fst`), it is the only such map of pairs (`TopPair.eq_toOfSubset`), and
   `TopPair.comp_toOfSubset` and `TopPair.toOfSubset_comp_ofSubsetMap` compose it with maps of
   pairs on either side.
+* `TopPair.ofSubsetEmpty`: the pair `(T, ∅)` of a topological space `T` and its empty subset,
+  typed so that its ambient space is `T` up to reducible unfolding, with its ambient space
+  (`TopPair.ofSubsetEmpty_fst`) and the instance `TopPair.isEmpty_ofSubsetEmpty_snd` saying that
+  its subspace is empty. Mathlib's `TopPair.ofTopCat` is the same pair with the empty type as
+  subspace; this one is a pair `TopPair.ofSubset`, so the maps of pairs built from subsets apply.
 * `TopPair.ofSubsetEmptyFst` and `TopPair.ofSubsetEmptyZeroSection`: the first projection
   `X × V → X` and the zero section `x ↦ (x, 0)`, as maps of pairs with empty subspaces, with
   their maps of ambient spaces (`TopPair.ofSubsetEmptyFst_fst`,
@@ -442,14 +447,31 @@ theorem toOfSubset_comp_ofSubsetMap {Z : TopCat.{w}} {C : Set Z} (k : Y ⟶ Z)
 
 end toOfSubset
 
+section ofSubsetEmpty
+
+variable (T : Type w) [TopologicalSpace T]
+
+/-- The pair `(T, ∅)` of a topological space `T` and its empty subset. Its subset is typed
+`∅ : Set T`, not `∅ : Set (TopCat.of T)`, so that its ambient space is `T` up to reducible
+unfolding, and point lemmas about maps of pairs out of it or into it match under `simp`. -/
+abbrev ofSubsetEmpty : TopPair.{w} :=
+  ofSubset (X := TopCat.of T) (∅ : Set T)
+
+/-- The ambient space of the pair `(T, ∅)` is `T`. -/
+theorem ofSubsetEmpty_fst : (ofSubsetEmpty T).fst = TopCat.of T := (rfl)
+
+/-- The subspace of the pair `(T, ∅)` is empty. -/
+instance isEmpty_ofSubsetEmpty_snd : IsEmpty (ofSubsetEmpty T).snd :=
+  inferInstanceAs (IsEmpty (∅ : Set T))
+
+end ofSubsetEmpty
+
 section ofSubsetEmptyProd
 
 variable (X V : Type w) [TopologicalSpace X] [TopologicalSpace V]
 
 /-- The first projection `X × V → X`, as a map of pairs with empty subspaces. -/
-noncomputable def ofSubsetEmptyFst :
-    ofSubset (X := TopCat.of (X × V)) (∅ : Set (X × V)) ⟶
-      ofSubset (X := TopCat.of X) (∅ : Set X) :=
+noncomputable def ofSubsetEmptyFst : ofSubsetEmpty (X × V) ⟶ ofSubsetEmpty X :=
   ofSubsetMap (TopCat.ofHom ContinuousMap.fst) (Set.mapsTo_empty _ _)
 
 /-- On ambient spaces, `TopPair.ofSubsetEmptyFst` is the first projection. -/
@@ -465,9 +487,7 @@ theorem ofSubsetEmptyFst_fst_apply (x : X × V) : Hom.fst (ofSubsetEmptyFst X V)
   exact TopCat.ofHom_apply _ _
 
 /-- The zero section `x ↦ (x, 0)` of `X × V`, as a map of pairs with empty subspaces. -/
-noncomputable def ofSubsetEmptyZeroSection [Zero V] :
-    ofSubset (X := TopCat.of X) (∅ : Set X) ⟶
-      ofSubset (X := TopCat.of (X × V)) (∅ : Set (X × V)) :=
+noncomputable def ofSubsetEmptyZeroSection [Zero V] : ofSubsetEmpty X ⟶ ofSubsetEmpty (X × V) :=
   ofSubsetMap (TopCat.ofHom ((ContinuousMap.id X).prodMk (ContinuousMap.const X (0 : V))))
     (Set.mapsTo_empty _ _)
 
