@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Complex.Double
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
+import SymplecticGeometry.CategoryTheory.Preadditive.Biproducts
 
 /-!
 # The stratified virtual complex
@@ -326,9 +327,11 @@ theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
     ι_stratifiedVirtualDoubleComplexXIso_inv_assoc, stratifiedVirtualDoubleComplex_obj_d,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← NatTrans.comp_app_assoc]
   -- split `stratifiedVirtualColumnD` into its components, one for each stratum `t` of
-  -- dimension `dim s + 1`, by inserting `𝟙 = ∑ π t ≫ ι t` of the target biproduct
-  rw [← Category.comp_id (stratifiedVirtualColumnD o hΓ B (dim s)), ← biproduct.total]
-  simp only [Preadditive.comp_sum, NatTrans.app_sum, Preadditive.sum_comp, HomologicalComplex.sum_f]
+  -- dimension `dim s + 1`, by writing it as its composite with `𝟙` of the target biproduct
+  rw [← Category.comp_id (stratifiedVirtualColumnD o hΓ B (dim s)),
+    biproduct.comp_eq_sum (stratifiedVirtualColumnD o hΓ B (dim s))]
+  simp only [Category.comp_id, Category.assoc, Preadditive.comp_sum, NatTrans.app_sum,
+    Preadditive.sum_comp, HomologicalComplex.sum_f]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   -- the component of `t` is the stratum map from `s` to `t` if `s < t`, and zero otherwise
   rw [ι_stratifiedVirtualColumnD_π_assoc, stratifiedVirtualComplexι_eq o hΓ B K t.val t.property

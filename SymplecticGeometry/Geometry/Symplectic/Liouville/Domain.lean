@@ -12,6 +12,8 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Topology.Compactness.Normed
@@ -71,6 +73,8 @@ Every point of the end `(s, x)`, `s > 0`, flows back into `W` in time `-s`.
   the Liouville field of the completion at `(s, x)` is `g' s`.
 * `SymplecticGeometry.IsStrongFilling.setOfPred_endCoordComp_nonpos`: its sublevel `{· ≤ 0}` is the
   image of `W` when, on `(-ε, ∞)`, `g s ≤ 0` holds exactly for `s ≤ 0`.
+* `SymplecticGeometry.IsStrongFilling.isSmoothEmbedding_toCompletion_comp`: a smooth embedding
+  of a boundaryless manifold into the interior of `W` is still one into the completion.
 * `SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_toCompletion_comp_iff`: a curve in the
   interior of `W` is an integral curve of the restriction of `Y` exactly when its image in the
   completion is one of `Ŷ`.
@@ -406,6 +410,21 @@ theorem isSmoothEmbedding_toCompletion_comp_subtypeVal :
       (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) :=
   h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isSmoothEmbedding (by simp)
     (h.injective_toCompletion.comp Subtype.val_injective)
+
+/-- A smooth embedding `L : M → W`, from a boundaryless manifold, with values in the interior of
+`W` stays a smooth embedding when followed by the inclusion of `W` in the completion. -/
+theorem isSmoothEmbedding_toCompletion_comp {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+    [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] {L : M → W}
+    (hL : Manifold.IsSmoothEmbedding I (𝓡∂ (n + 1)) ∞ L)
+    (hLint : ∀ x, L x ∈ (𝓡∂ (n + 1)).interior W) :
+    Manifold.IsSmoothEmbedding I (𝓡 (n + 1)) ∞ (h.toCompletion ∘ L) := by
+  have := h.isSmoothEmbedding_toCompletion_comp_subtypeVal.comp
+    (((𝓡∂ (n + 1)).interiorOpensDiffeomorph W ∞).isSmoothEmbedding_comp (by simp)
+      (hL.codRestrict _ fun x ↦ (𝓡∂ (n + 1)).mem_interiorOpens_iff_mem_interior.2 (hLint x)))
+    (by simp)
+  rwa [Function.comp_assoc, ← Function.comp_assoc Subtype.val,
+    ModelWithCorners.subtypeVal_comp_interiorOpensDiffeomorph] at this
 
 /-- The inclusion of the interior of `W` in the completion sends the restriction of `Y` to the
 interior to the Liouville field of the completion. -/
