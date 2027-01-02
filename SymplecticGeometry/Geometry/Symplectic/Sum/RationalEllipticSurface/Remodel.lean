@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface
 import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.AffineCoordinate
 import SymplecticGeometry.Geometry.Symplectic.Sum.RationalEllipticSurface.FibreComplement
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.SmoothEmbedding
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The rational elliptic surface on a real model, with a framed standard torus
@@ -143,9 +144,9 @@ theorem mpullback_diffeomorph_symplecticForm :
 
 /-- The form of the rational elliptic surface on the model `E` is symplectic. -/
 theorem isSymplectic_symplecticForm : (symplecticForm e p).IsSymplectic :=
-  ((diffeomorph e).symm.isLocalDiffeomorph.isSymplectic_mpullback_iff
-      (diffeomorph e).symm.surjective).2
-    (rationalEllipticSurface.isSymplectic_symplecticForm.smul _ (torusScale_pos p).ne')
+  (rationalEllipticSurface.isSymplectic_symplecticForm.smul _
+    (torusScale_pos p).ne').isSymplectic_mpullback_of_isLocalDiffeomorph
+      (diffeomorph e).symm.isLocalDiffeomorph
 
 include e in
 /-- The standard torus `∀ i : Unit ⊕ Unit, AddCircle (p i)` has codimension two in
