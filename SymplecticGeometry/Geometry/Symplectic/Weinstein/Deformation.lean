@@ -49,11 +49,11 @@ interior, the members may have birth–death critical points.
 The strong filling pulls back by `SymplecticGeometry.IsStrongFilling.pullback`; the boundary and
 the interior are preserved by Mathlib's `Diffeomorph.preimage_boundary` and
 `Diffeomorph.preimage_interior`. On the charted interiors, `Φ` restricts to a diffeomorphism
-`Diffeomorph.restrictInterior` with the same differential as `Φ`
-(`Diffeomorph.mfderiv_restrictInterior`), which carries the restriction of `Y'` to the interior
-(Tau Ceti's `ModelWithCorners.restrictInterior`) back to that of the pull-back of `Y'`. So
-the function stays generalized Morse and the field gradient-like by
-`SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
+`Diffeomorph.restrictInterior`, which carries the restriction of `Y'` to the interior
+(Tau Ceti's `ModelWithCorners.restrictInterior`) back to that of the pull-back of `Y'`
+(`Diffeomorph.mpullback_restrictInterior`). So the function stays generalized Morse and the field
+gradient-like by `SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and
+`IsGradientLike.mpullback`.
 This follows `SymplecticGeometry.IsWeinsteinStructure.pullback` for boundaryless manifolds.
 
 The proofs of `SymplecticGeometry.IsWeinsteinDeformation.refl`, `comp`, `symm` and `pullback`
@@ -177,18 +177,7 @@ theorem IsWeinsteinDomain.of_iso {c : ℝ} (hW : IsWeinsteinDomain σ' Y' f' c)
     exact hW.mvfderiv_pos _ ((hb x).1 hx)
   · rw [hfψ]
     exact hW.isGeneralizedMorse.comp_isLocalDiffeomorph hψ
-  · rw [hfψ]
-    have hY : VectorField.mpullback 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1)))
-        𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) ψ ((𝓡∂ (n + 1)).restrictInterior Y') =
-        (𝓡∂ (n + 1)).restrictInterior (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ Y') := by
-      ext x : 1
-      rw [ModelWithCorners.restrictInterior_apply, VectorField.mpullback_apply,
-        VectorField.mpullback_apply, Φ.mfderiv_restrictInterior (by simp),
-        ModelWithCorners.restrictInterior_apply, Diffeomorph.coe_restrictInterior_apply]
-      -- The two sides differ only in the tangent spaces they are typed in, those of the charted
-      -- interior and those of `W'`: both are `ℝⁿ⁺¹`.
-      rfl
-    rw [← hY]
+  · rw [hfψ, ← Φ.mpullback_restrictInterior (by simp) Y']
     exact hW.isGradientLike.mpullback hψ.contMDiff fun x ↦ (hψ x).isInvertible_mfderiv (by simp)
 
 /-- A **deformation of Weinstein domains** on a manifold `W` with boundary is a family

@@ -9,11 +9,13 @@ public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Geometry.Manifold.Boundary.Invariance
+public import TauCeti.Geometry.Manifold.IntegralCurve.Interior
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 public import TauCeti.Geometry.Manifold.Orientation.Interior
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Orientation.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # Maps into the charted interior, and its identification with the open interior
@@ -70,6 +72,13 @@ section characterizes it and shows that every orientation of the interior arises
   `Diffeomorph.restrictBoundary_trans` (`TauCeti/Geometry/Manifold/Boundary/Diffeomorph.lean`);
   `Homeomorph.subtypeVal_comp_restrictInterior` and `Diffeomorph.subtypeVal_comp_restrictInterior`
   say that the restriction commutes with the inclusions.
+* `ModelWithCorners.restrictInterior_mpullback`: the restriction to the interior (Tau Ceti's
+  `ModelWithCorners.restrictInterior`) of the pull-back of a vector field along a map `f` is its
+  pull-back along `f ∘ Subtype.val`, since the restriction is the pull-back along the inclusion
+  (Tau Ceti's `ModelWithCorners.mpullback_subtypeVal_interior`) and pull-backs compose
+  (`VectorField.mpullback_comp_apply_of_right`). `Diffeomorph.mpullback_restrictInterior`: for a
+  diffeomorphism `Φ`, pulling back the restricted field along `Φ.restrictInterior` restricts the
+  pull-back along `Φ`.
 * `TauCeti.Manifold.Orientation.eq_interior_iff`: for an orientation `o` of `M`, Tau Ceti's
   `o.interior` is the only orientation of `I.interior M` from which the inclusion
   `I.interior M → M` preserves orientation into `o` at every point.
@@ -295,6 +304,43 @@ theorem mfderiv_restrictInterior (Φ : M ≃ₘ^n⟮I, I⟯ N) (hn : n ≠ 0) (x
   exact ((I.hasMFDerivAt_subtypeVal_comp_iff).1 h).mfderiv
 
 end Diffeomorph
+
+section VectorField
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M N : Type*} [TopologicalSpace M]
+  [ChartedSpace H M] [TopologicalSpace N]
+
+/-- **Restricting a pull-back to the interior.** If `f : M → N` is differentiable at every
+interior point of `M`, the restriction to Tau Ceti's charted interior `I.interior M` of the
+pull-back of a vector field `V` along `f` is the pull-back of `V` along `f` read on the
+interior, `f ∘ Subtype.val`. -/
+theorem ModelWithCorners.restrictInterior_mpullback {E' H' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [ChartedSpace H' N]
+    {f : M → N} (hf : ∀ x : I.interior M, MDifferentiableAt I J f x)
+    (V : Π y : N, TangentSpace J y) :
+    I.restrictInterior (VectorField.mpullback I J f V) =
+      VectorField.mpullback 𝓘(ℝ, E) J (f ∘ Subtype.val) V := by
+  funext x
+  rw [← I.mpullback_subtypeVal_interior, VectorField.mpullback_comp_apply_of_right (hf x)
+    ((I.isLocalDiffeomorph_subtypeVal_interior' (n := 1) x).isInvertible_mfderiv one_ne_zero)]
+
+/-- **Restricting a pull-back along a diffeomorphism to the interiors.** For a `C^n`
+diffeomorphism `Φ : M → N`, `n ≠ 0`, the pull-back along the restriction `Φ.restrictInterior` of
+`Φ` to the interiors of the restriction of a vector field `V` on `N` to the interior of `N` is
+the restriction to the interior of `M` of the pull-back of `V` along `Φ`. -/
+theorem Diffeomorph.mpullback_restrictInterior [ChartedSpace H N] {n : ℕ∞ω}
+    (Φ : M ≃ₘ^n⟮I, I⟯ N) (hn : n ≠ 0) (V : Π y : N, TangentSpace I y) :
+    VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ.restrictInterior (I.restrictInterior V) =
+      I.restrictInterior (VectorField.mpullback I I Φ V) := by
+  rw [I.restrictInterior_mpullback fun x ↦ Φ.mdifferentiable hn x,
+    ← I.mpullback_subtypeVal_interior, ← Φ.subtypeVal_comp_restrictInterior,
+    VectorField.mpullback_comp_of_left
+      (Φ.restrictInterior.mdifferentiable hn)
+      fun y ↦ (I.isLocalDiffeomorph_subtypeVal_interior' (n := 1) y).isInvertible_mfderiv
+        one_ne_zero]
+
+end VectorField
 
 namespace TauCeti.Manifold.Orientation
 
