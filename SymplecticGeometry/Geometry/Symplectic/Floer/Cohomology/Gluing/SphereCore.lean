@@ -29,12 +29,11 @@ The two seminorms, `GluingParam.sphereCoreSeminorm` on sections and
 (`GluingParam.sphereCoreSeminorm_le_norm`, `GluingParam.sphereCoreFormSeminorm_le_norm`), and
 depend only on what a Sobolev section is on the core: elements represented by sections, or
 one-forms, that agree on the core have the same seminorm (`GluingParam.sphereCoreSeminorm_congr`,
-`GluingParam.sphereCoreFormSeminorm_congr`). In particular, if two sections of the glued domain
-have the same read-back `GluingParam.coreSection` to the core, or two one-forms the same read-back
-`GluingParam.coreForm` (`Gluing/ReadBack.lean`), then elements represented on the core by these
-read-backs, through any fibrewise map, have the same seminorm
-(`GluingParam.sphereCoreSeminorm_congr_coreSection`,
-`GluingParam.sphereCoreFormSeminorm_congr_coreForm`).
+`GluingParam.sphereCoreFormSeminorm_congr`). In particular, if two one-forms of the glued domain
+have the same read-back `GluingParam.coreForm` to the core (`Gluing/ReadBack.lean`), then elements
+represented on the core by these read-backs, through any fibrewise map, have the same seminorm
+(`GluingParam.sphereCoreFormSeminorm_congr_coreForm`); for sections and their read-back
+`GluingParam.coreSection`, this is `GluingParam.sphereCoreSeminorm_congr` itself.
 
 Following [Pardon2016], §C.4, each old component keeps its own scale in the glued curve, so the
 cores are measured with the atlas of their own component.
@@ -53,9 +52,8 @@ cores are measured with the atlas of their own component.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreSeminorm_congr`,
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreFormSeminorm_congr`: the
   seminorms depend only on the sections over the core.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreSeminorm_congr_coreSection`,
-  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreFormSeminorm_congr_coreForm`:
-  the same, for elements that read the read-backs on the core.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreFormSeminorm_congr_coreForm`:
+  the same on `(0,1)`-forms, for elements that read the read-backs of one-forms on the core.
 
 ## References
 
@@ -122,25 +120,6 @@ theorem sphereCoreSeminorm_congr {ρ₀ : ℝ} {v : x.domain.V} {w w' : SobolevS
     (h : ∀ z ∈ g.deformDomain.core ρ₀ v, s z = s' z) :
     g.sphereCoreSeminorm 𝒜 r ρ₀ v w = g.sphereCoreSeminorm 𝒜 r ρ₀ v w' :=
   SobolevSection.seminormOn_congr hs hs' fun z hz ↦ h z (interior_subset hz)
-
-variable {g 𝒜 r} in
-/-- **The seminorm of a sphere core sees only the read-back**: let `ξ` and `ξ'` be sections of
-the glued domain with values in `W` that have the same read-back `GluingParam.coreSection` to the
-core of `v`, and let `w` and `w'` be represented by sections `s` and `s'` that read these
-read-backs on the core through a fibrewise map `Ψ`. Then `w` and `w'` have the same seminorm. -/
-theorem sphereCoreSeminorm_congr_coreSection
-    (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
-      g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
-    {ρ₀ : ℝ} {v : x.domain.V} {W : Type*} [AddCommMonoid W] [Module ℝ W]
-    {ξ ξ' : NodalGluing.GluedCurve (g.glueDomain hr).data → W}
-    (hξ : g.coreSection hr ρ₀ v ξ = g.coreSection hr ρ₀ v ξ')
-    (Ψ : ∀ z : g.deformDomain.core ρ₀ v, W → V z) {w w' : SobolevSection 𝒜 volume r 1}
-    {s s' : ∀ z, V z} (hs : w.Represents s) (hs' : w'.Represents s')
-    (hsξ : ∀ z : g.deformDomain.core ρ₀ v, s z = Ψ z (g.coreSection hr ρ₀ v ξ z))
-    (hsξ' : ∀ z : g.deformDomain.core ρ₀ v, s' z = Ψ z (g.coreSection hr ρ₀ v ξ' z)) :
-    g.sphereCoreSeminorm 𝒜 r ρ₀ v w = g.sphereCoreSeminorm 𝒜 r ρ₀ v w' :=
-  sphereCoreSeminorm_congr hs hs' fun z hz ↦ by
-    rw [hsξ ⟨z, hz⟩, hsξ' ⟨z, hz⟩, hξ]
 
 /-! ### The seminorm on `(0,1)`-forms -/
 

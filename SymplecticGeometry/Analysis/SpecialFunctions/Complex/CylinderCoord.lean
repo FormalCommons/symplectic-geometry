@@ -40,6 +40,8 @@ coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `�
 
 ## Main results
 
+* `Complex.cylinderExp_re_div_im_div`: `exp L` is the point `(Re L / (2π), [Im L / (2π)])` of
+  the cylinder.
 * `Complex.cylinderExp_cylinderCoord`, `Complex.cylinderCoord_cylinderExp`: the two maps are
   inverse to each other on `ℂ \ {0}`; in particular `Complex.cylinderExp_injective`.
 * `Complex.mem_cylinderEnds_iff_norm_cylinderExp`: the description of `Complex.cylinderEnds`
@@ -140,6 +142,16 @@ theorem cylinderExp_mk (s t : ℝ) :
   congr 1
   push_cast
   ring
+
+/-- Every `L : ℂ` is a logarithm of the point of the cylinder with coordinates
+`(Re L / (2π), [Im L / (2π)])`. -/
+theorem cylinderExp_re_div_im_div (L : ℂ) :
+    cylinderExp (L.re / (2 * π), ((L.im / (2 * π) : ℝ) : AddCircle (1 : ℝ))) = exp L := by
+  rw [cylinderExp_mk]
+  congr 1
+  push_cast
+  field_simp
+  exact re_add_im L
 
 @[simp]
 theorem norm_cylinderExp (p : ℝ × AddCircle (1 : ℝ)) :
