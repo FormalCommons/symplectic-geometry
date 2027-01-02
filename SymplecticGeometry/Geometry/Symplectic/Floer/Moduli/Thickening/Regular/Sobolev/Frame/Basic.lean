@@ -54,7 +54,8 @@ of `x` are read in a frame. This file defines these frames.
 * `CylinderFrame.continuous_toEquiv_symm_apply`: a vector field along the cylinder that is
   continuous into the tangent bundle has continuous coordinates `(Φ z)⁻¹ (V z)` in a frame,
   although the values `Φ z` themselves are only compared through a trivialization of `TM`;
-  `CylinderFrame.contDiff_toEquiv_symm_apply` is the same for `C^n` vector fields.
+  `CylinderFrame.contDiff_toEquiv_symm_apply` is the same for `C^n` vector fields, and
+  `CylinderFrame.contDiff_inverse_apply` states it with `(Φ z).inverse`.
 * `CylinderFrame.contDiff_exp_smul_inverse`: for a smooth weight `κ`, a smooth vector field has
   smooth weighted coordinates `e^{κ(s)} (Φ z)⁻¹ (V z)`; conversely,
   `CylinderFrame.contMDiff_totalSpace_mk_apply`: smooth coordinates `v` give the smooth vector
@@ -303,6 +304,17 @@ theorem contDiff_toEquiv_symm_apply {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ�
   exact ((Φ.contMDiff v).of_le hn z₀).congr_of_eventuallyEq
     (.of_forall fun z ↦ congrArg (Bundle.TotalSpace.mk _) (Φ.toEquiv_apply z v))
 
+/-- `CylinderFrame.contDiff_toEquiv_symm_apply` written with `(Φ z).inverse`: for a vector field
+`V` along the cylinder that is `C^n` as a map into the tangent bundle, for some `n ≤ ∞`, the
+coordinates `z ↦ (Φ z).inverse (V z)` of `V` in the frame are `C^n`. -/
+theorem contDiff_inverse_apply {n : WithTop ℕ∞} (hn : n ≤ (⊤ : ℕ∞))
+    {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
+    (hV : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent n
+      fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M)) :
+    ContDiff ℝ n fun z ↦ (Φ z).inverse (V z) := by
+  convert Φ.contDiff_toEquiv_symm_apply hn hV using 2 with z
+  exact Φ.inverse_apply z _
+
 /-- **Weighted coordinates of a smooth vector field are smooth.** For a smooth weight `κ` and a
 vector field `V` along the cylinder that is smooth as a map into the tangent bundle, the weighted
 coordinates `z ↦ e^{κ(s)} (Φ z)⁻¹ (V z)` of `V` in the frame are smooth. -/
@@ -310,12 +322,8 @@ theorem contDiff_exp_smul_inverse {κ : ℝ → ℝ} (hκ : ContDiff ℝ (⊤ : 
     {V : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
     (hV : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
       fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), V z⟩ : TangentBundle I M)) :
-    ContDiff ℝ (⊤ : ℕ∞) fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (V z) := by
-  -- `simp only [inverse_apply]` fails here: the fibre of `V z` is `TangentSpace I _`, not `E`.
-  have h : (fun z ↦ (Φ z).inverse (V z)) = fun z ↦ (Φ.toEquiv z).symm (V z) :=
-    funext fun z ↦ Φ.inverse_apply z _
-  exact (Real.contDiff_exp.comp (hκ.comp contDiff_fst)).smul
-    (h ▸ Φ.contDiff_toEquiv_symm_apply le_rfl hV)
+    ContDiff ℝ (⊤ : ℕ∞) fun z ↦ Real.exp (κ z.1) • (Φ z).inverse (V z) :=
+  (Real.contDiff_exp.comp (hκ.comp contDiff_fst)).smul (Φ.contDiff_inverse_apply le_rfl hV)
 
 /-- **A frame turns smooth coordinates into smooth vector fields.** For a smooth map
 `v : ℝ × ℝ → F`, the vector field `z ↦ Φ z (v z)` along the cylinder is smooth as a map into the

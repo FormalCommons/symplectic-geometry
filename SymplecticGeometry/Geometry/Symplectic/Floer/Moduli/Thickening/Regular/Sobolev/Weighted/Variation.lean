@@ -106,7 +106,8 @@ theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet
   have hjet := StripSobolev.jet_smul_fst (β := fun s ↦ Real.exp (κ s))
     (ξ := fun z ↦ (Φ i z).inverse (v.cylinderVariation i z))
     ((Real.hasDerivAt_exp _).comp _ (h.contDiff.differentiable (by simp) z.1).hasDerivAt)
-    (he ▸ ((Φ i).contDiff_toEquiv_symm_cylinderVariation v).differentiable (by simp) z)
+    (((Φ i).contDiff_inverse_apply le_rfl (v.contMDiff_cylinderVariation i)).differentiable
+      (by simp) z)
   beta_reduce at hjet
   rw [hjet, CylinderFrame.weightedCoeff_apply_apply, map_add, map_smul,
     CylinderFrame.frameCoeff_apply_zero_fst, he,
