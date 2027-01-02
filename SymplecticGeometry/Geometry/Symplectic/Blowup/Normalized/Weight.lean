@@ -667,18 +667,13 @@ private theorem mpullback_inr_weightBlowupDiffeomorph :
   have hfun : ⇑(hψ.weightBlowupDiffeomorph hh hε' hε'ε) ∘
       inr (WeightBlowup.gluingDiffeomorphSymm (hψ.isSymplecticBallEmbedding_sqrt hε' hε'ε)
         hψ.weight_pos.le hε').toHomeomorph =
-      hψ.ballLiftPartialDiffeomorph ∘ (Subtype.val : openNbhdOpens n ε' → BlowupModel n) := by
+      fun y' : openNbhdOpens n ε' ↦ hψ.ballLiftPartialDiffeomorph y' := by
     funext y'
     rw [Function.comp_apply, weightBlowupDiffeomorph, GluedAlong.descDiffeomorph_inr,
-      Function.comp_apply, modelMap]
+      modelMap]
     exact (hψ.ballLiftPartialDiffeomorph_apply _).symm
-  have hΦ : MDifferentiableAt 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
-      hψ.ballLiftPartialDiffeomorph (y : BlowupModel n) :=
-    hψ.ballLiftPartialDiffeomorph.mdifferentiableAt (by simp)
-      (by rw [ballLiftPartialDiffeomorph_source]; exact hyr)
   rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback_subtype_val_apply, hfun,
-    mpullback_comp_at mdifferentiableAt_subtypeVal hΦ,
-    mpullback_subtype_val_apply, hψ.normalizedBlowupForm_eq_on_ballLift hh _ hyr]
+    mpullback_comp_subtype_val_apply, hψ.normalizedBlowupForm_eq_on_ballLift hh _ hyr]
   exact profileForm_eq_blowupForm_on n _
     (openNbhd_subset_closedNbhd ε (openNbhd_mono hε'ε (mem_openNbhdOpens_iff.1 y.property)))
 
@@ -779,7 +774,8 @@ private theorem radialMap_blowdown_eventuallyEq
       blowdownPuncturedDiffeomorph n) ∘ fun x' : WeightBlowup.outerPiece
         (hψ.isSymplecticBallEmbedding_sqrt hε' hε'ε) ↦
           (blowdownPuncturedDiffeomorph n).symm ((hh.radialDiffeomorph n).symm (g x'))) =ᶠ[𝓝 x]
-      hψ.isSymplecticBallEmbedding.complexPartialDiffeomorph.symm ∘ Subtype.val := by
+      fun x' : WeightBlowup.outerPiece (hψ.isSymplecticBallEmbedding_sqrt hε' hε'ε) ↦
+        hψ.isSymplecticBallEmbedding.complexPartialDiffeomorph.symm x' := by
   filter_upwards [continuous_subtypeVal.continuousAt.eventually hgΨ] with x' hx'
   simp only [Function.comp_apply, Diffeomorph.apply_symm_apply]
   rw [coe_radialMap_radialMapDiffeomorph_symm_apply, hx']
@@ -829,9 +825,7 @@ private theorem mpullback_outerMap_apply_of_mem
     ← mpullback_comp_at hG' (hFB.mdifferentiableAt (by simp)),
     ← mpullback_comp_at hFBG mdifferentiableAt_subtypeVal,
     (hψ.radialMap_blowdown_eventuallyEq hh hε' hε'ε x hg₀Ψ).mpullback_eq,
-    mpullback_comp_at mdifferentiableAt_subtypeVal (Ψ.symm.mdifferentiableAt (by simp) hxt),
-    mpullback_subtype_val_apply,
-    ω₀E_def,
+    mpullback_comp_subtype_val_apply, ω₀E_def,
     (hψ.isSymplecticBallEmbedding.isSymplecticMapOn_complexPartialDiffeomorph_symm).mpullback_apply
       hxt]
 
