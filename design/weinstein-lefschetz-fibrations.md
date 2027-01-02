@@ -280,7 +280,7 @@ $\Lambda_j'$ in $\partial W$.
 - `flowDown`: the point where the backward orbit of the stabilization field
   meets $\{f=0\}$, as `Flow.levelCrossingTime` of the flow with the library's
   `exists_nonpos_flow_apply_eq`, `mapsTo_flow_levelCrossingTime` and
-  `contMDiffOn_flow_levelCrossingTime` (`Handle/AttachingSphere.lean`),
+  `contMDiffOn_flow_levelCrossingTime` (`Handle/AttachingSphere/Basic.lean`),
   applied on $\{f>0\}$, where there is no critical point; each backward
   orbit from $\{f>0\}$ reaches $\{f=0\}$ by
   `IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`, since its
@@ -318,20 +318,24 @@ smooth embeddings into $\partial W$, horizontal for the kernel of
   indexed bijectively by `Fin m`; the stable set of $p_j$ meets
   $\{F'=c_0\}$ in $e(\Lambda_j(S^k))$; and $e\circ\Lambda_j$ is a
   smooth embedding that defines the same framing (`FramingRel`,
-  `SmoothEmbedding/Framing.lean`) as the attaching sphere $\gamma_j$ of $p_j$:
+  `SmoothEmbedding/Framing.lean`) as a smooth embedding $\gamma_j$ that is an
+  attaching sphere of $p_j$ at $c_0$ (`IsWeinsteinStructure.IsAttachingSphere`,
+  `Handle/AttachingSphere/Parametrized.lean`):
   $u\mapsto\varphi_{\tau(u)}(D.\iota(s\,L u))$, carried down to the level
   along the flow $\varphi$, for a local stable disc $D$ at $p_j$, a
   continuous linear equivalence $L:\mathbb R^{k+1}\to E^s$ onto the stable
   subspace with $-H(Lu,Lu)=|u|^2$, $H$ the Hessian of $F'$ at $p_j$ in the
   chart at $p_j$ (`IsGradientLike.exists_continuousLinearEquiv_stableSubspace`),
-  and $s>0$ with every $s\,Lu$ in a ball of radius $\rho'\le D.\rho$ on
+  and $s>0$ with $s\,\|L\|<\rho'$ for a radius $\rho'\le D.\rho$ on
   which $-H\circ D.\pi$ decreases strictly along the forward orbits, with
   negative derivative, as in
-  `LocalStableDisc.exists_forall_flow_strictAntiOn`. With these choices
+  `LocalStableDisc.exists_forall_flow_strictAntiOn`, with $D.\iota(Lv)$,
+  $|v|\le s$, in an open set whose points of the stable set lie on the
+  disc, and with the sphere $D.\iota(s\,Lu)$ above $c_0$. With these choices
   the sphere is a level of a function decreasing along the orbits, so
   each orbit of the stable set crosses it once, and the carried-down map
-  is an injective immersion onto the stable set on the level, as in the
-  proof of `exists_sphere_range_eq_stableSet_inter_preimage`. A linear isometry
+  is an injective immersion onto the stable set on the level
+  (`IsAttachingSphere.range_eq`). A linear isometry
   for the chart's norm does not do: in a skewed chart the orbits of the
   linearized field cross every small round sphere twice. The radius is
   small because the disc describes the stable set only near $p_j$. Two
@@ -356,7 +360,7 @@ smooth embeddings into $\partial W$, horizontal for the kernel of
 
 How it relates to the existing files: `Handle/Cobordism.lean` gives the
 elementary cobordism that the predicate asks for,
-`Handle/AttachingSphere.lean` the attaching spheres and their Legendrian
+`Handle/AttachingSphere/` the attaching spheres and their Legendrian
 property, and `Handle/Attachment.lean` moves sublevels inside one
 manifold along the Liouville flow; the uniqueness uses it to put two
 attachments on one level. None of them builds a new manifold.
@@ -629,11 +633,10 @@ for a Stein domain $V$ with a Morse function $\psi$. The route of
     open set $U$ below its collar, which contains every critical point of
     $\varphi$ in $\{\psi\le0\}$, and makes $\varphi$ and $\psi$ both
     increase along $X_\varphi$ = `dCLiouvilleField φ` on the collar
-    $\{\psi\le0\}\setminus U$. Neither
-    `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` nor
-    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` returns
-    this yet; both statements are extended to return $U$, $a$, $b$ and the
-    two inequalities (build order, item 12).
+    $\{\psi\le0\}\setminus U$. Both
+    `exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul` and
+    `IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq` return
+    this as `AffineNearCriticalPoints` (`BoundaryRescaling.lean`).
   - *The perturbation.* The birth–death points of $\varphi$ in
     $\{\psi\le0\}$ are finitely many. At each, $p$, take a
     `BirthDeathChart` of $\varphi$ with chart $e$, normal form $N$ and
@@ -697,7 +700,7 @@ $2(k+1)$ covers every Weinstein domain.
 
 - The library: `Weinstein/Basic.lean`, `Completion.lean`, `Homotopy.lean`,
   `Rescale.lean`, `SublevelIsotopy.lean`, `Flow.lean`, `Handle/Model.lean`,
-  `Handle/Cobordism.lean`, `Handle/AttachingSphere.lean`,
+  `Handle/Cobordism.lean`, `Handle/AttachingSphere/`,
   `Handle/Attachment.lean`, `Handle/StableDisc.lean`,
   `Stein/FiniteType.lean`, `Stein/Domain.lean`, `Stein/Level.lean`;
   `Geometry/Contact/LegendrianNeighborhood.lean`;
