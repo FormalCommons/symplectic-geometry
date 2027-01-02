@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.HomotopyCofiber
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongToCompl
+import SymplecticGeometry.CategoryTheory.Preadditive.Biproducts
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -939,8 +940,7 @@ theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnOneToBoundary
   have := Fintype.ofFinite S
   refine biproduct.hom_ext' _ _ fun u ↦ ?_
   have hud : dim u.val + 2 = d := by have := u.property; push_cast at this; omega
-  rw [comp_zero, ← Category.id_comp (stratifiedChainsColumnOneToBoundary p B L d h hM f),
-    ← biproduct.total, Preadditive.sum_comp, Preadditive.comp_sum, Preadditive.comp_sum]
+  rw [comp_zero, ← Category.assoc, biproduct.comp_eq_sum]
   simp only [Category.assoc]
   -- The chains of `u` vanish unless its closed stratum contains `p` and its stratum is nonempty.
   by_cases hpu : σ p ≤ u.val

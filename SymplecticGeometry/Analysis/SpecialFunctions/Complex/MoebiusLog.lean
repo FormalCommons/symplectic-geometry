@@ -269,12 +269,7 @@ theorem smul_coe_eq_cylinderExp_cylinderChart {w : ℂ} (hw : w ∈ closedBall (
     A • (w : OnePoint ℂ) = ((Complex.cylinderExp
       ((A.cylinderChart w).1, ((A.cylinderChart w).2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) := by
   rw [OnePoint.smul_coe_of_ne_zero (denom_ne_zero hA hw), ← exp_moebiusLog hA hw,
-    Complex.cylinderExp_mk, cylinderChart_fst, cylinderChart_snd]
-  congr 2
-  have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  push_cast
-  field_simp
-  exact (Complex.re_add_im _).symm
+    cylinderChart_fst, cylinderChart_snd, Complex.cylinderExp_re_div_im_div]
 
 /-- The derivative of `Matrix.GeneralLinearGroup.moebiusLog` vanishes nowhere on the closed disc
 that `A` sends into `ℂ \ {0}`: it is `(ad - bc) / ((a w + b) (c w + d))`. -/
