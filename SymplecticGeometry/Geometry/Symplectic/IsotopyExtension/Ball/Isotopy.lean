@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Moser
 import TauCeti.Topology.MetricSpace.SeparatedBalls
 import SymplecticGeometry.Geometry.Manifold.DeRham.FamilyPrimitive
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!
 # The symplectic ball extension
@@ -131,20 +130,16 @@ theorem IsSymplecticBallFamily.exists_smoothIsotopy_isSymplectic [FiniteDimensio
       (∀ p, k p = e (p.1, p.2)) ∧ k.IsSymplectic (SmoothForm.mpullback
         (Subtype.val : P → StdSpace (Fin n)) contMDiff_subtypeVal (stdForm (Fin n)).constSmooth)
         σ := by
-  obtain ⟨U, hUo, hrU, heU⟩ := he.exists_contMDiffOn
   obtain ⟨V, hrV, f₀, f₁, kV, hkV⟩ := he.exists_smoothIsotopy hr
   let k := kV.restrict (V := P) (hPr.trans hrV)
   have hk (p : unitInterval × P) : k p = e (p.1, p.2) :=
     (SmoothIsotopy.restrict_apply _ _ p).trans (hkV _)
   refine ⟨_, _, k, hk, SmoothIsotopy.isSymplectic_def.2 fun t ↦ funext fun z ↦ ?_⟩
   have hz : (z : StdSpace (Fin n)) ∈ closedBall 0 r := hPr z.property
-  have hcomp : (fun x : P ↦ k (t, x)) = (fun y ↦ e (t, y)) ∘ Subtype.val :=
+  have hcomp : (fun x : P ↦ k (t, x)) = fun x : P ↦ e (t, x) :=
     funext fun x ↦ hk (t, x)
-  have hslice : ContMDiffOn 𝓘(ℝ, StdSpace (Fin n)) I ∞ (fun y ↦ e (t, y)) U :=
-    heU.comp (contMDiffOn_const.prodMk contMDiffOn_id) fun y hy ↦ ⟨mem_univ _, hy⟩
-  rw [hcomp, mpullback_comp_at mdifferentiableAt_subtypeVal
-    ((hslice _ (hrU hz)).contMDiffAt (hUo.mem_nhds (hrU hz)) |>.mdifferentiableAt
-      (by simp)), SmoothForm.coe_mpullback_subtype_val_apply, mpullback_subtype_val_apply,
+  rw [hcomp, mpullback_comp_subtype_val_apply (fun y ↦ e (t, y)),
+    SmoothForm.coe_mpullback_subtype_val_apply,
     (he.isSymplecticBallEmbedding t).mpullback_eq_of_mem_closedBall hr hz]
 
 /-- **Hamiltonian extension of a family of symplectic balls.** Let `σ` be a symplectic form on a
