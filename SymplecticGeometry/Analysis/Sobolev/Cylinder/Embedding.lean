@@ -37,9 +37,9 @@ gives.
 * `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_of_periodic`: the same norm on
   the ball of radius one about the centre of `W_s` is at most three times the sum of its `Lᵖ`
   norms on `W_{s - 1}`, `W_s` and `W_{s + 1}`, where `W_r = [r, r + 1] × [0, 1]`.
-* `eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic`: the same norm
-  on the ball of radius one about `z` is at most three times the sum of its `Lᵖ` norms on
-  `W_{z.1 - 1}` and `W_{z.1}`.
+* `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic`: the
+  same norm on the ball of radius one about `z` is at most three times the sum of its `Lᵖ` norms
+  on `W_{z.1 - 1}` and `W_{z.1}`.
 * `TauCeti.CylinderSobolev.exists_eLpNorm_le_mul_eLpNorm_jet_restrict_ball`: for `1 ≤ q < ∞`,
   `‖ξ‖_{L^q([s, s + 1] × [0, 1])} ≤ C ‖jet ξ‖_{L²(B)}` for every `C¹` map `ξ`, periodic or not,
   where `B` is the ball of radius one about the centre of the window.
