@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Analysis.Complex.UniformLimit
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 
 /-!
@@ -46,8 +47,7 @@ theorem TendstoLocallyUniformlyOn.mdifferentiableOn {ι : Type*} {l : Filter ι}
   intro x hx
   set e := extChartAt I x
   set V := e.target ∩ e.symm ⁻¹' s
-  have hV : IsOpen V :=
-    (continuousOn_extChartAt_symm x).isOpen_inter_preimage (isOpen_extChartAt_target x) hs
+  have hV : IsOpen V := isOpen_extChartAt_target_inter_preimage hs x
   have hlim : TendstoLocallyUniformlyOn (fun n ↦ F n ∘ e.symm) (f ∘ e.symm) l V :=
     h.comp e.symm (fun _ hy ↦ hy.2) ((continuousOn_extChartAt_symm x).mono inter_subset_left)
   have hFV : ∀ᶠ n in l, DifferentiableOn ℂ (F n ∘ e.symm) V := by

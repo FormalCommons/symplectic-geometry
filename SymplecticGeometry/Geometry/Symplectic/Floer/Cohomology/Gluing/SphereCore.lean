@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.SeminormOn
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ReadBack
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Core
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 
@@ -29,11 +29,9 @@ The two seminorms, `GluingParam.sphereCoreSeminorm` on sections and
 (`GluingParam.sphereCoreSeminorm_le_norm`, `GluingParam.sphereCoreFormSeminorm_le_norm`), and
 depend only on what a Sobolev section is on the core: elements represented by sections, or
 one-forms, that agree on the core have the same seminorm (`GluingParam.sphereCoreSeminorm_congr`,
-`GluingParam.sphereCoreFormSeminorm_congr`). In particular, if two one-forms of the glued domain
-have the same read-back `GluingParam.coreForm` to the core (`Gluing/ReadBack.lean`), then elements
-represented on the core by these read-backs, through any fibrewise map, have the same seminorm
-(`GluingParam.sphereCoreFormSeminorm_congr_coreForm`); for sections and their read-back
-`GluingParam.coreSection`, this is `GluingParam.sphereCoreSeminorm_congr` itself.
+`GluingParam.sphereCoreFormSeminorm_congr`). In particular, elements represented on the core
+through the same read-back, `GluingParam.coreSection` of a section or `GluingParam.coreForm` of a
+one-form of the glued domain (`Gluing/ReadBack.lean`), have the same seminorm by these lemmas.
 
 Following [Pardon2016], §C.4, each old component keeps its own scale in the glued curve, so the
 cores are measured with the atlas of their own component.
@@ -52,8 +50,6 @@ cores are measured with the atlas of their own component.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreSeminorm_congr`,
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreFormSeminorm_congr`: the
   seminorms depend only on the sections over the core.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sphereCoreFormSeminorm_congr_coreForm`:
-  the same on `(0,1)`-forms, for elements that read the read-backs of one-forms on the core.
 
 ## References
 
@@ -159,32 +155,6 @@ theorem sphereCoreFormSeminorm_congr {ρ₀ : ℝ} {v : x.domain.V}
     (h : ∀ z ∈ g.deformDomain.core ρ₀ v, η z = η' z) :
     g.sphereCoreFormSeminorm 𝒜 r ρ₀ v θ = g.sphereCoreFormSeminorm 𝒜 r ρ₀ v θ' :=
   SobolevSection.seminormOn_congr hη hη' fun z hz ↦ h z (interior_subset hz)
-
-variable {g 𝒜 r} in
-/-- **The seminorm of a sphere core on `(0,1)`-forms sees only the read-back**: let `ζ` and `ζ'`
-be one-forms of the glued domain with the same read-back `GluingParam.coreForm` to the core of
-`v`, and let `θ` and `θ'` be represented by one-forms `η` and `η'` that read these read-backs on
-the core through a fibrewise map `Ψ`. Then `θ` and `θ'` have the same seminorm. -/
-theorem sphereCoreFormSeminorm_congr_coreForm
-    (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
-      g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
-    {ρ₀ : ℝ} {v : x.domain.V} {U : (g.glueDomain hr).V → OnePoint ℂ → Type*}
-    [∀ w z, AddCommGroup (U w z)] [∀ w z, Module ℝ (U w z)] [∀ w z, TopologicalSpace (U w z)]
-    {ζ ζ' : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] U w z}
-    (hζ : g.coreForm hr ρ₀ v ζ = g.coreForm hr ρ₀ v ζ')
-    (Ψ : ∀ z : g.deformDomain.core ρ₀ v,
-      (TangentSpace 𝓘(ℝ, ℂ) (z : OnePoint ℂ) →L[ℝ]
-        U (g.coreClass hr v) (g.coreMoebius v • (z : OnePoint ℂ))) →
-      (TangentSpace 𝓘(ℝ, ℂ) (z : OnePoint ℂ) →L[ℝ] V z))
-    {θ θ' : zeroOneSobolevSections 𝒜 volume r 0}
-    {η η' : ∀ z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V z}
-    (hη : (θ : SobolevSection 𝒜.tangentHom volume r 0).Represents η)
-    (hη' : (θ' : SobolevSection 𝒜.tangentHom volume r 0).Represents η')
-    (hηζ : ∀ z : g.deformDomain.core ρ₀ v, η z = Ψ z (g.coreForm hr ρ₀ v ζ z))
-    (hηζ' : ∀ z : g.deformDomain.core ρ₀ v, η' z = Ψ z (g.coreForm hr ρ₀ v ζ' z)) :
-    g.sphereCoreFormSeminorm 𝒜 r ρ₀ v θ = g.sphereCoreFormSeminorm 𝒜 r ρ₀ v θ' :=
-  sphereCoreFormSeminorm_congr hη hη' fun z hz ↦ by
-    rw [hηζ ⟨z, hz⟩, hηζ' ⟨z, hz⟩, hζ]
 
 end GluingParam
 
