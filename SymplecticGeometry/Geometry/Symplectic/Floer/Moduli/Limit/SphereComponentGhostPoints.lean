@@ -19,13 +19,13 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponent
 Let `S : SymplecticGeometry.Floer.Trajectory.SphereComponentLimits e δ y c τ` be the limits of the
 sphere components of the trajectories `y ν`, with trees of levels `S.S d`. A ghost level of a
 merged tree (`BubbleLevelTree.IsConstRescaledLevel`) is read through a source
-`⟨d, s⟩ : Trajectory.MergedTreeSource S.S` and through centres `c ν` and scales `ε ν` of the
-level, which that predicate gives only as existentials and which are therefore taken here as
+`⟨d, c₀, Rd, q⟩ : Trajectory.MergedTreeSource S.S` and through centres `c ν` and scales `ε ν` of
+the level, which that predicate gives only as existentials and which are therefore taken here as
 arguments. A point `w` of the plane names, at step `ν`, the rescaled point `c ν + ε ν • w`, and
-through it a point of the component `S.f ν d`, `S.ghostLevelPoint ⟨d, s⟩ c ε w ν`
+through it a point of the component `S.f ν d`, `S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν`
 (`SphereComponentLimits.ghostLevelPoint`, defined in `SphereComponentLimits/Basic.lean` with its
-unfolding lemma `ghostLevelPoint_mk`, where the level-source predicates use it). For
-`s = (c₀, Rd, q)`, the source carries only the readings `Rd c₀ ν` of the level `c₀`
+unfolding lemma `ghostLevelPoint_mk`, where the level-source predicates use it). The source
+carries only the readings `Rd c₀ ν` of the level `c₀`
 (`Trajectory.MergedTreeSource`), so the point of the Riemann sphere is a point of `ℂ` whose
 reading `Rd c₀ ν` is the rescaled point, chosen by `Function.invFunOn`, and carried to the
 component by `S.g ν d`.
@@ -41,7 +41,7 @@ is not `0`.
 
 ## Main results
 
-* `SphereComponentLimits.apply_symm_ghostLevelPoint`: for `s = (c₀, Rd, q)`, the
+* `SphereComponentLimits.apply_symm_ghostLevelPoint`: for the source `⟨d, c₀, Rd, q⟩`, the
   reading of the point is the rescaled point, whenever that is the reading of a point of `ℂ`.
 * `SphereComponentLimits.ghostLevelPoint_eq`: the point for readings injective on `ℂ`.
 * `SphereComponentLimits.ghostLevelPoint_root`, `ghostLevelPoint_fA`,
@@ -55,7 +55,7 @@ is not `0`.
   sphere by `(S.g ν d).symm`, converge: to `p` at the root of `S.S d`, and to the bubbling point,
   read in its chart, at a level of a tree at a bubbling point whose roots converge to it.
 * `SphereComponentLimits.eventually_ghostLevelPoint_notMem_specialPoints`: for a source
-  `⟨d, (c₀, Rd, q)⟩` with readings and centres `Rd`, `q` of `S.S d`, a ghost level of a tree of
+  `⟨d, c₀, Rd, q⟩` with readings and centres `Rd`, `q` of `S.S d`, a ghost level of a tree of
   rescaled differences (`BubbleLevelTree.IsRescalingTree`), at a point that is not the place of a
   child of the level, eventually gives points that are not special points of `S.f ν d`, provided
   each node of `S.f ν d` toward a child, read by `Rd c₀ ν`, either approaches one of the points
@@ -154,27 +154,27 @@ variable [FiniteDimensional ℝ E] {M : Type} [TopologicalSpace M] [ChartedSpace
   {y : ℕ → Trajectory σ γx γy β} {N : ℕ} {c : ∀ ν, Fin N → Fin ((y ν).domain.length + 1)}
   {τ : ℕ → Fin N → ℝ} (S : SphereComponentLimits e δ y c τ)
 
-/-- **The reading of the point of a ghost level.** For the source `⟨d, (c₀, Rd, q)⟩`, if the
+/-- **The reading of the point of a ghost level.** For the source `⟨d, c₀, Rd, q⟩`, if the
 rescaled point `c ν + ε ν • w` is the reading `Rd c₀ ν` of some point of `ℂ`, then it is the
 reading of the point of the ghost level, taken back to the Riemann sphere by `(S.g ν d).symm`. -/
 theorem apply_symm_ghostLevelPoint {d : Fin S.k} {c₀ : (S.S d).ι}
     {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} (q : (S.S d).ι → ℕ → ℝ × ℝ) {c : ℕ → ℝ × ℝ}
     {ε : ℕ → ℝ} {w : ℝ × ℝ} {ν : ℕ} (h : ∃ y : ℂ, Rd c₀ ν y = c ν + ε ν • w) :
-    Rd c₀ ν ((S.g ν d).symm (S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ c ε w ν)) =
+    Rd c₀ ν ((S.g ν d).symm (S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν)) =
       c ν + ε ν • w := by
   obtain ⟨y, hy⟩ := h
   rw [ghostLevelPoint_mk, Diffeomorph.symm_apply_apply]
   exact Function.invFunOn_eq ⟨y, Set.mem_range_self y, hy⟩
 
 /-- **The point of a ghost level for readings injective on `ℂ`.** For the source
-`⟨d, (c₀, Rd, q)⟩`, if the reading `Rd c₀ ν` is injective on the points of `ℂ` and sends
+`⟨d, c₀, Rd, q⟩`, if the reading `Rd c₀ ν` is injective on the points of `ℂ` and sends
 `x : ℂ` to the rescaled point `c ν + ε ν • w`, then the point of the ghost level is `S.g ν d x`,
 whatever the reading of `∞` is. -/
 theorem ghostLevelPoint_eq {d : Fin S.k} {c₀ : (S.S d).ι}
     {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} (q : (S.S d).ι → ℕ → ℝ × ℝ) {c : ℕ → ℝ × ℝ}
     {ε : ℕ → ℝ} {w : ℝ × ℝ} {ν : ℕ} (hinj : Function.Injective fun x : ℂ ↦ Rd c₀ ν x) {x : ℂ}
     (h : Rd c₀ ν x = c ν + ε ν • w) :
-    S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ c ε w ν = S.g ν d x := by
+    S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν = S.g ν d x := by
   rw [ghostLevelPoint_mk, ← h, hinj.injOn_range.leftInvOn_invFunOn (Set.mem_range_self x)]
 
 /-! ### The points of the ghost levels for readings and centres -/
@@ -198,7 +198,7 @@ of a ghost level is the rescaled point `c ν + ε ν • w` itself, as a point o
 `S.f ν d` by `S.g ν d`: the reading at the root is the affine chart. -/
 theorem ghostLevelPoint_root (D : (S.S d).ReadingsAndCentres SA fA SB fB)
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ) (ν : ℕ) :
-    S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν =
+    S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν =
       S.g ν d (equivRealProdCLM.symm (c ν + ε ν • w)) := by
   refine S.ghostLevelPoint_eq q (fun z z' h ↦ ?_) ?_
   · simp only [D.R_root, OnePoint.affineChart_coe] at h
@@ -214,7 +214,7 @@ of `ℂ`, carried to `S.f ν d` by `S.g ν d`. -/
 theorem ghostLevelPoint_fA (D : (S.S d).ReadingsAndCentres SA fA SB fB)
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : A) (i : (SA z).ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ)
     {ν : ℕ} (hn : (SA z).ε i ν * (SA z).ε' i ν ≠ 0) :
-    S.ghostLevelPoint ⟨d, (fA z i, D.R, q)⟩ c ε w ν =
+    S.ghostLevelPoint ⟨d, fA z i, D.R, q⟩ c ε w ν =
       S.g ν d (equivRealProdCLM.symm ((SA z).levelRescale i ν (c ν + ε ν • w))) := by
   refine S.ghostLevelPoint_eq q (fun x x' h ↦ ?_) ?_
   · simp only [D.R_fA, OnePoint.affineChart_coe] at h
@@ -231,7 +231,7 @@ the rescaled point `c ν + ε ν • w`, carried to `S.f ν d` by `S.g ν d`. Wh
 theorem ghostLevelPoint_fB (D : (S.S d).ReadingsAndCentres SA fA SB fB)
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : B) (i : (SB z).ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ)
     {ν : ℕ} (hn : (SB z).ε i ν * (SB z).ε' i ν ≠ 0) :
-    S.ghostLevelPoint ⟨d, (fB z i, D.R, q)⟩ c ε w ν =
+    S.ghostLevelPoint ⟨d, fB z i, D.R, q⟩ c ε w ν =
       S.g ν d ↑(equivRealProdCLM.symm ((SB z).levelRescale i ν (c ν + ε ν • w)))⁻¹ := by
   refine S.ghostLevelPoint_eq q (fun x x' h ↦ ?_) ?_
   · simp only [D.R_fB, OnePoint.invChart_coe] at h
@@ -249,7 +249,7 @@ theorem ghostLevelPoint_fB_of_ne_zero (D : (S.S d).ReadingsAndCentres SA fA SB f
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : B) (i : (SB z).ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ)
     {ν : ℕ} (hn : (SB z).ε i ν * (SB z).ε' i ν ≠ 0)
     (h0 : (SB z).levelRescale i ν (c ν + ε ν • w) ≠ 0) :
-    S.ghostLevelPoint ⟨d, (fB z i, D.R, q)⟩ c ε w ν =
+    S.ghostLevelPoint ⟨d, fB z i, D.R, q⟩ c ε w ν =
       S.g ν d
         (invChart.symm (equivRealProdCLM.symm ((SB z).levelRescale i ν (c ν + ε ν • w)))) := by
   have h0' : equivRealProdCLM.symm ((SB z).levelRescale i ν (c ν + ε ν • w)) ≠ 0 :=
@@ -267,7 +267,7 @@ theorem tendsto_symm_ghostLevelPoint_root (D : (S.S d).ReadingsAndCentres SA fA 
     (q : (S.S d).ι → ℕ → ℝ × ℝ) {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w p : ℝ × ℝ}
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) :
     Tendsto (fun ν ↦ (S.g ν d).symm
-        (S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν)) atTop
+        (S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν)) atTop
       (𝓝 ↑(equivRealProdCLM.symm p)) := by
   simp only [ghostLevelPoint_root, Diffeomorph.symm_apply_apply]
   exact OnePoint.tendsto_coe_equivRealProdCLM_symm h
@@ -288,7 +288,7 @@ theorem tendsto_symm_ghostLevelPoint_fA
     (i : (TA z).ι) {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w p : ℝ × ℝ}
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) :
     Tendsto (fun ν ↦ (S.g ν d).symm
-        (S.ghostLevelPoint ⟨d, (gA z i, D.R, q)⟩ c ε w ν)) atTop
+        (S.ghostLevelPoint ⟨d, gA z i, D.R, q⟩ c ε w ν)) atTop
       (𝓝 ↑(equivRealProdCLM.symm (zA z))) := by
   refine (OnePoint.tendsto_coe_equivRealProdCLM_symm
     ((TA z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto i h)).congr' ?_
@@ -317,7 +317,7 @@ theorem tendsto_symm_ghostLevelPoint_fB
     (hz : zB z ≠ 0) (i : (TB z).ι) {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w p : ℝ × ℝ}
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) :
     Tendsto (fun ν ↦ (S.g ν d).symm
-        (S.ghostLevelPoint ⟨d, (gB z i, D.R, q)⟩ c ε w ν)) atTop
+        (S.ghostLevelPoint ⟨d, gB z i, D.R, q⟩ c ε w ν)) atTop
       (𝓝 (invChart.symm (equivRealProdCLM.symm (zB z)))) := by
   have hlim := (TB z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto i h
   refine (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm hlim).congr' ?_
@@ -332,7 +332,7 @@ theorem tendsto_symm_ghostLevelPoint_fB
 points, for readings onto the plane.** Let `Q` be a tree of rescaled differences
 (`BubbleLevelTree.IsRescalingTree`, along the whole sequence) of points `zQ i` of the plane,
 tending to `wQ`, such as the points of the merged tree of a component from the source
-`⟨d, (c₀, Rd, q)⟩` (`Trajectory.IsMergedTreePoint`), let `x` be a constant level of `Q`, and
+`⟨d, c₀, Rd, q⟩` (`Trajectory.IsMergedTreePoint`), let `x` be a constant level of `Q`, and
 `w` a point of the plane that is the place `Q.w b` of no child `b` of `x`. Suppose that
 
 * eventually every point of the plane is the reading `Rd c₀ ν` of a point of `ℂ`;
@@ -360,7 +360,7 @@ theorem eventually_ghostLevelPoint_notMem_specialPoints_of_surjective {d : Fin S
         ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val))) - zQ i ν)) atTop (𝓝 0)) →
       ¬ MapClusterPt wQ atTop fun ν ↦
         Rd c₀ ν ((S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ∉
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ (cQ x) (εQ x) w ν ∉
       (y ν).domain.marking.specialPoints (S.f ν d) := by
   -- The rescaled points tend to `wQ`.
   have hX : Tendsto (fun ν ↦ cQ x ν + εQ x ν • w) atTop (𝓝 wQ) :=
@@ -410,7 +410,7 @@ theorem eventually_ghostLevelPoint_notMem_specialPoints_of_surjective {d : Fin S
 /-- **The points of a ghost level from a level of a component's tree are eventually not special
 points.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the
 whole sequence) of points `zQ i` of the plane, tending to `wQ`, such as the points of the merged
-tree of a component from the source `⟨d, (c₀, Rd, q)⟩` (`Trajectory.IsMergedTreePoint`),
+tree of a component from the source `⟨d, c₀, Rd, q⟩` (`Trajectory.IsMergedTreePoint`),
 where `Rd` and `q` are readings and centres of the levels of `S.S d`
 (`SphereBubbleTreeLimit.IsLevelReadings`). Let `x` be a constant level of `Q`, and `w` a point of
 the plane that is the place `Q.w b` of no child `b` of `x`. Suppose that for every child `b` of
@@ -434,7 +434,7 @@ theorem eventually_ghostLevelPoint_notMem_specialPoints {d : Fin S.k} {c₀ : (S
         ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val))) - zQ i ν)) atTop (𝓝 0)) →
       ¬ MapClusterPt wQ atTop fun ν ↦
         Rd c₀ ν ((S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ∉
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ (cQ x) (εQ x) w ν ∉
       (y ν).domain.marking.specialPoints (S.f ν d) :=
   S.eventually_ghostLevelPoint_notMem_specialPoints_of_surjective q hQ hx hw
     (hRd.eventually_surjective (S.isBubbleLevelTreeOf d) c₀) hch
@@ -442,24 +442,24 @@ theorem eventually_ghostLevelPoint_notMem_specialPoints {d : Fin S.k} {c₀ : (S
 /-! ### The points of the ghost levels are eventually distinct -/
 
 /-- **Points of ghost levels of distinct components differ.** For sources `s` and `s'` of the
-merged trees on distinct components `s.1 ≠ s'.1`, the points of the ghost levels, together with
-their components, differ at every step, whatever the centres, scales and points
+merged trees on distinct components `s.component ≠ s'.component`, the points of the ghost levels,
+together with their components, differ at every step, whatever the centres, scales and points
 (`SphereComponentLimits.prodMk_val_f_g_inj`). -/
-theorem prodMk_val_f_ghostLevelPoint_ne_of_ne {s s' : MergedTreeSource S.S} (h : s.1 ≠ s'.1)
-    (c c' : ℕ → ℝ × ℝ) (ε ε' : ℕ → ℝ) (w w' : ℝ × ℝ) (ν : ℕ) :
-    ((S.f ν s.1 : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
-      ((S.f ν s'.1 : (y ν).domain.V), S.ghostLevelPoint s' c' ε' w' ν) := by
+theorem prodMk_val_f_ghostLevelPoint_ne_of_ne {s s' : MergedTreeSource S.S}
+    (h : s.component ≠ s'.component) (c c' : ℕ → ℝ × ℝ) (ε ε' : ℕ → ℝ) (w w' : ℝ × ℝ) (ν : ℕ) :
+    ((S.f ν s.component : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
+      ((S.f ν s'.component : (y ν).domain.V), S.ghostLevelPoint s' c' ε' w' ν) := by
   rw [ghostLevelPoint_def, ghostLevelPoint_def]
   exact fun e ↦ h ((S.prodMk_val_f_g_inj ν).1 e).1
 
-/-- For the source `⟨d, (c₀, Rd, q)⟩`, at a step `ν` at which every point of the plane is
+/-- For the source `⟨d, c₀, Rd, q⟩`, at a step `ν` at which every point of the plane is
 the reading `Rd c₀ ν` of a point of `ℂ`, two points of ghost levels agree exactly when their
 rescaled points do. -/
 theorem ghostLevelPoint_eq_iff {d : Fin S.k} {c₀ : (S.S d).ι}
     {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} (q : (S.S d).ι → ℕ → ℝ × ℝ) {c c' : ℕ → ℝ × ℝ}
     {ε ε' : ℕ → ℝ} {w w' : ℝ × ℝ} {ν : ℕ} (hsurj : Function.Surjective fun y : ℂ ↦ Rd c₀ ν y) :
-    S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ c ε w ν =
-        S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ c' ε' w' ν ↔
+    S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν =
+        S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c' ε' w' ν ↔
       c ν + ε ν • w = c' ν + ε' ν • w' := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [ghostLevelPoint_mk, ghostLevelPoint_mk, h]⟩
   have h₁ := S.apply_symm_ghostLevelPoint q (hsurj (c ν + ε ν • w))
@@ -470,7 +470,7 @@ theorem ghostLevelPoint_eq_iff {d : Fin S.k} {c₀ : (S.S d).ι}
 /-- **The points of the ghost levels of one tree are eventually distinct, for readings onto the
 plane.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the
 whole sequence), such as that of the merged tree of the component `d` from the source
-`⟨d, (c₀, Rd, q)⟩`, where eventually every point of the plane is the reading `Rd c₀ ν` of a
+`⟨d, c₀, Rd, q⟩`, where eventually every point of the plane is the reading `Rd c₀ ν` of a
 point of `ℂ`. For constant levels `x`, `x'` of `Q` and points `w`, `w'` of the plane, where `w`
 differs from the place of each child of `x` that is an ancestor of `x'`, and `w'` from the place
 of each child of `x'` that is an ancestor of `x`, unless `x = x'` and `w = w'`, eventually the
@@ -485,14 +485,14 @@ theorem eventually_ghostLevelPoint_ne_of_surjective {d : Fin S.k} {c₀ : (S.S d
     (hw : ∀ b, Q.parent b = some x → IsAncestor Q.parent b x' → w ≠ Q.w b)
     (hw' : ∀ b, Q.parent b = some x' → IsAncestor Q.parent b x → w' ≠ Q.w b)
     (hne : x ≠ x' ∨ w ≠ w') :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ≠
-      S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ (cQ x') (εQ x') w' ν := by
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ (cQ x) (εQ x) w ν ≠
+      S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ (cQ x') (εQ x') w' ν := by
   filter_upwards [hsurj, hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne] with ν hs hν e
   exact hν ((S.ghostLevelPoint_eq_iff q hs).1 e)
 
 /-- **The points of the ghost levels of one tree are eventually distinct.** Let `Q` be a tree of
 rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the whole sequence), such as that
-of the merged tree of the component `d` from the source `⟨d, (c₀, Rd, q)⟩`, where `Rd` and
+of the merged tree of the component `d` from the source `⟨d, c₀, Rd, q⟩`, where `Rd` and
 `q` are readings and centres of the levels of `S.S d`
 (`SphereBubbleTreeLimit.IsLevelReadings`). For constant levels `x`, `x'` of `Q` and points `w`,
 `w'` of the plane, where `w` differs from the place of each child of `x` that is an ancestor of
@@ -509,37 +509,37 @@ theorem eventually_ghostLevelPoint_ne {d : Fin S.k} {c₀ : (S.S d).ι}
     (hw : ∀ b, Q.parent b = some x → IsAncestor Q.parent b x' → w ≠ Q.w b)
     (hw' : ∀ b, Q.parent b = some x' → IsAncestor Q.parent b x → w' ≠ Q.w b)
     (hne : x ≠ x' ∨ w ≠ w') :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ≠
-      S.ghostLevelPoint ⟨d, (c₀, Rd, q)⟩ (cQ x') (εQ x') w' ν :=
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ (cQ x) (εQ x) w ν ≠
+      S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ (cQ x') (εQ x') w' ν :=
   S.eventually_ghostLevelPoint_ne_of_surjective q
     (hRd.eventually_surjective (S.isBubbleLevelTreeOf d) c₀) hQ hx hx' hw hw' hne
 
 /-! ### The points of the ghost levels are eventually not the points of the root level -/
 
 /-- **Points of a ghost level and of another component differ.** For a source `s` of the merged
-trees whose component `s.1` is not `a'`, the point of a ghost level, together with its component,
-differs at every step from every point `S.g ν a' q` of the component `S.f ν a'`, whatever the
-centres, scales and point (`SphereComponentLimits.prodMk_val_f_g_inj`). This covers the points
-`S.g ν a' w'` of the root level of `a'`, for `w' : ℂ`. -/
+trees whose component `s.component` is not `a'`, the point of a ghost level, together with its
+component, differs at every step from every point `S.g ν a' q` of the component `S.f ν a'`,
+whatever the centres, scales and point (`SphereComponentLimits.prodMk_val_f_g_inj`). This covers
+the points `S.g ν a' w'` of the root level of `a'`, for `w' : ℂ`. -/
 theorem prodMk_val_f_ghostLevelPoint_ne_g_of_ne {s : MergedTreeSource S.S} {a' : Fin S.k}
-    (h : s.1 ≠ a') (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ) (q : OnePoint ℂ) (ν : ℕ) :
-    ((S.f ν s.1 : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
+    (h : s.component ≠ a') (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ) (q : OnePoint ℂ) (ν : ℕ) :
+    ((S.f ν s.component : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' q) := fun e ↦ by
   rw [ghostLevelPoint_def] at e
   exact h ((S.prodMk_val_f_g_inj ν).1 e).1
 
 /-- **Points of ghost levels and points of components with distinct limits are eventually
 distinct.** If the points of a ghost level for a source `s`, taken back to the Riemann sphere by
-`(S.g ν s.1).symm`, tend to `P`, and points `q ν` of the Riemann sphere tend to `Q`, then, if
-`s.1 ≠ a'` or `P ≠ Q`, eventually the point of the ghost level, with its component, differs from
-the point `S.g ν a' (q ν)` of the component `S.f ν a'`
+`(S.g ν s.component).symm`, tend to `P`, and points `q ν` of the Riemann sphere tend to `Q`, then,
+if `s.component ≠ a'` or `P ≠ Q`, eventually the point of the ghost level, with its component,
+differs from the point `S.g ν a' (q ν)` of the component `S.f ν a'`
 (`SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`). -/
 theorem eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto {s : MergedTreeSource S.S}
     {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w : ℝ × ℝ} {P : OnePoint ℂ}
-    (hs : Tendsto (fun ν ↦ (S.g ν s.1).symm (S.ghostLevelPoint s c ε w ν)) atTop (𝓝 P))
+    (hs : Tendsto (fun ν ↦ (S.g ν s.component).symm (S.ghostLevelPoint s c ε w ν)) atTop (𝓝 P))
     {a' : Fin S.k} {q : ℕ → OnePoint ℂ} {Q : OnePoint ℂ} (hq : Tendsto q atTop (𝓝 Q))
-    (h : s.1 ≠ a' ∨ P ≠ Q) :
-    ∀ᶠ ν in atTop, ((S.f ν s.1 : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
+    (h : s.component ≠ a' ∨ P ≠ Q) :
+    ∀ᶠ ν in atTop, ((S.f ν s.component : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' (q ν)) := by
   simpa only [Diffeomorph.apply_symm_apply] using S.eventually_prodMk_val_f_g_ne_of_tendsto hs hq h
 
@@ -555,9 +555,9 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_root_ne_coe
     {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w p : ℝ × ℝ} (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     {w' : ℂ} (hw' : p ≠ equivRealProdCLM w') :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' w') :=
-  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, ((S.S d).root, D.R, q)⟩)
+  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, (S.S d).root, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_root D q h) (tendsto_const_nhds (x := (w' : OnePoint ℂ)))
     (.inr (OnePoint.coe_equivRealProdCLM_symm_ne_coe hw'.symm))
 
@@ -579,10 +579,10 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_fA_ne_coe
     (hw' : equivRealProdCLM w' ∉ (S.L a').affine.bubblingZ) (i : (TA z).ι) {c : ℕ → ℝ × ℝ}
     {ε : ℕ → ℝ} {w p : ℝ × ℝ} (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, (gA z i, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, gA z i, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' w') := by
   refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto
-    (s := ⟨d, (gA z i, D.R, q)⟩) (S.tendsto_symm_ghostLevelPoint_fA D q z i h)
+    (s := ⟨d, gA z i, D.R, q⟩) (S.tendsto_symm_ghostLevelPoint_fA D q z i h)
     (tendsto_const_nhds (x := (w' : OnePoint ℂ))) ?_
   rcases eq_or_ne d a' with rfl | hd
   · exact .inr (OnePoint.coe_equivRealProdCLM_symm_ne_coe fun e ↦ hw' (e ▸ hz))
@@ -609,12 +609,12 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_fB_ne_coe
     {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w p : ℝ × ℝ}
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, (gB z i, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, gB z i, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' w') := by
   have hz0 := SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ
     (S.zero_notMem_atInfty_Z d) hz
   refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto
-    (s := ⟨d, (gB z i, D.R, q)⟩)
+    (s := ⟨d, gB z i, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_fB D q z (fun e ↦ hz0 (by rw [e, map_zero])) i h)
     (tendsto_const_nhds (x := (w' : OnePoint ℂ))) ?_
   rcases eq_or_ne d a' with rfl | hd
@@ -625,28 +625,30 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_fB_ne_coe
 
 /-- **Points of ghost levels with distinct limits are eventually distinct.** For sources `s` and
 `s'` of the merged trees, if the points of the ghost levels, taken back to the Riemann sphere by
-`(S.g ν s.1).symm` and `(S.g ν s'.1).symm`, tend to `P` and `P'`, and the components differ or
-`P ≠ P'`, then eventually the points, together with their components, differ
+`(S.g ν s.component).symm` and `(S.g ν s'.component).symm`, tend to `P` and `P'`, and the
+components differ or `P ≠ P'`, then eventually the points, together with their components, differ
 (`SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`). -/
 theorem eventually_prodMk_val_f_ghostLevelPoint_ne_of_tendsto {s s' : MergedTreeSource S.S}
     {c c' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ} {w w' : ℝ × ℝ} {P P' : OnePoint ℂ}
-    (hP : Tendsto (fun ν ↦ (S.g ν s.1).symm (S.ghostLevelPoint s c ε w ν)) atTop (𝓝 P))
-    (hP' : Tendsto (fun ν ↦ (S.g ν s'.1).symm (S.ghostLevelPoint s' c' ε' w' ν)) atTop (𝓝 P'))
-    (h : s.1 ≠ s'.1 ∨ P ≠ P') :
-    ∀ᶠ ν in atTop, ((S.f ν s.1 : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
-      ((S.f ν s'.1 : (y ν).domain.V), S.ghostLevelPoint s' c' ε' w' ν) := by
+    (hP : Tendsto (fun ν ↦ (S.g ν s.component).symm (S.ghostLevelPoint s c ε w ν)) atTop (𝓝 P))
+    (hP' : Tendsto (fun ν ↦ (S.g ν s'.component).symm (S.ghostLevelPoint s' c' ε' w' ν)) atTop
+      (𝓝 P'))
+    (h : s.component ≠ s'.component ∨ P ≠ P') :
+    ∀ᶠ ν in atTop, ((S.f ν s.component : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
+      ((S.f ν s'.component : (y ν).domain.V), S.ghostLevelPoint s' c' ε' w' ν) := by
   simpa only [Diffeomorph.apply_symm_apply] using
     S.eventually_prodMk_val_f_g_ne_of_tendsto hP hP' h
 
 /-- **Points of ghost levels on one component with distinct limits are eventually distinct.** For
-sources `s` and `s'` of the merged trees on one component `s.1 = s'.1`, if the points of the
-ghost levels, taken back to the Riemann sphere by `(S.g ν s.1).symm` and `(S.g ν s'.1).symm`,
-tend to distinct points, then eventually the points differ. -/
+sources `s` and `s'` of the merged trees on one component `s.component = s'.component`, if the
+points of the ghost levels, taken back to the Riemann sphere by `(S.g ν s.component).symm` and
+`(S.g ν s'.component).symm`, tend to distinct points, then eventually the points differ. -/
 theorem eventually_ghostLevelPoint_ne_of_tendsto {s s' : MergedTreeSource S.S}
     {c c' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ} {w w' : ℝ × ℝ} {P P' : OnePoint ℂ}
-    (hP : Tendsto (fun ν ↦ (S.g ν s.1).symm (S.ghostLevelPoint s c ε w ν)) atTop (𝓝 P))
-    (hP' : Tendsto (fun ν ↦ (S.g ν s'.1).symm (S.ghostLevelPoint s' c' ε' w' ν)) atTop (𝓝 P'))
-    (hs : s.1 = s'.1) (h : P ≠ P') :
+    (hP : Tendsto (fun ν ↦ (S.g ν s.component).symm (S.ghostLevelPoint s c ε w ν)) atTop (𝓝 P))
+    (hP' : Tendsto (fun ν ↦ (S.g ν s'.component).symm (S.ghostLevelPoint s' c' ε' w' ν)) atTop
+      (𝓝 P'))
+    (hs : s.component = s'.component) (h : P ≠ P') :
     ∀ᶠ ν in atTop, S.ghostLevelPoint s c ε w ν ≠ S.ghostLevelPoint s' c' ε' w' ν :=
   (S.eventually_prodMk_val_f_ghostLevelPoint_ne_of_tendsto hP hP' (.inr h)).mono
     fun _ hν e ↦ hν (by rw [hs, e])
@@ -687,8 +689,8 @@ theorem eventually_ghostLevelPoint_root_ne_root
     (D' : (S.S d).ReadingsAndCentres SA' fA' SB' fB') (q' : (S.S d).ι → ℕ → ℝ × ℝ)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) (hp : p ≠ p') :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, ((S.S d).root, D'.R, q')⟩ c' ε' w' ν :=
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν ≠
+      S.ghostLevelPoint ⟨d, (S.S d).root, D'.R, q'⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_root D q h)
     (S.tendsto_symm_ghostLevelPoint_root D' q' h') rfl
     (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne hp)
@@ -724,7 +726,7 @@ theorem tendsto_symm_ghostLevelPoint_fB_of_mem (D : (S.S d).ReadingsAndCentres S
     (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : (S.L d).atInfty.bubblingZ) (i : (TB z).ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) :
     Tendsto (fun ν ↦ (S.g ν d).symm
-        (S.ghostLevelPoint ⟨d, (gB z i, D.R, q)⟩ c ε w ν)) atTop
+        (S.ghostLevelPoint ⟨d, gB z i, D.R, q⟩ c ε w ν)) atTop
       (𝓝 (invChart.symm (equivRealProdCLM.symm z.val))) :=
   S.tendsto_symm_ghostLevelPoint_fB D q z
     (ne_of_mem_of_not_mem (ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ z.property)
@@ -743,8 +745,8 @@ theorem eventually_ghostLevelPoint_root_ne_fA
     (z : (S.L d).affine.bubblingZ) (i : (TA' z).ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) (hp : p ≠ z.val) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, (gA' z i, D'.R, q')⟩ c' ε' w' ν :=
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν ≠
+      S.ghostLevelPoint ⟨d, gA' z i, D'.R, q'⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_root D q h)
     (S.tendsto_symm_ghostLevelPoint_fA D' q' z i h') rfl
     (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne hp)
@@ -764,8 +766,8 @@ theorem eventually_ghostLevelPoint_root_ne_fB
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p'))
     (hp : equivRealProdCLM.symm z.val * equivRealProdCLM.symm p ≠ 1) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, (gB' z i, D'.R, q')⟩ c' ε' w' ν :=
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν ≠
+      S.ghostLevelPoint ⟨d, gB' z i, D'.R, q'⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_root D q h)
     (S.tendsto_symm_ghostLevelPoint_fB_of_mem D' q' z i h') rfl
     fun e ↦ hp (OnePoint.invChart_symm_eq_coe_iff.1 e.symm)
@@ -783,8 +785,8 @@ theorem eventually_ghostLevelPoint_fA_ne_fA
     {z z' : (S.L d).affine.bubblingZ} (hz : z ≠ z') (i : (TA z).ι) (i' : (TA' z').ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (gA z i, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, (gA' z' i', D'.R, q')⟩ c' ε' w' ν :=
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, gA z i, D.R, q⟩ c ε w ν ≠
+      S.ghostLevelPoint ⟨d, gA' z' i', D'.R, q'⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_fA D q z i h)
     (S.tendsto_symm_ghostLevelPoint_fA D' q' z' i' h') rfl
     (OnePoint.isOpenEmbedding_coe_equivRealProdCLM_symm.injective.ne
@@ -804,8 +806,8 @@ theorem eventually_ghostLevelPoint_fA_ne_fB
     (z : (S.L d).affine.bubblingZ) (z' : (S.L d).atInfty.bubblingZ) (i : (TA z).ι)
     (i' : (TB' z').ι) (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (gA z i, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, (gB' z' i', D'.R, q')⟩ c' ε' w' ν :=
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, gA z i, D.R, q⟩ c ε w ν ≠
+      S.ghostLevelPoint ⟨d, gB' z' i', D'.R, q'⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto (S.tendsto_symm_ghostLevelPoint_fA D q z i h)
     (S.tendsto_symm_ghostLevelPoint_fB_of_mem D' q' z' i' h') rfl
     (SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ z.property z'.property)
@@ -824,8 +826,8 @@ theorem eventually_ghostLevelPoint_fB_ne_fB
     {z z' : (S.L d).atInfty.bubblingZ} (hz : z ≠ z') (i : (TB z).ι) (i' : (TB' z').ι)
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p))
     (h' : Tendsto (fun ν ↦ c' ν + ε' ν • w') atTop (𝓝 p')) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (gB z i, D.R, q)⟩ c ε w ν ≠
-      S.ghostLevelPoint ⟨d, (gB' z' i', D'.R, q')⟩ c' ε' w' ν :=
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, gB z i, D.R, q⟩ c ε w ν ≠
+      S.ghostLevelPoint ⟨d, gB' z' i', D'.R, q'⟩ c' ε' w' ν :=
   S.eventually_ghostLevelPoint_ne_of_tendsto
     (S.tendsto_symm_ghostLevelPoint_fB_of_mem D q z i h)
     (S.tendsto_symm_ghostLevelPoint_fB_of_mem D' q' z' i' h') rfl
@@ -854,10 +856,10 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_root_ne_g_coe_levelRescale
     (T' : SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e u' (IsConvergentRoot z') s₀' ε₀' w₀' m')
     (j' : T'.ι) (w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V),
         S.g ν a' (equivRealProdCLM.symm (T'.levelRescale j' ν w'))) :=
-  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, ((S.S d).root, D.R, q)⟩)
+  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, (S.S d).root, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_root D q h)
     (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
@@ -879,10 +881,10 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_root_ne_g_invChart_symm_levelRes
     (T' : SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e u' (IsConvergentRoot z') s₀' ε₀' w₀' m')
     (j' : T'.ι) (w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, ((S.S d).root, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, (S.S d).root, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V),
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) :=
-  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, ((S.S d).root, D.R, q)⟩)
+  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, (S.S d).root, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_root D q h)
     (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
@@ -906,10 +908,10 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_fA_ne_g_coe_levelRescale
     (T' : SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e u' (IsConvergentRoot z') s₀' ε₀' w₀' m')
     (j' : T'.ι) (w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, (gA z i, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, gA z i, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V),
         S.g ν a' (equivRealProdCLM.symm (T'.levelRescale j' ν w'))) :=
-  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, (gA z i, D.R, q)⟩)
+  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, gA z i, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_fA D q z i h)
     (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
@@ -935,10 +937,10 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_fA_ne_g_invChart_symm_levelResca
     (T' : SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e u' (IsConvergentRoot z') s₀' ε₀' w₀' m')
     (j' : T'.ι) (w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, (gA z i, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, gA z i, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V),
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) := by
-  refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, (gA z i, D.R, q)⟩)
+  refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, gA z i, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_fA D q z i h)
     (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w')) ?_
@@ -968,13 +970,13 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_fB_ne_g_coe_levelRescale
     (T' : SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e u' (IsConvergentRoot z') s₀' ε₀' w₀' m')
     (j' : T'.ι) (w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, (gB z i, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, gB z i, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V),
         S.g ν a' (equivRealProdCLM.symm (T'.levelRescale j' ν w'))) := by
   have hz0 : zB z ≠ 0 := fun e ↦
     SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ
       (S.zero_notMem_atInfty_Z d) hz (by rw [e, map_zero])
-  refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, (gB z i, D.R, q)⟩)
+  refine S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, gB z i, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_fB D q z hz0 i h)
     (OnePoint.tendsto_coe_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w')) ?_
@@ -1001,10 +1003,10 @@ theorem eventually_prodMk_val_f_ghostLevelPoint_fB_ne_g_invChart_symm_levelResca
     (T' : SmoothTwoForm.BubbleTreeLevels ω Ks' Kt' J₀' e u' (IsConvergentRoot z') s₀' ε₀' w₀' m')
     (j' : T'.ι) (w' : ℝ × ℝ) :
     ∀ᶠ ν in atTop, ((S.f ν d : (y ν).domain.V),
-        S.ghostLevelPoint ⟨d, (gB z i, D.R, q)⟩ c ε w ν) ≠
+        S.ghostLevelPoint ⟨d, gB z i, D.R, q⟩ c ε w ν) ≠
       ((S.f ν a' : (y ν).domain.V),
         S.g ν a' (invChart.symm (equivRealProdCLM.symm (T'.levelRescale j' ν w')))) :=
-  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, (gB z i, D.R, q)⟩)
+  S.eventually_prodMk_val_f_ghostLevelPoint_ne_g_of_tendsto (s := ⟨d, gB z i, D.R, q⟩)
     (S.tendsto_symm_ghostLevelPoint_fB D q z hz i h)
     (OnePoint.tendsto_invChart_symm_equivRealProdCLM_symm
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w'))
@@ -1032,7 +1034,7 @@ theorem eventually_ghostLevelPoint_fA_ne_g_coe_levelRescale
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) (hw' : w' ∉ (TA z).Z j)
     (hij : i = j → p ≠ w')
     (hp : ∀ b, (TA z).parent b = Option.some i → IsAncestor (TA z).parent b j → (TA z).w b ≠ p) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (gA z i, D.R, q)⟩ c ε w ν ≠
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, gA z i, D.R, q⟩ c ε w ν ≠
       S.g ν d (equivRealProdCLM.symm ((TA z).levelRescale j ν w')) := by
   have hε := (TA z).eventually_ε_ne_zero_of_isConvergentRoot
   filter_upwards [(TA z).eventually_levelRescale_ne_of_tendsto hε (y' := fun _ ↦ w') h
@@ -1059,7 +1061,7 @@ theorem eventually_ghostLevelPoint_fB_ne_g_invChart_symm_levelRescale
     (h : Tendsto (fun ν ↦ c ν + ε ν • w) atTop (𝓝 p)) (hw' : w' ∉ (TB z).Z j)
     (hij : i = j → p ≠ w')
     (hp : ∀ b, (TB z).parent b = Option.some i → IsAncestor (TB z).parent b j → (TB z).w b ≠ p) :
-    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, (gB z i, D.R, q)⟩ c ε w ν ≠
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, gB z i, D.R, q⟩ c ε w ν ≠
       S.g ν d (invChart.symm (equivRealProdCLM.symm ((TB z).levelRescale j ν w'))) := by
   have hε := (TB z).eventually_ε_ne_zero_of_isConvergentRoot
   filter_upwards [(TB z).eventually_levelRescale_ne_of_tendsto hε (y' := fun _ ↦ w') h
