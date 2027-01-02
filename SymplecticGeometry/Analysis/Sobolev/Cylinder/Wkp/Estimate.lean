@@ -13,10 +13,10 @@ public import TauCeti.Analysis.Complex.RealChart
 public import TauCeti.MeasureTheory.Function.MemLpLoc
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.Analysis.Complex.TranslateChart
+import SymplecticGeometry.Analysis.Sobolev.Local.FirstOrder.Translation
 import SymplecticGeometry.Analysis.Sobolev.Local.Norm.BoundedDeriv
-import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.HigherOrder.Estimate
-import TauCeti.Analysis.Sobolev.WeakDeriv.Translation.Basic
 import TauCeti.Data.ENNReal.Holder
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
@@ -71,16 +71,14 @@ Ceti's window estimate in `TauCeti.Analysis.Sobolev.Cylinder.Annihilator` does a
 `p = ∞`.
 
 On the windows, the estimate on the rectangles is applied to the readings of `ζ` and of `S`
-through `translateChart c`, whose linear part has norm at most one, so that the bounds on the
+through `translateChart c`, whose linear part has norm one, so that the bounds on the
 derivatives of `S ∘ translateChart c` do not depend on `c`
-(`TauCeti.norm_iteratedFDeriv_comp_translateChart_le`, from Tau Ceti's
-`ContinuousLinearEquiv.norm_iteratedFDeriv_comp_right_le`). The norms on `(-2, 2) × (-1, 2)` are
+(`TauCeti.norm_iteratedFDeriv_comp_translateChart_le`). The norms on `(-2, 2) × (-1, 2)` are
 then bounded by three times those on the wider window: `(-2, 2) × (-1, 2)` is covered by three
 translates by multiples of `I` of pieces of `(-2, 2) × [0, 1]`, as in
 `TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_of_periodic` at order one, and the weak
 derivatives of a periodic map are periodic almost everywhere
-(`TauCeti.HasWeakFDerivOn.deriv_comp_add_right_ae_eq`, a local form of Tau Ceti's
-`TauCeti.HasWeakLineDerivOn.deriv_comp_add_right_ae_eq`), so that the bound passes to every order
+(`TauCeti.HasWeakFDerivOn.deriv_comp_add_right_ae_eq`), so that the bound passes to every order
 through Tau Ceti's chain bounds `TauCeti.WeakDerivChainLe.eLpNormWkp_le`. The equation of
 `Cylinder/LocalEstimate.lean` is not differentiated.
 
@@ -261,19 +259,6 @@ theorem eLpNorm_le_three_mul_of_ae_periodic {E : Type*} [NormedAddCommGroup E]
         exact add_le_add (add_le_add hlow le_rfl) hup
     _ = 3 * eLpNorm g p (volume.restrict W) := by rw [hW]; ring
 
-/-- **The weak derivative of a map periodic on an open set.** Let `u` have the weak derivative
-`Du` on `V`, and let `O ⊆ V` be open with `O + a ⊆ V`. If `u (x + a) = u x` for almost every
-`x ∈ O`, then `Du (x + a) = Du x` for almost every `x ∈ O`. This is the local form of Tau Ceti's
-`TauCeti.HasWeakLineDerivOn.deriv_comp_add_right_ae_eq`, which takes `V` to be the whole space. -/
-theorem _root_.TauCeti.HasWeakFDerivOn.deriv_comp_add_right_ae_eq {E G : Type*}
-    [MeasurableSpace E] [NormedAddCommGroup E] [NormedSpace ℝ E] [BorelSpace E]
-    [FiniteDimensional ℝ E] [NormedAddCommGroup G] [NormedSpace ℝ G] {μ : Measure E}
-    [μ.IsAddHaarMeasure] {V O : Opens E} {u : E → G} {Du : E → E →L[ℝ] G} {a : E}
-    (hu : HasWeakFDerivOn μ V u Du) (hOV : O ≤ V) (hOa : MapsTo (· + a) O V)
-    (hper : ∀ᵐ x ∂μ.restrict O, u (x + a) = u x) :
-    ∀ᵐ x ∂μ.restrict O, Du (x + a) = Du x :=
-  ((hu.comp_add_right hOa).congr_ae hper).ae_eq (hu.mono hOV)
-
 /-- The chain bound between the iterated weak derivatives on `(-2, 2) × (-1, 2)` of a map that is
 periodic almost everywhere, as above, and those on `(-2, 2) × (0, 1)` of a map that agrees with it
 there. -/
@@ -319,24 +304,6 @@ theorem eLpNormWkp_le_three_mul_of_ae_periodic {E : Type*} [NormedAddCommGroup E
       3 * eLpNormWkp p (Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1) k f :=
   (weakDerivChainLe_of_ae_periodic hp k f f hper (ae_eq_refl _)).eLpNormWkp_le (by norm_num)
     (by norm_num) hf
-
-/-- The derivatives of `S ∘ translateChart c` are bounded by those of `S` at the corresponding
-point, since the linear part of `translateChart c` has norm at most one. -/
-theorem _root_.TauCeti.norm_iteratedFDeriv_comp_translateChart_le {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (S : ℝ × ℝ → E) (c : ℝ) (i : ℕ) (w : ℂ) :
-    ‖iteratedFDeriv ℝ i (S ∘ translateChart c) w‖ ≤
-      ‖iteratedFDeriv ℝ i S (translateChart c w)‖ := by
-  have he : S ∘ translateChart c = (fun z ↦ S (z + ((c, 0) : ℝ × ℝ))) ∘ equivRealProdCLM :=
-    funext fun w ↦ by simp
-  have hL : ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
-      simpa using equivRealProd_apply_le' w
-  rw [he]
-  refine (ContinuousLinearEquiv.norm_iteratedFDeriv_comp_right_le _ _ w i).trans ?_
-  rw [iteratedFDeriv_comp_add_right]
-  have hx : equivRealProdCLM w + ((c, 0) : ℝ × ℝ) = translateChart c w := by simp
-  rw [hx]
-  exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hL)
 
 /-- **The window estimate of order `k` on the cylinder.** Let `a` be a field of period one in `t`
 on the jets `(v₀, v₁, v₂)` of the trivial bundle with fibre `F` over the cylinder, of the form
