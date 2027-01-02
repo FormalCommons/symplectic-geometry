@@ -134,8 +134,9 @@ theorem exists_eLpNormWkp_succ_le_rect_of_ae_eq {q : ℝ≥0} (hq : 1 < q) (k : 
   have hcpt : IsCompact (closure (Ioo (-1 : ℝ) 1 ×ℂ Icc 0 1)) := by
     rw [closure_Ioo_reProdIm_Icc]
     exact isCompact_Icc.reProdIm isCompact_Icc
-  simpa only [coe_windowRectangle] using exists_eLpNormWkp_succ_le_of_ae_eq volume_windowRectangle_ne_top hcpt
-    closure_Ioo_reProdIm_Icc_subset_windowRectangle hq k K
+  simpa only [coe_windowRectangle] using
+    exists_eLpNormWkp_succ_le_of_ae_eq volume_windowRectangle_ne_top hcpt
+      closure_Ioo_reProdIm_Icc_subset_windowRectangle hq k K
 
 end SymplecticGeometry.CylinderSobolev
 
