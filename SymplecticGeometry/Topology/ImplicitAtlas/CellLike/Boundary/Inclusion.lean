@@ -250,7 +250,6 @@ atlas, followed by Tau Ceti's boundary chain map `boundaryPartialVirtualComplex�
 of `𝒜`, in the same virtual dimension. On each compact set both sides are the invariant chains of
 maps of deformation pairs, and on points all the maps of deformation spaces are
 `(e, t, x) ↦ (e, t, x)`. -/
-@[reassoc]
 theorem partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ (d - 1) B).app x ≫
@@ -299,13 +298,25 @@ theorem partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtu
   simp only [boundaryRestrictAtlasIso_thickeningHomeomorph]
   ext <;> simp
 
+/-- `partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι` followed
+by a further map `h`. It is stated by hand: the two maps meet only after unfolding
+`boundaryPartialVirtualComplex`, so `@[reassoc]` would give a left-associated statement. -/
+theorem partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι_assoc
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) {Z}
+    (h : 𝒜.partialVirtualComplex k (d - 1) x.unop.fst.val x.unop.snd.property ⟶ Z) :
+    (σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ (d - 1) B).app x ≫
+        𝒜.boundaryPartialVirtualComplexι k x.unop.fst.val x.unop.snd.property ≫ h =
+      σ.partialVirtualComplexTopInclusion s k (d - 1) x.unop.fst.val x.unop.snd.property ≫ h :=
+  (Category.assoc _ _ _).symm.trans (congrArg (· ≫ h)
+    (σ.partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι hs k hΓ
+      B x))
+
 /-- **The boundary-face inclusion followed by the boundary chain maps, as maps of interval
 diagrams.** For a boundary face `s` and a finite set `B` of indices, the map of interval diagrams
 `partialVirtualDiagramBoundaryFaceInclusion hs`, in the virtual dimension `d - 1`, followed by Tau
 Ceti's boundary chain maps `boundaryPartialVirtualDiagramι`, is the map of interval diagrams
 `partialVirtualDiagramTopInclusion s` of `σ.restrictAtlas s` into `𝒜`, in the same virtual
 dimension. -/
-@[reassoc]
 theorem partialVirtualDiagramBoundaryFaceInclusion_comp_boundaryPartialVirtualDiagramι :
     σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ (d - 1) B ≫
         𝒜.boundaryPartialVirtualDiagramι k hΓ B =
@@ -318,6 +329,17 @@ theorem partialVirtualDiagramBoundaryFaceInclusion_comp_boundaryPartialVirtualDi
     partialVirtualDiagramTopInclusion_app]
   exact σ.partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι hs k hΓ
     B x
+
+/-- `partialVirtualDiagramBoundaryFaceInclusion_comp_boundaryPartialVirtualDiagramι` followed by a
+further map `h`. It is stated by hand: the two maps meet only after unfolding
+`boundaryPartialVirtualDiagram`, so `@[reassoc]` would give a left-associated statement. -/
+theorem partialVirtualDiagramBoundaryFaceInclusion_comp_boundaryPartialVirtualDiagramι_assoc {Z}
+    (h : 𝒜.partialVirtualDiagram k hΓ (d - 1) B ⟶ Z) :
+    σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ (d - 1) B ≫
+        𝒜.boundaryPartialVirtualDiagramι k hΓ B ≫ h =
+      σ.partialVirtualDiagramTopInclusion s k hΓ (d - 1) B ≫ h :=
+  (Category.assoc _ _ _).symm.trans (by
+    rw [partialVirtualDiagramBoundaryFaceInclusion_comp_boundaryPartialVirtualDiagramι])
 
 variable {n}
 
