@@ -356,43 +356,34 @@ theorem hasNonconstSphereBelow_compStrictMono {a : Fin (h.compStrictMono hχ).k}
 /-- **The point of a ghost level.** For a source `⟨d, s⟩` of the points of the merged trees of
 the trees `h.S`, centres `c ν` and scales `ε ν` of a level, and a point `w` of the plane, the point
 of the component `h.f ν d` at step `ν` named by the rescaled point `c ν + ε ν • w`: through
-`h.g ν d`, the point of the Riemann sphere that the rescaled point is in the chart at `∞` if
-`s = none`, and, if `s = some (c₀, Rd, q)`, a point of `ℂ` whose reading `Rd c₀ ν` is the
-rescaled point when there is one, chosen by `Function.invFunOn` on the points of `ℂ`.
+`h.g ν d`, for `s = (c₀, Rd, q)`, a point of `ℂ` whose reading `Rd c₀ ν` is the rescaled point
+when there is one, chosen by `Function.invFunOn` on the points of `ℂ`.
 
-The choice for `s = some (c₀, Rd, q)` never takes `∞` when a point of `ℂ` has the same reading.
+The choice never takes `∞` when a point of `ℂ` has the same reading.
 So for the readings of a `BubbleLevelTree.ReadingsAndCentres` at an image `fB z i` of a level of a
 tree at a bubbling point of the chart at `∞`, where the reading sends `↑0` and `∞` to the same
 point, at a step at which the rescaling at `i` of the rescaled point is `0` the point is `↑0`, not
-the node `∞` (`ghostLevelPoint_some_fB`). -/
+the node `∞` (`ghostLevelPoint_fB`). -/
 noncomputable def ghostLevelPoint (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
-  h.g ν s.1 (s.2.elim (invChart.symm (Complex.equivRealProdCLM.symm (c ν + ε ν • w))) fun r ↦
-    Function.invFunOn (r.2.1 r.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
+  h.g ν s.1
+    (Function.invFunOn (s.2.2.1 s.2.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
 
 theorem ghostLevelPoint_def (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) :
     h.ghostLevelPoint s c ε w ν =
-      h.g ν s.1 (s.2.elim (invChart.symm (Complex.equivRealProdCLM.symm (c ν + ε ν • w))) fun r ↦
-        Function.invFunOn (r.2.1 r.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
+      h.g ν s.1
+        (Function.invFunOn (s.2.2.1 s.2.1 ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
   (rfl)
 
-/-- For the source `⟨d, none⟩`, the point of a ghost level is the rescaled point `c ν + ε ν • w`,
-read in the chart at `∞` and carried to `h.f ν d` by `h.g ν d`. -/
-@[simp]
-theorem ghostLevelPoint_none (d : Fin h.k) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ) (ν : ℕ) :
-    h.ghostLevelPoint ⟨d, none⟩ c ε w ν =
-      h.g ν d (invChart.symm (Complex.equivRealProdCLM.symm (c ν + ε ν • w))) :=
-  (rfl)
-
-/-- For the source `⟨d, some (c₀, Rd, q)⟩`, the point of a ghost level is `h.g ν d` of the point
+/-- For the source `⟨d, (c₀, Rd, q)⟩`, the point of a ghost level is `h.g ν d` of the point
 that `Function.invFunOn` picks on the points of `ℂ` for the reading `Rd c₀ ν` at the rescaled
 point `c ν + ε ν • w`. -/
 @[simp]
-theorem ghostLevelPoint_some (d : Fin h.k) (c₀ : (h.S d).ι)
+theorem ghostLevelPoint_mk (d : Fin h.k) (c₀ : (h.S d).ι)
     (Rd : (h.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : (h.S d).ι → ℕ → ℝ × ℝ) (c : ℕ → ℝ × ℝ)
     (ε : ℕ → ℝ) (w : ℝ × ℝ) (ν : ℕ) :
-    h.ghostLevelPoint ⟨d, Option.some (c₀, Rd, q)⟩ c ε w ν =
+    h.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν =
       h.g ν d (Function.invFunOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
   (rfl)
 
@@ -403,10 +394,13 @@ theorem ghostLevelPoint_compStrictMono (s : MergedTreeSource h.S) (c : ℕ → �
     (w : ℝ × ℝ) (ν : ℕ) :
     (h.compStrictMono hχ).ghostLevelPoint (s.comp χ) (c ∘ χ) (ε ∘ χ) w ν =
       h.ghostLevelPoint s c ε w (χ ν) := by
-  -- `erw`: `s.comp χ` is taken as a source of `(h.compStrictMono hχ).S`, which is `h.S` only
-  -- after unfolding `compStrictMono`.
-  erw [ghostLevelPoint_def, ghostLevelPoint_def, MergedTreeSource.comp_def]
-  obtain ⟨d, _ | _⟩ := s <;> rfl
+  -- `MergedTreeSource.comp` is not exposed outside `Forest.lean`, so the two sides are not
+  -- equal by `rfl` until `comp_mk` is applied. It takes `erw`: `s.comp χ` is a source of
+  -- `(h.compStrictMono hχ).S`, which is `h.S` only after unfolding `compStrictMono`.
+  obtain ⟨d, c₀, Rd, q⟩ := s
+  erw [MergedTreeSource.comp_mk]
+  rfl
+
 end SphereComponentLimits
 
 end SymplecticGeometry.Floer.Trajectory

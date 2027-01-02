@@ -64,6 +64,9 @@ application of these chain models.
   `SymplecticGeometry.MFSet.hom_hext_apply` compares the isomorphisms of cells on points.
 * `SymplecticGeometry.MFSet.Hom.faceIso_comp_iso`: the compatibility of a morphism with the face
   identifications, which `SymplecticGeometry.MFSet.Hom.comp` inherits from its factors.
+* `SymplecticGeometry.MFSet.Hom.iso_cellFaceMap_apply`,
+  `SymplecticGeometry.MFSet.Hom.cellFaceMap_inv_iso_apply`: the naturality of the face maps under
+  a morphism, on points.
 * `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`: the strict transitivity of the face
   identifications of any MF-set, on points, with the indices of the faces given up to equality.
 * `SymplecticGeometry.MFSet.inv_faceIso_top_apply_coe`,
@@ -455,6 +458,39 @@ theorem iso_faceIso_apply_of_eq (f : Y ⟶ Z) {i : Y.ι} {s : (Y.cell i).Idx}
   have hf := ConcreteCategory.congr_hom (f.faceIso_comp_iso i s) x
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hf
   exact hf
+
+/-- The **naturality of the face maps** under a morphism of MF-sets `f : Y ⟶ Z`: for a point `x`
+of the cell of the face index `Y.faceIdx i s`, the isomorphism of cells `f.iso i` sends the image
+of `x` under the face map of `Y` at `s` to the image under the face map of `Z` at the image of
+`s` of the point `f.iso (Y.faceIdx i s) x`, read in the cell of `Z.faceIdx (f.map i) _` through
+the cast along `f.map_faceIdx i s`. -/
+theorem iso_cellFaceMap_apply (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx)
+    (x : Y.cell (Y.faceIdx i s)) :
+    f.iso i (Y.cellFaceMap i s x) =
+      Z.cellFaceMap (f.map i) ((f.iso i).idxIso s)
+        (eqToHom (congrArg Z.cell (f.map_faceIdx i s)) (f.iso (Y.faceIdx i s) x)) := by
+  -- `Hom.faceIso_comp_iso`, with the face identifications inverted.
+  have h : inv (Y.faceIso i s) ≫ (f.iso i).face s =
+      f.iso (Y.faceIdx i s) ≫ eqToHom (congrArg Z.cell (f.map_faceIdx i s)) ≫
+        inv (Z.faceIso (f.map i) ((f.iso i).idxIso s)) := by
+    rw [IsIso.inv_comp_eq, reassoc_of% f.faceIso_comp_iso]
+    simp
+  have hx := ConcreteCategory.congr_hom h x
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hx
+  rw [cellFaceMap_apply, cellFaceMap_apply, ← PLCell.Iso.face_apply_coe, hx]
+
+/-- The naturality of the face maps under a morphism of MF-sets `f : Y ⟶ Z`, read with the
+inverses of its isomorphisms of cells: for a point `x` of the cell of `f.map (Y.faceIdx i s)`, the
+face map of `Y` at `s` sends the image of `x` under the inverse of `f.iso (Y.faceIdx i s)` to the
+image under the inverse of `f.iso i` of the image of `x`, cast along `f.map_faceIdx i s`, under
+the face map of `Z` at the image of `s`. -/
+theorem cellFaceMap_inv_iso_apply (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx)
+    (x : Z.cell (f.map (Y.faceIdx i s))) :
+    Y.cellFaceMap i s (inv (f.iso (Y.faceIdx i s)) x) =
+      inv (f.iso i) (Z.cellFaceMap (f.map i) ((f.iso i).idxIso s)
+        (eqToHom (congrArg Z.cell (f.map_faceIdx i s)) x)) := by
+  obtain ⟨y, rfl⟩ : ∃ y, f.iso (Y.faceIdx i s) y = x := ⟨inv (f.iso _) x, by simp⟩
+  rw [IsIso.hom_inv_id_apply, ← f.iso_cellFaceMap_apply, IsIso.hom_inv_id_apply]
 
 /-! ### Morphisms bijective on indices -/
 

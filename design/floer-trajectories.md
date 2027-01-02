@@ -1805,8 +1805,7 @@ Issues of the comparison, in build order:
 This subsection is the design that #33739 asks for before it is built. It
 plans the comparison of `regLocus` with the weighted `W^{k,p}`
 realizations, for every `k ≥ 1` and `2 ≤ p < ∞` with `k p > 2`. It
-follows the recommendation of item 6 of *The Sobolev class of the
-gluing* in `design/hamiltonian-floer-cohomology.md`, and the shorter
+follows the recommendation of item 6 of the study of #33730, and the shorter
 route of the outside review on #33739, in place of that study's separate
 treatment of kernels and cokernels. No file of the subsection above
 changes, and nothing in `Floer/Cohomology/Gluing/` waits for these files.
@@ -1848,7 +1847,10 @@ existing `x.sobolevL w Φ hf 𝒜 κ r`, `2 < r < ∞`.
 - *The kept node.* At a fixed trajectory the spheres are closed surfaces
   and the nodes are point conditions, as in `sobolevDomain`; there is no
   anchored node, so the gap that the review found in item 3 (ii) of the
-  study does not arise. It concerns the uniform route only.
+  study does not arise. It concerns the gluing, where *The function
+  spaces of the gluing in `W^{k,p}`* in
+  `design/hamiltonian-floer-cohomology.md` compares the anchored space at
+  `g = 0` with the flat one.
 - *Frames.* The window estimates of order `k` need bounds on `k`
   derivatives of the coefficient field, uniformly on the cylinder.
   `CylinderFrame` asks only for `C¹` convergence at the ends, and its
@@ -1886,9 +1888,9 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   closure in `Lp` of the strip, with values in the iterated jets
   `∀ j : Fin (k + 1), ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ ℝ × ℝ) F`,
   of the iterated jets of the test sections, as Tau Ceti's
-  `TauCeti.CylinderSobolev.W1p` is for one derivative. API: the
-  truncation `Wkp.truncL : Wkp F p (k + 1) →L[ℝ] Wkp F p k`, injective,
-  and `Wkp.toW1pL : Wkp F p (k + 1) →L[ℝ] W1p F p`, injective;
+  `TauCeti.CylinderSobolev.W1p` is for one derivative. API:
+  `Wkp.lowerOrderL : Wkp F p (k + 1) →L[ℝ] Wkp F p k`, injective,
+  and `Wkp.firstOrderL : Wkp F p (k + 1) →L[ℝ] W1p F p`, injective;
   `Wkp.toLpL : Wkp F p k →L[ℝ] Lp F p stripMeasure`, injective, with
   dense range; `Wkp.iteratedJet_mem`, the analogue of
   `TauCeti.CylinderSobolev.toLp_jet_mem_W1p`: a smooth section of period
@@ -1916,14 +1918,14 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   for every `c` and every `ζ` of `W^{1,p}` on the wider window. What is
   left beyond Tau Ceti is the passage from discs of `ℂ` to periodic
   windows, as in `LocalEstimate.lean` and `Embedding.lean`. Then
-  `Wkp.mem_range_toW1pL_of_jetOperator_mem`: if `ζ ∈ W1p F p` and
+  `Wkp.mem_range_firstOrderL_of_jetOperator_mem`: if `ζ ∈ W1p F p` and
   `jetOperator p stripMeasure a ζ` lies in the range of `Wkp.toLpL` at
-  order `k`, then `ζ` lies in the range of `Wkp.toW1pL`, by the window
+  order `k`, then `ζ` lies in the range of `Wkp.firstOrderL`, by the window
   estimate summed in `ℓ^p`, by induction on `k`.
 - `Analysis/Sobolev/Cylinder/Wkp/Operator.lean`: `Wkp.jetOperatorL a p k`,
   the operator of a field as in `Estimate.lean` (its term of order zero
   with `TauCeti.BddDerivOn ℝ k`) from `Wkp F p (k + 1)` to `Wkp F p k`,
-  with `toLpL ∘L jetOperatorL = jetOperator p stripMeasure a ∘L toW1pL`.
+  with `toLpL ∘L jetOperatorL = jetOperator p stripMeasure a ∘L firstOrderL`.
 - `Regular/Sobolev/HigherOrder/Frame.lean`, with no new predicate: the
   condition on a frame `Φ` is
   `Φ.frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`, whose
@@ -1975,7 +1977,7 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
 - `Regular/Sobolev/HigherOrder/Regularity.lean`:
   `x.mem_range_sobolevDomainInclusionL_of_sobolevL_mem`, the regularity
   hypothesis of *The route*, for `κ` admissible. On the cylinders, for
-  `p = r` by `Wkp.mem_range_toW1pL_of_jetOperator_mem`; for `p = 2 < r`
+  `p = r` by `Wkp.mem_range_firstOrderL_of_jetOperator_mem`; for `p = 2 < r`
   first `IsAdmissibleWeight.exists_mem_H1_of_weightedOperatorL_mem`, an
   element of `W1p F r` whose image lies also in `L²` is in `H¹`, the
   inhomogeneous form of `exists_mem_H1_of_weightedOperatorL_eq_zero`

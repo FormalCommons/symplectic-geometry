@@ -57,8 +57,8 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsMergedLevelPoint`: the points of the trees of
-  rescaled differences of the merged tree of one component, by source: the chart at `∞` of the
-  component, or a level of the tree of its limit.
+  rescaled differences of the merged tree of one component, by source: a level of the tree of its
+  limit.
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings`: readings and centres of the levels of a tree
   of a limit, given by its trees at the bubbling points, as the merge step gives them.
 * `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge`: a stable tree of spheres merging the tree
@@ -104,15 +104,12 @@ variable {w : ℝ × ℝ} {M : Type*} {κ : Type*}
 
 /-- **The points of the merged tree of one component, by source.** Let `T` be a tree with readings
 `Rd` and centres `q` of its levels, and let `y k` be the points of the children `k` of the
-component. The source `none` stands for the chart at `∞` of the component: its points are `0` and
-the points `invChart (y k ν)`, in the coordinates `Complex.equivRealProdCLM`. The source `some c`
-stands for a level `c` of `T`: its points are the readings `Rd c ν (y k ν)` and the centres `q c'`
-of the children `c'` of `c` in `T`. -/
+component. A source is a level `c` of `T`: its points are the readings `Rd c ν (y k ν)` and the
+centres `q c'` of the children `c'` of `c` in `T`. -/
 def IsMergedLevelPoint (T : BubbleLevelTree w) (y : κ → ℕ → OnePoint ℂ)
-    (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : T.ι → ℕ → ℝ × ℝ) :
-    Option T.ι → (ℕ → ℝ × ℝ) → Prop := fun src z ↦
-  src.elim (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
-    fun c ↦ (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = q c'
+    (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : T.ι → ℕ → ℝ × ℝ) (c : T.ι) (z : ℕ → ℝ × ℝ) :
+    Prop :=
+  (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = q c'
 
 section IsMergedLevelPoint
 
@@ -120,14 +117,8 @@ variable {T : BubbleLevelTree w} {y : κ → ℕ → OnePoint ℂ} {Rd : T.ι �
   {q : T.ι → ℕ → ℝ × ℝ} {z : ℕ → ℝ × ℝ}
 
 @[simp]
-theorem isMergedLevelPoint_none_iff :
-    T.IsMergedLevelPoint y Rd q none z ↔
-      z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)) :=
-  Iff.rfl
-
-@[simp]
-theorem isMergedLevelPoint_some_iff {c : T.ι} :
-    T.IsMergedLevelPoint y Rd q (Option.some c) z ↔
+theorem isMergedLevelPoint_iff {c : T.ι} :
+    T.IsMergedLevelPoint y Rd q c z ↔
       (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = q c' :=
   Iff.rfl
 
@@ -397,10 +388,8 @@ sequence of indices. These are the data of the first alternative of
   or the image of a level other than a leaf of a tree `Q` of rescaled differences along `Φ`,
   whose levels other than its leaves go into `R` with their parents and a constant sphere
   (`BubbleLevelTree.IsConstRescaledLevel`), and whose points come from one source
-  (`BubbleLevelTree.IsMergedLevelPoint`). The field also allows the source `none` of
-  `BubbleLevelTree.IsMergedLevelPoint`, the chart at `∞`, which the merge step does not use: every
-  such tree that it builds has points from a level `c` of `T`, each of them one of the readings
-  `Rd c ν (y k ν)` or one of the centres `q c'` of the children `c'` of `c`. -/
+  (`BubbleLevelTree.IsMergedLevelPoint`): a level `c` of `T`, the points being the readings
+  `Rd c ν (y k ν)` and the centres `q c'` of the children `c'` of `c`. -/
 structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
     (y : κ → ℕ → OnePoint ℂ) (S : κ → BubbleLevelTree 0) (V : ∀ k, (S k).ι → OnePoint ℂ → M)
     (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M) (Φ : ℕ → ℕ) where
@@ -569,13 +558,13 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
         (hz : z ∈ {z | (∃ j, z = fun ν ↦ Rd'.R c (φ₁ ν) (y j (Ψ (φ₁ ν)))) ∨
           ∃ c', T.parent c' = Option.some c ∧ z = fun ν ↦ Rd'.p c' (φ₁ ν)}) :
         ∃ z', z = (fun ν ↦ z' ((Ψ ∘ φ₁) ν)) ∧
-          T.IsMergedLevelPoint y Rd.R Rd.p (Option.some c) z' :=
+          T.IsMergedLevelPoint y Rd.R Rd.p c z' :=
       hz.elim
         (fun ⟨j, h⟩ ↦ ⟨fun m ↦ Rd.R c m (y j m),
           h.trans (funext fun ν ↦ (congrFun (hRdΨ c (φ₁ ν)) _).symm),
-          isMergedLevelPoint_some_iff.2 (.inl ⟨j, rfl⟩)⟩)
+          isMergedLevelPoint_iff.2 (.inl ⟨j, rfl⟩)⟩)
         fun ⟨c', hc', h⟩ ↦ ⟨Rd.p c', h.trans (funext fun ν ↦ (hpΨ c' (φ₁ ν)).symm),
-          isMergedLevelPoint_some_iff.2 (.inr ⟨c', hc', rfl⟩)⟩
+          isMergedLevelPoint_iff.2 (.inr ⟨c', hc', rfl⟩)⟩
     refine ⟨φ, hφ, .inl ⟨{
       R := R
       U := U
@@ -601,7 +590,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
     · exact .inr (.inl ⟨k, j, rfl⟩)
     · subst hφeq
       exact .inr (.inr ((C.isConstRescaledLevel_ιP (V := fun _ _ _ ↦ True) k trivial x).of_comp
-        (hΨ.comp hφ₁).injective Option.some hZ fun _ _ _ _ ↦ trivial))
+        (hΨ.comp hφ₁).injective id hZ fun _ _ _ _ ↦ trivial))
   · -- The merged tree is a single level with the constant sphere `L.w₀`, so every sphere is
     -- constant.
     refine ⟨φ, hφ, .inr ((hasSameSpheres_of_forall_const isEmptyElim fun X ↦
