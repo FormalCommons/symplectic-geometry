@@ -17,8 +17,8 @@ simplicial circle MF-set `simplicial hE`, this file computes the singular bounda
 chain $c_g$ (`SymplecticGeometry.CircleMFSet.toCircleChainsCarrier`):
 $$\partial c_g = \sum_i (-1)^i (d^i)_*\, c_{g \circ d^i},$$
 where $d^i$ is the inclusion `PLCell.simplexFacetIncl i` of the face opposite to the vertex `i`
-and the face generator $g \circ d^i$ has its equivariant map cast to the index `f ∘ dⁱ` along
-`MFSet.singular_faceIdx_simplexFacet`, as in `MFSet.chains_d_chainsLof_singular_cast`. So the
+and the face generator $g \circ d^i$ has the index `f ∘ dⁱ` and the equivariant map
+`MFSet.Family.singularFacet _ f σ i`, as in `MFSet.chains_d_chainsLof_singular`. So the
 carrier chains have the boundary that the differential of the equivariant chains asks for.
 
 The carrier chain is $c_g = c^{\mathrm{inr}}_g + (-1)^{n+2} c^{\mathrm{inl}}_g$
@@ -70,8 +70,8 @@ variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Ci
 Lemma 8.7.10]. Let `g = (f, σ)` be a generator of degree `n + 1` of the equivariant chains of
 `simplicial hE`. The singular boundary of the carrier chain `toCircleChainsCarrier P R e τ hτ w f σ`
 is the alternating sum over the vertices `i` of the pushforwards along
-`dⁱ = PLCell.simplexFacetIncl i` of the carrier chains of the faces `g ∘ dⁱ` of `g`, their
-equivariant maps cast to the index `f ∘ dⁱ` along `MFSet.singular_faceIdx_simplexFacet`:
+`dⁱ = PLCell.simplexFacetIncl i` of the carrier chains of the faces `g ∘ dⁱ` of `g`, with the
+index `f ∘ dⁱ` and the faces `MFSet.Family.singularFacet _ f σ i` of the equivariant map:
 $\partial c_g = \sum_i (-1)^i (d^i)_* c_{g \circ d^i}$. -/
 theorem singularChains_d_toCircleChainsCarrier {n : ℕ}
     (f : C(PLCell.simplex.{0} (n + 1), orbitRel.Quotient Circle E))
@@ -81,13 +81,7 @@ theorem singularChains_d_toCircleChainsCarrier {n : ℕ}
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f n).hom
           (toCircleChainsCarrier P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
-            (_root_.cast (congrArg
-                ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
-                (MFSet.singular_faceIdx_simplexFacet f i))
-              ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
-                ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator
-                  (n + 1)).face (PLCell.simplexFacet i)
-                  (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val)) := by
+            (MFSet.Family.singularFacet _ f σ i)) := by
   -- Split both sides into their two components and insert the boundaries of the components.
   rw [toCircleChainsCarrier_def, map_add, map_zsmul_unit, singularChains_d_fibreFillingInrChain,
     singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapFundamentalChain]

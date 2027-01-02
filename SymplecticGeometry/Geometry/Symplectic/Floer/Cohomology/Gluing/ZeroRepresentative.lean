@@ -379,13 +379,12 @@ theorem gluedSectionSeminorm_sobolevDomainZeroRepL_le
   have h₁ : ∑ a, (0 : x.GluingParam).sphereCoreSeminorm (𝒜 a) r ρ₀ a.val (v.2.1 a) ≤
       Fintype.card {a : x.domain.V // a ∉ range x.domain.cylinders} * ‖u‖ := by
     refine (Finset.sum_le_sum fun a _ ↦ ((0 : x.GluingParam).sphereCoreSeminorm_le_norm
-      (𝒜 a) r ρ₀ a.val (v.2.1 a)).trans ((norm_le_pi_norm v.2.1 a).trans
-        ((norm_fst_le v.2).trans (norm_snd_le v)))).trans_eq ?_
+      (𝒜 a) r ρ₀ a.val (v.2.1 a)).trans (SobolevProduct.norm_snd_fst_apply_le v a)).trans_eq ?_
     simp [hv]
   have h₂ : ∑ i, CylinderSobolev.W1p.restrictSeminorm F r
       ((0 : x.GluingParam).cylinderCore ρ₀ i) (v.1 i) ≤ (x.domain.length + 1) * ‖u‖ := by
     refine (Finset.sum_le_sum fun i _ ↦ (CylinderSobolev.W1p.restrictSeminorm_le_norm _
-      (v.1 i)).trans ((norm_le_pi_norm v.1 i).trans (norm_fst_le v))).trans_eq ?_
+      (v.1 i)).trans (SobolevProduct.norm_fst_apply_le v i)).trans_eq ?_
     simp [hv]
   have h₃ : ∑ i : {i : Fin (x.domain.length + 1) // (0 : x.GluingParam).deformCylinderIndex i =
         (0 : x.GluingParam).deformDomain.glueRunStart (0 : x.GluingParam).glueBreakParam
@@ -396,7 +395,7 @@ theorem gluedSectionSeminorm_sobolevDomainZeroRepL_le
     refine (Finset.sum_le_sum (g := fun _ ↦ ‖u‖) fun i _ ↦ ?_).trans ?_
     · rw [← hv]
       exact (CylinderSobolev.W1p.restrictSeminorm_le_norm _ _).trans
-        ((norm_le_pi_norm v.1 i.val).trans (norm_fst_le v))
+        (SobolevProduct.norm_fst_apply_le v i.val)
     rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
     gcongr
     exact_mod_cast (Fintype.card_le_of_injective _ Subtype.val_injective).trans

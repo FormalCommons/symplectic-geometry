@@ -31,6 +31,9 @@ identifies the atlases of `𝒜` over two equal strata (`stratCongrIso`).
 
 * `FlowModule.strataPullbackAtlasIndexEquiv s Abar`: for a stratum `s` of a pullback, the
   equivalence of its index set with that of its image under `FlowModule.strataPullbackOrderIso`;
+  it commutes with the inclusions of index sets along an inequality of strata
+  (`FlowModule.strataPullbackAtlasIndexEquiv_inclusion`) and along face maps
+  (`FlowModule.strataPullbackAtlasIndexEquiv_faceInclusion`);
   this image and `FlowModule.iicPullbackOrderIso` keep the atlas dimension
   (`FlowModule.atlasDim_strataPullbackOrderIso`, `FlowModule.atlasDim_iicPullbackOrderIso`).
 * `FlowCategoryDiagram.ImplicitAtlas.pullbackAtlas 𝒜 f s`, `pullbackStrat` and
@@ -118,6 +121,17 @@ lemma strataPullbackAtlasIndexEquiv_faceInclusion {t t' : Triple (P.pullback f)}
       strataPullbackAtlasIndexEquiv ⟨s.val.face h, face_mem_strata h s.prop⟩ Abar
         (Stratum.atlasIndex.faceInclusion _ h s.val a) :=
   (Stratum.atlasIndex.mapEquiv_faceInclusion h s.val a).symm
+
+omit s in
+variable (Abar : Triple P → Type*) in
+/-- For strata `s ≤ s'` of the pullback, `strataPullbackAtlasIndexEquiv` carries the inclusion of
+index sets along `s ≤ s'` to that along their images (`Stratum.atlasIndex.mapEquiv_inclusion`). -/
+lemma strataPullbackAtlasIndexEquiv_inclusion {s s' : (W.pullback f).strata empty t} (h : s ≤ s')
+    (x : Stratum.atlasIndex (fun u ↦ Abar (u.map f)) s'.val) :
+    strataPullbackAtlasIndexEquiv s Abar (Stratum.atlasIndex.inclusion _ h x) =
+      Stratum.atlasIndex.inclusion Abar ((W.strataPullbackOrderIso f empty t).monotone h)
+        (strataPullbackAtlasIndexEquiv s' Abar x) :=
+  Stratum.atlasIndex.mapEquiv_inclusion h x
 
 end FlowModule
 
@@ -535,8 +549,8 @@ noncomputable def pullbackIsoProd :
       (𝒜.iUnion_footprint_sumMap_prodInclusion (h.map f) _ _ hm₁ hm₂)).transport _ hb hb).trans <|
     (((𝒜.strat _ _).relabelRelabelIso _ (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val)
       hm hι).symm.transport _ hb hb).trans <|
-    (Iso.ofEq (transport_relabel ((𝒜.strat _ _).relabel _ hm)
-      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb)).trans <|
+    (((𝒜.strat _ _).relabel _ hm).transportRelabelIso
+      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb).trans <|
     (𝒜.pullbackStratIso f _).symm.relabel _ _
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
@@ -589,7 +603,7 @@ theorem pullbackIsoProd_orderIso :
     ((congrArg OrderIso.symm (relabelRelabelIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   exact (relabel_orderIso ..).trans ((symm_orderIso _).trans
     (congrArg OrderIso.symm (pullbackStratIso_orderIso ..)))
