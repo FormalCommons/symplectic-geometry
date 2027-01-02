@@ -115,6 +115,9 @@ for an inducing map, are in `SymplecticGeometry.Topology.Sheaves.Stalks.Pushforw
   stalk lemmas
   `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom`
   and `TopCat.Sheaf.stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom`.
+* `TopCat.Sheaf.stalkIsoOfHomeomorph_inv`: for a homeomorphism `φ` and `α : φ_* F ≅ G`, the
+  inverse of the stalk isomorphism `TopCat.Sheaf.stalkIsoOfHomeomorph φ α` is the stalk map of the
+  transpose `φ^* G ⟶ F` of `α.inv`.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
@@ -630,6 +633,27 @@ theorem stalkFunctor_map_homEquiv_symm_assoc {f : X ⟶ Y} (hf : IsInducing f) {
         (Presheaf.stalkPushforwardIso hf G.presheaf x).hom ≫ h :=
   (eq_whisker (stalkFunctor_map_homEquiv_symm hf g x) h).trans <|
     (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
+
+/-- For a homeomorphism `φ : X ≃ₜ Y`, sheaves `F` on `X` and `G` on `Y`, an isomorphism
+`α : φ_* F ≅ G` and a point `x` of `X`, the inverse of the stalk isomorphism
+`TopCat.Sheaf.stalkIsoOfHomeomorph φ α x` is the map on stalks at `x` of the morphism
+`φ^* G ⟶ F` that the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to
+`α.inv`, read on its source through `TopCat.Sheaf.stalkPullbackIso`. -/
+theorem stalkIsoOfHomeomorph_inv (φ : X ≃ₜ Y) {F : X.Sheaf A} {G : Y.Sheaf A}
+    (α : (pushforward A (isoOfHomeo φ).hom).obj F ≅ G) (x : X) :
+    (stalkIsoOfHomeomorph φ α x).inv =
+      (stalkPullbackIso _ (isoOfHomeo φ).hom G x).hom ≫
+        (Presheaf.stalkFunctor A x).map
+          (((pullbackPushforwardAdjunction A (isoOfHomeo φ).hom).homEquiv _ _).symm α.inv).hom := by
+  rw [stalkFunctor_map_homEquiv_symm (isInducing_of_isIso _), Iso.hom_inv_id_assoc,
+    ← (Iso.inv_eq_inv _ _).2 (stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom φ α x)]
+  refine (congrArg Iso.inv
+    (Presheaf.stalkIsoOfPushforwardIso_def _ ((forget A Y).mapIso α) x)).trans ?_
+  simp only [Iso.trans_inv, Iso.symm_inv]
+  -- `rfl`, not `rw` or `simp`: `(forget A Y).mapIso α` has the type that
+  -- `TopCat.Presheaf.stalkIsoOfPushforwardIso` asks for only up to unfolding `TopCat.Sheaf.forget`,
+  -- so neither can rewrite the stalk map of its inverse to that of `α.inv.hom`
+  rfl
 
 /-- For a continuous map `f : X ⟶ Y`, the morphism `f^* F ⟶ G` that the adjunction
 `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g : F ⟶ f_* G` is an isomorphism as

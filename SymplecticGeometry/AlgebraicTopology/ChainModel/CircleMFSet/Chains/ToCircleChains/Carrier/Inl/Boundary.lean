@@ -90,7 +90,7 @@ read in the absolute chains of $\mathrm{cell}(i)$ through the inverse of
 theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.circleCell i).total)).X (m + 2)) :
     (((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 1) m).hom
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+        ((((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainsIsoOfIsEmpty
           (ModuleCat.of R R)).inv.f (m + 1)).hom (radialThomCapChain P e σ R (m + 1) x)) =
       -- The difference is given its type: the inverse lands in the chains of the ambient space of
       -- the pair, which elaboration does not match with the first term.
@@ -99,31 +99,33 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain (m : 
         ((lineBundleModelThomCap P R e σ m).hom
           ((((singularChains R).map (TopCat.ofHom
             (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i)))).f (m + 2)).hom x))
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+        ((((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainsIsoOfIsEmpty
           (ModuleCat.of R R)).inv.f m).hom
           (radialThomCapChain P e σ R m
             ((((singularChains R).obj (TopCat.of (Y.circleCell i).total)).d (m + 2)
               (m + 1)).hom x))) := by
   -- The homotopy relation of the radial homotopy, solved for the boundary of the homotopy.
-  have hd : ∀ y : ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))
+  have hd : ∀ y : ((TopPair.ofSubsetEmpty (Y.circleCell i).total
       ).singularChainComplex
       (ModuleCat.of R R)).X (m + 2),
-      ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplex
+      ((TopPair.ofSubsetEmpty (Y.base.cell i × ℂ)).singularChainComplex
           (ModuleCat.of R R)).d (m + 3) (m + 2)
         (((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
           (m + 2) (m + 3) y) =
       (TopPair.singularChainComplexMap
-          (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-            (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+          (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+            (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+            (B' := (∅ : Set (Y.base.cell i × ℂ)))
             (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _))
           (ModuleCat.of R R)).f (m + 2) y -
         ((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
           (m + 1) (m + 2)
-          (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplex
+          (((TopPair.ofSubsetEmpty (Y.circleCell i).total).singularChainComplex
             (ModuleCat.of R R)).d (m + 2) (m + 1) y) -
         (TopPair.singularChainComplexMap
-          (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-            (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+          (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+            (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+            (B' := (∅ : Set (Y.base.cell i × ℂ)))
             (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _))
           (ModuleCat.of R R)).f (m + 2) y := fun y ↦ by
     rw [((totalCellRadialPairHomotopy Y i).singularChainComplexMap
@@ -132,24 +134,24 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain (m : 
   have h1 := ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
     (singularChainComplexMap_totalCellUnitCircleMap_comp_modelThomCapMap_eq_zero
       P R e σ) (m + 2))
-    (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
+    (((TopPair.ofSubsetEmpty (Y.circleCell i).total).singularChainComplexπ
         (ModuleCat.of R R)).f (m + 2) x)
   rw [comp_f, ConcreteCategory.comp_apply, zero_f] at h1
   -- The zero map of modules sends every chain to zero by definition.
   change _ = 0 at h1
   -- The identification of the extended complex with the relative chains of the base cell
   -- commutes with the differentials.
-  have hE : ∀ y, (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+  have hE : ∀ y, (((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
       (ModuleCat.of R R)).d (m + 1) m)
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+        ((((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
           (ModuleCat.of R R)).extendXIso
             (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
             (i := m + 1) (by simp)).hom y) =
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+      (((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
           (ModuleCat.of R R)).extendXIso
             (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
             (i := m) (by simp)).hom
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+        ((((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
           (ModuleCat.of R R)).extend
             (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))).d
             (m + 1 + 2) (m + 2) y) := fun y ↦
@@ -189,8 +191,8 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapFundamental
     (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
       ⟨⟨n + 1⟩, f⟩) :
     (((singularChains R).obj (TopCat.of (PLCell.simplex.{0} (n + 1)))).d (n + 1) n).hom
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of
-          ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩)))).singularChainsIsoOfIsEmpty
+        ((((TopPair.ofSubsetEmpty
+          ((simplicial hE).base.cell ⟨⟨n + 1⟩, f⟩)).singularChainsIsoOfIsEmpty
             (ModuleCat.of R R)).inv.f (n + 1)).hom
           (radialThomCapFundamentalChain P R e τ hτ w f σ)) =
       -- The difference is given its type: `lineBundleModelThomCap` lands in the chains of
@@ -200,8 +202,8 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapFundamental
         ((lineBundleModelThomCap P R e σ n).hom (projectedFundamentalChain τ hτ R w f))
         (∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
           (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f n).hom
-            ((((TopPair.ofSubset (∅ : Set (TopCat.of
-              ((simplicial hE).base.cell ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩)))
+            ((((TopPair.ofSubsetEmpty
+              ((simplicial hE).base.cell ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩)
                 ).singularChainsIsoOfIsEmpty
                 (ModuleCat.of R R)).inv.f n).hom
               (radialThomCapFundamentalChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
