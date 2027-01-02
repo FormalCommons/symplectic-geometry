@@ -11,6 +11,7 @@ public import Mathlib.Geometry.Manifold.VectorField.Pullback
 public import SymplecticGeometry.Topology.Order.Sublevel
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 
 /-!
 # The interior of a regular sublevel is a local diffeomorphism onto its image
@@ -139,7 +140,7 @@ theorem mfderiv_coe_interior_scalarRegularSublevel_mpullback (X : Π x : M, Tang
     mfderiv_comp_apply z
       ((contMDiff_subtypeVal_scalarRegularSublevel hreg hn hm hfm).mdifferentiableAt hm0)
       (hval.mdifferentiableAt hm0),
-    hval.mfderiv_apply_mpullback hm0,
+    hval.mfderiv_mpullback_apply hm0,
     VectorField.mfderiv_apply_mpullback
       (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hfm.of_le hm) hreg hn _)]
 
