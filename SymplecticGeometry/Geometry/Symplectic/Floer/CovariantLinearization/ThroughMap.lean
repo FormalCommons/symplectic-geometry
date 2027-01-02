@@ -175,17 +175,19 @@ local notation "𝒬" => (ℝ × W) × (ℝ × ℝ →L[ℝ] W)
 /-- **Regularity of the Floer linearization along a map, at a point.** Let `∇` be a `C^n`
 connection on `TM`, and let `q ↦ (κ q, X q)` be `C^(n+1)` at `p` as a map into the tangent bundle.
 Let `(t, y) ↦ J' t y` be `C^(n+1)` into the endomorphism bundle, and the Hamiltonian vector fields
-`(t, y) ↦ X_{K's t}(y)` and `(t, y) ↦ X_{K' t}(y)` of `ω` be `C^(n+1)` into the tangent bundle.
-Then for every `L`, the map `q ↦ (κ q.1, floerLinearizationAlong q)` is `C^n` at `(p, L)` as a map
-into the tangent bundle. -/
+`(t, y) ↦ X_{K's t}(y)` and `(t, y) ↦ X_{K' t}(y)` of `ω` be `C^(n+1)` into the tangent bundle,
+each at `(p.1, κ p)`. Then for every `L`, the map `q ↦ (κ q.1, floerLinearizationAlong q)` is
+`C^n` at `(p, L)` as a map into the tangent bundle. -/
 theorem contMDiffAt_floerLinearizationAlong {p : ℝ × W}
-    (hJ : ContMDiff (𝓘(ℝ, ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (n + 1)
+    (hJ : ContMDiffAt (𝓘(ℝ, ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (n + 1)
       (fun q : ℝ × M ↦ TotalSpace.mk' (E →L[ℝ] E)
-        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) q.2 (J' q.1 q.2)))
-    (hKs : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
-      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K's q.1) q.2⟩ : TangentBundle I M)))
-    (hKt : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
-      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K' q.1) q.2⟩ : TangentBundle I M)))
+        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) q.2 (J' q.1 q.2)) (p.1, κ p))
+    (hKs : ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K's q.1) q.2⟩ : TangentBundle I M))
+      (p.1, κ p))
+    (hKt : ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K' q.1) q.2⟩ : TangentBundle I M))
+      (p.1, κ p))
     (hX : ContMDiffAt 𝓘(ℝ, ℝ × W) I.tangent (n + 1) (fun p ↦ TotalSpace.mk' E (κ p) (X p)) p)
     (L : ℝ × ℝ →L[ℝ] W) :
     ContMDiffAt 𝓘(ℝ, (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) I.tangent n
@@ -225,18 +227,18 @@ theorem contMDiffAt_floerLinearizationAlong {p : ℝ × W}
       contDiffAt_fst (by fun_prop) le_rfl
   -- The terms `∇_X X_K` and `∇_X J'`.
   have hXs := cov.contMDiffAt_family_apply
-    (X := fun q : 𝒬 ↦ ω.hamiltonianVectorField (K's q.1.1)) ((hKs.comp hpar) _) hXq
+    (X := fun q : 𝒬 ↦ ω.hamiltonianVectorField (K's q.1.1)) (hKs.comp ((p, L), κ p) (hpar _)) hXq
   have hXt := cov.contMDiffAt_family_apply
-    (X := fun q : 𝒬 ↦ ω.hamiltonianVectorField (K' q.1.1)) ((hKt.comp hpar) _) hXq
+    (X := fun q : 𝒬 ↦ ω.hamiltonianVectorField (K' q.1.1)) (hKt.comp ((p, L), κ p) (hpar _)) hXq
   have hDJ := (cov.hom cov).contMDiffAt_family_apply (X := fun q : 𝒬 ↦ J' q.1.1)
-    ((hJ.comp hpar) _) hXq
+    (hJ.comp ((p, L), κ p) (hpar _)) hXq
   have hJκ : ContMDiffAt 𝓘(ℝ, 𝒬) (I.prod 𝓘(ℝ, E →L[ℝ] E)) n (fun q : 𝒬 ↦
       TotalSpace.mk' (E →L[ℝ] E) (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) (κ q.1)
         (J' q.1.1 (κ q.1))) (p, L) :=
-    ((hJ _).of_le le_self_add).comp (p, L) hgraph
+    (hJ.of_le le_self_add).comp (p, L) hgraph
   have hKtκ : ContMDiffAt 𝓘(ℝ, 𝒬) I.tangent n (fun q : 𝒬 ↦
       (⟨κ q.1, ω.hamiltonianVectorField (K' q.1.1) (κ q.1)⟩ : TangentBundle I M)) (p, L) :=
-    ((hKt _).of_le le_self_add).comp (p, L) hgraph
+    (hKt.of_le le_self_add).comp (p, L) hgraph
   simp only [floerLinearizationAlong_def]
   exact ((hAs.sub_sectionAlong hXs).add_sectionAlong
     (hDJ.clm_bundle_apply (hvel.sub_sectionAlong hKtκ))).add_sectionAlong
@@ -260,7 +262,7 @@ theorem contMDiffOn_floerLinearizationAlong {O : Set (ℝ × W)} (hO : IsOpen O)
     ContMDiffOn 𝓘(ℝ, (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) I.tangent n
       (fun q ↦ (⟨κ q.1, ω.floerLinearizationAlong cov J' K's K' κ X q⟩ : TangentBundle I M))
       (O ×ˢ Set.univ) := fun q hq ↦
-  (ω.contMDiffAt_floerLinearizationAlong cov hJ hKs hKt
+  (ω.contMDiffAt_floerLinearizationAlong cov (hJ _) (hKs _) (hKt _)
     (hX.contMDiffAt (hO.mem_nhds hq.1)) q.2).contMDiffWithinAt
 
 end Regularity
