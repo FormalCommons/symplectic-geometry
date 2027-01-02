@@ -286,7 +286,7 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
       toLimits.IsLevelSourceOfNotMem j z (v j) R U) ∨
     ∀ a ∈ rootComponentsAt toLimits.p toLimits.i toLimits.s₀ toLimits.t₀ j z,
       ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy = 0 ∧
-      ∀ d, IsAncestor toLimits.p a d → ∀ X, ∃ m, toLimits.u d X = fun _ ↦ m
+      ¬Floer.HasNonconstSphereBelow toLimits.p toLimits.u a
 
 namespace SphereComponentTrees
 
@@ -543,8 +543,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
               -- `P a` holds, as the spheres below a root without `P` are constant.
               exact ⟨_, hW a (ha.of_not_imp (hPc a)), rfl⟩⟩⟩)
       fun h ↦ by
-        simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy,
-          not_hasNonconstSphereBelow_iff] using h }⟩
+        simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using h }⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
