@@ -221,9 +221,7 @@ theorem exists_cylinderNodeSection_le [FiniteDimensional ℝ F] (hr2 : 2 < r) (h
     A.isOpen_moebiusLogDomain (Matrix.GeneralLinearGroup.closedBall_subset_moebiusLogDomain he)
     A.contDiffOn_cylinderChart (A.injOn_cylinderChart he) hinv hU hsub hM
   refine ⟨C, hC, fun u ↦ ?_⟩
-  have hu : ‖u.1 i‖ₑ ≤ ‖u‖ₑ := by
-    simp only [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal ((norm_le_pi_norm u.1 i).trans (norm_fst_le u))
+  have hu : ‖u.1 i‖ₑ ≤ ‖u‖ₑ := SobolevProduct.enorm_fst_apply_le u i
   have hm : (g.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u) = fun w ↦
       g.cylinderNodeFrameChange hr Ψ κ e (Φ i) w
         (CylinderSobolev.continuousValue r (u.1 i) (A.cylinderChart w)) :=
