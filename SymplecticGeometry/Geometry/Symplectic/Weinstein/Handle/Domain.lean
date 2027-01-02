@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Framing
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere.Parametrized
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Cobordism
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere.Framing
 
 /-!
 # Attaching critical Weinstein handles to a Weinstein domain
@@ -48,6 +49,9 @@ The new domain is then the regular sublevel `{F' ≤ c₁}`, a Weinstein domain 
 * `SymplecticGeometry.IsCriticalHandleAttachment.comp_orthogonal` and
   `SymplecticGeometry.isCriticalHandleAttachment_comp_orthogonal_iff`: reparametrizing each
   sphere `Λ j` by an orthogonal transformation of `Sᵏ` does not change the predicate.
+* `SymplecticGeometry.IsCriticalHandleAttachment.exists_criticalPoints_forall_framingRel`: the
+  critical points can be chosen so that `e ∘ Λ j` defines the same framing as every attaching
+  sphere of `p j` at the level `c₀`, not only the one that the predicate provides.
 
 ## Implementation notes
 
@@ -77,10 +81,11 @@ near `p j`. The parametrization is fixed only up to the choice of the disc, of `
 radius; two choices of `L` differ by an orthogonal transformation of `ℝᵏ⁺¹`. Since
 `(ω', X', F')` is an elementary cobordism, `F'` has no critical point in
 `F' ⁻¹' Ico c₀ (F' (p j))`
-(`IsElementaryWeinsteinCobordism.exists_criticalPoints_inter_preimage_Ico_eq_empty`),
+(`IsElementaryWeinsteinCobordism.criticalPoints_inter_preimage_Ico_eq_empty`),
 so any two such choices give smooth embeddings that define the same framing
-(`SymplecticGeometry.IsWeinsteinStructure.framingRel_of_isAttachingSphere`). The predicate asks
-that `e ∘ Λ j` defines the same framing as one such choice, so it does not depend on which one.
+(`SymplecticGeometry.IsElementaryWeinsteinCobordism.framingRel_of_isAttachingSphere`). The
+predicate asks that `e ∘ Λ j` defines the same framing as one such choice, so it does not depend
+on which one (`IsCriticalHandleAttachment.exists_criticalPoints_forall_framingRel`).
 That this relation is an equivalence relation stable under orthogonal reparametrization
 (`SymplecticGeometry.FramingRel.trans`, `SymplecticGeometry.framingRel_comp_orthogonal`) is
 what makes the predicate depend on each `Λ j` only up to `O(k + 1)`.
@@ -238,6 +243,37 @@ theorem comp_orthogonal (h : IsCriticalHandleAttachment σ Y f c Λ ω' X' F' c�
   · funext u
     rw [SmoothEmbedding.compDiffeomorph_apply, hg]
     simp only [Function.comp_apply]
+
+/-- **The framing condition holds for every attaching sphere.** If `M` is obtained from `W` by
+attaching critical handles along the spheres `Λ j`, its critical points `p j` in the cobordism
+can be chosen as in `IsCriticalHandleAttachment.exists_criticalPoints` so that, moreover, every
+smooth embedding `g` with `⇑g = e ∘ Λ j` defines the same framing as every smooth embedding `γ`
+that is an attaching sphere of `p j` at the level `c₀`, whatever local stable disc, normalizing
+map and radius `γ` is built from. -/
+theorem exists_criticalPoints_forall_framingRel
+    (h : IsCriticalHandleAttachment σ Y f c Λ ω' X' F' c₀ c₁ e) :
+    ∃ p : Fin m → M, Function.Injective p ∧
+      criticalPoints (𝓡 (2 * k + 1 + 1)) F' ∩ F' ⁻¹' Icc c₀ c₁ = range p ∧ ∀ j,
+        IsManifoldNondegenerateCriticalPoint (𝓡 (2 * k + 1 + 1)) F' (p j) ∧
+        manifoldMorseIndex (𝓡 (2 * k + 1 + 1)) F' (p j) = k + 1 ∧
+        h.isElementaryWeinsteinCobordism.isWeinsteinStructure.flow.stableSet (p j) ∩
+          F' ⁻¹' {c₀} = range (e ∘ Λ j) ∧
+        (∃ g γ : SmoothEmbedding (𝓡 k) (𝓡 (2 * k + 1 + 1)) ∞
+            (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) M,
+          ⇑g = e ∘ Λ j ∧
+          h.isElementaryWeinsteinCobordism.isWeinsteinStructure.IsAttachingSphere (p j) c₀ ⇑γ) ∧
+        ∀ g γ : SmoothEmbedding (𝓡 k) (𝓡 (2 * k + 1 + 1)) ∞
+            (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) M,
+          ⇑g = e ∘ Λ j →
+          h.isElementaryWeinsteinCobordism.isWeinsteinStructure.IsAttachingSphere (p j) c₀ ⇑γ →
+          FramingRel g γ := by
+  obtain ⟨p, hpi, hp, hpj⟩ := h.exists_criticalPoints
+  refine ⟨p, hpi, hp, fun j ↦ ?_⟩
+  obtain ⟨hnd, hind, hst, g₀, γ₀, hg₀, hγ₀, hgγ₀⟩ := hpj j
+  refine ⟨hnd, hind, hst, ⟨g₀, γ₀, hg₀, hγ₀⟩, fun g γ hg hγ ↦ ?_⟩
+  have hgg₀ : g = g₀ := SmoothEmbedding.ext fun u ↦ by rw [hg, hg₀]
+  exact hgg₀ ▸ hgγ₀.trans (h.isElementaryWeinsteinCobordism.framingRel_of_isAttachingSphere
+    (hp ▸ mem_range_self j) γ₀ γ hγ₀ hγ)
 
 end IsCriticalHandleAttachment
 

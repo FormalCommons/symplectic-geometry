@@ -44,7 +44,9 @@ level `f ⁻¹' {c}` with `a < c < b` (or there are none).
   `SymplecticGeometry.IsWeinsteinCobordism.isElementary_iff` (the critical values in the region
   form a subsingleton) and `.isElementary_of_criticalPoints_inter_eq_empty`, and stable under
   `.comp` and `.pullback`. Its critical level `c` can be taken with no critical point of `f` in
-  `f ⁻¹' Ico a c` (`.exists_criticalPoints_inter_preimage_Ico_eq_empty`).
+  `f ⁻¹' Ico a c` (`.exists_criticalPoints_inter_preimage_Ico_eq_empty`), so that `f` has no
+  critical point in `f ⁻¹' Ico a (f x)` for a critical point `x` of the region
+  (`.criticalPoints_inter_preimage_Ico_eq_empty`).
 * `SymplecticGeometry.isElementaryWeinsteinCobordism_norm_sq`: for the radial Weinstein structure
   on a symplectic vector space, such as `ℂⁿ`, every region between two nonzero levels of
   `‖x‖ ^ 2` is an elementary Weinstein cobordism.
@@ -248,6 +250,16 @@ theorem exists_criticalPoints_inter_preimage_Ico_eq_empty
   obtain ⟨c, hc, hsub⟩ := hW.exists_criticalPoints_inter_subset
   refine ⟨c, hc, hsub, eq_empty_iff_forall_notMem.2 fun y hy ↦ ?_⟩
   exact hy.2.2.ne (hsub ⟨hy.1, hy.2.1, hy.2.2.le.trans hc.2.le⟩)
+
+/-- **No critical point below a critical point of the region.** If `x` is a critical point of `f`
+in the region `f ⁻¹' Icc a b` of an elementary Weinstein cobordism, then `f` has no critical
+point in `f ⁻¹' Ico a (f x)`. -/
+theorem criticalPoints_inter_preimage_Ico_eq_empty
+    (hW : IsElementaryWeinsteinCobordism ω X f a b) {x : M}
+    (hx : x ∈ criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Icc a b) :
+    criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f x) = ∅ := by
+  obtain ⟨c, -, hsub, hc⟩ := hW.exists_criticalPoints_inter_preimage_Ico_eq_empty
+  exact (hsub hx : f x = c) ▸ hc
 
 /-- Reparametrizing the function of an elementary Weinstein cobordism between `a` and `b` by a
 smooth strictly increasing `h` with `h' > 0` at every value of `f` gives an elementary Weinstein
