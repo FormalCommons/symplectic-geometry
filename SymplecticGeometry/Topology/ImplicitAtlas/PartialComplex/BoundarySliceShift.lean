@@ -43,6 +43,19 @@ the boundary atlas's partial virtual complex with the shift of the physical boun
   pairs. The sign is that of the reindexing
   (`invariantChainsFunctorReindexIso_inv_app_comp_invariantChainsFunctor_map_f`,
   `invariantChainsFunctor_map_comp_invariantChainsFunctorReindexIso_hom_app_f`).
+* `boundaryPartialSliceComplexShiftIso_hom_comp_pushforward_map`: the isomorphism followed by the
+  pushforward of the slice map `partialVirtualSliceComplexHom` of the boundary atlas and of the
+  identification `TauCeti.ImplicitAtlas.Core.partialVirtualComplexIso` of the partial virtual
+  complexes of `𝒜.boundaryAtlas.toImplicitAtlasWithBoundary` and of `𝒜.boundaryAtlas` (along
+  `TauCeti.ImplicitAtlas.Core.Iso.ofEq`) is the shift of `boundaryPartialSliceComplexHom` followed
+  by the inverse of Tau Ceti's `boundaryPartialVirtualComplexShiftIso`. On pairs this is
+  `deformationSliceBoundaryPairIso_inv_app_comp_deformationSlicePairHom_app_comp`, which reads
+  `restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph` pointwise; the signed
+  reindexings of both sides cancel by naturality.
+* `quasiIso_boundaryPartialSliceComplexShiftIso_hom_app_comp`: on a Hausdorff `X`, when the orders
+  of the isotropy groups are units of `k`, the isomorphism followed by the pushforward of the
+  boundary atlas's slice map is a quasi-isomorphism at every compact set, by
+  `quasiIso_partialVirtualSliceComplexHom_app` for the boundary atlas.
 
 The construction follows that of Tau Ceti's
 `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexShiftIso` and
@@ -153,7 +166,6 @@ homeomorphism `deformationSliceBoundaryHomeomorph`. -/
 theorem deformationSliceBoundaryPairIso_inv_app_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
     (q : 𝒜.deformationSliceBoundary hIJ hJB) :
-    letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
     -- Stated in the type of the right side: the ambient space of the target pair is that type
     -- only by definition.
     Eq (α := ((α : ↥(B \ I)) → E α) ×
@@ -204,6 +216,8 @@ theorem deformationSliceBoundaryPairIso_inv_app_comp_deformationSlicePairHom_app
   rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
     Homeomorph.apply_symm_apply, Homeomorph.coe_toContinuousMap] at h
   rw [h, Homeomorph.symm_apply_apply, coe_deformationSlice]
+  -- The inclusion of deformation spaces and the identity of the thickening keep the point of
+  -- the ambient product.
   rfl
 
 /-! ### The boundary slice complex -/
