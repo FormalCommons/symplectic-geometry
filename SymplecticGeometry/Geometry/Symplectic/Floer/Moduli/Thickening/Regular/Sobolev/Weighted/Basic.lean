@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Loop
+import SymplecticGeometry.Analysis.Calculus.ContDiff.BoundedDerivatives
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
@@ -56,6 +57,9 @@ realization itself is built in `Weighted/Cylinder.lean` and `Weighted/Realizatio
   bounded derivative, so that `CylinderFrame.memLp_weightedCoeff` applies to it: the weighted
   coefficient field is essentially bounded, and `weightedOperatorL` acts pointwise
   (`CylinderFrame.coeFn_weightedOperatorL`).
+* `ThickenedTrajectory.IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives`: the derivative of
+  an admissible weight has bounded derivatives of every order, since it is smooth and constant
+  near each end (`TauCeti.mem_smoothBoundedDerivatives_of_eventually_eq`).
 * `ThickenedTrajectory.IsAdmissibleWeight.bddBelow_range`: an admissible weight is bounded below.
 
 ## References
@@ -312,6 +316,16 @@ theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F
     {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : ∃ C, ∀ s, ‖deriv κ s‖ ≤ C := by
   obtain ⟨R, hR⟩ := h.exists_deriv_eq
   exact (h.contDiff.continuous_deriv (by simp)).exists_forall_norm_le_of_eventually_eq
+    (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
+    (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
+
+/-- **The derivative of an admissible weight has bounded derivatives of every order**: it is
+smooth, and equal to `-δ` near `-∞` and to `δ` near `+∞`. -/
+theorem IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives {Φ : ∀ i, x.CylinderFrame i F}
+    {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) :
+    deriv κ ∈ smoothBoundedDerivatives ℝ ℝ ℝ := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  exact mem_smoothBoundedDerivatives_of_eventually_eq (contDiff_infty_iff_deriv.1 h.contDiff).2
     (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
     (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
 
