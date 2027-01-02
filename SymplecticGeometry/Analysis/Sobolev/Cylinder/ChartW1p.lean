@@ -35,10 +35,11 @@ injective with invertible derivative, `u` is a `W^{1,r}` function controlled by 
 interior of `K` it has the weak derivative `w ↦ D (φ w) ∘ Dφ w`, which lies in `Lʳ(K)`, and whose
 `Lʳ` norm on `K` is at most a constant, independent of `x`, times `‖x‖`. The same field is a weak
 derivative on every smaller open set (`TauCeti.HasWeakFDerivOn.mono`). On a closed disc `u` is
-moreover continuous, and bounded pointwise by a constant times `‖x‖`. Multiplying `u` by a `C¹`
-field `T` of linear maps between finite-dimensional spaces keeps all this, and then the anchored
-end norm of the product, read in the neck coordinates `Complex.neckExp ρ₀` of a disc about `0`,
-is also controlled by `‖x‖`.
+moreover continuous, and bounded pointwise by a constant times `‖x‖`. Finally, on a closed disc
+about `0`, let `m` be the product of `u` with a `C¹` field `T` of linear maps between
+finite-dimensional spaces. Then `m` is continuous, has a weak derivative on the open disc whose
+`Lʳ` norm is at most a constant times `‖x‖`, its value `m 0` is bounded by a constant times
+`‖x‖`, and so is its anchored end norm in the neck coordinates `Complex.neckExp ρ₀`.
 
 The weak derivative is given by the chain rule along a `C¹` map with surjective derivative
 (`TauCeti.HasWeakFDerivOn.comp_contDiffOn_of_surjective_fderiv`). By periodicity `D (φ w)` is
@@ -60,10 +61,10 @@ factor `Dφ w` is bounded on the compact set `K`.
   continuous, bounded pointwise by `C ‖x‖`, and has a weak derivative on the open disc, in `Lʳ`,
   whose `Lʳ` norm on the closed disc is at most `C ‖x‖`, with `C` independent of `x`.
 * `SymplecticGeometry.exists_clm_apply_continuousValue_comp_anchoredEndENorm_le`: for a `C¹`
-  field `T` of linear maps, the product `w ↦ T w (continuousValue r x (φ w))` on a closed disc
-  about `0` satisfies the same bounds
-  (`SymplecticGeometry.exists_hasWeakFDerivOn_clm_apply_eLpNorm_le`), and its anchored end norm
-  in the neck coordinates is at most `C ‖x‖`, by
+  field `T` of linear maps, the product `m w = T w (continuousValue r x (φ w))` on a closed
+  disc about `0` is continuous, has a weak derivative on the open disc, in `Lʳ`, with `Lʳ` norm
+  at most `C ‖x‖` (`SymplecticGeometry.exists_hasWeakFDerivOn_clm_apply_eLpNorm_le`), satisfies
+  `‖m 0‖ ≤ C ‖x‖`, and its anchored end norm in the neck coordinates is at most `C ‖x‖`, by
   `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`.
 
 ## References
@@ -215,7 +216,6 @@ theorem exists_continuousValue_comp_closedBall (hr : 2 < r) (hrt : r ≠ ∞) {c
     exact ⟨D, hD.mono ball_subset_interior_closedBall,
       hDp.mono_measure (Measure.restrict_mono ball_subset_closedBall le_rfl),
       hDle.trans (mul_le_mul_left (le_max_left _ _) _)⟩
-
 
 /-- **A `C¹` operator-valued factor times the chart reading, and its anchored end bound.** Let
 `2 < r < ∞`, `ρ₀ > 0`, and `φ : ℂ → ℝ × ℝ` be `C¹` on an open set `U` containing the closed disc

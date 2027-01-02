@@ -23,7 +23,7 @@ gives the weak derivative `w ↦ T w ∘ D w + (DT w)ᵀ (v w)` of `w ↦ T w (v
 `(DT w)ᵀ = (fderiv ℝ T w).flip`. This file bounds it in `Lʳ`, with constants that depend only on
 `T` and on a compact set `K` with `Ω ⊆ K ⊆ U`, and not on `v`: on `K` the norms of `T` and of
 its derivative are bounded, so the `Lʳ` norm of the derivative of the product is at most a
-constant times that of `D` plus a constant times a pointwise bound of `v` on `K`.
+constant times that of `D` plus a constant times a pointwise bound of `v` on `Ω`.
 
 ## Main results
 
@@ -36,7 +36,7 @@ constant times that of `D` plus a constant times a pointwise bound of `v` on `K`
   open set containing a compact set `K`, and an open `Ω ⊆ K`, there are constants `A` and `B`
   such that for every `v` continuous on `K` with a weak derivative `D ∈ Lʳ(Ω)` on `Ω`, the
   product `w ↦ T w (v w)` is continuous on `K`, its weak derivative on `Ω` is in `Lʳ(Ω)` with
-  norm at most `A ‖D‖_{Lʳ(Ω)} + B M` for every bound `M` of `‖v‖` on `K`, and
+  norm at most `A ‖D‖_{Lʳ(Ω)} + B M` for every bound `M` of `‖v‖` on `Ω`, and
   `‖T w (v w)‖ ≤ A ‖v w‖` on `K`. The case of a closed disc `K` and its open disc `Ω` is the
   one used for cylinder charts.
 
@@ -55,7 +55,7 @@ namespace SymplecticGeometry
 open TauCeti
 
 variable {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [MeasurableSpace E] [OpensMeasurableSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ F] [FiniteDimensional ℝ G]
 
 /-- The Leibniz derivative `w ↦ T w ∘ D w + (DT w)ᵀ (v w)` of `w ↦ T w (v w)` is almost
@@ -90,7 +90,7 @@ theorem eLpNorm_clm_comp_add_fderiv_flip_le {μ : Measure E} {r : ℝ≥0∞}
     rw [ContinuousLinearMap.opNorm_flip]
     exact mul_le_mul_of_nonneg_right hBw (norm_nonneg _)
 
-variable {μ : Measure E} [μ.IsAddHaarMeasure]
+variable [BorelSpace E] {μ : Measure E} [μ.IsAddHaarMeasure]
 
 /-- **The product with a `C¹` operator-valued factor on a compact set.** Let `1 ≤ r`, let
 `K ⊆ E` be compact, `U ⊇ K` open, `Ω ⊆ K` open, and `T : E → (F →L[ℝ] G)` of class `C¹` on `U`.
@@ -98,7 +98,7 @@ Then there are constants `A` and `B` such that for every `v : E → F` continuou
 derivative `D` on `Ω` that lies in `Lʳ(Ω)`:
 * `w ↦ T w (v w)` is continuous on `K`;
 * it has on `Ω` the weak derivative `D' w = T w ∘ D w + (DT w)ᵀ (v w)`, which lies in `Lʳ(Ω)`;
-* `‖D'‖_{Lʳ(Ω)} ≤ A ‖D‖_{Lʳ(Ω)} + B M` for every `M` with `‖v w‖ ≤ M` on `K`;
+* `‖D'‖_{Lʳ(Ω)} ≤ A ‖D‖_{Lʳ(Ω)} + B M` for every `M` with `‖v w‖ ≤ M` on `Ω`;
 * `‖T w (v w)‖ ≤ A ‖v w‖` on `K`.
 
 The proof takes for `A` a bound of `‖T‖` on `K`, and for `B` a bound of `‖DT‖` on `K` times
@@ -112,7 +112,7 @@ theorem exists_hasWeakFDerivOn_clm_apply_eLpNorm_le {r : ℝ≥0∞} (hr : 1 ≤
       HasWeakFDerivOn μ Ω (fun w ↦ T w (v w))
         (fun w ↦ (T w).comp (D w) + (fderiv ℝ T w).flip (v w)) ∧
       MemLp (fun w ↦ (T w).comp (D w) + (fderiv ℝ T w).flip (v w)) r (μ.restrict Ω) ∧
-      (∀ M : ℝ≥0∞, (∀ w ∈ K, ‖v w‖ₑ ≤ M) →
+      (∀ M : ℝ≥0∞, (∀ w ∈ (Ω : Set E), ‖v w‖ₑ ≤ M) →
         eLpNorm (fun w ↦ (T w).comp (D w) + (fderiv ℝ T w).flip (v w)) r (μ.restrict Ω) ≤
           A * eLpNorm D r (μ.restrict Ω) + B * M) ∧
       ∀ w ∈ K, ‖T w (v w)‖ₑ ≤ A * ‖v w‖ₑ := by
@@ -135,12 +135,12 @@ theorem exists_hasWeakFDerivOn_clm_apply_eLpNorm_le {r : ℝ≥0∞} (hr : 1 ≤
     (ae_restrict_of_forall_mem hΩm fun w hw ↦ hA w (hΩK hw))
     (ae_restrict_of_forall_mem hΩm fun w hw ↦ hB w (hΩK hw)) hDr.aestronglyMeasurable
     ((hv.mono hΩK).aestronglyMeasurable hΩm)
-  have hvM : ∀ M : ℝ≥0∞, (∀ w ∈ K, ‖v w‖ₑ ≤ M) →
+  have hvM : ∀ M : ℝ≥0∞, (∀ w ∈ (Ω : Set E), ‖v w‖ₑ ≤ M) →
       eLpNorm v r (μ.restrict Ω) ≤ (μ Ω ^ r.toReal⁻¹).toNNReal * M := fun M hM ↦ by
     refine (eLpNorm_le_of_ae_eNorm_bound ((hv.mono hΩK).aestronglyMeasurable hΩm)
-      (ae_restrict_of_forall_mem hΩm fun w hw ↦ hM w (hΩK hw))).trans_eq ?_
+      (ae_restrict_of_forall_mem hΩm hM)).trans_eq ?_
     rw [Measure.restrict_apply_univ, ENNReal.coe_toNNReal hμΩ, smul_eq_mul, mul_comm]
-  have hbound : ∀ M : ℝ≥0∞, (∀ w ∈ K, ‖v w‖ₑ ≤ M) →
+  have hbound : ∀ M : ℝ≥0∞, (∀ w ∈ (Ω : Set E), ‖v w‖ₑ ≤ M) →
       eLpNorm (fun w ↦ (T w).comp (D w) + (fderiv ℝ T w).flip (v w)) r (μ.restrict Ω) ≤
         A₀.toNNReal * eLpNorm D r (μ.restrict Ω) +
           ↑(B₀.toNNReal * (μ Ω ^ r.toReal⁻¹).toNNReal) * M := fun M hM ↦ by
@@ -154,7 +154,8 @@ theorem exists_hasWeakFDerivOn_clm_apply_eLpNorm_le {r : ℝ≥0∞} (hr : 1 ≤
       rw [← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (hM w hw)⟩
   refine ⟨(memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le hr)).2
-    ((hbound M hM).trans_lt (by finiteness [hDr.eLpNorm_ne_top])), hbound, fun w hw ↦ ?_⟩
+    ((hbound M fun w hw ↦ hM w (hΩK hw)).trans_lt (by finiteness [hDr.eLpNorm_ne_top])), hbound,
+    fun w hw ↦ ?_⟩
   · rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
       ← ENNReal.ofReal_mul (by positivity)]
     exact ENNReal.ofReal_le_ofReal ((T w).le_of_opNorm_le (hA w hw) (v w))
