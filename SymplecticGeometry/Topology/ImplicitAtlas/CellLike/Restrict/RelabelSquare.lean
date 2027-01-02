@@ -89,8 +89,9 @@ stratum.** Let `Θ : (σ restricted to r).transport φ ≅ τ.relabel i`, and le
 transported to `Y` along `φ'` (the homeomorphism `φ` read on the closed stratum of the
 relabelling), to `(τ.relabel f₂).relabel i'` that `Θ` induces, built as the field `isoLE` of
 `SymplecticGeometry.FlowCategoryDiagram.ImplicitAtlas.restrict` builds it. Then `Ψ` relabelled
-back along `e.symm` (after identifying its source by `restrictCellLikeStratificationRelabelIso`
-and `transportRelabelIso`) and composed with `relabelRelabelCongrIso` and with the relabelling
+back along `e.symm` (after identifying its source by `Iso.transportCongr`,
+`restrictCellLikeStratificationRelabelIso` and `transportRelabelIso`) and composed with
+`relabelRelabelCongrIso` and with the relabelling
 along `i` of `Iso.relabelSymm` of `relabelCongrIso` at `τ`, is the transport along `φ` of the
 restriction to `r` (`Iso.restrictOfEq`) of `Iso.relabelSymm` of `relabelCongrIso` at `σ`, followed
 by `Θ`. The square `e.symm.trans i = i'.trans e₂.symm` that `relabelRelabelCongrIso` needs is
