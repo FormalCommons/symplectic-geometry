@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
+public import TauCeti.Geometry.Manifold.Morse.Hessian
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
 import TauCeti.Geometry.Manifold.Morse.Index
@@ -76,8 +77,9 @@ and the analysis of its stable discs build on these results.
 * `IsGradientLike.exists_pos_mul_norm_sq_le_hessian`: for `X` gradient-like and `p`
   nondegenerate, there is `c > 0` with `c * ‖v‖ ^ 2 ≤ H v (A v)` for every `v`, where `H` is the
   bilinear form of the Hessian in the chart.
-* `IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv`: the same bound for the second
-  derivative `B`; in any chart of the maximal atlas, this is
+* `IsGradientLike.exists_pos_mul_norm_sq_le_criticalHessian`: the same bound for the critical
+  Hessian `TauCeti.criticalHessian`, the second derivative `B` in the chart at `p`; in any chart of
+  the maximal atlas, this is
   `IsGradientLikeAt.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas`.
 * `IsGradientLike.exists_projection_exponential_bounds`: the flow of `A` has an
   exponential dichotomy.
@@ -100,14 +102,14 @@ and the analysis of its stable discs build on these results.
   the chart derivative `A` of the negative gradient is symmetric for the inner product of the
   metric at `p`, with vectors of `E` read in the tangent space at `p` through `ι`:
   `g_p (ι (A u), ι v) = g_p (ι u, ι (A v))`.
-* `SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_fderiv_fderiv`: there, `g_p (ι v, ι (A u))`
-  is minus the second derivative of `f` read in the extended chart at `p`, at `(u, v)`.
+* `SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_criticalHessian`: there,
+  `g_p (ι v, ι (A u))` is minus the critical Hessian of `f` at `p`, at `(u, v)`.
 * `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`: if `A` is the
   chart derivative of `-mgradient 𝓘(ℝ, E) f` and `P` an exponential dichotomy of `A`, then `-A`
   is that of `-mgradient 𝓘(ℝ, E) (-f)`, and `1 - P` an exponential dichotomy of `-A`.
-* `fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient`, in the namespace
-  `IsManifoldNondegenerateCriticalPoint`: the second derivative of `f` in the extended chart at
-  `p` is negative definite on the unstable subspace of `A`.
+* `criticalHessian_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient`, in the namespace
+  `IsManifoldNondegenerateCriticalPoint`: the critical Hessian of `f` at `p` is negative definite
+  on the unstable subspace of `A`.
 * `IsManifoldNondegenerateCriticalPoint.exists_pos_inner_apply_le_of_neg_mgradient`: at a
   nondegenerate critical point, `A` is negative definite on the range of such a `P` and positive
   definite on its kernel, for the inner product of the metric at `p`.
@@ -124,7 +126,7 @@ and the analysis of its stable discs build on these results.
   chart of the maximal atlas, is symmetric.
 * `IsGradientLike.exists_continuousLinearEquiv_stableSubspace`: at a critical point of
   index `m`, a continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable
-  subspace of `A` with `-B (L u) (L u) = ‖u‖ ^ 2`.
+  subspace of `A` with `-criticalHessian 𝓘(ℝ, E) f p (L u) (L u) = ‖u‖ ^ 2`.
 * `isGradientLikeAt_of_hasFDerivAt_of_le_apply`, on a normed space, and
   `isGradientLikeAt_of_hasFDerivAt_mpullback_of_le_apply`, in a chart of the maximal atlas of a
   manifold: if the field vanishes at the critical point `p` and `c * ‖v‖ ^ 2 ≤ B v (A v)` for some
@@ -399,18 +401,20 @@ theorem IsGradientLikeAt.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalA
 
 /-- **The gradient-like inequality at second order, for the second derivative.** Let `X` be
 gradient-like for `f`, let `p` be a nondegenerate critical point of `f`, and let `X` be
-differentiable at `p`, with linearization `A`. Then there is `c > 0` with
-`c * ‖v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) v (A v)` for every `v`, where `φ` is the chart at `p`. This is
+differentiable at `p`, with linearization `A`. Then there is `c > 0` with `c * ‖v‖ ^ 2 ≤ H v (A v)`
+for every `v`, where `H` is the critical Hessian of `f` at `p`, that is
+`D²(f ∘ φ⁻¹)(φ p)` for the extended chart `φ` at `p`. This is
 `IsGradientLikeAt.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas`, applied to
 `hX.isGradientLikeAt p` and the chart at `p`. -/
-theorem IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv (hX : IsGradientLike f X) {p : M}
+theorem IsGradientLike.exists_pos_mul_norm_sq_le_criticalHessian (hX : IsGradientLike f X)
+    {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
     (hXp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent
       (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p)
     {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) :
     ∃ c > 0, ∀ v : E, c * ‖v‖ ^ 2 ≤
-      fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v (A v) := by
-  rw [extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ),
+      criticalHessian 𝓘(ℝ, E) f p v (A v) := by
+  rw [criticalHessian_def, extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ),
     extChartAt_model_apply_eq_chartAt_apply (𝕜 := ℝ)]
   exact (hX.isGradientLikeAt p).exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hp
     (IsManifold.chart_mem_maximalAtlas p) (mem_chart_source E p)
@@ -427,7 +431,8 @@ theorem IsGradientLike.exists_pos_mul_norm_sq_le_hessian (hX : IsGradientLike f 
     ∃ c > 0, ∀ v : E, c * ‖v‖ ^ 2 ≤
       QuadraticMap.associated (hessianQuadraticForm (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)
         (extChartAt 𝓘(ℝ, E) p p)) v (sectionLinearization (F := E) 𝓘(ℝ, E) id X p v) := by
-  obtain ⟨c, hc, h⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp rfl
+  obtain ⟨c, hc, h⟩ := hX.exists_pos_mul_norm_sq_le_criticalHessian hp hXp rfl
+  rw [criticalHessian_def] at h
   rw [associated_hessianQuadraticForm
     ((isManifoldNondegenerateCriticalPoint_iff _).1 hp).contDiffAt]
   exact ⟨c, hc, fun v ↦ (h v).trans_eq (ContinuousLinearMap.toBilinForm_apply _ _ _).symm⟩
@@ -448,7 +453,8 @@ theorem IsGradientLike.exists_projection_exponential_bounds (hX : IsGradientLike
     ∃ P : E →L[ℝ] E, IsIdempotentElem P ∧ Commute A P ∧ ∃ K α : ℝ≥0, 0 < K ∧ 0 < α ∧
       (∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
       (∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
-  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp hA
+  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_criticalHessian hp hXp hA
+  rw [criticalHessian_def] at hcB
   have hB := hp.isSymmSndFDerivAt_comp_extChartAt_symm
   exact ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply hB hc hcB
 
@@ -508,8 +514,9 @@ theorem IsGradientLike.finrank_range_eq_manifoldMorseIndex (hX : IsGradientLike 
 
 /-- **Euclidean coordinates on the stable subspace.** Let `X` be gradient-like for `f`, let `p`
 be a nondegenerate critical point of `f` of Morse index `m`, let `X` be differentiable at `p`,
-and let `A` be the linearization of `X` at `p`. Write `H` for the second derivative of `f` read
-in the chart at `p`, which is negative definite on the stable subspace of `A`. Then some
+and let `A` be the linearization of `X` at `p`. Write `H` for the critical Hessian of `f` at `p`,
+the second derivative of `f` read in the chart at `p`, which is negative definite on the stable
+subspace of `A`. Then some
 continuous linear equivalence `L` from `EuclideanSpace ℝ (Fin m)` onto the stable subspace
 satisfies `-H (L u) (L u) = ‖u‖ ^ 2` for every `u`. -/
 theorem IsGradientLike.exists_continuousLinearEquiv_stableSubspace
@@ -519,9 +526,10 @@ theorem IsGradientLike.exists_continuousLinearEquiv_stableSubspace
     {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p) {m : ℕ}
     (hm : manifoldMorseIndex 𝓘(ℝ, E) f p = m) :
     ∃ L : EuclideanSpace ℝ (Fin m) ≃L[ℝ] A.stableSubspace, ∀ u,
-      -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
-        (L u) (L u) = ‖u‖ ^ 2 := by
-  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp hA
+      -criticalHessian 𝓘(ℝ, E) f p (L u : E) (L u : E) = ‖u‖ ^ 2 := by
+  rw [criticalHessian_def]
+  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_criticalHessian hp hXp hA
+  rw [criticalHessian_def] at hcB
   have hB := hp.isSymmSndFDerivAt_comp_extChartAt_symm
   set H := fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
   set Q : QuadraticForm ℝ A.stableSubspace :=
@@ -725,9 +733,9 @@ theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 
 /-- **The chart derivative of the negative gradient is minus the Hessian for the metric.** For a
 smooth Riemannian metric `g`, let `p` be a critical point of a function `f` that is `C²` at `p`,
 and `A` the chart derivative at `p` of `-∇f`. Then, on `E` read as the tangent space at `p`
-through `ι := (tangentSpaceCastModel 𝓘(ℝ, E) p).symm`, `g_p (ι v, ι (A u))` is minus the second
-derivative of `f` read in the extended chart at `p`, evaluated at `(u, v)`. -/
-theorem inner_apply_neg_mgradient_eq_neg_fderiv_fderiv (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p)
+through `ι := (tangentSpaceCastModel 𝓘(ℝ, E) p).symm`, `g_p (ι v, ι (A u))` is minus the critical
+Hessian of `f` at `p`, evaluated at `(u, v)`. -/
+theorem inner_apply_neg_mgradient_eq_neg_criticalHessian (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p)
     (hcrit : mvfderiv 𝓘(ℝ, E) f p = 0) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
@@ -735,7 +743,7 @@ theorem inner_apply_neg_mgradient_eq_neg_fderiv_fderiv (hf : ContMDiffAt 𝓘(�
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm v)
         ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A u)) =
-      -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) u v := by
+      -criticalHessian 𝓘(ℝ, E) f p u v := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := 1)
     (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
@@ -748,6 +756,8 @@ theorem inner_apply_neg_mgradient_eq_neg_fderiv_fderiv (hf : ContMDiffAt 𝓘(�
   rw [criticalHessian_neg, vectorFieldChartDerivative_mgradient_neg_apply g hA,
     neg_apply, neg_apply, criticalHessian_apply_eq_fderiv_fderiv,
     ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply] at h
+  rw [criticalHessian_def]
+  -- The two sides differ only in reading `E` as the tangent space at `p`.
   exact h
 
 /-- **Passing from `f` and `P` to `-f` and `1 - P`.** Let `A` be the chart derivative at `p` of
@@ -873,11 +883,11 @@ theorem finrank_range_one_sub_eq_manifoldMorseIndex_of_neg_mgradient
 /-- **The Hessian is positive definite on the stable subspace of the negative gradient.** For a
 smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, `A` the chart
 derivative at `p` of `-grad f`, and `P` a projection giving an exponential dichotomy of `A`. Then
-the second derivative of `f` read in the extended chart at `p` is positive definite on the range
-of `P`: `c * ‖P v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) (P v) (P v)` for some `c > 0` and every `v`. The Hessian
+the critical Hessian `H` of `f` at `p` is positive definite on the range of `P`:
+`c * ‖P v‖ ^ 2 ≤ H (P v) (P v)` for some `c > 0` and every `v`. The Hessian
 of `-f` is a Lyapunov form of `A`, so it is negative definite on the stable subspace
 (`ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`). -/
-theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
+theorem exists_pos_mul_norm_sq_le_criticalHessian_of_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
@@ -885,10 +895,10 @@ theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     ∃ c > 0, ∀ v : E, c * ‖P v‖ ^ 2 ≤
-      fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
-        (P v) (P v) := by
+      criticalHessian 𝓘(ℝ, E) f p (P v) (P v) := by
   obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
-  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp.neg hXp hA'
+  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_criticalHessian hp.neg hXp hA'
+  rw [criticalHessian_def] at hcB
   set e := extChartAt 𝓘(ℝ, E) p
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
   -- `-H` is a Lyapunov form of `A`, so `H` is positive definite on its stable subspace.
@@ -904,28 +914,39 @@ theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
     rw [Pi.neg_comp, fderiv_fderiv_neg] at h
     simpa [H, e] using h
   obtain ⟨c', hc', hc'H⟩ := H.exists_pos_forall_mem_mul_norm_sq_le hpos
-  exact ⟨c', hc', fun v ↦ by simpa using hc'H _ (LinearMap.mem_range_self _ v)⟩
+  refine ⟨c', hc', fun v ↦ ?_⟩
+  have h : c' * ‖P v‖ ^ 2 ≤ H (P v) (P v) := by
+    simpa using hc'H _ (LinearMap.mem_range_self _ v)
+  rw [criticalHessian_def]
+  -- The two sides differ only in reading `E` as the tangent space at `p`.
+  exact h
 
 /-- **The Hessian is negative definite on the unstable subspace of the negative gradient.** For a
 smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of `f` and `A` the chart
-derivative at `p` of `-grad f`. Then the second derivative of `f` read in the extended chart at
-`p` is negative at `(v, v)` for every nonzero `v` in the unstable subspace of `A`. -/
-theorem fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient
+derivative at `p` of `-grad f`. Then the critical Hessian of `f` at `p` is negative at `(v, v)`
+for every nonzero `v` in the unstable subspace of `A`. -/
+theorem criticalHessian_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
     {v : E} (hv : v ∈ A.unstableSubspace) (hv0 : v ≠ 0) :
-    fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v v < 0 := by
+    criticalHessian 𝓘(ℝ, E) f p v v < 0 := by
   -- The Hessian of `-f` is a Lyapunov form of `A`, so it is positive definite on the unstable
   -- subspace of `A`.
   obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
-  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp.neg hXp hA'
+  obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_criticalHessian hp.neg hXp hA'
+  rw [criticalHessian_def] at hcB
   have h := ContinuousLinearMap.apply_self_pos_of_mem_unstableSubspace
     hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm
     (fun _ ↦ ContinuousLinearMap.apply_apply_pos_of_mul_norm_sq_le
       hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB) hv hv0
   rw [Pi.neg_comp, fderiv_fderiv_neg] at h
-  simpa using h
+  have h' :
+      fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) v v < 0 := by
+    simpa using h
+  rw [criticalHessian_def]
+  -- The two sides differ only in reading `E` as the tangent space at `p`.
+  exact h'
 
 /-- **The negative gradient is negative definite on its stable subspace and positive definite on
 its unstable subspace, for the metric at the critical point.** For a smooth Riemannian metric
@@ -948,21 +969,34 @@ theorem exists_pos_inner_apply_le_of_neg_mgradient
           ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A ((1 - P) v))) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
-  obtain ⟨c₁, hc₁, h₁⟩ := hp.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient g hA hP hAP
+  obtain ⟨c₁, hc₁, h₁⟩ := hp.exists_pos_mul_norm_sq_le_criticalHessian_of_neg_mgradient g hA hP hAP
     hα hs hu
   -- The unstable case is the stable case for `-f`, `-A` and `1 - P`.
   obtain ⟨hA', hP', hAP', hs', hu'⟩ :=
     SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
-  obtain ⟨c₂, hc₂, h₂⟩ := hp.neg.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient g hA'
+  obtain ⟨c₂, hc₂, h₂⟩ := hp.neg.exists_pos_mul_norm_sq_le_criticalHessian_of_neg_mgradient g hA'
     hP' hAP' hα hs' hu'
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun v ↦ ?_, fun v ↦ ?_⟩
-  · have h := SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_fderiv_fderiv g hf hcrit hA
+  · have h := SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_criticalHessian g hf hcrit hA
       (P v) (P v)
     have hm := mul_le_mul_of_nonneg_right (min_le_left c₁ c₂) (sq_nonneg ‖P v‖)
     exact h.le.trans (by nlinarith [h₁ v])
-  · have h := SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_fderiv_fderiv g hf hcrit hA
-      ((1 - P) v) ((1 - P) v)
-    have h' := h₂ v
+  · have h : inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm ((1 - P) v))
+        ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A ((1 - P) v))) =
+        -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
+          ((1 - P) v) ((1 - P) v) := by
+      have h := SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_criticalHessian g hf hcrit hA
+        ((1 - P) v) ((1 - P) v)
+      rw [criticalHessian_def] at h
+      -- The two sides differ only in reading `E` as the tangent space at `p`.
+      exact h
+    have h' : c₂ * ‖(1 - P) v‖ ^ 2 ≤
+        fderiv ℝ (fderiv ℝ ((-f) ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
+        ((1 - P) v) ((1 - P) v) := by
+      have h' := h₂ v
+      rw [criticalHessian_def] at h'
+      -- The two sides differ only in reading `E` as the tangent space at `p`.
+      exact h'
     rw [Pi.neg_comp, fderiv_fderiv_neg, neg_apply, neg_apply] at h'
     have hm := mul_le_mul_of_nonneg_right (min_le_right c₁ c₂) (sq_nonneg ‖(1 - P) v‖)
     exact le_trans (by nlinarith) h.ge

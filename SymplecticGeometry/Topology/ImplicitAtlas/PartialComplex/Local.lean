@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
+public import TauCeti.Topology.ImplicitAtlas.Boundary.Shift
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face
 import TauCeti.Algebra.Homology.DerivedCategory.MappingCone
@@ -85,6 +86,16 @@ and maps the complexes so obtained to `R_IJ`.
   `TauCeti.ImplicitAtlas.quasiIso_singularChainComplexMap_deformationSlice`) and, by averaging, of
   invariant chains (`quasiIso_boundaryPartialSliceComplexHom_app`). The five lemma for mapping
   cones (`CochainComplex.mappingCone.quasiIso_map`) then gives the absolute form.
+* **The projections onto the boundary terms.** `absolutePartialVirtualSliceComplexHom` followed
+  by Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplexToBoundary` is the
+  negative first projection (Mathlib's `mor₃`) of the absolute partial slice complex onto its
+  shifted boundary term followed by the shifted boundary slice map and the inverse of Tau Ceti's
+  comparison `boundaryPartialVirtualComplexShiftIso`
+  (`absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary`); in the
+  notation of the design, whose `π_IJ` uses the positive first projection,
+  `absolutePartialVirtualComplexToBoundary` is `-π_IJ`. On a Hausdorff `X`, when the orders of
+  the groups `Γ_α` are units of `k`, that map on the boundary terms is a quasi-isomorphism at
+  every compact set (`quasiIso_boundaryPartialSliceComplexHom_app_shift_comp`).
 * **The retract of the relative cone.** When the orders of the groups `Γ_α` are units of `k`,
   the absolute partial slice complex is a retract of the library's relative cone
   `SymplecticGeometry.relativeConeKPresheafOf` for `N ⊆ E_(B ∖ I) × Y_IJ`, the supports
@@ -535,16 +546,15 @@ theorem quasiIso_singularChainComplexMap_ofSubsetMap_restrictMapsTo_deformationS
   -- `Φ` and `h` are homeomorphisms of pairs, for the supports of `K ∩ ∂X` in the boundary atlas.
   have hΦ : ∀ p, p ∈ (𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K))ᶜ ↔
       Φ p ∈ (𝒜.boundarySupportHom I hJB K)ᶜ := fun p ↦ by
-    rw [mem_compl_iff, mem_compl_iff, boundarySupportHom_apply, mem_preimage,
-      val_deformationBoundaryHomeomorph, deformationBoundaryInclusion_mem_deformationSupport_iff]
+    rw [boundarySupportHom_apply, ← preimage_deformationBoundaryHomeomorph_deformationSupport,
+      ← preimage_compl, mem_preimage]
   have hh : ∀ q, q ∈ (𝒜.boundaryAtlas.deformationSlice hIJ hJB ⁻¹'
         𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K))ᶜ ↔
       h q ∈ (relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
         (𝒜.deformationSliceSupportHom hIJ hJB) K)ᶜ := fun q ↦ by
-    rw [mem_compl_iff, mem_compl_iff, relativeConeSupportOf_apply, mem_preimage, mem_preimage,
-      deformationSliceSupportHom_apply, mem_preimage, coe_deformationSliceBoundaryHomeomorph_apply,
-      ← coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice,
-      val_deformationBoundaryHomeomorph, deformationBoundaryInclusion_mem_deformationSupport_iff]
+    rw [relativeConeSupportOf_apply, deformationSliceSupportHom_apply,
+      ← preimage_deformationSliceBoundaryHomeomorph_deformationSupport, ← preimage_compl,
+      mem_preimage]
   -- Through them, the slice on the boundary slice is the slice of the boundary atlas.
   have hsq := TopPair.ofSubsetMap_comp_ofSubsetMap_eq
     (g := TopCat.ofHom h.toContinuousMap) (hB := fun q ↦ (hh q).1)
@@ -862,6 +872,53 @@ theorem isIso_whiskerRight_absolutePartialVirtualSliceComplexHom_homologyFunctor
       (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) i)) :=
   (NatTrans.isIso_whiskerRight_homologyFunctor_iff _ i).2 fun K ↦
     have := 𝒜.quasiIso_absolutePartialVirtualSliceComplexHom_app k hΓ hIJ hJB K; inferInstance
+
+/-! ### The projections onto the boundary terms -/
+
+/-- **The slice maps commute with the projections onto the boundary terms.** The map
+`absolutePartialVirtualSliceComplexHom` followed by Tau Ceti's projection
+`absolutePartialVirtualComplexToBoundary` of the absolute partial virtual complex onto the partial
+complex of the boundary atlas is the negative first projection (Mathlib's `mor₃`) of the absolute
+partial slice complex onto its shifted boundary term (the second map of
+`NatTrans.mappingConeInrShortComplex`), followed by the shift of `boundaryPartialSliceComplexHom`
+and the inverse of Tau Ceti's comparison `boundaryPartialVirtualComplexShiftIso`. Both
+projections are the third maps of Mathlib's mapping cone triangles, so the square holds with no
+sign; in the notation of the design, whose `π_IJ` uses the positive first projection,
+`absolutePartialVirtualComplexToBoundary` is `-π_IJ`. -/
+@[reassoc]
+theorem absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB ≫
+        𝒜.absolutePartialVirtualComplexToBoundary k I hJB =
+      (NatTrans.mappingConeInrShortComplex (𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB)).g ≫
+        Functor.whiskerRight (𝒜.boundaryPartialSliceComplexHom k hIJ hJB)
+          (shiftFunctor _ (1 : ℤ)) ≫
+        (𝒜.boundaryPartialVirtualComplexShiftIso k I hJB).inv := by
+  -- Tau Ceti does not expose `absolutePartialVirtualComplexToBoundary`, so it is first rewritten,
+  -- by its `_app` lemma, as the composite that defines it.
+  have hb : 𝒜.absolutePartialVirtualComplexToBoundary k I hJB =
+      (NatTrans.mappingConeInrShortComplex (𝒜.boundaryPartialComplexInclusion k I hJB)).g ≫
+        (𝒜.boundaryPartialVirtualComplexShiftIso k I hJB).inv :=
+    NatTrans.ext (funext (𝒜.absolutePartialVirtualComplexToBoundary_app k hJB))
+  rw [hb]
+  -- `absolutePartialVirtualSliceComplexHom` is a `mappingConeFunctorMap` between the mapping cone
+  -- functors that its source and target unfold to. The lemma is applied by `exact`: unfolding it
+  -- by `rw` would leave a composite that is type-correct only up to that unfolding.
+  exact NatTrans.mappingConeFunctorMap_comp_mappingConeInrShortComplex_g_assoc _ _ _ _
+
+/-- **The map on the boundary terms is a quasi-isomorphism.** On a Hausdorff `X`, when the orders
+of the isotropy groups `Γ_α` are units of `k`, at every compact set `K` the shift of
+`boundaryPartialSliceComplexHom` followed by the inverse of Tau Ceti's comparison
+`boundaryPartialVirtualComplexShiftIso` is a quasi-isomorphism: the first map is one by
+`quasiIso_boundaryPartialSliceComplexHom_app`, since shifts preserve quasi-isomorphisms, and the
+second is an isomorphism. -/
+theorem quasiIso_boundaryPartialSliceComplexHom_app_shift_comp [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    QuasiIso (((𝒜.boundaryPartialSliceComplexHom k hIJ hJB).app K)⟦(1 : ℤ)⟧' ≫
+      (𝒜.boundaryPartialVirtualComplexShiftIso k I hJB).inv.app K) := by
+  have := 𝒜.quasiIso_boundaryPartialSliceComplexHom_app k hΓ hIJ hJB K
+  infer_instance
 
 /-! ### The absolute partial slice complex as a retract of the relative cone -/
 

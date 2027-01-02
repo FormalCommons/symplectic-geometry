@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singu
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.SSetChainComplex
 
 /-!
-# The base-chain carrier chain of a generator on its faces
+# The base-chain carrier chain of a generator on its faces, and its boundary
 
 This file proves that the chains `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap`,
 $x \mapsto p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$, are natural along maps of base cells that the
@@ -41,6 +41,15 @@ $$(d^i)_* \, c^{\mathrm{inr}}_{g \circ d^i} = p_*((\iota_0)_* (d^i)_* D_{f \circ
 the step of the proof of [Pardon2016, Lemma 8.7.10] that compares the component on the chains of
 the base of the carrier chain of a generator with those of its faces.
 
+Since `lineBundleModelThomCap` commutes with the singular differentials
+(`SymplecticGeometry.CircleMFSet.lineBundleModelThomCap_comp_d`), the boundary of
+`SymplecticGeometry.CircleMFSet.fibreFillingChain` (`singularChains_d_fibreFillingChain`) then
+gives that of $c^{\mathrm{inr}}_g$:
+$$\partial c^{\mathrm{inr}}_g = \sum_i (-1)^i (d^i)_* \, c^{\mathrm{inr}}_{g \circ d^i} +
+  (-1)^{n+1} p_*((\iota_0)_* P_f ⌢ K_g^* \tau)$$
+for the projected fundamental chain $P_f$ of `f`
+(`SymplecticGeometry.CircleMFSet.singularChains_d_fibreFillingInrChain`).
+
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_lineBundleModelPairMap_naturality`:
@@ -50,6 +59,8 @@ the base of the carrier chain of a generator with those of its faces.
 * `SymplecticGeometry.CircleMFSet.singularChains_map_simplexFacetIncl_fibreFillingInrChain`: the
   chain `fibreFillingInrChain` of the face of a generator opposite to a vertex, pushed forward
   along the inclusion of that face.
+* `SymplecticGeometry.CircleMFSet.singularChains_d_fibreFillingInrChain`: the boundary of the
+  chain `fibreFillingInrChain` of a generator.
 
 ## References
 
@@ -228,9 +239,50 @@ theorem singularChains_map_simplexFacetIncl_fibreFillingInrChain {n : ℕ}
     rfl
   · -- The face identifications of `simplicial hE` are `PLCell.simplexFaceIso` by definition, so
     -- the first coordinate is `simplexFacetIncl i` by definition.
-    rw [ContinuousMap.comp_apply, faceRotation_apply, PLCell.simplexFacetIncl_apply]
+    rw [ContinuousMap.comp_apply, faceRotation_apply, MFSet.cellFaceMap_apply,
+      PLCell.simplexFacetIncl_apply]
     rfl
   · exact (faceRotation_snd_eq_zero_iff _ _ _ _).mpr rfl
+
+/-- **The boundary of the chain $c^{\mathrm{inr}}$ of a generator** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. Let `g = (f, σ)` be a generator of degree `n + 1` of the equivariant chains of
+`simplicial hE`. The singular boundary of `fibreFillingInrChain P R e τ hτ w f σ` is the
+alternating sum over the vertices `i` of the pushforwards along `dⁱ = PLCell.simplexFacetIncl i`
+of the chains `fibreFillingInrChain` of the faces `g ∘ dⁱ` of `g` (their equivariant maps cast
+to the index `f ∘ dⁱ` along `MFSet.singular_faceIdx_simplexFacet`), plus `(-1) ^ (n + 1)` times
+`lineBundleModelThomCap P R e σ n` of the projected fundamental chain `P_f` of `f`:
+$\partial c^{\mathrm{inr}}_g = \sum_i (-1)^i (d^i)_* c^{\mathrm{inr}}_{g \circ d^i} +
+(-1)^{n+1} p_*((\iota_0)_* P_f ⌢ K_g^* \tau)$. -/
+theorem singularChains_d_fibreFillingInrChain {n : ℕ}
+    (f : C(PLCell.simplex.{0} (n + 1), orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n + 1⟩, f⟩) :
+    (((singularChains R).obj (TopCat.of (PLCell.simplex.{0} (n + 1)))).d (n + 1) n).hom
+        (fibreFillingInrChain P R e τ hτ w f σ) =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+          (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f n).hom
+            (fibreFillingInrChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
+              (_root_.cast (congrArg
+                  ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
+                  (MFSet.singular_faceIdx_simplexFacet f i))
+                ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+                  ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator
+                    (n + 1)).face (PLCell.simplexFacet i)
+                    (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val)) +
+        -- The scalar multiplication is given its type: `lineBundleModelThomCap` lands in the chains
+        -- of `(simplicial hE).base.cell`, which elaboration does not match with the sum.
+        HSMul.hSMul (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} (n + 1)))).X n)
+          ((-1 : ℤ) ^ (n + 1))
+          ((lineBundleModelThomCap P R e σ n).hom (projectedFundamentalChain τ hτ R w f)) := by
+  rw [fibreFillingInrChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp]
+  -- The composite is taken through the chains of `(simplicial hE).base.cell`, which are those of
+  -- the simplex only up to unfolding.
+  erw [lineBundleModelThomCap_comp_d]
+  rw [ModuleCat.hom_comp, LinearMap.comp_apply]
+  -- `singularChains_d_fibreFillingChain` applies the differential by `ConcreteCategory.hom`, on
+  -- the chains of the simplex.
+  erw [singularChains_d_fibreFillingChain]
+  rw [map_add, map_sum]
+  simp_rw [map_zsmul, singularChains_map_simplexFacetIncl_fibreFillingInrChain]
 
 end Generator
 

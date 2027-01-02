@@ -37,8 +37,8 @@ For a finite type `ι`, write `s(z) = |z|² = ‖complexToRealEuclidean ι z‖ 
   `ψ : ℝ → ℝ` of class `C²` at `s(u t)`, a quarter of the Laplacian of `ψ ∘ s ∘ u` at `t` is
   `ψ'(s) |v|² + ψ''(s) |star (u t) ⬝ᵥ v|²`, for `v = u'(t)`. The orthonormal basis `{1}` of `ℂ`
   turns the Laplacian into four times the Levi form on `1` (`TauCeti.sum_re_leviForm_apply_self`),
-  which the chain rules `TauCeti.leviForm_comp_apply` and `TauCeti.leviForm_scalar_comp_apply`
-  compute from the Levi form and the differential of `s` above.
+  which the chain rule `TauCeti.leviForm_comp_apply` and the Levi form of a radial function
+  above compute.
 -/
 
 public section
@@ -129,16 +129,11 @@ theorem laplacian_comp_sum_norm_sq_div_four {ψ : ℝ → ℝ} {u : ℂ → ι �
   -- `{1}` is an orthonormal basis of `ℂ`, so the Laplacian is four times the Levi form on `1`.
   rw [← sum_re_leviForm_apply_self (OrthonormalBasis.singleton (Fin 1) ℂ), hcomp]
   simp only [Finset.univ_unique, Finset.sum_singleton, OrthonormalBasis.singleton_apply]
-  rw [leviForm_comp_apply (hψ.comp _ hN) hu, leviForm_scalar_comp_apply hψ hN,
-    leviForm_norm_sq_complexToRealEuclidean, extendRCLike_fderiv_norm_sq_complexToRealEuclidean,
-    iteratedDeriv_two, hs]
-  simp only [fderiv_apply_one_eq_deriv]
-  have h4 : conj (2 * star (u t) ⬝ᵥ deriv u t) * (2 * star (u t) ⬝ᵥ deriv u t) =
-      4 * (Complex.normSq (star (u t) ⬝ᵥ deriv u t) : ℂ) := by
-    rw [map_mul, Complex.conj_ofNat, Complex.normSq_eq_conj_mul_self]
-    ring
-  rw [h4, inv_mul_cancel_left₀ (by norm_num), Complex.add_re, Complex.re_ofReal_mul,
-    Complex.re_ofReal_mul, Matrix.re_star_dotProduct_self, Complex.ofReal_re]
+  rw [leviForm_comp_apply (hψ.comp _ hN) hu, Function.comp_def ψ N,
+    leviForm_comp_norm_sq_complexToRealEuclidean _ hψ, norm_sq_complexToRealEuclidean,
+    fderiv_apply_one_eq_deriv, ← Complex.normSq_eq_conj_mul_self, Complex.add_re,
+    Complex.re_ofReal_mul, Complex.re_ofReal_mul, Matrix.re_star_dotProduct_self,
+    Complex.ofReal_re]
 
 end TauCeti
 

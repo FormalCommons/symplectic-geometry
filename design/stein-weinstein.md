@@ -20621,21 +20621,15 @@ take `κ = 1`; the statement then holds for any `κ`.
 theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_isSteinStructureOn_of_criticalPoints_subset
     [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
     (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
-    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
-      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
-      (κ : unitInterval → ℝ) (c₁ : ℝ),
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧ c₁ < c ∧
-      ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
-      (∀ t x, c₁ ≤ f x →
-        (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
-      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
-      ∃ (l : ℝ) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (O : Opens M),
-        l < c₁ ∧ ft 1 ⁻¹' Iio l ⊆ O ∧
-        criticalPoints 𝓘(ℝ, E) (ft 1) ⊆ ft 1 ⁻¹' Iio l ∧
-        IsSteinStructureOn J (ωt 1) (Xt 1) (ft 1) O
+    ∃ H : SteinScalingHomotopy f ω X f, H.c₁ < c
 ```
 
-The last line is fact (a) of *The comparison inside the handle* for
+The structure `SteinScalingHomotopy f ω X f` bundles, with named fields, the homotopy
+`(ωt, Xt, ft)` from `(ω, X, f)`, the smooth positive `κ` with `κ 0 = 1`, the level `c₁` above
+which the form is `κ t • ω` and the field and the function are `X` and `f`, the fact that no
+critical point is created, and a level `l₁ < c₁`, an open set `O'` and a structure `J'` such
+that every critical point of `ft 1` lies in `{ft 1 < l₁} ⊆ O'`, on which `(J', ωt 1, Xt 1, ft 1)`
+is Stein. The last of these is fact (a) of *The comparison inside the handle* for
 step `N`: a level `l` just above `d 1` whose open sublevel lies in the
 Stein open set and holds every critical point; `l < c₁` since
 `d 1 ≤ m < c''_N`. `N = 0` only for an empty `M`, since a proper function bounded below
@@ -20685,29 +20679,16 @@ statement.
 theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset
     [T2Space M] (hW : IsWeinsteinStructure ω X f) {c : ℝ}
     (hc : criticalPoints 𝓘(ℝ, E) f ⊆ f ⁻¹' Iio c) :
-    ∃ (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
-      (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
-      (κ : unitInterval → ℝ) (c₀ : ℝ) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M) (g : M → ℝ)
-      (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M) (J : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
-      (X' : (x : M) → TangentSpace 𝓘(ℝ, E) x) (φ : M → ℝ),
-      IsSteinStructureOn J ω X' φ ⊤ ∧ IsWeinsteinStructure ω X' φ ∧ c₀ < c ∧
-      (∀ x, c₀ < f x → X' x = X x) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ f ⁻¹' Iic c₀ ∧
-      ((criticalPoints 𝓘(ℝ, E) f).Finite → (criticalPoints 𝓘(ℝ, E) φ).Finite) ∧
-      IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = ω ∧ Xt 0 = X ∧ ft 0 = f ∧
-      ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
-      (∀ t x, c₀ ≤ f x →
-        (ωt t).val x = κ t • ω.val x ∧ Xt t x = X x ∧ ft t x = f x) ∧
-      (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) f) ∧
-      IsSteinStructureOn J₁ ((κ 1)⁻¹ • ωt 1) (Xt 1) g ⊤ ∧
-      IsWeinsteinStructure ((κ 1)⁻¹ • ωt 1) (Xt 1) g ∧
-      criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) (ft 1) ∧
-      (∀ t x, c₀ < f x → Φ (t, x) = x) ∧
-      (∀ t, SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
-        ((κ t)⁻¹ • ωt t) = ω) ∧
-      X' = VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (Xt 1) ∧
-      φ = g ∘ Φ.timeSlice 1
+    ∃ S : FixedFormSteinStructure ω X f, S.homotopy.c₁ < c
 ```
+
+The structure `FixedFormSteinStructure ω X f` bundles, with named fields, a Stein structure
+`(J, ω, X', φ)` on all of `M` that is also Weinstein, with `X' = X` on `{f > c₀}`, the critical
+points of `φ` in `{f ≤ c₀}` and finitely many if those of `f` are; the homotopy, as a
+`SteinScalingHomotopy f ω X f` with level `c₀` (its field `c₁`); the Stein structure `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)`
+on all of `M` at its end, with `g` having the critical points of `ft 1`; and the diffeotopy `Φ`,
+fixing `{f > c₀}`, with `Φ_t^* ((κ t)⁻¹ • ωt t) = ω`, and `X'` and `φ` the pullbacks of `Xt 1`
+and `g` by `Φ 1`.
 
 The form is `ω` itself, on all of `M`; the field is `X` on
 `{f > c₀}`, since `Φ 1` is the identity on the open set off `K`; the
