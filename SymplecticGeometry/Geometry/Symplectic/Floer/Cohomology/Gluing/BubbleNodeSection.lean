@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderNodeSection
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereNodeSection
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEnd
 
 /-!
 # The bubble-node components of the representatives of the weighted domain at `g = 0`
