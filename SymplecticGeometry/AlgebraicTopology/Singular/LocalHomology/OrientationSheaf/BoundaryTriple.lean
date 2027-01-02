@@ -41,7 +41,10 @@ Steps of the proof that are facts of their own, in the namespace `TauCeti.IsMani
   at interior points, the germs of `h.orientationSheaf k` read through the half-space model of
   `halfSpaceFunctionalOrZero` and through the model of the charts agree.
 * `singularHomologyMap_ofSubsetInnerPairMap_ofSubsetMap_boundaryHomeomorph_symm`:
-  the inclusion of `(B, B')` in `(P, Q)` factors through `(boundaryHomeomorph hf).symm`.
+  the inclusion of `(B, B')` in `(P, Q)` factors through `(boundaryHomeomorph hf).symm`, on
+  singular homology with coefficients in `k`; this is
+  `TauCeti.IsManifoldBoundaryPair.ofSubsetInnerPairMap_inclusion_eq_ofSubsetMap_comp` applied to
+  singular homology.
 
 The proof carries the half-space statement
 `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`,
@@ -110,7 +113,9 @@ omit [T2Space Y] in
 /-- On singular homology, the map of pairs `(B, B') ⟶ (P, Q)` given by the inclusion `B → Y` is the
 map of `(boundaryHomeomorph hf).symm : (B, B') ⟶ (∂Y, boundaryHomeomorph hf ⁻¹' B')`, for the
 manifold boundary `∂Y` of the charts `h.chartedSpace`, followed by the map of pairs
-`(∂Y, boundaryHomeomorph hf ⁻¹' B') ⟶ (P, Q)` given by the inclusion `∂Y → Y`. -/
+`(∂Y, boundaryHomeomorph hf ⁻¹' B') ⟶ (P, Q)` given by the inclusion `∂Y → Y`. This is the
+factorization of maps of pairs `ofSubsetInnerPairMap_inclusion_eq_ofSubsetMap_comp`, applied to
+singular homology. -/
 theorem singularHomologyMap_ofSubsetInnerPairMap_ofSubsetMap_boundaryHomeomorph_symm
     (h : IsManifoldBoundaryPair Y B n) (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0)
     {P Q : Set Y} (hQP : Q ⊆ P) {B' : Set B} (hBP : ∀ b : B, Set.inclusion h.subset b ∈ P)
@@ -129,12 +134,8 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_ofSubsetMap_boundaryHomeomorph_
     TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap hQP
         (TopCat.ofHom (ContinuousMap.inclusion h.subset)) hBP hB'Q) (ModuleCat.of k k) m β := by
   rw [← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp]
-  refine ConcreteCategory.congr_hom
-    (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) m) ?_) β
-  refine (TopTriple.ofSubsetMap_comp_ofSubsetInnerPairMap hQP _ _ _ _ _).trans ?_
-  congr 1
-  ext x
-  simp
+  exact ConcreteCategory.congr_hom (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) m)
+    (h.ofSubsetInnerPairMap_inclusion_eq_ofSubsetMap_comp hf hQP _ hBP' hB''Q).symm) β
 
 /-- **The stalks of `orientationSheafBoundaryIso` through the half-space boundary map.** Let
 `z` be a point of the manifold boundary `∂Y` of the charts `h.chartedSpace`, and `y` its image
@@ -261,33 +262,29 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
   -- the half-space statement is in degree `n.toNat - 1 + 1`, the degree of the stalk maps of
   -- `orientationSheafBoundaryIso`
   obtain rfl : d = n.toNat - 1 := by omega
-  have hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0 := by
-    rw [hnd]
-    exact halfSpaceFunctionalOrZero_succ_ne_zero (n.toNat - 1)
-  have hE : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = n.toNat - 1 + 1 := by
-    rw [finrank_ulift_euclideanSpace_fin]; omega
+  have hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0 :=
+    halfSpaceFunctionalOrZero_ne_zero_iff.2 (by omega)
+  have hE := finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf
   have hval : ∀ w, Set.inclusion h.subset (h.boundaryHomeomorph hf w) = (w : Y) := fun w ↦
     Subtype.ext (h.coe_boundaryHomeomorph_apply hf w)
   obtain ⟨z, rfl⟩ := (h.boundaryHomeomorph hf).surjective y
   have hzU : (z : Y) ∈ U := hval z ▸ hyU
   -- the hypotheses of the half-space statement for the manifold boundary `∂Y` of the charts
-  have hmemB : ∀ x : Y,
-      x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ↔
-      (x : X) ∈ B := fun x ↦ by
-    rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, h.boundary_chartedSpace]; rfl
   have hBP' : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ⊆ P :=
-    fun x hx ↦ hBP x ((hmemB x).1 hx)
+    fun x hx ↦ hBP x ((h.mem_boundary_halfSpaceModelWithCorners_iff hf x).1 hx)
   have hB''Q : Set.MapsTo Subtype.val ((h.boundaryHomeomorph hf) ⁻¹' B') Q := fun w hw ↦
     hval w ▸ hB'Q _ hw
   have hP' : ∀ᶠ x in 𝓝 (z : Y), x ∈ P →
       x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y := by
     rw [← hval z]
-    filter_upwards [hP] with x hx hxP using (hmemB x).2 (hx hxP)
+    filter_upwards [hP] with x hx hxP using
+      (h.mem_boundary_halfSpaceModelWithCorners_iff hf x).2 (hx hxP)
   have hQ' : ∀ᶠ x in 𝓝 (z : Y), x ∈ Q →
       x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ∧
         x ≠ z := by
     rw [← hval z]
-    filter_upwards [hQ] with x hx hxQ using ⟨(hmemB x).2 (hx hxQ).1, (hx hxQ).2⟩
+    filter_upwards [hQ] with x hx hxQ using
+      ⟨(h.mem_boundary_halfSpaceModelWithCorners_iff hf x).2 (hx hxQ).1, (hx hxQ).2⟩
   obtain ⟨β'', hβ''⟩ : ∃ β'', β'' = TopPair.singularHomologyMap (TopPair.ofSubsetMap
       (TopCat.ofHom (h.boundaryHomeomorph hf).symm.toContinuousMap)
       (B' := (h.boundaryHomeomorph hf) ⁻¹' B') (fun b hb ↦ by simpa using hb))
