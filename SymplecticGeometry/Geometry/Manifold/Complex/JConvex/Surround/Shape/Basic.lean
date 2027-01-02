@@ -76,6 +76,9 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
 
 * `SymplecticGeometry.shape p`: the pair `(s p, t p)`, with `s + t = ‖p.1‖² + ‖p.2‖²`
   (`SymplecticGeometry.shape_fst_add_shape_snd`);
+* `SymplecticGeometry.isProperMap_shape`: the shape map is proper, by the same identity; its fibre
+  over `(r, 0)` is the sphere `ι₀ (sphere 0 √r)`
+  (`SymplecticGeometry.preimage_shape_singleton_mk_zero`);
 * `SymplecticGeometry.leviForm_shape_fst_apply`, `SymplecticGeometry.leviForm_shape_snd_apply`:
   the Levi forms of `s` and `t` are `⟪v₁, w₁⟫ / 2` and `⟪v₁, w₁⟫ / 2 + ⟪v₂, w₂⟫`. So the Levi form
   of `t` is positive definite (`SymplecticGeometry.re_leviForm_shape_snd_apply_self`), so `t` is
@@ -734,6 +737,44 @@ theorem shape_snd_le_two_mul_norm_sub_modelDisc_modelDiscProj_sq
   have h₂ := norm_snd_le (p - modelDisc k m (modelDiscProj k m p))
   simp only [Prod.snd_sub, modelDisc_apply_snd, sub_zero] at h₂
   nlinarith [norm_nonneg (p - modelDisc k m (modelDiscProj k m p)).1, norm_nonneg p.2]
+
+open Metric in
+/-- **The shape map is proper**: the preimage of a compact set is closed, and bounded since
+`s + t = ‖z‖² + ‖w‖²` at `p = (z, w)`. -/
+theorem isProperMap_shape : IsProperMap (shape (k := k) (m := m)) := by
+  have hs : Continuous (shape (k := k) (m := m)) := (contDiff_shape (n := 0)).continuous
+  refine isProperMap_iff_isCompact_preimage.2 ⟨hs, fun K hK ↦ ?_⟩
+  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
+  refine (isCompact_closedBall 0 √(2 * R)).of_isClosed_subset (hK.isClosed.preimage hs)
+    fun p hp ↦ ?_
+  have h := hR hp
+  rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff, Real.norm_eq_abs,
+    Real.norm_eq_abs] at h
+  have hsum := shape_fst_add_shape_snd p
+  have h₁ := (abs_le.1 h.1).2
+  have h₂ := (abs_le.1 h.2).2
+  rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff]
+  exact ⟨Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ‖p.2‖]),
+    Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ‖p.1‖])⟩
+
+open Metric Set in
+/-- **The fibre of the shape coordinates over `(r, 0)`**, for `0 ≤ r`, is the image under the
+core `ι₀` of the sphere of radius `√r`: `t = 0` means `p = ι₀ (π₀ p)`, and then `s = ‖π₀ p‖²`. -/
+theorem preimage_shape_singleton_mk_zero {r : ℝ} (hr : 0 ≤ r) :
+    shape ⁻¹' {(r, 0)} = modelDisc k m '' sphere 0 √r := by
+  ext q
+  simp only [mem_preimage, mem_singleton_iff, mem_image, mem_sphere_zero_iff_norm]
+  constructor
+  · intro hq
+    refine ⟨modelDiscProj k m q, ?_, ?_⟩
+    · rw [← Real.sqrt_sq (norm_nonneg _), norm_modelDiscProj_sq, hq]
+    · have h := norm_sub_modelDisc_modelDiscProj_sq_le q
+      rw [hq] at h
+      have : ‖q - modelDisc k m (modelDiscProj k m q)‖ = 0 :=
+        pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h (sq_nonneg _))
+      exact (sub_eq_zero.1 (norm_eq_zero.1 this)).symm
+  · rintro ⟨x, hx, rfl⟩
+    rw [shape_modelDisc, hx, Real.sq_sqrt hr]
 
 /-- The differential of `s = |x|²` at `p` is `v ↦ 2 ⟪π₀ p, π₀ v⟫`. -/
 theorem fderiv_shape_fst_apply_eq_inner
