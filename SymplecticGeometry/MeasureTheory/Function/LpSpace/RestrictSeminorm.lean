@@ -18,7 +18,8 @@ For a set `s`, `MeasureTheory.Lp.restrictSeminorm 𝕜 s` is the seminorm on `Lp
 restriction map `MeasureTheory.LpToLpRestrictCLM`. It depends only on the values of its argument
 almost everywhere on `s` (`MeasureTheory.Lp.restrictSeminorm_congr`, and
 `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq` for two elements that agree there with one
-function), and is at most the norm
+function, `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq_subtype` for one defined on `s` only),
+and is at most the norm
 (`MeasureTheory.Lp.restrictSeminorm_le_norm`).
 -/
 
@@ -66,6 +67,17 @@ theorem restrictSeminorm_eq_of_ae_eq {s : Set α} {f f' : Lp F p μ} {φ : α �
     (hf : ∀ᵐ x ∂μ.restrict s, f x = φ x) (hf' : ∀ᵐ x ∂μ.restrict s, f' x = φ x) :
     restrictSeminorm 𝕜 s f = restrictSeminorm 𝕜 s f' :=
   restrictSeminorm_congr 𝕜 (Filter.EventuallyEq.trans hf (Filter.EventuallyEq.symm hf'))
+
+/-- Two elements of `Lp F p μ` that agree almost everywhere on a null measurable set `s` with one
+function `φ` defined on `s` only have the same `Lᵖ` seminorm on `s`. -/
+theorem restrictSeminorm_eq_of_ae_eq_subtype {s : Set α} (hs : NullMeasurableSet s μ)
+    {f f' : Lp F p μ} {φ : ∀ x, x ∈ s → F}
+    (hf : ∀ᵐ x ∂μ.restrict s, ∀ hx : x ∈ s, f x = φ x hx)
+    (hf' : ∀ᵐ x ∂μ.restrict s, ∀ hx : x ∈ s, f' x = φ x hx) :
+    restrictSeminorm 𝕜 s f = restrictSeminorm 𝕜 s f' := by
+  refine restrictSeminorm_congr 𝕜 ?_
+  filter_upwards [hf, hf', ae_restrict_mem₀ hs] with x h h' hx
+  exact (h hx).trans (h' hx).symm
 
 /-- The `Lᵖ` seminorm on a set is at most the `Lᵖ` norm. -/
 theorem restrictSeminorm_le_norm (s : Set α) (f : Lp F p μ) : restrictSeminorm 𝕜 s f ≤ ‖f‖ :=
