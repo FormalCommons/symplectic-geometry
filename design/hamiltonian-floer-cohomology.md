@@ -2882,22 +2882,24 @@ proved in the spaces of *The function spaces of the gluing in
 `g = 0` with a prescribed range, carried to the glued domain by cutting
 and patching, and corrected by a Neumann series. Write `X^{k,p}_g` for
 the glued domain of that subsection together with the directions `ċ` of
-the flow lines and `ė` of the vectors, `Y^{k-1,p}_g` for its codomain,
-and `D_g` for the derivative at `0` of the based section of
-`Gluing/Section.lean` on them. It comes in two forms, with one proof:
-
-- *with the extra marks as functions of the correction*: `D_g` has the
-  terms of the velocity of the marks, of finite rank, which read the
-  values of `ξ` on fixed compact patches about the marks, where the
-  preglued map is `x.u`. It is stated for `(k - 1) p > 2`, the range in
-  which the based section has it as its derivative;
-- *at fixed marks*, without those terms: it is stated for every class
-  above, as are the linearized operators at smooth solutions, at
-  `g = 0` and at the glued trajectories of `Gluing/Map.lean`.
-
-The proof uses of the velocity terms only that they are of finite rank
-and bounded on `X^{k,p}_g` uniformly in `g`, which holds once `k p > 2`,
-since point values are then continuous on a window.
+the flow lines, `ė` of the vectors and the displacements `μ` of the
+extra marks, `Y^{k-1,p}_g` for its codomain together with the incidence
+rows, and `D_g` for the block operator `(dF_g(0), dH_g(0))` of
+`Gluing/Section.lean` on them. It is stated, with the marks, for every
+class above. The terms of the marks are of finite rank: the column of
+`μ` in the equation rows is the derivative of the perturbation terms in
+the marks, and the incidence rows read the values of `ξ` on fixed
+compact patches about the marks, where the preglued map is `x.u`. Once
+`k p > 2` point values are continuous on a window, so these terms are
+bounded on `X^{k,p}_g` uniformly in `g`, which is all the proof uses of
+them. Only the identification of `D_g` with the derivative at `0` of
+the based section needs `(k - 1) p > 2`; below that range `D_g` is the
+linearized operator at a smooth solution, marks included, as are the
+operators at `g = 0` and at the glued trajectories of `Gluing/Map.lean`.
+The terms of the marks are kept in every class: regularity makes onto
+the block operator, or its Schur complement, `sobolevL` with the terms
+of `markVelocity`, and not the operator without them, since removing a
+term of finite rank can destroy surjectivity.
 
 *The prescribed range* (Pardon's `L`). `Floer.ThickenedTrajectory.KernelEval x`,
 a structure: finitely many points `z i` of `x.domain`, none of them a
@@ -2907,8 +2909,9 @@ a subspace `E''` of the directions of `A'`, such that the evaluation
 isomorphism, `K` the kernel of `D_0`. `Floer.ThickenedTrajectory.exists_kernelEval`:
 such data exist when `D_0` is onto modulo the directions of `A'`. An
 element of `K` is a continuous section, so one that vanishes at every
-non-special point is `0`; finitely many points then suffice for
-injectivity, and `V i`, `E''` are chosen by linear algebra. Unlike
+non-special point has `ξ = 0`, and then `μ = 0` by the incidence rows,
+whose block `M` in `μ` is invertible; finitely many points then suffice
+for injectivity, and `V i`, `E''` are chosen by linear algebra. Unlike
 Pardon, who takes the points off the ends and uses unique continuation
 for this, no unique continuation is needed: the points are fixed, and
 for small gluing parameters the necks, the cut-offs below and the
@@ -2931,13 +2934,17 @@ locus of `A'` (with `Subsingleton (Aut x)` and the unfolding `w`, as
 `D_g` has a right inverse `Q_g` with `‖Q_g‖ ≤ C` and
 `LinearMap.range Q_g = LinearMap.ker L_g`. Its steps:
 
-1. *At `g = 0`.* `D_0` is onto `Y^{k-1,p}_0` by the square of *At
-   `g = 0` and at a kept node* below and the comparison of *Floer
-   trajectories*; it is injective on `ker L_0`, since `L_0` is injective
+1. *At `g = 0`.* `sobolevL` with the terms of `markVelocity` is onto
+   at the class `(k, p)` by the square of *At `g = 0` and at a kept
+   node* below and the comparison of *Floer trajectories*, so `D_0` is
+   onto `Y^{k-1,p}_0` by the elimination of `μ` of
+   `surjective_gluingSectionDeriv_iff`, which is linear algebra and the
+   same at every class; it is injective on `ker L_0`, since `L_0` is injective
    on `K`; so its restriction to `ker L_0` is an isomorphism, and `Q_0`
    is the inverse, followed by the inclusion. It is fixed once.
 2. *The approximate inverse* `T_g = glue ∘ Φ_g ∘ Q_0 ∘ Φ_g⁻¹ ∘ cut`,
-   Pardon's diagram in §C.7. `cut` restricts a one-form on the glued
+   Pardon's diagram in §C.7, with `cut` and `glue` the identity on the
+   incidence rows and on `ċ`, `ė`, `μ`. `cut` restricts a one-form on the glued
    domain to the pieces of `x.domain`, with a fixed cut-off `χ (s - L/2)`
    across the middle of each smoothed neck of length `L`; `Φ_g` reads
    sections and one-forms of `x.domain` along the flattened map, through
@@ -3011,7 +3018,9 @@ locus of `A'` (with `Subsingleton (Aut x)` and the unfolding `w`, as
    apply these are stated at a thickened trajectory; the preglued map is
    not one, so this file applies Tau Ceti's theorems to the pieces of
    `D_g` directly. Since
-   `D_g` is onto, `finrank (ker D_g) = finrank K = finrank W`; `ker L_g`
+   `D_g` is onto, `finrank (ker D_g) = finrank K = finrank W` (the
+   unknowns `μ` and the incidence rows are equal in number, so they do
+   not change the index); `ker L_g`
    has codimension `finrank W`, since `L_g ∘ glue ∘ Φ_g = L_0` is onto
    `W`; and `range Q_g`, a complement of
    `ker D_g`, lies in it, so the two are equal.
@@ -3033,11 +3042,12 @@ neck there is no strip on either side. Pardon's diagram cuts only at
 the necks and keeps the one inverse `Q_0` of the whole trajectory.
 
 *At the classes to test.* The proof is the same at every class with
-`k p > 2`; only the velocity terms need `(k - 1) p > 2`. At `(2, 2)`
-and at `k = 1`, `p = 2 + ε`, the statement at fixed marks holds, with
-constants that depend on `(k, p)` (at `k = 1` the rate `1 - 2/p` of the
-spaces subsection degenerates as `p → 2`, but is positive for each `p`);
-at `(2, 3)` and `(3, 2)` both forms hold. At `p = 2` nothing passes to
+`k p > 2`, the marks included; only reading `D_g` as the derivative of
+the based section needs `(k - 1) p > 2`. At `(2, 2)` and at `k = 1`,
+`p = 2 + ε`, the statement holds, with constants that depend on
+`(k, p)` (at `k = 1` the rate `1 - 2/p` of the spaces subsection
+degenerates as `p → 2`, but is positive for each `p`); at `(2, 3)` and
+`(3, 2)` `D_g` is moreover that derivative. At `p = 2` nothing passes to
 another exponent: step 3 is a sum over windows in `ℓ^2`, and the only
 change of exponent, in step 5, is at a fixed `g`.
 
@@ -3122,8 +3132,8 @@ smooth: Tau Ceti's `Floer/Sobolev/Regularity.lean` read in the charts).
 
 - `Floer.ThickenedTrajectory.mk_glue_mem_regLocus`: for small `(g, κ)`
   the class of `x.glue g κ` lies in `regLocus` of `A'`. The linearized
-  operator at the smooth solution `exp_{u_g} ζ`, with the velocity of
-  its own marks, is within `C ‖ζ‖` of `D_g` in operator norm (the
+  operator at the smooth solution `exp_{u_g} ζ`, with the displacements
+  of its own marks as unknowns, is within `C ‖ζ‖` of `D_g` in operator norm (the
   centred bound of the quadratic estimate), so `Q_g` is an approximate
   right inverse there, and that operator is onto at the class `(k, p)`.
   It is onto modulo the directions of `A'` alone, since the range of
