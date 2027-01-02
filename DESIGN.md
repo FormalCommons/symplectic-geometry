@@ -4560,7 +4560,8 @@ are about, and the two deformation relations in which they are stated.
   `Geometry/Manifold/RegularValue/Scalar/Sublevel/Basic.lean`),
   `Geometry/Manifold/ContMDiff/Near.lean`
   (smooth and holomorphic functions on a domain, as functions on a
-  neighbourhood; a theorem that a function smooth on the embedded manifold
+  neighbourhood), `Geometry/Manifold/RegularValue/SublevelContMDiffNear.lean`
+  (a theorem that a function smooth on the embedded manifold
   with boundary has such an extension, so that the plan's smooth functions
   are these), `Geometry/Manifold/Complex/SteinDomain/Basic.lean` (Stein
   domains; the sublevel $\{\phi\le0\}$ of a Stein function with $0$ a
