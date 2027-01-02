@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapInclusion
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.PairExcision
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CornerBoundaryClass
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryTriple
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.BoundaryExcision
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RelativeClass
@@ -28,22 +29,14 @@ isomorphisms, the boundary germ at `y` of a section `s` of the orientation sheaf
 boundary germ at `y` of its restriction to `F`, both read by
 `TauCeti.IsManifoldBoundaryPair.orientationSheafGermBoundaryLocalHomology`, are the same class of
 `H_(d-1)(V, V ∖ {y}; k)`. There is no sign: both boundary isomorphisms are read through the
-connecting map of a triple in the same way.
-
-## Main definitions
-
-* `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictSection`: the section of the orientation
-  sheaf of `F` that a section of the orientation sheaf of `B` restricts to, through
-  `TopCat.Sheaf.pullbackPushforwardUnit` and `orientationSheafRestrictMap`.
+connecting map of a triple in the same way. The restricted section is
+`TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictSection`, whose germs at interior points
+are compared with those of `s` in the file `RestrictMapInclusion`.
 
 ## Main results
 
 In the namespace `TauCeti.IsManifoldBoundaryPair`:
 
-* `localHomologyMap_orientationSheafGermLocalHomology_orientationSheafRestrictSection`: at a point
-  `x` of the manifold interior of `F`, the germ of the restricted section read in
-  `H_d(F, F ∖ {x}; k)`, followed by the map of local homology of the inclusion `F → B`, is the germ
-  of `s` read in `H_d(B, B ∖ {x}; k)`.
 * `exists_localHomologyMap_eq_orientationSheafGermBoundaryLocalHomology`: a class of
   `H_(d-1)(V, V ∖ {y}; k)` whose images in `bB` and `bF` are the two boundary germs.
 * `localHomologyMap_eq_orientationSheafGermBoundaryLocalHomology_orientationSheafRestrictSection`:
@@ -57,7 +50,9 @@ a compact neighbourhood `K ⊆ W` of `y` on which `(F, bF)` excises
 (`exists_singularHomology_eq_germ_orientationSheaf`), the class of `(bF, bF ∖ K)` with its
 connecting image, and by excision a class `c` of `(V, V ∖ K)`. The image of the first class in
 `H_d(B, (B ∖ K) ∪ bB; k)` carries the germs of `s`, by the stalks of the restriction map read
-through the inclusion, and the connecting maps of the two triples agree under `F → B`
+through the inclusion
+(`localHomologyMap_orientationSheafGermLocalHomology_orientationSheafRestrictSection`), and the
+connecting maps of the two triples agree under `F → B`
 (`TauCeti.TopTriple.singularHomologyδOfSubset_naturality`), so
 `orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset` applies to both pairs with the
 images of `c`.
@@ -79,84 +74,6 @@ namespace TauCeti.IsManifoldBoundaryPair
 
 variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {B bB F bF W : Set X}
   [T2Space B] [T2Space F] {d : ℤ}
-
-/-- **The restriction of a section of the orientation sheaf to a face.** Let `(B, bB)` and
-`(F, bF)` be Hausdorff manifolds with boundary of the same dimension with `F ⊆ B` and `F ∖ bF` open
-in `B`. A section `s` of `hB.orientationSheaf k` over an open `U` of `B` gives a section of
-`hF.orientationSheaf k` over the preimage of `U` in `F`: pass to the library's orientation sheaf
-of `B` by `orientationSheaf_def`, to the inverse image along `F → B` by the unit
-`TopCat.Sheaf.pullbackPushforwardUnit`, and apply `orientationSheafRestrictMap` for the charts
-`hB.chartedSpace`. -/
-noncomputable def orientationSheafRestrictSection (hB : IsManifoldBoundaryPair B bB d)
-    (hF : IsManifoldBoundaryPair F bF d) (hFB : F ⊆ B)
-    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) {U : Opens B}
-    (s : (hB.orientationSheaf k).presheaf.obj (op U)) :
-    (hF.orientationSheaf k).presheaf.obj
-      (op ((Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U)) :=
-  letI := hB.chartedSpace
-  (hF.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hFB hFopen
-      finrank_ulift_euclideanSpace_fin).hom.app
-      (op ((Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U))
-    ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (ContinuousMap.inclusion hFB))
-      (SymplecticGeometry.orientationSheaf k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat))).app
-      (op U) ((eqToHom (hB.orientationSheaf_def k)).hom.app (op U) s))
-
-/-- `orientationSheafRestrictSection` is `orientationSheafRestrictMap` applied to the image of the
-section under `orientationSheaf_def` and the unit of the inverse image along `F → B`. -/
-theorem orientationSheafRestrictSection_def (hB : IsManifoldBoundaryPair B bB d)
-    (hF : IsManifoldBoundaryPair F bF d) (hFB : F ⊆ B)
-    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) {U : Opens B}
-    (s : (hB.orientationSheaf k).presheaf.obj (op U)) :
-    orientationSheafRestrictSection k hB hF hFB hFopen s =
-      letI := hB.chartedSpace
-      (hF.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hFB hFopen
-          finrank_ulift_euclideanSpace_fin).hom.app
-          (op ((Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U))
-        ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (ContinuousMap.inclusion hFB))
-          (SymplecticGeometry.orientationSheaf k B
-            (modelWithCornersHalfSpaceOrSelf.{w} d.toNat))).app
-          (op U) ((eqToHom (hB.orientationSheaf_def k)).hom.app (op U) s)) :=
-  (rfl)
-
-/-- **The restricted section at an interior point of the face, through the inclusion.** Let `x`
-be a point of the manifold interior of `F` (for the charts `hF.chartedSpace`) that lies in `U`.
-The germ at `x` of `orientationSheafRestrictSection k hB hF hFB hFopen s`, read in
-`H_m(F, F ∖ {x}; k)` by `orientationSheafGermLocalHomology`, followed by the map
-`H_m(F, F ∖ {x}; k) ⟶ H_m(B, B ∖ {x}; k)` of local homology of the inclusion, is the germ of `s`
-at `x`, read in `H_m(B, B ∖ {x}; k)` by `orientationSheafGermLocalHomology` of `hB`. -/
-theorem localHomologyMap_orientationSheafGermLocalHomology_orientationSheafRestrictSection
-    (hB : IsManifoldBoundaryPair B bB d)
-    (hF : IsManifoldBoundaryPair F bF d) (hFB : F ⊆ B)
-    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) {U : Opens B}
-    (s : (hB.orientationSheaf k).presheaf.obj (op U))
-    (x : letI := hF.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior F)
-    (hxU : x.val ∈ (Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U) {m : ℕ}
-    (hm : d.toNat = m) :
-    letI := hB.chartedSpace
-    localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hFB)
-        (ContinuousMap.preimage_inclusion_singleton hFB x.val).subset m
-        (hF.orientationSheafGermLocalHomology k hm _ x hxU
-          (orientationSheafRestrictSection k hB hF hFB hFopen s)) =
-      hB.orientationSheafGermLocalHomology k hm U
-        ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩ hxU s := by
-  subst hm
-  rw [orientationSheafGermLocalHomology_def k hF]
-  -- `erw`: the membership proof `hxU` is stated for the preimage of `U` under `F → B`, and the
-  -- germ of `s` asks for it at the image point, which agree only by unfolding
-  erw [orientationSheafGermLocalHomology_eq k hB]
-  rw [ConcreteCategory.comp_apply, orientationSheafRestrictSection_def,
-    ← TopCat.Presheaf.stalkFunctor_map_germ_apply, ← TopCat.Sheaf.germ_stalkPullbackIso_hom_apply]
-  on_goal 2 => exact hxU
-  let := hB.chartedSpace
-  have key :=
-  stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
-    k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hF hFB hFopen finrank_ulift_euclideanSpace_fin
-    x rfl
-  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-    ← ConcreteCategory.comp_apply, key]
-  -- `rfl`: the germ of `s` is taken at `x` as a point of `B` written through `TopCat.ofHom` of the
-  -- inclusion on one side and as the point of the interior of `B` on the other
-  rfl
 
 /-- **The boundary germs of a section and of its restriction to a face come from one class.** Let
 `(B, bB)` and `(F, bF)` be Hausdorff manifolds with boundary of the same dimension `d` with
@@ -219,12 +136,8 @@ theorem exists_localHomologyMap_eq_orientationSheafGermBoundaryLocalHomology
     (TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of F) hQPF (n + 1) n rfl
       αF)
   -- excision from `(bF, bF ∖ K)` to `(V, V ∖ K)`, `V = W ∩ bF`
-  have hVo : IsOpenEmbedding (Set.inclusion (inter_subset_right : W ∩ bF ⊆ bF)) := by
-    refine ⟨IsEmbedding.inclusion inter_subset_right, ?_⟩
-    rw [range_inclusion]
-    convert hW.preimage continuous_subtypeVal using 1
-    ext x
-    simp
+  have hVo : IsOpenEmbedding (Set.inclusion (inter_subset_right : W ∩ bF ⊆ bF)) :=
+    .inclusion _ (by simpa [preimage_inter] using hW.preimage continuous_subtypeVal)
   have hKbF : IsOpen {b : bF | (b : X) ∉ K} := by
     have : IsClosed ((↑) ⁻¹' K : Set F) := (Subtype.isCompact_iff.2 (by
       rwa [image_preimage_eq_inter_range, Subtype.range_coe, inter_eq_left.2 hKF])).isClosed
@@ -267,16 +180,13 @@ theorem exists_localHomologyMap_eq_orientationSheafGermBoundaryLocalHomology
       (fun z hz ↦ Or.inr hz) (fun b hb ↦ hb) ?_ ?_ (Set.inclusion hVbB y) hyU (fun h ↦ h hyK)
       (hKyB.mono fun x hx hxP ↦ hxP.resolve_left (not_not.2 hx))
       (hKyB.mono fun x hx hxQ ↦ absurd hx hxQ)
-    · rw [keyB, localHomologyMap_def, ← ConcreteCategory.comp_apply,
-        ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp,
-        ← TopPair.singularHomologyMap_comp]
-      refine ConcreteCategory.congr_hom
-        (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) n) ?_) cK
-      refine (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ ?_ (Category.id_comp _)).trans
-        (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)).symm
-      intro v hv hvy
-      rw [mem_singleton_iff, Subtype.ext_iff] at hvy
-      exact hv (hvy ▸ hyK)
+    · rw [keyB]
+      refine (singularHomologyMap_ofSubsetMap_comp_localHomologyMap_apply _ _ _ _ _ _ _).trans ?_
+      rw [← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp]
+      exact ConcreteCategory.congr_hom
+        (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) n)
+          (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _
+            ((Category.comp_id _).trans (Category.id_comp _).symm)).symm) cK
     · -- the connecting maps of the two triples agree under the inclusion `F → B`
       rw [← TopTriple.singularHomologyδOfSubset_naturality_apply (ModuleCat.of k k) hQPF hQPB _ hPFB
           hQFB, ← hβF, ← hcK]
@@ -287,10 +197,13 @@ theorem exists_localHomologyMap_eq_orientationSheafGermBoundaryLocalHomology
       ext z
       apply Subtype.ext
       simp only [TopPair.Hom.fst_comp, TopCat.comp_app]
+      -- `erw`: the ambient spaces of the inner pairs appear here through `TopCat.of` and the
+      -- projections of `Arrow.mk`, not in the form of the keys of these `_fst_apply` lemmas, so
+      -- neither `rw` nor `simp` uses them (see the comment on `ofSubsetInnerPairMap_fst_apply`)
       erw [TopTriple.ofSubsetInnerPairMap_fst_apply, TopTriple.innerPair_map_ofSubsetMap_fst_apply,
         TopTriple.ofSubsetInnerPairMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
         TopPair.ofSubsetMap_fst_apply]
-      rfl
+      simp
     · -- at interior points of `B` in `K`, which are interior points of `F`, the class of `s`
       intro x hxU hxP
       have hxK : (x.val : X) ∈ K := by_contra fun h ↦ hxP (Or.inl h)
@@ -303,15 +216,13 @@ theorem exists_localHomologyMap_eq_orientationSheafGermBoundaryLocalHomology
       have hxPF : xF.val ∉ PF := fun h ↦ h.elim (· hxK) hxbF
       refine (localHomologyMap_orientationSheafGermLocalHomology_orientationSheafRestrictSection k
         hB hF hFB hFopen s xF hxU (by omega)).symm.trans ?_
-      rw [hαF xF hxU hxPF, localHomologyMap_def, ← ConcreteCategory.comp_apply,
-        ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp,
-        ← TopPair.singularHomologyMap_comp]
-      refine ConcreteCategory.congr_hom
-        (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) (n + 1)) ?_) αF
-      refine (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ ?_ (Category.id_comp _)).trans
-        (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)).symm
-      intro v hv hvx
-      exact hxPF (Set.inclusion_injective hFB (mem_singleton_iff.1 hvx) ▸ hv)
+      rw [hαF xF hxU hxPF]
+      refine (singularHomologyMap_ofSubsetMap_comp_localHomologyMap_apply _ _ _ _ _ _ _).trans ?_
+      rw [← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp]
+      exact ConcreteCategory.congr_hom
+        (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) (n + 1))
+          (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _
+            ((Category.comp_id _).trans (Category.id_comp _).symm)).symm) αF
   -- the face: the boundary isomorphism of `(F, bF)` read through the triple
   have hKyF : ∀ᶠ x : F in 𝓝 (Set.inclusion hF.subset (Set.inclusion inter_subset_right y)),
       (x : X) ∈ K := (eventually_nhds_subtype_iff F _ (· ∈ K)).2 hKy
@@ -320,16 +231,12 @@ theorem exists_localHomologyMap_eq_orientationSheafGermBoundaryLocalHomology
     (Set.inclusion inter_subset_right y) hyU (fun h ↦ h hyK)
     (hKyF.mono fun x hx hxP ↦ hxP.resolve_left (not_not.2 hx))
     (hKyF.mono fun x hx hxQ ↦ absurd hx hxQ)
-  rw [keyF, ← hcK, localHomologyMap_def, ← ConcreteCategory.comp_apply,
-    ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp,
-    ← TopPair.singularHomologyMap_comp]
-  refine ConcreteCategory.congr_hom
-    (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) n) ?_) cK
-  refine (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ ?_ (Category.id_comp _)).trans
-    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)).symm
-  intro v hv hvy
-  rw [mem_singleton_iff, Subtype.ext_iff] at hvy
-  exact hv (hvy ▸ hyK)
+  rw [keyF, ← hcK]
+  refine (singularHomologyMap_ofSubsetMap_comp_localHomologyMap_apply _ _ _ _ _ _ _).trans ?_
+  rw [← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp]
+  exact ConcreteCategory.congr_hom (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) n)
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _
+      ((Category.comp_id _).trans (Category.id_comp _).symm)).symm) cK
 
 /-- **The boundary germ of the restriction of a section to a face, through the boundary germ of the
 section.** Let `(B, bB)`, `(F, bF)`, `W`, `V = W ∩ bF`, `s` and `y ∈ V` be as for

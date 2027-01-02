@@ -22,7 +22,8 @@ homology along two descriptions of one set, such as `{x} × {y}` and `{(x, y)}`,
 The file also shows how the restriction meets the maps from the homology of a pair: for
 `B ⊆ M ∖ T` and `S ⊆ T`, mapping `Hₖ(M, B)` to the local homology at `T` and then restricting to
 `S` is the map from `Hₖ(M, B)` to the local homology at `S`; and it commutes with changes of
-coefficients.
+coefficients. In the same way, a map of local homology after the map from the homology of a pair
+is the map of the composite.
 
 ## Main definitions
 
@@ -39,6 +40,9 @@ coefficients.
 * `SymplecticGeometry.singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction`: the map
   `Hₖ(M, B) ⟶ Hₖ(M, M ∖ T)` followed by the restriction to `S ⊆ T` is the map
   `Hₖ(M, B) ⟶ Hₖ(M, M ∖ S)`.
+* `SymplecticGeometry.singularHomologyMap_ofSubsetMap_comp_localHomologyMap`: the map
+  `Hₖ(X, B) ⟶ Hₖ(M, M ∖ S)` of `g : X ⟶ M` followed by the map of local homology of `j : M → N`
+  is the map `Hₖ(X, B) ⟶ Hₖ(N, N ∖ T)` of `g ≫ j`.
 * `SymplecticGeometry.localHomologyRestriction_comp_singularHomologyCoefficientMap`: the
   restriction along `S ⊆ T` commutes with the change of coefficients along `R ⟶ R'`.
 
@@ -111,6 +115,22 @@ theorem singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction
   rw [localHomologyRestriction_def, ← TopPair.singularHomologyMap_comp]
   exact congrArg (TopPair.singularHomologyMap · R k)
     (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
+
+/-- For a map `g : X ⟶ M` carrying `B` into `M ∖ S` and a continuous map `j : M → N` with
+`j ⁻¹' T ⊆ S`, the map `Hₖ(X, B) ⟶ Hₖ(M, M ∖ S)` of `g` followed by the map
+`Hₖ(M, M ∖ S) ⟶ Hₖ(N, N ∖ T)` of local homology of `j` is the map `Hₖ(X, B) ⟶ Hₖ(N, N ∖ T)` of
+`g ≫ j`. -/
+@[reassoc, elementwise]
+theorem singularHomologyMap_ofSubsetMap_comp_localHomologyMap {N : Type w} [TopologicalSpace N]
+    {X : TopCat.{w}} {B : Set X} {S : Set M} {T : Set N} (g : X ⟶ TopCat.of M)
+    (hg : Set.MapsTo g B Sᶜ) (j : C(M, N)) (h : j ⁻¹' T ⊆ S) (k : ℕ) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap g hg) R k ≫ localHomologyMap R j h k =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (B' := Tᶜ) (g ≫ TopCat.ofHom j)
+          (((Set.mapsTo_preimage j Tᶜ).mono_left (Set.compl_subset_compl.2 h)).comp hg)) R k := by
+  rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp]
+  exact congrArg (TopPair.singularHomologyMap · R k)
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ rfl)
 
 variable {R} in
 /-- The restriction `Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` along `S ⊆ T` commutes with the change of
