@@ -79,7 +79,8 @@ module `N`, given a natural isomorphism `H ⊗ M ≅ Hom(o_F, H) ⊗ N`.
 * **As representations.**
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceLocalHomology` is the K-presheaf
   `K ↦ Hₐ(Y_IJ, Y_IJ ∖ L_K; k)` with the action of `Γ_J` on `Y_IJ` by `regLocusAct J`; each
-  `L_K` is invariant, since every element of `Γ_J` is the restriction of one of `Γ_B`
+  `L_K` is invariant, as one sees by taking `B = J` in the slice, where the action of `Γ_J`
+  keeps the complement of `{0} × L_K` and fixes `0`
   (`TauCeti.ImplicitAtlasWithBoundary.preimage_regLocusAct_deformationSliceZeroSupportHom_subset`).
   It is the flip of the functor `SingleObj Γ_J ⥤ ((Compacts X)ᵒᵖ ⥤ ModuleCat k)` that
   `CategoryTheory.SingleObj.functor` makes of the action `TauCeti.localHomologyKPresheafAction`
