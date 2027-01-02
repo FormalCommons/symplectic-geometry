@@ -1805,8 +1805,7 @@ Issues of the comparison, in build order:
 This subsection is the design that #33739 asks for before it is built. It
 plans the comparison of `regLocus` with the weighted `W^{k,p}`
 realizations, for every `k ≥ 1` and `2 ≤ p < ∞` with `k p > 2`. It
-follows the recommendation of item 6 of *The Sobolev class of the
-gluing* in `design/hamiltonian-floer-cohomology.md`, and the shorter
+follows the recommendation of item 6 of the study of #33730, and the shorter
 route of the outside review on #33739, in place of that study's separate
 treatment of kernels and cokernels. No file of the subsection above
 changes, and nothing in `Floer/Cohomology/Gluing/` waits for these files.
@@ -1848,7 +1847,10 @@ existing `x.sobolevL w Φ hf 𝒜 κ r`, `2 < r < ∞`.
 - *The kept node.* At a fixed trajectory the spheres are closed surfaces
   and the nodes are point conditions, as in `sobolevDomain`; there is no
   anchored node, so the gap that the review found in item 3 (ii) of the
-  study does not arise. It concerns the uniform route only.
+  study does not arise. It concerns the gluing, where *The function
+  spaces of the gluing in `W^{k,p}`* in
+  `design/hamiltonian-floer-cohomology.md` compares the anchored space at
+  `g = 0` with the flat one.
 - *Frames.* The window estimates of order `k` need bounds on `k`
   derivatives of the coefficient field, uniformly on the cylinder.
   `CylinderFrame` asks only for `C¹` convergence at the ends, and its
