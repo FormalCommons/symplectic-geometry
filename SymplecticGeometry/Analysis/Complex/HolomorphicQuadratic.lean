@@ -8,7 +8,7 @@ module
 public import TauCeti.Analysis.Complex.QuadraticLeviForm
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
-import SymplecticGeometry.Analysis.Calculus.Morse.RealPart
+import SymplecticGeometry.Analysis.Calculus.Morse.RealPart.Basic
 
 /-!
 # Nondegeneracy of holomorphic quadratic models
