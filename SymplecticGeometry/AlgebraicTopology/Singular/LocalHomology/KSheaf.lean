@@ -47,6 +47,8 @@ K-presheaf in the dimension of `E`.
 
 ## Main definitions
 
+* `TauCeti.localHomologyIsoOfIsHomeomorph`: the map of local homology induced by a homeomorphism,
+  as an isomorphism.
 * `TauCeti.localHomologyKPresheafPushforwardIso`: the pushforward of the local homology
   K-presheaf along a homeomorphism is the local homology K-presheaf of the target.
 * `TauCeti.localHomologyKSheafPushforwardIso`: the same for K-sheaves whose K-presheaves are the
@@ -90,6 +92,21 @@ theorem isIso_localHomologyMap_of_isHomeomorph {f : C(X, Y)} (hf : IsHomeomorph 
   exact isIso_localHomologyMap_homeomorph R _ _
     (by rw [Homeomorph.preimage_symm]; exact h') k
 
+/-- For a homeomorphism `f : X → Y` and sets `S ⊆ X`, `T ⊆ Y` with `f⁻¹(T) ⊆ S` and
+`f(S) ⊆ T`, the isomorphism `Hₖ(X, X ∖ S) ≅ Hₖ(Y, Y ∖ T)` whose forward map is the map induced
+by `f` (`TauCeti.localHomologyIsoOfIsHomeomorph_hom`). -/
+def localHomologyIsoOfIsHomeomorph {f : C(X, Y)} (hf : IsHomeomorph f) {S : Set X}
+    {T : Set Y} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
+    localHomology R S k ≅ localHomology R T k :=
+  have := isIso_localHomologyMap_of_isHomeomorph R hf h h' k
+  asIso (localHomologyMap R f h k)
+
+@[simp]
+lemma localHomologyIsoOfIsHomeomorph_hom {f : C(X, Y)} (hf : IsHomeomorph f) {S : Set X}
+    {T : Set Y} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
+    (localHomologyIsoOfIsHomeomorph R hf h h' k).hom = localHomologyMap R f h k :=
+  (rfl)
+
 /-- The map `Hₖ(X, X ∖ S) → Hₖ(Y, Y ∖ T)` induced by `f`, followed by the identification of
 `Hₖ(Y, Y ∖ T)` with `Hₖ(Y, Y ∖ T')` along an equality `T = T'`, is the map
 `Hₖ(X, X ∖ S) → Hₖ(Y, Y ∖ T')` induced by `f`. -/
@@ -108,8 +125,8 @@ def localHomologyKPresheafPushforwardIso (f : C(X, Y)) (hf : IsHomeomorph f) (k 
         (localHomologyKPresheaf R X k) ≅
       localHomologyKPresheaf R Y k :=
   NatIso.ofComponents
-    (fun K ↦ @asIso _ _ _ _ (localHomologyMap R f (S := f ⁻¹' (K.unop : Set Y)) subset_rfl k)
-      (isIso_localHomologyMap_of_isHomeomorph R hf _ (Set.image_preimage_subset _ _) k))
+    (fun K ↦ localHomologyIsoOfIsHomeomorph R hf (S := f ⁻¹' (K.unop : Set Y)) subset_rfl
+      (Set.image_preimage_subset _ _) k)
     fun _ ↦ (localHomologyRestriction_comp_localHomologyMap R f _ _ k).trans
       (localHomologyMap_comp_localHomologyRestriction R f _ _ k).symm
 

@@ -6,15 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization.AlongMap
+public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization.FrameCoeff
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Family
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ContinuousLinearMapAt
+import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
+import TauCeti.Geometry.Manifold.MFDeriv.Translation
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
-# The Floer linearization of a field read through a map
+# The Floer linearization of a field read through a map, and its coefficient in a frame
 
 Let `κ : ℝ × W → M` be a map from the product of the `t`-line with a finite-dimensional real
 normed space `W`, and `X` a field along `κ`. A map `w : ℝ × ℝ → W` from the `(s, t)`-plane reads
@@ -46,6 +50,26 @@ composed with affine maps of `(p, L)`, the term `dκ_p (1, L (0, 1))` is smooth 
 `ContMDiffAt.mfderiv_apply_modelSpace`, and the other terms are treated as in the proof of
 `TauCeti.SmoothTwoForm.contMDiff_floerLinearization_tangentBundle`, at a point.
 
+## The coefficient in a frame
+
+For a family `G p : F →L[ℝ] T_{κ p} M` of linear maps from a finite-dimensional space `F`, the
+frame `Φ z = G (z.2, w z)` along `u` reads the same way. Tau Ceti's zeroth-order coefficient
+`TauCeti.SmoothTwoForm.floerFrameCoeff` of `D_u` in `Φ` sends each vector `b i` of the basis
+`Module.finBasis ℝ F` to `(Φ z)⁻¹ (D_u (Φ (b i)) z)`. By the identity above, at `z` this is the
+value at `((z.2, w z), Dw_z)` of `TauCeti.SmoothTwoForm.floerFrameCoeffAlong`, the map that sends
+`b i` to `(G p)⁻¹` of `floerLinearizationAlong` for the field `p ↦ G p (b i)`. So the coefficient
+is a function of the point and the derivative of the reading. Reading through an affine map
+with a given point and derivative, Tau Ceti's
+`TauCeti.SmoothTwoForm.apply_floerFrameCoeff_of_mdifferentiableAt` gives the value of that
+function on any vector, not only on the basis. Where `G` is invertible, the function is `C^n`:
+each of its values on the basis is the reading, through the inverse of `G`, of
+a field that is `C^n` by the previous section, and such a reading is `C^n` by
+`Bundle.contDiffAt_inverse_apply_of_contMDiffAt`, as `CylinderFrame.contDiff_toEquiv_symm_apply`
+reads vector fields in a cylinder frame. It is periodic in the point when `κ`, `G` and the data
+are, since translating all of them translates the covariant derivatives along `κ`
+(`CovariantDerivative.alongMap_comp_add_right`); the argument for that follows the one of
+Tau Ceti's `TauCeti.SmoothTwoForm.floerFrameCoeff_add_of_forall_eq`.
+
 ## Main results
 
 * `TauCeti.SmoothTwoForm.floerLinearizationAlong`: the expression above, with its `_def` lemma.
@@ -53,6 +77,16 @@ composed with affine maps of `(p, L)`, the term `dκ_p (1, L (0, 1))` is smooth 
   value at `((z.2, w z), Dw_z)`.
 * `TauCeti.SmoothTwoForm.contMDiffAt_floerLinearizationAlong`,
   `TauCeti.SmoothTwoForm.contMDiffOn_floerLinearizationAlong`: it is `C^n` in `(p, L)`.
+* `TauCeti.SmoothTwoForm.floerFrameCoeffAlong`: the coefficient in a frame as a function of
+  `(p, L)`, with `floerFrameCoeff_eq_floerFrameCoeffAlong`, its agreement with Tau Ceti's
+  `floerFrameCoeff` in the frame read through `w`.
+* `TauCeti.SmoothTwoForm.apply_floerFrameCoeffAlong`: `G p` sends its value on any vector `v`
+  to `floerLinearizationAlong` for the field `p ↦ G p v`.
+* `TauCeti.SmoothTwoForm.contDiffAt_floerFrameCoeffAlong`,
+  `TauCeti.SmoothTwoForm.contDiffOn_floerFrameCoeffAlong`: it is `C^n` in `(p, L)` where `G` is
+  invertible.
+* `TauCeti.SmoothTwoForm.floerFrameCoeffAlong_add_of_forall_eq`: it is periodic when `κ`, `G` and
+  the data are.
 
 ## References
 
@@ -164,6 +198,19 @@ theorem floerLinearization_eq_floerLinearizationAlong {w : ℝ × ℝ → W} {z 
   rw [ω.floerLinearization_eq_alongMap cov hξ, floerLinearizationAlong_def,
     perturbedMFDeriv_apply_stdComplexLineImag, h₁, h₂, h₃]
 
+/-- **Translating the Floer linearization along a map.** For the translates `p ↦ κ (p + τ)` and
+`p ↦ X (p + τ)` and the data translated by `τ.1` in `t`, `floerLinearizationAlong` at `(p, L)` is
+its value for `κ`, `X` and the data at `(p + τ, L)`. No regularity is needed. -/
+theorem floerLinearizationAlong_comp_add_right (τ : ℝ × W) (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) :
+    ω.floerLinearizationAlong cov (fun t ↦ J' (t + τ.1)) (fun t ↦ K's (t + τ.1))
+        (fun t ↦ K' (t + τ.1)) (fun p ↦ κ (p + τ)) (fun p ↦ X (p + τ)) q =
+      ω.floerLinearizationAlong cov J' K's K' κ X (q.1 + τ, q.2) := by
+  simp only [floerLinearizationAlong_def, cov.alongMap_comp_add_right κ X τ,
+    TauCeti.mfderiv_comp_add_right, Prod.fst_add]
+  -- The directions `(0, L (1, 0))` and `(1, L (0, 1))` are read as tangent vectors at `q.1` on
+  -- one side and at `q.1 + τ` on the other; both tangent spaces are `ℝ × W`.
+  rfl
+
 section Regularity
 
 variable [T2Space M] {n : WithTop ℕ∞} [ENat.LEInfty n] [ContMDiffCovariantDerivative cov n]
@@ -266,6 +313,190 @@ theorem contMDiffOn_floerLinearizationAlong {O : Set (ℝ × W)} (hO : IsOpen O)
     (hX.contMDiffAt (hO.mem_nhds hq.1)) q.2).contMDiffWithinAt
 
 end Regularity
+
+section FrameCoeff
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  (G : ∀ p, F →L[ℝ] TangentSpace I (κ p))
+
+/-- **The coefficient in a frame read through a map, as a function of the point and the
+derivative.** For a map `κ : ℝ × W → M`, a family `G p : F →L[ℝ] T_{κ p} M` of linear maps from a
+finite-dimensional space and Floer data `J'`, `K's`, `K'` that depend on `t` only, the linear map
+`F → F` at `(p, L)` that sends each vector `b i` of the basis `Module.finBasis ℝ F` to
+`(G p).inverse` of `floerLinearizationAlong` at `(p, L)` for the field `p ↦ G p (b i)`. Read
+through a differentiable map `w`, where `G` is invertible and differentiable, it is Tau Ceti's
+coefficient `TauCeti.SmoothTwoForm.floerFrameCoeff` in the frame `z ↦ G (z.2, w z)`
+(`floerFrameCoeff_eq_floerFrameCoeffAlong`). -/
+noncomputable def floerFrameCoeffAlong (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) : F →L[ℝ] F :=
+  LinearMap.toContinuousLinearMap ((Module.finBasis ℝ F).constr ℝ fun i ↦
+    (G q.1).inverse
+      (ω.floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p (Module.finBasis ℝ F i)) q))
+
+theorem floerFrameCoeffAlong_def (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) :
+    ω.floerFrameCoeffAlong cov J' K's K' κ G q =
+      LinearMap.toContinuousLinearMap ((Module.finBasis ℝ F).constr ℝ fun i ↦
+        (G q.1).inverse
+          (ω.floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p (Module.finBasis ℝ F i)) q)) :=
+  (rfl)
+
+/-- The value of `floerFrameCoeffAlong` on a vector of the basis `Module.finBasis ℝ F`. -/
+theorem floerFrameCoeffAlong_finBasis (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W))
+    (i : Fin (Module.finrank ℝ F)) :
+    ω.floerFrameCoeffAlong cov J' K's K' κ G q (Module.finBasis ℝ F i) =
+      (G q.1).inverse
+        (ω.floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p (Module.finBasis ℝ F i)) q) := by
+  rw [floerFrameCoeffAlong_def, LinearMap.coe_toContinuousLinearMap', Module.Basis.constr_basis]
+
+/-- The value of `floerFrameCoeffAlong` on any vector, through its coordinates in the basis
+`Module.finBasis ℝ F`. -/
+theorem floerFrameCoeffAlong_apply (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) (v : F) :
+    ω.floerFrameCoeffAlong cov J' K's K' κ G q v =
+      ∑ i, (Module.finBasis ℝ F).equivFun v i • (G q.1).inverse
+        (ω.floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p (Module.finBasis ℝ F i)) q) := by
+  rw [floerFrameCoeffAlong_def, LinearMap.coe_toContinuousLinearMap',
+    Module.Basis.constr_apply_fintype]
+
+/-- **The coefficient in a frame read through a map.** Let `w : ℝ × ℝ → W` be differentiable at
+`z`, let `G (z.2, w z)` be invertible, and let each `p ↦ (κ p, G p a)` be differentiable at
+`(z.2, w z)` as a map into the tangent bundle. Then Tau Ceti's zeroth-order coefficient at `z` of
+the covariant linearization along `u z = κ (z.2, w z)`, in the frame `Φ z = G (z.2, w z)`, for the
+data `J z = J' z.2`, `K_s z = K's z.2`, `K_t z = K' z.2`, is `floerFrameCoeffAlong` at the point
+`(z.2, w z)` and the derivative of `w` at `z`. -/
+theorem floerFrameCoeff_eq_floerFrameCoeffAlong {w : ℝ × ℝ → W} {z : ℝ × ℝ}
+    (hw : DifferentiableAt ℝ w z) (hGi : (G (z.2, w z)).IsInvertible)
+    (hG : ∀ a, MDifferentiableAt 𝓘(ℝ, ℝ × W) I.tangent
+      (fun p ↦ (⟨κ p, G p a⟩ : TangentBundle I M)) (z.2, w z)) :
+    ω.floerFrameCoeff cov (fun z ↦ J' z.2) (fun z ↦ K's z.2) (fun z ↦ K' z.2)
+        (fun z ↦ κ (z.2, w z)) (fun z ↦ G (z.2, w z)) z =
+      ω.floerFrameCoeffAlong cov J' K's K' κ G ((z.2, w z), fderiv ℝ w z) := by
+  refine ContinuousLinearMap.coe_injective ((Module.finBasis ℝ F).ext fun i ↦ hGi.injective ?_)
+  rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe, floerFrameCoeffAlong_finBasis,
+    hGi.self_apply_inverse]
+  exact (ω.apply_floerFrameCoeff_finBasis cov _ _ _ _ (Φ := fun z ↦ G (z.2, w z)) hGi i).trans
+    (ω.floerLinearization_eq_floerLinearizationAlong cov J' K's K' κ _ hw (hG _))
+
+/-- **The coefficient in a frame read through a map, on any vector.** Let `G q.1` be invertible,
+and let each `p ↦ (κ p, G p a)` be differentiable at `q.1` as a map into the tangent bundle. Then
+for every `v`, `G q.1` sends the value of `floerFrameCoeffAlong` at `q` on `v` to
+`floerLinearizationAlong` at `q` for the field `p ↦ G p v`. -/
+theorem apply_floerFrameCoeffAlong {q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)} (hGi : (G q.1).IsInvertible)
+    (hG : ∀ a, MDifferentiableAt 𝓘(ℝ, ℝ × W) I.tangent
+      (fun p ↦ (⟨κ p, G p a⟩ : TangentBundle I M)) q.1) (v : F) :
+    G q.1 (ω.floerFrameCoeffAlong cov J' K's K' κ G q v) =
+      ω.floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p v) q := by
+  -- Read through the affine map `w` with `w (0, t) = y` and derivative `L`.
+  obtain ⟨⟨t, y⟩, L⟩ := q
+  let w : ℝ × ℝ → W := fun x ↦ y + L (x - (0, t))
+  have hw : HasFDerivAt w L (0, t) := by
+    exact ((L.hasFDerivAt.comp (0, t) ((hasFDerivAt_id (0, t)).sub_const (0, t))).const_add
+      y).congr_fderiv (L.comp_id)
+  have hwz : w (0, t) = y := by simp [w]
+  have hg : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × W) (fun z : ℝ × ℝ ↦ (z.2, w z)) (0, t) :=
+    (differentiableAt_snd.prodMk hw.differentiableAt).mdifferentiableAt
+  have hG' (a : F) : MDifferentiableAt 𝓘(ℝ, ℝ × W) I.tangent
+      (fun p ↦ (⟨κ p, G p a⟩ : TangentBundle I M)) (((0, t) : ℝ × ℝ).2, w (0, t)) := by
+    rw [hwz]; exact hG a
+  have hGi' : (G (((0, t) : ℝ × ℝ).2, w (0, t))).IsInvertible := by rw [hwz]; exact hGi
+  have h1 := ω.floerFrameCoeff_eq_floerFrameCoeffAlong cov J' K's K' κ G hw.differentiableAt
+    hGi' hG'
+  have h2 := ω.floerLinearization_eq_floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p v)
+    hw.differentiableAt (hG' v)
+  have h3 := ω.apply_floerFrameCoeff_of_mdifferentiableAt cov (J := fun z ↦ J' z.2)
+    (Ks := fun z ↦ K's z.2) (Kt := fun z ↦ K' z.2) (u := fun z ↦ κ (z.2, w z))
+    (Φ := fun z ↦ G (z.2, w z)) hGi' (fun a ↦ (hG' a).comp (0, t) hg) v
+  rw [h1, h2, hw.fderiv] at h3
+  rwa [hwz] at h3
+
+/-- **Translating the coefficient in a frame read through a map.** For the translates
+`p ↦ κ (p + τ)` and `p ↦ G (p + τ)` and the data translated by `τ.1` in `t`,
+`floerFrameCoeffAlong` at `(p, L)` is its value for `κ`, `G` and the data at `(p + τ, L)`. -/
+theorem floerFrameCoeffAlong_comp_add_right (τ : ℝ × W) (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) :
+    ω.floerFrameCoeffAlong cov (fun t ↦ J' (t + τ.1)) (fun t ↦ K's (t + τ.1))
+        (fun t ↦ K' (t + τ.1)) (fun p ↦ κ (p + τ)) (fun p ↦ G (p + τ)) q =
+      ω.floerFrameCoeffAlong cov J' K's K' κ G (q.1 + τ, q.2) := by
+  simp only [floerFrameCoeffAlong_def, fun i : Fin (Module.finrank ℝ F) ↦
+    ω.floerLinearizationAlong_comp_add_right cov J' K's K' κ
+      (fun p ↦ G p (Module.finBasis ℝ F i)) τ q]
+
+variable {J' K's K' κ G} in
+/-- **The coefficient in a periodic frame read through a map is periodic.** If the data `J'`,
+`K's`, `K'` are invariant under translation by `τ.1` in `t`, and the map `κ` and the family `G`
+under translation by `τ`, then so is `floerFrameCoeffAlong` in the point. With `τ = (1, 0)`, this
+is the period one in `t`. -/
+theorem floerFrameCoeffAlong_add_of_forall_eq {τ : ℝ × W} (hJ : ∀ t, J' (t + τ.1) = J' t)
+    (hKs : ∀ t, K's (t + τ.1) = K's t) (hKt : ∀ t, K' (t + τ.1) = K' t)
+    (hG : ∀ p a, (⟨κ (p + τ), G (p + τ) a⟩ : TangentBundle I M) = ⟨κ p, G p a⟩)
+    (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) :
+    ω.floerFrameCoeffAlong cov J' K's K' κ G (q.1 + τ, q.2) =
+      ω.floerFrameCoeffAlong cov J' K's K' κ G q := by
+  have key : ∀ (κ' : ℝ × W → M) (G' : ∀ p, F →L[ℝ] TangentSpace I (κ' p)),
+      (∀ p a, (⟨κ' p, G' p a⟩ : TangentBundle I M) = ⟨κ p, G p a⟩) →
+        ω.floerFrameCoeffAlong cov J' K's K' κ' G' q =
+          ω.floerFrameCoeffAlong cov J' K's K' κ G q := by
+    intro κ' G' h
+    obtain rfl : κ' = κ := funext fun p ↦ congrArg Bundle.TotalSpace.proj (h p 0)
+    obtain rfl : G' = G := funext fun p ↦ ContinuousLinearMap.ext fun a ↦
+      eq_of_heq (Bundle.TotalSpace.mk.inj (h p a)).2
+    rfl
+  rw [← floerFrameCoeffAlong_comp_add_right]
+  simp only [hJ, hKs, hKt]
+  exact key _ _ hG
+
+variable [T2Space M] {n : WithTop ℕ∞} [ENat.LEInfty n] [ContMDiffCovariantDerivative cov n]
+  {J' K's K' κ G}
+
+/-- **Regularity of the coefficient in a frame read through a map, at a point.** Let `∇` be a
+`C^n` connection on `TM`, let `G p` be invertible, and let each `q ↦ (κ q, G q a)` be `C^(n+1)`
+at `p` as a map into the tangent bundle. Let `(t, y) ↦ J' t y` be `C^(n+1)` into the endomorphism
+bundle, and `(t, y) ↦ X_{K's t}(y)` and `(t, y) ↦ X_{K' t}(y)` be `C^(n+1)` into the tangent
+bundle, each at `(p.1, κ p)`. Then for every `L`, `floerFrameCoeffAlong` is `C^n` at `(p, L)` in
+the operator norm. -/
+theorem contDiffAt_floerFrameCoeffAlong {p : ℝ × W} (hGi : (G p).IsInvertible)
+    (hJ : ContMDiffAt (𝓘(ℝ, ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (n + 1)
+      (fun q : ℝ × M ↦ TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) q.2 (J' q.1 q.2)) (p.1, κ p))
+    (hKs : ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K's q.1) q.2⟩ : TangentBundle I M))
+      (p.1, κ p))
+    (hKt : ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K' q.1) q.2⟩ : TangentBundle I M))
+      (p.1, κ p))
+    (hG : ∀ a, ContMDiffAt 𝓘(ℝ, ℝ × W) I.tangent (n + 1)
+      (fun p ↦ TotalSpace.mk' E (κ p) (G p a)) p)
+    (L : ℝ × ℝ →L[ℝ] W) :
+    ContDiffAt ℝ n (ω.floerFrameCoeffAlong cov J' K's K' κ G) (p, L) := by
+  have hfst : ContMDiffAt 𝓘(ℝ, (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) 𝓘(ℝ, ℝ × W) n Prod.fst (p, L) :=
+    contMDiffAt_iff_contDiffAt.2 contDiffAt_fst
+  refine contMDiffAt_iff_contDiffAt.1 (TauCeti.contMDiffAt_clm_apply.2 fun v ↦
+    contMDiffAt_iff_contDiffAt.2 ?_)
+  simp only [floerFrameCoeffAlong_apply]
+  refine ContDiffAt.sum fun i _ ↦ contDiffAt_const.smul ?_
+  exact Bundle.contDiffAt_inverse_apply_of_contMDiffAt (f := fun q : (ℝ × W) × _ ↦ κ q.1)
+    (A := fun q ↦ G q.1) hGi (fun a ↦ ((hG a).of_le le_self_add).comp (p, L) hfst)
+    (ω.contMDiffAt_floerLinearizationAlong cov hJ hKs hKt (hG _) L)
+
+/-- **Regularity of the coefficient in a frame read through a map.** Let `∇` be a `C^n`
+connection on `TM`, `O ⊆ ℝ × W` an open set on which every `G p` is invertible, and each
+`p ↦ (κ p, G p a)` of class `C^(n+1)` on `O` as a map into the tangent bundle. Let
+`(t, y) ↦ J' t y` be `C^(n+1)` into the endomorphism bundle, and `(t, y) ↦ X_{K's t}(y)` and
+`(t, y) ↦ X_{K' t}(y)` be `C^(n+1)` into the tangent bundle. Then `floerFrameCoeffAlong` is `C^n`
+on `O ×ˢ univ` in the operator norm. -/
+theorem contDiffOn_floerFrameCoeffAlong {O : Set (ℝ × W)} (hO : IsOpen O)
+    (hGi : ∀ p ∈ O, (G p).IsInvertible)
+    (hJ : ContMDiff (𝓘(ℝ, ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (n + 1)
+      (fun q : ℝ × M ↦ TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) q.2 (J' q.1 q.2)))
+    (hKs : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K's q.1) q.2⟩ : TangentBundle I M)))
+    (hKt : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K' q.1) q.2⟩ : TangentBundle I M)))
+    (hG : ∀ a, ContMDiffOn 𝓘(ℝ, ℝ × W) I.tangent (n + 1)
+      (fun p ↦ TotalSpace.mk' E (κ p) (G p a)) O) :
+    ContDiffOn ℝ n (ω.floerFrameCoeffAlong cov J' K's K' κ G) (O ×ˢ Set.univ) := fun q hq ↦
+  (ω.contDiffAt_floerFrameCoeffAlong cov (hGi _ hq.1) (hJ _) (hKs _) (hKt _)
+    (fun a ↦ (hG a).contMDiffAt (hO.mem_nhds hq.1)) q.2).contDiffWithinAt
+
+end FrameCoeff
 
 end TauCeti.SmoothTwoForm
 
