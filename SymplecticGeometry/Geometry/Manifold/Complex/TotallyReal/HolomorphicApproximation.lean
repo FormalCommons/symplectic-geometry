@@ -93,18 +93,17 @@ private theorem norm_mvfderiv_add_sq_le
 
 variable [T2Space M]
 
-/-- Steps (a)–(c) of the argument, for a smooth Riemannian metric `g` on `M` and its volume:
-an open `Ω ⊇ φ '' K`, an extension `F₀` of `f` along `φ` near `K` with `∂̄ F₀ = 0` on
-`φ '' K`, and a weight `ρ ≥ 0` vanishing on `φ '' K`, such that for every large `t` some `H`
-holomorphic on `Ω` has `∫_Ω ‖F₀ - H‖² e^{-tρ}` at most `D t⁻¹ ^ (n + 2)`. -/
+/-- Steps (a)–(c) of the argument, for the smooth Riemannian metric on `M` given by the
+`RiemannianBundle` instance, and its volume: an open `Ω ⊇ φ '' K`, an extension `F₀` of `f`
+along `φ` near `K` with `∂̄ F₀ = 0` on `φ '' K`, and a weight `ρ ≥ 0` vanishing on `φ '' K`,
+such that for every large `t` some `H` holomorphic on `Ω` has `∫_Ω ‖F₀ - H‖² e^{-tρ}` at most
+`D t⁻¹ ^ (n + 2)`. -/
 private theorem exists_lintegral_le_inv_pow
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M] [MeasurableSpace E]
     [BorelSpace E]
-    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-    (hg : ∀ x (v : TangentSpace 𝓘(ℝ, E) x), g.inner x v v = ‖v‖ ^ 2)
     (hcard : Fintype.card ι = finrank ℂ E)
     {φ : (ι → ℝ) → M} {U : Set (ι → ℝ)} (hU : IsOpen U)
     (hφ : ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ∞ φ U) (hinj : InjOn φ U) {K : Set (ι → ℝ)}
@@ -121,6 +120,13 @@ private theorem exists_lintegral_le_inv_pow
         ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
             ∂riemannianVolume 𝓘(ℝ, E) M ≤ ENNReal.ofReal (D * t⁻¹ ^ (finrank ℂ E + 2)) := by
   have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+  -- The metric of the instance, as the continuous metric that
+  -- `ContMDiffOn.exists_almostHolomorphic_extension` takes.
+  set g := RiemannianMetric.toContinuousRiemannianMetric (F := E)
+    (RiemannianBundle.g (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)) inferInstance
+  have hg (x : M) (v : TangentSpace 𝓘(ℝ, E) x) : g.inner x v v = ‖v‖ ^ 2 := by
+    rw [RiemannianMetric.toContinuousRiemannianMetric_inner,
+      ← RiemannianMetric.inner_riemannianBundle, real_inner_self_eq_norm_sq]
   set n := finrank ℂ E
   set k := n + 1
   set P := φ '' K
@@ -186,16 +192,14 @@ private theorem exists_lintegral_le_inv_pow
         simp only [D]
         ring
 
-/-- The approximation, for a smooth Riemannian metric `g` on `M` and its volume: the pointwise
-bounds along `φ` and the choice of `t`. -/
+/-- The approximation, for the smooth Riemannian metric on `M` given by the `RiemannianBundle`
+instance, and its volume: the pointwise bounds along `φ` and the choice of `t`. -/
 private theorem exists_mdifferentiableOn_near_of_riemannian
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     [SecondCountableTopology M] [MeasurableSpace M] [BorelSpace M] [MeasurableSpace E]
     [BorelSpace E]
-    (g : ContinuousRiemannianMetric E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-    (hg : ∀ x (v : TangentSpace 𝓘(ℝ, E) x), g.inner x v v = ‖v‖ ^ 2)
     (hcard : Fintype.card ι = finrank ℂ E)
     {φ : (ι → ℝ) → M} {U : Set (ι → ℝ)} (hU : IsOpen U)
     (hφ : ContMDiffOn 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) ∞ φ U) (hinj : InjOn φ U) {K : Set (ι → ℝ)}
@@ -207,7 +211,7 @@ private theorem exists_mdifferentiableOn_near_of_riemannian
     ∃ V, IsOpen V ∧ φ '' K ⊆ V ∧ ∃ F : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) F V ∧
       ∀ x ∈ K, ‖F (φ x) - f x‖ < ε ∧ ‖fderiv ℝ (F ∘ φ) x - fderiv ℝ f x‖ < ε := by
   obtain ⟨Ω, hΩ, hPΩ, F₀, hF₀, ⟨U₀, hU₀o, hKU₀, hF₀f⟩, hF₀P, ρ, hρ, hρ0, hρP, D, T, hD, hH⟩ :=
-    exists_lintegral_le_inv_pow g hg hcard hU hφ hinj hK hKU htr hf
+    exists_lintegral_le_inv_pow hcard hU hφ hinj hK hKU htr hf
   set n := finrank ℂ E
   -- The pointwise bounds along `φ`.
   obtain ⟨A₂, t₀, hpw⟩ :=
@@ -283,12 +287,7 @@ theorem _root_.ContMDiffOn.exists_mdifferentiableOn_near [SecondCountableTopolog
   borelize M E
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
-  set g := RiemannianBundle.g (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
-  have hg (x : M) (v : TangentSpace 𝓘(ℝ, E) x) :
-      (g.toContinuousRiemannianMetric (F := E) inferInstance).inner x v v = ‖v‖ ^ 2 := by
-    rw [RiemannianMetric.toContinuousRiemannianMetric_inner,
-      ← RiemannianMetric.inner_riemannianBundle, real_inner_self_eq_norm_sq]
-  exact exists_mdifferentiableOn_near_of_riemannian _ hg hcard hU hφ hinj hK hKU htr hf hε
+  exact exists_mdifferentiableOn_near_of_riemannian hcard hU hφ hinj hK hKU htr hf hε
 
 end SymplecticGeometry
 
