@@ -100,18 +100,10 @@ theorem boundaryPartialVirtualComplexShiftIso_hom_app_f (I : Finset A) {J B : Fi
             (𝒜.boundaryPairIso I hJB K).hom)).f i ≫
           ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
             ((𝒜.boundaryPairPresheaf I hJB).obj K))).extendXIso _ hq').inv) := by
-  have hq'' : (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i =
-      q + -(-1) := by rw [hq', neg_neg]
-  have hsign : ((-1) * (q - -1)).negOnePow = (q + 1).negOnePow := by
-    rw [neg_one_mul, Int.negOnePow_neg, sub_neg_eq_add]
-  rw [boundaryPartialVirtualComplexShiftIso_hom_app, HomologicalComplex.comp_f,
-    invariantChainsFunctor_map, HomologicalComplex.extendMap_f _ _ hq,
-    invariantChainsFunctorReindexIso_hom_app_f ρ k B (-1) _ _ hq hq'', hsign]
-  refine (Linear.comp_units_smul _ _ _).trans (congrArg _ ?_)
-  -- The values of the invariant chains are the extensions of the limits by definition
-  -- (`invariantChainsFunctor_obj`), which `rw` cannot see through.
-  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) (Iso.inv_hom_id_assoc _ _))))
+  rw [boundaryPartialVirtualComplexShiftIso_hom_app,
+    invariantChainsFunctor_map_comp_invariantChainsFunctorReindexIso_hom_app_f ρ k B (-1) _ _ hq
+      (by rw [hq', neg_neg]),
+    neg_one_mul, Int.negOnePow_neg, sub_neg_eq_add]
 
 end Complexes
 
