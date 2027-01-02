@@ -37,9 +37,13 @@ one level with one base point.
 
 ## Main results
 
+* `BubbleLevelTree.HangAndSplice.IsSplice.exists_eq_inr_of_levelSources_wP_eq`:
+  a tree of the account whose base point is the bubbling point of a child of its level is the
+  neck tree above that child.
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice.exists_levelSources_zP_eq`:
-  a tree of the account whose base point is the bubbling point of a child of its level has the
-  centre of that child among its points.
+  such a tree has the centre of that child among its points, and
+  `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice.levelSources_zP_eq_or_exists`:
+  its points are that centre and the points of the children in the neck above that child.
 
 ## References
 
@@ -300,15 +304,14 @@ in `C.R`. -/
     (K.levelSources hdisj hq hm).ιT c = C.splicedInl N (C.ιT c) :=
   rfl
 
-/-- **A tree at the bubbling point of a child holds the child's centre.** If a tree `P k` of
+/-- **A tree at the bubbling point of a child is the neck tree above it.** If a tree `P k` of
 rescaled differences of the account sits at a level of `T` with the bubbling point `T.w c₁` of a
-child `c₁` of that level as its base point, then the centres `p c₁` of `c₁` are among its points.
-By `hq`, such a tree is not hung at a point `q b`, so it is the neck tree above `c₁`, and the centre
-is the point of its leaf `none`. -/
-theorem IsSplice.exists_levelSources_zP_eq (k : (K.levelSources hdisj hq hm).κP) (c₁ : T.ι)
-    (hc₁ : T.parent c₁ = some ((K.levelSources hdisj hq hm).level k))
-    (hw : (K.levelSources hdisj hq hm).wP k = T.w c₁) :
-    ∃ i, (K.levelSources hdisj hq hm).zP k i = p c₁ := by
+child `c₁` of that level as its base point, then it is the neck tree `.inr a` of a child `a` of
+the neck above `c₁`. By `hq`, such a tree is not hung at a point `q b`, and distinct children of a
+level have distinct bubbling points. -/
+theorem IsSplice.exists_eq_inr_of_levelSources_wP_eq (k : (K.levelSources hdisj hq hm).κP)
+    (c₁ : T.ι) (hc₁ : T.parent c₁ = some ((K.levelSources hdisj hq hm).level k))
+    (hw : (K.levelSources hdisj hq hm).wP k = T.w c₁) : ∃ a, k = .inr a ∧ n a = c₁ := by
   rcases k with k | a
   · -- A point where several `S b` hang is not the bubbling point of a child of its level.
     rw [levelSources_level_inl] at hc₁
@@ -318,9 +321,33 @@ theorem IsSplice.exists_levelSources_zP_eq (k : (K.levelSources hdisj hq hm).κP
   · -- Distinct children of `m a` have distinct bubbling points, so `c₁` is `n a`.
     rw [levelSources_level_inr] at hc₁
     rw [levelSources_wP_inr] at hw
-    obtain rfl : n a = c₁ := T.injOn_w (m a) (hm a) hc₁
-      ((C.isHangEmbedding.inl.w_eq (n a)).symm.trans hw)
-    exact ⟨none, funext (K.levelSources_zP_inr hdisj hq hm a none)⟩
+    exact ⟨a, rfl, T.injOn_w (m a) (hm a) hc₁ ((C.isHangEmbedding.inl.w_eq (n a)).symm.trans hw)⟩
+
+/-- **A tree at the bubbling point of a child holds the child's centre.** If a tree `P k` of
+rescaled differences of the account sits at a level of `T` with the bubbling point `T.w c₁` of a
+child `c₁` of that level as its base point, then the centres `p c₁` of `c₁` are among its points.
+Such a tree is the neck tree above `c₁` (`exists_eq_inr_of_levelSources_wP_eq`), and the centre
+is the point of its leaf `none`. -/
+theorem IsSplice.exists_levelSources_zP_eq (k : (K.levelSources hdisj hq hm).κP) (c₁ : T.ι)
+    (hc₁ : T.parent c₁ = some ((K.levelSources hdisj hq hm).level k))
+    (hw : (K.levelSources hdisj hq hm).wP k = T.w c₁) :
+    ∃ i, (K.levelSources hdisj hq hm).zP k i = p c₁ := by
+  obtain ⟨a, rfl, rfl⟩ := K.exists_eq_inr_of_levelSources_wP_eq hdisj hq hm k c₁ hc₁ hw
+  exact ⟨none, funext (K.levelSources_zP_inr hdisj hq hm a none)⟩
+
+/-- **The points of a tree at the bubbling point of a child.** If a tree `P k` of rescaled
+differences of the account sits at a level of `T` with the bubbling point `T.w c₁` of a child `c₁`
+of that level as its base point, then each of its points is the centre `p c₁` of `c₁`, or the
+point `z a` of a child `a` of the neck above `c₁`. -/
+theorem IsSplice.levelSources_zP_eq_or_exists (k : (K.levelSources hdisj hq hm).κP) (c₁ : T.ι)
+    (hc₁ : T.parent c₁ = some ((K.levelSources hdisj hq hm).level k))
+    (hw : (K.levelSources hdisj hq hm).wP k = T.w c₁) (i : (K.levelSources hdisj hq hm).mP k) :
+    (K.levelSources hdisj hq hm).zP k i = p c₁ ∨
+      ∃ a, n a = c₁ ∧ (K.levelSources hdisj hq hm).zP k i = z a := by
+  obtain ⟨a, rfl, rfl⟩ := K.exists_eq_inr_of_levelSources_wP_eq hdisj hq hm k c₁ hc₁ hw
+  obtain _ | ⟨a', ha'⟩ := i
+  · exact .inl (funext (K.levelSources_zP_inr hdisj hq hm a none))
+  · exact .inr ⟨a', ha', funext (K.levelSources_zP_inr hdisj hq hm a (some ⟨a', ha'⟩))⟩
 
 end levelSources
 
