@@ -389,7 +389,7 @@ private theorem exists_pos_forall_sphereComponentTrees_val_vsub_chain_eq_neg_sum
           Z (lev (H.toLimits.i a)).1 (lev (H.toLimits.i a)).2 →
         (H.toLimits.s₀ a, (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)) ∉
           P (H.toLimits.i a) →
-        ∀ d, IsAncestor H.toLimits.p a d → ∀ X, ∃ m, H.toLimits.u d X = fun _ ↦ m) →
+        ¬HasNonconstSphereBelow H.toLimits.p H.toLimits.u a) →
       (β -ᵥ (CylinderClass.chain (fun r ↦ periodicSolutionLoop (g r).2) fun r ↦
           (CylinderClass.chain (fun j ↦ periodicSolutionLoop (o r j).2) fun j ↦
             CylinderClass.ofAsymptotic (hv r j) (fun s ↦ by simpa using (hvper r j s 0).symm)
@@ -438,7 +438,8 @@ private theorem exists_pos_forall_sphereComponentTrees_val_vsub_chain_eq_neg_sum
       (hQP j z hz).hasSphereSum_sigma_finset_sigma_subtype
         (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
     fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
-      fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c).hasSphereSum_sigma_subtype
+      fun ⟨⟨d, hd⟩, c⟩ ↦
+        not_hasNonconstSphereBelow_iff.1 (hQroot a ha haZ haP) d hd c).hasSphereSum_sigma_subtype
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] [NormedSpace ℝ F] in
 open Classical in
@@ -552,7 +553,7 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
     (hQroot : ∀ a, Hl.p a = none →
       (Hl.s₀ a, (AddCircle.equivIco 1 0 (Hl.t₀ a) : ℝ)) ∉ Z (lev (Hl.i a)).1 (lev (Hl.i a)).2 →
       (Hl.s₀ a, (AddCircle.equivIco 1 0 (Hl.t₀ a) : ℝ)) ∉ P (Hl.i a) →
-      ∀ d, IsAncestor Hl.p a d → ∀ X, ∃ m, Hl.u d X = fun _ ↦ m)
+      ¬HasNonconstSphereBelow Hl.p Hl.u a)
     (hEn : Tendsto (fun ν ↦ (y ν).energy) atTop
       (𝓝 (∑ i, ((∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
           (σ.flowLineHamiltonian (ℓ (lev i).1 (lev i).2)) (v (lev i).1 (lev i).2) z) +
@@ -617,7 +618,8 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
           SphereComponentLimits.compStrictMono_g, SphereComponentLimits.compStrictMono_L,
           SphereBubbleTreeLimit.compStrictMono_totalEnergy]
         exact hEroot a ha (hZ a hmem).1 (hZ a hmem).2
-      exists_u_eq_const := fun a ha hmem ↦ hQroot a ha (hZ a hmem).1 (hZ a hmem).2
+      exists_u_eq_const := fun a ha hmem ↦
+        not_hasNonconstSphereBelow_iff.1 (hQroot a ha (hZ a hmem).1 (hZ a hmem).2)
       tendsto_energy := by
         rw [BubblingLimit.energy_toTrajectory_ofLevels]; exact hEn.comp hχ₂.tendsto_atTop },
     fun _ ↦ rfl⟩
