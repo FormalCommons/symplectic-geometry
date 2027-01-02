@@ -57,6 +57,8 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
   `ω_f` is invertible at a point where `f` is strictly plurisubharmonic.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exp_comp`: `exp ∘ f` is strictly
   plurisubharmonic at `x` when `f` is.
+* `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp_subtypeVal`: the restriction of `f` to an
+  open subset `U` is strictly plurisubharmonic at each point of `U` where `f` is.
 * `SymplecticGeometry.IsSteinFunction E φ`: smooth, proper, bounded below and strictly
   plurisubharmonic everywhere.
 * `SymplecticGeometry.IsSteinFunction.continuous`,
@@ -288,6 +290,24 @@ theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exp_comp {f : M → 
     IsManifoldStrictlyPlurisubharmonicAt E (Real.exp ∘ f) x :=
   h.scalar_comp Real.contDiff_exp.contDiffAt hf (by simp [Real.exp_pos])
     (by simp [(Real.exp_pos _).le])
+
+/-! ### Restriction to an open subset -/
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- If `f` is strictly plurisubharmonic at a point `x` of an open subset `U`, then so is its
+restriction `f ∘ Subtype.val` to `U`. No smoothness of `f` is assumed: the preferred chart of `U`
+at `x` is the restriction of the chart of `M` at `x` (`TopologicalSpace.Opens.chartAt_eq`), so
+the two coordinate expressions of `f` agree near the image of `x`. -/
+theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp_subtypeVal {f : M → ℝ}
+    {U : TopologicalSpace.Opens M} {x : U} (h : IsManifoldStrictlyPlurisubharmonicAt E f x) :
+    IsManifoldStrictlyPlurisubharmonicAt E (f ∘ Subtype.val) x := by
+  have e : chartAt E (x : M) (x : M) = chartAt E x x := by
+    simp [TopologicalSpace.Opens.chartAt_eq]
+  rw [isManifoldStrictlyPlurisubharmonicAt_iff] at h ⊢
+  rwa [manifoldLeviForm_def, ← e, Function.comp_assoc,
+    ← leviForm_congr_of_eventuallyEq
+      ((TopologicalSpace.Opens.chartAt_subtypeVal_symm_eventuallyEq U).fun_comp f),
+    ← manifoldLeviForm_def]
 
 /-! ### Stein functions -/
 

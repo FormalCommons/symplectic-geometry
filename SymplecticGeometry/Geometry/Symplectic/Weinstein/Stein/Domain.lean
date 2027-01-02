@@ -96,7 +96,8 @@ restriction of `ι` is a symplectic map between manifolds of the same dimension,
 diffeomorphism (`TauCeti.SmoothTwoForm.IsSymplecticMap.isLocalDiffeomorphAt`), and a
 diffeomorphism by `IsLocalDiffeomorph.diffeomorphOfBijective`. Strict plurisubharmonicity and the
 critical points restrict to the open subset by
-`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp` and `TauCeti.criticalPoints_comp_subtypeVal`.
+`TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp_subtypeVal` and
+`TauCeti.criticalPoints_comp_subtypeVal`.
 
 ## References
 
@@ -679,8 +680,7 @@ theorem exists_diffeomorph_interior_mpullback_eq
   refine ⟨U, _, _, inferInstance, ψ, e, hψU, fun p ↦ ?_, fun ε hε ↦ ?_, ?_, hcfin, ?_⟩
   · -- Strict plurisubharmonicity restricts along the holomorphic inclusion.
     rw [hψ]
-    exact (hpsh _ (hψ₀ p)).comp (ψ₀.contMDiff.of_le (by simp)).contMDiffAt
-      contMDiff_subtypeVal.contMDiffAt (TauCeti.Manifold.mfderiv_subtype_val_injective p)
+    exact (hpsh _ (hψ₀ p)).comp_subtypeVal
   · -- `{ψ ≤ -ε}` is a closed subset of the compact image of `W`, inside `N`.
     have himage : Subtype.val '' (ψ ⁻¹' Iic (-ε)) = ψ₀ ⁻¹' Iic (-ε) := by
       ext y
