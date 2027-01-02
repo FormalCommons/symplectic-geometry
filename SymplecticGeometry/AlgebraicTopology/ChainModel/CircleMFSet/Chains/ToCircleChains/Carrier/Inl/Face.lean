@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Inl.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Inr.Face
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
@@ -161,7 +160,7 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
   -- The face rotation lies over the face map of the bases and pulls the cocycle of `σ` back to
   -- that of its restriction, so it moves through the cap product.
   have hnat := modelThomCapMap_naturality
-    P R e σ ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) (faceRotation Y i t)
+    P e σ R ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ) (faceRotation Y i t)
     (Y.base.cellFaceMap i t) (lineBundleModelMap_comp_faceRotation P e σ t) fun x ↦ by
       rw [faceRotation_apply, MFSet.cellFaceMap_apply]
   -- The face map of total cells and the face rotation intertwine the radial homotopies.

@@ -204,10 +204,9 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
             ((pairSectionBorelFamilyHom P e).app i σ))).f m).hom
               ((lineBundleModelThomCap P R e σ m).hom x))) := by
   -- The cap product is natural along `K_σ` over `k_σ`.
-  have hnat := congr_hom (TopPair.absolutePushforwardCapChainMap_naturality (lineBundleProj.app P)
-    (ModuleCat.of R R) _ (lineBundleModelPairMap P e σ) _ _
-    (lineBundleModelPairMap_comp_lineBundleProj P e σ) (thomCochain R P)
-    (d_comp_thomCochain R P)) (m + 2)
+  have hnat := congr_hom
+    (singularChainComplexMap_lineBundleModelPairMap_comp_absolutePushforwardCapChainMap P e σ R)
+    (m + 2)
   rw [comp_f, comp_f] at hnat
   -- `s ∘ k_σ = K_σ ∘ ι₀`.
   have hs := congr_hom (show TopPair.singularChainComplexMap (pairSectionBorelPairMap P e σ)
@@ -224,7 +223,7 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
   -- `k_σ` of the inverse of `TopPair.singularChainsIsoOfIsEmpty` is the map of relative chains.
   rw [← pairSectionBorelPairMap_fst, TopPair.singularChainComplexπ_f_singularChains_map_f_apply,
     elementwise_of% hs, elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp),
-    lineBundleModelThomCap_apply, modelThomCapMap_def,
+    lineBundleModelThomCap_apply,
     TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply,
     ← TopPair.ofSubsetEmptyZeroSection_fst (Y.base.cell i) ℂ,
     TopPair.singularChainComplexπ_f_singularChains_map_f_apply]

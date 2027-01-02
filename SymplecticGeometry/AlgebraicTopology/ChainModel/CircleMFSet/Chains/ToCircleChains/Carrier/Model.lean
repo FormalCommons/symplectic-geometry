@@ -92,6 +92,12 @@ the base cell is the simplex $\Delta^n$. This file proves:
   `SymplecticGeometry.circleBorel.thomCochain R P` and pushing forward along the first projection
   is the chain map `SymplecticGeometry.CircleMFSet.modelThomCapMap`, from the chains of
   $\mathrm{cell}(i) \times \mathbb C$ to those of $\mathrm{cell}(i)$ placed two degrees higher.
+  Pushing forward along $K_\sigma$, capping with the Thom cochain and projecting to $B(X)$ is
+  `modelThomCapMap` followed by $(k_\sigma)_*$
+  (`singularChainComplexMap_lineBundleModelPairMap_comp_absolutePushforwardCapChainMap`), and
+  `modelThomCapMap` is natural along maps over maps of base cells that pull $K_\sigma$ back to
+  $K_{\sigma'}$ (`SymplecticGeometry.CircleMFSet.modelThomCapMap_naturality`). Both are instances
+  of `TopPair.absolutePushforwardCapChainMap_naturality`.
 
 These are the properties of the model map of the proof of [Pardon2016, Lemma 8.7.10] on which the
 comparison of the cocycle `SymplecticGeometry.CircleMFSet.transferTriangulationCocycle` with the
@@ -121,6 +127,10 @@ cap product by the Thom cocycle rests.
   intertwines the radial homotopy with `circleBorel.sphereBundleHomotopy`.
 * `SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_faceRotation`: the model map of the
   restriction of `σ` to a face is $K_\sigma$ after the face rotation.
+* `singularChainComplexMap_lineBundleModelPairMap_comp_absolutePushforwardCapChainMap`:
+  naturality of the cap product with the Thom cochain along $K_\sigma$ over $k_\sigma$.
+* `SymplecticGeometry.CircleMFSet.modelThomCapMap_naturality`: naturality of `modelThomCapMap`
+  along maps over maps of base cells.
 
 ## References
 
@@ -558,6 +568,63 @@ theorem modelThomCapMap_def :
           (ModuleCat.of R R)).f _ ≫ thomCochain R P)
         (HomologicalComplex.d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P)) :=
   (rfl)
+
+/-- **Naturality of the cap product along the model map.** Pushing forward along $K_\sigma$,
+capping with the Thom cochain `thomCochain R P` and pushing forward along the projection $\pi$ of
+the Borel line bundle to $B(X)$ is `modelThomCapMap` followed by the push-forward along
+$k_\sigma$: for the first projection $p$ of $\mathrm{cell}(i) \times \mathbb C$,
+$\pi_*((K_\sigma)_* x ⌢ \tau) = (k_\sigma)_* \, p_*(x ⌢ K_\sigma^* \tau)$. -/
+theorem singularChainComplexMap_lineBundleModelPairMap_comp_absolutePushforwardCapChainMap :
+    TopPair.singularChainComplexMap (lineBundleModelPairMap P e σ) (ModuleCat.of R R) ≫
+      TopPair.absolutePushforwardCapChainMap (lineBundleProj.app P) (ModuleCat.of R R) _
+        (thomCochain R P) (d_comp_thomCochain R P) =
+    modelThomCapMap P e σ R ≫
+      HomologicalComplex.extendMap
+        (TopPair.singularChainComplexMap (pairSectionBorelPairMap P e σ) (ModuleCat.of R R))
+        (ComplexShape.embeddingDownAdd _) :=
+  TopPair.absolutePushforwardCapChainMap_naturality _ _ _ _ _ _
+    (lineBundleModelPairMap_comp_lineBundleProj P e σ) _ _
+
+/-- **Naturality of the cap product with $K_\sigma^* \tau$ along maps of base cells.** Let `φ` be
+a continuous map from the base cell of `j` to that of `i`, and `ρ` a continuous map from
+$\mathrm{cell}(j) \times \mathbb C$ to $\mathrm{cell}(i) \times \mathbb C$ over `φ`, with
+$K_\sigma \circ \rho = K_{\sigma'}$. Then, as maps of chain complexes of pairs with empty
+subspaces, pushing forward along `ρ`, capping with $K_\sigma^* \tau$ and pushing forward to
+$\mathrm{cell}(i)$ is capping with $K_{\sigma'}^* \tau$, pushing forward to $\mathrm{cell}(j)$ and
+then along `φ`: $p_*(\rho_* x ⌢ K_\sigma^* \tau) = \varphi_* \, p_*(x ⌢ K_{\sigma'}^* \tau)$. -/
+theorem modelThomCapMap_naturality {j : Y.base.ι}
+    (σ' : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj j)
+    (ρ : C(Y.base.cell j × ℂ, Y.base.cell i × ℂ)) (φ : C(Y.base.cell j, Y.base.cell i))
+    (hK : (lineBundleModelMap P e σ).comp ρ = lineBundleModelMap P e σ')
+    (hfst : ∀ x, (ρ x).1 = φ x.1) :
+    TopPair.singularChainComplexMap (TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _))
+        (ModuleCat.of R R) ≫
+      modelThomCapMap P e σ R =
+    modelThomCapMap P e σ' R ≫
+      HomologicalComplex.extendMap (TopPair.singularChainComplexMap
+        (TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)) (ModuleCat.of R R))
+        (ComplexShape.embeddingDownAdd _) := by
+  have hsq : TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _) ≫
+      TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ =
+      TopPair.ofSubsetEmptyFst (Y.base.cell j) ℂ ≫
+        TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _) := by
+    refine TopPair.hom_ext_of_fst _ ?_
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetEmptyFst_fst,
+      TopPair.ofSubsetEmptyFst_fst, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
+    exact TopCat.hom_ext (ContinuousMap.ext hfst)
+  have hKp : TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _) ≫
+      lineBundleModelPairMap P e σ = lineBundleModelPairMap P e σ' := by
+    refine TopPair.hom_ext_of_fst _ ?_
+    rw [TopPair.Hom.fst_comp, lineBundleModelPairMap_fst, lineBundleModelPairMap_fst,
+      TopPair.ofSubsetMap_fst, ← hK]
+    -- `TopCat.ofHom_comp` up to the topology of the Borel line bundle, which `rw` does not see
+    -- through.
+    rfl
+  rw [modelThomCapMap_def, modelThomCapMap_def,
+    TopPair.absolutePushforwardCapChainMap_naturality _ _ _ _ _ _ hsq]
+  congr 2
+  rw [← Category.assoc, ← HomologicalComplex.comp_f, ← Functor.map_comp, ← Functor.map_comp,
+    ← TopPair.Hom.fst_comp, hKp]
 
 end CircleMFSet
 

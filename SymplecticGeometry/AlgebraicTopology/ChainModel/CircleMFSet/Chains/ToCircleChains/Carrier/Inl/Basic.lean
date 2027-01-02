@@ -241,10 +241,8 @@ theorem thomComparisonHomotopy_hom_map_totalCell (m : ℕ)
         totalCellRadialPairHomotopy_fst_apply]
     rw [totalCellPairMap, lineBundleModelPairMap_fst, TopPair.ofSubsetLift_fst, hrad]
     exact ofHom_pair_map_fst_whiskerRight_sphereBundleHomotopy P e σ
-  have hnat := TopPair.absolutePushforwardCapChainMap_naturality (lineBundleProj.app P)
-    (ModuleCat.of R R) _ (lineBundleModelPairMap P e σ) (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
-    (pairSectionBorelPairMap P e σ) (lineBundleModelPairMap_comp_lineBundleProj P e σ)
-    (thomCochain R P) (d_comp_thomCochain R P)
+  have hnat :=
+    singularChainComplexMap_lineBundleModelPairMap_comp_absolutePushforwardCapChainMap P e σ R
   have hcomm := TopPair.Homotopy.singularChainComplexMap_hom_comm
     (totalCellRadialPairHomotopy Y i) (sphereBundleHomotopy P) huv (ModuleCat.of R R)
     (m + 1) (m + 2)
@@ -258,8 +256,7 @@ theorem thomComparisonHomotopy_hom_map_totalCell (m : ℕ)
     rw [← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, ← Functor.map_comp, ← hψ]
     exact TopPair.singularChainComplexπ_f_singularChains_map_f_apply (totalCellPairMap P e σ) x
   rw [hx, circleChains.thomComparisonHomotopy_def, Homotopy.compRight_hom,
-    Homotopy.compLeft_hom, circleChains.thomCapMap_def, radialThomCapChain_apply,
-    modelThomCapMap_def]
+    Homotopy.compLeft_hom, circleChains.thomCapMap_def, radialThomCapChain_apply]
   simp only [HomologicalComplex.comp_f, Category.assoc, HomologicalComplex.eqToHom_f,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ConcreteCategory.comp_apply]
   rw [← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl,
