@@ -139,8 +139,7 @@ in the frame `Ψ` at the image of `p` in the glued domain, is `sphereNodeFrameRe
 theorem symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading [CompleteSpace F]
     (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (u : SobolevProduct F 𝒜 r) {w : ℂ}
     (hw : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
-    (Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-        ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm
+    (Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm
         (sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) =
       sphereNodeFrameReading 𝒜 r hr Ψ e he i u w :=
   (symm_sobolevEvalL_centeredPoint 𝒜 hr Ψ e he i Φ κ r u hw).trans
@@ -191,8 +190,7 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
     (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
       (trivializationAt E (TangentSpace I) y₀).baseSet)
     (hΨ : ContDiffOn ℝ 1 (fun w ↦
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         (trivializationAt E (TangentSpace I) y₀).symmL ℝ
           (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U) :
     ∃ (C : ℝ≥0) (D : SobolevProduct F 𝒜 r → ℂ → ℂ →L[ℝ] F), ∀ u,
@@ -203,9 +201,8 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
       eLpNorm (D u) r (volume.restrict (ball 0 ρ₀)) ≤ C * ‖u‖ₑ ∧
       ∀ w ∈ closedBall 0 ρ₀, ‖sphereNodeFrameReading 𝒜 r hr Ψ e he i u w‖ ≤ C * ‖u‖ := by
   -- `F` is finite-dimensional, as `Ψ` identifies it with `E`.
-  have : FiniteDimensional ℝ F := (Ψ (TrajectoryDomain.glueIncl hr
-    (0 : x.GluingParam).glueBreakParam_nonneg
-      ((0 : x.GluingParam).deformDomain.centeredPoint e 0))).symm.toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℝ F :=
+    (Ψ ((0 : x.GluingParam).centeredIncl hr e 0)).symm.toLinearEquiv.finiteDimensional
   set φ := fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2
   set T := nodeFrameChange 𝒜 hr Ψ e he i
   -- The reading in the chart, along the chart point `φ`, which is a chart of the disc.
