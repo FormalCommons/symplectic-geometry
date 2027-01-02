@@ -120,6 +120,9 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
   stable subspace, with `.coe_Q_apply`.
 * `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.π`: the left inverse
   `Q ∘ c` of the disc, with `.π_ι`.
+* `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.tendsto_ι` and
+  `.exists_pos_mapsTo_ball`: the disc tends to `p` at `0`, and maps a ball around `0` into
+  any given neighbourhood of `p`.
 * `IsWeinsteinStructure.LocalStableDisc.eventually_eventually_flow_mem_image_ball`: for all
   large times `T`, the time-`T` flow maps a family in the stable set, continuous at `y`,
   into the disc near `y`.
@@ -640,6 +643,17 @@ namespace LocalStableDisc
 
 variable {hW} {p : M} {A : E →L[ℝ] E} (D : hW.LocalStableDisc p A)
 
+/-- A local stable disc is continuous at `0`, where it takes the value `p`: `ι z` tends to `p`
+as `z` tends to `0`. -/
+theorem tendsto_ι : Tendsto D.ι (𝓝 0) (𝓝 p) := by
+  simpa using (D.contMDiffAt_ι 0 (mem_ball_self D.ρ_pos)).continuousAt.tendsto
+
+/-- A local stable disc maps a ball around `0` into any given neighbourhood `U` of `p`: there
+is `δ > 0` such that `ι` maps the ball of radius `δ` into `U`. -/
+theorem exists_pos_mapsTo_ball {U : Set M} (hU : U ∈ 𝓝 p) :
+    ∃ δ > 0, MapsTo D.ι (ball (0 : A.stableSubspace) δ) U := by
+  simpa only [mapsTo_iff_subset_preimage] using Metric.mem_nhds_iff.1 (D.tendsto_ι hU)
+
 /-- A local stable disc covers the stable set near its centre: there is an open set `O`
 containing `p` whose points in the stable set of `p` all lie in the image under `ι` of the ball
 of radius `ρ`. -/
@@ -771,9 +785,7 @@ in the ball of radius `r`. -/
 theorem exists_pos_forall_ι_eq (D' : hW.LocalStableDisc p A) :
     ∃ r > 0, ∀ z ∈ ball (0 : A.stableSubspace) r, D.ι z = D'.ι z := by
   obtain ⟨O, hO, hpO, hOι⟩ := D'.exists_isOpen_stableSet_inter_subset_image_ball
-  obtain ⟨δ, hδ, hδO⟩ := Metric.mem_nhds_iff.1
-    ((D.contMDiffAt_ι 0 (mem_ball_self D.ρ_pos)).continuousAt.preimage_mem_nhds
-      (hO.mem_nhds (by rwa [D.ι_zero])))
+  obtain ⟨δ, hδ, hδO⟩ := D.exists_pos_mapsTo_ball (hO.mem_nhds hpO)
   refine ⟨min δ D.ρ, lt_min hδ D.ρ_pos, fun z hz ↦ ?_⟩
   have hzρ : z ∈ ball 0 D.ρ := ball_subset_ball (min_le_right _ _) hz
   obtain ⟨z', hz', hzz'⟩ := hOι
@@ -807,9 +819,7 @@ theorem exists_forall_π_flow_mem_ball_and_ι_eq
     inter_mem (chartBall_mem_nhds _ p (by positivity))
       (hW.isGeneralizedMorse.contMDiff.continuous.continuousAt.eventually_const_lt
         (by simp [hε']))
-  obtain ⟨δ, hδ, hδW⟩ := Metric.mem_nhds_iff.1
-    ((D.contMDiffAt_ι 0 (mem_ball_self D.ρ_pos)).continuousAt.preimage_mem_nhds
-      (by rwa [D.ι_zero]))
+  obtain ⟨δ, hδ, hδW⟩ := D.exists_pos_mapsTo_ball hW₀
   refine ⟨min δ (min D.ρ ρ₁), ⟨lt_min hδ (lt_min D.ρ_pos hρ₁), min_le_right _ _⟩,
     fun z hz t ht ↦ ?_⟩
   obtain ⟨hzc, hzf⟩ := hδW (ball_subset_ball (min_le_left _ _) hz)

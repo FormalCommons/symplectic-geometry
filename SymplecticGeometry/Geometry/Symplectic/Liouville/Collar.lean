@@ -198,7 +198,7 @@ private theorem liouvilleCollar_of_injOn {U' : Opens M}
     ∃ (V : Opens M) (Φ : D ≃ₘ⟮𝓘(ℝ).prod J, I⟯ V) (φ : ℝ × Q → M),
       V ≤ U' ∧ IsLiouvilleCollar σ Y i α Φ φ := by
   let Ψ : ℝ × Q → U' := fun p ↦ flowOf Z p.1 (ι p.2)
-  let g : D → U' := Ψ ∘ Subtype.val
+  let g : D → U' := fun p ↦ Ψ p
   have hg : IsLocalDiffeomorph (𝓘(ℝ).prod J) I ∞ g := hloc.comp_subtypeVal
   have hf : IsLocalDiffeomorph (𝓘(ℝ).prod J) I ∞ (Subtype.val ∘ g) :=
     IsLocalDiffeomorph.subtypeVal_comp_iff.2 hg
@@ -206,22 +206,12 @@ private theorem liouvilleCollar_of_injOn {U' : Opens M}
     Subtype.ext (hinj p.property p'.property (Subtype.ext h))
   have hΦ : (fun p ↦ (hf.diffeomorphOfInjective hfinj p : M)) = Subtype.val ∘ g :=
     funext (hf.coe_diffeomorphOfInjective_apply hfinj)
-  -- Pulling back along `g` is pulling back along `Ψ`, then restricting to `D`.
-  have hgpb {k : ℕ} (γ : RoughForm I U' ℝ k) :
-      mpullback (𝓘(ℝ).prod J) I g γ = mpullback (𝓘(ℝ).prod J) (𝓘(ℝ).prod J)
-        (Subtype.val : D → ℝ × Q) (mpullback (𝓘(ℝ).prod J) I Ψ γ) := by
-    funext p
-    exact mpullback_comp_at mdifferentiableAt_subtypeVal
-      ((hloc ⟨p.val, p.property⟩).mdifferentiableAt (by simp)) γ
   -- Pulling back along `Φ` into `M` is pulling back along `g`, then along the inclusion of `U'`.
   have hΦpb {k : ℕ} (γ : RoughForm I M ℝ k) (p : D) :
       mpullback (𝓘(ℝ).prod J) I (fun p ↦ (hf.diffeomorphOfInjective hfinj p : M)) γ p =
         mpullback (𝓘(ℝ).prod J) I g (mpullback I I (Subtype.val : U' → M) γ) p := by
     rw [hΦ, mpullback_comp_at (hg.contMDiff.mdifferentiableAt (by simp))
       mdifferentiableAt_subtypeVal]
-  have hpb {k : ℕ} (γ : RoughForm (𝓘(ℝ).prod J) (ℝ × Q) ℝ k) (p : D) :
-      mpullback (𝓘(ℝ).prod J) (𝓘(ℝ).prod J) (Subtype.val : D → ℝ × Q) γ p = γ p.val :=
-    mpullback_subtype_val_apply γ p
   refine ⟨hf.image, hf.diffeomorphOfInjective hfinj, fun p ↦ (Ψ p : M), ?_,
     ⟨hD0, hDs, hf.coe_diffeomorphOfInjective_apply hfinj, fun q ↦ ?_, fun q ↦ ?_, ?_, ?_⟩⟩
   · rintro _ ⟨p, rfl⟩
@@ -231,10 +221,10 @@ private theorem liouvilleCollar_of_injOn {U' : Opens M}
       fun t ht ↦ hDZ ht).map_of_mfderiv_eq
       (fun _ _ ↦ mdifferentiableAt_subtypeVal) (fun _ _ ↦ hZY _)
   · funext p
-    rw [hΦpb, ← hdβ, hgpb, hpb, hpb, mpullback_flowOf_comp_mextDeriv_apply hZ hι hZβ
-      (hDZ p.property), hια, mextDerivₗ_apply]
+    rw [hΦpb, ← hdβ, mpullback_comp_subtype_val_apply, mpullback_subtype_val_apply,
+      mpullback_flowOf_comp_mextDeriv_apply hZ hι hZβ (hDZ p.property), hια, mextDerivₗ_apply]
   · funext p
-    rw [hΦpb, ← hβ, hgpb, hpb, hpb,
+    rw [hΦpb, ← hβ, mpullback_comp_subtype_val_apply, mpullback_subtype_val_apply,
       mpullback_flowOf_comp_apply_eq_symplectization hZ hι hZβ (hDZ p.property), hια]
 
 /-- **Liouville collars of every small width.** Let `σ` be a symplectic form on `M`, `i : Q → M` a
