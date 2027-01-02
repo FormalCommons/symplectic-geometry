@@ -64,7 +64,7 @@ followed by `regLocusSlicePreimageHomeomorph`. Split
   `deformationArrowSliceChart`.
 * `mem_deformationSupport_deformationArrowSliceHomotopy_iff`: for `K ⊆ X`, at every time `λ` the
   homotopy meets the support `Z_K ⊆ D_(I',J',B)` exactly over `{0} × L_K`, where `L_K ⊆ Y_IJ` is
-  the set of `preimage_deformationSlice_deformationSupport` for `(I, J)`. For `f ≠ 0` a
+  the set `regLocusSliceSupport` of the slice at `(I, J)`. For `f ≠ 0` a
   coordinate `f_α`, `α ∈ B ∖ I`, of the point is nonzero; for `f = 0` the point `y_λ` does not
   move, and the case `λ = 0` is that of the comparison map after the slice.
 * `mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice`: hence at every
@@ -466,16 +466,14 @@ theorem deformationArrowSliceHomotopy_one
 
 /-- **The homotopy meets the support only over `{0} × L_K`.** For `K ⊆ X` and every `λ ∈ [0, 1]`,
 the point of the homotopy of slices along an arrow at `(λ, f, x)` lies in the support
-`Z_K ⊆ D_(I',J',B)` if and only if `f = 0` and `x ∈ L_K`, where `L_K ⊆ Y_IJ` is the image of the
-points of `W_IJ = regZeroSetSlice` whose footprint in `X` lies in `K`, as in
-`preimage_deformationSlice_deformationSupport` for `(I, J)`. -/
+`Z_K ⊆ D_(I',J',B)` if and only if `f = 0` and `x ∈ L_K`, where `L_K ⊆ Y_IJ` is the set
+`regLocusSliceSupport` of the slice at `(I, J)`, as in
+`preimage_deformationSlice_deformationSupport`. -/
 theorem mem_deformationSupport_deformationArrowSliceHomotopy_iff {K : Set X}
     (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
     𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst q ∈
         𝒜.deformationSupport I' (hJ'J.trans hJB) K ↔
-      q.2.val.1 = 0 ∧ q.2.val.2 ∈ 𝒜.regZeroSetSliceInclusion (hII'.trans (hI'J'.trans hJ'J)) ''
-        ((fun z : 𝒜.regZeroSetSlice (hII'.trans (hI'J'.trans hJ'J)) ↦
-          (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K) := by
+      q.2.val.1 = 0 ∧ q.2.val.2 ∈ 𝒜.regLocusSliceSupport (hII'.trans (hI'J'.trans hJ'J)) K := by
   obtain ⟨t, p⟩ := q
   -- At `λ = 0` the homotopy is the arrow after the slice, whose support is known.
   have h0 : 𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (0, p) ∈
@@ -534,15 +532,14 @@ of slices along an arrow is a homotopy between the maps of pairs
 comparison map `D_(I,J,B) → D_(I',J',B)` after the slice of `(I, J)`
 (`deformationArrowSliceHomotopy_zero`), and the slice of `(I', J')` after
 `deformationArrowSliceChart` (`deformationArrowSliceHomotopy_one`). Here `L_K ⊆ Y_IJ` is the set
-of `preimage_deformationSlice_deformationSupport` for `(I, J)`, and the homotopy keeps
+`regLocusSliceSupport` of the slice at `(I, J)`, and the homotopy keeps
 `N_e ∖ {0} × L_K` off `Z_K` at every time by
 `mem_deformationSupport_deformationArrowSliceHomotopy_iff`. -/
 def deformationArrowSlicePairHomotopy :
     TopPair.Homotopy
       (TopPair.ofSubsetMap
-        (B := (Subtype.val ⁻¹' ({0} ×ˢ (𝒜.regZeroSetSliceInclusion
-          (hII'.trans (hI'J'.trans hJ'J)) '' ((fun z : 𝒜.regZeroSetSlice
-            (hII'.trans (hI'J'.trans hJ'J)) ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K))) :
+        (B := (Subtype.val ⁻¹' ({0} ×ˢ
+          𝒜.regLocusSliceSupport (hII'.trans (hI'J'.trans hJ'J)) K) :
           Set (TopCat.of (𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC)))ᶜ)
         (B' := ((𝒜.deformationSupport I' (hJ'J.trans hJB) K)ᶜ :
           Set (TopCat.of (𝒜.deformationSpace I' (hJ'J.trans hJB)))))
@@ -807,24 +804,19 @@ theorem deformationArrowSliceBoundaryHomotopy_one
 and every `λ ∈ [0, 1]`, the point of the homotopy of slices along an arrow on the boundary at
 `(λ, f, x')` lies in the support of `K ∩ ∂X` in the deformation space of the boundary atlas at
 `(I', J', B)` if and only if `f = 0` and `x'` lies in the set `L_(K ∩ ∂X)` of the slice of the
-boundary atlas at `(I, J)`: the image of the points of its `regZeroSetSlice` whose footprint in
-`∂X` lies in `K`, as in `preimage_deformationSlice_deformationSupport` for the boundary atlas. -/
+boundary atlas at `(I, J)`, its `regLocusSliceSupport` at the preimage of `K` in `∂X`. -/
 theorem mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff {K : Set X}
     (q : unitInterval × 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC) :
     𝒜.deformationArrowSliceBoundaryHomotopy hII' hI'J' hJ'J hJB e hC hfst hbd q ∈
         𝒜.boundaryAtlas.deformationSupport I' (hJ'J.trans hJB) (Subtype.val ⁻¹' K) ↔
       q.2.val.1 = 0 ∧ q.2.val.2 ∈
-        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion
-          (hII'.trans (hI'J'.trans hJ'J)) ''
-          ((fun z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice
-              (hII'.trans (hI'J'.trans hJ'J)) ↦
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : bd)) ⁻¹'
-            (Subtype.val ⁻¹' K)) := by
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceSupport
+          (hII'.trans (hI'J'.trans hJ'J)) (Subtype.val ⁻¹' K) := by
   rw [← preimage_deformationBoundaryHomeomorph_deformationSupport, mem_preimage, mem_preimage,
     coe_deformationBoundaryHomeomorph_deformationArrowSliceBoundaryHomotopy,
     mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst,
     coe_deformationArrowSliceBoundaryDomainInclusion_apply,
-    regLocusSliceBoundaryAtlasInclusion_mem_image_regZeroSetSliceInclusion_iff]
+    regLocusSliceBoundaryAtlasInclusion_mem_regLocusSliceSupport_iff]
 
 omit hfst in
 /-- A point of `N_e` over the boundary slice `deformationSliceBoundary` of `(I, J)` is the image
@@ -882,12 +874,8 @@ def deformationArrowSliceBoundaryPairHomotopy :
     TopPair.Homotopy
       (TopPair.ofSubsetMap
         (B := (Subtype.val ⁻¹' ({0} ×ˢ
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion
-            (hII'.trans (hI'J'.trans hJ'J)) ''
-            ((fun z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice
-                (hII'.trans (hI'J'.trans hJ'J)) ↦
-              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : bd)) ⁻¹'
-              (Subtype.val ⁻¹' K)))) :
+          𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceSupport
+            (hII'.trans (hI'J'.trans hJ'J)) (Subtype.val ⁻¹' K)) :
           Set (TopCat.of (𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC)))ᶜ)
         (B' := ((𝒜.boundaryAtlas.deformationSupport I' (hJ'J.trans hJB) (Subtype.val ⁻¹' K))ᶜ :
           Set (TopCat.of (𝒜.boundaryAtlas.deformationSpace I' (hJ'J.trans hJB)))))
