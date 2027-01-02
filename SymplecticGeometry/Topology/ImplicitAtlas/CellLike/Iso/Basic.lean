@@ -346,20 +346,6 @@ theorem ofEq_toIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) :
     (ofEq h).toIso = ImplicitAtlas.Core.Iso.refl 𝒜.toCore :=
   ofToIso_toIso ..
 
-/-- Composing with `ofEq h` on the left does not change the isomorphism of atlases. Unlike
-`ofEq_toIso`, it applies to a composite without unfolding `trans_toIso`. -/
-theorem ofEq_trans_toIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) (Ψ : τ.Iso σ') :
-    ((ofEq h).trans Ψ).toIso = Ψ.toIso := by
-  subst h
-  simp
-
-/-- Composing with `ofEq h` on the left does not change the order isomorphism. -/
-theorem ofEq_trans_orderIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ)
-    (Ψ : τ.Iso σ') : ((ofEq h).trans Ψ).orderIso = Ψ.orderIso := by
-  subst h
-  simp
-
-
 /-! ### Relabelling and transport -/
 
 section Relabel
@@ -423,6 +409,23 @@ theorem transport_toIso (Φ : σ.Iso σ') :
 @[simp]
 theorem transport_orderIso (Φ : σ.Iso σ') : (Φ.transport e hbd hbd').orderIso = Φ.orderIso :=
   (rfl)
+
+/-- The isomorphisms of isotropy groups of the transport of `Φ` are those of `Φ`. -/
+theorem transport_toIso_groupEquiv (Φ : σ.Iso σ') (α : A) :
+    (Φ.transport e hbd hbd').toIso.groupEquiv α = Φ.toIso.groupEquiv α :=
+  ImplicitAtlas.Core.Iso.transport_groupEquiv ..
+
+/-- The isomorphisms of obstruction spaces of the transport of `Φ` are those of `Φ`. -/
+theorem transport_toIso_obstructionEquiv (Φ : σ.Iso σ') (α : A) :
+    (Φ.transport e hbd hbd').toIso.obstructionEquiv α = Φ.toIso.obstructionEquiv α :=
+  ImplicitAtlas.Core.Iso.transport_obstructionEquiv ..
+
+/-- The homeomorphisms of thickenings of the transport of `Φ` are those of `Φ`. Unlike
+`transport_toIso`, these lemmas do not change the type of the isomorphism of atlases, so they
+rewrite inside composites with isomorphisms out of the transported atlas. -/
+theorem transport_toIso_thickeningHomeomorph (Φ : σ.Iso σ') (I : Finset A) :
+    (Φ.transport e hbd hbd').toIso.thickeningHomeomorph I = Φ.toIso.thickeningHomeomorph I :=
+  ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph ..
 
 variable (σ) in
 /-- Transports of `σ` along equal homeomorphisms are isomorphic, by the identity: the isomorphism
@@ -568,6 +571,14 @@ noncomputable def relabelRelabelCongrIso (h : g.trans f = g'.trans f') :
     ((σ.relabel f hf).relabel g hg).Iso ((σ.relabel f' hf').relabel g' hg') :=
   (σ.relabelRelabelIso f g hf hg).trans <|
     (σ.relabelCongrIso _ h _).trans (σ.relabelRelabelIso f' g' hf' hg').symm
+
+/-- `relabelRelabelCongrIso` is `relabelRelabelIso` along the first side of the square, then
+`relabelCongrIso`, then the inverse of `relabelRelabelIso` along the second side. -/
+theorem relabelRelabelCongrIso_def (h : g.trans f = g'.trans f') :
+    σ.relabelRelabelCongrIso hf hg hf' hg' h =
+      (σ.relabelRelabelIso f g hf hg).trans
+        ((σ.relabelCongrIso _ h _).trans (σ.relabelRelabelIso f' g' hf' hg').symm) :=
+  (rfl)
 
 @[simp]
 theorem relabelRelabelCongrIso_toIso (h : g.trans f = g'.trans f') :

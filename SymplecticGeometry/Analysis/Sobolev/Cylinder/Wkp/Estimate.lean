@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 public import TauCeti.Analysis.Calculus.ContDiff.BoundedDerivatives
 public import TauCeti.Analysis.Complex.RealChart
 public import TauCeti.MeasureTheory.Function.MemLpLoc
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.Rectangle
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Analysis.Complex.TranslateChart
@@ -154,32 +155,24 @@ theorem exists_eLpNormWkp_succ_le_of_ae_eq {Ω : Opens ℂ} (hΩ : volume (Ω : 
 
 /-- **The interior estimate of order `k` on the rectangles of the windows.** The case of
 `SymplecticGeometry.CylinderSobolev.exists_eLpNormWkp_succ_le_of_ae_eq` with
-`Ω = (-2, 2) × (-1, 2)` and `U = (-1, 1) × [0, 1]`. -/
+`Ω = windowRectangle`, the rectangle `(-2, 2) × (-1, 2)`, and `U = (-1, 1) × [0, 1]`. -/
 theorem exists_eLpNormWkp_succ_le_rect_of_ae_eq {q : ℝ≥0} (hq : 1 < q) (k : ℕ) (K : ℝ) :
     ∃ C : ℝ≥0, ∀ (S : ℂ → F →L[ℝ] F) (ξ η : ℂ → F) (Dξ : ℂ → ℂ →L[ℝ] F),
       ContDiffOn ℝ k S (Ioo (-2) 2 ×ℂ Ioo (-1) 2) →
       (∀ z ∈ Ioo (-2) 2 ×ℂ Ioo (-1) 2, ∀ i ≤ k, ‖iteratedFDeriv ℝ i S z‖ ≤ K) →
-      HasWeakFDerivOn volume ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩ ξ Dξ →
+      HasWeakFDerivOn volume windowRectangle ξ Dξ →
       MemLpLoc q (Ioo (-2) 2 ×ℂ Ioo (-1) 2) ξ → MemLpLoc q (Ioo (-2) 2 ×ℂ Ioo (-1) 2) Dξ →
       (∀ᵐ z ∂volume.restrict (Ioo (-2) 2 ×ℂ Ioo (-1) 2),
         Dξ z 1 + I • Dξ z I + S z (ξ z) = η z) →
       eLpNormWkp q (Ioo (-1) 1 ×ℂ Icc 0 1) (k + 1) ξ ≤
         C * (eLpNormWkp q (Ioo (-2) 2 ×ℂ Ioo (-1) 2) k η +
           eLpNorm ξ q (volume.restrict (Ioo (-2) 2 ×ℂ Ioo (-1) 2))) := by
-  set Ω : Opens ℂ := ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
-  have hcl : closure (Ioo (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Icc (-1) 1 ×ℂ Icc 0 1 :=
-    closure_minimal (reProdIm_subset_iff.2 (prod_mono Ioo_subset_Icc_self subset_rfl))
-      (isClosed_Icc.reProdIm isClosed_Icc)
-  have hUΩ : closure (Ioo (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Ω := fun w hw ↦ by
-    have hw := hcl hw
-    simp only [Ω, Opens.coe_mk, mem_reProdIm, mem_Icc, mem_Ioo] at hw ⊢
-    exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-  have hΩ : volume (Ω : Set ℂ) ≠ ∞ :=
-    ((measure_mono (reProdIm_subset_iff.2
-      (prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self))).trans_lt
-      (isCompact_Icc.reProdIm isCompact_Icc).measure_lt_top).ne
-  exact exists_eLpNormWkp_succ_le_of_ae_eq hΩ
-    ((isCompact_Icc.reProdIm isCompact_Icc).of_isClosed_subset isClosed_closure hcl) hUΩ hq k K
+  have hcpt : IsCompact (closure (Ioo (-1 : ℝ) 1 ×ℂ Icc 0 1)) := by
+    rw [closure_Ioo_reProdIm_Icc]
+    exact isCompact_Icc.reProdIm isCompact_Icc
+  simpa only [coe_windowRectangle] using
+    exists_eLpNormWkp_succ_le_of_ae_eq volume_windowRectangle_ne_top hcpt
+      closure_Ioo_reProdIm_Icc_subset_windowRectangle hq k K
 
 /-! ### Periodic windows -/
 

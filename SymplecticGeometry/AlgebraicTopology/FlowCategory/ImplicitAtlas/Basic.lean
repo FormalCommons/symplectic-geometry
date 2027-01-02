@@ -397,7 +397,7 @@ open Classical CellLikeStratification in
 product of the relabellings of the two atlases along `g₁` and `g₂`, transported along
 `D.prodHomeomorph h s₁ s₂`, is isomorphic to the atlas over the product stratum relabelled along
 `(g₁.sumMap g₂).trans prodInclusion`. It is `𝒜.isoProd h s₁ s₂` relabelled along `g₁.sumMap g₂`
-(`Iso.relabel`), composed with `relabelProdIso`, `transport_relabel` and `relabelRelabelIso`; its
+(`Iso.relabel`), composed with `relabelProdIso`, `transportRelabelIso` and `relabelRelabelIso`; its
 order isomorphism is that of `𝒜.isoProd h s₁ s₂` (`isoProdRelabel_orderIso`). -/
 noncomputable def isoProdRelabel (g₁ : A₁ ↪ Stratum.atlasIndex 𝒜.Abar s₁.val)
     (g₂ : A₂ ↪ Stratum.atlasIndex 𝒜.Abar s₂.val)
@@ -412,10 +412,36 @@ noncomputable def isoProdRelabel (g₁ : A₁ ↪ Stratum.atlasIndex 𝒜.Abar s
   have hP := D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂
   have hc := ((𝒜.atlas t₁ s₁).prod (𝒜.atlas t₂ s₂)).iUnion_footprint_transport_map _ hprod _ hP
   ((relabelProdIso _ _ (𝒜.strat t₁ s₁) (𝒜.strat t₂ s₂) h₁ h₂ hprod).symm.transport _ hP hP).trans <|
-    (Iso.ofEq (transport_relabel ((𝒜.strat t₁ s₁).prod (𝒜.strat t₂ s₂)) _ hprod _ hP)).trans <|
+    (((𝒜.strat t₁ s₁).prod (𝒜.strat t₂ s₂)).transportRelabelIso _ hprod _ hP).trans <|
     ((𝒜.isoProd h s₁ s₂).relabel _ hc).trans <|
     (𝒜.strat t _).relabelRelabelIso _ _ (𝒜.iUnion_footprint_prodInclusion h s₁ s₂)
       ((𝒜.isoProd h s₁ s₂).toIso.iUnion_footprint_eq_univ hc)
+
+open Classical CellLikeStratification in
+/-- `isoProdRelabel` is `𝒜.isoProd h s₁ s₂` relabelled along `g₁.sumMap g₂`, composed with
+`relabelProdIso`, `transportRelabelIso` and `relabelRelabelIso`. -/
+theorem isoProdRelabel_def (g₁ : A₁ ↪ Stratum.atlasIndex 𝒜.Abar s₁.val)
+    (g₂ : A₂ ↪ Stratum.atlasIndex 𝒜.Abar s₂.val)
+    (h₁ : ⋃ I : Finset A₁, (𝒜.atlas t₁ s₁).footprint (I.map g₁) = univ)
+    (h₂ : ⋃ I : Finset A₂, (𝒜.atlas t₂ s₂).footprint (I.map g₂) = univ) :
+    𝒜.isoProdRelabel h g₁ g₂ h₁ h₂ =
+      ((relabelProdIso _ _ (𝒜.strat t₁ s₁) (𝒜.strat t₂ s₂) h₁ h₂
+          (iUnion_footprint_map_sumMap_eq_univ _ _ _ _ h₁ h₂)).symm.transport _
+          (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)
+          (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
+        ((((𝒜.strat t₁ s₁).prod (𝒜.strat t₂ s₂)).transportRelabelIso _
+          (iUnion_footprint_map_sumMap_eq_univ _ _ _ _ h₁ h₂) _
+          (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
+        (((𝒜.isoProd h s₁ s₂).relabel _
+          (((𝒜.atlas t₁ s₁).prod (𝒜.atlas t₂ s₂)).iUnion_footprint_transport_map _
+            (iUnion_footprint_map_sumMap_eq_univ _ _ _ _ h₁ h₂) _
+            (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂))).trans
+        ((𝒜.strat t _).relabelRelabelIso _ _ (𝒜.iUnion_footprint_prodInclusion h s₁ s₂)
+          ((𝒜.isoProd h s₁ s₂).toIso.iUnion_footprint_eq_univ
+            (((𝒜.atlas t₁ s₁).prod (𝒜.atlas t₂ s₂)).iUnion_footprint_transport_map _
+              (iUnion_footprint_map_sumMap_eq_univ _ _ _ _ h₁ h₂) _
+              (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)))))) :=
+  (rfl)
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of `isoProdRelabel` is that of the third compatibility of `𝒜`. -/
@@ -430,7 +456,7 @@ theorem isoProdRelabel_orderIso (g₁ : A₁ ↪ Stratum.atlasIndex 𝒜.Abar s�
     ((congrArg OrderIso.symm (relabelProdIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
