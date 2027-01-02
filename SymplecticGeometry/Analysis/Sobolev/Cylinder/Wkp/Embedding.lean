@@ -50,6 +50,12 @@ smooth test sections to the inclusions `W^{k+1,p} ⊂ W^{1,r}` and `W^{k,p} ⊂ 
   the same one order up with values in `W^{1,r}` (`inclusionL_toWkp`): its value is
   `inclusionLpL F p r (k + 1)` (`valueL_inclusionL`), so it agrees with the value
   (`valueL_inclusionL_ae_eq`) and is injective (`inclusionL_injective`).
+* `SymplecticGeometry.CylinderSobolev.Wkp.continuousValue_inclusionL_ae_eq`: for `2 < r < ∞`,
+  which, for `p < ∞`, is possible exactly when `2 < (k + 1) p`, Tau Ceti's continuous value
+  `TauCeti.CylinderSobolev.continuousValue r` of `inclusionL F p r k x` is a continuous
+  representative of the value of `x`; for the class of a smooth test section `ξ` it is `ξ`, as
+  a bounded continuous function (`continuousValue_inclusionL_toWkp`) and at every point
+  (`coe_continuousValue_inclusionL_toWkp`).
 
 ## Proof
 
@@ -445,6 +451,40 @@ theorem inclusionL_injective (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k /
     Function.Injective (inclusionL F p r k) := fun x y hxy ↦
   inclusionLpL_injective hpr hr (ENNReal.inv_sub_natCast_div_two_le_of_le k.le_succ hk) <| by
     rw [← valueL_inclusionL hpr hr hk, ← valueL_inclusionL hpr hr hk, hxy]
+
+/-! ### The continuous value of `inclusionL`
+
+For `2 < r < ∞`, Tau Ceti's Sobolev embedding `continuousValue r : W1p F r →L[ℝ] (ℝ × ℝ →ᵇ F)`
+composed with `inclusionL F p r k` sends each element of `W^{k+1,p}` to a bounded continuous
+representative of its value. Such an exponent `r`, with `p ≤ r`, `2 < r` and
+`p⁻¹ - k / 2 ≤ r⁻¹`, exists for `p < ∞` exactly when `2 < (k + 1) p`. -/
+
+open TauCeti.CylinderSobolev (continuousValue testSectionToBCF)
+
+/-- For `2 < r < ∞`, the continuous value of the image under `inclusionL` of the class of a smooth
+test section `ξ` is `ξ`, as a bounded continuous function. -/
+theorem continuousValue_inclusionL_toWkp (hpr : p ≤ r) (hr : 2 < r) (hrt : r ≠ ∞)
+    (hk : p⁻¹ - k / 2 ≤ r⁻¹) (ξ : smoothTestSection F) :
+    continuousValue r (inclusionL F p r k (toWkp p (k + 1) ξ)) =
+      testSectionToBCF (Submodule.inclusion smoothTestSection_le_testSection ξ) := by
+  rw [inclusionL_toWkp hpr hrt hk, TauCeti.CylinderSobolev.continuousValue_toW1p hr hrt]
+
+/-- For `2 < r < ∞`, the continuous value of the image under `inclusionL` of the class of a smooth
+test section `ξ` is `ξ` at every point. -/
+theorem coe_continuousValue_inclusionL_toWkp (hpr : p ≤ r) (hr : 2 < r) (hrt : r ≠ ∞)
+    (hk : p⁻¹ - k / 2 ≤ r⁻¹) (ξ : smoothTestSection F) :
+    ⇑(continuousValue r (inclusionL F p r k (toWkp p (k + 1) ξ))) = (ξ : ℝ × ℝ → F) := by
+  rw [inclusionL_toWkp hpr hrt hk, TauCeti.CylinderSobolev.coe_continuousValue_toW1p hr hrt,
+    Submodule.coe_inclusion]
+
+/-- **The continuous representative of an element of `W^{k+1,p}`.** For `2 < r < ∞`, the
+continuous value of `inclusionL x` agrees almost everywhere on the strip with the value
+`toLpL x` of `x ∈ W^{k+1,p}`. -/
+theorem continuousValue_inclusionL_ae_eq (hpr : p ≤ r) (hr : 2 < r) (hrt : r ≠ ∞)
+    (hk : p⁻¹ - k / 2 ≤ r⁻¹) (x : Wkp F p (k + 1)) :
+    ⇑(continuousValue r (inclusionL F p r k x)) =ᵐ[stripMeasure] toLpL F p (k + 1) x :=
+  (TauCeti.CylinderSobolev.valueL_ae_eq_continuousValue hr hrt _).symm.trans
+    (valueL_inclusionL_ae_eq hpr hrt hk x)
 
 end Wkp
 
