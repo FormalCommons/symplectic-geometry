@@ -10,8 +10,9 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Algebra.Module.Equiv.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Pi
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Holomorphic functions as coordinates
@@ -24,9 +25,10 @@ type `ι`, whose differentials at `x` are jointly injective, read through a line
 `(ι → ℂ) ≃L[ℂ] E`, are holomorphic coordinates near `x`.
 
 Both results follow from Tau Ceti's holomorphic inverse function theorem,
-`MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv`, and its pull-back of charts along
-local diffeomorphisms, `IsLocalDiffeomorphAt.exists_mem_maximalAtlas_eventuallyEq`, applied to
-the identity chart of `E`.
+`MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv`, and from
+`IsLocalDiffeomorphAt.exists_mem_maximalAtlas_eqOn`, which makes a local diffeomorphism
+`M → E` a chart with source in a given neighbourhood. The second result computes the components
+of the differential of `y ↦ (h i y)ᵢ` with `MDifferentiableAt.mfderiv_apply_pi_apply`.
 
 ## Main results
 
@@ -65,20 +67,8 @@ theorem MDifferentiableOn.exists_mem_maximalAtlas_eqOn_of_injective_mfderiv {Φ 
   have hb : Bijective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) Φ x) :=
     ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank rfl
       (f := (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) Φ x).toLinearMap)).1 hinj⟩
-  obtain ⟨e', he', hxe', heq⟩ :=
-    (hΦ.isLocalDiffeomorphAt_of_bijective_mfderiv (n := n) hs hb
-      ).exists_mem_maximalAtlas_eventuallyEq
-      (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℂ, E)) (n := n) (Φ x))
-      (mem_chart_source E (Φ x))
-  -- Restrict `e'` to an open neighbourhood of `x` inside `W` on which it agrees with `Φ`.
-  obtain ⟨U, hUsub, hUo, hxU⟩ := mem_nhds_iff.1 (Filter.inter_mem hW heq)
-  refine ⟨e'.restr U, restr_mem_maximalAtlas _ he' hUo, ?_, ?_, fun y hy ↦ ?_⟩
-  · rw [e'.restr_source' U hUo]
-    exact ⟨hxe', hxU⟩
-  · rw [e'.restr_source' U hUo]
-    exact fun y hy ↦ (hUsub hy.2).1
-  · rw [e'.restr_source' U hUo] at hy
-    simpa using (hUsub hy.2).2
+  exact (hΦ.isLocalDiffeomorphAt_of_bijective_mfderiv (n := n) hs hb
+    ).exists_mem_maximalAtlas_eqOn hW
 
 namespace SymplecticGeometry
 
@@ -102,14 +92,8 @@ theorem exists_mem_maximalAtlas_eqOn_of_injective_mfderiv_pi {ι : Type*} [Finit
   have hGx : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G x := hG.mdifferentiableAt hs
   -- The differential of `G` has the differentials of the `h i` as components.
   have hcomp (v : TangentSpace 𝓘(ℂ, E) x) (i : ι) :
-      mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G x v i = mfderiv 𝓘(ℂ, E) 𝓘(ℂ) (h i) x v := by
-    have hi : h i = ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : ι ↦ ℂ) i ∘ G := by
-      funext y
-      simp [G]
-    rw [hi, mfderiv_comp_apply x (ContinuousLinearMap.proj i).mdifferentiableAt hGx,
-      ContinuousLinearMap.mfderiv_eq]
-    -- `proj_apply` does not rewrite here: the vector lies in a tangent space of `ι → ℂ`.
-    exact (ContinuousLinearMap.proj_apply (R := ℂ) i _).symm
+      mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G x v i = mfderiv 𝓘(ℂ, E) 𝓘(ℂ) (h i) x v :=
+    hGx.mfderiv_apply_pi_apply v i
   have hLG : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, E) (L' ∘ G) s :=
     L'.mdifferentiable.comp_mdifferentiableOn hG
   have hinj' : Injective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (L' ∘ G) x) := by
