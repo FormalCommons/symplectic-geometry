@@ -26,7 +26,7 @@ coordinates `Complex.neckExp ρ₀`.
 The representative is `MeasureTheory.Lp.linearLift ℝ (η.1 i)`, a representative chosen linearly in
 `η.1 i`, so that the map is linear on the nose and not only almost everywhere. Its weighted end
 norm is bounded by a constant times `‖η.1 i‖`:
-`SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le` bounds it by the `Lʳ`
+`SymplecticGeometry.endFormENorm_neckExpPullback_le` bounds it by the `Lʳ`
 norm of the one-form on the closed disc of radius `ρ₀`, and
 `GluingParam.exists_eLpNorm_cylinderNodeForm_le` bounds that by the `Lʳ` norm of the
 representative, which is that of `η.1 i`. This needs the hypotheses of that lemma: the Möbius
@@ -173,7 +173,7 @@ theorem exists_endFormENorm_cylinderNodeEndFun_le :
   calc _ ≤ ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) *
         eLpNorm (g.cylinderNodeForm hr Ψ Φ κ e (Lp.linearLift ℝ (η.1 i))) r
           (volume.restrict (closedBall 0 ρ₀)) :=
-        endFormENorm_comp_fderiv_neckExp_le hρ₀ hr0 hrt hmeas
+        endFormENorm_neckExpPullback_le hρ₀ hr0 hrt hmeas
     _ ≤ ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) *
         (C * eLpNorm (η.1 i) r stripMeasure) := by
         gcongr

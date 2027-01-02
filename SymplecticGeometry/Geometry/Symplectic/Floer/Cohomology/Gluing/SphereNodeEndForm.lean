@@ -41,7 +41,7 @@ has three steps.
 The bound follows the three steps: the pull-back to the disc, a continuous linear map, is bounded
 by its operator norm; the change of frame, if it is continuous on the compact disc, multiplies the
 `Lʳ` norm there by at most its supremum; and
-`SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le` passes from the disc to the end.
+`SymplecticGeometry.endFormENorm_neckExpPullback_le` passes from the disc to the end.
 
 Following [Pardon2016], §C.4 and §C.6, each old component is measured at its own scale, and the
 two sides of a node are read in one frame.
@@ -294,7 +294,7 @@ theorem exists_endFormENorm_sphereNodeDiscForm_le (hρ₀ : 0 < ρ₀) (hrtop : 
   obtain ⟨C, hC0, hC⟩ := exists_eLpNorm_sphereNodeDiscForm_le (r := r) hdom hT
   have hr0 : r ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ r)).ne'
   refine ⟨ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹ * C, by positivity, fun θ ↦ ?_⟩
-  refine (endFormENorm_comp_fderiv_neckExp_le hρ₀ hr0 hrtop
+  refine (endFormENorm_neckExpPullback_le hρ₀ hr0 hrtop
     (aestronglyMeasurable_sphereNodeDiscForm hdom hT θ)).trans ?_
   rw [mul_assoc (ρ₀ / _), ENNReal.ofReal_mul (by positivity)]
   exact mul_le_mul_right (hC θ) _

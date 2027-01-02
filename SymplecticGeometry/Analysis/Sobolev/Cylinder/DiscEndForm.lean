@@ -31,15 +31,15 @@ condition the converse fails: a form that vanishes on the radial direction `-z` 
 
 ## Main results
 
-* `SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le`: the weighted end norm of the
+* `SymplecticGeometry.endFormENorm_neckExpPullback_le`: the weighted end norm of the
   pull-back is at most `ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `η` on the disc.
 * `SymplecticGeometry.neckExpPullback_mem_endFormSpace`: hence, for `1 ≤ r < ∞`, the pull-back
   of a form that is almost everywhere strongly measurable with finite `Lʳ` norm on the disc lies
   in `SymplecticGeometry.endFormSpace F r δ`.
-* `SymplecticGeometry.eLpNorm_le_endFormENorm_comp_fderiv_neckExp`: if
+* `SymplecticGeometry.eLpNorm_le_endFormENorm_neckExpPullback`: if
   `‖η z (w i)‖ ≤ K ‖η z w‖` for almost every `z` of the disc and all `w`, the `Lʳ` norm of `η` on
   the disc is at most `(1 + K) (2π ρ₀²)^{1/r} / ρ₀` times the weighted end norm of the pull-back.
-* `SymplecticGeometry.eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_isComplexAntilinear`: its
+* `SymplecticGeometry.eLpNorm_le_endFormENorm_neckExpPullback_of_isComplexAntilinear`: its
   case `K = ‖T‖` for a form that is complex antilinear from multiplication by `i` to `T`.
 
 Pointwise, `‖η z‖ ‖z‖ ≤ ‖η z (-z)‖ + ‖η z (-z i)‖` by
@@ -75,6 +75,7 @@ def neckExpPullback : (ℂ → ℂ →L[ℝ] F) →ₗ[ℝ] ℝ × ℝ → ℝ �
   map_add' _ _ := funext fun _ ↦ ContinuousLinearMap.add_comp _ _ _
   map_smul' _ _ := funext fun _ ↦ ContinuousLinearMap.smul_comp _ _ _
 
+@[simp]
 theorem neckExpPullback_apply (η : ℂ → ℂ →L[ℝ] F) (q : ℝ × ℝ) :
     neckExpPullback F ρ₀ η q = η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q :=
   (rfl)
@@ -84,7 +85,7 @@ theorem neckExpPullback_apply (η : ℂ → ℂ →L[ℝ] F) (q : ℝ × ℝ) :
 disc of radius `ρ₀` about `0`. Then the weighted end norm of its pull-back
 `q ↦ η z ∘ D neckExp ρ₀ q`, at `z = neckExp ρ₀ q`, is at most `ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ`
 norm of `η` on the disc. -/
-theorem endFormENorm_comp_fderiv_neckExp_le (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0) (hp : p ≠ ∞)
+theorem endFormENorm_neckExpPullback_le (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0) (hp : p ≠ ∞)
     {η : ℂ → ℂ →L[ℝ] F} (hη : AEStronglyMeasurable η (volume.restrict (closedBall 0 ρ₀))) :
     endFormENorm p (1 - 2 / p.toReal) (neckExpPullback F ρ₀ η) ≤
       ENNReal.ofReal (ρ₀ / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹) *
@@ -104,7 +105,7 @@ theorem neckExpPullback_mem_endFormSpace [Fact (1 ≤ p)] (hρ₀ : 0 < ρ₀) (
     (hfin : eLpNorm η p (volume.restrict (closedBall 0 ρ₀)) ≠ ∞) :
     neckExpPullback F ρ₀ η ∈ endFormSpace F p (1 - 2 / p.toReal) :=
   mem_endFormSpace_iff.2 <| ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
-    (endFormENorm_comp_fderiv_neckExp_le hρ₀ (zero_lt_one.trans_le Fact.out).ne' hp hη)
+    (endFormENorm_neckExpPullback_le hρ₀ (zero_lt_one.trans_le Fact.out).ne' hp hη)
 
 /-- **A one-form on the disc is bounded by the weighted end norm of its pull-back**, when its
 value on each `w` controls its value on `w i`. Let `0 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, `K` a
@@ -112,7 +113,7 @@ real number, and `η` a one-form, almost everywhere strongly measurable on the c
 `ρ₀` about `0`, with `‖η z (w i)‖ ≤ K ‖η z w‖` for almost every `z` of the disc and every `w`.
 Then the `Lʳ` norm of `η` on the disc is at most `(1 + K) (2π ρ₀²)^{1/r} / ρ₀` times the weighted
 end norm of its pull-back `q ↦ η z ∘ D neckExp ρ₀ q`, at `z = neckExp ρ₀ q`. -/
-theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0) (hp : p ≠ ∞)
+theorem eLpNorm_le_endFormENorm_neckExpPullback (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0) (hp : p ≠ ∞)
     {η : ℂ → ℂ →L[ℝ] F} (hη : AEStronglyMeasurable η (volume.restrict (closedBall 0 ρ₀)))
     {K : ℝ} (hK : ∀ᵐ z ∂volume.restrict (closedBall 0 ρ₀),
       ∀ w : ℂ, ‖η z (w * Complex.I)‖ ≤ K * ‖η z w‖) :
@@ -161,7 +162,7 @@ multiplication by `i` on `ℂ` to `T`: `η z (i w) = -T (η z w)`. Then the `Lʳ
 disc is at most `(1 + ‖T‖) (2π ρ₀²)^{1/r} / ρ₀` times the weighted end norm of its pull-back
 `q ↦ η z ∘ D neckExp ρ₀ q`, at `z = neckExp ρ₀ q`. No condition on `T`, such as `T² = -1`, is
 needed. -/
-theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_isComplexAntilinear (hρ₀ : 0 < ρ₀)
+theorem eLpNorm_le_endFormENorm_neckExpPullback_of_isComplexAntilinear (hρ₀ : 0 < ρ₀)
     (hp0 : p ≠ 0) (hp : p ≠ ∞) {η : ℂ → ℂ →L[ℝ] F}
     (hη : AEStronglyMeasurable η (volume.restrict (closedBall 0 ρ₀))) {T : F →L[ℝ] F}
     (hanti : ∀ᵐ z ∂volume.restrict (closedBall 0 ρ₀),
@@ -170,7 +171,7 @@ theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_isComplexAntilinear (hρ�
     eLpNorm η p (volume.restrict (closedBall 0 ρ₀)) ≤
       ENNReal.ofReal ((1 + ‖T‖) * (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
         endFormENorm p (1 - 2 / p.toReal) (neckExpPullback F ρ₀ η) :=
-  eLpNorm_le_endFormENorm_comp_fderiv_neckExp hρ₀ hp0 hp hη (by
+  eLpNorm_le_endFormENorm_neckExpPullback hρ₀ hp0 hp hη (by
     filter_upwards [hanti] with z hz w
     have h := hz.apply w
     simp only [ContinuousLinearMap.coe_coe, lsmul_apply, smul_eq_mul] at h
