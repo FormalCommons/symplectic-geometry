@@ -1123,8 +1123,8 @@ theorem isSymplectic_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfil
       (Subtype.val : hψ.targetOpens → Blowup hN.blowupChart) contMDiff_subtypeVal _)
     rw [hψ.mpullback_subtypeVal_eq_of_eq_on_ballLift
       (hψ.normalizedBlowupForm_eq_on_ballLift hh)]
-    exact (D.symm.isLocalDiffeomorph.isSymplectic_mpullback_iff D.symm.surjective).2
-      (((isKahler_profileForm n hh).isSymplectic).mpullback_subtype_val _)
+    exact (((isKahler_profileForm n hh).isSymplectic).mpullback_subtype_val
+      _).isSymplectic_mpullback_of_isLocalDiffeomorph D.symm.isLocalDiffeomorph
   · -- As above, `change` states the goal on `![U, W] 1 = W`.
     change SmoothTwoForm.IsSymplectic (SmoothForm.mpullback
       (Subtype.val : W → Blowup hN.blowupChart) contMDiff_subtypeVal _)
