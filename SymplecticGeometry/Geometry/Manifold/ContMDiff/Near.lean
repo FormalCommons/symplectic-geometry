@@ -96,8 +96,8 @@ theorem contMDiffNear_iff :
 /-- A function is `C^n` near `V` exactly when it is `C^n` on a neighbourhood of `V`. -/
 theorem contMDiffNear_iff_nhdsSet :
     ContMDiffNear I I' n f V ↔ ∃ U ∈ 𝓝ˢ V, ContMDiffOn I I' n f U :=
-  (((hasBasis_nhdsSet V).exists_iff fun _ _ hst hf ↦ hf.mono hst).trans
-    (exists_congr fun _ ↦ and_assoc)).symm
+  contMDiffNear_iff.trans <| (exists_congr fun _ ↦ and_assoc.symm).trans
+    ((hasBasis_nhdsSet V).exists_iff fun _ _ hst hf ↦ hf.mono hst).symm
 
 /-- A function `C^n` near `V` is `C^n` near any smaller set. -/
 theorem ContMDiffNear.mono (hf : ContMDiffNear I I' n f V) (hWV : W ⊆ V) :
@@ -196,8 +196,8 @@ theorem mdifferentiableNear_iff :
 of `V`. -/
 theorem mdifferentiableNear_iff_nhdsSet :
     MDifferentiableNear I I' f V ↔ ∃ U ∈ 𝓝ˢ V, MDifferentiableOn I I' f U :=
-  (((hasBasis_nhdsSet V).exists_iff fun _ _ hst hf ↦ hf.mono hst).trans
-    (exists_congr fun _ ↦ and_assoc)).symm
+  mdifferentiableNear_iff.trans <| (exists_congr fun _ ↦ and_assoc.symm).trans
+    ((hasBasis_nhdsSet V).exists_iff fun _ _ hst hf ↦ hf.mono hst).symm
 
 /-- A function differentiable near `V` is differentiable near any smaller set. -/
 theorem MDifferentiableNear.mono (hf : MDifferentiableNear I I' f V) (hWV : W ⊆ V) :
