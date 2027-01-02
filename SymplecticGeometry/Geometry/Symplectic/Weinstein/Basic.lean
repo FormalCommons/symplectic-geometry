@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
@@ -156,23 +157,22 @@ closed, hence compact, subset of `W`. The inclusion of the interior is a local d
 restriction of `f`, in a compact subset of the interior, and so finitely many by
 `SymplecticGeometry.IsGeneralizedMorse.finite_criticalPoints_inter`.
 
-For a regular sublevel `W = {f ≤ c}` of a Weinstein structure, Tau Ceti's
-`TauCeti.boundary_scalarRegularSublevel` and `TauCeti.interior_scalarRegularSublevel` identify
-`∂W` with the level and the interior with `{f < c}`. The level is regular, so `df ≠ 0` there and
-the gradient-like field increases `f` along it
-(`IsGradientLike.mvfderiv_apply_pos_of_isRegularValue`);
-this gives the boundary condition and, through
-`SymplecticGeometry.isStrongFilling_scalarRegularSublevel`, the Liouville domain. On the interior,
-the inclusion into `M` is a local diffeomorphism
+A regular sublevel `W = {f ≤ c}` is a Weinstein domain as soon as the conditions hold on an open
+set `U` that contains it, the field being gradient-like for `f` on the open submanifold `U`.
+Tau Ceti's `TauCeti.boundary_scalarRegularSublevel` and `TauCeti.interior_scalarRegularSublevel`
+identify `∂W` with the level and the interior with `{f < c}`. The value `c` stays regular for the
+restriction of `f` to `U` (`IsRegularValue.restrict`), so the field increases `f` along the level
+(`IsGradientLike.mvfderiv_apply_pos_of_isRegularValue`), and the field on `U` and on `M` agree
+there. This gives the boundary condition and, through
+`SymplecticGeometry.isStrongFilling_scalarRegularSublevel_of_subset`, the Liouville domain. On the
+interior, the inclusion `Φ` into `M` is a local diffeomorphism
 (`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`), whose differential is that of
-the inclusion of `W` (`ModelWithCorners.mfderiv_comp_subtypeVal_interior`), and the restricted
-function and field stay generalized Morse and gradient-like by
-`SymplecticGeometry.isGeneralizedMorse_comp_of_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
-Only the points of the sublevel are used, so the conditions are asked on an open set `U` that
-contains it: the field is gradient-like on the open submanifold `U`, and the inclusion of the
-interior factors through `U`, with the same differential
-(`TauCeti.Manifold.mfderiv_subtype_val_comp_apply`); the Liouville domain comes from
-`SymplecticGeometry.isStrongFilling_scalarRegularSublevel_of_subset`.
+the inclusion of `W` (`ModelWithCorners.mfderiv_comp_subtypeVal_interior`). It factors through a
+map `Ψ` into `U`, again a local diffeomorphism (`IsLocalDiffeomorph.subtypeVal_comp_iff`) with
+the same differential (`TauCeti.Manifold.mfderiv_subtype_val_comp_apply`). So the restricted
+function is generalized Morse by `SymplecticGeometry.isGeneralizedMorse_comp_of_isLocalDiffeomorph`
+along `Φ`, and the restricted field is gradient-like by `IsGradientLike.mpullback` along `Ψ`. For a
+Weinstein structure, `U` is all of `M`, and `IsGradientLike.restrict` gives the field on it.
 
 ## References
 
@@ -740,9 +740,7 @@ theorem isWeinsteinDomain_scalarRegularSublevel_of_subset {n : ℕ} (hn : finran
   -- On the level `f⁻¹(c)`, inside `U`, the differential of `f` is nonzero, so `X` increases `f`.
   have hpos (x : M) (hx : f x = c) : 0 < mvfderiv 𝓘(ℝ, E) f x (X x) := by
     have hxU : x ∈ U := hfU (le_of_eq hx)
-    have h := hXf.mvfderiv_apply_pos (x := ⟨x, hxU⟩) fun hcr ↦
-      (isRegularPoint_iff_notMem_criticalPoints.1 (hc.isRegularPoint hx))
-        (mem_criticalPoints_comp_subtypeVal.1 hcr)
+    have h := hXf.mvfderiv_apply_pos_of_isRegularValue (hc.restrict U) (x := ⟨x, hxU⟩) hx
     rw [← VectorField.mpullback_subtypeVal_apply X ⟨x, hxU⟩, ← Function.comp_def f Subtype.val,
       VectorField.mvfderiv_comp_apply_mpullback ((hf x).mdifferentiableAt (by simp))
         (isInvertible_mfderiv_subtype_val _)] at h
@@ -758,15 +756,13 @@ theorem isWeinsteinDomain_scalarRegularSublevel_of_subset {n : ℕ} (hn : finran
   -- The same map `Ψ`, into the open set `U`; its differential is that of `Φ`.
   have hΦU (x) : Φ x ∈ U := hfU (x : {x | f x ≤ c}).property
   set Ψ : (𝓡∂ (n + 1)).interior {x | f x ≤ c} → U := fun x ↦ ⟨Φ x, hΦU x⟩
-  have hΨ : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) (⊤ : ℕ∞) Ψ :=
-    (ContMDiff.subtypeVal_comp_iff U Ψ).1 hΦ.contMDiff
+  have hΨl : IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) (⊤ : ℕ∞) Ψ :=
+    IsLocalDiffeomorph.subtypeVal_comp_iff.1 hΦ
+  have hΨ := hΨl.contMDiff
+  have hΨinv (x) := (hΨl x).isInvertible_mfderiv (by simp)
   have hdΨ (x) (v) : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Ψ x v =
       mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Φ x v :=
     (TauCeti.Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) v).symm
-  have hΨinv (x) : (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Ψ x).IsInvertible := by
-    rw [show mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Ψ x = _ from
-      ContinuousLinearMap.ext (hdΨ x)]
-    exact (hΦ x).isInvertible_mfderiv (by simp)
   refine ⟨isStrongFilling_scalarRegularSublevel_of_subset hn hω hf hc U.isOpen hfU hX hXω hpos,
     hf.comp hι, fun x hx ↦ by rwa [hbd] at hx, fun x hx ↦ ?_, fun x hx ↦ ?_,
     isGeneralizedMorse_comp_of_isLocalDiffeomorph hf hΦ fun x ↦ hcrit _ (hΦU x), ?_⟩
@@ -801,15 +797,12 @@ theorem isWeinsteinDomain_scalarRegularSublevel {n : ℕ} (hn : finrank ℝ E = 
         (by simp) hW.isGeneralizedMorse.contMDiff) ω)
       (VectorField.mpullback (𝓡∂ (n + 1)) 𝓘(ℝ, E) Subtype.val X)
       (fun x : {x | f x ≤ c} ↦ f x) c := by
-  -- The conditions hold on `U = M`; the field restricts to it unchanged.
-  have hXU : IsGradientLike (fun x : (⊤ : TopologicalSpace.Opens M) ↦ f x) fun x ↦ X x := by
-    refine (congrArg (IsGradientLike _) (funext fun x ↦ ?_)).mp
-      (hW.isGradientLike.mpullback contMDiff_subtypeVal isInvertible_mfderiv_subtype_val)
-    exact VectorField.mpullback_subtypeVal_apply X x
+  -- The conditions hold on `U = M`.
   exact isWeinsteinDomain_scalarRegularSublevel_of_subset hn hW.isSymplectic
     hW.isGeneralizedMorse.contMDiff hc (U := ⊤) (subset_univ _) hW.contMDiff_field.contMDiffOn
     (fun x _ ↦ congrFun (isLiouvilleVectorField_iff.1 hW.isLiouvilleVectorField) x)
-    (fun x _ ↦ (isGeneralizedMorse_iff.1 hW.isGeneralizedMorse).2 x) hXU
+    (fun x _ ↦ (isGeneralizedMorse_iff.1 hW.isGeneralizedMorse).2 x)
+    (hW.isGradientLike.restrict ⊤)
 
 end IsWeinsteinStructure
 

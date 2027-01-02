@@ -17,17 +17,21 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 /-!
 # Regular sublevels of Liouville fields are strong fillings
 
-Let `σ` be a symplectic form on a boundaryless manifold `M`, `X` a smooth Liouville vector field
-of `σ`, and `c` a regular value of a smooth function `f : M → ℝ` such that `df(X) > 0` along the
-level `f⁻¹(c)`. Then the sublevel `W = {f ≤ c}`, a manifold with boundary for Tau Ceti's atlas
+Let `σ` be a symplectic form on a boundaryless manifold `M`, `c` a regular value of a smooth
+function `f : M → ℝ`, and `X` a vector field that, on an open set `U` containing `{f ≤ c}`, is
+smooth and satisfies `L_X σ = σ`, with `df(X) > 0` along the level `f⁻¹(c)`. Then the sublevel
+`W = {f ≤ c}`, a manifold with boundary for Tau Ceti's atlas
 `TauCeti.scalarRegularSublevelChartedSpace`, with the pull-back of `σ` along the inclusion
 `ι : W → M` and the pull-back of `X`, is a strong filling, Liouville on all of `W`.
 
 The differential of `ι` is invertible at every point, also on the boundary
 (`TauCeti.isInvertible_mfderiv_subtypeVal_scalarRegularSublevel`). So `ι^*σ` is symplectic
-(`TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.isSymplectic_mpullback`), the
-pulled-back field is smooth (`ContMDiff.mpullback_vectorField`) and `ι`-related to `X`, hence
-Liouville for `ι^*σ` (`TauCeti.IsLiouvilleVectorField.mpullback`). Along the boundary, which is
+(`TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.isSymplectic_mpullback`). The
+inclusion maps `W` into `U`, where `X` is smooth, so the pulled-back field is smooth at every
+point (`ContMDiffAt.mpullback_vectorField_preimage`). It is `ι`-related to `X`, and near each
+point of `W` the map `ι` lands in `U`, so at each point the Lie derivative of `ι^*σ` along it is
+the pull-back of `L_X σ = σ` (`TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`),
+which makes it Liouville for `ι^*σ`. Along the boundary, which is
 the level (`TauCeti.boundary_scalarRegularSublevel`), a tangent vector of `W` points outward
 exactly when `df` is positive on its image under `dι`
 (`TauCeti.isOutwardPointing_scalarRegularSublevel_iff_mfderiv`), and `dι` sends the pulled-back
