@@ -26,16 +26,13 @@ relative cone of `N`.
   `deformationSliceBoundaryHomeomorph`, is `-1` times the projection of the cone onto its
   boundary term, followed by `boundaryPartialSliceComplexShiftIso`, the identification of `H⁰`
   with `H_n` and the inclusion of the invariant chains of the boundary atlas.
-* `CochainComplex.mappingCone`'s
-  `homologyMap_map_comp_map_comp_triangle_mor₃_comp_extendHomologyIso_hom` and
-  `SymplecticGeometry.homologyMap_comp_eqToHom_comp_relativeConeHomologyZeroδ_app` are the
-  naturality of the connecting maps of mapping cones in maps of cones, for extended complexes.
-* `homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_extendHomologyIso_hom` gives the sign:
-  it is Tau Ceti's
-  `TauCeti.ImplicitAtlas.homologyMap_invariantChainsFunctorReindexIso_hom_app_comp_shiftIso_hom_app`
-  for the reindexing by `-1`, in degree `0`.
 
-The sign `-1` agrees with that of `boundaryPartialSliceComplexShiftIso_hom_app_f` in degree `0`.
+The proof moves the maps of cones past the connecting maps
+(`CochainComplex.mappingCone`'s
+`homologyMap_map_comp_map_comp_triangle_mor₃_comp_extendHomologyIso_hom` and
+`SymplecticGeometry.homologyMap_comp_eqToHom_comp_relativeConeHomologyZeroδ_app`); the sign `-1`
+is that of `boundaryPartialSliceComplexShiftIso` in degree `0`
+(`homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_extendHomologyIso_hom`).
 
 ## References
 
@@ -52,78 +49,6 @@ open CategoryTheory Limits Opposite Set Module TopologicalSpace TauCeti
 
 universe w
 
-namespace CochainComplex.mappingCone
-
-/-- **Maps of mapping cones and the connecting map on `H⁰`, for extended complexes.** Let
-`i : L_b.extend e ⟶ X₂` and `i' : C_b.extend e ⟶ X₂'` be maps out of extensions of chain complexes
-along `e = ComplexShape.embeddingUpIntLE p`, with `e n = 1`, and let two commutative squares give
-maps of mapping cones `cone i ⟶ cone j ⟶ cone i'` whose first components compose to the extension of
-`a₀ : L_b ⟶ C_b`. Then on `H⁰` the two maps of cones followed by the third map of the triangle of
-`i'`, the identification of `H⁰` of a shift with `H¹` and `H¹(C_b.extend e) ≅ H_n(C_b)`, are the
-third map of the triangle of `i`, the same identifications for `L_b`, and `H_n(a₀)`. -/
-theorem homologyMap_map_comp_map_comp_triangle_mor₃_comp_extendHomologyIso_hom {A' : Type*}
-    [Category A'] [Abelian A'] {p : ℤ} {n : ℕ}
-    (h1 : (ComplexShape.embeddingUpIntLE p).f n = 1) (Lb Cb : ChainComplex A' ℕ)
-    {X₂ W₁ W₂ X₂' : CochainComplex A' ℤ}
-    (i : Lb.extend (ComplexShape.embeddingUpIntLE p) ⟶ X₂)
-    (j : W₁ ⟶ W₂) (i' : Cb.extend (ComplexShape.embeddingUpIntLE p) ⟶ X₂')
-    (a : Lb.extend (ComplexShape.embeddingUpIntLE p) ⟶ W₁) (b : X₂ ⟶ W₂)
-    (c : i ≫ b = a ≫ j) (a' : W₁ ⟶ Cb.extend (ComplexShape.embeddingUpIntLE p))
-    (b' : W₂ ⟶ X₂')
-    (c' : j ≫ b' = a' ≫ i') (a₀ : Lb ⟶ Cb)
-    (ha : a ≫ a' = HomologicalComplex.extendMap a₀ (ComplexShape.embeddingUpIntLE p))
-    {V : A'} (f : Cb.homology n ⟶ V) :
-    HomologicalComplex.homologyMap (CochainComplex.mappingCone.map i j a b c) 0 ≫
-        HomologicalComplex.homologyMap (CochainComplex.mappingCone.map j i' a' b' c') 0 ≫
-        HomologicalComplex.homologyMap (CochainComplex.mappingCone.triangle i').mor₃ 0 ≫
-        ((HomologicalComplex.homologyFunctor A' (ComplexShape.up ℤ) 0).shiftIso 1 0 1
-          (add_zero 1)).hom.app (Cb.extend (ComplexShape.embeddingUpIntLE p)) ≫
-        (Cb.extendHomologyIso (ComplexShape.embeddingUpIntLE p) h1).hom ≫ f =
-      HomologicalComplex.homologyMap (CochainComplex.mappingCone.triangle i).mor₃ 0 ≫
-        ((HomologicalComplex.homologyFunctor A' (ComplexShape.up ℤ) 0).shiftIso 1 0 1
-          (add_zero 1)).hom.app (Lb.extend (ComplexShape.embeddingUpIntLE p)) ≫
-        (Lb.extendHomologyIso (ComplexShape.embeddingUpIntLE p) h1).hom ≫
-        HomologicalComplex.homologyMap a₀ n ≫ f := by
-  rw [← HomologicalComplex.homologyMap_comp_assoc, ← CochainComplex.mappingCone.map_comp,
-    CochainComplex.mappingCone.map_congr rfl rfl ha rfl, eqToHom_refl, eqToHom_refl,
-    Category.id_comp, Category.comp_id,
-    homologyMap_map_comp_triangle_mor₃_assoc _ _ _ _ _ 0 1 (add_zero 1),
-    HomologicalComplex.extendHomologyIso_hom_naturality_assoc]
-
-end CochainComplex.mappingCone
-
-namespace SymplecticGeometry
-
-/-- The connecting morphism `relativeConeHomologyZeroδ` of the relative cone of `N ⊆ M` in degree
-`p = n + 1`, precomposed with a map `φ` into the cone read in degree `p` and the identification of
-the cones in degrees `p` and `n + 1`, is `H⁰(φ)` followed by the third map of the triangle of the
-cone, the identification of `H⁰` of a shift with `H¹` and `HomologicalComplex.extendHomologyIso`
-in degree `p`. -/
-theorem homologyMap_comp_eqToHom_comp_relativeConeHomologyZeroδ_app {A' : Type*} [Category A']
-    [HasCoproducts.{w} A'] [Abelian A'] (R : A')
-    {M : Type w} [TopologicalSpace M] {Y : TopCat.{w}} (N : Set M) (Z : Compacts Y →o Set M)
-    (n : ℕ) {p : ℤ} (hp : p = n + 1) (K : (Compacts Y)ᵒᵖ) {Q : CochainComplex A' ℤ}
-    (φ : Q ⟶ CochainComplex.mappingCone ((relativeConeInclusion R N Z p).app K))
-    {V : A'} (f : (localChainComplex R (relativeConeSupportOf N Z K.unop)).homology n ⟶ V) :
-    HomologicalComplex.homologyMap ((φ : Q ⟶ (relativeConeKPresheafOf R N Z p).obj K) ≫
-        eqToHom (congrArg (fun p ↦ (relativeConeKPresheafOf R N Z p).obj K) hp)) 0 ≫
-        (relativeConeHomologyZeroδ R N Z n).app K ≫ f =
-      HomologicalComplex.homologyMap φ 0 ≫
-      HomologicalComplex.homologyMap (CochainComplex.mappingCone.triangle
-          ((relativeConeInclusion R N Z p).app K)).mor₃ 0 ≫
-        ((HomologicalComplex.homologyFunctor A' (ComplexShape.up ℤ) 0).shiftIso 1 0 1
-          (add_zero 1)).hom.app _ ≫
-        ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
-          (ComplexShape.embeddingUpIntLE p)
-          (by rw [ComplexShape.embeddingUpIntLE_f]; omega)).hom ≫
-        f := by
-  subst hp
-  erw [Category.comp_id, relativeConeHomologyZeroδ_app]
-  exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
-    (Category.assoc _ _ _)))
-
-end SymplecticGeometry
-
 namespace TauCeti.ImplicitAtlasWithBoundary
 
 open ImplicitAtlas ImplicitAtlas.Core SymplecticGeometry
@@ -137,63 +62,11 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k]
 
 omit [DecidableEq A] [∀ α, Finite (Γ α)] in
-/-- **The sign of the boundary reindexing on `H⁰`.** For the invariant chains `L` of a pair with an
-action of `Γ_B` and `n` the dimension in cochain degree `0` for the virtual dimension `d - 1`, the
-inverse of Tau Ceti's reindexing `boundaryInvariantChainsShiftIso` on `H⁰`, followed by the
-identification of `H⁰` of the extension of `L` in the degrees `d - 1 + m_B - •` with `H_n(L)`, is
-`-1` times the identification of `H⁰` of the shift with `H¹` followed by that of `H¹` of the
-extension in the degrees `d + m_B - •` with `H_n(L)`. -/
-theorem homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_extendHomologyIso_hom
-    {B : Finset A} (P : SingleObj ((α : B) → Γ α) ⥤ TopPair.{w}) {n : ℕ}
-    (h0 : (ComplexShape.embeddingUpIntLE (d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 0)
-    (h1 : (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 1) :
-    HomologicalComplex.homologyMap ((boundaryInvariantChainsShiftIso ρ k B d).inv.app P) 0 ≫
-        ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
-          P)).extendHomologyIso _ h0).hom =
-      -(((HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).shiftIso
-          (1 : ℤ) 0 1 (add_zero 1)).hom.app
-          ((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj P) ≫
-        ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
-          P)).extendHomologyIso _ h1).hom) := by
-  have L := homologyMap_invariantChainsFunctorReindexIso_hom_app_comp_shiftIso_hom_app ρ k B (-1)
-    (by omega) P h0 h1 (by norm_num)
-  rw [show ((-1 : ℤ) * 1).negOnePow = -1 by decide, Units.neg_smul, one_smul] at L
-  refine (Iso.inv_comp_eq (HomologicalComplex.homologyMapIso
-    ((boundaryInvariantChainsShiftIso ρ k B d).app P) 0)).2 ?_
-  refine Eq.symm ((congrArg Neg.neg ((Category.assoc _ _ _).symm.trans
-    (congrArg (· ≫ ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
-      P)).extendHomologyIso _ h1).hom) L))).trans ?_)
-  exact (congrArg Neg.neg (Preadditive.neg_comp _ _)).trans ((neg_neg _).trans
-    ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Iso.inv_hom_id _)).trans
-      (Category.comp_id _))))
-
-/-- The chain map induced by the inverse of the isomorphism of pairs
-`deformationSliceBoundaryPairIso` is the map of local chains induced by the inverse of
-`deformationSliceBoundaryHomeomorph`. A step of
-`homologyMap_map_comp_relativeConeHomologyZeroδ_app_comp_localHomologyMap`. -/
-private theorem singularChainComplexMap_deformationSliceBoundaryPairIso_inv_app_app
-    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) :
-    TopPair.singularChainComplexMap
-        (((𝒜.deformationSliceBoundaryPairIso hIJ hJB).inv.app K).app (SingleObj.star _))
-        ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) =
-      localChainMap ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
-          (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB).symm.toContinuousMap
-          (𝒜.preimage_deformationSliceBoundaryHomeomorph_symm_deformationSliceSupportHom hIJ hJB
-            K.unop).subset := by
-  refine Eq.trans ?_ (localChainMap_def _ _ _).symm
-  refine congrArg (TopPair.singularChainComplexMap · _) ?_
-  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.ext_apply fun q ↦ ?_)
-  refine (𝒜.deformationSliceBoundaryPairIso_inv_app_app_fst_apply hIJ hJB K _ q).trans ?_
-  erw [TopPair.ofSubsetMap_fst_apply]
-  rfl
-
-omit [DecidableEq A] [∀ α, Finite (Γ α)] in
 /-- The inverse of the boundary reindexing followed by the map of invariant chains along
 `τ : P ⟶ P'`, then the identification with `H_n` of the invariant chains of `P'` and the inclusion
-into the
-relative chains of `P'`, is `-1` times the identification of `H⁰` of the shift with `H_n` of the
-invariant chains of `P`, followed by the inclusion into the relative chains of `P` and the map
-induced by `τ`. A step of
+into the relative chains of `P'`, is `-1` times the identification of `H⁰` of the shift with `H_n`
+of the invariant chains of `P`, followed by the inclusion into the relative chains of `P` and the
+map induced by `τ`. A step of
 `homologyMap_map_comp_relativeConeHomologyZeroδ_app_comp_localHomologyMap`. -/
 private theorem homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_map_comp
     {B : Finset A} {P P' : SingleObj ((α : B) → Γ α) ⥤ TopPair.{w}} (τ : P ⟶ P') {n : ℕ}
@@ -215,16 +88,12 @@ private theorem homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_map_com
         TopPair.singularChainComplexMap (τ.app (SingleObj.star _))
           ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))) n) := by
   rw [HomologicalComplex.homologyMap_comp, Category.assoc, invariantChainsFunctor_map]
+  -- `rw` cannot match `extendHomologyIso_hom_naturality`: the source of the map of invariant
+  -- chains is `(invariantChainsFunctor ρ k B _).obj P`, which is the extension of the limit of
+  -- the diagonal action only by definition.
   erw [HomologicalComplex.extendHomologyIso_hom_naturality_assoc]
-  have hc : lim.map (TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B) τ) ≫
-      limit.π _ (SingleObj.star _) ≫ eqToHom (TopPair.diagonalChainAction_obj_eq _ _) =
-      limit.π _ (SingleObj.star _) ≫ eqToHom (TopPair.diagonalChainAction_obj_eq _ _) ≫
-        TopPair.singularChainComplexMap (τ.app (SingleObj.star _))
-          ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) := by
-    rw [← Category.assoc, lim_map, limMap_π, Category.assoc,
-      TopPair.diagonalChainActionMap_app_comp_eqToHom]
-    rfl
-  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp, hc]
+  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp, lim_map,
+    TopPair.limMap_diagonalChainActionMap_π_comp_eqToHom, Category.assoc]
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
     (homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_extendHomologyIso_hom (ρ := ρ) k P
       h0 h1))).trans
@@ -295,11 +164,20 @@ theorem homologyMap_map_comp_relativeConeHomologyZeroδ_app_comp_localHomologyMa
     rw [ComplexShape.embeddingUpIntLE_f, ← natCast_finrank_pi_finset]; push_cast at hn; omega
   have hp : d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) = n + 1 := by
     rw [← natCast_finrank_pi_finset, ← hn, Nat.cast_succ]
+  -- Both sides start with the third map of the triangle of the cone on `H⁰`. First the
+  -- connecting morphism of the relative cone is unfolded after the change of degree, and the two
+  -- maps of cones are moved past the third map of the triangle; what is left is a square of maps
+  -- on `H_n` of the invariant chains, whose sign comes from the reindexing
+  -- (`homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_map_comp`), and whose map of
+  -- relative chains is the map of local chains along the inverse homeomorphism. The steps are
+  -- written as `Eq.trans` and `congrArg` since the cone is stated as a value of
+  -- `relativeConeKPresheafOf` and as a mapping cone at once, which `rw` does not identify.
   refine (congrArg (_ ≫ ·)
-    (homologyMap_comp_eqToHom_comp_relativeConeHomologyZeroδ_app _ _ _ _ hp K _ _)).trans ?_
+    (homologyMap_comp_eqToHom_comp_relativeConeHomologyZeroδ_app_assoc _ _ _ _ hp K _ _)).trans ?_
   rw [absolutePartialSliceConeIso_hom]
-  refine (mappingCone.homologyMap_map_comp_map_comp_triangle_mor₃_comp_extendHomologyIso_hom
-    h1 _ _ _ _ _ _ _ _ _ _ _ (limit.π _ (SingleObj.star _) ≫
+  refine (mappingCone.homologyMap_map_comp_map_comp_triangle_mor₃_comp_extendHomologyIso_hom_assoc
+    (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) h1 _ _ _ _ _ _ _ _ _
+    (limit.π _ (SingleObj.star _) ≫
     eqToHom (TopPair.diagonalChainAction_obj_eq (partialVirtualCoefficients ρ k B)
       (P := (𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB).obj K) (SingleObj.star _)))
     ?_ _).trans ?_
@@ -316,7 +194,7 @@ theorem homologyMap_map_comp_relativeConeHomologyZeroδ_app_comp_localHomologyMa
   refine congrArg (_ ≫ ·) ?_
   exact (homologyMap_localChainMap _ _ _ n).symm.trans
     (congrArg (HomologicalComplex.homologyMap · n)
-      (𝒜.singularChainComplexMap_deformationSliceBoundaryPairIso_inv_app_app k hIJ hJB K).symm)
+      (𝒜.singularChainComplexMap_deformationSliceBoundaryPairIso_inv_app_app hIJ hJB k K).symm)
 
 end TauCeti.ImplicitAtlasWithBoundary
 
