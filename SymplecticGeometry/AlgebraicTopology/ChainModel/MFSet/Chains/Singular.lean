@@ -318,7 +318,7 @@ open TauCeti
 
 universe u v
 
-variable {B : Type u} [TopologicalSpace B] (R : Type u) [CommRing R]
+variable {B : Type u} [TopologicalSpace B] (R : Type u) [Ring R]
   {F : Family.{u, v} (singular B)}
 
 variable (k : ℕ) {X : Type u} [TopologicalSpace X]

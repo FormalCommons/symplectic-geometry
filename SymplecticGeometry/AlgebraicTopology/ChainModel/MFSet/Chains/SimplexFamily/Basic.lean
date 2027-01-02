@@ -7,7 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import TauCeti.Algebra.Homology.AcyclicModels
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Const
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily.Generator
 import TauCeti.AlgebraicTopology.Singular.ModuleChains.Contractible
+import TauCeti.Algebra.Homology.Homotopy
 
 /-!
 # The chain map of a family of chains on the standard simplices over a base
@@ -32,23 +35,30 @@ differentials and its naturality.
 If moreover `c f` is the singular `0`-simplex of the point with coefficient `1` in dimension `0`,
 the chain map is homotopic to the identity (`SymplecticGeometry.MFSet.simplexFamilyHomotopy`),
 naturally in the space over `B`. This is the method of acyclic models
-[EilenbergMacLane1953Acyclic], in the form of Tau Ceti's
-`TauCeti.AcyclicModels.MultiModelPresentation.homotopy`
-(`TauCeti/Algebra/Homology/AcyclicModels.lean`), applied on the category of spaces over `B`.
-There the singular chains are free on the standard simplices `PLCell.simplex n` over `B`
-through each map `f : C(PLCell.simplex n, B)`, with the identity singular simplex
+[EilenbergMacLane1953Acyclic], applied on the category of spaces over `B`. There the singular
+chains are free on the standard simplices `PLCell.simplex n` over `B` through each map
+`f : C(PLCell.simplex n, B)`, with the identity singular simplex
 (`SymplecticGeometry.MFSet.identitySimplex`) as generator
 (`SymplecticGeometry.MFSet.simplexOverModelPresentation`), and they are acyclic on these models,
 since the standard simplices are contractible
 (`SymplecticGeometry.MFSet.isAcyclicOnMulti_simplexOverModelPresentation`). The presentation is
 modelled on Tau Ceti's `TauCeti.singularModelPresentation`, whose proofs of `coord_map` and
 `sum_coord` it adapts. The chains `h f` of the standard simplices in one degree higher
-(`SymplecticGeometry.MFSet.simplexHomotopyGen`) are the values of the homotopy on the identity
-simplices of the models, and by naturality the homotopy sends a singular simplex `φ` of `Z` to
-`φ_* h (p ∘ φ)`, as Tau Ceti's
-`TauCeti.LocalCoefficientSystem.twistedSingularHomotopySummand` reads the homotopy of
-another presentation. Their boundaries are `d (h f) = c f - ι - ∑ i, (-1) ^ i • (dⁱ)_* h (f ∘ dⁱ)`
-in positive dimension, where `ι` is the identity simplex, and `d (h f) = 0` in dimension `0`.
+(`SymplecticGeometry.MFSet.simplexHomotopyGen`) are the chains
+`SymplecticGeometry.MFSet.Family.simplexHomotopyGen` of the constant family at a one-point type
+over `singular B` (`SymplecticGeometry.MFSet.Family.const`), whose generators of degree `n` are
+the maps `f`; so they come from the inductive choice of preimages
+`SymplecticGeometry.inductivePreimage`. Their boundaries are
+`d (h f) = c f - ι - ∑ i, (-1) ^ i • (dⁱ)_* h (f ∘ dⁱ)` in positive dimension, where `ι` is the
+identity simplex, and `d (h f) = 0` in dimension `0`. The components of the homotopy are the maps
+`TauCeti.AcyclicModels.MultiModelPresentation.extend` of the presentation determined by the
+chains `h f` on the models, so that the homotopy sends a singular simplex `φ` of `Z` to
+`φ_* h (p ∘ φ)` and is natural, and the homotopy relation follows from the boundaries of the
+chains `h f` through `TauCeti.AcyclicModels.MultiModelPresentation.d_extend`. This adapts the
+construction of Tau Ceti's `TauCeti.AcyclicModels.MultiModelPresentation.homotopy`
+(`TauCeti/Algebra/Homology/AcyclicModels.lean`), with the chains `h f` in place of the ones
+that Tau Ceti chooses, and the components are put together by Tau Ceti's
+`Homotopy.mkChainComplex`.
 
 Such chain maps appear in the comparison of the equivariant chains of a circle MF-set with the
 singular chains of its orbit space [Pardon2016, §8.7, proof of Lemma 8.7.10], where `c f` is the
@@ -89,6 +99,8 @@ on circle MF-sets.
   on the chain of a singular simplex.
 * `SymplecticGeometry.MFSet.simplexFamilyHomotopy_hom_naturality`: the homotopy commutes with
   the chain maps of the maps of spaces over `B`.
+* `SymplecticGeometry.MFSet.simplexFamilyHomotopy_hom_identitySimplex`: the value of the
+  homotopy on the identity simplex of a model is the chain `h f`.
 
 ## References
 
@@ -520,36 +532,169 @@ theorem simplexFamilyChainMap_f_zero : (simplexFamilyChainMap c p hc).f 0 = 𝟙
     hc₀ _ (identitySimplex 0),
     singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex]
 
+/-- The chains `h f` of the standard simplices, for a family `c` of chains on the standard
+simplices: the chains `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` of the constant
+family `SymplecticGeometry.MFSet.Family.const` at a one-point type over `singular B`, whose
+generators of degree `n` are the maps `f : C(PLCell.simplex n, B)`. They are the values on the
+identity simplices of the homotopy `SymplecticGeometry.MFSet.simplexFamilyHomotopy`, and their
+boundaries are given by `SymplecticGeometry.MFSet.d_simplexHomotopyGen_zero` and
+`SymplecticGeometry.MFSet.d_simplexHomotopyGen_succ`. -/
+def simplexHomotopyGen {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) :
+    ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 1) :=
+  Family.simplexHomotopyGen (F := Family.const (singular B) PUnit.{1}) (fun f _ => c f) f
+    PUnit.unit
+
+/-- `SymplecticGeometry.MFSet.simplexHomotopyGen` unfolded. -/
+theorem simplexHomotopyGen_def {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) :
+    simplexHomotopyGen c f =
+      Family.simplexHomotopyGen (F := Family.const (singular B) PUnit.{1}) (fun f _ => c f) f
+        PUnit.unit :=
+  (rfl)
+
+/-- **The boundary of the chains `h f` in dimension `0`** vanishes. -/
+theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) :
+    ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 0))).d 1 0
+        (simplexHomotopyGen c f) = 0 :=
+  Family.d_simplexHomotopyGen_zero (F := Family.const (singular B) PUnit.{1}) (fun f _ => c f) f
+    PUnit.unit
+
+include hc hc₀ in
+/-- **The boundary of the chains `h f`** in dimension `n + 1`: it is
+`c f - ι - ∑ i, (-1) ^ i • (dⁱ)_* h (f ∘ dⁱ)`, where `ι` is
+`SymplecticGeometry.MFSet.identitySimplex` and `dⁱ = PLCell.simplexFacetIncl i`. -/
+theorem d_simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B)) :
+    ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 2) (n + 1)
+        (simplexHomotopyGen c f) =
+      c f - simplexChain (identitySimplex (n + 1)) 1 - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+        ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)
+          (simplexHomotopyGen c (f.comp (PLCell.simplexFacetIncl i))) :=
+  Family.d_simplexHomotopyGen_succ (F := Family.const (singular B) PUnit.{1}) (fun f _ => c f)
+    (fun f _ => hc f) (fun f _ => hc₀ f (identitySimplex 0)) f PUnit.unit
+
+/-- The components `Cₙ(Z) → Cₙ₊₁(Z)` of `SymplecticGeometry.MFSet.simplexFamilyHomotopy`: the
+map `TauCeti.AcyclicModels.MultiModelPresentation.extend` of
+`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by the chains
+`SymplecticGeometry.MFSet.simplexHomotopyGen` on the models, at `Z` over `B` through `p`. -/
+private def simplexFamilyHomotopyHom (n : ℕ) :
+    ((singularChains R).obj Z).X n ⟶ ((singularChains R).obj Z).X (n + 1) :=
+  ModuleCat.ofHom ((simplexOverModelPresentation R B).extend
+    (G := Over.forget (TopCat.of B) ⋙ singularChains R) (fun f => simplexHomotopyGen c f)
+    (Over.mk (TopCat.ofHom p)))
+
+private theorem simplexFamilyHomotopyHom_apply (n : ℕ) (x : ((singularChains R).obj Z).X n) :
+    simplexFamilyHomotopyHom c p n x =
+      (simplexOverModelPresentation R B).extend
+        (G := Over.forget (TopCat.of B) ⋙ singularChains R) (fun f => simplexHomotopyGen c f)
+        (Over.mk (TopCat.ofHom p)) x :=
+  (rfl)
+
+/-- The natural transformation `x ↦ φ x - x - H (d x)` in degree `n + 1`, where `φ` is the chain
+map of `c` and `H` the map `extend` of the chains `h` of degree `n`. -/
+private def simplexFamilyHomotopyTarget (n : ℕ) :
+    (Over.forget (TopCat.of B) ⋙ singularChains R) ⋙ HomologicalComplex.eval _ _ (n + 1) ⟶
+      (Over.forget (TopCat.of B) ⋙ singularChains R) ⋙ HomologicalComplex.eval _ _ (n + 1) :=
+  Functor.whiskerRight (simplexFamilyNatTrans c hc - 𝟙 _) (HomologicalComplex.eval _ _ (n + 1)) -
+    Functor.whiskerLeft (Over.forget (TopCat.of B) ⋙ singularChains R)
+        (HomologicalComplex.dNatTrans _ _ (n + 1) n) ≫
+      (simplexOverModelPresentation R B).extendNatTrans
+        (G := Over.forget (TopCat.of B) ⋙ singularChains R) (fun f => simplexHomotopyGen c f)
+
+private theorem simplexFamilyHomotopyTarget_app_apply (n : ℕ) (X : Over (TopCat.of B))
+    (x : ((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).X (n + 1)) :
+    (simplexFamilyHomotopyTarget c hc n).app X x =
+      ((simplexFamilyNatTrans c hc).app X).f (n + 1) x - x -
+        (simplexOverModelPresentation R B).extend
+          (G := Over.forget (TopCat.of B) ⋙ singularChains R) (fun f => simplexHomotopyGen c f) X
+          (((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).d (n + 1) n x) := by
+  simp only [simplexFamilyHomotopyTarget, NatTrans.app_sub, NatTrans.comp_app,
+    Functor.whiskerRight_app, Functor.whiskerLeft_app, HomologicalComplex.dNatTrans_app,
+    HomologicalComplex.eval_map, ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.comp_apply]
+  -- the maps of chains are applied through `ModuleCat.Hom.hom` here and through
+  -- `ConcreteCategory.hom` in the lemmas, and the difference of maps is a pointwise difference
+  erw [MultiModelPresentation.extendNatTrans_app, HomologicalComplex.sub_f_apply,
+    NatTrans.id_app, HomologicalComplex.id_f, ModuleCat.id_apply, ModuleCat.ofHom_apply]
+  rfl
+
+/-- The boundary of the component of degree `0` of the homotopy vanishes. -/
+private theorem d_simplexFamilyHomotopyHom_zero (x : ((singularChains R).obj Z).X 0) :
+    ((singularChains R).obj Z).d 1 0 (simplexFamilyHomotopyHom c p 0 x) = 0 := by
+  rw [simplexFamilyHomotopyHom_apply]
+  refine ((simplexOverModelPresentation R B).d_extend
+    (G := Over.forget (TopCat.of B) ⋙ singularChains R) _ 0 (fun f => ?_)
+    (Over.mk (TopCat.ofHom p)) x)
+  rw [NatTrans.app_zero]
+  exact d_simplexHomotopyGen_zero c f
+
 include hc₀ in
-/-- The chain maps of `c` and the identity have the same augmentation in degree `0`, as the
-chain maps of `c` are the identity in degree `0`. -/
-private theorem singularAugment_simplexFamilyNatTrans_app_f_zero (X : Over (TopCat.of B))
-    (x : ((Over.forget (TopCat.of B) ⋙ singularChains R).obj X).X 0) :
-    singularAugment R X.left (((simplexFamilyNatTrans c hc).app X).f 0 x) =
-      singularAugment R X.left
-        ((NatTrans.app (𝟙 (Over.forget (TopCat.of B) ⋙ singularChains R)) X).f 0 x) := by
-  rw [simplexFamilyNatTrans_app, simplexFamilyChainMap_f_zero c _ hc hc₀, NatTrans.id_app,
-    HomologicalComplex.id_f]
-  -- `x` is a chain of `X.left`, written through `Over.forget`
-  exact congrArg (singularAugment R X.left) (ModuleCat.id_apply _ x)
+/-- The boundary of the component of degree `n + 1` of the homotopy is `φ x - x - H (d x)`. -/
+private theorem d_simplexFamilyHomotopyHom_succ {n : ℕ} (x : ((singularChains R).obj Z).X (n + 1)) :
+    ((singularChains R).obj Z).d (n + 2) (n + 1) (simplexFamilyHomotopyHom c p (n + 1) x) =
+      (simplexFamilyChainMap c p hc).f (n + 1) x - x -
+        simplexFamilyHomotopyHom c p n (((singularChains R).obj Z).d (n + 1) n x) := by
+  rw [simplexFamilyHomotopyHom_apply, simplexFamilyHomotopyHom_apply]
+  refine ((simplexOverModelPresentation R B).d_extend _ (simplexFamilyHomotopyTarget c hc n)
+    (fun f => ?_) (Over.mk (TopCat.ofHom p)) x).trans ?_
+  · rw [simplexFamilyHomotopyTarget_app_apply c hc n, simplexFamilyNatTrans_app]
+    -- the model at `f` is the standard simplex over `B` through `f`
+    erw [simplexFamilyChainMap_f_identitySimplex]
+    refine (d_simplexHomotopyGen_succ c hc hc₀ f).trans ?_
+    rw [← simplexOverModelPresentation_extend_d_gen (fun f => simplexHomotopyGen c f) f]
+    -- the model at `f` and its generator, unfolded
+    rfl
+  · rw [simplexFamilyHomotopyTarget_app_apply c hc n]
+    -- the singular chains of `Z`, read through `Over.forget` at `Z` over `B`
+    rfl
 
 include hc₀ in
 /-- **The homotopy from the chain map of a family of chains to the identity.** For a family `c`
 satisfying the boundary relation `hc` of singular simplices, with `c f` the singular `0`-simplex
 of the point with coefficient `1` in dimension `0` (`hc₀`), and a space `Z` with a map
 `p : C(Z, B)`, a homotopy from `SymplecticGeometry.MFSet.simplexFamilyChainMap` to the identity of
-the singular chains of `Z`: the homotopy of acyclic models
-`TauCeti.AcyclicModels.MultiModelPresentation.homotopy` of the presentation
-`SymplecticGeometry.MFSet.simplexOverModelPresentation`, at `Z` over `B`. It sends a singular
-simplex `φ` to the pushforward along `φ` of the chain `h (p ∘ φ)` of
-`SymplecticGeometry.MFSet.simplexHomotopyGen`
+the singular chains of `Z`. Its components are the maps
+`TauCeti.AcyclicModels.MultiModelPresentation.extend` of the presentation
+`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by the chains
+`SymplecticGeometry.MFSet.simplexHomotopyGen` on the models
+(`SymplecticGeometry.MFSet.simplexFamilyHomotopy_hom_apply_eq_extend`), as in Tau Ceti's
+`TauCeti.AcyclicModels.MultiModelPresentation.homotopy`. It sends a singular simplex `φ` to the
+pushforward along `φ` of the chain `h (p ∘ φ)`
 (`SymplecticGeometry.MFSet.simplexFamilyHomotopy_hom_simplexChain`), and it is natural in the space
 over `B` (`SymplecticGeometry.MFSet.simplexFamilyHomotopy_hom_naturality`). -/
 def simplexFamilyHomotopy :
     Homotopy (simplexFamilyChainMap c p hc) (𝟙 ((singularChains R).obj Z)) :=
-  (simplexOverModelPresentation R B).homotopy (isAcyclicOnMulti_simplexOverModelPresentation R B)
-    (simplexFamilyNatTrans c hc) (𝟙 _) (singularAugment_simplexFamilyNatTrans_app_f_zero c hc hc₀)
-    (Over.mk (TopCat.ofHom p))
+  Homotopy.equivSubZero.symm <| Homotopy.mkChainComplex _ (simplexFamilyHomotopyHom c p)
+    (ModuleCat.hom_ext (LinearMap.ext fun x => by
+      rw [HomologicalComplex.sub_f_apply, simplexFamilyChainMap_f_zero c p hc hc₀,
+        HomologicalComplex.id_f, sub_self, ModuleCat.hom_zero, LinearMap.zero_apply,
+        ModuleCat.comp_apply, d_simplexFamilyHomotopyHom_zero]))
+    (fun n => ModuleCat.hom_ext (LinearMap.ext fun x => by
+      rw [HomologicalComplex.sub_f_apply, ModuleCat.hom_add, LinearMap.add_apply,
+        ModuleCat.comp_apply, ModuleCat.comp_apply, d_simplexFamilyHomotopyHom_succ c p hc hc₀,
+        ModuleCat.hom_sub, LinearMap.sub_apply, HomologicalComplex.id_f, ModuleCat.id_apply]
+      abel))
+
+/-- The component `hom n (n + 1)` of `SymplecticGeometry.MFSet.simplexFamilyHomotopy` is
+`simplexFamilyHomotopyHom`. -/
+private theorem simplexFamilyHomotopy_hom_succ (n : ℕ) :
+    (simplexFamilyHomotopy c p hc hc₀).hom n (n + 1) = simplexFamilyHomotopyHom c p n :=
+  -- `Homotopy.equivSubZero` keeps the components of the homotopy
+  Homotopy.mkChainComplex_hom_succ _ _ _ _ n
+
+/-- The component `hom n (n + 1)` of the homotopy
+`SymplecticGeometry.MFSet.simplexFamilyHomotopy` is the map
+`TauCeti.AcyclicModels.MultiModelPresentation.extend` of
+`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by the chains
+`SymplecticGeometry.MFSet.simplexHomotopyGen` on the models. -/
+theorem simplexFamilyHomotopy_hom_apply_eq_extend {n : ℕ} (x : ((singularChains R).obj Z).X n) :
+    (simplexFamilyHomotopy c p hc hc₀).hom n (n + 1) x =
+      (simplexOverModelPresentation R B).extend (G := Over.forget (TopCat.of B) ⋙ singularChains R)
+        (fun f => simplexHomotopyGen c f) (Over.mk (TopCat.ofHom p)) x := by
+  rw [simplexFamilyHomotopy_hom_succ, simplexFamilyHomotopyHom_apply]
+
+/-- The component `hom i j` of the homotopy `SymplecticGeometry.MFSet.simplexFamilyHomotopy`
+vanishes unless `j = i + 1`. -/
+theorem simplexFamilyHomotopy_hom_eq_zero {i j : ℕ} (h : i + 1 ≠ j) :
+    (simplexFamilyHomotopy c p hc hc₀).hom i j = 0 :=
+  (simplexFamilyHomotopy c p hc hc₀).zero i j (by simpa [ComplexShape.down_Rel] using h)
 
 /-- **Naturality of the homotopy** in the space over `B`: for a map `g : Z ⟶ Z'` and a map
 `p' : C(Z', B)` with `p' ∘ g = p`, the homotopies of `p` and of `p'` commute with the map of
@@ -558,29 +703,21 @@ singular chains of `g`. -/
 theorem simplexFamilyHomotopy_hom_naturality {Z' : TopCat.{u}} (g : Z ⟶ Z') {p' : C(Z', B)}
     (h : p'.comp g.hom = p) (i j : ℕ) :
     ((singularChains R).map g).f i ≫ (simplexFamilyHomotopy c p' hc hc₀).hom i j =
-      (simplexFamilyHomotopy c p hc hc₀).hom i j ≫ ((singularChains R).map g).f j :=
-  (simplexOverModelPresentation R B).homotopy_hom_naturality
-    (isAcyclicOnMulti_simplexOverModelPresentation R B) (simplexFamilyNatTrans c hc) (𝟙 _)
-    (singularAugment_simplexFamilyNatTrans_app_f_zero c hc hc₀)
-    (Over.homMk (U := Over.mk (TopCat.ofHom p)) (V := Over.mk (TopCat.ofHom p')) g
-      (by simp only [Over.mk_hom, ← h, TopCat.ofHom_comp, TopCat.ofHom_hom]))
-    i j
-
-/-- The chains `h f` of the standard simplices, for a family `c` of chains on the standard
-simplices: the value of the homotopy `SymplecticGeometry.MFSet.simplexFamilyHomotopy` of the
-standard simplex over `B` through `f` on its identity singular simplex
-`SymplecticGeometry.MFSet.identitySimplex`. Their boundaries are given by
-`SymplecticGeometry.MFSet.d_simplexHomotopyGen_zero` and
-`SymplecticGeometry.MFSet.d_simplexHomotopyGen_succ`. -/
-def simplexHomotopyGen {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) :
-    ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 1) :=
-  (simplexFamilyHomotopy c f hc hc₀).hom n (n + 1) (simplexChain (identitySimplex n) 1)
-
-/-- `SymplecticGeometry.MFSet.simplexHomotopyGen` unfolded. -/
-theorem simplexHomotopyGen_def {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) :
-    simplexHomotopyGen c hc hc₀ f =
-      (simplexFamilyHomotopy c f hc hc₀).hom n (n + 1) (simplexChain (identitySimplex n) 1) :=
-  (rfl)
+      (simplexFamilyHomotopy c p hc hc₀).hom i j ≫ ((singularChains R).map g).f j := by
+  by_cases hij : i + 1 = j
+  · subst hij
+    refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply, simplexFamilyHomotopy_hom_apply_eq_extend,
+      simplexFamilyHomotopy_hom_apply_eq_extend]
+    have := (simplexOverModelPresentation R B).extend_map
+      (G := Over.forget (TopCat.of B) ⋙ singularChains R) (fun f => simplexHomotopyGen c f)
+      (Over.homMk (U := Over.mk (TopCat.ofHom p)) (V := Over.mk (TopCat.ofHom p')) g
+        (by simp only [Over.mk_hom, ← h, TopCat.ofHom_comp, TopCat.ofHom_hom])) x
+    rw [Functor.comp_map, Over.forget_map] at this
+    -- the underlying map of `Over.homMk g` is `g`, and `Z` is the source of `TopCat.ofHom p`
+    exact this
+  · rw [simplexFamilyHomotopy_hom_eq_zero c _ hc hc₀ hij,
+      simplexFamilyHomotopy_hom_eq_zero c _ hc hc₀ hij, Limits.comp_zero, Limits.zero_comp]
 
 /-- **The homotopy on a singular simplex**: it sends the chain of a singular `n`-simplex `σ` with
 coefficient `a` to `a` times the pushforward along `φ` of the chain `h (p ∘ φ)` of
@@ -591,59 +728,22 @@ theorem simplexFamilyHomotopy_hom_simplexChain {n : ℕ} (σ : (TopCat.toSSet.ob
     (simplexFamilyHomotopy c p hc hc₀).hom n (n + 1) (simplexChain σ a) =
       a • ((singularChains R).map
         (TopCat.ofHom ((simplicialGenerator σ).val : C(PLCell.simplex.{u} n, Z)))).f (n + 1)
-          (simplexHomotopyGen c hc hc₀ (n := n) (p.comp (simplicialGenerator σ).val)) := by
-  -- the homotopy on the pushforward of the identity simplex along a map `φ`, by naturality
-  have key (φ : C(PLCell.simplex.{u} n, Z)) :
-      (simplexFamilyHomotopy c p hc hc₀).hom n (n + 1)
-        (((singularChains R).map (TopCat.ofHom φ)).f n (simplexChain (identitySimplex n) 1)) =
-      ((singularChains R).map (TopCat.ofHom φ)).f (n + 1)
-        (simplexHomotopyGen c hc hc₀ (p.comp φ)) := by
-    rw [← ModuleCat.comp_apply, simplexFamilyHomotopy_hom_naturality c (p.comp φ) hc hc₀ _
-      (by rw [TopCat.hom_ofHom]), ModuleCat.comp_apply, simplexHomotopyGen_def]
-  rw [simplexChain_eq_smul, map_smul,
-    ← singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex]
-  exact congrArg (a • ·) (key _)
+          (simplexHomotopyGen c (n := n) (p.comp (simplicialGenerator σ).val)) := by
+  rw [simplexFamilyHomotopy_hom_apply_eq_extend]
+  -- `σ` is a simplex of `Z`, the source of `TopCat.ofHom p`, read as a space over `B`
+  erw [simplexOverModelPresentation_extend_simplexChain]
+  rw [Functor.comp_map, Over.forget_map, simplexOverHom_left]
+  simp only [Over.mk_hom, TopCat.hom_ofHom]
 
-/-- The component `hom n (n + 1)` of the homotopy
-`SymplecticGeometry.MFSet.simplexFamilyHomotopy` is the map
-`TauCeti.AcyclicModels.MultiModelPresentation.extend` of
-`SymplecticGeometry.MFSet.simplexOverModelPresentation` determined by the chains
-`SymplecticGeometry.MFSet.simplexHomotopyGen` on the models. -/
-theorem simplexFamilyHomotopy_hom_apply_eq_extend {n : ℕ} (x : ((singularChains R).obj Z).X n) :
-    (simplexFamilyHomotopy c p hc hc₀).hom n (n + 1) x =
-      (simplexOverModelPresentation R B).extend (G := Over.forget (TopCat.of B) ⋙ singularChains R)
-        (fun f => simplexHomotopyGen c hc hc₀ f) (Over.mk (TopCat.ofHom p)) x :=
-  (simplexOverModelPresentation R B).eq_extend (G := Over.forget (TopCat.of B) ⋙ singularChains R)
-    (m := n + 1) (n := n)
-    { app X := (simplexFamilyHomotopy c X.hom.hom hc hc₀).hom n (n + 1)
-      naturality X Y g := simplexFamilyHomotopy_hom_naturality c (p := X.hom.hom) hc hc₀ g.left
-        (by rw [← Over.w g]; rfl) n (n + 1) } (Over.mk (TopCat.ofHom p)) x
-
-/-- **The boundary of the chains `h f` in dimension `0`** vanishes. -/
-theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) :
-    ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 0))).d 1 0
-        (simplexHomotopyGen c hc hc₀ f) = 0 := by
-  have h := (simplexFamilyHomotopy c f hc hc₀).comm_zero_apply (simplexChain (identitySimplex 0) 1)
-  rw [simplexFamilyChainMap_f_zero (Z := TopCat.of (PLCell.simplex.{u} 0)) c f hc hc₀,
-    HomologicalComplex.id_f, right_eq_add] at h
-  rw [simplexHomotopyGen_def]
-  exact h
-
-/-- **The boundary of the chains `h f`** in dimension `n + 1`: it is
-`c f - ι - ∑ i, (-1) ^ i • (dⁱ)_* h (f ∘ dⁱ)`, where `ι` is
-`SymplecticGeometry.MFSet.identitySimplex` and `dⁱ = PLCell.simplexFacetIncl i`. -/
-theorem d_simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B)) :
-    ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 2) (n + 1)
-        (simplexHomotopyGen c hc hc₀ f) =
-      c f - simplexChain (identitySimplex (n + 1)) 1 - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
-        ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)
-          (simplexHomotopyGen c hc hc₀ (f.comp (PLCell.simplexFacetIncl i))) := by
-  have h := (simplexFamilyHomotopy c f hc hc₀).comm_succ_apply n
-    (simplexChain (identitySimplex (n + 1)) 1)
-  rw [HomologicalComplex.id_f, ModuleCat.id_apply, simplexFamilyChainMap_f_identitySimplex,
-    ← simplexHomotopyGen_def, simplexFamilyHomotopy_hom_apply_eq_extend,
-    simplexOverModelPresentation_extend_d_gen (fun f => simplexHomotopyGen c hc hc₀ f)] at h
-  rw [h, add_sub_cancel_right, add_sub_cancel_left]
+/-- The value of the homotopy `SymplecticGeometry.MFSet.simplexFamilyHomotopy` of the standard
+simplex over `B` through `f` on its identity singular simplex is the chain
+`SymplecticGeometry.MFSet.simplexHomotopyGen c f`. -/
+theorem simplexFamilyHomotopy_hom_identitySimplex {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) :
+    (simplexFamilyHomotopy c f hc hc₀).hom n (n + 1) (simplexChain (identitySimplex n) 1) =
+      simplexHomotopyGen c f := by
+  rw [simplexFamilyHomotopy_hom_apply_eq_extend]
+  exact simplexOverModelPresentation_extend_gen
+    (G := Over.forget (TopCat.of B) ⋙ singularChains R) (fun f => simplexHomotopyGen c f) f
 
 end
 
