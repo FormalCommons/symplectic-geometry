@@ -34,6 +34,11 @@ partial virtual complex `R_IJ` by `f_(I,J)`.
   `TauCeti.ImplicitAtlas.Core.virtualComplexLocallyConstantSmul_def`, and its value on the top
   summand `R_BB`:
   `TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexLocallyConstantSmul`.
+* At each of the three levels, multiplying by `1` is the identity and multiplying by a product is
+  the composite of the multiplications (the lemmas `_one` and `_mul`), from
+  `TauCeti.ImplicitAtlas.invariantChainsLocallyConstantSmul_one` and
+  `TauCeti.ImplicitAtlas.invariantChainsLocallyConstantSmul_mul`, and for flag totals from
+  `TopCat.KPresheaf.intervalDiagramTotalMap_id` and `TopCat.KPresheaf.intervalDiagramTotalMap_comp`.
 
 Pardon multiplies the virtual complex of a top stratum by its locally constant sign in this way,
 in the proof of [Pardon2016], Proposition 6.2.3; the specialization to those signs is in
@@ -91,6 +96,34 @@ theorem partialVirtualComplexLocallyConstantSmul_app (I : Finset A) {J B : Finse
       invariantChainsLocallyConstantSmul ρ k B _ (𝒜.deformationPairFunctor I hJB K.unop) f
         fun g ↦ (𝒜.comap_deformationPairFunctor_map_fst I hJB K.unop f g).trans (hf g) :=
   (rfl)
+
+/-- Multiplying `R_IJ` by the constant function `1` is the identity. -/
+@[simp]
+theorem partialVirtualComplexLocallyConstantSmul_one (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B)
+    (hf : ∀ g : (α : B) → Γ α,
+      (1 : LocallyConstant (𝒜.deformationSpace I hJB) k).comap
+        (𝒜.deformationAction I hJB g).toContinuousMap = 1) :
+    𝒜.partialVirtualComplexLocallyConstantSmul k d I hJB 1 hf = 𝟙 _ := by
+  ext K : 2
+  rw [partialVirtualComplexLocallyConstantSmul_app, NatTrans.id_app]
+  exact invariantChainsLocallyConstantSmul_one ..
+
+/-- Multiplying `R_IJ` by a product `f * f'` of invariant locally constant functions is
+multiplying by `f` and then by `f'`. -/
+theorem partialVirtualComplexLocallyConstantSmul_mul (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (f f' : LocallyConstant (𝒜.deformationSpace I hJB) k)
+    (hf : ∀ g : (α : B) → Γ α, f.comap (𝒜.deformationAction I hJB g).toContinuousMap = f)
+    (hf' : ∀ g : (α : B) → Γ α, f'.comap (𝒜.deformationAction I hJB g).toContinuousMap = f')
+    (hff' : ∀ g : (α : B) → Γ α,
+      (f * f').comap (𝒜.deformationAction I hJB g).toContinuousMap = f * f') :
+    𝒜.partialVirtualComplexLocallyConstantSmul k d I hJB (f * f') hff' =
+      𝒜.partialVirtualComplexLocallyConstantSmul k d I hJB f hf ≫
+        𝒜.partialVirtualComplexLocallyConstantSmul k d I hJB f' hf' := by
+  ext K : 2
+  rw [NatTrans.comp_app, partialVirtualComplexLocallyConstantSmul_app,
+    partialVirtualComplexLocallyConstantSmul_app, partialVirtualComplexLocallyConstantSmul_app]
+  exact invariantChainsLocallyConstantSmul_mul ..
 
 /-- **The multiplications commute with the weighted interval arrows.** For
 `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and invariant locally constant functions `f` on `D_(I,J,B)` and `f'` on
@@ -158,6 +191,51 @@ theorem partialVirtualDiagramLocallyConstantSmul_app (hΓ : ∀ α, IsUnit (Nat.
         (f _ _) (hf _ _)) :=
   (rfl)
 
+/-- Multiplying the interval diagram of partial virtual complexes by the constant family `1` is
+the identity. -/
+@[simp]
+theorem partialVirtualDiagramLocallyConstantSmul_one (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+    (d : ℤ)
+    (hf : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α),
+      (1 : LocallyConstant (𝒜.deformationSpace I hJB) k).comap
+        (𝒜.deformationAction I hJB g).toContinuousMap = 1)
+    (hff : ∀ {I I' J J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+      (hJB : J ⊆ B) p,
+      (1 : LocallyConstant (𝒜.deformationSpace I' (hJ'J.trans hJB)) k)
+          (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) =
+        (1 : LocallyConstant (𝒜.deformationSpace I hJB) k) p) :
+    𝒜.partialVirtualDiagramLocallyConstantSmul k (fun _ _ _ ↦ 1) hf hff hΓ d = 𝟙 _ := by
+  refine NatTrans.ext (funext fun x ↦ ?_)
+  exact (partialVirtualDiagramLocallyConstantSmul_app _ _ _ hΓ d x).trans
+    (partialVirtualComplexLocallyConstantSmul_one _ _ _)
+
+/-- Multiplying the interval diagram of partial virtual complexes by the product `f * f'` of two
+families is multiplying by `f` and then by `f'`. -/
+theorem partialVirtualDiagramLocallyConstantSmul_mul (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+    (d : ℤ)
+    (f' : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B),
+      LocallyConstant (𝒜.deformationSpace I hJB) k)
+    (hf' : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α),
+      (f' I hJB).comap (𝒜.deformationAction I hJB g).toContinuousMap = f' I hJB)
+    (hff' : ∀ {I I' J J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+      (hJB : J ⊆ B) p,
+      f' I' (hJ'J.trans hJB) (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) =
+        f' I hJB p)
+    (hm : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α),
+      (f I hJB * f' I hJB).comap (𝒜.deformationAction I hJB g).toContinuousMap =
+        f I hJB * f' I hJB)
+    (hmm : ∀ {I I' J J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+      (hJB : J ⊆ B) p,
+      (f I' (hJ'J.trans hJB) * f' I' (hJ'J.trans hJB))
+          (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) =
+        (f I hJB * f' I hJB) p) :
+    𝒜.partialVirtualDiagramLocallyConstantSmul k (fun I _ hJB ↦ f I hJB * f' I hJB) hm hmm hΓ d =
+      𝒜.partialVirtualDiagramLocallyConstantSmul k f hf hff hΓ d ≫
+        𝒜.partialVirtualDiagramLocallyConstantSmul k f' hf' hff' hΓ d := by
+  refine NatTrans.ext (funext fun x ↦ ?_)
+  exact (partialVirtualDiagramLocallyConstantSmul_app _ _ _ hΓ d x).trans
+    (partialVirtualComplexLocallyConstantSmul_mul _ _ _ _ (hf _ _) (hf' _ _) _)
+
 variable (𝒜 k) in
 /-- **Multiplication of the virtual cochain complex by a family of invariant locally constant
 functions.** For a family of locally constant functions `f_(I,J)` on the deformation spaces
@@ -177,6 +255,48 @@ theorem virtualComplexLocallyConstantSmul_def (hΓ : ∀ α, IsUnit (Nat.card (�
       TopCat.KPresheaf.intervalDiagramTotalMap _
         (𝒜.partialVirtualDiagramLocallyConstantSmul k f hf hff hΓ d) :=
   (rfl)
+
+/-- Multiplying the virtual cochain complex by the constant family `1` is the identity. -/
+@[simp]
+theorem virtualComplexLocallyConstantSmul_one (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ)
+    (hf : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α),
+      (1 : LocallyConstant (𝒜.deformationSpace I hJB) k).comap
+        (𝒜.deformationAction I hJB g).toContinuousMap = 1)
+    (hff : ∀ {I I' J J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+      (hJB : J ⊆ B) p,
+      (1 : LocallyConstant (𝒜.deformationSpace I' (hJ'J.trans hJB)) k)
+          (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) =
+        (1 : LocallyConstant (𝒜.deformationSpace I hJB) k) p) :
+    𝒜.virtualComplexLocallyConstantSmul k (fun _ _ _ ↦ 1) hf hff hΓ d = 𝟙 _ := by
+  rw [virtualComplexLocallyConstantSmul_def, partialVirtualDiagramLocallyConstantSmul_one]
+  exact TopCat.KPresheaf.intervalDiagramTotalMap_id _ _
+
+/-- Multiplying the virtual cochain complex by the product `f * f'` of two families is multiplying
+by `f` and then by `f'`. -/
+theorem virtualComplexLocallyConstantSmul_mul (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ)
+    (f' : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B),
+      LocallyConstant (𝒜.deformationSpace I hJB) k)
+    (hf' : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α),
+      (f' I hJB).comap (𝒜.deformationAction I hJB g).toContinuousMap = f' I hJB)
+    (hff' : ∀ {I I' J J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+      (hJB : J ⊆ B) p,
+      f' I' (hJ'J.trans hJB) (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) =
+        f' I hJB p)
+    (hm : ∀ (I : Finset A) {J : Finset A} (hJB : J ⊆ B) (g : (α : B) → Γ α),
+      (f I hJB * f' I hJB).comap (𝒜.deformationAction I hJB g).toContinuousMap =
+        f I hJB * f' I hJB)
+    (hmm : ∀ {I I' J J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+      (hJB : J ⊆ B) p,
+      (f I' (hJ'J.trans hJB) * f' I' (hJ'J.trans hJB))
+          (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) =
+        (f I hJB * f' I hJB) p) :
+    𝒜.virtualComplexLocallyConstantSmul k (fun I _ hJB ↦ f I hJB * f' I hJB) hm hmm hΓ d =
+      𝒜.virtualComplexLocallyConstantSmul k f hf hff hΓ d ≫
+        𝒜.virtualComplexLocallyConstantSmul k f' hf' hff' hΓ d := by
+  rw [virtualComplexLocallyConstantSmul_def, virtualComplexLocallyConstantSmul_def,
+    virtualComplexLocallyConstantSmul_def,
+    partialVirtualDiagramLocallyConstantSmul_mul f hf hff hΓ d f' hf' hff']
+  exact TopCat.KPresheaf.intervalDiagramTotalMap_comp _ _ _
 
 /-- **The multiplication on the top summand.** On the summand `R_BB` of `C_vir(−; B)`
 (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`), the multiplication of the virtual cochain
