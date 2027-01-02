@@ -25,6 +25,17 @@ the isomorphisms of local homology of the open embeddings `Y° → N` and `Y° �
 instead through the map of local homology of the inclusion `Y → N`: the stalk map is the inverse
 of that map, an excision isomorphism.
 
+For two Hausdorff manifolds with boundary `(B, bB)` and `(F, bF)` of the same dimension, with
+`F ⊆ B` and `F ∖ bF` open in `B`, the file also names the section of the orientation sheaf of
+`F` that a section of the orientation sheaf of `B` restricts to, and reads its germs at interior
+points of `F` through the inclusion.
+
+## Main definitions
+
+* `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictSection`: the section of the orientation
+  sheaf of `F` that a section of the orientation sheaf of `B` restricts to, through
+  `TopCat.Sheaf.pullbackPushforwardUnit` and `orientationSheafRestrictMap`.
+
 ## Main results
 
 In the namespace `TauCeti.IsManifoldBoundaryPair`:
@@ -41,6 +52,10 @@ In the namespace `TauCeti.IsManifoldBoundaryPair`:
   map, read in `Hₙ(Y, Y ∖ {y}; k)`, is the image of `α`.
 * `orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap`: the same at every point of
   `Y°` off `P`, for the section of the orientation sheaf of `Y` that the restriction map gives.
+* `localHomologyMap_orientationSheafGermLocalHomology_orientationSheafRestrictSection`: at a point
+  `x` of the manifold interior of `F`, the germ of `orientationSheafRestrictSection` read in
+  `H_d(F, F ∖ {x}; k)`, followed by the map of local homology of the inclusion `F → B`, is the germ
+  of the section of `B` read in `H_d(B, B ∖ {x}; k)`.
 
 The proof composes the stalk lemma above with the isomorphism of local homology of the open
 embedding `Y° → Y` and the map of the inclusion, whose composite is the isomorphism of local
@@ -234,6 +249,90 @@ theorem orientationSheafRestrictMap_app_germ_eq_of_singularHomologyMap
   rw [← TopCat.Presheaf.stalkFunctor_map_germ_apply,
     ← TopCat.Sheaf.germ_stalkPullbackIso_hom_apply]
   exact hx
+
+section RestrictSection
+
+variable {B bB F bF : Set X} [T2Space B] [T2Space F] {d : ℤ}
+
+/-- **The restriction of a section of the orientation sheaf to a face.** Let `(B, bB)` and
+`(F, bF)` be Hausdorff manifolds with boundary of the same dimension with `F ⊆ B` and `F ∖ bF` open
+in `B`. A section `s` of `hB.orientationSheaf k` over an open `U` of `B` gives a section of
+`hF.orientationSheaf k` over the preimage of `U` in `F`: pass to the library's orientation sheaf
+of `B` by `orientationSheaf_def`, to the inverse image along `F → B` by the unit
+`TopCat.Sheaf.pullbackPushforwardUnit`, and apply `orientationSheafRestrictMap` for the charts
+`hB.chartedSpace`. -/
+noncomputable def orientationSheafRestrictSection (hB : IsManifoldBoundaryPair B bB d)
+    (hF : IsManifoldBoundaryPair F bF d) (hFB : F ⊆ B)
+    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) {U : Opens B}
+    (s : (hB.orientationSheaf k).presheaf.obj (op U)) :
+    (hF.orientationSheaf k).presheaf.obj
+      (op ((Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U)) :=
+  letI := hB.chartedSpace
+  (hF.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hFB hFopen
+      finrank_ulift_euclideanSpace_fin).hom.app
+      (op ((Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U))
+    ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (ContinuousMap.inclusion hFB))
+      (SymplecticGeometry.orientationSheaf k B (modelWithCornersHalfSpaceOrSelf.{w} d.toNat))).app
+      (op U) ((eqToHom (hB.orientationSheaf_def k)).hom.app (op U) s))
+
+/-- `orientationSheafRestrictSection` is `orientationSheafRestrictMap` applied to the image of the
+section under `orientationSheaf_def` and the unit of the inverse image along `F → B`. -/
+theorem orientationSheafRestrictSection_def (hB : IsManifoldBoundaryPair B bB d)
+    (hF : IsManifoldBoundaryPair F bF d) (hFB : F ⊆ B)
+    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) {U : Opens B}
+    (s : (hB.orientationSheaf k).presheaf.obj (op U)) :
+    orientationSheafRestrictSection k hB hF hFB hFopen s =
+      letI := hB.chartedSpace
+      (hF.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hFB hFopen
+          finrank_ulift_euclideanSpace_fin).hom.app
+          (op ((Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U))
+        ((TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (ContinuousMap.inclusion hFB))
+          (SymplecticGeometry.orientationSheaf k B
+            (modelWithCornersHalfSpaceOrSelf.{w} d.toNat))).app
+          (op U) ((eqToHom (hB.orientationSheaf_def k)).hom.app (op U) s)) :=
+  (rfl)
+
+/-- **The restricted section at an interior point of the face, through the inclusion.** Let `x`
+be a point of the manifold interior of `F` (for the charts `hF.chartedSpace`) that lies in `U`.
+The germ at `x` of `orientationSheafRestrictSection k hB hF hFB hFopen s`, read in
+`H_m(F, F ∖ {x}; k)` by `orientationSheafGermLocalHomology`, followed by the map
+`H_m(F, F ∖ {x}; k) ⟶ H_m(B, B ∖ {x}; k)` of local homology of the inclusion, is the germ of `s`
+at `x`, read in `H_m(B, B ∖ {x}; k)` by `orientationSheafGermLocalHomology` of `hB`. -/
+theorem localHomologyMap_orientationSheafGermLocalHomology_orientationSheafRestrictSection
+    (hB : IsManifoldBoundaryPair B bB d)
+    (hF : IsManifoldBoundaryPair F bF d) (hFB : F ⊆ B)
+    (hFopen : IsOpen ((↑) ⁻¹' (F \ bF) : Set B)) {U : Opens B}
+    (s : (hB.orientationSheaf k).presheaf.obj (op U))
+    (x : letI := hF.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} d.toNat).interior F)
+    (hxU : x.val ∈ (Opens.map (TopCat.ofHom (ContinuousMap.inclusion hFB))).obj U) {m : ℕ}
+    (hm : d.toNat = m) :
+    letI := hB.chartedSpace
+    localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hFB)
+        (ContinuousMap.preimage_inclusion_singleton hFB x.val).subset m
+        (hF.orientationSheafGermLocalHomology k hm _ x hxU
+          (orientationSheafRestrictSection k hB hF hFB hFopen s)) =
+      hB.orientationSheafGermLocalHomology k hm U
+        ⟨_, inclusion_mem_interior _ hF hFB hFopen finrank_ulift_euclideanSpace_fin x⟩ hxU s := by
+  subst hm
+  rw [orientationSheafGermLocalHomology_def k hF]
+  -- `erw`: the membership proof `hxU` is stated for the preimage of `U` under `F → B`, and the
+  -- germ of `s` asks for it at the image point, which agree only by unfolding
+  erw [orientationSheafGermLocalHomology_eq k hB]
+  rw [ConcreteCategory.comp_apply, orientationSheafRestrictSection_def,
+    ← TopCat.Presheaf.stalkFunctor_map_germ_apply, ← TopCat.Sheaf.germ_stalkPullbackIso_hom_apply]
+  on_goal 2 => exact hxU
+  let := hB.chartedSpace
+  have key :=
+  stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_localHomologyMap
+    k (modelWithCornersHalfSpaceOrSelf.{w} d.toNat) hF hFB hFopen finrank_ulift_euclideanSpace_fin
+    x rfl
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply, key]
+  -- `rfl`: the germ of `s` is taken at `x` as a point of `B` written through `TopCat.ofHom` of the
+  -- inclusion on one side and as the point of the interior of `B` on the other
+  rfl
+
+end RestrictSection
 
 end TauCeti.IsManifoldBoundaryPair
 
