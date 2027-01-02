@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Sph
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEnd
 import TauCeti.Analysis.SpecialFunctions.Pow.ENorm
-import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # A sphere component read in the centred coordinate of a node, and its anchored end bound
@@ -37,10 +36,10 @@ So, when the points of centred coordinate in the closed disc lie in the domain o
 `Ψ`, read through a trivialization of `TM`, is `C¹` near the disc, the bounds of
 `GluingParam.exists_forall_hasWeakFDerivOn_sphereNodeFrameReading` pass to it
 (`GluingParam.exists_forall_hasWeakFDerivOn_sphereNodeSection`). With
-`SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`, the anchored end norm,
-with weight `e^{(1 - 2/r) s}` and anchor the value at the node, of the reading on the end is at most
-`C ‖u‖` for `2 < r < ∞` (`GluingParam.exists_anchoredEndENorm_sphereNodeSection_le`); the reading
-on the end is continuous there and differentiable almost everywhere
+`SymplecticGeometry.exists_anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`, the anchored end
+norm, with weight `e^{(1 - 2/r) s}` and anchor the value at the node, of the reading on the end
+is at most `C ‖u‖` for `2 < r < ∞` (`GluingParam.exists_anchoredEndENorm_sphereNodeSection_le`);
+the reading on the end is continuous there and differentiable almost everywhere
 (`GluingParam.continuousOn_sphereNodeSection_comp_neckExp`,
 `GluingParam.ae_differentiableAt_sphereNodeSection_comp_neckExp`). Outside the end it need not be
 continuous, since the hypotheses concern only a neighbourhood of the disc. Read in the neck
@@ -158,8 +157,8 @@ variable (he : (flagPoint (0 : x.GluingParam).deformDomain.data e).1 ∉ range x
 theorem sphereNodeSection_eq_sphereNodeFrameReading (u : SobolevProduct F 𝒜 r) {w : ℂ}
     (hw : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
     sphereNodeSection 𝒜 Φ κ r hr Ψ e u w = sphereNodeFrameReading 𝒜 r hr Ψ e he i u w := by
-  rw [sphereNodeSection_apply]
-  exact symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading 𝒜 r hr Ψ e he i Φ κ u hw
+  rw [sphereNodeSection_apply, sphereNodeFrameReading_def]
+  exact symm_sobolevEvalL_centeredPoint 𝒜 hr Ψ e he i Φ κ r u hw
 
 /-- **The reading agrees with the framed read-back on the end.** Let `ρ₀ > 0` and let `ξ` be a
 function on the glued domain of the gluing parameter `0` whose value at the image of each point
@@ -300,19 +299,13 @@ theorem exists_anchoredEndENorm_sphereNodeSection_le (hrt : r ≠ ⊤) (y₀ : M
         (sphereNodeSection 𝒜 Φ κ r hr Ψ e u ∘ Complex.neckExp ρ₀) ≤ C * ‖u‖ₑ := by
   obtain ⟨C, D, hCD⟩ := exists_forall_hasWeakFDerivOn_sphereNodeSection 𝒜 Φ κ r hr Ψ e he i y₀
     hdom hU hρU hfU hΨ
-  set K := ENNReal.ofReal (((1 - 2 / r.toReal)⁻¹ + 1 + 2 * Real.pi) * ρ₀ /
-    (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹)
-  refine ⟨C + K * C, by finiteness, fun u ↦ ?_⟩
+  obtain ⟨C', hC', h⟩ := exists_anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn (F := F) hρ₀
+    (Fact.out : 2 < r) hrt (C := (C : ℝ≥0∞)) ENNReal.coe_ne_top
+  refine ⟨C', hC', fun u ↦ ?_⟩
   obtain ⟨hc, hD, hDm, hDn, hb⟩ := hCD u
   rw [← sphereNodeSection_zero]
-  calc _ ≤ ‖sphereNodeSection 𝒜 Φ κ r hr Ψ e u 0‖ₑ +
-          K * eLpNorm (D u) r (volume.restrict (closedBall 0 ρ₀)) :=
-        anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn hρ₀ (Fact.out : 2 < r) hrt hc hD hDm
-    _ ≤ C * ‖u‖ₑ + K * (C * ‖u‖ₑ) := by
-        rw [Measure.restrict_closedBall_eq_restrict_ball]
-        gcongr
-        exact (enorm_le_coe_mul_enorm_iff _ _ _).2 (hb 0 (mem_closedBall_self hρ₀.le))
-    _ = (C + K * C) * ‖u‖ₑ := by ring
+  exact h _ _ _ hc hD hDm
+    ((enorm_le_coe_mul_enorm_iff _ _ _).2 (hb 0 (mem_closedBall_self hρ₀.le))) hDn
 
 /-- **The reading of a sphere component as an element of the anchored end space.** Under the
 hypotheses of `GluingParam.exists_anchoredEndENorm_sphereNodeSection_le`, the anchor value `m 0`,
