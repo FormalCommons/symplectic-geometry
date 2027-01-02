@@ -165,10 +165,11 @@ restriction of `f` to `U` (`IsRegularValue.restrict`), so the field increases `f
 there. This gives the boundary condition and, through
 `SymplecticGeometry.isStrongFilling_scalarRegularSublevel_of_subset`, the Liouville domain. On the
 interior, the inclusion `Φ` into `M` is a local diffeomorphism
-(`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`), whose differential is that of
-the inclusion of `W` (`ModelWithCorners.mfderiv_comp_subtypeVal_interior`). It factors through a
-map `Ψ` into `U`, again a local diffeomorphism (`IsLocalDiffeomorph.subtypeVal_comp_iff`) with
-the same differential (`TauCeti.Manifold.mfderiv_subtype_val_comp_apply`). So the restricted
+(`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`). It factors through a map `Ψ`
+into `U`, again a local diffeomorphism (`IsLocalDiffeomorph.subtypeVal_comp_iff`). The restriction
+of the pulled-back field to the interior is its pull-back along `Φ`
+(`ModelWithCorners.restrictInterior_mpullback`), that is, along `Ψ` of the field on `U`
+(`VectorField.mpullback_comp_of_left`). So the restricted
 function is generalized Morse by `SymplecticGeometry.isGeneralizedMorse_comp_of_isLocalDiffeomorph`
 along `Φ`, and the restricted field is gradient-like by `IsGradientLike.mpullback` along `Ψ`. For a
 Weinstein structure, `U` is all of `M`, and `IsGradientLike.restrict` gives the field on it.
@@ -743,23 +744,17 @@ theorem isWeinsteinDomain_scalarRegularSublevel_of_subset {n : ℕ} (hn : finran
         (isInvertible_mfderiv_subtype_val _)] at h
     exact h
   have hbd := boundary_scalarRegularSublevel hc hn (by simp) hf
-  -- The inclusion `Φ` of the interior of the sublevel into `M`; its differential is that of `ι`.
+  -- The inclusion `Φ` of the interior of the sublevel into `M`.
   set Φ : (𝓡∂ (n + 1)).interior {x | f x ≤ c} → M := fun x ↦ ((x : {x | f x ≤ c}) : M)
   have hΦ : IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) (⊤ : ℕ∞) Φ :=
     isLocalDiffeomorph_coe_interior_scalarRegularSublevel hc hn (by simp) hf
-  have hdΦ (x) : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Φ x =
-      mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) Subtype.val (x : {x | f x ≤ c}) := by
-    exact ModelWithCorners.mfderiv_comp_subtypeVal_interior x ((hι _).mdifferentiableAt (by simp))
-  -- The same map `Ψ`, into the open set `U`; its differential is that of `Φ`.
+  -- The same map `Ψ`, into the open set `U`.
   have hΦU (x) : Φ x ∈ U := hfU (x : {x | f x ≤ c}).property
   set Ψ : (𝓡∂ (n + 1)).interior {x | f x ≤ c} → U := fun x ↦ ⟨Φ x, hΦU x⟩
   have hΨl : IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) (⊤ : ℕ∞) Ψ :=
     IsLocalDiffeomorph.subtypeVal_comp_iff.1 hΦ
   have hΨ := hΨl.contMDiff
   have hΨinv (x) := (hΨl x).isInvertible_mfderiv (by simp)
-  have hdΨ (x) (v) : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Ψ x v =
-      mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Φ x v :=
-    (TauCeti.Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) v).symm
   refine ⟨isStrongFilling_scalarRegularSublevel_of_subset hn hω hf hc U.isOpen hfU hX hXω hpos,
     hf.comp hι, fun x hx ↦ by rwa [hbd] at hx, fun x hx ↦ ?_, fun x hx ↦ ?_,
     isGeneralizedMorse_comp_of_isLocalDiffeomorph hf hΦ fun x ↦ hcrit _ (hΦU x), ?_⟩
@@ -768,14 +763,19 @@ theorem isWeinsteinDomain_scalarRegularSublevel_of_subset {n : ℕ} (hn : finran
     rw [← Function.comp_def f Subtype.val, VectorField.mvfderiv_comp_apply_mpullback
       ((hf x).mdifferentiableAt (by simp)) (hinv x)]
     exact hpos x hx
-  · refine (congrArg (IsGradientLike _) (funext fun x ↦ ?_)).mpr (hXf.mpullback hΨ hΨinv)
-    rw [ModelWithCorners.restrictInterior_apply]
-    -- Both fields are sent by the injective `dΦ_x` to `X (Φ x)`.
-    refine ((hΦ x).isInvertible_mfderiv (by simp)).injective ?_
-    have h := VectorField.mfderiv_apply_mpullback (hΨinv x) fun y : U ↦ X y
-    rw [hdΨ] at h
-    rw [h, hdΦ]
-    exact VectorField.mfderiv_apply_mpullback (hinv x) X
+  · -- The restricted field is the pull-back along `Φ = Subtype.val ∘ Ψ`, that is, the pull-back
+    -- along `Ψ` of the restriction of `X` to `U`. The `show` holds by `rfl` since `Ψ` is `Φ`
+    -- with its values in `U`.
+    have hY : (𝓡∂ (n + 1)).restrictInterior (VectorField.mpullback (𝓡∂ (n + 1)) 𝓘(ℝ, E)
+        Subtype.val X) =
+        VectorField.mpullback 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Ψ fun y : U ↦ X y := by
+      rw [ModelWithCorners.restrictInterior_mpullback,
+        show Subtype.val ∘ Subtype.val = Subtype.val ∘ Ψ from rfl,
+        VectorField.mpullback_comp_of_left (hΨ.mdifferentiable (by simp))
+          fun y ↦ isInvertible_mfderiv_subtype_val y]
+      exact congrArg _ (funext (VectorField.mpullback_subtypeVal_apply X))
+    rw [hY]
+    exact hXf.mpullback hΨ hΨinv
 
 namespace IsWeinsteinStructure
 

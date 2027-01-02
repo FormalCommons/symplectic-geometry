@@ -46,6 +46,11 @@ left end in a pushforward along `(TopCat.isoOfHomeo e).hom`; they are moved to
 * `SymplecticGeometry.pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp`: the
   boundary isomorphism carried to `B`, read back on `∂M` along `e`, is
   `orientationSheafBoundaryIso`.
+* `SymplecticGeometry.orientationSheafBoundaryIsoOfHomeomorph_hom_eq_of_homeomorph`: for a
+  homeomorphism `θ : B ≃ₜ B'` and `ι' : B' → M` with `ι' ∘ θ = ι`, the boundary isomorphism carried
+  to `B` along `e` is the one carried to `B'` along `θ ∘ e`, pulled back along `θ` and followed by
+  the transport `θ^* 𝔬_B' ≅ 𝔬_B`. The proof reads both sides back on `∂M` and uses the
+  composition of the transports, `orientationSheafPullbackIsoOfFinrankEq_hom_trans`.
 * `TauCeti.IsManifoldBoundaryPair.boundaryOrientationSheafPullbackIso`: for a manifold with
   boundary `(Y, B)`, the transport `φ^* 𝔬_B ≅ 𝔬_∂Y` of the orientation sheaf of `B` along
   `φ = boundaryHomeomorph`, read in the charts of `B`.
@@ -124,6 +129,45 @@ theorem pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp (hι : ∀
   simp only [← Category.assoc]
   rw [Adjunction.homEquiv_naturality_right_symm, hu, Category.assoc,
     Iso.inv_hom_id_app, Category.comp_id, Equiv.symm_apply_apply]
+
+/-- **The boundary isomorphism carried to `B`, moved along a homeomorphism of `B`.** With `M`,
+`∂M`, `B`, `e : ∂M ≃ₜ B` and `ι : B → M` as in `orientationSheafBoundaryIsoOfHomeomorph`, let `B'`
+be a Hausdorff space charted on a model `J'` whose vector space also has the dimension of `ker f`,
+`θ : B ≃ₜ B'` a homeomorphism and `ι' : B' → M` a continuous map with `ι' ∘ θ = ι`, and put
+`e' = θ ∘ e`. Then `orientationSheafBoundaryIsoOfHomeomorph` for `e` and `ι` is the identification
+`ι^* ≅ θ^* ι'^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, then `θ^*` of
+`orientationSheafBoundaryIsoOfHomeomorph` for `e'` and `ι'`, then the transport
+`θ^* 𝔬_B' ≅ 𝔬_B` of `orientationSheafPullbackIsoOfFinrankEq`. -/
+theorem orientationSheafBoundaryIsoOfHomeomorph_hom_eq_of_homeomorph (hι : ∀ y, ι (e y) = y)
+    {B' : Type w} [TopologicalSpace B'] [T2Space B']
+    {E'' : Type w} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [FiniteDimensional ℝ E'']
+    {H'' : Type*} [TopologicalSpace H''] (J' : ModelWithCorners ℝ E'' H'') [ChartedSpace H'' B']
+    (hE' : finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) = finrank ℝ E'')
+    (e' : (f.halfSpaceModelWithCorners hf).boundary M ≃ₜ B') {ι' : C(B', M)} (θ : B ≃ₜ B')
+    (hθ : ∀ y, θ (e y) = e' y) (hιθ : ∀ b, ι' (θ b) = ι b) :
+    (orientationSheafBoundaryIsoOfHomeomorph k M hf hn J hE e hι).hom =
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+          (f := TopCat.ofHom θ.toContinuousMap) (g := TopCat.ofHom ι') (h := TopCat.ofHom ι)
+          (by ext b; simp [hιθ])).inv.app
+          (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom θ.toContinuousMap)).map
+          (orientationSheafBoundaryIsoOfHomeomorph k M hf hn J' hE' e'
+            (fun y ↦ by rw [← hθ, hιθ, hι])).hom ≫
+        (orientationSheafPullbackIsoOfFinrankEq k J J' (hE.symm.trans hE') θ).hom := by
+  obtain rfl : e.trans θ = e' := Homeomorph.ext hθ
+  -- compare the two sides after the inverse image along `e`, which is onto
+  refine orientationSheaf_hom_ext_of_pullback_map k B J (TopCat.ofHom e.toContinuousMap)
+    (fun b _ ↦ ⟨e.symm b, by simp⟩) ?_
+  rw [← cancel_mono (orientationSheafPullbackIsoOfFinrankEq k 𝓘(ℝ, LinearMap.ker
+      (f : E →ₗ[ℝ] ℝ)) J hE e).hom, pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [orientationSheafPullbackIsoOfFinrankEq_hom_trans,
+    TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
+    pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp,
+    ← TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_assoc
+      (by ext b; simp [hιθ]) (TopCat.ofHom_comp_ofHom_eq_ofHom_subtypeVal e hι)]
+  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
+    Category.id_comp]
 
 end SymplecticGeometry
 

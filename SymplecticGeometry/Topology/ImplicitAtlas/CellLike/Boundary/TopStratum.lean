@@ -72,11 +72,8 @@ theorem regStratumIic_mem_nhds_of_mem_bdS [Finite S] (hs : s ∈ bdS) (hdim : di
     (hy' : y ∉ σ.regStratumIio I s) : σ.regStratumIic I t ∈ 𝓝 y := by
   have h := σ.isCellLikeOn_regLocus I
   have hσ := σ.isStratification_stratum I
+  have hsy := le_stratum_of_mem_regStratumIic_of_notMem hy hy'
   rw [mem_regStratumIic_iff] at hy
-  rw [mem_regStratumIio_iff] at hy'
-  have hsy : s ≤ σ.stratum I y := by
-    by_contra hn
-    exact hy' (lt_of_le_not_ge hy hn)
   -- Every stratum above `s` is equivalent to `t`, since `y` lies in the boundary of `X_I^reg`.
   have hyB : (y : T I) ∈ 𝒜.regLocus I ∩ 𝒜.boundary I :=
     ⟨y.property, σ.preimage_stratum_Iic_subset_boundary hs I hy⟩
@@ -88,8 +85,7 @@ theorem regStratumIic_mem_nhds_of_mem_bdS [Finite S] (hs : s ∈ bdS) (hdim : di
     (h.antisymmRel_of_lt_of_mem hσ (𝒜.isManifoldBoundaryPair_regLocus I) hyB hdimy
       (hy.trans_lt hsr) (hy.trans_lt hst)).le
   -- The neighbourhood: the points whose stratum is at least `s`.
-  refine Filter.mem_of_superset
-    (((hσ.isOpen_preimage (IsUpperSet.Ici s)).preimage continuous_subtypeVal).mem_nhds hsy)
+  refine Filter.mem_of_superset (preimage_stratum_Ici_mem_nhds hsy)
     fun x hxs ↦ mem_regStratumIic_iff.2 ?_
   rw [mem_preimage, mem_preimage, mem_Ici] at hxs
   by_cases hx : σ.stratum I x ≤ s
@@ -113,9 +109,7 @@ theorem isOpen_regStratumIic_diff_regStratumIio_of_mem_bdS (hs : s ∈ bdS)
       (Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I))
       (dim s + 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) := by
     rw [hdim, sub_add_cancel]
-    convert (𝒜.isManifoldBoundaryPair_regLocus I).preimage_subtypeVal subset_rfl using 1
-    ext x
-    simp
+    exact (𝒜.isManifoldBoundaryPair_regLocus I).univ_preimage_subtypeVal
   have hB : IsManifoldBoundaryPair (Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I) :
       Set (𝒜.regLocus I)) ∅ (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) := by
     convert hR.boundary using 1

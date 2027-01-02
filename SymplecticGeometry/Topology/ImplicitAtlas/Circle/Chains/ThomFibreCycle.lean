@@ -238,7 +238,7 @@ omit [IsEmpty (forget.obj P).snd] in
 /-- The orbit map `u ↦ u • v` of `v`, as a map of pairs from the unit circle of `ULift ℂ` with
 empty subspace to $(E(Y), E(Y'))$. -/
 private def orbitPairMap :
-    TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle)) ⟶
+    TopPair.ofSubsetEmpty (ULift.{u} Circle) ⟶
       (total ⋙ forget).obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom (X := TopCat.of (ULift.{u} Circle))
     (Y := (forget.obj (total.obj P)).fst) ⟨fun y ↦ y.down • v,
@@ -252,7 +252,7 @@ private lemma orbitPairMap_fst_apply (y : ULift.{u} Circle) :
 /-- The constant map at $\pi(v)$, as a map of pairs from the point with empty subspace to the
 Borel pair $(B(Y), B(Y'))$. -/
 private def pointPairMap :
-    TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1}) ⟶ base.obj P :=
+    TopPair.ofSubsetEmpty PUnit.{u + 1} ⟶ base.obj P :=
   TopPair.ofSubsetLift (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
     (TopPair.Hom.fst (circleBorel.app P) v))) (Set.mapsTo_empty _ _)
 
@@ -288,8 +288,7 @@ omit [IsEmpty (forget.obj P).snd] in
 private lemma singularChainComplexMap_orbitPairMap_f_orbitCycle {R : Type u} [Ring R]
     (w : circle.orientation ⊤) :
     (TopPair.singularChainComplexMap (orbitPairMap v) (ModuleCat.of R R)).f 1
-        (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-            (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+        (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
           (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) =
       ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)).f 1
         (orbitCycle (forget.obj (total.obj P)).fst R v w) := by
@@ -326,16 +325,14 @@ theorem singularChainComplexMap_fiberEquivThomPairMap_f_modelThomCycle
   -- The images of the two point chains.
   have hb : (TopPair.singularChainComplexMap (fiberEquivThomPairMap P v) (ModuleCat.of R R)).f 2
       ((TopPair.singularChainComplexMap pointToZero.{u} (ModuleCat.of R R)).f 2
-        (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-            (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+        (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
           (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w))) =
       (TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R)).f 2
         ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R)).f 2
           (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 2
             (singularFibrePointChain R P v w))) := by
     have e := congrArg (fun φ ↦ (TopPair.singularChainComplexMap φ (ModuleCat.of R R)).f 2
-      (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-          (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+      (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
           (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w)))
       (pointToZero_comp_fiberEquivThomPairMap v)
     simp only [TopPair.singularChainComplexMap_comp, comp_f, ModuleCat.comp_apply] at e
