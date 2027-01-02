@@ -43,7 +43,9 @@ with its components `stratifiedVirtualDoubleComplexXIso_hom_π` and
 `ι_stratifiedVirtualDoubleComplexXIso_inv`), and it vanishes when no stratum has dimension `p`
 (`isZero_stratifiedVirtualDoubleComplex_obj_X`). This identification is natural in the compact
 set: it turns the restriction maps of the double complex into the biproduct of those of the
-shifted pieces (`stratifiedVirtualDoubleComplexXIso_hom_naturality` and its inverse form).
+shifted pieces (`stratifiedVirtualDoubleComplexXIso_hom_naturality` and its inverse form). On a
+locally compact Hausdorff space, every column is a homotopy K-sheaf
+(`isHomotopyKSheaf_stratifiedVirtualColumn`), as a finite biproduct of shifts of pieces.
 
 The signs follow the conventions of `Topology/ImplicitAtlas/CellLike/Complex/Basic.lean`: the
 shift by `p` of a column and the total complex's sign cancel, the horizontal differential carries
@@ -141,6 +143,15 @@ theorem ι_stratifiedVirtualColumnD_π (p : ℤ) (s : {s : S // dim s = p})
             (shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 p (p + 1) (by ring)).inv
       else 0 := by
   rw [stratifiedVirtualColumnD, biproduct.ι_desc_assoc, biproduct.lift_π]
+
+include hΓ in
+/-- **The columns are homotopy K-sheaves.** If `X` is Hausdorff and locally compact, the column
+of index `p` of the stratified double complex is a homotopy K-sheaf: it is a finite biproduct of
+shifts of pieces, which are homotopy K-sheaves (`isHomotopyKSheaf_stratumVirtualComplex`). -/
+theorem isHomotopyKSheaf_stratifiedVirtualColumn [T2Space X] [LocallyCompactSpace X] (p : ℤ) :
+    (stratifiedVirtualColumn o hΓ B p).IsHomotopyKSheaf :=
+  TopCat.KPresheaf.isHomotopyKSheaf_of_isColimit_cofan (biproduct.isColimit _) fun s ↦
+    (isHomotopyKSheaf_stratumVirtualComplex o hΓ B s.val).comp_shiftFunctor p
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
