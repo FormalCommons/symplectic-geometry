@@ -405,10 +405,10 @@ The construction, in four steps, each a public lemma:
    `Geometry/Manifold/Morse/GradientLike/Local.lean`) and the extra term
    $(F-G)\,d\chi(X)$ has a sign. The glued field is neither complete nor the function
    proper, so the sublevel $\{F'\le c_1\}$ is made a domain by
-   `isWeinsteinDomain_scalarRegularSublevel_of_isCompact`, new in
+   `isWeinsteinDomain_scalarRegularSublevel_of_subset`, new in
    `Weinstein/Basic.lean`: the statement of
    `IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel` with the
-   conditions of a Weinstein structure asked only near a compact sublevel.
+   conditions of a Weinstein structure asked only on an open set that contains the sublevel.
    The $M'$ of the predicate is then the completion of that domain
    (`exists_isWeinsteinStructure_completion`), whose sublevel at the top
    level is the domain again (`preimage_Iic_completion_eq_range`).

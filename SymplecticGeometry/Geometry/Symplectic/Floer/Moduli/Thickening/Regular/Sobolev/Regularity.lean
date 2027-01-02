@@ -52,9 +52,10 @@ a smooth `(0,1)`-form `σ a` with values in the pulled back bundle. Then the vec
 asks for, so a variation `v` reaches
 them, and `SymplecticGeometry.Floer.ThickenedTrajectory.sobolevL_of_variation` sends the element of
 `sobolevDomain` that `v` defines to the classes of the `g i` and the Sobolev forms of the `σ a`.
-These classes are dense in the codomain: on the cylinders by
-`TauCeti.StripSobolev.dense_contDiff_periodic_eventually_eq_zero`, on the spheres by Tau Ceti's
-`TauCeti.dense_ofContMDiffSection_zeroOneSobolevSections`. So the closed range is everything.
+These classes are dense in the codomain: on the cylinders, where the `g i` range over the
+smooth test sections, by
+`SymplecticGeometry.CylinderSobolev.denseRange_toLp_smoothTestSection`, on the spheres by Tau
+Ceti's `TauCeti.dense_ofContMDiffSection_zeroOneSobolevSections`. So the closed range is everything.
 
 The proof follows that of
 `SymplecticGeometry.StableMap.LinearizationSplitting.surjective_sobolevL_of_isRegularAt`
@@ -141,10 +142,10 @@ on the cylinders. -/
 theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ) (hr : r ≠ ⊤)
     (hreg : x.IsRegularAt w) : Function.Surjective (sobolevL w Φ hf 𝒜 κ r) := by
   have hclosed := (isFredholm_sobolevL w hf 𝒜 hκ hr).isClosed_range
-  -- On each cylinder, the classes of smooth maps of period one in `t`, zero for `|s|` large.
-  set D₁ : Set (Lp F r StripSobolev.stripMeasure) := {y | ∃ g : ℝ × ℝ → F,
-    y =ᵐ[StripSobolev.stripMeasure] g ∧ ContDiff ℝ ∞ g ∧ (∀ s t, g (s, t + 1) = g (s, t)) ∧
-      ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → g z = 0}
+  -- On each cylinder, the classes of the smooth test sections.
+  set D₁ : Set (Lp F r StripSobolev.stripMeasure) :=
+    range fun ξ : CylinderSobolev.smoothTestSection F ↦
+      (CylinderSobolev.memLp_of_mem_smoothTestSection ξ.property r).toLp (ξ : ℝ × ℝ → F)
   -- On each sphere, the Sobolev forms of smooth `(0,1)`-forms.
   set D₂ : ∀ a, Set (zeroOneSobolevSections (𝒜 a) volume r 0) := fun a ↦ {y |
     ∃ σ' : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun z : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ]
@@ -157,12 +158,20 @@ theorem surjective_sobolevL_of_isRegularAt {δ : ℝ} (hκ : IsAdmissibleWeight 
         SobolevSection.ofContMDiffSection (𝒜 a).tangentHom volume r 0
           (ContMDiffSection.ofLE ENat.LEInfty.out σ')}
   have hdense : Dense (univ.pi (fun _ : Fin (x.domain.length + 1) ↦ D₁) ×ˢ univ.pi D₂) :=
-    (dense_pi univ fun _ _ ↦ StripSobolev.dense_contDiff_periodic_eventually_eq_zero hr).prod
+    (dense_pi univ fun _ _ ↦ CylinderSobolev.denseRange_toLp_smoothTestSection hr).prod
       (dense_pi univ fun a _ ↦ dense_ofContMDiffSection_zeroOneSobolevSections (𝒜 a) volume 0 hr)
   have hsub : univ.pi (fun _ : Fin (x.domain.length + 1) ↦ D₁) ×ˢ univ.pi D₂ ⊆
       range (sobolevL w Φ hf 𝒜 κ r) := by
     rintro y ⟨hy₁, hy₂⟩
-    choose g hg hgs hgp hgR using fun i ↦ hy₁ i (mem_univ i)
+    choose ξ₀ hξ₀ using fun i ↦ hy₁ i (mem_univ i)
+    set g : Fin (x.domain.length + 1) → ℝ × ℝ → F := fun i ↦ ξ₀ i
+    have hg (i) : y.1 i =ᵐ[StripSobolev.stripMeasure] g i := hξ₀ i ▸ MemLp.coeFn_toLp _
+    have hgs (i) : ContDiff ℝ ∞ (g i) :=
+      (CylinderSobolev.mem_smoothTestSection_iff.1 (ξ₀ i).property).1
+    have hgp (i) (s t : ℝ) : g i (s, t + 1) = g i (s, t) :=
+      (CylinderSobolev.mem_smoothTestSection_iff.1 (ξ₀ i).property).2.1 s t
+    have hgR (i) : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → g i z = 0 :=
+      CylinderSobolev.exists_eq_zero_of_mem_smoothTestSection (ξ₀ i).property
     choose σ' hσ' hy₂ using fun a ↦ hy₂ a (mem_univ a)
     have hκs : ContDiff ℝ ∞ κ := hκ.contDiff.of_le (by simp)
     -- The cylinder targets `z ↦ Φ i z (e^{-κ(s)} g i z)` and the sphere targets, the forms `σ' a`
