@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Attachment
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.BoundaryRescaling
 import Mathlib.Geometry.Manifold.Instances.Icc
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.BoundaryRescaling
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sublevel
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -112,7 +112,8 @@ with the time-one map of the diffeotopy of
   `mpullbackDCSegment`, and the factors `e^{t τ}` and `(1 - s) e^τ + s` in the same way.
 * `SymplecticGeometry.IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq`: for a Stein
   function `φ` as above and `{ρ ≤ 0}` compact, a smooth `ψ`, strictly plurisubharmonic on
-  `{ψ ≤ 0}`, regular on `ψ ⁻¹' {0}`, with its critical points in `{ψ ≤ 0}` among those of `φ`,
+  `{ψ ≤ 0}`, regular on `ψ ⁻¹' {0}`, with its critical points in `{ψ ≤ 0}` among those of `φ`
+  and affine in `φ` near them (`SymplecticGeometry.AffineNearCriticalPoints`),
   and a diffeomorphism `Θ = Ψ ∘ Φ₁` of `M` with `Θ '' {ρ ≤ 0} = {ψ ≤ 0}`,
   `Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0}` and `Θ^* ω_ψ = ω_φ` on `{ρ ≤ 0}`. `Φ` is the diffeotopy of
   Moser's argument for the path of the previous item after
@@ -456,7 +457,8 @@ theorem exists_diffeomorph_image_sublevel_eq_mpullback_eq {φ : C^∞⟮𝓘(ℝ
 and `φ` strictly plurisubharmonic on an open set `U` containing `{φ ≤ v}`. Then there are `τ` and
 `Ψ` as in that theorem, and a smooth `ψ`, strictly plurisubharmonic on `{φ ≤ v}`, with
 `{ψ ≤ 0} = {φ ≤ v}`, `{ψ = 0} = {φ = v}`, `dψ = e^{-τ ∘ Ψ⁻¹} dφ` along `φ ⁻¹' {v}`, and each of
-its critical points in `{φ ≤ v}` a critical point of `φ`, such that for every `s ∈ [0, 1]` the
+its critical points in `{φ ≤ v}` a critical point of `φ`, and affine in `φ` near those
+critical points (`AffineNearCriticalPoints φ ψ {φ ≤ v}`), such that for every `s ∈ [0, 1]` the
 form `Ψ^* ((1 - s) λ_φ + s λ_ψ)` of `mpullbackDCSegment` has nondegenerate differential at every
 point of `{ρ ≤ 0}`, and at every point `x` of `ρ ⁻¹' {0}` has Liouville field positive for `dρ`
 and equals `((1 - s) e^{τ x} + s) λ_φ`. -/
@@ -484,7 +486,7 @@ theorem exists_diffeomorph_mpullbackDCSegment {φ : C^∞⟮𝓘(ℝ, E), M; ℝ
           (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
           (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x =
             Real.exp (-τ (Ψ.symm x)) • mvfderiv 𝓘(ℝ, E) φ x) ∧
-          criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+          Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)) ∧
           (∀ s x, ρ x ≤ 0 → ((mextDerivₗ 𝓘(ℝ, E) 1
             (mpullbackDCSegment Ψ Ψ.contMDiff φ ψ s)).bilinFormAt x).Nondegenerate) ∧
           (∀ s x, ρ x = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ x
@@ -505,11 +507,11 @@ theorem exists_diffeomorph_mpullbackDCSegment {φ : C^∞⟮𝓘(ℝ, E), M; ℝ
   have hKv : IsCompact (φ ⁻¹' Iic v) := hΨK ▸ hK.image Ψ.continuous
   have hvc (x : M) (hx : φ x = v) : x ∉ criticalPoints 𝓘(ℝ, E) φ := fun hcx ↦
     (hv x (hc hcx).le).ne hx
-  obtain ⟨ψ, U', -, hKU', hψ, hψK, hψL, hψw, hψc⟩ :=
+  obtain ⟨ψ, U', -, hKU', hψ, hψK, hψL, hψw, hψA⟩ :=
     exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul hKv hU hKU hφ hvc
       (w := w) fun x ↦ Real.exp_pos _
-  refine ⟨ψ, fun x hx ↦ hψ x (hKU' hx), hψK, hψL, hψw, hψc, fun s x hx ↦ ?_, fun s x hx ↦ ?_,
-    fun s x hx ↦ ?_⟩
+  refine ⟨ψ, fun x hx ↦ hψ x (hKU' hx), hψK, hψL, hψw, hψA, fun s x hx ↦ ?_,
+    fun s x hx ↦ ?_, fun s x hx ↦ ?_⟩
   · have hx' : Ψ x ∈ φ ⁻¹' Iic v := hΨK ▸ mem_image_of_mem Ψ hx
     exact nondegenerate_bilinFormAt_mextDerivₗ_mpullbackDCSegment Ψ.contMDiff
       (Ψ.isInvertible_mfderiv (by simp)) (hφ _ (hKU hx')) (hψ _ (hKU' hx')) s
@@ -549,7 +551,7 @@ theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), 
           (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
           (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x =
             Real.exp (-τ (Ψ.symm x)) • mvfderiv 𝓘(ℝ, E) φ x) ∧
-          criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+          Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)) ∧
           ∃ (Λ : unitInterval → SmoothForm 𝓘(ℝ, E) M ℝ 1) (μ : unitInterval → M → ℝ),
             IsSmoothFamily (𝓡∂ 1) Λ ∧
             Λ 0 = (ofComplexManifold E M).covectorComplexStructure
@@ -564,9 +566,9 @@ theorem exists_diffeomorph_isSmoothFamily_mpullback {φ : C^∞⟮𝓘(ℝ, E), 
             ∀ r x, ρ x = 0 → (Λ r).val x = μ r x •
               ((ofComplexManifold E M).covectorComplexStructure
                 (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x := by
-  obtain ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, hΨφ, ψ, hψ, hψK, hψL, hψw, hψc, hnd, hout,
-    hval⟩ := hW.exists_diffeomorph_mpullbackDCSegment hK hρ hc hv hU hKU hφ
-  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψc, ?_⟩
+  obtain ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, hΨφ, ψ, hψ, hψK, hψL, hψw, hψA, hnd,
+    hout, hval⟩ := hW.exists_diffeomorph_mpullbackDCSegment hK hρ hc hv hU hKU hφ
+  refine ⟨τ, hτ, hτ0, hτc, hpos, Ψ, hΨ, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψA, ?_⟩
   set lφ := (ofComplexManifold E M).covectorComplexStructure
     (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))
   obtain ⟨τ', hτ'⟩ : ∃ τ' : C^∞⟮𝓘(ℝ, E), M; ℝ⟯, ⇑τ' = τ := ⟨⟨τ, hτ⟩, rfl⟩
@@ -643,7 +645,9 @@ its form.** Let `φ` be a Stein function whose data `(ω_φ, X_φ, φ)`, with `�
 there are a smooth `ψ`, strictly plurisubharmonic on `{ψ ≤ 0}`, with no critical point on
 `ψ ⁻¹' {0}` and each critical point in `{ψ ≤ 0}` a critical point of `φ`, and a diffeomorphism
 `Θ` of `M` that carries `{ρ ≤ 0}` onto `{ψ ≤ 0}` and `ρ ⁻¹' {0}` onto `ψ ⁻¹' {0}`, such that
-`Θ^* ω_ψ = ω_φ` at every point of `{ρ ≤ 0}`. -/
+`Θ^* ω_ψ = ω_φ` at every point of `{ρ ≤ 0}`. Moreover `ψ = a φ + b` with `a > 0` on an open set
+containing the critical points of `φ` in `{ψ ≤ 0}`, and at the other points of `{ψ ≤ 0}` both `φ`
+and `ψ` increase along `X_φ` (`AffineNearCriticalPoints φ ψ {ψ ≤ 0}`). -/
 theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     (hφ : IsSteinFunction E φ)
     (hW : IsWeinsteinStructure (mextDerivₗ 𝓘(ℝ, E) 1
@@ -656,7 +660,7 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
       Θ '' (ρ ⁻¹' Iic 0) = ψ ⁻¹' Iic 0 ∧ Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0} ∧
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+      Nonempty (AffineNearCriticalPoints φ ψ (ψ ⁻¹' Iic 0)) ∧
       ∀ x, ρ x ≤ 0 →
         (SmoothForm.mpullback Θ Θ.contMDiff (mextDerivₗ 𝓘(ℝ, E) 1
           ((ofComplexManifold E M).covectorComplexStructure
@@ -672,8 +676,8 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
   obtain ⟨b, hb⟩ := (hK.image φ.contMDiff.continuous).bddAbove
   have hv (x : M) (hx : ρ x ≤ 0) : φ x < b + 1 :=
     (hb (mem_image_of_mem φ hx)).trans_lt (lt_add_one b)
-  obtain ⟨τ, -, -, -, -, Ψ, -, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψc, Λ, μ, hΛ, hΛ0, hΛ1, hnd,
-    hout, hμ, hμpos, hμ0, hμ1, hΛμ⟩ :=
+  obtain ⟨τ, -, -, -, -, Ψ, -, hΨK, hΨL, ψ, hψ, hψK, hψL, hψw, hψA, Λ, μ, hΛ, hΛ0, hΛ1,
+    hnd, hout, hμ, hμpos, hμ0, hμ1, hΛμ⟩ :=
     hW.exists_diffeomorph_isSmoothFamily_mpullback hK hρ hc hv isOpen_univ (subset_univ _)
       fun x _ ↦ hφ.isStrictlyPlurisubharmonic x
   -- Rescale the path so that it is `λ_φ` along `ρ ⁻¹' {0}`.
@@ -699,7 +703,7 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq {φ : C^∞⟮�
   set Θ := (Φ.timeSlice 1).trans Ψ
   have hΘc : ⇑Θ = Ψ ∘ Φ.timeSlice 1 := Diffeomorph.coe_trans _ _
   refine ⟨ψ, Θ, ?_, ?_, fun x hx ↦ hψ x ((hψK x).1 hx), fun x hx hcx ↦ ?_,
-    fun x hx ↦ hψc ⟨hx.1, (hψK x).1 hx.2⟩, fun x hx ↦ ?_⟩
+    (show ψ ⁻¹' Iic 0 = φ ⁻¹' Iic (b + 1) from Set.ext hψK) ▸ hψA, fun x hx ↦ ?_⟩
   · rw [hΘc, image_comp, hΦK, hΨK]
     exact Set.ext fun x ↦ (hψK x).symm
   · rw [hΘc, image_comp, ← hfr,
