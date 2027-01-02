@@ -56,6 +56,9 @@ be stable.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsTreeAt.compStrictMono`: such a
   tree at a bubbling point, read along a subsequence, is one of `L` taken along it, with the same
   embedding.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsTreeAt.parent_apply_eq_some`: the
+  parent in `T` of the image of a level of such a tree is the root of `T`, for the root, or the
+  image of the level's parent.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.compStrictMono`:
   such a tree, with the same spheres, is still one of `L` taken along a subsequence
   (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.compStrictMono`), with each tree at
@@ -153,6 +156,26 @@ theorem IsTreeAt.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g} {T : B
       (S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ)) f :=
   ⟨(S.isAttachedTree_compStrictMono_iff hχ _).2 h.toIsAttachedTree,
     h.isFullSubtreeEmbedding, h.parent_root, h.w_root⟩
+
+/-- **A parent of a level of a tree of `L` at a bubbling point.** If `S`, with the embedding `f`,
+is a tree of `L` at a bubbling point (`IsTreeAt`) and `a` is the parent in `T` of the image of a
+level `j` of `S`, then either `j` is the root of `S` and `a` is the root of `T`, or `j` has a
+parent `i` in `S` whose image is `a`. -/
+theorem IsTreeAt.parent_apply_eq_some {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} {c : ℂ → OnePoint ℂ} {p z : ℝ × ℝ}
+    {m : ℝ}
+    {S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+      (fun k y ↦ (x k).sphereMap (v k).property (g k (c (equivRealProdCLM.symm y))))
+      (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m}
+    {f : S.ι ↪ T.ι} (h : L.IsTreeAt T u c p S f) {j : S.ι} {a : T.ι}
+    (ha : T.parent (f j) = some a) :
+    (j = S.root ∧ a = T.root) ∨ ∃ i, S.parent j = some i ∧ f i = a := by
+  by_cases hj : j = S.root
+  · subst hj
+    exact .inl ⟨rfl, Option.some_injective _ (ha.symm.trans h.parent_root)⟩
+  · obtain ⟨i, hi⟩ := S.exists_parent_eq_some hj
+    exact .inr ⟨i, hi, Option.some_injective _
+      ((h.isFullSubtreeEmbedding.parent_eq j i hi).symm.trans ha)⟩
 
 /-- **Trees hanging at the bubbling points of `L` map jointly injectively.** Let `L` not bubble at
 `∞`, and let `fA z` and `fB z` be injective maps from the levels of trees `SA z` and `SB z`,
@@ -488,9 +511,8 @@ of one of these trees and `c` is the root of `T`, or `c₁` and `c` are the imag
 and of its parent `i` in one of these trees.
 
 The level `c₁` is not the root of `T`, so it is the image of a level `j` of one of these trees
-(`IsBubbleLevelTreeOf.eq_root_or_mem_range`). If `j` is the root of that tree, its image hangs
-from the root of `T`; otherwise `j` has a parent `i`, whose image is the parent of that of `j`
-(`IsFullSubtreeEmbedding.parent_eq`). -/
+(`IsBubbleLevelTreeOf.eq_root_or_mem_range`), and `IsTreeAt.parent_apply_eq_some` in that tree
+gives `c`. -/
 theorem IsBubbleLevelTreeOf.exists_of_parent_eq_some {L : SphereBubbleTreeLimit e δ η x v g}
     {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} (hT : L.IsBubbleLevelTreeOf T u)
     {SA : (z : L.affine.bubblingZ) →
@@ -513,19 +535,10 @@ theorem IsBubbleLevelTreeOf.exists_of_parent_eq_some {L : SphereBubbleTreeLimit 
       ∃ z j i, (SB z).parent j = some i ∧ fB z j = c₁ ∧ fB z i = c := by
   rcases hT.eq_root_or_mem_range hA hB c₁ with rfl | ⟨z, j, rfl⟩ | ⟨z, j, rfl⟩
   · simp at hc
-  · by_cases hj : j = (SA z).root
-    · subst hj
-      exact .inl ⟨z, rfl, Option.some_injective _ (hc.symm.trans (hA z).parent_root)⟩
-    · obtain ⟨i, hi⟩ := (SA z).exists_parent_eq_some hj
-      exact .inr (.inl ⟨z, j, i, hi, rfl, Option.some_injective _
-        (((hA z).isFullSubtreeEmbedding.parent_eq j i hi).symm.trans hc)⟩)
-  · by_cases hj : j = (SB z).root
-    · subst hj
-      exact .inr (.inr (.inl ⟨z, rfl, Option.some_injective _
-        (hc.symm.trans (hB z).parent_root)⟩))
-    · obtain ⟨i, hi⟩ := (SB z).exists_parent_eq_some hj
-      exact .inr (.inr (.inr ⟨z, j, i, hi, rfl, Option.some_injective _
-        (((hB z).isFullSubtreeEmbedding.parent_eq j i hi).symm.trans hc)⟩))
+  · rcases (hA z).parent_apply_eq_some hc with ⟨rfl, rfl⟩ | ⟨i, hi, rfl⟩
+    exacts [.inl ⟨z, rfl, rfl⟩, .inr (.inl ⟨z, j, i, hi, rfl, rfl⟩)]
+  · rcases (hB z).parent_apply_eq_some hc with ⟨rfl, rfl⟩ | ⟨i, hi, rfl⟩
+    exacts [.inr (.inr (.inl ⟨z, rfl, rfl⟩)), .inr (.inr (.inr ⟨z, j, i, hi, rfl, rfl⟩))]
 
 /-- **Every level of the tree of `L` comes from the sequence.** Let `T`, with spheres `u`, be a
 tree of spheres of a `SphereBubbleTreeLimit` `L` with its trees at the bubbling points
