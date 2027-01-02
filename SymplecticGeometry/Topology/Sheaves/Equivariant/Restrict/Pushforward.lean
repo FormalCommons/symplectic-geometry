@@ -46,12 +46,13 @@ restricts to `U` (`sheafRestrict_map_invariantPushforwardPushforwardIsoOfComm_ho
 (`TopologicalSpace.Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq`). Read
 through `sheafRestrictInvariantPushforwardIso` on both sides, the restriction of the
 identification for the square, followed by the base change morphism of the square of `j`, its
-restriction `S ⟶ W` and the inclusions, is the identification for the restricted square. The set
-`S` and the set `j⁻¹ W` of `invariantPushforwardRestrictPushforwardIso` are equal but not by
-definition, which is why the statement uses the base change morphism of the square for `S` and not
-that isomorphism. As in `sheafRestrict_map_toInvariantPushforwardPullbackComp_comp`, both sides
-are compared on sections, where they send an invariant section of `F` to its image under the unit
-of the inclusion of `S`, restricted.
+restriction `TopCat.restrictMapsTo` from `S` to `W` and the inclusions, is the identification
+for the restricted square. The set `S` and the set `j⁻¹ W` of
+`invariantPushforwardRestrictPushforwardIso` are equal but not by definition, which is why the
+statement uses the base change morphism of the square for `S` and not that isomorphism. As in
+`sheafRestrict_map_toInvariantPushforwardPullbackComp_comp`, both sides are compared on sections,
+where they send an invariant section of `F` to its image under the unit of the inclusion of `S`,
+restricted.
 
 The construction follows `invariantPushforwardRestrictPullbackIso`, its counterpart for a
 pullback, in `SymplecticGeometry/Topology/Sheaves/Equivariant/Restrict/Pullback.lean`.
@@ -67,30 +68,6 @@ public section
 open CategoryTheory TopologicalSpace Opposite TopCat
 
 universe u
-
-namespace TopologicalSpace.Opens
-
-/-- For a commutative square `p₁ ≫ i = j ≫ p` of continuous maps and an open `U` of `X`, the map `j`
-sends `p₁⁻¹ (i⁻¹ U)` into `p⁻¹ U`. -/
-theorem mapsTo_map_obj_map_obj_of_comp_eq {Y₁ Y X₁ X : TopCat.{u}} {j : Y₁ ⟶ Y} {p : Y ⟶ X}
-    {p₁ : Y₁ ⟶ X₁} {i : X₁ ⟶ X} (h : p₁ ≫ i = j ≫ p) (U : Opens X) :
-    Set.MapsTo j ((Opens.map p₁).obj ((Opens.map i).obj U)) ((Opens.map p).obj U) := fun y hy ↦ by
-  have hy' : i (p₁ y) = p (j y) := ConcreteCategory.congr_hom h y
-  simpa [← hy'] using hy
-
-/-- For a commutative square `p₁ ≫ i = j ≫ p` of continuous maps and an open `U` of `X`, the
-restrictions `p₁⁻¹ (i⁻¹ U) ⟶ i⁻¹ U` of `p₁`, `i⁻¹ U ⟶ U` of `i`, `p₁⁻¹ (i⁻¹ U) ⟶ p⁻¹ U` of `j`
-and `p⁻¹ U ⟶ U` of `p` form a commutative square. -/
-theorem ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq {Y₁ Y X₁ X : TopCat.{u}}
-    {j : Y₁ ⟶ Y} {p : Y ⟶ X} {p₁ : Y₁ ⟶ X₁} {i : X₁ ⟶ X} (h : p₁ ≫ i = j ≫ p) (U : Opens X) :
-    ((Opens.map i).obj U).ofHomRestrictPreimage p₁ ≫ U.ofHomRestrictPreimage i =
-      ofHom ⟨(mapsTo_map_obj_map_obj_of_comp_eq h U).restrict,
-        j.hom.continuous.restrict (mapsTo_map_obj_map_obj_of_comp_eq h U)⟩ ≫
-        U.ofHomRestrictPreimage p := by
-  ext y
-  exact ConcreteCategory.congr_hom h y.val
-
-end TopologicalSpace.Opens
 
 namespace SymplecticGeometry
 
@@ -285,26 +262,28 @@ theorem sheafRestrict_map_invariantPushforwardPushforwardIsoOfComm_hom_comp :
         invariantPushforwardMap (U.ofHomRestrictPreimage p)
           (restrictPreimage_restrictAction_apply p hp U)
           ((Sheaf.pullbackPushforwardBaseChange _
-            (ofHom_subtypeVal_comp j (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U))).app F)
-          (by
-            rw [restrict_def, restrict_def]
-            exact IsHom.pullbackPushforwardBaseChange_app e _ _ _ _ _) =
+            (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j
+              (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)).symm).app F)
+          (IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app_of_mapsTo e j hj _
+            (mapsTo_map_obj_of_apply_eq p₁ hp₁ ((Opens.map i).obj U))
+            (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)) =
       (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage i U _).hom.app
           (e.invariantPushforward p₁ hp₁) ≫
         (Sheaf.pushforward _ (U.ofHomRestrictPreimage i)).map
           (e.sheafRestrictInvariantPushforwardIso p₁ hp₁ ((Opens.map i).obj U)).hom ≫
         ((e.restrict _ (mapsTo_map_obj_of_apply_eq p₁ hp₁
           ((Opens.map i).obj U))).invariantPushforwardPushforwardIsoOfComm
-          (ofHom ⟨(Opens.mapsTo_map_obj_map_obj_of_comp_eq h U).restrict,
-            j.hom.continuous.restrict (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)⟩)
+          (TopCat.restrictMapsTo j (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U))
           (U.ofHomRestrictPreimage p) (((Opens.map i).obj U).ofHomRestrictPreimage p₁)
           (U.ofHomRestrictPreimage i)
           (restrictAction_comp_apply_of_comm (π := MonoidHom.id G) hj _
             (mapsTo_map_obj_of_apply_eq p hp U)
-            (ofHom_subtypeVal_comp j (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)))
+            (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j
+              (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)).symm)
           (restrictPreimage_restrictAction_apply p₁ hp₁ _)
           (restrictPreimage_restrictAction_apply p hp U)
-          (Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq h U)).hom := by
+          (Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq h U
+            (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U))).hom := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ConcreteCategory.ext_apply fun s ↦ ?_))
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   -- the middle objects of the composites agree only up to unfolding, so `rw` cannot split them
@@ -314,17 +293,15 @@ theorem sheafRestrict_map_invariantPushforwardPushforwardIsoOfComm_hom_comp :
     (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm)
   -- compare the two sections of `F|_S` over the preimage of `V` in `S`
   apply (((e.restrict _ (mapsTo_map_obj_of_apply_eq p₁ hp₁ ((Opens.map i).obj U))).pushforward
-    (ofHom ⟨(Opens.mapsTo_map_obj_map_obj_of_comp_eq h U).restrict,
-      j.hom.continuous.restrict (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)⟩)
+    (TopCat.restrictMapsTo j (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U))
     (restrictAction_comp_apply_of_comm (π := MonoidHom.id G) hj _
       (mapsTo_map_obj_of_apply_eq p hp U)
-      (ofHom_subtypeVal_comp j
-        (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)))).invariantPushforwardObjEquiv
+      (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j
+        (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)).symm)).invariantPushforwardObjEquiv
     (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) V).injective
   refine Subtype.ext ?_
   apply (ConcreteCategory.bijective_of_isIso (Sheaf.pushforwardObjObjIso
-    (ofHom ⟨(Opens.mapsTo_map_obj_map_obj_of_comp_eq h U).restrict,
-      j.hom.continuous.restrict (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)⟩) _
+    (TopCat.restrictMapsTo j (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)) _
     ((Opens.map (U.ofHomRestrictPreimage p)).obj V)).hom).1
   -- the left side: the section lemmas of the three factors, and the base change morphism on the
   -- images of sections under the unit
@@ -333,7 +310,8 @@ theorem sheafRestrict_map_invariantPushforwardPushforwardIsoOfComm_hom_comp :
     Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply]
   have H := fun t ↦ ConcreteCategory.congr_hom
     (Sheaf.pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
-      (ModuleCat.{u} k) (ofHom_subtypeVal_comp j (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)) F
+      (ModuleCat.{u} k) (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j
+        (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)).symm F
       (homOfLE (Opens.map_restrictPreimage_obj_le p U V))
       (homOfLE fun x hx ↦ ⟨_, hx, rfl⟩)) t
   simp only [ConcreteCategory.comp_apply] at H
@@ -367,7 +345,8 @@ theorem sheafRestrict_map_invariantPushforwardPushforwardIsoOfComm_hom_comp :
     · exact congrArg (Opens.map p₁).obj (Opens.functor_obj_map_restrictPreimage_obj i U V).symm
     · ext x
       exact Iff.of_eq (congrArg (· ∈ V) (ConcreteCategory.congr_hom
-        (Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq h U) x))
+        (Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq h U
+          (Opens.mapsTo_map_obj_map_obj_of_comp_eq h U)) x))
   · exact (TauCeti.eqToHom_apply_heq _ _).trans ((TauCeti.eqToHom_apply_heq _ _).trans
       (TauCeti.eqToHom_apply_heq _ _)).symm
 
