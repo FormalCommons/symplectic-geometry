@@ -47,8 +47,8 @@ all indices, and a restriction of a restriction, with `𝒜` and with a single r
 The compatibilities of the restriction are those of `𝒜`, relabelled along
 `Stratum.atlasIndex.restrict` (`CellLikeStratification.Iso.relabel`) and composed with the
 isomorphisms that say that relabelling commutes with restriction to a closed stratum, with
-transport and with products (`restrictCellLikeStratificationRelabelIso`, `transport_relabel` and
-`transportRelabelIso`, `relabelProdIso`), and that two successive relabellings are one
+transport and with products (`restrictCellLikeStratificationRelabelIso`, `transportRelabelIso`,
+`relabelProdIso`), and that two successive relabellings are one
 (`relabelRelabelIso`), the embeddings of index sets agreeing by
 `Stratum.atlasIndex.inclusion_trans_restrict` and its neighbours; for `isoLE` these steps are
 `CellLikeStratification.Iso.restrictRelabel`, which the pullback of an atlas uses too. The covering

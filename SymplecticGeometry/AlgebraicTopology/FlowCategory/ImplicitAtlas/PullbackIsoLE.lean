@@ -19,9 +19,6 @@ file builds the isomorphism that the compatibility `isoLE` of an implicit atlas 
 
 ## Main definitions and results
 
-* `FlowModule.strataPullbackAtlasIndexEquiv_inclusion`: for strata `s ≤ s'` of a pullback,
-  `strataPullbackAtlasIndexEquiv` commutes with the inclusions of index sets
-  (`Stratum.atlasIndex.mapEquiv_inclusion`).
 * `FlowCategoryDiagram.ImplicitAtlas.pullbackCastDimComapIso 𝒜 f s`: over a stratum `s` of
   `D.pullback f`, the isomorphism that undoes the change of poset and of dimension of
   `pullbackStrat`, with order isomorphism `FlowModule.iicPullbackOrderIso s`
@@ -42,9 +39,9 @@ stratum of the smaller one with `Iso.restrictOfEq`, since its order isomorphism 
 to the image of the smaller one only up to a propositional equality. The steps that relabel `isoLE`
 of `𝒜` are those of the first compatibility of `ImplicitAtlas.restrict`, shared as
 `CellLikeStratification.Iso.restrictRelabel`. Relabelling commutes with transport by
-`transport_relabel`, which enters as an `Iso.ofEq`, as this file does not see the bodies of
-`relabel` and `restrictCellLikeStratification`. The proof of the order isomorphism goes through
-each isomorphism of the composite with `apply`, as that of `isoLE_restrict_orderIso` does.
+`CellLikeStratification.transportRelabelIso`, which enters once more at the end. The proof of the
+order isomorphism goes through each isomorphism of the composite with `apply`, as that of
+`isoLE_restrict_orderIso` does.
 
 ## References
 
@@ -56,28 +53,9 @@ public section
 
 open CategoryTheory Set TauCeti TauCeti.ImplicitAtlasWithBoundary
 
-universe u v w
+universe w
 
 namespace SymplecticGeometry
-
-namespace FlowModule
-
-variable {Y Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
-  [MonoidalCategory C] {f : Y ⟶ Z} {W : FlowModule P C} {empty : C → Prop}
-  {t : Triple (P.pullback f)}
-
-variable (Abar : Triple P → Type*) in
-/-- For strata `s ≤ s'` of the pullback, `strataPullbackAtlasIndexEquiv` carries the inclusion of
-index sets along `s ≤ s'` to that along their images (`Stratum.atlasIndex.mapEquiv_inclusion`). -/
-lemma strataPullbackAtlasIndexEquiv_inclusion {s s' : (W.pullback f).strata empty t} (h : s ≤ s')
-    (x : Stratum.atlasIndex (fun u ↦ Abar (u.map f)) s'.val) :
-    strataPullbackAtlasIndexEquiv s Abar (Stratum.atlasIndex.inclusion _ h x) =
-      Stratum.atlasIndex.inclusion Abar ((W.strataPullbackOrderIso f empty t).monotone h)
-        (strataPullbackAtlasIndexEquiv s' Abar x) := by
-  rw [strataPullbackAtlasIndexEquiv_def, strataPullbackAtlasIndexEquiv_def]
-  exact Stratum.atlasIndex.mapEquiv_inclusion h x
-
-end FlowModule
 
 namespace FlowCategoryDiagram
 
@@ -194,7 +172,7 @@ noncomputable def pullbackIsoLE {s s' : (D.pullback f).strata t} (h : s ≤ s') 
     refine Eq.trans ?_ (coe_pullbackHomeomorph_symm_apply s _).symm
     refine Eq.trans ?_ (coe_restrictHomeomorph_apply (𝒜.baseStratum_strat (t.map f) _) hr _).symm
     simp [Homeomorph.setCongr_apply]
-  refine ((σ₀'.restrictCellLikeStratificationTransportIso (pullbackHomeomorph s').symm
+  exact ((σ₀'.restrictCellLikeStratificationTransportIso (pullbackHomeomorph s').symm
       (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s') ⟨s, h⟩).transport
       e' hbd' hbd').trans <|
     (Iso.transportCongr (σ₀'.restrictCellLikeStratification (⟨s, h⟩ : Iic s')) e₀
@@ -207,7 +185,7 @@ noncomputable def pullbackIsoLE {s s' : (D.pullback f).strata t} (h : s ≤ s') 
       p hp hp).trans <|
     (((𝒜.pullbackCastDimComapIso f s).symm.relabel (Stratum.atlasIndex.inclusion _ h)
       hcov).transport p hp hp).trans
-      (Iso.ofEq (CellLikeStratification.transport_relabel _ _ _ _ _))
+      (CellLikeStratification.transportRelabelIso _ _ _ _ _)
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of `pullbackIsoLE`: for strata `s ≤ s'` of `D.pullback f` and a stratum
@@ -242,7 +220,7 @@ theorem iicPullbackOrderIso_pullbackIsoLE_orderIso_apply {s s' : (D.pullback f).
       (restrictRelabel_orderIso ..))).trans
     refine congrArg (OrderIso.trans _) ?_
     apply (trans_orderIso _ _).trans
-    apply (congrArg (OrderIso.trans _ ·) (ofEq_orderIso _)).trans
+    apply (congrArg (OrderIso.trans _ ·) (transportRelabelIso_orderIso ..)).trans
     apply (OrderIso.trans_refl _).trans
     exact (transport_orderIso ..).trans ((relabel_orderIso ..).trans (symm_orderIso _))
   · rw [OrderIso.trans_apply, OrderIso.trans_apply, pullbackCastDimComapIso_orderIso,

@@ -416,6 +416,16 @@ theorem toSSet_map_simplicialGenerator_identitySimplex (σ : (TopCat.toSSet.obj 
   rw [simplicialGenerator_val_identitySimplex] at h
   exact (DFunLike.congr_fun (h.trans (ContinuousMap.comp_id _)) x).trans (by simp)
 
+/-- **A singular simplex as the pushforward of the identity simplex.** The chain of a singular
+simplex `σ` of `X` with coefficient `r` is the image of the chain of the identity singular simplex
+of the standard simplex with coefficient `r` under the map of singular chains of the generator of
+`σ`. -/
+theorem singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex
+    {R : Type u} [Ring R] (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
+    ((singularChains R).map (TopCat.ofHom (simplicialGenerator σ).val)).f n
+        (simplexChain (identitySimplex n) r) = simplexChain σ r := by
+  rw [singularChains_map_f_simplexChain, toSSet_map_simplicialGenerator_identitySimplex]
+
 variable (R : Type u) [CommRing R]
 
 /-- The generator of the singular simplex of a generator `g` of the chains of the standard
