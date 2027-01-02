@@ -76,7 +76,8 @@ degree `n`.
   `SymplecticGeometry.CircleMFSet.projectedFundamentalChain`; for a generator of degree `0` it is
   $(k_g)_* P_f$. This pushes `SymplecticGeometry.CircleMFSet.singularChains_d_fibreFillingChain`
   forward along $k_g$: the face of `g` opposite to the vertex `i` has the map $k_g \circ d^i$
-  (`SymplecticGeometry.MFSet.app_cast_face_val_simplexFacet_singular`).
+  (`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`,
+  `SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`).
 * `SymplecticGeometry.CircleMFSet.δ_fibreFillingCochain_add_comp_borelChainMap`: the equation
   `δ β + α ≫ π = 0`, checked on generators. The sign `(-1) ^ (n + 1)` of `α` on a generator of
   degree `n` is the opposite of that of $(k_g)_* P_f$ in the boundary of $(k_g)_* D_f$.
@@ -241,7 +242,7 @@ theorem singularChains_d_map_fibreFillingChain {n : ℕ}
           (projectedFundamentalChain τ hτ R w f) := by
   -- The differential of `g` is the alternating sum of the generators of its faces, and that of
   -- the filling chain is `singularChains_d_fibreFillingChain`, pushed forward along `k_g`.
-  rw [MFSet.chains_d_chainsLof_singular_cast
+  rw [MFSet.chains_d_chainsLof_singular
       (F := (simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst) R f σ r,
     map_sum, map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
     HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
@@ -251,7 +252,10 @@ theorem singularChains_d_map_fibreFillingChain {n : ℕ}
   refine Finset.sum_congr rfl fun i _ => ?_
   -- The image of the face of `g` opposite to `i` is `k_g ∘ dⁱ`.
   rw [map_zsmul, map_zsmul, fibreFillingPushforward_chainsLof,
-    MFSet.app_cast_face_val_simplexFacet_singular, smul_comm r]
+    MFSet.Family.Hom.app_singularFacet, smul_comm r]
+  -- The family is that of the maps from the cells of `(simplicial hE).base`, which is
+  -- `MFSet.singular _` only by definition (`simplicial_base`), so `rw` does not match it.
+  erw [MFSet.Family.singularFacet_cellMapFamily]
   congr 2
   -- The pushforward along `dⁱ` followed by that along `k_g` is the pushforward along the
   -- composite.

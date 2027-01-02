@@ -177,9 +177,9 @@ Lemma 8.7.10]. Let `g = (f, σ)` be a generator of degree `n + 1` of the equivar
 in the absolute chains of the simplex through the inverse of `TopPair.singularChainsIsoOfIsEmpty`,
 is `lineBundleModelThomCap P R e σ n` of the projected fundamental chain `P_f` of `f`, minus the
 alternating sum over the vertices `i` of the pushforwards along `dⁱ = PLCell.simplexFacetIncl i`
-of the chains `radialThomCapFundamentalChain` of the faces `g ∘ dⁱ` of `g` (their equivariant
-maps cast to the index `f ∘ dⁱ` along `MFSet.singular_faceIdx_simplexFacet`), read in the same
-way: $\partial c^{\mathrm{inl}}_g = p_*((\iota_0)_* P_f ⌢ K_g^* \tau) -
+of the chains `radialThomCapFundamentalChain` of the faces `g ∘ dⁱ` of `g` (with the index
+`f ∘ dⁱ` and the faces `MFSet.Family.singularFacet _ f σ i` of the equivariant map), read in
+the same way: $\partial c^{\mathrm{inl}}_g = p_*((\iota_0)_* P_f ⌢ K_g^* \tau) -
 \sum_i (-1)^i (d^i)_* c^{\mathrm{inl}}_{g \circ d^i}$. -/
 theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapFundamentalChain
     (e : ((simplicial hE).equivariantFamily (ULift.{0} circleUniversalSpace)).Section)
@@ -205,13 +205,7 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapFundamental
                 ).singularChainsIsoOfIsEmpty
                 (ModuleCat.of R R)).inv.f n).hom
               (radialThomCapFundamentalChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
-                (_root_.cast (congrArg
-                    ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
-                    (MFSet.singular_faceIdx_simplexFacet f i))
-                  ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
-                    ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator
-                      (n + 1)).face (PLCell.simplexFacet i)
-                      (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val)))) := by
+                (MFSet.Family.singularFacet _ f σ i)))) := by
   rw [radialThomCapFundamentalChain_def]
   refine (singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain P R e σ n
     (totalFundamentalChain τ hτ R w f)).trans ?_
@@ -222,7 +216,7 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapFundamental
     erw [singularChains_d_totalFundamentalChain τ hτ R w f]
     rw [map_sum, map_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_zsmul, map_zsmul, MFSet.Family.Generator.face_val,
+    rw [map_zsmul, map_zsmul,
       ← singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain]
     -- The push-forward along `dⁱ` passes through the inverse of `singularChainsIsoOfIsEmpty`.
     rw [←

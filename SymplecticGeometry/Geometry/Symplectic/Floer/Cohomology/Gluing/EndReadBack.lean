@@ -116,6 +116,12 @@ theorem endNode_eq_mk (e : x.domain.Flag × Bool) :
   rw [endNode_def, h0, sideMoebius_def, mul_smul]
   exact g.glueIncl_eq_mk hr _ _
 
+/-- The node point of the side of `e` is the point of the glued domain over the centred coordinate
+`0` (`GluingParam.centeredIncl`). -/
+theorem endNode_eq_centeredIncl (e : x.domain.Flag × Bool) :
+    g.endNode hr e = g.centeredIncl hr e 0 := by
+  rw [endNode_eq_mk, centeredIncl_eq_mk]
+
 /-- **At an unsmoothed node, both sides give the node of the glued domain.** For a branch `e` over
 a node that is not a break, with `g.nodeParam e.1 = 0`, the node point of the side of `e` is the
 node of the glued domain that `e.1` gives (`TrajectoryDomain.glueNodeEquiv`). -/
