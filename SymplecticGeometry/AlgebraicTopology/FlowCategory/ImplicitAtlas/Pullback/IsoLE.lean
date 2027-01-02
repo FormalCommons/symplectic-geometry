@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback.Basic
+import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback.Face
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iso
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 
@@ -36,8 +37,10 @@ isomorphism sends that stratum to the image of the smaller one only up to a prop
 The steps that relabel `isoLE` of `𝒜` are those of the first compatibility of
 `ImplicitAtlas.restrict`, shared as `CellLikeStratification.Iso.restrictRelabel`. Relabelling
 commutes with transport by `CellLikeStratification.transportRelabelIso`, which enters once more at
-the end. The proof of the order isomorphism goes through each isomorphism of the composite with
-`apply`, as that of `isoLE_restrict_orderIso` does.
+the end. At the smaller stratum the composite ends with `relabelPullbackStratIso` of
+`FlowCategory/ImplicitAtlas/Pullback/Face.lean`, which the face compatibility `pullbackIsoFace`
+ends with too. The proof of the order isomorphism goes through each isomorphism of the composite
+with `apply`, as that of `isoLE_restrict_orderIso` does.
 
 ## References
 
@@ -101,7 +104,9 @@ compatibility `isoLE` of `𝒜` for `r ≤ r'`, relabelled along `strataPullback
 `pullbackHomeomorph s`, composed on the left with the isomorphisms that move the restriction
 inside the transport (`restrictCellLikeStratificationTransportIso`) and undo the change of
 dimension and of poset (`Iso.restrictOfEq` of `castDimIso` and `comapIso`), and on the right with
-the inverses of `castDimIso` and `comapIso`. -/
+the merging of the two relabellings into one along the inclusion followed by
+`strataPullbackAtlasIndexEquiv s` (`relabelRelabelIso`), moved out of the transport, and
+`relabelPullbackStratIso`, which puts back the changes of dimension and of poset. -/
 noncomputable def pullbackIsoLE {s s' : (D.pullback f).strata t} (h : s ≤ s') :
     (((𝒜.pullbackStrat f s').restrictCellLikeStratification ⟨s, h⟩).transport
         (restrictHomeomorph (𝒜.baseStratum_pullbackStrat f s') h)
@@ -118,6 +123,7 @@ noncomputable def pullbackIsoLE {s s' : (D.pullback f).strata t} (h : s ≤ s') 
     (atlasDim_iicPullbackOrderIso s') (OrderIso.preimage_lowerSetIio_top _)).castDim
     (atlasDim_strataPullbackOrderIso s')
   let Φ := 𝒜.pullbackCastDimComapIso f s'
+  let σ := 𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)
   let p := (pullbackHomeomorph s).symm
   have hp := closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s
   let e' := restrictHomeomorph (𝒜.baseStratum_pullbackStrat f s') h
@@ -157,9 +163,13 @@ noncomputable def pullbackIsoLE {s s' : (D.pullback f).strata t} (h : s ≤ s') 
       (Function.Embedding.ext fun y ↦
         (FlowModule.strataPullbackAtlasIndexEquiv_inclusion _ h y).symm)).transport
       p hp hp).trans <|
-    (((𝒜.pullbackCastDimComapIso f s).symm.relabel (Stratum.atlasIndex.inclusion _ h)
-      hcov).transport p hp hp).trans
-      (CellLikeStratification.transportRelabelIso _ _ _ _ _)
+    -- merge the two relabellings into one along the inclusion for `s ≤ s'` followed by
+    -- `strataPullbackAtlasIndexEquiv s`, move it out of the transport, and put back the changes
+    -- of dimension and of poset with `relabelPullbackStratIso`
+    ((σ.relabelRelabelIso _ _ (𝒜.iUnion_footprint_pullback f s) hcov).transport p hp hp).trans <|
+    (σ.transportRelabelIso _ _ p hp).trans <|
+    𝒜.relabelPullbackStratIso f s (Stratum.atlasIndex.inclusion _ h)
+      (𝒜.iUnion_footprint_pullbackAtlas_inclusion f h)
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of `pullbackIsoLE`: for strata `s ≤ s'` of `D.pullback f` and a stratum
@@ -175,10 +185,10 @@ theorem iicPullbackOrderIso_pullbackIsoLE_orderIso_apply {s s' : (D.pullback f).
           ((FlowModule.iicPullbackOrderIso s').monotone x.property).trans_eq
             (Subtype.ext (Subtype.ext (FlowModule.coe_coe_iicPullbackOrderIso_apply ..)))⟩ := by
   unfold pullbackIsoLE
-  extract_lets hr _ σ' ι' hs' σ₀' Φ p hp e' hbd' _ _ hbdr hcov ht g e₀
+  extract_lets hr _ σ' ι' hs' σ₀' Φ σ p hp e' hbd' _ _ hbdr hcov ht g e₀
   refine (congrArg (fun φ ↦ FlowModule.iicPullbackOrderIso s (φ x)) (?_ :
     _ = (Φ.restrictOfEq ht).orderIso.trans ((𝒜.isoLE hr).orderIso.trans
-      (𝒜.pullbackCastDimComapIso f s).orderIso.symm))).trans ?_
+      (FlowModule.iicPullbackOrderIso s).symm))).trans ?_
   · apply (trans_orderIso _ _).trans
     apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
       (restrictCellLikeStratificationTransportIso_orderIso ..))).trans
@@ -194,11 +204,14 @@ theorem iicPullbackOrderIso_pullbackIsoLE_orderIso_apply {s s' : (D.pullback f).
       (restrictRelabel_orderIso ..))).trans
     refine congrArg (OrderIso.trans _) ?_
     apply (trans_orderIso _ _).trans
-    apply (congrArg (OrderIso.trans _ ·) (transportRelabelIso_orderIso ..)).trans
-    apply (OrderIso.trans_refl _).trans
-    exact (transport_orderIso ..).trans ((relabel_orderIso ..).trans (symm_orderIso _))
-  · rw [OrderIso.trans_apply, OrderIso.trans_apply, pullbackCastDimComapIso_orderIso,
-      OrderIso.apply_symm_apply]
+    apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
+      (relabelRelabelIso_orderIso ..))).trans
+    apply (OrderIso.refl_trans _).trans
+    apply (trans_orderIso _ _).trans
+    apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
+    apply (OrderIso.refl_trans _).trans
+    exact relabelPullbackStratIso_orderIso ..
+  · rw [OrderIso.trans_apply, OrderIso.trans_apply, OrderIso.apply_symm_apply]
     congr 1
     exact Subtype.ext ((Φ.coe_restrictOfEq_orderIso_apply ht x).trans
       (by rw [pullbackCastDimComapIso_orderIso]))
