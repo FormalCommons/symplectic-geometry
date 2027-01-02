@@ -45,8 +45,8 @@ and the compact sets and tolerances of the pieces are combined.
 
 public section
 
-open Filter Set TauCeti
-open scoped Manifold Topology
+open Set TauCeti
+open scoped Manifold
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
