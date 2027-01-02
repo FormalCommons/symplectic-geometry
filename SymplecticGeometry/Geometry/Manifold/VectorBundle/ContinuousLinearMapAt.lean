@@ -47,6 +47,8 @@ follows, vector by vector, by `TauCeti.contMDiffAt_clm_apply`.
   isomorphisms `A x`, and a point `s x` of the fibres moving `C^n`, the coordinates
   `(A x)⁻¹ (s x)` are `C^n`; `Bundle.contDiffAt_continuousLinearEquiv_symm_comp_of_contMDiffAt`
   is the same for a second family `ψ x` of maps, giving `(A x)⁻¹ ∘ ψ x`.
+* `Bundle.contDiffAt_inverse_apply_of_contMDiffAt`: the same for maps `A x` into the fibres,
+  invertible at `x₀`, with `(A x).inverse (s x)` in place of `(A x)⁻¹ (s x)`.
 -/
 
 public section
@@ -128,6 +130,31 @@ theorem contMDiff_totalSpace_mk_apply_of_contMDiff {f : N → B} {L : ∀ x, G �
       (fun p : N × G ↦ TotalSpace.mk' F (f p.1) (L p.1 p.2)) :=
   fun p ↦ contMDiffAt_totalSpace_mk_apply_of_contMDiffAt (fun v ↦ hL v p.1) p.2
 
+/-- **A point of the fibres read through a moving family of maps onto them.** Let
+`A x : G →L[𝕜] V (f x)` be linear maps from a finite-dimensional space into the fibres of a vector
+bundle along a map `f : D → B`, with `A x₀` invertible, and `s x ∈ V (f x)`, such that each vector
+`A x v`, and the point `s x`, move `C^n` in the total space at `x₀`. Then `(A x).inverse (s x) ∈ G`
+is `C^n` at `x₀`. -/
+theorem contDiffAt_inverse_apply_of_contMDiffAt {f : D → B}
+    {A : ∀ x, G →L[𝕜] V (f x)} {s : ∀ x, V (f x)} {x₀ : D} (hA₀ : (A x₀).IsInvertible)
+    (hA : ∀ v, ContMDiffAt 𝓘(𝕜, D) (IB.prod 𝓘(𝕜, F)) n
+      (fun x ↦ TotalSpace.mk' F (f x) (A x v)) x₀)
+    (hs : ContMDiffAt 𝓘(𝕜, D) (IB.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F (f x) (s x)) x₀) :
+    ContDiffAt 𝕜 n (fun x ↦ (A x).inverse (s x)) x₀ := by
+  have : CompleteSpace G := FiniteDimensional.completeSpace 𝕜 G
+  set e := trivializationAt F V (f x₀)
+  have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ e.baseSet :=
+    (contMDiffAt_totalSpace_iff.1 hs).1.continuousAt.eventually
+      (FiberBundle.eventually_mem_baseSet_trivializationAt F V (f x₀))
+  have hinv := (e.isInvertible_continuousLinearMapAt_comp_iff
+    (mem_baseSet_trivializationAt F V (f x₀)) (A := A x₀)).2 hA₀
+  refine ((hinv.contDiffAt_map_inverse.comp x₀
+    (contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt hA)).clm_apply
+    (contMDiffAt_iff_contDiffAt.1 (contMDiffAt_totalSpace_iff.1 hs).2)).congr_of_eventuallyEq ?_
+  filter_upwards [hf] with x hx
+  rw [Function.comp_apply, ← e.continuousLinearMapAt_apply_of_mem 𝕜 hx (s x)]
+  exact (e.inverse_continuousLinearMapAt_comp_apply' hx (A x) (s x)).symm
+
 /-- **A point of the fibres read in a moving frame of a vector bundle.** Let
 `A x : G ≃ V (f x)` be isomorphisms from a finite-dimensional space onto the fibres of a vector
 bundle along a map `f : D → B`, and `s x ∈ V (f x)`, such that each vector `A x v`, and the point
@@ -139,21 +166,9 @@ theorem contDiffAt_continuousLinearEquiv_symm_apply_of_contMDiffAt {f : D → B}
       (fun x ↦ TotalSpace.mk' F (f x) (A x v)) x₀)
     (hs : ContMDiffAt 𝓘(𝕜, D) (IB.prod 𝓘(𝕜, F)) n (fun x ↦ TotalSpace.mk' F (f x) (s x)) x₀) :
     ContDiffAt 𝕜 n (fun x ↦ (A x).symm (s x)) x₀ := by
-  have : CompleteSpace G := FiniteDimensional.completeSpace 𝕜 G
-  set e := trivializationAt F V (f x₀)
-  have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ e.baseSet :=
-    (contMDiffAt_totalSpace_iff.1 hs).1.continuousAt.eventually
-      (FiberBundle.eventually_mem_baseSet_trivializationAt F V (f x₀))
-  have hinv := (e.isInvertible_continuousLinearMapAt_comp_iff
-    (mem_baseSet_trivializationAt F V (f x₀)) (A := (A x₀ : G →L[𝕜] V (f x₀)))).2
-      ContinuousLinearMap.isInvertible_equiv
-  refine ((hinv.contDiffAt_map_inverse.comp x₀
-    (contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt (L := fun x ↦ (A x : G →L[𝕜] V (f x)))
-      hA)).clm_apply
-    (contMDiffAt_iff_contDiffAt.1 (contMDiffAt_totalSpace_iff.1 hs).2)).congr_of_eventuallyEq ?_
-  filter_upwards [hf] with x hx
-  rw [Function.comp_apply, ← e.continuousLinearMapAt_apply_of_mem 𝕜 hx (s x)]
-  exact (e.inverse_continuousLinearMapAt_comp_apply hx (A x) (s x)).symm
+  simpa only [ContinuousLinearMap.inverse_equiv, ContinuousLinearEquiv.coe_coe] using
+    contDiffAt_inverse_apply_of_contMDiffAt (A := fun x ↦ (A x : G →L[𝕜] V (f x)))
+      ContinuousLinearMap.isInvertible_equiv hA hs
 
 variable {G' : Type*} [NormedAddCommGroup G'] [NormedSpace 𝕜 G'] [FiniteDimensional 𝕜 G']
 
