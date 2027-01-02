@@ -488,7 +488,7 @@ theorem triangulatedFaceIso_subdivisionPLTriangulation_apply (i : Y.ι) (s : (Y.
     (congrArg (ConcreteCategory.hom (Y.faceIso i s))
       (Subtype.ext (PLCell.subdivisionFaceIso_apply_coe x).symm)).trans <|
         (faceIso_apply_coe τ i s _).symm.trans
-          (PLCell.Iso.subdivision_apply_of_subdivision _ _).symm
+          (PLCell.Iso.subdivision_apply _ _).symm
 
 /-- The **subdivision of a triangulation** `τ` of an MF-set: each cell is triangulated by the
 barycentric subdivision of the triangulation that `τ` chooses (`PLCell.subdivision`). The face

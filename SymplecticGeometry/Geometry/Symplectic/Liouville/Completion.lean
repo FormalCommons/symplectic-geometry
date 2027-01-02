@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.End
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Manifold.VectorField.ModelChart
-import TauCeti.Geometry.Manifold.IsManifold.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -51,8 +51,9 @@ back to `-d(e^s α)` there; so `ω̂` pulls back to `σ` at interior points of `
 diffeomorphisms (`TauCeti.RoughForm.isSmoothForm_glue`), and the pullback
 to all of `W` from the density of the interior
 (`TauCeti.SmoothBundleForm.eq_of_forall_mem_dense`). The primitive `λ̂` is built in the same way,
-and the field `Ŷ` likewise from `∂_s` and `Y`, which agree on the overlap because the lines of `Φ`
-are integral curves of `Y`. Reading a form through the inverse of a differential is what Tau
+and the field `Ŷ` likewise from `∂_s` and `Y`, by the counterpart `VectorField.glue` for
+vector fields; the two agree on the overlap because the lines of `Φ` are integral curves of
+`Y`. Reading a form through the inverse of a differential is what Tau
 Ceti's `TauCeti.RoughForm.descendedForm` does through a right inverse; the field is identified
 along the boundary of `W` by the argument of `TauCeti.SmoothBundleForm.eq_of_forall_mem_dense`,
 applied to continuous maps into the tangent bundle.
@@ -689,19 +690,21 @@ theorem mpullback_completionEnd_completionPrimitive :
 
 /-! ### The Liouville field of the completion -/
 
-open Classical in
 /-- The **Liouville field of the completion** `Ŷ`: the vector field that is `Y` on `W` and the
-unit field `∂_s` along the end. -/
-noncomputable def completionField (z : h.Completion) : TangentSpace (𝓡 (n + 1)) z :=
-  if hz : ∃ q ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q = z then
-    tangentSpaceCast (𝓡 (n + 1)) (h.completionEnd hz.choose) z
-      (mfderiv (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd hz.choose
+unit field `∂_s` along the end, glued by `VectorField.glue`. -/
+noncomputable def completionField : Π z : h.Completion, TangentSpace (𝓡 (n + 1)) z :=
+  VectorField.glue (𝓡 (n + 1)) h.completionEnd (Ioi (-h.collarWidth) ×ˢ univ) h.toCompletion
+    (Manifold.prodVectorField (constVectorField (1 : ℝ))
+      (0 : (x : (𝓡∂ (n + 1)).boundary W) → TangentSpace (𝓡 n) x))
+    Y
+
+theorem completionField_def :
+    h.completionField =
+      VectorField.glue (𝓡 (n + 1)) h.completionEnd (Ioi (-h.collarWidth) ×ˢ univ) h.toCompletion
         (Manifold.prodVectorField (constVectorField (1 : ℝ))
-          (0 : (x : (𝓡∂ (n + 1)).boundary W) → TangentSpace (𝓡 n) x) hz.choose))
-  else if hz' : ∃ p, h.toCompletion p = z then
-    tangentSpaceCast (𝓡 (n + 1)) (h.toCompletion hz'.choose) z
-      (mfderiv (𝓡∂ (n + 1)) (𝓡 (n + 1)) h.toCompletion hz'.choose (Y hz'.choose))
-  else 0
+          (0 : (x : (𝓡∂ (n + 1)).boundary W) → TangentSpace (𝓡 n) x))
+        Y :=
+  (rfl)
 
 /-- On the end `(-ε, ∞) × ∂W`, the end map sends the unit field `∂_s` to the Liouville field of
 the completion. -/
@@ -711,11 +714,7 @@ theorem mfderiv_completionEnd_apply {q : ℝ × (𝓡∂ (n + 1)).boundary W}
         (Manifold.prodVectorField (constVectorField (1 : ℝ))
           (0 : (x : (𝓡∂ (n + 1)).boundary W) → TangentSpace (𝓡 n) x) q) =
       h.completionField (h.completionEnd q) := by
-  have hz : ∃ q' ∈ Ioi (-h.collarWidth) ×ˢ univ, h.completionEnd q' = h.completionEnd q :=
-    ⟨q, hq, rfl⟩
-  unfold completionField
-  simp only [dite_eq_left hz]
-  rw [h.injOn_completionEnd hz.choose_spec.1 hq hz.choose_spec.2, tangentSpaceCast_self]
+  rw [completionField_def, VectorField.glue_apply_of_mem h.injOn_completionEnd hq]
 
 /-- At interior points of `W`, the inclusion sends `Y` to the Liouville field of the completion. -/
 private theorem mfderiv_toCompletion_apply_of_mem_interior {p : W}
@@ -734,10 +733,8 @@ private theorem mfderiv_toCompletion_apply_of_mem_interior {p : W}
     rw [hpq, h.mfderiv_completionEnd_eq_comp hq', ContinuousLinearMap.comp_apply,
       Manifold.prodVectorField_constVectorField_zero_apply, hY] at key
     exact key
-  · have hz' : ∃ p', h.toCompletion p' = h.toCompletion p := ⟨p, rfl⟩
-    unfold completionField
-    simp only [dite_eq_right hz, dite_eq_left hz']
-    rw [h.injective_toCompletion hz'.choose_spec, tangentSpaceCast_self]
+  · rw [completionField_def, VectorField.glue_apply_of_notMem h.injective_toCompletion
+      (by rintro ⟨q, hq, hpq⟩; exact hz ⟨q, hq, hpq⟩)]
 
 /-- The Liouville field of the completion is smooth. -/
 theorem contMDiff_completionField :

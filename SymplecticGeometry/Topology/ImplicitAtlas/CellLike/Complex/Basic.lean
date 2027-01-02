@@ -59,11 +59,14 @@ stratum maps are built from, and shows that the square of the stratum maps vanis
 
 The lemmas `virtualComplexStratumMap_def` and `stratumVirtualComplexMap_def` state the composites,
 and `stratumVirtualComplexMap_app_f` gives the stratum map in each degree as the tensor product of
-`virtualComplexStratumMap` with the coboundary. After the change of virtual dimension,
-`virtualComplexStratumMap_eq_intervalDiagramTotalMap` writes `virtualComplexStratumMap` as one map
-of flag totals, of `partialVirtualDiagramBoundaryIicInclusion` followed by the pushed-forward
-boundary chain maps, between pushforwards (`TopCat.KPresheaf.intervalDiagramTotalPushforwardMap`),
-followed by the reindexing; it follows from
+`virtualComplexStratumMap` with the coboundary. In the degree `q`, the untwisted stratum map is
+`(-1)^(q - dim s)` times the map induced by the inclusion of closed strata
+(`virtualComplexStratumMap_app_f`), and the stratum map is that sign times its tensor product with
+the coboundary (`stratumVirtualComplexMap_app_f_eq_negOnePow_smul`). After the change of virtual
+dimension, `virtualComplexStratumMap_eq_intervalDiagramTotalMap` writes `virtualComplexStratumMap`
+as one map of flag totals, of `partialVirtualDiagramBoundaryIicInclusion` followed by the
+pushed-forward boundary chain maps, between pushforwards
+(`TopCat.KPresheaf.intervalDiagramTotalPushforwardMap`), followed by the reindexing; it follows from
 `virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap`. Since that map of interval
 diagrams is the inclusion of closed strata `partialVirtualDiagramIicInclusion` for `s ≤ t`
 (`partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι`),
@@ -134,8 +137,10 @@ anticommutes with the differentials of the two pieces (the shift negates the dif
 carries no sign of its own: its only sign is that of `virtualComplexReindexIso`, which in degree
 `q` of the piece of `s` is `(-1)^(q - dim s)` (`virtualComplexReindexIso_hom_app_f` with `n = -1`
 and `d' = dim t - 1 = dim s`). The stratum map factors through the pushforward of that reindexing
-(`virtualComplexStratumMap_eq_virtualComplexIicInclusion`), whose sign in each degree is
-`pushforward_map_virtualComplexReindexIso_hom_app_f`. This is Pardon's Koszul sign: in his
+(`virtualComplexStratumMap_eq_virtualComplexIicInclusion`), so in degree `q` it is
+`(-1)^(q - dim s)` times the map induced by the inclusion of closed strata
+(`virtualComplexStratumMap_app_f`, and `stratumVirtualComplexMap_app_f_eq_negOnePow_smul` with the
+coboundary). This is Pardon's Koszul sign: in his
 convention a cochain of degree `q` of a partial complex of `s` has parity `q + dim s`, a flag of
 length `p` of the homotopy colimit moves the degree by `p` and has parity `p`, so a cochain of
 degree `q` of the piece of `s` has parity `q + dim s`, and the coboundary of `o_s`, written to its
@@ -355,52 +360,62 @@ theorem virtualComplexStratumMap_eq_virtualComplexIicInclusion :
   -- agree by definition
   rfl
 
-include hdim in
 open KPresheaf in
-/-- **The sign of the reindexing in the stratum map, in each degree.** The untwisted stratum map
-factors through the pushforward of Tau Ceti's reindexing of the virtual complex of
-`σ.restrictAtlas t` from the virtual dimension `dim t - 1` to `dim t`
-(`virtualComplexStratumMap_eq_virtualComplexIicInclusion`). On a compact set `K` and in the
-degree `q = dim t - 1 + m_B - i`, that pushforward is `(-1) ^ (q - dim s)` times the map that
-reads the term of degree `q` as the term of chain degree `i` and that as the term of degree
-`q + 1` in the virtual dimension `dim t` (the map of flag totals of
-`partialVirtualChainDiagramIso`, between the identifications `HomologicalComplex.extendXIso`).
-It is Tau Ceti's `virtualComplexReindexIso_hom_app_f` at the compact set that the pushforward
-uses, with the sign rewritten by `dim t = dim s + 1`. -/
-theorem pushforward_map_virtualComplexReindexIso_hom_app_f
+/-- **The sign of the untwisted stratum map in each degree.** On a compact set `K` and in the
+degree `q = dim t - 1 + m_B - i`, the untwisted stratum map is `(-1) ^ (q - dim s)` times the
+map induced by the inclusion of closed strata: the term of degree `q` of the virtual complex of
+`σ.restrictAtlas s` is read in the virtual dimension `dim t - 1`, mapped by the inclusion of
+closed strata `virtualComplexIicInclusion` for `s ≤ t` in that virtual dimension, read as the term
+of chain degree `i` of the flag total, and read back as the term of degree `q + 1` in the virtual
+dimension `dim t` (the map of flag totals of `partialVirtualChainDiagramIso`, between the
+identifications `HomologicalComplex.extendXIso`). -/
+theorem virtualComplexStratumMap_app_f
     (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) {i : ℕ} {q : ℤ}
     (hq : (ComplexShape.embeddingUpIntLE
       (dim t - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i = q)
     (hq' : (ComplexShape.embeddingUpIntLE (dim t + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i =
       q + - -1) :
-    (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
-        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).map
-          ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B (-1) (by ring)).hom).app K).f q =
-      ((q - dim s).negOnePow •
-        ((((((pushforward _ _).obj
-            ((σ.restrictAtlas t).partialVirtualChainDiagram k hΓ (dim t - 1) B)).obj
-              K).total.extendXIso _ hq).hom ≫
-          (IntervalDiagram.totalMap (((pushforward _ _).map
-            ((σ.restrictAtlas t).partialVirtualChainDiagramIso k hΓ (dim t - 1) (dim t)
-              B).hom).app K)).f i ≫
-          ((((pushforward _ _).obj
-            ((σ.restrictAtlas t).partialVirtualChainDiagram k hΓ (dim t) B)).obj
-              K).total.extendXIso _ hq').inv :) :
-        (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
-          (isStratification_iff.1
-            σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
-            ((σ.restrictAtlas t).virtualComplex k hΓ (dim t - 1) B)).obj K).X q ⟶
-        (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
-          (isStratification_iff.1
-            σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
-            ((σ.restrictAtlas t).virtualComplex k hΓ (dim t) B ⋙
-              shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (- -1 : ℤ))).obj K).X q)) := by
+    ((σ.virtualComplexStratumMap hst hdim k hΓ B).app K).f q =
+      (q - dim s).negOnePow •
+        ((((pushforward _ _).map
+            (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas s).virtualComplex k hΓ n B)
+              (by rw [hdim]; ring)))).app K).f q ≫
+          ((σ.virtualComplexIicInclusion hst.le k hΓ (dim t - 1) B).app K).f q ≫
+          ((((((pushforward _ _).obj
+              ((σ.restrictAtlas t).partialVirtualChainDiagram k hΓ (dim t - 1) B)).obj
+                K).total.extendXIso _ hq).hom ≫
+            (IntervalDiagram.totalMap (((pushforward _ _).map
+              ((σ.restrictAtlas t).partialVirtualChainDiagramIso k hΓ (dim t - 1) (dim t)
+                B).hom).app K)).f i ≫
+            ((((pushforward _ _).obj
+              ((σ.restrictAtlas t).partialVirtualChainDiagram k hΓ (dim t) B)).obj
+                K).total.extendXIso _ hq').inv :) :
+          (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1
+              σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+              ((σ.restrictAtlas t).virtualComplex k hΓ (dim t - 1) B)).obj K).X q ⟶
+          (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1
+              σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+              ((σ.restrictAtlas t).virtualComplex k hΓ (dim t) B ⋙
+                shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (- -1 : ℤ))).obj K).X q)) := by
+  -- a natural transformation that factors as a composite, with the sign of its last factor in
+  -- degree `q`, for arbitrary functors, so that the pushforwards are matched by unification
+  have key : ∀ {C : Type u} [Category.{u} C] {F G H J : C ⥤ CochainComplex (ModuleCat.{u} k) ℤ}
+      (φ : F ⟶ J) (a : F ⟶ G) (b : G ⟶ H) (c : H ⟶ J) (K : C) (ε : ℤˣ)
+      (g : (H.obj K).X q ⟶ (J.obj K).X q), φ = a ≫ b ≫ c → (c.app K).f q = ε • g →
+        (φ.app K).f q = ε • ((a.app K).f q ≫ (b.app K).f q ≫ g) := by
+    intro _ _ _ _ _ _ φ a b c K ε g hφ hc
+    rw [hφ, NatTrans.comp_app, NatTrans.comp_app, HomologicalComplex.comp_f,
+      HomologicalComplex.comp_f, hc, Linear.comp_units_smul, Linear.comp_units_smul]
   have hs : (-1 * (q - (dim t - 1))).negOnePow = (q - dim s).negOnePow := by
     rw [hdim, show -1 * (q - (dim s + 1 - 1)) = -(q - dim s) by ring, Int.negOnePow_neg]
+  refine key _ _ _ _ K _ _
+    (σ.virtualComplexStratumMap_eq_virtualComplexIicInclusion hst hdim k hΓ B) ?_
   rw [← hs]
   -- Tau Ceti's lemma at the preimage of `K` in `X^≤t`, the compact set that the pushforward uses;
   -- the target of the map is written with the objects of the pushforward, which the kernel
-  -- compares only slowly with those of Tau Ceti's lemma, hence the type ascription above
+  -- compares only slowly with those of Tau Ceti's lemma, hence the type ascription in the statement
   exact ImplicitAtlas.Core.virtualComplexReindexIso_hom_app_f _ _ _ _ _ (by ring)
     ((TopologicalSpace.Compacts.properPreimage_mono
       (isStratification_iff.1
@@ -645,8 +660,11 @@ theorem stratumVirtualComplex_obj (s : S) (K : (TopologicalSpace.Compacts (TopCa
 
 /-- For compact sets `L ⊆ K` of `X`, the restriction map of the piece of `s` from `K` to `L` is
 the restriction map of the virtual complex of `σ.restrictAtlas s` from `K ∩ X^≤s` to `L ∩ X^≤s`,
-tensored in each degree with `k ⊗[ℤ] o_s`. -/
-@[simp]
+tensored in each degree with `k ⊗[ℤ] o_s`.
+
+This is not a `simp` lemma: the restriction maps of the pieces stay in the form
+`(stratumVirtualComplex o hΓ B s).map f`, in which the naturality lemmas of the stratified double
+complex and of the stratified virtual complex are stated. -/
 theorem stratumVirtualComplex_map (s : S)
     {K L : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ L) :
     (stratumVirtualComplex o hΓ B s).map f =
@@ -677,8 +695,9 @@ piece of `s` to the shift by `1` of the piece of `t`: the untwisted stratum map
 `virtualComplexStratumMap` tensored with the base change to `k` of the coboundary
 `o.coboundary hst hdim : o_s ≅ o_t`, followed by the commutation of the tensor product with the
 shift (`CategoryTheory.Functor.mapCochainComplexShiftIso`, the identity in each degree). It has no
-sign besides that of `virtualComplexStratumMap`, which in degree `q` is `(-1)^(q - dim s)`; see
-the module docstring for this convention. -/
+sign besides that of `virtualComplexStratumMap`, which in degree `q` is `(-1)^(q - dim s)`
+(`stratumVirtualComplexMap_app_f_eq_negOnePow_smul`); see the module docstring for this
+convention. -/
 def stratumVirtualComplexMap {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
     stratumVirtualComplex o hΓ B s ⟶
       stratumVirtualComplex o hΓ B t ⋙ shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ) :=
@@ -722,6 +741,46 @@ theorem stratumVirtualComplexMap_app_f {s t : S} (hst : s < t) (hdim : dim t = d
   -- the identity is typed with the term of degree `q + 1` of the piece of `t`, which is the term of
   -- degree `q` of its shift only by definition
   exact congrArg (_ ≫ ·) (Category.comp_id _)
+
+open KPresheaf in
+/-- **The sign of the stratum map in each degree.** On a compact set `K` and in the degree
+`q = dim t - 1 + m_B - i`, the stratum map is `(-1) ^ (q - dim s)` times the tensor product of the
+map induced by the inclusion of closed strata, as in `virtualComplexStratumMap_app_f`, with the
+base change to `k` of the coboundary `o_s ≅ o_t`. -/
+theorem stratumVirtualComplexMap_app_f_eq_negOnePow_smul {s t : S} (hst : s < t)
+    (hdim : dim t = dim s + 1) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) {i : ℕ} {q : ℤ}
+    (hq : (ComplexShape.embeddingUpIntLE
+      (dim t - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i = q)
+    (hq' : (ComplexShape.embeddingUpIntLE (dim t + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i =
+      q + - -1) :
+    ((stratumVirtualComplexMap o hΓ B hst hdim).app K).f q =
+      (q - dim s).negOnePow •
+        (((((pushforward _ _).map
+            (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas s).virtualComplex k hΓ n B)
+              (by rw [hdim]; ring)))).app K).f q ≫
+          ((σ.virtualComplexIicInclusion hst.le k hΓ (dim t - 1) B).app K).f q ≫
+          ((((((pushforward _ _).obj
+              ((σ.restrictAtlas t).partialVirtualChainDiagram k hΓ (dim t - 1) B)).obj
+                K).total.extendXIso _ hq).hom ≫
+            (IntervalDiagram.totalMap (((pushforward _ _).map
+              ((σ.restrictAtlas t).partialVirtualChainDiagramIso k hΓ (dim t - 1) (dim t)
+                B).hom).app K)).f i ≫
+            ((((pushforward _ _).obj
+              ((σ.restrictAtlas t).partialVirtualChainDiagram k hΓ (dim t) B)).obj
+                K).total.extendXIso _ hq').inv :) :
+          (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1
+              σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+              ((σ.restrictAtlas t).virtualComplex k hΓ (dim t - 1) B)).obj K).X q ⟶
+          (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1
+              σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+              ((σ.restrictAtlas t).virtualComplex k hΓ (dim t) B ⋙
+                shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (- -1 : ℤ))).obj K).X q)) ⊗ₘ
+          ModuleCat.ofHom ((o.coboundary hst hdim).hom.hom.baseChange k)) := by
+  rw [stratumVirtualComplexMap_app_f, σ.virtualComplexStratumMap_app_f hst hdim k hΓ B K hq hq',
+    Units.smul_def, Units.smul_def]
+  exact zsmul_tensorHom _ _ _
 
 /-- **The composite of two stratum maps in each degree.** For `s < t < u` with
 `dim t = dim s + 1` and `dim u = dim t + 1`, on a compact set `K` and in degree `q`, the stratum

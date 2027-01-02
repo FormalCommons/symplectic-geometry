@@ -3382,13 +3382,25 @@ GinzburgGurel2016, Weinstein1991.
   and bounds $|\operatorname{Re}u-(\phi-\|z\|^2)|$ by
   $\varepsilon\|z\|^2$, with $u$ the explicit
   `SymplecticGeometry.holomorphicTwoJet`; it asks only that $\phi$ be
-  $C^2$ at $0$, on any complex normed space. The source's form follows by
-  a complex-linear change of coordinates and the comparison of $d_\phi$
-  with the norm at $0$, which the design leaves to
-  `IsSteinFunction.exists_chart_family` in the same file.
+  $C^2$ at $0$, on any complex normed space.
+  `SymplecticGeometry.exists_normalized_chart_family` and
+  `SymplecticGeometry.IsSteinFunction.exists_chart_family` (same file)
+  give, in the normalized charts $\psi$ at the points of a compact set
+  $K$ and with one radius for all of $K$, a holomorphic $u$ with
+  $\phi-\frac38\|z\|^2\le\operatorname{Re}u\le\phi-\frac18\|z\|^2$
+  read in $\psi$: the case $\varepsilon=\frac14$, with the chart norm
+  in the place of $d_\phi$. Since the metric of the source is half of
+  $g_\phi$, $d_\phi(z,0)^2$ is $\frac12\|z\|^2$ to second order in
+  these charts, so the two forms agree only to that order. The form for
+  every $\varepsilon>0$ exists only in one chart
+  (`exists_holomorphic_re_sub_le`, and
+  `IsCompact.exists_pos_forall_abs_re_holomorphicTwoJet_comp_extChartAt_symm_sub_le`
+  in `Geometry/Manifold/Complex/UniformLeviMetricChart.lean` for one
+  radius over a compact set in a chart); the comparison of $d_\phi$ with
+  the norm is made nowhere in the library.
 - **Compared with:** [GirouxPardon2017], read in the TeX source of the
   arXiv e-print arXiv:1411.6176v3.
-- **Issue:** #33988.
+- **Issue:** #33988, #33991.
 
 ### Giroux–Pardon's passage from Stein to Weinstein deformations only for families of sublevels
 
@@ -4109,11 +4121,12 @@ GinzburgGurel2016, Weinstein1991.
   $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata,
   the sign of Tau Ceti's reindexing of the virtual complex: the untwisted
   stratum map factors through the pushforward of that reindexing
-  (`virtualComplexStratumMap_eq_virtualComplexIicInclusion`, with
-  `stratumVirtualComplexMap_app_f` for the coboundary), and Lean states the
-  sign of that pushforward in each degree
-  (`pushforward_map_virtualComplexReindexIso_hom_app_f`), not yet that of
-  the stratum map itself (#34325). So, reading the plan's and Pardon's maps
+  (`virtualComplexStratumMap_eq_virtualComplexIicInclusion`). Lean states
+  this sign on the stratum maps themselves, in each degree: for the
+  untwisted map (`virtualComplexStratumMap_app_f`) and for the map
+  tensored with the coboundary
+  (`stratumVirtualComplexMap_app_f_eq_negOnePow_smul`). So, reading the
+  plan's and Pardon's maps
   as that induced map, the
   library's stratified virtual complex is Pardon's, and the
   quasi-isomorphism of `QHR06@1` is the one for Pardon's complex. For the
@@ -4138,7 +4151,7 @@ GinzburgGurel2016, Weinstein1991.
   definitions `CSTcomplexdef`, `Ccomplexdef`, `homotopycolimit`, `manordef` and
   Definition 6.2.2); the plan's
   `6DN98@1` does not give the parity of the cochains.
-- **Issue:** #17335, #17402, #33729.
+- **Issue:** #17335, #17402, #33729, #34325.
 
 ### Signs in condition 3 of cell-like stratified atlases without parity
 

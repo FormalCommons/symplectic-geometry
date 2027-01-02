@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simpli
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.Topology.Algebra.MulAction
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 import SymplecticGeometry.Topology.FiberBundle.Principal.Lift
 import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitComap
 import SymplecticGeometry.Topology.FiberBundle.SerreFibration
@@ -193,9 +194,9 @@ theorem simplicialOrbitFamilyHom_app (i : (simplicial hE).base.ι)
     (σ : ((simplicial hE).equivariantFamily X).obj i) :
     (simplicialOrbitFamilyHom hE X).app i σ = EquivariantCellMap.orbitMap (Y := simplicial hE) σ :=
   ContinuousMap.ext fun n => by
-    rw [simplicialOrbitFamilyHom, MFSet.Family.Hom.compHomOver_app,
-      MFSet.cellMapFamilyHomOver_app_apply, orbitFamilyHom_app]
-    exact congrArg _ (MFSet.inv_singularToSimplicial_iso_apply i n)
+    rw [simplicialOrbitFamilyHom, MFSet.Family.Hom.compHomOver_app]
+    exact (MFSet.cellMapFamilyHomOver_singularToSimplicial_app_apply i _ n).trans
+      (DFunLike.congr_fun (orbitFamilyHom_app i σ) n)
 
 omit [ContinuousSMul Circle X] in
 /-- The orbit map of an equivariant map of the standard simplicial circle MF-set over a singular
