@@ -90,22 +90,23 @@ theorem invariantPushforwardPullbackCompIso_inv_comp_regZeroSetOrientationSheafB
         (𝒜.isHom_regZeroSetOverlapSliceOrientationIso_hom k h) ≫
       (EquivariantStructure.invariantPushforwardPullbackCompIso _ (Finset.restrict₂MonoidHom Γ h)
         (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h) _
-        (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+        (Opens.ofHomRestrictPreimage_restrictAction_apply _
+          (𝒜.regZeroSetFootprint_restrictAction I) _)
         (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
         (𝒜.surjective_regZeroSetOverlapHom h)
         (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h)).inv) ≫
       EquivariantStructure.invariantPushforwardMap
         ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
-        (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
-        ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
-            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
-              Set (𝒜.regZeroSet I))))).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
+        (Opens.ofHomRestrictPreimage_restrictAction_apply _
+          (𝒜.regZeroSetFootprint_restrictAction I) _)
+        ((Sheaf.pullback (ModuleCat.{w} k) ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+            (𝒜.footprintInter I J)).ofHomVal).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
           (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app
+            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm).app
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I))
         (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap_restrict_footprintInter k I J) ≫
       (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-          k I).restrict _
+          k I).restrictOpen _
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regZeroSetAct_map_footprintInter
             J I)).invariantPushforwardPushforwardIsoOfComm
         (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I)
@@ -114,9 +115,10 @@ theorem invariantPushforwardPullbackCompIso_inv_comp_regZeroSetOrientationSheafB
           (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I)))
         (𝒜.footprintInterBoundaryInclusion I J)
         (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)
-        (restrictPreimage_restrictAction_apply _
+        (Opens.ofHomRestrictPreimage_restrictAction_apply _
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I) _)
-        (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+        (Opens.ofHomRestrictPreimage_restrictAction_apply _
+          (𝒜.regZeroSetFootprint_restrictAction I) _)
         (𝒜.ofHomRestrictPreimage_comp_footprintInterBoundaryInclusion I J)).inv =
     EquivariantStructure.invariantPushforwardMap
         (𝒜.regZeroSetOverlapHom h ≫
@@ -154,7 +156,7 @@ theorem invariantPushforwardPullbackCompIso_inv_comp_regZeroSetOrientationSheafB
             (Finset.restrict₂MonoidHom Γ h)
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapHom h)
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapHom_restrictAction h) _
-            (restrictPreimage_restrictAction_apply _
+            (Opens.ofHomRestrictPreimage_restrictAction_apply _
               (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
               _)
             (Finset.surjective_restrict₂MonoidHom Γ h)
@@ -163,11 +165,12 @@ theorem invariantPushforwardPullbackCompIso_inv_comp_regZeroSetOrientationSheafB
             (exists_restrictAction_eq_of_regZeroSetOverlapHom_eq
               𝒜.boundaryAtlas.toImplicitAtlasWithBoundary h)).inv) := by
   have hC := (EquivariantStructure.invariantPushforwardPullbackCompIso
-    ((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
+    ((𝒜.regZeroSetOrientationEquivariantStructure k I).restrictOpen _
       (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I))
     (Finset.restrict₂MonoidHom Γ h)
     (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h) _
-    (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+    (Opens.ofHomRestrictPreimage_restrictAction_apply _
+      (𝒜.regZeroSetFootprint_restrictAction I) _)
     (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
     (𝒜.surjective_regZeroSetOverlapHom h)
     (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h)).inv_hom_id
@@ -182,7 +185,7 @@ theorem invariantPushforwardPullbackCompIso_inv_comp_regZeroSetOrientationSheafB
   have hBC := (Iso.eq_inv_comp _).2
     (EquivariantStructure.toInvariantPushforwardPullbackComp_pullbackPushforwardBaseChange
       (e₀ := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-          k I).restrict _
+          k I).restrictOpen _
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regZeroSetAct_map_footprintInter
             J I))
       (π := Finset.restrict₂MonoidHom Γ h)
@@ -191,8 +194,9 @@ theorem invariantPushforwardPullbackCompIso_inv_comp_regZeroSetOrientationSheafB
       (hi := 𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction I J)
       (hi' := 𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)
       (hsq := 𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)
-      (hq := restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
-      (hq₀ := restrictPreimage_restrictAction_apply _
+      (hq := Opens.ofHomRestrictPreimage_restrictAction_apply _
+        (𝒜.regZeroSetFootprint_restrictAction I) _)
+      (hq₀ := Opens.ofHomRestrictPreimage_restrictAction_apply _
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I) _)
       (hsq' := 𝒜.ofHomRestrictPreimage_comp_footprintInterBoundaryInclusion I J)).symm
   rw [← Category.assoc, ← Iso.comp_inv_eq] at hBC

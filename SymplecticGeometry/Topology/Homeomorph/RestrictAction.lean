@@ -42,11 +42,7 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
 
 ## Main results
 
-* `TopCat.restrictPreimage_restrictAction_apply`: if `q ∘ ρ g = q` for every `g`, each `ρ g`
-  maps the preimage under `q` of an open into itself (`TopCat.mapsTo_map_obj_of_apply_eq`, in
-  `SymplecticGeometry/Topology/Category/TopCat/Invariant.lean`), and the restriction of `q` to
-  such a preimage is invariant under the restricted action;
-  `TopCat.restrictAction_comp_apply_of_comm`: a map `Z → Z'` of invariant subsets that lies over
+* `TopCat.restrictAction_comp_apply_of_comm`: a map `Z → Z'` of invariant subsets that lies over
   a map `Y → Y'` equivariant along a hom of groups is equivariant for the restricted actions;
   `TopCat.restrictPreimage_restrictAction_comp_apply`: in particular, so is the restriction
   `p ⁻¹' Z → Z` of such a map `p`; and
@@ -222,16 +218,6 @@ theorem setCongr_restrictAction {ρ : G →* (Y ≃ₜ Y)} {Z Z' : Set Y} (h : Z
     Homeomorph.setCongr h (restrictAction ρ Z hZ g z) =
       restrictAction ρ Z' hZ' g (Homeomorph.setCongr h z) :=
   Subtype.ext (rfl)
-
-open TopologicalSpace
-
-/-- If `q ∘ ρ g = q` for every `g`, then the restriction `q⁻¹ U → U` of `q` to the preimage of an
-open `U` of `X` is invariant under the restricted action of `G` on `q⁻¹ U`. -/
-theorem restrictPreimage_restrictAction_apply {X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} (q : Y ⟶ X)
-    (hq : ∀ g y, q (ρ g y) = q y) (U : Opens X) (g : G) (w : TopCat.of ((Opens.map q).obj U)) :
-    U.ofHomRestrictPreimage q (restrictAction ρ _ (mapsTo_map_obj_of_apply_eq q hq U) g w) =
-      U.ofHomRestrictPreimage q w :=
-  Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
 
 open CategoryTheory in
 /-- If `p : Y ⟶ Y'` is equivariant along `π : G →* G'`, each `ρ g` maps `Z ⊆ Y` into itself and each

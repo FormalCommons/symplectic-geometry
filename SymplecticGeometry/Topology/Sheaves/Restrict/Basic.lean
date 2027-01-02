@@ -613,7 +613,7 @@ lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.She
 preimage under the inclusion `f⁻¹(U) → X` of `f⁻¹(V)`. -/
 theorem map_restrictPreimage_obj_le (V : Opens U) :
     (Opens.map (U.ofHomRestrictPreimage f)).obj V ≤
-      (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal ((Opens.map f).obj U : Set X)))).obj
+      (Opens.map ((Opens.map f).obj U).ofHomVal).obj
         ((Opens.map f).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)) :=
   fun _ hw ↦ ⟨_, hw, rfl⟩
 
