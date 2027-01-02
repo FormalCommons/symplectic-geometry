@@ -30,8 +30,8 @@ the chart, and `Ψ` read through a trivialization of `TM` is `C¹` near the disc
 weak derivative in `Lʳ` of norm at most `C ‖u‖`, and is bounded by `C ‖u‖` on the closed disc
 (`GluingParam.exists_forall_hasWeakFDerivOn_sphereNodeFrameReading`). These are the hypotheses of
 `anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`, which passes from the disc to the end of a
-cylinder. The proof puts together three results: the chart point `φ` is a chart of the disc
-(`GluingParam.exists_isOpen_closedBall_subset_chart_centeredPoint`), so the reading in the chart
+cylinder. The proof puts together three results: the chart point `φ`
+(`GluingParam.sphereNodeChartCoord`) is a chart of the disc, so the reading in the chart
 has the bounds of `TauCeti.SobolevSection.exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball`;
 the change of frame is `C¹` near the disc
 (`GluingParam.exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`); and the product with a
@@ -204,15 +204,17 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
   -- `F` is finite-dimensional, as `Ψ` identifies it with `E`.
   have : FiniteDimensional ℝ F :=
     (Ψ ((0 : x.GluingParam).centeredIncl hr e 0)).symm.toLinearEquiv.finiteDimensional
-  set φ := fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2
+  set φ := sphereNodeChartCoord 𝒜 e he i with hφ
   set T := nodeFrameChange 𝒜 hr Ψ e he i
   -- The reading in the chart, along the chart point `φ`, which is a chart of the disc.
-  obtain ⟨W, hWo, hBW, hφ, hdet, hinj, hmaps⟩ :=
-    exists_isOpen_closedBall_subset_chart_centeredPoint 𝒜 e he i hdom
+  have hBW := closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom
   obtain ⟨C₁, hC₁⟩ := SobolevSection.exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball
     (μ := volume) (p := r) (A := 𝒜 ⟨_, he⟩)
-    (by rw [Complex.finrank_real_complex]; exact_mod_cast (Fact.out : 2 < r)) i hWo hBW
-    (hφ 1) (fun w hw ↦ hdet w (hBW hw)) (hinj.mono (ball_subset_closedBall.trans hBW)) hmaps
+    (by rw [Complex.finrank_real_complex]; exact_mod_cast (Fact.out : 2 < r)) i
+    (isOpen_sphereNodeChartDomain 𝒜 e he i) hBW (contDiffOn_sphereNodeChartCoord 𝒜 e he i 1)
+    (fun w hw ↦ det_fderiv_sphereNodeChartCoord_ne_zero 𝒜 e he i (hBW hw))
+    ((injOn_sphereNodeChartCoord 𝒜 e he i).mono (ball_subset_closedBall.trans hBW))
+    (mapsTo_sphereNodeChartCoord_closedBall 𝒜 e he i hdom)
   -- The change of frame is `C¹` near the disc, and the product with it keeps the bounds.
   obtain ⟨V, hVo, hBV, hT⟩ :=
     exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange 𝒜 hr Ψ e he i y₀ hdom hU hρU hfU hΨ
@@ -232,7 +234,7 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
   obtain ⟨hc, hD, hDm, hDn, hb⟩ := hC₂ u
   have hv : sphereNodeFrameReading 𝒜 r hr Ψ e he i u =
       fun w ↦ T w ((𝒜 ⟨_, he⟩).coord i (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (φ w)) :=
-    funext fun w ↦ sphereNodeFrameReading_def 𝒜 r hr Ψ e he i u w
+    funext fun w ↦ by rw [hφ, sphereNodeChartCoord_def, sphereNodeFrameReading_def]
   rw [hv]
   exact ⟨hc, hD, hDm, hDn, fun w hw ↦ (enorm_le_coe_mul_enorm_iff _ _ _).1 (hb w hw)⟩
 
