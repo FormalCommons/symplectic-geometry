@@ -178,7 +178,7 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
         Option.some_injective _ ((hm a).symm.trans (by rw [ha]; exact hc₁))
       have hev := C.strictMono_φ.tendsto_atTop.eventually
         (C.eventually_injOn_Rd.and ((hy j).and (hy a)))
-      refine ((C.tendsto_norm_nt a).mono_left inf_le_left).congr' ?_
+      refine ((C.isLevelsAndNecks.tendsto_norm a).mono_left inf_le_left).congr' ?_
       filter_upwards [hev.filter_mono inf_le_left, mem_inf_of_right (mem_principal_self _)]
         with ν ⟨hinj, hj, ha'⟩ ⟨heq, _⟩
       rw [h, ← hmk] at heq
