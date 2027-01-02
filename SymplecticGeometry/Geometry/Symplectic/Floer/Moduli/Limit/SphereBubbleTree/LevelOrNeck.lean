@@ -30,8 +30,7 @@ readings `D.R` (`BubbleLevelTree.ReadingsAndCentres`, `ReadingsAndCentres.lean`)
 which no child of `l` is found, or the data of a neck of `T` above a level `m`, in which the
 readings at the parent of `m` tend to the point `T.w m` while they eventually avoid the centres
 `D.p m`, which tend to that point, and the readings at `m` itself tend to `∞` in norm
-(`BubbleLevelTree.IsLevelOrNeck`, with this divergence as its property of the neck level,
-`BubbleTreeHang/SortPoints.lean`). These are the data that
+(`BubbleLevelTree.IsLevelOrNeck`, `BubbleTreeHang/SortPoints.lean`). These are the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`, in the same namespace) takes for the trees hung on a level and those
 put in a neck.
@@ -244,8 +243,7 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     (hφ : Tendsto φ atTop atTop) :
     Tendsto (fun n ↦ y (φ n)) atTop (𝓝 ∞) ∨
       ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧
-        T.IsLevelOrNeck U D.R D.p y v φ fun m ↦
-          Tendsto (fun n ↦ ‖D.R m (φ n) (y (φ n))‖) atTop atTop) := by
+        T.IsLevelOrNeck U D.R D.p y v φ) := by
   -- Points tending to a point of `ℂ` have affine readings tending to it.
   have haff {q : ℂ} (hq : Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ))) :
       Tendsto (fun n ↦ D.R T.root (φ n) (y (φ n))) atTop (𝓝 (equivRealProdCLM q)) := by
