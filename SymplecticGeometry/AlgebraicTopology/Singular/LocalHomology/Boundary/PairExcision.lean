@@ -80,16 +80,11 @@ theorem exists_isCompact_isIso_singularHomologyMap_ofInclusionMap
   have hE := finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf
   set e := hF.boundaryHomeomorph hf
   set z := e.symm ⟨y, hy⟩
-  have hz : (z : F) = ⟨y, hF.subset hy⟩ := Subtype.ext (hF.coe_boundaryHomeomorph_symm_apply hf _)
+  have hz : (z : F) = ⟨y, hF.subset hy⟩ := hF.boundaryHomeomorph_symm_apply_eq_inclusion hf _
   obtain ⟨K', hK', hK'z, hK'N, hiso⟩ := exists_isCompact_isIso_singularHomologyMap_boundary F hf hE
     z (W := Subtype.val ⁻¹' N) (hz ▸ continuous_subtypeVal.continuousAt.preimage_mem_nhds hN)
   set K : Set X := Subtype.val '' K'
   have hmemK (x : F) : (x : X) ∈ K ↔ x ∈ K' := Subtype.val_injective.mem_set_image
-  have hmemB (x : F) :
-      x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary F ↔
-        (x : X) ∈ bF := by
-    rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, hF.boundary_chartedSpace,
-      mem_ofPred_eq]
   refine ⟨K, hK'.image continuous_subtypeVal, Subtype.coe_image_subset _ _, ?_,
     image_subset_iff.2 hK'N, fun A _ _ _ R m ↦ ?_⟩
   · rw [nhdsWithin_eq_map_subtypeVal (hF.subset hy), Filter.mem_map, ← hz]
@@ -98,7 +93,7 @@ theorem exists_isCompact_isIso_singularHomologyMap_ofInclusionMap
   have hP (x : F) : x ∈ K'ᶜ ∪
       ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary F ↔
         (x : X) ∉ K ∨ (x : X) ∈ bF := by
-    rw [mem_union, mem_compl_iff, hmemK, hmemB]
+    rw [mem_union, mem_compl_iff, hmemK, hF.mem_boundary_halfSpaceModelWithCorners_iff hf]
   have he (b : bF) : b ∈ {b : bF | (b : X) ∉ K} ↔
       e.symm b ∈ ((↑) ⁻¹' K' : Set (((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners
         hf).boundary F))ᶜ ∪ ∅ := by
@@ -109,25 +104,13 @@ theorem exists_isCompact_isIso_singularHomologyMap_ofInclusionMap
     (B' := {b : bF | (b : X) ∉ K}) (fun _ ↦ Iff.rfl)).1 ?_
   -- the inclusion of `(bF, bF ∖ K)` factors through `e.symm` and the inclusion of the manifold
   -- boundary of the charts
-  have hfac : TopTriple.ofSubsetInnerPairMap subset_union_left
-      (TopCat.ofHom (ContinuousMap.inclusion hF.subset))
-      (fun b ↦ (hP _).2 (Or.inr b.property))
-      (fun b hb ↦ (mem_compl_iff _ _).2 ((hmemK _).not.1 hb)) =
-      (TopPair.ofSubsetIso e.symm he).hom ≫ TopTriple.ofSubsetInnerPairMap (X := TopCat.of F)
-        (subset_union_left (s := K'ᶜ)
-          (t := ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary F))
-        (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun y ↦ mem_union_right _ y.property)
-        (S := (((↑) : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary F
-          → F) ⁻¹' K')ᶜ ∪ ∅) (fun _ hy ↦ hy.elim id False.elim) := by
-    rw [TopPair.ofSubsetIso_hom]
-    refine Eq.trans ?_ (TopTriple.ofSubsetMap_comp_ofSubsetInnerPairMap _ _ _ _ _ _).symm
-    congr 1
-    ext x
-    exact (hF.coe_boundaryHomeomorph_symm_apply hf x).symm
-  rw [hfac, TopPair.singularHomologyMap_comp]
+  rw [hF.ofSubsetInnerPairMap_inclusion_eq_ofSubsetMap_comp hf subset_union_left
+    (fun b hb ↦ (he b).1 hb) (fun y ↦ mem_union_right _ y.property)
+    (fun _ hy ↦ hy.elim id False.elim), TopPair.singularHomologyMap_comp]
   refine IsIso.comp_isIso' ?_ (hiso A R m)
-  rw [← TopPair.singularHomologyMapIso_hom]
-  infer_instance
+  have := (TopPair.singularHomologyMapIso R
+    (TopPair.ofSubsetIso (X := TopCat.of bF) (Y := TopCat.of _) e.symm he) m).isIso_hom
+  rwa [TopPair.singularHomologyMapIso_hom, TopPair.ofSubsetIso_hom] at this
 
 end TauCeti.IsManifoldBoundaryPair
 

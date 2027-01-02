@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.Stratification.CellLike
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+public import SymplecticGeometry.Topology.Category.TopTriple
 
 /-!
 # Charts on a topological manifold with boundary inside a space
@@ -48,6 +49,9 @@ universe `Type w`, and the `ULift` puts the model there too, as `orientationShea
   of `f`, the homeomorphism `y ↦ y` from the manifold boundary of `Y` for that model onto `B`.
   It is natural under homeomorphisms of pairs
   (`TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph_restrictModelWithCornersBoundary_apply`).
+  Through it, the map of pairs from `B` into an inner pair `(P, Q)` of subsets of `Y` given by
+  the inclusion `B → Y` factors through the inclusion of the manifold boundary
+  (`TauCeti.IsManifoldBoundaryPair.ofSubsetInnerPairMap_inclusion_eq_ofSubsetMap_comp`).
   `TauCeti.IsManifoldBoundaryPair.boundaryPreimageHomeomorph h hf C` is its restriction to the
   points of the manifold boundary that lie in a set `C` of `X`, onto `B ↓∩ C`.
 
@@ -193,6 +197,16 @@ theorem boundary_halfSpaceModelWithCorners (h : IsManifoldBoundaryPair Y B n)
   rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, h.boundary_chartedSpace,
     range_inclusion]
 
+/-- For the charts `h.chartedSpace`, a point of `Y` lies in the manifold boundary of `Y` for the
+half-space model of the nonzero functional `halfSpaceFunctionalOrZero n.toNat` exactly when it
+lies in `B`. -/
+theorem mem_boundary_halfSpaceModelWithCorners_iff (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (y : Y) :
+    letI := h.chartedSpace
+    y ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ↔
+      (y : X) ∈ B := by
+  rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, h.boundary_chartedSpace, mem_ofPred_eq]
+
 /-- The homeomorphism from the manifold boundary of `Y`, for the charts `h.chartedSpace` and the
 half-space model of the nonzero functional `halfSpaceFunctionalOrZero n.toNat`, onto `B`, sending
 a point to itself. -/
@@ -220,12 +234,49 @@ theorem coe_boundaryHomeomorph_apply (h : IsManifoldBoundaryPair Y B n)
   simpa using congrArg Subtype.val hb
 
 /-- The inverse of `boundaryHomeomorph` sends a point to itself. -/
-@[simp]
 theorem coe_boundaryHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
     (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (b : B) :
     (((h.boundaryHomeomorph hf).symm b : Y) : X) = b := by
   conv_rhs => rw [← (h.boundaryHomeomorph hf).apply_symm_apply b]
   rw [coe_boundaryHomeomorph_apply]
+
+/-- The inverse of `boundaryHomeomorph`, read in `Y`, is the inclusion `B → Y`. -/
+@[simp]
+theorem boundaryHomeomorph_symm_apply_eq_inclusion (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (b : B) :
+    ((h.boundaryHomeomorph hf).symm b : Y) = inclusion h.subset b :=
+  Subtype.ext (h.coe_boundaryHomeomorph_symm_apply hf b)
+
+open CategoryTheory in
+/-- **The inclusion of `B` through the manifold boundary.** Let `Q ⊆ P` be subsets of `Y`, with
+`P` containing the manifold boundary `∂Y` of the charts `h.chartedSpace` for the half-space model
+of `halfSpaceFunctionalOrZero n.toNat`, and `Q` containing a subset `S` of `∂Y`. Let `B' ⊆ B` be
+sent into `S` by the inverse of `boundaryHomeomorph hf : ∂Y ≃ₜ B`. Then the map of pairs
+`(B, B') ⟶ (P, Q)` given by the inclusion `B → Y` is the map of pairs `(B, B') ⟶ (∂Y, S)` of
+`(boundaryHomeomorph hf).symm`, followed by the map of pairs `(∂Y, S) ⟶ (P, Q)` given by the
+inclusion `∂Y → Y`. -/
+theorem ofSubsetInnerPairMap_inclusion_eq_ofSubsetMap_comp (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) {P Q : Set Y} (hQP : Q ⊆ P) {B' : Set B}
+    {S : Set (letI := h.chartedSpace
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y)}
+    (hS : MapsTo (h.boundaryHomeomorph hf).symm B' S)
+    (hBP : letI := h.chartedSpace
+      ∀ y : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y,
+        y.val ∈ P)
+    (hSQ : MapsTo Subtype.val S Q) :
+    TopTriple.ofSubsetInnerPairMap hQP (TopCat.ofHom (ContinuousMap.inclusion h.subset))
+        (fun b ↦ (h.boundaryHomeomorph_symm_apply_eq_inclusion hf b ▸ hBP _ :
+          inclusion h.subset b ∈ P))
+        (fun b hb ↦ (h.boundaryHomeomorph_symm_apply_eq_inclusion hf b ▸ hSQ (hS hb) :
+          inclusion h.subset b ∈ Q)) =
+      TopPair.ofSubsetMap (TopCat.ofHom (h.boundaryHomeomorph hf).symm.toContinuousMap) hS ≫
+        TopTriple.ofSubsetInnerPairMap hQP (TopCat.ofHom (ContinuousMap.subtypeVal _)) hBP
+          hSQ := by
+  refine Eq.trans ?_ (TopTriple.ofSubsetMap_comp_ofSubsetInnerPairMap hQP _ _ _ _ _).symm
+  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun b ↦ Subtype.ext ?_)
+  refine (TopTriple.ofSubsetInnerPairMap_fst_apply hQP _ _ _ b).trans
+    (Eq.trans ?_ (TopTriple.ofSubsetInnerPairMap_fst_apply hQP _ _ _ b).symm)
+  exact (h.boundaryHomeomorph_symm_apply_eq_inclusion hf b).symm
 
 /-- The restriction of `boundaryHomeomorph` to the points of the manifold boundary of `Y` that lie
 in a set `C` of `X`: a homeomorphism from `{x : ∂Y | ↑x ∈ Y ↓∩ C}` onto `B ↓∩ C`, built with
