@@ -331,15 +331,21 @@ theorem simplexOverModelPresentation_extend_d_gen {m n : ℕ}
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f m
           (t (f.comp (PLCell.simplexFacetIncl i))) := by
-  rw [singularChains_d_simplexChain, map_sum]
+  -- the statement applies the differential through `ConcreteCategory.hom`,
+  -- `singularChains_d_identitySimplex` through `ModuleCat.Hom.hom`
+  refine (congrArg ((simplexOverModelPresentation R B).extend t (Over.mk (TopCat.ofHom f)))
+    (singularChains_d_identitySimplex n R)).trans ?_
+  rw [map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_zsmul, simplexOverModelPresentation_extend_simplexChain, one_smul]
-  simp only [Functor.comp_map, Over.forget_map, simplexOverHom_left]
-  -- the model at `f` is the standard simplex over `B` through `f`, read through `Over.forget`
-  erw [simplicialGenerator_val_δ, simplicialGenerator_val_identitySimplex]
-  exact congrArg (fun g : C(PLCell.simplex.{u} n, PLCell.simplex.{u} (n + 1)) =>
-    (-1 : ℤ) ^ (i : ℕ) • ((singularChains R).map (TopCat.ofHom g)).f m (t (f.comp g)))
-    (ContinuousMap.id_comp _)
+  rw [map_zsmul]
+  have h := (simplexOverModelPresentation R B).extend_map t
+    (simplexOverHom (Over.mk (TopCat.ofHom f)) (PLCell.simplexFacetIncl.{u} i))
+    (simplexChain (identitySimplex n) 1)
+  simp only [Functor.comp_map, Over.forget_map, simplexOverHom_left] at h
+  -- `h` applies the maps of chains through `ConcreteCategory.hom`, the goal through
+  -- `ModuleCat.Hom.hom`
+  refine congrArg _ (h.trans (congrArg _ ?_))
+  exact simplexOverModelPresentation_extend_gen t (f.comp (PLCell.simplexFacetIncl i))
 
 variable (R B) in
 /-- **The singular chains are acyclic on the standard simplices over `B`**, for the augmentation

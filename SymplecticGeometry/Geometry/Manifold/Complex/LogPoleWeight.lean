@@ -11,11 +11,9 @@ public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Geometry.Manifold.Algebra.Monoid
 import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
 import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
-import TauCeti.Topology.OpenPartialHomeomorph.Support
 import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Analysis.Complex.LeviForm.LogNormSqAdd.Cutoff
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
@@ -42,10 +40,6 @@ the closed support of `χ`.
 
 ## Main results
 
-* `exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset`:
-  for each neighbourhood `U` of `p` there is a smooth `χ` with values in `[0, 1]`, equal to `1`
-  near `0`, with compact support, for which `L` is compact and lies in `U`: a bump function of
-  small radius at `0`.
 * `SymplecticGeometry.support_logPoleWeight_subset`: the support of `ψ_δ` lies in `L`, which
   does not depend on `δ`.
 * `SymplecticGeometry.contMDiff_logPoleWeight`: if `χ` is `C^k`, `L` is closed in `M` and
@@ -75,8 +69,10 @@ Each result for one point is the corresponding fact of `Cutoff.lean` carried thr
 smoothness, the weight is a smooth function on `E` read in `z`, a chart of the maximal atlas
 (`centeredExtChartAt_mem_maximalAtlas`), and extended by `0`; its closed support lies in the
 closed set `L`, so in the source of `z`, and Tau Ceti's
-`OpenPartialHomeomorph.contMDiff_indicator_comp_extend_of_tsupport_subset` applies. On a
-Hausdorff manifold the compact `L` of the first result is closed.
+`OpenPartialHomeomorph.contMDiff_indicator_comp_extend_of_tsupport_subset` applies. A cut-off `χ`
+for which `L` is compact and lies in a given neighbourhood of `p` comes from
+`exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset` in
+`Geometry/Manifold/CenteredExtChartAt.lean`; on a Hausdorff manifold that compact `L` is closed.
 
 For the lower bound on the Levi form, at a point `x ∈ L` the Levi form is read in the chart at
 `p`, with Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`, as in
@@ -103,7 +99,7 @@ disjointness.
 public section
 
 open Set Filter Topology TauCeti Bundle
-open scoped Manifold ContDiff InnerProductSpace
+open scoped Manifold InnerProductSpace
 
 namespace SymplecticGeometry
 
@@ -233,35 +229,6 @@ theorem exists_abs_logPoleWeight_le (hχc : HasCompactSupport χ) (hχ1 : ∀ w,
     rwa [mem_preimage, (centeredExtChartAt 𝓘(ℝ, E) p).left_inv hxs] at h
   · rw [logPoleWeight_of_notMem hxs, abs_zero]
     exact le_max_right _ _
-
-/-- **A cut-off for the weight.** For every neighbourhood `U` of `p` there is a smooth
-`χ : E → ℝ` with values in `[0, 1]`, equal to `1` near `0` and with compact support, such that the
-set of points of the source of the centred chart `z` at `p` that `z` sends into `tsupport χ` is
-compact and lies in `U`. -/
-theorem exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset
-    [FiniteDimensional ℂ E] (p : M) {U : Set M} (hU : U ∈ 𝓝 p) :
-    ∃ χ : E → ℝ, ContDiff ℝ ∞ χ ∧ (∀ w, 0 ≤ χ w ∧ χ w ≤ 1) ∧ χ =ᶠ[𝓝 0] 1 ∧
-      HasCompactSupport χ ∧
-      IsCompact ((centeredExtChartAt 𝓘(ℝ, E) p).source ∩
-        centeredExtChartAt 𝓘(ℝ, E) p ⁻¹' tsupport χ) ∧
-      (centeredExtChartAt 𝓘(ℝ, E) p).source ∩
-        centeredExtChartAt 𝓘(ℝ, E) p ⁻¹' tsupport χ ⊆ U := by
-  obtain ⟨ε, hε, hball, hmaps⟩ := exists_ball_mapsTo_centeredExtChartAt_symm 𝓘(ℝ, E) p hU
-  let f : ContDiffBump (0 : E) := ⟨ε / 4, ε / 2, by positivity, by linarith⟩
-  have hsub : tsupport f ⊆ Metric.ball 0 ε := by
-    rw [f.tsupport_eq]
-    exact Metric.closedBall_subset_ball (by simp [f]; linarith)
-  have hK : (centeredExtChartAt 𝓘(ℝ, E) p).source ∩
-      centeredExtChartAt 𝓘(ℝ, E) p ⁻¹' tsupport f =
-        (centeredExtChartAt 𝓘(ℝ, E) p).symm '' tsupport f :=
-    ((centeredExtChartAt 𝓘(ℝ, E) p).symm_image_eq_source_inter_preimage (hsub.trans hball)).symm
-  refine ⟨f, f.contDiff, fun w ↦ ⟨f.nonneg, f.le_one⟩, f.eventuallyEq_one, f.hasCompactSupport,
-    ?_, ?_⟩
-  · rw [hK]
-    exact (centeredExtChartAt 𝓘(ℝ, E) p).isCompact_symm_image_tsupport_of_hasCompactSupport
-      f.hasCompactSupport (hsub.trans hball)
-  · rw [hK]
-    exact (hmaps.mono_left hsub).image_subset
 
 section LeviForm
 

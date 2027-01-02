@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 public import SymplecticGeometry.Topology.Sheaves.BaseChange.Basic
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 
@@ -58,8 +59,10 @@ restriction of `e`.
   and its naturality in equivariant morphisms.
 * `SymplecticGeometry.EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app`: the base
   change morphism of a commutative square of equivariant maps is equivariant;
-  `EquivariantStructure.IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app` is the
-  case of the restriction to an invariant subset, and
+  `EquivariantStructure.IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app_of_mapsTo` is
+  the case of the restriction to invariant subsets `S` of `Y₁` and `Z` of `Y` with `j` mapping `S`
+  into `Z`, `EquivariantStructure.IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app`
+  its case `S = j ⁻¹' Z`, and
   `EquivariantStructure.IsHom.comap_pullbackPushforwardBaseChange_app` the case of a square whose
   maps `f`, `f'` are equivariant along a hom of groups `π : G →* G'`, for the restrictions
   along `π`.
@@ -529,11 +532,30 @@ end SquareComap
 variable {Y₁ Y : TopCat.{u}} {σ : G →* (Y₁ ≃ₜ Y₁)} {ρ : G →* (Y ≃ₜ Y)} {F : Y₁.Sheaf A}
   (e : EquivariantStructure σ F) (j : Y₁ ⟶ Y)
 
+/-- Let `Z` be a subset of `Y` and `S` a subset of `Y₁` that the actions map into themselves, with
+`j` mapping `S` into `Z`. The base change morphism `i^* j_* F ⟶ (j_S)_* i₁^* F` of the square of
+the inclusions `i : Z → Y` and `i₁ : S → Y₁` with `j` and its restriction
+`j_S = TopCat.restrictMapsTo j hSZ : S → Z` is equivariant, from the restriction to `Z` of the
+pushforward structure of `j_* F` to the pushforward along `j_S` of the restriction of `e` to `S`.
+It is the case of that square of `IsHom.pullbackPushforwardBaseChange_app`. -/
+theorem IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app_of_mapsTo
+    (hj : ∀ g y, j (σ g y) = ρ g (j y)) {Z : Set Y} (hZ : ∀ g, Set.MapsTo (ρ g) Z Z)
+    {S : Set Y₁} (hS : ∀ g, Set.MapsTo (σ g) S S) (hSZ : Set.MapsTo j S Z) :
+    IsHom ((e.pushforward j hj).restrict Z hZ)
+      ((e.restrict S hS).pushforward (TopCat.restrictMapsTo j hSZ)
+        (restrictAction_comp_apply_of_comm (π := MonoidHom.id G) hj hS hZ
+          (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j hSZ).symm))
+      ((Sheaf.pullbackPushforwardBaseChange A
+        (TopCat.restrictMapsTo_comp_ofHom_subtypeVal j hSZ).symm).app F) := by
+  rw [restrict_def, restrict_def]
+  exact IsHom.pullbackPushforwardBaseChange_app e _ _ _ _ _
+
 /-- Let `Z` be a subset of `Y` that each `ρ g` maps into itself. The base change morphism
 `i^* j_* F ⟶ (j_Z)_* i₁^* F` of the square of the inclusions `i : Z → Y` and `i₁ : j ⁻¹' Z → Y₁`
 with `j` and its restriction `j_Z : j ⁻¹' Z → Z` is equivariant, from the restriction to `Z` of
 the pushforward structure of `j_* F` to the pushforward along `j_Z` of the restriction of `e` to
-`j ⁻¹' Z`. It is the case of that square of `IsHom.pullbackPushforwardBaseChange_app`. -/
+`j ⁻¹' Z`. It is the case `S = j ⁻¹' Z` of
+`IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app_of_mapsTo`. -/
 theorem IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app
     (hj : ∀ g y, j (σ g y) = ρ g (j y)) (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) :
     IsHom ((e.pushforward j hj).restrict Z hZ)
@@ -541,9 +563,9 @@ theorem IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app
         (ofHom (j.hom.restrictPreimage Z))
         (restrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj Z hZ))
       ((Sheaf.pullbackPushforwardBaseChange A
-        (ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app F) := by
-  rw [restrict_def, restrict_def]
-  exact IsHom.pullbackPushforwardBaseChange_app e _ _ _ _ _
+        (ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app F) :=
+  IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app_of_mapsTo e j hj hZ _
+    (Set.mapsTo_preimage j Z)
 
 end BaseChange
 
