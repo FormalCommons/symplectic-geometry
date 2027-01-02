@@ -4776,6 +4776,38 @@ GinzburgGurel2016, Weinstein1991.
   Theorems 2.3 and 2.7, Remarks 1.2, 2.4 and 3.6.
 - **Issue:** #18094.
 
+### Weinstein domains are fibres up to their function near the boundary
+
+- **Kind:** `difference`.
+- **Where:** `38Z5X` *Abstract Weinstein Lefschetz fibration*, statement
+  `1JFZD@1`; [GirouxPardon2017], Definition 1.9;
+  `SymplecticGeometry.IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre`
+  in `Geometry/Symplectic/Weinstein/Lefschetz/Basic.lean`; design of part
+  80, `design/weinstein-lefschetz-fibrations.md`, Decision 1.
+- **Difference:** the source, and the plan, take as central fibre any
+  Weinstein domain $(W_0,\lambda_0,\phi_0)$ with a Morse function that is
+  constant on $\partial W_0$. The library carries the fibre as the sublevel
+  $\{f_0\le0\}$ of a Weinstein structure $(\omega_0,X_0,f_0)$ on a
+  boundaryless manifold, the completion of the domain. The theorem above
+  takes a compact Weinstein domain $(W,\sigma,Y,f)$ of positive dimension
+  with top level $c$, $f$ Morse on the interior, and exact Lagrangian
+  spheres in the interior, and gives a closed embedding
+  $\iota:W\to M_0$ onto $\{f_0\le0\}$ with $\iota^*\omega_0=\sigma$,
+  $d\iota(Y)=X_0\circ\iota$, and the spheres sent to the vanishing cycles.
+  It gives $f_0\circ\iota=f-c$ only off a thin collar of $\partial W$, the
+  image of $(-\delta,0]\times\partial W$ under the collar map, where the
+  completion replaces $f$ by another function
+  (`SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`).
+  So the fibration recovers the form, the Liouville field and the spheres of
+  the domain, but its function only up to that change near the boundary.
+  Fibres of dimension zero, which the library's `IsWeinsteinDomain` does not
+  cover, are described by
+  `SymplecticGeometry.isAbstractWeinsteinLefschetzFibration_dim_zero_iff`.
+- **Compared with:** [GirouxPardon2017] itself, in the TeX source of the
+  authors' arXiv version 1411.6176v3: Definition 1.9 and the definition of
+  a Weinstein domain just before it.
+- **Issue:** #33766.
+
 ## Other sources
 
 ### Audin–Damian's Theorem 2.2.5 without density

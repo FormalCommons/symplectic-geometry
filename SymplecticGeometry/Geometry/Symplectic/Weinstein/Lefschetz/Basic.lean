@@ -12,9 +12,13 @@ public import TauCeti.Geometry.Diffeomorphism.Sphere
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Exact
 import Mathlib.Analysis.Normed.Module.Connected
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ZeroDimensional
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Exact
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Completion
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Topology.Maps.Proper.LocallyCompact
 
@@ -65,6 +69,13 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
   `SymplecticGeometry.IsWeinsteinStructure.compactSpace_sublevel` and
   `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel` at the
   regular value `0`.
+* `SymplecticGeometry.IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre`:
+  conversely, a compact Weinstein domain of positive dimension with a Morse function and exact
+  Lagrangian spheres in its interior embeds onto the fibre of an abstract fibration on its
+  completion, with its form, its Liouville field and its spheres, and with its function shifted
+  to the level `0` away from a thin collar of the boundary. The function on the completion is
+  that of `SymplecticGeometry.IsWeinsteinDomain.exists_isWeinsteinStructure_completion`, after
+  McDuff–Salamon, Remark 7.4.6.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.of_isEmpty`: with no vanishing
   cycles, the conditions on the fibre suffice.
 * `SymplecticGeometry.isAbstractWeinsteinLefschetzFibration_dim_zero_iff`: for `k = 0`, the
@@ -76,6 +87,8 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
 
 * [E. Giroux, J. Pardon, *Existence of Lefschetz fibrations on Stein and Weinstein
   domains*][GirouxPardon2017], Definition 1.9 and Definition 6.3.
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
+  Remark 7.4.6
 -/
 
 public section
@@ -422,6 +435,82 @@ theorem IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre
     hF.isWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel _ hF.isRegularValue⟩
 
 end Fibre
+
+/-! ### Weinstein domains as fibres -/
+
+section DomainFibre
+
+universe u
+
+variable {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (2 * k + 1 + 1)) W]
+  [IsManifold (𝓡∂ (2 * k + 1 + 1)) ∞ W] [T2Space W] [CompactSpace W]
+  {σ : SmoothTwoForm (𝓡∂ (2 * k + 1 + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (2 * k + 1 + 1)) x}
+  {f : W → ℝ} {c : ℝ} {m : ℕ}
+
+/-- **Every compact Weinstein domain is the fibre of an abstract Weinstein Lefschetz
+fibration.** Let `(W, σ, Y, f)` be a compact Weinstein domain of dimension `2 (k + 1)` with top
+level `c`, whose function `f` is Morse on the interior of `W`, and let
+`L 0, …, L (m - 1) : Sᵏ⁺¹ → W` be smooth embeddings into the interior of `W` that are exact
+Lagrangian maps for `-ι_Y σ`. Then there are a boundaryless manifold `M₀` of dimension
+`2 (k + 1)`, an abstract Weinstein Lefschetz fibration `(ω₀, X₀, f₀)` on it with the vanishing
+cycles `ι ∘ L j`, and a smooth map `ι : W → M₀`, a closed embedding onto the fibre `{f₀ ≤ 0}`,
+that pulls `ω₀` back to `σ`, sends `Y` to `X₀`, and has `f₀ ∘ ι = f - c` off the image of
+`(-δ, 0] × ∂W` under the collar map, for some `δ > 0`.
+
+Milestone: *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`), every compact Weinstein
+domain of positive dimension, with a Morse function and exact Lagrangian spheres in its
+interior, is the fibre of an abstract fibration. -/
+theorem IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre
+    (hW : IsWeinsteinDomain σ Y f c)
+    (hf : IsMorse (𝓡 (2 * k + 1 + 1)) fun p : (𝓡∂ (2 * k + 1 + 1)).interior W ↦ f p)
+    {L : Fin m → Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1 + 1))) 1 → W}
+    (hL : ∀ j, IsSmoothEmbedding (𝓡 (k + 1)) (𝓡∂ (2 * k + 1 + 1)) ∞ (L j))
+    (hLint : ∀ j x, L j x ∈ (𝓡∂ (2 * k + 1 + 1)).interior W)
+    (hLex : ∀ j, ∃ g, hW.isStrongFilling.isSymplectic.isNondegenerate.IsExactLagrangianMap
+      (𝓡 (k + 1)) (-σ.interiorₗ hW.isStrongFilling.fieldSection) (L j) g) :
+    ∃ (M₀ : Type u) (_ : TopologicalSpace M₀)
+      (_ : ChartedSpace (EuclideanSpace ℝ (Fin (2 * (k + 1)))) M₀)
+      (_ : IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) (⊤ : ℕ∞) M₀)
+      (ω₀ : SmoothTwoForm 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) M₀)
+      (X₀ : (x : M₀) → TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) x)
+      (f₀ : M₀ → ℝ) (ι : W → M₀),
+      IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ (fun j ↦ ι ∘ L j) ∧
+      ∃ hι : ContMDiff (𝓡∂ (2 * k + 1 + 1)) 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) ∞ ι,
+        Topology.IsClosedEmbedding ι ∧ range ι = f₀ ⁻¹' Iic 0 ∧
+        SmoothForm.mpullback ι hι ω₀ = σ ∧
+        (∀ p, mfderiv (𝓡∂ (2 * k + 1 + 1)) 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) ι p (Y p) =
+          X₀ (ι p)) ∧
+        ∃ δ > 0, ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+          f₀ (ι p) = f p - c := by
+  set h := hW.isStrongFilling
+  obtain ⟨ε, hε, δ, hδ0, hδ, F, hF, hFf, hFend, hFpos⟩ := hW.exists_isWeinsteinStructure_completion
+  have hF₀ : IsWeinsteinStructure h.completionForm h.completionField fun z ↦ F z - c :=
+    (isWeinsteinStructure_sub_const_iff c).2 hF
+  have hM := hW.isMorse_completion hδ0 hδ hF.isGeneralizedMorse.contMDiff hFf hFpos hf
+  refine ⟨h.Completion, inferInstance, inferInstance, inferInstance, h.completionForm,
+    h.completionField, fun z ↦ F z - c, h.toCompletion, ⟨hF₀, ?_, ?_, fun z hz ↦ ?_, fun j ↦ ?_⟩,
+    h.contMDiff_toCompletion,
+    h.contMDiff_toCompletion.continuous.isClosedEmbedding h.injective_toCompletion, ?_,
+    h.mpullback_toCompletion_completionForm, h.mfderiv_toCompletion_apply, δ, hδ0,
+    fun p hp ↦ congrArg (· - c) (hFf p hp)⟩
+  · -- `F - c` is Morse, since `F` is.
+    rw [← isMorseOn_univ, isMorseOn_iff_criticalPoints] at hM ⊢
+    refine ⟨hM.1.sub contMDiffOn_const, fun z _ hz ↦
+      (isManifoldNondegenerateCriticalPoint_sub_const_iff c).2 (hM.2 z trivial ?_)⟩
+    rwa [criticalPoints_sub_const] at hz
+  · refine (isRegularValue_sub_const_iff c).2 ?_
+    rw [zero_add]
+    exact hW.isRegularValue_completion hδ0 hδ hFf hFpos
+  · rw [criticalPoints_sub_const] at hz
+    exact sub_neg.2 (hW.criticalPoints_completion_subset_preimage_Iio hδ0 hδ hFf hFpos hz)
+  · exact h.isVanishingCycle_toCompletion_comp hF₀ (hL j) (hLint j) (hLex j).choose_spec
+      fun x ↦ sub_neg.2 (hW.lt_of_mem_interior_completion hδ hFf
+        (hW.apply_completionEnd_zero_of_eq hFend) hFpos (hLint j x))
+  · rw [← hW.preimage_Iic_completion_eq_range hε hδ hFf hFend hFpos]
+    ext z
+    simp
+
+end DomainFibre
 
 /-! ### Dimension zero -/
 
