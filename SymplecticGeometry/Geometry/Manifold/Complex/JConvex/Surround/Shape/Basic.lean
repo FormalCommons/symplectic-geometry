@@ -16,8 +16,10 @@ import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Analysis.Normed.Operator.Prod
 import TauCeti.LinearAlgebra.LinearMap.Comp
+import TauCeti.Topology.Maps.Proper.Metric
 
 /-!
 # The model of the J-convex surrounding
@@ -76,6 +78,9 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
 
 * `SymplecticGeometry.shape p`: the pair `(s p, t p)`, with `s + t = ‖p.1‖² + ‖p.2‖²`
   (`SymplecticGeometry.shape_fst_add_shape_snd`);
+* `SymplecticGeometry.isProperMap_shape`: the shape map is proper, by the same identity; its fibre
+  over `(r, 0)` is the sphere `ι₀ (sphere 0 √r)`
+  (`SymplecticGeometry.preimage_shape_singleton_mk_zero`);
 * `SymplecticGeometry.leviForm_shape_fst_apply`, `SymplecticGeometry.leviForm_shape_snd_apply`:
   the Levi forms of `s` and `t` are `⟪v₁, w₁⟫ / 2` and `⟪v₁, w₁⟫ / 2 + ⟪v₂, w₂⟫`. So the Levi form
   of `t` is positive definite (`SymplecticGeometry.re_leviForm_shape_snd_apply_self`), so `t` is
@@ -734,6 +739,37 @@ theorem shape_snd_le_two_mul_norm_sub_modelDisc_modelDiscProj_sq
   have h₂ := norm_snd_le (p - modelDisc k m (modelDiscProj k m p))
   simp only [Prod.snd_sub, modelDisc_apply_snd, sub_zero] at h₂
   nlinarith [norm_nonneg (p - modelDisc k m (modelDiscProj k m p)).1, norm_nonneg p.2]
+
+/-- **The shape map is proper**: it is continuous, and its sum `s + t` is the proper map
+`p ↦ ‖p.1‖² + ‖p.2‖²` (`SymplecticGeometry.shape_fst_add_shape_snd`). -/
+theorem isProperMap_shape : IsProperMap (shape (k := k) (m := m)) := by
+  have h := (TauCeti.isProperMap_norm_sq_sub (0 : EuclideanSpace ℂ (Fin k))).comp_fst_add_comp_snd
+    ⟨0, by rintro _ ⟨_, rfl⟩; positivity⟩
+    (TauCeti.isProperMap_norm_sq_sub (0 : EuclideanSpace ℂ (Fin m)))
+    ⟨0, by rintro _ ⟨_, rfl⟩; positivity⟩
+  refine isProperMap_of_comp_of_t2 continuous_shape continuous_add ?_
+  convert h using 1
+  ext p
+  simpa only [Function.comp_apply, Pi.add_apply, sub_zero] using shape_fst_add_shape_snd p
+
+open Metric Set in
+/-- **The fibre of the shape coordinates over `(r, 0)`**, for `0 ≤ r`, is the image under the
+core `ι₀` of the sphere of radius `√r`: `t = 0` means `p = ι₀ (π₀ p)`, and then `s = ‖π₀ p‖²`. -/
+theorem preimage_shape_singleton_mk_zero {r : ℝ} (hr : 0 ≤ r) :
+    shape ⁻¹' {(r, 0)} = modelDisc k m '' sphere 0 √r := by
+  ext q
+  simp only [mem_preimage, mem_singleton_iff, mem_image, mem_sphere_zero_iff_norm]
+  constructor
+  · intro hq
+    refine ⟨modelDiscProj k m q, ?_, ?_⟩
+    · rw [← Real.sqrt_sq (norm_nonneg _), norm_modelDiscProj_sq, hq]
+    · have h := norm_sub_modelDisc_modelDiscProj_sq_le q
+      rw [hq] at h
+      have : ‖q - modelDisc k m (modelDiscProj k m q)‖ = 0 :=
+        pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h (sq_nonneg _))
+      exact (sub_eq_zero.1 (norm_eq_zero.1 this)).symm
+  · rintro ⟨x, hx, rfl⟩
+    rw [shape_modelDisc, hx, Real.sq_sqrt hr]
 
 /-- The differential of `s = |x|²` at `p` is `v ↦ 2 ⟪π₀ p, π₀ v⟫`. -/
 theorem fderiv_shape_fst_apply_eq_inner

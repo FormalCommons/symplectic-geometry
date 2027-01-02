@@ -99,6 +99,25 @@ defined for all times.
   smooth when its composite with the inclusion into `ℂᵏ⁺¹ × ℂ⁰` is
   (`TauCeti.contMDiff_iff_comp_coe_boundary_scalarRegularSublevel`).
 
+## Near the unstable set
+
+Let `Λ'` be the attaching sphere in `∂₋`: its points whose image in `ℂᵏ⁺¹ × ℂ⁰` is in
+`ι₀ (sphere 0 √(c / a))` (`SymplecticGeometry.range_modelDisc_inter_preimage_modelHandle_neg`).
+
+* `SymplecticGeometry.tendsto_levelCrossingTime_modelHandle_atBot`,
+  `SymplecticGeometry.tendsto_flow_levelCrossingTime_modelHandle_nhdsSet`: as `p` tends to a point
+  of `Eᵤ` off `Eᵤ`, the crossing time `T p` tends to `-∞`, and the crossing point `φ_{T p} p`
+  tends to the sphere `ι₀ (sphere 0 √(c / a))`, in the sense of `𝓝ˢ`. In the coordinates of
+  `SymplecticGeometry.modelHandleField_flow_apply`, the level gives `a e^{-T}² s p ≥ c`, so
+  `s p → 0` forces `e^{-T}` to blow up; then `t (φ_{T p} p) → 0` and `s (φ_{T p} p) → c / a`
+  (`SymplecticGeometry.isProperMap_shape`, `IsClosedMap.comap_nhds_eq`,
+  `SymplecticGeometry.preimage_shape_singleton_mk_zero`).
+* `SymplecticGeometry.tendsto_fst_of_tendsto_modelHandleFlowOut`,
+  `SymplecticGeometry.tendsto_snd_of_tendsto_modelHandleFlowOut`: if `χ (tᵢ, vᵢ)` tends to a
+  point of `Eᵤ`, then `tᵢ → ∞` and `vᵢ` tends to `Λ'` in `∂₋`.
+* `SymplecticGeometry.isOpen_compl_union_image_modelHandleFlowOut`: for an open `V ⊆ ∂₋` that
+  contains `Λ'` and any `T`, the set `Eᵤ ∪ χ ((T, ∞) × V)` is open.
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
@@ -107,7 +126,7 @@ defined for all times.
 
 public section
 
-open Function Module Set TauCeti
+open Filter Function Metric Module Set TauCeti Topology
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -311,6 +330,85 @@ theorem contMDiffOn_flow_levelCrossingTime_modelHandle (ha : 0 < a) (hb : 0 ≤ 
     fun _ hy _ ↦ mvfderiv_modelHandle_modelHandleField_pos ha hb hy).mono
     fun _ hp ↦ ⟨hp, _, modelHandle_modelHandleField_flow_levelCrossingTime ha hb hc hp⟩
 
+/-- **The crossing time of the level `-c` tends to `-∞` at the unstable set.** For `0 < a`,
+`0 ≤ b`, `0 < c` and `p₀` with `s p₀ = 0`, the time `T p` at which the orbit of `p` crosses the
+level `-c` tends to `-∞` as `p → p₀` off `Eᵤ`: on that level `a e^{-T}² s p ≥ c`, and
+`s p → 0`. -/
+theorem tendsto_levelCrossingTime_modelHandle_atBot (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 < c)
+    {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp₀ : p₀ ∉ modelHandleUnstableSetCompl k m) :
+    Tendsto (Flow.levelCrossingTime (modelHandleField k m).flow (modelHandle k m a b) (-c))
+      (𝓝[modelHandleUnstableSetCompl k m] p₀) atBot := by
+  rw [mem_modelHandleUnstableSetCompl, not_not] at hp₀
+  rw [tendsto_atBot]
+  intro M
+  have hs : Tendsto (fun p ↦ (shape p).1) (𝓝 p₀) (𝓝 0) := hp₀ ▸
+    (continuous_shape.fst.tendsto p₀)
+  have hpos : 0 < c / a * Real.exp M ^ 2 := by positivity
+  filter_upwards [nhdsWithin_le_nhds (hs.eventually (gt_mem_nhds hpos)),
+    self_mem_nhdsWithin] with p hp hpU
+  set T := Flow.levelCrossingTime (modelHandleField k m).flow (modelHandle k m a b) (-c) p
+  have hlev := modelHandle_modelHandleField_flow_levelCrossingTime ha hb hc hpU
+  rw [modelHandle_modelHandleField_flow] at hlev
+  have hsp := lt_of_le_of_ne (shape_fst_nonneg p) (Ne.symm (mem_modelHandleUnstableSetCompl.1 hpU))
+  have hY : 0 ≤ b * (Real.exp (2 * T) ^ 2 * ∑ j, (p.1 j).im ^ 2 +
+      Real.exp (T / 2) ^ 2 * ‖p.2‖ ^ 2) := by positivity
+  -- `a e^{-T}² s ≥ c`, while `a s < c e^{M}²`
+  have h1 : c ≤ a * (Real.exp (-T) ^ 2 * (shape p).1) := by linarith
+  have h2 : a * (shape p).1 < c * Real.exp M ^ 2 := by
+    rw [div_mul_eq_mul_div, lt_div_iff₀ ha] at hp; linarith
+  have h3 : Real.exp (-T) * Real.exp T = 1 := by rw [← Real.exp_add]; simp
+  by_contra hTM
+  have h4 : Real.exp M ≤ Real.exp T := Real.exp_le_exp.2 (le_of_not_ge hTM)
+  have h5 : c * Real.exp M ^ 2 ≤ c * Real.exp T ^ 2 := by gcongr
+  have h6 : a * (shape p).1 * (Real.exp (-T) * Real.exp T) ^ 2 < c * Real.exp T ^ 2 := by
+    rw [h3]; linarith
+  nlinarith [Real.exp_pos T, Real.exp_pos (-T)]
+
+/-- **The crossing point of the level `-c` tends to the attaching sphere at the unstable set.**
+For `0 < a`, `0 ≤ b`, `0 < c` and `p₀` with `s p₀ = 0`, the point `φ_{T p} p` where the orbit of
+`p` crosses the level `-c` is eventually in each neighbourhood of the sphere
+`ι₀ (sphere 0 √(c / a))` as `p → p₀` off `Eᵤ`. Since `T p → -∞`, the coordinate
+`t = e^{2T}² |y|² + e^{T/2}² |w|²` of the crossing point tends to `0`, so its coordinate
+`s = (c + b t) / a` tends to `c / a`. -/
+theorem tendsto_flow_levelCrossingTime_modelHandle_nhdsSet (ha : 0 < a) (hb : 0 ≤ b)
+    (hc : 0 < c) {p₀ : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp₀ : p₀ ∉ modelHandleUnstableSetCompl k m) :
+    Tendsto (fun p ↦ (modelHandleField k m).flow
+        (Flow.levelCrossingTime (modelHandleField k m).flow (modelHandle k m a b) (-c) p) p)
+      (𝓝[modelHandleUnstableSetCompl k m] p₀) (𝓝ˢ (modelDisc k m '' sphere 0 √(c / a))) := by
+  set T := Flow.levelCrossingTime (modelHandleField k m).flow (modelHandle k m a b) (-c)
+  have hT := tendsto_levelCrossingTime_modelHandle_atBot ha hb hc hp₀
+  -- Since the shape map is proper, it suffices that the shape tends to `(c / a, 0)`.
+  rw [← preimage_shape_singleton_mk_zero (div_nonneg hc.le ha.le),
+    ← isProperMap_shape.isClosedMap.comap_nhds_eq continuous_shape,
+    tendsto_comap_iff]
+  -- The coordinate `t` of the crossing point tends to `0`, since `T p → -∞`.
+  have he₁ : Tendsto (fun p ↦ Real.exp (2 * T p)) (𝓝[modelHandleUnstableSetCompl k m] p₀)
+      (𝓝 0) := Real.tendsto_exp_atBot.comp (hT.const_mul_atBot two_pos)
+  have he₂ : Tendsto (fun p ↦ Real.exp (T p / 2)) (𝓝[modelHandleUnstableSetCompl k m] p₀)
+      (𝓝 0) := Real.tendsto_exp_atBot.comp (hT.atBot_div_const two_pos)
+  have hY : Continuous fun p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) ↦
+      ∑ j, (p.1 j).im ^ 2 := by fun_prop
+  have hW : Continuous fun p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) ↦
+      ‖p.2‖ ^ 2 := by fun_prop
+  have ht : Tendsto (fun p ↦ (shape ((modelHandleField k m).flow (T p) p)).2)
+      (𝓝[modelHandleUnstableSetCompl k m] p₀) (𝓝 0) := by
+    simp_rw [shape_snd_modelHandleField_flow]
+    simpa using ((he₁.pow 2).mul ((hY.tendsto p₀).mono_left nhdsWithin_le_nhds)).add
+      ((he₂.pow 2).mul ((hW.tendsto p₀).mono_left nhdsWithin_le_nhds))
+  -- On the level `-c`, the coordinate `s` is `(c + b t) / a`.
+  have hs : Tendsto (fun p ↦ (shape ((modelHandleField k m).flow (T p) p)).1)
+      (𝓝[modelHandleUnstableSetCompl k m] p₀) (𝓝 (c / a)) := by
+    have h := (ht.const_mul b).const_add c |>.div_const a
+    rw [mul_zero, add_zero] at h
+    refine h.congr' (eventually_nhdsWithin_of_forall fun p hp ↦ ?_)
+    have hlev := modelHandle_modelHandleField_flow_levelCrossingTime ha hb hc hp
+    rw [modelHandle_def] at hlev
+    field_simp
+    linarith
+  exact hs.prodMk_nhds ht
+
 /-! ### The flow-out map as a diffeomorphism -/
 
 /-- **The flow-out map is a diffeomorphism onto the complement of the unstable set.** For
@@ -398,6 +496,134 @@ theorem coe_modelHandleFlowOutDiffeomorph_symm_apply_snd (ha : 0 < a) (hb : 0 < 
       (modelHandleField (k + 1) 0).flow (Flow.levelCrossingTime (modelHandleField (k + 1) 0).flow
         (modelHandle (k + 1) 0 a b) (-c) p) p :=
   (rfl)
+
+/-! ### Near the unstable set -/
+
+/-- **Near the unstable set the flow-out time tends to `+∞`.** If `χ (tᵢ, vᵢ)` tends to a point
+`p₀` of `Eᵤ` along a filter `l` on `ℝ × ∂₋`, then `tᵢ → +∞`: the orbit of `χ (t, v)` crosses
+the level `-c` at the time `-t`, which tends to `-∞`
+(`SymplecticGeometry.tendsto_levelCrossingTime_modelHandle_atBot`). -/
+theorem tendsto_fst_of_tendsto_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
+    letI := scalarRegularSublevelChartedSpace
+      ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+      (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+    ∀ {l : Filter (ℝ × (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c})}
+      {p₀ : EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)},
+      p₀ ∉ modelHandleUnstableSetCompl (k + 1) 0 →
+      Tendsto (modelHandleFlowOut k n a b c) l (𝓝 p₀) → Tendsto Prod.fst l atTop := by
+  intro l p₀ hp₀ h
+  let := scalarRegularSublevelChartedSpace
+    ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+    (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+  have hW : Tendsto (modelHandleFlowOut k n a b c) l
+      (𝓝[modelHandleUnstableSetCompl (k + 1) 0] p₀) :=
+    tendsto_nhdsWithin_iff.2 ⟨h, Eventually.of_forall fun q ↦
+      (range_modelHandleFlowOut ha hb hc hn).subset (mem_range_self q)⟩
+  rw [← tendsto_neg_atBot_iff]
+  refine ((tendsto_levelCrossingTime_modelHandle_atBot ha hb.le hc hp₀).comp hW).congr
+    fun q ↦ ?_
+  exact levelCrossingTime_modelHandleFlowOut ha hb hc hn q.1 q.2
+
+/-- **Near the unstable set the flow-out base point tends to the attaching sphere.** If
+`χ (tᵢ, vᵢ)` tends to a point `p₀` of `Eᵤ` along a filter `l` on `ℝ × ∂₋`, then `vᵢ` is
+eventually in each neighbourhood in `∂₋` of the attaching sphere `Λ'`, the points of `∂₋` in
+`ι₀ (sphere 0 √(c / a))` (`SymplecticGeometry.range_modelDisc_inter_preimage_modelHandle_neg`).
+The point `vᵢ` is the crossing point of the level `-c` of the orbit of `χ (tᵢ, vᵢ)`
+(`SymplecticGeometry.tendsto_flow_levelCrossingTime_modelHandle_nhdsSet`), and every point of
+that sphere lies in `∂₋`. -/
+theorem tendsto_snd_of_tendsto_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
+    letI := scalarRegularSublevelChartedSpace
+      ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+      (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+    ∀ {l : Filter (ℝ × (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c})}
+      {p₀ : EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)},
+      p₀ ∉ modelHandleUnstableSetCompl (k + 1) 0 →
+      Tendsto (modelHandleFlowOut k n a b c) l (𝓝 p₀) →
+      Tendsto Prod.snd l (𝓝ˢ {v : (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c} |
+        ((v : {p | modelHandle (k + 1) 0 a b p ≤ -c}) :
+        EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) ∈
+          modelDisc (k + 1) 0 '' sphere 0 √(c / a)}) := by
+  have hf : ContMDiff 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) 𝓘(ℝ) ∞
+      (modelHandle (k + 1) 0 a b) := (contDiff_modelHandle a b).contMDiff
+  have hreg := isRegularValue_modelHandle (k := k + 1) (m := 0) ha hb (neg_ne_zero.2 hc.ne')
+  intro l p₀ hp₀ h
+  let := scalarRegularSublevelChartedSpace
+    ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+    (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+  set ι : (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c} →
+    EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0) := fun v ↦ (v : {p | _})
+  have hind : IsInducing ι :=
+    IsInducing.subtypeVal.comp IsInducing.subtypeVal
+  -- Every point of the attaching sphere is on the level `-c`, so it is a point of `∂₋`.
+  have hS : modelDisc (k + 1) 0 '' sphere 0 √(c / a) ⊆ range ι := by
+    intro x hx
+    rw [← range_modelDisc_inter_preimage_modelHandle_neg (b := b) ha hc.le] at hx
+    exact ⟨⟨⟨x, hx.2.le⟩, (mem_boundary_scalarRegularSublevel_iff hreg hn (by simp) hf _).2 hx.2⟩,
+      rfl⟩
+  have hW : Tendsto (modelHandleFlowOut k n a b c) l
+      (𝓝[modelHandleUnstableSetCompl (k + 1) 0] p₀) :=
+    tendsto_nhdsWithin_iff.2 ⟨h, Eventually.of_forall fun q ↦
+      (range_modelHandleFlowOut ha hb hc hn).subset (mem_range_self q)⟩
+  -- The sphere in `∂₋` is its preimage under the inclusion `ι`, by the definition of `ι`.
+  change Tendsto Prod.snd l (𝓝ˢ (ι ⁻¹' _))
+  rw [hind.nhdsSet_eq_comap, image_preimage_eq_of_subset hS, tendsto_comap_iff]
+  refine ((tendsto_flow_levelCrossingTime_modelHandle_nhdsSet ha hb.le hc hp₀).comp hW).congr
+    fun q ↦ ?_
+  simp only [comp_apply, levelCrossingTime_modelHandleFlowOut ha hb hc hn q.1 q.2]
+  rw [modelHandleFlowOut_apply, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+
+/-- **The unstable set with a late flow-out of a neighbourhood of the attaching sphere is open.**
+For an open set `V` of `∂₋` that contains the attaching sphere `Λ'` and any `T : ℝ`, the set
+`Eᵤ ∪ χ ((T, ∞) × V)` is open in `ℂᵏ⁺¹ × ℂ⁰`. Off `Eᵤ` the flow-out map is an open embedding
+(`SymplecticGeometry.modelHandleFlowOutDiffeomorph`); near a point of `Eᵤ`, the points off `Eᵤ`
+are `χ (t, v)` with `t > T` and `v ∈ V`
+(`SymplecticGeometry.tendsto_fst_of_tendsto_modelHandleFlowOut`,
+`SymplecticGeometry.tendsto_snd_of_tendsto_modelHandleFlowOut`). -/
+theorem isOpen_compl_union_image_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
+    letI := scalarRegularSublevelChartedSpace
+      ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+      (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+    ∀ {V : Set ((𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c})}, IsOpen V →
+      {v : (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c} |
+        ((v : {p | modelHandle (k + 1) 0 a b p ≤ -c}) :
+        EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) ∈
+          modelDisc (k + 1) 0 '' sphere 0 √(c / a)} ⊆ V → ∀ T : ℝ,
+      IsOpen ((modelHandleUnstableSetCompl (k + 1) 0 : Set _)ᶜ ∪
+        modelHandleFlowOut k n a b c '' (Ioi T ×ˢ V)) := by
+  intro V hV hSV T
+  let := scalarRegularSublevelChartedSpace
+    ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+    (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+  set χ := modelHandleFlowOutDiffeomorph ha hb hc hn
+  have hχ : modelHandleFlowOut k n a b c = Subtype.val ∘ χ :=
+    funext fun q ↦ (coe_modelHandleFlowOutDiffeomorph_apply ha hb hc hn q).symm
+  rw [isOpen_iff_mem_nhds]
+  rintro p (hp | hp)
+  · -- Near a point of `Eᵤ`, the points off `Eᵤ` flow out of `V` at times later than `T`.
+    have hl : Tendsto (modelHandleFlowOut k n a b c)
+        (map χ.symm (comap Subtype.val (𝓝 p))) (𝓝 p) := by
+      rw [tendsto_map'_iff]
+      refine tendsto_comap.congr fun x ↦ ?_
+      rw [comp_apply, hχ, comp_apply, Diffeomorph.apply_symm_apply]
+    have h := ((tendsto_fst_of_tendsto_modelHandleFlowOut ha hb hc hn hp hl).eventually
+      (eventually_gt_atTop T)).and
+      ((tendsto_snd_of_tendsto_modelHandleFlowOut ha hb hc hn hp hl).eventually
+        (hV.mem_nhdsSet.2 hSV))
+    rw [eventually_map, eventually_comap] at h
+    filter_upwards [h] with z hz
+    by_cases hzU : z ∈ (modelHandleUnstableSetCompl (k + 1) 0 : Set _)
+    · refine Or.inr ⟨χ.symm ⟨z, hzU⟩, hz _ rfl, ?_⟩
+      rw [hχ, comp_apply, Diffeomorph.apply_symm_apply]
+    · exact Or.inl hzU
+  · -- The flow-out map is an open embedding.
+    refine mem_of_superset ?_ subset_union_right
+    refine IsOpen.mem_nhds ?_ hp
+    rw [hχ, image_comp]
+    exact (modelHandleUnstableSetCompl (k + 1) 0).isOpen.isOpenMap_subtypeVal _
+      (χ.toHomeomorph.isOpenMap _ (isOpen_Ioi.prod hV))
 
 /-! ### The symplectic identities of the flow-out map -/
 
