@@ -8,8 +8,9 @@ module
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.Wkp.Basic
 public import TauCeti.Analysis.Calculus.ContDiff.BoundedDerivatives
 public import TauCeti.Analysis.Sobolev.JetOperator
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Normed.Operator.Extend
+import SymplecticGeometry.Analysis.Sobolev.Strip.Jet
+import TauCeti.Analysis.Calculus.ContDiff.Bounds
 
 /-!
 # First-order operators on `W^{k,p}` of the cylinder
@@ -23,15 +24,15 @@ the plane (`TauCeti.BddDerivOn ℝ k a Set.univ`), the operator maps `W^{k+1,p}`
 
 ## Main definitions and results
 
-* `TauCeti.StripSobolev.norm_iteratedFDeriv_jet_le`: the `i`-th derivative of the jet of `ξ` is
-  bounded by the `i`-th and `(i + 1)`-th derivatives of `ξ`.
 * `SymplecticGeometry.CylinderSobolev.norm_iteratedJet_apply_jet_le`: the pointwise bound
   `‖(D⁰, …, Dᵏ)(a (jet ξ)) z‖ ≤ 2ᵏ C ‖(D⁰, …, Dᵏ⁺¹) ξ z‖` when the derivatives of order at most
-  `k` of `a` are bounded by `C`, by the Leibniz rule.
+  `k` of `a` at `z` are bounded by `C`, by the Leibniz rule.
 * `SymplecticGeometry.CylinderSobolev.Wkp.jetOperatorL a p k`: the operator
   `Wkp F p (k + 1) →L[ℝ] Wkp W p k` of such a field, the continuous extension of
   `ξ ↦ a (jet ξ)` from the smooth test sections
   (`SymplecticGeometry.CylinderSobolev.Wkp.coeFn_jetOperatorL_toWkp`).
+* `SymplecticGeometry.CylinderSobolev.Wkp.norm_jetOperatorL_le`: the norm of that operator is at
+  most `2ᵏ C` when the derivatives of order at most `k` of `a` are bounded by `C`.
 * `SymplecticGeometry.CylinderSobolev.Wkp.toLpL_comp_jetOperatorL`: its value in `Lᵖ` is Tau
   Ceti's operator applied to the `W^{1,p}` part, `toLpL ∘L jetOperatorL = jetOperator ∘L
   firstOrderL`.
@@ -52,69 +53,35 @@ open TauCeti.StripSobolev (jet jet_apply stripMeasure contDiff_jet)
 open TauCeti.CylinderSobolev (W1p)
 open scoped ENNReal
 
-namespace TauCeti.StripSobolev
-
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ξ : ℝ × ℝ → V}
-
-/-- The `i`-th derivative of the jet `(ξ, ∂ₛ ξ, ∂ₜ ξ)` of a map of class `Cⁱ⁺¹` is bounded by the
-larger of the norms of the `i`-th and the `(i + 1)`-th derivatives of the map. -/
-theorem norm_iteratedFDeriv_jet_le {i : ℕ} (hξ : ContDiff ℝ (i + 1) ξ) (z : ℝ × ℝ) :
-    ‖iteratedFDeriv ℝ i (jet ξ) z‖ ≤
-      max ‖iteratedFDeriv ℝ i ξ z‖ ‖iteratedFDeriv ℝ (i + 1) ξ z‖ := by
-  have hd : ContDiff ℝ i (fderiv ℝ ξ) := hξ.fderiv_right le_rfl
-  have hv (e : ℝ × ℝ) : ContDiffAt ℝ i (fun w ↦ fderiv ℝ ξ w e) z :=
-    (hd.clm_apply contDiff_const).contDiffAt
-  have hb (e : ℝ × ℝ) (he : ‖e‖ = 1) :
-      ‖iteratedFDeriv ℝ i (fun w ↦ fderiv ℝ ξ w e) z‖ ≤ ‖iteratedFDeriv ℝ (i + 1) ξ z‖ := by
-    simpa [he, norm_iteratedFDeriv_fderiv] using
-      norm_iteratedFDeriv_clm_apply_const (c := e) hd.contDiffAt le_rfl
-  rw [show jet ξ = fun w ↦ (ξ w, fderiv ℝ ξ w (1, 0), fderiv ℝ ξ w (0, 1)) from
-      funext (jet_apply ξ),
-    iteratedFDeriv_prodMk (hξ.of_le (by simp)).contDiffAt ((hv _).prodMk (hv _)) le_rfl,
-    iteratedFDeriv_prodMk (hv _) (hv _) le_rfl, ContinuousMultilinearMap.opNorm_prod,
-    ContinuousMultilinearMap.opNorm_prod]
-  exact max_le_max le_rfl (max_le (hb _ (by simp)) (hb _ (by simp)))
-
-end TauCeti.StripSobolev
-
 namespace SymplecticGeometry.CylinderSobolev
 
 variable {F W : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup W]
   [NormedSpace ℝ W] {a : ℝ × ℝ → (F × F × F →L[ℝ] W)} {ξ : ℝ × ℝ → F} {k : ℕ}
 
 /-- **The Leibniz bound for a first-order operator.** If the derivatives of order at most `k` of a
-`Cᵏ` coefficient field `a` are bounded by `C` everywhere, the iterated jet of order `k` of
-`z ↦ a z (ξ z, ∂ₛ ξ z, ∂ₜ ξ z)` is bounded by `2ᵏ C` times the iterated jet of order `k + 1`
-of `ξ`. -/
-theorem norm_iteratedJet_apply_jet_le {C : ℝ} (ha : ContDiff ℝ k a)
-    (hC : ∀ i ≤ k, ∀ z, ‖iteratedFDeriv ℝ i a z‖ ≤ C) (hξ : ContDiff ℝ (k + 1) ξ)
-    (z : ℝ × ℝ) :
+`Cᵏ` coefficient field `a` at a point `z` are bounded by `C`, the iterated jet of order `k` of
+`w ↦ a w (ξ w, ∂ₛ ξ w, ∂ₜ ξ w)` at `z` is bounded by `2ᵏ C` times the iterated jet of order
+`k + 1` of `ξ` at `z`. This is Tau Ceti's
+`ContinuousLinearMap.norm_iteratedFDeriv_le_two_pow_mul_of_bilinear` for the evaluation of `a`
+on the jet. -/
+theorem norm_iteratedJet_apply_jet_le {C : ℝ} (ha : ContDiff ℝ k a) (z : ℝ × ℝ)
+    (hC : ∀ i ≤ k, ‖iteratedFDeriv ℝ i a z‖ ≤ C) (hξ : ContDiff ℝ (k + 1) ξ) :
     ‖iteratedJet k (fun w ↦ a w (jet ξ w)) z‖ ≤ 2 ^ k * C * ‖iteratedJet (k + 1) ξ z‖ := by
-  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0 k.zero_le z)
+  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0 k.zero_le)
+  have hD (i : ℕ) (hi : i ≤ k) :
+      ‖iteratedFDeriv ℝ i (jet ξ) z‖ ≤ ‖iteratedJet (k + 1) ξ z‖ :=
+    (TauCeti.StripSobolev.norm_iteratedFDeriv_jet_le
+      (hξ.of_le (by exact_mod_cast (by omega : i + 1 ≤ k + 1))) z).trans
+      (max_le (norm_iteratedFDeriv_le_norm_iteratedJet (by omega) z)
+        (norm_iteratedFDeriv_le_norm_iteratedJet (by omega) z))
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j ↦ ?_
   have hj : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
-  rw [iteratedJet_apply]
-  refine (ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear_of_le_one
-    (ContinuousLinearMap.id ℝ (F × F × F →L[ℝ] W)) ha (contDiff_jet hξ) z
-    (by exact_mod_cast hj) ContinuousLinearMap.norm_id_le).trans ?_
-  calc ∑ i ∈ Finset.range (j + 1), ((j : ℕ).choose i : ℝ) * ‖iteratedFDeriv ℝ i a z‖ *
-        ‖iteratedFDeriv ℝ (j - i) (jet ξ) z‖
-      ≤ ∑ i ∈ Finset.range (j + 1), ((j : ℕ).choose i : ℝ) * C * ‖iteratedJet (k + 1) ξ z‖ := by
-        refine Finset.sum_le_sum fun i hi ↦ ?_
-        have hi : i ≤ j := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-        gcongr
-        · exact hC i (hi.trans hj) z
-        · refine (TauCeti.StripSobolev.norm_iteratedFDeriv_jet_le
-            (hξ.of_le (by exact_mod_cast (by omega : (j : ℕ) - i + 1 ≤ k + 1))) z).trans
-            (max_le ?_ ?_) <;>
-          exact norm_iteratedFDeriv_le_norm_iteratedJet (by omega) z
-    _ = 2 ^ (j : ℕ) * C * ‖iteratedJet (k + 1) ξ z‖ := by
-        rw [← Finset.sum_mul, ← Finset.sum_mul]
-        congr 2
-        exact_mod_cast Nat.sum_range_choose (j : ℕ)
-    _ ≤ 2 ^ k * C * ‖iteratedJet (k + 1) ξ z‖ := by
-        gcongr
-        exact one_le_two
+  rw [iteratedJet_apply, mul_assoc]
+  refine (ContinuousLinearMap.norm_iteratedFDeriv_le_two_pow_mul_of_bilinear
+    (ContinuousLinearMap.id ℝ (F × F × F →L[ℝ] W)) ContinuousLinearMap.norm_id_le ha
+    (contDiff_jet hξ) hC hD hj).trans ?_
+  gcongr
+  exact one_le_two
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
@@ -130,7 +97,7 @@ theorem memLp_iteratedJet_apply_jet (ha : TauCeti.BddDerivOn ℝ k a univ)
   exact (memLp_iteratedJet hξ (k + 1) p).of_le_mul
     (continuous_iteratedJet (ha'.clm_apply (contDiff_jet hξ'))).aestronglyMeasurable
     (Eventually.of_forall fun z ↦
-      norm_iteratedJet_apply_jet_le ha' (fun i hi z ↦ hC i hi z (mem_univ z)) hξ' z)
+      norm_iteratedJet_apply_jet_le ha' z (fun i hi ↦ hC i hi z (mem_univ z)) hξ')
 
 /-- For a coefficient field of period one in `t` with bounded derivatives of order at most `k`,
 `1 ≤ p < ∞` and a smooth test section `ξ`, the class of the iterated jet of order `k` of
@@ -196,8 +163,8 @@ private theorem norm_jetOperatorAux_le [CompleteSpace W] (hpt : p ≠ ∞)
   filter_upwards [(memLp_iteratedJet_apply_jet ha ξ.property p).coeFn_toLp,
     coeFn_iteratedJetLp (p := p) (k := k + 1) ξ] with z h₁ h₂
   rw [h₁, h₂]
-  exact norm_iteratedJet_apply_jet_le (contDiffOn_univ.1 ha.contDiffOn) hC
-    (contDiff_of_mem_smoothTestSection ξ.property (k + 1)) z
+  exact norm_iteratedJet_apply_jet_le (contDiffOn_univ.1 ha.contDiffOn) z (hC · · z)
+    (contDiff_of_mem_smoothTestSection ξ.property (k + 1))
 
 /-- **The first-order operator of a coefficient field on `W^{k+1,p}`.** For a field
 `a : ℝ × ℝ → L(F × F × F, W)` of class `Cᵏ` and period one in `t` whose derivatives of order at
@@ -215,6 +182,7 @@ variable [CompleteSpace W]
 
 /-- On the class of a smooth test section `ξ`, the operator of `a` is the class of the iterated
 jet of `z ↦ a z (jet ξ z)`. -/
+@[simp]
 theorem jetOperatorL_toWkp (hpt : p ≠ ∞) (ha : TauCeti.BddDerivOn ℝ k a univ)
     (hper : ∀ s t, a (s, t + 1) = a (s, t)) (ξ : smoothTestSection F) :
     (jetOperatorL a p k hpt ha hper (toWkp p (k + 1) ξ) : Lp (IteratedJet W k) p stripMeasure) =
@@ -248,6 +216,7 @@ theorem norm_jetOperatorL_le (hpt : p ≠ ∞) (ha : TauCeti.BddDerivOn ℝ k a 
 /-- **The square of the realizations.** The value in `Lᵖ` of the operator of `a` on
 `W^{k+1,p}` is Tau Ceti's first-order operator `TauCeti.jetOperator p stripMeasure a` applied to
 the `W^{1,p}` part. -/
+@[simp]
 theorem toLpL_jetOperatorL (hpt : p ≠ ∞) (ha : TauCeti.BddDerivOn ℝ k a univ)
     (hper : ∀ s t, a (s, t + 1) = a (s, t)) (x : Wkp F p (k + 1)) :
     toLpL W p k (jetOperatorL a p k hpt ha hper x) =
