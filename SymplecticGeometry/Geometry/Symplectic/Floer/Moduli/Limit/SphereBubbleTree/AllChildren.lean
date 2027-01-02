@@ -626,13 +626,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
       · exact .inr (.inl ⟨k, j, rfl⟩)
       · exact .inr (.inr (mem_iUnion.2 ⟨k, x, rfl⟩))
     · -- The one choice of witnesses of `C` for these levels, whose points are read along
-      -- `Ψ ∘ φ₁`, with a lift of each of these points chosen from `hZ`.
+      -- `Ψ ∘ φ₁`; `hZ` lifts each of these points. The relation is `True`, so the simpler
+      -- predicate suffices.
       subst hφeq
-      choose Lz hLz using fun c z ↦ (em _).elim (fun hz ↦ (hZ c z hz).imp fun _ h _ ↦ h)
-        fun hz ↦ ⟨z, fun h ↦ (hz h).elim⟩
-      exact C.isConstRescaledLevelsAcross_iUnion_range_ιP.of_comp (hΨ.comp hφ₁).injective
-        injective_id Lz (fun c z hz ↦ hLz c z hz) (fun _ _ _ _ ↦ trivial)
-        fun _ _ _ _ _ _ _ _ _ ↦ trivial
+      exact isConstRescaledLevelsAcross_true_iff.2
+        (C.isConstRescaledLevelsAcross_iUnion_range_ιP.isConstRescaledLevels.of_comp
+          (hΨ.comp hφ₁).injective injective_id hZ fun _ _ _ _ ↦ trivial)
   · -- The merged tree is a single level with the constant sphere `L.w₀`, so every sphere is
     -- constant.
     refine ⟨φ, hφ, .inr ((hasSameSpheres_of_forall_const isEmptyElim fun X ↦
