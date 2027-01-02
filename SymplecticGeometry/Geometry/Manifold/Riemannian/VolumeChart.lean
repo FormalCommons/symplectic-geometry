@@ -150,6 +150,7 @@ theorem map_restrict_extChartAt_symm_absolutelyContinuous (ν : Measure E)
   exact (ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm ν hΩ).1
     (measure_eq_zero_iff_ae_notMem.1 h0) x
 
+omit [I.Boundaryless] in
 /-- A function on `M` whose reading through the inverse of every preferred chart is almost
 everywhere strongly measurable on the chart image of an open set `Ω`, for an additive Haar measure
 `ν` on the model, is almost everywhere strongly measurable for the Riemannian volume restricted to

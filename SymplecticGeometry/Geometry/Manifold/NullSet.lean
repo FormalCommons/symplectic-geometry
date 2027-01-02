@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.Geometry.Manifold.Sard.Basic
 import TauCeti.MeasureTheory.Measure.PartialEquiv
-import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # Null sets and chartwise almost everywhere in a manifold
@@ -104,14 +103,16 @@ theorem ae_imp_of_ae_extChartAt_symm [MeasurableSpace E] [BorelSpace E] [IsManif
 `u ∘ (extChartAt I x).symm` agrees with `G` almost everywhere on the chart image of `Ω`, then `u`
 agrees with `G ∘ extChartAt I x` almost everywhere on the part of `Ω` in the chart source. -/
 theorem ae_imp_eq_comp_extChartAt_of_ae_restrict [MeasurableSpace E] [BorelSpace E]
-    [I.Boundaryless] [IsManifold I 1 M] (μ : MeasureTheory.Measure E) [μ.IsAddHaarMeasure]
+    [IsManifold I 1 M] (μ : MeasureTheory.Measure E) [μ.IsAddHaarMeasure]
     {x : M} {Ω : Set M} (hΩ : IsOpen Ω) {Y : Type*} {u : M → Y} {G : E → Y}
     (h : ∀ᵐ y ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω),
       u ((extChartAt I x).symm y) = G y) :
     ∀ᶠ q in ae I M, q ∈ (extChartAt I x).source → q ∈ Ω → u q = G (extChartAt I x q) := by
   refine ae_imp_of_ae_extChartAt_symm (p := fun q ↦ q ∈ Ω → u q = G (extChartAt I x q)) μ ?_
-  filter_upwards [(MeasureTheory.ae_restrict_iff'
-    (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet).1 h] with y hy hyt hyΩ
+  have hm : MeasurableSet ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω) := by
+    rw [← (extChartAt I x).image_source_inter_eq']
+    exact hΩ.measurableSet_image_extChartAt_source_inter x
+  filter_upwards [(MeasureTheory.ae_restrict_iff' hm).1 h] with y hy hyt hyΩ
   rw [(extChartAt I x).right_inv hyt]
   exact hy ⟨hyt, hyΩ⟩
 
