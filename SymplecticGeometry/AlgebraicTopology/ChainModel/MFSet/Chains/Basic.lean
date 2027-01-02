@@ -111,12 +111,13 @@ to a restriction. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)
-  res i t σ := σ.comp (((Y.cell i).faceVal t).comp
-    (ContinuousMap.ofClass (ConcreteCategory.hom (inv (Y.faceIso i t)))))
+  res i t σ := σ.comp (Y.cellFaceMap i t)
   cast_res_top i σ := (cast_continuousMap_eq_iff (Y.faceIdx_top i) _ σ).mpr fun x =>
-    congrArg σ (Y.inv_faceIso_top_apply_coe i x)
+    congrArg σ ((Y.cellFaceMap_apply i ⊤ x).trans (Y.inv_faceIso_top_apply_coe i x))
   cast_res_res i s u σ := (cast_continuousMap_eq_iff (Y.faceIdx_faceIdx i s u) _ _).mpr fun x =>
-    congrArg σ (Y.inv_faceIso_inv_faceIso_apply_coe_of_eq rfl rfl (Y.faceIdx_faceIdx i s u) x)
+    by simp only [ContinuousMap.comp_apply, cellFaceMap_apply]
+       exact congrArg σ
+         (Y.inv_faceIso_inv_faceIso_apply_coe_of_eq rfl rfl (Y.faceIdx_faceIdx i s u) x)
 
 /-- The type of the family of continuous maps over an index is that of the continuous maps from its
 cell. -/
@@ -128,7 +129,7 @@ map, read through the inverse of the face identification `Y.faceIso i t`. -/
 theorem cellMapFamily_res_apply (i : Y.ι) (t : (Y.cell i).Idx) (σ : C(Y.cell i, X))
     (x : Y.cell (Y.faceIdx i t)) :
     (Y.cellMapFamily X).res i t σ x = σ (inv (Y.faceIso i t) x).val :=
-  (rfl)
+  congrArg σ (Y.cellFaceMap_apply i t x)
 
 namespace CellMapFamily
 
@@ -151,7 +152,7 @@ reaches its right side without it. -/
 theorem faceAt_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
     (t : (Y.cell g.idx).Idx) (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
     (g.faceAt t ht).val x = g.val (inv (Y.faceIso g.idx t) x).val :=
-  (rfl)
+  congrArg g.val (Y.cellFaceMap_apply g.idx t x)
 
 example {m n : ℕ} (g : (Y.cellMapFamily X).Generator m) (t : (Y.cell g.idx).Idx)
     (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
@@ -167,7 +168,7 @@ theorem face_val_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
     (x : Y.cell (Y.faceIdx g.idx s)) :
     (g.face s hs).val x = g.val (inv (Y.faceIso g.idx s) x).val :=
-  (rfl)
+  congrArg g.val (Y.cellFaceMap_apply g.idx s x)
 
 example {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1)) (s : (Y.cell g.idx).Idx)
     (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (x : Y.cell (Y.faceIdx g.idx s)) :

@@ -544,8 +544,11 @@ def _root_.SymplecticGeometry.MFSet.cellMapFamilyHomCircleShearBase :
     where
   app _ σ := σ.comp ContinuousMap.fst
   app_res i s σ := ContinuousMap.ext fun q =>
-    congrArg σ (inv_circleShearFaceIso_apply_fst (c := c) (hc := hc) i
-      ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) q).symm
+    congrArg σ ((B.cellFaceMap_apply i s q.1).trans
+      ((inv_circleShearFaceIso_apply_fst (c := c) (hc := hc) i
+        ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) q).symm.trans
+          (congrArg Prod.fst ((B.circleShear c hc hc_top hc_add).cellFaceMap_apply i
+            ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) q).symm)))
 
 /-- The morphism of families given by the first projection sends a map `σ` from the cell of `i`
 to `σ ∘ Prod.fst`. -/

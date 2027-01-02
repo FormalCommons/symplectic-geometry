@@ -78,7 +78,8 @@ hold for the action of the generators.
   `FlowModule.iicPullbackOrderIso` (`restrictPreimage_pullbackHomeomorph_apply`), and it
   intertwines the face and product homeomorphisms of the pullback with those of `D` along
   `h.map f` (`faceHomeomorph_trans_pullbackHomeomorph`,
-  `prodHomeomorph_trans_pullbackHomeomorph`), up to the equalities of strata
+  `prodHomeomorph_trans_pullbackHomeomorph`,
+  `pullbackHomeomorph_symm_prodCongr_trans_prodHomeomorph`), up to the equalities of strata
   `FlowModule.strataPullbackOrderIso_face` and `FlowModule.strataPullbackOrderIso_strataProdMk`.
 * `FlowCategoryDiagram.EquivariantStructure.pullback E f`: an equivariant structure on `D` gives
   one on `D.pullback f`, for the same action on the generators over each vertex.
@@ -941,6 +942,26 @@ theorem prodHomeomorph_trans_pullbackHomeomorph (h : t.IsProd t₁ t₂)
         (Homeomorph.setCongr (congrArg (D.stratum (t.map f) ⁻¹' Set.Iic ·)
           (FlowModule.strataPullbackOrderIso_strataProdMk h s₁ s₂).symm)) :=
   Homeomorph.ext fun x ↦ Subtype.ext (coe_pullbackHomeomorph_prodHomeomorph_apply h s₁ s₂ x)
+
+/-- The product of the inverses of `pullbackHomeomorph s₁` and `pullbackHomeomorph s₂`, followed by
+the product homeomorphism of the pullback along `h`, is the product homeomorphism of `D` along
+`h.map f`, followed by the identification of the closed strata of the two equal strata of `D`
+(`FlowModule.strataPullbackOrderIso_strataProdMk`) and the inverse of `pullbackHomeomorph`:
+`prodHomeomorph_trans_pullbackHomeomorph`, solved for the product homeomorphism of the
+pullback. -/
+theorem pullbackHomeomorph_symm_prodCongr_trans_prodHomeomorph (h : t.IsProd t₁ t₂)
+    (s₁ : (D.pullback f).strata t₁) (s₂ : (D.pullback f).strata t₂) :
+    ((pullbackHomeomorph s₁).symm.prodCongr (pullbackHomeomorph s₂).symm).trans
+        ((D.pullback f).prodHomeomorph h s₁ s₂) =
+      (D.prodHomeomorph (h.map f) _ _).trans ((Homeomorph.setCongr
+        (congrArg (D.stratum (t.map f) ⁻¹' Set.Iic ·)
+          (FlowModule.strataPullbackOrderIso_strataProdMk h s₁ s₂).symm)).trans
+        (pullbackHomeomorph _).symm) :=
+  Homeomorph.ext fun x ↦ by
+    have := DFunLike.congr_fun (prodHomeomorph_trans_pullbackHomeomorph h s₁ s₂)
+      (((pullbackHomeomorph s₁).symm.prodCongr (pullbackHomeomorph s₂).symm) x)
+    simp only [Homeomorph.trans_apply] at this ⊢
+    rw [Homeomorph.eq_symm_apply, this, ← Homeomorph.prodCongr_symm, Homeomorph.apply_symm_apply]
 
 end closedStrata
 
