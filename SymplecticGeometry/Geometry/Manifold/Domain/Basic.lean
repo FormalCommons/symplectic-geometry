@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.PartitionOfUnity.MVFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sublevel
+import SymplecticGeometry.Geometry.Manifold.RegularValue.LocalSublevel
 import SymplecticGeometry.Topology.Closure
 import SymplecticGeometry.Topology.Order.Sublevel
 
@@ -42,6 +43,9 @@ Nothing here is complex: a complex manifold enters through its underlying real m
 * `SymplecticGeometry.IsDomainWithBoundary.closure_interior` and
   `SymplecticGeometry.IsDomainWithCorners.closure_interior`: a domain is the closure of its
   interior.
+* `SymplecticGeometry.IsDomainWithBoundary.eventually_mem_iff_le_zero`: a function that is
+  nonpositive on a domain with boundary, vanishes on it exactly along its frontier, and is regular
+  at a frontier point, cuts the domain out near that point.
 * `SymplecticGeometry.isDomainWithBoundary_preimage_Iic`: a regular sublevel is a domain with
   boundary.
 * `SymplecticGeometry.isDomainWithCorners_transverseCut`: a set cut out by finitely many
@@ -190,6 +194,59 @@ theorem IsDomainWithBoundary.closure_interior [I.Boundaryless] (hV : IsDomainWit
       interior_subset)
     (fun _ ↦ hg.continuousOn.continuousAt (mem_of_superset (isOpen_interior.mem_nhds hyU)
       interior_subset)) fun _ ↦ hy
+
+/-- Let `V` be a domain with boundary and `φ` a function that is nonpositive on `V` and whose zeros
+in `V` are exactly the frontier of `V`. Near a frontier point `x` at which `φ` is `C¹` and regular,
+`V` is the sublevel `{φ ≤ 0}`. -/
+theorem IsDomainWithBoundary.eventually_mem_iff_le_zero [FiniteDimensional ℝ E] [I.Boundaryless]
+    [IsManifold I 1 M] (hV : IsDomainWithBoundary I V) {φ : M → ℝ} (hle : ∀ y ∈ V, φ y ≤ 0)
+    (hfr : frontier V = V ∩ φ ⁻¹' {0}) {x : M} (hx : x ∈ frontier V)
+    (hφ : ContMDiffAt I 𝓘(ℝ) 1 φ x) (hreg : IsRegularPoint I 𝓘(ℝ) φ x) :
+    ∀ᶠ y in 𝓝 x, y ∈ V ↔ φ y ≤ 0 := by
+  have hx0 : φ x = 0 := by
+    rw [hfr] at hx
+    exact hx.2
+  -- A neighbourhood of regular points of `φ` in which `{φ < 0}` is preconnected.
+  obtain ⟨W, hWo, hxW, hWN, hWc⟩ :=
+    hreg.exists_isOpen_isPreconnected_inter_lt hφ (hreg.eventually_isRegularPoint hφ le_rfl)
+  rw [hx0] at hWc
+  -- The points of `V` where `φ < 0` are not on the frontier, so they are interior points.
+  have hint (y : M) (hyV : y ∈ V) (hy : φ y < 0) : y ∈ interior V := by
+    by_contra h
+    have hyfr : y ∈ frontier V := ⟨hV.isClosed.closure_eq.symm ▸ hyV, h⟩
+    rw [hfr] at hyfr
+    exact hy.ne hyfr.2
+  -- The preconnected set `W ∩ {φ < 0}` lies in the interior of `V` or outside `V`; the latter
+  -- fails since `x` is in the closure of the interior of `V`.
+  have hsub : W ∩ {y | φ y < 0} ⊆ interior V := by
+    refine (hWc.subset_or_subset isOpen_interior hV.isClosed.isOpen_compl
+      (disjoint_compl_right.mono_left interior_subset) fun y hy ↦ ?_).resolve_right fun h ↦ ?_
+    · by_cases hyV : y ∈ V
+      · exact Or.inl (hint y hyV hy.2)
+      · exact Or.inr hyV
+    · have hxV : x ∈ closure (interior V) := by
+        rw [hV.closure_interior]
+        exact hV.isClosed.frontier_subset hx
+      obtain ⟨z, hzW, hzV⟩ := mem_closure_iff.1 hxV W hWo hxW
+      have hz0 : φ z ≠ 0 := fun h0 ↦ by
+        have hzfr : z ∈ frontier V := by
+          rw [hfr]
+          exact ⟨interior_subset hzV, h0⟩
+        exact hzfr.2 hzV
+      exact h ⟨hzW, (hle z (interior_subset hzV)).lt_of_ne hz0⟩ (interior_subset hzV)
+  filter_upwards [hWo.mem_nhds hxW] with y hyW
+  refine ⟨hle y, fun hy ↦ ?_⟩
+  rcases hy.lt_or_eq with hy | hy
+  · exact interior_subset (hsub ⟨hyW, hy⟩)
+  -- A regular point `y` with `φ y = 0` is not a local minimum of `φ`, so it is a limit of points
+  -- of `W` where `φ < 0`.
+  have hmin := (hWN hyW).not_isLocalMin BoundarylessManifold.isInteriorPoint
+  rw [IsLocalMin, IsMinFilter, not_eventually] at hmin
+  rw [← hV.isClosed.closure_eq, mem_closure_iff_frequently]
+  refine (hmin.and_eventually (hWo.mem_nhds hyW)).mono fun z ⟨hz, hzW⟩ ↦
+    interior_subset (hsub ⟨hzW, ?_⟩)
+  rw [hy, not_le] at hz
+  exact hz
 
 /-- A domain with corners of a finite-dimensional boundaryless manifold is the closure of its
 interior. -/
