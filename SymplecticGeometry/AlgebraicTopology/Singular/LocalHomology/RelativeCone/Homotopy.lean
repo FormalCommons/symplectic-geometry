@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMapHomotopy
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap.Homotopy
 import SymplecticGeometry.Topology.Homotopy.RestrictMapsTo
 import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
 
@@ -72,7 +72,7 @@ def relativeConeKPresheafOfMapHomotopy (F : g₀.Homotopy g₁)
       ((relativeConeKPresheafOfMap g₁ hN₁ hZ₁ p R).app K) :=
   (Homotopy.ofEq (relativeConeKPresheafOfMap_app g₀ hN₀ hZ₀ p R K)).trans
     ((CochainComplex.mappingCone.mapHomotopy _ _ _ _ _ _
-      (localChainKPresheafMapHomotopy R p (F.restrictMapsTo hN hN₀ hN₁)
+      (localChainKPresheafMapHomotopy R p (F.restrictMapsTo hN)
         (fun K τ x hx ↦ by
           rw [relativeConeSupportOf_apply, mem_preimage,
             ContinuousMap.Homotopy.coe_restrictMapsTo_apply] at hx

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap.Basic
 public import TauCeti.CategoryTheory.Limits.Shapes.SingleObj
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.HomotopyKSheaf
 import all TauCeti.Topology.ImplicitAtlas.PartialComplex.HomotopyKSheaf

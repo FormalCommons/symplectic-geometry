@@ -844,8 +844,7 @@ theorem deformationArrowSliceHomotopy_mem_deformationBoundary_of_mem
     𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (τ, p) ∈
       𝒜.deformationBoundary I' (hJ'J.trans hJB) := by
   obtain ⟨q, rfl⟩ := exists_deformationArrowSliceBoundaryDomainInclusion_eq hp
-  rw [← coe_deformationBoundaryHomeomorph_deformationArrowSliceBoundaryHomotopy hfst hbd (τ, q)]
-  exact Subtype.property _
+  exact deformationArrowSliceHomotopy_mem_deformationBoundary hfst hbd (τ, q)
 
 omit hfst in
 include hbd in
@@ -857,8 +856,7 @@ theorem deformationArrowSliceChart_mem_deformationSliceBoundary_of_mem
     𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC p ∈
       𝒜.deformationSliceBoundary hI'J' (hJ'J.trans hJB) := by
   obtain ⟨q, rfl⟩ := exists_deformationArrowSliceBoundaryDomainInclusion_eq hp
-  rw [← coe_deformationSliceBoundaryHomeomorph_deformationArrowSliceBoundaryChart hbd q]
-  exact Subtype.property _
+  exact deformationArrowSliceChart_mem_deformationSliceBoundary hbd q
 
 variable (𝒜 hII' hI'J' hJ'J hJB e hC) (K : Set X) in
 /-- **The homotopy on the boundary as a homotopy of pairs.** For `K ⊆ X`, the homotopy of slices

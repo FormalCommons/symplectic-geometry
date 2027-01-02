@@ -9,7 +9,7 @@ public import SymplecticGeometry.Algebra.Homology.Embedding.DescExtendHomotopy
 public import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 public import SymplecticGeometry.Algebra.Homology.Embedding.HomEquiv
 public import SymplecticGeometry.Algebra.Homology.Monoidal.CycleTensor
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap.Basic
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import SymplecticGeometry.Data.Set.Prod
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains.Shuffle

@@ -18,8 +18,6 @@ A homotopy `F` between continuous maps `f₀, f₁ : X → Y` that sends `[0, 1]
 
 public section
 
-open Set
-
 namespace ContinuousMap.Homotopy
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {f₀ f₁ : C(X, Y)} {s : Set X}
@@ -27,9 +25,9 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {f₀ f₁ : C(
 
 /-- The restriction of a homotopy `F` from `f₀` to `f₁ : X → Y` that sends `[0, 1] × s` into `t`:
 the homotopy `(τ, x) ↦ F (τ, x)` between the restrictions `s → t` of `f₀` and `f₁`. -/
-def restrictMapsTo (F : f₀.Homotopy f₁) (hF : ∀ (τ : unitInterval) (x : X), x ∈ s → F (τ, x) ∈ t)
-    (h₀ : MapsTo f₀ s t) (h₁ : MapsTo f₁ s t) :
-    (f₀.restrictMapsTo h₀).Homotopy (f₁.restrictMapsTo h₁) where
+def restrictMapsTo (F : f₀.Homotopy f₁) (hF : ∀ (τ : unitInterval) (x : X), x ∈ s → F (τ, x) ∈ t) :
+    (f₀.restrictMapsTo fun x hx ↦ F.apply_zero x ▸ hF 0 x hx).Homotopy
+      (f₁.restrictMapsTo fun x hx ↦ F.apply_one x ▸ hF 1 x hx) where
   toFun q := ⟨F (q.1, q.2), hF q.1 q.2 q.2.property⟩
   continuous_toFun := by fun_prop
   map_zero_left x := Subtype.ext (F.apply_zero x)
@@ -37,9 +35,8 @@ def restrictMapsTo (F : f₀.Homotopy f₁) (hF : ∀ (τ : unitInterval) (x : X
 
 @[simp]
 theorem coe_restrictMapsTo_apply (F : f₀.Homotopy f₁)
-    (hF : ∀ (τ : unitInterval) (x : X), x ∈ s → F (τ, x) ∈ t) (h₀ : MapsTo f₀ s t)
-    (h₁ : MapsTo f₁ s t) (q : unitInterval × s) :
-    (F.restrictMapsTo hF h₀ h₁ q : Y) = F (q.1, q.2) :=
+    (hF : ∀ (τ : unitInterval) (x : X), x ∈ s → F (τ, x) ∈ t) (q : unitInterval × s) :
+    (F.restrictMapsTo hF q : Y) = F (q.1, q.2) :=
   (rfl)
 
 end ContinuousMap.Homotopy
