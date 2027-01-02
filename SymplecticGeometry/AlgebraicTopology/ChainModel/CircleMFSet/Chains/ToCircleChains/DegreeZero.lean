@@ -409,8 +409,7 @@ theorem toCircleChainsCarrier_complexCircleOrientation_zero
         ((pairSectionBorelFamilyHom P e).app _ σ))).app _ (MFSet.identitySimplex 0))
       ((TopCat.toSSet.obj (circleBorel.base.obj P).fst).homology₀ε (ModuleCat.of R R))) a
   rw [SSet.ιHomology₀_homology₀ε] at hε
-  -- `simplexChain` unfolds to `SSet.ιChainComplex` applied to `a`, which `rw` does not see.
-  erw [hε] at h1
+  rw [simplexChain, ← ConcreteCategory.comp_apply, hε] at h1
   exact sub_eq_zero.1 h1.symm
 
 end CircleMFSet

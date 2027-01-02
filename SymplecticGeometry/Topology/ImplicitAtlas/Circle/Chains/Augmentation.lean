@@ -449,7 +449,11 @@ theorem baseChainsAugmentation_extendXIso_inv_extendMap_f [IsEmpty (forget.obj P
 
 /-- The augmentation of a singular `0`-chain `z` of $B(Y)$, sent to the relative chains of the
 Borel pair, read in degree `m` of their extension along `ComplexShape.embeddingDownAdd 2` and then
-in `(baseChains R).obj P` in degree `-1`, is the augmentation of the homology class of `z`. -/
+in `(baseChains R).obj P` in degree `-1`, is the augmentation of the homology class of `z`.
+
+This is the element form of
+`singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation`, with
+`relChainsXZeroIsoBaseChainsX_hom` unfolded. -/
 theorem baseChainsAugmentation_extendXIso_inv_extendXIso_inv_singularChainComplexπ_f
     [IsEmpty (forget.obj P).snd] {m : ℕ}
     (hm : (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))).f 0 = m)
@@ -468,26 +472,15 @@ theorem baseChainsAugmentation_extendXIso_inv_extendXIso_inv_singularChainComple
       (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).cycles₀Iso.inv ≫
         ((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).homologyπ 0 ≫
           (TopCat.toSSet.obj (base.obj P).fst).homology₀ε (ModuleCat.of R R)) z := by
-  have key := baseChainsAugmentation_extendXIso_inv_extendMap_f (R := R) (P := P) m
-    ((ComplexShape.embeddingDownAdd_f _ 0).symm.trans hm) h
-    ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).extendXIso
-      (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))) hm).inv z)
-  rw [comp_f, extendMap_f _ _ hm, extendMap_f _ _ hm, Category.assoc, Category.assoc,
-    Iso.inv_hom_id_assoc] at key
-  -- The right side of `key` applies the isomorphism of the extension and then its inverse, with
-  -- the equation of indices proved in two ways; `rw` does not match that pair.
-  erw [Iso.inv_hom_id_apply] at key
-  refine Eq.trans ?_ key
-  congr 2
-  exact (ConcreteCategory.congr_hom (Iso.inv_hom_id_assoc
-    (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).extendXIso
-      (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))) hm)
-    (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
-      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} R)
-        (base.obj P) (ModuleCat.of R R)).symm).f 0 ≫
-      ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
-        (ModuleCat.of R R)).obj (base.obj P)).extendXIso
-          (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))) hm).inv)) z).symm
+  obtain rfl : m = 0 + Module.finrank ℝ (ULift.{u} ℂ) :=
+    hm.symm.trans (ComplexShape.embeddingDownAdd_f _ 0)
+  have key := ConcreteCategory.congr_hom
+    (singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation
+      (R := R) (P := P)) z
+  rw [relChainsXZeroIsoBaseChainsX_hom] at key
+  -- `key` applies the maps as one composite and `TopPair.toSSetPair` in place of `TopCat.toSSet`,
+  -- which agree by definition; its last step is a cast along `baseChains_obj`, which is `rfl`.
+  exact key
 
 /-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
 point, `TauCeti.singularHomology₀Section`. -/
