@@ -249,19 +249,14 @@ theorem productChart_target :
 theorem productChart_mem_source {p : F × C} (hp : p ∈ he.productChart.source) :
     he.productChart p ∈ e.source := by
   rw [coe_productChart]
-  rw [OpenPartialHomeomorph.zeroSliceProdChart_apply]
-  exact e.map_target
-    ((OpenPartialHomeomorph.mem_zeroSliceProdChart_source _ _).1
-        (he.productChart_source_subset hp)).2
+  exact e.zeroSliceProdChart_apply_mem_source _ (he.productChart_source_subset hp)
 
 /-- On its source, the product chart keeps the first coordinate: the first coordinate of `e` at
 the image of `(u, d)` is `u`. -/
 theorem apply_productChart_fst {p : F × C} (hp : p ∈ he.productChart.source) :
     (e (he.productChart p)).1 = p.1 := by
   rw [coe_productChart]
-  rw [OpenPartialHomeomorph.zeroSliceProdChart_apply, e.right_inv
-    ((OpenPartialHomeomorph.mem_zeroSliceProdChart_source _ _).1
-        (he.productChart_source_subset hp)).2]
+  exact e.apply_zeroSliceProdChart_fst _ (he.productChart_source_subset hp)
 
 /-- The product chart sends a point `(0, d)` with `d` in the source of `e` to `d`. -/
 theorem productChart_apply_zero {d : C} (hd : (d : T) ∈ e.source) :
