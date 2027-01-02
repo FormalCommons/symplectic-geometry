@@ -574,8 +574,8 @@ theorem mpullback_diffeomorph_symm (h : A.IsOrientedCompatible hA oB oF τ)
         ((A.trivAt c).fiberDiffeomorph (A'.trivAt b') (hA.isContMDiff_trivAt c)
           (hA'.isContMDiff_trivAt b') Φ hΦ (A.mem_baseSet_trivAt c) hc') v) :
     A'.IsOrientedCompatible hA' oB oF' (SmoothForm.mpullback Φ.symm Φ.symm.contMDiff τ) :=
-  have hsymp := (Φ.symm.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.symm.surjective).2
-    h.isSymplectic
+  have hsymp :=
+    h.isSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph Φ.symm.isLocalDiffeomorph
   { isSymplectic := hsymp
     isNondegenerate_mpullback := fun b' c hc' ↦
       (exists_isNondegenerate_mpullback_diffeomorph_symm (hA' := hA') h Φ hΦ hfib b' c hc').1
