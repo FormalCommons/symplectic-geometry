@@ -89,7 +89,10 @@ normal slice chart, with the manifold boundary of the slice in place of that ran
   (`coe_deformationBoundaryHomeomorph_deformationArrowSliceBoundaryHomotopy`), which lies in the
   physical boundary `∂ₓD_(I',J',B)`.
 * `deformationArrowSliceBoundaryChart`, with values in `E_(B ∖ I')` times the slice of the boundary
-  atlas at `(I', J')`: its first component is that of `deformationArrowSliceChart` at `(f, ι x')`
+  atlas at `(I', J')`: the homeomorphism `deformationSliceBoundaryHomeomorph = id × ι` onto the
+  boundary slice sends it to `deformationArrowSliceChart` at `(f, ι x')`
+  (`coe_deformationSliceBoundaryHomeomorph_deformationArrowSliceBoundaryChart`), so its first
+  component is that of `deformationArrowSliceChart` at `(f, ι x')`
   (`deformationArrowSliceBoundaryChart_fst`), and `ι` sends its second component to that of
   `deformationArrowSliceChart` at `(f, ι x')`
   (`regLocusSliceBoundaryAtlasInclusion_deformationArrowSliceBoundaryChart_snd`).
@@ -567,13 +570,14 @@ theorem isOpen_deformationArrowSliceBoundaryDomain :
 omit hfst in
 variable (𝒜 hII' hI'J' hJ'J hJB e hC) in
 /-- The map `(f, x') ↦ (f, ι x')` from the part of `N_e` over the boundary, read in the boundary
-atlas, to `N_e`, with `ι = regLocusSliceBoundaryAtlasInclusion`. -/
+atlas, to `N_e`, with `ι = regLocusSliceBoundaryAtlasInclusion`: the restriction of `id × ι` to
+the preimage of `N_e`. -/
 def deformationArrowSliceBoundaryDomainInclusion :
     C(𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC,
-      𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) where
-  toFun p := ⟨(p.val.1, 𝒜.regLocusSliceBoundaryAtlasInclusion _ p.val.2), p.property⟩
-  continuous_toFun := (continuous_subtypeVal.fst.prodMk
-    ((ContinuousMap.continuous _).comp continuous_subtypeVal.snd)).subtype_mk _
+      𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :=
+  ((ContinuousMap.id _).prodMap
+      (𝒜.regLocusSliceBoundaryAtlasInclusion (hII'.trans (hI'J'.trans hJ'J)))).restrictPreimage
+    (𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC)
 
 omit hfst in
 @[simp]
@@ -652,36 +656,47 @@ theorem coe_deformationBoundaryHomeomorph_deformationArrowSliceBoundaryHomotopy
 
 omit hfst in
 include hbd in
-/-- The second component of `deformationArrowSliceChart` at `ι p` lies in the boundary of
-`Y_(I'J')`, the range of `regLocusSliceBoundaryAtlasInclusion`. -/
-private theorem deformationArrowSliceChart_snd_mem_range
+/-- `deformationArrowSliceChart` sends the image under `id × ι` of a point of the part of `N_e`
+over the boundary into the boundary slice `deformationSliceBoundary` of `(I', J', B)`. -/
+private theorem deformationArrowSliceChart_mem_deformationSliceBoundary
     (p : 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC) :
-    (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC
-        (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC p)).2 ∈
-      range (𝒜.regLocusSliceBoundaryAtlasInclusion hI'J') := by
+    𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC
+        (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC p) ∈
+      𝒜.deformationSliceBoundary hI'J' (hJ'J.trans hJB) := by
   have h := zeroSliceProdChart_mem_range_regLocusSliceBoundaryAtlasInclusion hbd p 1
   rw [Set.Icc.coe_one, one_smul] at h
+  rw [← 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion hI'J' (hJ'J.trans hJB)]
+  refine ⟨mem_univ _, ?_⟩
   rwa [deformationArrowSliceChart_apply, coe_deformationArrowSliceBoundaryDomainInclusion_apply]
 
 omit hfst in
 variable (𝒜 hII' hI'J' hJ'J hJB e hC) in
 /-- **The chart on the boundary.** The map from the part of `N_e` over the boundary to
-`E_(B ∖ I')` times the slice of `𝒜.boundaryAtlas` at `(I', J')` whose first component is that of
-`deformationArrowSliceChart` at `(f, ι x')`, and whose second component is the point of the slice
-of the boundary atlas that `ι = regLocusSliceBoundaryAtlasInclusion` sends to the second component
-of `deformationArrowSliceChart` at `(f, ι x')`. -/
+`E_(B ∖ I')` times the slice of `𝒜.boundaryAtlas` at `(I', J')` that
+`deformationSliceBoundaryHomeomorph`, the homeomorphism `id × ι` onto the boundary slice of
+`(I', J', B)`, sends to `deformationArrowSliceChart` at `(f, ι x')`
+(`coe_deformationSliceBoundaryHomeomorph_deformationArrowSliceBoundaryChart`). -/
 def deformationArrowSliceBoundaryChart :
     C(𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC,
-      ((α : ↥(B \ I')) → E α) × 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hI'J')
-    where
-  toFun p := ((𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC
-      (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC p)).1,
-    (𝒜.isEmbedding_regLocusSliceBoundaryAtlasInclusion hI'J').toHomeomorph.symm
-      ⟨_, deformationArrowSliceChart_snd_mem_range hbd p⟩)
-  continuous_toFun := by
-    have h := (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC).continuous.comp
-      (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC).continuous
-    exact h.fst.prodMk ((Homeomorph.continuous _).comp (h.snd.subtype_mk _))
+      ((α : ↥(B \ I')) → E α) × 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hI'J') :=
+  (𝒜.deformationSliceBoundaryHomeomorph hI'J' (hJ'J.trans hJB)).symm.toContinuousMap.comp
+    (((𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC).comp
+      (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC)).codRestrict _
+        (deformationArrowSliceChart_mem_deformationSliceBoundary hbd))
+
+omit hfst in
+/-- The homeomorphism `deformationSliceBoundaryHomeomorph` onto the boundary slice sends the chart
+on the boundary at `p` to `deformationArrowSliceChart` at `ι p`. -/
+theorem coe_deformationSliceBoundaryHomeomorph_deformationArrowSliceBoundaryChart
+    (p : 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC) :
+    (𝒜.deformationSliceBoundaryHomeomorph hI'J' (hJ'J.trans hJB)
+        (𝒜.deformationArrowSliceBoundaryChart hII' hI'J' hJ'J hJB e hC hbd p) :
+        ((α : ↥(B \ I')) → E α) × 𝒜.regLocusSlice hI'J') =
+      𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC
+        (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC p) := by
+  rw [deformationArrowSliceBoundaryChart, ContinuousMap.comp_apply,
+    Homeomorph.coe_toContinuousMap, Homeomorph.apply_symm_apply,
+    ContinuousMap.coe_codRestrict_apply, ContinuousMap.comp_apply]
 
 omit hfst in
 /-- The first component of the chart on the boundary at `p` is that of
@@ -692,7 +707,8 @@ theorem deformationArrowSliceBoundaryChart_fst
     (𝒜.deformationArrowSliceBoundaryChart hII' hI'J' hJ'J hJB e hC hbd p).1 =
       (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC
         (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC p)).1 := by
-  rw [deformationArrowSliceBoundaryChart, ContinuousMap.coe_mk]
+  rw [← coe_deformationSliceBoundaryHomeomorph_deformationArrowSliceBoundaryChart,
+    coe_deformationSliceBoundaryHomeomorph_apply]
 
 omit hfst in
 /-- The inclusion `regLocusSliceBoundaryAtlasInclusion` sends the second component of the chart on
@@ -704,9 +720,8 @@ theorem regLocusSliceBoundaryAtlasInclusion_deformationArrowSliceBoundaryChart_s
         (𝒜.deformationArrowSliceBoundaryChart hII' hI'J' hJ'J hJB e hC hbd p).2 =
       (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC
         (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC p)).2 := by
-  simp only [deformationArrowSliceBoundaryChart, ContinuousMap.coe_mk]
-  exact (IsEmbedding.toHomeomorph_apply_coe _ _).symm.trans
-    (congrArg Subtype.val (Homeomorph.apply_symm_apply _ _))
+  rw [← coe_deformationSliceBoundaryHomeomorph_deformationArrowSliceBoundaryChart,
+    coe_deformationSliceBoundaryHomeomorph_apply]
 
 end Boundary
 
