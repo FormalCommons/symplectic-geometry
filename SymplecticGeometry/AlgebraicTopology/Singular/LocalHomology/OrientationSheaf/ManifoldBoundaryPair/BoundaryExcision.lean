@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-public import SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPair
-import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
+public import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 
 /-!
 # Local homology of the boundary of a face where the face fills the manifold
