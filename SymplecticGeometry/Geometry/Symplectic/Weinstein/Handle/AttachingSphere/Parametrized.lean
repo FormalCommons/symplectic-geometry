@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere.Basic
+public import TauCeti.Geometry.Diffeomorphism.Sphere
+import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Geometry.Manifold.Flow.Velocity
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
@@ -49,6 +51,12 @@ is horizontal for its contact form.
   stable set other than `p`.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isStableDiscSphere`: at index `m + 1` and for
   each level `a < f p`, such a sphere above the level `a` exists.
+* `SymplecticGeometry.exists_orthogonalGroup_of_neg_criticalHessian_eq`: two choices of `L`
+  differ by an orthogonal matrix `B`, so they have the same norm and the same images of closed
+  balls, and the spheres they give at one scale differ by the action of `B` on the unit sphere;
+  `.IsStableDiscSphere.comp_orthogonalToDiffSphere` and
+  `.IsAttachingSphere.comp_orthogonalToDiffSphere`: an orthogonal reparametrization of a sphere
+  of a local stable disc, or of an attaching sphere, is one too.
 * `SymplecticGeometry.IsWeinsteinStructure.IsAttachingSphere`: such a sphere carried along the
   flow to a level, the parametrized attaching sphere; `.IsStableDiscSphere.isAttachingSphere`
   builds one from a sphere above the level.
@@ -114,6 +122,41 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
   [T2Space M]
   {ω : SmoothTwoForm 𝓘(ℝ, E) M} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ}
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] [T2Space M] in
+open scoped ContDiff in
+/-- **Two maps normalizing the critical Hessian differ by an orthogonal matrix.** Let `H` be the
+critical Hessian of `f` at `p`, and `L₁ L₂` continuous linear equivalences of
+`EuclideanSpace ℝ (Fin (m + 1))` with a subspace `S` of `E` such that
+`-H (Lᵢ u) (Lᵢ u) = ‖u‖ ^ 2` for every `u`. Then there is an orthogonal matrix `B` with
+`L₁ u = L₂ (B u)` for every `u`. So `L₁` and `L₂` have the same operator norm, send each closed
+ball about `0` onto the same set, and for every map `F` from `S` to `M` and every scale `s`, the
+sphere `u ↦ F (s • L₁ u)` is the sphere `u ↦ F (s • L₂ u)` composed with the action of `B` on the
+unit sphere. -/
+theorem exists_orthogonalGroup_of_neg_criticalHessian_eq {p : M} {m : ℕ} {S : Submodule ℝ E}
+    (L₁ L₂ : EuclideanSpace ℝ (Fin (m + 1)) ≃L[ℝ] S)
+    (h₁ : ∀ u, -criticalHessian 𝓘(ℝ, E) f p (L₁ u : E) (L₁ u : E) = ‖u‖ ^ 2)
+    (h₂ : ∀ u, -criticalHessian 𝓘(ℝ, E) f p (L₂ u : E) (L₂ u : E) = ‖u‖ ^ 2) :
+    ∃ B : Matrix.orthogonalGroup (Fin (m + 1)) ℝ,
+      (∀ u, L₁ u = L₂ (Matrix.UnitaryGroup.toLinearIsometryEquiv B u)) ∧
+      ‖L₁.toContinuousLinearMap‖ = ‖L₂.toContinuousLinearMap‖ ∧
+      (∀ r, L₁ '' closedBall 0 r = L₂ '' closedBall 0 r) ∧
+      ∀ (F : S → M) (s : ℝ),
+        (fun u : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ↦ F (s • L₁ u)) =
+          (fun u : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ↦ F (s • L₂ u)) ∘
+            ⇑(orthogonalToDiffSphere m ∞ B) := by
+  obtain ⟨B, hB⟩ := L₁.toLinearEquiv.exists_unitaryGroup_forall_apply_eq L₂.toLinearEquiv
+    (fun v : S ↦ -criticalHessian 𝓘(ℝ, E) f p (v : E) (v : E)) h₁ h₂
+  set e := Matrix.UnitaryGroup.toLinearIsometryEquiv B
+  have hL : L₁.toContinuousLinearMap =
+      L₂.toContinuousLinearMap.comp (e : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] _) :=
+    ContinuousLinearMap.ext hB
+  refine ⟨B, hB, by rw [hL, ContinuousLinearMap.opNorm_comp_linearIsometryEquiv], fun r ↦ ?_,
+    fun F s ↦ funext fun u ↦ ?_⟩
+  · rw [show (L₁ : EuclideanSpace ℝ (Fin (m + 1)) → S) = L₂ ∘ e from funext hB, image_comp,
+      e.image_closedBall, map_zero]
+  · rw [Function.comp_apply, coe_orthogonalToDiffSphere_apply]
+    exact congrArg (fun v ↦ F (s • v)) (hB u)
 
 namespace IsWeinsteinStructure
 
@@ -408,6 +451,26 @@ theorem IsStableDiscSphere.existsUnique_flow_apply_mem_range (hσ : hW.IsStableD
     exact lt_irrefl _ this
   exact ⟨t, ht, fun t' ht' ↦ le_antisymm (hle t t' ht ht') (hle t' t ht' ht)⟩
 
+open scoped ContDiff in
+/-- **An orthogonal reparametrization of a sphere of a local stable disc** is one too: if
+`σ u = D.ι (s • L u)`, then `(σ ∘ B) u = D.ι (s • L (B u))` is built in the same way from the same
+disc and scale, with `L ∘ B` in place of `L`. -/
+theorem IsStableDiscSphere.comp_orthogonalToDiffSphere (hσ : hW.IsStableDiscSphere p σ)
+    (B : Matrix.orthogonalGroup (Fin (m + 1)) ℝ) :
+    hW.IsStableDiscSphere p (σ ∘ ⇑(orthogonalToDiffSphere m ∞ B)) := by
+  obtain ⟨D, L, ρ', s, hHL, hρ', hdec, hs, hsL, ⟨O, hO, hOι, hLO⟩, hσe⟩ := hσ
+  set e := Matrix.UnitaryGroup.toLinearIsometryEquiv B
+  have hL' : (e.toContinuousLinearEquiv.trans L).toContinuousLinearMap =
+      L.toContinuousLinearMap.comp (e : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] _) :=
+    (ContinuousLinearEquiv.comp_coe _ _).symm
+  refine ⟨D, e.toContinuousLinearEquiv.trans L, ρ', s, fun u ↦ ?_, hρ', hdec, hs, ?_,
+    ⟨O, hO, hOι, fun v hv ↦ hLO (e v) (by rwa [e.norm_map])⟩, fun u ↦ ?_⟩
+  · rw [ContinuousLinearEquiv.trans_apply, hHL, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+      e.norm_map]
+  · rwa [hL', ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
+  · rw [Function.comp_apply, hσe, coe_orthogonalToDiffSphere_apply,
+      ContinuousLinearEquiv.trans_apply, LinearIsometryEquiv.coe_toContinuousLinearEquiv]
+
 end Sphere
 
 variable {hW} in
@@ -518,6 +581,17 @@ theorem IsAttachingSphere.range_eq (ha : a < f p)
     exact hya
   calc (B ∘ σ) u = φ (-t) (σ u) := by simp only [Function.comp_apply, B, hlct]
     _ = y := by rw [hu, φ.map_neg_apply_map]
+
+open scoped ContDiff in
+/-- **An orthogonal reparametrization of an attaching sphere** is one too, at the same level: it
+is the orthogonal reparametrization of the sphere in the local stable disc
+(`IsStableDiscSphere.comp_orthogonalToDiffSphere`) carried along the flow. -/
+theorem IsAttachingSphere.comp_orthogonalToDiffSphere (hγ : hW.IsAttachingSphere p a γ)
+    (B : Matrix.orthogonalGroup (Fin (m + 1)) ℝ) :
+    hW.IsAttachingSphere p a (γ ∘ ⇑(orthogonalToDiffSphere m ∞ B)) := by
+  obtain ⟨σ, hσ, hσa, hγe⟩ := hγ
+  exact ⟨σ ∘ ⇑(orthogonalToDiffSphere m ∞ B), hσ.comp_orthogonalToDiffSphere B, fun u ↦ hσa _,
+    fun u ↦ hγe _⟩
 
 end Attaching
 
