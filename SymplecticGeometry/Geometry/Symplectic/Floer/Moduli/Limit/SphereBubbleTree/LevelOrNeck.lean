@@ -29,7 +29,8 @@ in a tree `SB z` with `zB z` equal to `0`, or give the data of a level `l` of `T
 readings `D.R` (`BubbleLevelTree.ReadingsAndCentres`, `ReadingsAndCentres.lean`) tend to a point at
 which no child of `l` is found, or the data of a neck of `T` above a level `m`, in which the
 readings at the parent of `m` tend to the point `T.w m` while they eventually avoid the centres
-`D.p m`, which tend to that point (`BubbleLevelTree.IsLevelOrNeck`,
+`D.p m`, which tend to that point, and the readings at `m` itself tend to `∞` in norm
+(`BubbleLevelTree.IsLevelOrNeck`, with this divergence as its property of the neck level,
 `BubbleTreeHang/SortPoints.lean`). These are the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`, in the same namespace) takes for the trees hung on a level and those
@@ -45,14 +46,17 @@ is that of `y ∘ χ` along the whole sequence in the trees read along `χ`
 
 The second case is a level datum at the root of `T`. In the third and fourth cases,
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`
-(`BubbleTreeLevel/Basic.lean`) gives the data in `SA z` or `SB z`. In the neck above the root of
-`SA z`, the affine readings tend to `zA z`, since the points tend to it and `affineChart` is
-continuous there. In the neck above the root of `SB z`, the readings in the chart at `∞` differ
-from the composed centres of the root, and the affine reading of a point is the inverse of its
-reading at `∞` (`OnePoint.inv_invChart`), so the affine readings differ from the inverses of these
-centres. In the second and third cases the points tend to a point of `ℂ`, so they are eventually
-finite. In the fourth they tend to the image of `zB z` under the chart at `∞`: this is `∞` when
-`zB z` is `0`, and a point of `ℂ` otherwise.
+(`BubbleTreeLevel/Basic.lean`) gives the data in `SA z` or `SB z`. The reading at the image of a
+level of `SA z` or `SB z` is the level coordinate of that level, in the affine chart or in the
+chart at `∞`, so the divergence of the level coordinates in a neck is that of the readings at the
+neck level. In the neck above the root of `SA z`, the affine readings tend to `zA z`, since
+the points tend to it and `affineChart` is continuous there. In the neck above the root of
+`SB z`, the readings in the chart at `∞` differ from the composed centres of the root, and the
+affine reading of a point is the inverse of its reading at `∞` (`OnePoint.inv_invChart`), so
+the affine readings differ from the inverses of these centres. In the second and third cases
+the points tend to a point of `ℂ`, so they are eventually finite. In the fourth they tend to the
+image of `zB z` under the chart at `∞`: this is `∞` when `zB z` is `0`, and a point of `ℂ`
+otherwise.
 
 ## Main results
 
@@ -225,7 +229,8 @@ have level or neck data (`BubbleLevelTree.IsLevelOrNeck`):
   which no child of `l` is found, and `v` is the value of the sphere of `l` at `q`;
 * neck data: there is a level `m` of `T` with a parent `l` (so `m` is not the root), such that
   the readings `D.R l` tend to `T.w m` while eventually differing from `D.p m`, `D.p m` tends to
-  `T.w m` along `φ`, and `v` is the value of the sphere of `m` at `∞`. -/
+  `T.w m` along `φ`, the readings `D.R m` tend to `∞` in norm, and `v` is the value of the sphere
+  of `m` at `∞`. -/
 theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     (h : IsChildPlace T U SA fA SB fB φ y v)
     (hrA : ∀ z, T.parent (fA z (SA z).root) = Option.some T.root)
@@ -238,7 +243,9 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     (htB₀ : ∀ z, Tendsto (D.p (fB z (SB z).root)) atTop (𝓝 (T.w (fB z (SB z).root))))
     (hφ : Tendsto φ atTop atTop) :
     Tendsto (fun n ↦ y (φ n)) atTop (𝓝 ∞) ∨
-      ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U D.R D.p y v φ fun _ ↦ True) := by
+      ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧
+        T.IsLevelOrNeck U D.R D.p y v φ fun m ↦
+          Tendsto (fun n ↦ ‖D.R m (φ n) (y (φ n))‖) atTop atTop) := by
   -- Points tending to a point of `ℂ` have affine readings tending to it.
   have haff {q : ℂ} (hq : Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ))) :
       Tendsto (fun n ↦ D.R T.root (φ n) (y (φ n))) atTop (𝓝 (equivRealProdCLM q)) := by
@@ -252,13 +259,14 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       hqT (by rwa [ContinuousLinearEquiv.symm_apply_apply])⟩
   · refine .inr ⟨hz.eventually_ne (coe_ne_infty _), ?_⟩
     rcases hL.exists_level_or_neck hφ (hfA z) with
-      ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, -, hv⟩
+      ⟨i, q, hq, hqc, hv⟩ | ⟨hr, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hR, hv⟩
     · exact .level (fA z i) q (by simpa only [D.R_fA] using hq) hqc hv
-    · refine .neck (fA z (SA z).root) T.root (hrA z) ?_ ?_ ((htA₀ z).comp hφ) hv trivial
+    · refine .neck (fA z (SA z).root) T.root (hrA z) ?_ ?_ ((htA₀ z).comp hφ) hv
+        (by simpa only [D.R_fA] using hr)
       · simpa [hwA] using haff hz
       · simpa only [D.R_root, D.p_fA_root] using hne
     · have hj₀ : j ≠ (SA z).root := fun h ↦ by simp [h] at hij
-      refine .neck (fA z j) (fA z i) hp ?_ ?_ ?_ hv trivial
+      refine .neck (fA z j) (fA z i) hp ?_ ?_ ?_ hv (by simpa only [D.R_fA] using hR)
       · simpa only [D.R_fA, hw] using hi
       · simpa only [D.R_fA, D.p_fA z j hj₀] using hne
       · simpa only [D.p_fA z j hj₀, hw] using hj
@@ -268,10 +276,10 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       exact .inl hz
     refine .inr ⟨hz.eventually_ne (mt invChart_symm_eq_infty_iff.1 h0), ?_⟩
     rcases hL.exists_level_or_neck hφ (hfB z) with
-      ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, -, hv⟩
+      ⟨i, q, hq, hqc, hv⟩ | ⟨hr, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hR, hv⟩
     · exact .level (fB z i) q (by simpa only [D.R_fB] using hq) hqc hv
     · refine .neck (fB z (SB z).root) T.root (hrB z) (by simpa only [D.R_root] using hc) ?_
-        ((htB₀ z).comp hφ) hv trivial
+        ((htB₀ z).comp hφ) hv (by simpa only [D.R_fB] using hr)
       -- The affine reading of a point is the inverse of its reading in the chart at `∞`.
       refine hne.mono fun n hn heq ↦ hn ?_
       rw [D.R_root, D.p_fB_root, ← inv_invChart] at heq
@@ -279,7 +287,7 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       simp only [ContinuousLinearEquiv.symm_apply_apply, inv_inv] at this
       rw [this, ContinuousLinearEquiv.apply_symm_apply]
     · have hj₀ : j ≠ (SB z).root := fun h ↦ by simp [h] at hij
-      refine .neck (fB z j) (fB z i) hp ?_ ?_ ?_ hv trivial
+      refine .neck (fB z j) (fB z i) hp ?_ ?_ ?_ hv (by simpa only [D.R_fB] using hR)
       · simpa only [D.R_fB, hw] using hi
       · simpa only [D.R_fB, D.p_fB z j hj₀] using hne
       · simpa only [D.p_fB z j hj₀, hw] using hj

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Calculus.ContDiff.BoundedDerivatives
 import Mathlib.Analysis.Calculus.FDeriv.Const
+import TauCeti.Analysis.Calculus.ContDiff.Bounds
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Normed.Group.Bounded
 
@@ -14,7 +15,8 @@ import TauCeti.Analysis.Normed.Group.Bounded
 # More smooth functions with bounded derivatives
 
 Tau Ceti's `TauCeti.smoothBoundedDerivatives 𝕜 E F` is the subspace of smooth maps `E → F` whose
-derivatives of each order are bounded. This file adds three ways to produce its elements.
+derivatives of each order are bounded. This file adds ways to produce its elements, and two
+criteria for Tau Ceti's `TauCeti.BddDerivOn`, bounded derivatives up to a finite order on a set.
 
 ## Main results
 
@@ -30,6 +32,19 @@ derivatives of each order are bounded. This file adds three ways to produce its 
   bounds.
 * `TauCeti.mem_smoothBoundedDerivatives_of_eventually_eq`: a smooth map on `ℝ` that is constant
   near `-∞` and near `+∞`, such as the derivative of a function of constant slope at each end.
+* `TauCeti.bddDerivOn_of_forall_exists_bound`: a `Cᵏ` map on a set whose derivatives of each
+  order `i ≤ k` are bounded there has bounded derivatives up to order `k` there.
+* `TauCeti.bddDerivOn_of_forall_eventuallyEq_comp`: a map that agrees near each point `x` of a
+  set with `g ∘ φ`, for a fixed `g` that is `Cᵏ` near a compact set `K` and a map `φ`, which may
+  depend on `x`, sending `x` into `K` with derivatives at `x` bounded independently of `x`, has
+  bounded derivatives up to order `k` on that set.
+
+The proof of `TauCeti.bddDerivOn_of_forall_exists_bound` is that of Tau Ceti's
+`TauCeti.exists_forall_norm_iteratedFDeriv_le_of_forall_exists`, done on a set. The proof of
+`TauCeti.bddDerivOn_of_forall_eventuallyEq_comp` is that of Tau Ceti's
+`TauCeti.exists_bound_iteratedFDeriv_comp_of_isCompact`, which bounds the derivatives of `g ∘ f`
+on the whole space for one globally smooth `f`, done at each point with its own map `φ`; both rest
+on Tau Ceti's Faà di Bruno bound `IsCompact.exists_norm_iteratedFDeriv_comp_le_mul_pow`.
 -/
 
 public section
@@ -91,6 +106,46 @@ theorem mem_smoothBoundedDerivatives_of_eventually_eq [NormedSpace ℝ F] {g : �
   · have : g =ᶠ[𝓝 s] fun _ ↦ b :=
       Filter.mem_of_superset (Ioi_mem_nhds (not_le.1 hs)) fun u hu ↦ hT₂ u (le_of_lt hu)
     rw [this.fderiv_eq, fderiv_const_apply]
+
+/-- A map that is `Cᵏ` on `s`, with each derivative of order `i ≤ k` bounded on `s`, has bounded
+derivatives up to order `k` on `s`: the bounds of the finitely many orders have a common bound. -/
+theorem bddDerivOn_of_forall_exists_bound {f : E → F} {s : Set E} {k : ℕ}
+    (hf : ContDiffOn 𝕜 k f s) (hb : ∀ i ≤ k, ∃ C, ∀ x ∈ s, ‖iteratedFDeriv 𝕜 i f x‖ ≤ C) :
+    BddDerivOn 𝕜 k f s := by
+  choose C hC using fun i ↦ (em (i ≤ k)).elim (fun hi ↦ (hb i hi).imp fun _ h _ ↦ h)
+    fun hi ↦ ⟨0, fun h ↦ absurd h hi⟩
+  exact bddDerivOn_iff.2 ⟨hf, ∑ i ∈ Finset.range (k + 1), max (C i) 0,
+    fun i hi x hx ↦ (hC i hi x hx).trans
+    ((le_max_left _ _).trans (Finset.single_le_sum (f := fun i ↦ max (C i) 0)
+      (fun _ _ ↦ le_max_right _ _) (Finset.mem_range.2 (by omega))))⟩
+
+/-- **Bounded derivatives through a map into a compact set.** Let `g` be `Cᵏ` on an open set `U`
+containing a compact set `K`. Suppose that near each point `x ∈ s` the map `f` agrees with
+`g ∘ φ` for some `φ`, which may depend on `x`, that is `Cᵏ` at `x`, sends `x` into `K`, and whose
+derivatives at `x` of orders `1, …, k` have norm at most `C`, with `C` independent of `x`. Then `f`
+has bounded derivatives up to order `k` on `s`. -/
+theorem bddDerivOn_of_forall_eventuallyEq_comp {g : F → G} {U K : Set F} {f : E → G} {s : Set E}
+    {k : ℕ} {C : ℝ} (hU : IsOpen U) (hK : IsCompact K) (hKU : K ⊆ U) (hg : ContDiffOn 𝕜 k g U)
+    (hf : ∀ x ∈ s, ∃ φ : E → F, f =ᶠ[𝓝 x] g ∘ φ ∧ φ x ∈ K ∧ ContDiffAt 𝕜 k φ x ∧
+      ∀ j, 1 ≤ j → j ≤ k → ‖iteratedFDeriv 𝕜 j φ x‖ ≤ C) :
+    BddDerivOn 𝕜 k f s := by
+  obtain ⟨A, hA₁, hA⟩ := hK.exists_norm_iteratedFDeriv_comp_le_mul_pow (E := E) hU hKU hg
+  obtain ⟨B, -, hB⟩ := hg.exists_nonneg_bound_iteratedFDeriv_of_isOpen hU hK hKU
+  have hD : 1 ≤ max 1 C := le_max_left _ _
+  refine bddDerivOn_iff.2 ⟨fun x hx ↦ ?_, max B ((A * max 1 C) ^ k), fun i hi x hx ↦ ?_⟩
+  · obtain ⟨φ, hfφ, hφK, hφ, -⟩ := hf x hx
+    exact (((hg.contDiffAt (hU.mem_nhds (hKU hφK))).comp x hφ).congr_of_eventuallyEq
+      hfφ).contDiffWithinAt
+  obtain ⟨φ, hfφ, hφK, hφ, hφC⟩ := hf x hx
+  rw [(hfφ.iteratedFDeriv 𝕜 i).self_of_nhds]
+  rcases Nat.eq_zero_or_pos i with rfl | hi₁
+  · simpa only [norm_iteratedFDeriv_zero, Function.comp_apply] using
+      (hB 0 k.zero_le _ hφK).trans (le_max_left _ _)
+  calc ‖iteratedFDeriv 𝕜 i (g ∘ φ) x‖ ≤ (A * max 1 C) ^ i :=
+        hA φ x hφK hφ (max 1 C) (fun j hj₁ hj ↦ (hφC j hj₁ hj).trans
+          ((le_max_right 1 C).trans (le_self_pow₀ hD (by omega)))) i hi₁ hi
+    _ ≤ (A * max 1 C) ^ k := pow_le_pow_right₀ (one_le_mul_of_one_le_of_one_le hA₁ hD) hi
+    _ ≤ max B ((A * max 1 C) ^ k) := le_max_right _ _
 
 end TauCeti
 

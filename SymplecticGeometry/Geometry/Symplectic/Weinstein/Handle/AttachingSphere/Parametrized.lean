@@ -34,9 +34,10 @@ the level `f p`, transverse to `X`, and the orbit of every point `x ≠ p` of th
 crosses it exactly once.
 
 Then `IsAttachingSphere` carries such a sphere, lying above the level `a`, along the flow down
-to the level `a`: `γ u = φ (Flow.levelCrossingTime φ f a (σ u)) (σ u)`. When `a < f p` and `f`
-has no critical point in `f ⁻¹' Ico a (f p)`, every such `γ` is a smooth injective immersion onto
-the part of the stable set of `p` on the level `a`. Such a `γ` exists, and in an elementary
+to the level `a`: `γ u = φ (Flow.levelCrossingTime φ f a (σ u)) (σ u)`. Such a `γ` exists only
+for `a < f p`, since `σ` lies above `a` and below `f p`. When `f` has no critical point in
+`f ⁻¹' Ico a (f p)`, every such `γ` is a smooth injective immersion onto the part of the stable
+set of `p` on the level `a`. Such a `γ` exists, and in an elementary
 Weinstein cobordism it lifts to a smooth embedding into the boundary of the lower sublevel, which
 is horizontal for its contact form.
 
@@ -60,6 +61,7 @@ is horizontal for its contact form.
 * `SymplecticGeometry.IsWeinsteinStructure.IsAttachingSphere`: such a sphere carried along the
   flow to a level, the parametrized attaching sphere; `.IsStableDiscSphere.isAttachingSphere`
   builds one from a sphere above the level.
+* `.IsAttachingSphere.lt_apply`: an attaching sphere of `p` at the level `a` forces `a < f p`.
 * `.IsAttachingSphere.contMDiff`, `.injective`, `.injective_mfderiv` and `.range_eq`: if `f` has
   no critical point in `f ⁻¹' Ico a (f p)`, an attaching sphere at the level `a` is a smooth
   injective immersion onto `stableSet p ∩ f ⁻¹' {a}`; `.isSmoothEmbedding`: so it is a smooth
@@ -213,9 +215,9 @@ theorem isStableDiscSphere_def (p : M) {m : ℕ}
 `γ u = φ_{τ(u)} (σ u)` for every `u`, where `σ` is a sphere of a local stable disc of `p`
 (`IsStableDiscSphere`) that lies above the level `a`, and
 `τ(u) = Flow.levelCrossingTime φ f a (σ u)` is the time at which the orbit of `σ u` crosses the
-level `a`. If `a < f p` and `f` has no critical point in `f ⁻¹' Ico a (f p)`, such a `γ` is a
-smooth injective immersion onto the set of points of the level `a` whose orbits tend to `p`
-(`IsAttachingSphere.range_eq`). -/
+level `a`. Then `a < f p` (`IsAttachingSphere.lt_apply`). If `f` has no critical point in
+`f ⁻¹' Ico a (f p)`, such a `γ` is a smooth injective immersion onto the set of points of the
+level `a` whose orbits tend to `p` (`IsAttachingSphere.range_eq`). -/
 def IsAttachingSphere (p : M) {m : ℕ} (a : ℝ)
     (γ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M) : Prop :=
   ∃ σ, hW.IsStableDiscSphere p σ ∧ (∀ u, a < f (σ u)) ∧
@@ -478,6 +480,15 @@ section Attaching
 
 variable {hW} {p : M} {m : ℕ} {a : ℝ} {γ : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 → M}
 
+/-- **An attaching sphere lies below its critical value.** If `p` has an attaching sphere at the
+level `a`, then `a < f p`: the sphere `σ` of a local stable disc that it is carried from is
+nonempty, lies above the level `a`, and lies below the level `f p`. -/
+theorem IsAttachingSphere.lt_apply (hγ : hW.IsAttachingSphere p a γ) : a < f p := by
+  obtain ⟨σ, hσ, hσa, -⟩ := hγ
+  obtain ⟨u, hu⟩ := (NormedSpace.sphere_nonempty.2 zero_le_one :
+    (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1).Nonempty)
+  exact (hσa ⟨u, hu⟩).trans (hσ.range_subset ⟨⟨u, hu⟩, rfl⟩).1.2
+
 /-- An attaching sphere of `p` at a level `a` is smooth when `f` has no critical point in
 `f ⁻¹' Ico a (f p)`. -/
 theorem IsAttachingSphere.contMDiff (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅)
@@ -487,11 +498,12 @@ theorem IsAttachingSphere.contMDiff (hc : criticalPoints 𝓘(ℝ, E) f ∩ f �
   exact (hW.contMDiffOn_flow_levelCrossingTime hc).comp_contMDiff hσ.contMDiff
     fun u ↦ ⟨hσa u, (hσ.range_subset ⟨u, rfl⟩).1.2⟩
 
-/-- An attaching sphere of `p` at a level `a < f p` is injective when `f` has no critical point
-in `f ⁻¹' Ico a (f p)`. -/
-theorem IsAttachingSphere.injective (ha : a < f p)
+/-- An attaching sphere of `p` at a level `a` is injective when `f` has no critical point in
+`f ⁻¹' Ico a (f p)`. -/
+theorem IsAttachingSphere.injective
     (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅) (hγ : hW.IsAttachingSphere p a γ) :
     Injective γ := by
+  have ha := hγ.lt_apply
   set φ := hW.flow
   set B : M → M := fun y ↦ φ (Flow.levelCrossingTime φ f a y) y
   obtain ⟨σ, hσ, hσa, hγe⟩ := hγ
@@ -539,22 +551,23 @@ theorem IsAttachingSphere.injective_mfderiv
   · refine absurd ⟨r⁻¹ • v, ?_⟩ (hσ.notMem_range_mfderiv u)
     rw [map_smul, ← hr, smul_smul, inv_mul_cancel₀ hr0, one_smul]
 
-/-- **An attaching sphere is a smooth embedding.** If `a < f p` and `f` has no critical point in
+/-- **An attaching sphere is a smooth embedding.** If `f` has no critical point in
 `f ⁻¹' Ico a (f p)`, an attaching sphere of `p` at the level `a` is a smooth embedding of the unit
 sphere into `M`: an injective immersion of a compact manifold into a Hausdorff one. -/
-theorem IsAttachingSphere.isSmoothEmbedding (ha : a < f p)
+theorem IsAttachingSphere.isSmoothEmbedding
     (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅) (hγ : hW.IsAttachingSphere p a γ) :
     Manifold.IsSmoothEmbedding (𝓡 m) 𝓘(ℝ, E) (⊤ : ℕ∞) γ :=
   have hs := hγ.contMDiff hc
   (hs.isImmersion_of_injective_mfderiv (by simp) (hγ.injective_mfderiv hc))
-    |>.isSmoothEmbedding_of_isProperMap (hγ.injective ha hc) hs.continuous.isProperMap
+    |>.isSmoothEmbedding_of_isProperMap (hγ.injective hc) hs.continuous.isProperMap
 
-/-- **The range of an attaching sphere.** If `a < f p` and `f` has no critical point in
-`f ⁻¹' Ico a (f p)`, the image of an attaching sphere of `p` at the level `a` is the set of points
-of the level `f ⁻¹' {a}` whose orbits tend to `p`. -/
-theorem IsAttachingSphere.range_eq (ha : a < f p)
+/-- **The range of an attaching sphere.** If `f` has no critical point in `f ⁻¹' Ico a (f p)`,
+the image of an attaching sphere of `p` at the level `a` is the set of points of the level
+`f ⁻¹' {a}` whose orbits tend to `p`. -/
+theorem IsAttachingSphere.range_eq
     (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅) (hγ : hW.IsAttachingSphere p a γ) :
     range γ = hW.flow.stableSet p ∩ f ⁻¹' {a} := by
+  have ha := hγ.lt_apply
   set φ := hW.flow
   set B : M → M := fun y ↦ φ (Flow.levelCrossingTime φ f a y) y
   obtain ⟨σ, hσ, hσa, hγe⟩ := hγ
@@ -641,9 +654,9 @@ theorem exists_attachingSphere {a b : ℝ} (hW : IsElementaryWeinsteinCobordism 
   have hc' : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅ := hpc ▸ hc
   have hap := (hW.criticalPoints_inter_subset_preimage_Ioo ⟨hp.mem_criticalPoints, hpab⟩).1
   obtain ⟨τ, hτA⟩ := hW.isWeinsteinStructure.exists_isAttachingSphere hp hm hap
-  have hτr := hτA.range_eq hap hc'
+  have hτr := hτA.range_eq hc'
   obtain ⟨γ, hγ, hγe⟩ := exists_isSmoothEmbedding_lift_boundary_scalarRegularSublevel ha hn
-    (by simp) hf (by simp) le_rfl (hτA.contMDiff hc') (hτA.injective hap hc')
+    (by simp) hf (by simp) le_rfl (hτA.contMDiff hc') (hτA.injective hc')
     (hτA.injective_mfderiv hc') fun u ↦ (hτr.le ⟨u, rfl⟩).2
   refine ⟨γ, hγe, hγ ▸ hτr, hγ ▸ hτA, ?_⟩
   exact hW.isWeinsteinStructure
