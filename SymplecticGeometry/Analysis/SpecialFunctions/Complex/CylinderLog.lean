@@ -43,12 +43,7 @@ theorem exists_contDiffAt_cylinderExp_mk_eq {z₀ : ℂ} (hz₀ : z₀ ≠ 0) {n
     exact ((reCLM.contDiff.comp_contDiffAt z₀ hL).div_const _).prodMk
       ((imCLM.contDiff.comp_contDiffAt z₀ hL).div_const _)
   · filter_upwards [eventually_ne_nhds hz₀] with z hz
-    have h : 2 * π * ((((L z).re / (2 * π) : ℝ) : ℂ) + (((L z).im / (2 * π) : ℝ) : ℂ) * I) =
-        L z := by
-      push_cast
-      field_simp
-      exact re_add_im (L z)
-    rw [cylinderExp_mk, h, exp_log_add_log_div hz₀ hz]
+    rw [cylinderExp_re_div_im_div, exp_log_add_log_div hz₀ hz]
 
 end Complex
 

@@ -242,6 +242,12 @@ theorem closedBall_subset_moebiusLogDomain : closedBall (0 : ℂ) ρ ⊆ A.moebi
     Complex.mem_slitPlane_of_norm_lt_one
       (norm_div_mul_lt_one (mem_closedBall_zero_iff.1 hw) fun _ ↦ denom_ne_zero hA)⟩
 
+/-- On the closed disc that `A` sends into `ℂ \ {0}`, the cylinder chart has the derivative
+`Matrix.GeneralLinearGroup.cylinderChartDeriv` within the disc. -/
+theorem hasFDerivWithinAt_cylinderChart {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
+    HasFDerivWithinAt A.cylinderChart (A.cylinderChartDeriv w) (closedBall (0 : ℂ) ρ) w :=
+  (hasFDerivAt_cylinderChart (closedBall_subset_moebiusLogDomain hA hw)).hasFDerivWithinAt
+
 /-- The facts about the entries of `A` and the two factors of
 `Matrix.GeneralLinearGroup.moebiusLog` that the proofs below share. -/
 private theorem ne_zero_of_mem {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
@@ -269,12 +275,7 @@ theorem smul_coe_eq_cylinderExp_cylinderChart {w : ℂ} (hw : w ∈ closedBall (
     A • (w : OnePoint ℂ) = ((Complex.cylinderExp
       ((A.cylinderChart w).1, ((A.cylinderChart w).2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) := by
   rw [OnePoint.smul_coe_of_ne_zero (denom_ne_zero hA hw), ← exp_moebiusLog hA hw,
-    Complex.cylinderExp_mk, cylinderChart_fst, cylinderChart_snd]
-  congr 2
-  have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  push_cast
-  field_simp
-  exact (Complex.re_add_im _).symm
+    cylinderChart_fst, cylinderChart_snd, Complex.cylinderExp_re_div_im_div]
 
 /-- The derivative of `Matrix.GeneralLinearGroup.moebiusLog` vanishes nowhere on the closed disc
 that `A` sends into `ℂ \ {0}`: it is `(ad - bc) / ((a w + b) (c w + d))`. -/

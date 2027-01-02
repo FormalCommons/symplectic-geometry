@@ -18622,7 +18622,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   smooth on an open `W ⊇ closure Ω`, `Ω` open with `closure Ω` compact,
   `ρ < c` on `Ω`, `ρ = c` on
   `frontier Ω`, and `ρ` strictly plurisubharmonic at every point of
-  `closure Ω`. There are `A` and `C` such that for every `t > A`, every
+  `closure Ω`. There are `A` and `C > 0` such that for every `t > A`, every
   `F₀ : M → ℂ` smooth on an open `U ⊇ closure Ω`, and every `b : M → ℝ`
   with `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x * ‖v‖ ^ 2` for `x ∈ Ω`,
   there is `H : M → ℂ`, `MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ)` on `Ω`, with
@@ -20761,10 +20761,10 @@ theorem IsWeinsteinStructure.pullback (hW : IsWeinsteinStructure ω X f)
 ```
 
 The lemmas of its proof already allow two models: Tau Ceti's
-`IsLocalDiffeomorph.isSymplectic_mpullback_iff`,
 `MDifferentiable.isCompleteVectorField_of_surjective` and
 `Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`, and the
-library's `IsLiouvilleVectorField.mpullback`,
+library's `IsSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph`,
+`IsLiouvilleVectorField.mpullback`,
 `IsLocalDiffeomorph.contMDiff_mpullback`, `IsGradientLike.mpullback`
 and `IsGeneralizedMorse.comp_isLocalDiffeomorph`, which replaces
 `IsGeneralizedMorse.comp_diffeomorph` in the proof. 27d uses it along

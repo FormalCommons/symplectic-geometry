@@ -96,7 +96,7 @@ private theorem exists_mdifferentiableOn_norm_sub_lt_of_lt_of_riemannian
       ∀ x, φ x ≤ c → ‖F x - H x‖ < ε := by
   -- The margin `κ`, and the cutoff `F₀` of `H`.
   obtain ⟨κ', hκ', hκ'c, hκ'U⟩ := exists_pos_sublevel_subset_of_isCompact_preimage_Icc
-    hφ.continuous hc (hφ.isProperMap.isCompact_preimage isCompact_Icc) (hU.mem_nhdsSet.2 hcU)
+    hφ.continuous hc (hφ.isCompact_preimage_Icc _ _) (hU.mem_nhdsSet.2 hcU)
   set κ := κ' / 2
   have hκ : 0 < κ := half_pos hκ'
   have hκκ' : κ < κ' := half_lt_self hκ'
