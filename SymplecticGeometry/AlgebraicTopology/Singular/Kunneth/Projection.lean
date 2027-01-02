@@ -94,7 +94,7 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyMap_fst_eq_zero {p q n
         (R ⊗ S) n = 0 := by
   let t : Y ⟶ of PUnit.{u + 1} := ofHom (ContinuousMap.const Y PUnit.unit)
   have hnat := singularHomologyCrossRelPair_naturality X Y A ∅ R S p q n h (A' := A)
-    (B' := (∅ : Set (of PUnit.{u + 1}))) (𝟙 X)
+    (B' := ∅) (𝟙 X)
     (fun _ h ↦ h) t (fun _ h ↦ h)
   -- `H_q(PUnit, ∅; S)` vanishes, as `H_q(PUnit; S)` does.
   have hz : IsZero ((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularHomology S q) :=

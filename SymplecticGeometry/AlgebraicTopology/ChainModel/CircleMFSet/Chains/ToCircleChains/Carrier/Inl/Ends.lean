@@ -32,12 +32,13 @@ homotopy relation of the chain homotopy $H^{\mathrm{rad}}$.
   (`singularChainComplexMap_totalCellUnitCircleMap_comp_modelThomCapMap_eq_zero`):
   on the unit circle, $K_\sigma$ factors through the inclusion of the unit circle bundle
   (`SymplecticGeometry.CircleMFSet.lineBundleModelMap_comp_totalCellUnitCircleMap`, for maps of
-  pairs `ofSubsetMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst`), on whose
+  pairs `ofSubsetEmptyMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst`), on whose
   chains the Thom cochain vanishes
   (`SymplecticGeometry.circleBorel.chainComplexMap_sphereBundleIncl_comp_thomCochain`), so that
   `TopPair.singularChainComplexMap_comp_absolutePushforwardCapChainMap_eq_zero` applies.
 * At the end $t = 0$, `totalCellZeroMap` is the first projection followed by the zero section
-  $\iota_0 : p \mapsto (p, 0)$ (`SymplecticGeometry.CircleMFSet.ofSubsetMap_totalCellZeroMap`), so
+  $\iota_0 : p \mapsto (p, 0)$
+  (`SymplecticGeometry.CircleMFSet.ofSubsetEmptyMap_totalCellZeroMap`), so
   $A$ on the chain pushed forward along it is
   `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap`
   of the chain pushed forward along the first projection
@@ -85,18 +86,14 @@ pull-back $K_\sigma^*\tau$ of the Thom cochain along the model map and pushing f
 first projection, is the zero chain map. -/
 theorem singularChainComplexMap_totalCellUnitCircleMap_comp_modelThomCapMap_eq_zero :
     TopPair.singularChainComplexMap
-        (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
-          (B := (∅ : Set (Y.circleCell i).total))
-          (Y := TopCat.of (Y.base.cell i × ℂ))
-          (B' := (∅ : Set (Y.base.cell i × ℂ)))
-          (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _))
+        (TopPair.ofSubsetEmptyMap (totalCellUnitCircleMap Y i))
         (ModuleCat.of R R) ≫
       modelThomCapMap P e σ R = 0 := by
   rw [modelThomCapMap_def]
   refine TopPair.singularChainComplexMap_comp_absolutePushforwardCapChainMap_eq_zero _ _ _ _ _ _ ?_
   -- On the unit circle, the model map is `ψ` followed by the inclusion of the circle bundle.
   rw [← Category.assoc, ← comp_f, ← Functor.map_comp, ← Functor.map_comp,
-    ofSubsetMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst,
+    ofSubsetEmptyMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst,
     Functor.map_comp, Functor.map_comp, comp_f, Category.assoc,
     chainComplexMap_sphereBundleIncl_comp_thomCochain, Limits.comp_zero]
 
@@ -117,11 +114,7 @@ theorem singularChainsIsoOfIsEmpty_inv_modelThomCapMap_totalCellZeroMap (m : ℕ
           (i := m) (by simp)).hom.hom
         (((modelThomCapMap P e σ R).f (m + 2)).hom
           (((TopPair.singularChainComplexMap
-            (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
-              (B := (∅ : Set (Y.circleCell i).total))
-              (Y := TopCat.of (Y.base.cell i × ℂ))
-              (B' := (∅ : Set (Y.base.cell i × ℂ)))
-              (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _))
+            (TopPair.ofSubsetEmptyMap (totalCellZeroMap Y i))
             (ModuleCat.of R R)).f (m + 2)).hom
             (((TopPair.singularChainComplexπ
               (TopPair.ofSubsetEmpty (Y.circleCell i).total)
@@ -135,14 +128,10 @@ theorem singularChainsIsoOfIsEmpty_inv_modelThomCapMap_totalCellZeroMap (m : ℕ
   -- space of a pair, which agree only up to unfolding, so these rewrites are up to instances.
   rw [lineBundleModelThomCap_apply, ← TopPair.ofSubsetEmptyZeroSection_fst]
   erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply]
-  rw [← TopPair.ofSubsetMap_fst (X := TopCat.of (Y.circleCell i).total)
-    (B := (∅ : Set (Y.circleCell i).total))
-    (Y := TopCat.of (Y.base.cell i))
-    (B' := (∅ : Set (Y.base.cell i)))
-    (TopCat.ofHom (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i)))
-    (Set.mapsTo_empty _ _)]
+  rw [← TopPair.ofSubsetEmptyMap_fst
+    (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i))]
   erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply]
-  rw [ofSubsetMap_totalCellZeroMap, TopPair.singularChainComplexMap_comp, comp_f,
+  rw [ofSubsetEmptyMap_totalCellZeroMap, TopPair.singularChainComplexMap_comp, comp_f,
     ModuleCat.hom_comp, LinearMap.comp_apply]
 
 end CircleMFSet
