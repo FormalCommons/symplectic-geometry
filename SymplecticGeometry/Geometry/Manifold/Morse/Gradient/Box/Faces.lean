@@ -29,7 +29,7 @@ near the stable and the unstable factor.
 
 The argument is the second-order Taylor expansion of `f ∘ q.symm` at `0`. The second derivative
 `H` of `f` read in the extended chart at `a` is positive definite on the range of `P`
-(`IsManifoldNondegenerateCriticalPoint.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient`):
+(`IsManifoldNondegenerateCriticalPoint.exists_pos_mul_norm_sq_le_criticalHessian_of_neg_mgradient`):
 the Hessian of `-f` is a Lyapunov form of `A`, so it is negative definite on the stable subspace
 (`ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`). Since `q` is tangent to the extended
 chart at `a`, `f (q.symm z) - f a = H z z / 2 + o(‖z‖²)`
@@ -82,7 +82,12 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
   set e := extChartAt 𝓘(ℝ, E) a
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e a)
   obtain ⟨c, hc, hcH⟩ :=
-    ha.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient g hA hP hAP hα hs hu
+    ha.exists_pos_mul_norm_sq_le_criticalHessian_of_neg_mgradient g hA hP hAP hα hs hu
+  replace hcH (v : E) : c * ‖P v‖ ^ 2 ≤ H (P v) (P v) := by
+    have h := hcH v
+    rw [criticalHessian_def] at h
+    -- The two sides differ only in reading `E` as the tangent space at `a`.
+    exact h
   have hφ := (isManifoldNondegenerateCriticalPoint_iff _).1 ha
   -- `q` read against the chart at `a`, and its inverse, tangent to the identity at `0`.
   set χ := (chartAt E a).symm.trans q
