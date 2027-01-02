@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
+public import SymplecticGeometry.Geometry.Manifold.Instances.Icc
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -27,6 +28,10 @@ smooth in `(t, x)`, whose member at each time `t` is a Weinstein domain at a lev
 `SymplecticGeometry.IsWeinsteinDomain` asks only that the function be generalized Morse on the
 interior, the members may have birth–death critical points.
 
+Two triples on compact manifolds `W₀` and `W₁` are *deformation equivalent* Weinstein domains when
+a deformation of Weinstein domains, on a third compact manifold, has ends isomorphic to them. This
+relation is reflexive on Weinstein domains, symmetric and transitive.
+
 ## Main declarations
 
 * `SymplecticGeometry.IsWeinsteinDomainIso`: the predicate that `Φ` carries `(σ, Y, f)` to
@@ -43,6 +48,11 @@ interior, the members may have birth–death critical points.
   and `SymplecticGeometry.IsWeinsteinDeformation.pullback`: the constant family of a Weinstein
   domain, a smooth reparametrization or the reversal of a deformation, and its pull-back along a
   diffeomorphism are deformations.
+* `SymplecticGeometry.IsWeinsteinDeformation.trans`: two deformations that meet concatenate, by
+  `SymplecticGeometry.collaredConcat`, to a deformation.
+* `SymplecticGeometry.WeinsteinDeformationEquivalent`: deformation equivalence of Weinstein
+  domains, with `SymplecticGeometry.weinsteinDeformationEquivalent_def` and the theorems
+  `SymplecticGeometry.WeinsteinDeformationEquivalent.refl`, `symm` and `trans`.
 
 ## Implementation notes
 
@@ -62,6 +72,15 @@ adapt those of `SymplecticGeometry.IsWeinsteinHomotopy.refl`, `comp`, `symm` and
 need no smoothness, and a deformation has no condition at infinity. The pulled-back fields
 stay jointly smooth by `Diffeomorph.contMDiff_family_mpullback`. The members of a pull-back
 are Weinstein domains by `SymplecticGeometry.IsWeinsteinDomain.of_iso`.
+
+The concatenation `SymplecticGeometry.IsWeinsteinDeformation.trans` adapts
+`SymplecticGeometry.IsWeinsteinHomotopy.trans`, without the regular barriers. Its time maps are
+Tau Ceti's collared halves, stationary near the seam, so the concatenated family stays smooth
+without a further reparametrization. For `SymplecticGeometry.WeinsteinDeformationEquivalent.trans`
+the second deformation is pulled back to the manifold of the first along the composite of the
+isomorphisms at the common end; it then starts exactly where the first ends, and no connecting
+segment is needed. `symm` pulls the deformation back to `W₁`, so that the manifold stays in the
+universe of the first triple.
 
 ## References
 
@@ -272,9 +291,152 @@ theorem pullback (h : IsWeinsteinDeformation σ Y f c)
     Φ.contMDiff_family_mpullback h.contMDiff_field le_rfl, h.contMDiff_function.comp hΦ,
     fun t ↦ (h.isWeinsteinDomain t).of_iso ⟨rfl, rfl, rfl⟩⟩
 
+/-- **Concatenation of deformations.** Two deformations of Weinstein domains on `W`, the second
+starting where the first ends, concatenate to a deformation
+`t ↦ (collaredConcat σ σ' t, collaredConcat Y Y' t, collaredConcat f f' t)`, at the levels
+`collaredConcat c c'`. The levels need not agree at the seam. -/
+protected theorem trans {σ' : unitInterval → SmoothTwoForm (𝓡∂ (n + 1)) W}
+    {Y' : unitInterval → (x : W) → TangentSpace (𝓡∂ (n + 1)) x} {f' : unitInterval → W → ℝ}
+    {c' : unitInterval → ℝ} (h : IsWeinsteinDeformation σ Y f c)
+    (h' : IsWeinsteinDeformation σ' Y' f' c') (hσ : σ 1 = σ' 0) (hY : Y 1 = Y' 0)
+    (hf : f 1 = f' 0) :
+    IsWeinsteinDeformation (collaredConcat σ σ') (collaredConcat Y Y') (collaredConcat f f')
+      (collaredConcat c c') where
+  isSmoothFamily := h.isSmoothFamily.glue_collaredHalves h'.isSmoothFamily hσ
+  contMDiff_field := h.contMDiff_field.glue_collaredConcat
+    (g := fun Z x ↦ (⟨x, Z x⟩ : TangentBundle (𝓡∂ (n + 1)) W)) h'.contMDiff_field hY le_rfl
+  contMDiff_function := h.contMDiff_function.glue_collaredConcat (g := fun g x ↦ g x)
+    h'.contMDiff_function hf le_rfl
+  isWeinsteinDomain t := by
+    simp only [collaredConcat_def]
+    split_ifs
+    exacts [h.isWeinsteinDomain _, h'.isWeinsteinDomain _]
+
 end IsWeinsteinDeformation
 
 end Deformation
+
+section Equivalent
+
+universe u v w
+
+variable {W₀ : Type u} [TopologicalSpace W₀] [ChartedSpace (EuclideanHalfSpace (n + 1)) W₀]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W₀]
+  {W₁ : Type v} [TopologicalSpace W₁] [ChartedSpace (EuclideanHalfSpace (n + 1)) W₁]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W₁]
+  {W₂ : Type w} [TopologicalSpace W₂] [ChartedSpace (EuclideanHalfSpace (n + 1)) W₂]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W₂]
+
+/-- Two triples `(σ₀, Y₀, f₀)` at level `c₀` on `W₀` and `(σ₁, Y₁, f₁)` at level `c₁` on `W₁`,
+manifolds with boundary of the same dimension, are **deformation equivalent** Weinstein domains
+when some compact manifold `W`, in the universe of `W₀`, carries a deformation of Weinstein
+domains `t ↦ (σ t, Y t, f t)` at levels `c t` whose member at `t = 0` is carried to
+`(σ₀, Y₀, f₀)` by an isomorphism `W → W₀`, with `c 0 = c₀`, and whose member at `t = 1` is
+carried to `(σ₁, Y₁, f₁)` by an isomorphism `W → W₁`, with `c 1 = c₁`. -/
+def WeinsteinDeformationEquivalent (σ₀ : SmoothTwoForm (𝓡∂ (n + 1)) W₀)
+    (Y₀ : (x : W₀) → TangentSpace (𝓡∂ (n + 1)) x) (f₀ : W₀ → ℝ) (c₀ : ℝ)
+    (σ₁ : SmoothTwoForm (𝓡∂ (n + 1)) W₁) (Y₁ : (x : W₁) → TangentSpace (𝓡∂ (n + 1)) x)
+    (f₁ : W₁ → ℝ) (c₁ : ℝ) : Prop :=
+  ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
+    (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+    (σ : unitInterval → SmoothTwoForm (𝓡∂ (n + 1)) W)
+    (Y : unitInterval → (x : W) → TangentSpace (𝓡∂ (n + 1)) x) (f : unitInterval → W → ℝ)
+    (c : unitInterval → ℝ) (Φ₀ : W ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W₀)
+    (Φ₁ : W ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W₁),
+    IsWeinsteinDeformation σ Y f c ∧ IsWeinsteinDomainIso Φ₀ (σ 0) (Y 0) (f 0) σ₀ Y₀ f₀ ∧
+      c 0 = c₀ ∧ IsWeinsteinDomainIso Φ₁ (σ 1) (Y 1) (f 1) σ₁ Y₁ f₁ ∧ c 1 = c₁
+
+variable {σ₀ : SmoothTwoForm (𝓡∂ (n + 1)) W₀} {Y₀ : (x : W₀) → TangentSpace (𝓡∂ (n + 1)) x}
+  {f₀ : W₀ → ℝ} {c₀ : ℝ}
+  {σ₁ : SmoothTwoForm (𝓡∂ (n + 1)) W₁} {Y₁ : (x : W₁) → TangentSpace (𝓡∂ (n + 1)) x}
+  {f₁ : W₁ → ℝ} {c₁ : ℝ}
+  {σ₂ : SmoothTwoForm (𝓡∂ (n + 1)) W₂} {Y₂ : (x : W₂) → TangentSpace (𝓡∂ (n + 1)) x}
+  {f₂ : W₂ → ℝ} {c₂ : ℝ}
+
+/-- The definition of `SymplecticGeometry.WeinsteinDeformationEquivalent`, unfolded. -/
+theorem weinsteinDeformationEquivalent_def :
+    WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₁ Y₁ f₁ c₁ ↔
+      ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
+        (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+        (σ : unitInterval → SmoothTwoForm (𝓡∂ (n + 1)) W)
+        (Y : unitInterval → (x : W) → TangentSpace (𝓡∂ (n + 1)) x) (f : unitInterval → W → ℝ)
+        (c : unitInterval → ℝ) (Φ₀ : W ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W₀)
+        (Φ₁ : W ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W₁),
+        IsWeinsteinDeformation σ Y f c ∧ IsWeinsteinDomainIso Φ₀ (σ 0) (Y 0) (f 0) σ₀ Y₀ f₀ ∧
+          c 0 = c₀ ∧ IsWeinsteinDomainIso Φ₁ (σ 1) (Y 1) (f 1) σ₁ Y₁ f₁ ∧ c 1 = c₁ :=
+  Iff.rfl
+
+namespace WeinsteinDeformationEquivalent
+
+/-- The first of two deformation equivalent triples is a Weinstein domain. -/
+theorem isWeinsteinDomain_left (h : WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₁ Y₁ f₁ c₁) :
+    IsWeinsteinDomain σ₀ Y₀ f₀ c₀ := by
+  obtain ⟨W, _, _, _, _, σ, Y, f, c, Φ₀, Φ₁, hD, h₀, rfl, -⟩ := h
+  exact (hD.isWeinsteinDomain 0).of_iso h₀.symm
+
+/-- The second of two deformation equivalent triples is a Weinstein domain. -/
+theorem isWeinsteinDomain_right (h : WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₁ Y₁ f₁ c₁) :
+    IsWeinsteinDomain σ₁ Y₁ f₁ c₁ := by
+  obtain ⟨W, _, _, _, _, σ, Y, f, c, Φ₀, Φ₁, hD, -, -, h₁, rfl⟩ := h
+  exact (hD.isWeinsteinDomain 1).of_iso h₁.symm
+
+/-- The manifold of the first of two deformation equivalent triples is compact. -/
+theorem compactSpace_left (h : WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₁ Y₁ f₁ c₁) :
+    CompactSpace W₀ := by
+  obtain ⟨W, _, _, _, _, σ, Y, f, c, Φ₀, -⟩ := h
+  exact Φ₀.toHomeomorph.compactSpace
+
+/-- The manifold of the second of two deformation equivalent triples is compact. -/
+theorem compactSpace_right (h : WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₁ Y₁ f₁ c₁) :
+    CompactSpace W₁ := by
+  obtain ⟨W, _, _, _, _, σ, Y, f, c, Φ₀, Φ₁, -⟩ := h
+  exact Φ₁.toHomeomorph.compactSpace
+
+/-- **Reflexivity.** A Weinstein domain on a compact manifold is deformation equivalent to
+itself, by its constant deformation. -/
+protected theorem refl [CompactSpace W₀] (hW : IsWeinsteinDomain σ₀ Y₀ f₀ c₀) :
+    WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₀ Y₀ f₀ c₀ :=
+  ⟨W₀, _, _, _, ‹_›, _, _, _, _, Diffeomorph.refl _ W₀ ∞, Diffeomorph.refl _ W₀ ∞,
+    IsWeinsteinDeformation.refl hW, IsWeinsteinDomainIso.refl σ₀ Y₀ f₀, rfl,
+    IsWeinsteinDomainIso.refl σ₀ Y₀ f₀, rfl⟩
+
+/-- **Symmetry.** Deformation equivalence of Weinstein domains is symmetric: pull the deformation
+back to `W₁` and run it backwards. -/
+protected theorem symm (h : WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₁ Y₁ f₁ c₁) :
+    WeinsteinDeformationEquivalent σ₁ Y₁ f₁ c₁ σ₀ Y₀ f₀ c₀ := by
+  obtain ⟨W, _, _, _, _, σ, Y, f, c, Φ₀, Φ₁, hD, h₀, rfl, h₁, rfl⟩ := h
+  have : CompactSpace W₁ := Φ₁.toHomeomorph.compactSpace
+  refine ⟨W₁, _, _, _, ‹_›, _, _, _, _, Φ₁.symm.trans Φ₁, Φ₁.symm.trans Φ₀,
+    (hD.pullback Φ₁.symm).symm, ?_, by rw [unitInterval.symm_zero], ?_,
+    by rw [unitInterval.symm_one]⟩
+  · rw [unitInterval.symm_zero]
+    exact IsWeinsteinDomainIso.trans ⟨rfl, rfl, rfl⟩ h₁
+  · rw [unitInterval.symm_one]
+    exact IsWeinsteinDomainIso.trans ⟨rfl, rfl, rfl⟩ h₀
+
+/-- **Transitivity.** Deformation equivalence of Weinstein domains is transitive: pull the second
+deformation back along the composite of the isomorphisms at the common end, so that it starts
+where the first deformation ends, and concatenate the two by `SymplecticGeometry.collaredConcat`.
+-/
+protected theorem trans (h : WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₁ Y₁ f₁ c₁)
+    (h' : WeinsteinDeformationEquivalent σ₁ Y₁ f₁ c₁ σ₂ Y₂ f₂ c₂) :
+    WeinsteinDeformationEquivalent σ₀ Y₀ f₀ c₀ σ₂ Y₂ f₂ c₂ := by
+  obtain ⟨W, _, _, _, _, σ, Y, f, c, Φ₀, Φ₁, hD, h₀, rfl, h₁, -⟩ := h
+  obtain ⟨W', _, _, _, _, σ', Y', f', c', Ψ₁, Ψ₂, hD', h₁', -, h₂', rfl⟩ := h'
+  -- The isomorphism `Θ` from the end of the first deformation to the start of the second.
+  have hΘ : IsWeinsteinDomainIso (Φ₁.trans Ψ₁.symm) (σ 1) (Y 1) (f 1) (σ' 0) (Y' 0) (f' 0) :=
+    h₁.trans h₁'.symm
+  refine ⟨W, _, _, _, ‹_›, _, _, _, _, Φ₀, (Φ₁.trans Ψ₁.symm).trans Ψ₂,
+    hD.trans (hD'.pullback (Φ₁.trans Ψ₁.symm)) hΘ.mpullback_form.symm hΘ.mpullback_field.symm
+      hΘ.comp_function.symm, ?_, collaredConcat_zero c _, ?_, collaredConcat_one _ c'⟩
+  · rw [collaredConcat_zero, collaredConcat_zero, collaredConcat_zero]
+    exact h₀
+  · rw [collaredConcat_one, collaredConcat_one, collaredConcat_one]
+    exact IsWeinsteinDomainIso.trans ⟨rfl, rfl, rfl⟩ h₂'
+
+end WeinsteinDeformationEquivalent
+
+end Equivalent
 
 end SymplecticGeometry
 
