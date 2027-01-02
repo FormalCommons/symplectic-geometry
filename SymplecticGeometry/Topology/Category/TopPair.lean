@@ -54,7 +54,7 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   with its subset typed `∅ : Set T` so that point lemmas about maps of pairs out of it or into it
   stay in `simp` normal form, with its ambient space (`TopPair.ofSubsetEmpty_fst`) and the
   instance `TopPair.isEmpty_ofSubsetEmpty_snd` saying that its subspace is empty. Mathlib's
-  `TopPair.ofTopCat` is the same pair with the empty type as subspace; this one is a pair
+  `TopPair.ofTopCat` is an isomorphic pair, with the empty type as subspace; this one is a pair
   `TopPair.ofSubset`, so the maps of pairs built from subsets apply.
 * `TopPair.ofSubsetEmptyFst` and `TopPair.ofSubsetEmptyZeroSection`: the first projection
   `X × V → X` and the zero section `x ↦ (x, 0)`, as maps of pairs with empty subspaces, with
@@ -460,6 +460,7 @@ abbrev ofSubsetEmpty : TopPair.{w} :=
   ofSubset (X := TopCat.of T) (∅ : Set T)
 
 /-- The ambient space of the pair `(T, ∅)` is `T`. -/
+@[simp]
 theorem ofSubsetEmpty_fst : (ofSubsetEmpty T).fst = TopCat.of T := (rfl)
 
 /-- The subspace of the pair `(T, ∅)` is empty. -/

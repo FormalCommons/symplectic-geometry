@@ -113,8 +113,9 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain (m : 
         (((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
           (m + 2) (m + 3) y) =
       (TopPair.singularChainComplexMap
-          (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total) (B := ∅)
-            (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+          (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+            (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+            (B' := (∅ : Set (Y.base.cell i × ℂ)))
             (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _))
           (ModuleCat.of R R)).f (m + 2) y -
         ((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
@@ -122,8 +123,9 @@ theorem singularChains_d_singularChainsIsoOfIsEmpty_inv_radialThomCapChain (m : 
           (((TopPair.ofSubsetEmpty (Y.circleCell i).total).singularChainComplex
             (ModuleCat.of R R)).d (m + 2) (m + 1) y) -
         (TopPair.singularChainComplexMap
-          (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total) (B := ∅)
-            (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+          (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+            (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+            (B' := (∅ : Set (Y.base.cell i × ℂ)))
             (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _))
           (ModuleCat.of R R)).f (m + 2) y := fun y ↦ by
     rw [((totalCellRadialPairHomotopy Y i).singularChainComplexMap

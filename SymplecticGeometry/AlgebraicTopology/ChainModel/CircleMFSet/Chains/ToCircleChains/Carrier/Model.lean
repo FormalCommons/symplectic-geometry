@@ -506,11 +506,13 @@ theorem ofSubsetEmptyZeroSection_comp_lineBundleModelPairMap :
 `totalCellZeroMap`, $(p, a) \mapsto (p, 0)$, is the first projection of the total cell followed by
 the zero section `TopPair.ofSubsetEmptyZeroSection` of $\mathrm{cell}(i) \times \mathbb C$. -/
 theorem ofSubsetMap_totalCellZeroMap :
-    TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total) (B := ∅)
-        (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+    TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+        (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+        (B' := (∅ : Set (Y.base.cell i × ℂ)))
         (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _) =
-      TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total) (B := ∅)
-          (B' := (∅ : Set (TopCat.of (Y.base.cell i))))
+      TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+          (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i))
+          (B' := (∅ : Set (Y.base.cell i)))
           (TopCat.ofHom (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i)))
           (Set.mapsTo_empty _ _) ≫
         TopPair.ofSubsetEmptyZeroSection (Y.base.cell i) ℂ := by
@@ -525,8 +527,9 @@ component $\psi$ of the pair of `σ` and $e_i$ followed by the inclusion `sphere
 unit circle bundle: `lineBundleModelMap_comp_totalCellUnitCircleMap` for maps of pairs. -/
 theorem ofSubsetMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst :
     TopPair.Hom.fst
-        (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total) (B := ∅)
-          (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+        (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+          (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+          (B' := (∅ : Set (Y.base.cell i × ℂ)))
           (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _)) ≫
       TopPair.Hom.fst (lineBundleModelPairMap P e σ) =
         TopCat.ofHom (Y := ((circleBorel.total ⋙ CirclePair.forget).obj P).fst)

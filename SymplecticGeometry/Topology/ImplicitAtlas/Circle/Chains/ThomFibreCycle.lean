@@ -288,8 +288,7 @@ omit [IsEmpty (forget.obj P).snd] in
 private lemma singularChainComplexMap_orbitPairMap_f_orbitCycle {R : Type u} [Ring R]
     (w : circle.orientation ⊤) :
     (TopPair.singularChainComplexMap (orbitPairMap v) (ModuleCat.of R R)).f 1
-        (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-            (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+        (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
           (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) =
       ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)).f 1
         (orbitCycle (forget.obj (total.obj P)).fst R v w) := by
@@ -326,16 +325,14 @@ theorem singularChainComplexMap_fiberEquivThomPairMap_f_modelThomCycle
   -- The images of the two point chains.
   have hb : (TopPair.singularChainComplexMap (fiberEquivThomPairMap P v) (ModuleCat.of R R)).f 2
       ((TopPair.singularChainComplexMap pointToZero.{u} (ModuleCat.of R R)).f 2
-        (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-            (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+        (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
           (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w))) =
       (TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R)).f 2
         ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R)).f 2
           (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 2
             (singularFibrePointChain R P v w))) := by
     have e := congrArg (fun φ ↦ (TopPair.singularChainComplexMap φ (ModuleCat.of R R)).f 2
-      (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-          (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+      (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
           (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w)))
       (pointToZero_comp_fiberEquivThomPairMap v)
     simp only [TopPair.singularChainComplexMap_comp, comp_f, ModuleCat.comp_apply] at e

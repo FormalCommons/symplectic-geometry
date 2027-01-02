@@ -225,14 +225,12 @@ def modelThomCycle :
         (ModuleCat.of R R)).X 2 :=
   -(((unitCircleHomotopy.{u}.singularChainComplexMap
         (ModuleCat.of R R)).hom 1 2).hom.toAddMonoidHom.comp <|
-      (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-          (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+      (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
         (ModuleCat.of R R)).f 1).hom.toAddMonoidHom.comp
         (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩)) +
     (((TopPair.singularChainComplexMap pointToZero.{u}
         (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp <|
-      (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-          (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+      (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
         (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp
         (orbitCyclePointChain R (TopCat.of PUnit.{u + 1})))
 
@@ -241,12 +239,10 @@ variable {R}
 theorem modelThomCycle_apply (w : circle.orientation ⊤) :
     modelThomCycle R w =
       -(unitCircleHomotopy.{u}.singularChainComplexMap (ModuleCat.of R R)).hom 1 2
-          (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-              (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+          (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
             (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) +
         (TopPair.singularChainComplexMap pointToZero.{u} (ModuleCat.of R R)).f 2
-          (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-              (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+          (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
             (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w)) :=
   (rfl)
 
@@ -258,11 +254,9 @@ theorem d_modelThomCycle (w : circle.orientation ⊤) :
       (ModuleCat.of R R)).d 2 1 (modelThomCycle R w) = 0 := by
   refine (TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f (ModuleCat.of R R)
     unitCircleHomotopy (n := 1)
-    (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-        (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+    (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
       (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w))
-    (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-        (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+    (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
       (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w))
     ((Hom.comm_apply _ 1 0 _).trans <| by
       exact (congrArg _ (singularChains_d_orbitCycle (Y := TopCat.of (ULift.{u} Circle)) (R := R)
