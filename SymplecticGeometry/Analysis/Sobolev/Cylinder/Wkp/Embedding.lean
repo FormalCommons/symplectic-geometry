@@ -9,7 +9,7 @@ public import SymplecticGeometry.Analysis.Sobolev.Cylinder.Wkp.Basic
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Embedding
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
-import SymplecticGeometry.MeasureTheory.Function.ConvergenceInMeasure
+import SymplecticGeometry.Data.ENNReal.Real
 import Mathlib.Analysis.Normed.Operator.Extend
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Calculus.PeriodicDeriv
@@ -17,6 +17,7 @@ import TauCeti.Analysis.Sobolev.Local.Norm.ContDiff
 import TauCeti.Analysis.Sobolev.Local.SobolevEmbedding
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
+import TauCeti.MeasureTheory.Function.Lp.Closed
 import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 
 /-!
@@ -41,13 +42,14 @@ smooth test sections to the inclusions `W^{k+1,p} ⊂ W^{1,r}` and `W^{k,p} ⊂ 
 * `SymplecticGeometry.CylinderSobolev.exists_eLpNorm_stripMeasure_le_mul_eLpNorm_iteratedJet` and
   `SymplecticGeometry.CylinderSobolev.exists_eLpNorm_iteratedJet_one_stripMeasure_le_mul`: the
   same bounds on the whole strip `ℝ × [0, 1]`, for smooth test sections.
+* `SymplecticGeometry.CylinderSobolev.Wkp.inclusionLpL F p r k : Wkp F p k →L[ℝ] Lp F r _`,
+  which sends the class of a smooth test section to its class in `L^r` (`inclusionLpL_toWkp`),
+  agrees with the value (`inclusionLpL_ae_eq`) and is injective (`inclusionLpL_injective`), for
+  `1 ≤ p ≤ r < ∞` with `p⁻¹ - k / 2 ≤ r⁻¹`.
 * `SymplecticGeometry.CylinderSobolev.Wkp.inclusionL F p r k : Wkp F p (k + 1) →L[ℝ] W1p F r`,
-  which sends the class of a smooth test section to its class in `W^{1,r}` (`inclusionL_toWkp`),
-  agrees with the value (`valueL_inclusionL_ae_eq`) and is injective (`inclusionL_injective`),
-  for `1 ≤ p ≤ r < ∞` with `p⁻¹ - k / 2 ≤ r⁻¹`.
-* `SymplecticGeometry.CylinderSobolev.Wkp.inclusionLpL F p r k : Wkp F p k →L[ℝ] Lp F r _`, the
-  same one order down with values in `L^r` (`inclusionLpL_toWkp`, `inclusionLpL_ae_eq`,
-  `inclusionLpL_injective`).
+  the same one order up with values in `W^{1,r}` (`inclusionL_toWkp`): its value is
+  `inclusionLpL F p r (k + 1)` (`valueL_inclusionL`), so it agrees with the value
+  (`valueL_inclusionL_ae_eq`) and is injective (`inclusionL_injective`).
 
 ## Proof
 
@@ -73,9 +75,10 @@ On the strip, the window bounds are summed over the windows `W_n`, `n ∈ ℤ`
 `Cylinder/Window.lean`), by Minkowski's inequality in `ℓ^r` and `ℓᵖ ⊂ ℓ^r`. The inclusions
 extend these bounds from the dense classes of the test sections (`Wkp.denseRange_toWkp`) by
 `LinearMap.extendOfNorm`, as Tau Ceti's `TauCeti.CylinderSobolev.continuousValue` is built.
-Agreement with the value is a closed condition
-(`MeasureTheory.Lp.isClosed_setOf_coeFn_ae_eq_of_continuous`) that holds on the test sections,
-and gives injectivity with `Wkp.toLpL_injective`.
+For `inclusionLpL`, agreement with the value is a closed condition, by Tau Ceti's
+`TauCeti.isClosed_setOf_ae_eq_apply_apply`, that holds on the test sections, and gives
+injectivity with `Wkp.toLpL_injective`. The maps `valueL r ∘ inclusionL` and `inclusionLpL` are
+continuous and agree on the test sections, so they are equal.
 
 Sobolev embeddings for maps on surfaces are treated in [McDuffSalamon2012, Appendix B.1].
 
@@ -90,23 +93,6 @@ public section
 open MeasureTheory Metric Set
 open TauCeti.StripSobolev (stripMeasure)
 open scoped ENNReal NNReal
-
-namespace ENNReal
-
-/-- The exponent condition `p⁻¹ - k / 2 ≤ r⁻¹` in `ℝ≥0∞`, with `r ≠ 0`, gives
-`p⁻¹ - r⁻¹ ≤ k / 2` in `ℝ` for the real exponents `p.toNNReal` and `r.toNNReal`. -/
-theorem toNNReal_inv_sub_toNNReal_inv_le_of_inv_sub_le {p r : ℝ≥0∞} {k : ℕ} (hr : r ≠ 0)
-    (hk : p⁻¹ - k / 2 ≤ r⁻¹) : (p.toNNReal : ℝ)⁻¹ - (r.toNNReal : ℝ)⁻¹ ≤ k / 2 := by
-  have hk' : p⁻¹ ≤ r⁻¹ + k / 2 := tsub_le_iff_right.1 hk
-  have hfin : r⁻¹ + (k : ℝ≥0∞) / 2 ≠ ∞ :=
-    add_ne_top.2 ⟨inv_ne_top.2 hr, div_ne_top (by simp) (by simp)⟩
-  have h := toReal_mono hfin hk'
-  rw [toReal_add (inv_ne_top.2 hr) (div_ne_top (by simp) (by simp)),
-    toReal_inv, toReal_inv, toReal_div] at h
-  simp only [coe_toNNReal_eq_toReal, toReal_natCast, toReal_ofNat] at h ⊢
-  linarith
-
-end ENNReal
 
 namespace SymplecticGeometry.CylinderSobolev
 
@@ -285,7 +271,9 @@ theorem exists_eLpNorm_stripMeasure_le_mul_eLpNorm_iteratedJet [FiniteDimensiona
   have hr0 : r ≠ 0 := (one_pos.trans_le (hp.trans hpr)).ne'
   obtain ⟨C, hC⟩ := exists_eLpNorm_le_mul_add_eLpNorm_iteratedJet (F := F) (p := p.toNNReal)
     (r := r.toNNReal) (k := k) (by simpa [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hpt] using hp)
-    (ENNReal.toNNReal_mono hr hpr) (ENNReal.toNNReal_inv_sub_toNNReal_inv_le_of_inv_sub_le hr0 hk)
+    (ENNReal.toNNReal_mono hr hpr)
+    (by simpa [ENNReal.coe_toNNReal_eq_toReal] using
+      ENNReal.toReal_inv_sub_toReal_inv_le_of_inv_sub_le hr0 hk)
   refine ⟨3 * C, fun ξ hξ ↦ ?_⟩
   have hξk := contDiff_of_mem_smoothTestSection hξ k
   rw [ENNReal.coe_toNNReal hpt, ENNReal.coe_toNNReal hr] at hC
@@ -307,7 +295,9 @@ theorem exists_eLpNorm_iteratedJet_one_stripMeasure_le_mul [FiniteDimensional �
   have hr0 : r ≠ 0 := (one_pos.trans_le (hp.trans hpr)).ne'
   obtain ⟨C, hC⟩ := exists_eLpNorm_iteratedJet_one_le_mul_add (F := F) (p := p.toNNReal)
     (r := r.toNNReal) (k := k) (by simpa [← ENNReal.coe_le_coe, ENNReal.coe_toNNReal hpt] using hp)
-    (ENNReal.toNNReal_mono hr hpr) (ENNReal.toNNReal_inv_sub_toNNReal_inv_le_of_inv_sub_le hr0 hk)
+    (ENNReal.toNNReal_mono hr hpr)
+    (by simpa [ENNReal.coe_toNNReal_eq_toReal] using
+      ENNReal.toReal_inv_sub_toReal_inv_le_of_inv_sub_le hr0 hk)
   refine ⟨3 * C, fun ξ hξ ↦ ?_⟩
   have hξk := contDiff_of_mem_smoothTestSection hξ (k + 1)
   rw [ENNReal.coe_toNNReal hpt, ENNReal.coe_toNNReal hr] at hC
@@ -353,49 +343,6 @@ private theorem exists_norm_firstOrderL_toWkp_le (hpr : p ≤ r) (hr : r ≠ ∞
   rw [ENNReal.toReal_mul, ENNReal.coe_toReal]
 
 variable (F p r k) in
-/-- **The Sobolev inclusion `W^{k+1,p} ⊂ W^{1,r}` of the cylinder.** For `F` finite-dimensional,
-`1 ≤ p ≤ r < ∞` and `p⁻¹ - k / 2 ≤ r⁻¹`, the continuous extension of the map sending the class
-in `W^{k+1,p}` of a smooth test section `ξ` to its class `toW1p r ξ` in `W1p F r`
-(`inclusionL_toWkp`). It agrees with the value (`valueL_inclusionL_ae_eq`) and is injective
-(`inclusionL_injective`). The exponent conditions are hypotheses of these lemmas; for exponents
-with no bound on the test sections it is `0`, by the convention of `LinearMap.extendOfNorm`. -/
-noncomputable def inclusionL : Wkp F p (k + 1) →L[ℝ] W1p F r :=
-  ((firstOrderL F r 0).toLinearMap ∘ₗ toWkp r 1).extendOfNorm (toWkp p (k + 1))
-
-/-- `inclusionL` sends the class in `W^{k+1,p}` of a smooth test section to its class in
-`W^{1,r}`. -/
-theorem inclusionL_toWkp (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹)
-    (ξ : smoothTestSection F) :
-    inclusionL F p r k (toWkp p (k + 1) ξ) =
-      toW1p r (Submodule.inclusion smoothTestSection_le_testSection ξ) := by
-  rw [inclusionL, LinearMap.extendOfNorm_eq (denseRange_toWkp F p (k + 1))
-    (exists_norm_firstOrderL_toWkp_le hpr hr hk)]
-  exact firstOrderL_toWkp ξ
-
-/-- **`inclusionL` agrees with the value**: the value in `L^r` of `inclusionL x` and the value
-`toLpL x` in `Lᵖ` of `x ∈ W^{k+1,p}` have almost everywhere equal representatives on the strip. -/
-theorem valueL_inclusionL_ae_eq (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹)
-    (x : Wkp F p (k + 1)) :
-    valueL r (inclusionL F p r k x) =ᵐ[stripMeasure] toLpL F p (k + 1) x := by
-  refine Wkp.induction (Lp.isClosed_setOf_coeFn_ae_eq_of_continuous
-    ((valueL r).continuous.comp (inclusionL F p r k).continuous) (toLpL F p (k + 1)).continuous)
-    (fun ξ ↦ ?_) x
-  rw [inclusionL_toWkp hpr hr hk, toLpL_toWkp]
-  exact (valueL_toW1p_ae_eq _).trans (memLp_of_mem_smoothTestSection ξ.property p).coeFn_toLp.symm
-
-/-- `inclusionL` is injective. -/
-theorem inclusionL_injective (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹) :
-    Function.Injective (inclusionL F p r k) := by
-  refine (injective_iff_map_eq_zero _).2 fun x hx ↦ toLpL_injective ?_
-  have h := valueL_inclusionL_ae_eq hpr hr hk x
-  rw [hx, map_zero] at h
-  rw [map_zero]
-  refine Lp.ext ?_
-  filter_upwards [h, Lp.coeFn_zero F r stripMeasure, Lp.coeFn_zero F p stripMeasure]
-    with z h₁ h₂ h₃
-  rw [← h₁, h₂, h₃]
-
-variable (F p r k) in
 /-- **The Sobolev inclusion `W^{k,p} ⊂ L^r` of the cylinder.** For `F` finite-dimensional,
 `1 ≤ p ≤ r < ∞` and `p⁻¹ - k / 2 ≤ r⁻¹`, the continuous extension of the map sending the class
 in `W^{k,p}` of a smooth test section `ξ` to its class in `L^r(ℝ × [0, 1], F)`
@@ -405,12 +352,17 @@ with no bound on the test sections it is `0`, by the convention of `LinearMap.ex
 noncomputable def inclusionLpL : Wkp F p k →L[ℝ] Lp F r stripMeasure :=
   ((toLpL F r 0).toLinearMap ∘ₗ toWkp r 0).extendOfNorm (toWkp p k)
 
+variable (F p r k) in
+theorem inclusionLpL_def :
+    inclusionLpL F p r k = ((toLpL F r 0).toLinearMap ∘ₗ toWkp r 0).extendOfNorm (toWkp p k) :=
+  (rfl)
+
 /-- `inclusionLpL` sends the class in `W^{k,p}` of a smooth test section to its class in
 `L^r`. -/
 theorem inclusionLpL_toWkp (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹)
     (ξ : smoothTestSection F) :
     inclusionLpL F p r k (toWkp p k ξ) = (memLp_of_mem_smoothTestSection ξ.property r).toLp ξ := by
-  rw [inclusionLpL, LinearMap.extendOfNorm_eq (denseRange_toWkp F p k)
+  rw [inclusionLpL_def, LinearMap.extendOfNorm_eq (denseRange_toWkp F p k)
     (exists_norm_toLpL_toWkp_le hpr hr hk)]
   exact toLpL_toWkp ξ
 
@@ -418,8 +370,14 @@ theorem inclusionLpL_toWkp (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2
 in `Lᵖ` of `x ∈ W^{k,p}` have almost everywhere equal representatives on the strip. -/
 theorem inclusionLpL_ae_eq (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹) (x : Wkp F p k) :
     inclusionLpL F p r k x =ᵐ[stripMeasure] toLpL F p k x := by
-  refine Wkp.induction (Lp.isClosed_setOf_coeFn_ae_eq_of_continuous
-    (inclusionLpL F p r k).continuous (toLpL F p k).continuous) (fun ξ ↦ ?_) x
+  -- The condition is closed: it is the preimage of Tau Ceti's closed set of triples
+  -- `(u, v, w)` with `w = u` almost everywhere, under `x ↦ (toLpL x, 0, inclusionLpL x)`.
+  refine Wkp.induction ((TauCeti.isClosed_setOf_ae_eq_apply_apply (ν := stripMeasure)
+    (F₂ := F) p p r (B := fun u _ ↦ u) continuous_fst).preimage
+    ((toLpL F p k).continuous.prodMk
+      ((continuous_const (y := (0 : Lp F p stripMeasure))).prodMk
+        (inclusionLpL F p r k).continuous)))
+    (fun ξ ↦ ?_) x
   rw [inclusionLpL_toWkp hpr hr hk, toLpL_toWkp]
   exact (memLp_of_mem_smoothTestSection ξ.property r).coeFn_toLp.trans
     (memLp_of_mem_smoothTestSection ξ.property p).coeFn_toLp.symm
@@ -435,6 +393,58 @@ theorem inclusionLpL_injective (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k
   filter_upwards [h, Lp.coeFn_zero F r stripMeasure, Lp.coeFn_zero F p stripMeasure]
     with z h₁ h₂ h₃
   rw [← h₁, h₂, h₃]
+
+variable (F p r k) in
+/-- **The Sobolev inclusion `W^{k+1,p} ⊂ W^{1,r}` of the cylinder.** For `F` finite-dimensional,
+`1 ≤ p ≤ r < ∞` and `p⁻¹ - k / 2 ≤ r⁻¹`, the continuous extension of the map sending the class
+in `W^{k+1,p}` of a smooth test section `ξ` to its class `toW1p r ξ` in `W1p F r`
+(`inclusionL_toWkp`). Its value is `inclusionLpL F p r (k + 1)` (`valueL_inclusionL`), so it
+agrees with the value (`valueL_inclusionL_ae_eq`) and is injective (`inclusionL_injective`). The
+exponent conditions are hypotheses of these lemmas; for exponents with no bound on the test
+sections it is `0`, by the convention of `LinearMap.extendOfNorm`. -/
+noncomputable def inclusionL : Wkp F p (k + 1) →L[ℝ] W1p F r :=
+  ((firstOrderL F r 0).toLinearMap ∘ₗ toWkp r 1).extendOfNorm (toWkp p (k + 1))
+
+variable (F p r k) in
+theorem inclusionL_def :
+    inclusionL F p r k =
+      ((firstOrderL F r 0).toLinearMap ∘ₗ toWkp r 1).extendOfNorm (toWkp p (k + 1)) :=
+  (rfl)
+
+/-- `inclusionL` sends the class in `W^{k+1,p}` of a smooth test section to its class in
+`W^{1,r}`. -/
+theorem inclusionL_toWkp (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹)
+    (ξ : smoothTestSection F) :
+    inclusionL F p r k (toWkp p (k + 1) ξ) =
+      toW1p r (Submodule.inclusion smoothTestSection_le_testSection ξ) := by
+  rw [inclusionL_def, LinearMap.extendOfNorm_eq (denseRange_toWkp F p (k + 1))
+    (exists_norm_firstOrderL_toWkp_le hpr hr hk)]
+  exact firstOrderL_toWkp ξ
+
+/-- **The value of `inclusionL`** is the inclusion `inclusionLpL` of `W^{k+1,p}` in `L^r`. -/
+theorem valueL_inclusionL (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹)
+    (x : Wkp F p (k + 1)) :
+    valueL r (inclusionL F p r k x) = inclusionLpL F p r (k + 1) x := by
+  refine Wkp.induction (isClosed_eq ((valueL r).continuous.comp (inclusionL F p r k).continuous)
+    (inclusionLpL F p r (k + 1)).continuous) (fun ξ ↦ ?_) x
+  rw [inclusionL_toWkp hpr hr hk,
+    inclusionLpL_toWkp hpr hr (ENNReal.inv_sub_natCast_div_two_le_of_le k.le_succ hk)]
+  exact Lp.ext ((valueL_toW1p_ae_eq _).trans
+    (memLp_of_mem_smoothTestSection ξ.property r).coeFn_toLp.symm)
+
+/-- **`inclusionL` agrees with the value**: the value in `L^r` of `inclusionL x` and the value
+`toLpL x` in `Lᵖ` of `x ∈ W^{k+1,p}` have almost everywhere equal representatives on the strip. -/
+theorem valueL_inclusionL_ae_eq (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹)
+    (x : Wkp F p (k + 1)) :
+    valueL r (inclusionL F p r k x) =ᵐ[stripMeasure] toLpL F p (k + 1) x := by
+  rw [valueL_inclusionL hpr hr hk]
+  exact inclusionLpL_ae_eq hpr hr (ENNReal.inv_sub_natCast_div_two_le_of_le k.le_succ hk) x
+
+/-- `inclusionL` is injective. -/
+theorem inclusionL_injective (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹) :
+    Function.Injective (inclusionL F p r k) := fun x y hxy ↦
+  inclusionLpL_injective hpr hr (ENNReal.inv_sub_natCast_div_two_le_of_le k.le_succ hk) <| by
+    rw [← valueL_inclusionL hpr hr hk, ← valueL_inclusionL hpr hr hk, hxy]
 
 end Wkp
 
