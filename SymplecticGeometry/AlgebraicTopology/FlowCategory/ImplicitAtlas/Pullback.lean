@@ -375,7 +375,7 @@ open Classical in
 cover its closed stratum at the finite sets of indices over `s₁` and `s₂`: the image is the product
 stratum along `h.map f` of the images of `s₁` and `s₂`
 (`FlowModule.strataPullbackOrderIso_strataProdMk`), where
-`iUnion_footprint_sumMap_prodInclusion` applies. -/
+`Iso.iUnion_footprint_sumMap_trans_eq_univ` applies to `𝒜.isoProd (h.map f)`. -/
 lemma iUnion_footprint_relabel_pullback_prodInclusion :
     ⋃ I : Finset (Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s₁.val ⊕
         Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s₂.val),
@@ -386,8 +386,8 @@ lemma iUnion_footprint_relabel_pullback_prodInclusion :
   simpa only [footprint_relabel, Finset.map_map] using
     𝒜.iUnion_footprint_congr (FlowModule.strataPullbackOrderIso_strataProdMk h s₁ s₂).symm
       (fun x ↦ by exact (Stratum.atlasIndex.mapEquiv_prodInclusion h s₁.val s₂.val x).symm)
-      (𝒜.iUnion_footprint_sumMap_prodInclusion (h.map f) _ _ (𝒜.iUnion_footprint_pullback f s₁)
-        (𝒜.iUnion_footprint_pullback f s₂))
+      ((𝒜.isoProd (h.map f) _ _).iUnion_footprint_sumMap_trans_eq_univ _ _
+        (𝒜.iUnion_footprint_pullback f s₁) (𝒜.iUnion_footprint_pullback f s₂))
 
 open Classical in
 /-- For a product map `h` and strata `s₁`, `s₂` of the pullback, the regular footprints of the atlas
@@ -490,16 +490,17 @@ noncomputable def pullbackIsoProd :
   have hm₂ := 𝒜.iUnion_footprint_pullback f s₂
   have hq := boundary_eq_preimage_prodPullbackHomeomorph f h s₁ s₂
   ((pullbackIsoProdAux₁ 𝒜 f h s₁ s₂).trans
-    ((𝒜.isoProdRelabel (h.map f) _ _ hm₁ hm₂).transport _ hq hq)).trans <|
+    (((𝒜.isoProd (h.map f) _ _).relabelProd _ _ hm₁ hm₂).transport _ hq hq)).trans <|
     (Iso.ofEq (CellLikeStratification.transport_trans _ _
       (closedStratumBoundary_eq_preimage_setCongr hs) (pullbackHomeomorph _).symm hb).symm).trans <|
     ((𝒜.stratCongrIso hs
       (fun x ↦ by exact (Stratum.atlasIndex.mapEquiv_prodInclusion h s₁.val s₂.val x).symm)
-      (𝒜.iUnion_footprint_sumMap_prodInclusion (h.map f) _ _ hm₁ hm₂)).transport _ hb hb).trans <|
+      ((𝒜.isoProd (h.map f) _ _).iUnion_footprint_sumMap_trans_eq_univ _ _ hm₁ hm₂)).transport _ hb
+        hb).trans <|
     (((𝒜.strat _ _).relabelRelabelIso _ (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val)
       hm hι).symm.transport _ hb hb).trans <|
-    (Iso.ofEq (transport_relabel ((𝒜.strat _ _).relabel _ hm)
-      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb)).trans <|
+    (((𝒜.strat _ _).relabel _ hm).transportRelabelIso
+      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb).trans <|
     (𝒜.pullbackStratIso f _).symm.relabel _ _
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
@@ -534,28 +535,16 @@ theorem pullbackIsoProd_orderIso :
             (FlowModule.iicPullbackOrderIso _).symm)) := by
   unfold pullbackIsoProd
   beta_reduce
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) ((trans_orderIso _ _).trans
-    (congrArg₂ OrderIso.trans (pullbackIsoProdAux₁_orderIso ..)
-      ((transport_orderIso ..).trans (isoProdRelabel_orderIso ..))))).trans
-  apply (OrderIso.trans_assoc _ _ _).trans
-  refine congrArg (OrderIso.trans _) (congrArg (OrderIso.trans _) ?_)
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
-    (stratCongrIso_orderIso ..))).trans
-  refine congrArg (OrderIso.trans _) ?_
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans ((symm_orderIso _).trans
-    ((congrArg OrderIso.symm (relabelRelabelIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
-  apply (OrderIso.refl_trans _).trans
-  exact (relabel_orderIso ..).trans ((symm_orderIso _).trans
-    (congrArg OrderIso.symm (pullbackStratIso_orderIso ..)))
+  simp only [trans_orderIso, transport_orderIso, pullbackIsoProdAux₁_orderIso, relabelProd_orderIso,
+    OrderIso.trans_assoc]
+  -- `ofEq` identifies stratifications of atlases that agree only by unfolding `transport`, so
+  -- `simp` does not rewrite the composite that starts with it by `trans_orderIso`
+  refine congrArg (OrderIso.trans _) (congrArg (OrderIso.trans _) ((trans_orderIso _ _).trans
+    ((congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans ((OrderIso.refl_trans _).trans ?_))))
+  simp only [trans_orderIso, transport_orderIso, symm_orderIso, relabelRelabelIso_orderIso,
+    transportRelabelIso_orderIso, relabel_orderIso, pullbackStratIso_orderIso, OrderIso.symm_refl,
+    OrderIso.refl_trans]
+  exact congrArg (OrderIso.trans · _) (stratCongrIso_orderIso ..)
 
 end pullbackProd
 
