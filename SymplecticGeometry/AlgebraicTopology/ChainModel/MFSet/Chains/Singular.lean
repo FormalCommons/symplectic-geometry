@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.PointwiseProd
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.PointwiseProd
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
@@ -31,12 +31,9 @@ The proof adapts that of
 maps from the cells to a space `X`, whose chains are those of `singular B` on `X`, the face of a
 map `φ` is `φ ∘ dⁱ` (`SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`). A morphism
 `Φ` of families over `singular B` takes the face of `x` to the face of `Φ x`
-(`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`).
-
-## Main definitions
-
-* `SymplecticGeometry.MFSet.Family.singularFacet`: the face opposite to a vertex of an element of
-  a family over `singular B`, over the face `f ∘ dⁱ` of its singular simplex.
+(`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`), and the face of a pair in the
+pointwise product of two families is the pair of the faces
+(`SymplecticGeometry.MFSet.Family.singularFacet_prod`).
 
 Finally, let `t` assign to every generator `(f, x)` of degree `n` of `F` a singular chain
 `t f x` of the standard `n`-simplex in degree `n + k`, for a fixed offset `k`. For a generator
@@ -52,6 +49,11 @@ identities: it pairs `F` with the family of maps from the cells to the standard 
 (`SymplecticGeometry.MFSet.Family.prod`), reads `t` through the linear map out of the chains of
 this product that sends a generator `(f, (x, φ))` to `φ_* t f x`, and applies it to
 `HomologicalComplex.d_comp_d` on the generator `(f, (x, id))`.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.Family.singularFacet`: the face opposite to a vertex of an element of
+  a family over `singular B`, over the face `f ∘ dⁱ` of its singular simplex.
 
 ## Main results
 
@@ -196,6 +198,18 @@ theorem Hom.app_singularFacet {G : Family.{u, w} (singular B)} (Φ : F.Hom G) {n
   rw [singularFacet_def, Hom.app_cast _ (singular_faceIdx_simplexFacet f i), Hom.app_res,
     ← singularFacet_def]
 
+/-- **The faces of a pair.** Let `F` and `G` be families over `singular B`, `f` a singular
+`(n + 1)`-simplex of `B`, and `y` and `z` elements of `F` and `G` over `f`. For `i : Fin (n + 2)`,
+the face opposite to `i` of the pair `(y, z)` in the pointwise product `F.prod G` is the pair of
+the faces opposite to `i` of `y` and of `z`. -/
+theorem singularFacet_prod {G : Family.{u, w} (singular B)} {n : ℕ}
+    (f : C(PLCell.simplex.{u} (n + 1), B)) (y : F.obj ⟨⟨n + 1⟩, f⟩) (z : G.obj ⟨⟨n + 1⟩, f⟩)
+    (i : Fin (n + 2)) :
+    (F.prod G).singularFacet f (y, z) i = (F.singularFacet f y i, G.singularFacet f z i) := by
+  refine Prod.ext ?_ ?_
+  · rw [← prodFst_app, Hom.app_singularFacet, prodFst_app]
+  · rw [← prodSnd_app, Hom.app_singularFacet, prodSnd_app]
+
 end Family
 
 /-- **The faces of a generator of a family over the MF-set of singular simplices.** Let `F` be a
@@ -257,19 +271,6 @@ universe u v
 
 variable {B : Type u} [TopologicalSpace B] (R : Type u) [CommRing R]
   {F : Family.{u, v} (singular B)}
-
-/-- The face opposite to the vertex `i` of an element `(y, φ)` of the pointwise product of `F`
-with the family of maps from the cells of `singular B` to a space `X` is the pair of the face of
-`y` and of `φ ∘ dⁱ`. -/
-private theorem singularFacet_prod_cellMapFamily {X : Type u} [TopologicalSpace X] {n : ℕ}
-    (f : C(PLCell.simplex.{u} (n + 1), B)) (y : F.obj ⟨⟨n + 1⟩, f⟩)
-    (φ : C(PLCell.simplex.{u} (n + 1), X)) (i : Fin (n + 2)) :
-    (F.prod ((singular B).cellMapFamily X)).singularFacet f (y, φ) i =
-      (F.singularFacet f y i, φ.comp (PLCell.simplexFacetIncl i)) := by
-  refine Prod.ext ?_ ?_
-  · rw [← Family.prodFst_app, Family.Hom.app_singularFacet, Family.prodFst_app]
-  · rw [← Family.prodSnd_app, Family.Hom.app_singularFacet, Family.prodSnd_app,
-      Family.singularFacet_cellMapFamily]
 
 variable (k : ℕ) {X : Type u} [TopologicalSpace X]
   (t : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, f⟩ →
@@ -334,11 +335,12 @@ theorem sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face {n : ℕ}
   rw [map_zero, map_sum] at h0
   rw [← h0]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_zsmul, map_zsmul, singularFacet_prod_cellMapFamily, chains_d_chainsLof_singular,
-    map_sum, map_sum]
+  rw [map_zsmul, map_zsmul, Family.singularFacet_prod, Family.singularFacet_cellMapFamily,
+    chains_d_chainsLof_singular, map_sum, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_zsmul, map_zsmul, singularFacet_prod_cellMapFamily, prodPushforward_chainsLof]
+  rw [map_zsmul, map_zsmul, Family.singularFacet_prod, Family.singularFacet_cellMapFamily,
+    prodPushforward_chainsLof]
   congr 1
   simp only [TopCat.ofHom_comp, TopCat.ofHom_id, CategoryTheory.Functor.map_comp,
     CategoryTheory.Functor.map_id,
