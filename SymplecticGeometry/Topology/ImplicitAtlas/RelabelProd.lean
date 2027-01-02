@@ -42,6 +42,11 @@ equality of finite sets of indices (`Homeomorph.apply_mk_cast`, `Homeomorph.cast
 `TauCeti.ImplicitAtlas.Core.relabelProdIso` adapts to cores and products Tau Ceti's
 `TauCeti.ImplicitAtlas.relabelRelabelIso`, with the same proofs.
 
+An isomorphism `Φ` from the core of the product, transported along `e : X₁ × X₂ ≃ₜ X`, to the core
+of the relabelling of an atlas `𝒜` along `ι : A₁ ⊕ A₂ ↪ A` carries this covering to the footprints
+of `𝒜` at the images along `(f₁.sumMap f₂).trans ι`
+(`TauCeti.ImplicitAtlas.Core.Iso.iUnion_footprint_sumMap_trans_eq_univ`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -248,3 +253,49 @@ theorem toCore_relabel_prod [DecidableEq A₁'] [DecidableEq A₂']
   simp only [toCore_relabel, toCore_prod]
 
 end TauCeti.ImplicitAtlasWithBoundary
+
+namespace TauCeti.ImplicitAtlas.Core.Iso
+
+universe u v
+
+variable {A₁ A₂ A₁' A₂' : Type*} [DecidableEq A₁] [DecidableEq A₂] (f₁ : A₁' ↪ A₁) (f₂ : A₂' ↪ A₂)
+  {Γ₁ : A₁ → Type u} [∀ a, Group (Γ₁ a)] [∀ a, Finite (Γ₁ a)]
+  {E₁ : A₁ → Type v} [∀ a, NormedAddCommGroup (E₁ a)] [∀ a, NormedSpace ℝ (E₁ a)]
+  [∀ a, FiniteDimensional ℝ (E₁ a)] {ρ₁ : ∀ a, Representation ℝ (Γ₁ a) (E₁ a)}
+  {T₁ : Finset A₁ → Type*} [∀ I, TopologicalSpace (T₁ I)] [∀ I, T2Space (T₁ I)]
+  {act₁ : ∀ I : Finset A₁, ((a : I) → Γ₁ a) →* (T₁ I ≃ₜ T₁ I)}
+  {X₁ : Type*} [TopologicalSpace X₁] {bd₁ : Set X₁} {d₁ : ℤ}
+  {Γ₂ : A₂ → Type u} [∀ b, Group (Γ₂ b)] [∀ b, Finite (Γ₂ b)]
+  {E₂ : A₂ → Type v} [∀ b, NormedAddCommGroup (E₂ b)] [∀ b, NormedSpace ℝ (E₂ b)]
+  [∀ b, FiniteDimensional ℝ (E₂ b)] {ρ₂ : ∀ b, Representation ℝ (Γ₂ b) (E₂ b)}
+  {T₂ : Finset A₂ → Type*} [∀ I, TopologicalSpace (T₂ I)] [∀ I, T2Space (T₂ I)]
+  {act₂ : ∀ I : Finset A₂, ((b : I) → Γ₂ b) →* (T₂ I ≃ₜ T₂ I)}
+  {X₂ : Type*} [TopologicalSpace X₂] {bd₂ : Set X₂} {d₂ : ℤ}
+  {𝒜₁ : ImplicitAtlasWithBoundary Γ₁ E₁ ρ₁ T₁ act₁ X₁ bd₁ d₁}
+  {𝒜₂ : ImplicitAtlasWithBoundary Γ₂ E₂ ρ₂ T₂ act₂ X₂ bd₂ d₂}
+  {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ a, Group (Γ a)] [∀ a, Finite (Γ a)]
+  {E : A → Type*} [∀ a, NormedAddCommGroup (E a)] [∀ a, NormedSpace ℝ (E a)]
+  [∀ a, FiniteDimensional ℝ (E a)] {ρ : ∀ a, Representation ℝ (Γ a) (E a)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((a : I) → Γ a) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+  {e : X₁ × X₂ ≃ₜ X} {hP : bd₁ ×ˢ univ ∪ univ ×ˢ bd₂ = e ⁻¹' bd}
+  {ι : A₁ ⊕ A₂ ↪ A} {hι : ⋃ I : Finset (A₁ ⊕ A₂), 𝒜.footprint (I.map ι) = univ}
+
+/-- Given an isomorphism `Φ` from the core of the product `𝒜₁.prod 𝒜₂`, transported along `e`, to
+the core of the relabelling of `𝒜` along `ι : A₁ ⊕ A₂ ↪ A`, and embeddings `f₁`, `f₂` whose
+footprints cover, the regular footprints of `𝒜` at the finite sets
+`I.map ((f₁.sumMap f₂).trans ι)` cover `X`: through `Φ`, they are those of the transported product
+at `I.map (f₁.sumMap f₂)`, which cover. -/
+theorem iUnion_footprint_sumMap_trans_eq_univ
+    (Φ : ((𝒜₁.prod 𝒜₂).transport e hP).toCore.Iso (𝒜.relabel ι hι).toCore)
+    (hf₁ : ⋃ I : Finset A₁', 𝒜₁.footprint (I.map f₁) = univ)
+    (hf₂ : ⋃ I : Finset A₂', 𝒜₂.footprint (I.map f₂) = univ) :
+    ⋃ I : Finset (A₁' ⊕ A₂'), 𝒜.footprint (I.map ((f₁.sumMap f₂).trans ι)) = univ := by
+  have := Φ.iUnion_footprint_eq_univ (s := fun I : Finset (A₁' ⊕ A₂') ↦ I.map (f₁.sumMap f₂))
+    ((𝒜₁.prod 𝒜₂).iUnion_footprint_transport_map _
+      (ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂) _ hP)
+  simpa only [ImplicitAtlasWithBoundary.footprint_relabel, Finset.map_map] using this
+
+end TauCeti.ImplicitAtlas.Core.Iso
