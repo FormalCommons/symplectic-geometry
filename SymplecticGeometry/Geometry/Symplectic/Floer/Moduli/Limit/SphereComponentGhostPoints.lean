@@ -27,8 +27,8 @@ through it a point of the component `S.f ν d`, `S.ghostLevelPoint ⟨d, c₀, R
 unfolding lemma `ghostLevelPoint_mk`, where the level-source predicates use it). The source
 carries only the readings `Rd c₀ ν` of the level `c₀`
 (`Trajectory.MergedTreeSource`), so the point of the Riemann sphere is a point of `ℂ` whose
-reading `Rd c₀ ν` is the rescaled point, chosen by `Function.invFunOn`, and carried to the
-component by `S.g ν d`.
+reading `Rd c₀ ν` is the rescaled point, chosen by `Function.invFunOn`
+(`BubbleLevelTree.mergedLevelPoint`), and carried to the component by `S.g ν d`.
 
 For the readings of a `BubbleLevelTree.ReadingsAndCentres` of `S.S d`, such as those that
 `SphereBubbleTreeLimit.IsLevelReadings` allows, the chosen point is explicit: at the root of
@@ -162,9 +162,8 @@ theorem apply_symm_ghostLevelPoint {d : Fin S.k} {c₀ : (S.S d).ι}
     {ε : ℕ → ℝ} {w : ℝ × ℝ} {ν : ℕ} (h : ∃ y : ℂ, Rd c₀ ν y = c ν + ε ν • w) :
     Rd c₀ ν ((S.g ν d).symm (S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν)) =
       c ν + ε ν • w := by
-  obtain ⟨y, hy⟩ := h
   rw [ghostLevelPoint_mk, Diffeomorph.symm_apply_apply]
-  exact Function.invFunOn_eq ⟨y, Set.mem_range_self y, hy⟩
+  exact (BubbleLevelTree.mergedLevelPoint_mem_range_and_apply h).2
 
 /-- **The point of a ghost level for readings injective on `ℂ`.** For the source
 `⟨d, c₀, Rd, q⟩`, if the reading `Rd c₀ ν` is injective on the points of `ℂ` and sends
@@ -175,7 +174,8 @@ theorem ghostLevelPoint_eq {d : Fin S.k} {c₀ : (S.S d).ι}
     {ε : ℕ → ℝ} {w : ℝ × ℝ} {ν : ℕ} (hinj : Function.Injective fun x : ℂ ↦ Rd c₀ ν x) {x : ℂ}
     (h : Rd c₀ ν x = c ν + ε ν • w) :
     S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν = S.g ν d x := by
-  rw [ghostLevelPoint_mk, ← h, hinj.injOn_range.leftInvOn_invFunOn (Set.mem_range_self x)]
+  rw [ghostLevelPoint_mk, BubbleLevelTree.mergedLevelPoint_def, ← h,
+    hinj.injOn_range.leftInvOn_invFunOn (Set.mem_range_self x)]
 
 /-! ### The points of the ghost levels for readings and centres -/
 
@@ -367,13 +367,9 @@ theorem eventually_ghostLevelPoint_notMem_specialPoints_of_surjective {d : Fin S
     hQ.tendsto_center_add_smul hx tendsto_const_nhds
   -- Eventually the chosen point is a point of `ℂ` whose reading is the rescaled point.
   have hp : ∀ᶠ ν in atTop,
-      Function.invFunOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (cQ x ν + εQ x ν • w) ∈
-          Set.range ((↑) : ℂ → OnePoint ℂ) ∧
-        Rd c₀ ν (Function.invFunOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ))
-          (cQ x ν + εQ x ν • w)) = cQ x ν + εQ x ν • w :=
-    hsurj.mono fun ν h ↦ by
-      obtain ⟨t, ht⟩ := h (cQ x ν + εQ x ν • w)
-      exact Function.invFunOn_pos ⟨_, Set.mem_range_self t, ht⟩
+      (S.S d).mergedLevelPoint Rd c₀ (cQ x) (εQ x) w ν ∈ Set.range ((↑) : ℂ → OnePoint ℂ) ∧
+        Rd c₀ ν ((S.S d).mergedLevelPoint Rd c₀ (cQ x) (εQ x) w ν) = cQ x ν + εQ x ν • w :=
+    hsurj.mono fun ν h ↦ BubbleLevelTree.mergedLevelPoint_mem_range_and_apply (h _)
   simp only [ghostLevelPoint_mk]
   refine S.eventually_g_notMem_specialPoints ?_ fun b ↦ ?_
   · -- A point of `ℂ` is never the node toward the parent, which is `∞`.
@@ -461,7 +457,9 @@ theorem ghostLevelPoint_eq_iff {d : Fin S.k} {c₀ : (S.S d).ι}
     S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν =
         S.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c' ε' w' ν ↔
       c ν + ε ν • w = c' ν + ε' ν • w' := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by rw [ghostLevelPoint_mk, ghostLevelPoint_mk, h]⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ by
+    rw [ghostLevelPoint_mk, ghostLevelPoint_mk, BubbleLevelTree.mergedLevelPoint_def,
+      BubbleLevelTree.mergedLevelPoint_def, h]⟩
   have h₁ := S.apply_symm_ghostLevelPoint q (hsurj (c ν + ε ν • w))
   have h₂ := S.apply_symm_ghostLevelPoint q (hsurj (c' ν + ε' ν • w'))
   rw [h] at h₁

@@ -125,13 +125,15 @@ private lemma isIso_orientationLineCrossKPresheafHomOf_app_comp_map_localHomolog
       (𝕆ᵥ[k] F).map
         (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
           (preimage_relativeConeSupportOf_prodSupportOf_subset N Z K) (finrank ℝ F + j))) := by
-  -- the instance `Functor.map_isIso` would need is found only up to unfolding the objects, so it
-  -- is given explicitly
   exact IsIso.comp_isIso'
     (isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F N j _ K
       (isClosed_relativeConeSupportOf hK))
-    (@Functor.map_isIso _ _ _ _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F)
-      (T := {(0 : F)}) N Z (ModuleCat.of k k) K (finrank ℝ F + j)))
+    (by
+      -- the source of the goal's map is an object of the K-presheaf, which is that of the
+      -- isomorphism only up to unfolding `Functor.comp_obj`, so `rwa` closes it up to defeq
+      have := ((𝕆ᵥ[k] F).mapIso (localHomologyProdSubtypeToSubtypeProdIso (X := F)
+        (T := {(0 : F)}) N Z (ModuleCat.of k k) K (finrank ℝ F + j))).isIso_hom
+      rwa [Functor.mapIso_hom, localHomologyProdSubtypeToSubtypeProdIso_hom] at this)
 
 /-- The square of the cross products with the orientation line with the maps `H⁰(inr)` from local
 homology of `M` and of `F × M` into `H⁰` of the relative cones. -/
@@ -290,8 +292,8 @@ private lemma epi_homologyMap_mappingConeInr_prodSupportOf_zero (K : Compacts W)
     (finrank ℝ F) fun j hj ↦
       (isZero_localHomology_singleton_prod_of_lt_finrank k (OpenPartialHomeomorph.refl F)
         (x := 0) (by simp) (isClosed_relativeConeSupportOf hK) (j := j) (by omega)).of_iso
-        (@asIso _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F)
-          (T := {(0 : F)}) N Z (ModuleCat.of k k) K j)).symm
+        (localHomologyProdSubtypeToSubtypeProdIso (X := F) (T := {(0 : F)}) N Z
+          (ModuleCat.of k k) K j).symm
 
 /-- The surjective half of `isIso_relativeConeOrientationLineCrossOf_app_of_isClosed` in cone
 degree `0`: the map `H⁰(inr)` onto `H⁰` of the target cone is an epimorphism, and so is the cross

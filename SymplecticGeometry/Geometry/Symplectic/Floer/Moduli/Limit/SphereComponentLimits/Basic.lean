@@ -32,8 +32,9 @@ on the subsequence, the limits of the levels or the bounds; a
 * `Trajectory.SphereComponentLimits.compStrictMono`: the same data along a subsequence.
 * `Trajectory.SphereComponentLimits.ghostLevelPoint`: the point of a component named by a point of
   the plane of a ghost level read from a source of the points of a merged tree, with its unfolding
-  lemmas and its reading along a subsequence (`ghostLevelPoint_compStrictMono`); the other
-  results on it are in `SphereComponentGhostPoints.lean`.
+  lemmas, which give it as the point `BubbleLevelTree.mergedLevelPoint` carried by `g ν d`, and
+  its reading along a subsequence (`ghostLevelPoint_compStrictMono`); the other results on it are
+  in `SphereComponentGhostPoints.lean`.
 
 ## Main results
 
@@ -332,8 +333,9 @@ theorem hasNonconstSphereBelow_compStrictMono {a : Fin (h.compStrictMono hχ).k}
 /-- **The point of a ghost level.** For a source `⟨d, c₀, Rd, q⟩` of the points of the merged trees
 of the trees `h.S`, centres `c ν` and scales `ε ν` of a level, and a point `w` of the plane, the
 point of the component `h.f ν d` at step `ν` named by the rescaled point `c ν + ε ν • w`: through
-`h.g ν d`, a point of `ℂ` whose reading `Rd c₀ ν` is the rescaled point when there is one,
-chosen by `Function.invFunOn` on the points of `ℂ`.
+`h.g ν d`, the point that the level `c₀` of `h.S d` names with the readings `Rd`
+(`BubbleLevelTree.mergedLevelPoint`), a point of `ℂ` whose reading `Rd c₀ ν` is the rescaled
+point when there is one, chosen by `Function.invFunOn` on the points of `ℂ`.
 
 The choice never takes `∞` when a point of `ℂ` has the same reading.
 So for the readings of a `BubbleLevelTree.ReadingsAndCentres` at an image `fB z i` of a level of a
@@ -342,25 +344,22 @@ point, at a step at which the rescaling at `i` of the rescaled point is `0` the 
 the node `∞` (`ghostLevelPoint_fB`). -/
 noncomputable def ghostLevelPoint (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
-  h.g ν s.component
-    (Function.invFunOn (s.readings s.level ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w))
+  h.g ν s.component ((h.S s.component).mergedLevelPoint s.readings s.level c ε w ν)
 
 theorem ghostLevelPoint_def (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) :
     h.ghostLevelPoint s c ε w ν =
-      h.g ν s.component (Function.invFunOn (s.readings s.level ν) (Set.range ((↑) : ℂ → OnePoint ℂ))
-        (c ν + ε ν • w)) :=
+      h.g ν s.component ((h.S s.component).mergedLevelPoint s.readings s.level c ε w ν) :=
   (rfl)
 
-/-- For the source `⟨d, c₀, Rd, q⟩`, the point of a ghost level is `h.g ν d` of the point
-that `Function.invFunOn` picks on the points of `ℂ` for the reading `Rd c₀ ν` at the rescaled
-point `c ν + ε ν • w`. -/
+/-- For the source `⟨d, c₀, Rd, q⟩`, the point of a ghost level is `h.g ν d` of the point that the
+level `c₀` of `h.S d` names with the readings `Rd` (`BubbleLevelTree.mergedLevelPoint`). -/
 @[simp]
 theorem ghostLevelPoint_mk (d : Fin h.k) (c₀ : (h.S d).ι)
     (Rd : (h.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : (h.S d).ι → ℕ → ℝ × ℝ) (c : ℕ → ℝ × ℝ)
     (ε : ℕ → ℝ) (w : ℝ × ℝ) (ν : ℕ) :
     h.ghostLevelPoint ⟨d, c₀, Rd, q⟩ c ε w ν =
-      h.g ν d (Function.invFunOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w)) :=
+      h.g ν d ((h.S d).mergedLevelPoint Rd c₀ c ε w ν) :=
   (rfl)
 
 /-- **The point of a ghost level along a subsequence.** For the data read along `χ`, the point
@@ -371,8 +370,11 @@ theorem ghostLevelPoint_compStrictMono (s : MergedTreeSource h.S) (c : ℕ → �
     (h.compStrictMono hχ).ghostLevelPoint (s.comp χ) (c ∘ χ) (ε ∘ χ) w ν =
       h.ghostLevelPoint s c ε w (χ ν) :=
   -- Not by rewriting with `ghostLevelPoint_def` and `compStrictMono_g`: `s.comp χ` is a source
-  -- of `(h.compStrictMono hχ).S`, whose type is that of `s` only by `compStrictMono_S`.
-  (rfl)
+  -- of `(h.compStrictMono hχ).S`, whose type is that of `s` only by `compStrictMono_S`. The two
+  -- sides agree up to unfolding `compStrictMono` and `MergedTreeSource.comp`, by
+  -- `BubbleLevelTree.mergedLevelPoint_comp`.
+  congrArg (h.g (χ ν) s.component)
+    ((h.S s.component).mergedLevelPoint_comp s.readings s.level c ε w χ ν)
 
 end SphereComponentLimits
 
