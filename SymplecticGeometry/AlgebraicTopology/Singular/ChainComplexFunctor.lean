@@ -24,7 +24,10 @@ The quotient map from the singular chains of the ambient space of `P` onto the r
 with the functor's complex as target, is `TopPair.singularChainComplexFunctorπ`: Tau Ceti's
 `TopPair.singularChainComplexπ` followed by the identification above. Its components are those of
 the two maps (`TopPair.singularChainComplexFunctorπ_f`), it is an epimorphism, and it is natural
-in maps of pairs (`TopPair.singularChainComplexFunctorπ_pair_naturality`).
+in maps of pairs (`TopPair.singularChainComplexFunctorπ_pair_naturality`, and its form followed
+by a chain map, `TopPair.singularChainComplexFunctorπ_pair_naturality_assoc`). The latter is
+written by hand, after Tau Ceti's `TopPair.singularChainComplexπ_pair_naturality_assoc`, from
+which it follows.
 -/
 
 public section
@@ -109,8 +112,10 @@ instance epi_singularChainComplexFunctorπ (P : TopPair.{w}) (R : C) :
 map of singular chains of the ambient spaces followed by the quotient map of the target pair is
 the quotient map of the source pair followed by the map of relative chains that the functor
 `TopPair.singularChainComplexFunctor C` gives `f`. -/
--- The `_assoc` form is not `@[simp]`: `simp` proves it from this one, as `simpNF` reports.
-@[simp, reassoc]
+-- No `reassoc`: the source of `singularChainComplexFunctorπ` is the ambient chain complex only up
+-- to unfolding `toSSetPair`, so the generated lemma would come out unassociated. The `_assoc` form
+-- below is written by hand, as Tau Ceti does for `TopPair.singularChainComplexπ_pair_naturality`.
+@[simp]
 theorem singularChainComplexFunctorπ_pair_naturality {P P' : TopPair.{w}} (f : P ⟶ P') (R : C) :
     SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) R ≫ P'.singularChainComplexFunctorπ R =
       P.singularChainComplexFunctorπ R ≫ ((singularChainComplexFunctor C).obj R).map f := by
@@ -118,6 +123,21 @@ theorem singularChainComplexFunctorπ_pair_naturality {P P' : TopPair.{w}} (f : 
     singularChainComplexFunctor_obj_map]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   exact singularChainComplexπ_pair_naturality_assoc f _ _
+
+/-- The naturality square `TopPair.singularChainComplexFunctorπ_pair_naturality`, followed by a
+chain map `h` out of the relative chains of the target pair, as the functor gives them. -/
+@[simp↓]
+theorem singularChainComplexFunctorπ_pair_naturality_assoc {P P' : TopPair.{w}} (f : P ⟶ P')
+    (R : C) {K : ChainComplex C ℕ} (h : ((singularChainComplexFunctor C).obj R).obj P' ⟶ K) :
+    SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) R ≫
+        P'.singularChainComplexFunctorπ R ≫ h =
+      P.singularChainComplexFunctorπ R ≫ ((singularChainComplexFunctor C).obj R).map f ≫ h := by
+  rw [singularChainComplexFunctorπ_def, singularChainComplexFunctorπ_def,
+    singularChainComplexFunctor_obj_map]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  -- The left side is associated only up to unfolding `toSSetPair`; reassociate it by hand.
+  exact (congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans
+    (singularChainComplexπ_pair_naturality_assoc f R (eqToHom _ ≫ h))
 
 end TopPair
 
