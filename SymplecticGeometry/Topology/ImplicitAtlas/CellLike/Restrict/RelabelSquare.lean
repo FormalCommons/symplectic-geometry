@@ -56,7 +56,8 @@ along `Homeomorph.setCongr _` followed by the transport along `φ`. The lemmas
 `Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq` and its two neighbours say that
 this identification, `Iso.transportCongr` followed by the transport of
 `restrictCellLikeStratificationRelabelIso`, does not change the components of the isomorphism
-that follows it, up to `≍`. Only their proofs apply `Iso.trans_toIso` and
+that follows it, up to `≍`, and `Iso.transportCongr_trans_restrictRelabel_trans_orderIso` says
+the same of its order isomorphism. Only the component proofs apply `Iso.trans_toIso` and
 `ImplicitAtlas.Core.Iso.trans_groupEquiv` and their neighbours by `erw`. Together with the
 component lemmas of `transportRelabelIso` and
 `Iso.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq`
@@ -181,6 +182,23 @@ theorem Iso.transportCongr_trans_restrictRelabel_trans_thickeningHomeomorph_heq 
     Homeomorph.refl_apply, id_eq]
   rfl
 
+/-- The order isomorphism of `Ψ`, preceded by the identification of the transport along `φ'` of
+the restriction of `σ.relabel f` to `r` with the transport along `φ` of the relabelling along `f`
+of the restriction of `σ` to `r`, is that of `Ψ`. -/
+theorem Iso.transportCongr_trans_restrictRelabel_trans_orderIso :
+    ((Iso.transportCongr _ φ' hbd' hφ'
+        ((σ.preimage_restrictAtlas_relabel_boundary f h₁ r).trans
+          (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
+      ((σ.restrictCellLikeStratificationRelabelIso f h₁ r).transport φ hbd hbd).trans
+        Ψ).orderIso = Ψ.orderIso := by
+  apply (Iso.trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (transportCongr_orderIso ..)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (Iso.trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) ((Iso.transport_orderIso ..).trans
+    (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
+  exact OrderIso.refl_trans _
+
 end RestrictRelabelComponents
 
 section RestrictRelabelChain
@@ -270,20 +288,9 @@ theorem Iso.restrictRelabel_trans_relabelRelabelCongrIso_orderIso :
         (σ.iUnion_footprint_restrictAtlas_map f h₁ r) φ hbd).trans <|
       (Θ.relabel f h₃).trans (τ.relabelRelabelCongrIso hi h₄ h₂ h₅ hsq.symm)).orderIso =
       Θ.orderIso := by
-  apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (transportCongr_orderIso ..)).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) ((Iso.transport_orderIso ..).trans
-    (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (Iso.relabel_orderIso ..)).trans
-  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
-  exact OrderIso.trans_refl _
+  rw [Iso.transportCongr_trans_restrictRelabel_trans_orderIso h₁ hφ' hbd']
+  simp only [Iso.trans_orderIso, transportRelabelIso_orderIso, Iso.relabel_orderIso,
+    relabelRelabelCongrIso_orderIso, OrderIso.refl_trans, OrderIso.trans_refl]
 
 end RestrictRelabelChain
 
@@ -546,12 +553,19 @@ private theorem Iso.restrictRelabelRelabelSymm_square_of_heq
     ((((σ.relabelRelabelRelabelSymmIso h₁ hg hF hr).restrictOfEq ht).transport φ''' hbd'''
         hbd''').trans Ψ') := by
   ext1
-  · ext α x
-    · apply eq_of_heq
+  · -- The three component maps follow one pattern: (1) the identification lemma at `e.symm`
+    -- removes the identification step on the left; (2) `simp only` unfolds the remaining steps
+    -- through `relabelRelabelSymmIso_def` and the `relabelCore` lemmas, leaving `Ψ` and `Ψ'`
+    -- between casts; (3) the casts are peeled off on each side; (4) `G`, `O` or `H` and their
+    -- primed forms reduce both sides to `Θ`, at indices that agree by `hr`.
+    ext α x
+    · -- The isotropy groups. Step (1).
+      apply eq_of_heq
       refine (Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq (hbd := hbd'')
         (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e.symm.surjective) _ _ _ α
         x).trans
         (heq_of_eq ?_)
+      -- Step (2).
       conv_rhs => rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv,
         MulEquiv.trans_apply, Iso.transport_toIso, ImplicitAtlas.Core.Iso.transport_groupEquiv,
         Iso.restrictOfEq_groupEquiv]
@@ -565,8 +579,10 @@ private theorem Iso.restrictRelabelRelabelSymm_square_of_heq
         ImplicitAtlas.Core.relabelReflIso_groupEquiv, ImplicitAtlas.Core.Iso.symm_groupEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_groupEquiv]
       apply eq_of_heq
+      -- Step (3), on the left.
       repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
         refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
+      -- Step (4), then step (3) on the right.
       refine (G _ _).trans (HEq.trans ?_ (G' _ _).symm)
       refine congr_arg₂_heq (fun a ↦ Θ.toIso.groupEquiv a)
         (by simpa using DFunLike.congr_fun hr (e.symm α)) ?_
@@ -574,11 +590,13 @@ private theorem Iso.restrictRelabelRelabelSymm_square_of_heq
       repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
         refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
       rfl
-    · apply eq_of_heq
+    · -- The obstruction spaces. Step (1).
+      apply eq_of_heq
       refine (Iso.transportCongr_trans_restrictRelabel_trans_obstructionEquiv_heq
         (hbd := hbd'')
         (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e.symm.surjective) _ _ _ α
         x).trans (heq_of_eq ?_)
+      -- Step (2).
       conv_rhs => rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
         LinearEquiv.trans_apply, Iso.transport_toIso,
         ImplicitAtlas.Core.Iso.transport_obstructionEquiv, Iso.restrictOfEq_obstructionEquiv]
@@ -594,8 +612,10 @@ private theorem Iso.restrictRelabelRelabelSymm_square_of_heq
         ImplicitAtlas.Core.Iso.symm_obstructionEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv]
       apply eq_of_heq
+      -- Step (3), on the left.
       repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
         refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
+      -- Step (4), then step (3) on the right.
       refine (O _ _).trans (HEq.trans ?_ (O' _ _).symm)
       refine congr_arg₂_heq (fun a ↦ Θ.toIso.obstructionEquiv a)
         (by simpa using DFunLike.congr_fun hr (e.symm α)) ?_
@@ -603,11 +623,13 @@ private theorem Iso.restrictRelabelRelabelSymm_square_of_heq
       repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
         refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
       rfl
-    · apply eq_of_heq
+    · -- The thickenings. Step (1).
+      apply eq_of_heq
       refine (Iso.transportCongr_trans_restrictRelabel_trans_thickeningHomeomorph_heq
         (hbd := hbd'')
         (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e.symm.surjective) _ _ _ α
         x).trans (heq_of_eq ?_)
+      -- Step (2).
       conv_rhs => rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
         Homeomorph.trans_apply, Iso.transport_toIso,
         ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph]
@@ -623,9 +645,13 @@ private theorem Iso.restrictRelabelRelabelSymm_square_of_heq
         ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph,
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
       apply eq_of_heq
+      -- Step (3), on the left.
       repeat (first | refine (Homeomorph.cast_apply_heq _ _ _).trans ?_ |
         refine (Homeomorph.cast_symm_apply_heq _ _ _).trans ?_)
+      -- Step (4), then step (3) on the right.
       refine (H _ _).trans (HEq.trans ?_ (H' _ _).symm)
+      -- Here the indices agree by `hr`, and the points do once `Iso.restrictOfEq` and the
+      -- relabelling isomorphisms at `σ` are unfolded on the right.
       have hJ : ((α.map e.symm.toEmbedding).map g).map f = α.map F := by
         simp only [Finset.map_map]
         congr 1
@@ -647,13 +673,10 @@ private theorem Iso.restrictRelabelRelabelSymm_square_of_heq
       repeat (first | refine (Homeomorph.cast_apply_heq _ _ _).trans ?_ |
         refine (Homeomorph.cast_symm_apply_heq _ _ _).trans ?_)
       rfl
-  · apply (Iso.trans_orderIso _ _).trans
-    apply (congrArg (OrderIso.trans · _) (transportCongr_orderIso ..)).trans
-    apply (OrderIso.refl_trans _).trans
-    apply (Iso.trans_orderIso _ _).trans
-    apply (congrArg (OrderIso.trans · _) ((Iso.transport_orderIso ..).trans
-      (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
-    apply (OrderIso.refl_trans _).trans
+  · -- The order isomorphisms. After the identification step, the steps other than `Ψ`, `Ψ'`
+    -- and the restriction of `relabelRelabelRelabelSymmIso` at `σ` have identity order maps.
+    rw [Iso.transportCongr_trans_restrictRelabel_trans_orderIso
+      (ImplicitAtlas.Core.iUnion_footprint_map_of_surjective _ _ e.symm.surjective)]
     apply (Iso.trans_orderIso _ _).trans
     apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
     apply (OrderIso.refl_trans _).trans
