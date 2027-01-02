@@ -45,7 +45,7 @@ with its components `stratifiedVirtualDoubleComplexXIso_hom_π` and
 
 The signs follow the conventions of `Topology/ImplicitAtlas/CellLike/Complex/Basic.lean`: the
 shift by `p` of a column and the total complex's sign cancel, the horizontal differential carries
-no sign, and there are no Koszul signs since the lines carry no parity.
+no sign, and the lines carry no parity, so Pardon's Koszul signs are those of the stratum maps.
 
 ## References
 
@@ -230,7 +230,7 @@ index `p` is `stratifiedVirtualColumn o hΓ B p`, the sum of the pieces of the s
 `p` shifted by `p`, and whose horizontal differential is `stratifiedVirtualColumnD`, given by the
 stratum maps. Its total complex has in degree `q` the sum, over all strata, of the terms of
 degree `q` of their pieces. This is the double complex of Pardon [Pardon2016], Definition 6.2.2,
-without Koszul signs since the lines carry no parity; see the module docstring. -/
+with ungraded lines, whose Koszul signs the stratum maps carry; see the module docstring. -/
 def stratifiedVirtualDoubleComplex :
     TopCat.KPresheaf
       (HomologicalComplex₂ (ModuleCat.{u} k) (ComplexShape.up ℤ) (ComplexShape.up ℤ))

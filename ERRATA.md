@@ -4130,25 +4130,28 @@ GinzburgGurel2016, Weinstein1991.
   and the signs of the stratified complex are those of Mathlib's total
   complex. A datum of the plan gives one of the library by forgetting the
   parities, with the signs of condition 3 changed as *Signs in condition 3
-  of cell-like stratified atlases without parity* says. The exact sign is as
-  follows. With the lines to the right of the cochains and odd coboundaries,
-  the Koszul rule puts the sign $(-1)^q$ on the stratum term out of a cochain
-  of degree $q$ of the piece of $s$. The library's stratum map
-  `stratumVirtualComplexMap` carries the sign $(-1)^{q-\dim s}$ of Tau Ceti's
-  reindexing of the virtual complex, and is otherwise the map induced by the
-  inclusion of closed strata tensored with the coboundary; reading the
-  plan's map as that one, the stratum term of Pardon's
-  convention is $(-1)^{\dim s}$ times the library's. The complex with these
-  signs is `stratifiedVirtualComplexKoszul`, the total of the double complex
-  whose horizontal differential out of the column of index $p$ is $(-1)^p$
-  times that of `stratifiedVirtualDoubleComplex`, and
-  `stratifiedVirtualComplexIsoKoszul`
-  (`Topology/ImplicitAtlas/CellLike/Complex/Koszul.lean`) is an isomorphism
-  from the library's stratified virtual complex to it: on the piece of $s$,
-  in every degree, it is the multiplication by
-  $(-1)^{\dim s(\dim s-1)/2}$
-  (`ιTotal_stratifiedVirtualComplexIsoKoszul_hom_app_f`). So the
-  quasi-isomorphism of `QHR06@1` holds for both. For the stratified relative
+  of cell-like stratified atlases without parity* says. The two conventions
+  give the same sign. In Pardon's convention `signconventions` (labels of the
+  TeX source) the $\mathbb Z/2$-grading of a complex need not be its
+  $\mathbb Z$-grading mod 2. By his definition `CSTcomplexdef`, a
+  cochain of degree $q$ of the piece of $s$ is a chain of degree
+  $\dim s+\dim E_A-q$ with coefficients in $\mathfrak o_{E_A}^\vee$, of
+  parity $\dim E_A$ (definition `manordef`), so the cochain has
+  parity $q+\dim s$. The Koszul sign of the odd coboundary, written to the
+  right, on the stratum term out of it is therefore $(-1)^{q+\dim s}$; the
+  internal differential, tensored with the identity of $\mathfrak o_s$, gets
+  no sign. The library's differential on the piece of $s$ is the
+  differential of the piece plus the stratum maps, with no further sign
+  (`stratifiedVirtualComplexι_d`), and in degree $q$ the stratum map is
+  $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata
+  (`virtualComplexIicInclusion_comp_virtualComplexReindexIso_hom_app_f`,
+  with `virtualComplexStratumMap_eq_virtualComplexIicInclusion` and
+  `stratumVirtualComplexMap_app_f`
+  for the coboundary), the sign of Tau Ceti's reindexing of the virtual
+  complex. So, reading the plan's and Pardon's maps as that induced map, the
+  library's stratified virtual complex is Pardon's, and the
+  quasi-isomorphism of `QHR06@1` is the one for Pardon's complex. For the
+  stratified relative
   chains at a point of a manifold of dimension $d$ (Pardon's Example 6.2.1,
   `SymplecticGeometry.stratifiedChains` in
   `AlgebraicTopology/Singular/StratifiedChains/Basic.lean`), the columns are
@@ -4164,9 +4167,10 @@ GinzburgGurel2016, Weinstein1991.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
   its latest arXiv version (#17335); for the chains at a point, an account
   of Pardon's Example 6.2.1 in #17402, which gives the parity $d-\dim s$;
-  and the plan. The exact sign was found from the plan's description of the
-  differential, with the lines to the right, and the library's definitions;
-  Pardon's text was not read again for it.
+  and the plan. The sign of the stratum terms was checked for #33729 against
+  the TeX source of the latest arXiv version (convention `signconventions`,
+  definitions `CSTcomplexdef`, `manordef` and Definition 6.2.2); the plan's
+  `6DN98@1` does not give the parity of the cochains.
 - **Issue:** #17335, #17402, #33729.
 
 ### Signs in condition 3 of cell-like stratified atlases without parity

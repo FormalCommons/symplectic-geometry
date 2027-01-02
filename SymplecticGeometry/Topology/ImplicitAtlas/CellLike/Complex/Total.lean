@@ -42,7 +42,7 @@ and describes it piece by piece.
 So the differential carries no sign: the sign `(-1) ^ dim s` that the shift by `dim s` puts on the
 differential of the piece cancels the sign `ComplexShape.ε₂` of Mathlib's total complex, and the
 horizontal differential has sign `ComplexShape.ε₁ = 1`. This is the description of Pardon's
-Definition 6.2.2, without the Koszul signs of graded lines, since the lines here have no parity
+Definition 6.2.2. The lines here have no parity, but the stratum maps carry Pardon's Koszul signs
 (see the module docstring of `Topology/ImplicitAtlas/CellLike/Complex/Basic.lean`). The statements
 and proofs follow `SymplecticGeometry.stratifiedChainsAlongι`,
 `SymplecticGeometry.stratifiedChainsAlong_hom_ext`, `SymplecticGeometry.stratifiedChainsAlongι_D₂`
@@ -85,8 +85,8 @@ degree `q` is the sum over all strata `s` of the terms of degree `q` of the piec
 `stratumVirtualComplex o hΓ B s` (`stratifiedVirtualComplexXIso`), and its differential is the
 differential of each piece plus the stratum maps `stratumVirtualComplexMap` from `s` to the
 strata `t > s` with `dim t = dim s + 1` (`stratifiedVirtualComplexι_d`). This is the stratified
-virtual complex of Pardon [Pardon2016], Definition 6.2.2, with ungraded lines, so without its
-Koszul signs.
+virtual complex of Pardon [Pardon2016], Definition 6.2.2, with ungraded lines; its signs are
+Pardon's Koszul signs, which the stratum maps carry.
 
 Milestone: *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`), the stratified
 complex. -/
