@@ -193,8 +193,8 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_iteratedJet [FiniteDimensional ℝ F] 
               (volume.restrict (Icc (s + 1) (s + 2) ×ˢ Icc 0 1))))) := by
         gcongr
         exact TauCeti.CylinderSobolev.eLpNorm_restrict_ball_le_three_mul_add_of_periodic
-          (continuous_iteratedJet hξ).stronglyMeasurable (iteratedJet_add_one_of_periodic k hper)
-          hp s
+          (continuous_iteratedJet hξ).aestronglyMeasurable (iteratedJet_add_one_of_periodic k hper)
+          hp
     _ = _ := by
         push_cast
         ring
