@@ -206,21 +206,23 @@ theorem sheafRestrictStalkMap_sheafRestrictHomologyZeroSheafIso_hom (U : Opens X
   -- the first factor, the restriction of the `eqToHom` of `homologyZeroSheaf_def`, is moved past
   -- `sheafRestrictStalkIso`
   refine Eq.trans (whisker_eq _ ?_)
-    (Opens.eqToHom_comp_sheafRestrictStalkIso_hom_assoc U hF.homologyZeroSheaf_def x _)
+    (eqToHom_naturality_assoc (fun S : Sheaf (ModuleCat.{w} R) X ↦
+      (U.sheafRestrictStalkIso S x).hom) hF.homologyZeroSheaf_def _).symm
   -- the second factor, by the stalk lemma for `sheafEquivKSheafInverseSheafRestrictIso`
   have key := fun {Z} (g : _ ⟶ Z) ↦ open Sheaf in
     stalkFunctor_map_sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_sheafStalkIso_hom_assoc
       U hF.homologyZeroKSheaf x (eqToHom (KSheaf.pullback_obj_obj_obj_singleton (X := TopCat.of U)
         (f := ofHom U.subtypeVal) Subtype.val_injective hF.homologyZeroKSheaf x).symm ≫ g)
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at key
-  -- the goal is not type-correct at the transparency of `rw` and `simp`, since the pullback to `U`
-  -- is stated with `Subtype.val_injective`, so the remaining steps are composed as terms
-  refine (key _).trans ((Category.assoc _ _ _).trans (whisker_eq _ (whisker_eq _ ?_)))
+  refine (key _).trans ?_
+  simp only [ObjectProperty.ι_obj, Functor.op_obj, Functor.op_map, Presheaf.stalkFunctor_obj,
+    hom_ofHom, Opens.subtypeVal_apply, Presheaf.toKPresheaf_obj, eqToHom_refl, Category.id_comp]
+  -- `rw` and `simp` find neither `Category.assoc` nor `eqToIso.hom` in what is left, whose
+  -- objects involve the pullback to `U`, stated with `Subtype.val_injective`: these steps are terms
+  refine (Category.assoc _ _ _).trans (whisker_eq _ (whisker_eq _ ?_))
   refine (whisker_eq _ (eq_whisker ((NatTrans.congr_app (eqToIso.hom _) _).trans
     (eqToHom_app _ _)) _)).trans ?_
   refine (eqToHom_trans_assoc _ _ _).trans ?_
-  refine (whisker_eq _ (whisker_eq _
-    ((eq_whisker (eqToHom_refl _ _) _).trans (Category.id_comp _)))).trans ?_
   -- the two sides differ only in the proofs of the equality under the first `eqToHom`
   rfl
 

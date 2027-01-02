@@ -46,8 +46,7 @@ isomorphisms together.
 * `TopologicalSpace.Opens.sheafRestrictStalkIso`: for a point `x` of `U`, the stalk at `x` of the
   restriction of a sheaf to `U` is isomorphic to its stalk at `x`, compatibly with germs
   (`germ_sheafRestrictStalkIso_hom`, `germ_sheafRestrictStalkIso_inv`) and naturally in the sheaf
-  (`sheafRestrictStalkIso_hom_naturality`), and along equalities of sheaves
-  (`eqToHom_comp_sheafRestrictStalkIso_hom`). Read through `TopCat.Presheaf.stalkPushforward` and
+  (`sheafRestrictStalkIso_hom_naturality`). Read through `TopCat.Presheaf.stalkPushforward` and
   `sheafRestrictStalkIso`, the stalk map at `x` of the unit of `sheafRestrictPushforwardAdjunction`
   is the identity (`stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom`).
 * `TopologicalSpace.Opens.sheafRestrictStalkMap`: the map on stalks at a point of `U` induced by a
@@ -239,19 +238,6 @@ theorem sheafRestrictStalkIso_hom_naturality {F G : X.Sheaf C} (φ : F ⟶ G) (x
   -- `F` and `G` over `W`, which are those of `F` and `G` over the image of `W` only by unfolding
   -- `Opens.sheafRestrict`
   rfl
-
-/-- `sheafRestrictStalkIso` commutes with transport along an equality of sheaves `F = G`: the
-identification of the stalks at `x` of their restrictions to `U`, followed by the isomorphism for
-`G`, is the isomorphism for `F` followed by the identification of their stalks at `x`. -/
-@[reassoc]
-theorem eqToHom_comp_sheafRestrictStalkIso_hom {F G : X.Sheaf C} (h : F = G) (x : U) :
-    eqToHom (congrArg (fun S : X.Sheaf C ↦
-        TopCat.Presheaf.stalk (X := TopCat.of U) (U.sheafRestrict.obj S).obj x) h) ≫
-        (U.sheafRestrictStalkIso G x).hom =
-      (U.sheafRestrictStalkIso F x).hom ≫
-        eqToHom (congrArg (fun S : X.Sheaf C ↦ S.presheaf.stalk (x : X)) h) := by
-  subst h
-  simp
 
 /-- At a point `x` of `U`, the map on stalks of the unit `F ⟶ ι_* ι^* F` of
 `sheafRestrictPushforwardAdjunction`, followed by `TopCat.Presheaf.stalkPushforward` for `ι` and
