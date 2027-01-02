@@ -22,6 +22,8 @@ boundary, and its boundary `(𝓡∂ (n + 1)).boundary {x | f x ≤ a}`, the lev
 (`TauCeti.boundary_scalarRegularSublevel`), is a manifold modelled on
 `EuclideanSpace ℝ (Fin n)`. In the library's terms, this boundary is
 `Continuous.sublevelBoundary` (`TauCeti.boundary_scalarRegularSublevel_eq_sublevelBoundary`).
+A point of the sublevel is on the boundary exactly when `f` is `a` there
+(`TauCeti.mem_boundary_scalarRegularSublevel_iff`).
 
 This file shows that the inclusion `ι` of this boundary into `M`, the composite of the inclusions
 of the boundary into the sublevel and of the sublevel into `M`, is a `C^m` smooth embedding
@@ -79,6 +81,14 @@ theorem boundary_scalarRegularSublevel_eq_sublevelBoundary :
   rw [boundary_scalarRegularSublevel hreg hn hm hfm]
   ext x
   exact hfm.continuous.mem_sublevelBoundary_iff_eq.symm
+
+/-- For Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` of the sublevel `{f ≤ a}` at
+a regular value `a` of a `C^m` function, `1 ≤ m`, a point of `{f ≤ a}` is in the manifold
+boundary exactly when `f` takes the value `a` there. -/
+theorem mem_boundary_scalarRegularSublevel_iff (x : {x | f x ≤ a}) :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    x ∈ (𝓡∂ (n + 1)).boundary {x | f x ≤ a} ↔ f x = a := by
+  rw [boundary_scalarRegularSublevel hreg hn hm hfm, mem_ofPred_eq]
 
 /-- **The boundary of a regular sublevel is embedded in the manifold.** Let `a` be a regular value
 of a `C^m` function `f : M → ℝ`, `1 ≤ m`. The inclusion into `M` of the boundary of the sublevel
