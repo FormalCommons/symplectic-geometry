@@ -2104,10 +2104,10 @@ equivariant form for the modified thickenings of
 - `Gluing/Pregluing.lean`: pregluing of a broken
   trajectory at its breaks and bubble nodes, with its flow lines, on a
   manifold, with the thickening parameters, extending `Floer/Pregluing/`;
-  with `Gluing/Domain.lean`, `Gluing/FlowLine.lean` and
-  `Gluing/ChartPoint.lean` before it.
+  with `Gluing/Domain.lean`, `Gluing/FlowLine.lean`, `Gluing/ChartPoint.lean`
+  and `Gluing/Norm.lean` before it.
 - `Gluing/Newton.lean`: the correction to a solution and its uniqueness,
-  by Tau Ceti's `TauCeti.exists_mem_range_norm_le_add_add_eq_zero`, of
+  by Tau Ceti's `TauCeti.exists_norm_sub_le_apply_eq_zero_and_sub_apply_eq`, of
   which `TauCeti.SymplecticForm.exists_eventually_exists_mem_range_ae_floer_preglue_add`
   (`Floer/Gluing.lean`) is the case of two cylinders in a vector space;
   with `Gluing/Section.lean`, `Gluing/RightInverse.lean` and
@@ -2839,10 +2839,12 @@ and the derivative of the section at `0` is, at `g = 0`, `sobolevSuccL`
 spaces of the gluing in `W^{k,p}`* below, in the frames given there (the glued frames of the
 cylinders, which on a neck are `d κ_t` after the unitary loop frame of
 the chart, the same on both sides, and the bundle atlases on the
-spheres), and the codomain is `Y^{k-1,p}_g`. For each fixed `g` these
-norms are equivalent to those of the glued `sobolevDomainSucc … p (k - 1)`
-and of its codomain (proved here), so that completeness and the
-Fredholm property hold at each `g`; at `k = 1`, `p = r` they are the
+spheres), and the codomain is `Y^{k-1,p}_g`. These spaces are complete
+(`Gluing/GluedSpace.lean`), and the Fredholm property at each `g` comes
+from the squares of *Comparisons across classes*; they are not compared
+with the norms of a glued `sobolevDomainSucc … p (k - 1)`, from which
+they differ at a node that `g` keeps when `k ≥ 2` (*At `g = 0` and at a
+kept node*). At `k = 1`, `p = r` they are the
 norms of `Gluing/GluedNorm.lean`, which are the case `(1, r)` of the
 spaces when `r ≤ 2 / (1 - δ_b)`, so that the rule of the rates gives
 `1 - 2/r` there. The break necks carry the glued admissible weight
@@ -3147,7 +3149,7 @@ locus of `A'` (with `Subsingleton (Aut x)` and the unfolding `w`, as
    weight changes neither the kernel nor the index there. At order one
    the index is then summed over the pieces of the glued domain as
    `index_sobolevL` sums it over those of `x.domain`
-   (`IsAdmissibleWeight.index_sobolevL_eq_sum`, `Gluing/Linear/Basic.lean`):
+   (`IsAdmissibleWeight.index_sobolevL_eq_sum`, `Regular/Sobolev/Fredholm.lean`):
    a glued cylinder has the Conley–Zehnder difference of its two ends,
    by Tau Ceti's `Floer.index_jetOperator_comp_subtypeL_eq_conleyZehnderIndex_sub`,
    which asks only for a continuous path of loops with nondegenerate
@@ -3459,41 +3461,9 @@ map is composed with it, and its continuity follows from
 `continuousOn_mk_glue` where the evaluation is continuous on
 `thickenedModuli`.
 
-The building issues of issue 7, in order; each waits for building issue
-6 (`Gluing/Linear/`), and each may be split again when it is opened:
-
-1. `Gluing/Domain.lean`: `GluingParam`, with `TrajectoryDomain.glue` in
-   `Trajectory/Glue/Basic.lean` and `glueIncl` in
-   `Trajectory/Glue/Incl.lean`. Waits for nothing more.
-2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
-   the necks. Waits for nothing more.
-3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
-   perturbation terms of the glued segments. Waits for 1 and for #28410.
-4. `Gluing/Pregluing.lean`: the preglued map and
-   `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
-   to `Gluing/Motion.lean`. Waits for 1, 2, 3 and 11.
-5. `Gluing/Section.lean`: the based section, the marks as functions of
-   the correction (`gluingMark`),
-   the equivalence for fixed `g` of the norms of `Gluing/GluedNorm.lean` with
-   those of the glued `sobolevDomain`, and
-   `surjective_gluingSectionDeriv_iff`. Waits for 4.
-6. `Gluing/RightInverse.lean`: the uniform right inverse. Waits for 5;
-   split again if needed: the approximate inverse of [Pardon2016] §C.7
-   and its three estimates, then the correction, the index and the range
-   (see its section).
-7. `Gluing/Quadratic.lean`: the uniform quadratic estimate. Waits for 5.
-8. `Gluing/Newton.lean`: `kernelPreglue`,
-   `existsUnique_gluingCorrection`, `glue`. Waits for 6 and 7.
-9. `Gluing/Map.lean`: regularity and continuity of the gluing map.
-   Waits for 8 and for `Regular/Sobolev/Regularity.lean` of *Floer
-   trajectories* (#28427), which turns the surjectivity in `W^{1,r}`
-   into membership of `regLocus`.
-10. `Gluing/Surjectivity.lean`: `eventually_exists_glue_iso`. Waits for 8.
-11. `Gluing/GluedNorm.lean`: the norms of the glued domain, with the
-    Hardy bound in `Analysis/Sobolev/Cylinder/Anchored.lean`, with `ρ₀`
-    as parameter and the frames only in the representatives. Waits for 1. It
-    comes before 4 in the order of building; it is numbered last so
-    that the numbers of the issues already opened stay.
+The files of issue 7 and its building issues, in order, are in *The
+files and building issues of the gluing in `W^{k,p}`* below, after the
+function spaces that they use.
 
 #### The function spaces of the gluing in `W^{k,p}`
 
@@ -3775,6 +3745,230 @@ between the glued spaces of two classes.
   degenerate as `ε → 0`, but are finite for each `p`. `(1, 2)` is
   outside the range.
 
+#### The files and building issues of the gluing in `W^{k,p}`
+
+This subsection says which files the gluing in `W^{k,p}` keeps, which
+get the class `(k, p)` as a parameter and which are new, and orders the
+building issues of issue 7. It follows the three subsections above:
+*Pregluing and the Newton iteration of `Gluing/`*, *The function spaces
+of the gluing in `W^{k,p}`*, and, for the right inverse and the gluing
+map, the paragraphs of the first of them.
+
+**What stays as it is.** Nothing built so far is replaced; the
+two-step correction at order one was never built (*Without extra
+marks, with fixed marks, and at the classes below `(k - 1) p > 2`*).
+
+- The domain, its motion and the pieces, which do not depend on the
+  class: `Gluing/Domain.lean`, `Gluing/Motion.lean`,
+  `Gluing/MovedDomainSmooth.lean`, `Gluing/Core.lean`,
+  `Gluing/NeckCoord.lean`, the read-backs (`Gluing/ReadBack.lean`,
+  `Gluing/CylinderReadBack.lean`, `Gluing/NeckReadBack.lean`,
+  `Gluing/EndReadBack.lean`); the flow lines, `Gluing/FlowLine.lean`; the
+  chart points and the marked glued segments, `Gluing/ChartPoint.lean`,
+  `Gluing/GluedSegment.lean`, `Gluing/GluedMarking.lean`,
+  `Gluing/PlumbedSegment.lean`, `Gluing/ReglueParam.lean`; and the
+  preglued map itself, `Gluing/Pregluing.lean`, `Gluing/BreakNeck.lean`,
+  `Gluing/BubbleNeck/`. `Gluing/Pregluing.lean` gains the error estimate
+  at the class `(k, p)` (building issue 4).
+- `Gluing/Norm.lean`, the glued admissible weight; it gains the bounds
+  on the derivatives of every order of `glueWeight κ ε` of *Weights and
+  rates* (building issue 12).
+- The order-one comparison at `g = 0`: `Gluing/ZeroRepresentative.lean`,
+  `Gluing/ZeroFormRepresentative.lean`, `Gluing/CylinderNodeForm.lean`
+  and `Gluing/SphereNodeFrame.lean`, with the rest of #32033. At the
+  class `(1, r)` with `1 - 2/r = δ_b` the glued space at `g = 0` is then
+  `x.sobolevDomain` with equivalent norms, and this is how `D_l` of the
+  square of *At `g = 0` and at a kept node* is Fredholm at order one.
+- `Gluing/Linear/`, the index at order one, which the index of the right
+  inverse reads through the squares of *Comparisons across classes*.
+- Every file of `Moduli/Thickening/Regular/Sobolev/`: they are at order
+  one, and *Floer trajectories* adds the order `k` beside them in
+  `Regular/Sobolev/HigherOrder/` and `Analysis/Sobolev/Cylinder/Wkp/`
+  (*The comparison at every order* of `design/floer-trajectories.md`),
+  without changing them. The gluing uses `HigherOrder/Frame.lean`
+  (#33973, #34218), `HigherOrder/EndBound.lean`,
+  `HigherOrder/Realization.lean` (#33977) and
+  `HigherOrder/Comparison.lean` (#33979), and `Wkp/Embedding.lean`
+  (#33969) and `Wkp/Estimate.lean` (#34404, #34405).
+
+**What gets the parameter `k`.** `Gluing/GluedNorm.lean`,
+`Gluing/BubbleNodeSeminorm.lean` and `Gluing/SphereCore.lean`: the
+seminorms of the pieces become those of *Pieces and norms*, a sum over
+`j ≤ k` with the weight outside the derivatives, whose case `k = 1` is
+what they are now (`weightedJetENorm`, `weightedFormENorm`). This is a
+refactor of the three files and their uses, after #32033, so that the
+issues under way at order one are not disturbed (building issue 14).
+
+**What is new.** In `Analysis/Sobolev/Cylinder/`, the analysis that does
+not mention trajectories: the smoothed neck weight `w̃` beside
+`neckWeight` in `AnchoredNorm.lean`, with its ratio bound and the bounds
+on its derivatives; `Wkp/Weight.lean`, the equivalence of
+`Σ_{j ≤ k} ‖w ∇^j f‖_p` with `‖w f‖_{W^{k,p}}` for a weight with
+`|∂_s^j w| ≤ C_j w`; `Wkp/DiscEnd.lean`, the inclusion of flat `W^{k,p}`
+on a disc about a node into the anchored space of order `k` of its end,
+for `δ_b < min (1, k - 2/p)`, and the removal of the node for the weak
+equation; and, beside `Wkp.inclusionL` in `Wkp/Embedding.lean`, the
+inclusion into `W^{k',p'}` for every `k' ≤ k` with `k' p' > 2`, not only
+`k' = 1`. In `Gluing/`: `Gluing/GluedSpace.lean`, the spaces `X^{k,p}_g`
+and `Y^{k-1,p}_g` with the directions `ċ` and `ė`, their completeness and
+the inclusions across classes; `Gluing/ZeroInclusion.lean`, the square at
+`g = 0`; and the files of the Newton iteration that the design names,
+`Gluing/Section.lean`, `Gluing/RightInverse.lean`,
+`Gluing/Quadratic.lean`, `Gluing/Newton.lean`, `Gluing/Map.lean` and
+`Gluing/Surjectivity.lean`.
+
+**The building issues of issue 7**, in order of building: 1, 2, 3, 11,
+12, 13, 14, 15, 16, then 4 to 10. The numbers of the issues already
+opened stay. Each waits for building issue 6 (`Gluing/Linear/`), and
+each may be split again when it is opened. Sizes are estimates.
+
+1. `Gluing/Domain.lean`: `GluingParam`, with `TrajectoryDomain.glue` in
+   `Trajectory/Glue/Basic.lean` and `glueIncl` in
+   `Trajectory/Glue/Incl.lean`. Waits for nothing more.
+2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
+   the necks. Waits for nothing more.
+3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
+   perturbation terms of the glued segments. Waits for 1 and for #28410.
+4. `Gluing/Pregluing.lean`: `pregluingError` and
+   `tendsto_norm_pregluingError` in `Y^{k-1,p}_g`, for every class with
+   `k p > 2`, at the marks of the chart points. On a break neck the
+   bounds of `exists_loopChart_cylinderMap_bounded_atTop` and `_atBot`
+   do not decay; the error of order `k - 1` also needs the decay of
+   `EndDecay.lean` (`exists_loopChart_cylinderMap_atTop`), with
+   interpolation or elliptic regularity, at a slightly smaller rate than
+   the decay. Waits for 1, 2, 3, 12 and 15. Size 700.
+5. `Gluing/Section.lean`, split in three when it is opened:
+   (a) the patches `P α k`, the incidence function, `C¹` control for
+   `(k - 1) p > 2`, `gluingMark` with `norm_gluingMark_sub_le` and
+   `norm_fderiv_gluingMark_sub_le`, and, at the classes below,
+   `continuous_markEval` and `tendsto_gluingHit`;
+   (b) `gluingSectionAt`, `gluingSection`, and `D_g` as an explicit
+   continuous linear map at every class with `k p > 2`, with lemmas for
+   its blocks, and a separate `HasFDerivAt` lemma that it is the
+   derivative of `gluingSection` at `0` for `(k - 1) p > 2`; below that
+   range it is the linearization at `u_g`, which is not a solution for
+   `g ≠ 0`, and its docstring says so;
+   (c) `surjective_gluingSectionDeriv_iff`, from the square of
+   building issue 16 and
+   `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevSuccL`.
+   For each fixed `g`, `X^{k,p}_g` is complete (building issue 15); no
+   equivalence with the norms of the glued `sobolevDomain` is stated,
+   since at a kept node the two spaces differ for `k ≥ 2`.
+   Waits for 4, 15, 16 and #33979. Size 900.
+6. `Gluing/RightInverse.lean`, split in three when it is opened:
+   `KernelEval`, `exists_kernelEval`, `gluingKernelEval` and `Q_0`; the
+   approximate inverse `T_g` with its three estimates and the lemma on a
+   chain of squares; the correction, `index_gluingSectionDeriv_eq` and
+   `exists_rightInverse_gluingSectionDeriv`. The evaluation `L_0` also
+   reads the directions `ċ`: an element of `K` with `ξ = 0` and
+   `ė ∈ E''` need not have `ċ = 0` a priori, so either `W` has a factor
+   for `ċ`, modulo a chosen subspace as for `ė`, or the issue shows that
+   these force `ċ = 0`; `KernelEval` also fixes the parameters of `K`
+   (the unfolding, the frames and the weight). The operator with the terms of
+   `markVelocity` is `sobolevL` itself, whose finite terms are
+   `sobolevFiniteTermL`, not a second operator beside it. The gain of
+   *Comparisons across classes*, uniform in `g`, is proved here, for
+   `D_g`. Waits for 5, 13, 15 and #33979. Size 1000.
+7. `Gluing/Quadratic.lean`: `exists_norm_fderiv_gluingSection_sub_le`
+   and `exists_norm_fderiv_gluingSectionAt_sub_le`. At `k = 1` the Floer
+   estimate of Tau Ceti is a bound on a remainder at two points; the
+   centred bound on the derivative needs a further step, of
+   differentiability and a limit, which the issue states. At `(2, 2)`
+   and `(3, 2)` the products use
+   `TauCeti.MemWkpLoc.bilin_of_two_lt_mul` and
+   `bilin_of_two_lt_add_sub_mul`
+   (`Analysis/Sobolev/Local/Multiplication/Supercritical.lean`), since
+   `bilin_of_memWkpLoc_succ` asks for `2 < p`. Waits for 5. Size 500.
+8. `Gluing/Newton.lean`: `kernelPreglue`,
+   `gluingKernelEval_kernelPreglue`, `existsUnique_gluingCorrection`,
+   `existsUnique_gluingCorrectionAt` and `glue`. Before `glue` is
+   stated, the issue checks that the data of the thickening keep the
+   closure of the image of each segment of `x`, orbits and node values
+   included, off the divisor except at the marks (*The correction and
+   its uniqueness*); if they do not, it proposes the condition in an
+   issue first. Waits for 6 and 7. Size 500.
+9. `Gluing/Map.lean`: `mk_glue_mem_regLocus`, which also gives
+   `Subsingleton (Aut (x.glue g κ))` and an unfolding at the glued
+   trajectory; `nonempty_iso_glue_zero`; `continuousOn_mk_glue`.
+   Waits for 8 and #33979. Size 600.
+10. `Gluing/Surjectivity.lean`: `eventually_exists_glue_iso`, with the
+    window estimates of order `k` for the higher derivatives, `δ_b` below
+    Tau Ceti's rate at a bubble neck and `δ` below a rate at a break that
+    depends on the orbits only. Waits for 8. Size 600.
+11. `Gluing/GluedNorm.lean` and `Gluing/Norm.lean` at order one
+    (#32025, with #32033 at `g = 0`): the norms of the glued domain, with
+    the Hardy bound in `Analysis/Sobolev/Cylinder/Anchored.lean`, with
+    `ρ₀` as parameter and the frames only in the representatives. Waits
+    for 1.
+12. The weights of order `k`: the smoothed neck weight in
+    `Analysis/Sobolev/Cylinder/AnchoredNorm.lean`, with the order-one
+    neck results moved to it through the ratio bound (and `neckWeight`
+    removed if nothing else uses it); `Analysis/Sobolev/Cylinder/Wkp/Weight.lean`,
+    with Tau Ceti's `Wkp/BoundedMultiplication.lean` and
+    `Wkp/BoundedAwayFromZero.lean`; the bounds on the derivatives of
+    `glueWeight κ ε` in `Gluing/Norm.lean`; and, in
+    `Regular/Sobolev/Weighted/Basic.lean`, that `δ * smoothedAbs 1` is
+    an admissible weight with `|κ'| ≤ δ`, rather than a second run of
+    the proof of `exists_isAdmissibleWeight`. Waits for 11. Size 400.
+13. `Analysis/Sobolev/Cylinder/Wkp/DiscEnd.lean`: the inclusion at a node
+    and the removal of the node, with the library's `DiscEnd.lean` bounds
+    at `k = 1` and Tau Ceti's `TauCeti.HasWeakFDerivOn.of_diff_singleton`
+    (`Analysis/Sobolev/WeakDeriv/Removable.lean`). Waits for 12 and
+    #33969. Size 500.
+14. The parameter `k` in `Gluing/GluedNorm.lean`,
+    `Gluing/BubbleNodeSeminorm.lean` and `Gluing/SphereCore.lean`, as
+    above. Waits for 11 and 12. Size 400.
+15. `Gluing/GluedSpace.lean`: `X^{k,p}_g` and `Y^{k-1,p}_g`, complete;
+    the overlaps, node values and cut-offs of *Overlaps, traces,
+    cut-offs*; the inclusions across classes, bounded uniformly in `g`,
+    with the general inclusion on cylinders in `Wkp/Embedding.lean`; and
+    the density of the codomain inclusions. Waits for 13 and 14.
+    Size 700.
+16. `Gluing/ZeroInclusion.lean`: the square at `g = 0` of *At `g = 0`
+    and at a kept node*, with `x.sobolevDomainSucc Φ 𝒜 κ p (k - 1)`:
+    the inclusions `i` and `j`, `D_l` Fredholm, and the gain at a kept
+    node. Waits for 13, 15, #32033 and #33977. Size 600.
+
+**`ERRATA.md`.** The route has no entry: the marks of the based section
+are functions of the correction found by the implicit function theorem,
+as in [Pardon2016] §C.5, and the statements are his; the weighted
+`W^{k,p}` in place of his `W^{k,2}`, `k ≥ 6`, changes the proof, not a
+statement. The entry that described finite displacements of the marks
+and a two-step correction in `W^{1,r}` is removed with this change.
+
+**The seven steps that wait.** Of the issues of steps 4 to 10, opened
+for the route at order one:
+
+- #28472 (step 4) is kept, with the text of building issue 4: the error
+  in `Y^{k-1,p}_g` at the class `(k, p)`, blocked by 12 and 15 in place
+  of #33730. Its notes from the reviews of #28561, #31967 and #31975
+  still hold.
+- #28473 (step 5) is closed and replaced by the three issues of
+  building issue 5: its text asks for the augmented map, the affine
+  incidence rows, the displacements as unknowns and the elimination,
+  none of which is on this route.
+- #28474 (step 6) is kept, with the text of building issue 6, and split
+  in three when it is opened; its stabilizers at a break and its
+  elimination of the displacements are dropped.
+- #28476 (step 7) is kept, with the text of building issue 7: the
+  centred bound on the derivative of `gluingSection`, not a remainder
+  of the augmented map.
+- #28477 (step 8) is kept, with the text of building issue 8: one
+  application of `TauCeti.exists_norm_sub_le_apply_eq_zero_and_sub_apply_eq`
+  and of the uniqueness theorem, and no contraction in the incidence
+  rows.
+- #28478 (step 9) is kept, with the text of building issue 9, blocked
+  by #33979 in place of #28427.
+- #28479 (step 10) is kept, with the text of building issue 10: the
+  marks of the nearby trajectory are values of `gluingMark`, and no
+  displacements enter.
+
+Building issues 12 to 16 are new issues, and building issue 6 also
+waits for 13, 15 and #33979. The notes of the review of #28411 on the
+neck of a bubble and of the review of #31639 on the elimination by a
+Schur complement concern the route at order one, and are not carried
+over.
+
 ### `Geometry/Symplectic/Floer/Cohomology/Orientation.lean`
 
 Decision 3. The isomorphism of the orientation sheaf of the regular locus
@@ -3981,9 +4175,10 @@ second is the plan's "in particular".
 ## Building issues
 
 In this order. All are sub-issues of #17353, *Build the part Hamiltonian
-Floer cohomology*. "P70", "P71" and "P73" stand for the building issues of
-those parts that provide the files named; the issue that splits #17353
-replaces them by those issues once they exist. Sizes are estimates.
+Floer cohomology*. "P70", "P71", "P72" and "P73" stand for the building
+issues of those parts (*Stable curves* for P72) that provide the files
+named; the issue that splits #17353 replaces them by those issues once
+they exist. Sizes are estimates.
 
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
@@ -3993,7 +4188,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear/` | P73 `Trajectory/` | 600 |
-| 7 | Pregluing and the Newton iteration (split) | `Gluing/`, from `Domain.lean` to `Surjectivity.lean` | 6, the regluing clause of #28410, P73 `Regular/Sobolev/Regularity.lean` (#28427) | see its section |
+| 7 | Pregluing and the Newton iteration (split) | `Gluing/`, from `Domain.lean` to `Surjectivity.lean` | 6, the regluing clause of #28410, P73 `Regular/Sobolev/Regularity.lean` (#28427), P73 `Regular/Sobolev/HigherOrder/Comparison.lean` (#33979) | see its section |
 | 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas/`, P72 `StableMap/GluingChart.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |
 | 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
