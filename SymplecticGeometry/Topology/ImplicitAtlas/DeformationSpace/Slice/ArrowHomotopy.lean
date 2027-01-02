@@ -115,7 +115,7 @@ normal slice chart, with the manifold boundary of the slice in place of that ran
   sends the points of `N_e` over the boundary slice `deformationSliceBoundary` of `(I, J)` into
   `∂ₓD_(I',J',B)` at every time, and `deformationArrowSliceChart` sends them into the boundary
   slice of `(I', J')`, since each such point is `(f, ι x')` for a point `(f, x')` of the part of
-  `N_e` over the boundary.
+  `N_e` over the boundary (`exists_deformationArrowSliceBoundaryDomainInclusion_eq`).
 
 The homotopy is not equivariant. It serves to compare the local homology of the slices of
 `(I, J)` and of `(I', J')` along the comparison map, before invariants are taken.
@@ -822,7 +822,7 @@ omit hfst in
 /-- A point of `N_e` over the boundary slice `deformationSliceBoundary` of `(I, J)` is the image
 under `deformationArrowSliceBoundaryDomainInclusion` of a point of the part of `N_e` over the
 boundary. -/
-private theorem exists_deformationArrowSliceBoundaryDomainInclusion_eq
+theorem exists_deformationArrowSliceBoundaryDomainInclusion_eq
     {p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC}
     (hp : p.val ∈ 𝒜.deformationSliceBoundary (hII'.trans (hI'J'.trans hJ'J)) hJB) :
     ∃ q, 𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC q = p := by

@@ -57,7 +57,9 @@ the boundary slice of `(I', J')`
 on the boundary, read in the boundary atlas), and the homotopy invariance of the maps of relative
 cones, `SymplecticGeometry.whiskerRight_relativeConeKPresheafOfMap_homologyFunctor_eq_of_homotopy`,
 gives the equality. It holds in every degree and for any coefficients, in particular in degree `0`
-with the coefficients of `deformationSliceRelativeConeHomologyIso`.
+with the coefficients of `deformationSliceRelativeConeHomologyIso`. The relative cones are built
+from chains in one universe, so this form takes `X`, the groups `Γ_α` and the spaces `E_α` and
+`T_I` in the universe of the indices, as `deformationSliceRelativeConeHomologyIso` does.
 
 ## References
 
