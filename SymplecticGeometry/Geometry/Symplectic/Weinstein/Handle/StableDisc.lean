@@ -98,6 +98,10 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
 * `SymplecticGeometry.IsWeinsteinStructure.contMDiffOn_levelCrossingTime_of_isRegularValue`: the
   case `g = f` at a regular value: the crossing time of a regular level of `f` is smooth on the
   open set of points whose orbits meet it.
+* `IsWeinsteinStructure.isOpen_setOfPred_exists_flow_apply_eq_of_isRegularValue` and
+  `SymplecticGeometry.IsWeinsteinStructure.contMDiffOn_flow_levelCrossingTime_of_isRegularValue`:
+  the points whose orbits meet a regular level of `f` form an open set, on which the crossing
+  point is smooth.
 * `SymplecticGeometry.IsWeinsteinStructure.apply_le_of_mem_stableSet`: `f x ≤ f p` for every `x`
   in the stable set of `p`.
 * `SymplecticGeometry.IsWeinsteinStructure.apply_lt_of_mem_stableSet`: a point `x ≠ p` of the
@@ -312,6 +316,17 @@ theorem contMDiffOn_levelCrossingTime_of_isRegularValue {b : ℝ}
   hW.contMDiffOn_levelCrossingTime_of_mvfderiv_pos hW.isGeneralizedMorse.contMDiff
     fun _ hx ↦ hW.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hb hx
 
+/-- **Orbits that cross a regular level form an open set.** For a regular value `b` of the
+function of a Weinstein structure, the points whose orbits under its flow meet the level
+`f ⁻¹' {b}` form an open set. -/
+theorem isOpen_setOfPred_exists_flow_apply_eq_of_isRegularValue {b : ℝ}
+    (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b) :
+    IsOpen {x | ∃ t, f (hW.flow t x) = b} :=
+  isOpen_setOfPred_exists_flow_apply_eq hW.isMIntegralCurve_flow
+    hW.isGeneralizedMorse.contMDiff.continuous fun _ hx ↦
+      ⟨hW.isGeneralizedMorse.contMDiff.mdifferentiableAt (by simp),
+        hW.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hb hx⟩
+
 /-- **The crossing point of an upward level is smooth.** Let `g` be smooth with `dg(X) > 0` at
 each point of the level `g ⁻¹' {c}`. Then the map `y ↦ φ (Flow.levelCrossingTime φ g c y) y`, for
 `φ` the flow of a Weinstein structure, which follows each orbit to the level, is smooth on the
@@ -324,6 +339,18 @@ theorem contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos {g : M → ℝ} {c : 
       {x | ∃ t, g (hW.flow t x) = c} :=
   _root_.TauCeti.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos le_top hW.contMDiff_field
     hW.isCompleteVectorField hW.flowOf_eq_flow hg hgX
+
+/-- **The crossing point of a regular level is smooth.** For a regular value `b` of the function
+of a Weinstein structure with flow `φ`, the map `y ↦ φ (Flow.levelCrossingTime φ f b y) y`, which
+follows each orbit to the level `f ⁻¹' {b}`, is smooth on the open set of points whose orbits
+meet that level. -/
+theorem contMDiffOn_flow_levelCrossingTime_of_isRegularValue {b : ℝ}
+    (hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b) :
+    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) (⊤ : ℕ∞)
+      (fun y ↦ hW.flow (Flow.levelCrossingTime hW.flow f b y) y)
+      {x | ∃ t, f (hW.flow t x) = b} :=
+  hW.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos hW.isGeneralizedMorse.contMDiff
+    fun _ hx ↦ hW.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hb hx
 
 /-- **The function is bounded on a stable set by its value at the limit.** If the orbit of `x`
 under the flow of a Weinstein structure `(ω, X, f)` tends to `p`, then `f x ≤ f p`. -/

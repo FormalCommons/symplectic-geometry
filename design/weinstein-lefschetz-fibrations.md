@@ -284,7 +284,7 @@ $\Lambda_j'$ in $\partial W$.
   (`Handle/AttachingSphere/Basic.lean`), applied on the bands
   $\{0\le f<c\}$, which are compact and hold no critical point, so that each
   backward orbit from $\{f\ge0\}$ reaches $\{f=0\}$; it is smooth where the
-  orbit meets the level by `contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos`
+  orbit meets the level by `contMDiffOn_flow_levelCrossingTime_of_isRegularValue`
   (`Handle/StableDisc.lean`), at the regular value $0$.
 - `attachingLegendrian L h N j := flowDown ∘ legendrianLift …`, as a map
   into the boundary of the domain, with

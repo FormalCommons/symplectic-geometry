@@ -13,7 +13,6 @@ public import TauCeti.Geometry.Symplectic.Rescale
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Flow
 public import TauCeti.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
-import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere.Basic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import Mathlib.MeasureTheory.Integral.CircleIntegral
@@ -48,7 +47,7 @@ to a lower level (`SymplecticGeometry.IsWeinsteinStructure.exists_nonpos_flow_ap
 which contain no critical point: the backward orbit reaches the level since these bands are
 compact. It is smooth where the orbit meets the level, by the implicit function theorem at the
 regular value `0`, in the form of
-`SymplecticGeometry.IsWeinsteinStructure.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos`;
+`SymplecticGeometry.IsWeinsteinStructure.contMDiffOn_flow_levelCrossingTime_of_isRegularValue`;
 and, as a time change along the Liouville flow, it pulls the Liouville form back to `e^τ` times
 itself (`SymplecticGeometry.IsWeinsteinStructure.mpullback_flow_timeChange_apply`), so that it
 carries maps along which the Liouville form vanishes to maps with the same property.
@@ -324,18 +323,6 @@ theorem flowDown_eq_self {p : M₀ × ℂ} (hp : function f₀ p = 0) : flowDown
       ⟨hp.ge, hp ▸ zero_lt_one⟩).2 (by rwa [Flow.map_zero_apply])
   rw [flowDown_def, ← h0, Flow.map_zero_apply]
 
-/-- If the critical points of `f₀` lie in `{f₀ < 0}`, the points whose orbit under the
-stabilized flow meets the level `{f₀ + |z|² = 0}` form an open set. -/
-theorem isOpen_setOfPred_exists_function_flow_eq_zero :
-    IsOpen {p | ∃ t, function f₀ (hW.lefschetzStabilization.flow t p) = 0} := by
-  have hWs := hW.lefschetzStabilization
-  have hreg := isRegularValue_function_zero
-    (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp)) hneg
-  exact isOpen_setOfPred_exists_flow_apply_eq hWs.isMIntegralCurve_flow
-    hWs.isGeneralizedMorse.contMDiff.continuous fun _ hx ↦
-      ⟨hWs.isGeneralizedMorse.contMDiff.mdifferentiableAt (by simp),
-        hWs.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hreg hx⟩
-
 /-- If the critical points of `f₀` lie in `{f₀ < 0}`, `flowDown` is smooth at every point `p`
 with `f₀ + |z|² ≥ 0` at `p`. -/
 theorem contMDiffAt_flowDown {p : M₀ × ℂ} (hp : 0 ≤ function f₀ p) :
@@ -344,9 +331,8 @@ theorem contMDiffAt_flowDown {p : M₀ × ℂ} (hp : 0 ≤ function f₀ p) :
   have hreg := isRegularValue_function_zero
     (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp)) hneg
   obtain ⟨t, -, ht⟩ := exists_nonpos_function_flow_eq_zero hW hneg hp
-  exact (hWs.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos hWs.isGeneralizedMorse.contMDiff
-    fun _ hx ↦ hWs.isGradientLike.mvfderiv_apply_pos_of_isRegularValue hreg hx).contMDiffAt
-      ((isOpen_setOfPred_exists_function_flow_eq_zero hW hneg).mem_nhds ⟨t, ht⟩)
+  exact (hWs.contMDiffOn_flow_levelCrossingTime_of_isRegularValue hreg).contMDiffAt
+    ((hWs.isOpen_setOfPred_exists_flow_apply_eq_of_isRegularValue hreg).mem_nhds ⟨t, ht⟩)
 
 /-- **`flowDown` is smooth.** If the critical points of `f₀` lie in `{f₀ < 0}`, `flowDown` is
 smooth on `{f₀ + |z|² > 0}`. -/
@@ -368,8 +354,8 @@ theorem mpullback_flowDown_apply {p : M₀ × ℂ} (hp : 0 ≤ function f₀ p) 
     (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp)) hneg
   obtain ⟨t, -, ht⟩ := exists_nonpos_function_flow_eq_zero hW hneg hp
   have hτ := ((hWs.contMDiffOn_levelCrossingTime_of_isRegularValue hreg).contMDiffAt
-    ((isOpen_setOfPred_exists_function_flow_eq_zero hW hneg).mem_nhds ⟨t, ht⟩)).mdifferentiableAt
-      (by simp)
+    ((hWs.isOpen_setOfPred_exists_flow_apply_eq_of_isRegularValue hreg).mem_nhds
+      ⟨t, ht⟩)).mdifferentiableAt (by simp)
   exact hWs.mpullback_flow_timeChange_apply hτ
 
 /-- **`flowDown` keeps maps isotropic for the Liouville form.** Let the critical points of `f₀`
