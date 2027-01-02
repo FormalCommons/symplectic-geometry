@@ -9,13 +9,19 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.Geometry.Manifold.Complex.Stein.Basic
 public import TauCeti.Geometry.Manifold.Morse.Basic
+public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Complex.CauchyEstimate
 import SymplecticGeometry.Geometry.Manifold.Complex.MorsePersistence
 import SymplecticGeometry.Geometry.Manifold.Complex.MorsePerturbation
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.Morse.FixedCriticalPoints
 import TauCeti.Geometry.Manifold.Complex.Analytic
+import TauCeti.Geometry.Manifold.Complex.Stein.Interpolation
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Immersion.Family
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Algebra.Ring.InjectiveAffine
 
 /-!
 # Holomorphic approximation with Morse real part on a Stein manifold
@@ -24,9 +30,10 @@ Let `M` be a Stein manifold modelled on a finite-dimensional complex normed spac
 shows that every holomorphic function `f : M → ℂ` can be approximated, on finitely many compact
 sets `C k` lying in the sources of charts `e k`, in value and in first derivative read in these
 charts, by a holomorphic `g : M → ℂ` whose real part is a Morse function on `⋃ k, C k`: every
-critical point of `x ↦ Re (g x)` there is nondegenerate.
+critical point of `x ↦ Re (g x)` there is nondegenerate. Moreover `g` can be chosen to take
+distinct values at these critical points.
 
-The proof has two steps.
+The proof has three steps.
 
 1. `TauCeti.IsSteinManifold.exists_finset_isCompact_forall_injective_mfderiv`: a compact set `K`
    is covered by finitely many compact pieces `P x`, each with `n = dim_ℂ E` global holomorphic
@@ -45,13 +52,26 @@ The proof has two steps.
    estimate in the chart `e k`
    (`IsCompact.exists_norm_fderiv_comp_symm_le_of_mem_maximalAtlas`) turns this into the bound
    on the derivatives.
+3. Distinct values (`SymplecticGeometry.exists_mdifferentiable_near_isMorseOn_injOn`). The
+   critical points of the real part `φ` of the approximant `g₀` of step 2 in `K = ⋃ k, C k`
+   are nondegenerate, hence finitely many
+   (`TauCeti.finite_criticalPoints_inter_of_forall_isManifoldNondegenerateCriticalPoint`).
+   Tau Ceti's interpolation on Stein manifolds
+   (`TauCeti.IsSteinManifold.exists_mdifferentiable_forall_mvfderiv_eq`) gives a holomorphic
+   `h` with distinct values and vanishing derivative at them, so that they stay critical points
+   of the real part `φ + t ψ` of `g₀ + t h` for every real `t`. For `t` small, no other
+   critical point appears in `K`, and these stay nondegenerate
+   (`TauCeti.eventually_forall_mem_criticalPoints_add_smul_imp_mem`). Since `h` is injective on
+   these points, a small `t ≠ 0` makes the values `g₀ p + t h p` distinct
+   (`TauCeti.eventually_nhdsNE_injective_add_mul`).
 
 The first step starts as Tau Ceti's proof of the private `exists_coordinate_family`
 (`TauCeti/Geometry/Manifold/Complex/Stein/Exhaustion.lean`) does, with a compact set in place of an
-exhaustion. The result is the part without distinct critical values of the approximation of a
-holomorphic function by one with nondegenerate critical points that Giroux and Pardon use to build
-Lefschetz fibrations [GirouxPardon2017, §5]. The proof uses only the global holomorphic functions
-of `TauCeti.IsSteinManifold`, with the Sard argument of [Milnor1963, §6] in each piece.
+exhaustion. The last result is the approximation of a holomorphic function by one with
+nondegenerate critical points and distinct critical values that Giroux and Pardon use to build
+Lefschetz fibrations [GirouxPardon2017, §5], stated on finitely many chart compacta. The proof
+uses only the global holomorphic functions of `TauCeti.IsSteinManifold`, with the Sard argument
+of [Milnor1963, §6] in each piece.
 
 ## Main results
 
@@ -59,6 +79,8 @@ of `TauCeti.IsSteinManifold`, with the Sard argument of [Milnor1963, §6] in eac
   coordinates by global functions on finitely many compact pieces covering a compact set.
 * `SymplecticGeometry.exists_mdifferentiable_near_isMorseOn`: holomorphic approximation with
   Morse real part on finitely many chart compacta.
+* `SymplecticGeometry.exists_mdifferentiable_near_isMorseOn_injOn`: the same, with `g` injective
+  on the critical points of its real part in `⋃ k, C k`.
 
 ## References
 
@@ -234,6 +256,122 @@ theorem exists_mdifferentiable_near_isMorseOn [TauCeti.IsSteinManifold 𝓘(ℂ,
       (fun z hz ↦ (hgD z (mem_iUnion_of_mem k (interior_subset hz))).le) x hx).trans_lt (hBη k)
   · -- The real part of a holomorphic function is smooth.
     exact (Complex.reCLM.contMDiff.comp hg.contMDiff_real).contMDiffOn
+
+/-- **Holomorphic approximation with Morse real part and distinct critical values.** Let `M` be a
+Stein manifold modelled on a finite-dimensional complex normed space `E`, `f : M → ℂ`
+holomorphic, `e k` finitely many holomorphic charts with compact sets `C k ⊆ (e k).source`, and
+`ε > 0`. Then there is a holomorphic `g : M → ℂ` with `‖g x - f x‖ < ε` and
+`‖fderiv ℂ (g ∘ (e k).symm) (e k x) - fderiv ℂ (f ∘ (e k).symm) (e k x)‖ < ε` for all `k` and
+`x ∈ C k`, whose real part is a Morse function on `⋃ k, C k`, and which takes distinct values at
+the critical points of its real part in `⋃ k, C k`. -/
+theorem exists_mdifferentiable_near_isMorseOn_injOn [TauCeti.IsSteinManifold 𝓘(ℂ, E) M]
+    {f : M → ℂ} (hf : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f) {ι : Type*} [Finite ι]
+    {e : ι → OpenPartialHomeomorph M E} (he : ∀ k, e k ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) 1 M)
+    {C : ι → Set M} (hC : ∀ k, IsCompact (C k)) (hCe : ∀ k, C k ⊆ (e k).source) {ε : ℝ}
+    (hε : 0 < ε) :
+    ∃ g : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) g ∧
+      (∀ k, ∀ x ∈ C k, ‖g x - f x‖ < ε ∧
+        ‖fderiv ℂ (g ∘ (e k).symm) (e k x) - fderiv ℂ (f ∘ (e k).symm) (e k x)‖ < ε) ∧
+      IsMorseOn 𝓘(ℝ, E) (fun x ↦ (g x).re) (⋃ k, C k) ∧
+      InjOn g (criticalPoints 𝓘(ℝ, E) (fun x ↦ (g x).re) ∩ ⋃ k, C k) := by
+  classical
+  have := Fintype.ofFinite ι
+  have := IsSteinManifold.t2Space (I := 𝓘(ℂ, E)) (M := M)
+  have : FiniteDimensional ℝ E := Module.Finite.trans ℂ E
+  have : IsManifold 𝓘(ℝ, E) 2 M :=
+    IsManifold.restrictScalars_of_ne_zero 2 one_ne_zero ‹IsManifold 𝓘(ℂ, E) 1 M›
+  have : IsManifold 𝓘(ℝ, E) 1 M :=
+    IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero ‹IsManifold 𝓘(ℂ, E) 1 M›
+  obtain ⟨g₀, hg₀, hclose, hmorse⟩ := exists_mdifferentiable_near_isMorseOn hf he hC hCe hε
+  set K := ⋃ k, C k
+  have hK : IsCompact K := isCompact_iUnion hC
+  -- The real part `φ` of `g₀`, and its finitely many critical points in `K`.
+  set φ : M → ℝ := fun x ↦ (g₀ x).re
+  have hφ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 φ := Complex.reCLM.contMDiff.comp hg₀.contMDiff_real
+  set S := criticalPoints 𝓘(ℝ, E) φ ∩ K
+  have hS : S.Finite :=
+    finite_criticalPoints_inter_of_forall_isManifoldNondegenerateCriticalPoint
+      (hφ.of_le one_le_two) hK fun x hx ↦
+        hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx.2 hx.1
+  have := hS.to_subtype
+  -- A holomorphic `h` with distinct values and vanishing derivative at the points of `S`.
+  obtain ⟨h, hh, hhS⟩ := IsSteinManifold.exists_mdifferentiable_forall_mvfderiv_eq
+    (I := 𝓘(ℂ, E)) (x := ((↑) : S → M)) Subtype.val_injective
+    (fun i ↦ ((Finite.equivFin S i : ℕ) : ℂ)) (fun _ ↦ 0)
+  have hhinj : Injective fun p : S ↦ h p := by
+    intro p q hpq
+    simpa only [(hhS p).1, (hhS q).1, Nat.cast_inj, Fin.val_inj,
+      (Finite.equivFin S).injective.eq_iff] using hpq
+  set ψ : M → ℝ := fun x ↦ (h x).re
+  have hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 ψ := Complex.reCLM.contMDiff.comp hh.contMDiff_real
+  -- For small `t`, the critical points of `φ + t • ψ` in `K` are those of `S`, nondegenerate.
+  have hcritK := eventually_forall_mem_criticalPoints_add_smul_imp_mem hφ hψ hK
+    (fun x hx hxc ↦ hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx hxc)
+    fun x hx hxc ↦ mem_criticalPoints_iff_mfderiv_eq_zero.2 ((hh x).mfderiv_re_eq_zero_iff.2
+      (mvfderiv_eq_zero_iff.1 (hhS ⟨x, hxc, hx⟩).2))
+  -- For small `t`, `g₀ + t h` is still close to `f`.
+  have hnear : ∀ᶠ t : ℝ in 𝓝 0, ∀ k, ∀ x ∈ C k, ‖g₀ x - f x‖ + |t| * ‖h x‖ < ε ∧
+      ‖fderiv ℂ (g₀ ∘ (e k).symm) (e k x) - fderiv ℂ (f ∘ (e k).symm) (e k x)‖ +
+        |t| * ‖fderiv ℂ (h ∘ (e k).symm) (e k x)‖ < ε := by
+    refine Filter.eventually_all.2 fun k ↦ (hC k).eventually_forall_of_forall_eventually
+      (P := fun (t : ℝ) (x : M) ↦ ‖g₀ x - f x‖ + |t| * ‖h x‖ < ε ∧
+        ‖fderiv ℂ (g₀ ∘ (e k).symm) (e k x) - fderiv ℂ (f ∘ (e k).symm) (e k x)‖ +
+          |t| * ‖fderiv ℂ (h ∘ (e k).symm) (e k x)‖ < ε) fun x hx ↦ ?_
+    have hxe := hCe k hx
+    -- The derivative of a holomorphic map read in the chart `e k` is continuous.
+    have hcont {φ : M → ℂ} (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ) :
+        ContinuousAt (fun y ↦ fderiv ℂ (φ ∘ (e k).symm) (e k y)) x :=
+      ((hφ.contMDiff (n := 1) x).contDiffAt_comp_symm_of_mem_maximalAtlas (he k) hxe
+        |>.continuousAt_fderiv one_ne_zero).comp ((e k).continuousAt hxe)
+    have hc := (hcont hg₀).sub (hcont hf)
+    have hch := hcont hh
+    have habs : ContinuousAt (fun q : ℝ × M ↦ |q.1|) (0, x) :=
+      continuous_abs.continuousAt.comp continuousAt_fst
+    refine (ContinuousAt.eventually_lt ?_ continuousAt_const
+      (by simpa using (hclose k x hx).1)).and
+      (ContinuousAt.eventually_lt ?_ continuousAt_const (by simpa using (hclose k x hx).2))
+    · exact ((hg₀.continuous.sub hf.continuous).norm.continuousAt.comp continuousAt_snd).add
+        (habs.mul (hh.continuous.norm.continuousAt.comp continuousAt_snd))
+    · exact (hc.norm.comp continuousAt_snd).add (habs.mul (hch.norm.comp continuousAt_snd))
+  -- For `t ≠ 0` small, the values `g₀ p + t h p`, `p ∈ S`, are distinct.
+  have hdist : ∀ᶠ t : ℝ in 𝓝[≠] 0, Injective fun p : S ↦ g₀ p + (t : ℂ) * h p :=
+    (Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun t ht ↦ by
+      simpa using ht).eventually (eventually_nhdsNE_injective_add_mul (fun p : S ↦ g₀ p) hhinj)
+  obtain ⟨t, hcritt, hneart, hdistt⟩ :=
+    ((hcritK.filter_mono nhdsWithin_le_nhds).and
+      ((hnear.filter_mono nhdsWithin_le_nhds).and hdist)).exists
+  -- The approximant `g = g₀ + t h`.
+  set g : M → ℂ := fun x ↦ g₀ x + (t : ℂ) * h x
+  have hg : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) g := fun x ↦
+    (hg₀ x).add ((mdifferentiableAt_const (c := (t : ℂ))).mul (hh x))
+  have hgre : (fun x ↦ (g x).re) = φ + t • ψ := funext fun x ↦ by simp [g, φ, ψ]
+  -- The critical points of the real part of `g` in `K` are the points of `S`, nondegenerate.
+  have hcritK : ∀ x ∈ K, x ∈ criticalPoints 𝓘(ℝ, E) (fun x ↦ (g x).re) →
+      x ∈ S ∧ IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (fun x ↦ (g x).re) x := by
+    intro x hx hxc
+    rw [hgre] at hxc ⊢
+    exact ⟨⟨(hcritt x hx hxc).1, hx⟩, (hcritt x hx hxc).2⟩
+  refine ⟨g, hg, fun k x hx ↦ ?_, isMorseOn_iff_criticalPoints.2
+    ⟨(Complex.reCLM.contMDiff.comp hg.contMDiff_real).contMDiffOn,
+      fun x hx hxc ↦ (hcritK x hx hxc).2⟩, fun x hx y hy hxy ↦ ?_⟩
+  · obtain ⟨h1, h2⟩ := hneart k x hx
+    refine ⟨?_, ?_⟩
+    · calc ‖g x - f x‖ = ‖(g₀ x - f x) + (t : ℂ) * h x‖ := by congr 1; simp only [g]; ring
+        _ ≤ ‖g₀ x - f x‖ + |t| * ‖h x‖ := by
+          grw [norm_add_le, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+        _ < ε := h1
+    have hdx (φ : M → ℂ) (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ) :
+        DifferentiableAt ℂ (φ ∘ (e k).symm) (e k x) :=
+      ((hφ.contMDiff (n := 1) x).contDiffAt_comp_symm_of_mem_maximalAtlas (he k)
+        (hCe k hx)).differentiableAt one_ne_zero
+    have hgk : g ∘ (e k).symm = fun z ↦ (g₀ ∘ (e k).symm) z + (t : ℂ) * (h ∘ (e k).symm) z :=
+      rfl
+    rw [hgk, fderiv_fun_add (hdx g₀ hg₀) ((hdx h hh).const_mul _), fderiv_const_mul (hdx h hh),
+      add_sub_right_comm]
+    grw [norm_add_le, norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    exact h2
+  · exact congrArg Subtype.val
+      (@hdistt ⟨x, (hcritK x hx.2 hx.1).1⟩ ⟨y, (hcritK y hy.2 hy.1).1⟩ hxy)
 
 end SymplecticGeometry
 
