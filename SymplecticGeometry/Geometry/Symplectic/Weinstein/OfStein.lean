@@ -419,10 +419,10 @@ theorem dCLiouvilleField_mem_of_codisjoint {x : M}
     (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ) n
   rw [← hX, ← SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_add_left,
     SmoothBundleForm.eval₂_apply, hω u hu n hn, zero_add, hdφ n hn] at key
-  -- Strict plurisubharmonicity at `x` forces `n = 0`.
+  -- So `g_φ(n, n) = 0`, and strict plurisubharmonicity at `x` forces `n = 0`.
   obtain rfl : n = 0 := by
     by_contra hn0
-    exact (hφ.pos_eval₂ hn0).ne' key
+    exact (leviMetric_apply_self_pos hφ hn0).ne' (leviMetric_apply φ x n n ▸ key)
   simpa [← hX] using hu
 
 /-- **The Liouville field is smooth where `ω_φ` is nondegenerate.** If the flat map of `ω_φ` is
@@ -444,7 +444,7 @@ theorem mvfderiv_dCLiouvilleField_pos {x : M} (hφ : IsManifoldStrictlyPlurisubh
     (h : dCLiouvilleField φ x ≠ 0) : 0 < mvfderiv 𝓘(ℝ, E) φ x (dCLiouvilleField φ x) := by
   rw [← apply_dCLiouvilleField_toEndomorphism φ
     (isInvertible_flat_mextDerivₗ_covectorComplexStructure hφ), ← SmoothBundleForm.eval₂_apply]
-  exact hφ.pos_eval₂ h
+  exact leviMetric_apply φ x _ _ ▸ leviMetric_apply_self_pos hφ h
 
 omit [FiniteDimensional ℂ E] in
 /-- **The zeros of the Liouville field are critical points.** At a point `x` where the flat map
