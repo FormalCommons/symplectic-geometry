@@ -934,7 +934,7 @@ a datum sees is cut out in
 `Trajectory/Segment.lean`. `Thickening/` imports `Trajectory/`,
 `FloerTrajectory.lean`, `Stratum/AtlasIndex.lean` of *Flow category
 diagrams* (for the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$),
-and not its `ImplicitAtlas.lean`, and the curve charts of *Gromov–Witten
+and not its `ImplicitAtlas/`, and the curve charts of *Gromov–Witten
 atlas* (`StableMap/DomainCurve.lean`, `StableMap/Thickening/Datum.lean`),
 which are merged; apart from `Regular/`, which also uses the unfoldings
 of `StableMap/DeligneMumford.lean` and `StableMap.sectionDeriv`, it uses
@@ -2526,7 +2526,7 @@ follows them and `Module.lean` of *Flow category diagrams*. `Trajectory/`
 waits for `Generators.lean` and for the genus-zero curves of *Stable
 curves*; `Thickening/` follows it and also waits for
 `Stratum/AtlasIndex.lean` of *Flow category diagrams*, not for its
-`ImplicitAtlas.lean`, and for its two refactors; `GromovTopology.lean` and
+`ImplicitAtlas/`, and for its two refactors; `GromovTopology.lean` and
 `Hausdorff.lean` follow `Trajectory/`, and their thickened versions
 `Thickening/`; `Limit/Energy.lean` needs only `Trajectory/`, and
 `Limit/Bubbling.lean` and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.Coadj
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.Naturality
 import TauCeti.Geometry.Manifold.GroupAction.Quotient.Descent
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Prod
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # Reduction at a coadjoint orbit
@@ -433,7 +434,7 @@ theorem exists_isSymplectic_mpullback_quotientMk_orbitLevel_eq_mpullback_add_mpu
   have hπP := h.isSubmersion_quotientMk_zeroLevelProd hemb hσ.isNondegenerate hfree hm
   have hg := h.contMDiff_orbitLevelGraph hemb hσ.isNondegenerate hfree hm
   refine ⟨SmoothForm.mpullback D D.contMDiff ωP,
-    (D.isLocalDiffeomorph.isSymplectic_mpullback_iff D.surjective).2 hωs, ?_,
+    hωs.isSymplectic_mpullback_of_isLocalDiffeomorph D.isLocalDiffeomorph, ?_,
     fun ω₁ hω₁ ↦ (isSymplectomorphism_iff_mpullback_eq.1 (hD ω₁ ωP hω₁ hω)).symm⟩
   -- `π_Q^* D^* ω = graph^* π_P^* ω = graph^* j^* (σ.prod ω_O)`.
   rw [SmoothForm.mpullback_mpullback_of_comp_eq hπ.contMDiff D.contMDiff hg hπP.contMDiff
