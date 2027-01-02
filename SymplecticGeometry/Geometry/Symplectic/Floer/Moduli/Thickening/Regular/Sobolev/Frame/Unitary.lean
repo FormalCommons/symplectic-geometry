@@ -37,6 +37,8 @@ limits at the ends ask for.
 
 * `Floer.ThickenedTrajectory.cylinderUnitaryNormalization`: the unitary normalization of a family
   of real-linear maps along the cylinder `i`.
+* `cylinderUnitaryNormalization_eq_unitaryNormalizationAt`: its value at a point where the
+  structure of the flow line, the point of the cylinder and `Φ₀` are given.
 * `cylinderUnitaryNormalization_apply_I_smul`, `isInvertible_cylinderUnitaryNormalization`,
   `contMDiff_cylinderUnitaryNormalization`, `cylinderUnitaryNormalization_add_one`: it is complex
   linear for the structure of the flow line, invertible, smooth into the tangent bundle on each
@@ -103,6 +105,17 @@ theorem cylinderUnitaryNormalization_def (z : ℝ × ℝ) :
   (rfl)
 
 variable {x i Φ₀}
+
+/-- **The unitary normalization along a cylinder, for a given structure, point and map.** At a
+point `z` where the structure of the flow line is `J`, the cylinder map is `y` and `Φ₀ z = L`, the
+unitary normalization at `z` is that of `L` at `y` for `J`, with any proof that `ω` tames `J`. -/
+theorem cylinderUnitaryNormalization_eq_unitaryNormalizationAt
+    {J : SmoothAlmostComplexStructure I M} (hJ : ω.Tames J) {z : ℝ × ℝ}
+    (hz : σ.J ((x.flowLine i).curve z.1) = J) {y : M} (hy : x.cylinderMap i z = y)
+    {L : F →L[ℝ] E} (hL : Φ₀ z = L) :
+    x.cylinderUnitaryNormalization i e Φ₀ z = hJ.unitaryNormalizationAt e y L := by
+  rw [cylinderUnitaryNormalization_def]
+  exact SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl hz _ _ e hy hL
 
 /-- The unitary normalization along a cylinder carries multiplication by `Complex.I` to the
 almost complex structure of the flow line. -/
