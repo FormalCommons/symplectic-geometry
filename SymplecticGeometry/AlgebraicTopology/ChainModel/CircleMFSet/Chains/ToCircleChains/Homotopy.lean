@@ -176,18 +176,15 @@ theorem pairSectionBaseChains_f_chainsLof (n : ℕ) {p : ℤ}
         (((((TopPair.singularChainComplexFunctor (ModuleCat.{0} R)).obj
           (ModuleCat.of R R)).obj (circleBorel.base.obj P)).extendXIso
             (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ))) (by simp)).inv.hom
-          (((eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{0} R)
-              (circleBorel.base.obj P) (ModuleCat.of R R)).symm).f n).hom
-            ((((circleBorel.base.obj P).singularChainComplexπ (ModuleCat.of R R)).f n).hom
-              ((((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
-                ((pairSectionBorelFamilyHom P e).app _ σ))).f n).hom
-                (simplexChain (MFSet.identitySimplex n) 1))))) := by
+          ((((circleBorel.base.obj P).singularChainComplexFunctorπ (ModuleCat.of R R)).f n).hom
+            ((((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
+              ((pairSectionBorelFamilyHom P e).app _ σ))).f n).hom
+              (simplexChain (MFSet.identitySimplex n) 1)))) := by
   rw [pairSectionBaseChains_f P R e n hp hq]
   erw [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
   erw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [singularChains_map_pairSectionBorel_f_chainsLof]
   rw [map_smul]
-  rw [TopPair.singularChainComplexFunctorπ_f]
   -- The left side applies the composite of the last four maps, the right side each in turn; the
   -- two sides read the terms of the relative chains through different but definitionally equal
   -- complexes, so `ModuleCat.hom_comp` splits the composite only up to these, and `rfl` closes.

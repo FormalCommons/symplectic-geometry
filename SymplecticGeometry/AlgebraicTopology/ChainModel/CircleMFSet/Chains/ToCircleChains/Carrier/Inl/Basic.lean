@@ -352,10 +352,12 @@ theorem thomComparison_app_f_inl_v_transferTriangulationCocycle_v_chainsLof
   simp only [map_smul]
   -- `Functor.comp_obj` puts the total pair in the form the lemma uses.
   simp only [Functor.comp_obj]
-  rw [circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
+  rw [circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv,
+    TopPair.singularChainComplexFunctorπ_f]
   congr 3
   -- The goal applies the maps of modules of `transferTriangulation_f_chainsLof` by
-  -- `ModuleCat.Hom.hom`, the lemma by `ConcreteCategory.hom`.
+  -- `ModuleCat.Hom.hom`, the lemma by `ConcreteCategory.hom`, and the goal applies the composite
+  -- of `TopPair.singularChainComplexFunctorπ_f` at once, the lemma its two maps in turn.
   exact thomComparisonHomotopy_hom_map_totalCell P e σ R n _
 
 end Simplicial

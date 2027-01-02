@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Relative
 
 /-!
-# Homology of the relative singular chain functor
+# The relative singular chain functor: homology and the quotient map
 
 Tau Ceti's relative singular chain functor `TopPair.singularChainComplexFunctor C` sends a
 coefficient object `R` and a topological pair `P` to the relative chains of `P`, but only up to
@@ -23,8 +23,8 @@ homology is (`TopPair.isIso_homologyMap_singularChainComplexFunctor_obj_map_iff`
 The quotient map from the singular chains of the ambient space of `P` onto the relative chains,
 with the functor's complex as target, is `TopPair.singularChainComplexFunctorπ`: Tau Ceti's
 `TopPair.singularChainComplexπ` followed by the identification above. Its components are those of
-the two maps (`TopPair.singularChainComplexFunctorπ_f`), and it is natural in maps of pairs
-(`TopPair.singularChainComplexFunctorπ_naturality`).
+the two maps (`TopPair.singularChainComplexFunctorπ_f`), it is an epimorphism, and it is natural
+in maps of pairs (`TopPair.singularChainComplexFunctorπ_pair_naturality`).
 -/
 
 public section
@@ -89,18 +89,35 @@ theorem singularChainComplexFunctorπ_f (P : TopPair.{w}) (R : C) (n : ℕ) :
       (eqToHom (singularChainComplexFunctor_obj_obj P R).symm).f n := by
   rw [singularChainComplexFunctorπ_def, HomologicalComplex.comp_f]
 
-/-- The quotient map `TopPair.singularChainComplexFunctorπ` is natural in maps of pairs `f`: it
-takes the map of singular chains of the ambient spaces to the map of relative chains that the
-functor `TopPair.singularChainComplexFunctor C` gives `f`. -/
-@[reassoc]
-theorem singularChainComplexFunctorπ_naturality {P P' : TopPair.{w}} (f : P ⟶ P') (R : C) :
-    P.singularChainComplexFunctorπ R ≫ ((singularChainComplexFunctor C).obj R).map f =
-      SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) R ≫
-        P'.singularChainComplexFunctorπ R := by
+/-- Followed by the identification `TopPair.singularChainComplexFunctor_obj_obj`, the quotient map
+`TopPair.singularChainComplexFunctorπ` is Tau Ceti's `TopPair.singularChainComplexπ`. -/
+@[reassoc (attr := simp)]
+theorem singularChainComplexFunctorπ_comp_eqToHom (P : TopPair.{w}) (R : C) :
+    P.singularChainComplexFunctorπ R ≫ eqToHom (singularChainComplexFunctor_obj_obj P R) =
+      P.singularChainComplexπ R := by
+  rw [singularChainComplexFunctorπ_def, Category.assoc, eqToHom_trans, eqToHom_refl,
+    Category.comp_id]
+
+/-- The quotient map `TopPair.singularChainComplexFunctorπ` is an epimorphism, as Tau Ceti's
+`TopPair.singularChainComplexπ` is. -/
+instance epi_singularChainComplexFunctorπ (P : TopPair.{w}) (R : C) :
+    Epi (P.singularChainComplexFunctorπ R) := by
+  rw [singularChainComplexFunctorπ_def]
+  infer_instance
+
+/-- The quotient map `TopPair.singularChainComplexFunctorπ` is natural in maps of pairs `f`: the
+map of singular chains of the ambient spaces followed by the quotient map of the target pair is
+the quotient map of the source pair followed by the map of relative chains that the functor
+`TopPair.singularChainComplexFunctor C` gives `f`. -/
+-- The `_assoc` form is not `@[simp]`: `simp` proves it from this one, as `simpNF` reports.
+@[simp, reassoc]
+theorem singularChainComplexFunctorπ_pair_naturality {P P' : TopPair.{w}} (f : P ⟶ P') (R : C) :
+    SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) R ≫ P'.singularChainComplexFunctorπ R =
+      P.singularChainComplexFunctorπ R ≫ ((singularChainComplexFunctor C).obj R).map f := by
   rw [singularChainComplexFunctorπ_def, singularChainComplexFunctorπ_def,
     singularChainComplexFunctor_obj_map]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  exact (singularChainComplexπ_pair_naturality_assoc f _ _).symm
+  exact singularChainComplexπ_pair_naturality_assoc f _ _
 
 end TopPair
 

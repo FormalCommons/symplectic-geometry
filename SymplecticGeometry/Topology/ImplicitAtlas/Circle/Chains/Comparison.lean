@@ -346,8 +346,14 @@ theorem thomComparisonInr_f_chainsFunctorπ_f_extendXIso_inv (P : CirclePair.{u}
   erw [ModuleCat.comp_apply, ModuleCat.comp_apply]
   rw [extendXIso_hom_chainsFunctorπ_f_extendXIso_inv, TopPair.singularChainComplexFunctor_obj_map]
   congr 1
-  simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc, eqToHom_trans_assoc,
-    eqToHom_refl, Category.id_comp]
+  -- The source of `TopPair.singularChainComplexFunctorπ` is the singular chains of the ambient
+  -- space, where `x` lies, only up to unfolding `singularChains`, so
+  -- `rw [ConcreteCategory.comp_apply]` does not match at `x`; the two uses of that lemma below
+  -- are checked up to the unfolding.
+  refine (ConcreteCategory.comp_apply _ _ _).symm.trans ?_
+  rw [TopPair.singularChainComplexFunctorπ_f]
+  simp only [comp_f, eqToHom_f, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  exact ConcreteCategory.comp_apply _ _ _
 
 /-- **The homotopy behind the comparison map**: the chain homotopy of the fibrewise homotopy
 `circleBorel.sphereBundleHomotopy P`, from the Borel projection followed by the zero section to
