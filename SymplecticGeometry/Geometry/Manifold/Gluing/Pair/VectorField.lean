@@ -167,9 +167,10 @@ theorem gluedVectorField_inr
 @[simp]
 theorem mpullback_inl_gluedVectorField :
     VectorField.mpullback I I (inl φ.toHomeomorph) (gluedVectorField φ X₁ X₂) = X₁ :=
-  funext fun x ↦ (VectorField.mpullback_apply_eq_iff
-    ((isLocalDiffeomorph_inl φ x).isInvertible_mfderiv (by simp)) _ _).2
-      (gluedVectorField_inl x).symm
+  funext fun x ↦ by
+    rw [gluedVectorField_def]
+    exact VectorField.mpullback_glue_apply_of_mem (inl_injective φ.toHomeomorph).injOn
+      (mem_univ x) ((isLocalDiffeomorph_inl φ x).isInvertible_mfderiv (by simp))
 
 /-- If the fields correspond on the overlap, `φ^*(X₂|U₂) = X₁|U₁`, the glued field pulls back by
 `inr` to the field on `M₂`. -/

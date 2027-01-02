@@ -72,7 +72,9 @@ pullback is the restriction of a vector field to `U`.
   point.
 * `VectorField.glue`: the vector field glued pointwise from fields on two manifolds along two
   maps, the image of each field under the differential of its map; `VectorField.glue_apply_of_mem`
-  and `VectorField.glue_apply_of_notMem` give its values where the maps are injective. It is the
+  and `VectorField.glue_apply_of_notMem` give its values where the maps are injective, and
+  `VectorField.mpullback_glue_apply_of_mem` and `VectorField.mpullback_glue_apply_of_notMem` its
+  pull-backs along them where their differentials are also invertible. It is the
   counterpart for vector fields of the library's `TauCeti.RoughForm.glue` for forms.
 
 The first item has the proof of Tau Ceti's `Diffeomorph.mfderiv_apply_mpullback` and
@@ -355,6 +357,20 @@ theorem glue_apply_of_notMem (hf₂ : Function.Injective f₂) (hy : f₂ y ∉ 
   have hz' : ∃ y', f₂ y' = f₂ y := ⟨y, rfl⟩
   rw [glue_def, dite_eq_right hz, dite_eq_left hz', hf₂ hz'.choose_spec,
     TauCeti.tangentSpaceCast_self]
+
+/-- If `f₁` is injective on `s₁` and its differential at `x ∈ s₁` is invertible, the glued field
+pulls back along `f₁` to `X₁` at `x`. -/
+theorem mpullback_glue_apply_of_mem (hf₁ : InjOn f₁ s₁) (hx : x ∈ s₁)
+    (hd : (mfderiv I I'' f₁ x).IsInvertible) :
+    mpullback I I'' f₁ (glue I'' f₁ s₁ f₂ X₁ X₂) x = X₁ x :=
+  (mpullback_apply_eq_iff hd _ _).2 (glue_apply_of_mem hf₁ hx).symm
+
+/-- If `f₂` is injective, `f₂ y` is off `f₁ '' s₁` and the differential of `f₂` at `y` is
+invertible, the glued field pulls back along `f₂` to `X₂` at `y`. -/
+theorem mpullback_glue_apply_of_notMem (hf₂ : Function.Injective f₂) (hy : f₂ y ∉ f₁ '' s₁)
+    (hd : (mfderiv J I'' f₂ y).IsInvertible) :
+    mpullback J I'' f₂ (glue I'' f₁ s₁ f₂ X₁ X₂) y = X₂ y :=
+  (mpullback_apply_eq_iff hd _ _).2 (glue_apply_of_notMem hf₂ hy).symm
 
 end VectorField
 
