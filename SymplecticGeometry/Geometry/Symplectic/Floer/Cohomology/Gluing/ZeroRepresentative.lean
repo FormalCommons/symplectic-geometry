@@ -33,8 +33,9 @@ the nodes, which is not made in this file.
 This file proves that the components above are representatives of any function `ξ` on the glued
 domain whose values at the points of the spheres and of the cylinders are those of `u`, read in
 `E` by `ThickenedTrajectory.sobolevEvalL`. The relations are those that the read-back lemmas of
-`Gluing/SphereCore.lean` (sphere cores), `Gluing/CylinderCoreSeminorm.lean` (cylinder cores) and
-`Gluing/CylinderNeckSeminorm.lean` (necks and ends) take. On a cylinder core the component is
+`Gluing/SphereCore.lean` (sphere cores) and `Gluing/CylinderCoreSeminorm.lean` (cylinder cores)
+take, and on the necks and ends the general lemma
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. On a cylinder core the component is
 the read-back in the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`, the form of the
 hypotheses of `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`; so two
 components that read back the same section have the same seminorm on the core, by
@@ -249,8 +250,8 @@ theorem w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL {u u' : SobolevProdu
 (`ThickenedTrajectory.sobolevEvalL`). Then, almost everywhere on the necks and ends of the glued
 cylinder of `i`, the cylinder component `u.1 i` is the read-back of `ξ`
 (`GluingParam.glueCylinderSection`) read in the frame `Φ i` with the glued weight of `κ`, of any
-width `ε`: this is the relation of
-`GluingParam.w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection`. At the parameter `0`
+width `ε`, so that the seminorm on the ends depends only on `ξ`, by
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. At the parameter `0`
 the glued weight is `κ` (`TrajectoryDomain.glueWeight_of_eq_zero`). -/
 theorem fst_ae_eq_glueCylinderSection_of_sobolevEvalL {u : SobolevProduct F 𝒜 r} (hrt : r ≠ ⊤)
     (i : Fin (x.domain.length + 1)) (ε : ℝ)
