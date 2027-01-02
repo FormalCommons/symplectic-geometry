@@ -22,7 +22,7 @@ coordinates of the centred coordinate `w` of `e` (`Analysis/SpecialFunctions/Com
 and `z w = g.centeredIncl hr e w` for the point of the glued domain over `w`
 (`GluingParam.centeredIncl`), the point `g.sideMoebius e • w` of the class of the source of `e`
 (`GluingParam.centeredIncl_eq_mk`) that the side map `g.neckSide hr ρ₀ e` reaches at `(s, t)` for
-`w = Complex.neckExp ρ₀ (s, t)` (`GluingParam.neckSide_eq_centeredIncl`).
+`w = Complex.neckExp ρ₀ (s, t)` (`GluingParam.neckSide_def`).
 
 This file reads the component `ζ = u.1 i` on the cylinder `i` of an element `u` of the weighted
 product `SobolevProduct F 𝒜 r` in the coordinate `w`, in the frame `Ψ`
