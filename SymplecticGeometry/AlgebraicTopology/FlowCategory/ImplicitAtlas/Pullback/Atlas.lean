@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.PullbackFace
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.PullbackIsoLE
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback.Face
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback.IsoLE
 
 /-!
 # The pullback of an implicit atlas on a flow category diagram
@@ -14,7 +14,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pu
 For a map `f : Y ⟶ Z` of semisimplicial sets and an implicit atlas `𝒜` on a flow category
 diagram `D` over `Z` [Pardon2016, Definition 7.2.4], this file assembles the implicit atlas
 `𝒜.pullback f` on the pullback diagram `D.pullback f` from the pieces built in
-`FlowCategory/ImplicitAtlas/Pullback.lean`, `PullbackIsoLE.lean` and `PullbackFace.lean`.
+`FlowCategory/ImplicitAtlas/Pullback/Basic.lean`, `IsoLE.lean` and `Face.lean`.
 
 ## Main definitions and results
 
