@@ -131,6 +131,8 @@ theorem orientationSheaf_isManifoldBoundaryPair_regLocus (I : Finset A) :
     (𝒜.isManifoldBoundaryPair_regLocus I).orientationSheaf k =
       letI := 𝒜.regLocusChartedSpace I
       orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) :=
+  -- `orientationSheaf_def`, with `regLocusChartedSpace` and `regLocusDim` unfolded: the first is
+  -- the pair's charts and the second is `(d + m_I).toNat` by definition (`regLocusDim_def`)
   (𝒜.isManifoldBoundaryPair_regLocus I).orientationSheaf_def k
 
 /-- **The boundary isomorphism of the regular locus as a space of its own.**
