@@ -2915,11 +2915,12 @@ for small gluing parameters the necks, the cut-offs below and the
 pregluing all stay away from them. `Floer.ThickenedTrajectory.gluingKernelEval x ℓ g`
 is `L_g`, the same evaluation on `X^{k,p}_g`, at the points
 `glueIncl (v, domainMotion g hy v (z i))` and in the frames of their
-pieces; its API is `gluingKernelEval_zero` (it is `L_0` at `g = 0`), a
-bound on `‖L_g‖` independent of `g`, and
-`gluingKernelEval_kernelPreglue`: `L_g (kernelPreglue g κ) = L_0 κ` for
-`κ ∈ K`, since the pregluing of kernel elements of `Gluing/Newton.lean`
-is `κ` carried by the motion near each `z i`. So `L_g` is onto `W`.
+pieces; its API here is `gluingKernelEval_zero` (it is `L_0` at
+`g = 0`) and a bound on `‖L_g‖` independent of `g`. `Gluing/Newton.lean`,
+which comes after this file, adds `gluingKernelEval_kernelPreglue`:
+`L_g (kernelPreglue g κ) = L_0 κ` for `κ ∈ K`, since the pregluing of
+kernel elements is `κ` carried by the motion near each `z i`; the
+continuity and the converse below use it.
 
 *The statement.* `Floer.ThickenedTrajectory.exists_rightInverse_gluingSectionDeriv`
 keeps its name and takes the class `(k, p)`: for `x` in the regular
@@ -3011,7 +3012,8 @@ locus of `A'` (with `Subsingleton (Aut x)` and the unfolding `w`, as
    not one, so this file applies Tau Ceti's theorems to the pieces of
    `D_g` directly. Since
    `D_g` is onto, `finrank (ker D_g) = finrank K = finrank W`; `ker L_g`
-   has codimension `finrank W`, and `range Q_g`, a complement of
+   has codimension `finrank W`, since `L_g ∘ glue ∘ Φ_g = L_0` is onto
+   `W`; and `range Q_g`, a complement of
    `ker D_g`, lies in it, so the two are equal.
 
 No rate is shrunk on this route. The patching error of step 3 tends to
