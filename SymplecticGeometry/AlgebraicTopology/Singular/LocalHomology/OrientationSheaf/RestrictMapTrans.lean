@@ -8,14 +8,15 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapStalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
+import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # Transitivity of the restriction map of orientation sheaves
 
 Let `N` be a Hausdorff space charted with corners on a model `I` whose vector space `E` has
 dimension `n.toNat`, let `(V, C)` be a Hausdorff manifold with boundary of dimension `n` with
-`V ⊆ N` and `V ∖ C` open in `N`, and let `(Y, B)` be another one with `Y ⊆ V` and `Y ∖ B` open in
-`V`; then `Y ∖ B` is open in `N` (`isOpen_preimage_diff_trans`). This file shows that
+`V ⊆ N` and `V ∖ C` open in `N`, and let `(Y, B)` be another one with `Y ⊆ V`. Then `Y ∖ B` is open
+in `V` (`isOpen_preimage_diff`) and in `N` (`isOpen_preimage_diff_trans`). This file shows that
 restricting orientation sheaves from `N` to `Y` is the same as restricting them from `N` to
 `V`, and then from `V`, charted by `hV.chartedSpace`, to `Y`.
 
@@ -51,9 +52,9 @@ variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {Y B : Set X} [
   [ChartedSpace H N]
 
 /-- **Transitivity of the restriction map of orientation sheaves.** Let `(V, C)` and `(Y, B)` be
-Hausdorff manifolds with boundary of dimension `n` with `Y ⊆ V ⊆ N`, `V ∖ C` open in `N`, and
-`Y ∖ B` open in `V`, so that `Y ∖ B` is open in `N` (`isOpen_preimage_diff_trans`). Then the
-restriction map from `N` to `Y` is the identification
+Hausdorff manifolds with boundary of dimension `n` with `Y ⊆ V ⊆ N` and `V ∖ C` open in `N`, so
+that `Y ∖ B` is open in `V` (`isOpen_preimage_diff`) and in `N` (`isOpen_preimage_diff_trans`).
+Then the restriction map from `N` to `Y` is the identification
 `(Y → N)^* ≅ (Y → V)^* (V → N)^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, followed by the inverse
 image along `Y → V` of the restriction map from `N` to `V`, read in the library's orientation
 sheaf of `V` through `orientationSheaf_def`, and by the restriction map from `V`, charted by
@@ -61,10 +62,9 @@ sheaf of `V` through `orientationSheaf_def`, and by the restriction map from `V`
 @[reassoc]
 theorem orientationSheafRestrictMap_trans {V C : Set X} [T2Space V]
     (hV : IsManifoldBoundaryPair V C n) (h : IsManifoldBoundaryPair Y B n) (hYV : Y ⊆ V)
-    (hVN : V ⊆ N) (hopenV : IsOpen ((↑) ⁻¹' (V \ C) : Set N))
-    (hopenYV : IsOpen ((↑) ⁻¹' (Y \ B) : Set V)) (hE : finrank ℝ E = n.toNat) :
+    (hVN : V ⊆ N) (hopenV : IsOpen ((↑) ⁻¹' (V \ C) : Set N)) (hE : finrank ℝ E = n.toNat) :
     h.orientationSheafRestrictMap k I (hYV.trans hVN)
-        (isOpen_preimage_diff_trans hV h hYV hopenV hopenYV) hE =
+        (h.isOpen_preimage_diff_trans hV hYV hopenV) hE =
       (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (f := TopCat.ofHom (ContinuousMap.inclusion hYV))
           (g := TopCat.ofHom (ContinuousMap.inclusion hVN))
@@ -73,12 +73,13 @@ theorem orientationSheafRestrictMap_trans {V C : Set X} [T2Space V]
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYV))).map
           (hV.orientationSheafRestrictMap k I hVN hopenV hE ≫ eqToHom (hV.orientationSheaf_def k)) ≫
         letI := hV.chartedSpace
-        h.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) hYV hopenYV
-          Module.finrank_ulift_euclideanSpace_fin := by
+        h.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) hYV
+          (h.isOpen_preimage_diff hV hYV) Module.finrank_ulift_euclideanSpace_fin := by
   let := h.chartedSpace
   let := hV.chartedSpace
   have hYN := hYV.trans hVN
-  have hopenYN := isOpen_preimage_diff_trans hV h hYV hopenV hopenYV
+  have hopenYV := h.isOpen_preimage_diff hV hYV
+  have hopenYN := h.isOpen_preimage_diff_trans hV hYV hopenV
   have hj := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y
   have hjB (y : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) : (y.val : X) ∉ B :=
     (Set.ext_iff.1 h.interior_chartedSpace y).1 y.property
@@ -117,9 +118,8 @@ theorem orientationSheafRestrictMap_trans {V C : Set X} [T2Space V]
     -- of the lemma, and agree only by unfolding
     open TopCat.Sheaf in
     erw [pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app_assoc]
-  · exact (Set.ext_iff.1 hV.interior_chartedSpace _).1
-      (inclusion_mem_interior (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) h hYV hopenYV
-        Module.finrank_ulift_euclideanSpace_fin y)
+  · exact (h.notMem_and_diff_mem_nhdsWithin hV y.val.property (hjB y)
+      (Filter.mem_of_superset self_mem_nhdsWithin hYV)).1
 
 end TauCeti.IsManifoldBoundaryPair
 

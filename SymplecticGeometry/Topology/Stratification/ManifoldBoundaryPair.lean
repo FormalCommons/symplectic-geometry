@@ -43,7 +43,9 @@ the manifold interior `Y₁ \ B₁` is open in `Y₂`
 (`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`). This is invariance of domain, in the
 pointwise form `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`, read in the
 subspace `Y₂` as in the proof of Tau Ceti's
-`TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`.
+`TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`. So if `Y₂ \ B₂` is open in a
+subset `N` of `X`, then so is `Y₁ \ B₁`
+(`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff_trans`).
 
 When `B` is the boundary of a manifold with boundary filling the whole space `X`, every point of
 `B` has a local collar inside any given neighbourhood
@@ -165,6 +167,24 @@ theorem isOpen_preimage_diff {Y₁ B₁ Y₂ B₂ : Set X} (h₁ : IsManifoldBou
   isOpen_iff_mem_nhds.2 fun _ hz ↦ preimage_coe_mem_nhds_subtype.2
     (h₁.notMem_and_diff_mem_nhdsWithin h₂ hz.1 hz.2
       (Filter.mem_of_superset self_mem_nhdsWithin hY)).2
+
+/-- **Openness of the interior passes up through a manifold of the same dimension.** Let
+`(Y₁, B₁)` and `(Y₂, B₂)` be topological manifolds with boundary of the same dimension `n` with
+`Y₁ ⊆ Y₂`, and let `N` be a subset of `X` in which `Y₂ \ B₂` is open. Then `Y₁ \ B₁` is open in
+`N`: it is open in `Y₂` (`isOpen_preimage_diff`) and lies in `Y₂ \ B₂`
+(`notMem_and_diff_mem_nhdsWithin`). -/
+theorem isOpen_preimage_diff_trans {Y₁ B₁ Y₂ B₂ N : Set X} (h₁ : IsManifoldBoundaryPair Y₁ B₁ n)
+    (h₂ : IsManifoldBoundaryPair Y₂ B₂ n) (hY : Y₁ ⊆ Y₂)
+    (hopen : IsOpen ((↑) ⁻¹' (Y₂ \ B₂) : Set N)) : IsOpen ((↑) ⁻¹' (Y₁ \ B₁) : Set N) := by
+  have hsub {x : X} (hx : x ∈ Y₁ \ B₁) : x ∈ Y₂ \ B₂ :=
+    ⟨hY hx.1, (h₁.notMem_and_diff_mem_nhdsWithin h₂ hx.1 hx.2
+      (Filter.mem_of_superset self_mem_nhdsWithin hY)).1⟩
+  obtain ⟨U, hU, hUY⟩ := isOpen_induced_iff.1 (h₁.isOpen_preimage_diff h₂ hY)
+  convert hopen.inter (hU.preimage continuous_subtypeVal) using 1
+  ext x
+  refine ⟨fun hx ↦ ⟨hsub hx, ?_⟩, fun hx ↦ ?_⟩
+  · exact (Set.ext_iff.1 hUY ⟨x, (hsub hx).1⟩).2 hx
+  · exact (Set.ext_iff.1 hUY ⟨x, hx.1.1⟩).1 hx.2
 
 end IsManifoldBoundaryPair
 
