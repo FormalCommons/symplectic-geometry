@@ -92,6 +92,10 @@ each other in the same way.
   `2 < r < ∞` and `u` continuous on the closed disc with weak derivative `D` in `Lʳ` on the open
   disc, `u` is differentiable with derivative `D` almost everywhere along the end, the Hardy bound
   holds, and the two bounds hold with `D` in place of `fderiv ℝ u`.
+* `SymplecticGeometry.exists_anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`: the first of
+  these bounds with its constant hidden: if `C N` bounds both `‖u 0‖` and the `Lʳ` norm of `D`,
+  then the anchored end norm is at most `C' N`, for a finite `C'` depending only on `r`, `ρ₀`
+  and `C`.
 * `SymplecticGeometry.mem_anchoredEndSpace_comp_neckExp_max_of_hasWeakFDerivOn`: for such `u`,
   the anchor `u 0` and `u` read in the neck coordinates clamped to `s ≥ 0`, which is continuous on
   all of `ℝ × ℝ` (`SymplecticGeometry.continuous_comp_neckExp_max`) and is `ξ` on the end
@@ -932,6 +936,31 @@ theorem anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn (hρ₀ : 0 < ρ₀)
     (ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 (hu.mono ball_subset_closedBall) hD
       hDp.memLpLoc)
     (eLpNorm_exp_mul_smul_comp_neckExp_sub_le_of_hasWeakFDerivOn hρ₀ hp2 hp hu hD hDp)
+
+/-- **The anchored end norm is bounded by a common bound on the disc, for Sobolev maps.** Let
+`2 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `C < ∞`. Then there is `C' < ∞` such that, for every
+`u` continuous on the closed disc of radius `ρ₀` about `0`, with a weak derivative `D` on the open
+disc that lies in `Lʳ` there, and every `N` that bounds both `‖u 0‖` and the `Lʳ` norm of `D` on
+the disc up to the factor `C`, the anchored end norm of `ξ = u ∘ neckExp ρ₀` with anchor value
+`u 0` is at most `C' N`. This is `anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn` with its
+constant hidden; `C'` depends only on `r`, `ρ₀` and `C`. -/
+theorem exists_anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn (hρ₀ : 0 < ρ₀)
+    (hp2 : 2 < p) (hp : p ≠ ∞) {C : ℝ≥0∞} (hC : C ≠ ∞) :
+    ∃ C' : ℝ≥0∞, C' ≠ ∞ ∧ ∀ (u : ℂ → F) (D : ℂ → ℂ →L[ℝ] F) (N : ℝ≥0∞),
+      ContinuousOn u (closedBall 0 ρ₀) →
+      TauCeti.HasWeakFDerivOn volume ⟨ball 0 ρ₀, isOpen_ball⟩ u D →
+      MemLp D p (volume.restrict (ball 0 ρ₀)) → ‖u 0‖ₑ ≤ C * N →
+      eLpNorm D p (volume.restrict (ball 0 ρ₀)) ≤ C * N →
+      anchoredEndENorm p (1 - 2 / p.toReal) (u 0) (u ∘ Complex.neckExp ρ₀) ≤ C' * N := by
+  set K := ENNReal.ofReal (((1 - 2 / p.toReal)⁻¹ + 1 + 2 * π) * ρ₀ /
+    (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹)
+  refine ⟨(1 + K) * C, by finiteness, fun u D N hu hD hDp h0 hDN ↦ ?_⟩
+  calc _ ≤ ‖u 0‖ₑ + K * eLpNorm D p (volume.restrict (closedBall 0 ρ₀)) :=
+        anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn hρ₀ hp2 hp hu hD hDp
+    _ ≤ C * N + K * (C * N) := by
+        rw [Measure.restrict_closedBall_eq_restrict_ball]
+        gcongr
+    _ = (1 + K) * C * N := by ring
 
 /-- **The `W^{1,r}` norm on the disc is bounded by the anchored end norm, for Sobolev maps.** Let
 `2 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `u` be continuous on the closed disc of radius `ρ₀`
