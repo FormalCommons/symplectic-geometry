@@ -45,22 +45,24 @@ available for `p ≤ 2`, and the periodic one takes its place.
 
 ## Proof
 
-The proof is that of Tau Ceti's `TauCeti.CylinderSobolev.hasWeakLineDerivOn_continuousValue_fst`
-and `TauCeti.CylinderSobolev.hasWeakLineDerivOn_continuousValue_snd` (a `private` lemma of
-`TauCeti/Analysis/Sobolev/Cylinder/WeakDeriv.lean` behind both), with the periodic representative
-`g₀` in place of the continuous one. The integral over the plane of a compactly supported function
-times a map of period one in `t` unfolds onto the strip, where it is an integral against the
-periodization of the compactly supported function, a scalar test section
+The proof adapts Tau Ceti's `TauCeti.CylinderSobolev.hasWeakLineDerivOn_continuousValue`, the
+`private` lemma of `TauCeti/Analysis/Sobolev/Cylinder/WeakDeriv.lean` behind
+`TauCeti.CylinderSobolev.hasWeakLineDerivOn_continuousValue_fst` and `_snd`, and the proofs of
+`TauCeti.CylinderSobolev.hasWeakFDerivOn_continuousValue` and
+`TauCeti.CylinderSobolev.exists_hasWeakFDerivOn_continuousValue`, with the periodic
+representative `g₀` in place of the continuous one. The integral over the plane of a
+compactly supported function times a map of period one in `t` unfolds onto the strip, where it is
+an integral against the periodization of the compactly supported function, a scalar test section
 (`TauCeti.CylinderSobolev.integral_smul_eq_integral_tsum_smul`); on the strip, the identity
-`TauCeti.CylinderSobolev.integral_smul_add_eq_zero_of_mem_W1p` holds for every `1 ≤ p`. The only
-place where Tau Ceti uses `2 < p` is the continuity, hence local integrability and periodicity, of
-the representative, which `g₀` has for every `1 ≤ p` by
+`TauCeti.CylinderSobolev.integral_smul_add_eq_zero_of_mem_W1p` holds for every `1 ≤ p`. Tau Ceti
+uses `2 < p` only through the continuous representative, for its local integrability and its
+periodicity; `g₀` is periodic by hypothesis, and locally integrable for every `1 ≤ p < ∞` by
 `TauCeti.CylinderSobolev.memLpLoc_univ_of_periodic`.
 
 ## References
 
-* D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed., Appendix B.1,
-  on weak derivatives and Sobolev spaces on surfaces.
+* [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2012],
+  Appendix B.1, on weak derivatives and Sobolev spaces on surfaces.
 -/
 
 public section
