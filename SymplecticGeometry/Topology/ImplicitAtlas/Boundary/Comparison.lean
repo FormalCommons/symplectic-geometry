@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Shift
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Reindex
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Shift
 
 /-!
 # The sign and the interval diagram of Tau Ceti's boundary shift isomorphism
@@ -27,8 +28,8 @@ Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on `(X, �
 Tau Ceti identifies the first with the shift by `1` of the second, as K-presheaves of cochain
 complexes (`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexShiftIso`, in
 `TauCeti/Topology/ImplicitAtlas/Boundary/Shift.lean`), and shows that this isomorphism respects
-the interval arrows and the inclusions of the boundary chains. This file adds two statements
-about it.
+the interval arrows and the inclusions of the boundary chains. This file adds statements about
+it.
 
 * `boundaryPartialVirtualComplexShiftIso_hom_app_f`: in cochain degree `q` the isomorphism is
   `(-1)^(q + 1)` times the map of invariant chains of dimension `d - 1 + m_B - q` induced by
@@ -44,6 +45,13 @@ about it.
   the boundary chains `boundaryPartialComplexDiagramInclusion`
   (`boundaryPartialVirtualDiagramι_comp_partialVirtualDiagramReindexIso_hom`). The square has no
   sign, as both reindexings are that of the invariant chains with shift `-1`.
+* `boundaryPartialVirtualDiagramTotalIso`: the isomorphism, on flag totals, from the flag total of
+  Tau Ceti's boundary diagram to the shift by `1` of the flag total of the diagram of boundary
+  partial complexes, built from `boundaryPartialVirtualDiagramIso` and
+  `TopCat.KPresheaf.intervalDiagramTotalShiftIso`. Under it, the shift by `1` of the map of flag
+  totals of `boundaryPartialComplexDiagramInclusion` is `(-1)^d` times the map of flag totals of
+  `boundaryPartialVirtualDiagramι` followed by Tau Ceti's reindexing `virtualComplexReindexIso`
+  (`boundaryPartialVirtualDiagramTotalIso_hom_comp_whiskerRight_intervalDiagramTotalMap`).
 
 ## References
 
@@ -188,6 +196,119 @@ theorem boundaryPartialVirtualDiagramι_comp_partialVirtualDiagramReindexIso_hom
   rw [partialVirtualComplexReindexIso_hom_app]
   exact (boundaryPartialVirtualComplexShiftIso_hom_app_comp_boundaryPartialComplexInclusion_app
     (𝒜 := 𝒜) (I := x.unop.fst.val) k x.unop.snd.property K).symm
+
+/-! ### The flag totals -/
+
+/-- **The flag total of Tau Ceti's boundary diagram is the shift of that of the boundary partial
+complexes**: for a finite set `B` of indices, the isomorphism of K-presheaves from the flag total,
+formed at `d - 1 + m_B`, of `boundaryPartialVirtualDiagram` (the partial virtual complexes of the
+boundary atlas in dimension `d - 1`, pushed forward along `∂X ⊆ X`) to the shift by `1` of the flag
+total, formed at `d + m_B`, of `boundaryPartialComplexDiagram`. It is the map of flag totals of
+`boundaryPartialVirtualDiagramIso`, followed by the commutation of flag totals with the shift
+`TopCat.KPresheaf.intervalDiagramTotalShiftIso`, which is stated for the shift by `-(-1)`; the two
+`eqToIso`s of `neg_neg` pass between the shift by `1` and by `-(-1)`. -/
+def boundaryPartialVirtualDiagramTotalIso :
+    TopCat.KPresheaf.intervalDiagramTotal (𝒜.boundaryPartialVirtualDiagram k hΓ B)
+        (d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ≅
+      TopCat.KPresheaf.intervalDiagramTotal (𝒜.boundaryPartialComplexDiagram k hΓ B)
+          (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⋙
+        shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ) :=
+  TopCat.KPresheaf.intervalDiagramTotalMapIso _
+      (𝒜.boundaryPartialVirtualDiagramIso k hΓ B ≪≫
+        Functor.isoWhiskerLeft _ ((Functor.whiskeringRight _ _ _).mapIso
+          (eqToIso (congrArg (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ))
+            (neg_neg (1 : ℤ)).symm)))) ≪≫
+    TopCat.KPresheaf.intervalDiagramTotalShiftIso (𝒜.boundaryPartialComplexDiagram k hΓ B) (-1)
+      (N := d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (N' := d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+      (by ring) ≪≫
+    Functor.isoWhiskerLeft _ (eqToIso (congrArg (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ))
+      (neg_neg (1 : ℤ))))
+
+/-- `boundaryPartialVirtualDiagramTotalIso` is the map of flag totals of
+`boundaryPartialVirtualDiagramIso`, then `TopCat.KPresheaf.intervalDiagramTotalShiftIso`, with the
+identities `eqToHom` between the shifts by `1` and by `-(-1)`. -/
+theorem boundaryPartialVirtualDiagramTotalIso_hom :
+    (𝒜.boundaryPartialVirtualDiagramTotalIso k hΓ B).hom =
+      TopCat.KPresheaf.intervalDiagramTotalMap _
+          ((𝒜.boundaryPartialVirtualDiagramIso k hΓ B).hom ≫
+            Functor.whiskerLeft _ ((Functor.whiskeringRight _ _ _).map
+              (eqToHom (congrArg (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ))
+                (neg_neg (1 : ℤ)).symm)))) ≫
+        (TopCat.KPresheaf.intervalDiagramTotalShiftIso (𝒜.boundaryPartialComplexDiagram k hΓ B)
+          (-1) (N := d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+          (N' := d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (by ring)).hom ≫
+        Functor.whiskerLeft _ (eqToHom (congrArg
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ)) (neg_neg (1 : ℤ)))) := by
+  rw [boundaryPartialVirtualDiagramTotalIso, Iso.trans_hom, Iso.trans_hom,
+    TopCat.KPresheaf.intervalDiagramTotalMapIso_hom]
+  rfl
+
+open TopCat.KPresheaf in
+/-- **The boundary chain map of the cone against Tau Ceti's boundary chain maps, on flag totals.**
+For a finite set `B` of indices, `boundaryPartialVirtualDiagramTotalIso` followed by the shift by
+`1` of the map of flag totals of the inclusion of the boundary chains
+`boundaryPartialComplexDiagramInclusion` (the boundary chain map of the cone in
+`absoluteVirtualComplexIsoMappingCone`) is `(-1)^d` times the map of flag totals of Tau Ceti's
+boundary chain maps `boundaryPartialVirtualDiagramι`, into the virtual complex of virtual
+dimension `d - 1`, followed by Tau Ceti's reindexing `virtualComplexReindexIso` to the shift by `1`
+of the virtual complex of dimension `d`. The square of diagrams
+(`boundaryPartialVirtualDiagramι_comp_partialVirtualDiagramReindexIso_hom`) has no sign; the sign
+`(-1)^d` is the one between Tau Ceti's reindexing of the virtual complex and the flag total of the
+reindexing of the partial virtual diagram (`virtualComplexReindexIso_hom_eq`). -/
+@[reassoc]
+theorem boundaryPartialVirtualDiagramTotalIso_hom_comp_whiskerRight_intervalDiagramTotalMap :
+    (𝒜.boundaryPartialVirtualDiagramTotalIso k hΓ B).hom ≫
+        Functor.whiskerRight (TopCat.KPresheaf.intervalDiagramTotalMap
+            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (𝒜.boundaryPartialComplexDiagramInclusion k hΓ B))
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) =
+      d.negOnePow • (TopCat.KPresheaf.intervalDiagramTotalMap _
+          (𝒜.boundaryPartialVirtualDiagramι k hΓ B) ≫
+        (𝒜.virtualComplexReindexIso k hΓ B (-1) (sub_eq_add_neg d 1).symm).hom) := by
+  -- the shifts by `1` and by `-(-1)` agree by definition; the `eqToHom`s between them are
+  -- identities, but are only removed where the terms around them are typed at the same shift
+  have e₁ : eqToHom (congrArg (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ))
+      (neg_neg (1 : ℤ)).symm) = 𝟙 (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (1 : ℤ)) :=
+    eqToHom_refl _ _
+  have e₂ : eqToHom (congrArg (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ))
+      (neg_neg (1 : ℤ))) = 𝟙 (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-(-1) : ℤ)) :=
+    eqToHom_refl _ _
+  -- the square on flag totals, with every term at the shift by `-(-1)` of
+  -- `intervalDiagramTotalShiftIso`
+  have h : TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒜.boundaryPartialVirtualDiagramι k hΓ B) ≫
+      TopCat.KPresheaf.intervalDiagramTotalMap (d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+        (𝒜.partialVirtualDiagramReindexIso k hΓ B (-1) (sub_eq_add_neg d 1).symm).hom ≫
+      (TopCat.KPresheaf.intervalDiagramTotalShiftIso (𝒜.partialVirtualDiagram k hΓ d B) (-1)
+        (N := d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (N' := d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+        (by ring)).hom =
+      TopCat.KPresheaf.intervalDiagramTotalMap _
+          ((𝒜.boundaryPartialVirtualDiagramIso k hΓ B).hom ≫
+            Functor.whiskerLeft _ ((Functor.whiskeringRight _ _ _).map
+              (eqToHom (congrArg (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ))
+                (neg_neg (1 : ℤ)).symm)))) ≫
+        (TopCat.KPresheaf.intervalDiagramTotalShiftIso (𝒜.boundaryPartialComplexDiagram k hΓ B)
+          (-1) (N := d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+          (N' := d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (by ring)).hom ≫
+        Functor.whiskerRight (TopCat.KPresheaf.intervalDiagramTotalMap
+            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (𝒜.boundaryPartialComplexDiagramInclusion k hΓ B))
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-(-1) : ℤ)) := by
+    rw [← intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalShiftIso_hom,
+      ← TopCat.KPresheaf.intervalDiagramTotalMap_comp_assoc,
+      ← TopCat.KPresheaf.intervalDiagramTotalMap_comp_assoc, Category.assoc,
+      Functor.whiskerLeft_comp_whiskerRight, e₁,
+      boundaryPartialVirtualDiagramι_comp_partialVirtualDiagramReindexIso_hom,
+      CategoryTheory.Functor.map_id, Functor.whiskerLeft_id']
+    -- the two sides differ by the identity `𝟙` of the shift by `1`, typed at the shift by `-(-1)`
+    rfl
+  have hsign : ∀ {P Q R : TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) (TopCat.of X)}
+      (a : P ⟶ Q) (b : Q ⟶ R), d.negOnePow • (a ≫ ((-1 * d).negOnePow • b)) = a ≫ b := by
+    intro P Q R a b
+    rw [Units.smul_def, Units.smul_def, Preadditive.comp_zsmul, smul_smul, ← Units.val_mul,
+      ← Int.negOnePow_add, show d + -1 * d = 2 * 0 by ring, Int.negOnePow_two_mul, Units.val_one,
+      one_smul]
+  rw [boundaryPartialVirtualDiagramTotalIso_hom, virtualComplexReindexIso_hom_eq, Category.assoc,
+    Category.assoc, Functor.whiskerLeft_comp_whiskerRight, ← reassoc_of% h, e₂,
+    Functor.whiskerLeft_id', Category.comp_id]
+  exact (hsign _ _).symm
 
 end Diagrams
 
