@@ -322,7 +322,6 @@ theorem compStrictMono_u : (h.compStrictMono hχ).u = h.u :=
 theorem compStrictMono_η' : (h.compStrictMono hχ).η' = h.η' :=
   rfl
 
-@[simp]
 theorem hasNonconstSphereBelow_compStrictMono {a : Fin (h.compStrictMono hχ).k} :
     Floer.HasNonconstSphereBelow (h.compStrictMono hχ).p (h.compStrictMono hχ).u a ↔
       Floer.HasNonconstSphereBelow h.p h.u a :=
