@@ -16,7 +16,9 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
 # Pulling back vector fields along local diffeomorphisms
@@ -68,6 +70,14 @@ pullback is the restriction of a vector field to `U`.
   fields. Where Tau Ceti derives the smoothness of the inverses from
   `Diffeomorph.contMDiff_symm_family`, it is a hypothesis here, since that lemma asks for a
   parameter manifold without boundary, which `[0, 1]` is not.
+* `VectorField.contMDiffAt_family_mpullback` and `VectorField.contMDiff_family_mpullback`: the
+  same along a `C^n` map `f` that need not be a diffeomorphism, only have an invertible
+  differential, at a point and everywhere; such a map is the inclusion of a regular sublevel,
+  at its boundary. The family `X p` gives the vertical field `(p, y) ↦ (0, X p y)` on `P × N`,
+  whose pull-back along `Prod.map id f` is the vertical field of the pulled-back family, and
+  Mathlib's `ContMDiffAt.mpullback_vectorField_preimage` applies to it. The smoothness of the
+  vertical field follows the proof of Tau Ceti's `TauCeti.contMDiffAt_verticalField`, which is
+  stated over `ℝ`.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
@@ -330,6 +340,85 @@ theorem Diffeomorph.contMDiff_family_mpullback_family [IsManifold I 1 M] [IsMani
     (contMDiff_fst.prodMk (h.comp (contMDiff_fst.prodMk hΦ)))).congr fun p ↦ ?_
   dsimp only [Function.comp_apply]
   rw [(Φ p.1).tangentMap_symm_mk hn, VectorField.mpullback_apply]
+
+/-- **A smooth family of vector fields pulls back to a smooth family, at a point.** Let `X p` be a
+family of vector fields on `N`, indexed by `p : P`, that is jointly `C^m` in the parameter and the
+point at `(z.1, f z.2)`, and let `f : M → N` be `C^n` at `z.2` with invertible differential
+there, with `m + 1 ≤ n`. Then the family of pullbacks `f^* (X p)` on `M` is jointly `C^m` at `z`.
+The map `f` need not be a local diffeomorphism. -/
+theorem VectorField.contMDiffAt_family_mpullback [CompleteSpace E] [IsManifold I 1 M]
+    [IsManifold J 1 N]
+    {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP] [CompleteSpace EP]
+    [TopologicalSpace HP] {IP : ModelWithCorners 𝕜 EP HP} [TopologicalSpace P]
+    [ChartedSpace HP P] [IsManifold IP 1 P] {X : P → Π y : N, TangentSpace J y} {z : P × M}
+    (h : ContMDiffAt (IP.prod J) J.tangent m
+      (fun p : P × N ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle J N)) (z.1, f z.2))
+    (hf : ContMDiffAt I J n f z.2) (hf' : (mfderiv I J f z.2).IsInvertible) (hmn : m + 1 ≤ n) :
+    ContMDiffAt (IP.prod I) I.tangent m (fun p : P × M ↦
+      (⟨p.2, VectorField.mpullback I J f (X p.1) p.2⟩ : TangentBundle I M)) z := by
+  -- The vertical field `(p, y) ↦ (0, X p y)` on `P × N`.
+  set Y : Π q : P × N, TangentSpace (IP.prod J) q := fun q ↦ ((0 : EP), X q.1 q.2)
+  have hYs : ContMDiffAt (IP.prod J) (IP.prod J).tangent m
+      (fun q : P × N ↦ (⟨q, Y q⟩ : TangentBundle (IP.prod J) (P × N))) (Prod.map id f z) := by
+    have e : (fun q : P × N ↦ (⟨q, Y q⟩ : TangentBundle (IP.prod J) (P × N))) =
+        (equivTangentBundleProd IP P J N).symm ∘
+          fun q ↦ (Bundle.zeroSection EP (TangentSpace IP) q.1, ⟨q.2, X q.1 q.2⟩) :=
+      funext fun _ ↦ rfl
+    rw [e]
+    exact contMDiff_equivTangentBundleProd_symm.contMDiffAt.comp _
+      ((((Bundle.contMDiff_zeroSection 𝕜 (TangentSpace IP (M := P))).comp
+        contMDiff_fst).contMDiffAt).prodMk h)
+  have hΨ : ContMDiffAt (IP.prod I) (IP.prod J) n (Prod.map id f) z :=
+    contMDiffAt_fst.prodMk (hf.comp z contMDiffAt_snd)
+  have hinv (q : P × M) (hq : (mfderiv I J f q.2).IsInvertible) :
+      (mfderiv (IP.prod I) (IP.prod J) (Prod.map id f) q).IsInvertible :=
+    TauCeti.Manifold.isInvertible_mfderiv_prodMap
+      (by rw [mfderiv_id]; exact ContinuousLinearMap.isInvertible_id) hq
+  have key := contMDiff_snd.contMDiffAt.comp _ (contMDiff_equivTangentBundleProd.contMDiffAt.comp _
+    (hYs.mpullback_vectorField_preimage hΨ (hinv z hf') hmn))
+  -- Where `f` is differentiable, the pull-back of `Y` along `Prod.map id f` is the vertical field
+  -- of the pulled-back family.
+  have hval : ∀ q : P × M, MDifferentiableAt I J f q.2 →
+      VectorField.mpullback (IP.prod I) (IP.prod J) (Prod.map id f) Y q =
+        ((0 : EP), VectorField.mpullback I J f (X q.1) q.2) := by
+    intro q hq
+    have hΨq : mfderiv (IP.prod I) (IP.prod J) (Prod.map id f) q =
+        (mfderiv IP IP id q.1).prodMap (mfderiv I J f q.2) :=
+      mfderiv_prodMap mdifferentiableAt_id hq
+    by_cases hq' : (mfderiv I J f q.2).IsInvertible
+    · refine (VectorField.mpullback_apply_eq_iff (hinv q hq') Y _).2 ?_
+      rw [hΨq]
+      exact Prod.ext (map_zero (mfderiv IP IP id q.1)) (VectorField.mfderiv_apply_mpullback hq' _)
+    · have h0 : ¬ (mfderiv (IP.prod I) (IP.prod J) (Prod.map id f) q).IsInvertible := fun h ↦ by
+        rw [hΨq] at h
+        exact hq' (ContinuousLinearMap.isInvertible_prodMap_iff.1 h).2
+      simp only [VectorField.mpullback_apply, ContinuousLinearMap.inverse_of_not_isInvertible h0,
+        ContinuousLinearMap.inverse_of_not_isInvertible hq']
+      exact Prod.mk_zero_zero.symm
+  have hev : ∀ᶠ q in 𝓝 z, MDifferentiableAt I J f q.2 := by
+    have h1 : ContMDiffAt I J 1 f z.2 := hf.of_le (by
+      simpa using (le_add_self : (1 : ℕ∞ω) ≤ m + 1).trans hmn)
+    exact (continuousAt_snd.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 h1)).mono
+      fun q hq ↦ hq.mdifferentiableAt one_ne_zero
+  refine key.congr_of_eventuallyEq (hev.mono fun q hq ↦ ?_)
+  simp [hval q hq]
+
+/-- **A smooth family of vector fields pulls back to a smooth family.** If `X p` is a family of
+vector fields on `N`, indexed by `p : P`, that is jointly `C^m` in the parameter and the point,
+and `f : M → N` is a `C^n` map whose differential is invertible at every point, with
+`m + 1 ≤ n`, then the family of pullbacks `f^* (X p)` on `M` is jointly `C^m`. The map `f` need
+not be a diffeomorphism, as the inclusion of a regular sublevel shows. -/
+theorem VectorField.contMDiff_family_mpullback [CompleteSpace E] [IsManifold I 1 M]
+    [IsManifold J 1 N]
+    {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP] [CompleteSpace EP]
+    [TopologicalSpace HP] {IP : ModelWithCorners 𝕜 EP HP} [TopologicalSpace P]
+    [ChartedSpace HP P] [IsManifold IP 1 P] {X : P → Π y : N, TangentSpace J y}
+    (h : ContMDiff (IP.prod J) J.tangent m
+      fun p : P × N ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle J N))
+    (hf : ContMDiff I J n f) (hf' : ∀ x, (mfderiv I J f x).IsInvertible) (hmn : m + 1 ≤ n) :
+    ContMDiff (IP.prod I) I.tangent m fun p : P × M ↦
+      (⟨p.2, VectorField.mpullback I J f (X p.1) p.2⟩ : TangentBundle I M) :=
+  fun _ ↦ VectorField.contMDiffAt_family_mpullback (h _) (hf _) (hf' _) hmn
 
 namespace VectorField
 
