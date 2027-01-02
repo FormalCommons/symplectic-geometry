@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Comparison
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Restrict.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopInclusion
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.RestrictPushforward
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Transport
 public import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
@@ -61,6 +62,18 @@ partial complexes of `𝒜`, the source of the boundary chain map of the cone in
 
 ## Main results
 
+* `partialVirtualDiagramBoundaryFaceInclusion_comp_boundaryPartialVirtualDiagramι`: in the
+  virtual dimension `d - 1`, `partialVirtualDiagramBoundaryFaceInclusion hs` followed by Tau Ceti's
+  boundary chain maps `boundaryPartialVirtualDiagramι` is the map of interval diagrams
+  `partialVirtualDiagramTopInclusion s` of the closed stratum into `𝒜`
+  (`CellLike/TopInclusion.lean`). It holds interval by interval
+  (`partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι`), where
+  both sides are induced on invariant chains by maps of deformation spaces that keep each point.
+  The proof adapts that of
+  `partialVirtualComplexBoundaryIicInclusion_comp_pushforward_map_boundaryPartialVirtualComplexι`
+  and `partialVirtualDiagramBoundaryIicInclusion_comp_whiskerRight_boundaryPartialVirtualDiagramι`
+  (`CellLike/StratumInclusion.lean`), with `∂X` in place of the boundary of a larger closed
+  stratum.
 * `virtualComplexBoundaryFaceInclusion_comp_whiskerRight_intervalDiagramTotalMap`: the boundary
   inclusion followed by the shift by `1` of the boundary chain map of the cone (the map of flag
   totals of `boundaryPartialComplexDiagramInclusion`) is `(-1)^d` times the map of flag totals of
@@ -228,6 +241,83 @@ theorem partialVirtualDiagramBoundaryFaceInclusion_app (x : (NonemptyInterval (S
   rw [partialVirtualDiagramBoundaryFaceInclusion_def, NatTrans.comp_app,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app,
     Functor.whiskerRight_app]
+
+/-- **The boundary-face inclusion followed by the boundary chain map is the top inclusion.** For a
+boundary face `s` and an interval `I ⊆ J ⊆ B`, the component of
+`partialVirtualDiagramBoundaryFaceInclusion hs`, in the virtual dimension `d - 1` of the boundary
+atlas, followed by Tau Ceti's boundary chain map `boundaryPartialVirtualComplexι`, is the map
+`partialVirtualComplexTopInclusion s` of partial virtual complexes of `σ.restrictAtlas s` into those
+of `𝒜`, in the same virtual dimension. On each compact set both sides are the invariant chains of
+maps of deformation pairs, and on points all the maps of deformation spaces are
+`(e, t, x) ↦ (e, t, x)`. -/
+@[reassoc]
+theorem partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ (d - 1) B).app x ≫
+        𝒜.boundaryPartialVirtualComplexι k x.unop.fst.val x.unop.snd.property =
+      σ.partialVirtualComplexTopInclusion s k (d - 1) x.unop.fst.val x.unop.snd.property := by
+  -- the components of the maps of diagrams are typed through the values of the diagrams, which
+  -- are the partial virtual complexes only by definition, so they are rewritten up to unfolding;
+  -- `partialVirtualDiagramBoundaryFaceCutInclusion` has no public `_def` lemma (see the module
+  -- docstring), so it is unfolded here
+  rw [partialVirtualDiagramBoundaryFaceInclusion_app]
+  erw [ImplicitAtlas.Core.Iso.transportPartialVirtualDiagramHom_app]
+  unfold partialVirtualDiagramBoundaryFaceCutInclusion
+  erw [ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion_app]
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  -- the source of the boundary chain map is the pushforward of the boundary atlas only after
+  -- unfolding `boundaryPartialVirtualComplex`, so its component is put in by unification
+  refine (NatTrans.comp_app _ _ _).trans (Eq.trans (congrArg (_ ≫ ·)
+    (𝒜.boundaryPartialVirtualComplexι_app k _ _ K)) ?_)
+  rw [partialVirtualComplexTopInclusion_app, NatTrans.comp_app, pushforwardBoundaryFaceIso_def]
+  -- the pushforward along `∂X → X` is typed with the proof of properness of `Subtype.val`, which
+  -- `rw` does not see as that of the map of `TopCat`, so the components are rewritten up to
+  -- unfolding
+  erw [TopCat.KPresheaf.pushforwardIsoPullbackSymmComp_hom_app_app,
+    TopCat.KPresheaf.pushforward_map_app, NatTrans.comp_app,
+    TopCat.KPresheaf.pushforward_map_app,
+    ImplicitAtlas.Core.Iso.transportPartialVirtualComplexHom_app,
+    ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_app,
+    ImplicitAtlas.Core.partialVirtualComplex_map, ← Functor.map_comp, ← Functor.map_comp,
+    ← Functor.map_comp]
+  -- both sides are the invariant chains of a map of deformation pairs; on points all the maps are
+  -- `(e, t, x) ↦ (e, t, x)`
+  refine congrArg (ImplicitAtlas.invariantChainsFunctor ρ k _ _).map ?_
+  refine NatTrans.ext (funext fun W ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.ext_apply fun p ↦ ?_))
+  erw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app]
+  simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+  erw [ImplicitAtlasWithBoundary.deformationBoundaryPairInclusion_app_fst_apply,
+    ImplicitAtlas.Core.deformationPairInclusion_app_fst_apply,
+    ImplicitAtlas.Core.Iso.transportDeformationPairHom_app_fst_apply,
+    ImplicitAtlas.Core.deformationPairRestriction_app_fst_apply,
+    ImplicitAtlas.Core.deformationPairPresheafHom_app_app_fst_apply]
+  refine Subtype.ext ((ImplicitAtlasWithBoundary.val_deformationBoundaryInclusion _).trans
+    (Eq.trans ?_ (σ.val_deformationTopInclusion_apply s _ _ p).symm))
+  erw [ImplicitAtlas.Core.val_deformationInclusion_apply,
+    ImplicitAtlas.Core.Iso.val_transportDeformationMap_apply]
+  simp only [boundaryRestrictAtlasIso_thickeningHomeomorph]
+  ext <;> simp
+
+/-- **The boundary-face inclusion followed by the boundary chain maps, as maps of interval
+diagrams.** For a boundary face `s` and a finite set `B` of indices, the map of interval diagrams
+`partialVirtualDiagramBoundaryFaceInclusion hs`, in the virtual dimension `d - 1`, followed by Tau
+Ceti's boundary chain maps `boundaryPartialVirtualDiagramι`, is the map of interval diagrams
+`partialVirtualDiagramTopInclusion s` of `σ.restrictAtlas s` into `𝒜`, in the same virtual
+dimension. -/
+@[reassoc]
+theorem partialVirtualDiagramBoundaryFaceInclusion_comp_boundaryPartialVirtualDiagramι :
+    σ.partialVirtualDiagramBoundaryFaceInclusion hs k hΓ (d - 1) B ≫
+        𝒜.boundaryPartialVirtualDiagramι k hΓ B =
+      σ.partialVirtualDiagramTopInclusion s k hΓ (d - 1) B := by
+  -- the target of `partialVirtualDiagramBoundaryFaceInclusion` is the source of the boundary chain
+  -- maps only after unfolding `boundaryPartialVirtualDiagram`, so the components are taken apart
+  -- by unification
+  refine NatTrans.ext (funext fun x ↦ (NatTrans.comp_app _ _ _).trans ?_)
+  rw [ImplicitAtlasWithBoundary.boundaryPartialVirtualDiagramι_app,
+    partialVirtualDiagramTopInclusion_app]
+  exact σ.partialVirtualDiagramBoundaryFaceInclusion_app_comp_boundaryPartialVirtualComplexι hs k hΓ
+    B x
 
 variable {n}
 
