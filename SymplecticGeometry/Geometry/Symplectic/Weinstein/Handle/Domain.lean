@@ -81,11 +81,11 @@ near `p j`. The parametrization is fixed only up to the choice of the disc, of `
 radius; two choices of `L` differ by an orthogonal transformation of `ℝᵏ⁺¹`. Since
 `(ω', X', F')` is an elementary cobordism, `F'` has no critical point in
 `F' ⁻¹' Ico c₀ (F' (p j))`
-(`IsElementaryWeinsteinCobordism.exists_criticalPoints_inter_preimage_Ico_eq_empty`),
+(`IsElementaryWeinsteinCobordism.criticalPoints_inter_preimage_Ico_eq_empty`),
 so any two such choices give smooth embeddings that define the same framing
-(`SymplecticGeometry.IsWeinsteinStructure.framingRel_of_isAttachingSphere`). The predicate asks
-that `e ∘ Λ j` defines the same framing as one such choice, so it does not depend on which one
-(`IsCriticalHandleAttachment.exists_criticalPoints_forall_framingRel`).
+(`SymplecticGeometry.IsElementaryWeinsteinCobordism.framingRel_of_isAttachingSphere`). The
+predicate asks that `e ∘ Λ j` defines the same framing as one such choice, so it does not depend
+on which one (`IsCriticalHandleAttachment.exists_criticalPoints_forall_framingRel`).
 That this relation is an equivalence relation stable under orthogonal reparametrization
 (`SymplecticGeometry.FramingRel.trans`, `SymplecticGeometry.framingRel_comp_orthogonal`) is
 what makes the predicate depend on each `Λ j` only up to `O(k + 1)`.
@@ -268,17 +268,12 @@ theorem exists_criticalPoints_forall_framingRel
           h.isElementaryWeinsteinCobordism.isWeinsteinStructure.IsAttachingSphere (p j) c₀ ⇑γ →
           FramingRel g γ := by
   obtain ⟨p, hpi, hp, hpj⟩ := h.exists_criticalPoints
-  -- Every critical point of the cobordism lies on one level `a`, and `F'` has no critical point
-  -- in `F' ⁻¹' Ico c₀ a`.
-  obtain ⟨a, -, hsub, ha⟩ :=
-    h.isElementaryWeinsteinCobordism.exists_criticalPoints_inter_preimage_Ico_eq_empty
   refine ⟨p, hpi, hp, fun j ↦ ?_⟩
   obtain ⟨hnd, hind, hst, g₀, γ₀, hg₀, hγ₀, hgγ₀⟩ := hpj j
-  have hpa : F' (p j) = a := hsub (hp ▸ mem_range_self j)
   refine ⟨hnd, hind, hst, ⟨g₀, γ₀, hg₀, hγ₀⟩, fun g γ hg hγ ↦ ?_⟩
   have hgg₀ : g = g₀ := SmoothEmbedding.ext fun u ↦ by rw [hg, hg₀]
-  exact hgg₀ ▸ hgγ₀.trans
-    (IsWeinsteinStructure.framingRel_of_isAttachingSphere (hpa ▸ ha) γ₀ γ hγ₀ hγ)
+  exact hgg₀ ▸ hgγ₀.trans (h.isElementaryWeinsteinCobordism.framingRel_of_isAttachingSphere
+    (hp ▸ mem_range_self j) γ₀ γ hγ₀ hγ)
 
 end IsCriticalHandleAttachment
 
