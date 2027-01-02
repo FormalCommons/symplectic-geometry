@@ -435,8 +435,9 @@ theorem toLp_iteratedJet_mem_Wkp_of_eq_zero [CompleteSpace F] (hpt : p ≠ ∞)
   exact ⟨abs_le.1 hzK, by constructor <;> linarith [abs_lt.1 hzy.2, hy.1, hy.2]⟩
 
 /-- The cutoff step of `toLp_iteratedJet_mem_Wkp` and `toLp_iteratedJet_mem_Wkp_of_contDiff`: a
-`Cᴺ` map `ξ` of period one in `t` whose iterated jet of order `k ≤ N` is in `Lᵖ` defines an
-element of `Wkp F p k`, for `1 ≤ p < ∞`, if every such map that vanishes for `|s|` large does. -/
+`Cᴺ` map `ξ`, periodic in `t` with period one, whose iterated jet of order `k ≤ N` is in `Lᵖ`
+gives an element of `Wkp F p k`, for `1 ≤ p < ∞`, provided that every such map vanishing for `|s|`
+large does. -/
 private theorem toLp_iteratedJet_mem_Wkp_of_forall {N : ℕ∞} (hkN : (k : ℕ∞) ≤ N)
     (hpt : p ≠ ∞) (hξ : ContDiff ℝ N ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
     (hj : MemLp (iteratedJet k ξ) p stripMeasure)
