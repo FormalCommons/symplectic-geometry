@@ -700,7 +700,8 @@ theorem anchoredEndENorm_congr_of_eqOn (ξ₀ : E) {ξ ξ' : ℝ × ℝ → E}
 /-- Two maps that agree at every point `(s, t)` with `s > 0` are differentiable at almost every
 point of the end together: the open half-plane `s > 0` is a neighbourhood of each of its points,
 and the line `s = 0` is null. -/
-theorem ae_differentiableAt_congr_of_eqOn {ξ ξ' : ℝ × ℝ → E} (h : EqOn ξ ξ' {z | 0 < z.1}) :
+theorem ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn {ξ ξ' : ℝ × ℝ → E}
+    (h : EqOn ξ ξ' {z | 0 < z.1}) :
     (∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ ξ z) ↔
       ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ ξ' z := by
   refine Filter.eventually_congr (ae_cylinderEndMeasure_pos.mono fun z hz ↦ ?_)

@@ -52,7 +52,7 @@ continuous on the end and differentiable almost everywhere there
 on all of `ℝ × ℝ`, as `SymplecticGeometry.mem_anchoredEndSpace_iff` asks: for `s < 0` the point
 `Complex.neckExp ρ₀ (s, t)` lies outside the disc, where nothing is assumed of the frames. Read in
 the neck coordinates clamped to `s ≥ 0`, `(s, t) ↦ Complex.neckExp ρ₀ (max s 0, t)`, which changes
-nothing on the end, it is continuous everywhere, and with the anchor `m 0` it lies in
+nothing on the end, it is continuous everywhere, and with the anchor, its value at `0`, it lies in
 `SymplecticGeometry.anchoredEndSpace`
 (`GluingParam.mem_anchoredEndSpace_cylinderNodeSection_comp_neckExp_max`).
 

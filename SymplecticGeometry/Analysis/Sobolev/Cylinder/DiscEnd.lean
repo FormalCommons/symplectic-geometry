@@ -969,8 +969,9 @@ theorem mem_anchoredEndSpace_comp_neckExp_max_of_hasWeakFDerivOn [Fact (1 ≤ p)
       (u ∘ Complex.neckExp ρ₀) {q | 0 < q.1} := fun q hq ↦
     eqOn_comp_neckExp_max u (show 0 ≤ q.1 from le_of_lt hq)
   refine mem_anchoredEndSpace_iff.2 ⟨continuous_comp_neckExp_max hρ₀.le hu,
-    (ae_differentiableAt_congr_of_eqOn h).2 (ae_differentiableAt_comp_neckExp_of_hasWeakFDerivOn
-      hρ₀ hp2 (hu.mono ball_subset_closedBall) hD hDp.memLpLoc), ?_⟩
+    (ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn h).2
+      (ae_differentiableAt_comp_neckExp_of_hasWeakFDerivOn hρ₀ hp2
+        (hu.mono ball_subset_closedBall) hD hDp.memLpLoc), ?_⟩
   rw [anchoredEndENorm_congr_of_eqOn _ h]
   refine ((anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn hρ₀ hp2 hp hu hD hDp).trans_lt
     (ENNReal.add_lt_top.2 ⟨eNorm_lt_top, ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_⟩)).ne
