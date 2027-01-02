@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.IsManifold.Basic
@@ -40,6 +41,15 @@ pullback is the restriction of a vector field to `U`.
   does not change the value of a field at `x`.
 * `VectorField.mpullback_eventuallyEq_of_tendsto`: if `f` tends to `y` at `x`, fields that agree
   near `y` have pullbacks that agree near `x`.
+* `VectorField.mpullback_comp_apply_of_left`, `VectorField.mpullback_comp_apply_of_right`,
+  `VectorField.mpullback_comp_of_left` and `VectorField.mpullback_comp_of_right`: pulling back
+  along `g ∘ f` is pulling back along `g` and then along `f`, at a point where `f` is
+  differentiable and `dg` invertible or `g` differentiable and `df` invertible, and as fields
+  where this holds everywhere. They are the case of the whole spaces of Mathlib's
+  `VectorField.mpullbackWithin_comp_of_left` and `VectorField.mpullbackWithin_comp_of_right`.
+  `IsLocalDiffeomorphAt.mpullback_comp_apply` is the same at a point where `f` is a local
+  diffeomorphism, with no hypothesis on `g`, by Tau Ceti's chain rule
+  `IsLocalDiffeomorphAt.mfderiv_comp`, which asks none.
 * `IsLocalDiffeomorph.contMDiffOn_mpullback`: if `f` is a `C^n` local diffeomorphism and `V` is
   `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `f ⁻¹' t`;
   `IsLocalDiffeomorph.contMDiff_mpullback` is the case of the whole of `N`. At a single point,
@@ -171,7 +181,68 @@ theorem mpullback_eventuallyEq_of_tendsto {x : M} {y : N} {V W : Π z : N, Tange
   filter_upwards [hf h.eventually_nhds] with z hz
   rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hz.self_of_nhds]
 
+section Comp
+
+variable {E'' H'' P : Type*} [NormedAddCommGroup E''] [NormedSpace 𝕜 E''] [TopologicalSpace H'']
+  {K : ModelWithCorners 𝕜 E'' H''} [TopologicalSpace P] [ChartedSpace H'' P] {g : N → P}
+
+/-- **Pulling back along a composite, at a point.** If `f` is differentiable at `x` and the
+differential of `g` at `f x` is invertible, then pulling a vector field `V` back along `g ∘ f`
+gives at `x` the value of its pullback along `g`, pulled back along `f`. -/
+theorem mpullback_comp_apply_of_left {x : M} (hf : MDifferentiableAt I J f x)
+    (hg : (mfderiv J K g (f x)).IsInvertible) (V : Π z : P, TangentSpace K z) :
+    VectorField.mpullback I K (g ∘ f) V x =
+      VectorField.mpullback I J f (VectorField.mpullback J K g V) x := by
+  simpa only [VectorField.mpullbackWithin_univ] using
+    VectorField.mpullbackWithin_comp_of_left (V := V) (t := univ) hf.mdifferentiableWithinAt
+      (mapsTo_univ _ _) (uniqueMDiffWithinAt_univ I) (by rwa [mfderivWithin_univ])
+
+/-- **Pulling back along a composite, at a point.** If `g` is differentiable at `f x` and the
+differential of `f` at `x` is invertible, then pulling a vector field `V` back along `g ∘ f`
+gives at `x` the value of its pullback along `g`, pulled back along `f`. -/
+theorem mpullback_comp_apply_of_right {x : M} (hg : MDifferentiableAt J K g (f x))
+    (hf : (mfderiv I J f x).IsInvertible) (V : Π z : P, TangentSpace K z) :
+    VectorField.mpullback I K (g ∘ f) V x =
+      VectorField.mpullback I J f (VectorField.mpullback J K g V) x := by
+  simpa only [VectorField.mpullbackWithin_univ] using
+    VectorField.mpullbackWithin_comp_of_right (V := V) (t := univ) hg.mdifferentiableWithinAt
+      (mapsTo_univ _ _) (uniqueMDiffWithinAt_univ I) (by rwa [mfderivWithin_univ])
+
+/-- **Pulling back along a composite.** If `f` is differentiable and the differential of `g` is
+invertible at every point, then pulling a vector field back along `g ∘ f` is pulling it back
+along `g` and then along `f`. -/
+theorem mpullback_comp_of_left (hf : MDifferentiable I J f)
+    (hg : ∀ y, (mfderiv J K g y).IsInvertible) (V : Π z : P, TangentSpace K z) :
+    VectorField.mpullback I K (g ∘ f) V =
+      VectorField.mpullback I J f (VectorField.mpullback J K g V) :=
+  funext fun x ↦ mpullback_comp_apply_of_left (hf x) (hg (f x)) V
+
+/-- **Pulling back along a composite.** If `g` is differentiable and the differential of `f` is
+invertible at every point, then pulling a vector field back along `g ∘ f` is pulling it back
+along `g` and then along `f`. -/
+theorem mpullback_comp_of_right (hg : MDifferentiable J K g)
+    (hf : ∀ x, (mfderiv I J f x).IsInvertible) (V : Π z : P, TangentSpace K z) :
+    VectorField.mpullback I K (g ∘ f) V =
+      VectorField.mpullback I J f (VectorField.mpullback J K g V) :=
+  funext fun x ↦ mpullback_comp_apply_of_right (hg (f x)) (hf x) V
+
+end Comp
+
 end VectorField
+
+/-- **Pulling back along a composite with a local diffeomorphism, at a point.** If `f` is a `C^n`
+local diffeomorphism at `x`, `n ≠ 0`, then for every map `g`, differentiable or not, pulling a
+vector field `V` back along `g ∘ f` gives at `x` the value of its pullback along `g`, pulled back
+along `f`. -/
+theorem IsLocalDiffeomorphAt.mpullback_comp_apply {E'' H'' P : Type*} [NormedAddCommGroup E'']
+    [NormedSpace 𝕜 E''] [TopologicalSpace H''] {K : ModelWithCorners 𝕜 E'' H''}
+    [TopologicalSpace P] [ChartedSpace H'' P] {x : M} (hf : IsLocalDiffeomorphAt I J n f x)
+    (hn : n ≠ 0) (g : N → P) (V : Π z : P, TangentSpace K z) :
+    VectorField.mpullback I K (g ∘ f) V x =
+      VectorField.mpullback I J f (VectorField.mpullback J K g V) x := by
+  rw [VectorField.mpullback_apply, VectorField.mpullback_apply, VectorField.mpullback_apply,
+    hf.mfderiv_comp hn, (hf.isInvertible_mfderiv hn).inverse_comp_apply_of_right,
+    Function.comp_apply]
 
 /-- The pullback of a vector field that is `C^m` on a set `t` along a `C^n` local diffeomorphism
 `f`, with `m + 1 ≤ n`, is `C^m` on `f ⁻¹' t`. -/

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.Sets.OpenCover
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
+public import SymplecticGeometry.Topology.Category.TopCat.Opens
 
 /-!
 # Gluing morphisms of sheaves along an open cover

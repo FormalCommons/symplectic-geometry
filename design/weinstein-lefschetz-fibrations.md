@@ -279,12 +279,12 @@ $\Lambda_j'$ in $\partial W$.
   $h_j$ on the compact sphere).
 - `flowDown`: the point where the backward orbit of the stabilization field
   meets $\{f=0\}$, as `Flow.levelCrossingTime` of the flow with the library's
-  `exists_nonpos_flow_apply_eq`, `mapsTo_flow_levelCrossingTime` and
-  `contMDiffOn_flow_levelCrossingTime` (`Handle/AttachingSphere/Basic.lean`),
-  applied on $\{f>0\}$, where there is no critical point; each backward
-  orbit from $\{f>0\}$ reaches $\{f=0\}$ by
-  `IsGradientLike.exists_flow_apply_le_or_mapClusterPt_atBot`, since its
-  limit critical points lie in $\{f<0\}$.
+  `exists_nonpos_flow_apply_eq` and `mapsTo_flow_levelCrossingTime`
+  (`Handle/AttachingSphere/Basic.lean`), applied on the bands
+  $\{0\le f<c\}$, which are compact and hold no critical point, so that each
+  backward orbit from $\{f\ge0\}$ reaches $\{f=0\}$; it is smooth where the
+  orbit meets the level by `contMDiffOn_flow_levelCrossingTime_of_isRegularValue`
+  (`Handle/StableDisc.lean`), at the regular value $0$.
 - `attachingLegendrian L h N j := flowDown ∘ legendrianLift …`, as a map
   into the boundary of the domain, with
   `isSmoothEmbedding_attachingLegendrian`,
