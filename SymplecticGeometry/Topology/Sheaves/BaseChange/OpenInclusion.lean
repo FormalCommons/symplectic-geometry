@@ -9,7 +9,7 @@ public import SymplecticGeometry.Topology.Sheaves.BaseChange.Basic
 public import TauCeti.Topology.Category.TopCat.Subspace
 import Mathlib.Data.Set.Restrict
 import SymplecticGeometry.Topology.Sheaves.BaseChange.LocalHomeomorph
-import TauCeti.Topology.Category.TopCat.Pullback
+import SymplecticGeometry.Topology.Category.TopCat.Opens
 
 /-!
 # Restricting a pushforward to an open set
@@ -31,7 +31,8 @@ every continuous `j` and every sheaf `G`: restricting to an open set commutes wi
 forward. This is the case of an open inclusion of flat base change, which the sources below prove
 for quasi-coherent sheaves on schemes; for an open inclusion it holds for all sheaves on spaces.
 
-The square is a pullback of topological spaces (`TopCat.isPullback_ofHom_subtypeVal_preimage`)
+The square is a pullback of topological spaces (`TopCat.isPullback_ofHom_subtypeVal_preimage`, from
+`SymplecticGeometry.Topology.Category.TopCat.Opens`)
 and `ι` is a local homeomorphism, so this is a case of
 `TopCat.Sheaf.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`, from
 `SymplecticGeometry.Topology.Sheaves.BaseChange.LocalHomeomorph`. Since `ι` is an open embedding on
@@ -43,14 +44,8 @@ over `j⁻¹ W`
 (`pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app` in
 `TopCat.Sheaf`).
 
-The proof that the square is a pullback is that of the square of inclusions in the proof of Tau
-Ceti's `CategoryTheory.IsPullback.restrictPreimage`, by
-`TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage`.
-
 ## Main declarations
 
-* `TopCat.isPullback_ofHom_subtypeVal_preimage`: the square above is a pullback of topological
-  spaces, for any subset `Z` of `Y`.
 * `IsOpen.pullbackPushforwardBaseChange_app_hom_app_eq`: over an open `O` of `Z`, with image `W`
   in `Y`, the base change morphism `ι^* j_* G ⟶ (j_Z)_* ι₁^* G` is the identity of the sections
   of `G` over `j⁻¹ W`, through the restricted units of `ι` and `ι₁`.
@@ -70,22 +65,6 @@ public section
 open CategoryTheory TopologicalSpace Opposite Limits Topology
 
 universe u v
-
-namespace TopCat
-
-/-- For a continuous `j : Y₁ ⟶ Y` and a subset `Z` of `Y`, the square
-`TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z)`, formed by the inclusions of `Z` and
-of `j⁻¹ Z` and the restriction `j⁻¹ Z → Z` of `j`, is a pullback square of topological spaces. -/
-theorem isPullback_ofHom_subtypeVal_preimage {Y₁ Y : TopCat.{u}} (j : Y₁ ⟶ Y) (Z : Set Y) :
-    IsPullback (TopCat.ofHom (ContinuousMap.subtypeVal (j ⁻¹' Z)))
-      (TopCat.ofHom ⟨(Set.mapsTo_preimage j Z).restrict,
-        j.hom.continuous.restrict (Set.mapsTo_preimage j Z)⟩) j
-      (TopCat.ofHom (ContinuousMap.subtypeVal Z)) :=
-  TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage .subtypeVal Subtype.val_injective
-    (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))
-    (Subtype.range_val.trans (congrArg (j ⁻¹' ·) Subtype.range_val).symm)
-
-end TopCat
 
 namespace IsOpen
 

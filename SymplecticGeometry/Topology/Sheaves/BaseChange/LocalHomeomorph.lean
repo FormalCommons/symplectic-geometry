@@ -51,6 +51,7 @@ homeomorphism is the inclusion of the open set.
 
 ## References
 
+* [R. Hartshorne, *Algebraic Geometry*, Proposition III.9.3][Hartshorne1977]
 * [The Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
 -/
 
@@ -95,14 +96,8 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
   refine isIso_pullbackPushforwardBaseChange_app_hom_app_of_isOpenEmbedding A h.w G hO
     (W := W) rfl ?_ ?_
   · exact ((Opens.map i).obj W).isOpen.isOpenEmbedding_subtypeVal.comp hφ.isOpenEmbedding
-  · ext y
-    constructor
-    · intro hy
-      obtain ⟨x', hx'⟩ := hφ.surjective ⟨y, hy⟩
-      exact ⟨x'.val, x'.property, congrArg Subtype.val hx'⟩
-    · rintro ⟨x', hx', rfl⟩
-      exact (TopCat.ofHom ⟨(f'.mapsTo_preimage_of_comp_eq_comp h.w hS).restrict,
-        f'.hom.continuous.restrict _⟩ ⟨x', hx'⟩).property
+  · have hm := f'.mapsTo_preimage_of_comp_eq_comp h.w hS
+    exact ((hm.restrict_surjective_iff.1 hφ.surjective).image_eq_of_mapsTo hm).symm
 
 /-- For a pullback square `f' ≫ i = i' ≫ f` of topological spaces in which `f` is a local
 homeomorphism, the base change morphism `f^* i_* G ⟶ i'_* f'^* G` is an isomorphism of sheaves on

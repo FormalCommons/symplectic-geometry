@@ -9,6 +9,7 @@ public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 import Mathlib.Topology.Homeomorph.Lemmas
 import TauCeti.Topology.Category.TopCat.Pullback
+import TauCeti.Topology.Category.TopCat.Subspace
 
 /-!
 # Open embeddings in `TopCat`: the range; the inclusion of an open; restriction to a preimage
@@ -32,8 +33,11 @@ A continuous map `f : X ⟶ Y` restricts to a map `f⁻¹(U) → U` over an open
 names it as a morphism of `TopCat`, `TopologicalSpace.Opens.ofHomRestrictPreimage`, and
 `TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'` says that it commutes with `f` and
 the inclusions of `f⁻¹(U)` and `U`, in a pullback square
-(`TopologicalSpace.Opens.isPullback_ofHomRestrictPreimage`). Its proof is that of the square of
-inclusions in the proof of Tau Ceti's `CategoryTheory.IsPullback.restrictPreimage`, by
+(`TopologicalSpace.Opens.isPullback_ofHomRestrictPreimage`). This is a case of
+`TopCat.isPullback_ofHom_subtypeVal_preimage`: for any subset `Z` of `Y`, the inclusions of `Z`
+and of `f⁻¹(Z)` and the restriction `f⁻¹(Z) → Z` of `f` form a pullback square. Its proof is
+that of the square of inclusions in the proof of Tau Ceti's
+`CategoryTheory.IsPullback.restrictPreimage`, by
 `TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage`.
 
 ## Main definitions
@@ -44,6 +48,11 @@ inclusions in the proof of Tau Ceti's `CategoryTheory.IsPullback.restrictPreimag
   that `Opens.sheafRestrict` uses.
 * `TopologicalSpace.Opens.ofHomRestrictPreimage`: the restriction `f⁻¹(U) → U` of a morphism
   `f : X ⟶ Y` of `TopCat` to the preimage of an open `U` of `Y`.
+
+## Main results
+
+* `TopCat.isPullback_ofHom_subtypeVal_preimage`: the inclusions of a subset `Z` of `Y` and of
+  its preimage `f⁻¹(Z)`, with the restriction `f⁻¹(Z) → Z` of `f`, form a pullback square.
 -/
 
 public section
@@ -57,6 +66,22 @@ as an inequality of opens of `Y`. This is the counit of `IsOpenMap.adjunction` a
 theorem IsOpenMap.functor_obj_map_obj_le {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenMap f)
     (W : Opens Y) : hf.functor.obj ((Opens.map f).obj W) ≤ W :=
   Set.image_preimage_subset _ _
+
+namespace TopCat
+
+/-- For a continuous `j : Y₁ ⟶ Y` and a subset `Z` of `Y`, the square
+`TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z)`, formed by the inclusions of `Z` and
+of `j⁻¹ Z` and the restriction `j⁻¹ Z → Z` of `j`, is a pullback square of topological spaces. -/
+theorem isPullback_ofHom_subtypeVal_preimage {Y₁ Y : TopCat.{u}} (j : Y₁ ⟶ Y) (Z : Set Y) :
+    IsPullback (TopCat.ofHom (ContinuousMap.subtypeVal (j ⁻¹' Z)))
+      (TopCat.ofHom ⟨(Set.mapsTo_preimage j Z).restrict,
+        j.hom.continuous.restrict (Set.mapsTo_preimage j Z)⟩) j
+      (TopCat.ofHom (ContinuousMap.subtypeVal Z)) :=
+  TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage .subtypeVal Subtype.val_injective
+    (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))
+    (Subtype.range_val.trans (congrArg (j ⁻¹' ·) Subtype.range_val).symm)
+
+end TopCat
 
 namespace Topology.IsOpenEmbedding
 
@@ -186,10 +211,7 @@ theorem ofHomRestrictPreimage_comp_inclusion' :
 and `f` is a pullback square of topological spaces. -/
 theorem isPullback_ofHomRestrictPreimage :
     IsPullback (U.ofHomRestrictPreimage f) ((Opens.map f).obj U).inclusion' U.inclusion' f :=
-  (TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage
-    ((Opens.map f).obj U).isOpenEmbedding.isEmbedding U.isOpenEmbedding.injective
-    (ofHomRestrictPreimage_comp_inclusion' f U).symm
-    (by rw [set_range_inclusion', set_range_inclusion', Opens.map_coe])).flip
+  (TopCat.isPullback_ofHom_subtypeVal_preimage f (U : Set Y)).flip
 
 end RestrictPreimage
 
