@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Band
-import TauCeti.Analysis.Calculus.Morse.NormSq
+import TauCeti.Geometry.Manifold.Morse.Examples.Bowl
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 
@@ -323,7 +323,7 @@ theorem isElementaryWeinsteinCobordism_norm_sq (ω : SymplecticForm V) (hab : a 
       isRegularValue_norm_sq hb⟩
   refine h.isElementary_iff.2 ((subsingleton_singleton (a := ‖(0 : V)‖ ^ 2)).anti ?_)
   rintro _ ⟨x, ⟨hx, -⟩, rfl⟩
-  rw [mem_criticalPoints_iff_fderiv_eq_zero, fderiv_norm_sq_eq_zero_iff] at hx
+  rw [criticalPoints_norm_sq, mem_singleton_iff] at hx
   simp [hx]
 
 end Radial

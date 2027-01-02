@@ -12,6 +12,7 @@ import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.Estimate
 import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Annihilator
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Periodization
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Rectangle
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Local.Norm.BoundedDeriv
 import SymplecticGeometry.Topology.Algebra.Periodic
@@ -92,6 +93,7 @@ end TauCeti
 namespace TauCeti.CylinderSobolev
 
 open StripSobolev (jet jet_apply stripMeasure)
+open SymplecticGeometry.CylinderSobolev (windowRectangle Icc_reProdIm_Icc_subset_windowRectangle)
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
@@ -151,12 +153,11 @@ theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V →L[ℝ]
         (fderiv ℝ fun _ : ℂ ↦ ContinuousLinearMap.adjoint J₀) S ξ 0 →
       eLpNorm ξ 2 (volume.restrict (Icc (-1) 1 ×ℂ Icc 0 1)) ≤
         C * eLpNorm ξ q (volume.restrict (Ioo (-2) 2 ×ℂ Ioo (-1) 2)) := by
-  set Ω : TopologicalSpace.Opens ℂ := ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
+  set Ω := windowRectangle
   have hUcl : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) = Icc (-1) 1 ×ℂ Icc 0 1 :=
     (isClosed_Icc.reProdIm isClosed_Icc).closure_eq
-  have hUΩ : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Ω := fun w hw ↦ by
-    simp only [hUcl, Ω, TopologicalSpace.Opens.coe_mk, mem_reProdIm, mem_Icc, mem_Ioo] at hw ⊢
-    exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+  have hUΩ : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Ω := by
+    rw [hUcl]; exact Icc_reProdIm_Icc_subset_windowRectangle
   set Mb : ℝ≥0 := ‖ContinuousLinearMap.adjoint J₀‖₊ + K
   have hJb : eLpNormWkp ⊤ Ω 1 (fun _ ↦ ContinuousLinearMap.adjoint J₀) ≤ Mb := by
     rw [eLpNormWkp_const Ω.isOpen]
