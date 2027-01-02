@@ -80,7 +80,7 @@ theorem exists_isCompact_isIso_singularHomologyMap_ofInclusionMap
   have hE := finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf
   set e := hF.boundaryHomeomorph hf
   set z := e.symm ⟨y, hy⟩
-  have hz : (z : F) = ⟨y, hF.subset hy⟩ := Subtype.ext (hF.coe_boundaryHomeomorph_symm_apply hf _)
+  have hz : (z : F) = ⟨y, hF.subset hy⟩ := hF.boundaryHomeomorph_symm_apply_eq_inclusion hf _
   obtain ⟨K', hK', hK'z, hK'N, hiso⟩ := exists_isCompact_isIso_singularHomologyMap_boundary F hf hE
     z (W := Subtype.val ⁻¹' N) (hz ▸ continuous_subtypeVal.continuousAt.preimage_mem_nhds hN)
   set K : Set X := Subtype.val '' K'

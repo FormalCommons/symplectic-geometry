@@ -234,7 +234,6 @@ theorem coe_boundaryHomeomorph_apply (h : IsManifoldBoundaryPair Y B n)
   simpa using congrArg Subtype.val hb
 
 /-- The inverse of `boundaryHomeomorph` sends a point to itself. -/
-@[simp]
 theorem coe_boundaryHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
     (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (b : B) :
     (((h.boundaryHomeomorph hf).symm b : Y) : X) = b := by
@@ -242,6 +241,7 @@ theorem coe_boundaryHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
   rw [coe_boundaryHomeomorph_apply]
 
 /-- The inverse of `boundaryHomeomorph`, read in `Y`, is the inclusion `B → Y`. -/
+@[simp]
 theorem boundaryHomeomorph_symm_apply_eq_inclusion (h : IsManifoldBoundaryPair Y B n)
     (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (b : B) :
     ((h.boundaryHomeomorph hf).symm b : Y) = inclusion h.subset b :=
