@@ -265,16 +265,15 @@ $\Lambda_j'$ in $\partial W$.
   the sublevel $\{f\le0\}$ is a compact Weinstein domain over
   `𝓡∂ (2 * k + 1 + 1)`, with a Morse function on its interior, by
   `IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel`.
-- `legendrianLift (L j) (h j) N j : sphere … → M₀ × ℂ`,
+- `LefschetzStabilization.legendrianLift (L j) (h j) N j : sphere … → M₀ × ℂ`
+  (for any manifold in place of the sphere),
   $u\mapsto(L_j u,\sqrt N e^{i(2\pi j/m-h_j(u)/N)})$, and its theorems:
   it is a smooth embedding (`isSmoothEmbedding_legendrianLift`), the
   primitive $\lambda$ pulls back to zero along it
-  (`mpullback_interior_legendrianLift`: through Tau Ceti's
-  `TauCeti.SmoothForm.mpullback_prodMk_contactization` and
-  `isHorizontalMap_contactization_iff` for $\theta=-\lambda_0/N$, composed
-  with the map $(w,t)\mapsto(w,\sqrt Ne^{it})$, which pulls
-  $\lambda_0+N\,d\theta$ back to $N(dt-\theta)$), $f>0$ on its image once
-  $N>-\min f_0$ (`stabilizationFunction_legendrianLift_pos`), and for $N$
+  (`mpullback_interior_legendrianLift`, pointwise from the derivative of
+  the lift and `stdPlaneForm_circle`: the plane's
+  term is $-dh_j$), $f>0$ on its image once
+  $f_0\circ L_j+N>0$, as for $N>-\min f_0$ (`function_legendrianLift_pos`), and for $N$
   large the angles of different $j$ lie in disjoint arcs
   (`exists_disjoint_range_legendrianLift`, from the boundedness of the
   $h_j$ on the compact sphere).
