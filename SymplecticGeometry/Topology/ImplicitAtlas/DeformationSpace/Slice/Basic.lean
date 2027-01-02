@@ -49,7 +49,9 @@ for `α ∈ B ∖ I`. It is `Γ_B`-equivariant for the actions above, the one on
 (`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul`). A point `(e', x)` goes to the support
 `Z_K` of `K ⊆ X` exactly when `e' = 0` and `x` is a zero of `s_J` whose footprint lies in `K`: the
 preimage of `Z_K` is `{0} × L_K`, with `L_K` the points of `W_IJ = regZeroSetSlice hIJ` over `K`
-(`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`).
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceSupport`, with
+`TauCeti.ImplicitAtlasWithBoundary.mem_regLocusSliceSupport`;
+`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`).
 More generally, the point of `D⁺` with coordinates `(t, e', x)` lies in `Z_K` exactly when
 `e' = 0` and `x` is a zero of `s_J` with footprint in `K`, whatever `t`
 (`val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff`),
@@ -93,7 +95,7 @@ they pull the supports of `K ⊆ X`, on `∂ₓD_(I,J,B)` and on the boundary sl
 `K ∩ ∂X` for the boundary atlas (`preimage_deformationBoundaryHomeomorph_deformationSupport`,
 `preimage_deformationSliceBoundaryHomeomorph_deformationSupport`). In particular the inclusion of
 slices sends a point into `L_K` exactly when the point lies in the set `L_(K ∩ ∂X)` of the
-boundary atlas (`regLocusSliceBoundaryAtlasInclusion_mem_image_regZeroSetSliceInclusion_iff`).
+boundary atlas (`regLocusSliceBoundaryAtlasInclusion_mem_regLocusSliceSupport_iff`).
 
 The definitions of `D⁺` and the lemmas that do not use the slice `Y_IJ` hold for any
 `TauCeti.ImplicitAtlas.Core`; the slice and the homeomorphism need an atlas with boundary.
@@ -481,18 +483,44 @@ theorem val_deformationSpacePosHomeomorph_symm_snd_mem_deformationSupport_iff {I
   rw [val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff,
     val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff]
 
+variable (𝒜) in
+/-- **The set `L_K` of the slice.** For `I ⊆ J` and `K ⊆ X`, the set `L_K ⊆ Y_IJ` of the slice
+`regLocusSlice hIJ` of `X_J^reg` over `X_I^reg`: the image under `regZeroSetSliceInclusion hIJ` of
+the points of `W_IJ = regZeroSetSlice hIJ ⊆ Z_J` whose footprint in `X` lies in `K`. -/
+def regLocusSliceSupport {I J : Finset A} (hIJ : I ⊆ J) (K : Set X) :
+    Set (𝒜.regLocusSlice hIJ) :=
+  𝒜.regZeroSetSliceInclusion hIJ ''
+    ((fun z : 𝒜.regZeroSetSlice hIJ ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K)
+
+theorem regLocusSliceSupport_def {I J : Finset A} (hIJ : I ⊆ J) (K : Set X) :
+    𝒜.regLocusSliceSupport hIJ K = 𝒜.regZeroSetSliceInclusion hIJ ''
+      ((fun z : 𝒜.regZeroSetSlice hIJ ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K) :=
+  (rfl)
+
+theorem mem_regLocusSliceSupport {I J : Finset A} {hIJ : I ⊆ J} {K : Set X}
+    {x : 𝒜.regLocusSlice hIJ} :
+    x ∈ 𝒜.regLocusSliceSupport hIJ K ↔
+      ∃ z : 𝒜.regZeroSetSlice hIJ, (𝒜.regZeroSetFootprint J z.val : X) ∈ K ∧
+        𝒜.regZeroSetSliceInclusion hIJ z = x := by
+  simp only [regLocusSliceSupport_def, mem_image, mem_preimage]
+
+theorem regLocusSliceSupport_mono {I J : Finset A} (hIJ : I ⊆ J) :
+    Monotone (𝒜.regLocusSliceSupport hIJ) :=
+  fun _ _ h ↦ by
+    rw [regLocusSliceSupport_def, regLocusSliceSupport_def]
+    exact image_mono (preimage_mono h)
+
 /-- **The support in the slice.** The preimage of the support `Z_K ⊆ D_(I,J,B)` of `K ⊆ X` under
-the slice at `t = 1_I` is `{0} × L_K`, where `L_K ⊆ regLocusSlice hIJ` is the image of the points
-of `W_IJ = regZeroSetSlice hIJ ⊆ Z_J` whose footprint in `X` lies in `K`. -/
+the slice at `t = 1_I` is `{0} × L_K`, where `L_K = regLocusSliceSupport hIJ K` is the image of
+the points of `W_IJ = regZeroSetSlice hIJ ⊆ Z_J` whose footprint in `X` lies in `K`. -/
 theorem preimage_deformationSlice_deformationSupport {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (K : Set X) :
     𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K =
-      {0} ×ˢ (𝒜.regZeroSetSliceInclusion hIJ ''
-        ((fun z : 𝒜.regZeroSetSlice hIJ ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K)) := by
+      {0} ×ˢ 𝒜.regLocusSliceSupport hIJ K := by
   ext ⟨e', x⟩
   rw [mem_preimage, deformationSlice_apply,
     val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff]
-  simp only [mem_prod, mem_singleton_iff, mem_image]
+  simp only [mem_prod, mem_singleton_iff, mem_regLocusSliceSupport]
   refine and_congr_right fun _ ↦ ⟨fun ⟨hx, hK⟩ ↦ ⟨⟨⟨x.val, 𝒜.mem_regZeroSet.2 hx⟩,
       𝒜.mem_regZeroSetSlice.2 x.property⟩, by simpa using hK,
       Subtype.ext (𝒜.coe_regZeroSetSliceInclusion_apply hIJ _)⟩, ?_⟩
@@ -578,15 +606,14 @@ theorem deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
     val_deformationAction_apply, val_deformationSlice_apply]
 
 /-- **The support in the slice of an implicit atlas.** The preimage of the support
-`Z_K ⊆ D_(I,J,B)` of `K ⊆ X` under the slice at `t = 1_I` is `{0} × L_K`, with `L_K` the image in
-the slice of the points of `regZeroSetSlice hIJ` whose footprint in `X` lies in `K`, as for
+`Z_K ⊆ D_(I,J,B)` of `K ⊆ X` under the slice at `t = 1_I` is `{0} × L_K`, with
+`L_K = regLocusSliceSupport hIJ K` the image in the slice of the points of `regZeroSetSlice hIJ`
+whose footprint in `X` lies in `K`, as for
 `TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`. -/
 theorem preimage_deformationSlice_deformationSupport {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (K : Set X) :
     𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K =
-      {0} ×ˢ (𝒜.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion hIJ ''
-        ((fun z : 𝒜.toImplicitAtlasWithBoundary.regZeroSetSlice hIJ ↦
-          (𝒜.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : X)) ⁻¹' K)) := by
+      {0} ×ˢ 𝒜.toImplicitAtlasWithBoundary.regLocusSliceSupport hIJ K := by
   rw [← ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport hIJ hJB,
     deformationSupport_toImplicitAtlasWithBoundary, coe_deformationSlice, preimage_comp]
 
@@ -650,18 +677,16 @@ theorem preimage_deformationBoundaryHomeomorph_deformationSupport (I : Finset A)
 
 /-- **The sets `L_K` of the slices of the boundary atlas.** For `I ⊆ J` and `K ⊆ X`, a point `x'`
 of the slice of the boundary atlas at `(I, J)` is sent by `regLocusSliceBoundaryAtlasInclusion`
-into the image `L_K ⊆ Y_IJ` of the points of `regZeroSetSlice` whose footprint in `X` lies in `K`
-exactly when `x'` lies in the set `L_(K ∩ ∂X)` of the boundary atlas, the image of the points of
-its `regZeroSetSlice` whose footprint in `∂X` lies in `K`. -/
-theorem regLocusSliceBoundaryAtlasInclusion_mem_image_regZeroSetSliceInclusion_iff
+into the set `L_K = regLocusSliceSupport hIJ K ⊆ Y_IJ` exactly when `x'` lies in the set
+`L_(K ∩ ∂X)` of the boundary atlas, its `regLocusSliceSupport` at the preimage of `K` in `∂X`.
+For compact `K`, written with `deformationSliceZeroSupportHom`, this is
+`preimage_regLocusSliceBoundaryAtlasInclusion_deformationSliceZeroSupportHom`. -/
+theorem regLocusSliceBoundaryAtlasInclusion_mem_regLocusSliceSupport_iff
     {I J : Finset A} (hIJ : I ⊆ J) (K : Set X)
     (x : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
-    𝒜.regLocusSliceBoundaryAtlasInclusion hIJ x ∈ 𝒜.regZeroSetSliceInclusion hIJ ''
-        ((fun z : 𝒜.regZeroSetSlice hIJ ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K) ↔
-      x ∈ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion hIJ ''
-        ((fun z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice hIJ ↦
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : bd)) ⁻¹'
-            (Subtype.val ⁻¹' K)) := by
+    𝒜.regLocusSliceBoundaryAtlasInclusion hIJ x ∈ 𝒜.regLocusSliceSupport hIJ K ↔
+      x ∈ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceSupport hIJ
+        (Subtype.val ⁻¹' K) := by
   -- Compare the supports of both slices at `(0, x')`, with `B = J`.
   have h := congrArg (fun s ↦ ((0 : (α : ↥(J \ I)) → E α), x) ∈ s)
     (𝒜.boundaryAtlas.preimage_deformationSlice_deformationSupport hIJ subset_rfl
