@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Near
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import SymplecticGeometry.Geometry.Manifold.Domain.Basic
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
-import TauCeti.Topology.Maps.Proper.LocallyCompact
 
 /-!
 # Stein domains
@@ -181,10 +180,10 @@ theorem IsSteinFunction.isSteinDomainFunction_preimage_Iic (hφ : IsSteinFunctio
     (hreg : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0) :
     IsSteinDomainFunction E (φ ⁻¹' Iic 0) φ := by
   have hfr : frontier (φ ⁻¹' Iic 0) = φ ⁻¹' {0} :=
-    hreg.frontier_setOfPred_le (isClosed_Iic.preimage hφ.contMDiff.continuous)
-      (isOpen_Iio.preimage hφ.contMDiff.continuous)
+    hreg.frontier_setOfPred_le (isClosed_Iic.preimage hφ.continuous)
+      (isOpen_Iio.preimage hφ.continuous)
       fun _ _ ↦ BoundarylessManifold.isInteriorPoint
-  refine ⟨hφ.isProperMap.isCompact_preimage_Iic hφ.bddBelow 0,
+  refine ⟨hφ.isCompact_setOf_le 0,
     isDomainWithBoundary_preimage_Iic hφ.contMDiff hreg, hφ.contMDiff.contMDiffNear,
     fun x _ ↦ hφ.isStrictlyPlurisubharmonic x, fun _ hx ↦ mem_Iic.1 hx, ?_, fun x hx ↦ ?_⟩
   · rw [hfr]
