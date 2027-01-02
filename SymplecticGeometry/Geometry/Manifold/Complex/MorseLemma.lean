@@ -265,14 +265,13 @@ theorem exists_mem_maximalAtlas_eq_add_quadric
   have hgcrit : fderiv ℂ (f ∘ (extChartAt 𝓘(ℂ, E) p).symm) (extChartAt 𝓘(ℂ, E) p p) = 0 := by
     rw [← mvfderiv_eq_fderiv_comp_extChartAt_symm]
     exact mvfderiv_eq_zero_iff.2 hcrit
-  have hU : c.target ∩ c.symm ⁻¹' s ∈ 𝓝 (extChartAt 𝓘(ℂ, E) p p) := by
-    rw [hce]
-    exact inter_mem (c.open_target.mem_nhds (c.map_source hpc))
-      ((c.continuousAt_symm (c.map_source hpc)).preimage_mem_nhds (by rwa [c.left_inv hpc]))
+  have hU : (extChartAt 𝓘(ℂ, E) p).target ∩ (extChartAt 𝓘(ℂ, E) p).symm ⁻¹' s ∈
+      𝓝 (extChartAt 𝓘(ℂ, E) p p) :=
+    inter_mem (extChartAt_target_mem_nhds p) (extChartAt_preimage_mem_nhds hs)
   obtain ⟨φ, A, hφ0, hφU, hφp, hφa, hφsa, hφeq⟩ :=
     hga.exists_openPartialHomeomorph_eq_add_quadric hgcrit
       ((isManifoldNondegenerateCriticalPoint_re_iff hf hcrit).1 hnd) hU
-  rw [hce] at hφ0 hφp hφeq
+  rw [hce] at hφ0 hφU hφp hφeq
   -- The chart `φ ∘ c`.
   refine ⟨c.trans φ, trans_mem_maximalAtlas_of_contDiffAt (IsManifold.chart_mem_maximalAtlas p)
     (fun z hz ↦ (hφa z hz).contDiffAt) (fun z hz ↦ (hφsa z hz).contDiffAt), A,
