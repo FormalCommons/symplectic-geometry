@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Orientation
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
+import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import TauCeti.Geometry.Symplectic.ExistsCompatible
 
 /-!
@@ -165,10 +166,7 @@ theorem IsSymplectic.exists_mpullback_eq_of_orientation_eq
   have hpull (y : U) (hy : (y : M) ∈ Θ.source) :
       mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Θ σ.val y = σ'.val y := by
     rw [← hsymp.mpullback_apply hy, ← hΘ]
-    refine ContinuousAlternatingMap.ext fun v ↦ ?_
-    refine (mpullback_apply _ _ _ v).trans (Eq.trans ?_ (mpullback_apply (I := 𝓘(ℝ, E))
-      (I' := 𝓘(ℝ, E)) (Θ ∘ Subtype.val) σ.val y v).symm)
-    exact congrArg _ (funext fun i ↦ (Manifold.mfderiv_comp_subtype_val_apply (v i)).symm)
+    exact (mpullback_comp_subtype_val_apply Θ σ.val y).symm
   have hΘd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) Θ p :=
     Θ.mdifferentiableAt (by simp) hpΘ
   refine ⟨Θ.source, Θ.open_source, hpΘ, fun x hx ↦ ?_, Θ, Θ.contMDiffOn_toFun, hΘp,

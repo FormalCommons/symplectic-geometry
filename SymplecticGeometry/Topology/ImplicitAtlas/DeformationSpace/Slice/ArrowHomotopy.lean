@@ -96,6 +96,16 @@ normal slice chart, with the manifold boundary of the slice in place of that ran
   (`deformationArrowSliceBoundaryChart_fst`), and `ι` sends its second component to that of
   `deformationArrowSliceChart` at `(f, ι x')`
   (`regLocusSliceBoundaryAtlasInclusion_deformationArrowSliceBoundaryChart_snd`).
+* `deformationArrowSliceBoundaryHomotopy_zero`, `deformationArrowSliceBoundaryHomotopy_one` and
+  `mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff`: the ends and the support of
+  the homotopy on the boundary, in the boundary atlas: at `λ = 0` the comparison map of the
+  boundary atlas after its slice of `(I, J)`, at `λ = 1` its slice of `(I', J')` after
+  `deformationArrowSliceBoundaryChart`, and the support of `K ∩ ∂X` is met exactly over
+  `{0} × L_(K ∩ ∂X)`. They follow from the lemmas for `𝒜` through the injectivity of
+  `deformationBoundaryHomeomorph`, Tau Ceti's `deformationBoundaryInclusion_deformationMap` and
+  `preimage_deformationBoundaryHomeomorph_deformationSupport`.
+* `deformationArrowSliceBoundaryPairHomotopy`: hence a homotopy of maps of pairs between the two
+  ends, as `deformationArrowSlicePairHomotopy` is for `𝒜`.
 
 The homotopy is not equivariant. It serves to compare the local homology of the slices of
 `(I, J)` and of `(I', J')` along the comparison map, before invariants are taken.
@@ -722,6 +732,121 @@ theorem regLocusSliceBoundaryAtlasInclusion_deformationArrowSliceBoundaryChart_s
         (𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC p)).2 := by
   rw [← coe_deformationSliceBoundaryHomeomorph_deformationArrowSliceBoundaryChart,
     coe_deformationSliceBoundaryHomeomorph_apply]
+
+/-- **The homotopy on the boundary starts at the arrow.** At `λ = 0`, the homotopy of slices along
+an arrow on the boundary is the comparison map of the boundary atlas (Tau Ceti's
+`deformationMap`, with `B' = B`) after the slice `deformationSlice` of the boundary atlas for
+`(I, J)`. -/
+theorem deformationArrowSliceBoundaryHomotopy_zero
+    (p : 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceBoundaryHomotopy hII' hI'J' hJ'J hJB e hC hfst hbd (0, p) =
+      𝒜.boundaryAtlas.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
+        (𝒜.boundaryAtlas.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB p.val) 0 := by
+  refine (𝒜.deformationBoundaryHomeomorph I' (hJ'J.trans hJB)).injective (Subtype.ext ?_)
+  rw [coe_deformationBoundaryHomeomorph_deformationArrowSliceBoundaryHomotopy,
+    deformationArrowSliceHomotopy_zero hfst, val_deformationBoundaryHomeomorph,
+    deformationBoundaryInclusion_deformationMap, ← val_deformationBoundaryHomeomorph,
+    coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice,
+    coe_deformationArrowSliceBoundaryDomainInclusion_apply]
+
+/-- **The homotopy on the boundary ends at the slice of `(I', J')`.** At `λ = 1`, the homotopy of
+slices along an arrow on the boundary is the slice `deformationSlice` of the boundary atlas for
+`(I', J')` after the chart on the boundary `deformationArrowSliceBoundaryChart`. -/
+theorem deformationArrowSliceBoundaryHomotopy_one
+    (p : 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceBoundaryHomotopy hII' hI'J' hJ'J hJB e hC hfst hbd (1, p) =
+      𝒜.boundaryAtlas.deformationSlice hI'J' (hJ'J.trans hJB)
+        (𝒜.deformationArrowSliceBoundaryChart hII' hI'J' hJ'J hJB e hC hbd p) := by
+  refine (𝒜.deformationBoundaryHomeomorph I' (hJ'J.trans hJB)).injective (Subtype.ext ?_)
+  rw [coe_deformationBoundaryHomeomorph_deformationArrowSliceBoundaryHomotopy,
+    deformationArrowSliceHomotopy_one hfst,
+    coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice,
+    deformationArrowSliceBoundaryChart_fst,
+    regLocusSliceBoundaryAtlasInclusion_deformationArrowSliceBoundaryChart_snd]
+
+/-- **The homotopy on the boundary meets the support only over `{0} × L_(K ∩ ∂X)`.** For `K ⊆ X`
+and every `λ ∈ [0, 1]`, the point of the homotopy of slices along an arrow on the boundary at
+`(λ, f, x')` lies in the support of `K ∩ ∂X` in the deformation space of the boundary atlas at
+`(I', J', B)` if and only if `f = 0` and `x'` lies in the set `L_(K ∩ ∂X)` of the slice of the
+boundary atlas at `(I, J)`: the image of the points of its `regZeroSetSlice` whose footprint in
+`∂X` lies in `K`, as in `preimage_deformationSlice_deformationSupport` for the boundary atlas. -/
+theorem mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff {K : Set X}
+    (q : unitInterval × 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceBoundaryHomotopy hII' hI'J' hJ'J hJB e hC hfst hbd q ∈
+        𝒜.boundaryAtlas.deformationSupport I' (hJ'J.trans hJB) (Subtype.val ⁻¹' K) ↔
+      q.2.val.1 = 0 ∧ q.2.val.2 ∈
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion
+          (hII'.trans (hI'J'.trans hJ'J)) ''
+          ((fun z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice
+              (hII'.trans (hI'J'.trans hJ'J)) ↦
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : bd)) ⁻¹'
+            (Subtype.val ⁻¹' K)) := by
+  rw [← preimage_deformationBoundaryHomeomorph_deformationSupport, mem_preimage, mem_preimage,
+    coe_deformationBoundaryHomeomorph_deformationArrowSliceBoundaryHomotopy,
+    mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst,
+    coe_deformationArrowSliceBoundaryDomainInclusion_apply,
+    regLocusSliceBoundaryAtlasInclusion_mem_image_regZeroSetSliceInclusion_iff]
+
+variable (𝒜 hII' hI'J' hJ'J hJB e hC) (K : Set X) in
+/-- **The homotopy on the boundary as a homotopy of pairs.** For `K ⊆ X`, the homotopy of slices
+along an arrow on the boundary is a homotopy between the maps of pairs
+`(N_e^∂, N_e^∂ ∖ {0} × L_(K ∩ ∂X)) → (D^∂', D^∂' ∖ Z_(K ∩ ∂X))` given by its two ends, where
+`N_e^∂` is the part of `N_e` over the boundary and `D^∂'` the deformation space of the boundary
+atlas at `(I', J', B)`: the comparison map of the boundary atlas after its slice of `(I, J)`
+(`deformationArrowSliceBoundaryHomotopy_zero`), and the slice of the boundary atlas of `(I', J')`
+after `deformationArrowSliceBoundaryChart` (`deformationArrowSliceBoundaryHomotopy_one`). It keeps
+`N_e^∂ ∖ {0} × L_(K ∩ ∂X)` off `Z_(K ∩ ∂X)` at every time by
+`mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff`. -/
+def deformationArrowSliceBoundaryPairHomotopy :
+    TopPair.Homotopy
+      (TopPair.ofSubsetMap
+        (B := (Subtype.val ⁻¹' ({0} ×ˢ
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion
+            (hII'.trans (hI'J'.trans hJ'J)) ''
+            ((fun z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice
+                (hII'.trans (hI'J'.trans hJ'J)) ↦
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : bd)) ⁻¹'
+              (Subtype.val ⁻¹' K)))) :
+          Set (TopCat.of (𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC)))ᶜ)
+        (B' := ((𝒜.boundaryAtlas.deformationSupport I' (hJ'J.trans hJB) (Subtype.val ⁻¹' K))ᶜ :
+          Set (TopCat.of (𝒜.boundaryAtlas.deformationSpace I' (hJ'J.trans hJB)))))
+        (TopCat.ofHom ⟨fun p ↦ 𝒜.boundaryAtlas.deformationMap hII' (hII'.trans hI'J') hJ'J hJB
+            subset_rfl (𝒜.boundaryAtlas.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB
+              p.val) 0,
+          𝒜.boundaryAtlas.continuous_deformationMap.comp
+            (((𝒜.boundaryAtlas.deformationSlice _ hJB).continuous.comp
+              continuous_subtypeVal).prodMk continuous_const)⟩)
+        fun p hp h ↦ hp ((mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff hfst hbd
+          (0, p)).1 (by
+            rwa [TopCat.ofHom_apply, ContinuousMap.coe_mk,
+              ← deformationArrowSliceBoundaryHomotopy_zero hfst hbd] at h)))
+      (TopPair.ofSubsetMap (TopCat.ofHom
+          ((𝒜.boundaryAtlas.deformationSlice hI'J' (hJ'J.trans hJB)).comp
+            (𝒜.deformationArrowSliceBoundaryChart hII' hI'J' hJ'J hJB e hC hbd)))
+        fun p hp h ↦ hp ((mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff hfst hbd
+          (1, p)).1 (by
+            rwa [TopCat.ofHom_apply, ContinuousMap.comp_apply,
+              ← deformationArrowSliceBoundaryHomotopy_one hfst hbd] at h))) :=
+  TopPair.ofSubsetHomotopy
+    { toContinuousMap := 𝒜.deformationArrowSliceBoundaryHomotopy hII' hI'J' hJ'J hJB e hC hfst hbd
+      map_zero_left p := by
+        rw [TopCat.hom_ofHom, ContinuousMap.coe_mk, ContinuousMap.toFun_eq_coe,
+          deformationArrowSliceBoundaryHomotopy_zero hfst hbd]
+      map_one_left p := by
+        rw [TopCat.hom_ofHom, ContinuousMap.comp_apply, ContinuousMap.toFun_eq_coe,
+          deformationArrowSliceBoundaryHomotopy_one hfst hbd] }
+    fun s p hp h ↦ (mem_compl_iff _ _).1 hp
+      ((mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff hfst hbd (s, p)).1 h)
+
+/-- The homotopy of ambient spaces of `deformationArrowSliceBoundaryPairHomotopy` is the homotopy
+of slices along an arrow on the boundary. -/
+@[simp]
+theorem deformationArrowSliceBoundaryPairHomotopy_fst_apply (K : Set X)
+    (q : unitInterval × 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC) :
+    (𝒜.deformationArrowSliceBoundaryPairHomotopy hII' hI'J' hJ'J hJB e hC hfst hbd K).fst q =
+      𝒜.deformationArrowSliceBoundaryHomotopy hII' hI'J' hJ'J hJB e hC hfst hbd q := by
+  rw [deformationArrowSliceBoundaryPairHomotopy, TopPair.ofSubsetHomotopy_fst_apply,
+    ← ContinuousMap.Homotopy.coe_toContinuousMap]
 
 end Boundary
 

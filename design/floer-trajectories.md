@@ -1723,9 +1723,9 @@ solutions of the linear equation.
   with no eigenvalue one. The finite term needs no condition, since it
   vanishes for `|z.1|` large (`exists_cylinderFiniteTerm_eq_zero`); the
   spheres are compact and need no rate.
-  `Φ.continuous_inverse_comp_cylinderFiniteTerm w`: the finite term read
+  `Φ.contDiff_inverse_comp_cylinderFiniteTerm w`: the finite term read
   in the frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is
-  continuous, and does not depend on the charts of `M`; with
+  smooth, and does not depend on the charts of `M`; with
   `exists_cylinderFiniteTerm_eq_zero` it puts $e^{\kappa}\Phi^{-1}$ of the
   finite term into every `L^r` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
@@ -1897,13 +1897,13 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   one whose iterated jet is in `Lp` defines an element, in particular
   one of compact support in `s`.
 - `Analysis/Sobolev/Cylinder/Wkp/Embedding.lean`:
-  `Wkp.inclusionL (hpr : p ≤ r) (hk : p⁻¹ - k / 2 ≤ r⁻¹)` (in `ℝ≥0∞`,
-  with `r < ∞`): `Wkp F p (k + 1) →L[ℝ] W1p F r`, injective, agreeing
-  with the value, from Tau Ceti's Sobolev embedding on discs
+  `Wkp.inclusionL F p r k : Wkp F p (k + 1) →L[ℝ] W1p F r` (in `ℝ≥0∞`;
+  for `p ≤ r < ∞` and `p⁻¹ - k / 2 ≤ r⁻¹`, hypotheses of its lemmas, it
+  is injective and agrees with the value), from Tau Ceti's Sobolev embedding on discs
   (`Analysis/Sobolev/Local/SobolevEmbedding.lean`) on unit windows and
   `ℓ^p ⊂ ℓ^r`; the same for the codomains,
-  `Wkp F p k →L[ℝ] Lp F r stripMeasure`. For `(k + 1) p > 2` and
-  `2 < r`, `continuousValue` of the image is the value of the section at
+  `Wkp.inclusionLpL F p r k : Wkp F p k →L[ℝ] Lp F r stripMeasure`. For
+  `(k + 1) p > 2` and `2 < r`, `continuousValue` of the image is the value of the section at
   each point.
 - `Analysis/Sobolev/Cylinder/Wkp/Estimate.lean`: the window estimate of
   order `k`, built on `TauCeti.crInteriorEstimate` (with `J` the
@@ -1948,9 +1948,10 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   `exists_loopChart_cylinderMap_bounded_atTop` and `_atBot` of
   `HigherOrder/EndBound.lean`, a file of its own so that `EndDecay.lean`
   stays as it is. Exponential decay of the derivatives is not needed.
-- `Regular/Sobolev/HigherOrder/FiniteTerm.lean`:
-  `CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm`, the finite
-  term read in the frame is smooth in `z`, from the smoothness of the
+- `Regular/Sobolev/HigherOrder/FiniteTerm.lean`: the finite term read in
+  the frame is smooth in `z`
+  (`CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm` of
+  `Weighted/Cylinder.lean`), from the smoothness of the
   structure, the Hamiltonian and the marks; with
   `exists_cylinderFiniteTerm_eq_zero` its weighted reading lies in every
   `Wkp F p k` (`iteratedJetLp_mem_Wkp` of `Wkp/Basic.lean`).
