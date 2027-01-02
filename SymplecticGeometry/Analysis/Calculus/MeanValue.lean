@@ -19,13 +19,17 @@ import TauCeti.Analysis.Calculus.Taylor.Integral
 import TauCeti.Topology.Compactness.Normed
 
 /-!
-# First-order Taylor estimates
+# Taylor estimates
 
 For a map `f : E → F` and a field `G : E → E →L[ℝ] F` of linear maps, this file compares the
 first-order Taylor maps `x ↦ f a + G a (x - a)` at different base points, and bounds the remainder
 `f x - f a - G a (x - a)` uniformly over a compact set. When `G = fderiv ℝ f` these are the usual
 first-order Taylor expansions; for a general `G` they are the holonomic sections used in the proof
 of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
+
+The file also bounds derivatives on a convex set by the mean value inequality and, at second
+order, bounds the remainder `f z - TauCeti.taylorPolynomial 2 f x z` on a convex set where `f` is
+`C²` and its second derivative stays within `C` of `D²f(x)`.
 
 ## Main results
 

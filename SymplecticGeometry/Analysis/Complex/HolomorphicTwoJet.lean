@@ -30,12 +30,14 @@ By the splitting
 second-order Taylor term into this part and the Levi form, the real part of
 `holomorphicTwoJet f x z` minus `f z` plus the Levi form of `f` at `x` on `z - x` is minus the
 second-order Taylor remainder `f z - TauCeti.taylorPolynomial 2 f x z`
-(`SymplecticGeometry.re_holomorphicTwoJet_sub_eq`). The estimates below are then Tau Ceti's
-bounds for that remainder:
+(`SymplecticGeometry.re_holomorphicTwoJet_sub_eq`). The estimates below then come from bounds
+for that remainder:
 
-* the uniform bound is `IsCompact.exists_pos_forall_norm_sub_taylorPolynomial_le` at `n = 2`;
-* the Peano bound is `ContDiffAt.isLittleO_sub_taylor_two`;
-* the quantitative bound is the convex-set bound `Convex.norm_sub_taylorPolynomial_two_le`.
+* the uniform bound is Tau Ceti's `IsCompact.exists_pos_forall_norm_sub_taylorPolynomial_le` at
+  `n = 2`;
+* the Peano bound is Tau Ceti's `ContDiffAt.isLittleO_sub_taylor_two`;
+* the quantitative bound is the convex-set bound `Convex.norm_sub_taylorPolynomial_two_le` of
+  `SymplecticGeometry/Analysis/Calculus/MeanValue.lean`.
 
 ## Main results
 
