@@ -31,6 +31,9 @@ chart's target:
   twice that of `D²f`.
 * `SymplecticGeometry.leviMetricInChart_apply_self_pos`: it is positive definite at `z` where `φ`
   is strictly plurisubharmonic at `e.symm z`.
+* `SymplecticGeometry.leviMetricInChart_comm` and
+  `SymplecticGeometry.leviMetricInChart_I_smul_I_smul`: it is symmetric at the points of the
+  target of `e`, and invariant under multiplication of both arguments by `Complex.I`.
 
 The first statement combines `SymplecticGeometry.leviMetric_apply_eq`, `g_φ = 4 Re L_φ`, with
 `TauCeti.leviForm_comp_extChartAt_symm_apply`, which carries the Levi form into the chart.
@@ -94,6 +97,12 @@ theorem norm_leviMetricInChart_sub_le (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x�
   rw [Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
   linarith [norm_reLeviFormCLM_sub_le (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) z z']
 
+/-- The chart reading of the metric of `φ` is invariant under multiplication of both arguments by
+`Complex.I`. -/
+theorem leviMetricInChart_I_smul_I_smul (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x₀ : M) (z u v : E) :
+    leviMetricInChart φ x₀ z (Complex.I • u) (Complex.I • v) = leviMetricInChart φ x₀ z u v := by
+  simp only [leviMetricInChart_apply, leviForm_I_smul_I_smul]
+
 variable [IsManifold 𝓘(ℂ, E) ∞ M]
 
 /-- **The metric of `φ` in the holomorphic chart at `x₀`.** For `z` in the target of
@@ -114,6 +123,14 @@ theorem leviMetric_mfderiv_extChartAt_symm (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯
   -- The arguments of `leviMetric` are vectors of `E`, those of `manifoldLeviForm` tangent
   -- vectors, which are the same by definition.
   exact leviMetric_apply_eq φ _ _ _
+
+/-- At a point `z` of the target of the holomorphic chart at `x₀`, the chart reading of the metric
+of `φ` is symmetric. -/
+theorem leviMetricInChart_comm (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) {x₀ : M} {z : E}
+    (hz : z ∈ (extChartAt 𝓘(ℂ, E) x₀).target) (u v : E) :
+    leviMetricInChart φ x₀ z u v = leviMetricInChart φ x₀ z v u := by
+  rw [← leviMetric_mfderiv_extChartAt_symm φ hz, ← leviMetric_mfderiv_extChartAt_symm φ hz]
+  exact (isSymm_leviMetric φ _).eq _ _
 
 /-- The chart reading of the metric of `φ` is smooth on the target of the chart. -/
 theorem contDiffOn_leviMetricInChart (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x₀ : M) :

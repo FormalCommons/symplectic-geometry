@@ -44,6 +44,12 @@ and the triple is a Weinstein structure.
 * `SymplecticGeometry.shape_fst_modelHandleField_flow`,
   `SymplecticGeometry.shape_snd_modelHandleField_flow`: along it the shape coordinate
   `s = |x|²` contracts and `t = |y|² + |w|²` expands.
+* `SymplecticGeometry.strictMono_modelHandle_modelHandleField_flow`: for `0 < b` the handle
+  function is strictly increasing along every nonzero orbit, by Tau Ceti's
+  `ContinuousLinearMap.strictMono_apply_exp_smul_apply_of_forall_pos`. Computed along the flow
+  (`SymplecticGeometry.modelHandle_modelHandleField_flow`), it meets every negative level on an
+  orbit with `s > 0` (`SymplecticGeometry.exists_modelHandle_modelHandleField_flow_eq`). The set
+  `{s = 0}` is invariant (`SymplecticGeometry.shape_fst_modelHandleField_flow_eq_zero_iff`).
 * `SymplecticGeometry.exists_norm_modelHandleField_flow_eq`: so an orbit that starts in a ball
   with `t > 0` reaches the sphere at a first time, found by Tau Ceti's `IsOpen.exists_first_exit`.
 * `SymplecticGeometry.isLiouvilleVectorField_modelHandleField`: the handle field is a Liouville
@@ -487,6 +493,84 @@ theorem shape_snd_modelHandleField_flow (τ : ℝ)
   simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im,
     Complex.ofReal_re, Complex.I_re, Complex.I_im]
   ring
+
+/-- **The handle function along the flow of the handle field**: at `φ_t p`, for
+`p = (x + i y, w)`, it is `b (e^{2t}² |y|² + e^{t/2}² |w|²) - a e^{-t}² |x|²`. -/
+theorem modelHandle_modelHandleField_flow (a b t : ℝ)
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    modelHandle k m a b ((modelHandleField k m).flow t p) =
+      b * (Real.exp (2 * t) ^ 2 * ∑ j, (p.1 j).im ^ 2 + Real.exp (t / 2) ^ 2 * ‖p.2‖ ^ 2) -
+        a * (Real.exp (-t) ^ 2 * (shape p).1) := by
+  rw [modelHandle_def, shape_fst_modelHandleField_flow, shape_snd_modelHandleField_flow]
+
+/-- **The handle function increases along the nonzero orbits of the handle field.** For `0 < a`,
+`0 < b` and `p ≠ 0`, the handle function is strictly increasing along the orbit of `p`: it is half
+the symmetric form `modelHandleBilin` on the diagonal, and the handle field is a Lyapunov field for
+that form (`ContinuousLinearMap.strictMono_apply_exp_smul_apply_of_forall_pos`). -/
+theorem strictMono_modelHandle_modelHandleField_flow {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : p ≠ 0) :
+    StrictMono fun t ↦ modelHandle k m a b ((modelHandleField k m).flow t p) := by
+  have h := ContinuousLinearMap.strictMono_apply_exp_smul_apply_of_forall_pos
+    (A := modelHandleField k m) (modelHandleBilin_comm a b) (fun v hv ↦ by
+      rw [modelHandleBilin_comm, modelHandleBilin_apply]
+      exact lt_of_lt_of_le (by have := norm_pos_iff.2 hv; positivity)
+        (min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField hb.le v)) hp
+  intro s t hst
+  have := h hst
+  simp only [← ContinuousLinearMap.flow_apply, modelHandleBilin_apply_self] at this
+  simpa using this
+
+/-- **The set `{s = 0}` is invariant.** The first shape coordinate `s = |x|²` vanishes at
+`φ_t p` exactly when it vanishes at `p`. -/
+theorem shape_fst_modelHandleField_flow_eq_zero_iff (t : ℝ)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
+    (shape ((modelHandleField k m).flow t p)).1 = 0 ↔ (shape p).1 = 0 := by
+  rw [shape_fst_modelHandleField_flow, mul_eq_zero, or_iff_right (by positivity)]
+
+/-- **An orbit where `s > 0` crosses every negative level.** For `0 < a`, `0 ≤ b`,
+`0 < c` and a point `p` with `s p = |x|² > 0`, the handle function takes the value `-c` at some
+time of the orbit of `p`. -/
+theorem exists_modelHandle_modelHandleField_flow_eq {a b c : ℝ} (ha : 0 < a) (hb : 0 ≤ b)
+    (hc : 0 < c) {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    (hp : 0 < (shape p).1) :
+    ∃ T, modelHandle k m a b ((modelHandleField k m).flow T p) = -c := by
+  set X := (shape p).1
+  set Y := ∑ j, (p.1 j).im ^ 2 + ‖p.2‖ ^ 2
+  have hcont : Continuous fun t ↦ modelHandle k m a b ((modelHandleField k m).flow t p) :=
+    (contDiff_modelHandle (n := 0) a b).continuous.comp
+      ((modelHandleField k m).isMIntegralCurve_flow p).continuous
+  -- In backward time, at `-N` with `N = (b Y + c) / (a X)`, the value is below `-c`.
+  set N := (b * Y + c) / (a * X)
+  have hN : 0 ≤ N := by positivity
+  have hlow : modelHandle k m a b ((modelHandleField k m).flow (-N) p) < -c := by
+    rw [modelHandle_modelHandleField_flow, neg_neg]
+    have e₁ : Real.exp (2 * -N) ^ 2 ≤ 1 := pow_le_one₀ (by positivity)
+      (Real.exp_le_one_iff.2 (by linarith))
+    have e₂ : Real.exp (-N / 2) ^ 2 ≤ 1 := pow_le_one₀ (by positivity)
+      (Real.exp_le_one_iff.2 (by linarith))
+    have e₃ : 1 + N ≤ Real.exp N ^ 2 := by
+      nlinarith [Real.add_one_le_exp N, Real.one_le_exp hN]
+    have hNX : a * X * N = b * Y + c := by
+      rw [mul_comm]; exact div_mul_cancel₀ _ (by positivity)
+    have hy : 0 ≤ ∑ j, (p.1 j).im ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    have : b * (Real.exp (2 * -N) ^ 2 * ∑ j, (p.1 j).im ^ 2 + Real.exp (-N / 2) ^ 2 * ‖p.2‖ ^ 2)
+        ≤ b * Y := mul_le_mul_of_nonneg_left (by nlinarith) hb
+    nlinarith [mul_le_mul_of_nonneg_left e₃ (by positivity : 0 ≤ a * X)]
+  -- In forward time, at `N' = a X / c`, the value is above `-c`.
+  set N' := a * X / c
+  have hN' : 0 ≤ N' := by positivity
+  have hhigh : -c < modelHandle k m a b ((modelHandleField k m).flow N' p) := by
+    rw [modelHandle_modelHandleField_flow]
+    have e₃ : Real.exp (-N') ^ 2 * (1 + N') ≤ 1 := by
+      have h1 : Real.exp (-N') * Real.exp N' = 1 := by rw [← Real.exp_add]; simp
+      have h2 : Real.exp (-N') ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+      nlinarith [Real.add_one_le_exp N', Real.exp_pos (-N')]
+    have hcN : c * N' = a * X := by rw [mul_div_cancel₀ _ hc.ne']
+    have : 0 ≤ b * (Real.exp (2 * N') ^ 2 * ∑ j, (p.1 j).im ^ 2 +
+        Real.exp (N' / 2) ^ 2 * ‖p.2‖ ^ 2) := by positivity
+    nlinarith [Real.exp_pos (-N'), mul_pos ha hp]
+  obtain ⟨T, hT⟩ := intermediate_value_univ (-N) N' hcont ⟨hlow.le, hhigh.le⟩
+  exact ⟨T, hT⟩
 
 /-- **First exit of an orbit of the handle field from a ball.** The orbit of a point `q` of
 `ball 0 r` with `t q > 0` leaves the ball: at some time `T > 0` it reaches the sphere of radius
