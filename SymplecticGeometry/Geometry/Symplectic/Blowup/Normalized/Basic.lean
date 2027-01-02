@@ -16,6 +16,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
 import TauCeti.Topology.Sets.OpenCover
 
@@ -1144,8 +1145,7 @@ theorem isSymplectic_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfil
       IsLocalDiffeomorphOn.comp_subtypeVal fun x ↦ Blowup.isLocalDiffeomorphAt_blowdown_real _
         ((Blowup.mem_offDivisorOpens _).1 x.property.2)
     rw [hW]
-    exact ⟨hσ.isClosed.mpullback _ _,
-      hσ.isNondegenerate.isNondegenerate_mpullback_of_isLocalDiffeomorph hloc⟩
+    exact hσ.isSymplectic_mpullback_of_isLocalDiffeomorph hloc
 
 /-- **A primitive of the difference of two forms `ω̃_{ψ,l,ε}`, supported in the lifted ball.** For
 two profiles `h₀ h₁` of the blowup of weight `l` with collar `ε`, the difference
