@@ -698,6 +698,16 @@ theorem π_self : D.π p = 0 := by
 theorem π_ι {z : A.stableSubspace} (hz : z ∈ ball 0 D.ρ) : D.π (D.ι z) = z :=
   Subtype.ext <| by rw [coe_π_apply, D.P_centeredExtChartAt_ι z hz]
 
+/-- **A closed ball inside the disc.** Let `L` be a continuous linear map to the stable
+subspace, and `s * ‖L‖ < ρ'` for a radius `ρ' ≤ ρ`. Then for `‖v‖ ≤ s`, the point `L v` lies in
+the ball of radius `ρ'`, and the left inverse `π` sends `ι (L v)` back to `L v`. -/
+theorem mem_ball_and_π_ι_apply_of_norm_le {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {L : V →L[ℝ] A.stableSubspace} {ρ' s : ℝ} (hρ'ρ : ρ' ≤ D.ρ) (hsL : s * ‖L‖ < ρ') {v : V}
+    (hv : ‖v‖ ≤ s) : L v ∈ ball 0 ρ' ∧ D.π (D.ι (L v)) = L v := by
+  have hLv : L v ∈ ball 0 ρ' :=
+    mem_ball_zero_iff.2 ((L.le_opNorm_of_le hv).trans_lt (by rwa [mul_comm]))
+  exact ⟨hLv, D.π_ι (ball_subset_ball hρ'ρ hLv)⟩
+
 /-- The left inverse `π` of a local stable disc is smooth on the source of the centred chart
 at `p`. -/
 theorem contMDiffOn_π :
@@ -705,6 +715,13 @@ theorem contMDiffOn_π :
       (centeredExtChartAt 𝓘(ℝ, E) p).source := by
   rw [π_def]
   exact D.Q.contDiff.contMDiff.comp_contMDiffOn (contMDiffOn_centeredExtChartAt _ p)
+
+/-- The left inverse `π` of a local stable disc is smooth on the source of the extended chart
+at `p`, which is the source of the centred chart. -/
+theorem contMDiffOn_π_extChartAt_source :
+    ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, A.stableSubspace) (⊤ : ℕ∞) D.π (extChartAt 𝓘(ℝ, E) p).source := by
+  rw [← centeredExtChartAt_source_eq_extChartAt_source 𝓘(ℝ, E) p]
+  exact D.contMDiffOn_π
 
 /-- The left inverse `π` of a local stable disc is smooth at each point of the source of the
 centred chart at `p`. -/

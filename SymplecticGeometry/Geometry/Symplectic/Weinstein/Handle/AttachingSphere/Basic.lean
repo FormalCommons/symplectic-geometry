@@ -80,8 +80,9 @@ lies in the stable set of `p` is horizontal for the kernel of this contact form.
 * `SymplecticGeometry.contMDiff_comp_smul_coe_sphere`, `.injective_comp_smul_coe_sphere` and
   `.injective_mfderiv_comp_smul_coe_sphere`: a sphere scaled into the ball on which a disc is an
   immersion with a left inverse is a smooth injective immersion;
-  `SymplecticGeometry.IsWeinsteinStructure.range_comp_smul_coe_sphere_subset`: for the local
-  stable disc, it lies in the stable set, below `f p`, off the critical points.
+  `SymplecticGeometry.mem_range_comp_smul_coe_sphere_iff`: its image is the image of the sphere
+  of radius `s`; `SymplecticGeometry.IsWeinsteinStructure.range_comp_smul_coe_sphere_subset`: for
+  the local stable disc, it lies in the stable set, below `f p`, off the critical points.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_le_flow_apply_notMem_of_isCompact` and
   `.exists_flow_apply_mem_diff_of_isCompact`: the backward orbit of a point `x ≠ p` of the stable
   set leaves each compact part `K` of it, so an orbit that reaches an open set `G` whose points
@@ -409,6 +410,22 @@ theorem norm_smul_apply_coe_sphere_lt (hs : 0 ≤ s) (hsL : s * ‖L‖ < ρ) (u
     _ ≤ s * (‖L‖ * ‖(u : V)‖) := by gcongr; exact L.le_opNorm _
     _ = s * ‖L‖ := by rw [norm_eq_of_mem_sphere u, mul_one]
     _ < ρ := hsL
+
+/-- **The image of a scaled sphere.** For `0 < s`, a point lies in the image of
+`u ↦ ι (s • L u)` on the unit sphere of `V` exactly when it is `ι (L v)` for some `v` of norm
+`s`. -/
+theorem mem_range_comp_smul_coe_sphere_iff (hs : 0 < s) {y : N} :
+    y ∈ range (fun u : sphere (0 : V) 1 ↦ ι (s • L u)) ↔ ∃ v : V, ‖v‖ = s ∧ ι (L v) = y := by
+  constructor
+  · rintro ⟨u, rfl⟩
+    refine ⟨s • u, ?_, by rw [map_smul]⟩
+    rw [norm_smul, Real.norm_of_nonneg hs.le, norm_eq_of_mem_sphere u, mul_one]
+  · rintro ⟨v, hv, rfl⟩
+    refine ⟨⟨s⁻¹ • v, ?_⟩, ?_⟩
+    · rw [mem_sphere_zero_iff_norm, norm_smul, hv, norm_inv, Real.norm_of_nonneg hs.le,
+        inv_mul_cancel₀ hs.ne']
+    · simp only
+      rw [map_smul, smul_smul, mul_inv_cancel₀ hs.ne', one_smul]
 
 /-- **A scaled sphere in a disc is smooth.** If `ι` is smooth at every point of the ball of
 radius `ρ`, and `0 ≤ s` with `s * ‖L‖ < ρ`, then `u ↦ ι (s • L u)` is smooth on the unit sphere
