@@ -163,9 +163,48 @@ theorem Iso.restrictRelabelSymm_square
       apply HEq.symm
       repeat refine (LinearEquiv.cast_apply_heq _ _).trans ?_
       rfl
-    · repeat erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply]
-      trace_state
-      sorry
+    · erw [Iso.ofEq_trans_toIso]
+      repeat erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply]
+      simp only [ImplicitAtlasWithBoundary.transportRelabelIso_thickeningHomeomorph,
+        Homeomorph.refl_apply, id_eq, ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+        ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
+        Homeomorph.trans_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph,
+        Iso.transportCongr_thickeningHomeomorph]
+      repeat erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply]
+      simp only [Iso.transportCongr_thickeningHomeomorph, Homeomorph.refl_apply, id_eq,
+        ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph]
+      have key : ∀ {I J : Finset A} (_ : I = J) (x : σ.stratum I ⁻¹' Iic r)
+          (y : σ.stratum J ⁻¹' Iic r), (x : T I) ≍ (y : T J) → x ≍ y := by
+        intro I J h x y hxy
+        subst h
+        exact heq_of_eq (Subtype.ext (eq_of_heq hxy))
+      apply eq_of_heq
+      repeat (first | refine (Homeomorph.cast_apply_heq _ _ _).trans ?_ |
+        refine (Homeomorph.cast_symm_apply_heq _ _ _).trans ?_)
+      refine (H _ _).trans ?_
+      refine congr_arg₂_heq (fun a ↦ Θ.toIso.thickeningHomeomorph a) (e.finset_map_map_symm α) ?_
+      apply key (e.finset_map_map_symm α)
+      rw [Iso.coe_restrictOfEq_thickeningHomeomorph_apply]
+      simp only [Iso.relabelSymm_toIso, relabelCongrIso_toIso,
+        ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+        ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph,
+        ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
+      apply HEq.symm
+      repeat refine (Homeomorph.cast_apply_heq _ _ _).trans ?_
+      refine heq_of_eq ?_
+      erw [coe_restrictAtlasRelabelIso_thickeningHomeomorph_apply]
+      simp only [Equiv.toFun_as_coe, Homeomorph.coe_toEquiv, Homeomorph.refl_apply, id_eq,
+        coe_restrictAtlasRelabelIso_thickeningHomeomorph_apply]
   · apply (Iso.trans_orderIso _ _).trans
     simp only [Iso.trans_orderIso, Iso.relabel_orderIso, relabelRelabelCongrIso_orderIso,
       Iso.relabelSymm_orderIso, relabelCongrIso_orderIso, Iso.transport_orderIso,
