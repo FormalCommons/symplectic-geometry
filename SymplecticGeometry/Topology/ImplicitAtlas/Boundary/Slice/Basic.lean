@@ -34,7 +34,10 @@ zero sets of `𝒜'` into those of `𝒜` (`regLocusBoundaryAtlasInclusion`,
   (`regLocusSliceFootprint_comp_regLocusSliceBoundaryAtlasInclusion`).
   It intertwines the actions of `Γ_J` on the two slices
   (`regLocusSliceBoundaryAtlasInclusion_regLocusAct`), as `j_J` does
-  (`regLocusBoundaryAtlasInclusion_act`).
+  (`regLocusBoundaryAtlasInclusion_act`). For `I ⊆ J ⊆ K`, the footprint map
+  `regLocusSliceFootprintRestrict` maps its range in the slice over `X_I^reg` in `X_K^reg` into
+  its range in that in `X_J^reg`
+  (`mapsTo_regLocusSliceFootprintRestrict_range_regLocusSliceBoundaryAtlasInclusion`).
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSlice_boundaryAtlas` and
   `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceBoundaryAtlasInclusion`: the same for the
   parts `W_IJ` of the regular zero sets, compatibly with `regZeroSetSliceInclusion`
@@ -227,6 +230,23 @@ theorem coe_regLocusSliceBoundaryAtlasInclusion_mk_regLocusBoundaryHomeomorph {I
     (𝒜.regLocusSliceBoundaryAtlasInclusion h ⟨_, hx⟩ : 𝒜.regLocus J) = x := by
   rw [coe_regLocusSliceBoundaryAtlasInclusion_apply,
     regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply]
+
+/-- For `I ⊆ J ⊆ K`, the footprint map `regLocusSliceFootprintRestrict hIJ hJK` from the slice over
+`X_I^reg` in `X_K^reg` to that in `X_J^reg` maps the points of the first that lie in the range of
+`regLocusSliceBoundaryAtlasInclusion` to points of the second in its range: `ψ_JK` keeps the
+boundary (`footprintMap_mem_boundary_iff`). -/
+theorem mapsTo_regLocusSliceFootprintRestrict_range_regLocusSliceBoundaryAtlasInclusion
+    {I J K : Finset A} (hIJ : I ⊆ J) (hJK : J ⊆ K) :
+    MapsTo (𝒜.regLocusSliceFootprintRestrict hIJ hJK)
+      (range (𝒜.regLocusSliceBoundaryAtlasInclusion (hIJ.trans hJK)))
+      (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) := by
+  rintro _ ⟨x, rfl⟩
+  rw [range_regLocusSliceBoundaryAtlasInclusion, mem_preimage,
+    range_regLocusBoundaryAtlasInclusion, mem_ofPred_eq]
+  simp only [coe_regLocusSliceFootprintRestrict_apply, coe_regLocusSliceFootprint_apply,
+    𝒜.footprintMap_mem_boundary_iff, coe_regLocusSliceBoundaryAtlasInclusion_apply,
+    coe_regLocusBoundaryAtlasInclusion_apply]
+  exact (x.val : 𝒜.boundary K).property
 
 /-- **The footprint maps of the slices agree.** For `I ⊆ J`, the footprint map `ψ_IJ` of the
 slice of the boundary atlas, followed by `j_I`, is the inclusion of the slices followed by the

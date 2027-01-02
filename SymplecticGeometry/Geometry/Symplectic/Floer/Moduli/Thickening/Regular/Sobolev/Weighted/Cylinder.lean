@@ -59,9 +59,9 @@ weighted value at a point. They are assembled into the weighted realization in
 * `ThickenedTrajectory.Variation.coe_continuousValue_weightedCylinderVariation`: for `2 < r`, the
   continuous representative of the weighted cylinder variation is the weighted reading itself, by
   Tau Ceti's `TauCeti.CylinderSobolev.coe_continuousValue_eq_of_ae_eq_jet`.
-* `CylinderFrame.continuous_inverse_comp_cylinderFiniteTerm`: the term of finite rank read in a
-  frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is continuous; unlike the operator
-  norm of the term itself, it does not depend on the charts of `M`.
+* `CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm`: the term of finite rank read in a
+  frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is smooth; unlike the operator norm
+  of the term itself, it does not depend on the charts of `M`.
 * `CylinderFrame.memLp_exp_smul_inverse_comp_cylinderFiniteTerm`,
   `CylinderFrame.coeFn_weightedFiniteTermL`:
   for a continuous weight the weighted finite term, as an operator-valued section, lies in every
@@ -232,23 +232,26 @@ theorem coeFn_weightedOperatorL {κ : ℝ → ℝ} {C : ℝ}
   rw [weightedOperatorL_apply]
   exact coeFn_jetOperator (Φ.memLp_weightedCoeff hκ) _
 
-/-- **The term of finite rank read in a frame is continuous** in the point of the cylinder, as a
-map into the continuous linear maps to `F`: on each vector it is the reading in the frame of a
-vector field along the cylinder that is continuous into the tangent bundle
-(`contMDiff_cylinderFiniteTerm_tangentBundle`, `CylinderFrame.continuous_toEquiv_symm_apply`),
-and its domain is finite-dimensional. Both `Φ z` and the value of the term are read in the chart
-at `x.u (cylinderPoint i z)`, so the composite does not depend on the charts of `M`. -/
-theorem continuous_inverse_comp_cylinderFiniteTerm :
-    Continuous fun z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z := by
-  refine continuous_clm_apply.2 fun Q ↦ ?_
-  simp only [ContinuousLinearMap.comp_apply, ← Φ.coe_toEquiv, ContinuousLinearMap.inverse_equiv,
-    ContinuousLinearEquiv.coe_coe]
-  exact Φ.continuous_toEquiv_symm_apply
-    (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous
+/-- **The term of finite rank read in a frame is smooth** in the point of the cylinder, as a map
+into the continuous linear maps to `F`: on each direction `Q` it is the reading in the frame
+(`CylinderFrame.contDiff_toEquiv_symm_apply`) of the vector field
+`z ↦ x.cylinderFiniteTerm w i z Q` along the cylinder, which is smooth into the tangent bundle
+(`contMDiff_cylinderFiniteTerm_tangentBundle`), and its domain is finite-dimensional. Both `Φ z`
+and the value of the term are read in the chart at `x.u (cylinderPoint i z)`, so the composite
+does not depend on the charts of `M`. -/
+theorem contDiff_inverse_comp_cylinderFiniteTerm :
+    ContDiff ℝ (⊤ : ℕ∞) fun z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z := by
+  refine contDiff_clm_apply_iff.2 fun Q ↦ ?_
+  -- `simp only [inverse_apply]` fails here: the fibre of the value is `TangentSpace I _`, not `E`.
+  have h : (fun z ↦ ((Φ z).inverse ∘L x.cylinderFiniteTerm w i z) Q) =
+      fun z ↦ (Φ.toEquiv z).symm (x.cylinderFiniteTerm w i z Q) :=
+    funext fun z ↦ Φ.inverse_apply z _
+  exact h ▸ Φ.contDiff_toEquiv_symm_apply le_rfl
+    (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q)
 
 /-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
 `z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lʳ` of the strip: it is
-continuous (`continuous_inverse_comp_cylinderFiniteTerm`), and zero for `|s|` large
+continuous, being smooth (`contDiff_inverse_comp_cylinderFiniteTerm`), and zero for `|s|` large
 (`exists_cylinderFiniteTerm_eq_zero`). -/
 theorem memLp_exp_smul_inverse_comp_cylinderFiniteTerm {κ : ℝ → ℝ} (hκ : Continuous κ)
     (r : ℝ≥0∞) :
@@ -258,7 +261,7 @@ theorem memLp_exp_smul_inverse_comp_cylinderFiniteTerm {κ : ℝ → ℝ} (hκ :
   refine StripSobolev.memLp_stripMeasure_of_continuous (R := R) ?_
     (fun z hz ↦ by simp [hR z hz.le]) r
   exact (Real.continuous_exp.comp (hκ.comp continuous_fst)).smul
-    (Φ.continuous_inverse_comp_cylinderFiniteTerm w)
+    (Φ.contDiff_inverse_comp_cylinderFiniteTerm w).continuous
 
 open scoped Classical in
 /-- **The term of finite rank of the weighted realization on a cylinder.** For a continuous

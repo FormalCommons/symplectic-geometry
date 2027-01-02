@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Gluing.Pair
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 
 /-!
@@ -94,31 +94,27 @@ theorem vectorField_ext {V W : Π z : GluedAlong φ.toHomeomorph, TangentSpace I
     V = W := by
   funext z
   rcases exists_inl_or_exists_inr φ.toHomeomorph z with ⟨x, rfl⟩ | ⟨y, rfl⟩
-  · rw [← VectorField.mfderiv_apply_mpullback
-        ((isLocalDiffeomorph_inl φ x).isInvertible_mfderiv (by simp)) V, congrFun h₁ x,
-      VectorField.mfderiv_apply_mpullback
-        ((isLocalDiffeomorph_inl φ x).isInvertible_mfderiv (by simp))]
-  · rw [← VectorField.mfderiv_apply_mpullback
-        ((isLocalDiffeomorph_inr φ y).isInvertible_mfderiv (by simp)) V, congrFun h₂ y,
-      VectorField.mfderiv_apply_mpullback
-        ((isLocalDiffeomorph_inr φ y).isInvertible_mfderiv (by simp))]
+  · rw [← (isLocalDiffeomorph_inl φ x).mfderiv_mpullback_apply (by simp) V, congrFun h₁ x,
+      (isLocalDiffeomorph_inl φ x).mfderiv_mpullback_apply (by simp)]
+  · rw [← (isLocalDiffeomorph_inr φ y).mfderiv_mpullback_apply (by simp) V, congrFun h₂ y,
+      (isLocalDiffeomorph_inr φ y).mfderiv_mpullback_apply (by simp)]
 
-open Classical in
 /-- **Gluing vector fields.** The vector field on `GluedAlong φ.toHomeomorph` glued from vector
-fields `X₁` on `M₁` and `X₂` on `M₂`: at `inl x` the image of `X₁ x` under the differential of
-`inl`, and at the other points, which are of the form `inr y`, the image of `X₂ y` under the
-differential of `inr`. When the fields correspond on the overlaps,
+fields `X₁` on `M₁` and `X₂` on `M₂` by `VectorField.glue`: at `inl x` the image of `X₁ x`
+under the differential of `inl`, and at the other points, which are of the form `inr y`, the
+image of `X₂ y` under the differential of `inr`. When the fields correspond on the overlaps,
 `φ^*(X₂|U₂) = X₁|U₁`, it is the only field whose pull-backs by `inl` and `inr` are `X₁` and
 `X₂` (`eq_gluedVectorField_iff`). -/
 def gluedVectorField (X₁ : Π x : M₁, TangentSpace I x) (X₂ : Π y : M₂, TangentSpace I y) :
-    Π z : GluedAlong φ.toHomeomorph, TangentSpace I z := fun z ↦
-  if hz : ∃ x, inl φ.toHomeomorph x = z then
-    tangentSpaceCast I (inl φ.toHomeomorph hz.choose) z
-      (mfderiv I I (inl φ.toHomeomorph) hz.choose (X₁ hz.choose))
-  else if hz' : ∃ y, inr φ.toHomeomorph y = z then
-    tangentSpaceCast I (inr φ.toHomeomorph hz'.choose) z
-      (mfderiv I I (inr φ.toHomeomorph) hz'.choose (X₂ hz'.choose))
-  else 0
+    Π z : GluedAlong φ.toHomeomorph, TangentSpace I z :=
+  VectorField.glue I (inl φ.toHomeomorph) univ (inr φ.toHomeomorph) X₁ X₂
+
+omit [IsManifold I ∞ M₁] [IsManifold I ∞ M₂] in
+theorem gluedVectorField_def (X₁ : Π x : M₁, TangentSpace I x)
+    (X₂ : Π y : M₂, TangentSpace I y) :
+    gluedVectorField φ X₁ X₂ =
+      VectorField.glue I (inl φ.toHomeomorph) univ (inr φ.toHomeomorph) X₁ X₂ :=
+  (rfl)
 
 variable {φ} {X₁ : Π x : M₁, TangentSpace I x} {X₂ : Π y : M₂, TangentSpace I y}
 
@@ -128,9 +124,8 @@ omit [IsManifold I ∞ M₁] [IsManifold I ∞ M₂] in
 theorem gluedVectorField_inl (x : M₁) :
     gluedVectorField φ X₁ X₂ (inl φ.toHomeomorph x) =
       mfderiv I I (inl φ.toHomeomorph) x (X₁ x) := by
-  have hz : ∃ x', inl φ.toHomeomorph x' = inl φ.toHomeomorph x := ⟨x, rfl⟩
-  rw [gluedVectorField, dite_eq_left hz, inl_injective φ.toHomeomorph hz.choose_spec,
-    tangentSpaceCast_self]
+  rw [gluedVectorField_def]
+  exact VectorField.glue_apply_of_mem (inl_injective φ.toHomeomorph).injOn (mem_univ x)
 
 /-- If the fields correspond on the overlap, `φ^*(X₂|U₂) = X₁|U₁`, then at `inr y` the glued
 field is the image of `X₂ y` under the differential of `inr`. -/
@@ -156,7 +151,7 @@ theorem gluedVectorField_inr
     have hφu : mfderiv I I φ u (VectorField.mpullback I I Subtype.val X₁ u) =
         VectorField.mpullback I I Subtype.val X₂ (φ u) := by
       rw [← hX]
-      exact VectorField.mfderiv_apply_mpullback (φ.isInvertible_mfderiv (x := u) (by simp)) _
+      exact φ.mfderiv_apply_mpullback (by simp) _ u
     have key := mfderiv_comp_apply u (hinr.comp hd₂ (φ u)) (hφd u)
       (VectorField.mpullback I I Subtype.val X₁ u)
     rw [hcomp, mfderiv_comp_apply u (hinl _) (hd₁ u), hφu,
@@ -164,17 +159,18 @@ theorem gluedVectorField_inr
       VectorField.mfderiv_subtypeVal_mpullback_subtypeVal,
       VectorField.mfderiv_subtypeVal_mpullback_subtypeVal] at key
     exact key
-  · have hz' : ∃ y', inr φ.toHomeomorph y' = inr φ.toHomeomorph y := ⟨y, rfl⟩
-    rw [gluedVectorField, dite_eq_right hz, dite_eq_left hz',
-      inr_injective φ.toHomeomorph hz'.choose_spec, tangentSpaceCast_self]
+  · rw [gluedVectorField_def]
+    exact VectorField.glue_apply_of_notMem (inr_injective φ.toHomeomorph)
+      (by rintro ⟨x, -, hx⟩; exact hz ⟨x, hx⟩)
 
 /-- The glued field pulls back by `inl` to the field on `M₁`. -/
 @[simp]
 theorem mpullback_inl_gluedVectorField :
     VectorField.mpullback I I (inl φ.toHomeomorph) (gluedVectorField φ X₁ X₂) = X₁ :=
-  funext fun x ↦ (VectorField.mpullback_apply_eq_iff
-    ((isLocalDiffeomorph_inl φ x).isInvertible_mfderiv (by simp)) _ _).2
-      (gluedVectorField_inl x).symm
+  funext fun x ↦ by
+    rw [gluedVectorField_def]
+    exact VectorField.mpullback_glue_apply_of_mem (inl_injective φ.toHomeomorph).injOn
+      (mem_univ x) ((isLocalDiffeomorph_inl φ x).isInvertible_mfderiv (by simp))
 
 /-- If the fields correspond on the overlap, `φ^*(X₂|U₂) = X₁|U₁`, the glued field pulls back by
 `inr` to the field on `M₂`. -/
@@ -218,11 +214,9 @@ theorem contMDiff_iff_contMDiff_mpullback (hm : m + 1 ≤ ∞)
     (isLocalDiffeomorph_inr φ).contMDiff_mpullback h hm⟩, fun ⟨h₁, h₂⟩ z ↦ ?_⟩
   rcases exists_inl_or_exists_inr φ.toHomeomorph z with ⟨x, rfl⟩ | ⟨y, rfl⟩
   · exact (isLocalDiffeomorph_inl φ x).contMDiffAt_of_related hm (h₁ x)
-      (.of_forall fun x' ↦ VectorField.mfderiv_apply_mpullback
-        ((isLocalDiffeomorph_inl φ x').isInvertible_mfderiv (by simp)) V)
+      (.of_forall fun x' ↦ (isLocalDiffeomorph_inl φ x').mfderiv_mpullback_apply (by simp) V)
   · exact (isLocalDiffeomorph_inr φ y).contMDiffAt_of_related hm (h₂ y)
-      (.of_forall fun y' ↦ VectorField.mfderiv_apply_mpullback
-        ((isLocalDiffeomorph_inr φ y').isInvertible_mfderiv (by simp)) V)
+      (.of_forall fun y' ↦ (isLocalDiffeomorph_inr φ y').mfderiv_mpullback_apply (by simp) V)
 
 /-- For `m + 1 ≤ ∞`, if the fields correspond on the overlap, `φ^*(X₂|U₂) = X₁|U₁`, the glued
 field is `C^m` exactly when the fields on `M₁` and `M₂` are. -/

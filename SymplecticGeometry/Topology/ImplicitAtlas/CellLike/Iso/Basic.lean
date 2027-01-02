@@ -346,20 +346,6 @@ theorem ofEq_toIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) :
     (ofEq h).toIso = ImplicitAtlas.Core.Iso.refl 𝒜.toCore :=
   ofToIso_toIso ..
 
-/-- Composing with `ofEq h` on the left does not change the isomorphism of atlases. Unlike
-`ofEq_toIso`, it applies to a composite without unfolding `trans_toIso`. -/
-theorem ofEq_trans_toIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ) (Ψ : τ.Iso σ') :
-    ((ofEq h).trans Ψ).toIso = Ψ.toIso := by
-  subst h
-  simp
-
-/-- Composing with `ofEq h` on the left does not change the order isomorphism. -/
-theorem ofEq_trans_orderIso {τ : 𝒜.CellLikeStratification S dim bdS} (h : σ = τ)
-    (Ψ : τ.Iso σ') : ((ofEq h).trans Ψ).orderIso = Ψ.orderIso := by
-  subst h
-  simp
-
-
 /-! ### Relabelling and transport -/
 
 section Relabel

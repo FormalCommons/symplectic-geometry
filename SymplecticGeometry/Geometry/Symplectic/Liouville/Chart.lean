@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -220,7 +221,7 @@ theorem apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq
     hf.contMDiffAt_mpullback hX' (by simp)
   have hYX : ∀ᶠ z in 𝓝 (e p), mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z (Y z) = X (e.symm z) := by
     filter_upwards [e.open_target.mem_nhds hep] with z hz
-    exact (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_apply_mpullback
+    exact (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_mpullback_apply
       (by simp) X
   -- Read in the chart, `Y` is a Liouville field of the constant form at `e p`.
   have hL := (hf.mlieDerivForm_apply_eq_iff (by simp) ((σ.contMDiff _).of_le (by simp))
@@ -295,7 +296,7 @@ theorem IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas
     e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hU
   have hY := hΦ.contMDiff_mpullback hZ (by simp)
   have h := hZη.mpullback hΦ.contMDiff hZ (hY.mdifferentiable one_ne_zero)
-    fun x ↦ (hΦ x).mfderiv_apply_mpullback (by simp) Z
+    fun x ↦ (hΦ x).mfderiv_mpullback_apply (by simp) Z
   convert h using 1
   funext x
   have hx := hU x.property
