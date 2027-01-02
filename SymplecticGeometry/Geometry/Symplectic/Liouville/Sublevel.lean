@@ -45,6 +45,10 @@ field to `X` (`VectorField.mfderiv_apply_mpullback`), so `df(X) > 0` gives the c
   (`TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`).
 * `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`: the case of a field smooth and
   Liouville on all of `M`.
+* `SymplecticGeometry.fillingContactForm_scalarRegularSublevel_eq_neg_mpullback_interiorₗ`: when
+  a regular sublevel is a strong filling for the pull-backs of `σ` and of a smooth field `X`, its
+  contact form is minus the pull-back of `ι_X σ` along the inclusion of the level, since `dι`
+  sends the pulled-back field to `X`.
 * `SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel`:
   when a regular sublevel is a strong filling for the pull-backs of `σ` and `X`, a map into the
   level is horizontal for the kernel of its contact form when its composite with the inclusion
@@ -140,6 +144,50 @@ theorem isStrongFilling_scalarRegularSublevel (hn : finrank ℝ E = n + 1)
       univ (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X) :=
   isStrongFilling_scalarRegularSublevel_of_subset hn hσ hf hc isOpen_univ (subset_univ _)
     hX.contMDiffOn (fun x _ ↦ congrFun (isLiouvilleVectorField_iff.1 hXσ) x) hXf
+
+/-- **The contact form of a regular sublevel is minus the restriction of `ι_X σ`.** Let `f` be a
+smooth function on a boundaryless manifold `M` of dimension `n + 1`, `c` a regular value of `f`,
+`σ` a smooth two-form and `X` a smooth vector field on `M`. Suppose that the sublevel
+`W = {f ≤ c}`, with its atlas `TauCeti.scalarRegularSublevelChartedSpace` and the pull-backs `σ'`
+and `Y` of `σ` and `X` along the inclusion `W → M`, is a strong filling `hW`. Then the contact
+form `fillingContactForm σ' Y` on the boundary `∂W` is minus the pull-back of `ι_X σ` along the
+inclusion `∂W → M`. -/
+theorem fillingContactForm_scalarRegularSublevel_eq_neg_mpullback_interiorₗ
+    (hn : finrank ℝ E = n + 1) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) ∞ f) {c : ℝ}
+    (hc : IsRegularValue I 𝓘(ℝ) f c) (σ : SmoothTwoForm I M) {X : (x : M) → TangentSpace I x}
+    (hX : ContMDiff I I.tangent ∞ (T% X)) :
+    letI := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hc hn
+    haveI := isManifold_scalarRegularSublevel hc hn (by simp) hf
+    ∀ {U : Set {x | f x ≤ c}} (hW : IsStrongFilling
+        (SmoothForm.mpullback Subtype.val
+          (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf) σ)
+        U (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X))
+      (hι : ContMDiff (𝓡 n) I ∞
+        (fun v : (𝓡∂ (n + 1)).boundary {x | f x ≤ c} ↦ ((v : {x | f x ≤ c}) : M))),
+      fillingContactForm
+          (SmoothForm.mpullback Subtype.val
+            (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf) σ)
+          hW.fieldSection =
+        -SmoothForm.mpullback _ hι (σ.interiorₗ ⟨X, hX⟩) := by
+  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hc hn
+  have := isManifold_scalarRegularSublevel hc hn (by simp) hf
+  have hW := contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf
+  have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) hc hn
+  have hb :=
+    (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞)) {x | f x ≤ c}).contMDiff
+  intro U hF hι
+  rw [fillingContactForm_def]
+  congr 1
+  refine Subtype.ext (funext fun v ↦ ?_)
+  -- The inclusion `∂W → M` is the composite of the inclusions `∂W → W` and `W → M`, and the
+  -- differential of `W → M` sends the pulled-back field to `X`.
+  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, SmoothTwoForm.coe_interiorₗ,
+    SmoothTwoForm.coe_interiorₗ,
+    ← Function.comp_def Subtype.val Subtype.val,
+    mpullback_comp_at ((hb v).mdifferentiableAt (by simp)) ((hW _).mdifferentiableAt (by simp))]
+  refine mpullback_apply_congr (Eq.symm ((mpullback_interior_at Subtype.val _ X _
+    (VectorField.mfderiv_apply_mpullback (hinv _) X)).trans ?_))
+  rw [IsStrongFilling.coe_fieldSection, SmoothForm.coe_mpullback]
 
 section Horizontal
 
