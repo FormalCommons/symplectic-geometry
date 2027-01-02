@@ -238,8 +238,8 @@ In degree `n`, the models are the standard simplex `PLCell.simplex n` over `B` t
           ((singularChains R).map p.2.left).f n (simplexChain (identitySimplex n) 1)) ∘ₗ
         simplexOverCoord R X n) (L' := LinearMap.id) fun σ => by
       rw [LinearMap.comp_apply, simplexOverCoord_simplexChain, Finsupp.linearCombination_single,
-        one_smul, simplexOverHom_left, singularChains_map_f_simplexChain,
-        toSSet_map_simplicialGenerator_identitySimplex, LinearMap.id_apply]
+        one_smul, simplexOverHom_left,
+        singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex, LinearMap.id_apply]
     simpa [Finsupp.linearCombination_apply] using LinearMap.congr_fun this x
 
 /-- The model of degree `n` of `SymplecticGeometry.MFSet.simplexOverModelPresentation` at `f` is
@@ -511,8 +511,8 @@ theorem simplexFamilyChainMap_f_zero : (simplexFamilyChainMap c p hc).f 0 = 𝟙
   refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
   rw [simplexFamilyChainMap_f, ModuleCat.hom_ofHom, simplexFamilyChainsDesc_simplexChain,
     ModuleCat.hom_id, LinearMap.id_apply, one_smul, simplexFamilyChain_def,
-    hc₀ _ (identitySimplex 0), singularChains_map_f_simplexChain,
-    toSSet_map_simplicialGenerator_identitySimplex]
+    hc₀ _ (identitySimplex 0),
+    singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex]
 
 include hc₀ in
 /-- The chain maps of `c` and the identity have the same augmentation in degree `0`, as the
@@ -594,11 +594,8 @@ theorem simplexFamilyHomotopy_hom_simplexChain {n : ℕ} (σ : (TopCat.toSSet.ob
         (simplexHomotopyGen c hc hc₀ (p.comp φ)) := by
     rw [← ModuleCat.comp_apply, simplexFamilyHomotopy_hom_naturality c (p.comp φ) hc hc₀ _
       (by rw [TopCat.hom_ofHom]), ModuleCat.comp_apply, simplexHomotopyGen_def]
-  have e : simplexChain σ (1 : R) = ((singularChains R).map
-      (TopCat.ofHom ((simplicialGenerator σ).val : C(PLCell.simplex.{u} n, Z)))).f n
-        (simplexChain (identitySimplex n) 1) := by
-    rw [singularChains_map_f_simplexChain, toSSet_map_simplicialGenerator_identitySimplex]
-  rw [simplexChain_eq_smul, map_smul, e]
+  rw [simplexChain_eq_smul, map_smul,
+    ← singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex]
   exact congrArg (a • ·) (key _)
 
 /-- The component `hom n (n + 1)` of the homotopy

@@ -17,6 +17,7 @@ import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 
 /-!
@@ -554,7 +555,7 @@ theorem VectorField.mpullback_symm_eventuallyEq_of_forall_eq_mpullback [IsManifo
     e.isLocalDiffeomorph_restrict_of_mem_maximalAtlas he hU
   filter_upwards [e.tendsto_symm (hU hx) (U.isOpen.mem_nhds hx),
     e.open_target.mem_nhds (e.map_source (hU hx))] with z hz hzt
-  have h := (hΦ ⟨_, hz⟩).mfderiv_apply_mpullback one_ne_zero Z
+  have h := (hΦ ⟨_, hz⟩).mfderiv_mpullback_apply one_ne_zero Z
   rw [e.right_inv hzt] at h
   rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas V he hzt,
     mvfderiv_eq_mfderiv_apply, hV _ hz]
