@@ -8,11 +8,11 @@ module
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Normed.Operator.Prod
 import Mathlib.LinearAlgebra.Basis.Fin
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Sobolev.SmoothCutoff
 
 /-!
@@ -57,8 +57,9 @@ the test sections in the `W^{k,p}` norm.
   and by its value.
 * `toLp_iteratedJet_mem_Wkp`: for `1 ≤ p < ∞`, a smooth map `ℝ × ℝ → F` of period one in `t`
   whose iterated jet of order `k` is in `Lᵖ` of the strip defines an element of `Wkp F p k`, as
-  Tau Ceti's `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` does for `k = 1`; a smooth test section
-  does so for every `p` (`toLp_iteratedJet_mem_Wkp_of_mem_smoothTestSection`).
+  Tau Ceti's `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` does for `k = 1`. For a smooth test
+  section and every `p` this is `iteratedJetLp_mem_Wkp`, since `iteratedJetLp` sends the section
+  to the class of its iterated jet (`iteratedJetLp_apply`).
 
 ## Proof
 
@@ -273,6 +274,12 @@ def iteratedJetLp : smoothTestSection F →ₗ[ℝ] Lp (IteratedJet F k) p strip
 variable {p k}
 
 omit [Fact (1 ≤ p)] in
+/-- The `Lᵖ` iterated jet of a smooth test section is the class of its iterated jet. -/
+theorem iteratedJetLp_apply (ξ : smoothTestSection F) :
+    iteratedJetLp p k ξ = (memLp_iteratedJet ξ.property k p).toLp (iteratedJet k (ξ : ℝ × ℝ → F)) :=
+  (rfl)
+
+omit [Fact (1 ≤ p)] in
 /-- The `Lᵖ` iterated jet of a smooth test section is represented by its iterated jet. -/
 theorem coeFn_iteratedJetLp (ξ : smoothTestSection F) :
     iteratedJetLp p k ξ =ᵐ[stripMeasure] iteratedJet k (ξ : ℝ × ℝ → F) :=
@@ -339,12 +346,6 @@ end Wkp
 
 /-! ### Smooth sections with iterated jets in `Lᵖ` -/
 
-omit [Fact (1 ≤ p)] in
-/-- The `Lᵖ` iterated jet of a smooth test section is the class of its iterated jet. -/
-theorem iteratedJetLp_eq_toLp (ξ : smoothTestSection F) :
-    iteratedJetLp p k ξ = (memLp_iteratedJet ξ.property k p).toLp (iteratedJet k (ξ : ℝ × ℝ → F)) :=
-  Lp.ext ((coeFn_iteratedJetLp ξ).trans (MemLp.coeFn_toLp _).symm)
-
 /-- **Smooth sections with `Lᵖ` iterated jets lie in `W^{k,p}`.** If a smooth map
 `ξ : ℝ × ℝ → F` of period one in `t` has its iterated jet `(ξ, Dξ, …, Dᵏξ)` in `Lᵖ` of the
 strip, `1 ≤ p < ∞`, the class of that jet lies in `Wkp F p k`, although `ξ` need not vanish for
@@ -365,12 +366,7 @@ theorem toLp_iteratedJet_mem_Wkp (hpt : p ≠ ∞) (hξ : ContDiff ℝ (⊤ : �
   have hB (i : ℕ) : ∃ B, ∀ z, ‖iteratedFDeriv ℝ i χ z‖ ≤ B := by
     obtain ⟨B, hB⟩ := ((φ.contDiff (n := i)).continuous_iteratedFDeriv
       le_rfl).bounded_above_of_compact_support (φ.hasCompactSupport.iteratedFDeriv i)
-    refine ⟨B, fun z ↦ ?_⟩
-    rw [hχ_def,
-      (ContinuousLinearMap.fst ℝ ℝ ℝ).iteratedFDeriv_comp_right (φ.contDiff (n := i)) z le_rfl]
-    refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-    exact (mul_le_of_le_one_right (norm_nonneg _) (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _)
-      fun _ _ ↦ ContinuousLinearMap.norm_fst_le ..)).trans (hB _)
+    exact ⟨B, fun z ↦ (Prod.norm_iteratedFDeriv_comp_fst (f := φ) z).trans_le (hB _)⟩
   choose B hB using hB
   set η : ℕ → ℝ × ℝ → F := fun n w ↦ χ (((n : ℝ) + 1)⁻¹ • w) • ξ w with hη
   have hmem (n : ℕ) : η n ∈ smoothTestSection F := by
@@ -397,12 +393,6 @@ theorem toLp_iteratedJet_mem_Wkp (hpt : p ≠ ∞) (hξ : ContDiff ℝ (⊤ : �
     (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop) (hχ.of_le (by simp)) hχ1
     (fun i _ ↦ hB i) (hξ.of_le (by simp)) fun i hi ↦ by
       simpa using (memLp_pi_iff.1 hj) ⟨i, by omega⟩
-
-/-- **Smooth test sections lie in `W^{k,p}`.** The class of the iterated jet of a smooth map of
-period one in `t` that vanishes for `|s|` large lies in `Wkp F p k`; here `p = ∞` is allowed. -/
-theorem toLp_iteratedJet_mem_Wkp_of_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) :
-    (memLp_iteratedJet hξ k p).toLp (iteratedJet k ξ) ∈ Wkp F p k := by
-  simpa only [iteratedJetLp_eq_toLp] using iteratedJetLp_mem_Wkp (p := p) (k := k) ⟨ξ, hξ⟩
 
 /-! ### Maps on the fibres -/
 

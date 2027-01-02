@@ -22,7 +22,8 @@ If `‖c‖ ≤ m` almost everywhere and `‖g‖_p ≤ ‖f‖_p < ∞`, then `
 (`MeasureTheory.one_sub_mul_eLpNorm_le_eLpNorm_add_smul`). An inequality `‖a n‖_p ≤ ‖b n‖_p`
 passes to limits in `Lᵖ` (`MeasureTheory.eLpNorm_le_eLpNorm_of_tendsto`), by Tau Ceti's continuity
 of the `Lᵖ` distance, `TauCeti.tendsto_eLpNorm_sub_of_tendsto_eLpNorm_sub`.
-Functions into a finite product converge in `Lᵖ` when each component does
+The `Lᵖ` seminorm of a map into a finite product is at most the sum of those of its components
+(`MeasureTheory.eLpNorm_pi_le_sum`), so such maps converge in `Lᵖ` when each component does
 (`MeasureTheory.tendsto_eLpNorm_sub_pi`).
 -/
 
@@ -93,6 +94,24 @@ theorem eLpNorm_le_eLpNorm_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {p 
       (h.congr fun n ↦ eLpNorm_sub_comm _ _ _ _)
   exact le_of_tendsto_of_tendsto (hlim hta) (hlim htb) hle
 
+/-- **The `Lᵖ` seminorm of a map into a finite product.** For `1 ≤ p`, the `Lᵖ` seminorm of a map
+into a finite product of normed groups, with the sup norm, is at most the sum of the `Lᵖ`
+seminorms of its components. -/
+theorem eLpNorm_pi_le_sum {ι : Type*} [Fintype ι] {E : ι → Type*}
+    [∀ i, NormedAddCommGroup (E i)] {p : ℝ≥0∞} (hp : 1 ≤ p) {f : α → ∀ i, E i}
+    (hf : AEStronglyMeasurable f μ) :
+    eLpNorm f p μ ≤ ∑ i, eLpNorm (fun x ↦ f x i) p μ :=
+  calc eLpNorm f p μ ≤ eLpNorm (∑ i, fun x ↦ ‖f x i‖) p μ := by
+        refine eLpNorm_mono_real hf fun x ↦ ?_
+        rw [Finset.sum_apply]
+        exact (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)).2 fun i ↦
+          Finset.single_le_sum (f := fun i ↦ ‖f x i‖) (fun _ _ ↦ norm_nonneg _)
+            (Finset.mem_univ i)
+    _ ≤ ∑ i, eLpNorm (fun x ↦ ‖f x i‖) p μ := eLpNorm_sum_le hp
+    _ = ∑ i, eLpNorm (fun x ↦ f x i) p μ :=
+        Finset.sum_congr rfl fun i _ ↦ eLpNorm_norm _
+          ((continuous_apply i).comp_aestronglyMeasurable hf)
+
 /-- **Convergence in `Lᵖ` of functions into a finite product, componentwise.** For `1 ≤ p`, if
 each component of `f n - g` tends to `0` in the `Lᵖ` seminorm, then so does `f n - g`. -/
 theorem tendsto_eLpNorm_sub_pi {κ ι : Type*} [Fintype ι] {E : ι → Type*}
@@ -100,20 +119,10 @@ theorem tendsto_eLpNorm_sub_pi {κ ι : Type*} [Fintype ι] {E : ι → Type*}
     {f : κ → α → ∀ i, E i} {g : α → ∀ i, E i} (hf : ∀ n, AEStronglyMeasurable (f n) μ)
     (hg : AEStronglyMeasurable g μ)
     (h : ∀ i, Tendsto (fun n ↦ eLpNorm (fun x ↦ f n x i - g x i) p μ) l (𝓝 0)) :
-    Tendsto (fun n ↦ eLpNorm (f n - g) p μ) l (𝓝 0) := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    Tendsto (fun n ↦ eLpNorm (f n - g) p μ) l (𝓝 0) :=
+  tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa using tendsto_finsetSum Finset.univ fun i _ ↦ h i) (fun _ ↦ zero_le)
-    fun n ↦ ?_
-  calc eLpNorm (f n - g) p μ ≤ eLpNorm (∑ i, fun x ↦ ‖f n x i - g x i‖) p μ := by
-        refine eLpNorm_mono_real ((hf n).sub hg) fun x ↦ ?_
-        rw [Finset.sum_apply]
-        exact (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)).2 fun i ↦
-          Finset.single_le_sum (f := fun i ↦ ‖f n x i - g x i‖) (fun _ _ ↦ norm_nonneg _)
-            (Finset.mem_univ i)
-    _ ≤ ∑ i, eLpNorm (fun x ↦ ‖f n x i - g x i‖) p μ := eLpNorm_sum_le hp
-    _ = ∑ i, eLpNorm (fun x ↦ f n x i - g x i) p μ :=
-        Finset.sum_congr rfl fun i _ ↦ eLpNorm_norm _
-          ((continuous_apply i).comp_aestronglyMeasurable ((hf n).sub hg))
+    fun n ↦ eLpNorm_pi_le_sum hp ((hf n).sub hg)
 
 end MeasureTheory
 
