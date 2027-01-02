@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Energy
+import TauCeti.Data.Fintype.Lattice
 
 /-!
 # Attached bubble trees with their spheres at the bubbling points of trajectory cylinders
@@ -171,9 +172,9 @@ theorem
       (J₀ := σ.J (ℓ.curve z.1)) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC
       (isCompact_closedBall 0 S) hF
   choose δz hδz hatt using hatt
-  obtain ⟨δc, hδcz, hδc⟩ := (((eventually_all_finset Z).2 fun z _ ↦
-    nhdsWithin_le_nhds (gt_mem_nhds (hδz z))).and
-      (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
+  obtain ⟨δc, hδc, hδcz⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun z : Z ↦ δz z / 2
+  replace hδcz (z : ℝ × ℝ) (hz : z ∈ Z) : δc < δz z :=
+    (hδcz ⟨z, hz⟩ (half_pos (hδz z))).trans_lt (half_lt_self (hδz z))
   obtain ⟨η₀, hη₀, htree⟩ :=
     exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTree_cylinderMap he he_inj hℓ hZ
       hvper hvint hm hm₀

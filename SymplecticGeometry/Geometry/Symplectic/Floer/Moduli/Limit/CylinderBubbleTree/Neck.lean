@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPo
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Point
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Attachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
+import TauCeti.Data.Fintype.Lattice
 
 /-!
 # Points in the necks of the trees of spheres at the bubbling points of trajectory cylinders
@@ -256,9 +257,9 @@ theorem exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap
     exists_pos_forall_tendsto_sphere_of_parent_eq_some_cylinderMap he he_inj i c Z
       (σ.J (ℓ.curve z.1))
   choose δz hδz hpar using hpar
-  obtain ⟨δp, hδpz, hδp⟩ := (((eventually_all_finset Z).2 fun z _ ↦
-    nhdsWithin_le_nhds (gt_mem_nhds (hδz z))).and
-      (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
+  obtain ⟨δp, hδp, hδpz⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun z : Z ↦ δz z / 2
+  replace hδpz (z : ℝ × ℝ) (hz : z ∈ Z) : δp < δz z :=
+    (hδpz ⟨z, hz⟩ (half_pos (hδz z))).trans_lt (half_lt_self (hδz z))
   refine ⟨min δv (min δr δp), lt_min hδv (lt_min hδr hδp), fun η hη χ hχ z hz T hT ↦ ?_⟩
   have hηv : η < δv := hη.trans_le (min_le_left _ _)
   have hηr : η < δr := hη.trans_le ((min_le_right _ _).trans (min_le_left _ _))
