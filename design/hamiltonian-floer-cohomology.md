@@ -3831,7 +3831,8 @@ each may be split again when it is opened. Sizes are estimates.
    perturbation terms of the glued segments. Waits for 1 and for #28410.
 4. `Gluing/Pregluing.lean`: `pregluingError` and
    `tendsto_norm_pregluingError` in `Y^{k-1,p}_g`, for every class with
-   `k p > 2`, at the marks of the chart points. On a break neck the
+   `k p > 2`, as the paragraphs on the preglued map and on fixed marks
+   state it. On a break neck the
    bounds of `exists_loopChart_cylinderMap_bounded_atTop` and `_atBot`
    do not decay; the error of order `k - 1` also needs the decay of
    `EndDecay.lean` (`exists_loopChart_cylinderMap_atTop`), with
@@ -3864,9 +3865,7 @@ each may be split again when it is opened. Sizes are estimates.
    `ė ∈ E''` need not have `ċ = 0` a priori, so either `W` has a factor
    for `ċ`, modulo a chosen subspace as for `ė`, or the issue shows that
    these force `ċ = 0`; `KernelEval` also fixes the parameters of `K`
-   (the unfolding, the frames and the weight). The operator with the terms of
-   `markVelocity` is `sobolevL` itself, whose finite terms are
-   `sobolevFiniteTermL`, not a second operator beside it. The gain of
+   (the unfolding, the frames and the weight). The gain of
    *Comparisons across classes*, uniform in `g`, is proved here, for
    `D_g`. Waits for 5, 13, 15 and #33979. Size 1000.
 7. `Gluing/Quadratic.lean`: `exists_norm_fderiv_gluingSection_sub_le`
