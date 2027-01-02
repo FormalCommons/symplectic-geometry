@@ -35,6 +35,12 @@ one level with one base point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice.levelSources`: where each
   level of the spliced tree of a hang-and-splice datum comes from, as a `LevelSources`.
 
+## Main results
+
+* `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice.exists_levelSources_zP_eq`:
+  a tree of the account whose base point is the bubbling point of a child of its level has the
+  centre of that child among its points.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -293,6 +299,28 @@ in `C.R`. -/
 @[simp] theorem IsSplice.levelSources_ιT (c : (K.levelSources hdisj hq hm).D) :
     (K.levelSources hdisj hq hm).ιT c = C.splicedInl N (C.ιT c) :=
   rfl
+
+/-- **A tree at the bubbling point of a child holds the child's centre.** If a tree `P k` of
+rescaled differences of the account sits at a level of `T` with the bubbling point `T.w c₁` of a
+child `c₁` of that level as its base point, then the centres `p c₁` of `c₁` are among its points.
+By `hq`, such a tree is not hung at a point `q b`, so it is the neck tree above `c₁`, and the centre
+is the point of its leaf `none`. -/
+theorem IsSplice.exists_levelSources_zP_eq (k : (K.levelSources hdisj hq hm).κP) (c₁ : T.ι)
+    (hc₁ : T.parent c₁ = some ((K.levelSources hdisj hq hm).level k))
+    (hw : (K.levelSources hdisj hq hm).wP k = T.w c₁) :
+    ∃ i, (K.levelSources hdisj hq hm).zP k i = p c₁ := by
+  rcases k with k | a
+  · -- A point where several `S b` hang is not the bubbling point of a child of its level.
+    rw [levelSources_level_inl] at hc₁
+    rw [levelSources_wP_inl] at hw
+    obtain ⟨⟨b, hb⟩⟩ := (Nat.card_pos_iff.1 (Nat.zero_lt_of_lt k.property)).1
+    exact (hq b c₁ (hc₁.trans (congrArg some hb.1.symm)) (hw.symm.trans hb.2.symm)).elim
+  · -- Distinct children of `m a` have distinct bubbling points, so `c₁` is `n a`.
+    rw [levelSources_level_inr] at hc₁
+    rw [levelSources_wP_inr] at hw
+    obtain rfl : n a = c₁ := T.injOn_w (m a) (hm a) hc₁
+      ((C.isHangEmbedding.inl.w_eq (n a)).symm.trans hw)
+    exact ⟨none, funext (K.levelSources_zP_inr hdisj hq hm a none)⟩
 
 end levelSources
 
