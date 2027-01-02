@@ -146,14 +146,28 @@ theorem singularPushforwardDesc_chainsLof (e : ℕ → ℕ)
     (c : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, f⟩ →
       ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (e n)) {n : ℕ}
     (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
-    (singularPushforwardDesc k e c n).hom
+    (dsimp% (singularPushforwardDesc k e c n).hom
         (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
-          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
       r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
         (TopCat.ofHom (k.app _ x))).f (e n)).hom (c f x) := by
   rw [singularPushforwardDesc_chainsLof_tmul,
     PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul,
     HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ModuleCat.id_apply]
+
+-- `simp` uses the lemma above. Its left side is stated with `dsimp%`: `simp` reduces the domain
+-- `(F.chains R).X n` of the morphism before it looks for lemmas. The lemmas below are stated the
+-- same way.
+example (e : ℕ → ℕ)
+    (c : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, f⟩ →
+      ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (e n)) {n : ℕ}
+    (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
+    (singularPushforwardDesc k e c n).hom
+        (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+      r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
+        (TopCat.ofHom (k.app _ x))).f (e n)).hom (c f x) := by
+  simp only [singularPushforwardDesc_chainsLof]
 
 /-- **`SymplecticGeometry.MFSet.Family.singularPushforwardDesc` on the differential of a
 generator.** It sends the differential of `r` times the generator `(f, x)` of degree `n + 1`, with
@@ -222,12 +236,21 @@ orientation, to `r • (k_g)_* c f x`, where `k_g = k.app _ x`. -/
 @[simp]
 theorem singularPushforwardChainMap_f_chainsLof {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
+    (dsimp% ((singularPushforwardChainMap k c hc).f n).hom
+        (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
+      r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
+        (TopCat.ofHom (k.app _ x))).f n).hom (c f x) := by
+  rw [singularPushforwardChainMap_f, singularPushforwardDesc_chainsLof]
+
+-- `simp` uses the lemma above.
+example {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
     ((singularPushforwardChainMap k c hc).f n).hom
         (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
           (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
         (TopCat.ofHom (k.app _ x))).f n).hom (c f x) := by
-  rw [singularPushforwardChainMap_f, singularPushforwardDesc_chainsLof]
+  simp only [singularPushforwardChainMap_f_chainsLof]
 
 /-- **The chain map of the identity simplices** `Ψ_k`: the chain map
 `SymplecticGeometry.MFSet.Family.singularPushforwardChainMap` of the identity simplices
@@ -253,12 +276,21 @@ orientation, to `r` times the pushforward of the identity simplex along `k_g = k
 @[simp]
 theorem identitySimplexPushforwardChainMap_f_chainsLof {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
+    (dsimp% ((identitySimplexPushforwardChainMap k).f n).hom
+        (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
+      r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
+        (TopCat.ofHom (k.app _ x))).f n).hom (simplexChain (identitySimplex n) 1) := by
+  rw [identitySimplexPushforwardChainMap_def, singularPushforwardChainMap_f_chainsLof]
+
+-- `simp` uses the lemma above.
+example {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
     ((identitySimplexPushforwardChainMap k).f n).hom
         (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
           (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
         (TopCat.ofHom (k.app _ x))).f n).hom (simplexChain (identitySimplex n) 1) := by
-  rw [identitySimplexPushforwardChainMap_def, singularPushforwardChainMap_f_chainsLof]
+  simp only [identitySimplexPushforwardChainMap_f_chainsLof]
 
 /-- **The homotopy to the chain map of the identity simplices.** For chains `c` that satisfy the
 face relation and are the identity simplex in degree `0`, the chain map
@@ -309,12 +341,21 @@ generator.** Its component from degree `n` to degree `n + 1` sends `r` times the
 @[simp]
 theorem singularPushforwardHomotopy_hom_chainsLof {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
+    (dsimp% ((singularPushforwardHomotopy k c hc hc₀).hom n (n + 1)).hom
+        (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
+      r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
+        (TopCat.ofHom (k.app _ x))).f (n + 1)).hom (simplexHomotopyGen c f x) := by
+  rw [singularPushforwardHomotopy_hom, singularPushforwardDesc_chainsLof]
+
+-- `simp` uses the lemma above.
+example {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) (r : R) :
     ((singularPushforwardHomotopy k c hc hc₀).hom n (n + 1)).hom
         (chainsLof R (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator n)
           (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       r • (((singularChains R).map (X := TopCat.of (PLCell.simplex.{u} n))
         (TopCat.ofHom (k.app _ x))).f (n + 1)).hom (simplexHomotopyGen c f x) := by
-  rw [singularPushforwardHomotopy_hom, singularPushforwardDesc_chainsLof]
+  simp
 
 end SymplecticGeometry.MFSet.Family
 
