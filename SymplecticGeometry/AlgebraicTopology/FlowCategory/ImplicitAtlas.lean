@@ -225,16 +225,6 @@ lemma strataPullbackAtlasIndexEquiv_def :
     strataPullbackAtlasIndexEquiv s Abar = Stratum.atlasIndex.mapEquiv f Abar s.val :=
   (rfl)
 
-variable (Abar : Triple P → Type*) in
-/-- For strata `s ≤ s'` of the pullback, `strataPullbackAtlasIndexEquiv` carries the inclusion of
-index sets along `s ≤ s'` to that along their images (`Stratum.atlasIndex.mapEquiv_inclusion`). -/
-lemma strataPullbackAtlasIndexEquiv_inclusion {s s' : (W.pullback f).strata empty t} (h : s ≤ s')
-    (x : Stratum.atlasIndex (fun u ↦ Abar (u.map f)) s'.val) :
-    strataPullbackAtlasIndexEquiv s Abar (Stratum.atlasIndex.inclusion _ h x) =
-      Stratum.atlasIndex.inclusion Abar ((W.strataPullbackOrderIso f empty t).monotone h)
-        (strataPullbackAtlasIndexEquiv s' Abar x) :=
-  Stratum.atlasIndex.mapEquiv_inclusion h x
-
 /-- The atlas dimension of the image of a stratum `s` of the pullback under
 `FlowModule.strataPullbackOrderIso` is that of `s`. -/
 lemma atlasDim_strataPullbackOrderIso :

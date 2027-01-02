@@ -18,6 +18,9 @@ file builds the isomorphism that the compatibility `isoLE` of an implicit atlas 
 
 ## Main definitions and results
 
+* `FlowModule.strataPullbackAtlasIndexEquiv_inclusion`: for strata `s ≤ s'` of a pullback,
+  `strataPullbackAtlasIndexEquiv` commutes with the inclusions of index sets
+  (`Stratum.atlasIndex.mapEquiv_inclusion`).
 * `FlowCategoryDiagram.ImplicitAtlas.pullbackCastDimComapIso 𝒜 f s`: over a stratum `s` of
   `D.pullback f`, the isomorphism that undoes the change of poset and of dimension of
   `pullbackStrat`, with order isomorphism `FlowModule.iicPullbackOrderIso s`
@@ -51,9 +54,28 @@ public section
 
 open CategoryTheory Set TauCeti TauCeti.ImplicitAtlasWithBoundary
 
-universe w
+universe u v w
 
 namespace SymplecticGeometry
+
+namespace FlowModule
+
+variable {Y Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
+  [MonoidalCategory C] {f : Y ⟶ Z} {W : FlowModule P C} {empty : C → Prop}
+  {t : Triple (P.pullback f)}
+
+variable (Abar : Triple P → Type*) in
+/-- For strata `s ≤ s'` of the pullback, `strataPullbackAtlasIndexEquiv` carries the inclusion of
+index sets along `s ≤ s'` to that along their images (`Stratum.atlasIndex.mapEquiv_inclusion`). -/
+lemma strataPullbackAtlasIndexEquiv_inclusion {s s' : (W.pullback f).strata empty t} (h : s ≤ s')
+    (x : Stratum.atlasIndex (fun u ↦ Abar (u.map f)) s'.val) :
+    strataPullbackAtlasIndexEquiv s Abar (Stratum.atlasIndex.inclusion _ h x) =
+      Stratum.atlasIndex.inclusion Abar ((W.strataPullbackOrderIso f empty t).monotone h)
+        (strataPullbackAtlasIndexEquiv s' Abar x) := by
+  rw [strataPullbackAtlasIndexEquiv_def, strataPullbackAtlasIndexEquiv_def]
+  exact Stratum.atlasIndex.mapEquiv_inclusion h x
+
+end FlowModule
 
 namespace FlowCategoryDiagram
 
