@@ -109,8 +109,10 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   `virtualComplexBoundaryIicInclusion` as the map of flag totals between pushforwards of this map
   of diagrams (`TopCat.KPresheaf.intervalDiagramTotalPushforwardMap`), followed by the
   pushforward of an identification of a flag total with a pushforward. Its proof
-  uses `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp_hom_app_intervalDiagramTotal`, the same
-  statement for `pushforwardBoundaryIicIso hst` at the flag total of any interval diagram.
+  unfolds `pushforwardBoundaryIicIso hst` with `pushforwardBoundaryIicIso_def` and then uses
+  `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp_hom_app_intervalDiagramTotal`, the component of
+  the general isomorphism `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp` at the flag total of an
+  interval diagram.
 
 The three maps are composites through the cut, which is Tau Ceti's restriction of the boundary
 atlas to a subthickening, with the same regular loci, only by definition. This file therefore
