@@ -159,7 +159,7 @@ theorem contDiff_continuousValue_of_sobolevL_fst_ae_eq {δ : ℝ} (hκ : IsAdmis
   obtain ⟨Q, hQ⟩ : ∃ Q, sobolevPointEvalL Φ 𝒜 κ r u = Q := ⟨_, rfl⟩
   have hsum : (sobolevL w Φ hf 𝒜 κ r u).1 i =
       (Φ i).weightedOperatorL κ r (u.val.1 i) + (Φ i).weightedFiniteTermL w κ r Q := by
-    rw [sobolevL_apply, hQ]
+    rw [sobolevL_apply, SobolevFormProduct.fst_mk, hQ]
   -- The term of finite rank, read in the frame and weighted, is smooth.
   have hk : ContDiff ℝ ∞ fun z : ℝ × ℝ ↦
       Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderFiniteTerm w i z Q) :=
