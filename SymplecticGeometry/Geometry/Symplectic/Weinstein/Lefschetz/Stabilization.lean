@@ -7,10 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Lefschetz.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Prod
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
 public import TauCeti.Geometry.Symplectic.Complex.Line
 public import TauCeti.Geometry.Symplectic.Rescale
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
-import TauCeti.Analysis.Calculus.Morse.NormSq
+import Mathlib.MeasureTheory.Integral.CircleIntegral
+import TauCeti.Geometry.Manifold.Morse.Examples.Bowl
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.Prod
 
@@ -29,8 +31,9 @@ which the total space of the fibration attaches its critical handles (Giroux–P
 
 The plane carries the form `2 dx ∧ dy` (`SymplecticGeometry.stdPlaneForm`, twice Tau Ceti's
 `TauCeti.stdComplexSymplecticForm`), the field `z / 2` and the function `|z|²`, so that the
-Liouville form `ι_{z/2} (2 dx ∧ dy)` is `r² dθ`; on the circle of radius `√N` it is `N dθ`
-(`SymplecticGeometry.stdPlaneForm_smul_mul_I`, `SymplecticGeometry.stdPlaneForm_circle`).
+Liouville form `ι_{z/2} (2 dx ∧ dy)` is `r² dθ`; on the circle `circleMap 0 √N` of radius
+`√N` it is `N dθ` (`SymplecticGeometry.stdPlaneForm_smul_mul_I`,
+`SymplecticGeometry.stdPlaneForm_circle`, by Mathlib's `deriv_circleMap`).
 
 The product `M₀ × ℂ` is read in the product charts with values in `E × ℂ`
 (`TauCeti.chartedSpaceProd` and `TauCeti.isManifold_chartedSpaceProd`, local instances), as in
@@ -82,6 +85,7 @@ noncomputable def stdPlaneForm : SymplecticForm ℂ :=
   stdComplexSymplecticForm.rescale 2 two_ne_zero
 
 /-- The form `2 dx ∧ dy` in coordinates. -/
+@[simp]
 theorem stdPlaneForm_apply (u v : ℂ) : stdPlaneForm u v = 2 * (u.re * v.im - u.im * v.re) := by
   rw [stdPlaneForm, SymplecticForm.rescale_apply, stdComplexSymplecticForm_apply]
 
@@ -99,28 +103,17 @@ theorem isWeinsteinStructure_stdPlane :
 /-- The Liouville form `ι_{z/2} (2 dx ∧ dy)` of the plane, on the tangent vector `i z` of the
 rotation at `z`, is `|z|²`: the Liouville form is `r² dθ`. -/
 theorem stdPlaneForm_smul_mul_I (z : ℂ) : stdPlaneForm ((2⁻¹ : ℝ) • z) (z * I) = ‖z‖ ^ 2 := by
-  have h := stdComplexSymplecticForm_apply_ofComplexModule z
-  rw [AlmostComplexStructure.ofComplexModule_apply, smul_eq_mul, mul_comm,
-    Complex.normSq_eq_norm_sq] at h
-  have hs : stdComplexSymplecticForm ((2⁻¹ : ℝ) • z) (z * I) =
-      2⁻¹ * stdComplexSymplecticForm z (z * I) :=
-    LinearMap.map_smul₂ stdComplexSymplecticForm.toBilinForm _ _ _
-  rw [stdPlaneForm, SymplecticForm.rescale_apply, hs, h]
+  rw [stdPlaneForm_apply, ← normSq_eq_norm_sq, normSq_apply]
+  simp
   ring
 
-/-- **The Liouville form on a circle.** Along the circle `t ↦ √N e^{it}` of radius `√N`, for
-`N ≥ 0`, the Liouville form `ι_{z/2} (2 dx ∧ dy)` of the plane takes the value `N` on the
-velocity of the circle: it pulls back to `N dt`. -/
+/-- **The Liouville form on a circle.** Along the circle `circleMap 0 √N : t ↦ √N e^{it}` of
+radius `√N`, for `N ≥ 0`, the Liouville form `ι_{z/2} (2 dx ∧ dy)` of the plane takes the value
+`N` on the velocity of the circle: it pulls back to `N dt`. -/
 theorem stdPlaneForm_circle {N : ℝ} (hN : 0 ≤ N) (t : ℝ) :
-    stdPlaneForm ((2⁻¹ : ℝ) • ((√N : ℂ) * exp (t * I)))
-      (deriv (fun s : ℝ ↦ (√N : ℂ) * exp (s * I)) t) = N := by
-  have hd : deriv (fun s : ℝ ↦ (√N : ℂ) * exp (s * I)) t = (√N : ℂ) * exp (t * I) * I := by
-    have := (((hasDerivAt_id (t : ℂ)).mul_const I).cexp.comp_ofReal (z := t)).const_mul (√N : ℂ)
-    simp only [id, one_mul] at this
-    rw [this.deriv, mul_assoc]
-  rw [hd, stdPlaneForm_smul_mul_I, norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one,
-    Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg N),
-    Real.sq_sqrt hN]
+    stdPlaneForm ((2⁻¹ : ℝ) • circleMap 0 √N t) (deriv (circleMap 0 √N) t) = N := by
+  rw [deriv_circleMap, stdPlaneForm_smul_mul_I, norm_circleMap_zero,
+    abs_of_nonneg (Real.sqrt_nonneg N), Real.sq_sqrt hN]
 
 end Plane
 
@@ -173,7 +166,7 @@ omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M₀] in
 /-- The function `f₀ + |z|²` is Morse when `f₀` is. -/
 theorem isMorse_function {f₀ : M₀ → ℝ} (hf₀ : IsMorse 𝓘(ℝ, E) f₀) :
     IsMorse 𝓘(ℝ, E × ℂ) (function f₀) :=
-  hf₀.comp_fst_add_comp_snd_chartedSpaceProd isMorse_modelSpace_norm_sq
+  hf₀.comp_fst_add_comp_snd_chartedSpaceProd isMorse_norm_sq
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M₀] in
 /-- The critical points of `f₀ + |z|²` are the points `(p, 0)` with `p` a critical point of
@@ -182,9 +175,7 @@ theorem criticalPoints_function {f₀ : M₀ → ℝ} (hf₀ : MDifferentiable �
     criticalPoints 𝓘(ℝ, E × ℂ) (function f₀) = criticalPoints 𝓘(ℝ, E) f₀ ×ˢ {0} := by
   rw [function, criticalPoints_comp_fst_add_comp_snd_chartedSpaceProd hf₀
     ((contDiff_norm_sq ℝ (n := ∞)).contMDiff.mdifferentiable (by simp))]
-  congr 1
-  ext z
-  rw [mem_criticalPoints_iff_fderiv_eq_zero, fderiv_norm_sq_eq_zero_iff, mem_singleton_iff]
+  rw [criticalPoints_norm_sq]
 
 /-- The model `ℝ²ᵏ × ℂ` of the stabilization of a fibre of dimension `2 k` has dimension
 `2 k + 2`. -/
@@ -201,7 +192,7 @@ theorem IsWeinsteinStructure.lefschetzStabilization {ω₀ : SmoothTwoForm 𝓘(
     {X₀ : (x : M₀) → TangentSpace 𝓘(ℝ, E) x} {f₀ : M₀ → ℝ}
     (hW : IsWeinsteinStructure ω₀ X₀ f₀) :
     IsWeinsteinStructure (form ω₀) (field X₀) (function f₀) :=
-  hW.prod isWeinsteinStructure_stdPlane isMorse_modelSpace_norm_sq
+  hW.prod isWeinsteinStructure_stdPlane isMorse_norm_sq
 
 /-! ### The stabilization of an abstract fibration -/
 
