@@ -124,10 +124,10 @@ gradient-like condition and Weinstein homotopies both mention it. The function i
 `M → ℝ`, the representation that `SymplecticGeometry.IsSteinFunction` uses.
 
 For the pull-back, the form stays symplectic by Tau Ceti's
-`IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville by the pointwise
-naturality of the Lie derivative of a form,
-`IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`. The field stays complete because `Φ⁻¹` carries
-`X` to it (`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
+`IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville by
+`TauCeti.IsLiouvilleVectorField.mpullback`, since `dΦ` carries it to `X`. The field stays
+complete because `Φ⁻¹` carries `X` to it
+(`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
 `MDifferentiable.isCompleteVectorField_of_surjective`); the function and the field remain
 generalized Morse and gradient-like by
 `SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
@@ -409,15 +409,8 @@ theorem pullback (hW : IsWeinsteinStructure ω X f)
   refine ⟨hsymp, hX, ?_, ?_, hW.isProperMap.comp Φ.toHomeomorph.isProperMap, ?_,
     hW.isGeneralizedMorse.comp_isLocalDiffeomorph Φ.isLocalDiffeomorph,
     hW.isGradientLike.mpullback Φ.contMDiff fun _ ↦ Φ.isInvertible_mfderiv (by simp)⟩
-  · -- Pointwise, `L_{Φ^* X} Φ^* ω = Φ^* ω` at `x` is `L_X ω = ω` at `Φ x`.
-    refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
-    have h := ((Φ.isLocalDiffeomorph x).mlieDerivForm_apply_eq_iff
-      (by simp) ((ω.contMDiff _).of_le (by simp))
-      ((SmoothForm.mpullback Φ Φ.contMDiff ω).mdifferentiableAt x)
-      (.of_forall fun _ ↦ by rw [SmoothForm.coe_mpullback]) ((hX x).of_le (by simp))
-      ((hW.contMDiff_field (Φ x)).of_le (by simp)) (.of_forall hΦX)).1
-      (congrFun (isLiouvilleVectorField_iff.1 hW.isLiouvilleVectorField) (Φ x))
-    simpa only [SmoothForm.coe_mpullback] using h
+  · exact hW.isLiouvilleVectorField.mpullback Φ.contMDiff (hW.contMDiff_field.of_le (by simp))
+      (hX.mdifferentiable (by simp)) hΦX
   · -- `Φ⁻¹` carries `X` to the pulled-back field, so it carries integral curves to integral curves.
     exact MDifferentiable.isCompleteVectorField_of_surjective
       (Φ.symm.contMDiff.mdifferentiable (by simp)) Φ.symm.surjective
