@@ -47,6 +47,14 @@ keeps each point of `Y`.
 * `TopologicalSpace.Opens.preimageRelativeOpenIso_hom_restrictAction`: for an action of a group
   by homeomorphisms of `Y` under which `W` and `W'` are invariant, the isomorphism is
   equivariant for the restricted actions.
+* `TopologicalSpace.Opens.relativeOpenIso_hom_comp_ofHomVal`,
+  `TopologicalSpace.Opens.preimageRelativeOpenIso_hom_comp_ofHomVal`,
+  `TopologicalSpace.Opens.mapsTo_relativeOpen_opensRestrictAction`,
+  `TopologicalSpace.Opens.relativeOpenIso_hom_opensRestrictAction` and
+  `TopologicalSpace.Opens.preimageRelativeOpenIso_hom_opensRestrictAction`: the same facts for
+  the open-set forms, with the inclusions written as `TopologicalSpace.Opens.ofHomVal` and the
+  actions restricted by `TopologicalSpace.Opens.restrictAction`, which act on `TopCat.of V` for an
+  open `V` rather than on `TopCat.of ↥(V : Set Y)`.
 -/
 
 public section
@@ -91,6 +99,41 @@ theorem relativeOpenIso_hom_restrictAction {G : Type*} [Group G] (ρ : G →* (Y
   TopCat.restrictAction_comp_apply_of_comm (π := MonoidHom.id G)
     (TopCat.ofHom_subtypeVal_restrictAction ρ _ hW) _ hV
     (relativeOpenIso_hom_comp_ofHom_subtypeVal h).symm g w
+
+/-- The square of inclusions into `Y` for Tau Ceti's `relativeOpenIso h`, written with
+`Opens.ofHomVal`: the isomorphism followed by `V.ofHomVal` is `(relativeOpen h).ofHomVal`
+followed by `W.ofHomVal`. -/
+@[reassoc]
+theorem relativeOpenIso_hom_comp_ofHomVal :
+    (relativeOpenIso h).hom ≫ V.ofHomVal =
+      (relativeOpen h).ofHomVal (X := TopCat.of W) ≫ W.ofHomVal := by
+  ext w
+  exact congrArg Subtype.val (relativeOpenIso_hom_apply h w)
+
+/-- For an action `ρ` of `G` by homeomorphisms of `Y` under which `V` and `W` are invariant,
+the relative open of `V ≤ W` is invariant under the restriction `W.restrictAction ρ hW` of `ρ` to
+the open `W`. -/
+theorem mapsTo_relativeOpen_opensRestrictAction {G : Type*} [Group G] (ρ : G →* (Y ≃ₜ Y))
+    (hW : ∀ g, Set.MapsTo (ρ g) W W) (hV : ∀ g, Set.MapsTo (ρ g) V V) (g : G) :
+    Set.MapsTo (W.restrictAction ρ hW g) (relativeOpen h) (relativeOpen h) :=
+  fun w hw ↦ (congrArg (· ∈ V) (restrictAction_apply_coe ρ W hW g w)).mpr (hV g hw)
+
+/-- Tau Ceti's `relativeOpenIso h` is equivariant for the open-set restrictions
+`Opens.restrictAction` of an action `ρ` of `G` by homeomorphisms of `Y` under which `V` and `W`
+are invariant: on the relative open, the restriction of the action `W.restrictAction ρ hW` on
+`W`, and on `V`, the restriction `V.restrictAction ρ hV` of `ρ`. -/
+theorem relativeOpenIso_hom_opensRestrictAction {G : Type*} [Group G] (ρ : G →* (Y ≃ₜ Y))
+    (hW : ∀ g, Set.MapsTo (ρ g) W W) (hV : ∀ g, Set.MapsTo (ρ g) V V) (g : G)
+    (w : TopCat.of (relativeOpen h)) :
+    (relativeOpenIso h).hom ((relativeOpen h).restrictAction (Y := TopCat.of W)
+        (W.restrictAction ρ hW) (mapsTo_relativeOpen_opensRestrictAction h ρ hW hV) g w) =
+      V.restrictAction ρ hV g ((relativeOpenIso h).hom w) :=
+  Subtype.ext <| (congrArg Subtype.val (relativeOpenIso_hom_apply h _)).trans <|
+    (congrArg Subtype.val (restrictAction_apply_coe (W.restrictAction ρ hW) (relativeOpen h)
+      (mapsTo_relativeOpen_opensRestrictAction h ρ hW hV) g w)).trans <|
+    (restrictAction_apply_coe ρ W hW g w.val).trans <|
+    (congrArg (ρ g) (congrArg Subtype.val (relativeOpenIso_hom_apply h w)).symm).trans
+      (restrictAction_apply_coe ρ V hV g _).symm
 
 end relativeOpenIso
 
@@ -194,6 +237,36 @@ theorem preimageRelativeOpenIso_hom_restrictAction {G : Type*} [Group G] (ρ : G
       TopCat.restrictAction ρ _ hW' g ((preimageRelativeOpenIso q h).hom w) := by
   rw [preimageRelativeOpenIso_def]
   exact relativeOpenIso_hom_restrictAction ((Opens.map q).monotone h) ρ hW hW' g w
+
+/-- The square of inclusions into `Y`, written with `Opens.ofHomVal`: `preimageRelativeOpenIso`
+followed by the inclusion of `q⁻¹(U')` is the inclusion of the preimage of the open `U'` of `U`
+into `q⁻¹(U)`, followed by the inclusion of `q⁻¹(U)`. -/
+@[reassoc]
+theorem preimageRelativeOpenIso_hom_comp_ofHomVal :
+    (preimageRelativeOpenIso q h).hom ≫ ((Opens.map q).obj U').ofHomVal =
+      ((Opens.map (U.ofHomRestrictPreimage q)).obj (relativeOpen h)).ofHomVal
+          (X := TopCat.of ((Opens.map q).obj U)) ≫
+        ((Opens.map q).obj U).ofHomVal := by
+  rw [preimageRelativeOpenIso_def]
+  exact relativeOpenIso_hom_comp_ofHomVal ((Opens.map q).monotone h)
+
+/-- `preimageRelativeOpenIso` is equivariant for the open-set restrictions `Opens.restrictAction`
+of an action `ρ` of `G` by homeomorphisms of `Y` under which `q⁻¹(U)` and `q⁻¹(U')` are
+invariant: on the preimage of the open `U'` of `U`, the restriction of the action on `q⁻¹(U)`,
+and on `q⁻¹(U')`, the restriction of `ρ`. When `q ∘ ρ g = q` for every `g`, the invariance
+hypotheses hold by `TopCat.mapsTo_map_obj_of_apply_eq`. -/
+theorem preimageRelativeOpenIso_hom_opensRestrictAction {G : Type*} [Group G]
+    (ρ : G →* (Y ≃ₜ Y))
+    (hW : ∀ g, Set.MapsTo (ρ g) ((Opens.map q).obj U) ((Opens.map q).obj U))
+    (hW' : ∀ g, Set.MapsTo (ρ g) ((Opens.map q).obj U') ((Opens.map q).obj U')) (g : G)
+    (w : TopCat.of ((Opens.map (U.ofHomRestrictPreimage q)).obj (relativeOpen h))) :
+    (preimageRelativeOpenIso q h).hom
+        (((Opens.map (U.ofHomRestrictPreimage q)).obj (relativeOpen h)).restrictAction
+          (Y := TopCat.of ((Opens.map q).obj U)) (((Opens.map q).obj U).restrictAction ρ hW)
+          (mapsTo_relativeOpen_opensRestrictAction ((Opens.map q).monotone h) ρ hW hW') g w) =
+      ((Opens.map q).obj U').restrictAction ρ hW' g ((preimageRelativeOpenIso q h).hom w) := by
+  rw [preimageRelativeOpenIso_def]
+  exact relativeOpenIso_hom_opensRestrictAction ((Opens.map q).monotone h) ρ hW hW' g w
 
 end TopologicalSpace.Opens
 
