@@ -59,6 +59,9 @@ and the triple is a Weinstein structure.
   (`SymplecticGeometry.prod_imInnerSymplecticForm_modelHandleField_add`). The criterion
   `TauCeti.SymplecticForm.isLiouvilleVectorField_constSmooth` of
   `Liouville/VectorField.lean`, applied here, turns this identity into the Liouville property.
+* `SymplecticGeometry.mextDeriv_interior_modelHandleField`: the one-form `ι_X σ` of the handle
+  field is a primitive of the constant form, by Cartan's formula for the closed form `σ`
+  (`TauCeti.isLiouvilleVectorField_iff_mextDeriv_interior_eq`).
 * `SymplecticGeometry.mvfderiv_modelHandle_modelHandleField`:
   `d(bt - as)_p (A p) = 2 a s + 4 b |y|² + b |w|²`.
 * `SymplecticGeometry.isGradientLike_modelHandle_modelHandleField`: the handle field is
@@ -277,6 +280,23 @@ theorem isLiouvilleVectorField_modelHandleField :
           TangentSpace 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) p) :=
   SymplecticForm.isLiouvilleVectorField_constSmooth _
     prod_imInnerSymplecticForm_modelHandleField_add
+
+/-- **The handle primitive.** The one-form `ι_X σ`, for the handle field `X` and the constant
+form `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` on `ℂᵏ × ℂᵐ`, is a primitive of `σ`: `d(ι_X σ) = σ`. -/
+theorem mextDeriv_interior_modelHandleField :
+    mextDeriv (RoughForm.interior
+      (fun p ↦ modelHandleField k m p :
+        (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) →
+          TangentSpace 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) p)
+      ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin k))).prod
+        (imInnerSymplecticForm (EuclideanSpace ℂ (Fin m)))).constSmooth.val) =
+      ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin k))).prod
+        (imInnerSymplecticForm (EuclideanSpace ℂ (Fin m)))).constSmooth.val :=
+  (isLiouvilleVectorField_iff_mextDeriv_interior_eq
+    ((SmoothForm.contMDiff _).mdifferentiable (by simp))
+    ((contMDiff_modelHandleField (n := ∞)).mdifferentiable (by simp))
+    ((SmoothForm.isClosed_def _).1 (SymplecticForm.isSymplectic_constSmooth _).isClosed)).1
+    isLiouvilleVectorField_modelHandleField
 
 /-! ### The gradient-like property -/
 
