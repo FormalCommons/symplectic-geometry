@@ -120,14 +120,12 @@ the point of centred coordinate `w` of `e`, and applies to it the change of fram
 `nodeFrameChange` at `w`. -/
 def sphereNodeFrameReading (u : SobolevProduct F 𝒜 r) (w : ℂ) : F :=
   nodeFrameChange 𝒜 hr Ψ e he i w ((𝒜 ⟨_, he⟩).coord i
-    (SobolevSection.toSection (u.2.1 ⟨_, he⟩))
-    ((𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2))
+    (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (sphereNodeChartCoord 𝒜 e he i w))
 
 theorem sphereNodeFrameReading_def (u : SobolevProduct F 𝒜 r) (w : ℂ) :
     sphereNodeFrameReading 𝒜 r hr Ψ e he i u w =
       nodeFrameChange 𝒜 hr Ψ e he i w ((𝒜 ⟨_, he⟩).coord i
-        (SobolevSection.toSection (u.2.1 ⟨_, he⟩))
-        ((𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) :=
+        (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (sphereNodeChartCoord 𝒜 e he i w)) :=
   (rfl)
 
 variable [Fact (2 < r)]
@@ -156,9 +154,10 @@ def sphereNodeFrameReadingₗ {s : Set ℂ}
     (hs : ∀ w ∈ s, ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
     SobolevProduct F 𝒜 r →ₗ[ℝ] s → F :=
   (LinearMap.pi fun w : s ↦ (nodeFrameChange 𝒜 hr Ψ e he i w).toLinearMap ∘ₗ LinearMap.proj w) ∘ₗ
-    SobolevSection.coordCompₗ (.of_finrank_lt (by
+    SobolevSection.coordCompₗ (φ := sphereNodeChartCoord 𝒜 e he i) (.of_finrank_lt (by
         rw [Complex.finrank_real_complex]; exact_mod_cast (Fact.out : 2 < r))) i
-      (fun w hw ↦ (𝒜 ⟨_, he⟩).mem_image.2 ⟨_, hs w hw, rfl⟩) ∘ₗ
+      (fun w hw ↦ (𝒜 ⟨_, he⟩).mem_image.2
+        ⟨_, hs w hw, (sphereNodeChartCoord_def 𝒜 e he i w).symm⟩) ∘ₗ
     (LinearMap.proj (⟨_, he⟩ : {a : x.domain.V // a ∉ range x.domain.cylinders}) ∘ₗ
       LinearMap.fst ℝ _ _ ∘ₗ LinearMap.snd ℝ _ _)
 
@@ -169,7 +168,8 @@ theorem sphereNodeFrameReadingₗ_apply {s : Set ℂ}
     sphereNodeFrameReadingₗ 𝒜 r hr Ψ e he i hs u w =
       sphereNodeFrameReading 𝒜 r hr Ψ e he i u w := by
   delta sphereNodeFrameReadingₗ
-  rw [sphereNodeFrameReading_def, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.pi_apply,
+  rw [sphereNodeFrameReading_def, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.pi_apply,
     LinearMap.comp_apply, LinearMap.proj_apply, ContinuousLinearMap.coe_coe]
   -- `rw` cannot match `coordCompₗ_apply` here, as the flag point of `e` is stated for the moved
   -- domain; the lemma closes the goal once the projections of `u` are applied.
@@ -204,7 +204,7 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
   -- `F` is finite-dimensional, as `Ψ` identifies it with `E`.
   have : FiniteDimensional ℝ F :=
     (Ψ ((0 : x.GluingParam).centeredIncl hr e 0)).symm.toLinearEquiv.finiteDimensional
-  set φ := sphereNodeChartCoord 𝒜 e he i with hφ
+  set φ := sphereNodeChartCoord 𝒜 e he i
   set T := nodeFrameChange 𝒜 hr Ψ e he i
   -- The reading in the chart, along the chart point `φ`, which is a chart of the disc.
   have hBW := closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom
@@ -234,7 +234,7 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
   obtain ⟨hc, hD, hDm, hDn, hb⟩ := hC₂ u
   have hv : sphereNodeFrameReading 𝒜 r hr Ψ e he i u =
       fun w ↦ T w ((𝒜 ⟨_, he⟩).coord i (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (φ w)) :=
-    funext fun w ↦ by rw [hφ, sphereNodeChartCoord_def, sphereNodeFrameReading_def]
+    funext (sphereNodeFrameReading_def 𝒜 r hr Ψ e he i u)
   rw [hv]
   exact ⟨hc, hD, hDm, hDn, fun w hw ↦ (enorm_le_coe_mul_enorm_iff _ _ _).1 (hb w hw)⟩
 
