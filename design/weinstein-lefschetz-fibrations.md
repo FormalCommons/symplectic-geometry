@@ -233,7 +233,7 @@ field and the function $f\circ\mathrm{pr}_1+g\circ\mathrm{pr}_2$.
   $k\ge1$) and
   `IsWeinsteinDomain.exists_isAbstractWeinsteinLefschetzFibration_of_fibre`:
   the agreement with the plan's fibre, Decision 1.
-- `isAbstractWeinsteinLefschetzFibration_zero`: an example for $k=0$, a
+- `isAbstractWeinsteinLefschetzFibration_dim_zero`: an example for $k=0$, a
   finite discrete $M_0$ with one cycle through two points; and
   `IsAbstractWeinsteinLefschetzFibration.of_isEmpty`, no cycles.
 
