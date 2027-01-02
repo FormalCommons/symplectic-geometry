@@ -648,8 +648,7 @@ theorem exists_localStableDisc_continuousLinearEquiv_isHessianStrictAntiRadius {
     rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
     nlinarith [norm_nonneg L', hρ'.1]
   refine ⟨D, L, ρ', _, fun u ↦ ?_, hρ', hdec, hs, fun u ↦ ?_⟩
-  · rw [criticalHessian_def]
-    exact hL u
+  · exact hL u
   · exact mem_ball_zero_iff.2 (norm_smul_apply_coe_sphere_lt (L := L') hs.le hsL u)
 
 /-- **A sphere in the local stable disc crossed once by each orbit.** Let `(ω, X, f)` be a
@@ -697,9 +696,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
   set e := extChartAt 𝓘(ℝ, E) p
   set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
   set L' : V →L[ℝ] S := L.toContinuousLinearMap
-  have hHL (v : V) : -criticalHessian 𝓘(ℝ, E) f p (L' v : E) (L' v : E) = ‖v‖ ^ 2 := by
-    rw [criticalHessian_def]
-    exact hL v
+  have hHL (v : V) : -criticalHessian 𝓘(ℝ, E) f p (L' v : E) (L' v : E) = ‖v‖ ^ 2 := hL v
   -- An open neighbourhood `W` of `p` whose points in the stable set lie on the disc.
   set W : Set M := O ∩ e.source
   have hWo : IsOpen W := hO.inter (isOpen_extChartAt_source p)
