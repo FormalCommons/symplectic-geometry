@@ -99,20 +99,20 @@ open CategoryTheory TauCeti HomologicalComplex PLCell
 /-- The inclusion of the unit circle into `ULift ℂ`, as a map of pairs from
 $(S, \emptyset)$ to $(\mathbb C, \mathbb C \setminus 0)$. -/
 def unitCircleIncl :
-    TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle)) ⟶
+    TopPair.ofSubsetEmpty (ULift.{u} Circle) ⟶
       TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)) :=
   TopPair.ofSubsetMap (TopCat.ofHom ⟨fun z ↦ ⟨(z.down : ℂ)⟩, by fun_prop⟩) (Set.mapsTo_empty _ _)
 
 /-- The map of pairs from $(S, \emptyset)$ to the point with empty subspace. -/
 def unitCircleToPoint :
-    TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle)) ⟶
-      TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1}) :=
+    TopPair.ofSubsetEmpty (ULift.{u} Circle) ⟶
+      TopPair.ofSubsetEmpty PUnit.{u + 1} :=
   TopPair.ofSubsetMap (TopCat.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩) (Set.mapsTo_empty _ _)
 
 /-- The point `0` of `ULift ℂ`, as a map of pairs from the point with empty subspace to
 $(\mathbb C, \mathbb C \setminus 0)$. -/
 def pointToZero :
-    TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1}) ⟶
+    TopPair.ofSubsetEmpty PUnit.{u + 1} ⟶
       TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)) :=
   TopPair.ofSubsetMap (TopCat.ofHom ⟨fun _ ↦ 0, continuous_const⟩) (Set.mapsTo_empty _ _)
 
@@ -137,21 +137,21 @@ theorem pointToZero_fst :
 
 /-- On ambient spaces, the inclusion of the unit circle sends `z` to `z`. -/
 theorem unitCircleIncl_fst_apply
-    (z : (TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle))).fst) :
+    (z : (TopPair.ofSubsetEmpty (ULift.{u} Circle)).fst) :
     TopPair.Hom.fst unitCircleIncl.{u} z = (⟨(z.down : ℂ)⟩ : ULift.{u} ℂ) := by
   rw [unitCircleIncl_fst]
   exact TopCat.ofHom_apply _ _
 
 /-- On ambient spaces, the map to the point sends every point to the point. -/
 theorem unitCircleToPoint_fst_apply
-    (z : (TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle)) (∅ : Set (ULift.{u} Circle))).fst) :
+    (z : (TopPair.ofSubsetEmpty (ULift.{u} Circle)).fst) :
     TopPair.Hom.fst unitCircleToPoint.{u} z = PUnit.unit := by
   rw [unitCircleToPoint_fst]
   exact TopCat.ofHom_apply _ _
 
 /-- On ambient spaces, the map from the point sends it to `0`. -/
 theorem pointToZero_fst_apply
-    (x : (TopPair.ofSubset (X := TopCat.of PUnit.{u + 1}) (∅ : Set PUnit.{u + 1})).fst) :
+    (x : (TopPair.ofSubsetEmpty PUnit.{u + 1}).fst) :
     TopPair.Hom.fst pointToZero.{u} x = (0 : ULift.{u} ℂ) := by
   rw [pointToZero_fst]
   exact TopCat.ofHom_apply _ _
@@ -225,14 +225,12 @@ def modelThomCycle :
         (ModuleCat.of R R)).X 2 :=
   -(((unitCircleHomotopy.{u}.singularChainComplexMap
         (ModuleCat.of R R)).hom 1 2).hom.toAddMonoidHom.comp <|
-      (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-          (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+      (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
         (ModuleCat.of R R)).f 1).hom.toAddMonoidHom.comp
         (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩)) +
     (((TopPair.singularChainComplexMap pointToZero.{u}
         (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp <|
-      (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-          (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+      (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
         (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp
         (orbitCyclePointChain R (TopCat.of PUnit.{u + 1})))
 
@@ -241,12 +239,10 @@ variable {R}
 theorem modelThomCycle_apply (w : circle.orientation ⊤) :
     modelThomCycle R w =
       -(unitCircleHomotopy.{u}.singularChainComplexMap (ModuleCat.of R R)).hom 1 2
-          (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-              (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+          (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
             (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) +
         (TopPair.singularChainComplexMap pointToZero.{u} (ModuleCat.of R R)).f 2
-          (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-              (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+          (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
             (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w)) :=
   (rfl)
 
@@ -258,11 +254,9 @@ theorem d_modelThomCycle (w : circle.orientation ⊤) :
       (ModuleCat.of R R)).d 2 1 (modelThomCycle R w) = 0 := by
   refine (TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f (ModuleCat.of R R)
     unitCircleHomotopy (n := 1)
-    (((TopPair.ofSubset (X := TopCat.of (ULift.{u} Circle))
-        (∅ : Set (ULift.{u} Circle))).singularChainComplexπ
+    (((TopPair.ofSubsetEmpty (ULift.{u} Circle)).singularChainComplexπ
       (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w))
-    (((TopPair.ofSubset (X := TopCat.of PUnit.{u + 1})
-        (∅ : Set PUnit.{u + 1})).singularChainComplexπ
+    (((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularChainComplexπ
       (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w))
     ((Hom.comm_apply _ 1 0 _).trans <| by
       exact (congrArg _ (singularChains_d_orbitCycle (Y := TopCat.of (ULift.{u} Circle)) (R := R)

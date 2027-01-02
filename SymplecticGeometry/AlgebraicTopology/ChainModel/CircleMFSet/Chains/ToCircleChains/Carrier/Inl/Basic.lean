@@ -112,7 +112,7 @@ variable {Y : CircleMFSet.{0}} (P : CirclePair.{0})
 /-- The first component $\psi$ of the pair of `σ` and $e_i$, as a map of pairs from the total cell
 with empty subspace to the Borel total pair of `P`. -/
 private def totalCellPairMap :
-    TopPair.ofSubset (X := TopCat.of (Y.circleCell i).total) (∅ : Set (Y.circleCell i).total) ⟶
+    TopPair.ofSubsetEmpty (Y.circleCell i).total ⟶
       CirclePair.forget.obj (total.obj P) :=
   TopPair.ofSubsetLift (TopCat.ofHom (X := TopCat.of (Y.circleCell i).total)
     (Y := ((circleBorel.total ⋙ CirclePair.forget).obj P).fst)
@@ -155,25 +155,25 @@ along the first projection (`modelThomCapMap`), read in degree `m`
 (`radialThomCapChain_apply`). -/
 def radialThomCapChain (m : ℕ) :
     ((singularChains R).obj (TopCat.of (Y.circleCell i).total)).X (m + 1) ⟶
-      ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+      ((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
         (ModuleCat.of R R)).X m :=
-  ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
+  ((TopPair.ofSubsetEmpty (Y.circleCell i).total).singularChainComplexπ
       (ModuleCat.of R R)).f (m + 1) ≫
     ((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
       (m + 1) (m + 2) ≫
     (modelThomCapMap P e σ R).f (m + 2) ≫
-    (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+    (((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
       (ModuleCat.of R R)).extendXIso (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
         (by simp)).hom
 
 theorem radialThomCapChain_def (m : ℕ) :
     radialThomCapChain P e σ R m =
-      ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
+      ((TopPair.ofSubsetEmpty (Y.circleCell i).total).singularChainComplexπ
           (ModuleCat.of R R)).f (m + 1) ≫
         ((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
           (m + 1) (m + 2) ≫
         (modelThomCapMap P e σ R).f (m + 2) ≫
-        (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+        (((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
           (ModuleCat.of R R)).extendXIso (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
             (by simp)).hom :=
   (rfl)
@@ -184,13 +184,13 @@ forward along the first projection, read in degree `m`. -/
 theorem radialThomCapChain_apply (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.circleCell i).total)).X (m + 1)) :
     radialThomCapChain P e σ R m x =
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+      (((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
         (ModuleCat.of R R)).extendXIso (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
           (by simp)).hom
         ((modelThomCapMap P e σ R).f (m + 2)
           (((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
             (m + 1) (m + 2)
-            (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
+            (((TopPair.ofSubsetEmpty (Y.circleCell i).total).singularChainComplexπ
               (ModuleCat.of R R)).f (m + 1) x))) :=
   (rfl)
 
@@ -251,7 +251,7 @@ theorem thomComparisonHomotopy_hom_map_totalCell (m : ℕ)
         (((singularChains R).map (TopCat.ofHom
           (ContinuousMap.fst.comp (σ.pair (e.val i)).map))).f (m + 1) x)) =
       (TopPair.singularChainComplexMap (totalCellPairMap P e σ) (ModuleCat.of R R)).f (m + 1)
-        (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
+        (((TopPair.ofSubsetEmpty (Y.circleCell i).total).singularChainComplexπ
           (ModuleCat.of R R)).f (m + 1) x) := by
     rw [← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, ← Functor.map_comp, ← hψ]
     exact TopPair.singularChainComplexπ_f_singularChains_map_f_apply (totalCellPairMap P e σ) x
@@ -288,8 +288,7 @@ def radialThomCapFundamentalChain
     (w : PLCell.circle.orientation ⊤) {n : ℕ}
     (f : C(PLCell.simplex.{0} n, MulAction.orbitRel.Quotient Circle E))
     (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩) :
-    ((TopPair.ofSubset
-      (∅ : Set (TopCat.of ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainComplex
+    ((TopPair.ofSubsetEmpty ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)).singularChainComplex
         (ModuleCat.of R R)).X n :=
   radialThomCapChain P e σ R n (totalFundamentalChain τ hτ R w f)
 
