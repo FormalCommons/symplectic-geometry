@@ -8,12 +8,9 @@ module
 public import SymplecticGeometry.Analysis.Complex.HolomorphicTwoJet
 public import SymplecticGeometry.Geometry.Manifold.Complex.Transversality.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviMetricChart
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Analysis.InnerProductSpace.UnitaryFrame
-import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
@@ -59,7 +56,7 @@ for each `p ∈ K` a holomorphic chart `ψ` on the ball of radius `r₁` in
 
 Each chart is one of finitely many fixed holomorphic charts covering `K`, read through a
 complex-affine map `z ↦ z₀ + A z`
-(`SymplecticGeometry.exists_partialDiffeomorph_eq_extChartAt_symm_affine`). Here `A` is a unitary
+(`PartialDiffeomorph.exists_eq_extChartAt_symm_affine`). Here `A` is a unitary
 frame of `g_φ` at `p` read in the fixed chart (`ContinuousLinearMap.exists_unitaryFrame`),
 adapted to `dφ_p` when `φ p = 0` (`ContinuousLinearMap.exists_unitaryFrame_adapted`). The bounds
 on the metric and on `φ` in the fixed charts, uniform over `K`, come from
@@ -115,52 +112,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
-omit [FiniteDimensional ℂ E] in
-/-- **A holomorphic chart read through a complex-affine map.** Let `e` be the holomorphic chart of
-`M` at `x₀`, `A : F ≃L[ℂ] E` a complex-linear isomorphism, `w₀ : E`, and `U ⊆ F` open with
-`A z + w₀` in the target of `e` for `z ∈ U`. Then `z ↦ e.symm (A z + w₀)` is a smooth partial
-diffeomorphism `ψ` from `F` to `M` with source `U`; it is holomorphic on `U`, and its real
-differential at `z ∈ U` is that of `e.symm` at `A z + w₀` composed with `A`. -/
-theorem exists_partialDiffeomorph_eq_extChartAt_symm_affine (x₀ : M) (A : F ≃L[ℂ] E) (w₀ : E)
-    {U : Set F} (hU : IsOpen U)
-    (hUt : ∀ z ∈ U, A z + w₀ ∈ (extChartAt 𝓘(ℂ, E) x₀).target) :
-    ∃ ψ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M ∞, ψ.source = U ∧
-      (∀ z, ψ z = (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀)) ∧
-      ContMDiffOn 𝓘(ℂ, F) 𝓘(ℂ, E) ∞ ψ U ∧
-      ∀ z ∈ U, ∀ v : F, mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ψ z v =
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀) (A v) := by
-  have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
-  let Aℝ : F ≃L[ℝ] E := { A.toLinearEquiv.restrictScalars ℝ with
-    continuous_toFun := A.continuous, continuous_invFun := A.symm.continuous }
-  let Φ : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, F) M F ∞ :=
-    ((extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ x₀).transSubRight w₀).trans
-      (ContinuousLinearEquiv.toPartialDiffeomorph (n := ∞) Aℝ.symm)
-  have hAℝ (z : F) : Aℝ z = A z := rfl
-  have hcoe : ⇑(Φ.symm.restrOpen U hU) = fun z ↦ (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀) := by
-    ext z
-    simp [Φ, hAℝ]
-  have haff : ContDiff ℂ ∞ fun z : F ↦ A z + w₀ := A.contDiff.add contDiff_const
-  refine ⟨Φ.symm.restrOpen U hU, ?_, fun z ↦ congrFun hcoe z, ?_, fun z hz v ↦ ?_⟩
-  · rw [PartialDiffeomorph.restrOpen_source, inter_eq_right]
-    intro z hz
-    have := hUt z hz
-    simpa [Φ, hAℝ, extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ] using this
-  · rw [show ⇑(Φ.symm.restrOpen U hU) = _ from hcoe]
-    exact (contMDiffOn_extChartAt_symm x₀).comp haff.contMDiff.contMDiffOn
-      (fun z hz ↦ hUt z hz)
-  · rw [show ⇑(Φ.symm.restrOpen U hU) = _ from hcoe]
-    have hg : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀) := by
-      rw [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
-      refine mdifferentiableAt_extChartAt_symm ?_
-      rw [← extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
-      exact hUt z hz
-    have hf : HasFDerivAt (fun z : F ↦ A z + w₀) ((A : F →L[ℂ] E).restrictScalars ℝ) z :=
-      ((A : F →L[ℂ] E).restrictScalars ℝ).hasFDerivAt.add_const w₀
-    rw [show (fun z ↦ (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀)) =
-      (extChartAt 𝓘(ℂ, E) x₀).symm ∘ fun z : F ↦ A z + w₀ from rfl,
-      mfderiv_comp z hg hf.differentiableAt.mdifferentiableAt, mfderiv_eq_fderiv, hf.fderiv]
-    exact ContinuousLinearMap.comp_apply _ _ _
-
 variable [T2Space M]
 
 /-- **Normalized holomorphic charts at the points of a compact set.** Let `φ` be a smooth real
@@ -211,27 +162,32 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
   set ℓ := fderiv ℝ (φ ∘ e.symm) z₀
   have hpe : p ∈ e.source := by rw [he, extChartAt_source]; exact hKs i hpi
   have hz₀t : z₀ ∈ e.target := e.map_source hpe
+  have hep : e.symm z₀ = p := e.left_inv hpe
   -- The properties of the form `G z₀` that a unitary frame needs.
-  have hsymm : ∀ u v, G z₀ u v = G z₀ v u := fun u v ↦ by
-    exact (hG₀ u v).symm.trans (((isSymm_leviMetric φ p).eq _ _).trans (hG₀ v u))
-  have hI : ∀ u v, G z₀ (Complex.I • u) (Complex.I • v) = G z₀ u v := fun u v ↦ by
-    simp only [G, leviMetricInChart_apply, leviForm_I_smul_I_smul]
+  have hsymm : ∀ u v, G z₀ u v = G z₀ v u := leviMetricInChart_comm φ hz₀t
+  have hI : ∀ u v, G z₀ (Complex.I • u) (Complex.I • v) = G z₀ u v :=
+    leviMetricInChart_I_smul_I_smul φ i z₀
   have hlow : ∀ v, c * ‖v‖ ^ 2 ≤ G z₀ v v := fun v ↦ ((hz z₀ (mem_closedBall_self hr.le)).1 v).1
   have hpos : ∀ v, v ≠ 0 → 0 < G z₀ v v := fun v hv ↦
     (by positivity : 0 < c * ‖v‖ ^ 2).trans_le (hlow v)
-  -- The differential of the inverse chart at `z₀`, and the chain rule for `φ`.
+  -- The real differential `De` of the inverse chart at `z₀` is the complex-linear isomorphism
+  -- `Dec`, the complex differential. The tangent spaces of `E` are `E` by definition; both are
+  -- typed as maps of `E`, so that they compose with `A` and apply to vectors of `E`.
   set De := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z₀
-  have hDe : De.IsInvertible := by
-    simp only [De, he, extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ] at hz₀t ⊢
-    exact isInvertible_mfderiv_extChartAt_symm hz₀t
-  have hmde : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z₀ := by
-    simp only [he, extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ] at hz₀t ⊢
-    exact mdifferentiableAt_extChartAt_symm hz₀t
-  have hep : e.symm z₀ = p := e.left_inv hpe
+  obtain ⟨Dec, hDec⟩ : ∃ Dec : E ≃L[ℂ] E,
+      (Dec : E →L[ℂ] E) = mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) e.symm z₀ :=
+    isInvertible_mfderiv_extChartAt_symm (I := 𝓘(ℂ, E)) hz₀t
+  have hDeDec (v : E) : De v = Dec v := by
+    rw [(mdifferentiableAt_extChartAt_symm hz₀t).mfderiv_modelWithCornersSelf_restrictScalars_apply
+      ℝ, ← hDec]
+    -- The two sides differ only in the coercion of `Dec` through the tangent spaces.
+    rfl
+  have hDe : De.IsInvertible := ⟨Dec.restrictScalars ℝ, ContinuousLinearMap.ext fun v ↦
+    (hDeDec v).symm⟩
+  have hφp : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (e.symm z₀) :=
+    φ.contMDiff.mdifferentiableAt (by simp)
   have hchain : ∀ u, mvfderiv 𝓘(ℝ, E) φ p (De u) = ℓ u := fun u ↦ by
-    have h := mvfderiv_comp_apply z₀
-      ((φ.contMDiff.mdifferentiableAt (by simp)) : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ (e.symm z₀))
-      hmde u
+    have h := mvfderiv_comp_apply z₀ hφp (mdifferentiableAt_of_isInvertible_mfderiv hDe) u
     rw [hep, mvfderiv_eq_fderiv] at h
     exact h.symm
   -- The unitary frame, adapted to `ℓ` at points of the level.
@@ -242,12 +198,8 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     by_cases hp0 : φ p = 0
     · have hℓ0 : ℓ ≠ 0 := fun h ↦
           isRegularPoint_iff_mvfderiv_ne_zero.1 (h0.isRegularPoint hp0) <| by
-        obtain ⟨Deq, hDeq⟩ := hDe
-        ext w
-        have := hchain (Deq.symm w)
-        rw [h, ← hDeq] at this
-        erw [Deq.apply_symm_apply] at this
-        exact this
+        rw [← hep, ← mvfderiv_comp_eq_zero_iff_of_isInvertible hφp hDe, mvfderiv_eq_fderiv]
+        exact h
       obtain ⟨A, a, ha, hgr, hA, hAℓ⟩ :=
         ContinuousLinearMap.exists_unitaryFrame_adapted hE hsymm hI hpos hℓ0
       exact ⟨A, hA, fun _ ↦ ⟨a, ha, hgr, hAℓ⟩⟩
@@ -256,8 +208,7 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
   have hAn : ‖(A : EuclideanSpace ℂ (Option τ) →L[ℂ] E)‖ ≤ k :=
     ContinuousLinearMap.opNorm_le_of_re_inner (fun v ↦ hA v v) hc hlow
   have hAv (v : EuclideanSpace ℂ (Option τ)) : ‖A v‖ ≤ k * ‖v‖ :=
-    ((A : EuclideanSpace ℂ (Option τ) →L[ℂ] E).le_opNorm v).trans
-      (mul_le_mul_of_nonneg_right hAn (norm_nonneg v))
+    ContinuousLinearMap.le_of_opNorm_le _ hAn v
   have hball : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) (√c * r),
       A z + z₀ ∈ closedBall z₀ r := fun z hz' ↦ by
     rw [mem_closedBall, dist_eq_norm, add_sub_cancel_right]
@@ -265,23 +216,19 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     rw [mem_ball_zero_iff] at hz'
     rw [hk_def, inv_mul_le_iff₀ (by positivity)]
     exact hz'.le
-  obtain ⟨ψ, hψs, hψ, hψh, hψd⟩ := exists_partialDiffeomorph_eq_extChartAt_symm_affine i A z₀
+  obtain ⟨ψ, hψs, hψ, hψh, hψd⟩ := PartialDiffeomorph.exists_eq_extChartAt_symm_affine i A z₀
     isOpen_ball fun z hz' ↦ hU (hball z hz')
   have hL' : L ≤ L' := le_max_left _ _
   have hL'0 : 0 ≤ L' := le_max_right _ _
   have h0b : (0 : EuclideanSpace ℂ (Option τ)) ∈ ball 0 (√c * r) := mem_ball_self (by positivity)
   have hψ0 (v : EuclideanSpace ℂ (Option τ)) :
       mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ 0 v = De (A v) := by
-    have h := hψd 0 h0b v
-    rw [map_zero, zero_add] at h
-    exact h
+    rw [hψd 0 h0b v, map_zero, zero_add]
   refine ⟨ψ, hψs, by rw [hψ, map_zero, zero_add, hep], hψh, fun z hz' v w ↦ ?_, fun hp0 ↦ ?_⟩
   · -- The metric read in `ψ`.
     have hzt := hU (hball z hz')
-    have hAz : ‖A z‖ ≤ k * ‖z‖ := hAv z
-    erw [hψd z hz' v, hψd z hz' w, hψ z, leviMetric_mfderiv_extChartAt_symm φ hzt]
-    rw [← hA v w, show G (A z + z₀) (A v) (A w) - G z₀ (A v) (A w) =
-      (G (A z + z₀) - G z₀) (A v) (A w) by simp]
+    rw [hψd z hz' v, hψd z hz' w, hψ z, leviMetric_mfderiv_extChartAt_symm φ hzt, ← hA v w,
+      show ∀ B B' : E →L[ℝ] E →L[ℝ] ℝ, ∀ x y, B x y - B' x y = (B - B') x y by simp]
     have hGl := (hz _ (hball z hz')).2.1
     rw [add_sub_cancel_right] at hGl
     calc |(G (A z + z₀) - G z₀) (A v) (A w)|
@@ -289,7 +236,7 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
           rw [← Real.norm_eq_abs]; exact ContinuousLinearMap.le_opNorm₂ _ _ _
       _ ≤ (L' * (k * ‖z‖)) * (k * ‖v‖) * (k * ‖w‖) := by
           gcongr
-          · exact hGl.trans (mul_le_mul hL' hAz (norm_nonneg _) hL'0)
+          · exact hGl.trans (mul_le_mul hL' (hAv z) (norm_nonneg _) hL'0)
           · exact hAv v
           · exact hAv w
       _ = L' * k ^ 3 * ‖z‖ * ‖v‖ * ‖w‖ := by ring
@@ -297,30 +244,25 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
           gcongr
           exact le_add_of_nonneg_right (by positivity)
   obtain ⟨a, ha, hgr, hAℓ⟩ := hAℓ hp0
+  -- The differential of `ψ` at `0` is the complex-linear isomorphism `A.trans Dec`.
+  have hDc (v : EuclideanSpace ℂ (Option τ)) :
+      mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ 0 v = A.trans Dec v := by
+    rw [hψ0, hDeDec]
+    exact (A.trans_apply Dec v).symm
   have hdφ (v : EuclideanSpace ℂ (Option τ)) :
-      mvfderiv 𝓘(ℝ, E) φ p (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ 0 v) =
-        a * (v none).re := by
-    erw [hψ0, hchain, hAℓ]
+      mvfderiv 𝓘(ℝ, E) φ p (A.trans Dec v) = a * (v none).re := by
+    rw [ContinuousLinearEquiv.trans_apply, ← hDeDec]
+    exact (hchain _).trans (hAℓ v)
   refine ⟨a, ha, ?_, fun z hz' ↦ ?_, ?_⟩
   · -- The `g_φ`-norm of `dφ_p` is the one of `ℓ` for `G z₀`.
-    obtain ⟨Deq, hDeq⟩ := hDe
     convert hgr using 1
     ext t
     constructor
     · rintro ⟨w, hw, rfl⟩
-      refine ⟨Deq.symm w, ?_, ?_⟩
-      · have hw' : De (Deq.symm w) = w := by rw [← hDeq]; exact Deq.apply_symm_apply w
-        change G z₀ _ _ ≤ 1
-        rw [← hG₀]
-        erw [hw']
-        exact hw
-      · rw [← hchain]
-        exact congrArg _ (by rw [← hDeq]; exact Deq.apply_symm_apply w)
+      obtain ⟨u, rfl⟩ : ∃ u, De u = w := ⟨Dec.symm w, (hDeDec _).trans (Dec.apply_symm_apply w)⟩
+      exact ⟨u, (hG₀ u u).symm.le.trans hw, (hchain u).symm⟩
     · rintro ⟨u, hu, rfl⟩
-      refine ⟨De u, ?_, hchain u⟩
-      change leviMetric φ p _ _ ≤ 1
-      erw [hG₀]
-      exact hu
+      exact ⟨De u, (hG₀ u u).le.trans hu, hchain u⟩
   · -- `φ` read in `ψ`.
     have hrem := (hz _ (hball z hz')).2.2
     rw [add_sub_cancel_right, hAℓ, hp0, sub_zero] at hrem
@@ -335,29 +277,11 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
           exact le_add_of_nonneg_left (by positivity)
   · -- The differential of `ψ` at `0` maps the hyperplane `{v none = 0}` onto the complex
     -- tangencies.
-    have hhol : MDifferentiableAt 𝓘(ℂ, EuclideanSpace ℂ (Option τ)) 𝓘(ℂ, E) ψ 0 :=
-      (hψh.mdifferentiableOn (by simp) 0 h0b).mdifferentiableAt (isOpen_ball.mem_nhds h0b)
-    let D : EuclideanSpace ℂ (Option τ) →L[ℝ] E :=
-      mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ 0
-    -- `D` is a complex-linear isomorphism, since `ψ` is holomorphic and `D = De ∘ A`.
-    obtain ⟨Deq, hDeq⟩ := hDe
-    have hsurj : Function.Surjective D := fun w ↦ ⟨A.symm (Deq.symm w), by
-      rw [show D (A.symm (Deq.symm w)) = De (A (A.symm (Deq.symm w))) from hψ0 _]
-      erw [A.apply_symm_apply]
-      rw [← hDeq]
-      exact Deq.apply_symm_apply w⟩
-    have hinj : Function.Injective D := by
-      intro v v' h
-      rw [show D v = De (A v) from hψ0 v, show D v' = De (A v') from hψ0 v', ← hDeq] at h
-      exact A.injective (Deq.injective h)
-    let Dc : EuclideanSpace ℂ (Option τ) ≃L[ℂ] E :=
-      (LinearEquiv.ofBijective
-        { toFun := D, map_add' := D.map_add,
-          map_smul' := fun c v ↦ hhol.mfderiv_modelWithCornersSelf_smul ℝ c v }
-        ⟨hinj, hsurj⟩).toContinuousLinearEquiv
-    have h := ContinuousLinearEquiv.image_setOf_apply_none_eq_zero (A := Dc) ha.ne' hdφ
-    change D '' _ = _
-    exact h.trans (Set.ext fun w ↦ mem_levelTangency_iff.symm)
+    have h : A.trans Dec '' {v | v none = 0} = (levelTangency E φ p : Set E) :=
+      (ContinuousLinearEquiv.image_setOf_apply_none_eq_zero (A := A.trans Dec) ha.ne' hdφ).trans
+        (Set.ext fun w ↦ mem_levelTangency_iff.symm)
+    rw [← h]
+    exact Set.image_congr fun v _ ↦ hDc v
 
 end NormalizedCharts
 
