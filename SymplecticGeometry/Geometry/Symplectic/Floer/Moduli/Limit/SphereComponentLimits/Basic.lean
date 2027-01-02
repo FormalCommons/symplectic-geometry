@@ -393,13 +393,10 @@ step `ν` the point of the ghost level of the data from `s` at step `χ ν`. -/
 theorem ghostLevelPoint_compStrictMono (s : MergedTreeSource h.S) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ)
     (w : ℝ × ℝ) (ν : ℕ) :
     (h.compStrictMono hχ).ghostLevelPoint (s.comp χ) (c ∘ χ) (ε ∘ χ) w ν =
-      h.ghostLevelPoint s c ε w (χ ν) := by
-  -- `MergedTreeSource.comp` is not exposed outside `Forest.lean`, so the two sides are not
-  -- equal by `rfl` until `comp_mk` is applied. It takes `erw`: `s.comp χ` is a source of
-  -- `(h.compStrictMono hχ).S`, which is `h.S` only after unfolding `compStrictMono`.
-  obtain ⟨d, c₀, Rd, q⟩ := s
-  erw [MergedTreeSource.comp_mk]
-  rfl
+      h.ghostLevelPoint s c ε w (χ ν) :=
+  -- Not by rewriting with `ghostLevelPoint_def` and `compStrictMono_g`: `s.comp χ` is a source
+  -- of `(h.compStrictMono hχ).S`, whose type is that of `s` only by `compStrictMono_S`.
+  (rfl)
 
 end SphereComponentLimits
 

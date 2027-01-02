@@ -234,7 +234,7 @@ structure MergedTreeSource {k : ℕ} (T : Fin k → BubbleLevelTree 0) : Type wh
 
 /-- A source of points of merged trees read along `χ`: the readings and centres that it carries
 are taken along `χ`, and its component and level are kept. -/
-def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+@[expose] def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
     (s : MergedTreeSource T) : MergedTreeSource T :=
   ⟨s.component, s.level, fun c ν ↦ s.readings c (χ ν), fun c ν ↦ s.centres c (χ ν)⟩
 
@@ -242,6 +242,24 @@ def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ 
 @[simp]
 theorem MergedTreeSource.component_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
     (s : MergedTreeSource T) : (s.comp χ).component = s.component :=
+  (rfl)
+
+/-- A source read along `χ` keeps its level. -/
+@[simp]
+theorem MergedTreeSource.level_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).level = s.level :=
+  (rfl)
+
+/-- The readings of a source read along `χ` are its readings taken along `χ`. -/
+@[simp]
+theorem MergedTreeSource.readings_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).readings = fun c ν ↦ s.readings c (χ ν) :=
+  (rfl)
+
+/-- The centres of a source read along `χ` are its centres taken along `χ`. -/
+@[simp]
+theorem MergedTreeSource.centres_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).centres = fun c ν ↦ s.centres c (χ ν) :=
   (rfl)
 
 @[simp]
@@ -648,7 +666,7 @@ of the levels of `T d` (`BubbleLevelTree.ReadingsAndCentres`), and let `j` be a 
 `i` of a tree `SA z` at a bubbling point in the affine chart, where the composed scales of `i` are
 eventually nonzero, with `fA z j` a child of `fA z i` in `T d`. Let the set of points of a tree
 `Q` of rescaled differences along `φ`, tending to infinity, be in relation with the source
-`⟨d, (fA z i, D.R, D.p)⟩`, with `zQ a₀` the centre `D.p (fA z j)`, and let every other point
+`⟨d, fA z i, D.R, D.p⟩`, with `zQ a₀` the centre `D.p (fA z j)`, and let every other point
 of `Q` be the reading at `fA z i` of the node of a child of `d`, or be far from `zQ a₀` at the
 scale `(SA z).ε' j`. Then for each constant level `xQ` of `Q` above `zQ a₀`, the ratio
 `(SA z).ε' j (φ ν) / εQ xQ (φ ν)` tends to `0`. -/
@@ -690,7 +708,7 @@ theorem IsOutsideChildBubbles.tendsto_ε'_div_scale_of_isAncestor_fB
 and centres of the levels of `T d` (`BubbleLevelTree.ReadingsAndCentres`), and let the image
 `fA z (SA z).root` of the root of a tree `SA z` at a bubbling point in the affine chart be a child
 of the root of `T d`. Let the set of points of a tree `Q` of rescaled differences along `φ`,
-tending to infinity, be in relation with the source `⟨d, ((T d).root, D.R, D.p)⟩`, with
+tending to infinity, be in relation with the source `⟨d, (T d).root, D.R, D.p⟩`, with
 `zQ a₀` the centre `D.p (fA z (SA z).root)`, and let every other point of `Q` be the reading at
 the root of `T d` of the node of a child of `d`, or be far from `zQ a₀` at the scale
 `ε₀A z ν * (SA z).ε' (SA z).root ν`. Then for each constant level `xQ` of `Q` above `zQ a₀`, the

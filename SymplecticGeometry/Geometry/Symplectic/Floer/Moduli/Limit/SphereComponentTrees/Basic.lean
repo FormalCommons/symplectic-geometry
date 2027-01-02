@@ -212,7 +212,7 @@ sets `E a d` of levels of `S d` and embeddings `ιE a d : E a d ↪ R.ι` that k
   `z ∈ Z j`, the readings of the `y a` at a level, or in a neck, of `T`
   (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), and otherwise the `y a`
   themselves; or, in both cases, the points of the merged tree of an `a ∈ A` from a source
-  `⟨d, s⟩` (`IsMergedTreePoint`, for the trajectories `x (ψ ν)`). For readings at a level `c`
+  `s` (`IsMergedTreePoint`, for the trajectories `x (ψ ν)`). For readings at a level `c`
   of `T`, the constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the
   base point `wQ` of the tree of rescaled differences, which is not a bubbling point of `c`;
   for readings in the neck above a level `n`, the value `T.sphere n ∞` and the base point
