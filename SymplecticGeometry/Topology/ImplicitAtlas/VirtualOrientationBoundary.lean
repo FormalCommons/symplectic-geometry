@@ -319,6 +319,45 @@ theorem eq_virtualOrientationSheafBoundaryMap
   rw [← Adjunction.homEquiv_naturality_right_symm, ← Adjunction.homEquiv_naturality_right_symm,
     hf, virtualOrientationSheafBoundaryMap_π]
 
+/-- **The boundary map over a footprint.** For an open `U` of `X` inside the footprint `V_I`, whose
+preimage `U'` in `∂X` lies in the footprint `∂V_I` of the boundary atlas
+(`coe_map_subtypeVal_subset_footprint_boundaryAtlas`), the restriction to `U` of the boundary map
+`virtualOrientationSheafBoundaryMap 𝒜 k`, preceded by the inverse of
+`virtualOrientationSheafFootprintIso 𝒜 k I U`, is the restriction to `U` of the boundary map
+`chartOrientationSheafBoundaryMapPushforward 𝒜 k I` of the chart, followed by the pushforward along
+`U' → U` of the inverse of `virtualOrientationSheafFootprintIso` of the boundary atlas at `I` and
+`U'`. The restriction to `U` of a pushforward along `∂X → X` and the pushforward along `U' → U` of
+the restriction to `U'` are identified by
+`TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`. No sign appears here:
+the sign `(-1)^(dim E_I)` is part of the boundary map of the chart. -/
+@[reassoc]
+theorem
+  virtualOrientationSheafFootprintIso_inv_comp_sheafRestrict_map_virtualOrientationSheafBoundaryMap
+    (I : Finset A) (U : Opens (TopCat.of X)) (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    (𝒜.virtualOrientationSheafFootprintIso k I U hU).inv ≫
+        U.sheafRestrict.map (𝒜.virtualOrientationSheafBoundaryMap k) =
+      U.sheafRestrict.map (𝒜.chartOrientationSheafBoundaryMapPushforward k I) ≫
+        (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage
+          (ofHom (ContinuousMap.subtypeVal bd)) U _).hom.app _ ≫
+        (Sheaf.pushforward _ (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).map
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.virtualOrientationSheafFootprintIso k I
+            ((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U)
+            (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hU)).inv ≫
+        (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage
+          (ofHom (ContinuousMap.subtypeVal bd)) U _).inv.app _ := by
+  rw [← Iso.app_inv, ← Functor.mapIso_inv]
+  simp only [← Category.assoc]
+  rw [Iso.eq_comp_inv, Iso.eq_comp_inv, Functor.mapIso_hom, Iso.app_hom, Category.assoc,
+    Category.assoc, Iso.inv_comp_eq, virtualOrientationSheafFootprintIso_hom,
+    virtualOrientationSheafFootprintIso_hom]
+  -- the comparison between restriction and pushforward is natural in the sheaf
+  have := (Opens.pushforwardCompSheafRestrictIsoRestrictPreimage
+    (ofHom (ContinuousMap.subtypeVal bd)) U (ModuleCat.{w} k)).hom.naturality
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.virtualOrientationSheafπ k I)
+  dsimp only [Functor.comp_map] at this
+  rw [← this, ← Functor.map_comp_assoc, virtualOrientationSheafBoundaryMap_π, Functor.map_comp,
+    Category.assoc]
+
 /-! ### The short exact sequence -/
 
 /-- **The boundary map of the virtual orientation sheaf is an isomorphism on stalks at the

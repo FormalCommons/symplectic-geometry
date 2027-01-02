@@ -76,17 +76,22 @@ ring `ULift ℤ` (`SSetPair.intCastHomologyMap`) is the class of the model cycle
 by the orientation pairs with `x` to the degree `orbitCycleDegree w` of the orbit cycle of `w`:
 the sign is `+1`. -/
 theorem singularKronecker_modelThomGenerator_modelThomCycle (w : circle.orientation ⊤)
-    (x : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomology
+    (x : ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).singularHomology
       (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ))
     (hx : SSetPair.intCastHomologyMap (ULift.{u} ℤ)
-      (TopPair.toSSetPair.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))) 2 x =
-      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+      (TopPair.toSSetPair.obj (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ)))) 2 x =
+      ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).homologyπ 2
         (moduleCatCyclesMk
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+          ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+              ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
             (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))) (n := 2) (modelThomCycle (ULift.{u} ℤ) w)
           1 (ChainComplex.next_nat_succ 1) (d_modelThomCycle w))) :
-    (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularKronecker ℤ 2
+    (((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).singularKronecker ℤ 2
       ((Complex.orientation.map (Fin 2)
         (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv).modelThomGenerator
           (finrank_ulift.trans Complex.finrank_real_complex))).hom x).down =
@@ -107,19 +112,24 @@ variable (K : Type u) [CommRing K]
 `modelThomCycle K w` to the cast to `K` of the degree `orbitCycleDegree w` of the orbit cycle of
 `w`: the sign is `+1`. -/
 theorem singularKronecker_singularCohomologyIntCast_modelThomCycle (w : circle.orientation ⊤) :
-    ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularKronecker K 2
-      ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularCohomologyIntCast K 2
+    ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+        ({0}ᶜ : Set (ULift.{u} ℂ))).singularKronecker K 2
+      ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularCohomologyIntCast K 2
         ((Complex.orientation.map (Fin 2)
           (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv).modelThomGenerator
             (finrank_ulift.trans Complex.finrank_real_complex)))).hom
-      (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+      (((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+          ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
         (ModuleCat.of K K)).homologyπ 2
         (moduleCatCyclesMk
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+          ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+              ({0}ᶜ : Set (ULift.{u} ℂ))).singularChainComplex
             (ModuleCat.of K K)) (n := 2) (modelThomCycle K w)
           1 (ChainComplex.next_nat_succ 1) (d_modelThomCycle w))) =
       (orbitCycleDegree.{u} w : K) := by
-  set P := TopPair.toSSetPair.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))
+  set P := TopPair.toSSetPair.obj (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ))
+      ({0}ᶜ : Set (ULift.{u} ℂ)))
   -- An integral relative cycle whose cast to the ring `ULift ℤ` is the model cycle.
   obtain ⟨z, hz⟩ := SSetPair.exists_intCastChainMap_f_iCycles_eq P 2
     (moduleCatCyclesMk (P.chainComplex (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))) (n := 2)

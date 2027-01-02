@@ -16,6 +16,9 @@ vanishing of its first coordinate, and let `Ψ = e.zeroSliceProdChart hC : V × 
 chart `(v, c) ↦ e⁻¹(v, (e c).2)` (`OpenPartialHomeomorph.zeroSliceProdChart`). This file gives the
 point-set topology of `T` near a point of the slice that `e` sees, read through `Ψ`.
 
+* On its source, `Ψ` lands in the source of `e` and keeps the first coordinate of `e`
+  (`OpenPartialHomeomorph.zeroSliceProdChart_apply_mem_source` and
+  `OpenPartialHomeomorph.apply_zeroSliceProdChart_fst`).
 * A point `c ∈ K` lies in the source of `e` when `D ×ˢ K` lies in the source of `Ψ` for some
   `D ∋ 0` (`OpenPartialHomeomorph.coe_mem_source_of_prod_subset_zeroSliceProdChart_source`).
 * For a point `z` of the slice in the source of `e`, the image under `Ψ` of `D ×ˢ K`, with `D` a
@@ -47,6 +50,19 @@ section Topology
 variable {T V F : Type*} [TopologicalSpace T] [TopologicalSpace V] [Zero V] [TopologicalSpace F]
   (e : OpenPartialHomeomorph T (V × F)) {C : Set T} [Nonempty C]
   (hC : ∀ y ∈ e.source, y ∈ C ↔ (e y).1 = 0)
+
+/-- The chart `OpenPartialHomeomorph.zeroSliceProdChart` sends a point of its source into the
+source of `e`. -/
+theorem zeroSliceProdChart_apply_mem_source {w : V × C}
+    (hw : w ∈ (e.zeroSliceProdChart hC).source) : e.zeroSliceProdChart hC w ∈ e.source := by
+  rw [zeroSliceProdChart_apply]
+  exact e.map_target ((e.mem_zeroSliceProdChart_source hC).1 hw).2
+
+/-- On its source, the chart `OpenPartialHomeomorph.zeroSliceProdChart` keeps the first
+coordinate: the first coordinate of `e` at the image of `(v, c)` is `v`. -/
+theorem apply_zeroSliceProdChart_fst {w : V × C} (hw : w ∈ (e.zeroSliceProdChart hC).source) :
+    (e (e.zeroSliceProdChart hC w)).1 = w.1 := by
+  rw [zeroSliceProdChart_apply, e.right_inv ((e.mem_zeroSliceProdChart_source hC).1 hw).2]
 
 /-- A point `c ∈ K` of the slice lies in the source of `e` when `D ×ˢ K` lies in the source of
 the chart `OpenPartialHomeomorph.zeroSliceProdChart` for some `D ∋ 0`. -/
