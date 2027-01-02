@@ -25,7 +25,7 @@ of the strata and the stratum maps `stratumVirtualComplexMap` of
   `p` (Mathlib's shift).
 * `stratifiedVirtualColumnD o hΓ B p`: the horizontal differential from the column of index `p`
   to that of index `p + 1`, whose components are the shifts of the stratum maps
-  (`ι_stratifiedVirtualColumnD_π`).
+  (`ι_stratifiedVirtualColumnD_π_of_lt`, `ι_stratifiedVirtualColumnD_π_of_not_lt`).
 * `stratifiedVirtualDoubleComplex o hΓ B`: the K-presheaf on `X` of double complexes with these
   columns and differentials, built with `CochainComplex.of` in the category of K-presheaves of
   cochain complexes and `HomologicalComplex.asFunctor`. It has the type of the input of Tau Ceti's
@@ -96,7 +96,7 @@ abbrev stratifiedVirtualColumn (p : ℤ) :
 `p` to that of index `p + 1`. Its component from the piece of `s` to that of `t` is, for `s < t`,
 the shift by `p` of the stratum map `stratumVirtualComplexMap`, followed by the identification of
 the shift by `1` and then by `p` with the shift by `p + 1` (`shiftFunctorAdd'`), and zero
-otherwise (`ι_stratifiedVirtualColumnD_π`). -/
+otherwise (`ι_stratifiedVirtualColumnD_π_of_lt`, `ι_stratifiedVirtualColumnD_π_of_not_lt`). -/
 def stratifiedVirtualColumnD (p : ℤ) :
     stratifiedVirtualColumn o hΓ B p ⟶ stratifiedVirtualColumn o hΓ B (p + 1) :=
   open scoped Classical in
@@ -127,13 +127,36 @@ theorem stratifiedVirtualColumnD_def (p : ℤ) :
           else 0 :=
   (rfl)
 
+/-- The component of `stratifiedVirtualColumnD` from the piece of `s` to that of `t > s` is the
+shift by `p` of the stratum map followed by `shiftFunctorAdd'`. -/
+@[reassoc]
+theorem ι_stratifiedVirtualColumnD_π_of_lt (p : ℤ) (s : {s : S // dim s = p})
+    (t : {t : S // dim t = p + 1}) (hst : s.val < t.val) :
+    biproduct.ι _ s ≫ stratifiedVirtualColumnD o hΓ B p ≫ biproduct.π _ t =
+      Functor.whiskerRight
+          (stratumVirtualComplexMap o hΓ B hst (by rw [s.property, t.property]))
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) p) ≫
+        Functor.whiskerLeft (stratumVirtualComplex o hΓ B t.val)
+          (shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 p (p + 1) (by ring)).inv := by
+  rw [stratifiedVirtualColumnD, biproduct.ι_desc_assoc, biproduct.lift_π]
+  simp only [hst, ↓reduceDIte]
+
+/-- The component of `stratifiedVirtualColumnD` from the piece of `s` to that of `t` vanishes
+unless `s < t`. -/
+@[reassoc]
+theorem ι_stratifiedVirtualColumnD_π_of_not_lt (p : ℤ) (s : {s : S // dim s = p})
+    (t : {t : S // dim t = p + 1}) (hst : ¬s.val < t.val) :
+    biproduct.ι _ s ≫ stratifiedVirtualColumnD o hΓ B p ≫ biproduct.π _ t = 0 := by
+  rw [stratifiedVirtualColumnD, biproduct.ι_desc_assoc, biproduct.lift_π]
+  simp only [hst, ↓reduceDIte]
+
 /-- **The components of the horizontal differential.** The component of
 `stratifiedVirtualColumnD` from the piece of `s` to that of `t` is, for `s < t`, the shift by `p`
-of the stratum map followed by `shiftFunctorAdd'`, and zero otherwise. -/
+of the stratum map followed by `shiftFunctorAdd'`, and zero otherwise. The case split is by any
+decidability instance of `<` on the strata. -/
 @[reassoc]
-theorem ι_stratifiedVirtualColumnD_π (p : ℤ) (s : {s : S // dim s = p})
-    (t : {t : S // dim t = p + 1}) :
-    open scoped Classical in
+theorem ι_stratifiedVirtualColumnD_π [DecidableRel (α := S) (· < ·)] (p : ℤ)
+    (s : {s : S // dim s = p}) (t : {t : S // dim t = p + 1}) :
     biproduct.ι _ s ≫ stratifiedVirtualColumnD o hΓ B p ≫ biproduct.π _ t =
       if hst : s.val < t.val then
         Functor.whiskerRight
@@ -142,7 +165,9 @@ theorem ι_stratifiedVirtualColumnD_π (p : ℤ) (s : {s : S // dim s = p})
           Functor.whiskerLeft (stratumVirtualComplex o hΓ B t.val)
             (shiftFunctorAdd' (CochainComplex (ModuleCat.{u} k) ℤ) 1 p (p + 1) (by ring)).inv
       else 0 := by
-  rw [stratifiedVirtualColumnD, biproduct.ι_desc_assoc, biproduct.lift_π]
+  split_ifs with hst
+  · exact ι_stratifiedVirtualColumnD_π_of_lt o hΓ B p s t hst
+  · exact ι_stratifiedVirtualColumnD_π_of_not_lt o hΓ B p s t hst
 
 include hΓ in
 /-- **The columns are homotopy K-sheaves.** If `X` is Hausdorff and locally compact, the column
