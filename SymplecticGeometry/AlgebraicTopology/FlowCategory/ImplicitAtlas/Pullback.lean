@@ -356,12 +356,17 @@ noncomputable def pullbackCastDimComapIso :
         (𝒜.iUnion_footprint_pullback f s)) :=
   (castDimIso _ _).trans (comapIso _ _ _ _)
 
+open Classical CellLikeStratification in
+lemma pullbackCastDimComapIso_def :
+    𝒜.pullbackCastDimComapIso f s = (castDimIso _ _).trans (comapIso _ _ _ _) :=
+  (rfl)
+
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of `pullbackCastDimComapIso f s` is `FlowModule.iicPullbackOrderIso s`. -/
 @[simp]
 theorem pullbackCastDimComapIso_orderIso :
     (𝒜.pullbackCastDimComapIso f s).orderIso = FlowModule.iicPullbackOrderIso s := by
-  rw [pullbackCastDimComapIso, trans_orderIso, castDimIso_orderIso, comapIso_orderIso,
+  rw [pullbackCastDimComapIso_def, trans_orderIso, castDimIso_orderIso, comapIso_orderIso,
     OrderIso.refl_trans]
 
 open Classical CellLikeStratification in
@@ -377,11 +382,17 @@ noncomputable def pullbackStratIso :
         (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)) :=
   (𝒜.pullbackCastDimComapIso f s).transport _ _ _
 
+open Classical CellLikeStratification in
+lemma pullbackStratIso_def :
+    𝒜.pullbackStratIso f s = (𝒜.pullbackCastDimComapIso f s).transport _ _ _ :=
+  (rfl)
+
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of `pullbackStratIso s` is `FlowModule.iicPullbackOrderIso s`. -/
+@[simp]
 theorem pullbackStratIso_orderIso :
     (𝒜.pullbackStratIso f s).orderIso = FlowModule.iicPullbackOrderIso s := by
-  rw [pullbackStratIso, transport_orderIso, pullbackCastDimComapIso_orderIso]
+  rw [pullbackStratIso_def, transport_orderIso, pullbackCastDimComapIso_orderIso]
 
 end pullback
 
