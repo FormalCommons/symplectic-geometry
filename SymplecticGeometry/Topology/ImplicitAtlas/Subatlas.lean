@@ -570,6 +570,30 @@ theorem relabelCongrIso_thickeningHomeomorph {f' : A' ↪ A} (h : f = f')
   rw [Homeomorph.cast_refl (X := T)]
   exact Iso.refl_thickeningHomeomorph _ I
 
+variable {f} in
+/-- The isomorphisms of isotropy groups of `relabelCongrIso` are the identifications
+`Γ_(f α) ≃* Γ_(f' α)` of `MulEquiv.cast`. -/
+@[simp]
+theorem relabelCongrIso_groupEquiv {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) (α : A') :
+    (𝒜.relabelCongrIso hf h hf').groupEquiv α =
+      MulEquiv.cast (M := Γ) (congrArg (fun g : A' ↪ A ↦ g α) h) := by
+  subst h
+  ext x
+  exact (DFunLike.congr_fun (Iso.refl_groupEquiv (𝒜.relabel f hf) α) x).trans (by simp)
+
+variable {f} in
+/-- The isomorphisms of obstruction spaces of `relabelCongrIso` are the identifications
+`E_(f α) ≃ₗ[ℝ] E_(f' α)` of `LinearEquiv.cast`. -/
+@[simp]
+theorem relabelCongrIso_obstructionEquiv {f' : A' ↪ A} (h : f = f')
+    (hf' : ⋃ I : Finset A', 𝒜.footprint (I.map f') = univ) (α : A') :
+    (𝒜.relabelCongrIso hf h hf').obstructionEquiv α =
+      LinearEquiv.cast (R := ℝ) (M := E) (congrArg (fun g : A' ↪ A ↦ g α) h) := by
+  subst h
+  ext x
+  exact (LinearEquiv.congr_fun (Iso.refl_obstructionEquiv (𝒜.relabel f hf) α) x).trans (by simp)
+
 variable (e : A' ≃ A)
 
 /-- **Relabelling along an equivalence and back** changes a core only up to isomorphism: for
