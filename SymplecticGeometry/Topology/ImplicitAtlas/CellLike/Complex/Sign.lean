@@ -179,7 +179,8 @@ theorem partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagra
         σ.partialVirtualDiagramIicInclusion h k hΓ n B := by
   refine NatTrans.ext (funext fun x ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerRight_app,
-    partialVirtualDiagramIicInclusion_app, ImplicitAtlas.Core.partialVirtualDiagramLocallyConstantSmul_app,
+    partialVirtualDiagramIicInclusion_app,
+    ImplicitAtlas.Core.partialVirtualDiagramLocallyConstantSmul_app,
     ImplicitAtlas.Core.partialVirtualDiagramLocallyConstantSmul_app]
   exact
     partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualComplexLocallyConstantSmul
@@ -216,8 +217,8 @@ theorem virtualComplexIicInclusion_comp_pushforward_map_virtualComplexLocallyCon
     (congrArg (· ≫ _) (pushforward_map_intervalDiagramTotalMap _ _)).symm
   exact (intervalDiagramTotalPushforwardMap_comp _ _ _).trans
     ((congrArg (intervalDiagramTotalPushforwardMap _)
-      (σ.partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramLocallyConstantSmul
-        h k n f hf hff hΓ)).trans (intervalDiagramTotalPushforwardMap_comp _ _ _).symm)
+      (partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramLocallyConstantSmul
+        σ h k n f hf hff hΓ)).trans (intervalDiagramTotalPushforwardMap_comp _ _ _).symm)
 
 /-! ### The signs of the top strata -/
 
