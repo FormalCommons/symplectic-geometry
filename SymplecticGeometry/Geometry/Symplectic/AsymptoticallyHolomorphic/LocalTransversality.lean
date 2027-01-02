@@ -205,13 +205,9 @@ theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
     have := A.le_opNorm (EuclideanSpace.single j 1)
     simp only [PiLp.norm_single, norm_one, mul_one] at this
     exact this.trans (le_max_right _ _)
-  have heq : transversalityMap f z - w = WithLp.toLp 2 fun o ↦ Option.elim o
-      (transversalityMap f z none - w none)
-      fun j ↦ transversalityMap f z (some j) - w (some j) := by
-    ext (_ | j) <;> simp
   calc _ ≤ ‖transversalityMap f z none - w none‖ +
           ∑ j, ‖transversalityMap f z (some j) - w (some j)‖ := by
-        rw [heq]; exact PiLp.norm_toLp_optionElim_le _ _
+        simpa using PiLp.norm_le_norm_apply_none_add_sum (transversalityMap f z - w)
     _ ≤ 2 * m + ∑ _j : σ, m := add_le_add hnone (Finset.sum_le_sum fun j _ ↦ hsome j)
     _ = (Fintype.card σ + 2) * m := by simp; ring
 

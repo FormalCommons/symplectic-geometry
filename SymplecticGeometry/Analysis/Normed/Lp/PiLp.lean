@@ -41,8 +41,8 @@ is `a_j` is bounded in terms of bounds on `c`, the `a_j` and the `z_j`.
 * `PiLp.lipschitzWith_apply`: the coordinate map `x ↦ x i` is `1`-Lipschitz, for `p ≥ 1`.
 * `PiLp.norm_toLp_star`, `PiLp.norm_toLp_conj`: `‖toLp p (star f)‖ = ‖toLp p f‖`, and the same
   with the conjugation `starRingEnd R` written coordinatewise.
-* `PiLp.norm_toLp_optionElim_le`: `‖(x, a)‖ ≤ ‖x‖ + Σ_j ‖a_j‖` for the vector indexed by
-  `Option σ` whose coordinate `none` is `x` and whose coordinate `some j` is `a_j`.
+* `PiLp.norm_le_norm_apply_none_add_sum`: `‖x‖ ≤ ‖x none‖ + Σ_j ‖x (some j)‖` for every `x`
+  indexed by `Option σ`.
 * `PiLp.norm_toLp_optionElim_sub_sum_mul_le`: `‖(c - Σ_j z_j a_j, a)‖ ≤ α + card σ * ((1 + ζ) β)`
   when `‖c‖ ≤ α`, `‖a_j‖ ≤ β` and `‖z_j‖ ≤ ζ`.
 -/
@@ -158,12 +158,12 @@ namespace PiLp
 
 variable {p : ENNReal} [Fact (1 ≤ p)] {σ : Type*} [Fintype σ]
 
-/-- For `p ≥ 1`, the vector of `Lᵖ(Option σ, E)` whose coordinate `none` is `x` and whose
-coordinate `some j` is `a j` has norm at most `‖x‖ + Σ_j ‖a j‖`. -/
-theorem norm_toLp_optionElim_le {E : Type*} [SeminormedAddCommGroup E] (x : E) (a : σ → E) :
-    ‖(WithLp.toLp p fun o ↦ Option.elim o x a : PiLp p fun _ : Option σ ↦ E)‖ ≤
-      ‖x‖ + ∑ j, ‖a j‖ :=
-  (norm_le_sum_norm _).trans_eq (Fintype.sum_option _)
+/-- For `p ≥ 1`, a vector indexed by `Option σ` has norm at most the norm of its coordinate
+`none` plus the sum of the norms of its coordinates `some j`. -/
+theorem norm_le_norm_apply_none_add_sum {β : Option σ → Type*}
+    [∀ i, SeminormedAddCommGroup (β i)] (x : PiLp p β) :
+    ‖x‖ ≤ ‖x none‖ + ∑ j, ‖x (some j)‖ :=
+  (norm_le_sum_norm x).trans_eq (Fintype.sum_option _)
 
 variable {R : Type*} [NonUnitalSeminormedRing R]
 
@@ -177,7 +177,7 @@ theorem norm_toLp_optionElim_sub_sum_mul_le {c : R} {a z : σ → R} {α β ζ :
   have hnone : ‖c - ∑ j, z j * a j‖ ≤ α + Fintype.card σ * (ζ * β) := by
     refine (norm_sub_le _ _).trans (add_le_add hc ?_)
     simpa using norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hz j) (ha j)
-  calc _ ≤ ‖c - ∑ j, z j * a j‖ + ∑ j, ‖a j‖ := norm_toLp_optionElim_le _ _
+  calc _ ≤ ‖c - ∑ j, z j * a j‖ + ∑ j, ‖a j‖ := norm_le_norm_apply_none_add_sum _
     _ ≤ (α + Fintype.card σ * (ζ * β)) + ∑ _j : σ, β :=
         add_le_add hnone (Finset.sum_le_sum fun j _ ↦ ha j)
     _ = α + Fintype.card σ * ((1 + ζ) * β) := by
