@@ -114,9 +114,10 @@ part adds these.
   `ComplexShape.ε₂`), which the design uses, differ by a sign that depends
   only on $\dim s$ and the degree $q$ of a cochain of the piece of $s$. Such
   a change of sign is an isomorphism of complexes, so the quasi-isomorphism
-  does not depend on the choice. The exact sign also depends on how the
-  columns are built, since a shift of a complex in Mathlib changes the sign
-  of its differential, and the issue that builds the complex fixes it.
+  does not depend on the choice. With the columns built as Mathlib's shifts,
+  Pardon's stratum terms are $(-1)^{\dim s}$ times the library's stratum
+  maps, and the isomorphism multiplies the piece of $s$ by
+  $(-1)^{\dim s(\dim s-1)/2}$ (`stratifiedVirtualComplexIsoKoszul`).
   `ERRATA.md` records this convention.
 - **Condition 3 is stated on orientation sheaves.** Pardon states condition 3
   with isomorphisms of sheaves, and the library's orientation sheaves of

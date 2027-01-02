@@ -4130,9 +4130,24 @@ GinzburgGurel2016, Weinstein1991.
   and the signs of the stratified complex are those of Mathlib's total
   complex. A datum of the plan gives one of the library by forgetting the
   parities, with the signs of condition 3 changed as *Signs in condition 3
-  of cell-like stratified atlases without parity* says. Pardon's convention and the library's differ by a sign that
-  depends only on $\dim s$ and the degree of a cochain of the piece of $s$;
-  such a change of sign is an isomorphism of complexes, so the
+  of cell-like stratified atlases without parity* says. The exact sign is as
+  follows. With the lines to the right of the cochains and odd coboundaries,
+  the Koszul rule puts the sign $(-1)^q$ on the stratum term out of a cochain
+  of degree $q$ of the piece of $s$. The library's stratum map
+  `stratumVirtualComplexMap` carries the sign $(-1)^{q-\dim s}$ of Tau Ceti's
+  reindexing of the virtual complex, and is otherwise the map induced by the
+  inclusion of closed strata tensored with the coboundary; reading the
+  plan's map as that one, the stratum term of Pardon's
+  convention is $(-1)^{\dim s}$ times the library's. The complex with these
+  signs is `stratifiedVirtualComplexKoszul`, the total of the double complex
+  whose horizontal differential out of the column of index $p$ is $(-1)^p$
+  times that of `stratifiedVirtualDoubleComplex`, and
+  `stratifiedVirtualComplexIsoKoszul`
+  (`Topology/ImplicitAtlas/CellLike/Complex/Koszul.lean`) is an isomorphism
+  from the library's stratified virtual complex to it: on the piece of $s$,
+  in every degree, it is the multiplication by
+  $(-1)^{\dim s(\dim s-1)/2}$
+  (`ιTotal_stratifiedVirtualComplexIsoKoszul_hom_app_f`). So the
   quasi-isomorphism of `QHR06@1` holds for both. For the stratified relative
   chains at a point of a manifold of dimension $d$ (Pardon's Example 6.2.1,
   `SymplecticGeometry.stratifiedChains` in
@@ -4149,8 +4164,10 @@ GinzburgGurel2016, Weinstein1991.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
   its latest arXiv version (#17335); for the chains at a point, an account
   of Pardon's Example 6.2.1 in #17402, which gives the parity $d-\dim s$;
-  and the plan.
-- **Issue:** #17335, #17402.
+  and the plan. The exact sign was found from the plan's description of the
+  differential, with the lines to the right, and the library's definitions;
+  Pardon's text was not read again for it.
+- **Issue:** #17335, #17402, #33729.
 
 ### Signs in condition 3 of cell-like stratified atlases without parity
 
