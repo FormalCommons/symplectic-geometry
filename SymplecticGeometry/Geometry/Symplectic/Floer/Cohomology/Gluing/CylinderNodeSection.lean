@@ -377,7 +377,7 @@ theorem symm_apply_endNode_eq_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
   exact symm_apply_centeredIncl_eq_cylinderNodeSection hr Ψ hsrc he hξ (mem_closedBall_self hρ₀)
 
 /-- **The anchored end bound of the framed read-back to the side of a cylinder at the gluing
-parameter `0`**: let `r < ∞`, `ρ₀ > 0`, let `e` be a branch whose source is the cylinder
+parameter `0`**: let `2 < r < ∞`, `ρ₀ > 0`, let `e` be a branch whose source is the cylinder
 `x.domain.cylinders i`, let `(0 : x.GluingParam).sideMoebius e` send the closed disc of radius
 `ρ₀` into `ℂ \ {0}`, and let the change of frame `GluingParam.cylinderNodeFrameChange` be `C¹` on
 an open set that contains the disc. Then there is `C < ∞` such that for every `u` of the weighted
