@@ -143,8 +143,7 @@ variable {g : x.GluingParam}
   (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀, g.sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
       g.sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
   (hκ : Continuous κ)
-  (hΦΨ : ContinuousOn (fun w ↦ ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F).comp
-    (Φ ((g.sideMoebius e).cylinderChart w))) (closedBall (0 : ℂ) ρ₀))
+  (hΦΨ : ContinuousOn (g.cylinderSideFrameChange hr Ψ e Φ) (closedBall (0 : ℂ) ρ₀))
 
 include hρ₀ hrt he hκ hΦΨ in
 /-- **The weighted end norm of the one-form of the cylinder component is bounded**: under the
@@ -266,8 +265,7 @@ theorem ae_neckFrameForm_zero_eq_cylinderNodeEndFormL (hρ₀ : 0 < ρ₀) (hrt 
       (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
         (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
     (hκ : Continuous κ)
-    (hΦΨ : ContinuousOn (fun w ↦ ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm :
-        E →L[ℝ] F).comp (Φ (((0 : x.GluingParam).sideMoebius e).cylinderChart w)))
+    (hΦΨ : ContinuousOn ((0 : x.GluingParam).cylinderSideFrameChange hr Ψ e Φ)
       (closedBall (0 : ℂ) ρ₀))
     {ζ : ∀ (_ : ((0 : x.GluingParam).glueDomain hr).V) (z : OnePoint ℂ),
       TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] E}
