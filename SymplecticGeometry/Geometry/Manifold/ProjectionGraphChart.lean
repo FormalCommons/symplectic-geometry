@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import TauCeti.Analysis.Calculus.ProjectionGraph
 import TauCeti.Geometry.Manifold.ExtChartAt.ExtendCoordChange
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
@@ -146,8 +147,7 @@ theorem contDiffAt_of_isSliceChart_graph {n : WithTop ℕ∞} [IsManifold 𝓘(�
   -- The change of charts from `e` to `q`, `C^n` with invertible derivative near the graph.
   set Φ := q.extend 𝓘(𝕜, E) ∘ ((chartAt E a).extend 𝓘(𝕜, E)).symm with hΦ
   set D := e.target ∩ e.symm ⁻¹' q.source
-  have hD : IsOpen D := (continuousOn_extChartAt_symm a).isOpen_inter_preimage
-    (isOpen_extChartAt_target a) q.open_source
+  have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage (I := 𝓘(𝕜, E)) q.open_source a
   have hx₀ : e a + (v + G v) ∈ D := ⟨htgt, hvq⟩
   have hΦn : ContDiffAt 𝕜 n Φ (e a + (v + G v)) :=
     ((modelWithCornersSelf 𝕜 E).contDiffOn_extend_comp_extend_symm
