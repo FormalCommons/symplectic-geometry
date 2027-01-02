@@ -43,13 +43,14 @@ other `g` and `e` it is just the formula.
 
 `w ↦ f ((q w).1, Int.fract (q w).2)` is controlled by `f`
 (`Analysis/Sobolev/Cylinder/ChartLp.lean`).
-When the weight `κ` is continuous and the change of frame `w ↦ (Ψ z)⁻¹ ∘ Φ i (q w)` is continuous
-on the disc, the rest of the one-form is a continuous factor on a compact set, which gives its
-measurability, a pointwise bound by that reading and the `Lʳ` bound on the disc by the `Lʳ` norm
-of `f`. The change of frame is asked to be continuous rather than each frame: a frame of the
-tangent bundle is continuous as a map into the bundle, not as a map with values in its model
-space `E`, while two frames at the same points of `M` differ by a map that is continuous when both
-are. These statements hold for every gluing parameter and every branch.
+When the weight `κ` is continuous and the change of frame `w ↦ (Ψ z)⁻¹ ∘ Φ i (q w)`
+(`GluingParam.cylinderSideFrameChange`) is continuous on the disc, the rest of the one-form is a
+continuous factor on a compact set, which gives its measurability, a pointwise bound by that
+reading and the `Lʳ` bound on the disc by the `Lʳ` norm of `f`. The change of frame is asked to be
+continuous rather than each frame: a frame of the tangent bundle is continuous as a map into the
+bundle, not as a map with values in its model space `E`, while two frames at the same points of
+`M` differ by a map that is continuous when both are. These statements hold for every gluing
+parameter and every branch.
 
 At the gluing parameter `0`, for a branch `e` whose source is the cylinder `i`, the one-form is
 the framed read-back `GluingParam.neckFrameForm` of `Gluing/BubbleNodeSeminorm.lean`, pulled
@@ -142,8 +143,7 @@ read in the centred coordinate. For other `g` and `e`, `Φ (q w)` is a frame at 
 `M`, and the definition is only the formula. -/
 def cylinderNodeForm (e : x.domain.Flag × Bool) : (ℝ × ℝ → F) →ₗ[ℝ] ℂ → ℂ →L[ℝ] F where
   toFun f w := Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) •
-    ((((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F).comp
-        (Φ ((g.sideMoebius e).cylinderChart w))).comp
+    ((g.cylinderSideFrameChange hr Ψ e Φ w).comp
       ((antilinearOfOneL F (f (((g.sideMoebius e).cylinderChart w).1,
           Int.fract ((g.sideMoebius e).cylinderChart w).2))).comp
         ((Complex.equivRealProdCLM.symm : ℝ × ℝ →L[ℝ] ℂ).comp
@@ -159,8 +159,7 @@ def cylinderNodeForm (e : x.domain.Flag × Bool) : (ℝ × ℝ → F) →ₗ[ℝ
 
 theorem cylinderNodeForm_apply (e : x.domain.Flag × Bool) (f : ℝ × ℝ → F) (w : ℂ) :
     g.cylinderNodeForm hr Ψ Φ κ e f w = Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) •
-      ((((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F).comp
-          (Φ ((g.sideMoebius e).cylinderChart w))).comp
+      ((g.cylinderSideFrameChange hr Ψ e Φ w).comp
         ((antilinearOfOneL F (f (((g.sideMoebius e).cylinderChart w).1,
             Int.fract ((g.sideMoebius e).cylinderChart w).2))).comp
           ((Complex.equivRealProdCLM.symm : ℝ × ℝ →L[ℝ] ℂ).comp
@@ -178,7 +177,8 @@ theorem cylinderNodeForm_apply_apply (e : x.domain.Flag × Bool) (f : ℝ × ℝ
             Int.fract ((g.sideMoebius e).cylinderChart w).2))) := by
   rw [cylinderNodeForm_apply]
   simp only [IsSMulApply.smul_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.antilinearOfOneL_apply_apply, ContinuousLinearEquiv.coe_coe]
+    ContinuousLinearMap.antilinearOfOneL_apply_apply, ContinuousLinearEquiv.coe_coe,
+    cylinderSideFrameChange_apply]
 
 /-! ### Measurability and bounds on the closed disc -/
 
@@ -189,16 +189,14 @@ section Disc
 variable (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀, g.sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
       g.sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
   (hκ : Continuous κ)
-  (hΦΨ : ContinuousOn (fun w ↦ ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F).comp
-    (Φ ((g.sideMoebius e).cylinderChart w))) (closedBall (0 : ℂ) ρ₀))
+  (hΦΨ : ContinuousOn (g.cylinderSideFrameChange hr Ψ e Φ) (closedBall (0 : ℂ) ρ₀))
 
 include he hκ hΦΨ in
 /-- The factor of the one-form that does not depend on the component, as a real function on
 the disc: it is continuous there. -/
 private theorem continuousOn_factor :
     ContinuousOn (fun w ↦ Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) *
-      ‖((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F).comp
-        (Φ ((g.sideMoebius e).cylinderChart w))‖ *
+      ‖g.cylinderSideFrameChange hr Ψ e Φ w‖ *
       ‖(g.sideMoebius e).cylinderChartDeriv w‖) (closedBall (0 : ℂ) ρ₀) := by
   have hq : ContinuousOn (g.sideMoebius e).cylinderChart (closedBall (0 : ℂ) ρ₀) :=
     fun w hw ↦ (hasFDerivWithinAt_cylinderChart he hw).continuousWithinAt
@@ -210,8 +208,9 @@ private theorem continuousOn_factor :
 include he hκ hΦΨ in
 /-- **The one-form of a cylinder component in the centred coordinate is measurable on the closed
 disc**: if `g.sideMoebius e` sends the closed disc of radius `ρ₀` into `ℂ \ {0}`, the weight `κ`
-is continuous, the change of frame `w ↦ (Ψ z)⁻¹ ∘ Φ (q w)` is continuous on the disc and `f` is
-almost everywhere strongly measurable for the strip measure, then
+is continuous, the change of frame `g.cylinderSideFrameChange hr Ψ e Φ`, `w ↦ (Ψ z)⁻¹ ∘ Φ (q w)`,
+is continuous on the disc and `f` is almost everywhere strongly measurable for the strip measure,
+then
 `g.cylinderNodeForm hr Ψ Φ κ e f` is almost everywhere strongly measurable on the disc. -/
 theorem aestronglyMeasurable_cylinderNodeForm {f : ℝ × ℝ → F}
     (hf : AEStronglyMeasurable f stripMeasure) :
@@ -259,8 +258,7 @@ theorem exists_norm_cylinderNodeForm_le :
     ((Real.norm_eq_abs _).symm.le.trans ((hC w hw).trans (le_max_left C 0)))
   rw [cylinderNodeForm_apply, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
   calc _ ≤ Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) *
-        (‖((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F).comp
-          (Φ ((g.sideMoebius e).cylinderChart w))‖ *
+        (‖g.cylinderSideFrameChange hr Ψ e Φ w‖ *
         ((‖L‖ * ‖f (((g.sideMoebius e).cylinderChart w).1,
             Int.fract ((g.sideMoebius e).cylinderChart w).2)‖) *
           (‖P‖ * ‖(g.sideMoebius e).cylinderChartDeriv w‖))) := by
@@ -272,8 +270,7 @@ theorem exists_norm_cylinderNodeForm_le :
         · exact ContinuousLinearMap.le_opNorm _ _
         · exact ContinuousLinearMap.opNorm_comp_le _ _
     _ = (Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) *
-        ‖((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F).comp
-          (Φ ((g.sideMoebius e).cylinderChart w))‖ *
+        ‖g.cylinderSideFrameChange hr Ψ e Φ w‖ *
         ‖(g.sideMoebius e).cylinderChartDeriv w‖) * (‖L‖ * ‖P‖) *
         ‖f (((g.sideMoebius e).cylinderChart w).1,
           Int.fract ((g.sideMoebius e).cylinderChart w).2)‖ := by ring

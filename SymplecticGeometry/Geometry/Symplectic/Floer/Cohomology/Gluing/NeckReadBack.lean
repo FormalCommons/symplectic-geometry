@@ -51,6 +51,10 @@ on the ends.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sideMoebius`: the Möbius
   transformation from the coordinate centred at the moved flag point of `e` to the coordinate of
   the class of its source in the glued domain.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinderSideFrameChange`: the change
+  of frame `w ↦ (Ψ z)⁻¹ ∘ Φ (q w)` from a family `Φ` given in the cylinder coordinates
+  `q = (g.sideMoebius e).cylinderChart` of the centred coordinate to a frame `Ψ` of the glued
+  domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckSection`: the read-back of a
   section in the coordinates `(s, t)`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckForm`: the read-back of a
@@ -152,6 +156,36 @@ theorem neckSide_eq_mk_cylinderExp {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) (e : x.d
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
   rw [neckSide_eq_mk, Matrix.GeneralLinearGroup.smul_coe_eq_cylinderExp_cylinderChart he
     (Complex.neckExp_mem_closedBall hρ₀ (q := (s, t)) hs)]
+
+/-! ### The change of frame at a cylinder side of a node -/
+
+section FrameChange
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- **The change of frame at a cylinder side of a node.** For a frame `Ψ` of the glued domain and
+a family `Φ (s, t) : F →L[ℝ] E` given in cylinder coordinates, such as a frame along a cylinder of
+`x`, the map whose value at the centred coordinate `w` of the branch `e` is `(Ψ z)⁻¹ ∘ Φ (q w)`,
+where `q = (g.sideMoebius e).cylinderChart` and `z = g.centeredIncl hr e w` is the point of the
+glued domain over `w`. -/
+def cylinderSideFrameChange (Ψ : GluedCurve (g.glueDomain hr).data → F ≃L[ℝ] E)
+    (e : x.domain.Flag × Bool) (Φ : ℝ × ℝ → F →L[ℝ] E) (w : ℂ) : F →L[ℝ] F :=
+  ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w)
+
+theorem cylinderSideFrameChange_def (Ψ : GluedCurve (g.glueDomain hr).data → F ≃L[ℝ] E)
+    (e : x.domain.Flag × Bool) (Φ : ℝ × ℝ → F →L[ℝ] E) (w : ℂ) :
+    g.cylinderSideFrameChange hr Ψ e Φ w =
+      ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w) :=
+  (rfl)
+
+@[simp]
+theorem cylinderSideFrameChange_apply (Ψ : GluedCurve (g.glueDomain hr).data → F ≃L[ℝ] E)
+    (e : x.domain.Flag × Bool) (Φ : ℝ × ℝ → F →L[ℝ] E) (w : ℂ) (v : F) :
+    g.cylinderSideFrameChange hr Ψ e Φ w v =
+      (Ψ (g.centeredIncl hr e w)).symm (Φ ((g.sideMoebius e).cylinderChart w) v) := by
+  rw [cylinderSideFrameChange_def, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
+
+end FrameChange
 
 /-! ### The read-back of sections -/
 

@@ -138,20 +138,19 @@ variable (g : x.GluingParam)
     (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
   (Ψ : GluedCurve (g.glueDomain hr).data → F ≃L[ℝ] E) (κ : ℝ → ℝ) (e : x.domain.Flag × Bool)
 
-/-- **The change of frame at a cylinder side of a node.** For a frame `Φ` of the cylinder `i` and
-a weight `κ`, at the centred coordinate `w` of the branch `e`, with cylinder coordinates
-`(s, t) = q w`, `q = (g.sideMoebius e).cylinderChart`, it is `e^{-κ(s)} (Ψ z)⁻¹ ∘ Φ (s, t)`, where
+/-- **The change of frame at a cylinder side of a node, with the weight.** For a frame `Φ` of the
+cylinder `i` and a weight `κ`, at the centred coordinate `w` of the branch `e`, with cylinder
+coordinates `(s, t) = q w`, `q = (g.sideMoebius e).cylinderChart`, it is `e^{-κ(s)}` times the
+change of frame `g.cylinderSideFrameChange hr Ψ e Φ w = (Ψ z)⁻¹ ∘ Φ (s, t)`, where
 `z = g.centeredIncl hr e w` is the point of the glued domain over `w`. -/
 def cylinderNodeFrameChange {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F) (w : ℂ) :
     F →L[ℝ] F :=
-  Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) •
-    ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w)
+  Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) • g.cylinderSideFrameChange hr Ψ e Φ w
 
 theorem cylinderNodeFrameChange_def {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F)
     (w : ℂ) :
     g.cylinderNodeFrameChange hr Ψ κ e Φ w =
-      Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) •
-        ((Ψ (g.centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L Φ ((g.sideMoebius e).cylinderChart w) :=
+      Real.exp (-κ ((g.sideMoebius e).cylinderChart w).1) • g.cylinderSideFrameChange hr Ψ e Φ w :=
   (rfl)
 
 variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (r : ℝ≥0∞) [Fact (1 ≤ r)]
