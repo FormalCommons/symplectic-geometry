@@ -1109,8 +1109,8 @@ them fails.
         `SplitOverlap.lean`) are not used.
      2. `DeformationSpace/Slice/ArrowHomotopy.lean`. For such a chart `e`:
         the open set `deformationArrowSliceDomain` $N_e$ of the pairs
-        $(f,x)\in F\times Y_{IJ}$ with $(f_{I'\setminus I},\psi_{J'J}x)$ in
-        the source of $n$, and `deformationArrowSliceHomotopy :
+        $(f,x)\in F\times Y_{IJ}$ with $(\lambda f_{I'\setminus I},\psi_{J'J}x)$
+        in the source of $n$ for every $\lambda\in[0,1]$, and `deformationArrowSliceHomotopy :
         C(unitInterval × N_e, 𝒜.deformationSpace I' _)`,
 
         $$(\lambda,f,x)\mapsto\bigl(f+s_I(y_\lambda),\,1_I+\lambda\,

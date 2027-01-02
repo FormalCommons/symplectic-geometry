@@ -268,7 +268,8 @@ the target after it), and `ContMDiffNear.exists_contMDiff_eventuallyEq` (`[T2Spa
 `V` with a smooth function on `M`, by Tau Ceti's
 `IsClosed.exists_contMDiffMap_eqOn`.
 
-Main result, the agreement with the plan's smooth functions:
+Main result, the agreement with the plan's smooth functions, in
+`Geometry/Manifold/RegularValue/SublevelContMDiffNear.lean`:
 
 - `Manifold.IsSmoothEmbedding.exists_contMDiffNear_comp_eq_iff`: let
   `finrank ℝ E = n + 1`, `ρ` smooth with regular value `0`, `W` a manifold
