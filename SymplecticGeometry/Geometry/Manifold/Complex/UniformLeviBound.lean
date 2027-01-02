@@ -7,9 +7,9 @@ module
 
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
-import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 
 /-!
 # A uniform lower bound for the Levi form near a strictly plurisubharmonic point
@@ -28,8 +28,8 @@ If `ρ` is
 of `L` (`IsCompact.exists_pos_forall_mul_inner_le_re_manifoldLeviForm`).
 
 The proof works in the chart `c` at `p`. There the Levi form at `x` is the Levi form of
-`ρ ∘ c.symm` at `c x`, on tangent vectors read through the tangent coordinate change
-(Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`). Near `c p` that Levi form is at least
+`ρ ∘ c.symm` at `c x`, on tangent vectors read through the real tangent coordinate change
+(`TauCeti.manifoldLeviForm_eq_leviForm_comp_chartAt_symm`). Near `c p` that Levi form is at least
 `a₀ ‖u‖²` for one `a₀ > 0`
 (`TauCeti.IsStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_sq_norm_le_re_leviForm`).
 Finally the metric is bounded above by a multiple of the norm of `E` in the coordinates of the
@@ -106,17 +106,13 @@ theorem IsManifoldStrictlyPlurisubharmonicAt.exists_pos_eventually_mul_inner_le
     (c.continuousAt (mem_chart_source E p)).eventually hL₀, hsymm] with x hx hρx hLx hCx w
   -- Read `w` in the chart at `p`.
   set u : E := tangentCoordChange 𝓘(ℝ, E) x p x w
-  have hxx : x ∈ (chartAt E x).source := mem_chart_source E x
   have hw : (trivializationAt E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) p).symmL ℝ x u = w := by
     rw [TangentBundle.symmL_trivializationAt_eq_core hx]
     exact tangentCoordChange_comp (I := 𝓘(ℝ, E)) ⟨⟨by simp, by simpa using hx⟩,
       by simp⟩ |>.trans (tangentCoordChange_self (by simp))
-  have hwℂ : w = tangentCoordChange 𝓘(ℂ, E) p x x u := by
-    rw [← hw, TangentBundle.symmL_trivializationAt_eq_core hx]
-    exact tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) ⟨hx, hxx⟩ u
   have hnorm : ‖w‖ ≤ C * ‖u‖ := hw ▸ ContinuousLinearMap.le_of_opNorm_le _ hCx.le u
   have hL : a₀ * ‖u‖ ^ 2 ≤ (manifoldLeviForm E ρ x w w).re := by
-    rw [hwℂ, manifoldLeviForm_tangentCoordChange hx hρx]
+    rw [manifoldLeviForm_eq_leviForm_comp_chartAt_symm hx hρx]
     exact hLx u
   rw [real_inner_self_eq_norm_sq]
   calc a₀ / C ^ 2 * ‖w‖ ^ 2 ≤ a₀ / C ^ 2 * (C * ‖u‖) ^ 2 := by gcongr
