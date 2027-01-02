@@ -206,8 +206,8 @@ theorem exists_complexFrame_eventually_eq_apply_loopChart
   exact ⟨Φ', hinv, hsm, hper, hJ, ⟨ρ₁, ψ₁, κ₁, a₁, v₁, h₁, hG₁⟩, ⟨ρ₂, ψ₂, κ₂, a₂, v₂, h₂, hG₂⟩⟩
 
 /-- **A complex frame along a cylinder that is near each end a function of chart data with
-every derivative bounded.** The frame of `exists_complexFrame_eventually_eq_apply_loopChart`, for
-chart data `ρ`, `ψ`, `κ`, `a`, `v` at each end in which, moreover, for every `m` the `m`-th
+every derivative bounded.** The conclusion of `exists_complexFrame_eventually_eq_apply_loopChart`,
+with chart data `ρ`, `ψ`, `κ`, `a`, `v` at each end in which, moreover, for every `m` the `m`-th
 derivative of `v` is bounded on `s > a` (on `s < a` at `-∞`), uniformly in `t`, as
 `exists_loopChart_cylinderMap_bounded_atTop` and `_atBot` (`HigherOrder/EndBound.lean`) give
 them. -/
