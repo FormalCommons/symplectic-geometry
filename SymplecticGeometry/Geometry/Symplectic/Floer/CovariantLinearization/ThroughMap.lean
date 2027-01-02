@@ -319,8 +319,9 @@ derivative.** For a map `κ : ℝ × W → M`, a family `G p : F →L[ℝ] T_{κ
 finite-dimensional space and Floer data `J'`, `K's`, `K'` that depend on `t` only, the linear map
 `F → F` at `(p, L)` that sends each vector `b i` of the basis `Module.finBasis ℝ F` to
 `(G p).inverse` of `floerLinearizationAlong` at `(p, L)` for the field `p ↦ G p (b i)`. Read
-through a map `w`, it is Tau Ceti's coefficient `TauCeti.SmoothTwoForm.floerFrameCoeff` in the frame
-`z ↦ G (z.2, w z)` (`floerFrameCoeff_eq_floerFrameCoeffAlong`). -/
+through a differentiable map `w`, where `G` is invertible and differentiable, it is Tau Ceti's
+coefficient `TauCeti.SmoothTwoForm.floerFrameCoeff` in the frame `z ↦ G (z.2, w z)`
+(`floerFrameCoeff_eq_floerFrameCoeffAlong`). -/
 noncomputable def floerFrameCoeffAlong (q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) : F →L[ℝ] F :=
   LinearMap.toContinuousLinearMap ((Module.finBasis ℝ F).constr ℝ fun i ↦
     (G q.1).inverse

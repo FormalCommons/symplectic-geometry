@@ -141,8 +141,8 @@ theorem alongMap_comp_add_right {P : Type*} [NormedAddCommGroup P] [NormedSpace 
       (alongMap_apply (cov := cov) (J := 𝓘(ℝ, P)) (f := f) (V := V) (x + c) v).symm)
   rw [hcoord]
   simp only [mvfderiv, TauCeti.mfderiv_comp_add_right]
-  -- The sides differ only in how the base point of `NormedSpace.fromTangentSpace` is written, as
-  -- `(fun y ↦ s (y + c)) x` and as `s (x + c)`, for the coordinate reading `s` of `V`.
+  -- The vector `v` is typed as a tangent vector at `x` on the left and at `x + c` on the right;
+  -- both tangent spaces are `P`.
   rfl
 
 end Translation
