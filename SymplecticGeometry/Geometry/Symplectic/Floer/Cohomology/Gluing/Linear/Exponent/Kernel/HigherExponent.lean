@@ -105,12 +105,7 @@ theorem exists_mem_W1p_of_weightedOperatorL_eq_zero
   have hK₁ (z : ℝ × ℝ) :
       ‖(Φ.weightedCoeff κ z).comp (ContinuousLinearMap.inl ℝ F (F × F))‖ ≤ K :=
     (ContinuousLinearMap.opNorm_comp_inl_le _).trans (hK z)
-  have hM (z : ℝ × ℝ) (v : F × F × F) : Φ.weightedCoeff κ z v =
-      v.2.1 + Complex.I • v.2.2 + (Φ.weightedCoeff κ z).comp (ContinuousLinearMap.inl ℝ F (F × F))
-        v.1 := by
-    conv_lhs => rw [show v = (0, v.2.1, v.2.2) + (v.1, 0, 0) by simp [Prod.ext_iff]]
-    rw [map_add, Φ.weightedCoeff_apply_zero_fst, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.inl_apply, Prod.mk_zero_zero]
+  have hM := Φ.weightedCoeff_apply_eq_add_comp_inl κ
   have hj₂ : MemLp (jet ζ₀) 2 stripMeasure := (Lp.memLp _).ae_eq hae
   have hζ₂ : MemLp ζ₀ 2 stripMeasure := by simpa only [StripSobolev.jet_apply] using hj₂.fst
   have hMc := (Φ.contDiff_weightedCoeff hκ).continuous
