@@ -192,7 +192,7 @@ lemma iUnion_footprint_restrict_prodInclusion {t t₁ t₂ : Triple D.P} (h : t.
           (hB.iUnion_footprint_eq_univ t (FlowModule.strataProdMk h s₁ s₂))).footprint
         (I.map (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val)) = univ := by
   simpa only [footprint_relabel, Finset.map_map, Stratum.atlasIndex.prodInclusion_trans_restrict]
-    using (𝒜.isoProd h s₁ s₂).iUnion_footprint_sumMap_trans_eq_univ _ _
+    using (𝒜.isoProd h s₁ s₂).toIso.iUnion_footprint_sumMap_trans_eq_univ _ _
       (hB.iUnion_footprint_eq_univ t₁ s₁) (hB.iUnion_footprint_eq_univ t₂ s₂)
 
 variable (𝒜 B) in

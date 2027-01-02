@@ -40,7 +40,8 @@ From an isomorphism `Φ` of the product `σ₁.prod σ₂`, transported along a 
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelProd` builds the isomorphism
 of the product of the relabellings along `f₁`, `f₂`, transported along `e`, with the relabelling of
 `σ` along `(f₁.sumMap f₂).trans ι`, with the same order isomorphism, and
-`Iso.iUnion_footprint_sumMap_trans_eq_univ` gives its covering condition.
+`TauCeti.ImplicitAtlas.Core.Iso.iUnion_footprint_sumMap_trans_eq_univ`, applied to the isomorphism
+of atlases of `Φ`, gives its covering condition.
 
 ## References
 
@@ -182,20 +183,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ a, Group (Γ a)] [�
 
 variable {σ₁ σ₂}
 
-omit [DecidableEq A₁'] [DecidableEq A₂'] in
-include hf₁ hf₂ in
-/-- Given an isomorphism `Φ` from the product `σ₁.prod σ₂`, transported along `e`, to the
-relabelling of `σ` along `ι : A₁ ⊕ A₂ ↪ A`, and embeddings `f₁`, `f₂` whose footprints cover, the
-regular footprints of `𝒜` at the finite sets `I.map ((f₁.sumMap f₂).trans ι)` cover `X`: through
-`Φ`, they are those of the transported product at `I.map (f₁.sumMap f₂)`, which cover. -/
-theorem Iso.iUnion_footprint_sumMap_trans_eq_univ
-    (Φ : ((σ₁.prod σ₂).transport e hP).Iso (σ.relabel ι hι)) :
-    ⋃ I : Finset (A₁' ⊕ A₂'), 𝒜.footprint (I.map ((f₁.sumMap f₂).trans ι)) = univ := by
-  have := Φ.toIso.iUnion_footprint_eq_univ (s := fun I : Finset (A₁' ⊕ A₂') ↦ I.map (f₁.sumMap f₂))
-    ((𝒜₁.prod 𝒜₂).iUnion_footprint_transport_map _
-      (ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂) _ hP)
-  simpa only [footprint_relabel, Finset.map_map] using this
-
 /-- **Relabelling the factors of an isomorphism from a transported product.** Let `Φ` be an
 isomorphism from the product `σ₁.prod σ₂`, transported along `e : X₁ × X₂ ≃ₜ X`, to the relabelling
 of `σ` along `ι : A₁ ⊕ A₂ ↪ A`, and `f₁ : A₁' ↪ A₁`, `f₂ : A₂' ↪ A₂` embeddings whose footprints
@@ -207,7 +194,7 @@ It is `Φ` relabelled along `f₁.sumMap f₂` (`Iso.relabel`), composed with `r
 noncomputable def Iso.relabelProd (Φ : ((σ₁.prod σ₂).transport e hP).Iso (σ.relabel ι hι)) :
     (((σ₁.relabel f₁ hf₁).prod (σ₂.relabel f₂ hf₂)).transport e hP).Iso
       (σ.relabel ((f₁.sumMap f₂).trans ι)
-        (Φ.iUnion_footprint_sumMap_trans_eq_univ f₁ f₂ hf₁ hf₂)) :=
+        (Φ.toIso.iUnion_footprint_sumMap_trans_eq_univ f₁ f₂ hf₁ hf₂)) :=
   have hprod := ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂
   have hc := (𝒜₁.prod 𝒜₂).iUnion_footprint_transport_map _ hprod _ hP
   ((relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ hprod).symm.transport e hP hP).trans <|

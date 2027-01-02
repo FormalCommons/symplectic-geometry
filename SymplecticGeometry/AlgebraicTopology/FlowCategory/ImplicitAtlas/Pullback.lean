@@ -375,7 +375,8 @@ open Classical in
 cover its closed stratum at the finite sets of indices over `s₁` and `s₂`: the image is the product
 stratum along `h.map f` of the images of `s₁` and `s₂`
 (`FlowModule.strataPullbackOrderIso_strataProdMk`), where
-`Iso.iUnion_footprint_sumMap_trans_eq_univ` applies to `𝒜.isoProd (h.map f)`. -/
+`TauCeti.ImplicitAtlas.Core.Iso.iUnion_footprint_sumMap_trans_eq_univ` applies to the isomorphism
+of atlases of `𝒜.isoProd (h.map f)`. -/
 lemma iUnion_footprint_relabel_pullback_prodInclusion :
     ⋃ I : Finset (Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s₁.val ⊕
         Stratum.atlasIndex (fun u ↦ 𝒜.Abar (u.map f)) s₂.val),
@@ -386,7 +387,7 @@ lemma iUnion_footprint_relabel_pullback_prodInclusion :
   simpa only [footprint_relabel, Finset.map_map] using
     𝒜.iUnion_footprint_congr (FlowModule.strataPullbackOrderIso_strataProdMk h s₁ s₂).symm
       (fun x ↦ by exact (Stratum.atlasIndex.mapEquiv_prodInclusion h s₁.val s₂.val x).symm)
-      ((𝒜.isoProd (h.map f) _ _).iUnion_footprint_sumMap_trans_eq_univ _ _
+      ((𝒜.isoProd (h.map f) _ _).toIso.iUnion_footprint_sumMap_trans_eq_univ _ _
         (𝒜.iUnion_footprint_pullback f s₁) (𝒜.iUnion_footprint_pullback f s₂))
 
 open Classical in
@@ -495,7 +496,8 @@ noncomputable def pullbackIsoProd :
       (closedStratumBoundary_eq_preimage_setCongr hs) (pullbackHomeomorph _).symm hb).symm).trans <|
     ((𝒜.stratCongrIso hs
       (fun x ↦ by exact (Stratum.atlasIndex.mapEquiv_prodInclusion h s₁.val s₂.val x).symm)
-      ((𝒜.isoProd (h.map f) _ _).iUnion_footprint_sumMap_trans_eq_univ _ _ hm₁ hm₂)).transport _ hb
+      ((𝒜.isoProd (h.map f) _ _).toIso.iUnion_footprint_sumMap_trans_eq_univ _ _ hm₁
+        hm₂)).transport _ hb
         hb).trans <|
     (((𝒜.strat _ _).relabelRelabelIso _ (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val)
       hm hι).symm.transport _ hb hb).trans <|
