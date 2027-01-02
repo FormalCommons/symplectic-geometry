@@ -96,7 +96,8 @@ level with a constant sphere, nothing is erased and that level is the whole tree
   the given tree, a level of the tree of one of the children, or a constant level of a tree of
   rescaled differences, sitting at a level of the given tree, of the points of the children on
   the component, or of these and the centre of a neck below that level, read through `g ν` and the
-  coordinates of that level.
+  coordinates of that level. A tree whose base point is the bubbling point of a child of its level
+  has the centre of that child among its points.
 
 ## References
 
@@ -125,8 +126,10 @@ image of its image in `C.hang.R`; with the trees `S k` of the children of `C.s` 
 their embeddings `spliceAllNeckTreesEmbedding`; and with the trees of rescaled differences
 `C.hang.P k` and those in the necks. The points of a tree at a level `c` of `T` are readings
 `Rd c (C.φ ν) (y j (C.φ ν))` at `c` of the points of children `j` of `C.s` or `C.t`, and centres
-`p c' (C.φ ν)` of children `c'` of `c` in `T`. The account is
-`HangAndSplice.IsSplice.levelSources` of `C.hang`, with every level of `T`. -/
+`p c' (C.φ ν)` of children `c'` of `c` in `T`. A tree at a level of `T` whose base point is the
+bubbling point `T.w c₁` of a child `c₁` of that level has the centres `p c₁ (C.φ ν)` among its
+points. The account is `HangAndSplice.IsSplice.levelSources` of `C.hang`, with every level of
+`T`. -/
 theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p y v S V) :
     ∃ C' : (C.hang.splicedTree fun a : C.t ↦ S a).LevelSources
         (C.hang.splicedSphere fun a : C.t ↦ V a)
@@ -135,12 +138,19 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
           ⟨k, Finset.mem_union.1 k.property⟩) C.hang.φ
         (fun c ↦ {z | (∃ j ∈ C.s ∪ C.t, z = fun ν ↦ Rd c (C.φ ν) (y j (C.φ ν))) ∨
           ∃ c', T.parent c' = Option.some c ∧ z = fun ν ↦ p c' (C.φ ν)}),
-      ∀ c, ∃ hc : c ∈ C'.D, C'.ιT ⟨c, hc⟩ =
-        C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιT c) := by
+      (∀ c, ∃ hc : c ∈ C'.D, C'.ιT ⟨c, hc⟩ =
+        C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιT c)) ∧
+      ∀ k c₁, T.parent c₁ = Option.some (C'.level k) → C'.wP k = T.w c₁ →
+        ∃ i, C'.zP k i = fun ν ↦ p c₁ (C.φ ν) := by
   classical
-  refine ⟨(C.isSplice.levelSources (C.hang.ιP_ne_ιT C.isLevelsAndNecks.isLevelData)
-    C.isLevelsAndNecks.isLevelData.w_ne
-    C.isLevelsAndNecks.parent_eq).mono ?_ ?_, fun c ↦ ⟨mem_univ c, rfl⟩⟩
+  have hdisj := C.hang.ιP_ne_ιT C.isLevelsAndNecks.isLevelData
+  have hq := C.isLevelsAndNecks.isLevelData.w_ne
+  have hm := C.isLevelsAndNecks.parent_eq
+  refine ⟨(C.isSplice.levelSources hdisj hq hm).mono ?_ ?_, fun c ↦ ⟨mem_univ c, rfl⟩,
+    -- `mono` keeps the trees, their levels, base points and points (`mono_level`, `mono_wP`,
+    -- `mono_zP`, all `rfl`); the types of `k` and `i` depend on these fields, so the fact is
+    -- passed on as it is rather than rewritten.
+    C.isSplice.exists_levelSources_zP_eq hdisj hq hm⟩
   · -- The tree of a child of `C.s` or `C.t` has the same embedding in both accounts.
     rintro (b | a) j
     · exact ⟨⟨b, Finset.mem_union_left _ b.property⟩, j,
@@ -216,7 +226,10 @@ Then there are a subsequence `φ` and a tree `R` with spheres `U` such that:
   otherwise, with one constant sphere for each tree and, away from the root of `R`, the bubbling
   points of `C.P k`, the levels `C.ρP k b` of `R` taking the places of its leaves; and every
   level of `R` is `C.ιT c`, `ι k j` for a level `j` of some `S k`, or
-  `C.ιP k x`.
+  `C.ιP k x`;
+* if the base point `C.wP k` of a tree is the bubbling point `T.w c₁` of a child `c₁` of its
+  level `C.level k` in `T`, then the centre `D.p c₁ (φ₁ ν)` of `c₁` is one of its points
+  `C.zP k i`.
 
 So, by `HasSameSpheres.hasSphereSum`, for every function `f` from maps to an additive commutative
 monoid that vanishes on constant maps, such as the energy, the sum of `f` over the spheres of `R`
@@ -283,7 +296,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
           ∃ C : R.LevelSources U T u S ι ψ₁
             (fun c ↦ {z | (∃ j, z = fun ν ↦ D.R c (φ₁ ν) (y j (φ₁ ν))) ∨
               ∃ c', T.parent c' = Option.some c ∧ z = fun ν ↦ D.p c' (φ₁ ν)}),
-            ∀ c ∉ C.D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z' := by
+            (∀ c ∉ C.D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
+            ∀ k c₁, T.parent c₁ = Option.some (C.level k) → C.wP k = T.w c₁ →
+              ∃ i, C.zP k i = fun ν ↦ D.p c₁ (φ₁ ν) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
     (γx := γx) (γy := γy) (β := β) he he_inj
@@ -304,7 +319,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     (fun c ↦ ⟨hTu.contMDiff c, hTu.isPseudoholomorphic c⟩)
     fun k j ↦ ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
   -- Where each level of the tree with the children placed comes from.
-  obtain ⟨C₀, hD₀⟩ := C.exists_levelSources
+  obtain ⟨C₀, hD₀, hcentre⟩ := C.exists_levelSources
   -- Every tree of rescaled differences hangs below a level of `T`, so its levels have parents.
   have hP₀ := C₀.parent_ιP_ne_none fun k ↦ (hD₀ (C₀.level k)).1
   -- The root sphere of the tree with the children placed is `L.w₀`.
@@ -355,7 +370,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       fun X ↦ (hQ (f X)).1, fun X ↦ (hQ (f X)).2, hatt', .inl hstab'.two_le_natCard,
       fun k ↦ ι' (mem k), fun k ↦ hι' (mem k), hsame'.trans hsame, D, C.φ, C.hang.φ,
       C.strictMono_φ, C.hang.strictMono_φ, rfl,
-      C'.mono (fun k j ↦ ⟨k.val, j, rfl⟩) hZ, fun c hc ↦ ?_⟩
+      C'.mono (fun k j ↦ ⟨k.val, j, rfl⟩) hZ, fun c hc ↦ ?_,
+      -- `comap` and `mono` keep the trees, their levels, base points and points, by `rfl`.
+      hcentre⟩
     · -- If the root was erased, its sphere `L.w₀` is constant.
       exact hroot'.imp (fun h ↦ by rw [h, hW0]) fun h ↦ ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
     · -- A level of `T` lost in the contraction is its root, and `L.w₀` is then constant.
@@ -376,7 +393,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
         (mem k),
       fun k ↦ C.isFullSubtreeEmbedding (mem k), hsame, D, C.φ, C.hang.φ, C.strictMono_φ,
       C.hang.strictMono_φ, rfl, C₀.mono (fun k j ↦ ⟨k.val, j, rfl⟩) hZ,
-      fun c hc ↦ (hc (hD₀ c).1).elim⟩
+      fun c hc ↦ (hc (hD₀ c).1).elim, hcentre⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

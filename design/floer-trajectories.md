@@ -1953,7 +1953,7 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   term read in the frame is smooth in `z`, from the smoothness of the
   structure, the Hamiltonian and the marks; with
   `exists_cylinderFiniteTerm_eq_zero` its weighted reading lies in every
-  `Wkp F p k` (`toLp_iteratedJet_mem_Wkp` of `Wkp/Basic.lean`).
+  `Wkp F p k` (`iteratedJetLp_mem_Wkp` of `Wkp/Basic.lean`).
 - `Regular/Sobolev/HigherOrder/Realization.lean`, for
   `hΦ : ∀ i, (Φ i).frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`,
   `1 < p < ∞` and
