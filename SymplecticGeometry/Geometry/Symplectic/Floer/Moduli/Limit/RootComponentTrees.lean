@@ -490,10 +490,9 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun a ↦ hroot j z₀ a)
     (fun a ↦ hidx j z₀ a) (fun a ↦ hs j z₀ a) (fun a ↦ ht j z₀ a) rfl
   -- The root components there with a merged tree, and their trees.
-  set P : B j z₀ → Prop := fun a ↦
-    ¬ (¬HasNonconstSphereBelow p u a ∧ HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-        fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-  choose K V Dl ι hK hKcov using fun a : {a // P a} ↦ (hF a.val.val).resolve_right a.property
+  set P : B j z₀ → Prop := fun a ↦ HasNonconstSphereBelow p u a
+  choose K V Dl ι hK hKcov using fun a : {a // P a} ↦
+    (hF a.val.val).resolve_right fun h ↦ h.1 a.property
   by_cases hP : ∃ a, P a
   swap
   · -- No root component there has a merged tree: every sphere of their fixed trees is constant,
@@ -501,9 +500,11 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     refine ⟨id, strictMono_id, fun z hs' ht' _ ↦ ?_⟩
     subst hs' ht'
     refine .inr fun a ha ↦ ?_
-    have h0 := not_not.1 fun h ↦ hP ⟨⟨a, by rwa [rootComponentsAt_congr hzs hzt]⟩, h⟩
+    have h0 : ¬HasNonconstSphereBelow p u a :=
+      fun h ↦ hP ⟨⟨a, by rwa [rootComponentsAt_congr hzs hzt]⟩, h⟩
     exact ⟨(hD z ⟨a, ha⟩).symm.trans
-      (h0.2.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), h0.1⟩
+      ((hasSphereSum_of_not_hasNonconstSphereBelow h0).eq_zero_of_isEmpty _
+        SmoothTwoForm.energy_const), h0⟩
   -- Smoothness and pseudoholomorphy for the structure of the level at the lifts of `(s, t)`.
   set Q : (OnePoint ℂ → M) → Prop := fun u ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u ∧
     IsPseudoholomorphic OnePoint.almostComplexStructure (σ.J ((ℓ j).curve s)) u
@@ -525,7 +526,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
       (fun a ↦ ⟨(hK a).toIsStableAttached, fun X ↦ ⟨(hK a).contMDiff X,
         hb a ▸ (hK a).isPseudoholomorphic X⟩, (hK a).hasSameSpheres,
         fun X ↦ (hKcov a X).imp_right (·.comp_strictMono hψ)⟩)
-      fun a ha ⟨⟨d, hd⟩, c⟩ ↦ not_hasNonconstSphereBelow_iff.1 (not_not.1 ha).1 d hd c
+      fun a ha ⟨⟨d, hd⟩, c⟩ ↦ not_hasNonconstSphereBelow_iff.1 ha d hd c
   refine ⟨ψ', hψ', fun z hs' ht' _ ↦ ?_⟩
   subst hs' ht'
   obtain ⟨R, U, ιS, hR, hUQ, hUW, hfull, hcov⟩ := H z hzs.symm hzt.symm
@@ -534,7 +535,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
   refine .inl ⟨R, U, ⟨hR, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW,
     fun a ν ↦ y a ν + (z - (z₀.1, z₀.2)),
     fun a ↦ (hy a).add_sub hzs.symm hzt.symm, P, K, V, Dl, ι, ιS,
-    fun a ↦ ⟨hK a, hfull a⟩, fun a ha ↦ (not_not.1 ha).1,
+    fun a ↦ ⟨hK a, hfull a⟩, fun _ ↦ id,
     fun a d hd c ↦ by rw [(hfull a).sphere_eq, (hK a).sphere_eq d hd c],
     fun X ↦ (hcov X).imp_left fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩⟩
   · -- The energies over the joined tree, regrouped over the components and their descendants.
@@ -773,10 +774,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a :=
     hb₀ j z a ▸ sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
   -- The root components at a bubbling point with a merged tree, their trees and embeddings.
-  set P : ∀ j z, B j z → Prop := fun j z a ↦
-    ¬ (¬HasNonconstSphereBelow p u a ∧ HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-        fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-  choose K V Dl ι hK hKcov using fun j z (a : {a // P j z a}) ↦ (hF _).resolve_right a.property
+  set P : ∀ j z, B j z → Prop := fun j z a ↦ HasNonconstSphereBelow p u a
+  choose K V Dl ι hK hKcov using fun j z (a : {a // P j z a}) ↦
+    (hF _).resolve_right fun h ↦ h.1 a.property
   -- One refinement `ψ₀` of `φF` for the finitely many bubbling points and for the lifts of the
   -- points `(s₀ a, t₀ a)` of the levels `i a`. Along further refinements only the subsequence of
   -- the account of the levels moves. `G` and `G'` are found by unification with the goal.
@@ -805,9 +805,10 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun a ↦ ⟨(hK j z a).toIsStablePseudoholomorphic, (hK j z a).hasSameSpheres,
           (hK j z a).hasSameSpheres.hasSphereSum_sigma_subtype,
           fun X ↦ (hKcov j z a X).imp_right (·.comp_strictMono hψ)⟩)
-        fun a ha ↦ (not_not.1 ha).imp_left fun h X ↦ not_hasNonconstSphereBelow_iff.1 h _ X.1.prop _
+        fun a ha ↦ ⟨fun X ↦ not_hasNonconstSphereBelow_iff.1 ha _ X.1.prop _,
+          hasSphereSum_of_not_hasNonconstSphereBelow ha⟩
       refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, hy, ιT, hιT, P j z, K j z, V j z,
-        Dl j z, ι j z, ιS, fun a ↦ ⟨hK j z a, hιS a⟩, fun a ha ↦ (not_not.1 ha).1,
+        Dl j z, ι j z, ιS, fun a ↦ ⟨hK j z a, hιS a⟩, fun _ ↦ id,
         fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK j z a).sphere_eq d hd c],
         fun X ↦ (hcov X).imp id
           (Or.imp_left fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩)⟩
