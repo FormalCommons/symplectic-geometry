@@ -330,7 +330,9 @@ preimage `U'` in `∂X` lies in the footprint `∂V_I` of the boundary atlas
 the restriction to `U'` are identified by
 `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`. No sign appears here:
 the sign `(-1)^(dim E_I)` is part of the boundary map of the chart. -/
-theorem virtualOrientationSheafFootprintIso_inv_comp_sheafRestrict_map_boundaryMap
+@[reassoc]
+theorem
+  virtualOrientationSheafFootprintIso_inv_comp_sheafRestrict_map_virtualOrientationSheafBoundaryMap
     (I : Finset A) (U : Opens (TopCat.of X)) (hU : (U : Set X) ⊆ 𝒜.footprint I) :
     (𝒜.virtualOrientationSheafFootprintIso k I U hU).inv ≫
         U.sheafRestrict.map (𝒜.virtualOrientationSheafBoundaryMap k) =
