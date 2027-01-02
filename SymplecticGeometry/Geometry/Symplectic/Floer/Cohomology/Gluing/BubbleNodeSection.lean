@@ -28,10 +28,10 @@ on the end of `e` is the framed read-back `GluingParam.neckFrameSection hr Ψ ρ
 whole plane, as the space asks, where the read-back itself, defined for every real `s`, need not
 be. On a side where the read-back is `m ∘ neckExp ρ₀`, the map is `m` read in the clamped neck
 coordinates (`GluingParam.nodeEndSectionL_eq_comp_neckExp_max`), so its continuity and its
-differentiability come from `SymplecticGeometry.continuous_comp_neckExp_max` and
-`SymplecticGeometry.ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn`. The anchor is the value
-of `ξ` at the node point `GluingParam.endNode`, read in `Ψ`, the same
-for the two branches of the node (`GluingParam.endNode_rev`).
+differentiability come from `GluingParam.mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max`
+and `GluingParam.mem_anchoredEndSpace_cylinderNodeSection_comp_neckExp_max`. The anchor is the
+value of `ξ` at the node point (`GluingParam.endAnchor`), read in `Ψ`, the same for the two
+branches of the node (`GluingParam.endNode_rev`).
 
 The regularity comes from the two sides of a node, each a sphere or a cylinder
 (`GluingParam.NodeSideRegular`): on a sphere side, the hypotheses of
@@ -41,8 +41,8 @@ cylinder side, those of `GluingParam.exists_anchoredEndENorm_neckFrameSection_ze
 (`Gluing/CylinderNodeSection.lean`), the change from the weighted frame of the cylinder to `Ψ`
 being `C¹` near that disc. Under these, the map on the end of a side is continuous, differentiable
 almost everywhere on the end, and its anchored end norm is at most `C ‖u‖`
-(`GluingParam.NodeSideRegular.exists_nodeEndSectionL_le`). The node norm is the end norm of one
-side plus the weighted jet norm of the other, which gives the bound.
+(`GluingParam.NodeSideRegular.exists_anchoredEndENorm_nodeEndSectionL_le`). The node norm is
+the end norm of one side plus the weighted jet norm of the other, which gives the bound.
 
 Following [Pardon2016], §C.4 and §C.6, the norm at a node of the glued domain measures the two
 sides on their ends in one frame, with one anchor at the node.
@@ -126,6 +126,7 @@ def nodeEndSectionL (e : x.domain.Flag × Bool) : SobolevProduct F 𝒜 r →ₗ
     (0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e ∘ₗ
       (sobolevGluedFieldZeroL Φ 𝒜 κ r hr : SobolevProduct F 𝒜 r →ₗ[ℝ] _)
 
+@[simp]
 theorem nodeEndSectionL_apply (e : x.domain.Flag × Bool) (u : SobolevProduct F 𝒜 r)
     (st : ℝ × ℝ) :
     nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u st =
@@ -213,8 +214,9 @@ is `C < ∞` such that for every `u` in `x.sobolevDomain Φ 𝒜 κ r`, the map 
 continuous, differentiable almost everywhere on the end, and its anchored end norm with weight
 `e^{(1 - 2/r) s}` and anchor the value at the node point `GluingParam.endNode` of the function with
 the values of `u`, read in `Ψ`, is at most `C ‖u‖`. -/
-theorem NodeSideRegular.exists_nodeEndSectionL_le [FiniteDimensional ℝ F] (hrt : r ≠ ⊤)
-    (hρ₀ : 0 < ρ₀) {e : x.domain.Flag × Bool} (hreg : NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ e) :
+theorem NodeSideRegular.exists_anchoredEndENorm_nodeEndSectionL_le [FiniteDimensional ℝ F]
+    (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀) {e : x.domain.Flag × Bool}
+    (hreg : NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ e) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u ∈ sobolevDomain Φ 𝒜 κ r,
       Continuous (nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u) ∧
       (∀ᵐ q ∂cylinderEndMeasure, DifferentiableAt ℝ (nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u) q) ∧
@@ -225,8 +227,6 @@ theorem NodeSideRegular.exists_nodeEndSectionL_le [FiniteDimensional ℝ F] (hrt
   rcases hreg with ⟨he, i, y₀, hdom, hU, hρU, hfU, hΨ⟩ | ⟨i, hsrc, he, hU, hsub, hM⟩
   · obtain ⟨C, hC, hbd⟩ := exists_anchoredEndENorm_sphereNodeSection_le 𝒜 Φ κ r hr Ψ e he i hrt
       y₀ hρ₀ hdom hU hρU hfU hΨ
-    obtain ⟨C', D, hCD⟩ := exists_forall_hasWeakFDerivOn_sphereNodeSection 𝒜 Φ κ r hr Ψ e he i y₀
-      hdom hU hρU hfU hΨ
     refine ⟨C, hC, fun u hu ↦ ?_⟩
     -- Every point of the source of `e`, a sphere, lies in the punctured domain.
     have hpt : ∀ p : Σ _ : x.domain.V, OnePoint ℂ,
@@ -242,11 +242,10 @@ theorem NodeSideRegular.exists_nodeEndSectionL_le [FiniteDimensional ℝ F] (hrt
         (fun w _ _ ↦ sobolevGluedFieldZeroL_glueIncl hr hu
           (hpt _ ((0 : x.GluingParam).deformDomain.fst_centeredPoint e w))) hst
     have hfun := nodeEndSectionL_eq_comp_neckExp_max 𝒜 Φ κ r hr Ψ ρ₀ heq
-    refine ⟨hfun ▸ continuous_comp_neckExp_max hρ₀.le (hCD u).1,
-      hfun ▸ (ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn fun q hq ↦
-        eqOn_comp_neckExp_max _ (show 0 ≤ q.1 from le_of_lt hq)).2
-        (ae_differentiableAt_sphereNodeSection_comp_neckExp 𝒜 Φ κ r hr Ψ e he i y₀ hρ₀ hdom hU
-          hρU hfU hΨ u), ?_⟩
+    obtain ⟨hc, hd, -⟩ := mem_anchoredEndSpace_iff.1
+      (mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max 𝒜 Φ κ r hr Ψ e he i hrt y₀ hρ₀
+        hdom hU hρU hfU hΨ u)
+    refine ⟨hfun ▸ hc, hfun ▸ hd, ?_⟩
     have h0 : sobolevGluedFieldZeroL Φ 𝒜 κ r hr u ((0 : x.GluingParam).endNode hr e) =
         sobolevEvalL Φ 𝒜 κ r (flagPoint (0 : x.GluingParam).deformDomain.data e) u := by
       rw [endNode_def]
@@ -266,13 +265,10 @@ theorem NodeSideRegular.exists_nodeEndSectionL_le [FiniteDimensional ℝ F] (hrt
         sobolevGluedFieldZeroL_glueIncl hr hu
           (x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _))
     have hfun := nodeEndSectionL_eq_comp_neckExp_max 𝒜 Φ κ r hr Ψ ρ₀ heq
-    refine ⟨hfun ▸ continuous_comp_neckExp_max hρ₀.le
-        ((0 : x.GluingParam).continuousOn_cylinderNodeSection 𝒜 hr Ψ κ e Φ r i he
-          (hM.continuousOn.mono hsub) u),
-      hfun ▸ (ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn fun q hq ↦
-        eqOn_comp_neckExp_max _ (show 0 ≤ q.1 from le_of_lt hq)).2
-        ((0 : x.GluingParam).ae_differentiableAt_cylinderNodeSection_comp_neckExp 𝒜 hr Ψ κ e Φ r
-          i he Fact.out hrt hρ₀ hU hsub hM u), ?_⟩
+    obtain ⟨hc, hd, -⟩ := mem_anchoredEndSpace_iff.1
+      ((0 : x.GluingParam).mem_anchoredEndSpace_cylinderNodeSection_comp_neckExp_max 𝒜 hr Ψ κ e
+        Φ r i he Fact.out hrt hρ₀ hU hsub hM u)
+    refine ⟨hfun ▸ hc, hfun ▸ hd, ?_⟩
     rw [anchoredEndENorm_nodeEndSectionL]
     exact hbd u hu
 
@@ -285,17 +281,18 @@ the value at the node point of the function with the values of `u`, read in `Ψ`
 def nodeTripleL (e : x.domain.Flag × Bool) :
     SobolevProduct F 𝒜 r →ₗ[ℝ] F × (ℝ × ℝ → F) × (ℝ × ℝ → F) :=
   ((((Ψ ((0 : x.GluingParam).endNode hr e)).symm : E →L[ℝ] F) : E →ₗ[ℝ] F) ∘ₗ
-      LinearMap.proj ((0 : x.GluingParam).endNode hr e) ∘ₗ
+      (0 : x.GluingParam).endAnchor hr e ∘ₗ
         (sobolevGluedFieldZeroL Φ 𝒜 κ r hr).toLinearMap).prod
     ((nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e).prod (nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ (e.1, !e.2)))
 
 variable (𝒜 Φ κ r hr Ψ ρ₀) in
+@[simp]
 theorem nodeTripleL_apply (e : x.domain.Flag × Bool) (u : SobolevProduct F 𝒜 r) :
     nodeTripleL 𝒜 Φ κ r hr Ψ ρ₀ e u =
       ((Ψ ((0 : x.GluingParam).endNode hr e)).symm
           (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u ((0 : x.GluingParam).endNode hr e)),
-        nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u, nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ (e.1, !e.2) u) :=
-  (rfl)
+        nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u, nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ (e.1, !e.2) u) := by
+  simp [nodeTripleL]
 
 /-- **The anchored node norm of the triple at a bubble node is at most `C ‖u‖`**, with the
 hypotheses of `GluingParam.NodeSideRegular` at the two sides of a bubble node `e.1` and for
@@ -309,8 +306,8 @@ theorem exists_anchoredNodeENorm_nodeTripleL_le [FiniteDimensional ℝ F] (hrt :
       anchoredNodeENorm r (1 - 2 / r.toReal) (nodeTripleL 𝒜 Φ κ r hr Ψ ρ₀ e u).1
         (nodeTripleL 𝒜 Φ κ r hr Ψ ρ₀ e u).2.1 (nodeTripleL 𝒜 Φ κ r hr Ψ ρ₀ e u).2.2 ≤
           C * ‖u‖ₑ := by
-  obtain ⟨C₁, hC₁, hb₁⟩ := h₁.exists_nodeEndSectionL_le hrt hρ₀
-  obtain ⟨C₂, hC₂, hb₂⟩ := h₂.exists_nodeEndSectionL_le hrt hρ₀
+  obtain ⟨C₁, hC₁, hb₁⟩ := h₁.exists_anchoredEndENorm_nodeEndSectionL_le hrt hρ₀
+  obtain ⟨C₂, hC₂, hb₂⟩ := h₂.exists_anchoredEndENorm_nodeEndSectionL_le hrt hρ₀
   have hnode : (0 : x.GluingParam).endNode hr (e.1, !e.2) = (0 : x.GluingParam).endNode hr e :=
     (0 : x.GluingParam).endNode_rev hr he (congrFun nodeParam_zero e.1)
   refine ⟨C₁ + C₂, by finiteness, fun u hu ↦ ?_⟩
@@ -339,6 +336,7 @@ def bubbleNodeSectionL [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 <
   LinearMap.codRestrict _ (nodeTripleL 𝒜 Φ κ r hr Ψ ρ₀ e ∘ₗ (sobolevDomain Φ 𝒜 κ r).subtype) fun u ↦
     ((exists_anchoredNodeENorm_nodeTripleL_le hrt hρ₀ he h₁ h₂).choose_spec.2 u u.property).1
 
+@[simp]
 theorem coe_bubbleNodeSectionL_apply [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀)
     (e : x.domain.Flag × Bool) (he : e.1 ∉ range x.domain.breakNode)
     (h₁ : NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ e) (h₂ : NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (e.1, !e.2))
@@ -380,6 +378,7 @@ def bubbleNodeSectionsL [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 
   LinearMap.pi fun f ↦
     bubbleNodeSectionL hr Ψ ρ₀ hrt hρ₀ (f.val, false) f.property.1 (hreg f false) (hreg f true)
 
+@[simp]
 theorem bubbleNodeSectionsL_apply [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀)
     (hreg : ∀ (f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧
       (0 : x.GluingParam).nodeParam f = 0}) (b : Bool), NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (f.val, b))
