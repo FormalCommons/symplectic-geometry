@@ -120,8 +120,9 @@ gradient-like condition and Weinstein homotopies both mention it. The function i
 
 For the pull-back, the form stays symplectic by Tau Ceti's
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville by
-`SymplecticGeometry.IsLiouvilleVectorField.mpullback`, since `dΦ` carries it to `X`. The field stays complete because
-`Φ⁻¹` carries `X` to it (`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
+`TauCeti.IsLiouvilleVectorField.mpullback`, since `dΦ` carries it to `X`. The field stays
+complete because `Φ⁻¹` carries `X` to it
+(`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
 `MDifferentiable.isCompleteVectorField_of_surjective`); the function and the field remain
 generalized Morse and gradient-like by
 `SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
