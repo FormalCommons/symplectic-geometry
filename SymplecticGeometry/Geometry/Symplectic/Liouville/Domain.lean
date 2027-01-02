@@ -71,6 +71,8 @@ Every point of the end `(s, x)`, `s > 0`, flows back into `W` in time `-s`.
   the Liouville field of the completion at `(s, x)` is `g' s`.
 * `SymplecticGeometry.IsStrongFilling.setOfPred_endCoordComp_nonpos`: its sublevel `{· ≤ 0}` is the
   image of `W` when, on `(-ε, ∞)`, `g s ≤ 0` holds exactly for `s ≤ 0`.
+* `SymplecticGeometry.IsStrongFilling.isSmoothEmbedding_toCompletion_comp`: a smooth embedding
+  of a boundaryless manifold into the interior of `W` is still one into the completion.
 * `SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_toCompletion_comp_iff`: a curve in the
   interior of `W` is an integral curve of the restriction of `Y` exactly when its image in the
   completion is one of `Ŷ`.
@@ -406,6 +408,25 @@ theorem isSmoothEmbedding_toCompletion_comp_subtypeVal :
       (h.toCompletion ∘ Subtype.val : (𝓡∂ (n + 1)).interior W → h.Completion) :=
   h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isSmoothEmbedding (by simp)
     (h.injective_toCompletion.comp Subtype.val_injective)
+
+/-- A smooth embedding `L : M → W`, from a boundaryless manifold, with values in the interior of
+`W` stays a smooth embedding when followed by the inclusion of `W` in the completion. -/
+theorem isSmoothEmbedding_toCompletion_comp {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+    [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] {L : M → W}
+    (hL : Manifold.IsSmoothEmbedding I (𝓡∂ (n + 1)) ∞ L)
+    (hLint : ∀ x, L x ∈ (𝓡∂ (n + 1)).interior W) :
+    Manifold.IsSmoothEmbedding I (𝓡 (n + 1)) ∞ (h.toCompletion ∘ L) := by
+  have hLd : MDifferentiable I (𝓡∂ (n + 1)) L := hL.contMDiff.mdifferentiable (by simp)
+  refine ⟨(h.contMDiff_toCompletion.comp hL.contMDiff).isImmersion_of_injective_mfderiv
+    (by simp) fun x ↦ ?_, ?_⟩
+  · rw [mfderiv_comp x ((h.contMDiff_toCompletion.mdifferentiable (by simp)) _) (hLd x),
+      ContinuousLinearMap.coe_comp]
+    exact ((h.isLocalDiffeomorphAt_toCompletion (hLint x)).isInvertible_mfderiv
+      (by simp)).injective.comp (hL.isImmersion.mfderiv_injective (by simp) x)
+  · -- `L` factors through the interior, which the completion contains as an open subset.
+    exact h.isOpenEmbedding_toCompletion_comp_subtypeVal.isEmbedding.comp
+      (hL.isEmbedding.codRestrict _ hLint)
 
 /-- The inclusion of the interior of `W` in the completion sends the restriction of `Y` to the
 interior to the Liouville field of the completion. -/

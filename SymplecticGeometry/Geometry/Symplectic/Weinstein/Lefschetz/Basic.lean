@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Diffeomorphism.Sphere
 public import TauCeti.Geometry.Manifold.Morse.Basic
@@ -13,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Exact
 import Mathlib.Analysis.Normed.Module.Connected
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ZeroDimensional
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Exact
+import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Topology.Maps.Proper.LocallyCompact
 
@@ -48,6 +50,9 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
 
 * `SymplecticGeometry.IsVanishingCycle.comp_orthogonal`: reparametrizing a vanishing cycle by
   an orthogonal transformation of `Sᵏ` gives a vanishing cycle.
+* `SymplecticGeometry.IsStrongFilling.isVanishingCycle_toCompletion_comp`: an exact Lagrangian
+  sphere in the interior of a Liouville domain is a vanishing cycle of every Weinstein structure
+  on its completion, with the completion's form and field, that is negative on the sphere.
 * `SymplecticGeometry.IsVanishingCycle.exists_primitive`,
   `SymplecticGeometry.IsVanishingCycle.primitive_unique`: a vanishing cycle has a smooth
   primitive `h` with `L^*λ = dh`, unique up to a constant when `k ≥ 1`.
@@ -253,6 +258,54 @@ theorem OrthogonalReparamRel.isVanishingCycle_iff
     exact hL'.comp_orthogonal A
 
 end VanishingCycle
+
+/-! ### Vanishing cycles from a Liouville domain -/
+
+section Completion
+
+variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
+
+/-- **Exact Lagrangian spheres of a Liouville domain are vanishing cycles of its completion.**
+Let `(W, σ, Y)` be a Liouville domain, `Ŵ` its completion with form `ω̂` and Liouville field `Ŷ`,
+and `G` a function making `(ω̂, Ŷ, G)` a Weinstein structure on `Ŵ`. Let `L : Sᵏ → W` be a smooth
+embedding into the interior of `W` that is an exact Lagrangian map for `-ι_Y σ` with primitive
+`g`, that is, `L` is Lagrangian and `L^*(ι_Y σ) = d(-g)`. If `G < 0` on the image of `L` in `Ŵ`,
+then that image is a vanishing cycle of `(ω̂, Ŷ, G)`. -/
+theorem IsStrongFilling.isVanishingCycle_toCompletion_comp (h : IsStrongFilling σ univ Y)
+    {G : h.Completion → ℝ} (hG : IsWeinsteinStructure h.completionForm h.completionField G)
+    {L : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → W}
+    (hL : IsSmoothEmbedding (𝓡 k) (𝓡∂ (n + 1)) ∞ L)
+    (hLint : ∀ x, L x ∈ (𝓡∂ (n + 1)).interior W)
+    {g : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → ℝ}
+    (hLg : h.isSymplectic.isNondegenerate.IsExactLagrangianMap (𝓡 k)
+      (-σ.interiorₗ h.fieldSection) L g)
+    (hG0 : ∀ x, G (h.toCompletion (L x)) < 0) :
+    IsVanishingCycle h.completionForm h.completionField G (h.toCompletion ∘ L) := by
+  have hemb := h.isSmoothEmbedding_toCompletion_comp hL hLint
+  have hinj := hemb.isImmersion.mfderiv_injective (by simp)
+  -- The primitive `-ι_Ŷ ω̂` of the vanishing cycle is the primitive `λ̂` of the completion.
+  have hθ : -h.completionForm.interiorₗ hG.fieldSection = h.completionPrimitive := by
+    ext1
+    rw [NegMemClass.coe_neg, SmoothTwoForm.coe_interiorₗ, IsWeinsteinStructure.coe_fieldSection,
+      h.interior_completionField_completionForm, NegMemClass.coe_neg, neg_neg]
+  have hpull : mpullback (𝓡 k) (𝓡 (n + 1)) (h.toCompletion ∘ L) h.completionPrimitive.val =
+      mpullback (𝓡 k) (𝓡∂ (n + 1)) L (-σ.interiorₗ h.fieldSection).val := by
+    rw [mpullback_comp (hL.contMDiff.mdifferentiable (by simp))
+        (h.contMDiff_toCompletion.mdifferentiable (by simp)),
+      ← SmoothForm.coe_mpullback _ h.contMDiff_toCompletion,
+      h.mpullback_toCompletion_completionPrimitive]
+  have : Nonempty (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) :=
+    (NormedSpace.sphere_nonempty.mpr zero_le_one).to_subtype
+  refine ⟨hG, hemb, hG0, g, ?_⟩
+  rw [hθ, SmoothTwoForm.IsNondegenerate.isExactLagrangianMap_iff_of_finrank
+    (by rw [h.mextDerivₗ_completionPrimitive, neg_neg]) hemb.contMDiff hinj
+    (hLg.isLagrangianMap.two_mul_finrank
+      (hL.isImmersion.mfderiv_injective (by simp) (Classical.arbitrary _))), hpull]
+  exact ⟨hLg.contMDiff_primitive, hLg.mpullback_eq⟩
+
+end Completion
 
 /-! ### Abstract Weinstein Lefschetz fibrations -/
 
