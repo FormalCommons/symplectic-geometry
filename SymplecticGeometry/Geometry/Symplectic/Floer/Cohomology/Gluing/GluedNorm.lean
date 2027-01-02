@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNodeSeminorm
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderCoreSeminorm
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.RestrictSeminorm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderReadBack
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereCore
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
@@ -24,7 +24,7 @@ domain, each in the coordinates of its piece, into one seminorm on sections and 
   bundle atlas `𝒜 a`, in `TauCeti.SobolevSection (𝒜 a) volume r 1` for sections and
   `TauCeti.zeroOneSobolevSections (𝒜 a) volume r 0` for `(0,1)`-forms;
 * the core `g.cylinderCore ρ₀ i` of each cylinder `i` of `x.domain`
-  (`Gluing/CylinderCoreSeminorm.lean`), in `TauCeti.CylinderSobolev.W1p F r` for sections and
+  (`Gluing/ReadBack.lean`), in `TauCeti.CylinderSobolev.W1p F r` for sections and
   `Lp F r stripMeasure` for one-forms;
 * the necks and ends `g.glueCylinderEnds ρ₀ i` of each cylinder of the glued domain
   (`Gluing/CylinderReadBack.lean`), in the same spaces, where the representatives carry the
@@ -52,7 +52,7 @@ family depends only on its values on each piece, up to null sets
 (`GluingParam.gluedSectionSeminorm_congr`, `GluingParam.gluedFormSeminorm_congr`); with the lemmas
 of the files above and the general lemmas that read the
 read-backs on each piece (such as `GluingParam.sphereCoreSeminorm_congr`,
-`GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`,
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype`,
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`,
 `SymplecticGeometry.anchoredNeckSeminorm_congr_ae` and
 `SymplecticGeometry.anchoredNodeSeminorm_congr_ae`), this says that the seminorm measures

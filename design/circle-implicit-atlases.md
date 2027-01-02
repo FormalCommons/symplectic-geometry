@@ -528,7 +528,7 @@ chains of $\mathcal Y(\sigma,p,q)$ from the start, so that
 $\mathbb H(\mathcal X)$ of part 70 is the group the milestone compares.
 The extension step of the trivial Kan fibration uses Pardon's Proposition
 8.7.11, which this part proves in `FlowCategory/ChainModel.lean`. That
-file needs only `Basic.lean` and `ImplicitAtlas.lean` of part 70 (the
+file needs only `Basic.lean` and `ImplicitAtlas/` of part 70 (the
 chains of a triple are indexed by its atlas indices), so part 70's
 `Augmented.lean` and `Resolution.lean` build on it, as `DESIGN.md`
 records.
@@ -1547,7 +1547,7 @@ too (*Circle cells of $S^1$-MF-sets are trivial circle bundles*).
 - From other parts: part 67's purity, gluing, Čech comparison and duality;
   part 68's orientation sheaves, calculation of virtual cohomology, virtual
   class and its independence; part 70's flow category diagrams
-  (`Basic.lean`), atlases and coherent orientations (`ImplicitAtlas.lean`),
+  (`Basic.lean`), atlases and coherent orientations (`ImplicitAtlas/`),
   resolution and homology groups (`Resolution.lean`, `Extension.lean`,
   `Homology.lean`), whose resolution carries the models of Decision 3.
 - From Tau Ceti: the declarations of *What there is*.
@@ -1592,7 +1592,7 @@ by the building issues of the other parts named.
     Blocked by 3 and 11.
 13. **Chain models over a flow category diagram.**
     `AlgebraicTopology/FlowCategory/ChainModel.lean`. Blocked by 12 and
-    part 70's `Basic.lean` and `ImplicitAtlas.lean`; part 70's
+    part 70's `Basic.lean` and `ImplicitAtlas/`; part 70's
     `Augmented.lean` and `Resolution.lean` are blocked by it.
 14. **The doubled atlas.** `FlowCategory/Circle/Partition.lean`. Blocked
     by 1 and part 70's `Homology.lean`.

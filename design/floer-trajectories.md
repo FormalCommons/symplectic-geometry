@@ -934,7 +934,7 @@ a datum sees is cut out in
 `Trajectory/Segment.lean`. `Thickening/` imports `Trajectory/`,
 `FloerTrajectory.lean`, `Stratum/AtlasIndex.lean` of *Flow category
 diagrams* (for the index sets $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$),
-and not its `ImplicitAtlas.lean`, and the curve charts of *Gromov–Witten
+and not its `ImplicitAtlas/`, and the curve charts of *Gromov–Witten
 atlas* (`StableMap/DomainCurve.lean`, `StableMap/Thickening/Datum.lean`),
 which are merged; apart from `Regular/`, which also uses the unfoldings
 of `StableMap/DeligneMumford.lean` and `StableMap.sectionDeriv`, it uses
@@ -1892,7 +1892,7 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   `Wkp.lowerOrderL : Wkp F p (k + 1) →L[ℝ] Wkp F p k`, injective,
   and `Wkp.firstOrderL : Wkp F p (k + 1) →L[ℝ] W1p F p`, injective;
   `Wkp.toLpL : Wkp F p k →L[ℝ] Lp F p stripMeasure`, injective, with
-  dense range; `Wkp.iteratedJet_mem`, the analogue of
+  dense range; `toLp_iteratedJet_mem_Wkp`, the analogue of
   `TauCeti.CylinderSobolev.toLp_jet_mem_W1p`: a smooth section of period
   one whose iterated jet is in `Lp` defines an element, in particular
   one of compact support in `s`.
@@ -1931,8 +1931,9 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   `Φ.frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`, whose
   smoothness half is `contDiff_frameCoeff`.
   `CylinderFrame.weightedCoeff_mem_smoothBoundedDerivatives`: the same
-  for `Φ.weightedCoeff κ` when `κ` is admissible, since `deriv κ` is
-  constant off a compact interval, by `add_mem`;
+  for `Φ.weightedCoeff κ` when `deriv κ` lies in
+  `TauCeti.smoothBoundedDerivatives ℝ ℝ ℝ`, as it does for an admissible
+  `κ` since `deriv κ` is constant off a compact interval, by `sub_mem`;
   `x.exists_cylinderFrame_frameCoeff_mem_smoothBoundedDerivatives i hdim`,
   a frame with the condition. Its proof takes the frame of
   `Frame/End/Basic.lean`, normalized as in `Frame/End/Limit.lean`, and needs
@@ -1952,7 +1953,7 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   term read in the frame is smooth in `z`, from the smoothness of the
   structure, the Hamiltonian and the marks; with
   `exists_cylinderFiniteTerm_eq_zero` its weighted reading lies in every
-  `Wkp F p k` (`iteratedJet_mem` of `Wkp/Basic.lean`).
+  `Wkp F p k` (`toLp_iteratedJet_mem_Wkp` of `Wkp/Basic.lean`).
 - `Regular/Sobolev/HigherOrder/Realization.lean`, for
   `hΦ : ∀ i, (Φ i).frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`,
   `1 < p < ∞` and
@@ -2525,7 +2526,7 @@ follows them and `Module.lean` of *Flow category diagrams*. `Trajectory/`
 waits for `Generators.lean` and for the genus-zero curves of *Stable
 curves*; `Thickening/` follows it and also waits for
 `Stratum/AtlasIndex.lean` of *Flow category diagrams*, not for its
-`ImplicitAtlas.lean`, and for its two refactors; `GromovTopology.lean` and
+`ImplicitAtlas/`, and for its two refactors; `GromovTopology.lean` and
 `Hausdorff.lean` follow `Trajectory/`, and their thickened versions
 `Thickening/`; `Limit/Energy.lean` needs only `Trajectory/`, and
 `Limit/Bubbling.lean` and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also

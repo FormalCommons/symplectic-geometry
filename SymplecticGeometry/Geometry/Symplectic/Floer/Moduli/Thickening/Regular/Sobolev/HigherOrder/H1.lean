@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cylinder
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Bounded
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetKernel
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Window
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.AdjointDecay
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Cokernel
@@ -130,10 +131,6 @@ theorem exists_mem_H1_of_weightedOperatorL_mem {r : ℝ≥0∞} [Fact (1 ≤ r)]
     set μW := volume.restrict (Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1)
     have hle : μW ≤ stripMeasure :=
       Measure.restrict_mono (prod_mono (subset_univ _) le_rfl) le_rfl
-    have : IsProbabilityMeasure μW := ⟨by
-      rw [Measure.restrict_apply_univ, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc,
-        Real.volume_Icc]
-      simp⟩
     rw [ENNReal.coe_toNNReal hfin]
     calc eLpNorm ξ 2 μW ≤ eLpNorm (jet ξ) 2 μW :=
           eLpNorm_mono hξ.continuous.aestronglyMeasurable fun z ↦ by
@@ -142,10 +139,9 @@ theorem exists_mem_H1_of_weightedOperatorL_mem {r : ℝ≥0∞} [Fact (1 ≤ r)]
       _ = eLpNorm (fun z ↦ x₁ z - x₂ z) 2 μW := (eLpNorm_congr_ae (ae_mono hle hae)).symm
       _ ≤ eLpNorm x₁ 2 μW + eLpNorm x₂ 2 μW :=
           eLpNorm_sub_le one_le_two
-      _ ≤ eLpNorm x₁ r μW + eLpNorm x₂ 2 μW :=
-          by gcongr; exact eLpNorm_le_eLpNorm_of_exponent_le hr.le
       _ ≤ eLpNorm x₁ r stripMeasure + eLpNorm x₂ 2 stripMeasure :=
-          add_le_add (eLpNorm_mono_measure _ hle) (eLpNorm_mono_measure _ hle)
+          add_le_add (eLpNorm_restrict_Icc_prod_Icc_le_eLpNorm_stripMeasure _ hr.le s)
+            (eLpNorm_restrict_Icc_prod_Icc_le_eLpNorm_stripMeasure _ le_rfl s)
   obtain ⟨C, hC⟩ := exists_norm_le_of_eLpNorm_restrict_le_of_jetCoeff_eq_zero
     (hκ.contDiff_weightedCoeff i).continuous
     ((Φ i).weightedCoeff_apply_eq_add_comp_inl κ) (fun z _ ↦ hK₁ z) hξ₁ hper
