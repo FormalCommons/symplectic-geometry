@@ -12,7 +12,9 @@ import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.Estimate
 import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Annihilator
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Periodization
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Rectangle
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
+import SymplecticGeometry.Analysis.Sobolev.Local.Norm.BoundedDeriv
 import SymplecticGeometry.Topology.Algebra.Periodic
 
 /-!
@@ -91,6 +93,7 @@ end TauCeti
 namespace TauCeti.CylinderSobolev
 
 open StripSobolev (jet jet_apply stripMeasure)
+open SymplecticGeometry.CylinderSobolev (windowRectangle Icc_reProdIm_Icc_subset_windowRectangle)
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
@@ -150,25 +153,18 @@ theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V →L[ℝ]
         (fderiv ℝ fun _ : ℂ ↦ ContinuousLinearMap.adjoint J₀) S ξ 0 →
       eLpNorm ξ 2 (volume.restrict (Icc (-1) 1 ×ℂ Icc 0 1)) ≤
         C * eLpNorm ξ q (volume.restrict (Ioo (-2) 2 ×ℂ Ioo (-1) 2)) := by
-  set Ω : TopologicalSpace.Opens ℂ := ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
+  set Ω := windowRectangle
   have hUcl : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) = Icc (-1) 1 ×ℂ Icc 0 1 :=
     (isClosed_Icc.reProdIm isClosed_Icc).closure_eq
-  have hUΩ : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Ω := fun w hw ↦ by
-    simp only [hUcl, Ω, TopologicalSpace.Opens.coe_mk, mem_reProdIm, mem_Icc, mem_Ioo] at hw ⊢
-    exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+  have hUΩ : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Ω := by
+    rw [hUcl]; exact Icc_reProdIm_Icc_subset_windowRectangle
   set Mb : ℝ≥0 := ‖ContinuousLinearMap.adjoint J₀‖₊ + K
   have hJb : eLpNormWkp ⊤ Ω 1 (fun _ ↦ ContinuousLinearMap.adjoint J₀) ≤ Mb := by
-    have hD : HasWeakFDerivOn volume (TopologicalSpace.Opens.interior (Ω : Set ℂ))
-        (fun _ ↦ ContinuousLinearMap.adjoint J₀) 0 := by
-      rw [TopologicalSpace.Opens.interior_coe, ← fderiv_const]
-      exact contDiffOn_const.hasWeakFDerivOn_fderiv
-    refine (eLpNormWkp_succ_le hD).trans ?_
-    rw [eLpNormWkp_zero, eLpNorm_zero, add_zero, eLpNorm_exponent_top]
-    · refine (eLpNormEssSup_le_of_ae_bound (C := ‖ContinuousLinearMap.adjoint J₀‖)
-        (Eventually.of_forall fun _ ↦ le_rfl)).trans ?_
-      rw [ENNReal.ofReal_eq_coe_nnreal (norm_nonneg _), ENNReal.coe_le_coe]
-      exact le_self_add
-    · exact continuous_const.aestronglyMeasurable
+    rw [eLpNormWkp_const Ω.isOpen]
+    refine (eLpNorm_le_of_ae_bound aestronglyMeasurable_const (.of_forall fun _ ↦ le_rfl)).trans ?_
+    rw [ENNReal.toReal_top, inv_zero, ENNReal.rpow_zero, one_mul,
+      ENNReal.ofReal_eq_coe_nnreal (norm_nonneg _), ENNReal.coe_le_coe]
+    exact le_self_add
   have hpq : (⊤ : ℝ≥0∞)⁻¹ + (q : ℝ≥0∞)⁻¹ < 1 := by
     rw [ENNReal.inv_top, zero_add]
     exact ENNReal.inv_lt_one.2 (by exact_mod_cast hq)

@@ -9,6 +9,7 @@ public import Mathlib.Order.Antisymmetrization
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Order.Antisymmetrization
 import SymplecticGeometry.Topology.Stratification.CellLike
+import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # Stratifications by a preorder and its antisymmetrization
@@ -40,6 +41,10 @@ prove for posets apply to it.
   `SymplecticGeometry/Topology/Stratification/CellLike.lean`.
   In a preorder the hypothesis `t ≠ t'` would not do: a stratum equivalent to `t` but distinct
   from it has the same closed stratum as `t`.
+* `TauCeti.IsCellLikeOn.antisymmRel_of_lt_of_mem`: on a manifold with boundary `(U, B)` of
+  dimension `n`, any two strata above the stratum of a point of `B` whose stratum has dimension
+  `n - 1` are equivalent. This is Tau Ceti's `TauCeti.IsCellLikeOn.ncard_Ioi_eq_one` (Pardon,
+  Lemma 6.1.5) read in the antisymmetrization.
 
 ## References
 
@@ -125,6 +130,25 @@ theorem antisymmRel_or_antisymmRel_of_mem_Ioo (h : IsCellLikeOn σ U dim)
   have hr' := hq hr
   rw [← hIoo, mem_insert_iff, mem_singleton_iff] at hr'
   exact hr'.imp (toAntisymmetrization_eq _ _ _).1 (toAntisymmetrization_eq _ _ _).1
+
+/-- **One stratum above a boundary face, for a preorder.** In a stratification by a finite
+preorder, cell-like on a manifold with boundary `(U, B)` of dimension `n` for `dim`, let `x ∈ B`
+lie in a stratum of dimension `n - 1`. Then any two strata `t` and `t'` above `σ x` are
+equivalent. This is `TauCeti.IsCellLikeOn.ncard_Ioi_eq_one` read in the antisymmetrization. -/
+theorem antisymmRel_of_lt_of_mem (h : IsCellLikeOn σ U dim) (hσ : IsStratification σ)
+    {B : Set X} {n : ℤ} (hU : IsManifoldBoundaryPair U B n) (hxB : x ∈ B)
+    (hdim : dim (σ x) + 1 = n) (ht : σ x < t) (ht' : σ x < t') :
+    AntisymmRel (· ≤ ·) t t' := by
+  let q : S → Antisymmetrization S (· ≤ ·) := _root_.toAntisymmetrization (· ≤ ·)
+  have hone : (Ioi (q (σ x))).ncard = 1 := by
+    refine h.toAntisymmetrization.ncard_Ioi_eq_one hσ.toAntisymmetrization hU hxB ?_
+    simp only [Function.comp_apply]
+    rw [h.dim_ofAntisymmetrization_toAntisymmetrization (hU.subset hxB) le_rfl, hdim]
+  obtain ⟨a, ha⟩ := ncard_eq_one.1 hone
+  have hq {r : S} (hr : σ x < r) : q r = a := by
+    rw [← mem_singleton_iff, ← ha]
+    exact toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr
+  exact (toAntisymmetrization_eq _ _ _).1 ((hq ht).trans (hq ht').symm)
 
 end IsCellLikeOn
 

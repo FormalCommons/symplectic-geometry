@@ -24,12 +24,12 @@ import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 /-!
 # Relative classes near a corner of codimension two split along the two faces
 
-Let `B` be a topological manifold of dimension `d` without boundary in a Hausdorff space `X`, and
-let `(F, bF)` and `(F', bF')` be manifolds with boundary of dimension `d` inside `B`, the two faces
-at a corner `C ⊆ bF ∩ bF'`. Suppose that near a point `y ∈ C` the faces cover `B` and meet only in
-`C`. This file shows that every neighbourhood of `y` contains a compact neighbourhood `K` of `y` in
-`B`, on which `bF`, `C` and `bF'` agree, such that the map
-`Hₙ(F, (F ∖ K) ∪ bF) ⊞ Hₙ(F', (F' ∖ K) ∪ bF') ⟶ Hₙ(B, (B ∖ K) ∪ (C ∩ K))`
+Let `(B, bB)` be a `d`-dimensional topological manifold with boundary in a Hausdorff space `X`,
+and let `(F, bF)` and `(F', bF')` be manifolds with boundary of dimension `d` inside `B`, the two
+faces at a corner `C ⊆ bF ∩ bF'`. Suppose that near a point `y ∈ C` the faces cover `B` and meet
+only in `C`, and that no point near `y` lies in `bB`. This file shows that every neighbourhood of
+`y` contains a compact neighbourhood `K` of `y` in `B`, on which `bF`, `C` and `bF'` agree, such
+that the map `Hₙ(F, (F ∖ K) ∪ bF) ⊞ Hₙ(F', (F' ∖ K) ∪ bF') ⟶ Hₙ(B, (B ∖ K) ∪ (C ∩ K))`
 induced by the two inclusions of pairs is an isomorphism in every degree, for coefficients in any
 object of an abelian category
 (`TauCeti.IsManifoldBoundaryPair.exists_isIso_biprodDesc_singularHomologyMap`).
@@ -739,24 +739,24 @@ end TopPair
 namespace TauCeti.IsManifoldBoundaryPair
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
-  {X : Type w} [TopologicalSpace X] {B F bF F' bF' Cr : Set X} {d : ℤ} {y : X}
+  {X : Type w} [TopologicalSpace X] {B bB F bF F' bF' Cr : Set X} {d : ℤ} {y : X}
 
 /-- **Near a corner of codimension two, relative classes of the base split along the two
-faces.** In a Hausdorff space `X`, let `B` be a manifold of dimension `d` without boundary, and
-`(F, bF)`, `(F', bF')` manifolds with boundary of dimension `d` contained in `B`, with
-`Cr ⊆ bF ∩ bF'`. Let `y ∈ Cr` have a neighbourhood `W` with `W ∩ B ⊆ F ∪ F'` and
-`W ∩ F ∩ F' ⊆ Cr`. Then every neighbourhood `N` of `y` contains a compact neighbourhood `K` of `y`
-in `B` with `bF ∩ K = Cr ∩ K = bF' ∩ K`, such that in every degree `n` the map
-`Hₙ(F, (F ∖ K) ∪ bF) ⊞ Hₙ(F', (F' ∖ K) ∪ bF') ⟶ Hₙ(B, (B ∖ K) ∪ (Cr ∩ K))`
+faces.** In a Hausdorff space `X`, let `(B, bB)` be a manifold with boundary of dimension `d`,
+and `(F, bF)`, `(F', bF')` manifolds with boundary of dimension `d` contained in `B`, with
+`Cr ⊆ bF ∩ bF'`. Let `y ∈ Cr` have a neighbourhood `W` with `W ∩ B ⊆ F ∪ F'`,
+`W ∩ F ∩ F' ⊆ Cr` and `W ∩ bB = ∅`. Then every neighbourhood `N` of `y` contains a
+compact neighbourhood `K` of `y` in `B` with `bF ∩ K = Cr ∩ K = bF' ∩ K`, such that in every
+degree `n` the map `Hₙ(F, (F ∖ K) ∪ bF) ⊞ Hₙ(F', (F' ∖ K) ∪ bF') ⟶ Hₙ(B, (B ∖ K) ∪ (Cr ∩ K))`
 induced by the two inclusions of pairs is an isomorphism, for coefficients in any object `R` of
 an abelian category. For the same `K`, the inclusions of pairs
 `(bF, bF ∖ K) ⟶ ((F ∖ K) ∪ bF, F ∖ K)` and `(bF', bF' ∖ K) ⟶ ((F' ∖ K) ∪ bF', F' ∖ K)` also
 induce isomorphisms in every degree. -/
 theorem exists_isIso_biprodDesc_singularHomologyMap [T2Space X]
-    (hB : IsManifoldBoundaryPair B ∅ d) (hF : IsManifoldBoundaryPair F bF d)
+    (hB : IsManifoldBoundaryPair B bB d) (hF : IsManifoldBoundaryPair F bF d)
     (hF' : IsManifoldBoundaryPair F' bF' d) (hFB : F ⊆ B) (hF'B : F' ⊆ B) (hCF : Cr ⊆ bF)
     (hCF' : Cr ⊆ bF') (hy : y ∈ Cr) {W : Set X} (hW : W ∈ 𝓝 y) (hWB : W ∩ B ⊆ F ∪ F')
-    (hWC : W ∩ F ∩ F' ⊆ Cr) {N : Set X} (hN : N ∈ 𝓝 y) :
+    (hWC : W ∩ F ∩ F' ⊆ Cr) (hWbB : W ∩ bB = ∅) {N : Set X} (hN : N ∈ 𝓝 y) :
     ∃ (K : Set X) (hK : bF ∩ K = Cr ∩ K) (hK' : bF' ∩ K = Cr ∩ K), IsCompact K ∧ K ⊆ B ∧
       K ∈ 𝓝[B] y ∧ K ⊆ N ∧ (∀ n : ℕ, IsIso (biprod.desc
         (TopPair.singularHomologyMap (TopPair.cornerFaceInclusion hFB hF.subset
@@ -772,7 +772,7 @@ theorem exists_isIso_biprodDesc_singularHomologyMap [T2Space X]
         sdiff_subset subset_union_left (ContinuousMap.inclusion subset_union_right)
         fun _ hx ↦ ⟨hF'.subset hx.1, hx.2⟩) R n) := by
   obtain ⟨D, hDC, b, hyD, -, hb, hbp⟩ :=
-    hB.exists_isBicollar_inclusion hF hF' hFB hF'B hCF hCF' hy hW hWB hWC hN
+    hB.exists_isBicollar_inclusion hF hF' hFB hF'B hCF hCF' hy hW hWB hWC hWbB hN
   -- `D × ℝ` is an open subspace of the manifold `B`, so it is locally compact; take a compact
   -- neighbourhood `Q` of `(y, 0)` and its projection `L` to `D`.
   have := hB.locallyCompactSpace
