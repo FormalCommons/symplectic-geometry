@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback.Basic
 
 /-!
 # The face compatibility of the pullback of an implicit atlas

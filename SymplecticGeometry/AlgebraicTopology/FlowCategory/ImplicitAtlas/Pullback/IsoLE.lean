@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Pullback.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iso
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 
@@ -15,7 +15,7 @@ import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabel
 For a map `f : Y ⟶ Z` and an implicit atlas `𝒜` on a flow category diagram `D` over `Z`, this
 file builds the isomorphism that the compatibility `isoLE` of an implicit atlas on `D.pullback f`
 [Pardon2016, Definition 7.2.4] asks for, from the atlases `pullbackAtlas` and stratifications
-`pullbackStrat` of `FlowCategory/ImplicitAtlas/Pullback.lean`.
+`pullbackStrat` of `FlowCategory/ImplicitAtlas/Pullback/Basic.lean`.
 
 ## Main definitions and results
 
@@ -30,14 +30,14 @@ file builds the isomorphism that the compatibility `isoLE` of an implicit atlas 
 
 ## Implementation notes
 
-The isomorphism `pullbackCastDimComapIso` of `Pullback.lean` at the larger stratum is restricted
-to the closed stratum of the smaller one with `Iso.restrictOfEq`, since its order isomorphism sends
-that stratum to the image of the smaller one only up to a propositional equality. The steps that
-relabel `isoLE` of `𝒜` are those of the first compatibility of `ImplicitAtlas.restrict`, shared as
-`CellLikeStratification.Iso.restrictRelabel`. Relabelling commutes with transport by
-`CellLikeStratification.transportRelabelIso`, which enters once more at the end. The proof of the
-order isomorphism goes through each isomorphism of the composite with `apply`, as that of
-`isoLE_restrict_orderIso` does.
+The isomorphism `pullbackCastDimComapIso` of `Pullback/Basic.lean` at the larger stratum is
+restricted to the closed stratum of the smaller one with `Iso.restrictOfEq`, since its order
+isomorphism sends that stratum to the image of the smaller one only up to a propositional equality.
+The steps that relabel `isoLE` of `𝒜` are those of the first compatibility of
+`ImplicitAtlas.restrict`, shared as `CellLikeStratification.Iso.restrictRelabel`. Relabelling
+commutes with transport by `CellLikeStratification.transportRelabelIso`, which enters once more at
+the end. The proof of the order isomorphism goes through each isomorphism of the composite with
+`apply`, as that of `isoLE_restrict_orderIso` does.
 
 ## References
 
