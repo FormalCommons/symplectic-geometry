@@ -687,11 +687,11 @@ theorem Iso.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq (α : A') (x : �
       x ≍ Φ.toIso.groupEquiv (f α) x := by
   simp only [Iso.trans_toIso, Iso.relabel_toIso, relabelRelabelCongrIso_toIso,
     ImplicitAtlas.Core.Iso.trans_groupEquiv, ImplicitAtlas.Core.Iso.relabelCore_groupEquiv,
-    ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_apply,
-    ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_symm_apply,
+    ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
     ImplicitAtlas.Core.relabelCongrIso_groupEquiv,
     ImplicitAtlas.Core.Iso.symm_groupEquiv, MulEquiv.trans_apply]
-  exact (cast_heq _ _).trans ((MulEquiv.cast_apply_heq _ _).trans (cast_heq _ _))
+  exact (MulEquiv.cast_symm_apply_heq _ _).trans
+    ((MulEquiv.cast_apply_heq _ _).trans (MulEquiv.cast_apply_heq _ _))
 
 /-- The isomorphism of obstruction spaces at `α` of the isomorphism induced by `Φ` along a
 square `i'.trans f₂ = f.trans i` sends each `x` to an element `≍` to its image under that of
@@ -702,11 +702,11 @@ theorem Iso.relabel_trans_relabelRelabelCongrIso_obstructionEquiv_heq (α : A') 
   simp only [Iso.trans_toIso, Iso.relabel_toIso, relabelRelabelCongrIso_toIso,
     ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
     ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv,
-    ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_apply,
-    ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_symm_apply,
+    ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
     ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
     ImplicitAtlas.Core.Iso.symm_obstructionEquiv, LinearEquiv.trans_apply]
-  exact (cast_heq _ _).trans ((LinearEquiv.cast_apply_heq _ _).trans (cast_heq _ _))
+  exact (LinearEquiv.cast_symm_apply_heq _ _).trans
+    ((LinearEquiv.cast_apply_heq _ _).trans (LinearEquiv.cast_apply_heq _ _))
 
 /-- The homeomorphism of thickenings at `J` of the isomorphism induced by `Φ` along a square
 `i'.trans f₂ = f.trans i` sends each `x` to a point `≍` to its image under that of `Φ` at
@@ -778,17 +778,16 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
       simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
         ImplicitAtlas.Core.Iso.trans_groupEquiv,
         MulEquiv.trans_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_symm_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
         ImplicitAtlas.Core.relabelCongrIso_groupEquiv,
-        ImplicitAtlas.Core.relabelReflIso_groupEquiv_apply,
+        ImplicitAtlas.Core.relabelReflIso_groupEquiv,
         ImplicitAtlas.Core.Iso.symm_groupEquiv, Iso.transport_toIso,
         ImplicitAtlas.Core.Iso.transport_groupEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_groupEquiv,
         Iso.relabelSymm_toIso, relabelCongrIso_toIso]
       apply eq_of_heq
       repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
-        refine (cast_heq _ _).trans ?_)
+        refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
       refine (G _ _).trans (congr_arg₂_heq (fun a ↦ Φ.toIso.groupEquiv a) (by simp) ?_)
       apply HEq.symm
       repeat refine (MulEquiv.cast_apply_heq _ _).trans ?_
@@ -797,10 +796,9 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
       simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
         ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
         LinearEquiv.trans_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_symm_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
         ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
-        ImplicitAtlas.Core.relabelReflIso_obstructionEquiv_apply,
+        ImplicitAtlas.Core.relabelReflIso_obstructionEquiv,
         ImplicitAtlas.Core.Iso.symm_obstructionEquiv,
         Iso.transport_toIso,
         ImplicitAtlas.Core.Iso.transport_obstructionEquiv,
@@ -808,7 +806,7 @@ theorem Iso.relabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabel i hi)
         Iso.relabelSymm_toIso, relabelCongrIso_toIso]
       apply eq_of_heq
       repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
-        refine (cast_heq _ _).trans ?_)
+        refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
       refine (O _ _).trans (congr_arg₂_heq (fun a ↦ Φ.toIso.obstructionEquiv a) (by simp) ?_)
       apply HEq.symm
       repeat refine (LinearEquiv.cast_apply_heq _ _).trans ?_
@@ -924,59 +922,55 @@ theorem Iso.relabelRelabelSymm_square (Φ : (σ.transport φ hbd).Iso (τ.relabe
       erw [ImplicitAtlas.Core.Iso.relabelCore_groupEquiv]
       simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
         ImplicitAtlas.Core.Iso.trans_groupEquiv,
-        MulEquiv.trans_apply, ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_symm_apply,
+        MulEquiv.trans_apply, ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
         ImplicitAtlas.Core.relabelCongrIso_groupEquiv,
-        ImplicitAtlas.Core.relabelReflIso_groupEquiv_apply,
+        ImplicitAtlas.Core.relabelReflIso_groupEquiv,
         ImplicitAtlas.Core.Iso.symm_groupEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_groupEquiv]
       erw [ImplicitAtlas.Core.Iso.trans_groupEquiv]
       simp only [ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_symm_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
         ImplicitAtlas.Core.relabelCongrIso_groupEquiv,
-        ImplicitAtlas.Core.relabelReflIso_groupEquiv_apply,
+        ImplicitAtlas.Core.relabelReflIso_groupEquiv,
         ImplicitAtlas.Core.Iso.symm_groupEquiv,
         ImplicitAtlas.Core.Iso.transport_groupEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_groupEquiv]
       apply eq_of_heq
       repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
-        refine (cast_heq _ _).trans ?_)
+        refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
       refine (G _ _).trans (HEq.trans ?_ (G' _ _).symm)
       refine congr_arg₂_heq (fun a ↦ Φ.toIso.groupEquiv a)
         (by simpa using DFunLike.congr_fun hr (e.symm α)) ?_
       apply HEq.symm
       repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
-        refine (cast_heq _ _).trans ?_)
+        refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
       rfl
     · rw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv]
       erw [ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv]
       simp only [ImplicitAtlas.Core.relabelRelabelSymmIso_def,
         ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_symm_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
         ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
-        ImplicitAtlas.Core.relabelReflIso_obstructionEquiv_apply,
+        ImplicitAtlas.Core.relabelReflIso_obstructionEquiv,
         ImplicitAtlas.Core.Iso.symm_obstructionEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv]
       erw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv]
       simp only [ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv_symm_apply,
+        ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
         ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
-        ImplicitAtlas.Core.relabelReflIso_obstructionEquiv_apply,
+        ImplicitAtlas.Core.relabelReflIso_obstructionEquiv,
         ImplicitAtlas.Core.Iso.symm_obstructionEquiv,
         ImplicitAtlas.Core.Iso.transport_obstructionEquiv,
         ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv]
       apply eq_of_heq
       repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
-        refine (cast_heq _ _).trans ?_)
+        refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
       refine (O _ _).trans (HEq.trans ?_ (O' _ _).symm)
       refine congr_arg₂_heq (fun a ↦ Φ.toIso.obstructionEquiv a)
         (by simpa using DFunLike.congr_fun hr (e.symm α)) ?_
       apply HEq.symm
       repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
-        refine (cast_heq _ _).trans ?_)
+        refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
       rfl
     · rw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph]
       erw [ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
