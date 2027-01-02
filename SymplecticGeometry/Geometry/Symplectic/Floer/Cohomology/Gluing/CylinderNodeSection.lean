@@ -332,7 +332,7 @@ theorem neckFrameSection_zero_eqOn_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
       ((0 : x.GluingParam).cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u ∘ Complex.neckExp ρ₀)
       {p | 0 ≤ p.1} := by
   intro p hp
-  rw [neckFrameSection_apply, neckSide_eq_centeredIncl, Function.comp_apply]
+  rw [neckFrameSection_apply, neckSide_def, Function.comp_apply]
   exact symm_apply_centeredIncl_eq_cylinderNodeSection hr Ψ hsrc he hξ
     (Complex.neckExp_mem_closedBall hρ₀ hp)
 
