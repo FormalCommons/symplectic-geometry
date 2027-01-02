@@ -289,6 +289,12 @@ theorem coe_toWkp (ξ : smoothTestSection F) :
     (toWkp p k ξ : Lp (IteratedJet F k) p stripMeasure) = iteratedJetLp p k ξ :=
   (rfl)
 
+/-- The norm of the class of a smooth test section in `W^{k,p}` is the `Lᵖ` norm of its iterated
+jet on the strip. -/
+theorem norm_toWkp (ξ : smoothTestSection F) :
+    ‖toWkp p k ξ‖ = (eLpNorm (iteratedJet k (ξ : ℝ × ℝ → F)) p stripMeasure).toReal := by
+  rw [← Submodule.norm_coe, coe_toWkp, iteratedJetLp_apply, Lp.norm_toLp]
+
 variable (F p k) in
 /-- The classes of the smooth test sections are dense in `W^{k,p}`. -/
 theorem denseRange_toWkp : DenseRange (toWkp (F := F) p k) := by
