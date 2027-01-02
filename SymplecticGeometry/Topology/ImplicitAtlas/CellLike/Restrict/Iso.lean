@@ -226,6 +226,32 @@ theorem coe_restrictOfEq_orderIso_apply {t : S'} (ht : Φ.orderIso s = t) (x : I
   subst ht
   simp [restrictOfEq]
 
+variable {s} in
+/-- The isomorphisms of isotropy groups of `restrictOfEq` are those of `Φ`. -/
+@[simp]
+theorem restrictOfEq_groupEquiv {t : S'} (ht : Φ.orderIso s = t) (α : A) :
+    (Φ.restrictOfEq ht).toIso.groupEquiv α = Φ.toIso.groupEquiv α := by
+  subst ht
+  rfl
+
+variable {s} in
+/-- The isomorphisms of obstruction spaces of `restrictOfEq` are those of `Φ`. -/
+@[simp]
+theorem restrictOfEq_obstructionEquiv {t : S'} (ht : Φ.orderIso s = t) (α : A) :
+    (Φ.restrictOfEq ht).toIso.obstructionEquiv α = Φ.toIso.obstructionEquiv α := by
+  subst ht
+  rfl
+
+variable {s} in
+/-- The pieces of `restrictOfEq` are the restrictions of those of `Φ`. -/
+@[simp]
+theorem coe_restrictOfEq_thickeningHomeomorph_apply {t : S'} (ht : Φ.orderIso s = t)
+    (I : Finset A) (x : σ.stratum I ⁻¹' Iic s) :
+    ((Φ.restrictOfEq ht).toIso.thickeningHomeomorph I x : T' I) =
+      Φ.toIso.thickeningHomeomorph I x := by
+  subst ht
+  exact coe_restrictThickeningHomeomorph_apply Φ s I x
+
 end Iso
 
 /-! ### Restriction along a transport -/

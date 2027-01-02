@@ -42,10 +42,11 @@ smooth `F₀` in weighted `L²` by functions holomorphic on `Ω`.
   `φ₁ = t ρ + ψ + χ - 2 σ` and `φ₂ = t ρ + ψ + χ - σ`.
 * `SymplecticGeometry.exists_hasWeakDbarOn_dbarRoughForm_lintegral_le`: under the hypotheses
   of the second result, there are `a > 0`, `A ≥ 0`, `D ≥ 0` and `C > 0` such that every such `ψ`,
-  `F₀` and `t` give `u : M → ℂ` with `∂̄u = ∂̄F₀` weakly on `Ω` (`SymplecticGeometry.HasWeakDbarOn`)
-  and `∫_Ω |u|² e^{-(tρ + ψ)} dμ ≤ C / (a t - A - D B) ∫_Ω |∂̄F₀|² e^{-(tρ + ψ)} dμ`. The
-  constants do not depend on `ψ`, so the bound is uniform over a family of added weights with
-  one lower bound `-B` on their Levi forms, whatever their differentials.
+  `F₀` and `t` give `u : M → ℂ`, a.e.-strongly measurable on `Ω`, with `∂̄u = ∂̄F₀` weakly on `Ω`
+  (`SymplecticGeometry.HasWeakDbarOn`) and
+  `∫_Ω |u|² e^{-(tρ + ψ)} dμ ≤ C / (a t - A - D B) ∫_Ω |∂̄F₀|² e^{-(tρ + ψ)} dμ`. The constants
+  do not depend on `ψ`, so the bound is uniform over a family of added weights with one lower bound
+  `-B` on their Levi forms, whatever their differentials.
 * `SymplecticGeometry.exists_mdifferentiableOn_lintegral_sub_le`: under the same hypotheses,
   there are `A` and `C > 0` such that for `t > A` and `F₀` as above, with
   `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x ‖v‖ ^ 2` on `Ω`, some `H` holomorphic on `Ω` has
@@ -462,7 +463,8 @@ of `closure Ω`, with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`. There are 
 `D ≥ 0` and `C > 0` with the following property. Let `B ≥ 0` and `ψ` smooth on `W` with
 `-B ⟪v, v⟫ ≤ Re L_ψ(x)(v, v)` for every tangent vector `v` at `x ∈ Ω` (`L_ψ` being the Levi form).
 Then for every `t` with `A + D B < a t` and every `F₀` smooth on an open set `U ⊇ closure Ω`, some
-`u : M → ℂ` satisfies `∂̄u = ∂̄F₀` weakly on `Ω` (`HasWeakDbarOn`, with
+`u : M → ℂ`, a.e.-strongly measurable for `μ` restricted to `Ω`, satisfies
+`∂̄u = ∂̄F₀` weakly on `Ω` (`HasWeakDbarOn`, with
 `TauCeti.SmoothAlmostComplexStructure.dbarRoughForm` for `∂̄F₀`) and
 `∫_Ω |u|² e^{-(tρ + ψ)} dμ ≤ C / (a t - A - D B) ∫_Ω |∂̄F₀|² e^{-(tρ + ψ)} dμ`, the integrals being
 lower Lebesgue integrals and `|∂̄F₀|` the Hermitian Gram norm.
@@ -482,7 +484,7 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
         -(B * ⟪v, v⟫_ℝ) ≤ (manifoldLeviForm E ψ x v v).re) →
       ∀ t : ℝ, A + D * B < a * t → ∀ U : Set M, IsOpen U →
       closure Ω ⊆ U → ∀ F₀ : M → ℂ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ U →
-      ∃ u : M → ℂ,
+      ∃ u : M → ℂ, AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) ∧
         HasWeakDbarOn Ω u ((SmoothAlmostComplexStructure.ofComplexManifold E M).dbarRoughForm F₀) ∧
         ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x + ψ x)))
             ∂riemannianVolume 𝓘(ℝ, E) M ≤
@@ -501,8 +503,9 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
   have hκ : 0 < a * t - A - D * B := by linarith
   -- If the right side is infinite, `F₀` itself is a solution.
   by_cases hfin : Ig = (∞ : ℝ≥0∞)
-  · refine ⟨F₀, hasWeakDbarOn_dbarRoughForm hΩ
-      ((hF₀.mono (subset_closure.trans hΩU)).of_le (by simp)), ?_⟩
+  · have hF₀Ω := hF₀.mono (subset_closure.trans hΩU)
+    refine ⟨F₀, hF₀Ω.continuousOn.aestronglyMeasurable hΩ.measurableSet,
+      hasWeakDbarOn_dbarRoughForm hΩ (hF₀Ω.of_le (by simp)), ?_⟩
     rw [hfin, ENNReal.mul_top (ENNReal.ofReal_pos.2 (div_pos (by positivity) hκ)).ne']
     exact le_top
   -- The levels `Ω' m = Ω ∩ {s < m}` of the exhaustion `s = -log (c - ρ)` of `Ω`.
@@ -564,7 +567,8 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
       rw [hx, indicator_of_mem hxN]
   obtain ⟨v, hvR, hv⟩ := exists_norm_le_hasWeakDbarOn_iUnion hΩ hφc hΩ'm hΩ'o
     (fun m ↦ inter_subset_left) f hlevel
-  refine ⟨v, hv.mono hΩ'u.ge, ?_⟩
+  refine ⟨v, (Lp.aestronglyMeasurable v).mono_ac (absolutelyContinuous_weightedRestrict hφm),
+    hv.mono hΩ'u.ge, ?_⟩
   rw [hnorm]
   exact (hR v).1 hvR
 
@@ -600,7 +604,7 @@ theorem exists_mdifferentiableOn_lintegral_sub_le {Ω W : Set M} (hΩ : IsOpen �
   have hat : A < a * t := (div_lt_iff₀' ha).1 ht
   -- The added weight `0`, whose Levi form vanishes. The tangent vector is taken in `E`, which
   -- `TangentSpace 𝓘(ℝ, E) x` unfolds to, so that `simp` can apply `LinearMap.zero_apply`.
-  obtain ⟨u, hu, hle⟩ := hsol 0 le_rfl 0 contMDiffOn_const (fun x _ (v : E) ↦ by simp) t
+  obtain ⟨u, -, hu, hle⟩ := hsol 0 le_rfl 0 contMDiffOn_const (fun x _ (v : E) ↦ by simp) t
     (by simpa using hat) U hU hΩU F₀ hF₀
   simp only [Pi.zero_apply, add_zero, mul_zero, sub_zero] at hle
   -- `F₀ - u` has weak `∂̄` zero on `Ω`, so Weyl's lemma gives `H`.
