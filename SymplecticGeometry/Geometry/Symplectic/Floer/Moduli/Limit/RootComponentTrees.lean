@@ -68,7 +68,7 @@ there.
 
 * A component and its descendants first become one tree, by induction down the forest
   (`SphereBubbleTree/Forest.lean`,
-  `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`),
+  `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow`),
   along one subsequence along which each level of the merged tree is a level of a fixed tree or a
   constant level of a tree of rescaled differences. A child whose attachment point tends to a
   bubbling point of its parent becomes a level, or lies in a neck, of the tree of that bubbling
@@ -380,7 +380,7 @@ setting of `exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_
 fixed trees `S d` of the limits `L d` with spheres `u d`, and let every component have, along a
 strictly increasing `φF`, a merged tree with its descendants whose levels are accounted for, or
 only constant spheres below it, as
-`exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero` gives
+`exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow` gives
 them. Fix a level `j`, a coordinate `s` and a point `t` of the circle. For every strictly
 increasing `ψ` there is a strictly increasing `ψ'` such that at every point `z` with `z.1 = s` and
 `z.2` a lift of `t` at which the limit cylinder of the level `j` does not bubble, the alternative
@@ -430,9 +430,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
           R.IsConstRescaledLevel U φF
             (IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u a)
             (fun _ _ _ ↦ True) X) ∨
-      ¬HasNonconstSphereBelow p u a ∧
-      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-        fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
+      ¬HasNonconstSphereBelow p u a)
     (j : Fin N) (s : ℝ) (t : AddCircle (1 : ℝ)) {ψ : ℕ → ℕ} (hψ : StrictMono ψ) :
     ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ ∀ z : ℝ × ℝ, s = z.1 → t = z.2 →
       ((z.1, Int.fract z.2) ∉ Z j →
@@ -492,7 +490,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
   -- The root components there with a merged tree, and their trees.
   set P : B j z₀ → Prop := fun a ↦ HasNonconstSphereBelow p u a
   choose K V Dl ι hK hKcov using fun a : {a // P a} ↦
-    (hF a.val.val).resolve_right fun h ↦ h.1 a.property
+    (hF a.val.val).resolve_right fun h ↦ h a.property
   by_cases hP : ∃ a, P a
   swap
   · -- No root component there has a merged tree: every sphere of their fixed trees is constant,
@@ -599,7 +597,7 @@ and point `z`:
   `exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none` (with the
   divergence in a neck along `φ`), or points
   of the children of some `a ∈ A` with `P a` or of a descendant (`Trajectory.IsMergedTreePoint`),
-  as in `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`;
+  as in `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow`;
   such a level from a source at a level `c` or in the neck above a level `n` of `T j z` has the
   constant value `(T j z).sphere c` at the base point of its tree of rescaled differences, a
   point that is not a bubbling point of `c`, or `(T j z).sphere n ∞` with base point
@@ -748,7 +746,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           ¬HasNonconstSphereBelow p u a) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   obtain ⟨δ₀, hδ₀, HF⟩ :=
-    exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero σ
+    exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow σ
       (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x N c τ ℓ Z v m hℓ hZ hvper hvint hm hw ↦ ?_⟩
   -- The thresholds of the trees of the bubbling points, level by level. The shifted cylinders
@@ -776,7 +774,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   -- The root components at a bubbling point with a merged tree, their trees and embeddings.
   set P : ∀ j z, B j z → Prop := fun j z a ↦ HasNonconstSphereBelow p u a
   choose K V Dl ι hK hKcov using fun j z (a : {a // P j z a}) ↦
-    (hF _).resolve_right fun h ↦ h.1 a.property
+    (hF _).resolve_right fun h ↦ h a.property
   -- One refinement `ψ₀` of `φF` for the finitely many bubbling points and for the lifts of the
   -- points `(s₀ a, t₀ a)` of the levels `i a`. Along further refinements only the subsequence of
   -- the account of the levels moves. `G` and `G'` are found by unification with the goal.
