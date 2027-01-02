@@ -18,8 +18,8 @@ chain $c_g$ (`SymplecticGeometry.CircleMFSet.toCircleChainsCarrier`):
 $$\partial c_g = \sum_i (-1)^i (d^i)_*\, c_{g \circ d^i},$$
 where $d^i$ is the inclusion `PLCell.simplexFacetIncl i` of the face opposite to the vertex `i`
 and the face generator $g \circ d^i$ has its equivariant map cast to the index `f ∘ dⁱ` along
-`MFSet.singular_faceIdx_simplexFacet`, as in `MFSet.chains_d_chainsLof_singular`. So the carrier
-chains have the boundary that the differential of the equivariant chains asks for.
+`MFSet.singular_faceIdx_simplexFacet`, as in `MFSet.chains_d_chainsLof_singular_cast`. So the
+carrier chains have the boundary that the differential of the equivariant chains asks for.
 
 The carrier chain is $c_g = c^{\mathrm{inr}}_g + (-1)^{n+2} c^{\mathrm{inl}}_g$
 (`SymplecticGeometry.CircleMFSet.toCircleChainsCarrier_def`). The boundary of
