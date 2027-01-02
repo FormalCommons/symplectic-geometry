@@ -24,10 +24,18 @@ a bounded real-linear map `T` of `F`, such as a complex structure on `F`. Withou
 condition the converse fails: a form that vanishes on the radial direction `-z` has
 `η' (∂s) = 0`.
 
+## Main definitions
+
+* `SymplecticGeometry.neckExpPullback`: the pull-back `η ↦ η'` along the neck coordinates, a
+  real-linear map.
+
 ## Main results
 
 * `SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le`: the weighted end norm of the
   pull-back is at most `ρ₀ (2π ρ₀²)^{-1/r}` times the `Lʳ` norm of `η` on the disc.
+* `SymplecticGeometry.neckExpPullback_mem_endFormSpace`: hence, for `1 ≤ r < ∞`, the pull-back
+  of a form that is almost everywhere strongly measurable with finite `Lʳ` norm on the disc lies
+  in `SymplecticGeometry.endFormSpace F r δ`.
 * `SymplecticGeometry.eLpNorm_le_endFormENorm_comp_fderiv_neckExp`: if
   `‖η z (w i)‖ ≤ K ‖η z w‖` for almost every `z` of the disc and all `w`, the `Lʳ` norm of `η` on
   the disc is at most `(1 + K) (2π ρ₀²)^{1/r} / ρ₀` times the weighted end norm of the pull-back.
@@ -58,6 +66,19 @@ namespace SymplecticGeometry
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ₀ : ℝ} {p : ℝ≥0∞}
 
+variable (F ρ₀) in
+/-- **The pull-back of one-forms along the neck coordinates**, as a real-linear map: it sends a
+one-form `η` on `ℂ` to the one-form `q ↦ η z ∘ D neckExp ρ₀ q`, at `z = neckExp ρ₀ q`, on
+`ℝ × ℝ`. -/
+def neckExpPullback : (ℂ → ℂ →L[ℝ] F) →ₗ[ℝ] ℝ × ℝ → ℝ × ℝ →L[ℝ] F where
+  toFun η q := η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q
+  map_add' _ _ := funext fun _ ↦ ContinuousLinearMap.add_comp _ _ _
+  map_smul' _ _ := funext fun _ ↦ ContinuousLinearMap.smul_comp _ _ _
+
+theorem neckExpPullback_apply (η : ℂ → ℂ →L[ℝ] F) (q : ℝ × ℝ) :
+    neckExpPullback F ρ₀ η q = η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q :=
+  (rfl)
+
 /-- **The weighted end norm of a pulled-back one-form is bounded on the disc.** Let `0 < r < ∞`,
 `δ = 1 - 2 / r`, `ρ₀ > 0`, and `η` a one-form, almost everywhere strongly measurable on the closed
 disc of radius `ρ₀` about `0`. Then the weighted end norm of its pull-back
@@ -65,15 +86,25 @@ disc of radius `ρ₀` about `0`. Then the weighted end norm of its pull-back
 norm of `η` on the disc. -/
 theorem endFormENorm_comp_fderiv_neckExp_le (hρ₀ : 0 < ρ₀) (hp0 : p ≠ 0) (hp : p ≠ ∞)
     {η : ℂ → ℂ →L[ℝ] F} (hη : AEStronglyMeasurable η (volume.restrict (closedBall 0 ρ₀))) :
-    endFormENorm p (1 - 2 / p.toReal)
-        (fun q ↦ η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q) ≤
+    endFormENorm p (1 - 2 / p.toReal) (neckExpPullback F ρ₀ η) ≤
       ENNReal.ofReal (ρ₀ / (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹) *
         eLpNorm η p (volume.restrict (closedBall 0 ρ₀)) := by
   have h := eLpNorm_smul_apply_comp_neckExp_le hρ₀ hp0 hp hη 1
   rw [norm_one, mul_one] at h
   simp_rw [mul_one] at h
-  simpa only [endFormENorm_def, weightedFormENorm_def, ContinuousLinearMap.comp_apply,
-    Complex.fderiv_neckExp_apply_one_zero] using h
+  simpa only [endFormENorm_def, weightedFormENorm_def, neckExpPullback_apply,
+    ContinuousLinearMap.comp_apply, Complex.fderiv_neckExp_apply_one_zero] using h
+
+/-- **A one-form of finite `Lʳ` norm on the disc pulls back into the weighted end space.** Let
+`1 ≤ r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, and `η` a one-form, almost everywhere strongly measurable
+on the closed disc of radius `ρ₀` about `0`, with finite `Lʳ` norm there. Then its pull-back
+`neckExpPullback F ρ₀ η` along the neck coordinates lies in `endFormSpace F r δ`. -/
+theorem neckExpPullback_mem_endFormSpace [Fact (1 ≤ p)] (hρ₀ : 0 < ρ₀) (hp : p ≠ ∞)
+    {η : ℂ → ℂ →L[ℝ] F} (hη : AEStronglyMeasurable η (volume.restrict (closedBall 0 ρ₀)))
+    (hfin : eLpNorm η p (volume.restrict (closedBall 0 ρ₀)) ≠ ∞) :
+    neckExpPullback F ρ₀ η ∈ endFormSpace F p (1 - 2 / p.toReal) :=
+  mem_endFormSpace_iff.2 <| ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
+    (endFormENorm_comp_fderiv_neckExp_le hρ₀ (zero_lt_one.trans_le Fact.out).ne' hp hη)
 
 /-- **A one-form on the disc is bounded by the weighted end norm of its pull-back**, when its
 value on each `w` controls its value on `w i`. Let `0 < r < ∞`, `δ = 1 - 2 / r`, `ρ₀ > 0`, `K` a
@@ -87,8 +118,7 @@ theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp (hρ₀ : 0 < ρ₀) (hp0 : 
       ∀ w : ℂ, ‖η z (w * Complex.I)‖ ≤ K * ‖η z w‖) :
     eLpNorm η p (volume.restrict (closedBall 0 ρ₀)) ≤
       ENNReal.ofReal ((1 + K) * (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
-        endFormENorm p (1 - 2 / p.toReal)
-          (fun q ↦ η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q) := by
+        endFormENorm p (1 - 2 / p.toReal) (neckExpPullback F ρ₀ η) := by
   -- Pointwise, `‖η z‖ ‖z‖ ≤ (1 + K) ‖η z (-z)‖`.
   have hg : ∀ᵐ q ∂cylinderEndMeasure,
       ‖η (Complex.neckExp ρ₀ q)‖ * ‖Complex.neckExp ρ₀ q‖ ≤
@@ -112,7 +142,8 @@ theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp (hρ₀ : 0 < ρ₀) (hp0 : 
   rw [hfun, endFormENorm_def, weightedFormENorm_def, mul_div_assoc,
     ENNReal.ofReal_mul' (by positivity), mul_comm (ENNReal.ofReal (1 + K)),
     mul_assoc (ENNReal.ofReal _)]
-  simp only [ContinuousLinearMap.comp_apply, Complex.fderiv_neckExp_apply_one_zero]
+  simp only [neckExpPullback_apply, ContinuousLinearMap.comp_apply,
+    Complex.fderiv_neckExp_apply_one_zero]
   gcongr
   refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hm.norm.const_mul (1 + K)) ?_ p
   filter_upwards [hg] with q hq
@@ -138,8 +169,7 @@ theorem eLpNorm_le_endFormENorm_comp_fderiv_neckExp_of_isComplexAntilinear (hρ�
         (η z).toLinearMap) :
     eLpNorm η p (volume.restrict (closedBall 0 ρ₀)) ≤
       ENNReal.ofReal ((1 + ‖T‖) * (2 * π * ρ₀ ^ 2) ^ p.toReal⁻¹ / ρ₀) *
-        endFormENorm p (1 - 2 / p.toReal)
-          (fun q ↦ η (Complex.neckExp ρ₀ q) ∘L fderiv ℝ (Complex.neckExp ρ₀) q) :=
+        endFormENorm p (1 - 2 / p.toReal) (neckExpPullback F ρ₀ η) :=
   eLpNorm_le_endFormENorm_comp_fderiv_neckExp hρ₀ hp0 hp hη (by
     filter_upwards [hanti] with z hz w
     have h := hz.apply w
