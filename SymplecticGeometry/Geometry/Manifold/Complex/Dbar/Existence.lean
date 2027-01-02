@@ -47,7 +47,7 @@ smooth `F₀` in weighted `L²` by functions holomorphic on `Ω`.
   constants do not depend on `ψ`, so the bound is uniform over a family of added weights with
   one lower bound `-B` on their Levi forms, whatever their differentials.
 * `SymplecticGeometry.exists_mdifferentiableOn_lintegral_sub_le`: under the same hypotheses,
-  there are `A` and `C` such that for `t > A` and `F₀` as above, with
+  there are `A` and `C > 0` such that for `t > A` and `F₀` as above, with
   `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x ‖v‖ ^ 2` on `Ω`, some `H` holomorphic on `Ω` has
   `∫_Ω |F₀ - H|² e^{-tρ} dμ ≤ C / (t - A) ∫_Ω b e^{-tρ} dμ`.
 
@@ -571,8 +571,8 @@ theorem exists_hasWeakDbarOn_dbarRoughForm_lintegral_le {Ω W : Set M} (hΩ : Is
 /-- **Weighted `L²` approximation by holomorphic functions on `Ω`.** Let `M` be a complex
 manifold with a smooth Riemannian metric and its volume `μ`, `Ω` open with compact closure, and
 `ρ` smooth on an open set `W ⊇ closure Ω`, strictly plurisubharmonic at every point of
-`closure Ω`, with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`. There are `A` and `C` with the
-following property. Let `t > A`, `F₀ : M → ℂ` smooth on an open set `U ⊇ closure Ω`, and
+`closure Ω`, with `ρ < c` on `Ω` and `ρ = c` on `frontier Ω`. There are `A` and `C > 0` with
+the following property. Let `t > A`, `F₀ : M → ℂ` smooth on an open set `U ⊇ closure Ω`, and
 `b : M → ℝ` with `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x ‖v‖ ^ 2` for every `x ∈ Ω` and every tangent
 vector `v` at `x`, where `J` is the complex structure of `M` and `‖v‖` the norm of the metric.
 Then some `H : M → ℂ`, holomorphic on `Ω`, satisfies
@@ -583,7 +583,7 @@ theorem exists_mdifferentiableOn_lintegral_sub_le {Ω W : Set M} (hΩ : IsOpen �
     (hρ : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ) ∞ ρ W)
     (hsp : ∀ p ∈ closure Ω, IsManifoldStrictlyPlurisubharmonicAt E ρ p)
     (hρc : ∀ x ∈ Ω, ρ x < c) (hfr : ∀ x ∈ frontier Ω, ρ x = c) :
-    ∃ A C : ℝ, ∀ t : ℝ, A < t → ∀ U : Set M, IsOpen U → closure Ω ⊆ U →
+    ∃ A C : ℝ, 0 < C ∧ ∀ t : ℝ, A < t → ∀ U : Set M, IsOpen U → closure Ω ⊆ U →
       ∀ F₀ : M → ℂ, ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ℂ) ∞ F₀ U → ∀ b : M → ℝ,
       (∀ x ∈ Ω, ∀ v : TangentSpace 𝓘(ℝ, E) x,
         ‖mvfderiv 𝓘(ℝ, E) F₀ x v + Complex.I • mvfderiv 𝓘(ℝ, E) F₀ x
@@ -596,7 +596,7 @@ theorem exists_mdifferentiableOn_lintegral_sub_le {Ω W : Set M} (hΩ : IsOpen �
               ∂riemannianVolume 𝓘(ℝ, E) M := by
   obtain ⟨a, ha, A, -, D, -, C, hC, hsol⟩ :=
     exists_hasWeakDbarOn_dbarRoughForm_lintegral_le hΩ hΩc hW hΩW hρ hsp hρc hfr
-  refine ⟨A / a, C / (2 * a), fun t ht U hU hΩU F₀ hF₀ b hb ↦ ?_⟩
+  refine ⟨A / a, C / (2 * a), by positivity, fun t ht U hU hΩU F₀ hF₀ b hb ↦ ?_⟩
   have hat : A < a * t := (div_lt_iff₀' ha).1 ht
   -- The added weight `0`, whose Levi form vanishes. The tangent vector is taken in `E`, which
   -- `TangentSpace 𝓘(ℝ, E) x` unfolds to, so that `simp` can apply `LinearMap.zero_apply`.
@@ -664,18 +664,17 @@ theorem exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le {Ω W : Set M} (
         ∫⁻ x in Ω, ‖F₀ x - H x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-(t * ρ x)))
             ∂riemannianVolume 𝓘(ℝ, E) M ≤
           ENNReal.ofReal (C * β * (riemannianVolume 𝓘(ℝ, E) M Ω).toReal / (t - A)) := by
-  obtain ⟨A, C, hsol⟩ := exists_mdifferentiableOn_lintegral_sub_le hΩ hΩc hW hΩW hρ hsp hρc hfr
-  refine ⟨A, max C 0, le_max_right _ _, fun t ht U hU hΩU F₀ hF₀ b hb β hβ ↦ ?_⟩
+  obtain ⟨A, C, hC, hsol⟩ :=
+    exists_mdifferentiableOn_lintegral_sub_le hΩ hΩc hW hΩW hρ hsp hρc hfr
+  refine ⟨A, C, hC.le, fun t ht U hU hΩU F₀ hF₀ b hb β hβ ↦ ?_⟩
   obtain ⟨H, hH, hint⟩ := hsol t ht U hU hΩU F₀ hF₀ b hb
   refine ⟨H, hH, hint.trans ?_⟩
   set μ := riemannianVolume 𝓘(ℝ, E) M
   have hμΩ : μ Ω ≠ ⊤ := ((measure_mono subset_closure).trans_lt hΩc.measure_lt_top).ne
-  have htA : 0 < t - A := sub_pos.2 ht
-  calc _ ≤ ENNReal.ofReal (max C 0 / (t - A)) * (ENNReal.ofReal β * μ Ω) := by
-        gcongr ?_ * ?_
-        · exact ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right (le_max_left _ _) htA.le)
-        · rw [← setLIntegral_const]
-          exact setLIntegral_mono' hΩ.measurableSet fun x hx ↦ ENNReal.ofReal_le_ofReal (hβ x hx)
+  calc _ ≤ ENNReal.ofReal (C / (t - A)) * (ENNReal.ofReal β * μ Ω) := by
+        gcongr
+        rw [← setLIntegral_const]
+        exact setLIntegral_mono' hΩ.measurableSet fun x hx ↦ ENNReal.ofReal_le_ofReal (hβ x hx)
     _ = _ := by
         rw [← ENNReal.ofReal_toReal hμΩ, mul_comm (ENNReal.ofReal β), ← mul_assoc,
           ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
