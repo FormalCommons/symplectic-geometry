@@ -84,8 +84,9 @@ The readings and centres of the levels of the fixed tree of `d` come from the me
 
 The identification is stated through `SymplecticGeometry.Floer.HasSameSpheres`, and the sums
 follow from it by `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum_sigma_subtype`
-(`SphereSum.lean`). The statement that all the sums over the descendants of a component are `0`
-is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
+(`SphereSum.lean`). The case where every sphere below a component is constant is stated as
+`¬SymplecticGeometry.Floer.HasNonconstSphereBelow`; its sums are then `0`, by
+`SymplecticGeometry.Floer.hasSphereSum_of_not_hasNonconstSphereBelow`.
 
 ## Main definitions
 
@@ -105,7 +106,7 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 
 ## Main results
 
-* `Trajectory.exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`:
+* `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow`:
   a tree of spheres of every limit, a subsequence for the whole forest, and for every component
   `a`, either a stable tree of smooth, pseudoholomorphic, attached spheres, whose root sphere takes
   the value of the limit sphere of `a` at `∞`, whose non-constant spheres are those of the fixed
@@ -114,7 +115,7 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   that fixed tree are constant, and every level of which is the image of a level of one of these
   fixed trees or, along the subsequence, a constant level of a tree of rescaled differences of the
   points of the children of `a` or of a descendant; or all the spheres of those fixed trees are
-  constant, and the sums over them of functions vanishing on constant maps are all `0`.
+  constant.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
   masses.
@@ -761,8 +762,9 @@ that, for every component `a`, one of the following holds:
   (`SphereBubbleTreeLimit.IsLevelReadings`), one pair for all these points, and each of them is
   the reading `Rd c ν ((g ν d).symm y)` of the point `y` of `f ν b` on `f ν d`, for a child `b`
   of `d`, or the centre `q c'` of a child `c'` of `c` in `T d`;
-* every sphere `u d c`, for `d` equal to `a` or a descendant of it, is constant, and so, for every
-  function on maps that vanishes on constant maps, its sum over these spheres is `0`.
+* every sphere `u d c`, for `d` equal to `a` or a descendant of it, is constant
+  (`HasNonconstSphereBelow`); the sums over these spheres of the functions on maps that vanish on
+  constant maps are then `0`, by `hasSphereSum_of_not_hasNonconstSphereBelow`.
 
 The embeddings `ι d` that make `R` a merged tree are the ones that cover its levels, so the levels
 of `R` that do not come from a tree of rescaled differences are the images of the levels of the
@@ -774,7 +776,7 @@ also holds along every further subsequence.
 
 The readings of the second case are given for each point on its own, so the points of one tree of
 rescaled differences at a level of `T d` need not be read with the same readings. -/
-theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero
+theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow
     {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃k : ℕ⦄ ⦃p : Fin k → Option (Fin k)⦄
@@ -801,9 +803,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
           ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
             R.IsConstRescaledLevel U φ
               (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) (fun _ _ _ ↦ True) X) ∨
-        ¬HasNonconstSphereBelow p u a ∧
-        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
+        ¬HasNonconstSphereBelow p u a := by
   obtain ⟨δ₀, hδ₀, H⟩ :=
     exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const σ
       (γx := γx) (γy := γy) (β := β) he he_inj
@@ -830,7 +830,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   set P : Fin k → Prop := fun b ↦ HasNonconstSphereBelow p u b
   choose S V DV ιV hV hVcov using
     fun b : {b // p b = Option.some a ∧ P b} ↦ (ih b.val b.property.1).resolve_right
-      fun h ↦ h.1 b.property.2
+      fun h ↦ h b.property.2
   obtain ⟨φ, hφ, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
     (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2)
@@ -903,9 +903,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       exact .inr (hX.mono (fun c ↦ ⟨a, c, m.Rd, m.q⟩) (fun _ _ hz ↦
         isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val) (fun b ↦ b.property.1) .rfl
           m.isLevelReadings hz) fun _ _ _ _ ↦ trivial)
-  · have hU := hsame0.trans hsame
-    have h := not_hasNonconstSphereBelow_iff_hasSameSpheres.2 hU.symm
-    exact .inr ⟨h, hasSphereSum_of_not_hasNonconstSphereBelow h⟩
+  · exact .inr (not_hasNonconstSphereBelow_iff_hasSameSpheres.2 (hsame0.trans hsame).symm)
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

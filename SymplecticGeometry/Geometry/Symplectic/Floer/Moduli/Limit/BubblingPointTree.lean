@@ -21,11 +21,13 @@ bubbling point `z` of their limit `v`, as the theorem
 (`CylinderBubbleTree/Sphere.lean`) gives it, and let finitely many root components `a l`, pairwise
 distinct at each step, be attached to the cylinders at shifted points `y l k → z`. Let each
 component come with a limit `L l` and, as
-`Trajectory.exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
+`exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow`
 (`SphereBubbleTree/Forest.lean`) gives it, either a stable tree of attached, smooth,
 `σ.J (L l).b₀`-holomorphic spheres whose root sphere takes at `∞` the limit `q l` of the component
 at its node, with sums `Φ l f` of the functions `f` that vanish on constant maps, or `Φ l f = 0`
-for all such `f`. This file puts `T` and these trees into one tree of spheres, rooted at `z`.
+for all such `f`, which `hasSphereSum_of_not_hasNonconstSphereBelow` gives where every sphere
+below the component is constant. This file puts `T` and these trees into one tree of spheres,
+rooted at `z`.
 
 ## The components in the neck at the root
 
