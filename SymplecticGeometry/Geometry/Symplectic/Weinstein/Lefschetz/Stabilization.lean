@@ -289,6 +289,7 @@ noncomputable def legendrianLift (L : S → M₀) (h : S → ℝ) (N : ℝ) (j :
   fun u ↦ (L u, circleMap 0 √N (2 * Real.pi * j / m - h u / N))
 
 omit [TopologicalSpace M₀] [TopologicalSpace S] in
+@[simp]
 theorem legendrianLift_apply (L : S → M₀) (h : S → ℝ) (N : ℝ) (j : Fin m) (u : S) :
     legendrianLift L h N j u = (L u, circleMap 0 √N (2 * Real.pi * j / m - h u / N)) :=
   (rfl)
@@ -337,8 +338,7 @@ theorem exists_disjoint_range_legendrianLift [CompactSpace S] (L : Fin m → S �
   rw [legendrianLift_apply, legendrianLift_apply, Prod.mk.injEq] at hv
   -- Equal points of the circle have angles that differ by `2πn`.
   have hv2 := hv.2
-  rw [circleMap_zero, circleMap_zero, mul_right_inj' (by simpa using (Real.sqrt_pos.2 hN0).ne'),
-    Complex.exp_eq_exp_iff_exists_int] at hv2
+  rw [circleMap_eq_circleMap_iff 0 (Real.sqrt_pos.2 hN0).ne'] at hv2
   obtain ⟨n, hn⟩ := hv2
   have hn' : 2 * Real.pi * j / m - h j v / N =
       2 * Real.pi * i / m - h i u / N + n * (2 * Real.pi) := by
@@ -376,8 +376,8 @@ theorem contMDiff_legendrianLift (hL : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ L
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M₀] [IsManifold 𝓘(ℝ, F) ∞ S] in
 /-- The derivative of the Legendrian lift: `v ↦ (dL v, -(dh v / N) · ∂_θ(√N e^{iθ}))`. -/
-theorem hasMFDerivAt_legendrianLift (hL : MDifferentiable 𝓘(ℝ, F) 𝓘(ℝ, E) L)
-    (hh : MDifferentiable 𝓘(ℝ, F) 𝓘(ℝ) h) (N : ℝ) (j : Fin m) (u : S) :
+theorem hasMFDerivAt_legendrianLift {u : S} (hL : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) L u)
+    (hh : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ) h u) (N : ℝ) (j : Fin m) :
     HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) (legendrianLift L h N j) u
       ((mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) L u).prod
         ((ContinuousLinearMap.toSpanSingleton ℝ
@@ -387,15 +387,15 @@ theorem hasMFDerivAt_legendrianLift (hL : MDifferentiable 𝓘(ℝ, F) 𝓘(ℝ,
     simpa [div_eq_mul_inv] using
       ((hasDerivAt_id (h u)).div_const N).const_sub (2 * Real.pi * j / m)
   have hg := (((hasDerivAt_circleMap 0 √N _).scomp (h u) hψ).hasFDerivAt.hasMFDerivAt).comp u
-    (hh u).hasMFDerivAt
+    hh.hasMFDerivAt
   rw [deriv_circleMap, modelWithCornersSelf_prod]
-  exact (hL u).hasMFDerivAt.prodMk hg
+  exact hL.hasMFDerivAt.prodMk hg
 
 /-- **The Legendrian lift is a smooth embedding.** If `L` is a smooth embedding of a
-boundaryless manifold `S` with a finite-dimensional model and `h` is smooth, then the Legendrian
+boundaryless manifold `S` and `h` is smooth, then the Legendrian
 lift `u ↦ (L u, √N e^{i (2πj/m - h u / N)})` is a smooth embedding into `M₀ × ℂ`, for every level
 `N`. -/
-theorem isSmoothEmbedding_legendrianLift [FiniteDimensional ℝ F]
+theorem isSmoothEmbedding_legendrianLift
     (hL : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ L) (hh : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ) ∞ h) (N : ℝ)
     (j : Fin m) : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) ∞ (legendrianLift L h N j) := by
   have hc := contMDiff_legendrianLift hL.contMDiff hh N j
@@ -420,16 +420,10 @@ theorem mpullback_interior_legendrianLift {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M�
   ext w
   obtain ⟨v, rfl⟩ : ∃ v, w = ![v] := ⟨w 0, by ext i; fin_cases i; rfl⟩
   have h1 := congr($hLh u ![v])
-  rw [mpullback_apply, RoughForm.interior_apply, mextDeriv_ofFunction_apply] at h1
-  have e1 : (fun i ↦ mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) L u (![v] i)) =
-      ![mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) L u v] := by
-    funext i; fin_cases i; rfl
-  have e2 : (fun i ↦ mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) (legendrianLift L h N j) u (![v] i)) =
-      ![mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) (legendrianLift L h N j) u v] := by
-    funext i; fin_cases i; rfl
-  rw [e1, ← SmoothBundleForm.eval₂_apply] at h1
-  rw [mpullback_apply, RoughForm.interior_apply, e2, ← SmoothBundleForm.eval₂_apply,
-    (hasMFDerivAt_legendrianLift hL hh N j u).mfderiv, field_apply]
+  rw [mpullback_apply_one, RoughForm.interior_apply, mextDeriv_ofFunction_apply,
+    ← SmoothBundleForm.eval₂_apply] at h1
+  rw [mpullback_apply_one, RoughForm.interior_apply, ← SmoothBundleForm.eval₂_apply,
+    (hasMFDerivAt_legendrianLift (hL u) (hh u) N j).mfderiv, field_apply]
   set x : ℝ := mfderiv 𝓘(ℝ, F) 𝓘(ℝ) h u v
   -- The plane's term is `x · (-1/N) · N = -x`, and the fibre's term is `x` by `hLh`.
   have hB : stdPlaneForm ((2⁻¹ : ℝ) • circleMap 0 √N (2 * Real.pi * j / m - h u / N))
