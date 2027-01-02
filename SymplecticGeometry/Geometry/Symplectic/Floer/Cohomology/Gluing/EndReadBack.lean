@@ -99,6 +99,12 @@ theorem endNode_def (e : x.domain.Flag × Bool) :
       TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg (flagPoint g.deformDomain.data e) :=
   (rfl)
 
+/-- The node point of the side of `e` is the point of the glued domain over the centred coordinate
+`0` (`GluingParam.centeredIncl`): the flag point of `e` is its point of centred coordinate `0`. -/
+theorem endNode_eq_centeredIncl (e : x.domain.Flag × Bool) :
+    g.endNode hr e = g.centeredIncl hr e 0 := by
+  rw [endNode_def, ← g.deformDomain.centeredPoint_zero e, glueIncl_centeredPoint]
+
 /-- **The node point in the centred coordinate**: the node point of the side of `e` is the point
 `g.sideMoebius e • 0` of the class `g.coreClass hr v` of the source `v` of `e`, the point of
 centred coordinate `0`, as in `GluingParam.neckSide_eq_mk`. -/
@@ -107,20 +113,7 @@ theorem endNode_eq_mk (e : x.domain.Flag × Bool) :
       (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
         g.sideMoebius e • ((0 : ℂ) : OnePoint ℂ)⟩ :
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
-  -- The flag point is the point of centred coordinate `0`, on the source of `e`.
-  have h0 : flagPoint g.deformDomain.data e = ⟨(serreGraph g.deformDomain.data).src e,
-      g.deformDomain.centeredMoebius e • ((0 : ℂ) : OnePoint ℂ)⟩ := by
-    rw [← g.deformDomain.centeredPoint_zero e]
-    exact Sigma.ext ((g.deformDomain.fst_centeredPoint e 0).trans (serreGraph_src e).symm)
-      (heq_of_eq (g.deformDomain.snd_centeredPoint e 0))
-  rw [endNode_def, h0, sideMoebius_def, mul_smul]
-  exact g.glueIncl_eq_mk hr _ _
-
-/-- The node point of the side of `e` is the point of the glued domain over the centred coordinate
-`0` (`GluingParam.centeredIncl`). -/
-theorem endNode_eq_centeredIncl (e : x.domain.Flag × Bool) :
-    g.endNode hr e = g.centeredIncl hr e 0 := by
-  rw [endNode_eq_mk, centeredIncl_eq_mk]
+  rw [endNode_eq_centeredIncl, centeredIncl_eq_mk]
 
 /-- **At an unsmoothed node, both sides give the node of the glued domain.** For a branch `e` over
 a node that is not a break, with `g.nodeParam e.1 = 0`, the node point of the side of `e` is the
