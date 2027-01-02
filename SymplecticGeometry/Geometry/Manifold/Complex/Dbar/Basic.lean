@@ -459,7 +459,7 @@ theorem mpullbackWithin_extChartAt_symm_delBar_apply {k : ℕ} (α : SmoothForm 
   -- `φ.symm`, restricted to the open chart target `T`, is smooth and holomorphic.
   let T := extChartTargetOpens 𝓘(ℝ, E) x
   have hT (z : T) : (z : E) ∈ φ.target := mem_extChartTargetOpens.1 z.property
-  let g : T → M := φ.symm ∘ Subtype.val
+  let g : T → M := fun z ↦ φ.symm z
   have hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g :=
     (contMDiff_subtypeVal.comp (extChartAtDiffeomorph (I := 𝓘(ℝ, E)) ∞ x).symm.contMDiff).congr
       fun z ↦ (coe_extChartAtDiffeomorph_symm_apply x z).symm
@@ -471,10 +471,8 @@ theorem mpullbackWithin_extChartAt_symm_delBar_apply {k : ℕ} (α : SmoothForm 
   have key {k : ℕ} (β : SmoothForm 𝓘(ℝ, E) M F k) (z : T) :
       (mpullback g hg β).val z =
         mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) β.val z := by
-    rw [coe_mpullback, mpullback_comp_at
-      ((contMDiff_subtypeVal (n := 1)).mdifferentiable one_ne_zero z)
-      (mdifferentiableAt_extChartAt_symm (hT z)), mpullback_subtype_val_apply,
-      modelWithCornersSelf_coe, range_id, mpullbackWithin_univ]
+    rw [coe_mpullback, mpullback_comp_subtype_val_apply (f := φ.symm), modelWithCornersSelf_coe,
+      range_id, mpullbackWithin_univ]
   have hd : DifferentiableAt ℝ (E := E) (F := E [⋀^Fin k]→L[ℝ] F)
       (mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) φ.symm (range 𝓘(ℝ, E)) α.val) y :=
     ((contDiffOn_mpullbackWithin_extChartAt_symm α x).contDiffAt
