@@ -99,7 +99,7 @@ private theorem mapsTo_tangentRange_sublevelEmbedding (J : SmoothAlmostComplexSt
   exact (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) hreg hn
     x).surjective _
 
-/-- The restriction of a smooth almost complex structure `J` on `M` to the regular sublevel
+/-- The structure induced by `J`, a smooth almost complex structure on `M`, on the regular sublevel
 `{x | f x ≤ a}` with Tau Ceti's atlas, a manifold with boundary: at `x` it is
 `(dι_x)⁻¹ ∘ J_x ∘ dι_x`, where `ι` is the inclusion, whose differential is invertible at every
 point of the sublevel. -/
