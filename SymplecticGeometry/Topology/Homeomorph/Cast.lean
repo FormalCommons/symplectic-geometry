@@ -14,7 +14,8 @@ For a family of topological spaces `X : ι → Type*` and an equality of indices
 Ceti's `Homeomorph.cast X h : X i ≃ₜ X j` is the identity once `h` is `rfl`. So every family of
 maps out of the spaces `X i` takes the same value at `x : X i` and at its cast in `X j`. This file
 states that once, for families such as the strata maps and the Kuranishi maps of the thickenings
-`X_I` of an implicit atlas, at equal finite sets of indices `I = I'`.
+`X_I` of an implicit atlas, at equal finite sets of indices `I = I'`. It also states that the
+cast and its inverse send each point to one heterogeneously equal to it.
 
 ## Main statements
 
@@ -25,6 +26,8 @@ states that once, for families such as the strata maps and the Kuranishi maps of
   whose codomain depends on `k`.
 * `Homeomorph.cast_mem_iff`: the cast along `h` carries a family of sets `S i ⊆ X i` at `i` to
   the family at `j`.
+* `Homeomorph.cast_apply_heq`, `Homeomorph.cast_symm_apply_heq`: the cast along `h` and its inverse
+  send each point to one heterogeneously equal to it.
 -/
 
 public section
@@ -54,5 +57,14 @@ theorem apply_mk_cast {κ : Type*} {P : ι → κ → Prop} {β : κ → Sort*}
 theorem cast_mem_iff (S : ∀ i, Set (X i)) {i j : ι} (h : i = j) (x : X i) :
     cast X h x ∈ S j ↔ x ∈ S i :=
   iff_of_eq (apply_cast X (fun i x ↦ x ∈ S i) h x)
+
+/-- `Homeomorph.cast X h` sends `x` to a point heterogeneously equal to `x`. -/
+theorem cast_apply_heq {i j : ι} (h : i = j) (x : X i) : cast X h x ≍ x :=
+  heq_of_eq_of_heq (cast_apply X h x) (cast_heq _ _)
+
+/-- The inverse of `Homeomorph.cast X h` sends `x` to a point heterogeneously equal to `x`. -/
+theorem cast_symm_apply_heq {i j : ι} (h : i = j) (x : X j) : (cast X h).symm x ≍ x := by
+  rw [cast_symm]
+  exact cast_apply_heq X h.symm x
 
 end Homeomorph

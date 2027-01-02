@@ -693,7 +693,7 @@ of part 77, which parts 79 and 80 use.
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
 | Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/MorseSmale.lean`) | *Hamiltonian Floer cohomology* |
 | Orientation line of a module over an ordered commutative ring, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
-| Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*): `SymplecticGeometry.IsDomainWithBoundary`, `IsDomainWithCorners` (`Geometry/Manifold/Complex/Domain/Basic.lean`), `SymplecticGeometry.ContMDiffNear` (`Geometry/Manifold/Complex/Domain/Holomorphic.lean`) | *Stein domains* |
+| Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*): `SymplecticGeometry.IsDomainWithBoundary`, `IsDomainWithCorners` (`Geometry/Manifold/Domain/Basic.lean`), `SymplecticGeometry.ContMDiffNear` (`Geometry/Manifold/Complex/Domain/Holomorphic.lean`) | *Stein domains* |
 | Stein domain; the two deformation relations, for Stein and for Weinstein domains; the Weinstein domain $\mathcal W(V,\phi)$ | `Geometry/Manifold/Complex/SteinDomain/`, `Geometry/Symplectic/Weinstein/Deformation.lean`, `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` | *Stein domains* |
 
 ### Standard model: the definitions and their API
@@ -4550,7 +4550,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 For the items of #33636: the compact domains that Giroux–Pardon's results
 are about, and the two deformation relations in which they are stated.
 
-- **Files:** `Geometry/Manifold/Complex/Domain/Basic.lean` (domains with
+- **Files:** `Geometry/Manifold/Domain/Basic.lean` (domains with
   boundary and with corners in a boundaryless complex manifold, as the
   conventions say: closed sets with dense interior, cut out near each
   frontier point by one smooth function with nonzero differential, or by
@@ -4781,9 +4781,11 @@ handles [Weinstein1991].
       file gives this half its route, in one of two ways. It can carry
       paths along the constructions that the Stein side already uses: the
       Moser diffeotopy inside that theorem, and the path of primitives
-      `SymplecticGeometry.mpullbackDCSegment` of `Level.lean`. Each one
-      becomes a Weinstein homotopy once each of its fields has a Lyapunov
-      function. Or it can follow Giroux's Theorem 17 [Giroux2017]: a path
+      `SymplecticGeometry.mpullbackDCSegment` of `Level.lean`. The Moser
+      diffeotopy becomes a Weinstein homotopy once each of its fields has a
+      Lyapunov function, and the path of primitives a deformation of
+      Weinstein domains on its common sublevel. Or it can follow Giroux's
+      Theorem 17 [Giroux2017]: a path
       of Liouville forms on the domain whose fields stay gradient-like for
       one fixed function. Along such a path the fields of one form join
       linearly, since being a Liouville field of that form and being

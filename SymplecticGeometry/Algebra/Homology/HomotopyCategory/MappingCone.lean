@@ -89,7 +89,11 @@ first map of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`
 (`CategoryTheory.NatTrans.mappingConeInrShortComplex_f_eq`), typed with source `G` and target
 `mappingConeFunctor τ` rather than the objects of the short complex, so that its commutation
 with the map of mapping cone functors is a simp lemma
-(`CategoryTheory.NatTrans.mappingConeInr_comp_mappingConeFunctorMap`). Tau Ceti's comparison
+(`CategoryTheory.NatTrans.mappingConeInr_comp_mappingConeFunctorMap`). It also commutes with the
+second maps of the two short complexes, the negative first projections onto the shifted sources
+(Mathlib's `mor₃`)
+(`CategoryTheory.NatTrans.mappingConeFunctorMap_comp_mappingConeInrShortComplex_g`), by
+Mathlib's `CochainComplex.mappingCone.triangleMap` at each object. Tau Ceti's comparison
 `CategoryTheory.NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` of the mapping cone
 functor with an additive functor applied termwise is natural in commutative squares
 (`CategoryTheory.NatTrans.mappingConeFunctorCompMapHomologicalComplexIso_hom_map`),
@@ -628,6 +632,21 @@ lemma mappingConeInr_comp_mappingConeFunctorMap :
   ext X p
   exact mappingCone.inr_f_map_f (τ.app X) (τ'.app X) (α.app X) (β.app X)
     (by simpa using congr_app comm X) p
+
+/-- The map of mapping cone functors induced by a commutative square `τ ≫ β = α ≫ τ'` commutes
+with the negative first projections of the mapping cones onto the shifted sources (Mathlib's
+`mor₃`), the second maps of Tau Ceti's `mappingConeInrShortComplex τ` and
+`mappingConeInrShortComplex τ'`: their composites are the negative first projection of the mapping
+cone of `τ` followed by `α⟦1⟧`. -/
+@[reassoc]
+lemma mappingConeFunctorMap_comp_mappingConeInrShortComplex_g :
+    mappingConeFunctorMap α β comm ≫ (mappingConeInrShortComplex τ').g =
+      (mappingConeInrShortComplex τ).g ≫ Functor.whiskerRight α (shiftFunctor _ (1 : ℤ)) := by
+  -- At each object the statement is `comm₃` of Mathlib's `mappingCone.triangleMap`, applied by
+  -- `exact` for the reason given in `mappingConeInr_comp_mappingConeFunctorMap`.
+  ext X : 2
+  exact ((mappingCone.triangleMap (τ.app X) (τ'.app X) (α.app X) (β.app X)
+    (by simpa using congr_app comm X)).comm₃).symm
 
 /-- Tau Ceti's comparison `mappingConeFunctorCompMapHomologicalComplexIso`, which commutes the
 mapping cone functor with an additive functor `H` applied termwise, is natural in commutative

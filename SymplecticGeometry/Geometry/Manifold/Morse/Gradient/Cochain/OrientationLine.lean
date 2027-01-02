@@ -237,9 +237,7 @@ theorem criticalHessian_apply_self_neg_of_mem_unstableTangent {p : M}
   let A : E →L[ℝ] E :=
     LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
   rw [unstableTangent_eq_unstableSubspace hp (A := A) rfl] at hv
-  rw [criticalHessian_apply_eq_fderiv_fderiv]
-  rw [← tangentSpaceCastModel_apply (I := 𝓘(ℝ, E)) p v] at hv hv0
-  exact hp.fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient g rfl hv hv0
+  exact hp.criticalHessian_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient g rfl hv hv0
 
 variable {g hf} in
 /-- **The unstable tangent space is a complement of the tangent space of the stable set.** At a

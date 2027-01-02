@@ -216,7 +216,7 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
         LP j z R U) ∨
       ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
         ∑ d with IsAncestor p a d, D d = 0 ∧
-        ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) :
+        ¬HasNonconstSphereBelow p u a) :
     ∃ (T : ∀ j, ∀ z : Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
         (fun ν w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
           (τ (ψ ν) j + w.1, w.2))
@@ -254,7 +254,7 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
           Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∧
       (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
         (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
-        ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+        ¬HasNonconstSphereBelow p u a) ∧
       -- What `hB` and `hN` say beyond this of the trees at the points of `Z j` and `P j`, such
       -- as where their levels come from.
       (∀ j (z : Z j), LZ j z z.property (T j z) (R j z) (U j z)) ∧
