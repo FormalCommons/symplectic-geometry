@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.SmoothTestSection
 import SymplecticGeometry.Geometry.Manifold.SmoothApprox.LpOpen
 import TauCeti.Analysis.Calculus.ContDiff.Periodization
+import TauCeti.Analysis.Sobolev.Strip.Jet
 
 /-!
 # Smooth periodic sections are dense in `Lᵖ` of the strip

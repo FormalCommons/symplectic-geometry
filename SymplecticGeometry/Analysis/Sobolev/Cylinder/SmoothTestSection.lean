@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Cylinder
-public import TauCeti.Analysis.Sobolev.Strip.Jet
+import TauCeti.Analysis.Sobolev.Strip.Jet
 
 /-!
 # Smooth test sections of the cylinder
