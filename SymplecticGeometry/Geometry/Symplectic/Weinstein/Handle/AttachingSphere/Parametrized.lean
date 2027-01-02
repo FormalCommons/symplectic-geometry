@@ -246,9 +246,7 @@ theorem exists_isStableDiscSphere {p : M}
   -- A radius `δ` such that `ι` maps the ball of radius `δ` into `O`, above the level `a`.
   have hOa : IsOpen (O ∩ {y | a < f y}) :=
     hO.inter (isOpen_lt continuous_const hW.isGeneralizedMorse.contMDiff.continuous)
-  obtain ⟨δ, hδ, hδO⟩ := Metric.mem_nhds_iff.1
-    ((D.contMDiffAt_ι 0 (mem_ball_self D.ρ_pos)).continuousAt.preimage_mem_nhds
-      (hOa.mem_nhds (by rw [D.ι_zero]; exact ⟨hpO, ha⟩ : D.ι 0 ∈ O ∩ {y | a < f y})))
+  obtain ⟨δ, hδ, hδO⟩ := D.exists_pos_mapsTo_ball (hOa.mem_nhds ⟨hpO, ha⟩)
   -- The scale `s`, so small that `L'` maps the closed ball of radius `s` into the balls of radii
   -- `δ` and `ρ'`.
   set r := min δ ρ'
