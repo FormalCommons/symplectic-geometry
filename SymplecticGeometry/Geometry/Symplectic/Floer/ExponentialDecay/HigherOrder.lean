@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Geometry.Symplectic.AlmostComplex
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.Equation
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.FDeriv.Comp
@@ -310,12 +311,8 @@ theorem exists_norm_iteratedFDeriv_le_of_floer_atBot {r r' M b : ℝ} (m : ℕ) 
       rw [TauCeti.fderiv_comp_neg, norm_neg, Prod.neg_mk]
       exact hdv (-s) (-t) (by linarith))
   refine ⟨C, fun s t hs ↦ ?_⟩
-  have h := (LinearIsometryEquiv.neg ℝ (E := ℝ × ℝ)).norm_iteratedFDeriv_comp_right
-    (fun p ↦ v (-p)) (s, t) m
-  have hvv : (fun p ↦ v (-p)) ∘ (LinearIsometryEquiv.neg ℝ (E := ℝ × ℝ)) = v :=
-    funext fun p ↦ by simp
-  rw [hvv] at h
-  simp only [LinearIsometryEquiv.coe_neg, Prod.neg_mk] at h
+  have h := norm_iteratedFDeriv_comp_neg (𝕜 := ℝ) (fun p ↦ v (-p)) (s, t) m
+  simp only [neg_neg, Prod.neg_mk] at h
   rw [h]
   exact hC (-s) (-t) (by linarith)
 

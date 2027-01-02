@@ -87,6 +87,10 @@ identity.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_isAncestor`: in a forest without cycles,
   the families at the descendants of a vertex, split into the family at the vertex and those at
   the descendants of each child, leaving out children below which every sphere is constant.
+* `SymplecticGeometry.Floer.not_hasNonconstSphereBelow_iff_hasSameSpheres`,
+  `SymplecticGeometry.Floer.hasSphereSum_of_not_hasNonconstSphereBelow`: a vertex has no
+  non-constant sphere below it exactly when the spheres at it and at its descendants have the
+  same non-constant spheres as an empty family; their sums then vanish.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_assoc`: reassociating a disjoint union of
   three families of spheres.
 
@@ -492,6 +496,26 @@ theorem not_hasNonconstSphereBelow_iff {V : Type*} {parent : V → Option V} {α
     ¬HasNonconstSphereBelow parent u a ↔
       ∀ d, TauCeti.IsAncestor parent a d → ∀ c, ∃ m, u d c = fun _ ↦ m := by
   simp [hasNonconstSphereBelow_def]
+
+/-- A vertex has no non-constant sphere below it exactly when the spheres at it and at its
+descendants have the same non-constant spheres as an empty family, namely none. -/
+theorem not_hasNonconstSphereBelow_iff_hasSameSpheres {V : Type*} {parent : V → Option V}
+    {α : V → Type*} {u : (d : V) → α d → OnePoint ℂ → M} {a : V} [IsEmpty κ]
+    {U : κ → OnePoint ℂ → M} :
+    ¬HasNonconstSphereBelow parent u a ↔
+      HasSameSpheres (Sigma.uncurry fun d : {d // TauCeti.IsAncestor parent a d} ↦ u d) U := by
+  rw [hasSameSpheres_iff_of_isEmpty, not_hasNonconstSphereBelow_iff]
+  exact ⟨fun h x ↦ h x.1 x.1.property x.2, fun h d hd c ↦ h ⟨⟨d, hd⟩, c⟩⟩
+
+/-- A vertex with no non-constant sphere below it leaves no spheres: every function that
+vanishes on constant maps sums to `0` over the spheres at it and at its descendants. -/
+theorem hasSphereSum_of_not_hasNonconstSphereBelow {V : Type*} [Fintype V]
+    {parent : V → Option V} {α : V → Type*} [∀ d, Fintype (α d)]
+    {u : (d : V) → α d → OnePoint ℂ → M} {a : V} [DecidablePred (TauCeti.IsAncestor parent a)]
+    (h : ¬HasNonconstSphereBelow parent u a) :
+    HasSphereSum.{u} (Empty.elim : Empty → OnePoint ℂ → M)
+      fun f ↦ ∑ d with TauCeti.IsAncestor parent a d, ∑ c, f (u d c) :=
+  (not_hasNonconstSphereBelow_iff_hasSameSpheres.1 h).symm.hasSphereSum_sigma_subtype
 
 /-- **The spheres below a vertex of a forest.** Let `parent` describe a forest whose child relation
 is well founded, and let `u d` be a family of spheres at every vertex `d`. If every sphere `u d c`

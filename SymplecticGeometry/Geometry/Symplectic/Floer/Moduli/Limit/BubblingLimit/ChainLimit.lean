@@ -297,9 +297,9 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
     ∑ d with IsAncestor spheres.p a d, (spheres.L d).totalEnergy = 0
   /-- A root component attached at no point of attachment of `B` leaves no spheres: every sphere
   of the trees of its descendants is constant. -/
-  exists_u_eq_const (a : Fin spheres.k) (ha : spheres.p a = none)
-    (hZ : (spheres.s₀ a, spheres.t₀ a) ∉ B.Z (spheres.i a)) (d : Fin spheres.k)
-    (hd : IsAncestor spheres.p a d) (j : (spheres.S d).ι) : ∃ x, spheres.u d j = fun _ ↦ x
+  not_hasNonconstSphereBelow (a : Fin spheres.k) (ha : spheres.p a = none)
+    (hZ : (spheres.s₀ a, spheres.t₀ a) ∉ B.Z (spheres.i a)) :
+    ¬HasNonconstSphereBelow spheres.p spheres.u a
   /-- The energies of the `y ν` tend to the energy of the trajectory of `B`. -/
   tendsto_energy : Tendsto (fun ν ↦ (y ν).energy) atTop (𝓝 B.toTrajectory.energy)
 
@@ -367,9 +367,7 @@ theorem hasSphereSum_empty (h : B.ChainLimit e E₀ y hL c) (a : Fin h.spheres.k
     (ha : h.spheres.p a = none) (hZ : (h.spheres.s₀ a, h.spheres.t₀ a) ∉ B.Z (h.spheres.i a)) :
     HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
       fun φ ↦ ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
-  (hasSameSpheres_of_forall_const isEmptyElim
-    (V := Sigma.uncurry fun d : {d // IsAncestor h.spheres.p a d} ↦ h.spheres.u d)
-    fun x ↦ h.exists_u_eq_const a ha hZ x.1 x.1.property x.2).hasSphereSum_sigma_subtype
+  hasSphereSum_of_not_hasNonconstSphereBelow (h.not_hasNonconstSphereBelow a ha hZ)
 
 end ChainLimit
 

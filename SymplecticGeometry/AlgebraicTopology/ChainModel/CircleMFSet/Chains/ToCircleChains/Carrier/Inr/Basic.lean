@@ -33,7 +33,7 @@ $\mathrm{cell}(i)$. The cap product is the library's `TopPair.absolutePushforwar
 built on Tau Ceti's cap product, of the pairs $(\mathrm{cell}(i) \times \mathbb C,
 \emptyset)$ and $(\mathrm{cell}(i), \emptyset)$, read back in the absolute chains through the
 quotient map onto the relative chains modulo the empty subspace, an isomorphism since the
-subspace is empty (Mathlib's `SSetPair.isIso_chainComplexπ`). Then
+subspace is empty (`TopPair.singularChainsIsoOfIsEmpty`). Then
 $$p_*(s_* (k_\sigma)_* x ⌢ \tau) = (k_\sigma)_* \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$$
 (`SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply`),
 since $s \circ k_\sigma = K_\sigma \circ \iota_0$
@@ -105,8 +105,8 @@ $p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$: the pushforward along the zero section
 $\iota_0 : p \mapsto (p, 0)$, then `TopPair.absolutePushforwardCapChainMap` along the first
 projection, from the pair $(\mathrm{cell}(i) \times \mathbb C, \emptyset)$ to
 $(\mathrm{cell}(i), \emptyset)$, for the pull-back of `thomCochain R P` along the model map, read
-in degree `m`, and the inverse of the quotient map from the singular chains of $\mathrm{cell}(i)$
-onto its relative chains modulo the empty subspace. -/
+in degree `m`, and the inverse of the isomorphism `TopPair.singularChainsIsoOfIsEmpty` from the
+singular chains of $\mathrm{cell}(i)$ onto its relative chains modulo the empty subspace. -/
 def lineBundleModelThomCap (m : ℕ) :
     ((singularChains R).obj (TopCat.of (Y.base.cell i))).X (m + 2) ⟶
       ((singularChains R).obj (TopCat.of (Y.base.cell i))).X m :=
@@ -122,8 +122,8 @@ def lineBundleModelThomCap (m : ℕ) :
       (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2) ≫
     (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
       (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom ≫
-    (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-      (ModuleCat.of R R))).f m
+    ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+      (ModuleCat.of R R)).inv.f m
 
 /-- `lineBundleModelThomCap` is the pushforward along the zero section, then the quotient onto the
 relative chains modulo the empty subspace, the cap product with the pulled-back Thom cochain and
@@ -143,8 +143,8 @@ theorem lineBundleModelThomCap_def (m : ℕ) :
           (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2) ≫
         (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
           (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom ≫
-        (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-          (ModuleCat.of R R))).f m :=
+        ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+          (ModuleCat.of R R)).inv.f m :=
   (rfl)
 
 /-- `lineBundleModelThomCap` on a chain `x`: the factors of `lineBundleModelThomCap_def` applied to
@@ -154,8 +154,8 @@ theorem lineBundleModelThomCap_def (m : ℕ) :
 theorem lineBundleModelThomCap_apply (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.base.cell i))).X (m + 2)) :
     (lineBundleModelThomCap P R e σ m).hom x =
-      ((inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-        (ModuleCat.of R R))).f m).hom
+      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+        (ModuleCat.of R R)).inv.f m).hom
         ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
           (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom.hom
         (((TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
@@ -189,8 +189,8 @@ theorem lineBundleModelThomCap_comp_d (m : ℕ) :
   -- `singularChains`, so the rewrites are up to instances.
   rw [lineBundleModelThomCap_def, lineBundleModelThomCap_def]
   erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
-    Hom.comm (inv ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-      (ModuleCat.of R R))) (m + 1) m,
+    Hom.comm ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+      (ModuleCat.of R R)).inv (m + 1) m,
     ← extend_d_comp_extendXIso_hom_assoc _ _ (i' := m + 1 + 2) (j' := m + 2) (i := m + 1) (j := m)
       (by simp) (by simp), Hom.comm_assoc, Hom.comm_assoc, Hom.comm_assoc]
   -- The two sides differ only in writing the degree `m + 3` as `m + 1 + 2`.
@@ -234,31 +234,16 @@ theorem absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply (m : ℕ)
     rw [← TopPair.singularChainComplexMap_comp, ← TopPair.singularChainComplexMap_comp,
       ofSubsetEmptyZeroSection_comp_lineBundleModelPairMap]) (m + 2)
   rw [comp_f, comp_f] at hs
-  have hinv := congr_hom (IsIso.inv_hom_id ((TopPair.ofSubset (∅ : Set (TopCat.of
-    (Y.base.cell i)))).singularChainComplexπ (ModuleCat.of R R))) m
-  rw [comp_f, id_f] at hinv
-  have hinv' (y : ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
-      (ModuleCat.of R R)).X m) :
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplexπ
-        (ModuleCat.of R R)).f m).hom (((inv ((TopPair.ofSubset (∅ : Set (TopCat.of
-          (Y.base.cell i)))).singularChainComplexπ (ModuleCat.of R R))).f m).hom y) = y := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, hinv, ModuleCat.id_apply]
   -- The quotient maps onto relative chains commute with the pushforwards along `k_σ` and `ι₀`
-  -- (`TopPair.singularChainComplexπ_f_singularChains_map_f_apply`). The intermediate modules of the
-  -- two sides are written as singular chains of a space or as the ambient chains of a pair, which
-  -- agree only up to unfolding `singularChains`, so the rewrites are up to instances.
-  rw [← pairSectionBorelPairMap_fst]
-  erw [TopPair.singularChainComplexπ_f_singularChains_map_f_apply, elementwise_of% hs,
-    elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp),
-    TopPair.singularChainComplexπ_f_singularChains_map_f_apply, lineBundleModelThomCap_def]
+  -- (`TopPair.singularChainComplexπ_f_singularChains_map_f_apply`), and the pushforward along
+  -- `k_σ` of the inverse of `TopPair.singularChainsIsoOfIsEmpty` is the map of relative chains.
+  rw [← pairSectionBorelPairMap_fst, TopPair.singularChainComplexπ_f_singularChains_map_f_apply,
+    elementwise_of% hs, elementwise_of% hnat, extendMap_f _ _ (i := m) (by simp),
+    lineBundleModelThomCap_apply,
+    TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply,
+    ← TopPair.ofSubsetEmptyZeroSection_fst (Y.base.cell i) ℂ,
+    TopPair.singularChainComplexπ_f_singularChains_map_f_apply]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [← TopPair.ofSubsetEmptyZeroSection_fst (Y.base.cell i) ℂ]
-  erw [hinv',
-    TopPair.singularChainComplexπ_f_singularChains_map_f_apply
-      (TopPair.ofSubsetEmptyZeroSection (Y.base.cell i) ℂ)]
-  -- The two sides differ only in applying the same linear maps by `ModuleCat.Hom.hom` or by the
-  -- structure projection `ModuleCat.Hom.hom'`, equal by definition.
-  rfl
 
 end Model
 

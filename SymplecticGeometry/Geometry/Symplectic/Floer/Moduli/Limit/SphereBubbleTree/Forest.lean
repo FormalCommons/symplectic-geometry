@@ -855,7 +855,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
     choose D' ι' hι'U hι'D hι'T hι'K using hι
     refine .inl ⟨m.R, m.U, D', ι', ⟨m.isStablePseudoholomorphic, m.hasSameSpheres.trans hsame,
       fun d _ ↦ hι'U d, hι'D⟩, fun X ↦ ?_⟩
-    rcases m.levels X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
+    rcases m.exists_or_isConstRescaledLevel X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
     · -- A level of the fixed tree of `a`.
       obtain ⟨c', hc'⟩ := hι'T a rfl c
       exact .inl ⟨a, .rfl, c', hc'⟩
@@ -872,8 +872,8 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val) (fun b ↦ b.property.1) .rfl
           m.isLevelReadings hz) fun _ _ _ _ ↦ trivial)
   · have hU := hsame0.trans hsame
-    exact .inr ⟨not_hasNonconstSphereBelow_iff.2 fun d hd c ↦
-      hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩, hU.hasSphereSum_sigma_subtype⟩
+    have h := not_hasNonconstSphereBelow_iff_hasSameSpheres.2 hU.symm
+    exact .inr ⟨h, hasSphereSum_of_not_hasNonconstSphereBelow h⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

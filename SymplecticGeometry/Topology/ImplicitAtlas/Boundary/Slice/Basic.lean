@@ -32,6 +32,9 @@ zero sets of `𝒜'` into those of `𝒜` (`regLocusBoundaryAtlasInclusion`,
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceBoundaryAtlasInclusion`: the inclusion of the
   slice of `𝒜'` into `C`, a topological embedding, which commutes with the footprint maps
   (`regLocusSliceFootprint_comp_regLocusSliceBoundaryAtlasInclusion`).
+  It intertwines the actions of `Γ_J` on the two slices
+  (`regLocusSliceBoundaryAtlasInclusion_regLocusAct`), as `j_J` does
+  (`regLocusBoundaryAtlasInclusion_act`).
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSlice_boundaryAtlas` and
   `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceBoundaryAtlasInclusion`: the same for the
   parts `W_IJ` of the regular zero sets, compatibly with `regZeroSetSliceInclusion`
@@ -190,6 +193,26 @@ theorem mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion {I J : Fins
   rw [Homeomorph.coe_toContinuousMap, MonoidHom.restrictHomeomorph_apply_coe,
     𝒜.coe_regLocusAct_apply]
   exact 𝒜.act_mem_boundary J h _ hy
+
+/-- **The inclusion of the slices is equivariant**: for `h ∈ Γ_J`, it intertwines the action of
+`h` on the slice of the boundary atlas with its action on the slice `Y_IJ` of `𝒜`, both the
+restrictions of the actions on the regular loci, as `j_J` does
+(`regLocusBoundaryAtlasInclusion_act`). -/
+theorem regLocusSliceBoundaryAtlasInclusion_regLocusAct {I J : Finset A} (hIJ : I ⊆ J)
+    (h : (α : J) → Γ α) (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
+    𝒜.regLocusSliceBoundaryAtlasInclusion hIJ
+        ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct J).restrictHomeomorph _
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regLocusSlice hIJ) h y) =
+      (𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) h
+        (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ y) := by
+  have := TopCat.restrictAction_comp_apply_of_comm (Y' := TopCat.of (𝒜.regLocus J))
+    (π := MonoidHom.id _) (p := TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion J))
+    (q := TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+    (𝒜.regLocusBoundaryAtlasInclusion_act J)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regLocusSlice hIJ)
+    (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) rfl h y
+  rwa [TopCat.restrictAction_def, TopCat.restrictAction_def, MonoidHom.comp_id,
+    CategoryTheory.ConcreteCategory.hom_ofHom] at this
 
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim J)` is nonzero, the inclusion of the slices
 sends the point of the slice of the boundary atlas given by `regLocusBoundaryHomeomorph J` at a
