@@ -1723,9 +1723,9 @@ solutions of the linear equation.
   with no eigenvalue one. The finite term needs no condition, since it
   vanishes for `|z.1|` large (`exists_cylinderFiniteTerm_eq_zero`); the
   spheres are compact and need no rate.
-  `Φ.continuous_inverse_comp_cylinderFiniteTerm w`: the finite term read
+  `Φ.contDiff_inverse_comp_cylinderFiniteTerm w`: the finite term read
   in the frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is
-  continuous, and does not depend on the charts of `M`; with
+  smooth, and does not depend on the charts of `M`; with
   `exists_cylinderFiniteTerm_eq_zero` it puts $e^{\kappa}\Phi^{-1}$ of the
   finite term into every `L^r` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
@@ -1948,9 +1948,10 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   `exists_loopChart_cylinderMap_bounded_atTop` and `_atBot` of
   `HigherOrder/EndBound.lean`, a file of its own so that `EndDecay.lean`
   stays as it is. Exponential decay of the derivatives is not needed.
-- `Regular/Sobolev/HigherOrder/FiniteTerm.lean`:
-  `CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm`, the finite
-  term read in the frame is smooth in `z`, from the smoothness of the
+- `Regular/Sobolev/HigherOrder/FiniteTerm.lean`: the finite term read in
+  the frame is smooth in `z`
+  (`CylinderFrame.contDiff_inverse_comp_cylinderFiniteTerm` of
+  `Weighted/Cylinder.lean`), from the smoothness of the
   structure, the Hamiltonian and the marks; with
   `exists_cylinderFiniteTerm_eq_zero` its weighted reading lies in every
   `Wkp F p k` (`iteratedJetLp_mem_Wkp` of `Wkp/Basic.lean`).
