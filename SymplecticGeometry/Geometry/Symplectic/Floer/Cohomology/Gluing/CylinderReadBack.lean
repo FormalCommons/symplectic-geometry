@@ -36,8 +36,9 @@ and ends, on which `Gluing/GluedNorm.lean` measures them with the glued admissib
   the special points `0` and `∞` of a cylinder; the ends of the glued cylinder,
   `GluingParam.glueCylinderEnds ρ₀ i`, are the `(s, t)` such that `(s + c_j, t)` lies in the ends
   of the cylinder `j` for every cylinder `j` of the run. These are the necks of the glued breaks
-  and the two ends. The set misses the cores, which `Gluing/CylinderCoreSeminorm.lean` measures
-  (`GluingParam.notMem_glueCylinderEnds_of_mem_cylinderCore`), and the discs about the bubble
+  and the two ends. The set misses the cores `GluingParam.cylinderCore ρ₀ i`
+  (`Gluing/ReadBack.lean`,
+  `GluingParam.notMem_glueCylinderEnds_of_mem_cylinderCore`), and the discs about the bubble
   nodes of the cylinders of the run, which have scales of their own, wherever those discs are
   disjoint from the discs about `0` and `∞`.
 
