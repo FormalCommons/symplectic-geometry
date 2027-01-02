@@ -240,7 +240,7 @@ private theorem exists_mdifferentiableOn_succ_norm_sub_lt (hφ : IsSteinFunction
     (hδ : 0 < δ) :
     ∃ G' : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) G' {x | φ x < c + ((n + 1 : ℕ) : ℝ) + 1} ∧
       ∀ x, φ x ≤ c + n → ‖G' x - G x‖ < δ := by
-  have hφc : Continuous φ := hφ.contMDiff.continuous
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨G', hG', hGG'⟩ := hφ.exists_mdifferentiableOn_norm_sub_lt_of_lt
     (show c + n < c + n + 2 by linarith) (isOpen_lt hφc continuous_const)
     (fun x (hx : φ x ≤ c + n) ↦ show φ x < c + n + 1 by linarith) hG hδ
@@ -262,7 +262,7 @@ theorem exists_mdifferentiable_norm_sub_lt (hφ : IsSteinFunction E φ) {c : ℝ
     (hU : IsOpen U) (hcU : {x | φ x ≤ c} ⊆ U) {H : M → ℂ}
     (hH : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H U) {ε : ℝ} (hε : 0 < ε) :
     ∃ f : M → ℂ, MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f ∧ ∀ x, φ x ≤ c → ‖f x - H x‖ < ε := by
-  have hφc : Continuous φ := hφ.contMDiff.continuous
+  have hφc : Continuous φ := hφ.continuous
   obtain ⟨u₀, hu₀, hu₀H⟩ := hφ.exists_mdifferentiableOn_norm_sub_lt_of_lt
     (show c < c + ((0 : ℕ) : ℝ) + 1 by simp) hU hcU hH (half_pos hε)
   -- The sequence of successive approximations.

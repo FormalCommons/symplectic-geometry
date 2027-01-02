@@ -85,14 +85,17 @@ variable {C : Type v} [Category.{w} C] [HasCoproducts.{u} C] [Abelian C] (A : C)
 identity chart
 (`singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom`). -/
 def uliftComplexLocalDegree :
-    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomology A 2 ⟶ A :=
-  (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ A 2 1 rfl ≫
+    (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))).singularHomology
+      A 2 ⟶ A :=
+  (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))).singularHomologyδ
+      A 2 1 rfl ≫
     ((singularHomologyFunctor C 1).obj A).map (TopCat.ofHom Circle.uliftRadialProjection.{u}) ≫
     (Circle.uliftSingularHomologyOneIso.{u} A).hom
 
 theorem uliftComplexLocalDegree_def :
     uliftComplexLocalDegree.{u} A =
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ A 2 1 rfl ≫
+      ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+          |>.singularHomologyδ A 2 1 rfl) ≫
         ((singularHomologyFunctor C 1).obj A).map
           (TopCat.ofHom Circle.uliftRadialProjection.{u}) ≫
         (Circle.uliftSingularHomologyOneIso.{u} A).hom :=
@@ -102,14 +105,14 @@ theorem uliftComplexLocalDegree_def :
 then the map of `Circle.uliftRadialProjection` on `H₁`, then `Circle.uliftSingularHomologyOneIso`.
 It is the elementwise form of `uliftComplexLocalDegree_def`. -/
 theorem uliftComplexLocalDegree_apply {R : Type u} [Ring R] (M : ModuleCat.{u} R)
-    (x : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomology M 2 :
-      ModuleCat.{u} R)) :
+    (x : ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+      |>.singularHomology M 2 : ModuleCat.{u} R)) :
     uliftComplexLocalDegree.{u} M x =
       (Circle.uliftSingularHomologyOneIso.{u} M).hom
         (((singularHomologyFunctor (ModuleCat.{u} R) 1).obj M).map
           (TopCat.ofHom Circle.uliftRadialProjection.{u})
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ M 2 1 rfl
-            x)) :=
+          ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+            |>.singularHomologyδ M 2 1 rfl x)) :=
   (rfl)
 
 /-- **The oriented local homology isomorphism of `ULift ℂ` is the degree.** Orient
@@ -133,8 +136,8 @@ Orient `ULift.{u} ℂ` by `Complex.orientation` carried along `ContinuousLinearE
 `x` be a class of `H₂(ULift ℂ, ULift ℂ ∖ {0}; ℤ)` of degree `k` (`uliftComplexLocalDegree`). Then
 `x` is `k` times the local orientation of `ULift ℂ` at the origin selected by this orientation. -/
 theorem eq_zsmul_localOrientation_ulift_complexOrientation
-    (x : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomology
-      (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ)) (k : ℤ)
+    (x : ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+      |>.singularHomology (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ)) (k : ℤ)
     (hx : (uliftComplexLocalDegree.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) x).down = k) :
     x = k • ((Complex.orientation.map (Fin 2)
       (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv).localOrientation
@@ -154,8 +157,8 @@ coefficients.** For an additive functor `F` that preserves coproducts and homolo
 identification `F (H₂(ULift ℂ, ULift ℂ ∖ {0}; A)) ≅ H₂(ULift ℂ, ULift ℂ ∖ {0}; F A)` followed by
 the degree with coefficients `F A` is `F` applied to the degree with coefficients `A`. -/
 theorem uliftComplexLocalDegree_functor_naturality :
-    ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyMapCoefficientsIso
-        F A 2).hom ≫ uliftComplexLocalDegree.{u} (F.obj A) =
+    ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+        |>.singularHomologyMapCoefficientsIso F A 2).hom ≫ uliftComplexLocalDegree.{u} (F.obj A) =
       F.map (uliftComplexLocalDegree.{u} A) := by
   simpa only [singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom] using
     singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality F A
@@ -174,7 +177,8 @@ restriction of scalars of the degree with coefficients `N`, is the degree with c
 followed by `g`. -/
 theorem uliftComplexLocalDegree_restrictScalars_naturality :
     SSetPair.restrictScalarsHomologyMap f g
-        (TopPair.toSSetPair.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))) 2 ≫
+        (TopPair.toSSetPair.obj
+          (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))) 2 ≫
       (ModuleCat.restrictScalars f).map (uliftComplexLocalDegree.{u} N) =
       uliftComplexLocalDegree.{u} M ≫ g := by
   simpa only [singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom] using
@@ -191,11 +195,12 @@ Let `z` be an integral class of `H₂(ULift ℂ, ULift ℂ ∖ {0})`, with coeff
 `ULift ℤ`, of degree `m`. Then the degree with coefficients in the ring `K` sends the class `z`
 cast to `K` (`SSetPair.intCastHomologyMap`) to `(m : K)`. -/
 theorem uliftComplexLocalDegree_intCastHomologyMap
-    (z : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomology
-      (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ)) :
+    (z : ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+      |>.singularHomology (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ)) :
     uliftComplexLocalDegree.{u} (ModuleCat.of K K)
         (SSetPair.intCastHomologyMap K
-          (TopPair.toSSetPair.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))) 2 z) =
+          (TopPair.toSSetPair.obj
+            (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))) 2 z) =
       ((uliftComplexLocalDegree.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) z).down : K) := by
   simpa only [singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom] using
     singularHomologyComplSingletonIsoOfOrientation_hom_intCastHomologyMap K
@@ -210,18 +215,21 @@ integral relative `2`-cycle of `(ULift ℂ, ULift ℂ ∖ {0})`, with coefficien
 class of `z` with its coefficients cast to `K` (`SSetPair.intCastCyclesMap`) to `(m : K)`. -/
 theorem uliftComplexLocalDegree_homologyπ_intCastCyclesMap
     (z : ((TopPair.toSSetPair.obj
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))).chainComplex
+      (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))))
+        |>.chainComplex
         (ModuleCat.of ℤ (ULift.{u} ℤ))).cycles 2) :
     uliftComplexLocalDegree.{u} (ModuleCat.of K K)
         (((TopPair.toSSetPair.obj
-          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))).chainComplex
+          (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))))
+            |>.chainComplex
             (ModuleCat.of K K)).homologyπ 2
           (SSetPair.intCastCyclesMap K
-            (TopPair.toSSetPair.obj (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))) 2
-            z)) =
+            (TopPair.toSSetPair.obj
+              (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))) 2 z)) =
       ((uliftComplexLocalDegree.{u} (ModuleCat.of ℤ (ULift.{u} ℤ))
         (((TopPair.toSSetPair.obj
-          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))).chainComplex
+          (TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ))))
+            |>.chainComplex
             (ModuleCat.of ℤ (ULift.{u} ℤ))).homologyπ 2 z)).down : K) := by
   rw [← uliftComplexLocalDegree_intCastHomologyMap]
   -- The class of the cast cycle is the cast class, read in the restriction of scalars.
