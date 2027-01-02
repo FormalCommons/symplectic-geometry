@@ -39,6 +39,9 @@ sheaves, without a sign.
   square. The isomorphism, followed by `p^*` of the restriction to `P` of the raw boundary map
   `regZeroSetOrientationSheafBoundaryMap k I` and the base change morphisms of the squares of
   `ι_P` and of `ι_L`, is that boundary map followed by `ι_L_*` of the same isomorphism of `𝒜'`.
+* `isHom_regZeroSetOrientationSheafBoundaryMap_restrict_footprintInter`: the restriction to `P`
+  of the raw boundary map, followed by the base change morphism of the square of `ι_P`, is
+  `Γ_I`-equivariant.
 * `isHom_regZeroSetOverlapSliceOrientationSheafBoundaryMap`: the boundary map is
   `Γ_J`-equivariant, from `regZeroSetOverlapSliceOrientationEquivariantStructure` to the
   pushforward along `ι_L` of the same structure of `𝒜'`, since the raw boundary map, the base
@@ -457,6 +460,41 @@ theorem regZeroSetOverlapSliceOrientationIso_hom_comp_regZeroSetOrientationSheaf
   simp only [Category.assoc]
   rfl
 
+/-- **The restricted raw boundary map is `Γ_I`-equivariant.** On the preimage `P` of
+`footprintInter I J` in `Z_I`, the pullback of the raw boundary map
+`regZeroSetOrientationSheafBoundaryMap k I`, followed by the base change morphism of the square of
+the inclusion `ι_P : P' → P` and the inclusions into `Z_I`, `Z'_I`, intertwines the restriction
+to `P` of `regZeroSetOrientationEquivariantStructure k I` with the pushforward along `ι_P` of the
+restriction to `P'` of the same structure of the boundary atlas. -/
+theorem isHom_regZeroSetOrientationSheafBoundaryMap_restrict_footprintInter (I J : Finset A) :
+    EquivariantStructure.IsHom
+      ((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
+        (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I))
+      (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+          k I).restrict _
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regZeroSetAct_map_footprintInter
+            J I)).pushforward
+        (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I)
+        (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I))
+      ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+          ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+            Set (𝒜.regZeroSet I))))).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
+        (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+          (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I)) := by
+  have hBCP := EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure k I)
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm
+    (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction I)
+    (𝒜.ofHom_subtypeVal_regZeroSetOverlapAct J I)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct J I)
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)
+  have hR := (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I).restrict _
+    (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)
+  rw [EquivariantStructure.restrict_def, EquivariantStructure.restrict_def] at hR
+  rw [EquivariantStructure.restrict_def, EquivariantStructure.restrict_def]
+  exact hR.comp hBCP
+
 /-- **The boundary map of `Y_IJ` on `L` is `Γ_J`-equivariant**, for `I ⊆ J` with
 `halfSpaceFunctionalOrZero (regLocusDim I)` nonzero: it intertwines the action of `Γ_J` on `𝓞_IJ`
 (`regZeroSetOverlapSliceOrientationEquivariantStructure`) with its action on the pushforward along
@@ -464,8 +502,9 @@ theorem regZeroSetOverlapSliceOrientationIso_hom_comp_regZeroSetOrientationSheaf
 `regZeroSetOverlapSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap` it is the
 raw boundary map conjugated by the isomorphisms of `𝒜` and of the boundary atlas, all of which are
 equivariant (`isHom_regZeroSetOverlapSliceOrientationIso_hom`,
-`isHom_regZeroSetOrientationSheafBoundaryMap`, and
-`EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app` for the base change morphisms). -/
+`isHom_regZeroSetOrientationSheafBoundaryMap_restrict_footprintInter`, and
+`EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app` for the base change morphism of
+`ι_L`). -/
 theorem isHom_regZeroSetOverlapSliceOrientationSheafBoundaryMap {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     EquivariantStructure.IsHom (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
@@ -480,19 +519,9 @@ theorem isHom_regZeroSetOverlapSliceOrientationSheafBoundaryMap {I J : Finset A}
   rw [← Functor.mapIso_hom, ← Iso.comp_inv_eq, Functor.mapIso_inv] at hsq
   rw [← hsq]
   have h1 := 𝒜.isHom_regZeroSetOverlapSliceOrientationIso_hom k h
-  have hBCP := EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure k I)
-    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm
-    (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction I)
-    (𝒜.ofHom_subtypeVal_regZeroSetOverlapAct J I)
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct J I)
-    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)
-  have hR := (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I).restrict _
-    (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)
-  rw [EquivariantStructure.restrict_def, EquivariantStructure.restrict_def] at hR
-  rw [EquivariantStructure.restrict_def] at h1
-  have h2 := ((hR.comp hBCP).comap (Finset.restrict₂MonoidHom Γ h)).pullback _
-    (𝒜.regZeroSetOverlapHom_restrictAction h)
+  have h2 := ((𝒜.isHom_regZeroSetOrientationSheafBoundaryMap_restrict_footprintInter k I J).comap
+    (Finset.restrict₂MonoidHom Γ h)).pullback _ (𝒜.regZeroSetOverlapHom_restrictAction h)
+  simp only [EquivariantStructure.restrict_def] at h1 h2
   have h3 := EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app
     (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
       k I).pullback _
