@@ -90,9 +90,9 @@ For the interior, the open sublevel `{ψ < 0}` (`Continuous.sublevelOpens`) is t
 interior of `W`, since `ι` is injective and sends `∂W` onto `{ψ = 0}`. The inclusion of an open
 subset is pseudoholomorphic (`TauCeti.isPseudoholomorphic_ofComplexManifold_subtype_val`), so the
 form of the restricted function is the restricted form
-(`SymplecticGeometry.mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`), and the
-restriction of `ι` is a symplectic map between manifolds of the same dimension, hence a local
-diffeomorphism (`TauCeti.SmoothTwoForm.IsSymplecticMap.isLocalDiffeomorphAt`), and a
+(`TauCeti.SmoothAlmostComplexStructure.mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`),
+and the restriction of `ι` is a symplectic map between manifolds of the same dimension, hence a
+local diffeomorphism (`TauCeti.SmoothTwoForm.IsSymplecticMap.isLocalDiffeomorphAt`), and a
 diffeomorphism by `IsLocalDiffeomorph.diffeomorphOfBijective`. Strict plurisubharmonicity and the
 critical points restrict to the open subset by
 `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp` and `TauCeti.criticalPoints_comp_subtypeVal`.

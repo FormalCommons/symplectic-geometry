@@ -61,6 +61,8 @@ In the namespace `TauCeti.SmoothAlmostComplexStructure`:
 * `mpullback_covectorComplexStructure`: `a ↦ -a ∘ J` commutes with pull-back along
   pseudoholomorphic maps, so that (`mpullback_potentialForm`) the pull-back of
   `J'.potentialForm f` along a pseudoholomorphic `φ` is `J.potentialForm (f ∘ φ)`.
+* `mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`: hence, for a pseudoholomorphic `h`
+  and `φ = ψ ∘ h`, the pull-back by `h` of `ω_ψ` is `ω_φ`.
 
 The `∂∂bar` identities follow the pattern of Tau Ceti's `Dolbeault/DC.lean`, whose
 `mextDerivₗ_dC_of_mextDerivₗ_eq_del_add_delBar` (`ddᶜ = 2i ∂∂bar`) they use, with hypotheses
@@ -279,6 +281,22 @@ theorem mpullback_potentialForm {f : M → M'} (hf : ContMDiff I I' ∞ f)
   rw [potentialForm_def, potentialForm_def, SmoothForm.mpullback_smul,
     ← SmoothForm.mextDerivₗ_mpullback, mpullback_covectorComplexStructure hf hJ,
     ← SmoothForm.mextDerivₗ_mpullback]
+
+/-- **The form `ω_φ` is natural for pseudoholomorphic maps.** For a smooth map `h : M → M'` that
+intertwines `J` and `J'`, and smooth real functions with `φ = ψ ∘ h`, the pull-back by `h` of
+`ω_ψ = d(-dψ ∘ J')` is `ω_φ = d(-dφ ∘ J)`. -/
+theorem mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp {h : M → M'}
+    (hh : ContMDiff I I' ∞ h) (hJ : IsPseudoholomorphic J J' h)
+    {φ : C^∞⟮I, M; ℝ⟯} {ψ : C^∞⟮I', M'; ℝ⟯} (hφ : ⇑φ = ψ ∘ h) :
+    SmoothForm.mpullback h hh (mextDerivₗ I' 1
+      (J'.covectorComplexStructure (mextDerivₗ I' 0 (SmoothForm.ofFunction ψ)))) =
+      mextDerivₗ I 1 (J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction φ))) := by
+  -- `h^* ψ = φ` as `0`-forms, so `h^* ω_ψ = ω_φ` by the naturality of `potentialForm`.
+  have hψφ : SmoothForm.mpullback h hh (SmoothForm.ofFunction ψ) = SmoothForm.ofFunction φ := by
+    ext1
+    simp [TauCeti.mpullback_ofFunction, hφ]
+  rw [← four_smul_potentialForm, ← four_smul_potentialForm, SmoothForm.mpullback_smul,
+    mpullback_potentialForm hh hJ, hψφ]
 
 end Pullback
 end SmoothAlmostComplexStructure

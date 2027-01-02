@@ -29,18 +29,17 @@ the API of that condition.
   `SymplecticGeometry.leviMetric φ x v v`, that is `4 Re L_φ(v, v)`.
 * `SymplecticGeometry.tames_mextDerivₗ_covectorComplexStructure_comp`: along a diffeomorphism
   `h`, if `ω_φ` tames `J`, then the form of `φ ∘ h` for `J.pullback h` tames `J.pullback h`. It
-  is the pull-back of `ω_φ` (`TauCeti.SmoothAlmostComplexStructure.mpullback_potentialForm`), so
-  Tau Ceti's `TauCeti.SmoothTwoForm.Tames.pullback` applies.
-* `SymplecticGeometry.mextDerivₗ_covectorComplexStructure_ofFunction_add_smul`: `ω_φ` is
-  `ℝ`-linear in `φ`.
+  is the pull-back of `ω_φ`
+  (`TauCeti.SmoothAlmostComplexStructure.mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`),
+  so Tau Ceti's `TauCeti.SmoothTwoForm.Tames.pullback` applies.
 * `SymplecticGeometry.convex_setOf_tames_mextDerivₗ_covectorComplexStructure`: at a fixed `J`, the
-  smooth functions `φ` whose form `ω_φ` tames `J` form a convex set, by the linearity, Tau Ceti's
-  `TauCeti.SmoothTwoForm.Tames.smul` and `TauCeti.SmoothTwoForm.Tames.add`.
+  smooth functions `φ` whose form `ω_φ` tames `J` form a convex set, since `ω_φ` is `ℝ`-linear
+  in `φ`, by Tau Ceti's `TauCeti.SmoothTwoForm.Tames.smul` and `TauCeti.SmoothTwoForm.Tames.add`.
 
 ## References
 
 * [E. Giroux and J. Pardon, *Existence of Lefschetz fibrations on Stein and Weinstein
-  domains*][GirouxPardon2017], Geom. Topol. 21 (2017), Definition 1.8.
+  domains*][GirouxPardon2017], Geom. Topol. 21 (2017), Definitions 1.3 and 1.8 and §6.1.
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   Chapter 2.
 -/
@@ -94,29 +93,9 @@ theorem tames_mextDerivₗ_covectorComplexStructure_comp [FiniteDimensional ℝ 
       (mextDerivₗ I' 0 (SmoothForm.ofFunction φ)))) J) :
     SmoothTwoForm.Tames (mextDerivₗ I 1 ((J.pullback h).covectorComplexStructure
       (mextDerivₗ I 0 (SmoothForm.ofFunction (φ.comp h.toContMDiffMap))))) (J.pullback h) := by
-  have hof : SmoothForm.mpullback h h.contMDiff (SmoothForm.ofFunction φ) =
-      SmoothForm.ofFunction (φ.comp h.toContMDiffMap) := by
-    ext1
-    simp [TauCeti.mpullback_ofFunction, Function.comp_def]
-  have key := (hφ.pullback h)
-  rwa [← four_smul_potentialForm, SmoothForm.mpullback_smul,
-    mpullback_potentialForm h.contMDiff (isPseudoholomorphic_pullback h J), hof,
-    four_smul_potentialForm] at key
-
-/-- **`ω_φ` is linear in `φ`.** For a smooth almost complex structure `J` and smooth real
-functions `φ` and `ψ`, the form `d(-d(a φ + b ψ) ∘ J)` is `a ω_φ + b ω_ψ`. -/
-theorem mextDerivₗ_covectorComplexStructure_ofFunction_add_smul
-    (J : SmoothAlmostComplexStructure I M) (φ ψ : C^∞⟮I, M; ℝ⟯) (a b : ℝ) :
-    mextDerivₗ I 1 (J.covectorComplexStructure
-        (mextDerivₗ I 0 (SmoothForm.ofFunction (a • φ + b • ψ)))) =
-      a • mextDerivₗ I 1 (J.covectorComplexStructure
-          (mextDerivₗ I 0 (SmoothForm.ofFunction φ))) +
-        b • mextDerivₗ I 1 (J.covectorComplexStructure
-          (mextDerivₗ I 0 (SmoothForm.ofFunction ψ))) := by
-  rw [← four_smul_potentialForm, ← four_smul_potentialForm, ← four_smul_potentialForm,
-    SmoothForm.ofFunction_add, SmoothForm.ofFunction_smul, SmoothForm.ofFunction_smul, map_add,
-    map_smul, map_smul]
-  module
+  have key := hφ.pullback h
+  rwa [mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp h.contMDiff
+    (isPseudoholomorphic_pullback h J) (φ := φ.comp h.toContMDiffMap) rfl] at key
 
 /-- **Convexity of tameness by `ω_φ`.** For a smooth almost complex structure `J`, the set of
 smooth real functions `φ` whose form `ω_φ = d(-dφ ∘ J)` tames `J` is convex: if the forms of `φ₀`
@@ -126,7 +105,8 @@ theorem convex_setOf_tames_mextDerivₗ_covectorComplexStructure
     Convex ℝ {φ : C^∞⟮I, M; ℝ⟯ | SmoothTwoForm.Tames (mextDerivₗ I 1
       (J.covectorComplexStructure (mextDerivₗ I 0 (SmoothForm.ofFunction φ)))) J} := by
   intro φ hφ ψ hψ a b ha hb hab
-  simp only [Set.mem_ofPred_eq, mextDerivₗ_covectorComplexStructure_ofFunction_add_smul] at hφ hψ ⊢
+  simp only [Set.mem_ofPred_eq, SmoothForm.ofFunction_add, SmoothForm.ofFunction_smul, map_add,
+    map_smul] at hφ hψ ⊢
   rcases ha.eq_or_lt with rfl | ha
   · rw [zero_add] at hab
     subst hab
