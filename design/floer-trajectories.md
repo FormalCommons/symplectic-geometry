@@ -1931,8 +1931,9 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   `Φ.frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _`, whose
   smoothness half is `contDiff_frameCoeff`.
   `CylinderFrame.weightedCoeff_mem_smoothBoundedDerivatives`: the same
-  for `Φ.weightedCoeff κ` when `κ` is admissible, since `deriv κ` is
-  constant off a compact interval, by `add_mem`;
+  for `Φ.weightedCoeff κ` when `deriv κ` lies in
+  `TauCeti.smoothBoundedDerivatives ℝ ℝ ℝ`, as it does for an admissible
+  `κ` since `deriv κ` is constant off a compact interval, by `sub_mem`;
   `x.exists_cylinderFrame_frameCoeff_mem_smoothBoundedDerivatives i hdim`,
   a frame with the condition. Its proof takes the frame of
   `Frame/End/Basic.lean`, normalized as in `Frame/End/Limit.lean`, and needs

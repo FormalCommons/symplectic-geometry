@@ -18622,7 +18622,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   smooth on an open `W ⊇ closure Ω`, `Ω` open with `closure Ω` compact,
   `ρ < c` on `Ω`, `ρ = c` on
   `frontier Ω`, and `ρ` strictly plurisubharmonic at every point of
-  `closure Ω`. There are `A` and `C` such that for every `t > A`, every
+  `closure Ω`. There are `A` and `C > 0` such that for every `t > A`, every
   `F₀ : M → ℂ` smooth on an open `U ⊇ closure Ω`, and every `b : M → ℝ`
   with `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x * ‖v‖ ^ 2` for `x ∈ Ω`,
   there is `H : M → ℂ`, `MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ)` on `Ω`, with
