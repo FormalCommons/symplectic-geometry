@@ -2519,7 +2519,14 @@ their combinatorics, and is then the comparison above along the
 isomorphism of Serre graphs of the two segments, with every `M v = 1`.
 
 **The norms of the glued domain** (`Gluing/GluedNorm.lean`; the glued
-admissible weight is in `Gluing/Norm.lean`). The error
+admissible weight is in `Gluing/Norm.lean`). These are the norms of
+order one, at the exponent `r` and with the rate `δ_b = 1 - 2/r`. The
+gluing in `W^{k,p}` measures the glued domain in the norms of *The
+function spaces of the gluing in `W^{k,p}`* below, of which these are
+the case `k = 1`, `p = r`; there the rate `δ_b` is chosen once for all
+classes, and at `g = 0` the equivalence with the norms of
+`x.sobolevDomain`, proved below for `k = 1`, is replaced for `k ≥ 2` by an
+inclusion and elliptic regularity. The error
 estimate, the based section, the right inverse and the quadratic
 estimate are uniform statements in `g`, so they are made in one family
 of norms, fixed here before the preglued map. These are not the norms
@@ -3059,389 +3066,284 @@ The building issues of issue 7, in order; each waits for building issue
     comes before 4 in the order of building; it is numbered last so
     that the numbers of the issues already opened stay.
 
-#### The Sobolev class of the gluing (the study of #33730)
+#### The function spaces of the gluing in `W^{k,p}`
 
-This subsection answers whether the gluing of this section can be proved
-once for every class `W^{k,p}` with `k ≥ 1`, `2 ≤ p < ∞`, `k p > 2`, with
-weights on the ends, instead of in weighted `W^{1,r}`, `2 < r < ∞`. It
-changes no statement and no file of the building issues above. In it,
-constants and neighbourhoods may depend on `(k, p)` and on `x`, never on
-the gluing parameters `g`. The windows are the unit squares
-`[c, c + 1] × S¹` of the cylinders, of the necks and of the ends.
+This subsection fixes the spaces in which the gluing is carried out on
+the source's route ([Pardon2016], Appendix C), as the owner decided after
+#33730 (#34095): weighted `W^{k,p}` on the glued domain, for every class
+`k ≥ 1`, `2 ≤ p < ∞`, `k p > 2`. Which classes the based section, the
+Newton step and the gluing map use, and what they state, is left to the
+designs of #34100 and #34101. Here are only the spaces, their weights
+and frames, and how the spaces of two classes, or the glued space at
+`g = 0` and the spaces of *Floer trajectories*, are compared. Constants may depend on
+`(k, p)`, on `x` and on the choices below, never on the gluing parameters
+`g`. A window is a unit square `[c, c + 1] × S¹` of a cylinder, of a neck
+or of an end, and `2W` is the window of twice the length with the same
+centre. *The norms of the glued domain* above is the case `k = 1`,
+`p = r`, with the rate `δ_b = 1 - 2/r`.
 
-**Conclusion.** Keep the order-one proof, and add the comparison of
-regularity at a fixed trajectory. The atlas uses from this folder only
-statements about `thickenedModuli` with its Gromov topology: the regular
-loci, the gluing map, its continuity and its converse (*The gluing map
-and its converse*, and `LocalModel.lean`). None of them names a Sobolev
-class. The class enters only through the regular locus, where the plan
-asks for surjectivity in `W^{k,p}` and `ERRATA.md` (*Regular loci of
-thickened Floer trajectories ask for smooth decaying variations*)
-records that the library compares it with its own condition in order
-one only. That comparison is a linear statement at one trajectory, with
-no neck. The comparison adds about 3,200 lines (item 6 below). The
-uniform proof adds about 9,000 lines beyond what the order-one route
-builds, the comparison included. It would replace no file of
-`Gluing/`, because the Newton step at order `k` gives no solution that
-the one at order one does not give (item 1). The answers below are on paper. The statements that the
-comparison needs are exact, and their proofs are given to the level
-that a building issue needs. The sizes are estimates.
+**What `k p > 2` gives on a window.** `W^{k,p}(W) ⊂ C⁰(W)` (Tau Ceti's
+`Analysis/Sobolev/Local/SobolevEmbedding.lean`), so values at nodes and
+circle means are continuous; `W^{k,p}(W)` is an algebra, and multiplies
+`W^{k-1,p}(W)` into itself (`Analysis/Sobolev/Local/Multiplication/`,
+`TauCeti.MemWkpLoc.bilin_of_memWkpLoc_succ`); a smooth function with
+`k` bounded derivatives multiplies both (under `TauCeti.BddDerivOn ℝ k`,
+`Analysis/Sobolev/Wkp/BoundedMultiplication.lean`). `C¹` control of sections, which the
+marks as functions of the correction need, holds only when
+`(k - 1) p > 2`; the spaces do not need it.
 
-**1. The routes.**
+**Pieces and norms.** The glued domain is cut as in *The norms of the
+glued domain*: cores of cylinders and of spheres, break necks and main
+ends, bubble necks (`τ ≠ 0`) and pairs of ends at kept nodes (`τ = 0`).
+In the coordinate `(s, t)` of a neck or an end, and in the frame of the
+piece, write `∇` for the flat derivative in `(s, t)`, `w` for the weight
+of the piece and `m` for its anchor: the mean of `ξ` over the middle
+circle of a bubble neck (Tau Ceti's `TauCeti.StripSobolev.sliceAverage`
+at `s = L/2`; the library's `neckMean`), the value of `ξ` at a kept node,
+counted once for its two ends, and `0` on break necks and main ends.
 
-- *(a) `(k, p)` as parameters, on the present route.* Every step of the
-  section keeps its form. The finite displacements `μ`, the affine
-  incidence rows `A_g` and the two-step Newton of `Gluing/Newton.lean`
-  use only two properties of the evaluation at a moving mark on a fixed
-  patch `P` around it. The first is its Hölder continuity in the point,
-  `|ξ (a + h) - ξ a| ≤ C |h|^{1 - 2/q} ‖ξ‖_{W^{1,q}(P)}`. The second is
-  interior regularity of the equation on `P`. Both hold at every class,
-  with `q = p` for `p > 2` and `q = 4` for `p = 2`: on `P`, `W^{k,p}`
-  embeds in `W^{1,q}` when `p > 2`, and also when `p = 2`, since then
-  `k ≥ 2` and `H²(P) ⊂ W^{1,4}(P)`. So the marks cause no difficulty
-  here. What costs is everything linear and analytic at order `k`: the
-  spaces on cylinders and necks, frames, the uniform inverse, the
-  quadratic estimate and the converse (items 3 to 5).
-- *(b) The inverse at low order, then a lifting.* The right inverse `Q_g`
-  of `Gluing/RightInverse.lean` is lifted, not rebuilt. If `D_g ξ = η`
-  with `η` in weighted `W^{k-1,p}`, then the window estimates at order
-  `k` bound `ξ` in weighted `W^{k,p}` by `η` and by a lower norm of `ξ`
-  (item 4). For `p > 2`, take `r = p` in the order-one route. The lower
-  norm is then the weighted `W^{1,p}` norm, which `Q_g` already bounds.
-  For `p = 2`, this fails: `ℓ^r` sums of windows do not control `ℓ²`
-  sums (item 4), and an `H¹` estimate is needed first.
-- *(c) The source's route: marks as functions of the correction.* The
-  evaluation `(ξ, a) ↦ ξ a` on `W^{k,p}(P) × P` is of class `C^j` when
-  `(k - j) p > 2`, with the `j`-th derivative in `a` Hölder continuous.
-  The Newton step with marks determined by `ξ` needs `j = 1`, that is
-  `(k - 1) p > 2`: `k ≥ 2` for `p > 2`, and `k ≥ 3` for `p = 2`. This
-  is also enough for Tau Ceti's
-  `TauCeti.exists_mem_range_norm_le_add_add_eq_zero` as it stands. Its
-  hypothesis on the remainder is the two-point bound
-  `‖N ζ₁ - N ζ₂‖ ≤ (L/2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` on a ball, and this
-  follows from the bound `‖DF(ζ) - DF(0)‖ ≤ C ‖ζ‖` at each `ζ` of the
-  ball by integrating `DF - DF(0)` along the segment from `ζ₂` to `ζ₁`.
-  In mark coordinates, `E(ξ, z) = ξ z` has
-  `DE(ξ, z)[η, h] = η z + dξ(z) h`, whose change from `(0, a)` is at
-  most `C (|z - a| + ‖dξ‖_∞) ‖(η, h)‖`. On the patch `W^{k,p}` embeds in
-  `C¹`, so `‖dξ‖_∞ ≤ C ‖ξ‖`. With a smooth background whose central hit
-  is uniformly transverse, the implicit function theorem gives
-  `|z(ξ) - a| ≤ C ‖ξ‖`, and differentiating the equation of the hit,
-  with the identity `A⁻¹ - B⁻¹ = A⁻¹ (B - A) B⁻¹`, gives the same centred
-  bound for the derivative of `z(ξ)`. No bound on `dξ z₁ - dξ z₂` at two
-  points is used, so no Hölder exponent of `dξ` enters. At `(2, 3)`,
-  `(k - 1) p = 3 > 2`, and at `(3, 2)`, `(k - 1) p = 4 > 2`: both meet
-  the theorem as stated. What remains there, as on any route, is the
-  uniform estimates for the equation and for the perturbations. At
-  `(2, 2)`, `H²` does not embed in `C¹`, and at `k = 1` neither does
-  `W^{1,p}`, so there is no derivative of the marks with respect to `ξ`
-  and no linearization with mark velocities; those classes need (a), or
-  a comparison. At these classes not even a continuous choice of the
-  nearby hit exists on a whole ball. Flatten the normal map `z ↦ z` of
-  a transverse hit on a disc to `a(r) z`, with `a = 0` for `r ≤ ε` and
-  `a` rising to `1` at a fixed `R` as a smooth step in
-  `log (r/ε) / log (R/ε)`. The change tends to zero in `W^{1,p}` for
-  every finite `p` and in `H²` as `ε → 0`. For fixed `ε`, adding small
-  constants `t` and `-t` moves the unique nearby zero to opposite points
-  of the circle `r = ε`. What holds at these classes is the continuity
-  of the joint evaluation `(ξ, z) ↦ ξ z`, and of transverse hits of
-  solutions with local `C¹` control.
+- A section is measured on a neck or an end by
+  `|m| + Σ_{j ≤ k} ‖w ∇^j (ξ - m)‖_{L^p(ds dt)}`, with the weight outside
+  the derivatives, and a one-form `η` by
+  `Σ_{j ≤ k - 1} ‖w ∇^j η(∂_s)‖_{L^p(ds dt)}`. For `k = 1` these are the
+  library's `weightedJetENorm` and `weightedFormENorm`
+  (`Analysis/Sobolev/Cylinder/AnchoredNorm.lean`).
+- On a core, in the coordinate of its component, the flat `W^{k,p}` norm
+  of a section and `W^{k-1,p}` norm of a one-form: on cylinder cores
+  through `SymplecticGeometry.CylinderSobolev.Wkp F p k` of
+  `Analysis/Sobolev/Cylinder/Wkp/Basic.lean` (*Floer trajectories*,
+  *The comparison at every order*) and Tau Ceti's `eLpNormWkp`; on
+  sphere cores through `SobolevSection (𝒜 a) volume p k` in the charts
+  of a `TauCeti.FiniteBundleAtlas`.
+- The norm of the glued domain is the sum over the pieces, taken of
+  representatives, as at order one; two families of representatives of
+  one section give the same sum, since on each piece their values agree
+  almost everywhere, and so do their weak derivatives of every order.
 
-*Recommendation, if a uniform proof were wanted:* (b) for the inverse,
-with the marks as in (a). Route (c) would be used nowhere: it covers a
-subrange, and the classes outside it would still need (a). The Newton
-step is never redone at order `k`. A zero `ζ` of `S_g` that is small in
-weighted `W^{k,p}` is also small in weighted `W^{1,r}`, with `r = p` for
-`p > 2`. For `p = 2` and `k ≥ 2`, take any `r` with `1 - 2/r` at most
-the rate of the `W^{k,2}` norm: on each window `W^{k,2} ⊂ W^{1,r}`, and
-`ℓ² ⊂ ℓ^r` with norm at most one. Such a `ζ`, with `L_g ζ = κ`, lies
-in `κ_g + LinearMap.range Q_g` and in the ball of
-`existsUnique_gluingCorrection`, so it is the order-one solution. So
-a uniform proof of the Newton step at order `k` adds only the bound
-`‖ζ‖_{W^{k,p}} ≤ C (‖Ŝ_g 0‖_{W^{k-1,p}} + ‖κ‖)`. That is the lifting of
-(b) applied to the nonlinear equation.
+*Weight outside or conjugation.* The operators are written conjugated by
+the weight, as `CylinderFrame.weightedCoeff` writes them on the cylinders
+at order one (the weight enters as the term `κ' • ContinuousLinearMap.fst`),
+so on a neck or an end they act on `w (ξ - m)`. If `|∂_s^j w| ≤ C_j w` for `j ≤ k`, with `C_j` independent
+of the length of the neck, Leibniz's rule makes
+`Σ_{j ≤ k} ‖w ∇^j f‖_p` and `‖w f‖_{W^{k,p}}` equivalent with constants
+independent of `g`. This is the only property of the weights that order
+`k` adds to order one; the weights below have it.
 
-**2. The hardest test: `(2, 2)`, and `k = 1` with `p` near `2`.** Take
-`x` with a break, a sphere absorbed into a cylinder, a node that the
-parameters keep, and two marks of different data `α ≠ β` at the same
-point `a` of a cylinder. Write `H^k_δ` for the weighted `W^{k,2}` norms
-of item 3, with rate `δ` on the break necks and `δ_b ∈ (0, 1)` on the
-bubble necks and at the kept node.
+**Weights and rates.**
 
-- *Marks.* Let `P` be a closed disc about `a`, off the necks, on which
-  `u_g = x.u`. For `ζ₁`, `ζ₂` in a ball of `H²_δ × ℝ^N`:
-  `|(H_g - A_g) ζ₁ - (H_g - A_g) ζ₂|` is at most a constant times
-  `‖dξ₁‖_{∞,P} |μ₁ - μ₂| + |μ₂|^{1/2} ‖ζ₁ - ζ₂‖ + (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖`.
-  The proof is the one at order one, with Morrey's bound for `W^{1,4}(P)`
-  in place of `W^{1,r}`. The rows of `α` and `β` read `ξ` at
-  `a + μ_α` and at `a + μ_β`, which may coincide or separate. Each
-  row has its own displacement, so the block `M` of
-  `surjective_gluingSectionDeriv_iff` stays block diagonal over the
-  pairs of a datum and one of its marks. The factor `‖dξ_b‖_{∞,P}` tends to zero with
-  `(g, κ, b)`: on a slightly larger disc `ζ_b` solves an elliptic
-  equation with smooth data, and interior estimates bound `ξ_b` in `C¹`
-  by its `H²` norm there. So the contraction `T` of `Gluing/Newton.lean`
-  works as at order one.
-- *Inverse.* The `H¹_δ` tail estimate of item 4 holds uniformly at the
-  break and at the absorbed bubble. Lifting on windows then gives
-  `‖ξ‖_{H²_δ} ≤ C (‖D_g ξ‖_{H¹_δ} + |L_g ξ|)`. The kept node is a
-  piece of `x` and has no neck. Its comparison with the flat disc is
-  item 3.
-- *Quadratic estimate.* `F_g` is a composition of smooth maps with `ξ`
-  and `dξ`. `H²` is an algebra on windows (`2 · 2 > 2`), and Tau Ceti's
-  supercritical chain-rule bounds (`Analysis/Sobolev/Local/ChainRule/`)
-  bound the remainder on each window in `H¹`. The window terms sum in
-  `ℓ²`, since `‖ζ‖_{∞}` is bounded by the norm.
-- *`k = 1`, `p = 2 + ε`.* This is the present route with `r = p`. The
-  constants grow as `ε → 0`: the rate `δ_b = 1 - 2/p` and the Hardy
-  constant `δ_b⁻¹` of `Anchored.lean`, and the Morrey exponent
-  `1 - 2/p`, which makes `T` contract only once `|μ|^{1 - 2/p}` is
-  small. Each is finite for fixed `p`, and that is all the issue asks.
-  At `k = 1`, `p = 2` the class is excluded (`k p = 2`).
+- *Break necks and main ends: rate `δ`.* The weight is `e^κ` on the
+  ends, with `κ` admissible (`IsAdmissibleWeight Φ κ δ`,
+  `Regular/Sobolev/Weighted/Basic.lean`), and on a neck the glued weight
+  `glueWeight κ ε` of `Gluing/Norm.lean`, the `smoothedMin` of the two
+  translates (`glueWeight_eq_smoothedMin`,
+  `Analysis/SpecialFunctions/SmoothedMax/Translates.lean`), normalized so
+  that near each end of the neck it equals the translate with no constant
+  offset (`glueWeight_eventuallyEq_comp_add_glueShift`). `IsAdmissibleWeight`
+  fixes `κ' = ∓δ` only off a compact set and gives no bound `|κ'| ≤ δ`; the
+  gluing takes the weight `fun s ↦ δ * smoothedAbs 1 s` of the proof of
+  `exists_isAdmissibleWeight`, whose derivative `δ * smoothedSign 1 s`
+  has absolute value at most `δ` (`abs_smoothedSign_le_one`), which is the
+  hypothesis of `abs_deriv_glueWeight_le`. A smaller rate `δ' < δ` is a new
+  weight of this form, not `κ` itself. The derivatives of order `≥ 1` of
+  `glueWeight κ ε` are bounded independently of the neck length, since
+  those of `smoothedMin ε` in its two arguments are: it is
+  `(a + b - smoothedAbs ε (b - a)) / 2` (`smoothedMin_def`, `smoothedMax`),
+  and the derivatives of order `≥ 2` of `smoothedAbs ε` vanish off
+  `[-ε, ε]`; and the derivatives of order `≥ 2` of `κ` vanish off a
+  compact set. So `w = e^{glueWeight κ ε}` has the property above.
+- *Bubble necks and kept nodes: rate `δ_b ∈ (0, 1)`.* On an end at a kept
+  node the weight is `e^{δ_b s}`. On a bubble neck of length `L` the
+  weight `neckWeight δ_b L s = e^{δ_b min (s, L - s)}` has a kink at
+  `L/2`, so at order `k ≥ 2` it is replaced by
+  `w̃ = e^{δ_b smoothedMin 1 s (L - s)}`. By `smoothedMin_le_min` and
+  `min_sub_le_smoothedMin`, `e^{-δ_b/2} ≤ w̃ / neckWeight δ_b L ≤ 1`,
+  so the norms change by a factor independent of `L`; `w̃` equals
+  `e^{δ_b s}` for `s ≤ (L - 1)/2` (`smoothedMin_eq_min`), so it matches the
+  weight of the end at a kept node on the overlaps with the cores; and
+  `|∂_s^j w̃| ≤ C_j w̃` with `C_j` independent of `L`, by the same
+  formula for `smoothedMin`. At `k = 1` either
+  weight may be used.
+- *One choice for every class.* The admissible `κ`, the rate `δ` and
+  the rate `δ_b` are chosen once, before `(k, p)`: admissibility does
+  not mention the class, and `δ_b` only has to lie below the rate `1` of
+  the first angular mode `z` in the coordinate `z = ρ₀ e^{-s - 2π i t}`
+  of `DiscEnd.lean`. The inclusions across classes below then keep the
+  weights as they are, which is what makes them bounded: a space of
+  higher class and equal or larger rate lies in one of lower class.
+  The single exception is `k = 1`, where the comparison at a kept node
+  needs `δ_b ≤ 1 - 2/p` (see below); so the classes `(1, p)` with
+  `p < 2/(1 - δ_b)` take the rate `1 - 2/p` instead, and the statements at
+  `k = 1` carry that rate as the order-one ones do now.
+- *Where the weighted smallness holds.* The term of order zero that the
+  map and the Hamiltonian leave on a bubble neck is `O(e^{-min (s, L - s)})`
+  with all its derivatives, which is not small near the two ends of the
+  neck. A fixed `S₀`, chosen from `x`, is cut from both ends: on
+  `[S₀, L - S₀]` the term is at most `C e^{-S₀}`, and the strips `[0, S₀]`
+  and `[L - S₀, L]` lie in the fixed annuli where neck and core overlap.
+  Moving those strips from the neck to the cores changes the norms by
+  factors bounded by `e^{δ_b S₀}` and independent of `g`, so the choice of
+  `S₀` belongs to the right inverse and not to the spaces.
 
-At `(2, 2)` the marks and the quadratic estimate are settled above. The
-uniform inverse rests on item 4 and the converse at order `k` on item
-5, where both are given as estimates with their proofs on paper, not by
-bootstrapping from the order-one solution. The conclusion does not rest
-on them, since it keeps the order-one route.
+**Frames.**
 
-**3. The spaces.**
+- *Cylinder cores, break necks and main ends.* `x.CylinderFrame i F`,
+  with, at order `k`, the condition
+  `(Φ i).frameCoeff ∈ TauCeti.smoothBoundedDerivatives ℝ (ℝ × ℝ) _` of
+  `Regular/Sobolev/HigherOrder/Frame.lean` (*Floer trajectories*), and
+  its existence theorem
+  `x.exists_cylinderFrame_frameCoeff_mem_smoothBoundedDerivatives`.
+  `CylinderFrame` asks only for `C¹` convergence at the ends, and the
+  rotation `exp (i θ(s))`, `θ = e^{-3s} sin (e^{2s})`, shows that this
+  bounds no second derivative; the condition supplies the bounds of every
+  order. It is a hypothesis beside the frame, not a new structure, so every
+  existing use of `CylinderFrame`, at order one, stays as it is. On a
+  break neck the frame is the one of *The based section*: the unitary
+  loop frame of the chart, composed with `d κ_t`, the same on both
+  sides. It is smooth along `u_g`, with derivatives bounded by those of
+  `u_g` in the chart, and these are bounded uniformly in `g` by the
+  bounds of every order on the ends of `x`
+  (`exists_loopChart_cylinderMap_bounded_atTop` and `_atBot`,
+  `Regular/Sobolev/HigherOrder/EndBound.lean`) and the bounded
+  derivatives of the cut-off. Tau Ceti's `TauCeti.gluedCoeff` jumps at the
+  middle of the neck; it serves as the model of the order-one inverse,
+  whereas the window estimates of order `k` use the smooth coefficient
+  of `D_g` in this frame.
+- *Sphere cores.* The charts of a `TauCeti.FiniteBundleAtlas`, as in
+  `sobolevDomain`. The cores are fixed compact sets, so the transition
+  maps have derivatives of every order bounded independently of `g`.
+- *Bubble necks and kept nodes.* One frame for both sides: a smooth
+  trivialization of `TM` near `x.u` at the node (a `ContinuousLinearEquiv`
+  field from a chart), composed with the map, as in
+  `Gluing/SphereNodeFrame.lean`. The map is smooth at the node, so in the
+  cylindrical coordinate its derivatives of order `j ≥ 1` are
+  `O(e^{-min (s, L - s)})`, and the coefficients of the operator in this
+  frame have bounded derivatives of every order, uniformly in `L`. No
+  decay theorem is needed here, as it is at the ends of cylinders.
 
-- *Norms.* On a neck or an end, a section is measured by its anchor (the
-  circle mean at the middle of a neck, or the value at a node) plus
-  `Σ_{j ≤ k} ‖w ∇^j (ξ - m)‖_{L^p(ds dt)}`. The weight `w` sits outside
-  the derivatives, `∇` is the cylindrical derivative, and `m` is the
-  anchor cut off to the neck. A one-form `η` is measured by
-  `Σ_{j ≤ k-1} ‖w ∇^j η(∂_s)‖_{L^p}`. The function `e^{δ_b min (s, L - s)}`
-  has a kink, so it cannot be differentiated twice uniformly. In the
-  estimates it is replaced by a smoothed weight `w̃` with
-  `e^{-δ_b} ≤ w̃ / w ≤ e^{δ_b}` and `|∂_s^j w̃| ≤ C_j w̃`, with `C_j`
-  independent of `L`. This changes the norms by a factor bounded
-  uniformly in `L`. Conjugating by `w̃` turns `D_g` into `D_g` plus a
-  term of order zero of size at most `δ_b` whose derivatives are bounded,
-  so the window estimates hold for the conjugated operator.
-- *The rate.* `δ_b` is a free parameter in `(0, 1)`, below the first
-  angular mode. In the coordinate `z = ρ₀ e^{-s - 2π i t}` of
-  `DiscEnd.lean`, the modes `z^j` decay at rate `j`. At order one,
-  `δ_b = 1 - 2/p` is the value at which the anchored norm at `g = 0`
-  equals the flat one. At higher order no value does, as the example of
-  the issue shows: the cut-off of `|z|^{3/4}` is `e^{-3s/4}` on the end.
-  Its anchored `H²` norm with `δ_b = 1/2` is finite. Its flat `H²` norm
-  is infinite, since `|D² f|² ~ |z|^{-5/2}` is not integrable in the
-  plane.
-- *The kept node, compared without an equality of spaces.* Let `D_0` be
-  the operator at `g = 0` on the anchored space of order `(k, p)` with
-  rate `δ_b`, and `D_0^flat` the same operator on flat `W^{k,p}`
-  sections of the nodal curve that agree at the node.
-  (i) *Kernels agree.* If `D_0 ξ = 0` in the anchored space, then near
-  the node `ξ` is bounded, and `ξ - ξ(node)` decays at rate `δ_b > 0`,
-  so `ξ ∈ H¹` of the disc, since `∫ |∇ ξ|² dx = ∫ |∇_cyl ξ|² ds dt` is
-  conformally invariant. A point is removable for `H¹` solutions of
-  `∂̄ ξ + C ξ = 0` with `C` smooth, so `ξ` is smooth across the node.
-  Conversely, a smooth solution has `ξ - ξ(node) = O(|z|)`, with every
-  cylindrical derivative `O(e^{-s})`, and it lies in the anchored space
-  because `δ_b < 1`.
-  (ii) *The indices agree.* The anchored index does not depend on `δ_b`
-  in `(0, 1)`, since no rate of an angular mode lies in that interval.
-  It does not depend on `(k, p)` either: kernel and cokernel consist of
-  smooth sections with the same decay (item 6). At `k = 1`, with the
-  `p > 2` for which `1 - 2/p = δ_b`, it equals the flat index, by the
-  order-one comparison of `DiscEnd.lean` and of `x.sobolevDomain`.
-  From (i) and (ii), the cokernels have the same dimension, so
-  surjectivity is the same in both spaces, for every class.
-- *Frames.* `CylinderFrame` (`Regular/Sobolev/Frame/Basic.lean`) asks for
-  `C¹` convergence on the tails. The rotation `exp (i θ(s))`,
-  `θ = e^{-3s} sin (e^{2s})`, shows that this cannot carry an estimate of
-  order two. So the higher orders need frames whose derivatives of every
-  order converge. They are built as `Φ(s, t) = Ψ_t (u(s, t))`, for a
-  smooth `1`-periodic family `Ψ_t` of unitary trivializations near the
-  orbit, such as the Darboux charts along the orbit of *Decay of the
-  cylinder maps at the ends* in `design/floer-trajectories.md`. Then
-  `∇^j (Φ - Φ_∞)` is bounded by the derivatives of order `≤ j` of
-  `u - γ`, in the charts. These decay exponentially with every
-  derivative. `EndDecay.lean` proves this to first and second order. The
-  higher orders follow by interior estimates on windows of the
-  translation-invariant equation of the end, with the decay at order one
-  as input. Intrinsic norms would avoid frames, but the Fredholm theory
-  on the cylinder (Tau Ceti's `Analysis/Sobolev/Cylinder/`, and the
-  library's `Regular/Sobolev/Weighted/`) is stated in frames, so frames
-  with controlled derivatives cost less.
-- *Traces, overlaps and cut-offs.* The node conditions are values:
-  continuous on `W^{k,p}` since `k p > 2`. Cores and necks overlap on
-  fixed annuli, where the two norms are equivalent with constants
-  independent of `g`, because the plumbing maps are holomorphic with
-  bounded derivatives of every order there. A cut-off with bounded
-  derivatives multiplies each norm boundedly, at every order.
+**Overlaps, traces, cut-offs.** Cores and necks overlap on fixed
+annuli, where the plumbing maps are holomorphic with derivatives of
+every order bounded independently of `g`, so the two readings of a
+section or a one-form have equivalent `W^{k,p}` and `W^{k-1,p}` norms
+there. Node conditions and anchors are values, continuous since
+`k p > 2`. A cut-off with bounded derivatives multiplies every norm
+above boundedly, with constants independent of `g`.
 
-**4. The inverse.** The whole augmented operator `(D_g, L_g)` is
-inverted, with `L_g` the fixed projection onto `K`, tested on compact
-cores. Its components are not inverted one by one: surjectivity at the
-centre is a statement about the whole operator. For that reason the
-order-one design feeds the node conditions, the finite-rank terms and
-the directions `ċ`, `ė`, `μ` into Tau Ceti's stabilized gluing as
-stabilizers.
+**Comparisons across classes.** Write `X^{k,p}_g` and `Y^{k-1,p}_g` for
+the glued domain and codomain in the norms above, and `D_g` for the
+operator.
 
-- *Window estimate at order `k`, every `p ∈ (1, ∞)`.* On a window `W`
-  with its double `2W`:
-  `‖ξ‖_{W^{k,p}(W)} ≤ C (‖D ξ‖_{W^{k-1,p}(2W)} + ‖ξ‖_{L^p(2W)})`, with `C`
-  depending on bounds for `k` derivatives of the coefficients. In the
-  frames of item 3 and in the neck coordinates, those bounds are uniform
-  in `g`. At `k = 1` this is `LocalEstimate.lean`. The higher orders
-  follow by differentiating the equation, using the difference quotients
-  of `ξ` in the window.
-- *`p > 2`.* Sum the window estimates in `ℓ^p` with the weight, which
-  varies by a bounded factor on each window. This gives
-  `‖ξ‖_{k,p} ≤ C (‖D_g ξ‖_{k-1,p} + ‖ξ‖_{1,p})`, and `‖ξ‖_{1,p}` is
-  bounded by the order-one inverse with `r = p`.
-- *`p = 2`.* Here the order-one control is in `W^{1,r}` with `r > 2`,
-  and it does not bound the `ℓ²` sum: a plateau of height one and length
-  `R` has `L²` norm `R^{1/2}` and `L^4` norm `R^{1/4}`. So an `H¹`
-  estimate is proved directly.
-  *Breaks.* On a neck `[-R, R] × S¹` write `D = ∂_s + A_t + E`, with
-  `A_t` the limit operator, self-adjoint with spectral gap `λ > δ`, and
-  `E` small. For `η` of compact support,
-  `‖(∂_s + A) η‖² = ‖∂_s η‖² + ‖A η‖²`, because the cross term is the
-  integral of `∂_s ⟨η, A η⟩`. Also `‖A η‖ ≥ λ ‖η‖`, and `‖∂_t η‖` is
-  bounded by `‖A η‖ + ‖η‖`. Conjugating by the smoothed weight adds a
-  term of size at most `δ`, which is absorbed since `δ < λ`. The result
-  is an `H¹_δ` bound on the neck, independent of `R`. Cut-offs join it to
-  the pieces. On the cylinders, their `H¹` realizations have the same
-  kernels and cokernels as the `W^{1,r}` ones
-  (`Gluing/Linear/Exponent/Kernel/Equiv.lean` and
-  `Regular/Sobolev/Weighted/Cokernel.lean`), so the stabilized pieces
-  have bounded right inverses in `H¹`. This is the patching of Tau Ceti's
-  stabilized gluing, in `L²`.
-  *Bubble necks.* Split `ξ = m(s) + ξ⊥`, with `m` the circle mean. On
-  `ξ⊥`, the angular operator has gap `1 > δ_b` in the coordinate above
-  (the rate of the mode `z`), and the break argument applies. On `m`, the one-dimensional Hardy bound of
-  `Anchored.lean` holds for `p = 2` as stated there
-  (`1 ≤ p ≤ ∞`, `f` absolutely continuous), anchored at the middle
-  circle. The term of order zero coming from the map and from the
-  Hamiltonian decays like `e^{-min (s, L - s)}`, against the weight
-  `e^{δ_b min}` with `δ_b < 1`, so it is small on the neck once `L` is
-  large. The cores are compact and are controlled by the pieces.
-  Then the window estimates lift `H¹_δ` to `H^k_δ`.
-- *Size.* Window estimates at order `k`, 1,000 lines, of which the
-  comparison of item 6 needs 600. The lifting for breaks and bubble
-  necks, 800. The `H¹` tail estimates for `p = 2`, 700.
+- *Inclusions.* For `k' ≤ k`, `p ≤ p'` and `1/p - (k - k')/2 ≤ 1/p'`,
+  the identity on sections is a bounded injection
+  `X^{k,p}_g → X^{k',p'}_g`, with a bound independent of `g`: on each
+  window by the Sobolev embedding, summed by `ℓ^p ⊂ ℓ^{p'}` with norm one,
+  with the same weights and anchors; on the cores, by the embedding on a
+  compact set. On the cylinders this is `Wkp.inclusionL` of
+  `Analysis/Sobolev/Cylinder/Wkp/Embedding.lean`. The same holds for
+  `Y`, and the smooth one-forms of compact support off the nodes are
+  dense in each `Y`, so the inclusions of the codomains have dense range.
+- *Gain at a fixed exponent, uniformly in `g`.* The window estimate of
+  order `k` (`Wkp/Estimate.lean`, built on `TauCeti.crInteriorEstimate`
+  and `TauCeti.IsWeakCRSolution.memWkpLoc_succ`) needs bounds on `k - 1`
+  derivatives of the coefficients, and the frames and weights above give
+  them independently of `g`. Summed in `ℓ^p`, with the weight constant up
+  to a bounded factor on each window, it gives
+  `‖ξ‖_{X^{k,p}_g} ≤ C (‖D_g ξ‖_{Y^{k-1,p}_g} + ‖ξ‖_{0,p})`, where
+  `‖ξ‖_{0,p}` is the sum of the anchors and of the weighted `L^p` norms of
+  `ξ - m` on the pieces (the operator applied to an anchor is a term of
+  order zero, bounded by it). And an element of `X^{k',p}_g`, with
+  `1 ≤ k' < k` and `k' p > 2`, whose image lies in `Y^{k-1,p}_g`, lies in
+  `X^{k,p}_g` (as `Wkp.mem_range_toW1pL_of_jetOperator_mem`).
+- *Across exponents only at a fixed `g`.* `ℓ^{p'}` does not control `ℓ^p`
+  for `p < p'`: a plateau of height one and length `R` has `L²` norm
+  `R^{1/2}` and `L⁴` norm `R^{1/4}`. So no estimate uniform in `g`
+  passes from `p' > 2` down to `p = 2`; such a passage is made at a
+  fixed `g`, or at `g = 0`, through the square below.
+- *Kernels, cokernels and index.* These are never compared through an
+  equality of Banach spaces. Each comparison is a square `D_l ∘ i = j ∘ D_h`
+  with `i`, `j` injective, `j` of dense range, `D_l` Fredholm, and the
+  gain: `D_l ξ ∈ range j` implies `ξ ∈ range i`. Tau Ceti's
+  `LinearMap.map_ker_eq_ker_of_regularity` then gives that `i` maps
+  `ker D_h` onto `ker D_l`; `LinearMap.comap_range_eq_range_of_regularity`
+  with `ContinuousLinearMap.IsFredholm.range_sup_range_eq_top` that `D_h`
+  is onto exactly when `D_l` is (`Algebra/Module/LinearMap/Index.lean`);
+  and `IsFredholm.of_regularity` and `IsFredholm.index_eq_of_regularity`
+  (`Analysis/Fredholm/Regularity.lean`) that `D_h` is Fredholm with the
+  index of `D_l`. So, read as sections, the kernels of all classes are one
+  space, and neither surjectivity nor the index depends on the class.
 
-**5. The rest of the argument**, for a uniform proof.
+**At `g = 0` and at a kept node.** At `g = 0` no node is smoothed, and
+`X^{k,p}_0` is the product over the components of `x`, with the pair of
+anchored ends at each node. The comparison with *Floer trajectories* is
+the square with `X_h` the domain `x.sobolevDomainSucc Φ 𝒜 κ p (k - 1)` of
+`Regular/Sobolev/HigherOrder/Realization.lean` (flat `W^{k,p}` on the
+spheres, nodes as point conditions), `X_l = X^{k,p}_0`, and the
+codomains likewise.
 
-- *Mixed bounds and the error.* `Ŝ_g 0` is supported on the necks and
-  near the moved points. Its `W^{k-1,p}` norm has the order of the
-  order-one norm, with the same exponents from the weights: the errors
-  are smooth, and their cylindrical derivatives of every order decay at
-  the same rate as their values. 300 lines beyond
-  `tendsto_norm_pregluingError`.
-- *Quadratic estimate.* The product and chain-rule bounds on windows, in
-  Tau Ceti's `Analysis/Sobolev/Local/` (supercritical: `k p > 2`), summed
-  in `ℓ^p`. 700 lines.
-- *Marks.* Item 2's bound, with `q` as there. 150 lines.
-- *The converse.* A nearby solution must enter the ball in `W^{k,p}`,
-  not only in `W^{1,r}`. That needs neck estimates of order `k` for
-  nearby solutions, uniformly. Tau Ceti's a priori estimates
-  (`Floer/Pregluing/APriori.lean`) are of order one; the higher orders
-  follow by window estimates on the necks, where the equation is
-  translation invariant up to exponentially small terms. 800 lines.
-  With the recommendation of item 1 this is not needed: a nearby
-  solution enters the order-one ball, and then it is the order-one
-  solution.
-- *Continuity through partial smoothings.* As at order one, through
-  Pardon's identifications of the spaces for nearby `g` (§C.10) and the
-  continuity of the fixed point in a parameter, never through operator
-  norm continuity on one space. 500 lines at order `k`.
-- *Smoothness for fixed neck parameters, and transitions.* The local
-  model of `LocalModel.lean` is topological, the second projection of
-  `V × B` with `V` open in `[0,∞)^G × ℝ^N`, and Pardon's implicit atlases
-  need no more. So it is not needed, and it is not claimed at any order.
+- *`i` is an inclusion.* On a disc about a node, in
+  `z = ρ₀ e^{-s - 2π i t}`, a cylindrical derivative of order `j` is a
+  combination of `|z|^l ∇_z^l` for `1 ≤ l ≤ j`, and
+  `ds dt = |z|^{-2} dx dy` up to a constant. So the anchored norm of a
+  flat `W^{k,p}` section is bounded by its flat norm when
+  `δ_b < min (1, k - 2/p)`: the term of order `l` is
+  `∫ |z|^{l p - δ_b p - 2} |∇^l ξ|^p dx dy`, finite by Hölder's
+  inequality and the Sobolev embedding of `∇^l ξ ∈ W^{k - l, p}`, and the
+  term of order zero by the Hölder continuity of `ξ` with an exponent
+  above `δ_b`. At `k = 1` the Hardy bound of `Anchored.lean` also gives
+  the case `δ_b = 1 - 2/p`. For `k ≥ 2`, `k - 2/p ≥ 1`, so every
+  `δ_b ∈ (0, 1)` works; at `k = 1` this is the condition
+  `δ_b ≤ 1 - 2/p` of the rates above.
+- *It is not an equality.* The cut-off of `|z|^{3/4}` is `e^{-3s/4}` on
+  the end: its anchored `H²` norm with `δ_b = 1/2` is finite, its flat
+  `H²` norm infinite, since `|∇² f|² ~ |z|^{-5/2}` is not integrable in
+  the plane. So for `k ≥ 2` no rate makes the two spaces equal, and the
+  square is needed.
+- *`j` has dense range*, as above, and is an inclusion by the same
+  computation at order `k - 1` for one-forms, whose flat and anchored
+  readings differ by the factor `|z|` of `η(∂_s)`.
+- *`D_l` is Fredholm.* After subtracting the anchor, an anchored end
+  is a weighted end of a cylinder whose limit operator, shifted by `δ_b`,
+  has no kernel, since `δ_b` is not the rate of an angular mode; the
+  anchors add finitely many dimensions. So `D_l` is Fredholm by the
+  weighted theory of `Regular/Sobolev/Weighted/` and Tau Ceti's
+  `Analysis/Sobolev/Cylinder/` at order one, and at order `k` by
+  `IsFredholm.of_regularity` applied to the inclusion into order one and
+  the gain in `k` above.
+- *The gain.* Let `ξ ∈ X^{k,p}_0` with `D_0 ξ` a flat `W^{k-1,p}`
+  one-form. On a disc about a node, `ξ` is continuous, and its flat
+  gradient is integrable: `∫ |∇_z ξ| dx dy` is a constant times
+  `∫ e^{-s} |∇ξ| ds dt`, bounded by Hölder's inequality against the
+  weight `e^{δ_b s}`. So the boundary terms on small circles about the
+  node tend to zero, and `ξ` is a weak solution on the whole disc. The
+  coefficients are smooth there, so Tau Ceti's
+  `TauCeti.IsWeakCRSolution.memWkpLoc_succ`, with the exponent `p` for
+  `ξ` and for the right side, puts `ξ` in flat `W^{k,p}` on a smaller
+  disc; away from the nodes the two spaces agree. This is the
+  regularity at a kept node that the results on cylinders and on closed
+  spheres do not give by themselves.
 
-**6. What exists, and what it takes.**
+With this square and `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevSuccL`
+of `Regular/Sobolev/HigherOrder/Comparison.lean`, `D_0` on `X^{k,p}_0`
+is onto exactly when `x` is in the regular locus, for every class, and
+its kernel is the kernel of `sobolevL` read as sections. The comparison
+of regularity of #33739 in `design/floer-trajectories.md` goes on beside
+this: it compares the flat realizations of two classes at one
+trajectory, and this subsection adds only the step between the flat
+space and the anchored one at `g = 0`, and the inclusions and gain
+between the glued spaces of two classes.
 
-*The comparison (recommended).* The statement: for every `k ≥ 1`,
-`2 ≤ p < ∞` with `k p > 2`, every admissible weight, and frames with
-controlled derivatives, `x` is in `regLocus` of `A'` if and only if the
-weighted `W^{k,p}` realization of `sobolevL` is onto modulo the
-directions `ė` of `A'`. The kernels of all these realizations are the
-same space of smooth sections. This is the order-`k` form of
-`Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`, and it
-is what the `ERRATA.md` entry above leaves open. It also gives the
-smaller statement of the issue: at fixed `g`, the glued trajectory
-`x.glue g κ` is smooth, as the map of every pre-trajectory is
-(`Floer.PreTrajectory.contMDiff_cylinder` and `contMDiff_sphere`), and
-decays exponentially with every derivative at its ends, so
-it lies in every weighted `W^{k,p}`. Its pieces, in order:
+**At the classes to test.**
 
-| Piece | Uses | Lines |
-|---|---|---|
-| weighted `W^{k,p}` on the cylinder, window norms | Tau Ceti's `Analysis/Sobolev/Cylinder/W1p.lean` and `Analysis/Sobolev/Local/Wkp.lean` | 800 |
-| exponential decay of `u` at the ends to every order; frames `Ψ_t ∘ u` | `Regular/Sobolev/EndDecay.lean`, `Frame/Exists.lean`, window estimates | 900 |
-| window estimates at order `k` | `Analysis/Sobolev/Cylinder/LocalEstimate.lean` | 600 |
-| kernels: smooth and decaying, the same for all `(k, p)` | `Gluing/Linear/Exponent/Kernel/`, `Regular/Sobolev/Weighted/KernelRegularity.lean` (the same question for `k = 1` and every `r`), `Regular/Sobolev/WeightedDecay.lean` | 400 |
-| cokernels: through annihilators, or the index | `Regular/Sobolev/Weighted/Cokernel.lean`, `AdjointDecay.lean` (the same for `k = 1`) | 300 |
-| spheres | Tau Ceti's `Geometry/Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder/` (Fredholm and regularity at every order on closed surfaces) | 200 |
-
-Total about 3,200 lines. It waits for nothing in `Gluing/`, and nothing
-in `Gluing/` waits for it.
-
-*The uniform proof (not recommended).* Beyond the comparison, which it
-also needs: the glued norms at order `k` with representatives, and
-their equivalence for fixed `g` (900); item 4 without the window
-estimates that the comparison has (1,900); item 5 (2,450 with the
-converse); the node comparison of item 3 (500). That is about 5,750
-beyond the comparison, and about 9,000 lines of new work in all.
-
-*Files.* With the recommendation, every file of `Floer/Cohomology/Gluing/`
-and of `Thickening/Regular/Sobolev/` stays as it is. The comparison adds
-files beside `Regular/Sobolev/` and `Analysis/Sobolev/Cylinder/`, named
-when its issues are opened. On the uniform route, `GluedNorm.lean`,
-`Norm.lean`, the seminorm files (`BubbleNodeSeminorm.lean`,
-`CylinderNeckSeminorm.lean`) and the
-planned `Section.lean`, `RightInverse.lean` and `Quadratic.lean` would
-get the parameter `k`. `Newton.lean`, `Map.lean` and `Surjectivity.lean`
-would stay at order one with a lifting lemma added, by item 1. The files
-of the domain, the flow lines, the chart points, the motion and the
-pregluing (`Domain.lean`, `FlowLine.lean`, `ChartPoint.lean`,
-`Motion.lean`, `Pregluing.lean` and their helpers) do not depend on the
-class. No file would be replaced.
-
-**Route (c), as the experts asked.** For each class of the range:
-
-- *Based section and its differentiability.* With marks as functions of
-  `ξ`, it is of class `C¹` when `(k - 1) p > 2`, with the centred bound
-  on its derivative of item 1. At `k = 1` and at `(2, 2)`, the marks are
-  not even a continuous function of `ξ` on a ball (item 1), so there is
-  no linearization with mark velocities; only the joint evaluation is
-  continuous. The statements without extra marks hold there as on the
-  present route.
-- *Right inverse.* This does not depend on the treatment of the marks:
-  it is item 4 for every class, with the mark velocities at the smooth
-  base point `u_g`, where they exist at every class.
-- *Quadratic estimate and Newton.* By Tau Ceti's theorem as it stands,
-  wherever `(k - 1) p > 2`, `(2, 3)` and `(3, 2)` included; none below
-  that.
-- *Gluing map, continuity, surjectivity.* Where the Newton step holds,
-  as on the present route. At `k = 1` and at `(2, 2)` with marks, route
-  (c) gives only the continuity of the joint evaluation, and of
-  transverse hits of solutions with local `C¹` control, and no
-  correction, since the contraction needs the affine rows of the present
-  route. This does not change the conclusion, which rests on the
-  present route at these classes.
-- *Lost at `k = 1` and `(2, 2)`, compared with the present route.* The
-  correction itself: the present route proves it at these classes, and
-  route (c) does not.
-- *What the atlas needs.* The local model, at every point and with the
-  extra marks of the thickening data, is a statement about
-  `thickenedModuli`. Route (c) would prove it at large `k` only. The
-  comparison of item 6 carries it to every class, since the regular loci
-  agree and the moduli space does not depend on the class. But the
-  present route already proves it at order one, and the same comparison
-  carries that proof to every class too.
-
-So of the three choices that the experts named, the note takes the third:
-the proof at order one, with the comparison added. Route (c) is parked:
-it would use Tau Ceti's correction theorem as it stands where
-`(k - 1) p > 2`, but it would add the order-`k` linear theory, and
-would still need the present route at `k = 1` and at `(2, 2)`.
+- `(2, 3)`: `W^{2,3}(W) ⊂ C¹`, every `δ_b ∈ (0, 1)`; at `g = 0` the
+  comparison with `sobolevL` is at `r = 3`.
+- `(3, 2)`: `W^{3,2}(W) ⊂ C¹`, every `δ_b ∈ (0, 1)`; the comparison with
+  `sobolevL` is at any `r > 2`, through `HigherOrder/H1.lean` of *Floer
+  trajectories*, at `g = 0` only, by the plateau above.
+- `(2, 2)`: `H²(W) ⊂ C⁰` but not `C¹`; the spaces and comparisons hold as
+  at `(3, 2)`, but no derivative of a mark in the correction exists.
+- `k = 1`, `p = 2 + ε`: the rate is `δ_b = 1 - 2/p = ε/(2 + ε)`, and the
+  Hardy constant `δ_b⁻¹` and the Hölder exponent `1 - 2/p` of the marks
+  degenerate as `ε → 0`, but are finite for each `p`. `(1, 2)` is
+  outside the range.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Orientation.lean`
 
