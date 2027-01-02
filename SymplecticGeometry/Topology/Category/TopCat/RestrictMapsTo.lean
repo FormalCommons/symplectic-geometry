@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Category.TopCat.Basic
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
-import TauCeti.Topology.Category.TopCat.Fiber
 
 /-!
 # Restriction of morphisms of `TopCat` to subsets
@@ -22,11 +21,10 @@ of maps, and they commute with inclusions of subsets on both sides. The inclusio
 as a morphism of `TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`) and inducing
 (`TopCat.isInducing_ofHom_subtypeVal`).
 
-For a commutative square `p₁ ≫ i = j ≫ p` and an open `U` of the target of `i` and `p`, the map
-`j` sends `p₁⁻¹ (i⁻¹ U)` into `p⁻¹ U` (`TopologicalSpace.Opens.mapsTo_map_obj_map_obj_of_comp_eq`,
-Tau Ceti's `TopCat.Hom.mapsTo_preimage_of_comp_eq_comp` with the sets written as opens), and the
-restrictions `TopologicalSpace.Opens.ofHomRestrictPreimage` over `U` of `p₁`, `i` and `p`, and the
-restriction of `j`, form a commutative square
+For a commutative square `p₁ ≫ i = j ≫ p` and an open `U` of the target of `i` and `p` such
+that `j` sends `p₁⁻¹ (i⁻¹ U)` into `p⁻¹ U`, the restrictions
+`TopologicalSpace.Opens.ofHomRestrictPreimage` over `U` of `p₁`, `i` and `p`, and the restriction
+of `j`, form a commutative square
 (`TopologicalSpace.Opens.ofHomRestrictPreimage_comp_ofHomRestrictPreimage_of_comp_eq`).
 -/
 
@@ -123,15 +121,6 @@ lemma restrictMapsTo_comp_ofHom_inclusion (f : Y ⟶ X) {A A' : Set X} {B : Set 
 end TopCat
 
 namespace TopologicalSpace.Opens
-
-/-- For a commutative square `p₁ ≫ i = j ≫ p` of continuous maps and an open `U` of `X`, the map `j`
-sends `p₁⁻¹ (i⁻¹ U)` into `p⁻¹ U`. This is Tau Ceti's `TopCat.Hom.mapsTo_preimage_of_comp_eq_comp`
-with the sets written as opens, the form in which `TopologicalSpace.Opens.ofHomRestrictPreimage`
-takes them. -/
-theorem mapsTo_map_obj_map_obj_of_comp_eq {Y₁ Y X₁ X : TopCat.{u}} {j : Y₁ ⟶ Y} {p : Y ⟶ X}
-    {p₁ : Y₁ ⟶ X₁} {i : X₁ ⟶ X} (h : p₁ ≫ i = j ≫ p) (U : Opens X) :
-    Set.MapsTo j ((Opens.map p₁).obj ((Opens.map i).obj U)) ((Opens.map p).obj U) :=
-  j.mapsTo_preimage_of_comp_eq_comp h.symm (Set.mapsTo_preimage i U)
 
 /-- For a commutative square `p₁ ≫ i = j ≫ p` of continuous maps and an open `U` of `X`, where
 `j` maps `p₁⁻¹ (i⁻¹ U)` into `p⁻¹ U`, the restrictions `p₁⁻¹ (i⁻¹ U) ⟶ i⁻¹ U` of `p₁`,
