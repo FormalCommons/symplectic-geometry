@@ -30,7 +30,7 @@ identification and its inverse are equivariant, for the restricted structures on
 pullback structure along the equivariant isomorphism
 (`TopologicalSpace.Opens.preimageRelativeOpenIso_hom_opensRestrictAction`) on the other.
 
-The square is one of a restriction of a pullback, for the inclusion `p : W → Y`, the subsets
+The square is one of a restriction of a pullback, for the inclusion `p : W → Y`, the
 opens `W''` of `W` and `W'` of `Y`, and `q = preimageRelativeOpenIso`, so the first result is the
 case of `EquivariantStructure.IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm`
 for that square. The body of `preimageRelativeOpenIso` is not exposed, so its `hom` is not

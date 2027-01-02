@@ -382,9 +382,9 @@ theorem coe_regZeroSetOverlapHom_apply {I J : Finset A} (h : I ⊆ J)
 theorem regZeroSetOverlapInclusion_comp_ofHom_subtypeVal {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetOverlapInclusion h ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) =
       ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I)).ofHomVal := by
-  -- both maps send a point to itself as a point of `Z_J`
-  ext x
-  rfl
+  refine ConcreteCategory.hom_ext _ _ fun x ↦ ?_
+  rw [ConcreteCategory.comp_apply]
+  exact 𝒜.coe_regZeroSetOverlapInclusion_apply h x
 
 /-- For `I ⊆ J`, the inclusion of the preimage of `U_J` into `W_IJ`, followed by the footprint map
 `ψ_IJ : W_IJ → Z_I`, is the footprint map `regZeroSetOverlapHom h` onto the preimage of `U_I`,
@@ -406,8 +406,9 @@ theorem regZeroSetOverlapInclusion_restrictAction {I J : Finset A} (h : I ⊆ J)
       restrictAction (Y := TopCat.of (𝒜.regZeroSet J)) (𝒜.regZeroSetAct J)
         (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g
         (𝒜.regZeroSetOverlapInclusion h x) :=
-  Subtype.ext ((Opens.restrictAction_apply_coe _ _ _ g x).trans
-    (restrictAction_apply_coe (𝒜.regZeroSetAct J) _ _ g (𝒜.regZeroSetOverlapInclusion h x)).symm)
+  Subtype.ext <| by
+    rw [coe_regZeroSetOverlapInclusion_apply, TopCat.restrictAction_apply_coe,
+      Opens.restrictAction_apply_coe, coe_regZeroSetOverlapInclusion_apply]
 
 /-- **The commuting square over `V_I ∩ V_J`**, for the preimages of the opens `U_J` of `V_J` and
 `U_I` of `V_I`: the footprint map `ψ_IJ` followed by the restriction of `φ_I` is the restriction

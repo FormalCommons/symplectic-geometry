@@ -34,7 +34,8 @@ change morphism is the unit along `f'` followed by a restriction
 For a subset `Z` of `Y` that each `ρ g` maps into itself, the square of the inclusions
 `i : Z → Y`, `i₁ : j ⁻¹' Z → Y₁` with `j` and its restriction `j_Z : j ⁻¹' Z → Z` gives the case
 of the restriction to `Z` of the structure of `j_* F` and the pushforward along `j_Z` of the
-restriction of `e`.
+restriction of `e`; for an open `W`, the same square with the inclusions written
+`Opens.ofHomVal` gives it for `restrictOpen`.
 
 ## Main declarations
 
@@ -59,7 +60,9 @@ restriction of `e`.
 * `SymplecticGeometry.EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app`: the base
   change morphism of a commutative square of equivariant maps is equivariant;
   `EquivariantStructure.IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app` is the
-  case of the restriction to an invariant subset, and
+  case of the restriction to an invariant subset,
+  `EquivariantStructure.IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app` that of
+  the restriction to an invariant open, and
   `EquivariantStructure.IsHom.comap_pullbackPushforwardBaseChange_app` the case of a square whose
   maps `f`, `f'` are equivariant along a hom of groups `π : G →* G'`, for the restrictions
   along `π`.
@@ -544,6 +547,32 @@ theorem IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app
         (ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app F) := by
   rw [restrict_def, restrict_def]
   exact IsHom.pullbackPushforwardBaseChange_app e _ _ _ _ _
+
+/-- Let `W` be an open of `Y` that each `ρ g` maps into itself. The base change morphism
+`i^* j_* F ⟶ (j_W)_* i₁^* F` of the square
+`TopologicalSpace.Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j W`, of the inclusions
+`i = W.ofHomVal` and `i₁` of the open `j⁻¹ W` with `j` and its restriction
+`j_W = W.ofHomRestrictPreimage j`, is equivariant, from the restriction to `W` of the pushforward
+structure of `j_* F` to the pushforward along `j_W` of the restriction of `e` to `j⁻¹ W`. It is
+`IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app` with `restrictOpen` in place of
+`restrict`. -/
+theorem IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app
+    (hj : ∀ g y, j (σ g y) = ρ g (j y)) (W : Opens Y) (hW : ∀ g, Set.MapsTo (ρ g) W W) :
+    IsHom ((e.pushforward j hj).restrictOpen W hW)
+      ((e.restrictOpen ((Opens.map j).obj W) fun g ↦
+          Function.Semiconj.mapsTo_preimage (hj g) (hW g)).pushforward
+        (W.ofHomRestrictPreimage j)
+        (Opens.ofHomRestrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj W hW))
+      ((Sheaf.pullbackPushforwardBaseChange A
+        (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j W)).app F) := by
+  have h := IsHom.pullbackPushforwardBaseChange_app e
+    (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j W) hj
+    (Opens.ofHomVal_restrictAction ρ W hW)
+    (Opens.ofHomVal_restrictAction σ ((Opens.map j).obj W) fun g ↦
+      Function.Semiconj.mapsTo_preimage (hj g) (hW g))
+    (Opens.ofHomRestrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj W hW)
+  rw [← restrictOpen_def] at h
+  exact (restrictOpen_def e ((Opens.map j).obj W) _) ▸ h
 
 end BaseChange
 

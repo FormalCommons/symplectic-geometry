@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.BaseChange.Basic
+public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 public import TauCeti.Topology.Category.TopCat.Subspace
 import Mathlib.Data.Set.Restrict
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
@@ -53,6 +54,9 @@ and no stalks are needed.
   morphism `ι^* j_* G ⟶ (j_Z)_* ι₁^* G` is an isomorphism, and
   `IsOpen.pullbackPushforwardBaseChangeIso` is the natural isomorphism whose `hom` is it
   (`IsOpen.pullbackPushforwardBaseChangeIso_hom`).
+* `TopologicalSpace.Opens.isIso_pullbackPushforwardBaseChange_app_ofHomVal_comp`: the same for
+  an open `W` of `Y`, with the inclusions written `Opens.ofHomVal` and the restriction of `j`
+  written `W.ofHomRestrictPreimage j`.
 
 ## References
 
@@ -184,5 +188,28 @@ theorem pullbackPushforwardBaseChangeIso_hom (hZ : IsOpen Z) :
   (rfl)
 
 end IsOpen
+
+namespace TopologicalSpace.Opens
+
+variable (A : Type u) [Category.{v} A] {FA : A → A → Type*} {CA : A → Type v}
+  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{v} A FA] [HasColimits A]
+  [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
+  [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms] {Y₁ Y : TopCat.{v}} (j : Y₁ ⟶ Y)
+
+/-- For a continuous `j : Y₁ ⟶ Y`, an open `W` of `Y` and a sheaf `G` on `Y₁`, the base change
+morphism `ι^* j_* G ⟶ (j_W)_* ι₁^* G` of the square
+`TopologicalSpace.Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j W`, formed by the
+inclusions `ι = W.ofHomVal` and `ι₁` of `j⁻¹ W` and the restriction
+`j_W = W.ofHomRestrictPreimage j` of `j`, is an isomorphism. -/
+theorem isIso_pullbackPushforwardBaseChange_app_ofHomVal_comp (W : Opens Y) (G : Y₁.Sheaf A) :
+    IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange A
+      (ofHomVal_comp_eq_ofHomRestrictPreimage_comp j W)).app G) :=
+  -- this is the square `TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j W)` by definition:
+  -- `Opens.ofHomVal` and `Opens.ofHomRestrictPreimage` are reducible, and their sources are the
+  -- subtypes of `W` and of `j ⁻¹' W`
+  IsOpen.isIso_pullbackPushforwardBaseChange_app_ofHom_subtypeVal_comp A j W.isOpen G
+
+end TopologicalSpace.Opens
 
 end

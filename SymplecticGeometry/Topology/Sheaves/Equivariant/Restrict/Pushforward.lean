@@ -22,9 +22,11 @@ that the action maps into itself, and let `j_W : j⁻¹ W ⟶ W` be the restrict
 
 The restriction to `W` of `j_* F` and the pushforward along `j_W` of the restriction of `F` to
 `j⁻¹ W` are identified by the base change morphism of the square of the inclusions of `W` and
-`j⁻¹ W` (`TopCat.Sheaf.pullbackPushforwardBaseChange`), which is an isomorphism since `W` is open
-(`IsOpen.isIso_pullbackPushforwardBaseChange_app_ofHom_subtypeVal_comp`) and equivariant
-(`EquivariantStructure.IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app`). It thus
+`j⁻¹ W` (`TopCat.Sheaf.pullbackPushforwardBaseChange` of the square
+`TopologicalSpace.Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp`), which is an isomorphism
+since `W` is open
+(`TopologicalSpace.Opens.isIso_pullbackPushforwardBaseChange_app_ofHomVal_comp`) and equivariant
+(`EquivariantStructure.IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app`). It thus
 induces an isomorphism of the sheaves of invariant sections of the pushforwards of both along the
 restriction `W ⟶ U` of `p` (`invariantPushforwardRestrictPushforwardIso`). On sections it is the
 base change morphism
@@ -65,34 +67,32 @@ equivariant base change isomorphism of the open inclusion of `W = p⁻¹ U`: fro
 pushforward along the restriction `W ⟶ U` of `p` of the restriction to `W` of `j_* F`, to that of
 the pushforward along the restriction `j⁻¹ W ⟶ W` of `j` of the restriction of `F` to `j⁻¹ W`. -/
 noncomputable def invariantPushforwardRestrictPushforwardIso :
-    ((e.pushforward j hj).restrict _ (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforward
-        (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) ≅
-      ((e.restrict (j ⁻¹' ((Opens.map p).obj U : Set Y)) fun g ↦
+    ((e.pushforward j hj).restrictOpen _ (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforward
+        (U.ofHomRestrictPreimage p) (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U) ≅
+      ((e.restrictOpen ((Opens.map j).obj ((Opens.map p).obj U)) fun g ↦
           Function.Semiconj.mapsTo_preimage (hj g)
             (mapsTo_map_obj_of_apply_eq p hp U g)).pushforward
-          (ofHom (j.hom.restrictPreimage ((Opens.map p).obj U : Set Y)))
-          (restrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj _
+          (((Opens.map p).obj U).ofHomRestrictPreimage j)
+          (Opens.ofHomRestrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj _
             (mapsTo_map_obj_of_apply_eq p hp U))).invariantPushforward
-        (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) :=
+        (U.ofHomRestrictPreimage p) (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U) :=
+  have := Opens.isIso_pullbackPushforwardBaseChange_app_ofHomVal_comp _ j ((Opens.map p).obj U) F
   invariantPushforwardMapIso _ _
-    ((IsOpen.pullbackPushforwardBaseChangeIso _ j ((Opens.map p).obj U).isOpen).app F)
-    (by
-      rw [Iso.app_hom, IsOpen.pullbackPushforwardBaseChangeIso_hom]
-      exact IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app e j hj _
-        (mapsTo_map_obj_of_apply_eq p hp U))
+    (asIso ((Sheaf.pullbackPushforwardBaseChange _
+      (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j ((Opens.map p).obj U))).app F))
+    (IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app e j hj _
+      (mapsTo_map_obj_of_apply_eq p hp U))
 
 /-- The forward map of `invariantPushforwardRestrictPushforwardIso` is the map of invariant
 pushforwards induced by the equivariant base change morphism
-`IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app`. -/
+`IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app`. -/
 theorem invariantPushforwardRestrictPushforwardIso_hom :
     (invariantPushforwardRestrictPushforwardIso hj hp U e).hom =
       invariantPushforwardMap _ _ _
-        (IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app e j hj _
+        (IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app e j hj _
           (mapsTo_map_obj_of_apply_eq p hp U)) := by
   rw [invariantPushforwardRestrictPushforwardIso]
-  refine (invariantPushforwardMapIso_hom _ _ _ _).trans ?_
-  congr 1
-  rw [Iso.app_hom, IsOpen.pullbackPushforwardBaseChangeIso_hom]
+  exact invariantPushforwardMapIso_hom _ _ _ _
 
 /-- On sections over an open `V` of `U`, read through `invariantPushforwardObjEquiv` on both
 sides, `invariantPushforwardRestrictPushforwardIso` is the base change morphism from the
@@ -100,27 +100,30 @@ restriction of `j_* F` to `W = p⁻¹ U` to the pushforward along `j⁻¹ W ⟶ 
 `F` to `j⁻¹ W`, over the preimage of `V` in `W`. -/
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPushforwardIso_hom_app_apply
     (V : Opens U)
-    (s : (((e.pushforward j hj).restrict _ (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforward
-        (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U)).obj.obj
+    (s : (((e.pushforward j hj).restrictOpen _
+        (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforward
+        (U.ofHomRestrictPreimage p)
+        (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U)).obj.obj
           (op V)) :
-    ((((e.restrict (j ⁻¹' ((Opens.map p).obj U : Set Y)) fun g ↦
+    ((((e.restrictOpen ((Opens.map j).obj ((Opens.map p).obj U)) fun g ↦
           Function.Semiconj.mapsTo_preimage (hj g)
             (mapsTo_map_obj_of_apply_eq p hp U g)).pushforward
-          (ofHom (j.hom.restrictPreimage ((Opens.map p).obj U : Set Y)))
-          (restrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj _
+          (((Opens.map p).obj U).ofHomRestrictPreimage j)
+          (Opens.ofHomRestrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj _
             (mapsTo_map_obj_of_apply_eq p hp U))).invariantPushforwardObjEquiv
-        (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) V)
+        (U.ofHomRestrictPreimage p) (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U) V)
         ((invariantPushforwardRestrictPushforwardIso hj hp U e).hom.hom.app (op V) s)).val =
       ((Sheaf.pullbackPushforwardBaseChange _
-          (ofHom_subtypeVal_comp j (Set.mapsTo_preimage j ((Opens.map p).obj U : Set Y)))).app
+          (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j ((Opens.map p).obj U))).app
           F).hom.app (op ((Opens.map (U.ofHomRestrictPreimage p)).obj V))
-        ((((e.pushforward j hj).restrict _
+        ((((e.pushforward j hj).restrictOpen _
           (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforwardObjEquiv
-          (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) V s).val) := by
+          (U.ofHomRestrictPreimage p) (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U) V
+          s).val) := by
   rw [invariantPushforwardRestrictPushforwardIso_hom]
   exact coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply
     (U.ofHomRestrictPreimage p) _
-    (IsHom.restrict_pushforward_pullbackPushforwardBaseChange_app e j hj _
+    (IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app e j hj _
       (mapsTo_map_obj_of_apply_eq p hp U)) V _
 
 /-- On sections over an open `V` of `U`, read through `invariantPushforwardObjEquiv` on both
@@ -134,33 +137,34 @@ taken by the unit of the inclusion `j⁻¹ W ⟶ Y₁` over `j⁻¹ W'`, restric
 in `j⁻¹ W` and read as a section of the pushforward along `j⁻¹ W ⟶ W`. -/
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPushforwardIso_hom_app_eq
     (V : Opens U)
-    (s : (((e.pushforward j hj).restrict _ (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforward
-        (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U)).obj.obj
+    (s : (((e.pushforward j hj).restrictOpen _
+        (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforward
+        (U.ofHomRestrictPreimage p)
+        (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U)).obj.obj
           (op V))
     (t : ((Sheaf.pushforward _ j).obj F).obj.obj
       (op ((Opens.map p).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))))
-    (hs : (((e.pushforward j hj).restrict _
+    (hs : (((e.pushforward j hj).restrictOpen _
         (mapsTo_map_obj_of_apply_eq p hp U)).invariantPushforwardObjEquiv
-          (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) V s).val =
-      ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((Opens.map p).obj U : Set Y)))).obj
+          (U.ofHomRestrictPreimage p) (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U) V
+          s).val =
+      ((Sheaf.pullback _ ((Opens.map p).obj U).ofHomVal).obj
           ((Sheaf.pushforward _ j).obj F)).presheaf.map
           (homOfLE (Opens.map_restrictPreimage_obj_le p U V)).op
         ((Sheaf.pullbackPushforwardUnit _ ((Sheaf.pushforward _ j).obj F)).app
           (op ((Opens.map p).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))) t)) :
-    ((((e.restrict (j ⁻¹' ((Opens.map p).obj U : Set Y)) fun g ↦
+    ((((e.restrictOpen ((Opens.map j).obj ((Opens.map p).obj U)) fun g ↦
           Function.Semiconj.mapsTo_preimage (hj g)
             (mapsTo_map_obj_of_apply_eq p hp U g)).pushforward
-          (ofHom (j.hom.restrictPreimage ((Opens.map p).obj U : Set Y)))
-          (restrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj _
+          (((Opens.map p).obj U).ofHomRestrictPreimage j)
+          (Opens.ofHomRestrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj _
             (mapsTo_map_obj_of_apply_eq p hp U))).invariantPushforwardObjEquiv
-        (U.ofHomRestrictPreimage p) (restrictPreimage_restrictAction_apply p hp U) V)
+        (U.ofHomRestrictPreimage p) (Opens.ofHomRestrictPreimage_restrictAction_apply p hp U) V)
         ((invariantPushforwardRestrictPushforwardIso hj hp U e).hom.hom.app (op V) s)).val =
-      (Sheaf.pushforwardObjObjIso (ofHom (j.hom.restrictPreimage ((Opens.map p).obj U : Set Y)))
-          ((Sheaf.pullback _
-            (ofHom (ContinuousMap.subtypeVal (j ⁻¹' ((Opens.map p).obj U : Set Y))))).obj F)
+      (Sheaf.pushforwardObjObjIso (((Opens.map p).obj U).ofHomRestrictPreimage j)
+          ((Sheaf.pullback _ ((Opens.map j).obj ((Opens.map p).obj U)).ofHomVal).obj F)
           ((Opens.map (U.ofHomRestrictPreimage p)).obj V)).inv
-        (((Sheaf.pullback _
-            (ofHom (ContinuousMap.subtypeVal (j ⁻¹' ((Opens.map p).obj U : Set Y))))).obj
+        (((Sheaf.pullback _ ((Opens.map j).obj ((Opens.map p).obj U)).ofHomVal).obj
             F).presheaf.map
           (homOfLE fun x hx ↦ Opens.map_restrictPreimage_obj_le p U V hx).op
           ((Sheaf.pullbackPushforwardUnit _ F).app
@@ -174,7 +178,7 @@ theorem coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictPushforward
   have H :=
     Sheaf.pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
       (ModuleCat.{u} k)
-      (ofHom_subtypeVal_comp j (Set.mapsTo_preimage j ((Opens.map p).obj U : Set Y))) F
+      (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j ((Opens.map p).obj U)) F
       (homOfLE (Opens.map_restrictPreimage_obj_le p U V))
       (homOfLE fun x hx ↦ Opens.map_restrictPreimage_obj_le p U V hx)
   simp only [← Category.assoc] at H

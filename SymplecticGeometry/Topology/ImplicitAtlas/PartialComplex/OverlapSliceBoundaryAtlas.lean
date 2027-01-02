@@ -156,10 +156,11 @@ theorem regZeroSetOverlapBoundaryAtlasInclusion_restrictAction (I J : Finset A)
     𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapAct I J g z) =
       𝒜.regZeroSetOverlapAct I J g (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J z) :=
-  Subtype.ext <| by
-    rw [coe_regZeroSetOverlapBoundaryAtlasInclusion_apply, Opens.restrictAction_apply_coe,
-      Opens.restrictAction_apply_coe, coe_regZeroSetOverlapBoundaryAtlasInclusion_apply]
-    exact 𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction J g z
+  Opens.restrictAction_comp_apply_of_comm (π := MonoidHom.id _)
+    (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction J)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regZeroSetAct_map_footprintInter I J)
+    (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J)
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal I J).symm g z
 
 /-- The inclusion `i_I : ∂V_I → V_I` maps the open `footprintInter I J` of the regular footprint
 of the boundary atlas into the open `footprintInter I J` of `V_I`, since it keeps each point of
