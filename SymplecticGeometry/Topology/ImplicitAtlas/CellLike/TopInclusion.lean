@@ -30,7 +30,8 @@ this file maps the virtual complex of `σ.restrictAtlas t` into the relative vir
 * `partialVirtualComplexTopInclusion t k n I hJB`: for intervals `I ⊆ J ⊆ B`, the map from the
   pushforward along `X^≤t → X` of the partial virtual complex of `σ.restrictAtlas t` to that of
   `𝒜`, given on each compact set by the invariant chains of the map of deformation pairs of
-  `deformationTopInclusion t` (`partialVirtualComplexTopInclusion_app`).
+  `deformationTopInclusion t` (`partialVirtualComplexTopInclusion_app`). It is the library's
+  `TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion` for that subthickening.
 * `partialVirtualDiagramTopInclusion t k hΓ n B`: the map from the pushforward along
   `X^≤t → X` of the interval diagram of partial virtual complexes of `σ.restrictAtlas t` to that
   of `𝒜`. It is the library's `TauCeti.ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion`
@@ -149,22 +150,20 @@ pushforward along `X^≤t → X` of the partial virtual complex `R_IJ` of `σ.re
 of `𝒜`. On a compact set `K ⊆ X` it is the map of invariant relative chains induced by the
 inclusion of deformation spaces `deformationTopInclusion t`, through the map of deformation pairs
 `TauCeti.ImplicitAtlas.Core.deformationPairPresheafHom` along the proper preimage `K ↦ K ∩ X^≤t`
-and the identity. -/
+and the identity (`partialVirtualComplexTopInclusion_app`). It is
+`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion` for the subthickening of
+the closed strata `X_I^≤t`. -/
 def partialVirtualComplexTopInclusion (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     (KPresheaf.pushforward
         (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
         (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
       ((σ.restrictAtlas t).partialVirtualComplex k n I hJB) ⟶
     𝒜.partialVirtualComplex k n I hJB :=
-  Functor.whiskerRight
-    (ImplicitAtlas.Core.deformationPairPresheafHom
-      (TopologicalSpace.Compacts.properPreimageOrderHom
-        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal)
-      OrderHom.id I hJB (σ.deformationTopInclusion t I hJB)
-      (σ.deformationTopInclusion_deformationAction t I hJB)
-      fun _ ↦ σ.mapsTo_deformationTopInclusion_compl_deformationSupport t I hJB
-        fun _ hx ↦ by simpa using hx)
-    (ImplicitAtlas.invariantChainsFunctor ρ k B _)
+  -- as in `deformationTopInclusion`
+  ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion (𝒜 := 𝒜.toCore)
+    (hC := σ.isSubthickening_preimage_Iic t) (hY := σ.preimage_stratum_empty_Iic t)
+    (σ.restrictAtlas t).toCore.isRegLocusShrinking_regLocus
+    (isStratification_iff.1 σ.isStratification_baseStratum t) k n I hJB
 
 variable {k n}
 
@@ -183,7 +182,12 @@ theorem partialVirtualComplexTopInclusion_app (I : Finset A) {J B : Finset A} (h
           (σ.deformationTopInclusion_deformationAction t I hJB)
           fun _ ↦ σ.mapsTo_deformationTopInclusion_compl_deformationSupport t I hJB
             fun _ hx ↦ by simpa using hx).app K) :=
-  (rfl)
+  -- `σ.restrictAtlas t` and `deformationTopInclusion` are Tau Ceti's restriction of `𝒜` and its
+  -- inclusion of deformation spaces only by definition, which cannot be stated publicly (see the
+  -- module docstring), so `rw` cannot match them and the two lemmas are applied as terms
+  (congrArg (NatTrans.app · K)
+    (ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_def _ I hJB)).trans
+    (Functor.whiskerRight_app _ _ K)
 
 variable (k n) (B : Finset A)
 
@@ -221,14 +225,10 @@ theorem partialVirtualDiagramTopInclusion_app (x : (NonemptyInterval (Set.Iic B)
       𝒜.partialVirtualComplex k n x.unop.fst.val x.unop.snd.property)
       ((σ.partialVirtualDiagramTopInclusion t k hΓ n B).app x)
       (σ.partialVirtualComplexTopInclusion t k n x.unop.fst.val x.unop.snd.property) := by
-  -- `partialVirtualDiagramTopInclusion` is stated for Tau Ceti's restriction of `𝒜`, which is
-  -- `σ.restrictAtlas t` only by definition (see the module docstring), so it is unfolded here;
-  -- the last step closes by unfolding `partialVirtualComplexTopInclusion` and
-  -- `deformationTopInclusion`, whose equality with Tau Ceti's inclusion of deformation spaces
-  -- cannot be stated publicly for the same reason
-  unfold partialVirtualDiagramTopInclusion
-  exact (ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion_app _ B x).trans
-    (ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_def _ _ _)
+  -- both maps are the library's constructions for Tau Ceti's restriction of `𝒜`, which is
+  -- `σ.restrictAtlas t` only by definition (see the module docstring)
+  rw [partialVirtualDiagramTopInclusion, partialVirtualComplexTopInclusion]
+  exact ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion_app _ B x
 
 /-- **The map from the virtual complex of a closed stratum to the relative virtual complex.** For
 a stratum `t`, a finite set `B` of indices and a virtual dimension `n`, the map of K-presheaves of
