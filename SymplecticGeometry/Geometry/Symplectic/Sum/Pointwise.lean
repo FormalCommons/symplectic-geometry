@@ -20,7 +20,6 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Sphere
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
@@ -204,10 +203,7 @@ private theorem exists_isNondegenerate_chart {e : E → M} (de : IsLocalDiffeomo
   have h := hτR ⟨w, hwW⟩ hw
   rw [SmoothForm.coe_mpullback, mpullback_subtype_val_apply, hβ₀,
     SmoothForm.mpullback_mpullback, SmoothForm.coe_mpullback, ← hGk] at h
-  -- The restriction of `G` to `W` is `G ∘ Subtype.val`, by definition of composition.
-  rw [h, show (fun x : W ↦ G x) = G ∘ Subtype.val from rfl,
-    mpullback_comp_at mdifferentiableAt_subtypeVal
-      (hGw.mdifferentiableAt (by simp)), mpullback_subtype_val_apply]
+  rw [h, mpullback_comp_subtype_val_apply]
 
 end Chart
 

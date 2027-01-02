@@ -13,7 +13,6 @@ import SymplecticGeometry.Geometry.Symplectic.Moser.Family
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Topology.MetricSpace.SeparatedBalls
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!
 # Moser's correction of a family of balls
@@ -175,14 +174,8 @@ private theorem exists_isSymplecticBallFamily_of_diffeotopy [FiniteDimensional �
       mpullback 𝓘(ℝ, StdSpace (Fin n)) I (fun z ↦ k' (t, z)) σ.val z =
         (stdForm (Fin n)).constSmooth.val z := by
     obtain ⟨x, hxO, rfl⟩ := hO' ▸ hz
-    have hd : MDifferentiableAt 𝓘(ℝ, StdSpace (Fin n)) I (fun z ↦ k' (t, z)) x :=
-      (((hk'.comp (contMDiffOn_const.prodMk contMDiffOn_id) fun _ hz ↦ ⟨mem_univ t, hz⟩) x
-        x.property).contMDiffAt (B.isOpen.mem_nhds x.property)).mdifferentiableAt (by simp)
-    rw [← mpullback_subtype_val_apply (U := B)
-      (mpullback 𝓘(ℝ, StdSpace (Fin n)) I (fun z ↦ k' (t, z)) σ.val) x,
-      ← mpullback_comp_at mdifferentiableAt_subtypeVal hd,
-      show (fun z ↦ k' (t, z)) ∘ Subtype.val = fun x : B ↦ k (t, χ (t, x)) from
-        funext (hk'B t)]
+    rw [← mpullback_comp_subtype_val_apply (U := B) (fun z ↦ k' (t, z)),
+      show (fun y : B ↦ k' (t, y)) = fun x : B ↦ k (t, χ (t, x)) from funext (hk'B t)]
     exact hO t x hxO
   obtain ⟨r, hr, hfam⟩ := exists_lt_isSymplecticBallFamily_of_injOn
     (hO' ▸ B.isOpen.isOpenMap_subtypeVal O hOo) (fun z hz ↦ hO' ▸ ⟨⟨z, hKB hz⟩, hKO _ hz, rfl⟩)
@@ -228,13 +221,7 @@ theorem exists_isSymplecticBallFamily_eqOn_of_mpullback_eq
   have hκt (t : unitInterval) {x : B}
       (h : mpullback 𝓘(ℝ, StdSpace (Fin n)) I (fun z ↦ k (t, z)) σ.val x = ω₀.val x) :
       mpullback 𝓘(ℝ, StdSpace (Fin n)) I (fun x ↦ κ (t, x)) σ.val x = ω₀.val x := by
-    have hkt : MDifferentiableAt 𝓘(ℝ, StdSpace (Fin n)) I (fun z ↦ k (t, z)) x :=
-      (((hk.comp (contMDiffOn_const.prodMk contMDiffOn_id) fun _ hz ↦ ⟨mem_univ t, hz⟩) x
-        (hBU x.property)).contMDiffAt (hU.mem_nhds (hBU x.property))).mdifferentiableAt
-          (by simp)
-    rw [show (fun x ↦ κ (t, x)) = (fun z ↦ k (t, z)) ∘ Subtype.val from rfl,
-      mpullback_comp_at mdifferentiableAt_subtypeVal hkt,
-      mpullback_subtype_val_apply]
+    rw [mpullback_comp_subtype_val_apply (fun z ↦ k (t, z))]
     exact h
   -- The primitives `β_t` of `κ_t^* σ - ω₀`.
   obtain ⟨β, hβ, hβ₀, hβ₁, hβK⟩ := exists_mextDeriv_eq_mpullback_sub hσ hr₀
