@@ -40,6 +40,11 @@ in $(X \times F)/S^1$, followed by the homeomorphism
 inverted. The two spaces are not equal as written: $B(X)$ is the orbit space of the action of
 `Circle` that `CirclePair.mulAction` reads off the circle pair `CirclePair.ofSpace X`, and that
 action is the given one on `X` only through the lemmas of `CirclePair`.
+For the ambient space `X` of a circle pair `P`, read through `baseSpaceOfSpaceHomeomorph` in the
+chains of the Borel base `(circleBorel.base.obj P).fst`, the value on a generator `g = (f, σ)` is
+the pushforward along $k_g$, the image of `σ` under `CircleMFSet.pairSectionBorelFamilyHom`, of
+the identity simplex `MFSet.identitySimplex` of $\Delta^n$
+(`SymplecticGeometry.CircleMFSet.singularChains_map_pairSectionBorel_f_chainsLof`).
 For the same reason, `CircleMFSet.pairSectionBorelFamilyHom` for the pair `CirclePair.ofSpace X`
 does not take the generators of `S.equivariantFamily X`: its source is the family of equivariant
 maps for the action `CirclePair.mulAction`.
@@ -74,6 +79,9 @@ As `simplicialChainsIso`, everything in this file is in `Type`.
 * `SymplecticGeometry.CircleMFSet.pairSectionBorel_f_chainsLof`: the value of $\Psi$ on a
   generator, the singular simplex of the image of the generator under
   `CircleMFSet.pairSectionOrbitFamilyHom`.
+* `SymplecticGeometry.CircleMFSet.singularChains_map_pairSectionBorel_f_chainsLof`: for the ambient
+  space of a circle pair, the same value in the chains of the Borel base, as the pushforward of
+  the identity simplex along $k_g$.
 * `SymplecticGeometry.CircleMFSet.chainsMap_pairSection_comp_simplicialChainsIso_hom_comp`:
   followed by the projection that forgets `F` instead, the pairing and `simplicialChainsIso` give
   `simplicialChainsIso` for `X`.
@@ -214,6 +222,62 @@ theorem homologyMap_pairSectionBorel [ContractibleSpace E] (n : ℕ) :
     ← chainsMap_pairSection_comp_simplicialChainsIso_hom_comp hE X R e hfst,
     HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_comp, Category.assoc,
     Category.assoc]
+
+section Pair
+
+attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
+
+open scoped TensorProduct in
+/-- **`pairSectionBorel` on a generator, as a pushforward of the identity simplex.** Let `P` be a
+circle pair with ambient space `X`, and `g = (f, σ)` a generator of degree `n` of the
+equivariant chains of `simplicial hE` on `X`. The image of `r` times `g`, with the standard
+orientation, under `pairSectionBorel`, read in the singular chains of the ambient space $B(X)$
+of the Borel base pair `circleBorel.base.obj P` through `baseSpaceOfSpaceHomeomorph`, is `r`
+times the pushforward of the identity singular simplex of $\Delta^n$ along
+$k_g : p \mapsto [\sigma(p, 0), e_f(p, 0)]$, the image of `σ` under
+`pairSectionBorelFamilyHom`. -/
+theorem singularChains_map_pairSectionBorel_f_chainsLof (P : CirclePair.{0}) {n : ℕ}
+    (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨n⟩, f⟩)
+    (r : R) :
+    (((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
+        (baseSpaceOfSpaceHomeomorph (CirclePair.forget.obj P).fst).toContinuousMap)).f n).hom
+      (((pairSectionBorel hE (CirclePair.forget.obj P).fst R e).f n).hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+            ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator n)
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) =
+      r • (((singularChains R).map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
+        ((pairSectionBorelFamilyHom P e).app _ σ))).f n).hom
+          (simplexChain (MFSet.identitySimplex n) 1) := by
+  conv_lhs => rw [← mul_one r, ← smul_eq_mul, ← TensorProduct.smul_tmul']
+  rw [map_smul, map_smul, map_smul,
+    pairSectionBorel_f_chainsLof, singularChains_map_f_simplexChain,
+    singularChains_map_f_simplexChain]
+  congr 2
+  refine (MFSet.simplicialGeneratorEquiv _ n).symm.injective ?_
+  rw [MFSet.simplicialGeneratorEquiv_symm_apply, MFSet.simplicialGeneratorEquiv_symm_apply,
+    ← MFSet.simplicialGenerator_postcomp, ← MFSet.simplicialGenerator_postcomp,
+    MFSet.simplicialGenerator_simplicialGeneratorEquiv, MFSet.CellMapFamily.postcomp_postcomp]
+  refine MFSet.CellMapFamily.generator_ext rfl fun x => ?_
+  rw [MFSet.CellMapFamily.postcomp_val, ContinuousMap.comp_apply, TopCat.hom_ofHom,
+    ContinuousMap.comp_apply]
+  -- The left side is `baseSpaceOfSpaceHomeomorph` applied to its inverse; its target is read as
+  -- `(circleBorel.base.obj P).fst`, so `TopCat.hom_ofHom` does not rewrite it.
+  refine (Homeomorph.apply_symm_apply _ _).trans ?_
+  refine (MFSet.CellMapFamily.pushforward_val_apply
+    (MFSet.singularToSimplicial (orbitRel.Quotient Circle E))
+    (MFSet.Family.Generator.map (pairSectionOrbitFamilyHom (CirclePair.forget.obj P).fst e)
+      ⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩) x).trans
+    ((congrArg ((pairSectionOrbitFamilyHom (CirclePair.forget.obj P).fst e).app _ σ)
+      (MFSet.inv_singularToSimplicial_iso_apply _ x)).trans ?_)
+  rw [MFSet.CellMapFamily.postcomp_val, ContinuousMap.comp_apply,
+    MFSet.simplicialGenerator_val_identitySimplex, pairSectionBorelFamilyHom_def]
+  congr 1
+  exact ((ContinuousMap.id_apply _).trans ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
+    (ConcreteCategory.id_apply x))).symm
+
+end Pair
 
 end CircleMFSet
 
