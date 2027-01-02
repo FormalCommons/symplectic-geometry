@@ -39,6 +39,9 @@ from the bound on the pushforward measure by `MeasureTheory.eLpNorm_comp_le_of_m
 * `SymplecticGeometry.exists_map_restrict_le_smul_stripMeasure`: the pushforward of Lebesgue
   measure on `K` by `w ↦ ((φ w).1, Int.fract (φ w).2)` is at most a finite multiple of the strip
   measure.
+* `SymplecticGeometry.ae_restrict_comp_fract_of_ae_restrict`: a property that holds almost
+  everywhere for the strip measure on a set that contains the image of `K` holds at the reading
+  of almost every point of `K`.
 * `SymplecticGeometry.aestronglyMeasurable_comp_fract`: the reading of an almost everywhere
   strongly measurable function on the strip is almost everywhere strongly measurable on `K`.
 * `SymplecticGeometry.exists_eLpNorm_comp_fract_le`: the `Lʳ` norm of the reading on `K` is at
@@ -164,6 +167,34 @@ theorem exists_map_restrict_le_smul_stripMeasure (hK : IsCompact K)
         exact mul_le_mul_right (lintegral_mono_set (prod_mono subset_rfl Ico_subset_Icc_self)) _
     _ = (((ENNReal.ofReal m)⁻¹ * (2 * N)) • stripMeasure) A := by
         rw [lintegral_indicator_one hA, smul_apply, smul_eq_mul]
+
+/-- **A property almost everywhere on the strip holds almost everywhere on `K` through a chart.**
+Under the hypotheses of `exists_map_restrict_le_smul_stripMeasure`, if
+`w ↦ ((φ w).1, Int.fract (φ w).2)` sends `K` into a set `S`, then a property that holds almost
+everywhere on `S` for the strip measure holds at `((φ w).1, Int.fract (φ w).2)` for almost every
+`w ∈ K`. -/
+theorem ae_restrict_comp_fract_of_ae_restrict (hK : IsCompact K)
+    (hφ : ∀ w ∈ K, HasFDerivWithinAt φ (φ' w) K w) (hφ' : ContinuousOn φ' K)
+    (hinj : InjOn φ K) (hinv : ∀ w ∈ K, (φ' w).IsInvertible) {S : Set (ℝ × ℝ)}
+    (hS : MapsTo (fun w ↦ ((φ w).1, Int.fract (φ w).2)) K S) {P : ℝ × ℝ → Prop}
+    (hP : ∀ᵐ q ∂stripMeasure.restrict S, P q) :
+    ∀ᵐ w ∂volume.restrict K, P ((φ w).1, Int.fract (φ w).2) := by
+  obtain ⟨C, -, hle⟩ := exists_map_restrict_le_smul_stripMeasure hK hφ hφ' hinj hinv
+  have hF := aemeasurable_comp_fract hK.measurableSet fun w hw ↦ (hφ w hw).continuousWithinAt
+  -- A measurable null set of the strip measure on `S` that contains the points where `P` fails.
+  set N := toMeasurable (stripMeasure.restrict S) {q | ¬P q}
+  have hN : stripMeasure (N ∩ S) = 0 := by
+    rw [← Measure.restrict_apply (measurableSet_toMeasurable _ _), measure_toMeasurable]
+    exact ae_iff.1 hP
+  refine ae_iff.2 (nonpos_iff_eq_zero.1 ?_)
+  calc volume.restrict K {w | ¬P ((φ w).1, Int.fract (φ w).2)}
+      ≤ volume.restrict K ((fun w ↦ ((φ w).1, Int.fract (φ w).2)) ⁻¹' (N ∩ S)) := by
+        rw [Measure.restrict_apply' hK.measurableSet, Measure.restrict_apply' hK.measurableSet]
+        exact measure_mono fun w hw ↦ ⟨⟨subset_toMeasurable _ _ hw.1, hS hw.2⟩, hw.2⟩
+    _ ≤ (volume.restrict K).map (fun w ↦ ((φ w).1, Int.fract (φ w).2)) (N ∩ S) :=
+        Measure.le_map_apply hF _
+    _ ≤ (C • stripMeasure) (N ∩ S) := hle _
+    _ = 0 := by rw [smul_apply, hN, smul_zero]
 
 variable {F : Type*} [TopologicalSpace F]
 
