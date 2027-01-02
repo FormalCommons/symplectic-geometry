@@ -20764,7 +20764,7 @@ The lemmas of its proof already allow two models: Tau Ceti's
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff`,
 `MDifferentiable.isCompleteVectorField_of_surjective` and
 `Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`, and the
-library's `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`,
+library's `IsLiouvilleVectorField.mpullback`,
 `IsLocalDiffeomorph.contMDiff_mpullback`, `IsGradientLike.mpullback`
 and `IsGeneralizedMorse.comp_isLocalDiffeomorph`, which replaces
 `IsGeneralizedMorse.comp_diffeomorph` in the proof. 27d uses it along
@@ -20858,11 +20858,16 @@ used here, and the statement below claims neither. The smoothing is
 the library's `SymplecticGeometry.contMDiff_piecewise_smoothedMax`
 with `isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`
 (`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
-with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`; its
-critical points are those of `φ₃`, by
-`mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`
-(`Geometry/Manifold/SmoothedMax.lean`), since in the collar `dφ₂`
-and `dφ₃` are both positive on `X_φ`. Outside `{φ ≤ v}` the function
+with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`. It equals
+`φ₃` on the open set `U = {φ₁ < -δ} ∪ {φ₂ + ε < φ₃}`, `ε` the
+smoothing width, which holds the critical points of `φ` in
+`{φ ≤ v}`; at the other points of `{φ ≤ v}` its differential is a
+convex combination of `dφ₂` and `dφ₃`, both positive on `X_φ` in
+the collar. The statement returns this as
+`AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)`, and its critical
+points in `{φ ≤ v}` are those of `φ` by
+`AffineNearCriticalPoints.criticalPoints_inter_eq`.
+Outside `{φ ≤ v}` the function
 is at least `φ₂ > 0`; inside it is negative for a small smoothing
 width. In
 `Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`:
@@ -20878,7 +20883,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       (∀ x ∈ U', IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
       (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x = w x • mvfderiv 𝓘(ℝ, E) φ x) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ
+      Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v))
 ```
 
 Since `ψ` and `φ - v` share the level `{φ = v}`, the equality of
@@ -20998,7 +21003,7 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq
       Θ '' (ρ ⁻¹' Iic 0) = ψ ⁻¹' Iic 0 ∧ Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0} ∧
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+      Nonempty (AffineNearCriticalPoints φ ψ (ψ ⁻¹' Iic 0)) ∧
       ∀ x, ρ x ≤ 0 →
         (SmoothForm.mpullback Θ Θ.contMDiff ω_ψ).val x = ω_φ.val x
 ```
