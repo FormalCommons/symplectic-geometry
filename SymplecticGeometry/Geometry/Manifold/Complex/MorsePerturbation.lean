@@ -38,7 +38,10 @@ since holomorphic charts belong to the maximal `C²` atlas of the underlying rea
 (`IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero`), in which critical points
 (`TauCeti.mfderiv_eq_zero_iff_of_eqOn`) and their nondegeneracy
 (`TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas`) can be
-read. Finitely many charts cover `K`, and a finite union of null sets is null. This is the Sard
+read. Finitely many charts cover `K`, and a finite union of null sets is null. These steps, a
+model-space statement read in charts and then a cover, follow Tau Ceti's proof of
+`TauCeti.ae_forall_isManifoldNondegenerateCriticalPoint_norm_sq_sub_comp`, which treats the
+squared distance to a point along an immersion with countably many charts. This is the Sard
 argument that makes the real part of a generic linear combination of coordinates a Morse function,
 as in [Milnor1963], Section 6, and [GuilleminPollack1974], Chapter 1, Section 7.
 
