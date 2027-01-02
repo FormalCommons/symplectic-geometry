@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FirstJet
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.TangentHom
 import TauCeti.Analysis.Normed.Operator.FiniteDimensional
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 
@@ -68,9 +69,9 @@ that of the Möbius transformation (`GluingParam.fderiv_sphereNodeChartCoord`). 
 of the sphere, read in the chart `i` at `φ w`, composed with the derivative of `φ` and followed by
 the change of frame, is `ψ p_w` composed with the derivative of the Möbius transformation and read
 in the frame `Ψ` (`GluingParam.nodeFrameChange_comp_coord_tangentHom_comp_fderiv`): the
-trivializations of the chart cancel against their inverses, which makes the result independent
-of the chart. The cancellation follows the steps of Tau Ceti's
-`TauCeti.FiniteBundleAtlas.coord_tangentHom_comp_mfderiv`.
+trivializations of the chart cancel against their inverses
+(`TauCeti.FiniteBundleAtlas.symmL_comp_coord_tangentHom_comp_mfderiv_chart`), which makes the
+result independent of the chart.
 
 ## Main definitions
 
@@ -394,33 +395,15 @@ theorem nodeFrameChange_comp_coord_tangentHom_comp_fderiv {w : ℂ}
             mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
               (fun w : ℂ ↦ (0 : x.GluingParam).deformDomain.centeredMoebius e • (w : OnePoint ℂ))
               w := by
-  have hsrc := (𝒜 ⟨_, he⟩).dom_subset_chart_source i hw
-  have hsymm : ((𝒜 ⟨_, he⟩).chart i).symm (sphereNodeChartCoord 𝒜 e he i w) =
-      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 := by
-    rw [sphereNodeChartCoord_def]
-    exact ((𝒜 ⟨_, he⟩).chart i).left_inv hsrc
-  -- The derivative of the chart is the trivialization of the tangent bundle at its centre.
-  have hchart : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ((𝒜 ⟨_, he⟩).chart i)
-      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 =
-      (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) ((𝒜 ⟨_, he⟩).center i)).continuousLinearMapAt ℝ
-        ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 := by
-    rw [TangentBundle.continuousLinearMapAt_trivializationAt hsrc, extChartAt_coe,
-      modelWithCornersSelf_coe, Function.id_comp]
-  have hb : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
-      (trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ)) ((𝒜 ⟨_, he⟩).center i)).baseSet := by
-    rwa [TangentBundle.trivializationAt_baseSet]
-  rw [FiniteBundleAtlas.coord_tangentHom, fderiv_sphereNodeChartCoord 𝒜 e he i
-      ((mem_sphereNodeChartDomain_iff 𝒜 e he i).2 hsrc), nodeFrameChange_def, hsymm,
-    ← (0 : x.GluingParam).deformDomain.snd_centeredPoint e w, hchart]
-  ext v
-  simp only [ContinuousLinearMap.inCoordinates, ContinuousLinearMap.coe_comp, Function.comp_apply]
-  -- The trivializations of the chart `i`, of the fibres and of the tangent bundle, cancel against
-  -- their inverses. As in `contDiffOn_nodeFrameChange`, the lemma does not rewrite here, where a
-  -- branch of `x.domain` stands for one of the moved domain; the two sides agree once applied.
-  exact congrArg _ (congrArg _
-    ((Bundle.Trivialization.symmL_continuousLinearMapAt (R := ℝ) _
-      ((𝒜 ⟨_, he⟩).dom_subset_baseSet i hw) _).trans
-      (congrArg _ (Bundle.Trivialization.symmL_continuousLinearMapAt (R := ℝ) _ hb _))))
+  rw [fderiv_sphereNodeChartCoord 𝒜 e he i
+      ((mem_sphereNodeChartDomain_iff 𝒜 e he i).2 ((𝒜 ⟨_, he⟩).dom_subset_chart_source i hw)),
+    nodeFrameChange_def, sphereNodeChartCoord_def,
+    ← (0 : x.GluingParam).deformDomain.snd_centeredPoint e w,
+    ← FiniteBundleAtlas.symmL_comp_coord_tangentHom_comp_mfderiv_chart _ hw ψ]
+  -- The two sides differ only in the bracketing of the compositions, and
+  -- `ContinuousLinearMap.comp_assoc` holds by `rfl`; `simp only [ContinuousLinearMap.comp_assoc]`
+  -- does not rewrite here, where a branch of `x.domain` stands for one of the moved domain.
+  rfl
 
 variable [CompleteSpace F] (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)]
   [Fact (2 < r)]
