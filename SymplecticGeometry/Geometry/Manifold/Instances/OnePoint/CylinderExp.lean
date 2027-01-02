@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
+public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.MoebiusLog
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
 # Smoothness of the cylinder and neck coordinates on the Riemann sphere
@@ -59,6 +61,12 @@ the necks of the nodes of glued curves are read, have derivative
   `OnePoint.apply_neckExpDeriv_zero_one_of_isZeroOneForm`: the same for the neck coordinates
   `ρ₀ e^{-s - 2π i t}`, where a `(0,1)`-form takes the image of `(0, 1)` to `-2π i` times its
   value on that of `(1, 0)`.
+* `Matrix.GeneralLinearGroup.mfderiv_smul_coe_eq_cylinderExpDeriv`: on a closed disc that a
+  Möbius transformation `A` sends into `ℂ \ {0}`, the derivative of `z ↦ A • z` on the sphere is
+  `OnePoint.cylinderExpDeriv` at the cylinder chart `A.cylinderChart w` of
+  `Analysis/SpecialFunctions/Complex/MoebiusLog.lean`, composed with the derivative of that
+  chart: the chain rule for `A • w = e^{2π(s + i t)}`. It is checked on the formula
+  `det A / (c w + d)²` of Tau Ceti's `OnePoint.mfderiv_smul_coe_apply`.
 
 ## References
 
@@ -278,9 +286,40 @@ theorem apply_neckExpDeriv_zero_one_of_isZeroOneForm {V : OnePoint ℂ → Type*
       →L[ℝ] V ((neckExp ρ₀ q : ℂ) : OnePoint ℂ)}
     (hη : almostComplexStructure.IsZeroOneForm η) :
     η (neckExpDeriv ρ₀ q (0, 1)) = -((2 * π : ℝ) • (I • η (neckExpDeriv ρ₀ q (1, 0)))) := by
-  rw [neckExpDeriv_zero_one, map_smul, ← smul_neg,
+  rw [neckExpDeriv_zero_one, _root_.map_smul, ← smul_neg,
     TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_iff.mp hη]
 
 end OnePoint
+
+namespace Matrix.GeneralLinearGroup
+
+open Metric
+
+/-- **The derivative of a Möbius transformation in cylinder coordinates**: on the closed disc that
+`A` sends into `ℂ \ {0}`, the derivative of `z ↦ A • z` on the Riemann sphere at `w`, on a vector
+`u`, is the derivative `OnePoint.cylinderExpDeriv` of the cylinder coordinates at
+`A.cylinderChart w`, on the image of `u` under the derivative `A.cylinderChartDeriv w` of the
+chart. This is the chain rule for `A • w = exp (2π (s + i t))`,
+`(s, t) = A.cylinderChart w` (`Matrix.GeneralLinearGroup.smul_coe_eq_cylinderExp_cylinderChart`). -/
+theorem mfderiv_smul_coe_eq_cylinderExpDeriv {A : GL (Fin 2) ℂ} {ρ : ℝ}
+    (hA : ∀ w ∈ closedBall (0 : ℂ) ρ,
+      A • (w : OnePoint ℂ) ≠ OnePoint.infty ∧ A • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) (u : ℂ) :
+    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (A • · : OnePoint ℂ → OnePoint ℂ) w u : ℂ) =
+      OnePoint.cylinderExpDeriv (A.cylinderChart w) (A.cylinderChartDeriv w u) := by
+  have hnum := num_ne_zero_of_mem_closedBall hA hw
+  have hden := denom_ne_zero_of_mem_closedBall hA hw
+  rw [OnePoint.mfderiv_smul_coe_apply A hden u, OnePoint.cylinderExpDeriv_apply,
+    cylinderChartDeriv_apply, cylinderChart_fst, cylinderChart_snd,
+    Complex.cylinderExp_re_div_im_div, exp_moebiusLog hA hw, moebiusLogDeriv_eq_det_div hA hw]
+  simp only [Complex.equivRealProdCLM_apply]
+  rw [Complex.re_add_im]
+  -- Name the numerator and the denominator, so that `field_simp` sees them as the nonzero atoms
+  -- of the hypotheses.
+  generalize A 0 0 * w + A 0 1 = N at hnum ⊢
+  generalize A 1 0 * w + A 1 1 = D at hden ⊢
+  field_simp
+
+end Matrix.GeneralLinearGroup
 
 end

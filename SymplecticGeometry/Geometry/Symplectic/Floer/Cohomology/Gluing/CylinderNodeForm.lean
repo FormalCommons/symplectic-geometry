@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import TauCeti.Analysis.Complex.OperatorNorm
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEnd
 import TauCeti.Algebra.Order.Floor.Ring
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
 # The one-form of a cylinder component read in the centred coordinate of a node
@@ -61,8 +60,8 @@ back along the neck coordinates `Complex.neckExp ρ₀`, almost everywhere on th
 `B • w`, `B = g.sideMoebius e`, on the image of a vector under the derivative of the Möbius
 transformation; since `B • w = exp (2π (q w))`, that derivative is the derivative of the
 cylinder coordinates composed with that of `q`
-(`Matrix.GeneralLinearGroup.mfderiv_smul_coe_eq_cylinderExpDeriv`, checked on the formula of
-Tau Ceti's `OnePoint.mfderiv_smul_coe_apply`), and the `(0,1)` property turns the value on the
+(`Matrix.GeneralLinearGroup.mfderiv_smul_coe_eq_cylinderExpDeriv`), and the `(0,1)` property
+(Tau Ceti's `SmoothAlmostComplexStructure.IsZeroOneForm.apply_mul`) turns the value on the
 image of `(a, b)` into `a - b i` times the value on `∂_s`, which the relation gives in terms of
 `f`. The relation holds almost everywhere for the strip measure, and
 `SymplecticGeometry.ae_restrict_comp_fract_of_ae_restrict` and
@@ -81,8 +80,6 @@ image of `(a, b)` into `a - b i` times the value on `∂_s`, which the relation 
   reading of the component through the chart.
 * `GluingParam.exists_eLpNorm_cylinderNodeForm_le`: its `Lʳ` norm on the closed disc is at most a
   constant times the `Lʳ` norm of the component for the strip measure.
-* `Matrix.GeneralLinearGroup.mfderiv_smul_coe_eq_cylinderExpDeriv`: the derivative of a Möbius
-  transformation on the closed disc, in cylinder coordinates.
 * `GluingParam.ae_neckFrameForm_zero_eq_cylinderNodeForm_comp`: at the gluing parameter `0`, the
   framed read-back to the side of a cylinder agrees almost everywhere on the end with the
   one-form of the cylinder component, pulled back along the neck coordinates.
@@ -102,53 +99,6 @@ open TauCeti.StripSobolev (stripMeasure)
 open Matrix.GeneralLinearGroup (closedBall_subset_moebiusLogDomain continuousOn_cylinderChartDeriv
   hasFDerivWithinAt_cylinderChart injOn_cylinderChart isInvertible_cylinderChartDeriv)
 open scoped ENNReal Manifold TauCeti.ComplexManifold
-
-namespace Matrix.GeneralLinearGroup
-
-/-- **The derivative of a Möbius transformation in cylinder coordinates**: on the closed disc that
-`A` sends into `ℂ \ {0}`, the derivative of `z ↦ A • z` on the Riemann sphere at `w`, on a vector
-`u`, is the derivative `OnePoint.cylinderExpDeriv` of the cylinder coordinates at
-`A.cylinderChart w`, on the image of `u` under the derivative `A.cylinderChartDeriv w` of the
-chart. This is the chain rule for `A • w = exp (2π (s + i t))`,
-`(s, t) = A.cylinderChart w` (`Matrix.GeneralLinearGroup.smul_coe_eq_cylinderExp_cylinderChart`),
-checked on the formula `det A / (c w + d)²` of Tau Ceti's `OnePoint.mfderiv_smul_coe_apply`. -/
-theorem mfderiv_smul_coe_eq_cylinderExpDeriv {A : GL (Fin 2) ℂ} {ρ : ℝ}
-    (hA : ∀ w ∈ closedBall (0 : ℂ) ρ,
-      A • (w : OnePoint ℂ) ≠ OnePoint.infty ∧ A • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
-    {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) (u : ℂ) :
-    (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (A • · : OnePoint ℂ → OnePoint ℂ) w u : ℂ) =
-      OnePoint.cylinderExpDeriv (A.cylinderChart w) (A.cylinderChartDeriv w u) := by
-  have hden : A 1 0 * w + A 1 1 ≠ 0 := mt OnePoint.smul_some_eq_infty_iff.2 (hA w hw).1
-  have hnum : A 0 0 * w + A 0 1 ≠ 0 := by
-    intro h0
-    have h := (hA w hw).2
-    rw [OnePoint.smul_coe_of_ne_zero hden, h0, zero_div] at h
-    exact h rfl
-  have h0 : (0 : ℂ) ∈ closedBall (0 : ℂ) ρ := by
-    simpa using (norm_nonneg w).trans (mem_closedBall_zero_iff.1 hw)
-  have hd : A 1 1 ≠ 0 := by simpa using (mt OnePoint.smul_some_eq_infty_iff.2 (hA 0 h0).1)
-  have hb : A 0 1 ≠ 0 := by
-    intro hb0
-    have h := (hA 0 h0).2
-    rw [OnePoint.smul_coe_of_ne_zero (by simpa using hd)] at h
-    simp [hb0] at h
-  rw [OnePoint.mfderiv_smul_coe_apply A hden u, OnePoint.cylinderExpDeriv_apply,
-    cylinderChartDeriv_apply, cylinderChart_fst, cylinderChart_snd,
-    Complex.cylinderExp_re_div_im_div, exp_moebiusLog hA hw, moebiusLogDeriv_def,
-    Matrix.det_fin_two]
-  simp only [Complex.equivRealProdCLM_apply]
-  rw [Complex.re_add_im]
-  have e1 : A 0 0 / A 0 1 / (1 + A 0 0 / A 0 1 * w) = A 0 0 / (A 0 0 * w + A 0 1) := by
-    rw [show 1 + A 0 0 / A 0 1 * w = (A 0 0 * w + A 0 1) / A 0 1 by field_simp; ring,
-      div_div_div_cancel_right₀ hb]
-  have e2 : A 1 0 / A 1 1 / (1 + A 1 0 / A 1 1 * w) = A 1 0 / (A 1 0 * w + A 1 1) := by
-    rw [show 1 + A 1 0 / A 1 1 * w = (A 1 0 * w + A 1 1) / A 1 1 by field_simp; ring,
-      div_div_div_cancel_right₀ hd]
-  rw [e1, e2]
-  field_simp
-  ring
-
-end Matrix.GeneralLinearGroup
 
 namespace SymplecticGeometry
 
@@ -452,24 +402,22 @@ theorem ae_neckFrameForm_zero_eq_cylinderNodeForm_comp {ρ₀ : ℝ} (hρ₀ : 0
       (by rw [OnePoint.cylinderExpDeriv_apply, OnePoint.cylinderExpDeriv_apply,
         AddCircle.coe_fract]))
   -- The `(0,1)` property: the value of `η` on the image of `v = (a, b)` under the derivative of
-  -- the cylinder coordinates is `Φ ((a - b i) • Φ⁻¹ (η (∂_s)))`.
-  have hzo := OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm (hη _ hw)
+  -- the cylinder coordinates is `Φ ((a - b i) • Φ⁻¹ (η (∂_s)))`, since that image is `a + b i`
+  -- times the image of `(1, 0)` and `Φ⁻¹ ∘ η` is conjugate linear.
   have hcyl (v : ℝ × ℝ) : η c Z (OnePoint.cylinderExpDeriv Q v) =
       Φ Q ((starRingEnd ℂ) (Complex.equivRealProdCLM.symm v) •
         (Φ.toEquiv Q).symm (η c Z (OnePoint.cylinderExpDeriv Q (1, 0)))) := by
-    have hv : OnePoint.cylinderExpDeriv Q v =
-        v.1 • OnePoint.cylinderExpDeriv Q (1, 0) + v.2 • OnePoint.cylinderExpDeriv Q (0, 1) := by
-      rw [← map_smul, ← map_smul, ← map_add]
-      congr 1
-      ext <;> simp
-    rw [← Φ.apply_toEquiv_symm_apply Q (η c Z _), hv, map_add, map_smul, map_smul, map_add,
-      map_smul, map_smul]
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at hzo
-    have hconj (y : F) : (starRingEnd ℂ) (Complex.equivRealProdCLM.symm v) • y =
-        v.1 • y + v.2 • -(Complex.I • y) := by
-      simp only [Complex.equivRealProdCLM_symm_apply, map_add, map_mul, Complex.conj_ofReal,
-        Complex.conj_I, add_smul, mul_smul, Complex.coe_smul, neg_smul, smul_neg, mul_neg]
-    rw [hzo, hconj]
+    -- The image of `v` is `a + b i` times that of `(1, 0)`, the product being taken in `ℂ`.
+    have hv : OnePoint.cylinderExpDeriv Q v = @HMul.hMul ℂ ℂ ℂ _
+        (Complex.equivRealProdCLM.symm v) (OnePoint.cylinderExpDeriv Q (1, 0)) := by
+      -- `ring` needs the equation typed in `ℂ`, not in the tangent space, whose ring structure
+      -- is the same only up to unfolding.
+      change (_ : ℂ) = _
+      rw [OnePoint.cylinderExpDeriv_apply, OnePoint.cylinderExpDeriv_apply]
+      simp only [Complex.equivRealProdCLM_symm_apply, Complex.ofReal_zero, Complex.ofReal_one]
+      ring
+    rw [← Φ.apply_toEquiv_symm_apply Q (η c Z _), hv]
+    exact congrArg (Φ Q) ((hη _ hw).apply_mul _ _)
   refine ContinuousLinearMap.ext fun a ↦ ?_
   -- The two derivatives of the neck coordinates agree as complex numbers; the multiplication on
   -- the left is that of the tangent space, which is that of `ℂ` by definition.

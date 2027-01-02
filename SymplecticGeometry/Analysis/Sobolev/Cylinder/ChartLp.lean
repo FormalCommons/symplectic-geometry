@@ -181,20 +181,9 @@ theorem ae_restrict_comp_fract_of_ae_restrict (hK : IsCompact K)
     ∀ᵐ w ∂volume.restrict K, P ((φ w).1, Int.fract (φ w).2) := by
   obtain ⟨C, -, hle⟩ := exists_map_restrict_le_smul_stripMeasure hK hφ hφ' hinj hinv
   have hF := aemeasurable_comp_fract hK.measurableSet fun w hw ↦ (hφ w hw).continuousWithinAt
-  -- A measurable null set of the strip measure on `S` that contains the points where `P` fails.
-  set N := toMeasurable (stripMeasure.restrict S) {q | ¬P q}
-  have hN : stripMeasure (N ∩ S) = 0 := by
-    rw [← Measure.restrict_apply (measurableSet_toMeasurable _ _), measure_toMeasurable]
-    exact ae_iff.1 hP
-  refine ae_iff.2 (nonpos_iff_eq_zero.1 ?_)
-  calc volume.restrict K {w | ¬P ((φ w).1, Int.fract (φ w).2)}
-      ≤ volume.restrict K ((fun w ↦ ((φ w).1, Int.fract (φ w).2)) ⁻¹' (N ∩ S)) := by
-        rw [Measure.restrict_apply' hK.measurableSet, Measure.restrict_apply' hK.measurableSet]
-        exact measure_mono fun w hw ↦ ⟨⟨subset_toMeasurable _ _ hw.1, hS hw.2⟩, hw.2⟩
-    _ ≤ (volume.restrict K).map (fun w ↦ ((φ w).1, Int.fract (φ w).2)) (N ∩ S) :=
-        Measure.le_map_apply hF _
-    _ ≤ (C • stripMeasure) (N ∩ S) := hle _
-    _ = 0 := by rw [smul_apply, hN, smul_zero]
+  filter_upwards [ae_of_ae_map hF ((Measure.absolutelyContinuous_of_le_smul hle).ae_le
+    (ae_imp_of_ae_restrict hP)), ae_restrict_mem hK.measurableSet] with w hw hwK
+  exact hw (hS hwK)
 
 variable {F : Type*} [TopologicalSpace F]
 
