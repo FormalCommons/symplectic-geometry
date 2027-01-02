@@ -17,16 +17,12 @@ its boundary atlas and `I ⊆ J`. Keep the notation of
 footprint lies in `V_I ∩ V_J`, `p : L → P` the footprint map, `ι_L : L' → L` and `ι_P : P' → P`
 the inclusions of the same spaces of `𝒜'`, `𝓞_IJ` the twisted orientation sheaf of the slice on
 `L` and `𝓕_I` the sheaf `o_(X_I^reg) ⊗ o(E_I)^∨` on `Z_I`. Write `U_I = footprintInter I J`, an
-open of `V_I`, `q : P → U_I` for the footprint map and `U'_I`, `q'` for those of `𝒜'`.
+open of `V_I`, `q : P → U_I` for the footprint map, `U'_I`, `q'` for those of `𝒜'`, and
+`j = footprintInterBoundaryInclusion I J : U'_I → U_I` the inclusion of
+`PartialComplex/OverlapSliceBoundaryAtlas.lean`.
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.footprintInterBoundaryInclusion I J`: the inclusion
-  `j : U'_I → U_I`, the restriction of `footprintBoundaryInclusion I : ∂V_I → V_I`, with the
-  squares `q' ≫ j = ι_P ≫ q`
-  (`ofHomRestrictPreimage_comp_footprintInterBoundaryInclusion`) and
-  `(p' ≫ q') ≫ j = ι_L ≫ (p ≫ q)`
-  (`regZeroSetOverlapHom_comp_ofHomRestrictPreimage_comp_footprintInterBoundaryInclusion`).
 * `invariantPushforwardPullbackCompIso_inv_comp_regZeroSetOrientationSheafBoundaryMap`: the
   square of sheaves on `U_I`. Its horizontal maps are the map of `Γ_J`-invariant pushforwards
   along `p ≫ q` induced by `regZeroSetOverlapSliceOrientationIso k h`, followed by the inverse of
@@ -70,71 +66,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k]
-
-/-- The inclusion `i_I : ∂V_I → V_I` maps the open `footprintInter I J` of the regular footprint
-of the boundary atlas into the open `footprintInter I J` of `V_I`, since it keeps each point of
-`X`. -/
-theorem mapsTo_footprintBoundaryInclusion_footprintInter (I J : Finset A) :
-    Set.MapsTo (𝒜.footprintBoundaryInclusion I)
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J)
-      (𝒜.footprintInter I J) := by
-  intro y hy
-  rw [SetLike.mem_coe, mem_footprintInter] at hy ⊢
-  rw [coe_footprintBoundaryInclusion_apply]
-  exact 𝒜.coe_mem_footprint_of_mem_footprint_boundaryAtlas J ⟨_, hy⟩
-
-/-- **The inclusion `U'_I → U_I`** of the open `footprintInter I J` of the regular footprint of
-the boundary atlas into the open `footprintInter I J` of `V_I`, in `TopCat`: the restriction of
-the inclusion `footprintBoundaryInclusion I : ∂V_I → V_I`. -/
-noncomputable def footprintInterBoundaryInclusion (I J : Finset A) :
-    TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J) ⟶
-      TopCat.of (𝒜.footprintInter I J) :=
-  ofHom ((𝒜.footprintBoundaryInclusion I).restrictMapsTo
-    (𝒜.mapsTo_footprintBoundaryInclusion_footprintInter I J))
-
-theorem footprintInterBoundaryInclusion_def (I J : Finset A) :
-    𝒜.footprintInterBoundaryInclusion I J =
-      ofHom ((𝒜.footprintBoundaryInclusion I).restrictMapsTo
-        (𝒜.mapsTo_footprintBoundaryInclusion_footprintInter I J)) :=
-  (rfl)
-
-/-- The inclusion `footprintInterBoundaryInclusion I J` is `footprintBoundaryInclusion I` on
-points. -/
-theorem coe_footprintInterBoundaryInclusion_apply (I J : Finset A)
-    (y : TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J)) :
-    (𝒜.footprintInterBoundaryInclusion I J y : 𝒜.footprint I) =
-      𝒜.footprintBoundaryInclusion I y := by
-  rw [footprintInterBoundaryInclusion_def, ConcreteCategory.hom_ofHom,
-    ContinuousMap.coe_restrictMapsTo_apply]
-
-/-- **The square of the footprint maps over `U_I`**: the footprint map `q' : P' → U'_I` of the
-boundary atlas followed by the inclusion `U'_I → U_I` is the inclusion
-`ι_P = regZeroSetOverlapBoundaryAtlasInclusion J I` followed by the footprint map `q : P → U_I`. -/
-theorem ofHomRestrictPreimage_comp_footprintInterBoundaryInclusion (I J : Finset A) :
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J).ofHomRestrictPreimage
-        (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I)) ≫
-        𝒜.footprintInterBoundaryInclusion I J =
-      𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I ≫
-        (𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)) := by
-  refine ConcreteCategory.hom_ext _ _ fun z ↦ Subtype.ext ?_
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    coe_footprintInterBoundaryInclusion_apply, Opens.coe_ofHomRestrictPreimage_apply,
-    Opens.coe_ofHomRestrictPreimage_apply, coe_regZeroSetOverlapBoundaryAtlasInclusion_apply]
-  exact 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply I z
-
-/-- **The square of `ι_L` and the footprint maps to `U_I`**, for `I ⊆ J`: the footprint map
-`p' ≫ q' : L' → U'_I` of the boundary atlas followed by the inclusion `U'_I → U_I` is the
-inclusion `ι_L = regZeroSetOverlapBoundaryAtlasInclusion I J` followed by `p ≫ q : L → U_I`. -/
-theorem regZeroSetOverlapHom_comp_ofHomRestrictPreimage_comp_footprintInterBoundaryInclusion
-    {I J : Finset A} (h : I ⊆ J) :
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapHom h ≫
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J).ofHomRestrictPreimage
-          (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))) ≫
-        𝒜.footprintInterBoundaryInclusion I J =
-      𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J ≫ 𝒜.regZeroSetOverlapHom h ≫
-        (𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)) := by
-  rw [Category.assoc, ofHomRestrictPreimage_comp_footprintInterBoundaryInclusion,
-    reassoc_of% 𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h]
 
 open SymplecticGeometry.EquivariantStructure in
 /-- **The boundary square over `U_I` on invariant sections, up to the quotient by the kernel of
