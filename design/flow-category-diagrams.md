@@ -527,7 +527,7 @@ so that *Floer trajectories* can use them before any diagram exists.
   from the right starts at or after it, and a place starts strictly before
   it ends. The face and product inclusions commute with `inclusion`, by
   `Stratum.face_mono` and `Stratum.prod_le_prod`. The product inclusion is
-  `Sum.elim` of two maps, so that `ImplicitAtlas.lean` relabels the product
+  `Sum.elim` of two maps, so that `ImplicitAtlas/` relabels the product
   atlas of `CellLikeStratification.prod` along it and compares it with the
   subatlas through `CellLikeStratification.restrictAtlas` and
   `restrictCellLikeStratification`.
@@ -555,7 +555,7 @@ can use it too.
 - The example the predicate needs: a constant map to `PUnit` on
   `EuclideanSpace ℝ (Fin n)` is corner charted on `univ` with `n`
   (`isCornerChartedOn_const`), by the identity chart with `G` empty. The
-  empty diagram's atlas of `ImplicitAtlas.lean` satisfies the field
+  empty diagram's atlas of `ImplicitAtlas/` satisfies the field
   vacuously.
 
 ### `Basic.lean`
