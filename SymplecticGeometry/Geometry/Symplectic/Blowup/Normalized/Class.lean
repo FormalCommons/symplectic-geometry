@@ -162,9 +162,7 @@ private theorem mpullback_normalizedBlowupForm_sub_of_coe_apply {h : ℝ → ℝ
   simp only [SmoothForm.coe_mpullback]
   rw [← mpullback_comp_at (Ψ.mdifferentiableAt (by simp) hy)
       ((contMDiff_subtypeVal (n := ∞)).mdifferentiableAt (by simp)), hfun.mpullback_eq,
-    mpullback_comp_at ((contMDiff_subtypeVal (n := ∞)).mdifferentiableAt (by simp))
-      (Φ.mdifferentiableAt (by simp) (by rwa [ballLiftPartialDiffeomorph_source])),
-    mpullback_subtype_val_apply, mpullback_subtype_val_apply,
+    Function.comp_def, mpullback_comp_subtype_val_apply, mpullback_subtype_val_apply,
     hψ.mpullback_ballLiftPartialDiffeomorph_normalizedBlowupForm_sub hh hyr]
 
 /-- **A primitive of `ω̃_{ψ,l,ε} - π^* σ` off the exceptional divisor.** For a profile `h` of the
