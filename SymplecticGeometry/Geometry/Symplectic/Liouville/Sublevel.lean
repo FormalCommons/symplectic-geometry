@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Manifold.Distribution.Horizontal
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.Outward
 import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 
@@ -34,8 +35,12 @@ field to `X` (`VectorField.mfderiv_apply_mpullback`), so `df(X) > 0` gives the c
 
 ## Main results
 
-* `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`: the regular sublevel is a strong
-  filling, with `U = univ`.
+* `SymplecticGeometry.isStrongFilling_scalarRegularSublevel_of_subset`: the regular sublevel is a
+  strong filling whose field is Liouville on all of it, when the field is smooth and Liouville
+  only on an open set that contains the sublevel; the Lie derivative is compared point by point
+  (`TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`).
+* `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`: the case of a field smooth and
+  Liouville on all of `M`.
 * `SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel`:
   when a regular sublevel is a strong filling for the pull-backs of `σ` and `X`, a map into the
   level is horizontal for the kernel of its contact form when its composite with the inclusion
@@ -63,6 +68,54 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] {n : ℕ}
 
+/-- **A regular sublevel of a field that is Liouville near it is a strong filling.** Let `σ` be a
+symplectic form on a boundaryless manifold `M` of dimension `n + 1`, `c` a regular value of a
+smooth function `f : M → ℝ`, and `U` an open set that contains the sublevel `{f ≤ c}`. Let `X` be
+a vector field that is smooth on `U` and satisfies `L_X σ = σ` at every point of `U`, with
+`df_x (X x) > 0` at every point `x` of the level `f⁻¹(c)`. Then the sublevel `{f ≤ c}`, with its
+atlas `TauCeti.scalarRegularSublevelChartedSpace`, the pull-back of `σ` along the inclusion and
+the pull-back of `X` along the inclusion, is a strong filling whose field is Liouville
+everywhere. -/
+theorem isStrongFilling_scalarRegularSublevel_of_subset (hn : finrank ℝ E = n + 1)
+    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ) ∞ f)
+    {c : ℝ} (hc : IsRegularValue I 𝓘(ℝ) f c) {U : Set M} (hU : IsOpen U)
+    (hfU : f ⁻¹' Iic c ⊆ U) {X : (x : M) → TangentSpace I x}
+    (hX : ContMDiffOn I I.tangent ∞ (T% X) U)
+    (hXσ : ∀ x ∈ U, mlieDerivForm X σ.val x = σ.val x)
+    (hXf : ∀ x, f x = c → 0 < mvfderiv I f x (X x)) :
+    letI := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hc hn
+    haveI := isManifold_scalarRegularSublevel hc hn (by simp) hf
+    IsStrongFilling
+      (SmoothForm.mpullback Subtype.val
+        (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf) σ)
+      univ (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X) := by
+  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hc hn
+  have := isManifold_scalarRegularSublevel hc hn (by simp) hf
+  have hι := contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf
+  have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) hc hn
+  -- The field is smooth near each point of the sublevel, which lies in the open set `U`.
+  have hXat (x : {x | f x ≤ c}) : ContMDiffAt I I.tangent ∞ (T% X) (x : M) :=
+    hX.contMDiffAt (hU.mem_nhds (hfU x.property))
+  -- The pulled-back field is smooth, and it is `ι`-related to `X` since `dι` is invertible.
+  have hY : ContMDiff (𝓡∂ (n + 1)) (𝓡∂ (n + 1)).tangent ∞
+      (T% (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X)) := fun x ↦
+    (hXat x).mpullback_vectorField_preimage (hι x) (hinv x) (by simp)
+  refine ⟨(hσ.isNondegenerate.hasSymplecticTangentImages_of_surjective
+      fun x ↦ (hinv x).surjective).isSymplectic_mpullback hσ hι fun x ↦ (hinv x).injective,
+    isOpen_univ, subset_univ _, .intro hY fun x hx ↦ ?_, fun x _ ↦ ?_⟩
+  · rw [boundary_scalarRegularSublevel hc hn (by simp) hf] at hx
+    rw [isOutwardPointing_scalarRegularSublevel_iff_mfderiv (hf.of_le (by simp)) hn hc hx,
+      VectorField.mfderiv_apply_mpullback (hinv x)]
+    exact hXf x hx
+  · -- At each point, `L_Y (ι^* σ) = ι^* (L_X σ) = ι^* σ`.
+    rw [SmoothForm.coe_mpullback, ← mpullback_mlieDerivForm_apply_of_eventually_related
+      ((hι x).of_le (by simp)) ((σ.isSmoothForm.of_le (by simp)).contMDiff (x : M))
+      (((σ.isSmoothForm.mpullback hι).of_le (by simp)).contMDiff.mdifferentiable one_ne_zero x)
+      (.of_forall fun _ ↦ rfl) ((hXat x).of_le (by simp))
+      ((hY x).mdifferentiableAt (by simp))
+      (.of_forall fun y ↦ VectorField.mfderiv_apply_mpullback (hinv y) X)]
+    exact mpullback_apply_congr (hXσ _ (hfU x.property))
+
 /-- **A regular sublevel of a Liouville field is a strong filling.** Let `σ` be a symplectic form
 on a boundaryless manifold `M` of dimension `n + 1`, `X` a smooth Liouville vector field of `σ`,
 and `c` a regular value of a smooth function `f : M → ℝ` with `df_x (X x) > 0` at every point `x`
@@ -80,25 +133,9 @@ theorem isStrongFilling_scalarRegularSublevel (hn : finrank ℝ E = n + 1)
     IsStrongFilling
       (SmoothForm.mpullback Subtype.val
         (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf) σ)
-      univ (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X) := by
-  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hc hn
-  have := isManifold_scalarRegularSublevel hc hn (by simp) hf
-  have hι := contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf
-  have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) hc hn
-  -- The pulled-back field is smooth, and it is `ι`-related to `X` since `dι` is invertible.
-  have hY : ContMDiff (𝓡∂ (n + 1)) (𝓡∂ (n + 1)).tangent ∞
-      (T% (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X)) :=
-    hX.mpullback_vectorField hι hinv (by simp)
-  refine ⟨(hσ.isNondegenerate.hasSymplecticTangentImages_of_surjective
-      fun x ↦ (hinv x).surjective).isSymplectic_mpullback hσ hι fun x ↦ (hinv x).injective,
-    isOpen_univ, subset_univ _, .intro hY fun x hx ↦ ?_, fun x _ ↦ ?_⟩
-  · rw [boundary_scalarRegularSublevel hc hn (by simp) hf] at hx
-    rw [isOutwardPointing_scalarRegularSublevel_iff_mfderiv (hf.of_le (by simp)) hn hc hx,
-      VectorField.mfderiv_apply_mpullback (hinv x)]
-    exact hXf x hx
-  · exact congrFun (isLiouvilleVectorField_iff.1 <| IsLiouvilleVectorField.mpullback hι
-      (hX.of_le (by simp)) hXσ (hY.mdifferentiable (by simp))
-      fun x ↦ VectorField.mfderiv_apply_mpullback (hinv x) X) x
+      univ (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X) :=
+  isStrongFilling_scalarRegularSublevel_of_subset hn hσ hf hc isOpen_univ (subset_univ _)
+    hX.contMDiffOn (fun x _ ↦ congrFun (isLiouvilleVectorField_iff.1 hXσ) x) hXf
 
 section Horizontal
 
