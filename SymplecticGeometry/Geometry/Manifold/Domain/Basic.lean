@@ -15,7 +15,7 @@ import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.PartitionOfUnity.MVFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sublevel
-import SymplecticGeometry.Geometry.Manifold.RegularValue.LocalSublevel
+import SymplecticGeometry.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
 import SymplecticGeometry.Topology.Closure
 import SymplecticGeometry.Topology.Order.Sublevel
 
@@ -207,8 +207,10 @@ theorem IsDomainWithBoundary.eventually_mem_iff_le_zero [FiniteDimensional ℝ E
     rw [hfr] at hx
     exact hx.2
   -- A neighbourhood of regular points of `φ` in which `{φ < 0}` is preconnected.
-  obtain ⟨W, hWo, hxW, hWN, hWc⟩ :=
-    hreg.exists_isOpen_isPreconnected_inter_lt hφ (hreg.eventually_isRegularPoint hφ le_rfl)
+  obtain ⟨W, hWo, hxW, hWN, -, hWc⟩ :=
+    exists_isOpen_isPathConnected_inter_setOfPred_le_and_lt hreg hφ
+      BoundarylessManifold.isInteriorPoint (hreg.eventually_isRegularPoint hφ le_rfl)
+  replace hWc := hWc.isConnected.isPreconnected
   rw [hx0] at hWc
   -- The points of `V` where `φ < 0` are not on the frontier, so they are interior points.
   have hint (y : M) (hyV : y ∈ V) (hy : φ y < 0) : y ∈ interior V := by
