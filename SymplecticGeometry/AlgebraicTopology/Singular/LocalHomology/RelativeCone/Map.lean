@@ -23,7 +23,13 @@ SymplecticGeometry.relativeConeKPresheafOf R N' Z' p`
 These morphisms take the identity to the identity and composites to composites, so that those
 induced by a homeomorphism and by its inverse are inverse to each other
 (`SymplecticGeometry.relativeConeKPresheafOfMap_homeomorph_hom_inv_id`). They commute with
-the inclusions `inr` of the relative chains of `M` and `M'` into the cones. They commute with the
+the inclusions `inr` of the relative chains of `M` and `M'` into the cones. On `H⁰`, in cone
+degree `k + 1`, they commute with the connecting morphisms
+`SymplecticGeometry.relativeConeHomologyZeroδ` and the maps `H_k(N, N ∖ Z K) ⟶ H_k(N', N' ∖ Z' K)`
+of local homology induced by the restriction `N → N'` of `g`, as
+`SymplecticGeometry.homologyMap_relativeConeKPresheafOfMap_app_comp_relativeConeHomologyZeroδ_app`
+says, by the naturality of the third morphism of the triangle of a mapping cone
+(`CochainComplex.mappingCone.homologyMap_map_comp_triangle_mor₃`). They commute with the
 identifications of coefficients `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso`,
 with the morphisms induced by a map of coefficients
 (`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`), hence with the isomorphisms
@@ -132,6 +138,29 @@ lemma mappingConeInr_comp_relativeConeKPresheafOfMap :
         relativeConeKPresheafOfMap g hN hZ p R =
       localChainKPresheafMap R g hZ p ≫ NatTrans.mappingConeInr (relativeConeInclusion R N' Z' p) :=
   NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ _
+
+/-- **Naturality of the connecting morphism of relative cones.** For `p = k + 1` and a compact
+set `K`, the map that the morphism of relative cones induced by `g` gives on `H⁰` at `K`, followed
+by the connecting morphism `relativeConeHomologyZeroδ` of `N' ⊆ M'`, is the connecting morphism of
+`N ⊆ M` followed by the map `H_k(N, N ∖ Z K) ⟶ H_k(N', N' ∖ Z' K)` of local homology induced by
+the restriction `N → N'` of `g`. -/
+@[reassoc]
+theorem homologyMap_relativeConeKPresheafOfMap_app_comp_relativeConeHomologyZeroδ_app (k : ℕ)
+    (K : (Compacts Y)ᵒᵖ) :
+    homologyMap ((relativeConeKPresheafOfMap g hN hZ (k + 1) R).app K) 0 ≫
+        (relativeConeHomologyZeroδ R N' Z' k).app K =
+      (relativeConeHomologyZeroδ R N Z k).app K ≫
+        localHomologyMap R (g.restrictMapsTo hN)
+          (restrictMapsTo_preimage_relativeConeSupportOf_subset g hN hZ K.unop) k := by
+  rw [relativeConeHomologyZeroδ_app, relativeConeHomologyZeroδ_app, relativeConeKPresheafOfMap_app]
+  -- the objects of the composites are values of the triangles of the mapping cones, equal to
+  -- those of the local chains only by unfolding, so the steps are composed by `Eq.trans`
+  exact (CochainComplex.mappingCone.homologyMap_map_comp_triangle_mor₃_assoc _ _ _ _
+    (congr_app (relativeConeInclusion_comp_localChainKPresheafMap g hN hZ (k + 1) R) K) 0 1
+    (by simp) _).trans <| (congrArg (_ ≫ _ ≫ ·)
+      (homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom R _ _ (k + 1) k
+        (by simp) K)).trans
+      ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))).symm
 
 /-- The morphism of relative cones induced by the identity of `M` is the identity. -/
 @[simp]
