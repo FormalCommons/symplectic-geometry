@@ -44,7 +44,9 @@ Together with `TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap`, these 
 `intervalDiagramTotalPushforwardMap_comp_map_intervalDiagramTotalShiftIso_hom`: a map of flag
 totals between pushforwards along two proper maps (`intervalDiagramTotalPushforwardMap`)
 commutes with maps of flag totals into shifted diagrams followed by the isomorphism, when the maps
-of diagrams commute.
+of diagrams commute. The same holds for maps of flag totals from the pushforward along one proper
+map to a flag total on its target, the inverse of the identification followed by the map of flag
+totals (`intervalDiagramTotalPushforwardIso_inv_comp_intervalDiagramTotalMap_comp_shiftIso_hom`).
 
 ## References
 
@@ -401,6 +403,48 @@ theorem intervalDiagramTotalPushforwardMap_comp_map_intervalDiagramTotalShiftIso
     Category.assoc,
     intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalShiftIso_hom_assoc,
     Functor.whiskerRight_comp, Functor.whiskerRight_comp,
+    ← Functor.whiskerRight_comp_assoc (intervalDiagramTotalPushforwardIso f pf D₁ N).hom,
+    Iso.hom_inv_id, Functor.whiskerRight_id', Category.id_comp]
+
+/-- **Maps of flag totals out of a pushforward commute with maps into shifted diagrams.** Let
+`D₁, D₁'` be interval diagrams on `X` and `D₂, D₂'` interval diagrams on `Y`, with maps
+`ρ₁ : D₁' ⟶ D₁[-n]` and `ρ₂ : D₂' ⟶ D₂[-n]` into the diagrams shifted by `-n` on each value,
+and let `φ'`, `φ` be maps from the pushforwards along `f : X ⟶ Y` of `D₁'`, `D₁` to `D₂'`, `D₂`
+that `ρ₂` and the pushed-forward `ρ₁` carry to each other. Then the inverse of the identification
+of the flag total of the pushed-forward `D₁'` with the pushforward of its flag total
+(`intervalDiagramTotalPushforwardIso`), followed by the map of flag totals of `φ'` in the chain
+degrees `N' - •`, by that of `ρ₂` and by `intervalDiagramTotalShiftIso`, is the pushforward of the
+map of flag totals of `ρ₁` and of `intervalDiagramTotalShiftIso`, followed by the shift by `-n` of
+the same composite for `φ` in the chain degrees `N - •`. It is the form of
+`intervalDiagramTotalPushforwardMap_comp_map_intervalDiagramTotalShiftIso_hom` in which only the
+sources are pushed forward. -/
+@[reassoc]
+theorem intervalDiagramTotalPushforwardIso_inv_comp_intervalDiagramTotalMap_comp_shiftIso_hom
+    {Y : TopCat.{w}} {f : X ⟶ Y} {pf : IsProperMap f}
+    {D₁ D₁' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)}
+    {D₂ D₂' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)}
+    {ρ₁ : D₁' ⟶ D₁ ⋙ (Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n))}
+    {ρ₂ : D₂' ⟶ D₂ ⋙ (Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n))}
+    {φ : D₁ ⋙ pushforward f pf ⟶ D₂} {φ' : D₁' ⋙ pushforward f pf ⟶ D₂'}
+    (hφ : φ' ≫ ρ₂ = Functor.whiskerRight ρ₁ (pushforward f pf) ≫
+        Functor.whiskerRight φ
+          ((Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n)))) :
+    (intervalDiagramTotalPushforwardIso f pf D₁' N').inv ≫ intervalDiagramTotalMap N' φ' ≫
+        intervalDiagramTotalMap N' ρ₂ ≫ (intervalDiagramTotalShiftIso D₂ n h).hom =
+      (pushforward f pf).map
+          (intervalDiagramTotalMap N' ρ₁ ≫ (intervalDiagramTotalShiftIso D₁ n h).hom) ≫
+        Functor.whiskerRight
+          ((intervalDiagramTotalPushforwardIso f pf D₁ N).inv ≫ intervalDiagramTotalMap N φ)
+          (shiftFunctor (CochainComplex C ℤ) (-n)) := by
+  have e :=
+    intervalDiagramTotalShiftIso_hom_comp_whiskerRight_intervalDiagramTotalPushforwardIso_hom
+      D₁ n h f pf
+  rw [← intervalDiagramTotalMap_comp_assoc, hφ, intervalDiagramTotalMap_comp_assoc,
+    intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalShiftIso_hom, Iso.inv_comp_eq,
+    Functor.map_comp, Category.assoc,
+    ← intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom_assoc,
+    ← reassoc_of% e,
+    Functor.whiskerRight_comp,
     ← Functor.whiskerRight_comp_assoc (intervalDiagramTotalPushforwardIso f pf D₁ N).hom,
     Iso.hom_inv_id, Functor.whiskerRight_id', Category.id_comp]
 
