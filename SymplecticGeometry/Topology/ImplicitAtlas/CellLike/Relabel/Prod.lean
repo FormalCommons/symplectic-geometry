@@ -165,6 +165,23 @@ theorem relabelProdIso_orderIso :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).orderIso = OrderIso.refl (S₁ × S₂) :=
   Iso.ofToIso_orderIso ..
 
+/-- The inverses of the isomorphisms of isotropy groups of `relabelProdIso` send each element to
+one `≍` to it, at every index. -/
+theorem relabelProdIso_toIso_groupEquiv_symm_apply_heq (α : A₁' ⊕ A₂') (x) :
+    ((relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv α).symm x ≍ x := by
+  rcases α with a | b <;>
+    simp only [relabelProdIso_toIso_groupEquiv_inl, relabelProdIso_toIso_groupEquiv_inr] <;>
+    exact HEq.rfl
+
+/-- The inverses of the isomorphisms of obstruction spaces of `relabelProdIso` send each vector to
+one `≍` to it, at every index. -/
+theorem relabelProdIso_toIso_obstructionEquiv_symm_apply_heq (α : A₁' ⊕ A₂') (x) :
+    ((relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.obstructionEquiv α).symm x ≍ x := by
+  rcases α with a | b <;>
+    simp only [relabelProdIso_toIso_obstructionEquiv_inl,
+      relabelProdIso_toIso_obstructionEquiv_inr] <;>
+    exact HEq.rfl
+
 /-! ### Relabelling the factors of an isomorphism from a transported product -/
 
 section IsoRelabelProd
@@ -201,6 +218,25 @@ noncomputable def Iso.relabelProd (Φ : ((σ₁.prod σ₂).transport e hP).Iso 
     ((σ₁.prod σ₂).transportRelabelIso _ hprod e hP).trans <|
     (Φ.relabel _ hc).trans <|
     σ.relabelRelabelIso ι _ hι (Φ.toIso.iUnion_footprint_eq_univ hc)
+
+/-- `Iso.relabelProd` is `Φ` relabelled along `f₁.sumMap f₂`, composed with `relabelProdIso`,
+`transportRelabelIso` and `relabelRelabelIso`. -/
+theorem Iso.relabelProd_def (Φ : ((σ₁.prod σ₂).transport e hP).Iso (σ.relabel ι hι)) :
+    Φ.relabelProd f₁ f₂ hf₁ hf₂ =
+      (((relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂
+          (ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂)).symm
+          |>.transport e hP hP).trans <|
+        ((σ₁.prod σ₂).transportRelabelIso _
+          (ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂)
+          e hP).trans <|
+        (Φ.relabel _ ((𝒜₁.prod 𝒜₂).iUnion_footprint_transport_map _
+          (ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂)
+          _ hP)).trans <|
+        σ.relabelRelabelIso ι _ hι (Φ.toIso.iUnion_footprint_eq_univ
+          ((𝒜₁.prod 𝒜₂).iUnion_footprint_transport_map _
+            (ImplicitAtlasWithBoundary.iUnion_footprint_map_sumMap_eq_univ f₁ f₂ _ _ hf₁ hf₂)
+            _ hP))) :=
+  (rfl)
 
 /-- The order isomorphism of `Iso.relabelProd` is that of the isomorphism it relabels. -/
 @[simp]
