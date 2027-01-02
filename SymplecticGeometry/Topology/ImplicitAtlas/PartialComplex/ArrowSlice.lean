@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.ArrowHomotopy
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Homotopy
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Local
 
 /-!
 # The two ends of the homotopy of slices along an arrow agree in local homology
@@ -108,5 +110,107 @@ theorem localHomologyMap_deformationMap_comp_deformationSlice
       map_one_left p := deformationArrowSliceHomotopy_one hfst p } ?_ _ _ n
   exact fun τ p hp h ↦
     hp ((mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice hfst (τ, p)).1 h)
+
+end TauCeti.ImplicitAtlasWithBoundary
+
+/-! ### The form on relative cones -/
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+open ImplicitAtlas ImplicitAtlas.Core SymplecticGeometry
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+  {I I' J' J B : Finset A} {hII' : I ⊆ I'} {hI'J' : I' ⊆ J'} {hJ'J : J' ⊆ J} {hJB : J ⊆ B}
+  {H : Type*} [TopologicalSpace H]
+  {e : OpenPartialHomeomorph (𝒜.regLocusSlice hI'J') (((α : ↥(I' \ I)) → E α) × H)}
+  {hC : ∀ y ∈ e.source, y ∈ 𝒜.regLocusSliceFootprint hI'J' ⁻¹' 𝒜.regLocusSlice hII' ↔
+    (e y).1 = 0}
+  [Nonempty (𝒜.regLocusSliceFootprint hI'J' ⁻¹' 𝒜.regLocusSlice hII')]
+  (hfst : ∀ y ∈ e.source,
+    (e y).1 = kuranishiSdiff 𝒜.kuranishi I I' (𝒜.regLocusSliceFootprint hI'J' y))
+  (hbd : MapsTo (e.zeroSliceProdChart hC)
+    ((e.zeroSliceProdChart hC).source ∩
+      Prod.snd ⁻¹' (Subtype.val ⁻¹' range (𝒜.regLocusSliceBoundaryAtlasInclusion hI'J')))
+    (range (𝒜.regLocusSliceBoundaryAtlasInclusion hI'J')))
+
+variable {𝓒 : Type u} [Category.{v} 𝓒] [HasCoproducts.{w} 𝓒] [Abelian 𝓒] (R : 𝓒)
+
+/-- **The two ends of the homotopy of slices along an arrow agree on relative cones.** Let `e` be
+a chart as in `localHomologyMap_deformationMap_comp_deformationSlice` whose chart
+`n = e.zeroSliceProdChart hC` keeps the boundary of `Y_(I'J')` (`hbd`). Write `N_e^∂ ⊆ N_e` for
+the points over the boundary slice `deformationSliceBoundary` of `(I, J)`. On the cohomology, in
+every degree `i`, of the relative cones in degree `p` with coefficients `R`, the composite of the
+maps of relative cones induced by
+
+* the inclusion of `N_e`, from the cone of `N_e^∂ ⊆ N_e` along the preimages of
+  `deformationSliceSupportHom` to the cone of the boundary slice of `(I, J)` along
+  `deformationSliceSupportHom`,
+* the slice of `(I, J)`, to the cone of `∂ₓD_(I,J,B) ⊆ D_(I,J,B)` along the supports `Z_K`,
+* the comparison map `deformationMap`, to the cone of `∂ₓD_(I',J',B) ⊆ D_(I',J',B)`,
+
+is the composite of those induced by `deformationArrowSliceChart`, to the cone of the boundary
+slice of `(I', J')`, and by the slice of `(I', J')`. With `R` the dual orientation line
+`k ⊗ 𝔬(E_B)^∨` and `i = 0`, these are the relative cones of
+`deformationSliceRelativeConeHomologyIso`. -/
+theorem whiskerRight_relativeConeKPresheafOfMap_deformationMap_comp_deformationSlice
+    (p : ℤ) (i : ℤ) :
+    Functor.whiskerRight
+        (relativeConeKPresheafOfMap (ContinuousMap.subtypeVal _)
+            (N := Subtype.val ⁻¹'
+              𝒜.deformationSliceBoundary (hII'.trans (hI'J'.trans hJ'J)) hJB)
+            (N' := 𝒜.deformationSliceBoundary (hII'.trans (hI'J'.trans hJ'J)) hJB)
+            (Z' := 𝒜.deformationSliceSupportHom (hII'.trans (hI'J'.trans hJ'J)) hJB)
+            (mapsTo_preimage _ _) (subtypeVal_preimage_subset_relativeConeSupportOf _ _) p R ≫
+          relativeConeKPresheafOfMap (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB)
+            (𝒜.mapsTo_deformationSlice_deformationSliceBoundary _ hJB)
+            (Z := 𝒜.deformationSliceSupportHom (hII'.trans (hI'J'.trans hJ'J)) hJB)
+            (Z' := 𝒜.deformationSupportHom I hJB) (fun _ ↦ by rfl) p R ≫
+          relativeConeKPresheafOfMap
+            ⟨fun q ↦ 𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl q 0,
+              continuous_deformationMap.comp (continuous_id.prodMk continuous_const)⟩
+            (N := 𝒜.deformationBoundary I hJB) (N' := 𝒜.deformationBoundary I' (hJ'J.trans hJB))
+            (Z := 𝒜.deformationSupportHom I hJB)
+            (fun q hq ↦ (deformationMap_mem_deformationBoundary_iff q 0).2 hq)
+            (Z' := 𝒜.deformationSupportHom I' (hJ'J.trans hJB))
+            (fun _ q hq ↦ by
+              rw [mem_preimage, deformationSupportHom_apply, ContinuousMap.coe_mk] at hq
+              exact ((deformationMap_mem_deformationSupport_iff q 0).1 hq).1) p R)
+        (HomologicalComplex.homologyFunctor 𝓒 (ComplexShape.up ℤ) i) =
+      Functor.whiskerRight
+        (relativeConeKPresheafOfMap (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC)
+            (N := Subtype.val ⁻¹'
+              𝒜.deformationSliceBoundary (hII'.trans (hI'J'.trans hJ'J)) hJB)
+            (N' := 𝒜.deformationSliceBoundary hI'J' (hJ'J.trans hJB))
+            (Z := relativeConeSupportOf (𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC)
+              (𝒜.deformationSliceSupportHom (hII'.trans (hI'J'.trans hJ'J)) hJB))
+            (fun _ hq ↦ deformationArrowSliceChart_mem_deformationSliceBoundary_of_mem hbd hq)
+            (Z' := 𝒜.deformationSliceSupportHom hI'J' (hJ'J.trans hJB))
+            (fun _ q hq ↦ by
+              rw [mem_preimage, deformationSliceSupportHom_apply, mem_preimage,
+                deformationSlice_deformationArrowSliceChart_mem_deformationSupport_iff hfst] at hq
+              rwa [relativeConeSupportOf_apply, mem_preimage, deformationSliceSupportHom_apply,
+                mem_preimage]) p R ≫
+          relativeConeKPresheafOfMap (𝒜.deformationSlice hI'J' (hJ'J.trans hJB))
+            (𝒜.mapsTo_deformationSlice_deformationSliceBoundary _ _)
+            (Z := 𝒜.deformationSliceSupportHom hI'J' (hJ'J.trans hJB))
+            (Z' := 𝒜.deformationSupportHom I' (hJ'J.trans hJB)) (fun _ ↦ by rfl) p R)
+        (HomologicalComplex.homologyFunctor 𝓒 (ComplexShape.up ℤ) i) := by
+  erw [relativeConeKPresheafOfMap_comp, relativeConeKPresheafOfMap_comp,
+    relativeConeKPresheafOfMap_comp]
+  refine whiskerRight_relativeConeKPresheafOfMap_homologyFunctor_eq_of_homotopy R p _ _ _ _
+    { toContinuousMap := 𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst
+      map_zero_left q := deformationArrowSliceHomotopy_zero hfst q
+      map_one_left q := deformationArrowSliceHomotopy_one hfst q }
+    (fun τ q hq ↦ deformationArrowSliceHomotopy_mem_deformationBoundary_of_mem hfst hbd τ hq)
+    (fun K τ q hq ↦ ?_) i
+  rw [relativeConeSupportOf_apply, mem_preimage, deformationSliceSupportHom_apply, mem_preimage,
+    ← mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice hfst (τ, q)]
+  exact hq
 
 end TauCeti.ImplicitAtlasWithBoundary
