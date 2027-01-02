@@ -356,7 +356,7 @@ theorem contMDiffOn_flowDown :
 
 /-- **`flowDown` scales the Liouville form.** If the critical points of `f₀` lie in
 `{f₀ < 0}` and `f₀ + |z|² ≥ 0` at `p`, then `flowDown` pulls the Liouville form
-`λ = ι_{(X₀, z/2)} (ω₀ ⊕ 2 dx ∧ dy)` back to `e^{τ p} λ_p` at `p`, for `τ p ≤ 0` the time at which
+`λ = ι_{(X₀, z/2)} (ω₀ ⊕ 2 dx ∧ dy)` back to `e^{τ p} λ_p` at `p`, for `τ p` the time at which
 the orbit of `p` crosses the level `{f₀ + |z|² = 0}`. -/
 theorem mpullback_flowDown_apply {p : M₀ × ℂ} (hp : 0 ≤ function f₀ p) :
     mpullback 𝓘(ℝ, E × ℂ) 𝓘(ℝ, E × ℂ) (flowDown hW) (RoughForm.interior (field X₀) (form ω₀).val)
