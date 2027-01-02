@@ -94,13 +94,13 @@ private theorem orientationLineCrossTensorIso_hom_app_comp_localHomologyMap_boun
     (orientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α)
         (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) q
         (relativeConeSupportOf (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
-          (𝒜.deformationSliceZeroSupportHom hIJ hJB))
+          (𝒜.deformationSliceZeroSupportHom hIJ))
         (Representation.orientationSplittingKoszulTensorDualNatIso ρ k (hIJ.trans hJB))
         (fun K ↦ isClosed_relativeConeSupportOf
-          (𝒜.isClosed_deformationSliceZeroSupportHom hIJ hJB K))).hom.app (op K) ≫
+          (𝒜.isClosed_deformationSliceZeroSupportHom hIJ K))).hom.app (op K) ≫
       (localHomologyMap (𝟙_ (ModuleCat.{w} k))
           (𝒜.isEmbedding_regLocusSliceBoundaryAtlasInclusion hIJ).toHomeomorph.symm.toContinuousMap
-          (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ hJB K) q ▷
+          (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ K) q ▷
         ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) =
       localHomologyMap
           (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α))))
@@ -111,14 +111,14 @@ private theorem orientationLineCrossTensorIso_hom_app_comp_localHomologyMap_boun
           (Set.preimage_prodMap_prod_subset
             ((ContinuousLinearEquiv.refl ℝ _).toHomeomorph.preimage_singleton_subset_of_apply_eq
               (map_zero (ContinuousLinearEquiv.refl ℝ ((α : ↥(B \ I)) → E α))))
-            (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ hJB K))
+            (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ K))
           (finrank ℝ ((α : ↥(B \ I)) → E α) + q) ≫
         (orientationLineCrossTensorIso k ((α : ↥(B \ I)) → E α)
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) q
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ hJB)
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ)
           (Representation.orientationSplittingKoszulTensorDualNatIso ρ k (hIJ.trans hJB))
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isClosed_deformationSliceZeroSupportHom
-            hIJ hJB)).hom.app
+            hIJ)).hom.app
           (op (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K)) := by
   let e := Representation.orientationSplittingKoszulTensorDualNatIso ρ k (hIJ.trans hJB)
   -- The splitting commutes with the identity of the coefficients and of `o_F`.
@@ -137,15 +137,15 @@ private theorem orientationLineCrossTensorIso_hom_app_comp_localHomologyMap_boun
   have h := orientationLineCrossTensorIso_hom_app_naturality k ((α : ↥(B \ I)) → E α)
     (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) q
     (relativeConeSupportOf (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
-      (𝒜.deformationSliceZeroSupportHom hIJ hJB))
-    ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ hJB).comp
+      (𝒜.deformationSliceZeroSupportHom hIJ))
+    ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ).comp
       (Compacts.properPreimageOrderHom 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal)) e e
-    (fun K ↦ isClosed_relativeConeSupportOf (𝒜.isClosed_deformationSliceZeroSupportHom hIJ hJB K))
+    (fun K ↦ isClosed_relativeConeSupportOf (𝒜.isClosed_deformationSliceZeroSupportHom hIJ K))
     (fun K ↦ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isClosed_deformationSliceZeroSupportHom
-      hIJ hJB _)
+      hIJ _)
     (ContinuousLinearEquiv.refl ℝ _)
     (𝒜.isEmbedding_regLocusSliceBoundaryAtlasInclusion hIJ).toHomeomorph.symm.toContinuousMap
-    (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ hJB) (𝟙 _)
+    (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ) (𝟙 _)
     (𝟙 _) he K
   rw [TopPair.singularHomologyCoefficientMap_id] at h
   -- The supports are written once through the composite support map and once at `K ∩ ∂X`, so
@@ -168,13 +168,13 @@ private theorem eqToHom_comp_localHomologyMap_comp_localHomologyRestriction_boun
     (hN : univ ×ˢ range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ) = N')
     (S' : Compacts (TopCat.of X) →o Set (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ))
     (hS : prodSupportOf {(0 : (α : ↥(B \ I)) → E α)}
-      (𝒜.deformationSliceZeroSupportHom hIJ hJB) = S')
+      (𝒜.deformationSliceZeroSupportHom hIJ) = S')
     (hobj : ((relativeConeSupportOf N' S').monotone.functor.op ⋙
         localHomologyFunctor ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) N'
           (finrank ℝ ((α : ↥(B \ I)) → E α) + q)).obj (op K) =
       ((relativeConeSupportOf (univ ×ˢ range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
         (prodSupportOf {(0 : (α : ↥(B \ I)) → E α)}
-          (𝒜.deformationSliceZeroSupportHom hIJ hJB))).monotone.functor.op ⋙
+          (𝒜.deformationSliceZeroSupportHom hIJ))).monotone.functor.op ⋙
         localHomologyFunctor
           ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
           (univ ×ˢ range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ) :
@@ -202,7 +202,7 @@ private theorem eqToHom_comp_localHomologyMap_comp_localHomologyRestriction_boun
       (localHomologyProdSubtypeToSubtypeProdIso
         (X := (α : ↥(B \ I)) → E α) (T := {(0 : (α : ↥(B \ I)) → E α)})
         (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
-        (𝒜.deformationSliceZeroSupportHom hIJ hJB)
+        (𝒜.deformationSliceZeroSupportHom hIJ)
         ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) K
         (finrank ℝ ((α : ↥(B \ I)) → E α) + q)).inv ≫
       localHomologyMap
@@ -213,7 +213,7 @@ private theorem eqToHom_comp_localHomologyMap_comp_localHomologyRestriction_boun
         (Set.preimage_prodMap_prod_subset
           ((ContinuousLinearEquiv.refl ℝ _).toHomeomorph.preimage_singleton_subset_of_apply_eq
             (map_zero (ContinuousLinearEquiv.refl ℝ ((α : ↥(B \ I)) → E α))))
-          (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ hJB K))
+          (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ K))
         (finrank ℝ ((α : ↥(B \ I)) → E α) + q) := by
   subst hN hS
   rw [eqToHom_refl, Category.id_comp]
@@ -221,7 +221,7 @@ private theorem eqToHom_comp_localHomologyMap_comp_localHomologyRestriction_boun
   refine Eq.trans (congrArg (_ ≫ _ ≫ ·) (localHomologyMap_id _
     (S := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceSupportHom hIJ hJB _)
     (T := {(0 : (α : ↥(B \ I)) → E α)} ×ˢ
-      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ hJB _)
+      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ _)
     (singleton_zero_prod_deformationSliceZeroSupportHom
       𝒜.boundaryAtlas.toImplicitAtlasWithBoundary hIJ hJB _).subset _).symm) ?_
   rw [localHomologyProdSubtypeToSubtypeProdIso_hom]
@@ -245,7 +245,7 @@ theorem deformationSliceBoundaryLocalHomologyIso_hom_app_comp_localHomologyMap [
     (𝒜.deformationSliceBoundaryLocalHomologyIso k hIJ hJB ha hn).hom.app (op K) ≫
         (localHomologyMap (𝟙_ (ModuleCat.{w} k))
           (𝒜.isEmbedding_regLocusSliceBoundaryAtlasInclusion hIJ).toHomeomorph.symm.toContinuousMap
-          (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ hJB K) q ▷
+          (𝒜.preimage_regLocusSliceBoundaryAtlasInclusion_toHomeomorph_symm_subset hIJ K) q ▷
           ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) =
       localHomologyMap ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
           (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB).symm.toContinuousMap

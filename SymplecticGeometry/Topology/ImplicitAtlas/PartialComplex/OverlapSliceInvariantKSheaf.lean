@@ -22,7 +22,7 @@ they are the elements of `Hom(o, M(c(φ⁻¹ K)))` fixed by `Γ_J`, where `M` is
 of `Y_IJ` relative to its boundary where `regLocusDim I ≠ 0`, and Tau Ceti's orientation K-sheaf of
 `Y_IJ` where `regLocusDim I = 0`, and `g ∈ Γ_J` acts by `ψ ↦ a ∘ ψ ∘ τ(g⁻¹)`, `a` induced on local
 homology by the action of `g` on `Y_IJ` and `τ` the action on `o` through `Γ_J → Γ_I`. The compact
-`c(φ⁻¹ K)` is the support `L_K = deformationSliceZeroSupportHom hIJ hJB K` of the slice
+`c(φ⁻¹ K)` is the support `L_K = deformationSliceZeroSupportHom hIJ K` of the slice
 (`coe_map_properPreimage_regZeroSetOverlapFootprint`, in `PartialComplex/SliceSupportCompact.lean`).
 
 The isomorphisms compose `regZeroSetOverlapSliceVirtualRelBoundaryIso` (or, in dimension `0`,

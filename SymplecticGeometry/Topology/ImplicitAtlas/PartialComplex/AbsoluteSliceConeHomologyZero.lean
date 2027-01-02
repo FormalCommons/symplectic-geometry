@@ -88,7 +88,7 @@ def absolutePartialVirtualSliceComplexHomologyZeroIso [T2Space X]
     {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
     (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
     𝒜.absolutePartialVirtualSliceComplex k hIJ hJB ⋙ HomologicalComplex.homologyFunctor _ _ 0 ≅
-      𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a ⋙ lim :=
+      𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ a ⋙ lim :=
   haveI := Finset.initial_toFunctor_restrict₂MonoidHom Γ hJB
   𝒜.absolutePartialVirtualSliceComplexHomologyIso k hΓ hIJ hJB 0 ≪≫
     Functor.isoWhiskerRight (𝒜.deformationSliceRelativeConeHomologyActionIso k hIJ hJB ha hn)
@@ -109,7 +109,7 @@ theorem absolutePartialVirtualSliceComplexHomologyZeroIso_hom_app [T2Space X]
       (𝒜.absolutePartialVirtualSliceComplexHomologyIso k hΓ hIJ hJB 0).hom.app K ≫
         limMap ((𝒜.deformationSliceRelativeConeHomologyActionIso k hIJ hJB ha hn).hom.app K) ≫
         (Functor.Initial.limIso (Finset.restrict₂MonoidHom Γ hJB).toFunctor).hom.app
-          ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K) :=
+          ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ a).obj K) :=
   (rfl)
 
 /-- **`absolutePartialVirtualSliceComplexHomologyZeroIso` on sections.** At a compact set `K`,
@@ -123,7 +123,7 @@ theorem absolutePartialVirtualSliceComplexHomologyZeroIso_hom_app_π [T2Space X]
     {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
     (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ) :
     (𝒜.absolutePartialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
-        limit.π ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K)
+        limit.π ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ a).obj K)
           (SingleObj.star _) =
       HomologicalComplex.homologyMap
           (CochainComplex.mappingCone.map
@@ -159,7 +159,7 @@ theorem absolutePartialVirtualSliceComplexHomologyZeroIso_hom_app_π_assoc [T2Sp
     (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ)
     {Z : ModuleCat.{w} k} (h : _ ⟶ Z) :
     (𝒜.absolutePartialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
-        limit.π ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K)
+        limit.π ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ a).obj K)
           (SingleObj.star _) ≫ h =
       HomologicalComplex.homologyMap
           (CochainComplex.mappingCone.map
