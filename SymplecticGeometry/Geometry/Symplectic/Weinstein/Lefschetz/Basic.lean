@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 public import TauCeti.Geometry.Diffeomorphism.Sphere
 public import TauCeti.Geometry.Manifold.Morse.Basic
@@ -13,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Exact
 import Mathlib.Analysis.Normed.Module.Connected
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ZeroDimensional
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Exact
+import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Topology.Maps.Proper.LocallyCompact
 
@@ -48,6 +50,9 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
 
 * `SymplecticGeometry.IsVanishingCycle.comp_orthogonal`: reparametrizing a vanishing cycle by
   an orthogonal transformation of `Sᵏ` gives a vanishing cycle.
+* `SymplecticGeometry.IsStrongFilling.isVanishingCycle_toCompletion_comp`: an exact Lagrangian
+  sphere in the interior of a Liouville domain is a vanishing cycle of every Weinstein structure
+  on its completion, with the completion's form and field, that is negative on the sphere.
 * `SymplecticGeometry.IsVanishingCycle.exists_primitive`,
   `SymplecticGeometry.IsVanishingCycle.primitive_unique`: a vanishing cycle has a smooth
   primitive `h` with `L^*λ = dh`, unique up to a constant when `k ≥ 1`.
@@ -55,6 +60,11 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
   equivalence relation.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.isCompact_fibre`: the fibre
   `{f₀ ≤ 0}` is compact.
+* `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre`: in positive
+  dimension, the fibre `{f₀ ≤ 0}` is a compact space and a Weinstein domain, by
+  `SymplecticGeometry.IsWeinsteinStructure.compactSpace_sublevel` and
+  `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel` at the
+  regular value `0`.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.of_isEmpty`: with no vanishing
   cycles, the conditions on the fibre suffice.
 * `SymplecticGeometry.isAbstractWeinsteinLefschetzFibration_dim_zero_iff`: for `k = 0`, the
@@ -254,6 +264,49 @@ theorem OrthogonalReparamRel.isVanishingCycle_iff
 
 end VanishingCycle
 
+/-! ### Vanishing cycles from a Liouville domain -/
+
+section Completion
+
+variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
+
+/-- **Exact Lagrangian spheres of a Liouville domain are vanishing cycles of its completion.**
+Let `(W, σ, Y)` be a Liouville domain, `Ŵ` its completion with form `ω̂` and Liouville field `Ŷ`,
+and `G` a function making `(ω̂, Ŷ, G)` a Weinstein structure on `Ŵ`. Let `L : Sᵏ → W` be a smooth
+embedding into the interior of `W` that is an exact Lagrangian map for `-ι_Y σ` with primitive
+`g`, that is, `L` is Lagrangian and `L^*(ι_Y σ) = d(-g)`. If `G < 0` on the image of `L` in `Ŵ`,
+then that image is a vanishing cycle of `(ω̂, Ŷ, G)`. -/
+theorem IsStrongFilling.isVanishingCycle_toCompletion_comp (h : IsStrongFilling σ univ Y)
+    {G : h.Completion → ℝ} (hG : IsWeinsteinStructure h.completionForm h.completionField G)
+    {L : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → W}
+    (hL : IsSmoothEmbedding (𝓡 k) (𝓡∂ (n + 1)) ∞ L)
+    (hLint : ∀ x, L x ∈ (𝓡∂ (n + 1)).interior W)
+    {g : Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 → ℝ}
+    (hLg : h.isSymplectic.isNondegenerate.IsExactLagrangianMap (𝓡 k)
+      (-σ.interiorₗ h.fieldSection) L g)
+    (hG0 : ∀ x, G (h.toCompletion (L x)) < 0) :
+    IsVanishingCycle h.completionForm h.completionField G (h.toCompletion ∘ L) := by
+  have hemb := h.isSmoothEmbedding_toCompletion_comp hL hLint
+  -- The primitive `-ι_Ŷ ω̂` of the vanishing cycle is the primitive `λ̂` of the completion.
+  have hθ : -h.completionForm.interiorₗ hG.fieldSection = h.completionPrimitive := by
+    ext1
+    rw [NegMemClass.coe_neg, SmoothTwoForm.coe_interiorₗ, IsWeinsteinStructure.coe_fieldSection,
+      h.interior_completionField_completionForm, NegMemClass.coe_neg, neg_neg]
+  have : Nonempty (Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) :=
+    (NormedSpace.sphere_nonempty.mpr zero_le_one).to_subtype
+  refine ⟨hG, hemb, hG0, g, ?_⟩
+  rw [hθ]
+  exact hLg.comp_of_mpullback_eq hL.contMDiff h.contMDiff_toCompletion
+    h.mpullback_toCompletion_completionPrimitive
+    (by rw [h.mextDerivₗ_completionPrimitive, neg_neg])
+    (hemb.isImmersion.mfderiv_injective (by simp))
+    (hLg.isLagrangianMap.two_mul_finrank
+      (hL.isImmersion.mfderiv_injective (by simp) (Classical.arbitrary _)))
+
+end Completion
+
 /-! ### Abstract Weinstein Lefschetz fibrations -/
 
 section Fibration
@@ -329,6 +382,46 @@ theorem congr_orthogonalReparamRel (hF : IsAbstractWeinsteinLefschetzFibration �
 end IsAbstractWeinsteinLefschetzFibration
 
 end Fibration
+
+/-! ### The fibre as a Weinstein domain -/
+
+section Fibre
+
+variable {M₀ : Type*} [TopologicalSpace M₀]
+  [ChartedSpace (EuclideanSpace ℝ (Fin (2 * (k + 1)))) M₀]
+  [IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) (⊤ : ℕ∞) M₀]
+  {ω₀ : SmoothTwoForm 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) M₀}
+  {X₀ : (x : M₀) → TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1)))) x} {f₀ : M₀ → ℝ}
+  {m : ℕ} {L : Fin m → Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1 + 1))) 1 → M₀}
+
+/-- **The fibre is a Weinstein domain.** For an abstract Weinstein Lefschetz fibration whose
+fibre has positive dimension `2 (k + 1)`, the fibre `{f₀ ≤ 0}`, a manifold with boundary for
+Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` at the regular value `0`, with the
+pull-back of `ω₀` along the inclusion `ι`, the pull-back `x ↦ (dι_x)⁻¹ (X₀ x)` of `X₀`, the
+restriction of `f₀` and the level `0`, is a Weinstein domain of dimension `2 (k + 1)`; and the
+fibre, as a subtype, is a compact space.
+
+Milestone: *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`), the fibre in positive
+dimension is a compact Weinstein domain. -/
+theorem IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre
+    (hF : IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ L) :
+    letI := scalarRegularSublevelChartedSpace
+      (hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff.of_le (by simp)) hF.isRegularValue
+      (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1)
+    haveI := isManifold_scalarRegularSublevel hF.isRegularValue
+      (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1) (by simp)
+      hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff
+    CompactSpace {x | f₀ x ≤ 0} ∧ IsWeinsteinDomain
+      (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
+        hF.isRegularValue (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1)
+        (by simp) hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff) ω₀)
+      (VectorField.mpullback (𝓡∂ (2 * k + 1 + 1)) 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1))))
+        Subtype.val X₀)
+      (fun x : {x | f₀ x ≤ 0} ↦ f₀ x) 0 :=
+  ⟨hF.isWeinsteinStructure.compactSpace_sublevel 0,
+    hF.isWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel _ hF.isRegularValue⟩
+
+end Fibre
 
 /-! ### Dimension zero -/
 

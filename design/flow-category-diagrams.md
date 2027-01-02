@@ -8,7 +8,7 @@ milestones are:
 | Item | Declaration | File |
 |---|---|---|
 | *Flow category diagram* (`21FF4`, `C7JTZ@1`) | `FlowCategoryDiagram`, `FlowCategoryDiagram.EquivariantStructure` | `Basic.lean` |
-| *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | `FlowCategoryDiagram.ImplicitAtlas`, `FlowCategoryDiagram.ImplicitAtlas.CoherentOrientation` | `ImplicitAtlas.lean`, `Orientation.lean` |
+| *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | `FlowCategoryDiagram.ImplicitAtlas`, `FlowCategoryDiagram.ImplicitAtlas.CoherentOrientation` | `ImplicitAtlas/`, `Orientation.lean` |
 | *Coherent choices of virtual cycles: the resolution* (`9YXA1`, `ESXPA@1`) | `FlowCategoryDiagram.resolution`, `FlowCategoryDiagram.resolutionπ` | `Resolution.lean` |
 | *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | `FlowCategoryDiagram.resolutionπ_isTrivialFibration` | `Extension.lean` |
 | *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | `FlowCategoryDiagram.homology`, `FlowCategoryDiagram.homologyDescent`, `FlowCategoryDiagram.homologyDescent.uniqueIso` | `Homology.lean` |
@@ -391,7 +391,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | `Basic.lean` | flow category diagrams, equivariance, pullback, well-founded order on triples | 400 lines |
 | `Stratum/AtlasIndex.lean` | places of the factors of strata, the index sets of the atlases and their inclusions | 350 lines |
 | `Topology/Stratification/CornerChart.lean` | `IsCornerChartedOn`, charts onto a corner that read the strata off the positive coordinates | 150 lines |
-| `ImplicitAtlas.lean` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
+| `ImplicitAtlas/` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
 | `Orientation.lean` | coherent orientations | 300 lines |
 | `Augmented.lean` | vertex complexes with model chains, enlargement by fixed cycles, augmented complexes, their flow module structure, $s_*$ | 700 lines |
 | `Cofibrant/Basic.lean` | cofibrant flow modules, lifting lemmas | |
@@ -527,7 +527,7 @@ so that *Floer trajectories* can use them before any diagram exists.
   from the right starts at or after it, and a place starts strictly before
   it ends. The face and product inclusions commute with `inclusion`, by
   `Stratum.face_mono` and `Stratum.prod_le_prod`. The product inclusion is
-  `Sum.elim` of two maps, so that `ImplicitAtlas.lean` relabels the product
+  `Sum.elim` of two maps, so that `ImplicitAtlas/` relabels the product
   atlas of `CellLikeStratification.prod` along it and compares it with the
   subatlas through `CellLikeStratification.restrictAtlas` and
   `restrictCellLikeStratification`.
@@ -555,7 +555,7 @@ can use it too.
 - The example the predicate needs: a constant map to `PUnit` on
   `EuclideanSpace ℝ (Fin n)` is corner charted on `univ` with `n`
   (`isCornerChartedOn_const`), by the identity chart with `G` empty. The
-  empty diagram's atlas of `ImplicitAtlas.lean` satisfies the field
+  empty diagram's atlas of `ImplicitAtlas/` satisfies the field
   vacuously.
 
 ### `Basic.lean`
@@ -581,7 +581,7 @@ can use it too.
   [Pardon2016, Example 7.1.5], or the empty diagram, as the example that
   every new predicate needs.
 
-### `ImplicitAtlas.lean`
+### `ImplicitAtlas/`
 
 Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
 
@@ -842,7 +842,7 @@ Proposition 7.8.4 calls it a diagram of simplicial sets.
   `Transverse.lean`; the stratified virtual complexes and their
   quasi-isomorphism to the top strata (*Stratified virtual complexes*) for
   `Extension.lean`, its orientation data of cell-like stratified atlases
-  for `ImplicitAtlas.lean`, the boundary orientation data
+  for `ImplicitAtlas/`, the boundary orientation data
   `CellLikeStratification.Orientation.boundary` for `Orientation.lean`, and
   the product of virtual complexes `virtualComplexProdWith` with its
   associativity and enlargement for `Augmented.lean`; `IndexedChains`, its
@@ -865,7 +865,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 2. **Flow modules and strata.** `Module.lean` and the files under `Stratum/`.
    Blocked by 1.
 3. **Flow category diagrams.** `Basic.lean`. Blocked by 2.
-4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3,
+4. **Implicit atlases on a diagram.** `ImplicitAtlas/`. Blocked by 3,
    by 13, by 14 and by `CellLike/Orientation/Basic.lean` of *Stratified virtual
    complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by

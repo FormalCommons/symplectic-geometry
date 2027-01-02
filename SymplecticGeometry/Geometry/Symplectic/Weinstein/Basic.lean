@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Local
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Manifold.Flow.Complete
+public import TauCeti.Geometry.Manifold.IntegralCurve.Interior
 public import TauCeti.Geometry.Manifold.RegularValue.NormSq
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import SymplecticGeometry.Topology.Order.Sublevel
@@ -123,10 +124,10 @@ As in Cieliebak–Eliashberg, the field is part of the data, and not an existent
 gradient-like condition and Weinstein homotopies both mention it. The function is a plain
 `M → ℝ`, the representation that `SymplecticGeometry.IsSteinFunction` uses.
 
-For the pull-back, the form stays symplectic by Tau Ceti's
-`IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville by
-`TauCeti.IsLiouvilleVectorField.mpullback`, since `dΦ` carries it to `X`. The field stays
-complete because `Φ⁻¹` carries `X` to it
+For the pull-back, the form stays symplectic by
+`TauCeti.SmoothTwoForm.IsSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph`, and the field
+stays Liouville by `TauCeti.IsLiouvilleVectorField.mpullback`, since `dΦ` carries it to `X`.
+The field stays complete because `Φ⁻¹` carries `X` to it
 (`Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`,
 `MDifferentiable.isCompleteVectorField_of_surjective`); the function and the field remain
 generalized Morse and gradient-like by
@@ -401,7 +402,7 @@ theorem pullback (hW : IsWeinsteinStructure ω X f)
     IsWeinsteinStructure (SmoothForm.mpullback Φ Φ.contMDiff ω)
       (VectorField.mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) Φ X) (f ∘ Φ) := by
   have hsymp : SmoothTwoForm.IsSymplectic (SmoothForm.mpullback Φ Φ.contMDiff ω) :=
-    (Φ.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.surjective).2 hW.isSymplectic
+    hW.isSymplectic.isSymplectic_mpullback_of_isLocalDiffeomorph Φ.isLocalDiffeomorph
   have hX : ContMDiff 𝓘(ℝ, E') 𝓘(ℝ, E').tangent (⊤ : ℕ∞)
       (T% (VectorField.mpullback 𝓘(ℝ, E') 𝓘(ℝ, E) Φ X)) :=
     Φ.isLocalDiffeomorph.contMDiff_mpullback hW.contMDiff_field le_rfl
@@ -580,7 +581,7 @@ structure IsWeinsteinDomain (σ : SmoothTwoForm (𝓡∂ (n + 1)) W)
     IsGeneralizedMorse (EuclideanSpace ℝ (Fin (n + 1))) fun x : (𝓡∂ (n + 1)).interior W ↦ f x
   /-- On the interior, the field is gradient-like for the function. -/
   isGradientLike : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ f x)
-    fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1)))
+    ((𝓡∂ (n + 1)).restrictInterior Y)
 
 variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
   {f : W → ℝ} {c : ℝ}
@@ -595,7 +596,7 @@ theorem isWeinsteinDomain_iff :
         IsGeneralizedMorse (EuclideanSpace ℝ (Fin (n + 1)))
           (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) ∧
         IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ f x)
-          (fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1)))) :=
+          ((𝓡∂ (n + 1)).restrictInterior Y) :=
   ⟨fun h ↦ ⟨h.isStrongFilling, h.contMDiff, h.eq_of_mem_boundary, h.lt_of_mem_interior,
       h.mvfderiv_pos, h.isGeneralizedMorse, h.isGradientLike⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩⟩
@@ -738,7 +739,8 @@ theorem isWeinsteinDomain_scalarRegularSublevel {n : ℕ} (hn : finrank ℝ E = 
     exact hpos x hx
   · refine (congrArg (IsGradientLike _) (funext fun x ↦ ?_)).mpr
       (hW.isGradientLike.mpullback hΦ.contMDiff fun x ↦ (hΦ x).isInvertible_mfderiv (by simp))
-    rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hdΦ]
+    rw [ModelWithCorners.restrictInterior_apply, VectorField.mpullback_apply,
+      VectorField.mpullback_apply, hdΦ]
     -- The two sides are typed in `TangentSpace 𝓘(ℝ, ℝⁿ⁺¹) x` and `TangentSpace (𝓡∂ (n + 1)) x`,
     -- which are both `ℝⁿ⁺¹`.
     rfl

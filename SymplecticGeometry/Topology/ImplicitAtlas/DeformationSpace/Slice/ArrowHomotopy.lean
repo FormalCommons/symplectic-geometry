@@ -1,0 +1,412 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.Basic
+public import SymplecticGeometry.LinearAlgebra.Pi
+public import TauCeti.Topology.OpenPartialHomeomorph.ZeroSlice
+public import Mathlib.Topology.UnitInterval
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
+import TauCeti.Topology.Compactness.Compact
+import TauCeti.Topology.Constructions.Pi
+
+/-!
+# The homotopy of slices along an arrow
+
+Let `𝒜` be an implicit atlas with boundary and `I ⊆ I' ⊆ J' ⊆ J ⊆ B` finite sets of indices. The
+slice `E_(B ∖ I) × Y_IJ → D_(I,J,B)` at `t = 1_I` (`deformationSlice`), followed by the
+comparison map `D_(I,J,B) → D_(I',J',B)` (Tau Ceti's `deformationMap`), lands in the face
+`t_(I' ∖ I) = 0` of `D_(I',J',B)`. This file moves it, near a point of the slice, to the slice of
+`D_(I',J',B)` at `t = 1_(I')`, by pushing the parameters `t_(I' ∖ I)` from `0` to `1`.
+
+The normal direction is read in a chart. Write `C = ψ_(I'J')⁻¹(Y_(II'))` for the points of the
+slice `Y_(I'J')` over the slice `Y_(II')`: these are the points of `Y_(IJ')` inside `Y_(I'J')`
+(`preimage_regLocusSliceFootprint_regLocusSlice`). Let `e : Y_(I'J') ⇀ E_(I' ∖ I) × H` be an
+open partial homeomorphism that cuts out `C` by the vanishing of its first coordinate, and whose
+first coordinate is the obstruction `s_(I' ∖ I) ∘ ψ_(I'J')`: a normal slice chart of the normal
+coordinate of `isNormalCoordinate_kuranishiSdiff_comp_regLocusSliceFootprint`, through
+`SymplecticGeometry.IsNormalSliceChart.fst_eq` and
+`SymplecticGeometry.IsNormalSliceChart.mem_iff_fst_eq_zero`. Tau Ceti's chart
+`n = e.zeroSliceProdChart hC`, `n(v, c) = e⁻¹(v, (e c).2)`, then moves a point `c` of `C` in the
+normal direction `v ∈ E_(I' ∖ I)`, with `s_(I' ∖ I)(n(v, c)) = v` and `n(0, c) = c`.
+
+For `x ∈ Y_IJ`, the point `ψ_(J'J)(x)` lies in `C`: it is `regLocusSliceFootprintRestrict`
+followed by `regLocusSlicePreimageHomeomorph`. Split
+`f ∈ F = E_(B ∖ I)` as `(f|_(B ∖ I'), f_(I' ∖ I))` by `LinearEquiv.piFinsetSdiffSdiff`, and put
+`y_λ = n(λ f_(I' ∖ I), ψ_(J'J)(x))` for `λ ∈ [0, 1]`.
+
+* `deformationArrowSliceDomain`: the set `N_e` of the `(f, x) ∈ F × Y_IJ` for which
+  `(λ f_(I' ∖ I), ψ_(J'J)(x))` lies in the source of `n` for every `λ ∈ [0, 1]`. It is open
+  (`isOpen_deformationArrowSliceDomain`, by Tau Ceti's tube lemma `isOpen_forall_prodMk_mem`,
+  since `[0, 1]` is compact) and contains `(0, x)` exactly when `ψ_(J'J)(x)` lies in the source
+  of `e` (`mk_zero_mem_deformationArrowSliceDomain_iff`).
+  The source of `n` need not be star-shaped in its first factor, so asking for the whole segment
+  is needed.
+* `deformationArrowSliceHomotopy : C(unitInterval × N_e, D_(I',J',B))`,
+  `(λ, f, x) ↦ (f + s_I(y_λ), 1_I + λ 1_(I' ∖ I), y_λ)`, with `f` extended by zero on `I`
+  (`val_deformationArrowSliceHomotopy_apply`). It lies in `D_(I',J',B)` since
+  `s_α(y_λ) = λ f_α` for `α ∈ I' ∖ I` (`kuranishi_deformationArrowSliceHomotopy`), and `y_λ` lies
+  over `X_(I')^reg`, or over `X_I^reg` when `λ = 0`, where `y_0 = ψ_(J'J)(x)`
+  (`val_deformationArrowSliceHomotopy_zero_snd_snd`).
+  The proofs use the facts about Tau Ceti's chart `n` in
+  `SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice`: on its source, `n` lands in the
+  source of `e` and keeps the first coordinate of `e`.
+* `deformationArrowSliceChart : C(N_e, E_(B ∖ I') × Y_(I'J'))`,
+  `(f, x) ↦ (f|_(B ∖ I'), n(f_(I' ∖ I), ψ_(J'J)(x)))`.
+* `deformationArrowSliceHomotopy_zero`: at `λ = 0` the homotopy is the comparison map after the
+  slice of `(I, J)`, since `y_0 = ψ_(J'J)(x)` and `s_I ∘ ψ_(J'J) = s_I` on the domain of
+  `ψ_(J'J)`.
+* `deformationArrowSliceHomotopy_one`: at `λ = 1` it is the slice of `(I', J')` after
+  `deformationArrowSliceChart`.
+
+The homotopy is not equivariant. It serves to compare the local homology of the slices of
+`(I, J)` and of `(I', J')` along the comparison map, before invariants are taken.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.1
+  (the deformation spaces and their comparison maps).
+-/
+
+public section
+
+noncomputable section
+
+open Set Topology
+
+universe w
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+open ImplicitAtlas ImplicitAtlas.Core
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+  {I I' J' J B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+
+variable {H : Type*} [TopologicalSpace H]
+  (e : OpenPartialHomeomorph (𝒜.regLocusSlice hI'J') (((α : ↥(I' \ I)) → E α) × H))
+  (hC : ∀ y ∈ e.source, y ∈ 𝒜.regLocusSliceFootprint hI'J' ⁻¹' 𝒜.regLocusSlice hII' ↔
+    (e y).1 = 0)
+  [Nonempty (𝒜.regLocusSliceFootprint hI'J' ⁻¹' 𝒜.regLocusSlice hII')]
+
+/-- The set `N_e ⊆ E_(B ∖ I) × Y_IJ` of the pairs `(f, x)` for which the chart
+`n = e.zeroSliceProdChart hC` is defined at `(λ f_(I' ∖ I), ψ_(J'J)(x))` for every `λ ∈ [0, 1]`,
+where `f_(I' ∖ I)` is the second component of the splitting of `f` by
+`LinearEquiv.piFinsetSdiffSdiff`. -/
+def deformationArrowSliceDomain :
+    Set (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice (hII'.trans (hI'J'.trans hJ'J))) :=
+  {p | ∀ t : unitInterval, ((t : ℝ) • (LinearEquiv.piFinsetSdiffSdiff ℝ E hII'
+      (hI'J'.trans (hJ'J.trans hJB)) p.1).2, 𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+        (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J p.2)) ∈
+    (e.zeroSliceProdChart hC).source}
+
+variable {𝒜 hII' hI'J' hJ'J hJB e hC}
+
+theorem mem_deformationArrowSliceDomain
+    {p : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice (hII'.trans (hI'J'.trans hJ'J))} :
+    p ∈ 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC ↔
+      ∀ t : unitInterval, ((t : ℝ) • (LinearEquiv.piFinsetSdiffSdiff ℝ E hII'
+        (hI'J'.trans (hJ'J.trans hJB)) p.1).2, 𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+          (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J p.2)) ∈
+      (e.zeroSliceProdChart hC).source :=
+  Iff.rfl
+
+omit [Nonempty (𝒜.regLocusSliceFootprint hI'J' ⁻¹' 𝒜.regLocusSlice hII')] in
+variable (𝒜 hII' hI'J' hJ'J hJB) in
+/-- The map `((f, x), λ) ↦ (λ f_(I' ∖ I), ψ_(J'J)(x))`, whose values at `N_e × [0, 1]` lie in the
+source of the chart, is continuous. -/
+private theorem continuous_arrowSliceChartArg :
+    Continuous fun q : (((α : ↥(B \ I)) → E α) ×
+        𝒜.regLocusSlice (hII'.trans (hI'J'.trans hJ'J))) × unitInterval ↦
+      ((q.2 : ℝ) • (LinearEquiv.piFinsetSdiffSdiff ℝ E hII' (hI'J'.trans (hJ'J.trans hJB))
+        q.1.1).2, 𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+          (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J q.1.2)) :=
+  ((continuous_subtypeVal.comp continuous_snd).smul
+    ((LinearMap.continuous_of_finiteDimensional (LinearEquiv.piFinsetSdiffSdiff ℝ E hII'
+      (hI'J'.trans (hJ'J.trans hJB))).toLinearMap).snd.comp continuous_fst.fst)).prodMk
+    ((𝒜.regLocusSlicePreimageHomeomorph hII' hI'J').continuous.comp
+      ((𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J).continuous.comp
+        continuous_fst.snd))
+
+variable (𝒜 hII' hI'J' hJ'J hJB e hC) in
+/-- The set `N_e` is open: the pairs `((f, x), λ)` with `(λ f_(I' ∖ I), ψ_(J'J)(x))` in the
+source of the chart form an open set, and `[0, 1]` is compact. -/
+theorem isOpen_deformationArrowSliceDomain :
+    IsOpen (𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :=
+  isOpen_forall_prodMk_mem (ι := id) continuous_id
+    ((e.zeroSliceProdChart hC).open_source.preimage
+      (continuous_arrowSliceChartArg 𝒜 hII' hI'J' hJ'J hJB))
+
+/-- The set `N_e` contains `(0, x)` exactly when `ψ_(J'J)(x)` lies in the source of `e`. -/
+theorem mk_zero_mem_deformationArrowSliceDomain_iff
+    {x : 𝒜.regLocusSlice (hII'.trans (hI'J'.trans hJ'J))} :
+    (0, x) ∈ 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC ↔
+      (𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+        (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J x) : 𝒜.regLocusSlice hI'J') ∈
+        e.source := by
+  simp only [mem_deformationArrowSliceDomain, map_zero, Prod.snd_zero, smul_zero]
+  exact ⟨fun h ↦ ((e.mem_zeroSliceProdChart_source hC).1 (h 0)).1,
+    fun h _ ↦ e.mk_zero_mem_zeroSliceProdChart_source hC h⟩
+
+/-- The point of the slice `Y_(I'J')` of the homotopy at `(λ, (f, x))`:
+`y_λ = n(λ f_(I' ∖ I), ψ_(J'J)(x))`. -/
+private def arrowSlicePoint
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.regLocusSlice hI'J' :=
+  e.zeroSliceProdChart hC ((q.1 : ℝ) • (LinearEquiv.piFinsetSdiffSdiff ℝ E hII'
+    (hI'J'.trans (hJ'J.trans hJB)) q.2.val.1).2,
+    𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+      (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J q.2.val.2))
+
+private theorem continuous_arrowSlicePoint :
+    Continuous (arrowSlicePoint (𝒜 := 𝒜) (hII' := hII') (hI'J' := hI'J') (hJ'J := hJ'J)
+      (hJB := hJB) (e := e) (hC := hC)) :=
+  (e.zeroSliceProdChart hC).continuousOn.comp_continuous
+    ((continuous_arrowSliceChartArg 𝒜 hII' hI'J' hJ'J hJB).comp
+      ((continuous_subtypeVal.comp continuous_snd).prodMk continuous_fst))
+    fun q ↦ q.2.property q.1
+
+/-- At `λ = 0`, `y_0 = ψ_(J'J)(x)`. -/
+private theorem arrowSlicePoint_zero
+    (p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    arrowSlicePoint (0, p) = 𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+      (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J p.val.2) := by
+  have h := p.property 0
+  rw [Set.Icc.coe_zero, zero_smul] at h
+  rw [arrowSlicePoint, Set.Icc.coe_zero, zero_smul]
+  exact e.zeroSliceProdChart_mk_zero hC ((e.mem_zeroSliceProdChart_source hC).1 h).1
+
+variable (hfst : ∀ y ∈ e.source,
+  (e y).1 = kuranishiSdiff 𝒜.kuranishi I I' (𝒜.regLocusSliceFootprint hI'J' y))
+include hfst
+
+/-- At `α ∈ I' ∖ I`, the obstruction of `y_λ` is `λ f_α`. -/
+private theorem kuranishi_arrowSlicePoint
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) (α : J')
+    (hαI' : α.val ∈ I') (hαI : α.val ∉ I) :
+    𝒜.kuranishi J' α (arrowSlicePoint q : T J') =
+      (q.1 : ℝ) • q.2.val.1 ⟨α, Finset.mem_sdiff.2 ⟨hJB (hJ'J α.property), hαI⟩⟩ := by
+  have hq := q.2.property q.1
+  have h := congrFun ((e.apply_zeroSliceProdChart_fst hC hq).symm.trans
+    (hfst _ (e.zeroSliceProdChart_apply_mem_source hC hq))) ⟨α, Finset.mem_sdiff.2 ⟨hαI', hαI⟩⟩
+  simp only [Pi.smul_apply, LinearEquiv.snd_piFinsetSdiffSdiff_apply, kuranishiSdiff_apply,
+    coe_regLocusSliceFootprint_apply, 𝒜.kuranishi_footprintMap] at h
+  exact h.symm
+/-- The point `(f + s_I(y_λ), 1_I + λ 1_(I' ∖ I), y_λ)` lies in `D_(I',J',B)`. -/
+private theorem arrowSliceTriple_mem_deformationSpace
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    ((fun α : B ↦ if h : α.val ∈ I then
+          𝒜.kuranishi J' ⟨α, hI'J' (hII' h)⟩ (arrowSlicePoint q : T J')
+        else q.2.val.1 ⟨α, Finset.mem_sdiff.2 ⟨α.property, h⟩⟩),
+      Finset.extendByZero₂ (π := fun _ ↦ ℝ) B
+        (fun α : I' ↦ if α.val ∈ I then (1 : ℝ) else (q.1 : ℝ)),
+      (arrowSlicePoint q : T J')) ∈ 𝒜.deformationSpace I' (hJ'J.trans hJB) := by
+  obtain ⟨hzero, hreg⟩ := 𝒜.mem_regLocusSlice.1 (arrowSlicePoint q).property
+  have ht : ∀ α : I', 0 ≤ if α.val ∈ I then (1 : ℝ) else (q.1 : ℝ) := fun α ↦ by
+    split_ifs
+    · exact zero_le_one
+    · exact q.1.property.1
+  have hs : ∀ α : J', 𝒜.kuranishi J' α (arrowSlicePoint q : T J') =
+      Finset.extendByZero₂ (π := fun _ ↦ ℝ) B
+        (fun α : I' ↦ if α.val ∈ I then (1 : ℝ) else (q.1 : ℝ)) ⟨α, hJ'J.trans hJB α.property⟩ •
+      (if h : α.val ∈ I then 𝒜.kuranishi J' ⟨α, hI'J' (hII' h)⟩ (arrowSlicePoint q : T J')
+        else q.2.val.1 ⟨α, Finset.mem_sdiff.2 ⟨hJB (hJ'J α.property), h⟩⟩) := fun α ↦ by
+    by_cases hαI' : α.val ∈ I'
+    · rw [Finset.extendByZero₂_of_mem (π := fun _ ↦ ℝ) (i := ⟨α.val, hJB (hJ'J α.property)⟩) _ hαI']
+      by_cases hαI : α.val ∈ I
+      · simp [hαI]
+      · simp only [hαI, ↓reduceIte, ↓reduceDIte]
+        exact kuranishi_arrowSlicePoint hfst q α hαI' hαI
+    · rw [Finset.extendByZero₂_of_notMem (π := fun _ ↦ ℝ)
+        (i := ⟨α.val, hJB (hJ'J α.property)⟩) _ hαI', zero_smul]
+      exact mem_kuranishiZeroSet.1 hzero α hαI'
+  refine mem_deformationSpace_of_footprintMap_mem hI'J' (hJ'J.trans hJB)
+    (fun α ↦ Finset.extendByZero₂_nonneg (π := fun _ ↦ ℝ) ht α)
+    (fun α h ↦ Finset.extendByZero₂_of_notMem _ _ h) hs ?_
+  rcases eq_or_lt_of_le q.1.property.1 with h0 | hpos
+  · -- At `λ = 0` the positive indices are `I`, and `y_0 = ψ_(J'J)(x)` lies over `X_I^reg`.
+    have hS : positiveIndices (Finset.extendByZero₂ (π := fun _ ↦ ℝ) B
+        (fun α : I' ↦ if α.val ∈ I then (1 : ℝ) else (q.1 : ℝ))) = I := by
+      ext α
+      simp only [mem_positiveIndices, Finset.extendByZero₂_pos_iff (π := fun _ ↦ ℝ), ← h0]
+      refine ⟨fun ⟨_, h, hα⟩ ↦ ?_, fun h ↦ ⟨hJB (hJ'J (hI'J' (hII' h))), hII' h, by simp [h]⟩⟩
+      by_contra hαI
+      simp [hαI] at hα
+    have hy0 := arrowSlicePoint_zero q.2
+    rw [show ((0 : unitInterval), q.2) = q from Prod.ext (Subtype.ext h0) rfl] at hy0
+    have hmem : (arrowSlicePoint q : 𝒜.regLocus J') ∈ 𝒜.regLocusSlice (hII'.trans hI'J') := by
+      rw [hy0, coe_regLocusSlicePreimageHomeomorph_apply, coe_inclusion]
+      exact (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J q.2.val.2).property
+    obtain ⟨hIJ', hregI⟩ := 𝒜.mem_regLocusSlice.1 hmem
+    exact (𝒜.footprintMap_mem_regLocus_congr _ (hII'.trans hI'J') _ hIJ' hS).2 hregI
+  · -- For `λ > 0` the positive indices are `I'`, and `y_λ` lies in the slice over `X_(I')^reg`.
+    have hS : positiveIndices (Finset.extendByZero₂ (π := fun _ ↦ ℝ) B
+        (fun α : I' ↦ if α.val ∈ I then (1 : ℝ) else (q.1 : ℝ))) = I' := by
+      ext α
+      simp only [mem_positiveIndices, Finset.extendByZero₂_pos_iff (π := fun _ ↦ ℝ)]
+      refine ⟨fun ⟨_, h, _⟩ ↦ h, fun h ↦ ⟨hJB (hJ'J (hI'J' h)), h, ?_⟩⟩
+      split_ifs
+      · exact one_pos
+      · exact hpos
+    exact (𝒜.footprintMap_mem_regLocus_congr _ hI'J' _ hzero hS).2 hreg
+
+variable (𝒜 hII' hI'J' hJ'J hJB e hC) in
+/-- **The homotopy of slices along an arrow.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and a chart `e` of
+`Y_(I'J')` that cuts out `C = ψ_(I'J')⁻¹(Y_(II'))` by its first coordinate
+`s_(I' ∖ I) ∘ ψ_(I'J')`, the continuous map `[0, 1] × N_e → D_(I',J',B)`,
+`(λ, f, x) ↦ (f + s_I(y_λ), 1_I + λ 1_(I' ∖ I), y_λ)` with
+`y_λ = n(λ f_(I' ∖ I), ψ_(J'J)(x))`, `n = e.zeroSliceProdChart hC`, and `f` extended by zero on
+`I`. -/
+def deformationArrowSliceHomotopy :
+    C(unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC,
+      𝒜.deformationSpace I' (hJ'J.trans hJB)) where
+  toFun q := ⟨_, arrowSliceTriple_mem_deformationSpace hfst q⟩
+  continuous_toFun := by
+    have hy : Continuous fun q : unitInterval ×
+        𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC ↦ (arrowSlicePoint q : T J') :=
+      continuous_subtypeVal.comp (continuous_subtypeVal.comp continuous_arrowSlicePoint)
+    refine (Continuous.prodMk (continuous_pi fun α ↦ ?_) (((Finset.continuous_extendByZero₂
+      (π := fun _ ↦ ℝ) B).comp (continuous_pi fun α ↦ ?_)).prodMk hy)).subtype_mk _
+    · by_cases hα : α.val ∈ I
+      · simp only [hα, ↓reduceDIte]
+        exact (𝒜.continuous_kuranishi J' _).comp hy
+      · simp only [hα, ↓reduceDIte]
+        exact (continuous_apply _).comp (continuous_subtypeVal.comp continuous_snd).fst
+    · by_cases hα : α.val ∈ I
+      · simp only [hα, ↓reduceIte]
+        exact continuous_const
+      · simp only [hα, ↓reduceIte]
+        exact continuous_subtypeVal.comp continuous_fst
+
+
+/-- The homotopy of slices along an arrow sends `(λ, f, x)` to the point `(e, t, y_λ)` of
+`D_(I',J',B)` with `e_α = s_α(y_λ)` for `α ∈ I`, `e_α = f_α` for `α ∈ B ∖ I`, and `t` equal to
+`1` on `I`, to `λ` on `I' ∖ I` and to `0` off `I'`, where
+`y_λ = n(λ f_(I' ∖ I), ψ_(J'J)(x))`. -/
+theorem val_deformationArrowSliceHomotopy_apply
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    (𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst q).val =
+      (fun α : B ↦ if h : α.val ∈ I then
+          𝒜.kuranishi J' ⟨α, hI'J' (hII' h)⟩ (e.zeroSliceProdChart hC ((q.1 : ℝ) •
+            (LinearEquiv.piFinsetSdiffSdiff ℝ E hII' (hI'J'.trans (hJ'J.trans hJB)) q.2.val.1).2,
+            𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+              (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J q.2.val.2)) : T J')
+        else q.2.val.1 ⟨α, Finset.mem_sdiff.2 ⟨α.property, h⟩⟩,
+        Finset.extendByZero₂ (π := fun _ ↦ ℝ) B
+          (fun α : I' ↦ if α.val ∈ I then (1 : ℝ) else (q.1 : ℝ)),
+        (e.zeroSliceProdChart hC ((q.1 : ℝ) •
+            (LinearEquiv.piFinsetSdiffSdiff ℝ E hII' (hI'J'.trans (hJ'J.trans hJB)) q.2.val.1).2,
+            𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+              (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J q.2.val.2)) : T J')) :=
+  (rfl)
+
+/-- For `α ∈ I' ∖ I`, the obstruction `s_α` of the point `y_λ` of the homotopy of slices along an
+arrow at `(λ, f, x)` is `λ f_α`. -/
+theorem kuranishi_deformationArrowSliceHomotopy
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) (α : J')
+    (hαI' : α.val ∈ I') (hαI : α.val ∉ I) :
+    𝒜.kuranishi J' α (𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst q).val.2.2 =
+      (q.1 : ℝ) • q.2.val.1 ⟨α, Finset.mem_sdiff.2 ⟨hJB (hJ'J α.property), hαI⟩⟩ :=
+  kuranishi_arrowSlicePoint hfst q α hαI' hαI
+
+/-- At `λ = 0`, the point `y_0` of the homotopy of slices along an arrow at `(f, x)` is
+`ψ_(J'J)(x)`. -/
+theorem val_deformationArrowSliceHomotopy_zero_snd_snd
+    (p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    (𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (0, p)).val.2.2 =
+      ((𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J p.val.2 : 𝒜.regLocus J') :
+        T J') := by
+  have h := congrArg (fun y : 𝒜.regLocusSlice hI'J' ↦ (y : T J')) (arrowSlicePoint_zero p)
+  simp only [arrowSlicePoint, coe_regLocusSlicePreimageHomeomorph_apply, coe_inclusion] at h
+  rw [val_deformationArrowSliceHomotopy_apply]
+  exact h
+
+omit hfst in
+variable (𝒜 hII' hI'J' hJ'J hJB e hC) in
+/-- The map `N_e → E_(B ∖ I') × Y_(I'J')`, `(f, x) ↦ (f|_(B ∖ I'), n(f_(I' ∖ I), ψ_(J'J)(x)))`,
+with `f` split by `LinearEquiv.piFinsetSdiffSdiff` and `n = e.zeroSliceProdChart hC`. -/
+def deformationArrowSliceChart :
+    C(𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC,
+      ((α : ↥(B \ I')) → E α) × 𝒜.regLocusSlice hI'J') where
+  toFun p := ((LinearEquiv.piFinsetSdiffSdiff ℝ E hII' (hI'J'.trans (hJ'J.trans hJB)) p.val.1).1,
+    arrowSlicePoint (1, p))
+  continuous_toFun :=
+    ((LinearMap.continuous_of_finiteDimensional (LinearEquiv.piFinsetSdiffSdiff ℝ E hII'
+      (hI'J'.trans (hJ'J.trans hJB))).toLinearMap).fst.comp continuous_subtypeVal.fst).prodMk
+      (continuous_arrowSlicePoint.comp (continuous_const.prodMk continuous_id))
+
+omit hfst in
+theorem deformationArrowSliceChart_apply
+    (p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC p =
+      ((LinearEquiv.piFinsetSdiffSdiff ℝ E hII' (hI'J'.trans (hJ'J.trans hJB)) p.val.1).1,
+        e.zeroSliceProdChart hC
+          ((LinearEquiv.piFinsetSdiffSdiff ℝ E hII' (hI'J'.trans (hJ'J.trans hJB)) p.val.1).2,
+          𝒜.regLocusSlicePreimageHomeomorph hII' hI'J'
+            (𝒜.regLocusSliceFootprintRestrict (hII'.trans hI'J') hJ'J p.val.2))) := by
+  rw [deformationArrowSliceChart, ContinuousMap.coe_mk, arrowSlicePoint, Set.Icc.coe_one,
+    one_smul]
+
+/-- **The homotopy starts at the arrow.** At `λ = 0`, the homotopy of slices along an arrow is
+the comparison map `D_(I,J,B) → D_(I',J',B)` (Tau Ceti's `deformationMap`, with `B' = B`) after
+the slice `deformationSlice` of `(I, J)`. -/
+theorem deformationArrowSliceHomotopy_zero
+    (p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (0, p) =
+      𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
+        (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB p.val) 0 := by
+  have hy := val_deformationArrowSliceHomotopy_zero_snd_snd hfst p
+  simp only [val_deformationArrowSliceHomotopy_apply, coe_regLocusSliceFootprintRestrict_apply,
+    coe_regLocusSliceFootprint_apply] at hy
+  refine Subtype.ext (Prod.ext (funext fun α ↦ ?_) (Prod.ext (funext fun α ↦ ?_) ?_))
+  · rw [val_deformationArrowSliceHomotopy_apply, val_deformationMap_fst_of_mem _ _ α α.property,
+      val_deformationSlice_apply]
+    by_cases hα : α.val ∈ I
+    · simp only [hα, ↓reduceDIte, hy, 𝒜.kuranishi_footprintMap]
+    · simp [hα]
+  · rw [val_deformationMap_snd_fst_of_mem _ _ α α.property, val_deformationSlice_apply]
+    by_cases hα : α.val ∈ I
+    · simp [val_deformationArrowSliceHomotopy_apply, hα, hII' hα]
+    · simp only [val_deformationArrowSliceHomotopy_apply, Icc.coe_zero, zero_smul,
+        OpenPartialHomeomorph.zeroSliceProdChart_apply, Subtype.coe_eta, hα, not_false_eq_true,
+        Finset.extendByZero₂_of_notMem]
+      exact Finset.extendByZero₂_eq_zero_of_forall (u := I) (fun β hβ ↦ by simp [hβ]) hα
+  · rw [val_deformationMap_snd_snd, val_deformationArrowSliceHomotopy_apply]
+    exact hy.trans (congrArg (𝒜.footprintMap hJ'J) (Subtype.ext
+      (by simp [val_deformationSlice_apply])))
+
+/-- **The homotopy ends at the slice of `(I', J')`.** At `λ = 1`, the homotopy of slices along an
+arrow is the slice `deformationSlice` of `(I', J')` after `deformationArrowSliceChart`. -/
+theorem deformationArrowSliceHomotopy_one
+    (p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (1, p) =
+      𝒜.deformationSlice hI'J' (hJ'J.trans hJB)
+        (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC p) := by
+  refine Subtype.ext (Prod.ext (funext fun α ↦ ?_) (Prod.ext (funext fun α ↦ ?_) ?_))
+  · rw [val_deformationArrowSliceHomotopy_apply, val_deformationSlice_apply,
+      deformationArrowSliceChart_apply]
+    by_cases hα : α.val ∈ I
+    · simp [hα, hII' hα]
+    · by_cases hα' : α.val ∈ I'
+      · have h := kuranishi_deformationArrowSliceHomotopy hfst (1, p) ⟨α, hI'J' hα'⟩ hα' hα
+        simp only [val_deformationArrowSliceHomotopy_apply, Set.Icc.coe_one, one_smul] at h
+        simp only [hα, hα', ↓reduceDIte, h]
+      · simp [hα, hα']
+  · rw [val_deformationSlice_apply]
+    by_cases hα : α.val ∈ I'
+    · simp [val_deformationArrowSliceHomotopy_apply, hα]
+    · simp [val_deformationArrowSliceHomotopy_apply, hα]
+  · rw [val_deformationSlice_apply, val_deformationArrowSliceHomotopy_apply,
+      deformationArrowSliceChart_apply, Set.Icc.coe_one, one_smul]
+
+end TauCeti.ImplicitAtlasWithBoundary

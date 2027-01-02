@@ -81,7 +81,7 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     (hφ : IsGeneralizedMorse (EuclideanSpace ℝ (Fin (n + 1)))
       fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
     (hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
-      fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1)))) :
+      ((𝓡∂ (n + 1)).restrictInterior Y)) :
     ∃ f : W → ℝ, ∃ c : ℝ, IsWeinsteinDomain σ Y f c ∧ ∃ a > 0, (∀ x, H x < a → f x = φ x) ∧
       ∀ x ∈ criticalPoints (𝓡 (n + 1)) (fun x : (𝓡∂ (n + 1)).interior W ↦ f x), H x < a := by
   have hS := (𝓡∂ (n + 1)).isOpenEmbedding_subtypeVal_interior W
@@ -131,10 +131,9 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     hps.add ((hχs.comp_contMDiff hhs).mul ((contMDiff_const.add hhs).sub hps))
   -- The field on the interior is continuous.
   have hYc : ContMDiff (𝓡 (n + 1)) (𝓡 (n + 1)).tangent 0
-      (fun y ↦ (⟨y, Y y⟩ : TangentBundle (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W))) :=
-    ((𝓡∂ (n + 1)).contMDiff_restrictInterior
-      (hσ.isOutwardPointingField.contMDiff.of_le (by simp))).congr fun y ↦ by
-        rw [ModelWithCorners.restrictInterior_apply]
+      (fun y ↦ (⟨y, (𝓡∂ (n + 1)).restrictInterior Y y⟩ :
+        TangentBundle (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W))) :=
+    (𝓡∂ (n + 1)).contMDiff_restrictInterior (hσ.isOutwardPointingField.contMDiff.of_le (by simp))
   -- Where `H ≥ w`, the field increases `f`.
   have hdF {x : (𝓡∂ (n + 1)).interior W} (hx : w ≤ H x) :
       0 < mvfderiv (𝓡 (n + 1)) F x (Y x) := by
@@ -146,7 +145,10 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
         ((hH x).mdifferentiableAt (by simp))) (Y x))).trans (hHY x (hw.le.trans hx))
     have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) ≠ 0 := fun h0 ↦
       one_ne_zero (hdh.symm.trans (congrArg _ h0) |>.trans (map_zero _))
-    have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) := hφY.mvfderiv_apply_pos_of_ne_zero hY0
+    have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) := by
+      have := hφY.mvfderiv_apply_pos_of_ne_zero (x := x)
+        (by rwa [ModelWithCorners.restrictInterior_apply])
+      rwa [ModelWithCorners.restrictInterior_apply] at this
     have hχd : DifferentiableAt ℝ χ (h x) := hχs.differentiable (by simp) (h x)
     have hdu : mvfderiv (𝓡 (n + 1)) (fun y ↦ χ (h y)) x =
         deriv χ (h x) • mvfderiv (𝓡 (n + 1)) h x :=
@@ -209,7 +211,9 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
   · refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
     rcases lt_or_ge (H x) w with hx | hx
     · exact (hφY.isGradientLikeAt x).congr_of_eventuallyEq (hFp hx)
-    · exact isGradientLikeAt_of_mvfderiv_apply_pos ((hFs x).of_le (by simp)) (hYc x) (hdF hx)
+    · refine isGradientLikeAt_of_mvfderiv_apply_pos ((hFs x).of_le (by simp)) (hYc x) ?_
+      rw [ModelWithCorners.restrictInterior_apply]
+      exact hdF hx
 
 end IsStrongFilling
 

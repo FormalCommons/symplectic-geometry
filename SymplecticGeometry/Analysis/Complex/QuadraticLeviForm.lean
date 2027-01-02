@@ -15,21 +15,33 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import TauCeti.Analysis.Complex.LeviForm.Laplacian
 
 /-!
-# The squared norm on `ι → ℂ`
+# The squared norm on `ι → ℂ`, and the Levi form of radial functions
+
+On a complex inner product space `E`, `TauCeti.leviForm_comp_norm_sq_apply` gives the Levi form of
+a radial function: for `φ : ℝ → ℝ` of class `C²` at `s = ‖x‖²`, the Levi form of `z ↦ φ ‖z‖²`
+at `x` is `φ'(s) ⟪v, w⟫ + φ''(s) ⟪v, x⟫ ⟪x, w⟫`, by the chain rule
+`TauCeti.leviForm_scalar_comp_apply`, the Levi form `TauCeti.leviForm_norm_sq` of `‖·‖²` and its
+complex differential `TauCeti.extendRCLike_fderiv_norm_sq`. Its proof follows that of Tau Ceti's
+`TauCeti.leviForm_neg_log_one_sub_norm_sq_apply` and `TauCeti.leviForm_log_norm_sq_add_apply`, for
+a general `φ` in place of `t ↦ -log (1 - t)` and `t ↦ log (t + C)`.
 
 For a finite type `ι`, write `s(z) = |z|² = ‖complexToRealEuclidean ι z‖ ^ 2 = ∑ᵢ ‖zᵢ‖²` on
-`ι → ℂ`. This file gives the first-order and Levi-form data of `s` in the coordinates of `ι → ℂ`:
+`ι → ℂ`. The rest of the file gives the first-order and Levi-form data of `s` in the coordinates
+of `ι → ℂ`:
 
+* `TauCeti.leviForm_comp_toLp`: for `f` on `EuclideanSpace ℂ ι` of class `C²` at
+  `WithLp.toLp 2 z`, the Levi form of `y ↦ f (WithLp.toLp 2 y)` at `z` is that of `f` at
+  `WithLp.toLp 2 z`, by the chain rule `TauCeti.leviForm_comp_apply` for the complex-linear map
+  `(EuclideanSpace.equiv ι ℂ).symm`. Since `s(y) = ‖WithLp.toLp 2 y‖²`, it reads the Levi forms
+  of functions of `s` off those on `EuclideanSpace ℂ ι`.
 * `TauCeti.contDiff_norm_sq_complexToRealEuclidean`: `s` is `C^n` for every `n`.
 * `TauCeti.leviForm_norm_sq_complexToRealEuclidean`: the Levi form of `s` is the Hermitian
-  product `star v ⬝ᵥ w`. It is `TauCeti.leviForm_norm_sq_comp_apply` for the complex-linear map
-  `(EuclideanSpace.equiv ι ℂ).symm`.
+  product `star v ⬝ᵥ w`, from the Levi form `TauCeti.leviForm_norm_sq` of `‖·‖²`.
 * `TauCeti.extendRCLike_fderiv_norm_sq_complexToRealEuclidean`: the complex-linear extension of
   the differential of `s` at `z` is `v ↦ 2 (star z ⬝ᵥ v)`, that is `2 ∂s`.
-* `TauCeti.leviForm_comp_norm_sq_complexToRealEuclidean`: for `φ : ℝ → ℝ` of class `C²` at
-  `s(z)`, the Levi form of `φ ∘ s` at `z` is
-  `φ'(s) (star v ⬝ᵥ w) + φ''(s) conj (star z ⬝ᵥ v) (star z ⬝ᵥ w)`, by the chain rule
-  `TauCeti.leviForm_scalar_comp_apply` and the two facts above.
+* `TauCeti.leviForm_comp_norm_sq_complexToRealEuclidean`: by the Levi form of a radial
+  function above, the Levi form of `φ ∘ s` at `z` is
+  `φ'(s) (star v ⬝ᵥ w) + φ''(s) conj (star z ⬝ᵥ v) (star z ⬝ᵥ w)`.
 * `TauCeti.norm_sq_complexToRealEuclidean_pos`: `s` is positive on `puncturedSpace (ι → ℂ)`.
 * `TauCeti.contDiffAt_comp_norm_sq_complexToRealEuclidean`: for `g` of class `C^n` on `(0, ∞)`,
   `g ∘ s` is `C^n` at every point of `puncturedSpace (ι → ℂ)`.
@@ -48,7 +60,39 @@ open scoped ContDiff Laplacian ComplexConjugate
 
 namespace TauCeti
 
+section InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+/-- **The Levi form of a radial function** on a complex inner product space. For `φ : ℝ → ℝ` of
+class `C²` at `s = ‖x‖²`, the Levi form of `z ↦ φ ‖z‖²` at `x` is
+`φ'(s) ⟪v, w⟫ + φ''(s) ⟪v, x⟫ ⟪x, w⟫`. -/
+theorem leviForm_comp_norm_sq_apply {φ : ℝ → ℝ} {x : E} (hφ : ContDiffAt ℝ 2 φ (‖x‖ ^ 2))
+    (v w : E) :
+    leviForm (fun z ↦ φ (‖z‖ ^ 2)) x v w =
+      ((deriv φ (‖x‖ ^ 2) : ℝ) : ℂ) * inner ℂ v w +
+        ((deriv (deriv φ) (‖x‖ ^ 2) : ℝ) : ℂ) * (inner ℂ v x * inner ℂ x w) := by
+  rw [← Function.comp_def φ, leviForm_scalar_comp_apply (f := fun z : E ↦ ‖z‖ ^ 2) hφ
+    (contDiff_norm_sq ℂ).contDiffAt, leviForm_norm_sq, innerₛₗ_apply_apply,
+    extendRCLike_fderiv_norm_sq, extendRCLike_fderiv_norm_sq, iteratedDeriv_two]
+  simp only [map_mul, Complex.conj_ofNat, inner_conj_symm]
+  ring
+
+end InnerProductSpace
+
 variable {ι : Type*} [Fintype ι]
+
+/-- The Levi form is transported along the complex-linear identification `WithLp.toLp 2` of
+`ι → ℂ` with `EuclideanSpace ℂ ι`: for `f` of class `C²` at `toLp z`, the Levi form of
+`y ↦ f (toLp y)` at `z` on `v, w` is the Levi form of `f` at `toLp z` on `toLp v, toLp w`. -/
+theorem leviForm_comp_toLp {f : EuclideanSpace ℂ ι → ℝ} (z : ι → ℂ)
+    (hf : ContDiffAt ℝ 2 f (WithLp.toLp 2 z)) (v w : ι → ℂ) :
+    leviForm (fun y ↦ f (WithLp.toLp 2 y)) z v w =
+      leviForm f (WithLp.toLp 2 z) (WithLp.toLp 2 v) (WithLp.toLp 2 w) := by
+  let L : (ι → ℂ) →L[ℂ] EuclideanSpace ℂ ι := (EuclideanSpace.equiv ι ℂ).symm
+  have hL (y : ι → ℂ) : L y = WithLp.toLp 2 y := by simp [L]
+  simp only [← hL] at hf ⊢
+  rw [← Function.comp_def f L, leviForm_comp_apply hf L.contDiff.contDiffAt, L.fderiv]
 
 /-- The squared Euclidean norm `s(z) = |z|² = ∑ᵢ ‖zᵢ‖²` on `ι → ℂ` is `C^n` for every
 `n`. -/
@@ -60,13 +104,9 @@ theorem contDiff_norm_sq_complexToRealEuclidean {n : WithTop ℕ∞} :
 `star v ⬝ᵥ w`. -/
 theorem leviForm_norm_sq_complexToRealEuclidean (z v w : ι → ℂ) :
     leviForm (fun y ↦ ‖complexToRealEuclidean ι y‖ ^ 2) z v w = star v ⬝ᵥ w := by
-  let L : (ι → ℂ) →L[ℂ] EuclideanSpace ℂ ι := (EuclideanSpace.equiv ι ℂ).symm
-  have hs : (fun y ↦ ‖complexToRealEuclidean ι y‖ ^ 2) = fun y ↦ ‖L y‖ ^ 2 := by
-    funext y
-    rw [norm_sq_complexToRealEuclidean, EuclideanSpace.norm_sq_eq]
-    simp [L]
-  rw [hs, leviForm_norm_sq_comp_apply]
-  simp [L, PiLp.inner_apply, dotProduct, mul_comm]
+  simp only [norm_complexToRealEuclidean]
+  rw [leviForm_comp_toLp z (contDiff_norm_sq ℂ).contDiffAt, leviForm_norm_sq, innerₛₗ_apply_apply]
+  simp [EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
 
 /-- The complex-linear extension of the differential of `s(z) = |z|²` at `z` is
 `v ↦ 2 (star z ⬝ᵥ v)`, the form `2 ∂s`. -/
@@ -89,13 +129,12 @@ theorem leviForm_comp_norm_sq_complexToRealEuclidean {φ : ℝ → ℝ} (z : ι 
       ((deriv φ (‖complexToRealEuclidean ι z‖ ^ 2) : ℝ) : ℂ) * (star v ⬝ᵥ w) +
         ((deriv (deriv φ) (‖complexToRealEuclidean ι z‖ ^ 2) : ℝ) : ℂ) *
           (conj (star z ⬝ᵥ v) * (star z ⬝ᵥ w)) := by
-  set N : (ι → ℂ) → ℝ := fun y ↦ ‖complexToRealEuclidean ι y‖ ^ 2
-  have hN : ContDiffAt ℝ 2 N z := contDiff_norm_sq_complexToRealEuclidean.contDiffAt
-  rw [← Function.comp_def φ N, leviForm_scalar_comp_apply (f := N) hφ hN,
-    leviForm_norm_sq_complexToRealEuclidean, extendRCLike_fderiv_norm_sq_complexToRealEuclidean,
-    extendRCLike_fderiv_norm_sq_complexToRealEuclidean, iteratedDeriv_two]
-  simp only [map_mul, Complex.conj_ofNat]
-  ring
+  simp only [norm_complexToRealEuclidean] at hφ ⊢
+  rw [leviForm_comp_toLp (f := fun u ↦ φ (‖u‖ ^ 2)) z
+      (hφ.comp (f := fun u ↦ ‖u‖ ^ 2) _ (contDiff_norm_sq ℂ).contDiffAt),
+    leviForm_comp_norm_sq_apply hφ,
+    ← inner_conj_symm (WithLp.toLp 2 v) (WithLp.toLp 2 z)]
+  simp [EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
 
 /-- The squared Euclidean norm `|z|²` is positive on `(ι → ℂ) ∖ 0`. -/
 theorem norm_sq_complexToRealEuclidean_pos (z : puncturedSpace (ι → ℂ)) :
