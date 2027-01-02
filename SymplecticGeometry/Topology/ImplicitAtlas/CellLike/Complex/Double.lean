@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Functor
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Complex.Basic
+import SymplecticGeometry.CategoryTheory.Preadditive.Biproducts
 import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 
 /-!
@@ -167,9 +168,9 @@ theorem stratifiedVirtualColumnD_comp_stratifiedVirtualColumnD (p : ℤ) :
   classical
   have := Fintype.ofFinite S
   refine biproduct.hom_ext' _ _ fun s ↦ biproduct.hom_ext _ _ fun u ↦ ?_
-  rw [comp_zero, zero_comp, ← Category.id_comp (stratifiedVirtualColumnD o hΓ B (p + 1)),
-    ← biproduct.total]
-  simp only [Preadditive.comp_sum, Preadditive.sum_comp, Category.assoc]
+  simp only [comp_zero, zero_comp, Category.assoc]
+  rw [biproduct.ι_comp_comp_π_eq_sum]
+  simp only [Category.assoc]
   let G (n : ℤ) (s : {s : S // dim s = n}) :=
     stratumVirtualComplex o hΓ B s.val ⋙ shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) n
   -- the composite through the piece of `t`, as the shift of a composite of stratum maps
