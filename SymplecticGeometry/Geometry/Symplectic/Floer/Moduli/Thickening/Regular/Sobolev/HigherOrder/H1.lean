@@ -129,8 +129,7 @@ theorem exists_mem_H1_of_weightedOperatorL_mem {r : ℝ≥0∞} [Fact (1 ≤ r)]
   have hwin (s : ℝ) : eLpNorm ξ 2 (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤
       ((eLpNorm x₁ r stripMeasure + eLpNorm x₂ 2 stripMeasure).toNNReal : ℝ≥0∞) := by
     set μW := volume.restrict (Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1)
-    have hle : μW ≤ stripMeasure :=
-      Measure.restrict_mono (prod_mono (subset_univ _) le_rfl) le_rfl
+    have hle : μW ≤ stripMeasure := volume_restrict_prod_Icc_le_stripMeasure _
     rw [ENNReal.coe_toNNReal hfin]
     calc eLpNorm ξ 2 μW ≤ eLpNorm (jet ξ) 2 μW :=
           eLpNorm_mono hξ.continuous.aestronglyMeasurable fun z ↦ by
