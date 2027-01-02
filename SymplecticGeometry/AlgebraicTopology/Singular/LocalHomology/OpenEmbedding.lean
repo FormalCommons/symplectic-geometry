@@ -29,6 +29,10 @@ in the triple `(N, N ∖ (T ∖ j(M)), N ∖ T)` the inner pair then computes `H
 excision identifies it with `Hₖ(M, M ∖ S)`
 (`TauCeti.isIso_localHomologyMap_of_isZero_diff_range`).
 
+A homeomorphism `f : M → N` also induces an isomorphism `Hₖ(M, M ∖ S) ≅ Hₖ(N, N ∖ T)`, for sets
+with `f ⁻¹' T ⊆ S` and `f(S) ⊆ T` (`TauCeti.localHomologyIsoOfIsHomeomorph`): this is Tau Ceti's
+`TauCeti.isIso_localHomologyMap_homeomorph`, for `f` bundled as a `Homeomorph`.
+
 The same excision holds with a further piece added to the relative sets: for `B' ⊆ N` with
 `B = j ⁻¹' B'`, the map induced by `j` is an isomorphism
 `Hₖ(M, (M ∖ S) ∪ B) ≅ Hₖ(N, (N ∖ T) ∪ B')`
@@ -76,6 +80,8 @@ homology of `M` along compact subsets of the source of `c`.
 
 * `TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage`: excision along an open embedding, as an
   isomorphism.
+* `TauCeti.localHomologyIsoOfIsHomeomorph`: the map of local homology induced by a homeomorphism,
+  as an isomorphism.
 * `TauCeti.singularHomologyComplUnionIsoOfIsOpenEmbedding`: excision along an open embedding for
   the pairs `(M, (M ∖ S) ∪ B)` and `(N, (N ∖ T) ∪ B')`, as an isomorphism.
 * `TauCeti.singularHomologyInnerPairComplUnionIsoOfIsOpenEmbedding`: the same excision on the
@@ -83,6 +89,9 @@ homology of `M` along compact subsets of the source of `c`.
 
 ## Main results
 
+* `TauCeti.isIso_localHomologyMap_of_isHomeomorph`: the map of local homology induced by a
+  homeomorphism is an isomorphism, for sets that correspond under it. This is the
+  `IsHomeomorph` form of Tau Ceti's `TauCeti.isIso_localHomologyMap_homeomorph`.
 * `TauCeti.isIso_localHomologyMap_of_isZero_diff_range`: excision along an open embedding for a
   closed set beyond its image, along whose part outside the image local homology vanishes.
 * `TauCeti.singularHomologyMap_ofSubsetMap_comp_singularHomologyMap_ofSubsetMap_id`: a map of
@@ -178,6 +187,31 @@ lemma localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom {j : M → N} (hj : IsOpen
     {S : Set M} {T : Set N} (h : j ⁻¹' T = S) (hT : IsClosed T) (hTj : T ⊆ range j) (k : ℕ) :
     (localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj h hT hTj k).hom =
       localHomologyMap R ⟨j, hj.continuous⟩ h.subset k :=
+  (rfl)
+
+/-- For a homeomorphism `f : M → N` and sets `S ⊆ M`, `T ⊆ N` with `f⁻¹(T) ⊆ S` and
+`f(S) ⊆ T`, the map `Hₖ(M, M ∖ S) → Hₖ(N, N ∖ T)` induced by `f` is an isomorphism. -/
+theorem isIso_localHomologyMap_of_isHomeomorph {f : C(M, N)} (hf : IsHomeomorph f) {S : Set M}
+    {T : Set N} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
+    IsIso (localHomologyMap R f h k) := by
+  rw [localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl :
+    f = (hf.homeomorph f).toContinuousMap)]
+  exact isIso_localHomologyMap_homeomorph R _ _
+    (by rw [Homeomorph.preimage_symm]; exact h') k
+
+/-- For a homeomorphism `f : M → N` and sets `S ⊆ M`, `T ⊆ N` with `f⁻¹(T) ⊆ S` and
+`f(S) ⊆ T`, the isomorphism `Hₖ(M, M ∖ S) ≅ Hₖ(N, N ∖ T)` whose forward map is the map induced
+by `f` (`TauCeti.localHomologyIsoOfIsHomeomorph_hom`). -/
+def localHomologyIsoOfIsHomeomorph {f : C(M, N)} (hf : IsHomeomorph f) {S : Set M}
+    {T : Set N} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
+    localHomology R S k ≅ localHomology R T k :=
+  have := isIso_localHomologyMap_of_isHomeomorph R hf h h' k
+  asIso (localHomologyMap R f h k)
+
+@[simp]
+lemma localHomologyIsoOfIsHomeomorph_hom {f : C(M, N)} (hf : IsHomeomorph f) {S : Set M}
+    {T : Set N} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
+    (localHomologyIsoOfIsHomeomorph R hf h h' k).hom = localHomologyMap R f h k :=
   (rfl)
 
 /-- **Excision along an open embedding, beyond its image.** Let `j : M → N` be an open embedding,

@@ -16,7 +16,8 @@ import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 Tau Ceti's `TauCeti.localHomologyKPresheaf R X k` sends a compact set `K ⊆ X` to the local
 homology `Hₖ(X, X ∖ K)`. This file shows that it is carried to itself by homeomorphisms: the
 pushforward of the local homology K-presheaf of `X` along a homeomorphism `f : X → Y` is the
-local homology K-presheaf of `Y`, through the maps of local homology that `f` induces. This
+local homology K-presheaf of `Y`, through the maps of local homology that `f` induces
+(`TauCeti.localHomologyIsoOfIsHomeomorph` at each compact set). This
 identification is functorial in `f`, by the functoriality of the maps of local homology
 (`TauCeti.localHomologyKPresheafPushforwardIso_hom_comp`, `_hom_id`), and so is its form for
 K-sheaves whose K-presheaves are these local homology K-presheaves
@@ -38,17 +39,11 @@ K-presheaf in the dimension of `E`.
 * `TauCeti.pullback_obj_localHomologyKPresheaf`: the pullback of the local homology K-presheaf
   along any continuous map `f` is the local homology of the target along `K ↦ f(K)`.
 
-* `TauCeti.isIso_localHomologyMap_of_isHomeomorph`: the map of local homology induced by a
-  homeomorphism is an isomorphism, for sets that correspond under it. This is the
-  `IsHomeomorph` form of Tau Ceti's `TauCeti.isIso_localHomologyMap_homeomorph`.
-
 * `TauCeti.orientationKSheaf_congr_of_finrank_eq`: the orientation K-sheaf does not depend on the
   charts, nor on the model space beyond its dimension.
 
 ## Main definitions
 
-* `TauCeti.localHomologyIsoOfIsHomeomorph`: the map of local homology induced by a homeomorphism,
-  as an isomorphism.
 * `TauCeti.localHomologyKPresheafPushforwardIso`: the pushforward of the local homology
   K-presheaf along a homeomorphism is the local homology K-presheaf of the target.
 * `TauCeti.localHomologyKSheafPushforwardIso`: the same for K-sheaves whose K-presheaves are the
@@ -82,31 +77,6 @@ namespace TauCeti
 variable {A : Type u} [Category.{v} A] [Limits.HasCoproducts.{w} A] [Abelian A] (R : A)
   {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- For a homeomorphism `f : X → Y` and sets `S ⊆ X`, `T ⊆ Y` with `f⁻¹(T) ⊆ S` and
-`f(S) ⊆ T`, the map `Hₖ(X, X ∖ S) → Hₖ(Y, Y ∖ T)` induced by `f` is an isomorphism. -/
-theorem isIso_localHomologyMap_of_isHomeomorph {f : C(X, Y)} (hf : IsHomeomorph f) {S : Set X}
-    {T : Set Y} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
-    IsIso (localHomologyMap R f h k) := by
-  rw [localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl :
-    f = (hf.homeomorph f).toContinuousMap)]
-  exact isIso_localHomologyMap_homeomorph R _ _
-    (by rw [Homeomorph.preimage_symm]; exact h') k
-
-/-- For a homeomorphism `f : X → Y` and sets `S ⊆ X`, `T ⊆ Y` with `f⁻¹(T) ⊆ S` and
-`f(S) ⊆ T`, the isomorphism `Hₖ(X, X ∖ S) ≅ Hₖ(Y, Y ∖ T)` whose forward map is the map induced
-by `f` (`TauCeti.localHomologyIsoOfIsHomeomorph_hom`). -/
-def localHomologyIsoOfIsHomeomorph {f : C(X, Y)} (hf : IsHomeomorph f) {S : Set X}
-    {T : Set Y} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
-    localHomology R S k ≅ localHomology R T k :=
-  have := isIso_localHomologyMap_of_isHomeomorph R hf h h' k
-  asIso (localHomologyMap R f h k)
-
-@[simp]
-lemma localHomologyIsoOfIsHomeomorph_hom {f : C(X, Y)} (hf : IsHomeomorph f) {S : Set X}
-    {T : Set Y} (h : f ⁻¹' T ⊆ S) (h' : f '' S ⊆ T) (k : ℕ) :
-    (localHomologyIsoOfIsHomeomorph R hf h h' k).hom = localHomologyMap R f h k :=
-  (rfl)
-
 /-- The map `Hₖ(X, X ∖ S) → Hₖ(Y, Y ∖ T)` induced by `f`, followed by the identification of
 `Hₖ(Y, Y ∖ T)` with `Hₖ(Y, Y ∖ T')` along an equality `T = T'`, is the map
 `Hₖ(X, X ∖ S) → Hₖ(Y, Y ∖ T')` induced by `f`. -/
@@ -127,8 +97,10 @@ def localHomologyKPresheafPushforwardIso (f : C(X, Y)) (hf : IsHomeomorph f) (k 
   NatIso.ofComponents
     (fun K ↦ localHomologyIsoOfIsHomeomorph R hf (S := f ⁻¹' (K.unop : Set Y)) subset_rfl
       (Set.image_preimage_subset _ _) k)
-    fun _ ↦ (localHomologyRestriction_comp_localHomologyMap R f _ _ k).trans
-      (localHomologyMap_comp_localHomologyRestriction R f _ _ k).symm
+    fun _ ↦ by
+      simp only [localHomologyIsoOfIsHomeomorph_hom]
+      exact (localHomologyRestriction_comp_localHomologyMap R f _ _ k).trans
+        (localHomologyMap_comp_localHomologyRestriction R f _ _ k).symm
 
 -- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
 -- that agree only after unfolding past reducible transparency (the objects of the K-presheaves
@@ -137,7 +109,7 @@ lemma localHomologyKPresheafPushforwardIso_hom_app (f : C(X, Y)) (hf : IsHomeomo
     (K : (Compacts (TopCat.of Y))ᵒᵖ) :
     (localHomologyKPresheafPushforwardIso R f hf k).hom.app K =
       localHomologyMap R f (S := f ⁻¹' (K.unop : Set Y)) subset_rfl k :=
-  (rfl)
+  localHomologyIsoOfIsHomeomorph_hom R hf _ _ k
 
 /-! The four lemmas below let `simp` cancel `localHomologyKPresheafPushforwardIso` against its
 inverse once `localHomologyKPresheafPushforwardIso_hom_app`, which is not a `simp` lemma and so is
