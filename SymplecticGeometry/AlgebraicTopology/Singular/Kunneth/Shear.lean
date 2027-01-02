@@ -96,7 +96,7 @@ private theorem singularHomologyMap_crossRelPairBilinear_of_section (f₂ : X �
       snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))
       (fst X (of (AddCircle p)) ⁻¹' A ∪ snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p)))))
     {i j : ℕ} (a : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) i : ModuleCat.{0} k))
-    (b : ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomology (ModuleCat.of k k) j :
+    (b : ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomology (ModuleCat.of k k) j :
       ModuleCat.{0} k)) :
     TopPair.singularHomologyMap (TopPair.ofSubsetMap g hgA) (ModuleCat.of k k) (i + j)
       (singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ i j (i + j) rfl a b) =
@@ -126,7 +126,7 @@ variable [NeZero p]
 it is `c × μ_* (g × b)` for the addition `μ` of the circle, and `H₂(S; k) = 0`. -/
 private theorem singularHomologyMap_addPairMap_crossRelPairBilinear_crossRelPairBilinear (i : ℕ)
     (c : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) i : ModuleCat.{0} k))
-    (g b : ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomology
+    (g b : ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomology
       (ModuleCat.of k k) 1 : ModuleCat.{0} k)) :
     TopPair.singularHomologyMap (addPairMap X A p) (ModuleCat.of k k) (i + 1 + 1)
         (singularHomologyCrossRelPairBilinear k (X ⊗ of (AddCircle p)) (of (AddCircle p))
@@ -155,7 +155,7 @@ theorem singularHomologyMap_shear_singularHomologyCrossRelPairBilinear (h : X �
       snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))
       (fst X (of (AddCircle p)) ⁻¹' A ∪ snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p)))))
     (n : ℕ) (a : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) n : ModuleCat.{0} k))
-    (b : ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomology (ModuleCat.of k k) 1 :
+    (b : ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomology (ModuleCat.of k k) 1 :
       ModuleCat.{0} k)) :
     TopPair.singularHomologyMap (TopPair.ofSubsetMap σ hσA) (ModuleCat.of k k) (n + 1)
       (singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ n 1 (n + 1) rfl a b) =

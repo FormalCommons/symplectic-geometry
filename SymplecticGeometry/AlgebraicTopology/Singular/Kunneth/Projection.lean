@@ -97,7 +97,7 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyMap_fst_eq_zero {p q n
     (B' := (∅ : Set (of PUnit.{u + 1}))) (𝟙 X)
     (fun _ h ↦ h) t (fun _ h ↦ h)
   -- `H_q(PUnit, ∅; S)` vanishes, as `H_q(PUnit; S)` does.
-  have hz : IsZero ((TopPair.ofSubset (∅ : Set (of PUnit.{u + 1}))).singularHomology S q) :=
+  have hz : IsZero ((TopPair.ofSubsetEmpty PUnit.{u + 1}).singularHomology S q) :=
     TopPair.isZero_singularHomology_ofSubset_empty S
       (TauCeti.isZero_singularHomologyFunctor_of_contractibleSpace S (of PUnit.{u + 1}) hq)
   have hfac : TopPair.ofSubsetMap (𝟙 X ⊗ₘ t)
