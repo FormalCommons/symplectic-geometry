@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.ConeSliceBoundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.ConeSliceTwist
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.BoundarySliceShift
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.BoundarySliceShift
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 import TauCeti.Topology.Homeomorph.IsEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.LineTwist
@@ -48,8 +48,9 @@ and the inverse of `Y'_IJ ≃ₜ ∂Y_IJ`), together with the fact that the inve
 `deformationSliceBoundaryHomeomorph` is the identity of `F` times that inverse, after the map
 `F × ∂Y_IJ → univ ×ˢ ∂Y_IJ = N`. No sign enters.
 
+The equality of supports that the second map needs is
 `preimage_deformationSliceBoundaryHomeomorph_symm_deformationSliceSupportHom`
-is the equality of supports that the second map needs.
+(`PartialComplex/BoundarySliceShift.lean`).
 
 ## References
 
@@ -80,21 +81,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
-/-- **The supports on the boundary slice, through the inverse of its homeomorphism.** The
-preimage under the inverse of `deformationSliceBoundaryHomeomorph : F × Y'_IJ ≃ₜ N` of the
-support of the boundary atlas at `K ∩ ∂X` is the support `deformationSlice⁻¹ Z_K` of `K` on the
-boundary slice `N`. -/
-theorem preimage_deformationSliceBoundaryHomeomorph_symm_deformationSliceSupportHom
-    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
-    (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB).symm ⁻¹'
-        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceSupportHom hIJ hJB
-          (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K) =
-      relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
-        (𝒜.deformationSliceSupportHom hIJ hJB) K := by
-  ext y
-  rw [mem_preimage, ← not_iff_not, ← mem_compl_iff, ← mem_compl_iff,
-    mem_compl_deformationSliceSupportHom_boundaryAtlas_iff, Homeomorph.apply_symm_apply]
 
 variable (k : Type w) [CommRing k]
 
