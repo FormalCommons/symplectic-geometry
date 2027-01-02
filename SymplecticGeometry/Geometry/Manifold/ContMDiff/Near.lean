@@ -13,26 +13,28 @@ import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Extension
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.SmoothEmbedding
 
 /-!
-# Functions smooth or holomorphic near a domain
+# Functions smooth or differentiable near a set
 
-A domain of a boundaryless manifold `M` is a closed set `V : Set M` (see
-`SymplecticGeometry.Geometry.Manifold.Complex.Domain.Basic`). A smooth function on it is the
-germ along `V` of a function smooth on a neighbourhood of `V`. This file defines
+A function is smooth near a set `V` of a manifold `M` when it is smooth on some open set
+containing `V`. For a domain of a boundaryless manifold, a closed set `V : Set M` (see
+`SymplecticGeometry.Geometry.Manifold.Domain.Basic`), a smooth function on `V` is the germ
+along `V` of such a function. This file defines
 
 * `SymplecticGeometry.ContMDiffNear I I' n f V`: `f` is `C^n` on some open set containing `V`;
 * `SymplecticGeometry.MDifferentiableNear I I' f V`: `f` is differentiable on some open set
   containing `V`. Over `ℂ`, this is what a holomorphic function on `V` is.
 
 Both come with the same API: the unfolding and the form through `𝓝ˢ V`, restriction to a smaller
-set, `congr` along functions equal near `V`, sums, products, scalar multiples and composition
-with a map that is smooth on the target.
+set, the value at each point of `V` (`ContMDiffNear.contMDiffAt`,
+`MDifferentiableNear.mdifferentiableAt`), `congr` along functions equal near `V`, sums,
+products, scalar multiples and composition with a map that is smooth on the target.
 
 ## Main results
 
-* `SymplecticGeometry.exists_contMDiff_eqOn_nhdsSet`: on a `σ`-compact Hausdorff real manifold, a
-  function `C^n` near a closed set agrees near it with a `C^n` function on the whole manifold.
-  This is Tau Ceti's `IsClosed.exists_contMDiffMap_eqOn`, applied to the closure of a smaller
-  neighbourhood.
+* `SymplecticGeometry.ContMDiffNear.exists_contMDiff_eventuallyEq`: on a `σ`-compact Hausdorff
+  real manifold, a function `C^n` near a closed set agrees near it with a `C^n` function on the
+  whole manifold. This is Tau Ceti's `IsClosed.exists_contMDiffMap_eqOn`, applied to the closure of
+  a smaller neighbourhood.
 * `Manifold.IsSmoothEmbedding.exists_contMDiffNear_comp_eq_iff`: let `e : W → M` be a smooth
   embedding of a manifold with boundary onto a regular sublevel `{ρ ≤ 0}`. A function on `W` is
   `C^k` exactly when it is `f ∘ e` for some `f` that is `C^k` near the sublevel. So functions
@@ -84,7 +86,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {I'' : ModelWithCorners 𝕜 E'' H''} [TopologicalSpace M''] [ChartedSpace H'' M'']
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {R : Type*} [NormedRing R] [NormedAlgebra 𝕜 R]
-  {m n : ℕ∞ω} {f g : M → M'} {V W : Set M}
+  {m n : ℕ∞ω} {f g : M → M'} {V W : Set M} {x : M}
 
 /-- Unfolds `SymplecticGeometry.ContMDiffNear`. -/
 theorem contMDiffNear_iff :
@@ -93,10 +95,9 @@ theorem contMDiffNear_iff :
 
 /-- A function is `C^n` near `V` exactly when it is `C^n` on a neighbourhood of `V`. -/
 theorem contMDiffNear_iff_nhdsSet :
-    ContMDiffNear I I' n f V ↔ ∃ U ∈ 𝓝ˢ V, ContMDiffOn I I' n f U := by
-  refine ⟨fun ⟨U, hU, hVU, hf⟩ ↦ ⟨U, hU.mem_nhdsSet.2 hVU, hf⟩, fun ⟨U, hU, hf⟩ ↦ ?_⟩
-  obtain ⟨U', hU', hVU', hU'U⟩ := mem_nhdsSet_iff_exists.1 hU
-  exact ⟨U', hU', hVU', hf.mono hU'U⟩
+    ContMDiffNear I I' n f V ↔ ∃ U ∈ 𝓝ˢ V, ContMDiffOn I I' n f U :=
+  contMDiffNear_iff.trans <| (exists_congr fun _ ↦ and_assoc.symm).trans
+    ((hasBasis_nhdsSet V).exists_iff fun _ _ hst hf ↦ hf.mono hst).symm
 
 /-- A function `C^n` near `V` is `C^n` near any smaller set. -/
 theorem ContMDiffNear.mono (hf : ContMDiffNear I I' n f V) (hWV : W ⊆ V) :
@@ -114,6 +115,12 @@ theorem ContMDiffNear.of_le (hf : ContMDiffNear I I' n f V) (hmn : m ≤ n) :
 theorem ContMDiffNear.contMDiffOn (hf : ContMDiffNear I I' n f V) : ContMDiffOn I I' n f V :=
   let ⟨_, _, hVU, hf⟩ := hf
   hf.mono hVU
+
+/-- A function `C^n` near `V` is `C^n` at each point of `V`. -/
+theorem ContMDiffNear.contMDiffAt (hf : ContMDiffNear I I' n f V) (hx : x ∈ V) :
+    ContMDiffAt I I' n f x :=
+  let ⟨_, hU, hVU, hf⟩ := hf
+  hf.contMDiffAt (hU.mem_nhds (hVU hx))
 
 /-- A function `C^n` near `V` is differentiable near `V` when `n ≠ 0`. -/
 theorem ContMDiffNear.mdifferentiableNear (hf : ContMDiffNear I I' n f V) (hn : n ≠ 0) :
@@ -178,7 +185,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {I'' : ModelWithCorners 𝕜 E'' H''} [TopologicalSpace M''] [ChartedSpace H'' M'']
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
   {R : Type*} [NormedRing R] [NormedAlgebra 𝕜 R]
-  {f g : M → M'} {V W : Set M}
+  {f g : M → M'} {V W : Set M} {x : M}
 
 /-- Unfolds `SymplecticGeometry.MDifferentiableNear`. -/
 theorem mdifferentiableNear_iff :
@@ -188,10 +195,9 @@ theorem mdifferentiableNear_iff :
 /-- A function is differentiable near `V` exactly when it is differentiable on a neighbourhood
 of `V`. -/
 theorem mdifferentiableNear_iff_nhdsSet :
-    MDifferentiableNear I I' f V ↔ ∃ U ∈ 𝓝ˢ V, MDifferentiableOn I I' f U := by
-  refine ⟨fun ⟨U, hU, hVU, hf⟩ ↦ ⟨U, hU.mem_nhdsSet.2 hVU, hf⟩, fun ⟨U, hU, hf⟩ ↦ ?_⟩
-  obtain ⟨U', hU', hVU', hU'U⟩ := mem_nhdsSet_iff_exists.1 hU
-  exact ⟨U', hU', hVU', hf.mono hU'U⟩
+    MDifferentiableNear I I' f V ↔ ∃ U ∈ 𝓝ˢ V, MDifferentiableOn I I' f U :=
+  mdifferentiableNear_iff.trans <| (exists_congr fun _ ↦ and_assoc.symm).trans
+    ((hasBasis_nhdsSet V).exists_iff fun _ _ hst hf ↦ hf.mono hst).symm
 
 /-- A function differentiable near `V` is differentiable near any smaller set. -/
 theorem MDifferentiableNear.mono (hf : MDifferentiableNear I I' f V) (hWV : W ⊆ V) :
@@ -204,6 +210,12 @@ theorem MDifferentiableNear.mdifferentiableOn (hf : MDifferentiableNear I I' f V
     MDifferentiableOn I I' f V :=
   let ⟨_, _, hVU, hf⟩ := hf
   hf.mono hVU
+
+/-- A function differentiable near `V` is differentiable at each point of `V`. -/
+theorem MDifferentiableNear.mdifferentiableAt (hf : MDifferentiableNear I I' f V) (hx : x ∈ V) :
+    MDifferentiableAt I I' f x :=
+  let ⟨_, hU, hVU, hf⟩ := hf
+  hf.mdifferentiableAt (hU.mem_nhds (hVU hx))
 
 /-- A differentiable function is differentiable near every set. -/
 theorem _root_.MDifferentiable.mdifferentiableNear (hf : MDifferentiable I I' f) :
@@ -264,8 +276,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 /-- On a `σ`-compact Hausdorff manifold, a function `C^n` near a closed set `V` agrees near `V`
 with a `C^n` function on the whole manifold. -/
-theorem exists_contMDiff_eqOn_nhdsSet (hV : IsClosed V) (hf : ContMDiffNear I 𝓘(ℝ, F) n f V) :
-    ∃ g : M → F, ContMDiff I 𝓘(ℝ, F) n g ∧ g =ᶠ[𝓝ˢ V] f := by
+theorem ContMDiffNear.exists_contMDiff_eventuallyEq (hf : ContMDiffNear I 𝓘(ℝ, F) n f V)
+    (hV : IsClosed V) : ∃ g : M → F, ContMDiff I 𝓘(ℝ, F) n g ∧ g =ᶠ[𝓝ˢ V] f := by
   obtain ⟨U, hU, hVU, hf⟩ := hf
   have : LocallyCompactSpace H := I.locallyCompactSpace
   have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
