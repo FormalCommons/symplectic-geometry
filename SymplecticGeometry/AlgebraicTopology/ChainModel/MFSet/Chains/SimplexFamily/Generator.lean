@@ -38,16 +38,15 @@ a boundary, since the standard simplex is contractible
 (`TauCeti.singularChains_exists_d_eq_of_d_eq_zero`). This is the inductive step of the method of
 acyclic models [EilenbergMacLane1953Acyclic], as in the proof of Lemma 8.7.10 of [Pardon2016].
 
-The construction adapts that of `SymplecticGeometry.MFSet.simplexHomotopyGen`
-(`SymplecticGeometry/AlgebraicTopology/ChainModel/MFSet/Chains/SimplexFamily/Basic.lean`) to
-chains that depend on the generator of `F` and not only on the simplex `f` of `B`; there the
-chains are the values of Tau Ceti's homotopy of acyclic models
+The choice is that of the homotopy of acyclic models of Tau Ceti,
 `TauCeti.AcyclicModels.MultiModelPresentation.homotopy`
-(`TauCeti/Algebra/Homology/AcyclicModels.lean`), whose inductive choice of preimages under the
-differential this file makes on the generators of `F`, through
-`SymplecticGeometry.inductivePreimage`. The boundary formulas are the
-analogues of `SymplecticGeometry.MFSet.d_simplexHomotopyGen_zero` and
-`SymplecticGeometry.MFSet.d_simplexHomotopyGen_succ`.
+(`TauCeti/Algebra/Homology/AcyclicModels.lean`), made on the generators of `F`, whose chains may
+depend on the element of `F` and not only on the simplex `f` of `B`. For the constant family at
+a one-point type (`SymplecticGeometry.MFSet.Family.const`) these are the chains
+`SymplecticGeometry.MFSet.simplexHomotopyGen`
+(`SymplecticGeometry/AlgebraicTopology/ChainModel/MFSet/Chains/SimplexFamily/Basic.lean`), whose
+boundary formulas `SymplecticGeometry.MFSet.d_simplexHomotopyGen_zero` and
+`SymplecticGeometry.MFSet.d_simplexHomotopyGen_succ` are the ones of this file.
 
 ## Main definitions
 
@@ -80,7 +79,7 @@ universe u v
 
 namespace Family
 
-variable {R : Type u} [CommRing R] {B : Type u} [TopologicalSpace B]
+variable {R : Type u} [Ring R] {B : Type u} [TopologicalSpace B]
   {F : Family.{u, v} (singular B)}
 
 /-- The right side `c f x - ι - ∑ i, (-1) ^ i • (dⁱ)_* t (f ∘ dⁱ) x|ᵢ` of the boundary formula of
