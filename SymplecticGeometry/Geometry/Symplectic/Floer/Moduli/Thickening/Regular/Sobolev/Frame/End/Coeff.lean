@@ -31,8 +31,8 @@ form in which bounds on the derivatives of `v` become bounds on those of the coe
 ## Main results
 
 * `CylinderFrame.frameCoeffOf_eq_firstOrderJetCoeff_floerFrameCoeffAlong`: at a point where the
-  Floer data of the flow line are those of a vertex, the frozen term vanishes, and the map and
-  the frame are read through `κ`, `G` and `v` near the point, the coefficient field is Tau Ceti's
+  coefficient of order zero is that of the Floer data of a vertex, and the map and the frame are
+  read through `κ`, `G` and `v` near the point, the coefficient field is Tau Ceti's
   `TauCeti.firstOrderJetCoeff` for `∂ₛ + i ∂ₜ` and the coefficient
   `TauCeti.SmoothTwoForm.floerFrameCoeffAlong` at `((t, v (s, t)), Dv (s, t))`.
 * `CylinderFrame.exists_frameCoeffOf_eq_of_eventually`: the same along a filter of times, with
@@ -50,21 +50,23 @@ form in which bounds on the derivatives of `v` become bounds on those of the coe
 
 ## Proof
 
-Far enough along the end, `CylinderFrame.zeroOrderCoeff_eq_floerFrameCoeff_of_eq`
-(`Frame/Limit/Ends.lean`) removes the frozen term and replaces the data of the flow line by those
-of the vertex, which depend on `t` only; the facts it needs hold there by
-`PreTrajectory.eventually_J_curve_eq_atTop`,
-`PreTrajectory.eventually_flowLineHamiltonian_eq_atTop` and
-`ThickenedTrajectory.eventually_cylinderFrozenDeriv_eq_zero_atTop`. Tau Ceti's coefficient
-depends only on the germs of the map and the frame
+Far enough along the end, the coefficient of order zero of the frame is that of the data of the
+vertex, which depend on `t` only (`CylinderFrame.eventually_zeroOrderCoeff_eq_atTop` and
+`CylinderFrame.eventually_zeroOrderCoeff_eq_atBot`, `Frame/Limit/Ends.lean`). Tau Ceti's
+coefficient depends only on the germs of the map and the frame
 (`TauCeti.SmoothTwoForm.floerFrameCoeff_eq_of_eventuallyEq`), so the map and the frame may be
 replaced by `z ↦ κ (z.2, v z)` and `z ↦ G (z.2, v z)`, and
 `TauCeti.SmoothTwoForm.floerFrameCoeff_eq_floerFrameCoeffAlong` reads the coefficient through
 `v`. Its smoothness is `TauCeti.SmoothTwoForm.contDiffOn_floerFrameCoeffAlong`, and its period
 `TauCeti.SmoothTwoForm.floerFrameCoeffAlong_add_of_forall_eq` with `τ = (1, 0)`. For the unitary
 normalization, `Ĝ (t, y)`, the normalization of `G (t, y)` at `κ (t, y)` for the structure of the
-vertex, has the properties asked of `G`, as in the proof of
-`exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization` (`Frame/End/Limit.lean`).
+vertex, has the properties asked of `G`: it is invertible
+(`TauCeti.SmoothTwoForm.Tames.isInvertible_unitaryNormalizationAt`), smooth
+(`TauCeti.SmoothTwoForm.Tames.contMDiffOn_unitaryNormalizationAt`) and of period one, and the
+frame is `Ĝ (t, v (s, t))` far along the end
+(`ThickenedTrajectory.cylinderUnitaryNormalization_eq_unitaryNormalizationAt`), as in the proof
+of `exists_isUnitaryLoopFrame_tendstoLoopC1_cylinderUnitaryNormalization`
+(`Frame/End/Limit.lean`).
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -110,20 +112,21 @@ variable (Φ : x.CylinderFrame i F)
 variable (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
 
 /-- **The coefficient field at a point, read through a chart.** Let `(s, t)` be a point where the
-structure along the flow line is that of a vertex `k`, the Hamiltonian along it is
-`-σ.vertexH k`, and the covariant derivative of the frozen perturbation field vanishes. Let `v`
-be differentiable at `(s, t)`, `G (t, v (s, t))` invertible, each `p ↦ (κ p, G p a)`
-differentiable at `(t, v (s, t))` as a map into the tangent bundle, and near `(s, t)` let
-`x.cylinderMap i z = κ (z.2, v z)` and `Φ z = G (z.2, v z)`. Then the coefficient field of `Φ`
-for `cov` at `(s, t)` is Tau Ceti's `TauCeti.firstOrderJetCoeff` for `∂ₛ + i ∂ₜ` and the
-coefficient `TauCeti.SmoothTwoForm.floerFrameCoeffAlong` for the data of the vertex, at the point
-`(t, v (s, t))` and the derivative of `v` at `(s, t)`. -/
+coefficient of order zero of `Φ` is Tau Ceti's `TauCeti.SmoothTwoForm.floerFrameCoeff` for the
+data `(σ.vertexJ k, -σ.vertexH k)` of a vertex `k`, as `zeroOrderCoeff_eq_floerFrameCoeff_of_eq`
+gives it. Let `v` be differentiable at `(s, t)`, `G (t, v (s, t))` invertible, each
+`p ↦ (κ p, G p a)` differentiable at `(t, v (s, t))` as a map into the tangent bundle, and near
+`(s, t)` let `x.cylinderMap i z = κ (z.2, v z)` and `Φ z = G (z.2, v z)`. Then the coefficient
+field of `Φ` for `cov` at `(s, t)` is Tau Ceti's `TauCeti.firstOrderJetCoeff` for `∂ₛ + i ∂ₜ` and
+the coefficient `TauCeti.SmoothTwoForm.floerFrameCoeffAlong` for the data of the vertex, at the
+point `(t, v (s, t))` and the derivative of `v` at `(s, t)`. -/
 theorem frameCoeffOf_eq_firstOrderJetCoeff_floerFrameCoeffAlong [FiniteDimensional ℂ F]
     {k : Fin (n + 1)} {κ : ℝ × F → M} {v : ℝ × ℝ → F} {G : ℝ × F → F →L[ℝ] E} {s t : ℝ}
-    (hJ : σ.J ((x.flowLine i).curve s) = σ.vertexJ k)
-    (hH : σ.flowLineHamiltonian (x.flowLine i) (s, t) = -σ.vertexH k t)
-    (hZ : x.cylinderFrozenDeriv i (s, t) cov = 0) (hv : DifferentiableAt ℝ v (s, t))
-    (hGi : (G (t, v (s, t))).IsInvertible)
+    (hZ : Φ.zeroOrderCoeff cov (s, t) =
+      haveI := Φ.finiteDimensional
+      ω.floerFrameCoeff cov (fun _ y ↦ (σ.vertexJ k).toEndomorphism y) (fun _ _ ↦ 0)
+        (fun w ↦ -σ.vertexH k w.2) (x.cylinderMap i) (fun w ↦ Φ w) (s, t))
+    (hv : DifferentiableAt ℝ v (s, t)) (hGi : (G (t, v (s, t))).IsInvertible)
     (hG : ∀ a, MDifferentiableAt 𝓘(ℝ, ℝ × F) I.tangent
       (fun p ↦ (⟨κ p, G p a⟩ : TangentBundle I M)) (t, v (s, t)))
     (hl : ∀ᶠ z in 𝓝 (s, t), x.cylinderMap i z = κ (z.2, v z) ∧ Φ z = G (z.2, v z)) :
@@ -131,7 +134,7 @@ theorem frameCoeffOf_eq_firstOrderJetCoeff_floerFrameCoeffAlong [FiniteDimension
       firstOrderJetCoeff (Complex.I • ContinuousLinearMap.id ℝ F)
         (ω.floerFrameCoeffAlong cov (fun _ y ↦ (σ.vertexJ k).toEndomorphism y) (fun _ _ ↦ 0)
           (fun t ↦ -σ.vertexH k t) κ G ((t, v (s, t)), fderiv ℝ v (s, t))) := by
-  rw [frameCoeffOf_def, Φ.zeroOrderCoeff_eq_floerFrameCoeff_of_eq cov hJ hH hZ]
+  rw [frameCoeffOf_def, hZ]
   congr 1
   refine (SmoothTwoForm.floerFrameCoeff_eq_of_eventuallyEq ω cov _ _ _
     (u' := fun z ↦ κ (z.2, v z)) (Φ' := fun z ↦ G (z.2, v z))
@@ -142,8 +145,8 @@ theorem frameCoeffOf_eq_firstOrderJetCoeff_floerFrameCoeffAlong [FiniteDimension
 /-- **The coefficient field along a filter of times, as a function of the chart reading.** Let
 `G : ℝ × F → (F →L[ℝ] E)` be invertible and smooth into the tangent bundle over `κ` on each
 vector on `univ ×ˢ ball 0 ρ'`, and `κ` and `G` of period one in `t`. Suppose that for `s` far
-out along `l` and every `t`, the Floer data of the flow line at `(s, t)` are those of the vertex
-`k`, the frozen term vanishes, `v` is differentiable at `(s, t)` with `‖v (s, t)‖ < ρ'`, and near
+out along `l` and every `t`, the coefficient of order zero of `Φ` at `(s, t)` is that of the
+data of the vertex `k`, `v` is differentiable at `(s, t)` with `‖v (s, t)‖ < ρ'`, and near
 `(s, t)`, `x.cylinderMap i z = κ (z.2, v z)` and `Φ z = G (z.2, v z)`. Then for a smooth
 connection `cov` there is `Θ`, smooth on `(univ ×ˢ ball 0 ρ') ×ˢ univ` and of period one in `t`,
 with `Φ.frameCoeffOf cov (s, t) = Θ ((t, v (s, t)), Dv (s, t))` for `s` far out along `l`. -/
@@ -154,9 +157,11 @@ theorem exists_frameCoeffOf_eq_of_eventually [FiniteDimensional ℂ F]
     (hGsm : ∀ w, ContMDiffOn 𝓘(ℝ, ℝ × F) I.tangent (⊤ : ℕ∞)
       (fun p ↦ (⟨κ p, G p w⟩ : TangentBundle I M)) (univ ×ˢ Metric.ball 0 ρ'))
     (hGper : ∀ t y, G (t + 1, y) = G (t, y))
-    (hl : ∀ᶠ s in l, ∀ t, σ.J ((x.flowLine i).curve s) = σ.vertexJ k ∧
-      σ.flowLineHamiltonian (x.flowLine i) (s, t) = -σ.vertexH k t ∧
-      x.cylinderFrozenDeriv i (s, t) cov = 0 ∧ DifferentiableAt ℝ v (s, t) ∧ ‖v (s, t)‖ < ρ' ∧
+    (hl : ∀ᶠ s in l, ∀ t, (Φ.zeroOrderCoeff cov (s, t) =
+        haveI := Φ.finiteDimensional
+        ω.floerFrameCoeff cov (fun _ y ↦ (σ.vertexJ k).toEndomorphism y) (fun _ _ ↦ 0)
+          (fun w ↦ -σ.vertexH k w.2) (x.cylinderMap i) (fun w ↦ Φ w) (s, t)) ∧
+      DifferentiableAt ℝ v (s, t) ∧ ‖v (s, t)‖ < ρ' ∧
       ∀ᶠ z in 𝓝 (s, t), x.cylinderMap i z = κ (z.2, v z) ∧ Φ z = G (z.2, v z)) :
     ∃ Θ : (ℝ × F) × (ℝ × ℝ →L[ℝ] F) → F × F × F →L[ℝ] F,
       ContDiffOn ℝ (⊤ : ℕ∞) Θ ((univ ×ˢ Metric.ball (0 : F) ρ') ×ˢ univ) ∧
@@ -187,31 +192,31 @@ theorem exists_frameCoeffOf_eq_of_eventually [FiniteDimensional ℂ F]
     simp only [Prod.mk_add_mk, add_zero] at hper
     simp only [hper]
   · filter_upwards [hl] with s hs t
-    obtain ⟨hJ, hH, hZ, hv, hρ, hz⟩ := hs t
+    obtain ⟨hZ, hv, hρ, hz⟩ := hs t
     have hp : ((t, v (s, t)) : ℝ × F) ∈ univ ×ˢ Metric.ball (0 : F) ρ' :=
       ⟨mem_univ _, mem_ball_zero_iff.2 hρ⟩
-    refine ⟨hρ, Φ.frameCoeffOf_eq_firstOrderJetCoeff_floerFrameCoeffAlong cov hJ hH hZ hv
+    refine ⟨hρ, Φ.frameCoeffOf_eq_firstOrderJetCoeff_floerFrameCoeffAlong cov hZ hv
       (hGinv _ hp) (fun a ↦ ?_) hz⟩
     exact ((hGsm a).contMDiffAt (hO.mem_nhds hp)).mdifferentiableAt (by simp)
-
 /-- The eventual hypotheses of `exists_frameCoeffOf_eq_of_eventually` at `+∞`, from chart data
 and the form `Φ (s, t) = G (t, v (s, t))` of the frame for `s ≥ S`. -/
 theorem eventually_forall_loopChart_atTop [FiniteDimensional ℂ F] {ρ : ℝ} {ψ : ℝ → F →L[ℝ] E}
-    {κ : ℝ × F → M}
-    {a : ℝ} {v : ℝ × ℝ → F}
+    {κ : ℝ × F → M} {a : ℝ} {v : ℝ × ℝ → F}
     (h : IsLoopChartAtTop ω (σ.vertexJ (x.orbit i.succ).1) (x.orbit i.succ).2.val
       (x.cylinderMap i) ρ ψ κ a v) {S ρ' : ℝ} {G : ℝ × F → F →L[ℝ] E}
     (hΦ : ∀ s ≥ S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ (s, t) = G (t, v (s, t))) :
-    ∀ᶠ s in atTop, ∀ t, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.succ).1 ∧
-      σ.flowLineHamiltonian (x.flowLine i) (s, t) = -σ.vertexH (x.orbit i.succ).1 t ∧
-      x.cylinderFrozenDeriv i (s, t) cov = 0 ∧ DifferentiableAt ℝ v (s, t) ∧ ‖v (s, t)‖ < ρ' ∧
+    ∀ᶠ s in atTop, ∀ t, (Φ.zeroOrderCoeff cov (s, t) =
+        haveI := Φ.finiteDimensional
+        ω.floerFrameCoeff cov (fun _ y ↦ (σ.vertexJ (x.orbit i.succ).1).toEndomorphism y)
+          (fun _ _ ↦ 0) (fun w ↦ -σ.vertexH (x.orbit i.succ).1 w.2) (x.cylinderMap i)
+          (fun w ↦ Φ w) (s, t)) ∧
+      DifferentiableAt ℝ v (s, t) ∧ ‖v (s, t)‖ < ρ' ∧
       ∀ᶠ z in 𝓝 (s, t), x.cylinderMap i z = κ (z.2, v z) ∧ Φ z = G (z.2, v z) := by
   have hv : DifferentiableOn ℝ v (Ioi a ×ˢ univ) := h.contDiffOn.differentiableOn (by simp)
-  filter_upwards [x.eventually_J_curve_eq_atTop i, x.eventually_flowLineHamiltonian_eq_atTop i,
-    x.eventually_cylinderFrozenDeriv_eq_zero_atTop i cov, eventually_gt_atTop (max a S)]
-    with s hJ hH hZ hs t
+  filter_upwards [Φ.eventually_zeroOrderCoeff_eq_atTop cov, eventually_gt_atTop (max a S)]
+    with s hZ hs t
   have has : a < s ∧ S < s := max_lt_iff.1 hs
-  refine ⟨hJ, hH t, hZ t, hv.differentiableAt (prod_mem_nhds (Ioi_mem_nhds has.1) univ_mem),
+  refine ⟨hZ t, hv.differentiableAt (prod_mem_nhds (Ioi_mem_nhds has.1) univ_mem),
     (hΦ s has.2.le t).1, ?_⟩
   filter_upwards [(isOpen_lt continuous_const continuous_fst).mem_nhds
     (show max a S < ((s, t) : ℝ × ℝ).1 from hs)] with ⟨s', t'⟩ hs'
@@ -221,21 +226,22 @@ theorem eventually_forall_loopChart_atTop [FiniteDimensional ℂ F] {ρ : ℝ} {
 /-- The eventual hypotheses of `exists_frameCoeffOf_eq_of_eventually` at `-∞`, from chart data
 and the form `Φ (s, t) = G (t, v (s, t))` of the frame for `s ≤ -S`. -/
 theorem eventually_forall_loopChart_atBot [FiniteDimensional ℂ F] {ρ : ℝ} {ψ : ℝ → F →L[ℝ] E}
-    {κ : ℝ × F → M}
-    {a : ℝ} {v : ℝ × ℝ → F}
+    {κ : ℝ × F → M} {a : ℝ} {v : ℝ × ℝ → F}
     (h : IsLoopChartAtBot ω (σ.vertexJ (x.orbit i.castSucc).1) (x.orbit i.castSucc).2.val
       (x.cylinderMap i) ρ ψ κ a v) {S ρ' : ℝ} {G : ℝ × F → F →L[ℝ] E}
     (hΦ : ∀ s ≤ -S, ∀ t, ‖v (s, t)‖ < ρ' ∧ Φ (s, t) = G (t, v (s, t))) :
-    ∀ᶠ s in atBot, ∀ t, σ.J ((x.flowLine i).curve s) = σ.vertexJ (x.orbit i.castSucc).1 ∧
-      σ.flowLineHamiltonian (x.flowLine i) (s, t) = -σ.vertexH (x.orbit i.castSucc).1 t ∧
-      x.cylinderFrozenDeriv i (s, t) cov = 0 ∧ DifferentiableAt ℝ v (s, t) ∧ ‖v (s, t)‖ < ρ' ∧
+    ∀ᶠ s in atBot, ∀ t, (Φ.zeroOrderCoeff cov (s, t) =
+        haveI := Φ.finiteDimensional
+        ω.floerFrameCoeff cov (fun _ y ↦ (σ.vertexJ (x.orbit i.castSucc).1).toEndomorphism y)
+          (fun _ _ ↦ 0) (fun w ↦ -σ.vertexH (x.orbit i.castSucc).1 w.2) (x.cylinderMap i)
+          (fun w ↦ Φ w) (s, t)) ∧
+      DifferentiableAt ℝ v (s, t) ∧ ‖v (s, t)‖ < ρ' ∧
       ∀ᶠ z in 𝓝 (s, t), x.cylinderMap i z = κ (z.2, v z) ∧ Φ z = G (z.2, v z) := by
   have hv : DifferentiableOn ℝ v (Iio a ×ˢ univ) := h.contDiffOn.differentiableOn (by simp)
-  filter_upwards [x.eventually_J_curve_eq_atBot i, x.eventually_flowLineHamiltonian_eq_atBot i,
-    x.eventually_cylinderFrozenDeriv_eq_zero_atBot i cov, eventually_lt_atBot (min a (-S))]
-    with s hJ hH hZ hs t
+  filter_upwards [Φ.eventually_zeroOrderCoeff_eq_atBot cov, eventually_lt_atBot (min a (-S))]
+    with s hZ hs t
   have has : s < a ∧ s < -S := lt_min_iff.1 hs
-  refine ⟨hJ, hH t, hZ t, hv.differentiableAt (prod_mem_nhds (Iio_mem_nhds has.1) univ_mem),
+  refine ⟨hZ t, hv.differentiableAt (prod_mem_nhds (Iio_mem_nhds has.1) univ_mem),
     (hΦ s has.2.le t).1, ?_⟩
   filter_upwards [(isOpen_lt continuous_fst continuous_const).mem_nhds
     (show ((s, t) : ℝ × ℝ).1 < min a (-S) from hs)] with ⟨s', t'⟩ hs'
@@ -326,25 +332,17 @@ theorem exists_frameCoeff_eq_atTop_of_eq_cylinderUnitaryNormalization [FiniteDim
       (∀ t y L, Θ ((t + 1, y), L) = Θ ((t, y), L)) ∧
       ∀ s ≥ S', ∀ t, ‖v (s, t)‖ < ρ' ∧
         Φ.frameCoeff (s, t) = Θ ((t, v (s, t)), fderiv ℝ v (s, t)) := by
-  have hc := σ.compatible_vertexJ (x.orbit i.succ).1
-  have hκs : ContMDiffOn 𝓘(ℝ, ℝ × F) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ') :=
-    (Bundle.contMDiff_proj (TangentSpace I)).comp_contMDiffOn (hGsm 0)
-  -- `Ĝ`, the unitary normalization of `G`, is smooth into the tangent bundle on each vector
-  have hĜsm := SmoothTwoForm.contMDiffOn_unitaryNormalizationAt
-    (J := fun _ : Unit ↦ σ.vertexJ (x.orbit i.succ).1) (q := fun _ ↦ ()) (fun _ ↦ hc.tames) e
-    ((σ.vertexJ _).toEndomorphism.contMDiff.comp_contMDiffOn hκs) hGsm
-    (fun p hp ↦ (hGinv p hp).bijective.1) hGJ
+  have hc := (σ.compatible_vertexJ (x.orbit i.succ).1).tames
   obtain ⟨b, hb⟩ := eventually_atTop.1 (x.eventually_J_curve_eq_atTop i)
-  refine Φ.exists_frameCoeff_eq_atTop h (G := fun p ↦ hc.tames.unitaryNormalizationAt e (κ p) (G p))
+  refine Φ.exists_frameCoeff_eq_atTop h (G := fun p ↦ hc.unitaryNormalizationAt e (κ p) (G p))
     (S := max (max S b) (a + 1))
-    (fun p hp ↦ hc.tames.isInvertible_unitaryNormalizationAt e (hGinv p hp)
-      (hGJ p hp)) hĜsm (fun t y ↦ SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl rfl _ _ e
+    (fun p hp ↦ hc.isInvertible_unitaryNormalizationAt e (hGinv p hp) (hGJ p hp))
+    (hc.contMDiffOn_unitaryNormalizationAt e hGsm (fun p hp ↦ (hGinv p hp).bijective.1) hGJ)
+    (fun t y ↦ SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl rfl _ _ e
       (h.periodic t y) (hGper t y)) fun s hs t ↦ ?_
   simp only [ge_iff_le, max_le_iff] at hs
-  refine ⟨(hΦ₀ s hs.1.1 t).1, (hΦ _).trans ?_⟩
-  rw [cylinderUnitaryNormalization_def]
-  exact SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl (hb s hs.1.2) _ _ e
-    (h.apply_eq s (by linarith) t) (hΦ₀ s hs.1.1 t).2
+  exact ⟨(hΦ₀ s hs.1.1 t).1, (hΦ _).trans <| cylinderUnitaryNormalization_eq_unitaryNormalizationAt
+    e hc (hb s hs.1.2) (h.apply_eq s (by linarith) t) (hΦ₀ s hs.1.1 t).2⟩
 
 /-- **Near `-∞`, the coefficient field of a unitary normalized frame is a smooth function of the
 chart reading and its derivative.** The statement of
@@ -368,30 +366,18 @@ theorem exists_frameCoeff_eq_atBot_of_eq_cylinderUnitaryNormalization [FiniteDim
       (∀ t y L, Θ ((t + 1, y), L) = Θ ((t, y), L)) ∧
       ∀ s ≤ -S', ∀ t, ‖v (s, t)‖ < ρ' ∧
         Φ.frameCoeff (s, t) = Θ ((t, v (s, t)), fderiv ℝ v (s, t)) := by
-  have hc := σ.compatible_vertexJ (x.orbit i.castSucc).1
-  have hκs : ContMDiffOn 𝓘(ℝ, ℝ × F) I (⊤ : ℕ∞) κ (univ ×ˢ Metric.ball 0 ρ') :=
-    (Bundle.contMDiff_proj (TangentSpace I)).comp_contMDiffOn (hGsm 0)
-  -- `Ĝ`, the unitary normalization of `G`, is smooth into the tangent bundle on each vector
-  have hĜsm := SmoothTwoForm.contMDiffOn_unitaryNormalizationAt
-    (J := fun _ : Unit ↦ σ.vertexJ (x.orbit i.castSucc).1) (q := fun _ ↦ ()) (fun _ ↦ hc.tames) e
-    ((σ.vertexJ _).toEndomorphism.contMDiff.comp_contMDiffOn hκs) hGsm
-    (fun p hp ↦ (hGinv p hp).bijective.1) hGJ
+  have hc := (σ.compatible_vertexJ (x.orbit i.castSucc).1).tames
   obtain ⟨b, hb⟩ := eventually_atBot.1 (x.eventually_J_curve_eq_atBot i)
-  refine Φ.exists_frameCoeff_eq_atBot h (G := fun p ↦ hc.tames.unitaryNormalizationAt e (κ p) (G p))
+  refine Φ.exists_frameCoeff_eq_atBot h (G := fun p ↦ hc.unitaryNormalizationAt e (κ p) (G p))
     (S := max (max S (-b)) (1 - a))
-    (fun p hp ↦ hc.tames.isInvertible_unitaryNormalizationAt e (hGinv p hp)
-      (hGJ p hp)) hĜsm (fun t y ↦ SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl rfl _ _ e
+    (fun p hp ↦ hc.isInvertible_unitaryNormalizationAt e (hGinv p hp) (hGJ p hp))
+    (hc.contMDiffOn_unitaryNormalizationAt e hGsm (fun p hp ↦ (hGinv p hp).bijective.1) hGJ)
+    (fun t y ↦ SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl rfl _ _ e
       (h.periodic t y) (hGper t y)) fun s hs t ↦ ?_
-  have hs' : s ≤ -S ∧ s ≤ b ∧ s < a := by
-    have h1 := le_max_left (max S (-b)) (1 - a)
-    have h2 := le_max_right (max S (-b)) (1 - a)
-    have h3 := le_max_left S (-b)
-    have h4 := le_max_right S (-b)
-    exact ⟨by linarith, by linarith, by linarith⟩
-  refine ⟨(hΦ₀ s hs'.1 t).1, (hΦ _).trans ?_⟩
-  rw [cylinderUnitaryNormalization_def]
-  exact SmoothTwoForm.Tames.unitaryNormalizationAt_congr rfl (hb s hs'.2.1) _ _ e
-    (h.apply_eq s hs'.2.2 t) (hΦ₀ s hs'.1 t).2
+  rw [le_neg, max_le_iff, max_le_iff] at hs
+  have hS : s ≤ -S := by linarith
+  exact ⟨(hΦ₀ s hS t).1, (hΦ _).trans <| cylinderUnitaryNormalization_eq_unitaryNormalizationAt
+    e hc (hb s (by linarith)) (h.apply_eq s (by linarith) t) (hΦ₀ s hS t).2⟩
 
 end UnitaryNormalization
 

@@ -81,6 +81,8 @@ square root of the real part of the Hermitian product.
 * `TauCeti.SmoothTwoForm.contMDiffWithinAt_unitaryNormalizationAt`,
   `TauCeti.SmoothTwoForm.contMDiffOn_unitaryNormalizationAt`: the same for the unitary
   normalization of a family `Φ₀ y`, within a set at a point and on a set.
+* `TauCeti.SmoothTwoForm.Tames.contMDiffOn_unitaryNormalizationAt`: the case of a single
+  structure, on a set.
 * `TauCeti.SmoothTwoForm.isSymplecticFrame_unitaryNormalizationAt`: where the structures
   preserve `ω`, the unitary normalizations of a family of invertible complex-linear maps
   form a symplectic frame for `Im ⟪·, ·⟫`, once they are jointly continuous into the tangent bundle.
@@ -438,6 +440,24 @@ theorem contMDiffOn_unitaryNormalizationAt (hτ : ∀ p, ω.Tames (J p))
         ((hτ (q y)).unitaryNormalizationAt e (b y) (Φ₀ y) v)) s :=
   fun y hy ↦ contMDiffWithinAt_unitaryNormalizationAt hτ e (hJ y hy) (fun w ↦ hΦ w y hy)
     (hinj y hy) (hΦ₀ y hy) v
+
+/-- **Regularity of the unitary normalization for one tame structure, on a set.** If the fields
+`y ↦ Φ₀ y v`, read as tangent vectors at `b y`, are `C^n` on `s`, and on `s` each `Φ₀ y` is
+injective with `Φ₀ y (i • v) = J (b y) (Φ₀ y v)`, then for each `v` the field `y ↦ Φ y v` of the
+unitary normalizations `Tames.unitaryNormalizationAt` of `Φ₀ y` for `J` at `b y` is `C^n` on
+`s`. This is `contMDiffOn_unitaryNormalizationAt` for a constant family of structures. -/
+theorem Tames.contMDiffOn_unitaryNormalizationAt {J₀ : SmoothAlmostComplexStructure I M}
+    (h : ω.Tames J₀) (e : OrthonormalBasis ι ℂ F) {Φ₀ : N → F →L[ℝ] E}
+    (hΦ : ∀ v, ContMDiffOn I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (E := TangentSpace I) (b y) (Φ₀ y v)) s)
+    (hinj : ∀ y ∈ s, Function.Injective (Φ₀ y))
+    (hΦ₀ : ∀ y ∈ s, ∀ v, Φ₀ y (Complex.I • v) = J₀ (b y) (Φ₀ y v)) (v : F) :
+    ContMDiffOn I' I.tangent n
+      (fun y ↦ TotalSpace.mk' E (E := TangentSpace I) (b y)
+        (h.unitaryNormalizationAt e (b y) (Φ₀ y) v)) s :=
+  SmoothTwoForm.contMDiffOn_unitaryNormalizationAt (J := fun _ : Unit ↦ J₀) (q := fun _ ↦ ())
+    (fun _ ↦ h) e (((J₀.toEndomorphism.contMDiff).of_le ENat.LEInfty.out).comp_contMDiffOn
+      ((contMDiff_proj (TangentSpace I)).comp_contMDiffOn (hΦ 0))) hΦ hinj hΦ₀ v
 
 /-- **The unitary normalizations form a symplectic frame where the structures preserve `ω`.**
 Let `J p` be smooth almost complex structures, each tamed by `ω`, and `Φ₀ y : F → E` invertible
