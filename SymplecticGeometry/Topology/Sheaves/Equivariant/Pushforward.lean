@@ -565,14 +565,10 @@ theorem IsHom.restrictOpen_pushforward_pullbackPushforwardBaseChange_app
         (Opens.ofHomRestrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj W hW))
       ((Sheaf.pullbackPushforwardBaseChange A
         (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j W)).app F) := by
-  have h := IsHom.pullbackPushforwardBaseChange_app e
-    (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp j W) hj
-    (Opens.ofHomVal_restrictAction ρ W hW)
-    (Opens.ofHomVal_restrictAction σ ((Opens.map j).obj W) fun g ↦
-      Function.Semiconj.mapsTo_preimage (hj g) (hW g))
-    (Opens.ofHomRestrictPreimage_restrictAction_comp_apply (π := MonoidHom.id G) hj W hW)
-  rw [← restrictOpen_def] at h
-  exact (restrictOpen_def e ((Opens.map j).obj W) _) ▸ h
+  rw [restrictOpen_def]
+  -- `rw [restrictOpen_def]` finds no second occurrence: it cannot match the restriction of `e`
+  -- to `(Opens.map j).obj W` in the target, so that one is unfolded by the cast.
+  exact (restrictOpen_def e _ _).symm ▸ IsHom.pullbackPushforwardBaseChange_app e _ _ _ _ _
 
 end BaseChange
 
