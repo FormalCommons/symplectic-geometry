@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Complex.LeviForm.RealPart
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 
 /-!
@@ -139,8 +140,7 @@ theorem contDiffOn_leviMetricInChart (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x�
   have hf : ContDiffOn ℝ (∞ + 2) (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm)
       (extChartAt 𝓘(ℂ, E) x₀).target := by
     rw [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
-    exact contMDiffOn_iff_contDiffOn.1 <|
-      (φ.contMDiff.of_le (by simp)).comp_contMDiffOn (contMDiffOn_extChartAt_symm x₀)
+    exact (φ.contMDiff.of_le (by simp)).contDiffOn_comp_extChartAt_symm x₀
   have hopen : IsOpen (extChartAt 𝓘(ℂ, E) x₀).target := isOpen_extChartAt_target x₀
   exact (contDiffOn_reLeviFormCLM hopen hf).const_smul (4 : ℝ)
 

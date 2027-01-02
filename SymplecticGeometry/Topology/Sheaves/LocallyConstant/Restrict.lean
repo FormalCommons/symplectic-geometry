@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
+public import SymplecticGeometry.Topology.Category.TopCat.Opens
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 
 /-!

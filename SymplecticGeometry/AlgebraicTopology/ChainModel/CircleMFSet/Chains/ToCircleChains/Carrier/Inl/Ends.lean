@@ -110,9 +110,9 @@ push-forward of `x` along the first projection $\mathrm{cell}(i) \times S^1 \to 
 -/
 theorem singularChainsIsoOfIsEmpty_inv_modelThomCapMap_totalCellZeroMap (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.circleCell i).total)).X (m + 2)) :
-    (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+    (((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainsIsoOfIsEmpty
         (ModuleCat.of R R)).inv.f m).hom
-      ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+      ((((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
         (ModuleCat.of R R)).extendXIso (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
           (i := m) (by simp)).hom.hom
         (((modelThomCapMap P e σ R).f (m + 2)).hom
@@ -124,7 +124,7 @@ theorem singularChainsIsoOfIsEmpty_inv_modelThomCapMap_totalCellZeroMap (m : ℕ
               (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _))
             (ModuleCat.of R R)).f (m + 2)).hom
             (((TopPair.singularChainComplexπ
-              (TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total)))
+              (TopPair.ofSubsetEmpty (Y.circleCell i).total)
               (ModuleCat.of R R)).f (m + 2)).hom x)))) =
       (lineBundleModelThomCap P R e σ m).hom
         ((((singularChains R).map (TopCat.ofHom

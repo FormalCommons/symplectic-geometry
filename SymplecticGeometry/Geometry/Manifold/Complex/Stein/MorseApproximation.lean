@@ -10,9 +10,10 @@ public import Mathlib.Analysis.Complex.Basic
 public import TauCeti.Geometry.Manifold.Complex.Stein.Basic
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-import SymplecticGeometry.Analysis.Complex.CauchyEstimate
+import SymplecticGeometry.Geometry.Manifold.Complex.CauchyEstimate
 import SymplecticGeometry.Geometry.Manifold.Complex.MorsePersistence
 import SymplecticGeometry.Geometry.Manifold.Complex.MorsePerturbation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Morse.FixedCriticalPoints
 import TauCeti.Geometry.Manifold.Complex.Analytic
@@ -47,9 +48,10 @@ The proof has three steps.
    argument). Each change is small enough on a compact set, in sup norm, to keep the earlier
    pieces nondegenerate
    (`MDifferentiableOn.exists_isCompact_forall_isManifoldNondegenerateCriticalPoint_re`) and to
-   keep the total change below a tolerance `η` on a compact neighbourhood of the `C k` in each
-   chart; Cauchy's estimate (`IsCompact.exists_norm_fderiv_le_mul`) turns this into the bound on
-   the derivatives.
+   keep the total change below a tolerance `η` on a compact neighbourhood of each `C k`; Cauchy's
+   estimate in the chart `e k`
+   (`IsCompact.exists_norm_fderiv_comp_symm_le_of_mem_maximalAtlas`) turns this into the bound
+   on the derivatives.
 3. Distinct values (`SymplecticGeometry.exists_mdifferentiable_near_isMorseOn_injOn`). The
    critical points of the real part `φ` of the approximant `g₀` of step 2 in `K = ⋃ k, C k`
    are nondegenerate, hence finitely many
@@ -89,7 +91,7 @@ of [Milnor1963, §6] in each piece.
 
 public section
 
-open Function Metric Set TauCeti
+open Function Set TauCeti
 open scoped Manifold Topology
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -203,17 +205,14 @@ theorem exists_mdifferentiable_near_isMorseOn [TauCeti.IsSteinManifold 𝓘(ℂ,
   have : ProperSpace E := FiniteDimensional.proper ℂ E
   have : IsManifold 𝓘(ℝ, E) 1 M :=
     IsManifold.restrictScalars_of_ne_zero 1 one_ne_zero ‹IsManifold 𝓘(ℂ, E) 1 M›
-  -- A compact neighbourhood `cthickening (r k) (e k '' C k)` of each `C k`, read in its chart.
-  have hK (k : ι) : IsCompact (e k '' C k) :=
-    (hC k).image_of_continuousOn ((e k).continuousOn.mono (hCe k))
-  choose r hr hrK using fun k ↦ (hK k).exists_cthickening_subset_open (e k).open_target
-    ((image_mono (hCe k)).trans (e k).image_source_eq_target.subset)
-  -- Cauchy's estimate on `e k '' C k`, from a bound on `thickening (r k) (e k '' C k)`.
-  choose B hB0 hB using fun k ↦ (hK k).exists_norm_fderiv_le_mul (F := ℂ) isOpen_thickening
-    (self_subset_thickening (hr k) _)
-  set D := (⋃ k, C k) ∪ ⋃ k, (e k).symm '' cthickening (r k) (e k '' C k)
-  have hD : IsCompact D := (isCompact_iUnion hC).union (isCompact_iUnion fun k ↦
-    (hK k).cthickening.image_of_continuousOn ((e k).continuousOn_symm.mono (hrK k)))
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+  -- A compact neighbourhood `L k` of each `C k`, and Cauchy's estimate in `e k` on `C k`, from a
+  -- bound on the interior of `L k`.
+  choose L hL hCL using fun k ↦ exists_compact_superset (hC k)
+  choose B hB0 hB using fun k ↦ (hC k).exists_norm_fderiv_comp_symm_le_of_mem_maximalAtlas
+    (F := ℂ) isOpen_interior (hCL k) (he k) (hCe k)
+  set D := ⋃ k, L k
+  have hD : IsCompact D := isCompact_iUnion hL
   -- The tolerance on `D`.
   set η := ε / (1 + ∑ k, B k)
   have hBs : 0 ≤ ∑ k, B k := Finset.sum_nonneg fun k _ ↦ hB0 k
@@ -242,25 +241,19 @@ theorem exists_mdifferentiable_near_isMorseOn [TauCeti.IsSteinManifold 𝓘(ℂ,
       rw [Finset.set_biUnion_insert] at hx
       exact hx.symm
   obtain ⟨g, hg, hgD, hgP⟩ := key s
-  refine ⟨g, hg, fun k x hx ↦ ⟨(hgD x (Or.inl (mem_iUnion_of_mem k hx))).trans_le hηε, ?_⟩,
+  have hDC (k : ι) : C k ⊆ D := fun x hx ↦ mem_iUnion_of_mem k (interior_subset (hCL k hx))
+  refine ⟨g, hg, fun k x hx ↦ ⟨(hgD x (hDC k hx)).trans_le hηε, ?_⟩,
     isMorseOn_iff_criticalPoints.2 ⟨?_, fun x hx ↦ hgP x (hCP hx)⟩⟩
   · -- The derivative of the change, read in `e k`, is bounded by Cauchy's estimate.
-    have hdiff (φ : M → ℂ) (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ) :
-        DifferentiableOn ℂ (φ ∘ (e k).symm) (e k).target := fun z hz ↦
-      (mdifferentiableAt_iff_differentiableAt.1
-        ((hφ _).comp z (mdifferentiableAt_symm_of_mem_maximalAtlas (he k) hz)))
-        |>.differentiableWithinAt
     have hdx (φ : M → ℂ) (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ) :
-        DifferentiableAt ℂ (φ ∘ (e k).symm) (e k x) :=
-      ((hφ.contMDiff (n := 1) x).contDiffAt_comp_symm_of_mem_maximalAtlas (he k)
-        (hCe k hx)).differentiableAt one_ne_zero
-    rw [← fderiv_sub (hdx g hg) (hdx f hf)]
-    refine (hB k (g ∘ (e k).symm - f ∘ (e k).symm) η ?_ (fun z hz ↦ ?_) (e k x)
-      (mem_image_of_mem _ hx)).trans_lt (hBη k)
-    · exact ((hdiff g hg).sub (hdiff f hf)).mono
-        (thickening_subset_cthickening _ _ |>.trans (hrK k))
-    · exact (hgD _ (Or.inr (mem_iUnion_of_mem k
-        (mem_image_of_mem _ (thickening_subset_cthickening _ _ hz))))).le
+        DifferentiableAt ℂ (φ ∘ (e k).symm) (e k x) := by
+      refine (hφ.mdifferentiableOn.differentiableOn_comp_symm_of_mem_maximalAtlas (Ω := univ)
+        (he k)).differentiableAt ?_
+      rw [preimage_univ, inter_univ]
+      exact (e k).open_target.mem_nhds ((e k).map_source (hCe k hx))
+    rw [← fderiv_sub (hdx g hg) (hdx f hf), ← Pi.sub_comp]
+    exact (hB k (g - f) η (hg.sub hf).mdifferentiableOn
+      (fun z hz ↦ (hgD z (mem_iUnion_of_mem k (interior_subset hz))).le) x hx).trans_lt (hBη k)
   · -- The real part of a holomorphic function is smooth.
     exact (Complex.reCLM.contMDiff.comp hg.contMDiff_real).contMDiffOn
 

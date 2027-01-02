@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.MFDeriv.Translation
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap.Regularity
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
@@ -34,7 +35,11 @@ the direction with `0` on a product, and takes its step to eventual differentiab
 `CovariantDerivative.tendsto_family_apply`. The proof of
 `CovariantDerivative.alongMap_eq_alongMap_comp_fst` adapts that of
 `CovariantDerivative.apply_eq_alongMap_snd`, with `Prod.fst` in place of `Prod.snd`. Both are in
-`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongMap/Continuity.lean`.
+`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongMap/Continuity.lean`. The proof
+of `CovariantDerivative.alongMap_comp_add_right` adapts that of Tau Ceti's
+`CovariantDerivative.alongCurve_comp_add_const` (in
+`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongCurve/Basic.lean`) from curves to
+maps on a normed space.
 
 ## Main results
 
@@ -45,6 +50,8 @@ the direction with `0` on a product, and takes its step to eventual differentiab
   `CovariantDerivative.contMDiffOn_alongMap_uncurry`: for a `C^n` connection and a section `V`
   along `f : P → M` with `p ↦ (f p, V p)` of class `C^(n + 1)`, the map
   `(p, v) ↦ (f p, ∇_v V (p))` from `P × P` to the total space is `C^n`.
+* `CovariantDerivative.alongMap_comp_add_right`: over a real normed space, translating the map and
+  the section translates their covariant derivative, with no regularity assumed.
 
 ## References
 
@@ -110,6 +117,41 @@ theorem alongMap_eq_alongMap_comp_fst {P : Type*} [NormedAddCommGroup P] [Normed
     ((hasFDerivAt_fst (𝕜 := 𝕜) (p := (p, w))).mfderiv_apply ((v, 0) : P × P)).symm
 
 end General
+
+section Translation
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {F₀ : Type*} [NormedAddCommGroup F₀] [NormedSpace ℝ F₀] [FiniteDimensional ℝ F₀]
+  {B : M → Type*} [TopologicalSpace (TotalSpace F₀ B)]
+  [∀ x, AddCommGroup (B x)] [∀ x, Module ℝ (B x)] [∀ x, TopologicalSpace (B x)]
+  [∀ x, IsTopologicalAddGroup (B x)] [∀ x, ContinuousSMul ℝ (B x)]
+  [FiberBundle F₀ B] [VectorBundle ℝ F₀ B] [ContMDiffVectorBundle 1 F₀ B I]
+  (cov : CovariantDerivative I F₀ B)
+
+/-- **Translating the covariant derivative along a map.** Over a real normed space `P`, the
+covariant derivative of the translated section `y ↦ V (y + c)` along the translated map
+`y ↦ f (y + c)` at `x` is that of `V` along `f` at `x + c`. No regularity is needed. -/
+theorem alongMap_comp_add_right {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
+    (f : P → M) (V : Π p, B (f p)) (c x : P) :
+    cov.alongMap 𝓘(ℝ, P) (fun y ↦ f (y + c)) (fun y ↦ V (y + c)) x =
+      cov.alongMap 𝓘(ℝ, P) f V (x + c) := by
+  have hcoord : TauCeti.Manifold.sectionCoord ℝ (F := F₀) (fun y ↦ f (y + c))
+      (fun y ↦ V (y + c)) (f (x + c)) =
+      fun y ↦ TauCeti.Manifold.sectionCoord ℝ (F := F₀) f V (f (x + c)) (y + c) := by
+    simpa only [Function.comp_def] using
+      TauCeti.Manifold.sectionCoord_comp (F := F₀) f V (fun y ↦ y + c) (f (x + c))
+  ext v
+  refine (alongMap_apply (cov := cov) (J := 𝓘(ℝ, P)) (f := fun y ↦ f (y + c))
+    (V := fun y ↦ V (y + c)) x v).trans ((?_ : _ = _).trans
+      (alongMap_apply (cov := cov) (J := 𝓘(ℝ, P)) (f := f) (V := V) (x + c) v).symm)
+  rw [hcoord]
+  simp only [mvfderiv, TauCeti.mfderiv_comp_add_right]
+  -- The vector `v` is typed as a tangent vector at `x` on the left and at `x + c` on the right;
+  -- both tangent spaces are `P`.
+  rfl
+
+end Translation
 
 section Joint
 

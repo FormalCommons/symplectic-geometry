@@ -92,6 +92,10 @@ each other in the same way.
   `2 < r < ∞` and `u` continuous on the closed disc with weak derivative `D` in `Lʳ` on the open
   disc, `u` is differentiable with derivative `D` almost everywhere along the end, the Hardy bound
   holds, and the two bounds hold with `D` in place of `fderiv ℝ u`.
+* `SymplecticGeometry.mem_anchoredEndSpace_comp_neckExp_max_of_hasWeakFDerivOn`: for such `u`,
+  the anchor `u 0` and `u` read in the neck coordinates clamped to `s ≥ 0`, which is continuous on
+  all of `ℝ × ℝ` (`SymplecticGeometry.continuous_comp_neckExp_max`) and is `ξ` on the end
+  (`SymplecticGeometry.eqOn_comp_neckExp_max`), form an element of the anchored end space.
 
 Pointwise, `∂s ξ` and `∂t ξ` are the derivative of `u` at `z = neckExp ρ₀ (s, t)` applied to `-z`
 and to `-2π i z`, and `|z|^r e^{r δ s} = ρ₀^r e^{-2s}` is a constant times the Jacobian exactly
@@ -257,6 +261,22 @@ theorem continuousOn_comp_neckExp (hρ₀ : 0 ≤ ρ₀) {G : ℂ → F}
     ContinuousOn (G ∘ Complex.neckExp ρ₀) (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) :=
   hG.comp (Complex.continuous_neckExp ρ₀).continuousOn fun _ hq ↦
     Complex.neckExp_mem_closedBall hρ₀ hq.1
+
+/-- A map that is continuous on the closed disc of radius `ρ₀ ≥ 0`, composed with the neck
+coordinates clamped to the half-plane `s ≥ 0`, `(s, t) ↦ neckExp ρ₀ (max s 0, t)`, is continuous
+on all of `ℝ × ℝ`. -/
+theorem continuous_comp_neckExp_max (hρ₀ : 0 ≤ ρ₀) {G : ℂ → F}
+    (hG : ContinuousOn G (closedBall 0 ρ₀)) :
+    Continuous (G ∘ fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2)) :=
+  hG.comp_continuous ((Complex.continuous_neckExp ρ₀).comp (by fun_prop)) fun _ ↦
+    Complex.neckExp_mem_closedBall hρ₀ (le_max_right _ _)
+
+/-- The clamp `(s, t) ↦ (max s 0, t)` changes nothing on the half-plane `s ≥ 0`: there a map
+composed with the clamped neck coordinates is the map composed with the neck coordinates. -/
+theorem eqOn_comp_neckExp_max {α : Type*} (G : ℂ → α) :
+    EqOn (G ∘ fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2)) (G ∘ Complex.neckExp ρ₀)
+      {q | 0 ≤ q.1} := fun q hq ↦ by
+  simp only [Function.comp_apply, max_eq_left (show 0 ≤ q.1 from hq)]
 
 /-- A map that is continuous on the closed disc of radius `ρ₀ ≥ 0`, composed with the neck
 coordinates, is almost everywhere strongly measurable on the end. -/
@@ -930,6 +950,33 @@ theorem eLpNorm_add_eLpNorm_le_anchoredEndENorm_of_hasWeakFDerivOn (hρ₀ : 0 <
     (by rw [Measure.restrict_closedBall_eq_restrict_ball]; exact hDp.aestronglyMeasurable)
     (ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 (hu.mono ball_subset_closedBall) hD
       hDp.memLpLoc)
+
+/-- **Sobolev maps on a disc give elements of the anchored end space.** Let `2 < r < ∞`,
+`ρ₀ > 0`, and `u` be continuous on the closed disc of radius `ρ₀` about `0`, with a weak
+derivative `D` on the open disc that lies in `Lʳ` there. Then the pair of the anchor value `u 0`
+and the map `u` read in the neck coordinates clamped to `s ≥ 0`, which is `u ∘ neckExp ρ₀` on the
+half-plane `s ≥ 0` (`SymplecticGeometry.eqOn_comp_neckExp_max`), lies in
+`SymplecticGeometry.anchoredEndSpace F r (1 - 2 / r)`. The clamp makes the map continuous on all of
+`ℝ × ℝ` (`SymplecticGeometry.continuous_comp_neckExp_max`), which `u ∘ neckExp ρ₀` need not be,
+since `u` is only known on the disc. -/
+theorem mem_anchoredEndSpace_comp_neckExp_max_of_hasWeakFDerivOn [Fact (1 ≤ p)] (hρ₀ : 0 < ρ₀)
+    (hp2 : 2 < p) (hp : p ≠ ∞) {D : ℂ → ℂ →L[ℝ] F} (hu : ContinuousOn u (closedBall 0 ρ₀))
+    (hD : TauCeti.HasWeakFDerivOn volume ⟨ball 0 ρ₀, isOpen_ball⟩ u D)
+    (hDp : MemLp D p (volume.restrict (ball 0 ρ₀))) :
+    (u 0, u ∘ fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2)) ∈
+      anchoredEndSpace F p (1 - 2 / p.toReal) := by
+  have h : EqOn (u ∘ fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2))
+      (u ∘ Complex.neckExp ρ₀) {q | 0 < q.1} := fun q hq ↦
+    eqOn_comp_neckExp_max u (show 0 ≤ q.1 from le_of_lt hq)
+  refine mem_anchoredEndSpace_iff.2 ⟨continuous_comp_neckExp_max hρ₀.le hu,
+    (ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn h).2
+      (ae_differentiableAt_comp_neckExp_of_hasWeakFDerivOn hρ₀ hp2
+        (hu.mono ball_subset_closedBall) hD hDp.memLpLoc), ?_⟩
+  rw [anchoredEndENorm_congr_of_eqOn _ h]
+  refine ((anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn hρ₀ hp2 hp hu hD hDp).trans_lt
+    (ENNReal.add_lt_top.2 ⟨eNorm_lt_top, ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_⟩)).ne
+  rw [Measure.restrict_closedBall_eq_restrict_ball]
+  exact hDp.eLpNorm_lt_top
 
 end Anchored
 

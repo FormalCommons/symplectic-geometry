@@ -443,6 +443,19 @@ theorem transportCongr_orderIso {e' : X ≃ₜ X'} (he : e = e') (hbd'' : bd = e
   ofToIso_orderIso ..
 
 @[simp]
+theorem transportCongr_groupEquiv {e' : X ≃ₜ X'} (he : e = e') (hbd'' : bd = e' ⁻¹' bdY)
+    (α : A) : (transportCongr σ e hbd he hbd'').toIso.groupEquiv α = MulEquiv.refl (Γ α) := by
+  subst he
+  exact ImplicitAtlas.Core.Iso.refl_groupEquiv _ α
+
+@[simp]
+theorem transportCongr_obstructionEquiv {e' : X ≃ₜ X'} (he : e = e')
+    (hbd'' : bd = e' ⁻¹' bdY) (α : A) :
+    (transportCongr σ e hbd he hbd'').toIso.obstructionEquiv α = LinearEquiv.refl ℝ (E α) := by
+  subst he
+  exact ImplicitAtlas.Core.Iso.refl_obstructionEquiv _ α
+
+@[simp]
 theorem transportCongr_thickeningHomeomorph {e' : X ≃ₜ X'} (he : e = e')
     (hbd'' : bd = e' ⁻¹' bdY) (I : Finset A) :
     (transportCongr σ e hbd he hbd'').toIso.thickeningHomeomorph I = Homeomorph.refl (T I) := by
