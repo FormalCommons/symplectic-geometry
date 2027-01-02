@@ -239,7 +239,8 @@ theorem singularChains_map_simplexFacetIncl_fibreFillingInrChain {n : ℕ}
     rfl
   · -- The face identifications of `simplicial hE` are `PLCell.simplexFaceIso` by definition, so
     -- the first coordinate is `simplexFacetIncl i` by definition.
-    rw [ContinuousMap.comp_apply, faceRotation_apply, PLCell.simplexFacetIncl_apply]
+    rw [ContinuousMap.comp_apply, faceRotation_apply, MFSet.cellFaceMap_apply,
+      PLCell.simplexFacetIncl_apply]
     rfl
   · exact (faceRotation_snd_eq_zero_iff _ _ _ _).mpr rfl
 

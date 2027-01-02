@@ -252,8 +252,9 @@ The quantity of the milestone. For `φ` as in *Conventions* and `x : M`:
   complex codimension one (`finrank_levelTangency_add_one`), and
   `levelTangency_eq_top_of_mfderiv_eq_zero` at a critical point;
 - `levelCovectorNorm φ x ℓ : ℝ`, for `ℓ : E →L[ℝ] ℂ`: the supremum of
-  `‖ℓ v‖` over `v ∈ levelTangency E φ x` with $\omega_\phi(v,Jv)\le1$, as an
-  `sSup`; `levelCovectorNorm_def`, `norm_apply_le_levelCovectorNorm`,
+  `‖ℓ v‖` over `v ∈ levelTangency E φ x` with $g_\phi(v,v)\le1$, as an
+  `sSup`, where $g_\phi$ at `x` is the real bilinear form `leviMetric φ x`
+  on `E`; `levelCovectorNorm_def`, `norm_apply_le_levelCovectorNorm`,
   `lt_levelCovectorNorm_iff` (it exceeds `a` iff some such `v` has
   `a < ‖ℓ v‖`; the set contains `0`, and is bounded since $g_\phi$ is
   positive at `x`), `levelCovectorNorm_nonneg`, `levelCovectorNorm_add_le`,
@@ -282,9 +283,9 @@ function and `K ⊆ M` compact, with $n\ge1$ and `Fintype.card τ = n - 1`:
   $\frac34$ and $\frac14$ of their squared distance; the factor between
   their metric and $g_\phi$ only rescales these).
 - `exists_holomorphic_re_sub_le`: the local form of Giroux–Pardon's
-  Lemma 2.6 in one chart: for a smooth strictly plurisubharmonic germ at
-  `0` of `EuclideanSpace ℂ (Option τ)` whose Levi form at `0` is the
-  identity, and `ε > 0`, the real part of the holomorphic part of its
+  Lemma 2.6 in one chart: for a function on a complex normed space, `C²`
+  at `0`, whose Levi form at `0` is the identity on the diagonal, and
+  `ε > 0`, the real part of the holomorphic part of its
   2-jet (constant, linear and $z_iz_j$ terms) differs from $\phi$ minus its
   Hermitian quadratic part by at most `ε |z|²` near `0`.
 
@@ -312,7 +313,7 @@ Runge approximation on a Stein manifold, from the weighted $L^2$ theory.
 
 The first is Hörmander's argument ([Hormander1990], the proof of
 Theorem 4.3.2, adapted to the manifold): cut `H` off near
-`{φ ≤ c + κ}`, and apply `exists_mdifferentiableOn_lintegral_sub_le` on
+`{φ ≤ c + κ}`, and apply `exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le` on
 `Ω = {φ < c₂}` with the weight `t φ`; as `t → ∞` the $L^2$ error on `{φ < c + κ}` tends
 to `0`, and the one-ball mean value bound turns it into a uniform one on
 `{φ ≤ c}`. The second sums corrections on `{φ < c₁ + m}` with errors

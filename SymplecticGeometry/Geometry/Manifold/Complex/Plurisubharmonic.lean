@@ -48,6 +48,10 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
   plurisubharmonic, `0 < ω_f(v, J v)` for every nonzero tangent vector `v`.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_bilinFormAt`: the same positivity, for the
   bilinear form of `ω_f` at `x` and the complex structure `J_x` there.
+* `SymplecticGeometry.leviMetric f x`: the real bilinear form `g_f(v, w) = ω_f(v, J w)` on the
+  tangent space `E` at `x`, with `SymplecticGeometry.leviMetric_apply_eq`, `g_f = 4 Re L_f`, and
+  `SymplecticGeometry.leviMetric_apply_self_pos`, its positivity where `f` is strictly
+  plurisubharmonic.
 * `SymplecticGeometry.isKahler_mextDerivₗ_covectorComplexStructure`: `ω_f` is Kähler for `J`
   when `f` is strictly plurisubharmonic at every point; `SymplecticGeometry.isKahler_potentialForm`:
   so is its quarter, the form `potentialForm` of the potential `f`.
@@ -57,6 +61,9 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
   plurisubharmonic at `x` when `f` is.
 * `SymplecticGeometry.IsSteinFunction E φ`: smooth, proper, bounded below and strictly
   plurisubharmonic everywhere.
+* `SymplecticGeometry.IsSteinFunction.continuous`,
+  `SymplecticGeometry.IsSteinFunction.isCompact_setOf_le`: a Stein function is continuous, and
+  its sublevel sets `{φ ≤ a}` are compact.
 * `SymplecticGeometry.IsSteinFunction.comp`: `h ∘ φ` is a Stein function for a smooth
   `h : ℝ → ℝ` with `h' > 0` and `h'' ≥ 0`.
 * `SymplecticGeometry.IsSteinFunction.exp_comp`: `exp ∘ φ` is a Stein function when `φ` is.
@@ -202,6 +209,49 @@ theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_bilinFormAt
       ((ofComplexManifold E M).almostComplexStructureAt x v) := by
   simpa [SmoothForm.bilinFormAt_apply] using hf.pos_eval₂ hv
 
+/-! ### The metric `g_f(v, w) = ω_f(v, J w)` -/
+
+/-- The **metric of `f`** at `x`: the real bilinear form `g_f(v, w) = ω_f(v, J w)` on the
+tangent space `E` at `x`, where `ω_f = d(-df ∘ J)` and `J` is the complex structure of `M`. It
+is `4 Re L_f(v, w)`, with `L_f` the Levi form of `f` (`SymplecticGeometry.leviMetric_apply_eq`),
+it is symmetric (`SymplecticGeometry.isSymm_leviMetric`), and it is positive definite where `f`
+is strictly plurisubharmonic (`SymplecticGeometry.leviMetric_apply_self_pos`). -/
+def leviMetric (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : LinearMap.BilinForm ℝ E :=
+  -- The tangent space at `x` is `E`; the form is stated on `E` so that it applies to `v : E`.
+  (((mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
+    (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))).bilinFormAt x).compl₂
+    ((ofComplexManifold E M).toEndomorphism x).toLinearMap :
+      LinearMap.BilinForm ℝ (TangentSpace 𝓘(ℝ, E) x))
+
+theorem leviMetric_apply (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) (v w : E) :
+    leviMetric f x v w = SmoothBundleForm.eval₂ (mextDerivₗ 𝓘(ℝ, E) 1
+      ((ofComplexManifold E M).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction f)))) x v
+      ((ofComplexManifold E M).toEndomorphism x w) := by
+  -- `leviMetric f x` is the form `bilinFormAt` of `ω_f` composed with `J`, read on `E`.
+  exact SmoothForm.bilinFormAt_apply _ x v _
+
+/-- `g_f(v, w) = 4 Re L_f(v, w)`, where `L_f` is the Levi form of `f` at `x`. -/
+theorem leviMetric_apply_eq (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) (v w : E) :
+    leviMetric f x v w = 4 * (manifoldLeviForm E f x v w).re := by
+  -- `v` and `w` are read as tangent vectors at `x`, the type of `SmoothBundleForm.eval₂_apply`.
+  have h (v w : TangentSpace 𝓘(ℝ, E) x) := (SmoothBundleForm.eval₂_apply _ x v _).trans
+    (mextDerivₗ_covectorComplexStructure_apply_toEndomorphism f x v w)
+  exact (leviMetric_apply f x v w).trans (h v w)
+
+/-- `g_f` is symmetric, `g_f(v, w) = g_f(w, v)`, since the Levi form of `f` is Hermitian. -/
+theorem isSymm_leviMetric (f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) (x : M) : (leviMetric f x).IsSymm := by
+  refine LinearMap.BilinForm.isSymm_def.2 fun v w ↦ ?_
+  rw [leviMetric_apply_eq, leviMetric_apply_eq,
+    ← (isSymm_manifoldLeviForm (f.contMDiff.contMDiffAt.of_le (by simp))).eq v w]
+  simp
+
+/-- Where `f` is strictly plurisubharmonic, `g_f(v, v) > 0` for every `v ≠ 0`. -/
+theorem leviMetric_apply_self_pos {f : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {x : M}
+    (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) {v : E} (hv : v ≠ 0) :
+    0 < leviMetric f x v v :=
+  (leviMetric_apply f x v v).symm ▸ hf.pos_eval₂ hv
+
 /-- **The form of a strictly plurisubharmonic function is Kähler.** If a smooth real function `f`
 on a complex manifold is strictly plurisubharmonic at every point, then `ω_f = d(-df ∘ J)` is a
 Kähler form for the complex structure of `M`. -/
@@ -268,6 +318,16 @@ structure IsSteinFunction (φ : M → ℝ) : Prop where
 namespace IsSteinFunction
 
 variable {φ : M → ℝ}
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- A Stein function is continuous. -/
+theorem continuous (hφ : IsSteinFunction E φ) : Continuous φ :=
+  hφ.contMDiff.continuous
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- The sublevel sets `{x | φ x ≤ a}` of a Stein function are compact. -/
+theorem isCompact_setOf_le (hφ : IsSteinFunction E φ) (a : ℝ) : IsCompact {x | φ x ≤ a} :=
+  hφ.isProperMap.isCompact_preimage_Iic hφ.bddBelow a
 
 omit [IsManifold 𝓘(ℂ, E) ∞ M] in
 variable (E) in
