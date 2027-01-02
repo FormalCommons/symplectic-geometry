@@ -128,6 +128,12 @@ In an abelian category, on cohomology:
 * the third map of the triangle is natural for the map of mapping cones induced by a commutative
   square (`CochainComplex.mappingCone.homologyMap_map_comp_triangle_mor₃`, from the third square
   of Mathlib's `CochainComplex.mappingCone.triangleMap`);
+* for maps out of complexes extended along an embedding `e` with `e n = 1`, two maps of mapping
+  cones followed by the third map of the triangle, read on `H_n` of the unextended complex through
+  Mathlib's `HomologicalComplex.extendHomologyIso`, are the third map of the triangle of the source
+  followed by `H_n` of the composite of the first components
+  (`CochainComplex.mappingCone`'s
+  `homologyMap_map_comp_map_comp_triangle_mor₃_comp_extendHomologyIso_hom`);
 * for a short exact sequence `S`, the third map of the triangle of the mapping cone of `S.f` is the
   connecting morphism of `S` after `descShortComplex S`
   (`CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom`). It restates Mathlib's
@@ -390,6 +396,39 @@ lemma homologyMap_map_comp_triangle_mor₃ (n₀ n₁ : ℤ) (h : 1 + n₀ = n�
     (((HomologicalComplex.homologyFunctor C _ 0).shiftIso 1 n₀ n₁ h).hom.naturality a)
 
 end Map
+
+section Extend
+
+/-- **Two maps of mapping cones and the third map of the triangle, for extended complexes.** Let
+`e` be an embedding of the complex shape `c` into `ComplexShape.up ℤ` with `e n = 1`,
+`i : L.extend e ⟶ X₂` and `i' : M.extend e ⟶ X₂'`, and let two commutative squares give maps of
+mapping cones `cone i ⟶ cone j ⟶ cone i'` whose first components compose to the extension of
+`a₀ : L ⟶ M`. Then on `H⁰` the two maps of cones followed by the third map of the triangle of
+`i'`, the identification of `H⁰` of a shift with `H¹` and `H¹(M.extend e) ≅ H_n(M)`, are the
+third map of the triangle of `i`, the same identifications for `L`, and `H_n(a₀)`. -/
+@[reassoc]
+theorem homologyMap_map_comp_map_comp_triangle_mor₃_comp_extendHomologyIso_hom {ι : Type*}
+    {c : ComplexShape ι} (e : c.Embedding (ComplexShape.up ℤ)) [e.IsRelIff] {n : ι}
+    (h1 : e.f n = 1) {L M : HomologicalComplex C c} {X₂ W₁ W₂ X₂' : CochainComplex C ℤ}
+    (i : L.extend e ⟶ X₂) (j : W₁ ⟶ W₂) (i' : M.extend e ⟶ X₂') (a : L.extend e ⟶ W₁)
+    (b : X₂ ⟶ W₂) (comm : i ≫ b = a ≫ j) (a' : W₁ ⟶ M.extend e) (b' : W₂ ⟶ X₂')
+    (comm' : j ≫ b' = a' ≫ i') (a₀ : L ⟶ M) (ha : a ≫ a' = HomologicalComplex.extendMap a₀ e) :
+    HomologicalComplex.homologyMap (map i j a b comm) 0 ≫
+        HomologicalComplex.homologyMap (map j i' a' b' comm') 0 ≫
+        HomologicalComplex.homologyMap (triangle i').mor₃ 0 ≫
+        ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 0 1
+          (add_zero 1)).hom.app (M.extend e) ≫
+        (M.extendHomologyIso e h1).hom =
+      HomologicalComplex.homologyMap (triangle i).mor₃ 0 ≫
+        ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 0 1
+          (add_zero 1)).hom.app (L.extend e) ≫
+        (L.extendHomologyIso e h1).hom ≫ HomologicalComplex.homologyMap a₀ n := by
+  rw [← HomologicalComplex.homologyMap_comp_assoc, ← map_comp, map_congr rfl rfl ha rfl,
+    eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id,
+    homologyMap_map_comp_triangle_mor₃_assoc _ _ _ _ _ 0 1 (add_zero 1),
+    HomologicalComplex.extendHomologyIso_hom_naturality]
+
+end Extend
 
 variable {S : ShortComplex (CochainComplex C ℤ)}
 

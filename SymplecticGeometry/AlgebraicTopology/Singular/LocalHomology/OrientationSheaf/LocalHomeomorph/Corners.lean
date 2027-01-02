@@ -105,7 +105,8 @@ through `TopCat.Sheaf.stalkPullbackIso`, its stalk map at `x` is the inverse of 
 isomorphism `orientationSheafStalkIsoOfHomeomorph` of `φ` at `x`. Its adjoint transpose is the
 inverse of the transport `orientationSheafPushforwardIsoOfIsHomeomorph` of `φ.toContinuousMap`
 (`homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`), and
-`TopCat.Sheaf.stalkFunctor_map_homEquiv_symm` computes the stalk maps of such a transpose.
+`TopCat.Sheaf.stalkIsoOfHomeomorph_inv` reads the stalk maps of such a transpose, for any
+isomorphism `φ_* F ≅ G` of sheaves, as the inverse of `TopCat.Sheaf.stalkIsoOfHomeomorph`.
 
 For an open embedding `φ : M → M'` and a point `p` of the interior of `M`,
 `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ` reads
@@ -725,12 +726,12 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOf
         φ.isOpenEmbedding.isLocalHomeomorph).hom,
     homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I I' φ.toContinuousMap
       φ.isHomeomorph,
-    TopCat.Sheaf.stalkFunctor_map_homEquiv_symm φ.isInducing, Iso.hom_inv_id_assoc]
-  rw [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph]
-  refine Eq.trans ?_ (congrArg Iso.inv
-    ((orientationSheafStalkIsoOfIsHomeomorph_def k I I' _ φ.isHomeomorph x).trans
-      (TopCat.Presheaf.stalkIsoOfPushforwardIso_def (C := ModuleCat.{w} k)
-        (f := TopCat.ofHom φ.toContinuousMap) φ.isInducing _ x))).symm
+    orientationSheafStalkIsoOfHomeomorph_def, TopCat.Sheaf.stalkIsoOfHomeomorph_inv,
+    orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `rfl`, not `rw [TopCat.isoOfHomeo_hom]`: the two sides now differ only in spelling the map
+  -- along `φ` as `TopCat.ofHom φ.toContinuousMap` on the left and `(TopCat.isoOfHomeo φ).hom` on
+  -- the right, equal by definition; the types of the stalks depend on that map, so a rewrite of
+  -- one spelling into the other gives a motive that is not type correct
   rfl
 
 /-- `homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` on sections: for a
