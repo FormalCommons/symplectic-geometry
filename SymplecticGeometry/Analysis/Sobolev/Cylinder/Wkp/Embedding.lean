@@ -326,12 +326,6 @@ namespace Wkp
 
 open TauCeti.CylinderSobolev (W1p toW1p valueL valueL_toW1p_ae_eq)
 
-/-- The norm of the class of a smooth test section in `W^{k,p}` is the `Lᵖ` norm of its iterated
-jet on the strip. -/
-theorem norm_toWkp {p : ℝ≥0∞} [Fact (1 ≤ p)] {k : ℕ} (ξ : smoothTestSection F) :
-    ‖toWkp p k ξ‖ = (eLpNorm (iteratedJet k (ξ : ℝ × ℝ → F)) p stripMeasure).toReal := by
-  rw [← Submodule.norm_coe, coe_toWkp, iteratedJetLp_apply, Lp.norm_toLp]
-
 variable [FiniteDimensional ℝ F] {p r : ℝ≥0∞} [hp : Fact (1 ≤ p)] [Fact (1 ≤ r)] {k : ℕ}
 
 private theorem exists_norm_toLpL_toWkp_le (hpr : p ≤ r) (hr : r ≠ ∞) (hk : p⁻¹ - k / 2 ≤ r⁻¹) :
