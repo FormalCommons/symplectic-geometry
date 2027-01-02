@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ConstRes
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Merge
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
+import SymplecticGeometry.Order.Filter.Frequently
 import TauCeti.Logic.Function.Extend
 
 /-!
@@ -451,15 +452,10 @@ theorem IsLevelReadings.tendsto_norm_atTop {L : SphereBubbleTreeLimit e δ η x 
     (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) {c c₁ : T.ι} (hc : T.parent c₁ = Option.some c) {p : ℕ → ℂ}
     {a : ℝ × ℝ} (hp : Tendsto (fun ν ↦ Rd c ν (p ν)) atTop (𝓝 a)) (ha : a ≠ T.w c₁) :
     Tendsto (fun ν ↦ ‖Rd c₁ ν (p ν)‖) atTop atTop := by
-  refine tendsto_atTop.2 fun C ↦ ?_
-  by_contra hC
-  have : (atTop ⊓ 𝓟 {ν | ¬C ≤ ‖Rd c₁ ν (p ν)‖}).NeBot :=
-    frequently_iff_neBot.1 (not_eventually.1 hC)
-  have hb : IsBoundedUnder (· ≤ ·) (atTop ⊓ 𝓟 {ν | ¬C ≤ ‖Rd c₁ ν (p ν)‖})
-      fun ν ↦ ‖Rd c₁ ν (p ν)‖ :=
-    ⟨C, eventually_map.2 (mem_inf_of_right fun _ hν ↦ (not_le.1 hν).le)⟩
-  exact ha (tendsto_nhds_unique (hp.mono_left inf_le_left)
-    (h.tendsto_of_isBoundedUnder hT hL hc inf_le_left hb))
+  refine tendsto_atTop.2 fun C ↦ by_contra fun hC ↦ ?_
+  obtain ⟨l, hl, _, hb⟩ := (not_eventually.1 hC).exists_le_eventually
+  exact ha (tendsto_nhds_unique (hp.mono_left hl) (h.tendsto_of_isBoundedUnder hT hL hc hl
+    (isBoundedUnder_of_eventually_le (hb.mono fun _ hν ↦ (not_le.1 hν).le))))
 
 /-- **A point whose readings converge below a child.** Let `T`, with spheres `u`, be a tree of
 spheres of a limit `L` that does not bubble at `∞` (`IsBubbleLevelTreeOf`), `Rd`, `q` readings
