@@ -27,7 +27,9 @@ This file sorts the children into those whose points tend to `∞`, those on a l
 those in a neck of `T`, along one subsequence, with the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`) takes: the points of distinct children on one level are distinct at
-every step, and so are, in a neck, the points of its children and its centre.
+every step, and so are, in a neck, the points of its children and its centre. It also gives, for
+each child in a neck, that its readings at the level whose neck holds it tend to `∞` in norm,
+which is what `BubbleLevelTree.LevelsAndNecksSplice.tendsto_norm_nt` (`ChildTrees.lean`) records.
 
 ## Proof
 
@@ -48,7 +50,8 @@ In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 
 * `exists_isLevelsAndNecks`: the children sorted into those tending to `∞`, those on a level and
   those in a neck of `T`, with the data of
-  `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`.
+  `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`, and the
+  readings of each child in a neck tending to `∞` in norm at the level whose neck holds it.
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
@@ -173,8 +176,10 @@ into three disjoint parts (`BubbleLevelTree.IsLevelsAndNecks`):
   of the children in its neck being pairwise distinct at every step, `v a` being the value of
   `u (n a)` at `∞`, and the readings of `a` at `n a` along `φ` tending to `∞` in norm.
 
-These are the data that
-`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` takes. -/
+The sorting into these three parts is the data that
+`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` takes, and the
+divergence of the readings at the levels `n a` is what
+`BubbleLevelTree.LevelsAndNecksSplice.tendsto_norm_nt` records. -/
 theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
