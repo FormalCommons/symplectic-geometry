@@ -306,10 +306,9 @@ theorem mvfderiv_add_I_smul_mvfderiv_ofComplexManifold_eq_zero {f : M → F} {x 
 function `f : M → F` vanishes at a point `x` where `f` is holomorphic. -/
 theorem dbarRoughForm_ofComplexManifold_eq_zero {f : M → F} {x : M}
     (hf : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, F) f x) :
-    (ofComplexManifold E M).dbarRoughForm f x = 0 := by
-  have h := (dbarFunction_ofComplexManifold_eq_zero_iff
+    (ofComplexManifold E M).dbarRoughForm f x = 0 :=
+  (dbarRoughForm_eq_zero_iff _).2 <| (dbarFunction_ofComplexManifold_eq_zero_iff
     (isPseudoholomorphicAt_ofComplexManifold_iff.2 hf).mdifferentiableAt).2 hf
-  exact ContinuousAlternatingMap.ext fun v ↦ by simp [h]
 
 end ComplexManifold
 
