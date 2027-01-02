@@ -25,6 +25,10 @@ Taking the `0`-form of a function commutes with addition and subtraction
 `TauCeti.RoughForm.ofFunction_smul` and `TauCeti.RoughForm.ofFunction_neg` say for scalar
 multiplication and negation.
 
+On a manifold modelled on a zero-dimensional space, every form of positive degree is zero
+(`TauCeti.RoughForm.eq_zero_of_subsingleton`), since an alternating map of positive degree
+vanishes on the zero vector space.
+
 ## Main results
 
 * `TauCeti.RoughForm.mdifferentiableAt_apply_two`: a rough two-form differentiable at `x`,
@@ -32,6 +36,8 @@ multiplication and negation.
   `y ↦ φ y ![A y, B y]`.
 * `TauCeti.RoughForm.ofFunction_add`, `TauCeti.RoughForm.ofFunction_sub`: the `0`-form of
   `f + g` and `f - g`.
+* `TauCeti.RoughForm.eq_zero_of_subsingleton`: a form of positive degree on a manifold modelled
+  on a zero-dimensional space is zero.
 -/
 
 public section
@@ -60,6 +66,23 @@ theorem ofFunction_sub (f g : M → F) :
   funext fun x ↦ ContinuousAlternatingMap.ext fun v ↦ by simp
 
 end OfFunction
+
+section Subsingleton
+
+variable {E H M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] {k : ℕ}
+
+/-- On a manifold modelled on a zero-dimensional space, every form of positive degree is zero. -/
+theorem eq_zero_of_subsingleton [Subsingleton E] (σ : RoughForm I M F (k + 1)) : σ = 0 := by
+  funext x
+  ext v
+  exact (σ x).map_coord_zero 0 (Subsingleton.elim (α := E) _ 0)
+
+instance [Subsingleton E] : Subsingleton (RoughForm I M F (k + 1)) :=
+  ⟨fun σ τ ↦ (eq_zero_of_subsingleton σ).trans (eq_zero_of_subsingleton τ).symm⟩
+
+end Subsingleton
 
 section VectorField
 

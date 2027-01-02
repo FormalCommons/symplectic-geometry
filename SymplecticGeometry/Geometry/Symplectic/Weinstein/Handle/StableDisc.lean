@@ -218,7 +218,7 @@ at `p` (by `ContinuousLinearMap.hasDerivAt_apply_self`). The linear bound on the
 `w t` in a cone `‖w‖ ≤ C * ‖P w‖`, on which
 `ContinuousLinearMap.exists_forall_half_mul_norm_sq_le_apply`, applied with the bound
 `c * ‖v‖ ^ 2 ≤ H v (A v)` of
-`IsGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv`, makes the derivative at most
+`IsGradientLike.exists_pos_mul_norm_sq_le_criticalHessian`, makes the derivative at most
 `-c * ‖ζ t‖ ^ 2`; the forward invariance of small discs keeps the orbit in that region.
 
 For the tangency of the field, let `γ` be an immersion at `y` into the stable set of `p` whose
@@ -848,7 +848,8 @@ theorem exists_forall_flow_strictAntiOn
   set κ := centeredExtChartAt 𝓘(ℝ, E) p with hκ
   have hXp := hW.mdifferentiableAt_field p
   have hp0 : X p = 0 := hW.isGradientLike.eq_zero_iff.2 hp.mem_criticalPoints
-  obtain ⟨c, hc, hcB⟩ := hW.isGradientLike.exists_pos_mul_norm_sq_le_fderiv_fderiv hp hXp hA
+  obtain ⟨c, hc, hcB⟩ := hW.isGradientLike.exists_pos_mul_norm_sq_le_criticalHessian hp hXp hA
+  rw [criticalHessian_def] at hcB
   have hB := hp.isSymmSndFDerivAt_comp_extChartAt_symm
   -- The coordinate field `Y`, recentred at `p`, vanishes at `0` with derivative `A` there.
   set Y : E → E := fun w ↦ VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm X (e p + w) with hYdef

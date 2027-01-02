@@ -220,8 +220,7 @@ theorem exists_isStableDiscSphere {p : M}
   refine ⟨fun u ↦ D.ι (s • L u), ⟨D, L, ρ', s, fun u ↦ ?_, hρ', hdec, hs,
     hsL.trans_le (min_le_right _ _), ⟨O, hO, hOι, fun v hv ↦ (hLv hv).1⟩, fun _ ↦ rfl⟩,
     fun u ↦ ?_⟩
-  · rw [criticalHessian_def]
-    exact hL u
+  · exact hL u
   · have h := (hLv (norm_smul_of_mem_sphere hs.le u).le).2
     rwa [map_smul] at h
 

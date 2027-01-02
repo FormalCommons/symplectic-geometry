@@ -369,9 +369,9 @@ attachments on one level. None of them builds a new manifold.
 
 The construction, in four steps, each a public lemma:
 
-1. *Legendrian neighbourhoods.* The library's
-   `TauCeti.IsLegendrianEmbedding.exists_diffeomorph_opens_mpullback_eq_neg_contactization`
-   (`Geometry/Contact/LegendrianNeighborhood.lean`) applied to $\Lambda_j$
+1. *Legendrian neighbourhoods.* Tau Ceti's
+   `TauCeti.SmoothEmbedding.exists_partialDiffeomorph_comp_eq_mpullback_eq_of_isLegendrianImmersion`
+   (`TauCeti/Geometry/Contact/Legendrian/Germ.lean`) applied to $\Lambda_j$
    in $\partial W$ and to the attaching sphere of the standard handle of
    index $n$ (`modelHandle n 0 a b`, `modelHandleField n 0`,
    `Handle/Model.lean`; its sphere is in
