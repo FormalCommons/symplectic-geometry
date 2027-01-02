@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
+import TauCeti.Data.Fintype.Lattice
 import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
@@ -197,9 +198,9 @@ theorem
       (J₀ := σ.J (ℓ.curve z.1)) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC
       (isCompact_closedBall 0 S) hF
   choose δz hδz hatt using hatt
-  obtain ⟨δ₀, hδ₀z, hδ₀⟩ := (((eventually_all_finset Z).2 fun z _ ↦
-    nhdsWithin_le_nhds (gt_mem_nhds (hδz z))).and
-      (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
+  obtain ⟨δ₀, hδ₀, hδ₀z⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun z : Z ↦ δz z / 2
+  replace hδ₀z (z : ℝ × ℝ) (hz : z ∈ Z) : δ₀ < δz z :=
+    (hδ₀z ⟨z, hz⟩ (half_pos (hδz z))).trans_lt (half_lt_self (hδz z))
   obtain ⟨η₁, hη₁, htree⟩ :=
     exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_annulus_cylinderMap
       he he_inj hℓ hZ hvper hvint hm hm₀

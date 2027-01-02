@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Cylinder
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Uniform
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeSubsequence
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Subsequence
+import TauCeti.Data.Fintype.Lattice
 
 /-!
 # The necks of the trees of spheres at the bubbling points of shifted cylinders have small images
@@ -247,9 +248,9 @@ theorem exists_pos_forall_eventually_forall_dist_lt_cylinderMap
     exists_pos_forall_eventually_forall_dist_lt_sphere_of_parent_eq_some_cylinderMap he he_inj
       i c Z (σ.J (ℓ.curve z.1))
   choose δz hδz hpar using hpar
-  obtain ⟨δp, hδpz, hδp⟩ := (((eventually_all_finset Z).2 fun z _ ↦
-    nhdsWithin_le_nhds (gt_mem_nhds (hδz z))).and
-      (self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
+  obtain ⟨δp, hδp, hδpz⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun z : Z ↦ δz z / 2
+  replace hδpz (z : ℝ × ℝ) (hz : z ∈ Z) : δp < δz z :=
+    (hδpz ⟨z, hz⟩ (half_pos (hδz z))).trans_lt (half_lt_self (hδz z))
   refine ⟨min δr δp, lt_min hδr hδp, fun η hη χ hχ z hz T hT hTa ε hε ↦ ?_⟩
   have hηr : η < δr := hη.trans_le (min_le_left _ _)
   have hηp : η < δz z := (hη.trans_le (min_le_right _ _)).trans (hδpz z hz)

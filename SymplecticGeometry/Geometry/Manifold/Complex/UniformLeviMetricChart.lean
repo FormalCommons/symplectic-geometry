@@ -63,7 +63,7 @@ remainder of `f`. The radius is the least of the radii that these lemmas give.
 
 public section
 
-open Set Metric Filter
+open Set Metric
 open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
