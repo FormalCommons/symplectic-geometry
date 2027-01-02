@@ -310,24 +310,32 @@ theorem IsAdmissibleWeight.exists_mem_Ioo_isNondegenerateDysonSeriesLeft_shifted
   exact ⟨μ, ⟨hδμ, hμ.trans_le (min_le_right _ _)⟩, fun i δ' hδ' ↦ (hgood i δ' hδ').1,
     fun i δ' hδ' ↦ (hgood i δ' hδ').2⟩
 
+/-- The derivative of an admissible weight of rate `δ` is `-δ` near `-∞`. -/
+theorem IsAdmissibleWeight.eventually_deriv_eq_atBot {Φ : ∀ i, x.CylinderFrame i F}
+    {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : ∀ᶠ s in atBot, deriv κ s = -δ := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  exact eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩
+
+/-- The derivative of an admissible weight of rate `δ` is `δ` near `+∞`. -/
+theorem IsAdmissibleWeight.eventually_deriv_eq_atTop {Φ : ∀ i, x.CylinderFrame i F}
+    {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : ∀ᶠ s in atTop, deriv κ s = δ := by
+  obtain ⟨R, hR⟩ := h.exists_deriv_eq
+  exact eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩
+
 /-- **An admissible weight has bounded derivative**: `κ'` is continuous, and equal to `∓δ`
 outside a compact interval. -/
 theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
-    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : ∃ C, ∀ s, ‖deriv κ s‖ ≤ C := by
-  obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  exact (h.contDiff.continuous_deriv (by simp)).exists_forall_norm_le_of_eventually_eq
-    (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
-    (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : ∃ C, ∀ s, ‖deriv κ s‖ ≤ C :=
+  (h.contDiff.continuous_deriv (by simp)).exists_forall_norm_le_of_eventually_eq
+    h.eventually_deriv_eq_atBot h.eventually_deriv_eq_atTop
 
 /-- **The derivative of an admissible weight has bounded derivatives of every order**: it is
 smooth, and equal to `-δ` near `-∞` and to `δ` near `+∞`. -/
 theorem IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives {Φ : ∀ i, x.CylinderFrame i F}
     {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) :
-    deriv κ ∈ smoothBoundedDerivatives ℝ ℝ ℝ := by
-  obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  exact mem_smoothBoundedDerivatives_of_eventually_eq (contDiff_infty_iff_deriv.1 h.contDiff).2
-    (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
-    (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
+    deriv κ ∈ smoothBoundedDerivatives ℝ ℝ ℝ :=
+  mem_smoothBoundedDerivatives_of_eventually_eq (contDiff_infty_iff_deriv.1 h.contDiff).2
+    h.eventually_deriv_eq_atBot h.eventually_deriv_eq_atTop
 
 /-- **An admissible weight is bounded below**: `-κ` has slope `-δ ≤ 0` near `+∞` and `δ ≥ 0` near
 `-∞`, so `exists_le_mul_abs_add_of_deriv_le` bounds it above by a constant. -/
@@ -342,15 +350,13 @@ theorem IsAdmissibleWeight.bddBelow_range {Φ : ∀ i, x.CylinderFrame i F} {κ 
 
 /-- The derivative of an admissible weight of rate `δ` tends to `δ` at `+∞`. -/
 theorem IsAdmissibleWeight.tendsto_deriv_atTop {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
-    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atTop (𝓝 δ) := by
-  obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  exact tendsto_const_nhds.congr' (eventually_atTop.2 ⟨R, fun s hs ↦ ((hR s).2 hs).symm⟩)
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atTop (𝓝 δ) :=
+  tendsto_nhds_of_eventually_eq h.eventually_deriv_eq_atTop
 
 /-- The derivative of an admissible weight of rate `δ` tends to `-δ` at `-∞`. -/
 theorem IsAdmissibleWeight.tendsto_deriv_atBot {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
-    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atBot (𝓝 (-δ)) := by
-  obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  exact tendsto_const_nhds.congr' (eventually_atBot.2 ⟨-R, fun s hs ↦ ((hR s).1 hs).symm⟩)
+    {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atBot (𝓝 (-δ)) :=
+  tendsto_nhds_of_eventually_eq h.eventually_deriv_eq_atBot
 
 end ThickenedTrajectory
 

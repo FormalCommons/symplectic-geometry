@@ -238,8 +238,8 @@ In degree `n`, the models are the standard simplex `PLCell.simplex n` over `B` t
           ((singularChains R).map p.2.left).f n (simplexChain (identitySimplex n) 1)) ∘ₗ
         simplexOverCoord R X n) (L' := LinearMap.id) fun σ => by
       rw [LinearMap.comp_apply, simplexOverCoord_simplexChain, Finsupp.linearCombination_single,
-        one_smul, simplexOverHom_left, singularChains_map_f_simplexChain,
-        toSSet_map_simplicialGenerator_identitySimplex, LinearMap.id_apply]
+        one_smul, simplexOverHom_left,
+        singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex, LinearMap.id_apply]
     simpa [Finsupp.linearCombination_apply] using LinearMap.congr_fun this x
 
 /-- The model of degree `n` of `SymplecticGeometry.MFSet.simplexOverModelPresentation` at `f` is
@@ -511,8 +511,8 @@ theorem simplexFamilyChainMap_f_zero : (simplexFamilyChainMap c p hc).f 0 = 𝟙
   refine ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
   rw [simplexFamilyChainMap_f, ModuleCat.hom_ofHom, simplexFamilyChainsDesc_simplexChain,
     ModuleCat.hom_id, LinearMap.id_apply, one_smul, simplexFamilyChain_def,
-    hc₀ _ (identitySimplex 0), singularChains_map_f_simplexChain,
-    toSSet_map_simplicialGenerator_identitySimplex]
+    hc₀ _ (identitySimplex 0),
+    singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex]
 
 include hc₀ in
 /-- The chain maps of `c` and the identity have the same augmentation in degree `0`, as the
