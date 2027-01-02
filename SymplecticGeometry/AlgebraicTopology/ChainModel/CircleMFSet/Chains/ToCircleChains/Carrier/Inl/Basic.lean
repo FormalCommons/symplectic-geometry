@@ -124,12 +124,15 @@ $(p, a) \mapsto (p, 0)$ to $(p, a) \mapsto (p, \mathrm{toCircle}(a))$, between m
 the total cell to $\mathrm{cell}(i) \times \mathbb C$, both with empty subspaces. -/
 def totalCellRadialPairHomotopy :
     TopPair.Homotopy
-      (TopPair.ofSubsetMap (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-        (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ))))
+      (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
+        (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+        (B' := (∅ : Set (Y.base.cell i × ℂ)))
         (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _))
       (TopPair.ofSubsetMap (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _)) :=
-  TopPair.ofSubsetHomotopy (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-    (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))) (g₀ := TopCat.ofHom (totalCellZeroMap Y i))
+  TopPair.ofSubsetHomotopy (X := TopCat.of (Y.circleCell i).total)
+    (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+    (B' := (∅ : Set (Y.base.cell i × ℂ)))
+    (g₀ := TopCat.ofHom (totalCellZeroMap Y i))
     (g₁ := TopCat.ofHom (totalCellUnitCircleMap Y i)) (totalCellRadialHomotopy Y i)
     (fun _ _ h ↦ h.elim)
 
@@ -137,8 +140,9 @@ def totalCellRadialPairHomotopy :
 @[simp]
 theorem totalCellRadialPairHomotopy_fst_apply (q : unitInterval × (Y.circleCell i).total) :
     (totalCellRadialPairHomotopy Y i).fst q = totalCellRadialHomotopy Y i q :=
-  TopPair.ofSubsetHomotopy_fst_apply (B := (∅ : Set (TopCat.of (Y.circleCell i).total)))
-    (B' := (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))) _ _ q
+  TopPair.ofSubsetHomotopy_fst_apply (X := TopCat.of (Y.circleCell i).total)
+    (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
+    (B' := (∅ : Set (Y.base.cell i × ℂ))) _ _ q
 
 variable (R : Type) [CommRing R]
 

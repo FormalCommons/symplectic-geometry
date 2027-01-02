@@ -106,7 +106,7 @@ through `𝓘(ℝ, E)`, as the library's Stein functions are
   already use. On a complex manifold with `J = ofComplexManifold E M` the
   condition is `∀ x, IsManifoldStrictlyPlurisubharmonicAt E φ x`, by
   `isManifoldStrictlyPlurisubharmonicAt_iff_forall_pos` and
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`.
+  `SymplecticGeometry.leviMetric_apply_self_pos`.
 - **The Weinstein deformation relation lives on a manifold with boundary.**
   `SymplecticGeometry.IsWeinsteinHomotopy` (`Weinstein/Homotopy.lean`) is a
   family on a boundaryless manifold, with a regular barrier at infinity, and
