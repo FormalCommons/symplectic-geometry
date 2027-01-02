@@ -647,9 +647,7 @@ theorem exists_attachingSphere {a b : ℝ} (hW : IsElementaryWeinsteinCobordism 
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) ha hn
   have := isManifold_scalarRegularSublevel ha hn (by simp) hf
   -- The critical level `f p` bounds a band free of critical points above `a`.
-  obtain ⟨c, -, hsub, hc⟩ := hW.exists_criticalPoints_inter_preimage_Ico_eq_empty
-  have hpc : f p = c := hsub ⟨hp.mem_criticalPoints, hpab⟩
-  have hc' : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅ := hpc ▸ hc
+  have hc' := hW.criticalPoints_inter_preimage_Ico_eq_empty ⟨hp.mem_criticalPoints, hpab⟩
   have hap := (hW.criticalPoints_inter_subset_preimage_Ioo ⟨hp.mem_criticalPoints, hpab⟩).1
   obtain ⟨τ, hτA⟩ := hW.isWeinsteinStructure.exists_isAttachingSphere hp hm hap
   have hτr := hτA.range_eq hc'
