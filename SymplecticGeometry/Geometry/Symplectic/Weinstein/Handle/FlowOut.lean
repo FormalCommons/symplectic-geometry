@@ -52,8 +52,6 @@ defined for all times.
 
 * `SymplecticGeometry.modelHandleFlowOut_eq_flowOf`: the flow-out map is Tau Ceti's local flow
   map.
-* `SymplecticGeometry.interior_mextDeriv_interiorₗ_modelHandleField`: `ι_X d(ι_X σ) = ι_X σ`,
-  the hypothesis on the primitive that Tau Ceti's identities take.
 * `SymplecticGeometry.mpullback_modelHandleFlowOut`: `χ^* σ = d(eᵗ (-α'))`.
 * `SymplecticGeometry.mpullback_modelHandleFlowOut_interior`: `χ^* (ι_X σ) = eᵗ (-α')`.
 * `SymplecticGeometry.mfderiv_modelHandleFlowOut_apply`: `dχ (∂ₜ) = X ∘ χ`.
@@ -229,24 +227,6 @@ theorem modelHandleFlowOut_eq_flowOf
           EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) :=
   funext fun q ↦ by rw [modelHandleFlowOut_apply, ContinuousLinearMap.flowOf_eq_flow]
 
-/-- The handle field `X` and the constant form `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` satisfy
-`ι_X d(ι_X σ) = ι_X σ`, since `d(ι_X σ) = σ` (`IsLiouvilleVectorField.mextDerivₗ_interiorₗ`). -/
-theorem interior_mextDeriv_interiorₗ_modelHandleField {m : ℕ}
-    (hX : ContMDiff 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)).tangent ∞
-      (fun p ↦ (⟨p, modelHandleField k m p⟩ :
-        TangentBundle 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-          (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))))) :
-    (mextDeriv (((imInnerSymplecticForm (EuclideanSpace ℂ (Fin k))).prod
-        (imInnerSymplecticForm (EuclideanSpace ℂ (Fin m)))).constSmooth.interiorₗ
-          ⟨_, hX⟩).val).interior (fun p ↦ modelHandleField k m p) =
-      (((imInnerSymplecticForm (EuclideanSpace ℂ (Fin k))).prod
-        (imInnerSymplecticForm (EuclideanSpace ℂ (Fin m)))).constSmooth.interiorₗ ⟨_, hX⟩).val := by
-  rw [← mextDerivₗ_apply, isLiouvilleVectorField_modelHandleField.mextDerivₗ_interiorₗ
-      (X := ⟨_, hX⟩) (SymplecticForm.isSymplectic_constSmooth _).isClosed]
-  -- `SmoothTwoForm.coe_interiorₗ` unfolds `ι_X σ`; the section `⟨X, hX⟩` coerces to `X`.
-  exact (SmoothTwoForm.coe_interiorₗ ⟨_, hX⟩).symm
-
 /-- **The flow-out map pulls the handle primitive back to the symplectization form.** The map
 `χ (t, v) = φ_t v` pulls the one-form `ι_X σ`, for the handle field `X` and the constant form
 `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`, back to `eᵗ (-α')` on `ℝ × ∂₋`, where
@@ -294,7 +274,8 @@ theorem mpullback_modelHandleFlowOut_interior (ha : 0 < a) (hb : 0 < b) (hc : 0 
     neg_neg]
   funext q
   exact mpullback_flowOf_comp_apply_eq_symplectization hX hι
-    (interior_mextDeriv_interiorₗ_modelHandleField hX)
+    (isLiouvilleVectorField_modelHandleField.interior_mextDeriv_interiorₗ (X := ⟨_, hX⟩)
+      (SymplecticForm.isSymplectic_constSmooth _).isClosed)
     ((modelHandleField (k + 1) 0).isCompleteVectorField.mem_flowDomain _ _)
 
 /-- **The flow-out map pulls the handle form back to the symplectization form.** The map
@@ -339,7 +320,8 @@ theorem mpullback_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     neg_neg]
   funext q
   exact mpullback_flowOf_comp_mextDeriv_apply hX hι
-    (interior_mextDeriv_interiorₗ_modelHandleField hX)
+    (isLiouvilleVectorField_modelHandleField.interior_mextDeriv_interiorₗ (X := ⟨_, hX⟩)
+      (SymplecticForm.isSymplectic_constSmooth _).isClosed)
     ((modelHandleField (k + 1) 0).isCompleteVectorField.mem_flowDomain _ _)
 
 /-- **The flow-out map carries the unit field to the handle field.** The differential of
