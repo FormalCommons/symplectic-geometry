@@ -3395,7 +3395,7 @@ and of `Thickening/Regular/Sobolev/` stays as it is. The comparison adds
 files beside `Regular/Sobolev/` and `Analysis/Sobolev/Cylinder/`, named
 when its issues are opened. On the uniform route, `GluedNorm.lean`,
 `Norm.lean`, the seminorm files (`BubbleNodeSeminorm.lean`,
-`CylinderCoreSeminorm.lean`, `CylinderNeckSeminorm.lean`) and the
+`CylinderCoreSeminorm.lean`) and the
 planned `Section.lean`, `RightInverse.lean` and `Quadratic.lean` would
 get the parameter `k`. `Newton.lean`, `Map.lean` and `Surjectivity.lean`
 would stay at order one with a lifting lemma added, by item 1. The files

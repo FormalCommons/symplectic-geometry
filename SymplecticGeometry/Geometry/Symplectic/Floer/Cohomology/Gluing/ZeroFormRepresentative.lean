@@ -40,7 +40,7 @@ of a one-form of the glued domain is one of these components, as
 second of these lemmas reads the core without weight; two components with the same weighted
 relation still have the same seminorm, by `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`. On
 the necks and ends, `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`
-(`Gluing/CylinderNeckSeminorm.lean`) turns the relation of
+(`Gluing/CylinderReadBack.lean`) turns the relation of
 `f i` with a one-form `ζ` of the glued domain, read in the class of the cylinder `i`, into the
 relation with the read-back `GluingParam.glueCylinderForm` and the glued weight, on which the
 seminorm on the ends depends only, by `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`.
