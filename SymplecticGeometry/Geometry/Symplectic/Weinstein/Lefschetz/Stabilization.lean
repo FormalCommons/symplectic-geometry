@@ -56,6 +56,12 @@ The product `M₀ × ℂ` is read in the product charts with values in `E × ℂ
 (`TauCeti.chartedSpaceProd` and `TauCeti.isManifold_chartedSpaceProd`, local instances), as in
 `Weinstein/Prod.lean`.
 
+The Legendrian lift of a vanishing cycle `L : Sᵏ → M₀` with primitive `h` (`L^*λ₀ = dh`) is the
+map `u ↦ (L u, √N e^{i (2πj/m - h u / N)})` into the circle bundle of radius `√N` over the
+fibre. Along it the plane's Liouville form `N dθ` pulls back to `-dh`, cancelling `L^*λ₀`, so
+the Liouville form of the stabilization vanishes on it. The lifts are stated for any map from a
+manifold `S` modelled on a normed space, which covers the spheres `Sᵏ`, also for `k = 0`.
+
 ## Main definitions
 
 * `SymplecticGeometry.stdPlaneForm`: the form `2 dx ∧ dy` on `ℂ`.
@@ -65,6 +71,8 @@ The product `M₀ × ℂ` is read in the product charts with values in `E × ℂ
   `(X₀, z / 2)` and the function `f₀ + |z|²` on `M₀ × ℂ`.
 * `SymplecticGeometry.LefschetzStabilization.flowDown`: the map that follows each orbit of the
   stabilized flow to the level `{f₀ + |z|² = 0}`.
+* `SymplecticGeometry.LefschetzStabilization.legendrianLift`: the Legendrian lift
+  `u ↦ (L u, √N e^{i (2πj/m - h u / N)})`.
 
 ## Main results
 
@@ -93,11 +101,20 @@ The product `M₀ × ℂ` is read in the product charts with values in `E × ℂ
   `SymplecticGeometry.LefschetzStabilization.interior_apply_mfderiv_flowDown_comp_eq_zero`:
   `flowDown` pulls the Liouville form back to `e^τ` times itself, so it keeps maps isotropic
   for the Liouville form.
+* `SymplecticGeometry.LefschetzStabilization.isSmoothEmbedding_legendrianLift`: the lift of a
+  smooth embedding is a smooth embedding.
+* `SymplecticGeometry.LefschetzStabilization.mpullback_interior_legendrianLift`: for `N > 0`,
+  the Liouville form `ι_{(X₀, z/2)} (ω₀ ⊕ 2 dx ∧ dy)` pulls back to zero along the lift.
+* `SymplecticGeometry.LefschetzStabilization.function_legendrianLift_pos`: `f₀ + |z|²` is
+  positive on the lift once `f₀ ∘ L + N > 0`.
+* `SymplecticGeometry.LefschetzStabilization.exists_disjoint_range_legendrianLift`: at large
+  levels the lifts of different indices have disjoint ranges.
 
 ## References
 
 * [E. Giroux, J. Pardon, *Existence of Lefschetz fibrations on Stein and Weinstein
-  domains*][GirouxPardon2017], §6 (the stabilization `W₀ × ℂ` and its sublevel).
+  domains*][GirouxPardon2017], §6 (the stabilization `W₀ × ℂ`, its sublevel and the Legendrian
+  lifts of the vanishing cycles).
 -/
 
 public section
@@ -435,6 +452,175 @@ theorem isWeinsteinDomain_stabilization
         hF.isWeinsteinStructure.lefschetzStabilization.isGeneralizedMorse.contMDiff)⟩
 
 end IsAbstractWeinsteinLefschetzFibration
+
+/-! ### The Legendrian lifts of the vanishing cycles -/
+
+namespace LefschetzStabilization
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {S : Type*} [TopologicalSpace S]
+  [ChartedSpace F S] {m : ℕ}
+
+/-- The **Legendrian lift** of a map `L : S → M₀` with a function `h : S → ℝ`, at the level `N`
+and the index `j : Fin m`: the map `u ↦ (L u, √N e^{i (2πj/m - h u / N)})` into `M₀ × ℂ`. When
+`L` is a vanishing cycle with `L^*λ₀ = dh` and `N > 0`, the Liouville form of the stabilization
+pulls back to zero along it (`mpullback_interior_legendrianLift`): the angle `-h/N` on the
+circle of radius `√N` cancels the Liouville form of the fibre. The index `j` places the lifts of
+different cycles near different angles `2πj/m`. -/
+noncomputable def legendrianLift (L : S → M₀) (h : S → ℝ) (N : ℝ) (j : Fin m) : S → M₀ × ℂ :=
+  fun u ↦ (L u, circleMap 0 √N (2 * Real.pi * j / m - h u / N))
+
+omit [TopologicalSpace M₀] [TopologicalSpace S] in
+@[simp]
+theorem legendrianLift_apply (L : S → M₀) (h : S → ℝ) (N : ℝ) (j : Fin m) (u : S) :
+    legendrianLift L h N j u = (L u, circleMap 0 √N (2 * Real.pi * j / m - h u / N)) :=
+  (rfl)
+
+omit [TopologicalSpace M₀] [TopologicalSpace S] in
+/-- For `N ≥ 0`, the stabilized function `f₀ + |z|²` takes the value `f₀ (L u) + N` at the
+Legendrian lift of `u`. -/
+theorem function_legendrianLift {L : S → M₀} (h : S → ℝ) (f₀ : M₀ → ℝ) {N : ℝ} (hN : 0 ≤ N)
+    (j : Fin m) (u : S) : function f₀ (legendrianLift L h N j u) = f₀ (L u) + N := by
+  rw [function_apply, legendrianLift_apply, norm_circleMap_zero, sq_abs, Real.sq_sqrt hN]
+
+omit [TopologicalSpace M₀] [TopologicalSpace S] in
+/-- The stabilized function `f₀ + |z|²` is positive on a Legendrian lift at a level `N` with
+`f₀ ∘ L + N > 0`, such as any `N > -min f₀`. -/
+theorem function_legendrianLift_pos {L : S → M₀} (h : S → ℝ) {f₀ : M₀ → ℝ} {N : ℝ}
+    (hN : ∀ u, -f₀ (L u) < N) (j : Fin m) (u : S) :
+    0 < function f₀ (legendrianLift L h N j u) := by
+  rw [function_apply, legendrianLift_apply, norm_circleMap_zero, sq_abs]
+  have hN' : N ≤ √N ^ 2 := by
+    rcases le_total 0 N with h0 | h0
+    · rw [Real.sq_sqrt h0]
+    · exact h0.trans (sq_nonneg _)
+  linarith [hN u]
+
+omit [TopologicalSpace M₀] in
+/-- **The Legendrian lifts are disjoint at large levels.** For continuous functions `h j` on a
+compact space `S`, there is a level `N₀` such that for every `N ≥ N₀` the Legendrian lifts of
+different indices `i ≠ j` have disjoint ranges: their angles stay within `max |h| / N` of
+`2πi/m` and `2πj/m`. -/
+theorem exists_disjoint_range_legendrianLift [CompactSpace S] (L : Fin m → S → M₀)
+    {h : Fin m → S → ℝ} (hh : ∀ j, Continuous (h j)) :
+    ∃ N₀, ∀ N, N₀ ≤ N → Pairwise fun i j ↦
+      Disjoint (range (legendrianLift (L i) (h i) N i))
+        (range (legendrianLift (L j) (h j) N j)) := by
+  obtain ⟨B, hB⟩ := (isCompact_univ (X := Fin m × S)).exists_bound_of_continuousOn
+    (f := fun p ↦ h p.1 p.2) (continuous_prod_of_discrete_left.2 hh).continuousOn
+  refine ⟨|B| * m / Real.pi + 1, fun N hN i j hij ↦ Set.disjoint_left.2 ?_⟩
+  have hpi := Real.pi_pos
+  have hBm : 0 ≤ |B| * m / Real.pi := by positivity
+  have hN0 : 0 < N := by linarith
+  have hBN : |B| * m < Real.pi * N := by
+    rw [div_add_one hpi.ne', div_le_iff₀ hpi] at hN
+    nlinarith
+  have hb (k : Fin m) (u : S) : |h k u| ≤ |B| := (hB (k, u) (mem_univ _)).trans (le_abs_self B)
+  rintro _ ⟨u, rfl⟩ ⟨v, hv⟩
+  rw [legendrianLift_apply, legendrianLift_apply, Prod.mk.injEq] at hv
+  -- Equal points of the circle have angles that differ by `2πn`.
+  have hv2 := hv.2
+  rw [circleMap_eq_circleMap_iff 0 (Real.sqrt_pos.2 hN0).ne'] at hv2
+  obtain ⟨n, hn⟩ := hv2
+  have hn' : 2 * Real.pi * j / m - h j v / N =
+      2 * Real.pi * i / m - h i u / N + n * (2 * Real.pi) := by
+    simpa using congrArg Complex.im hn
+  have hm : (0 : ℝ) < m := by exact_mod_cast i.pos
+  have hz : (((j : ℤ) - i - n * m : ℤ) : ℝ) * (2 * Real.pi * N) = m * (h j v - h i u) := by
+    field_simp at hn'
+    push_cast
+    linear_combination hn'
+  -- So the integer `j - i - n m` has absolute value less than `1`.
+  have hlt : |(((j : ℤ) - i - n * m : ℤ) : ℝ)| < 1 := by
+    have h2 : |h j v - h i u| ≤ 2 * |B| := (abs_sub _ _).trans (by linarith [hb j v, hb i u])
+    have h3 : |(((j : ℤ) - i - n * m : ℤ) : ℝ)| * (2 * Real.pi * N) ≤ m * (2 * |B|) := by
+      rw [← abs_of_pos (by positivity : 0 < 2 * Real.pi * N), ← abs_mul, hz, abs_mul,
+        abs_of_pos hm]
+      exact mul_le_mul_of_nonneg_left h2 hm.le
+    by_contra! h4
+    nlinarith [mul_le_mul_of_nonneg_right h4 (by positivity : (0 : ℝ) ≤ 2 * Real.pi * N)]
+  have hz0 : (j : ℤ) - i - n * m = 0 := Int.abs_lt_one_iff.1 (by exact_mod_cast hlt)
+  have hji : (j : ℤ) - i = 0 :=
+    Int.eq_zero_of_abs_lt_dvd (m := m) ⟨n, by linarith⟩
+      (by have := i.isLt; have := j.isLt; rw [abs_lt]; omega)
+  exact hij (Fin.ext (by omega))
+
+variable [IsManifold 𝓘(ℝ, F) ∞ S] {L : S → M₀} {h : S → ℝ}
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M₀] [IsManifold 𝓘(ℝ, F) ∞ S] in
+/-- The Legendrian lift of smooth maps `L` and `h` is smooth. -/
+theorem contMDiff_legendrianLift (hL : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ L)
+    (hh : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ) ∞ h) (N : ℝ) (j : Fin m) :
+    ContMDiff 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) ∞ (legendrianLift L h N j) := by
+  rw [modelWithCornersSelf_prod]
+  exact hL.prodMk ((contDiff_circleMap 0 √N).contMDiff.comp
+    (contMDiff_const.sub (hh.div_const N)))
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M₀] [IsManifold 𝓘(ℝ, F) ∞ S] in
+/-- The derivative of the Legendrian lift: `v ↦ (dL v, -(dh v / N) · ∂_θ(√N e^{iθ}))`. -/
+theorem hasMFDerivAt_legendrianLift {u : S} (hL : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) L u)
+    (hh : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ) h u) (N : ℝ) (j : Fin m) :
+    HasMFDerivAt 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) (legendrianLift L h N j) u
+      ((mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) L u).prod
+        ((ContinuousLinearMap.toSpanSingleton ℝ
+          ((-N⁻¹) • deriv (circleMap 0 √N) (2 * Real.pi * j / m - h u / N))).comp
+          (mfderiv 𝓘(ℝ, F) 𝓘(ℝ) h u))) := by
+  have hψ : HasDerivAt (fun t : ℝ ↦ 2 * Real.pi * j / m - t / N) (-N⁻¹) (h u) := by
+    simpa [div_eq_mul_inv] using
+      ((hasDerivAt_id (h u)).div_const N).const_sub (2 * Real.pi * j / m)
+  have hg := (((hasDerivAt_circleMap 0 √N _).scomp (h u) hψ).hasFDerivAt.hasMFDerivAt).comp u
+    hh.hasMFDerivAt
+  rw [deriv_circleMap, modelWithCornersSelf_prod]
+  exact hL.hasMFDerivAt.prodMk hg
+
+/-- **The Legendrian lift is a smooth embedding.** If `L` is a smooth embedding of a
+boundaryless manifold `S` and `h` is smooth, then the Legendrian
+lift `u ↦ (L u, √N e^{i (2πj/m - h u / N)})` is a smooth embedding into `M₀ × ℂ`, for every level
+`N`. -/
+theorem isSmoothEmbedding_legendrianLift
+    (hL : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) ∞ L) (hh : ContMDiff 𝓘(ℝ, F) 𝓘(ℝ) ∞ h) (N : ℝ)
+    (j : Fin m) : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) ∞ (legendrianLift L h N j) := by
+  have hc := contMDiff_legendrianLift hL.contMDiff hh N j
+  rw [modelWithCornersSelf_prod] at hc ⊢
+  exact ⟨hL.isImmersion.prodMk (contMDiff_snd.comp hc) (by simp),
+    Topology.IsEmbedding.of_comp hc.continuous continuous_fst hL.isEmbedding⟩
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, F) ∞ S] in
+/-- **The Legendrian lift is isotropic for the Liouville form.** If `L` pulls the Liouville form
+`λ₀ = ι_{X₀} ω₀` of the fibre back to `dh`, then for `N > 0` the Legendrian lift pulls the
+Liouville form `ι_{(X₀, z/2)} (ω₀ ⊕ 2 dx ∧ dy)` of the stabilization back to zero: on the circle
+of radius `√N` the plane's Liouville form is `N dθ` (`SymplecticGeometry.stdPlaneForm_circle`),
+and the angle `-h/N` turns it into `-dh`. -/
+theorem mpullback_interior_legendrianLift {ω₀ : SmoothTwoForm 𝓘(ℝ, E) M₀}
+    {X₀ : (x : M₀) → TangentSpace 𝓘(ℝ, E) x} (hL : MDifferentiable 𝓘(ℝ, F) 𝓘(ℝ, E) L)
+    (hh : MDifferentiable 𝓘(ℝ, F) 𝓘(ℝ) h)
+    (hLh : mpullback 𝓘(ℝ, F) 𝓘(ℝ, E) L (RoughForm.interior X₀ ω₀.val) =
+      mextDeriv (RoughForm.ofFunction 𝓘(ℝ, F) h)) {N : ℝ} (hN : 0 < N) (j : Fin m) :
+    mpullback 𝓘(ℝ, F) 𝓘(ℝ, E × ℂ) (legendrianLift L h N j)
+      (RoughForm.interior (field X₀) (form ω₀).val) = 0 := by
+  funext u
+  ext w
+  obtain ⟨v, rfl⟩ : ∃ v, w = ![v] := ⟨w 0, by ext i; fin_cases i; rfl⟩
+  have h1 := congr($hLh u ![v])
+  rw [mpullback_apply_one, RoughForm.interior_apply, mextDeriv_ofFunction_apply,
+    ← SmoothBundleForm.eval₂_apply] at h1
+  rw [mpullback_apply_one, RoughForm.interior_apply, ← SmoothBundleForm.eval₂_apply,
+    (hasMFDerivAt_legendrianLift (hL u) (hh u) N j).mfderiv, field_apply]
+  set x : ℝ := mfderiv 𝓘(ℝ, F) 𝓘(ℝ) h u v
+  -- The plane's term is `x · (-1/N) · N = -x`, and the fibre's term is `x` by `hLh`.
+  have hB : stdPlaneForm ((2⁻¹ : ℝ) • circleMap 0 √N (2 * Real.pi * j / m - h u / N))
+      (x • ((-N⁻¹) • deriv (circleMap 0 √N) (2 * Real.pi * j / m - h u / N))) = -x := by
+    have hc := stdPlaneForm_circle hN.le (2 * Real.pi * j / m - h u / N)
+    beta_reduce at hc ⊢
+    rw [map_smul, map_smul, hc, smul_eq_mul, smul_eq_mul]
+    field_simp
+  refine (eval₂_form_mk ω₀ (legendrianLift L h N j u) (X₀ (L u))
+    (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) L u v) _
+    (x • ((-N⁻¹) • deriv (circleMap 0 √N) (2 * Real.pi * j / m - h u / N)))).trans ?_
+  -- The base point of the fibre's term is `L u` only up to unfolding `legendrianLift`.
+  erw [hB, h1]
+  simp
+
+end LefschetzStabilization
 
 end SymplecticGeometry
 
