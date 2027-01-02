@@ -27,9 +27,9 @@ This file sorts the children into those whose points tend to `∞`, those on a l
 those in a neck of `T`, along one subsequence, with the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`) takes: the points of distinct children on one level are distinct at
-every step, and so are, in a neck, the points of its children and its centre; and the readings of
-each child in a neck at the level whose neck holds it tend to `∞` in norm
-(`BubbleLevelTree.IsLevelsAndNecks.tendsto_norm`).
+every step, and so are, in a neck, the points of its children and its centre. Apart from these
+data, the readings of each child in a neck at the level whose neck holds it also tend to `∞` in
+norm (`BubbleLevelTree.IsLevelsAndNecks.tendsto_norm`).
 
 ## Proof
 
@@ -174,8 +174,9 @@ into three disjoint parts (`BubbleLevelTree.IsLevelsAndNecks`):
   `u (n a)` at `∞`, and the readings of `a` at `n a` along `φ` tending to `∞` in norm.
 
 The sorting into these three parts is the data that
-`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` takes, the
-divergence of the readings at the levels `n a` being its field `tendsto_norm`. -/
+`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` takes; the
+divergence of the readings at the levels `n a` is the field
+`BubbleLevelTree.IsLevelsAndNecks.tendsto_norm`. -/
 theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
