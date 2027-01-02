@@ -32,7 +32,8 @@ The side map is defined for every real `s`, so the read-backs cover much more th
 measure, including points where a section need not be continuous. The spaces of the anchored
 seminorms hold continuous maps that are differentiable almost everywhere on the piece, as the
 continuous read-back of a section of class `W^{1,r}`, `2 < r`, is. So, as `x.sobolevDomain`
-and `Gluing/CylinderNeckSeminorm.lean` do, a section is measured by a representative: an element
+does, and as `Gluing/GluedNorm.lean` does on the necks and ends `GluingParam.glueCylinderEnds` of
+the glued cylinders, a section is measured by a representative: an element
 of the space of the anchored seminorm that agrees almost everywhere on the piece with the framed
 read-back. The seminorm of a representative depends only on the section, as the lemmas below
 show: two continuous maps that agree almost everywhere on the piece agree on all of it, and so do
