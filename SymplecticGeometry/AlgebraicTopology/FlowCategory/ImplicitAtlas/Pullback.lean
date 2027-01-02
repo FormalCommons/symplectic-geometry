@@ -7,11 +7,11 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.ImplicitAtlas.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Map
+public import SymplecticGeometry.Order.Interval.Set.OrderIso
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.CastDim
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Comap.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Transport
-import SymplecticGeometry.Order.Interval.Set.OrderIso
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Prod
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Comap.TopStratum
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Relabel.TopStratum
@@ -249,7 +249,7 @@ noncomputable def pullbackStrat :
   ((((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
       (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
       (atlasDim_iicPullbackOrderIso s)
-      (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+      (OrderIso.preimage_lowerSetIio_top _)).castDim
       (atlasDim_strataPullbackOrderIso s)).transport
     (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)
 
@@ -259,7 +259,7 @@ lemma pullbackStrat_def :
       ((((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
           (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
           (atlasDim_iicPullbackOrderIso s)
-          (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+          (OrderIso.preimage_lowerSetIio_top _)).castDim
           (atlasDim_strataPullbackOrderIso s)).transport
         (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s) :=
   (rfl)
@@ -273,7 +273,7 @@ noncomputable def pullbackOrientation : (𝒜.pullbackStrat f s).Orientation k :
   ((((𝒜.orientation (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
       (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
       (atlasDim_iicPullbackOrderIso s)
-      (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+      (OrderIso.preimage_lowerSetIio_top _)).castDim
       (atlasDim_strataPullbackOrderIso s)).transport
     (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)
 
@@ -283,7 +283,7 @@ lemma pullbackOrientation_def :
       ((((𝒜.orientation (t.map f) (D.X.strataPullbackOrderIso f _ t s)).relabel _
           (𝒜.iUnion_footprint_pullback f s)).comap (FlowModule.iicPullbackOrderIso s)
           (atlasDim_iicPullbackOrderIso s)
-          (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top])).castDim
+          (OrderIso.preimage_lowerSetIio_top _)).castDim
           (atlasDim_strataPullbackOrderIso s)).transport
         (pullbackHomeomorph s).symm (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s) :=
   (rfl)
@@ -330,7 +330,7 @@ theorem pullbackOrientation_model :
   have h := (((key _ (map_top _) hd).relabel
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)).comap
     (FlowModule.iicPullbackOrderIso s) (atlasDim_iicPullbackOrderIso s)
-    (by rw [LowerSet.coe_Iio, LowerSet.coe_Iio, OrderIso.preimage_Iio_top]) (t' := ⊤)
+    (OrderIso.preimage_lowerSetIio_top _) (t' := ⊤)
     ((atlasDim_top s).trans (atlasDim_strataPullbackOrderIso s).symm)).castDim
     (atlasDim_strataPullbackOrderIso s)
   exact (CellLikeStratification.Orientation.isModelAt_iff _ _).2 <|

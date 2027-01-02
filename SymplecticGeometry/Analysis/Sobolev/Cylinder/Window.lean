@@ -26,6 +26,8 @@ windows `I × [0, 1]`, as they appear in the window estimates on the cylinder `�
 * `Real.volume_prod_Icc_zero_one`: the volume of `I × [0, 1]` is that of `I`.
 * `Real.isProbabilityMeasure_restrict_Icc_prod_Icc`: a unit window `[s, s + 1] × [0, 1]`
   carries a probability measure.
+* `MeasureTheory.volume_restrict_prod_Icc_le_stripMeasure`: Lebesgue measure on a window
+  `I × [0, 1]` is at most Lebesgue measure on the strip `ℝ × [0, 1]`.
 * `MeasureTheory.eLpNorm_restrict_Icc_prod_Icc_le_eLpNorm_stripMeasure`: for `p ≤ q`, the `Lᵖ`
   seminorm on a unit window is at most the `L^q` seminorm on the strip `ℝ × [0, 1]`.
 * `MeasureTheory.setLIntegral_enorm_rpow_prod_Icc_le_of_intervalIntegral_le`: by Tonelli, if
@@ -70,16 +72,21 @@ namespace MeasureTheory
 
 open TauCeti.StripSobolev (stripMeasure)
 
+/-- Lebesgue measure restricted to a window `I × [0, 1]` is at most `stripMeasure`, Lebesgue
+measure on the whole strip `ℝ × [0, 1]`. -/
+theorem volume_restrict_prod_Icc_le_stripMeasure (I : Set ℝ) :
+    volume.restrict (I ×ˢ Icc (0 : ℝ) 1) ≤ stripMeasure :=
+  Measure.restrict_mono (prod_mono (subset_univ _) le_rfl) le_rfl
+
 /-- **A unit window against the strip.** For `p ≤ q`, the `Lᵖ` seminorm of `f` on a unit window
 `[s, s + 1] × [0, 1]` is at most its `L^q` seminorm on the strip `ℝ × [0, 1]`: the window carries
 a probability measure, so the exponent can be lowered, and that measure is at most
 `stripMeasure`. -/
 theorem eLpNorm_restrict_Icc_prod_Icc_le_eLpNorm_stripMeasure (f : ℝ × ℝ → G) {p q : ℝ≥0∞}
     (hpq : p ≤ q) (s : ℝ) :
-    eLpNorm f p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤ eLpNorm f q stripMeasure := by
-  have hle : volume.restrict (Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1) ≤ stripMeasure :=
-    Measure.restrict_mono (prod_mono (subset_univ _) le_rfl) le_rfl
-  exact (eLpNorm_le_eLpNorm_of_exponent_le hpq).trans (eLpNorm_mono_measure _ hle)
+    eLpNorm f p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) ≤ eLpNorm f q stripMeasure :=
+  (eLpNorm_le_eLpNorm_of_exponent_le hpq).trans
+    (eLpNorm_mono_measure _ (volume_restrict_prod_Icc_le_stripMeasure _))
 
 /-- **Slice bounds give a bound on a window.** If `f` is continuous, `0 ≤ p`, and
 `∫₀¹ ‖f (s, t)‖ᵖ dt ≤ Q` for every `s` in a measurable set `I`, then
