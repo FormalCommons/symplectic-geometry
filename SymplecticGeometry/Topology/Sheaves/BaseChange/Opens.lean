@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.BaseChange.Comp
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import Mathlib.Topology.IsLocalHomeomorph
-import TauCeti.Topology.OpenPartialHomeomorph.Constructions
+import SymplecticGeometry.Topology.Sheaves.BaseChange.LocalHomeomorph
 
 /-!
 # The base change morphism of the restriction of a map over an open set
@@ -21,11 +21,10 @@ For a continuous map `f : X ⟶ Y`, an open `V` of `Y`, its preimage `U = f⁻¹
 the stalks at the points of `U`.
 
 When `f` is a local homeomorphism, the morphism is an isomorphism on the stalks at every point of
-`X`, also outside `U`: near any point, `f` is an open embedding on an open set `O`, and on sections
-over `O` the morphism is, up to the isomorphisms of
-`TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map` for `f` and for `f|_U`, the identity
-of the sections of `G` over `f(O) ∩ V`
-(`TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`). The same holds for the
+`X`, also outside `U`: the square is a pullback
+(`TopologicalSpace.Opens.isPullback_ofHomRestrictPreimage`), so this is a case of
+`TopCat.Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`, from
+`SymplecticGeometry.Topology.Sheaves.BaseChange.LocalHomeomorph`. The same holds for the
 square of a subset `W` that is equal to `U` without being that term, such as the interior of a
 manifold with corners, with the inclusions `ContinuousMap.subtypeVal` of `V` and `W` and a
 restriction `W → V` of `f`
@@ -170,73 +169,16 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (f : X ⟶ Y) (
 sheaf `G` on `V`, the base change morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G` induces an
 isomorphism on the stalks at every point `x` of `X`, including the points outside `U`.
 
-Every neighbourhood of `x` contains an open set `O ∋ x` on which `f` is an open embedding, so that
-`f|_U` is an open embedding on `O ∩ U` with image `f(O) ∩ V`. On sections over `O`, the base
-change morphism preceded by the isomorphism `(j_V)_* G (f(O)) ≅ f^* (j_V)_* G (O)` of
-`TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map` is that of the same lemma for `f|_U`,
-`G (f(O) ∩ V) ≅ (f|_U)^* G (O ∩ U)`; so it is an isomorphism over every such `O`. -/
+The square is a pullback (`TopologicalSpace.Opens.isPullback_ofHomRestrictPreimage`), so this
+is a case of
+`TopCat.Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`. -/
 theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph
     {f : X ⟶ Y} (hf : IsLocalHomeomorph f) (V : Opens Y) (G : (TopCat.of V).Sheaf A) (x : X) :
     IsIso ((TopCat.Presheaf.stalkFunctor A x).map
       ((pullbackPushforwardBaseChange A f V).app G).hom) := by
-  set U := (Opens.map f).obj V
-  set f' : TopCat.of U ⟶ TopCat.of V := V.ofHomRestrictPreimage f
-  set F := (TopCat.Sheaf.pushforward A V.inclusion').obj G
-  set P := (TopCat.Sheaf.pullback A f').obj G
   rw [pullbackPushforwardBaseChange_def]
-  set α := ((TopCat.Sheaf.pullbackPushforwardBaseChange A
-    (ofHomRestrictPreimage_comp_inclusion' f V)).app G).hom
-  refine TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app _ fun N hxN ↦ ?_
-  obtain ⟨e, hxe, he⟩ := hf x
-  set O : Opens X := N ⊓ ⟨e.source, e.open_source⟩
-  set O' := (Opens.map (X := TopCat.of U) U.inclusion').obj O
-  set Wy := hf.isOpenMap.functor.obj O
-  set Wy' := (Opens.map (X := TopCat.of V) V.inclusion').obj Wy
-  refine ⟨O, inf_le_left, ⟨hxN, hxe⟩, ?_⟩
-  have hO : IsOpenEmbedding (f ∘ ((↑) : O → X)) :=
-    he ▸ e.isOpenEmbedding_comp O.isOpen.isOpenEmbedding_subtypeVal
-      (by rw [Subtype.range_coe]; exact fun y hy ↦ hy.2)
-  have hO' : IsOpenEmbedding (f' ∘ ((↑) : O' → TopCat.of U)) := by
-    have h := e.isOpenEmbedding_comp (U.isOpenEmbedding.comp O'.isOpen.isOpenEmbedding_subtypeVal)
-      (by rintro _ ⟨u, rfl⟩; exact u.property.2)
-    rw [← he] at h
-    -- `j_V ∘ f|_U` is `f ∘ j_U` by definition (`ofHomRestrictPreimage_comp_inclusion'` is
-    -- `rfl`), and the codomains of `f|_U` and of the open `V` agree only by unfolding, so the
-    -- composite is not rewritten but given by `exact`
-    exact V.isOpenEmbedding.of_comp _ h
-  have hW' : (Wy' : Set (TopCat.of V)) = f' '' O' := by
-    ext v
-    constructor
-    · rintro ⟨o, ho, hov⟩
-      exact ⟨⟨o, show f o ∈ V from hov ▸ v.property⟩, ho, Subtype.ext hov⟩
-    · rintro ⟨u, hu, rfl⟩
-      exact ⟨u.val, hu, rfl⟩
-  have i : O ⟶ (Opens.map f).obj Wy := hf.isOpenMap.adjunction.unit.app O
-  have i' : O' ⟶ (Opens.map f').obj Wy' := homOfLE fun u hu ↦ ⟨u.val, hu, rfl⟩
-  have hL := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map F hO rfl i
-  -- compared through the identifications of the sections of `(j_V)_* G` over `f(O)` and of
-  -- `(j_U)_* P` over `O`
-  have key : (((TopCat.Sheaf.pullbackPushforwardUnit f F).app (op Wy) ≫
-      ((TopCat.Sheaf.pullback A f).obj F).presheaf.map i.op) ≫ α.app (op O)) ≫
-        (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O).hom =
-      (TopCat.Sheaf.pushforwardObjObjIso V.inclusion' G Wy).hom ≫
-        (TopCat.Sheaf.pullbackPushforwardUnit f' G).app (op Wy') ≫ P.presheaf.map i'.op := by
-    -- by `refine`: `rw` does not see through the local definitions above
-    refine (Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans ?_)
-    open TopCat.Sheaf in
-    exact pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
-      A (ofHomRestrictPreimage_comp_inclusion' f V) G i i'
-  have hR := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map G hO' hW' i'
-  -- `hR` and the identifications, which are isomorphisms, make both sides of `key` isomorphisms
-  have hLα : IsIso ((((TopCat.Sheaf.pullbackPushforwardUnit f F).app (op Wy) ≫
-      ((TopCat.Sheaf.pullback A f).obj F).presheaf.map i.op) ≫ α.app (op O)) ≫
-        (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O).hom) := by
-    rw [key]
-    exact IsIso.comp_isIso' inferInstance hR
-  -- the left factor is found from `hLα`, and is an isomorphism by `hL`; instance search misses
-  -- `Iso.isIso_hom` on the right factor as it appears in `hLα`, so that factor is given
-  exact (isIso_comp_left_iff _ _).1 ((isIso_comp_right_iff _
-    (TopCat.Sheaf.pushforwardObjObjIso U.inclusion' P O).hom).1 hLα)
+  exact TopCat.Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph
+    A (isPullback_ofHomRestrictPreimage f V) hf G x
 
 /-- For a local homeomorphism `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V` and a
 sheaf `G` on `V`, the base change morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G` is an isomorphism

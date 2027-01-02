@@ -100,6 +100,9 @@ over an open set in `SymplecticGeometry.Topology.Sheaves.BaseChange.Opens`.
 * `pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app`, in
   `TopCat.Sheaf`: the same from an open `W` of `Y` to an open `O ⊆ f⁻¹ W` of `X`, through the
   units restricted to smaller opens.
+* `TopCat.Sheaf.isIso_pullbackPushforwardBaseChange_app_hom_app_of_isOpenEmbedding`: so the base
+  change morphism is an isomorphism over an open of `X` on which `f` is an open embedding, when
+  `f'` is one on its preimage in `X'`, with the preimage of the image of `f` as image.
 * `pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app`, in
   `TopCat.Sheaf`: the pullback along `f` of the unit of `i`, followed by the base change morphism,
   is the unit of `i'` followed by the pushforward of `TopCat.Sheaf.pullbackCompIsoOfComm`.
@@ -343,6 +346,36 @@ theorem pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_
   -- two restrictions of `f'^* G` with the same source and target agree
   exact whisker_eq _ ((((pullback A f').obj G).presheaf.map_comp _ _).symm.trans
     (congrArg ((pullback A f').obj G).presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _))))
+
+/-- For a commutative square `f' ≫ i = i' ≫ f`, an open `O` of `X` on which `f` is an open
+embedding with image `W`, such that `f'` is an open embedding on `i'⁻¹ O` with image `i⁻¹ W`: the
+base change morphism `f^* i_* G ⟶ i'_* f'^* G` is an isomorphism on sections over `O`. Through the
+units of `f` and `f'`, restricted to `O` and to `i'⁻¹ O`, which are isomorphisms
+(`TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map`), both sides are the sections of `G`
+over `i⁻¹ W`. -/
+theorem isIso_pullbackPushforwardBaseChange_app_hom_app_of_isOpenEmbedding
+    (h : f' ≫ i = i' ≫ f) (G : Y'.Sheaf A) {O : Opens X}
+    (hO : IsOpenEmbedding (f ∘ ((↑) : O → X))) {W : Opens Y} (hW : (W : Set Y) = f '' O)
+    (hO' : IsOpenEmbedding (f' ∘ ((↑) : (Opens.map i').obj O → X')))
+    (hW' : ((Opens.map i).obj W : Set Y') = f' '' (Opens.map i').obj O) :
+    IsIso (((pullbackPushforwardBaseChange A h).app G).hom.app (op O)) := by
+  have e : O ⟶ (Opens.map f).obj W := homOfLE fun x hx ↦ hW.superset ⟨x, hx, rfl⟩
+  have e' : (Opens.map i').obj O ⟶ (Opens.map f').obj ((Opens.map i).obj W) :=
+    homOfLE fun x hx ↦ hW'.superset ⟨x, hx, rfl⟩
+  have := isIso_pullbackPushforwardUnit_app_comp_map ((pushforward A i).obj G) hO hW e
+  have := isIso_pullbackPushforwardUnit_app_comp_map G hO' hW' e'
+  -- both sides of the comparison of restricted units are isomorphisms
+  have hL : IsIso (((pullbackPushforwardUnit f ((pushforward A i).obj G)).app (op W) ≫
+      ((pullback A f).obj ((pushforward A i).obj G)).presheaf.map e.op) ≫
+        ((pullbackPushforwardBaseChange A h).app G).hom.app (op O) ≫
+          (pushforwardObjObjIso i' ((pullback A f').obj G) O).hom) := by
+    rw [Category.assoc,
+      pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
+        A h G e e']
+    infer_instance
+  -- instance search misses `Iso.isIso_hom` on the right factor as it appears in `hL`
+  exact (isIso_comp_right_iff _ (pushforwardObjObjIso i' ((pullback A f').obj G) O).hom).1
+    ((isIso_comp_left_iff _ _).1 hL)
 
 /-- At a point `x` of `X`, not necessarily in the range of `i'`, the base change morphism
 `f^* i_* G ⟶ i'_* f'^* G` of a commutative square `f' ≫ i = i' ≫ f`, preceded by

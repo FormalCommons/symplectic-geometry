@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Category.TopCat.Opens
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 import Mathlib.Topology.Homeomorph.Lemmas
+import TauCeti.Topology.Category.TopCat.Pullback
 
 /-!
 # Open embeddings in `TopCat`: the range; the inclusion of an open; restriction to a preimage
@@ -29,7 +31,10 @@ Mathlib's `TopologicalSpace.Opens.isOpenEmbedding`) whose image functor lands in
 A continuous map `f : X ⟶ Y` restricts to a map `f⁻¹(U) → U` over an open `U` of `Y`; the file
 names it as a morphism of `TopCat`, `TopologicalSpace.Opens.ofHomRestrictPreimage`, and
 `TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'` says that it commutes with `f` and
-the inclusions of `f⁻¹(U)` and `U`.
+the inclusions of `f⁻¹(U)` and `U`, in a pullback square
+(`TopologicalSpace.Opens.isPullback_ofHomRestrictPreimage`). Its proof is that of the square of
+inclusions in the proof of Tau Ceti's `CategoryTheory.IsPullback.restrictPreimage`, by
+`TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage`.
 
 ## Main definitions
 
@@ -176,6 +181,15 @@ lemma coe_ofHomRestrictPreimage_apply (x : (Opens.map f).obj U) :
 theorem ofHomRestrictPreimage_comp_inclusion' :
     U.ofHomRestrictPreimage f ≫ U.inclusion' = ((Opens.map f).obj U).inclusion' ≫ f :=
   (rfl)
+
+/-- The square formed by the restriction `f⁻¹(U) → U` of `f`, the inclusions of `f⁻¹(U)` and `U`,
+and `f` is a pullback square of topological spaces. -/
+theorem isPullback_ofHomRestrictPreimage :
+    IsPullback (U.ofHomRestrictPreimage f) ((Opens.map f).obj U).inclusion' U.inclusion' f :=
+  (TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage
+    ((Opens.map f).obj U).isOpenEmbedding.isEmbedding U.isOpenEmbedding.injective
+    (ofHomRestrictPreimage_comp_inclusion' f U).symm
+    (by rw [set_range_inclusion', set_range_inclusion', Opens.map_coe])).flip
 
 end RestrictPreimage
 

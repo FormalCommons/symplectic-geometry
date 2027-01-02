@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.Topology.Sheaves.BaseChange.Basic
 public import TauCeti.Topology.Category.TopCat.Subspace
 import Mathlib.Data.Set.Restrict
-import SymplecticGeometry.CategoryTheory.Sites.Sheaf
+import SymplecticGeometry.Topology.Sheaves.BaseChange.LocalHomeomorph
+import TauCeti.Topology.Category.TopCat.Pullback
 
 /-!
 # Restricting a pushforward to an open set
@@ -30,22 +31,26 @@ every continuous `j` and every sheaf `G`: restricting to an open set commutes wi
 forward. This is the case of an open inclusion of flat base change, which the sources below prove
 for quasi-coherent sheaves on schemes; for an open inclusion it holds for all sheaves on spaces.
 
-The proof works on sections. For any commutative square `f' ≫ i = i' ≫ f`, an open `W` of `Y`
-and an open `O ⊆ f⁻¹ W` of `X`, the unit of `f` over `W` restricted to `O`, followed by the base
-change morphism over `O`, is the unit of `f'` over `i⁻¹ W` restricted to `i'⁻¹ O`
+The square is a pullback of topological spaces (`TopCat.isPullback_ofHom_subtypeVal_preimage`)
+and `ι` is a local homeomorphism, so this is a case of
+`TopCat.Sheaf.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph`, from
+`SymplecticGeometry.Topology.Sheaves.BaseChange.LocalHomeomorph`. Since `ι` is an open embedding on
+all of `Z`, the base change morphism is moreover an isomorphism over every open `O` of `Z`, by
+`TopCat.Sheaf.isIso_pullbackPushforwardBaseChange_app_hom_app_of_isOpenEmbedding`: `ι` is an open
+embedding on `O` with image `W`, and `ι₁` is one on `j_Z⁻¹ O` with image `j⁻¹ W`; through the
+restricted units of `ι` and `ι₁`, the morphism over `O` is the identity of the sections of `G`
+over `j⁻¹ W`
 (`pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app` in
-`TopCat.Sheaf`, from `SymplecticGeometry.Topology.Sheaves.BaseChange.Basic`). In the square
-above, take any open `O` of `Z` and its image `W` in `Y`. Then `ι` is an
-open embedding on `O` with image `W`, and `ι₁` is one on `j_Z⁻¹ O` with image `j⁻¹ W`, so both
-restricted units are isomorphisms (`TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map`), and
-so is the base change morphism over `O`. The same comparison of restricted units proves
-`isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph` in
-`TopologicalSpace.Opens`,
-where the open inclusions are the horizontal maps of the square; here it applies over every open,
-and no stalks are needed.
+`TopCat.Sheaf`).
+
+The proof that the square is a pullback is that of the square of inclusions in the proof of Tau
+Ceti's `CategoryTheory.IsPullback.restrictPreimage`, by
+`TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage`.
 
 ## Main declarations
 
+* `TopCat.isPullback_ofHom_subtypeVal_preimage`: the square above is a pullback of topological
+  spaces, for any subset `Z` of `Y`.
 * `IsOpen.pullbackPushforwardBaseChange_app_hom_app_eq`: over an open `O` of `Z`, with image `W`
   in `Y`, the base change morphism `ι^* j_* G ⟶ (j_Z)_* ι₁^* G` is the identity of the sections
   of `G` over `j⁻¹ W`, through the restricted units of `ι` and `ι₁`.
@@ -65,6 +70,22 @@ public section
 open CategoryTheory TopologicalSpace Opposite Limits Topology
 
 universe u v
+
+namespace TopCat
+
+/-- For a continuous `j : Y₁ ⟶ Y` and a subset `Z` of `Y`, the square
+`TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z)`, formed by the inclusions of `Z` and
+of `j⁻¹ Z` and the restriction `j⁻¹ Z → Z` of `j`, is a pullback square of topological spaces. -/
+theorem isPullback_ofHom_subtypeVal_preimage {Y₁ Y : TopCat.{u}} (j : Y₁ ⟶ Y) (Z : Set Y) :
+    IsPullback (TopCat.ofHom (ContinuousMap.subtypeVal (j ⁻¹' Z)))
+      (TopCat.ofHom ⟨(Set.mapsTo_preimage j Z).restrict,
+        j.hom.continuous.restrict (Set.mapsTo_preimage j Z)⟩) j
+      (TopCat.ofHom (ContinuousMap.subtypeVal Z)) :=
+  TauCeti.TopCat.isPullback_of_isEmbedding_of_range_eq_preimage .subtypeVal Subtype.val_injective
+    (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))
+    (Subtype.range_val.trans (congrArg (j ⁻¹' ·) Subtype.range_val).symm)
+
+end TopCat
 
 namespace IsOpen
 
@@ -132,22 +153,10 @@ theorem isIso_pullbackPushforwardBaseChange_app_hom_app_ofHom_subtypeVal_comp (h
         (Opens.map (TopCat.ofHom ⟨(Set.mapsTo_preimage j Z).restrict,
           j.hom.continuous.restrict (Set.mapsTo_preimage j Z)⟩)).obj O :=
     (Set.image_val_preimage_restrictPreimage (f := j) (t := Z)).symm
-  have := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map G
+  exact TopCat.Sheaf.isIso_pullbackPushforwardBaseChange_app_hom_app_of_isOpenEmbedding A _ G
+    (hZ.isOpenEmbedding_subtypeVal.comp O.isOpen.isOpenEmbedding_subtypeVal) (W := W) rfl
     ((hZ.preimage j.hom.continuous).isOpenEmbedding_subtypeVal.comp
       (Opens.isOpen _).isOpenEmbedding_subtypeVal) hW'
-      (homOfLE fun x hx ↦ hW'.superset ⟨x, hx, rfl⟩)
-  rw [pullbackPushforwardBaseChange_app_hom_app_eq A j hZ G (W := W) rfl
-    (homOfLE fun z hz ↦ ⟨z, hz, rfl⟩) (homOfLE fun x hx ↦ hW'.superset ⟨x, hx, rfl⟩)]
-  -- `inv` of the restricted unit of `ι`, `pushforwardObjObjIso`, the restricted unit of `ι₁`
-  -- are isomorphisms, the restricted units by `isIso_pullbackPushforwardUnit_app_comp_map`
-  have := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map
-    ((TopCat.Sheaf.pushforward A j).obj G)
-    (hZ.isOpenEmbedding_subtypeVal.comp O.isOpen.isOpenEmbedding_subtypeVal) rfl
-    (homOfLE fun z hz ↦ ⟨z, hz, rfl⟩ :
-      O ⟶ (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal Z))).obj W)
-  refine IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' inferInstance ?_)
-  rw [← Category.assoc]
-  infer_instance
 
 /-- For a continuous `j : Y₁ ⟶ Y`, an open subset `Z` of `Y` and a sheaf `G` on `Y₁`, the base
 change morphism `ι^* j_* G ⟶ (j_Z)_* ι₁^* G` of the square
@@ -158,8 +167,9 @@ theorem isIso_pullbackPushforwardBaseChange_app_ofHom_subtypeVal_comp (hZ : IsOp
     (G : Y₁.Sheaf A) :
     IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange A
       (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app G) :=
-  (Sheaf.isIso_iff_isIso_app _).2 fun O ↦
-    isIso_pullbackPushforwardBaseChange_app_hom_app_ofHom_subtypeVal_comp A j hZ G O.unop
+  TopCat.Sheaf.isIso_pullbackPushforwardBaseChange_app_of_isLocalHomeomorph A
+    (TopCat.isPullback_ofHom_subtypeVal_preimage j Z)
+    hZ.isOpenEmbedding_subtypeVal.isLocalHomeomorph G
 
 /-- For a continuous `j : Y₁ ⟶ Y` and an open subset `Z` of `Y`, the isomorphism
 `ι^* j_* ≅ (j_Z)_* ι₁^*`, natural in the sheaf on `Y₁`, whose `hom` is the base change
