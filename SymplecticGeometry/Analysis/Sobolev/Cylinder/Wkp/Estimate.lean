@@ -8,12 +8,19 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import TauCeti.Analysis.Sobolev.Local.Norm
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
+public import TauCeti.Analysis.Calculus.ContDiff.BoundedDerivatives
+public import TauCeti.Analysis.Complex.RealChart
 public import TauCeti.MeasureTheory.Function.MemLpLoc
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Analysis.Sobolev.Local.Norm.BoundedDeriv
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.HigherOrder.Estimate
+import TauCeti.Analysis.Sobolev.WeakDeriv.Translation.Basic
 import TauCeti.Data.ENNReal.Holder
+import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
+import TauCeti.MeasureTheory.Function.LpSeminorm.Comp
+import TauCeti.MeasureTheory.Measure.Lebesgue.Complex
 
 /-!
 # The interior estimate of order `k` for `∂ₛ + i ∂ₜ + S` on a domain of `ℂ`
@@ -144,6 +151,222 @@ theorem exists_eLpNormWkp_succ_le_rect_of_ae_eq {q : ℝ≥0} (hq : 1 < q) (k : 
       (isCompact_Icc.reProdIm isCompact_Icc).measure_lt_top).ne
   exact exists_eLpNormWkp_succ_le_of_ae_eq hΩ
     ((isCompact_Icc.reProdIm isCompact_Icc).of_isClosed_subset isClosed_closure hcl) hUΩ hq k K
+
+/-! ### Periodic windows -/
+
+/-- The rectangle `(-2, 2) × [0, 1]` of `ℂ` agrees with its interior up to a null set. -/
+private theorem volume_restrict_Icc_eq :
+    volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1) = volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo 0 1) := by
+  refine Measure.restrict_congr_set ?_
+  have h1 : (Ioo (-2 : ℝ) 2 ×ˢ Icc (0 : ℝ) 1 : Set (ℝ × ℝ)) =ᵐ[volume]
+      (Ioo (-2 : ℝ) 2 ×ˢ Ioo (0 : ℝ) 1 : Set (ℝ × ℝ)) := by
+    rw [Measure.volume_eq_prod]
+    exact Measure.set_prod_ae_eq (Ioo_ae_eq_Icc.trans Ioo_ae_eq_Icc.symm) Ioo_ae_eq_Icc.symm
+  have h := Complex.volume_preserving_equiv_real_prod.quasiMeasurePreserving.preimage_ae_eq h1
+  simpa [Complex.measurableEquivRealProd, reProdIm, preimage, ofPred_and] using h
+
+/-- For a map `f` with `f (w + I) = f w` almost everywhere on `(-2, 2) × (-1, 1)`, the `Lᵖ` norm
+on `(-2, 2) × (-1, 2)` is at most three times the `Lᵖ` norm on `(-2, 2) × [0, 1]` of any `g` that
+agrees with `f` almost everywhere on `(-2, 2) × (0, 1)`. -/
+private theorem eLpNorm_le_three_mul_of_ae_periodic {E : Type*} [NormedAddCommGroup E]
+    {p : ℝ≥0∞} (hp : 1 ≤ p) {f g : ℂ → E}
+    (hper : ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1), f (w + I) = f w)
+    (hfg : f =ᵐ[volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo 0 1)] g) :
+    eLpNorm f p (volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2)) ≤
+      3 * eLpNorm g p (volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1)) := by
+  set W : Set ℂ := Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1
+  have hWm : MeasurableSet W := measurableSet_Ioo.reProdIm measurableSet_Icc
+  have hW : eLpNorm f p (volume.restrict W) = eLpNorm g p (volume.restrict W) := by
+    rw [volume_restrict_Icc_eq]
+    exact eLpNorm_congr_ae hfg
+  set t : Fin 3 → Set ℂ :=
+    ![Ioo (-2 : ℝ) 2 ×ℂ Ioc (-1) 0, W, Ioo (-2 : ℝ) 2 ×ℂ Ico 1 2]
+  have hcov : Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2 ⊆ ⋃ i, t i := by
+    intro w hw
+    simp only [mem_reProdIm, mem_Ioo] at hw
+    simp only [mem_iUnion]
+    rcases le_or_gt w.im 0 with h0 | h0
+    · exact ⟨0, by simp [t, mem_reProdIm, hw.1, hw.2.1, h0]⟩
+    rcases le_or_gt w.im 1 with h1 | h1
+    · exact ⟨1, by simp [t, W, mem_reProdIm, hw.1, h0.le, h1]⟩
+    · exact ⟨2, by simp [t, mem_reProdIm, hw.1, hw.2.2, h1.le]⟩
+  have hlow : eLpNorm f p (volume.restrict (t 0)) ≤ eLpNorm f p (volume.restrict W) := by
+    have hsub : t 0 ⊆ Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1 := fun w hw ↦ by
+      simp only [t, Matrix.cons_val_zero, mem_reProdIm, mem_Ioc, mem_Ioo] at hw ⊢
+      exact ⟨hw.1, hw.2.1, by linarith [hw.2.2]⟩
+    rw [eLpNorm_congr_ae (show f =ᵐ[volume.restrict (t 0)] f ∘ (· + I) from
+      (ae_restrict_of_ae_restrict_of_subset hsub hper).mono fun w hw ↦ hw.symm)]
+    refine (measurePreserving_add_right volume I).eLpNorm_comp_restrict_le_of_mapsTo hWm
+      (fun w hw ↦ ?_) f p
+    simp only [t, Matrix.cons_val_zero, mem_reProdIm, mem_Ioc, mem_Ioo] at hw
+    simp only [W, mem_reProdIm, add_re, I_re, add_zero, add_im, I_im, mem_Icc]
+    exact ⟨hw.1, by linarith [hw.2.1], by linarith [hw.2.2]⟩
+  have hup : eLpNorm f p (volume.restrict (t 2)) ≤ eLpNorm f p (volume.restrict W) := by
+    set O : Set ℂ := Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1
+    have hOm : MeasurableSet O := measurableSet_Ioo.reProdIm measurableSet_Ioo
+    have hmp := (measurePreserving_sub_right volume I).restrict_preimage hOm
+    have hper' : ∀ᵐ w ∂volume.restrict ((· - I) ⁻¹' O), f w = f (w - I) := by
+      simpa using hmp.quasiMeasurePreserving.ae hper
+    have hsub : t 2 ⊆ (· - I) ⁻¹' O := fun w hw ↦ by
+      simp only [t, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, mem_reProdIm,
+        mem_Ico, mem_Ioo] at hw
+      simp only [O, mem_preimage, mem_reProdIm, sub_re, I_re, sub_zero, sub_im, I_im, mem_Ioo]
+      exact ⟨hw.1, by linarith [hw.2.1], by linarith [hw.2.2]⟩
+    rw [eLpNorm_congr_ae (show f =ᵐ[volume.restrict (t 2)] f ∘ (· - I) from
+      ae_restrict_of_ae_restrict_of_subset hsub hper')]
+    refine (measurePreserving_sub_right volume I).eLpNorm_comp_restrict_le_of_mapsTo hWm
+      (fun w hw ↦ ?_) f p
+    simp only [t, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons, mem_reProdIm,
+      mem_Ico, mem_Ioo] at hw
+    simp only [W, mem_reProdIm, sub_re, I_re, sub_zero, sub_im, I_im, mem_Icc]
+    exact ⟨hw.1, by linarith [hw.2.1], by linarith [hw.2.2]⟩
+  calc eLpNorm f p (volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2))
+      ≤ ∑ i, eLpNorm f p (volume.restrict (t i)) :=
+        eLpNorm_restrict_le_sum_of_subset_iUnion f hp hcov
+    _ ≤ eLpNorm f p (volume.restrict W) + eLpNorm f p (volume.restrict W) +
+          eLpNorm f p (volume.restrict W) := by
+        rw [Fin.sum_univ_three]
+        exact add_le_add (add_le_add hlow le_rfl) hup
+    _ = 3 * eLpNorm g p (volume.restrict W) := by rw [hW]; ring
+
+/-- A weak derivative on an open set `V` containing `(-2, 2) × (-1, 1)` and its translate by `I`
+of a map with `f (w + I) = f w` almost everywhere on `(-2, 2) × (-1, 1)` has the same property. -/
+private theorem ae_periodic_of_hasWeakFDerivOn {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {V : Opens ℂ}
+    (hV : ∀ w ∈ Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1, w ∈ (V : Set ℂ) ∧ w + I ∈ (V : Set ℂ)) {f : ℂ → E}
+    {Df : ℂ → ℂ →L[ℝ] E} (hDf : HasWeakFDerivOn volume V f Df)
+    (hper : ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1), f (w + I) = f w) :
+    ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1), Df (w + I) = Df w := by
+  set O : Opens ℂ := ⟨Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1, isOpen_Ioo.reProdIm isOpen_Ioo⟩
+  have h1 := (hDf.comp_add_right (V := O) (h := I) fun w hw ↦ (hV w hw).2).congr_ae hper
+  exact h1.ae_eq (hDf.mono fun w hw ↦ (hV w hw).1)
+
+/-- The chain bound between the iterated weak derivatives on `(-2, 2) × (-1, 2)` of a map that is
+periodic almost everywhere, as above, and those on `(-2, 2) × (0, 1)` of a map that agrees with it
+there. -/
+private theorem weakDerivChainLe_of_ae_periodic {p : ℝ≥0∞} (hp : 1 ≤ p) (m : ℕ) :
+    ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f g : ℂ → E),
+      (∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1), f (w + I) = f w) →
+      f =ᵐ[volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo 0 1)] g →
+      WeakDerivChainLe p (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2) (Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1) 3 m f g := by
+  have hΩ : interior (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2) = Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2 :=
+    (isOpen_Ioo.reProdIm isOpen_Ioo).interior_eq
+  have hW : interior (Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1) = Ioo (-2 : ℝ) 2 ×ℂ Ioo 0 1 := by
+    rw [interior_reProdIm, interior_Ioo, interior_Icc]
+  induction m with
+  | zero => exact fun f g hper hfg ↦
+      weakDerivChainLe_zero_iff.2 (eLpNorm_le_three_mul_of_ae_periodic hp hper hfg)
+  | succ m ih =>
+    intro E _ _ f g hper hfg
+    refine weakDerivChainLe_succ_iff.2
+      ⟨eLpNorm_le_three_mul_of_ae_periodic hp hper hfg, fun Df Dg hDf hDg ↦ ih Df Dg ?_ ?_⟩
+    · refine ae_periodic_of_hasWeakFDerivOn (fun w hw ↦ ?_) hDf hper
+      simp only [Opens.interior, Opens.coe_mk, hΩ, mem_reProdIm, mem_Ioo, add_re, I_re,
+        add_zero, add_im, I_im] at hw ⊢
+      exact ⟨⟨hw.1, by linarith [hw.2.1], by linarith [hw.2.2]⟩, hw.1, by linarith [hw.2.1],
+        by linarith [hw.2.2]⟩
+    · have hsub : Opens.interior (Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1) ≤
+          Opens.interior (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2) :=
+        interior_mono (reProdIm_subset_iff.2 (prod_mono subset_rfl fun x hx ↦
+          ⟨by linarith [hx.1], by linarith [hx.2]⟩))
+      have h := (hDf.mono hsub).congr_ae (by simpa [Opens.interior, hW] using hfg)
+      simpa [Opens.interior, hW] using h.ae_eq hDg
+
+/-- **The `W^{k,p}` norm of a periodic map on three periods.** Let `1 ≤ p`, and let `f : ℂ → E`
+be in `W^{k,q}_loc` on `(-2, 2) × (-1, 2)`, for some exponent `q`, with `f (w + I) = f w` almost
+everywhere on `(-2, 2) × (-1, 1)`. Then its `W^{k,p}` norm on `(-2, 2) × (-1, 2)` is at most three
+times its `W^{k,p}` norm on `(-2, 2) × [0, 1]`. -/
+theorem eLpNormWkp_le_three_mul_of_ae_periodic {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {p q : ℝ≥0∞} (hp : 1 ≤ p) {k : ℕ} {f : ℂ → E}
+    (hf : MemWkpLoc q (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2) k f)
+    (hper : ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1), f (w + I) = f w) :
+    eLpNormWkp p (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2) k f ≤
+      3 * eLpNormWkp p (Ioo (-2 : ℝ) 2 ×ℂ Icc 0 1) k f :=
+  (weakDerivChainLe_of_ae_periodic hp k f f hper (ae_eq_refl _)).eLpNormWkp_le (by norm_num)
+    (by norm_num) hf
+
+/-- The derivatives of order at most `k` of `S ∘ translateChart c` are bounded by those of `S`. -/
+private theorem norm_iteratedFDeriv_comp_translateChart_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (S : ℝ × ℝ → E) (c : ℝ) (i : ℕ) (w : ℂ) :
+    ‖iteratedFDeriv ℝ i (S ∘ translateChart c) w‖ ≤
+      ‖iteratedFDeriv ℝ i S (translateChart c w)‖ := by
+  have he : S ∘ translateChart c = (fun z ↦ S (z + ((c, 0) : ℝ × ℝ))) ∘ equivRealProdCLM :=
+    funext fun w ↦ by simp
+  have hL : ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)‖ ≤ 1 :=
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
+      simpa using equivRealProd_apply_le' w
+  rw [he]
+  refine (ContinuousLinearEquiv.norm_iteratedFDeriv_comp_right_le _ _ w i).trans ?_
+  rw [iteratedFDeriv_comp_add_right]
+  have hx : equivRealProdCLM w + ((c, 0) : ℝ × ℝ) = translateChart c w := by simp
+  rw [hx]
+  exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hL)
+
+/-- **The window estimate of order `k` on the cylinder.** Let `a` be a field of period one in `t`
+on the jets `(v₀, v₁, v₂)` of the trivial bundle with fibre `F` over the cylinder, of the form
+`a z (v₀, v₁, v₂) = v₁ + i v₂ + S z v₀`, with `S` of class `Cᵏ` and derivatives of order at most
+`k` bounded on the whole strip, and let `1 < p < ∞`. Then there is a constant `A` with the
+following property, for every centre `c`.
+
+Read a section `ζ` of period one in `t` on `ℂ` through `translateChart c`, so that the window
+`(c - 1, c + 1) × [0, 1]` becomes `(-1, 1) × [0, 1]` and the wider window
+`(c - 2, c + 2) × [0, 1]` becomes `(-2, 2) × [0, 1]`. Let this reading have a weak derivative `D`
+on `(-2, 2) × (-1, 2)`, with both locally `Lᵖ` there, and let `η w = a z (ζ z, D w 1, D w I)`,
+`z = translateChart c w`, be the field applied to its weak jet; assume that `η` is in
+`W^{k,p}_loc` on `(-2, 2) × (-1, 2)`, as it is when `a (jet ζ)` is of order `k` on the cylinder.
+Then `‖ζ‖_{W^{k+1,p}((-1, 1) × [0, 1])} ≤ A (‖η‖_{W^{k,p}((-2, 2) × [0, 1])} +
+‖ζ‖_{Lᵖ((-2, 2) × [0, 1])})`, all read through `translateChart c`. -/
+theorem exists_eLpNormWkp_succ_window_le {p : ℝ≥0} (hp : 1 < p) (k : ℕ)
+    {a : ℝ × ℝ → F × F × F →L[ℝ] F} {S : ℝ × ℝ → F →L[ℝ] F}
+    (ha : ∀ z v, a z v = v.2.1 + I • v.2.2 + S z v.1) (haper : ∀ s t, a (s, t + 1) = a (s, t))
+    (hS : BddDerivOn ℝ k S univ) :
+    ∃ A : ℝ≥0, ∀ (c : ℝ) (ζ : ℝ × ℝ → F) (D : ℂ → ℂ →L[ℝ] F),
+      (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
+      HasWeakFDerivOn volume ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
+        (ζ ∘ translateChart c) D →
+      MemLpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) (ζ ∘ translateChart c) →
+      MemLpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) D →
+      MemWkpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) k
+        (fun w ↦ a (translateChart c w) (ζ (translateChart c w), D w 1, D w I)) →
+      eLpNormWkp p (Ioo (-1) 1 ×ℂ Icc 0 1) (k + 1) (ζ ∘ translateChart c) ≤
+        A * (eLpNormWkp p (Ioo (-2) 2 ×ℂ Icc 0 1) k
+            (fun w ↦ a (translateChart c w) (ζ (translateChart c w), D w 1, D w I)) +
+          eLpNorm (ζ ∘ translateChart c) p (volume.restrict (Ioo (-2) 2 ×ℂ Icc 0 1))) := by
+  obtain ⟨K, hK⟩ := hS.exists_bound
+  obtain ⟨C, hC⟩ := exists_eLpNormWkp_succ_le_rect_of_ae_eq (F := F) hp k K
+  have hp1 : (1 : ℝ≥0∞) ≤ p := by exact_mod_cast hp.le
+  refine ⟨3 * C, fun c ζ D hζ hD hζp hDp hη ↦ ?_⟩
+  set η : ℂ → F := fun w ↦ a (translateChart c w) (ζ (translateChart c w), D w 1, D w I)
+  have hSc : ContDiff ℝ k (S ∘ translateChart c) :=
+    (contDiffOn_univ.1 hS.contDiffOn).comp (contDiff_translateChart c)
+  have hξper : ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1),
+      (ζ ∘ translateChart c) (w + I) = (ζ ∘ translateChart c) w :=
+    .of_forall fun w ↦ by simp [hζ]
+  have hDper := ae_periodic_of_hasWeakFDerivOn (fun w hw ↦ by
+    simp only [Opens.coe_mk, mem_reProdIm, mem_Ioo, add_re, I_re, add_zero, add_im,
+      I_im] at hw ⊢
+    exact ⟨⟨hw.1, by linarith [hw.2.1], by linarith [hw.2.2]⟩, hw.1, by linarith [hw.2.1],
+      by linarith [hw.2.2]⟩) hD hξper
+  have hηper : ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1), η (w + I) = η w := by
+    filter_upwards [hDper] with w hw
+    simp [η, hw, hζ, haper]
+  have heq : ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 2),
+      D w 1 + I • D w I + (S ∘ translateChart c) w ((ζ ∘ translateChart c) w) = η w :=
+    .of_forall fun w ↦ by simp [η, ha]
+  refine (hC (S ∘ translateChart c) (ζ ∘ translateChart c) η D hSc.contDiffOn
+    (fun w _ i hi ↦ (norm_iteratedFDeriv_comp_translateChart_le S c i w).trans
+      (hK i hi _ (mem_univ _))) hD hζp hDp heq).trans ?_
+  calc (C : ℝ≥0∞) * (eLpNormWkp p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) k η +
+        eLpNorm (ζ ∘ translateChart c) p (volume.restrict (Ioo (-2) 2 ×ℂ Ioo (-1) 2)))
+      ≤ C * (3 * eLpNormWkp p (Ioo (-2) 2 ×ℂ Icc 0 1) k η +
+          3 * eLpNorm (ζ ∘ translateChart c) p (volume.restrict (Ioo (-2) 2 ×ℂ Icc 0 1))) := by
+        gcongr
+        · exact eLpNormWkp_le_three_mul_of_ae_periodic hp1 hη hηper
+        · exact eLpNorm_le_three_mul_of_ae_periodic hp1 hξper (ae_eq_refl _)
+    _ = ((3 * C : ℝ≥0) : ℝ≥0∞) * (eLpNormWkp p (Ioo (-2) 2 ×ℂ Icc 0 1) k η +
+          eLpNorm (ζ ∘ translateChart c) p (volume.restrict (Ioo (-2) 2 ×ℂ Icc 0 1))) := by
+        push_cast
+        ring
 
 end SymplecticGeometry.CylinderSobolev
 
