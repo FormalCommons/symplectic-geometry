@@ -127,10 +127,13 @@ stratum map is a morphism of K-presheaves of cochain complexes into Mathlib's sh
 anticommutes with the differentials of the two pieces (the shift negates the differential). It
 carries no sign of its own: its only sign is that of `virtualComplexReindexIso`, which in degree
 `q` of the piece of `s` is `(-1)^(q - dim s)` (`virtualComplexReindexIso_hom_app_f` with `n = -1`
-and `d' = dim t - 1 = dim s`; in each degree,
-`virtualComplexIicInclusion_comp_virtualComplexReindexIso_hom_app_f`). This is Pardon's Koszul
-sign: a cochain of degree `q` of the piece of `s` has parity `q + dim s` in his convention, and the
-coboundary of `o_s`, written to its right, is odd. For `s < t < u` with `dim u = dim s + 2` the two
+and `d' = dim t - 1 = dim s`). The stratum map factors through the pushforward of that reindexing
+(`virtualComplexStratumMap_eq_virtualComplexIicInclusion`), whose sign in each degree is
+`pushforward_map_virtualComplexReindexIso_hom_app_f`. This is Pardon's Koszul sign: in his
+convention a cochain of degree `q` of a partial complex of `s` has parity `q + dim s`, a flag of
+length `p` of the homotopy colimit moves the degree by `p` and has parity `p`, so a cochain of
+degree `q` of the piece of `s` has parity `q + dim s`, and the coboundary of `o_s`, written to its
+right, is odd. For `s < t < u` with `dim u = dim s + 2` the two
 such signs of the composite `s → t → u` are `(-1)^(q - dim s)` and `(-1)^(q + 1 - dim t)`, whose
 product is `1`.
 Apart from them, both composites are induced by the inclusion of the chains of the closed stratum
@@ -346,33 +349,27 @@ theorem virtualComplexStratumMap_eq_virtualComplexIicInclusion :
   -- agree by definition
   rfl
 
+include hdim in
 open KPresheaf in
-/-- **The sign of the untwisted stratum map in each degree.** On a compact set `K` and in the
-degree `q = dim t - 1 + m_B - i`, the untwisted stratum map, written as in
-`virtualComplexStratumMap_eq_virtualComplexIicInclusion`, is the inclusion of closed strata in
-the virtual dimension `dim t - 1`, followed by `(-1) ^ (q - dim s)` times the map that reads the
-term of degree `q` of the virtual complex of `σ.restrictAtlas t` as its term of chain degree `i`
-and that as the term of degree `q + 1` in the virtual dimension `dim t` (the map of flag totals of
+/-- **The sign of the reindexing in the stratum map, in each degree.** The untwisted stratum map
+factors through the pushforward of Tau Ceti's reindexing of the virtual complex of
+`σ.restrictAtlas t` from the virtual dimension `dim t - 1` to `dim t`
+(`virtualComplexStratumMap_eq_virtualComplexIicInclusion`). On a compact set `K` and in the
+degree `q = dim t - 1 + m_B - i`, that pushforward is `(-1) ^ (q - dim s)` times the map that
+reads the term of degree `q` as the term of chain degree `i` and that as the term of degree
+`q + 1` in the virtual dimension `dim t` (the map of flag totals of
 `partialVirtualChainDiagramIso`, between the identifications `HomologicalComplex.extendXIso`).
-The sign is that of Tau Ceti's reindexing (`virtualComplexReindexIso_hom_app_f`), rewritten with
-`dim t = dim s + 1`. -/
-theorem virtualComplexIicInclusion_comp_virtualComplexReindexIso_hom_app_f
+It is Tau Ceti's `virtualComplexReindexIso_hom_app_f` at the compact set that the pushforward
+uses, with the sign rewritten by `dim t = dim s + 1`. -/
+theorem pushforward_map_virtualComplexReindexIso_hom_app_f
     (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) {i : ℕ} {q : ℤ}
     (hq : (ComplexShape.embeddingUpIntLE
       (dim t - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i = q)
     (hq' : (ComplexShape.embeddingUpIntLE (dim t + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f i =
       q + - -1) :
-    (((pushforward _ _).map
-          (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas s).virtualComplex k hΓ n B)
-            (show dim s = dim t - 1 by rw [hdim]; ring))) ≫
-        σ.virtualComplexIicInclusion hst.le k hΓ (dim t - 1) B).app K).f q ≫
-      (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+    (((pushforward (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
         (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).map
           ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B (-1) (by ring)).hom).app K).f q =
-    (((pushforward _ _).map
-          (eqToHom (congrArg (fun n ↦ (σ.restrictAtlas s).virtualComplex k hΓ n B)
-            (show dim s = dim t - 1 by rw [hdim]; ring))) ≫
-        σ.virtualComplexIicInclusion hst.le k hΓ (dim t - 1) B).app K).f q ≫
       ((q - dim s).negOnePow •
         ((((((pushforward _ _).obj
             ((σ.restrictAtlas t).partialVirtualChainDiagram k hΓ (dim t - 1) B)).obj
@@ -394,7 +391,6 @@ theorem virtualComplexIicInclusion_comp_virtualComplexReindexIso_hom_app_f
               shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (- -1 : ℤ))).obj K).X q)) := by
   have hs : (-1 * (q - (dim t - 1))).negOnePow = (q - dim s).negOnePow := by
     rw [hdim, show -1 * (q - (dim s + 1 - 1)) = -(q - dim s) by ring, Int.negOnePow_neg]
-  refine congrArg _ ?_
   rw [← hs]
   -- Tau Ceti's lemma at the preimage of `K` in `X^≤t`, the compact set that the pushforward uses;
   -- the target of the map is written with the objects of the pushforward, which the kernel

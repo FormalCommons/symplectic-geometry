@@ -4134,21 +4134,29 @@ GinzburgGurel2016, Weinstein1991.
   give the same sign. In Pardon's convention `signconventions` (labels of the
   TeX source) the $\mathbb Z/2$-grading of a complex need not be its
   $\mathbb Z$-grading mod 2. By his definition `CSTcomplexdef`, a
-  cochain of degree $q$ of the piece of $s$ is a chain of degree
+  cochain of degree $q$ of a partial complex of $s$ is a chain of degree
   $\dim s+\dim E_A-q$ with coefficients in $\mathfrak o_{E_A}^\vee$, of
-  parity $\dim E_A$ (definition `manordef`), so the cochain has
-  parity $q+\dim s$. The Koszul sign of the odd coboundary, written to the
+  parity $\dim E_A$ (definition `manordef`), so it has parity
+  $q+\dim s$. The piece of $s$ is the homotopy colimit of the partial
+  complexes (`Ccomplexdef`, built with `homotopycolimit`): in its degree
+  $q$, the summand of a flag of length $p$ is a partial complex in degree
+  $q+p$, and the flag has parity $p$, since the differential is odd. So a
+  cochain of degree $q$ of the piece of $s$ has parity $q+\dim s$ too. The
+  Koszul sign of the odd coboundary, written to the
   right, on the stratum term out of it is therefore $(-1)^{q+\dim s}$; the
   internal differential, tensored with the identity of $\mathfrak o_s$, gets
   no sign. The library's differential on the piece of $s$ is the
   differential of the piece plus the stratum maps, with no further sign
   (`stratifiedVirtualComplexι_d`), and in degree $q$ the stratum map is
-  $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata
-  (`virtualComplexIicInclusion_comp_virtualComplexReindexIso_hom_app_f`,
-  with `virtualComplexStratumMap_eq_virtualComplexIicInclusion` and
-  `stratumVirtualComplexMap_app_f`
-  for the coboundary), the sign of Tau Ceti's reindexing of the virtual
-  complex. So, reading the plan's and Pardon's maps as that induced map, the
+  $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata,
+  the sign of Tau Ceti's reindexing of the virtual complex: the untwisted
+  stratum map factors through the pushforward of that reindexing
+  (`virtualComplexStratumMap_eq_virtualComplexIicInclusion`, with
+  `stratumVirtualComplexMap_app_f` for the coboundary), and Lean states the
+  sign of that pushforward in each degree
+  (`pushforward_map_virtualComplexReindexIso_hom_app_f`), not yet that of
+  the stratum map itself (#34325). So, reading the plan's and Pardon's maps
+  as that induced map, the
   library's stratified virtual complex is Pardon's, and the
   quasi-isomorphism of `QHR06@1` is the one for Pardon's complex. For the
   stratified relative
@@ -4169,7 +4177,8 @@ GinzburgGurel2016, Weinstein1991.
   of Pardon's Example 6.2.1 in #17402, which gives the parity $d-\dim s$;
   and the plan. The sign of the stratum terms was checked for #33729 against
   the TeX source of the latest arXiv version (convention `signconventions`,
-  definitions `CSTcomplexdef`, `manordef` and Definition 6.2.2); the plan's
+  definitions `CSTcomplexdef`, `Ccomplexdef`, `homotopycolimit`, `manordef` and
+  Definition 6.2.2); the plan's
   `6DN98@1` does not give the parity of the cochains.
 - **Issue:** #17335, #17402, #33729.
 
