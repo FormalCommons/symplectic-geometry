@@ -325,8 +325,11 @@ deformation spaces `TauCeti.ImplicitAtlas.Core.Iso.transportDeformationMap`. -/
 theorem transportDeformationPairHom_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (K : Compacts (TopCat.of X')) (y : SingleObj ((α : B) → Γ α))
     (p : 𝒜.deformationSpace I hJB) :
+    -- The pairs are `no_index`: their types mention `Compacts (TopCat.of X')`, which `simp` reduces
+    -- to `Compacts X'` before it tries this lemma, so indexed pairs would no longer match.
     Eq (α := 𝒜'.deformationSpace I hJB)
-      (TopPair.Hom.fst ((Φ.transportDeformationPairHom hg hE I hJB K).app y) p)
+      (TopPair.Hom.fst (X := no_index _) (Y := no_index _)
+        ((Φ.transportDeformationPairHom hg hE I hJB K).app y) p)
       (Φ.transportDeformationMap hg hE I hJB p) := by
   rw [transportDeformationPairHom_def, transportDeformationMap_def, ContinuousMap.comp_apply,
     Homeomorph.coe_toContinuousMap]
