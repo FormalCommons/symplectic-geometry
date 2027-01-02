@@ -334,7 +334,8 @@ theorem Variation.cylinderVariation_mem_W1p {Φ : ∀ i, x.CylinderFrame i F} {�
   set ζ : ℝ × ℝ → F := fun z ↦ (Φ i z).inverse (v.cylinderVariation i z)
   have hζeq : ζ = fun z ↦ ((Φ i).toEquiv z).symm (v.cylinderVariation i z) :=
     (Φ i).inverse_cylinderVariation_eq_toEquiv_symm v
-  have hζ : ContDiff ℝ (⊤ : ℕ∞) ζ := hζeq ▸ (Φ i).contDiff_toEquiv_symm_cylinderVariation v
+  have hζ : ContDiff ℝ (⊤ : ℕ∞) ζ :=
+    (Φ i).contDiff_inverse_apply le_rfl (v.contMDiff_cylinderVariation i)
   have hper : ∀ s t, ζ (s, t + 1) = ζ (s, t) :=
     hζeq ▸ (Φ i).toEquiv_symm_cylinderVariation_add_one v
   -- The reading is bounded near the ends, since it tends to `0` there.
