@@ -23,7 +23,9 @@ derivatives agree almost everywhere on `s`, have the same seminorm on `s`
 (`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_ae_eq`). For complete `V`, such as a
 finite-dimensional one, the second condition follows from the first, by Stampacchia's theorem
 (`TauCeti.StripSobolev.ae_snd_eq_of_fst_eq`), so the seminorm on `s` depends only on the values
-almost everywhere on `s` (`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`).
+almost everywhere on `s` (`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`, and
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype` when the values are compared
+with a function defined on `s` only).
 -/
 
 public noncomputable section
@@ -98,6 +100,21 @@ theorem W1p.restrictSeminorm_eq_of_fst_ae_eq [CompleteSpace V] {s : Set (ℝ × 
     (W1p_le_stripW1p (V := V) (p := p) ζ.property)
     (W1p_le_stripW1p (V := V) (p := p) ζ'.property))] with q h h' hd
   exact hd (h.trans h'.symm)
+
+/-- For complete `V`, two elements of `W1p V p` whose values agree almost everywhere on a null
+measurable set `s` with one function `φ` defined on `s` only have the same `W^{1,p}` seminorm
+on `s`. -/
+theorem W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype [CompleteSpace V] {s : Set (ℝ × ℝ)}
+    (hs : NullMeasurableSet s stripMeasure) {ζ ζ' : W1p V p} {φ : s → V}
+    (hζ : ∀ᵐ q ∂stripMeasure.restrict s, ∀ hq : q ∈ s,
+      ((ζ : Lp (V × V × V) p stripMeasure) q).1 = φ ⟨q, hq⟩)
+    (hζ' : ∀ᵐ q ∂stripMeasure.restrict s, ∀ hq : q ∈ s,
+      ((ζ' : Lp (V × V × V) p stripMeasure) q).1 = φ ⟨q, hq⟩) :
+    W1p.restrictSeminorm V p s ζ = W1p.restrictSeminorm V p s ζ' := by
+  refine W1p.restrictSeminorm_eq_of_fst_ae_eq
+    (φ := fun q ↦ ((ζ : Lp (V × V × V) p stripMeasure) q).1) (ae_of_all _ fun _ ↦ rfl) ?_
+  filter_upwards [hζ, hζ', ae_restrict_mem₀ hs] with q h h' hq
+  exact (h' hq).trans (h hq).symm
 
 /-- The `W^{1,p}` seminorm on a set is at most the `W^{1,p}` norm. -/
 theorem W1p.restrictSeminorm_le_norm (s : Set (ℝ × ℝ)) (ζ : W1p V p) :

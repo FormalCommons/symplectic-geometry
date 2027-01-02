@@ -33,11 +33,11 @@ the nodes, which is not made in this file.
 This file proves that the components above are representatives of any function `ξ` on the glued
 domain whose values at the points of the spheres and of the cylinders are those of `u`, read in
 `E` by `ThickenedTrajectory.sobolevEvalL`. The relations are those that the read-back lemmas of
-`Gluing/SphereCore.lean` (sphere cores) and `Gluing/CylinderCoreSeminorm.lean` (cylinder cores)
-take, and on the necks and ends the general lemma
-`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. On a cylinder core the component is
-the read-back in the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`, the form of the
-hypotheses of `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`; so two
+`Gluing/SphereCore.lean` take on the sphere cores, and on the cylinders the general lemmas
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype` (cores) and
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq` (necks and ends). On a cylinder
+core the component is the read-back `GluingParam.cylinderCoreSection` in the frame `Φ i` times the
+weight `e^{κ}` of `x.sobolevDomain`, a function defined on the core only; so two
 components that read back the same section have the same seminorm on the core, by
 `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL`. The file also proves that the
 seminorms of these pieces are at most a constant times `‖u‖`, the constant depending only on the
@@ -223,8 +223,9 @@ theorem fst_ae_eq_cylinderCoreSection_of_sobolevEvalL {u : SobolevProduct F 𝒜
 `ThickenedTrajectory.sobolevEvalL`, the values of one function `ξ` on the glued domain of the
 parameter `0` at the points of the cylinder `i`, then they have the same `W^{1,r}` seminorm on the
 core of the cylinder. This is
-`GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`, for the frame `Φ i` and
-the weight `κ`, applied to `GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL`. -/
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype` applied to
+`GluingParam.fst_ae_eq_cylinderCoreSection_of_sobolevEvalL`, with the read-back in the frame `Φ i`
+weighted by `e^{κ}` as the function on the core. -/
 theorem w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL {u u' : SobolevProduct F 𝒜 r}
     (hrt : r ≠ ⊤) (i : Fin (x.domain.length + 1))
     (hξ : ∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
@@ -240,8 +241,11 @@ theorem w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL {u u' : SobolevProdu
     CylinderSobolev.W1p.restrictSeminorm F r ((0 : x.GluingParam).cylinderCore ρ₀ i) (u.1 i) =
       CylinderSobolev.W1p.restrictSeminorm F r ((0 : x.GluingParam).cylinderCore ρ₀ i)
         (u'.1 i) :=
-  (0 : x.GluingParam).w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection hr
-    (Φ i).toEquiv (fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i hξ)
+  CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype
+    ((0 : x.GluingParam).measurableSet_cylinderCore ρ₀ i).nullMeasurableSet (φ := fun q ↦
+      Real.exp (κ q.val.1) • ((Φ i).toEquiv q).symm
+        ((0 : x.GluingParam).cylinderCoreSection hr ρ₀ i ξ q))
+    (fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i hξ)
     (fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i hξ')
 
 /-- **On the necks and ends of a cylinder, the cylinder component reads back the section**: let
