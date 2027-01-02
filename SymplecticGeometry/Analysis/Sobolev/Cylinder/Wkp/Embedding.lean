@@ -51,10 +51,11 @@ smooth test sections to the inclusions `W^{k+1,p} ⊂ W^{1,r}` and `W^{k,p} ⊂ 
   `inclusionLpL F p r (k + 1)` (`valueL_inclusionL`), so it agrees with the value
   (`valueL_inclusionL_ae_eq`) and is injective (`inclusionL_injective`).
 * `SymplecticGeometry.CylinderSobolev.Wkp.continuousValue_inclusionL_ae_eq`: for `2 < r < ∞`,
-  which is possible exactly when `2 < (k + 1) p`, Tau Ceti's continuous value
+  which, for `p < ∞`, is possible exactly when `2 < (k + 1) p`, Tau Ceti's continuous value
   `TauCeti.CylinderSobolev.continuousValue r` of `inclusionL F p r k x` is a continuous
-  representative of the value of `x`; for the class of a smooth test section `ξ` it is `ξ` at
-  every point (`coe_continuousValue_inclusionL_toWkp`).
+  representative of the value of `x`; for the class of a smooth test section `ξ` it is `ξ`, as
+  a bounded continuous function (`continuousValue_inclusionL_toWkp`) and at every point
+  (`coe_continuousValue_inclusionL_toWkp`).
 
 ## Proof
 
