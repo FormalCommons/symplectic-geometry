@@ -283,11 +283,11 @@ theorem eqToHom_comp_sheafStalkIso_hom (F : KSheaf C X) {a b : X} (hab : a = b) 
   subst hab
   simp
 
-/-- The inverse of the unit of `TopCat.sheafEquivKSheaf` at a sheaf `F` on stalks: at `x`, read
-the stalk of the sheaf of the K-sheaf of `F` as the value of that K-sheaf on `{x}`
-(`sheafStalkIso`), that value as the value on `{x}` of the K-presheaf of `F`
-(`TopCat.sheafEquivKSheaf_functor_obj_obj`), and the latter as the stalk of `F`
-(`TopCat.Presheaf.stalkIsoToKPresheafObj`). -/
+/-- The inverse of the unit of `TopCat.sheafEquivKSheaf` at a sheaf `F` on stalks: its map on the
+stalks at `x` is the identification of the stalk of the sheaf of the K-sheaf of `F` with the value
+of that K-sheaf on `{x}` (`sheafStalkIso`), followed by that of this value with the value on `{x}`
+of the K-presheaf of `F` (`TopCat.sheafEquivKSheaf_functor_obj_obj`), and by that of the latter
+with the stalk of `F` (`TopCat.Presheaf.stalkIsoToKPresheafObj`). -/
 theorem stalkFunctor_map_sheafEquivKSheaf_unitIso_inv_app_hom (F : Sheaf C X) (x : X) :
     (Presheaf.stalkFunctor C x).map ((sheafEquivKSheaf C X).unitIso.inv.app F).hom =
       (sheafStalkIso ((sheafEquivKSheaf C X).functor.obj F) x).hom ≫
