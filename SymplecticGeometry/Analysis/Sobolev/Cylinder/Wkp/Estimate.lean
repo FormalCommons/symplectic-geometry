@@ -132,9 +132,9 @@ theorem exists_eLpNormWkp_succ_le_rect_of_ae_eq {q : ℝ≥0} (hq : 1 < q) (k : 
         C * (eLpNormWkp q (Ioo (-2) 2 ×ℂ Ioo (-1) 2) k η +
           eLpNorm ξ q (volume.restrict (Ioo (-2) 2 ×ℂ Ioo (-1) 2))) := by
   have hcpt : IsCompact (closure (Ioo (-1 : ℝ) 1 ×ℂ Icc 0 1)) := by
-    rw [closure_reProdIm, closure_Ioo (by norm_num), closure_Icc]
+    rw [closure_Ioo_reProdIm_Icc]
     exact isCompact_Icc.reProdIm isCompact_Icc
-  simpa using exists_eLpNormWkp_succ_le_of_ae_eq volume_windowRectangle_ne_top hcpt
+  simpa only [coe_windowRectangle] using exists_eLpNormWkp_succ_le_of_ae_eq volume_windowRectangle_ne_top hcpt
     closure_Ioo_reProdIm_Icc_subset_windowRectangle hq k K
 
 end SymplecticGeometry.CylinderSobolev

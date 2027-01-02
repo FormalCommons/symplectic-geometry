@@ -25,6 +25,8 @@ estimate uses.
 * `SymplecticGeometry.CylinderSobolev.windowRectangle`: the open rectangle `(-2, 2) × (-1, 2)`.
 * `SymplecticGeometry.CylinderSobolev.Icc_reProdIm_Icc_subset_windowRectangle`: it contains the
   closed rectangle `[-1, 1] × [0, 1]`.
+* `SymplecticGeometry.CylinderSobolev.closure_Ioo_reProdIm_Icc`: the closure of `(-1, 1) × [0, 1]`
+  is `[-1, 1] × [0, 1]`.
 * `SymplecticGeometry.CylinderSobolev.closure_Ioo_reProdIm_Icc_subset_windowRectangle`: it contains
   the closure of `(-1, 1) × [0, 1]`.
 * `SymplecticGeometry.CylinderSobolev.volume_windowRectangle_ne_top`: it has finite measure.
@@ -48,6 +50,7 @@ def windowRectangle : Opens ℂ :=
 @[simp]
 theorem coe_windowRectangle : (windowRectangle : Set ℂ) = Ioo (-2) 2 ×ℂ Ioo (-1) 2 := (rfl)
 
+@[simp]
 theorem mem_windowRectangle {z : ℂ} :
     z ∈ windowRectangle ↔ z.re ∈ Ioo (-2) 2 ∧ z.im ∈ Ioo (-1) 2 := by
   rw [← SetLike.mem_coe, coe_windowRectangle, mem_reProdIm]
@@ -59,10 +62,15 @@ theorem Icc_reProdIm_Icc_subset_windowRectangle :
   exact reProdIm_subset_iff'.2 <| Or.inl
     ⟨Icc_subset_Ioo (by norm_num) (by norm_num), Icc_subset_Ioo (by norm_num) (by norm_num)⟩
 
+/-- The closure of `(-1, 1) × [0, 1]` is the closed window `[-1, 1] × [0, 1]`. -/
+theorem closure_Ioo_reProdIm_Icc :
+    closure (Ioo (-1 : ℝ) 1 ×ℂ Icc 0 1) = Icc (-1) 1 ×ℂ Icc 0 1 := by
+  rw [closure_reProdIm, closure_Ioo (by norm_num), closure_Icc]
+
 /-- The closure of `(-1, 1) × [0, 1]` lies in `windowRectangle`. -/
 theorem closure_Ioo_reProdIm_Icc_subset_windowRectangle :
     closure (Ioo (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ (windowRectangle : Set ℂ) := by
-  rw [closure_reProdIm, closure_Ioo (by norm_num), closure_Icc]
+  rw [closure_Ioo_reProdIm_Icc]
   exact Icc_reProdIm_Icc_subset_windowRectangle
 
 /-- `windowRectangle` has finite Lebesgue measure. -/

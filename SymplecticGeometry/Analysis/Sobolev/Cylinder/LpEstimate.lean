@@ -12,7 +12,6 @@ import TauCeti.Analysis.Complex.RealChart
 import TauCeti.Analysis.Complex.Wirtinger.Regularity
 import TauCeti.Analysis.Complex.Wirtinger.Weak
 import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.Rectangle
 
 /-!
 # The local `Lᵖ` estimate on windows of the cylinder
@@ -59,8 +58,6 @@ open scoped ENNReal NNReal
 namespace TauCeti.CylinderSobolev
 
 open StripSobolev (jet jet_apply continuous_jet)
-open SymplecticGeometry.CylinderSobolev (windowRectangle coe_windowRectangle
-  Icc_reProdIm_Icc_subset_windowRectangle)
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
@@ -76,9 +73,11 @@ theorem exists_setLIntegral_rpow_le_conjWirtingerDeriv {p : ℝ≥0} (hp : 1 < p
           ∫⁻ w in Ioo (-2) 2 ×ℂ Ioo (-1) 2, ‖u w‖ₑ ^ (p : ℝ)) := by
   have hq : (1 : ℝ) ≤ p := by exact_mod_cast hp.le
   have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
-  set Ω := windowRectangle
+  set Ω : TopologicalSpace.Opens ℂ := ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
   set K : Set ℂ := Icc (-1) 1 ×ℂ Icc 0 1
-  have hKΩ : K ⊆ Ω := Icc_reProdIm_Icc_subset_windowRectangle
+  have hKΩ : K ⊆ Ω := fun w hw ↦ by
+    simp only [K, Ω, TopologicalSpace.Opens.coe_mk, mem_reProdIm, mem_Icc, mem_Ioo] at hw ⊢
+    exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
   obtain ⟨Ω', -, -, hΩ', C, hC⟩ := exists_eLpNorm_le_of_hasWeakConjWirtingerDerivOn (F := F)
     (p := (p : ℝ≥0∞)) (by exact_mod_cast hp) ENNReal.coe_ne_top
     (isCompact_Icc.reProdIm isCompact_Icc) hKΩ
@@ -97,12 +96,10 @@ theorem exists_setLIntegral_rpow_le_conjWirtingerDeriv {p : ℝ≥0} (hp : 1 < p
   set X := ∫⁻ w in Ioo (-2) 2 ×ℂ Ioo (-1) 2, ‖conjWirtingerDeriv u w 1‖ₑ ^ (p : ℝ)
   set Y := ∫⁻ w in Ioo (-2) 2 ×ℂ Ioo (-1) 2, ‖u w‖ₑ ^ (p : ℝ)
   -- The derivative of `u` on `K`, by the interior estimate.
-  have hX : eLpNorm (fun w ↦ conjWirtingerDeriv u w 1) p (volume.restrict Ω) ^ (p : ℝ) = X := by
-    rw [coe_windowRectangle]
-    exact eLpNorm_nnreal_pow_eq_lintegral hp0 hfc.aestronglyMeasurable
-  have hY : eLpNorm u p (volume.restrict Ω) ^ (p : ℝ) = Y := by
-    rw [coe_windowRectangle]
-    exact eLpNorm_nnreal_pow_eq_lintegral hp0 hu.continuous.aestronglyMeasurable
+  have hX : eLpNorm (fun w ↦ conjWirtingerDeriv u w 1) p (volume.restrict Ω) ^ (p : ℝ) = X :=
+    eLpNorm_nnreal_pow_eq_lintegral hp0 hfc.aestronglyMeasurable
+  have hY : eLpNorm u p (volume.restrict Ω) ^ (p : ℝ) = Y :=
+    eLpNorm_nnreal_pow_eq_lintegral hp0 hu.continuous.aestronglyMeasurable
   have hmono {g : ℂ → F} : eLpNorm g p (volume.restrict Ω') ≤ eLpNorm g p (volume.restrict Ω) :=
     eLpNorm_mono_measure _ (Measure.restrict_mono (subset_closure.trans hΩ') le_rfl)
   have hDuK : ∫⁻ w in K, ‖fderiv ℝ u w‖ₑ ^ (p : ℝ) ≤
@@ -119,7 +116,7 @@ theorem exists_setLIntegral_rpow_le_conjWirtingerDeriv {p : ℝ≥0} (hp : 1 < p
           exact ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hq
   calc (∫⁻ w in K, ‖u w‖ₑ ^ (p : ℝ)) + ∫⁻ w in K, ‖fderiv ℝ u w‖ₑ ^ (p : ℝ)
       ≤ Y + (C : ℝ≥0∞) ^ (p : ℝ) * 2 ^ ((p : ℝ) - 1) * (X + Y) :=
-        add_le_add (lintegral_mono_set (hKΩ.trans_eq coe_windowRectangle)) hDuK
+        add_le_add (lintegral_mono_set hKΩ) hDuK
     _ ≤ (X + Y) + (C : ℝ≥0∞) ^ (p : ℝ) * 2 ^ ((p : ℝ) - 1) * (X + Y) := by
         gcongr; exact le_add_self
     _ = _ := by ring
