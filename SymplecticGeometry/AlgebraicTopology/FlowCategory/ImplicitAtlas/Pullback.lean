@@ -498,8 +498,8 @@ noncomputable def pullbackIsoProd :
       (𝒜.iUnion_footprint_sumMap_prodInclusion (h.map f) _ _ hm₁ hm₂)).transport _ hb hb).trans <|
     (((𝒜.strat _ _).relabelRelabelIso _ (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val)
       hm hι).symm.transport _ hb hb).trans <|
-    (Iso.ofEq (transport_relabel ((𝒜.strat _ _).relabel _ hm)
-      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb)).trans <|
+    (((𝒜.strat _ _).relabel _ hm).transportRelabelIso
+      (Stratum.atlasIndex.prodInclusion _ h s₁.val s₂.val) hι _ hb).trans <|
     (𝒜.pullbackStratIso f _).symm.relabel _ _
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
@@ -552,7 +552,7 @@ theorem pullbackIsoProd_orderIso :
     ((congrArg OrderIso.symm (relabelRelabelIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
   apply (OrderIso.refl_trans _).trans
   apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   exact (relabel_orderIso ..).trans ((symm_orderIso _).trans
     (congrArg OrderIso.symm (pullbackStratIso_orderIso ..)))
