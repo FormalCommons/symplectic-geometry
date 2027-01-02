@@ -318,8 +318,7 @@ theorem exists_eLpNormWkp_succ_window_le {p : ℝ≥0} (hp : 1 < p) (k : ℕ)
     (hS : BddDerivOn ℝ k S univ) :
     ∃ A : ℝ≥0, ∀ (c : ℝ) (ζ : ℝ × ℝ → F) (D : ℂ → ℂ →L[ℝ] F),
       (∀ s t, ζ (s, t + 1) = ζ (s, t)) →
-      HasWeakFDerivOn volume ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
-        (ζ ∘ translateChart c) D →
+      HasWeakFDerivOn volume windowRectangle (ζ ∘ translateChart c) D →
       MemLpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) (ζ ∘ translateChart c) →
       MemLpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) D →
       MemWkpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) k
@@ -340,11 +339,13 @@ theorem exists_eLpNormWkp_succ_window_le {p : ℝ≥0} (hp : 1 < p) (k : ℕ)
     .of_forall fun w ↦ by simp [hζ]
   have hDper := hD.deriv_comp_add_right_ae_eq
     (O := ⟨Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1, isOpen_Ioo.reProdIm isOpen_Ioo⟩)
-    (reProdIm_subset_iff.2 (prod_mono subset_rfl fun x hx ↦
-      ⟨by linarith [hx.1], by linarith [hx.2]⟩))
+    (by
+      rw [← SetLike.coe_subset_coe, Opens.coe_mk, coe_windowRectangle]
+      exact reProdIm_subset_iff.2 (prod_mono subset_rfl fun x hx ↦
+        ⟨by linarith [hx.1], by linarith [hx.2]⟩))
     (fun w hw ↦ by
-      simp only [Opens.coe_mk, mem_reProdIm, mem_Ioo, add_re, I_re, add_zero, add_im,
-        I_im] at hw ⊢
+      simp only [Opens.coe_mk, SetLike.mem_coe, mem_windowRectangle, mem_reProdIm, mem_Ioo,
+        add_re, I_re, add_zero, add_im, I_im] at hw ⊢
       exact ⟨hw.1, by linarith [hw.2.1], by linarith [hw.2.2]⟩) hξper
   have hηper : ∀ᵐ w ∂volume.restrict (Ioo (-2 : ℝ) 2 ×ℂ Ioo (-1) 1), η (w + I) = η w := by
     filter_upwards [hDper] with w hw
@@ -377,8 +378,7 @@ theorem memWkpLoc_succ_window {p : ℝ≥0} (hp : 1 < p) (k : ℕ)
     (ha : ∀ z v, a z v = v.2.1 + I • v.2.2 + S z v.1) (haper : ∀ s t, a (s, t + 1) = a (s, t))
     (hS : BddDerivOn ℝ k S univ) {c : ℝ} {ζ : ℝ × ℝ → F} {D : ℂ → ℂ →L[ℝ] F}
     (hζ : ∀ s t, ζ (s, t + 1) = ζ (s, t))
-    (hD : HasWeakFDerivOn volume ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
-      (ζ ∘ translateChart c) D)
+    (hD : HasWeakFDerivOn volume windowRectangle (ζ ∘ translateChart c) D)
     (hζp : MemLpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) (ζ ∘ translateChart c))
     (hDp : MemLpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) D)
     (hη : MemWkpLoc p (Ioo (-2) 2 ×ℂ Ioo (-1) 2) k
