@@ -35,7 +35,11 @@ the direction with `0` on a product, and takes its step to eventual differentiab
 `CovariantDerivative.tendsto_family_apply`. The proof of
 `CovariantDerivative.alongMap_eq_alongMap_comp_fst` adapts that of
 `CovariantDerivative.apply_eq_alongMap_snd`, with `Prod.fst` in place of `Prod.snd`. Both are in
-`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongMap/Continuity.lean`.
+`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongMap/Continuity.lean`. The proof
+of `CovariantDerivative.alongMap_comp_add_right` adapts that of Tau Ceti's
+`CovariantDerivative.alongCurve_comp_add_const` (in
+`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongCurve/Basic.lean`) from curves to
+maps on a normed space.
 
 ## Main results
 

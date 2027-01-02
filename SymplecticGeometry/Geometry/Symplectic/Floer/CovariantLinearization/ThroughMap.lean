@@ -58,8 +58,11 @@ frame `Φ z = G (z.2, w z)` along `u` reads the same way. Tau Ceti's zeroth-orde
 `Module.finBasis ℝ F` to `(Φ z)⁻¹ (D_u (Φ (b i)) z)`. By the identity above, at `z` this is the
 value at `((z.2, w z), Dw_z)` of `TauCeti.SmoothTwoForm.floerFrameCoeffAlong`, the map that sends
 `b i` to `(G p)⁻¹` of `floerLinearizationAlong` for the field `p ↦ G p (b i)`. So the coefficient
-is a function of the point and the derivative of the reading. Where `G` is invertible, that
-function is `C^n`: each of its values on the basis is the reading, through the inverse of `G`, of
+is a function of the point and the derivative of the reading. Reading through an affine map
+with a given point and derivative, Tau Ceti's
+`TauCeti.SmoothTwoForm.apply_floerFrameCoeff_of_mdifferentiableAt` gives the value of that
+function on any vector, not only on the basis. Where `G` is invertible, the function is `C^n`:
+each of its values on the basis is the reading, through the inverse of `G`, of
 a field that is `C^n` by the previous section, and such a reading is `C^n` by
 `Bundle.contDiffAt_inverse_apply_of_contMDiffAt`, as `CylinderFrame.contDiff_toEquiv_symm_apply`
 reads vector fields in a cylinder frame. It is periodic in the point when `κ`, `G` and the data
@@ -77,6 +80,8 @@ Tau Ceti's `TauCeti.SmoothTwoForm.floerFrameCoeff_add_of_forall_eq`.
 * `TauCeti.SmoothTwoForm.floerFrameCoeffAlong`: the coefficient in a frame as a function of
   `(p, L)`, with `floerFrameCoeff_eq_floerFrameCoeffAlong`, its agreement with Tau Ceti's
   `floerFrameCoeff` in the frame read through `w`.
+* `TauCeti.SmoothTwoForm.apply_floerFrameCoeffAlong`: `G p` sends its value on any vector `v`
+  to `floerLinearizationAlong` for the field `p ↦ G p v`.
 * `TauCeti.SmoothTwoForm.contDiffAt_floerFrameCoeffAlong`,
   `TauCeti.SmoothTwoForm.contDiffOn_floerFrameCoeffAlong`: it is `C^n` in `(p, L)` where `G` is
   invertible.
@@ -369,6 +374,38 @@ theorem floerFrameCoeff_eq_floerFrameCoeffAlong {w : ℝ × ℝ → W} {z : ℝ 
     hGi.self_apply_inverse]
   exact (ω.apply_floerFrameCoeff_finBasis cov _ _ _ _ (Φ := fun z ↦ G (z.2, w z)) hGi i).trans
     (ω.floerLinearization_eq_floerLinearizationAlong cov J' K's K' κ _ hw (hG _))
+
+/-- **The coefficient in a frame read through a map, on any vector.** Let `G q.1` be invertible,
+and let each `p ↦ (κ p, G p a)` be differentiable at `q.1` as a map into the tangent bundle. Then
+for every `v`, `G q.1` sends the value of `floerFrameCoeffAlong` at `q` on `v` to
+`floerLinearizationAlong` at `q` for the field `p ↦ G p v`. -/
+theorem apply_floerFrameCoeffAlong {q : (ℝ × W) × (ℝ × ℝ →L[ℝ] W)} (hGi : (G q.1).IsInvertible)
+    (hG : ∀ a, MDifferentiableAt 𝓘(ℝ, ℝ × W) I.tangent
+      (fun p ↦ (⟨κ p, G p a⟩ : TangentBundle I M)) q.1) (v : F) :
+    G q.1 (ω.floerFrameCoeffAlong cov J' K's K' κ G q v) =
+      ω.floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p v) q := by
+  -- Read through the affine map `w` with `w (0, t) = y` and derivative `L`.
+  obtain ⟨⟨t, y⟩, L⟩ := q
+  let w : ℝ × ℝ → W := fun x ↦ y + L (x - (0, t))
+  have hw : HasFDerivAt w L (0, t) := by
+    exact ((L.hasFDerivAt.comp (0, t) ((hasFDerivAt_id (0, t)).sub_const (0, t))).const_add
+      y).congr_fderiv (L.comp_id)
+  have hwz : w (0, t) = y := by simp [w]
+  have hg : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ × W) (fun z : ℝ × ℝ ↦ (z.2, w z)) (0, t) :=
+    (differentiableAt_snd.prodMk hw.differentiableAt).mdifferentiableAt
+  have hG' (a : F) : MDifferentiableAt 𝓘(ℝ, ℝ × W) I.tangent
+      (fun p ↦ (⟨κ p, G p a⟩ : TangentBundle I M)) (((0, t) : ℝ × ℝ).2, w (0, t)) := by
+    rw [hwz]; exact hG a
+  have hGi' : (G (((0, t) : ℝ × ℝ).2, w (0, t))).IsInvertible := by rw [hwz]; exact hGi
+  have h1 := ω.floerFrameCoeff_eq_floerFrameCoeffAlong cov J' K's K' κ G hw.differentiableAt
+    hGi' hG'
+  have h2 := ω.floerLinearization_eq_floerLinearizationAlong cov J' K's K' κ (fun p ↦ G p v)
+    hw.differentiableAt (hG' v)
+  have h3 := ω.apply_floerFrameCoeff_of_mdifferentiableAt cov (J := fun z ↦ J' z.2)
+    (Ks := fun z ↦ K's z.2) (Kt := fun z ↦ K' z.2) (u := fun z ↦ κ (z.2, w z))
+    (Φ := fun z ↦ G (z.2, w z)) hGi' (fun a ↦ (hG' a).comp (0, t) hg) v
+  rw [h1, h2, hw.fderiv] at h3
+  rwa [hwz] at h3
 
 /-- **Translating the coefficient in a frame read through a map.** For the translates
 `p ↦ κ (p + τ)` and `p ↦ G (p + τ)` and the data translated by `τ.1` in `t`,
