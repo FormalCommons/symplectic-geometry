@@ -135,6 +135,10 @@ defined by their graphs (`Submodule.toLinearPMap`) rather than as adjoints.
   solves `∂̄u = f` weakly for every `1`-form `f` that represents its image almost everywhere.
 * `SymplecticGeometry.HasWeakDbarOn.mono`, `SymplecticGeometry.hasWeakDbarOn_iUnion`: the weak
   equation `∂̄u = f` restricts to smaller sets and passes to directed unions of open sets.
+* `SymplecticGeometry.HasWeakDbarOn.aestronglyMeasurable`: a weak solution of `∂̄u = f` on an open
+  set `Ω` is almost everywhere strongly measurable on `Ω` for the Riemannian volume, since its
+  chart readings are locally integrable
+  (`TauCeti.aestronglyMeasurable_restrict_riemannianVolume_of_forall_extChartAt_symm`).
 * `SymplecticGeometry.HasWeakDbarOneOn.integral_sub_eq_neg_integral`: the weak equation
   `∂̄f = h` in a chart, for any Haar measure and as integrals over the whole model.
 * `SymplecticGeometry.hasWeakDbarOn_dbarRoughForm`: the weak `∂̄` of a `C¹` function is its
@@ -634,6 +638,14 @@ theorem HasWeakDbarOn.congr_ae (hΩ : IsOpen Ω) {u u' : M → ℂ} {f f' : Roug
     rw [hy]
   · filter_upwards [hf'] with y hy
     exact (congrArg (· * θ y) hy).symm
+
+/-- A weak solution of `∂̄u = f` on an open set `Ω` is almost everywhere strongly measurable for
+the Riemannian volume restricted to `Ω`. -/
+theorem HasWeakDbarOn.aestronglyMeasurable (hΩ : IsOpen Ω) {u : M → ℂ}
+    {f : RoughForm 𝓘(ℝ, E) M ℂ 1} (h : HasWeakDbarOn Ω u f) :
+    AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) :=
+  aestronglyMeasurable_restrict_riemannianVolume_of_forall_extChartAt_symm _ hΩ fun x ↦
+    (h x 0).1.aestronglyMeasurable
 
 /-- The weak equation `∂̄f = h` for `1`-forms only depends on `f` and `h` up to null sets of
 `Ω`. -/
