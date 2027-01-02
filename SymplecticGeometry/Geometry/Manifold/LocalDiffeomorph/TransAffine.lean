@@ -8,8 +8,14 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
 # Following a chart into a normed space by an affine map
@@ -30,6 +36,9 @@ chart is recentred at a point and normalized by a linear map.
 * `PartialDiffeomorph.transSubRight`: the translation step alone, `φ` followed by Tau Ceti's
   `Diffeomorph.smulAdd ∞ 1 (-p)`, which is `z ↦ z - p`, with
   `PartialDiffeomorph.mvfderiv_transSubRight`: it has the derivative of `φ`.
+* `PartialDiffeomorph.exists_eq_extChartAt_symm_affine`: on a complex manifold, the inverse of
+  the holomorphic chart at a point read through a complex-affine map `z ↦ A z + w₀` from another
+  complex normed space, as a smooth partial diffeomorphism that is holomorphic on its source.
 -/
 
 public section
@@ -141,6 +150,54 @@ theorem mvfderiv_transAffine (y : M) :
   rw [show ⇑(φ.transAffine p A) = ⇑A ∘ ⇑(φ.transSubRight p) from
       funext fun y ↦ by simp, A.mvfderiv_comp_apply,
     φ.mvfderiv_transSubRight p y, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
+
+section Complex
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
+
+/-- **A holomorphic chart read through a complex-affine map.** Let `e` be the holomorphic chart of
+`M` at `x₀`, `A : F ≃L[ℂ] E` a complex-linear isomorphism, `w₀ : E`, and `U ⊆ F` open with
+`A z + w₀` in the target of `e` for `z ∈ U`. Then `z ↦ e.symm (A z + w₀)` is a smooth partial
+diffeomorphism `ψ` from `F` to `M` with source `U`; it is holomorphic on `U`, and its real
+differential at `z ∈ U` is that of `e.symm` at `A z + w₀` composed with `A`. -/
+theorem exists_eq_extChartAt_symm_affine (x₀ : M) (A : F ≃L[ℂ] E) (w₀ : E)
+    {U : Set F} (hU : IsOpen U)
+    (hUt : ∀ z ∈ U, A z + w₀ ∈ (extChartAt 𝓘(ℂ, E) x₀).target) :
+    ∃ ψ : PartialDiffeomorph 𝓘(ℝ, F) 𝓘(ℝ, E) F M ∞, ψ.source = U ∧
+      (∀ z, ψ z = (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀)) ∧
+      ContMDiffOn 𝓘(ℂ, F) 𝓘(ℂ, E) ∞ ψ U ∧
+      ∀ z ∈ U, ∀ v : F, mfderiv 𝓘(ℝ, F) 𝓘(ℝ, E) ψ z v =
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀) (A v) := by
+  have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
+  have hUt' : ∀ z ∈ U, A z + w₀ ∈ (extChartAt 𝓘(ℝ, E) x₀).target := by
+    simpa only [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ] using hUt
+  let Φ : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, F) M F ∞ :=
+    ((TauCeti.extChartPartialDiffeomorph 𝓘(ℝ, E) ∞ x₀).transSubRight w₀).trans
+      ((A.restrictScalars' ℝ).symm.toPartialDiffeomorph (n := ∞))
+  have hcoe : ⇑(Φ.symm.restrOpen U hU) = fun z ↦ (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀) := by
+    ext z
+    simp [Φ]
+  have haff : ContDiff ℂ ∞ fun z : F ↦ A z + w₀ := A.contDiff.add contDiff_const
+  refine ⟨Φ.symm.restrOpen U hU, ?_, fun z ↦ congrFun hcoe z, ?_, fun z hz v ↦ ?_⟩
+  · rw [PartialDiffeomorph.restrOpen_source, Set.inter_eq_right]
+    intro z hz
+    simpa [Φ] using hUt' z hz
+  · rw [hcoe]
+    exact (contMDiffOn_extChartAt_symm x₀).comp haff.contMDiff.contMDiffOn hUt
+  · rw [hcoe]
+    have hg : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀) := by
+      rw [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
+      exact mdifferentiableAt_extChartAt_symm (hUt' z hz)
+    have hf : HasFDerivAt (fun z : F ↦ A z + w₀) ((A : F →L[ℂ] E).restrictScalars ℝ) z :=
+      ((A : F →L[ℂ] E).restrictScalars ℝ).hasFDerivAt.add_const w₀
+    rw [show (fun z ↦ (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀)) =
+      (extChartAt 𝓘(ℂ, E) x₀).symm ∘ fun z : F ↦ A z + w₀ from rfl,
+      mfderiv_comp z hg hf.differentiableAt.mdifferentiableAt, mfderiv_eq_fderiv, hf.fderiv]
+    exact ContinuousLinearMap.comp_apply _ _ _
+
+end Complex
 
 end PartialDiffeomorph
 

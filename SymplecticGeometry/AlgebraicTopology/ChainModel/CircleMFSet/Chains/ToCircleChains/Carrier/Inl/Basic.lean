@@ -34,7 +34,7 @@ singular `(m+1)`-chain `x` of the total cell to the `m`-chain
 $$c_\sigma(x) = \mathrm{fst}_*\big(H^{\mathrm{rad}}(x) ⌢ K_\sigma^*\tau\big)$$
 of $\mathrm{cell}(i)$ (relative to the empty subspace), where $H^{\mathrm{rad}}$ is the chain
 homotopy of the radial homotopy and $\tau$ is `SymplecticGeometry.circleBorel.thomCochain R P`;
-the cap and push-forward is `TopPair.absolutePushforwardCapChainMap`
+the cap and push-forward is `SymplecticGeometry.CircleMFSet.modelThomCapMap`
 (`SymplecticGeometry.CircleMFSet.radialThomCapChain_apply`).
 
 The main result, `SymplecticGeometry.CircleMFSet.thomComparisonHomotopy_hom_map_totalCell`, says
@@ -151,8 +151,7 @@ cell $\mathrm{cell}(i) \times S^1$ to `m`-chains of $\mathrm{cell}(i)$ (relative
 subspace) sending `x` to $\mathrm{fst}_*(H^{\mathrm{rad}}(x) ⌢ K_\sigma^*\tau)$: the chain homotopy
 of `totalCellRadialPairHomotopy`, from degree `m + 1` to `m + 2`, then the cap product with the
 pull-back along the model map $K_\sigma$ of the Thom cochain `thomCochain R P` and the push-forward
-along the first projection (`TopPair.absolutePushforwardCapChainMap`, whose sign is `1` since
-$\tau$ has the even degree `finrank ℝ (ULift ℂ) = 2`), read in degree `m`
+along the first projection (`modelThomCapMap`), read in degree `m`
 (`radialThomCapChain_apply`). -/
 def radialThomCapChain (m : ℕ) :
     ((singularChains R).obj (TopCat.of (Y.circleCell i).total)).X (m + 1) ⟶
@@ -162,12 +161,7 @@ def radialThomCapChain (m : ℕ) :
       (ModuleCat.of R R)).f (m + 1) ≫
     ((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
       (m + 1) (m + 2) ≫
-    (TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
-      (ModuleCat.of R R)
-      (finrank ℝ (ULift.{0} ℂ))
-      ((SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundleModelPairMap P e σ)))
-        (ModuleCat.of R R)).f _ ≫ thomCochain R P)
-      (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2) ≫
+    (modelThomCapMap P e σ R).f (m + 2) ≫
     (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
       (ModuleCat.of R R)).extendXIso (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
         (by simp)).hom
@@ -178,13 +172,7 @@ theorem radialThomCapChain_def (m : ℕ) :
           (ModuleCat.of R R)).f (m + 1) ≫
         ((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
           (m + 1) (m + 2) ≫
-        (TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
-          (ModuleCat.of R R)
-          (finrank ℝ (ULift.{0} ℂ))
-          ((SSet.chainComplexMap (TopCat.toSSet.map
-            (TopPair.Hom.fst (lineBundleModelPairMap P e σ))) (ModuleCat.of R R)).f _ ≫
-              thomCochain R P)
-          (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2) ≫
+        (modelThomCapMap P e σ R).f (m + 2) ≫
         (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
           (ModuleCat.of R R)).extendXIso (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
             (by simp)).hom :=
@@ -199,13 +187,7 @@ theorem radialThomCapChain_apply (m : ℕ)
       (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
         (ModuleCat.of R R)).extendXIso (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ)))
           (by simp)).hom
-        ((TopPair.absolutePushforwardCapChainMap (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
-          (ModuleCat.of R R)
-          (finrank ℝ (ULift.{0} ℂ))
-          ((SSet.chainComplexMap (TopCat.toSSet.map
-            (TopPair.Hom.fst (lineBundleModelPairMap P e σ))) (ModuleCat.of R R)).f _ ≫
-              thomCochain R P)
-          (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P))).f (m + 2)
+        ((modelThomCapMap P e σ R).f (m + 2)
           (((totalCellRadialPairHomotopy Y i).singularChainComplexMap (ModuleCat.of R R)).hom
             (m + 1) (m + 2)
             (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total))).singularChainComplexπ
@@ -259,10 +241,8 @@ theorem thomComparisonHomotopy_hom_map_totalCell (m : ℕ)
         totalCellRadialPairHomotopy_fst_apply]
     rw [totalCellPairMap, lineBundleModelPairMap_fst, TopPair.ofSubsetLift_fst, hrad]
     exact ofHom_pair_map_fst_whiskerRight_sphereBundleHomotopy P e σ
-  have hnat := TopPair.absolutePushforwardCapChainMap_naturality (lineBundleProj.app P)
-    (ModuleCat.of R R) _ (lineBundleModelPairMap P e σ) (TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ)
-    (pairSectionBorelPairMap P e σ) (lineBundleModelPairMap_comp_lineBundleProj P e σ)
-    (thomCochain R P) (d_comp_thomCochain R P)
+  have hnat :=
+    singularChainComplexMap_lineBundleModelPairMap_comp_absolutePushforwardCapChainMap P e σ R
   have hcomm := TopPair.Homotopy.singularChainComplexMap_hom_comm
     (totalCellRadialPairHomotopy Y i) (sphereBundleHomotopy P) huv (ModuleCat.of R R)
     (m + 1) (m + 2)

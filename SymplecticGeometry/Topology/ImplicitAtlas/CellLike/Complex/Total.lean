@@ -44,11 +44,15 @@ and describes it piece by piece.
   vertical part of the differential is the differential of the piece, and the horizontal part is
   the sum of the stratum maps `stratumVirtualComplexMap` to the strata `t > s` with
   `dim t = dim s + 1`; `stratifiedVirtualComplexι_d` adds them up.
+* `isHomotopyKSheaf_stratifiedVirtualComplex`: on a locally compact Hausdorff space, the
+  stratified virtual complex is a homotopy K-sheaf, by Tau Ceti's
+  `TopCat.KPresheaf.isHomotopyKSheaf_totalComplex` (Pardon's Lemma A.2.11), since its columns
+  are homotopy K-sheaves and vanish outside the finite range of `dim`.
 
 So the differential carries no sign: the sign `(-1) ^ dim s` that the shift by `dim s` puts on the
 differential of the piece cancels the sign `ComplexShape.ε₂` of Mathlib's total complex, and the
 horizontal differential has sign `ComplexShape.ε₁ = 1`. This is the description of Pardon's
-Definition 6.2.2, without the Koszul signs of graded lines, since the lines here have no parity
+Definition 6.2.2. The lines here have no parity, but the stratum maps carry Pardon's Koszul signs
 (see the module docstring of `Topology/ImplicitAtlas/CellLike/Complex/Basic.lean`). The statements
 and proofs follow `SymplecticGeometry.stratifiedChainsAlongι`,
 `SymplecticGeometry.stratifiedChainsAlong_hom_ext`, `SymplecticGeometry.stratifiedChainsAlongι_D₂`
@@ -59,7 +63,8 @@ manifold.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 6.2.2.
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 6.2.2
+  and Lemma A.2.11.
 -/
 
 public section
@@ -91,8 +96,8 @@ degree `q` is the sum over all strata `s` of the terms of degree `q` of the piec
 `stratumVirtualComplex o hΓ B s` (`stratifiedVirtualComplexXIso`), and its differential is the
 differential of each piece plus the stratum maps `stratumVirtualComplexMap` from `s` to the
 strata `t > s` with `dim t = dim s + 1` (`stratifiedVirtualComplexι_d`). This is the stratified
-virtual complex of Pardon [Pardon2016], Definition 6.2.2, with ungraded lines, so without its
-Koszul signs.
+virtual complex of Pardon [Pardon2016], Definition 6.2.2, with ungraded lines; its signs are
+Pardon's Koszul signs, which the stratum maps carry.
 
 Milestone: *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`), the stratified
 complex. -/
@@ -368,6 +373,25 @@ theorem stratifiedVirtualComplexι_d [Fintype S] (s : S) (q : ℤ) :
   exact (Preadditive.comp_add _ _ _ _ _ _).trans <| (congrArg₂ (· + ·)
     (stratifiedVirtualComplexι_D₁ o hΓ B K s q) (stratifiedVirtualComplexι_D₂ o hΓ B K s q)).trans
     (add_comm _ _)
+
+include hΓ in
+/-- **The stratified virtual complex is a homotopy K-sheaf.** On a locally compact Hausdorff
+space `X`, the stratified virtual complex is a homotopy K-sheaf. It follows from Pardon's
+Lemma A.2.11 (`TopCat.KPresheaf.isHomotopyKSheaf_totalComplex`) [Pardon2016], since the columns
+of the stratified double complex are homotopy K-sheaves
+(`isHomotopyKSheaf_stratifiedVirtualColumn`), and they vanish outside the finite range of `dim`
+(`isZero_stratifiedVirtualDoubleComplex_obj_X`). -/
+theorem isHomotopyKSheaf_stratifiedVirtualComplex [T2Space X] [LocallyCompactSpace X] :
+    (stratifiedVirtualComplex o hΓ B).IsHomotopyKSheaf := by
+  obtain ⟨a, ha⟩ := (Set.finite_range dim).bddBelow
+  obtain ⟨b, hb⟩ := (Set.finite_range dim).bddAbove
+  refine TopCat.KPresheaf.isHomotopyKSheaf_totalComplex _ a b (fun K p hp ↦
+    isZero_stratifiedVirtualDoubleComplex_obj_X o hΓ B (fun s hs ↦ ?_) K) fun p _ _ ↦ ?_
+  · have := ha ⟨s, rfl⟩
+    have := hb ⟨s, rfl⟩
+    omega
+  · rw [stratifiedVirtualDoubleComplex_comp_eval]
+    exact isHomotopyKSheaf_stratifiedVirtualColumn o hΓ B p
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

@@ -245,7 +245,7 @@ theorem exists_enorm_le_mul_eLpNorm_of_jetCoeff_eq_zero (hMc : Continuous M)
       ∀ z, ‖ζ z‖ₑ ≤ C * eLpNorm ζ 2 stripMeasure := by
   obtain ⟨C, hC⟩ := exists_enorm_le_mul_eLpNorm_restrict_of_jetCoeff_eq_zero hMc hM hBK
   exact ⟨C, fun ζ hζ hper h0 z ↦ (hC ζ hζ hper h0 z).trans (mul_le_mul_right
-    (eLpNorm_mono_measure _ (Measure.restrict_mono (prod_mono (subset_univ _) le_rfl) le_rfl)) _)⟩
+    (eLpNorm_mono_measure _ (volume_restrict_prod_Icc_le_stripMeasure _)) _)⟩
 
 omit [InnerProductSpace ℂ F] [FiniteDimensional ℂ F] in
 /-- The `L²` norm on `[s - 6, s + 6] × [0, 1]` is at most the sum of the `L²` norms on the twelve

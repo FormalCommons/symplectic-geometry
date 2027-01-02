@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import SymplecticGeometry.Analysis.Convex.Measure
+import TauCeti.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Anchored seminorms on a neck and on an end of the cylinder
@@ -246,7 +247,6 @@ theorem eLpNorm_comp_fst_neckMeasure {F : Type*} [NormedAddCommGroup F] {L : ℝ
     (hg : AEStronglyMeasurable g (volume.restrict (Icc 0 L))) (r : ℝ≥0∞) :
     eLpNorm (fun z : ℝ × ℝ ↦ g z.1) r (neckMeasure L) =
       eLpNorm g r (volume.restrict (Icc 0 L)) := by
-  have : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
   rw [neckMeasure_eq_prod]
   exact eLpNorm_comp_measurePreserving hg measurePreserving_fst
 
