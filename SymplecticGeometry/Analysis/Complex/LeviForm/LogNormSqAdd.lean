@@ -31,9 +31,9 @@ For a finite type `ι`, write `s(z) = |z|² = ‖complexToRealEuclidean ι z‖ 
 `δ ≠ 0` let `g_δ(z) = log (s(z) + δ²)`. As `δ → 0` these smooth functions decrease to `log |z|²`,
 a plurisubharmonic weight with a logarithmic pole at `0` of the kind used in [Hormander1990],
 §5.2. They replace it where only smooth weights are allowed. The rest of the file gives the facts
-about `g_δ` that hold uniformly in `δ`. The Levi form statements are those of the first section
-for `E = EuclideanSpace ℂ ι`, read on `ι → ℂ` through
-`TauCeti.leviForm_comp_norm_sq_complexToRealEuclidean_eq_toLp`.
+about `g_δ` that hold uniformly in `δ`. The Levi form statements are the cases
+`E = EuclideanSpace ℂ ι` of the results on `E`, the copied Tau Ceti lemmas and those of the first
+section, read on `ι → ℂ` through `TauCeti.leviForm_comp_toLp`.
 
 * `TauCeti.contDiff_log_norm_sq_complexToRealEuclidean_add_sq`: `g_δ` is `C^n` for every `n`.
 * `TauCeti.leviForm_log_norm_sq_complexToRealEuclidean_add_sq`: the Levi form of `g_δ` at `z` is
@@ -112,13 +112,10 @@ theorem leviForm_log_norm_sq_complexToRealEuclidean_add_sq (hδ : δ ≠ 0) (z v
       (star v ⬝ᵥ w) / ((‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 : ℝ) : ℂ) -
         conj (star z ⬝ᵥ v) * (star z ⬝ᵥ w) /
           ((‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 : ℝ) : ℂ) ^ 2 := by
-  have hS : 0 < ‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 := by positivity
-  rw [leviForm_comp_norm_sq_complexToRealEuclidean_eq_toLp (φ := fun t ↦ Real.log (t + δ ^ 2))
-    z ((contDiffAt_id.add contDiffAt_const).log hS.ne')]
-  rw [norm_complexToRealEuclidean] at hS
-  beta_reduce
-  rw [leviForm_log_norm_sq_add_apply hS.ne', ← norm_complexToRealEuclidean ι,
-    ← inner_conj_symm (WithLp.toLp 2 v) (WithLp.toLp 2 z)]
+  have hS : 0 < ‖(WithLp.toLp 2 z : EuclideanSpace ℂ ι)‖ ^ 2 + δ ^ 2 := by positivity
+  simp only [norm_complexToRealEuclidean]
+  rw [leviForm_comp_toLp z (((contDiff_norm_sq ℂ).contDiffAt.add contDiffAt_const).log hS.ne'),
+    leviForm_log_norm_sq_add_apply hS.ne', ← inner_conj_symm (WithLp.toLp 2 v) (WithLp.toLp 2 z)]
   simp [EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
 
 /-- For `δ ≠ 0` and `S = |z|² + δ²`, writing `L` for the Levi form of `y ↦ log (|y|² + δ²)` at
@@ -128,23 +125,20 @@ theorem re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self (hδ : 
     (leviForm (fun y ↦ Real.log (‖complexToRealEuclidean ι y‖ ^ 2 + δ ^ 2)) z v v).re =
       ‖complexToRealEuclidean ι v‖ ^ 2 / (‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2) -
         ‖star z ⬝ᵥ v‖ ^ 2 / (‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2) ^ 2 := by
-  have hS : 0 < ‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 := by positivity
-  rw [leviForm_comp_norm_sq_complexToRealEuclidean_eq_toLp (φ := fun t ↦ Real.log (t + δ ^ 2))
-    z ((contDiffAt_id.add contDiffAt_const).log hS.ne')]
-  rw [norm_complexToRealEuclidean] at hS
-  beta_reduce
-  rw [re_leviForm_log_norm_sq_add_apply_self hS.ne', ← norm_complexToRealEuclidean ι,
-    ← norm_complexToRealEuclidean ι, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
+  have hS : 0 < ‖(WithLp.toLp 2 z : EuclideanSpace ℂ ι)‖ ^ 2 + δ ^ 2 := by positivity
+  simp only [norm_complexToRealEuclidean]
+  rw [leviForm_comp_toLp z (((contDiff_norm_sq ℂ).contDiffAt.add contDiffAt_const).log hS.ne'),
+    re_leviForm_log_norm_sq_add_apply_self hS.ne', EuclideanSpace.inner_toLp_toLp,
+    dotProduct_comm]
 
 /-- **`log (|z|² + δ²)` is plurisubharmonic.** For `δ ≠ 0`, at every point `z` of `ι → ℂ`
 the Levi form `L` of `y ↦ log (|y|² + δ²)` satisfies `0 ≤ Re L(v, v)` for every `v`. -/
 theorem re_leviForm_log_norm_sq_complexToRealEuclidean_add_sq_apply_self_nonneg (hδ : δ ≠ 0)
     (z v : ι → ℂ) :
     0 ≤ (leviForm (fun y ↦ Real.log (‖complexToRealEuclidean ι y‖ ^ 2 + δ ^ 2)) z v v).re := by
-  have hS : 0 < ‖complexToRealEuclidean ι z‖ ^ 2 + δ ^ 2 := by positivity
-  rw [leviForm_comp_norm_sq_complexToRealEuclidean_eq_toLp (φ := fun t ↦ Real.log (t + δ ^ 2))
-    z ((contDiffAt_id.add contDiffAt_const).log hS.ne')]
-  rw [norm_complexToRealEuclidean] at hS
+  have hS : 0 < ‖(WithLp.toLp 2 z : EuclideanSpace ℂ ι)‖ ^ 2 + δ ^ 2 := by positivity
+  simp only [norm_complexToRealEuclidean]
+  rw [leviForm_comp_toLp z (((contDiff_norm_sq ℂ).contDiffAt.add contDiffAt_const).log hS.ne')]
   exact re_leviForm_log_norm_sq_add_nonneg (sq_nonneg δ) hS.ne' _
 
 /-- The differential of `log (|z|² + δ²)` at `z`: for `δ ≠ 0` it is `2 ⟪E z, E v⟫ / (|z|² + δ²)`
@@ -208,7 +202,6 @@ theorem strictMonoOn_log_norm_sq_complexToRealEuclidean_add_sq (z : ι → ℂ) 
   fun a ha b _ hab ↦ by
     have ha : 0 < a := ha
     exact Real.log_lt_log (by positivity) (by gcongr)
-
 
 end TauCeti
 
