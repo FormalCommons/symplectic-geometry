@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Core
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.CenteredIncl
 
 /-!
 # The cores of the components of the moved domain and their maps into the glued domain
@@ -47,7 +48,7 @@ cores.
 At a node that is not a break and has nonzero parameter `τ`, the plumbing identifies the point
 over `w` on the side of `e` with the point over `w'` on the side of the reverse branch when
 `w * w' = τ` (`GluingParam.centeredIncl_eq_centeredIncl_rev`, from
-`StableCurve.TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq_centered`).
+`StableCurve.TreeCurve.smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev`).
 
 For `0 < ρ₀`, one family of radii fits the necks for all small gluing parameters, and then every
 core lies off the necks and off the flag points of the nodes with vanishing gluing parameter
@@ -296,21 +297,12 @@ theorem centeredIncl_eq_centeredIncl_rev {e : x.domain.Flag × Bool}
     g.centeredIncl hr e w =
       g.centeredIncl hr ((NodalGluing.serreGraph g.deformDomain.data).rev e) w' := by
   have hτ' := g.glueParam_deformDomain_of_notMem_range he
-  -- The point of centred coordinate `w` of `f` has homogeneous coordinates `Z f *ᵥ ![w, 1]`.
-  have hpt (f : x.domain.Flag × Bool) (w : ℂ) :
-      (g.deformDomain.centeredPoint f w).2 =
-        OnePoint.ofHomogeneous ((g.deformDomain.centeredCoord f).mulVec ![w, 1]) :=
-    congrArg Sigma.snd (g.deformDomain.centeredPoint_def _ _)
-  rw [centeredIncl_def, centeredIncl_def g hr ((NodalGluing.serreGraph g.deformDomain.data).rev e)]
-  refine ((congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-      ⟨(NodalGluing.serreGraph g.deformDomain.data).src e, z⟩) (hpt e w)).trans ?_).trans
-    (congrArg (fun z ↦ TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
-      ⟨(NodalGluing.serreGraph g.deformDomain.data).src
-        ((NodalGluing.serreGraph g.deformDomain.data).rev e), z⟩) (hpt _ w')).symm
   -- Both sides are values of `glueIncl`, which the plumbing relation identifies.
-  refine (TrajectoryDomain.glueIncl_eq_glueIncl_iff hr g.glueBreakParam_nonneg).2 ?_
-  exact StableCurve.TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq_centered
-    g.deformDomain.det_centeredCoord_ne_zero (hτ'.symm ▸ hτ) (hτ'.symm ▸ hw)
+  refine (g.glueIncl_centeredPoint hr e w).symm.trans
+    (Eq.trans ?_ (g.glueIncl_centeredPoint hr _ w'))
+  exact (TrajectoryDomain.glueIncl_eq_glueIncl_iff hr g.glueBreakParam_nonneg).2
+    (StableCurve.TreeCurve.smoothingIncl_centeredPoint_eq_smoothingIncl_centeredPoint_rev
+      (hτ'.symm ▸ hτ) (hτ'.symm ▸ hw))
 
 /-- **The class of a cylinder in the glued domain is the class of its core**: the component of
 the glued domain that `TrajectoryDomain.glueComponentEquiv` gives the class of the cylinder `i` is
