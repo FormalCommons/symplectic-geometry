@@ -56,6 +56,12 @@ the boundary atlas's partial virtual complex with the shift of the physical boun
   of the isotropy groups are units of `k`, the isomorphism followed by the pushforward of the
   boundary atlas's slice map is a quasi-isomorphism at every compact set, by
   `quasiIso_partialVirtualSliceComplexHom_app` for the boundary atlas.
+* `absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary_eq`: the
+  slice map of the absolute partial complexes followed by Tau Ceti's projection
+  `absolutePartialVirtualComplexToBoundary` is the projection of the slice cone onto its boundary
+  term followed by the isomorphism above and the pushforward of the boundary atlas's slice map.
+  It combines the square of `PartialComplex/Local.lean` with the one above, so that the boundary
+  projection can be computed on the slices of the boundary atlas.
 
 The construction follows that of Tau Ceti's
 `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexShiftIso` and
@@ -413,5 +419,38 @@ theorem quasiIso_boundaryPartialSliceComplexShiftIso_hom_app_comp [T2Space X]
       k hΓ hIJ hJB
       (op (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K.unop))
   infer_instance
+
+/-- **The slice maps commute with the projections onto the boundary terms, through the boundary
+atlas.** The slice map `absolutePartialVirtualSliceComplexHom` followed by Tau Ceti's projection
+`absolutePartialVirtualComplexToBoundary` onto the pushforward of the boundary atlas's partial
+virtual complex is the third map of the slice cone (`NatTrans.mappingConeInrShortComplex`, with
+Tau Ceti's convention and no sign) onto the shift of the boundary slice complex, followed by the
+isomorphism `boundaryPartialSliceComplexShiftIso` to the pushforward of the boundary atlas's
+partial slice complex, and then by the pushforward of the slice map
+`partialVirtualSliceComplexHom` of `𝒜.boundaryAtlas.toImplicitAtlasWithBoundary` and of the
+identification `TauCeti.ImplicitAtlas.Core.partialVirtualComplexIso` of its partial virtual
+complex with that of `𝒜.boundaryAtlas`. It combines
+`absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary` with
+`boundaryPartialSliceComplexShiftIso_hom_comp_pushforward_map`. The map on the boundary terms is
+a quasi-isomorphism at every compact set under the hypotheses of
+`quasiIso_boundaryPartialSliceComplexShiftIso_hom_app_comp`. -/
+theorem absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary_eq
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB ≫
+        𝒜.absolutePartialVirtualComplexToBoundary k I hJB =
+      (NatTrans.mappingConeInrShortComplex (𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB)).g ≫
+        (𝒜.boundaryPartialSliceComplexShiftIso k hIJ hJB).hom ≫
+        (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
+          𝒜.isClosed_baseBoundary.isProperMap_subtypeVal).map
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.partialVirtualSliceComplexHom k hIJ hJB ≫
+            (ImplicitAtlas.Core.partialVirtualComplexIso
+              (ImplicitAtlas.Core.Iso.ofEq 𝒜.boundaryAtlas.toCore_toImplicitAtlasWithBoundary)
+              (ImplicitAtlas.Core.Iso.ofEq_groupEquiv _)
+              (ImplicitAtlas.Core.Iso.ofEq_obstructionEquiv _) k (d - 1) I hJB).hom) := by
+  -- Combined by `trans` and `congrArg` rather than `rw`: after the rewrite the properness proof
+  -- in the pushforward has its expected type only up to unfolding `TopCat.ofHom`, and `rw` fails.
+  exact (𝒜.absolutePartialVirtualSliceComplexHom_comp_absolutePartialVirtualComplexToBoundary k hIJ
+    hJB).trans (congrArg (_ ≫ ·)
+      (𝒜.boundaryPartialSliceComplexShiftIso_hom_comp_pushforward_map k hIJ hJB).symm)
 
 end TauCeti.ImplicitAtlasWithBoundary
