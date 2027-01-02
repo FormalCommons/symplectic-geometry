@@ -136,7 +136,9 @@ identification (`cancel_mono`).
   `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app`,
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app` and
   `TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app`
-  that fold chains of identifications into it. With them,
+  that fold chains of identifications into it, and
+  `TopCat.Sheaf.pullback_map_eqToHom_comp_pullbackCompCompIsoOfEq_hom_app`: it respects a change
+  of the middle map along an equality. With them,
   `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_inv_app_of_comm` compares two such chains over
   a commutative square of maps between two factorizations.
 * `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
@@ -817,6 +819,19 @@ theorem pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_ho
   rw [← pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app w (w ▸ e'),
     ← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
     Category.id_comp]
+
+/-- The identification `f^* g^* h^* F ≅ l^* F` of `TopCat.Sheaf.pullbackCompCompIsoOfEq` respects a
+change of the middle map along an equality `g = g'`: `f^*` of the equality
+`g^* h^* F = g'^* h^* F`, followed by the identification for `f ≫ g' ≫ h = l`, is the
+identification for `f ≫ g ≫ h = l`. -/
+@[reassoc]
+theorem pullback_map_eqToHom_comp_pullbackCompCompIsoOfEq_hom_app {g' : X ⟶ Y} (hg : g = g')
+    (e : f ≫ g' ≫ h = l) (F : Z.Sheaf A) :
+    (pullback A f).map (eqToHom (congrArg (fun g ↦ (pullback A g).obj ((pullback A h).obj F)) hg)) ≫
+        (pullbackCompCompIsoOfEq A e).hom.app F =
+      (pullbackCompCompIsoOfEq A (hg ▸ e)).hom.app F := by
+  subst hg
+  simp
 
 end Triple
 

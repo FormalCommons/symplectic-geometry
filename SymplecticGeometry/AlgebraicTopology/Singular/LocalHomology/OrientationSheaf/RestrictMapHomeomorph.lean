@@ -420,26 +420,11 @@ private theorem hom_naturality_of_pullback_map_interior_left
   simp only [eqToHom_trans, ← Category.assoc]
   refine eq_whisker (eq_whisker ?_ _) _
   simp only [Category.assoc]
-  have key2 : ∀ (g₀ : TopCat.of Y' ⟶ TopCat.of Y) (e : g₀ = TopCat.ofHom φ.toContinuousMap)
-      {l : TopCat.of ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y') ⟶ TopCat.of Z}
-      (w₁ : TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ TopCat.ofHom φ.toContinuousMap ≫
-        TopCat.ofHom g = l)
-      (w₂ : TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ g₀ ≫ TopCat.ofHom g = l),
-      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
-          ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y')))).map
-          (eqToHom (congrArg (fun g₀ ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g₀).obj
-            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).obj
-              (SymplecticGeometry.orientationSheaf k Z I))) e)) ≫
-        (TopCat.Sheaf.pullbackCompCompIsoOfEq (ModuleCat.{w} k) w₁).hom.app
-          (SymplecticGeometry.orientationSheaf k Z I) =
-      (TopCat.Sheaf.pullbackCompCompIsoOfEq (ModuleCat.{w} k) w₂).hom.app
-          (SymplecticGeometry.orientationSheaf k Z I) := by
-    rintro _ rfl l w₁ w₂
-    simp
   simp only [TopCat.ofHom_comp, TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
     TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
     TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app]
-  exact key2 _ (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ) _ _
+  exact TopCat.Sheaf.pullback_map_eqToHom_comp_pullbackCompCompIsoOfEq_hom_app
+    (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ) _ _
 
 omit [T2Space Y] in
 /-- The right side of `hom_naturality_of_pullback_map_interior` on the manifold interior `Y'°`,
