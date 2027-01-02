@@ -106,14 +106,14 @@ lemma coe_strataTranslate_apply {t : Triple D.P} (s : D.strata t) :
 /-- The stratum of the image of a point under `E.iso h t` is the translate of its stratum. -/
 lemma stratum_iso_hom_apply {t : Triple D.P} (x : D.X.obj t) :
     D.stratum _ ((E.iso h t).hom x) = E.strataTranslate h t (D.stratum t x) :=
-  Subtype.ext (E.stratum_iso h t x)
+  Subtype.ext ((E.stratum_iso h t x).trans (E.coe_strataTranslate_apply h _).symm)
 
 /-- Translating commutes with the strata given by a face map. -/
 lemma strataTranslate_face {t t' : Triple D.P} {k : ℕ} (hf : t.IsFace k t') (s : D.strata t') :
     E.strataTranslate h t ⟨s.val.face hf, FlowModule.face_mem_strata hf s.prop⟩ =
       ⟨(E.strataTranslate h t' s).val.face (hf.translate ..),
         FlowModule.face_mem_strata _ (E.strataTranslate h t' s).prop⟩ :=
-  Subtype.ext (Stratum.translate_face ..)
+  Subtype.ext ((E.coe_strataTranslate_apply h _).trans (Stratum.translate_face ..))
 
 /-- Translating commutes with the strata given by a product map. -/
 lemma strataTranslate_strataProdMk {t t₁ t₂ : Triple D.P} (hp : t.IsProd t₁ t₂)
@@ -121,7 +121,7 @@ lemma strataTranslate_strataProdMk {t t₁ t₂ : Triple D.P} (hp : t.IsProd t�
     E.strataTranslate h t (FlowModule.strataProdMk hp s₁ s₂) =
       FlowModule.strataProdMk (hp.translate ..) (E.strataTranslate h t₁ s₁)
         (E.strataTranslate h t₂ s₂) :=
-  Subtype.ext (Stratum.translate_prod ..)
+  Subtype.ext ((E.coe_strataTranslate_apply h _).trans (Stratum.translate_prod ..))
 
 /-! ### The homeomorphisms of closed strata -/
 
