@@ -6,11 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Basic
+public import Mathlib.Topology.VectorBundle.Riemannian
+public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import TauCeti.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
+import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import TauCeti.Topology.OpenPartialHomeomorph.Support
+import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Analysis.Complex.LeviForm.LogNormSqAdd.Cutoff
 
 /-!
@@ -49,6 +53,10 @@ the closed support of `χ`.
 * `SymplecticGeometry.monotoneOn_logPoleWeight`: for `0 ≤ χ`, `ψ_δ(x)` is monotone in `δ > 0`.
 * `SymplecticGeometry.exists_abs_logPoleWeight_le`: outside each neighbourhood of `p`, `ψ_δ` is
   bounded uniformly in `δ ∈ (0, 1]`.
+* `SymplecticGeometry.exists_neg_mul_inner_le_re_manifoldLeviForm_logPoleWeight`: for a
+  continuous Riemannian metric `⟪·, ·⟫` on the real tangent spaces, and `L` compact and closed,
+  one `B ≥ 0` gives `-B ⟪v, v⟫ ≤ Re L_{ψ_δ}(x)(v, v)` for every `δ ∈ (0, 1]`, every `x` and every
+  tangent vector `v` at `x`.
 
 Each of these is the corresponding fact of `Cutoff.lean` carried through `z`. For smoothness,
 the weight is a smooth function on `E` read in `z`, a chart of the maximal atlas
@@ -56,6 +64,17 @@ the weight is a smooth function on `E` read in `z`, a chart of the maximal atlas
 closed set `L`, so in the source of `z`, and Tau Ceti's
 `OpenPartialHomeomorph.contMDiff_indicator_comp_extend_of_tsupport_subset` applies. On a
 Hausdorff manifold the compact `L` of the first result is closed.
+
+For the lower bound on the Levi form, at a point `x ∈ L` the Levi form is read in the chart at
+`p`, with Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`, as in
+`Geometry/Manifold/Complex/UniformLeviBound.lean`. There the weight is the function of
+`Cutoff.lean` translated by the coordinate of `p`, whose Levi form is at least `-B₀ ‖u‖²`
+uniformly in `δ`
+(`TauCeti.exists_neg_mul_sq_norm_le_re_leviForm_mul_log_norm_sq_complexToRealEuclidean_add_sq`).
+On the compact `L` the coordinates `u` of a tangent vector `v` in the chart at `p` satisfy
+`‖u‖ ≤ K ‖v‖` for one `K` (Tau Ceti's
+`Bundle.Trivialization.exists_norm_continuousLinearMapAt_le_of_isCompact`). Off the closed `L`
+the weight vanishes near `x`, so its Levi form at `x` is `0`.
 
 ## References
 
@@ -65,8 +84,8 @@ Hausdorff manifold the compact `L` of the first result is closed.
 
 public section
 
-open Set Filter Topology TauCeti
-open scoped Manifold ContDiff
+open Set Filter Topology TauCeti Bundle
+open scoped Manifold ContDiff InnerProductSpace
 
 namespace SymplecticGeometry
 
@@ -225,6 +244,91 @@ theorem exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupp
       f.hasCompactSupport (hsub.trans hball)
   · rw [hK]
     exact (hmaps.mono_left hsub).image_subset
+
+section LeviForm
+
+variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) 2 M] [IsManifold 𝓘(ℝ, E) 1 M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+
+/-- **A lower bound for the Levi form, uniform in `δ`.** Let `M` carry a continuous Riemannian
+metric on its real tangent spaces. Let `χ` be `C²`, nonnegative, with compact support and equal to
+`1` near `0`, and suppose that the set `L` of points of the source of the centred chart `z` at `p`
+that `z` sends into `tsupport χ` is compact and closed in `M`. Then there is `B ≥ 0` such that
+`-B ⟪v, v⟫ ≤ Re L_{ψ_δ}(x)(v, v)` for every `δ ∈ (0, 1]`, every `x : M` and every tangent vector
+`v` at `x`, where `L_{ψ_δ}` is the Levi form of the weight. -/
+theorem exists_neg_mul_inner_le_re_manifoldLeviForm_logPoleWeight
+    (hχ : ContDiff ℝ 2 χ) (hχc : HasCompactSupport χ) (hχ0 : ∀ w, 0 ≤ χ w)
+    (hχ1 : χ =ᶠ[𝓝 0] 1)
+    (hL : IsCompact ((centeredExtChartAt 𝓘(ℝ, E) p).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) p ⁻¹' tsupport χ))
+    (hLc : IsClosed ((centeredExtChartAt 𝓘(ℝ, E) p).source ∩
+      centeredExtChartAt 𝓘(ℝ, E) p ⁻¹' tsupport χ)) :
+    ∃ B, 0 ≤ B ∧ ∀ δ ∈ Ioc (0 : ℝ) 1, ∀ (x : M) (v : TangentSpace 𝓘(ℝ, E) x),
+      -(B * ⟪v, v⟫_ℝ) ≤ (manifoldLeviForm E (logPoleWeight p T χ δ) x v v).re := by
+  have : FiniteDimensional ℝ E := .complexToReal E
+  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.restrictScalars ℝ ‹_›
+  set L := (centeredExtChartAt 𝓘(ℝ, E) p).source ∩ centeredExtChartAt 𝓘(ℝ, E) p ⁻¹' tsupport χ
+  set c := chartAt E p
+  set e := trivializationAt E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) p
+  -- In the chart at `p`, the weight is the cut-off function of `Cutoff.lean`, translated.
+  obtain ⟨B₀, hB₀, hlev⟩ :=
+    exists_neg_mul_sq_norm_le_re_leviForm_mul_log_norm_sq_complexToRealEuclidean_add_sq T hχ hχc
+      hχ0 hχ1 (c := Module.finrank ℂ E + 1) (by positivity)
+  -- On `L`, the coordinates in the chart at `p` are bounded by the metric.
+  obtain ⟨K, hK⟩ := e.exists_norm_continuousLinearMapAt_le_of_isCompact (𝕜 := ℝ) hL
+    fun y hy ↦ by simpa [e, c] using hy.1
+  refine ⟨B₀ * K ^ 2, by positivity, fun δ hδ x v ↦ ?_⟩
+  by_cases hx : x ∈ L
+  · have hxc : x ∈ c.source := by simpa [c] using hx.1
+    have hψ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (logPoleWeight p T χ δ) x :=
+      (contMDiff_logPoleWeight hχ hLc hδ.1.ne').contMDiffAt
+    -- Read `v` in the chart at `p`.
+    set u : E := tangentCoordChange 𝓘(ℝ, E) x p x v
+    have hu : e.continuousLinearMapAt ℝ x v = u := by
+      rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hxc]
+      -- `tangentCoordChange` is an abbreviation for this coordinate change of the tangent bundle.
+      rfl
+    have hwℂ : v = tangentCoordChange 𝓘(ℂ, E) p x x u := by
+      rw [← tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) (x := p)
+        ⟨hxc, mem_chart_source E x⟩ u]
+      exact (tangentCoordChange_tangentCoordChange (I := 𝓘(ℝ, E)) (y := p)
+        (mem_extChartAt_source x) (by simpa using hxc) v).symm
+    have hnorm : ‖u‖ ≤ K * ‖v‖ := hu ▸ hK x hx v
+    -- The weight read in the chart at `p` is the function of `Cutoff.lean` translated by `c p`.
+    have heq : logPoleWeight p T χ δ ∘ c.symm =ᶠ[𝓝 (c x)] (fun y ↦ χ y * (Module.finrank ℂ E + 1) *
+        Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2)) ∘ fun y ↦ y - c p := by
+      filter_upwards [c.open_target.mem_nhds (c.map_source hxc)] with y hy
+      have hys : c.symm y ∈ (centeredExtChartAt 𝓘(ℝ, E) p).source := by
+        simpa [c] using c.map_target hy
+      have hz : extChartAt 𝓘(ℝ, E) p (c.symm y) - extChartAt 𝓘(ℝ, E) p p = y - c p := by
+        simp [c, c.right_inv hy]
+      rw [Function.comp_apply, Function.comp_apply, logPoleWeight_of_mem hys,
+        centeredExtChartAt_apply, hz]
+    have htr : leviForm (logPoleWeight p T χ δ ∘ c.symm) (c x) u u =
+        leviForm (fun y ↦ χ y * (Module.finrank ℂ E + 1) *
+          Real.log (‖complexToRealEuclidean ι (T y)‖ ^ 2 + δ ^ 2)) (c x - c p) u u := by
+      rw [leviForm_congr_of_eventuallyEq heq, leviForm_comp_apply (g := fun y : E ↦ y - c p)
+        ((contDiff_mul_log_norm_sq_complexToRealEuclidean_add_sq T hχ _ hδ.1.ne').contDiffAt)
+        ((contDiff_id.sub contDiff_const).contDiffAt), fderiv_sub_const, fderiv_fun_id]
+      simp
+    have hL' : -(B₀ * ‖u‖ ^ 2) ≤ (manifoldLeviForm E (logPoleWeight p T χ δ) x v v).re := by
+      rw [hwℂ, manifoldLeviForm_tangentCoordChange hxc hψ, htr]
+      exact hlev δ hδ _ u
+    rw [real_inner_self_eq_norm_sq]
+    calc -(B₀ * K ^ 2 * ‖v‖ ^ 2) = -(B₀ * (K * ‖v‖) ^ 2) := by ring
+      _ ≤ -(B₀ * ‖u‖ ^ 2) := by gcongr
+      _ ≤ _ := hL'
+  · -- Off the closed set `L`, the weight vanishes near `x`.
+    have h0 : logPoleWeight p T χ δ =ᶠ[𝓝 x] fun _ ↦ 0 := by
+      filter_upwards [hLc.isOpen_compl.mem_nhds hx] with y hy
+      exact Function.notMem_support.1 fun h ↦ hy (support_logPoleWeight_subset p T χ δ h)
+    have hre (w : E) : (manifoldLeviForm E (logPoleWeight p T χ δ) x w w).re = 0 := by
+      simp [manifoldLeviForm_congr_of_eventuallyEq h0]
+    rw [hre v, neg_nonpos]
+    exact mul_nonneg (by positivity) real_inner_self_nonneg
+
+end LeviForm
 
 end SymplecticGeometry
 

@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Pushforward
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.UnitInterval
 import SymplecticGeometry.Geometry.Symplectic.Moser.Stability
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
 /-!
 # Families of normalized ball embeddings, their lifts and their forms
@@ -214,13 +213,10 @@ theorem mpullback_ballLift_eq {ψ : StdSpace (Fin (n + 1)) → M} {r l ε : ℝ}
   have hy := mem_openNbhdOpens_iff.1 y.property
   have hfun :
       (fun x : openNbhdOpens n r ↦ hψ.ballLift ⟨x, mem_openNbhdOpens_iff.1 x.property⟩) =
-      hψ.ballLiftPartialDiffeomorph ∘ Subtype.val :=
+      fun x : openNbhdOpens n r ↦ hψ.ballLiftPartialDiffeomorph x :=
     funext fun x ↦ (hψ.ballLiftPartialDiffeomorph_apply _).symm
-  have hΦ := hψ.ballLiftPartialDiffeomorph.mdifferentiableAt (by simp)
-    (show (y : BlowupModel n) ∈ hψ.ballLiftPartialDiffeomorph.source by simpa using hy)
   simp only [SmoothForm.coe_mpullback]
-  rw [hfun, mpullback_comp_at mdifferentiableAt_subtypeVal hΦ,
-    mpullback_subtype_val_apply, mpullback_subtype_val_apply, h y hy]
+  rw [hfun, mpullback_comp_subtype_val_apply, mpullback_subtype_val_apply, h y hy]
 
 /-- **Gluing a smooth family of forms on the blowup.** Let `M` be Hausdorff, and `ψ` a smooth
 family of symplectic ball embeddings of radius `r` whose slices are normalized ball embeddings

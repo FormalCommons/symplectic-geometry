@@ -334,6 +334,28 @@ theorem glueCylinderSection_zero_apply {W : Type*} [AddCommMonoid W] [Module ℝ
     TrajectoryDomain.glueShift_of_eq_zero glueBreakParam_zero nodeParam_zero, add_zero,
     cylinders_deformCylinderIndex]
 
+/-- **A point of a cylinder at the gluing parameter `0`, in the class of the cylinder**: the image
+under `TrajectoryDomain.glueIncl` of the point `e^{2π(s + i t)}` of the cylinder `i` of `x.domain`
+is the point `e^{2π(s + i t)}` of the class `coreClass hr (x.domain.cylinders i)` of the cylinder,
+in the coordinate of that class. -/
+theorem glueIncl_cylinders_cylinderExp_zero (i : Fin (x.domain.length + 1)) (q : ℝ × ℝ) :
+    TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ =
+      Quotient.mk (NodalGluing.gluedRelSetoid ((0 : x.GluingParam).glueDomain hr).data)
+        (⟨(0 : x.GluingParam).coreClass hr (x.domain.cylinders i),
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ :
+            Σ _ : ((0 : x.GluingParam).glueDomain hr).V, OnePoint ℂ) := by
+  have h := TrajectoryDomain.glueIncl_cylinders_cylinderExp (h := hr)
+    (ha := (0 : x.GluingParam).glueBreakParam_nonneg) ((0 : x.GluingParam).deformCylinderIndex i)
+    q.1 q.2
+  rw [TrajectoryDomain.glueShift_of_eq_zero glueBreakParam_zero nodeParam_zero, sub_zero,
+    cylinders_deformCylinderIndex] at h
+  rw [h, Prod.mk.eta]
+  exact (((0 : x.GluingParam).glueDomain hr).coe_cylinderPoint _ q).trans <| congrArg
+    (fun v ↦ Quotient.mk _ (⟨v, _⟩ : Σ _ : ((0 : x.GluingParam).glueDomain hr).V, OnePoint ℂ))
+    ((0 : x.GluingParam).cylinders_glueDomain_glueCylinderIndex hr i)
+
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {ρ₀ : ℝ} {κ : ℝ → ℝ}
   {i : Fin (x.domain.length + 1)} (Φ : ℝ × ℝ → F ≃L[ℝ] E) {r : ℝ≥0∞}
 

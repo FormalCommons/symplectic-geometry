@@ -6,11 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.NeckReadBack
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ZeroRepresentative
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
 public import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ChartW1p
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEnd
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.VectorField
 
 /-!
 # A cylinder component read in the centred coordinate of a node
@@ -50,6 +51,18 @@ continuous and differentiable almost everywhere there
 `GluingParam.ae_differentiableAt_cylinderNodeSection_comp_neckExp`), the other two conditions of
 `SymplecticGeometry.mem_anchoredEndSpace_iff`.
 
+At the gluing parameter `0`, let `e` be a branch whose source is the cylinder `i`, and `ξ` a
+function on the glued domain whose values at the points of the cylinder `i` are those of `u`
+(`ThickenedTrajectory.sobolevEvalL`, in the form of `Gluing/ZeroRepresentative.lean`). Write
+`m = GluingParam.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i`. Then the framed read-back
+`GluingParam.neckFrameSection hr Ψ ρ₀ e ξ` is `m u ∘ Complex.neckExp ρ₀` at every point `(s, t)`
+with `s ≥ 0` (`GluingParam.neckFrameSection_zero_eqOn_cylinderNodeSection`), and the value of `ξ`
+at the node point `GluingParam.endNode`, read in `Ψ`, is `m u 0`
+(`GluingParam.symm_apply_endNode_eq_cylinderNodeSection`). So the bound above bounds the anchored
+end norm of the framed read-back with that anchor
+(`GluingParam.exists_anchoredEndENorm_neckFrameSection_zero_le`), in particular for the function
+`GluingParam.sobolevGluedFieldZeroL` with the values of `u`.
+
 Following [Pardon2016], §C.4 and §C.6, the later steps use this to bound the cylinder side of a
 node of the glued domain.
 
@@ -66,6 +79,10 @@ node of the glued domain.
   reading is the change of frame applied to the continuous representative.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.exists_cylinderNodeSection_le`: the
   weak derivative on the disc and the bounds by `C ‖u‖`.
+* `GluingParam.neckFrameSection_zero_eqOn_cylinderNodeSection`:
+  at the gluing parameter `0`, the framed read-back agrees with the reading on the end.
+* `GluingParam.exists_anchoredEndENorm_neckFrameSection_zero_le`:
+  the anchored end bound of the framed read-back, anchored at the framed value at the node.
 
 ## References
 
@@ -221,9 +238,7 @@ theorem exists_cylinderNodeSection_le [FiniteDimensional ℝ F] (hr2 : 2 < r) (h
     A.isOpen_moebiusLogDomain (Matrix.GeneralLinearGroup.closedBall_subset_moebiusLogDomain he)
     A.contDiffOn_cylinderChart (A.injOn_cylinderChart he) hinv hU hsub hM
   refine ⟨C, hC, fun u ↦ ?_⟩
-  have hu : ‖u.1 i‖ₑ ≤ ‖u‖ₑ := by
-    simp only [← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal ((norm_le_pi_norm u.1 i).trans (norm_fst_le u))
+  have hu : ‖u.1 i‖ₑ ≤ ‖u‖ₑ := SobolevProduct.enorm_fst_apply_le u i
   have hm : (g.cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u) = fun w ↦
       g.cylinderNodeFrameChange hr Ψ κ e (Φ i) w
         (CylinderSobolev.continuousValue r (u.1 i) (A.cylinderChart w)) :=
@@ -248,6 +263,175 @@ theorem ae_differentiableAt_cylinderNodeSection_comp_neckExp [FiniteDimensional 
   exact ae_differentiableAt_comp_neckExp_of_hasWeakFDerivOn hρ₀ hr2
     ((g.continuousOn_cylinderNodeSection 𝒜 hr Ψ κ e Φ r i he
       (hM.continuousOn.mono hsub) u).mono ball_subset_closedBall) hD hDp.memLpLoc
+
+end GluingParam
+
+/-! ### The framed read-back at the gluing parameter `0` -/
+
+namespace GluingParam
+
+variable {𝒜} [CompleteSpace F] {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {r : ℝ≥0∞}
+  [Fact (1 ≤ r)] [Fact (2 < r)]
+  (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
+    (0 : x.GluingParam).deformDomain.centeredCoord (0 : x.GluingParam).deformDomain.specialVector
+    ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
+      (0 : x.GluingParam).nodeParam) r)
+  (Ψ : GluedCurve ((0 : x.GluingParam).glueDomain hr).data → F ≃L[ℝ] E)
+  {i : Fin (x.domain.length + 1)} {e : x.domain.Flag × Bool} {ρ₀ : ℝ}
+  {u : SobolevProduct F 𝒜 r} {ξ : GluedCurve ((0 : x.GluingParam).glueDomain hr).data → E}
+
+/-- **At the gluing parameter `0`, a function with the values of `u`, read in the frame `Ψ` over a
+centred coordinate, is the cylinder component read there**: let `e` be a branch whose source is
+the cylinder `x.domain.cylinders i`, and suppose that `(0 : x.GluingParam).sideMoebius e` sends
+the closed disc of radius `ρ₀` into `ℂ \ {0}`. Let `ξ` be a function on the glued domain whose
+value at each point `e^{2π(s + i t)}` of the cylinder `i` is the value of `u` there
+(`ThickenedTrajectory.sobolevEvalL`). Then at each point `z` over a centred coordinate `w` of the
+disc (`GluingParam.centeredIncl`), `(Ψ z)⁻¹ (ξ z)` is the reading
+`GluingParam.cylinderNodeSection` of the cylinder component of `u` at `w`. -/
+theorem symm_apply_centeredIncl_eq_cylinderNodeSection
+    (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
+    (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
+        (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    (hξ : ∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) =
+      sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u)
+    {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ₀) :
+    (Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm
+        (ξ ((0 : x.GluingParam).centeredIncl hr e w)) =
+      (0 : x.GluingParam).cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u w := by
+  have hz : (0 : x.GluingParam).centeredIncl hr e w =
+      TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i, ((Complex.cylinderExp
+          ((((0 : x.GluingParam).sideMoebius e).cylinderChart w).1,
+            ((((0 : x.GluingParam).sideMoebius e).cylinderChart w).2 : AddCircle (1 : ℝ))) : ℂ) :
+              OnePoint ℂ)⟩ := by
+    rw [centeredIncl_eq_mk, Matrix.GeneralLinearGroup.smul_coe_eq_cylinderExp_cylinderChart he hw,
+      glueIncl_cylinders_cylinderExp_zero, hsrc]
+  rw [cylinderNodeSection_apply, hz, hξ, sobolevEvalL_cylinderExp]
+
+/-- **At the gluing parameter `0`, the framed read-back to the side of a cylinder is the cylinder
+component**: under the hypotheses of
+`GluingParam.symm_apply_centeredIncl_eq_cylinderNodeSection`, with `0 ≤ ρ₀`, at every point
+`p = (s, t)` with `s ≥ 0` the framed read-back `GluingParam.neckFrameSection hr Ψ ρ₀ e ξ` is the
+reading `GluingParam.cylinderNodeSection` of the cylinder component of `u` at the centred
+coordinate `Complex.neckExp ρ₀ p`. -/
+theorem neckFrameSection_zero_eqOn_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
+    (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
+    (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
+        (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    (hξ : ∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) =
+      sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u) :
+    EqOn ((0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e ξ)
+      ((0 : x.GluingParam).cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u ∘ Complex.neckExp ρ₀)
+      {p | 0 ≤ p.1} := by
+  intro p hp
+  rw [neckFrameSection_apply, neckSide_eq_centeredIncl, Function.comp_apply]
+  exact symm_apply_centeredIncl_eq_cylinderNodeSection hr Ψ hsrc he hξ
+    (Complex.neckExp_mem_closedBall hρ₀ hp)
+
+/-- The framed read-back to the side of a cylinder at the gluing parameter `0` agrees
+`cylinderEndMeasure`-almost everywhere with the reading of the cylinder component on the end
+(`GluingParam.neckFrameSection_zero_eqOn_cylinderNodeSection`). -/
+theorem neckFrameSection_zero_ae_eq_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
+    (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
+    (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
+        (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    (hξ : ∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) =
+      sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u) :
+    (0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e ξ =ᵐ[cylinderEndMeasure]
+      (0 : x.GluingParam).cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u ∘ Complex.neckExp ρ₀ := by
+  rw [cylinderEndMeasure_def]
+  filter_upwards [ae_restrict_mem (measurableSet_Ici.prod measurableSet_Icc)] with p hp
+  exact neckFrameSection_zero_eqOn_cylinderNodeSection hr Ψ hρ₀ hsrc he hξ hp.1
+
+/-- **The anchor of the framed read-back is the reading at the node**: under the hypotheses of
+`GluingParam.symm_apply_centeredIncl_eq_cylinderNodeSection`, with `0 ≤ ρ₀`, the value of `ξ` at
+the node point `GluingParam.endNode` of the side of `e`, read in the frame `Ψ`, is the reading of
+the cylinder component of `u` at the centred coordinate `0`. -/
+theorem symm_apply_endNode_eq_cylinderNodeSection (hρ₀ : 0 ≤ ρ₀)
+    (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
+    (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
+        (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    (hξ : ∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) =
+      sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u) :
+    (Ψ ((0 : x.GluingParam).endNode hr e)).symm (ξ ((0 : x.GluingParam).endNode hr e)) =
+      (0 : x.GluingParam).cylinderNodeSection 𝒜 hr Ψ κ e Φ r i u 0 := by
+  rw [endNode_eq_centeredIncl]
+  exact symm_apply_centeredIncl_eq_cylinderNodeSection hr Ψ hsrc he hξ (mem_closedBall_self hρ₀)
+
+/-- **The anchored end bound of the framed read-back to the side of a cylinder at the gluing
+parameter `0`**: let `2 < r < ∞`, `ρ₀ > 0`, let `e` be a branch whose source is the cylinder
+`x.domain.cylinders i`, let `(0 : x.GluingParam).sideMoebius e` send the closed disc of radius
+`ρ₀` into `ℂ \ {0}`, and let the change of frame `GluingParam.cylinderNodeFrameChange` be `C¹` on
+an open set that contains the disc. Then there is `C < ∞` such that for every `u` of the weighted
+product and every function `ξ` on the glued domain whose value at each point `e^{2π(s + i t)}` of
+the cylinder `i` is the value of `u` there, the anchored end norm with weight `e^{(1 - 2/r) s}`
+of the framed read-back `GluingParam.neckFrameSection hr Ψ ρ₀ e ξ`, anchored at the value of `ξ`
+at the node point `GluingParam.endNode` read in `Ψ`, is at most `C ‖u‖`. -/
+theorem exists_anchoredEndENorm_neckFrameSection_zero_le [FiniteDimensional ℝ F] (hrt : r ≠ ⊤)
+    (hρ₀ : 0 < ρ₀)
+    (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
+    (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
+        (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    {U : Set ℂ} (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U)
+    (hM : ContDiffOn ℝ 1 ((0 : x.GluingParam).cylinderNodeFrameChange hr Ψ κ e (Φ i)) U) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ (u : SobolevProduct F 𝒜 r)
+      (ξ : GluedCurve ((0 : x.GluingParam).glueDomain hr).data → E),
+      (∀ q : ℝ × ℝ, ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+          ⟨x.domain.cylinders i,
+            ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩) =
+        sobolevEvalL Φ 𝒜 κ r ⟨x.domain.cylinders i,
+          ((Complex.cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ u) →
+      anchoredEndENorm r (1 - 2 / r.toReal)
+        ((Ψ ((0 : x.GluingParam).endNode hr e)).symm (ξ ((0 : x.GluingParam).endNode hr e)))
+        ((0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e ξ) ≤ C * ‖u‖ₑ := by
+  obtain ⟨C, hC, hbd⟩ := (0 : x.GluingParam).exists_cylinderNodeSection_le 𝒜 hr Ψ κ e Φ r i he
+    Fact.out hrt hρ₀ hU hsub hM
+  refine ⟨C, hC, fun u ξ hξ ↦ ?_⟩
+  rw [symm_apply_endNode_eq_cylinderNodeSection hr Ψ hρ₀.le hsrc he hξ,
+    anchoredEndENorm_congr_of_eqOn _ fun _ hp ↦
+      neckFrameSection_zero_eqOn_cylinderNodeSection hr Ψ hρ₀.le hsrc he hξ
+        (mem_ofPred.2 (mem_ofPred.1 hp).le)]
+  exact (hbd u).2.2
+
+/-- **The anchored end bound for the function with the values of `u`**:
+`GluingParam.exists_anchoredEndENorm_neckFrameSection_zero_le` for the function
+`GluingParam.sobolevGluedFieldZeroL` of `u` in `x.sobolevDomain Φ 𝒜 κ r`, which has the values of
+`u` at the points of the cylinders with no further hypothesis. -/
+theorem exists_anchoredEndENorm_neckFrameSection_sobolevGluedFieldZeroL_le [FiniteDimensional ℝ F]
+    (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀)
+    (hsrc : (serreGraph (0 : x.GluingParam).deformDomain.data).src e = x.domain.cylinders i)
+    (he : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ OnePoint.infty ∧
+        (0 : x.GluingParam).sideMoebius e • (w : OnePoint ℂ) ≠ ((0 : ℂ) : OnePoint ℂ))
+    {U : Set ℂ} (hU : IsOpen U) (hsub : closedBall 0 ρ₀ ⊆ U)
+    (hM : ContDiffOn ℝ 1 ((0 : x.GluingParam).cylinderNodeFrameChange hr Ψ κ e (Φ i)) U) :
+    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u ∈ sobolevDomain Φ 𝒜 κ r,
+      anchoredEndENorm r (1 - 2 / r.toReal)
+        ((Ψ ((0 : x.GluingParam).endNode hr e)).symm
+          (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u ((0 : x.GluingParam).endNode hr e)))
+        ((0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u)) ≤
+          C * ‖u‖ₑ := by
+  obtain ⟨C, hC, hbd⟩ :=
+    exists_anchoredEndENorm_neckFrameSection_zero_le (𝒜 := 𝒜) hr Ψ hrt hρ₀ hsrc he hU hsub hM
+  exact ⟨C, hC, fun u hu ↦ hbd u _ fun _ ↦ sobolevGluedFieldZeroL_glueIncl hr hu
+    (x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _))⟩
 
 end GluingParam
 

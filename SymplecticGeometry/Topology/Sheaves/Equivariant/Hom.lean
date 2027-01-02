@@ -82,7 +82,13 @@ functorial in `φ`.
   inclusions of invariant subsets `Z` and `Z'`, and a map `q : Z ⟶ Z'`; and their case
   `IsHom.restrict_pullbackCompIsoOfComm_hom_app` and `IsHom.restrict_pullbackCompIsoOfComm_inv_app`
   for the square that identifies the restriction to `p ⁻¹' Z` of a pullback along `p` with the
-  pullback of the restriction to `Z`.
+  pullback of the restriction to `Z`. Their open-set forms, for the restrictions
+  `EquivariantStructure.restrictOpen` to opens `V` and `V'` and the restriction
+  `V.ofHomRestrictPreimage p` of `p` to the preimage of `V`, are
+  `IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm`,
+  `IsHom.restrictOpen_pullbackCompIsoOfComm_inv_app_of_comm`,
+  `IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app` and
+  `IsHom.restrictOpen_pullbackCompIsoOfComm_inv_app`.
 * `SymplecticGeometry.EquivariantStructure.isHom_id_iff`: the identity is equivariant from one
   structure to another exactly when they are equal.
 * `SymplecticGeometry.EquivariantStructure.isHom_of_subsingleton`: for a subsingleton monoid,
@@ -846,6 +852,73 @@ theorem IsHom.restrict_pullbackCompIsoOfComm_inv_app :
       ((Sheaf.pullbackCompIsoOfComm _ (ofHom_subtypeVal_comp p (Set.mapsTo_preimage p Z))).inv.app
         F') :=
   IsHom.restrict_pullbackCompIsoOfComm_inv_app_of_comm hp e' _ hZ _
+
+
+/-- The open-set form of `IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm`: let `V` and `V'`
+be opens of `Y` and `Y'` that the actions map into themselves, and let `q : V ⟶ V'` commute with
+`p` and the inclusions `V.ofHomVal` and `V'.ofHomVal`, so that `q` is equivariant along `π` for
+the restricted actions (`TopologicalSpace.Opens.restrictAction_comp_apply_of_comm`). The
+identification `TopCat.Sheaf.pullbackCompIsoOfComm` of this square, from the restriction to `V`
+of `p^* F'` to the pullback along `q` of the restriction of `F'` to `V'`, is equivariant: from the
+restriction `EquivariantStructure.restrictOpen` of the structure of `p^* F'` to the pullback along
+`q` of the restricted structure of `F'`, restricted along `π`. -/
+theorem IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm {V : Opens Y}
+    (hV : ∀ g, Set.MapsTo (ρ g) V V) {V' : Opens Y'} (hV' : ∀ g, Set.MapsTo (ρ' g) V' V')
+    {q : TopCat.of V ⟶ TopCat.of V'} (w : V.ofHomVal ≫ p = q ≫ V'.ofHomVal) :
+    IsHom (((e'.comap π).pullback p hp).restrictOpen V hV)
+      (((e'.restrictOpen V' hV').comap π).pullback q
+        (Opens.restrictAction_comp_apply_of_comm hp hV hV' w))
+      ((Sheaf.pullbackCompIsoOfComm _ w).hom.app F') := by
+  rw [restrictOpen_def, restrictOpen_def]
+  exact IsHom.pullbackCompIsoOfComm_hom_app_comap_pullback (e'' := e')
+    (Opens.ofHomVal_restrictAction ρ V hV) hp
+    (Opens.restrictAction_comp_apply_of_comm hp hV hV' w)
+    (Opens.ofHomVal_restrictAction ρ' V' hV') w
+
+/-- The inverse of the identification of
+`IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm`, from the pullback along `q : V ⟶ V'`
+of the restriction of `F'` to the open `V'` to the restriction to the open `V` of `p^* F'`, is
+equivariant. -/
+theorem IsHom.restrictOpen_pullbackCompIsoOfComm_inv_app_of_comm {V : Opens Y}
+    (hV : ∀ g, Set.MapsTo (ρ g) V V) {V' : Opens Y'} (hV' : ∀ g, Set.MapsTo (ρ' g) V' V')
+    {q : TopCat.of V ⟶ TopCat.of V'} (w : V.ofHomVal ≫ p = q ≫ V'.ofHomVal) :
+    IsHom (((e'.restrictOpen V' hV').comap π).pullback q
+        (Opens.restrictAction_comp_apply_of_comm hp hV hV' w))
+      (((e'.comap π).pullback p hp).restrictOpen V hV)
+      ((Sheaf.pullbackCompIsoOfComm _ w).inv.app F') :=
+  IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm _ w).app F')
+    (IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm hp e' hV hV' w)
+
+variable (V : Opens Y') (hV : ∀ g, Set.MapsTo (ρ' g) V V)
+
+/-- The open-set form of `IsHom.restrict_pullbackCompIsoOfComm_hom_app`: let `V` be an open of
+`Y'` that the action maps into itself. The identification `TopCat.Sheaf.pullbackCompIsoOfComm`,
+for the square `TopologicalSpace.Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp`, of the
+restriction to the open `(Opens.map p).obj V` of `p^* F'` with the pullback along
+`V.ofHomRestrictPreimage p` of the restriction of `F'` to `V` is equivariant: from the
+restriction `EquivariantStructure.restrictOpen` of the structure of `p^* F'` to the pullback of
+the restricted structure of `F'`, restricted along `π`. This is the case of
+`IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm` for that square. -/
+theorem IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app :
+    IsHom (((e'.comap π).pullback p hp).restrictOpen ((Opens.map p).obj V)
+        (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hV (π g))))
+      (((e'.restrictOpen V hV).comap π).pullback _
+        (Opens.ofHomRestrictPreimage_restrictAction_comp_apply hp V hV))
+      ((Sheaf.pullbackCompIsoOfComm _
+        (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp p V)).hom.app F') :=
+  IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app_of_comm hp e' _ hV _
+
+/-- The inverse of the identification of `IsHom.restrictOpen_pullbackCompIsoOfComm_hom_app`, from
+the pullback along `V.ofHomRestrictPreimage p` of the restriction of `F'` to the open `V` to the
+restriction to the open `(Opens.map p).obj V` of `p^* F'`, is equivariant. -/
+theorem IsHom.restrictOpen_pullbackCompIsoOfComm_inv_app :
+    IsHom (((e'.restrictOpen V hV).comap π).pullback _
+        (Opens.ofHomRestrictPreimage_restrictAction_comp_apply hp V hV))
+      (((e'.comap π).pullback p hp).restrictOpen ((Opens.map p).obj V)
+        (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hV (π g))))
+      ((Sheaf.pullbackCompIsoOfComm _
+        (Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp p V)).inv.app F') :=
+  IsHom.restrictOpen_pullbackCompIsoOfComm_inv_app_of_comm hp e' _ hV _
 
 end RestrictPullback
 

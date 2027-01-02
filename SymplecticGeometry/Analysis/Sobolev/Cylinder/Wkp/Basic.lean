@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.SmoothTestSection
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.LinearAlgebra.Basis.Fin
@@ -14,6 +15,7 @@ import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
+import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Analysis.Sobolev.SmoothCutoff
 
 /-!
@@ -24,19 +26,14 @@ fibre `F` over the cylinder `ℝ × S¹`, with `k` derivatives in `Lᵖ`, repres
 `ℝ × [0, 1]`. As Tau Ceti's `TauCeti.CylinderSobolev.W1p` is for one derivative, it is a closure
 of jets of test sections in `Lᵖ` of the strip, now with the iterated jet
 `z ↦ (D⁰ ξ z, …, Dᵏ ξ z)` in place of `(ξ, ∂ₛ ξ, ∂ₜ ξ)`. For `1 ≤ p < ∞` it is the completion of
-the test sections in the `W^{k,p}` norm.
+the test sections in the `W^{k,p}` norm. The test sections here are the smooth ones,
+`SymplecticGeometry.CylinderSobolev.smoothTestSection F`.
 
 ## Main definitions
 
-* `SymplecticGeometry.CylinderSobolev.smoothTestSection F`: smooth maps `ℝ × ℝ → F`, of period
-  one in `t`, vanishing for `|s|` large. They are test sections in Tau Ceti's sense
-  (`smoothTestSection_le_testSection`), and so is each `z ↦ Dʲ ξ z v`
-  (`iteratedFDeriv_apply_mem_smoothTestSection`). In the namespace `TauCeti.CylinderSobolev`,
-  every test section lies in every `Lᵖ` of the strip
-  (`memLp_stripMeasure_of_mem_testSection`) and its iterated derivatives vanish for `|s|` large
-  (`exists_iteratedFDeriv_eq_zero_of_mem_testSection`). For every `1 ≤ p ≤ ∞`, the value map of
-  Tau Ceti's `W1p` agrees with its value map on the strip (`valueL_eq_strip_toStripW1p`), so it
-  is injective (`valueL_injective'`).
+* In the namespace `TauCeti.CylinderSobolev`, for every `1 ≤ p ≤ ∞`, the value map of Tau Ceti's
+  `W1p` agrees with its value map on the strip (`valueL_eq_strip_toStripW1p`), so it is
+  injective (`valueL_injective'`).
 * `SymplecticGeometry.CylinderSobolev.IteratedJet F k`, the fibre
   `∀ j : Fin (k + 1), ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ ℝ × ℝ) F`, and
   `iteratedJet k ξ z`, the iterated jet of `ξ` at `z`, which lies in every `Lᵖ` of the strip for a
@@ -63,7 +60,7 @@ the test sections in the `W^{k,p}` norm.
   to the class of its iterated jet (`iteratedJetLp_apply`).
 * `Wkp.denseRange_toLpL`: for `1 ≤ p < ∞`, the values of the elements of `W^{k,p}` are dense in
   `Lᵖ(ℝ × [0, 1], F)`, since they include the classes of the smooth test sections, which are
-  dense by `TauCeti.StripSobolev.dense_contDiff_periodic_eventually_eq_zero`.
+  dense by `SymplecticGeometry.CylinderSobolev.denseRange_toLp_smoothTestSection`.
 
 ## Proof
 
@@ -74,9 +71,6 @@ vanishes on all tuples of basis vectors, hence vanishes
 (`Module.Basis.ext_multilinear`). The other injectivity statements follow, since the value of
 `W^{1,p}` composed with `firstOrderL` is `toLpL`, and `toLpL` factors through `lowerOrderL`.
 
-The definition of `smoothTestSection` and the periodicity of the derivatives in
-`iteratedFDeriv_apply_mem_smoothTestSection` follow Tau Ceti's
-`TauCeti.CylinderSobolev.testSection` and `TauCeti.CylinderSobolev.jet_add_one_of_periodic`.
 `valueL_eq_strip_toStripW1p` and `valueL_injective'` follow Tau Ceti's proofs of
 `TauCeti.CylinderSobolev.valueL_eq_strip` and `TauCeti.CylinderSobolev.valueL_injective`, the case
 `p = 2`, through the injective inclusion `TauCeti.CylinderSobolev.toStripW1p` and
@@ -104,25 +98,7 @@ open scoped ENNReal
 
 namespace TauCeti.CylinderSobolev
 
-variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ξ : ℝ × ℝ → V}
-
-/-- The iterated derivatives of a test section vanish for `|s|` large. -/
-theorem exists_iteratedFDeriv_eq_zero_of_mem_testSection (hξ : ξ ∈ testSection V) :
-    ∃ R, ∀ z : ℝ × ℝ, R < |z.1| → ∀ j, iteratedFDeriv ℝ j ξ z = 0 := by
-  obtain ⟨-, -, R, hR⟩ := mem_testSection_iff.1 hξ
-  refine ⟨R, fun z hz j ↦ ?_⟩
-  have hU : {w : ℝ × ℝ | R < |w.1|} ∈ 𝓝 z :=
-    (isOpen_lt continuous_const (continuous_abs.comp continuous_fst)).mem_nhds hz
-  have h : ξ =ᶠ[𝓝 z] fun _ ↦ 0 :=
-    Filter.eventually_of_mem hU fun w (hw : R < |w.1|) ↦ hR w.1 w.2 hw.le
-  rw [(h.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_fun_zero]
-
-/-- A test section lies in every `Lᵖ` of the strip. -/
-theorem memLp_stripMeasure_of_mem_testSection (hξ : ξ ∈ testSection V) (q : ℝ≥0∞) :
-    MemLp ξ q stripMeasure := by
-  obtain ⟨hξc, -, R, hR⟩ := mem_testSection_iff.1 hξ
-  exact TauCeti.StripSobolev.memLp_stripMeasure_of_continuous hξc.continuous
-    (fun z hz ↦ hR z.1 z.2 hz.le) q
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 section ValueL
 
@@ -149,69 +125,13 @@ end ValueL
 
 end TauCeti.CylinderSobolev
 
-open TauCeti.CylinderSobolev (exists_iteratedFDeriv_eq_zero_of_mem_testSection
-  memLp_stripMeasure_of_mem_testSection)
+open TauCeti.CylinderSobolev (exists_iteratedFDeriv_eq_zero_of_mem_testSection)
 
 namespace SymplecticGeometry.CylinderSobolev
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-! ### Smooth test sections -/
-
-variable (F) in
-/-- The smooth test sections of the trivial bundle with fibre `F` over the cylinder: smooth maps
-`ξ : ℝ × ℝ → F` of period one in `t` that vanish for `|s|` large. -/
-def smoothTestSection : Submodule ℝ (ℝ × ℝ → F) where
-  carrier := {ξ | ContDiff ℝ (⊤ : ℕ∞) ξ ∧ (∀ s t, ξ (s, t + 1) = ξ (s, t)) ∧
-    ∃ R, ∀ s t, R ≤ |s| → ξ (s, t) = 0}
-  zero_mem' := ⟨contDiff_const, fun _ _ ↦ rfl, 0, fun _ _ _ ↦ rfl⟩
-  add_mem' := by
-    rintro ξ η ⟨hξ, hξp, R, hR⟩ ⟨hη, hηp, R', hR'⟩
-    refine ⟨hξ.add hη, fun s t ↦ by simp [hξp, hηp], max R R', fun s t hs ↦ ?_⟩
-    simp [hR s t ((le_max_left _ _).trans hs), hR' s t ((le_max_right _ _).trans hs)]
-  smul_mem' := by
-    rintro c ξ ⟨hξ, hξp, R, hR⟩
-    exact ⟨contDiff_const.smul hξ, fun s t ↦ by simp [hξp], R, fun s t hs ↦ by simp [hR s t hs]⟩
-
-/-- Membership in the smooth test sections. -/
-theorem mem_smoothTestSection_iff {ξ : ℝ × ℝ → F} : ξ ∈ smoothTestSection F ↔
-    ContDiff ℝ (⊤ : ℕ∞) ξ ∧ (∀ s t, ξ (s, t + 1) = ξ (s, t)) ∧ ∃ R, ∀ s t, R ≤ |s| → ξ (s, t) = 0 :=
-  Iff.rfl
-
 variable {ξ : ℝ × ℝ → F}
-
-/-- A smooth test section is a test section in Tau Ceti's sense, of class `C²`. -/
-theorem smoothTestSection_le_testSection : smoothTestSection F ≤ testSection F :=
-  fun _ ⟨hξ, hξp, hR⟩ ↦ mem_testSection_iff.2 ⟨contDiff_infty.1 hξ 2, hξp, hR⟩
-
-/-- A smooth test section is of class `Cⁿ` for every `n : ℕ`. -/
-theorem contDiff_of_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) (n : ℕ) :
-    ContDiff ℝ n ξ :=
-  contDiff_infty.1 hξ.1 n
-
-/-- A smooth test section lies in every `Lᵖ` of the strip. -/
-theorem memLp_of_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) (q : ℝ≥0∞) :
-    MemLp ξ q stripMeasure :=
-  memLp_stripMeasure_of_mem_testSection (smoothTestSection_le_testSection hξ) q
-
-/-- **The derivatives of a smooth test section, at fixed vectors, are smooth test sections.** -/
-theorem iteratedFDeriv_apply_mem_smoothTestSection (hξ : ξ ∈ smoothTestSection F) (j : ℕ)
-    (v : Fin j → ℝ × ℝ) : (fun z ↦ iteratedFDeriv ℝ j ξ z v) ∈ smoothTestSection F := by
-  obtain ⟨R, hR⟩ :=
-    exists_iteratedFDeriv_eq_zero_of_mem_testSection (smoothTestSection_le_testSection hξ)
-  refine ⟨?_, fun s t ↦ ?_, R + 1, fun s t hs ↦ ?_⟩
-  · exact (ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ ℝ × ℝ) F v).contDiff.comp
-      (contDiff_infty.2 fun n ↦
-        (contDiff_of_mem_smoothTestSection hξ (n + j)).iteratedFDeriv_right (by norm_cast))
-  · dsimp only
-    have hper : (fun z ↦ ξ (z + ((0 : ℝ), (1 : ℝ)))) = ξ :=
-      funext fun ⟨s, t⟩ ↦ by simpa using hξ.2.1 s t
-    have h := iteratedFDeriv_comp_add_right (𝕜 := ℝ) (f := ξ) j ((0 : ℝ), (1 : ℝ)) (s, t)
-    rw [hper] at h
-    simp only [Prod.mk_add_mk, add_zero] at h
-    rw [← h]
-  · dsimp only
-    rw [hR (s, t) (by simp only; linarith) j, zero_apply]
 
 /-! ### Iterated jets -/
 
@@ -248,6 +168,43 @@ theorem iteratedJet_smul {k : ℕ} (c : ℝ) (hξ : ContDiff ℝ k ξ) :
 /-- The iterated jet of order `k` of a `Cᵏ` map is continuous. -/
 theorem continuous_iteratedJet {k : ℕ} (hξ : ContDiff ℝ k ξ) : Continuous (iteratedJet k ξ) :=
   continuous_pi fun j ↦ hξ.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 j.isLt)
+
+/-- The iterated jet of a map of period one in `t` has period one in `t`. -/
+theorem iteratedJet_add_one_of_periodic (k : ℕ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
+    (s t : ℝ) : iteratedJet k ξ (s, t + 1) = iteratedJet k ξ (s, t) := by
+  have hP : Function.Periodic ξ ((0 : ℝ), (1 : ℝ)) := fun ⟨a, b⟩ ↦ by simpa using hper a b
+  exact funext fun j ↦ by simpa using hP.iteratedFDeriv (𝕜 := ℝ) j (s, t)
+
+/-- For `l ≤ k`, the `l`-th derivative of `ξ` at `z` is bounded by the iterated jet of order `k`
+at `z`. -/
+theorem norm_iteratedFDeriv_le_norm_iteratedJet {k l : ℕ} (hl : l ≤ k) (z : ℝ × ℝ) :
+    ‖iteratedFDeriv ℝ l ξ z‖ ≤ ‖iteratedJet k ξ z‖ := by
+  simpa using norm_le_pi_norm (iteratedJet k ξ z) ⟨l, Nat.lt_succ_of_le hl⟩
+
+/-- The first jet `(ξ z, Dξ z)` has the larger of the norms of `ξ z` and `Dξ z` as its norm. -/
+theorem norm_iteratedJet_one (z : ℝ × ℝ) :
+    ‖iteratedJet 1 ξ z‖ = max ‖ξ z‖ ‖fderiv ℝ ξ z‖ := by
+  refine le_antisymm ((pi_norm_le_iff_of_nonneg (by positivity)).2 fun j ↦ ?_)
+    (max_le (by simpa using norm_iteratedFDeriv_le_norm_iteratedJet (ξ := ξ) zero_le_one z)
+      (by simpa [norm_iteratedFDeriv_one] using
+        norm_iteratedFDeriv_le_norm_iteratedJet (ξ := ξ) (k := 1) le_rfl z))
+  fin_cases j
+  · simp
+  · simp [norm_iteratedFDeriv_one]
+
+/-- The iterated jet of order `k` is bounded by the iterated jet of order `k + 1`. -/
+theorem norm_iteratedJet_le_norm_iteratedJet_succ (k : ℕ) (z : ℝ × ℝ) :
+    ‖iteratedJet k ξ z‖ ≤ ‖iteratedJet (k + 1) ξ z‖ :=
+  (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j ↦ by
+    simpa using norm_iteratedFDeriv_le_norm_iteratedJet (k := k + 1) (by omega) z
+
+/-- The iterated jet of order `k` of the derivative `Dξ` is bounded by the iterated jet of order
+`k + 1` of `ξ`. -/
+theorem norm_iteratedJet_fderiv_le (k : ℕ) (z : ℝ × ℝ) :
+    ‖iteratedJet k (fderiv ℝ ξ) z‖ ≤ ‖iteratedJet (k + 1) ξ z‖ :=
+  (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j ↦ by
+    simpa [norm_iteratedFDeriv_fderiv] using
+      norm_iteratedFDeriv_le_norm_iteratedJet (ξ := ξ) (k := k + 1) (l := j + 1) (by omega) z
 
 /-- The iterated jet of a smooth test section lies in every `Lᵖ` of the strip. -/
 theorem memLp_iteratedJet (hξ : ξ ∈ smoothTestSection F) (k : ℕ) (p : ℝ≥0∞) :
@@ -374,7 +331,8 @@ theorem toLp_iteratedJet_mem_Wkp (hpt : p ≠ ∞) (hξ : ContDiff ℝ (⊤ : �
   choose B hB using hB
   set η : ℕ → ℝ × ℝ → F := fun n w ↦ χ (((n : ℝ) + 1)⁻¹ • w) • ξ w with hη
   have hmem (n : ℕ) : η n ∈ smoothTestSection F := by
-    refine ⟨(hχ.comp (contDiff_const_smul _)).smul hξ, fun s t ↦ by simp [hη, hχ_def, hper],
+    refine mem_smoothTestSection_iff.2 ⟨(hχ.comp (contDiff_const_smul _)).smul hξ,
+      fun s t ↦ by simp [hη, hχ_def, hper],
       2 * (n + 1), fun s t hs ↦ ?_⟩
     have h0 : φ (((n : ℝ) + 1)⁻¹ * s) = 0 := by
       refine φ.zero_of_le_dist ?_
@@ -803,11 +761,9 @@ theorem firstOrderL_injective [CompleteSpace F] : Function.Injective (firstOrder
 /-- **The value map of `W^{k,p}` has dense range** in `Lᵖ(ℝ × [0, 1], F)` for `1 ≤ p < ∞`: its
 range contains the classes of the smooth test sections, which are dense. -/
 theorem denseRange_toLpL (hp : p ≠ ⊤) : DenseRange (toLpL F p k) := by
-  refine (TauCeti.StripSobolev.dense_contDiff_periodic_eventually_eq_zero hp).mono ?_
-  rintro f ⟨g, hfg, hg, hgp, R, hR⟩
-  refine ⟨toWkp p k ⟨g, hg, hgp, R, fun s t hs ↦ hR (s, t) hs⟩, ?_⟩
-  rw [toLpL_toWkp]
-  exact Lp.ext ((MemLp.coeFn_toLp _).trans hfg.symm)
+  refine (denseRange_toLp_smoothTestSection hp).mono ?_
+  rintro _ ⟨ξ, rfl⟩
+  exact ⟨toWkp p k ξ, toLpL_toWkp ξ⟩
 
 end Wkp
 
