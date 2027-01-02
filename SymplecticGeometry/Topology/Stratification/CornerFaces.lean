@@ -17,10 +17,11 @@ import TauCeti.Topology.Stratification.Dimension
 /-!
 # Two faces meeting along a corner of codimension two
 
-Let `B` be a topological manifold of dimension `d` without boundary inside a space `X`, and let
-`(F, bF)` and `(F', bF')` be manifolds with boundary of the same dimension `d` contained in `B`:
-the two faces at a corner `C ⊆ bF ∩ bF'`. Suppose that near a point `y` the two faces cover `B`
-and meet only in `C`.
+Let `(B, bB)` be a `d`-dimensional topological manifold with boundary inside a space `X`, and
+let `(F, bF)` and `(F', bF')` be manifolds with boundary of the same dimension `d` contained in
+`B`: the two faces at a corner `C ⊆ bF ∩ bF'`. Suppose that near a point `y` the two faces cover
+`B` and meet only in `C`, and that no point near `y` lies in `bB`, so that near `y` the
+manifold `B` has no boundary.
 
 If `F'` is locally closed at `y`, then near `y` every boundary point of `F` lies in `F'`
 (`TauCeti.IsManifoldBoundaryPair.eventually_mem_of_mem_boundary`). Indeed, a boundary point `x`
@@ -66,18 +67,18 @@ namespace TauCeti
 
 namespace IsManifoldBoundaryPair
 
-variable {X : Type*} [TopologicalSpace X] {B F bF F' bF' C : Set X} {d : ℤ} {y : X}
+variable {X : Type*} [TopologicalSpace X] {B bB F bF F' bF' C : Set X} {d : ℤ} {y : X}
 
-/-- **Boundary points of one face lie in the other face.** Let `B` be a manifold of dimension `d`
-without boundary and `(F, bF)` a manifold with boundary of dimension `d` with `F ⊆ B`. If near `y`
-every point of `B` lies in `F` or in a set `F'` that is locally closed at `y`, then near `y` every
-point of `bF` lies in `F'`. -/
-theorem eventually_mem_of_mem_boundary (hB : IsManifoldBoundaryPair B ∅ d)
+/-- **Boundary points of one face lie in the other face.** Let `(B, bB)` be a manifold with
+boundary of dimension `d` and `(F, bF)` a manifold with boundary of dimension `d` with `F ⊆ B`.
+If near `y` no point lies in `bB`, and every point of `B` lies in `F` or in a set `F'` that is
+locally closed at `y`, then near `y` every point of `bF` lies in `F'`. -/
+theorem eventually_mem_of_mem_boundary (hB : IsManifoldBoundaryPair B bB d)
     (hF : IsManifoldBoundaryPair F bF d) (hFB : F ⊆ B) (hF' : IsLocallyClosedAt F' y)
-    (hcover : ∀ᶠ x in 𝓝 y, x ∈ B → x ∈ F ∪ F') :
+    (hbB : ∀ᶠ x in 𝓝 y, x ∉ bB) (hcover : ∀ᶠ x in 𝓝 y, x ∈ B → x ∈ F ∪ F') :
     ∀ᶠ x in 𝓝 y, x ∈ bF → x ∈ F' := by
-  filter_upwards [isLocallyClosedAt_iff_coborder_mem_nhds.1 hF', hcover.eventually_nhds]
-    with x hxF' hx hxbF
+  filter_upwards [isLocallyClosedAt_iff_coborder_mem_nhds.1 hF', hcover.eventually_nhds, hbB]
+    with x hxF' hx hxbB hxbF
   by_contra hxF
   -- Near `x`, the points of `B` avoid the closure of `F'`, so they lie in `F`.
   have hx' : x ∉ closure F' := by
@@ -87,28 +88,32 @@ theorem eventually_mem_of_mem_boundary (hB : IsManifoldBoundaryPair B ∅ d)
     rw [mem_nhdsWithin_iff_eventually]
     filter_upwards [hx, isClosed_closure.isOpen_compl.mem_nhds hx'] with z hz hzF' hzB
     exact (hz hzB).resolve_right fun h ↦ hzF' (subset_closure h)
-  exact (hB.notMem_and_diff_mem_nhdsWithin hF (hFB (hF.subset hxbF)) (notMem_empty x) hFx).1 hxbF
+  exact (hB.notMem_and_diff_mem_nhdsWithin hF (hFB (hF.subset hxbF)) hxbB hFx).1 hxbF
 
 /-- **Near a corner of codimension two, the boundaries of the two faces agree and the faces are
-closed.** In a Hausdorff space, let `B` be a manifold of dimension `d` without boundary, and
+closed.** In a Hausdorff space, let `(B, bB)` be a manifold with boundary of dimension `d`, and
 `(F, bF)`, `(F', bF')` manifolds with boundary of dimension `d` contained in `B`, with
-`C ⊆ bF ∩ bF'`. Let `y ∈ C` have a neighbourhood `W` with `W ∩ B ⊆ F ∪ F'` and
-`W ∩ F ∩ F' ⊆ C`. Then inside every neighbourhood `N` of `y` there is an open neighbourhood `U` of
-`y` such that `bF ∩ U = C ∩ U = bF' ∩ U`, `U ∩ F ∩ F' ⊆ C`, and `F` and `F'` are closed in `U`. -/
-theorem exists_isOpen_boundary_inter_eq [T2Space X] (hB : IsManifoldBoundaryPair B ∅ d)
+`C ⊆ bF ∩ bF'`. Let `y ∈ C` have a neighbourhood `W` with `W ∩ B ⊆ F ∪ F'`,
+`W ∩ F ∩ F' ⊆ C` and `W ∩ bB = ∅`. Then inside every neighbourhood `N` of `y` there is an open
+neighbourhood `U` of `y` such that `bF ∩ U = C ∩ U = bF' ∩ U`, `U ∩ F ∩ F' ⊆ C`, and `F` and
+`F'` are closed in `U`. -/
+theorem exists_isOpen_boundary_inter_eq [T2Space X] (hB : IsManifoldBoundaryPair B bB d)
     (hF : IsManifoldBoundaryPair F bF d) (hF' : IsManifoldBoundaryPair F' bF' d) (hFB : F ⊆ B)
     (hF'B : F' ⊆ B) (hCF : C ⊆ bF) (hCF' : C ⊆ bF') (hy : y ∈ C) {W : Set X} (hW : W ∈ 𝓝 y)
-    (hWB : W ∩ B ⊆ F ∪ F') (hWC : W ∩ F ∩ F' ⊆ C) {N : Set X} (hN : N ∈ 𝓝 y) :
+    (hWB : W ∩ B ⊆ F ∪ F') (hWC : W ∩ F ∩ F' ⊆ C) (hWbB : W ∩ bB = ∅) {N : Set X}
+    (hN : N ∈ 𝓝 y) :
     ∃ U, IsOpen U ∧ y ∈ U ∧ U ⊆ N ∧ bF ∩ U = C ∩ U ∧ bF' ∩ U = C ∩ U ∧ U ∩ F ∩ F' ⊆ C ∧
       IsClosed (U ↓∩ F) ∧ IsClosed (U ↓∩ F') := by
   have hyF : y ∈ F := hF.subset (hCF hy)
   have hyF' : y ∈ F' := hF'.subset (hCF' hy)
   have hcover : ∀ᶠ x in 𝓝 y, x ∈ B → x ∈ F ∪ F' :=
     mem_of_superset hW fun x hxW hxB ↦ hWB ⟨hxW, hxB⟩
+  have hbB : ∀ᶠ x in 𝓝 y, x ∉ bB :=
+    mem_of_superset hW fun x hxW hxbB ↦ hWbB.subset ⟨hxW, hxbB⟩
   have h₁ := hB.eventually_mem_of_mem_boundary hF hFB (hF'.isLocallyClosed.isLocallyClosedAt hyF')
-    hcover
+    hbB hcover
   have h₂ := hB.eventually_mem_of_mem_boundary hF' hF'B (hF.isLocallyClosed.isLocallyClosedAt hyF)
-    (by simpa only [union_comm] using hcover)
+    hbB (by simpa only [union_comm] using hcover)
   obtain ⟨V₁, hV₁, hV₁F'⟩ := h₁.exists_mem
   obtain ⟨V₂, hV₂, hV₂F⟩ := h₂.exists_mem
   have hcobF : coborder F ∈ 𝓝 y :=
@@ -173,24 +178,27 @@ private theorem isOpen_diff_of_isCollar {U D : Set X} (hUo : IsOpen U) {hDF : D 
     · exact congrArg Subtype.val (hc.apply_eq_of_coe_eq_zero rfl)
 
 /-- **Near a corner of codimension two, the corner is bicollared in the base, with its halves on
-the two faces.** In a Hausdorff space, let `B` be a manifold of dimension `d` without boundary,
-and `(F, bF)`, `(F', bF')` manifolds with boundary of dimension `d` contained in `B`, with
-`C ⊆ bF ∩ bF'`. Let `y ∈ C` have a neighbourhood `W` with `W ∩ B ⊆ F ∪ F'` and
-`W ∩ F ∩ F' ⊆ C`. Then inside every neighbourhood `N` of `y` there are a set `D ⊆ C` containing
-`y` and open in `C`, and a bicollar `b : D × ℝ → B` of the inclusion of `D` into `B` with values
-in `N`, such that `b (x, t)` lies in `F` exactly when `0 ≤ t`, in `F'` exactly when `t ≤ 0`, and
-in `C` exactly when `t = 0`, and lies in `bF`, or in `bF'`, exactly when it lies in `C`. -/
-theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B ∅ d)
+the two faces.** In a Hausdorff space, let `(B, bB)` be a manifold with boundary of dimension
+`d`, and `(F, bF)`, `(F', bF')` manifolds with boundary of dimension `d` contained in `B`, with
+`C ⊆ bF ∩ bF'`. Let `y ∈ C` have a neighbourhood `W` with `W ∩ B ⊆ F ∪ F'`,
+`W ∩ F ∩ F' ⊆ C` and `W ∩ bB = ∅`. Then inside every neighbourhood `N` of `y` there are a set
+`D ⊆ C` containing `y` and open in `C`, and a bicollar `b : D × ℝ → B` of the inclusion of `D`
+into `B` with values in `N`, such that `b (x, t)` lies in `F` exactly when `0 ≤ t`, in `F'`
+exactly when `t ≤ 0`, and in `C` exactly when `t = 0`, and lies in `bF`, or in `bF'`, exactly
+when it lies in `C`. -/
+theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B bB d)
     (hF : IsManifoldBoundaryPair F bF d) (hF' : IsManifoldBoundaryPair F' bF' d) (hFB : F ⊆ B)
     (hF'B : F' ⊆ B) (hCF : C ⊆ bF) (hCF' : C ⊆ bF') (hy : y ∈ C) {W : Set X} (hW : W ∈ 𝓝 y)
-    (hWB : W ∩ B ⊆ F ∪ F') (hWC : W ∩ F ∩ F' ⊆ C) {N : Set X} (hN : N ∈ 𝓝 y) :
+    (hWB : W ∩ B ⊆ F ∪ F') (hWC : W ∩ F ∩ F' ⊆ C) (hWbB : W ∩ bB = ∅) {N : Set X}
+    (hN : N ∈ 𝓝 y) :
     ∃ (D : Set X) (hDC : D ⊆ C) (b : D × ℝ → B), y ∈ D ∧ IsOpen (Subtype.val ⁻¹' D : Set C) ∧
       IsBicollar (inclusion (hDC.trans (hCF.trans (hF.subset.trans hFB)))) b ∧
       ∀ p, (b p : X) ∈ N ∧ ((b p : X) ∈ F ↔ 0 ≤ p.2) ∧ ((b p : X) ∈ F' ↔ p.2 ≤ 0) ∧
         ((b p : X) ∈ C ↔ p.2 = 0) ∧ ((b p : X) ∈ bF ↔ (b p : X) ∈ C) ∧
         ((b p : X) ∈ bF' ↔ (b p : X) ∈ C) := by
   obtain ⟨U, hUo, hyU, hUNW, hbFU, hbF'U, hUFF', hUF, hUF'⟩ :=
-    hB.exists_isOpen_boundary_inter_eq hF hF' hFB hF'B hCF hCF' hy hW hWB hWC (inter_mem hN hW)
+    hB.exists_isOpen_boundary_inter_eq hF hF' hFB hF'B hCF hCF' hy hW hWB hWC hWbB
+      (inter_mem hN hW)
   -- In `U`, the points of `B` lie in `F` or `F'`, those of both lie in `C`, and the boundaries
   -- of `F` and `F'` are `C`.
   have hUB : U ∩ B ⊆ F ∪ F' := fun z hz ↦ hWB ⟨(hUNW hz.1).2, hz.2⟩

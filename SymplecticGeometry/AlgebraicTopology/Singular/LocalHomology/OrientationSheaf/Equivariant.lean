@@ -157,6 +157,9 @@ of the square of pullback isomorphisms.
   these isomorphisms and those along local homeomorphisms commute around a commutative square.
 * `orientationSheafPullbackIsoOfFinrankEq_comp_of_eq`: the triangle case, where `φ` is followed
   by a local homeomorphism `ψ` and `ψ ∘ φ = ψ'` is again a local homeomorphism.
+* `orientationSheafPullbackIsoOfFinrankEq_hom_trans`: the transports along `f : M ≃ₜ N` and
+  `g : N ≃ₜ P` compose to the transport along `f.trans g`, the pullback form of
+  `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans`.
 * `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph`:
   the same square with the pushforward isomorphisms along `φ` and `χ` and the base change morphism.
 * The transport along `φ` across models of the same dimension is the pullback isomorphism along
@@ -898,6 +901,52 @@ theorem orientationSheafPullbackIsoOfFinrankEq_refl_hom (hE : finrank ℝ E₁ =
   exact h₁.trans (Category.id_comp _).symm
 
 end PullbackRefl
+
+section PullbackTrans
+
+variable {P : Type w} [TopologicalSpace P] [T2Space P]
+  {E₃ : Type w} [NormedAddCommGroup E₃] [NormedSpace ℝ E₃] [FiniteDimensional ℝ E₃]
+  {H₃ : Type*} [TopologicalSpace H₃] (I₃ : ModelWithCorners ℝ E₃ H₃)
+  [ChartedSpace H₁ M] [ChartedSpace H₂ N] [ChartedSpace H₃ P]
+
+/-- **The pullback across models respects composition.** For homeomorphisms `f : M ≃ₜ N` and
+`g : N ≃ₜ P`, with `M`, `N`, `P` charted on `E₁`, `E₂`, `E₃` of the same finite dimension, `f^*`
+of the transport `g^* 𝔬_P ≅ 𝔬_N` of `orientationSheafPullbackIsoOfFinrankEq`, followed by the
+transport `f^* 𝔬_N ≅ 𝔬_M`, is the identification `f^* g^* ≅ (f.trans g)^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` followed by the transport along `f.trans g`. This is the
+pullback form of `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans`. -/
+theorem orientationSheafPullbackIsoOfFinrankEq_hom_trans (hE₁₂ : finrank ℝ E₁ = finrank ℝ E₂)
+    (hE₂₃ : finrank ℝ E₂ = finrank ℝ E₃) (f : M ≃ₜ N) (g : N ≃ₜ P) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f.toContinuousMap)).map
+        (orientationSheafPullbackIsoOfFinrankEq k I₂ I₃ hE₂₃ g).hom ≫
+      (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE₁₂ f).hom =
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom f.toContinuousMap)
+        (g := TopCat.ofHom g.toContinuousMap) (h := TopCat.ofHom (f.trans g).toContinuousMap)
+        (by ext; rfl)).hom.app (orientationSheaf k P I₃) ≫
+      (orientationSheafPullbackIsoOfFinrankEq k I₁ I₃ (hE₁₂.trans hE₂₃) (f.trans g)).hom := by
+  -- the charts of `P` pulled back to `N` along `g` and to `M` along `f.trans g`, and those of
+  -- `N` pulled back to `M` along `f`
+  let cN : ChartedSpace H₃ N := g.symm.chartedSpace
+  let cM : ChartedSpace H₃ M := (f.trans g).symm.chartedSpace
+  let _ : ChartedSpace H₂ M := f.symm.chartedSpace
+  have hN := g.modelWithCornersInterior_eq_symm_chartedSpace I₂ I₃ hE₂₃
+  have hM := (f.trans g).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₃ (hE₁₂.trans hE₂₃)
+  have hM₂ := f.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE₁₂
+  -- the isomorphism along `f` for the charts of `N` pulled back from `P`
+  have hch :=
+    pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
+      k I₃ I₂ I₃ I₂ hE₂₃.symm (hM.symm.trans hM₂) hN.symm f.toContinuousMap f.isLocalHomeomorph
+  -- the triangle of the isomorphisms along local homeomorphisms, all charted on `E₃`
+  have htri := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₃ I₃ I₃
+    f.toContinuousMap g.toContinuousMap (f.trans g).toContinuousMap f.isLocalHomeomorph
+    g.isLocalHomeomorph (f.trans g).isLocalHomeomorph rfl
+  rw [Iso.comp_inv_eq, Category.assoc] at htri
+  simp only [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom,
+    Functor.map_comp, Category.assoc]
+  rw [reassoc_of% hch, reassoc_of% htri, ← Functor.map_comp_assoc, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.id_comp, eqToHom_trans]
+
+end PullbackTrans
 
 section ChangeOfModels
 

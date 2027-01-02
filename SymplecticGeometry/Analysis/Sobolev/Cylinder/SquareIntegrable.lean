@@ -12,6 +12,7 @@ import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.Estimate
 import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Annihilator
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Periodization
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Rectangle
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Local.Norm.BoundedDeriv
 import SymplecticGeometry.Topology.Algebra.Periodic
@@ -29,13 +30,13 @@ is square integrable on the strip.
 ## Main results
 
 * `CylinderSobolev.memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero_of_norm_le`:
-  the statement above, in the namespace `TauCeti`.
-* `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`: the same for a
+  the statement above.
+* `CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`: the same for a
   finite-dimensional complex inner product space `F`, a coefficient field `a` on jets with principal
   part `b + i c` and zero-order part `a z ∘ inl`, and the pairing `Re ⟪·, ·⟫`.
-* `TauCeti.crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff`: the formal adjoint of
+* `crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff`: the formal adjoint of
   `∂s + J₀ᵀ ∂t - Sᵀ` is `-(∂s + J₀ ∂t + S)`.
-* `TauCeti.CylinderSobolev.exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le`: the local `L²`
+* `CylinderSobolev.exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le`: the local `L²`
   estimate for weak solutions of `∂s ξ + J₀ᵀ ∂t ξ + S ξ = 0`, with one constant for all continuous
   `S` with `‖S‖ ≤ K`.
 
@@ -69,7 +70,9 @@ open MeasureTheory Set Filter Complex
 open ContinuousLinearMap (inl)
 open scoped ENNReal NNReal InnerProductSpace
 
-namespace TauCeti
+namespace SymplecticGeometry
+
+open TauCeti
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
 
@@ -87,10 +90,9 @@ theorem crFormalAdjoint_adjoint_neg_adjoint_eq_neg_firstOrderJetCoeff (J₀ : V 
     LinearMap.IsSymmetric.clm_adjoint_eq, sub_zero, neg_apply, neg_add_rev]
   abel
 
-end TauCeti
+namespace CylinderSobolev
 
-namespace TauCeti.CylinderSobolev
-
+open TauCeti.CylinderSobolev
 open StripSobolev (jet jet_apply stripMeasure)
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
@@ -151,12 +153,11 @@ theorem exists_eLpNorm_two_le_of_isWeakCRSolution_of_norm_le {J₀ : V →L[ℝ]
         (fderiv ℝ fun _ : ℂ ↦ ContinuousLinearMap.adjoint J₀) S ξ 0 →
       eLpNorm ξ 2 (volume.restrict (Icc (-1) 1 ×ℂ Icc 0 1)) ≤
         C * eLpNorm ξ q (volume.restrict (Ioo (-2) 2 ×ℂ Ioo (-1) 2)) := by
-  set Ω : TopologicalSpace.Opens ℂ := ⟨Ioo (-2) 2 ×ℂ Ioo (-1) 2, isOpen_Ioo.reProdIm isOpen_Ioo⟩
+  set Ω := windowRectangle
   have hUcl : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) = Icc (-1) 1 ×ℂ Icc 0 1 :=
     (isClosed_Icc.reProdIm isClosed_Icc).closure_eq
-  have hUΩ : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Ω := fun w hw ↦ by
-    simp only [hUcl, Ω, TopologicalSpace.Opens.coe_mk, mem_reProdIm, mem_Icc, mem_Ioo] at hw ⊢
-    exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+  have hUΩ : closure (Icc (-1 : ℝ) 1 ×ℂ Icc 0 1) ⊆ Ω := by
+    rw [hUcl]; exact Icc_reProdIm_Icc_subset_windowRectangle
   set Mb : ℝ≥0 := ‖ContinuousLinearMap.adjoint J₀‖₊ + K
   have hJb : eLpNormWkp ⊤ Ω 1 (fun _ ↦ ContinuousLinearMap.adjoint J₀) ≤ Mb := by
     rw [eLpNormWkp_const Ω.isOpen]
@@ -273,6 +274,8 @@ theorem memLp_two_of_forall_integral_re_inner_jet_eq_zero {F : Type*} [NormedAdd
   simp_rw [← hcoeff]
   simpa only [real_inner_eq_re_inner ℂ, RCLike.re_to_complex] using h ξ hξ
 
-end TauCeti.CylinderSobolev
+end CylinderSobolev
+
+end SymplecticGeometry
 
 end

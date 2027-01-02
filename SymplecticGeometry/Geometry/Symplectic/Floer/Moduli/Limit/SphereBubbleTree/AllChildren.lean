@@ -112,6 +112,9 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
   readings at `c` tend to the place of `c₁` have readings at `c₁` that tend to infinity exactly
   when their distances at `c` to the centres of `c₁`, divided by `δ`, do; at the root of a tree of
   the chart at `∞` this uses `Asymptotics.isTheta_inv_sub_sub_inv`.
+* `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.eventually_ne_of_tendsto`: points of `ℂ` whose
+  readings at two distinct levels converge are eventually distinct, unless one of them sits in the
+  neck toward a child above the other level without its readings there tending to infinity.
 
 ## References
 
@@ -651,30 +654,80 @@ theorem IsLevelReadings.exists_tendsto_norm_atTop_iff {L : SphereBubbleTreeLimit
 
 /-- **A point whose readings converge below a child.** Let `T`, with spheres `u`, be a tree of
 spheres of a limit `L` that does not bubble at `∞` (`IsBubbleLevelTreeOf`), `Rd`, `q` readings
-and centres of its levels (`IsLevelReadings`), `c₁` a child of `c` in `T`, and `c'` a descendant
-of `c₁`, or `c₁` itself. If the readings `Rd c' ν (p ν)` of points `p ν` of `ℂ` converge, then
-their readings `Rd c₁ ν (p ν)` stay bounded, and their readings `Rd c ν (p ν)` tend to the point
-`T.w c₁` at which `c₁` is found: along the path from `c₁` down to `c'`, the readings at each level
-converge (`BubbleLevelTree.tendsto_of_isAncestor`), by
-`IsLevelReadings.tendsto_of_isBoundedUnder` at each step. -/
+and centres of its levels (`IsLevelReadings`), `c₁` a child of `c` in `T`, `c'` a descendant
+of `c₁`, or `c₁` itself, and `l` a filter finer than `atTop`. If the readings `Rd c' ν (p ν)` of
+points `p ν` of `ℂ` converge along `l`, then their readings `Rd c₁ ν (p ν)` stay bounded along
+`l`, and their readings `Rd c ν (p ν)` tend along `l` to the point `T.w c₁` at which `c₁` is
+found: along the path from `c₁` down to `c'`, the readings at each level converge
+(`BubbleLevelTree.tendsto_of_isAncestor`), by `IsLevelReadings.tendsto_of_isBoundedUnder` at
+each step. -/
 theorem IsLevelReadings.isBoundedUnder_and_tendsto_of_isAncestor
     {L : SphereBubbleTreeLimit e δ η x v g} {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M}
     {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : T.ι → ℕ → ℝ × ℝ} (hT : L.IsBubbleLevelTreeOf T u)
     (h : L.IsLevelReadings T u Rd q) (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) {c c₁ c' : T.ι}
-    (hc : T.parent c₁ = Option.some c) (hc' : IsAncestor T.parent c₁ c') {p : ℕ → ℂ} {y : ℝ × ℝ}
-    (hp : Tendsto (fun ν ↦ Rd c' ν (p ν)) atTop (𝓝 y)) :
-    IsBoundedUnder (· ≤ ·) atTop (fun ν ↦ ‖Rd c₁ ν (p ν)‖) ∧
-      Tendsto (fun ν ↦ Rd c ν (p ν)) atTop (𝓝 (T.w c₁)) := by
+    (hc : T.parent c₁ = Option.some c) (hc' : IsAncestor T.parent c₁ c') {l : Filter ℕ}
+    (hl : l ≤ atTop) {p : ℕ → ℂ} {y : ℝ × ℝ} (hp : Tendsto (fun ν ↦ Rd c' ν (p ν)) l (𝓝 y)) :
+    IsBoundedUnder (· ≤ ·) l (fun ν ↦ ‖Rd c₁ ν (p ν)‖) ∧
+      Tendsto (fun ν ↦ Rd c ν (p ν)) l (𝓝 (T.w c₁)) := by
   have hstep (a b : T.ι) (hb : T.parent b = Option.some a) (x : ℝ × ℝ)
-      (hx : Tendsto (fun ν ↦ Rd b ν (p ν)) atTop (𝓝 x)) :
-      Tendsto (fun ν ↦ Rd a ν (p ν)) atTop (𝓝 (T.w b)) :=
-    h.tendsto_of_isBoundedUnder hT hL hb le_rfl hx.norm.isBoundedUnder_le
-  obtain ⟨x, hx⟩ : ∃ x, Tendsto (fun ν ↦ Rd c₁ ν (p ν)) atTop (𝓝 x) := by
+      (hx : Tendsto (fun ν ↦ Rd b ν (p ν)) l (𝓝 x)) :
+      Tendsto (fun ν ↦ Rd a ν (p ν)) l (𝓝 (T.w b)) :=
+    h.tendsto_of_isBoundedUnder hT hL hb hl hx.norm.isBoundedUnder_le
+  obtain ⟨x, hx⟩ : ∃ x, Tendsto (fun ν ↦ Rd c₁ ν (p ν)) l (𝓝 x) := by
     rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hc' with rfl | ⟨d, hd, hdc'⟩
     · exact ⟨y, hp⟩
     · exact ⟨_, T.tendsto_of_isAncestor (R := fun a ν ↦ Rd a ν (p ν)) hd hdc'
         (fun a b hb _ _ ↦ hstep a b hb) hp⟩
   exact ⟨hx.norm.isBoundedUnder_le, hstep c c₁ hc x hx⟩
+
+/-- **Points with converging readings at two distinct levels are eventually distinct, outside
+the neck.** Let `T`, with spheres `u`, be a tree of spheres of a limit `L` that does not bubble at
+`∞` (`IsBubbleLevelTreeOf`), `Rd`, `q` readings and centres of its levels (`IsLevelReadings`),
+`c ≠ c'` two levels of `T`, and `l` a filter finer than `atTop`. Let `p ν` and `p' ν` be points
+of `ℂ` whose readings `Rd c ν (p ν)` and `Rd c' ν (p' ν)` tend along `l` to `a` and `a'`.
+Suppose that for every child `c₁` of `c` that is `c'` or an ancestor of `c'` and is found at
+`T.w c₁ = a`, the norms of the readings `Rd c₁ ν (p ν)` tend to infinity along `l`, and the same
+with `(c, p, a)` and `(c', p', a')` exchanged. Then eventually along `l`, `p ν ≠ p' ν`.
+
+If such a child `c₁` exists, the readings of `p'` at `c₁` stay bounded
+(`IsLevelReadings.isBoundedUnder_and_tendsto_of_isAncestor`) while those of `p` do not, so the
+readings at `c₁` eventually differ. Otherwise the readings of `p` and `p'` eventually differ at
+one level (`BubbleLevelTree.exists_eventually_ne_of_tendsto`), with the descents of
+`IsLevelReadings.isBoundedUnder_and_tendsto_of_isAncestor`. This separates the points named
+from distinct levels in the proof of Theorem 5.3.1 of [McDuffSalamon2012]. -/
+theorem IsLevelReadings.eventually_ne_of_tendsto {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ}
+    {q : T.ι → ℕ → ℝ × ℝ} (hT : L.IsBubbleLevelTreeOf T u) (h : L.IsLevelReadings T u Rd q)
+    (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) {l : Filter ℕ} (hl : l ≤ atTop) {c c' : T.ι}
+    (hcc : c ≠ c') {p p' : ℕ → ℂ} {a a' : ℝ × ℝ}
+    (hp : Tendsto (fun ν ↦ Rd c ν (p ν)) l (𝓝 a)) (hp' : Tendsto (fun ν ↦ Rd c' ν (p' ν)) l (𝓝 a'))
+    (hn : ∀ c₁, T.parent c₁ = Option.some c → IsAncestor T.parent c₁ c' → T.w c₁ = a →
+      Tendsto (fun ν ↦ ‖Rd c₁ ν (p ν)‖) l atTop)
+    (hn' : ∀ c₁, T.parent c₁ = Option.some c' → IsAncestor T.parent c₁ c → T.w c₁ = a' →
+      Tendsto (fun ν ↦ ‖Rd c₁ ν (p' ν)‖) l atTop) :
+    ∀ᶠ ν in l, p ν ≠ p' ν := by
+  -- In the neck, the readings at `c₁` of the point that tends to infinity there eventually
+  -- exceed the bound of the readings of the other point.
+  have neck {d d' : T.ι} {r r' : ℕ → ℂ} {b : ℝ × ℝ} {c₁ : T.ι}
+      (hc₁ : T.parent c₁ = Option.some d) (hc₁' : IsAncestor T.parent c₁ d')
+      (hr' : Tendsto (fun ν ↦ Rd d' ν (r' ν)) l (𝓝 b))
+      (hr : Tendsto (fun ν ↦ ‖Rd c₁ ν (r ν)‖) l atTop) : ∀ᶠ ν in l, r ν ≠ r' ν := by
+    obtain ⟨C, hC⟩ := (h.isBoundedUnder_and_tendsto_of_isAncestor hT hL hc₁ hc₁' hl hr').1
+    exact ((hr.eventually_gt_atTop C).and (eventually_map.1 hC)).mono
+      fun ν ⟨h₁, h₂⟩ e ↦ (h₂.trans_lt (e ▸ h₁)).false
+  by_cases hq : ∃ c₁, T.parent c₁ = Option.some c ∧ IsAncestor T.parent c₁ c' ∧ T.w c₁ = a
+  · obtain ⟨c₁, hc₁, hc₁', hw⟩ := hq
+    exact neck hc₁ hc₁' hp' (hn c₁ hc₁ hc₁' hw)
+  by_cases hq' : ∃ c₁, T.parent c₁ = Option.some c' ∧ IsAncestor T.parent c₁ c ∧ T.w c₁ = a'
+  · obtain ⟨c₁, hc₁, hc₁', hw⟩ := hq'
+    exact (neck hc₁ hc₁' hp (hn' c₁ hc₁ hc₁' hw)).mono fun _ h e ↦ h e.symm
+  push Not at hq hq'
+  obtain ⟨b, hb⟩ := T.exists_eventually_ne_of_tendsto
+    (R := fun b ν ↦ Rd b ν (p ν)) (R' := fun b ν ↦ Rd b ν (p' ν))
+    (fun _ _ hb hbc ↦ (h.isBoundedUnder_and_tendsto_of_isAncestor hT hL hb hbc hl hp).2)
+    (fun _ _ hb hbc ↦ (h.isBoundedUnder_and_tendsto_of_isAncestor hT hL hb hbc hl hp').2)
+    hp hp' (fun e ↦ absurd e hcc) hq hq'
+  exact hb.mono fun ν hν e ↦ hν (by rw [e])
 
 /-- **The merge step at a sphere component, with all its children.** Let `L` be a limit of the
 components `v ν`, let the children `k` of `v ν` have points `y k ν` on `v ν`, read through `g ν`,

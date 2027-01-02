@@ -22,8 +22,8 @@ from `M` to a symplectic vector space `(F, form₀)` that pulls the constant for
 `TauCeti.SmoothTwoForm.IsConstPullbackOn` of `Manifold/TwoForm.lean`. Tau Ceti's
 `TauCeti.SmoothTwoForm.IsDarbouxChart` is a predicate of this kind for the standard target
 `(ι → ℝ) × (ι → ℝ)` only. This file composes such charts with linear symplectomorphisms and with
-affine maps whose linear part preserves `form₀`, restricts and shrinks them, and compares two of
-them.
+affine maps `z ↦ A (z - p)` whose linear part `A` is a linear symplectomorphism
+`(F, form₀) ≃ (F', form₁)`, restricts and shrinks them, and compares two of them.
 Darboux charts with a prescribed value and derivative at a point are Tau Ceti's
 `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq` and
 `TauCeti.SmoothTwoForm.exists_darbouxChart_mvfderiv_eq_of_isInteriorPoint`.
@@ -36,8 +36,9 @@ derivatives preserve that form.
 * `TauCeti.SmoothTwoForm.trans_toDiffeomorph_darbouxChart`: composing a Darboux chart with a
   linear symplectomorphism gives a Darboux chart for the target form, with the composed
   derivative at every point.
-* `TauCeti.SmoothTwoForm.transAffine_darbouxChart`: so does following a Darboux chart by an affine
-  map `z ↦ A (z - p)` whose linear part `A` preserves the constant form.
+* `TauCeti.SmoothTwoForm.transAffine_darbouxChart`: following a Darboux chart for `form₀` by an
+  affine map `z ↦ A (z - p)` whose linear part `A` is a linear symplectomorphism
+  `(F, form₀) ≃ (F', form₁)` gives a Darboux chart for the target form `form₁`.
 * `TauCeti.SmoothTwoForm.isSymplecticMapOn_constSmooth_iff`: a map `φ` into `F` is a
   symplectic map to the constant form `form₀` on a set `s` exactly when
   `σ.IsConstPullbackOn form₀ φ s`.
@@ -115,13 +116,15 @@ theorem trans_toDiffeomorph_darbouxChart {F₁ F₂ : Type*}
     hchart.eval₂_eq x hx v w]
 
 /-- If a chart `φ` into `F` pulls the constant form `form₀` back to `σ` on its source, and `A`
-preserves `form₀`, then the chart `φ.transAffine p A`, which is `φ` followed by
-`z ↦ A (z - p)`, also pulls `form₀` back to `σ` on the source of `φ`. -/
-theorem transAffine_darbouxChart {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
-    (hφ : σ.IsConstPullbackOn form₀ φ φ.source)
-    (p : F) {A : F ≃L[ℝ] F} (hA : SymplecticForm.IsSymplectomorphism form₀ form₀ A.toLinearEquiv) :
-    σ.IsConstPullbackOn form₀ (φ.transAffine p A) φ.source := by
+is a linear symplectomorphism `(F, form₀) ≃ (F', form₁)`, then the chart `φ.transAffine p A`,
+which is `φ` followed by `z ↦ A (z - p)`, pulls `form₁` back to `σ` on the source of `φ`. -/
+theorem transAffine_darbouxChart {F F' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup F'] [NormedSpace ℝ F']
+    {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {form₁ : SymplecticForm F'}
+    {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞} (hφ : σ.IsConstPullbackOn form₀ φ φ.source)
+    (p : F) {A : F ≃L[ℝ] F'}
+    (hA : SymplecticForm.IsSymplectomorphism form₀ form₁ A.toLinearEquiv) :
+    σ.IsConstPullbackOn form₁ (φ.transAffine p A) φ.source := by
   have hτ : σ.IsConstPullbackOn form₀ (φ.transSubRight p) (φ.transSubRight p).source :=
     ⟨fun y hy v w ↦ by rw [φ.mvfderiv_transSubRight p y, hφ.eval₂_eq y (by simpa using hy)]⟩
   rw [PartialDiffeomorph.transAffine_def]

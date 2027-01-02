@@ -1167,7 +1167,7 @@ theorem IsSteinStructureOn.of_pullback {M' : Type*} [TopologicalSpace M'] [Chart
     ⟨hpsh p, by rw [← hpull, SmoothForm.mpullback_mpullback],
       by rw [mfderiv_comp_apply p ((hq (val hK' p)).mdifferentiableAt hn)
         (he'.mdifferentiableAt hn), hfield p,
-        VectorField.mfderiv_apply_mpullback (hq.isInvertible_mfderiv hn (val hK' p))]⟩
+        (hq (val hK' p)).mfderiv_mpullback_apply hn X]⟩
   -- Every point of the complex manifold of `J` on `O` is such an image, as `O` lies in the range
   -- of `q`.
   have hmem (p : (J.restrictOpen O).IntegrableModel hK) : val hK p ∈ q '' U := by

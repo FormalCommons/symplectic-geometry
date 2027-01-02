@@ -14,10 +14,11 @@ import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.ArrowCongr
 # An almost complex structure read in a chart followed by an affine map
 
 Let `J` be a smooth almost complex structure on `M`, `φ` a smooth chart of `M` into a real normed
-space `G`, `p : G` and `A : G ≃L[ℝ] G`. The chart `φ.transAffine p A` is `φ` followed by
-`z ↦ A (z - p)`. Since that affine map has derivative `A` everywhere, `J` read in the new chart at
-`z` is `A ∘ J_φ (A⁻¹ z + p) ∘ A⁻¹`, where `J_φ` is `J` read in `φ`. Hence the iterated derivatives
-of order `r` of the new structure are bounded by `‖A‖ * ‖A⁻¹‖ ^ (r + 1)` times those of `J_φ`
+space `G`, `p : G` and `A : G ≃L[ℝ] G'` a linear equivalence onto a second real normed space
+`G'`. The chart `φ.transAffine p A` into `G'` is `φ` followed by `z ↦ A (z - p)`. Since that
+affine map has derivative `A` everywhere, `J` read in the new chart at `z` is
+`A ∘ J_φ (A⁻¹ z + p) ∘ A⁻¹`, where `J_φ` is `J` read in `φ`. Hence the iterated derivatives of
+order `r` of the new structure are bounded by `‖A‖ * ‖A⁻¹‖ ^ (r + 1)` times those of `J_φ`
 at the corresponding point.
 
 ## Main results
@@ -49,18 +50,19 @@ namespace TauCeti
 
 namespace SmoothAlmostComplexStructure
 
-variable {E H M G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+variable {E H M G G' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-  [NormedAddCommGroup G] [NormedSpace ℝ G] (J : SmoothAlmostComplexStructure I M)
-  (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (p : G) (A : G ≃L[ℝ] G)
+  [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup G'] [NormedSpace ℝ G']
+  (J : SmoothAlmostComplexStructure I M)
+  (φ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (p : G) (A : G ≃L[ℝ] G')
 
 /-- At a point `z` of the target of `φ.transAffine p A`, the structure `J` read in that chart is
 `A ∘ J_φ (A⁻¹ z + p) ∘ A⁻¹`, where `J_φ` is `J` read in `φ`. -/
-theorem chartPushforward_transAffine {z : G} (hz : z ∈ (φ.transAffine p A).target) :
+theorem chartPushforward_transAffine {z : G'} (hz : z ∈ (φ.transAffine p A).target) :
     J.chartPushforward (φ.transAffine p A).toOpenPartialHomeomorph z =
-      (A : G →L[ℝ] G).comp
+      (A : G →L[ℝ] G').comp
         ((J.chartPushforward φ.toOpenPartialHomeomorph (A.symm z + p)).comp
-          (A.symm : G →L[ℝ] G)) := by
+          (A.symm : G' →L[ℝ] G)) := by
   set ψ := φ.transAffine p A
   set u := A.symm z + p
   have hu : u ∈ φ.target := (φ.mem_transAffine_target_iff p A).1 hz
@@ -72,9 +74,9 @@ theorem chartPushforward_transAffine {z : G} (hz : z ∈ (φ.transAffine p A).ta
   have hΘz : Θ u = z := by simp [hΘ u hu, u]
   have hev : (⇑Θ) =ᶠ[nhds u] fun w ↦ A (w - p) :=
     Filter.eventually_of_mem (φ.open_target.mem_nhds hu) hΘ
-  have hAff : HasFDerivAt (fun w ↦ A (w - p)) (A : G →L[ℝ] G) u :=
-    (A : G →L[ℝ] G).hasFDerivAt.comp u ((hasFDerivAt_id u).sub_const p)
-  have hΘd : HasFDerivAt Θ (A : G →L[ℝ] G) u := hAff.congr_of_eventuallyEq hev
+  have hAff : HasFDerivAt (fun w ↦ A (w - p)) (A : G →L[ℝ] G') u :=
+    (A : G →L[ℝ] G').hasFDerivAt.comp u ((hasFDerivAt_id u).sub_const p)
+  have hΘd : HasFDerivAt Θ (A : G →L[ℝ] G') u := hAff.congr_of_eventuallyEq hev
   have hw : u ∈ Θ.source := by
     simp only [← hΘdef, OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source,
       PartialDiffeomorph.toOpenPartialHomeomorph_target, Set.mem_inter_iff, Set.mem_preimage,
@@ -93,10 +95,10 @@ theorem chartPushforward_transAffine {z : G} (hz : z ∈ (φ.transAffine p A).ta
 /-- For every `r` and every point `z` of the target of `φ.transAffine p A`, the iterated
 derivative of order `r` of `J` read in that chart has norm at most `‖A‖ * ‖A⁻¹‖ ^ (r + 1)` times
 that of `J` read in `φ`, at `A⁻¹ z + p`. -/
-theorem norm_iteratedFDeriv_chartPushforward_transAffine_le (r : ℕ) {z : G}
+theorem norm_iteratedFDeriv_chartPushforward_transAffine_le (r : ℕ) {z : G'}
     (hz : z ∈ (φ.transAffine p A).target) :
     ‖iteratedFDeriv ℝ r (J.chartPushforward (φ.transAffine p A).toOpenPartialHomeomorph) z‖ ≤
-      ‖(A : G →L[ℝ] G)‖ * ‖(A.symm : G →L[ℝ] G)‖ ^ (r + 1) *
+      ‖(A : G →L[ℝ] G')‖ * ‖(A.symm : G' →L[ℝ] G)‖ ^ (r + 1) *
         ‖iteratedFDeriv ℝ r (J.chartPushforward φ.toOpenPartialHomeomorph) (A.symm z + p)‖ := by
   have hev : J.chartPushforward (φ.transAffine p A).toOpenPartialHomeomorph =ᶠ[nhds z]
       fun z ↦ A.arrowCongr A (J.chartPushforward φ.toOpenPartialHomeomorph (A.symm z + p)) :=
@@ -106,16 +108,16 @@ theorem norm_iteratedFDeriv_chartPushforward_transAffine_le (r : ℕ) {z : G}
   exact A.norm_iteratedFDeriv_arrowCongr_comp_le A _ p r z
 
 /-- **Uniform bounds for a bounded family of recentred charts.** Let `K` be a compact subset of
-the source of `φ`, in a boundaryless manifold, and `A x : G ≃L[ℝ] G`, for `x : M`, maps such that
+the source of `φ`, in a boundaryless manifold, and `A x : G ≃L[ℝ] G'`, for `x : M`, maps such that
 `‖A x‖` and `‖(A x)⁻¹‖` are at most `C` for `x ∈ K`. Then there is a radius `ρ > 0` such that the
 ball of radius `ρ` about `0` lies in the target of `φ.transAffine (φ x) (A x)` for every `x ∈ K`,
 and for every `r` one constant bounds the iterated derivatives of order `r` of `J` read in all
 these charts on that ball. -/
 theorem exists_forall_norm_iteratedFDeriv_chartPushforward_transAffine_le [I.Boundaryless]
-    [ProperSpace G] {K : Set M} (hK : IsCompact K) (hKφ : K ⊆ φ.source) (A : M → G ≃L[ℝ] G)
-    {C : ℝ} (hA : ∀ x ∈ K, ‖(A x : G →L[ℝ] G)‖ ≤ C ∧ ‖((A x).symm : G →L[ℝ] G)‖ ≤ C) :
+    [ProperSpace G] {K : Set M} (hK : IsCompact K) (hKφ : K ⊆ φ.source) (A : M → G ≃L[ℝ] G')
+    {C : ℝ} (hA : ∀ x ∈ K, ‖(A x : G →L[ℝ] G')‖ ≤ C ∧ ‖((A x).symm : G' →L[ℝ] G)‖ ≤ C) :
     ∃ ρ > 0, (∀ x ∈ K, Metric.ball 0 ρ ⊆ (φ.transAffine (φ x) (A x)).target) ∧
-      ∀ r : ℕ, ∃ B, ∀ x ∈ K, ∀ z ∈ Metric.ball (0 : G) ρ,
+      ∀ r : ℕ, ∃ B, ∀ x ∈ K, ∀ z ∈ Metric.ball (0 : G') ρ,
         ‖iteratedFDeriv ℝ r (J.chartPushforward (φ.transAffine (φ x) (A x)).toOpenPartialHomeomorph)
           z‖ ≤ B := by
   -- The compact set `φ '' K` and a closed thickening of it inside the target of `φ`.
@@ -125,13 +127,13 @@ theorem exists_forall_norm_iteratedFDeriv_chartPushforward_transAffine_le [I.Bou
   set C₀ := max C 1
   have hC₀ : 0 < C₀ := lt_max_of_lt_right one_pos
   -- The points `(A x)⁻¹ z + φ x`, for `z` in the ball, lie in the thickening.
-  have hmem : ∀ x ∈ K, ∀ z ∈ Metric.ball (0 : G) (δ / C₀),
+  have hmem : ∀ x ∈ K, ∀ z ∈ Metric.ball (0 : G') (δ / C₀),
       (A x).symm z + φ x ∈ Metric.cthickening δ (φ '' K) := fun x hx z hz ↦ by
     refine Metric.closedBall_subset_cthickening (Set.mem_image_of_mem φ hx) δ ?_
     rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_right]
     rw [mem_ball_zero_iff] at hz
     calc ‖(A x).symm z‖ ≤ C₀ * (δ / C₀) :=
-          ((A x).symm : G →L[ℝ] G).le_of_opNorm_le_of_le
+          ((A x).symm : G' →L[ℝ] G).le_of_opNorm_le_of_le
             ((hA x hx).2.trans (le_max_left _ _)) hz.le
       _ = δ := mul_div_cancel₀ δ hC₀.ne'
   have hball : ∀ x ∈ K, Metric.ball 0 (δ / C₀) ⊆ (φ.transAffine (φ x) (A x)).target :=

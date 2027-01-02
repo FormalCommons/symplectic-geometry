@@ -175,7 +175,6 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
             (fun o ν w ↦ T.levelCoord o ν (equivRealProdCLM (affineChart w))) T.s'
             (fun (l : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (y l ν) : OnePoint ℂ))
             (fun l : {l // l ∉ r} ↦ q l) φ s t j q' n' m' ∧
-          (∀ a : t, Tendsto (fun ν ↦ ‖T.levelCoord (n' a) (φ ν) (y a (φ ν))‖) atTop atTop) ∧
           (∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ l (o : T.ι) (w : ℝ × ℝ), w ∉ T.Z o →
             Tendsto (fun ν ↦ T.levelCoord o (φ (ψ ν)) (y l (φ (ψ ν)))) atTop (𝓝 w) →
             ∃ (hl : l ∉ r) (hs : ⟨l, hl⟩ ∈ s), j ⟨_, hs⟩ = o ∧ q' ⟨_, hs⟩ = w) ∧
@@ -194,13 +193,13 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
   have hyinj (k : ℕ) : Injective (y · k) :=
     (x (χ k)).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha k) (hpar · k) (hidx · k)
       fun l ↦ (hy l).cylinderCoord_eq k
-  obtain ⟨N, r, hr, s, t, j, q', n', m', hst, hD, hdiv, hlev, hroot, hneck⟩ :=
+  obtain ⟨N, r, hr, s, t, j, q', n', m', hst, hD, hlev, hroot, hneck⟩ :=
     T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit_of_strictMono
       (U := T.sphere) (fun _ hχ ↦ IsConvergentRoot.comp_strictMono hχ)
       T.eventually_ε_ne_zero_of_isConvergentRoot (Y := y) (.of_forall hyinj) hφ
       (fun l ↦ (hy l).tendsto.comp hφ.tendsto_atTop) hL
   exact ⟨fun ν ↦ φ (ν + N), hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, r, hr, s, t, j, q', n',
-    m', hst, hD, hdiv, hlev, hroot, hneck⟩
+    m', hst, hD, hlev, hroot, hneck⟩
 
 /-- **The root components at a bubbling point of the limit cylinder, on the tree with a constant
 root above the tree of the bubbling point.** Take the setting and the conclusion of
@@ -303,7 +302,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
       hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa ↦ ⟨(H hη hχ hz T hTb hTa).1,
     fun κ _ a ha hpar hidx y hy q hq ↦ ?_⟩⟩
-  obtain ⟨φ, hφ, r, hr, s, t, j, q', n', m', hst, hD, hdiv, hlev, hroot, hneck⟩ :=
+  obtain ⟨φ, hφ, r, hr, s, t, j, q', n', m', hst, hD, hlev, hroot, hneck⟩ :=
     (H hη hχ hz T hTb hTa).2 ha hpar hidx hy hq
   -- At the centre of the root of `T`, the reading at the root is `0`, so a point of the neck at
   -- the root eventually differs from that centre.
@@ -333,7 +332,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
     fun ψ hψ ↦ hneck _ (hψ.add_const N)⟩ <;> rcases a with a | l
   · simp [hD'.apply_eq a]
   · simp [(hr l l.property).2]
-  · exact (hdiv a).comp hsh
+  · simpa [affineChart_coe] using hD'.tendsto_norm a
   · exact (hr l l.property).1.comp hsh
 
 end SymplecticGeometry.Floer.Trajectory
