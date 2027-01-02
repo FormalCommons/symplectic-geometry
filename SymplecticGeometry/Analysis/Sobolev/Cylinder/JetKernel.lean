@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Sobolev.Strip.Jet
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnnihilatorRepresentative
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.JetOfContDiff
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Periodization
 import SymplecticGeometry.Analysis.Sobolev.Strip.JetOfContDiff
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedAdjoint.Basic
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.ReflectedWeakForm
