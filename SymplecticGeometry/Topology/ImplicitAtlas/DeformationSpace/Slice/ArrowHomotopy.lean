@@ -67,6 +67,10 @@ followed by `regLocusSlicePreimageHomeomorph`. Split
   the set of `preimage_deformationSlice_deformationSupport` for `(I, J)`. For `f ≠ 0` a
   coordinate `f_α`, `α ∈ B ∖ I`, of the point is nonzero; for `f = 0` the point `y_λ` does not
   move, and the case `λ = 0` is that of the comparison map after the slice.
+* `mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice`: hence at every
+  time the homotopy meets `Z_K` exactly where the slice of `(I, J)` meets the support of `K` in
+  `D_(I,J,B)`; at `λ = 1` this gives
+  `deformationSlice_deformationArrowSliceChart_mem_deformationSupport_iff`.
 * `deformationArrowSlicePairHomotopy`: hence the homotopy is a homotopy of maps of pairs
   `(N_e, N_e ∖ {0} × L_K) → (D_(I',J',B), D_(I',J',B) ∖ Z_K)` between its two ends, built with
   Tau Ceti's `TopPair.ofSubsetHomotopy`, to which Tau Ceti's
@@ -487,6 +491,35 @@ theorem mem_deformationSupport_deformationArrowSliceHomotopy_iff {K : Set X}
     simp only [mem_deformationSupport, val_deformationArrowSliceHomotopy_apply, hp, map_zero,
       Prod.snd_zero, smul_zero]
   · exact iff_of_false (fun h ↦ hp (hf t h)) fun h ↦ hp h.1
+
+/-- **The homotopy meets the support where the slice of `(I, J)` does.** For `K ⊆ X` and every
+`λ ∈ [0, 1]`, the point of the homotopy of slices along an arrow at `(λ, p)` lies in the support
+`Z_K ⊆ D_(I',J',B)` if and only if the slice of `(I, J)` sends `p` into the support
+`Z_K ⊆ D_(I,J,B)`. -/
+theorem mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice {K : Set X}
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst q ∈
+        𝒜.deformationSupport I' (hJ'J.trans hJB) K ↔
+      𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB q.2.val ∈
+        𝒜.deformationSupport I hJB K := by
+  rw [mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst q,
+    ← mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst (0, q.2),
+    deformationArrowSliceHomotopy_zero hfst, deformationMap_mem_deformationSupport_iff,
+    and_iff_left rfl]
+
+/-- **The two slices of a point of `N_e` meet the supports together.** For `K ⊆ X` and
+`p ∈ N_e`, the slice of `(I', J')` sends `deformationArrowSliceChart p` into the support
+`Z_K ⊆ D_(I',J',B)` if and only if the slice of `(I, J)` sends `p` into the support
+`Z_K ⊆ D_(I,J,B)`. -/
+theorem deformationSlice_deformationArrowSliceChart_mem_deformationSupport_iff {K : Set X}
+    (p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationSlice hI'J' (hJ'J.trans hJB)
+        (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC p) ∈
+        𝒜.deformationSupport I' (hJ'J.trans hJB) K ↔
+      𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB p.val ∈
+        𝒜.deformationSupport I hJB K := by
+  rw [← deformationArrowSliceHomotopy_one hfst,
+    mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice hfst]
 
 variable (𝒜 hII' hI'J' hJ'J hJB e hC) (K : Set X) in
 /-- **The homotopy of slices along an arrow as a homotopy of pairs.** For `K ⊆ X`, the homotopy
