@@ -85,6 +85,19 @@ definitions here adapt those to cores with the same proofs. Tau Ceti's `private`
 `TauCeti.ImplicitAtlas.cast_act`, which does not involve the atlas, is copied in
 `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`.
 
+Their maps of isotropy groups and of obstruction spaces are identities, from `Γ_((refl A) α)` to
+`Γ_α` and from `Γ_(f (g α))` to `Γ_((g.trans f) α)`. These indices agree only after unfolding
+`Function.Embedding.refl` and `Function.Embedding.trans`, so a rewrite by the statement that these
+maps are `MulEquiv.refl` (`TauCeti.ImplicitAtlas.Core.relabelReflIso_groupEquiv`) leaves a term
+on which `MulEquiv.trans_apply` and `MulEquiv.refl_apply` no longer match. The lemmas
+`TauCeti.ImplicitAtlas.Core.relabelReflIso_groupEquiv_apply`,
+`TauCeti.ImplicitAtlas.Core.relabelRelabelIso_groupEquiv_apply` and their analogues instead
+send `x` to `cast h x`, for `h` the equality of indices given by `Function.Embedding.refl_apply`
+or `Function.Embedding.trans_apply`; this term has the type that the terms around it expect, so
+`simp only` with these lemmas removes the identity factors from composites. Those for
+`relabelReflIso` are simp lemmas. Those for `relabelRelabelIso` are not: `simp` rewrites
+`(g.trans f) α` to `f (g α)` in the type of their left sides, so it would never use them.
+
 For an equivalence `e : A' ≃ A` of index types, relabelling a core along `e` and then back along
 `e.symm` gives a core isomorphic to `𝒜` (`TauCeti.ImplicitAtlas.Core.relabelRelabelSymmIso`). It is
 built from the three isomorphisms above; the covering hypotheses of both relabellings hold since
@@ -477,13 +490,39 @@ noncomputable def relabelReflIso :
     rw [footprintMap_relabel]
     exact 𝒜.footprintMap_cast _ _ _ h ⟨x.val, _⟩ hx
 
-@[simp]
 theorem relabelReflIso_groupEquiv (α : A) : 𝒜.relabelReflIso.groupEquiv α = MulEquiv.refl _ :=
   (rfl)
 
+/-- The isomorphism of isotropy groups at `α` of `relabelReflIso` sends `x` to itself, read in
+`Γ α` by a cast along `(Function.Embedding.refl A) α = α`. -/
 @[simp]
+theorem relabelReflIso_groupEquiv_apply (α : A) (x : Γ ((Function.Embedding.refl A) α)) :
+    𝒜.relabelReflIso.groupEquiv α x =
+      cast (congrArg Γ (Function.Embedding.refl_apply A α)) x :=
+  (rfl)
+
+@[simp]
+theorem relabelReflIso_groupEquiv_symm_apply (α : A) (x : Γ α) :
+    (𝒜.relabelReflIso.groupEquiv α).symm x =
+      cast (congrArg Γ (Function.Embedding.refl_apply A α)).symm x :=
+  (rfl)
+
 theorem relabelReflIso_obstructionEquiv (α : A) :
     𝒜.relabelReflIso.obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+/-- The isomorphism of obstruction spaces at `α` of `relabelReflIso` sends `x` to itself, read
+in `E α` by a cast along `(Function.Embedding.refl A) α = α`. -/
+@[simp]
+theorem relabelReflIso_obstructionEquiv_apply (α : A) (x : E ((Function.Embedding.refl A) α)) :
+    𝒜.relabelReflIso.obstructionEquiv α x =
+      cast (congrArg E (Function.Embedding.refl_apply A α)) x :=
+  (rfl)
+
+@[simp]
+theorem relabelReflIso_obstructionEquiv_symm_apply (α : A) (x : E α) :
+    (𝒜.relabelReflIso.obstructionEquiv α).symm x =
+      cast (congrArg E (Function.Embedding.refl_apply A α)).symm x :=
   (rfl)
 
 @[simp]
@@ -534,14 +573,39 @@ noncomputable def relabelRelabelIso (hf : ⋃ I : Finset A', 𝒜.footprint (I.m
 variable (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
   (hg : ⋃ I : Finset A'', (𝒜.relabel f hf).footprint (I.map g) = univ)
 
-@[simp]
 theorem relabelRelabelIso_groupEquiv (α : A'') :
     (𝒜.relabelRelabelIso f g hf hg).groupEquiv α = MulEquiv.refl _ :=
   (rfl)
 
-@[simp]
+/-- The isomorphism of isotropy groups at `α` of `relabelRelabelIso` sends `x` to itself, read
+in `Γ ((g.trans f) α)` by a cast along `f (g α) = (g.trans f) α`. It is not a simp lemma, since
+`simp` rewrites `(g.trans f) α` to `f (g α)` in the type of its left side; use it with
+`simp only`. -/
+theorem relabelRelabelIso_groupEquiv_apply (α : A'') (x : Γ (f (g α))) :
+    (𝒜.relabelRelabelIso f g hf hg).groupEquiv α x =
+      cast (congrArg Γ (Function.Embedding.trans_apply g f α)).symm x :=
+  (rfl)
+
+theorem relabelRelabelIso_groupEquiv_symm_apply (α : A'') (x : Γ ((g.trans f) α)) :
+    ((𝒜.relabelRelabelIso f g hf hg).groupEquiv α).symm x =
+      cast (congrArg Γ (Function.Embedding.trans_apply g f α)) x :=
+  (rfl)
+
 theorem relabelRelabelIso_obstructionEquiv (α : A'') :
     (𝒜.relabelRelabelIso f g hf hg).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+/-- The isomorphism of obstruction spaces at `α` of `relabelRelabelIso` sends `x` to itself,
+read in `E ((g.trans f) α)` by a cast along `f (g α) = (g.trans f) α`. It is not a simp lemma, for
+the reason given at `relabelRelabelIso_groupEquiv_apply`. -/
+theorem relabelRelabelIso_obstructionEquiv_apply (α : A'') (x : E (f (g α))) :
+    (𝒜.relabelRelabelIso f g hf hg).obstructionEquiv α x =
+      cast (congrArg E (Function.Embedding.trans_apply g f α)).symm x :=
+  (rfl)
+
+theorem relabelRelabelIso_obstructionEquiv_symm_apply (α : A'') (x : E ((g.trans f) α)) :
+    ((𝒜.relabelRelabelIso f g hf hg).obstructionEquiv α).symm x =
+      cast (congrArg E (Function.Embedding.trans_apply g f α)) x :=
   (rfl)
 
 @[simp]
