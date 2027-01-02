@@ -52,9 +52,6 @@ analogues of `SymplecticGeometry.MFSet.d_simplexHomotopyGen_zero` and
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.singularChains_d_identitySimplex`: the boundary of the identity
-  simplex of the standard `(n + 1)`-simplex is the alternating sum of the inclusions of its
-  faces.
 * `SymplecticGeometry.MFSet.Family.d_simplexHomotopyGen_zero`,
   `SymplecticGeometry.MFSet.Family.d_simplexHomotopyGen_succ`: the boundaries of the chains
   `h f x`.
@@ -78,32 +75,10 @@ namespace SymplecticGeometry.MFSet
 
 universe u v
 
-variable (R : Type u) [CommRing R]
-
-/-- **The boundary of the identity simplex** of the standard `(n + 1)`-simplex is the
-alternating sum over the vertices `i` of the pushforwards along `dⁱ = PLCell.simplexFacetIncl i`
-of the identity simplex of the standard `n`-simplex. -/
-theorem singularChains_d_identitySimplex (n : ℕ) :
-    (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 1) n).hom
-        (simplexChain (identitySimplex (n + 1)) 1) =
-      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
-        (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f n).hom
-          (simplexChain (identitySimplex n) 1) := by
-  rw [singularChains_d_simplexChain]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [singularChains_map_f_simplexChain]
-  congr 2
-  refine (simplicialGeneratorEquiv _ n).symm.injective ?_
-  rw [simplicialGeneratorEquiv_symm_apply, simplicialGeneratorEquiv_symm_apply]
-  refine CellMapFamily.generator_ext rfl fun y => ?_
-  rw [simplicialGenerator_val_δ, simplicialGenerator_val_toSSet_map,
-    simplicialGenerator_val_identitySimplex, simplicialGenerator_val_identitySimplex]
-  simp only [ContinuousMap.comp_apply, TopCat.hom_ofHom, eqToHom_refl, ConcreteCategory.id_apply]
-  exact (ContinuousMap.id_apply _).trans (congrArg _ (ContinuousMap.id_apply y)).symm
-
 namespace Family
 
-variable {R} {B : Type u} [TopologicalSpace B] {F : Family.{u, v} (singular B)}
+variable {R : Type u} [CommRing R] {B : Type u} [TopologicalSpace B]
+  {F : Family.{u, v} (singular B)}
 
 /-- The right side `c f x - ι - ∑ i, (-1) ^ i • (dⁱ)_* t (f ∘ dⁱ) x|ᵢ` of the boundary formula of
 `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` in degree `n + 1`, for chains `t` of
@@ -263,7 +238,6 @@ private theorem d_simplexHomotopyGen_aux (n : ℕ) :
       abel
     exact ⟨hz, step (n + 1) hz⟩
 
-omit hc hc₀ in
 /-- **The boundary of the chains `h f x` in degree `0`** vanishes. -/
 theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) (x : F.obj ⟨⟨0⟩, f⟩) :
     (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 0))).d 1 0).hom
