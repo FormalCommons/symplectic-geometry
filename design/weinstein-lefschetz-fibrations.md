@@ -49,7 +49,7 @@ name without a namespace is in `SymplecticGeometry`.
   `SymplecticGeometry.isWeinsteinStructure_constSmooth_norm_sq`
   (`Weinstein/Basic.lean`) is stated for a symplectic vector space with the
   field $x/2$ and $\|x\|^2$; on $\mathbb C$ its form is taken to be
-  $2\,dx\wedge dy$, that is $2$ times `TauCeti.imInnerSymplecticForm`, and
+  $2\,dx\wedge dy$, that is $2$ times `TauCeti.stdComplexSymplecticForm`, and
   `Stabilization.lean` records this as `stdPlaneForm` with the lemma that
   the radial primitive on the circle of radius $\sqrt N$ is $N\,d\theta$.
   Giroux–Pardon use $-J^*d(\frac12|z|^2)$, which is the same one-form.
@@ -251,13 +251,14 @@ $\Lambda_j'$ in $\partial W$.
 
 - `stdPlaneForm`, with `isWeinsteinStructure_stdPlane` (the case of
   `isWeinsteinStructure_constSmooth_norm_sq`) and
-  `interior_stdPlane_circle`: on the circle of radius $\sqrt N$ the
+  `stdPlaneForm_circle`: on the circle of radius $\sqrt N$ the
   primitive is $N\,d\theta$.
-- `stabilizationForm`, `stabilizationField`, `stabilizationFunction`, with
-  their `_apply` lemmas, and
-  `IsAbstractWeinsteinLefschetzFibration.isWeinsteinStructure_stabilization`
+- `LefschetzStabilization.form`, `LefschetzStabilization.field`,
+  `LefschetzStabilization.function`, with their `_apply` lemmas, and
+  `IsWeinsteinStructure.lefschetzStabilization`
   (from `IsWeinsteinStructure.prod`),
-  `isMorse_stabilization`, `criticalPoints_stabilization` (the points
+  `LefschetzStabilization.isMorse_function`,
+  `LefschetzStabilization.criticalPoints_function` (the points
   $(p,0)$, $p$ critical for $f_0$) and
   `isRegularValue_stabilization_zero`.
 - `IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_stabilization`:

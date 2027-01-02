@@ -99,6 +99,7 @@ results that need it take.
 * `SymplecticGeometry.isWeinsteinStructure_constSmooth_norm_sq`: a linear symplectic form on a real
   inner product space of finite dimension, with the radial field `x ↦ x / 2` and the function
   `x ↦ ‖x‖ ^ 2`, is a Weinstein structure; for instance `ℂⁿ` with its standard form and `|z|²`.
+  The function is Morse by `SymplecticGeometry.isMorse_modelSpace_norm_sq`.
 * `SymplecticGeometry.IsWeinsteinDomain`: the predicate on `(σ, Y, f, c)`, with
   `SymplecticGeometry.isWeinsteinDomain_iff`.
 * `SymplecticGeometry.IsWeinsteinDomain.le`,
@@ -514,6 +515,11 @@ section Radial
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
 
+/-- The function `x ↦ ‖x‖²` on a real inner product space of finite dimension is Morse. -/
+theorem isMorse_modelSpace_norm_sq : IsMorse 𝓘(ℝ, V) fun x : V ↦ ‖x‖ ^ 2 :=
+  isMorse_modelSpace_iff.2 ⟨contDiff_norm_sq ℝ, hasNondegenerateCriticalPointsOn_iff.2
+    fun _ _ hx ↦ fderiv_norm_sq_eq_zero_iff.1 hx ▸ isNondegenerateCriticalPoint_norm_sq⟩
+
 /-- **The radial Weinstein structure.** Let `V` be a real inner product space of finite
 dimension, with a linear symplectic form `ω`. Then the constant form `ω`, the radial field
 `x ↦ x / 2` and the function `x ↦ ‖x‖ ^ 2` form a Weinstein structure. -/
@@ -529,9 +535,7 @@ theorem isWeinsteinStructure_constSmooth_norm_sq (ω : SymplecticForm V) :
   isCompleteVectorField := isCompleteVectorField_dilation _
   isProperMap := by simpa using isProperMap_norm_sq_sub (0 : V)
   bddBelow := ⟨0, by rintro _ ⟨x, rfl⟩; positivity⟩
-  isGeneralizedMorse := IsMorse.isGeneralizedMorse (isMorse_modelSpace_iff.2
-    ⟨contDiff_norm_sq ℝ, hasNondegenerateCriticalPointsOn_iff.2 fun _ _ hx ↦
-      fderiv_norm_sq_eq_zero_iff.1 hx ▸ isNondegenerateCriticalPoint_norm_sq⟩)
+  isGeneralizedMorse := isMorse_modelSpace_norm_sq.isGeneralizedMorse
   isGradientLike := by
     have hg := (isGradientLike_mgradient ((riemannianMetricVectorSpace V).ofLE le_top)
       (fun x : V ↦ ‖x‖ ^ 2)).smul (a := fun _ ↦ (4 : ℝ)⁻¹) continuous_const
