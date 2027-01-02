@@ -32,9 +32,9 @@ the nodes, which is not made in this file.
 
 This file proves that the components above are representatives of any function `ξ` on the glued
 domain whose values at the points of the spheres and of the cylinders are those of `u`, read in
-`E` by `ThickenedTrajectory.sobolevEvalL`. The relations are those that the read-back lemmas of
-`Gluing/SphereCore.lean` (sphere cores) and `Gluing/CylinderCoreSeminorm.lean` (cylinder cores)
-take, and on the necks and ends the general lemma
+`E` by `ThickenedTrajectory.sobolevEvalL`. The relations are, on sphere cores, the hypotheses of
+`GluingParam.sphereCoreSeminorm_congr`, on cylinder cores those that the read-back lemmas of
+`Gluing/CylinderCoreSeminorm.lean` take, and on the necks and ends those of the general lemma
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. On a cylinder core the component is
 the read-back in the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`, the form of the
 hypotheses of `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`; so two
@@ -176,10 +176,11 @@ function on the glued domain of the parameter `0` whose value at each point `z` 
 the sphere `a`, in `x.domain`, is the value of `u` there (`ThickenedTrajectory.sobolevEvalL`).
 Then at each point of the core the continuous representative of the sphere component `u.2.1 a`
 is the read-back of `ξ` (`GluingParam.coreSection`), carried to the fibre by the inverse of the
-identification of the fibre with `E`. This is the relation of
-`GluingParam.sphereCoreSeminorm_congr_coreSection`, whose other hypothesis, that `u.2.1 a` is
-represented by its continuous representative, is
-`TauCeti.SobolevSection.chartValueL_ae_eq_coord_toSection`. -/
+identification of the fibre with `E`. With
+`TauCeti.SobolevSection.chartValueL_ae_eq_coord_toSection`, which says that `u.2.1 a` is
+represented by its continuous representative, this lets `GluingParam.sphereCoreSeminorm_congr`
+compare the seminorm over the core of `u.2.1 a` with that of any element represented on the core
+by the same read-back. -/
 theorem toSection_eq_coreSection_of_sobolevEvalL {u : SobolevProduct F 𝒜 r}
     (a : {a : x.domain.V // a ∉ range x.domain.cylinders})
     (hξ : ∀ z ∈ x.domain.core ρ₀ a.val,

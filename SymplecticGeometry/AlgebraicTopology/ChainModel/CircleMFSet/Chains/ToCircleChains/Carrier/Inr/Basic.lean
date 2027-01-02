@@ -29,12 +29,13 @@ singular chain $x$ of degree $m + 2$ of $\mathrm{cell}(i)$ into $\mathrm{cell}(i
 along the zero section $\iota_0 : p \mapsto (p, 0)$, cap it with the pull-back $K_\sigma^* \tau$
 and push the result forward along the first projection: this is the singular chain
 `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap P R e σ m x` of degree `m` of
-$\mathrm{cell}(i)$. The cap and push-forward is `SymplecticGeometry.CircleMFSet.modelThomCapMap`,
-an instance of the library's `TopPair.absolutePushforwardCapChainMap`, built on Tau Ceti's cap
-product, of the pairs $(\mathrm{cell}(i) \times \mathbb C,
-\emptyset)$ and $(\mathrm{cell}(i), \emptyset)$, read back in the absolute chains through the
-quotient map onto the relative chains modulo the empty subspace, an isomorphism since the
-subspace is empty (`TopPair.singularChainsIsoOfIsEmpty`). Then
+$\mathrm{cell}(i)$, the component in degree `m + 2` of the chain map
+`SymplecticGeometry.CircleMFSet.lineBundleModelThomCapChainMap`. The cap and push-forward is
+`SymplecticGeometry.CircleMFSet.modelThomCapMap`, an instance of the library's
+`TopPair.absolutePushforwardCapChainMap`, built on Tau Ceti's cap product, of the pairs
+$(\mathrm{cell}(i) \times \mathbb C, \emptyset)$ and $(\mathrm{cell}(i), \emptyset)$, read back
+in the absolute chains through the quotient map onto the relative chains modulo the empty
+subspace, an isomorphism since the subspace is empty (`TopPair.singularChainsIsoOfIsEmpty`). Then
 $$p_*(s_* (k_\sigma)_* x ⌢ \tau) = (k_\sigma)_* \, p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$$
 (`SymplecticGeometry.CircleMFSet.absolutePushforwardCapChainMap_f_lineBundleZeroSection_apply`),
 since $s \circ k_\sigma = K_\sigma \circ \iota_0$
@@ -59,8 +60,12 @@ chains of the simplices of the generators.
 
 ## Main definitions
 
+* `SymplecticGeometry.CircleMFSet.lineBundleModelThomCapChainMap`: the chain map
+  $x \mapsto p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$ from the singular chains of the base cell to
+  their extension along `embeddingDownAdd (finrank ℝ (ULift ℂ))`.
 * `SymplecticGeometry.CircleMFSet.lineBundleModelThomCap`: the chains
-  $x \mapsto p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$ of the base cell.
+  $x \mapsto p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$ of the base cell, the components of
+  `lineBundleModelThomCapChainMap` read in the singular chains.
 * `SymplecticGeometry.CircleMFSet.fibreFillingInrChain`: the chain $c^{\mathrm{inr}}_g$ of a
   generator.
 
@@ -100,47 +105,66 @@ variable {Y : CircleMFSet.{0}} (P : CirclePair.{0}) (R : Type) [CommRing R]
   (e : (Y.equivariantFamily (ULift.{0} circleUniversalSpace)).Section) {i : Y.base.ι}
   (σ : (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj i)
 
+/-- **Capping with the pulled-back Thom cochain in the model, as a chain map.** The chain map from
+the singular chains of the base cell $\mathrm{cell}(i)$ to their extension along
+`embeddingDownAdd (finrank ℝ (ULift ℂ))` (the same chains, placed two degrees higher) which sends
+`x` to $p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$: the pushforward along the zero section
+$\iota_0 : p \mapsto (p, 0)$, the quotient map onto the relative chains of
+$(\mathrm{cell}(i) \times \mathbb C, \emptyset)$, `modelThomCapMap`, the cap product with the
+pull-back of `thomCochain R P` along the model map followed by the push-forward along the first
+projection to $(\mathrm{cell}(i), \emptyset)$, and the extension of the inverse of the isomorphism
+`TopPair.singularChainsIsoOfIsEmpty` from the singular chains of $\mathrm{cell}(i)$ onto its
+relative chains modulo the empty subspace. -/
+def lineBundleModelThomCapChainMap :
+    (singularChains R).obj (TopCat.of (Y.base.cell i)) ⟶
+      ((singularChains R).obj (TopCat.of (Y.base.cell i))).extend
+        (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ))) :=
+  (singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
+      (ContinuousMap.const _ (0 : ℂ)))) ≫
+    (TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
+      (ModuleCat.of R R) ≫
+    modelThomCapMap P e σ R ≫
+    extendMap ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+      (ModuleCat.of R R)).inv _
+
+/-- `lineBundleModelThomCapChainMap` is the pushforward along the zero section, then the quotient
+onto the relative chains modulo the empty subspace, the cap product with the pulled-back Thom
+cochain and the extension of the inverse of the quotient map of the base cell. -/
+theorem lineBundleModelThomCapChainMap_def :
+    lineBundleModelThomCapChainMap P R e σ =
+      (singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
+          (ContinuousMap.const _ (0 : ℂ)))) ≫
+        (TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
+          (ModuleCat.of R R) ≫
+        modelThomCapMap P e σ R ≫
+        extendMap
+          ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+            (ModuleCat.of R R)).inv _ :=
+  (rfl)
+
 /-- **Capping with the pulled-back Thom cochain in the model.** In degree `m + 2`, the map from the
 singular chains of the base cell $\mathrm{cell}(i)$ to those of degree `m` which sends `x` to
-$p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$: the pushforward along the zero section
-$\iota_0 : p \mapsto (p, 0)$, then `modelThomCapMap`, the cap product with the pull-back of
-`thomCochain R P` along the model map followed by the push-forward along the first projection,
-from the pair $(\mathrm{cell}(i) \times \mathbb C, \emptyset)$ to $(\mathrm{cell}(i), \emptyset)$,
-read in degree `m`, and the inverse of the isomorphism `TopPair.singularChainsIsoOfIsEmpty` from the
-singular chains of $\mathrm{cell}(i)$ onto its relative chains modulo the empty subspace. -/
+$p_*((\iota_0)_* x ⌢ K_\sigma^* \tau)$: the component of `lineBundleModelThomCapChainMap` in
+degree `m + 2`, read in degree `m` of the singular chains through
+`HomologicalComplex.extendXIso`. -/
 def lineBundleModelThomCap (m : ℕ) :
     ((singularChains R).obj (TopCat.of (Y.base.cell i))).X (m + 2) ⟶
       ((singularChains R).obj (TopCat.of (Y.base.cell i))).X m :=
-  ((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
-      (ContinuousMap.const _ (0 : ℂ))))).f (m + 2) ≫
-    ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
-      (ModuleCat.of R R)).f (m + 2) ≫
-    (modelThomCapMap P e σ R).f (m + 2) ≫
-    (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
-      (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom ≫
-    ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
-      (ModuleCat.of R R)).inv.f m
+  (lineBundleModelThomCapChainMap P R e σ).f (m + 2) ≫
+    (((singularChains R).obj (TopCat.of (Y.base.cell i))).extendXIso _ (i := m) (by simp)).hom
 
-/-- `lineBundleModelThomCap` is the pushforward along the zero section, then the quotient onto the
-relative chains modulo the empty subspace, the cap product with the pulled-back Thom cochain and
-the inverse of the quotient map of the base cell. -/
+/-- `lineBundleModelThomCap` is the component of `lineBundleModelThomCapChainMap` in degree
+`m + 2`, read in degree `m` through `HomologicalComplex.extendXIso`. -/
 theorem lineBundleModelThomCap_def (m : ℕ) :
     lineBundleModelThomCap P R e σ m =
-      ((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
-          (ContinuousMap.const _ (0 : ℂ))))).f (m + 2) ≫
-        ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
-          (ModuleCat.of R R)).f (m + 2) ≫
-        (modelThomCapMap P e σ R).f (m + 2) ≫
-        (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
-          (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom ≫
-        ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
-          (ModuleCat.of R R)).inv.f m :=
+      (lineBundleModelThomCapChainMap P R e σ).f (m + 2) ≫
+        (((singularChains R).obj (TopCat.of (Y.base.cell i))).extendXIso _ (i := m)
+          (by simp)).hom :=
   (rfl)
 
-/-- `lineBundleModelThomCap` on a chain `x`: the factors of `lineBundleModelThomCap_def` applied to
-`x` in turn. -/
--- Not a consequence of `lineBundleModelThomCap_def` by `simp`: the intermediate modules agree
--- only up to unfolding `singularChains`, so `ModuleCat.hom_comp` does not rewrite the composite.
+/-- `lineBundleModelThomCap` on a chain `x`: the factors of `lineBundleModelThomCapChainMap_def`,
+in degree `m + 2` and with the inverse of the quotient map read in degree `m`, applied to `x` in
+turn. -/
 theorem lineBundleModelThomCap_apply (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.base.cell i))).X (m + 2)) :
     (lineBundleModelThomCap P R e σ m).hom x =
@@ -152,8 +176,13 @@ theorem lineBundleModelThomCap_apply (m : ℕ)
         ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
           (ModuleCat.of R R)).f (m + 2)).hom
         ((((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
-          (ContinuousMap.const _ (0 : ℂ))))).f (m + 2)).hom x)))) :=
-  (rfl)
+          (ContinuousMap.const _ (0 : ℂ))))).f (m + 2)).hom x)))) := by
+  rw [lineBundleModelThomCap_def, ← extendMap_f_comp_extendXIso_hom_apply,
+    lineBundleModelThomCapChainMap_def]
+  -- The components of a composite of chain maps, applied to `x` in turn. Not a consequence of
+  -- `comp_f` and `ModuleCat.hom_comp`: the intermediate complexes agree only up to unfolding
+  -- `singularChains`, so these lemmas do not rewrite the composite.
+  rfl
 
 /-- **`lineBundleModelThomCap` commutes with the singular differentials.** For a singular chain
 `x` of degree `m + 3` of the base cell $\mathrm{cell}(i)$,
@@ -166,20 +195,12 @@ theorem lineBundleModelThomCap_comp_d (m : ℕ) :
         ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 1) m =
       ((singularChains R).obj (TopCat.of (Y.base.cell i))).d (m + 3) (m + 2) ≫
         lineBundleModelThomCap P R e σ m := by
-  -- Each factor of `lineBundleModelThomCap_def` commutes with the differentials: the chain maps by
-  -- `Hom.comm`, and the identification of a complex with its extension along `embeddingDownAdd 2`
-  -- by Tau Ceti's `HomologicalComplex.extend_d_comp_extendXIso_hom`.
-  -- The factors pass from one form of the singular chains of a space to another (as a space
-  -- and as the ambient space of a pair with empty subspace), which agree only up to unfolding
-  -- `singularChains`, so the rewrites are up to instances.
-  rw [lineBundleModelThomCap_def, lineBundleModelThomCap_def]
-  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc,
-    Hom.comm ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
-      (ModuleCat.of R R)).inv (m + 1) m,
-    ← extend_d_comp_extendXIso_hom_assoc _ _ (i' := m + 1 + 2) (j' := m + 2) (i := m + 1) (j := m)
-      (by simp) (by simp), Hom.comm_assoc, Hom.comm_assoc, Hom.comm_assoc]
-  -- The two sides differ only in writing the degree `m + 3` as `m + 1 + 2`.
-  rfl
+  -- `lineBundleModelThomCapChainMap` commutes with the differentials, and so does the
+  -- identification of the singular chains with their extension (Tau Ceti's
+  -- `HomologicalComplex.extend_d_comp_extendXIso_hom`).
+  rw [lineBundleModelThomCap_def, lineBundleModelThomCap_def, Category.assoc,
+    ← extend_d_comp_extendXIso_hom _ _ (i' := m + 3) (j' := m + 2) (i := m + 1) (j := m)
+      (by simp) (by simp), Hom.comm_assoc]
 
 /-- **The comparison map on the chains pushed forward along $k_\sigma$.** For a singular chain `x`
 of degree `m + 2` of the base cell $\mathrm{cell}(i)$: the relative chain of $(k_\sigma)_* x$ of

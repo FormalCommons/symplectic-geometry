@@ -78,6 +78,7 @@ hold for the action of the generators.
   `FlowModule.iicPullbackOrderIso` (`restrictPreimage_pullbackHomeomorph_apply`), and it
   intertwines the face and product homeomorphisms of the pullback with those of `D` along
   `h.map f` (`faceHomeomorph_trans_pullbackHomeomorph`,
+  `pullbackHomeomorph_symm_trans_faceHomeomorph`,
   `prodHomeomorph_trans_pullbackHomeomorph`,
   `pullbackHomeomorph_symm_prodCongr_trans_prodHomeomorph`), up to the equalities of strata
   `FlowModule.strataPullbackOrderIso_face` and `FlowModule.strataPullbackOrderIso_strataProdMk`.
@@ -916,6 +917,22 @@ theorem faceHomeomorph_trans_pullbackHomeomorph (h : t.IsFace k t')
         (Homeomorph.setCongr (congrArg (D.stratum (t.map f) ⁻¹' Set.Iic ·)
           (FlowModule.strataPullbackOrderIso_face h s).symm)) :=
   Homeomorph.ext fun x ↦ Subtype.ext (coe_pullbackHomeomorph_faceHomeomorph_apply h s x)
+
+/-- The inverse of `pullbackHomeomorph s` followed by the face homeomorphism of the pullback along
+`h` is the face homeomorphism of `D` along `h.map f`, followed by the identification of the closed
+strata of the two equal strata of `D` (`FlowModule.strataPullbackOrderIso_face`) and the inverse
+of `pullbackHomeomorph`: `faceHomeomorph_trans_pullbackHomeomorph`, solved for the face
+homeomorphism of the pullback. -/
+theorem pullbackHomeomorph_symm_trans_faceHomeomorph (h : t.IsFace k t')
+    (s : (D.pullback f).strata t') :
+    (pullbackHomeomorph s).symm.trans ((D.pullback f).faceHomeomorph h s) =
+      (D.faceHomeomorph (h.map f) _).trans ((Homeomorph.setCongr
+        (congrArg (D.stratum _ ⁻¹' Set.Iic ·)
+          (FlowModule.strataPullbackOrderIso_face h s).symm)).trans
+        (pullbackHomeomorph _).symm) :=
+  Homeomorph.ext fun x ↦ (Homeomorph.eq_symm_apply _).2 <| by
+    simpa using DFunLike.congr_fun (faceHomeomorph_trans_pullbackHomeomorph h s)
+      ((pullbackHomeomorph s).symm x)
 
 /-- The product homeomorphism of the pullback along `h` is that of `D` along `h.map f`, on the
 points of the flow spaces, through `pullbackHomeomorph`. -/

@@ -88,8 +88,8 @@ For the pull-back along `Φ`, the field `Φ^* Y` is outward by
 `TauCeti.IsOutwardPointingField.mpullback`, and `Φ⁻¹ U` contains the boundary by
 `Diffeomorph.preimage_boundary`. The form stays symplectic by
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville on `Φ⁻¹ U` by the
-pointwise naturality of the Lie derivative, `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`, as
-in the proof of `SymplecticGeometry.IsWeinsteinStructure.pullback` for manifolds without boundary.
+pointwise naturality of the Lie derivative, in the form of
+`IsLocalDiffeomorph.mlieDerivForm_mpullback_apply_eq_iff` for pulled-back forms and fields.
 
 ## References
 
@@ -163,13 +163,8 @@ theorem pullback (h : IsStrongFilling σ U Y) {W' : Type*} [TopologicalSpace W']
   · rw [← Φ.preimage_boundary (by simp)]
     exact preimage_mono h.boundary_subset
   -- Pointwise, `L_{Φ^* Y} Φ^* σ = Φ^* σ` at `x` is `L_Y σ = σ` at `Φ x`.
-  have hσ := ((Φ.isLocalDiffeomorph x).mlieDerivForm_apply_eq_iff
-    (by simp) ((σ.contMDiff _).of_le (by simp))
-    ((SmoothForm.mpullback Φ Φ.contMDiff σ).mdifferentiableAt x)
-    (.of_forall fun _ ↦ by rw [SmoothForm.coe_mpullback]) ((hX.contMDiff x).of_le (by simp))
-    ((h.isOutwardPointingField.contMDiff (Φ x)).of_le (by simp))
-    (.of_forall (Φ.mfderiv_apply_mpullback (by simp) Y))).1 (h.mlieDerivForm_eq _ hx)
-  simpa only [SmoothForm.coe_mpullback] using hσ
+  exact (Φ.isLocalDiffeomorph.mlieDerivForm_mpullback_apply_eq_iff
+    ((h.isOutwardPointingField.contMDiff (Φ x)).of_le (by simp))).2 (h.mlieDerivForm_eq _ hx)
 
 /-- The Liouville field `Y` of a strong filling, as a smooth section of the tangent bundle of
 `W`. -/
