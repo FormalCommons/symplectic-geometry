@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.SmoothedMax
 import SymplecticGeometry.Topology.Order.Compact
+import TauCeti.Geometry.Manifold.Morse.CriticalPoints.Perturbation
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 
 /-!
@@ -122,8 +123,8 @@ theorem criticalPoints_inter_eq (A : AffineNearCriticalPoints φ ψ K) :
   · have h : ψ =ᶠ[𝓝 y] fun z ↦ (A.slope • ⇑φ) z + A.intercept :=
       Filter.eventually_of_mem (A.isOpen_set.mem_nhds hy) fun z hz ↦ by
         simp [A.apply_eq z hz]
-    rw [mem_criticalPoints, mem_criticalPoints, h.mvfderiv_eq, mvfderiv_add_const,
-      mvfderiv_const_smul_field, smul_eq_zero, or_iff_right A.slope_pos.ne']
+    rw [h.mem_criticalPoints_iff, criticalPoints_add_const,
+      criticalPoints_const_smul A.slope_pos.ne']
   · exact iff_of_false
       (notMem_criticalPoints_of_mvfderiv_apply_pos
         (A.mvfderiv_apply_dCLiouvilleField_pos_right y ⟨hyK, hy⟩))
