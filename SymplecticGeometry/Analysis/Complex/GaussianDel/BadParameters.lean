@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
@@ -254,8 +253,8 @@ theorem fderiv_gaussianDel_quadraticPerturbation_apply (c : ℝ)
       w (.inl i) + ∑ j, quadraticPerturbationMatrix w i j * y j)
       ((∑ j, quadraticPerturbationMatrix w i j • EuclideanSpace.proj j :
         EuclideanSpace ℂ σ →L[ℂ] ℂ).restrictScalars ℝ) z :=
-    ((HasFDerivAt.fun_sum fun j _ ↦
-      (PiLp.hasFDerivAt_apply 2 z j).const_mul _).const_add _).restrictScalars ℝ
+    (EuclideanSpace.hasFDerivAt_const_add_sum_mul _ (fun j ↦ quadraticPerturbationMatrix w i j)
+      id z).restrictScalars ℝ
   rw [hL.fderiv]
   simp [smul_eq_mul]
 
