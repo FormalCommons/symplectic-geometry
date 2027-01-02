@@ -51,9 +51,11 @@ pullback is the restriction of a vector field to `U`.
   Tau Ceti's `Diffeomorph.contMDiff_mpullback_family` is the companion result for one vector
   field and a smooth family of diffeomorphisms.
 * `Diffeomorph.contMDiff_family_mpullback_family`: the same along a family of diffeomorphisms
-  `Φ p` that depends on the parameter, jointly `C^m` with jointly `C^n` inverses. The inverses
-  are a hypothesis, since Tau Ceti's `Diffeomorph.contMDiff_symm_family`, which derives their
-  smoothness, asks for a parameter manifold without boundary, such as is not `[0, 1]`.
+  `Φ p` that depends on the parameter, jointly `C^m` with jointly `C^n` inverses. Its proof
+  adapts that of Tau Ceti's `Diffeomorph.contMDiff_mpullback_family` to a family of vector
+  fields. Where Tau Ceti derives the smoothness of the inverses from
+  `Diffeomorph.contMDiff_symm_family`, it is a hypothesis here, since that lemma asks for a
+  parameter manifold without boundary, which `[0, 1]` is not.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
