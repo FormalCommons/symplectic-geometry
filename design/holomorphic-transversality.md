@@ -283,9 +283,9 @@ function and `K ⊆ M` compact, with $n\ge1$ and `Fintype.card τ = n - 1`:
   $\frac34$ and $\frac14$ of their squared distance; the factor between
   their metric and $g_\phi$ only rescales these).
 - `exists_holomorphic_re_sub_le`: the local form of Giroux–Pardon's
-  Lemma 2.6 in one chart: for a smooth strictly plurisubharmonic germ at
-  `0` of `EuclideanSpace ℂ (Option τ)` whose Levi form at `0` is the
-  identity, and `ε > 0`, the real part of the holomorphic part of its
+  Lemma 2.6 in one chart: for a function on a complex normed space, `C²`
+  at `0`, whose Levi form at `0` is the identity on the diagonal, and
+  `ε > 0`, the real part of the holomorphic part of its
   2-jet (constant, linear and $z_iz_j$ terms) differs from $\phi$ minus its
   Hermitian quadratic part by at most `ε |z|²` near `0`.
 
