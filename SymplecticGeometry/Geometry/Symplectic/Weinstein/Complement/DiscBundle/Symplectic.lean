@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Symplectic.Liouville.Collar.Basic
@@ -418,7 +418,7 @@ theorem mfderiv_truncationInteriorDiffeomorph_completionField (hW : IsStrongFill
       (SmoothForm.mpullback Subtype.val hval.contMDiff σT).val =
       mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y' σT.val) := by
     rw [SmoothForm.coe_mpullback]
-    exact (mpullback_interior _ _ _ _ fun z ↦ (hval z).mfderiv_apply_mpullback (by simp) Y').symm
+    exact (mpullback_interior _ _ _ _ fun z ↦ (hval z).mfderiv_mpullback_apply (by simp) Y').symm
   have hq := (SmoothTwoForm.isSymplecticMap_iff_mpullback_eq q.contMDiff).1
     (isSymplecticMap_truncationInteriorDiffeomorph f hf hn hk hα hασ hcurv hτ hΨ hs h0 hσ
       hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover)

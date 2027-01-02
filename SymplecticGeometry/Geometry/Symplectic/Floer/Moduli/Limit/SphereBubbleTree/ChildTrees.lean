@@ -86,6 +86,7 @@ with centres `p c ν`, and let each child `k` of a type `κ` come with points `y
   children are sorted along `φ` as `IsLevelsAndNecks` says: those outside `s` and `t` tend to
   `∞`, those of `s` lie on the levels `l b` and those of `t` in the necks above the levels
   `nt a`, the readings of each child `a` of `t` at `nt a` tending to `∞` in norm along `φ`;
+* from some time on, each reading `Rd c ν` is injective on the finite points;
 * a datum `hang` of `HangAndSplice` for the readings of these children along `φ`: a further
   subsequence `hang.φ`, the tree `hang.R` with the trees of `s` hung on the levels of `T`, its
   embeddings, and the trees of rescaled differences on its levels and in its necks.
@@ -119,6 +120,8 @@ structure LevelsAndNecksSplice {M : Type} [TopologicalSpace M] (T : BubbleLevelT
   /-- The parent of `nt a`, on which the points of `a` are read. -/
   mt : t → T.ι
   isLevelsAndNecks : T.IsLevelsAndNecks u Rd p y v φ s t l q nt mt
+  /-- From some time on, each reading `Rd c ν` is injective on the finite points. -/
+  eventually_injOn_Rd : ∀ᶠ ν in atTop, ∀ c, InjOn (Rd c ν) {z | z ≠ ∞}
   /-- The trees of `s` hung on the levels of `T`, and the trees of rescaled differences on its
   levels and in its necks, along a further subsequence. -/
   hang : T.HangAndSplice u l (fun b ν ↦ Rd (l b) (φ ν) (y b (φ ν))) q (fun b : s ↦ S b)
@@ -316,7 +319,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hV (k : κ) := (hSV k).isAttached
   have hVr (k : κ) := (hSV k).apply_root_infty
   have hVS (k : κ) := (hSV k).isStable.two_le_natCard
-  obtain ⟨D, φ, hφ, s, t, l, q, nt, mt, hD⟩ :=
+  obtain ⟨D, φ, hφ, s, t, l, q, nt, mt, hD, hRinj⟩ :=
     H hb hab hg hg' hv L hη hL0 T hu SA hSAb hSAa fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr
       hy
   obtain ⟨s, rfl⟩ : ∃ s' : Finset κ, ↑s' = s := ⟨s.toFinite.toFinset, Set.Finite.coe_toFinset _⟩
@@ -333,7 +336,8 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hroot := G.splicedTree_root (fun a ha ↦ by simpa [ha] using hD.parent_eq a) fun a : t ↦ S a
   exact ⟨D, ⟨{
     φ := φ, strictMono_φ := hφ, s := s, t := t, l := l, q := q, nt := nt, mt := mt
-    isLevelsAndNecks := hD, hang := G, isSplice := K
+    isLevelsAndNecks := hD, eventually_injOn_Rd := hRinj, hang := G
+    isSplice := K
     two_le_natCard := fun X hX ↦ K.two_le_natCard (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X
       fun c hc ↦ huS c (by
         rintro rfl
