@@ -728,6 +728,28 @@ theorem of_comp (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {φ₀ : ℕ �
     ((isConstRescaledLevelsAcrossWithPoints_true_iff_across.2 h).of_comp (A' := fun _ _ ↦ True)
       hφ₀ hf L hY hV hD fun _ _ _ ↦ trivial)
 
+/-- **Points of a subsequence, lifted by choice.** As `of_comp`, with the lift of the points
+given only by an existential: if every point `z` that `Y s` allows is `z' ∘ φ₀` for some point
+`z'` that `Y' (f s)` allows, for an injective `φ₀`, then constant levels with one choice of
+witnesses along `φ` that relates distinct sources by `D` are such levels along `φ₀ ∘ φ` that
+relate them by `D'`, if `f` is injective, `V s` implies `V' (f s)`, and `D` implies `D'` for the
+sources moved by `f`. -/
+theorem of_comp_of_exists (h : R.IsConstRescaledLevelsAcross U φ Y V D G) {φ₀ : ℕ → ℕ}
+    (hφ₀ : Injective φ₀) {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop}
+    {V' : σ' → ℝ × ℝ → M → Prop}
+    {D' : σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → σ' → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {f : σ → σ'} (hf : Injective f)
+    (hY : ∀ s z, Y s z → ∃ z', z = (fun ν ↦ z' (φ₀ ν)) ∧ Y' (f s) z')
+    (hV : ∀ s w m, V s w m → V' (f s) w m)
+    (hD : ∀ s c ε w s' c' ε' w', D s c ε w s' c' ε' w' → D' (f s) c ε w (f s') c' ε' w') :
+    R.IsConstRescaledLevelsAcross U (φ₀ ∘ φ) Y' V' D' G := by
+  classical
+  -- Lift each point by the choice that `hY` gives; the points off `Y s` are never read.
+  let L s z : ℕ → ℝ × ℝ := if hz : Y s z then (hY s z hz).choose else z
+  have hL : ∀ s z, Y s z → z = (fun ν ↦ L s z (φ₀ ν)) ∧ Y' (f s) (L s z) := fun s z hz ↦ by
+    simpa only [L, hz, dite_true] using (hY s z hz).choose_spec
+  exact h.of_comp hφ₀ hf L hL hV hD
+
 /-- **Weaker sources.** As `IsConstRescaledLevels.mono`: constant levels with one choice of
 witnesses that relates distinct sources by `D`, with points from `Y` and values from `V`, are
 such levels with points from `Y'`, values from `V'` and distinct sources related by `D'`, if `f`
@@ -1305,21 +1327,16 @@ variable {G : Set R.ι}
 `z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, and the
 relation `V s` implies `V' (f s)`, then constant levels with one choice of witnesses along `φ`
 with points from `Y` and values from `V` are such levels along `φ₀ ∘ φ` with points from `Y'`
-and values from `V'` (`IsConstRescaledLevelsWithPoints.of_comp`). The map `f` of sources is
-injective, so that trees with the same new source had the same source. -/
+and values from `V'` (`IsConstRescaledLevelsAcross.of_comp_of_exists`). The map `f` of sources
+is injective, so that trees with the same new source had the same source. -/
 theorem of_comp (h : R.IsConstRescaledLevels U φ Y V G) {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
     {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} {V' : σ' → ℝ × ℝ → M → Prop} {f : σ → σ'}
     (hf : Injective f) (hY : ∀ s z, Y s z → ∃ z', z = (fun ν ↦ z' (φ₀ ν)) ∧ Y' (f s) z')
     (hV : ∀ s w m, V s w m → V' (f s) w m) :
-    R.IsConstRescaledLevels U (φ₀ ∘ φ) Y' V' G := by
-  classical
-  -- Lift each point by the choice that `hY` gives; nothing is recorded of the points.
-  let L s z : ℕ → ℝ × ℝ := if hz : Y s z then (hY s z hz).choose else z
-  have hL : ∀ s z, Y s z → z = (fun ν ↦ L s z (φ₀ ν)) ∧ Y' (f s) (L s z) := fun s z hz ↦ by
-    simpa only [L, hz, dite_true] using (hY s z hz).choose_spec
-  exact isConstRescaledLevelsWithPoints_true_iff.1
-    ((isConstRescaledLevelsWithPoints_true_iff.2 h).of_comp (A' := fun _ _ ↦ True) hφ₀ hf L hL hV
-      fun _ _ _ ↦ trivial)
+    R.IsConstRescaledLevels U (φ₀ ∘ φ) Y' V' G :=
+  isConstRescaledLevelsAcross_true_iff.1
+    ((isConstRescaledLevelsAcross_true_iff.2 h).of_comp_of_exists hφ₀ hf hY hV
+      fun _ _ _ _ _ _ _ _ _ ↦ trivial)
 
 /-- **Weaker sources.** Constant levels with one choice of witnesses whose points come from the
 sources `Y` and whose values come from `V` are such levels with points from `Y'` and values from
