@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Manifold.VectorField.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Vertical
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 /-!
@@ -75,9 +76,8 @@ pullback is the restriction of a vector field to `U`.
   differential, at a point and everywhere; such a map is the inclusion of a regular sublevel,
   at its boundary. The family `X p` gives the vertical field `(p, y) ↦ (0, X p y)` on `P × N`,
   whose pull-back along `Prod.map id f` is the vertical field of the pulled-back family, and
-  Mathlib's `ContMDiffAt.mpullback_vectorField_preimage` applies to it. The smoothness of the
-  vertical field follows the proof of Tau Ceti's `TauCeti.contMDiffAt_verticalField`, which is
-  stated over `ℝ`.
+  Mathlib's `ContMDiffAt.mpullback_vectorField_preimage` applies to it. The vertical field is
+  smooth by `ContMDiffAt.tangentBundle_zero_prodMk`.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
@@ -359,17 +359,8 @@ theorem VectorField.contMDiffAt_family_mpullback [CompleteSpace E] [IsManifold I
   -- The vertical field `(p, y) ↦ (0, X p y)` on `P × N`.
   set Y : Π q : P × N, TangentSpace (IP.prod J) q := fun q ↦ ((0 : EP), X q.1 q.2)
   have hYs : ContMDiffAt (IP.prod J) (IP.prod J).tangent m
-      (fun q : P × N ↦ (⟨q, Y q⟩ : TangentBundle (IP.prod J) (P × N))) (Prod.map id f z) := by
-    -- It is the zero section of `TP` paired with the family, read through
-    -- `equivTangentBundleProd`, whose inverse only repackages the pair.
-    have e : (fun q : P × N ↦ (⟨q, Y q⟩ : TangentBundle (IP.prod J) (P × N))) =
-        (equivTangentBundleProd IP P J N).symm ∘
-          fun q ↦ (Bundle.zeroSection EP (TangentSpace IP) q.1, ⟨q.2, X q.1 q.2⟩) :=
-      funext fun _ ↦ rfl
-    rw [e]
-    exact contMDiff_equivTangentBundleProd_symm.contMDiffAt.comp _
-      ((((Bundle.contMDiff_zeroSection 𝕜 (TangentSpace IP (M := P))).comp
-        contMDiff_fst).contMDiffAt).prodMk h)
+      (fun q : P × N ↦ (⟨q, Y q⟩ : TangentBundle (IP.prod J) (P × N))) (Prod.map id f z) :=
+    h.tangentBundle_zero_prodMk
   have hΨ : ContMDiffAt (IP.prod I) (IP.prod J) n (Prod.map id f) z :=
     contMDiffAt_fst.prodMk (hf.comp z contMDiffAt_snd)
   have hinv (q : P × M) (hq : (mfderiv I J f q.2).IsInvertible) :
