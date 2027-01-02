@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 import SymplecticGeometry.Combinatorics.SeparatedSet
 import SymplecticGeometry.Combinatorics.SimpleGraph.GreedyColoring
+import SymplecticGeometry.Topology.Compactness.Compact
 import TauCeti.Analysis.Normed.Module.CoveringNumber
 
 /-!
@@ -23,13 +24,14 @@ that count, first locally: inside one rescaled unitary chart, where `d_k` is com
 the norm of `StdSpace ι` (`RescaledUnitaryCharts.rescaledEDist_symm_mem_Icc` and
 `RescaledUnitaryCharts.rescaledEDist_symm_symm_le`), the points of `S` in a `d_k`-ball of radius
 `r` are sent by the chart to a separated set in a ball of radius `√2 * r`, whose size the
-volume bound `TauCeti.card_le_of_le_dist_of_subset_closedBall` controls.
+volume bound for indexed families `TauCeti.encard_le_of_le_dist_of_subset_closedBall` controls.
 
 It then makes the count global on a compact manifold. The images of small balls under the
 charts for one fixed power `k₁` cover `M`, and finitely many of them suffice. Since
 `√k₁ * d_k = √k * d_{k₁}` (`SymplecticGeometry.sqrt_mul_rescaledEDist`), each of them has
 `d_k`-radius a small multiple of `√k` about its centre, so by the local count it holds
-`O((1 + √k) ^ dim)` points of `S`. This bounds the size of `S`, and with it the number of points
+`O((1 + √k) ^ dim)` points of `S`. Summing over the finite subcover
+(`IsCompact.exists_forall_card_le_mul`) bounds the size of `S`, and with it the number of points
 of `S` in a `d_k`-ball of radius `r` once `r` is a fixed multiple of `√k`; smaller balls are
 covered by the local count. Each count is proved for the extended distance `rescaledEDist`, and
 then deduced for the real one `rescaledDist`: on any manifold where the only condition is a
@@ -128,27 +130,20 @@ theorem card_filter_rescaledEDist_le [T2Space M]
   have hball (x : M) (hx : x ∈ T) : φ x ∈ ball (0 : StdSpace ι) (ρ₁ * √k) :=
     mem_ball_zero_iff.2 ((hmem x hx).2.trans_lt (by
       rwa [← lt_inv_mul_iff₀ (by positivity : (0 : ℝ) < √2)]))
-  have hinj : Set.InjOn φ T := fun x hx x' hx' h ↦ by
-    rw [← φ.left_inv (hmem x hx).1, h, φ.left_inv (hmem x' hx').1]
   -- The images are separated at norm distance `r₀ / √(3 / 2)`, by the two-point upper bound.
-  have hδ : 0 < r₀ / √(3 / 2) := by positivity
-  have hsep : ∀ a ∈ T.image φ, ∀ b ∈ T.image φ, a ≠ b → r₀ / √(3 / 2) ≤ dist a b := by
-    simp only [Finset.mem_image]
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨x', hx', rfl⟩ hne
+  have hsep : (T : Set M).Pairwise fun x x' ↦ r₀ / √(3 / 2) ≤ dist (φ x) (φ x') := by
+    intro x hx x' hx' hne
     have h := D.rescaledEDist_symm_symm_le hg hρ₁₀ hk y hcmp (hball x hx) (hball x' hx')
     rw [← hφ, PartialDiffeomorph.symm_toPartialEquiv, φ.left_inv (hmem x hx).1,
       φ.left_inv (hmem x' hx').1] at h
-    have h := (hS (Finset.mem_filter.1 hx).1 (Finset.mem_filter.1 hx').1
-      fun h ↦ hne (h ▸ rfl)).trans h
+    have h := (hS (Finset.mem_filter.1 hx).1 (Finset.mem_filter.1 hx').1 hne).trans h
     rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
     rw [dist_eq_norm, div_le_iff₀ (by positivity), mul_comm]
     exact h
-  have hsub : (T.image φ : Set (StdSpace ι)) ⊆ closedBall 0 (√2 * r) := by
-    intro a ha
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 ha
-    exact mem_closedBall_zero_iff.2 (hmem x hx).2
-  have h := card_le_of_le_dist_of_subset_closedBall (x := 0) (by positivity) hδ hsep hsub
-  rw [Finset.card_image_of_injOn hinj] at h
+  have h := encard_le_of_le_dist_of_subset_closedBall (x := (0 : StdSpace ι)) (R := √2 * r)
+    (by positivity) hsep fun x hx ↦ mem_closedBall_zero_iff.2 (hmem x hx).2
+  rw [Set.encard_coe_eq_coe_finsetCard, ENat.toENNReal_coe, ← ENNReal.ofReal_natCast,
+    ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
   convert h using 3
   have h32 : √2 * √(3 / 2) = √3 := by
     rw [← Real.sqrt_mul zero_le_two]
@@ -202,10 +197,10 @@ theorem exists_forall_card_le_of_le_rescaledEDist [CompactSpace M] [T2Space M]
   set U : M → Set M := fun x ↦ (D.chart k₁ x).symm '' ball 0 (ε * √k₁)
   have hU (x : M) : U x ∈ nhds x :=
     D.image_symm_ball_mem_nhds hk₁ x (by positivity) (by gcongr; linarith)
-  obtain ⟨t, ht⟩ := CompactSpace.elim_nhds_subcover U hU
+  obtain ⟨N, hN⟩ := isCompact_univ.exists_forall_card_le_mul (R := ℝ) fun x _ ↦ hU x
   obtain ⟨a, ha, ha_def⟩ : ∃ a, 0 ≤ a ∧ a = 2 * √3 * (√(3 / 2) * ε) / r₀ :=
     ⟨_, by positivity, rfl⟩
-  refine ⟨t.card * (1 + a) ^ n, fun {k} hk S hS ↦ ?_⟩
+  refine ⟨N * (1 + a) ^ n, fun {k} hk S hS ↦ ?_⟩
   have hk₀ : k₀ ≤ k := (le_max_left _ _).trans hk
   have hk0 : 0 < √(k : ℝ) :=
     Real.sqrt_pos.2 (by exact_mod_cast (le_max_right k₀ 1).trans hk)
@@ -244,16 +239,8 @@ theorem exists_forall_card_le_of_le_rescaledEDist [CompactSpace M] [T2Space M]
       calc 1 + 2 * √3 * (√(3 / 2) * ε * √k) / r₀ = 1 + a * √k := by rw [ha_def]; ring
         _ ≤ (1 + a) * (1 + √k) := by nlinarith [mul_nonneg ha hk0.le]
   -- Summing over the cover.
-  have hS : S ⊆ t.biUnion fun x ↦ S.filter (· ∈ U x) := by
-    intro y hy
-    have hyU : y ∈ ⋃ x ∈ t, U x := ht ▸ Set.mem_univ y
-    obtain ⟨x, hx, hyx⟩ := Set.mem_iUnion₂.1 hyU
-    exact Finset.mem_biUnion.2 ⟨x, hx, Finset.mem_filter.2 ⟨hy, hyx⟩⟩
-  calc (S.card : ℝ) ≤ ∑ x ∈ t, ((S.filter (· ∈ U x)).card : ℝ) := by
-        exact_mod_cast (Finset.card_le_card hS).trans Finset.card_biUnion_le
-    _ ≤ ∑ _x ∈ t, (1 + a) ^ n * (1 + √k) ^ n := Finset.sum_le_sum fun x _ ↦ hcount x
-    _ = t.card * (1 + a) ^ n * (1 + √k) ^ n := by
-        rw [Finset.sum_const, nsmul_eq_mul, mul_assoc]
+  rw [mul_assoc]
+  exact hN S _ (Set.subset_univ _) fun x _ ↦ hcount x
 
 include D in
 /-- **The size of a separated set, uniformly in `k`, for the real distance.** The statement of

@@ -25,7 +25,8 @@ support of the trivial bundle with fibre `F` over the cylinder `ℝ × S¹`, rea
   section lies in every `Lᵖ` of the strip and vanishes where `|z.1|` is large.
 * In the namespace `TauCeti.CylinderSobolev`, every test section lies in every `Lᵖ` of the strip
   (`memLp_stripMeasure_of_mem_testSection`) and its iterated derivatives vanish for `|s|` large
-  (`exists_iteratedFDeriv_eq_zero_of_mem_testSection`).
+  (`exists_iteratedFDeriv_eq_zero_of_mem_testSection`), as do those of every map `ℝ × ℝ → V`
+  that vanishes for `|s| ≥ R` (`SymplecticGeometry.iteratedFDeriv_eq_zero_of_lt_abs`).
 
 The definition of `smoothTestSection` and the periodicity of the derivatives in
 `iteratedFDeriv_apply_mem_smoothTestSection` follow Tau Ceti's
@@ -39,6 +40,23 @@ open TauCeti.StripSobolev (stripMeasure)
 open TauCeti.CylinderSobolev (testSection mem_testSection_iff)
 open scoped ENNReal
 
+namespace SymplecticGeometry
+
+/-- The iterated derivatives of a map `ℝ × ℝ → V` that vanishes for `|s| ≥ R` vanish for
+`|s| > R`. -/
+theorem iteratedFDeriv_eq_zero_of_lt_abs {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {ξ : ℝ × ℝ → V} {R : ℝ} (hR : ∀ s t, R ≤ |s| → ξ (s, t) = 0) {z : ℝ × ℝ} (hz : R < |z.1|)
+    (j : ℕ) : iteratedFDeriv ℝ j ξ z = 0 := by
+  have hU : {w : ℝ × ℝ | R < |w.1|} ∈ 𝓝 z :=
+    (isOpen_lt continuous_const (continuous_abs.comp continuous_fst)).mem_nhds hz
+  have h : ξ =ᶠ[𝓝 z] fun _ ↦ 0 :=
+    Filter.eventually_of_mem hU fun w (hw : R < |w.1|) ↦ hR w.1 w.2 hw.le
+  rw [(h.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_fun_zero]
+
+end SymplecticGeometry
+
+open SymplecticGeometry (iteratedFDeriv_eq_zero_of_lt_abs)
+
 namespace TauCeti.CylinderSobolev
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ξ : ℝ × ℝ → V}
@@ -47,12 +65,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {ξ : ℝ × ℝ
 theorem exists_iteratedFDeriv_eq_zero_of_mem_testSection (hξ : ξ ∈ testSection V) :
     ∃ R, ∀ z : ℝ × ℝ, R < |z.1| → ∀ j, iteratedFDeriv ℝ j ξ z = 0 := by
   obtain ⟨-, -, R, hR⟩ := mem_testSection_iff.1 hξ
-  refine ⟨R, fun z hz j ↦ ?_⟩
-  have hU : {w : ℝ × ℝ | R < |w.1|} ∈ 𝓝 z :=
-    (isOpen_lt continuous_const (continuous_abs.comp continuous_fst)).mem_nhds hz
-  have h : ξ =ᶠ[𝓝 z] fun _ ↦ 0 :=
-    Filter.eventually_of_mem hU fun w (hw : R < |w.1|) ↦ hR w.1 w.2 hw.le
-  rw [(h.iteratedFDeriv ℝ j).eq_of_nhds, iteratedFDeriv_fun_zero]
+  exact ⟨R, fun z hz j ↦ iteratedFDeriv_eq_zero_of_lt_abs hR hz j⟩
 
 /-- A test section lies in every `Lᵖ` of the strip. -/
 theorem memLp_stripMeasure_of_mem_testSection (hξ : ξ ∈ testSection V) (q : ℝ≥0∞) :

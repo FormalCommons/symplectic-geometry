@@ -1897,13 +1897,13 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   one whose iterated jet is in `Lp` defines an element, in particular
   one of compact support in `s`.
 - `Analysis/Sobolev/Cylinder/Wkp/Embedding.lean`:
-  `Wkp.inclusionL (hpr : p ≤ r) (hk : p⁻¹ - k / 2 ≤ r⁻¹)` (in `ℝ≥0∞`,
-  with `r < ∞`): `Wkp F p (k + 1) →L[ℝ] W1p F r`, injective, agreeing
-  with the value, from Tau Ceti's Sobolev embedding on discs
+  `Wkp.inclusionL F p r k : Wkp F p (k + 1) →L[ℝ] W1p F r` (in `ℝ≥0∞`;
+  for `p ≤ r < ∞` and `p⁻¹ - k / 2 ≤ r⁻¹`, hypotheses of its lemmas, it
+  is injective and agrees with the value), from Tau Ceti's Sobolev embedding on discs
   (`Analysis/Sobolev/Local/SobolevEmbedding.lean`) on unit windows and
   `ℓ^p ⊂ ℓ^r`; the same for the codomains,
-  `Wkp F p k →L[ℝ] Lp F r stripMeasure`. For `(k + 1) p > 2` and
-  `2 < r`, `continuousValue` of the image is the value of the section at
+  `Wkp.inclusionLpL F p r k : Wkp F p k →L[ℝ] Lp F r stripMeasure`. For
+  `(k + 1) p > 2` and `2 < r`, `continuousValue` of the image is the value of the section at
   each point.
 - `Analysis/Sobolev/Cylinder/Wkp/Estimate.lean`: the window estimate of
   order `k`, built on `TauCeti.crInteriorEstimate` (with `J` the
@@ -1915,7 +1915,10 @@ from `LinearMap.comap_range_eq_range_of_regularity` with
   whole cylinder, and
   `1 < p < ∞`: there is `A` with
   `eLpNormWkp p (window c) (k + 1) ζ ≤ A (eLpNormWkp p (window₂ c) k (a (jet ζ)) + eLpNorm ζ p (window₂ c))`
-  for every `c` and every `ζ` of `W^{1,p}` on the wider window. What is
+  for every `c` and every `ζ` of `W^{1,p}` on the wider window such that
+  `a (jet ζ)` is in `W^{k,p}_loc` across the lines `t ∈ ℤ` there (as it
+  is when it lies in the range of `Wkp.toLpL`), all read on `ℂ` through
+  `translateChart c` (`exists_eLpNormWkp_succ_window_le`). What is
   left beyond Tau Ceti is the passage from discs of `ℂ` to periodic
   windows, as in `LocalEstimate.lean` and `Embedding.lean`. Then
   `Wkp.mem_range_firstOrderL_of_jetOperator_mem`: if `ζ ∈ W1p F p` and

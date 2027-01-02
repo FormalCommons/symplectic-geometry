@@ -5,14 +5,18 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
-public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StandardSphere
 public import TauCeti.Dynamics.Flow.LevelCrossing
+public import TauCeti.Geometry.Manifold.VectorField.Constant
+public import TauCeti.Geometry.Manifold.VectorField.Prod
 public import Mathlib.Geometry.Manifold.Diffeomorph
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Flow.Linear
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
+import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
+import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
+import TauCeti.Geometry.Symplectic.Liouville.Collar.Basic
 
 /-!
 # The flow-out map of the lower level of the standard handle
@@ -31,6 +35,32 @@ Write `Eᵤ = {p | s p = 0}`, where `s = |x|²` is the first shape coordinate of
 the points whose first component has zero real part. The flow preserves `Eᵤ`
 (`SymplecticGeometry.shape_fst_modelHandleField_flow_eq_zero_iff`), and the handle function is
 `b t ≥ 0` on it, so `Eᵤ` does not meet the level `-c`.
+
+## The symplectic identities
+
+Let `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` be the constant form, `X` the handle field and
+`α' = fillingContactForm σ' X'` the contact form on `∂₋` of the strong filling
+`SymplecticGeometry.isStrongFilling_modelHandle`, for the pull-backs `σ'` and `X'` of `σ` and `X`
+to the sublevel. The identities for the form and the field are in the conventions of
+`SymplecticGeometry.IsStrongFilling.mpullback_completionEnd_completionForm` and
+`SymplecticGeometry.IsStrongFilling.mfderiv_completionEnd_apply`, the same identities for the end
+of the completion of a strong filling. The primitive `ι_X σ` pulls back to `eᵗ (-α')`, so it is
+`-ι_X σ` that pulls back to `eᵗ α'`, as the primitive of the completion does
+(`SymplecticGeometry.IsStrongFilling.mpullback_completionEnd_completionPrimitive`). The
+identities are Tau Ceti's identities for the local Liouville flow out of a hypersurface,
+`TauCeti.mpullback_flowOf_comp_apply_eq_symplectization`,
+`TauCeti.mpullback_flowOf_comp_mextDeriv_apply` and `TauCeti.mfderiv_flowOf_comp_apply`, applied
+to the primitive `ι_X σ` of `σ` (`TauCeti.IsLiouvilleVectorField.mextDerivₗ_interiorₗ`) and the
+inclusion of `∂₋`, whose pull-back of `ι_X σ` is `-α'`
+(`SymplecticGeometry.fillingContactForm_scalarRegularSublevel_eq_neg_mpullback_interiorₗ`): the
+local flow of the linear field `X` is its linear flow (`ContinuousLinearMap.flowOf_eq_flow`),
+defined for all times.
+
+* `SymplecticGeometry.modelHandleFlowOut_eq_flowOf`: the flow-out map is Tau Ceti's local flow
+  map.
+* `SymplecticGeometry.mpullback_modelHandleFlowOut`: `χ^* σ = d(eᵗ (-α'))`.
+* `SymplecticGeometry.mpullback_modelHandleFlowOut_interior`: `χ^* (ι_X σ) = eᵗ (-α')`.
+* `SymplecticGeometry.mfderiv_modelHandleFlowOut_apply`: `dχ (∂ₜ) = X ∘ χ`.
 
 ## Main results
 
@@ -368,6 +398,159 @@ theorem coe_modelHandleFlowOutDiffeomorph_symm_apply_snd (ha : 0 < a) (hb : 0 < 
       (modelHandleField (k + 1) 0).flow (Flow.levelCrossingTime (modelHandleField (k + 1) 0).flow
         (modelHandle (k + 1) 0 a b) (-c) p) p :=
   (rfl)
+
+/-! ### The symplectic identities of the flow-out map -/
+
+section Identities
+
+/-- The flow-out map is the local flow map `(t, v) ↦ φₜ (ι v)` of Tau Ceti, for the handle field
+and the inclusion `ι` of `∂₋`, since the handle field is linear and complete. -/
+theorem modelHandleFlowOut_eq_flowOf
+    [ChartedSpace (EuclideanHalfSpace (n + 1))
+      {p : EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0) |
+        modelHandle (k + 1) 0 a b p ≤ -c}] :
+    modelHandleFlowOut k n a b c = fun q ↦
+      flowOf (I := 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)))
+        (fun p ↦ modelHandleField (k + 1) 0 p :
+          (p : EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) →
+            TangentSpace 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) p) q.1
+        ((q.2 : {p | modelHandle (k + 1) 0 a b p ≤ -c}) :
+          EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) :=
+  funext fun q ↦ by rw [modelHandleFlowOut_apply, ContinuousLinearMap.flowOf_eq_flow]
+
+/-- **The flow-out map pulls the handle primitive back to the symplectization form.** The map
+`χ (t, v) = φ_t v` pulls the one-form `ι_X σ`, for the handle field `X` and the constant form
+`σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`, back to `eᵗ (-α')` on `ℝ × ∂₋`, where
+`α' = fillingContactForm σ' X'` is the contact form of the strong filling
+`isStrongFilling_modelHandle` on `∂₋`. -/
+theorem mpullback_modelHandleFlowOut_interior (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
+    letI := scalarRegularSublevelChartedSpace
+      ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+      (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+    haveI := isManifold_scalarRegularSublevel (isRegularValue_modelHandle ha hb
+      (neg_ne_zero.2 hc.ne')) hn (by simp)
+      (contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff
+    mpullback (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0))
+        (modelHandleFlowOut k n a b c)
+        (RoughForm.interior (fun p ↦ modelHandleField (k + 1) 0 p :
+            (p : EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) →
+              TangentSpace 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) p)
+          ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin (k + 1)))).prod
+            (imInnerSymplecticForm (EuclideanSpace ℂ (Fin 0)))).constSmooth.val) =
+      (-fillingContactForm
+          (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
+              (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn (by simp)
+              (contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff)
+            ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin (k + 1)))).prod
+              (imInnerSymplecticForm (EuclideanSpace ℂ (Fin 0)))).constSmooth)
+          (isStrongFilling_modelHandle ha hb (neg_ne_zero.2 hc.ne') hn).fieldSection
+        ).symplectization.val := by
+  have hf : ContMDiff 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) 𝓘(ℝ) ∞
+      (modelHandle (k + 1) 0 a b) := (contDiff_modelHandle a b).contMDiff
+  have hreg := isRegularValue_modelHandle (k := k + 1) (m := 0) ha hb (neg_ne_zero.2 hc.ne')
+  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
+  have := isManifold_scalarRegularSublevel hreg hn (by simp) hf
+  have hι := (contMDiff_subtypeVal_scalarRegularSublevel hreg hn (by simp) hf).comp
+    (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞))
+      {p | modelHandle (k + 1) 0 a b p ≤ -c}).contMDiff
+  have hX := contMDiff_modelHandleField (k := k + 1) (m := 0) (n := ∞)
+  set σ := ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin (k + 1)))).prod
+    (imInnerSymplecticForm (EuclideanSpace ℂ (Fin 0)))).constSmooth
+  have hβ : RoughForm.interior (fun p ↦ modelHandleField (k + 1) 0 p) σ.val =
+      (σ.interiorₗ ⟨_, hX⟩).val :=
+    (SmoothTwoForm.coe_interiorₗ (σ := σ) ⟨_, hX⟩).symm
+  rw [modelHandleFlowOut_eq_flowOf, hβ,
+    fillingContactForm_scalarRegularSublevel_eq_neg_mpullback_interiorₗ hn hf hreg _ hX _ hι,
+    neg_neg]
+  funext q
+  exact mpullback_flowOf_comp_apply_eq_symplectization hX hι
+    (isLiouvilleVectorField_modelHandleField.interior_mextDeriv_interiorₗ (X := ⟨_, hX⟩)
+      (SymplecticForm.isSymplectic_constSmooth _).isClosed)
+    ((modelHandleField (k + 1) 0).isCompleteVectorField.mem_flowDomain _ _)
+
+/-- **The flow-out map pulls the handle form back to the symplectization form.** The map
+`χ (t, v) = φ_t v` pulls the constant form `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ` back to
+`d(eᵗ (-α'))` on `ℝ × ∂₋`, where `α' = fillingContactForm σ' X'` is the contact form of the
+strong filling `isStrongFilling_modelHandle` on `∂₋`. -/
+theorem mpullback_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
+    letI := scalarRegularSublevelChartedSpace
+      ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+      (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+    haveI := isManifold_scalarRegularSublevel (isRegularValue_modelHandle ha hb
+      (neg_ne_zero.2 hc.ne')) hn (by simp)
+      (contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff
+    mpullback (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0))
+        (modelHandleFlowOut k n a b c)
+        ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin (k + 1)))).prod
+          (imInnerSymplecticForm (EuclideanSpace ℂ (Fin 0)))).constSmooth.val =
+      (mextDerivₗ (𝓘(ℝ).prod (𝓡 n)) 1 (-fillingContactForm
+          (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
+              (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn (by simp)
+              (contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff)
+            ((imInnerSymplecticForm (EuclideanSpace ℂ (Fin (k + 1)))).prod
+              (imInnerSymplecticForm (EuclideanSpace ℂ (Fin 0)))).constSmooth)
+          (isStrongFilling_modelHandle ha hb (neg_ne_zero.2 hc.ne') hn).fieldSection
+        ).symplectization).val := by
+  have hf : ContMDiff 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) 𝓘(ℝ) ∞
+      (modelHandle (k + 1) 0 a b) := (contDiff_modelHandle a b).contMDiff
+  have hreg := isRegularValue_modelHandle (k := k + 1) (m := 0) ha hb (neg_ne_zero.2 hc.ne')
+  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
+  have := isManifold_scalarRegularSublevel hreg hn (by simp) hf
+  have hι := (contMDiff_subtypeVal_scalarRegularSublevel hreg hn (by simp) hf).comp
+    (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞))
+      {p | modelHandle (k + 1) 0 a b p ≤ -c}).contMDiff
+  have hX := contMDiff_modelHandleField (k := k + 1) (m := 0) (n := ∞)
+  -- `σ = d(ι_X σ)` as smooth forms, rewritten on the left only.
+  have hσ := congrArg Subtype.val
+    (isLiouvilleVectorField_modelHandleField.mextDerivₗ_interiorₗ (X := ⟨_, hX⟩)
+      (SymplecticForm.isSymplectic_constSmooth _).isClosed).symm
+  rw [modelHandleFlowOut_eq_flowOf, hσ, mextDerivₗ_apply, mextDerivₗ_apply,
+    fillingContactForm_scalarRegularSublevel_eq_neg_mpullback_interiorₗ hn hf hreg _ hX _ hι,
+    neg_neg]
+  funext q
+  exact mpullback_flowOf_comp_mextDeriv_apply hX hι
+    (isLiouvilleVectorField_modelHandleField.interior_mextDeriv_interiorₗ (X := ⟨_, hX⟩)
+      (SymplecticForm.isSymplectic_constSmooth _).isClosed)
+    ((modelHandleField (k + 1) 0).isCompleteVectorField.mem_flowDomain _ _)
+
+/-- **The flow-out map carries the unit field to the handle field.** The differential of
+`χ (t, v) = φ_t v` at each point `q` of `ℝ × ∂₋` sends the unit field `∂ₜ` to the handle
+field `X (χ q)`. -/
+theorem mfderiv_modelHandleFlowOut_apply (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
+    letI := scalarRegularSublevelChartedSpace
+      ((contDiff_modelHandle (k := k + 1) (m := 0) (n := ∞) a b).contMDiff.of_le (by simp))
+      (isRegularValue_modelHandle ha hb (neg_ne_zero.2 hc.ne')) hn
+    ∀ q, mfderiv (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0))
+        (modelHandleFlowOut k n a b c) q
+        (Manifold.prodVectorField (constVectorField (1 : ℝ))
+          (0 : (v : (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c}) →
+            TangentSpace (𝓡 n) v) q) =
+      modelHandleField (k + 1) 0 (modelHandleFlowOut k n a b c q) := by
+  have hf : ContMDiff 𝓘(ℝ, EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) 𝓘(ℝ) ∞
+      (modelHandle (k + 1) 0 a b) := (contDiff_modelHandle a b).contMDiff
+  have hreg := isRegularValue_modelHandle (k := k + 1) (m := 0) ha hb (neg_ne_zero.2 hc.ne')
+  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
+  have := isManifold_scalarRegularSublevel hreg hn (by simp) hf
+  have hι := (contMDiff_subtypeVal_scalarRegularSublevel hreg hn (by simp) hf).comp
+    (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞))
+      {p | modelHandle (k + 1) 0 a b p ≤ -c}).contMDiff
+  intro q
+  rw [modelHandleFlowOut_eq_flowOf,
+    mfderiv_flowOf_comp_apply
+    (f := fun v : (𝓡∂ (n + 1)).boundary {p | modelHandle (k + 1) 0 a b p ≤ -c} ↦
+      ((v : {p | modelHandle (k + 1) 0 a b p ≤ -c}) :
+        EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)))
+    (contMDiff_modelHandleField (k := k + 1) (m := 0) (n := 1))
+    ((hι q.2).mdifferentiableAt (by simp))
+    ((modelHandleField (k + 1) 0).isCompleteVectorField.mem_flowDomain _ _),
+    Manifold.prodVectorField_fst, Manifold.prodVectorField_snd, Pi.zero_apply, map_zero, map_zero,
+    add_zero, constVectorField_apply, NormedSpace.fromTangentSpace_symm_apply]
+  exact one_smul ℝ _
+
+end Identities
 
 end SymplecticGeometry
 

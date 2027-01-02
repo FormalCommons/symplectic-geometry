@@ -6,17 +6,22 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
+public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.SmoothTestSection
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.LinearAlgebra.Basis.Fin
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Analysis.Sobolev.SmoothCutoff
+import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity.Basic
+import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # The Sobolev space `W^{k,p}` of the cylinder
@@ -37,7 +42,8 @@ the test sections in the `W^{k,p}` norm. The test sections here are the smooth o
 * `SymplecticGeometry.CylinderSobolev.IteratedJet F k`, the fibre
   `∀ j : Fin (k + 1), ContinuousMultilinearMap ℝ (fun _ : Fin j ↦ ℝ × ℝ) F`, and
   `iteratedJet k ξ z`, the iterated jet of `ξ` at `z`, which lies in every `Lᵖ` of the strip for a
-  test section (`memLp_iteratedJet`).
+  `Cᵏ` map vanishing for `|s|` large (`memLp_iteratedJet_of_contDiff`), so for a smooth test
+  section (`memLp_iteratedJet`).
 * `SymplecticGeometry.CylinderSobolev.Wkp F p k`: the closure in `Lᵖ` of the iterated jets of
   the test sections, with `Wkp.toWkp`, the class of a test section, which has dense range
   (`Wkp.denseRange_toWkp`, and the induction principle `Wkp.induction`).
@@ -58,6 +64,8 @@ the test sections in the `W^{k,p}` norm. The test sections here are the smooth o
   Tau Ceti's `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` does for `k = 1`. For a smooth test
   section and every `p` this is `iteratedJetLp_mem_Wkp`, since `iteratedJetLp` sends the section
   to the class of its iterated jet (`iteratedJetLp_apply`).
+* `toLp_iteratedJet_mem_Wkp_of_contDiff`: for `F` complete, the same holds for a map of class
+  `Cᵏ` only.
 * `Wkp.denseRange_toLpL`: for `1 ≤ p < ∞`, the values of the elements of `W^{k,p}` are dense in
   `Lᵖ(ℝ × [0, 1], F)`, since they include the classes of the smooth test sections, which are
   dense by `SymplecticGeometry.CylinderSobolev.denseRange_toLp_smoothTestSection`.
@@ -82,6 +90,13 @@ the section is cut off by `φ (s / (n + 1))` for a bump function `φ` of `s`, an
 converge in `Lᵖ`. Here the convergence of each order is Tau Ceti's
 `TauCeti.tendsto_eLpNorm_iteratedFDeriv_cutoff_sub`, with the cutoff `(s, t) ↦ φ s`, which depends
 on `s` only, so that the cut-off sections keep their period.
+`toLp_iteratedJet_mem_Wkp_of_contDiff` runs the same cutoff argument, and mollifies the cut-off
+sections, which are only of class `Cᵏ`: their convolutions `ρₙ ⋆ ξ` with Tau Ceti's normalized
+bumps `ContDiffBump.shrinking` are smooth test sections (`normed_convolution_mem_smoothTestSection`,
+from `ContDiffBump.contDiff_normed_convolution` and `ContDiffBump.normed_convolution_eq_of_eqOn`),
+their derivatives are the convolutions of those of `ξ`
+(`ContDiffBump.iteratedFDeriv_normed_convolution`), and these converge in `Lᵖ` of the strip by
+Tau Ceti's `TauCeti.tendsto_eLpNorm_normed_convolution_sub_restrict`.
 Sobolev spaces on surfaces are treated in [McDuffSalamon2012, Appendix B].
 
 ## References
@@ -95,6 +110,8 @@ open MeasureTheory Set Filter Topology
 open TauCeti.StripSobolev (jet jet_apply stripMeasure jetLp coeFn_jetLp)
 open TauCeti.CylinderSobolev (testSection mem_testSection_iff W1p)
 open scoped ENNReal
+
+open SymplecticGeometry (iteratedFDeriv_eq_zero_of_lt_abs)
 
 namespace TauCeti.CylinderSobolev
 
@@ -169,6 +186,13 @@ theorem iteratedJet_smul {k : ℕ} (c : ℝ) (hξ : ContDiff ℝ k ξ) :
 theorem continuous_iteratedJet {k : ℕ} (hξ : ContDiff ℝ k ξ) : Continuous (iteratedJet k ξ) :=
   continuous_pi fun j ↦ hξ.continuous_iteratedFDeriv (by exact_mod_cast Nat.lt_succ_iff.1 j.isLt)
 
+/-- The iterated jet of order `k` of a `Cᵏ` map that vanishes for `|s| ≥ R` lies in every `Lᵖ`
+of the strip. -/
+theorem memLp_iteratedJet_of_contDiff {k : ℕ} {R : ℝ} (hξ : ContDiff ℝ k ξ)
+    (hR : ∀ s t, R ≤ |s| → ξ (s, t) = 0) (p : ℝ≥0∞) : MemLp (iteratedJet k ξ) p stripMeasure :=
+  TauCeti.StripSobolev.memLp_stripMeasure_of_continuous (continuous_iteratedJet hξ)
+    (fun _ hz ↦ funext fun j ↦ iteratedFDeriv_eq_zero_of_lt_abs hR hz j) p
+
 /-- The iterated jet of a map of period one in `t` has period one in `t`. -/
 theorem iteratedJet_add_one_of_periodic (k : ℕ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
     (s t : ℝ) : iteratedJet k ξ (s, t + 1) = iteratedJet k ξ (s, t) := by
@@ -209,11 +233,8 @@ theorem norm_iteratedJet_fderiv_le (k : ℕ) (z : ℝ × ℝ) :
 /-- The iterated jet of a smooth test section lies in every `Lᵖ` of the strip. -/
 theorem memLp_iteratedJet (hξ : ξ ∈ smoothTestSection F) (k : ℕ) (p : ℝ≥0∞) :
     MemLp (iteratedJet k ξ) p stripMeasure := by
-  obtain ⟨R, hR⟩ :=
-    exists_iteratedFDeriv_eq_zero_of_mem_testSection (smoothTestSection_le_testSection hξ)
-  exact TauCeti.StripSobolev.memLp_stripMeasure_of_continuous
-    (continuous_iteratedJet (contDiff_of_mem_smoothTestSection hξ k))
-    (fun z hz ↦ funext fun j ↦ hR z hz j) p
+  obtain ⟨-, -, R, hR⟩ := mem_smoothTestSection_iff.1 hξ
+  exact memLp_iteratedJet_of_contDiff (contDiff_of_mem_smoothTestSection hξ k) hR p
 
 /-! ### The space `W^{k,p}` -/
 
@@ -289,6 +310,12 @@ theorem coe_toWkp (ξ : smoothTestSection F) :
     (toWkp p k ξ : Lp (IteratedJet F k) p stripMeasure) = iteratedJetLp p k ξ :=
   (rfl)
 
+/-- The norm of the class of a smooth test section in `W^{k,p}` is the `Lᵖ` norm of its iterated
+jet on the strip. -/
+theorem norm_toWkp (ξ : smoothTestSection F) :
+    ‖toWkp p k ξ‖ = (eLpNorm (iteratedJet k (ξ : ℝ × ℝ → F)) p stripMeasure).toReal := by
+  rw [← Submodule.norm_coe, coe_toWkp, iteratedJetLp_apply, Lp.norm_toLp]
+
 variable (F p k) in
 /-- The classes of the smooth test sections are dense in `W^{k,p}`. -/
 theorem denseRange_toWkp : DenseRange (toWkp (F := F) p k) := by
@@ -305,18 +332,91 @@ theorem induction {P : Wkp F p k → Prop} (hP : IsClosed {x | P x})
 
 end Wkp
 
-/-! ### Smooth sections with iterated jets in `Lᵖ` -/
+/-! ### Sections with iterated jets in `Lᵖ` -/
 
-/-- **Smooth sections with `Lᵖ` iterated jets lie in `W^{k,p}`.** If a smooth map
-`ξ : ℝ × ℝ → F` of period one in `t` has its iterated jet `(ξ, Dξ, …, Dᵏξ)` in `Lᵖ` of the
-strip, `1 ≤ p < ∞`, the class of that jet lies in `Wkp F p k`, although `ξ` need not vanish for
-`|s|` large. This is the order-`k` analogue of Tau Ceti's
-`TauCeti.CylinderSobolev.toLp_jet_mem_W1p`. -/
-theorem toLp_iteratedJet_mem_Wkp (hpt : p ≠ ∞) (hξ : ContDiff ℝ (⊤ : ℕ∞) ξ)
-    (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t)) (hj : MemLp (iteratedJet k ξ) p stripMeasure) :
+open Metric ContinuousLinearMap Convolution in
+/-- The convolution of a normalized bump function centred at `0` with a continuous map
+`ξ : ℝ × ℝ → F` of period one in `t` that vanishes for `|s|` large is a smooth test section. -/
+theorem normed_convolution_mem_smoothTestSection (ρ : ContDiffBump (0 : ℝ × ℝ))
+    (hξ : Continuous ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t)) {R : ℝ}
+    (hR : ∀ s t, R ≤ |s| → ξ (s, t) = 0) :
+    ρ.normed volume ⋆[lsmul ℝ ℝ, volume] ξ ∈ smoothTestSection F := by
+  refine mem_smoothTestSection_iff.2 ⟨ρ.contDiff_normed_convolution hξ.locallyIntegrable,
+    fun s t ↦ ?_, R + ρ.rOut, fun s t hs ↦ ?_⟩
+  · simp only [convolution_def]
+    congr 1 with w
+    obtain ⟨a, b⟩ := w
+    simp only [Prod.mk_sub_mk, show t + 1 - b = t - b + 1 by ring, hper]
+  · rw [ContDiffBump.normed_convolution_eq_of_eqOn (g₂ := 0) ρ fun w hw ↦ ?_,
+      convolution_zero, Pi.zero_apply]
+    have hw1 : |w.1 - s| < ρ.rOut := by
+      have := mem_ball.1 hw
+      rw [Prod.dist_eq, max_lt_iff, Real.dist_eq] at this
+      exact this.1
+    obtain ⟨a, b⟩ := w
+    exact hR a b (by simp only at hw1; linarith [abs_sub_abs_le_abs_sub s a, abs_sub_comm a s])
+
+open Metric ContinuousLinearMap Convolution in
+/-- The mollification step of `toLp_iteratedJet_mem_Wkp_of_contDiff`: the case of a map that
+vanishes for `|s|` large. -/
+private theorem toLp_iteratedJet_mem_Wkp_of_eq_zero [CompleteSpace F] (hpt : p ≠ ∞)
+    (hξ : ContDiff ℝ k ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
+    (hR : ∃ R, ∀ s t, R ≤ |s| → ξ (s, t) = 0) (hj : MemLp (iteratedJet k ξ) p stripMeasure) :
     hj.toLp (iteratedJet k ξ) ∈ Wkp F p k := by
+  obtain ⟨R, hR⟩ := hR
+  -- The mollifications `ζ n = ρₙ ⋆ ξ` by normalized bumps of radius at most `1 / (n + 1)` are
+  -- smooth test sections.
+  set ρ : ℕ → ContDiffBump (0 : ℝ × ℝ) := fun n ↦ ContDiffBump.shrinking one_pos n
+  set ζ : ℕ → ℝ × ℝ → F := fun n ↦ (ρ n).normed volume ⋆[lsmul ℝ ℝ, volume] ξ with hζ
+  have hmem (n : ℕ) : ζ n ∈ smoothTestSection F :=
+    normed_convolution_mem_smoothTestSection (ρ n) hξ.continuous hper hR
+  -- Their iterated jets converge to that of `ξ` in `Lᵖ`, order by order, since the derivatives of
+  -- `ζ n` are the mollifications of those of `ξ`.
+  refine (isClosed_Wkp F p k).mem_of_tendsto (b := atTop)
+    (f := fun n : ℕ ↦ iteratedJetLp p k ⟨_, hmem n⟩) ?_
+    (Eventually.of_forall fun n ↦ iteratedJetLp_mem_Wkp _)
+  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
+  refine (tendsto_eLpNorm_sub_pi (f := fun n ↦ iteratedJet k (ζ n)) (Fact.out : 1 ≤ p)
+    (fun n ↦ (continuous_iteratedJet
+      (contDiff_of_mem_smoothTestSection (hmem n) k)).aestronglyMeasurable)
+    (continuous_iteratedJet hξ).aestronglyMeasurable fun j ↦ ?_).congr fun n ↦
+      eLpNorm_congr_ae (((coeFn_iteratedJetLp _).sub hj.coeFn_toLp).symm)
+  have hjk : ((j : ℕ) : WithTop ℕ∞) ≤ k := by exact_mod_cast Nat.lt_succ_iff.1 j.isLt
+  simp only [iteratedJet_apply, hζ, ContDiffBump.iteratedFDeriv_normed_convolution hξ _ hjk]
+  refine TauCeti.tendsto_eLpNorm_normed_convolution_sub_restrict hpt
+    (ContDiffBump.tendsto_rOut_shrinking one_pos) one_pos ?_
+  -- The derivative `Dʲ ξ` is in `Lᵖ` of the band `ℝ × (-1, 2)`: it is continuous, and vanishes
+  -- there outside the compact set `K`.
+  have hg : Continuous (iteratedFDeriv ℝ j ξ) := hξ.continuous_iteratedFDeriv hjk
+  set K : Set (ℝ × ℝ) := Icc (-R) R ×ˢ Icc (-1) 2
+  have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
+  have hgK := (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2
+    (hg.continuousOn.memLp_restrict_of_subset_isCompact (μ := volume) hK hK.measurableSet
+      subset_rfl p)
+  refine (hgK.mono_measure Measure.restrict_le_self).ae_eq ?_
+  filter_upwards [ae_restrict_mem isOpen_thickening.measurableSet] with z hz
+  by_cases hzK : z ∈ K
+  · rw [indicator_of_mem hzK]
+  rw [indicator_of_notMem hzK, iteratedFDeriv_eq_zero_of_lt_abs hR]
+  obtain ⟨y, ⟨-, hy⟩, hzy⟩ := mem_thickening_iff.1 hz
+  rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq] at hzy
+  contrapose! hzK
+  exact ⟨abs_le.1 hzK, by constructor <;> linarith [abs_lt.1 hzy.2, hy.1, hy.2]⟩
+
+/-- The cutoff step of `toLp_iteratedJet_mem_Wkp` and `toLp_iteratedJet_mem_Wkp_of_contDiff`: a
+`Cᴺ` map `ξ`, periodic in `t` with period one, whose iterated jet of order `k ≤ N` is in `Lᵖ`
+gives an element of `Wkp F p k`, for `1 ≤ p < ∞`, provided that every such map vanishing for `|s|`
+large does. -/
+private theorem toLp_iteratedJet_mem_Wkp_of_forall {N : ℕ∞} (hkN : (k : ℕ∞) ≤ N)
+    (hpt : p ≠ ∞) (hξ : ContDiff ℝ N ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
+    (hj : MemLp (iteratedJet k ξ) p stripMeasure)
+    (H : ∀ η : ℝ × ℝ → F, ContDiff ℝ N η → (∀ s t, η (s, t + 1) = η (s, t)) →
+      (∃ R, ∀ s t, R ≤ |s| → η (s, t) = 0) → ∀ hη : MemLp (iteratedJet k η) p stripMeasure,
+        hη.toLp (iteratedJet k η) ∈ Wkp F p k) :
+    hj.toLp (iteratedJet k ξ) ∈ Wkp F p k := by
+  have hkN : (k : WithTop ℕ∞) ≤ N := by exact_mod_cast hkN
   -- The cut-off sections `φ (s / (n + 1)) ξ`, for a bump function `φ` equal to `1` for
-  -- `|s| ≤ 1` and to `0` for `|s| ≥ 2`, are smooth test sections.
+  -- `|s| ≤ 1` and to `0` for `|s| ≥ 2`, are `Cᴺ`, periodic and vanish for `|s|` large.
   let φ : ContDiffBump (0 : ℝ) := ⟨1, 2, one_pos, one_lt_two⟩
   set χ : ℝ × ℝ → ℝ := φ ∘ ContinuousLinearMap.fst ℝ ℝ ℝ with hχ_def
   have hχ : ContDiff ℝ (⊤ : ℕ∞) χ := φ.contDiff.comp (ContinuousLinearMap.fst ℝ ℝ ℝ).contDiff
@@ -330,31 +430,57 @@ theorem toLp_iteratedJet_mem_Wkp (hpt : p ≠ ∞) (hξ : ContDiff ℝ (⊤ : �
     exact ⟨B, fun z ↦ (Prod.norm_iteratedFDeriv_comp_fst (f := φ) z).trans_le (hB _)⟩
   choose B hB using hB
   set η : ℕ → ℝ × ℝ → F := fun n w ↦ χ (((n : ℝ) + 1)⁻¹ • w) • ξ w with hη
-  have hmem (n : ℕ) : η n ∈ smoothTestSection F := by
-    refine mem_smoothTestSection_iff.2 ⟨(hχ.comp (contDiff_const_smul _)).smul hξ,
-      fun s t ↦ by simp [hη, hχ_def, hper],
-      2 * (n + 1), fun s t hs ↦ ?_⟩
+  have hηc (n : ℕ) : ContDiff ℝ N (η n) :=
+    ((hχ.of_le (by exact_mod_cast le_top)).comp (contDiff_const_smul _)).smul hξ
+  have hηp (n : ℕ) : ∀ s t, η n (s, t + 1) = η n (s, t) := fun s t ↦ by simp [hη, hχ_def, hper]
+  have hηR (n : ℕ) : ∀ s t : ℝ, 2 * ((n : ℝ) + 1) ≤ |s| → η n (s, t) = 0 := fun s t hs ↦ by
     have h0 : φ (((n : ℝ) + 1)⁻¹ * s) = 0 := by
       refine φ.zero_of_le_dist ?_
       rw [Real.dist_0_eq_abs, abs_mul, abs_inv, abs_of_pos (by positivity : (0 : ℝ) < n + 1)]
       exact (le_inv_mul_iff₀ (by positivity)).2 (by rw [mul_comm]; exact hs)
     simp [hη, hχ_def, h0]
+  have hηj (n : ℕ) : MemLp (iteratedJet k (η n)) p stripMeasure :=
+    memLp_iteratedJet_of_contDiff ((hηc n).of_le hkN) (hηR n) p
   -- Their iterated jets converge to that of `ξ` in `Lᵖ`, order by order.
   refine (isClosed_Wkp F p k).mem_of_tendsto (b := atTop)
-    (f := fun n : ℕ ↦ iteratedJetLp p k ⟨_, hmem n⟩) ?_
-    (Eventually.of_forall fun n ↦ iteratedJetLp_mem_Wkp _)
+    (f := fun n : ℕ ↦ (hηj n).toLp (iteratedJet k (η n))) ?_
+    (Eventually.of_forall fun n ↦ H _ (hηc n) (hηp n) ⟨_, hηR n⟩ (hηj n))
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
   refine (tendsto_eLpNorm_sub_pi (f := fun n ↦ iteratedJet k (η n)) (Fact.out : 1 ≤ p)
-    (fun n ↦ (continuous_iteratedJet
-      (contDiff_of_mem_smoothTestSection (hmem n) k)).aestronglyMeasurable)
-    (continuous_iteratedJet (hξ.of_le (by exact_mod_cast le_top))).aestronglyMeasurable
+    (fun n ↦ (continuous_iteratedJet ((hηc n).of_le hkN)).aestronglyMeasurable)
+    (continuous_iteratedJet (hξ.of_le hkN)).aestronglyMeasurable
     fun j ↦ ?_).congr fun n ↦
-      eLpNorm_congr_ae (((coeFn_iteratedJetLp _).sub hj.coeFn_toLp).symm)
+      eLpNorm_congr_ae (((hηj n).coeFn_toLp.sub hj.coeFn_toLp).symm)
   have hjk : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
   exact TauCeti.tendsto_eLpNorm_iteratedFDeriv_cutoff_sub hpt
     (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop) (hχ.of_le (by simp)) hχ1
-    (fun i _ ↦ hB i) (hξ.of_le (by simp)) fun i hi ↦ by
+    (fun i _ ↦ hB i) (hξ.of_le ((by exact_mod_cast hjk : ((j : ℕ) : WithTop ℕ∞) ≤ k).trans hkN))
+    fun i hi ↦ by
       simpa using (memLp_pi_iff.1 hj) ⟨i, by omega⟩
+
+/-- **Smooth sections with `Lᵖ` iterated jets lie in `W^{k,p}`.** If a smooth map
+`ξ : ℝ × ℝ → F` of period one in `t` has its iterated jet `(ξ, Dξ, …, Dᵏξ)` in `Lᵖ` of the
+strip, `1 ≤ p < ∞`, the class of that jet lies in `Wkp F p k`, although `ξ` need not vanish for
+`|s|` large. This is the order-`k` analogue of Tau Ceti's
+`TauCeti.CylinderSobolev.toLp_jet_mem_W1p`. For `F` complete, `ξ` need only be of class `Cᵏ`
+(`toLp_iteratedJet_mem_Wkp_of_contDiff`). -/
+theorem toLp_iteratedJet_mem_Wkp (hpt : p ≠ ∞) (hξ : ContDiff ℝ (⊤ : ℕ∞) ξ)
+    (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t)) (hj : MemLp (iteratedJet k ξ) p stripMeasure) :
+    hj.toLp (iteratedJet k ξ) ∈ Wkp F p k :=
+  toLp_iteratedJet_mem_Wkp_of_forall le_top hpt hξ hper hj
+    fun η hη hηp hηR _ ↦ by
+      simpa only [iteratedJetLp_apply] using iteratedJetLp_mem_Wkp (p := p) (k := k)
+        ⟨η, mem_smoothTestSection_iff.2 ⟨hη, hηp, hηR⟩⟩
+
+/-- **`Cᵏ` sections with `Lᵖ` iterated jets lie in `W^{k,p}`.** If a map `ξ : ℝ × ℝ → F` of class
+`Cᵏ` and of period one in `t` has its iterated jet `(ξ, Dξ, …, Dᵏξ)` in `Lᵖ` of the strip,
+`1 ≤ p < ∞`, and `F` is complete, the class of that jet lies in `Wkp F p k`. -/
+theorem toLp_iteratedJet_mem_Wkp_of_contDiff [CompleteSpace F] (hpt : p ≠ ∞)
+    (hξ : ContDiff ℝ k ξ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
+    (hj : MemLp (iteratedJet k ξ) p stripMeasure) :
+    hj.toLp (iteratedJet k ξ) ∈ Wkp F p k :=
+  toLp_iteratedJet_mem_Wkp_of_forall le_rfl hpt hξ hper hj
+    fun _ hη hηp hηR hηj ↦ toLp_iteratedJet_mem_Wkp_of_eq_zero hpt hη hηp hηR hηj
 
 /-! ### Maps on the fibres -/
 

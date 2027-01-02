@@ -43,8 +43,13 @@ with weight `e^{(1 - 2/r) s}` and anchor the value at the node, of the reading o
 `C ‖u‖` for `2 < r < ∞` (`GluingParam.exists_anchoredEndENorm_sphereNodeSection_le`); the reading
 on the end is continuous there and differentiable almost everywhere
 (`GluingParam.continuousOn_sphereNodeSection_comp_neckExp`,
-`GluingParam.ae_differentiableAt_sphereNodeSection_comp_neckExp`). This is the sphere side of a
-bubble node, as `Gluing/CylinderNodeSection.lean` gives the cylinder side.
+`GluingParam.ae_differentiableAt_sphereNodeSection_comp_neckExp`). Outside the end it need not be
+continuous, since the hypotheses concern only a neighbourhood of the disc. Read in the neck
+coordinates clamped to `s ≥ 0`, `(s, t) ↦ Complex.neckExp ρ₀ (max s 0, t)`, which changes nothing
+on the end, it is continuous everywhere, and with the anchor at the node it lies in
+`SymplecticGeometry.anchoredEndSpace`
+(`GluingParam.mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max`). This is the sphere side
+of a bubble node, as `Gluing/CylinderNodeSection.lean` gives the cylinder side.
 
 Following [Pardon2016], §C.4 and §C.6, the norm of the glued domain near a node measures each side
 of the node on its end, in one frame for both sides, with an anchor at the node.
@@ -63,6 +68,9 @@ of the node on its end, in one frame for both sides, with an anchor at the node.
   the node.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_anchoredEndENorm_sphereNodeSection_le`: the anchored end bound by `C ‖u‖`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max`: the clamped reading, with its anchor,
+  in the anchored end space.
 
 ## References
 
@@ -326,6 +334,36 @@ theorem exists_anchoredEndENorm_sphereNodeSection_le (hrt : r ≠ ⊤) (y₀ : M
         gcongr
         exact (enorm_le_coe_mul_enorm_iff _ _ _).2 (hb 0 (mem_closedBall_self hρ₀.le))
     _ = (C + K * C) * ‖u‖ₑ := by ring
+
+/-- **The reading of a sphere component as an element of the anchored end space.** Under the
+hypotheses of `GluingParam.exists_anchoredEndENorm_sphereNodeSection_le`, the anchor value `m 0`,
+which is the value of `u` at the flag point of `e` read in `Ψ` at the node point
+(`GluingParam.sphereNodeSection_zero`), and the reading `m = sphereNodeSection 𝒜 Φ κ r hr Ψ e u`
+in the neck coordinates clamped to `s ≥ 0`, `(s, t) ↦ m (Complex.neckExp ρ₀ (max s 0, t))`, lie in
+the anchored end space with weight `e^{(1 - 2/r) s}`. On the end `s ≥ 0` the second map is
+`m ∘ Complex.neckExp ρ₀` (`SymplecticGeometry.eqOn_comp_neckExp_max`). -/
+theorem mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max (hrt : r ≠ ⊤) (y₀ : M) {ρ₀ : ℝ}
+    (hρ₀ : 0 < ρ₀)
+    (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
+    {U : Set ℂ} (hU : IsOpen U) (hρU : closedBall 0 ρ₀ ⊆ U)
+    (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
+      (trivializationAt E (TangentSpace I) y₀).baseSet)
+    (hΨ : ContDiffOn ℝ 1 (fun w ↦
+      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+        (trivializationAt E (TangentSpace I) y₀).symmL ℝ
+          (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U)
+    (u : SobolevProduct F 𝒜 r) :
+    (sphereNodeSection 𝒜 Φ κ r hr Ψ e u 0,
+      sphereNodeSection 𝒜 Φ κ r hr Ψ e u ∘
+        fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2)) ∈
+      anchoredEndSpace F r (1 - 2 / r.toReal) := by
+  obtain ⟨C, D, hCD⟩ := exists_forall_hasWeakFDerivOn_sphereNodeSection 𝒜 Φ κ r hr Ψ e he i y₀
+    hdom hU hρU hfU hΨ
+  obtain ⟨hc, hD, hDm, -⟩ := hCD u
+  exact mem_anchoredEndSpace_comp_neckExp_max_of_hasWeakFDerivOn hρ₀ (Fact.out : 2 < r) hrt hc hD
+    hDm
 
 end GluingParam
 

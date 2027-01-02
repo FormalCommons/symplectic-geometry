@@ -165,6 +165,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
   the cross product is the change of coefficients followed by `e`.
 * `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_naturality`: that isomorphism is
   natural for `L × g` and maps of the coefficients.
+* `SymplecticGeometry.orientationLineCrossTensorIso_comp_hom_app`: its components along a
+  composite support map `Z ∘ φ` are those along `Z`.
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`: for a Hausdorff space, it is an
   isomorphism of K-presheaves in every degree.
 * `SymplecticGeometry.orientationLineCrossSheafIso_stalk_apply` and
@@ -643,6 +645,30 @@ theorem orientationLineCrossTensorIso_hom_app_naturality {Y' : Type w} [Topologi
     (γ := (localHomologyTensorIso M ({(0 : F)} ×ˢ Z K) (finrank ℝ F + a)).inv)
     (γ' := (localHomologyTensorIso M' ({(0 : F)} ×ˢ Z' K) (finrank ℝ F + a)).inv)
     (hc' := hm) he hT hT' hC hcoef).trans (Category.assoc _ _ _)
+
+/-- **`orientationLineCrossTensorIso` along a composite support map.** For a monotone map `φ` from
+the compact sets of a space `W'` to those of `W`, the component at `K` of the isomorphism along
+`Z ∘ φ` is the component along `Z` at `φ K`. -/
+theorem orientationLineCrossTensorIso_comp_hom_app {W' : TopCat.{w}}
+    (φ : Compacts W' →o Compacts W) (e : tensorRight M ≅ 𝕆ᵥ[k] F ⋙ tensorRight N)
+    (hZ : ∀ K, IsClosed (Z K)) (hZ' : ∀ K, IsClosed ((Z.comp φ) K)) (K : Compacts W') :
+    (orientationLineCrossTensorIso k F Y a (Z.comp φ) e hZ').hom.app (op K) =
+      (orientationLineCrossTensorIso k F Y a Z e hZ).hom.app (op (φ K)) := by
+  have := isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F Y a Z (φ K) (hZ _)
+  have h : (orientationLineCrossKPresheafHomOf k F Y a Z).app (op (φ K)) =
+      (orientationLineCrossKPresheafHomOf k F Y a (Z.comp φ)).app (op K) := by
+    rw [orientationLineCrossKPresheafHomOf_app, orientationLineCrossKPresheafHomOf_app]
+    -- `Z (φ K)` and `(Z.comp φ) K` agree by unfolding `OrderHom.comp`
+    rfl
+  -- Both components, followed by the cross product, are the change of coefficients followed by
+  -- `e`, and the cross product is an isomorphism.
+  refine (cancel_mono ((orientationLineCrossKPresheafHomOf k F Y a Z).app (op (φ K)) ▷ N)).1 ?_
+  refine Eq.trans ?_ (orientationLineCrossTensorIso_hom_app_comp k F Y a Z e hZ (op (φ K))).symm
+  refine Eq.trans (congrArg (_ ≫ · ▷ N) h) ?_
+  refine (orientationLineCrossTensorIso_hom_app_comp k F Y a _ e hZ' (op K)).trans ?_
+  rw [localHomologyTensorNatIso_inv_app, localHomologyTensorNatIso_inv_app]
+  -- the two sides differ only by `(Z.comp φ) K` in place of `Z (φ K)`
+  rfl
 
 end FlatCoefficients
 
