@@ -137,8 +137,9 @@ of the closed stratum of `s` in that of `t`:
   `TauCeti.ImplicitAtlas.Core.Iso.transportDeformationMap` of `restrictAtlasIicIso h`, then Tau
   Ceti's `TauCeti.ImplicitAtlas.Core.deformationInclusion` of the restriction. On points it is
   `(e, t, x) ↦ (e, t, x)` (`val_deformationIicInclusion_apply`). It is equivariant
-  (`deformationIicInclusion_deformationAction`), as both of its factors are, and it maps the
-  complement of the support of `K' ⊆ X^≤s` into that of `K ⊆ X^≤t` once `K ∩ X^≤s ⊆ K'`
+  (`deformationIicInclusion_deformationAction`; for pullbacks of locally constant functions,
+  `comap_deformationIicInclusion_comap_deformationAction`), as both of its factors are, and it
+  maps the complement of the support of `K' ⊆ X^≤s` into that of `K ⊆ X^≤t` once `K ∩ X^≤s ⊆ K'`
   (`mapsTo_deformationIicInclusion_compl_deformationSupport`).
 * `partialVirtualComplexIicInclusion h k n I hJB`: the map of K-presheaves on `X` from the
   pushforward along `X^≤s → X` of the partial virtual complex `R_IJ` of `σ.restrictAtlas s` to the
@@ -968,6 +969,21 @@ theorem deformationIicInclusion_deformationAction (I : Finset A) {J B : Finset A
   (congrArg (ImplicitAtlas.Core.deformationInclusion _ I hJB)
     ((σ.restrictAtlasIicIso h).transportDeformationMap_deformationAction _ _ g p)).trans
     (ImplicitAtlas.Core.deformationInclusion_deformationAction _ g _)
+
+/-- For `s ≤ t`, pulling a locally constant function on `D^t_(I,J,B)` back along the inclusion of
+deformation spaces `deformationIicInclusion` and then along the action of `g ∈ Γ_B` on
+`D^s_(I,J,B)` is pulling it back along the action of `g` on `D^t_(I,J,B)` and then along the
+inclusion, as the inclusion is equivariant. -/
+theorem comap_deformationIicInclusion_comap_deformationAction (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) {Z : Type*} (f : LocallyConstant ((σ.restrictAtlas t).deformationSpace I hJB) Z)
+    (g : (α : B) → Γ α) :
+    (f.comap (σ.deformationIicInclusion h I hJB)).comap
+        ((σ.restrictAtlas s).deformationAction I hJB g).toContinuousMap =
+      (f.comap ((σ.restrictAtlas t).deformationAction I hJB g).toContinuousMap).comap
+        (σ.deformationIicInclusion h I hJB) := by
+  ext p
+  simp only [LocallyConstant.coe_comap_apply, Homeomorph.coe_toContinuousMap,
+    σ.deformationIicInclusion_deformationAction h I hJB g p]
 
 /-- The inclusion of deformation spaces of nested closed strata maps the complement of the support
 of `K' ⊆ X^≤s` into the complement of the support of `K ⊆ X^≤t`, when every point of `X^≤s` in `K`
