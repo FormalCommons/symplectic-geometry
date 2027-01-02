@@ -92,6 +92,11 @@ continuous map.
   identifications for the pushforward along `e` and the pullback along `e.symm`, the map of flag
   totals of the whiskered transformation
   (`pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal`).
+* **Pushforward through a homeomorphism.** For a map `f = e ≫ g ≫ i` with `e` a homeomorphism,
+  the component at a flag total of `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp` is, through
+  the identifications for the pushforward along `g` and the pullback along `e.symm`, the map of
+  flag totals between pushforwards of the whiskered transformation
+  (`pushforwardIsoPullbackSymmComp_hom_app_intervalDiagramTotal`).
 
 ## References
 
@@ -682,5 +687,51 @@ theorem pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal (e : X ≃ₜ Y)
   exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N _).symm
 
 end Pullback
+
+/-! ### Pushforward along a map that factors through a homeomorphism -/
+
+section PushforwardPullbackComp
+
+variable {Y Z W : TopCat.{w}} (D : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)) (N : ℤ)
+
+/-- For a homeomorphism `e : X ≃ₜ Y` and proper maps `g : Y ⟶ Z`, `i : Z ⟶ W` and `f : X ⟶ W` with
+`f = e ≫ g ≫ i`, the component at the flag total of `D` of
+`TopCat.KPresheaf.pushforwardIsoPullbackSymmComp e pg pi pf h` is the map of flag totals between
+pushforwards of `D` whiskered by it, followed by the pushforward along `i` of the identifications
+of the pushforward along `g` and the pullback along `e.symm` of a flag total with the flag totals of
+the pushed-forward and pulled-back diagrams. -/
+theorem pushforwardIsoPullbackSymmComp_hom_app_intervalDiagramTotal (e : X ≃ₜ Y) {g : Y ⟶ Z}
+    (pg : IsProperMap g) {i : Z ⟶ W} (pi : IsProperMap i) {f : X ⟶ W} (pf : IsProperMap f)
+    (h : f = ofHom e.toContinuousMap ≫ g ≫ i) :
+    (pushforwardIsoPullbackSymmComp e pg pi pf h).hom.app (intervalDiagramTotal D N) =
+      intervalDiagramTotalPushforwardMap
+          (D' := D ⋙ pullback (ofHom e.symm.toContinuousMap) ⋙ pushforward g pg) N
+          (Functor.whiskerLeft D (pushforwardIsoPullbackSymmComp e pg pi pf h).hom) ≫
+        (pushforward i pi).map
+          ((intervalDiagramTotalPushforwardIso g pg
+              (D ⋙ pullback (ofHom e.symm.toContinuousMap)) N).hom ≫
+            (pushforward g pg).map
+              (intervalDiagramTotalPullbackIso (ofHom e.symm.toContinuousMap) D N).hom) := by
+  rw [pushforwardIsoPullbackSymmComp_def, intervalDiagramTotalPushforwardMap_def]
+  simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    Functor.whiskerLeft_comp, intervalDiagramTotalMap_comp, Category.assoc]
+  rw [pushforwardEq_hom_app_intervalDiagramTotal]
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc]
+  erw [pushforwardComp_inv_app_intervalDiagramTotal]
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc]
+  erw [pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal]
+  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_map_assoc]
+  refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
+  rw [← intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom_assoc]
+  refine congrArg (_ ≫ ·) ?_
+  erw [NatTrans.naturality, pushforwardComp_inv_app_intervalDiagramTotal]
+  simp only [intervalDiagramTotalPushforwardMap_def, Category.assoc, Iso.hom_inv_id_assoc,
+    Functor.comp_map]
+  -- the two sides differ only in how the whiskerings by `D` and by the pullback, and the composites
+  -- of functors, are grouped
+  rfl
+
+end PushforwardPullbackComp
 
 end TopCat.KPresheaf
