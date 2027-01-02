@@ -31,10 +31,11 @@ Floer trajectory `x`, and the realization itself, from its cylinder components
 * `ThickenedTrajectory.SphereFormProduct 𝒜 r`: the product of
   `zeroOneSobolevSections (𝒜 a) volume r 0` over the spheres `a`, a named type with the normed
   structure of the product, so that its norm is found within the default limits
-  (`SphereFormProduct.norm_apply_le`, `SphereFormProduct.norm_le_iff`).
+  (`SphereFormProduct.norm_apply_le`, `SphereFormProduct.norm_le_iff`); a family of forms is made
+  into one of its elements by `SphereFormProduct.ofPi`.
 * `ThickenedTrajectory.SobolevFormProduct F 𝒜 r`: the product of `Lp F r stripMeasure` over the
   cylinders and of `SphereFormProduct 𝒜 r`, the codomain of the weighted realization, with the
-  normed structure of the product (`SobolevFormProduct.norm_def`,
+  normed structure of the product (`SobolevFormProduct.norm_def`, `SobolevFormProduct.norm_mk`,
   `SobolevFormProduct.norm_fst_le`, `SobolevFormProduct.norm_snd_le`).
 * `ThickenedTrajectory.sobolevEvalL` and `ThickenedTrajectory.sobolevNodeDiffL`: the value, read in
   `E`, at a point of the normalization of the domain, of an element of `SobolevProduct F 𝒜 r`; and
@@ -196,6 +197,17 @@ namespace SphereFormProduct
 variable {𝒜 r}
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+/-- The element of `SphereFormProduct 𝒜 r` whose form on each sphere `a` is `g a`. -/
+@[expose] def ofPi (g : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) :
+    SphereFormProduct 𝒜 r :=
+  g
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+@[simp]
+theorem ofPi_apply (g : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) (a) : ofPi g a = g a :=
+  rfl
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 @[ext]
 theorem ext {θ θ' : SphereFormProduct 𝒜 r} (h : ∀ a, θ a = θ' a) : θ = θ' :=
   funext h
@@ -268,19 +280,19 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 /-- The element of `SobolevFormProduct F 𝒜 r` with the components `f` on the cylinders and `θ`
 on the spheres. -/
 @[expose] def mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
-    (θ : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) : SobolevFormProduct F 𝒜 r :=
+    (θ : SphereFormProduct 𝒜 r) : SobolevFormProduct F 𝒜 r :=
   (f, θ)
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 @[simp]
 theorem fst_mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
-    (θ : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) : (mk 𝒜 f θ).1 = f :=
+    (θ : SphereFormProduct 𝒜 r) : (mk 𝒜 f θ).1 = f :=
   rfl
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 @[simp]
 theorem snd_mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
-    (θ : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) : (mk 𝒜 f θ).2 = θ :=
+    (θ : SphereFormProduct 𝒜 r) : (mk 𝒜 f θ).2 = θ :=
   rfl
 
 variable {𝒜}
@@ -349,6 +361,13 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 /-- The norm of a pair is the larger of the norms of its components. -/
 theorem norm_def (η : SobolevFormProduct F 𝒜 r) : ‖η‖ = max ‖η.1‖ ‖η.2‖ :=
   Prod.norm_def η
+
+omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
+/-- The norm of `mk 𝒜 f θ` is the larger of the norms of `f` and `θ`. -/
+@[simp]
+theorem norm_mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
+    (θ : SphereFormProduct 𝒜 r) : ‖mk 𝒜 f θ‖ = max ‖f‖ ‖θ‖ :=
+  Prod.norm_mk f θ
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 /-- The norm of the component on the cylinders is at most the norm of the pair. -/
@@ -814,7 +833,8 @@ theorem sobolevFiniteTermL_apply (u : sobolevDomain Φ 𝒜 κ r) :
     sobolevFiniteTermL w Φ hf 𝒜 κ r u =
       SobolevFormProduct.mk 𝒜
         (fun i ↦ (Φ i).weightedFiniteTermL w κ r (sobolevPointEvalL Φ 𝒜 κ r u))
-        (fun a ↦ sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
+        (SphereFormProduct.ofPi fun a ↦
+          sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
   (rfl)
 
 /-- **The weighted realization of the linearization** of a thickened trajectory `x`, for frames
@@ -850,7 +870,8 @@ on the spheres, plus its terms of finite rank `sobolevFiniteTermL w Φ hf 𝒜 �
 theorem sobolevL_apply_eq_add (u : sobolevDomain Φ 𝒜 κ r) :
     sobolevL w Φ hf 𝒜 κ r u =
       SobolevFormProduct.mk 𝒜 (fun i ↦ (Φ i).weightedOperatorL κ r ((u : SobolevProduct F 𝒜 r).1 i))
-          (fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) r 0 ((u : SobolevProduct F 𝒜 r).2.1 a)) +
+          (SphereFormProduct.ofPi fun a ↦
+            sphereSobolevSuccL (hf a) (𝒜 a) r 0 ((u : SobolevProduct F 𝒜 r).2.1 a)) +
         sobolevFiniteTermL w Φ hf 𝒜 κ r u :=
   (rfl)
 
@@ -864,7 +885,7 @@ theorem sobolevL_apply (u : sobolevDomain Φ 𝒜 κ r) :
       SobolevFormProduct.mk 𝒜
         (fun i ↦ (Φ i).weightedOperatorL κ r (u.val.1 i) +
           (Φ i).weightedFiniteTermL w κ r (sobolevPointEvalL Φ 𝒜 κ r u))
-        (fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) r 0 (u.val.2.1 a) +
+        (SphereFormProduct.ofPi fun a ↦ sphereSobolevSuccL (hf a) (𝒜 a) r 0 (u.val.2.1 a) +
           sphereSobolevK (hf a) (𝒜 a) r w (sobolevPointEvalL Φ 𝒜 κ r u)) :=
   -- By the definitions of `sobolevL` and `sobolevFiniteTermL`, and of the sum in the product.
   (rfl)
