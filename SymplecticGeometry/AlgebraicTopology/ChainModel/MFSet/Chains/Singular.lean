@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.PointwiseProd
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.PointwiseProd
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
@@ -15,20 +15,25 @@ import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 The MF-set `SymplecticGeometry.MFSet.singular B` of singular simplices of a space `B` has the
 cells, face identifications and hence face coefficients of the standard simplicial MF-set
-`SymplecticGeometry.MFSet.simplicial`. So, as for `simplicial`
-(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`), for any family `F`
-over `singular B`, the face of a generator `(f, x)` of the chains of `F` at the face of the
-standard `(n + 1)`-simplex opposite to the vertex `i`, on the standard generator through the face
-coefficient, is `(-1) ^ i` times the generator of index `f ∘ dⁱ`, where `dⁱ` is the inclusion
-`PLCell.simplexFacetIncl i` of that face, whose element is that of the face cast to this index
-(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular_cast`) [Pardon2016, §8.7].
+`SymplecticGeometry.MFSet.simplicial`. For a family `F` over `singular B`, an element `x` of `F`
+over a singular `(n + 1)`-simplex `f` and a vertex `i`, the restriction of `x` to the face of the
+standard simplex opposite to `i` lies over the index `f ∘ dⁱ` only up to the equality
+`SymplecticGeometry.MFSet.singular_faceIdx_simplexFacet`, where `dⁱ` is the inclusion
+`PLCell.simplexFacetIncl i` of that face. The file names this element of `F` over `f ∘ dⁱ`
+`SymplecticGeometry.MFSet.Family.singularFacet`, so that statements about faces need not carry
+the cast. As for `simplicial`
+(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`), the face of a
+generator `(f, x)` of the chains of `F` at the face opposite to `i`, on the standard generator
+through the face coefficient, is `(-1) ^ i` times the generator `(f ∘ dⁱ, F.singularFacet f x i)`
+(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular`) [Pardon2016, §8.7].
 The proof adapts that of
 `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`. For the family of
-maps from the cells to a space `X`, whose chains are those of `singular B` on `X`, the cast
-element of the face of a generator `(f, φ)` is `φ ∘ dⁱ`
-(`SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`); for a family with a morphism
-`Φ` into that family of maps, the image under `Φ` of the cast element of the face of `(f, x)` is
-`Φ x ∘ dⁱ` (`SymplecticGeometry.MFSet.app_cast_face_val_simplexFacet_singular`).
+maps from the cells to a space `X`, whose chains are those of `singular B` on `X`, the face of a
+map `φ` is `φ ∘ dⁱ` (`SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`). A morphism
+`Φ` of families over `singular B` takes the face of `x` to the face of `Φ x`
+(`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`), and the face of a pair in the
+pointwise product of two families is the pair of the faces
+(`SymplecticGeometry.MFSet.Family.singularFacet_prod`).
 
 The file also records the values of maps carried along the morphism
 `SymplecticGeometry.MFSet.singularToSimplicial B` to the standard simplicial MF-set, whose
@@ -44,7 +49,7 @@ Finally, let `t` assign to every generator `(f, x)` of degree `n` of `F` a singu
 `(f, x)` of degree `n + 2`, the alternating double sum over the faces of its faces vanishes:
 $$\sum_i (-1)^i (d^i)_* \sum_j (-1)^j (d^j)_*\, t\big(f \circ d^i \circ d^j,\
   (x|_{d^i})|_{d^j}\big) = 0,$$
-with the elements of the faces cast along `SymplecticGeometry.MFSet.singular_faceIdx_simplexFacet`
+with the faces of the elements taken by `SymplecticGeometry.MFSet.Family.singularFacet`
 (`SymplecticGeometry.MFSet.sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face`). This
 shows that the right side of a boundary equation
 `∂ h_g = c_g - ι - ∑ i, (-1) ^ i • (dⁱ)_* h_{g ∘ dⁱ}` is a cycle when chains are chosen on the
@@ -53,6 +58,11 @@ identities: it pairs `F` with the family of maps from the cells to the standard 
 (`SymplecticGeometry.MFSet.Family.prod`), reads `t` through the linear map out of the chains of
 this product that sends a generator `(f, (x, φ))` to `φ_* t f x`, and applies it to
 `HomologicalComplex.d_comp_d` on the generator `(f, (x, id))`.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.Family.singularFacet`: the face opposite to a vertex of an element of
+  a family over `singular B`, over the face `f ∘ dⁱ` of its singular simplex.
 
 ## Main results
 
@@ -63,9 +73,9 @@ this product that sends a generator `(f, (x, φ))` to `φ_* t f x`, and applies 
 * `SymplecticGeometry.MFSet.singular_cellFaceMap_comp_eqToHom_simplexFacet`: the face map of the
   cell of `f` at that face, read on the simplex of `f ∘ dⁱ`, is the inclusion
   `dⁱ = PLCell.simplexFacetIncl i`.
-* `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular_cast`: the faces of a generator
+* `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular`: the faces of a generator
   of a family over `singular B`.
-* `SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`: the differential of a generator of
+* `SymplecticGeometry.MFSet.chains_d_chainsLof_singular`: the differential of a generator of
   a family over `singular B`.
 * `SymplecticGeometry.MFSet.sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face`: the
   alternating double sum over the faces of the faces of a generator vanishes.
@@ -140,15 +150,88 @@ theorem singular_cellFaceMap_comp_eqToHom_simplexFacet {n : ℕ}
   rw [singular_cellFaceMap]
   exact simplicial_cellFaceMap_comp_eqToHom_simplexFacet i
 
+namespace Family
+
+variable (F : Family.{u, v'} (singular B))
+
+/-- **The face of an element of a family over the MF-set of singular simplices.** Let `F` be a
+family over `singular B`, `f` a singular `(n + 1)`-simplex of `B` and `x` an element of `F` over
+`f`. For `i : Fin (n + 2)`, `F.singularFacet f x i` is the restriction of `x` to the face of the
+standard simplex opposite to the vertex `i`, as an element of `F` over the singular `n`-simplex
+`f ∘ dⁱ`, where `dⁱ = PLCell.simplexFacetIncl i`, through `singular_faceIdx_simplexFacet`. -/
+def singularFacet {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩)
+    (i : Fin (n + 2)) : F.obj ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩ :=
+  _root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
+    (F.res ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) x)
+
+/-- The face `F.singularFacet f x i` is the restriction of `x` to the face opposite to `i`, cast
+along `singular_faceIdx_simplexFacet`. -/
+theorem singularFacet_def {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
+    (x : F.obj ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) :
+    F.singularFacet f x i = _root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
+      (F.res ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) x) :=
+  (rfl)
+
+/-- The face `F.singularFacet f x i` is the element of the face of the generator `(f, x)` of the
+chains of `F` at the face of the standard simplex opposite to `i`, cast along
+`singular_faceIdx_simplexFacet`. -/
+theorem singularFacet_eq_cast_face_val {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
+    (x : F.obj ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) (hs) :
+    F.singularFacet f x i = _root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
+      ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
+        (PLCell.simplexFacet i) hs).val := by
+  rw [singularFacet_def, Generator.face_val]
+
+/-- **The faces of a map from the cell of a singular simplex.** Let `f` be a singular
+`(n + 1)`-simplex of `B` and `φ` a map from the standard `(n + 1)`-simplex to `X`, an element over
+`f` of the family of maps from the cells of `singular B` to `X`. For `i : Fin (n + 2)`, its face
+opposite to `i` is `φ ∘ dⁱ`, where `dⁱ` is the inclusion `PLCell.simplexFacetIncl i` of that
+face. -/
+theorem singularFacet_cellMapFamily {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
+    (φ : C(PLCell.simplex.{u} (n + 1), X)) (i : Fin (n + 2)) :
+    ((singular B).cellMapFamily X).singularFacet f φ i = φ.comp (PLCell.simplexFacetIncl i) :=
+  (cast_continuousMap_eq_iff (singular_faceIdx_simplexFacet f i) _ _).mpr fun x => by
+    rw [cellMapFamily_res_apply, ContinuousMap.comp_apply,
+      PLCell.simplexFacetIncl_apply (n := n) i,
+      eqToHom_symm_eqToHom_apply]
+    -- The face identifications of `singular B` are `PLCell.simplexFaceIso` by definition.
+    rfl
+
+variable {F}
+
+/-- **Morphisms of families commute with faces.** Let `Φ` be a morphism between families `F` and
+`G` over `singular B`, `f` a singular `(n + 1)`-simplex of `B` and `x` an element of `F` over `f`.
+For `i : Fin (n + 2)`, the image under `Φ` of the face of `x` opposite to `i` is the face opposite
+to `i` of the image of `x`. -/
+theorem Hom.app_singularFacet {G : Family.{u, w} (singular B)} (Φ : F.Hom G) {n : ℕ}
+    (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) :
+    Φ.app _ (F.singularFacet f x i) = G.singularFacet f (Φ.app _ x) i := by
+  rw [singularFacet_def, Hom.app_cast _ (singular_faceIdx_simplexFacet f i), Hom.app_res,
+    ← singularFacet_def]
+
+/-- **The faces of a pair.** Let `F` and `G` be families over `singular B`, `f` a singular
+`(n + 1)`-simplex of `B`, and `y` and `z` elements of `F` and `G` over `f`. For `i : Fin (n + 2)`,
+the face opposite to `i` of the pair `(y, z)` in the pointwise product `F.prod G` is the pair of
+the faces opposite to `i` of `y` and of `z`. -/
+theorem singularFacet_prod {G : Family.{u, w} (singular B)} {n : ℕ}
+    (f : C(PLCell.simplex.{u} (n + 1), B)) (y : F.obj ⟨⟨n + 1⟩, f⟩) (z : G.obj ⟨⟨n + 1⟩, f⟩)
+    (i : Fin (n + 2)) :
+    (F.prod G).singularFacet f (y, z) i = (F.singularFacet f y i, G.singularFacet f z i) := by
+  refine Prod.ext ?_ ?_
+  · rw [← prodFst_app, Hom.app_singularFacet, prodFst_app]
+  · rw [← prodSnd_app, Hom.app_singularFacet, prodSnd_app]
+
+end Family
+
 /-- **The faces of a generator of a family over the MF-set of singular simplices.** Let `F` be a
 family over `singular B` and `g` a generator of degree `n + 1` of its chains whose index is a
-singular `(n + 1)`-simplex `f` of `B`. For `i : Fin (n + 2)` and `r : R`, the summand of the face
-of `g` at the face of the standard simplex opposite to `i`, on `r` times the standard generator
-through the face coefficient, is `(-1) ^ i` times the summand of the generator with index
-`f ∘ dⁱ`, where `dⁱ` is the inclusion `PLCell.simplexFacetIncl i` of that face, and with the
-element of the face of `g` cast along `singular_faceIdx_simplexFacet`, on `r` times the standard
+singular `(n + 1)`-simplex `f` of `B` and whose element is `x`. For `i : Fin (n + 2)` and `r : R`,
+the summand of the face of `g` at the face of the standard simplex opposite to `i`, on `r` times
+the standard generator through the face coefficient, is `(-1) ^ i` times the summand of the
+generator with index `f ∘ dⁱ`, where `dⁱ` is the inclusion `PLCell.simplexFacetIncl i` of that
+face, and element the face `F.singularFacet f x i` of `x`, on `r` times the standard
 generator. -/
-theorem chainsLof_face_simplexFacet_singular_cast {F : Family.{u, v'} (singular B)} {n : ℕ}
+theorem chainsLof_face_simplexFacet_singular {F : Family.{u, v'} (singular B)} {n : ℕ}
     (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) (hs)
     (r : R) :
     Family.chainsLof R
@@ -158,79 +241,34 @@ theorem chainsLof_face_simplexFacet_singular_cast {F : Family.{u, v'} (singular 
           (PLCell.stdSimplexOrientation ⊤)) =
       (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R
         (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-          _root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-            ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
-              (PLCell.simplexFacet i) hs).val⟩ : F.Generator n)
+          F.singularFacet f x i⟩ : F.Generator n)
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  rw [singular_faceCoeff_stdSimplexOrientation f i hs]
+  rw [singular_faceCoeff_stdSimplexOrientation f i hs,
+    Family.singularFacet_eq_cast_face_val _ _ _ _ hs]
   exact Family.chainsLof_tmul_zsmul_of_idx_eq (singular_faceIdx_simplexFacet f i) rfl
     (PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation
       (PLCell.card_simplexFacet_sub_one i)) r _
 
-/-- **The faces of a map from the cell of a singular simplex.** Let `f` be a singular
-`(n + 1)`-simplex of `B` and `φ` a map from the standard `(n + 1)`-simplex to `X`. For
-`i : Fin (n + 2)`, the element of the face of the generator `(f, φ)` of the family of maps from
-the cells of `singular B` to `X`, at the face of the standard simplex opposite to `i`, cast along
-`singular_faceIdx_simplexFacet`, is `φ ∘ dⁱ`, where `dⁱ` is the inclusion
-`PLCell.simplexFacetIncl i` of that face. -/
-theorem cast_face_val_simplexFacet_singular {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
-    (φ : C(PLCell.simplex.{u} (n + 1), X)) (i : Fin (n + 2)) (hs) :
-    _root_.cast
-        (congrArg ((singular B).cellMapFamily X).obj (singular_faceIdx_simplexFacet f i))
-        ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, φ⟩ :
-          ((singular B).cellMapFamily X).Generator (n + 1)).face (PLCell.simplexFacet i) hs).val =
-      φ.comp (PLCell.simplexFacetIncl i) :=
-  (cast_continuousMap_eq_iff (singular_faceIdx_simplexFacet f i) _ _).mpr fun x => by
-    rw [CellMapFamily.face_val_apply, ContinuousMap.comp_apply,
-      PLCell.simplexFacetIncl_apply (n := n) i,
-      eqToHom_symm_eqToHom_apply]
-    -- The face identifications of `singular B` are `PLCell.simplexFaceIso` by definition.
-    rfl
-
-/-- **Morphisms into the family of maps from the cells of singular simplices on faces.** Let `F`
-be a family over `singular B`, `Φ` a morphism from `F` to the family of maps from the cells of
-`singular B` to `X`, `f` a singular `(n + 1)`-simplex of `B` and `x` an element of `F` over `f`.
-For `i : Fin (n + 2)`, the image under `Φ` of the element of the face of the generator `(f, x)`
-at the face of the standard simplex opposite to `i`, cast along `singular_faceIdx_simplexFacet`,
-is the image of `x` composed with the inclusion `dⁱ = PLCell.simplexFacetIncl i` of that face. -/
-theorem app_cast_face_val_simplexFacet_singular {F : Family.{u, v'} (singular B)} {n : ℕ}
-    (Φ : F.Hom ((singular B).cellMapFamily X)) (f : C(PLCell.simplex.{u} (n + 1), B))
-    (x : F.obj ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) (hs) :
-    Φ.app _ (_root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-        ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
-          (PLCell.simplexFacet i) hs).val) =
-      (Φ.app _ x).comp (PLCell.simplexFacetIncl i) := by
-  rw [Family.Hom.app_cast _ (singular_faceIdx_simplexFacet f i)]
-  refine Eq.trans ?_ (cast_face_val_simplexFacet_singular f (Φ.app _ x) i hs)
-  -- The face of the image of the generator under `Φ` is the image of its face
-  -- (`Family.Generator.face_map`); their elements have types that differ by the index.
-  exact eq_of_heq ((cast_heq _ _).trans (HEq.trans
-    (congr_arg_heq Family.Generator.val (Family.Generator.face_map Φ _ _ hs).symm)
-    (cast_heq _ _).symm))
-
 /-- **The differential of a generator of a family over the MF-set of singular simplices.** Let
 `F` be a family over `singular B` and `g` a generator of degree `n + 1` of its chains whose index
-is a singular `(n + 1)`-simplex `f` of `B`. The differential of the chains of `F` sends `r` times
-the standard generator of the summand of `g` to the alternating sum over the vertices `i` of `r`
-times the standard generators of the summands of the generators with index `f ∘ dⁱ`, where
-`dⁱ = PLCell.simplexFacetIncl i`, and with the element of the face of `g` opposite to `i` cast
-along `singular_faceIdx_simplexFacet`. -/
-theorem chains_d_chainsLof_singular_cast {F : Family.{u, v'} (singular B)} {n : ℕ}
+is a singular `(n + 1)`-simplex `f` of `B` and whose element is `x`. The differential of the
+chains of `F` sends `r` times the standard generator of the summand of `g` to the alternating sum
+over the vertices `i` of `r` times the standard generators of the summands of the generators with
+index `f ∘ dⁱ`, where `dⁱ = PLCell.simplexFacetIncl i`, and element the face
+`F.singularFacet f x i` of `x` opposite to `i`. -/
+theorem chains_d_chainsLof_singular {F : Family.{u, v'} (singular B)} {n : ℕ}
     (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩) (r : R) :
     ((F.chains R).d (n + 1) n).hom
         (Family.chainsLof R (⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1))
           (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R
         (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-          _root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-            ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
-              (PLCell.simplexFacet i)
-              (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val⟩ : F.Generator n)
+          F.singularFacet f x i⟩ : F.Generator n)
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
   rw [Family.chains_d_chainsLof_tmul]
   refine (PLCell.finsum_codimOne_simplex.{u} _).trans (Finset.sum_congr rfl fun i _ => ?_)
   -- `exact` does not see the two sides as equal within the recursion limit; `rw` matches.
-  rw [chainsLof_face_simplexFacet_singular_cast]
+  rw [chainsLof_face_simplexFacet_singular]
 
 /-! ### The morphism to the standard simplicial MF-set -/
 
@@ -283,30 +321,6 @@ universe u v
 variable {B : Type u} [TopologicalSpace B] (R : Type u) [CommRing R]
   {F : Family.{u, v} (singular B)}
 
-/-- The face, opposite to the vertex `i`, of a generator `(f, (y, φ))` of the pointwise product
-of `F` with the family of maps from the cells of `singular B` to a space `X`, with its element
-cast to the index `f ∘ dⁱ`, is the pair of the cast element of the face of `(f, y)` and of
-`φ ∘ dⁱ`. -/
-private theorem cast_face_val_simplexFacet_prod {X : Type u} [TopologicalSpace X] {n : ℕ}
-    (f : C(PLCell.simplex.{u} (n + 1), B)) (y : F.obj ⟨⟨n + 1⟩, f⟩)
-    (φ : C(PLCell.simplex.{u} (n + 1), X)) (i : Fin (n + 2)) (hs) :
-    _root_.cast (congrArg (F.prod ((singular B).cellMapFamily X)).obj
-        (singular_faceIdx_simplexFacet f i))
-      ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, (y, φ)⟩ :
-        (F.prod ((singular B).cellMapFamily X)).Generator (n + 1)).face
-          (PLCell.simplexFacet i) hs).val =
-      (_root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-        ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, y⟩ : F.Generator (n + 1)).face
-          (PLCell.simplexFacet i) hs).val, φ.comp (PLCell.simplexFacetIncl i)) := by
-  refine Prod.ext ?_ ?_
-  · rw [← Family.prodFst_app, Family.Hom.app_cast _ (singular_faceIdx_simplexFacet f i)]
-    refine congrArg _ ?_
-    rw [Family.prodFst_app, Family.Generator.face_val, Family.Generator.face_val]
-  · have h := app_cast_face_val_simplexFacet_singular
-      (Family.prodSnd F ((singular B).cellMapFamily X)) f (y, φ) i hs
-    rw [Family.prodSnd_app, Family.prodSnd_app] at h
-    exact h
-
 variable (k : ℕ) {X : Type u} [TopologicalSpace X]
   (t : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, f⟩ →
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + k))
@@ -347,8 +361,8 @@ singular chain of the standard `n`-simplex in degree `n + k`. For a generator `(
 `n + 2`, the alternating sum over the vertices `i` of the pushforwards along
 `dⁱ = PLCell.simplexFacetIncl i` of the alternating sums over the vertices `j` of the pushforwards
 along `dʲ` of the chains `t` of the faces at `j` of the faces at `i` of `(f, x)` vanishes. The
-elements of the faces are cast to the indices `f ∘ dⁱ` and `f ∘ dⁱ ∘ dʲ` along
-`singular_faceIdx_simplexFacet`, as in `chains_d_chainsLof_singular_cast`. -/
+faces of the elements, over the indices `f ∘ dⁱ` and `f ∘ dⁱ ∘ dʲ`, are taken by
+`Family.singularFacet`, as in `chains_d_chainsLof_singular`. -/
 theorem sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face {n : ℕ}
     (f : C(PLCell.simplex.{u} (n + 2), B)) (x : F.obj ⟨⟨n + 2⟩, f⟩) :
     ∑ i : Fin (n + 3), (-1 : ℤ) ^ (i : ℕ) •
@@ -357,31 +371,25 @@ theorem sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face {n : ℕ}
           (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} j))).f
             (n + k)).hom
             (t ((f.comp (PLCell.simplexFacetIncl i)).comp (PLCell.simplexFacetIncl j))
-              (_root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet
-                  (f.comp (PLCell.simplexFacetIncl i)) j))
-                ((⟨⟨⟨n + 1⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-                  _root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-                    ((⟨⟨⟨n + 2⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 2)).face
-                      (PLCell.simplexFacet i)
-                      (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val⟩ :
-                    F.Generator (n + 1)).face (PLCell.simplexFacet j)
-                  (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one j)).val))) = 0 := by
+              (F.singularFacet (f.comp (PLCell.simplexFacetIncl i)) (F.singularFacet f x i)
+                j))) = 0 := by
   let P := F.prod ((singular B).cellMapFamily (PLCell.simplex.{u} (n + 2)))
   have hdd := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
     ((P.chains ℤ).d_comp_d (n + 2) (n + 1) n)) (Family.chainsLof ℤ
       (⟨⟨⟨n + 2⟩, f⟩, PLCell.simplex_dim_top, (x, ContinuousMap.id _)⟩ : P.Generator (n + 2))
       ((1 : ℤ) ⊗ₜ PLCell.stdSimplexOrientation ⊤))
   rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply,
-    chains_d_chainsLof_singular_cast, map_sum] at hdd
+    chains_d_chainsLof_singular, map_sum] at hdd
   have h0 := congrArg (prodPushforward R k t (X := PLCell.simplex.{u} (n + 2)) n) hdd
   rw [map_zero, map_sum] at h0
   rw [← h0]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [map_zsmul, map_zsmul, cast_face_val_simplexFacet_prod, chains_d_chainsLof_singular_cast,
-    map_sum, map_sum]
+  rw [map_zsmul, map_zsmul, Family.singularFacet_prod, Family.singularFacet_cellMapFamily,
+    chains_d_chainsLof_singular, map_sum, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_zsmul, map_zsmul, cast_face_val_simplexFacet_prod, prodPushforward_chainsLof]
+  rw [map_zsmul, map_zsmul, Family.singularFacet_prod, Family.singularFacet_cellMapFamily,
+    prodPushforward_chainsLof]
   congr 1
   simp only [TopCat.ofHom_comp, TopCat.ofHom_id, CategoryTheory.Functor.map_comp,
     CategoryTheory.Functor.map_id,
