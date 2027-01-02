@@ -351,12 +351,12 @@ theorem IsAdmissibleWeight.bddBelow_range {Φ : ∀ i, x.CylinderFrame i F} {κ 
 /-- The derivative of an admissible weight of rate `δ` tends to `δ` at `+∞`. -/
 theorem IsAdmissibleWeight.tendsto_deriv_atTop {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
     {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atTop (𝓝 δ) :=
-  tendsto_const_nhds.congr' (h.eventually_deriv_eq_atTop.mono fun _ hs ↦ hs.symm)
+  tendsto_nhds_of_eventually_eq h.eventually_deriv_eq_atTop
 
 /-- The derivative of an admissible weight of rate `δ` tends to `-δ` at `-∞`. -/
 theorem IsAdmissibleWeight.tendsto_deriv_atBot {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
     {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : Tendsto (deriv κ) atBot (𝓝 (-δ)) :=
-  tendsto_const_nhds.congr' (h.eventually_deriv_eq_atBot.mono fun _ hs ↦ hs.symm)
+  tendsto_nhds_of_eventually_eq h.eventually_deriv_eq_atBot
 
 end ThickenedTrajectory
 
