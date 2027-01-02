@@ -848,6 +848,7 @@ theorem norm_lt_of_flow_apply_ι_eq {V : Type*} [NormedAddCommGroup V] [NormedSp
     have h0' : (L v₁ : E) = 0 := by simp [h0]
     have h : ‖v₁‖ ^ 2 = 0 := by
       rw [← hHL, h0']
+      -- `rw` cannot use `map_zero₂` here: the `0` is in `E`, not in `TangentSpace 𝓘(ℝ, E) p`.
       exact neg_eq_zero.2 (ContinuousLinearMap.map_zero₂ _ _)
     simpa using h
   have hanti := (((D.isHessianStrictAntiRadius_def ρ').1 hdec _ hL₁).2 hL0).2
