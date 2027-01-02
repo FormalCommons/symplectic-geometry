@@ -121,10 +121,10 @@ def lineBundleModelThomCapChainMap :
         (embeddingDownAdd (Module.finrank ℝ (ULift.{0} ℂ))) :=
   (singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
       (ContinuousMap.const _ (0 : ℂ)))) ≫
-    (TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
+    (TopPair.ofSubsetEmpty (Y.base.cell i × ℂ)).singularChainComplexπ
       (ModuleCat.of R R) ≫
     modelThomCapMap P e σ R ≫
-    extendMap ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+    extendMap ((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainsIsoOfIsEmpty
       (ModuleCat.of R R)).inv _
 
 /-- `lineBundleModelThomCapChainMap` is the pushforward along the zero section, then the quotient
@@ -134,11 +134,11 @@ theorem lineBundleModelThomCapChainMap_def :
     lineBundleModelThomCapChainMap P R e σ =
       (singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
           (ContinuousMap.const _ (0 : ℂ)))) ≫
-        (TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
+        (TopPair.ofSubsetEmpty (Y.base.cell i × ℂ)).singularChainComplexπ
           (ModuleCat.of R R) ≫
         modelThomCapMap P e σ R ≫
         extendMap
-          ((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+          ((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainsIsoOfIsEmpty
             (ModuleCat.of R R)).inv _ :=
   (rfl)
 
@@ -168,12 +168,12 @@ turn. -/
 theorem lineBundleModelThomCap_apply (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.base.cell i))).X (m + 2)) :
     (lineBundleModelThomCap P R e σ m).hom x =
-      (((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainsIsoOfIsEmpty
+      (((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainsIsoOfIsEmpty
         (ModuleCat.of R R)).inv.f m).hom
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))).singularChainComplex
+        ((((TopPair.ofSubsetEmpty (Y.base.cell i)).singularChainComplex
           (ModuleCat.of R R)).extendXIso _ (i := m) (by simp)).hom.hom
         (((modelThomCapMap P e σ R).f (m + 2)).hom
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i × ℂ)))).singularChainComplexπ
+        ((((TopPair.ofSubsetEmpty (Y.base.cell i × ℂ)).singularChainComplexπ
           (ModuleCat.of R R)).f (m + 2)).hom
         ((((singularChains R).map (TopCat.ofHom ((ContinuousMap.id (Y.base.cell i)).prodMk
           (ContinuousMap.const _ (0 : ℂ))))).f (m + 2)).hom x)))) := by
