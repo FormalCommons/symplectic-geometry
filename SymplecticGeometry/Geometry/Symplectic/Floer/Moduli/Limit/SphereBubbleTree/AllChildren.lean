@@ -115,6 +115,11 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.eventually_ne_of_tendsto`: points of `ℂ` whose
   readings at two distinct levels converge are eventually distinct, unless one of them sits in the
   neck toward a child above the other level without its readings there tending to infinity.
+* `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.tendsto_norm_atTop_of_isRescalingTree`: in
+  the neck toward a child `c₁` of `c`, take a tree of rescaled differences whose points are the
+  centre of `c₁` and readings at `c` of points whose readings at `c₁` tend to infinity. Then the
+  points named at a constant level of it, off the places of its children, have readings at `c₁`
+  that tend to infinity in norm too.
 
 ## References
 
@@ -728,6 +733,69 @@ theorem IsLevelReadings.eventually_ne_of_tendsto {L : SphereBubbleTreeLimit e δ
     (fun _ _ hb hbc ↦ (h.isBoundedUnder_and_tendsto_of_isAncestor hT hL hb hbc hl hp').2)
     hp hp' (fun e ↦ absurd e hcc) hq hq'
   exact hb.mono fun ν hν e ↦ hν (by rw [e])
+
+/-- **In the neck toward a child, the points named at a constant level of a tree of rescaled
+differences have readings at the child that tend to infinity.** Let `T`, with spheres `u`, be a
+tree of spheres of a limit `L` that does not bubble at `∞` (`IsBubbleLevelTreeOf`), `Rd`, `q`
+readings and centres of its levels (`IsLevelReadings`), and `c₁` a child of `c` in `T`. Let
+`χ ∘ φ` be strictly increasing, and `P` a tree of rescaled differences along `φ` of points `zP i`
+tending to the place `T.w c₁` of `c₁` (`BubbleLevelTree.IsRescalingTree`), read at the steps
+`χ ν`: one of them, `zP i₀`, is the centre `q c₁ (χ ν)` of `c₁`, and every other one is the
+reading `Rd c (χ ν) (p i ν)` at `c` of points `p i ν` of `ℂ` whose readings
+`Rd c₁ (χ (φ ν)) (p i (φ ν))` at `c₁` tend to infinity in norm. Let `y` be a constant level of
+`P`, `w ν → w'` with `w'` not the place `P.w b` of a child `b` of `y`, and `r ν` points of `ℂ`
+whose readings `Rd c (χ (φ ν)) (r ν)` at `c` are eventually `cP y (φ ν) + εP y (φ ν) • w ν`.
+Then the norms of their readings `Rd c₁ (χ (φ ν)) (r ν)` at `c₁` tend to infinity.
+
+With the scales `δ'` of `IsLevelReadings.exists_tendsto_norm_atTop_iff`, the other points are far
+from `zP i₀` at the scale `δ' ∘ χ`, so the points `cP y + εP y • w` are too
+(`BubbleLevelTree.IsRescalingTree.tendsto_norm_smul_center_add_smul_sub_apply`); they tend to
+`T.w c₁` (`BubbleLevelTree.IsRescalingTree.tendsto_center_add_smul`), and the same equivalence
+carries this back to the readings at `c₁`. The argument is that of
+`ChainLimit.tendsto_norm_levelCoord_levelRescale_center_add_smul`, for the trees of the limit of
+one sphere component; it separates the points named in a neck in the proof of Theorem 5.3.1 of
+[McDuffSalamon2012]. -/
+theorem IsLevelReadings.tendsto_norm_atTop_of_isRescalingTree
+    {L : SphereBubbleTreeLimit e δ η x v g} {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M}
+    {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : T.ι → ℕ → ℝ × ℝ} (hT : L.IsBubbleLevelTreeOf T u)
+    (h : L.IsLevelReadings T u Rd q) (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) {c c₁ : T.ι}
+    (hc : T.parent c₁ = Option.some c) {χ φ : ℕ → ℕ} (hχφ : StrictMono (χ ∘ φ)) {w₀ : ℝ × ℝ}
+    {P : BubbleLevelTree w₀} {s : Type*} {zP : s → ℕ → ℝ × ℝ} {eP : s ↪ P.ι}
+    {cP : P.ι → ℕ → ℝ × ℝ} {εP : P.ι → ℕ → ℝ} (hP : P.IsRescalingTree zP (T.w c₁) φ eP cP εP)
+    {i₀ : s} (hi₀ : zP i₀ = fun ν ↦ q c₁ (χ ν)) {p : s → ℕ → ℂ}
+    (hzP : ∀ i ≠ i₀, zP i = fun ν ↦ Rd c (χ ν) (p i ν))
+    (hp : ∀ i ≠ i₀, Tendsto (fun ν ↦ ‖Rd c₁ (χ (φ ν)) (p i (φ ν))‖) atTop atTop)
+    {y : P.ι} (hy : y ∉ range eP) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, P.parent b = Option.some y → P.w b ≠ w') {r : ℕ → ℂ}
+    (hr : ∀ᶠ ν in atTop, Rd c (χ (φ ν)) (r ν) = cP y (φ ν) + εP y (φ ν) • w ν) :
+    Tendsto (fun ν ↦ ‖Rd c₁ (χ (φ ν)) (r ν)‖) atTop atTop := by
+  obtain ⟨δ', hδ', hiff⟩ := h.exists_tendsto_norm_atTop_iff hT hL hc
+  have hδ'' : ∀ᶠ ν in atTop, 0 < δ' (χ (φ ν)) := hχφ.tendsto_atTop.eventually hδ'
+  -- Along `χ ∘ φ`, the equivalence of `exists_tendsto_norm_atTop_iff`, for points indexed by the
+  -- steps of the subsequence and extended to all steps.
+  have key (t : ℕ → ℂ) (ht : Tendsto (fun ν ↦ Rd c (χ (φ ν)) (t ν)) atTop (𝓝 (T.w c₁))) :
+      Tendsto (fun ν ↦ ‖Rd c₁ (χ (φ ν)) (t ν)‖) atTop atTop ↔
+        Tendsto (fun ν ↦ ‖(δ' (χ (φ ν)))⁻¹ • (Rd c (χ (φ ν)) (t ν) - q c₁ (χ (φ ν)))‖) atTop
+          atTop := by
+    have hext (ν : ℕ) : extend (fun ν ↦ χ (φ ν)) t (fun _ ↦ 0) (χ (φ ν)) = t ν :=
+      hχφ.injective.extend_apply t _ ν
+    have H := hiff (l := map (fun ν ↦ χ (φ ν)) atTop) hχφ.tendsto_atTop
+      (p := extend (fun ν ↦ χ (φ ν)) t (fun _ ↦ 0))
+      (by simpa only [tendsto_map'_iff, comp_def, hext] using ht)
+    simp only [tendsto_map'_iff, comp_def, hext] at H
+    refine H.trans (tendsto_congr' (hδ''.mono fun ν hν ↦ ?_))
+    dsimp only
+    rw [norm_smul, norm_inv, Real.norm_of_nonneg hν.le, inv_mul_eq_div]
+  -- The points other than `zP i₀` are far from it at the scale `δ' ∘ χ`.
+  have hδ (i : s) (hi : i ≠ i₀) :
+      Tendsto (fun ν ↦ ‖((δ' ∘ χ) (φ ν))⁻¹ • (zP i (φ ν) - zP i₀ (φ ν))‖) atTop atTop := by
+    have ht := hP.tendsto_apply i
+    rw [hzP i hi] at ht
+    simpa only [hzP i hi, hi₀, comp_apply] using (key _ ht).1 (hp i hi)
+  have hfar := hP.tendsto_norm_smul_center_add_smul_sub_apply hδ hy hw hw'
+  refine (key r ((hP.tendsto_center_add_smul hy hw).congr' (hr.mono fun ν hν ↦ hν.symm))).2
+    (hfar.congr' (hr.mono fun ν hν ↦ ?_))
+  simp only [hν, hi₀, comp_apply]
 
 /-- **The merge step at a sphere component, with all its children.** Let `L` be a limit of the
 components `v ν`, let the children `k` of `v ν` have points `y k ν` on `v ν`, read through `g ν`,
