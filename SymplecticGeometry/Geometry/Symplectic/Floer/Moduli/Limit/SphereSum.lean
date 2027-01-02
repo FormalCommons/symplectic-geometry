@@ -502,8 +502,7 @@ is the counterpart for spheres of `SymplecticGeometry.sum_isAncestor_eq_add_sum_
 theorem hasSameSpheres_sumElim_sigma_isAncestor {V : Type*} {parent : V → Option V}
     (hwf : WellFounded fun i j ↦ parent i = some j) {α : V → Type*}
     (u : (d : V) → α d → OnePoint ℂ → M) (a : V) (P : V → Prop)
-    (hP : ∀ b, parent b = some a → ¬ P b → ∀ d, TauCeti.IsAncestor parent b d →
-      ∀ c, ∃ m, u d c = fun _ ↦ m) :
+    (hP : ∀ b, parent b = some a → ¬ P b → ¬HasNonconstSphereBelow parent u b) :
     HasSameSpheres
       (Sum.elim (u a) (Sigma.uncurry fun b : {b // parent b = some a ∧ P b} ↦
         Sigma.uncurry fun d : {d // TauCeti.IsAncestor parent b.val d} ↦ u d))
@@ -534,10 +533,8 @@ theorem hasSameSpheres_sumElim_sigma_isAncestor {V : Type*} {parent : V → Opti
     rcases TauCeti.isAncestor_iff_eq_or_exists_parent_eq_some.1 hd with rfl | ⟨b, hb, hbd⟩
     · exact ⟨.inl c, rfl⟩
     · -- A non-constant sphere below the child `b` shows that `P b` holds.
-      have hPb : P b := by
-        by_contra hPb
-        obtain ⟨m, hm⟩ := hP b hb hPb d hbd c
-        exact hc m hm
+      have hPb : P b := by_contra fun hPb ↦
+        hP b hb hPb ((hasNonconstSphereBelow_def parent u b).2 ⟨d, hbd, c, hc⟩)
       exact ⟨.inr ⟨⟨b, hb, hPb⟩, ⟨d, hbd⟩, c⟩, rfl⟩
 
 /-- Reassociating a disjoint union of three families of spheres keeps its non-constant spheres. -/

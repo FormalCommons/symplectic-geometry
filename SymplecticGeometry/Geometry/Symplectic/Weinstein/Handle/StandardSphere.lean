@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import TauCeti.Geometry.Contact.Isotropic
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
+import SymplecticGeometry.Geometry.Contact.Isotropic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.LinearRange
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
@@ -49,9 +50,11 @@ model directly.
   smooth embedding into the boundary of `{f ≤ -c}`, horizontal for that kernel.
 * `SymplecticGeometry.exists_isLegendrianEmbedding_modelHandle`: for `m = 0`, that is the standard
   handle of index `k + 1` in `ℂᵏ⁺¹`, the lift is a Legendrian embedding, in the sense of Tau
-  Ceti's `TauCeti.IsLegendrianEmbedding`: the level has dimension `2k + 1` and the sphere
-  dimension `k`. For `k = 0` the level is the hyperbola `{b y² - a x² = -c}` in `ℂ` and the sphere
-  is one point on each of its two branches.
+  Ceti's `TauCeti.IsLegendrianEmbedding`: the level has dimension `2k + 1`
+  (`SymplecticGeometry.eq_two_mul_add_one_of_finrank_euclideanSpace_prod_eq`) and the sphere
+  dimension `k` (`TauCeti.SmoothForm.IsContactForm.isLegendrianEmbedding_of_isHorizontalMap`).
+  For `k = 0` the level is the hyperbola `{b y² - a x² = -c}` in `ℂ` and the sphere is one point
+  on each of its two branches.
 
 ## References
 
@@ -233,6 +236,15 @@ theorem exists_isSmoothEmbedding_isHorizontalMap_modelHandle {a b c : ℝ} (ha :
   exact isHorizontalMap_kerDistribution_fillingContactForm_modelHandle ha hb hc' hn
     (hγ ▸ range_subset_iff.2 fun u ↦ mem_range_self _)
 
+/-- The sublevels of the standard handle of index `k + 1` in `ℂᵏ⁺¹` have dimension `2 (k + 1)`,
+so a dimension `n + 1` for them, as in the hypothesis `hn` of the results of this file, means
+`n = 2 k + 1`. -/
+theorem eq_two_mul_add_one_of_finrank_euclideanSpace_prod_eq {n : ℕ}
+    (hn : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) = n + 1) :
+    n = 2 * k + 1 := by
+  simp [Module.finrank_prod, finrank_real_of_complex] at hn
+  omega
+
 /-- **The attaching sphere of the standard handle is Legendrian in its lower level.** On `ℂᵏ⁺¹`,
 for `0 < a`, `0 < b` and `0 < c`, let `∂W` be the boundary of the sublevel
 `W = {b t - a s ≤ -c}` of the model handle function of index `k + 1`, a manifold of dimension
@@ -271,20 +283,9 @@ theorem exists_isLegendrianEmbedding_modelHandle {a b c : ℝ} (ha : 0 < a) (hb 
   have := isManifold_scalarRegularSublevel hreg hn (by simp) hf
   have := isManifold_boundary (n := n) (k := 2) {p | modelHandle (k + 1) 0 a b p ≤ -c}
   obtain ⟨γ, hγ, hemb, hhor⟩ := exists_isSmoothEmbedding_isHorizontalMap_modelHandle ha hb hc hn
-  refine ⟨γ, hγ, (isLegendrianEmbedding_iff_of_isSmoothEmbedding hemb).2 ?_⟩
-  have hfin : n = 2 * k + 1 := by
-    have : finrank ℝ (EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin 0)) =
-        2 * (k + 1) := by
-      rw [Module.finrank_prod, finrank_real_of_complex, finrank_real_of_complex,
-        finrank_euclideanSpace_fin, finrank_euclideanSpace_fin]
-      ring
-    omega
-  have : Nonempty (sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1) :=
-    ⟨⟨EuclideanSpace.single 0 1, by simp⟩⟩
-  have hD := SmoothForm.isContactForm_iff_isContactDistribution_kerDistribution (n := 1) |>.1
-    (isStrongFilling_modelHandle ha hb (neg_ne_zero.2 hc.ne') hn).isContactForm_fillingContactForm
-  refine (isLegendrianImmersion_iff_finrank_le hD le_rfl hemb.isImmersion hhor).2 ?_
-  simp [hfin]
+  obtain rfl := eq_two_mul_add_one_of_finrank_euclideanSpace_prod_eq hn
+  exact ⟨γ, hγ, (isStrongFilling_modelHandle ha hb (neg_ne_zero.2 hc.ne')
+    hn).isContactForm_fillingContactForm.isLegendrianEmbedding_of_isHorizontalMap hemb hhor⟩
 
 end SymplecticGeometry
 

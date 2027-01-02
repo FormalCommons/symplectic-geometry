@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
-public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.FiniteType
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.FiniteType
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Completion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Stein.Global
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
@@ -39,12 +37,16 @@ critical points in `W`.
 
 ## Main results
 
+* `SymplecticGeometry.SteinSublevelEmbedding`: the embedding of a Weinstein domain in a Stein
+  manifold as a sublevel, together with the Weinstein structure on the completion and the Stein
+  structure on it from which it is built.
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`: the
   embedding of a compact Weinstein domain in a Stein manifold, with its form, together with a
   function `ρ` whose sublevel `{ρ ≤ 0}` is the image of `W`, whose zero level is the image of `∂W`
   and is crossed upwards by the Liouville field of `φ`, and which is negative at the critical
-  points of `φ`; it also returns the Weinstein structure on the re-modelled completion and the
-  homotopy, the Stein structure and the diffeotopy from which `N`, `ι`, `φ` and `ρ` are built.
+  points of `φ`, with the Weinstein structure on the re-modelled completion and the homotopy, the
+  Stein structure and the diffeotopy from which `N`, `ι`, `φ` and `ρ` are built, as a
+  `SymplecticGeometry.SteinSublevelEmbedding`.
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_mpullback_eq`: the embedding of a
   compact Weinstein domain in a Stein manifold, with its form.
 * `SymplecticGeometry.IsWeinsteinDomain.exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq`:
@@ -113,6 +115,166 @@ variable {n : ℕ} {W : Type u} [TopologicalSpace W] [ChartedSpace (EuclideanHal
   {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
   {f : W → ℝ} {c : ℝ}
 
+/-- **A Weinstein domain in a Stein manifold, as a sublevel, with how it is built.** For a
+two-form `σW`, a vector field `Y` on `W` and a level `c`, a finite-dimensional complex normed
+space `E`, a complex manifold `N` and a manifold `M`, both modelled on `E`, this bundles:
+* a smooth injective map `ι : W → N` and smooth functions `φ` and `ρ` on `N` such that `φ` is a
+  Stein function, whose form `ω_φ = d(-dφ ∘ i)` and Liouville field `X_φ` make `(ω_φ, X_φ, φ)` a
+  Weinstein structure, `ι` pulls `ω_φ` back to `σW`, the differential of `ι` sends `Y` to `X_φ`
+  near the boundary of `W`, every critical point of `φ` is the image of an interior point of `W`,
+  `{ρ ≤ 0}` is the image of `ι` and `{ρ = 0}` the image of the boundary of `W`, `X_φ` increases
+  `ρ` along `{ρ = 0}`, and every critical point of `φ` lies in `{ρ < 0}`;
+* a smooth map `j : W → M` and a Weinstein structure `(σ, Ŷ, F)` on `M` such that `j` pulls `σ`
+  back to `σW`, the differential of `j` sends `Y` to `Ŷ`, `{F ≤ c}` is the image of `j` and
+  `{F = c}` the image of the boundary of `W`, and every critical point of `F` lies in `{F < c}`;
+* a `SymplecticGeometry.FixedFormSteinStructure` for `(σ, Ŷ, F)` whose homotopy has its level
+  `c₀` (the field `c₁` of the homotopy) below `c`, with Stein structure `(J, σ, X', φ')` on
+  all of `M`;
+* a diffeomorphism `e : N → M` with `ι = e⁻¹ ∘ j`, `φ = φ' ∘ e` and `ρ = F ∘ e - c`, pulling
+  `σ` back to `ω_φ` and `X'` back to `X_φ`.
+
+Every critical point of `φ` then lies in `{F ∘ e ≤ c₀}`: this is
+`SymplecticGeometry.SteinSublevelEmbedding.criticalPoints_subset_preimage_Iic`.
+
+It is what `SymplecticGeometry.IsWeinsteinDomain.exists_isSteinFunction_preimage_Iic_eq_range`
+gives, with `M` the completion of `W`, re-modelled on `E`. -/
+structure SteinSublevelEmbedding (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
+    (Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x) (c : ℝ)
+    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    (N : Type*) [TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℂ, E) ∞ N]
+    (M : Type*) [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] where
+  /-- The embedding of `W` in `N`. -/
+  ι : W → N
+  /-- The embedding is smooth. -/
+  contMDiff_ι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ ι
+  /-- The Stein function. -/
+  φ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯
+  /-- The function whose sublevel `{ρ ≤ 0}` is the image of `W`. -/
+  ρ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯
+  /-- The embedding is injective. -/
+  injective_ι : Injective ι
+  /-- `φ` is a Stein function. -/
+  isSteinFunction : IsSteinFunction E φ
+  /-- The form, the Liouville field and `φ` make a Weinstein structure. -/
+  isWeinsteinStructure :
+    IsWeinsteinStructure
+      (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))
+      (dCLiouvilleField φ) φ
+  /-- The embedding pulls the form of `φ` back to `σW`. -/
+  mpullback_ι :
+    SmoothForm.mpullback ι contMDiff_ι
+      (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) = σW
+  /-- Near the boundary of `W`, the differential of `ι` sends `Y` to the Liouville field. -/
+  eventually_mfderiv_ι : ∀ᶠ p in 𝓝ˢ ((𝓡∂ (n + 1)).boundary W),
+    mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) ι p (Y p) = dCLiouvilleField φ (ι p)
+  /-- Every critical point of `φ` is the image of an interior point of `W`. -/
+  criticalPoints_subset_image_interior :
+    criticalPoints 𝓘(ℝ, E) φ ⊆ ι '' (𝓡∂ (n + 1)).interior W
+  /-- The sublevel `{ρ ≤ 0}` is the image of `ι`. -/
+  preimage_Iic_eq_range : ρ ⁻¹' Iic 0 = range ι
+  /-- The level `{ρ = 0}` is the image of the boundary of `W`. -/
+  preimage_zero_eq_image_boundary : ρ ⁻¹' {0} = ι '' (𝓡∂ (n + 1)).boundary W
+  /-- The Liouville field increases `ρ` along `{ρ = 0}`. -/
+  mvfderiv_pos (p : N) (hp : ρ p = 0) : 0 < mvfderiv 𝓘(ℝ, E) ρ p (dCLiouvilleField φ p)
+  /-- Every critical point of `φ` lies in `{ρ < 0}`. -/
+  criticalPoints_subset_preimage_Iio : criticalPoints 𝓘(ℝ, E) φ ⊆ ρ ⁻¹' Iio 0
+  /-- The map of `W` to `M`. -/
+  j : W → M
+  /-- The map `j` is smooth. -/
+  contMDiff_j : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ j
+  /-- The form on `M`. -/
+  σ : SmoothTwoForm 𝓘(ℝ, E) M
+  /-- The field on `M`. -/
+  Ŷ : (x : M) → TangentSpace 𝓘(ℝ, E) x
+  /-- The function on `M`. -/
+  F : M → ℝ
+  /-- The diffeomorphism from `N` to `M`. -/
+  e : N ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M
+  /-- `(σ, Ŷ, F)` is a Weinstein structure. -/
+  isWeinsteinStructure_σ : IsWeinsteinStructure σ Ŷ F
+  /-- The map `j` pulls `σ` back to `σW`. -/
+  mpullback_j : SmoothForm.mpullback j contMDiff_j σ = σW
+  /-- The differential of `j` sends `Y` to `Ŷ`. -/
+  mfderiv_j (p : W) : mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) j p (Y p) = Ŷ (j p)
+  /-- The sublevel `{F ≤ c}` is the image of `j`. -/
+  preimage_F_Iic_eq_range : F ⁻¹' Iic c = range j
+  /-- The level `{F = c}` is the image of the boundary of `W`. -/
+  preimage_F_singleton_eq_image_boundary : F ⁻¹' {c} = j '' (𝓡∂ (n + 1)).boundary W
+  /-- Every critical point of `F` lies in `{F < c}`. -/
+  criticalPoints_F_subset_preimage_Iio : criticalPoints 𝓘(ℝ, E) F ⊆ F ⁻¹' Iio c
+  /-- The Stein structure with the form `σ` on all of `M`, with how it is built. -/
+  stein : FixedFormSteinStructure σ Ŷ F
+  /-- The level of the homotopy of `stein` lies below `c`. -/
+  stein_homotopy_c₁_lt : stein.homotopy.c₁ < c
+  /-- The embedding is `j` read in `N`. -/
+  ι_eq : ι = e.symm ∘ j
+  /-- The Stein function is the function of `stein` read in `N`. -/
+  φ_eq : ⇑φ = stein.φ ∘ e
+  /-- The function `ρ` is `F - c` read in `N`. -/
+  ρ_apply (y : N) : ρ y = F (e y) - c
+  /-- The diffeomorphism pulls `σ` back to the form of `φ`. -/
+  mpullback_e :
+    SmoothForm.mpullback e e.contMDiff σ =
+      mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
+        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))
+  /-- The diffeomorphism pulls the field of `stein` back to the Liouville field of `φ`. -/
+  mpullback_e_field : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e stein.X' = dCLiouvilleField φ
+
+omit [T2Space W] [CompactSpace W] in
+/-- Two `SymplecticGeometry.SteinSublevelEmbedding`s are equal if their maps `j`, their
+diffeomorphisms `e` and the data of their Stein structures agree. The form, the field and the
+function on `M` are those at the start of the homotopy, and `ι`, `φ` and `ρ` are read
+through `e` from `j`, the function of the Stein structure and the function on `M`. -/
+@[ext]
+theorem SteinSublevelEmbedding.ext {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [FiniteDimensional ℂ E] {N : Type*} [TopologicalSpace N] [ChartedSpace E N]
+    [IsManifold 𝓘(ℂ, E) ∞ N] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+    [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M] {x y : SteinSublevelEmbedding σW Y c E N M}
+    (hj : x.j = y.j) (he : x.e = y.e)
+    (hωt : x.stein.homotopy.ωt = y.stein.homotopy.ωt)
+    (hXt : x.stein.homotopy.Xt = y.stein.homotopy.Xt)
+    (hft : x.stein.homotopy.ft = y.stein.homotopy.ft)
+    (hκ : x.stein.homotopy.κ = y.stein.homotopy.κ)
+    (hc₀ : x.stein.homotopy.c₁ = y.stein.homotopy.c₁)
+    (hl₁ : x.stein.homotopy.l₁ = y.stein.homotopy.l₁)
+    (hJ' : x.stein.homotopy.J' = y.stein.homotopy.J')
+    (hO' : x.stein.homotopy.O' = y.stein.homotopy.O')
+    (hJ₁ : x.stein.J₁ = y.stein.J₁) (hg : x.stein.g = y.stein.g) (hΦ : x.stein.Φ = y.stein.Φ)
+    (hJ : x.stein.J = y.stein.J) (hX' : x.stein.X' = y.stein.X') (hφ : x.stein.φ = y.stein.φ) :
+    x = y := by
+  have hσ : x.σ = y.σ := by
+    rw [← x.stein.homotopy.ωt_zero, ← y.stein.homotopy.ωt_zero, hωt]
+  have hŶ : x.Ŷ = y.Ŷ := by
+    rw [← x.stein.homotopy.Xt_zero, ← y.stein.homotopy.Xt_zero, hXt]
+  have hF : x.F = y.F := by
+    rw [← x.stein.homotopy.ft_zero, ← y.stein.homotopy.ft_zero, hft]
+  have hι : x.ι = y.ι := by rw [x.ι_eq, y.ι_eq, hj, he]
+  have hφN : x.φ = y.φ := DFunLike.ext' (by rw [x.φ_eq, y.φ_eq, hφ, he])
+  have hρ : x.ρ = y.ρ := DFunLike.ext _ _ fun p ↦ by rw [x.ρ_apply, y.ρ_apply, hF, he]
+  cases x
+  cases y
+  dsimp only at hι hφN hρ hj he hσ hŶ hF hωt hXt hft hκ hc₀ hl₁ hJ' hO' hJ₁ hg hΦ hJ hX' hφ
+  subst hι hφN hρ hj he hσ hŶ hF
+  congr
+  exact FixedFormSteinStructure.ext
+    (SteinScalingHomotopy.ext hωt hXt hft hκ hc₀ hl₁ hJ' hO') hJ₁ hg hΦ hJ hX' hφ
+
+omit [T2Space W] [CompactSpace W] in
+/-- Every critical point of the Stein function `φ` of a
+`SymplecticGeometry.SteinSublevelEmbedding` lies in `{F ∘ e ≤ c₀}`, where `c₀` is the level of
+the homotopy of its Stein structure: `φ` is the function of that structure read through the
+diffeomorphism `e`. -/
+theorem SteinSublevelEmbedding.criticalPoints_subset_preimage_Iic {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E] {N : Type*}
+    [TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℂ, E) ∞ N] {M : Type*}
+    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M]
+    (S : SteinSublevelEmbedding σW Y c E N M) :
+    criticalPoints 𝓘(ℝ, E) S.φ ⊆ (S.F ∘ S.e) ⁻¹' Iic S.stein.homotopy.c₁ := fun y hy ↦ by
+  rw [S.φ_eq, S.e.isLocalDiffeomorph.criticalPoints_comp (by simp)] at hy
+  exact S.stein.criticalPoints_subset hy
+
 namespace IsWeinsteinDomain
 
 /-- **A Weinstein domain in a Stein manifold, as a sublevel.** The embedding of
@@ -121,76 +283,26 @@ manifold `N`, together with a smooth function `ρ` on `N` with `{ρ ≤ 0}` the 
 `{ρ = 0}` the image of the boundary of `W`, such that the Liouville field `X_φ` of `φ` increases
 `ρ` along `{ρ = 0}` and every critical point of `φ` lies in `{ρ < 0}`.
 
-The statement also returns how these are built, so that they can be reused:
-* a Hausdorff manifold `M` modelled on `E` (the completion of `W`, re-modelled), a smooth map
-  `j : W → M` and a Weinstein structure `(σ, Ŷ, F)` on `M` such that `j` pulls `σ` back to
-  `σW`, the differential of `j` sends `Y` to `Ŷ`, `{F ≤ c}` is the image of `j` and `{F = c}`
-  the image of the boundary of `W`, and every critical point of `F` lies in `{F < c}`;
-* the data of
-  `SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
-  for `(σ, Ŷ, F)`: a Weinstein homotopy `(ωt, Xt, ft)` from `(σ, Ŷ, F)`, a smooth positive `κ`
-  with `κ 0 = 1` and a level `c₀ < c` such that on `{F ≥ c₀}` the form at time `t` is
-  `κ t • σ` and the field and the function are `Ŷ` and `F`, and every critical point of every
-  `ft t` is one of `F`; a Stein structure `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)` on all of `M`, which is
-  also a Weinstein structure, with `g` having the critical points of `ft 1`; and a diffeotopy
-  `Φ` fixing every point of `{F > c₀}` with `Φ_t^* ((κ t)⁻¹ • ωt t) = σ` for every `t`, such
-  that the pullback of `Xt 1` by `Φ_1` is `Ŷ` on `{F > c₀}`;
-* a diffeomorphism `e : N → M` with `ι = e⁻¹ ∘ j`, `φ = g ∘ Φ_1 ∘ e` and `ρ = F ∘ e - c`, pulling
-  `σ` back to the form of `φ` and the pullback of `Xt 1` by `Φ_1` back to `X_φ`, such that every
-  critical point of `φ` lies in `{F ∘ e ≤ c₀}`. -/
+The statement bundles these, with how they are built, as a
+`SymplecticGeometry.SteinSublevelEmbedding`, for a Hausdorff manifold `M` modelled on `E` (the
+completion of `W`, re-modelled): a smooth map `j : W → M` and a Weinstein structure `(σ, Ŷ, F)`
+on `M` such that `j` pulls `σ` back to `σW`, the differential of `j` sends `Y` to `Ŷ`, `{F ≤ c}`
+is the image of `j` and `{F = c}` the image of the boundary of `W`, and every critical point of
+`F` lies in `{F < c}`; the data of
+`SymplecticGeometry.IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_subset`
+for `(σ, Ŷ, F)`, whose level `c₀` lies below `c`; and a diffeomorphism `e : N → M` with
+`ι = e⁻¹ ∘ j`, `ρ = F ∘ e - c` and `φ` the Stein function of that data read through `e`, pulling
+`σ` back to the form of `φ` and the field of that data back to `X_φ`. Every critical point of `φ`
+then lies in `{F ∘ e ≤ c₀}`, by
+`SymplecticGeometry.SteinSublevelEmbedding.criticalPoints_subset_preimage_Iic`. -/
 theorem exists_isSteinFunction_preimage_Iic_eq_range
     (hW : IsWeinsteinDomain σW Y f c) {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] [FiniteDimensional ℂ E] (hE : finrank ℝ E = n + 1) :
     ∃ (N : Type u) (_ : TopologicalSpace N) (_ : ChartedSpace E N)
-      (_ : IsManifold 𝓘(ℂ, E) ∞ N) (_ : T2Space N) (ι : W → N)
-      (hι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ ι) (φ ρ : C^∞⟮𝓘(ℝ, E), N; ℝ⟯),
-      Injective ι ∧ IsSteinFunction E φ ∧
-      IsWeinsteinStructure
-        (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
-          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))))
-        (dCLiouvilleField φ) φ ∧
-      SmoothForm.mpullback ι hι
-        (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
-          (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))) = σW ∧
-      (∀ᶠ p in 𝓝ˢ ((𝓡∂ (n + 1)).boundary W),
-        mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) ι p (Y p) = dCLiouvilleField φ (ι p)) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ ι '' (𝓡∂ (n + 1)).interior W ∧
-      ρ ⁻¹' Iic 0 = range ι ∧ ρ ⁻¹' {0} = ι '' (𝓡∂ (n + 1)).boundary W ∧
-      (∀ p, ρ p = 0 → 0 < mvfderiv 𝓘(ℝ, E) ρ p (dCLiouvilleField φ p)) ∧
-      criticalPoints 𝓘(ℝ, E) φ ⊆ ρ ⁻¹' Iio 0 ∧
-      ∃ (M : Type u) (_ : TopologicalSpace M) (_ : ChartedSpace E M)
-        (_ : IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M) (_ : T2Space M) (j : W → M)
-        (hj : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ j) (σ : SmoothTwoForm 𝓘(ℝ, E) M)
-        (Ŷ : (x : M) → TangentSpace 𝓘(ℝ, E) x) (F : M → ℝ) (e : N ≃ₘ⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
-        (ωt : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M)
-        (Xt : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x) (ft : unitInterval → M → ℝ)
-        (κ : unitInterval → ℝ) (c₀ : ℝ) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, E) M)
-        (g : M → ℝ) (Φ : Diffeotopy 𝓘(ℝ, E) (⊤ : ℕ∞) M),
-        IsWeinsteinStructure σ Ŷ F ∧ SmoothForm.mpullback j hj σ = σW ∧
-        (∀ p, mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) j p (Y p) = Ŷ (j p)) ∧
-        F ⁻¹' Iic c = range j ∧ F ⁻¹' {c} = j '' (𝓡∂ (n + 1)).boundary W ∧
-        criticalPoints 𝓘(ℝ, E) F ⊆ F ⁻¹' Iio c ∧
-        IsWeinsteinHomotopy ωt Xt ft ∧ ωt 0 = σ ∧ Xt 0 = Ŷ ∧ ft 0 = F ∧ c₀ < c ∧
-        ContMDiff (𝓡∂ 1) 𝓘(ℝ) (⊤ : ℕ∞) κ ∧ κ 0 = 1 ∧ (∀ t, 0 < κ t) ∧
-        (∀ t x, c₀ ≤ F x →
-          (ωt t).val x = κ t • σ.val x ∧ Xt t x = Ŷ x ∧ ft t x = F x) ∧
-        (∀ t, criticalPoints 𝓘(ℝ, E) (ft t) ⊆ criticalPoints 𝓘(ℝ, E) F) ∧
-        IsSteinStructureOn J₁ ((κ 1)⁻¹ • ωt 1) (Xt 1) g ⊤ ∧
-        IsWeinsteinStructure ((κ 1)⁻¹ • ωt 1) (Xt 1) g ∧
-        criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) (ft 1) ∧
-        (∀ t x, c₀ < F x → Φ (t, x) = x) ∧
-        (∀ t, SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff
-          ((κ t)⁻¹ • ωt t) = σ) ∧
-        (∀ x, c₀ < F x →
-          VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (Xt 1) x = Ŷ x) ∧
-        ι = e.symm ∘ j ∧ ⇑φ = g ∘ Φ.timeSlice 1 ∘ e ∧ (∀ y, ρ y = F (e y) - c) ∧
-        SmoothForm.mpullback e e.contMDiff σ =
-          mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
-            (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) ∧
-        VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e
-          (VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.timeSlice 1) (Xt 1)) =
-          dCLiouvilleField φ ∧
-        criticalPoints 𝓘(ℝ, E) φ ⊆ (F ∘ e) ⁻¹' Iic c₀ := by
+      (_ : IsManifold 𝓘(ℂ, E) ∞ N) (_ : T2Space N)
+      (M : Type u) (_ : TopologicalSpace M) (_ : ChartedSpace E M)
+      (_ : IsManifold 𝓘(ℝ, E) (⊤ : ℕ∞) M) (_ : T2Space M),
+      Nonempty (SteinSublevelEmbedding σW Y c E N M) := by
   set h := hW.isStrongFilling
   obtain ⟨ε, hε, δ, hδ0, hδ, F, hF, hFf, hFend, hFpos⟩ := hW.exists_isWeinsteinStructure_completion
   have hFs := hF.isGeneralizedMorse.contMDiff
@@ -215,10 +327,9 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
   have hcrit : criticalPoints 𝓘(ℝ, E) (F ∘ Ψ) ⊆ (F ∘ Ψ) ⁻¹' Iio c := by
     rw [Ψ.isLocalDiffeomorph.criticalPoints_comp (by simp)]
     exact fun z hz ↦ hcritF hz
-  obtain ⟨ωt, Xt, ft, κ, c₀, J₁, g, Φ, J, X', φ, hS, hWX, hc₀, hX', hφcrit, -, hH, hω0, hX0,
-    hf0, hκ, hκ0, hκpos, habove, hcritt, hgS, hgW, hgcrit, hΦfix, hΦ, hX'eq, hφeq⟩ :=
-    hR.exists_isSteinStructureOn_top_of_criticalPoints_subset hcrit
-  obtain ⟨N, _, _, _, e, φN, hφN, hSt, hω, hXN, hWN⟩ := hS.exists_isSteinFunction_of_top hWX
+  obtain ⟨S, hc₀⟩ := hR.exists_isSteinStructureOn_top_of_criticalPoints_subset hcrit
+  obtain ⟨N, _, _, _, e, φN, hφN, hSt, hω, hXN, hWN⟩ :=
+    S.isSteinStructureOn.exists_isSteinFunction_of_top S.isWeinsteinStructure
   have hj : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ (Ψ.symm ∘ h.toCompletion) :=
     Ψ.symm.contMDiff.comp h.contMDiff_toCompletion
   have hι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ (e.symm ∘ Ψ.symm ∘ h.toCompletion) :=
@@ -246,28 +357,59 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
       h.toCompletion p = Ψ (e y) := by
     exact ⟨fun hy ↦ by rw [← hy]; simp, fun hy ↦ by rw [hy]; simp⟩
   -- The critical points of `φN` lie in `{F ≤ c₀}`, read in `N`.
-  have hφcritN : criticalPoints 𝓘(ℝ, E) φN ⊆ ((F ∘ Ψ) ∘ e) ⁻¹' Iic c₀ := fun y hy ↦ by
+  have hφcritN : criticalPoints 𝓘(ℝ, E) φN ⊆ ((F ∘ Ψ) ∘ e) ⁻¹' Iic S.homotopy.c₁ := fun y hy ↦ by
     rw [hφN, e.isLocalDiffeomorph.criticalPoints_comp (by simp)] at hy
-    exact hφcrit hy
-  refine ⟨N, _, _, ‹_›, e.toHomeomorph.isEmbedding.t2Space, e.symm ∘ Ψ.symm ∘ h.toCompletion, hι,
-    φN, ρ,
-    e.symm.injective.comp (Ψ.symm.injective.comp h.injective_toCompletion), hSt, hWN, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_⟩
+    exact S.criticalPoints_subset hy
+  refine ⟨N, _, _, ‹_›, e.toHomeomorph.isEmbedding.t2Space, _, _, _, inferInstance, inferInstance,
+    ⟨{
+    ι := e.symm ∘ Ψ.symm ∘ h.toCompletion
+    contMDiff_ι := hι
+    φ := φN
+    ρ := ρ
+    injective_ι := e.symm.injective.comp (Ψ.symm.injective.comp h.injective_toCompletion)
+    isSteinFunction := hSt
+    isWeinsteinStructure := hWN
+    mpullback_ι := ?_
+    eventually_mfderiv_ι := ?_
+    criticalPoints_subset_image_interior := ?_
+    preimage_Iic_eq_range := ?_
+    preimage_zero_eq_image_boundary := ?_
+    mvfderiv_pos := ?_
+    criticalPoints_subset_preimage_Iio := ?_
+    j := Ψ.symm ∘ h.toCompletion
+    contMDiff_j := hj
+    σ := _
+    Ŷ := _
+    F := F ∘ Ψ
+    e := e
+    isWeinsteinStructure_σ := hR
+    mpullback_j := hjω
+    mfderiv_j := hA
+    preimage_F_Iic_eq_range := ?_
+    preimage_F_singleton_eq_image_boundary := ?_
+    criticalPoints_F_subset_preimage_Iio := hcrit
+    stein := S
+    stein_homotopy_c₁_lt := hc₀
+    ι_eq := rfl
+    φ_eq := hφN
+    ρ_apply := hρy
+    mpullback_e := hω
+    mpullback_e_field := hXN }⟩⟩
   · -- The form.
     rw [← hω, ← SmoothForm.mpullback_mpullback _ _ hj e.symm.contMDiff,
       SmoothForm.mpullback_symm_mpullback, hjω]
   · -- The field, where `F > c₀`, which holds near the boundary, where `F = c`.
-    have hU : IsOpen {p : W | c₀ < F (h.toCompletion p)} :=
+    have hU : IsOpen {p : W | S.homotopy.c₁ < F (h.toCompletion p)} :=
       isOpen_lt continuous_const (hFs.continuous.comp h.contMDiff_toCompletion.continuous)
     refine Filter.eventually_of_mem (hU.mem_nhdsSet.2 fun x hx ↦ ?_) fun p hp ↦ ?_
     · rw [mem_ofPred_eq, hFb ⟨x, hx⟩]
       exact hc₀
-    have hc : c₀ < (F ∘ Ψ) (Ψ.symm (h.toCompletion p)) := by
+    have hc : S.homotopy.c₁ < (F ∘ Ψ) (Ψ.symm (h.toCompletion p)) := by
       rw [comp_apply, Ψ.apply_symm_apply]
       exact hp
     rw [← hXN, mfderiv_comp_apply p (e.symm.mdifferentiable (by simp) _)
         ((Ψ.symm.contMDiff.comp h.contMDiff_toCompletion).mdifferentiable (by simp) p),
-      hA p, comp_apply, ← hX' _ hc]
+      hA p, comp_apply, ← S.X'_apply_of_lt hc]
     exact e.mfderiv_symm_apply_eq_of_mfderiv_apply_eq (by simp)
       (e.mfderiv_apply_mpullback (by simp) _) _
   · -- The critical points.
@@ -290,7 +432,7 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
     intro y hy
     rw [hρy, sub_eq_zero] at hy
     obtain ⟨x, hx, hxy⟩ := (heq _).1 hy
-    have hc : c₀ < (F ∘ Ψ) (e y) := by
+    have hc : S.homotopy.c₁ < (F ∘ Ψ) (e y) := by
       rw [comp_apply, hy]
       exact hc₀
     have hmem : Ψ (e y) ∈ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ) :=
@@ -302,25 +444,17 @@ theorem exists_isSteinFunction_preimage_Iic_eq_range
       (hFs.comp Ψ.contMDiff).mdifferentiableAt (by simp)
     rw [hρc, mvfderiv_sub_const, ← hXN]
     rw [VectorField.mvfderiv_comp_apply_mpullback hdFΨ (e.isInvertible_mfderiv (by simp)),
-      hX' _ hc, VectorField.mvfderiv_comp_apply_mpullback hdF (Ψ.isInvertible_mfderiv (by simp))]
+      S.X'_apply_of_lt hc,
+      VectorField.mvfderiv_comp_apply_mpullback hdF (Ψ.isInvertible_mfderiv (by simp))]
     exact hFpos _ hmem
   · -- The critical points lie in `{ρ < 0}`.
     intro y hy
     rw [mem_preimage, mem_Iio, hρy, sub_neg]
     exact lt_of_le_of_lt (hφcritN hy) hc₀
-  · -- The witnesses: the re-modelled completion, with its Weinstein structure, and the data of
-    -- the Stein structure on it.
-    refine ⟨_, _, _, inferInstance, inferInstance, Ψ.symm ∘ h.toCompletion, hj, _, _, F ∘ Ψ, e,
-      ωt, Xt, ft, κ, c₀, J₁, g, Φ, hR, hjω, hA, ?_, ?_, hcrit, hH, hω0, hX0, hf0, hc₀,
-      hκ, hκ0, hκpos, habove, hcritt, hgS, hgW, hgcrit, hΦfix, hΦ,
-      fun x hx ↦ by rw [← hX'eq]; exact hX' x hx, rfl, ?_, fun y ↦ hρy y, hω, ?_, hφcritN⟩
-    · rw [preimage_comp, hW.preimage_Iic_completion_eq_range hε hδ hFf hFend hFpos,
-        Diffeomorph.range_comp, Diffeomorph.symm_symm]
-    · rw [preimage_comp, hW.preimage_singleton_completion_eq_image_boundary hε hδ hFf hFend hFpos,
-        image_comp, Diffeomorph.symm_image_eq_preimage]
-    · rw [hφN, hφeq, comp_assoc]
-    · rw [← hX'eq]
-      exact hXN
+  · rw [preimage_comp, hW.preimage_Iic_completion_eq_range hε hδ hFf hFend hFpos,
+      Diffeomorph.range_comp, Diffeomorph.symm_symm]
+  · rw [preimage_comp, hW.preimage_singleton_completion_eq_image_boundary hε hδ hFf hFend hFpos,
+      image_comp, Diffeomorph.symm_image_eq_preimage]
 
 /-- **A Weinstein domain in a Stein manifold, with its form.** Let `(W, σW, Y, f)` be a compact
 Weinstein domain with top level `c`, modelled on `𝓡∂ (n + 1)`, and `E` a finite-dimensional complex
@@ -347,9 +481,10 @@ theorem exists_isSteinFunction_mpullback_eq
       (∀ᶠ p in 𝓝ˢ ((𝓡∂ (n + 1)).boundary W),
         mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) ι p (Y p) = dCLiouvilleField φ (ι p)) ∧
       criticalPoints 𝓘(ℝ, E) φ ⊆ ι '' (𝓡∂ (n + 1)).interior W := by
-  obtain ⟨N, _, _, _, -, ι, hι, φ, -, hinj, hSt, hWN, hω, hY, hcrit, -⟩ :=
-    hW.exists_isSteinFunction_preimage_Iic_eq_range hE
-  exact ⟨N, _, _, ‹_›, ι, hι, φ, hinj, hSt, hWN, hω, hY, hcrit⟩
+  obtain ⟨N, _, _, _, -, M, _, _, _, -, ⟨D⟩⟩ := hW.exists_isSteinFunction_preimage_Iic_eq_range hE
+  exact ⟨N, _, _, ‹_›, D.ι, D.contMDiff_ι, D.φ, D.injective_ι, D.isSteinFunction,
+    D.isWeinsteinStructure, D.mpullback_ι, D.eventually_mfderiv_ι,
+    D.criticalPoints_subset_image_interior⟩
 
 /-- **The boundary of a Weinstein domain as a regular level of a strictly plurisubharmonic
 function.** Let `(W, σW, Y, f)` be a compact Weinstein domain with top level `c`, modelled on
@@ -372,24 +507,29 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mpullback_eq
         (mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E N).covectorComplexStructure
           (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction ψ)))) = σW ∧
       (criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0).Finite := by
-  obtain ⟨N, _, _, _, _, ι, hι, φ, ρ, hinj, hSt, hWN, hω, -, hcrit, hK, hL, hρ, hcρ, -⟩ :=
-    hW.exists_isSteinFunction_preimage_Iic_eq_range hE
-  have hKc : IsCompact (ρ ⁻¹' Iic 0) := hK ▸ isCompact_range hι.continuous
+  obtain ⟨N, _, _, _, _, M, _, _, _, -, ⟨D⟩⟩ := hW.exists_isSteinFunction_preimage_Iic_eq_range hE
+  have hι := D.contMDiff_ι
+  have hK := D.preimage_Iic_eq_range
+  have hKc : IsCompact (D.ρ ⁻¹' Iic 0) := hK ▸ isCompact_range hι.continuous
   obtain ⟨ψ, Θ, hΘK, hΘL, hψ, hψc, hψcrit, hΘω⟩ :=
-    hSt.exists_diffeomorph_image_eq_mpullback_eq hWN hKc hρ hcρ
-  have hΘι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ (Θ ∘ ι) := Θ.contMDiff.comp hι
-  refine ⟨N, _, _, ‹_›, Θ ∘ ι, hΘι, ψ, Θ.injective.comp hinj, ?_, ?_, hψ, hψc, ?_, ?_⟩
+    D.isSteinFunction.exists_diffeomorph_image_eq_mpullback_eq D.isWeinsteinStructure hKc
+      D.mvfderiv_pos D.criticalPoints_subset_preimage_Iio
+  have hΘι : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, E) ∞ (Θ ∘ D.ι) := Θ.contMDiff.comp hι
+  refine ⟨N, _, _, ‹_›, Θ ∘ D.ι, hΘι, ψ, Θ.injective.comp D.injective_ι, ?_, ?_, hψ, hψc, ?_, ?_⟩
   · rw [range_comp, ← hK, hΘK]
-  · rw [image_comp, ← hL, hΘL]
+  · rw [image_comp, ← D.preimage_zero_eq_image_boundary, hΘL]
   · -- `Θ^* ω_ψ` agrees with `ω_φ` on the image of `ι`, so both pull back to `σW`.
-    rw [← SmoothForm.mpullback_mpullback _ _ hι Θ.contMDiff, ← hω]
-    exact SmoothForm.mpullback_eq_of_forall_apply_eq hι fun p ↦ hΘω (ι p) (hK.ge (mem_range_self p))
+    rw [← SmoothForm.mpullback_mpullback _ _ hι Θ.contMDiff]
+    refine Eq.trans ?_ D.mpullback_ι
+    exact SmoothForm.mpullback_eq_of_forall_apply_eq hι
+      fun p ↦ hΘω (D.ι p) (hK.ge (mem_range_self p))
   · -- The critical points of `ψ` there are among those of `φ`, which lie in the compact image
     -- of `ι`, so they are finitely many.
-    have hfin := hWN.isGeneralizedMorse.finite_criticalPoints_inter (isCompact_range hι.continuous)
+    have hfin := D.isWeinsteinStructure.isGeneralizedMorse.finite_criticalPoints_inter
+      (isCompact_range hι.continuous)
     refine (hfin.subset ?_).subset hψcrit
     intro p hp
-    obtain ⟨q, -, rfl⟩ := hcrit hp
+    obtain ⟨q, -, rfl⟩ := D.criticalPoints_subset_image_interior hp
     exact ⟨hp, mem_range_self q⟩
 
 /-- **The interior of a Weinstein domain with a negative potential of its form.** Let
