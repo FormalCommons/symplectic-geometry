@@ -790,6 +790,15 @@ theorem isJOrthogonallyAttached_modelLevel_comp_symm {E : Type*} [NormedAddCommG
     IsJOrthogonallyAttached E (modelLevel k m ∘ Φ.symm) (Φ ∘ modelDisc k m) :=
   isJOrthogonallyAttached_model.map_partialDiffeomorph hn Φ hsrc hI
 
+/-- On the level `-c < 0` the first shape coordinate `s = |x|²` is positive. -/
+theorem shape_fst_pos_of_modelHandle_eq_neg {a b c : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 < c)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : modelHandle k m a b p = -c) :
+    0 < (shape p).1 := by
+  rw [modelHandle_def] at hp
+  have := shape_snd_nonneg p
+  have : 0 < a * (shape p).1 := by nlinarith
+  exact pos_of_mul_pos_right this ha.le
+
 end Model
 
 end SymplecticGeometry
