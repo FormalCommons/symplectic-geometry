@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.RestrictMapStalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 import TauCeti.Topology.Stratification.Dimension
@@ -31,6 +32,13 @@ In the namespace `TauCeti.IsManifoldBoundaryPair`:
   inclusion of `Y°`, where each is a comparison along a local homeomorphism by
   `pullback_map_orientationSheafRestrictMap_comp_pullbackIsoOfIsLocalHomeomorph_of_notMem`, as in
   the proof of `pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph`.
+* `pullbackOrientationSheafIso_hom_trans`: for `Y ⊆ V` inside a Hausdorff space `X` charted with
+  corners on `I`, with `V ∖ C` open in `X`, the isomorphism `pullbackOrientationSheafIso` of
+  `(Y, B)` is the identification of the inverse images along `Y → X` and `Y → V → X`, followed by
+  the inverse image along `Y → V` of `pullbackOrientationSheafIso` of `(V, C)`, and by the
+  restriction map from `V` to `Y`. Both isomorphisms are restriction maps from the open subset
+  `⊤` of `X` (`pullbackOrientationSheafIso_hom`), so this is `orientationSheafRestrictMap_trans`
+  for `N = ⊤`, followed by a coherence of `TopCat.Sheaf.pullbackCompIsoOfEq`.
 
 ## References
 
@@ -40,7 +48,7 @@ In the namespace `TauCeti.IsManifoldBoundaryPair`:
 
 public section
 
-open CategoryTheory Manifold Module SymplecticGeometry Topology
+open CategoryTheory Manifold Module SymplecticGeometry Topology TopologicalSpace
 
 universe w
 
@@ -120,6 +128,59 @@ theorem orientationSheafRestrictMap_trans {V C : Set X} [T2Space V]
     erw [pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app_assoc]
   · exact (h.notMem_and_diff_mem_nhdsWithin hV y.val.property (hjB y)
       (Filter.mem_of_superset self_mem_nhdsWithin hYV)).1
+
+/-- **`pullbackOrientationSheafIso` of a face through that of the ambient manifold.** In a
+Hausdorff space `X` charted with corners on a model `I` whose vector space has dimension
+`n.toNat`, let `(V, C)` and `(Y, B)` be Hausdorff manifolds with boundary of dimension `n` with
+`Y ⊆ V` and `V ∖ C` open in `X`, so that `Y ∖ B` is open in `X` too (`isOpen_diff_trans`). Then
+the isomorphism `pullbackOrientationSheafIso` of `(Y, B)` is the identification
+`(Y → X)^* ≅ (Y → V)^* (V → X)^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, followed by the inverse
+image along `Y → V` of `pullbackOrientationSheafIso` of `(V, C)`, read in the library's
+orientation sheaf of `V` through `orientationSheaf_def`, and by the restriction map from `V`,
+charted by `hV.chartedSpace`, to `Y`. This is `orientationSheafRestrictMap_trans` for the open
+subset `⊤` of `X`. -/
+@[reassoc]
+theorem pullbackOrientationSheafIso_hom_trans [T2Space X] [ChartedSpace H X] {V C : Set X}
+    [T2Space V] (hV : IsManifoldBoundaryPair V C n) (h : IsManifoldBoundaryPair Y B n)
+    (hYV : Y ⊆ V) (hopenV : IsOpen (V \ C)) (hE : finrank ℝ E = n.toNat) :
+    (h.pullbackOrientationSheafIso k I (h.isOpen_diff_trans hV hYV hopenV) hE).hom =
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+          (f := TopCat.ofHom (ContinuousMap.inclusion hYV))
+          (g := TopCat.ofHom (ContinuousMap.subtypeVal V))
+          (h := TopCat.ofHom (ContinuousMap.subtypeVal Y)) rfl).inv.app
+          (SymplecticGeometry.orientationSheaf k X I) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYV))).map
+          ((hV.pullbackOrientationSheafIso k I hopenV hE).hom ≫
+            eqToHom (hV.orientationSheaf_def k)) ≫
+        letI := hV.chartedSpace
+        h.orientationSheafRestrictMap k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) hYV
+          (h.isOpen_preimage_diff hV hYV) Module.finrank_ulift_euclideanSpace_fin := by
+  let : ChartedSpace H ((⊤ : Opens X) : Set X) := Opens.instChartedSpace ⊤
+  have hT : IsLocalHomeomorph (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X)) :=
+    (Opens.isOpenEmbedding' (⊤ : Opens X)).isLocalHomeomorph
+  -- `pullbackOrientationSheafIso_hom`, with a proof of `IsLocalHomeomorph` for the map
+  -- `ContinuousMap.subtypeVal ⊤` as written, so that `rw` can rewrite inside the result
+  have key {Z D : Set X} [T2Space Z] (hZ : IsManifoldBoundaryPair Z D n) (hopen : IsOpen (Z \ D)) :
+      (hZ.pullbackOrientationSheafIso k I hopen hE).hom =
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Z)))
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal ((⊤ : Opens X) : Set X)))
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal Z)) rfl).app _).inv ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.inclusion (Set.subset_univ Z)))).map
+            (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I _ hT).hom ≫
+          hZ.orientationSheafRestrictMap k I (N := ((⊤ : Opens X) : Set X)) (Set.subset_univ Z)
+            (hopen.preimage continuous_subtypeVal) hE :=
+    pullbackOrientationSheafIso_hom k I hZ hopen hE
+  rw [key, key, orientationSheafRestrictMap_trans k I (N := ((⊤ : Opens X) : Set X)) hV h hYV
+    (Set.subset_univ V) (hopenV.preimage continuous_subtypeVal)]
+  simp only [Functor.map_comp, Category.assoc, Iso.app_inv]
+  -- move the comparison along `⊤ → X` past the identification for `Y → V → ⊤`; `erw`: the
+  -- `rfl` proofs of the factorizations in the goal have the types of their factorizations only
+  -- up to unfolding, so `rw` does not find the pattern
+  erw [TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
+  -- what is left is a coherence of identifications of iterated inverse images
+  exact (TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_assoc _ _ rfl rfl _ _).symm
 
 end TauCeti.IsManifoldBoundaryPair
 
