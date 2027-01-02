@@ -470,39 +470,29 @@ theorem IsLevelReadings.tendsto_of_isBoundedUnder {L : SphereBubbleTreeLimit e �
     (hl : l ≤ atTop) {p : ℕ → ℂ} (hp : IsBoundedUnder (· ≤ ·) l fun ν ↦ ‖Rd c₁ ν (p ν)‖) :
     Tendsto (fun ν ↦ Rd c ν (p ν)) l (𝓝 (T.w c₁)) := by
   obtain ⟨SA, fA, hA, SB, fB, hB, D, rfl, -⟩ := h
-  rcases hT.eq_root_or_mem_range hA hB c₁ with rfl | ⟨z, j, rfl⟩ | ⟨z, j, rfl⟩
-  · simp [T.parent_root] at hc
+  rcases hT.exists_of_parent_eq_some hA hB hc with
+    ⟨z, rfl, rfl⟩ | ⟨z, j, i, hi, rfl, rfl⟩ | ⟨z, rfl, rfl⟩ | ⟨z, j, i, hi, rfl, rfl⟩
   · simp only [D.R_fA] at hp
-    by_cases hj : j = (SA z).root
-    · subst hj
-      obtain rfl : c = T.root := Option.some_injective _ (hc.symm.trans (hA z).parent_root)
-      rw [(hA z).w_root]
-      simpa only [D.R_root] using (SA z).tendsto_of_isBoundedUnder_levelCoord _ hl hp
-    · obtain ⟨i, hi⟩ := (SA z).exists_parent_eq_some hj
-      obtain rfl : c = fA z i := Option.some_injective _
-        (hc.symm.trans ((hA z).isFullSubtreeEmbedding.parent_eq j i hi))
-      rw [(hA z).isFullSubtreeEmbedding.w_eq j hj]
-      simpa only [D.R_fA] using (SA z).tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder hi
-        ((SA z).eventually_ε_ne_zero_of_isConvergentRoot i) hl hp
+    rw [(hA z).w_root]
+    simpa only [D.R_root] using (SA z).tendsto_of_isBoundedUnder_levelCoord _ hl hp
+  · simp only [D.R_fA] at hp
+    rw [(hA z).isFullSubtreeEmbedding.w_eq j ((SA z).ne_root_of_parent_eq_some hi)]
+    simpa only [D.R_fA] using (SA z).tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder hi
+      ((SA z).eventually_ε_ne_zero_of_isConvergentRoot i) hl hp
   · simp only [D.R_fB] at hp
-    by_cases hj : j = (SB z).root
-    · subst hj
-      obtain rfl : c = T.root := Option.some_injective _ (hc.symm.trans (hB z).parent_root)
-      rw [(hB z).w_root]
-      -- The points `p ν` read in the chart at `∞` tend to the bubbling point, which is not `0`.
-      have ht : Tendsto (fun ν ↦ (p ν)⁻¹) l (𝓝 (equivRealProdCLM.symm z.val)) := by
-        simpa only [invChart_coe, Function.comp_def, ContinuousLinearEquiv.symm_apply_apply] using
-          (equivRealProdCLM.symm.continuous.tendsto _).comp
-            ((SB z).tendsto_of_isBoundedUnder_levelCoord _ hl hp)
-      have ht' := (equivRealProdCLM.continuous.tendsto _).comp
-        (ht.inv₀ (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property))
-      simpa only [D.R_root, affineChart_coe, Function.comp_def, inv_inv] using ht'
-    · obtain ⟨i, hi⟩ := (SB z).exists_parent_eq_some hj
-      obtain rfl : c = fB z i := Option.some_injective _
-        (hc.symm.trans ((hB z).isFullSubtreeEmbedding.parent_eq j i hi))
-      rw [(hB z).isFullSubtreeEmbedding.w_eq j hj]
-      simpa only [D.R_fB] using (SB z).tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder hi
-        ((SB z).eventually_ε_ne_zero_of_isConvergentRoot i) hl hp
+    rw [(hB z).w_root]
+    -- The points `p ν` read in the chart at `∞` tend to the bubbling point, which is not `0`.
+    have ht : Tendsto (fun ν ↦ (p ν)⁻¹) l (𝓝 (equivRealProdCLM.symm z.val)) := by
+      simpa only [invChart_coe, Function.comp_def, ContinuousLinearEquiv.symm_apply_apply] using
+        (equivRealProdCLM.symm.continuous.tendsto _).comp
+          ((SB z).tendsto_of_isBoundedUnder_levelCoord _ hl hp)
+    have ht' := (equivRealProdCLM.continuous.tendsto _).comp
+      (ht.inv₀ (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property))
+    simpa only [D.R_root, affineChart_coe, Function.comp_def, inv_inv] using ht'
+  · simp only [D.R_fB] at hp
+    rw [(hB z).isFullSubtreeEmbedding.w_eq j ((SB z).ne_root_of_parent_eq_some hi)]
+    simpa only [D.R_fB] using (SB z).tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder hi
+      ((SB z).eventually_ε_ne_zero_of_isConvergentRoot i) hl hp
 
 /-- **A point whose reading at the parent tends elsewhere has readings at the child that tend to
 infinity.** Let `T`, with spheres `u`, be a tree of spheres of a limit `L` that does not bubble at
@@ -598,59 +588,47 @@ theorem IsLevelReadings.exists_tendsto_norm_atTop_iff {L : SphereBubbleTreeLimit
     ⟨δ, hδ, fun hl _ _ ↦ tendsto_congr' <| Eventually.mono (hl (hδ.and hR)) fun ν hν ↦ by
       dsimp only
       rw [hν.2, norm_smul, norm_inv, Real.norm_of_nonneg hν.1.le, inv_mul_eq_div]⟩
-  rcases hT.eq_root_or_mem_range hA hB c₁ with rfl | ⟨z, j, rfl⟩ | ⟨z, j, rfl⟩
-  · simp [T.parent_root] at hc
-  · by_cases hj : j = (SA z).root
-    · subst hj
-      obtain rfl : c = T.root := Option.some_injective _ (hc.symm.trans (hA z).parent_root)
-      have ht := ((SA z).isBubbleLevel (SA z).root).tendsto_mul_scale_and_tendsto_add_smul
-        ((SA z).prop (SA z).root)
-      refine hlin (fun ν ↦ (SA z).ε (SA z).root ν * (SA z).ε' (SA z).root ν)
-        (ht.1.eventually self_mem_nhdsWithin) (.of_forall fun ν y ↦ ?_)
-      rw [D.R_fA, D.R_root, D.p_fA_root, SmoothTwoForm.BubbleTreeLevels.levelCoord_def]
-    · obtain ⟨i, hi⟩ := (SA z).exists_parent_eq_some hj
-      obtain rfl : c = fA z i := Option.some_injective _
-        (hc.symm.trans ((hA z).isFullSubtreeEmbedding.parent_eq j i hi))
-      exact hlin _ (((SA z).isBubbleLevel j).tendsto_scale.eventually self_mem_nhdsWithin)
-        (((SA z).eventually_ε_mul_ε'_ne_zero
-          ((SA z).eventually_ε_ne_zero_of_isConvergentRoot i)).mono fun _ hν ↦
-            D.R_fA_of_parent_eq_some hi hν)
-  · by_cases hj : j = (SB z).root
-    · subst hj
-      obtain rfl : c = T.root := Option.some_injective _ (hc.symm.trans (hB z).parent_root)
-      have ht := ((SB z).isBubbleLevel (SB z).root).tendsto_mul_scale_and_tendsto_add_smul
-        ((SB z).prop (SB z).root)
-      have hδ := ht.1.eventually self_mem_nhdsWithin
-      refine ⟨fun ν ↦ (SB z).ε (SB z).root ν * (SB z).ε' (SB z).root ν, hδ,
-        fun {l} hl {p} hp ↦ ?_⟩
-      -- In `ℂ`, the points `p ν` tend to the inverse of the bubbling point.
-      have hp' : Tendsto p l (𝓝 (equivRealProdCLM.symm z.val)⁻¹) := by
-        have h := (equivRealProdCLM.symm.continuous.tendsto _).comp hp
-        simpa only [Function.comp_def, D.R_root, affineChart_coe, (hB z).w_root,
-          ContinuousLinearEquiv.symm_apply_apply] using h
-      -- Near the bubbling point, which is not `0`, inversion keeps differences of the same
-      -- order; so do the real coordinates, and the division by the scales.
-      have hΘ := (Asymptotics.isTheta_refl
-        (fun ν ↦ ((SB z).ε (SB z).root ν * (SB z).ε' (SB z).root ν)⁻¹) l).smul
-          ((((equivRealProdCLM.isBigO_comp _ _).antisymm
-            (equivRealProdCLM.isBigO_comp_rev _ _)).trans (Asymptotics.isTheta_inv_sub_sub_inv
-              (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property) hp'
-              (((equivRealProdCLM.symm.continuous.tendsto _).comp ht.2).mono_left hl))).trans
-            ((equivRealProdCLM.isBigO_comp_rev _ _).antisymm (equivRealProdCLM.isBigO_comp _ _)))
-      refine (tendsto_congr fun ν ↦ ?_).trans
-        (hΘ.tendsto_norm_atTop_iff.trans (tendsto_congr' ?_))
-      · rw [D.R_fB, SmoothTwoForm.BubbleTreeLevels.levelCoord_def, invChart_coe]
-        simp only [Function.comp_apply, map_sub, ContinuousLinearEquiv.apply_symm_apply]
-      · filter_upwards [hl hδ] with ν hν
-        rw [Function.comp_apply, norm_smul, norm_inv, Real.norm_of_nonneg hν.le, inv_mul_eq_div,
-          D.R_root, D.p_fB_root, affineChart_coe, Function.comp_apply, map_sub]
-    · obtain ⟨i, hi⟩ := (SB z).exists_parent_eq_some hj
-      obtain rfl : c = fB z i := Option.some_injective _
-        (hc.symm.trans ((hB z).isFullSubtreeEmbedding.parent_eq j i hi))
-      exact hlin _ (((SB z).isBubbleLevel j).tendsto_scale.eventually self_mem_nhdsWithin)
-        (((SB z).eventually_ε_mul_ε'_ne_zero
-          ((SB z).eventually_ε_ne_zero_of_isConvergentRoot i)).mono fun _ hν ↦
-            D.R_fB_of_parent_eq_some hi hν)
+  rcases hT.exists_of_parent_eq_some hA hB hc with
+    ⟨z, rfl, rfl⟩ | ⟨z, j, i, hi, rfl, rfl⟩ | ⟨z, rfl, rfl⟩ | ⟨z, j, i, hi, rfl, rfl⟩
+  · have ht := ((SA z).isBubbleLevel (SA z).root).tendsto_mul_scale_and_tendsto_add_smul
+      ((SA z).prop (SA z).root)
+    refine hlin (fun ν ↦ (SA z).ε (SA z).root ν * (SA z).ε' (SA z).root ν)
+      (ht.1.eventually self_mem_nhdsWithin) (.of_forall fun ν y ↦ ?_)
+    rw [D.R_fA, D.R_root, D.p_fA_root, SmoothTwoForm.BubbleTreeLevels.levelCoord_def]
+  · exact hlin _ (((SA z).isBubbleLevel j).tendsto_scale.eventually self_mem_nhdsWithin)
+      (((SA z).eventually_ε_mul_ε'_ne_zero
+        ((SA z).eventually_ε_ne_zero_of_isConvergentRoot i)).mono fun _ hν ↦
+          D.R_fA_of_parent_eq_some hi hν)
+  · have ht := ((SB z).isBubbleLevel (SB z).root).tendsto_mul_scale_and_tendsto_add_smul
+      ((SB z).prop (SB z).root)
+    have hδ := ht.1.eventually self_mem_nhdsWithin
+    refine ⟨fun ν ↦ (SB z).ε (SB z).root ν * (SB z).ε' (SB z).root ν, hδ,
+      fun {l} hl {p} hp ↦ ?_⟩
+    -- In `ℂ`, the points `p ν` tend to the inverse of the bubbling point.
+    have hp' : Tendsto p l (𝓝 (equivRealProdCLM.symm z.val)⁻¹) := by
+      have h := (equivRealProdCLM.symm.continuous.tendsto _).comp hp
+      simpa only [Function.comp_def, D.R_root, affineChart_coe, (hB z).w_root,
+        ContinuousLinearEquiv.symm_apply_apply] using h
+    -- Near the bubbling point, which is not `0`, inversion keeps differences of the same
+    -- order; so do the real coordinates, and the division by the scales.
+    have hΘ := (Asymptotics.isTheta_refl
+      (fun ν ↦ ((SB z).ε (SB z).root ν * (SB z).ε' (SB z).root ν)⁻¹) l).smul
+        ((((equivRealProdCLM.isBigO_comp _ _).antisymm
+          (equivRealProdCLM.isBigO_comp_rev _ _)).trans (Asymptotics.isTheta_inv_sub_sub_inv
+            (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property) hp'
+            (((equivRealProdCLM.symm.continuous.tendsto _).comp ht.2).mono_left hl))).trans
+          ((equivRealProdCLM.isBigO_comp_rev _ _).antisymm (equivRealProdCLM.isBigO_comp _ _)))
+    refine (tendsto_congr fun ν ↦ ?_).trans
+      (hΘ.tendsto_norm_atTop_iff.trans (tendsto_congr' ?_))
+    · rw [D.R_fB, SmoothTwoForm.BubbleTreeLevels.levelCoord_def, invChart_coe]
+      simp only [Function.comp_apply, map_sub, ContinuousLinearEquiv.apply_symm_apply]
+    · filter_upwards [hl hδ] with ν hν
+      rw [Function.comp_apply, norm_smul, norm_inv, Real.norm_of_nonneg hν.le, inv_mul_eq_div,
+        D.R_root, D.p_fB_root, affineChart_coe, Function.comp_apply, map_sub]
+  · exact hlin _ (((SB z).isBubbleLevel j).tendsto_scale.eventually self_mem_nhdsWithin)
+      (((SB z).eventually_ε_mul_ε'_ne_zero
+        ((SB z).eventually_ε_ne_zero_of_isConvergentRoot i)).mono fun _ hν ↦
+          D.R_fB_of_parent_eq_some hi hν)
 
 /-- **A point whose readings converge below a child.** Let `T`, with spheres `u`, be a tree of
 spheres of a limit `L` that does not bubble at `∞` (`IsBubbleLevelTreeOf`), `Rd`, `q` readings

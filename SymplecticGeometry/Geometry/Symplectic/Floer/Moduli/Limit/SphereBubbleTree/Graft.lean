@@ -69,6 +69,9 @@ be stable.
 * `Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.eq_root_or_mem_range`: every level of
   such a tree is its root or the image of a level of one of any given trees of `L` at the
   bubbling points (`IsTreeAt`).
+* `Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.exists_of_parent_eq_some`: a child
+  of a level of such a tree hangs from the root as the root of one of these trees, or it and its
+  parent are the images of a level and its parent in one of them.
 * `Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.eq_root_or_exists_isTreeAt`:
   every level of such a tree comes from the sequence: it is the root, with the limit sphere, or a
   level, with its sphere, of a tree of `L` at a bubbling point (`IsTreeAt`), whose levels carry
@@ -476,6 +479,53 @@ theorem IsBubbleLevelTreeOf.eq_root_or_mem_range {L : SphereBubbleTreeLimit e δ
     obtain rfl : fB ⟨z, hz⟩ (SB ⟨z, hz⟩).root = c :=
       T.injOn_w T.root h.parent_root hc (h.w_root.trans hw.symm)
     exact .inr (.inr ⟨_, h.isFullSubtreeEmbedding.toIsChildCovering.mem_range_of_isAncestor hca⟩)
+
+/-- **A parent and its child in the tree of `L`.** Let `T`, with spheres `u`, be a tree of spheres
+of `L` with its trees at the bubbling points (`IsBubbleLevelTreeOf`), and let `SA z`, `fA z` and
+`SB z`, `fB z` be trees of `L` at the bubbling points `z` of the affine chart and of the chart at
+`∞` (`IsTreeAt`). If `c` is the parent of `c₁` in `T`, then either `c₁` is the image of the root
+of one of these trees and `c` is the root of `T`, or `c₁` and `c` are the images of a level `j`
+and of its parent `i` in one of these trees.
+
+The level `c₁` is not the root of `T`, so it is the image of a level `j` of one of these trees
+(`IsBubbleLevelTreeOf.eq_root_or_mem_range`). If `j` is the root of that tree, its image hangs
+from the root of `T`; otherwise `j` has a parent `i`, whose image is the parent of that of `j`
+(`IsFullSubtreeEmbedding.parent_eq`). -/
+theorem IsBubbleLevelTreeOf.exists_of_parent_eq_some {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} (hT : L.IsBubbleLevelTreeOf T u)
+    {SA : (z : L.affine.bubblingZ) →
+      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+        (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y)))
+        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)}
+    {fA : ∀ z, (SA z).ι ↪ T.ι} (hA : ∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z))
+    {SB : (z : L.atInfty.bubblingZ) →
+      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+        (fun k y ↦ (x k).sphereMap (v k).property
+          (g k (OnePoint.invChart.symm (equivRealProdCLM.symm y))))
+        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val)}
+    {fB : ∀ z, (SB z).ι ↪ T.ι}
+    (hB : ∀ z, L.IsTreeAt T u OnePoint.invChart.symm
+      (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) (SB z) (fB z))
+    {c c₁ : T.ι} (hc : T.parent c₁ = some c) :
+    (∃ z, fA z (SA z).root = c₁ ∧ c = T.root) ∨
+      (∃ z j i, (SA z).parent j = some i ∧ fA z j = c₁ ∧ fA z i = c) ∨
+      (∃ z, fB z (SB z).root = c₁ ∧ c = T.root) ∨
+      ∃ z j i, (SB z).parent j = some i ∧ fB z j = c₁ ∧ fB z i = c := by
+  rcases hT.eq_root_or_mem_range hA hB c₁ with rfl | ⟨z, j, rfl⟩ | ⟨z, j, rfl⟩
+  · simp at hc
+  · by_cases hj : j = (SA z).root
+    · subst hj
+      exact .inl ⟨z, rfl, Option.some_injective _ (hc.symm.trans (hA z).parent_root)⟩
+    · obtain ⟨i, hi⟩ := (SA z).exists_parent_eq_some hj
+      exact .inr (.inl ⟨z, j, i, hi, rfl, Option.some_injective _
+        (((hA z).isFullSubtreeEmbedding.parent_eq j i hi).symm.trans hc)⟩)
+  · by_cases hj : j = (SB z).root
+    · subst hj
+      exact .inr (.inr (.inl ⟨z, rfl, Option.some_injective _
+        (hc.symm.trans (hB z).parent_root)⟩))
+    · obtain ⟨i, hi⟩ := (SB z).exists_parent_eq_some hj
+      exact .inr (.inr (.inr ⟨z, j, i, hi, rfl, Option.some_injective _
+        (((hB z).isFullSubtreeEmbedding.parent_eq j i hi).symm.trans hc)⟩))
 
 /-- **Every level of the tree of `L` comes from the sequence.** Let `T`, with spheres `u`, be a
 tree of spheres of a `SphereBubbleTreeLimit` `L` with its trees at the bubbling points
