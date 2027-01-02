@@ -42,8 +42,8 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
   `mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))`,
   that is $d(-d\phi\circ J)=2i\partial\bar\partial\phi$, as in the
   conventions of `DESIGN.md`; the metric is
-  $g_\phi(v,w)=\omega_\phi(v,Jw)$, positive by
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`. Giroux–Pardon's
+  $g_\phi(v,w)=\omega_\phi(v,Jw)$, `SymplecticGeometry.leviMetric φ x`, positive by
+  `SymplecticGeometry.leviMetric_apply_self_pos`. Giroux–Pardon's
   form is $i\partial\bar\partial\phi$, half of this one, so their metric is
   half of $g_\phi$ and their constant $\eta$ is $\sqrt2$ times the plan's.
   The plan notes this; no entry in `ERRATA.md` is due.
@@ -82,7 +82,7 @@ relative to `.lake/packages/TauCeti/TauCeti/`.
 
 - **Stein functions and their forms** (`Geometry/Manifold/Complex/Plurisubharmonic.lean`):
   `IsSteinFunction`, `IsSteinFunction.isKahler`, `IsSteinFunction.comp`,
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.pos_eval₂`.
+  `SymplecticGeometry.leviMetric_apply_self_pos`.
 - **Weighted $L^2$ theory.** `exists_mdifferentiableOn_lintegral_sub_le`
   (`Geometry/Manifold/Complex/Dbar/Existence.lean`): on an open `Ω` with
   compact closure cut out by a strictly plurisubharmonic `ρ`, a smooth
@@ -306,8 +306,8 @@ Runge approximation on a Stein manifold, from the weighted $L^2$ theory.
   `c < c₂`, `H` holomorphic on an open set containing `{x | φ x ≤ c}` and
   `ε > 0`, some function holomorphic on `{x | φ x < c₂}` is within `ε` of `H` on
   `{x | φ x ≤ c}`;
-- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `c < c₁`, `H`
-  holomorphic on `{x | φ x < c₁}` and `ε > 0`, some `f` with
+- `IsSteinFunction.exists_mdifferentiable_norm_sub_lt`: for `H` holomorphic
+  on an open set containing `{x | φ x ≤ c}` and `ε > 0`, some `f` with
   `MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) f` is within `ε` of `H` on
   `{x | φ x ≤ c}`.
 
@@ -316,8 +316,8 @@ Theorem 4.3.2, adapted to the manifold): cut `H` off near
 `{φ ≤ c + κ}`, and apply `exists_mdifferentiableOn_lintegral_sub_le_of_mul_exp_le` on
 `Ω = {φ < c₂}` with the weight `t φ`; as `t → ∞` the $L^2$ error on `{φ < c + κ}` tends
 to `0`, and the one-ball mean value bound turns it into a uniform one on
-`{φ ≤ c}`. The second sums corrections on `{φ < c₁ + m}` with errors
-`ε / 2 ^ (m + 1)`, and the limit is holomorphic by Tau Ceti's
+`{φ ≤ c}`. The second sums corrections on `{φ < c + m + 1}` with errors
+`ε / 2 ^ (m + 2)`, and the limit is holomorphic by Tau Ceti's
 `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace` in
 charts. *Stein Lefschetz fibrations*' `Stein/OfSteinFunction.lean`, which
 also needs global holomorphic functions from the $L^2$ theory, can use
@@ -428,7 +428,7 @@ theorem exists_mdifferentiable_lt_norm_add_levelCovectorNorm (n : ℕ) :
   "Milestone: *Quantitatively transverse holomorphic functions on Stein
   manifolds* (`5RWTG`, `PRC31@1`)." The proof treats $n=0$ first, then
   takes `H` from the previous theorem and `f` from
-  `IsSteinFunction.exists_mdifferentiable_norm_sub_lt` with $c=1$, $c_1=3$
+  `IsSteinFunction.exists_mdifferentiable_norm_sub_lt` with $c=1$, $U=\{\phi<3\}$
   and $\varepsilon$ at most $\frac12e^{k\min\phi/2}$ and less than
   $\eta/(1+C)$, for the constant $C$ of the Cauchy estimate of
   `Geometry/Manifold/Complex/CauchyEstimate.lean` on `Y`, turned into a
@@ -444,7 +444,7 @@ It cites [GirouxPardon2017], Theorems 1.7 and 3.2, [Donaldson1996] and
 - From Mathlib: `riemannianEDist`, `MDifferentiable`, `mfderiv`,
   `MvPolynomial`, `Metric.infDist`, Cauchy's estimates in one variable.
 - From Tau Ceti: `TauCeti.IsRegularValue`,
-  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt` and `pos_eval₂`,
+  `TauCeti.IsManifoldStrictlyPlurisubharmonicAt`,
   `TauCeti.ComplexManifold.isManifold_real`,
   `TauCeti.card_le_of_le_dist_of_subset_closedBall`,
   `TendstoLocallyUniformlyOn.differentiableOn_of_locallyCompactSpace`.

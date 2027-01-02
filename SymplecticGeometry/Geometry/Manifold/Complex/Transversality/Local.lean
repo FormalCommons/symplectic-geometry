@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Complex.HyperplaneAvoidance
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 import TauCeti.Analysis.Complex.UniformLimit
@@ -148,14 +149,12 @@ private theorem fderiv_add_const_add_sum_mul_single {f : EuclideanSpace ℂ (Opt
     fderiv ℂ (fun y ↦ f y + w none + ∑ i, w (some i) * y (some i)) z
         (EuclideanSpace.single (some j) 1) =
       fderiv ℂ f z (EuclideanSpace.single (some j) 1) + w (some j) := by
-  set L : EuclideanSpace ℂ (Option τ) →L[ℂ] ℂ := ∑ i, w (some i) • EuclideanSpace.proj (some i)
-  have hL (y : EuclideanSpace ℂ (Option τ)) : L y = ∑ i, w (some i) * y (some i) := by simp [L]
-  have h : (fun y ↦ f y + w none + ∑ i, w (some i) * y (some i)) =
-      fun y ↦ f y + w none + L y := by simp only [hL]
-  have hD : HasFDerivAt (fun y ↦ f y + w none + L y) (fderiv ℂ f z + L) z :=
-    (hf.hasFDerivAt.add_const (w none)).add L.hasFDerivAt
-  rw [h, hD.fderiv]
-  simp [L, PiLp.single_apply]
+  have hD : HasFDerivAt (fun y ↦ f y + w none + ∑ i, w (some i) * y (some i))
+      (fderiv ℂ f z + ∑ i, w (some i) • EuclideanSpace.proj (some i)) z := by
+    simpa only [add_assoc] using hf.hasFDerivAt.fun_add
+      (EuclideanSpace.hasFDerivAt_const_add_sum_mul (w none) (fun i ↦ w (some i)) some z)
+  rw [hD.fderiv]
+  simp [PiLp.single_apply]
 
 /-- **The distance to `hyperplaneTransversalityMap f z`.** Where `f` is differentiable at `z`,
 for the affine correction `f_w y = f y + w none + Σ_j w (some j) * y (some j)` and the vector
