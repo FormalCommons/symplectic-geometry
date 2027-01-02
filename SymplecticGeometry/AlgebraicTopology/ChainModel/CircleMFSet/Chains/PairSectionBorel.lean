@@ -40,14 +40,15 @@ in $(X \times F)/S^1$, followed by the homeomorphism
 inverted. The two spaces are not equal as written: $B(X)$ is the orbit space of the action of
 `Circle` that `CirclePair.mulAction` reads off the circle pair `CirclePair.ofSpace X`, and that
 action is the given one on `X` only through the lemmas of `CirclePair`.
-For the ambient space `X` of a circle pair `P`, read through `baseSpaceOfSpaceHomeomorph` in the
-chains of the Borel base `(circleBorel.base.obj P).fst`, the value on a generator `g = (f, σ)` is
-the pushforward along $k_g$, the image of `σ` under `CircleMFSet.pairSectionBorelFamilyHom`, of
-the identity simplex `MFSet.identitySimplex` of $\Delta^n$
-(`SymplecticGeometry.CircleMFSet.singularChains_map_pairSectionBorel_f_chainsLof`).
 For the same reason, `CircleMFSet.pairSectionBorelFamilyHom` for the pair `CirclePair.ofSpace X`
 does not take the generators of `S.equivariantFamily X`: its source is the family of equivariant
 maps for the action `CirclePair.mulAction`.
+
+Because of this, for the ambient space `X` of a circle pair `P`, read through
+`baseSpaceOfSpaceHomeomorph` in the chains of the Borel base `(circleBorel.base.obj P).fst`, the
+value on a generator `g = (f, σ)` is the pushforward along $k_g$, the image of `σ` under
+`CircleMFSet.pairSectionBorelFamilyHom`, of the identity simplex `MFSet.identitySimplex` of
+$\Delta^n$ (`SymplecticGeometry.CircleMFSet.singularChains_map_pairSectionBorel_f_chainsLof`).
 
 Followed instead by the projection $((X \times F) \times E)/S^1 \to (X \times E)/S^1$ that
 forgets `F`, the first two maps give `simplicialChainsIso` for `X`, on the nose
