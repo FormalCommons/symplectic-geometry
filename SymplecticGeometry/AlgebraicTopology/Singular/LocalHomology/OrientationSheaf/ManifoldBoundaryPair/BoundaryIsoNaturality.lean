@@ -27,7 +27,9 @@ Both results are in the namespace `TauCeti.IsManifoldBoundaryPair`.
 * `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_inv`: the inverse of the stalk
   isomorphism `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` is the stalk map of
   the inverse-image transport `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`,
-  read on its source through `TopCat.Sheaf.stalkPullbackIso`.
+  read on its source through `TopCat.Sheaf.stalkPullbackIso`. It is the general
+  `TopCat.Sheaf.stalkIsoOfHomeomorph_inv`, with the transport written as the adjoint transpose that
+  `homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` gives.
 * `orientationSheafBoundaryIso_hom_naturality`: the naturality of `orientationSheafBoundaryIso`
   under homeomorphisms of pairs, as morphisms of sheaves. Both sides map into the orientation
   sheaf of the boundary `B'`, a manifold without boundary, so they are compared on stalks
@@ -71,29 +73,10 @@ theorem orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_inv
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
           (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom.hom :=
     by
-  refine Eq.symm ?_
-  have hP : (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom =
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
-        (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).homEquiv _ _).symm
-        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).inv := by
-    rw [← homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
-      Equiv.symm_apply_apply]
-  have hPush :=
-    stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k h h'
-      hn φ y _ rfl
-  simp only [TopCat.Presheaf.stalkSpecializes_refl, eqToHom_refl, Category.id_comp,
-    Category.comp_id] at hPush
-  rw [hP, TopCat.Sheaf.stalkFunctor_map_homEquiv_symm_eq_stalkPushforward, Iso.hom_inv_id_assoc]
-  refine ((Iso.eq_comp_inv _).2 ?_).trans (Category.id_comp _)
-  refine (Category.assoc _ _ _).trans ((whisker_eq _ hPush.symm).trans ?_)
-  refine ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
-    ((TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom y)).map_comp
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).inv.hom
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom.hom
-      ).symm.trans ?_
-  rw [← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id,
-    ObjectProperty.FullSubcategory.id_hom]
-  exact CategoryTheory.Functor.map_id _ _
+  rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
+    TopCat.Sheaf.stalkIsoOfHomeomorph_inv,
+    ← homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
+    Equiv.symm_apply_apply]
 
 /-- **`orientationSheafBoundaryIso` is natural under homeomorphisms of pairs, as morphisms of
 sheaves.** Let `(Y', B')` and `(Y, B)` be Hausdorff manifolds with boundary of dimensions `n'` and
@@ -106,6 +89,7 @@ by `orientationSheafBoundaryIso` of `(Y', B')`, equals the identification
 `ι'^* φ^* ≅ ψ^* ι^*` of `TopCat.Sheaf.pullbackCompIsoOfComm`, followed by the inverse image
 along `ψ` of `orientationSheafBoundaryIso` of `(Y, B)` and by the transport of `ψ` between the
 orientation sheaves of the boundaries. -/
+@[reassoc]
 theorem orientationSheafBoundaryIso_hom_naturality
     {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n') (h : IsManifoldBoundaryPair Y B n)
     (hn : n' = n) (φ : Y' ≃ₜ Y) (ψ : B' ≃ₜ B)
