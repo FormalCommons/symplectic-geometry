@@ -281,18 +281,13 @@ theorem exists_isSteinFunction [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E
   obtain ⟨U₁, hU₁, hVU₁, hφU₁, hpsh, hU₁V, hreg⟩ := hφ.exists_isOpen
   have hφc : ContinuousOn φ U₁ := hφU₁.continuousOn
   obtain ⟨L, hL, hVL, hLU₁⟩ := exists_compact_between hφ.isCompact hU₁ hVU₁
-  -- `φ` is positive on the compact set `L \ interior L`, so it is above some `ε > 0` there.
+  -- `φ` is positive on the compact set `L \ interior L`, so it is at least some `ε > 0` there.
   have hK : IsCompact (L \ interior L) := hL.diff isOpen_interior
   have hKpos (x : M) (hx : x ∈ L \ interior L) : 0 < φ x := by
     by_contra! h
     have hxV : x ∈ V := hU₁V ▸ ⟨hLU₁ hx.1, h⟩
     exact hx.2 (hVL hxV)
-  obtain ⟨ε, hε, hεK⟩ : ∃ ε > 0, ∀ x ∈ L \ interior L, ε < φ x := by
-    rcases (L \ interior L).eq_empty_or_nonempty with h | h
-    · exact ⟨1, one_pos, by simp [h]⟩
-    obtain ⟨x₀, hx₀, hmin⟩ := hK.exists_isMinOn h (hφc.mono (sdiff_subset.trans hLU₁))
-    exact ⟨φ x₀ / 2, half_pos (hKpos x₀ hx₀), fun x hx ↦
-      (half_lt_self (hKpos x₀ hx₀)).trans_le (hmin hx)⟩
+  obtain ⟨ε, hε, hεK⟩ := hK.exists_forall_le' (hφc.mono (sdiff_subset.trans hLU₁)) hKpos
   obtain ⟨κ, hκc, hκl, -, hκ₁, hκmono, hκ₂, hκtop, -⟩ :=
     exists_contDiffOn_Iio_tendsto_atTop (half_lt_self hε)
   have hκd : DifferentiableOn ℝ κ (Iio ε) := hκc.differentiableOn (by simp)
@@ -308,7 +303,7 @@ theorem exists_isSteinFunction [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E
   have hmemU {x : M} : x ∈ U ↔ x ∈ L ∧ φ x < ε := by
     refine ⟨fun hx ↦ ⟨interior_subset hx.1, hx.2⟩, fun hx ↦ ⟨?_, hx.2⟩⟩
     by_contra h
-    exact (hεK x ⟨hx.1, h⟩).not_gt hx.2
+    exact not_lt.2 (hεK x ⟨hx.1, h⟩) hx.2
   have hUU₁ {x : M} (hx : x ∈ U) : x ∈ U₁ := hLU₁ (hmemU.1 hx).1
   have hφε (y : U) : φ y < ε := (hmemU.1 y.property).2
   let ψ : U → ℝ := fun y ↦ κ (φ y)
