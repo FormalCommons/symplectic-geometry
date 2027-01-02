@@ -378,7 +378,7 @@ the affine chart at some levels and in the chart at `∞` at others (`levelResca
 `BubbleLevelTree.ReadingsAndCentres`), so that a rescaling read through one level is in general
 not a rescaling in the frame of another, and `NonequivRescalings` does not compare them. Distinct
 sources with one `t`, such as `⟨a, t⟩` and `⟨a', t⟩`, give the same points, hence the hypothesis
-`t ≠ t'`. No restriction is put on `w` and `w'`: for a source `⟨d, some (c₀, Rd, q)⟩` the point is
+`t ≠ t'`. No restriction is put on `w` and `w'`: for a source `⟨d, (c₀, Rd, q)⟩` the point is
 a mere choice only where the rescaled point is not the reading of a point of `ℂ`, and the
 readings of a `BubbleLevelTree.ReadingsAndCentres` are onto the plane at the root and, where the
 scales are nonzero, at the other levels (`BubbleLevelTree.ReadingsAndCentres.surjective_R_root`,

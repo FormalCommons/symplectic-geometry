@@ -42,8 +42,8 @@ relation still have the same seminorm, by `MeasureTheory.Lp.restrictSeminorm_eq_
 the necks and ends, `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`
 (`Gluing/CylinderNeckSeminorm.lean`) turns the relation of
 `f i` with a one-form `ζ` of the glued domain, read in the class of the cylinder `i`, into the
-relation with the read-back `GluingParam.glueCylinderForm` and the glued weight that
-`GluingParam.lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm` takes.
+relation with the read-back `GluingParam.glueCylinderForm` and the glued weight, on which the
+seminorm on the ends depends only, by `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`.
 
 ## Main definitions
 
