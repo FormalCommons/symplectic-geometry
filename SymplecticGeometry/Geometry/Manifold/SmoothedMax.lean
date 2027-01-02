@@ -28,7 +28,8 @@ structure.
   `[0, 1]`, the manifold form of `SymplecticGeometry.hasFDerivAt_smoothedMax_weighted`.
 * `MDifferentiableAt.mvfderiv_smoothedMax`: the same formula for `mvfderiv`. It gives `df` where
   `g + δ ≤ f` and `dg` where `f + δ ≤ g` (`SymplecticGeometry.mvfderiv_smoothedMax_eq_left`,
-  `SymplecticGeometry.mvfderiv_smoothedMax_eq_right`).
+  `SymplecticGeometry.mvfderiv_smoothedMax_eq_right`), and it is positive on a vector where both
+  `df` and `dg` are (`MDifferentiableAt.mvfderiv_smoothedMax_apply_pos`).
 * `SymplecticGeometry.mem_criticalPoints_or_of_mem_criticalPoints_smoothedMax`: a critical point
   of the smoothed maximum is one of `f` where `g + δ ≤ f`, one of `g` where `f + δ ≤ g`, or a
   point with `|f - g| < δ` at which `dg = -μ • df` for some `μ > 0`.
@@ -108,6 +109,18 @@ theorem MDifferentiableAt.mvfderiv_smoothedMax (hf : MDifferentiableAt I 𝓘(�
   -- `MDifferentiableAt.mfderiv_smoothedMax` types the differentials of `f` and `g` with targets the
   -- tangent spaces of `ℝ`, which are `ℝ` by definition.
   exact hf.mfderiv_smoothedMax hg δ
+
+/-- If `f` and `g` are differentiable at `x` and their differentials are positive at a tangent
+vector `u`, so is the differential of their smoothed maximum; the manifold form of
+`SymplecticGeometry.fderiv_smoothedMax_apply_pos`. -/
+theorem MDifferentiableAt.mvfderiv_smoothedMax_apply_pos (hf : MDifferentiableAt I 𝓘(ℝ) f x)
+    (hg : MDifferentiableAt I 𝓘(ℝ) g x) (δ : ℝ) {u : TangentSpace I x}
+    (hfu : 0 < mvfderiv I f x u) (hgu : 0 < mvfderiv I g x u) :
+    0 < mvfderiv I (fun y ↦ SymplecticGeometry.smoothedMax δ (f y) (g y)) x u := by
+  have hw := one_add_smoothedSign_div_two_mem_Icc δ (f x - g x)
+  rw [hf.mvfderiv_smoothedMax hg δ, add_apply, smul_apply, smul_apply]
+  exact (lt_min hfu hgu).trans_le
+    (Convex.min_le_combo _ _ hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _))
 
 namespace SymplecticGeometry
 

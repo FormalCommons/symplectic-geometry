@@ -417,9 +417,9 @@ Under `Topology/ImplicitAtlas/`:
   pushforward to `X` of the virtual complex of `σ.restrictAtlas s`, tensored
   with the line), `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
   and `stratumVirtualComplexMap_comp` (the vanishing of the square); in
-  `Double.lean`, the double complex `stratifiedVirtualDoubleComplex`; and
-  `stratifiedVirtualComplex` (its
-  total) with `stratifiedVirtualComplex_obj_X` (its degree $q$ is the sum
+  `Double.lean`, the double complex `stratifiedVirtualDoubleComplex`; in
+  `Total.lean`, `stratifiedVirtualComplex` (its
+  total) with `stratifiedVirtualComplexXIso` (its degree $q$ is the sum
   over `s` of the degree-$q$ pieces), and
   `isHomotopyKSheaf_stratifiedVirtualComplex`.
 - `CellLike/Sign.lean`. The locally constant identifications of the top

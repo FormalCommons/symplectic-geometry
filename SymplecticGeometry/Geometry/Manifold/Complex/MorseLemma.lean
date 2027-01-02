@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Model
 public import TauCeti.Geometry.Manifold.Morse.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.RealPart
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.EventuallyEq
 import TauCeti.Analysis.Analytic.Inverse
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.Complex.QuadraticChart
@@ -15,8 +17,11 @@ import TauCeti.Analysis.Complex.Taylor.AveragedHessian
 import TauCeti.Analysis.Matrix.ContinuousBilinearForm
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.ExtChartAt.SelfModel
+import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
 # The holomorphic Morse lemma
@@ -29,6 +34,14 @@ finite-dimensional complex normed space `E`. The underlying real manifold of `M`
 complex Hessian of `f` read in the preferred chart at `p` is injective. This is the library's
 `ContDiffAt.isNondegenerateCriticalPoint_re_iff` read in that chart.
 
+Conversely, if `f` is written as `f p` plus the sum of squares `LefschetzModel.quadric` in a
+holomorphic chart centred at `p`, after a complex linear change of coordinates, then the real part
+of `f` has a nondegenerate critical point at `p`. In the model the origin is nondegenerate
+(`LefschetzModel.manifoldMorseIndex_re_mul_quadric`), this survives the linear change of
+coordinates and the added constant, and the library's
+`TauCeti.isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas` reads
+nondegeneracy in any chart of the real `C²` maximal atlas, to which a holomorphic chart belongs.
+
 It also proves the holomorphic Morse lemma in the model space `E`: near a critical point with
 injective complex Hessian, an analytic function is a constant plus the sum of squares
 `LefschetzModel.quadric` in a biholomorphic chart followed by a linear isomorphism `E ≃L[ℂ] ℂⁿ`.
@@ -39,13 +52,24 @@ matrix to its value at the point by Tau Ceti's analytic chart
 inverse function theorem (`AnalyticAt.exists_openPartialHomeomorph`), and diagonalizes the
 Hessian by `LefschetzModel.exists_linearEquiv_quadric_comp`.
 
+Finally it proves the holomorphic Morse lemma on `M`: the model-space lemma, applied to `f` read in
+the preferred chart at `p`, gives a biholomorphism `φ` of `E`, and the preferred chart followed by
+`φ` is a chart of the maximal holomorphic atlas by Tau Ceti's
+`TauCeti.trans_mem_maximalAtlas_of_contDiffAt`.
+
 ## Main results
 
 * `TauCeti.isManifoldNondegenerateCriticalPoint_re_iff`: at a critical point `p` of a function `f`
   holomorphic near `p`, the real part of `f` has a nondegenerate critical point exactly when the
   complex Hessian of `f ∘ (extChartAt 𝓘(ℂ, E) p).symm` at `extChartAt 𝓘(ℂ, E) p p` is injective.
+* `SymplecticGeometry.isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric`: if
+  `f x = f p + LefschetzModel.quadric (A (e x))` on the source of a holomorphic chart `e` with
+  `e p = 0`, for a complex linear equivalence `A`, then the real part of `f` has a nondegenerate
+  critical point at `p`.
 * `AnalyticAt.exists_openPartialHomeomorph_eq_add_quadric`: the holomorphic Morse lemma in `E`,
   with a chart whose source lies in a given neighbourhood of the point.
+* `SymplecticGeometry.exists_mem_maximalAtlas_eq_add_quadric`: the holomorphic Morse lemma on a
+  complex manifold, with a chart of the maximal atlas whose source lies in a given neighbourhood.
 
 ## References
 
@@ -86,6 +110,45 @@ theorem isManifoldNondegenerateCriticalPoint_re_iff
   exact hg.isNondegenerateCriticalPoint_re_iff hcrit'
 
 end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
+  {f : M → ℂ} {p : M}
+
+/-- **Nondegeneracy from the quadric normal form.** Let `e` be a holomorphic chart of `M` at `p`
+with `e p = 0`, and `A : E ≃L[ℂ] (ι → ℂ)` a linear equivalence, such that
+`f x = f p + ∑ i, (A (e x)) i ^ 2` on the source of `e`. Then the real part of `f` has a
+nondegenerate critical point at `p`, for the underlying real manifold. -/
+theorem isManifoldNondegenerateCriticalPoint_re_of_eq_add_quadric {ι : Type*} [Fintype ι]
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M)
+    (hp : p ∈ e.source) (hep : e p = 0) (A : E ≃L[ℂ] (ι → ℂ))
+    (hf : ∀ x ∈ e.source, f x = f p + LefschetzModel.quadric (A (e x))) :
+    IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (fun x ↦ (f x).re) p := by
+  have : IsManifold 𝓘(ℝ, E) 2 M :=
+    (IsManifold.of_ne_zero 2 one_ne_zero ‹IsManifold 𝓘(ℂ, E) 1 M›).restrictScalars ℝ
+  rw [isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 2 (by simp) he) hp, hep]
+  -- The model: the real part of the quadric, read through `A`, plus the constant `Re (f p)`.
+  have hq : IsNondegenerateCriticalPoint (fun z : ι → ℂ ↦ (LefschetzModel.quadric z).re) 0 := by
+    simpa [isManifoldNondegenerateCriticalPoint_modelSpace_iff] using
+      (LefschetzModel.manifoldMorseIndex_re_mul_quadric (ι := ι) one_ne_zero).1
+  have hA : IsNondegenerateCriticalPoint (fun y : E ↦ (LefschetzModel.quadric (A y)).re) 0 := by
+    rw [← map_zero (A.restrictScalars' ℝ)] at hq
+    have h := hq.comp (A.restrictScalars' ℝ).contDiff.contDiffAt
+      (by rw [ContinuousLinearEquiv.fderiv]; exact ContinuousLinearMap.isInvertible_equiv)
+    simpa [Function.comp_def] using h
+  have hloc := e.comp_symm_eventuallyEq_of_eventuallyEq_comp (g := fun x ↦ (f x).re)
+    (h := fun y ↦ (LefschetzModel.quadric (A y)).re + (f p).re) hp
+    (eventually_of_mem (e.open_source.mem_nhds hp) fun x hx ↦ by simp [hf x hx, add_comm])
+  rw [hep] at hloc
+  exact ((isNondegenerateCriticalPoint_add_const_iff (f p).re).2 hA).congr_of_eventuallyEq
+    hloc.symm
+
+end SymplecticGeometry
 
 section NormedSpace
 
@@ -221,5 +284,56 @@ theorem AnalyticAt.exists_openPartialHomeomorph_eq_add_quadric {g : E → ℂ} {
     simp [g₀]
 
 end NormedSpace
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) 1 M]
+  {f : M → ℂ} {p : M}
+
+/-- **The holomorphic Morse lemma.** Let `f` be holomorphic near a critical point `p` of a complex
+manifold modelled on a finite-dimensional complex normed space `E`, and suppose that the real part
+of `f` has a nondegenerate critical point at `p`, for the underlying real manifold. Then every
+neighbourhood `s` of `p` contains the source of a holomorphic chart `e` at `p` with `e p = 0`, for
+which there is a linear isomorphism `A : E ≃L[ℂ] ℂⁿ`, `n = dim E`, such that
+`f x = f p + ∑ᵢ (A (e x))ᵢ ^ 2` on the source of `e`. -/
+theorem exists_mem_maximalAtlas_eq_add_quadric
+    (hf : ∀ᶠ y in 𝓝 p, MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) f y)
+    (hcrit : mfderiv 𝓘(ℂ, E) 𝓘(ℂ) f p = 0)
+    (hnd : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) (fun x ↦ (f x).re) p)
+    {s : Set M} (hs : s ∈ 𝓝 p) :
+    ∃ e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) ∞ M,
+      ∃ A : E ≃L[ℂ] (Fin (Module.finrank ℂ E) → ℂ),
+        p ∈ e.source ∧ e.source ⊆ s ∧ e p = 0 ∧
+          ∀ x ∈ e.source, f x = f p + LefschetzModel.quadric (A (e x)) := by
+  have : IsManifold 𝓘(ℂ, E) ∞ M := .of_ne_zero ∞ one_ne_zero inferInstance
+  have := FiniteDimensional.completeSpace ℂ E
+  set c := chartAt E p
+  have hce : extChartAt 𝓘(ℂ, E) p = c.toPartialEquiv := extChartAt_modelWithCornersSelf_eq p
+  have hpc : p ∈ c.source := mem_chart_source E p
+  -- The reading `f ∘ c⁻¹` of `f` in the preferred chart at `p` is analytic and critical at `c p`.
+  have hga : AnalyticAt ℂ (f ∘ (extChartAt 𝓘(ℂ, E) p).symm) (extChartAt 𝓘(ℂ, E) p p) :=
+    (contMDiffAt_iff_contDiffAt_comp_extChartAt_symm.1
+      ((contMDiffAt_iff_eventually_mdifferentiableAt (n := ω) (by simp)).2 hf)).analyticAt
+  have hgcrit : fderiv ℂ (f ∘ (extChartAt 𝓘(ℂ, E) p).symm) (extChartAt 𝓘(ℂ, E) p p) = 0 := by
+    rw [← mvfderiv_eq_fderiv_comp_extChartAt_symm]
+    exact mvfderiv_eq_zero_iff.2 hcrit
+  have hU : (extChartAt 𝓘(ℂ, E) p).target ∩ (extChartAt 𝓘(ℂ, E) p).symm ⁻¹' s ∈
+      𝓝 (extChartAt 𝓘(ℂ, E) p p) :=
+    inter_mem (extChartAt_target_mem_nhds p) (extChartAt_preimage_mem_nhds hs)
+  obtain ⟨φ, A, hφ0, hφU, hφp, hφa, hφsa, hφeq⟩ :=
+    hga.exists_openPartialHomeomorph_eq_add_quadric hgcrit
+      ((isManifoldNondegenerateCriticalPoint_re_iff hf hcrit).1 hnd) hU
+  rw [hce] at hφ0 hφU hφp hφeq
+  -- The chart `φ ∘ c`.
+  refine ⟨c.trans φ, trans_mem_maximalAtlas_of_contDiffAt (IsManifold.chart_mem_maximalAtlas p)
+    (fun z hz ↦ (hφa z hz).contDiffAt) (fun z hz ↦ (hφsa z hz).contDiffAt), A,
+    ⟨hpc, hφ0⟩, fun x hx ↦ ?_, hφp, fun x hx ↦ ?_⟩
+  · simpa [c.left_inv hx.1] using (hφU hx.2).2
+  · simpa [c.left_inv hx.1, c.left_inv hpc] using hφeq (c x) hx.2
+
+end SymplecticGeometry
 
 end

@@ -693,7 +693,7 @@ of part 77, which parts 79 and 80 use.
 | Stable genus-zero curves $\overline{\mathcal M}_{0,N}$ with universal curves | `AlgebraicGeometry/Curves/StableCurve/` | *Stable curves* |
 | Negative gradient flow of a function for a smooth metric; the Morse–Smale condition for it | `SymplecticGeometry.negGradientFlow` (`Geometry/Manifold/Morse/Gradient/Basic.lean`), `SymplecticGeometry.IsMorseSmaleGradient` (`Geometry/Manifold/Morse/Gradient/MorseSmale.lean`) | *Hamiltonian Floer cohomology* |
 | Orientation line of a module over an ordered commutative ring, with coefficients in a ring | `TauCeti.orientationLine` (`LinearAlgebra/Orientation/Line.lean`) | Tau Ceti |
-| Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*): `SymplecticGeometry.IsDomainWithBoundary`, `IsDomainWithCorners` (`Geometry/Manifold/Domain/Basic.lean`), `SymplecticGeometry.ContMDiffNear` (`Geometry/Manifold/Complex/Domain/Holomorphic.lean`) | *Stein domains* |
+| Complex manifold with boundary or corners, and its smooth and holomorphic functions | a closed subset of a boundaryless complex manifold, with functions on a neighbourhood (see *Blowups, sums and Donaldson hypersurfaces*): `SymplecticGeometry.IsDomainWithBoundary`, `IsDomainWithCorners` (`Geometry/Manifold/Domain/Basic.lean`), `SymplecticGeometry.ContMDiffNear` (`Geometry/Manifold/ContMDiff/Near.lean`) | *Stein domains* |
 | Stein domain; the two deformation relations, for Stein and for Weinstein domains; the Weinstein domain $\mathcal W(V,\phi)$ | `Geometry/Manifold/Complex/SteinDomain/`, `Geometry/Symplectic/Weinstein/Deformation.lean`, `Geometry/Symplectic/Weinstein/OfSteinDomain.lean` | *Stein domains* |
 
 ### Standard model: the definitions and their API
@@ -4558,7 +4558,7 @@ are about, and the two deformation relations in which they are stated.
   half-space embedded onto a domain with boundary, from Tau Ceti's charts
   on a regular sublevel, `TauCeti.scalarRegularSublevelChartedSpace` in
   `Geometry/Manifold/RegularValue/Scalar/Sublevel/Basic.lean`),
-  `Geometry/Manifold/Complex/Domain/Holomorphic.lean`
+  `Geometry/Manifold/ContMDiff/Near.lean`
   (smooth and holomorphic functions on a domain, as functions on a
   neighbourhood; a theorem that a function smooth on the embedded manifold
   with boundary has such an extension, so that the plan's smooth functions
