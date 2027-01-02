@@ -61,18 +61,19 @@ restriction of `F` to `q⁻¹ U`, to the sheaf of invariant sections of the push
 -/
 noncomputable def invariantPushforwardNestedRestrictIso :
     (Opens.relativeSheafEquivalence h).functor.obj
-        (((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).restrict _
-          (mapsTo_map_obj_of_apply_eq _ (restrictPreimage_restrictAction_apply q hq U)
+        (((e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U)).restrictOpen _
+          (mapsTo_map_obj_of_apply_eq _ (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U)
             (Opens.relativeOpen h))).invariantPushforward
           ((Opens.relativeOpen h).ofHomRestrictPreimage (U.ofHomRestrictPreimage q))
-          (restrictPreimage_restrictAction_apply _ (restrictPreimage_restrictAction_apply q hq U)
+          (Opens.ofHomRestrictPreimage_restrictAction_apply _
+            (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U)
             (Opens.relativeOpen h))) ≅
-      (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforward
-        (U'.ofHomRestrictPreimage q) (restrictPreimage_restrictAction_apply q hq U') :=
+      (e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforward
+        (U'.ofHomRestrictPreimage q) (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U') :=
   (Opens.relativeSheafEquivalence h).functor.mapIso
       (invariantPushforwardRestrictRelativeOpenIso e hq h) ≪≫
-    (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso h
-      (comp_apply_eq_of_apply_eq (restrictPreimage_restrictAction_apply q hq U') _)
+    (e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso h
+      (comp_apply_eq_of_apply_eq (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U') _)
       (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
 /-- The isomorphism `invariantPushforwardNestedRestrictIso` is the image under the functor of
@@ -82,8 +83,9 @@ theorem invariantPushforwardNestedRestrictIso_def :
     invariantPushforwardNestedRestrictIso e hq h =
       (Opens.relativeSheafEquivalence h).functor.mapIso
           (invariantPushforwardRestrictRelativeOpenIso e hq h) ≪≫
-        (e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso h
-          (comp_apply_eq_of_apply_eq (restrictPreimage_restrictAction_apply q hq U') _)
+        (e.restrictOpen _
+          (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso h
+          (comp_apply_eq_of_apply_eq (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U') _)
           (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]) :=
   (rfl)
 
@@ -98,59 +100,63 @@ of `D` under the two equal maps from `W''` to the relative open, and read in the
 `TopCat.Sheaf.pullbackCompIsoOfComm`. -/
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardNestedRestrictIso_inv_app_apply
     (D : Opens U')
-    (t : ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforward
-        (U'.ofHomRestrictPreimage q) (restrictPreimage_restrictAction_apply q hq U')).obj.obj
+    (t : ((e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforward
+        (U'.ofHomRestrictPreimage q)
+          (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U')).obj.obj
           (op D)) :
-    (((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).restrict _
-        (mapsTo_map_obj_of_apply_eq _ (restrictPreimage_restrictAction_apply q hq U)
+    (((e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U)).restrictOpen _
+        (mapsTo_map_obj_of_apply_eq _ (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U)
           (Opens.relativeOpen h))).invariantPushforwardObjEquiv
         ((Opens.relativeOpen h).ofHomRestrictPreimage (U.ofHomRestrictPreimage q))
-        (restrictPreimage_restrictAction_apply _ (restrictPreimage_restrictAction_apply q hq U)
+        (Opens.ofHomRestrictPreimage_restrictAction_apply _
+          (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U)
           (Opens.relativeOpen h)) ((Opens.map (Opens.relativeOpenIso h).hom).obj D)
         ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom
-            (((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U)).restrict _
-              (mapsTo_map_obj_of_apply_eq _ (restrictPreimage_restrictAction_apply q hq U)
+            (((e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U)).restrictOpen _
+              (mapsTo_map_obj_of_apply_eq _
+                (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U)
                 (Opens.relativeOpen h))).invariantPushforward
               ((Opens.relativeOpen h).ofHomRestrictPreimage (U.ofHomRestrictPreimage q))
-              (restrictPreimage_restrictAction_apply _
-                (restrictPreimage_restrictAction_apply q hq U) (Opens.relativeOpen h))) D).hom
+              (Opens.ofHomRestrictPreimage_restrictAction_apply _
+                (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U)
+                  (Opens.relativeOpen h))) D).hom
           ((invariantPushforwardNestedRestrictIso e hq h).inv.hom.app (op D) t))).val =
       ((Sheaf.pullbackCompIsoOfComm _
-          (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm).inv.app F).hom.app
+          (Opens.preimageRelativeOpenIso_hom_comp_ofHomVal q h).symm).inv.app F).hom.app
         (op ((Opens.map ((Opens.relativeOpen h).ofHomRestrictPreimage
           (U.ofHomRestrictPreimage q))).obj ((Opens.map (Opens.relativeOpenIso h).hom).obj D)))
         (((Sheaf.pullback _ (Opens.preimageRelativeOpenIso q h).hom).obj
-            ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
-              ((Opens.map q).obj U' : Set Y)))).obj F)).obj.map
+            ((Sheaf.pullback _ ((Opens.map q).obj U').ofHomVal).obj F)).obj.map
           (eqToHom (by
             -- the preimage of `D` under a composite is the iterated preimage by definition
             rw [←
               Opens.preimageRelativeOpenIso_hom_comp_ofHomRestrictPreimage_comp_relativeOpenIso_inv]
             rfl))
           ((Sheaf.pullbackPushforwardUnit (Opens.preimageRelativeOpenIso q h).hom
-              ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
-                ((Opens.map q).obj U' : Set Y)))).obj F)).app
+              ((Sheaf.pullback _ ((Opens.map q).obj U').ofHomVal).obj F)).app
               (op ((Opens.map (U'.ofHomRestrictPreimage q ≫ (Opens.relativeOpenIso h).inv)).obj
                 ((Opens.map (Opens.relativeOpenIso h).hom).obj D)))
-            (((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
-                ((Opens.map q).obj U' : Set Y)))).obj F).obj.map
+            (((Sheaf.pullback _ ((Opens.map q).obj U').ofHomVal).obj F).obj.map
               (eqToHom (by
                 rw [← Opens.map_comp_obj, Category.assoc, Iso.inv_hom_id, Category.comp_id]))
-              ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardObjEquiv
-                (U'.ofHomRestrictPreimage q) (restrictPreimage_restrictAction_apply q hq U') D
+              ((e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardObjEquiv
+                (U'.ofHomRestrictPreimage q)
+                  (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U') D
                 t).val))) := by
   -- the section over the relative open to which the inverse of
   -- `invariantPushforwardRelativeOpenIso` sends `t`
-  set x := ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso
-    h (comp_apply_eq_of_apply_eq (restrictPreimage_restrictAction_apply q hq U') _)
+  set x := ((e.restrictOpen _
+    (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforwardRelativeOpenIso
+    h (comp_apply_eq_of_apply_eq (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U') _)
     (by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id])).inv.hom.app (op D) t
   have key :=
     coe_invariantPushforwardObjEquiv_invariantPushforwardRestrictRelativeOpenIso_inv_app_apply
       e hq h ((Opens.map (Opens.relativeOpenIso h).hom).obj D)
       ((Sheaf.pushforwardObjObjIso (Opens.relativeOpenIso h).hom
-        ((e.restrict _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforward
+        ((e.restrictOpen _ (mapsTo_map_obj_of_apply_eq q hq U')).invariantPushforward
           (U'.ofHomRestrictPreimage q ≫ (Opens.relativeOpenIso h).inv)
-          (comp_apply_eq_of_apply_eq (restrictPreimage_restrictAction_apply q hq U') _)) D).hom x)
+          (comp_apply_eq_of_apply_eq
+            (Opens.ofHomRestrictPreimage_restrictAction_apply q hq U') _)) D).hom x)
   rw [coe_invariantPushforwardObjEquiv_invariantPushforwardRelativeOpenIso_inv_app_apply] at key
   rw [invariantPushforwardNestedRestrictIso_def, Iso.trans_inv,
     ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
