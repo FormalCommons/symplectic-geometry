@@ -74,6 +74,9 @@ both subspaces are empty, it commutes with the maps to $H_0$, by the naturality 
   the augmentation of a `0`-chain of $B(Y)$ is that of its homology class; and
   `SymplecticGeometry.circleChains.baseChainsAugmentation_extendXIso_inv_extendMap_f`, the same
   for a `0`-chain read in a degree of an extension of the singular chains.
+* `baseChainsAugmentation_extendXIso_inv_extendXIso_inv_singularChainComplexπ_f`: the same for a
+  `0`-chain of $B(Y)$ sent to the relative chains and then through the isomorphisms of the two
+  extensions.
 * `SymplecticGeometry.circleChains.exists_d_eq_sub_smul_baseChainsPointClass`: when $B(Y)$ is path
   connected, `x - ε(x) • [b]` is a boundary for every `x` of degree $-1$ and every point `b`.
 * `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChains_map_f`: point classes are
@@ -443,6 +446,48 @@ theorem baseChainsAugmentation_extendXIso_inv_extendMap_f [IsEmpty (forget.obj P
   -- The two sides differ in how they write the singular chains of $B(Y)$ and its homology, which
   -- agree by definition, and in a cast along `baseChains_obj`, which holds by `rfl`.
   exact this
+
+/-- The augmentation of a singular `0`-chain `z` of $B(Y)$, sent to the relative chains of the
+Borel pair, read in degree `m` of their extension along `ComplexShape.embeddingDownAdd 2` and then
+in `(baseChains R).obj P` in degree `-1`, is the augmentation of the homology class of `z`. -/
+theorem baseChainsAugmentation_extendXIso_inv_extendXIso_inv_singularChainComplexπ_f
+    [IsEmpty (forget.obj P).snd] {m : ℕ}
+    (hm : (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))).f 0 = m)
+    (h : (ComplexShape.embeddingUpIntLE 1).f m = -1)
+    (z : ((singularChains R).obj (base.obj P).fst).X 0) :
+    baseChainsAugmentation R P
+      (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        (base.obj P)).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+          |>.extendXIso (ComplexShape.embeddingUpIntLE 1) h).inv
+        (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+          (base.obj P)).extendXIso
+            (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))) hm).inv
+          ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} R)
+              (base.obj P) (ModuleCat.of R R)).symm).f 0
+            (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 z)))) =
+      (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).cycles₀Iso.inv ≫
+        ((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).homologyπ 0 ≫
+          (TopCat.toSSet.obj (base.obj P).fst).homology₀ε (ModuleCat.of R R)) z := by
+  have key := baseChainsAugmentation_extendXIso_inv_extendMap_f (R := R) (P := P) m
+    ((ComplexShape.embeddingDownAdd_f _ 0).symm.trans hm) h
+    ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).extendXIso
+      (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))) hm).inv z)
+  rw [comp_f, extendMap_f _ _ hm, extendMap_f _ _ hm, Category.assoc, Category.assoc,
+    Iso.inv_hom_id_assoc] at key
+  -- The right side of `key` applies the isomorphism of the extension and then its inverse, with
+  -- the equation of indices proved in two ways; `rw` does not match that pair.
+  erw [Iso.inv_hom_id_apply] at key
+  refine Eq.trans ?_ key
+  congr 2
+  exact (ConcreteCategory.congr_hom (Iso.inv_hom_id_assoc
+    (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).extendXIso
+      (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))) hm)
+    (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} R)
+        (base.obj P) (ModuleCat.of R R)).symm).f 0 ≫
+      ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+        (ModuleCat.of R R)).obj (base.obj P)).extendXIso
+          (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))) hm).inv)) z).symm
 
 /-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
 point, `TauCeti.singularHomology₀Section`. -/

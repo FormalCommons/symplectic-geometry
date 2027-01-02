@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToCircleChains.Carrier.Chain
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle.Degree
 import SymplecticGeometry.AlgebraicTopology.Singular.PointChains
 
@@ -42,6 +43,13 @@ compares the image of the fibre cycle with the class of the point $\pi(v)$. So t
 under `toCircleChains` followed by the comparison map is `baseChainsPointClass R P π(v) 1` up
 to a boundary.
 
+This brings the comparison back to the simplex. The image of `g` under `toCircleChains` followed
+by `thomComparison` is the push-forward along $k_g$ of the carrier chain $c_g$
+(`SymplecticGeometry.CircleMFSet.thomComparison_app_f_toCircleChains_f_chainsLof`), and
+$c_g = a\,\iota_0$ for the identity simplex $\iota_0$ of $\Delta^0$ and some $a \in R$. The
+augmentation `SymplecticGeometry.circleChains.baseChainsAugmentation` vanishes on boundaries, is
+`1` on the class of a point and $a$ on the push-forward of $a\,\iota_0$, so $a = 1$.
+
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.exists_d_eq_toCircleChains_f_chainsLof_sub_fibreCycle`: the image
@@ -51,6 +59,9 @@ to a boundary.
   with `complexCircleOrientation` and an empty subspace, the image of such a generator under
   `toCircleChains` followed by `thomComparison` is the class of the point $\pi(v)$ of $B(X)$ up
   to a boundary.
+* `SymplecticGeometry.CircleMFSet.toCircleChainsCarrier_complexCircleOrientation_zero`: in that
+  case the carrier chain of the generator is the identity simplex of $\Delta^0$ with
+  coefficient `1`.
 
 ## References
 
@@ -362,6 +373,53 @@ theorem exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation
   refine ⟨((circleChains.thomComparison R).app P).f (-2) x + y, ?_⟩
   rw [map_add, hy, HomologicalComplex.Hom.comm_apply, hx, map_sub]
   abel
+
+
+/-- **The carrier chain of a generator of degree `0` is the point** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. For a circle pair `P` with empty subspace and a generator `g = (f, σ)` of degree
+`0` of the equivariant chains of `simplicial hE`, the carrier chain
+`toCircleChainsCarrier P R e τ hτ complexCircleOrientation f σ`, a singular `0`-chain of
+$\Delta^0$, is the identity simplex `MFSet.identitySimplex 0` with coefficient `1`.
+
+Every `0`-chain of $\Delta^0$ is `a` times that simplex. Its push-forward along $k_g$ is the image
+of `g` under `toCircleChains` followed by `thomComparison`
+(`thomComparison_app_f_toCircleChains_f_chainsLof`), which differs from the class of a point by a
+boundary
+(`exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation_f_chainsLof_sub`);
+applying the augmentation `circleChains.baseChainsAugmentation`, zero on boundaries and `1` on a
+point, gives `a = 1`. -/
+theorem toCircleChainsCarrier_complexCircleOrientation_zero
+    [IsEmpty (CirclePair.forget.obj P).snd]
+    (f : C(PLCell.simplex.{0} 0, orbitRel.Quotient Circle E))
+    (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj ⟨⟨0⟩, f⟩) :
+    toCircleChainsCarrier P R e τ hτ circleChains.complexCircleOrientation f σ =
+      simplexChain (MFSet.identitySimplex 0) 1 := by
+  obtain ⟨a, hc⟩ : ∃ a : R, toCircleChainsCarrier P R e τ hτ circleChains.complexCircleOrientation
+      f σ = simplexChain (MFSet.identitySimplex 0) a :=
+    ⟨_, (eq_smul_pointSingularChain _).trans (simplexChain_eq_smul_pointSingularChain R _ _ _).symm⟩
+  rw [hc]
+  congr 1
+  obtain ⟨y, hy⟩ :=
+    exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation_f_chainsLof_sub
+      P R e τ hτ f σ
+  have h1 := congrArg (circleChains.baseChainsAugmentation R P) hy
+  rw [circleChains.d_comp_baseChainsAugmentation_apply, map_sub,
+    circleChains.baseChainsPointClass_comp_baseChainsAugmentation_apply] at h1
+  have hx := thomComparison_app_f_toCircleChains_f_chainsLof P R e τ hτ
+    circleChains.complexCircleOrientation 0 (p := -1) rfl rfl f σ 1
+  rw [hx, one_smul,
+    circleChains.baseChainsAugmentation_extendXIso_inv_extendXIso_inv_singularChainComplexπ_f, hc,
+    singularChains_map_f_simplexChain] at h1
+  -- The augmentation of the chain of a simplex with coefficient `a` is `a`.
+  have hε := ConcreteCategory.congr_hom
+    (SSet.ιChainComplex_cycles₀Iso_inv_homologyπ_assoc (R := ModuleCat.of R R)
+      ((TopCat.toSSet.map (TopCat.ofHom (Y := (circleBorel.base.obj P).fst)
+        ((pairSectionBorelFamilyHom P e).app _ σ))).app _ (MFSet.identitySimplex 0))
+      ((TopCat.toSSet.obj (circleBorel.base.obj P).fst).homology₀ε (ModuleCat.of R R))) a
+  rw [SSet.ιHomology₀_homology₀ε] at hε
+  -- `simplexChain` unfolds to `SSet.ιChainComplex` applied to `a`, which `rw` does not see.
+  erw [hε] at h1
+  exact sub_eq_zero.1 h1.symm
 
 end CircleMFSet
 
