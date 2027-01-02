@@ -242,9 +242,7 @@ theorem w1pRestrictSeminorm_cylinderCore_eq_of_sobolevEvalL {u u' : SobolevProdu
       CylinderSobolev.W1p.restrictSeminorm F r ((0 : x.GluingParam).cylinderCore ρ₀ i)
         (u'.1 i) :=
   CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype
-    ((0 : x.GluingParam).measurableSet_cylinderCore ρ₀ i).nullMeasurableSet (φ := fun q ↦
-      Real.exp (κ q.val.1) • ((Φ i).toEquiv q).symm
-        ((0 : x.GluingParam).cylinderCoreSection hr ρ₀ i ξ q))
+    ((0 : x.GluingParam).measurableSet_cylinderCore ρ₀ i).nullMeasurableSet
     (fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i hξ)
     (fst_ae_eq_cylinderCoreSection_of_sobolevEvalL hr hrt i hξ')
 

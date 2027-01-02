@@ -105,11 +105,11 @@ theorem W1p.restrictSeminorm_eq_of_fst_ae_eq [CompleteSpace V] {s : Set (ℝ × 
 measurable set `s` with one function `φ` defined on `s` only have the same `W^{1,p}` seminorm
 on `s`. -/
 theorem W1p.restrictSeminorm_eq_of_fst_ae_eq_subtype [CompleteSpace V] {s : Set (ℝ × ℝ)}
-    (hs : NullMeasurableSet s stripMeasure) {ζ ζ' : W1p V p} {φ : s → V}
+    (hs : NullMeasurableSet s stripMeasure) {ζ ζ' : W1p V p} {φ : ∀ q, q ∈ s → V}
     (hζ : ∀ᵐ q ∂stripMeasure.restrict s, ∀ hq : q ∈ s,
-      ((ζ : Lp (V × V × V) p stripMeasure) q).1 = φ ⟨q, hq⟩)
+      ((ζ : Lp (V × V × V) p stripMeasure) q).1 = φ q hq)
     (hζ' : ∀ᵐ q ∂stripMeasure.restrict s, ∀ hq : q ∈ s,
-      ((ζ' : Lp (V × V × V) p stripMeasure) q).1 = φ ⟨q, hq⟩) :
+      ((ζ' : Lp (V × V × V) p stripMeasure) q).1 = φ q hq) :
     W1p.restrictSeminorm V p s ζ = W1p.restrictSeminorm V p s ζ' := by
   refine W1p.restrictSeminorm_eq_of_fst_ae_eq
     (φ := fun q ↦ ((ζ : Lp (V × V × V) p stripMeasure) q).1) (ae_of_all _ fun _ ↦ rfl) ?_

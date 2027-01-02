@@ -71,8 +71,9 @@ theorem restrictSeminorm_eq_of_ae_eq {s : Set α} {f f' : Lp F p μ} {φ : α �
 /-- Two elements of `Lp F p μ` that agree almost everywhere on a null measurable set `s` with one
 function `φ` defined on `s` only have the same `Lᵖ` seminorm on `s`. -/
 theorem restrictSeminorm_eq_of_ae_eq_subtype {s : Set α} (hs : NullMeasurableSet s μ)
-    {f f' : Lp F p μ} {φ : s → F} (hf : ∀ᵐ x ∂μ.restrict s, ∀ hx : x ∈ s, f x = φ ⟨x, hx⟩)
-    (hf' : ∀ᵐ x ∂μ.restrict s, ∀ hx : x ∈ s, f' x = φ ⟨x, hx⟩) :
+    {f f' : Lp F p μ} {φ : ∀ x, x ∈ s → F}
+    (hf : ∀ᵐ x ∂μ.restrict s, ∀ hx : x ∈ s, f x = φ x hx)
+    (hf' : ∀ᵐ x ∂μ.restrict s, ∀ hx : x ∈ s, f' x = φ x hx) :
     restrictSeminorm 𝕜 s f = restrictSeminorm 𝕜 s f' := by
   refine restrictSeminorm_congr 𝕜 ?_
   filter_upwards [hf, hf', ae_restrict_mem₀ hs] with x h h' hx
