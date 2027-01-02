@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
+import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 import TauCeti.Algebra.Homology.DerivedCategory.MappingCone
 import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
@@ -34,7 +35,7 @@ inclusion as the unit circle bundle (`circleBorel.sphereBundleComplIncl`).
   Mathlib's `CochainComplex.mappingCone.mapOfHomotopy`, is a quasi-isomorphism by Tau Ceti's
   `CochainComplex.mappingCone.quasiIso_mapOfHomotopy`. Since the subspaces are empty, the absolute
   chains of $E(Y)$ and $L$ are identified with the relative chains of their pairs by the inverse of
-  the quotient map (Mathlib's `SSetPair.isIso_chainComplexπ`).
+  the quotient map (`TopPair.singularChainsIsoOfIsEmpty`).
 * The cone of $\iota$ maps to the base by zero on $C_\bullet(L_0)$ and by `thomCapMap` on
   $C_\bullet(L)$. This map factors through the cokernel of $\iota$, the relative chains of Tau
   Ceti's Thom pair $(L, L_0)$, by the short exact sequence of that pair
@@ -139,12 +140,12 @@ private theorem thomShortComplex_shortExact : (thomShortComplex R P).ShortExact 
   refine ShortComplex.shortExact_of_iso ?_
     ((thomPair (ULift.{u} ℂ) (lineBundle P)).shortExact_singularChainComplexShortComplex
       (ModuleCat.of R R))
-  -- The ascription elaborates `asIso` before unifying with the middle object of the sequence,
-  -- so that instance search sees the quotient map itself.
   refine ShortComplex.isoMk (Iso.refl _)
-    (asIso ((lineBundlePair.obj P).singularChainComplexπ (ModuleCat.of R R)) :) (Iso.refl _) ?_ ?_
-  · exact Category.id_comp _
-  · exact (TopPair.singularChainComplexπ_comp_singularChainComplexMap_of_fst_eq_id
+    ((lineBundlePair.obj P).singularChainsIsoOfIsEmpty (ModuleCat.of R R)) (Iso.refl _) ?_ ?_
+  · rw [TopPair.singularChainsIsoOfIsEmpty_hom]
+    exact Category.id_comp _
+  · rw [TopPair.singularChainsIsoOfIsEmpty_hom]
+    exact (TopPair.singularChainComplexπ_comp_singularChainComplexMap_of_fst_eq_id
       (ModuleCat.of R R) (lineBundlePairToThomPair P) (lineBundlePairToThomPair_fst P)).trans
       (Category.comp_id _).symm
 
@@ -230,7 +231,7 @@ private def totalComplMap :
       (TopCat.toSSet.obj (thomPair (ULift.{u} ℂ) (lineBundle P)).snd).chainComplex
         (ModuleCat.of R R) :=
   eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
-    inv ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)) ≫
+    ((forget.obj (total.obj P)).singularChainsIsoOfIsEmpty (ModuleCat.of R R)).inv ≫
     SSet.chainComplexMap (TopCat.toSSet.map (sphereBundleComplIncl P)) (ModuleCat.of R R)
 
 private theorem quasiIso_totalComplMap : QuasiIso (totalComplMap R P) :=
@@ -252,9 +253,12 @@ private theorem totalComplMap_comp_complChainMap :
     refine (Functor.map_comp _ _ _).symm.trans ?_
     exact congrArg _ ((sphereBundleComplIncl_comp_map P).trans (sphereBundleIncl_app_fst P).symm)
   rw [totalComplMap, complChainMap, Category.assoc]
-  refine congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans ((IsIso.inv_comp_eq _).2 ?_))
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans
-    (TopPair.singularChainComplexπ_pair_naturality _ _))
+  refine congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans ?_)
+  -- `h` and the naturality of `TopPair.singularChainsIsoOfIsEmpty`, whose map of singular chains
+  -- is `SSet.chainComplexMap` only up to unfolding `singularChainComplexFunctor`, so the two are
+  -- composed as terms.
+  exact (congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h))).trans
+    (TopPair.singularChainsIsoOfIsEmpty_inv_comp_map_comp_singularChainComplexπ _)
 
 /-- The square of the zero section and the inclusion of $E(Y)$ into the complement of the zero
 section commutes up to the chain homotopy of `sphereBundleHomotopy`. -/
