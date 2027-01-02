@@ -56,7 +56,8 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.isCompact_fibre`: the fibre
   `{f₀ ≤ 0}` is compact.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre`: in positive
-  dimension, the fibre `{f₀ ≤ 0}` is a Weinstein domain, by
+  dimension, the fibre `{f₀ ≤ 0}` is a compact space and a Weinstein domain, by
+  `SymplecticGeometry.IsWeinsteinStructure.compactSpace_sublevel` and
   `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel` at the
   regular value `0`.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.of_isEmpty`: with no vanishing
@@ -349,10 +350,11 @@ variable {M₀ : Type*} [TopologicalSpace M₀]
 fibre has positive dimension `2 (k + 1)`, the fibre `{f₀ ≤ 0}`, a manifold with boundary for
 Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace` at the regular value `0`, with the
 pull-back of `ω₀` along the inclusion `ι`, the pull-back `x ↦ (dι_x)⁻¹ (X₀ x)` of `X₀`, the
-restriction of `f₀` and the level `0`, is a compact Weinstein domain of dimension `2 (k + 1)`.
+restriction of `f₀` and the level `0`, is a Weinstein domain of dimension `2 (k + 1)`; and the
+fibre, as a subtype, is a compact space.
 
 Milestone: *Abstract Weinstein Lefschetz fibration* (`38Z5X`, `1JFZD@1`), the fibre in positive
-dimension is a Weinstein domain. -/
+dimension is a compact Weinstein domain. -/
 theorem IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre
     (hF : IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ L) :
     letI := scalarRegularSublevelChartedSpace
@@ -361,14 +363,15 @@ theorem IsAbstractWeinsteinLefschetzFibration.isWeinsteinDomain_fibre
     haveI := isManifold_scalarRegularSublevel hF.isRegularValue
       (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1) (by simp)
       hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff
-    IsWeinsteinDomain
+    CompactSpace {x | f₀ x ≤ 0} ∧ IsWeinsteinDomain
       (SmoothForm.mpullback Subtype.val (contMDiff_subtypeVal_scalarRegularSublevel
         hF.isRegularValue (finrank_euclideanSpace_fin.trans (by ring) : _ = 2 * k + 1 + 1)
         (by simp) hF.isWeinsteinStructure.isGeneralizedMorse.contMDiff) ω₀)
       (VectorField.mpullback (𝓡∂ (2 * k + 1 + 1)) 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * (k + 1))))
         Subtype.val X₀)
       (fun x : {x | f₀ x ≤ 0} ↦ f₀ x) 0 :=
-  hF.isWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel _ hF.isRegularValue
+  ⟨hF.isWeinsteinStructure.compactSpace_sublevel 0,
+    hF.isWeinsteinStructure.isWeinsteinDomain_scalarRegularSublevel _ hF.isRegularValue⟩
 
 end Fibre
 
