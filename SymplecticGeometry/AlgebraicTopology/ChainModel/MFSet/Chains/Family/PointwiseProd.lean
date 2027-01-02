@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Map
+public import SymplecticGeometry.Logic.Basic
 
 /-!
 # The pointwise product of two families over an MF-set
@@ -31,34 +32,19 @@ a linear map out of the chains of the product read both at once.
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.Family.prod_cast_fst`, `SymplecticGeometry.MFSet.Family.prod_cast_snd`:
-  casting a pair along an equality of indices casts its components.
+* `SymplecticGeometry.MFSet.Family.prod_hom_ext`: a morphism into the pointwise product is
+  determined by its composites with the two projections.
+* `SymplecticGeometry.MFSet.Family.comp_prodLift`: composing with the morphism given by two
+  morphisms composes each of them.
 -/
 
 public section
 
 namespace SymplecticGeometry.MFSet.Family
 
-universe u v v' v''
+universe u v v' v'' v'''
 
 variable {Y : MFSet.{u}} (F : Family.{u, v} Y) (G : Family.{u, v'} Y)
-
-/-- The first component of a pair cast along an equality of indices is the cast of its first
-component. It is stated before `SymplecticGeometry.MFSet.Family.prod`, whose laws it proves; the
-types of the product are the products of types of this statement. -/
-theorem prod_cast_fst {i j : Y.ι} (h : i = j) (x : F.obj i × G.obj i) :
-    (_root_.cast (congrArg (fun k => F.obj k × G.obj k) h) x).1 =
-      _root_.cast (congrArg F.obj h) x.1 := by
-  subst h
-  rfl
-
-/-- The second component of a pair cast along an equality of indices is the cast of its second
-component, as `SymplecticGeometry.MFSet.Family.prod_cast_fst`. -/
-theorem prod_cast_snd {i j : Y.ι} (h : i = j) (x : F.obj i × G.obj i) :
-    (_root_.cast (congrArg (fun k => F.obj k × G.obj k) h) x).2 =
-      _root_.cast (congrArg G.obj h) x.2 := by
-  subst h
-  rfl
 
 /-- The **pointwise product** of two families `F` and `G` over an MF-set `Y`: over an index `i`,
 the pairs of an element of `F.obj i` and an element of `G.obj i`, with the restrictions of `F`
@@ -71,11 +57,11 @@ def prod : Family.{u, max v v'} Y where
   obj i := F.obj i × G.obj i
   res i t x := (F.res i t x.1, G.res i t x.2)
   cast_res_top i x := Prod.ext
-    ((prod_cast_fst F G (Y.faceIdx_top i) _).trans (F.cast_res_top i x.1))
-    ((prod_cast_snd F G (Y.faceIdx_top i) _).trans (G.cast_res_top i x.2))
+    ((Prod.fst_cast (Y.faceIdx_top i) _).trans (F.cast_res_top i x.1))
+    ((Prod.snd_cast (Y.faceIdx_top i) _).trans (G.cast_res_top i x.2))
   cast_res_res i s t x := Prod.ext
-    ((prod_cast_fst F G (Y.faceIdx_faceIdx i s t) _).trans (F.cast_res_res i s t x.1))
-    ((prod_cast_snd F G (Y.faceIdx_faceIdx i s t) _).trans (G.cast_res_res i s t x.2))
+    ((Prod.fst_cast (Y.faceIdx_faceIdx i s t) _).trans (F.cast_res_res i s t x.1))
+    ((Prod.snd_cast (Y.faceIdx_faceIdx i s t) _).trans (G.cast_res_res i s t x.2))
 
 /-- The type of the pointwise product over an index is the product of the types of the two
 families over that index. -/
@@ -134,6 +120,21 @@ theorem prodLift_comp_prodFst (φ : H.Hom F) (ψ : H.Hom G) :
 theorem prodLift_comp_prodSnd (φ : H.Hom F) (ψ : H.Hom G) :
     (prodLift φ ψ).comp (prodSnd F G) = ψ :=
   Hom.ext fun _ _ => by rw [Hom.comp_app, prodSnd_app, prodLift_app]
+
+/-- Two morphisms into the pointwise product are equal when their composites with each of the
+two projections are equal. -/
+theorem prod_hom_ext {φ ψ : H.Hom (F.prod G)}
+    (h₁ : φ.comp (prodFst F G) = ψ.comp (prodFst F G))
+    (h₂ : φ.comp (prodSnd F G) = ψ.comp (prodSnd F G)) : φ = ψ :=
+  Hom.ext fun i x => Prod.ext
+    (by simpa using congrArg (fun χ : H.Hom F => χ.app i x) h₁)
+    (by simpa using congrArg (fun χ : H.Hom G => χ.app i x) h₂)
+
+/-- Composing a morphism `χ` with the morphism into the pointwise product given by `φ` and `ψ`
+gives the morphism given by the composites of `χ` with `φ` and with `ψ`. -/
+theorem comp_prodLift {K : Family.{u, v'''} Y} (χ : K.Hom H) (φ : H.Hom F) (ψ : H.Hom G) :
+    χ.comp (prodLift φ ψ) = prodLift (χ.comp φ) (χ.comp ψ) :=
+  prod_hom_ext (by simp) (by simp)
 
 end SymplecticGeometry.MFSet.Family
 
