@@ -104,11 +104,11 @@ theorem singularChains_map_lineBundleModelThomCap_apply
       (lineBundleModelThomCap P R e σ m).hom
         ((((singularChains R).map (TopCat.ofHom φ)).f (m + 2)).hom x) := by
   -- `ρ` and `φ` as maps of pairs with empty subspaces.
-  let ρp : TopPair.ofSubset (X := TopCat.of (Y.base.cell j × ℂ)) (∅ : Set (Y.base.cell j × ℂ)) ⟶
-      TopPair.ofSubset (X := TopCat.of (Y.base.cell i × ℂ)) (∅ : Set (Y.base.cell i × ℂ)) :=
+  let ρp : TopPair.ofSubsetEmpty (Y.base.cell j × ℂ) ⟶
+      TopPair.ofSubsetEmpty (Y.base.cell i × ℂ) :=
     TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _)
-  let φp : TopPair.ofSubset (X := TopCat.of (Y.base.cell j)) (∅ : Set (Y.base.cell j)) ⟶
-      TopPair.ofSubset (X := TopCat.of (Y.base.cell i)) (∅ : Set (Y.base.cell i)) :=
+  let φp : TopPair.ofSubsetEmpty (Y.base.cell j) ⟶
+      TopPair.ofSubsetEmpty (Y.base.cell i) :=
     TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)
   -- The cap product is natural along `ρ` over `φ`.
   have hnat := congr_hom
@@ -134,7 +134,7 @@ theorem singularChains_map_lineBundleModelThomCap_apply
   -- The inverse of `TopPair.singularChainsIsoOfIsEmpty` followed by the pushforward along `φ` is
   -- the map of relative chains of `φp` followed by the inverse.
   refine (TopPair.singularChainsIsoOfIsEmpty_inv_f_singularChainComplexπ_f_apply
-    (P := TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i)))) _).symm.trans ?_
+    (P := TopPair.ofSubsetEmpty (Y.base.cell i)) _).symm.trans ?_
   rw [← TopPair.ofSubsetMap_fst (TopCat.ofHom φ) (Set.mapsTo_empty _ _),
     TopPair.singularChainComplexπ_f_singularChains_map_f_singularChainsIsoOfIsEmpty_inv_f_apply φp,
     TopPair.ofSubsetMap_fst]
