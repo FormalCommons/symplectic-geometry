@@ -4088,10 +4088,36 @@ GinzburgGurel2016, Weinstein1991.
   and the signs of the stratified complex are those of Mathlib's total
   complex. A datum of the plan gives one of the library by forgetting the
   parities, with the signs of condition 3 changed as *Signs in condition 3
-  of cell-like stratified atlases without parity* says. Pardon's convention and the library's differ by a sign that
-  depends only on $\dim s$ and the degree of a cochain of the piece of $s$;
-  such a change of sign is an isomorphism of complexes, so the
-  quasi-isomorphism of `QHR06@1` holds for both. For the stratified relative
+  of cell-like stratified atlases without parity* says. The two conventions
+  give the same sign. In Pardon's convention `signconventions` (labels of the
+  TeX source) the $\mathbb Z/2$-grading of a complex need not be its
+  $\mathbb Z$-grading mod 2. By his definition `CSTcomplexdef`, a
+  cochain of degree $q$ of a partial complex of $s$ is a chain of degree
+  $\dim s+\dim E_A-q$ with coefficients in $\mathfrak o_{E_A}^\vee$, of
+  parity $\dim E_A$ (definition `manordef`), so it has parity
+  $q+\dim s$. The piece of $s$ is the homotopy colimit of the partial
+  complexes (`Ccomplexdef`, built with `homotopycolimit`): in its degree
+  $q$, the summand of a flag of length $p$ is a partial complex in degree
+  $q+p$, and the flag has parity $p$, since the differential is odd. So a
+  cochain of degree $q$ of the piece of $s$ has parity $q+\dim s$ too. The
+  Koszul sign of the odd coboundary, written to the
+  right, on the stratum term out of it is therefore $(-1)^{q+\dim s}$; the
+  internal differential, tensored with the identity of $\mathfrak o_s$, gets
+  no sign. The library's differential on the piece of $s$ is the
+  differential of the piece plus the stratum maps, with no further sign
+  (`stratifiedVirtualComplexι_d`), and in degree $q$ the stratum map is
+  $(-1)^{q-\dim s}$ times the map induced by the inclusion of closed strata,
+  the sign of Tau Ceti's reindexing of the virtual complex: the untwisted
+  stratum map factors through the pushforward of that reindexing
+  (`virtualComplexStratumMap_eq_virtualComplexIicInclusion`, with
+  `stratumVirtualComplexMap_app_f` for the coboundary), and Lean states the
+  sign of that pushforward in each degree
+  (`pushforward_map_virtualComplexReindexIso_hom_app_f`), not yet that of
+  the stratum map itself (#34325). So, reading the plan's and Pardon's maps
+  as that induced map, the
+  library's stratified virtual complex is Pardon's, and the
+  quasi-isomorphism of `QHR06@1` is the one for Pardon's complex. For the
+  stratified relative
   chains at a point of a manifold of dimension $d$ (Pardon's Example 6.2.1,
   `SymplecticGeometry.stratifiedChains` in
   `AlgebraicTopology/Singular/StratifiedChains/Basic.lean`), the columns are
@@ -4107,8 +4133,12 @@ GinzburgGurel2016, Weinstein1991.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
   its latest arXiv version (#17335); for the chains at a point, an account
   of Pardon's Example 6.2.1 in #17402, which gives the parity $d-\dim s$;
-  and the plan.
-- **Issue:** #17335, #17402.
+  and the plan. The sign of the stratum terms was checked for #33729 against
+  the TeX source of the latest arXiv version (convention `signconventions`,
+  definitions `CSTcomplexdef`, `Ccomplexdef`, `homotopycolimit`, `manordef` and
+  Definition 6.2.2); the plan's
+  `6DN98@1` does not give the parity of the cochains.
+- **Issue:** #17335, #17402, #33729.
 
 ### Signs in condition 3 of cell-like stratified atlases without parity
 
