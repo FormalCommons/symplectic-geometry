@@ -119,8 +119,6 @@ structure LevelsAndNecksSplice {M : Type} [TopologicalSpace M] (T : BubbleLevelT
   /-- The parent of `nt a`, on which the points of `a` are read. -/
   mt : t → T.ι
   isLevelsAndNecks : T.IsLevelsAndNecks u Rd p y v φ s t l q nt mt
-  /-- The readings of each child `a` of `t` at the level `nt a` tend to `∞` in norm along `φ`. -/
-  tendsto_norm_nt : ∀ a : t, Tendsto (fun ν ↦ ‖Rd (nt a) (φ ν) (y a (φ ν))‖) atTop atTop
   /-- The trees of `s` hung on the levels of `T`, and the trees of rescaled differences on its
   levels and in its necks, along a further subsequence. -/
   hang : T.HangAndSplice u l (fun b ν ↦ Rd (l b) (φ ν) (y b (φ ν))) q (fun b : s ↦ S b)
@@ -318,7 +316,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hV (k : κ) := (hSV k).isAttached
   have hVr (k : κ) := (hSV k).apply_root_infty
   have hVS (k : κ) := (hSV k).isStable.two_le_natCard
-  obtain ⟨D, φ, hφ, s, t, l, q, nt, mt, hD, hnt⟩ :=
+  obtain ⟨D, φ, hφ, s, t, l, q, nt, mt, hD⟩ :=
     H hb hab hg hg' hv L hη hL0 T hu SA hSAb hSAa fA hfA hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr
       hy
   obtain ⟨s, rfl⟩ : ∃ s' : Finset κ, ↑s' = s := ⟨s.toFinite.toFinset, Set.Finite.coe_toFinset _⟩
@@ -335,7 +333,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hroot := G.splicedTree_root (fun a ha ↦ by simpa [ha] using hD.parent_eq a) fun a : t ↦ S a
   exact ⟨D, ⟨{
     φ := φ, strictMono_φ := hφ, s := s, t := t, l := l, q := q, nt := nt, mt := mt
-    isLevelsAndNecks := hD, tendsto_norm_nt := hnt, hang := G, isSplice := K
+    isLevelsAndNecks := hD, hang := G, isSplice := K
     two_le_natCard := fun X hX ↦ K.two_le_natCard (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X
       fun c hc ↦ huS c (by
         rintro rfl
