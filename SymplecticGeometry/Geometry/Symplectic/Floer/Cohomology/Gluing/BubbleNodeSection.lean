@@ -350,7 +350,7 @@ def bubbleNodeSectionL [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 <
     (h₁ : NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ e) (h₂ : NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (e.1, !e.2)) :
     sobolevDomain Φ 𝒜 κ r →ₗ[ℝ] anchoredNodeSpace F r (1 - 2 / r.toReal) :=
   LinearMap.codRestrict _ (nodeTripleL 𝒜 Φ κ r hr Ψ ρ₀ e ∘ₗ (sobolevDomain Φ 𝒜 κ r).subtype) fun u ↦
-    ((exists_anchoredNodeENorm_nodeTripleL_le hrt hρ₀ he h₁ h₂).choose_spec.2 u u.2).1
+    ((exists_anchoredNodeENorm_nodeTripleL_le hrt hρ₀ he h₁ h₂).choose_spec.2 u u.property).1
 
 theorem coe_bubbleNodeSectionL_apply [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀)
     (e : x.domain.Flag × Bool) (he : e.1 ∉ range x.domain.breakNode)
@@ -373,7 +373,7 @@ theorem exists_anchoredNodeSeminorm_bubbleNodeSectionL_le [FiniteDimensional ℝ
   refine ⟨C.toReal, fun u ↦ ?_⟩
   rw [anchoredNodeSeminorm_apply, coe_bubbleNodeSectionL_apply, ← Submodule.norm_coe u,
     ← toReal_eNorm, ← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (by finiteness) (hb u u.2).2
+  exact ENNReal.toReal_mono (by finiteness) (hb u u.property).2
 
 /-! ### The family over the bubble nodes -/
 
@@ -386,21 +386,22 @@ branches `(f, false)`, the factor of the bubble nodes of `GluingParam.GluedSecti
 linear in `u`. -/
 def bubbleNodeSectionsL [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀)
     (hreg : ∀ (f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧
-      (0 : x.GluingParam).nodeParam f = 0}) (b : Bool), NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (f.1, b)) :
+      (0 : x.GluingParam).nodeParam f = 0}) (b : Bool), NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (f.val, b)) :
     sobolevDomain Φ 𝒜 κ r →ₗ[ℝ]
       ({f : x.domain.Flag // f ∉ range x.domain.breakNode ∧ (0 : x.GluingParam).nodeParam f = 0} →
         anchoredNodeSpace F r (1 - 2 / r.toReal)) :=
   LinearMap.pi fun f ↦
-    bubbleNodeSectionL hr Ψ ρ₀ hrt hρ₀ (f.1, false) f.2.1 (hreg f false) (hreg f true)
+    bubbleNodeSectionL hr Ψ ρ₀ hrt hρ₀ (f.val, false) f.property.1 (hreg f false) (hreg f true)
 
 theorem bubbleNodeSectionsL_apply [FiniteDimensional ℝ F] (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀)
     (hreg : ∀ (f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧
-      (0 : x.GluingParam).nodeParam f = 0}) (b : Bool), NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (f.1, b))
+      (0 : x.GluingParam).nodeParam f = 0}) (b : Bool), NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (f.val, b))
     (u : sobolevDomain Φ 𝒜 κ r)
     (f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧
       (0 : x.GluingParam).nodeParam f = 0}) :
     bubbleNodeSectionsL hr Ψ ρ₀ hrt hρ₀ hreg u f =
-      bubbleNodeSectionL hr Ψ ρ₀ hrt hρ₀ (f.1, false) f.2.1 (hreg f false) (hreg f true) u :=
+      bubbleNodeSectionL hr Ψ ρ₀ hrt hρ₀ (f.val, false) f.property.1 (hreg f false)
+        (hreg f true) u :=
   (rfl)
 
 /-- **The bound of the bubble-node components**: under the hypotheses of
@@ -410,14 +411,14 @@ anchored node seminorms of the family of `u` is at most `C ‖u‖` for every `u
 theorem exists_sum_anchoredNodeSeminorm_bubbleNodeSectionsL_le [FiniteDimensional ℝ F]
     (hrt : r ≠ ⊤) (hρ₀ : 0 < ρ₀)
     (hreg : ∀ (f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧
-      (0 : x.GluingParam).nodeParam f = 0}) (b : Bool), NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (f.1, b)) :
+      (0 : x.GluingParam).nodeParam f = 0}) (b : Bool), NodeSideRegular 𝒜 Φ κ hr Ψ ρ₀ (f.val, b)) :
     ∃ C : ℝ, ∀ u : sobolevDomain Φ 𝒜 κ r,
       ∑ f, anchoredNodeSeminorm r (1 - 2 / r.toReal)
         (bubbleNodeSectionsL hr Ψ ρ₀ hrt hρ₀ hreg u f) ≤ C * ‖u‖ := by
   choose C hC using fun f : {f : x.domain.Flag // f ∉ range x.domain.breakNode ∧
       (0 : x.GluingParam).nodeParam f = 0} ↦
-    exists_anchoredNodeSeminorm_bubbleNodeSectionL_le hrt hρ₀ (f.1, false) f.2.1 (hreg f false)
-      (hreg f true)
+    exists_anchoredNodeSeminorm_bubbleNodeSectionL_le hrt hρ₀ (f.val, false) f.property.1
+      (hreg f false) (hreg f true)
   exact ⟨∑ f, C f, fun u ↦ (Finset.sum_le_sum fun f _ ↦ hC f u).trans_eq
     (Finset.sum_mul _ _ _).symm⟩
 
