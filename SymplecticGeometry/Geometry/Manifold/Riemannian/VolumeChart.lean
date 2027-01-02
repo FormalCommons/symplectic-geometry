@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.Measure.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
@@ -16,6 +17,8 @@ import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
+import SymplecticGeometry.Geometry.Manifold.NullSet
+import SymplecticGeometry.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 
 /-!
 # The Riemannian volume read in charts
@@ -32,9 +35,15 @@ inverse of a preferred chart.
 * `TauCeti.map_restrict_extChartAt_symm_absolutelyContinuous`: Haar measure on the chart image of
   `Ω`, carried to the manifold by the inverse chart, is absolutely continuous with respect to the
   Riemannian volume restricted to `Ω`.
+* `TauCeti.aestronglyMeasurable_restrict_riemannianVolume_of_forall_extChartAt_symm`: a function
+  whose readings in all preferred charts are almost everywhere strongly measurable on the chart
+  images of an open set `Ω`, for a Haar measure on the model, is almost everywhere strongly
+  measurable on `Ω` for the Riemannian volume; countably many chart domains cover `M`
+  (`MeasureTheory.aestronglyMeasurable_of_forall_nhds`).
 
-The last two rest on Tau Ceti's `TauCeti.ae_riemannianVolume`, which identifies the null sets of
-the Riemannian volume with those of the atlas, and `Manifold.ae_iff_of_isAddHaarMeasure`.
+The last three rest on Tau Ceti's `TauCeti.ae_riemannianVolume`, which identifies the null sets of
+the Riemannian volume with those of the atlas, and on `Manifold.ae_iff_of_isAddHaarMeasure` or the
+library's `TauCeti.Manifold.ae_imp_eq_comp_extChartAt_of_ae_restrict`.
 
 * `TauCeti.integrableOn_riemannianVolume_iff_integrableOn_extChartAt_symm` and
   `TauCeti.setIntegral_riemannianVolume_eq_setIntegral_extChartAt_symm`: for a function that
@@ -140,6 +149,31 @@ theorem map_restrict_extChartAt_symm_absolutelyContinuous (ν : Measure E)
   rw [Measure.map_apply_of_aemeasurable hm hs, measure_eq_zero_iff_ae_notMem]
   exact (ae_restrict_riemannianVolume_iff_forall_ae_restrict_extChartAt_symm ν hΩ).1
     (measure_eq_zero_iff_ae_notMem.1 h0) x
+
+/-- A function on `M` whose reading through the inverse of every preferred chart is almost
+everywhere strongly measurable on the chart image of an open set `Ω`, for an additive Haar measure
+`ν` on the model, is almost everywhere strongly measurable for the Riemannian volume restricted to
+`Ω`. -/
+theorem aestronglyMeasurable_restrict_riemannianVolume_of_forall_extChartAt_symm (ν : Measure E)
+    [ν.IsAddHaarMeasure] (hΩ : IsOpen Ω) {β : Type*} [TopologicalSpace β]
+    [TopologicalSpace.PseudoMetrizableSpace β] {u : M → β}
+    (hu : ∀ x : M, AEStronglyMeasurable (u ∘ (extChartAt I x).symm)
+      (ν.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω))) :
+    AEStronglyMeasurable u ((riemannianVolume I M).restrict Ω) := by
+  refine aestronglyMeasurable_of_forall_nhds fun x ↦
+    ⟨_, extChartAt_source_mem_nhds (I := I) x, ?_⟩
+  have hs : MeasurableSet (extChartAt I x).source := (isOpen_extChartAt_source x).measurableSet
+  have hsΩ : IsOpen ((extChartAt I x).source ∩ Ω) := (isOpen_extChartAt_source x).inter hΩ
+  -- On the chart source, `u` is `g ∘ extChartAt I x` almost everywhere, for `g` strongly
+  -- measurable and equal almost everywhere to the reading of `u` on the chart image of `Ω`.
+  obtain ⟨g, hg, hug⟩ := hu x
+  rw [Measure.restrict_restrict hs]
+  refine (hg.aestronglyMeasurable.comp_aemeasurable
+    (((continuousOn_extChartAt x).mono inter_subset_left).aemeasurable
+      hsΩ.measurableSet)).congr ?_
+  rw [Filter.EventuallyEq, ae_restrict_iff' hsΩ.measurableSet, ae_riemannianVolume]
+  filter_upwards [Manifold.ae_imp_eq_comp_extChartAt_of_ae_restrict ν hΩ hug] with q hq hqΩ
+  exact (hq hqΩ.1 hqΩ.2).symm
 
 end ChartAE
 

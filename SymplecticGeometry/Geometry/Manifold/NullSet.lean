@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Instances.AddCircle
 public import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.Geometry.Manifold.Sard.Basic
 import TauCeti.MeasureTheory.Measure.PartialEquiv
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # Null sets and chartwise almost everywhere in a manifold
@@ -36,6 +37,10 @@ almost everywhere on it agree at every point of it.
   at the preimage of almost every point of the chart target holds almost everywhere on the chart
   source, for Tau Ceti's filter `TauCeti.Manifold.ae`; this is the converse of Tau Ceti's
   `TauCeti.Manifold.ae_extend_of_ae`.
+* `TauCeti.Manifold.ae_imp_eq_comp_extChartAt_of_ae_restrict`: if the reading of a function
+  through the inverse of the preferred chart agrees almost everywhere on the chart image of an
+  open set `Ω` with a function `G` on the model, then the function agrees with `G` read in the
+  chart almost everywhere on the part of `Ω` in the chart source.
 * `TauCeti.Manifold.eqOn_of_ae_imp`: two maps that are continuous on an open set and agree almost
   everywhere on it agree on all of it, the local form of Tau Ceti's `TauCeti.Manifold.eq_of_ae_eq`.
 
@@ -94,6 +99,21 @@ theorem ae_imp_of_ae_extChartAt_symm [MeasurableSpace E] [BorelSpace E] [IsManif
     ∀ᶠ q in ae I M, q ∈ (extChartAt I x).source → p q := by
   rw [extChartAt_source]
   exact ae_of_ae_extend (IsManifold.chart_mem_maximalAtlas x) μ h
+
+/-- If, for an additive Haar measure on the model and an open set `Ω`, the reading
+`u ∘ (extChartAt I x).symm` agrees with `G` almost everywhere on the chart image of `Ω`, then `u`
+agrees with `G ∘ extChartAt I x` almost everywhere on the part of `Ω` in the chart source. -/
+theorem ae_imp_eq_comp_extChartAt_of_ae_restrict [MeasurableSpace E] [BorelSpace E]
+    [I.Boundaryless] [IsManifold I 1 M] (μ : MeasureTheory.Measure E) [μ.IsAddHaarMeasure]
+    {x : M} {Ω : Set M} (hΩ : IsOpen Ω) {Y : Type*} {u : M → Y} {G : E → Y}
+    (h : ∀ᵐ y ∂μ.restrict ((extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' Ω),
+      u ((extChartAt I x).symm y) = G y) :
+    ∀ᶠ q in ae I M, q ∈ (extChartAt I x).source → q ∈ Ω → u q = G (extChartAt I x q) := by
+  refine ae_imp_of_ae_extChartAt_symm (p := fun q ↦ q ∈ Ω → u q = G (extChartAt I x q)) μ ?_
+  filter_upwards [(MeasureTheory.ae_restrict_iff'
+    (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet).1 h] with y hy hyt hyΩ
+  rw [(extChartAt I x).right_inv hyt]
+  exact hy ⟨hyt, hyΩ⟩
 
 /-- With a finite-dimensional model, two maps to a Hausdorff space that are continuous on an open
 set `s` and agree almost everywhere on `s` agree on `s`. -/

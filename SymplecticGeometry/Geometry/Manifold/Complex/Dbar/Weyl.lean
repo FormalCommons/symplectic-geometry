@@ -100,19 +100,10 @@ theorem HasWeakDbarOn.exists_mdifferentiableOn_ae_imp_eq
     ∃ H : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) H Ω ∧
       ∀ᶠ p in Manifold.ae 𝓘(ℝ, E) M, p ∈ Ω → u p = H p := by
   choose G hG hGu using h.exists_differentiableOn_extChartAt_ae_eq hΩ
-  have hGu' (x : M) : ∀ᵐ y ∂(Module.finBasis ℝ E).addHaar, y ∈ (extChartAt 𝓘(ℝ, E) x).target →
-      (extChartAt 𝓘(ℝ, E) x).symm y ∈ Ω → u ((extChartAt 𝓘(ℝ, E) x).symm y) =
-        G x (extChartAt 𝓘(ℝ, E) x ((extChartAt 𝓘(ℝ, E) x).symm y)) := by
-    filter_upwards [(ae_restrict_iff'
-      (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet).1 (hGu x)] with y hy hyt hyΩ
-    rw [(extChartAt 𝓘(ℝ, E) x).right_inv hyt]
-    exact hy ⟨hyt, hyΩ⟩
   -- Read on `M`, each local solution agrees with `u` almost everywhere on its chart.
   have hae (x : M) : ∀ᶠ q in Manifold.ae 𝓘(ℝ, E) M, q ∈ (extChartAt 𝓘(ℝ, E) x).source →
       q ∈ Ω → u q = G x (extChartAt 𝓘(ℝ, E) x q) :=
-    Manifold.ae_imp_of_ae_extChartAt_symm
-      (p := fun q ↦ q ∈ Ω → u q = G x (extChartAt 𝓘(ℝ, E) x q))
-      _ (hGu' x)
+    Manifold.ae_imp_eq_comp_extChartAt_of_ae_restrict _ hΩ (hGu x)
   have hcont (x : M) : ContinuousOn (fun q ↦ G x (extChartAt 𝓘(ℝ, E) x q))
       ((extChartAt 𝓘(ℝ, E) x).source ∩ Ω) :=
     (hG x).continuousOn.comp ((continuousOn_extChartAt x).mono inter_subset_left)
@@ -150,8 +141,10 @@ theorem HasWeakDbarOn.exists_mdifferentiableOn_ae_imp_eq
   · -- In each chart, the glued function is the local solution, which agrees with `u`.
     rw [Manifold.ae_iff_of_isAddHaarMeasure (Module.finBasis ℝ E).addHaar]
     intro x
-    filter_upwards [hGu' x] with y hy hyt hyΩ
-    rw [hy hyt hyΩ, hloc x ((extChartAt 𝓘(ℝ, E) x).map_target hyt) hyΩ]
+    filter_upwards [(ae_restrict_iff'
+      (isOpen_extChartAt_target_inter_preimage hΩ x).measurableSet).1 (hGu x)] with y hy hyt hyΩ
+    rw [hy ⟨hyt, hyΩ⟩, hloc x ((extChartAt 𝓘(ℝ, E) x).map_target hyt) hyΩ,
+      (extChartAt 𝓘(ℝ, E) x).right_inv hyt]
 
 /-- **Weyl's lemma for `∂̄` on a complex manifold**, for the Riemannian volume. If the weak `∂̄` of
 `u` vanishes on an open set `Ω`, then `u` agrees almost everywhere on `Ω`, for the volume of a
