@@ -11,8 +11,8 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Algebra.Module.Equiv.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Pi
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # Holomorphic functions as coordinates
@@ -28,7 +28,7 @@ Both results follow from Tau Ceti's holomorphic inverse function theorem,
 `MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv`, and from
 `IsLocalDiffeomorphAt.exists_mem_maximalAtlas_eqOn`, which makes a local diffeomorphism
 `M → E` a chart with source in a given neighbourhood. The second result computes the components
-of the differential of `y ↦ (h i y)ᵢ` with `MDifferentiableAt.mfderiv_apply_pi_apply`.
+of the differential of `y ↦ (h i y)ᵢ` with Tau Ceti's `TauCeti.mvfderiv_apply_apply`.
 
 ## Main results
 
@@ -93,7 +93,7 @@ theorem exists_mem_maximalAtlas_eqOn_of_injective_mfderiv_pi {ι : Type*} [Finit
   -- The differential of `G` has the differentials of the `h i` as components.
   have hcomp (v : TangentSpace 𝓘(ℂ, E) x) (i : ι) :
       mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G x v i = mfderiv 𝓘(ℂ, E) 𝓘(ℂ) (h i) x v :=
-    hGx.mfderiv_apply_pi_apply v i
+    TauCeti.mvfderiv_apply_apply hGx v i
   have hLG : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, E) (L' ∘ G) s :=
     L'.mdifferentiable.comp_mdifferentiableOn hG
   have hinj' : Injective (mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) (L' ∘ G) x) := by

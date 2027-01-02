@@ -46,11 +46,11 @@ target of `Λ`, not only at `x`.
   when the composite is. It is the differentiable counterpart of Tau Ceti's
   `IsLocalDiffeomorphAt.comp_contMDiffAt_iff`, and follows the proof of Tau Ceti's
   `IsLocalDiffeomorphAt.comp_contMDiffWithinAt_iff`.
-* `IsLocalDiffeomorphAt.exists_mem_maximalAtlas_eqOn`: a local diffeomorphism `Φ : M → E` at `x`
+* `IsLocalDiffeomorphAt.exists_mem_maximalAtlas_eqOn`: a local diffeomorphism `Φ : M → H` at `x`
   agrees, on its source, with a chart of the maximal atlas of `M` that contains `x` and lies
   inside any given neighbourhood of `x`. It restricts the chart that Tau Ceti's
   `IsLocalDiffeomorphAt.exists_mem_maximalAtlas_eventuallyEq` pulls back from the identity chart
-  of `E`.
+  of `H`.
 * `IsLocalDiffeomorphAt.exists_tendsto_eventually_eq_comp`: a map that tends to `f x` along a
   filter and is eventually differentiable, such as a curve, lifts through a local diffeomorphism
   `f` at `x` to a map that tends to `x` and is eventually differentiable.
@@ -219,18 +219,17 @@ end IsLocalDiffeomorphAt
 
 section MaximalAtlas
 
-variable {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(𝕜, E) n M]
-  {Φ : M → E} {x : M} {W : Set M}
+variable [IsManifold I n M] {Φ : M → H} {W : Set M}
 
-/-- A `C^n` local diffeomorphism `Φ : M → E` at `x`, for `M` modelled on `E`, is a chart near `x`:
+/-- A `C^n` local diffeomorphism `Φ : M → H` at `x`, for `M` modelled on `H`, is a chart near `x`:
 for every neighbourhood `W` of `x`, some chart `e` of the maximal `C^n` atlas of `M` has `x` in
 its source, its source inside `W`, and agrees with `Φ` on its source. -/
 theorem IsLocalDiffeomorphAt.exists_mem_maximalAtlas_eqOn
-    (hΦ : IsLocalDiffeomorphAt 𝓘(𝕜, E) 𝓘(𝕜, E) n Φ x) (hW : W ∈ 𝓝 x) :
-    ∃ e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M, x ∈ e.source ∧ e.source ⊆ W ∧
+    (hΦ : IsLocalDiffeomorphAt I I n Φ x) (hW : W ∈ 𝓝 x) :
+    ∃ e ∈ IsManifold.maximalAtlas I n M, x ∈ e.source ∧ e.source ⊆ W ∧
       EqOn e Φ e.source := by
   obtain ⟨e', he', hxe', heq⟩ := hΦ.exists_mem_maximalAtlas_eventuallyEq
-    (IsManifold.chart_mem_maximalAtlas (I := 𝓘(𝕜, E)) (n := n) (Φ x)) (mem_chart_source E (Φ x))
+    (IsManifold.chart_mem_maximalAtlas (I := I) (n := n) (Φ x)) (mem_chart_source H (Φ x))
   -- Restrict `e'` to an open neighbourhood of `x` inside `W` on which it agrees with `Φ`.
   obtain ⟨U, hUsub, hUo, hxU⟩ := mem_nhds_iff.1 (Filter.inter_mem hW heq)
   refine ⟨e'.restr U, restr_mem_maximalAtlas _ he' hUo, ?_, ?_, fun y hy ↦ ?_⟩
