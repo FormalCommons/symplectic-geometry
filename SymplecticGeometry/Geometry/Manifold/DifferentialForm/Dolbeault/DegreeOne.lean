@@ -115,6 +115,12 @@ theorem dbarRoughForm_apply (J : SmoothAlmostComplexStructure I M) (f : M → F)
     (v : Fin 1 → TangentSpace I x) : J.dbarRoughForm f x v = J.dbarFunction f x (v 0) := by
   rw [dbarRoughForm_def, ContinuousAlternatingMap.ofSubsingleton_apply_apply]
 
+/-- The `1`-form `∂bar_J f` vanishes at `x` exactly when `∂bar_J f x` does. -/
+@[simp]
+theorem dbarRoughForm_eq_zero_iff (J : SmoothAlmostComplexStructure I M) {f : M → F} {x : M} :
+    J.dbarRoughForm f x = 0 ↔ J.dbarFunction f x = 0 := by
+  rw [dbarRoughForm_def, ContinuousAlternatingMap.ofSubsingleton_eq_zero_iff]
+
 /-- `∂bar_J f` at `x` depends only on the germ of `f` at `x`. -/
 theorem _root_.Filter.EventuallyEq.dbarRoughForm_eq (J : SmoothAlmostComplexStructure I M)
     {f g : M → F} {x : M} (h : f =ᶠ[nhds x] g) : J.dbarRoughForm f x = J.dbarRoughForm g x :=
@@ -124,7 +130,7 @@ theorem _root_.Filter.EventuallyEq.dbarRoughForm_eq (J : SmoothAlmostComplexStru
 /-- Off the closed support of `f`, the `1`-form `∂bar_J f` vanishes. -/
 theorem dbarRoughForm_of_notMem_tsupport (J : SmoothAlmostComplexStructure I M) {f : M → F}
     {x : M} (hx : x ∉ tsupport f) : J.dbarRoughForm f x = 0 :=
-  ContinuousAlternatingMap.ext fun v ↦ by simp [J.dbarFunction_of_notMem_tsupport hx]
+  J.dbarRoughForm_eq_zero_iff.2 (J.dbarFunction_of_notMem_tsupport hx)
 
 /-- For a smooth `0`-form `α`, the `1`-form `∂bar_J` of the function of `α` is the underlying
 rough form of `∂bar α`. -/
