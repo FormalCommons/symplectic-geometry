@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.HolomorphicTwoJet
 public import SymplecticGeometry.Geometry.Manifold.Complex.Transversality.Basic
+public import SymplecticGeometry.Geometry.Manifold.Riemannian.Distance
 import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviMetricChart
 import SymplecticGeometry.Analysis.InnerProductSpace.UnitaryFrame
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
@@ -35,6 +36,9 @@ one radius for all points of a compact set is
 * `SymplecticGeometry.exists_normalized_chart_family`: the normalized holomorphic charts at the
   points of a compact set described below, with the functions `u` of Lemma 2.6.
 * `SymplecticGeometry.IsSteinFunction.exists_chart_family`: the same for a Stein function.
+* `SymplecticGeometry.IsSteinFunction.exists_chart_family_riemannianEDist`: these charts on one
+  ball of radius `r > 0`, on which the Riemannian distance of `g_φ` compares with the Euclidean
+  norm, as the last part below says.
 
 Giroux and Pardon state their lemma for a smooth strictly plurisubharmonic germ `φ` on `ℂⁿ`,
 with `½ d_φ(z, 0)²` in the place of `‖z‖²`, where `d_φ` is the distance of the Kähler metric of
@@ -79,10 +83,22 @@ of their metric, and `d²` is `‖z‖² / 2` to second order in these charts. T
 in `‖z‖²` itself, not in `d²`, and for this one `ε` only; the form for every `ε > 0` is the
 one-chart `SymplecticGeometry.exists_holomorphic_re_sub_le`.
 
+The last part lets `M` carry, as a real manifold, a Riemannian metric whose inner product is
+`g_φ`, and compares its distance with the Euclidean norm in these charts. Where
+`C ‖z‖ ≤ 1 / 2`, the bound on the pull-back of `g_φ` puts `‖dψ_z v‖²` between `‖v‖² / 2` and
+`3 / 2 * ‖v‖²`, so the bounds of `Riemannian/Distance.lean` for a chart from a normed space apply
+with the constants `√(3 / 2)` and `√2`. On a ball of radius `r` with `C * r ≤ 1 / 2`, the
+distance from `ψ a` to `ψ b` is at most `√(3 / 2) * ‖a - b‖`, `‖z‖` is at most `√2` times the
+distance from `ψ 0` to `ψ z`, and a point outside the image of the ball is at distance at least
+`r / √2` from `ψ 0`. The constants are absolute, and only the radius depends on `M` and `φ`; the
+rescaling of the distance by `√k` is left to where it is used.
+
 ## References
 
 * [E. Giroux and J. Pardon, *Existence of Lefschetz fibrations on Stein and Weinstein
-  domains*][GirouxPardon2017], Lemma 2.6 and the start of §3.
+  domains*][GirouxPardon2017], Lemma 2.6, the start of §3 and Theorem 3.2.
+* [D. Auroux, *Estimated transversality in symplectic geometry and projective
+  maps*][Auroux2002].
 -/
 
 public section
@@ -382,6 +398,208 @@ theorem IsSteinFunction.exists_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ�
   exists_normalized_chart_family hφ.isStrictlyPlurisubharmonic h0 hE hK
 
 end NormalizedCharts
+
+/-! ### The distance of `g_φ` in the charts of `exists_chart_family` -/
+
+section ChartDistance
+
+open Bundle Module
+open scoped ENNReal Manifold ContDiff InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold 𝓘(ℂ, E) ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+  {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {τ : Type*} [Fintype τ]
+  {ψ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E)
+    (EuclideanSpace ℂ (Option τ)) M ∞} {r C : ℝ}
+
+/-- The squared norm of `dψ_z v` for the metric `g_φ` lies within `‖v‖² / 2` of `‖v‖²`, at the
+points `z` of the ball of radius `r` with `C * r ≤ 1 / 2`, if the pull-back of `g_φ` by `ψ` is the
+Euclidean metric up to `C ‖z‖ ‖v‖ ‖w‖` there, as for the charts of
+`IsSteinFunction.exists_chart_family`. -/
+theorem abs_norm_mfderiv_sq_sub_le_of_abs_leviMetric_sub_le
+    (hg : ∀ (x : M) (v w : TangentSpace 𝓘(ℝ, E) x), ⟪v, w⟫_ℝ = leviMetric φ x v w)
+    (hCr : C * r ≤ 1 / 2)
+    (hψ : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ v w : EuclideanSpace ℂ (Option τ),
+      |leviMetric φ (ψ z) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v)
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z w) - (⟪v, w⟫_ℂ).re| ≤
+        C * ‖z‖ * ‖v‖ * ‖w‖)
+    {z : EuclideanSpace ℂ (Option τ)} (hz : z ∈ ball 0 r) (v : EuclideanSpace ℂ (Option τ)) :
+    |‖mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v‖ ^ 2 - ‖v‖ ^ 2| ≤
+      1 / 2 * ‖v‖ ^ 2 := by
+  have h := hψ z hz v v
+  have hv : (⟪v, v⟫_ℂ).re = ‖v‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) v
+  rw [← hg, real_inner_self_eq_norm_sq, hv] at h
+  refine h.trans ?_
+  have hz' : ‖z‖ < r := mem_ball_zero_iff.1 hz
+  have hCz : C * ‖z‖ ≤ 1 / 2 := by
+    rcases le_or_gt 0 C with hC | hC
+    · exact (mul_le_mul_of_nonneg_left hz'.le hC).trans hCr
+    · exact (mul_nonpos_of_nonpos_of_nonneg hC.le (norm_nonneg z)).trans (by norm_num)
+  rw [mul_assoc, ← sq]
+  exact mul_le_mul_of_nonneg_right hCz (sq_nonneg _)
+
+/-- **The differential of a chart of `exists_chart_family`.** Let `M` carry a Riemannian metric
+whose inner product is `g_φ = leviMetric φ`, and let the pull-back of `g_φ` by `ψ` be the
+Euclidean metric up to `C ‖z‖ ‖v‖ ‖w‖` on the ball of radius `r`, with `C * r ≤ 1 / 2`. Then at
+the points `z` of that ball, `‖dψ_z v‖ ≤ √(3 / 2) * ‖v‖`. -/
+theorem norm_mfderiv_le_of_abs_leviMetric_sub_le
+    (hg : ∀ (x : M) (v w : TangentSpace 𝓘(ℝ, E) x), ⟪v, w⟫_ℝ = leviMetric φ x v w)
+    (hCr : C * r ≤ 1 / 2)
+    (hψ : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ v w : EuclideanSpace ℂ (Option τ),
+      |leviMetric φ (ψ z) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v)
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z w) - (⟪v, w⟫_ℂ).re| ≤
+        C * ‖z‖ * ‖v‖ * ‖w‖)
+    {z : EuclideanSpace ℂ (Option τ)} (hz : z ∈ ball 0 r) (v : EuclideanSpace ℂ (Option τ)) :
+    ‖mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v‖ ≤ √(3 / 2) * ‖v‖ := by
+  have h := (abs_le.1 (abs_norm_mfderiv_sq_sub_le_of_abs_leviMetric_sub_le hg hCr hψ hz v)).2
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
+  rw [mul_pow, Real.sq_sqrt (by norm_num)]
+  linarith
+
+/-- **The differential of the inverse of a chart of `exists_chart_family`.** Under the
+hypotheses of `SymplecticGeometry.norm_mfderiv_le_of_abs_leviMetric_sub_le`, at the points `z`
+of the ball of radius `r`, `‖v‖ ≤ √2 * ‖dψ_z v‖`: the inverse of `ψ` stretches `g_φ`-norms by at
+most `√2` on the image of that ball. -/
+theorem norm_le_sqrt_two_mul_norm_mfderiv_of_abs_leviMetric_sub_le
+    (hg : ∀ (x : M) (v w : TangentSpace 𝓘(ℝ, E) x), ⟪v, w⟫_ℝ = leviMetric φ x v w)
+    (hCr : C * r ≤ 1 / 2)
+    (hψ : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ v w : EuclideanSpace ℂ (Option τ),
+      |leviMetric φ (ψ z) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v)
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z w) - (⟪v, w⟫_ℂ).re| ≤
+        C * ‖z‖ * ‖v‖ * ‖w‖)
+    {z : EuclideanSpace ℂ (Option τ)} (hz : z ∈ ball 0 r) (v : EuclideanSpace ℂ (Option τ)) :
+    ‖v‖ ≤ √2 * ‖mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v‖ := by
+  have h := (abs_le.1 (abs_norm_mfderiv_sq_sub_le_of_abs_leviMetric_sub_le hg hCr hψ hz v)).1
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
+  rw [mul_pow, Real.sq_sqrt zero_le_two]
+  linarith
+
+/-- **Distances in a chart of `exists_chart_family`, from above.** Let `M` carry a Riemannian
+metric whose inner product is `g_φ = leviMetric φ`, and let the source of `ψ` contain the ball
+of radius `r` about `0`, on which the pull-back of `g_φ` by `ψ` is the Euclidean metric up to
+`C ‖z‖ ‖v‖ ‖w‖`, with `C * r ≤ 1 / 2`. Then for `a` and `b` in that ball, the Riemannian
+distance from `ψ a` to `ψ b` is at most `√(3 / 2) * ‖a - b‖`. -/
+theorem riemannianEDist_le_of_abs_leviMetric_sub_le
+    (hg : ∀ (x : M) (v w : TangentSpace 𝓘(ℝ, E) x), ⟪v, w⟫_ℝ = leviMetric φ x v w)
+    (hr : ball (0 : EuclideanSpace ℂ (Option τ)) r ⊆ ψ.source) (hCr : C * r ≤ 1 / 2)
+    (hψ : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ v w : EuclideanSpace ℂ (Option τ),
+      |leviMetric φ (ψ z) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v)
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z w) - (⟪v, w⟫_ℂ).re| ≤
+        C * ‖z‖ * ‖v‖ * ‖w‖)
+    {a b : EuclideanSpace ℂ (Option τ)} (ha : a ∈ ball 0 r) (hb : b ∈ ball 0 r) :
+    Manifold.riemannianEDist 𝓘(ℝ, E) (ψ a) (ψ b) ≤ ENNReal.ofReal (√(3 / 2) * ‖a - b‖) :=
+  ψ.riemannianEDist_le_of_norm_mfderiv_le (by simp) hr
+    (fun _ hz v ↦ norm_mfderiv_le_of_abs_leviMetric_sub_le hg hCr hψ hz v) ha hb
+
+variable [T2Space M]
+
+/-- **Distances in a chart of `exists_chart_family`, from below.** Let `M` be Hausdorff, with a
+Riemannian metric whose inner product is `g_φ = leviMetric φ`, and let the source of `ψ` contain
+the ball of radius `r` about `0`, on which the pull-back of `g_φ` by `ψ` is the Euclidean metric
+up to `C ‖z‖ ‖v‖ ‖w‖`, with `C * r ≤ 1 / 2`. Then for `z` in that ball, `‖z‖` is at most `√2`
+times the Riemannian distance from `ψ 0` to `ψ z`. -/
+theorem ofReal_norm_le_mul_riemannianEDist_of_abs_leviMetric_sub_le
+    (hg : ∀ (x : M) (v w : TangentSpace 𝓘(ℝ, E) x), ⟪v, w⟫_ℝ = leviMetric φ x v w)
+    (hr : ball (0 : EuclideanSpace ℂ (Option τ)) r ⊆ ψ.source) (hCr : C * r ≤ 1 / 2)
+    (hψ : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ v w : EuclideanSpace ℂ (Option τ),
+      |leviMetric φ (ψ z) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v)
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z w) - (⟪v, w⟫_ℂ).re| ≤
+        C * ‖z‖ * ‖v‖ * ‖w‖)
+    {z : EuclideanSpace ℂ (Option τ)} (hz : z ∈ ball 0 r) :
+    ENNReal.ofReal ‖z‖ ≤ ENNReal.ofReal √2 * Manifold.riemannianEDist 𝓘(ℝ, E) (ψ 0) (ψ z) :=
+  ψ.ofReal_norm_le_mul_riemannianEDist_of_le_mul_norm_mfderiv (by simp) hr (by positivity)
+    (fun _ hz v ↦ norm_le_sqrt_two_mul_norm_mfderiv_of_abs_leviMetric_sub_le hg hCr hψ hz v) hz
+
+/-- **Points outside a chart of `exists_chart_family` are far.** Under the hypotheses of
+`SymplecticGeometry.ofReal_norm_le_mul_riemannianEDist_of_abs_leviMetric_sub_le`, with `r > 0`,
+a point `y` that is not `ψ z` for any `z` in the ball of radius `r` about `0` is at Riemannian
+distance at least `r / √2` from `ψ 0`. -/
+theorem ofReal_le_mul_riemannianEDist_of_abs_leviMetric_sub_le
+    (hg : ∀ (x : M) (v w : TangentSpace 𝓘(ℝ, E) x), ⟪v, w⟫_ℝ = leviMetric φ x v w)
+    (hr0 : 0 < r) (hr : ball (0 : EuclideanSpace ℂ (Option τ)) r ⊆ ψ.source)
+    (hCr : C * r ≤ 1 / 2)
+    (hψ : ∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ v w : EuclideanSpace ℂ (Option τ),
+      |leviMetric φ (ψ z) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v)
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z w) - (⟪v, w⟫_ℂ).re| ≤
+        C * ‖z‖ * ‖v‖ * ‖w‖)
+    {y : M} (hy : y ∉ ψ '' ball 0 r) :
+    ENNReal.ofReal r ≤ ENNReal.ofReal √2 * Manifold.riemannianEDist 𝓘(ℝ, E) (ψ 0) y :=
+  ψ.ofReal_le_mul_riemannianEDist_of_le_mul_norm_mfderiv (by simp) hr0 hr (by positivity)
+    (fun _ hz v ↦ norm_le_sqrt_two_mul_norm_mfderiv_of_abs_leviMetric_sub_le hg hCr hψ hz v) hy
+
+/-- **Charts of `exists_chart_family` on one ball, with the distance of `g_φ`.** Let `φ` be a
+Stein function on a Hausdorff complex manifold `M` of complex dimension `Fintype.card τ + 1`,
+with `0` a regular value, and let `M` carry a Riemannian metric whose inner product is
+`g_φ = leviMetric φ`. Then `IsSteinFunction.exists_chart_family` for the compact set
+`{x | φ x ≤ 1}` holds with radius `r₁` and constant `C`, and there is `r` with `0 < r ≤ r₁`,
+such that each chart `ψ` it gives, centred at `p`, satisfies, besides the properties of that
+theorem, on the ball of radius `r` about `0`:
+
+* `‖dψ_z v‖ ≤ √(3 / 2) * ‖v‖` and `‖v‖ ≤ √2 * ‖dψ_z v‖`;
+* the Riemannian distance from `ψ a` to `ψ b` is at most `√(3 / 2) * ‖a - b‖`;
+* `‖z‖` is at most `√2` times the Riemannian distance from `p` to `ψ z`;
+* a point that is not `ψ z` for any `z` in the ball is at distance at least `r / √2` from `p`.
+
+The radius `r` is `r₁` shrunk so that `C * r ≤ 1 / 2`. The charts are the coordinates in which
+Giroux and Pardon work from the start of their §3 (see the module docstring). -/
+theorem IsSteinFunction.exists_chart_family_riemannianEDist [FiniteDimensional ℂ E]
+    (hφ : IsSteinFunction E φ)
+    (h0 : TauCeti.IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0) (hE : finrank ℂ E = Fintype.card τ + 1)
+    (hg : ∀ (x : M) (v w : TangentSpace 𝓘(ℝ, E) x), ⟪v, w⟫_ℝ = leviMetric φ x v w) :
+    ∃ r₁ > 0, ∃ C, ∃ r > 0, r ≤ r₁ ∧ ∀ p, φ p ≤ 1 →
+      ∃ ψ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E)
+        (EuclideanSpace ℂ (Option τ)) M ∞,
+      ψ.source = ball 0 r₁ ∧ ψ 0 = p ∧
+      ContMDiffOn 𝓘(ℂ, EuclideanSpace ℂ (Option τ)) 𝓘(ℂ, E) ∞ ψ (ball 0 r₁) ∧
+      (∃ u : M → ℂ, MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ) u (ψ '' ball 0 r₁) ∧
+        ∀ z ∈ ball 0 r₁, φ (ψ z) - 3 / 8 * ‖z‖ ^ 2 ≤ (u (ψ z)).re ∧
+          (u (ψ z)).re ≤ φ (ψ z) - 1 / 8 * ‖z‖ ^ 2) ∧
+      (∀ z ∈ ball 0 r₁, ∀ v w : EuclideanSpace ℂ (Option τ),
+        |leviMetric φ (ψ z) (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v)
+            (mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z w) - (⟪v, w⟫_ℂ).re| ≤
+          C * ‖z‖ * ‖v‖ * ‖w‖) ∧
+      (φ p = 0 → ∃ a > 0,
+        IsGreatest (mvfderiv 𝓘(ℝ, E) φ p '' {v | leviMetric φ p v v ≤ 1}) a ∧
+        (∀ z ∈ ball 0 r₁, |φ (ψ z) - a * (z none).re| ≤ C * ‖z‖ ^ 2) ∧
+        mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ 0 ''
+          {v : EuclideanSpace ℂ (Option τ) | v none = 0} = (levelTangency E φ p : Set E)) ∧
+      (∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ v : EuclideanSpace ℂ (Option τ),
+        ‖mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v‖ ≤ √(3 / 2) * ‖v‖ ∧
+        ‖v‖ ≤ √2 * ‖mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ z v‖) ∧
+      (∀ a ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r, ∀ b ∈ ball 0 r,
+        Manifold.riemannianEDist 𝓘(ℝ, E) (ψ a) (ψ b) ≤ ENNReal.ofReal (√(3 / 2) * ‖a - b‖)) ∧
+      (∀ z ∈ ball (0 : EuclideanSpace ℂ (Option τ)) r,
+        ENNReal.ofReal ‖z‖ ≤ ENNReal.ofReal √2 * Manifold.riemannianEDist 𝓘(ℝ, E) p (ψ z)) ∧
+      (∀ y ∉ ψ '' ball 0 r,
+        ENNReal.ofReal r ≤ ENNReal.ofReal √2 * Manifold.riemannianEDist 𝓘(ℝ, E) p y) := by
+  obtain ⟨r₁, hr₁, C, h⟩ := hφ.exists_chart_family h0 hE (hφ.isCompact_setOf_le 1)
+  set r := min r₁ (1 / (2 * (|C| + 1)))
+  have hr0 : 0 < r := lt_min hr₁ (by positivity)
+  have hCr : C * r ≤ 1 / 2 := by
+    have h1 : C * r ≤ |C| * (1 / (2 * (|C| + 1))) :=
+      (mul_le_mul_of_nonneg_right (le_abs_self C) hr0.le).trans
+        (mul_le_mul_of_nonneg_left (min_le_right _ _) (abs_nonneg C))
+    refine h1.trans ?_
+    rw [mul_one_div, div_le_div_iff₀ (by positivity) two_pos]
+    nlinarith [abs_nonneg C]
+  refine ⟨r₁, hr₁, C, r, hr0, min_le_left _ _, fun p hp ↦ ?_⟩
+  obtain ⟨ψ, hsrc, hψ0, hhol, hu, hmet, hlev⟩ := h p hp
+  have hball : ball (0 : EuclideanSpace ℂ (Option τ)) r ⊆ ball 0 r₁ :=
+    ball_subset_ball (min_le_left _ _)
+  have hr : ball (0 : EuclideanSpace ℂ (Option τ)) r ⊆ ψ.source := hsrc ▸ hball
+  have hψ := fun z hz ↦ hmet z (hball hz)
+  refine ⟨ψ, hsrc, hψ0, hhol, hu, hmet, hlev, fun z hz v ↦
+    ⟨norm_mfderiv_le_of_abs_leviMetric_sub_le hg hCr hψ hz v,
+      norm_le_sqrt_two_mul_norm_mfderiv_of_abs_leviMetric_sub_le hg hCr hψ hz v⟩,
+    fun a ha b hb ↦ riemannianEDist_le_of_abs_leviMetric_sub_le hg hr hCr hψ ha hb,
+    fun z hz ↦ ?_, fun y hy ↦ ?_⟩
+  · rw [← hψ0]
+    exact ofReal_norm_le_mul_riemannianEDist_of_abs_leviMetric_sub_le hg hr hCr hψ hz
+  · rw [← hψ0]
+    exact ofReal_le_mul_riemannianEDist_of_abs_leviMetric_sub_le hg hr0 hr hCr hψ hy
+
+end ChartDistance
 
 end SymplecticGeometry
 
