@@ -47,6 +47,18 @@ change of coefficients (`SymplecticGeometry.relativeConeHomologyZeroTensorIso_ho
 `SymplecticGeometry.relativeConeHomologyZeroTensorIso_hom_naturality_right`) in place of their
 forms for local homology.
 
+In a cone degree `q + 1`, the isomorphism also commutes, up to the sign `(-1)^b`, with the
+connecting morphisms `SymplecticGeometry.relativeConeHomologyZeroδ` to local homology, when
+`H_(b+q)` of `F × N` along `{0} × (N ∩ Z K)` is identified with `H_q(N, N ∖ Z K; k) ⊗ P` by
+`SymplecticGeometry.orientationLineCrossTensorIso`
+(`relativeConeOrientationLineCrossTensorIso_hom_app_comp_relativeConeHomologyZeroδ`).
+This is derived from the square with the cross products,
+`SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`, and
+from the commutation of the change of coefficients with the connecting morphisms
+(`SymplecticGeometry.whiskerRight_relativeConeHomologyZeroδ_comp_localHomologyTensorNatIso_hom`)
+and with the map of local homology induced by `F × N → univ ×ˢ N`
+(`TauCeti.localHomologyTensorIso_hom_naturality`).
+
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
@@ -199,5 +211,90 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_naturality {M' : Type 
   simp only [Functor.comp_obj, homologyFunctor_obj]
   rw [← Iso.app_inv, ← Iso.app_inv, Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
     Iso.app_hom, Iso.app_hom, Category.assoc, hright, reassoc_of% hnat]
+
+/-- **`relativeConeOrientationLineCrossTensorIso` and the connecting morphisms**, at a compact set
+`K`, for a cone degree `q + 1` and `b = dim F`. The component of the isomorphism, followed by the
+connecting morphism `H⁰(cone of N ⊆ M along Z K; k) ⟶ H_q(N, N ∖ Z K; k)` tensored with `P`, is
+`(-1)^b` times the connecting morphism of the cone of `univ ×ˢ N ⊆ F × M` along `{0} ×ˢ Z K` in
+degree `(b + q) + 1` with coefficients `V`, followed by the inverse of the isomorphism
+`H_(b+q)(F × N, F × N ∖ {0} × (N ∩ Z K); V) ≅ H_(b+q)(univ ×ˢ N, univ ×ˢ N ∖ {0} × Z K; V)`
+induced by the homeomorphism `F × N → univ ×ˢ N`, and by the component of
+`SymplecticGeometry.orientationLineCrossTensorIso` for the supports `K ↦ N ∩ Z K` of `N`. It is
+the form with flat coefficients of
+`SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`. -/
+theorem relativeConeOrientationLineCrossTensorIso_hom_app_comp_relativeConeHomologyZeroδ
+    (q : ℕ)
+    (e : tensorRight V ≅
+      𝕆ᵥ[k] F ⋙ tensorRight P)
+    (hZ : ∀ K, IsClosed (Z K)) (K : (Compacts W)ᵒᵖ) :
+    (relativeConeOrientationLineCrossTensorIso k F N (q + 1) Z e hZ).hom.app K ≫
+        ((relativeConeHomologyZeroδ (ModuleCat.of k k) N Z q).app K ▷ P) =
+      ((-1 : ℤ) ^ finrank ℝ F) •
+        ((relativeConeHomologyZeroδ V (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
+            (finrank ℝ F + q)).app K ≫
+          (@asIso _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F)
+            (T := {(0 : F)}) N Z V K.unop (finrank ℝ F + q))).inv ≫
+          (orientationLineCrossTensorIso k F N q (relativeConeSupportOf N Z) e
+            fun K ↦ isClosed_relativeConeSupportOf (hZ K)).hom.app K) := by
+  have hZ' : ∀ K, IsClosed (relativeConeSupportOf N Z K) :=
+    fun K ↦ isClosed_relativeConeSupportOf (hZ K)
+  have := isIso_orientationLineCrossKPresheafHomOf k F N q (relativeConeSupportOf N Z) hZ'
+  have hmk := isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F) (T := {(0 : F)}) N Z
+    (ModuleCat.of k k) K.unop (finrank ℝ F + q)
+  have hcl := NatIso.isIso_app_of_isIso
+    (orientationLineCrossKPresheafHomOf k F N q (relativeConeSupportOf N Z)) K
+  -- the square with the cross products
+  have hsq := relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app k F N Z q K
+  -- the composites of the two isomorphisms with the cross products
+  have hT := relativeConeOrientationLineCrossTensorIso_hom_app_comp k F N (q + 1) Z e hZ K
+  have hO := orientationLineCrossTensorIso_hom_app_comp k F N q (relativeConeSupportOf N Z) e
+    hZ' K
+  -- the change of coefficients commutes with the connecting morphisms and with the map of spaces
+  have hδ := NatTrans.congr_app
+    (whiskerRight_relativeConeHomologyZeroδ_comp_localHomologyTensorNatIso_hom
+      (univ ×ˢ N) (prodSupportOf {(0 : F)} Z) (V := V) (finrank ℝ F + q)) K
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    localHomologyTensorNatIso_hom_app] at hδ
+  rw [← Iso.app_hom] at hδ
+  rw [← Iso.app_inv] at hT
+  simp only [localHomologyTensorNatIso_inv_app] at hO
+  have hm := localHomologyTensorIso_hom_naturality V (prodSubtypeToSubtypeProd N)
+    (preimage_relativeConeSupportOf_prodSupportOf_subset (T := {(0 : F)}) N Z K.unop)
+    (finrank ℝ F + q)
+  -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
+  -- combined by a general identity in `ModuleCat k`, applied by `refine`
+  have G : ∀ {A B₀ B₁ X₁ X₂ X₃ Y₀ Y₁ Y₂ D D₂ : ModuleCat.{w} k} {s : ℤ}
+      {t : A ⟶ B₀ ⊗ P} {δ : B₀ ⟶ B₁} {c : B₀ ⟶ X₁} {E : X₁ ⟶ X₃} {cl : B₁ ⟶ X₂}
+      {om : X₂ ⟶ X₃} {zT : Y₀ ≅ A} {eh : Y₀ ⟶ X₁ ⊗ P} {δkV : Y₀ ⟶ Y₁} {eh' : Y₁ ⟶ X₃ ⊗ P}
+      {lT' : Y₁ ≅ D} {δV : A ⟶ D} {lT : Y₂ ≅ D₂} {m : D₂ ≅ D} {o : D₂ ⟶ B₁ ⊗ P}
+      {eh₂ : Y₂ ⟶ X₂ ⊗ P} {mkV : Y₂ ⟶ Y₁}, IsIso cl → IsIso om → s * s = 1 →
+      c ≫ E = s • (δ ≫ cl ≫ om) → t ≫ c ▷ P = zT.inv ≫ eh → δkV ≫ eh' = eh ≫ E ▷ P →
+      δkV ≫ lT'.hom = zT.hom ≫ δV → o ≫ cl ▷ P = lT.inv ≫ eh₂ → mkV ≫ eh' = eh₂ ≫ om ▷ P →
+      mkV ≫ lT'.hom = lT.hom ≫ m.hom →
+      t ≫ δ ▷ P = s • (δV ≫ m.inv ≫ o) := by
+    intro A B₀ B₁ X₁ X₂ X₃ Y₀ Y₁ Y₂ D D₂ s t δ c E cl om zT eh δkV eh' lT' δV lT m o eh₂ mkV _ _
+      hs hsq hT h3 hδ hO h3' hm
+    rw [← cancel_mono (cl ▷ P ≫ om ▷ P)]
+    have hm' : lT.inv ≫ mkV = m.hom ≫ lT'.inv := by
+      rw [Iso.inv_comp_eq, ← Category.assoc, ← hm, Category.assoc, Iso.hom_inv_id,
+        Category.comp_id]
+    have hδ' : zT.inv ≫ δkV = δV ≫ lT'.inv := by
+      rw [Iso.inv_comp_eq, ← Category.assoc, ← hδ, Category.assoc, Iso.hom_inv_id,
+        Category.comp_id]
+    have h1 : δ ▷ P ≫ cl ▷ P ≫ om ▷ P = s • (c ▷ P ≫ E ▷ P) := by
+      simp only [← comp_whiskerRight]
+      rw [← zsmul_whiskerRight, hsq, smul_smul, hs, one_smul]
+    rw [Category.assoc, h1, Preadditive.comp_zsmul, reassoc_of% hT, ← h3, reassoc_of% hδ',
+      Preadditive.zsmul_comp]
+    simp only [Category.assoc, reassoc_of% hO, ← h3', reassoc_of% hm', Iso.inv_hom_id_assoc]
+  -- the signs: `(-1)^b (-1)^b = 1`
+  have hs : (-1 : ℤ) ^ finrank ℝ F * (-1) ^ finrank ℝ F = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]
+    simp
+  refine G ?_ ?_ hs hsq hT (e.hom.naturality _) hδ hO (e.hom.naturality _) hm
+  · exact hcl
+  -- `@`: instance search does not match `hmk` with this goal, whose objects are those of the
+  -- K-presheaves
+  · exact @Functor.map_isIso _ _ _ _ _ _ _ _ hmk
 
 end SymplecticGeometry

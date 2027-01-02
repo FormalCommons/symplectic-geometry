@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import TauCeti.Topology.Sheaves.KSheaf.OfPresheaf
+import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
 
 /-!
 # Stalks as germs along a point
@@ -41,6 +42,9 @@ exactly when it is one on the stalks at `x`
 sheaf of a morphism of K-sheaves `φ` is an isomorphism on the stalks at `x` exactly when `φ` is one
 on `{x}` (`TopCat.KSheaf.isIso_stalkFunctor_map_sheafEquivKSheaf_inverse_map_iff`). They also
 commute with transport along an equality of points (`TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom`).
+Through them and `TopCat.Presheaf.stalkIsoToKPresheafObj`, the inverse of the unit of
+`TopCat.sheafEquivKSheaf` is the identity on stalks
+(`TopCat.KSheaf.stalkFunctor_map_sheafEquivKSheaf_unitIso_inv_app_hom`).
 
 ## Main results
 
@@ -278,6 +282,27 @@ theorem eqToHom_comp_sheafStalkIso_hom (F : KSheaf C X) {a b : X} (hab : a = b) 
         F.obj.map (eqToHom (congrArg (fun x ↦ op ({x} : Compacts X)) hab)) := by
   subst hab
   simp
+
+/-- The inverse of the unit of `TopCat.sheafEquivKSheaf` at a sheaf `F` on stalks: its map on the
+stalks at `x` is the identification of the stalk of the sheaf of the K-sheaf of `F` with the value
+of that K-sheaf on `{x}` (`sheafStalkIso`), followed by that of this value with the value on `{x}`
+of the K-presheaf of `F` (`TopCat.sheafEquivKSheaf_functor_obj_obj`), and by that of the latter
+with the stalk of `F` (`TopCat.Presheaf.stalkIsoToKPresheafObj`). -/
+theorem stalkFunctor_map_sheafEquivKSheaf_unitIso_inv_app_hom (F : Sheaf C X) (x : X) :
+    (Presheaf.stalkFunctor C x).map ((sheafEquivKSheaf C X).unitIso.inv.app F).hom =
+      (sheafStalkIso ((sheafEquivKSheaf C X).functor.obj F) x).hom ≫
+        eqToHom (Functor.congr_obj (sheafEquivKSheaf_functor_obj_obj C X F) (op {x})) ≫
+        (Presheaf.stalkIsoToKPresheafObj F.obj x).inv := by
+  -- the two K-presheaves are equal by definition, so the `eqToHom` is an identity
+  refine Eq.trans ?_
+    (whisker_eq _ ((eq_whisker (eqToHom_refl _ _) _).trans (Category.id_comp _))).symm
+  refine (Iso.eq_comp_inv _).2 ?_
+  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  -- for the same reason, the steps are composed as terms, which unify up to that unfolding
+  exact (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans
+    ((whisker_eq _ (Presheaf.germ_stalkIsoToKPresheafObj_hom _ _ _ _)).trans
+      ((sheafEquivKSheaf_unitIso_inv_app_hom_app_comp_kGerm F U {x} _).trans
+        (germ_sheafStalkIso_hom ((sheafEquivKSheaf C X).functor.obj F) x U hx).symm))
 
 /-- The map on stalks at `x` of the sheaf of a morphism of K-sheaves `φ` is an isomorphism
 exactly when the component of `φ` on the compact set `{x}` is an isomorphism. -/

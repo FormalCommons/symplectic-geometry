@@ -2058,7 +2058,7 @@ Theorem 10.3.5):
   trajectories* (`Thickening/`), over the finite sets of
   `Floer.UnfoldableThickeningDatum 𝒞`, as an implicit atlas on
   `Floer.trajectoryDiagram ω`, in the sense of *Flow category diagrams*
-  (`ImplicitAtlas.lean`), built on Tau Ceti's `TauCeti.ImplicitAtlas` as
+  (`ImplicitAtlas/`), built on Tau Ceti's `TauCeti.ImplicitAtlas` as
   the convention *Implicit atlases* of `DESIGN.md` says.
 - `Floer.trajectoryAtlas_isEquivariant`: it is $\pi$-equivariant.
 - `Floer.exists_stabilizing_divisor`: every unstable component of a stable
@@ -2342,10 +2342,10 @@ arXiv:1309.2370: the setup (§C.1), the pregluing (§C.3), the based section
 and its linearization (§C.5), the approximate right inverse (§C.7), the
 quadratic estimate (§C.8), the Newton–Picard iteration (§C.9), the gluing
 map (§C.10) and the surjectivity of gluing (§C.11). It differs from him in
-the function spaces (Tau Ceti's `W^{1,r}`, `2 < r < ∞`, in place of his
-`W^{k,2}` with `k ≥ 6`) and, as a consequence, in the treatment of the
-moving marks below. Below, `x : Floer.ThickenedTrajectory σ p q β h 𝔰 A`
-is the base point, with `Subsingleton (Aut x)`, every chart of `A`
+the function spaces: weighted `W^{k,p}` of *The function spaces of the
+gluing in `W^{k,p}`*, in place of his `W^{k,2}` with `k ≥ 6`, the moving
+marks following him for `(k - 1) p > 2` (*The based section*). Below,
+`x : Floer.ThickenedTrajectory σ p q β h 𝔰 A` is the base point, with `Subsingleton (Aut x)`, every chart of `A`
 satisfying `CurveChart.IsGluingChart`, and `x.sobolevL w Φ hf 𝒜 κ r` onto
 modulo the directions `ė` of a subset `A' ⊆ A` (Pardon's `E / E'`); that
 is what `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`,
@@ -2784,6 +2784,46 @@ stated, as #31966 asks. The linearization `D_g` below is taken at fixed `g`, and
 motion is the identity at `g.y = 0`, so the block form of `D_g` at
 `g = 0` does not see it.
 
+*The error in the norms of order `k`.* The preglued map does not depend
+on the class; the estimate does. `tendsto_norm_pregluingError` is stated
+for every class `k ≥ 1`, `2 ≤ p < ∞`, `k p > 2`, in the norm of
+`Y^{k-1,p}_g` of *The function spaces of the gluing in `W^{k,p}`*, and
+for every family of frames whose derivatives of order at most `k` are
+bounded independently of `g`; the frames of *Frames*, which
+`Gluing/Section.lean` uses, are such a family, so the section need not
+reuse frames built here. At `k = 1`, `p = r` it is the statement above.
+Each term of the error is smooth, and its cylindrical derivatives of
+order at most `k - 1` have the order of its values:
+
+- on a break neck, the error of Tau Ceti's linear pregluing in the chart
+  is supported where the cut-off acts, and its derivatives are
+  `O(e^{-κ R})` by the bounds of every order at the ends
+  (`exists_loopChart_cylinderMap_bounded_atTop` and `_atBot`,
+  `Regular/Sobolev/HigherOrder/EndBound.lean`) and the bounded
+  derivatives of the cut-off; Tau Ceti states the bound on the values
+  only, so the file proves the one on the derivatives, by the same
+  argument;
+- on a bubble neck, where the cut-off acts at distance `S` from the
+  core, `x.u` minus its value at the node is `O(e^{-S})` with all its
+  cylindrical derivatives, which against the weight gives
+  `O(e^{-(1 - δ_b) S})`;
+- on the annuli where the motion acts, the motion and its inverse differ
+  from the identity in `C^k` by at most a constant times
+  `max_f |a'_f - a_f|`, since the bump `χ` is fixed;
+- on the compact pieces the moved glued flow lines and their derivatives
+  in `s` tend to those of `x` as `c → 0` and `R → ∞`, since they solve the
+  flow equation with data smooth in the parameters, and the
+  perturbation terms read through the glued chart points tend to those
+  of `x` with their derivatives in the point, since `φ α` is holomorphic
+  in the point and its values converge on a slightly larger set. These
+  terms are there even where `domainMotion` is the identity: the
+  equation changes with the flow lines and the chart points, not only
+  with the domain;
+- on the core and the neck of a sphere absorbed into a cylinder there
+  are also terms of order `|τ|` from `J_t`, from the flow-line data and
+  from the perturbation terms read at the moved point, smooth in the
+  sphere's coordinate with derivatives of the same order.
+
 **The based section** (`Gluing/Section.lean`). The corrections are
 `exp_{u_g} ξ`, for Tau Ceti's exponential map
 `TauCeti.Manifold.riemannianExp` of a smooth metric
@@ -2794,76 +2834,172 @@ section (`TauCeti.Manifold.isOpen_setOfPred_mem_expDomain`,
 already uses it. Since `t ↦ exp (t • ξ)` leaves `u` with velocity `ξ`
 (`TauCeti.Manifold.curveVelocity_riemannianExp_smul_zero`), it is a
 `Floer.ThickenedTrajectory.Variation` when `u` is a thickened trajectory,
-and the derivative of the section at `0` is `sobolevL` at `g = 0`. The
-values are carried back to `u_g` by the frames: the glued frames of the
-cylinders, which on a neck are `d κ_t` after the unitary loop frame of the
-chart, the same on both sides, and the bundle atlases on the spheres. The
-domain is the glued `sobolevDomain`, with the norms of
-`Gluing/GluedNorm.lean` in these frames, equivalent to its own for each
-fixed `g` (proved here), whose break necks carry the glued admissible weight
+and the derivative of the section at `0` is, at `g = 0`, `sobolevSuccL`
+(*The section* below). The domain is `X^{k,p}_g` of *The function
+spaces of the gluing in `W^{k,p}`* below, in the frames given there (the glued frames of the
+cylinders, which on a neck are `d κ_t` after the unitary loop frame of
+the chart, the same on both sides, and the bundle atlases on the
+spheres), and the codomain is `Y^{k-1,p}_g`. For each fixed `g` these
+norms are equivalent to those of the glued `sobolevDomainSucc … p (k - 1)`
+and of its codomain (proved here), so that completeness and the
+Fredholm property hold at each `g`; at `k = 1`, `p = r` they are the
+norms of `Gluing/GluedNorm.lean`, which are the case `(1, r)` of the
+spaces when `r ≤ 2 / (1 - δ_b)`, so that the rule of the rates gives
+`1 - 2/r` there. The break necks carry the glued admissible weight
 (on a neck, `κ'` is `δ` on the side of the cylinder `j` and `-δ` on the
 other, as Pardon's weights on the necks), so that on each cylinder the
 weighted coefficient field is Tau Ceti's `TauCeti.gluedCoeff` of the two
-weighted coefficient fields `CylinderFrame.weightedCoeff`.
+weighted coefficient fields `CylinderFrame.weightedCoeff` at order one,
+and the smooth coefficient of *Frames* at order `k`. The classes are
+those of *The function spaces of the gluing in `W^{k,p}`*: `k ≥ 1`,
+`2 ≤ p < ∞`, `k p > 2`. The gluing uses finitely many of them, and the
+weight `δ`, which the right inverse shrinks, is the least of the values
+that these classes ask for.
 
-The moving marks. Each datum keeps its own marks, label by label, and
-marks of different data may coincide (the implementation notes of
-`Floer/Moduli/Thickening/Basic.lean`). Nearby
-solutions can pull two coinciding marks apart: for `u z = (z, 0)` in
-`ℂ²` and the divisors `{x = 0}` and `{x = y}`, both met transversally at
-`z = 0`, the map `z ↦ (z, ε)` meets them at `0` and at `ε`. So no single
-diffeomorphism of the glued domain can follow the marks of all data,
-and a family of diffeomorphisms for each datum would need either one map
-read at moving points or one pulled-back map for each datum, tied by
-transition equations that lose a derivative in `W^{1,r}`. The section
-therefore keeps one fixed domain for each `g` and takes one displacement
-`μ α k` for each extra mark `k` of each datum `α` as a finite unknown,
-two displacements being allowed to start at the same point. The
-unknown is `ζ = (ξ, ċ, ė, μ)`, with `v = exp_{u_g} ξ`. The equation rows
-`F_g ζ` are the thickened equation of `v` on the fixed domain, with the
-perturbation terms of `Gluing/ChartPoint.lean` at the moved marks
-(smooth in `μ`, since the chart points are smooth in the marks off the
-nodes). The incidence rows `H_g ζ` ask, for each `(α, k)`, that `v`,
-the time `t` and the moved flow line, read through the face map of `α`,
-meet the divisor of `α` at the moved mark `a α k + μ α k`, in the normal
-coordinates of a divisor chart.
+**The marks as functions of the correction** (classes with
+`(k - 1) p > 2`, that is `k ≥ 2` for `p > 2` and `k ≥ 3` for `p = 2`).
+Each datum keeps its own marks, label by label, and marks of different
+data may coincide (the implementation notes of
+`Floer/Moduli/Thickening/Basic.lean`). Nearby solutions can pull two
+coinciding marks apart: for `u z = (z, 0)` in `ℂ²` and the divisors
+`{x = 0}` and `{x = y}`, both met transversally at `z = 0`, the map
+`z ↦ (z, ε)` meets them at `0` and at `ε`. So no single diffeomorphism
+of the glued domain follows the marks of all data. As in [Pardon2016]
+§C.5, the section keeps one fixed domain for each `g`, and each mark of
+each datum becomes a function of the correction, found by the implicit
+function theorem; two of these functions may take the same value at
+`0`. The unknown is `ζ = (ξ, ċ, ė)`, with `v = exp_{u_g} ξ`, the flow
+lines moved by `ċ` and the vectors `e α + ė α`.
 
-In `W^{1,r}` the evaluation at a moving point is differentiable at the
-smooth map `u_g` (point evaluation is continuous for `2 < r`, and
-`|ξ (a + h) - ξ a| ≤ C |h|^{1 - 2/r} ‖ξ‖_{W^{1,r}}` on a fixed patch, by
-Morrey), but it has no quadratic estimate on a ball: the bump
-`ξ = h^{2 - 2/r} f ((z - a) / h)` has `W^{1,r}` norm of order `h`, and
-for `f` with `f 1 ≠ f 0` the remainder `ξ (a + h) - ξ a` is a nonzero
-multiple of `h^{2 - 2/r}`, which is not `O(h²)` for any `r > 2`. Pardon's
-`x^i(ξ)`, differentiable for his `k ≥ 6`, is not available. So the
-section is solved in two steps (`Gluing/Newton.lean`), and the file
-gives what they use:
+- *Patches.* For each datum `α` and extra mark `k` of `α`, a closed disc
+  `P α k` about the descended mark, in the coordinate of its component,
+  of radius below `x.motionRadius`, so that it lies in a core, off the
+  necks, and `u_g = x.u` on it (`GluingParam.domainMotion_eq_self`); the
+  frame on it does not depend on `g`. Only the glued flow line, read at
+  the points of the patch, depends on `g`, continuously, and in `C¹` it
+  tends to that of `x` along `nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`.
+- *The incidence function.* `G_g α k (ζ, z) ∈ ℝ × ℝ`, for `z ∈ P α k`:
+  the normal coordinates, in a divisor chart of `α`, of `v z`, the time
+  of `z` and the moved flow line at `z`, read through the face map of
+  `α`. At `g = 0`, `ζ = 0` it vanishes at the mark `a α k`, and its
+  derivative in `z` there is the isomorphism
+  `Floer.IsTransverseAt.normalEquiv`.
+- *`C¹` control.* For `(k - 1) p > 2` the restriction of `X^{k,p}_g` to
+  `P α k` lands in `C¹(P α k)`, with a bound independent of `g`: the first
+  weak derivatives lie in `W^{k-1,p}` of the disc, and Tau Ceti's
+  `TauCeti.Wkp.exists_morreyEmbeddingL_complexBall` puts them in a
+  Hölder space, with `q = p` for `p > 2` and `q = 4` for `p = 2`. So the
+  joint evaluation `(ξ, z) ↦ ξ z` is `C¹` on `X^{k,p}_g × P α k`, with
+  derivative `(η, h) ↦ η z + dξ(z) h`, and `G_g α k` is `C¹`.
+- *The marks.* `Floer.ThickenedTrajectory.GluingParam.gluingMark x g α k ζ`,
+  the unique zero of `G_g α k (ζ, ·)` in a disc about `a α k` of radius
+  independent of `g`, for `‖ζ‖` small and `g` near `0`. The derivative of
+  `G_g α k (ζ, ·)` differs from `normalEquiv` by at most a constant times
+  `|z - a α k| + ‖ξ‖ + o(1)`, the `o(1)` from the flow line as `g → 0`, so
+  Mathlib's `ApproximatesLinearOn.injOn` and
+  `ApproximatesLinearOn.surjOn_closedBall_of_nonlinearRightInverse`
+  give existence and uniqueness on one disc for all these `(g, ζ)`, and
+  `HasStrictFDerivAt.implicitFunction`, with that uniqueness, gives
+  that `gluingMark` is `C¹` in `ζ` with derivative
+  `-(∂_z G)⁻¹ ∂_ζ G`. At `ζ = 0` the mark need not be `a α k`, since the
+  preglued object meets the divisors near the descended marks, not at
+  them; it tends to `a α k` as `g → 0`.
+- *Centred bounds.* `GluingParam.norm_gluingMark_sub_le` and
+  `GluingParam.norm_fderiv_gluingMark_sub_le`:
+  `|gluingMark ζ - gluingMark 0| ≤ C ‖ζ‖` and
+  `‖D gluingMark ζ - D gluingMark 0‖ ≤ C ‖ζ‖` on a ball, with `C` and
+  the radius independent of `g`. The second comes from
+  `A⁻¹ - B⁻¹ = A⁻¹ (B - A) B⁻¹` and
+  `‖DG(ζ, z) - DG(0, z₀)‖ ≤ C (|z - z₀| + ‖ζ‖)`, where the term
+  `η z - η z₀` is at most `‖η‖_{C¹} |z - z₀|` and `dξ(z)` is at most
+  `‖ξ‖_{C¹}`. No bound on `dξ z₁ - dξ z₂` at two points enters, so no
+  Hölder exponent of `dξ` is used.
 
-- the affine incidence rows `A_g ζ = H_g 0 + dH_g(0) ζ`, and the
-  augmented map `Ŝ_g ζ = (F_g ζ, A_g ζ)`, whose derivative at `0` is
-  `D_g = (dF_g(0), dH_g(0))`, the derivative of the true section
-  `S_g = (F_g, H_g)` at `0`;
-- the two-point bound for the remainder `H_g - A_g`:
-  `|(H_g - A_g) ζ₁ - (H_g - A_g) ζ₂|` is at most a constant times
-  `‖dξ₁‖_∞ |μ₁ - μ₂| + |μ₂|^{1 - 2/r} ‖ζ₁ - ζ₂‖ + (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖`,
-  `‖dξ₁‖_∞` taken on fixed compact patches off the necks around the
-  marks, for `ζ₁`, `ζ₂` in a ball and a constant both independent of
-  `g` (on those patches `u_g` is `x.u`, since `domainMotion` is the
-  identity on a neighbourhood of each extra mark). With `ζ₁ = 0` it bounds
-  `(H_g - A_g) ζ` by `(|μ|^{1 - 2/r} + ‖ζ‖) ‖ζ‖`, with no derivative
-  of `ξ`;
-- `Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`: `D_g` at
-  `g = 0` is onto exactly when `sobolevL` is, with kernels identified.
-  At `g = 0` it is a block matrix `(A B; C M)`: `M` maps the
-  displacements to the incidence rows, is block diagonal over the pairs
-  `(α, k)`, and each block is invertible by the transversality of the
-  face map of `α` at its mark (`Floer.IsTransverseAt.normalEquiv`); `C`
-  may read one value of `ξ` in several rows. Eliminating `μ` gives
-  `A - B M⁻¹ C`, which is `sobolevL` with the terms of `markVelocity`, so
-  that `-M⁻¹ C` is `markCorrection`; the kernels correspond by
-  `ξ ↦ (ξ, -M⁻¹ C ξ)`, and a right side `y` of the incidence rows is met
-  by `μ = M⁻¹ (y - C ξ)` after `B M⁻¹ y` is taken from the right side of
-  the equation.
+**The section.** `Floer.ThickenedTrajectory.GluingParam.gluingSectionAt x g m ζ`,
+for every class: the left sides of `cylinderOperatorOfTerms_eq_zero` and
+`sphereOperatorOfTerms_eq_zero` at `v`, on the fixed glued domain, with
+the moved flow lines, the vectors `e α + ė α`, and the perturbation
+terms `ThickeningDatum.cylinderPerturbation` and
+`ThickeningDatum.spherePerturbation` of `Gluing/ChartPoint.lean` at the
+given marks `m`, in `Y^{k-1,p}_g`. For `(k - 1) p > 2`,
+`gluingSection x g ζ = gluingSectionAt x g (gluingMark x g ζ) ζ`: there
+are no incidence rows, since the marks meet the divisors by
+construction, and a zero of `gluingSection` with small `ζ` is a
+thickened trajectory (*The correction and its uniqueness*). When no
+datum of `A` has extra marks, `gluingMark` has no values and the two
+sections agree, for every class.
+
+- *Perturbation terms in the marks.* The terms, as functions of the
+  marks with values in `Y^{k-1,p}_g`, are `C²` with the first two
+  derivatives bounded independently of `g` on the patches; they depend
+  on `v` pointwise, smoothly, as terms of order zero. The regluing clause
+  gives smoothness in the marks only for fixed `(σ, τ)`, so the chart
+  points are reglued at fixed marks and then moved by
+  `CurveChart.Remarking` (its `base` and `move`), which is smooth in the
+  marks near each fibre; the point then enters through the holomorphic
+  `φ α`, whose derivatives in the point are controlled by their values
+  on a slightly larger set (Cauchy's estimates), uniformly in the
+  parameters. Values in `W^{k-1,p}` of terms of order zero in `v` come
+  from Tau Ceti's chain rule above the critical exponent
+  (`Analysis/Sobolev/Local/ChainRule/`) on each window.
+- *The derivative.* `gluingSectionDeriv x g`, the derivative of
+  `gluingSection x g` at `0`: the linearized operator at `u_g` plus the
+  velocity terms of the marks, the derivative of the perturbation terms
+  in the marks after `D gluingMark 0`. At `g = 0`, `gluingMark 0 = a`
+  and `D gluingMark 0` is `x.markCorrection`, so the velocity terms are
+  those of `regCylinderTerm` and `regSphereTerm`, and `gluingSectionDeriv
+  x 0` is `x.sobolevSuccL … p (k - 1)` read on `X^{k,p}_0`.
+- `Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`: for
+  `(k - 1) p > 2`, `gluingSectionDeriv x 0` is onto `Y^{k-1,p}_0` exactly
+  when the class of `x` lies in the regular locus of `A'`, with its
+  kernel the kernel of `sobolevL` read as sections. It is the square of
+  *At `g = 0` and at a kept node* below, whose `D_h` is `sobolevSuccL`,
+  with `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevSuccL`.
+  No block elimination enters: the transversality of the face maps at
+  the marks is used once, in the implicit function theorem that defines
+  `gluingMark`.
+
+**Without extra marks, with fixed marks, and at the classes below
+`(k - 1) p > 2`.** `gluingSectionAt x g m` at fixed marks `m` is smooth in
+`ζ` for every class with `k p > 2`, and the pregluing error, the
+centred bound of the quadratic estimate and the correction of
+`Gluing/Newton.lean` are stated for it on the whole range `k ≥ 1`,
+`2 ≤ p < ∞`, `k p > 2`; its zeros are thickened trajectories when no
+datum of `A` has extra marks. With marks, at `k = 1` and at `(2, 2)`,
+`X^{k,p}_g` does not embed in `C¹`, and `Gluing/Section.lean` states
+only two things there:
+
+- `GluingParam.continuous_markEval`: the joint evaluation
+  `(ξ, z) ↦ ξ z` is continuous on `X^{k,p}_g × P α k`, from Tau Ceti's
+  `TauCeti.Wkp.evalL` and Morrey's bound in `z`;
+- `GluingParam.tendsto_gluingHit`: along solutions `v_n → v` that also
+  converge in `C¹` on `P α k` (as solutions do, by interior elliptic
+  regularity on the patch, where the data are smooth), if `v` meets the
+  divisor of `α` transversally at `z`, then for large `n` the map `v_n`
+  meets it at exactly one point `z_n` near `z`, and `z_n → z`.
+
+No more can hold there: flatten the normal map `z ↦ z` of a transverse
+hit on a disc to `a(r) z`, with `a = 0` for `r ≤ ε` and `a` a smooth
+step to `1` at a fixed `R` in the variable `log (r/ε) / log (R/ε)`. The
+change tends to `0` in `W^{1,p}` for every finite `p` and in `H²` as
+`ε → 0`, while for fixed `ε` the small constants `t` and `-t` move the
+unique nearby hit to opposite points of the circle `r = ε`; so no
+continuous choice of the hit exists on a ball, at these classes. The
+mark is not even differentiable in `W^{1,r}` with a quadratic
+remainder: the bump `ξ = h^{2 - 2/r} f ((z - a) / h)` has `W^{1,r}` norm
+of order `h`, while `ξ (a + h) - ξ a` is of order `h^{2 - 2/r}`.
+
+*The two-step correction at order one* (finite displacements of the
+marks as unknowns, affine incidence rows, a Newton step with frozen
+incidences and a finite contraction) is not the route, and nothing of it
+is built. It is not needed for uniqueness: a nearby thickened
+trajectory with small `ζ` has marks that are transverse hits near the
+descended marks, so they are the values of `gluingMark` at its `ζ`, and
+the uniqueness of the correction covers it. It is not needed as a
+comparison either, since the classes below `(k - 1) p > 2` get no chart
+with marks of their own: one chart proved in that range serves every
+class (*The gluing map and its converse*). The history of #33738 keeps
+its study.
 
 Pardon's family `j_y` is kept for what it moves: the positions `y` of
 the nodes and of the attachment points, special points of the domain
@@ -2890,10 +3026,9 @@ weighted fields do not do: they tend to `M - δ • I` on one side and to
 coefficient fields of the frames, whose ends agree, both being the
 limit operator of the common orbit in the unitary loop frame. It takes
 the stabilizers `ι₁`, `ι₂` as given, so the sphere components, the node
-conditions, the finite-rank terms and the directions `ċ`, `ė`, `μ`
-(one displacement for each mark of each datum) enter as stabilizers,
-and `L_g` identifies the kernel of `D_g` with `K` through the
-elimination of `μ` of the based section. The weighted fields differ
+conditions, the finite-rank terms, the directions `ċ`, `ė` and the
+velocity terms of the marks enter as stabilizers, and `L_g` identifies
+the kernel of `D_g` with `K`. The weighted fields differ
 from the unweighted ones by `κ' • I` with `|κ'| ≤ δ`, and
 `TauCeti.CylinderSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff_of_ae_norm_sub_le`
 (`Analysis/Sobolev/Cylinder/Glued/Family.lean`), whose perturbed fields
@@ -2930,85 +3065,153 @@ follows the proof of
 `TauCeti.StripSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff`,
 which the file credits by name.
 
-**The quadratic estimate** (`Gluing/Quadratic.lean`).
-`Floer.ThickenedTrajectory.exists_norm_gluingRemainder_sub_le`: the
-remainder `N_g ζ = Ŝ_g ζ - Ŝ_g 0 - D_g ζ` of the map with the affine
-incidence rows satisfies
-`‖N_g ζ₁ - N_g ζ₂‖ ≤ (L / 2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` on a ball of radius
-independent of `g`, in the norms of `Gluing/GluedNorm.lean`, the hypothesis
-of Tau Ceti's
-`TauCeti.exists_mem_range_norm_le_add_add_eq_zero`. Its incidence part
-vanishes, so the estimate is one for the equation rows `F_g`, which
-depend on `μ` only through the perturbation terms, smooth in the marks,
-the point and the value of the map, and of order zero in `ξ`. The true
-incidence rows `H_g` have no such estimate (see the based section). On
-the cylinders, in
-the frames, it is Tau Ceti's
-`TauCeti.SymplecticForm.exists_pos_forall_norm_floerRemainder_sub_le`
-(`Floer/QuadraticEstimate.lean`) for the data read in the charts, with the
-bound on `∂ₜ u_g` uniform in `g` that
-`TauCeti.SymplecticForm.exists_forall_norm_fderiv_preglue_apply_le` gives on
-the necks; on the spheres the same pointwise argument for the
-Cauchy–Riemann section, which Tau Ceti does not state.
+**The quadratic estimate** (`Gluing/Quadratic.lean`), in the centred
+form. `Floer.ThickenedTrajectory.exists_norm_fderiv_gluingSection_sub_le`:
+for `(k - 1) p > 2` there are `ρ > 0` and `L`, and eventually along
+`nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`, at every `ζ` of the
+closed ball of radius `ρ`, `gluingSection x g` has a derivative `DF_g ζ`
+within the ball with `‖DF_g ζ - DF_g 0‖ ≤ L ‖ζ‖`, in the norms of
+`X^{k,p}_g` and `Y^{k-1,p}_g`. This is the pair of hypotheses `hf`,
+`hf'` of Tau Ceti's `Analysis/Calculus/QuadraticCorrection.lean`, and
+`TauCeti.norm_sub_sub_sub_le_of_norm_hasFDerivWithin_sub_le` turns it
+into the two-point bound
+`‖N ζ₁ - N ζ₂‖ ≤ (L / 2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` for
+`N ζ = F_g ζ - F_g 0 - DF_g 0 ζ`, with the same `L`: the `L / 2` of
+Tau Ceti's theorems is the constant of the centred bound, halved by the
+integration along the segment, so nothing is lost. No two-point bound on
+`dξ` is needed, and the file proves no remainder estimate of its own.
+`exists_norm_fderiv_gluingSectionAt_sub_le` is the same at fixed marks,
+for every class with `k p > 2`.
+
+The difference `DF_g ζ - DF_g 0` has two parts.
+
+- *The equation at fixed marks.* On the cylinders, in the frames, at
+  `k = 1` it is Tau Ceti's
+  `TauCeti.SymplecticForm.exists_pos_forall_norm_floerRemainder_sub_le`
+  (`Floer/QuadraticEstimate.lean`) for the data read in the charts, with
+  the bound on `∂ₜ u_g` uniform in `g` that
+  `TauCeti.SymplecticForm.exists_forall_norm_fderiv_preglue_apply_le`
+  gives on the necks; on the spheres the same theorem with `Ks = Kt = 0`.
+  At `k ≥ 2` the terms are products and compositions of smooth
+  functions with `ξ` and `∇ξ`, bounded on each window in `W^{k-1,p}` by
+  Tau Ceti's multiplication and chain rule above the critical exponent
+  (`Analysis/Sobolev/Local/Multiplication/`,
+  `TauCeti.MemWkpLoc.bilin_of_memWkpLoc_succ`,
+  `Analysis/Sobolev/Local/ChainRule/`), with the derivatives of `u_g`
+  and of the frames bounded uniformly in `g` as *Frames* says, and summed
+  in `ℓ^p` against the weight, which varies by a bounded factor on a
+  window. On a run of several glued cylinders the glued weight is a
+  `smoothedMaxChain`; in the window of the neck of one break, once the
+  other necks are far, it is the smoothed minimum of two translates
+  (`smoothedMaxChain_eventuallyEq_smoothedMax_of_lt`), so the bounds on
+  its higher derivatives proved for two cylinders hold on every neck of
+  the run, independently of the neck lengths.
+- *The marks.* The velocity terms at `ζ` are `T'(m(ζ), v) ∘ D m(ζ)`,
+  for `m = gluingMark` and `T` the perturbation terms; their difference
+  from those at `0` is at most
+  `‖T'(m(ζ), v) - T'(m(0), u_g)‖ ‖D m(ζ)‖ + ‖T'(m(0), u_g)‖ ‖D m(ζ) - D m(0)‖`,
+  at most a constant times `‖ζ‖` by the bounds on the second derivatives
+  of the terms and the centred bounds of the marks. The change of the
+  terms with `v` at moving marks is of order zero in `ξ` and is bounded
+  the same way.
+
+The core errors of the changed flow lines and of the perturbation terms
+read through the glued chart points are in `F_g 0`, not in
+`DF_g ζ - DF_g 0`; they are in the pregluing error above.
 
 **The correction and its uniqueness** (`Gluing/Newton.lean`). For `κ` in
 the kernel `K` of the derivative at `g = 0`, let `κ_g` be its pregluing
 (`Floer.ThickenedTrajectory.kernelPreglue`), cut off on the necks as
-Pardon's $\kappa_\alpha$. The theorem, Pardon's Newton–Picard proposition (§C.9) in our
-spaces:
+Pardon's $\kappa_\alpha$. It uses from `Gluing/RightInverse.lean` that
+`LinearMap.range Q_g = LinearMap.ker L_g` and `L_g κ_g = κ`, both stated
+there. The theorem, Pardon's Newton–Picard proposition (§C.9) in weighted
+`W^{k,p}`:
 
-`Floer.ThickenedTrajectory.existsUnique_gluingCorrection`: there are a
-neighbourhood `𝒰` of `0` in the gluing parameters, a neighbourhood `𝒱`
-of `0` in `K` and `c > 0` such that for `g ∈ 𝒰` and `κ ∈ 𝒱` there is
-exactly one `ζ ∈ κ_g + LinearMap.range Q_g` with `‖ζ‖ ≤ c` and
-`S_g ζ = 0`, that is, `F_g ζ = 0` and `H_g ζ = 0` with the true
-incidence rows.
+`Floer.ThickenedTrajectory.existsUnique_gluingCorrection`: for
+`(k - 1) p > 2` there are `c > 0` and a neighbourhood `𝒱` of `0` in `K`
+such that, eventually along `nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`,
+for every `κ ∈ 𝒱` there is exactly one `ζ` with `‖ζ‖ ≤ c`,
+`gluingSection x g ζ = 0` and `L_g ζ = κ`; equivalently, one
+`ζ ∈ κ_g + LinearMap.range Q_g`. The marks of the solution are
+`gluingMark x g ζ`, so this is Pardon's statement with the marks, not a
+statement at frozen incidences.
 
-It is proved in two steps, since only `Ŝ_g` has the quadratic estimate.
-First, for each small `b` in the finite-dimensional space of the
-incidence rows, Tau Ceti's
-`TauCeti.exists_norm_sub_le_add_add_eq_zero_and_sub_apply_eq` and
-`TauCeti.eq_of_add_add_eq_zero` (`Analysis/Normed/Operator/QuadraticCorrection/Basic.lean`),
-applied to `Ŝ_g - (0, b)`, which has the same derivative, right inverse
-and remainder as `Ŝ_g`, give exactly one `ζ_b ∈ κ_g + LinearMap.range Q_g`
-with `‖ζ_b‖ ≤ c` and `Ŝ_g ζ_b = (0, b)`; its residual is at most `|b|`
-plus a term that tends to `0` with `(g, κ)` by the error estimate,
-and `‖ζ_b - ζ_{b'}‖ ≤ C |b - b'|`, since `b` only shifts the right
-side. Second, `ζ_b` is a zero of `S_g` exactly when
-`b` is a fixed point of `T b = -(H_g - A_g) ζ_b`. By the two-point bound
-of the based section, `T` maps a small ball to itself and is a
-contraction there, for `c` small and then `(g, κ)` near `0`: `|μ_b|` and
-`‖ζ_b‖` are small, and `‖dξ_b‖_∞` on the patches tends to `0` with
-`(g, κ, b)` by interior elliptic regularity of `F_g ζ_b = 0` on the
-patches, where the data are smooth. Uniqueness: a zero `ζ` of `S_g`
-with `‖ζ‖ ≤ c` satisfies `Ŝ_g ζ = (0, A_g ζ)`, and `|A_g ζ|` is small by
-the bound with `ζ₁ = 0`, so `ζ = ζ_b` for `b = A_g ζ`, and `T b = b`.
-Continuity of `ζ` in `(g, κ)`: `ζ_b` is continuous in `(g, κ, b)` by
-`TauCeti.exists_continuous_forall_add_add_eq_zero` of the same file,
-given the continuity of `Ŝ_g` and `Q_g` in `g` after the identification
-of the spaces for nearby `g` (Pardon's maps $f_i$, §C.10), and the fixed
-point of a contraction that depends continuously on a parameter, with a
-uniform constant, depends continuously on it. Neither step needs a
-derivative in a parameter or a `C¹` estimate on differences of
-solutions. Tau Ceti's
+It is one application of Tau Ceti's correction theorem for maps, with
+`f = gluingSection x g`, `f' = DF_g` and the centred bound of
+`Gluing/Quadratic.lean`:
+
+- *Existence.* `TauCeti.exists_norm_sub_le_apply_eq_zero_and_sub_apply_eq`
+  (`Analysis/Calculus/QuadraticCorrection.lean`) asks its `k` to lie in
+  the kernel of `f' 0`; it is applied to `κ_g - Q_g (D_g κ_g)`, which does
+  since `D_g Q_g = 1`, and of norm at most `(1 + ‖Q_g‖ ‖D_g‖) ‖κ_g‖`. Its
+  condition `2 C ‖f 0‖ + C L κ² ≤ ρ` holds for `κ` small and then `g` near
+  `0`, since `‖gluingSection x g 0‖` is the pregluing error, which tends
+  to `0` in `Y^{k-1,p}_g` (`tendsto_norm_pregluingError` at the class
+  `(k, p)`). The zero `ζ` it gives has kernel component
+  `ζ - Q_g (D_g ζ) = κ_g - Q_g (D_g κ_g)`, so `ζ - κ_g ∈ range Q_g` and
+  `L_g ζ = L_g κ_g = κ`.
+- *Uniqueness.*
+  `TauCeti.one_sub_mul_norm_sub_le_norm_sub_sub_of_apply_eq_zero`: two
+  zeros of norm at most `c`, with `C L c < 1`, whose kernel components
+  agree are equal. A zero `ζ` with `L_g ζ = κ` has kernel component in
+  `ker D_g` with image `κ` under `L_g`, since `L_g ∘ Q_g = 0`; and `L_g`
+  is injective on `ker D_g`, since `ker D_g ∩ ker L_g = ker D_g ∩
+  range Q_g = 0`. So the kernel component is `κ_g - Q_g (D_g κ_g)`.
+  `TauCeti.eq_of_apply_eq_zero_of_norm_hasFDerivWithin_sub_le` is the
+  same inside `range Q_g`.
+- *Dependence on `κ`* at fixed `g`: Lipschitz, by the same
+  `one_sub_mul_norm_sub_le_norm_sub_sub_of_apply_eq_zero`, which bounds
+  `(1 - C L c) ‖ζ - ζ'‖` by the distance of the kernel components. The continuity in `(g, κ)` needs the spaces of
+  nearby `g` identified, and is in `Gluing/Map.lean`, with Tau Ceti's
+  `TauCeti.continuousAt_of_eventually_add_add_eq_zero` and
+  `TauCeti.exists_continuousOn_forall_add_add_add_eq_zero`.
+
+`existsUnique_gluingCorrectionAt` is the same for `gluingSectionAt` at
+fixed marks, for every class with `k p > 2`; when no datum of `A` has
+extra marks its zeros are those of `gluingSection`, so that `glue` below
+is then defined on the whole range. The library's
+`existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt` is not used:
+it asks the derivative to be bounded below, and `D_g` has the kernel
+`K`. Tau Ceti's
 `TauCeti.SymplecticForm.exists_eventually_exists_mem_range_ae_floer_preglue_add`
 is the case of two cylinders in a vector space; it is not applied, since
 it is stated for one cylinder of maps into `V` with an unweighted
-operator. The library's `existsUnique_mem_closedBall_eq_zero_of_hasFDerivWithinAt`
-is not used either: it asks the derivative to be bounded below, and `D_g`
-has the kernel `K`.
+operator. Nor is the chart API of
+`Analysis/Normed/Operator/QuadraticCorrection/Chart/` (`chartSolutions`):
+it adds a finite obstruction equation, which is absent here since `D_g`
+is onto, and its equations live on one space for all parameters, while
+here the space changes with `g`.
 
 `Floer.ThickenedTrajectory.glue x g κ : Floer.ThickenedTrajectory σ p q β h 𝔰 A`
-is `exp_{u_g} ζ` with the vectors `e α` moved by the `ė` of `ζ`, the
-marks moved by `μ` and the chart points of `Gluing/ChartPoint.lean`; the
-equations hold by `S_g ζ = 0` and elliptic regularity (the solution is
-smooth: Tau Ceti's `Floer/Sobolev/Regularity.lean` read in the charts).
+is `exp_{u_g} ζ` with the flow lines moved by `ċ`, the vectors `e α`
+moved by `ė`, the extra marks at `gluingMark x g ζ` and the chart points
+of `Gluing/ChartPoint.lean` there. The equations hold by
+`gluingSection x g ζ = 0`, and the map is smooth by elliptic regularity
+(Tau Ceti's `Floer/Sobolev/Regularity.lean` read in the charts). The
+fields on the divisors come from the closeness of `v` to `u_g`: in `C¹`
+on the patches, from the embedding of `X^{k,p}_g` in `C¹(P α k)` above,
+`‖v - x.u‖_{C¹(P α k)} ≤ C c`, which gives the transversality of
+`isTransverse_cylinder` and `isTransverse_sphere` at the hits, as an open
+condition at the transverse hits of `x`; in `C⁰` everywhere, since
+`k p > 2`. The field `mem_divisor_iff` asks that `v` meets the divisor
+only at the marks. On the patches, this is the uniqueness of
+`gluingMark`; off them, it needs `u_g`, read through the face map, to
+stay at a distance from the divisor bounded below independently of `g`.
+On the cores that is `mem_divisor_iff` and
+`disjoint_closure_essBoundary` of `x` with compactness; on the necks and
+ends `u_g` is close to the values of `x` at the nodes and to the orbits,
+and the file checks that the closure of the image of the segment of `x`,
+orbits and node values included, meets the divisor only at the marks.
+If the data of the thickening do not give that, the condition is
+proposed in an issue as a change of the design before `glue` is stated. The same closeness gives
+`disjoint_closure_essBoundary` for `v`.
 
 **The gluing map and its converse.** `Gluing/Map.lean`: the class of
 `x.glue g κ` lies in `regLocus` of `A'` (as in §C.10:
-`Q_g` is an approximate right inverse there; the linearization there
-has the true linearized incidence rows at the smooth solution, which
-differ from `dH_g(0)` by little in operator norm), `x.glue 0 0` is
+`Q_g` is an approximate right inverse there; the linearization there,
+with the velocities of the marks at the smooth solution, differs from
+`D_g` by little in operator norm, by the centred bound of
+`Gluing/Quadratic.lean`), `x.glue 0 0` is
 isomorphic to `x`, and `(g, κ) ↦ ⟦x.glue g κ⟧` is continuous into
 `thickenedModuli` with its Gromov topology (`Thickening/GromovTopology.lean`; as Pardon's
 continuity of gluing in §C.10). `Gluing/Surjectivity.lean`:
@@ -3019,8 +3222,8 @@ estimate of `Floer.IsLoopChartAtTop` and Tau Ceti's
 (`exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_of_neck`,
 `exists_pos_forall_eventually_exists_rightInverse_ae_eq_jet_sub_preglue`),
 read in the charts, and the uniqueness of `existsUnique_gluingCorrection`,
-for the `ζ` of the nearby trajectory, which has one displacement for
-each mark of each datum, coinciding marks included.
+for the `ζ` of the nearby trajectory, whose marks are the values of
+`gluingMark` at `ζ`, coinciding marks included.
 Injectivity is not stated here: `K` contains the translations of the
 cylinders and the reparametrizations of the unstable spheres, which give
 isomorphic trajectories, and `LocalModel.lean` restricts `κ` to a slice
@@ -3044,7 +3247,8 @@ The building issues of issue 7, in order; each waits for building issue
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
    to `Gluing/Motion.lean`. Waits for 1, 2, 3 and 11.
-5. `Gluing/Section.lean`: the based section, the mark displacements,
+5. `Gluing/Section.lean`: the based section, the marks as functions of
+   the correction (`gluingMark`),
    the equivalence for fixed `g` of the norms of `Gluing/GluedNorm.lean` with
    those of the glued `sobolevDomain`, and
    `surjective_gluingSectionDeriv_iff`. Waits for 4.
@@ -3072,8 +3276,9 @@ This subsection fixes the spaces in which the gluing is carried out on
 the source's route ([Pardon2016], Appendix C), as the owner decided after
 #33730 (#34095): weighted `W^{k,p}` on the glued domain, for every class
 `k ≥ 1`, `2 ≤ p < ∞`, `k p > 2`. Which classes the based section, the
-Newton step and the gluing map use, and what they state, is left to the
-designs of #34100 and #34101. Here are only the spaces, their weights
+quadratic estimate and the Newton step use, and what they state, is in
+*Pregluing and the Newton iteration of `Gluing/`* above (#34100); the
+gluing map is left to the design of #34101. Here are only the spaces, their weights
 and frames, and how the spaces of two classes, or the glued space at
 `g = 0` and the spaces of *Floer trajectories*, are compared. Constants may depend on
 `(k, p)`, on `x` and on the choices below, never on the gluing parameters
@@ -3521,7 +3726,7 @@ second is the plan's "in particular".
 ## What the part uses
 
 - *Flow category diagrams* (part 70): flow category diagrams and their
-  equivariance (`Basic.lean`), implicit atlases (`ImplicitAtlas.lean`),
+  equivariance (`Basic.lean`), implicit atlases (`ImplicitAtlas/`),
   coherent orientations on them (`Orientation.lean`), the completion
   $R[[T]]$ (`Novikov.lean`), the homology groups with their uniqueness
   and invariance under shrinking and subatlases (`Homology.lean`), and
@@ -3564,7 +3769,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear/` | P73 `Trajectory/` | 600 |
 | 7 | Pregluing and the Newton iteration (split) | `Gluing/`, from `Domain.lean` to `Surjectivity.lean` | 6, the regluing clause of #28410, P73 `Regular/Sobolev/Regularity.lean` (#28427) | see its section |
-| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean`, P72 `StableMap/GluingChart.lean` | 500 |
+| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas/`, P72 `StableMap/GluingChart.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |
 | 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
 | 11 | The degenerate simplices | `Cohomology/Degenerate.lean` | 9, 10 | 300 |

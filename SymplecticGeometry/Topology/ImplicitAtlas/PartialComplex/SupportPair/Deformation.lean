@@ -137,9 +137,12 @@ theorem deformationPairPresheafHom_app_app_fst_apply (I : Finset A) {J B : Finse
       (𝒜₂.deformationSupportHom I hJB (φ₂ K))ᶜ)
     (K : (Compacts (TopCat.of X))ᵒᵖ) (W : SingleObj ((α : B) → Γ α))
     (p : 𝒜₁.deformationSpace I hJB) :
-    -- Stated in the type of the right side, as `supportPairPresheafHom_app_app_fst_apply` is.
+    -- Stated in the type of the right side, as `supportPairPresheafHom_app_app_fst_apply` is. The
+    -- pairs are `no_index`: their types mention `Compacts (TopCat.of X)`, which `simp` reduces to
+    -- `Compacts X` before it tries this lemma, so indexed pairs would no longer match.
     Eq (α := 𝒜₂.deformationSpace I hJB)
-      (TopPair.Hom.fst (((deformationPairPresheafHom φ₁ φ₂ I hJB f hf hfZ).app K).app W) p)
+      (TopPair.Hom.fst (X := no_index _) (Y := no_index _)
+        (((deformationPairPresheafHom φ₁ φ₂ I hJB f hf hfZ).app K).app W) p)
       (f p) := by
   rw [deformationPairPresheafHom_def]
   exact supportPairPresheafHom_app_app_fst_apply ..

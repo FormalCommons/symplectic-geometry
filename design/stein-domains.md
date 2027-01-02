@@ -268,7 +268,8 @@ the target after it), and `ContMDiffNear.exists_contMDiff_eventuallyEq` (`[T2Spa
 `V` with a smooth function on `M`, by Tau Ceti's
 `IsClosed.exists_contMDiffMap_eqOn`.
 
-Main result, the agreement with the plan's smooth functions:
+Main result, the agreement with the plan's smooth functions, in
+`Geometry/Manifold/RegularValue/SublevelContMDiffNear.lean`:
 
 - `Manifold.IsSmoothEmbedding.exists_contMDiffNear_comp_eq_iff`: let
   `finrank ℝ E = n + 1`, `ρ` smooth with regular value `0`, `W` a manifold
@@ -312,7 +313,7 @@ API and results:
 - `isSteinDomainFunction_iff`, `IsSteinDomain.isCompact`,
   `IsSteinDomainFunction.congr` (two functions equal near `V`),
   `IsSteinDomainFunction.comp` (with `h : ℝ → ℝ` smooth, `h 0 = 0`,
-  `h' > 0`, `h'' ≥ 0` near the values on `V`, by
+  `h' > 0`, `h'' ≥ 0` on `(-∞, 0]`, by
   `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`).
 - `IsSteinDomainFunction.exists_isOpen`: an open `U ⊇ V` on which `φ` is
   smooth and strictly plurisubharmonic, with `U ∩ {φ ≤ 0} = V` and every

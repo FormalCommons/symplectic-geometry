@@ -5,12 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.Instances.Real
-public import Mathlib.Geometry.Manifold.SmoothEmbedding
-public import TauCeti.Geometry.Manifold.RegularValue
+public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+import Mathlib.Geometry.Manifold.Algebra.SMul
+import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
-import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Extension
-import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.SmoothEmbedding
 
 /-!
 # Functions smooth or differentiable near a set
@@ -35,23 +34,20 @@ products, scalar multiples and composition with a map that is smooth on the targ
   real manifold, a function `C^n` near a closed set agrees near it with a `C^n` function on the
   whole manifold. This is Tau Ceti's `IsClosed.exists_contMDiffMap_eqOn`, applied to the closure of
   a smaller neighbourhood.
-* `Manifold.IsSmoothEmbedding.exists_contMDiffNear_comp_eq_iff`: let `e : W → M` be a smooth
-  embedding of a manifold with boundary onto a regular sublevel `{ρ ≤ 0}`. A function on `W` is
-  `C^k` exactly when it is `f ∘ e` for some `f` that is `C^k` near the sublevel. So functions
-  smooth near a regular sublevel are the smooth functions of the manifold with boundary that it
-  is. The proof transports the function to the sublevel by Tau Ceti's
-  `Manifold.IsSmoothEmbedding.scalarRegularSublevelDiffeomorph` and extends it by Tau Ceti's
-  `TauCeti.exists_contMDiff_extension_scalarRegularSublevel`.
+
+The smooth functions of a manifold with boundary embedded onto a regular sublevel are those
+smooth near the sublevel: see
+`SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelContMDiffNear`.
 
 ## References
 
 * [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
-  Proposition 5.47 and Lemma 2.26.
+  Lemma 2.26.
 -/
 
 public section
 
-open Filter Function Module Set TauCeti
+open Filter Function Set
 open scoped ContDiff Manifold Topology
 
 namespace SymplecticGeometry
@@ -289,44 +285,5 @@ theorem ContMDiffNear.exists_contMDiff_eventuallyEq (hf : ContMDiffNear I 𝓘(�
 end Extension
 
 end SymplecticGeometry
-
-section SmoothEmbedding
-
-open SymplecticGeometry
-
-namespace Manifold.IsSmoothEmbedding
-
-variable {n : ℕ} {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M] {ρ : M → ℝ}
-  {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W] {e : W → M}
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {k : ℕ∞}
-
-/-- **Smooth functions on a regular sublevel.** Let `ρ` be a smooth function with regular value
-`0` on a `σ`-compact Hausdorff manifold `M` of dimension `n + 1`, and `e : W → M` a smooth
-embedding of a manifold with boundary with range `{ρ ≤ 0}`. A function `g` on `W` with values in
-a real Banach space is `C^k` exactly when it is `f ∘ e` for some `f` that is `C^k` near
-`{ρ ≤ 0}`. -/
-theorem exists_contMDiffNear_comp_eq_iff (he : IsSmoothEmbedding (𝓡∂ (n + 1)) I ∞ e)
-    (hrange : range e = {x | ρ x ≤ 0}) (hreg : IsRegularValue I 𝓘(ℝ) ρ 0)
-    (hn : finrank ℝ E = n + 1) (hρ : ContMDiff I 𝓘(ℝ) ∞ ρ) {g : W → F} :
-    (∃ f : M → F, ContMDiffNear I 𝓘(ℝ, F) k f {x | ρ x ≤ 0} ∧ f ∘ e = g) ↔
-      ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ, F) k g := by
-  refine ⟨fun ⟨f, ⟨U, _, hVU, hf⟩, hfg⟩ ↦ hfg ▸ hf.comp_contMDiff
-    (he.isImmersion.contMDiff.of_le (by exact_mod_cast le_top))
-    fun x ↦ hVU (hrange ▸ mem_range_self x), fun hg ↦ ?_⟩
-  have hm : (1 : ℕ∞ω) ≤ ∞ := by exact_mod_cast le_top
-  let φ := he.scalarRegularSublevelDiffeomorph hrange hreg hn hm hρ
-  let := scalarRegularSublevelChartedSpace (hρ.of_le hm) hreg hn
-  obtain ⟨G, hG, hGg⟩ := exists_contMDiff_extension_scalarRegularSublevel hm hρ hreg hn
-    (by exact_mod_cast le_top) (hg.comp (φ.symm.contMDiff.of_le (by exact_mod_cast le_top)))
-  refine ⟨G, hG.contMDiffNear, funext fun x ↦ ?_⟩
-  have := congrFun hGg (φ x)
-  simp only [comp_apply, Diffeomorph.symm_apply_apply] at this
-  rw [comp_apply, ← this, he.coe_scalarRegularSublevelDiffeomorph_apply hrange hreg hn hm hρ]
-
-end Manifold.IsSmoothEmbedding
-
-end SmoothEmbedding
 
 end
