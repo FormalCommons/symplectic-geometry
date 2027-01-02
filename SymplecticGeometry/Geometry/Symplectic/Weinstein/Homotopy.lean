@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Topology.Compactness.Paracompact
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
@@ -155,11 +156,10 @@ interval
 (`SymplecticGeometry.IsGeneralizedMorse.exists_isRegularValue_mem_Ioo`). On a compact manifold the
 functions `f t` are bounded above, uniformly in `t`, by some `B`, and the constants `B + k + 1` are
 values outside their ranges, so they are regular values (`TauCeti.isRegularValue_of_notMem_range`).
-The field pulled back along a diffeomorphism `Φ` is the image of `X t` under the tangent map of
-`Φ⁻¹` (`Diffeomorph.tangentMap_symm_mk`), so it stays jointly smooth. Along a diffeotopy `Φ`, the
-field at time `t` is the image of `X t` under the tangent map of the time slice of the inverse
-diffeotopy, and these tangent maps are jointly smooth in `t` by Tau Ceti's
-`ContMDiff.contMDiff_tangentMap_family`.
+The field pulled back along a diffeomorphism stays jointly smooth by
+`Diffeomorph.contMDiff_family_mpullback`. Along a diffeotopy `Φ`, the time slices of `Φ` and of
+the inverse diffeotopy are jointly smooth, and `Diffeomorph.contMDiff_family_mpullback_family`
+gives the joint smoothness of the field.
 
 The concatenation `SymplecticGeometry.collaredConcat` follows Tau Ceti's
 `TauCeti.Diffeotopy.IsHomotopy.trans`: each piece is reparametrized by `TauCeti.collaredFirstHalf`
@@ -523,17 +523,9 @@ theorem pullback (h : IsWeinsteinHomotopy ω X f) {M' : Type*} [TopologicalSpace
   have hΦ : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) ((𝓡∂ 1).prod 𝓘(ℝ, E)) (⊤ : ℕ∞)
       fun p : unitInterval × M' ↦ (p.1, Φ p.2) :=
     contMDiff_fst.prodMk (Φ.contMDiff.comp contMDiff_snd)
-  -- The pulled-back field is the image of `X t` under the tangent map of `Φ⁻¹`.
-  have hfield : (fun p : unitInterval × M' ↦ (⟨p.2, VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ
-      (X p.1) p.2⟩ : TangentBundle 𝓘(ℝ, E) M')) =
-      tangentMap 𝓘(ℝ, E) 𝓘(ℝ, E) Φ.symm ∘
-        fun p : unitInterval × M' ↦ (⟨Φ p.2, X p.1 (Φ p.2)⟩ : TangentBundle 𝓘(ℝ, E) M) :=
-    funext fun p ↦ by
-      rw [Function.comp_apply,Φ.tangentMap_symm_mk (by simp), VectorField.mpullback_apply]
-  refine ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff, ?_, h.contMDiff_function.comp hΦ,
+  exact ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff,
+    Φ.contMDiff_family_mpullback h.contMDiff_field le_rfl, h.contMDiff_function.comp hΦ,
     fun t ↦ (h.isWeinsteinStructure t).pullback Φ, ⟨c, hc.comp_diffeomorph (fun _ ↦ Φ) (by simp)⟩⟩
-  rw [hfield]
-  exact (Φ.symm.contMDiff.contMDiff_tangentMap le_rfl).comp (h.contMDiff_field.comp hΦ)
 
 /-- **Weinstein homotopies pull back along diffeotopies.** If `t ↦ (ω t, X t, f t)` is a
 Weinstein homotopy on `M` and `Φ` is a smooth diffeotopy of `M`, with time slices `Φ_t`, then
@@ -554,25 +546,17 @@ theorem pullback_diffeotopy (h : IsWeinsteinHomotopy ω X f)
       fun t ↦ SmoothForm.mpullback (Φ.timeSlice t) (Φ.timeSlice t).contMDiff (ω t) := by
     convert h.isSmoothFamily.mpullback_family Φ.contMDiff using 2 with t
     exact SmoothForm.mpullback_congr _ _ (funext (Φ.timeSlice_apply t)) (ω t)
-  -- The field at time `t` is the image of `X t` under the tangent map of `Φ_t⁻¹`, a slice of the
-  -- jointly smooth inverse diffeotopy.
-  have hfield : (fun p : unitInterval × M ↦ (⟨p.2, VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E)
-      (Φ.timeSlice p.1) (X p.1) p.2⟩ : TangentBundle 𝓘(ℝ, E) M)) =
-      (fun q : unitInterval × TangentBundle 𝓘(ℝ, E) M ↦
-        tangentMap 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ.symm.timeSlice q.1) q.2) ∘
-        fun p : unitInterval × M ↦ (p.1, (⟨Φ p, X p.1 (Φ p)⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
-    funext fun p ↦ by
-      rw [Function.comp_apply, Φ.timeSlice_symm, ← Φ.timeSlice_apply,
-        (Φ.timeSlice p.1).tangentMap_symm_mk (by simp), VectorField.mpullback_apply]
-  refine ⟨hω, ?_, (h.contMDiff_function.comp hΦ).congr fun p ↦ by simp,
+  -- The field: the time slices of `Φ` and of the inverse diffeotopy are jointly smooth.
+  have hslice : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) (⊤ : ℕ∞)
+      fun p : unitInterval × M ↦ Φ.timeSlice p.1 p.2 :=
+    Φ.contMDiff.congr fun p ↦ Φ.timeSlice_apply p.1 p.2
+  have hsymm : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) (⊤ : ℕ∞)
+      fun p : unitInterval × M ↦ (Φ.timeSlice p.1).symm p.2 :=
+    Φ.symm.contMDiff.congr fun p ↦ by rw [← Φ.timeSlice_symm, Φ.symm.timeSlice_apply]
+  exact ⟨hω, Diffeomorph.contMDiff_family_mpullback_family _ hslice hsymm h.contMDiff_field le_rfl,
+    (h.contMDiff_function.comp hΦ).congr fun p ↦ by simp,
     fun t ↦ (h.isWeinsteinStructure t).pullback (Φ.timeSlice t),
     ⟨c, hc.comp_diffeomorph Φ.timeSlice (by simp)⟩⟩
-  rw [hfield]
-  have hsymm : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) (⊤ : ℕ∞)
-      (Function.uncurry fun t ↦ Φ.symm.timeSlice t) :=
-    Φ.symm.contMDiff.congr fun p ↦ Φ.symm.timeSlice_apply p.1 p.2
-  exact (hsymm.contMDiff_tangentMap_family (by simp)).comp
-    (contMDiff_fst.prodMk (h.contMDiff_field.comp hΦ))
 
 end IsWeinsteinHomotopy
 

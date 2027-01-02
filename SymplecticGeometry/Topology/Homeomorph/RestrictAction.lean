@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import SymplecticGeometry.Topology.Category.TopCat.Invariant
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.Topology.Homeomorph.Congr
 
 /-!
@@ -63,6 +62,15 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
   (`TopologicalSpace.Opens.ofHomVal_restrictAction`), and for an invariant `q`, the restriction
   `U.ofHomRestrictPreimage q` of `q` to the preimage of an open `U` is invariant
   (`TopologicalSpace.Opens.ofHomRestrictPreimage_restrictAction_apply`).
+* `TopologicalSpace.Opens.restrictAction_comp_apply_of_comm`,
+  `TopologicalSpace.Opens.ofHomRestrictPreimage_restrictAction_comp_apply` and
+  `TopologicalSpace.Opens.exists_restrictAction_eq_of_ofHomRestrictPreimage_apply_eq`: the
+  results `TopCat.restrictAction_comp_apply_of_comm`,
+  `TopCat.restrictPreimage_restrictAction_comp_apply` and
+  `TopCat.exists_restrictAction_eq_of_restrictPreimage_apply_eq` for these actions on opens, with
+  the inclusions written `Opens.ofHomVal` and the restriction of `p` to the preimage of an open
+  `V` written `V.ofHomRestrictPreimage p`. The square of this restriction, `p` and the inclusions
+  is `TopologicalSpace.Opens.ofHomVal_comp_eq_ofHomRestrictPreimage_comp`.
 -/
 
 public section
@@ -308,6 +316,58 @@ theorem ofHomRestrictPreimage_restrictAction_apply {X : TopCat.{u}} {ρ : G →*
         (((Opens.map q).obj U).restrictAction ρ (TopCat.mapsTo_map_obj_of_apply_eq q hq U) g w) =
       U.ofHomRestrictPreimage q w :=
   Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
+
+open CategoryTheory in
+/-- The inclusion of the preimage `(Opens.map f).obj U` of an open `U` of `X'` followed by
+`f : X ⟶ X'` is the restriction `U.ofHomRestrictPreimage f` of `f` followed by the inclusion of
+`U`. This is `TopologicalSpace.Opens.ofHomRestrictPreimage_comp_inclusion'`, read from right to
+left, with the inclusions written `Opens.ofHomVal`, whose sources are those of
+`Opens.restrictAction`. -/
+theorem ofHomVal_comp_eq_ofHomRestrictPreimage_comp {X X' : TopCat.{u}} (f : X ⟶ X')
+    (U : Opens X') :
+    ((Opens.map f).obj U).ofHomVal ≫ f = U.ofHomRestrictPreimage f ≫ U.ofHomVal :=
+  (rfl)
+
+open CategoryTheory in
+/-- If `p : Y ⟶ Y'` is equivariant along `π : G →* G'`, each `ρ g` maps an open `V` of `Y` into
+itself and each `ρ' g'` maps an open `V'` of `Y'` into itself, then a map `q : V → V'` that lies
+over `p`, in the sense that the square `w` of `q`, `p` and the inclusions commutes, is equivariant
+along `π` for the restricted actions. -/
+theorem restrictAction_comp_apply_of_comm {G' : Type*} [Group G'] {Y' : TopCat.{u}}
+    {ρ : G →* (Y ≃ₜ Y)} {ρ' : G' →* (Y' ≃ₜ Y')} {π : G →* G'} {p : Y ⟶ Y'}
+    (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) {V : Opens Y} (hV : ∀ g, Set.MapsTo (ρ g) V V)
+    {V' : Opens Y'} (hV' : ∀ g, Set.MapsTo (ρ' g) V' V') {q : TopCat.of V ⟶ TopCat.of V'}
+    (w : V.ofHomVal ≫ p = q ≫ V'.ofHomVal) (g : G) (z : TopCat.of V) :
+    q (V.restrictAction ρ hV g z) = ((V'.restrictAction ρ' hV').comp π) g (q z) := by
+  have hw (x : TopCat.of V) : (q x : Y') = p x := (ConcreteCategory.congr_hom w x).symm
+  refine Subtype.ext ?_
+  rw [MonoidHom.comp_apply, restrictAction_apply_coe, hw, hw, restrictAction_apply_coe]
+  exact hp g z
+
+/-- If `p : Y ⟶ Y'` is equivariant along `π : G →* G'` and each `ρ' g'` maps an open `V` of `Y'`
+into itself, then the restriction `V.ofHomRestrictPreimage p` of `p` to the preimage of `V` is
+equivariant along `π` for the restricted actions. -/
+theorem ofHomRestrictPreimage_restrictAction_comp_apply {G' : Type*} [Group G']
+    {Y' : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {ρ' : G' →* (Y' ≃ₜ Y')} {π : G →* G'} {p : Y ⟶ Y'}
+    (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) (V : Opens Y')
+    (hV : ∀ g, Set.MapsTo (ρ' g) V V) (g : G) (w : TopCat.of ((Opens.map p).obj V)) :
+    V.ofHomRestrictPreimage p (((Opens.map p).obj V).restrictAction ρ
+        (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hV (π g))) g w) =
+      ((V.restrictAction ρ' hV).comp π) g (V.ofHomRestrictPreimage p w) :=
+  restrictAction_comp_apply_of_comm hp _ hV (ofHomVal_comp_eq_ofHomRestrictPreimage_comp p V) g w
+
+/-- If each fibre of `p : Y ⟶ Y'` lies in an orbit of the kernel of a hom of groups `π`, then so
+does each fibre of the restriction `V.ofHomRestrictPreimage p` of `p` to the preimage of an open
+`V` of `Y'`, for the restricted action on that preimage. -/
+theorem exists_restrictAction_eq_of_ofHomRestrictPreimage_apply_eq {G' : Type*} [Group G']
+    {Y' : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {π : G →* G'} {p : Y ⟶ Y'} (V : Opens Y')
+    (hV : ∀ g, Set.MapsTo (ρ g) ((Opens.map p).obj V) ((Opens.map p).obj V))
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z)
+    (y z : TopCat.of ((Opens.map p).obj V))
+    (h : V.ofHomRestrictPreimage p y = V.ofHomRestrictPreimage p z) :
+    ∃ g : G, π g = 1 ∧ ((Opens.map p).obj V).restrictAction ρ hV g y = z := by
+  obtain ⟨g, hg, hgz⟩ := horb y z (congrArg Subtype.val h)
+  exact ⟨g, hg, Subtype.ext hgz⟩
 
 end TopologicalSpace.Opens
 

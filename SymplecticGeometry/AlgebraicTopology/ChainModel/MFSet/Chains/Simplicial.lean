@@ -436,6 +436,16 @@ theorem δ_identitySimplex (i : Fin (n + 2)) :
   simp only [ContinuousMap.comp_apply, TopCat.hom_ofHom, eqToHom_refl, ConcreteCategory.id_apply]
   exact (ContinuousMap.id_apply _).trans (congrArg _ (ContinuousMap.id_apply y)).symm
 
+/-- **A singular simplex as the pushforward of the identity simplex.** The chain of a singular
+simplex `σ` of `X` with coefficient `r` is the image of the chain of the identity singular simplex
+of the standard simplex with coefficient `r` under the map of singular chains of the generator of
+`σ`. -/
+theorem singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex
+    {R : Type u} [Ring R] (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
+    ((singularChains R).map (TopCat.ofHom (simplicialGenerator σ).val)).f n
+        (simplexChain (identitySimplex n) r) = simplexChain σ r := by
+  rw [singularChains_map_f_simplexChain, toSSet_map_simplicialGenerator_identitySimplex]
+
 variable (R : Type u) [CommRing R]
 
 variable (n) in

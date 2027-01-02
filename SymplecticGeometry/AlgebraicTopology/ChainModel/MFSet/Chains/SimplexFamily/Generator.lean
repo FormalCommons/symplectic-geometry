@@ -16,10 +16,9 @@ of a space `B`, and let `c` assign to every generator `(f, x)` of degree `n` of 
 a singular `n`-chain `c f x` of the standard simplex `PLCell.simplex n`, compatible with the
 faces of the generators:
 `d (c f x) = ∑ i, (-1) ^ i • (dⁱ)_* c (f ∘ dⁱ) x|ᵢ`, where `dⁱ = PLCell.simplexFacetIncl i` and
-`x|ᵢ` is the element of the face of `(f, x)` opposite to the vertex `i`, cast to the index
-`f ∘ dⁱ` along `SymplecticGeometry.MFSet.singular_faceIdx_simplexFacet` as in
-`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`. Suppose moreover that in degree `0`
-each `c f x` is the identity simplex `SymplecticGeometry.MFSet.identitySimplex 0` with
+`x|ᵢ = F.singularFacet f x i` is the element of `F` over `f ∘ dⁱ` at the face of `(f, x)` opposite
+to the vertex `i` (`SymplecticGeometry.MFSet.Family.singularFacet`). Suppose moreover that in
+degree `0` each `c f x` is the identity simplex `SymplecticGeometry.MFSet.identitySimplex 0` with
 coefficient `1`.
 
 This file chooses singular `(n + 1)`-chains `h f x` of `PLCell.simplex n`
@@ -93,10 +92,7 @@ def simplexHomotopyGenBoundary
   c f x - simplexChain (identitySimplex (n + 1)) 1 - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
     (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)).hom
       (t (f.comp (PLCell.simplexFacetIncl i))
-        (_root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-          ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
-            (PLCell.simplexFacet i)
-            (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val))
+        (F.singularFacet f x i))
 
 open Classical in
 /-- The chains `h f x` of the generators of degree `n`, by recursion on `n`: `0` in degree `0`,
@@ -137,10 +133,7 @@ variable (c : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, 
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f n).hom
           (c (f.comp (PLCell.simplexFacetIncl i))
-            (_root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-              ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
-                (PLCell.simplexFacet i)
-                (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val)))
+            (F.singularFacet f x i)))
   (hc₀ : ∀ (f : C(PLCell.simplex.{u} 0, B)) (x : F.obj ⟨⟨0⟩, f⟩),
     c f x = simplexChain (identitySimplex 0) 1)
 
@@ -153,10 +146,7 @@ theorem simplexHomotopyGenBoundary_def {n : ℕ}
       c f x - simplexChain (identitySimplex (n + 1)) 1 - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)).hom
           (t (f.comp (PLCell.simplexFacetIncl i))
-            (_root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-              ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
-                (PLCell.simplexFacet i)
-                (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val)) :=
+            (F.singularFacet f x i)) :=
   (rfl)
 
 /-- `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` in degree `0` is `0`. -/
@@ -247,9 +237,9 @@ theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) (x : F.obj �
 include hc hc₀ in
 /-- **The boundary of the chains `h f x`** in degree `n + 1`: it is
 `c f x - ι - ∑ i, (-1) ^ i • (dⁱ)_* h (f ∘ dⁱ) x|ᵢ`, where `ι` is
-`SymplecticGeometry.MFSet.identitySimplex`, `dⁱ = PLCell.simplexFacetIncl i`, and `x|ᵢ` is the
-element of the face of the generator `(f, x)` opposite to the vertex `i`, cast to the index
-`f ∘ dⁱ` along `SymplecticGeometry.MFSet.singular_faceIdx_simplexFacet`. -/
+`SymplecticGeometry.MFSet.identitySimplex`, `dⁱ = PLCell.simplexFacetIncl i`, and `x|ᵢ` is
+`F.singularFacet f x i`, the element of `F` over `f ∘ dⁱ` at the face of the generator `(f, x)`
+opposite to the vertex `i`. -/
 theorem d_simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
     (x : F.obj ⟨⟨n + 1⟩, f⟩) :
     (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 2) (n + 1)).hom
@@ -257,10 +247,7 @@ theorem d_simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B
       c f x - simplexChain (identitySimplex (n + 1)) 1 - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)).hom
           (simplexHomotopyGen c (f.comp (PLCell.simplexFacetIncl i))
-            (_root_.cast (congrArg F.obj (singular_faceIdx_simplexFacet f i))
-              ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, x⟩ : F.Generator (n + 1)).face
-                (PLCell.simplexFacet i)
-                (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i)).val)) :=
+            (F.singularFacet f x i)) :=
   (d_simplexHomotopyGen_aux c hc hc₀ n).2 f x
 
 end Family

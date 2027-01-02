@@ -183,6 +183,17 @@ theorem neg_mul_shape_fst_le_modelHandle {a b : ℝ} (hb : 0 ≤ b)
   rw [modelHandle_def]
   nlinarith [shape_snd_nonneg p]
 
+/-- For `0 ≤ b`, the first shape coordinate `s = |x|²` is positive where the model handle
+function `b t - a s` is negative. -/
+theorem shape_fst_pos_of_modelHandle_neg {a b : ℝ} (hb : 0 ≤ b)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : modelHandle k m a b p < 0) :
+    0 < (shape p).1 := by
+  rw [modelHandle_def] at hp
+  rcases (shape_fst_nonneg p).lt_or_eq with h | h
+  · exact h
+  · rw [← h] at hp
+    nlinarith [shape_snd_nonneg p]
+
 /-- For `0 ≤ b`, `1` plus the model handle function `b t - s` is positive where `s < 1`. -/
 theorem one_add_modelHandle_one_pos {b : ℝ} (hb : 0 ≤ b)
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hs : (shape p).1 < 1) :

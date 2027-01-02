@@ -39,6 +39,9 @@ constant times that of `D` plus a constant times a pointwise bound of `v` on `Ω
   norm at most `A ‖D‖_{Lʳ(Ω)} + B M` for every bound `M` of `‖v‖` on `Ω`, and
   `‖T w (v w)‖ ≤ A ‖v w‖` on `K`. The case of a closed disc `K` and its open disc `Ω` is the
   one used for cylinder charts.
+* `SymplecticGeometry.exists_forall_hasWeakFDerivOn_clm_apply_eLpNorm_le`: the same for a family
+  `v u` whose derivatives and values are bounded by `C N u`, with one constant `C'` that bounds
+  the derivative and the values of every `w ↦ T w (v u w)` by `C' N u`.
 
 ## References
 
@@ -159,6 +162,49 @@ theorem exists_hasWeakFDerivOn_clm_apply_eLpNorm_le {r : ℝ≥0∞} (hr : 1 ≤
   · rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_coe_nnreal,
       ← ENNReal.ofReal_mul (by positivity)]
     exact ENNReal.ofReal_le_ofReal ((T w).le_of_opNorm_le (hA w hw) (v w))
+
+/-- **The product with a `C¹` operator-valued factor, for a bounded family.** Let `1 ≤ r`, let
+`K ⊆ E` be compact, `U ⊇ K` open, `Ω ⊆ K` open, and `T : E → (F →L[ℝ] G)` of class `C¹` on `U`.
+Let `v u : E → F`, for `u` in a type `ι`, be continuous on `K`, with a weak derivative `D u` on
+`Ω` that lies in `Lʳ(Ω)`, and let `C` and `N : ι → ℝ≥0∞` be such that `‖D u‖_{Lʳ(Ω)} ≤ C N u` and
+`‖v u w‖ ≤ C N u` on `K`. Then there is a constant `C'` such that for every `u`:
+* `w ↦ T w (v u w)` is continuous on `K`;
+* it has on `Ω` the weak derivative `D' u w = T w ∘ D u w + (DT w)ᵀ (v u w)`, which lies in
+  `Lʳ(Ω)`, with `‖D' u‖_{Lʳ(Ω)} ≤ C' N u`;
+* `‖T w (v u w)‖ ≤ C' N u` on `K`.
+
+It is `exists_hasWeakFDerivOn_clm_apply_eLpNorm_le` applied to each `v u`, with `C' = (A + B) C`
+for its constants `A` and `B`. -/
+theorem exists_forall_hasWeakFDerivOn_clm_apply_eLpNorm_le {r : ℝ≥0∞} (hr : 1 ≤ r)
+    {K U : Set E} {Ω : Opens E} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
+    (hΩK : (Ω : Set E) ⊆ K) {T : E → F →L[ℝ] G} (hT : ContDiffOn ℝ 1 T U) {ι : Type*}
+    {v : ι → E → F} {D : ι → E → E →L[ℝ] F} {C : ℝ≥0} {N : ι → ℝ≥0∞}
+    (hv : ∀ u, ContinuousOn (v u) K) (hD : ∀ u, HasWeakFDerivOn μ Ω (v u) (D u))
+    (hDr : ∀ u, MemLp (D u) r (μ.restrict Ω))
+    (hDn : ∀ u, eLpNorm (D u) r (μ.restrict Ω) ≤ C * N u)
+    (hvn : ∀ u, ∀ w ∈ K, ‖v u w‖ₑ ≤ C * N u) :
+    ∃ C' : ℝ≥0, ∀ u,
+      ContinuousOn (fun w ↦ T w (v u w)) K ∧
+      HasWeakFDerivOn μ Ω (fun w ↦ T w (v u w))
+        (fun w ↦ (T w).comp (D u w) + (fderiv ℝ T w).flip (v u w)) ∧
+      MemLp (fun w ↦ (T w).comp (D u w) + (fderiv ℝ T w).flip (v u w)) r (μ.restrict Ω) ∧
+      eLpNorm (fun w ↦ (T w).comp (D u w) + (fderiv ℝ T w).flip (v u w)) r (μ.restrict Ω) ≤
+        C' * N u ∧
+      ∀ w ∈ K, ‖T w (v u w)‖ₑ ≤ C' * N u := by
+  obtain ⟨A, B, h⟩ := exists_hasWeakFDerivOn_clm_apply_eLpNorm_le (μ := μ) hr hK hU hKU hΩK hT
+  refine ⟨(A + B) * C, fun u ↦ ?_⟩
+  obtain ⟨hc, hD', hDr', hbound, hpt⟩ := h (v u) (D u) (hv u) (hD u) (hDr u)
+  have hX : (((A + B) * C : ℝ≥0) : ℝ≥0∞) * N u = A * (C * N u) + B * (C * N u) := by
+    push_cast
+    ring
+  refine ⟨hc, hD', hDr', ?_, fun w hw ↦ ?_⟩
+  · refine (hbound _ fun w hw ↦ hvn u w (hΩK hw)).trans ?_
+    rw [hX]
+    gcongr
+    exact hDn u
+  · refine (hpt w hw).trans ?_
+    rw [hX]
+    exact (mul_le_mul_right (hvn u w hw) _).trans le_self_add
 
 end SymplecticGeometry
 
