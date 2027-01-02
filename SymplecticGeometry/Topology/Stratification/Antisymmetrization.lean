@@ -123,19 +123,13 @@ theorem antisymmRel_or_antisymmRel_of_mem_Ioo (h : IsCellLikeOn σ U dim)
     (hσ : IsStratification σ) (hx : x ∈ U) (ht : t ∈ Ioo (σ x) u) (ht' : t' ∈ Ioo (σ x) u)
     (htt' : ¬t ≤ t') (hdim : dim u = dim (σ x) + 2) {r : S} (hr : r ∈ Ioo (σ x) u) :
     AntisymmRel (· ≤ ·) r t ∨ AntisymmRel (· ≤ ·) r t' := by
-  let q : S → Antisymmetrization S (· ≤ ·) := _root_.toAntisymmetrization (· ≤ ·)
-  have hq {r : S} (hr : r ∈ Ioo (σ x) u) : q r ∈ Ioo (q (σ x)) (q u) :=
+  have hq {r : S} (hr : r ∈ Ioo (σ x) u) : _root_.toAntisymmetrization (· ≤ ·) r ∈
+      Ioo (_root_.toAntisymmetrization (· ≤ ·) (σ x)) (_root_.toAntisymmetrization (· ≤ ·) u) :=
     ⟨toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.1,
       toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.2⟩
-  have hne : q t ≠ q t' := fun he ↦ htt' ((toAntisymmetrization_eq _ _ _).1 he).le
-  -- The two classes of `t` and `t'` fill the interval, which has two elements.
-  have hIoo : ({q t, q t'} : Set _) = Ioo (q (σ x)) (q u) :=
-    eq_of_subset_of_ncard_le (insert_subset (hq ht) (singleton_subset_iff.2 (hq ht')))
-      (by rw [h.ncard_Ioo_toAntisymmetrization_eq_two hσ hx (ht.1.trans ht.2) hdim,
-        ncard_pair hne])
-  have hr' := hq hr
-  rw [← hIoo, mem_insert_iff, mem_singleton_iff] at hr'
-  exact hr'.imp (toAntisymmetrization_eq _ _ _).1 (toAntisymmetrization_eq _ _ _).1
+  exact antisymmRel_or_antisymmRel_of_ncard_eq_two
+    (h.ncard_Ioo_toAntisymmetrization_eq_two hσ hx (ht.1.trans ht.2) hdim) (hq ht) (hq ht') htt'
+    (hq hr)
 
 /-- **One stratum above a boundary face, for a preorder.** In a stratification by a finite
 preorder, cell-like on a manifold with boundary `(U, B)` of dimension `n` for `dim`, let `x ∈ B`
@@ -177,19 +171,12 @@ above `s` with `¬ t ≤ t'`. Then every stratum above `s` is equivalent to `t` 
 theorem antisymmRel_or_antisymmRel_of_lt (h : IsCellLikeOn σ U dim) (hσ : IsStratification σ)
     {B : Set X} {n : ℤ} (hU : IsManifoldBoundaryPair U B n) (hx : x ∈ U) (hxB : x ∉ B) {s : S}
     (hs : σ x ≤ s) (hdim : dim s + 1 = n) (ht : s < t) (ht' : s < t') (htt' : ¬t ≤ t') {r : S}
-    (hr : s < r) : AntisymmRel (· ≤ ·) r t ∨ AntisymmRel (· ≤ ·) r t' := by
-  let q : S → Antisymmetrization S (· ≤ ·) := _root_.toAntisymmetrization (· ≤ ·)
-  have hq {r : S} (hr : s < r) : q r ∈ Ioi (q s) :=
-    toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr
-  have hne : q t ≠ q t' := fun he ↦ htt' ((toAntisymmetrization_eq _ _ _).1 he).le
-  -- The two classes of `t` and `t'` fill the interval, which has two elements.
-  have hIoi : ({q t, q t'} : Set _) = Ioi (q s) :=
-    eq_of_subset_of_ncard_le (insert_subset (hq ht) (singleton_subset_iff.2 (hq ht')))
-      (by rw [h.ncard_Ioi_toAntisymmetrization_eq_two_of_le hσ hU hx hxB hs hdim,
-        ncard_pair hne])
-  have hr' := hq hr
-  rw [← hIoi, mem_insert_iff, mem_singleton_iff] at hr'
-  exact hr'.imp (toAntisymmetrization_eq _ _ _).1 (toAntisymmetrization_eq _ _ _).1
+    (hr : s < r) : AntisymmRel (· ≤ ·) r t ∨ AntisymmRel (· ≤ ·) r t' :=
+  antisymmRel_or_antisymmRel_of_ncard_eq_two
+    (h.ncard_Ioi_toAntisymmetrization_eq_two_of_le hσ hU hx hxB hs hdim)
+    (toAntisymmetrization_lt_toAntisymmetrization_iff.2 ht)
+    (toAntisymmetrization_lt_toAntisymmetrization_iff.2 ht') htt'
+    (toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr)
 
 end IsCellLikeOn
 
