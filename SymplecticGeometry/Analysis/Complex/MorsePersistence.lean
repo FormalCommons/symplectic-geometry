@@ -19,7 +19,7 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 
 Let `F` be holomorphic on an open set `W` of a finite-dimensional complex normed space, and `K ⊆ W`
 compact, such that every critical point of `Re ∘ F` in `K` is nondegenerate. Then every `G`
-holomorphic on `W` that is uniformly close to `F` on a fixed compact neighbourhood `L ⊆ W` of `K`
+holomorphic on `W` that is uniformly close to `F` on a fixed compact set `L ⊆ W`
 again has only nondegenerate critical points of `Re ∘ G` in `K`
 (`TauCeti.HasNondegenerateCriticalPointsOn.exists_isCompact_forall_re`).
 
