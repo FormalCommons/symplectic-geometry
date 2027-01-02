@@ -762,7 +762,6 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   obtain ⟨S, u, hSu, φF, hφF, hF⟩ := HF (x := fun ν ↦ x (χ ν)) (f := fun ν ↦ f (χ ν))
     (fun ν ↦ hp (χ ν)) hg L hη' hL0 hdisc
     fun a ↦ ((hL a).comp hχ.tendsto_atTop).congr fun ν ↦ by rw [comp_apply, (hg ν a).1]
-  replace hF a := (hF a).imp_right (And.imp_left not_hasNonconstSphereBelow_iff.2)
   refine ⟨S, u, hSu, ?_⟩
   -- The root components at a point `z` of a level `j`.
   set B : Fin N → ℝ × ℝ → Type := fun j z ↦ rootComponentsAt p i s₀ t₀ j z
