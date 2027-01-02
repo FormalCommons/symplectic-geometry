@@ -63,7 +63,8 @@ several sets of levels into one for their union.
   `ConstRescaledLevelsAcrossWithPoints.union`, indexed by the sum of the index types, with its
   statement `isConstRescaledLevelsAcrossWithPoints_union`, and
   `ConstRescaledLevelsAcrossWithPoints.iUnion` for a family, indexed by the sigma type; the same
-  for `ConstRescaledLevelsAcross` (`union`, `isConstRescaledLevelsAcross_union`, `iUnion`). This
+  for `ConstRescaledLevelsAcross` (`union`, `isConstRescaledLevelsAcross_union`, `iUnion`), and
+  `IsConstRescaledLevelsAcross.iUnion_of_disjoint` for pieces whose sources are disjoint. This
   is what a join of trees does to their ghost levels. These four constructions are `@[expose]` and
   `@[implicit_reducible]`, and `simp` lemmas such as `union_s_inl` and `iUnion_cQ` rewrite a
   field of a union, at an index of one piece, to the field of that piece, also when the union is
@@ -1091,6 +1092,30 @@ variable (i : ι) (k : (C i).κ)
 end iUnion
 
 end ConstRescaledLevelsAcross
+
+/-- **The union of pieces whose sources are disjoint.** Let each set `G i` of levels of `R` have
+one choice of witnesses whose points satisfy `Y` and moreover `O i` of their source, and let no
+source satisfy `O i` and `O j` for `i ≠ j`. If `D` relates any two sources of distinct pieces, at
+any rescalings and points, then the levels of `⋃ i, G i` have one choice of witnesses, with points
+from `Y` alone, that relates distinct sources by `D`. Since every tree of rescaled differences has
+a point, the source of each tree of the piece `i` satisfies `O i`, so trees of distinct pieces
+never have equal sources. -/
+theorem IsConstRescaledLevelsAcross.iUnion_of_disjoint {ι : Type} {G : ι → Set R.ι}
+    {O : ι → σ → Prop}
+    (h : ∀ i, R.IsConstRescaledLevelsAcross U φ (fun s z ↦ Y s z ∧ O i s) V D (G i))
+    (hO : ∀ i j s, O i s → O j s → i = j)
+    (hD : ∀ i j, i ≠ j → ∀ s s', O i s → O j s' → ∀ c ε w c' ε' w', D s c ε w s' c' ε' w') :
+    R.IsConstRescaledLevelsAcross U φ Y V D (⋃ i, G i) := by
+  let C := fun i ↦ Classical.choice (isConstRescaledLevelsAcross_def.1 (h i))
+  -- Every tree of rescaled differences has a point, so its source satisfies `O i`.
+  have hown : ∀ i k, O i ((C i).s k) := fun i k ↦
+    have ⟨j⟩ := ((C i).isRescalingTree k).nonempty
+    ((C i).source_zQ k j).2
+  let C' : ∀ i, R.ConstRescaledLevelsAcross U φ Y V D (G i) := fun i ↦
+    { C i with source_zQ := fun k j ↦ ((C i).source_zQ k j).1 }
+  exact ⟨ConstRescaledLevelsAcross.iUnion C' fun i j hij ↦
+    ⟨fun k₁ k₂ hs ↦ (hij (hO i j _ (hown i k₁) (hs ▸ hown j k₂))).elim,
+      fun k₁ k₂ _ _ _ _ _ _ _ _ ↦ hD i j hij _ _ (hown i k₁) (hown j k₂) _ _ _ _ _ _⟩⟩
 
 end Across
 
