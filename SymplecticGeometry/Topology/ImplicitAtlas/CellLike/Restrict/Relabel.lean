@@ -34,6 +34,12 @@ not equal by definition. So this file compares them up to isomorphism:
   is an isomorphism of cell-like stratified atlases
   (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso`) between the restricted
   stratifications.
+* `Iso.restrictRelabel`: an isomorphism `Θ` from the restriction of `σ` to the closed stratum of
+  `s`, transported, to a relabelling `σ₁.relabel ι`, gives one from the restriction of
+  `σ.relabel f hf`, transported, to `(σ₁.relabel g).relabel ι'`, when `f.trans ι = ι'.trans g`;
+  its order isomorphism is that of `Θ` (`Iso.restrictRelabel_orderIso`). The first compatibility
+  of the restriction of an implicit atlas on a flow category diagram, and that of its pullback,
+  are built with it.
 
 The construction follows that of
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.restrictRestrictIso`.
@@ -177,6 +183,72 @@ theorem restrictCellLikeStratificationRelabelIso_toIso :
 theorem restrictCellLikeStratificationRelabelIso_orderIso :
     (σ.restrictCellLikeStratificationRelabelIso f hf s).orderIso = OrderIso.refl _ :=
   Iso.ofToIso_orderIso ..
+
+/-! ### Relabelling an isomorphism out of a restriction -/
+
+section RestrictRelabel
+
+variable {B : Type*} [DecidableEq B] {Γ₁ : B → Type*} [∀ β, Group (Γ₁ β)] [∀ β, Finite (Γ₁ β)]
+  {E₁ : B → Type*} [∀ β, NormedAddCommGroup (E₁ β)] [∀ β, NormedSpace ℝ (E₁ β)]
+  [∀ β, FiniteDimensional ℝ (E₁ β)] {ρ₁ : ∀ β, Representation ℝ (Γ₁ β) (E₁ β)}
+  {T₁ : Finset B → Type*} [∀ I, TopologicalSpace (T₁ I)] [∀ I, T2Space (T₁ I)]
+  {act₁ : ∀ I : Finset B, ((β : I) → Γ₁ β) →* (T₁ I ≃ₜ T₁ I)}
+  {Y : Type*} [TopologicalSpace Y] {bdY : Set Y} {d₁ : ℤ}
+  {𝒜₁ : ImplicitAtlasWithBoundary Γ₁ E₁ ρ₁ T₁ act₁ Y bdY d₁} {S₁ : Type*} [Preorder S₁]
+  {dim₁ : S₁ → ℤ} {bdS₁ : LowerSet S₁} {σ₁ : 𝒜₁.CellLikeStratification S₁ dim₁ bdS₁}
+  {σ s} {e : σ.baseStratum ⁻¹' Iic s ≃ₜ Y}
+  {hbd : Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio s) = e ⁻¹' bdY}
+  {ι : A ↪ B} {hι : ⋃ I : Finset A, 𝒜₁.footprint (I.map ι) = univ}
+  {B' : Type*} [DecidableEq B'] {g : B' ↪ B}
+  (hg : ⋃ I : Finset B', 𝒜₁.footprint (I.map g) = univ) {ι' : A' ↪ B'}
+  (hι' : ⋃ I : Finset A', (𝒜₁.relabel g hg).footprint (I.map ι') = univ)
+
+/-- **Relabelling an isomorphism out of a restriction.** Let `Θ` identify the restriction of `σ`
+to the closed stratum of `s`, transported along `e`, with the relabelling of `σ₁` along
+`ι : A ↪ B`. For embeddings `f : A' ↪ A`, `g : B' ↪ B` and `ι' : A' ↪ B'` with
+`f.trans ι = ι'.trans g`, this is the isomorphism from the restriction of the relabelling
+`σ.relabel f hf` to the closed stratum of `s`, transported along the identity of the closed strata
+followed by `e`, to `(σ₁.relabel g hg).relabel ι' hι'`. It is `Θ` relabelled along `f`, composed
+with the isomorphisms that move the relabelling out of the restriction
+(`restrictCellLikeStratificationRelabelIso`) and out of the transport (`transport_relabel`), and
+with the identification of the two composite relabellings (`relabelRelabelCongrIso`). Its order
+isomorphism is that of `Θ` (`Iso.restrictRelabel_orderIso`). -/
+noncomputable def Iso.restrictRelabel
+    (Θ : ((σ.restrictCellLikeStratification s).transport e hbd).Iso (σ₁.relabel ι hι))
+    (hcomp : f.trans ι = ι'.trans g) :
+    (((σ.relabel f hf).restrictCellLikeStratification s).transport
+      ((Homeomorph.setCongr (σ.preimage_baseStratum_relabel_Iic f hf s)).trans e)
+      ((σ.preimage_restrictAtlas_relabel_boundary f hf s).trans
+        (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).Iso
+      ((σ₁.relabel g hg).relabel ι' hι') :=
+  ((σ.restrictCellLikeStratificationRelabelIso f hf s).transport e hbd hbd).trans <|
+    (Iso.ofEq (transport_relabel (σ.restrictCellLikeStratification s) f
+      (σ.iUnion_footprint_restrictAtlas_map f hf s) e hbd)).trans <|
+    (Θ.relabel f ((σ.restrictAtlas s).iUnion_footprint_transport_map f
+      (σ.iUnion_footprint_restrictAtlas_map f hf s) e hbd)).trans <|
+    σ₁.relabelRelabelCongrIso hι _ hg hι' hcomp
+
+/-- The order isomorphism of `Θ.restrictRelabel f hf hg hι' hcomp` is that of `Θ`. -/
+@[simp]
+theorem Iso.restrictRelabel_orderIso
+    (Θ : ((σ.restrictCellLikeStratification s).transport e hbd).Iso (σ₁.relabel ι hι))
+    (hcomp : f.trans ι = ι'.trans g) :
+    (Θ.restrictRelabel f hf hg hι' hcomp).orderIso = Θ.orderIso := by
+  -- the atlases between the steps agree with the stated ones only up to unfolding, so `rw` cannot
+  -- go through the composite and each step is taken with `apply`
+  apply (Iso.trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) ((Iso.transport_orderIso ..).trans
+    (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (Iso.trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (Iso.trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (Iso.relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
+
+end RestrictRelabel
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
