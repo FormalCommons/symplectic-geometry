@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import TauCeti.Topology.Stratification.CellLike
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarNeighbourhood
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CornerBoundaryClass
 import SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPair
@@ -76,11 +75,9 @@ theorem exists_isCompact_isIso_singularHomologyMap_ofInclusionMap
           fun _ hx ↦ ⟨hF.subset hx.1, hx.2⟩) R m) := by
   let := hF.chartedSpace
   have hn : 1 ≤ n := hF.one_le_of_mem hy
-  have hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0 := by
-    rw [show n.toNat = n.toNat - 1 + 1 by omega]
-    exact halfSpaceFunctionalOrZero_succ_ne_zero _
-  have hE : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = n.toNat - 1 + 1 := by
-    rw [Module.finrank_ulift_euclideanSpace_fin]; omega
+  have hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0 :=
+    halfSpaceFunctionalOrZero_ne_zero_iff.2 (by omega)
+  have hE := finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf
   set e := hF.boundaryHomeomorph hf
   set z := e.symm ⟨y, hy⟩
   have hz : (z : F) = ⟨y, hF.subset hy⟩ := Subtype.ext (hF.coe_boundaryHomeomorph_symm_apply hf _)
