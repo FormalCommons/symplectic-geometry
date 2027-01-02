@@ -362,7 +362,7 @@ theorem exists_weightChart_fundamentalVectorField [BoundarylessManifold I' M]
   have hμ' := hμ.mpullback (a' := InfinitesimalAction.fundamental I G 𝓘(ℝ, E') N) ψ.contMDiff
     fun ξ y ↦ by simpa only [InfinitesimalAction.fundamental_apply] using hfund ξ y
   have hσ' : SmoothTwoForm.IsSymplectic (SmoothForm.mpullback ψ ψ.contMDiff σ) :=
-    (ψ.isLocalDiffeomorph.isSymplectic_mpullback_iff ψ.surjective).2 hσ
+    hσ.isSymplectic_mpullback_of_isLocalDiffeomorph ψ.isLocalDiffeomorph
   have hG' (g : G) : SmoothForm.mpullback (fun y : N ↦ g • y)
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) (SmoothForm.mpullback ψ ψ.contMDiff σ) =
         SmoothForm.mpullback ψ ψ.contMDiff σ :=

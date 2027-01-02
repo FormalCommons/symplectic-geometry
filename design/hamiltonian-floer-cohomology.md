@@ -2058,7 +2058,7 @@ Theorem 10.3.5):
   trajectories* (`Thickening/`), over the finite sets of
   `Floer.UnfoldableThickeningDatum 𝒞`, as an implicit atlas on
   `Floer.trajectoryDiagram ω`, in the sense of *Flow category diagrams*
-  (`ImplicitAtlas.lean`), built on Tau Ceti's `TauCeti.ImplicitAtlas` as
+  (`ImplicitAtlas/`), built on Tau Ceti's `TauCeti.ImplicitAtlas` as
   the convention *Implicit atlases* of `DESIGN.md` says.
 - `Floer.trajectoryAtlas_isEquivariant`: it is $\pi$-equivariant.
 - `Floer.exists_stabilizing_divisor`: every unstable component of a stable
@@ -3726,7 +3726,7 @@ second is the plan's "in particular".
 ## What the part uses
 
 - *Flow category diagrams* (part 70): flow category diagrams and their
-  equivariance (`Basic.lean`), implicit atlases (`ImplicitAtlas.lean`),
+  equivariance (`Basic.lean`), implicit atlases (`ImplicitAtlas/`),
   coherent orientations on them (`Orientation.lean`), the completion
   $R[[T]]$ (`Novikov.lean`), the homology groups with their uniqueness
   and invariance under shrinking and subatlases (`Homology.lean`), and
@@ -3769,7 +3769,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear/` | P73 `Trajectory/` | 600 |
 | 7 | Pregluing and the Newton iteration (split) | `Gluing/`, from `Domain.lean` to `Surjectivity.lean` | 6, the regluing clause of #28410, P73 `Regular/Sobolev/Regularity.lean` (#28427) | see its section |
-| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean`, P72 `StableMap/GluingChart.lean` | 500 |
+| 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas/`, P72 `StableMap/GluingChart.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8, P72 `StableMap/GluingChart.lean` | 500 |
 | 10 | Coherent orientations | `Cohomology/Orientation.lean` | 6, 9, P70 `Orientation.lean` | 600 |
 | 11 | The degenerate simplices | `Cohomology/Degenerate.lean` | 9, 10 | 300 |
