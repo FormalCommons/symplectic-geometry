@@ -33,7 +33,7 @@ the strip, `0 < p ≤ ∞`; in particular in `L^{r'}`, `r' = r / (r - 1)`, for e
   annihilator lies in every `Lᵖ` of the strip.
 * `IsAdmissibleWeight.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero`: conversely, an
   annihilator of the image of the test sections that lies in `Lᵠ`, `1 < q ≤ 2`, is square
-  integrable, by `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`.
+  integrable, by `CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`.
 
 ## Proof
 
