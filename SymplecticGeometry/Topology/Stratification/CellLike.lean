@@ -137,6 +137,12 @@ theorem isStratification_iff_isOpen_preimage_Ici [Finite S] :
     IsStratification σ ↔ ∀ s, IsOpen (σ ⁻¹' Ici s) :=
   ⟨fun hσ s ↦ hσ.isOpen_preimage (IsUpperSet.Ici s), IsStratification.of_isOpen_preimage_Ici⟩
 
+/-- For a stratification by a finite preorder, the points whose stratum is at least `s` form a
+neighbourhood of each of them. -/
+theorem IsStratification.preimage_Ici_mem_nhds [Finite S] (hσ : IsStratification σ) {s : S}
+    {x : X} (hx : s ≤ σ x) : σ ⁻¹' Ici s ∈ 𝓝 x :=
+  (hσ.isOpen_preimage (IsUpperSet.Ici s)).mem_nhds hx
+
 namespace IsCellLikeOn
 
 variable {U : Set X} {dim : S → ℤ} {x : X} {t t' u : S}
@@ -550,9 +556,7 @@ theorem exists_le_and_dim_eq [Finite S] (h : IsCellLike σ dim) {B : Set X} {n :
   refine ⟨σ y, hy, (h.isCellLikeOn_univ.dim_eq_iff_preimage_singleton_mem_nhdsWithin hM
     (mem_univ y)).2 ?_⟩
   rw [nhdsWithin_univ]
-  refine Filter.mem_of_superset
-    ((h.isStratification.isOpen_preimage (IsUpperSet.Ici (σ y))).mem_nhds (mem_Ici.2 le_rfl))
-    fun z hz ↦ ?_
+  refine Filter.mem_of_superset (h.isStratification.preimage_Ici_mem_nhds le_rfl) fun z hz ↦ ?_
   exact (hmax ⟨z, le_trans hy hz, rfl⟩ hz).antisymm hz
 
 section BoundaryFace

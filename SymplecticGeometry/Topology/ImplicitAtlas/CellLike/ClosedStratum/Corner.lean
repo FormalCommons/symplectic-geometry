@@ -159,7 +159,7 @@ theorem exists_mem_nhds_subset_union_of_notMem_bdS [Finite S] (hs : s ∉ bdS)
   have ht't := h.not_le_of_lt_of_dim_add_one_eq hM y.property hy hdim' hst hst' htt'
   -- The neighbourhood: the points whose stratum is at least `s`.
   refine ⟨Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s),
-    ((hσ.isOpen_preimage (IsUpperSet.Ici s)).preimage continuous_subtypeVal).mem_nhds hsy,
+    preimage_stratum_Ici_mem_nhds hsy,
     fun x hxs ↦ ?_, ?_, ?_⟩
   · by_cases hx : σ.stratum I x ≤ s
     · exact .inl (mem_regStratumIic_iff.2 (hx.trans hst.le))

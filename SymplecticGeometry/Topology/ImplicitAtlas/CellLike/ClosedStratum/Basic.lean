@@ -137,8 +137,8 @@ least `s` form a neighbourhood of each of them, since the preimage of an upper s
 stratification by a finite preorder is open. -/
 theorem preimage_stratum_Ici_mem_nhds [Finite S] {y : 𝒜.regLocus I} (hy : s ≤ σ.stratum I y) :
     Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s) ∈ 𝓝 y :=
-  (((σ.isStratification_stratum I).isOpen_preimage (IsUpperSet.Ici s)).preimage
-    continuous_subtypeVal).mem_nhds hy
+  continuous_subtypeVal.continuousAt.preimage_mem_nhds
+    ((σ.isStratification_stratum I).preimage_Ici_mem_nhds hy)
 
 variable (σ I s)
 
