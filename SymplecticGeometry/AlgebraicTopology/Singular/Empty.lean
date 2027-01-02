@@ -37,9 +37,9 @@ boundaries across it.
 * `TopPair.exists_d_eq_of_singularChainComplexπ_f_eq_d`: for a pair `P` whose subspace is empty,
   a singular chain of `P.fst` whose relative chain is a relative boundary is a boundary.
 
-The instances `TopPair.isEmpty_ofSubset_empty_snd` and `TopPair.isEmpty_ofSubset_empty_snd_of`
-say that the subspace of `TopPair.ofSubset ∅` is empty; the second is for a space written as
-`TopCat.of α`, which instance search does not match with the first.
+The instance `TopPair.isEmpty_ofSubset_empty_snd` says that the subspace of `TopPair.ofSubset ∅`
+is empty; for the pair `TopPair.ofSubsetEmpty T` of a type `T`, the same is the instance
+`TopPair.isEmpty_ofSubsetEmpty_snd`.
 
 ## References
 
@@ -59,12 +59,6 @@ namespace TopPair
 /-- The subspace of the pair `(X, ∅)` given by the empty subset of `X` is empty. -/
 instance isEmpty_ofSubset_empty_snd (X : TopCat.{w}) : IsEmpty (ofSubset (∅ : Set X)).snd :=
   inferInstanceAs (IsEmpty (∅ : Set X))
-
-/-- The subspace of the pair `(X, ∅)` given by the empty subset of `X` is empty, for the bundled
-space `TopCat.of X` of a topological space `X`. -/
-instance isEmpty_ofSubset_empty_snd_of (X : Type w) [TopologicalSpace X] :
-    IsEmpty (ofSubset (∅ : Set (TopCat.of X))).snd :=
-  isEmpty_ofSubset_empty_snd _
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Preadditive C]
   [CategoryWithHomology C] (R : C)

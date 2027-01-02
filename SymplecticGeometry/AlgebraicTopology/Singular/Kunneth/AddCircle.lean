@@ -84,19 +84,19 @@ private theorem exists_eq_singularHomologyCrossRelPairBilinear_add_mem (x₀ : A
     (hL₁ : ∀ i (h : i + 1 = n)
       (c₁ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) i : ModuleCat.{0} k)),
       singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ i 1 n h c₁
-          ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+          ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomologyπ
             (ModuleCat.of k k) 1 (AddCircle.singularHomologyGenerator p k)) ∈ L₁)
     (y : ((TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
       snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomology
         (ModuleCat.of k k) n : ModuleCat.{0} k)) :
     ∃ (c₀ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) n : ModuleCat.{0} k)),
       ∃ z ∈ L₁, y = singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ n 0 n rfl c₀
-          ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+          ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomologyπ
             (ModuleCat.of k k) 0 (TauCeti.singularHomology₀Section (ModuleCat.of k k) x₀ 1)) +
         z := by
   let S := of (AddCircle p)
   let R := ModuleCat.of k k
-  let E := TopPair.ofSubset (∅ : Set S)
+  let E := TopPair.ofSubsetEmpty (AddCircle p)
   -- The classes of the form `c₀ × [x₀] + z`.
   let L := LinearMap.range ((singularHomologyCrossRelPairBilinear k X S A ∅ n 0 n rfl).flip
       (E.singularHomologyπ R 0 (TauCeti.singularHomology₀Section R x₀ 1))) ⊔ L₁
@@ -142,15 +142,15 @@ theorem exists_eq_singularHomologyCrossRelPairBilinear_addCircle (x₀ : AddCirc
     ∃ (c₀ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) (n + 1) : ModuleCat.{0} k))
       (c₁ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) n : ModuleCat.{0} k)),
       y = singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ (n + 1) 0 (n + 1) rfl c₀
-          ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+          ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomologyπ
             (ModuleCat.of k k) 0 (TauCeti.singularHomology₀Section (ModuleCat.of k k) x₀ 1)) +
         singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ n 1 (n + 1) rfl c₁
-          ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+          ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomologyπ
             (ModuleCat.of k k) 1 (AddCircle.singularHomologyGenerator p k)) := by
   obtain ⟨c₀, _, ⟨c₁, rfl⟩, rfl⟩ := exists_eq_singularHomologyCrossRelPairBilinear_add_mem X A p
     x₀ (n + 1) (LinearMap.range
       ((singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ n 1 (n + 1) rfl).flip
-        ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+        ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomologyπ
           (ModuleCat.of k k) 1 (AddCircle.singularHomologyGenerator p k))))
     (fun i h c₁ ↦ by
       obtain rfl : i = n := by omega
@@ -168,7 +168,7 @@ theorem exists_eq_singularHomologyCrossRelPairBilinear_singularHomologyGenerator
         (ModuleCat.of k k) (n + 1) : ModuleCat.{0} k)) :
     (∃ c₁ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) n : ModuleCat.{0} k),
       y = singularHomologyCrossRelPairBilinear k X (of (AddCircle p)) A ∅ n 1 (n + 1) rfl c₁
-          ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+          ((TopPair.ofSubsetEmpty (AddCircle p)).singularHomologyπ
             (ModuleCat.of k k) 1 (AddCircle.singularHomologyGenerator p k))) ↔
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (fst X (of (AddCircle p)))
