@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Pi.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.RealPart.Perturbation
 import SymplecticGeometry.Geometry.Manifold.Complex.HolomorphicCoordinates
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -105,11 +106,9 @@ private theorem exists_mem_nhds_ae_isManifoldNondegenerateCriticalPoint (hU : Is
     simp [Ψ]
   -- The model-space step for `G = g ∘ e.symm` on `e.target`, pulled back along `Ψ`.
   set G : E → ℂ := g ∘ e.symm
-  have hG : DifferentiableOn ℂ G e.target := fun w hw ↦ by
-    have hwU := heU (e.map_target hw)
-    exact (mdifferentiableAt_iff_differentiableAt.1 (((hg _ hwU).mdifferentiableAt
-      (hU.mem_nhds hwU)).comp w (mdifferentiableAt_symm_of_mem_maximalAtlas he1 hw)))
-      |>.differentiableWithinAt
+  have hG : DifferentiableOn ℂ G e.target :=
+    (hg.differentiableOn_comp_symm_of_mem_maximalAtlas he1).mono fun w hw ↦
+      ⟨hw, heU (e.map_target hw)⟩
   let : MeasurableSpace (E →L[ℂ] ℂ) := borel _
   have : BorelSpace (E →L[ℂ] ℂ) := ⟨rfl⟩
   have := Ψ.isAddHaarMeasure_map μ
