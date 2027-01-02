@@ -79,7 +79,9 @@ several sets of levels into one for their union.
 * `BubbleLevelTree.LevelSources.isConstRescaledLevelsAcross_iUnion_range_ιP`:
   the images of the constant levels of all the trees of rescaled differences of an account
   `LevelSources` have one choice of witnesses, with sources among the levels of `T` and points in
-  `Z` of their source.
+  `Z` of their source. `LevelSources.isConstRescaledLevelsAcross_iUnion_range_ιP_of_rel` gives
+  the same choice relating trees at distinct levels of `T` by any `D` that holds for every two
+  trees of the account at distinct levels of `T`.
 
 ## References
 
@@ -1349,14 +1351,24 @@ variable {T : BubbleLevelTree w₁} {u : T.ι → OnePoint ℂ → M} {κ : Type
   {S : ∀ k, BubbleLevelTree (wS k)} {ι : ∀ k, (S k).ι ↪ R.ι} {Z : T.ι → Set (ℕ → ℝ × ℝ)}
 
 open Classical in
-/-- **The constant levels of an account of the levels of `R`.** For an account `C` of where the
-levels of `R` come from (`LevelSources`), the images `⋃ k, range (C.ιP k)` of the levels other
-than the leaves of its trees `C.P k` have one choice of witnesses, with sources among the levels
-of `T` and points in `Z` of their source, which asks nothing of the constant values or of trees
-at distinct sources. -/
-theorem isConstRescaledLevelsAcross_iUnion_range_ιP (C : R.LevelSources U T u S ι φ Z) :
-    R.IsConstRescaledLevelsAcross U φ (fun c z ↦ z ∈ Z c) (fun _ _ _ ↦ True)
-      (fun _ _ _ _ _ _ _ _ ↦ True) (⋃ k, range (C.ιP k)) := by
+/-- **The constant levels of an account of the levels of `R`, relating distinct levels of `T`.**
+For an account `C` of where the levels of `R` come from (`LevelSources`), the images
+`⋃ k, range (C.ιP k)` of the levels other than the leaves of its trees `C.P k` have one choice of
+witnesses, with sources among the levels of `T` and points in `Z` of their source, which asks
+nothing of the constant values and relates trees at distinct levels of `T` by `D`. The hypothesis
+`hD` asks for `D` at any two trees `k`, `k'` of the account at distinct levels of `T`, at distinct
+images `C.ιP k x ≠ C.ιP k' x'` of levels other than leaves, and at points `w`, `w'` other than the
+bubbling points of the children of `x` in `C.P k` (resp. of `x'` in `C.P k'`). -/
+theorem isConstRescaledLevelsAcross_iUnion_range_ιP_of_rel (C : R.LevelSources U T u S ι φ Z)
+    {D : T.ι → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → T.ι → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    (hD : ∀ ⦃k k'⦄, C.level k ≠ C.level k' → ∀ (x : {x // x ∉ range (C.eP k)})
+      (x' : {x // x ∉ range (C.eP k')}), C.ιP k x ≠ C.ιP k' x' →
+      ∀ w, (∀ b, (C.P k).parent b = some x.val → w ≠ (C.P k).w b) →
+      ∀ w', (∀ b, (C.P k').parent b = some x'.val → w' ≠ (C.P k').w b) →
+        D (C.level k) (C.cP k x.val ∘ φ) (C.εP k x.val ∘ φ) w (C.level k')
+          (C.cP k' x'.val ∘ φ) (C.εP k' x'.val ∘ φ) w') :
+    R.IsConstRescaledLevelsAcross U φ (fun c z ↦ z ∈ Z c) (fun _ _ _ ↦ True) D
+      (⋃ k, range (C.ιP k)) := by
   -- The kept tree `r q` for each pair `q` of a level of `T` and a base point; by `range_ιP_eq`
   -- the kept trees still cover the set. Within one kept tree the rescalings are related by
   -- `IsRescalingTree.nonequivRescalings`, as in
@@ -1396,7 +1408,7 @@ theorem isConstRescaledLevelsAcross_iUnion_range_ιP (C : R.LevelSources U T u S
     exists_eq := ?_
     nonequivRescalings := fun q q' hs ↦ key (r q) (r q') <| or_iff_not_imp_right.2 fun hw ↦
       congrArg r (Subtype.ext (by rw [← hr q, ← hr q']; exact Prod.ext hs (not_not.1 hw)))
-    rel_of_source_ne := fun _ _ _ _ _ _ _ _ _ _ ↦ trivial }⟩
+    rel_of_source_ne := fun _ _ hs ↦ hD hs }⟩
   simp only [mem_iUnion, mem_range]
   rintro _ ⟨k, x, rfl⟩
   have h := hr ⟨p k, k, rfl⟩
@@ -1404,6 +1416,17 @@ theorem isConstRescaledLevelsAcross_iUnion_range_ιP (C : R.LevelSources U T u S
     rw [C.range_ιP_eq _ k (congrArg Prod.fst h) (congrArg Prod.snd h)]
     exact mem_range_self x
   exact ⟨_, x', hx'⟩
+
+/-- **The constant levels of an account of the levels of `R`.** For an account `C` of where the
+levels of `R` come from (`LevelSources`), the images `⋃ k, range (C.ιP k)` of the levels other
+than the leaves of its trees `C.P k` have one choice of witnesses, with sources among the levels
+of `T` and points in `Z` of their source, which asks nothing of the constant values or of trees
+at distinct sources: the case of the relation that always holds in
+`isConstRescaledLevelsAcross_iUnion_range_ιP_of_rel`. -/
+theorem isConstRescaledLevelsAcross_iUnion_range_ιP (C : R.LevelSources U T u S ι φ Z) :
+    R.IsConstRescaledLevelsAcross U φ (fun c z ↦ z ∈ Z c) (fun _ _ _ ↦ True)
+      (fun _ _ _ _ _ _ _ _ ↦ True) (⋃ k, range (C.ιP k)) :=
+  C.isConstRescaledLevelsAcross_iUnion_range_ιP_of_rel fun _ _ _ _ _ _ _ _ _ _ ↦ trivial
 
 end LevelSources
 
