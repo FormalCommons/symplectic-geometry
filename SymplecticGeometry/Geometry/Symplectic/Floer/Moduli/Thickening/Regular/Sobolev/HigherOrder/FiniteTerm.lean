@@ -18,7 +18,8 @@ rank `x.cylinderFiniteTerm w i z` of the cylinder linearization (`Sobolev/Compar
 read in the frame, is the operator-valued map `z ↦ (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`. At order
 one, `Weighted/Cylinder.lean` uses that it is continuous. The realizations of every order need
 more: this file shows that it is smooth, and that for a smooth weight `κ` its weighted value at
-each direction is a smooth test section of the cylinder, so that it lies in every `W^{k,p}`.
+each direction is a smooth test section of the cylinder. Its iterated jets therefore lie in every
+`Wkp F p k`, by `CylinderSobolev.iteratedJetLp_mem_Wkp`.
 
 ## Main results
 
@@ -32,8 +33,6 @@ each direction is a smooth test section of the cylinder, so that it lies in ever
   weight `κ` and a direction `Q`, the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)`
   is a smooth test section: it is smooth, has period one in `t`, as the frame and the term do,
   and vanishes for `|s|` large (`exists_cylinderFiniteTerm_eq_zero`).
-* `CylinderFrame.toLp_iteratedJet_exp_smul_inverse_comp_cylinderFiniteTerm_mem_Wkp`: hence, for
-  every `k` and every `p ≥ 1`, the class of its iterated jet of order `k` lies in `Wkp F p k`.
 
 ## References
 
@@ -43,8 +42,7 @@ each direction is a smooth test section of the cylinder, so that it lies in ever
 
 public section
 
-open MeasureTheory TauCeti
-open scoped ENNReal
+open TauCeti
 
 namespace SymplecticGeometry
 
@@ -90,7 +88,8 @@ theorem contDiff_inverse_comp_cylinderFiniteTerm :
 /-- **The weighted term of finite rank is a smooth test section.** For a smooth weight `κ` and a
 direction `Q`, the section `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)` of the cylinder
 is smooth (`contDiff_inverse_comp_cylinderFiniteTerm`), has period one in `t`, and vanishes for
-`|s|` large (`exists_cylinderFiniteTerm_eq_zero`). -/
+`|s|` large (`exists_cylinderFiniteTerm_eq_zero`). Its iterated jets therefore lie in every
+`Wkp F p k`: apply `CylinderSobolev.iteratedJetLp_mem_Wkp` to the section with this membership. -/
 theorem exp_smul_inverse_comp_cylinderFiniteTerm_mem_smoothTestSection {κ : ℝ → ℝ}
     (hκ : ContDiff ℝ (⊤ : ℕ∞) κ) (Q : x.FiniteDirections) :
     (fun z ↦ Real.exp (κ z.1) • ((Φ z).inverse ∘L x.cylinderFiniteTerm w i z) Q) ∈
@@ -102,22 +101,6 @@ theorem exp_smul_inverse_comp_cylinderFiniteTerm_mem_smoothTestSection {κ : ℝ
     fun s t ↦ ?_, R, fun s t hs ↦ ?_⟩
   · simp only [Φ.apply_add_one, x.cylinderFiniteTerm_add_one]
   · simp [hR (s, t) hs]
-
-/-- **The weighted term of finite rank lies in every `W^{k,p}`.** For a smooth weight `κ`, a
-direction `Q`, every order `k` and every `p ≥ 1`, the class in `Lᵖ` of the iterated jet of order
-`k` of `z ↦ e^{κ(s)} (Φ z)⁻¹ (x.cylinderFiniteTerm w i z Q)` lies in `Wkp F p k`, since the
-section is a smooth test section
-(`exp_smul_inverse_comp_cylinderFiniteTerm_mem_smoothTestSection`). -/
-theorem toLp_iteratedJet_exp_smul_inverse_comp_cylinderFiniteTerm_mem_Wkp {κ : ℝ → ℝ}
-    (hκ : ContDiff ℝ (⊤ : ℕ∞) κ) (Q : x.FiniteDirections) (p : ℝ≥0∞) [Fact (1 ≤ p)] (k : ℕ) :
-    (CylinderSobolev.memLp_iteratedJet
-        (Φ.exp_smul_inverse_comp_cylinderFiniteTerm_mem_smoothTestSection w hκ Q) k p).toLp
-        (CylinderSobolev.iteratedJet k
-          fun z ↦ Real.exp (κ z.1) • ((Φ z).inverse ∘L x.cylinderFiniteTerm w i z) Q) ∈
-      CylinderSobolev.Wkp F p k := by
-  rw [← CylinderSobolev.iteratedJetLp_apply
-    ⟨_, Φ.exp_smul_inverse_comp_cylinderFiniteTerm_mem_smoothTestSection w hκ Q⟩]
-  exact CylinderSobolev.iteratedJetLp_mem_Wkp _
 
 end CylinderFrame
 
