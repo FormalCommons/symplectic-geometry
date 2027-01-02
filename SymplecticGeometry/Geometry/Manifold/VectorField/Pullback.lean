@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Opens
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
@@ -43,6 +44,9 @@ pullback is the restriction of a vector field to `U`.
   is `C^m` at `f x`, then the pullback is `C^m` at `x`.
 * `PartialDiffeomorph.contMDiffOn_mpullback`: if `ψ` is a `C^n` partial diffeomorphism and `V`
   is `C^m` on a set `t`, with `m + 1 ≤ n`, then the pullback is `C^m` on `ψ.source ∩ ψ ⁻¹' t`.
+* `Diffeomorph.contMDiff_mpullback_family`: a family of vector fields that is smooth in the
+  parameter and the point stays so when it is pulled back along a diffeomorphism `Φ`, since the
+  pullback is the image of the field under the tangent map of `Φ⁻¹`.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
@@ -196,6 +200,30 @@ theorem PartialDiffeomorph.contMDiffOn_mpullback [CompleteSpace E] [IsManifold I
     ((hV _ hx.2).mpullback_vectorField_preimage hf.contMDiffAt
       (hf.isInvertible_mfderiv (ne_bot_of_le_ne_bot (by simp) hmn)) hmn).mono
       Set.inter_subset_right
+
+/-- **A smooth family of vector fields pulls back to a smooth family.** If `X p` is a family of
+vector fields on `M`, indexed by `p : P`, that is jointly smooth in the parameter and the point,
+and `Φ : M' → M` is a diffeomorphism, then the family of pullbacks `Φ^* (X p)` on `M'` is
+jointly smooth. -/
+theorem Diffeomorph.contMDiff_mpullback_family {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace H M'] [IsManifold I ∞ M] [IsManifold I ∞ M']
+    {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP] [TopologicalSpace HP]
+    {IP : ModelWithCorners 𝕜 EP HP} [TopologicalSpace P] [ChartedSpace HP P]
+    (Φ : M' ≃ₘ⟮I, I⟯ M) {X : P → Π x : M, TangentSpace I x}
+    (h : ContMDiff (IP.prod I) I.tangent ∞
+      fun p : P × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)) :
+    ContMDiff (IP.prod I) I.tangent ∞ fun p : P × M' ↦
+      (⟨p.2, VectorField.mpullback I I Φ (X p.1) p.2⟩ : TangentBundle I M') := by
+  have hΦ : ContMDiff (IP.prod I) (IP.prod I) ∞ fun p : P × M' ↦ (p.1, Φ p.2) :=
+    contMDiff_fst.prodMk (Φ.contMDiff.comp contMDiff_snd)
+  -- The pulled-back field is the image of `X p` under the tangent map of `Φ⁻¹`.
+  have hfield : (fun p : P × M' ↦
+      (⟨p.2, VectorField.mpullback I I Φ (X p.1) p.2⟩ : TangentBundle I M')) =
+      tangentMap I I Φ.symm ∘ fun p : P × M' ↦ (⟨Φ p.2, X p.1 (Φ p.2)⟩ : TangentBundle I M) :=
+    funext fun p ↦ by
+      rw [Function.comp_apply, Φ.tangentMap_symm_mk (by simp), VectorField.mpullback_apply]
+  rw [hfield]
+  exact (Φ.symm.contMDiff.contMDiff_tangentMap le_rfl).comp (h.comp hΦ)
 
 namespace VectorField
 

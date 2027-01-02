@@ -59,7 +59,8 @@ This follows `SymplecticGeometry.IsWeinsteinStructure.pullback` for boundaryless
 The proofs of `SymplecticGeometry.IsWeinsteinDeformation.refl`, `comp`, `symm` and `pullback`
 adapt those of `SymplecticGeometry.IsWeinsteinHomotopy.refl`, `comp`, `symm` and `pullback`
 (`Weinstein/Homotopy.lean`) from boundaryless manifolds to manifolds with boundary; the levels
-need no smoothness, and a deformation has no condition at infinity. The members of a pull-back
+need no smoothness, and a deformation has no condition at infinity. The pulled-back fields
+stay jointly smooth by `Diffeomorph.contMDiff_mpullback_family`. The members of a pull-back
 are Weinstein domains by `SymplecticGeometry.IsWeinsteinDomain.of_iso`.
 
 ## References
@@ -265,7 +266,7 @@ protected theorem symm (h : IsWeinsteinDeformation σ Y f c) :
 /-- **Deformations pull back along diffeomorphisms.** If `t ↦ (σ t, Y t, f t)` is a deformation
 of Weinstein domains on `W`, at the levels `c t`, and `Φ : W' → W` is a diffeomorphism, then
 `t ↦ (Φ^* σ t, Φ^* Y t, f t ∘ Φ)` is a deformation of Weinstein domains on `W'`, at the same
-levels. Each member is a Weinstein domain by `SymplecticGeometry.IsWeinsteinDomain.of_iso`. -/
+levels. -/
 theorem pullback (h : IsWeinsteinDeformation σ Y f c)
     (Φ : W' ≃ₘ⟮𝓡∂ (n + 1), 𝓡∂ (n + 1)⟯ W) :
     IsWeinsteinDeformation (fun t ↦ SmoothForm.mpullback Φ Φ.contMDiff (σ t))
@@ -273,17 +274,8 @@ theorem pullback (h : IsWeinsteinDeformation σ Y f c)
   have hΦ : ContMDiff ((𝓡∂ 1).prod (𝓡∂ (n + 1))) ((𝓡∂ 1).prod (𝓡∂ (n + 1))) ∞
       fun p : unitInterval × W' ↦ (p.1, Φ p.2) :=
     contMDiff_fst.prodMk (Φ.contMDiff.comp contMDiff_snd)
-  -- The pulled-back field is the image of `Y t` under the tangent map of `Φ⁻¹`.
-  have hfield : (fun p : unitInterval × W' ↦ (⟨p.2, VectorField.mpullback (𝓡∂ (n + 1))
-      (𝓡∂ (n + 1)) Φ (Y p.1) p.2⟩ : TangentBundle (𝓡∂ (n + 1)) W')) =
-      tangentMap (𝓡∂ (n + 1)) (𝓡∂ (n + 1)) Φ.symm ∘
-        fun p : unitInterval × W' ↦ (⟨Φ p.2, Y p.1 (Φ p.2)⟩ : TangentBundle (𝓡∂ (n + 1)) W) :=
-    funext fun p ↦ by
-      rw [Function.comp_apply, Φ.tangentMap_symm_mk (by simp), VectorField.mpullback_apply]
-  refine ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff, ?_, h.contMDiff_function.comp hΦ,
-    fun t ↦ (h.isWeinsteinDomain t).of_iso ⟨rfl, rfl, rfl⟩⟩
-  rw [hfield]
-  exact (Φ.symm.contMDiff.contMDiff_tangentMap le_rfl).comp (h.contMDiff_field.comp hΦ)
+  exact ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff, Φ.contMDiff_mpullback_family h.contMDiff_field,
+    h.contMDiff_function.comp hΦ, fun t ↦ (h.isWeinsteinDomain t).of_iso ⟨rfl, rfl, rfl⟩⟩
 
 end IsWeinsteinDeformation
 
