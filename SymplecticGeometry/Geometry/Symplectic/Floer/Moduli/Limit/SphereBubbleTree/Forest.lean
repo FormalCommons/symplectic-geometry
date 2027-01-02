@@ -65,19 +65,27 @@ The trees and the energies are data of the limits, which do not change along a s
 no further subsequence is needed for them.
 
 Where the levels of the merged tree of `a` come from needs one. Every level of the merged tree is
-then the image of a level of the fixed tree of `a` or of one of its descendants, or a constant
-level of a tree of rescaled differences along a subsequence
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`), whose points are those of the
+then the image of a level of the fixed tree of `a` or of one of its descendants, or lies in a set
+`G` of constant levels of trees of rescaled differences along a subsequence with one choice of
+witnesses for all of them (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevelsAcross`,
+with the relation between distinct sources that always holds), whose points are those of the
 children of a component `d` below `a` on `d`, read at one level of the fixed tree of `d`
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsMergedLevelPoint`). The merge step at `a` refines a
-given subsequence, so the
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsMergedLevelPoint`). So two distinct levels of `G`
+from trees with the same source have rescalings that are not equivalent. The merge step at `a`
+refines a given subsequence, so the
 subsequence is threaded through the induction: at `a`, it is first refined for the children of `a`
 in turn, and then by the merge step at `a`, and in the end for all the components
-(`WellFounded.exists_strictMono_forall_of_forall_exists_comp`). This works since a constant level
-of a tree of rescaled differences stays one along a further subsequence
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). The levels of
-the tree of a child are carried into the merged tree by its embedding as a full subtree
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.map_isFullSubtreeEmbedding`).
+(`WellFounded.exists_strictMono_forall_of_forall_exists_comp`). This works since such a set of
+levels keeps its witnesses along a further subsequence
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevelsAcross.comp_strictMono`). At `a`,
+the set `G` is the union of the set of the merge step at `a`, its sources moved to the component
+`a`, and of the images of the sets of the children with a tree under their embeddings as full
+subtrees
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevelsAcross.map_isFullSubtreeEmbedding`,
+`SymplecticGeometry.Floer.BubbleLevelTree.ConstRescaledLevelsAcross.iUnion`). These pieces never
+share a source: a tree of rescaled differences has a point
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.nonempty`), so the component of its
+source is `a` or lies below the child of its piece.
 The readings and centres of the levels of the fixed tree of `d` come from the merge step at
 `d`, so the source of such a level says only that there are some
 (`Trajectory.SphereBubbleTreeLimit.IsLevelReadings`, `AllChildren.lean`).
@@ -112,8 +120,9 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   trees of `a` and its descendants, into which the levels of the fixed tree of each of them go with
   their spheres, except perhaps a root whose limit sphere is constant, unless all the spheres of
   that fixed tree are constant, and every level of which is the image of a level of one of these
-  fixed trees or, along the subsequence, a constant level of a tree of rescaled differences of the
-  points of the children of `a` or of a descendant; or all the spheres of those fixed trees are
+  fixed trees or lies in a set of constant levels of trees of rescaled differences along the
+  subsequence, of the points of the children of `a` or of a descendant, with one choice of
+  witnesses for the whole set; or all the spheres of those fixed trees are
   constant, and the sums over them of functions vanishing on constant maps are all `0`.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
@@ -751,10 +760,13 @@ that, for every component `a`, one of the following holds:
   with a constant sphere has at least two children, its non-constant spheres are those of the
   `u d` for `d` equal to `a` or a descendant of it, `ι d` keeps the spheres for these `d`, and a
   level of `T d` outside `D d` is its root, with `(L d).w₀` constant, unless every sphere of `u d`
-  is constant; and such that every
+  is constant; and a set `G` of levels of `R` such that every
   level `X` of `R` is either `ι d c` for a level
-  `c` of `T d`, for `d` equal to `a` or a descendant of it; or a constant level of a tree of
-  rescaled differences along `φ` (`BubbleLevelTree.IsConstRescaledLevel`), whose points all come
+  `c` of `T d`, for `d` equal to `a` or a descendant of it, or lies in `G`, and the levels of
+  `G` are constant levels of trees of rescaled differences along `φ` with one choice of witnesses
+  for all of them (`BubbleLevelTree.IsConstRescaledLevelsAcross`, with the relation between
+  distinct sources that always holds), so that two distinct levels of `G` from trees with the same
+  source have rescalings that are not equivalent; the points of each of these trees all come
   from one source `⟨d, c, Rd, q⟩` (`Trajectory.IsMergedTreePoint`, `Trajectory.MergedTreeSource`),
   for `d` equal to `a` or a descendant of it, where `c` is a level of `T d` and
   `Rd`, `q` are readings and centres of the levels of `T d`
@@ -768,12 +780,9 @@ The embeddings `ι d` that make `R` a merged tree are the ones that cover its le
 of `R` that do not come from a tree of rescaled differences are the images of the levels of the
 trees `T d` under these embeddings.
 
-A constant level of a tree of rescaled differences along `φ` is one along `φ ∘ ψ` for every
-strictly increasing `ψ` (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`), so all of this
-also holds along every further subsequence.
-
-The readings of the second case are given for each point on its own, so the points of one tree of
-rescaled differences at a level of `T d` need not be read with the same readings. -/
+Such a set of levels keeps its witnesses along `φ ∘ ψ` for every strictly increasing `ψ`
+(`BubbleLevelTree.IsConstRescaledLevelsAcross.comp_strictMono`), so all of this also holds along
+every further subsequence. -/
 theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero
     {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
@@ -796,11 +805,11 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       (∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) ∧
       ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M) (D : ∀ d, Set (T d).ι)
-          (ι : ∀ d, D d ↪ R.ι),
+          (ι : ∀ d, D d ↪ R.ι) (G : Set R.ι),
           R.IsMergedTree (σ.J (L a).b₀) U ((L a).w₀ ∞) p a u (fun d ↦ (L d).w₀) D ι ∧
-          ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
-            R.IsConstRescaledLevel U φ
-              (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) (fun _ _ _ ↦ True) X) ∨
+          (∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨ X ∈ G) ∧
+          R.IsConstRescaledLevelsAcross U φ (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a)
+            (fun _ _ _ ↦ True) (fun _ _ _ _ _ _ _ _ ↦ True) G) ∨
         ¬HasNonconstSphereBelow p u a ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
@@ -823,12 +832,12 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   -- The subsequence is refined down the forest: first for the children of a component, then for
   -- the merge step at the component. The claim at a component survives a further subsequence.
   refine hwf.exists_strictMono_forall_of_forall_exists_comp
-    (fun a φ ψ hψ h ↦ h.imp (fun ⟨R, U, D, ι, hR, hcov⟩ ↦
-      ⟨R, U, D, ι, hR, fun X ↦ (hcov X).imp id fun h ↦ h.comp_strictMono hψ⟩) id)
+    (fun a φ ψ hψ h ↦ h.imp (fun ⟨R, U, D, ι, G, hR, hcov, hG⟩ ↦
+      ⟨R, U, D, ι, G, hR, hcov, hG.comp_strictMono hψ fun _ _ _ _ _ _ _ _ _ ↦ trivial⟩) id)
     fun a Ψ hΨ ih ↦ ?_
   -- The children of `a` with a tree: those below which not every sphere is constant.
   set P : Fin k → Prop := fun b ↦ HasNonconstSphereBelow p u b
-  choose S V DV ιV hV hVcov using
+  choose S V DV ιV GV hV hVcov hGV using
     fun b : {b // p b = Option.some a ∧ P b} ↦ (ih b.val b.property.1).resolve_right
       fun h ↦ h.1 b.property.2
   obtain ⟨φ, hφ, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
@@ -885,9 +894,57 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         · exact (hda rfl).elim
         exact not_hasNonconstSphereBelow_iff.1 (fun hP ↦ hb ⟨⟨b', hb', hP⟩, hb'd⟩) d hb'd
     choose D' ι' hι'U hι'D hι'T hι'K using hι
-    refine .inl ⟨m.R, m.U, D', ι', ⟨m.isStablePseudoholomorphic, m.hasSameSpheres.trans hsame,
-      fun d _ ↦ hι'U d, hι'D⟩, fun X ↦ ?_⟩
-    rcases m.exists_or_isConstRescaledLevel X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
+    -- The constant levels of `m.R` come in pieces: those of the merge step at `a`, and the images
+    -- of those of the tree of each child with a tree. The sources of a piece have the component
+    -- `a`, or lie below its child, so two pieces never share a source.
+    let Own : Option {b // p b = Option.some a ∧ P b} → MergedTreeSource T → Prop :=
+      fun i s ↦ i.elim (s.component = a) fun b ↦ IsAncestor p b.val s.component
+    have hOwn : ∀ i j s, Own i s → Own j s → i = j := by
+      rintro (_ | b) (_ | b') s hi hj
+      · rfl
+      -- The source is taken apart, so that `▸` can rewrite its component: the `let` of `Own`
+      -- in the context blocks it for `s` itself.
+      · obtain ⟨⟨d, c, Rd, q⟩, hi, hj⟩ : ∃ s : MergedTreeSource T, s.component = a ∧
+          IsAncestor p b'.val s.component := ⟨s, hi, hj⟩
+        exact (not_isAncestor_of_parent_eq_some hwf b'.property.1 (hi ▸ hj)).elim
+      · obtain ⟨⟨d, c, Rd, q⟩, hi, hj⟩ : ∃ s : MergedTreeSource T, IsAncestor p b.val s.component ∧
+          s.component = a := ⟨s, hi, hj⟩
+        exact (not_isAncestor_of_parent_eq_some hwf b.property.1 (hj ▸ hi)).elim
+      · exact congrArg Option.some (Subtype.ext
+          (eq_of_isAncestor_of_parent_eq_some hwf b.property.1 b'.property.1 hi hj))
+    let Gp : Option {b // p b = Option.some a ∧ P b} → Set m.R.ι :=
+      fun i ↦ i.elim m.G fun b ↦ m.ιK b '' GV b
+    have hG : ∀ i, m.R.IsConstRescaledLevelsAcross m.U (Ψ ∘ φ)
+        (fun s w ↦ IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a s w ∧ Own i s)
+        (fun _ _ _ ↦ True) (fun _ _ _ _ _ _ _ _ ↦ True) (Gp i) := by
+      rintro (_ | b)
+      · -- The merge step at `a`, its sources moved to the component `a`.
+        exact m.isConstRescaledLevelsAcross.mono (f := fun c ↦ ⟨a, c, m.Rd, m.q⟩)
+          (fun c c' h ↦ eq_of_heq (MergedTreeSource.mk.inj h).2.1)
+          (fun _ _ hz ↦ ⟨isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val)
+            (fun b ↦ b.property.1) .rfl m.isLevelReadings hz, rfl⟩)
+          (fun _ _ _ _ ↦ trivial) fun _ _ _ _ _ _ _ _ _ ↦ trivial
+      · -- The tree of a child with a tree, carried into `m.R` along the further subsequence.
+        exact (((hGV b).comp_strictMono hφ (D' := fun _ _ _ _ _ _ _ _ ↦ True)
+          fun _ _ _ _ _ _ _ _ _ ↦ trivial)
+          |>.map_isFullSubtreeEmbedding (m.isFullSubtreeEmbedding_ιK b)).mono injective_id
+          (fun _ _ h ↦ ⟨h.of_isAncestor (isAncestor_of_parent_eq_some b.property.1), h.1⟩)
+          (fun _ _ _ _ ↦ trivial) fun _ _ _ _ _ _ _ _ _ ↦ trivial
+    let C := fun i ↦ Classical.choice (isConstRescaledLevelsAcross_def.1 (hG i))
+    -- Every tree of rescaled differences has a point, so its source is owned by its piece.
+    have hown : ∀ i k, Own i ((C i).s k) := fun i k ↦
+      have ⟨j⟩ := ((C i).isRescalingTree k).nonempty
+      ((C i).source_zQ k j).2
+    let C' : ∀ i, m.R.ConstRescaledLevelsAcross m.U (Ψ ∘ φ)
+        (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) (fun _ _ _ ↦ True)
+        (fun _ _ _ _ _ _ _ _ ↦ True) (Gp i) := fun i ↦
+      { C i with source_zQ := fun k j ↦ ((C i).source_zQ k j).1 }
+    refine .inl ⟨m.R, m.U, D', ι', ⋃ i, Gp i, ⟨m.isStablePseudoholomorphic,
+      m.hasSameSpheres.trans hsame, fun d _ ↦ hι'U d, hι'D⟩, fun X ↦ ?_,
+      isConstRescaledLevelsAcross_def.2 ⟨ConstRescaledLevelsAcross.iUnion C' fun i j hij ↦
+        ⟨fun k₁ k₂ hs ↦ (hij (hOwn i j _ (hown i k₁) (hs ▸ hown j k₂))).elim,
+          fun _ _ _ _ _ _ _ _ _ _ ↦ trivial⟩⟩⟩
+    rcases m.levels X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
     · -- A level of the fixed tree of `a`.
       obtain ⟨c', hc'⟩ := hι'T a rfl c
       exact .inl ⟨a, .rfl, c', hc'⟩
@@ -896,13 +953,9 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       rcases hVcov ⟨b, hb, hPb⟩ j with ⟨d, hbd, c, rfl⟩ | hj
       · obtain ⟨c', hc'⟩ := hι'K d b ⟨hb, hPb⟩ hbd c
         exact .inl ⟨d, hab.trans hbd, c', hc'⟩
-      · exact .inr (((hj.comp_strictMono hφ).map_isFullSubtreeEmbedding
-          (m.isFullSubtreeEmbedding_ιK ⟨b, hb, hPb⟩)).mono id
-          (fun _ _ h ↦ h.of_isAncestor hab) fun _ _ _ _ ↦ trivial)
-    · -- A constant level of a tree of rescaled differences at `a`.
-      exact .inr (hX.mono (fun c ↦ ⟨a, c, m.Rd, m.q⟩) (fun _ _ hz ↦
-        isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val) (fun b ↦ b.property.1) .rfl
-          m.isLevelReadings hz) fun _ _ _ _ ↦ trivial)
+      · exact .inr (mem_iUnion.2 ⟨Option.some ⟨b, hb, hPb⟩, mem_image_of_mem _ hj⟩)
+    · -- A constant level of the merge step at `a`.
+      exact .inr (mem_iUnion.2 ⟨none, hX⟩)
   · have hU := hsame0.trans hsame
     have h := not_hasNonconstSphereBelow_iff_hasSameSpheres.2 hU.symm
     exact .inr ⟨h, hasSphereSum_of_not_hasNonconstSphereBelow h⟩
