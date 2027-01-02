@@ -78,10 +78,11 @@ universe u
 a class of `H₂(ULift ℂ, ULift ℂ ∖ {0}; ℤ)` of degree `k` (`uliftComplexLocalDegree`). Then the
 generator of `H²(ULift ℂ, ULift ℂ ∖ {0}; ℤ)` selected by this orientation pairs with `x` to `k`. -/
 theorem singularKronecker_modelThomGenerator_ulift_complexOrientation
-    (x : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomology
-      (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ)) (k : ℤ)
+    (x : ((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+      |>.singularHomology (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 : ModuleCat.{u} ℤ)) (k : ℤ)
     (hx : (uliftComplexLocalDegree.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) x).down = k) :
-    (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularKronecker ℤ 2
+    (((TopPair.ofSubset (X := TopCat.of (ULift.{u} ℂ)) ({0}ᶜ : Set (ULift.{u} ℂ)))
+      |>.singularKronecker ℤ 2
       ((Complex.orientation.map (Fin 2)
         (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv).modelThomGenerator
           (finrank_ulift.trans Complex.finrank_real_complex))).hom x).down = k := by
