@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientation.BoundaryIsoPair
-public import TauCeti.Topology.Stratification.CellLike
+import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.BoundaryIsoNaturality
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.PullbackTrans
 
@@ -31,6 +31,10 @@ All are in the namespace `TauCeti.ImplicitAtlasWithBoundary`.
   `(univ, X_I^reg ∩ ∂X_I)` in the subspace `X_I^reg`, of dimension `d + m_I`.
 * `regLocusPreimageValBoundaryAtlasHomeomorph I`: the homeomorphism from the boundary of this pair
   onto `X'_I^reg`, sending each point to itself in `T I`.
+* `orientationSheaf_isManifoldBoundaryPair_regLocus I`: the orientation sheaf of the pair
+  `isManifoldBoundaryPair_regLocus` is that of `X_I^reg` for the charts `regLocusChartedSpace`,
+  written with the dimension `regLocusDim I` in which `regLocusOrientationSheafBoundaryIso` is
+  stated.
 * `orientationSheafBoundaryIso_univ_regLocus_hom_eq`: the boundary isomorphism of the pair
   `(univ, X_I^reg ∩ ∂X_I)` is the transport of orientation sheaves along
   `Homeomorph.Set.univ`, followed by the inverse image of `regLocusOrientationSheafBoundaryIso`
@@ -96,7 +100,6 @@ def regLocusPreimageValBoundaryAtlasHomeomorph (I : Finset A) :
   (Homeomorph.Set.preimageVal inter_subset_left).trans (𝒜.regLocusBoundaryAtlasHomeomorph I).symm
 
 /-- `regLocusPreimageValBoundaryAtlasHomeomorph` sends a point to itself. -/
-@[simp]
 theorem coe_regLocusPreimageValBoundaryAtlasHomeomorph_apply (I : Finset A)
     (z : (Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I) : Set (𝒜.regLocus I))) :
     ((𝒜.regLocusPreimageValBoundaryAtlasHomeomorph I z : 𝒜.boundary I) : T I) = z := by
