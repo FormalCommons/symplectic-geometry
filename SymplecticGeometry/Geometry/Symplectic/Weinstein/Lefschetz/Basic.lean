@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Diffeomorphism.Sphere
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Exact
 import Mathlib.Analysis.Normed.Module.Connected
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.ZeroDimensional
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Exact
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Topology.Maps.Proper.LocallyCompact
@@ -56,6 +57,10 @@ with primitive `-h` exactly when `L^*λ = dh` (`SymplecticGeometry.isVanishingCy
   `{f₀ ≤ 0}` is compact.
 * `SymplecticGeometry.IsAbstractWeinsteinLefschetzFibration.of_isEmpty`: with no vanishing
   cycles, the conditions on the fibre suffice.
+* `SymplecticGeometry.isAbstractWeinsteinLefschetzFibration_dim_zero_iff`: for `k = 0`, the
+  conditions say that `M₀` is finite, `f₀ < 0` and each cycle is injective.
+* `SymplecticGeometry.isAbstractWeinsteinLefschetzFibration_dim_zero`: for `k = 0`, a finite `M₀`
+  with the zero form, the zero field, a negative constant and injective cycles.
 
 ## References
 
@@ -324,6 +329,58 @@ theorem congr_orthogonalReparamRel (hF : IsAbstractWeinsteinLefschetzFibration �
 end IsAbstractWeinsteinLefschetzFibration
 
 end Fibration
+
+/-! ### Dimension zero -/
+
+section DimensionZero
+
+variable {M₀ : Type*} [TopologicalSpace M₀] [ChartedSpace (EuclideanSpace ℝ (Fin (2 * 0))) M₀]
+  [IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * 0))) (⊤ : ℕ∞) M₀]
+  {ω₀ : SmoothTwoForm 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * 0))) M₀}
+  {X₀ : (x : M₀) → TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * 0))) x} {f₀ : M₀ → ℝ} {m : ℕ}
+  {L : Fin m → Metric.sphere (0 : EuclideanSpace ℝ (Fin (0 + 1))) 1 → M₀}
+
+/-- **Fibre of dimension zero.** For `k = 0` the fibre `M₀` is a discrete space and `S⁰` is two
+points. Then `(ω₀, X₀, f₀)` with the vanishing cycles `L` is an abstract Weinstein Lefschetz
+fibration exactly when `M₀` is finite, `f₀` is negative everywhere and each `L j` is injective,
+whatever the form `ω₀` and the field `X₀` are: every point of `M₀` is a critical point of `f₀`, so
+it must lie in `{f₀ < 0}`, and then `M₀ = {f₀ ≤ 0}` is compact. -/
+theorem isAbstractWeinsteinLefschetzFibration_dim_zero_iff :
+    IsAbstractWeinsteinLefschetzFibration ω₀ X₀ f₀ L ↔
+      Finite M₀ ∧ (∀ x, f₀ x < 0) ∧ ∀ j, Function.Injective (L j) := by
+  -- The model `EuclideanSpace ℝ (Fin (2 * 0))` is zero; instance search does not reduce `2 * 0`.
+  have : Subsingleton (EuclideanSpace ℝ (Fin (2 * 0))) :=
+    inferInstanceAs (Subsingleton (EuclideanSpace ℝ (Fin 0)))
+  have : DiscreteTopology M₀ := 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * 0))).discreteTopology M₀
+  constructor
+  · intro hF
+    have hlt (x : M₀) : f₀ x < 0 :=
+      hF.lt_zero_of_mem_criticalPoints x (by rw [criticalPoints_eq_univ_of_subsingleton]; trivial)
+    have : CompactSpace M₀ := isCompact_univ_iff.mp <| by
+      simpa [preimage, fun x ↦ (hlt x).le] using hF.isCompact_fibre
+    exact ⟨finite_of_compact_of_discrete, hlt,
+      fun j ↦ (hF.isVanishingCycle j).isSmoothEmbedding.isEmbedding.injective⟩
+  · rintro ⟨hfin, hlt, hL⟩
+    have hW : IsWeinsteinStructure ω₀ X₀ f₀ := .of_subsingleton_of_finite ω₀ X₀ f₀
+    refine ⟨hW, isMorse_of_subsingleton, isRegularValue_of_notMem_range ?_,
+      fun x _ ↦ hlt x, fun j ↦ ⟨hW, ?_, fun x ↦ hlt _, 0,
+        SmoothTwoForm.IsNondegenerate.isExactLagrangianMap_of_subsingleton _ _ _⟩⟩
+    · rintro ⟨x, hx⟩
+      exact (hlt x).ne hx
+    · have : DiscreteTopology (Metric.sphere (0 : EuclideanSpace ℝ (Fin (0 + 1))) 1) :=
+        (𝓡 0).discreteTopology _
+      exact (continuous_of_discreteTopology.isClosedEmbedding (hL j)).isEmbedding
+        |>.isSmoothEmbedding_of_subsingleton_of_boundaryless (by simp)
+
+/-- **An example in dimension zero.** On a finite discrete space `M₀`, the zero form, the zero
+field and a negative constant function, with vanishing cycles that each send the two points of
+`S⁰` to two distinct points of `M₀`, form an abstract Weinstein Lefschetz fibration. -/
+theorem isAbstractWeinsteinLefschetzFibration_dim_zero [Finite M₀] {c : ℝ} (hc : c < 0)
+    (hL : ∀ j, Function.Injective (L j)) :
+    IsAbstractWeinsteinLefschetzFibration 0 0 (fun _ : M₀ ↦ c) L :=
+  isAbstractWeinsteinLefschetzFibration_dim_zero_iff.mpr ⟨inferInstance, fun _ ↦ hc, hL⟩
+
+end DimensionZero
 
 end SymplecticGeometry
 

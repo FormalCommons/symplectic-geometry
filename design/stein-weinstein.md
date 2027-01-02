@@ -20682,13 +20682,14 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_top_of_criticalPoints_sub
     ∃ S : FixedFormSteinStructure ω X f, S.homotopy.c₁ < c
 ```
 
-The structure `FixedFormSteinStructure ω X f` bundles, with named fields, a Stein structure
-`(J, ω, X', φ)` on all of `M` that is also Weinstein, with `X' = X` on `{f > c₀}`, the critical
-points of `φ` in `{f ≤ c₀}` and finitely many if those of `f` are; the homotopy, as a
+The structure `FixedFormSteinStructure ω X f` bundles, with named fields, the homotopy, as a
 `SteinScalingHomotopy f ω X f` with level `c₀` (its field `c₁`); the Stein structure `(J₁, (κ 1)⁻¹ • ωt 1, Xt 1, g)`
 on all of `M` at its end, with `g` having the critical points of `ft 1`; and the diffeotopy `Φ`,
-fixing `{f > c₀}`, with `Φ_t^* ((κ t)⁻¹ • ωt t) = ω`, and `X'` and `φ` the pullbacks of `Xt 1`
-and `g` by `Φ 1`.
+fixing `{f > c₀}`, with `Φ_t^* ((κ t)⁻¹ • ωt t) = ω`. The definitions `J`, `X'` and `φ` are the
+pullbacks of `J₁`, `Xt 1` and `g` by `Φ 1`, and theorems give the Stein structure
+`(J, ω, X', φ)` on all of `M` that is also Weinstein, with `X' = X` on `{f > c₀}`, the critical
+points of `φ` in `{f ≤ c₀}` (`criticalPoints_subset_preimage_Iic`) and finitely many if those of
+`f` are.
 
 The form is `ω` itself, on all of `M`; the field is `X` on
 `{f > c₀}`, since `Φ 1` is the identity on the open set off `K`; the
