@@ -303,14 +303,10 @@ protected theorem trans {σ' : unitInterval → SmoothTwoForm (𝓡∂ (n + 1)) 
     IsWeinsteinDeformation (collaredConcat σ σ') (collaredConcat Y Y') (collaredConcat f f')
       (collaredConcat c c') where
   isSmoothFamily := h.isSmoothFamily.glue_collaredHalves h'.isSmoothFamily hσ
-  contMDiff_field := by
-    refine (h.contMDiff_field.glue_collaredHalves_left h'.contMDiff_field
-      (fun x ↦ by rw [hY]) le_rfl).congr fun p ↦ ?_
-    exact apply_collaredConcat (fun Z ↦ (⟨p.2, Z p.2⟩ : TangentBundle (𝓡∂ (n + 1)) W)) Y Y' p.1
-  contMDiff_function := by
-    refine (h.contMDiff_function.glue_collaredHalves_left h'.contMDiff_function
-      (fun x ↦ by rw [hf]) le_rfl).congr fun p ↦ ?_
-    exact apply_collaredConcat (fun g ↦ g p.2) f f' p.1
+  contMDiff_field := h.contMDiff_field.glue_collaredConcat
+    (g := fun Z x ↦ (⟨x, Z x⟩ : TangentBundle (𝓡∂ (n + 1)) W)) h'.contMDiff_field hY le_rfl
+  contMDiff_function := h.contMDiff_function.glue_collaredConcat (g := fun g x ↦ g x)
+    h'.contMDiff_function hf le_rfl
   isWeinsteinDomain t := by
     simp only [collaredConcat_def]
     split_ifs
