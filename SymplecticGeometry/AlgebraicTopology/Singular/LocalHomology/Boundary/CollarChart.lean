@@ -21,7 +21,8 @@ the subspace `Y` has a local collar in `Y` and at which `M` has a chart `φ` int
 space. This file builds an isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, natural in the
 coefficient object, as the composite of four isomorphisms:
 
-1. the homeomorphism of `B` with its preimage in the subspace `Y`;
+1. the homeomorphism of `B` with its preimage in the subspace `Y`, through
+   `TauCeti.localHomologyIsoOfIsHomeomorph`;
 2. the collar suspension `TauCeti.IsCollar.localHomologyCollarSuspensionIso` of `Y` at `p`, for
    a local collar of `B` in `Y`, which lands in the local homology of `Y` at the point `q` of the
    collar at depth `1 / 2`;
@@ -169,6 +170,15 @@ lemma preimageVal_symm_preimage_subset :
   simp only [mem_preimage, Homeomorph.coe_toContinuousMap, Homeomorph.Set.preimageVal_symm_apply,
     mem_singleton_iff, Subtype.ext_iff] at hx ⊢
   exact hx.trans c.coe_base
+
+/-- The homeomorphism of `B` with its preimage in `Y` carries the point `p` to the point over
+it. -/
+lemma preimageVal_symm_image_subset :
+    (Homeomorph.Set.preimageVal c.subset).symm.toContinuousMap '' {⟨p, c.mem⟩} ⊆
+      {⟨c.base, c.subset_preimage c.base.property⟩} := by
+  rintro _ ⟨x, hx, rfl⟩
+  simp only [mem_singleton_iff, Subtype.ext_iff] at hx ⊢
+  simp [hx, c.coe_base]
 
 /-! ### The collar segment in `M` -/
 
@@ -325,12 +335,10 @@ first two steps of `SymplecticGeometry.CollarChartData.localHomologyIso`. -/
 def localHomologyCollarSuspensionIso (k : ℕ) :
     localHomology R ({⟨p, c.mem⟩} : Set B) k ≅
       localHomology R {c.collar (c.base, CollarModel.half)} (k + 1) :=
-  have := isIso_localHomologyMap_homeomorph R (Homeomorph.Set.preimageVal c.subset).symm
-    c.preimageVal_symm_preimage_subset (fun x hx ↦ by
-      simp only [mem_preimage, Homeomorph.symm_symm, Homeomorph.Set.preimageVal_apply,
-        mem_singleton_iff, Subtype.ext_iff] at hx ⊢
-      exact hx.trans c.coe_base.symm) k
-  asIso (localHomologyMap R _ c.preimageVal_symm_preimage_subset k) ≪≫
+  localHomologyIsoOfIsHomeomorph R
+    (f := (Homeomorph.Set.preimageVal c.subset).symm.toContinuousMap)
+    (by simpa using (Homeomorph.Set.preimageVal c.subset).symm.isHomeomorph)
+    c.preimageVal_symm_preimage_subset c.preimageVal_symm_image_subset k ≪≫
     IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
       c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k
 
@@ -339,8 +347,8 @@ lemma localHomologyCollarSuspensionIso_hom (k : ℕ) :
     (c.localHomologyCollarSuspensionIso R k).hom =
       localHomologyMap R _ c.preimageVal_symm_preimage_subset k ≫
         (IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
-          c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom :=
-  (rfl)
+          c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom := by
+  rw [localHomologyCollarSuspensionIso, Iso.trans_hom, localHomologyIsoOfIsHomeomorph_hom]
 
 /-- The collar suspension of the boundary in `Y` is natural in the coefficients: it commutes
 with the maps `TopPair.singularHomologyCoefficientMap ψ` induced by a morphism `ψ : R ⟶ R'` of
