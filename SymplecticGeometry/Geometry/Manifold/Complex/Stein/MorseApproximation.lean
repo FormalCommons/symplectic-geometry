@@ -186,7 +186,7 @@ theorem exists_mdifferentiable_near_isMorseOn [TauCeti.IsSteinManifold 𝓘(ℂ,
   have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
   -- A compact neighbourhood `L k` of each `C k`, and Cauchy's estimate in `e k` on `C k`, from a
   -- bound on the interior of `L k`.
-  choose L hL hCL _ using fun k ↦ exists_compact_between (hC k) isOpen_univ (subset_univ (C k))
+  choose L hL hCL using fun k ↦ exists_compact_superset (hC k)
   choose B hB0 hB using fun k ↦ (hC k).exists_norm_fderiv_comp_symm_le_of_mem_maximalAtlas
     (F := ℂ) isOpen_interior (hCL k) (he k) (hCe k)
   set D := ⋃ k, L k

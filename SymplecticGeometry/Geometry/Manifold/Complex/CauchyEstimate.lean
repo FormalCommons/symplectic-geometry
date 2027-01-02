@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import SymplecticGeometry.Analysis.Complex.CauchyEstimate
 import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Geometry.Manifold.ExtChartAt.SelfModel
 
 /-!
 # Cauchy's estimate on a compact subset of a complex manifold
@@ -71,8 +72,7 @@ theorem IsCompact.exists_norm_fderiv_comp_extChartAt_symm_le {K U : Set M} (hK :
   obtain ⟨C, hC0, hC⟩ := hK.exists_norm_fderiv_comp_symm_le_of_mem_maximalAtlas (F := F) hU hKU
     (IsManifold.chart_mem_maximalAtlas x₀) hKx₀
   refine ⟨C, hC0, fun f ε hf hfε y hy ↦ ?_⟩
-  rw [extChartAt_coe, extChartAt_coe_symm, modelWithCornersSelf_coe,
-    modelWithCornersSelf_coe_symm, Function.comp_id, Function.id_comp]
+  rw [TauCeti.extChartAt_modelWithCornersSelf_eq]
   exact hC f ε hf hfε y hy
 
 /-- **Cauchy's estimate on a compact set, in finitely many charts.** Let `K` be a compact set
