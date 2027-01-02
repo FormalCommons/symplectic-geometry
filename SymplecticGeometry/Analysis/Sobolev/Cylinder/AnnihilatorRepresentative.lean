@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Sobolev.Cylinder
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 public import TauCeti.MeasureTheory.Function.MemLpLoc
 import TauCeti.Analysis.Sobolev.Cylinder.Periodization
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Periodization
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Analysis.Sobolev.Strip.Annihilator
 
@@ -23,9 +24,6 @@ shows that weak annihilators of `D` on the cylinder are as regular as `B`.
 
 ## Main results
 
-* `TauCeti.CylinderSobolev.exists_stronglyMeasurable_periodic_memLpLoc_ae_eq`: a section in `Lᵠ`
-  of the strip, `q ≥ 1`, agrees almost everywhere on the strip with a strongly measurable map of
-  period one in `t` that is locally `Lᵠ` on the plane.
 * `exists_contDiff_periodic_ae_eq_of_periodic_of_forall_integral_inner_jet_eq_zero`, in the
   namespace `TauCeti.CylinderSobolev`:
   a section `g` of period one in `t`, locally `Lᵠ` on the plane, `q > 1`, that annihilates `D ξ`
@@ -44,9 +42,9 @@ periodic, locally `Lᵠ` section that annihilates `D` on the strip annihilates i
 (`TauCeti.CylinderSobolev.integral_inner_jet_eq_zero_of_forall_testSection`). The plane theorem
 `SymplecticGeometry.exists_contDiff_ae_eq_of_forall_integral_inner_jet_eq_zero` gives a `Cˡ`
 representative `g₀`, which is periodic, since `g₀` and `g₀ (·, · + 1)` are continuous and agree
-almost everywhere. A section `η ∈ Lᵠ` of the strip is extended with period one in `t`
-(`TauCeti.CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq`), which makes it locally `Lᵠ`
-on the plane (`TauCeti.CylinderSobolev.memLpLoc_univ_of_periodic`).
+almost everywhere. A section `η ∈ Lᵠ` of the strip agrees almost everywhere with its extension of
+period one in `t`, which is locally `Lᵠ` on the plane
+(`TauCeti.CylinderSobolev.exists_stronglyMeasurable_periodic_memLpLoc_ae_eq`).
 
 The interior regularity behind the plane theorem is that of Appendix B.4 of McDuff–Salamon,
 which Tau Ceti's files cite; this file was not compared with the book.
@@ -69,19 +67,6 @@ open scoped NNReal InnerProductSpace
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
 namespace TauCeti.CylinderSobolev
-
-/-- **Periodic, locally `Lᵠ` representatives of sections in `Lᵠ` of the strip.** A section
-`η ∈ Lᵠ` of the strip, `1 ≤ q`, agrees almost everywhere on the strip with a strongly measurable
-map `g` of period one in `t` that is locally `Lᵠ` on the plane. -/
-theorem exists_stronglyMeasurable_periodic_memLpLoc_ae_eq {W : Type*} [NormedAddCommGroup W]
-    {q : ℝ≥0} (hq : 1 ≤ q) {η : ℝ × ℝ → W} (hη : MemLp η q stripMeasure) :
-    ∃ g : ℝ × ℝ → W, StronglyMeasurable g ∧ (∀ s t, g (s, t + 1) = g (s, t)) ∧
-      g =ᵐ[stripMeasure] η ∧ MemLpLoc q univ g := by
-  obtain ⟨g, hgm, hgper, hgη⟩ :=
-    CylinderSobolev.exists_stronglyMeasurable_periodic_ae_eq (hη.toLp η)
-  have hgη' : g =ᵐ[stripMeasure] η := hgη.trans hη.coeFn_toLp
-  exact ⟨g, hgm, hgper, hgη',
-    CylinderSobolev.memLpLoc_univ_of_periodic hgm hgper hq (hη.ae_eq hgη'.symm)⟩
 
 /-- **Periodic, locally `Lᵠ` annihilators of `∂ₛ + i ∂ₜ + B` are smooth.** Let `a` be a
 coefficient field on jets `(v, b, c)` of maps `ℝ × ℝ → F`, of period one in `t`, with principal
