@@ -40,6 +40,8 @@ The comparison of pushforward of sheaves with pushforward of K-sheaves is in
   is pullback along its inverse.
 * `TopCat.KPresheaf.pushforwardIsoPullbackSymmComp`: pushforward along a map `e ≫ g ≫ i`, with `e`
   a homeomorphism, is pullback along `e.symm` followed by pushforward along `g` and then `i`.
+  Its components are maps of the K-presheaf along equalities of compact sets
+  (`TopCat.KPresheaf.pushforwardIsoPullbackSymmComp_hom_app_app`).
 
 ## References
 
@@ -214,6 +216,49 @@ theorem pushforwardIsoPullbackSymmComp_def {W : TopCat.{w}} (e : X ≃ₜ Y) {g 
         Functor.isoWhiskerRight (pushforwardIsoPullbackSymm e) _ ≪≫
         Functor.isoWhiskerLeft _ (pushforwardComp pg pi).symm :=
   (rfl)
+
+/-- The component of `pushforwardIsoPullbackSymmComp e pg pi pf h` at `P` and `K` is the map of
+`P` from its value at `f⁻¹(K)` to its value at `e.symm((g ≫ i)⁻¹(K))`. -/
+@[simp]
+theorem pushforwardIsoPullbackSymmComp_hom_app_app {W : TopCat.{w}} (e : X ≃ₜ Y) {g : Y ⟶ Z}
+    (pg : IsProperMap g) {i : Z ⟶ W} (pi : IsProperMap i) {f : X ⟶ W} (pf : IsProperMap f)
+    (h : f = ofHom e.toContinuousMap ≫ g ≫ i) (P : KPresheaf A X) (K : (Compacts W)ᵒᵖ) :
+    ((pushforwardIsoPullbackSymmComp e pg pi pf h).hom.app P).app K =
+      P.map (eqToHom (by
+        subst h
+        exact congrArg op (Compacts.properPreimage_eq_map_symm e
+          (Compacts.properPreimage (pi.comp pg) K.unop)))) := by
+  subst h
+  simp only [pushforwardIsoPullbackSymmComp_def, Iso.trans_hom, Iso.symm_hom,
+    Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom, NatTrans.comp_app,
+    Functor.whiskerRight_app, Functor.whiskerLeft_app, pushforwardEq_rfl, Iso.refl_hom,
+    Category.id_comp]
+  erw [pushforwardComp_inv_app_app, pushforwardComp_inv_app_app]
+  erw [pushforwardIsoPullbackSymm_hom_app_app, Category.id_comp, Category.comp_id]
+  -- the two sides are maps of `P` along equalities of compact sets whose ends agree only by
+  -- unfolding the preimages of the composite and of the pushforwards
+  rfl
+
+/-- The component of the inverse of `pushforwardIsoPullbackSymmComp e pg pi pf h` at `P` and `K`
+is the map of `P` from its value at `e.symm((g ≫ i)⁻¹(K))` to its value at `f⁻¹(K)`. -/
+@[simp]
+theorem pushforwardIsoPullbackSymmComp_inv_app_app {W : TopCat.{w}} (e : X ≃ₜ Y) {g : Y ⟶ Z}
+    (pg : IsProperMap g) {i : Z ⟶ W} (pi : IsProperMap i) {f : X ⟶ W} (pf : IsProperMap f)
+    (h : f = ofHom e.toContinuousMap ≫ g ≫ i) (P : KPresheaf A X) (K : (Compacts W)ᵒᵖ) :
+    ((pushforwardIsoPullbackSymmComp e pg pi pf h).inv.app P).app K =
+      P.map (eqToHom (by
+        subst h
+        exact (congrArg op (Compacts.properPreimage_eq_map_symm e
+          (Compacts.properPreimage (pi.comp pg) K.unop))).symm)) := by
+  subst h
+  simp only [pushforwardIsoPullbackSymmComp_def, Iso.trans_inv, Iso.symm_inv,
+    Functor.isoWhiskerRight_inv, Functor.isoWhiskerLeft_inv, NatTrans.comp_app,
+    Functor.whiskerRight_app, Functor.whiskerLeft_app, pushforwardEq_rfl, Iso.refl_inv,
+    Category.comp_id]
+  erw [pushforwardComp_hom_app_app, pushforwardComp_hom_app_app]
+  erw [pushforwardIsoPullbackSymm_inv_app_app, Category.id_comp, Category.comp_id]
+  -- as above, the ends of the two maps of `P` agree only by unfolding
+  rfl
 
 end TopCat.KPresheaf
 
