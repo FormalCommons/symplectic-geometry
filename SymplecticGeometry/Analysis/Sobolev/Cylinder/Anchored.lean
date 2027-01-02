@@ -23,6 +23,7 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic
 import TauCeti.MeasureTheory.Function.Lp.AverageProduct
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Integral.Exp.Decay
+import TauCeti.MeasureTheory.Measure.Lebesgue.Basic
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import TauCeti.MeasureTheory.Function.Lp.Iterated
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
@@ -563,7 +564,6 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
   -- integral inequality on the circle.
   have hrhs : eLpNorm (fun s ↦ neckWeight δ L s • deriv m s) r (volume.restrict (Icc 0 L)) ≤
       eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (1, 0)) r (neckMeasure L) := by
-    have : IsProbabilityMeasure (volume.restrict (Icc (0 : ℝ) 1)) := ⟨by simp⟩
     rw [neckMeasure_eq_prod]
     refine le_of_eq_of_le ?_ (eLpNorm_integral_prod_left_le hr _)
     congr 1
