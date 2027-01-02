@@ -55,9 +55,11 @@ isomorphisms that say that relabelling commutes with restriction to a closed str
 transport and with products (`restrictCellLikeStratificationRelabelIso`, `transportRelabelIso`,
 `relabelProdIso`), and that two successive relabellings are one
 (`relabelRelabelIso`), the embeddings of index sets agreeing by
-`Stratum.atlasIndex.inclusion_trans_restrict` and its neighbours. The covering axiom `Covers` asks
-for the footprints over every stratum; the footprints that the three compatibilities relabel along
-then cover too (`iUnion_footprint_restrict_inclusion` and its neighbours), as isomorphic atlases
+`Stratum.atlasIndex.inclusion_trans_restrict` and its neighbours; for `isoLE` these steps are
+`CellLikeStratification.Iso.restrictRelabel`, which the pullback of an atlas uses too. The covering
+axiom `Covers` asks for the footprints over every stratum; the footprints that the three
+compatibilities relabel along then cover too (`iUnion_footprint_restrict_inclusion` and its
+neighbours), as isomorphic atlases
 have the same footprints. The index sets of the restriction carry the classical decidable equality
 that the structure puts on index sets (`decidableEqSubIndex`, and `decidableEqRestrictSubIndex` for
 the index sets of a restriction of a restriction). These are scoped instances: other files that
@@ -241,20 +243,15 @@ noncomputable def restrict : D.ImplicitAtlas k where
     let ι' := Stratum.atlasIndex.restrict 𝒜.Abar B s'.val
     let hs' := hB.iUnion_footprint_eq_univ t s'
     let e := restrictHomeomorph (𝒜.baseStratum_strat t s') h
-    let hbd := boundary_eq_preimage_restrictHomeomorph (𝒜.baseStratum_strat t s') h
     (CellLikeStratification.Iso.transportCongr _ _ _
       (e' := (Homeomorph.setCongr
         (σ'.preimage_baseStratum_relabel_Iic ι' hs' ⟨s, h⟩)).trans e)
       (Homeomorph.ext fun x ↦ Subtype.ext (by simp [e, Homeomorph.setCongr_apply]))
       ((σ'.preimage_restrictAtlas_relabel_boundary ι' hs' ⟨s, h⟩).trans
-        (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
-    ((σ'.restrictCellLikeStratificationRelabelIso ι' hs' ⟨s, h⟩).transport e hbd hbd).trans <|
-      ((σ'.restrictCellLikeStratification ⟨s, h⟩).transportRelabelIso ι'
-        (σ'.iUnion_footprint_restrictAtlas_map ι' hs' ⟨s, h⟩) e hbd).trans <|
-      ((𝒜.isoLE h).relabel ι' ((σ'.restrictAtlas ⟨s, h⟩).iUnion_footprint_transport_map ι'
-        (σ'.iUnion_footprint_restrictAtlas_map ι' hs' ⟨s, h⟩) e hbd)).trans <|
-      (𝒜.strat t s).relabelRelabelCongrIso _ _ (hB.iUnion_footprint_eq_univ t s) _
-        (Stratum.atlasIndex.inclusion_trans_restrict h).symm
+        (congrArg (Homeomorph.setCongr _ ⁻¹' ·)
+          (boundary_eq_preimage_restrictHomeomorph (𝒜.baseStratum_strat t s') h)))).trans <|
+    (𝒜.isoLE h).restrictRelabel ι' hs' (hB.iUnion_footprint_eq_univ t s) _
+      (Stratum.atlasIndex.inclusion_trans_restrict h).symm
   iUnion_footprint_faceInclusion h s := iUnion_footprint_restrict_faceInclusion hB h s
   isoFace {t t'} _ h s :=
     ((𝒜.strat t' s).transportRelabelIso (Stratum.atlasIndex.restrict 𝒜.Abar B s.val)
@@ -350,17 +347,7 @@ lemma isoLE_restrict_orderIso {t : Triple D.P} {s s' : D.strata t} (h : s ≤ s'
   apply (trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) (transportCongr_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans
-    (restrictCellLikeStratificationRelabelIso_orderIso ..))).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
-  apply (OrderIso.refl_trans _).trans
-  apply (trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
-  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelCongrIso_orderIso ..)).trans
-  exact OrderIso.trans_refl _
+  exact restrictRelabel_orderIso ..
 
 open Classical CellLikeStratification CellLikeStratification.Iso in
 /-- The order isomorphism of the second compatibility of the restriction, for a face map, is that
