@@ -24,7 +24,7 @@ import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 /-!
 # Relative classes near a corner of codimension two split along the two faces
 
-Let `(B, bB)` be a topological manifold with boundary, of dimension `d`, in a Hausdorff space `X`,
+Let `(B, bB)` be a `d`-dimensional topological manifold with boundary in a Hausdorff space `X`,
 and let `(F, bF)` and `(F', bF')` be manifolds with boundary of dimension `d` inside `B`, the two
 faces at a corner `C ⊆ bF ∩ bF'`. Suppose that near a point `y ∈ C` the faces cover `B` and meet
 only in `C`, and that no point near `y` lies in `bB`. This file shows that every neighbourhood of
