@@ -2278,7 +2278,7 @@ of `ċ` and `ė`, `ContinuousLinearMap.index_restrict`
   the range is square integrable
   (`IsAdmissibleWeight.memLp_two_of_forall_integral_inner_weightedCoeff_eq_zero`,
   `Regular/Sobolev/Weighted/AdjointDecay.lean`), by
-  `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`
+  `SymplecticGeometry.CylinderSobolev.memLp_two_of_forall_integral_re_inner_jet_eq_zero`
   (`Analysis/Sobolev/Cylinder/SquareIntegrable.lean`), which adapts the
   proof of Tau Ceti's
   `TauCeti.CylinderSobolev.memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero`
