@@ -137,12 +137,9 @@ theorem sphereNodeSection_zero (u : SobolevProduct F 𝒜 r) :
     sphereNodeSection 𝒜 Φ κ r hr Ψ e u 0 =
       (Ψ ((0 : x.GluingParam).endNode hr e)).symm
         (sobolevEvalL Φ 𝒜 κ r (flagPoint (0 : x.GluingParam).deformDomain.data e) u) := by
-  rw [sphereNodeSection_apply, ← glueIncl_centeredPoint, endNode_def]
-  -- `rw` cannot put the flag point in place of the centred point under `glueIncl`, whose node
-  -- parameter is stated for `x.domain`; `congrArg` with the explicit function does.
-  exact congrArg (fun z ↦ (Ψ (TrajectoryDomain.glueIncl hr
-      (0 : x.GluingParam).glueBreakParam_nonneg z)).symm (sobolevEvalL Φ 𝒜 κ r z u))
-    ((0 : x.GluingParam).deformDomain.centeredPoint_zero e)
+  rw [sphereNodeSection_apply, endNode_eq_centeredIncl,
+    (0 : x.GluingParam).deformDomain.centeredPoint_zero e]
+  rfl
 
 variable (he : (flagPoint (0 : x.GluingParam).deformDomain.data e).1 ∉ range x.domain.cylinders)
   (i : Fin (𝒜 ⟨_, he⟩).n)
