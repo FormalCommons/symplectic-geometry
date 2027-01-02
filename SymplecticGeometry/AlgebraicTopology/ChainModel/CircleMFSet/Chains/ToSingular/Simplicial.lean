@@ -41,8 +41,8 @@ simplices (`SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalCh
 composite of chain maps that defines `c f` commutes with the differentials, the differential of
 the generator of `f` is the sum, with the signs `(-1) ^ i`, of the generators of the faces
 `f ∘ dⁱ` with the maps `dⁱ = PLCell.simplexFacetIncl i`
-(`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`, with the faces read through
-`SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`), which are the images of the
+(`SymplecticGeometry.MFSet.chains_d_chainsLof_singular`, with the faces read through
+`SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`), which are the images of the
 generators of the faces with the identity under the maps of chains of `dⁱ`
 (`SymplecticGeometry.MFSet.chainsMap_f_chainsLof_apply`), and the composite is natural in the
 space.
@@ -282,10 +282,14 @@ theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalO
           (simplexFundamentalChain τ hτ R F (f.comp (PLCell.simplexFacetIncl i))) := by
   rw [simplexFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
     HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
-    MFSet.chains_d_chainsLof_singular_cast, map_sum]
+    MFSet.chains_d_chainsLof_singular, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [LinearMap.map_smul_of_tower, MFSet.cast_face_val_simplexFacet_singular,
-    singularChains_map_simplexFundamentalChain]
+  rw [LinearMap.map_smul_of_tower]
+  -- The family is that of the maps from the cells of
+  -- `(simplicial Y.hasPrincipalOrbitBundle).base`, which is `MFSet.singular _` only by
+  -- definition (`simplicial_base`), so `rw` does not match it.
+  erw [MFSet.Family.singularFacet_cellMapFamily]
+  rw [singularChains_map_simplexFundamentalChain]
   -- The generator of the face has the map `id ∘ dⁱ`, where `id` is the identity of the cell of
   -- `(n + 1, f)`, which is the standard simplex only by definition, so `ContinuousMap.id_comp`
   -- does not match it; the map is `dⁱ` by definition.
