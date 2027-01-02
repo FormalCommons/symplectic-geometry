@@ -55,10 +55,11 @@ functorial in `φ`.
 
 * `SymplecticGeometry.EquivariantStructure.IsHom`: a morphism of sheaves is equivariant for two
   equivariant structures, with `IsHom.id`, `IsHom.zero`, `IsHom.comp`, `IsHom.inv`,
-  `IsHom.comap`, `IsHom.pullback`, its case `IsHom.restrict` for the restriction to an invariant
-  subset, the criterion `IsHom.of_pullbackAction_comp` for a morphism out of a pullback, and its
-  case `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
-  criterion `IsHom.of_pullbackPushforwardUnit_app` for a morphism from a pullback, checked on the
+  `IsHom.comap`, `IsHom.pullback`, its cases `IsHom.restrict` for the restriction to an
+  invariant subset and `IsHom.restrictOpen` for the restriction to an invariant open, the
+  criterion `IsHom.of_pullbackAction_comp` for a morphism out of a pullback, and its case
+  `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the criterion
+  `IsHom.of_pullbackPushforwardUnit_app` for a morphism from a pullback, checked on the
   images of sections under the unit of the pullback adjunction;
   `EquivariantStructure.isHom_eqToHom_pullback_of_eq` for the transport between the pullbacks
   along two equal maps; and `IsHom.pullbackCompIsoOfEq_inv_app_of_eq` and
@@ -351,6 +352,16 @@ theorem IsHom.restrict (hφ : IsHom e₁ e₂ φ) (Z : Set Y) (hZ : ∀ g, Set.M
       ((Sheaf.pullback A (ofHom (ContinuousMap.subtypeVal Z))).map φ) := by
   rw [restrict_def, restrict_def]
   exact hφ.pullback _ (ofHom_subtypeVal_restrictAction ρ Z hZ)
+
+omit f in
+/-- The restriction of an equivariant morphism to an open `V` that every `ρ g` maps into itself,
+its pullback along the inclusion `V.ofHomVal`, is equivariant for the restricted structures
+`EquivariantStructure.restrictOpen`. -/
+theorem IsHom.restrictOpen (hφ : IsHom e₁ e₂ φ) (V : Opens Y) (hV : ∀ g, Set.MapsTo (ρ g) V V) :
+    IsHom (e₁.restrictOpen V hV) (e₂.restrictOpen V hV)
+      ((Sheaf.pullback A V.ofHomVal).map φ) := by
+  rw [restrictOpen_def, restrictOpen_def]
+  exact hφ.pullback _ (Opens.ofHomVal_restrictAction ρ V hV)
 
 /-- A morphism `ψ : f^* F ⟶ F₁` from the pullback of a `G`-equivariant sheaf `F` along an
 equivariant map `f` to a `G`-equivariant sheaf `F₁` on `X` is equivariant for the pulled-back
