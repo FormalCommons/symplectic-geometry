@@ -134,12 +134,12 @@ theorem isMergedLevelPoint_iff {c : T.ι} :
       (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = q c' :=
   Iff.rfl
 
-/-- **The point of the component named by a source level.** For a level `c₀` of `T` with
+/-- **The point of the Riemann sphere named by a level of a tree.** For a level `c₀` of `T` with
 readings `Rd`, centres `c ν`, scales `ε ν` and a point `w'` of the plane, the point of the
 Riemann sphere at step `ν` whose reading `Rd c₀ ν` is the rescaled point `c ν + ε ν • w'`, chosen
 by `Function.invFunOn` among the points of `ℂ`; it is an unspecified point when no point of `ℂ`
 has that reading. Carried to the component by its reparametrization, it is the point of a ghost
-level (`Trajectory.SphereComponentLimits.ghostLevelPoint_mk_eq_mergedLevelPoint`). -/
+level (`Trajectory.SphereComponentLimits.ghostLevelPoint_mk`). -/
 noncomputable def mergedLevelPoint (T : BubbleLevelTree w) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ)
     (c₀ : T.ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w' : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
   Function.invFunOn (Rd c₀ ν) (range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w')
