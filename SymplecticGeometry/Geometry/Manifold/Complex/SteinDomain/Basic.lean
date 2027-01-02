@@ -34,6 +34,11 @@ their values off `V` play no role.
 * `SymplecticGeometry.IsSteinFunction.isSteinDomainFunction_preimage_Iic`: the sublevel
   `{φ ≤ 0}` of a Stein function `φ` with regular value `0` is a Stein domain, with the function
   `φ`. This is the example that follows Definition 1.3 of [GirouxPardon2017].
+* `SymplecticGeometry.isSteinDomain_iff_finite`: in complex dimension zero, the Stein domains are
+  the finite sets. The manifold is discrete there, so every set is a domain with empty frontier
+  (`SymplecticGeometry.IsDomainWithBoundary.of_finrank_eq_zero`), the compact sets are the finite
+  ones, and strict plurisubharmonicity asks nothing; the constant `-1` is a function for a finite
+  set.
 
 The definition follows Giroux–Pardon's Definition 1.3, with the function asked to be nonpositive
 on `V`, and the form of strict plurisubharmonicity of the library
@@ -47,7 +52,7 @@ on `V`, and the form of strict plurisubharmonicity of the library
 
 public section
 
-open Filter Function Set TauCeti
+open Filter Function Module Set TauCeti
 open scoped ContDiff Manifold Topology
 
 namespace SymplecticGeometry
@@ -196,6 +201,17 @@ theorem IsSteinFunction.isSteinDomainFunction_preimage_Iic (hφ : IsSteinFunctio
 theorem IsSteinFunction.isSteinDomain_preimage_Iic (hφ : IsSteinFunction E φ)
     (hreg : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0) : IsSteinDomain E (φ ⁻¹' Iic 0) :=
   (hφ.isSteinDomainFunction_preimage_Iic hreg).isSteinDomain
+
+/-- In complex dimension zero, a set is a Stein domain exactly when it is finite. The manifold is
+then discrete; a finite set is a Stein domain with the constant function `-1`. -/
+theorem isSteinDomain_iff_finite [FiniteDimensional ℂ E] (hE : finrank ℂ E = 0) :
+    IsSteinDomain E V ↔ V.Finite := by
+  have : Subsingleton E := finrank_zero_iff.1 hE
+  have := 𝓘(ℝ, E).discreteTopology M
+  refine ⟨fun h ↦ h.isCompact.finite_of_discrete, fun hV ↦ ⟨fun _ ↦ -1, hV.isCompact,
+    .of_finrank_eq_zero finrank_zero_of_subsingleton V, contMDiff_const.contMDiffNear,
+    fun _ _ ↦ isManifoldStrictlyPlurisubharmonicAt_iff.2 fun v hv ↦
+      (hv (Subsingleton.elim v 0)).elim, fun _ _ ↦ by norm_num, by simp, by simp⟩⟩
 
 end SymplecticGeometry
 
