@@ -16,8 +16,10 @@ import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
 import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Topology.Maps.Proper
 import TauCeti.Analysis.Normed.Operator.Prod
 import TauCeti.LinearAlgebra.LinearMap.Comp
+import TauCeti.Topology.Maps.Proper.Metric
 
 /-!
 # The model of the J-convex surrounding
@@ -738,24 +740,17 @@ theorem shape_snd_le_two_mul_norm_sub_modelDisc_modelDiscProj_sq
   simp only [Prod.snd_sub, modelDisc_apply_snd, sub_zero] at h₂
   nlinarith [norm_nonneg (p - modelDisc k m (modelDiscProj k m p)).1, norm_nonneg p.2]
 
-open Metric in
-/-- **The shape map is proper**: the preimage of a compact set is closed, and bounded since
-`s + t = ‖z‖² + ‖w‖²` at `p = (z, w)`. -/
+/-- **The shape map is proper**: it is continuous, and its sum `s + t` is the proper map
+`p ↦ ‖p.1‖² + ‖p.2‖²` (`SymplecticGeometry.shape_fst_add_shape_snd`). -/
 theorem isProperMap_shape : IsProperMap (shape (k := k) (m := m)) := by
-  have hs : Continuous (shape (k := k) (m := m)) := (contDiff_shape (n := 0)).continuous
-  refine isProperMap_iff_isCompact_preimage.2 ⟨hs, fun K hK ↦ ?_⟩
-  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
-  refine (isCompact_closedBall 0 √(2 * R)).of_isClosed_subset (hK.isClosed.preimage hs)
-    fun p hp ↦ ?_
-  have h := hR hp
-  rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff, Real.norm_eq_abs,
-    Real.norm_eq_abs] at h
-  have hsum := shape_fst_add_shape_snd p
-  have h₁ := (abs_le.1 h.1).2
-  have h₂ := (abs_le.1 h.2).2
-  rw [mem_closedBall_zero_iff, Prod.norm_def, max_le_iff]
-  exact ⟨Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ‖p.2‖]),
-    Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ‖p.1‖])⟩
+  have h := (TauCeti.isProperMap_norm_sq_sub (0 : EuclideanSpace ℂ (Fin k))).comp_fst_add_comp_snd
+    ⟨0, by rintro _ ⟨_, rfl⟩; positivity⟩
+    (TauCeti.isProperMap_norm_sq_sub (0 : EuclideanSpace ℂ (Fin m)))
+    ⟨0, by rintro _ ⟨_, rfl⟩; positivity⟩
+  refine isProperMap_of_comp_of_t2 continuous_shape continuous_add ?_
+  convert h using 1
+  ext p
+  simpa only [Function.comp_apply, Pi.add_apply, sub_zero] using shape_fst_add_shape_snd p
 
 open Metric Set in
 /-- **The fibre of the shape coordinates over `(r, 0)`**, for `0 ≤ r`, is the image under the

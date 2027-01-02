@@ -343,7 +343,7 @@ theorem tendsto_levelCrossingTime_modelHandle_atBot (ha : 0 < a) (hb : 0 ≤ b) 
   rw [tendsto_atBot]
   intro M
   have hs : Tendsto (fun p ↦ (shape p).1) (𝓝 p₀) (𝓝 0) := hp₀ ▸
-    ((contDiff_shape (n := 0)).continuous.fst.tendsto p₀)
+    (continuous_shape.fst.tendsto p₀)
   have hpos : 0 < c / a * Real.exp M ^ 2 := by positivity
   filter_upwards [nhdsWithin_le_nhds (hs.eventually (gt_mem_nhds hpos)),
     self_mem_nhdsWithin] with p hp hpU
@@ -381,7 +381,7 @@ theorem tendsto_flow_levelCrossingTime_modelHandle_nhdsSet (ha : 0 < a) (hb : 0 
   have hT := tendsto_levelCrossingTime_modelHandle_atBot ha hb hc hp₀
   -- Since the shape map is proper, it suffices that the shape tends to `(c / a, 0)`.
   rw [← preimage_shape_singleton_mk_zero (div_nonneg hc.le ha.le),
-    ← isProperMap_shape.isClosedMap.comap_nhds_eq (contDiff_shape (n := 0)).continuous,
+    ← isProperMap_shape.isClosedMap.comap_nhds_eq continuous_shape,
     tendsto_comap_iff]
   -- The coordinate `t` of the crossing point tends to `0`, since `T p → -∞`.
   have he₁ : Tendsto (fun p ↦ Real.exp (2 * T p)) (𝓝[modelHandleUnstableSetCompl k m] p₀)
@@ -624,7 +624,6 @@ theorem isOpen_compl_union_image_modelHandleFlowOut (ha : 0 < a) (hb : 0 < b) (h
     rw [hχ, image_comp]
     exact (modelHandleUnstableSetCompl (k + 1) 0).isOpen.isOpenMap_subtypeVal _
       (χ.toHomeomorph.isOpenMap _ (isOpen_Ioi.prod hV))
-
 
 /-! ### The symplectic identities of the flow-out map -/
 
