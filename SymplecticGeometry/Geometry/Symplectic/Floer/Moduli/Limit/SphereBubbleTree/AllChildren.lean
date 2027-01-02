@@ -63,6 +63,10 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsMergedLevelPoint`: the points of the trees of
   rescaled differences of the merged tree of one component, by source: a level of the tree of its
   limit.
+* `SymplecticGeometry.Floer.BubbleLevelTree.mergedLevelPoint`: the point of the Riemann sphere
+  that a level of the tree of the limit, with centres, scales and a point of the plane, names
+  through its readings; `Trajectory.SphereComponentLimits.ghostLevelPoint` carries it to the
+  component.
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings`: readings and centres of the levels of a tree
   of a limit, given by its trees at the bubbling points, as the merge step gives them.
 * `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge`: a stable tree of spheres merging the tree
@@ -90,7 +94,9 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
   of the merged tree, with its own witness when it is a constant level.
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`: for a tree of spheres
   of `L` (`IsBubbleLevelTreeOf`), the readings at each of its levels are eventually onto the
-  plane on the points of `ℂ`.
+  plane on the points of `ℂ`; so the point that a level names
+  (`IsLevelReadings.eventually_mergedLevelPoint`) is eventually a point of `ℂ` with the required
+  reading.
 
 ## References
 
@@ -127,6 +133,41 @@ theorem isMergedLevelPoint_iff {c : T.ι} :
     T.IsMergedLevelPoint y Rd q c z ↔
       (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = q c' :=
   Iff.rfl
+
+/-- **The point of the Riemann sphere named by a level of a tree.** For a level `c₀` of `T` with
+readings `Rd`, centres `c ν`, scales `ε ν` and a point `w'` of the plane, the point of the
+Riemann sphere at step `ν` whose reading `Rd c₀ ν` is the rescaled point `c ν + ε ν • w'`, chosen
+by `Function.invFunOn` among the points of `ℂ`; it is an unspecified point when no point of `ℂ`
+has that reading. Carried to the component by its reparametrization, it is the point of a ghost
+level (`Trajectory.SphereComponentLimits.ghostLevelPoint_mk`). -/
+noncomputable def mergedLevelPoint (T : BubbleLevelTree w) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ)
+    (c₀ : T.ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w' : ℝ × ℝ) (ν : ℕ) : OnePoint ℂ :=
+  Function.invFunOn (Rd c₀ ν) (range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w')
+
+theorem mergedLevelPoint_def (T : BubbleLevelTree w) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ)
+    (c₀ : T.ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w' : ℝ × ℝ) (ν : ℕ) :
+    T.mergedLevelPoint Rd c₀ c ε w' ν =
+      Function.invFunOn (Rd c₀ ν) (range ((↑) : ℂ → OnePoint ℂ)) (c ν + ε ν • w') :=
+  (rfl)
+
+/-- **The point named by a source level along a subsequence.** Built from the readings, centres
+and scales read along `χ`, the point named at step `ν` is the one named at step `χ ν`. -/
+theorem mergedLevelPoint_comp (T : BubbleLevelTree w) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ)
+    (c₀ : T.ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w' : ℝ × ℝ) (χ : ℕ → ℕ) (ν : ℕ) :
+    T.mergedLevelPoint (fun c' ν ↦ Rd c' (χ ν)) c₀ (c ∘ χ) (ε ∘ χ) w' ν =
+      T.mergedLevelPoint Rd c₀ c ε w' (χ ν) := by
+  simp only [mergedLevelPoint_def, Function.comp_apply]
+
+/-- If some point of `ℂ` has the reading `c ν + ε ν • w'` at the level `c₀`, then the point
+named by `c₀` is a point of `ℂ` with that reading. -/
+theorem mergedLevelPoint_mem_range_and_apply {T : BubbleLevelTree w}
+    {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {c₀ : T.ι} {c : ℕ → ℝ × ℝ} {ε : ℕ → ℝ} {w' : ℝ × ℝ}
+    {ν : ℕ} (h : ∃ y : ℂ, Rd c₀ ν y = c ν + ε ν • w') :
+    T.mergedLevelPoint Rd c₀ c ε w' ν ∈ range ((↑) : ℂ → OnePoint ℂ) ∧
+      Rd c₀ ν (T.mergedLevelPoint Rd c₀ c ε w' ν) = c ν + ε ν • w' := by
+  obtain ⟨y, hy⟩ := h
+  rw [mergedLevelPoint_def]
+  exact Function.invFunOn_pos ⟨y, mem_range_self y, hy⟩
 
 end IsMergedLevelPoint
 
@@ -373,6 +414,21 @@ theorem IsLevelReadings.eventually_surjective {L : SphereBubbleTreeLimit e δ η
   · exact ((SB z).eventually_ε_mul_ε'_ne_zero
       ((SB z).eventually_ε_ne_zero_of_isConvergentRoot i)).mono fun _ hn ↦
         D.surjective_R_fB z i hn
+
+/-- **The point named by a level of a tree of a limit is eventually a point with its reading.**
+For a tree `T` of spheres of `L` (`IsBubbleLevelTreeOf`) with readings `Rd` and centres `q` of its
+levels (`IsLevelReadings`), a level `c₀`, centres `c`, scales `ε` and a point `w` of the plane,
+eventually the point that `c₀` names (`BubbleLevelTree.mergedLevelPoint`) is a point of `ℂ` whose
+reading `Rd c₀ ν` is `c ν + ε ν • w`, since the readings are eventually onto the plane on `ℂ`
+(`IsLevelReadings.eventually_surjective`). -/
+theorem IsLevelReadings.eventually_mergedLevelPoint {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ}
+    {q : T.ι → ℕ → ℝ × ℝ} (hT : L.IsBubbleLevelTreeOf T u) (h : L.IsLevelReadings T u Rd q)
+    (c₀ : T.ι) (c : ℕ → ℝ × ℝ) (ε : ℕ → ℝ) (w : ℝ × ℝ) :
+    ∀ᶠ ν in atTop, T.mergedLevelPoint Rd c₀ c ε w ν ∈ range ((↑) : ℂ → OnePoint ℂ) ∧
+      Rd c₀ ν (T.mergedLevelPoint Rd c₀ c ε w ν) = c ν + ε ν • w :=
+  (h.eventually_surjective hT c₀).mono fun ν hν ↦
+    mergedLevelPoint_mem_range_and_apply (hν (c ν + ε ν • w))
 
 /-- **The merge step at a sphere component, with all its children.** Let `L` be a limit of the
 components `v ν`, let the children `k` of `v ν` have points `y k ν` on `v ν`, read through `g ν`,
