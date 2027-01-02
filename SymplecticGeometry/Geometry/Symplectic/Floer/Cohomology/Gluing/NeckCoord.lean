@@ -64,7 +64,6 @@ domain on these necks in the coordinates `(s, t)`.
 public noncomputable section
 
 open Set TauCeti NodalGluing Real
-open scoped Matrix
 
 namespace SymplecticGeometry
 
