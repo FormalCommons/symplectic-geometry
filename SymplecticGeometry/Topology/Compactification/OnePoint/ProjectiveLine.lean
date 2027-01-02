@@ -63,6 +63,9 @@ normed field with `g` continuous at `x`, if `projDiv (f x) (g x)` is finite, the
 affine chart `OnePoint.affineChart` reads `projDiv (f y) (g y)` as `f y / g y`
 (`OnePoint.eventuallyEq_affineChart_coe_projDiv_coe`).
 
+Where `c k + d ≠ 0`, the Möbius transformation of `g = (a b; c d)` sends `k` to the finite point
+`(a k + b) / (c k + d)` (`OnePoint.smul_coe_of_ne_zero`).
+
 Two invertible matrices act alike on `OnePoint K` exactly when one is a nonzero multiple of the
 other (`Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff`).
 -/
@@ -299,6 +302,13 @@ theorem ofHomogeneous_mulVec_toHomogeneous (g : GL (Fin 2) K) (z : OnePoint K) :
     ofHomogeneous ((g : Matrix (Fin 2) (Fin 2) K) *ᵥ toHomogeneous z) = g • z := by
   rw [← Matrix.smul_eq_mulVec, ← Units.smul_def,
     ofHomogeneous_gl_smul _ (toHomogeneous_ne_zero z), ofHomogeneous_toHomogeneous]
+
+/-- Where its denominator `c k + d` does not vanish, a Möbius transformation sends `k` to
+`(a k + b) / (c k + d)`. -/
+theorem smul_coe_of_ne_zero {g : GL (Fin 2) K} {k : K} (h : g 1 0 * k + g 1 1 ≠ 0) :
+    g • (k : OnePoint K) = (((g 0 0 * k + g 0 1) / (g 1 0 * k + g 1 1) : K) : OnePoint K) := by
+  rw [smul_some_eq_ite]
+  simp [h]
 
 end DecidableEq
 
