@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AtlasIndex
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.TopStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Prod
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Prod
 import SymplecticGeometry.Topology.Homeomorph.Subtype.RestrictPreimage
 
@@ -37,6 +38,12 @@ for a product map, the smaller atlas is the subatlas of the larger one on the sm
   the top stratum (`orientation_model`), and the three compatibilities `isoLE`, `isoFace` and
   `isoProd`, isomorphisms of cell-like stratified atlases.
 * `FlowCategoryDiagram.ImplicitAtlas.empty`: the implicit atlas on the empty diagram.
+* `FlowCategoryDiagram.ImplicitAtlas.isoProdRelabel 𝒜 h g₁ g₂ h₁ h₂`: the third compatibility
+  `isoProd` with the atlases over the two factors relabelled along covering embeddings `g₁`, `g₂`
+  of index sets, and the atlas over the product stratum along
+  `(g₁.sumMap g₂).trans prodInclusion`, with its covering condition
+  (`iUnion_footprint_sumMap_prodInclusion`) and its order isomorphism (`isoProdRelabel_orderIso`).
+  The third compatibilities of `restrict` and of the pullback are built on it.
 
 ## Implementation notes
 
@@ -355,6 +362,82 @@ noncomputable def empty (k : Type w) [CommRing k] :
   isoFace {t} := t.p.elim
   iUnion_footprint_prodInclusion {t} := t.p.elim
   isoProd {t} := t.p.elim
+
+/-! ### The third compatibility, relabelled along embeddings of the factor index sets -/
+
+section prodRelabel
+
+variable {D : FlowCategoryDiagram.{w, w, w} Z} {k : Type w} [CommRing k] (𝒜 : D.ImplicitAtlas k)
+  {t t₁ t₂ : Triple D.P} (h : t.IsProd t₁ t₂) {s₁ : D.strata t₁} {s₂ : D.strata t₂}
+  {A₁ A₂ : Type*} [DecidableEq A₁] [DecidableEq A₂]
+
+omit [DecidableEq A₁] [DecidableEq A₂] in
+open Classical in
+/-- For a product map `h` and embeddings `g₁`, `g₂` of index sets into those of the atlases of `𝒜`
+over `s₁` and `s₂` whose footprints cover, the regular footprints of the atlas over the product
+stratum at the finite sets `I.map ((g₁.sumMap g₂).trans prodInclusion)` cover its closed stratum:
+through `isoProd`, they are the images of the products of those of the atlases over `s₁` and
+`s₂`. -/
+lemma iUnion_footprint_sumMap_prodInclusion (g₁ : A₁ ↪ Stratum.atlasIndex 𝒜.Abar s₁.val)
+    (g₂ : A₂ ↪ Stratum.atlasIndex 𝒜.Abar s₂.val)
+    (h₁ : ⋃ I : Finset A₁, (𝒜.atlas t₁ s₁).footprint (I.map g₁) = univ)
+    (h₂ : ⋃ I : Finset A₂, (𝒜.atlas t₂ s₂).footprint (I.map g₂) = univ) :
+    ⋃ I : Finset (A₁ ⊕ A₂), (𝒜.atlas t (FlowModule.strataProdMk h s₁ s₂)).footprint
+      (I.map ((g₁.sumMap g₂).trans (Stratum.atlasIndex.prodInclusion 𝒜.Abar h s₁.val s₂.val))) =
+      univ := by
+  have := (𝒜.isoProd h s₁ s₂).toIso.iUnion_footprint_eq_univ
+    (s := fun I : Finset (A₁ ⊕ A₂) ↦ I.map (g₁.sumMap g₂))
+    (((𝒜.atlas t₁ s₁).prod (𝒜.atlas t₂ s₂)).iUnion_footprint_transport_map _
+      (iUnion_footprint_map_sumMap_eq_univ _ _ _ _ h₁ h₂) _ _)
+  simpa only [footprint_relabel, Finset.map_map] using this
+
+open Classical CellLikeStratification in
+/-- **The third compatibility of `𝒜`, relabelled.** For a product map `h` and embeddings `g₁`,
+`g₂` of index sets into those of the atlases of `𝒜` over `s₁` and `s₂` whose footprints cover, the
+product of the relabellings of the two atlases along `g₁` and `g₂`, transported along
+`D.prodHomeomorph h s₁ s₂`, is isomorphic to the atlas over the product stratum relabelled along
+`(g₁.sumMap g₂).trans prodInclusion`. It is `𝒜.isoProd h s₁ s₂` relabelled along `g₁.sumMap g₂`
+(`Iso.relabel`), composed with `relabelProdIso`, `transport_relabel` and `relabelRelabelIso`; its
+order isomorphism is that of `𝒜.isoProd h s₁ s₂` (`isoProdRelabel_orderIso`). -/
+noncomputable def isoProdRelabel (g₁ : A₁ ↪ Stratum.atlasIndex 𝒜.Abar s₁.val)
+    (g₂ : A₂ ↪ Stratum.atlasIndex 𝒜.Abar s₂.val)
+    (h₁ : ⋃ I : Finset A₁, (𝒜.atlas t₁ s₁).footprint (I.map g₁) = univ)
+    (h₂ : ⋃ I : Finset A₂, (𝒜.atlas t₂ s₂).footprint (I.map g₂) = univ) :
+    ((((𝒜.strat t₁ s₁).relabel g₁ h₁).prod ((𝒜.strat t₂ s₂).relabel g₂ h₂)).transport
+        (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).Iso
+      ((𝒜.strat t (FlowModule.strataProdMk h s₁ s₂)).relabel
+        ((g₁.sumMap g₂).trans (Stratum.atlasIndex.prodInclusion 𝒜.Abar h s₁.val s₂.val))
+        (𝒜.iUnion_footprint_sumMap_prodInclusion h g₁ g₂ h₁ h₂)) :=
+  have hprod := iUnion_footprint_map_sumMap_eq_univ _ _ _ _ h₁ h₂
+  have hP := D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂
+  have hc := ((𝒜.atlas t₁ s₁).prod (𝒜.atlas t₂ s₂)).iUnion_footprint_transport_map _ hprod _ hP
+  ((relabelProdIso _ _ (𝒜.strat t₁ s₁) (𝒜.strat t₂ s₂) h₁ h₂ hprod).symm.transport _ hP hP).trans <|
+    (Iso.ofEq (transport_relabel ((𝒜.strat t₁ s₁).prod (𝒜.strat t₂ s₂)) _ hprod _ hP)).trans <|
+    ((𝒜.isoProd h s₁ s₂).relabel _ hc).trans <|
+    (𝒜.strat t _).relabelRelabelIso _ _ (𝒜.iUnion_footprint_prodInclusion h s₁ s₂)
+      ((𝒜.isoProd h s₁ s₂).toIso.iUnion_footprint_eq_univ hc)
+
+open Classical CellLikeStratification CellLikeStratification.Iso in
+/-- The order isomorphism of `isoProdRelabel` is that of the third compatibility of `𝒜`. -/
+theorem isoProdRelabel_orderIso (g₁ : A₁ ↪ Stratum.atlasIndex 𝒜.Abar s₁.val)
+    (g₂ : A₂ ↪ Stratum.atlasIndex 𝒜.Abar s₂.val)
+    (h₁ : ⋃ I : Finset A₁, (𝒜.atlas t₁ s₁).footprint (I.map g₁) = univ)
+    (h₂ : ⋃ I : Finset A₂, (𝒜.atlas t₂ s₂).footprint (I.map g₂) = univ) :
+    (𝒜.isoProdRelabel h g₁ g₂ h₁ h₂).orderIso = (𝒜.isoProd h s₁ s₂).orderIso := by
+  unfold isoProdRelabel
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) ((transport_orderIso ..).trans ((symm_orderIso _).trans
+    ((congrArg OrderIso.symm (relabelProdIso_orderIso ..)).trans (OrderIso.symm_refl _))))).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (ofEq_orderIso _)).trans
+  apply (OrderIso.refl_trans _).trans
+  apply (trans_orderIso _ _).trans
+  apply (congrArg (OrderIso.trans · _) (relabel_orderIso ..)).trans
+  apply (congrArg (OrderIso.trans _ ·) (relabelRelabelIso_orderIso ..)).trans
+  exact OrderIso.trans_refl _
+
+end prodRelabel
 
 end ImplicitAtlas
 
