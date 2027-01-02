@@ -768,7 +768,8 @@ theorem isWeinsteinDomain_scalarRegularSublevel_of_subset {n : ℕ} (hn : finran
       ((hf x).mdifferentiableAt (by simp)) (hinv x)]
     exact hpos x hx
   · -- The restricted field is the pull-back along `Φ = Subtype.val ∘ Ψ`, that is, the pull-back
-    -- along `Ψ` of the restriction of `X` to `U`.
+    -- along `Ψ` of the restriction of `X` to `U`. The `show` holds by `rfl` since `Ψ` is `Φ`
+    -- with its values in `U`.
     have hY : (𝓡∂ (n + 1)).restrictInterior (VectorField.mpullback (𝓡∂ (n + 1)) 𝓘(ℝ, E)
         Subtype.val X) =
         VectorField.mpullback 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Ψ fun y : U ↦ X y := by
