@@ -48,7 +48,8 @@ pointwise form `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`, 
 subspace `Y₂` as in the proof of Tau Ceti's
 `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`. So if `Y₂ \ B₂` is open in a
 subset `N` of `X`, then so is `Y₁ \ B₁`
-(`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff_trans`). The same pointwise lemma, used once
+(`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff_trans`, and
+`TauCeti.IsManifoldBoundaryPair.isOpen_diff_trans` for `N = X`). The same pointwise lemma, used once
 in each direction, shows that two such boundaries agree on every open set `W` of `X` with
 `W ∩ Y₂ ⊆ Y₁`: `W ∩ B₁ = W ∩ B₂` (`TauCeti.IsManifoldBoundaryPair.inter_eq_inter_of_isOpen`).
 
@@ -197,6 +198,16 @@ theorem isOpen_preimage_diff_trans {Y₁ B₁ Y₂ B₂ N : Set X} (h₁ : IsMan
   refine ⟨fun hx ↦ ⟨hsub hx, ?_⟩, fun hx ↦ ?_⟩
   · exact (Set.ext_iff.1 hUY ⟨x, (hsub hx).1⟩).2 hx
   · exact (Set.ext_iff.1 hUY ⟨x, hx.1.1⟩).1 hx.2
+
+/-- **Openness of the interior in the ambient space passes up through a manifold of the same
+dimension.** If `(Y₁, B₁)` and `(Y₂, B₂)` are topological manifolds with boundary of the same
+dimension `n` with `Y₁ ⊆ Y₂`, and `Y₂ \ B₂` is open in `X`, then so is `Y₁ \ B₁`. This is
+`isOpen_preimage_diff_trans` for `N = univ`. -/
+theorem isOpen_diff_trans {Y₁ B₁ Y₂ B₂ : Set X} (h₁ : IsManifoldBoundaryPair Y₁ B₁ n)
+    (h₂ : IsManifoldBoundaryPair Y₂ B₂ n) (hY : Y₁ ⊆ Y₂) (hopen : IsOpen (Y₂ \ B₂)) :
+    IsOpen (Y₁ \ B₁) := by
+  simpa using isOpen_univ.isOpenMap_subtypeVal _ (h₁.isOpen_preimage_diff_trans h₂ hY
+    (hopen.preimage (continuous_subtypeVal (p := (· ∈ (univ : Set X))))))
 
 /-- **Two manifolds with boundary of the same dimension have the same boundary where one fills
 the other.** Let `(Y, B)` and `(F, bF)` be topological manifolds with boundary of the same
