@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Lagrangian.Exact
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.ExtChartAt
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Dual
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Manifold
 
 /-!
@@ -86,10 +86,7 @@ theorem isExactLagrangianMap_of_subsingleton [Subsingleton E] [Subsingleton E']
     (θ : SmoothForm I M ℝ 1) (f : N → M) (h : N → ℝ) :
     hσ.IsExactLagrangianMap J θ f h := by
   let : DiscreteTopology N := J.discreteTopology N
-  refine ⟨isLagrangianMap_of_subsingleton f, contMDiff_of_discreteTopology, funext fun x ↦ ?_⟩
-  ext v
-  rw [ContinuousAlternatingMap.map_coord_zero _ 0 (Subsingleton.elim _ _),
-    ContinuousAlternatingMap.map_coord_zero _ 0 (Subsingleton.elim _ _)]
+  exact ⟨isLagrangianMap_of_subsingleton f, contMDiff_of_discreteTopology, Subsingleton.elim _ _⟩
 
 end IsNondegenerate
 
