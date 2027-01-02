@@ -6,11 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.Basic
 import SymplecticGeometry.Topology.Stratification.Antisymmetrization
 import SymplecticGeometry.Topology.Stratification.CellLike
 
 /-!
-# The closed strata of the regular loci near a corner of codimension two
+# The closed strata of the regular loci near a corner of codimension two and an interior face
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` by a finite preorder
 `S` with dimension function `dim`, and let `I` be a finite set of indices. Take strata `s < t < u`
@@ -36,6 +37,24 @@ Since `S` is only a preorder, the hypothesis that the two faces differ is `¬ t 
 `t ≠ t'`: two distinct but equivalent strata have the same closed stratum, and then the
 conclusion fails. In a poset the two hypotheses agree here, as `t ≤ t'` with `t ≠ t'` would give
 `dim t < dim t'`, while both are `dim s + 1`.
+
+The same picture, with `X_I^reg` in place of `∂Y_I^u`, holds at a face of `X_I^reg` of
+codimension one that is not a boundary face. Let `𝒜` have virtual dimension `d`, and let
+`s ∉ ∂S` with `dim s = d - 1` and `s < t`, `s < t'`, `¬ t ≤ t'`.
+
+* `exists_mem_nhds_subset_union_of_notMem_bdS`: every point `y` of `Y_I^s ∖ ∂Y_I^s` has a
+  neighbourhood `W` in `X_I^reg` contained in `Y_I^t ∪ Y_I^t'`, on which these two faces meet only
+  in `Y_I^s`, and which misses the boundary `X_I^reg ∩ ∂X_I`.
+
+The neighbourhood is again the set of points whose stratum is at least `s`. Since `∂S` is a lower
+set not containing `s`, none of its points lies in `∂X_I`, the part of `X_I` over `∂S`
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.mem_boundary_iff`). So `y` is an
+interior point of the manifold with boundary `X_I^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.isManifoldBoundaryPair_regLocus`) in a stratum of codimension
+one, and Pardon's Lemma 6.1.5, read for a preorder
+(`TauCeti.IsCellLikeOn.antisymmRel_or_antisymmRel_of_lt`), says that up to equivalence `t` and
+`t'` are the only strata above `s`; neither lies below the other
+(`TauCeti.IsCellLikeOn.not_le_of_lt_of_dim_add_one_eq`).
 
 ## References
 
@@ -74,11 +93,8 @@ theorem exists_mem_nhds_inter_regStratumIio_subset_union [Finite S] (hst : s < t
       W ∩ σ.regStratumIic I t ∩ σ.regStratumIic I t' ⊆ σ.regStratumIic I s := by
   have h := σ.isCellLikeOn_regLocus I
   have hσ := σ.isStratification_stratum I
+  have hsy := le_stratum_of_mem_regStratumIic_of_notMem hy hy'
   rw [mem_regStratumIic_iff] at hy
-  rw [mem_regStratumIio_iff] at hy'
-  have hsy : s ≤ σ.stratum I y := by
-    by_contra hn
-    exact hy' (lt_of_le_not_ge hy hn)
   -- Read the diamond property at `y`, whose stratum is equivalent to `s`.
   have hdimy := h.dim_eq_of_antisymmRel y.property le_rfl ⟨hy, hsy⟩
   have hIoo {r : S} (hsr : s < r) (hru : r < u) : r ∈ Ioo (σ.stratum I y) u :=
@@ -91,8 +107,7 @@ theorem exists_mem_nhds_inter_regStratumIio_subset_union [Finite S] (hst : s < t
       hdimu (hIoo hsr hru)
   have ht't := h.not_le_of_mem_Ioo y.property (hIoo hst htu) (hIoo hst' htu') htt' hdimu
   -- The neighbourhood: the points whose stratum is at least `s`.
-  refine ⟨Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s),
-    ((hσ.isOpen_preimage (IsUpperSet.Ici s)).preimage continuous_subtypeVal).mem_nhds hsy, ?_, ?_⟩
+  refine ⟨Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s), preimage_stratum_Ici_mem_nhds hsy, ?_, ?_⟩
   · rintro x ⟨hxs, hxu⟩
     rw [mem_regStratumIio_iff] at hxu
     by_cases hx : σ.stratum I x ≤ s
@@ -105,6 +120,58 @@ theorem exists_mem_nhds_inter_regStratumIio_subset_union [Finite S] (hst : s < t
     rcases hmem (lt_of_le_not_ge hxs hx) (lt_of_le_of_lt hxt htu) with he | he
     · exact htt' (he.ge.trans hxt')
     · exact ht't (he.ge.trans hxt)
+
+/-- **The regular locus near an interior face of codimension one.** Let `S` be finite, let `𝒜`
+have virtual dimension `d`, let `s ∉ ∂S` be a stratum with `dim s = d - 1`, and let `t` and `t'`
+be strata above `s` with `¬ t ≤ t'`. Every point `y` of the closed stratum `Y_I^s` of the regular
+locus outside its boundary `∂Y_I^s` has a neighbourhood `W` in `X_I^reg` that lies in the union of
+the closed strata `Y_I^t` and `Y_I^t'`, whose points in both of these lie in `Y_I^s`, and which
+misses the boundary `X_I^reg ∩ ∂X_I` of the regular locus.
+
+Both `t` and `t'` then have dimension `d` (`TauCeti.IsCellLikeOn.dim_eq_of_le_of_lt`). Since `S` is
+only a preorder, the hypothesis that the two differ is `¬ t ≤ t'` rather than `t ≠ t'`: two
+distinct but equivalent strata have the same closed stratum, and then the second statement
+fails. -/
+theorem exists_mem_nhds_subset_union_of_notMem_bdS [Finite S] (hs : s ∉ bdS)
+    (hdim : dim s = d - 1) (hst : s < t) (hst' : s < t') (htt' : ¬t ≤ t')
+    {y : 𝒜.regLocus I} (hy : y ∈ σ.regStratumIic I s) (hy' : y ∉ σ.regStratumIio I s) :
+    ∃ W ∈ 𝓝 y, W ⊆ σ.regStratumIic I t ∪ σ.regStratumIic I t' ∧
+      W ∩ σ.regStratumIic I t ∩ σ.regStratumIic I t' ⊆ σ.regStratumIic I s ∧
+      W ∩ Subtype.val ⁻¹' (𝒜.regLocus I ∩ 𝒜.boundary I) = ∅ := by
+  have h := σ.isCellLikeOn_regLocus I
+  have hσ := σ.isStratification_stratum I
+  have hM := 𝒜.isManifoldBoundaryPair_regLocus I
+  rw [mem_regStratumIic_iff] at hy
+  rw [mem_regStratumIio_iff] at hy'
+  have hsy : s ≤ σ.stratum I y := by
+    by_contra hn
+    exact hy' (lt_of_le_not_ge hy hn)
+  -- No point whose stratum is at least `s` lies in the boundary, as `∂S` is a lower set.
+  have hW {x : T I} (hx : s ≤ σ.stratum I x) : x ∉ 𝒜.boundary I := fun hxB ↦
+    hs (bdS.lower hx (σ.mem_boundary_iff.1 hxB))
+  have hdim' : dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) + 1 =
+      d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) := by
+    omega
+  have hyB : (y : T I) ∉ 𝒜.regLocus I ∩ 𝒜.boundary I := fun hyB ↦ hW hsy hyB.2
+  -- Up to equivalence, `t` and `t'` are the only strata above `s`.
+  have hmem {r : S} (hsr : s < r) :=
+    h.antisymmRel_or_antisymmRel_of_lt hσ hM y.property hyB hy hdim' hst hst' htt' hsr
+  have ht't := h.not_le_of_lt_of_dim_add_one_eq hM y.property hy hdim' hst hst' htt'
+  -- The neighbourhood: the points whose stratum is at least `s`.
+  refine ⟨Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s),
+    ((hσ.isOpen_preimage (IsUpperSet.Ici s)).preimage continuous_subtypeVal).mem_nhds hsy,
+    fun x hxs ↦ ?_, ?_, ?_⟩
+  · by_cases hx : σ.stratum I x ≤ s
+    · exact .inl (mem_regStratumIic_iff.2 (hx.trans hst.le))
+    · exact (hmem (lt_of_le_not_ge hxs hx)).imp (mem_regStratumIic_iff.2 ·.le)
+        (mem_regStratumIic_iff.2 ·.le)
+  · rintro x ⟨⟨hxs, hxt⟩, hxt'⟩
+    rw [mem_regStratumIic_iff] at hxt hxt' ⊢
+    by_contra hx
+    rcases hmem (lt_of_le_not_ge hxs hx) with he | he
+    · exact htt' (he.ge.trans hxt')
+    · exact ht't (he.ge.trans hxt)
+  · exact eq_empty_of_forall_notMem fun x ⟨hxs, hxB⟩ ↦ hW hxs hxB.2
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

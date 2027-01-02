@@ -18,9 +18,8 @@ import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 Let `x` be a thickened trajectory, `Ψ` a frame of the glued domain of the gluing parameter `0`,
 and `e` a branch of `x.domain`. For an element `u` of the product of the weighted spaces, this file
 reads the value `sobolevEvalL Φ 𝒜 κ r p_w u` of `u` at the point `p_w` of centred coordinate `w`
-of `e` in the frame `Ψ` at the image of `p_w` in the glued domain under
-`TrajectoryDomain.glueIncl` (`GluingParam.sphereNodeSection`). This is linear in `u` and needs no
-chart.
+of `e` in the frame `Ψ` at the point `GluingParam.centeredIncl` of the glued domain over `w`
+(`GluingParam.sphereNodeSection`). This is linear in `u` and needs no chart.
 
 The reading agrees on the end `s ≥ 0`, in the coordinates `w = ρ₀ e^{-s - 2π i t}`, with the
 framed read-back `GluingParam.neckFrameSection` of any function `ξ` on the glued domain whose
@@ -43,8 +42,13 @@ with weight `e^{(1 - 2/r) s}` and anchor the value at the node, of the reading o
 `C ‖u‖` for `2 < r < ∞` (`GluingParam.exists_anchoredEndENorm_sphereNodeSection_le`); the reading
 on the end is continuous there and differentiable almost everywhere
 (`GluingParam.continuousOn_sphereNodeSection_comp_neckExp`,
-`GluingParam.ae_differentiableAt_sphereNodeSection_comp_neckExp`). This is the sphere side of a
-bubble node, as `Gluing/CylinderNodeSection.lean` gives the cylinder side.
+`GluingParam.ae_differentiableAt_sphereNodeSection_comp_neckExp`). Outside the end it need not be
+continuous, since the hypotheses concern only a neighbourhood of the disc. Read in the neck
+coordinates clamped to `s ≥ 0`, `(s, t) ↦ Complex.neckExp ρ₀ (max s 0, t)`, which changes nothing
+on the end, it is continuous everywhere, and with the anchor at the node it lies in
+`SymplecticGeometry.anchoredEndSpace`
+(`GluingParam.mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max`). This is the sphere side
+of a bubble node, as `Gluing/CylinderNodeSection.lean` gives the cylinder side.
 
 Following [Pardon2016], §C.4 and §C.6, the norm of the glued domain near a node measures each side
 of the node on its end, in one frame for both sides, with an anchor at the node.
@@ -63,6 +67,9 @@ of the node on its end, in one frame for both sides, with an anchor at the node.
   the node.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_anchoredEndENorm_sphereNodeSection_le`: the anchored end bound by `C ‖u‖`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max`: the clamped reading, with its anchor,
+  in the anchored end space.
 
 ## References
 
@@ -117,20 +124,18 @@ variable (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
 /-- **A sphere component read in the centred coordinate of a node.** For `u` in the product of
 the weighted spaces, the function of the centred coordinate `w` of the branch `e` whose value at
 `w` is `(Ψ z)⁻¹` of the value `sobolevEvalL Φ 𝒜 κ r p u` of `u` at the point `p` of centred
-coordinate `w` of `e`, where `z` is the image of `p` under `TrajectoryDomain.glueIncl` in
-the glued domain of the gluing parameter `0`. It is linear in `u`. -/
+coordinate `w` of `e`, where `z` is the point `GluingParam.centeredIncl` over `w` of the glued
+domain of the gluing parameter `0`. It is linear in `u`. -/
 def sphereNodeSection : SobolevProduct F 𝒜 r →ₗ[ℝ] ℂ → F :=
   LinearMap.pi fun w ↦
-    (((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-        ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+    (((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
       sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) :
         SobolevProduct F 𝒜 r →ₗ[ℝ] F)
 
 @[simp]
 theorem sphereNodeSection_apply (u : SobolevProduct F 𝒜 r) (w : ℂ) :
     sphereNodeSection 𝒜 Φ κ r hr Ψ e u w =
-      (Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm
+      (Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm
         (sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) :=
   (rfl)
 
@@ -140,12 +145,9 @@ theorem sphereNodeSection_zero (u : SobolevProduct F 𝒜 r) :
     sphereNodeSection 𝒜 Φ κ r hr Ψ e u 0 =
       (Ψ ((0 : x.GluingParam).endNode hr e)).symm
         (sobolevEvalL Φ 𝒜 κ r (flagPoint (0 : x.GluingParam).deformDomain.data e) u) := by
-  rw [sphereNodeSection_apply, endNode_def]
-  -- `rw` cannot put the flag point in place of the centred point under `glueIncl`, whose node
-  -- parameter is stated for `x.domain`; `congrArg` with the explicit function does.
-  exact congrArg (fun z ↦ (Ψ (TrajectoryDomain.glueIncl hr
-      (0 : x.GluingParam).glueBreakParam_nonneg z)).symm (sobolevEvalL Φ 𝒜 κ r z u))
-    ((0 : x.GluingParam).deformDomain.centeredPoint_zero e)
+  rw [sphereNodeSection_apply, endNode_eq_centeredIncl,
+    (0 : x.GluingParam).deformDomain.centeredPoint_zero e]
+  rfl
 
 variable (he : (flagPoint (0 : x.GluingParam).deformDomain.data e).1 ∉ range x.domain.cylinders)
   (i : Fin (𝒜 ⟨_, he⟩).n)
@@ -168,8 +170,7 @@ theorem neckFrameSection_eq_sphereNodeSection_comp_neckExp {ρ₀ : ℝ} (hρ₀
     {u : SobolevProduct F 𝒜 r}
     {ξ : GluedCurve ((0 : x.GluingParam).glueDomain hr).data → E}
     (hξ : ∀ w ∈ closedBall (0 : ℂ) ρ₀, w ≠ 0 →
-      ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w)) =
+      ξ ((0 : x.GluingParam).centeredIncl hr e w) =
         sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u)
     {st : ℝ × ℝ} (hst : 0 ≤ st.1) :
     (0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e ξ st =
@@ -177,17 +178,8 @@ theorem neckFrameSection_eq_sphereNodeSection_comp_neckExp {ρ₀ : ℝ} (hρ₀
   have hw : Complex.neckExp ρ₀ st ≠ 0 := by
     rw [← norm_pos_iff, Complex.norm_neckExp, abs_of_pos hρ₀]
     exact mul_pos hρ₀ (Real.exp_pos _)
-  -- The side map at `(s, t)` is the image of the point of centred coordinate
-  -- `ρ₀ e^{-s - 2π i t}`, which lies on the source of `e`.
-  have hz : (0 : x.GluingParam).neckSide hr ρ₀ e st.1 st.2 =
-      TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-        ((0 : x.GluingParam).deformDomain.centeredPoint e (Complex.neckExp ρ₀ st)) := by
-    rw [neckSide_def, neckSidePoint_def]
-    exact congrArg _ (Sigma.ext
-      (((0 : x.GluingParam).deformDomain.fst_centeredPoint e _).trans (serreGraph_src e).symm).symm
-      HEq.rfl)
-  rw [neckFrameSection_apply, hz, Function.comp_apply, sphereNodeSection_apply,
-    hξ _ (Complex.neckExp_mem_closedBall hρ₀.le hst) hw]
+  rw [neckFrameSection_apply, neckSide_def, Prod.mk.eta, Function.comp_apply,
+    sphereNodeSection_apply, hξ _ (Complex.neckExp_mem_closedBall hρ₀.le hst) hw]
 
 /-- Under the hypotheses of `GluingParam.neckFrameSection_eq_sphereNodeSection_comp_neckExp`, the
 framed read-back of `ξ` and the reading of `u` composed with `Complex.neckExp ρ₀` agree almost
@@ -196,8 +188,7 @@ theorem neckFrameSection_ae_eq_sphereNodeSection_comp_neckExp {ρ₀ : ℝ} (hρ
     {u : SobolevProduct F 𝒜 r}
     {ξ : GluedCurve ((0 : x.GluingParam).glueDomain hr).data → E}
     (hξ : ∀ w ∈ closedBall (0 : ℂ) ρ₀, w ≠ 0 →
-      ξ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w)) =
+      ξ ((0 : x.GluingParam).centeredIncl hr e w) =
         sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) :
     (0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e ξ =ᵐ[cylinderEndMeasure]
       sphereNodeSection 𝒜 Φ κ r hr Ψ e u ∘ Complex.neckExp ρ₀ := by
@@ -220,8 +211,7 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeSection (y₀ : M) {ρ₀ : ℝ}
     (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
       (trivializationAt E (TangentSpace I) y₀).baseSet)
     (hΨ : ContDiffOn ℝ 1 (fun w ↦
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         (trivializationAt E (TangentSpace I) y₀).symmL ℝ
           (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U) :
     ∃ (C : ℝ≥0) (D : SobolevProduct F 𝒜 r → ℂ → ℂ →L[ℝ] F), ∀ u,
@@ -252,8 +242,7 @@ theorem continuousOn_sphereNodeSection_comp_neckExp (y₀ : M) {ρ₀ : ℝ} (h�
     (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
       (trivializationAt E (TangentSpace I) y₀).baseSet)
     (hΨ : ContDiffOn ℝ 1 (fun w ↦
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         (trivializationAt E (TangentSpace I) y₀).symmL ℝ
           (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U)
     (u : SobolevProduct F 𝒜 r) :
@@ -273,8 +262,7 @@ theorem ae_differentiableAt_sphereNodeSection_comp_neckExp (y₀ : M) {ρ₀ : �
     (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
       (trivializationAt E (TangentSpace I) y₀).baseSet)
     (hΨ : ContDiffOn ℝ 1 (fun w ↦
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         (trivializationAt E (TangentSpace I) y₀).symmL ℝ
           (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U)
     (u : SobolevProduct F 𝒜 r) :
@@ -302,8 +290,7 @@ theorem exists_anchoredEndENorm_sphereNodeSection_le (hrt : r ≠ ⊤) (y₀ : M
     (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
       (trivializationAt E (TangentSpace I) y₀).baseSet)
     (hΨ : ContDiffOn ℝ 1 (fun w ↦
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         (trivializationAt E (TangentSpace I) y₀).symmL ℝ
           (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ u : SobolevProduct F 𝒜 r,
@@ -326,6 +313,35 @@ theorem exists_anchoredEndENorm_sphereNodeSection_le (hrt : r ≠ ⊤) (y₀ : M
         gcongr
         exact (enorm_le_coe_mul_enorm_iff _ _ _).2 (hb 0 (mem_closedBall_self hρ₀.le))
     _ = (C + K * C) * ‖u‖ₑ := by ring
+
+/-- **The reading of a sphere component as an element of the anchored end space.** Under the
+hypotheses of `GluingParam.exists_anchoredEndENorm_sphereNodeSection_le`, the anchor value `m 0`,
+which is the value of `u` at the flag point of `e` read in `Ψ` at the node point
+(`GluingParam.sphereNodeSection_zero`), and the reading `m = sphereNodeSection 𝒜 Φ κ r hr Ψ e u`
+in the neck coordinates clamped to `s ≥ 0`, `(s, t) ↦ m (Complex.neckExp ρ₀ (max s 0, t))`, lie in
+the anchored end space with weight `e^{(1 - 2/r) s}`. On the end `s ≥ 0` the second map is
+`m ∘ Complex.neckExp ρ₀` (`SymplecticGeometry.eqOn_comp_neckExp_max`). -/
+theorem mem_anchoredEndSpace_sphereNodeSection_comp_neckExp_max (hrt : r ≠ ⊤) (y₀ : M) {ρ₀ : ℝ}
+    (hρ₀ : 0 < ρ₀)
+    (hdom : ∀ w ∈ closedBall (0 : ℂ) ρ₀,
+      ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i)
+    {U : Set ℂ} (hU : IsOpen U) (hρU : closedBall 0 ρ₀ ⊆ U)
+    (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
+      (trivializationAt E (TangentSpace I) y₀).baseSet)
+    (hΨ : ContDiffOn ℝ 1 (fun w ↦
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
+        (trivializationAt E (TangentSpace I) y₀).symmL ℝ
+          (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U)
+    (u : SobolevProduct F 𝒜 r) :
+    (sphereNodeSection 𝒜 Φ κ r hr Ψ e u 0,
+      sphereNodeSection 𝒜 Φ κ r hr Ψ e u ∘
+        fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2)) ∈
+      anchoredEndSpace F r (1 - 2 / r.toReal) := by
+  obtain ⟨C, D, hCD⟩ := exists_forall_hasWeakFDerivOn_sphereNodeSection 𝒜 Φ κ r hr Ψ e he i y₀
+    hdom hU hρU hfU hΨ
+  obtain ⟨hc, hD, hDm, -⟩ := hCD u
+  exact mem_anchoredEndSpace_comp_neckExp_max_of_hasWeakFDerivOn hρ₀ (Fact.out : 2 < r) hrt hc hD
+    hDm
 
 end GluingParam
 

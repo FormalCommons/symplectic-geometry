@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
+import TauCeti.Data.Fintype.Lattice
 import TauCeti.Topology.Algebra.Module.BilinearForm
 
 /-!
@@ -114,8 +115,7 @@ theorem _root_.IsCompact.exists_bounds_leviMetricInChart {φ : C^∞⟮𝓘(ℝ,
   have hf : ContDiffOn ℝ ∞ f e.target := by
     have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
     rw [hf_def, he, extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
-    exact contMDiffOn_iff_contDiffOn.1 <|
-      φ.contMDiff.comp_contMDiffOn (contMDiffOn_extChartAt_symm x₀)
+    exact φ.contMDiff.contDiffOn_comp_extChartAt_symm x₀
   have hG : ContDiffOn ℝ ∞ G e.target := contDiffOn_leviMetricInChart φ x₀
   -- A closed thickening of the image of `K` inside the target, on which `G` is coercive.
   obtain ⟨ρ, hρ, hρU, c, hc, hcG⟩ := hT.exists_pos_cthickening_subset_forall_mul_norm_sq_le hU
@@ -198,24 +198,18 @@ theorem _root_.IsCompact.exists_finset_bounds_leviMetricInChart [R1Space M]
   obtain ⟨s, Ks, hKc, hKK, hKs, hKU⟩ := hK.exists_finset_isCompact_subset_chartAt_source E
   choose r hr c hc C _ L h using fun i ↦ (hKc i).exists_bounds_leviMetricInChart hφ (hKs i)
   -- Constants that work for every chart of the finite family.
-  obtain ⟨r₀, hr₀s, hr₀⟩ : ∃ r₀, (∀ i ∈ s, r₀ ≤ r i) ∧ 0 < r₀ :=
-    (((eventually_all_finset s).2 fun i _ ↦ eventually_le_nhds (hr i)).filter_mono
-      nhdsWithin_le_nhds |>.and (self_mem_nhdsWithin (s := Ioi 0))).exists
-  obtain ⟨c₀, hc₀s, hc₀⟩ : ∃ c₀, (∀ i ∈ s, c₀ ≤ c i) ∧ 0 < c₀ :=
-    (((eventually_all_finset s).2 fun i _ ↦ eventually_le_nhds (hc i)).filter_mono
-      nhdsWithin_le_nhds |>.and (self_mem_nhdsWithin (s := Ioi 0))).exists
-  obtain ⟨C₀, hC₀s, hcC₀⟩ : ∃ C₀, (∀ i ∈ s, C i ≤ C₀) ∧ c₀ ≤ C₀ :=
-    (((eventually_all_finset s).2 fun i _ ↦ eventually_ge_atTop (C i)).and
-      (eventually_ge_atTop c₀)).exists
-  obtain ⟨L₀, hL₀s⟩ : ∃ L₀, ∀ i ∈ s, L i ≤ L₀ :=
-    ((eventually_all_finset s).2 fun i _ ↦ eventually_ge_atTop (L i)).exists
+  obtain ⟨r₀, hr₀, hr₀s⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun i : s ↦ r i
+  obtain ⟨c₀, hc₀, hc₀s⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun i : s ↦ c i
+  obtain ⟨C₀, hcC₀, hC₀s⟩ : ∃ C₀, c₀ ≤ C₀ ∧ ∀ i ∈ s, C i ≤ C₀ := by
+    simpa using (insert c₀ (s.image C)).exists_le
+  obtain ⟨L₀, hL₀s⟩ : ∃ L₀, ∀ i ∈ s, L i ≤ L₀ := by simpa using (s.image L).exists_le
   refine ⟨s, Ks, hKc, hKK, hKs, hKU, r₀, hr₀, c₀, hc₀, C₀, hcC₀, L₀, fun i hi x hx ↦ ?_⟩
   obtain ⟨hU, hz, hD, hG₀⟩ := h i x hx
-  have hsub := closedBall_subset_closedBall (x := extChartAt 𝓘(ℂ, E) i x) (hr₀s i hi)
+  have hsub := closedBall_subset_closedBall (x := extChartAt 𝓘(ℂ, E) i x) (hr₀s ⟨i, hi⟩ (hr i))
   refine ⟨hsub.trans hU, fun z hz' ↦ ?_, hD.trans (hL₀s i hi), hG₀⟩
   obtain ⟨hv, hlip, hrem⟩ := hz z (hsub hz')
   refine ⟨fun v ↦ ⟨?_, ?_⟩, hlip.trans ?_, hrem.trans ?_⟩
-  · exact (mul_le_mul_of_nonneg_right (hc₀s i hi) (by positivity)).trans (hv v).1
+  · exact (mul_le_mul_of_nonneg_right (hc₀s ⟨i, hi⟩ (hc i)) (by positivity)).trans (hv v).1
   · exact (hv v).2.trans (mul_le_mul_of_nonneg_right (hC₀s i hi) (by positivity))
   · exact mul_le_mul_of_nonneg_right (hL₀s i hi) (norm_nonneg _)
   · exact mul_le_mul_of_nonneg_right (hL₀s i hi) (by positivity)

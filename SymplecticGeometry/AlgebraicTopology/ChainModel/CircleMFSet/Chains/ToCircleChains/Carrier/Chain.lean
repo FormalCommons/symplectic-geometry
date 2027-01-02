@@ -94,8 +94,8 @@ def toCircleChainsCarrier {n : ℕ} (f : C(PLCell.simplex.{0} n, orbitRel.Quotie
   fibreFillingInrChain P R e τ hτ w f σ + HSMul.hSMul
     (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} n))).X n)
     ((n : ℤ) + 1).negOnePow
-    ((((TopPair.ofSubset (∅ : Set (TopCat.of
-      ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty
+    ((((TopPair.ofSubsetEmpty
+      ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)).singularChainsIsoOfIsEmpty
           (ModuleCat.of R R)).inv.f n).hom
         (radialThomCapFundamentalChain P R e τ hτ w f σ))
 
@@ -106,8 +106,8 @@ theorem toCircleChainsCarrier_def {n : ℕ}
       fibreFillingInrChain P R e τ hτ w f σ + HSMul.hSMul
         (β := ((singularChains R).obj (TopCat.of (PLCell.simplex.{0} n))).X n)
         ((n : ℤ) + 1).negOnePow
-        ((((TopPair.ofSubset (∅ : Set (TopCat.of
-          ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)))).singularChainsIsoOfIsEmpty
+        ((((TopPair.ofSubsetEmpty
+          ((simplicial hE).base.cell ⟨⟨n⟩, f⟩)).singularChainsIsoOfIsEmpty
             (ModuleCat.of R R)).inv.f n).hom
             (radialThomCapFundamentalChain P R e τ hτ w f σ)) :=
   (rfl)

@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviMetricChart
 import SymplecticGeometry.Analysis.InnerProductSpace.UnitaryFrame
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Data.Fintype.Lattice
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
@@ -177,9 +178,7 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
   choose! ρ hρ hρb using fun i (_ : i ∈ s) ↦
     (hKc i).exists_pos_forall_abs_re_holomorphicTwoJet_comp_extChartAt_symm_sub_le φ (hKs i)
       (ε := c / 8) (by positivity)
-  obtain ⟨ρ₀, hρ₀s, hρ₀⟩ : ∃ ρ₀, (∀ i ∈ s, ρ₀ ≤ ρ i) ∧ 0 < ρ₀ :=
-    (((Filter.eventually_all_finset s).2 fun i hi ↦ eventually_le_nhds (hρ i hi)).filter_mono
-      nhdsWithin_le_nhds |>.and (self_mem_nhdsWithin (s := Ioi 0))).exists
+  obtain ⟨ρ₀, hρ₀, hρ₀s⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun i : s ↦ ρ i
   set k := (√c)⁻¹ with hk_def
   set L' := max L 0
   refine ⟨√c * min r ρ₀, by positivity, L' * k ^ 3 + L' * k ^ 2, fun p hp ↦ ?_⟩
@@ -270,7 +269,8 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
       exact hψe
     have hAz' := hAz z hz'
     have hb := hρb i hi p hpi (A z + z₀) (by
-      rw [add_sub_cancel_right]; exact hAz'.trans ((min_le_right _ _).trans (hρ₀s i hi)))
+      rw [add_sub_cancel_right]
+      exact hAz'.trans ((min_le_right _ _).trans (hρ₀s ⟨i, hi⟩ (hρ i hi))))
     have hL : (leviForm (φ ∘ e.symm) z₀ (A z) (A z)).re = ‖z‖ ^ 2 / 4 := by
       have h := hA z z
       have hn : (⟪z, z⟫_ℂ).re = ‖z‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) z

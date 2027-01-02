@@ -164,7 +164,7 @@ gives the joint smoothness of the field.
 The concatenation `SymplecticGeometry.collaredConcat` follows Tau Ceti's
 `TauCeti.Diffeotopy.IsHomotopy.trans`: each piece is reparametrized by `TauCeti.collaredFirstHalf`
 or `TauCeti.collaredSecondHalf`, which are stationary near the seam, and the pieces glue smoothly
-by `ContMDiff.glue_collaredHalves_left` (for the fields and the functions),
+by `ContMDiff.glue_collaredConcat` (for the fields and the functions),
 `ContMDiff.collaredConcat` (for the barriers) and
 `SymplecticGeometry.IsSmoothFamily.glue_collaredHalves` (for the forms). Its values at `t = 0` and
 `t = 1` are `SymplecticGeometry.collaredConcat_zero` and `collaredConcat_one`, so the glued barrier
@@ -496,15 +496,10 @@ protected theorem trans {ω' : unitInterval → SmoothTwoForm 𝓘(ℝ, E) M}
     (hcc' : ∀ k, c k 1 = c' k 0) :
     IsWeinsteinHomotopy (collaredConcat ω ω') (collaredConcat X X') (collaredConcat f f') where
   isSmoothFamily := h.isSmoothFamily.glue_collaredHalves h'.isSmoothFamily hω
-  contMDiff_field := by
-    refine (h.contMDiff_field.glue_collaredHalves_left h'.contMDiff_field
-      (fun x ↦ by rw [hX]) le_rfl).congr fun p ↦ ?_
-    exact apply_collaredConcat (fun Y ↦ (⟨p.2, Y p.2⟩ : TangentBundle 𝓘(ℝ, E) M)) X X'
-      p.1
-  contMDiff_function := by
-    refine (h.contMDiff_function.glue_collaredHalves_left h'.contMDiff_function
-      (fun x ↦ by rw [hf]) le_rfl).congr fun p ↦ ?_
-    exact apply_collaredConcat (fun g ↦ g p.2) f f' p.1
+  contMDiff_field := h.contMDiff_field.glue_collaredConcat
+    (g := fun Y x ↦ (⟨x, Y x⟩ : TangentBundle 𝓘(ℝ, E) M)) h'.contMDiff_field hX le_rfl
+  contMDiff_function := h.contMDiff_function.glue_collaredConcat (g := fun g x ↦ g x)
+    h'.contMDiff_function hf le_rfl
   isWeinsteinStructure t := by
     simp only [collaredConcat_def]
     split_ifs

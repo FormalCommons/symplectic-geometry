@@ -9,7 +9,6 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
 # The base change morphism of a pushforward

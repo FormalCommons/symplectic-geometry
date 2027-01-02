@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Category.TopCat.Opens
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 import Mathlib.Topology.Homeomorph.Lemmas
+import TauCeti.Topology.Category.TopCat.Opens
 import TauCeti.Topology.Category.TopCat.Pullback
 import TauCeti.Topology.Category.TopCat.Subspace
 
@@ -27,7 +28,8 @@ file names this map `TopologicalSpace.Opens.ofHomVal`, describes preimages of op
 (`TopologicalSpace.Opens.coe_map_ofHomVal_obj`, `TopologicalSpace.Opens.mem_map_ofHomVal_obj`),
 and states that it is an open embedding (`TopologicalSpace.Opens.isOpenEmbedding_ofHomVal`, by
 Mathlib's `TopologicalSpace.Opens.isOpenEmbedding`) whose image functor lands in `U`
-(`TopologicalSpace.Opens.coe_isOpenEmbedding_ofHomVal_functor_obj_subset`).
+(`TopologicalSpace.Opens.coe_isOpenEmbedding_ofHomVal_functor_obj_subset`, by Tau
+Ceti's `TopologicalSpace.Opens.isOpenEmbedding_obj_le`).
 
 A continuous map `f : X ⟶ Y` restricts to a map `f⁻¹(U) → U` over an open `U` of `Y`; the file
 names it as a morphism of `TopCat`, `TopologicalSpace.Opens.ofHomRestrictPreimage`, and
@@ -145,6 +147,13 @@ abbrev ofHomVal : TopCat.of U ⟶ X :=
   -- up to reducible unfolding, and the proof of `coe_map_ofHomVal_obj` below fails with it.
   TopCat.ofHom ⟨_, continuous_subtypeVal⟩
 
+lemma ofHomVal_def : U.ofHomVal = TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :=
+  (rfl)
+
+/-- The inclusion `U.ofHomVal` sends a point `x` of `U` to `x` itself, as a point of `X`. -/
+lemma ofHomVal_apply (x : U) : U.ofHomVal x = x.val :=
+  (rfl)
+
 /-- The preimage of an open `V` of `X` along the inclusion `U.ofHomVal` is the preimage of `V`
 under `Subtype.val`.
 
@@ -172,12 +181,12 @@ theorem isOpenEmbedding_ofHomVal : Topology.IsOpenEmbedding U.ofHomVal :=
   U.isOpenEmbedding
 
 /-- The image in `X` of an open `D` of `U`, under the image functor of the inclusion
-`U.ofHomVal`, lies in `U`. This is Tau Ceti's `TopologicalSpace.Opens.isOpenEmbedding_obj_le`, as an
-inclusion of sets and with the image functor in the form that `Opens.sheafRestrict` uses. -/
+`U.ofHomVal`, lies in `U`. This is Tau Ceti's `TopologicalSpace.Opens.isOpenEmbedding_obj_le`, which
+is stated for the image functor of `U.inclusion'`; the two functors agree only up to unfolding, and
+the callers need the form of `Opens.sheafRestrict`, as an inclusion of sets. -/
 theorem coe_isOpenEmbedding_ofHomVal_functor_obj_subset (D : Opens U) :
-    ((isOpenEmbedding_ofHomVal U).isOpenMap.functor.obj D : Set X) ⊆ U := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.property
+    ((isOpenEmbedding_ofHomVal U).isOpenMap.functor.obj D : Set X) ⊆ U :=
+  Opens.isOpenEmbedding_obj_le U D
 
 end Inclusion
 
