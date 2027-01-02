@@ -164,6 +164,7 @@ theorem preimage_equivRealProdCLM_symm_ball_subset_closedBall (R : ℝ) :
 /-- The real coordinates `Complex.equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ` have operator norm one, for
 the sup norm of `ℝ × ℝ`. The bound by one is Mathlib's pointwise `Complex.equivRealProd_apply_le`,
 and the norm is attained at `1`. -/
+@[simp]
 theorem equivRealProdCLM_norm : ‖(equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ)‖ = 1 := by
   refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun z ↦ by
     simpa using equivRealProd_apply_le z) ?_

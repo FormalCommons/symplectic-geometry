@@ -14,6 +14,7 @@ import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
+import TauCeti.Analysis.Calculus.PeriodicDeriv
 import TauCeti.Analysis.Sobolev.SmoothCutoff
 
 /-!
@@ -252,13 +253,8 @@ theorem continuous_iteratedJet {k : ℕ} (hξ : ContDiff ℝ k ξ) : Continuous 
 /-- The iterated jet of a map of period one in `t` has period one in `t`. -/
 theorem iteratedJet_add_one_of_periodic (k : ℕ) (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t))
     (s t : ℝ) : iteratedJet k ξ (s, t + 1) = iteratedJet k ξ (s, t) := by
-  have hper' : (fun z ↦ ξ (z + ((0 : ℝ), (1 : ℝ)))) = ξ :=
-    funext fun ⟨s, t⟩ ↦ by simpa using hper s t
-  ext j : 1
-  have h := iteratedFDeriv_comp_add_right (𝕜 := ℝ) (f := ξ) j ((0 : ℝ), (1 : ℝ)) (s, t)
-  rw [hper'] at h
-  simp only [Prod.mk_add_mk, add_zero] at h
-  rw [iteratedJet_apply, iteratedJet_apply, h]
+  have hP : Function.Periodic ξ ((0 : ℝ), (1 : ℝ)) := fun ⟨a, b⟩ ↦ by simpa using hper a b
+  exact funext fun j ↦ by simpa using hP.iteratedFDeriv (𝕜 := ℝ) j (s, t)
 
 /-- For `l ≤ k`, the `l`-th derivative of `ξ` at `z` is bounded by the iterated jet of order `k`
 at `z`. -/
