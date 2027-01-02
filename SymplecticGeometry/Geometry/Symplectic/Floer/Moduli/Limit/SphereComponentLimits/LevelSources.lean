@@ -21,7 +21,7 @@ there. Every level of `R` is then an image under one of these embeddings, or a c
 tree of rescaled differences whose points all come from one source: readings of the lifts at a
 level or in a neck of `T`, the lifts themselves, or points of the merged tree of a root. The
 predicates also record which lifts are among the points of such a tree: those of the roots with a
-non-constant sphere below them (`SphereComponentLimits.HasNonconstSphereBelow`), which on stable
+non-constant sphere below them (`Floer.HasNonconstSphereBelow`), which on stable
 trajectories are all the roots.
 
 The predicates are those of the fields `exists_of_mem` and `of_notMem` of
@@ -147,7 +147,7 @@ def IsLevelSourceOfMem (j : Fin N) (z : ℝ × ℝ)
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
           (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True)
-          (Sum.elim (T.HasPlacedLifts Y (fun a ↦ h.HasNonconstSphereBelow a.val) id)
+          (Sum.elim (T.HasPlacedLifts Y (fun a ↦ Floer.HasNonconstSphereBelow h.p h.u a.val) id)
             fun _ _ ↦ True) X
 
 theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
@@ -168,7 +168,7 @@ theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
             (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True)
-            (Sum.elim (T.HasPlacedLifts Y (fun a ↦ h.HasNonconstSphereBelow a.val) id)
+            (Sum.elim (T.HasPlacedLifts Y (fun a ↦ Floer.HasNonconstSphereBelow h.p h.u a.val) id)
               fun _ _ ↦ True) X :=
   Iff.rfl
 
@@ -206,7 +206,7 @@ def IsLevelSourceOfNotMem (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ → M) (R
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
           (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True)
-          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, h.HasNonconstSphereBelow a.val → Y a ∈ W)
+          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, Floer.HasNonconstSphereBelow h.p h.u a.val → Y a ∈ W)
             fun _ _ ↦ True) X
 
 theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ → M)
@@ -224,7 +224,7 @@ theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ �
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
             (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True)
-            (Sum.elim (fun (_ : Unit) W ↦ ∀ a, h.HasNonconstSphereBelow a.val → Y a ∈ W)
+            (Sum.elim (fun (_ : Unit) W ↦ ∀ a, Floer.HasNonconstSphereBelow h.p h.u a.val → Y a ∈ W)
               fun _ _ ↦ True) X :=
   Iff.rfl
 
@@ -465,7 +465,7 @@ def IsLevelSourcesOfMem (j : Fin N) (z : ℝ × ℝ)
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val (s.2.comp χ₀))
           (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True)
             (h.GhostLevelPointsEventuallyNe χ₀) (Sum.elim (T.HasPlacedLifts Y
-              (fun a ↦ h.HasNonconstSphereBelow a.val) id) fun s ↦
+              (fun a ↦ Floer.HasNonconstSphereBelow h.p h.u a.val) id) fun s ↦
               IsOutsideChildBubbles y h.p (fun ν ↦ h.f ν) h.g h.S (s.2.comp χ₀)) G ∧
       ∀ X, (∃ c, ιT c = X) ∨
         (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
@@ -488,7 +488,7 @@ theorem isLevelSourcesOfMem_def (j : Fin N) (z : ℝ × ℝ)
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val (s.2.comp χ₀))
             (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True)
               (h.GhostLevelPointsEventuallyNe χ₀) (Sum.elim (T.HasPlacedLifts Y
-                (fun a ↦ h.HasNonconstSphereBelow a.val) id) fun s ↦
+                (fun a ↦ Floer.HasNonconstSphereBelow h.p h.u a.val) id) fun s ↦
                 IsOutsideChildBubbles y h.p (fun ν ↦ h.f ν) h.g h.S (s.2.comp χ₀)) G ∧
         ∀ X, (∃ c, ιT c = X) ∨
           (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
@@ -528,8 +528,8 @@ def IsLevelSourcesOfNotMem (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ → M) (
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val (s.2.comp χ₀))
           (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True)
           (h.GhostLevelPointsEventuallyNe χ₀)
-          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, h.HasNonconstSphereBelow a.val → Y a ∈ W) fun s ↦
-              IsOutsideChildBubbles y h.p (fun ν ↦ h.f ν) h.g h.S (s.2.comp χ₀)) G ∧
+          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, Floer.HasNonconstSphereBelow h.p h.u a.val → Y a ∈ W)
+            fun s ↦ IsOutsideChildBubbles y h.p (fun ν ↦ h.f ν) h.g h.S (s.2.comp χ₀)) G ∧
       ∀ X, (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
         IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨ X ∈ G
 
@@ -549,8 +549,8 @@ theorem isLevelSourcesOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (v : ℝ × ℝ 
               IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val (s.2.comp χ₀))
           (Sum.elim (fun _ wQ m ↦ m = v wQ) fun _ _ _ ↦ True)
           (h.GhostLevelPointsEventuallyNe χ₀)
-          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, h.HasNonconstSphereBelow a.val → Y a ∈ W) fun s ↦
-              IsOutsideChildBubbles y h.p (fun ν ↦ h.f ν) h.g h.S (s.2.comp χ₀)) G ∧
+          (Sum.elim (fun (_ : Unit) W ↦ ∀ a, Floer.HasNonconstSphereBelow h.p h.u a.val → Y a ∈ W)
+            fun s ↦ IsOutsideChildBubbles y h.p (fun ν ↦ h.f ν) h.g h.S (s.2.comp χ₀)) G ∧
         ∀ X, (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
           IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨ X ∈ G :=
   Iff.rfl
