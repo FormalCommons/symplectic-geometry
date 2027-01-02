@@ -15,28 +15,28 @@ import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEndForm
 
 Let `x` be a thickened trajectory, `g : x.GluingParam` a gluing parameter with radii `hr` that fit
 the necks, `Ψ` a frame of the glued domain, `e` a branch of `x.domain`, `i` a cylinder with a frame
-`Φ`, `κ` a weight, `0 < ρ₀` and `1 ≤ r < ∞`. An element `η = (f, θ)` of the codomain
+`Φ`, `κ` a weight, `0 < ρ₀` and `1 ≤ r < ∞`. An element `η` of the codomain
 `ThickenedTrajectory.SobolevFormProduct F 𝒜 r` of the weighted realization `x.sobolevL Φ 𝒜 κ r`
-has the component `f i ∈ Lp F r stripMeasure` on the cylinder `i`. This file turns it, linearly
+has the component `η.1 i ∈ Lp F r stripMeasure` on the cylinder `i`. This file turns it, linearly
 in `η`, into an element of the weighted end space `SymplecticGeometry.endFormSpace F r δ` of
 one-forms, `δ = 1 - 2 / r`: the one-form `GluingParam.cylinderNodeForm` of a representative of
-`f i`, read in the centred coordinate of `e` and in the frame `Ψ`, pulled back along the neck
+`η.1 i`, read in the centred coordinate of `e` and in the frame `Ψ`, pulled back along the neck
 coordinates `Complex.neckExp ρ₀`.
 
-The representative is `MeasureTheory.Lp.linearLift ℝ (f i)`, a representative chosen linearly in
-`f i`, so that the map is linear on the nose and not only almost everywhere. Its weighted end
-norm is bounded by a constant times `‖f i‖`:
+The representative is `MeasureTheory.Lp.linearLift ℝ (η.1 i)`, a representative chosen linearly in
+`η.1 i`, so that the map is linear on the nose and not only almost everywhere. Its weighted end
+norm is bounded by a constant times `‖η.1 i‖`:
 `SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le` bounds it by the `Lʳ`
 norm of the one-form on the closed disc of radius `ρ₀`, and
 `GluingParam.exists_eLpNorm_cylinderNodeForm_le` bounds that by the `Lʳ` norm of the
-representative, which is that of `f i`. This needs the hypotheses of that lemma: the Möbius
+representative, which is that of `η.1 i`. This needs the hypotheses of that lemma: the Möbius
 transformation `g.sideMoebius e` sends the closed disc into `ℂ \ {0}`, the weight `κ` is
 continuous, and the change of frame from `Φ` to `Ψ` is continuous on the disc. The map takes
 them as arguments.
 
 At the gluing parameter `0`, for a bubble node whose source is the cylinder `i`, this element
 agrees almost everywhere on the end with the framed read-back `GluingParam.neckFrameForm` of any
-one-form of the glued domain related to `f i` as
+one-form of the glued domain related to `η.1 i` as
 `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass` takes it, and whose reading in `Φ`
 is a `(0,1)`-form near the node
 (`GluingParam.ae_neckFrameForm_zero_eq_cylinderNodeForm_comp`). So it is the cylinder side of the
@@ -112,9 +112,9 @@ variable (g : x.GluingParam)
   (e : x.domain.Flag × Bool) (ρ₀ : ℝ)
 
 variable (𝒜 r) in
-/-- The one-form on the end `[0, ∞) × [0, 1]` of the cylinder component `f i` of
-`η = (f, θ)`: the one-form `GluingParam.cylinderNodeForm` of the representative
-`MeasureTheory.Lp.linearLift ℝ (f i)`, at `Complex.neckExp ρ₀ p`, composed with the derivative of
+/-- The one-form on the end `[0, ∞) × [0, 1]` of the cylinder component `η.1 i` of
+`η`: the one-form `GluingParam.cylinderNodeForm` of the representative
+`MeasureTheory.Lp.linearLift ℝ (η.1 i)`, at `Complex.neckExp ρ₀ p`, composed with the derivative of
 `Complex.neckExp ρ₀` at `p`. It is linear in `η`. -/
 def cylinderNodeEndFun :
     SobolevFormProduct F 𝒜 r →ₗ[ℝ] ℝ × ℝ → (ℝ × ℝ →L[ℝ] F) :=
@@ -190,14 +190,14 @@ theorem exists_endFormENorm_cylinderNodeEndFun_le :
 
 variable (𝒜) in
 /-- **The cylinder side of a bubble node in the weighted end space of one-forms**: for
-`η = (f, θ)` in the codomain of `x.sobolevL Φ 𝒜 κ r`, the element
+`η` in the codomain of `x.sobolevL Φ 𝒜 κ r`, the element
 `g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀ η` of `endFormSpace F r (1 - 2 / r)`, the one-form of a
-representative of `f i` read in the centred coordinate of `e` and in the frame `Ψ`, pulled back
+representative of `η.1 i` read in the centred coordinate of `e` and in the frame `Ψ`, pulled back
 along `Complex.neckExp ρ₀`. It is linear in `η`, and lies in that space by
 `GluingParam.exists_endFormENorm_cylinderNodeEndFun_le`, whose hypotheses it takes.
 
 For the gluing parameter `0` and a bubble node whose source is the cylinder `i`, it agrees on the
-end with the framed read-back of the one-forms of the glued domain related to `f i`
+end with the framed read-back of the one-forms of the glued domain related to `η.1 i`
 (`GluingParam.ae_neckFrameForm_zero_eq_cylinderNodeEndFormL`). -/
 def cylinderNodeEndFormL :
     SobolevFormProduct F 𝒜 r →ₗ[ℝ] endFormSpace F r (1 - 2 / r.toReal) :=
