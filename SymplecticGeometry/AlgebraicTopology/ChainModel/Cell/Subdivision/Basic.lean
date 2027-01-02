@@ -410,11 +410,11 @@ theorem subdivision_apply (x : X) :
 
 /-- The isomorphism of the subdivisions given by `f` maps a point of the subdivision to its image
 under `f`. -/
-@[simp]
 theorem subdivision_apply_of_subdivision (x : X.subdivision) :
     -- The point is in the carrier of `X.subdivision`, the type that `subdivision f` takes, and
     -- the coercion on the right is pinned to the carrier of `X`, as in `inv_subdivisionIso_apply`,
-    -- so that it matches where `subdivision_apply` does not.
+    -- so that `rw` matches it where it does not match `subdivision_apply`. It is not `@[simp]`:
+    -- `simp` already rewrites its left side by `subdivision_apply`.
     subdivision f x = @DFunLike.coe _ X _ _ (ConcreteCategory.hom f) x :=
   subdivision_apply f x
 
