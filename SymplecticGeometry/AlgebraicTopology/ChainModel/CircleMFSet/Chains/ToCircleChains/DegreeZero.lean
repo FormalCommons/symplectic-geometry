@@ -379,15 +379,7 @@ theorem exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation
 Lemma 8.7.10]. For a circle pair `P` with empty subspace and a generator `g = (f, σ)` of degree
 `0` of the equivariant chains of `simplicial hE`, the carrier chain
 `toCircleChainsCarrier P R e τ hτ complexCircleOrientation f σ`, a singular `0`-chain of
-$\Delta^0$, is the identity simplex `MFSet.identitySimplex 0` with coefficient `1`.
-
-Every `0`-chain of $\Delta^0$ is `a` times that simplex. Its push-forward along $k_g$ is the image
-of `g` under `toCircleChains` followed by `thomComparison`
-(`thomComparison_app_f_toCircleChains_f_chainsLof`), which differs from the class of a point by a
-boundary
-(`exists_d_eq_thomComparison_app_f_toCircleChains_complexCircleOrientation_f_chainsLof_sub`);
-applying the augmentation `circleChains.baseChainsAugmentation`, zero on boundaries and `1` on a
-point, gives `a = 1`. -/
+$\Delta^0$, is the identity simplex `MFSet.identitySimplex 0` with coefficient `1`. -/
 theorem toCircleChainsCarrier_complexCircleOrientation_zero
     [IsEmpty (CirclePair.forget.obj P).snd]
     (f : C(PLCell.simplex.{0} 0, orbitRel.Quotient Circle E))
