@@ -12,6 +12,8 @@ import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
 import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Geometry.Manifold.RegularValue.Scalar.DefiningFunction
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Analysis.Calculus.ConvexBlowUp
+import SymplecticGeometry.Topology.Maps.Proper
 
 /-!
 # Stein domains
@@ -44,6 +46,11 @@ their values off `V` play no role.
   With Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, the sublevel is a manifold
   with boundary, whose inclusion into `M` is a smooth embedding
   (`TauCeti.isSmoothEmbedding_subtypeVal_scalarRegularSublevel`).
+* `SymplecticGeometry.IsSteinDomainFunction.exists_isSteinFunction`: `V` is the sublevel
+  `{ψ ≤ 0}` of a Stein function `ψ` with regular value `0` on an open neighbourhood `U` of `V`,
+  with `ψ = φ` near `V`. On the part of a compact neighbourhood of `V` where `φ < ε`, `ψ` is
+  `κ ∘ φ` for the reparametrization `κ` of `SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop`,
+  which is the identity up to `ε / 2` and tends to `+∞` at `ε`.
 * `SymplecticGeometry.IsSteinFunction.isSteinDomainFunction_preimage_Iic`: the sublevel
   `{φ ≤ 0}` of a Stein function `φ` with regular value `0` is a Stein domain, with the function
   `φ`. This is the example that follows Definition 1.3 of [GirouxPardon2017].
@@ -250,6 +257,109 @@ theorem exists_definingFunction [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, 
   rw [← hs]
   ext x
   simp [hle x]
+
+/-- Conversely to `SymplecticGeometry.IsSteinFunction.isSteinDomainFunction_preimage_Iic`, a Stein
+domain `V` with function `φ` has an open neighbourhood `U`, a complex manifold as an open subset
+of `M`, with a Stein function `ψ` on `U` that has regular value `0`, whose sublevel `{ψ ≤ 0}` is
+`V`, and which equals `φ` near `V`.
+
+The set `U` is the part of a compact neighbourhood `L` of `V` where `φ < ε`, for an `ε > 0` below
+the values of `φ` on `L` outside its interior, and `ψ = κ ∘ φ` for the reparametrization `κ` of
+`SymplecticGeometry.exists_contDiffOn_Iio_tendsto_atTop`, the identity on `(-∞, ε / 2]` and
+tending to `+∞` at `ε`. -/
+theorem exists_isSteinFunction [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) ∞ M]
+    (hφ : IsSteinDomainFunction E V φ) :
+    ∃ (U : TopologicalSpace.Opens M) (ψ : U → ℝ), V ⊆ U ∧ IsSteinFunction E ψ ∧
+      IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) ψ 0 ∧ ψ ⁻¹' Iic 0 = Subtype.val ⁻¹' V ∧
+      ψ =ᶠ[𝓝ˢ (Subtype.val ⁻¹' V)] φ ∘ Subtype.val := by
+  have : IsManifold 𝓘(ℝ, E) ∞ M :=
+    IsManifold.restrictScalars ℝ (inferInstance : IsManifold 𝓘(ℂ, E) ∞ M)
+  have : IsManifold 𝓘(ℝ, E) 1 M := .of_le (n := ∞) (by exact_mod_cast le_top)
+  have : IsManifold 𝓘(ℂ, E) 2 M := .of_le (n := ∞) (by norm_cast)
+  have : FiniteDimensional ℝ E := Module.Finite.trans ℂ E
+  have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+  obtain ⟨U₁, hU₁, hVU₁, hφU₁, hpsh, hU₁V, hreg⟩ := hφ.exists_isOpen
+  have hφc : ContinuousOn φ U₁ := hφU₁.continuousOn
+  obtain ⟨L, hL, hVL, hLU₁⟩ := exists_compact_between hφ.isCompact hU₁ hVU₁
+  -- `φ` is positive on the compact set `L \ interior L`, so it is above some `ε > 0` there.
+  have hK : IsCompact (L \ interior L) := hL.diff isOpen_interior
+  have hKpos (x : M) (hx : x ∈ L \ interior L) : 0 < φ x := by
+    by_contra! h
+    have hxV : x ∈ V := hU₁V ▸ ⟨hLU₁ hx.1, h⟩
+    exact hx.2 (hVL hxV)
+  obtain ⟨ε, hε, hεK⟩ : ∃ ε > 0, ∀ x ∈ L \ interior L, ε < φ x := by
+    rcases (L \ interior L).eq_empty_or_nonempty with h | h
+    · exact ⟨1, one_pos, by simp [h]⟩
+    obtain ⟨x₀, hx₀, hmin⟩ := hK.exists_isMinOn h (hφc.mono (sdiff_subset.trans hLU₁))
+    exact ⟨φ x₀ / 2, half_pos (hKpos x₀ hx₀), fun x hx ↦
+      (half_lt_self (hKpos x₀ hx₀)).trans_le (hmin hx)⟩
+  obtain ⟨κ, hκc, hκl, -, hκ₁, hκmono, hκ₂, hκtop, -⟩ :=
+    exists_contDiffOn_Iio_tendsto_atTop (half_lt_self hε)
+  have hκd : DifferentiableOn ℝ κ (Iio ε) := hκc.differentiableOn (by simp)
+  have hκle {t : ℝ} (ht : t < ε) : t ≤ κ t := le_apply_of_monotoneOn_deriv hκd hκl hκmono ht
+  -- `κ t ≤ 0` exactly when `t ≤ 0`: `κ` is the identity up to `ε / 2` and above it `κ t ≥ t`.
+  have hκnonpos {t : ℝ} (ht : t < ε) : κ t ≤ 0 ↔ t ≤ 0 := by
+    rcases le_or_gt t (ε / 2) with h | h
+    · rw [hκl t h]
+    · have h0 : 0 < t := (half_pos hε).trans h
+      exact iff_of_false (not_le.2 (h0.trans_le (hκle ht))) (not_le.2 h0)
+  let U : TopologicalSpace.Opens M := ⟨interior L ∩ φ ⁻¹' Iio ε,
+    (hφc.mono (interior_subset.trans hLU₁)).isOpen_inter_preimage isOpen_interior isOpen_Iio⟩
+  have hmemU {x : M} : x ∈ U ↔ x ∈ L ∧ φ x < ε := by
+    refine ⟨fun hx ↦ ⟨interior_subset hx.1, hx.2⟩, fun hx ↦ ⟨?_, hx.2⟩⟩
+    by_contra h
+    exact (hεK x ⟨hx.1, h⟩).not_gt hx.2
+  have hUU₁ {x : M} (hx : x ∈ U) : x ∈ U₁ := hLU₁ (hmemU.1 hx).1
+  have hφε (y : U) : φ y < ε := (hmemU.1 y.property).2
+  let ψ : U → ℝ := fun y ↦ κ (φ y)
+  have hφy (y : U) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) ∞ φ y :=
+    hφU₁.contMDiffAt (hU₁.mem_nhds (hUU₁ y.property))
+  have hκy (y : U) : ContDiffAt ℝ ∞ κ (φ y) := hκc.contDiffAt (Iio_mem_nhds (hφε y))
+  have hφU : Continuous fun y : U ↦ φ y :=
+    continuous_iff_continuousAt.2 fun y ↦ (hφy y).continuousAt.comp continuousAt_subtypeVal
+  have hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ ψ := fun y ↦
+    ((hκy y).comp_contMDiffAt (hφy y)).comp y contMDiff_subtypeVal.contMDiffAt
+  -- Each sublevel `{ψ ≤ c}` lies in the compact set `L ∩ {φ ≤ δ}` for some `δ < ε`, inside `U`.
+  have hsub (c : ℝ) : IsCompact (ψ ⁻¹' Iic c) := by
+    obtain ⟨δ, hδ, hδε⟩ := mem_nhdsLT_iff_exists_Ioo_subset.1 (hκtop.eventually_gt_atTop c)
+    have hA : IsCompact (Subtype.val ⁻¹' (L ∩ φ ⁻¹' Iic δ) : Set U) := by
+      rw [Subtype.isCompact_iff, image_preimage_eq_of_subset fun x hx ↦
+        ⟨⟨x, hmemU.2 ⟨hx.1, lt_of_le_of_lt hx.2 hδ⟩⟩, rfl⟩]
+      exact (hφc.mono hLU₁).lowerSemicontinuousOn.isCompact_inter_preimage_Iic hL δ
+    refine hA.of_isClosed_subset (isClosed_Iic.preimage hψ.continuous) fun y hy ↦
+      ⟨(hmemU.1 y.property).1, ?_⟩
+    by_contra h
+    exact (hδε ⟨not_le.1 h, hφε y⟩).not_ge hy
+  -- `ψ` equals `φ` where `φ < ε / 2`, an open set around `V`.
+  have hψφ : ψ =ᶠ[𝓝ˢ (Subtype.val ⁻¹' V)] φ ∘ Subtype.val :=
+    Filter.mem_of_superset ((isOpen_Iio.preimage hφU).mem_nhdsSet.2 fun y hy ↦
+      (hφ.le_zero y hy).trans_lt (half_pos hε)) fun y hy ↦ hκl _ (le_of_lt hy)
+  obtain ⟨m, hm⟩ := hL.bddBelow_image (hφc.mono hLU₁)
+  refine ⟨U, ψ, fun x hx ↦ hmemU.2 ⟨interior_subset (hVL hx),
+    (hφ.le_zero x hx).trans_lt hε⟩, ⟨hψ, isProperMap_of_isCompact_preimage_Iic hψ.continuous hsub,
+    ⟨m, forall_mem_range.2 fun y ↦ (hm ⟨y, (hmemU.1 y.property).1, rfl⟩).trans (hκle (hφε y))⟩,
+    fun y ↦ ?_⟩, isRegularValue_iff.2 fun y hy ↦ ?_, ?_, hψφ⟩
+  · -- Strict plurisubharmonicity of `κ ∘ φ`, restricted along the holomorphic inclusion.
+    have h := (hpsh y (hUU₁ y.property)).scalar_comp ((hκy y).of_le (by simp))
+      ((hφy y).of_le (by simp)) (hκ₁ _ (hφε y)) (hκ₂ _ (hφε y))
+    exact h.comp (((hκy y).comp_contMDiffAt (hφy y)).of_le (by simp))
+      contMDiff_subtypeVal.contMDiffAt (TauCeti.Manifold.mfderiv_subtype_val_injective y)
+  · -- At a zero of `ψ`, `φ` vanishes and `ψ = φ` nearby.
+    have h0 : φ y = 0 := by
+      have hle : φ y ≤ 0 := (hκnonpos (hφε y)).1 hy.le
+      rw [← hκl _ (hle.trans (half_pos hε).le)]
+      exact hy
+    have hy2 : φ y < ε / 2 := by
+      rw [h0]
+      exact half_pos hε
+    have hev : ψ =ᶠ[𝓝 y] φ ∘ Subtype.val :=
+      (hφU.continuousAt.eventually (Iio_mem_nhds hy2)).mono fun z hz ↦ hκl _ (le_of_lt hz)
+    exact ((hreg y (hUU₁ y.property) h0).comp (isRegularPoint_subtype_val y)).congr_of_eventuallyEq
+      hev
+  · ext y
+    simp only [mem_preimage, mem_Iic, ψ, hκnonpos (hφε y)]
+    rw [← hU₁V]
+    exact ⟨fun h ↦ ⟨hUU₁ y.property, h⟩, fun h ↦ h.2⟩
 
 end IsSteinDomainFunction
 
