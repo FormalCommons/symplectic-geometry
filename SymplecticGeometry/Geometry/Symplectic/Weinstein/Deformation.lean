@@ -274,8 +274,9 @@ theorem pullback (h : IsWeinsteinDeformation σ Y f c)
   have hΦ : ContMDiff ((𝓡∂ 1).prod (𝓡∂ (n + 1))) ((𝓡∂ 1).prod (𝓡∂ (n + 1))) ∞
       fun p : unitInterval × W' ↦ (p.1, Φ p.2) :=
     contMDiff_fst.prodMk (Φ.contMDiff.comp contMDiff_snd)
-  exact ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff, Φ.contMDiff_family_mpullback h.contMDiff_field,
-    h.contMDiff_function.comp hΦ, fun t ↦ (h.isWeinsteinDomain t).of_iso ⟨rfl, rfl, rfl⟩⟩
+  exact ⟨h.isSmoothFamily.mpullback Φ Φ.contMDiff,
+    Φ.contMDiff_family_mpullback h.contMDiff_field le_rfl, h.contMDiff_function.comp hΦ,
+    fun t ↦ (h.isWeinsteinDomain t).of_iso ⟨rfl, rfl, rfl⟩⟩
 
 end IsWeinsteinDeformation
 
