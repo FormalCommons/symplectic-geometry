@@ -160,9 +160,6 @@ theorem exists_eLpNorm_le_mul_eLpNorm_jet_restrict_ball [FiniteDimensional ℝ V
   have hvU : tsupport v ⊆ U := (tsupport_smul_subset_left ψ ξ).trans
     (hψs.trans (closedBall_subset_ball (by norm_num)))
   set Wd := Icc s (s + 1) ×ˢ Icc (0 : ℝ) 1
-  have : IsProbabilityMeasure (volume.restrict Wd) :=
-    ⟨by rw [Measure.restrict_apply_univ, Measure.volume_eq_prod, Measure.prod_prod,
-      Real.volume_Icc, Real.volume_Icc]; norm_num⟩
   -- On the window, `ψ = 1`, so `v = ξ`.
   have hvξ : ξ =ᵐ[volume.restrict Wd] v := by
     refine ae_restrict_of_forall_mem (measurableSet_Icc.prod measurableSet_Icc) fun x hx ↦ ?_

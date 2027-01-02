@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.B
 public import SymplecticGeometry.LinearAlgebra.Pi
 public import TauCeti.Topology.OpenPartialHomeomorph.ZeroSlice
 public import Mathlib.Topology.UnitInterval
+public import TauCeti.Topology.Category.TopPair
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
 import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.Constructions.Pi
@@ -61,6 +62,15 @@ followed by `regLocusSlicePreimageHomeomorph`. Split
   `ψ_(J'J)`.
 * `deformationArrowSliceHomotopy_one`: at `λ = 1` it is the slice of `(I', J')` after
   `deformationArrowSliceChart`.
+* `mem_deformationSupport_deformationArrowSliceHomotopy_iff`: for `K ⊆ X`, at every time `λ` the
+  homotopy meets the support `Z_K ⊆ D_(I',J',B)` exactly over `{0} × L_K`, where `L_K ⊆ Y_IJ` is
+  the set of `preimage_deformationSlice_deformationSupport` for `(I, J)`. For `f ≠ 0` a
+  coordinate `f_α`, `α ∈ B ∖ I`, of the point is nonzero; for `f = 0` the point `y_λ` does not
+  move, and the case `λ = 0` is that of the comparison map after the slice.
+* `deformationArrowSlicePairHomotopy`: hence the homotopy is a homotopy of maps of pairs
+  `(N_e, N_e ∖ {0} × L_K) → (D_(I',J',B), D_(I',J',B) ∖ Z_K)` between its two ends, built with
+  Tau Ceti's `TopPair.ofSubsetHomotopy`, to which Tau Ceti's
+  `TopPair.Homotopy.singularChainComplexMap` applies.
 
 The homotopy is not equivariant. It serves to compare the local homology of the slices of
 `(I, J)` and of `(I', J')` along the comparison map, before invariants are taken.
@@ -408,5 +418,94 @@ theorem deformationArrowSliceHomotopy_one
     · simp [val_deformationArrowSliceHomotopy_apply, hα]
   · rw [val_deformationSlice_apply, val_deformationArrowSliceHomotopy_apply,
       deformationArrowSliceChart_apply, Set.Icc.coe_one, one_smul]
+
+/-- **The homotopy meets the support only over `{0} × L_K`.** For `K ⊆ X` and every `λ ∈ [0, 1]`,
+the point of the homotopy of slices along an arrow at `(λ, f, x)` lies in the support
+`Z_K ⊆ D_(I',J',B)` if and only if `f = 0` and `x ∈ L_K`, where `L_K ⊆ Y_IJ` is the image of the
+points of `W_IJ = regZeroSetSlice` whose footprint in `X` lies in `K`, as in
+`preimage_deformationSlice_deformationSupport` for `(I, J)`. -/
+theorem mem_deformationSupport_deformationArrowSliceHomotopy_iff {K : Set X}
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst q ∈
+        𝒜.deformationSupport I' (hJ'J.trans hJB) K ↔
+      q.2.val.1 = 0 ∧ q.2.val.2 ∈ 𝒜.regZeroSetSliceInclusion (hII'.trans (hI'J'.trans hJ'J)) ''
+        ((fun z : 𝒜.regZeroSetSlice (hII'.trans (hI'J'.trans hJ'J)) ↦
+          (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K) := by
+  obtain ⟨t, p⟩ := q
+  -- At `λ = 0` the homotopy is the arrow after the slice, whose support is known.
+  have h0 : 𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (0, p) ∈
+      𝒜.deformationSupport I' (hJ'J.trans hJB) K ↔
+        p.val ∈ 𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB ⁻¹'
+          𝒜.deformationSupport I hJB K := by
+    rw [deformationArrowSliceHomotopy_zero, deformationMap_mem_deformationSupport_iff,
+      and_iff_left rfl, mem_preimage]
+  rw [preimage_deformationSlice_deformationSupport, mem_prod, mem_singleton_iff] at h0
+  -- On the support, the coordinates `f_α`, `α ∈ B ∖ I`, vanish.
+  have hf : ∀ s : unitInterval,
+      𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (s, p) ∈
+        𝒜.deformationSupport I' (hJ'J.trans hJB) K → p.val.1 = 0 := fun s h ↦ funext fun α ↦ by
+    have hα := congrFun (mem_deformationSupport.1 h).1 ⟨α, Finset.sdiff_subset α.property⟩
+    simpa [val_deformationArrowSliceHomotopy_apply, (Finset.mem_sdiff.1 α.property).2] using hα
+  by_cases hp : p.val.1 = 0
+  · -- For `f = 0` the point `y_λ` and the obstruction coordinate do not depend on `λ`.
+    refine Iff.trans ?_ h0
+    simp only [mem_deformationSupport, val_deformationArrowSliceHomotopy_apply, hp, map_zero,
+      Prod.snd_zero, smul_zero]
+  · exact iff_of_false (fun h ↦ hp (hf t h)) fun h ↦ hp h.1
+
+variable (𝒜 hII' hI'J' hJ'J hJB e hC) (K : Set X) in
+/-- **The homotopy of slices along an arrow as a homotopy of pairs.** For `K ⊆ X`, the homotopy
+of slices along an arrow is a homotopy between the maps of pairs
+`(N_e, N_e ∖ {0} × L_K) → (D_(I',J',B), D_(I',J',B) ∖ Z_K)` given by its two ends: the
+comparison map `D_(I,J,B) → D_(I',J',B)` after the slice of `(I, J)`
+(`deformationArrowSliceHomotopy_zero`), and the slice of `(I', J')` after
+`deformationArrowSliceChart` (`deformationArrowSliceHomotopy_one`). Here `L_K ⊆ Y_IJ` is the set
+of `preimage_deformationSlice_deformationSupport` for `(I, J)`, and the homotopy keeps
+`N_e ∖ {0} × L_K` off `Z_K` at every time by
+`mem_deformationSupport_deformationArrowSliceHomotopy_iff`. -/
+def deformationArrowSlicePairHomotopy :
+    TopPair.Homotopy
+      (TopPair.ofSubsetMap
+        (B := (Subtype.val ⁻¹' ({0} ×ˢ (𝒜.regZeroSetSliceInclusion
+          (hII'.trans (hI'J'.trans hJ'J)) '' ((fun z : 𝒜.regZeroSetSlice
+            (hII'.trans (hI'J'.trans hJ'J)) ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K))) :
+          Set (TopCat.of (𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC)))ᶜ)
+        (B' := ((𝒜.deformationSupport I' (hJ'J.trans hJB) K)ᶜ :
+          Set (TopCat.of (𝒜.deformationSpace I' (hJ'J.trans hJB)))))
+        (TopCat.ofHom ⟨fun p ↦ 𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
+            (𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB p.val) 0,
+          𝒜.continuous_deformationMap.comp
+            (((𝒜.deformationSlice _ hJB).continuous.comp continuous_subtypeVal).prodMk
+              continuous_const)⟩)
+        fun p hp h ↦ hp ((mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst
+          (0, p)).1 (by
+            rwa [TopCat.ofHom_apply, ContinuousMap.coe_mk,
+              ← deformationArrowSliceHomotopy_zero hfst] at h)))
+      (TopPair.ofSubsetMap (TopCat.ofHom ((𝒜.deformationSlice hI'J' (hJ'J.trans hJB)).comp
+          (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC)))
+        fun p hp h ↦ hp ((mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst
+          (1, p)).1 (by
+            rwa [TopCat.ofHom_apply, ContinuousMap.comp_apply,
+              ← deformationArrowSliceHomotopy_one hfst] at h))) :=
+  TopPair.ofSubsetHomotopy
+    { toContinuousMap := 𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst
+      map_zero_left p := by
+        rw [TopCat.hom_ofHom, ContinuousMap.coe_mk, ContinuousMap.toFun_eq_coe,
+          deformationArrowSliceHomotopy_zero hfst]
+      map_one_left p := by
+        rw [TopCat.hom_ofHom, ContinuousMap.comp_apply, ContinuousMap.toFun_eq_coe,
+          deformationArrowSliceHomotopy_one hfst] }
+    fun s p hp h ↦ (mem_compl_iff _ _).1 hp
+      ((mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst (s, p)).1 h)
+
+/-- The homotopy of ambient spaces of `deformationArrowSlicePairHomotopy` is the homotopy of
+slices along an arrow. -/
+@[simp]
+theorem deformationArrowSlicePairHomotopy_fst_apply (K : Set X)
+    (q : unitInterval × 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC) :
+    (𝒜.deformationArrowSlicePairHomotopy hII' hI'J' hJ'J hJB e hC hfst K).fst q =
+      𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst q := by
+  rw [deformationArrowSlicePairHomotopy, TopPair.ofSubsetHomotopy_fst_apply,
+    ← ContinuousMap.Homotopy.coe_toContinuousMap]
 
 end TauCeti.ImplicitAtlasWithBoundary

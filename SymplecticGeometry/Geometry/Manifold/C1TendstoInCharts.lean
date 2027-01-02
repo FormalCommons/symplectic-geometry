@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # `C¹` convergence read in a chart and through a partial diffeomorphism
@@ -62,8 +63,7 @@ theorem eventually_mem_source_and_tendsto_of_extChartAt (Φ : PartialDiffeomorph
   -- The transition map `g = Φ ∘ φ.symm` is `C¹` on the open set `D`.
   set g : E → V := Φ ∘ e.symm
   set D := e.target ∩ e.symm ⁻¹' Φ.source
-  have hD : IsOpen D := (continuousOn_extChartAt_symm m).isOpen_inter_preimage
-    (isOpen_extChartAt_target m) Φ.open_source
+  have hD : IsOpen D := isOpen_extChartAt_target_inter_preimage Φ.open_source m
   have hg : ContDiffOn 𝕜 1 g D := Φ.contDiffOn_comp_of_contMDiffOn hn
     ((contMDiffOn_extChartAt_symm (n := 1) m).mono inter_subset_left) fun _ hp ↦ hp.2
   have hgd {q : E} (hq : q ∈ D) : DifferentiableAt 𝕜 g q :=
