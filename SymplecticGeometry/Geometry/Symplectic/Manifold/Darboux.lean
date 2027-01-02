@@ -115,13 +115,15 @@ theorem trans_toDiffeomorph_darbouxChart {F₁ F₂ : Type*}
     hchart.eval₂_eq x hx v w]
 
 /-- If a chart `φ` into `F` pulls the constant form `form₀` back to `σ` on its source, and `A`
-preserves `form₀`, then the chart `φ.transAffine p A`, which is `φ` followed by
-`z ↦ A (z - p)`, also pulls `form₀` back to `σ` on the source of `φ`. -/
-theorem transAffine_darbouxChart {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞}
-    (hφ : σ.IsConstPullbackOn form₀ φ φ.source)
-    (p : F) {A : F ≃L[ℝ] F} (hA : SymplecticForm.IsSymplectomorphism form₀ form₀ A.toLinearEquiv) :
-    σ.IsConstPullbackOn form₀ (φ.transAffine p A) φ.source := by
+is a linear symplectomorphism `(F, form₀) ≃ (F', form₁)`, then the chart `φ.transAffine p A`,
+which is `φ` followed by `z ↦ A (z - p)`, pulls `form₁` back to `σ` on the source of `φ`. -/
+theorem transAffine_darbouxChart {F F' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup F'] [NormedSpace ℝ F']
+    {σ : SmoothTwoForm I M} {form₀ : SymplecticForm F} {form₁ : SymplecticForm F'}
+    {φ : PartialDiffeomorph I 𝓘(ℝ, F) M F ∞} (hφ : σ.IsConstPullbackOn form₀ φ φ.source)
+    (p : F) {A : F ≃L[ℝ] F'}
+    (hA : SymplecticForm.IsSymplectomorphism form₀ form₁ A.toLinearEquiv) :
+    σ.IsConstPullbackOn form₁ (φ.transAffine p A) φ.source := by
   have hτ : σ.IsConstPullbackOn form₀ (φ.transSubRight p) (φ.transSubRight p).source :=
     ⟨fun y hy v w ↦ by rw [φ.mvfderiv_transSubRight p y, hφ.eval₂_eq y (by simpa using hy)]⟩
   rw [PartialDiffeomorph.transAffine_def]
