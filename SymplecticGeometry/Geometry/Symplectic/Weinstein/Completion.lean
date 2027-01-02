@@ -47,6 +47,9 @@ end, and is proper and bounded below. With the form `completionForm` and the fie
   nondegeneracy and Morse indices, and
   `SymplecticGeometry.IsWeinsteinDomain.finite_criticalPoints_completion`: there are finitely
   many of them.
+* `SymplecticGeometry.IsWeinsteinDomain.isMorse_completion`,
+  `SymplecticGeometry.IsWeinsteinDomain.isRegularValue_completion`: such a function, if smooth, is
+  Morse when `f` is Morse on the interior of `W`, and `c` is a regular value of it.
 * `SymplecticGeometry.IsWeinsteinDomain.preimage_Iic_completion_eq_range`,
   `SymplecticGeometry.IsWeinsteinDomain.preimage_singleton_completion_eq_image_boundary`: for
   a function on the completion that is `f` off a thin collar of `∂W`, increasing along `Ŷ` on
@@ -381,6 +384,40 @@ theorem manifoldMorseIndex_completion (hW : IsWeinsteinDomain σ Y f c)
   rw [← manifoldMorseIndex_congr_of_eventuallyEq heq]
   exact (hΦ.manifoldMorseIndex_comp (by simp) hF
     ((hΦ.mem_criticalPoints_comp_iff (by simp)).1 (heq.mem_criticalPoints_iff.2 hp))).symm
+
+/-- **A function on the completion is Morse.** Let `(W, σ, Y, f)` be a Weinstein domain whose
+function `f` is Morse on the interior of `W`, and `F` a smooth function on the completion as in
+`criticalPoints_completion_eq_image`. Then `F` is a Morse function. -/
+theorem isMorse_completion (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ} (hF : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ F)
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z))
+    (hf : IsMorse (𝓡 (n + 1)) fun p : (𝓡∂ (n + 1)).interior W ↦ f p) :
+    IsMorse (𝓡 (n + 1)) F := by
+  rw [← isMorseOn_univ, isMorseOn_iff_criticalPoints]
+  refine ⟨hF.contMDiffOn, fun z _ hz ↦ ?_⟩
+  rw [hW.criticalPoints_completion_eq_image hδ0 hδ hFf hFpos] at hz
+  obtain ⟨p, hp, rfl⟩ := hz
+  exact (hW.isManifoldNondegenerateCriticalPoint_completion_iff hδ0 hδ hFf hFpos p).2
+    (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hp)
+
+/-- **The top level is a regular value on the completion.** For `F` as in
+`criticalPoints_completion_subset_preimage_Iio`, the top level `c` of the Weinstein domain is a
+regular value of `F`. -/
+theorem isRegularValue_completion (hW : IsWeinsteinDomain σ Y f c)
+    (hδ0 : 0 < δ) (hδ : 2 * δ < hW.isStrongFilling.collarWidth)
+    {F : hW.isStrongFilling.Completion → ℝ}
+    (hFf : ∀ p ∉ hW.isStrongFilling.collarFlow '' (Ioc (-δ) 0 ×ˢ univ),
+      F (hW.isStrongFilling.toCompletion p) = f p)
+    (hFpos : ∀ z ∈ hW.isStrongFilling.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ),
+      0 < mvfderiv (𝓡 (n + 1)) F z (hW.isStrongFilling.completionField z)) :
+    IsRegularValue (𝓡 (n + 1)) 𝓘(ℝ) F c := by
+  rw [isRegularValue_iff_notMem_image_criticalPoints]
+  rintro ⟨z, hz, hzc⟩
+  exact (hW.criticalPoints_completion_subset_preimage_Iio hδ0 hδ hFf hFpos hz).ne hzc
 
 private theorem contMDiff_completionFunction (hW : IsWeinsteinDomain σ Y f c) (hδ0 : 0 < δ)
     (hδ : 2 * δ < hW.isStrongFilling.collarWidth) :
