@@ -89,7 +89,7 @@ read-back itself, on the one-forms where they are finite.
 
 public noncomputable section
 
-open MeasureTheory Set TauCeti NodalGluing
+open TauCeti NodalGluing
 open scoped ENNReal Manifold
 
 namespace SymplecticGeometry

@@ -32,9 +32,9 @@ the nodes, which is not made in this file.
 
 This file proves that the components above are representatives of any function `ξ` on the glued
 domain whose values at the points of the spheres and of the cylinders are those of `u`, read in
-`E` by `ThickenedTrajectory.sobolevEvalL`. The relations are those that the read-back lemmas of
-`Gluing/SphereCore.lean` (sphere cores) and `Gluing/CylinderCoreSeminorm.lean` (cylinder cores)
-take, and on the necks and ends the general lemma
+`E` by `ThickenedTrajectory.sobolevEvalL`. The relations are, on sphere cores, the hypotheses of
+`GluingParam.sphereCoreSeminorm_congr`, on cylinder cores those that the read-back lemmas of
+`Gluing/CylinderCoreSeminorm.lean` take, and on the necks and ends those of the general lemma
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`. On a cylinder core the component is
 the read-back in the frame `Φ i` times the weight `e^{κ}` of `x.sobolevDomain`, the form of the
 hypotheses of `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`; so two
