@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.MoebiusChart
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FirstJet
 import TauCeti.Analysis.Normed.Operator.FiniteDimensional
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
 
