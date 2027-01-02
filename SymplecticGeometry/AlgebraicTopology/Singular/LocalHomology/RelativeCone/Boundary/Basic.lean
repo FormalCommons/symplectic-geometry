@@ -69,6 +69,9 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
 
 ## Main results
 
+* `SymplecticGeometry.homologyMap_comp_eqToHom_comp_relativeConeHomologyZeroδ_app`: the
+  component at `K`, precomposed with `H⁰` of a map into the cone, unfolded as in
+  `relativeConeHomologyZeroδ_app` after the change of degree `p = k + 1`.
 * `SymplecticGeometry.relativeConeHomologyZeroδ_exact`: the inclusion of the second term into the
   cone, on cohomology in degree `0`, followed by `relativeConeHomologyZeroδ`, is exact.
 * `SymplecticGeometry.homologyMap_mappingConeInr_relativeConeHomologyZeroδ_app_exact`: the same
@@ -190,6 +193,35 @@ lemma relativeConeHomologyZeroδ_app (K : (Compacts Y)ᵒᵖ) :
   -- `mappingConeInrShortComplex` is only definitionally the shifted complex: `rfl` splits the
   -- components of the composite and of the projection `(triangle _).mor₃`
   rw [relativeConeHomologyZeroδ_def, ← localChainKPresheafHomologyIsoOf_hom_app]
+  rfl
+
+/-- `relativeConeHomologyZeroδ` at `K`, precomposed with `H⁰` of a map `φ` into the mapping cone
+in degree `p = k + 1` followed by the identification of the cones in degrees `p` and `k + 1`, is
+`H⁰(φ)` followed by the third map of the triangle of the cone in degree `p`, the identification
+of `H⁰` of a shift with `H¹` and `HomologicalComplex.extendHomologyIso` in degree `p`. -/
+@[reassoc]
+lemma homologyMap_comp_eqToHom_comp_relativeConeHomologyZeroδ_app {p : ℤ} (hp : p = k + 1)
+    (K : (Compacts Y)ᵒᵖ) {Q : CochainComplex A ℤ}
+    (φ : Q ⟶ CochainComplex.mappingCone ((relativeConeInclusion R N Z p).app K)) :
+    -- `relativeConeKPresheafOf R N Z p` is the mapping cone only by definition, so `φ` is
+    -- ascribed the type of a map into its value at `K` for the `eqToHom` to compose.
+    homologyMap ((φ : Q ⟶ (relativeConeKPresheafOf R N Z p).obj K) ≫
+        eqToHom (congrArg (fun p ↦ (relativeConeKPresheafOf R N Z p).obj K) hp)) 0 ≫
+        (relativeConeHomologyZeroδ R N Z k).app K =
+      homologyMap φ 0 ≫
+        homologyMap (CochainComplex.mappingCone.triangle
+          ((relativeConeInclusion R N Z p).app K)).mor₃ 0 ≫
+        ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
+        ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE p)
+          (by rw [ComplexShape.embeddingUpIntLE_f]; omega)).hom := by
+  subst hp
+  -- `rw` cannot match `Category.comp_id`: the target of `φ` is
+  -- `mappingCone ((relativeConeInclusion R N Z (k + 1)).app K)`, and the object of the identity
+  -- that `eqToHom` becomes is `(relativeConeKPresheafOf R N Z (k + 1)).obj K`, equal to it only by
+  -- definition.
+  erw [Category.comp_id, relativeConeHomologyZeroδ_app]
+  -- The two sides differ only in the proofs of `(embeddingUpIntLE (k + 1)).f k = 1`.
   rfl
 
 /-- **Exactness at the cohomology of the relative cone.** The inclusion of

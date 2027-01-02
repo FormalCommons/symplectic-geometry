@@ -978,11 +978,12 @@ def gluedForm (σ₁ : SmoothForm I M₁ F k) (σ₂ : SmoothForm I M₂ F k)
   ⟨RoughForm.glue I (inl φ.toHomeomorph) univ (inr φ.toHomeomorph) σ₁.val σ₂.val,
     IsSmoothForm.mem_smoothBundleForms <|
       RoughForm.isSmoothForm_glue (by simp) isOpen_univ (inl_injective φ.toHomeomorph).injOn
-        (fun x ↦ isLocalDiffeomorph_inl φ x) σ₁.isSmoothForm σ₂.isSmoothForm
+        (fun x ↦ isLocalDiffeomorph_inl φ x) σ₁.isSmoothForm.contMDiff.contMDiffOn
         fun z hz ↦ by
           obtain ⟨y, rfl⟩ := (exists_inl_or_exists_inr φ.toHomeomorph z).resolve_left
             fun ⟨x, hx⟩ ↦ hz ⟨x, mem_univ x, hx⟩
-          refine ⟨y, rfl, isLocalDiffeomorph_inr φ y, Filter.Eventually.of_forall fun r ↦ ?_⟩
+          refine ⟨y, rfl, isLocalDiffeomorph_inr φ y, σ₂.isSmoothForm.contMDiff y,
+            Filter.Eventually.of_forall fun r ↦ ?_⟩
           rw [mpullback_inr_glue (by
             simpa only [SmoothForm.coe_mpullback] using congrArg Subtype.val hσ)]⟩
 

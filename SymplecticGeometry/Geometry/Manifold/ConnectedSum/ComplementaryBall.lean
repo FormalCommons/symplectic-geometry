@@ -132,10 +132,11 @@ theorem exists_smoothForm_mpullback_eq [IsManifold I 1 N] (h : IsComplementaryBa
     h.mpullback_glue_apply_of_mem_ball hs hs' hτ hw
   refine ⟨⟨RoughForm.glue I s (Metric.ball 0 R'⁻¹) s' τ.val τ'.val,
     IsSmoothForm.mem_smoothBundleForms <| RoughForm.isSmoothForm_glue (by simp)
-      Metric.isOpen_ball h.injective.injOn (hs.isLocalDiffeomorphOn _) τ.isSmoothForm
-      τ'.isSmoothForm fun z hz ↦ ?_⟩, fun w hw ↦ ?_, h₂⟩
+      Metric.isOpen_ball h.injective.injOn (hs.isLocalDiffeomorphOn _)
+      τ.isSmoothForm.contMDiff.contMDiffOn fun z hz ↦ ?_⟩, fun w hw ↦ ?_, h₂⟩
   · obtain ⟨y, hy, rfl⟩ := h.mem_image_ball_of_notMem_image_ball hR hR' hRR' hz
-    exact ⟨y, rfl, hs' y, eventually_of_mem (Metric.isOpen_ball.mem_nhds hy) h₂⟩
+    exact ⟨y, rfl, hs' y, τ'.isSmoothForm.contMDiff y,
+      eventually_of_mem (Metric.isOpen_ball.mem_nhds hy) h₂⟩
   · exact RoughForm.mpullback_glue_apply_of_mem h.injective.injOn hw
       ((hs w).isInvertible_mfderiv (by simp))
 
