@@ -308,6 +308,22 @@ theorem norm_mvfderiv_symm_le_of_le_mul_norm_mfderiv (ψ : PartialDiffeomorph �
   have h := hc (mvfderiv I ψ.symm (ψ z) v)
   rwa [heq] at h
 
+/-- If `‖v‖ ≤ c * ‖dψ_z v‖` for every `v` and every `z` of the ball of radius `r` about `0`, for
+the `C^n` partial diffeomorphism `ψ` with `n ≠ 0`, then at every point `y` of the target of `ψ`
+with `ψ.symm y` in that ball, the differential of the inverse of `ψ` stretches tangent vectors by
+at most `max c 0`, written `c.toNNReal`. This is the form of the derivative bound that
+`PartialDiffeomorph.ofReal_norm_sub_le_mul_riemannianEDist` asks of `ψ.symm`. -/
+theorem norm_mvfderiv_symm_le_of_forall_le_mul_norm_mfderiv
+    (ψ : PartialDiffeomorph 𝓘(ℝ, F) I F M n) (hn : n ≠ 0) {r c : ℝ}
+    (hc : ∀ z ∈ ball (0 : F) r, ∀ v : F, ‖v‖ ≤ c * ‖mfderiv 𝓘(ℝ, F) I ψ z v‖) :
+    ∀ y ∈ ψ.symm.source, ψ.symm y ∈ ball (0 : F) r → ∀ v : TangentSpace I y,
+      ‖mvfderiv I ψ.symm y v‖ ≤ c.toNNReal * ‖v‖ := by
+  intro y hy hyr v
+  obtain ⟨z, hz, rfl⟩ : ∃ z ∈ ψ.source, ψ z = y := ⟨_, ψ.map_target hy, ψ.right_inv hy⟩
+  rw [PartialDiffeomorph.symm_toPartialEquiv, ψ.left_inv hz] at hyr
+  exact (ψ.norm_mvfderiv_symm_le_of_le_mul_norm_mfderiv hn hz (hc z hyr) v).trans
+    (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal c) (norm_nonneg v))
+
 /-- **Chart norms are bounded by the Riemannian distance.** Let `M` be Hausdorff with a
 Riemannian metric, `F` a proper real normed space, and `ψ` a `C¹` partial diffeomorphism from
 `F` to `M` whose source contains the ball of radius `r` about `0`, such that
@@ -323,13 +339,9 @@ theorem ofReal_norm_le_mul_riemannianEDist_of_le_mul_norm_mfderiv [T2Space M] [P
   have hs0 : ψ.symm (ψ 0) = 0 := ψ.left_inv h0
   have h := ψ.symm.ofReal_norm_sub_le_mul_riemannianEDist hn (x := ψ 0) (ψ.map_source h0)
     (R := r) (by rw [hs0]; exact hr) (C := c.toNNReal) (by simpa using hc0)
-    (fun y hy hyr v ↦ by
-      obtain ⟨z', hz', rfl⟩ : ∃ z' ∈ ψ.source, ψ z' = y :=
-        ⟨_, ψ.map_target hy, ψ.right_inv hy⟩
-      rw [hs0, PartialDiffeomorph.symm_toPartialEquiv, ψ.left_inv hz'] at hyr
-      rw [Real.coe_toNNReal _ hc0.le]
-      exact ψ.norm_mvfderiv_symm_le_of_le_mul_norm_mfderiv (zero_lt_one.trans_le hn).ne' hz'
-        (hc z' hyr) v)
+    (by
+      rw [hs0]
+      exact ψ.norm_mvfderiv_symm_le_of_forall_le_mul_norm_mfderiv (zero_lt_one.trans_le hn).ne' hc)
     (z := z) (by rwa [hs0])
   rwa [hs0, sub_zero, ψ.symm_symm, ENNReal.ofNNReal_toNNReal] at h
 
@@ -347,13 +359,9 @@ theorem ofReal_le_mul_riemannianEDist_of_le_mul_norm_mfderiv [T2Space M] [Proper
   have hs0 : ψ.symm (ψ 0) = 0 := ψ.left_inv h0
   have h := ψ.symm.ofReal_le_mul_riemannianEDist_of_notMem hn (x := ψ 0) (ψ.map_source h0)
     (R := r) (by rw [hs0]; exact hr) (C := c.toNNReal) (by simpa using hc0)
-    (fun y hy hyr v ↦ by
-      obtain ⟨z', hz', rfl⟩ : ∃ z' ∈ ψ.source, ψ z' = y :=
-        ⟨_, ψ.map_target hy, ψ.right_inv hy⟩
-      rw [hs0, PartialDiffeomorph.symm_toPartialEquiv, ψ.left_inv hz'] at hyr
-      rw [Real.coe_toNNReal _ hc0.le]
-      exact ψ.norm_mvfderiv_symm_le_of_le_mul_norm_mfderiv (zero_lt_one.trans_le hn).ne' hz'
-        (hc z' hyr) v)
+    (by
+      rw [hs0]
+      exact ψ.norm_mvfderiv_symm_le_of_forall_le_mul_norm_mfderiv (zero_lt_one.trans_le hn).ne' hc)
     (y := y) (fun ⟨hyt, hyr⟩ ↦ hy ⟨ψ.symm y, by rwa [hs0] at hyr, ψ.right_inv hyt⟩)
   rwa [ENNReal.ofNNReal_toNNReal] at h
 
