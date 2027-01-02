@@ -13,7 +13,6 @@ public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
 import Mathlib.Geometry.Manifold.Algebra.Monoid
 import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
-import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Tangent.CoordChange
 import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Analysis.Complex.LeviForm.LogNormSqAdd.Cutoff
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
@@ -75,7 +74,7 @@ for which `L` is compact and lies in a given neighbourhood of `p` comes from
 `Geometry/Manifold/CenteredExtChartAt.lean`; on a Hausdorff manifold that compact `L` is closed.
 
 For the lower bound on the Levi form, at a point `x ∈ L` the Levi form is read in the chart at
-`p`, with Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`, as in
+`p`, with `TauCeti.manifoldLeviForm_eq_leviForm_comp_chartAt_symm`, as in
 `Geometry/Manifold/Complex/UniformLeviBound.lean`. There the weight is the function of
 `Cutoff.lean` translated by the coordinate of `p`, whose Levi form is at least `-B₀ ‖u‖²`
 uniformly in `δ`
@@ -274,11 +273,6 @@ theorem exists_neg_mul_inner_le_re_manifoldLeviForm_logPoleWeight
       rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hxc]
       -- `tangentCoordChange` is an abbreviation for this coordinate change of the tangent bundle.
       rfl
-    have hwℂ : v = tangentCoordChange 𝓘(ℂ, E) p x x u := by
-      rw [← tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) (x := p)
-        ⟨hxc, mem_chart_source E x⟩ u]
-      exact (tangentCoordChange_tangentCoordChange (I := 𝓘(ℝ, E)) (y := p)
-        (mem_extChartAt_source x) (by simpa using hxc) v).symm
     have hnorm : ‖u‖ ≤ K * ‖v‖ := hu ▸ hK x hx v
     -- The weight read in the chart at `p` is the function of `Cutoff.lean` translated by `c p`.
     have heq : logPoleWeight p T χ δ ∘ c.symm =ᶠ[𝓝 (c x)] (fun y ↦ χ y * (Module.finrank ℂ E + 1) *
@@ -298,7 +292,7 @@ theorem exists_neg_mul_inner_le_re_manifoldLeviForm_logPoleWeight
         ((contDiff_id.sub contDiff_const).contDiffAt), fderiv_sub_const, fderiv_fun_id]
       simp
     have hL' : -(B₀ * ‖u‖ ^ 2) ≤ (manifoldLeviForm E (logPoleWeight p T χ δ) x v v).re := by
-      rw [hwℂ, manifoldLeviForm_tangentCoordChange hxc hψ, htr]
+      rw [manifoldLeviForm_eq_leviForm_comp_chartAt_symm hxc hψ, htr]
       exact hlev δ hδ _ u
     rw [real_inner_self_eq_norm_sq]
     calc -(B₀ * K ^ 2 * ‖v‖ ^ 2) = -(B₀ * (K * ‖v‖) ^ 2) := by ring

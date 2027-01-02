@@ -79,6 +79,11 @@ Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`.
 With the difference rule `TauCeti.leviForm_sub`, `TauCeti.leviForm_comp_extChartAt_symm_sub_apply`
 does the same for `y ↦ u (φ.symm y) - g y`, with `g : E → ℝ` of class `C²` at `z`: its Levi
 form at `z` is that of `u`, so carried over, minus that of `g`.
+In the other direction, `TauCeti.manifoldLeviForm_eq_leviForm_comp_chartAt_symm` reads the Levi
+form of `f` at a point `x` of the source of the chart `c` at `p`, on real tangent vectors, as the
+Levi form of `f ∘ c.symm` at `c x` on their coordinates in the chart at `p`: the real tangent
+coordinate change from `x` to `p` is inverted by the complex one from `p` to `x`, and Tau Ceti's
+`TauCeti.manifoldLeviForm_tangentCoordChange` applies.
 
 On a complex normed space `E` seen as a manifold modelled on itself,
 `TauCeti.isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt` says that strict
@@ -430,6 +435,26 @@ theorem leviForm_comp_extChartAt_symm_sub_apply [IsManifold 𝓘(ℂ, E) 2 M] {p
     ext; simp
   rw [hfun, leviForm_sub hcomp hg, LinearMap.sub_apply, LinearMap.sub_apply,
     leviForm_comp_extChartAt_symm_apply hz hu]
+
+/-- **The Levi form on real tangent vectors, in the chart at `p`.** For `x` in the source of the
+chart `c` at `p` and a real function `f` that is `C²` at `x`, the Levi form of `f` at `x` on real
+tangent vectors `v` and `w` is the Levi form of `f ∘ c.symm` at `c x` on the coordinates of `v`
+and `w` in the chart at `p`, given by the real tangent coordinate change from `x` to `p`. -/
+theorem manifoldLeviForm_eq_leviForm_comp_chartAt_symm [IsManifold 𝓘(ℂ, E) 2 M]
+    [IsManifold 𝓘(ℝ, E) 1 M] {p x : M}
+    (hx : x ∈ (chartAt E p).source) {f : M → ℝ} (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x)
+    (v w : TangentSpace 𝓘(ℝ, E) x) :
+    manifoldLeviForm E f x v w =
+      leviForm (f ∘ (chartAt E p).symm) (chartAt E p x)
+        (tangentCoordChange 𝓘(ℝ, E) x p x v) (tangentCoordChange 𝓘(ℝ, E) x p x w) := by
+  -- The complex coordinate change from `p` to `x` undoes the real one from `x` to `p`.
+  have hv (v : TangentSpace 𝓘(ℝ, E) x) :
+      v = tangentCoordChange 𝓘(ℂ, E) p x x (tangentCoordChange 𝓘(ℝ, E) x p x v) := by
+    rw [← tangentCoordChange_modelWithCornersSelf_restrictScalars_apply ℝ (𝕜' := ℂ) (x := p)
+      ⟨hx, mem_chart_source E x⟩]
+    exact (tangentCoordChange_tangentCoordChange (I := 𝓘(ℝ, E)) (y := p)
+      (mem_extChartAt_source x) (by simpa using hx) v).symm
+  rw [← manifoldLeviForm_tangentCoordChange hx hf, ← hv, ← hv]
 
 end Chart
 
