@@ -21,7 +21,7 @@ Let `v a ν`, for `a` in a finite type `s`, be distinct sphere components of Flo
 `τ ν`, are given lifts `y a ν ∈ ℝ × ℝ` that tend to a point `(s₀, t₁)` at which the limit `w` of
 the shifted cylinders does not bubble. The components with a property `P` come with given trees,
 such as the merged tree of the limit of the component and of the limits of its descendants that
-`Trajectory.exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
+`exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_not_hasNonconstSphereBelow`
 (`SphereBubbleTree/Forest.lean`) gives; for the others every sphere of the family `W a` below
 is constant. This file joins the given trees into one tree of spheres rooted at `(s₀, t₁)`, built
 from the sequence, in which each given tree is a full subtree, and says where every level of the
