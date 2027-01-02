@@ -76,7 +76,8 @@ degree `n`.
   `SymplecticGeometry.CircleMFSet.projectedFundamentalChain`; for a generator of degree `0` it is
   $(k_g)_* P_f$. This pushes `SymplecticGeometry.CircleMFSet.singularChains_d_fibreFillingChain`
   forward along $k_g$: the face of `g` opposite to the vertex `i` has the map $k_g \circ d^i$
-  (`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`).
+  (`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`,
+  `SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`).
 * `SymplecticGeometry.CircleMFSet.δ_fibreFillingCochain_add_comp_borelChainMap`: the equation
   `δ β + α ≫ π = 0`, checked on generators. The sign `(-1) ^ (n + 1)` of `α` on a generator of
   degree `n` is the opposite of that of $(k_g)_* P_f$ in the boundary of $(k_g)_* D_f$.
@@ -252,6 +253,9 @@ theorem singularChains_d_map_fibreFillingChain {n : ℕ}
   -- The image of the face of `g` opposite to `i` is `k_g ∘ dⁱ`.
   rw [map_zsmul, map_zsmul, fibreFillingPushforward_chainsLof,
     MFSet.Family.Hom.app_singularFacet, smul_comm r]
+  -- The family is that of the maps from the cells of `(simplicial hE).base`, which is
+  -- `MFSet.singular _` only by definition (`simplicial_base`), so `rw` does not match it.
+  erw [MFSet.Family.singularFacet_cellMapFamily]
   congr 2
   -- The pushforward along `dⁱ` followed by that along `k_g` is the pushforward along the
   -- composite.

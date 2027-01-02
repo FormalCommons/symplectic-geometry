@@ -28,9 +28,9 @@ through the face coefficient, is `(-1) ^ i` times the generator `(f ∘ dⁱ, F.
 The proof adapts that of
 `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_simplicialGenerator`. For the family of
 maps from the cells to a space `X`, whose chains are those of `singular B` on `X`, the face of a
-map `φ` is `φ ∘ dⁱ` (`SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`); for a
-family with a morphism `Φ` into that family of maps, the image under `Φ` of the face of `x` is
-`Φ x ∘ dⁱ` (`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`).
+map `φ` is `φ ∘ dⁱ` (`SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`). A morphism
+`Φ` of families over `singular B` takes the face of `x` to the face of `Φ x`
+(`SymplecticGeometry.MFSet.Family.Hom.app_singularFacet`).
 
 ## Main definitions
 
@@ -168,16 +168,15 @@ theorem singularFacet_cellMapFamily {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1),
 
 variable {F}
 
-/-- **Morphisms into the family of maps from the cells of singular simplices on faces.** Let `Φ`
-be a morphism from a family `F` over `singular B` to the family of maps from the cells of
-`singular B` to `X`, `f` a singular `(n + 1)`-simplex of `B` and `x` an element of `F` over `f`.
-For `i : Fin (n + 2)`, the image under `Φ` of the face of `x` opposite to `i` is the image of `x`
-composed with the inclusion `dⁱ = PLCell.simplexFacetIncl i` of that face. -/
-theorem Hom.app_singularFacet (Φ : F.Hom ((singular B).cellMapFamily X)) {n : ℕ}
+/-- **Morphisms of families commute with faces.** Let `Φ` be a morphism between families `F` and
+`G` over `singular B`, `f` a singular `(n + 1)`-simplex of `B` and `x` an element of `F` over `f`.
+For `i : Fin (n + 2)`, the image under `Φ` of the face of `x` opposite to `i` is the face opposite
+to `i` of the image of `x`. -/
+theorem Hom.app_singularFacet {G : Family.{u, w} (singular B)} (Φ : F.Hom G) {n : ℕ}
     (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) :
-    Φ.app _ (F.singularFacet f x i) = (Φ.app _ x).comp (PLCell.simplexFacetIncl i) := by
+    Φ.app _ (F.singularFacet f x i) = G.singularFacet f (Φ.app _ x) i := by
   rw [singularFacet_def, Hom.app_cast _ (singular_faceIdx_simplexFacet f i), Hom.app_res,
-    ← singularFacet_def, singularFacet_cellMapFamily]
+    ← singularFacet_def]
 
 end Family
 
