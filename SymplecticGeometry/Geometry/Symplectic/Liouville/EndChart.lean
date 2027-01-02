@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Collar
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 
 /-!
@@ -91,16 +90,11 @@ theorem coe_completionEndDomain :
   (rfl)
 
 /-- The end map, restricted to `(-ε, ∞) × ∂W`, is a local diffeomorphism. -/
-theorem isLocalDiffeomorph_completionEnd_comp_val :
+private theorem isLocalDiffeomorph_completionEnd_comp_val :
     IsLocalDiffeomorph (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) ∞
       (fun q : h.completionEndDomain ↦ h.completionEnd q) :=
   IsLocalDiffeomorphOn.comp_subtypeVal (U := h.completionEndDomain)
     h.isLocalDiffeomorphOn_completionEnd
-
-/-- The end map, restricted to `(-ε, ∞) × ∂W`, is injective. -/
-theorem injective_completionEnd_comp_val :
-    Injective (fun q : h.completionEndDomain ↦ h.completionEnd q) := fun _ _ hpq ↦
-  Subtype.ext (h.injOn_completionEnd (Subtype.property _) (Subtype.property _) hpq)
 
 /-- The image of `(-ε, ∞) × ∂W` under the end map, an open set of the completion. -/
 noncomputable def completionEndRange : Opens h.Completion :=
@@ -123,30 +117,23 @@ onto its open image. -/
 noncomputable def completionEndDiffeomorph :
     h.completionEndDomain ≃ₘ⟮𝓘(ℝ).prod (𝓡 n), 𝓡 (n + 1)⟯ h.completionEndRange :=
   h.isLocalDiffeomorph_completionEnd_comp_val.diffeomorphOfInjective
-    h.injective_completionEnd_comp_val
+    h.injOn_completionEnd.injective
 
 @[simp] theorem coe_completionEndDiffeomorph_apply (q : h.completionEndDomain) :
     (h.completionEndDiffeomorph q : h.Completion) = h.completionEnd q :=
   IsLocalDiffeomorph.coe_diffeomorphOfInjective_apply _ _ q
 
-/-- Pulling a form back along the end chart, read in the completion, is pulling it back along the
-end map and restricting to `(-ε, ∞) × ∂W`. -/
-private theorem mpullback_completionEndDiffeomorph {k : ℕ}
-    (γ : RoughForm (𝓡 (n + 1)) h.Completion ℝ k) :
-    mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1))
-        (fun q ↦ (h.completionEndDiffeomorph q : h.Completion)) γ =
-      mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓘(ℝ).prod (𝓡 n))
-        (Subtype.val : h.completionEndDomain → ℝ × (𝓡∂ (n + 1)).boundary W)
-        (mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) h.completionEnd γ) := by
-  funext q
-  have hq : q.val ∈ Ioi (-h.collarWidth) ×ˢ univ :=
-    ⟨h.mem_completionEndDomain.1 q.property, trivial⟩
-  have hΦ : (fun q ↦ (h.completionEndDiffeomorph q : h.Completion)) =
-      h.completionEnd ∘ Subtype.val :=
-    funext h.coe_completionEndDiffeomorph_apply
-  rw [hΦ]
-  exact mpullback_comp_at mdifferentiableAt_subtypeVal
-    ((h.isLocalDiffeomorphOn_completionEnd ⟨q.val, hq⟩).mdifferentiableAt (by simp)) γ
+/-- A point of the completion lies in the range of the end chart if and only if it is the image
+of a point `(s, x)` with `s > -ε`. -/
+@[simp] theorem mem_completionEndRange {z : h.Completion} :
+    z ∈ h.completionEndRange ↔ ∃ q, -h.collarWidth < q.1 ∧ h.completionEnd q = z := by
+  rw [← SetLike.mem_coe, coe_completionEndRange]
+  simp
+
+/-- The end map sends the inverse of the end chart at a point of its range back to that point. -/
+@[simp] theorem completionEnd_completionEndDiffeomorph_symm_apply (z : h.completionEndRange) :
+    h.completionEnd (h.completionEndDiffeomorph.symm z) = z := by
+  rw [← coe_completionEndDiffeomorph_apply, Diffeomorph.apply_symm_apply]
 
 /-- **The end chart is a Liouville collar.** The end map, as a diffeomorphism from
 `(-ε, ∞) × ∂W` onto its open image, is a Liouville collar of the boundary `x ↦ toCompletion x`
@@ -170,15 +157,15 @@ theorem isLiouvilleCollar_completionEndDiffeomorph :
   isMIntegralCurveOn x := (h.isMIntegralCurveOn_completionEnd x).mono fun _ ht ↦
     (h.mem_completionEndDomain).1 ht
   mpullback_eq := by
-    rw [mpullback_completionEndDiffeomorph]
     funext q
-    rw [mpullback_subtype_val_apply, mpullback_subtype_val_apply,
-      h.mpullback_completionEnd_completionForm q.val
+    simp only [coe_completionEndDiffeomorph_apply, mpullback_subtype_val_apply]
+    rw [mpullback_comp_subtype_val_apply, h.mpullback_completionEnd_completionForm q.val
         ⟨h.mem_completionEndDomain.1 q.property, trivial⟩]
   mpullback_interior_eq := by
-    rw [mpullback_completionEndDiffeomorph, interior_completionField_completionForm]
     funext q
-    rw [mpullback_subtype_val_apply, mpullback_subtype_val_apply, NegMemClass.coe_neg, map_neg,
+    simp only [coe_completionEndDiffeomorph_apply, mpullback_subtype_val_apply]
+    rw [mpullback_comp_subtype_val_apply, interior_completionField_completionForm,
+      NegMemClass.coe_neg, map_neg,
       Pi.neg_apply, h.mpullback_completionEnd_completionPrimitive q.val
         ⟨h.mem_completionEndDomain.1 q.property, trivial⟩,
       SmoothForm.symplectization_neg, NegMemClass.coe_neg, Pi.neg_apply]
