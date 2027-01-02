@@ -29,10 +29,6 @@ in the triple `(N, N ∖ (T ∖ j(M)), N ∖ T)` the inner pair then computes `H
 excision identifies it with `Hₖ(M, M ∖ S)`
 (`TauCeti.isIso_localHomologyMap_of_isZero_diff_range`).
 
-A homeomorphism `f : M → N` also induces an isomorphism `Hₖ(M, M ∖ S) ≅ Hₖ(N, N ∖ T)`, for sets
-with `f ⁻¹' T ⊆ S` and `f(S) ⊆ T` (`TauCeti.localHomologyIsoOfIsHomeomorph`): this is Tau Ceti's
-`TauCeti.isIso_localHomologyMap_homeomorph`, for `f` bundled as a `Homeomorph`.
-
 The same excision holds with a further piece added to the relative sets: for `B' ⊆ N` with
 `B = j ⁻¹' B'`, the map induced by `j` is an isomorphism
 `Hₖ(M, (M ∖ S) ∪ B) ≅ Hₖ(N, (N ∖ T) ∪ B')`
@@ -48,6 +44,11 @@ too, by excision along the restriction of `j` (Tau Ceti's
 commute with the connecting morphisms. Its proof is that of Tau Ceti's
 `TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding`, with the map of inner pairs in
 place of `TopPair.ofSubsetMap` and `N ∖ T` as the open member of the cover.
+
+A homeomorphism `f : M → N` also induces an isomorphism `Hₖ(M, M ∖ S) ≅ Hₖ(N, N ∖ T)`, for sets
+with `f ⁻¹' T ⊆ S` and `f(S) ⊆ T` (`TauCeti.localHomologyIsoOfIsHomeomorph`): this is the
+`IsHomeomorph` form of Tau Ceti's `TauCeti.isIso_localHomologyMap_homeomorph`, which takes `f`
+bundled as a `Homeomorph`.
 
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file

@@ -171,6 +171,15 @@ lemma preimageVal_symm_preimage_subset :
     mem_singleton_iff, Subtype.ext_iff] at hx ⊢
   exact hx.trans c.coe_base
 
+/-- The homeomorphism of `B` with its preimage in `Y` carries the point `p` to the point over
+it. -/
+lemma preimageVal_symm_image_subset :
+    (Homeomorph.Set.preimageVal c.subset).symm.toContinuousMap '' {⟨p, c.mem⟩} ⊆
+      {⟨c.base, c.subset_preimage c.base.property⟩} := by
+  rintro _ ⟨x, hx, rfl⟩
+  simp only [mem_singleton_iff, Subtype.ext_iff] at hx ⊢
+  simp [hx, c.coe_base]
+
 /-! ### The collar segment in `M` -/
 
 /-- The segment of the collar from `p` up to the point at depth `1 / 2`, as a subset of `M`: the
@@ -326,11 +335,10 @@ first two steps of `SymplecticGeometry.CollarChartData.localHomologyIso`. -/
 def localHomologyCollarSuspensionIso (k : ℕ) :
     localHomology R ({⟨p, c.mem⟩} : Set B) k ≅
       localHomology R {c.collar (c.base, CollarModel.half)} (k + 1) :=
-  localHomologyIsoOfIsHomeomorph R (Homeomorph.Set.preimageVal c.subset).symm.isHomeomorph
-    c.preimageVal_symm_preimage_subset (by
-      rintro _ ⟨x, hx, rfl⟩
-      simp only [mem_singleton_iff, Subtype.ext_iff] at hx ⊢
-      simp [hx, c.coe_base]) k ≪≫
+  localHomologyIsoOfIsHomeomorph R
+    (f := (Homeomorph.Set.preimageVal c.subset).symm.toContinuousMap)
+    (by simpa using (Homeomorph.Set.preimageVal c.subset).symm.isHomeomorph)
+    c.preimageVal_symm_preimage_subset c.preimageVal_symm_image_subset k ≪≫
     IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
       c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k
 
@@ -340,10 +348,7 @@ lemma localHomologyCollarSuspensionIso_hom (k : ℕ) :
       localHomologyMap R _ c.preimageVal_symm_preimage_subset k ≫
         (IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
           c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom := by
-  rw [localHomologyCollarSuspensionIso, Iso.trans_hom]
-  -- Not `rw`: the proof of `IsHomeomorph` stored in the definition is about the coercion of the
-  -- homeomorphism, not of its `ContinuousMap`, and `rw` cannot see that the two agree.
-  exact congrArg (· ≫ _) (localHomologyIsoOfIsHomeomorph_hom R _ _ _ k)
+  rw [localHomologyCollarSuspensionIso, Iso.trans_hom, localHomologyIsoOfIsHomeomorph_hom]
 
 /-- The collar suspension of the boundary in `Y` is natural in the coefficients: it commutes
 with the maps `TopPair.singularHomologyCoefficientMap ψ` induced by a morphism `ψ : R ⟶ R'` of
