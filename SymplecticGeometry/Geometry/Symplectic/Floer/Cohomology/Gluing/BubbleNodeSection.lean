@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderNodeSection
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereNodeSection
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEnd
 
 /-!
 # The bubble-node components of the representatives of the weighted domain at `g = 0`
@@ -25,7 +26,11 @@ on the end of `e` is the framed read-back `GluingParam.neckFrameSection hr Ψ ρ
 `(max s 0, t)` (`GluingParam.nodeEndSectionL`): it is the framed read-back on the end
 (`GluingParam.nodeEndSectionL_eqOn`), and taking `s` to `max s 0` makes it continuous on the
 whole plane, as the space asks, where the read-back itself, defined for every real `s`, need not
-be. The anchor is the value of `ξ` at the node point `GluingParam.endNode`, read in `Ψ`, the same
+be. On a side where the read-back is `m ∘ neckExp ρ₀`, the map is `m` read in the clamped neck
+coordinates (`GluingParam.nodeEndSectionL_eq_comp_neckExp_max`), so its continuity and its
+differentiability come from `SymplecticGeometry.continuous_comp_neckExp_max` and
+`SymplecticGeometry.ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn`. The anchor is the value
+of `ξ` at the node point `GluingParam.endNode`, read in `Ψ`, the same
 for the two branches of the node (`GluingParam.endNode_rev`).
 
 The regularity comes from the two sides of a node, each a sphere or a cylinder
@@ -155,38 +160,16 @@ theorem anchoredEndENorm_nodeEndSectionL (δ : ℝ) (ξ₀ : F) (e : x.domain.Fl
   anchoredEndENorm_congr_of_eqOn ξ₀ fun _ hst ↦
     nodeEndSectionL_eqOn 𝒜 Φ κ r hr Ψ ρ₀ e u (mem_ofPred.2 (mem_ofPred.1 hst).le)
 
-/-- If on the end the framed read-back of the function with the values of `u` is `m ∘ neckExp ρ₀`
-for a function `m` continuous on the closed disc of radius `ρ₀ ≥ 0`, then the map on the end of
-`e` is continuous on the whole plane. -/
-theorem continuous_nodeEndSectionL_of_eqOn (hρ₀ : 0 ≤ ρ₀) {e : x.domain.Flag × Bool}
-    {u : SobolevProduct F 𝒜 r} {m : ℂ → F} (hm : ContinuousOn m (closedBall 0 ρ₀))
-    (heq : EqOn
-      ((0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u))
-      (m ∘ Complex.neckExp ρ₀) {st | 0 ≤ st.1}) :
-    Continuous (nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u) := by
-  have hc : Continuous fun st : ℝ × ℝ ↦ (max st.1 0, st.2) := by fun_prop
-  have hfun : nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u =
-      m ∘ Complex.neckExp ρ₀ ∘ fun st : ℝ × ℝ ↦ (max st.1 0, st.2) :=
-    funext fun st ↦ heq (show 0 ≤ max st.1 0 from le_max_right _ _)
-  rw [hfun]
-  exact hm.comp_continuous ((Complex.continuous_neckExp ρ₀).comp hc) fun st ↦
-    Complex.neckExp_mem_closedBall hρ₀ (le_max_right _ _)
-
 /-- If on the end the framed read-back of the function with the values of `u` is `m ∘ neckExp ρ₀`,
-and `m ∘ neckExp ρ₀` is differentiable almost everywhere on the end, so is the map on the end of
-`e`. -/
-theorem ae_differentiableAt_nodeEndSectionL_of_eqOn {e : x.domain.Flag × Bool}
+then the map on the end of `e` is `m` read in the neck coordinates clamped to `s ≥ 0`. -/
+theorem nodeEndSectionL_eq_comp_neckExp_max {e : x.domain.Flag × Bool}
     {u : SobolevProduct F 𝒜 r} {m : ℂ → F}
-    (hmd : ∀ᵐ q ∂cylinderEndMeasure, DifferentiableAt ℝ (m ∘ Complex.neckExp ρ₀) q)
     (heq : EqOn
       ((0 : x.GluingParam).neckFrameSection hr Ψ ρ₀ e (sobolevGluedFieldZeroL Φ 𝒜 κ r hr u))
       (m ∘ Complex.neckExp ρ₀) {st | 0 ≤ st.1}) :
-    ∀ᵐ q ∂cylinderEndMeasure, DifferentiableAt ℝ (nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u) q := by
-  filter_upwards [hmd, ae_cylinderEndMeasure_pos] with q hq hq0
-  refine hq.congr_of_eventuallyEq (Filter.eventually_of_mem
-    ((isOpen_lt continuous_const continuous_fst).mem_nhds hq0) fun st hst ↦ ?_)
-  have hst : 0 ≤ st.1 := (mem_ofPred.1 hst : 0 < st.1).le
-  exact (nodeEndSectionL_eqOn 𝒜 Φ κ r hr Ψ ρ₀ e u hst).trans (heq hst)
+    nodeEndSectionL 𝒜 Φ κ r hr Ψ ρ₀ e u =
+      m ∘ fun q : ℝ × ℝ ↦ Complex.neckExp ρ₀ (max q.1 0, q.2) :=
+  funext fun st ↦ heq (show 0 ≤ max st.1 0 from le_max_right _ _)
 
 /-! ### The hypotheses on the frames at a side of a node -/
 
@@ -258,10 +241,12 @@ theorem NodeSideRegular.exists_nodeEndSectionL_le [FiniteDimensional ℝ F] (hrt
       fun st hst ↦ neckFrameSection_eq_sphereNodeSection_comp_neckExp 𝒜 Φ κ r hr Ψ e hρ₀
         (fun w _ _ ↦ sobolevGluedFieldZeroL_glueIncl hr hu
           (hpt _ ((0 : x.GluingParam).deformDomain.fst_centeredPoint e w))) hst
-    refine ⟨continuous_nodeEndSectionL_of_eqOn 𝒜 Φ κ r hr Ψ ρ₀ hρ₀.le (hCD u).1 heq,
-      ae_differentiableAt_nodeEndSectionL_of_eqOn 𝒜 Φ κ r hr Ψ ρ₀
+    have hfun := nodeEndSectionL_eq_comp_neckExp_max 𝒜 Φ κ r hr Ψ ρ₀ heq
+    refine ⟨hfun ▸ continuous_comp_neckExp_max hρ₀.le (hCD u).1,
+      hfun ▸ (ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn fun q hq ↦
+        eqOn_comp_neckExp_max _ (show 0 ≤ q.1 from le_of_lt hq)).2
         (ae_differentiableAt_sphereNodeSection_comp_neckExp 𝒜 Φ κ r hr Ψ e he i y₀ hρ₀ hdom hU
-          hρU hfU hΨ u) heq, ?_⟩
+          hρU hfU hΨ u), ?_⟩
     have h0 : sobolevGluedFieldZeroL Φ 𝒜 κ r hr u ((0 : x.GluingParam).endNode hr e) =
         sobolevEvalL Φ 𝒜 κ r (flagPoint (0 : x.GluingParam).deformDomain.data e) u := by
       rw [endNode_def]
@@ -280,12 +265,14 @@ theorem NodeSideRegular.exists_nodeEndSectionL_le [FiniteDimensional ℝ F] (hrt
       neckFrameSection_zero_eqOn_cylinderNodeSection hr Ψ hρ₀.le hsrc he fun _ ↦
         sobolevGluedFieldZeroL_glueIncl hr hu
           (x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _))
-    refine ⟨continuous_nodeEndSectionL_of_eqOn 𝒜 Φ κ r hr Ψ ρ₀ hρ₀.le
+    have hfun := nodeEndSectionL_eq_comp_neckExp_max 𝒜 Φ κ r hr Ψ ρ₀ heq
+    refine ⟨hfun ▸ continuous_comp_neckExp_max hρ₀.le
         ((0 : x.GluingParam).continuousOn_cylinderNodeSection 𝒜 hr Ψ κ e Φ r i he
-          (hM.continuousOn.mono hsub) u) heq,
-      ae_differentiableAt_nodeEndSectionL_of_eqOn 𝒜 Φ κ r hr Ψ ρ₀
+          (hM.continuousOn.mono hsub) u),
+      hfun ▸ (ae_cylinderEndMeasure_differentiableAt_congr_of_eqOn fun q hq ↦
+        eqOn_comp_neckExp_max _ (show 0 ≤ q.1 from le_of_lt hq)).2
         ((0 : x.GluingParam).ae_differentiableAt_cylinderNodeSection_comp_neckExp 𝒜 hr Ψ κ e Φ r
-          i he Fact.out hrt hρ₀ hU hsub hM u) heq, ?_⟩
+          i he Fact.out hrt hρ₀ hU hsub hM u), ?_⟩
     rw [anchoredEndENorm_nodeEndSectionL]
     exact hbd u hu
 
