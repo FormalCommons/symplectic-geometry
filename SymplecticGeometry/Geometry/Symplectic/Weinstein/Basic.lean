@@ -293,13 +293,18 @@ theorem mdifferentiableAt_field (hW : IsWeinsteinStructure ω X f) (p : M) :
     MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p :=
   (hW.contMDiff_field p).mdifferentiableAt (by simp)
 
+/-- The interior product `ι_X ω` of a Weinstein structure `(ω, X, f)`, a smooth one-form, is a
+primitive of `ω`. -/
+theorem mextDerivₗ_interiorₗ_fieldSection (hW : IsWeinsteinStructure ω X f) :
+    mextDerivₗ 𝓘(ℝ, E) 1 (ω.interiorₗ hW.fieldSection) = ω :=
+  IsLiouvilleVectorField.mextDerivₗ_interiorₗ (X := hW.fieldSection) hW.isSymplectic.isClosed
+    hW.isLiouvilleVectorField
+
 /-- The one-form `λ = ι_X ω` of a Weinstein structure is a primitive of `ω`: `dλ = ω`. -/
 theorem mextDeriv_interior (hW : IsWeinsteinStructure ω X f) :
-    mextDeriv (RoughForm.interior X ω.val) = ω.val :=
-  (isLiouvilleVectorField_iff_mextDeriv_interior_eq ω.mdifferentiable
-    (hW.contMDiff_field.mdifferentiable (by simp))
-    ((SmoothForm.isClosed_def _).1 hW.isSymplectic.isClosed)).1
-    hW.isLiouvilleVectorField
+    mextDeriv (RoughForm.interior X ω.val) = ω.val := by
+  rw [← coe_fieldSection hW, ← SmoothTwoForm.coe_interiorₗ, ← mextDerivₗ_apply,
+    hW.mextDerivₗ_interiorₗ_fieldSection]
 
 /-- The one-form `λ = ι_X ω` of a Weinstein structure is smooth. -/
 theorem isSmoothForm_interior (hW : IsWeinsteinStructure ω X f) :
@@ -312,13 +317,6 @@ theorem mextDerivₗ_eq_of_val_eq_interior (hW : IsWeinsteinStructure ω X f)
     {α : SmoothForm 𝓘(ℝ, E) M ℝ 1} (hα : ∀ x, α.val x = RoughForm.interior X ω.val x) :
     mextDerivₗ 𝓘(ℝ, E) 1 α = ω :=
   SmoothForm.mextDerivₗ_eq_iff.2 <| by rw [funext hα, hW.mextDeriv_interior]
-
-/-- The interior product `ι_X ω` of a Weinstein structure `(ω, X, f)`, a smooth one-form, is a
-primitive of `ω`. -/
-theorem mextDerivₗ_interiorₗ_fieldSection (hW : IsWeinsteinStructure ω X f) :
-    mextDerivₗ 𝓘(ℝ, E) 1 (ω.interiorₗ hW.fieldSection) = ω :=
-  hW.mextDerivₗ_eq_of_val_eq_interior fun _ ↦ by
-    rw [SmoothTwoForm.coe_interiorₗ, coe_fieldSection]
 
 /-- Reparametrizing the function of a Weinstein structure `(ω, X, f)` by a smooth `h : ℝ → ℝ`
 with `h' > 0` at every value of `f` gives a Weinstein structure `(ω, X, h ∘ f)`, as long as

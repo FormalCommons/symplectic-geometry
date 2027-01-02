@@ -69,6 +69,11 @@ the proof of Tau Ceti's `TauCeti.mpullback_flowOf_comp_mextDeriv_apply`.
 
 * `SymplecticGeometry.IsStrongFilling.mono`: the open set may be shrunk to any smaller open
   neighbourhood of the boundary.
+* `SymplecticGeometry.fillingContactForm_eq_neg_mpullback_interiorₗ` and its rough-form version
+  `SymplecticGeometry.coe_fillingContactForm_eq_neg_mpullback_interior`: for a smooth map
+  `ι : W → N` that pulls `σ'` back to `σ` and carries `X` to `X'`, the form
+  `fillingContactForm σ X` is minus the pull-back of `ι_{X'} σ'` along `∂W → W → N`, by the
+  naturality of the interior product (Tau Ceti's `TauCeti.mpullback_interior`).
 * `SymplecticGeometry.IsStrongFilling.pullback`: along a diffeomorphism `Φ : W' → W` of manifolds
   with boundary, a strong filling `(σ, U, Y)` pulls back to `(Φ^* σ, Φ⁻¹ U, Φ^* Y)`.
 * `SymplecticGeometry.IsStrongFilling.of_contMDiffOn`: a field that is smooth only on `U` agrees,
@@ -259,6 +264,46 @@ theorem coe_fillingContactForm (σ : SmoothTwoForm (𝓡∂ (n + 1)) W)
       -mpullback (𝓡 n) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior X σ.val) := by
   rw [fillingContactForm_def, NegMemClass.coe_neg, SmoothForm.coe_mpullback,
     SmoothTwoForm.coe_interiorₗ]
+
+section Naturality
+
+variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N] [IsManifold IN ∞ N]
+
+/-- **Naturality of the contact form of a filling**, as rough forms. Let `ι : W → N` be a smooth
+map that pulls a smooth two-form `σ'` on `N` back to `σ`, and whose differential carries the
+field `X` to a vector field `X'` on `N`: `dι (X p) = X' (ι p)`. Then `fillingContactForm σ X`
+is minus the pull-back of `ι_{X'} σ'` along the composite `∂W → W → N`. -/
+theorem coe_fillingContactForm_eq_neg_mpullback_interior {σ : SmoothTwoForm (𝓡∂ (n + 1)) W}
+    {X : Cₛ^∞⟮𝓡∂ (n + 1); EuclideanSpace ℝ (Fin (n + 1)), TangentSpace (𝓡∂ (n + 1)) (M := W)⟯}
+    {ι : W → N} (hι : ContMDiff (𝓡∂ (n + 1)) IN ∞ ι) {σ' : SmoothTwoForm IN N}
+    (hσ : SmoothForm.mpullback ι hι σ' = σ) {X' : (y : N) → TangentSpace IN y}
+    (hX : ∀ p, mfderiv (𝓡∂ (n + 1)) IN ι p (X p) = X' (ι p)) :
+    (fillingContactForm σ X : RoughForm (𝓡 n) ((𝓡∂ (n + 1)).boundary W) ℝ 1) =
+      -mpullback (𝓡 n) IN (ι ∘ Subtype.val) (RoughForm.interior X' σ'.val) := by
+  have hb := (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞)) W).contMDiff
+  rw [coe_fillingContactForm, ← hσ, SmoothForm.coe_mpullback, ← mpullback_interior _ _ _ _ hX]
+  congr 1
+  funext v
+  rw [mpullback_comp_at ((hb v).mdifferentiableAt (by simp)) ((hι _).mdifferentiableAt (by simp))]
+
+/-- **Naturality of the contact form of a filling.** Let `ι : W → N` be a smooth map that pulls a
+smooth two-form `σ'` on `N` back to `σ`, and whose differential carries the field `X` to a smooth
+vector field `X'` on `N`: `dι (X p) = X' (ι p)`. Then `fillingContactForm σ X` is minus the
+pull-back of `ι_{X'} σ'` along the composite `∂W → W → N`. -/
+theorem fillingContactForm_eq_neg_mpullback_interiorₗ {σ : SmoothTwoForm (𝓡∂ (n + 1)) W}
+    {X : Cₛ^∞⟮𝓡∂ (n + 1); EuclideanSpace ℝ (Fin (n + 1)), TangentSpace (𝓡∂ (n + 1)) (M := W)⟯}
+    {ι : W → N} (hι : ContMDiff (𝓡∂ (n + 1)) IN ∞ ι) {σ' : SmoothTwoForm IN N}
+    (hσ : SmoothForm.mpullback ι hι σ' = σ) {X' : Cₛ^∞⟮IN; EN, TangentSpace IN (M := N)⟯}
+    (hX : ∀ p, mfderiv (𝓡∂ (n + 1)) IN ι p (X p) = X' (ι p)) :
+    fillingContactForm σ X =
+      -SmoothForm.mpullback (ι ∘ Subtype.val)
+        (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) (σ'.interiorₗ X') := by
+  refine Subtype.ext ?_
+  rw [coe_fillingContactForm_eq_neg_mpullback_interior hι hσ hX, NegMemClass.coe_neg,
+    SmoothForm.coe_mpullback, SmoothTwoForm.coe_interiorₗ]
+
+end Naturality
 
 namespace IsStrongFilling
 
