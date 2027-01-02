@@ -41,9 +41,14 @@ follows that one, with the same component `≍` lemmas.
 
 The pieces of the composite are typed only up to unfolding: `Iso.transportCongr` lands in the
 transport along `Homeomorph.setCongr _ |>.trans φ`, while the next piece starts at the transport
-along `Homeomorph.setCongr _` followed by the transport along `φ`, and `Iso.ofEq` has one side of
-`transport_relabel` as both source and target. So the proof applies `Iso.trans_toIso` and
-`ImplicitAtlas.Core.Iso.trans_groupEquiv` and their neighbours by `erw`.
+along `Homeomorph.setCongr _` followed by the transport along `φ`. The lemmas
+`Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq` and its two neighbours say that
+this identification, `Iso.transportCongr` followed by the transport of
+`restrictCellLikeStratificationRelabelIso`, does not change the components of the isomorphism
+that follows it, up to `≍`. Only their proofs apply `Iso.trans_toIso` and
+`ImplicitAtlas.Core.Iso.trans_groupEquiv` and their neighbours by `erw`. The main proof uses them
+twice: at `f`, where `Iso.ofEq` of `transport_relabel` comes next, and at `e.symm`, where
+`transportRelabelIso` comes next.
 
 ## References
 
@@ -81,6 +86,85 @@ variable {A : Type*} [DecidableEq A] {X : Type*} [TopologicalSpace X]
   {φ : σ.baseStratum ⁻¹' Iic r ≃ₜ Y} {hbd : Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio r) = φ ⁻¹' bdY}
   {i : A ↪ A₂} {hi : ⋃ I : Finset A, ℬ.footprint (I.map i) = univ}
   {A' A₂' : Type*} [DecidableEq A'] [DecidableEq A₂']
+
+section RestrictRelabelComponents
+
+variable {f : A' ↪ A} (h₁ : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+  {φ' : (σ.relabel f h₁).baseStratum ⁻¹' Iic r ≃ₜ Y}
+  (hφ' : φ' = (Homeomorph.setCongr (σ.preimage_baseStratum_relabel_Iic f h₁ r)).trans φ)
+  (hbd' : Subtype.val ⁻¹' ((σ.relabel f h₁).baseStratum ⁻¹' Iio r) = φ' ⁻¹' bdY)
+  {Γ₃ : A' → Type*} [∀ α, Group (Γ₃ α)] [∀ α, Finite (Γ₃ α)]
+  {E₃ : A' → Type*} [∀ α, NormedAddCommGroup (E₃ α)] [∀ α, NormedSpace ℝ (E₃ α)]
+  [∀ α, FiniteDimensional ℝ (E₃ α)] {ρ₃ : ∀ α, Representation ℝ (Γ₃ α) (E₃ α)}
+  {T₃ : Finset A' → Type*} [∀ I, TopologicalSpace (T₃ I)] [∀ I, T2Space (T₃ I)]
+  {act₃ : ∀ I : Finset A', ((α : I) → Γ₃ α) →* (T₃ I ≃ₜ T₃ I)} {bdZ : Set Y} {d₃ : ℤ}
+  {𝒞 : ImplicitAtlasWithBoundary Γ₃ E₃ ρ₃ T₃ act₃ Y bdZ d₃}
+  {S₃ : Type*} [Preorder S₃] {dim₃ : S₃ → ℤ} {bdS₃ : LowerSet S₃}
+  {υ : 𝒞.CellLikeStratification S₃ dim₃ bdS₃}
+  (Ψ : (((σ.restrictCellLikeStratification r).relabel f
+    (σ.iUnion_footprint_restrictAtlas_map f h₁ r)).transport φ hbd).Iso υ)
+
+/-- The isomorphism of isotropy groups at `α` of `Ψ`, preceded by the identification of the
+transport along `φ'` of the restriction of `σ.relabel f` to `r` with the transport along `φ` of
+the relabelling along `f` of the restriction of `σ` to `r`, sends each `x` to an element `≍` to
+its image under that of `Ψ`. -/
+theorem Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq (α : A') (x : Γ (f α)) :
+    ((Iso.transportCongr _ φ' hbd' hφ'
+        ((σ.preimage_restrictAtlas_relabel_boundary f h₁ r).trans
+          (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
+      ((σ.restrictCellLikeStratificationRelabelIso f h₁ r).transport φ hbd hbd).trans
+        Ψ).toIso.groupEquiv α x ≍ Ψ.toIso.groupEquiv α x := by
+  subst hφ'
+  erw [Iso.trans_toIso, Iso.trans_toIso]
+  repeat erw [ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply]
+  simp only [Iso.transportCongr_groupEquiv, ImplicitAtlas.Core.Iso.transport_groupEquiv,
+    Iso.transport_toIso, restrictCellLikeStratificationRelabelIso_toIso,
+    restrictAtlasRelabelIso_groupEquiv, MulEquiv.refl_apply]
+  rfl
+
+/-- The isomorphism of obstruction spaces at `α` of `Ψ`, preceded by the identification of the
+transport along `φ'` of the restriction of `σ.relabel f` to `r` with the transport along `φ` of
+the relabelling along `f` of the restriction of `σ` to `r`, sends each `x` to an element `≍` to
+its image under that of `Ψ`. -/
+theorem Iso.transportCongr_trans_restrictRelabel_trans_obstructionEquiv_heq (α : A')
+    (x : E (f α)) :
+    ((Iso.transportCongr _ φ' hbd' hφ'
+        ((σ.preimage_restrictAtlas_relabel_boundary f h₁ r).trans
+          (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
+      ((σ.restrictCellLikeStratificationRelabelIso f h₁ r).transport φ hbd hbd).trans
+        Ψ).toIso.obstructionEquiv α x ≍ Ψ.toIso.obstructionEquiv α x := by
+  subst hφ'
+  erw [Iso.trans_toIso, Iso.trans_toIso]
+  repeat erw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply]
+  simp only [Iso.transportCongr_obstructionEquiv,
+    ImplicitAtlas.Core.Iso.transport_obstructionEquiv, Iso.transport_toIso,
+    restrictCellLikeStratificationRelabelIso_toIso, restrictAtlasRelabelIso_obstructionEquiv,
+    LinearEquiv.refl_apply]
+  rfl
+
+/-- The homeomorphism of thickenings at `J` of `Ψ`, preceded by the identification of the
+transport along `φ'` of the restriction of `σ.relabel f` to `r` with the transport along `φ` of
+the relabelling along `f` of the restriction of `σ` to `r`, sends each point `x` to a point `≍`
+to the image under that of `Ψ` of the same point of `T (J.map f)`. -/
+theorem Iso.transportCongr_trans_restrictRelabel_trans_thickeningHomeomorph_heq (J : Finset A')
+    (x : (σ.relabel f h₁).stratum J ⁻¹' Iic r) :
+    ((Iso.transportCongr _ φ' hbd' hφ'
+        ((σ.preimage_restrictAtlas_relabel_boundary f h₁ r).trans
+          (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
+      ((σ.restrictCellLikeStratificationRelabelIso f h₁ r).transport φ hbd hbd).trans
+        Ψ).toIso.thickeningHomeomorph J x ≍
+      Ψ.toIso.thickeningHomeomorph J
+        (Homeomorph.setCongr (σ.preimage_stratum_relabel_Iic f h₁ r J) x) := by
+  subst hφ'
+  erw [Iso.trans_toIso, Iso.trans_toIso]
+  repeat erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply]
+  simp only [Iso.transportCongr_thickeningHomeomorph,
+    ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph, Iso.transport_toIso,
+    restrictCellLikeStratificationRelabelIso_toIso, restrictAtlasRelabelIso_thickeningHomeomorph,
+    Homeomorph.refl_apply, id_eq]
+  rfl
+
+end RestrictRelabelComponents
 
 /-- **A square of relabellings along equivalences, through the restriction to a closed
 stratum.** Let `Θ : (σ restricted to r).transport φ ≅ τ.relabel i`, and let `f : A' ↪ A` and
@@ -147,99 +231,105 @@ theorem Iso.restrictRelabelSymm_square
         ((Iso.relabelSymm e₂ (τ.relabelCongrIso h₂ hf₂ h₇)).relabel i h₁₀)) =
     (((Iso.relabelSymm e (σ.relabelCongrIso h₁ hf h₆)).restrictOfEq ht).transport φ hbd
       hbd).trans Θ := by
-  subst hf hf₂ hφ'
+  subst hf hf₂
   ext1
   · have G := Θ.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq hsq h₂ h₃ h₄ h₅
     have O := Θ.relabel_trans_relabelRelabelCongrIso_obstructionEquiv_heq hsq h₂ h₃ h₄ h₅
     have H := Θ.relabel_trans_relabelRelabelCongrIso_thickeningHomeomorph_heq hsq h₂ h₃ h₄ h₅
     generalize (Θ.relabel _ h₃).trans (τ.relabelRelabelCongrIso hi h₄ h₂ h₅ hsq.symm) = Ψ
       at G O H ⊢
-    erw [Iso.trans_toIso, Iso.trans_toIso]
-    simp only [Iso.trans_toIso, Iso.relabel_toIso, relabelRelabelCongrIso_toIso,
-      Iso.relabelSymm_toIso, relabelCongrIso_toIso, transportRelabelIso_toIso,
-      Iso.transport_toIso, restrictCellLikeStratificationRelabelIso_toIso]
-    erw [Iso.trans_toIso]
-    simp only [Iso.trans_toIso, Iso.transport_toIso,
-      restrictCellLikeStratificationRelabelIso_toIso,
-      ImplicitAtlas.Core.Iso.relabelCore_trans]
+    have hΨ := Iso.ofEq_trans_toIso (transport_relabel (σ.restrictCellLikeStratification r)
+      e.toEmbedding (σ.iUnion_footprint_restrictAtlas_map _ h₁ r) φ hbd) Ψ
+    have G' := fun α x ↦ (Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq
+      (hbd := hbd) h₁ hφ' hbd' _ α x).trans
+        ((heq_of_eq (congrArg (fun Φ ↦ Φ.groupEquiv α x) hΨ)).trans (G α x))
+    have O' := fun α x ↦ (Iso.transportCongr_trans_restrictRelabel_trans_obstructionEquiv_heq
+      (hbd := hbd) h₁ hφ' hbd' _ α x).trans
+        ((heq_of_eq (congrArg (fun Φ ↦ Φ.obstructionEquiv α x) hΨ)).trans (O α x))
+    have H' := fun J x ↦ (Iso.transportCongr_trans_restrictRelabel_trans_thickeningHomeomorph_heq
+      (hbd := hbd) h₁ hφ' hbd' _ J x).trans
+        ((heq_of_eq (congrArg (fun Φ ↦ Φ.thickeningHomeomorph J
+          (Homeomorph.setCongr (σ.preimage_stratum_relabel_Iic _ h₁ r J) x)) hΨ)).trans (H J _))
+    generalize ((Iso.transportCongr _ φ' hbd' hφ'
+        ((σ.preimage_restrictAtlas_relabel_boundary e.toEmbedding h₁ r).trans
+          (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|
+      ((σ.restrictCellLikeStratificationRelabelIso e.toEmbedding h₁ r).transport φ hbd hbd).trans <|
+      (Iso.ofEq (transport_relabel (σ.restrictCellLikeStratification r) e.toEmbedding
+        (σ.iUnion_footprint_restrictAtlas_map e.toEmbedding h₁ r) φ hbd)).trans Ψ) = Ψ'
+      at G' O' H' ⊢
     ext α g
-    · erw [Iso.ofEq_trans_toIso]
-      repeat erw [ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply]
-      simp only [ImplicitAtlasWithBoundary.transportRelabelIso_groupEquiv, MulEquiv.refl_apply,
-        ImplicitAtlas.Core.relabelRelabelSymmIso_def,
-        ImplicitAtlas.Core.Iso.trans_groupEquiv,
-        MulEquiv.trans_apply,
-        ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
+    · apply eq_of_heq
+      refine (Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq h₈ _ _ _ α g).trans
+        (heq_of_eq ?_)
+      conv_rhs => rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv,
+        MulEquiv.trans_apply, Iso.transport_toIso, ImplicitAtlas.Core.Iso.transport_groupEquiv,
+        Iso.restrictOfEq_groupEquiv]
+      simp only [Iso.trans_toIso, Iso.relabel_toIso, relabelRelabelCongrIso_toIso,
+        Iso.relabelSymm_toIso, relabelCongrIso_toIso, transportRelabelIso_toIso,
+        ImplicitAtlas.Core.Iso.relabelCore_trans,
+        ImplicitAtlasWithBoundary.transportRelabelIso_groupEquiv, MulEquiv.refl_apply,
+        ImplicitAtlas.Core.relabelRelabelSymmIso_def, ImplicitAtlas.Core.Iso.trans_groupEquiv,
+        MulEquiv.trans_apply, ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
         ImplicitAtlas.Core.relabelCongrIso_groupEquiv,
-        ImplicitAtlas.Core.relabelReflIso_groupEquiv,
-        ImplicitAtlas.Core.Iso.symm_groupEquiv,
-        ImplicitAtlas.Core.Iso.transport_groupEquiv,
-        ImplicitAtlas.Core.Iso.relabelCore_groupEquiv,
-        Iso.relabelSymm_toIso, relabelCongrIso_toIso, Iso.transportCongr_groupEquiv,
-        Iso.restrictOfEq_groupEquiv, restrictAtlasRelabelIso_groupEquiv]
-      repeat erw [ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply]
-      simp only [Iso.transportCongr_groupEquiv, ImplicitAtlas.Core.Iso.transport_groupEquiv,
-        restrictAtlasRelabelIso_groupEquiv]
+        ImplicitAtlas.Core.relabelReflIso_groupEquiv, ImplicitAtlas.Core.Iso.symm_groupEquiv,
+        ImplicitAtlas.Core.Iso.relabelCore_groupEquiv]
       apply eq_of_heq
       repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
         refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
-      refine (G _ _).trans (congr_arg₂_heq (fun a ↦ Θ.toIso.groupEquiv a) (by simp) ?_)
+      refine (G' _ _).trans (congr_arg₂_heq (fun a ↦ Θ.toIso.groupEquiv a) (by simp) ?_)
       apply HEq.symm
       repeat refine (MulEquiv.cast_apply_heq _ _).trans ?_
       rfl
-    · erw [Iso.ofEq_trans_toIso]
-      repeat erw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply]
-      simp only [ImplicitAtlasWithBoundary.transportRelabelIso_obstructionEquiv,
-        LinearEquiv.refl_apply, ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+    · apply eq_of_heq
+      refine (Iso.transportCongr_trans_restrictRelabel_trans_obstructionEquiv_heq h₈ _ _ _ α
+        g).trans (heq_of_eq ?_)
+      conv_rhs => rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
+        LinearEquiv.trans_apply, Iso.transport_toIso,
+        ImplicitAtlas.Core.Iso.transport_obstructionEquiv, Iso.restrictOfEq_obstructionEquiv]
+      simp only [Iso.trans_toIso, Iso.relabel_toIso, relabelRelabelCongrIso_toIso,
+        Iso.relabelSymm_toIso, relabelCongrIso_toIso, transportRelabelIso_toIso,
+        ImplicitAtlas.Core.Iso.relabelCore_trans,
+        ImplicitAtlasWithBoundary.transportRelabelIso_obstructionEquiv, LinearEquiv.refl_apply,
+        ImplicitAtlas.Core.relabelRelabelSymmIso_def,
         ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply,
         ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
         ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
         ImplicitAtlas.Core.relabelReflIso_obstructionEquiv,
         ImplicitAtlas.Core.Iso.symm_obstructionEquiv,
-        ImplicitAtlas.Core.Iso.transport_obstructionEquiv,
-        ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv,
-        Iso.relabelSymm_toIso, relabelCongrIso_toIso, Iso.transportCongr_obstructionEquiv,
-        Iso.restrictOfEq_obstructionEquiv, restrictAtlasRelabelIso_obstructionEquiv]
-      repeat erw [ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply]
-      simp only [Iso.transportCongr_obstructionEquiv,
-        ImplicitAtlas.Core.Iso.transport_obstructionEquiv,
-        restrictAtlasRelabelIso_obstructionEquiv]
+        ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv]
       apply eq_of_heq
       repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
         refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
-      refine (O _ _).trans (congr_arg₂_heq (fun a ↦ Θ.toIso.obstructionEquiv a) (by simp) ?_)
+      refine (O' _ _).trans (congr_arg₂_heq (fun a ↦ Θ.toIso.obstructionEquiv a) (by simp) ?_)
       apply HEq.symm
       repeat refine (LinearEquiv.cast_apply_heq _ _).trans ?_
       rfl
-    · erw [Iso.ofEq_trans_toIso]
-      repeat erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply]
-      simp only [ImplicitAtlasWithBoundary.transportRelabelIso_thickeningHomeomorph,
+    · apply eq_of_heq
+      refine (Iso.transportCongr_trans_restrictRelabel_trans_thickeningHomeomorph_heq h₈ _ _ _ α
+        g).trans (heq_of_eq ?_)
+      conv_rhs => rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
+        Homeomorph.trans_apply, Iso.transport_toIso,
+        ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph]
+      simp only [Iso.trans_toIso, Iso.relabel_toIso, relabelRelabelCongrIso_toIso,
+        Iso.relabelSymm_toIso, relabelCongrIso_toIso, transportRelabelIso_toIso,
+        ImplicitAtlas.Core.Iso.relabelCore_trans,
+        ImplicitAtlasWithBoundary.transportRelabelIso_thickeningHomeomorph,
         Homeomorph.refl_apply, id_eq, ImplicitAtlas.Core.relabelRelabelSymmIso_def,
-        ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
-        Homeomorph.trans_apply,
+        ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply,
         ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
         ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph,
         ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph,
         ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph,
-        ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph,
-        ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph,
-        Iso.transportCongr_thickeningHomeomorph]
-      repeat erw [ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply]
-      simp only [Iso.transportCongr_thickeningHomeomorph,
-        ImplicitAtlas.Core.Iso.transport_thickeningHomeomorph]
-      have key : ∀ {I J : Finset A} (_ : I = J) (x : σ.stratum I ⁻¹' Iic r)
-          (y : σ.stratum J ⁻¹' Iic r), (x : T I) ≍ (y : T J) → x ≍ y := by
-        intro I J h x y hxy
-        subst h
-        exact heq_of_eq (Subtype.ext (eq_of_heq hxy))
+        ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
       apply eq_of_heq
       repeat (first | refine (Homeomorph.cast_apply_heq _ _ _).trans ?_ |
         refine (Homeomorph.cast_symm_apply_heq _ _ _).trans ?_)
-      refine (H _ _).trans ?_
+      refine (H' _ _).trans ?_
       refine congr_arg₂_heq (fun a ↦ Θ.toIso.thickeningHomeomorph a) (e.finset_map_map_symm α) ?_
-      apply key (e.finset_map_map_symm α)
+      refine (Subtype.heq_iff_coe_heq (congrArg T (e.finset_map_map_symm α))
+        (by rw [e.finset_map_map_symm α])).2 ?_
       rw [Iso.coe_restrictOfEq_thickeningHomeomorph_apply]
-      simp only [Iso.relabelSymm_toIso, relabelCongrIso_toIso,
+      simp only [Homeomorph.setCongr_apply, Iso.relabelSymm_toIso, relabelCongrIso_toIso,
         ImplicitAtlas.Core.relabelRelabelSymmIso_def,
         ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply,
         ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
@@ -248,10 +338,7 @@ theorem Iso.restrictRelabelSymm_square
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
       apply HEq.symm
       repeat refine (Homeomorph.cast_apply_heq _ _ _).trans ?_
-      refine heq_of_eq ?_
-      erw [coe_restrictAtlasRelabelIso_thickeningHomeomorph_apply]
-      simp only [Equiv.toFun_as_coe, Homeomorph.coe_toEquiv, Homeomorph.refl_apply, id_eq,
-        coe_restrictAtlasRelabelIso_thickeningHomeomorph_apply]
+      rfl
   · apply (Iso.trans_orderIso _ _).trans
     simp only [Iso.trans_orderIso, Iso.relabel_orderIso, relabelRelabelCongrIso_orderIso,
       Iso.relabelSymm_orderIso, relabelCongrIso_orderIso, Iso.transport_orderIso,
