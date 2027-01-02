@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Model
 public import TauCeti.Geometry.Manifold.Morse.Basic
-import SymplecticGeometry.Analysis.Calculus.Morse.RealPart
+import SymplecticGeometry.Analysis.Calculus.Morse.RealPart.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.EventuallyEq
 import TauCeti.Analysis.Analytic.Inverse

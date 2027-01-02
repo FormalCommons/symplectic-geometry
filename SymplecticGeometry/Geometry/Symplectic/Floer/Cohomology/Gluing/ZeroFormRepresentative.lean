@@ -35,10 +35,11 @@ The components on the sphere cores and on the cylinder cores are components of `
 a relation of `η` with the read-backs `GluingParam.coreForm` and `GluingParam.cylinderCoreForm`
 of a one-form of the glued domain is one of these components, as
 `GluingParam.sphereCoreFormSeminorm_congr_coreForm` and
-`GluingParam.lpRestrictSeminorm_cylinderCore_eq_of_cylinderCoreForm` take it. As in
-`Gluing/ZeroRepresentative.lean`, `f i` carries the weight `e^{κ}` of the codomain, while the
-second of these lemmas reads the core without weight; two components with the same weighted
-relation still have the same seminorm, by `MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq`. On
+`MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq_subtype` take it. As in
+`Gluing/ZeroRepresentative.lean`, `f i` carries the weight `e^{κ}` of the codomain; on the core
+of a cylinder the weighted read-back is a function defined on the core only, so two components
+with the same weighted relation have the same seminorm, by
+`MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq_subtype`. On
 the necks and ends, `GluingParam.ae_eq_glueCylinderForm_zero_of_coreClass`
 (`Gluing/CylinderReadBack.lean`) turns the relation of
 `f i` with a one-form `ζ` of the glued domain, read in the class of the cylinder `i`, into the
