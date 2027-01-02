@@ -6,10 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Cylinder.W1p
+import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.LinearAlgebra.Basis.Fin
 import Mathlib.LinearAlgebra.Multilinear.Basis
+import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import SymplecticGeometry.Analysis.Sobolev.Strip.PeriodicDensity
+import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.TriangleInequality
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
+import TauCeti.Analysis.Sobolev.SmoothCutoff
 
 /-!
 # The Sobolev space `W^{k,p}` of the cylinder
@@ -51,6 +56,11 @@ the test sections in the `W^{k,p}` norm.
 * `Wkp.lowerOrderL_injective`, `Wkp.firstOrderL_injective`, `Wkp.toLpL_injective`: for `F`
   complete, an element of `W^{k,p}` is determined by its lower orders, by its `W^{1,p}` part
   and by its value.
+* `toLp_iteratedJet_mem_Wkp`: for `1 ≤ p < ∞`, a smooth map `ℝ × ℝ → F` of period one in `t`
+  whose iterated jet of order `k` is in `Lᵖ` of the strip defines an element of `Wkp F p k`, as
+  Tau Ceti's `TauCeti.CylinderSobolev.toLp_jet_mem_W1p` does for `k = 1`. For a smooth test
+  section and every `p` this is `iteratedJetLp_mem_Wkp`, since `iteratedJetLp` sends the section
+  to the class of its iterated jet (`iteratedJetLp_apply`).
 * `Wkp.denseRange_toLpL`: for `1 ≤ p < ∞`, the values of the elements of `W^{k,p}` are dense in
   `Lᵖ(ℝ × [0, 1], F)`, since they include the classes of the smooth test sections, which are
   dense by `TauCeti.StripSobolev.dense_contDiff_periodic_eventually_eq_zero`.
@@ -73,6 +83,11 @@ The definition of `smoothTestSection` and the periodicity of the derivatives in
 `TauCeti.StripSobolev.valueL_injective`.
 `Wkp.denseRange_toWkp` and `Wkp.induction` follow Tau Ceti's
 `TauCeti.StripSobolev.denseRange_toJetClosure` and `TauCeti.StripSobolev.jetClosure_induction`.
+`toLp_iteratedJet_mem_Wkp` follows Tau Ceti's proof of `TauCeti.CylinderSobolev.toLp_jet_mem_W1p`:
+the section is cut off by `φ (s / (n + 1))` for a bump function `φ` of `s`, and the cut-off jets
+converge in `Lᵖ`. Here the convergence of each order is Tau Ceti's
+`TauCeti.tendsto_eLpNorm_iteratedFDeriv_cutoff_sub`, with the cutoff `(s, t) ↦ φ s`, which depends
+on `s` only, so that the cut-off sections keep their period.
 Sobolev spaces on surfaces are treated in [McDuffSalamon2012, Appendix B].
 
 ## References
@@ -263,6 +278,12 @@ def iteratedJetLp : smoothTestSection F →ₗ[ℝ] Lp (IteratedJet F k) p strip
 variable {p k}
 
 omit [Fact (1 ≤ p)] in
+/-- The `Lᵖ` iterated jet of a smooth test section is the class of its iterated jet. -/
+theorem iteratedJetLp_apply (ξ : smoothTestSection F) :
+    iteratedJetLp p k ξ = (memLp_iteratedJet ξ.property k p).toLp (iteratedJet k (ξ : ℝ × ℝ → F)) :=
+  (rfl)
+
+omit [Fact (1 ≤ p)] in
 /-- The `Lᵖ` iterated jet of a smooth test section is represented by its iterated jet. -/
 theorem coeFn_iteratedJetLp (ξ : smoothTestSection F) :
     iteratedJetLp p k ξ =ᵐ[stripMeasure] iteratedJet k (ξ : ℝ × ℝ → F) :=
@@ -326,6 +347,56 @@ theorem induction {P : Wkp F p k → Prop} (hP : IsClosed {x | P x})
   (denseRange_toWkp F p k).induction_on x hP h
 
 end Wkp
+
+/-! ### Smooth sections with iterated jets in `Lᵖ` -/
+
+/-- **Smooth sections with `Lᵖ` iterated jets lie in `W^{k,p}`.** If a smooth map
+`ξ : ℝ × ℝ → F` of period one in `t` has its iterated jet `(ξ, Dξ, …, Dᵏξ)` in `Lᵖ` of the
+strip, `1 ≤ p < ∞`, the class of that jet lies in `Wkp F p k`, although `ξ` need not vanish for
+`|s|` large. This is the order-`k` analogue of Tau Ceti's
+`TauCeti.CylinderSobolev.toLp_jet_mem_W1p`. -/
+theorem toLp_iteratedJet_mem_Wkp (hpt : p ≠ ∞) (hξ : ContDiff ℝ (⊤ : ℕ∞) ξ)
+    (hper : ∀ s t, ξ (s, t + 1) = ξ (s, t)) (hj : MemLp (iteratedJet k ξ) p stripMeasure) :
+    hj.toLp (iteratedJet k ξ) ∈ Wkp F p k := by
+  -- The cut-off sections `φ (s / (n + 1)) ξ`, for a bump function `φ` equal to `1` for
+  -- `|s| ≤ 1` and to `0` for `|s| ≥ 2`, are smooth test sections.
+  let φ : ContDiffBump (0 : ℝ) := ⟨1, 2, one_pos, one_lt_two⟩
+  set χ : ℝ × ℝ → ℝ := φ ∘ ContinuousLinearMap.fst ℝ ℝ ℝ with hχ_def
+  have hχ : ContDiff ℝ (⊤ : ℕ∞) χ := φ.contDiff.comp (ContinuousLinearMap.fst ℝ ℝ ℝ).contDiff
+  have hχ1 : χ =ᶠ[𝓝 0] 1 := by
+    filter_upwards [(continuous_fst.continuousAt (x := (0 : ℝ × ℝ))).eventually
+      φ.eventuallyEq_one] with z hz
+    simpa [hχ_def] using hz
+  have hB (i : ℕ) : ∃ B, ∀ z, ‖iteratedFDeriv ℝ i χ z‖ ≤ B := by
+    obtain ⟨B, hB⟩ := ((φ.contDiff (n := i)).continuous_iteratedFDeriv
+      le_rfl).bounded_above_of_compact_support (φ.hasCompactSupport.iteratedFDeriv i)
+    exact ⟨B, fun z ↦ (Prod.norm_iteratedFDeriv_comp_fst (f := φ) z).trans_le (hB _)⟩
+  choose B hB using hB
+  set η : ℕ → ℝ × ℝ → F := fun n w ↦ χ (((n : ℝ) + 1)⁻¹ • w) • ξ w with hη
+  have hmem (n : ℕ) : η n ∈ smoothTestSection F := by
+    refine ⟨(hχ.comp (contDiff_const_smul _)).smul hξ, fun s t ↦ by simp [hη, hχ_def, hper],
+      2 * (n + 1), fun s t hs ↦ ?_⟩
+    have h0 : φ (((n : ℝ) + 1)⁻¹ * s) = 0 := by
+      refine φ.zero_of_le_dist ?_
+      rw [Real.dist_0_eq_abs, abs_mul, abs_inv, abs_of_pos (by positivity : (0 : ℝ) < n + 1)]
+      exact (le_inv_mul_iff₀ (by positivity)).2 (by rw [mul_comm]; exact hs)
+    simp [hη, hχ_def, h0]
+  -- Their iterated jets converge to that of `ξ` in `Lᵖ`, order by order.
+  refine (isClosed_Wkp F p k).mem_of_tendsto (b := atTop)
+    (f := fun n : ℕ ↦ iteratedJetLp p k ⟨_, hmem n⟩) ?_
+    (Eventually.of_forall fun n ↦ iteratedJetLp_mem_Wkp _)
+  rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
+  refine (tendsto_eLpNorm_sub_pi (f := fun n ↦ iteratedJet k (η n)) (Fact.out : 1 ≤ p)
+    (fun n ↦ (continuous_iteratedJet
+      (contDiff_of_mem_smoothTestSection (hmem n) k)).aestronglyMeasurable)
+    (continuous_iteratedJet (hξ.of_le (by exact_mod_cast le_top))).aestronglyMeasurable
+    fun j ↦ ?_).congr fun n ↦
+      eLpNorm_congr_ae (((coeFn_iteratedJetLp _).sub hj.coeFn_toLp).symm)
+  have hjk : (j : ℕ) ≤ k := Nat.lt_succ_iff.1 j.isLt
+  exact TauCeti.tendsto_eLpNorm_iteratedFDeriv_cutoff_sub hpt
+    (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop) (hχ.of_le (by simp)) hχ1
+    (fun i _ ↦ hB i) (hξ.of_le (by simp)) fun i hi ↦ by
+      simpa using (memLp_pi_iff.1 hj) ⟨i, by omega⟩
 
 /-! ### Maps on the fibres -/
 
