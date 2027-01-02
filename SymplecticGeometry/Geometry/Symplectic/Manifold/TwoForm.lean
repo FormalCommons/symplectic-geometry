@@ -51,6 +51,8 @@ a vector space.
   local diffeomorphism pulls a symplectic form back to a symplectic form, with no surjectivity.
 * `TauCeti.SmoothTwoForm.isSymplectic_of_subsingleton`: on a manifold modelled on a
   zero-dimensional space, every smooth two-form is symplectic.
+* `TauCeti.SmoothTwoForm.Tames.add`: the sum of two forms that tame an almost complex structure
+  tames it, the companion of Tau Ceti's `TauCeti.SmoothTwoForm.Tames.smul`.
 * `TauCeti.SymplecticForm.constSmooth_val_apply_pair`: at every point, the constant form
   `σ.constSmooth` takes the pair `![a, b]` to `σ a b`.
 * `TauCeti.SymplecticForm.fromTangentSpace_constSmooth_val_apply_pair`: the same for a pair of
@@ -124,6 +126,13 @@ theorem isSymplectic_of_subsingleton [Subsingleton E₀] (ω₀ : SmoothTwoForm 
     ω₀.IsSymplectic :=
   ⟨SmoothForm.isClosed_of_finrank_le (by rw [Module.finrank_zero_of_subsingleton]; omega) ω₀,
     isNondegenerate_of_subsingleton ω₀⟩
+
+/-- The sum of two smooth two-forms that tame a smooth almost complex structure `J` tames `J`. -/
+theorem Tames.add {σ τ : SmoothTwoForm I₀ M₀} {J : SmoothAlmostComplexStructure I₀ M₀}
+    (hσ : σ.Tames J) (hτ : τ.Tames J) : (σ + τ).Tames J :=
+  tames_iff.2 fun x v hv ↦ by
+    rw [SmoothBundleForm.eval₂_add]
+    exact add_pos (tames_iff.1 hσ x v hv) (tames_iff.1 hτ x v hv)
 
 section IsConstPullbackOn
 

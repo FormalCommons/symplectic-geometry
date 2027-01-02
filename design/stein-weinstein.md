@@ -21139,8 +21139,9 @@ does.
   and onto it, since its range is `ψ₀ ⁻¹' Iic 0`. The form of `ψ` is
   the pullback of `ω_ψ₀` along the inclusion, by
   `mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`
-  (`Weinstein/OfStein.lean`), which is that restriction for any
-  pseudoholomorphic map, with Tau Ceti's
+  (`DifferentialForm/Dolbeault/Potential.lean`), which is that
+  restriction for any pseudoholomorphic map between smooth almost
+  complex structures, with Tau Ceti's
   `isPseudoholomorphic_ofComplexManifold_subtype_val`, so the
   restriction of `ι` pulls it back to `σW°`. Then
   `IsSymplecticMap.isLocalDiffeomorphAt` (`σW°` is nondegenerate and

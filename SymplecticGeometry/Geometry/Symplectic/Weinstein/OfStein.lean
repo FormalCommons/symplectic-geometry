@@ -117,8 +117,9 @@ plurisubharmonic `φ = f ∘ e` on `N`.
   Weinstein structure `(ω_ψ, X, ψ)`; the perturbation is
   `SymplecticGeometry.IsSteinFunction.exists_isMorse`. This is the direction from Stein to
   Weinstein of Cieliebak–Eliashberg, §11.5 and Definition 11.15.
-* `SymplecticGeometry.mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`: for a
-  pseudoholomorphic map `h` and `φ = ψ ∘ h`, `h` pulls the form `ω_ψ` back to `ω_φ`.
+* `TauCeti.SmoothAlmostComplexStructure.mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp`
+  (in `Dolbeault/Potential.lean`): for a pseudoholomorphic map `h` and `φ = ψ ∘ h`, `h` pulls
+  the form `ω_ψ` back to `ω_φ`.
 * `SymplecticGeometry.mfderiv_dCLiouvilleField_of_eq_comp`: for a holomorphic map `h` and
   `φ = ψ ∘ h`, at a point where the complex derivative of `h` is bijective and `ψ` is strictly
   plurisubharmonic, `dh` carries the Liouville field of `φ` to that of `ψ`. That `φ` is then
@@ -672,26 +673,6 @@ section Naturality
 
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] [FiniteDimensional ℂ E']
   {N : Type*} [TopologicalSpace N] [ChartedSpace E' N] [IsManifold 𝓘(ℂ, E') ∞ N] {h : M → N}
-
-omit [FiniteDimensional ℂ E] [FiniteDimensional ℂ E'] in
-/-- **The form `ω_φ` is natural under holomorphic maps.** For a smooth pseudoholomorphic map
-`h : M → N` of complex manifolds and `φ = ψ ∘ h`, the pullback by `h` of the form
-`ω_ψ = d(-dψ ∘ J)` of `ψ` is the form `ω_φ` of `φ`. -/
-theorem mpullback_mextDerivₗ_covectorComplexStructure_of_eq_comp
-    (hh : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E') ∞ h)
-    (hhol : IsPseudoholomorphic (ofComplexManifold E M) (ofComplexManifold E' N) h)
-    {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} {ψ : C^∞⟮𝓘(ℝ, E'), N; ℝ⟯} (hφ : ⇑φ = ψ ∘ h) :
-    SmoothForm.mpullback h hh (mextDerivₗ 𝓘(ℝ, E') 1
-      ((ofComplexManifold E' N).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E') 0 (SmoothForm.ofFunction ψ)))) =
-      mextDerivₗ 𝓘(ℝ, E) 1 ((ofComplexManifold E M).covectorComplexStructure
-        (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))) := by
-  -- `h^* ψ = φ` as `0`-forms, so `h^* ω_ψ = ω_φ` by the naturality of `potentialForm`.
-  have hψφ : SmoothForm.mpullback h hh (SmoothForm.ofFunction ψ) = SmoothForm.ofFunction φ := by
-    ext1
-    simp [TauCeti.mpullback_ofFunction, hφ]
-  rw [← four_smul_potentialForm, ← four_smul_potentialForm, SmoothForm.mpullback_smul,
-    mpullback_potentialForm hh hhol, hψφ]
 
 /-- **The Liouville field is natural under local biholomorphisms.** Let `h : M → N` be a
 holomorphic map of complex manifolds, and `φ = ψ ∘ h`. At a point `x` where `ψ` is strictly
