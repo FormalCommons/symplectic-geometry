@@ -292,11 +292,11 @@ def sphereNodeEndForm (hρ₀ : 0 < ρ₀) (hrtop : r ≠ (∞ : ℝ≥0∞))
     mem_endFormSpace_iff.2 <| ne_top_of_le_ne_top ENNReal.ofReal_ne_top <|
       (exists_endFormENorm_sphereNodeDiscForm_le hρ₀ hrtop hdom hT).choose_spec.2 _⟩
   map_add' η η' := Subtype.ext <| funext fun q ↦ by
-    simp only [SobolevFormProduct.snd_add, Pi.add_apply, map_add, ContinuousLinearMap.add_comp,
-      Submodule.coe_add]
+    simp only [SobolevFormProduct.snd_add, SphereFormProduct.add_apply, Pi.add_apply, map_add,
+      ContinuousLinearMap.add_comp, Submodule.coe_add]
   map_smul' c η := Subtype.ext <| funext fun q ↦ by
-    simp only [SobolevFormProduct.snd_smul, Pi.smul_apply, map_smul,
-      ContinuousLinearMap.smul_comp, Submodule.coe_smul, RingHom.id_apply]
+    simp only [SobolevFormProduct.snd_smul, SphereFormProduct.smul_apply, Pi.smul_apply,
+      map_smul, ContinuousLinearMap.smul_comp, Submodule.coe_smul, RingHom.id_apply]
 
 /-- The end component of `η` is the pull-back along the neck coordinates of the framed disc form
 of `η.2 a`. -/
