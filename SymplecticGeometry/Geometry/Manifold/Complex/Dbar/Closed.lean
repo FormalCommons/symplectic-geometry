@@ -52,7 +52,8 @@ null sets, has closed convex sublevel sets by Tau Ceti's
 `TauCeti.lowerSemicontinuous_lintegral_ofReal_comp_Lp` and
 `TauCeti.convex_setOf_lintegral_ofReal_comp_Lp_le`. These sets decrease, so they have a common
 point, and monotone convergence gives the bound for the supremum of the `e^{-φ m}`. The proof
-adapts that of `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`.
+adapts that of `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`. It takes the place of
+Hörmander's passage to the limit of the weights by a weakly convergent subsequence (§5.2).
 
 ## Main results
 
@@ -71,7 +72,7 @@ adapts that of `SymplecticGeometry.exists_norm_le_hasWeakDbarOn_iUnion`.
 
 * [J.-P. Demailly, *Complex Analytic and Differential Geometry*][Demailly2012], Chapter VIII.
 * L. Hörmander, *An Introduction to Complex Analysis in Several Variables*, 3rd ed.,
-  North-Holland, 1990, Chapter IV.
+  North-Holland, 1990, Chapter IV and §5.2.
 -/
 
 public section
@@ -254,7 +255,8 @@ theorem exists_norm_le_hasWeakDbarOn_iUnion (hΩ : IsOpen Ω) {ψ : M → ℝ}
 /-- **Solutions for a decreasing sequence of weights.** Let `Ω` be open and `φ m` weights
 continuous on `Ω` with `φ 0 ≥ φ 1 ≥ ⋯` on `Ω`. If for every `m` some function `u`, almost
 everywhere strongly measurable on `Ω`, solves `∂̄u = f` weakly on `Ω` with
-`∫_Ω |u|² e^{-φ m} ≤ K`, then some `u` solves it with `∫_Ω |u|² sup_m e^{-φ m} ≤ K`, hence with
+`∫_Ω |u|² e^{-φ m} ≤ K`, then some `u`, almost everywhere strongly measurable on `Ω`, solves it
+with `∫_Ω |u|² sup_m e^{-φ m} ≤ K`, hence with
 `∫_Ω |u|² e^{-φ m} ≤ K` for every `m`. The integrals are lower Lebesgue integrals, and `K` may
 be `∞`. -/
 theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M → ℝ}
@@ -263,8 +265,8 @@ theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M
     (h : ∀ m, ∃ u : M → ℂ, AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) ∧
       HasWeakDbarOn Ω u f ∧ ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x))
         ∂riemannianVolume 𝓘(ℝ, E) M ≤ K) :
-    ∃ u : M → ℂ, HasWeakDbarOn Ω u f ∧
-      ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ⨆ m, ENNReal.ofReal (Real.exp (-φ m x))
+    ∃ u : M → ℂ, AEStronglyMeasurable u ((riemannianVolume 𝓘(ℝ, E) M).restrict Ω) ∧
+      HasWeakDbarOn Ω u f ∧ ∫⁻ x in Ω, ‖u x‖ₑ ^ 2 * ⨆ m, ENNReal.ofReal (Real.exp (-φ m x))
         ∂riemannianVolume 𝓘(ℝ, E) M ≤ K := by
   set μ := riemannianVolume 𝓘(ℝ, E) M
   have hφm (m : ℕ) : AEMeasurable (φ m) (μ.restrict Ω) := (hφ m).aemeasurable hΩ.measurableSet
@@ -274,15 +276,17 @@ theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M
     rw [lintegral_weightedRestrict (hφm m)]
     refine lintegral_congr fun x ↦ ?_
     rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm, mul_comm]
+  -- The factors `e^{-φ m}` increase with `m` on `Ω`.
+  have hexp (x : M) (hx : x ∈ Ω) : Monotone fun m ↦ ENNReal.ofReal (Real.exp (-φ m x)) :=
+    fun _ _ hm ↦ ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg (hanti x hx hm)))
   have hle {m m' : ℕ} (hm : m ≤ m') (g : M → ℂ) :
       ∫⁻ x in Ω, ‖g x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x)) ∂μ ≤
         ∫⁻ x in Ω, ‖g x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m' x)) ∂μ :=
-    setLIntegral_mono' hΩ.measurableSet fun x hx ↦ mul_le_mul_right
-      (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (neg_le_neg (hanti x hx hm)))) _
+    setLIntegral_mono' hΩ.measurableSet fun x hx ↦ mul_le_mul_right (hexp x hx hm) _
   -- If `K = ∞`, a solution for the weight `φ 0` does.
   by_cases hK : K = (∞ : ℝ≥0∞)
-  · obtain ⟨u, -, hu, -⟩ := h 0
-    exact ⟨u, hu, hK ▸ le_top⟩
+  · obtain ⟨u, hum, hu, -⟩ := h 0
+    exact ⟨u, hum, hu, hK ▸ le_top⟩
   -- Otherwise the solutions with the bound for `φ m`, in the weighted `L²` space of weight
   -- `φ 0`, are nested, closed, convex and bounded, so they meet.
   let : InnerProductSpace ℝ (Lp ℂ 2 (μ.weightedRestrict Ω (φ 0))) :=
@@ -301,15 +305,10 @@ theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M
   have hne (m : ℕ) : (S m).Nonempty := by
     obtain ⟨u, hum, hu, hub⟩ := h m
     have hu0 := (hle (Nat.zero_le m) u).trans hub
-    have hmem : MemLp u 2 (μ.weightedRestrict Ω (φ 0)) := by
-      have hae := hum.mono_ac (weightedRestrict_absolutelyContinuous (ψ := φ 0))
-      have h2 : eLpNorm u 2 (μ.weightedRestrict Ω (φ 0)) ^ 2 ≤ K := by
-        rw [eLpNorm_two_sq_eq_lintegral hae]
-        simp_rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
-        exact (hI 0 u).trans_le hu0
-      refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
-        (lt_top_iff_ne_top.2 fun htop ↦ hK (top_le_iff.1 ?_))
-      rwa [htop, ENNReal.top_pow two_ne_zero] at h2
+    have hmem : MemLp u 2 (μ.weightedRestrict Ω (φ 0)) :=
+      (memLp_two_and_eLpNorm_le_of_lintegral_sq_le
+        (hum.mono_ac weightedRestrict_absolutelyContinuous) (Real.sqrt_nonneg K.toReal)
+        (by rwa [Real.sq_sqrt ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hK, hI])).1
     have hv := (ae_weightedRestrict_iff (hφm 0)).1 hmem.coeFn_toLp
     refine ⟨hmem.toLp, (hS m _).2 ⟨?_, hu.congr_ae hΩ hv (ae_of_all _ fun _ ↦ rfl)⟩⟩
     exact (lintegral_congr_ae (hv.mono fun x hx ↦ by rw [hx])).trans_le hub
@@ -331,16 +330,15 @@ theorem exists_hasWeakDbarOn_lintegral_iSup_le (hΩ : IsOpen Ω) {φ : ℕ → M
   -- The common class `v` has the bound for every `φ m`, hence, by monotone convergence, for
   -- their supremum.
   have hvm (m : ℕ) := (hS m v).1 (mem_iInter.1 hv m)
-  refine ⟨v, (hvm 0).2, ?_⟩
+  have hvae : AEStronglyMeasurable (v : M → ℂ) (μ.restrict Ω) :=
+    (Lp.aestronglyMeasurable v).mono_ac (absolutelyContinuous_weightedRestrict (hφm 0))
+  refine ⟨v, hvae, (hvm 0).2, ?_⟩
   have hmeas (m : ℕ) : AEMeasurable
       (fun x ↦ ‖v x‖ₑ ^ 2 * ENNReal.ofReal (Real.exp (-φ m x))) (μ.restrict Ω) :=
-    (((Lp.aestronglyMeasurable v).mono_ac
-      (absolutelyContinuous_weightedRestrict (hφm 0))).eNorm.pow_const 2).mul
-      (hφm m).neg.exp.ennreal_ofReal
+    (hvae.eNorm.pow_const 2).mul (hφm m).neg.exp.ennreal_ofReal
   simp_rw [ENNReal.mul_iSup]
   rw [lintegral_iSup' hmeas ((ae_restrict_mem hΩ.measurableSet).mono fun x hx m m' hm ↦
-    mul_le_mul_right (ENNReal.ofReal_le_ofReal
-      (Real.exp_le_exp.2 (neg_le_neg (hanti x hx hm)))) _)]
+    mul_le_mul_right (hexp x hx hm) _)]
   exact iSup_le fun m ↦ (hvm m).1
 
 end WeakDbar
