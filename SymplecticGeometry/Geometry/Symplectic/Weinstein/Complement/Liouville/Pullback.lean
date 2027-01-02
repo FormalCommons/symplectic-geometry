@@ -38,9 +38,10 @@ The proof: `ι_{X'} σ = λ'` by the definition of `X'` and `dλ' = σ` on `nonz
 of `Φ` are integral curves of `X'` (`isMIntegralCurveOn_correctedLiouvilleField_radialMap`) on
 an interval `(a, T)` around `0` and `t`, since `ρ` decreases, so the Liouville scaling
 `TauCeti.mpullback_apply_eq_symplectization_of_isMIntegralCurveOn` writes `Φ^* λ'` as `e^t`
-times the pull-back of `λ'` to the slice `t = 0`. That slice is `ι` on `∂W`, and `ι` pulls
-`λ' = ι_{X'} σ` back to `ι_Y σ_W` (Tau Ceti's `mpullback_interior`), whose restriction to `∂W` is
-`-α`. Taking exterior derivatives near `(t, x)` gives the statement for `σ`.
+times the pull-back of `λ'` to the slice `t = 0`. That slice is `ι` on `∂W`. As `ι` pulls `σ`
+back to `σ_W` and carries `Y` to `X'`, it pulls `λ' = ι_{X'} σ` back along `∂W` to `-α`
+(`SymplecticGeometry.fillingContactForm_eq_neg_mpullback_interiorₗ`). Taking exterior
+derivatives near `(t, x)` gives the statement for `σ`.
 
 With this, the diffeomorphism `Ψ' = truncationInteriorDiffeomorph` from the charted interior of
 the truncation `W' = {completionHeight ≤ T}` onto `nonzeroOpens hs` is symplectic, for the
@@ -289,12 +290,10 @@ theorem mpullback_radialMap_correctedPrimitive
   have hpull : SmoothForm.mpullback (ι ∘ Subtype.val)
       (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) β =
       -fillingContactForm σW hW.fieldSection := by
-    rw [← SmoothForm.mpullback_mpullback Subtype.val ι
-      (isSmoothEmbedding_subtypeVal_boundary W).contMDiff hι, fillingContactForm_def, neg_neg]
+    rw [fillingContactForm_eq_neg_mpullback_interiorₗ hι hισ (X' := X') fun p ↦ by
+        rw [IsStrongFilling.coe_fieldSection, hιY], neg_neg]
     congr 1
-    rw [SmoothForm.mpullback_eq_iff, ← hβ, SmoothTwoForm.coe_interiorₗ,
-      mpullback_interior _ _ _ _ hιY, (SmoothForm.mpullback_eq_iff hι).1 hισ]
-    rw [IsStrongFilling.coe_fieldSection]
+    exact Subtype.ext (by rw [SmoothTwoForm.coe_interiorₗ, hβ])
   rw [SmoothForm.mpullback_congr hΦ₀
     (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hslice, hpull]
 
