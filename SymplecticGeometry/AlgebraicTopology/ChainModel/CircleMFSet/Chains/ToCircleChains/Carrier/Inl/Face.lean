@@ -253,8 +253,8 @@ variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Ci
 /-- **The chain $c_g$ on a face of a generator.** For the standard simplicial circle MF-set
 `simplicial hE`, let `g` be a generator of degree `n + 1`, with index a singular simplex `f` of
 `E/S¹` and an equivariant map `σ` over it, and `i` a vertex of $\Delta^{n+1}$, with face
-generator `g ∘ dⁱ`: the index `f ∘ dⁱ` and the restriction of `σ` to the face opposite to `i`,
-cast along `MFSet.singular_faceIdx_simplexFacet`. The push-forward along `dⁱ` of the chain
+generator `g ∘ dⁱ`: the index `f ∘ dⁱ` and the face `MFSet.Family.singularFacet _ f σ i` of `σ`
+opposite to `i`. The push-forward along `dⁱ` of the chain
 `radialThomCapFundamentalChain` of `g ∘ dⁱ` is `radialThomCapChain P e σ R n` (the one of `g`)
 applied to the push-forward of the fundamental chain `totalFundamentalChain τ hτ R w (f ∘ dⁱ)`
 along the face map of total cells `MFSet.cellFaceMap` of `(simplicial hE).toMFSet` at
@@ -273,11 +273,7 @@ theorem singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain
           (TopCat.ofHom (PLCell.simplexFacetIncl i)) (Set.mapsTo_empty _ _))
         (ModuleCat.of R R)).f n
         (radialThomCapFundamentalChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
-          (_root_.cast
-            (congrArg ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
-              (MFSet.singular_faceIdx_simplexFacet f i))
-            (((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).res
-              ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) σ))) =
+          (MFSet.Family.singularFacet _ f σ i)) =
       radialThomCapChain P e σ R n
         (((singularChains R).map (TopCat.ofHom
           (X := TopCat.of
@@ -300,7 +296,7 @@ theorem singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain
     -- `(simplicial hE).base` is `MFSet.singular (E ⧸ Circle)` by definition (`simplicial_base`).
     congrArg (fun g => TopPair.ofSubsetMap (TopCat.ofHom g) (Set.mapsTo_empty _ _))
       (MFSet.singular_cellFaceMap_comp_eqToHom_simplexFacet f i).symm
-  rw [hpair, radialThomCapFundamentalChain_def]
+  rw [hpair, radialThomCapFundamentalChain_def, MFSet.Family.singularFacet_def]
   exact singularChainComplexMap_radialThomCapChain_cast P e σ R _
     (MFSet.singular_faceIdx_simplexFacet f i) n _
 
