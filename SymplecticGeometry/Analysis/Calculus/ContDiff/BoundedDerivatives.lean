@@ -26,7 +26,8 @@ derivatives of each order are bounded. This file adds three ways to produce its 
   `ContinuousLinearMap.mem_smoothBoundedDerivatives_of_bilinear`.
 * `TauCeti.mem_smoothBoundedDerivatives_of_hasCompactSupport_fderiv`: a smooth bounded map whose
   derivative has compact support; its derivatives of positive order are those of a smooth map of
-  compact support.
+  compact support, which Mathlib's `HasCompactSupport.exists_bound_iteratedFDeriv`
+  bounds.
 * `TauCeti.mem_smoothBoundedDerivatives_of_eventually_eq`: a smooth map on `ℝ` that is constant
   near `-∞` and near `+∞`, such as the derivative of a function of constant slope at each end.
 -/
@@ -69,10 +70,8 @@ theorem mem_smoothBoundedDerivatives_of_hasCompactSupport_fderiv {f : E → F}
   refine (mem_smoothBoundedDerivatives 𝕜 E F).2 ⟨hf, fun m ↦ ?_⟩
   rcases m with _ | m
   · simpa only [norm_iteratedFDeriv_zero] using hb
-  · have hf' : ContDiff 𝕜 ∞ (fderiv 𝕜 f) := hf.fderiv_right (by simp)
-    obtain ⟨C, hC⟩ := (hf'.continuous_iteratedFDeriv (m := m) (by simp)).norm
-      |>.bddAbove_range_of_hasCompactSupport (hc.iteratedFDeriv m).norm
-    exact ⟨C, fun x ↦ by simpa only [norm_iteratedFDeriv_fderiv] using hC ⟨x, rfl⟩⟩
+  · obtain ⟨C, -, hC⟩ := hc.exists_bound_iteratedFDeriv (hf.fderiv_right (by simp)) m
+    exact ⟨C, fun x ↦ by simpa only [norm_iteratedFDeriv_fderiv] using hC m le_rfl x⟩
 
 /-- A smooth map on `ℝ` that is constant near `-∞` and constant near `+∞` has bounded derivatives
 of every order: it is bounded, and its derivative vanishes off a compact interval. -/

@@ -19,13 +19,13 @@ field `Φ.weightedCoeff κ = Φ.frameCoeff - κ' ∘ fst • fst` for an admissi
 
 ## Main results
 
-* `ThickenedTrajectory.IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives`: the derivative of
-  an admissible weight has bounded derivatives of every order, since it is smooth and constant
-  near each end (`TauCeti.mem_smoothBoundedDerivatives_of_eventually_eq`).
 * `CylinderFrame.weightedCoeff_mem_smoothBoundedDerivatives`: if the coefficient field of a frame
   has bounded derivatives of every order, so has its weighted coefficient field, for a weight whose
   derivative has them. The correction term `z ↦ κ'(s) • fst` is a scalar function with bounded
-  derivatives times a fixed operator (`TauCeti.smul_const_mem_smoothBoundedDerivatives`).
+  derivatives times a fixed operator (`TauCeti.smul_const_mem_smoothBoundedDerivatives`). An
+  admissible weight satisfies the hypothesis on its derivative, by
+  `ThickenedTrajectory.IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives` in
+  `Weighted/Basic.lean`.
 
 ## References
 
@@ -35,7 +35,7 @@ field `Φ.weightedCoeff κ = Φ.frameCoeff - κ' ∘ fst • fst` for an admissi
 
 public section
 
-open Filter TauCeti
+open TauCeti
 
 namespace SymplecticGeometry
 
@@ -57,23 +57,14 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   {x : ThickenedTrajectory σ p q β h 𝔰 A}
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
 
-/-- **The derivative of an admissible weight has bounded derivatives of every order**: it is
-smooth, and equal to `-δ` near `-∞` and to `δ` near `+∞`. -/
-theorem IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives {Φ : ∀ i, x.CylinderFrame i F}
-    {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) :
-    deriv κ ∈ smoothBoundedDerivatives ℝ ℝ ℝ := by
-  obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  exact mem_smoothBoundedDerivatives_of_eventually_eq (contDiff_infty_iff_deriv.1 h.contDiff).2
-    (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
-    (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
-
 namespace CylinderFrame
 
 variable {i : Fin (x.domain.length + 1)} (Φ : x.CylinderFrame i F)
 
 /-- **The weighted coefficient field has bounded derivatives of every order** when the
 coefficient field of the frame has them and the derivative of the weight has them, as it does for
-an admissible weight (`IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives`). -/
+an admissible weight (`IsAdmissibleWeight.deriv_mem_smoothBoundedDerivatives` in
+`Weighted/Basic.lean`). -/
 theorem weightedCoeff_mem_smoothBoundedDerivatives {κ : ℝ → ℝ}
     (hΦ : Φ.frameCoeff ∈ smoothBoundedDerivatives ℝ (ℝ × ℝ) (F × F × F →L[ℝ] F))
     (hκ : deriv κ ∈ smoothBoundedDerivatives ℝ ℝ ℝ) :
