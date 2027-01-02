@@ -114,12 +114,11 @@ theorem regZeroSetOverlapSliceMap_pullback_regLocusOrientationSheafBoundaryMap_e
         (𝒜.regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint h)).hom.app _ ≫
       (Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
-            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
-              Set (𝒜.regZeroSet I))))).map
+          (Sheaf.pullback (ModuleCat.{w} k) ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+            (𝒜.footprintInter I J)).ofHomVal).map
             (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I) ≫
           (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app _) ≫
+            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm).app _) ≫
       (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
         (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)).app _ := by
   let := 𝒜.regLocusChartedSpace I
@@ -133,7 +132,7 @@ theorem regZeroSetOverlapSliceMap_pullback_regLocusOrientationSheafBoundaryMap_e
   congr 1
   -- paste the squares of `ι_P` and of the inclusions `P → Z_I → X_I^reg` into one square
   have hQ := Sheaf.pullbackPushforwardBaseChange_comp_app (ModuleCat.{w} k)
-    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm
     (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)
     (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
       (modelWithCornersHalfSpaceOrSelf
@@ -155,9 +154,9 @@ theorem regZeroSetOverlapSliceMap_pullback_regLocusOrientationSheafBoundaryMap_e
     (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap h).symm
     (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h)
     (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)
-    (show (ofHom (ContinuousMap.subtypeVal _) ≫ ofHom (ContinuousMap.subtypeVal _)) ≫ _ = _ from
+    (show (Opens.ofHomVal _ ≫ ofHom (ContinuousMap.subtypeVal _)) ≫ _ = _ from
       by rw [Category.assoc, 𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I,
-        reassoc_of% (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm])
+        reassoc_of% (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm])
     (𝒜.regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint h).symm
     (regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint
       𝒜.boundaryAtlas.toImplicitAtlasWithBoundary
@@ -182,36 +181,31 @@ boundary map followed by the same base change morphism, then the move of the twi
 `ι_P_*`, and `ι_P_*` of the move of the twist past the pullback along `P' → Z'_I`. -/
 theorem pullbackSheafComposeIso_inv_app_comp_regZeroSetOrientationSheafBoundaryMap
     (I J : Finset A) :
-    (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom (ContinuousMap.subtypeVal
-        ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
-          Set (𝒜.regZeroSet I))))).inv.app (𝒜.regZeroSetOrientationSheaf k I) ≫
-      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
-        ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
-          Set (𝒜.regZeroSet I))))).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
+    (Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+      (𝒜.footprintInter I J)).ofHomVal).inv.app (𝒜.regZeroSetOrientationSheaf k I) ≫
+      (Sheaf.pullback (ModuleCat.{w} k) ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+        (𝒜.footprintInter I J)).ofHomVal).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
       (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-        (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app
+        (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm).app
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I) =
     (sheafCompose _ 𝕆ₑ[k, E] I).map
-        ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
-          ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
-            Set (𝒜.regZeroSet I))))).map (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I) ≫
+        ((Sheaf.pullback (ModuleCat.{w} k) ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+          (𝒜.footprintInter I J)).ofHomVal).map
+            (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I) ≫
           (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app
+            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm).app
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) ≫
       (Sheaf.pushforwardSheafComposeIso 𝕆ₑ[k, E] I
         (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I) _).hom ≫
       (Sheaf.pushforward (ModuleCat.{w} k) (𝒜.regZeroSetOverlapBoundaryAtlasInclusion J I)).map
-        ((Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I (ofHom (ContinuousMap.subtypeVal
-          ((Opens.map
-            (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))).obj
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J) :
-            Set (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I))))).inv.app
+        ((Sheaf.pullbackSheafComposeIso 𝕆ₑ[k, E] I ((Opens.map (ofHom
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter I J)).ofHomVal).inv.app
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) := by
   rw [regZeroSetOrientationSheafBoundaryMap_def, Functor.map_comp, Category.assoc,
     Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app,
     Functor.map_comp, Category.assoc]
-  rfl
 
 open SymplecticGeometry.IsNormalCoordinate in
 /-- **The boundary map of the slice `Y_IJ` on the zeros above `V_I ∩ V_J`**, for `I ⊆ J` where
@@ -323,12 +317,11 @@ theorem regZeroSetOverlapSliceOrientationIso_hom_comp_regZeroSetOrientationSheaf
     {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     (𝒜.regZeroSetOverlapSliceOrientationIso k h).hom ≫
         (Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)).map
-          ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
-            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
-              Set (𝒜.regZeroSet I))))).map
+          ((Sheaf.pullback (ModuleCat.{w} k) ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
+            (𝒜.footprintInter I J)).ofHomVal).map
             (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
           (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm).app _) ≫
+            (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm).app _) ≫
         (Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
           (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)).app _ =
       𝒜.regZeroSetOverlapSliceOrientationSheafBoundaryMap k h hf ≫
@@ -484,21 +477,21 @@ theorem isHom_regZeroSetOverlapSliceOrientationSheafBoundaryMap {I J : Finset A}
   have h1 := 𝒜.isHom_regZeroSetOverlapSliceOrientationIso_hom k h
   have hBCP := EquivariantStructure.IsHom.pullbackPushforwardBaseChange_app
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure k I)
-    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal J I).symm
+    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal J I).symm
     (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction I)
-    (𝒜.ofHom_subtypeVal_regZeroSetOverlapAct J I)
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct J I)
+    (𝒜.ofHomVal_regZeroSetOverlapAct J I)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHomVal_regZeroSetOverlapAct J I)
     (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)
-  have hR := (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I).restrict _
+  have hR := (𝒜.isHom_regZeroSetOrientationSheafBoundaryMap k I).restrictOpen _
     (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)
-  rw [EquivariantStructure.restrict_def, EquivariantStructure.restrict_def] at hR
-  rw [EquivariantStructure.restrict_def] at h1
+  rw [EquivariantStructure.restrictOpen_def, EquivariantStructure.restrictOpen_def] at hR
+  rw [EquivariantStructure.restrictOpen_def] at h1
   have h2 := ((hR.comp hBCP).comap (Finset.restrict₂MonoidHom Γ h)).pullback _
     (𝒜.regZeroSetOverlapHom_restrictAction h)
   have h3 := EquivariantStructure.IsHom.comap_pullbackPushforwardBaseChange_app
     ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
       k I).pullback _
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct J I))
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHomVal_regZeroSetOverlapAct J I))
     (Finset.restrict₂MonoidHom Γ h)
     (𝒜.regZeroSetOverlapHom_comp_regZeroSetOverlapBoundaryAtlasInclusion h)
     (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)
@@ -508,7 +501,7 @@ theorem isHom_regZeroSetOverlapSliceOrientationSheafBoundaryMap {I J : Finset A}
   have h4 := (isHom_regZeroSetOverlapSliceOrientationIso_hom
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary
     k h).inv.pushforward _ (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction I J)
-  rw [EquivariantStructure.restrict_def] at h4
+  rw [EquivariantStructure.restrictOpen_def] at h4
   exact h1.comp (h2.comp (h3.comp h4))
 
 end TauCeti.ImplicitAtlasWithBoundary

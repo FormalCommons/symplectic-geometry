@@ -27,7 +27,7 @@ same space of `𝒜'`. For `I ⊆ J`, `L = L_(I,J)` and `P = L_(J,I)` are the sp
   `regZeroSetBoundaryAtlasInclusion J : Z'_J → Z_J`. It is `ι_L` for the pair `(I, J)` and `ι_P`
   for the pair `(J, I)`. It is an embedding
   (`isEmbedding_regZeroSetOverlapBoundaryAtlasInclusion`), commutes with the inclusions into the
-  regular zero sets (`regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal`), and is
+  regular zero sets (`regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal`), and is
   equivariant for the actions of `Γ_J`
   (`regZeroSetOverlapBoundaryAtlasInclusion_restrictAction`).
 * `regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapInclusion`: for `I ⊆ J`, `ι_L`
@@ -128,19 +128,15 @@ theorem isEmbedding_regZeroSetOverlapBoundaryAtlasInclusion (I J : Finset A) :
 /-- **The square of inclusions into the regular zero sets**: the inclusion
 `regZeroSetOverlapBoundaryAtlasInclusion I J` followed by the inclusion `L_(I,J) → Z_J` is the
 inclusion `L'_(I,J) → Z'_J` followed by `regZeroSetBoundaryAtlasInclusion J`. -/
-theorem regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal (I J : Finset A) :
+theorem regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHomVal (I J : Finset A) :
     𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J ≫
-        ofHom (ContinuousMap.subtypeVal
-          ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :
-            Set (𝒜.regZeroSet J))) =
-      ofHom (ContinuousMap.subtypeVal
-          ((Opens.map
-            (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J))).obj
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter J I) :
-            Set (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet J))) ≫
+        ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I)).ofHomVal =
+      ((Opens.map (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J))).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintInter J I)).ofHomVal ≫
         ofHom (𝒜.regZeroSetBoundaryAtlasInclusion J) := by
-  rw [regZeroSetOverlapBoundaryAtlasInclusion_def, ← ofHom_comp, ← ofHom_comp,
-    ContinuousMap.subtypeVal_comp_restrictMapsTo]
+  refine ConcreteCategory.hom_ext _ _ fun z ↦ ?_
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom]
+  exact 𝒜.coe_regZeroSetOverlapBoundaryAtlasInclusion_apply I J z
 
 /-- **The inclusion of the zeros above `V_I ∩ V_J` is equivariant**: it intertwines the actions
 `regZeroSetOverlapAct I J` of `g ∈ Γ_J` on `L'_(I,J)` and on `L_(I,J)`, as
@@ -153,9 +149,10 @@ theorem regZeroSetOverlapBoundaryAtlasInclusion_restrictAction (I J : Finset A)
     𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapAct I J g z) =
       𝒜.regZeroSetOverlapAct I J g (𝒜.regZeroSetOverlapBoundaryAtlasInclusion I J z) :=
-  restrictAction_comp_apply_of_comm (π := MonoidHom.id _)
-    (𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction J) _ _
-    (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_ofHom_subtypeVal I J).symm g z
+  Subtype.ext <| by
+    rw [coe_regZeroSetOverlapBoundaryAtlasInclusion_apply, Opens.restrictAction_apply_coe,
+      Opens.restrictAction_apply_coe, coe_regZeroSetOverlapBoundaryAtlasInclusion_apply]
+    exact 𝒜.regZeroSetBoundaryAtlasInclusion_restrictAction J g z
 
 end Inclusion
 
