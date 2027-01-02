@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import SymplecticGeometry.Topology.Category.TopCat.Invariant
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.Topology.Homeomorph.Congr
 
 /-!
