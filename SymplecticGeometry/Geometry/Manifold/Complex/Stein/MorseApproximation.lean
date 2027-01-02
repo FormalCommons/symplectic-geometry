@@ -17,8 +17,10 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Morse.FixedCriticalPoints
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.Complex.Stein.Interpolation
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.Immersion.Family
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Algebra.Ring.InjectiveAffine
 
 /-!
 # Holomorphic approximation with Morse real part on a Stein manifold
@@ -57,9 +59,9 @@ The proof has three steps.
    `h` with distinct values and vanishing derivative at them, so that they stay critical points
    of the real part `φ + t ψ` of `g₀ + t h` for every real `t`. For `t` small, no other
    critical point appears in `K`, and these stay nondegenerate
-   (`TauCeti.eventually_forall_mem_criticalPoints_add_smul_imp_mem`). The values
-   `g₀ p + t h p` at two of these points agree for at most one `t`, so a small `t ≠ 0` separates
-   them all.
+   (`TauCeti.eventually_forall_mem_criticalPoints_add_smul_imp_mem`). Since `h` is injective on
+   these points, a small `t ≠ 0` makes the values `g₀ p + t h p` distinct
+   (`TauCeti.eventually_nhdsNE_injective_add_mul`).
 
 The first step starts as Tau Ceti's proof of the private `exists_coordinate_family`
 (`TauCeti/Geometry/Manifold/Complex/Stein/Exhaustion.lean`) does, with a compact set in place of an
@@ -248,10 +250,10 @@ theorem exists_mdifferentiable_near_isMorseOn [TauCeti.IsSteinManifold 𝓘(ℂ,
       (mdifferentiableAt_iff_differentiableAt.1
         ((hφ _).comp z (mdifferentiableAt_symm_of_mem_maximalAtlas (he k) hz)))
         |>.differentiableWithinAt
-    have hz : e k x ∈ (e k).target := (e k).map_source (hCe k hx)
     have hdx (φ : M → ℂ) (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ) :
         DifferentiableAt ℂ (φ ∘ (e k).symm) (e k x) :=
-      (hdiff φ hφ).differentiableAt ((e k).open_target.mem_nhds hz)
+      ((hφ.contMDiff (n := 1) x).contDiffAt_comp_symm_of_mem_maximalAtlas (he k)
+        (hCe k hx)).differentiableAt one_ne_zero
     rw [← fderiv_sub (hdx g hg) (hdx f hf)]
     refine (hB k (g ∘ (e k).symm - f ∘ (e k).symm) η ?_ (fun z hz ↦ ?_) (e k x)
       (mem_image_of_mem _ hx)).trans_lt (hBη k)
@@ -261,19 +263,6 @@ theorem exists_mdifferentiable_near_isMorseOn [TauCeti.IsSteinManifold 𝓘(ℂ,
         (mem_image_of_mem _ (thickening_subset_cthickening _ _ hz))))).le
   · -- The real part of a holomorphic function is smooth.
     exact (Complex.reCLM.contMDiff.comp hg.contMDiff_real).contMDiffOn
-
-/-- The derivative of a holomorphic function, read in a holomorphic chart `e`, is continuous at
-every point of the source of `e`. -/
-theorem _root_.MDifferentiable.continuousAt_fderiv_comp_symm {φ : M → ℂ}
-    (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ)
-    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) 1 M) {x : M}
-    (hx : x ∈ e.source) :
-    ContinuousAt (fun y ↦ fderiv ℂ (φ ∘ e.symm) (e y)) x := by
-  have hd : ContDiffOn ℂ 1 (φ ∘ e.symm) e.target :=
-    contMDiffOn_iff_contDiffOn.1 ((hφ.contMDiff (n := 1)).comp_contMDiffOn
-      (contMDiffOn_symm_of_mem_maximalAtlas he))
-  exact ((hd.continuousOn_fderiv_of_isOpen e.open_target le_rfl).continuousAt
-    (e.open_target.mem_nhds (e.map_source hx))).comp (e.continuousAt hx)
 
 /-- **Holomorphic approximation with Morse real part and distinct critical values.** Let `M` be a
 Stein manifold modelled on a finite-dimensional complex normed space `E`, `f : M → ℂ`
@@ -316,11 +305,10 @@ theorem exists_mdifferentiable_near_isMorseOn_injOn [TauCeti.IsSteinManifold �
   obtain ⟨h, hh, hhS⟩ := IsSteinManifold.exists_mdifferentiable_forall_mvfderiv_eq
     (I := 𝓘(ℂ, E)) (x := ((↑) : S → M)) Subtype.val_injective
     (fun i ↦ ((Finite.equivFin S i : ℕ) : ℂ)) (fun _ ↦ 0)
-  have hhinj : ∀ p ∈ S, ∀ q ∈ S, h p = h q → p = q := by
-    intro p hp q hq hpq
-    rw [(hhS ⟨p, hp⟩).1, (hhS ⟨q, hq⟩).1, Nat.cast_inj, Fin.val_inj,
-      (Finite.equivFin S).injective.eq_iff] at hpq
-    exact congrArg Subtype.val hpq
+  have hhinj : Injective fun p : S ↦ h p := by
+    intro p q hpq
+    simpa only [(hhS p).1, (hhS q).1, Nat.cast_inj, Fin.val_inj,
+      (Finite.equivFin S).injective.eq_iff] using hpq
   set ψ : M → ℝ := fun x ↦ (h x).re
   have hψ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 ψ := Complex.reCLM.contMDiff.comp hh.contMDiff_real
   -- For small `t`, the critical points of `φ + t • ψ` in `K` are those of `S`, nondegenerate.
@@ -337,9 +325,13 @@ theorem exists_mdifferentiable_near_isMorseOn_injOn [TauCeti.IsSteinManifold �
         ‖fderiv ℂ (g₀ ∘ (e k).symm) (e k x) - fderiv ℂ (f ∘ (e k).symm) (e k x)‖ +
           |t| * ‖fderiv ℂ (h ∘ (e k).symm) (e k x)‖ < ε) fun x hx ↦ ?_
     have hxe := hCe k hx
-    have hc := (hg₀.continuousAt_fderiv_comp_symm (he k) hxe).sub
-      (hf.continuousAt_fderiv_comp_symm (he k) hxe)
-    have hch := hh.continuousAt_fderiv_comp_symm (he k) hxe
+    -- The derivative of a holomorphic map read in the chart `e k` is continuous.
+    have hcont {φ : M → ℂ} (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ) :
+        ContinuousAt (fun y ↦ fderiv ℂ (φ ∘ (e k).symm) (e k y)) x :=
+      ((hφ.contMDiff (n := 1) x).contDiffAt_comp_symm_of_mem_maximalAtlas (he k) hxe
+        |>.continuousAt_fderiv one_ne_zero).comp ((e k).continuousAt hxe)
+    have hc := (hcont hg₀).sub (hcont hf)
+    have hch := hcont hh
     have habs : ContinuousAt (fun q : ℝ × M ↦ |q.1|) (0, x) :=
       continuous_abs.continuousAt.comp continuousAt_fst
     refine (ContinuousAt.eventually_lt ?_ continuousAt_const
@@ -349,21 +341,9 @@ theorem exists_mdifferentiable_near_isMorseOn_injOn [TauCeti.IsSteinManifold �
         (habs.mul (hh.continuous.norm.continuousAt.comp continuousAt_snd))
     · exact (hc.norm.comp continuousAt_snd).add (habs.mul (hch.norm.comp continuousAt_snd))
   -- For `t ≠ 0` small, the values `g₀ p + t h p`, `p ∈ S`, are distinct.
-  have hdist : ∀ᶠ t : ℝ in 𝓝[≠] 0, ∀ p ∈ S, ∀ q ∈ S, p ≠ q →
-      g₀ p + (t : ℂ) * h p ≠ g₀ q + (t : ℂ) * h q := by
-    refine (hS.eventually_all).2 fun p hp ↦ (hS.eventually_all).2 fun q hq ↦ ?_
-    by_cases hpq : p = q
-    · exact Filter.Eventually.of_forall fun _ h ↦ absurd hpq h
-    have hd : h p - h q ≠ 0 := sub_ne_zero.2 fun h' ↦ hpq (hhinj p hp q hq h')
-    by_cases hc : g₀ p - g₀ q = 0
-    · filter_upwards [self_mem_nhdsWithin] with t ht _ heq
-      refine hd ?_
-      have : (t : ℂ) * (h p - h q) = 0 := by linear_combination heq - hc
-      exact (mul_eq_zero.1 this).resolve_left (by exact_mod_cast ht)
-    · have hcont : ContinuousAt (fun t : ℝ ↦ g₀ p - g₀ q + (t : ℂ) * (h p - h q)) 0 := by fun_prop
-      filter_upwards [(hcont.eventually_ne (by simpa using hc)).filter_mono nhdsWithin_le_nhds]
-        with t ht _ heq
-      exact ht (by linear_combination heq)
+  have hdist : ∀ᶠ t : ℝ in 𝓝[≠] 0, Injective fun p : S ↦ g₀ p + (t : ℂ) * h p :=
+    (Complex.continuous_ofReal.continuousWithinAt.tendsto_nhdsWithin fun t ht ↦ by
+      simpa using ht).eventually (eventually_nhdsNE_injective_add_mul (fun p : S ↦ g₀ p) hhinj)
   obtain ⟨t, hcritt, hneart, hdistt⟩ :=
     ((hcritK.filter_mono nhdsWithin_le_nhds).and
       ((hnear.filter_mono nhdsWithin_le_nhds).and hdist)).exists
@@ -387,19 +367,18 @@ theorem exists_mdifferentiable_near_isMorseOn_injOn [TauCeti.IsSteinManifold �
         _ ≤ ‖g₀ x - f x‖ + |t| * ‖h x‖ := by
           grw [norm_add_le, norm_mul, Complex.norm_real, Real.norm_eq_abs]
         _ < ε := h1
-    have hz : e k x ∈ (e k).target := (e k).map_source (hCe k hx)
     have hdx (φ : M → ℂ) (hφ : MDifferentiable 𝓘(ℂ, E) 𝓘(ℂ) φ) :
         DifferentiableAt ℂ (φ ∘ (e k).symm) (e k x) :=
-      mdifferentiableAt_iff_differentiableAt.1
-        ((hφ _).comp _ (mdifferentiableAt_symm_of_mem_maximalAtlas (he k) hz))
+      ((hφ.contMDiff (n := 1) x).contDiffAt_comp_symm_of_mem_maximalAtlas (he k)
+        (hCe k hx)).differentiableAt one_ne_zero
     have hgk : g ∘ (e k).symm = fun z ↦ (g₀ ∘ (e k).symm) z + (t : ℂ) * (h ∘ (e k).symm) z :=
       rfl
     rw [hgk, fderiv_fun_add (hdx g₀ hg₀) ((hdx h hh).const_mul _), fderiv_const_mul (hdx h hh),
       add_sub_right_comm]
     grw [norm_add_le, norm_smul, Complex.norm_real, Real.norm_eq_abs]
     exact h2
-  · by_contra hne
-    exact hdistt x (hcritK x hx.2 hx.1).1 y (hcritK y hy.2 hy.1).1 hne hxy
+  · exact congrArg Subtype.val
+      (@hdistt ⟨x, (hcritK x hx.2 hx.1).1⟩ ⟨y, (hcritK y hy.2 hy.1).1⟩ hxy)
 
 end SymplecticGeometry
 
