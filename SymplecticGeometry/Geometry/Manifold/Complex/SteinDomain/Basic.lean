@@ -169,10 +169,9 @@ theorem comp (hφ : IsSteinDomainFunction E V φ) {h : ℝ → ℝ} (hh : ContDi
     rw [← hmono.injOn.eq_iff (hφ.le_zero x hx) self_mem_Iic, h₀]
   · have hx0 := hφ.eq_zero_of_mem_frontier hx
     refine IsRegularPoint.comp ?_ (hφ.isRegularPoint x hx)
-    rw [isRegularPoint_iff_surjective_fderiv, hx0]
-    intro s
-    refine ⟨(s / deriv h 0) • 1, ?_⟩
-    rw [map_smul, fderiv_apply_one_eq_deriv, smul_eq_mul, div_mul_cancel₀ _ (hh₁ 0 le_rfl).ne']
+    rw [hx0]
+    exact isRegularPoint_iff.2 <| ((hh.differentiable (by simp)) 0).hasDerivAt.isInvertible_mfderiv
+      (hh₁ 0 le_rfl).ne' |>.surjective
 
 end IsSteinDomainFunction
 
