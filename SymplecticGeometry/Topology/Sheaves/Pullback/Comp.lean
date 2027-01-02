@@ -8,7 +8,6 @@ module
 public import TauCeti.CategoryTheory.Sites.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
 # The unit of the sheaf pullback along a composite map and along the identity
