@@ -690,8 +690,8 @@ theorem isoProd_restrictRestrictStratIso {C : ∀ t, Set (B t)} (hC : (𝒜.rest
         (D.prodHomeomorph h s₁ s₂) (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)
         (D.boundary_prod_eq_preimage_prodHomeomorph h s₁ s₂)).trans
       ((𝒜.restrict (fun t ↦ Subtype.val '' C t) (hB.of_restrict hC)).isoProd h s₁ s₂) := by
-  rw [isoProd_restrict, isoProdRelabel_def, isoProd_restrict, isoProdRelabel_def,
-    isoProd_restrict, isoProdRelabel_def]
+  rw [isoProd_restrict, Iso.relabelProd_def, isoProd_restrict, Iso.relabelProd_def,
+    isoProd_restrict, Iso.relabelProd_def]
   exact Iso.prod_relabelRelabelSymm_square (𝒜.isoProd h s₁ s₂)
     (hsq := Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
     (hsq₂ := Stratum.atlasIndex.prodInclusion_trans_restrict h s₁.val s₂.val)
