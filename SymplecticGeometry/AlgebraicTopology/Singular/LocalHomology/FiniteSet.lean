@@ -39,6 +39,10 @@ The inclusion of the summand at `x` does not depend on the chosen neighbourhood:
 `TauCeti.localHomologyBicone_ι_eq_localHomologyAlong` identifies it with
 `TauCeti.localHomologyAlong` for any open set that meets `S` only in `x`.
 
+For a set `N` that contains the neighbourhood `U`, `TauCeti.localHomologyAlong` factors through
+the local homology of `N`: it is the map of the inclusion `U → N` followed by that of the
+inclusion `N → M` (`TauCeti.localHomologyAlong_eq_inv_comp_localHomologyMap_inclusion`).
+
 ## Main results
 
 * `TauCeti.localHomology_hom_ext_of_finite`: two maps into `Hₖ(M, M ∖ S)` that agree after the
@@ -53,6 +57,8 @@ The inclusion of the summand at `x` does not depend on the chosen neighbourhood:
 * `TauCeti.localHomology_hom_ext_of_finite_of_localHomologyAlong`: two maps out of
   `Hₖ(M, M ∖ S)` that agree after composing with `TauCeti.localHomologyAlong`, for an open
   neighbourhood of each point of `S` that meets `S` only in that point, are equal.
+* `TauCeti.localHomologyAlong_eq_inv_comp_localHomologyMap_inclusion`:
+  `TauCeti.localHomologyAlong` for `U ⊆ N` factors through the local homology of `N`.
 
 ## References
 
@@ -72,6 +78,25 @@ namespace TauCeti
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   {M : Type w} [TopologicalSpace M] [T1Space M]
+
+/-- **`localHomologyAlong` through an intermediate set.** For an open neighbourhood `U` of `x`
+meeting `Z` at most in `x`, and a set `N ⊇ U`, `TauCeti.localHomologyAlong` is the inverse of the
+excision isomorphism of `U`, followed by the map `Hₖ(U, U ∖ {x}) → Hₖ(N, N ∖ Z)` of the inclusion
+`U → N` and the map `Hₖ(N, N ∖ Z) → Hₖ(M, M ∖ Z)` of the inclusion `N → M`. -/
+theorem localHomologyAlong_eq_inv_comp_localHomologyMap_inclusion {Z U N : Set M}
+    (hU : IsOpen U) (hUN : U ⊆ N) {x : M} (hx : x ∈ U) (hUZ : ∀ z ∈ U, z ∈ Z → z = x) (k : ℕ) :
+    localHomologyAlong R hU hx hUZ k =
+      (localHomologyIsoOfIsOpenEmbedding R hU.isOpenEmbedding_subtypeVal ⟨x, hx⟩ k).inv ≫
+        localHomologyMap R (ContinuousMap.inclusion hUN) (S := {(⟨x, hx⟩ : U)})
+          (T := Subtype.val ⁻¹' Z)
+          (by intro w hw; exact Subtype.ext (hUZ w.val w.property (by simpa using hw))) k ≫
+          localHomologyMap R ⟨Subtype.val, continuous_subtypeVal⟩ (S := Subtype.val ⁻¹' Z)
+            subset_rfl k := by
+  have h : (⟨Subtype.val, continuous_subtypeVal⟩ : C(N, M)).comp (ContinuousMap.inclusion hUN) =
+      ⟨Subtype.val, continuous_subtypeVal⟩ := ContinuousMap.subtypeVal_comp_inclusion hUN
+  rw [localHomologyMap_comp, localHomologyAlong_def R hU hx hUZ
+    (fun w hw ↦ Subtype.ext (hUZ w.val w.property hw))]
+  simp_rw [h]
 
 /-- **Maps into local homology along a finite set are determined at its points.** In a `T₁`
 space, two maps into `Hₖ(M, M ∖ S)`, for a finite set `S`, are equal once they agree after the
