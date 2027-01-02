@@ -330,62 +330,72 @@ theorem Iso.prod_relabelSymm_square (Φ : ((σ₁.prod σ₂).transport φ hbd).
     (((Iso.relabelSymm e₁ (σ₁.relabelCongrIso h₁ hf₁ he₁)).prod
         (Iso.relabelSymm e₂ (σ₂.relabelCongrIso h₂ hf₂ he₂))).transport φ hbd hbd).trans Φ := by
   subst hf₁ hf₂ hf
+  -- Reassociated, the isomorphism relabelled along `e₁.symm ⊕ e₂.symm` is the one that `Φ`
+  -- induces along the square `hsq`, `(Φ.relabel _ hc).trans (τ.relabelRelabelCongrIso …)`,
+  -- preceded by `relabelProdIso` and `transportRelabelIso`. Its components at an index are `≍`
+  -- to those of `Φ` at the image of that index (`G`, `O`, `H`), so it is generalized to `Ψ`.
+  simp only [Iso.trans_assoc, ← relabelRelabelCongrIso_def]
   ext1
-  · ext α x
+  · have G := Φ.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq hsq h hc hc' h'
+    have O := Φ.relabel_trans_relabelRelabelCongrIso_obstructionEquiv_heq hsq h hc hc' h'
+    have H := Φ.relabel_trans_relabelRelabelCongrIso_thickeningHomeomorph_heq hsq h hc hc' h'
+    generalize (Φ.relabel _ hc).trans (τ.relabelRelabelCongrIso hi hc' h h' hsq.symm) = Ψ
+      at G O H ⊢
+    ext α x
+    -- Isotropy groups: on each side, unfold to `Φ` at the index of `α` in `A₁ ⊕ A₂`, with the
+    -- components of `relabelProdIso` at `α` between them.
     · rcases α with a | b <;>
       · simp only [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply,
           Iso.transport_toIso_groupEquiv, Iso.symm_toIso, ImplicitAtlas.Core.Iso.symm_groupEquiv,
           Iso.relabel_toIso, ImplicitAtlas.Core.Iso.relabelCore_groupEquiv,
           transportRelabelIso_toIso, ImplicitAtlasWithBoundary.transportRelabelIso_groupEquiv,
-          relabelRelabelIso_toIso, ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
           relabelCongrIso_toIso, ImplicitAtlas.Core.relabelCongrIso_groupEquiv,
-          relabelRelabelCongrIso_toIso, Iso.relabelSymm_toIso,
-          ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+          relabelRelabelCongrIso_toIso, ImplicitAtlas.Core.relabelRelabelIso_groupEquiv,
+          Iso.relabelSymm_toIso, ImplicitAtlas.Core.relabelRelabelSymmIso_def,
           ImplicitAtlas.Core.relabelReflIso_groupEquiv, Iso.prod_toIso_groupEquiv_inl,
           Iso.prod_toIso_groupEquiv_inr, MulEquiv.refl_apply]
         apply eq_of_heq
         repeat (first | refine (MulEquiv.cast_apply_heq _ _).trans ?_ |
           refine (MulEquiv.cast_symm_apply_heq _ _).trans ?_)
-        refine HEq.trans ?_ (heq_of_eq (MulEquiv.trans_apply _ _ x).symm)
-        refine congr_arg₂_heq (fun a ↦ Φ.toIso.groupEquiv a) (by simp) ?_
+        refine (G _ _).trans (congr_arg₂_heq (fun a ↦ Φ.toIso.groupEquiv a) (by simp) ?_)
         refine (relabelProdIso_toIso_groupEquiv_symm_apply_heq ..).trans
           ((relabelProdIso_toIso_groupEquiv_symm_apply_heq ..).trans ?_)
         apply HEq.symm
         repeat (first | refine (heq_of_eq (MulEquiv.trans_apply _ _ _)).trans ?_ |
           refine (MulEquiv.cast_apply_heq _ _).trans ?_)
         exact HEq.rfl
+    -- Obstruction spaces: the same argument.
     · rcases α with a | b <;>
       · simp only [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv,
           LinearEquiv.trans_apply, Iso.transport_toIso_obstructionEquiv, Iso.symm_toIso,
           ImplicitAtlas.Core.Iso.symm_obstructionEquiv, Iso.relabel_toIso,
           ImplicitAtlas.Core.Iso.relabelCore_obstructionEquiv, transportRelabelIso_toIso,
           ImplicitAtlasWithBoundary.transportRelabelIso_obstructionEquiv,
-          relabelRelabelIso_toIso, ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
           relabelCongrIso_toIso, ImplicitAtlas.Core.relabelCongrIso_obstructionEquiv,
-          relabelRelabelCongrIso_toIso, Iso.relabelSymm_toIso,
-          ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+          relabelRelabelCongrIso_toIso, ImplicitAtlas.Core.relabelRelabelIso_obstructionEquiv,
+          Iso.relabelSymm_toIso, ImplicitAtlas.Core.relabelRelabelSymmIso_def,
           ImplicitAtlas.Core.relabelReflIso_obstructionEquiv, Iso.prod_toIso_obstructionEquiv_inl,
           Iso.prod_toIso_obstructionEquiv_inr, LinearEquiv.refl_apply]
         apply eq_of_heq
         repeat (first | refine (LinearEquiv.cast_apply_heq _ _).trans ?_ |
           refine (LinearEquiv.cast_symm_apply_heq _ _).trans ?_)
-        refine HEq.trans ?_ (heq_of_eq (LinearEquiv.trans_apply ..).symm)
-        refine congr_arg₂_heq (fun a ↦ Φ.toIso.obstructionEquiv a) (by simp) ?_
+        refine (O _ _).trans (congr_arg₂_heq (fun a ↦ Φ.toIso.obstructionEquiv a) (by simp) ?_)
         refine (relabelProdIso_toIso_obstructionEquiv_symm_apply_heq ..).trans
           ((relabelProdIso_toIso_obstructionEquiv_symm_apply_heq ..).trans ?_)
         apply HEq.symm
         repeat (first | refine (heq_of_eq (LinearEquiv.trans_apply ..)).trans ?_ |
           refine (LinearEquiv.cast_apply_heq _ _).trans ?_)
         exact HEq.rfl
+    -- Thickenings: both sides are `Φ` at the same set of indices, applied to pairs whose
+    -- components agree up to casts.
     · simp only [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
         Homeomorph.trans_apply, Iso.transport_toIso_thickeningHomeomorph, Iso.symm_toIso,
         ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph, Iso.relabel_toIso,
         ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph, transportRelabelIso_toIso,
         ImplicitAtlasWithBoundary.transportRelabelIso_thickeningHomeomorph,
-        relabelRelabelIso_toIso, ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
         relabelCongrIso_toIso, ImplicitAtlas.Core.relabelCongrIso_thickeningHomeomorph,
-        relabelRelabelCongrIso_toIso, Iso.relabelSymm_toIso,
-        ImplicitAtlas.Core.relabelRelabelSymmIso_def,
+        relabelRelabelCongrIso_toIso, ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph,
+        Iso.relabelSymm_toIso, ImplicitAtlas.Core.relabelRelabelSymmIso_def,
         ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph,
         Iso.prod_toIso_thickeningHomeomorph, relabelProdIso_toIso_thickeningHomeomorph,
         Homeomorph.refl_apply, id_eq]
@@ -393,29 +403,22 @@ theorem Iso.prod_relabelSymm_square (Φ : ((σ₁.prod σ₂).transport φ hbd).
       repeat (first | apply HEq.trans (Homeomorph.cast_apply_heq _ _ _) |
         apply HEq.trans (Homeomorph.cast_symm_apply_heq _ _ _))
       have hJ : Finset.map (e₁.toEmbedding.sumMap e₂.toEmbedding)
-          (Finset.map (e₁.symm.toEmbedding.sumMap e₂.symm.toEmbedding) α) = α := by
-        rw [Finset.map_map]
-        convert Finset.map_refl
-        ext (a | b) <;> simp
-      refine congr_arg₂_heq (fun a ↦ Φ.toIso.thickeningHomeomorph a) hJ ?_
-      have hpair : ∀ {i i' : Finset A₁} {k k' : Finset A₂} (y : T₁ i × T₂ k) (z : T₁ i' × T₂ k'),
-          i = i' → k = k' → y.1 ≍ z.1 → y.2 ≍ z.2 → y ≍ z := by
-        rintro i i' k k' ⟨y₁, y₂⟩ ⟨z₁, z₂⟩ rfl rfl h₁ h₂
-        obtain rfl := eq_of_heq h₁
-        obtain rfl := eq_of_heq h₂
-        rfl
-      refine hpair _ _ (congrArg Finset.toLeft hJ) (congrArg Finset.toRight hJ) ?_ ?_ <;>
+          (Finset.map (e₁.symm.toEmbedding.sumMap e₂.symm.toEmbedding) α) = α :=
+        (Equiv.sumCongr e₁ e₂).finset_map_map_symm α
+      refine (H _ _).trans (congr_arg₂_heq (fun a ↦ Φ.toIso.thickeningHomeomorph a) hJ ?_)
+      refine Prod.heq_of_fst_heq_of_snd_heq (congrArg Finset.toLeft hJ)
+        (congrArg Finset.toRight hJ) ?_ ?_ <;>
       · simp only [Homeomorph.prodCongr_symm, Homeomorph.coe_prodCongr, Prod.map_fst,
           Prod.map_snd, Homeomorph.trans_apply]
         repeat apply HEq.trans (Homeomorph.cast_symm_apply_heq _ _ _)
         apply HEq.symm
         repeat apply HEq.trans (Homeomorph.cast_apply_heq _ _ _)
         exact HEq.rfl
+  -- Order isomorphisms: every step is the identity of the product preorder.
   · simp only [Iso.trans_orderIso, Iso.relabel_orderIso, relabelRelabelCongrIso_orderIso,
       Iso.relabelSymm_orderIso, relabelCongrIso_orderIso, Iso.transport_orderIso,
       transportRelabelIso_orderIso, Iso.symm_orderIso, relabelProdIso_orderIso,
-      relabelRelabelIso_orderIso, Iso.prod_orderIso, OrderIso.refl_trans,
-      OrderIso.trans_refl, OrderIso.symm_refl]
+      Iso.prod_orderIso, OrderIso.refl_trans, OrderIso.trans_refl, OrderIso.symm_refl]
     ext
     rfl
 

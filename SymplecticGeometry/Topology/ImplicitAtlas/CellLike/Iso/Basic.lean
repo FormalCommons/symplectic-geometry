@@ -586,6 +586,14 @@ noncomputable def relabelRelabelCongrIso (h : g.trans f = g'.trans f') :
   (σ.relabelRelabelIso f g hf hg).trans <|
     (σ.relabelCongrIso _ h _).trans (σ.relabelRelabelIso f' g' hf' hg').symm
 
+/-- `relabelRelabelCongrIso` is `relabelRelabelIso` along the first side of the square, then
+`relabelCongrIso`, then the inverse of `relabelRelabelIso` along the second side. -/
+theorem relabelRelabelCongrIso_def (h : g.trans f = g'.trans f') :
+    σ.relabelRelabelCongrIso hf hg hf' hg' h =
+      (σ.relabelRelabelIso f g hf hg).trans
+        ((σ.relabelCongrIso _ h _).trans (σ.relabelRelabelIso f' g' hf' hg').symm) :=
+  (rfl)
+
 @[simp]
 theorem relabelRelabelCongrIso_toIso (h : g.trans f = g'.trans f') :
     (σ.relabelRelabelCongrIso hf hg hf' hg' h).toIso =
