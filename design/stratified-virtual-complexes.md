@@ -111,12 +111,11 @@ part adds these.
   Pardon's convention, with odd
   coboundaries and a Koszul sign on the stratum maps, and the total complex
   of Mathlib and Tau Ceti (`CategoryTheory.Functor.totalComplex`, with
-  `ComplexShape.ε₂`), which the design uses, differ by a sign that depends
-  only on $\dim s$ and the degree $q$ of a cochain of the piece of $s$. Such
-  a change of sign is an isomorphism of complexes, so the quasi-isomorphism
-  does not depend on the choice. The exact sign also depends on how the
-  columns are built, since a shift of a complex in Mathlib changes the sign
-  of its differential, and the issue that builds the complex fixes it.
+  `ComplexShape.ε₂`), which the design uses, give the same signs: in
+  Pardon's convention a cochain of degree $q$ of the piece of $s$ has parity
+  $q+\dim s$, so the Koszul sign of its stratum term is $(-1)^{q+\dim s}$,
+  and that is the sign $(-1)^{q-\dim s}$ of the stratum map in degree $q$,
+  with the columns built as Mathlib's shifts.
   `ERRATA.md` records this convention.
 - **Condition 3 is stated on orientation sheaves.** Pardon states condition 3
   with isomorphisms of sheaves, and the library's orientation sheaves of
