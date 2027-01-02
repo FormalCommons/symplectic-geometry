@@ -16,7 +16,8 @@ Let `M` be a boundaryless manifold modelled on a real space `E` of dimension `n 
 atlas `TauCeti.scalarRegularSublevelChartedSpace`, modelled on `EuclideanHalfSpace (n + 1)`.
 Its inclusion into `M` is a smooth embedding
 (`TauCeti.isSmoothEmbedding_subtypeVal_scalarRegularSublevel`) with invertible differential at
-every point, also on the level `f⁻¹(a)` (`TauCeti.isInvertible_mfderiv_subtypeVal_scalarRegularSublevel`).
+every point, also on the level `f⁻¹(a)`
+(`TauCeti.isInvertible_mfderiv_subtypeVal_scalarRegularSublevel`).
 So every tangent space of `M` along the sublevel is the image of a tangent space of the sublevel,
 and a smooth almost complex structure `J` on `M` preserves these images. The restriction of
 `J` to a smooth embedding with invariant tangent images, `SmoothAlmostComplexStructure.restrict`
@@ -116,7 +117,6 @@ variable (J : SmoothAlmostComplexStructure I M) (hreg : IsRegularValue I 𝓘(�
 
 /-- The differential of the inclusion carries the restriction of `J` to the regular sublevel to
 `J`: `dι_x (J|_W x v) = J_x (dι_x v)`. -/
-@[simp]
 theorem mfderiv_restrictScalarRegularSublevel_apply :
     letI := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
     haveI := isManifold_scalarRegularSublevel hreg hn (by simp) hf
