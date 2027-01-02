@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Model
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc
 import SymplecticGeometry.Geometry.Manifold.Flow.Radial
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.Normed.Module.Normalize
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic

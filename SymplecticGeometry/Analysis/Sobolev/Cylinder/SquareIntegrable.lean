@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.Weak
 import TauCeti.Analysis.Complex.CauchyRiemann.RoughCoefficients.Estimate
 import TauCeti.MeasureTheory.Integral.Lebesgue.ReProdIm
 import SymplecticGeometry.Analysis.Sobolev.Cylinder.Annihilator
+import SymplecticGeometry.Analysis.Sobolev.Cylinder.Periodization
 import SymplecticGeometry.Analysis.Sobolev.JetOperator
 import SymplecticGeometry.Topology.Algebra.Periodic
 
@@ -212,11 +213,10 @@ theorem memLp_two_of_forall_integral_inner_firstOrderJetCoeff_eq_zero_of_norm_le
     MemLp η 2 stripMeasure := by
   borelize V
   have hq0 : q ≠ 0 := (zero_lt_one.trans hq).ne'
-  -- A strongly measurable representative `g` of `η` of period one in `t`.
-  obtain ⟨g, hgm, hgper, hgη⟩ := exists_stronglyMeasurable_periodic_ae_eq (hη.toLp η)
-  have hgη' : g =ᵐ[stripMeasure] η := hgη.trans hη.coeFn_toLp
+  -- A strongly measurable representative `g` of `η` of period one in `t`, locally `Lᵠ`.
+  obtain ⟨g, hgm, hgper, hgη', hgloc⟩ :=
+    exists_stronglyMeasurable_periodic_memLpLoc_ae_eq hq.le hη
   have hgq : MemLp g q stripMeasure := hη.ae_eq hgη'.symm
-  have hgloc : MemLpLoc q univ g := memLpLoc_univ_of_periodic hgm hgper hq.le hgq
   have hMc : Continuous fun z : ℝ × ℝ ↦ firstOrderJetCoeff J₀ (B z) :=
     continuous_iff_continuousAt.2 fun _ ↦
       continuousAt_firstOrderJetCoeff continuousAt_const hB.continuousAt

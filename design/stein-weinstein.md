@@ -15413,7 +15413,7 @@ Weinstein theory before Theorem 13.9.
 
 - `Cobordism.lean` (issue 15): Weinstein cobordisms between two regular
   levels; elementary cobordisms (critical points in one level).
-- `Linearization.lean`, `StableDisc.lean` and `AttachingSphere.lean`
+- `Linearization.lean`, `StableDisc.lean` and `AttachingSphere/`
   (issues 15c–15e, after issue 15b in
   `Analysis/ODE/LyapunovPerron/ParameterDerivative.lean`): the stable disc
   of a nondegenerate critical point is isotropic and its boundary sphere is
@@ -15567,14 +15567,15 @@ are set on compact manifolds. Three pieces are missing:
   `A.stableSubspace` is defined from `P`); and the main results
   `IsWeinsteinStructure.interior_apply_mfderiv_eq_zero_of_range_subset_stableSet`
   and `IsWeinsteinStructure.apply_mfderiv_mfderiv_eq_zero_of_range_subset_stableSet`.
-- Issue 15e, `Weinstein/Handle/AttachingSphere.lean`, for
+- Issue 15e, `Weinstein/Handle/AttachingSphere/`, for
   `IsElementaryWeinsteinCobordism ω X f a b` and `p` in the region:
   `IsWeinsteinCobordism.stableSet_inter_preimage_eq_empty` for
   `k = 0` (the stable set is `{p}`), and, for `k = m + 1`,
   `IsElementaryWeinsteinCobordism.exists_attachingSphere`, a smooth
   embedding of the unit sphere of `EuclideanSpace ℝ (Fin (m + 1))` into
   the boundary of `{x | f x ≤ a}` whose image in `M` is
-  `hW.flow.stableSet p ∩ f ⁻¹' {a}`, horizontal for the contact form of
+  `hW.flow.stableSet p ∩ f ⁻¹' {a}` and an attaching sphere of `p`
+  (`IsWeinsteinStructure.IsAttachingSphere`), horizontal for the contact form of
   that boundary. The sphere is first a small level of $-H$ in the local
   disc, which every orbit of the disc other than `p` crosses once and
   transversally. That disc must be smooth, as `exists_localStableDisc`
@@ -15595,7 +15596,7 @@ isotropic; at a hyperbolic zero the center is `0`) and Lemma 11.13 (a)
 Weinstein manifold, so its trace on a regular level is isotropic for the
 contact structure). These are the numbers that
 `Linearization.lean`, `StableDisc.lean`, `StableManifold.lean` and
-`AttachingSphere.lean` cite. The book's Weinstein structures have Morse
+`AttachingSphere/` cite. The book's Weinstein structures have Morse
 functions there (its Definition 11.10 and Remark 11.11 (ii)), so the
 nondegeneracy assumed above is the book's case, and the pointwise form of
 isotropy, for every `C¹` map into the stable set, gives the contact
@@ -18621,7 +18622,7 @@ Hermitian or Kähler: a change of metric changes the constants only, as
   smooth on an open `W ⊇ closure Ω`, `Ω` open with `closure Ω` compact,
   `ρ < c` on `Ω`, `ρ = c` on
   `frontier Ω`, and `ρ` strictly plurisubharmonic at every point of
-  `closure Ω`. There are `A` and `C` such that for every `t > A`, every
+  `closure Ω`. There are `A` and `C > 0` such that for every `t > A`, every
   `F₀ : M → ℂ` smooth on an open `U ⊇ closure Ω`, and every `b : M → ℝ`
   with `‖dF₀ v + i dF₀ (J v)‖ ^ 2 ≤ b x * ‖v‖ ^ 2` for `x ∈ Ω`,
   there is `H : M → ℂ`, `MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ)` on `Ω`, with
@@ -20763,7 +20764,7 @@ The lemmas of its proof already allow two models: Tau Ceti's
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff`,
 `MDifferentiable.isCompleteVectorField_of_surjective` and
 `Diffeomorph.mfderiv_symm_apply_eq_of_mfderiv_apply_eq`, and the
-library's `IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`,
+library's `IsLiouvilleVectorField.mpullback`,
 `IsLocalDiffeomorph.contMDiff_mpullback`, `IsGradientLike.mpullback`
 and `IsGeneralizedMorse.comp_isLocalDiffeomorph`, which replaces
 `IsGeneralizedMorse.comp_diffeomorph` in the proof. 27d uses it along
@@ -20857,11 +20858,16 @@ used here, and the statement below claims neither. The smoothing is
 the library's `SymplecticGeometry.contMDiff_piecewise_smoothedMax`
 with `isManifoldStrictlyPlurisubharmonicAt_piecewise_smoothedMax`
 (`Geometry/Manifold/Complex/JConvex/Smoothing.lean`),
-with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`; its
-critical points are those of `φ₃`, by
-`mem_criticalPoints_or_of_mem_criticalPoints_piecewise_smoothedMax`
-(`Geometry/Manifold/SmoothedMax.lean`), since in the collar `dφ₂`
-and `dφ₃` are both positive on `X_φ`. Outside `{φ ≤ v}` the function
+with `φ := φ₂` on the open set `{φ₁ > -δ}` and `S := φ₃`. It equals
+`φ₃` on the open set `U = {φ₁ < -δ} ∪ {φ₂ + ε < φ₃}`, `ε` the
+smoothing width, which holds the critical points of `φ` in
+`{φ ≤ v}`; at the other points of `{φ ≤ v}` its differential is a
+convex combination of `dφ₂` and `dφ₃`, both positive on `X_φ` in
+the collar. The statement returns this as
+`AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v)`, and its critical
+points in `{φ ≤ v}` are those of `φ` by
+`AffineNearCriticalPoints.criticalPoints_inter_eq`.
+Outside `{φ ≤ v}` the function
 is at least `φ₂ > 0`; inside it is negative for a small smoothing
 width. In
 `Geometry/Manifold/Complex/JConvex/BoundaryRescaling.lean`:
@@ -20877,7 +20883,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_mvfderiv_eq_smul
       (∀ x ∈ U', IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x ≤ 0 ↔ φ x ≤ v) ∧ (∀ x, ψ x = 0 ↔ φ x = v) ∧
       (∀ x, φ x = v → mvfderiv 𝓘(ℝ, E) ψ x = w x • mvfderiv 𝓘(ℝ, E) φ x) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ φ ⁻¹' Iic v ⊆ criticalPoints 𝓘(ℝ, E) φ
+      Nonempty (AffineNearCriticalPoints φ ψ (φ ⁻¹' Iic v))
 ```
 
 Since `ψ` and `φ - v` share the level `{φ = v}`, the equality of
@@ -20997,7 +21003,7 @@ theorem IsSteinFunction.exists_diffeomorph_image_eq_mpullback_eq
       Θ '' (ρ ⁻¹' Iic 0) = ψ ⁻¹' Iic 0 ∧ Θ '' (ρ ⁻¹' {0}) = ψ ⁻¹' {0} ∧
       (∀ x, ψ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E ψ x) ∧
       (∀ x, ψ x = 0 → x ∉ criticalPoints 𝓘(ℝ, E) ψ) ∧
-      criticalPoints 𝓘(ℝ, E) ψ ∩ ψ ⁻¹' Iic 0 ⊆ criticalPoints 𝓘(ℝ, E) φ ∧
+      Nonempty (AffineNearCriticalPoints φ ψ (ψ ⁻¹' Iic 0)) ∧
       ∀ x, ρ x ≤ 0 →
         (SmoothForm.mpullback Θ Θ.contMDiff ω_ψ).val x = ω_φ.val x
 ```
@@ -22059,7 +22065,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 15b | The bounded parameter derivative of local stable solutions | `LyapunovPerron/ParameterDerivative.lean` | 15a | 250 |
 | 15c | The linearization at a nondegenerate critical point; the index bound | `Handle/Linearization.lean`, `Morse/Linearization.lean` | 15a | 400 |
 | 15d | Stable discs are isotropic | `Handle/StableDisc.lean` | 15b, 15c | 450 |
-| 15e | The attaching sphere in the lower level | `Handle/AttachingSphere.lean` | 15d | 500 |
+| 15e | The attaching sphere in the lower level | `Handle/AttachingSphere/` | 15d | 500 |
 | 16a | Design: standard Weinstein handles and their attachment | this file | 15, 15e | — |
 | 16b | The standard Weinstein handle | `Handle/Model.lean` | 16a | 400 |
 | 16c | Orbits across a sublevel transverse to the Liouville field | `Handle/Attachment.lean` | 16a | 400 |
