@@ -51,11 +51,11 @@ unsmoothed bubble nodes, a one-form is measured by its framed read-back itself. 
 family depends only on its values on each piece, up to null sets
 (`GluingParam.gluedSectionSeminorm_congr`, `GluingParam.gluedFormSeminorm_congr`); with the lemmas
 of the files above and the general lemmas that read the
-read-backs on each piece (such as `GluingParam.sphereCoreSeminorm_congr_coreSection`,
+read-backs on each piece (such as `GluingParam.sphereCoreSeminorm_congr`,
 `GluingParam.w1pRestrictSeminorm_cylinderCore_eq_of_cylinderCoreSection`,
 `TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`,
-`GluingParam.anchoredNeckSeminorm_eq_of_neckFrameSection` and
-`GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection`), this says that the seminorm measures
+`SymplecticGeometry.anchoredNeckSeminorm_congr_ae` and
+`SymplecticGeometry.anchoredNodeSeminorm_congr_ae`), this says that the seminorm measures
 the section or one-form and not the choice of representatives.
 
 Each seminorm is the sum of the seminorms of its pieces (`GluingParam.gluedSectionSeminorm_apply`,

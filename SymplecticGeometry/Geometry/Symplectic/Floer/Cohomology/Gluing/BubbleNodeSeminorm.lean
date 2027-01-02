@@ -34,16 +34,17 @@ seminorms hold continuous maps that are differentiable almost everywhere on the 
 continuous read-back of a section of class `W^{1,r}`, `2 < r`, is. So, as `x.sobolevDomain`
 and `Gluing/CylinderNeckSeminorm.lean` do, a section is measured by a representative: an element
 of the space of the anchored seminorm that agrees almost everywhere on the piece with the framed
-read-back. The seminorm of a representative depends only on the section, as the lemmas below
-show: two continuous maps that agree almost everywhere on the piece agree on all of it, and so do
-their derivatives almost everywhere (`SymplecticGeometry.anchoredNeckSeminorm_congr_ae`,
+read-back. The seminorm of a representative depends only on the section, by the general lemmas
+of `Analysis/Sobolev/Cylinder/AnchoredNorm.lean`: two continuous maps that agree almost everywhere
+on the piece agree on all of it, and so do their derivatives almost everywhere
+(`SymplecticGeometry.anchoredNeckSeminorm_congr_ae`,
 `SymplecticGeometry.anchoredNodeSeminorm_congr_ae`).
 
 * For a node with `g.nodeParam e.1 ≠ 0`, the neck is `s ∈ [0, L]`, `L = g.neckLength ρ₀ e.1`.
   A section is measured by the anchored neck seminorm `SymplecticGeometry.anchoredNeckSeminorm` of
   an element of `SymplecticGeometry.anchoredNeckSpace` that agrees almost everywhere on the neck
-  with its framed read-back; for `0 < L` it depends only on the section
-  (`GluingParam.anchoredNeckSeminorm_eq_of_neckFrameSection`). A one-form contributes the weighted
+  with its framed read-back; for `0 < L` it depends only on the section, by
+  `SymplecticGeometry.anchoredNeckSeminorm_congr_ae`. A one-form contributes the weighted
   neck seminorm `SymplecticGeometry.neckFormSeminorm` of its framed read-back
   (`GluingParam.bubbleNeckFormSeminorm`). Read from the other side, the neck is the same, with
   `(s, t)` replaced by `(L - s, -t - θ / 2π)` for the argument `θ` of the gluing parameter
@@ -53,9 +54,10 @@ their derivatives almost everywhere (`SymplecticGeometry.anchoredNeckSeminorm_co
   `SymplecticGeometry.anchoredNodeSpace` whose anchor is the framed value at the node point
   `GluingParam.endNode`, counted once, and whose two maps agree almost everywhere on the end with
   the framed read-backs to the ends of `e` and of its reverse `(e.1, !e.2)`. It depends only on
-  the section (`GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection`), and, at a node that is
-  not a break, not on the choice of the branch
-  (`GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection_rev`). A one-form contributes the sum
+  the section, by `SymplecticGeometry.anchoredNodeSeminorm_congr_ae`, and, at a node that is not a
+  break, not on the choice of the branch: the two branches give the same node point
+  (`GluingParam.endNode_rev`), and the node seminorm is symmetric in its two ends
+  (`SymplecticGeometry.anchoredNodeSeminorm_congr_ae_swap`). A one-form contributes the sum
   of the weighted end seminorms `SymplecticGeometry.endFormSeminorm` of its framed read-backs on
   the two ends (`GluingParam.bubbleNodeFormSeminorm`), which is the same for both branches
   (`GluingParam.bubbleNodeFormSeminorm_rev`).
@@ -75,12 +77,6 @@ read-back itself, on the one-forms where they are finite.
 
 ## Main results
 
-* `GluingParam.anchoredNeckSeminorm_eq_of_neckFrameSection`: the anchored neck seminorm of a
-  representative of a section on a bubble neck depends only on the section.
-* `GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection`,
-  `GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection_rev`: the anchored node seminorm of a
-  representative of a section at an unsmoothed bubble node depends only on the section, and not
-  on the branch.
 * `GluingParam.bubbleNodeFormSpace_rev`, `GluingParam.bubbleNodeFormSeminorm_rev`: the space and
   the seminorm of one-forms at an unsmoothed bubble node do not depend on the branch.
 
@@ -165,20 +161,6 @@ variable {r : ℝ≥0∞} [Fact (1 ≤ r)]
 
 /-! ### The neck of a smoothed bubble node -/
 
-/-- **The anchored seminorm of a bubble neck depends only on the section**: for a node whose neck
-has positive length `L = g.neckLength ρ₀ e.1`, two elements `ζ`, `ζ'` of the space
-`SymplecticGeometry.anchoredNeckSpace F r δ L` that both agree almost everywhere on the neck with
-the framed read-back of a section `ξ` to the side of `e` have the same anchored neck seminorm. -/
-theorem anchoredNeckSeminorm_eq_of_neckFrameSection {δ ρ₀ : ℝ} {e : x.domain.Flag × Bool}
-    (hL : 0 < g.neckLength ρ₀ e.1) {ξ : GluedCurve (g.glueDomain hr).data → E}
-    {ζ ζ' : anchoredNeckSpace F r δ (g.neckLength ρ₀ e.1)}
-    (hζ : (ζ : ℝ × ℝ → F) =ᵐ[neckMeasure (g.neckLength ρ₀ e.1)] g.neckFrameSection hr Ψ ρ₀ e ξ)
-    (hζ' : (ζ' : ℝ × ℝ → F) =ᵐ[neckMeasure (g.neckLength ρ₀ e.1)]
-      g.neckFrameSection hr Ψ ρ₀ e ξ) :
-    anchoredNeckSeminorm r δ (g.neckLength ρ₀ e.1) ζ =
-      anchoredNeckSeminorm r δ (g.neckLength ρ₀ e.1) ζ' :=
-  anchoredNeckSeminorm_congr_ae hL (hζ.trans hζ'.symm)
-
 variable (r) in
 /-- The one-forms whose framed read-back to the side of `e` has finite weighted norm on the neck
 of length `L = g.neckLength ρ₀ e.1`. -/
@@ -225,55 +207,6 @@ theorem bubbleNeckFormSeminorm_apply_eq_toReal {δ ρ₀ : ℝ} {e : x.domain.Fl
   rw [bubbleNeckFormSeminorm_apply, neckFormSeminorm_apply]
 
 /-! ### An unsmoothed bubble node -/
-
-/-- **The anchored seminorm of an unsmoothed bubble node depends only on the section**: two
-triples `ζ`, `ζ'` of `SymplecticGeometry.anchoredNodeSpace F r δ` whose anchors are both the
-framed value `(Ψ z₀)⁻¹ (ξ z₀)` of a section `ξ` at the node point `z₀ = g.endNode hr e`, and whose
-two maps both agree almost everywhere on the end with the framed read-backs of `ξ` to the ends of
-`e` and of its reverse `(e.1, !e.2)`, have the same anchored node seminorm. -/
-theorem anchoredNodeSeminorm_eq_of_neckFrameSection {δ ρ₀ : ℝ} {e : x.domain.Flag × Bool}
-    {ξ : GluedCurve (g.glueDomain hr).data → E} {ζ ζ' : anchoredNodeSpace F r δ}
-    (hζ₀ : (ζ : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).1 = (Ψ (g.endNode hr e)).symm (ξ (g.endNode hr e)))
-    (hζ₁ : (ζ : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.1 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ e ξ)
-    (hζ₂ : (ζ : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ (e.1, !e.2) ξ)
-    (hζ'₀ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).1 =
-      (Ψ (g.endNode hr e)).symm (ξ (g.endNode hr e)))
-    (hζ'₁ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.1 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ e ξ)
-    (hζ'₂ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ (e.1, !e.2) ξ) :
-    anchoredNodeSeminorm r δ ζ = anchoredNodeSeminorm r δ ζ' :=
-  anchoredNodeSeminorm_congr_ae (hζ₀.trans hζ'₀.symm) (hζ₁.trans hζ'₁.symm)
-    (hζ₂.trans hζ'₂.symm)
-
-/-- **The anchored seminorm of an unsmoothed bubble node does not depend on the branch**: at a
-node `e.1` that is not a break, with `g.nodeParam e.1 = 0`, let `ζ` be a triple of
-`SymplecticGeometry.anchoredNodeSpace F r δ` that measures a section `ξ` from the branch `e`, as
-in `GluingParam.anchoredNodeSeminorm_eq_of_neckFrameSection`, and `ζ'` one that measures it from
-the branch `(e.1, !e.2)`: its anchor is the framed value at `g.endNode hr (e.1, !e.2)`, and its
-two maps agree almost everywhere on the end with the framed read-backs to the ends of
-`(e.1, !e.2)` and of `e`. Then `ζ` and `ζ'` have the same anchored node seminorm, since the two
-branches give the same node point (`GluingParam.endNode_rev`) and the node norm is symmetric in
-its two ends. -/
-theorem anchoredNodeSeminorm_eq_of_neckFrameSection_rev {δ ρ₀ : ℝ} {e : x.domain.Flag × Bool}
-    (he : e.1 ∉ range x.domain.breakNode) (hf : g.nodeParam e.1 = 0)
-    {ξ : GluedCurve (g.glueDomain hr).data → E} {ζ ζ' : anchoredNodeSpace F r δ}
-    (hζ₀ : (ζ : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).1 = (Ψ (g.endNode hr e)).symm (ξ (g.endNode hr e)))
-    (hζ₁ : (ζ : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.1 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ e ξ)
-    (hζ₂ : (ζ : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ (e.1, !e.2) ξ)
-    (hζ'₀ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).1 =
-      (Ψ (g.endNode hr (e.1, !e.2))).symm (ξ (g.endNode hr (e.1, !e.2))))
-    (hζ'₁ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.1 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ (e.1, !e.2) ξ)
-    (hζ'₂ : (ζ' : F × (ℝ × ℝ → F) × (ℝ × ℝ → F)).2.2 =ᵐ[cylinderEndMeasure]
-      g.neckFrameSection hr Ψ ρ₀ e ξ) :
-    anchoredNodeSeminorm r δ ζ = anchoredNodeSeminorm r δ ζ' :=
-  anchoredNodeSeminorm_congr_ae_swap (by rw [hζ₀, hζ'₀, g.endNode_rev hr he hf])
-    (hζ₁.trans hζ'₂.symm) (hζ₂.trans hζ'₁.symm)
 
 variable (r) in
 /-- The one-forms whose framed read-backs to the ends of `e` and of its reverse both have finite
