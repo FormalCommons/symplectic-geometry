@@ -46,6 +46,8 @@ the direction with `0` on a product, and takes its step to eventual differentiab
   `CovariantDerivative.contMDiffOn_alongMap_uncurry`: for a `C^n` connection and a section `V`
   along `f : P → M` with `p ↦ (f p, V p)` of class `C^(n + 1)`, the map
   `(p, v) ↦ (f p, ∇_v V (p))` from `P × P` to the total space is `C^n`.
+* `CovariantDerivative.alongMap_comp_add_right`: over a real normed space, translating the map and
+  the section translates their covariant derivative, with no regularity assumed.
 
 ## References
 
