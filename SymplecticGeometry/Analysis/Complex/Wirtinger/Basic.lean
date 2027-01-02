@@ -430,12 +430,8 @@ theorem wirtingerDeriv_const_add_sum_mul {σ : Type*} [Fintype σ] (c : ℂ) (a 
     (z : EuclideanSpace ℂ σ) :
     wirtingerDeriv (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) z =
       ∑ j, a j • EuclideanSpace.proj j := by
-  set L : EuclideanSpace ℂ σ →L[ℂ] ℂ := ∑ j, a j • EuclideanSpace.proj j
-  have hfun : (fun y : EuclideanSpace ℂ σ ↦ c + ∑ j, a j * y j) = fun y ↦ c + L y := by
-    funext y; simp [L]
-  have hh : DifferentiableAt ℂ (fun y ↦ c + L y) z :=
-    by fun_prop
-  rw [hfun, hh.wirtingerDeriv_eq_fderiv, fderiv_const_add, L.fderiv]
+  have h := EuclideanSpace.hasFDerivAt_const_add_sum_mul c a id z
+  exact h.differentiableAt.wirtingerDeriv_eq_fderiv.trans h.fderiv
 
 /-- The affine function `c + Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is holomorphic: its conjugate
 Wirtinger derivative vanishes at every point. -/
