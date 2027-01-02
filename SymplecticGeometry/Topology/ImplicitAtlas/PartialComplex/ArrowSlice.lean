@@ -36,8 +36,10 @@ The homotopy `deformationArrowSliceHomotopy` joins the two composites
 (`deformationArrowSliceHomotopy_zero`, `deformationArrowSliceHomotopy_one`), and at every time it
 sends a point of `N_e` into `Z_K` exactly when the point lies over `{0} × L_K`
 (`mem_deformationSupport_deformationArrowSliceHomotopy_iff`), that is, in
-`deformationSlice⁻¹ Z_K`. Tau Ceti's `TauCeti.localHomologyMap_eq_of_homotopy`, the homology form
-of `TopPair.Homotopy.singularChainComplexMap`, then gives the equality. The homotopy is not
+`deformationSlice⁻¹ Z_K`
+(`mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice`). Tau Ceti's
+`TauCeti.localHomologyMap_eq_of_homotopy`, the homology form of
+`TopPair.Homotopy.singularChainComplexMap`, then gives the equality. The homotopy is not
 equivariant, so this is a statement about local homology before invariants are taken.
 
 ## References
@@ -60,12 +62,12 @@ namespace TauCeti.ImplicitAtlasWithBoundary
 
 open ImplicitAtlas ImplicitAtlas.Core
 
-variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
   {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
   {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
   {I I' J' J B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
   {H : Type*} [TopologicalSpace H]
@@ -74,25 +76,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
     (e y).1 = 0)
   [Nonempty (𝒜.regLocusSliceFootprint hI'J' ⁻¹' 𝒜.regLocusSlice hII')]
   {𝓒 : Type u} [Category.{v} 𝓒] [HasCoproducts.{w} 𝓒] [Abelian 𝓒] (R : 𝓒)
-
-variable {𝒜 hII' hI'J' hJ'J hJB e hC} in
-/-- A point of `N_e` is sent into the support `Z_K ⊆ D_(I',J',B)` by the slice of `(I', J')`
-after `deformationArrowSliceChart` only if the slice of `(I, J)` sends it into the support
-`Z_K ⊆ D_(I,J,B)`. -/
-theorem deformationSlice_mem_deformationSupport_of_deformationArrowSliceChart
-    (hfst : ∀ y ∈ e.source,
-      (e y).1 = kuranishiSdiff 𝒜.kuranishi I I' (𝒜.regLocusSliceFootprint hI'J' y))
-    {K : Set X} {p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC}
-    (hp : 𝒜.deformationSlice hI'J' (hJ'J.trans hJB)
-      (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC p) ∈
-        𝒜.deformationSupport I' (hJ'J.trans hJB) K) :
-    𝒜.deformationSlice (hII'.trans (hI'J'.trans hJ'J)) hJB p.val ∈
-      𝒜.deformationSupport I hJB K := by
-  rw [← deformationArrowSliceHomotopy_one hfst,
-    mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst,
-    ← mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst (0, p),
-    deformationArrowSliceHomotopy_zero hfst, deformationMap_mem_deformationSupport_iff] at hp
-  exact hp.1
 
 /-- **The two ends of the homotopy of slices along an arrow agree in local homology.** For
 `K ⊆ X`, coefficients `R` and a degree `n`, the map of local homology
@@ -114,19 +97,16 @@ theorem localHomologyMap_deformationMap_comp_deformationSlice
           (preimage_subset_iff.2 fun p hp ↦
             ((deformationMap_mem_deformationSupport_iff p 0).1 hp).1) n =
       localHomologyMap R (𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC)
-          (preimage_subset_iff.2 fun _ hp ↦
-            deformationSlice_mem_deformationSupport_of_deformationArrowSliceChart
-              hfst hp) n ≫
+          (preimage_subset_iff.2 fun p hp ↦
+            (deformationSlice_deformationArrowSliceChart_mem_deformationSupport_iff hfst p).1
+              hp) n ≫
         localHomologyMap R (𝒜.deformationSlice hI'J' (hJ'J.trans hJB)) subset_rfl n := by
   simp only [localHomologyMap_comp]
   refine localHomologyMap_eq_of_homotopy R
     { toContinuousMap := 𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst
       map_zero_left p := deformationArrowSliceHomotopy_zero hfst p
       map_one_left p := deformationArrowSliceHomotopy_one hfst p } ?_ _ _ n
-  intro τ p hp h
-  refine hp (deformationSlice_mem_deformationSupport_of_deformationArrowSliceChart hfst ?_)
-  rw [← deformationArrowSliceHomotopy_one hfst,
-    mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst]
-  exact (mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst (τ, p)).1 h
+  exact fun τ p hp h ↦
+    hp ((mem_deformationSupport_deformationArrowSliceHomotopy_iff_deformationSlice hfst (τ, p)).1 h)
 
 end TauCeti.ImplicitAtlasWithBoundary
