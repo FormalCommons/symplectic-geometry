@@ -450,7 +450,7 @@ theorem exists_diffeotopy_isLiouvilleVectorField_mpullback_of_image_ball_subset_
   have hX₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (⊤ : ℕ∞) (T% X₂) :=
     Ψ₁.isLocalDiffeomorph.contMDiff_mpullback hX' le_rfl
   have hX₂ψ (y : U) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ₁ y (X₂ y) = X' (Ψ₁ y) :=
-    VectorField.mfderiv_apply_mpullback (Ψ₁.isInvertible_mfderiv (by simp)) X'
+    Ψ₁.mfderiv_apply_mpullback (by simp) X' y
   have hY₁ (y : U) : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) χ₁ Y' y =
       (X₂ y : TangentSpace 𝓘(ℝ, E) (y : M)) :=
     VectorField.mpullback_apply_eq_mpullback_of_subtypeVal_comp_eq hχΨ₁
