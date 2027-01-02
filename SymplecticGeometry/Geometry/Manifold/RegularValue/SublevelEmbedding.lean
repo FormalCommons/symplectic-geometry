@@ -77,16 +77,16 @@ theorem coe_scalarRegularSublevelEmbedding {f : M → ℝ} {a : ℝ}
   letI := scalarRegularSublevelChartedSpace (hf.of_le hm) hreg hn
   SmoothEmbedding.coe_ofIsSmoothEmbedding _ _
 
-/-- At every point of the regular sublevel `{f ≤ a}`, also on the level `f⁻¹(a)`, the tangent
-range of its inclusion is the whole tangent space of `M`. -/
+/-- At every point `x` of the regular sublevel `{f ≤ a}`, also on the level `f⁻¹(a)`, the
+tangent range of its inclusion is the whole tangent space of `M`. -/
+@[simp]
 theorem tangentRange_scalarRegularSublevelEmbedding {f : M → ℝ} {a : ℝ}
     (hreg : IsRegularValue I 𝓘(ℝ) f a) (hn : finrank ℝ E = n + 1) (hm : 1 ≤ m)
-    (hf : ContMDiff I 𝓘(ℝ) m f) (hm₀ : m ≠ 0) :
+    (hf : ContMDiff I 𝓘(ℝ) m f) (x : {x | f x ≤ a}) (hm₀ : m ≠ 0) :
     letI := scalarRegularSublevelChartedSpace (hf.of_le hm) hreg hn
-    ∀ x, (scalarRegularSublevelEmbedding hreg hn hm hf).isImmersion.tangentRange x hm₀ = ⊤ := by
+    (scalarRegularSublevelEmbedding hreg hn hm hf).isImmersion.tangentRange x hm₀ = ⊤ := by
   let := scalarRegularSublevelChartedSpace (hf.of_le hm) hreg hn
   have : IsManifold I 1 M := IsManifold.of_le hm
-  intro x
   rw [Manifold.IsImmersion.tangentRange_def, coe_scalarRegularSublevelEmbedding,
     LinearMap.range_eq_top]
   exact (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le hm) hreg hn x).surjective

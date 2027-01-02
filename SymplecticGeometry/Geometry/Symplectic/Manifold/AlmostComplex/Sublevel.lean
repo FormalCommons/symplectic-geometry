@@ -80,10 +80,8 @@ theorem mapsTo_tangentRange_scalarRegularSublevelEmbedding (J : SmoothAlmostComp
       ((scalarRegularSublevelEmbedding hreg hn (by simp) hf).isImmersion.tangentRange x (by simp))
       ((scalarRegularSublevelEmbedding hreg hn (by simp) hf).isImmersion.tangentRange x
         (by simp)) := by
-  let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
   intro x
-  rw [tangentRange_scalarRegularSublevelEmbedding]
-  exact fun _ _ ↦ Submodule.mem_top
+  simp
 
 /-- The structure induced by `J`, a smooth almost complex structure on `M`, on the regular sublevel
 `{x | f x ≤ a}` with Tau Ceti's atlas, a manifold with boundary: at `x` it is
