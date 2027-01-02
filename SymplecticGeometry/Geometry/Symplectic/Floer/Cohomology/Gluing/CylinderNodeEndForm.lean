@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEndForm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.CylinderNodeForm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
 public import SymplecticGeometry.MeasureTheory.Function.LpSpace.LinearLift
-import SymplecticGeometry.Analysis.Sobolev.Cylinder.DiscEndForm
 
 /-!
 # The cylinder side of a bubble node in the weighted end space of one-forms
@@ -26,7 +26,7 @@ coordinates `Complex.neckExp ρ₀`.
 The representative is `MeasureTheory.Lp.linearLift ℝ (η.1 i)`, a representative chosen linearly in
 `η.1 i`, so that the map is linear on the nose and not only almost everywhere. Its weighted end
 norm is bounded by a constant times `‖η.1 i‖`:
-`SymplecticGeometry.endFormENorm_comp_fderiv_neckExp_le` bounds it by the `Lʳ`
+`SymplecticGeometry.endFormENorm_neckExpPullback_le` bounds it by the `Lʳ`
 norm of the one-form on the closed disc of radius `ρ₀`, and
 `GluingParam.exists_eLpNorm_cylinderNodeForm_le` bounds that by the `Lʳ` norm of the
 representative, which is that of `η.1 i`. This needs the hypotheses of that lemma: the Möbius
@@ -114,25 +114,17 @@ variable (g : x.GluingParam)
 variable (𝒜 r) in
 /-- The one-form on the end `[0, ∞) × [0, 1]` of the cylinder component `η.1 i` of
 `η`: the one-form `GluingParam.cylinderNodeForm` of the representative
-`MeasureTheory.Lp.linearLift ℝ (η.1 i)`, at `Complex.neckExp ρ₀ p`, composed with the derivative of
-`Complex.neckExp ρ₀` at `p`. It is linear in `η`. -/
+`MeasureTheory.Lp.linearLift ℝ (η.1 i)`, pulled back along `Complex.neckExp ρ₀` by
+`SymplecticGeometry.neckExpPullback`: its value at `p` is the one-form at `Complex.neckExp ρ₀ p`
+composed with the derivative of `Complex.neckExp ρ₀` at `p`. It is linear in `η`. -/
 def cylinderNodeEndFun :
     SobolevFormProduct F 𝒜 r →ₗ[ℝ] ℝ × ℝ → (ℝ × ℝ →L[ℝ] F) :=
-  ({ toFun := fun θ p ↦ θ (Complex.neckExp ρ₀ p) ∘L fderiv ℝ (Complex.neckExp ρ₀) p
-     map_add' := fun θ θ' ↦ by
-       funext p
-       simp only [Pi.add_apply, ContinuousLinearMap.add_comp]
-     map_smul' := fun a θ ↦ by
-       funext p
-       simp only [Pi.smul_apply, ContinuousLinearMap.smul_comp, RingHom.id_apply] } :
-      (ℂ → ℂ →L[ℝ] F) →ₗ[ℝ] ℝ × ℝ → (ℝ × ℝ →L[ℝ] F)) ∘ₗ
-    g.cylinderNodeForm hr Ψ Φ κ e ∘ₗ Lp.linearLift ℝ ∘ₗ LinearMap.proj i ∘ₗ
-      LinearMap.fst ℝ _ (SphereFormProduct 𝒜 r)
+  neckExpPullback F ρ₀ ∘ₗ g.cylinderNodeForm hr Ψ Φ κ e ∘ₗ Lp.linearLift ℝ ∘ₗ
+    LinearMap.proj i ∘ₗ LinearMap.fst ℝ _ (SphereFormProduct 𝒜 r)
 
-theorem cylinderNodeEndFun_apply (η : SobolevFormProduct F 𝒜 r) (p : ℝ × ℝ) :
-    g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀ η p =
-      g.cylinderNodeForm hr Ψ Φ κ e (Lp.linearLift ℝ (η.1 i)) (Complex.neckExp ρ₀ p) ∘L
-        fderiv ℝ (Complex.neckExp ρ₀) p :=
+theorem cylinderNodeEndFun_apply (η : SobolevFormProduct F 𝒜 r) :
+    g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀ η =
+      neckExpPullback F ρ₀ (g.cylinderNodeForm hr Ψ Φ κ e (Lp.linearLift ℝ (η.1 i))) :=
   (rfl)
 
 end General
@@ -177,10 +169,11 @@ theorem exists_endFormENorm_cylinderNodeEndFun_le :
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top hC, fun _ 𝒜 η ↦ ?_⟩
   have hmeas := aestronglyMeasurable_cylinderNodeForm he hκ hΦΨ
     (Lp.aestronglyMeasurable_linearLift ℝ (η.1 i))
+  rw [cylinderNodeEndFun_apply]
   calc _ ≤ ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) *
         eLpNorm (g.cylinderNodeForm hr Ψ Φ κ e (Lp.linearLift ℝ (η.1 i))) r
           (volume.restrict (closedBall 0 ρ₀)) :=
-        endFormENorm_comp_fderiv_neckExp_le hρ₀ hr0 hrt hmeas
+        endFormENorm_neckExpPullback_le hρ₀ hr0 hrt hmeas
     _ ≤ ENNReal.ofReal (ρ₀ / (2 * Real.pi * ρ₀ ^ 2) ^ r.toReal⁻¹) *
         (C * eLpNorm (η.1 i) r stripMeasure) := by
         gcongr
@@ -194,7 +187,8 @@ variable (𝒜) in
 `g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀ η` of `endFormSpace F r (1 - 2 / r)`, the one-form of a
 representative of `η.1 i` read in the centred coordinate of `e` and in the frame `Ψ`, pulled back
 along `Complex.neckExp ρ₀`. It is linear in `η`, and lies in that space by
-`GluingParam.exists_endFormENorm_cylinderNodeEndFun_le`, whose hypotheses it takes.
+`SymplecticGeometry.neckExpPullback_mem_endFormSpace`, since the one-form has finite `Lʳ` norm on
+the disc by `GluingParam.exists_eLpNorm_cylinderNodeForm_le`, whose hypotheses it takes.
 
 For the gluing parameter `0` and a bubble node whose source is the cylinder `i`, it agrees on the
 end with the framed read-back of the one-forms of the glued domain related to `η.1 i`
@@ -202,10 +196,14 @@ end with the framed read-back of the one-forms of the glued domain related to `�
 def cylinderNodeEndFormL :
     SobolevFormProduct F 𝒜 r →ₗ[ℝ] endFormSpace F r (1 - 2 / r.toReal) :=
   (g.cylinderNodeEndFun 𝒜 r hr Ψ Φ κ e ρ₀).codRestrict _ fun η ↦ by
-    obtain ⟨C, hC, hle⟩ :=
-      exists_endFormENorm_cylinderNodeEndFun_le (G := G) hρ₀ hrt he hκ hΦΨ
-    exact mem_endFormSpace_iff.2 ((hle _ 𝒜 η).trans_lt
-      (ENNReal.mul_lt_top hC.lt_top (Lp.eLpNorm_lt_top (η.1 i)))).ne
+    obtain ⟨C, hC, hle⟩ := exists_eLpNorm_cylinderNodeForm_le he hκ hΦΨ (F := F) r
+    have hm := Lp.aestronglyMeasurable_linearLift ℝ (η.1 i)
+    rw [cylinderNodeEndFun_apply]
+    refine neckExpPullback_mem_endFormSpace hρ₀ hrt
+      (aestronglyMeasurable_cylinderNodeForm he hκ hΦΨ hm)
+      (ne_top_of_le_ne_top (ENNReal.mul_ne_top hC ?_) (hle _ hm))
+    rw [Lp.eLpNorm_linearLift]
+    exact Lp.eLpNorm_ne_top (η.1 i)
 
 theorem coe_cylinderNodeEndFormL_apply (η : SobolevFormProduct F 𝒜 r) :
     (cylinderNodeEndFormL 𝒜 hρ₀ hrt he hκ hΦΨ η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] F)) =
@@ -302,7 +300,7 @@ theorem ae_neckFrameForm_zero_eq_cylinderNodeEndFormL (hρ₀ : 0 < ρ₀) (hrt 
     rw [h₁, h₂]
   filter_upwards [ae_neckFrameForm_zero_eq_cylinderNodeForm_comp hr hρ₀ hsrc he hζ hS hf]
     with p hp
-  rw [hp, coe_cylinderNodeEndFormL_apply, cylinderNodeEndFun_apply]
+  rw [hp, coe_cylinderNodeEndFormL_apply, cylinderNodeEndFun_apply, neckExpPullback_apply]
 
 end GluingParam
 
