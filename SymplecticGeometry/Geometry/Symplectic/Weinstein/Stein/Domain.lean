@@ -72,8 +72,9 @@ function on the complex manifold `N` of the integrable structure
 (`SymplecticGeometry.IsSteinStructureOn.exists_isSteinFunction_of_top`), and `W` maps to `N` by
 the inclusion in `Ŵ` followed by the two diffeomorphisms. The form restricts to `σ` by
 `SymplecticGeometry.IsStrongFilling.mpullback_toCompletion_completionForm`, the field is `Y` where
-`F > c₀` by `SymplecticGeometry.IsStrongFilling.mfderiv_toCompletion_apply`, and a point below
-the level `c` of `Ŵ` is the image of an interior point of `W`.
+`F > c₀` by `SymplecticGeometry.IsStrongFilling.mfderiv_toCompletion_apply`. The critical points
+of `φ` lie in `{ρ < 0}`, so they are images of interior points of `W` by
+`SymplecticGeometry.SteinSublevelEmbedding.criticalPoints_subset_image_interior`.
 
 The function `ρ` is `F - c` read in `N`, and `{F ≤ c}` is `W` and `{F = c}` is `∂W`
 (`SymplecticGeometry.IsWeinsteinDomain.preimage_Iic_completion_eq_range` and
