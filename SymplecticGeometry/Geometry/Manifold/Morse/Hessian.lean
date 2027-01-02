@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Normed.Group.LocalExtr
 import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Morse.Submersion
 
 /-!
@@ -113,7 +114,10 @@ Adding a constant to `f`, or subtracting one, keeps its nondegenerate critical p
 `TauCeti.isManifoldNondegenerateCriticalPoint_sub_const_iff`): read in the chart at the point, this
 is Tau Ceti's `TauCeti.isNondegenerateCriticalPoint_add_const_iff`. Nor does it change the Morse
 index at any point (`TauCeti.manifoldMorseIndex_add_const`,
-`TauCeti.manifoldMorseIndex_sub_const`), by Tau Ceti's `TauCeti.morseIndex_const_add`.
+`TauCeti.manifoldMorseIndex_sub_const`), by Tau Ceti's `TauCeti.morseIndex_const_add`. So a
+function is Morse exactly when it is Morse after adding or subtracting a constant
+(`TauCeti.isMorse_add_const_iff`, `TauCeti.isMorse_sub_const_iff`), by Tau Ceti's
+`TauCeti.IsMorse.scalar_comp` for the translation `t ↦ t + c`.
 
 ## References
 
@@ -609,6 +613,22 @@ omit [I.Boundaryless] in
 theorem manifoldMorseIndex_sub_const (c : ℝ) (x : M) :
     manifoldMorseIndex I (fun y ↦ f y - c) x = manifoldMorseIndex I f x := by
   simp only [sub_eq_add_neg, manifoldMorseIndex_add_const]
+
+omit [I.Boundaryless] in
+/-- Adding a constant to a function does not change whether it is Morse. -/
+@[simp]
+theorem isMorse_add_const_iff (c : ℝ) : IsMorse I (fun y ↦ f y + c) ↔ IsMorse I f := by
+  have key (g : M → ℝ) (a : ℝ) (hg : IsMorse I g) : IsMorse I (fun y ↦ g y + a) :=
+    hg.scalar_comp (φ := fun t ↦ t + a) (fun _ ↦ contDiffAt_id.add contDiffAt_const)
+      fun _ ↦ by simp
+  refine ⟨fun h ↦ ?_, key f c⟩
+  simpa using key _ (-c) h
+
+omit [I.Boundaryless] in
+/-- Subtracting a constant from a function does not change whether it is Morse. -/
+@[simp]
+theorem isMorse_sub_const_iff (c : ℝ) : IsMorse I (fun y ↦ f y - c) ↔ IsMorse I f := by
+  simp only [sub_eq_add_neg, isMorse_add_const_iff]
 
 omit [I.Boundaryless] in
 /-- A Morse index that is less than another one is less than the dimension of the model space. -/
