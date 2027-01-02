@@ -62,6 +62,7 @@ theorem hasFDerivAt_translateChart (c : ℝ) (w : ℂ) :
 
 /-- The derivative of the translated chart `w ↦ (w.re + c, w.im)` is, at every point, its linear
 part `w ↦ (w.re, w.im)`. -/
+@[simp]
 theorem fderiv_translateChart (c : ℝ) (w : ℂ) :
     fderiv ℝ (translateChart c) w = (equivRealProdCLM : ℂ →L[ℝ] ℝ × ℝ) :=
   (hasFDerivAt_translateChart c w).fderiv
