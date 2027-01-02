@@ -339,35 +339,25 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
       (hψh.mdifferentiableOn (by simp) 0 h0b).mdifferentiableAt (isOpen_ball.mem_nhds h0b)
     let D : EuclideanSpace ℂ (Option τ) →L[ℝ] E :=
       mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ 0
-    have hIψ (v : EuclideanSpace ℂ (Option τ)) : D (Complex.I • v) = Complex.I • D v :=
-      hhol.mfderiv_modelWithCornersSelf_smul ℝ Complex.I v
-    have hdφ' (v : EuclideanSpace ℂ (Option τ)) : mvfderiv 𝓘(ℝ, E) φ p (D v) = a * (v none).re :=
-      hdφ v
-    have hDv (v : EuclideanSpace ℂ (Option τ)) : D v = De (A v) := hψ0 v
+    -- `D` is a complex-linear isomorphism, since `ψ` is holomorphic and `D = De ∘ A`.
+    obtain ⟨Deq, hDeq⟩ := hDe
+    have hsurj : Function.Surjective D := fun w ↦ ⟨A.symm (Deq.symm w), by
+      rw [show D (A.symm (Deq.symm w)) = De (A (A.symm (Deq.symm w))) from hψ0 _]
+      erw [A.apply_symm_apply]
+      rw [← hDeq]
+      exact Deq.apply_symm_apply w⟩
+    have hinj : Function.Injective D := by
+      intro v v' h
+      rw [show D v = De (A v) from hψ0 v, show D v' = De (A v') from hψ0 v', ← hDeq] at h
+      exact A.injective (Deq.injective h)
+    let Dc : EuclideanSpace ℂ (Option τ) ≃L[ℂ] E :=
+      (LinearEquiv.ofBijective
+        { toFun := D, map_add' := D.map_add,
+          map_smul' := fun c v ↦ hhol.mfderiv_modelWithCornersSelf_smul ℝ c v }
+        ⟨hinj, hsurj⟩).toContinuousLinearEquiv
+    have h := ContinuousLinearEquiv.image_setOf_apply_none_eq_zero (A := Dc) ha.ne' hdφ
     change D '' _ = _
-    ext w
-    constructor
-    · rintro ⟨v, hv, rfl⟩
-      have hv : v none = 0 := hv
-      refine mem_levelTangency_iff.2 ⟨?_, ?_⟩
-      · rw [hdφ', hv]
-        simp
-      · rw [← hIψ, hdφ']
-        simp [hv]
-    · intro hw
-      obtain ⟨h1, h2⟩ := mem_levelTangency_iff.1 hw
-      obtain ⟨Deq, hDeq⟩ := hDe
-      have hv : D (A.symm (Deq.symm w)) = w := by
-        rw [hDv]
-        erw [A.apply_symm_apply]
-        rw [← hDeq]
-        exact Deq.apply_symm_apply w
-      rw [← hv] at h1 h2
-      rw [← hIψ, hdφ'] at h2
-      rw [hdφ'] at h1
-      refine ⟨A.symm (Deq.symm w), Complex.ext ?_ ?_, hv⟩
-      · simpa [ha.ne'] using h1
-      · simpa [ha.ne'] using h2
+    exact h.trans (Set.ext fun w ↦ mem_levelTangency_iff.symm)
 
 end NormalizedCharts
 
