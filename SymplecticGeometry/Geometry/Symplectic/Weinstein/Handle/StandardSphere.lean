@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.LinearRange
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.AttachingSphere.Basic
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
 /-!
@@ -23,7 +23,7 @@ import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 On `V = ℂᵏ × ℂᵐ` take the constant form `σ = Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`, the handle field
 `X = modelHandleField k m` and the model handle function `f = modelHandle k m a b`, `0 < a`,
 `0 < b`, of `Handle/Model.lean`. The function `f` is not bounded below for `k ≥ 1`, so the triple
-is not a Weinstein structure, and the results of `Handle/AttachingSphere.lean` on the attaching
+is not a Weinstein structure, and the results of `Handle/AttachingSphere/` on the attaching
 spheres of Weinstein cobordisms do not apply to it. This file proves their analogues for the
 model directly.
 
@@ -43,7 +43,7 @@ model directly.
 * `SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_modelHandle`: so a map
   into the level whose image lies in the core is horizontal for the kernel of the contact form, by
   `SymplecticGeometry.isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel`,
-  which also gives the analogue for Weinstein structures in `Handle/AttachingSphere.lean`.
+  which also gives the analogue for Weinstein structures in `Handle/AttachingSphere/Basic.lean`.
 * `SymplecticGeometry.exists_isSmoothEmbedding_isHorizontalMap_modelHandle`: for `0 < c`, the
   sphere `u ↦ ι₀ (√(c / a) • u)` of the unit sphere of `ℝᵏ⁺¹`, which is where the core meets the
   level `-c` (`SymplecticGeometry.range_modelDisc_inter_preimage_modelHandle_neg`), lifts to a
@@ -208,7 +208,7 @@ theorem exists_isSmoothEmbedding_isHorizontalMap_modelHandle {a b c : ℝ} (ha :
   let := scalarRegularSublevelChartedSpace (hf.of_le (by simp)) hreg hn
   have := isManifold_scalarRegularSublevel hreg hn (by simp) hf
   have hr : 0 < √(c / a) := Real.sqrt_pos.2 (div_pos hc ha)
-  -- The sphere in `ℂᵏ⁺¹ × ℂᵐ`, as the map `u ↦ ι (s • L u)` of `Handle/AttachingSphere.lean`
+  -- The sphere in `ℂᵏ⁺¹ × ℂᵐ`, as the map `u ↦ ι (s • L u)` of `Handle/AttachingSphere/Basic.lean`
   -- for `ι = ι₀`, `L = id`, `s = √(c / a)` and `ρ = s + 1`.
   set τ : sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1 →
       EuclideanSpace ℂ (Fin (k + 1)) × EuclideanSpace ℂ (Fin m) :=
