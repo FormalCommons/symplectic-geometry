@@ -918,6 +918,31 @@ theorem inclusion_mem_interior (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N
     |>.mapsTo_modelWithCorners_interior 𝓘(ℝ, E) I rfl
       (Set.eq_univ_iff_forall.1 (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))) y)
 
+omit [T2Space Y] [T2Space N] in
+/-- Let `(V, C)` and `(Y, B)` be manifolds with boundary of dimension `n` with `Y ⊆ V`, `Y ∖ B`
+open in `V` and `V ∖ C` open in `N`. Then `Y ∖ B` is open in `N`: by `inclusion_mem_interior`
+for `Y` inside `V`, charted by `hV.chartedSpace`, the set `Y ∖ B` lies in `V ∖ C`, which is open
+in `N`. -/
+theorem isOpen_preimage_diff_trans {V C : Set X} (hV : IsManifoldBoundaryPair V C n)
+    (h : IsManifoldBoundaryPair Y B n) (hYV : Y ⊆ V) (hopenV : IsOpen ((↑) ⁻¹' (V \ C) : Set N))
+    (hopenYV : IsOpen ((↑) ⁻¹' (Y \ B) : Set V)) : IsOpen ((↑) ⁻¹' (Y \ B) : Set N) := by
+  let := h.chartedSpace
+  let := hV.chartedSpace
+  have hsub {x : X} (hx : x ∈ Y \ B) : x ∈ V \ C := by
+    have hxY : (⟨x, hx.1⟩ : Y) ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := by
+      rw [h.interior_chartedSpace]
+      exact hx.2
+    have hxV := inclusion_mem_interior (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) h hYV hopenYV
+      Module.finrank_ulift_euclideanSpace_fin ⟨_, hxY⟩
+    rw [hV.interior_chartedSpace] at hxV
+    exact ⟨hYV hx.1, hxV⟩
+  obtain ⟨U, hU, hUY⟩ := isOpen_induced_iff.1 hopenYV
+  convert hopenV.inter (hU.preimage continuous_subtypeVal) using 1
+  ext x
+  refine ⟨fun hx ↦ ⟨hsub hx, ?_⟩, fun hx ↦ ?_⟩
+  · exact (Set.ext_iff.1 hUY ⟨x, (hsub hx).1⟩).2 hx
+  · exact (Set.ext_iff.1 hUY ⟨x, hx.1.1⟩).1 hx.2
+
 end RestrictMap
 
 section Homeomorph
