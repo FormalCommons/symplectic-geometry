@@ -27,6 +27,15 @@ treats a direction given by a fixed vector field. On `P × P`, the derivative of
 along `f ∘ Prod.fst` in the direction of the vector field `(p, v) ↦ (v, 0)` is `∇_v V (p)`, by
 Tau Ceti's `CovariantDerivative.alongMap_comp`, and this reduces the joint statement to it.
 
+The proof of `CovariantDerivative.contMDiffAt_alongMap_uncurry` adapts that of Tau Ceti's
+`TauCeti.LinearBundleAction.contMDiffAt_apply_alongMap` (in
+`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/HaarAverage.lean`), which also pads
+the direction with `0` on a product, and takes its step to eventual differentiability from
+`CovariantDerivative.tendsto_family_apply`. The proof of
+`CovariantDerivative.alongMap_eq_alongMap_comp_fst` adapts that of
+`CovariantDerivative.apply_eq_alongMap_snd`, with `Prod.fst` in place of `Prod.snd`. Both are in
+`TauCeti/Geometry/Manifold/VectorBundle/CovariantDerivative/AlongMap/Continuity.lean`.
+
 ## Main results
 
 * `CovariantDerivative.totalSpaceMk_alongMap_congr`: if `p ↦ (h p, V p)` and `p ↦ (h' p, V' p)`
