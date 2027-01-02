@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Complex.Double
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
+import SymplecticGeometry.CategoryTheory.Preadditive.Biproducts
 
 /-!
 # The stratified virtual complex
@@ -47,7 +48,7 @@ and describes it piece by piece.
 So the differential carries no sign: the sign `(-1) ^ dim s` that the shift by `dim s` puts on the
 differential of the piece cancels the sign `ComplexShape.ε₂` of Mathlib's total complex, and the
 horizontal differential has sign `ComplexShape.ε₁ = 1`. This is the description of Pardon's
-Definition 6.2.2, without the Koszul signs of graded lines, since the lines here have no parity
+Definition 6.2.2. The lines here have no parity, but the stratum maps carry Pardon's Koszul signs
 (see the module docstring of `Topology/ImplicitAtlas/CellLike/Complex/Basic.lean`). The statements
 and proofs follow `SymplecticGeometry.stratifiedChainsAlongι`,
 `SymplecticGeometry.stratifiedChainsAlong_hom_ext`, `SymplecticGeometry.stratifiedChainsAlongι_D₂`
@@ -90,8 +91,8 @@ degree `q` is the sum over all strata `s` of the terms of degree `q` of the piec
 `stratumVirtualComplex o hΓ B s` (`stratifiedVirtualComplexXIso`), and its differential is the
 differential of each piece plus the stratum maps `stratumVirtualComplexMap` from `s` to the
 strata `t > s` with `dim t = dim s + 1` (`stratifiedVirtualComplexι_d`). This is the stratified
-virtual complex of Pardon [Pardon2016], Definition 6.2.2, with ungraded lines, so without its
-Koszul signs.
+virtual complex of Pardon [Pardon2016], Definition 6.2.2, with ungraded lines; its signs are
+Pardon's Koszul signs, which the stratum maps carry.
 
 Milestone: *Implicit atlas with cell-like stratification* (`M6EWJ`, `6DN98@1`), the stratified
 complex. -/
@@ -326,9 +327,11 @@ theorem stratifiedVirtualComplexι_D₁ [Fintype S] (s : S) (q : ℤ) :
     ι_stratifiedVirtualDoubleComplexXIso_inv_assoc, stratifiedVirtualDoubleComplex_obj_d,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← NatTrans.comp_app_assoc]
   -- split `stratifiedVirtualColumnD` into its components, one for each stratum `t` of
-  -- dimension `dim s + 1`, by inserting `𝟙 = ∑ π t ≫ ι t` of the target biproduct
-  rw [← Category.comp_id (stratifiedVirtualColumnD o hΓ B (dim s)), ← biproduct.total]
-  simp only [Preadditive.comp_sum, NatTrans.app_sum, Preadditive.sum_comp, HomologicalComplex.sum_f]
+  -- dimension `dim s + 1`, by writing it as its composite with `𝟙` of the target biproduct
+  rw [← Category.comp_id (stratifiedVirtualColumnD o hΓ B (dim s)),
+    biproduct.comp_eq_sum (stratifiedVirtualColumnD o hΓ B (dim s))]
+  simp only [Category.comp_id, Category.assoc, Preadditive.comp_sum, NatTrans.app_sum,
+    Preadditive.sum_comp, HomologicalComplex.sum_f]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
   -- the component of `t` is the stratum map from `s` to `t` if `s < t`, and zero otherwise
   rw [ι_stratifiedVirtualColumnD_π_assoc, stratifiedVirtualComplexι_eq o hΓ B K t.val t.property

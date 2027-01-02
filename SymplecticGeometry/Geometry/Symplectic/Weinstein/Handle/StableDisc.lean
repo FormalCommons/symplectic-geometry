@@ -130,6 +130,9 @@ disc, and `TauCeti.RoughForm.mpullback_eq_zero_of_tendsto_of_mpullback_eq_exp_sm
   inverse is smooth on the source of the chart, the chart image of the disc grows at most
   linearly near `0`, and orbits of points of the disc close to `p` stay in the disc at small
   values of the left inverse.
+* `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.P_eq` and
+  `.exists_pos_forall_ι_eq`: two local stable discs of `p` over the same operator have the same
+  projection, and agree on a ball around `0`.
 * `SymplecticGeometry.IsWeinsteinStructure.LocalStableDisc.IsHessianStrictAntiRadius`: a
   radius of the disc on whose ball, for `H` the critical Hessian of `f` at `p`, the value of
   `-H` at the left inverse strictly decreases along each orbit through a nonzero point, with a
@@ -755,6 +758,29 @@ theorem exists_norm_centeredExtChartAt_ι_le :
   obtain ⟨C, hC⟩ := hd.hasFDerivAt.isBigO_sub.bound
   obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff_ball.1 hC
   exact ⟨C, δ, hδ, fun z hz ↦ by simpa using h z hz⟩
+
+/-- Two local stable discs of `p` over the same operator `A` have the same projection `P`: both
+are the idempotent with range the stable subspace and kernel the unstable subspace of `A`. -/
+theorem P_eq (D' : hW.LocalStableDisc p A) : D.P = D'.P :=
+  ContinuousLinearMap.IsIdempotentElem.ext D.isIdempotentElem_P D'.isIdempotentElem_P
+    ⟨D.range_P.trans D'.range_P.symm, D.ker_P.trans D'.ker_P.symm⟩
+
+/-- **Uniqueness of local stable discs near the centre.** Two local stable discs `ι` and `ι'` of
+`p` over the same operator `A` agree near `0`: there is `r > 0` with `ι z = ι' z` for every `z`
+in the ball of radius `r`. -/
+theorem exists_pos_forall_ι_eq (D' : hW.LocalStableDisc p A) :
+    ∃ r > 0, ∀ z ∈ ball (0 : A.stableSubspace) r, D.ι z = D'.ι z := by
+  obtain ⟨O, hO, hpO, hOι⟩ := D'.exists_isOpen_stableSet_inter_subset_image_ball
+  obtain ⟨δ, hδ, hδO⟩ := Metric.mem_nhds_iff.1
+    ((D.contMDiffAt_ι 0 (mem_ball_self D.ρ_pos)).continuousAt.preimage_mem_nhds
+      (hO.mem_nhds (by rwa [D.ι_zero])))
+  refine ⟨min δ D.ρ, lt_min hδ D.ρ_pos, fun z hz ↦ ?_⟩
+  have hzρ : z ∈ ball 0 D.ρ := ball_subset_ball (min_le_right _ _) hz
+  obtain ⟨z', hz', hzz'⟩ := hOι
+    ⟨D.image_ball_subset_stableSet ⟨z, hzρ, rfl⟩, hδO (ball_subset_ball (min_le_left _ _) hz)⟩
+  have : z = z' := Subtype.ext <| by
+    rw [← D.P_centeredExtChartAt_ι z hzρ, ← D'.P_centeredExtChartAt_ι z' hz', hzz', D.P_eq D']
+  rw [← hzz', this]
 
 /-- **Forward invariance of a local stable disc near `p`.** Let `ι` be a local stable disc of a
 nondegenerate critical point `p`, with radius `ρ` and left inverse `π`, and `φ` the flow. For

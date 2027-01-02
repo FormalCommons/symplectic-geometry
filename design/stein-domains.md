@@ -313,7 +313,7 @@ API and results:
 - `isSteinDomainFunction_iff`, `IsSteinDomain.isCompact`,
   `IsSteinDomainFunction.congr` (two functions equal near `V`),
   `IsSteinDomainFunction.comp` (with `h : ℝ → ℝ` smooth, `h 0 = 0`,
-  `h' > 0`, `h'' ≥ 0` near the values on `V`, by
+  `h' > 0`, `h'' ≥ 0` on `(-∞, 0]`, by
   `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`).
 - `IsSteinDomainFunction.exists_isOpen`: an open `U ⊇ V` on which `φ` is
   smooth and strictly plurisubharmonic, with `U ∩ {φ ≤ 0} = V` and every
