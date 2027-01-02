@@ -285,6 +285,10 @@ variable (F p k) in
 theorem isClosed_Wkp : IsClosed (Wkp F p k : Set (Lp (IteratedJet F k) p stripMeasure)) :=
   Submodule.isClosed_topologicalClosure _
 
+/-- For a complete fibre, `Wkp F p k` is complete, as a closed subspace of `Lᵖ`. -/
+instance [CompleteSpace F] : CompleteSpace (Wkp F p k) :=
+  (isClosed_Wkp F p k).completeSpace_coe
+
 /-- The `Lᵖ` iterated jet of a smooth test section lies in `Wkp`. -/
 theorem iteratedJetLp_mem_Wkp (ξ : smoothTestSection F) : iteratedJetLp p k ξ ∈ Wkp F p k :=
   Submodule.le_topologicalClosure _ (LinearMap.mem_range_self _ ξ)
