@@ -10,11 +10,10 @@ public import TauCeti.Geometry.Manifold.ExtChartAt.ExtendTrans
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Topology.OpenPartialHomeomorph.Support
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Cutoff
 
 /-!
 # The extended chart at a point, centred at that point
@@ -45,10 +44,10 @@ its source, it vanishes at `x` only (`sourceRestrict_centeredExtChartAt_preimage
 the origin into any given neighbourhood of `x`
 (`exists_ball_mapsTo_centeredExtChartAt_symm`, a case of
 `OpenPartialHomeomorph.exists_ball_subset_target_mapsTo_symm`). When `E` is a finite-dimensional
-real space, a bump function of small radius at the origin is then a smooth cut-off `χ` on `E`,
-equal to `1` near the origin, whose closed support pulls back through the centred chart to a
-compact subset of any given neighbourhood of `x`
-(`exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset`).
+real space, there is a smooth cut-off `χ` on `E`, equal to `1` near the origin, whose closed
+support pulls back through the centred chart to a compact subset of any given neighbourhood of `x`
+(`exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset`, a case of
+`OpenPartialHomeomorph.exists_contDiff_isCompact_source_inter_preimage_tsupport_subset`).
 
 ## Main definitions
 
@@ -218,21 +217,9 @@ theorem exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupp
       HasCompactSupport χ ∧
       IsCompact ((centeredExtChartAt I x).source ∩ centeredExtChartAt I x ⁻¹' tsupport χ) ∧
       (centeredExtChartAt I x).source ∩ centeredExtChartAt I x ⁻¹' tsupport χ ⊆ U := by
-  obtain ⟨ε, hε, hball, hmaps⟩ := exists_ball_mapsTo_centeredExtChartAt_symm I x hU
-  let f : ContDiffBump (0 : E) := ⟨ε / 4, ε / 2, by positivity, by linarith⟩
-  have hsub : tsupport f ⊆ Metric.ball 0 ε := by
-    rw [f.tsupport_eq]
-    exact Metric.closedBall_subset_ball (by simp [f]; linarith)
-  have hK : (centeredExtChartAt I x).source ∩ centeredExtChartAt I x ⁻¹' tsupport f =
-      (centeredExtChartAt I x).symm '' tsupport f :=
-    ((centeredExtChartAt I x).symm_image_eq_source_inter_preimage (hsub.trans hball)).symm
-  refine ⟨f, f.contDiff, fun w ↦ ⟨f.nonneg, f.le_one⟩, f.eventuallyEq_one, f.hasCompactSupport,
-    ?_, ?_⟩
-  · rw [hK]
-    exact (centeredExtChartAt I x).isCompact_symm_image_tsupport_of_hasCompactSupport
-      f.hasCompactSupport (hsub.trans hball)
-  · rw [hK]
-    exact (hmaps.mono_left hsub).image_subset
+  simpa only [centeredExtChartAt_self] using
+    (centeredExtChartAt I x).exists_contDiff_isCompact_source_inter_preimage_tsupport_subset
+      (mem_centeredExtChartAt_source I x) hU
 
 end SymplecticGeometry
 
