@@ -57,6 +57,8 @@ node, which [Pardon2016], §C.4 and §C.6, uses on the ends and necks of glued c
   `Matrix.GeneralLinearGroup.isInvertible_cylinderChartDeriv`,
   `Matrix.GeneralLinearGroup.injOn_cylinderChart`: its derivative is continuous and invertible
   on the disc, and the chart is injective there.
+* `Matrix.GeneralLinearGroup.moebiusLogDeriv_eq_det_div`: on the disc, the derivative of
+  `moebiusLog` is `(ad - bc) / ((a w + b) (c w + d))`.
 
 ## References
 
@@ -224,23 +226,27 @@ include hA
 
 /-- On the closed disc that `A` sends into `ℂ \ {0}`, the denominator `c w + d` vanishes
 nowhere. -/
-private theorem denom_ne_zero {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) : A 1 0 * w + A 1 1 ≠ 0 :=
+theorem denom_ne_zero_of_mem_closedBall {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
+    A 1 0 * w + A 1 1 ≠ 0 :=
   mt OnePoint.smul_some_eq_infty_iff.2 (hA w hw).1
 
 /-- On the closed disc that `A` sends into `ℂ \ {0}`, the numerator `a w + b` vanishes nowhere. -/
-private theorem num_ne_zero {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) : A 0 0 * w + A 0 1 ≠ 0 := by
+theorem num_ne_zero_of_mem_closedBall {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
+    A 0 0 * w + A 0 1 ≠ 0 := by
   intro h0
   have h := (hA w hw).2
-  rw [OnePoint.smul_coe_of_ne_zero (denom_ne_zero hA hw), h0, zero_div] at h
+  rw [OnePoint.smul_coe_of_ne_zero (denom_ne_zero_of_mem_closedBall hA hw), h0, zero_div] at h
   exact h rfl
 
 /-- The closed disc that `A` sends into `ℂ \ {0}` lies in the domain of holomorphy of
 `Matrix.GeneralLinearGroup.moebiusLog`. -/
 theorem closedBall_subset_moebiusLogDomain : closedBall (0 : ℂ) ρ ⊆ A.moebiusLogDomain :=
   fun _ hw ↦ ⟨Complex.mem_slitPlane_of_norm_lt_one
-      (norm_div_mul_lt_one (mem_closedBall_zero_iff.1 hw) fun _ ↦ num_ne_zero hA),
+      (norm_div_mul_lt_one (mem_closedBall_zero_iff.1 hw) fun _ ↦
+        num_ne_zero_of_mem_closedBall hA),
     Complex.mem_slitPlane_of_norm_lt_one
-      (norm_div_mul_lt_one (mem_closedBall_zero_iff.1 hw) fun _ ↦ denom_ne_zero hA)⟩
+      (norm_div_mul_lt_one (mem_closedBall_zero_iff.1 hw) fun _ ↦
+        denom_ne_zero_of_mem_closedBall hA)⟩
 
 /-- On the closed disc that `A` sends into `ℂ \ {0}`, the cylinder chart has the derivative
 `Matrix.GeneralLinearGroup.cylinderChartDeriv` within the disc. -/
@@ -254,7 +260,8 @@ private theorem ne_zero_of_mem {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
     A 0 1 ≠ 0 ∧ A 1 1 ≠ 0 ∧ 1 + A 0 0 / A 0 1 * w ≠ 0 ∧ 1 + A 1 0 / A 1 1 * w ≠ 0 := by
   have h0 : (0 : ℂ) ∈ closedBall (0 : ℂ) ρ := by
     simpa using (norm_nonneg w).trans (mem_closedBall_zero_iff.1 hw)
-  exact ⟨by simpa using num_ne_zero hA h0, by simpa using denom_ne_zero hA h0,
+  exact ⟨by simpa using num_ne_zero_of_mem_closedBall hA h0,
+    by simpa using denom_ne_zero_of_mem_closedBall hA h0,
     Complex.slitPlane_ne_zero (closedBall_subset_moebiusLogDomain hA hw).1,
     Complex.slitPlane_ne_zero (closedBall_subset_moebiusLogDomain hA hw).2⟩
 
@@ -265,7 +272,7 @@ theorem exp_moebiusLog {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
   obtain ⟨hb, hd, hnum, hden⟩ := ne_zero_of_mem hA hw
   rw [moebiusLog_def, Complex.exp_add, Complex.exp_sub, Complex.exp_log hnum,
     Complex.exp_log hden, Complex.exp_log (div_ne_zero hb hd)]
-  have := denom_ne_zero hA hw
+  have := denom_ne_zero_of_mem_closedBall hA hw
   field_simp
   ring
 
@@ -274,22 +281,30 @@ point `A • w` of the Riemann sphere is `exp (2π (s + i t))` for `(s, t) = cyl
 theorem smul_coe_eq_cylinderExp_cylinderChart {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
     A • (w : OnePoint ℂ) = ((Complex.cylinderExp
       ((A.cylinderChart w).1, ((A.cylinderChart w).2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ) := by
-  rw [OnePoint.smul_coe_of_ne_zero (denom_ne_zero hA hw), ← exp_moebiusLog hA hw,
-    cylinderChart_fst, cylinderChart_snd, Complex.cylinderExp_re_div_im_div]
+  rw [OnePoint.smul_coe_of_ne_zero (denom_ne_zero_of_mem_closedBall hA hw),
+    ← exp_moebiusLog hA hw, cylinderChart_fst, cylinderChart_snd, Complex.cylinderExp_re_div_im_div]
+
+/-- **The derivative of `moebiusLog` in closed form**: on the closed disc that `A` sends into
+`ℂ \ {0}`, `moebiusLogDeriv A w = (ad - bc) / ((a w + b) (c w + d))`. -/
+theorem moebiusLogDeriv_eq_det_div {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
+    A.moebiusLogDeriv w =
+      (A : Matrix (Fin 2) (Fin 2) ℂ).det / ((A 0 0 * w + A 0 1) * (A 1 0 * w + A 1 1)) := by
+  obtain ⟨hb, hd, -, -⟩ := ne_zero_of_mem hA hw
+  have hnum := num_ne_zero_of_mem_closedBall hA hw
+  have hden := denom_ne_zero_of_mem_closedBall hA hw
+  rw [moebiusLogDeriv_def, Matrix.det_fin_two,
+    show 1 + A 0 0 / A 0 1 * w = (A 0 0 * w + A 0 1) / A 0 1 by field_simp; ring,
+    show 1 + A 1 0 / A 1 1 * w = (A 1 0 * w + A 1 1) / A 1 1 by field_simp; ring,
+    div_div_div_cancel_right₀ hb, div_div_div_cancel_right₀ hd, div_sub_div _ _ hnum hden]
+  ring
 
 /-- The derivative of `Matrix.GeneralLinearGroup.moebiusLog` vanishes nowhere on the closed disc
-that `A` sends into `ℂ \ {0}`: it is `(ad - bc) / ((a w + b) (c w + d))`. -/
+that `A` sends into `ℂ \ {0}`. -/
 theorem moebiusLogDeriv_ne_zero {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
     A.moebiusLogDeriv w ≠ 0 := by
-  obtain ⟨hb, hd, hnum, hden⟩ := ne_zero_of_mem hA hw
-  have hdet : A 0 0 * A 1 1 - A 0 1 * A 1 0 ≠ 0 := by
-    simpa [Matrix.det_fin_two] using A.det_ne_zero
-  have h : A 0 0 / A 0 1 * (1 + A 1 0 / A 1 1 * w) - (1 + A 0 0 / A 0 1 * w) * (A 1 0 / A 1 1) =
-      (A 0 0 * A 1 1 - A 0 1 * A 1 0) / (A 0 1 * A 1 1) := by
-    field_simp
-    ring
-  rw [moebiusLogDeriv_def, div_sub_div _ _ hnum hden, h]
-  exact div_ne_zero (div_ne_zero hdet (mul_ne_zero hb hd)) (mul_ne_zero hnum hden)
+  rw [moebiusLogDeriv_eq_det_div hA hw]
+  exact div_ne_zero A.det_ne_zero
+    (mul_ne_zero (num_ne_zero_of_mem_closedBall hA hw) (denom_ne_zero_of_mem_closedBall hA hw))
 
 /-- The derivative of the cylinder chart is invertible on the closed disc that `A` sends into
 `ℂ \ {0}`. -/

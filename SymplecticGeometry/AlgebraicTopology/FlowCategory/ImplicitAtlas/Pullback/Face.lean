@@ -105,10 +105,10 @@ noncomputable def relabelPullbackStratIso {A : Type*} [DecidableEq A]
       (𝒜.iUnion_footprint_pullback f s) _ _)
     (by simpa only [footprint_relabel, Finset.map_map] using
       𝒜.iUnion_footprint_transport_map_of_pullbackAtlas f s g hg')).symm.trans <|
-  ((Iso.ofEq (transport_relabel (𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s))
+  (((𝒜.strat (t.map f) (D.X.strataPullbackOrderIso f _ t s)).transportRelabelIso
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)
     (pullbackHomeomorph s).symm
-    (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s))).symm.relabel _ _).trans <|
+    (closedStratumBoundary_eq_preimage_pullbackHomeomorph_symm s)).symm.relabel _ _).trans <|
   ((𝒜.pullbackStratIso f s).symm.relabel _ _)
 
 open Classical CellLikeStratification in
@@ -127,7 +127,7 @@ theorem relabelPullbackStratIso_orderIso {A : Type*} [DecidableEq A]
   apply (OrderIso.refl_trans _).trans
   apply (Iso.trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) ((Iso.relabel_orderIso ..).trans
-    ((Iso.symm_orderIso _).trans (congrArg OrderIso.symm (Iso.ofEq_orderIso _))))).trans
+    ((Iso.symm_orderIso _).trans (congrArg OrderIso.symm (transportRelabelIso_orderIso ..))))).trans
   apply (OrderIso.refl_trans _).trans
   exact (Iso.relabel_orderIso ..).trans
     ((Iso.symm_orderIso _).trans (congrArg OrderIso.symm (𝒜.pullbackStratIso_orderIso f _)))
@@ -226,32 +226,31 @@ noncomputable def pullbackIsoFace :
       (congrArg _ ((D.pullback f).boundary_eq_preimage_faceHomeomorph h s)))
     (pullbackHomeomorph_symm_trans_faceHomeomorph h s)
     ((D.boundary_eq_preimage_faceHomeomorph (h.map f) s').trans (congrArg _ hb₂))).trans <|
-  (Iso.ofEq (transport_relabel (𝒜.strat (t'.map f) s')
+  ((𝒜.strat (t'.map f) s').transportRelabelIso
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding (𝒜.iUnion_footprint_pullback f s)
     ((D.faceHomeomorph (h.map f) s').trans e₂)
-    ((D.boundary_eq_preimage_faceHomeomorph (h.map f) s').trans (congrArg _ hb₂)))).trans <|
+    ((D.boundary_eq_preimage_faceHomeomorph (h.map f) s').trans (congrArg _ hb₂))).trans <|
   -- the `isoFace` of `𝒜` along `h.map f` at `s'`, transported along `e₂` and relabelled
   (((𝒜.isoFace (h.map f) s').transport e₂ hb₂ hb₂).relabel
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding _).trans <|
   -- commute the relabelling along the face inclusion with the transport, and merge it with the
   -- relabelling along `strataPullbackAtlasIndexEquiv s` into one along `g'`
-  ((Iso.ofEq (transport_relabel (𝒜.strat (t.map f) u') (Stratum.atlasIndex.faceInclusion 𝒜.Abar
-    (h.map f) s'.val) (𝒜.iUnion_footprint_faceInclusion (h.map f) s') e₂ hb₂)).relabel
+  (((𝒜.strat (t.map f) u').transportRelabelIso (Stratum.atlasIndex.faceInclusion 𝒜.Abar
+    (h.map f) s'.val) (𝒜.iUnion_footprint_faceInclusion (h.map f) s') e₂ hb₂).relabel
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding _).trans <|
   (relabelRelabelIso ((𝒜.strat (t.map f) u').transport e₂ hb₂)
     (Stratum.atlasIndex.faceInclusion 𝒜.Abar (h.map f) s'.val)
     (strataPullbackAtlasIndexEquiv s 𝒜.Abar).toEmbedding _ _).trans <|
   -- the change of stratum: from `u'` to the equal stratum `u`, through `stratCongrIso`
-  (Iso.ofEq (transport_relabel ((𝒜.strat (t.map f) u').transport
+  (((𝒜.strat (t.map f) u').transport
     (Homeomorph.setCongr (congrArg (D.stratum _ ⁻¹' Iic ·) hu))
-    (closedStratumBoundary_eq_preimage_setCongr hu)) g' hg''
-    (pullbackHomeomorph sf).symm hbf)).symm.trans <|
-  (((Iso.ofEq (transport_relabel (𝒜.strat (t.map f) u') g' hg'
+    (closedStratumBoundary_eq_preimage_setCongr hu)).transportRelabelIso g' hg''
+    (pullbackHomeomorph sf).symm hbf).symm.trans <|
+  ((((𝒜.strat (t.map f) u').transportRelabelIso g' hg'
     (Homeomorph.setCongr (congrArg (D.stratum _ ⁻¹' Iic ·) hu))
-    (closedStratumBoundary_eq_preimage_setCongr hu))).symm.trans
+    (closedStratumBoundary_eq_preimage_setCongr hu)).symm.trans
     (𝒜.stratCongrIso hu hgg hg')).transport (pullbackHomeomorph sf).symm hbf hbf).trans <|
-  (Iso.ofEq
-    (transport_relabel (𝒜.strat (t.map f) u) g hg (pullbackHomeomorph sf).symm hbf)).trans <|
+  ((𝒜.strat (t.map f) u).transportRelabelIso g hg (pullbackHomeomorph sf).symm hbf).trans <|
   -- the target side: put back the changes of poset and of dimension of `pullbackStrat f sf`
   𝒜.relabelPullbackStratIso f sf (Stratum.atlasIndex.faceInclusion _ h s.val)
     (𝒜.iUnion_footprint_pullback_faceInclusion f h s)
@@ -276,29 +275,29 @@ theorem pullbackIsoFace_orderIso :
   apply (congrArg (OrderIso.trans · _) (Iso.transportCongr_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   apply (Iso.trans_orderIso _ _).trans
   refine congrArg₂ OrderIso.trans ((Iso.relabel_orderIso ..).trans (Iso.transport_orderIso ..)) ?_
   apply (Iso.trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _)
-    ((Iso.relabel_orderIso ..).trans (Iso.ofEq_orderIso _))).trans
+    ((Iso.relabel_orderIso ..).trans (transportRelabelIso_orderIso ..))).trans
   apply (OrderIso.refl_trans _).trans
   apply (Iso.trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) (relabelRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   apply (Iso.trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) ((Iso.symm_orderIso _).trans
-    (congrArg OrderIso.symm (Iso.ofEq_orderIso _)))).trans
+    (congrArg OrderIso.symm (transportRelabelIso_orderIso ..)))).trans
   apply (OrderIso.refl_trans _).trans
   apply (Iso.trans_orderIso _ _).trans
   apply (congrArg (OrderIso.trans · _) ((Iso.transport_orderIso ..).trans
     ((Iso.trans_orderIso _ _).trans ((congrArg (OrderIso.trans · _) ((Iso.symm_orderIso _).trans
-      (congrArg OrderIso.symm (Iso.ofEq_orderIso _)))).trans
+      (congrArg OrderIso.symm (transportRelabelIso_orderIso ..)))).trans
       ((OrderIso.refl_trans _).trans (stratCongrIso_orderIso ..)))))).trans
   apply congrArg (OrderIso.trans _ ·)
   apply (Iso.trans_orderIso _ _).trans
-  apply (congrArg (OrderIso.trans · _) (Iso.ofEq_orderIso _)).trans
+  apply (congrArg (OrderIso.trans · _) (transportRelabelIso_orderIso ..)).trans
   apply (OrderIso.refl_trans _).trans
   exact 𝒜.relabelPullbackStratIso_orderIso f _ _ _
 
