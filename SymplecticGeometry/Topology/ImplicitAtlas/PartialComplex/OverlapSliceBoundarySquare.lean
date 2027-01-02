@@ -149,7 +149,7 @@ theorem regZeroSetOverlapSliceMap_pullback_regLocusOrientationSheafBoundaryMap_e
   rw [Sheaf.pullbackPushforwardBaseChange_naturality]
   simp only [← Category.assoc]
   congr 1
-  simp only [Category.assoc, Sheaf.pullbackCompIsoOfComm_hom_app]
+  simp only [Category.assoc]
   -- the two pastings of base change squares through the cube over `ι_L` and `j_I`
   have cube := Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq (ModuleCat.{w} k)
     (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_comp_regZeroSetOverlapSliceMap h).symm
@@ -165,18 +165,12 @@ theorem regZeroSetOverlapSliceMap_pullback_regLocusOrientationSheafBoundaryMap_e
     (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
       (modelWithCornersHalfSpaceOrSelf
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I)))
-  -- the identifications of the iterated pullbacks through the two composites agree
-  have key : ∀ {W Y₁ Y₂ Z : TopCat.{w}} {f₁ : W ⟶ Y₁} {g₁ : Y₁ ⟶ Z} {f₂ : W ⟶ Y₂}
-      {g₂ : Y₂ ⟶ Z} {u : W ⟶ Z} (e₁ : f₁ ≫ g₁ = u) (e₂ : f₂ ≫ g₂ = u)
-      (G : Z.Sheaf (ModuleCat.{w} k)),
-      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e₁).hom.app G ≫
-          (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e₂).inv.app G =
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := f₁) (g := g₁) rfl).hom.app G ≫
-          (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (e₂.trans e₁.symm)).inv.app G := by
-    intros; subst_vars
-    -- `rfl`: after the substitution the two proofs of `f₂ ≫ g₂ = f₁ ≫ g₁` agree
-    rfl
-  rw [reassoc_of% key, key]
+  rw [Sheaf.pullbackCompIsoOfComm_symm_hom_app
+      (𝒜.regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint h).symm,
+    Sheaf.pullbackCompIsoOfComm_symm_hom_app
+      (regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary h).symm]
+  simp only [Sheaf.pullbackCompIsoOfComm_inv_app, Category.assoc] at cube ⊢
   exact cube.symm
 
 /-- **The raw boundary map on `P`, with its twist moved out.** On the preimage `P` of
@@ -224,7 +218,7 @@ open SymplecticGeometry.IsNormalCoordinate in
 `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero. It is the morphism from
 `𝓞_IJ = Hom(k ⊗ o(E_I), c^* o_(Y_IJ))` to the pushforward along
 `ι_L = regZeroSetOverlapBoundaryAtlasInclusion I J` of the same sheaf `𝓞'_IJ` of the boundary
-atlas made of the pullback along `c` of: the change of the charts of `Y_IJ` to those of its normal
+atlas: the pullback along `c` of the change of the charts of `Y_IJ` to those of its normal
 coordinate read for the half-space models (`orientationSheaf_congr`), the boundary map
 `orientationSheafBoundaryMap` of `Y_IJ` for them, the identification
 `regLocusSliceBoundaryOrientationSheafMap` of the boundary of `Y_IJ` with the slice `Y'_IJ` of the
@@ -510,25 +504,7 @@ theorem isHom_regZeroSetOverlapSliceOrientationSheafBoundaryMap {I J : Finset A}
     (𝒜.regZeroSetOverlapHom_restrictAction h)
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOverlapHom_restrictAction h)
     (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction I J)
-  -- restricting the group along `Γ_J → Γ_I` commutes with the pushforward along `ι_P`
-  have hc : (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-      k I).pullback _
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct
-        J I)).pushforward _ (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I)).comap
-        (Finset.restrict₂MonoidHom Γ h) =
-      ((((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-        k I).pullback _
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_subtypeVal_regZeroSetOverlapAct
-          J I)).comap (Finset.restrict₂MonoidHom Γ h)).pushforward _
-        (fun g ↦ 𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction J I
-          (Finset.restrict₂MonoidHom Γ h g))) :=
-    EquivariantStructure.ext (funext fun g ↦ by
-      rw [EquivariantStructure.comap_iso, EquivariantStructure.pushforward_iso,
-        EquivariantStructure.pushforward_iso, EquivariantStructure.pushforwardIso_def,
-        EquivariantStructure.pushforwardIso_def, EquivariantStructure.comap_iso]
-      -- `rfl`: the action of `Γ_J` through `Γ_J → Γ_I` is `actionHom` of the composite action
-      rfl)
-  rw [← hc] at h3
+  rw [← EquivariantStructure.comap_pushforward] at h3
   have h4 := (isHom_regZeroSetOverlapSliceOrientationIso_hom
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary
     k h).inv.pushforward _ (𝒜.regZeroSetOverlapBoundaryAtlasInclusion_restrictAction I J)
