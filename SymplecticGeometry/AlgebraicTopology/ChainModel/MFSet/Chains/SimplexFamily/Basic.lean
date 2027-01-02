@@ -594,11 +594,8 @@ theorem simplexFamilyHomotopy_hom_simplexChain {n : ℕ} (σ : (TopCat.toSSet.ob
         (simplexHomotopyGen c hc hc₀ (p.comp φ)) := by
     rw [← ModuleCat.comp_apply, simplexFamilyHomotopy_hom_naturality c (p.comp φ) hc hc₀ _
       (by rw [TopCat.hom_ofHom]), ModuleCat.comp_apply, simplexHomotopyGen_def]
-  have e : simplexChain σ (1 : R) = ((singularChains R).map
-      (TopCat.ofHom ((simplicialGenerator σ).val : C(PLCell.simplex.{u} n, Z)))).f n
-        (simplexChain (identitySimplex n) 1) := by
-    rw [singularChains_map_f_simplexChain, toSSet_map_simplicialGenerator_identitySimplex]
-  rw [simplexChain_eq_smul, map_smul, e]
+  rw [simplexChain_eq_smul, map_smul,
+    ← singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex]
   exact congrArg (a • ·) (key _)
 
 /-- The component `hom n (n + 1)` of the homotopy

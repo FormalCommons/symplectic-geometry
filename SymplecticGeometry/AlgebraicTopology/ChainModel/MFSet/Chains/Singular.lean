@@ -29,6 +29,13 @@ element of the face of a generator `(f, φ)` is `φ ∘ dⁱ`
 `Φ` into that family of maps, the image under `Φ` of the cast element of the face of `(f, x)` is
 `Φ x ∘ dⁱ` (`SymplecticGeometry.MFSet.app_cast_face_val_simplexFacet_singular`).
 
+The file also records the values of maps carried along the morphism
+`SymplecticGeometry.MFSet.singularToSimplicial B` to the standard simplicial MF-set, whose
+isomorphisms of cells are identities: a map on the cell of a singular simplex keeps its values
+(`SymplecticGeometry.MFSet.cellMapFamilyHomOver_singularToSimplicial_app_apply`), and so does the
+image of a generator under a morphism of families to the maps from the cells
+(`SymplecticGeometry.MFSet.CellMapFamily.pushforward_singularToSimplicial_map_val_apply`).
+
 ## Main results
 
 * `SymplecticGeometry.MFSet.singular_faceCoeff_stdSimplexOrientation`: the face coefficients of
@@ -42,6 +49,8 @@ element of the face of a generator `(f, φ)` is `φ ∘ dⁱ`
   of a family over `singular B`.
 * `SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`: the differential of a generator of
   a family over `singular B`.
+* `SymplecticGeometry.MFSet.CellMapFamily.pushforward_singularToSimplicial_map_val_apply`: the
+  values of a generator carried to the standard simplicial MF-set.
 
 ## References
 
@@ -202,6 +211,29 @@ theorem chains_d_chainsLof_singular_cast {F : Family.{u, v'} (singular B)} {n : 
   refine (PLCell.finsum_codimOne_simplex.{u} _).trans (Finset.sum_congr rfl fun i _ => ?_)
   -- `exact` does not see the two sides as equal within the recursion limit; `rw` matches.
   rw [chainsLof_face_simplexFacet_singular_cast]
+
+/-! ### The morphism to the standard simplicial MF-set -/
+
+/-- The morphism of families of maps from the cells to `X` over `singularToSimplicial B` sends a
+map `σ` on the cell of a singular simplex to `σ`: the isomorphisms of cells of
+`singularToSimplicial B` are identities. -/
+theorem cellMapFamilyHomOver_singularToSimplicial_app_apply (i : (singular B).ι)
+    (σ : ((singular B).cellMapFamily X).obj i) (x : (singular B).cell i) :
+    (cellMapFamilyHomOver X (singularToSimplicial B)).app i σ x = σ x :=
+  (cellMapFamilyHomOver_app_apply (singularToSimplicial B) i σ x).trans
+    (congrArg σ (inv_singularToSimplicial_iso_apply i x))
+
+/-- Let `φ` be a morphism from a family over `singular B` to the family of maps from the cells to
+`X`, and `g` a generator. The image under `singularToSimplicial B` of the generator `g.map φ` takes,
+at a point `x` of the cell, the value at `x` of the image `φ.app g.idx g.val` of the element of
+`g`. -/
+theorem CellMapFamily.pushforward_singularToSimplicial_map_val_apply
+    {F : Family.{u, v'} (singular B)} (φ : F.Hom ((singular B).cellMapFamily X)) {n : ℕ}
+    (g : F.Generator n) (x : (singular B).cell g.idx) :
+    (CellMapFamily.pushforward (singularToSimplicial B) (g.map φ)).val x = φ.app g.idx g.val x :=
+  -- The map of `g.map φ` is `φ.app g.idx g.val` by definition (`Family.Generator.map_val`).
+  (CellMapFamily.pushforward_val_apply (singularToSimplicial B) (g.map φ) x).trans
+    (congrArg (φ.app g.idx g.val) (inv_singularToSimplicial_iso_apply g.idx x))
 
 end SymplecticGeometry.MFSet
 
