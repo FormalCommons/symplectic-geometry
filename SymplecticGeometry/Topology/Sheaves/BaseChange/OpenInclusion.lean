@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.BaseChange.Basic
 public import TauCeti.Topology.Category.TopCat.Subspace
 import Mathlib.Data.Set.Restrict
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Restricting a pushforward to an open set
@@ -31,9 +32,10 @@ for quasi-coherent sheaves on schemes; for an open inclusion it holds for all sh
 
 The proof works on sections. For any commutative square `f' ≫ i = i' ≫ f`, an open `W` of `Y`
 and an open `O ⊆ f⁻¹ W` of `X`, the unit of `f` over `W` restricted to `O`, followed by the base
-change morphism over `O`, is the unit of `f'` over `i⁻¹ W` restricted to `i'⁻¹ O`; this follows
-from `TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app` by
-naturality. In the square above, take any open `O` of `Z` and its image `W` in `Y`. Then `ι` is an
+change morphism over `O`, is the unit of `f'` over `i⁻¹ W` restricted to `i'⁻¹ O`
+(`pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app` in
+`TopCat.Sheaf`, from `SymplecticGeometry.Topology.Sheaves.BaseChange.Basic`). In the square
+above, take any open `O` of `Z` and its image `W` in `Y`. Then `ι` is an
 open embedding on `O` with image `W`, and `ι₁` is one on `j_Z⁻¹ O` with image `j⁻¹ W`, so both
 restricted units are isomorphisms (`TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map`), and
 so is the base change morphism over `O`. The same comparison of restricted units proves
@@ -44,10 +46,6 @@ and no stalks are needed.
 
 ## Main declarations
 
-* In `TopCat.Sheaf`,
-  `pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app`:
-  the base change morphism of any commutative square on sections, through units restricted to
-  smaller opens.
 * `IsOpen.pullbackPushforwardBaseChange_app_hom_app_eq`: over an open `O` of `Z`, with image `W`
   in `Y`, the base change morphism `ι^* j_* G ⟶ (j_Z)_* ι₁^* G` is the identity of the sections
   of `G` over `j⁻¹ W`, through the restricted units of `ι` and `ι₁`.
@@ -67,48 +65,6 @@ public section
 open CategoryTheory TopologicalSpace Opposite Limits Topology
 
 universe u v
-
-namespace TopCat.Sheaf
-
-variable (A : Type u) [Category.{v} A] {FA : A → A → Type*} {CA : A → Type v}
-  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory.{v} A FA] [HasColimits A]
-  [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
-  [PreservesFilteredColimits (CategoryTheory.forget A)]
-  [(CategoryTheory.forget A).ReflectsIsomorphisms] {X X' Y Y' : TopCat.{v}}
-  {f' : X' ⟶ Y'} {i : Y' ⟶ Y} {i' : X' ⟶ X} {f : X ⟶ Y}
-
-/-- On sections, for a commutative square `f' ≫ i = i' ≫ f`, an open `W` of `Y` and an open
-`O ⊆ f⁻¹ W` of `X`: the unit `i_* G ⟶ f_* f^* i_* G` over `W`, restricted to `O`, followed by the
-base change morphism over `O`, is the unit `G ⟶ f'_* f'^* G` over `i⁻¹ W`, restricted to
-`i'⁻¹ O ⊆ f'⁻¹ (i⁻¹ W)`. The sections of `i_* G` over `W` are read as those of `G` over `i⁻¹ W`,
-and those of `i'_* f'^* G` over `O` as those of `f'^* G` over `i'⁻¹ O`, through the
-identifications `TopCat.Sheaf.pushforwardObjObjIso`. -/
-@[reassoc]
-theorem pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
-    (h : f' ≫ i = i' ≫ f) (G : Y'.Sheaf A) {W : Opens Y} {O : Opens X}
-    (e : O ⟶ (Opens.map f).obj W)
-    (e' : (Opens.map i').obj O ⟶ (Opens.map f').obj ((Opens.map i).obj W)) :
-    (pullbackPushforwardUnit f ((pushforward A i).obj G)).app (op W) ≫
-        ((pullback A f).obj ((pushforward A i).obj G)).presheaf.map e.op ≫
-        ((pullbackPushforwardBaseChange A h).app G).hom.app (op O) ≫
-          (pushforwardObjObjIso i' ((pullback A f').obj G) O).hom =
-      (pushforwardObjObjIso i G W).hom ≫
-        (pullbackPushforwardUnit f' G).app (op ((Opens.map i).obj W)) ≫
-          ((pullback A f').obj G).presheaf.map e'.op := by
-  -- by `refine`: the sheaf in the middle is spelled differently on the two sides of the
-  -- naturality square, so `rw` does not find it
-  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    (((pullbackPushforwardBaseChange A h).app G).hom.naturality e.op) _).trans
-      (Category.assoc _ _ _)))).trans ?_
-  refine (whisker_eq _ (whisker_eq _
-    (pushforwardObjObjIso_hom_naturality i' ((pullback A f').obj G) e.op))).trans ?_
-  refine (pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc
-    A h G W _).trans (congrArg (_ ≫ ·) ?_)
-  -- two restrictions of `f'^* G` with the same source and target agree
-  exact whisker_eq _ ((((pullback A f').obj G).presheaf.map_comp _ _).symm.trans
-    (congrArg ((pullback A f').obj G).presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _))))
-
-end TopCat.Sheaf
 
 namespace IsOpen
 
@@ -201,14 +157,9 @@ to an open set commutes with pushing forward. -/
 theorem isIso_pullbackPushforwardBaseChange_app_ofHom_subtypeVal_comp (hZ : IsOpen Z)
     (G : Y₁.Sheaf A) :
     IsIso ((TopCat.Sheaf.pullbackPushforwardBaseChange A
-      (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app G) := by
-  have : ∀ O : (Opens (TopCat.of Z))ᵒᵖ, IsIso (((TopCat.Sheaf.pullbackPushforwardBaseChange A
-      (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app G).hom.app O) := fun O ↦
+      (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app G) :=
+  (Sheaf.isIso_iff_isIso_app _).2 fun O ↦
     isIso_pullbackPushforwardBaseChange_app_hom_app_ofHom_subtypeVal_comp A j hZ G O.unop
-  have := NatIso.isIso_of_isIso_app
-    ((TopCat.Sheaf.pullbackPushforwardBaseChange A
-      (TopCat.ofHom_subtypeVal_comp j (Set.mapsTo_preimage j Z))).app G).hom
-  exact (ObjectProperty.isIso_hom_iff _).1 this
 
 /-- For a continuous `j : Y₁ ⟶ Y` and an open subset `Z` of `Y`, the isomorphism
 `ι^* j_* ≅ (j_Z)_* ι₁^*`, natural in the sheaf on `Y₁`, whose `hom` is the base change
