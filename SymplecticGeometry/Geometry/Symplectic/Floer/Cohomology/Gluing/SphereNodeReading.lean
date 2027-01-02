@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.SphereNodeFrame
 import SymplecticGeometry.Analysis.Sobolev.Leibniz
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CoordComp
+import TauCeti.Analysis.SpecialFunctions.Pow.ENorm
 
 /-!
 # The sphere side of a node read in the frame of the node, on a closed disc
@@ -19,8 +20,9 @@ representative of the sphere component `u.2.1 a` in the chart `i`, at the chart 
 point of centred coordinate `w` of `e`, and moves it to the frame `Ψ` by the change of frame
 `GluingParam.nodeFrameChange`: the result is `GluingParam.sphereNodeFrameReading`, a function of
 `w ∈ ℂ`. Where the point of centred coordinate `w` lies in the domain of the chart, it is the value
-of `sobolevEvalL` read in `Ψ` (`GluingParam.symm_sobolevEvalL_centeredPoint`); on a set of such
-`w`, the reading is linear in `u` (`GluingParam.sphereNodeFrameReadingₗ`).
+of `sobolevEvalL` read in `Ψ`
+(`GluingParam.symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading`); on a set of such `w`,
+the reading is linear in `u` (`GluingParam.sphereNodeFrameReadingₗ`).
 
 When the points of centred coordinate in the closed disc `closedBall 0 ρ₀` lie in the domain of
 the chart, and `Ψ` read through a trivialization of `TM` is `C¹` near the disc, there is a constant
@@ -49,6 +51,10 @@ of that reading at the gluing parameter `0`.
 
 ## Main results
 
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
+  `symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading`: where the point of centred
+  coordinate lies in the domain of the chart, the reading is the value of `sobolevEvalL` read in
+  the frame `Ψ`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.`
   `exists_forall_hasWeakFDerivOn_sphereNodeFrameReading`: on a closed disc, the reading is
   continuous, has a weak derivative in `Lʳ`, and it and its derivative are bounded by `C ‖u‖`.
@@ -124,6 +130,21 @@ theorem sphereNodeFrameReading_def (u : SobolevProduct F 𝒜 r) (w : ℂ) :
   (rfl)
 
 variable [Fact (2 < r)]
+
+/-- **The reading of the sphere side of a node is the value in the frame of the node.** If the
+point `p` of centred coordinate `w` of `e` lies in the domain of the chart `i` of `𝒜 a`, then for
+every element `u` of the product of the weighted spaces, the value `sobolevEvalL Φ 𝒜 κ r p u`, read
+in the frame `Ψ` at the image of `p` in the glued domain, is `sphereNodeFrameReading` of `u` at
+`w`. -/
+theorem symm_sobolevEvalL_centeredPoint_eq_sphereNodeFrameReading [CompleteSpace F]
+    (Φ : ∀ i, x.CylinderFrame i F) (κ : ℝ → ℝ) (u : SobolevProduct F 𝒜 r) {w : ℂ}
+    (hw : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
+    (Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
+        ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm
+        (sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) =
+      sphereNodeFrameReading 𝒜 r hr Ψ e he i u w :=
+  (symm_sobolevEvalL_centeredPoint 𝒜 hr Ψ e he i Φ κ r u hw).trans
+    (sphereNodeFrameReading_def 𝒜 r hr Ψ e he i u w).symm
 
 /-- **The reading of the sphere side of a node is linear.** On a set `s` of coordinates `w`
 whose points of centred coordinate lie in the domain of the chart `i`, the reading
@@ -209,30 +230,21 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
   -- The Sobolev norm of the sphere component is at most `‖u‖`.
   have hu : ‖u.2.1 ⟨_, he⟩‖ ≤ ‖u‖ :=
     (norm_le_pi_norm u.2.1 _).trans ((norm_fst_le u.2).trans (norm_snd_le u))
-  have hue : ‖u.2.1 ⟨_, he⟩‖ₑ ≤ ‖u‖ₑ := by
-    rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, ENNReal.coe_le_coe]
-    exact_mod_cast hu
+  have hue : ‖u.2.1 ⟨_, he⟩‖ₑ ≤ ‖u‖ₑ := eNorm_le_iff_norm_le.2 hu
   have hv : sphereNodeFrameReading 𝒜 r hr Ψ e he i u =
       fun w ↦ T w ((𝒜 ⟨_, he⟩).coord i (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (φ w)) :=
     funext fun w ↦ sphereNodeFrameReading_def 𝒜 r hr Ψ e he i u w
   rw [hv]
   refine ⟨hc', hD', hDm', ?_, fun w hw ↦ ?_⟩
   · refine (hbound (C₁ * ‖u.2.1 ⟨_, he⟩‖ₑ) fun w hw ↦ ?_).trans ?_
-    · have := hb w (ball_subset_closedBall hw)
-      rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, ← ENNReal.coe_mul, ENNReal.coe_le_coe,
-        ← NNReal.coe_le_coe]
-      push_cast
-      exact this
+    · exact (enorm_le_coe_mul_enorm_iff _ _ _).2 (hb w (ball_subset_closedBall hw))
     · calc (A₀ : ℝ≥0∞) * eLpNorm _ r _ + B₀ * (C₁ * ‖u.2.1 ⟨_, he⟩‖ₑ)
           ≤ A₀ * (C₁ * ‖u‖ₑ) + B₀ * (C₁ * ‖u‖ₑ) :=
             add_le_add (mul_le_mul_right (hDn.trans (mul_le_mul_right hue _)) _)
               (mul_le_mul_right (mul_le_mul_right hue _) _)
         _ = ((A₀ * C₁ + B₀ * C₁ : ℝ≥0) : ℝ≥0∞) * ‖u‖ₑ := by push_cast; ring
-  · have h₁ := hpt w hw
+  · have h₁ := (enorm_le_coe_mul_enorm_iff _ _ _).1 (hpt w hw)
     have h₂ := hb w hw
-    rw [eNorm_eq_nnNorm, eNorm_eq_nnNorm, ← ENNReal.coe_mul, ENNReal.coe_le_coe,
-      ← NNReal.coe_le_coe] at h₁
-    push_cast at h₁
     calc _ ≤ A₀ * ‖(𝒜 ⟨_, he⟩).coord i (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (φ w)‖ := h₁
       _ ≤ A₀ * (C₁ * ‖u‖) := by gcongr; exact h₂.trans (by gcongr)
       _ ≤ ((A₀ * C₁ + B₀ * C₁ : ℝ≥0) : ℝ) * ‖u‖ := by
