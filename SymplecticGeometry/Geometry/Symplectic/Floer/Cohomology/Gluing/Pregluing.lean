@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BreakNeck
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNeck.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Lift
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.CenteredIncl
@@ -136,7 +137,7 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
 * `pregluedMap_glueIncl`: the preglued map at the image of a point off the necks is the map on
   the moved domain there, and `eq_pregluedMap`: a map with these values is the preglued map;
   `pregluedMap_glueIncl_of_forall_ne`,
-  `pregluedMap_glueIncl_centeredPoint_breakNode`, `pregluedMap_glueIncl_centeredPoint_bubble`:
+  `pregluedMap_centeredIncl_breakNode`, `pregluedMap_centeredIncl_bubble`:
   so it is `x.u` read through the domain motion off the neck discs, `BreakChart.neckMap` on the
   neck of a glued break and `GluingParam.bubbleNeckMap` on the neck of a bubble node.
 * `pregluedMap_zero`: at `g = 0`, the preglued map is `x.u`, through
@@ -937,32 +938,34 @@ theorem pregluedMap_glueIncl_of_forall_ne {p : Σ _ : g.deformDomain.V, OnePoint
   exact movedDomainMap_of_forall_ne hF hy hn _
 
 /-- **The preglued map on the neck of a glued break.** If the break parameter of the break `j` is
-nonzero, then at the image under `TrajectoryDomain.glueIncl` of the point at the centred
-coordinate `w` at a branch `(x.domain.breakNode j, b)`, with `‖w‖ ≤ r (x.domain.breakNode j)`,
-off the necks and with class in the punctured moved domain, the preglued map is the neck map
-`BreakChart.neckMap` of the chart data `x.breakChart hF j`, with the length
+nonzero, then at the point `g.centeredIncl` of the glued domain over the centred coordinate `w`
+at a branch `(x.domain.breakNode j, b)`, with `‖w‖ ≤ r (x.domain.breakNode j)`, whose point of
+the moved domain is off the necks and has its class in the punctured moved domain, the preglued
+map is the neck map `BreakChart.neckMap` of the chart data `x.breakChart hF j`, with the length
 `g.breakNeckLength j`, at the point `g.breakNeckCoord j b w` of the neck. -/
-theorem pregluedMap_glueIncl_centeredPoint_breakNode {j : Fin x.domain.length}
+theorem pregluedMap_centeredIncl_breakNode {j : Fin x.domain.length}
     (hj : g.breakParam j ≠ 0) (b : Bool) {w : ℂ} (hw : ‖w‖ ≤ r (x.domain.breakNode j))
     (hp : g.deformDomain.centeredPoint (x.domain.breakNode j, b) w ∈
       g.deformDomain.offNecks g.deformDomain.centeredCoord
         (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
     (hpD : Quotient.mk _ (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w) ∈
       g.deformDomain.punctured) :
-    x.pregluedMap hF g hr hy ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩
-        g.glueBreakParam_nonneg
-        (g.deformDomain.centeredPoint (x.domain.breakNode j, b) w),
-      TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+    x.pregluedMap hF g hr hy ⟨g.centeredIncl ⟨r, hr⟩ (x.domain.breakNode j, b) w,
+      g.glueIncl_centeredPoint ⟨r, hr⟩ _ w ▸
+        TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
       (x.breakChart hF j).neckMap (g.breakNeckLength j) (g.breakNeckCoord j b w) := by
-  rw [pregluedMap_glueIncl hF hr hy hp hpD]
-  exact movedDomainMap_centeredPoint_breakNode hF hy hr hj b hw
+  refine (congrArg (x.pregluedMap hF g hr hy)
+    (Subtype.mk_eq_mk (h' := TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp
+      hpD).2 (g.glueIncl_centeredPoint ⟨r, hr⟩ _ w).symm)).trans ?_
+  exact (pregluedMap_glueIncl hF hr hy hp hpD).trans
+    (movedDomainMap_centeredPoint_breakNode hF hy hr hj b hw)
 
 /-- **The preglued map on the neck of a bubble node.** If the node parameter of the bubble node
-`f` is nonzero, then at the image under `TrajectoryDomain.glueIncl` of the point at the centred
-coordinate `w` at a branch `(f, b)`, with `‖w‖ ≤ r f`, off the necks and with class in the
-punctured moved domain, the preglued map is the neck map `GluingParam.bubbleNeckMap` of the side
-`b` at the scale `g.bubbleNeckScale f`. -/
-theorem pregluedMap_glueIncl_centeredPoint_bubble
+`f` is nonzero, then at the point `g.centeredIncl` of the glued domain over the centred coordinate
+`w` at a branch `(f, b)`, with `‖w‖ ≤ r f`, whose point of the moved domain is off the necks and
+has its class in the punctured moved domain, the preglued map is the neck map
+`GluingParam.bubbleNeckMap` of the side `b` at the scale `g.bubbleNeckScale f`. -/
+theorem pregluedMap_centeredIncl_bubble
     {f : {f : x.domain.Flag // f ∉ range x.domain.breakNode}} (hf : g.nodeParam f.val ≠ 0)
     (b : Bool) {w : ℂ} (hw : ‖w‖ ≤ r f.val)
     (hp : g.deformDomain.centeredPoint (f.val, b) w ∈
@@ -970,13 +973,15 @@ theorem pregluedMap_glueIncl_centeredPoint_bubble
         (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
     (hpD : Quotient.mk _ (g.deformDomain.centeredPoint (f.val, b) w) ∈
       g.deformDomain.punctured) :
-    x.pregluedMap hF g hr hy ⟨TrajectoryDomain.glueIncl (D := g.deformDomain) ⟨r, hr⟩
-        g.glueBreakParam_nonneg
-        (g.deformDomain.centeredPoint (f.val, b) w),
-      TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
+    x.pregluedMap hF g hr hy ⟨g.centeredIncl ⟨r, hr⟩ (f.val, b) w,
+      g.glueIncl_centeredPoint ⟨r, hr⟩ _ w ▸
+        TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp hpD⟩ =
       g.bubbleNeckMap f b (g.bubbleNeckScale f.val) w := by
-  rw [pregluedMap_glueIncl hF hr hy hp hpD]
-  exact movedDomainMap_centeredPoint_bubble hF hy hr hf b hw
+  refine (congrArg (x.pregluedMap hF g hr hy)
+    (Subtype.mk_eq_mk (h' := TrajectoryDomain.glueIncl_mem_punctured g.glueBreakParam_nonneg hr hp
+      hpD).2 (g.glueIncl_centeredPoint ⟨r, hr⟩ _ w).symm)).trans ?_
+  exact (pregluedMap_glueIncl hF hr hy hp hpD).trans
+    (movedDomainMap_centeredPoint_bubble hF hy hr hf b hw)
 
 /-- **The preglued map at the parameter `0` is `x.u`**, read on the punctured domain of `x.domain`
 through the isomorphism `GluingParam.glueDomainZeroIso` from the glued domain at `0`. -/

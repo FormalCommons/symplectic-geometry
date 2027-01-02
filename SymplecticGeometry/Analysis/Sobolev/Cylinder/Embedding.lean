@@ -96,11 +96,12 @@ open scoped ENNReal NNReal
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- **`Lᵖ` norms over unit balls of the cylinder and windows.** For `1 ≤ p < ∞`, the `Lᵖ` norm
-over the ball of radius one about `z` of a strongly measurable function of period one in `t` is at
-most three times its `Lᵖ` norm on the window `(z.1 - 1, z.1 + 1) × [0, 1]`. -/
+over the ball of radius one about `z` of a function of period one in `t` that is a.e. strongly
+measurable on that ball is at most three times its `Lᵖ` norm on the window
+`(z.1 - 1, z.1 + 1) × [0, 1]`. -/
 theorem eLpNorm_restrict_ball_le_three_mul_of_periodic {E : Type*} [NormedAddCommGroup E]
-    {f : ℝ × ℝ → E} (hf : StronglyMeasurable f) (hper : ∀ s t, f (s, t + 1) = f (s, t))
-    {p : ℝ≥0} (hp : 1 ≤ p) (z : ℝ × ℝ) :
+    {f : ℝ × ℝ → E} {z : ℝ × ℝ} (hf : AEStronglyMeasurable f (volume.restrict (ball z 1)))
+    (hper : ∀ s t, f (s, t + 1) = f (s, t)) {p : ℝ≥0} (hp : 1 ≤ p) :
     eLpNorm f p (volume.restrict (ball z 1)) ≤
       3 * eLpNorm f p (volume.restrict (Ioo (z.1 - 1) (z.1 + 1) ×ˢ Icc 0 1)) := by
   have h3 : (3 : ℝ≥0∞) ≤ ENNReal.ofReal (3 ^ (p : ℝ)) := by
@@ -108,17 +109,19 @@ theorem eLpNorm_restrict_ball_le_three_mul_of_periodic {E : Type*} [NormedAddCom
     exact ENNReal.ofReal_le_ofReal
       (Real.self_le_rpow_of_one_le (by norm_num) (by exact_mod_cast hp))
   simpa using TauCeti.eLpNorm_le_eLpNorm_of_lintegral_rpow_le (c := 3) (by norm_num)
-    ENNReal.coe_ne_top hf.aestronglyMeasurable (w := f)
+    ENNReal.coe_ne_top hf (w := f)
     ((setLIntegral_ball_le_three_mul_setLIntegral_Ioo_prod_of_periodic
       (fun s t ↦ by rw [hper]) z).trans (by gcongr; simpa using h3))
 
 /-- **`Lᵖ` norms over unit balls of the cylinder and unit windows.** For `1 ≤ p < ∞`, the `Lᵖ`
 norm over the ball of radius one about the centre `(s + 1 / 2, 1 / 2)` of the window
-`W_s = [s, s + 1] × [0, 1]` of a strongly measurable function of period one in `t` is at most
-three times the sum of its `Lᵖ` norms on `W_{s - 1}`, `W_s` and `W_{s + 1}`. -/
+`W_s = [s, s + 1] × [0, 1]` of a function of period one in `t` that is a.e. strongly measurable
+on that ball is at most three times the sum of its `Lᵖ` norms on `W_{s - 1}`, `W_s` and
+`W_{s + 1}`. -/
 theorem eLpNorm_restrict_ball_le_three_mul_add_of_periodic {E : Type*} [NormedAddCommGroup E]
-    {f : ℝ × ℝ → E} (hf : StronglyMeasurable f) (hper : ∀ s t, f (s, t + 1) = f (s, t))
-    {p : ℝ≥0} (hp : 1 ≤ p) (s : ℝ) :
+    {f : ℝ × ℝ → E} {s : ℝ}
+    (hf : AEStronglyMeasurable f (volume.restrict (ball (s + 1 / 2, 1 / 2) 1)))
+    (hper : ∀ s t, f (s, t + 1) = f (s, t)) {p : ℝ≥0} (hp : 1 ≤ p) :
     eLpNorm f p (volume.restrict (ball (s + 1 / 2, 1 / 2) 1)) ≤
       3 * (eLpNorm f p (volume.restrict (Icc (s - 1) s ×ˢ Icc 0 1)) +
         eLpNorm f p (volume.restrict (Icc s (s + 1) ×ˢ Icc 0 1)) +
@@ -136,7 +139,7 @@ theorem eLpNorm_restrict_ball_le_three_mul_add_of_periodic {E : Type*} [NormedAd
     · exact ⟨2, ⟨h', by linarith⟩, hb⟩
   calc eLpNorm f p (volume.restrict (ball (s + 1 / 2, 1 / 2) 1))
       ≤ 3 * ∑ i, eLpNorm f p (volume.restrict (w i)) :=
-        (eLpNorm_restrict_ball_le_three_mul_of_periodic hf hper hp _).trans
+        (eLpNorm_restrict_ball_le_three_mul_of_periodic hf hper hp).trans
           (by gcongr; exact eLpNorm_restrict_le_sum_of_subset_iUnion _ hp' hcover)
     _ = _ := by
         rw [Fin.sum_univ_three]
@@ -144,12 +147,13 @@ theorem eLpNorm_restrict_ball_le_three_mul_add_of_periodic {E : Type*} [NormedAd
           Matrix.head_cons, Matrix.tail_cons]
 
 /-- **`Lᵖ` norms over unit balls of the cylinder and two unit windows.** For `1 ≤ p < ∞`, the
-`Lᵖ` norm over the ball of radius one about `z` of a strongly measurable function of period one in
-`t` is at most three times the sum of its `Lᵖ` norms on `W_{z.1 - 1}` and `W_{z.1}`, where
-`W_r = [r, r + 1] × [0, 1]`. -/
+`Lᵖ` norm over the ball of radius one about `z` of a function of period one in `t` that is a.e.
+strongly measurable on that ball is at most three times the sum of its `Lᵖ` norms on
+`W_{z.1 - 1}` and `W_{z.1}`, where `W_r = [r, r + 1] × [0, 1]`. -/
 theorem eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic {E : Type*}
-    [NormedAddCommGroup E] {f : ℝ × ℝ → E} (hf : StronglyMeasurable f)
-    (hper : ∀ s t, f (s, t + 1) = f (s, t)) {p : ℝ≥0} (hp : 1 ≤ p) (z : ℝ × ℝ) :
+    [NormedAddCommGroup E] {f : ℝ × ℝ → E} {z : ℝ × ℝ}
+    (hf : AEStronglyMeasurable f (volume.restrict (ball z 1)))
+    (hper : ∀ s t, f (s, t + 1) = f (s, t)) {p : ℝ≥0} (hp : 1 ≤ p) :
     eLpNorm f p (volume.restrict (ball z 1)) ≤
       3 * (eLpNorm f p (volume.restrict (Icc (z.1 - 1) z.1 ×ˢ Icc 0 1)) +
         eLpNorm f p (volume.restrict (Icc z.1 (z.1 + 1) ×ˢ Icc 0 1))) := by
@@ -163,7 +167,7 @@ theorem eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic {E : 
     · exact ⟨1, ⟨h, ha₂.le⟩, hb⟩
   calc eLpNorm f p (volume.restrict (ball z 1))
       ≤ 3 * ∑ i, eLpNorm f p (volume.restrict (w i)) :=
-        (eLpNorm_restrict_ball_le_three_mul_of_periodic hf hper hp z).trans
+        (eLpNorm_restrict_ball_le_three_mul_of_periodic hf hper hp).trans
           (by gcongr; exact eLpNorm_restrict_le_sum_of_subset_iUnion _ hp' hcover)
     _ = _ := by
         rw [Fin.sum_univ_two]
@@ -292,7 +296,7 @@ theorem exists_eLpNorm_le_mul_add_eLpNorm_jet [FiniteDimensional ℝ V] {q : ℝ
           eLpNorm (jet ξ) 2 (volume.restrict (Icc (s + 1) (s + 2) ×ˢ Icc 0 1)))) := by
         gcongr
         exact eLpNorm_restrict_ball_le_three_mul_add_of_periodic
-          (continuous_jet hξ).stronglyMeasurable (jet_add_one_of_periodic hper) one_le_two s
+          (continuous_jet hξ).aestronglyMeasurable (jet_add_one_of_periodic hper) one_le_two
     _ = _ := by
         push_cast
         ring
@@ -313,8 +317,8 @@ theorem exists_enorm_le_mul_add_eLpNorm_jet [CompleteSpace V] {p : ℝ≥0} (hp 
           eLpNorm (jet ξ) p (volume.restrict (Icc z.1 (z.1 + 1) ×ˢ Icc 0 1)))) := by
         gcongr
         exact eLpNorm_restrict_ball_le_three_mul_eLpNorm_add_eLpNorm_of_periodic
-          (continuous_jet hξ).stronglyMeasurable (jet_add_one_of_periodic hper)
-          (one_lt_two.trans hp).le z
+          (continuous_jet hξ).aestronglyMeasurable (jet_add_one_of_periodic hper)
+          (one_lt_two.trans hp).le
     _ = _ := by
         push_cast
         ring

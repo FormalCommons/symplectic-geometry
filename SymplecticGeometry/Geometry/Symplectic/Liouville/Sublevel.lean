@@ -173,21 +173,11 @@ theorem fillingContactForm_scalarRegularSublevel_eq_neg_mpullback_interiorₗ
   have := isManifold_scalarRegularSublevel hc hn (by simp) hf
   have hW := contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hf
   have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hf.of_le (by simp)) hc hn
-  have hb :=
-    (isSmoothEmbedding_subtypeVal_boundary (n := n) (k := (⊤ : ℕ∞)) {x | f x ≤ c}).contMDiff
-  intro U hF hι
-  rw [fillingContactForm_def]
-  congr 1
-  refine Subtype.ext (funext fun v ↦ ?_)
-  -- The inclusion `∂W → M` is the composite of the inclusions `∂W → W` and `W → M`, and the
-  -- differential of `W → M` sends the pulled-back field to `X`.
-  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, SmoothTwoForm.coe_interiorₗ,
-    SmoothTwoForm.coe_interiorₗ,
-    ← Function.comp_def Subtype.val Subtype.val,
-    mpullback_comp_at ((hb v).mdifferentiableAt (by simp)) ((hW _).mdifferentiableAt (by simp))]
-  refine mpullback_apply_congr (Eq.symm ((mpullback_interior_at Subtype.val _ X _
-    (VectorField.mfderiv_apply_mpullback (hinv _) X)).trans ?_))
-  rw [IsStrongFilling.coe_fieldSection, SmoothForm.coe_mpullback]
+  intro U hF _
+  -- The differential of the inclusion `W → M` sends the pulled-back field to `X`.
+  exact fillingContactForm_eq_neg_mpullback_interiorₗ hW rfl fun p ↦ by
+    rw [IsStrongFilling.coe_fieldSection]
+    exact VectorField.mfderiv_apply_mpullback (hinv p) X
 
 section Horizontal
 
@@ -236,18 +226,16 @@ theorem isHorizontalMap_kerDistribution_fillingContactForm_scalarRegularSublevel
   swap
   · simp [mfderiv_zero_of_not_mdifferentiableAt hγ]
   rintro _ ⟨v, rfl⟩
-  let w : {x | f x ≤ c} := (γ y).val
-  have hιw : MDifferentiableAt (𝓡∂ (n + 1)) I Subtype.val w :=
-    (hι w).mdifferentiableAt (by simp)
-  have hbw := (hb (γ y)).mdifferentiableAt (by simp)
-  have hbγ := hbw.comp y hγ
-  have h0 := hS (g := Subtype.val ∘ Subtype.val ∘ γ) hs (hιw.comp y hbγ) v
-  rw [mfderiv_comp_apply y hιw hbγ, mfderiv_comp_apply y hbw hγ, Function.comp_apply,
-    Function.comp_apply, ← mpullback_apply_one, mpullback_interior_at _ _ _ _
-    (VectorField.mfderiv_apply_mpullback (hinv w) X)] at h0
-  rw [SmoothForm.mem_kerDistribution, coe_fillingContactForm, Pi.neg_apply,
-    neg_apply, mpullback_apply_one, IsStrongFilling.coe_fieldSection,
-    SmoothForm.coe_mpullback]
+  have hιb : MDifferentiableAt (𝓡 n) I (Subtype.val ∘ Subtype.val) (γ y) :=
+    ((hι _).mdifferentiableAt (by simp)).comp _ ((hb (γ y)).mdifferentiableAt (by simp))
+  have h0 := hS (g := (Subtype.val ∘ Subtype.val) ∘ γ) hs (hιb.comp y hγ) v
+  rw [mfderiv_comp_apply y hιb hγ] at h0
+  -- The contact form is minus the pull-back of `ι_X σ` along the inclusion `∂W → M`.
+  rw [SmoothForm.mem_kerDistribution,
+    coe_fillingContactForm_eq_neg_mpullback_interior hι rfl fun p ↦ by
+      rw [IsStrongFilling.coe_fieldSection]
+      exact VectorField.mfderiv_apply_mpullback (hinv p) X,
+    Pi.neg_apply, neg_apply, mpullback_apply_one]
   exact neg_eq_zero.2 h0
 
 end Horizontal

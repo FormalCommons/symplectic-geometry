@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Complex.MorsePersistence
 import SymplecticGeometry.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Data.Fintype.Lattice
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.ExtChartAt.SelfModel
@@ -109,13 +110,11 @@ theorem MDifferentiableOn.exists_isCompact_forall_isManifoldNondegenerateCritica
     exists_isCompact_forall_isManifoldNondegenerateCriticalPoint_re_of_subset_source hf (hPc x)
       hU ((hPK x).trans hKU) (hPs x) fun y hy ↦ hnd y (hPK x hy)
   -- One tolerance below all the `δ x`, `x ∈ s`.
-  obtain ⟨ε, hεδ, hε⟩ := ((eventually_all_finset s).2 fun x _ ↦
-    nhdsWithin_le_nhds (eventually_le_nhds (hδ x))).and
-      (self_mem_nhdsWithin : ∀ᶠ ε in 𝓝[>] (0 : ℝ), 0 < ε) |>.exists
+  obtain ⟨ε, hε, hεδ⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun x : s ↦ δ x
   refine ⟨⋃ x ∈ s, L x, s.isCompact_biUnion fun x _ ↦ hLc x, iUnion₂_subset fun x _ ↦ hLU x, ε,
     hε, fun g hg hgf y hy ↦ ?_⟩
   rw [hKP] at hy
   obtain ⟨x, hx, hyx⟩ := mem_iUnion₂.1 hy
-  exact hpert x g hg (fun z hz ↦ (hgf z (mem_biUnion hx hz)).trans_le (hεδ x hx)) y hyx
+  exact hpert x g hg (fun z hz ↦ (hgf z (mem_biUnion hx hz)).trans_le (hεδ ⟨x, hx⟩ (hδ x))) y hyx
 
 end

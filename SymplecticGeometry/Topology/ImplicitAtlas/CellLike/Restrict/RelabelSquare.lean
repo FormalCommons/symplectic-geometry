@@ -237,34 +237,19 @@ theorem Iso.restrictRelabelSymm_square
     have H := Θ.relabel_trans_relabelRelabelCongrIso_thickeningHomeomorph_heq hsq h₂ h₃ h₄ h₅
     generalize (Θ.relabel _ h₃).trans (τ.relabelRelabelCongrIso hi h₄ h₂ h₅ hsq.symm) = Ψ
       at G O H ⊢
-    have hΨG : ∀ α x, (((σ.restrictCellLikeStratification r).transportRelabelIso e.toEmbedding
-        (σ.iUnion_footprint_restrictAtlas_map _ h₁ r) φ hbd).trans Ψ).toIso.groupEquiv α x =
-        Ψ.toIso.groupEquiv α x := fun α x ↦ by
-      rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply,
-        transportRelabelIso_toIso, ImplicitAtlasWithBoundary.transportRelabelIso_groupEquiv,
-        MulEquiv.refl_apply]
-    have hΨO : ∀ α x, (((σ.restrictCellLikeStratification r).transportRelabelIso e.toEmbedding
-        (σ.iUnion_footprint_restrictAtlas_map _ h₁ r) φ hbd).trans Ψ).toIso.obstructionEquiv α x =
-        Ψ.toIso.obstructionEquiv α x := fun α x ↦ by
-      rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply,
-        transportRelabelIso_toIso, ImplicitAtlasWithBoundary.transportRelabelIso_obstructionEquiv,
-        LinearEquiv.refl_apply]
-    have hΨH : ∀ J x, (((σ.restrictCellLikeStratification r).transportRelabelIso e.toEmbedding
-        (σ.iUnion_footprint_restrictAtlas_map _ h₁ r) φ hbd).trans Ψ).toIso.thickeningHomeomorph
-          J x = Ψ.toIso.thickeningHomeomorph J x := fun J x ↦ by
-      rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph,
-        Homeomorph.trans_apply, transportRelabelIso_toIso,
-        ImplicitAtlasWithBoundary.transportRelabelIso_thickeningHomeomorph, Homeomorph.refl_apply,
-        id_eq]
+    have hΨ : (((σ.restrictCellLikeStratification r).transportRelabelIso e.toEmbedding
+        (σ.iUnion_footprint_restrictAtlas_map _ h₁ r) φ hbd).trans Ψ).toIso = Ψ.toIso := by
+      ext <;> simp
     have G' := fun α x ↦ (Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq
       (hbd := hbd) h₁ hφ' hbd' _ α x).trans
-        ((heq_of_eq (hΨG α x)).trans (G α x))
+        ((heq_of_eq (congrArg (fun Φ ↦ Φ.groupEquiv α x) hΨ)).trans (G α x))
     have O' := fun α x ↦ (Iso.transportCongr_trans_restrictRelabel_trans_obstructionEquiv_heq
       (hbd := hbd) h₁ hφ' hbd' _ α x).trans
-        ((heq_of_eq (hΨO α x)).trans (O α x))
+        ((heq_of_eq (congrArg (fun Φ ↦ Φ.obstructionEquiv α x) hΨ)).trans (O α x))
     have H' := fun J x ↦ (Iso.transportCongr_trans_restrictRelabel_trans_thickeningHomeomorph_heq
       (hbd := hbd) h₁ hφ' hbd' _ J x).trans
-        ((heq_of_eq (hΨH J _)).trans (H J _))
+        ((heq_of_eq (DFunLike.congr_fun (congrArg (fun Φ ↦ Φ.thickeningHomeomorph J) hΨ) _)).trans
+          (H J _))
     generalize ((Iso.transportCongr _ φ' hbd' hφ'
         ((σ.preimage_restrictAtlas_relabel_boundary e.toEmbedding h₁ r).trans
           (congrArg (Homeomorph.setCongr _ ⁻¹' ·) hbd))).trans <|

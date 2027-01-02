@@ -38,12 +38,17 @@ and `Homeomorph.locallyCompactSpace_iff` make it locally compact, and Tau Ceti's
 Hausdorff space `X` it is locally closed (`TauCeti.IsManifoldBoundaryPair.isLocallyClosed`,
 through Tau Ceti's `TauCeti.isLocallyClosed_of_locallyCompactSpace`).
 
+Read in the subspace `Y`, a manifold with boundary `(Y, B)` fills the whole space, with boundary
+the preimage of `B` (`TauCeti.IsManifoldBoundaryPair.univ_preimage_subtypeVal`).
+
 If `(Y₁, B₁)` and `(Y₂, B₂)` are manifolds with boundary of the same dimension and `Y₁ ⊆ Y₂`, then
 the manifold interior `Y₁ \ B₁` is open in `Y₂`
 (`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`). This is invariance of domain, in the
 pointwise form `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`, read in the
 subspace `Y₂` as in the proof of Tau Ceti's
-`TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`. The same pointwise lemma, used once
+`TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`. So if `Y₂ \ B₂` is open in a
+subset `N` of `X`, then so is `Y₁ \ B₁`
+(`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff_trans`). The same pointwise lemma, used once
 in each direction, shows that two such boundaries agree on every open set `W` of `X` with
 `W ∩ Y₂ ⊆ Y₁`: `W ∩ B₁ = W ∩ B₂` (`TauCeti.IsManifoldBoundaryPair.inter_eq_inter_of_isOpen`).
 
@@ -158,6 +163,13 @@ theorem isLocallyClosed [T2Space X] (h : IsManifoldBoundaryPair Y B n) : IsLocal
   have := h.locallyCompactSpace
   isLocallyClosed_of_locallyCompactSpace
 
+/-- **A manifold with boundary as a space of its own.** Let `(Y, B)` be an `n`-dimensional
+topological manifold with boundary in `X`. Read in the subspace `Y`, the whole space `univ` is an
+`n`-dimensional manifold with boundary `Subtype.val ⁻¹' B`. -/
+theorem univ_preimage_subtypeVal (h : IsManifoldBoundaryPair Y B n) :
+    IsManifoldBoundaryPair (univ : Set Y) (Subtype.val ⁻¹' B) n := by
+  simpa using h.preimage_subtypeVal subset_rfl
+
 /-- **The interior of a manifold with boundary is open in a manifold of the same dimension.** If
 `(Y₁, B₁)` and `(Y₂, B₂)` are topological manifolds with boundary of the same dimension `n` and
 `Y₁ ⊆ Y₂`, then `Y₁ \ B₁` is open in the subspace `Y₂`. -/
@@ -167,6 +179,24 @@ theorem isOpen_preimage_diff {Y₁ B₁ Y₂ B₂ : Set X} (h₁ : IsManifoldBou
   isOpen_iff_mem_nhds.2 fun _ hz ↦ preimage_coe_mem_nhds_subtype.2
     (h₁.notMem_and_diff_mem_nhdsWithin h₂ hz.1 hz.2
       (Filter.mem_of_superset self_mem_nhdsWithin hY)).2
+
+/-- **Openness of the interior passes up through a manifold of the same dimension.** Let
+`(Y₁, B₁)` and `(Y₂, B₂)` be topological manifolds with boundary of the same dimension `n` with
+`Y₁ ⊆ Y₂`, and let `N` be a subset of `X` in which `Y₂ \ B₂` is open. Then `Y₁ \ B₁` is open in
+`N`: it is open in `Y₂` (`isOpen_preimage_diff`) and lies in `Y₂ \ B₂`
+(`notMem_and_diff_mem_nhdsWithin`). -/
+theorem isOpen_preimage_diff_trans {Y₁ B₁ Y₂ B₂ N : Set X} (h₁ : IsManifoldBoundaryPair Y₁ B₁ n)
+    (h₂ : IsManifoldBoundaryPair Y₂ B₂ n) (hY : Y₁ ⊆ Y₂)
+    (hopen : IsOpen ((↑) ⁻¹' (Y₂ \ B₂) : Set N)) : IsOpen ((↑) ⁻¹' (Y₁ \ B₁) : Set N) := by
+  have hsub {x : X} (hx : x ∈ Y₁ \ B₁) : x ∈ Y₂ \ B₂ :=
+    ⟨hY hx.1, (h₁.notMem_and_diff_mem_nhdsWithin h₂ hx.1 hx.2
+      (Filter.mem_of_superset self_mem_nhdsWithin hY)).1⟩
+  obtain ⟨U, hU, hUY⟩ := isOpen_induced_iff.1 (h₁.isOpen_preimage_diff h₂ hY)
+  convert hopen.inter (hU.preimage continuous_subtypeVal) using 1
+  ext x
+  refine ⟨fun hx ↦ ⟨hsub hx, ?_⟩, fun hx ↦ ?_⟩
+  · exact (Set.ext_iff.1 hUY ⟨x, (hsub hx).1⟩).2 hx
+  · exact (Set.ext_iff.1 hUY ⟨x, hx.1.1⟩).1 hx.2
 
 /-- **Two manifolds with boundary of the same dimension have the same boundary where one fills
 the other.** Let `(Y, B)` and `(F, bF)` be topological manifolds with boundary of the same
@@ -231,9 +261,8 @@ theorem exists_isOpen_forall_isCollar_inclusion {F bF : Set X} (h : IsManifoldBo
       ∃ c : ↥(O ∩ bF) × Ico (0 : ℝ) 1 → F,
         IsCollar (inclusion (inter_subset_right.trans h.subset)) c ∧ (∀ q, (c q : X) ∈ V) ∧
           ∀ q, (c q : X) ∈ bF → (q.2 : ℝ) = 0 := by
-  have hu : IsManifoldBoundaryPair (univ : Set F) (Subtype.val ⁻¹' bF) n := by
-    simpa using h.preimage_subtypeVal subset_rfl
-  obtain ⟨D, c, hDB, hxD, hDo, hc, hcV, hcB⟩ := hu.exists_isCollar_of_mem_nhds
+  obtain ⟨D, c, hDB, hxD, hDo, hc, hcV, hcB⟩ :=
+    h.univ_preimage_subtypeVal.exists_isCollar_of_mem_nhds
     (x := ⟨x, h.subset hx⟩) hx (continuous_subtypeVal.continuousAt.preimage_mem_nhds hV)
   -- The part `D` of the boundary is cut out of it by an open set `G` of `X`.
   obtain ⟨G, hGo, hGD⟩ := (IsInducing.subtypeVal.comp IsInducing.subtypeVal).isOpen_iff.1 hDo
