@@ -645,8 +645,11 @@ theorem stratumVirtualComplex_obj (s : S) (K : (TopologicalSpace.Compacts (TopCa
 
 /-- For compact sets `L ⊆ K` of `X`, the restriction map of the piece of `s` from `K` to `L` is
 the restriction map of the virtual complex of `σ.restrictAtlas s` from `K ∩ X^≤s` to `L ∩ X^≤s`,
-tensored in each degree with `k ⊗[ℤ] o_s`. -/
-@[simp]
+tensored in each degree with `k ⊗[ℤ] o_s`.
+
+This is not a `simp` lemma: the restriction maps of the pieces stay in the form
+`(stratumVirtualComplex o hΓ B s).map f`, in which the naturality lemmas of the stratified double
+complex and of the stratified virtual complex are stated. -/
 theorem stratumVirtualComplex_map (s : S)
     {K L : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ L) :
     (stratumVirtualComplex o hΓ B s).map f =
