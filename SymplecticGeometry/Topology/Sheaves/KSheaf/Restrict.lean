@@ -8,7 +8,9 @@ module
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.Topology.Sets.Opens
 public import TauCeti.Topology.Sets.Opens.SubtypeVal
@@ -49,6 +51,15 @@ equivalence.
   `TopCat.KPresheaf.toPresheafPullbackIso`.
 * `TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`: restricting to an open `U` the sheaf of
   a K-sheaf is, naturally, taking the sheaf of its pullback to `U`.
+
+## Main results
+
+* `Sheaf.stalkFunctor_map_sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_sheafStalkIso_hom`
+  (in `TopCat`): on the stalks at a point `x` of `U`, read as values on `{x}` through
+  `TopologicalSpace.Opens.sheafRestrictStalkIso` and `TopCat.KSheaf.sheafStalkIso`, the component
+  of `sheafEquivKSheafInverseSheafRestrictIso` is the identity, as
+  `TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom`
+  says for the sheaf pullback.
 
 ## References
 
@@ -212,6 +223,47 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
     KSheaf.eqToHom_pullback_ofHom_subtypeVal_obj_obj_obj_symm_comp]
   exact KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ _ _ _ _ _ _
+
+end Sheaf
+
+namespace Sheaf
+
+variable {C : Type u} [Category.{w} C] [HasLimitsOfSize.{w, w} C] [HasColimitsOfSize.{w, w} C]
+  {FC : C → C → Type*} {CC : C → Type w} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
+  [ConcreteCategory C FC] [(CategoryTheory.forget C).ReflectsIsomorphisms]
+  [PreservesLimitsOfSize.{w, w} (CategoryTheory.forget C)]
+  [PreservesFilteredColimitsOfSize.{w, w} (CategoryTheory.forget C)] {X : TopCat.{w}}
+  [T2Space X] [LocallyCompactSpace X] (U : Opens X)
+
+/-- `sheafEquivKSheafInverseSheafRestrictIso` on stalks. At a point `x` of `U`, read the stalk of
+the restriction to `U` of the sheaf of `F` as the stalk of the sheaf of `F` at `x`
+(`TopologicalSpace.Opens.sheafRestrictStalkIso`), the stalks of the sheaves of `F` and of
+`j^* F` as the values `F({x})` and `(j^* F)({x})` (`TopCat.KSheaf.sheafStalkIso`), and
+`(j^* F)({x})` as `F({x})` (`TopCat.KSheaf.pullback_obj_obj_obj_singleton`): the component at
+`F` is then the identity. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_sheafStalkIso_hom
+    (F : KSheaf C X) (x : U) :
+    (Presheaf.stalkFunctor C x).map ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F).hom ≫
+        (KSheaf.sheafStalkIso ((KSheaf.pullback (ofHom U.subtypeVal)
+          Subtype.val_injective).obj F) x).hom ≫
+        eqToHom (KSheaf.pullback_obj_obj_obj_singleton (X := TopCat.of U)
+          (f := ofHom U.subtypeVal) Subtype.val_injective F x) =
+      (U.sheafRestrictStalkIso ((sheafEquivKSheaf C X).inverse.obj F) x).hom ≫
+        (KSheaf.sheafStalkIso F x).hom := by
+  refine Presheaf.stalk_hom_ext _ fun V hx ↦ ?_
+  -- the sections of the restriction of the sheaf of `F` over `V` are those of the sheaf of `F`
+  -- over the image of `V` only by unfolding `Opens.sheafRestrict`, and the pullback to `U` is
+  -- stated with `Subtype.val_injective`: the goal is not type-correct at the transparency of
+  -- `rw`, so the steps are composed as terms
+  refine ((Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans ?_).trans
+    ((Opens.germ_sheafRestrictStalkIso_hom_assoc U _ V x hx _).trans
+      (KSheaf.germ_sheafStalkIso_hom F _ _ _)).symm
+  refine (whisker_eq _ (KSheaf.germ_sheafStalkIso_hom_assoc _ _ _ _ _)).trans ?_
+  refine (whisker_eq _ (whisker_eq _ (KSheaf.eqToHom_pullback_obj_obj_obj_singleton
+    (X := TopCat.of U) (f := ofHom U.subtypeVal) Subtype.val_injective F x))).trans ?_
+  exact (KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ F.obj
+    U.isOpenEmbedding_ofHomVal V {x} _ _).trans (F.obj.kRestrict_map _ _ _)
 
 end Sheaf
 

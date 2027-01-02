@@ -249,7 +249,7 @@ private theorem exists_blowup_isLefschetzFibration_of_diffeomorph {M₀ : Type}
   have hB : ∀ x, x ∈ B₀.complOpens ↔ φ x ∈ B.complOpens := fun x ↦ by
     simp [B₀, Finset.mem_complOpens]
   have hσ₀ : SmoothTwoForm.IsSymplectic (SmoothForm.mpullback φ φ.contMDiff σ) :=
-    (φ.isLocalDiffeomorph.isSymplectic_mpullback_iff φ.surjective).2 hσ
+    hσ.isSymplectic_mpullback_of_isLocalDiffeomorph φ.isLocalDiffeomorph
   obtain ⟨X, _, _, _, _, _, _, σ', J', π', β₀, hσ', hJ', hπ', hβJ, ⟨S, hβ, hπ⟩, hcrit, hfib,
     hor⟩ := (hD.pullback φ hB).exists_blowup_isLefschetzFibration hσ₀ (hP.pullback φ hB)
   refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
