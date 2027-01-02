@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Opens
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.Flow.Covering
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -49,6 +50,12 @@ pullback is the restriction of a vector field to `U`.
   with `m + 1 ≤ n`, since the pullback is the image of the field under the tangent map of `Φ⁻¹`.
   Tau Ceti's `Diffeomorph.contMDiff_mpullback_family` is the companion result for one vector
   field and a smooth family of diffeomorphisms.
+* `Diffeomorph.contMDiff_family_mpullback_family`: the same along a family of diffeomorphisms
+  `Φ p` that depends on the parameter, jointly `C^m` with jointly `C^n` inverses. Its proof
+  adapts that of Tau Ceti's `Diffeomorph.contMDiff_mpullback_family` to a family of vector
+  fields. Where Tau Ceti derives the smoothness of the inverses from
+  `Diffeomorph.contMDiff_symm_family`, it is a hypothesis here, since that lemma asks for a
+  parameter manifold without boundary, which `[0, 1]` is not.
 * `VectorField.mfderiv_subtypeVal_mpullback_subtypeVal` and
   `VectorField.contMDiff_mpullback_subtypeVal`: for an open subset `U`, the restriction of `V`
   to `U` is related to `V` by the inclusion, and is a `C^m` vector field on `U` when `V` is
@@ -226,6 +233,28 @@ theorem Diffeomorph.contMDiff_family_mpullback [IsManifold I 1 M] [IsManifold J 
       rw [Function.comp_apply, Φ.tangentMap_symm_mk hn, VectorField.mpullback_apply]
   rw [hfield]
   exact (Φ.symm.contMDiff.contMDiff_tangentMap hmn).comp (h.comp hΦ)
+
+/-- **A smooth family of vector fields pulls back to a smooth family along a smooth family of
+diffeomorphisms.** Let `Φ p : M → N` be `C^n` diffeomorphisms, indexed by `p : P`, such that
+`(p, x) ↦ Φ p x` is jointly `C^m` and the inverses `(p, y) ↦ (Φ p)⁻¹ y` are jointly `C^n`, with
+`m + 1 ≤ n`. If the family of vector fields `X p` on `N` is jointly `C^m` in the parameter and
+the point, then so is the family of pullbacks `(Φ p)^* (X p)` on `M`, since the pullback at `x`
+is the image of `X p (Φ p x)` under the tangent map of `(Φ p)⁻¹`. -/
+theorem Diffeomorph.contMDiff_family_mpullback_family [IsManifold I 1 M] [IsManifold J 1 N]
+    {EP HP P : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP] [TopologicalSpace HP]
+    {IP : ModelWithCorners 𝕜 EP HP} [TopologicalSpace P] [ChartedSpace HP P] [IsManifold IP n P]
+    (Φ : P → M ≃ₘ^n⟮I, J⟯ N) (hΦ : ContMDiff (IP.prod I) J m fun p : P × M ↦ Φ p.1 p.2)
+    (hΦsymm : ContMDiff (IP.prod J) I n fun p : P × N ↦ (Φ p.1).symm p.2)
+    {X : P → Π y : N, TangentSpace J y}
+    (h : ContMDiff (IP.prod J) J.tangent m
+      fun p : P × N ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle J N)) (hmn : m + 1 ≤ n) :
+    ContMDiff (IP.prod I) I.tangent m fun p : P × M ↦
+      (⟨p.2, VectorField.mpullback I J (Φ p.1) (X p.1) p.2⟩ : TangentBundle I M) := by
+  have hn : n ≠ 0 := ne_bot_of_le_ne_bot (by simp) hmn
+  refine ((ContMDiff.contMDiff_tangentMap_family (f := fun p ↦ (Φ p).symm) hΦsymm hmn).comp
+    (contMDiff_fst.prodMk (h.comp (contMDiff_fst.prodMk hΦ)))).congr fun p ↦ ?_
+  dsimp only [Function.comp_apply]
+  rw [(Φ p.1).tangentMap_symm_mk hn, VectorField.mpullback_apply]
 
 namespace VectorField
 

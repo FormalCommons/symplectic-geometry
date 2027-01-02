@@ -27,7 +27,9 @@ Floer trajectory `x`, and the realization itself, from its cylinder components
 
 * `ThickenedTrajectory.SobolevProduct F 𝒜 r`: the product of `W1p F r` over the cylinders, of
   `SobolevSection (𝒜 a) volume r 1` over the spheres `a`, of the directions of the flow lines and
-  of the directions of the obstruction spaces.
+  of the directions of the obstruction spaces. The norm of each of its components on a cylinder
+  or a sphere is at most its own (`SobolevProduct.norm_fst_apply_le`,
+  `SobolevProduct.norm_snd_fst_apply_le`).
 * `ThickenedTrajectory.SphereFormProduct 𝒜 r`: the product of
   `zeroOneSobolevSections (𝒜 a) volume r 0` over the spheres `a`, a named type with the normed
   structure of the product, so that its norm is found within the default limits
@@ -168,6 +170,36 @@ abbrev SobolevProduct :=
   (∀ _ : Fin (x.domain.length + 1), CylinderSobolev.W1p F r) ×
     (∀ a, SobolevSection (𝒜 a) volume r 1) ×
     (Fin (x.domain.length + 1) → Fin n → ℝ) × (∀ α : A, α.val.2.E)
+
+namespace SobolevProduct
+
+variable {𝒜 r}
+
+omit [CompleteSpace F] [Fact (2 < r)] in
+/-- The norm of the component `u.1 i` on a cylinder `i` is at most the norm of `u`. -/
+theorem norm_fst_apply_le (u : SobolevProduct F 𝒜 r) (i : Fin (x.domain.length + 1)) :
+    ‖u.1 i‖ ≤ ‖u‖ :=
+  (norm_le_pi_norm u.1 i).trans (norm_fst_le u)
+
+omit [CompleteSpace F] [Fact (2 < r)] in
+/-- The extended norm of the component `u.1 i` on a cylinder `i` is at most that of `u`. -/
+theorem enorm_fst_apply_le (u : SobolevProduct F 𝒜 r) (i : Fin (x.domain.length + 1)) :
+    ‖u.1 i‖ₑ ≤ ‖u‖ₑ :=
+  eNorm_le_iff_norm_le.2 (norm_fst_apply_le u i)
+
+omit [CompleteSpace F] [Fact (2 < r)] in
+/-- The norm of the component `u.2.1 a` on a sphere `a` is at most the norm of `u`. -/
+theorem norm_snd_fst_apply_le (u : SobolevProduct F 𝒜 r)
+    (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) : ‖u.2.1 a‖ ≤ ‖u‖ :=
+  (norm_le_pi_norm u.2.1 a).trans ((norm_fst_le u.2).trans (norm_snd_le u))
+
+omit [CompleteSpace F] [Fact (2 < r)] in
+/-- The extended norm of the component `u.2.1 a` on a sphere `a` is at most that of `u`. -/
+theorem enorm_snd_fst_apply_le (u : SobolevProduct F 𝒜 r)
+    (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) : ‖u.2.1 a‖ₑ ≤ ‖u‖ₑ :=
+  eNorm_le_iff_norm_le.2 (norm_snd_fst_apply_le u a)
+
+end SobolevProduct
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 /-- **The product of the spaces of forms over the spheres** of a thickened trajectory `x`: the

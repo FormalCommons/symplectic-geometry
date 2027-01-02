@@ -39,6 +39,9 @@ from the bound on the pushforward measure by `MeasureTheory.eLpNorm_comp_le_of_m
 * `SymplecticGeometry.exists_map_restrict_le_smul_stripMeasure`: the pushforward of Lebesgue
   measure on `K` by `w ↦ ((φ w).1, Int.fract (φ w).2)` is at most a finite multiple of the strip
   measure.
+* `SymplecticGeometry.ae_restrict_comp_fract_of_ae_restrict`: a property that holds almost
+  everywhere for the strip measure on a set that contains the image of `K` holds at the reading
+  of almost every point of `K`.
 * `SymplecticGeometry.aestronglyMeasurable_comp_fract`: the reading of an almost everywhere
   strongly measurable function on the strip is almost everywhere strongly measurable on `K`.
 * `SymplecticGeometry.exists_eLpNorm_comp_fract_le`: the `Lʳ` norm of the reading on `K` is at
@@ -164,6 +167,23 @@ theorem exists_map_restrict_le_smul_stripMeasure (hK : IsCompact K)
         exact mul_le_mul_right (lintegral_mono_set (prod_mono subset_rfl Ico_subset_Icc_self)) _
     _ = (((ENNReal.ofReal m)⁻¹ * (2 * N)) • stripMeasure) A := by
         rw [lintegral_indicator_one hA, smul_apply, smul_eq_mul]
+
+/-- **A property almost everywhere on the strip holds almost everywhere on `K` through a chart.**
+Under the hypotheses of `exists_map_restrict_le_smul_stripMeasure`, if
+`w ↦ ((φ w).1, Int.fract (φ w).2)` sends `K` into a set `S`, then a property that holds almost
+everywhere on `S` for the strip measure holds at `((φ w).1, Int.fract (φ w).2)` for almost every
+`w ∈ K`. -/
+theorem ae_restrict_comp_fract_of_ae_restrict (hK : IsCompact K)
+    (hφ : ∀ w ∈ K, HasFDerivWithinAt φ (φ' w) K w) (hφ' : ContinuousOn φ' K)
+    (hinj : InjOn φ K) (hinv : ∀ w ∈ K, (φ' w).IsInvertible) {S : Set (ℝ × ℝ)}
+    (hS : MapsTo (fun w ↦ ((φ w).1, Int.fract (φ w).2)) K S) {P : ℝ × ℝ → Prop}
+    (hP : ∀ᵐ q ∂stripMeasure.restrict S, P q) :
+    ∀ᵐ w ∂volume.restrict K, P ((φ w).1, Int.fract (φ w).2) := by
+  obtain ⟨C, -, hle⟩ := exists_map_restrict_le_smul_stripMeasure hK hφ hφ' hinj hinv
+  have hF := aemeasurable_comp_fract hK.measurableSet fun w hw ↦ (hφ w hw).continuousWithinAt
+  filter_upwards [ae_of_ae_map hF ((Measure.absolutelyContinuous_of_le_smul hle).ae_le
+    (ae_imp_of_ae_restrict hP)), ae_restrict_mem hK.measurableSet] with w hw hwK
+  exact hw (hS hwK)
 
 variable {F : Type*} [TopologicalSpace F]
 
