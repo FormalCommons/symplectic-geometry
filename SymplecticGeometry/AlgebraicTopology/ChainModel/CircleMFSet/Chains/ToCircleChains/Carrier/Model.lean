@@ -85,9 +85,9 @@ the base cell is the simplex $\Delta^n$. This file proves:
   (`SymplecticGeometry.CircleMFSet.ofSubsetEmptyZeroSection_comp_lineBundleModelPairMap`), which is
   the form that the naturality of the cap product along $K_\sigma$ takes. As maps of pairs,
   `totalCellZeroMap` is the first projection followed by the zero section
-  (`SymplecticGeometry.CircleMFSet.ofSubsetMap_totalCellZeroMap`), and the unit-circle form of
+  (`SymplecticGeometry.CircleMFSet.ofSubsetEmptyMap_totalCellZeroMap`), and the unit-circle form of
   $K_\sigma$ holds on ambient spaces
-  (`ofSubsetMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst`);
+  (`ofSubsetEmptyMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst`);
 * capping with the pull-back $K_\sigma^*\tau$ of the Thom cochain
   `SymplecticGeometry.circleBorel.thomCochain R P` and pushing forward along the first projection
   is the chain map `SymplecticGeometry.CircleMFSet.modelThomCapMap`, from the chains of
@@ -505,19 +505,12 @@ theorem ofSubsetEmptyZeroSection_comp_lineBundleModelPairMap :
 /-- **The zero map of the total cell as a map of pairs.** As maps of pairs with empty subspaces,
 `totalCellZeroMap`, $(p, a) \mapsto (p, 0)$, is the first projection of the total cell followed by
 the zero section `TopPair.ofSubsetEmptyZeroSection` of $\mathrm{cell}(i) \times \mathbb C$. -/
-theorem ofSubsetMap_totalCellZeroMap :
-    TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
-        (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
-        (B' := (∅ : Set (Y.base.cell i × ℂ)))
-        (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _) =
-      TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
-          (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i))
-          (B' := (∅ : Set (Y.base.cell i)))
-          (TopCat.ofHom (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i)))
-          (Set.mapsTo_empty _ _) ≫
+theorem ofSubsetEmptyMap_totalCellZeroMap :
+    TopPair.ofSubsetEmptyMap (totalCellZeroMap Y i) =
+      TopPair.ofSubsetEmptyMap (ContinuousMap.fst : C((Y.circleCell i).total, Y.base.cell i)) ≫
         TopPair.ofSubsetEmptyZeroSection (Y.base.cell i) ℂ := by
   refine TopPair.hom_ext_of_fst _ ?_
-  rw [TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst,
+  rw [TopPair.Hom.fst_comp, TopPair.ofSubsetEmptyMap_fst, TopPair.ofSubsetEmptyMap_fst,
     TopPair.ofSubsetEmptyZeroSection_fst, ← TopCat.ofHom_comp]
   exact congrArg TopCat.ofHom (ContinuousMap.ext fun x ↦ totalCellZeroMap_apply x)
 
@@ -525,17 +518,14 @@ theorem ofSubsetMap_totalCellZeroMap :
 `totalCellUnitCircleMap` followed by `lineBundleModelPairMap`, on ambient spaces, is the first
 component $\psi$ of the pair of `σ` and $e_i$ followed by the inclusion `sphereBundleIncl` of the
 unit circle bundle: `lineBundleModelMap_comp_totalCellUnitCircleMap` for maps of pairs. -/
-theorem ofSubsetMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst :
+theorem ofSubsetEmptyMap_totalCellUnitCircleMap_fst_comp_lineBundleModelPairMap_fst :
     TopPair.Hom.fst
-        (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
-          (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
-          (B' := (∅ : Set (Y.base.cell i × ℂ)))
-          (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _)) ≫
+        (TopPair.ofSubsetEmptyMap (totalCellUnitCircleMap Y i)) ≫
       TopPair.Hom.fst (lineBundleModelPairMap P e σ) =
         TopCat.ofHom (Y := ((circleBorel.total ⋙ CirclePair.forget).obj P).fst)
           (ContinuousMap.fst.comp (σ.pair (e.val i)).map) ≫
           TopPair.Hom.fst (sphereBundleIncl.app P) := by
-  rw [TopPair.ofSubsetMap_fst, lineBundleModelPairMap_fst, sphereBundleIncl_app_fst]
+  rw [TopPair.ofSubsetEmptyMap_fst, lineBundleModelPairMap_fst, sphereBundleIncl_app_fst]
   exact TopCat.hom_ext (lineBundleModelMap_comp_totalCellUnitCircleMap P e σ)
 
 /-! ### Capping with the pulled-back Thom cochain -/
@@ -600,26 +590,26 @@ theorem modelThomCapMap_naturality {j : Y.base.ι}
     (ρ : C(Y.base.cell j × ℂ, Y.base.cell i × ℂ)) (φ : C(Y.base.cell j, Y.base.cell i))
     (hK : (lineBundleModelMap P e σ).comp ρ = lineBundleModelMap P e σ')
     (hfst : ∀ x, (ρ x).1 = φ x.1) :
-    TopPair.singularChainComplexMap (TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _))
+    TopPair.singularChainComplexMap (TopPair.ofSubsetEmptyMap ρ)
         (ModuleCat.of R R) ≫
       modelThomCapMap P e σ R =
     modelThomCapMap P e σ' R ≫
       HomologicalComplex.extendMap (TopPair.singularChainComplexMap
-        (TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _)) (ModuleCat.of R R))
+        (TopPair.ofSubsetEmptyMap φ) (ModuleCat.of R R))
         (ComplexShape.embeddingDownAdd _) := by
-  have hsq : TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _) ≫
+  have hsq : TopPair.ofSubsetEmptyMap ρ ≫
       TopPair.ofSubsetEmptyFst (Y.base.cell i) ℂ =
       TopPair.ofSubsetEmptyFst (Y.base.cell j) ℂ ≫
-        TopPair.ofSubsetMap (TopCat.ofHom φ) (Set.mapsTo_empty _ _) := by
+        TopPair.ofSubsetEmptyMap φ := by
     refine TopPair.hom_ext_of_fst _ ?_
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetEmptyFst_fst,
-      TopPair.ofSubsetEmptyFst_fst, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
+      TopPair.ofSubsetEmptyFst_fst, TopPair.ofSubsetEmptyMap_fst, TopPair.ofSubsetEmptyMap_fst]
     exact TopCat.hom_ext (ContinuousMap.ext hfst)
-  have hKp : TopPair.ofSubsetMap (TopCat.ofHom ρ) (Set.mapsTo_empty _ _) ≫
+  have hKp : TopPair.ofSubsetEmptyMap ρ ≫
       lineBundleModelPairMap P e σ = lineBundleModelPairMap P e σ' := by
     refine TopPair.hom_ext_of_fst _ ?_
     rw [TopPair.Hom.fst_comp, lineBundleModelPairMap_fst, lineBundleModelPairMap_fst,
-      TopPair.ofSubsetMap_fst, ← hK]
+      TopPair.ofSubsetEmptyMap_fst, ← hK]
     -- `TopCat.ofHom_comp` up to the topology of the Borel line bundle, which `rw` does not see
     -- through.
     rfl

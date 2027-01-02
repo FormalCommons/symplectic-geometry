@@ -124,11 +124,8 @@ $(p, a) \mapsto (p, 0)$ to $(p, a) \mapsto (p, \mathrm{toCircle}(a))$, between m
 the total cell to $\mathrm{cell}(i) \times \mathbb C$, both with empty subspaces. -/
 def totalCellRadialPairHomotopy :
     TopPair.Homotopy
-      (TopPair.ofSubsetMap (X := TopCat.of (Y.circleCell i).total)
-        (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
-        (B' := (∅ : Set (Y.base.cell i × ℂ)))
-        (TopCat.ofHom (totalCellZeroMap Y i)) (Set.mapsTo_empty _ _))
-      (TopPair.ofSubsetMap (TopCat.ofHom (totalCellUnitCircleMap Y i)) (Set.mapsTo_empty _ _)) :=
+      (TopPair.ofSubsetEmptyMap (totalCellZeroMap Y i))
+      (TopPair.ofSubsetEmptyMap (totalCellUnitCircleMap Y i)) :=
   TopPair.ofSubsetHomotopy (X := TopCat.of (Y.circleCell i).total)
     (B := (∅ : Set (Y.circleCell i).total)) (Y := TopCat.of (Y.base.cell i × ℂ))
     (B' := (∅ : Set (Y.base.cell i × ℂ)))

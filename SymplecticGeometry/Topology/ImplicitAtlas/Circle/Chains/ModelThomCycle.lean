@@ -107,7 +107,7 @@ def unitCircleIncl :
 def unitCircleToPoint :
     TopPair.ofSubsetEmpty (ULift.{u} Circle) ⟶
       TopPair.ofSubsetEmpty PUnit.{u + 1} :=
-  TopPair.ofSubsetMap (TopCat.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩) (Set.mapsTo_empty _ _)
+  TopPair.ofSubsetEmptyMap ⟨fun _ ↦ PUnit.unit, continuous_const⟩
 
 /-- The point `0` of `ULift ℂ`, as a map of pairs from the point with empty subspace to
 $(\mathbb C, \mathbb C \setminus 0)$. -/
@@ -127,7 +127,7 @@ theorem unitCircleIncl_fst :
 theorem unitCircleToPoint_fst :
     TopPair.Hom.fst unitCircleToPoint.{u} =
       TopCat.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩ := by
-  rw [unitCircleToPoint, TopPair.ofSubsetMap_fst]
+  rw [unitCircleToPoint, TopPair.ofSubsetEmptyMap_fst]
 
 /-- On ambient spaces, the map from the point is constant at `0`. -/
 @[simp]

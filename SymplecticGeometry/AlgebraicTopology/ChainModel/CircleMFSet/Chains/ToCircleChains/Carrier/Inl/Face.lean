@@ -117,13 +117,13 @@ variable (Y) in
 def cellFacePairMap (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
     TopPair.ofSubsetEmpty (Y.base.cell (Y.base.faceIdx i t)) ⟶
       TopPair.ofSubsetEmpty (Y.base.cell i) :=
-  TopPair.ofSubsetMap (TopCat.ofHom (Y.base.cellFaceMap i t)) (Set.mapsTo_empty _ _)
+  TopPair.ofSubsetEmptyMap (Y.base.cellFaceMap i t)
 
 variable (Y) in
 /-- On ambient spaces, `cellFacePairMap` is the face map of the bases. -/
 theorem cellFacePairMap_fst (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
     TopPair.Hom.fst (cellFacePairMap Y i t) = TopCat.ofHom (Y.base.cellFaceMap i t) :=
-  TopPair.ofSubsetMap_fst _ _
+  TopPair.ofSubsetEmptyMap_fst _
 
 variable (Y) in
 /-- On ambient spaces, `cellFacePairMap` is the face map of the bases, at a point. -/
@@ -131,17 +131,15 @@ variable (Y) in
 theorem cellFacePairMap_fst_apply (i : Y.base.ι) (t : (Y.base.cell i).Idx)
     (p : Y.base.cell (Y.base.faceIdx i t)) :
     TopPair.Hom.fst (cellFacePairMap Y i t) p = Y.base.cellFaceMap i t p :=
-  (TopPair.ofSubsetMap_fst_apply (X := TopCat.of (Y.base.cell (Y.base.faceIdx i t))) _ _ p).trans
-    (TopCat.ofHom_apply _ _)
+  TopPair.ofSubsetEmptyMap_fst_apply _ p
 
 variable (Y) in
 /-- The face map of total cells $\Phi_t$, as a map of pairs with empty subspaces. -/
 private def totalCellFacePairMap (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
     TopPair.ofSubsetEmpty (Y.circleCell (Y.base.faceIdx i t)).total ⟶
       TopPair.ofSubsetEmpty (Y.circleCell i).total :=
-  TopPair.ofSubsetMap
-    (TopCat.ofHom (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)))
-    (Set.mapsTo_empty _ _)
+  TopPair.ofSubsetEmptyMap
+    (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx))
 
 /-! ### The naturality of `radialThomCapChain` along the face maps -/
 
@@ -176,13 +174,12 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
   have huv : TopPair.Hom.fst (totalCellFacePairMap Y i t) ▷ TopCat.I ≫
       (totalCellRadialPairHomotopy Y i).fst.h =
         (totalCellRadialPairHomotopy Y (Y.base.faceIdx i t)).fst.h ≫
-          TopPair.Hom.fst (TopPair.ofSubsetMap (TopCat.ofHom (faceRotation Y i t))
-            (Set.mapsTo_empty _ _)) := by
+          TopPair.Hom.fst (TopPair.ofSubsetEmptyMap (faceRotation Y i t)) := by
     ext p
     rw [TopCat.comp_app, TopCat.comp_app, TopCat.Homotopy.h_hom_apply,
       TopCat.Homotopy.h_hom_apply, TopCat.whiskerRight_apply, totalCellRadialPairHomotopy_fst_apply,
       totalCellRadialPairHomotopy_fst_apply, totalCellFacePairMap,
-      TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopCat.ofHom_apply, TopCat.ofHom_apply]
+      TopPair.ofSubsetEmptyMap_fst_apply, TopPair.ofSubsetEmptyMap_fst_apply]
     exact totalCellRadialHomotopy_toMFSet_cellFaceMap Y i t (TopCat.I.homeomorph p.2, p.1)
   have hcomm := TopPair.Homotopy.singularChainComplexMap_hom_comm
     (totalCellRadialPairHomotopy Y (Y.base.faceIdx i t)) (totalCellRadialPairHomotopy Y i) huv
@@ -195,15 +192,15 @@ theorem singularChainComplexMap_cellFacePairMap_radialThomCapChain (t : (Y.base.
       (TopPair.singularChainComplexMap (totalCellFacePairMap Y i t) (ModuleCat.of R R)).f (m + 1)
         (((TopPair.ofSubsetEmpty (Y.circleCell (Y.base.faceIdx i t)).total).singularChainComplexπ
             (ModuleCat.of R R)).f (m + 1) x) := by
-    rw [← TopPair.ofSubsetMap_fst (TopCat.ofHom _) (Set.mapsTo_empty _ _)]
+    rw [← TopPair.ofSubsetEmptyMap_fst _]
     exact TopPair.singularChainComplexπ_f_singularChains_map_f_apply (totalCellFacePairMap Y i t) x
   have h2 : (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{0} ℂ))).f m = m + 2 := by simp
   rw [cellFacePairMap, radialThomCapChain_apply, radialThomCapChain_apply, hx,
     ← ConcreteCategory.comp_apply _ (((totalCellRadialPairHomotopy Y i).singularChainComplexMap
       (ModuleCat.of R R)).hom (m + 1) (m + 2)), hcomm, ConcreteCategory.comp_apply,
     ← ConcreteCategory.comp_apply
-      ((TopPair.singularChainComplexMap (TopPair.ofSubsetMap (TopCat.ofHom (faceRotation Y i t))
-        (Set.mapsTo_empty _ _)) (ModuleCat.of R R)).f (m + 2)),
+      ((TopPair.singularChainComplexMap (TopPair.ofSubsetEmptyMap (faceRotation Y i t))
+        (ModuleCat.of R R)).f (m + 2)),
     ← HomologicalComplex.comp_f, hnat, HomologicalComplex.comp_f, extendMap_f _ _ h2]
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
 
@@ -215,11 +212,9 @@ private theorem singularChainComplexMap_radialThomCapChain_cast (t : (Y.base.cel
     {j : Y.base.ι} (h : Y.base.faceIdx i t = j) (m : ℕ)
     (x : ((singularChains R).obj (TopCat.of (Y.circleCell j).total)).X (m + 1)) :
     (TopPair.singularChainComplexMap
-        (TopPair.ofSubsetMap (X := TopCat.of (Y.base.cell j)) (B := (∅ : Set (Y.base.cell j)))
-          (Y := TopCat.of (Y.base.cell i)) (B' := (∅ : Set (Y.base.cell i)))
-          (TopCat.ofHom ((Y.base.cellFaceMap i t).comp (ContinuousMap.ofClass
+        (TopPair.ofSubsetEmptyMap ((Y.base.cellFaceMap i t).comp (ContinuousMap.ofClass
             (ConcreteCategory.hom (eqToHom (congrArg Y.base.cell h.symm))))))
-          (Set.mapsTo_empty _ _)) (ModuleCat.of R R)).f m
+        (ModuleCat.of R R)).f m
         (radialThomCapChain P e (_root_.cast
           (congrArg (Y.equivariantFamily (CirclePair.forget.obj P).fst).obj h)
           ((Y.equivariantFamily (CirclePair.forget.obj P).fst).res i t σ)) R m x) =
@@ -264,10 +259,7 @@ theorem singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain
     (σ : ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).obj
       ⟨⟨n + 1⟩, f⟩) (i : Fin (n + 2)) :
     (TopPair.singularChainComplexMap
-        (TopPair.ofSubsetMap (X := TopCat.of (PLCell.simplex.{0} n))
-          (B := (∅ : Set (PLCell.simplex.{0} n))) (Y := TopCat.of (PLCell.simplex.{0} (n + 1)))
-          (B' := (∅ : Set (PLCell.simplex.{0} (n + 1))))
-          (TopCat.ofHom (PLCell.simplexFacetIncl i)) (Set.mapsTo_empty _ _))
+        (TopPair.ofSubsetEmptyMap (PLCell.simplexFacetIncl i))
         (ModuleCat.of R R)).f n
         (radialThomCapFundamentalChain P R e τ hτ w (f.comp (PLCell.simplexFacetIncl i))
           (MFSet.Family.singularFacet _ f σ i)) =
@@ -283,16 +275,13 @@ theorem singularChainComplexMap_simplexFacetIncl_radialThomCapFundamentalChain
                 (MFSet.singular_faceIdx_simplexFacet f i).symm)))).prodMap
                   (ContinuousMap.id (AddCircle (1 : ℝ))))))).f (n + 1)
           (totalFundamentalChain τ hτ R w (f.comp (PLCell.simplexFacetIncl i)))) := by
-  have hpair : TopPair.ofSubsetMap (X := TopCat.of (PLCell.simplex.{0} n))
-      (B := (∅ : Set (PLCell.simplex.{0} n))) (Y := TopCat.of (PLCell.simplex.{0} (n + 1)))
-      (B' := (∅ : Set (PLCell.simplex.{0} (n + 1))))
-      (TopCat.ofHom (PLCell.simplexFacetIncl i)) (Set.mapsTo_empty _ _) =
-      TopPair.ofSubsetMap (TopCat.ofHom (((simplicial hE).base.cellFaceMap ⟨⟨n + 1⟩, f⟩
+  have hpair : TopPair.ofSubsetEmptyMap (PLCell.simplexFacetIncl i) =
+      TopPair.ofSubsetEmptyMap (((simplicial hE).base.cellFaceMap ⟨⟨n + 1⟩, f⟩
         (PLCell.simplexFacet i)).comp (ContinuousMap.ofClass (ConcreteCategory.hom
           (eqToHom (congrArg (simplicial hE).base.cell
-            (MFSet.singular_faceIdx_simplexFacet f i).symm)))))) (Set.mapsTo_empty _ _) :=
+            (MFSet.singular_faceIdx_simplexFacet f i).symm))))) :=
     -- `(simplicial hE).base` is `MFSet.singular (E ⧸ Circle)` by definition (`simplicial_base`).
-    congrArg (fun g => TopPair.ofSubsetMap (TopCat.ofHom g) (Set.mapsTo_empty _ _))
+    congrArg TopPair.ofSubsetEmptyMap
       (MFSet.singular_cellFaceMap_comp_eqToHom_simplexFacet f i).symm
   rw [hpair, radialThomCapFundamentalChain_def, MFSet.Family.singularFacet_def]
   exact singularChainComplexMap_radialThomCapChain_cast P e σ R _
