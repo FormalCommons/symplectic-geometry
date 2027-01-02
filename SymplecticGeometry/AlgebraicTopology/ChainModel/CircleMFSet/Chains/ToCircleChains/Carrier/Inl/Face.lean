@@ -115,8 +115,9 @@ theorem totalCellRadialHomotopy_toMFSet_cellFaceMap (i : Y.base.ι) (t : (Y.base
 variable (Y) in
 /-- The face map of the bases $\varphi_t$, as a map of pairs with empty subspaces. -/
 def cellFacePairMap (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell (Y.base.faceIdx i t)))) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.base.cell i))) :=
+    TopPair.ofSubset (X := TopCat.of (Y.base.cell (Y.base.faceIdx i t)))
+        (∅ : Set (Y.base.cell (Y.base.faceIdx i t))) ⟶
+      TopPair.ofSubset (X := TopCat.of (Y.base.cell i)) (∅ : Set (Y.base.cell i)) :=
   TopPair.ofSubsetMap (TopCat.ofHom (Y.base.cellFaceMap i t)) (Set.mapsTo_empty _ _)
 
 variable (Y) in
@@ -126,10 +127,21 @@ theorem cellFacePairMap_fst (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
   TopPair.ofSubsetMap_fst _ _
 
 variable (Y) in
+/-- On ambient spaces, `cellFacePairMap` is the face map of the bases, at a point. -/
+@[simp]
+theorem cellFacePairMap_fst_apply (i : Y.base.ι) (t : (Y.base.cell i).Idx)
+    (p : Y.base.cell (Y.base.faceIdx i t)) :
+    TopPair.Hom.fst (cellFacePairMap Y i t) p = Y.base.cellFaceMap i t p :=
+  (TopPair.ofSubsetMap_fst_apply (X := TopCat.of (Y.base.cell (Y.base.faceIdx i t))) _ _ p).trans
+    (TopCat.ofHom_apply _ _)
+
+variable (Y) in
 /-- The face map of total cells $\Phi_t$, as a map of pairs with empty subspaces. -/
 private def totalCellFacePairMap (i : Y.base.ι) (t : (Y.base.cell i).Idx) :
-    TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell (Y.base.faceIdx i t)).total)) ⟶
-      TopPair.ofSubset (∅ : Set (TopCat.of (Y.circleCell i).total)) :=
+    TopPair.ofSubset (X := TopCat.of (Y.circleCell (Y.base.faceIdx i t)).total)
+        (∅ : Set (Y.circleCell (Y.base.faceIdx i t)).total) ⟶
+      TopPair.ofSubset (X := TopCat.of (Y.circleCell i).total)
+        (∅ : Set (Y.circleCell i).total) :=
   TopPair.ofSubsetMap
     (TopCat.ofHom (Y.toMFSet.cellFaceMap i ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)))
     (Set.mapsTo_empty _ _)

@@ -66,6 +66,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   point `T.w c` at which `c` is found. It is
   `SymplecticGeometry.Floer.BubbleLevelTree.tendsto_of_isAncestor`, with the step
   `tendsto_levelCoord_of_parent_eq_some` from a child to its parent.
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder`
+  gives that step for readings at the child that are only bounded, along any filter finer than
+  `atTop`.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`: if the scales of
   every level are eventually nonzero, moving points whose readings converge at two levels, to
   limits that the tree tells apart, are eventually distinct: read at the last common ancestor of
@@ -90,7 +93,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   (`eventually_ε_ne_zero_of_isConvergentRoot`).
   `tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder` and
   `tendsto_levelRescale_of_isConvergentRoot_of_tendsto` do the same for points that move, bounded
-  or converging.
+  or converging, and `tendsto_of_isBoundedUnder_levelCoord` for points whose readings at a level
+  are bounded.
   `tendsto_sourceRescale_of_isConvergentRoot_of_tendsto` does it for the rescaling of a source
   other than the neck above the root.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
@@ -503,23 +507,35 @@ theorem eventually_ε_ne_zero_of_isAncestor {i j : T.ι} (hij : IsAncestor T.par
   | refl => exact hε
   | head hc _ ih => exact ih (T.eventually_ε_ne_zero_of_parent_eq_some hc hε)
 
+/-- **Bounded readings at a child, read at the parent.** Let `c` be a child of `i`, whose scales
+`T.ε i n` are eventually nonzero, and `l` a filter finer than `atTop`. If the readings of points
+`yₙ` at `c` stay bounded along `l`, then their readings at `i` tend along `l` to the point `T.w c`
+at which `c` is found, since the centres of `c` tend to `T.w c` and its scales to `0`. -/
+theorem tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder {i c : T.ι}
+    (h : T.parent c = Option.some i) (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {l : Filter ℕ}
+    (hl : l ≤ atTop) {y : ℕ → ℝ × ℝ}
+    (hy : IsBoundedUnder (· ≤ ·) l fun n ↦ ‖T.levelCoord c n (y n)‖) :
+    Tendsto (fun n ↦ T.levelCoord i n (y n)) l (𝓝 (T.w c)) := by
+  have hlim : Tendsto (fun n ↦ T.s' c n + T.ε' c n • T.levelCoord c n (y n)) l
+      (𝓝 (T.w c + 0)) :=
+    ((T.isBubbleLevel c).tendsto_center.mono_left hl).add
+      (((tendsto_nhds_of_tendsto_nhdsWithin (T.isBubbleLevel c).tendsto_scale).mono_left
+        hl).zero_smul_isBoundedUnder_le hy)
+  rw [add_zero] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [hl (T.eventually_ε_mul_ε'_ne_zero
+    (T.eventually_ε_ne_zero_of_parent_eq_some h hε))] with n hn
+  rw [levelCoord_eq_add_smul_of_parent_eq_some T h hn]
+
 /-- **Converging readings at a child, read at the parent.** Let `c` be a child of `i`, whose
 scales `T.ε i n` are eventually nonzero. If the readings of points `yₙ` at `c` converge, then
-their readings at `i` tend to the point `T.w c` at which `c` is found, since the centres of `c`
-tend to `T.w c` and its scales to `0`. -/
+their readings at `i` tend to the point `T.w c` at which `c` is found: converging readings are
+bounded (`tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder`). -/
 theorem tendsto_levelCoord_of_parent_eq_some {i c : T.ι} (h : T.parent c = Option.some i)
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {y : ℕ → ℝ × ℝ} {q : ℝ × ℝ}
     (hy : Tendsto (fun n ↦ T.levelCoord c n (y n)) atTop (𝓝 q)) :
-    Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 (T.w c)) := by
-  have hlim : Tendsto (fun n ↦ T.s' c n + T.ε' c n • T.levelCoord c n (y n)) atTop
-      (𝓝 (T.w c + (0 : ℝ) • q)) :=
-    (T.isBubbleLevel c).tendsto_center.add
-      ((tendsto_nhds_of_tendsto_nhdsWithin (T.isBubbleLevel c).tendsto_scale).smul hy)
-  rw [zero_smul, add_zero] at hlim
-  refine hlim.congr' ?_
-  filter_upwards [T.eventually_ε_mul_ε'_ne_zero (T.eventually_ε_ne_zero_of_parent_eq_some h hε)]
-    with n hn
-  rw [levelCoord_eq_add_smul_of_parent_eq_some T h hn]
+    Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 (T.w c)) :=
+  T.tendsto_levelCoord_of_parent_eq_some_of_isBoundedUnder h hε le_rfl hy.norm.isBoundedUnder_le
 
 /-- **Converging readings at a level below a child, read at the parent.** Let `c` be a child of
 `i`, whose scales `T.ε i n` are eventually nonzero, and `j` a descendant of `c`, or `c` itself. If
@@ -676,17 +692,18 @@ theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠
     (fun c hc _ e ↦ hw (e ▸ T.mapsTo_w j hc)) (fun c hc _ e ↦ hw' (e ▸ T.mapsTo_w j' hc))
 
 /-- **Bounded moving points of a tree whose roots converge to `z`.** If the root of every level
-of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j` and
-every sequence `y` of points of the plane whose norms are eventually bounded, the rescalings
-`T.levelRescale j n (y n)` tend to `z`: the composed centres of the level tend to `z`, and its
-composed scales tend to `0`. -/
+of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j`, every
+filter `l` finer than `atTop` and every sequence `y` of points of the plane whose norms are
+bounded along `l`, the rescalings `T.levelRescale j n (y n)` tend to `z` along `l`: the composed
+centres of the level tend to `z`, and its composed scales tend to `0`. -/
 theorem tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder {z : ℝ × ℝ}
     (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
-    (j : T.ι) {y : ℕ → ℝ × ℝ} (hy : IsBoundedUnder (· ≤ ·) atTop fun n ↦ ‖y n‖) :
-    Tendsto (fun n ↦ T.levelRescale j n (y n)) atTop (𝓝 z) := by
+    (j : T.ι) {l : Filter ℕ} (hl : l ≤ atTop) {y : ℕ → ℝ × ℝ}
+    (hy : IsBoundedUnder (· ≤ ·) l fun n ↦ ‖y n‖) :
+    Tendsto (fun n ↦ T.levelRescale j n (y n)) l (𝓝 z) := by
   obtain ⟨hκ, hc⟩ := (T.isBubbleLevel j).tendsto_mul_scale_and_tendsto_add_smul (T.prop j)
-  simpa only [levelRescale_def, add_zero] using
-    hc.add ((tendsto_nhds_of_tendsto_nhdsWithin hκ).zero_smul_isBoundedUnder_le hy)
+  simpa only [levelRescale_def, add_zero] using (hc.mono_left hl).add
+    (((tendsto_nhds_of_tendsto_nhdsWithin hκ).mono_left hl).zero_smul_isBoundedUnder_le hy)
 
 /-- **Converging moving points of a tree whose roots converge to `z`.** If the root of every level
 of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j` and
@@ -697,7 +714,7 @@ theorem tendsto_levelRescale_of_isConvergentRoot_of_tendsto {z : ℝ × ℝ}
     (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
     (j : T.ι) {y : ℕ → ℝ × ℝ} {w : ℝ × ℝ} (hy : Tendsto y atTop (𝓝 w)) :
     Tendsto (fun n ↦ T.levelRescale j n (y n)) atTop (𝓝 z) :=
-  T.tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder j hy.norm.isBoundedUnder_le
+  T.tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder j le_rfl hy.norm.isBoundedUnder_le
 
 /-- **The rescaled points of a tree whose roots converge to `z` tend to `z`.** If the root of
 every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), as for the trees of
@@ -717,6 +734,21 @@ theorem eventually_ε_ne_zero_of_isConvergentRoot {z : ℝ × ℝ}
     (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
     (i : T.ι) : ∀ᶠ n in atTop, T.ε i n ≠ 0 :=
   (T.prop i).eventually_pos.mono fun _ h ↦ h.ne'
+
+/-- **Points with bounded readings at a level of a tree whose roots converge to `z`.** If the
+root of every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), `l` is a
+filter finer than `atTop`, and the readings at a level `i` of points `yₙ` of the plane stay
+bounded along `l`, then the points `yₙ` tend to `z` along `l`: eventually they are the
+rescalings of their readings (`levelRescale_levelCoord`), which tend to `z`
+(`tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder`). -/
+theorem tendsto_of_isBoundedUnder_levelCoord {z : ℝ × ℝ}
+    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
+    (i : T.ι) {l : Filter ℕ} (hl : l ≤ atTop) {y : ℕ → ℝ × ℝ}
+    (hy : IsBoundedUnder (· ≤ ·) l fun n ↦ ‖T.levelCoord i n (y n)‖) :
+    Tendsto y l (𝓝 z) :=
+  (T.tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder i hl hy).congr' <|
+    Eventually.mono (hl (T.eventually_ε_mul_ε'_ne_zero
+      (T.eventually_ε_ne_zero_of_isConvergentRoot i))) fun _ hn ↦ T.levelRescale_levelCoord hn _
 
 /-- **Converging moving points of a source of a tree whose roots converge to `z`.** If the root of
 every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every source
