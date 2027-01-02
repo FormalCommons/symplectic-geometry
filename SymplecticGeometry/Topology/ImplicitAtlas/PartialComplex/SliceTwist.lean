@@ -35,8 +35,10 @@ The slice isomorphism is an instance of `SymplecticGeometry.orientationLineCross
 module `N`, given a natural isomorphism `H ⊗ M ≅ Hom(o_F, H) ⊗ N`.
 
 * **The supports in `Y_IJ`.** `TauCeti.ImplicitAtlasWithBoundary.deformationSliceZeroSupportHom`
-  is `K ↦ L_K`, the points `y` with `(0, y) ∈ deformationSlice⁻¹ Z_K`. Then
-  `{0} × L_K = deformationSlice⁻¹ Z_K`
+  is `K ↦ L_K`, the points `y` with `(0, y) ∈ deformationSlice⁻¹ Z_K`, that is,
+  `regLocusSliceSupport hIJ K`
+  (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceZeroSupportHom_eq_regLocusSliceSupport`).
+  Then `{0} × L_K = deformationSlice⁻¹ Z_K`
   (`TauCeti.ImplicitAtlasWithBoundary.singleton_zero_prod_deformationSliceZeroSupportHom`, from
   `TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`), and each
   `L_K` is closed (`TauCeti.ImplicitAtlasWithBoundary.isClosed_deformationSliceZeroSupportHom`).
@@ -131,7 +133,8 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
 /-! ### The supports in `Y_IJ` -/
 
 /-- **The supports in the slice `Y_IJ`**: the set `L_K ⊆ Y_IJ` of the points `y` with `(0, y)` in
-`deformationSlice⁻¹ Z_K`, as a monotone function of the compact set `K ⊆ X`. Then
+`deformationSlice⁻¹ Z_K`, as a monotone function of the compact set `K ⊆ X`. It is
+`regLocusSliceSupport hIJ K` (`deformationSliceZeroSupportHom_eq_regLocusSliceSupport`), and
 `{0} × L_K = deformationSlice⁻¹ Z_K`
 (`singleton_zero_prod_deformationSliceZeroSupportHom`). -/
 def deformationSliceZeroSupportHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
@@ -146,6 +149,14 @@ theorem deformationSliceZeroSupportHom_apply {I J B : Finset A} (hIJ : I ⊆ J) 
       Prod.mk 0 ⁻¹' 𝒜.deformationSliceSupportHom hIJ hJB K :=
   (rfl)
 
+/-- `L_K` is the set `regLocusSliceSupport hIJ K` of the points of `W_IJ = regZeroSetSlice hIJ`
+whose footprint in `X` lies in `K` (`preimage_deformationSlice_deformationSupport`). -/
+theorem deformationSliceZeroSupportHom_eq_regLocusSliceSupport {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
+    𝒜.deformationSliceZeroSupportHom hIJ hJB K = 𝒜.regLocusSliceSupport hIJ K := by
+  rw [deformationSliceZeroSupportHom_apply, deformationSliceSupportHom_apply,
+    preimage_deformationSlice_deformationSupport, mk_preimage_prod_right (mem_singleton 0)]
+
 /-- The supports on the slice are the products `{0} × L_K`, since every point of
 `deformationSlice⁻¹ Z_K` has first coordinate `0`
 (`preimage_deformationSlice_deformationSupport`). -/
@@ -153,11 +164,8 @@ theorem singleton_zero_prod_deformationSliceZeroSupportHom {I J B : Finset A} (h
     (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
     {0} ×ˢ 𝒜.deformationSliceZeroSupportHom hIJ hJB K =
       𝒜.deformationSliceSupportHom hIJ hJB K := by
-  ext ⟨e', y⟩
-  rw [deformationSliceZeroSupportHom_apply, deformationSliceSupportHom_apply,
-    preimage_deformationSlice_deformationSupport, mem_prod, mem_preimage, mem_prod, mem_prod,
-    mem_singleton_iff]
-  exact ⟨fun ⟨he, _, hy⟩ ↦ ⟨he, hy⟩, fun ⟨he, hy⟩ ↦ ⟨he, rfl, hy⟩⟩
+  rw [deformationSliceZeroSupportHom_eq_regLocusSliceSupport, deformationSliceSupportHom_apply,
+    preimage_deformationSlice_deformationSupport]
 
 /-- The supports on the slice are the products `{0} × L_K`, as monotone functions of `K`. -/
 theorem prodSupportOf_deformationSliceZeroSupportHom {I J B : Finset A} (hIJ : I ⊆ J)
@@ -178,20 +186,18 @@ theorem isClosed_deformationSliceZeroSupportHom [T2Space X] {I J B : Finset A} (
 /-- **The supports of the boundary atlas.** For a compact `K ⊆ X`, the preimage of `L_K ⊆ Y_IJ`
 under the inclusion `regLocusSliceBoundaryAtlasInclusion hIJ` of the slice of the boundary atlas
 is the set `L_(K ∩ ∂X)` of the boundary atlas, at the compact set `K ∩ ∂X` of `∂X` as
-`Compacts.properPreimage` along the proper inclusion `∂X → X` gives it
-(`preimage_deformationSliceBoundaryHomeomorph_deformationSupport`). -/
+`Compacts.properPreimage` along the proper inclusion `∂X → X` gives it. This is the case of a
+compact `K` of `regLocusSliceBoundaryAtlasInclusion_mem_regLocusSliceSupport_iff`,
+which holds for every `K : Set X`. -/
 theorem preimage_regLocusSliceBoundaryAtlasInclusion_deformationSliceZeroSupportHom
     {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
     𝒜.regLocusSliceBoundaryAtlasInclusion hIJ ⁻¹' 𝒜.deformationSliceZeroSupportHom hIJ hJB K =
       𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSliceZeroSupportHom hIJ hJB
         (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K) := by
   ext y
-  have h := congrArg ((0, y) ∈ ·)
-    (𝒜.preimage_deformationSliceBoundaryHomeomorph_deformationSupport hIJ hJB K)
-  rw [deformationSliceZeroSupportHom_apply, deformationSliceZeroSupportHom_apply,
-    deformationSliceSupportHom_apply, deformationSliceSupportHom_apply,
-    ImplicitAtlas.deformationSupport_toImplicitAtlasWithBoundary]
-  simpa [ImplicitAtlas.coe_deformationSlice] using h
+  rw [mem_preimage, deformationSliceZeroSupportHom_eq_regLocusSliceSupport,
+    deformationSliceZeroSupportHom_eq_regLocusSliceSupport, Compacts.coe_properPreimage]
+  exact 𝒜.regLocusSliceBoundaryAtlasInclusion_mem_regLocusSliceSupport_iff hIJ K y
 
 /-! ### Negative degree -/
 

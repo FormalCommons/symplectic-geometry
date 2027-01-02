@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Sobolev.Strip.Jet
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 import TauCeti.Analysis.Calculus.FDeriv.Prod
@@ -33,6 +34,8 @@ the membership in `Lᵖ` of the reflected value of an `Lᵖ` jet.
   the reflected points `(-s, t)` if and only if it holds almost everywhere on the strip.
 * `TauCeti.StripSobolev.memLp_fst_apply_neg_fst`: the value component of an `Lᵖ` jet on the
   strip, reflected in `s`, is in `Lᵖ`.
+* `TauCeti.StripSobolev.norm_iteratedFDeriv_jet_le`: the `i`-th derivative of the jet of `ξ` is
+  bounded by the `i`-th and `(i + 1)`-th derivatives of `ξ`.
 
 ## Proof
 
@@ -108,6 +111,26 @@ theorem memLp_fst_apply_neg_fst {W : Type*} [NormedAddCommGroup W] {p : ENNReal}
     (x : Lp (W × W × W) p stripMeasure) :
     MemLp (fun z : ℝ × ℝ ↦ (x (-z.1, z.2)).1) p stripMeasure :=
   ((Lp.memLp x).comp_measurePreserving measurePreserving_neg_fst_strip).fst
+
+/-- The `i`-th derivative of the jet `(ξ, ∂ₛ ξ, ∂ₜ ξ)` of a map of class `Cⁱ⁺¹` is bounded by the
+larger of the norms of the `i`-th and the `(i + 1)`-th derivatives of the map. -/
+theorem norm_iteratedFDeriv_jet_le {ξ : ℝ × ℝ → V} {i : ℕ} (hξ : ContDiff ℝ (i + 1) ξ)
+    (z : ℝ × ℝ) :
+    ‖iteratedFDeriv ℝ i (jet ξ) z‖ ≤
+      max ‖iteratedFDeriv ℝ i ξ z‖ ‖iteratedFDeriv ℝ (i + 1) ξ z‖ := by
+  have hd : ContDiff ℝ i (fderiv ℝ ξ) := hξ.fderiv_right le_rfl
+  have hv (e : ℝ × ℝ) : ContDiffAt ℝ i (fun w ↦ fderiv ℝ ξ w e) z :=
+    (hd.clm_apply contDiff_const).contDiffAt
+  have hb (e : ℝ × ℝ) (he : ‖e‖ = 1) :
+      ‖iteratedFDeriv ℝ i (fun w ↦ fderiv ℝ ξ w e) z‖ ≤ ‖iteratedFDeriv ℝ (i + 1) ξ z‖ := by
+    simpa [he, norm_iteratedFDeriv_fderiv] using
+      norm_iteratedFDeriv_clm_apply_const (c := e) hd.contDiffAt le_rfl
+  rw [show jet ξ = fun w ↦ (ξ w, fderiv ℝ ξ w (1, 0), fderiv ℝ ξ w (0, 1)) from
+      funext (jet_apply ξ),
+    iteratedFDeriv_prodMk (hξ.of_le (by simp)).contDiffAt ((hv _).prodMk (hv _)) le_rfl,
+    iteratedFDeriv_prodMk (hv _) (hv _) le_rfl, ContinuousMultilinearMap.opNorm_prod,
+    ContinuousMultilinearMap.opNorm_prod]
+  exact max_le_max le_rfl (max_le (hb _ (by simp)) (hb _ (by simp)))
 
 end TauCeti.StripSobolev
 

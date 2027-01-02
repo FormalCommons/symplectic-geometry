@@ -73,6 +73,9 @@ The inverse chart, restricted to the open chart target, is holomorphic, so Tau C
 * `SmoothAlmostComplexStructure.mvfderiv_add_I_smul_mvfderiv_ofComplexManifold_eq_zero`: on a
   complex manifold, for `f` holomorphic at `x`, `df_x v + i df_x (J v) = 0`, by Tau Ceti's
   `TauCeti.SmoothAlmostComplexStructure.dbarFunction_eq_zero_iff_isPseudoholomorphicAt`.
+* `SmoothAlmostComplexStructure.dbarRoughForm_ofComplexManifold_eq_zero`: on a complex manifold,
+  the `1`-form `∂bar f` vanishes at a point where `f` is holomorphic, by Tau Ceti's
+  `TauCeti.SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_eq_zero_iff`.
 * `SmoothAlmostComplexStructure.mpullback_dbarRoughForm_apply`: on a complex
   manifold, for `g : E' → M` holomorphic at `y` and `u` real differentiable at `g y`, the
   pullback by `g` of `∂bar u`, as a `1`-form, evaluated on `v` is
@@ -298,6 +301,15 @@ theorem mvfderiv_add_I_smul_mvfderiv_ofComplexManifold_eq_zero {f : M → F} {x 
   rw [(((ofComplexManifold E M).dbarFunction_eq_zero_iff f x).1
     (((ofComplexManifold E M).dbarFunction_eq_zero_iff_isPseudoholomorphicAt
       hJ.mdifferentiableAt).2 hJ) v), smul_smul, Complex.I_mul_I, neg_one_smul, add_neg_cancel]
+
+/-- On a complex manifold `M`, with its own almost complex structure, the `1`-form `∂bar f` of a
+function `f : M → F` vanishes at a point `x` where `f` is holomorphic. -/
+theorem dbarRoughForm_ofComplexManifold_eq_zero {f : M → F} {x : M}
+    (hf : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, F) f x) :
+    (ofComplexManifold E M).dbarRoughForm f x = 0 := by
+  have h := (dbarFunction_ofComplexManifold_eq_zero_iff
+    (isPseudoholomorphicAt_ofComplexManifold_iff.2 hf).mdifferentiableAt).2 hf
+  exact ContinuousAlternatingMap.ext fun v ↦ by simp [h]
 
 end ComplexManifold
 

@@ -230,9 +230,7 @@ theorem Iso.restrictRelabel_trans_relabelRelabelCongrIso_groupEquiv_heq (α : A'
   refine (Iso.transportCongr_trans_restrictRelabel_trans_groupEquiv_heq h₁ hφ' hbd' _ α x).trans
     (HEq.trans (heq_of_eq ?_)
       (Θ.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq hsq h₂ h₃ h₄ h₅ α x))
-  rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply,
-    transportRelabelIso_toIso, ImplicitAtlasWithBoundary.transportRelabelIso_groupEquiv,
-    MulEquiv.refl_apply]
+  simp
 
 /-- The isomorphism of obstruction spaces at `α` of the isomorphism that `Θ` induces along a
 square `i'.trans f₂ = f.trans i`, as the field `isoLE` of a restriction builds it, sends each `x`
@@ -251,9 +249,7 @@ theorem Iso.restrictRelabel_trans_relabelRelabelCongrIso_obstructionEquiv_heq (�
   refine (Iso.transportCongr_trans_restrictRelabel_trans_obstructionEquiv_heq h₁ hφ' hbd' _ α
     x).trans (HEq.trans (heq_of_eq ?_)
       (Θ.relabel_trans_relabelRelabelCongrIso_obstructionEquiv_heq hsq h₂ h₃ h₄ h₅ α x))
-  rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_obstructionEquiv, LinearEquiv.trans_apply,
-    transportRelabelIso_toIso, ImplicitAtlasWithBoundary.transportRelabelIso_obstructionEquiv,
-    LinearEquiv.refl_apply]
+  simp
 
 /-- The homeomorphism of thickenings at `J` of the isomorphism that `Θ` induces along a square
 `i'.trans f₂ = f.trans i`, as the field `isoLE` of a restriction builds it, sends each point `x`
@@ -273,9 +269,7 @@ theorem Iso.restrictRelabel_trans_relabelRelabelCongrIso_thickeningHomeomorph_he
   refine (Iso.transportCongr_trans_restrictRelabel_trans_thickeningHomeomorph_heq h₁ hφ' hbd' _ J
     x).trans (HEq.trans (heq_of_eq ?_)
       (Θ.relabel_trans_relabelRelabelCongrIso_thickeningHomeomorph_heq hsq h₂ h₃ h₄ h₅ J _))
-  rw [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_thickeningHomeomorph, Homeomorph.trans_apply,
-    transportRelabelIso_toIso, ImplicitAtlasWithBoundary.transportRelabelIso_thickeningHomeomorph,
-    Homeomorph.refl_apply, id_eq]
+  simp
 
 /-- The order isomorphism of the isomorphism that `Θ` induces along a square
 `i'.trans f₂ = f.trans i`, as the field `isoLE` of a restriction builds it, is that of `Θ`. -/

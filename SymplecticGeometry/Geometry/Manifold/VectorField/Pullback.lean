@@ -93,8 +93,8 @@ pullback is the restriction of a vector field to `U`.
   `VectorField.mpullback_glue_apply_of_mem` and `VectorField.mpullback_glue_apply_of_notMem` its
   pull-backs along them where their differentials are also invertible. It is the
   counterpart for vector fields of the library's `TauCeti.RoughForm.glue` for forms.
-  `VectorField.contMDiff_glue`: the glued field is `C^m` when the two fields are and the maps are
-  local diffeomorphisms where the gluing uses them, as `TauCeti.RoughForm.isSmoothForm_glue` is
+  `VectorField.contMDiff_glue`: the glued field is `C^m` when the two fields are, and the maps are
+  local diffeomorphisms, where the gluing reads them, as `TauCeti.RoughForm.isSmoothForm_glue` is
   for forms; at each point, its proof is Tau Ceti's `IsLocalDiffeomorphAt.contMDiffAt_of_related`.
 
 The first item has the proof of Tau Ceti's `Diffeomorph.mfderiv_apply_mpullback` and
@@ -476,24 +476,24 @@ theorem mpullback_glue_apply_of_notMem (hf₂ : Function.Injective f₂) (hy : f
   (mpullback_apply_eq_iff hd _ _).2 (glue_apply_of_notMem hf₂ hy).symm
 
 /-- Let `m + 1 ≤ n`, let `f₁` be a `C^n` local diffeomorphism on an open set `s₁`, injective
-there, and let `X₁` and `X₂` be `C^m` vector fields. If every point off `f₁ '' s₁` is `f₂ y` for a
-point `y` at which `f₂` is a `C^n` local diffeomorphism and near which the differential of `f₂`
-sends `X₂` to the glued field, then the glued field is `C^m`. This is the counterpart for vector
-fields of `TauCeti.RoughForm.isSmoothForm_glue`. -/
+there, and let `X₁` be `C^m` on `s₁`. If every point off `f₁ '' s₁` is `f₂ y` for a point `y` at
+which `f₂` is a `C^n` local diffeomorphism and `X₂` is `C^m`, and near which the differential
+of `f₂` sends `X₂` to the glued field, then the glued field is `C^m`. This is the counterpart for
+vector fields of `TauCeti.RoughForm.isSmoothForm_glue`. -/
 theorem contMDiff_glue [IsManifold I 1 M] [IsManifold J 1 N] [IsManifold I'' 1 M'']
     (hmn : m + 1 ≤ n) (hs₁ : IsOpen s₁) (hf₁ : InjOn f₁ s₁)
-    (hd₁ : IsLocalDiffeomorphOn I I'' n f₁ s₁) (hX₁ : ContMDiff I I.tangent m (T% X₁))
-    (hX₂ : ContMDiff J J.tangent m (T% X₂))
+    (hd₁ : IsLocalDiffeomorphOn I I'' n f₁ s₁) (hX₁ : ContMDiffOn I I.tangent m (T% X₁) s₁)
     (h₂ : ∀ z ∉ f₁ '' s₁, ∃ y, f₂ y = z ∧ IsLocalDiffeomorphAt J I'' n f₂ y ∧
+      ContMDiffAt J J.tangent m (T% X₂) y ∧
       ∀ᶠ r in 𝓝 y, mfderiv J I'' f₂ r (X₂ r) = glue I'' f₁ s₁ f₂ X₁ X₂ (f₂ r)) :
     ContMDiff I'' I''.tangent m (T% (glue I'' f₁ s₁ f₂ X₁ X₂)) := by
   intro z
   by_cases hz : z ∈ f₁ '' s₁
   · obtain ⟨x, hx, rfl⟩ := hz
-    exact (hd₁ ⟨x, hx⟩).contMDiffAt_of_related hmn (hX₁ x)
+    exact (hd₁ ⟨x, hx⟩).contMDiffAt_of_related hmn ((hX₁ x hx).contMDiffAt (hs₁.mem_nhds hx))
       (eventually_of_mem (hs₁.mem_nhds hx) fun r hr ↦ (glue_apply_of_mem hf₁ hr).symm)
-  · obtain ⟨y, rfl, hy, hc⟩ := h₂ z hz
-    exact hy.contMDiffAt_of_related hmn (hX₂ y) hc
+  · obtain ⟨y, rfl, hy, hX₂, hc⟩ := h₂ z hz
+    exact hy.contMDiffAt_of_related hmn hX₂ hc
 
 end VectorField
 

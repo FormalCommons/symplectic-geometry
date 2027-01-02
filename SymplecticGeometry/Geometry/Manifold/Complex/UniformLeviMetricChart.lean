@@ -200,11 +200,9 @@ theorem _root_.IsCompact.exists_finset_bounds_leviMetricInChart [R1Space M]
   -- Constants that work for every chart of the finite family.
   obtain ⟨r₀, hr₀, hr₀s⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun i : s ↦ r i
   obtain ⟨c₀, hc₀, hc₀s⟩ := TauCeti.Finite.exists_pos_forall_le_of_pos fun i : s ↦ c i
-  obtain ⟨C₀, hC₀s, hcC₀⟩ : ∃ C₀, (∀ i ∈ s, C i ≤ C₀) ∧ c₀ ≤ C₀ :=
-    (((eventually_all_finset s).2 fun i _ ↦ eventually_ge_atTop (C i)).and
-      (eventually_ge_atTop c₀)).exists
-  obtain ⟨L₀, hL₀s⟩ : ∃ L₀, ∀ i ∈ s, L i ≤ L₀ :=
-    ((eventually_all_finset s).2 fun i _ ↦ eventually_ge_atTop (L i)).exists
+  obtain ⟨C₀, hcC₀, hC₀s⟩ : ∃ C₀, c₀ ≤ C₀ ∧ ∀ i ∈ s, C i ≤ C₀ := by
+    simpa using (insert c₀ (s.image C)).exists_le
+  obtain ⟨L₀, hL₀s⟩ : ∃ L₀, ∀ i ∈ s, L i ≤ L₀ := by simpa using (s.image L).exists_le
   refine ⟨s, Ks, hKc, hKK, hKs, hKU, r₀, hr₀, c₀, hc₀, C₀, hcC₀, L₀, fun i hi x hx ↦ ?_⟩
   obtain ⟨hU, hz, hD, hG₀⟩ := h i x hx
   have hsub := closedBall_subset_closedBall (x := extChartAt 𝓘(ℂ, E) i x) (hr₀s ⟨i, hi⟩ (hr i))

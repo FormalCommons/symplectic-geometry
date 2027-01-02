@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
+public import SymplecticGeometry.Algebra.Homology.AcyclicModels.InductivePreimage
 import TauCeti.AlgebraicTopology.Singular.ModuleChains.Contractible
 
 /-!
@@ -25,10 +26,12 @@ This file chooses singular `(n + 1)`-chains `h f x` of `PLCell.simplex n`
 (`SymplecticGeometry.MFSet.Family.simplexHomotopyGen`) with
 `d (h f x) = 0` in degree `0` and
 `d (h f x) = c f x - ι - ∑ i, (-1) ^ i • (dⁱ)_* h (f ∘ dⁱ) x|ᵢ` in degree `n + 1`, where `ι` is
-the identity simplex. They are chosen by induction on the degree: `h` vanishes in degree `0`,
-and in degree `n + 1` the right side is a cycle, by the boundary relation of `c`, the boundary of
-the identity simplex (`SymplecticGeometry.MFSet.singularChains_d_identitySimplex`), the
-boundaries of the chains `h` of degree `n` and the vanishing of the alternating double sum over
+the identity simplex. They are the inductive choice of preimages
+`SymplecticGeometry.inductivePreimage` on the generators of `F`: `h` vanishes in degree `0`, and
+in degree `n + 1` a preimage of the right side. That right side is a cycle, by the boundary
+relation of `c`, the boundary of the identity simplex
+(`SymplecticGeometry.MFSet.singularChains_d_identitySimplex`), the boundaries of the chains `h`
+of degree `n` and the vanishing of the alternating double sum over
 the faces of faces
 (`SymplecticGeometry.MFSet.sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face`), hence
 a boundary, since the standard simplex is contractible
@@ -41,7 +44,8 @@ chains that depend on the generator of `F` and not only on the simplex `f` of `B
 chains are the values of Tau Ceti's homotopy of acyclic models
 `TauCeti.AcyclicModels.MultiModelPresentation.homotopy`
 (`TauCeti/Algebra/Homology/AcyclicModels.lean`), whose inductive choice of preimages under the
-differential this file makes directly on the generators of `F`. The boundary formulas are the
+differential this file makes on the generators of `F`, through
+`SymplecticGeometry.inductivePreimage`. The boundary formulas are the
 analogues of `SymplecticGeometry.MFSet.d_simplexHomotopyGen_zero` and
 `SymplecticGeometry.MFSet.d_simplexHomotopyGen_succ`.
 
@@ -94,27 +98,13 @@ def simplexHomotopyGenBoundary
       (t (f.comp (PLCell.simplexFacetIncl i))
         (F.singularFacet f x i))
 
-open Classical in
-/-- The chains `h f x` of the generators of degree `n`, by recursion on `n`: `0` in degree `0`,
-and in degree `n + 1` a preimage under the differential of
-`SymplecticGeometry.MFSet.Family.simplexHomotopyGenBoundary` of the chains of degree `n`, or `0`
-where there is none. -/
-private def simplexHomotopyGenAux
-    (c : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, f⟩ →
-      ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X n)
-    (n : ℕ) (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) :
-    ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 1) :=
-  match n, f, x with
-  | 0, _, _ => 0
-  | n + 1, f, x =>
-    if H : ∃ b, (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d
-        (n + 2) (n + 1)).hom b = simplexHomotopyGenBoundary c (simplexHomotopyGenAux c n) f x
-    then H.choose else 0
-
 /-- **Chains on the generators of a family over the singular MF-set.** For a family `F` over
 `singular B` and singular `n`-chains `c f x` of the standard simplex on the generators `(f, x)` of
-degree `n` of `F`, singular `(n + 1)`-chains `h f x` of the standard `n`-simplex. When `c`
-satisfies the boundary relation of the faces of the generators and is the identity simplex in
+degree `n` of `F`, singular `(n + 1)`-chains `h f x` of the standard `n`-simplex: the inductive
+choice of preimages `SymplecticGeometry.inductivePreimage` on the generators `(f, x)`, which is
+`0` in degree `0` and in degree `n + 1` a preimage under the differential of
+`SymplecticGeometry.MFSet.Family.simplexHomotopyGenBoundary` of the chains of degree `n`. When
+`c` satisfies the boundary relation of the faces of the generators and is the identity simplex in
 degree `0`, their boundaries are given by
 `SymplecticGeometry.MFSet.Family.d_simplexHomotopyGen_zero` and
 `SymplecticGeometry.MFSet.Family.d_simplexHomotopyGen_succ`. -/
@@ -123,7 +113,11 @@ def simplexHomotopyGen
       ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X n)
     {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 1) :=
-  simplexHomotopyGenAux c n f x
+  inductivePreimage (ι := fun n => Σ f : C(PLCell.simplex.{u} n, B), F.obj ⟨⟨n⟩, f⟩)
+    (X := fun n _ => ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 1))
+    (fun n _ => (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).d (n + 1) n).hom)
+    (fun _ => 0) (fun _ t p => simplexHomotopyGenBoundary c (fun f x => t ⟨f, x⟩) p.1 p.2)
+    n ⟨f, x⟩
 
 variable (c : ∀ {n : ℕ} (f : C(PLCell.simplex.{u} n, B)), F.obj ⟨⟨n⟩, f⟩ →
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X n)
@@ -149,22 +143,33 @@ theorem simplexHomotopyGenBoundary_def {n : ℕ}
             (F.singularFacet f x i)) :=
   (rfl)
 
-/-- `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` in degree `0` is `0`. -/
-theorem simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) (x : F.obj ⟨⟨0⟩, f⟩) :
-    simplexHomotopyGen c f x = 0 :=
+/-- `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` unfolded: the inductive choice of
+preimages on the generators of `F`. -/
+theorem simplexHomotopyGen_def {n : ℕ} (f : C(PLCell.simplex.{u} n, B)) (x : F.obj ⟨⟨n⟩, f⟩) :
+    simplexHomotopyGen c f x =
+      inductivePreimage (ι := fun n => Σ f : C(PLCell.simplex.{u} n, B), F.obj ⟨⟨n⟩, f⟩)
+        (X := fun n _ => ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 1))
+        (fun n _ => (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).d (n + 1) n).hom)
+        (fun _ => 0) (fun _ t p => simplexHomotopyGenBoundary c (fun f x => t ⟨f, x⟩) p.1 p.2)
+        n ⟨f, x⟩ :=
   (rfl)
 
+/-- `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` in degree `0` is `0`. -/
+theorem simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) (x : F.obj ⟨⟨0⟩, f⟩) :
+    simplexHomotopyGen c f x = 0 := by
+  rw [simplexHomotopyGen_def, inductivePreimage_zero]
+
 /-- `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` in degree `n + 1`: a preimage under the
-differential of the right side of its boundary formula, if there is one, and `0` otherwise. -/
+differential of the right side of its boundary formula, if there is one
+(`Function.invFun`). -/
 theorem simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
     (x : F.obj ⟨⟨n + 1⟩, f⟩) :
     simplexHomotopyGen c f x =
-      haveI := Classical.propDecidable
-      if H : ∃ b, (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d
-          (n + 2) (n + 1)).hom b =
-          simplexHomotopyGenBoundary c (fun f x => simplexHomotopyGen c f x) f x
-      then H.choose else 0 :=
-  (rfl)
+      Function.invFun (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d
+          (n + 2) (n + 1)).hom
+        (simplexHomotopyGenBoundary c (fun f x => simplexHomotopyGen c f x) f x) := by
+  simp only [simplexHomotopyGen_def]
+  exact inductivePreimage_succ _ _ _ n _
 
 /-- The pushforwards along the inclusions of the faces commute with the differential, in the
 form used to compute the boundary of an alternating sum of pushforwards. -/
@@ -183,50 +188,39 @@ private theorem d_sum_map_simplexFacetIncl {n m : ℕ}
   rw [map_zsmul, HomologicalComplex.Hom.comm_apply]
 
 include hc hc₀ in
-/-- The boundary formulas of `SymplecticGeometry.MFSet.Family.simplexHomotopyGen` in degrees `n`
-and `n + 1`, proved together by induction on `n`. -/
-private theorem d_simplexHomotopyGen_aux (n : ℕ) :
-    (∀ (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩),
-      (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 1) n).hom
-        (simplexHomotopyGenBoundary c (fun f x => simplexHomotopyGen c f x) f x) = 0) ∧
-    ∀ (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩),
-      (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 2)
-          (n + 1)).hom (simplexHomotopyGen c f x) =
-        simplexHomotopyGenBoundary c (fun f x => simplexHomotopyGen c f x) f x := by
-  -- the second claim follows from the first, since cycles of positive degree of the standard
-  -- simplex are boundaries
-  have step : ∀ n : ℕ, (∀ (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩),
-      (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 1) n).hom
-        (simplexHomotopyGenBoundary c (fun f x => simplexHomotopyGen c f x) f x) = 0) →
-      ∀ (f : C(PLCell.simplex.{u} (n + 1), B)) (x : F.obj ⟨⟨n + 1⟩, f⟩),
-        (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 2)
-            (n + 1)).hom (simplexHomotopyGen c f x) =
-          simplexHomotopyGenBoundary c (fun f x => simplexHomotopyGen c f x) f x := by
-    intro n hz f x
-    have H := singularChains_exists_d_eq_of_d_eq_zero
-      (TopCat.of (PLCell.simplex.{u} (n + 1))) n _ (hz f x)
-    rw [simplexHomotopyGen_succ, dite_eq_left H]
-    exact H.choose_spec
-  induction n with
-  | zero =>
-    refine ⟨fun f x => ?_, step 0 (fun f x => ?_)⟩ <;>
-    · rw [simplexHomotopyGenBoundary_def, map_sub, map_sub, hc, singularChains_d_identitySimplex,
-        d_sum_map_simplexFacetIncl]
-      simp only [simplexHomotopyGen_zero, hc₀, map_zero, smul_zero, Finset.sum_const_zero,
-        sub_self]
-  | succ n ih =>
-    have hz : ∀ (f : C(PLCell.simplex.{u} (n + 2), B)) (x : F.obj ⟨⟨n + 2⟩, f⟩),
-        (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 2)))).d (n + 2)
-            (n + 1)).hom
-          (simplexHomotopyGenBoundary c (fun f x => simplexHomotopyGen c f x) f x) = 0 := by
-      intro f x
-      rw [simplexHomotopyGenBoundary_def, map_sub, map_sub, hc, singularChains_d_identitySimplex,
-        d_sum_map_simplexFacetIncl]
-      simp only [ih.2, simplexHomotopyGenBoundary_def, map_sub, smul_sub, Finset.sum_sub_distrib]
-      rw [sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face R 1
-        (fun f x => simplexHomotopyGen c f x) f x]
-      abel
-    exact ⟨hz, step (n + 1) hz⟩
+/-- In degree `1`, the right side of the boundary formula of
+`SymplecticGeometry.MFSet.Family.simplexHomotopyGen` is a boundary: it is a cycle, since the
+chains of degree `0` vanish and `c` is the identity simplex in degree `0`. -/
+private theorem exists_d_eq_simplexHomotopyGenBoundary_zero (f : C(PLCell.simplex.{u} 1, B))
+    (x : F.obj ⟨⟨1⟩, f⟩) :
+    ∃ b, (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 1))).d 2 1).hom b =
+      simplexHomotopyGenBoundary c (fun _ _ => 0) f x := by
+  refine singularChains_exists_d_eq_of_d_eq_zero (TopCat.of (PLCell.simplex.{u} 1)) 0 _ ?_
+  rw [simplexHomotopyGenBoundary_def, map_sub, map_sub, hc, singularChains_d_identitySimplex,
+    d_sum_map_simplexFacetIncl]
+  simp only [hc₀, map_zero, smul_zero, Finset.sum_const_zero, sub_self]
+
+include hc in
+/-- For chains `t` on the generators of all degrees, the right side of the boundary formula of
+`SymplecticGeometry.MFSet.Family.simplexHomotopyGen` in degree `n + 2`, for the chains `t` of
+degree `n + 1`, is a boundary as soon as these satisfy that formula in degree `n + 1` with respect
+to the chains `t` of degree `n`: it is then a cycle, by the alternating double sum over the faces
+of faces. -/
+private theorem exists_d_eq_simplexHomotopyGenBoundary_succ {n : ℕ}
+    (t : ∀ {m : ℕ} (f : C(PLCell.simplex.{u} m, B)), F.obj ⟨⟨m⟩, f⟩ →
+      ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} m))).X (m + 1))
+    (ht : ∀ f x, (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 2)
+      (n + 1)).hom (t f x) = simplexHomotopyGenBoundary c (fun f x => t f x) f x)
+    (f : C(PLCell.simplex.{u} (n + 2), B)) (x : F.obj ⟨⟨n + 2⟩, f⟩) :
+    ∃ b, (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 2)))).d (n + 3)
+      (n + 2)).hom b = simplexHomotopyGenBoundary c (fun f x => t f x) f x := by
+  refine singularChains_exists_d_eq_of_d_eq_zero (TopCat.of (PLCell.simplex.{u} (n + 2)))
+    (n + 1) _ ?_
+  rw [simplexHomotopyGenBoundary_def, map_sub, map_sub, hc, singularChains_d_identitySimplex,
+    d_sum_map_simplexFacetIncl]
+  simp only [ht, simplexHomotopyGenBoundary_def, map_sub, smul_sub, Finset.sum_sub_distrib]
+  rw [sum_map_simplexFacetIncl_sum_map_simplexFacetIncl_face_face R 1 t f x]
+  abel
 
 /-- **The boundary of the chains `h f x` in degree `0`** vanishes. -/
 theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) (x : F.obj ⟨⟨0⟩, f⟩) :
@@ -247,8 +241,18 @@ theorem d_simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B
       c f x - simplexChain (identitySimplex (n + 1)) 1 - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)).hom
           (simplexHomotopyGen c (f.comp (PLCell.simplexFacetIncl i))
-            (F.singularFacet f x i)) :=
-  (d_simplexHomotopyGen_aux c hc hc₀ n).2 f x
+            (F.singularFacet f x i)) := by
+  have h := d_inductivePreimage_succ
+    (ι := fun n => Σ f : C(PLCell.simplex.{u} n, B), F.obj ⟨⟨n⟩, f⟩)
+    (X := fun n _ => ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).X (n + 1))
+    (fun n _ => (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} n))).d (n + 1) n).hom)
+    (fun _ => 0) (fun _ t p => simplexHomotopyGenBoundary c (fun f x => t ⟨f, x⟩) p.1 p.2)
+    (fun p => exists_d_eq_simplexHomotopyGenBoundary_zero c hc hc₀ p.1 p.2)
+    (fun _ e he p => exists_d_eq_simplexHomotopyGenBoundary_succ c hc
+      (fun f x => e _ ⟨f, x⟩) (fun f x => he ⟨f, x⟩) p.1 p.2)
+    n ⟨f, x⟩
+  simp only [← simplexHomotopyGen_def] at h
+  rwa [simplexHomotopyGenBoundary_def] at h
 
 end Family
 
