@@ -254,10 +254,9 @@ theorem hasFDerivWithinAt_cylinderChart {w : ℂ} (hw : w ∈ closedBall (0 : �
     HasFDerivWithinAt A.cylinderChart (A.cylinderChartDeriv w) (closedBall (0 : ℂ) ρ) w :=
   (hasFDerivAt_cylinderChart (closedBall_subset_moebiusLogDomain hA hw)).hasFDerivWithinAt
 
-/-- On the closed disc that `A` sends into `ℂ \ {0}`, the entries `b` and `d` of `A` and the
-arguments `1 + (a / b) w` and `1 + (c / d) w` of the two logarithms of
-`Matrix.GeneralLinearGroup.moebiusLog` do not vanish. -/
-theorem ne_zero_of_mem_closedBall {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
+/-- The facts about the entries of `A` and the two factors of
+`Matrix.GeneralLinearGroup.moebiusLog` that the proofs below share. -/
+private theorem ne_zero_of_mem {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
     A 0 1 ≠ 0 ∧ A 1 1 ≠ 0 ∧ 1 + A 0 0 / A 0 1 * w ≠ 0 ∧ 1 + A 1 0 / A 1 1 * w ≠ 0 := by
   have h0 : (0 : ℂ) ∈ closedBall (0 : ℂ) ρ := by
     simpa using (norm_nonneg w).trans (mem_closedBall_zero_iff.1 hw)
@@ -270,7 +269,7 @@ theorem ne_zero_of_mem_closedBall {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ)
 sends into `ℂ \ {0}`: `exp (moebiusLog A w) = (a w + b) / (c w + d)`. -/
 theorem exp_moebiusLog {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
     Complex.exp (A.moebiusLog w) = (A 0 0 * w + A 0 1) / (A 1 0 * w + A 1 1) := by
-  obtain ⟨hb, hd, hnum, hden⟩ := ne_zero_of_mem_closedBall hA hw
+  obtain ⟨hb, hd, hnum, hden⟩ := ne_zero_of_mem hA hw
   rw [moebiusLog_def, Complex.exp_add, Complex.exp_sub, Complex.exp_log hnum,
     Complex.exp_log hden, Complex.exp_log (div_ne_zero hb hd)]
   have := denom_ne_zero_of_mem_closedBall hA hw
@@ -290,7 +289,7 @@ theorem smul_coe_eq_cylinderExp_cylinderChart {w : ℂ} (hw : w ∈ closedBall (
 theorem moebiusLogDeriv_eq_det_div {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) ρ) :
     A.moebiusLogDeriv w =
       (A : Matrix (Fin 2) (Fin 2) ℂ).det / ((A 0 0 * w + A 0 1) * (A 1 0 * w + A 1 1)) := by
-  obtain ⟨hb, hd, -, -⟩ := ne_zero_of_mem_closedBall hA hw
+  obtain ⟨hb, hd, -, -⟩ := ne_zero_of_mem hA hw
   have hnum := num_ne_zero_of_mem_closedBall hA hw
   have hden := denom_ne_zero_of_mem_closedBall hA hw
   rw [moebiusLogDeriv_def, Matrix.det_fin_two,

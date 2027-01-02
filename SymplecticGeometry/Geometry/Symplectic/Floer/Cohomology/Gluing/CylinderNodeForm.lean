@@ -401,23 +401,12 @@ theorem ae_neckFrameForm_zero_eq_cylinderNodeForm_comp {ρ₀ : ℝ} (hρ₀ : 0
     exact congrArg _ (hcongr _ _ rfl _ _ (by simp [Z]) _ _
       (by rw [OnePoint.cylinderExpDeriv_apply, OnePoint.cylinderExpDeriv_apply,
         AddCircle.coe_fract]))
-  -- The `(0,1)` property: the value of `η` on the image of `v = (a, b)` under the derivative of
-  -- the cylinder coordinates is `Φ ((a - b i) • Φ⁻¹ (η (∂_s)))`, since that image is `a + b i`
-  -- times the image of `(1, 0)` and `Φ⁻¹ ∘ η` is conjugate linear.
+  -- The `(0,1)` property of `Φ⁻¹ ∘ η`, read on the image of `v` in the cylinder coordinates.
   have hcyl (v : ℝ × ℝ) : η c Z (OnePoint.cylinderExpDeriv Q v) =
       Φ Q ((starRingEnd ℂ) (Complex.equivRealProdCLM.symm v) •
         (Φ.toEquiv Q).symm (η c Z (OnePoint.cylinderExpDeriv Q (1, 0)))) := by
-    -- The image of `v` is `a + b i` times that of `(1, 0)`, the product being taken in `ℂ`.
-    have hv : OnePoint.cylinderExpDeriv Q v = @HMul.hMul ℂ ℂ ℂ _
-        (Complex.equivRealProdCLM.symm v) (OnePoint.cylinderExpDeriv Q (1, 0)) := by
-      -- `ring` needs the equation typed in `ℂ`, not in the tangent space, whose ring structure
-      -- is the same only up to unfolding.
-      change (_ : ℂ) = _
-      rw [OnePoint.cylinderExpDeriv_apply, OnePoint.cylinderExpDeriv_apply]
-      simp only [Complex.equivRealProdCLM_symm_apply, Complex.ofReal_zero, Complex.ofReal_one]
-      ring
-    rw [← Φ.apply_toEquiv_symm_apply Q (η c Z _), hv]
-    exact congrArg (Φ Q) ((hη _ hw).apply_mul _ _)
+    rw [← Φ.apply_toEquiv_symm_apply Q (η c Z _)]
+    exact congrArg (Φ Q) (OnePoint.apply_cylinderExpDeriv_of_isZeroOneForm (hη _ hw) v)
   refine ContinuousLinearMap.ext fun a ↦ ?_
   -- The two derivatives of the neck coordinates agree as complex numbers; the multiplication on
   -- the left is that of the tangent space, which is that of `ℂ` by definition.

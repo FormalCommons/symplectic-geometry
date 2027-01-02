@@ -57,6 +57,9 @@ the necks of the nodes of glued curves are read, have derivative
   sphere sends the image of `(1, 0)` under this derivative to that of `(0, 1)`; and
   `OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm`: hence a `(0,1)`-form at
   `e^{2π(s + i t)}` takes the image of `(0, 1)` to `-i` times its value on that of `(1, 0)`.
+* `OnePoint.cylinderExpDeriv_apply_eq_mul`, `OnePoint.apply_cylinderExpDeriv_of_isZeroOneForm`:
+  the image of `v = (a, b)` is `a + b i` times that of `(1, 0)`, so a `(0,1)`-form takes it to
+  `a - b i` times its value on the image of `(1, 0)`.
 * `OnePoint.hasMFDerivAt_coe_neckExp`, `OnePoint.neckExpDeriv_zero_one`,
   `OnePoint.apply_neckExpDeriv_zero_one_of_isZeroOneForm`: the same for the neck coordinates
   `ρ₀ e^{-s - 2π i t}`, where a `(0,1)`-form takes the image of `(0, 1)` to `-2π i` times its
@@ -221,6 +224,32 @@ theorem apply_cylinderExpDeriv_zero_one_of_isZeroOneForm {V : OnePoint ℂ → T
     η (cylinderExpDeriv q (0, 1)) = -(I • η (cylinderExpDeriv q (1, 0))) := by
   rw [← almostComplexStructure_cylinderExpDeriv_one_zero]
   exact TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_iff.mp hη _
+
+/-- The differential of the cylinder coordinates at `q` sends `v = (a, b)` to `a + b i` times the
+image of `(1, 0)`, the product being that of `ℂ`. -/
+theorem cylinderExpDeriv_apply_eq_mul (q v : ℝ × ℝ) :
+    cylinderExpDeriv q v = @HMul.hMul ℂ ℂ ℂ _
+      (equivRealProdCLM.symm v) (cylinderExpDeriv q (1, 0)) := by
+  -- `ring` needs the equation typed in `ℂ`, not in the tangent space, whose ring structure is
+  -- the same only up to unfolding.
+  change (_ : ℂ) = _
+  rw [cylinderExpDeriv_apply, cylinderExpDeriv_apply]
+  simp only [equivRealProdCLM_symm_apply, ofReal_zero, ofReal_one]
+  ring
+
+/-- **A `(0,1)`-form in the cylinder coordinates**, on any vector: a `(0,1)`-form `η` of the sphere
+at `e^{2π(s + i t)}` takes the image of `v = (a, b)` under the differential of the cylinder
+coordinates to `a - b i` times its value on the image of `(1, 0)`. -/
+theorem apply_cylinderExpDeriv_of_isZeroOneForm {V : OnePoint ℂ → Type*}
+    [∀ z, AddCommGroup (V z)] [∀ z, Module ℝ (V z)] [∀ z, TopologicalSpace (V z)]
+    [∀ z, Module ℂ (V z)] [∀ z, IsScalarTower ℝ ℂ (V z)] {q : ℝ × ℝ}
+    {η : TangentSpace 𝓘(ℝ, ℂ) ((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
+      →L[ℝ] V ((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)}
+    (hη : almostComplexStructure.IsZeroOneForm η) (v : ℝ × ℝ) :
+    η (cylinderExpDeriv q v) =
+      starRingEnd ℂ (equivRealProdCLM.symm v) • η (cylinderExpDeriv q (1, 0)) := by
+  rw [cylinderExpDeriv_apply_eq_mul]
+  exact hη.apply_mul _ _
 
 /-! ### The neck coordinates `w = ρ₀ e^{-s - 2π i t}` -/
 
