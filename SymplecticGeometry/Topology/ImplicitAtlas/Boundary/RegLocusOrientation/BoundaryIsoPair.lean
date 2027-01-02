@@ -79,29 +79,23 @@ boundary of the manifold with boundary `isManifoldBoundaryPair_regLocus`, sendin
 itself in `T I`. -/
 def regLocusBoundaryAtlasHomeomorph (I : Finset A) :
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I ≃ₜ
-      ↥(𝒜.regLocus I ∩ 𝒜.boundary I) where
-  toFun y := ⟨((y : 𝒜.boundary I) : T I),
-    𝒜.coe_mem_regLocus_of_mem_regLocus_boundaryAtlas I y, (y : 𝒜.boundary I).property⟩
-  invFun x := ⟨⟨x, x.property.2⟩,
-    (Set.ext_iff.1 (𝒜.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas I) _).2 x.property.1⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
-  continuous_invFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
+      ↥(𝒜.regLocus I ∩ 𝒜.boundary I) :=
+  ((Homeomorph.setCongr (𝒜.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas I)).trans
+    (Homeomorph.Set.preimageValInter _ _)).trans (Homeomorph.setCongr (Set.inter_comm _ _))
 
 /-- `regLocusBoundaryAtlasHomeomorph` sends a point to itself. -/
 @[simp]
 theorem coe_regLocusBoundaryAtlasHomeomorph_apply (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
-    (𝒜.regLocusBoundaryAtlasHomeomorph I y : T I) = (y : 𝒜.boundary I) :=
-  (rfl)
+    (𝒜.regLocusBoundaryAtlasHomeomorph I y : T I) = (y : 𝒜.boundary I) := by
+  simp [regLocusBoundaryAtlasHomeomorph]
 
 /-- The inverse of `regLocusBoundaryAtlasHomeomorph` sends a point to itself. -/
 @[simp]
 theorem coe_regLocusBoundaryAtlasHomeomorph_symm_apply (I : Finset A)
     (x : ↥(𝒜.regLocus I ∩ 𝒜.boundary I)) :
-    (((𝒜.regLocusBoundaryAtlasHomeomorph I).symm x : 𝒜.boundary I) : T I) = x :=
-  (rfl)
+    (((𝒜.regLocusBoundaryAtlasHomeomorph I).symm x : 𝒜.boundary I) : T I) = x := by
+  simp [regLocusBoundaryAtlasHomeomorph]
 
 /-- The homeomorphism `regLocusBoundaryAtlasHomeomorph`, followed by the inclusion of
 `X_I^reg ∩ ∂X_I` into `X_I^reg`, is the inclusion `j_I = regLocusBoundaryAtlasInclusion I`. -/
@@ -111,7 +105,7 @@ theorem isoOfHomeo_regLocusBoundaryAtlasHomeomorph_hom_comp (I : Finset A) :
         TopCat.ofHom (ContinuousMap.inclusion (𝒜.isManifoldBoundaryPair_regLocus I).subset) =
       TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) := by
   ext y
-  exact (𝒜.coe_regLocusBoundaryAtlasInclusion_apply I y).symm
+  simp [coe_regLocusBoundaryAtlasInclusion_apply]
 
 variable (k : Type w) [Ring k]
 
@@ -165,38 +159,26 @@ theorem regLocusOrientationSheafBoundaryIso_hom_eq (I : Finset A) :
       (fun y ↦ Subtype.ext (by
         simp only [coe_regLocusBoundaryAtlasHomeomorph_apply, coe_regLocusBoundaryHomeomorph_apply]
         exact (h.coe_boundaryHomeomorph_apply hf y).symm))
-      (fun y ↦ Subtype.ext (𝒜.coe_regLocusBoundaryAtlasInclusion_apply I y).symm),
+      (fun y ↦ Subtype.ext (by simp [coe_regLocusBoundaryAtlasInclusion_apply])),
     IsManifoldBoundaryPair.orientationSheafBoundaryIso_of_ne_zero k h hf]
   rw [IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   -- pass from the pullback along `(TopCat.isoOfHomeo θ).hom` to that along `TopCat.ofHom θ`
-  have hcomp : ∀ {a a' : TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) ⟶
-      TopCat.of ↥(𝒜.regLocus I ∩ 𝒜.boundary I)} (p : a = a')
-      (ea : a ≫ TopCat.ofHom (ContinuousMap.inclusion h.subset) =
-        TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I))
-      (ea' : a' ≫ TopCat.ofHom (ContinuousMap.inclusion h.subset) =
-        TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I)) F,
-      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) ea).inv.app F =
-        (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) ea').inv.app F ≫
-          eqToHom (by rw [p]) := by
-    rintro a _ rfl _ _ F
-    simp
   have hθ := TopCat.isoOfHomeo_hom (X := TopCat.of _) (Y := TopCat.of _)
     (𝒜.regLocusBoundaryAtlasHomeomorph I)
-  rw [Functor.congr_hom (congrArg (TopCat.Sheaf.pullback (ModuleCat.{w} k)) hθ), hcomp hθ _
-    (by ext y; exact (𝒜.coe_regLocusBoundaryAtlasInclusion_apply I y).symm)]
+  have e : TopCat.ofHom (𝒜.regLocusBoundaryAtlasHomeomorph I).toContinuousMap ≫
+      TopCat.ofHom (ContinuousMap.inclusion h.subset) =
+        TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) := by
+    ext y
+    simp [coe_regLocusBoundaryAtlasInclusion_apply]
+  rw [Functor.congr_hom (congrArg (TopCat.Sheaf.pullback (ModuleCat.{w} k)) hθ),
+    TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_eq_inv_app_comp_eqToHom hθ]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc,
     eqToHom_map, eqToHom_trans_assoc, eqToHom_trans]
   -- move the identification of the two readings of the orientation sheaf of `X_I^reg` past the
   -- identification `j_I^* ≅ θ^* ι^*`
-  have hnat : ∀ {F G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus I))} (p : F = G)
-      (e : TopCat.ofHom (𝒜.regLocusBoundaryAtlasHomeomorph I).toContinuousMap ≫
-        TopCat.ofHom (ContinuousMap.inclusion h.subset) =
-          TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I)),
-      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).inv.app F ≫ eqToHom (by rw [p]) =
-        eqToHom (by rw [p]) ≫ (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).inv.app G := by
-    rintro F _ rfl e
-    simp
-  rw [reassoc_of% hnat (h.orientationSheaf_eq_halfSpaceModelWithCorners k hf)]
+  rw [reassoc_of% eqToHom_naturality
+    (fun F ↦ (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) e).inv.app F)
+    (h.orientationSheaf_eq_halfSpaceModelWithCorners k hf)]
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Category.comp_id]
   -- `rfl`: the two sides differ in how the dimensions are written, `regLocusDim I` and that of
   -- the boundary atlas on one side and `(d + m_I).toNat` and `(d - 1 + m_I).toNat` on the
