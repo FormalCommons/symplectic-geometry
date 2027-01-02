@@ -103,8 +103,7 @@ with `gr` the grading of capped solutions (`LoopCappedOrbit.grading`). -/
 theorem index_sobolevL {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ) (hr : r ≠ ⊤) :
     -- The spaces are given as in `isFredholm_sobolevL`.
     ContinuousLinearMap.index (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ r)
-      (F := (∀ _ : Fin (x.domain.length + 1), Lp F r StripSobolev.stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) (sobolevL w Φ hf 𝒜 κ r) =
+      (F := SobolevFormProduct F 𝒜 r) (sobolevL w Φ hf 𝒜 κ r) =
       LoopCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH (Fin.last n)) hω
           (σ.contMDiff_vertexH (Fin.last n)) q -
         LoopCappedOrbit.grading (σ.contMDiff_hamiltonianVectorField_neg_vertexH 0) hω
