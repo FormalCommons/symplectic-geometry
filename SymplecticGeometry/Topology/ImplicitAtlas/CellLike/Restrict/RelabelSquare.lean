@@ -10,13 +10,46 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Relabe
 import SymplecticGeometry.Algebra.Group.Equiv.Cast
 import SymplecticGeometry.Algebra.Module.Equiv.Cast
 import SymplecticGeometry.Logic.Basic
-import SymplecticGeometry.Logic.Equiv.Basic
 import SymplecticGeometry.Topology.Homeomorph.Cast
 
 /-!
 # A square of relabellings through the restriction to a closed stratum
 
-Draft.
+Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` by a finite
+preorder `S` (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`, Pardon,
+Definition 6.1.6), `r` a stratum, `φ` a homeomorphism from the closed stratum `X^≤r` onto a space
+`Y`, and `τ` a stratification of an atlas on `Y` indexed by `A₂`. An isomorphism
+`Θ : (σ restricted to r).transport φ ≅ τ.relabel i`, for an embedding `i : A ↪ A₂`, has the
+shape of the first compatibility `isoLE` of an implicit atlas of a flow category diagram
+(`SymplecticGeometry.FlowCategoryDiagram.ImplicitAtlas`).
+
+Given embeddings `f : A' ↪ A`, `f₂ : A₂' ↪ A₂` and `i' : A' ↪ A₂'` with
+`i'.trans f₂ = f.trans i`, the isomorphism `Θ` induces one from the restriction of `σ.relabel f`
+to `r`, transported to `Y`, to `(τ.relabel f₂).relabel i'`. It is built in the order in which
+the field `isoLE` of `SymplecticGeometry.FlowCategoryDiagram.ImplicitAtlas.restrict` builds it:
+`Iso.transportCongr`, then `restrictCellLikeStratificationRelabelIso` transported along `φ`, then
+`Iso.ofEq` of `transport_relabel`, then `Θ.relabel f`, then `relabelRelabelCongrIso` along the
+square of embeddings.
+
+When `f` and `f₂` are equivalences `e` and `e₂`, this induced isomorphism, relabelled back along
+`e.symm`, is `Θ` up to `Iso.relabelSymm` of `relabelCongrIso` on both sides, the one at `σ` being
+restricted to the closed stratum of `r` by `Iso.restrictOfEq`
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.restrictRelabelSymm_square`).
+This is the analogue, through the restriction to a closed stratum, of
+`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelSymm_square`, and its proof
+follows that one, with the same component `≍` lemmas.
+
+The pieces of the composite are typed only up to unfolding: `Iso.transportCongr` lands in the
+transport along `Homeomorph.setCongr _ |>.trans φ`, while the next piece starts at the transport
+along `Homeomorph.setCongr _` followed by the transport along `φ`, and `Iso.ofEq` has one side of
+`transport_relabel` as both source and target. So the proof applies `Iso.trans_toIso` and
+`ImplicitAtlas.Core.Iso.trans_groupEquiv` and their neighbours by `erw`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 6.1.6 and
+  §5.2.
 -/
 
 public section
@@ -49,6 +82,20 @@ variable {A : Type*} [DecidableEq A] {X : Type*} [TopologicalSpace X]
   {i : A ↪ A₂} {hi : ⋃ I : Finset A, ℬ.footprint (I.map i) = univ}
   {A' A₂' : Type*} [DecidableEq A'] [DecidableEq A₂']
 
+/-- **A square of relabellings along equivalences, through the restriction to a closed
+stratum.** Let `Θ : (σ restricted to r).transport φ ≅ τ.relabel i`, and let `f : A' ↪ A` and
+`f₂ : A₂' ↪ A₂` be embeddings of index sets that are equivalences `e` and `e₂`, with
+`i'.trans f₂ = f.trans i`. Let `Ψ` be the isomorphism from the restriction of `σ.relabel f` to `r`,
+transported to `Y` along `φ'` (the homeomorphism `φ` read on the closed stratum of the
+relabelling), to `(τ.relabel f₂).relabel i'` that `Θ` induces, built as the field `isoLE` of
+`SymplecticGeometry.FlowCategoryDiagram.ImplicitAtlas.restrict` builds it. Then `Ψ` relabelled
+back along `e.symm` (after identifying its source by `restrictCellLikeStratificationRelabelIso`
+and `transportRelabelIso`) and composed with `relabelRelabelCongrIso` and with the relabelling
+along `i` of `Iso.relabelSymm` of `relabelCongrIso` at `τ`, is the transport along `φ` of the
+restriction to `r` (`Iso.restrictOfEq`) of `Iso.relabelSymm` of `relabelCongrIso` at `σ`, followed
+by `Θ`. The square `e.symm.trans i = i'.trans e₂.symm` that `relabelRelabelCongrIso` needs is
+derived from `hsq` by `Function.Embedding.equiv_symm_trans_eq_trans_equiv_symm`. The hypothesis
+`ht` holds always, and is found by `simp`. -/
 theorem Iso.restrictRelabelSymm_square
     (Θ : ((σ.restrictCellLikeStratification r).transport φ hbd).Iso (τ.relabel i hi))
     (e : A' ≃ A) (e₂ : A₂' ≃ A₂) (i' : A' ↪ A₂') (f : A' ↪ A) (f₂ : A₂' ↪ A₂)
