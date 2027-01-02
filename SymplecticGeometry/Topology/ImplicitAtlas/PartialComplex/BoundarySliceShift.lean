@@ -47,6 +47,13 @@ the boundary atlas's partial virtual complex with the shift of the physical boun
   pairs. The sign is that of the reindexing
   (`invariantChainsFunctorReindexIso_inv_app_comp_invariantChainsFunctor_map_f`,
   `invariantChainsFunctor_map_comp_invariantChainsFunctorReindexIso_hom_app_f`).
+  On `H⁰` the sign is `-1`:
+  `homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_extendHomologyIso_hom` reads Tau
+  Ceti's `homologyMap_invariantChainsFunctorReindexIso_hom_app_comp_shiftIso_hom_app` for the
+  reindexing by `-1` in degree `0`.
+* `singularChainComplexMap_deformationSliceBoundaryPairIso_inv_app_app`: on relative chains, the
+  inverse of `deformationSliceBoundaryPairIso` induces the map of local chains `localChainMap`
+  along the inverse of `deformationSliceBoundaryHomeomorph`.
 * `boundaryPartialSliceComplexShiftIso_hom_comp_pushforward_map`: the isomorphism followed by the
   pushforward of the slice map `partialVirtualSliceComplexHom` of the boundary atlas and of the
   identification `TauCeti.ImplicitAtlas.Core.partialVirtualComplexIso` of the partial virtual
@@ -210,6 +217,29 @@ theorem deformationSliceBoundaryPairIso_inv_app_app_fst_apply {I J B : Finset A}
   erw [supportPairPresheafIso_inv]
   exact supportPairPresheafHom_app_app_fst_apply ..
 
+/-- The chain map of relative chains with coefficients `o_B^∨` induced by the inverse of the
+isomorphism of pairs `deformationSliceBoundaryPairIso` is the map of local chains
+`localChainMap` induced by the inverse of `deformationSliceBoundaryHomeomorph`. -/
+theorem singularChainComplexMap_deformationSliceBoundaryPairIso_inv_app_app {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) (k : Type u) [CommRing k] (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    TopPair.singularChainComplexMap
+        (((𝒜.deformationSliceBoundaryPairIso hIJ hJB).inv.app K).app (SingleObj.star _))
+        ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) =
+      localChainMap ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
+          (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB).symm.toContinuousMap
+          (𝒜.preimage_deformationSliceBoundaryHomeomorph_symm_deformationSliceSupportHom hIJ hJB
+            K.unop).subset := by
+  refine Eq.trans ?_ (localChainMap_def _ _ _).symm
+  refine congrArg (TopPair.singularChainComplexMap · _) ?_
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.ext_apply fun q ↦ ?_)
+  refine (𝒜.deformationSliceBoundaryPairIso_inv_app_app_fst_apply hIJ hJB K _ q).trans ?_
+  -- The point `q` has the type of the pair at `K` of `deformationSliceBoundaryPairPresheaf`,
+  -- which is the first space of the pair of `TopPair.ofSubsetMap` only by definition, so `rw`
+  -- cannot match `TopPair.ofSubsetMap_fst_apply`; the two sides then agree by definition of
+  -- the restriction of the inverse homeomorphism.
+  erw [TopPair.ofSubsetMap_fst_apply]
+  rfl
+
 /-- **The slice on the boundary slice, read on the boundary atlas.** Going back from the pairs on
 the boundary slice to the pairs on the slice of the boundary atlas over `K ∩ ∂X`, then along the
 slice of the boundary atlas and the identification of the deformation pairs of
@@ -358,6 +388,38 @@ theorem boundaryPartialSliceComplexShiftIso_hom_app_f {I J B : Finset A} (hIJ : 
   -- The source of the component of the isomorphism of pairs at `K` is the pair of the boundary
   -- atlas's slice at `K ∩ ∂X` by definition of the composite functor, as stated.
   rfl
+
+omit [DecidableEq A] [∀ α, Finite (Γ α)] in
+/-- **The sign of the boundary reindexing on `H⁰`.** For the invariant chains `L` of a pair with an
+action of `Γ_B` and `n` the dimension in cochain degree `0` for the virtual dimension `d - 1`, the
+inverse of Tau Ceti's reindexing `boundaryInvariantChainsShiftIso` on `H⁰`, followed by the
+identification of `H⁰` of the extension of `L` in the degrees `d - 1 + m_B - •` with `H_n(L)`, is
+`-1` times the identification of `H⁰` of the shift with `H¹` followed by that of `H¹` of the
+extension in the degrees `d + m_B - •` with `H_n(L)`. This is the sign `(q + 1).negOnePow` of
+`boundaryPartialSliceComplexShiftIso_hom_app_f` in degree `q = 0`. -/
+theorem homologyMap_boundaryInvariantChainsShiftIso_inv_app_comp_extendHomologyIso_hom
+    {B : Finset A} (P : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u}) {n : ℕ}
+    (h0 : (ComplexShape.embeddingUpIntLE (d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 0)
+    (h1 : (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 1) :
+    HomologicalComplex.homologyMap ((boundaryInvariantChainsShiftIso ρ k B d).inv.app P) 0 ≫
+        ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
+          P)).extendHomologyIso _ h0).hom =
+      -(((HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) 0).shiftIso
+          (1 : ℤ) 0 1 (add_zero 1)).hom.app
+          ((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj P) ≫
+        ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
+          P)).extendHomologyIso _ h1).hom) := by
+  have L := homologyMap_invariantChainsFunctorReindexIso_hom_app_comp_shiftIso_hom_app ρ k B (-1)
+    (by omega) P h0 h1 (by norm_num)
+  rw [show ((-1 : ℤ) * 1).negOnePow = -1 by decide, Units.neg_smul, one_smul] at L
+  refine (Iso.inv_comp_eq (HomologicalComplex.homologyMapIso
+    ((boundaryInvariantChainsShiftIso ρ k B d).app P) 0)).2 ?_
+  refine Eq.symm ((congrArg Neg.neg ((Category.assoc _ _ _).symm.trans
+    (congrArg (· ≫ ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
+      P)).extendHomologyIso _ h1).hom) L))).trans ?_)
+  exact (congrArg Neg.neg (Preadditive.neg_comp _ _)).trans ((neg_neg _).trans
+    ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Iso.inv_hom_id _)).trans
+      (Category.comp_id _))))
 
 /-! ### The square with the slice maps -/
 

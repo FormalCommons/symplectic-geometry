@@ -100,6 +100,11 @@ and the triple is a Weinstein structure.
   `SymplecticGeometry.stableSubspace_conjContinuousAlgEquiv_prodMap_eq_map_modelDisc`: a field that
   is `A ⊕ B ⊕ ½ • id` in real coordinates, with `B` having no nonzero stable vector, has stable
   subspace `ι₀ (A.stableSubspace)`. `Homotopy/IsotropicLift.lean` uses it for the Liouville lift.
+* `SymplecticGeometry.unstableSubspace_modelHandleField`: the unstable set of `0`, Tau Ceti's
+  `ContinuousLinearMap.unstableSubspace`, is `{s = 0}`. It is the stable subspace of the negated
+  field (`ContinuousLinearMap.stableSubspace_neg`), computed in real coordinates as above. So
+  `SymplecticGeometry.modelHandleUnstableSetCompl` is its complement
+  (`SymplecticGeometry.coe_modelHandleUnstableSetCompl`).
 * `SymplecticGeometry.prod_imInnerSymplecticForm_eq_zero_of_mem_range_modelDisc`: the core is
   isotropic for the product form, by `ContinuousLinearMap.apply_eq_zero_of_mem_stableSubspace`
   (`Analysis/ODE/Linear.lean`) applied to the identity above.
@@ -678,6 +683,39 @@ theorem stableSubspace_modelHandleField :
       (ContinuousLinearMap.stableSubspace_smul_id_of_nonneg (by norm_num)),
     ContinuousLinearMap.stableSubspace_smul_id_of_neg (by norm_num), Submodule.map_top,
     LinearMap.coe_range, ContinuousLinearMap.coe_coe]
+
+/-- **The unstable set of the handle field is `{s = 0}`**: the points whose orbit under the flow
+of `(x + i y, w) ↦ (-x + 2 i y, w / 2)` tends to `0` in backward time are those with `x = 0`. The
+unstable subspace of the field is the stable subspace of its negative
+(`ContinuousLinearMap.stableSubspace_neg`), which in real coordinates is
+`1 • id ⊕ (-2) • id ⊕ (-½) • id`, with stable subspace `0 × ℝᵏ × ℂᵐ`. -/
+theorem unstableSubspace_modelHandleField :
+    ((modelHandleField k m).unstableSubspace :
+        Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))) =
+      {p | (shape p).1 = 0} := by
+  have h : -modelHandleField k m = ((complexEuclideanEquivRealProd (Fin k)).prodCongr
+      (ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℂ (Fin m)))).symm.conjContinuousAlgEquiv
+      ((((1 : ℝ) • ContinuousLinearMap.id ℝ _).prodMap
+          ((-2 : ℝ) • ContinuousLinearMap.id ℝ _)).prodMap
+        ((-2⁻¹ : ℝ) • ContinuousLinearMap.id ℝ _)) := by
+    ext p j <;> simp [modelHandleField_apply_fst_apply, add_comm]
+  rw [← ContinuousLinearMap.stableSubspace_neg, h,
+    ContinuousLinearEquiv.stableSubspace_conjContinuousAlgEquiv,
+    ContinuousLinearMap.stableSubspace_prodMap, ContinuousLinearMap.stableSubspace_prodMap,
+    ContinuousLinearMap.stableSubspace_smul_id_of_nonneg zero_le_one,
+    ContinuousLinearMap.stableSubspace_smul_id_of_neg (by norm_num),
+    ContinuousLinearMap.stableSubspace_smul_id_of_neg (by norm_num)]
+  ext p
+  rw [SetLike.mem_coe, Submodule.mem_map_equiv]
+  simp [PiLp.ext_iff, Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _]
+
+/-- The open set `modelHandleUnstableSetCompl k m` is the complement of the unstable subspace of
+the handle field. -/
+theorem coe_modelHandleUnstableSetCompl :
+    (modelHandleUnstableSetCompl k m : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))) =
+      ((modelHandleField k m).unstableSubspace : Set _)ᶜ := by
+  ext p
+  simp [unstableSubspace_modelHandleField]
 
 /-- **The core of the handle is isotropic**: the constant form `Im ⟪·, ·⟫_ℂ ⊕ Im ⟪·, ·⟫_ℂ`
 vanishes on pairs of vectors of `ι₀ (ℝᵏ)`. The core is the stable subspace of the handle field,
