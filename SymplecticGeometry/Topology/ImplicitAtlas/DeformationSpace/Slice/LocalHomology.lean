@@ -110,8 +110,7 @@ theorem isManifoldBoundaryPair_univ_deformationSliceBoundary {I J B : Finset A} 
     IsManifoldBoundaryPair (univ : Set (𝒜.deformationSliceBoundary hIJ hJB)) ∅
       (d + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ) - 1) := by
   simpa using
-    ((𝒜.isManifoldBoundaryPair_univ_deformationSlice hIJ hJB).boundary).preimage_subtypeVal
-    subset_rfl
+    (𝒜.isManifoldBoundaryPair_univ_deformationSlice hIJ hJB).boundary.univ_preimage_subtypeVal
 
 variable {C : Type u'} [Category.{v} C] [HasCoproducts.{max u₁ u w} C] [Abelian C] (R : C)
 
