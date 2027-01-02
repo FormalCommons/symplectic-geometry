@@ -9,6 +9,7 @@ public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryMap
+import SymplecticGeometry.Topology.Stratification.CellLike
 
 /-!
 # The closed strata of the regular loci of a cell-like stratified atlas
@@ -27,6 +28,9 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   preimages of the closed stratum `X_I^≤s` of the thickening and of `X_I^<s` in `X_I^reg`. Their
   inclusions into `X_I^≤s` and `X_I^<s` are `Set.restrictPreimage Subtype.val`, open embeddings
   by `Set.restrictPreimage_isOpenEmbedding` since `X_I^reg` is open in `X_I`.
+* `le_stratum_of_mem_regStratumIic_of_notMem`: a point of `Y_I^s ∖ ∂Y_I^s` has stratum at least
+  `s`; for finite `S`, the points of `X_I^reg` of stratum at least `s` form a neighbourhood of
+  each of them (`preimage_stratum_Ici_mem_nhds`).
 * `mapsTo_regLocusAct_regStratumIic`: the action of `Γ_I` on `X_I^reg` maps `Y_I^s` to itself.
 * For `s < t`, `Y_I^s ⊆ ∂Y_I^t` (`regStratumIic_subset_regStratumIio`); when moreover
   `dim t = dim s + 1`, the interior `Y_I^s ∖ ∂Y_I^s` is open in `∂Y_I^t`
@@ -121,6 +125,20 @@ theorem regStratumIic_subset_regStratumIio (hst : s < t) :
 theorem regStratumIic_subset_regStratumIic (hst : s ≤ t) :
     σ.regStratumIic I s ⊆ σ.regStratumIic I t :=
   fun _ hx ↦ le_trans hx hst
+
+/-- A point of the closed stratum `Y_I^s` outside its boundary `∂Y_I^s` has stratum at least
+`s`. -/
+theorem le_stratum_of_mem_regStratumIic_of_notMem {y : 𝒜.regLocus I}
+    (hy : y ∈ σ.regStratumIic I s) (hy' : y ∉ σ.regStratumIio I s) : s ≤ σ.stratum I y :=
+  not_lt_iff_le_imp_ge.1 (mem_regStratumIio_iff.not.1 hy') (mem_regStratumIic_iff.1 hy)
+
+/-- For a finite preorder `S`, the points of the regular locus `X_I^reg` whose stratum is at
+least `s` form a neighbourhood of each of them, since the preimage of an upper set under a
+stratification by a finite preorder is open. -/
+theorem preimage_stratum_Ici_mem_nhds [Finite S] {y : 𝒜.regLocus I} (hy : s ≤ σ.stratum I y) :
+    Subtype.val ⁻¹' (σ.stratum I ⁻¹' Ici s) ∈ 𝓝 y :=
+  (((σ.isStratification_stratum I).isOpen_preimage (IsUpperSet.Ici s)).preimage
+    continuous_subtypeVal).mem_nhds hy
 
 variable (σ I s)
 
