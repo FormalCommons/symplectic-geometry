@@ -79,12 +79,13 @@ which carries its Kuranishi maps and regular loci at one set to those at the oth
 Relabelling a core along the identity, and along `f` and then `g`, gives a core isomorphic to
 `𝒜` and to the relabelling along `g.trans f` (`TauCeti.ImplicitAtlas.Core.relabelReflIso`,
 `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`), the thickenings at equal sets of indices being
-identified by `Homeomorph.cast`. Their isotropy groups and obstruction spaces at indices that
-agree only after unfolding `Function.Embedding.refl` or `Function.Embedding.trans` are identified
-by `MulEquiv.cast` and `LinearEquiv.cast`, so that `simp` can cancel them against the casts of
-`TauCeti.ImplicitAtlas.Core.relabelCongrIso`. Tau Ceti states these only for implicit atlases, as
+identified by `Homeomorph.cast`. Tau Ceti states these only for implicit atlases, as
 `TauCeti.ImplicitAtlas.relabelReflIso` and `TauCeti.ImplicitAtlas.relabelRelabelIso`; the
-definitions here adapt those to cores with the same proofs. Tau Ceti's `private` lemma
+definitions here adapt those to cores with the same proofs. Their maps of isotropy groups and of
+obstruction spaces are stated here as `MulEquiv.cast` and `LinearEquiv.cast`, along
+`Function.Embedding.refl_apply` and `Function.Embedding.trans_apply`, as those of
+`TauCeti.ImplicitAtlas.Core.relabelCongrIso` are, so that `simp` unfolds the composites of these
+isomorphisms to chains of casts. Tau Ceti's `private` lemma
 `TauCeti.ImplicitAtlas.cast_act`, which does not involve the atlas, is copied in
 `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`.
 
