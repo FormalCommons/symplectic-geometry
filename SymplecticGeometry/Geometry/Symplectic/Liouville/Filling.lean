@@ -89,8 +89,7 @@ For the pull-back along `Φ`, the field `Φ^* Y` is outward by
 `Diffeomorph.preimage_boundary`. The form stays symplectic by
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff`, and the field stays Liouville on `Φ⁻¹ U` by the
 pointwise naturality of the Lie derivative, in the form of
-`IsLocalDiffeomorph.mlieDerivForm_mpullback_apply_eq_iff` for pulled-back forms and fields, as in
-the proof of `SymplecticGeometry.IsWeinsteinStructure.pullback` for manifolds without boundary.
+`IsLocalDiffeomorph.mlieDerivForm_mpullback_apply_eq_iff` for pulled-back forms and fields.
 
 ## References
 
