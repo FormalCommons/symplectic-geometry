@@ -29,7 +29,7 @@ sphere `u ↦ φ_{τ(u)} (D.ι (s • L u))` at a level `a` does not depend on t
 * `SymplecticGeometry.IsWeinsteinStructure.lt_apply_ι_smul_of_le`: if the sphere at the scale
   `s₂` lies above the level `a`, so does the sphere at every scale `s ∈ (0, s₂]`.
 * `SymplecticGeometry.IsWeinsteinStructure.framingRel_of_forall_eq_flow_levelCrossingTime_smul`:
-  if `a < f p` and `f` has no critical point in `f ⁻¹' Ico a (f p)`, the attaching spheres at the
+  if `f` has no critical point in `f ⁻¹' Ico a (f p)`, the attaching spheres at the
   level `a` of the scales `s₁ ≤ s₂`, as smooth embeddings, are related by `FramingRel`.
 
 ## Implementation notes
@@ -134,14 +134,14 @@ theorem lt_apply_ι_smul_of_le
     _ = f (D.ι (s • L u)) := by rw [Flow.map_zero_apply]
 
 /-- **An attaching sphere does not depend on the scale, up to framing.** Let `(ω, X, f)` be a
-Weinstein structure with flow `φ`, `p` a point and `a < f p` a level such that `f` has no critical
-point in `f ⁻¹' Ico a (f p)`. Let `D`, `L`, `ρ'` and the scale `s₂` meet the conditions of
+Weinstein structure with flow `φ`, `p` a point and `a` a level such that `f` has no critical point
+in `f ⁻¹' Ico a (f p)`. Let `D`, `L`, `ρ'` and the scale `s₂` meet the conditions of
 `IsStableDiscSphere`, with the sphere `u ↦ D.ι (s₂ • L u)` above the level `a`, and let
 `0 < s₁ ≤ s₂`. If `γ₁` and `γ₂` are smooth embeddings of the unit sphere into `M` with
 `γᵢ u = φ_{τ} (D.ι (sᵢ • L u))`, `τ` being the time at which the orbit of `D.ι (sᵢ • L u)` crosses
 the level `a`, that is, the attaching spheres at the level `a` of the two scales
 (`IsAttachingSphere`), then `γ₁` and `γ₂` define the same framing. -/
-theorem framingRel_of_forall_eq_flow_levelCrossingTime_smul (ha : a < f p)
+theorem framingRel_of_forall_eq_flow_levelCrossingTime_smul
     (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅)
     (hHL : ∀ u, -criticalHessian 𝓘(ℝ, E) f p (L u : E) (L u : E) = ‖u‖ ^ 2)
     (hρ' : ρ' ∈ Ioc 0 D.ρ) (hdec : D.IsHessianStrictAntiRadius ρ') (hs₁ : 0 < s₁)
@@ -175,8 +175,8 @@ theorem framingRel_of_forall_eq_flow_levelCrossingTime_smul (ha : a < f p)
     (hW.isAttachingSphere_def p a _).2 ⟨_, isStableDiscSphere_smul_of_le hHL hρ' hdec hs₁ hs hsL hO,
       lt_apply_ι_smul_of_le hHL hρ' hdec hs₁ hs hsL hO ha₂, hγ₁⟩
   -- The diffeomorphisms `e t = γ₁⁻¹ ∘ γ_{c t}` of the sphere.
-  choose e he using fun t ↦ ((hA t).isSmoothEmbedding ha hc).exists_diffeomorph_of_range_eq
-    γ₁.isSmoothEmbedding (by rw [(hA t).range_eq ha hc, hA₁.range_eq ha hc])
+  choose e he using fun t ↦ ((hA t).isSmoothEmbedding hc).exists_diffeomorph_of_range_eq
+    γ₁.isSmoothEmbedding (by rw [(hA t).range_eq hc, hA₁.range_eq hc])
   -- They form a jointly smooth family.
   have hf : ContMDiff (𝓘(ℝ).prod (𝓡 m)) (𝓡 m) (⊤ : ℕ∞)
       fun z : ℝ × sphere (0 : V) 1 ↦ e z.1 z.2 := by
