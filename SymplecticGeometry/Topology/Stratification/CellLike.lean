@@ -48,7 +48,9 @@ boundary `(U, B)` of dimension `n` and a point `x ∈ U \ B` in the closed strat
 stratum of `s` has a point of `U` off `B`
 (`TauCeti.IsCellLikeOn.exists_mem_preimage_singleton_notMem`); so if `dim s = n - 1`, exactly two
 strata lie above `s` (`TauCeti.IsCellLikeOn.ncard_Ioi_eq_two_of_le`), and each has dimension `n`
-(`TauCeti.IsCellLikeOn.dim_eq_of_le_of_lt`), which holds for a preorder `S` and any `x ∈ U`.
+(`TauCeti.IsCellLikeOn.dim_eq_of_le_of_lt`), which holds for a preorder `S` and any `x ∈ U`;
+so if a stratum above `s` does not lie below another one, the second does not lie below the
+first either (`TauCeti.IsCellLikeOn.not_le_of_lt_of_dim_add_one_eq`).
 Each has a companion for a cell-like stratification of the whole space, under
 `TauCeti.IsCellLike`. For such a stratification of a manifold with
 boundary of dimension `n`, the closed stratum of a point whose stratum has dimension `n` is a
@@ -210,6 +212,22 @@ theorem dim_eq_of_le_of_lt (h : IsCellLikeOn σ U dim) {B : Set X} {n : ℤ}
   -- A point `z` of `U` lies in a stratum equivalent to `s`, so of the same dimension.
   obtain ⟨z, hzU, hz⟩ := h.exists_mem_antisymmRel_of_le hx hs
   exact h.dim_eq_of_lt hM hzU (h.dim_eq_of_antisymmRel hzU le_rfl hz ▸ hdim) (hz.le.trans_lt ht)
+
+/-- In a cell-like stratification by a preorder on a manifold with boundary `(U, B)` of
+dimension `n`, let `s` have dimension `n - 1`, let its closed stratum contain a point `x ∈ U`, and
+let `t` and `t'` lie above `s` with `¬ t ≤ t'`. Then `¬ t' ≤ t` as well: both strata have
+dimension `n`. -/
+theorem not_le_of_lt_of_dim_add_one_eq (h : IsCellLikeOn σ U dim) {B : Set X} {n : ℤ}
+    (hM : IsManifoldBoundaryPair U B n) (hx : x ∈ U) {s : S} (hs : σ x ≤ s)
+    (hdim : dim s + 1 = n) (ht : s < t) (ht' : s < t') (htt' : ¬t ≤ t') : ¬t' ≤ t := by
+  intro hle
+  -- A point `z` of `U` in a stratum equivalent to `t'` would have `dim t' < dim t`.
+  obtain ⟨z, hzU, hzt'⟩ := h.exists_mem_antisymmRel_of_le hx (hs.trans ht'.le)
+  have hlt := h.dim_lt_of_lt hzU (hzt'.le.trans_lt (lt_of_le_not_ge hle htt'))
+  have := h.dim_eq_of_antisymmRel hzU le_rfl hzt'
+  have := h.dim_eq_of_le_of_lt hM hx hs hdim ht
+  have := h.dim_eq_of_le_of_lt hM hx hs hdim ht'
+  omega
 
 end IsCellLikeOn
 
