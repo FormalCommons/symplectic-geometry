@@ -487,6 +487,12 @@ theorem cylinderEndMeasure_eq_prod :
       (volume.restrict (Ici (0 : ℝ))).prod (volume.restrict (Icc (0 : ℝ) 1)) := by
   rw [cylinderEndMeasure_def, Measure.volume_eq_prod, Measure.prod_restrict]
 
+/-- Almost every point `(s, t)` of the end has `s > 0`: the line `s = 0` is null. -/
+theorem ae_cylinderEndMeasure_pos : ∀ᵐ z ∂cylinderEndMeasure, 0 < z.1 := by
+  rw [cylinderEndMeasure_def, Measure.volume_eq_prod,
+    ← Measure.restrict_congr_set (Measure.set_prod_ae_eq Ioi_ae_eq_Ici .rfl)]
+  exact (ae_restrict_mem (measurableSet_Ioi.prod measurableSet_Icc)).mono fun _ h ↦ h.1
+
 variable (r δ) in
 /-- The anchored norm on the end `[0, ∞) × S¹` with weight rate `δ` and anchor value `ξ₀`: the
 norm of `ξ₀`, plus the `Lʳ` norms of `ξ - ξ₀`, `∂s ξ` and `∂t ξ` weighted by `e^{δ s}`. -/
@@ -677,6 +683,19 @@ theorem anchoredEndENorm_congr_ae (ξ₀ : E) {ξ ξ' : ℝ × ℝ → E} (hξ :
     anchoredEndENorm r δ ξ₀ ξ = anchoredEndENorm r δ ξ₀ ξ' := by
   rw [anchoredEndENorm_def, anchoredEndENorm_def,
     weightedJetENorm_congr_ae h (fderiv_ae_eq_cylinderEndMeasure_of_ae_eq hξ hξ' h)]
+
+/-- **The anchored end norm depends only on the values for `s > 0`**: two maps that agree at every
+point `(s, t)` with `s > 0` have the same anchored end norm, for every anchor value. Unlike
+`SymplecticGeometry.anchoredEndENorm_congr_ae`, this asks for no continuity: the maps agree on the
+open half-plane `s > 0`, so their derivatives agree there, and the line `s = 0` is null. -/
+theorem anchoredEndENorm_congr_of_eqOn (ξ₀ : E) {ξ ξ' : ℝ × ℝ → E}
+    (h : EqOn ξ ξ' {z | 0 < z.1}) :
+    anchoredEndENorm r δ ξ₀ ξ = anchoredEndENorm r δ ξ₀ ξ' := by
+  rw [anchoredEndENorm_def, anchoredEndENorm_def, weightedJetENorm_congr_ae
+    (ae_cylinderEndMeasure_pos.mono fun _ hz ↦ h hz)
+    (ae_cylinderEndMeasure_pos.mono fun _ hz ↦ Filter.EventuallyEq.fderiv_eq
+      (Filter.eventually_of_mem ((isOpen_lt continuous_const continuous_fst).mem_nhds hz)
+        fun _ hy ↦ h hy))]
 
 /-- **The anchored node norm depends only on the values on the two ends**: if `ξ₁, ξ₁'` and
 `ξ₂, ξ₂'` are pairs of continuous maps that agree almost everywhere on the end, then the anchored
