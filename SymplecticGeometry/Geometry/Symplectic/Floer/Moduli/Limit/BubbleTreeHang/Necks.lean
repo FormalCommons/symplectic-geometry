@@ -38,7 +38,8 @@ subtrees by `SymplecticGeometry.Floer.BubbleLevelTree.IsFullSubtreeEmbedding.spl
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelsAndNecks`: points of the Riemann sphere,
   read at the levels of `T`, sorted along a subsequence into those tending to `∞`, those with
   level data at given levels (`IsLevelData`, `BubbleTreeHang/LevelData.lean`) and those with
-  neck data above given levels (`IsNeckData`, `AllNeckRescalingTrees.lean`).
+  neck data above given levels (`IsNeckData`, `AllNeckRescalingTrees.lean`), the readings of the
+  points of a neck at the level above it tending to `∞` in norm.
 
 It is kept along a reindexing that tends to `∞` (`IsLevelsAndNecks.comp`), in particular after
 dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
@@ -106,7 +107,7 @@ levels. Along `φ`, the points `y k` with values `v k` split into three disjoint
 outside `s` and `t` tend to `∞`; those of `s` have level data at the levels `l b`, with limits
 `q b`, for their readings there (`IsLevelData`); and those of `t` have neck data above the levels
 `n a`, for their readings at the parents `m a` of these levels (`IsNeckData`), with `v a` the
-value of the sphere `U (n a)` at `∞`. -/
+value of the sphere `U (n a)` at `∞` and their readings at `n a` tending to `∞` in norm. -/
 structure IsLevelsAndNecks (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X)
     (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) {κ : Type*}
     (y : κ → ℕ → OnePoint ℂ) (v : κ → X) (φ : ℕ → ℕ) (s t : Set κ) (l : s → T.ι)
@@ -117,6 +118,7 @@ structure IsLevelsAndNecks (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ
   parent_eq : ∀ a, T.parent (n a) = some (m a)
   apply_eq : ∀ a : t, v a = U (n a) ∞
   isNeckData : T.IsNeckData n (fun j ν ↦ p j (φ ν)) fun a ν ↦ R (m a) (φ ν) (y a (φ ν))
+  tendsto_norm : ∀ a : t, Tendsto (fun ν ↦ ‖R (n a) (φ ν) (y a (φ ν))‖) atTop atTop
 
 variable {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ} {κ : Type*}
   {y : κ → ℕ → OnePoint ℂ} {v : κ → X} {φ : ℕ → ℕ} {s t : Set κ} {l : s → T.ι}
@@ -133,6 +135,7 @@ theorem IsLevelsAndNecks.comp (h : T.IsLevelsAndNecks U R p y v φ s t l q n m) 
   parent_eq := h.parent_eq
   apply_eq := h.apply_eq
   isNeckData := h.isNeckData.comp hψ
+  tendsto_norm a := (h.tendsto_norm a).comp hψ
 
 /-- The sorting of points onto levels and into necks along `φ` holds after dropping the first `N`
 terms of `φ`. -/

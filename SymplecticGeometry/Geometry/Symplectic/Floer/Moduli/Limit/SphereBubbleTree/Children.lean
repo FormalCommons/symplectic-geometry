@@ -27,11 +27,10 @@ This file sorts the children into those whose points tend to `∞`, those on a l
 those in a neck of `T`, along one subsequence, with the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`) takes: the points of distinct children on one level are distinct at
-every step, and so are, in a neck, the points of its children and its centre. It also gives, for
-each child in a neck, that its readings at the level whose neck holds it tend to `∞` in norm,
-which is what `BubbleLevelTree.LevelsAndNecksSplice.tendsto_norm_nt` (`ChildTrees.lean`) records,
-and that the readings are eventually injective on the finite points
-(`BubbleLevelTree.LevelsAndNecksSplice.eventually_injOn_Rd`).
+every step, and so are, in a neck, the points of its children and its centre. Apart from these
+data, the readings of each child in a neck at the level whose neck holds it also tend to `∞` in
+norm (`BubbleLevelTree.IsLevelsAndNecks.tendsto_norm`), and the readings are eventually injective
+on the finite points (`BubbleLevelTree.LevelsAndNecksSplice.eventually_injOn_Rd`).
 
 ## Proof
 
@@ -130,8 +129,6 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
     ∃ D : T.ReadingsAndCentres SA fA SB fB,
       ∃ (N : ℕ) (s t : Set κ) (l : s → T.ι) (q : s → ℝ × ℝ) (n m : t → T.ι),
         T.IsLevelsAndNecks U D.R D.p y v (fun ν ↦ φ (ν + N)) s t l q n m ∧
-          (∀ a : t,
-            Tendsto (fun ν ↦ ‖D.R (n a) (φ (ν + N)) (y a (φ (ν + N)))‖) atTop atTop) ∧
           ∀ᶠ ν in atTop, ∀ c, InjOn (D.R c ν) {z | z ≠ ∞} := by
   classical
   obtain ⟨D, hRinj, -, -, htA₀⟩ := T.exists_readingsAndCentres SA SB hinj hroot hwA
@@ -139,9 +136,9 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
   -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
   have hk (k : κ) := (h k).tendsto_infty_or_eventually_ne_and_isLevelOrNeck hrA hrB hwA hfA hfB
     D htA₀ (fun z ↦ (htB₀ z).congr fun ν ↦ (D.p_fB_root z ν).symm) hφ.tendsto_atTop
-  obtain ⟨N, s, t, l, q, n, m, hD, hQ⟩ :=
+  obtain ⟨N, s, t, l, q, n, m, hD⟩ :=
     BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck hRinj hy hφ.tendsto_atTop hk
-  exact ⟨D, N, s, t, l, q, n, m, hD, fun a ↦ (hQ a).comp (tendsto_add_atTop_nat N), hRinj⟩
+  exact ⟨D, N, s, t, l, q, n, m, hD, hRinj⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
@@ -184,9 +181,9 @@ into three disjoint parts (`BubbleLevelTree.IsLevelsAndNecks`):
   `u (n a)` at `∞`, and the readings of `a` at `n a` along `φ` tending to `∞` in norm.
 
 The sorting into these three parts is the data that
-`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` takes, and the
-divergence of the readings at the levels `n a` is what
-`BubbleLevelTree.LevelsAndNecksSplice.tendsto_norm_nt` records. Moreover, from some step on, every
+`BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` takes; the
+divergence of the readings at the levels `n a` is the field
+`BubbleLevelTree.IsLevelsAndNecks.tendsto_norm`. Moreover, from some step on, every
 reading `D.R c ν` is injective on the finite points, as
 `BubbleLevelTree.LevelsAndNecksSplice.eventually_injOn_Rd` records. -/
 theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
@@ -235,7 +232,6 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
         ∃ φ : ℕ → ℕ, StrictMono φ ∧
           ∃ (s t : Set κ) (l : s → T.ι) (q : s → ℝ × ℝ) (nt mt : t → T.ι),
             T.IsLevelsAndNecks u D.R D.p y v φ s t l q nt mt ∧
-            (∀ a : t, Tendsto (fun ν ↦ ‖D.R (nt a) (φ ν) (y a (φ ν))‖) atTop atTop) ∧
             ∀ᶠ ν in atTop, ∀ c, InjOn (D.R c ν) {z | z ≠ ∞} := by
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_isChildPlace σ
     (γx := γx) (γy := γy) (β := β) he he_inj
@@ -249,7 +245,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
   have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=
     (eventually_all.2 hy).mono fun ν hν ↦
       TrajectoryDomain.injective_of_apply_eq_flagPointToward (hb ν) (hab · ν) hν
-  obtain ⟨D, N, s, t, l, q, nt, mt, hD, hnt, hRinj⟩ :=
+  obtain ⟨D, N, s, t, l, q, nt, mt, hD, hRinj⟩ :=
     T.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (L.injective_sumElim_sigma hL0 (SA := fun z ↦ (SA z).toBubbleLevelTree)
@@ -263,7 +259,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
       htB₀
       hyinj (strictMono_id.comp hφ) hφk
   exact ⟨D, fun ν ↦ φ (ν + N),
-    hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, l, q, nt, mt, hD, hnt, hRinj⟩
+    hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, l, q, nt, mt, hD, hRinj⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
