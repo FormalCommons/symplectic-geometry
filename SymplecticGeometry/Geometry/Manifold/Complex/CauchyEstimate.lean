@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Analysis.Complex.CauchyEstimate
 import SymplecticGeometry.Geometry.Manifold.ChartedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
@@ -51,12 +52,12 @@ theorem IsCompact.exists_norm_fderiv_comp_extChartAt_symm_le {K U : Set M} (hK :
   have hKe : K ⊆ e.source := by rwa [extChartAt_source]
   have hL : IsCompact (e '' K) := hK.image_of_continuousOn ((continuousOn_extChartAt x₀).mono hKe)
   have hLW : e '' K ⊆ e.target ∩ e.symm ⁻¹' U := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact ⟨e.map_source (hKe hy), by simpa [e.left_inv (hKe hy)] using hKU hy⟩
+    rw [← e.image_source_inter_eq']
+    exact image_mono (subset_inter hKe hKU)
   obtain ⟨C, hC0, hC⟩ :=
     hL.exists_norm_fderiv_le_mul (F := F) (isOpen_extChartAt_target_inter_preimage hU x₀) hLW
   refine ⟨C, hC0, fun f ε hf hfε y hy ↦ hC _ ε ?_ (fun z hz ↦ hfε _ hz.2) _ ⟨y, hy, rfl⟩⟩
-  simpa [Function.comp_def] using (mdifferentiableOn_iff.1 hf).2 x₀ (0 : F)
+  exact hf.differentiableOn_comp_extChartAt_symm x₀
 
 /-- **Cauchy's estimate on a compact set, in finitely many charts.** Let `K` be a compact set
 inside an open set `U` of a Hausdorff complex manifold. Then `K` is the union of finitely many

@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.Instances.Surface.Orientation
 import SymplecticGeometry.Geometry.Manifold.NullSet
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.SmoothEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Sum.FundamentalGroup
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.GroupTheory.FinitelyPresentedGroup
 import SymplecticGeometry.GroupTheory.Subgroup.NormalClosure
 import SymplecticGeometry.GroupTheory.SurfaceGroup.Quotient
@@ -427,9 +428,8 @@ theorem isNondegenerate_prodForm {σ : SmoothTwoForm I M} (hσ : σ.IsNondegener
 `ProdTorusOnModel I M p L` is symplectic. -/
 theorem isSymplectic_prodForm {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) :
     (prodForm (p := p) I L σ).IsSymplectic :=
-  ((diffeomorph I L).symm.isLocalDiffeomorph.isSymplectic_mpullback_iff
-      (diffeomorph I L).symm.surjective).2
-    (hσ.prod (isSymplectic_torusSymplecticForm p))
+  (hσ.prod (isSymplectic_torusSymplecticForm p)).isSymplectic_mpullback_of_isLocalDiffeomorph
+    (diffeomorph I L).symm.isLocalDiffeomorph
 
 omit [Fintype ι] in
 include L in
