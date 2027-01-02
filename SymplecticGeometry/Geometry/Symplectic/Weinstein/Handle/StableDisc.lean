@@ -867,6 +867,32 @@ theorem isHessianStrictAntiRadius_def (ρ' : ℝ) :
           (Ici 0)) :=
   Iff.rfl
 
+/-- **The disc coordinate shrinks along the flow.** Let `L : V →L[ℝ] A.stableSubspace` satisfy
+`-H (L v) (L v) = ‖v‖ ^ 2` for the critical Hessian `H` of `f` at `p`, and let `ρ' ≤ ρ` be a radius
+on which `-H` decreases along the orbits of `D`, with `s * ‖L‖ < ρ'`. If `v₁ ≠ 0` and `v₂` have
+norm at most `s`, and the flow carries `ι (L v₁)` to `ι (L v₂)` in a positive time, then
+`‖v₂‖ < ‖v₁‖`. -/
+theorem norm_lt_of_flow_apply_ι_eq {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {L : V →L[ℝ] A.stableSubspace} {ρ' s : ℝ}
+    (hHL : ∀ v, -criticalHessian 𝓘(ℝ, E) f p (L v : E) (L v : E) = ‖v‖ ^ 2)
+    (hρ'ρ : ρ' ≤ D.ρ) (hdec : D.IsHessianStrictAntiRadius ρ') (hsL : s * ‖L‖ < ρ')
+    {v₁ v₂ : V} (hv₁ : ‖v₁‖ ≤ s) (hv₂ : ‖v₂‖ ≤ s) (hv₁0 : v₁ ≠ 0) {t : ℝ} (ht : 0 < t)
+    (h : hW.flow t (D.ι (L v₁)) = D.ι (L v₂)) : ‖v₂‖ < ‖v₁‖ := by
+  obtain ⟨hL₁, hπ₁⟩ := D.mem_ball_and_π_ι_apply_of_norm_le hρ'ρ hsL hv₁
+  have hπ₂ := (D.mem_ball_and_π_ι_apply_of_norm_le hρ'ρ hsL hv₂).2
+  have hL0 : L v₁ ≠ 0 := fun h0 ↦ hv₁0 <| by
+    have h0' : (L v₁ : E) = 0 := by simp [h0]
+    have h : ‖v₁‖ ^ 2 = 0 := by
+      rw [← hHL, h0']
+      -- `rw` cannot use `map_zero₂` here: the `0` is in `E`, not in `TangentSpace 𝓘(ℝ, E) p`.
+      exact neg_eq_zero.2 (ContinuousLinearMap.map_zero₂ _ _)
+    simpa using h
+  have hanti := (((D.isHessianStrictAntiRadius_def ρ').1 hdec _ hL₁).2 hL0).2
+    (mem_Ici.2 le_rfl) (mem_Ici.2 ht.le) ht
+  simp only [Flow.map_zero_apply, h] at hanti
+  rw [hπ₁, hπ₂, hHL, hHL] at hanti
+  exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hanti
+
 /-- **`-H` decreases along a local stable disc.** Let `D` be a local stable disc, with radius
 `ρ`, of a nondegenerate critical point `p` of the function `f` of a Weinstein structure
 `(ω, X, f)`, over the stable subspace of the linearization `A` of `X` at `p`. There is a radius
