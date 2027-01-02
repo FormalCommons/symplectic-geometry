@@ -7,11 +7,9 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.MeasureTheory.Group.Measure
-public import Mathlib.MeasureTheory.Measure.OpenPos
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 public import TauCeti.Geometry.Manifold.Morse.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.LinearAlgebra.Dual.Lemmas
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Pi.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.RealPart.Perturbation
 import SymplecticGeometry.Geometry.Manifold.Complex.HolomorphicCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
@@ -31,8 +29,11 @@ underlying real manifold; in particular such `a` are dense.
 Near each point of `K` the functions `h i` are holomorphic coordinates, after a linear change of
 variables (`SymplecticGeometry.exists_mem_maximalAtlas_eqOn_of_injective_mfderiv_pi`). In such a
 chart `e`, the function `g + ∑ i, a i * h i` reads `g ∘ e.symm + ℓ_a`, where `a ↦ ℓ_a` is a linear
-isomorphism from `ℂⁿ` onto `E →L[ℂ] ℂ`. The model-space statement
-`DifferentiableOn.ae_hasNondegenerateCriticalPointsOn_re_add` then gives the result on the chart,
+isomorphism from `ℂⁿ` onto `E →L[ℂ] ℂ` (built from Tau Ceti's
+`TauCeti.piRingContinuousLinearEquiv` and `ContinuousLinearEquiv.arrowCongr`), so it carries an
+additive Haar measure to one (`ContinuousLinearEquiv.isAddHaarMeasure_map`). The model-space
+statement `DifferentiableOn.ae_hasNondegenerateCriticalPointsOn_re_add` then gives the result on
+the chart,
 since holomorphic charts belong to the maximal `C²` atlas of the underlying real manifold
 (`IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero`), in which critical points
 (`TauCeti.mfderiv_eq_zero_iff_of_eqOn`) and their nondegeneracy
@@ -90,20 +91,12 @@ private theorem exists_mem_nhds_ae_isManifoldNondegenerateCriticalPoint (hU : Is
     IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero 2 (by simp) he
   have heR1 : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by norm_num) heR
-  -- The linear isomorphism `a ↦ ℓ_a`, `ℓ_a w = ∑ i, a i * (L.symm w) i`.
-  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : (Fin (Module.finrank ℂ E) → ℂ) ≃L[ℂ] (E →L[ℂ] ℂ),
-      ∀ a w, Ψ a w = ∑ i, a i * L.symm w i := by
-    let Ψ₀ : (Fin (Module.finrank ℂ E) → ℂ) →ₗ[ℂ] (E →L[ℂ] ℂ) := ∑ i, (LinearMap.proj i).smulRight
-      ((ContinuousLinearMap.proj i).comp (L.symm : E →L[ℂ] (Fin (Module.finrank ℂ E) → ℂ)))
-    have hΨ₀ (a : Fin (Module.finrank ℂ E) → ℂ) (w : E) : Ψ₀ a w = ∑ i, a i * L.symm w i := by
-      simp [Ψ₀]
-    have hinj₀ : Injective Ψ₀ := by
-      refine (injective_iff_map_eq_zero _).2 fun a ha ↦ funext fun j ↦ ?_
-      simpa [hΨ₀, Pi.single_apply] using congr($ha (L (Pi.single j 1)))
-    have hdim : Module.finrank ℂ (Fin (Module.finrank ℂ E) → ℂ) = Module.finrank ℂ (E →L[ℂ] ℂ) := by
-      rw [← (LinearMap.toContinuousLinearMap (𝕜 := ℂ) (E := E) (F' := ℂ)).finrank_eq]
-      exact (Module.finrank_fin_fun ℂ).trans (Subspace.dual_finrank_eq (K := ℂ) (V := E)).symm
-    exact ⟨(Ψ₀.linearEquivOfInjective hinj₀ hdim).toContinuousLinearEquiv, hΨ₀⟩
+  -- The linear isomorphism `a ↦ ℓ_a`, `ℓ_a w = ∑ i, (L.symm w) i * a i`: a functional on `ℂⁿ`
+  -- given by its values on the standard basis, read through `L`.
+  let Ψ : (Fin (Module.finrank ℂ E) → ℂ) ≃L[ℂ] (E →L[ℂ] ℂ) :=
+    (piRingContinuousLinearEquiv ℂ _ ℂ).symm.trans (L.arrowCongr (.refl ℂ ℂ))
+  have hΨ (a : Fin (Module.finrank ℂ E) → ℂ) (w : E) : Ψ a w = ∑ i, L.symm w i * a i := by
+    simp [Ψ]
   -- The model-space step for `G = g ∘ e.symm` on `e.target`, pulled back along `Ψ`.
   set G : E → ℂ := g ∘ e.symm
   have hG : DifferentiableOn ℂ G e.target := fun w hw ↦ by
@@ -123,7 +116,7 @@ private theorem exists_mem_nhds_ae_isManifoldNondegenerateCriticalPoint (hU : Is
   have hfm : EqOn (fun y ↦ (g y + ∑ i, a i * h i y).re)
       ((fun w ↦ (G w + Ψ a w).re) ∘ e) e.source := fun y hy ↦ by
     simp only [comp_apply, G, e.left_inv hy, hΨ]
-    rw [heq y hy, L.symm_apply_apply]
+    simp_rw [heq y hy, L.symm_apply_apply, mul_comm]
   have hnd := hasNondegenerateCriticalPointsOn_iff.1 ha (e.map_source hy)
     ((mfderiv_eq_zero_iff_of_eqOn heR1 hfm hy).1 hcrit)
   rw [isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas heR hy]
