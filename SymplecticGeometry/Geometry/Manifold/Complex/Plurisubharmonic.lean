@@ -57,6 +57,8 @@ plurisubharmonic at every point. Its form `ω_f` is a Kähler form for `J`, and 
   `ω_f` is invertible at a point where `f` is strictly plurisubharmonic.
 * `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exp_comp`: `exp ∘ f` is strictly
   plurisubharmonic at `x` when `f` is.
+* `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp_subtypeVal`: the restriction of `f` to an
+  open subset `U` is strictly plurisubharmonic at each point of `U` where `f` is and is `C²`.
 * `SymplecticGeometry.IsSteinFunction E φ`: smooth, proper, bounded below and strictly
   plurisubharmonic everywhere.
 * `SymplecticGeometry.IsSteinFunction.continuous`,
@@ -288,6 +290,19 @@ theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.exp_comp {f : M → 
     IsManifoldStrictlyPlurisubharmonicAt E (Real.exp ∘ f) x :=
   h.scalar_comp Real.contDiff_exp.contDiffAt hf (by simp [Real.exp_pos])
     (by simp [(Real.exp_pos _).le])
+
+/-! ### Restriction to an open subset -/
+
+omit [IsManifold 𝓘(ℂ, E) ∞ M] in
+/-- If `f` is `C²` and strictly plurisubharmonic at a point `x` of an open subset `U`, then its
+restriction `f ∘ Subtype.val` to `U` is strictly plurisubharmonic at `x`: the inclusion is
+holomorphic with injective derivative, so `TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp`
+applies. -/
+theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.comp_subtypeVal {f : M → ℝ}
+    {U : TopologicalSpace.Opens M} {x : U} (h : IsManifoldStrictlyPlurisubharmonicAt E f x)
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x) :
+    IsManifoldStrictlyPlurisubharmonicAt E (f ∘ Subtype.val) x :=
+  h.comp hf contMDiff_subtypeVal.contMDiffAt (Manifold.mfderiv_subtype_val_injective x)
 
 /-! ### Stein functions -/
 
