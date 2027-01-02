@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Analysis.Complex.HolomorphicTwoJet
 public import SymplecticGeometry.Geometry.Manifold.Complex.Transversality.Basic
-public import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviMetricChart
-public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviMetricChart
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Analysis.InnerProductSpace.UnitaryFrame
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
@@ -159,7 +159,7 @@ theorem exists_partialDiffeomorph_eq_extChartAt_symm_affine (x₀ : M) (A : F �
     rw [show (fun z ↦ (extChartAt 𝓘(ℂ, E) x₀).symm (A z + w₀)) =
       (extChartAt 𝓘(ℂ, E) x₀).symm ∘ fun z : F ↦ A z + w₀ from rfl,
       mfderiv_comp z hg hf.differentiableAt.mdifferentiableAt, mfderiv_eq_fderiv, hf.fderiv]
-    rfl
+    exact ContinuousLinearMap.comp_apply _ _ _
 
 variable [T2Space M]
 
