@@ -38,7 +38,8 @@ the coordinates of the inverse map. Tau Ceti's
 of the two blocks. Since a coordinate projection has operator norm at most one
 (`PiLp.norm_proj_le`), the derivative of a coordinate of a map into `EuclideanSpace 𝕜 ι` is
 bounded by that of the map, and conversely the derivative of the map is bounded by the sum of
-those of its coordinates. A map into the linear operators on `EuclideanSpace 𝕜 ι` is
+those of its coordinates. The affine function `y ↦ c + ∑ₖ aₖ y_{e k}` has derivative
+`∑ₖ aₖ • proj (e k)`. A map into the linear operators on `EuclideanSpace 𝕜 ι` is
 differentiable exactly when its columns `y ↦ T y eₖ` are, and the norm of its derivative is at
 most the sum of those of its columns. Currying the coordinates identifies
 `EuclideanSpace 𝕜 (κ × ι)` isometrically with the `L²` product over `κ` of copies of
@@ -81,6 +82,8 @@ the dimension of `EuclideanSpace 𝕜 (Fin n)`, lifted to any universe.
   by Mathlib's `ContinuousLinearMap.fderiv_comp_left`.
 * `EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply`: `‖Df(x)‖ ≤ ∑ᵢ ‖D(f · i)(x)‖`, by Tau
   Ceti's `PiLp.norm_le_sum_norm` and `DifferentiableAt.fderiv_piLp_apply`.
+* `EuclideanSpace.hasFDerivAt_const_add_sum_mul`, `EuclideanSpace.fderiv_const_add_sum_mul`: the
+  affine function `y ↦ c + ∑ₖ aₖ y_{e k}` has derivative `∑ₖ aₖ • proj (e k)` everywhere.
 * `EuclideanSpace.prodEquivPiLp`: currying, a linear isometric equivalence from
   `EuclideanSpace 𝕜 (κ × ι)` to `PiLp 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι)`, Mathlib's
   `LinearIsometryEquiv.piLpCurry` reindexed along `Equiv.sigmaEquivProd`.
@@ -289,6 +292,32 @@ theorem norm_fderiv_le_sum_norm_fderiv_apply {𝕜' E : Type*} [NontriviallyNorm
   exact (fderiv 𝕜' (fun y ↦ f y i) x).le_opNorm v
 
 end proj
+
+section affine
+
+variable {𝕜 ι κ : Type*} [RCLike 𝕜] [Fintype κ]
+
+/-- The affine function `y ↦ c + ∑ₖ aₖ y_{e k}` on `EuclideanSpace 𝕜 ι` has derivative
+`∑ₖ aₖ • proj (e k)` at every point. -/
+theorem hasFDerivAt_const_add_sum_mul (c : 𝕜) (a : κ → 𝕜) (e : κ → ι) (x : EuclideanSpace 𝕜 ι) :
+    HasFDerivAt (fun y : EuclideanSpace 𝕜 ι ↦ c + ∑ k, a k * y (e k))
+      (∑ k, a k • proj (𝕜 := 𝕜) (e k)) x := by
+  have h : (fun y : EuclideanSpace 𝕜 ι ↦ c + ∑ k, a k * y (e k)) =
+      fun y ↦ c + (∑ k, a k • proj (𝕜 := 𝕜) (e k) : StrongDual 𝕜 (EuclideanSpace 𝕜 ι)) y := by
+    simp
+  rw [h]
+  exact (ContinuousLinearMap.hasFDerivAt _).const_add c
+
+/-- The derivative of the affine function `y ↦ c + ∑ₖ aₖ y_{e k}` on `EuclideanSpace 𝕜 ι` is
+`∑ₖ aₖ • proj (e k)` at every point. -/
+theorem fderiv_const_add_sum_mul [Finite ι] (c : 𝕜) (a : κ → 𝕜) (e : κ → ι)
+    (x : EuclideanSpace 𝕜 ι) :
+    fderiv 𝕜 (fun y : EuclideanSpace 𝕜 ι ↦ c + ∑ k, a k * y (e k)) x =
+      ∑ k, a k • proj (𝕜 := 𝕜) (e k) := by
+  have := Fintype.ofFinite ι
+  exact (hasFDerivAt_const_add_sum_mul c a e x).fderiv
+
+end affine
 
 section row
 
