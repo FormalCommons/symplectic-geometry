@@ -139,6 +139,9 @@ and Tau Ceti does not expose them to statements.
   a homeomorphism of the base, by definition. The footprints `V_(f I)` of the transport cover the
   new base (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_transport_map`,
   `TauCeti.ImplicitAtlasWithBoundary.iUnion_footprint_transport_map`).
+* `TauCeti.ImplicitAtlasWithBoundary.transportRelabelIso`: the identity isomorphism between the
+  cores of the two sides, whose type names each order, so that isomorphisms out of either side
+  compose with it by rewriting rather than by unfolding.
 
 ## References
 
@@ -822,6 +825,30 @@ theorem transport_relabel :
     (𝒜.relabel f hf).transport e hbd =
       (𝒜.transport e hbd).relabel f (𝒜.iUnion_footprint_transport_map f hf e hbd) :=
   (rfl)
+
+/-- **Relabelling and transport in either order**, as an isomorphism of the cores of the atlases
+of `transport_relabel`: the identity, with both orders in its type, so that an isomorphism out of
+`(𝒜.transport e).relabel f` composes with it without unfolding either order. Its pieces are
+identities. -/
+noncomputable def transportRelabelIso :
+    ((𝒜.relabel f hf).transport e hbd).toCore.Iso
+      ((𝒜.transport e hbd).relabel f (𝒜.iUnion_footprint_transport_map f hf e hbd)).toCore :=
+  ImplicitAtlas.Core.Iso.refl _
+
+@[simp]
+theorem transportRelabelIso_groupEquiv (α : A') :
+    (𝒜.transportRelabelIso f hf e hbd).groupEquiv α = MulEquiv.refl _ :=
+  ImplicitAtlas.Core.Iso.refl_groupEquiv ..
+
+@[simp]
+theorem transportRelabelIso_obstructionEquiv (α : A') :
+    (𝒜.transportRelabelIso f hf e hbd).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  ImplicitAtlas.Core.Iso.refl_obstructionEquiv ..
+
+@[simp]
+theorem transportRelabelIso_thickeningHomeomorph (I : Finset A') :
+    (𝒜.transportRelabelIso f hf e hbd).thickeningHomeomorph I = Homeomorph.refl _ :=
+  ImplicitAtlas.Core.Iso.refl_thickeningHomeomorph ..
 
 end Transport
 

@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Calculus.Morse.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Analysis.Normed.Module.RCLike.Extend
 import TauCeti.Analysis.Calculus.SecondDerivative
+import SymplecticGeometry.Analysis.Calculus.FDeriv.RealPart
 
 /-!
 # Nondegenerate critical points of the real part of a holomorphic function
@@ -50,13 +51,11 @@ derivative of `g` does: the former is the real part of the latter, and a complex
 functional vanishes exactly when its real part does. -/
 theorem DifferentiableAt.fderiv_re_eq_zero_iff (hg : DifferentiableAt ℂ g x) :
     fderiv ℝ (fun z ↦ (g z).re) x = 0 ↔ fderiv ℂ g x = 0 := by
-  have h := (Complex.reCLM.hasFDerivAt.comp x (hg.hasFDerivAt.restrictScalars ℝ)).fderiv
-  simp only [Function.comp_def, Complex.reCLM_apply] at h
   have hΦ : Complex.reCLM.comp ((fderiv ℂ g x).restrictScalars ℝ) =
       (StrongDual.extendRCLikeL (𝕜 := ℂ) (F := E)).symm (fderiv ℂ g x) := by
     ext v
     simp [StrongDual.extendRCLikeL_symm_apply]
-  rw [h, hΦ, ContinuousLinearEquiv.map_eq_zero_iff]
+  rw [hg.fderiv_re, hΦ, ContinuousLinearEquiv.map_eq_zero_iff]
 
 /-- **Nondegeneracy of the real part of a holomorphic function.** Let `g : E → ℂ` be complex `C²`
 at a critical point `x` of a finite-dimensional complex normed space. Then `x` is a nondegenerate

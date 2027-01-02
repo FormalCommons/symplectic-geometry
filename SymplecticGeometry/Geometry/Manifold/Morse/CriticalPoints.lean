@@ -82,6 +82,13 @@ is the vanishing of the first chart jet `ContMDiffMap.chartIteratedFDeriv g a 1`
 `TauCeti.mvfderiv_eq_zero_iff_fderiv_comp_extend_symm_eq_zero`. This is how the open conditions on
 critical points of `PositiveDirection.lean` and `ComplexNegativity.lean` are read on jets.
 
+On a boundaryless `C²` manifold, for a set `s` in the source of one chart, `f` has only
+nondegenerate critical points in `s` exactly when its coordinate expression in that chart has only
+nondegenerate critical points in the image of `s`
+(`TauCeti.hasNondegenerateCriticalPointsOn_comp_extChartAt_symm_image_iff`), by Tau Ceti's
+`TauCeti.mem_criticalPoints_iff_fderiv_comp_extChartAt_symm_eq_zero_of_mem_source` and
+`TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas`.
+
 Read in a partial diffeomorphism `ψ` onto an open subset of a normed space, a real function has
 zero derivative at `ψ x` exactly when `x` is one of its critical points
 (`PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`), by Tau Ceti's
@@ -333,6 +340,22 @@ theorem extChartAt_symm_mem_criticalPoints_iff (hn : ((1 : ℕ) : WithTop ℕ∞
     (IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn)
       (IsManifold.chart_mem_maximalAtlas a)) (extChartAt_symm_mem_chart_source z.property),
     ← extChartAt.eq_1, (extChartAt I a).right_inv z.property, chartIteratedFDeriv_one_eq_zero_iff]
+
+omit [IsManifold I n M] in
+/-- On a boundaryless `C²` manifold, for a set `s` in the source of the chart at `x`, every
+critical point of `f` in `s` is nondegenerate exactly when every critical point of the coordinate
+expression `f ∘ (extChartAt I x).symm` in the image of `s` is nondegenerate. -/
+theorem hasNondegenerateCriticalPointsOn_comp_extChartAt_symm_image_iff [IsManifold I 2 M]
+    {x : M} {s : Set M} (hs : s ⊆ (chartAt H x).source) :
+    HasNondegenerateCriticalPointsOn (f ∘ (extChartAt I x).symm) (extChartAt I x '' s) ↔
+      ∀ y ∈ s, y ∈ criticalPoints I f → IsManifoldNondegenerateCriticalPoint I f y := by
+  have : IsManifold I 1 M := IsManifold.of_le one_le_two
+  rw [hasNondegenerateCriticalPointsOn_iff, forall_mem_image]
+  refine forall₂_congr fun y hy ↦ ?_
+  rw [mem_criticalPoints_iff_fderiv_comp_extChartAt_symm_eq_zero_of_mem_source
+      (by rw [extChartAt_source]; exact hs hy),
+    isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
+      (IsManifold.chart_mem_maximalAtlas x) (hs hy), ← extChartAt.eq_1]
 
 end Chart
 
