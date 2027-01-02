@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Transversality.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.UniformLeviMetricChart
 import SymplecticGeometry.Analysis.InnerProductSpace.UnitaryFrame
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
-import SymplecticGeometry.Geometry.Manifold.IsManifold.ExtChartAt
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
@@ -73,9 +72,11 @@ chart is `‖z‖² / 4` on `A z`, and a radius uniform over each compact piece 
 `‖z‖² / 8`. These are the coordinates in which Giroux and Pardon work from the start of their
 §3. They ask for `ψ^* g = g_{ℂⁿ} + O(|z|)` for their metric, which is half of `g_φ`; the charts
 here are normalized for `g_φ` itself, and their first-order data at points of the level are
-made explicit. Their Lemma 2.6 bounds `Re u` by `3/4` and `1/4` of the squared distance of
-their metric, which is `‖z‖² / 2` to second order in these charts; the constants `3/8` and
-`1/8` are these.
+made explicit. The constants `3/8` and `1/8` are a normalization: their Lemma 2.6 with
+`ε = 1/4` puts `Re u` between `φ - 3/4 d²` and `φ - 1/4 d²`, for the distance `d` to `p`
+of their metric, and `d²` is `‖z‖² / 2` to second order in these charts. The bounds here are
+in `‖z‖²` itself, not in `d²`, and for this one `ε` only; the form for every `ε > 0` is the
+one-chart `SymplecticGeometry.exists_holomorphic_re_sub_le`.
 
 ## References
 
@@ -122,38 +123,6 @@ open scoped Manifold ContDiff InnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
 
-omit [FiniteDimensional ℂ E] in
-/-- **A uniform radius for the holomorphic 2-jets of a function read in a chart.** Let `φ` be a
-smooth real function on `M` and `K` a compact subset of the source of the holomorphic chart
-`e = extChartAt 𝓘(ℂ, E) x₀`, and write `f = φ ∘ e.symm`. For every `ε > 0` there is `r > 0`
-such that for `x ∈ K` and `‖w - e x‖ ≤ r`, the real part of `holomorphicTwoJet f (e x) w`
-differs from `φ (e.symm w)` minus the Levi form of `f` at `e x` on `w - e x` by at most
-`ε ‖w - e x‖²`. -/
-theorem _root_.IsCompact.exists_pos_forall_abs_re_holomorphicTwoJet_comp_extChartAt_symm_sub_le
-    (φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯) {x₀ : M} {K : Set M} (hK : IsCompact K)
-    (hKs : K ⊆ (chartAt E x₀).source) {ε : ℝ} (hε : 0 < ε) :
-    ∃ r > 0, ∀ x ∈ K, ∀ w, ‖w - extChartAt 𝓘(ℂ, E) x₀ x‖ ≤ r →
-      |(holomorphicTwoJet (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) (extChartAt 𝓘(ℂ, E) x₀ x) w).re -
-        (φ ((extChartAt 𝓘(ℂ, E) x₀).symm w) -
-          (leviForm (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) (extChartAt 𝓘(ℂ, E) x₀ x)
-            (w - extChartAt 𝓘(ℂ, E) x₀ x) (w - extChartAt 𝓘(ℂ, E) x₀ x)).re)| ≤
-        ε * ‖w - extChartAt 𝓘(ℂ, E) x₀ x‖ ^ 2 := by
-  have : IsManifold 𝓘(ℝ, E) ∞ M := IsManifold.restrictScalars ℝ ‹_›
-  have hsrc : K ⊆ (extChartAt 𝓘(ℂ, E) x₀).source := by
-    rw [extChartAt_source]; exact hKs
-  have hf : ContDiffOn ℝ ∞ (φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm) (extChartAt 𝓘(ℂ, E) x₀).target := by
-    rw [extChartAt_modelWithCornersSelf_congr_scalars ℂ ℝ]
-    exact contMDiffOn_iff_contDiffOn.1 <|
-      φ.contMDiff.comp_contMDiffOn (contMDiffOn_extChartAt_symm x₀)
-  obtain ⟨r, hr, h⟩ := exists_pos_forall_abs_re_holomorphicTwoJet_sub_le
-    (hK.image_of_continuousOn ((continuousOn_extChartAt x₀).mono hsrc))
-    (f := φ ∘ (extChartAt 𝓘(ℂ, E) x₀).symm)
-    (by
-      rintro _ ⟨x, hx, rfl⟩
-      exact (hf.contDiffAt ((isOpen_extChartAt_target x₀).mem_nhds
-        ((extChartAt 𝓘(ℂ, E) x₀).map_source (hsrc hx)))).of_le (by simp)) hε
-  exact ⟨r, hr, fun x hx w hw ↦ h _ ⟨x, hx, rfl⟩ w hw⟩
-
 variable [T2Space M]
 
 /-- **Normalized holomorphic charts at the points of a compact set.** Let `φ` be a smooth real
@@ -173,7 +142,9 @@ there, with `ψ 0 = p`, such that:
   differential of `ψ` at `0` maps `{v | v none = 0}` onto `levelTangency E φ p`.
 
 These are the coordinates of Giroux–Pardon at the start of their §3, for the metric `g_φ`, which
-is twice theirs, and `u` is the function of their Lemma 2.6 at `p`. It is the holomorphic part
+is twice theirs, and `u` plays the part of the function of their Lemma 2.6 at `p`, with the
+bounds in `‖z‖²` instead of their squared distance and `ε = 1/4` fixed (see the module
+docstring). It is the holomorphic part
 `holomorphicTwoJet` of the 2-jet of `φ` at `p`, read in a fixed chart of a finite family; the
 radius of `SymplecticGeometry.exists_pos_forall_abs_re_holomorphicTwoJet_sub_le` in each chart
 of the family makes `r₁` uniform. -/
@@ -374,7 +345,6 @@ theorem exists_normalized_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯}
     rw [← h]
     exact Set.image_congr fun v _ ↦ hDc v
 
-
 /-- **Giroux–Pardon's coordinates at the points of a compact set of a Stein manifold.** Let `φ` be
 a Stein function on a complex manifold `M` of complex dimension `Fintype.card τ + 1`, with `0` a
 regular value, and let `K ⊆ M` be compact. There are `r₁ > 0` and `C` such that every `p ∈ K`
@@ -387,8 +357,9 @@ by `ψ` is `Re ⟪v, w⟫` up to `C ‖z‖ ‖v‖ ‖w‖`; and if `φ p = 0`,
 `SymplecticGeometry.exists_normalized_chart_family`, since a Stein function is strictly
 plurisubharmonic.
 
-Giroux and Pardon have `3/4` and `1/4` of the squared distance of their metric, which is half of
-`g_φ`; in these coordinates that squared distance is `‖z‖² / 2` to second order. -/
+The bounds on `Re u` are those of Giroux–Pardon's Lemma 2.6 for `ε = 1/4`, written with `‖z‖²`
+in the place of the squared distance `d²` of their metric, which is half of `g_φ`; in these
+coordinates `d²` is `‖z‖² / 2` to second order, and the two forms agree only to that order. -/
 theorem IsSteinFunction.exists_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ⟯} (hφ : IsSteinFunction E φ)
     (h0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0) {τ : Type*} [Fintype τ]
     (hE : finrank ℂ E = Fintype.card τ + 1) {K : Set M} (hK : IsCompact K) :
@@ -409,6 +380,7 @@ theorem IsSteinFunction.exists_chart_family {φ : C^∞⟮𝓘(ℝ, E), M; ℝ�
         mfderiv 𝓘(ℝ, EuclideanSpace ℂ (Option τ)) 𝓘(ℝ, E) ψ 0 ''
           {v : EuclideanSpace ℂ (Option τ) | v none = 0} = (levelTangency E φ p : Set E)) :=
   exists_normalized_chart_family hφ.isStrictlyPlurisubharmonic h0 hE hK
+
 end NormalizedCharts
 
 end SymplecticGeometry
