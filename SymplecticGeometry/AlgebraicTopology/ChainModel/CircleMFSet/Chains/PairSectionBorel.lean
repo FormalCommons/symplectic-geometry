@@ -168,11 +168,8 @@ theorem pairSectionBorel_f_chainsLof {n : ℕ}
     refine (congrArg (prodFstBase X E) (congrArg (fun f => f p) (simplicialOrbitFamilyHom_app hE
       (X × ULift.{0} circleUniversalSpace) g.idx ((pairSection X e).app g.idx g.val)))).trans ?_
     refine (prodFstBase_apply X E _).trans (congrArg (baseSpaceOfSpaceHomeomorph X).symm ?_)
-    refine Eq.trans ?_ ((MFSet.CellMapFamily.pushforward_val_apply
-      (MFSet.singularToSimplicial (orbitRel.Quotient Circle E))
-      (g.map (pairSectionOrbitFamilyHom X e)) p).trans
-        (congrArg ((pairSectionOrbitFamilyHom X e).app g.idx g.val)
-          (MFSet.inv_singularToSimplicial_iso_apply g.idx p))).symm
+    refine Eq.trans ?_
+      (MFSet.CellMapFamily.pushforward_singularToSimplicial_map_val_apply _ g p).symm
     rw [pairSectionOrbitFamilyHom_app, pairSection_app]
     exact (ContinuousMap.comp_apply _ _ p).symm
   rw [← hg, pairSectionBorel_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
@@ -266,12 +263,10 @@ theorem singularChains_map_pairSectionBorel_f_chainsLof (P : CirclePair.{0}) {n 
   -- The left side is `baseSpaceOfSpaceHomeomorph` applied to its inverse; its target is read as
   -- `(circleBorel.base.obj P).fst`, so `TopCat.hom_ofHom` does not rewrite it.
   refine (Homeomorph.apply_symm_apply _ _).trans ?_
-  refine (MFSet.CellMapFamily.pushforward_val_apply
-    (MFSet.singularToSimplicial (orbitRel.Quotient Circle E))
-    (MFSet.Family.Generator.map (pairSectionOrbitFamilyHom (CirclePair.forget.obj P).fst e)
-      ⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩) x).trans
-    ((congrArg ((pairSectionOrbitFamilyHom (CirclePair.forget.obj P).fst e).app _ σ)
-      (MFSet.inv_singularToSimplicial_iso_apply _ x)).trans ?_)
+  refine (MFSet.CellMapFamily.pushforward_singularToSimplicial_map_val_apply
+    (pairSectionOrbitFamilyHom (CirclePair.forget.obj P).fst e)
+    (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, σ⟩ :
+      ((simplicial hE).equivariantFamily (CirclePair.forget.obj P).fst).Generator n) x).trans ?_
   rw [MFSet.CellMapFamily.postcomp_val, ContinuousMap.comp_apply,
     MFSet.simplicialGenerator_val_identitySimplex, pairSectionBorelFamilyHom_def]
   congr 1
