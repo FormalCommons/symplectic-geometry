@@ -90,7 +90,8 @@ theorem exists_mem_maximalAtlas_eqOn_of_injective_mfderiv_pi {ι : Type*} [Finit
   set L' : (ι → ℂ) →L[ℂ] E := L.toContinuousLinearMap
   have hG : MDifferentiableOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G s := mdifferentiableOn_pi_space_iff.2 hh
   have hGx : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G x := hG.mdifferentiableAt hs
-  -- The differential of `G` has the differentials of the `h i` as components.
+  -- The differential of `G` has the differentials of the `h i` as components. Tau Ceti states this
+  -- for `mvfderiv`, which is `mfderiv` followed by `fromTangentSpace`, the identity by definition.
   have hcomp (v : TangentSpace 𝓘(ℂ, E) x) (i : ι) :
       mfderiv 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) G x v i = mfderiv 𝓘(ℂ, E) 𝓘(ℂ) (h i) x v :=
     TauCeti.mvfderiv_apply_apply hGx v i
