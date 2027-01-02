@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Velocity
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import TauCeti.Analysis.Normed.MulAction
+import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.Instances.Sphere.Basic
 
@@ -53,7 +54,8 @@ is horizontal for its contact form.
   builds one from a sphere above the level.
 * `.IsAttachingSphere.contMDiff`, `.injective`, `.injective_mfderiv` and `.range_eq`: if `f` has
   no critical point in `f ⁻¹' Ico a (f p)`, an attaching sphere at the level `a` is a smooth
-  injective immersion onto `stableSet p ∩ f ⁻¹' {a}`.
+  injective immersion onto `stableSet p ∩ f ⁻¹' {a}`; `.isSmoothEmbedding`: so it is a smooth
+  embedding into `M`, the sphere being compact.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isAttachingSphere`: at index `m + 1` and for
   each level `a < f p`, an attaching sphere at the level `a` exists.
 * `SymplecticGeometry.IsElementaryWeinsteinCobordism.exists_attachingSphere`: in an elementary
@@ -482,6 +484,16 @@ theorem IsAttachingSphere.injective_mfderiv
   · exact injective_iff_map_eq_zero _ |>.1 (hσ.injective_mfderiv u) v (by rw [← hr, zero_smul])
   · refine absurd ⟨r⁻¹ • v, ?_⟩ (hσ.notMem_range_mfderiv u)
     rw [map_smul, ← hr, smul_smul, inv_mul_cancel₀ hr0, one_smul]
+
+/-- **An attaching sphere is a smooth embedding.** If `a < f p` and `f` has no critical point in
+`f ⁻¹' Ico a (f p)`, an attaching sphere of `p` at the level `a` is a smooth embedding of the unit
+sphere into `M`: an injective immersion of a compact manifold into a Hausdorff one. -/
+theorem IsAttachingSphere.isSmoothEmbedding (ha : a < f p)
+    (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ico a (f p) = ∅) (hγ : hW.IsAttachingSphere p a γ) :
+    Manifold.IsSmoothEmbedding (𝓡 m) 𝓘(ℝ, E) (⊤ : ℕ∞) γ :=
+  have hs := hγ.contMDiff hc
+  (hs.isImmersion_of_injective_mfderiv (by simp) (hγ.injective_mfderiv hc))
+    |>.isSmoothEmbedding_of_isProperMap (hγ.injective ha hc) hs.continuous.isProperMap
 
 /-- **The range of an attaching sphere.** If `a < f p` and `f` has no critical point in
 `f ⁻¹' Ico a (f p)`, the image of an attaching sphere of `p` at the level `a` is the set of points
