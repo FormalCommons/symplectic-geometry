@@ -51,6 +51,8 @@ on the ends.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.sideMoebius`: the Möbius
   transformation from the coordinate centred at the moved flag point of `e` to the coordinate of
   the class of its source in the glued domain.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.centeredIncl`: the point of the glued
+  domain of a given coordinate centred at the moved flag point of `e`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckSection`: the read-back of a
   section in the coordinates `(s, t)`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckForm`: the read-back of a
@@ -152,6 +154,44 @@ theorem neckSide_eq_mk_cylinderExp {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) (e : x.d
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
   rw [neckSide_eq_mk, Matrix.GeneralLinearGroup.smul_coe_eq_cylinderExp_cylinderChart he
     (Complex.neckExp_mem_closedBall hρ₀ (q := (s, t)) hs)]
+
+/-! ### The point of the glued domain over a centred coordinate -/
+
+/-- **The point of the glued domain over a centred coordinate**: the image in the glued domain
+of the point of the source of `e` whose coordinate centred at the moved flag point of `e` is
+`w`. -/
+def centeredIncl (e : x.domain.Flag × Bool) (w : ℂ) : GluedCurve (g.glueDomain hr).data :=
+  TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+    ⟨(serreGraph g.deformDomain.data).src e, (g.deformDomain.centeredPoint e w).2⟩
+
+theorem centeredIncl_def (e : x.domain.Flag × Bool) (w : ℂ) :
+    g.centeredIncl hr e w = TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
+      ⟨(serreGraph g.deformDomain.data).src e, (g.deformDomain.centeredPoint e w).2⟩ :=
+  (rfl)
+
+/-- The point of the glued domain over a centred coordinate depends continuously on it. -/
+theorem continuous_centeredIncl (e : x.domain.Flag × Bool) :
+    Continuous (g.centeredIncl hr e) := by
+  simp only [funext (g.centeredIncl_def hr e)]
+  -- The component is the source of `e`, that of the centred point its flag point.
+  exact (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
+    ((g.deformDomain.contMDiff_centeredPoint e (n := 0)).continuous.congr fun _ ↦
+      Sigma.ext ((g.deformDomain.fst_centeredPoint e _).trans (serreGraph_src e).symm) HEq.rfl)
+
+/-- The point of the glued domain over the centred coordinate `w` is the point
+`g.sideMoebius e • w` of the class of the source of `e`. -/
+theorem centeredIncl_eq_mk (e : x.domain.Flag × Bool) (w : ℂ) :
+    g.centeredIncl hr e w = Quotient.mk _
+      (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
+        g.sideMoebius e • (w : OnePoint ℂ)⟩ : Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
+  rw [centeredIncl_def, sideMoebius_def, mul_smul, ← g.deformDomain.snd_centeredPoint e w]
+  exact g.glueIncl_eq_mk hr _ _
+
+/-- The side map of `e` at `(s, t)` is the point of the glued domain over the centred coordinate
+`ρ₀ e^{-s - 2π i t}`. -/
+theorem neckSide_eq_centeredIncl (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
+    g.neckSide hr ρ₀ e s t = g.centeredIncl hr e (Complex.neckExp ρ₀ (s, t)) := by
+  rw [neckSide_def, neckSidePoint_def, centeredIncl_def]
 
 /-! ### The read-back of sections -/
 

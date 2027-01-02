@@ -81,7 +81,11 @@ Relabelling a core along the identity, and along `f` and then `g`, gives a core 
 `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`), the thickenings at equal sets of indices being
 identified by `Homeomorph.cast`. Tau Ceti states these only for implicit atlases, as
 `TauCeti.ImplicitAtlas.relabelReflIso` and `TauCeti.ImplicitAtlas.relabelRelabelIso`; the
-definitions here adapt those to cores with the same proofs. Tau Ceti's `private` lemma
+definitions here adapt those to cores with the same proofs. Their maps of isotropy groups and of
+obstruction spaces are stated here as `MulEquiv.cast` and `LinearEquiv.cast`, along
+`Function.Embedding.refl_apply` and `Function.Embedding.trans_apply`, as those of
+`TauCeti.ImplicitAtlas.Core.relabelCongrIso` are, so that `simp` unfolds the composites of these
+isomorphisms to chains of casts. Tau Ceti's `private` lemma
 `TauCeti.ImplicitAtlas.cast_act`, which does not involve the atlas, is copied in
 `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`.
 
@@ -477,13 +481,20 @@ noncomputable def relabelReflIso :
     rw [footprintMap_relabel]
     exact 𝒜.footprintMap_cast _ _ _ h ⟨x.val, _⟩ hx
 
+/-- The isomorphisms of isotropy groups of `relabelReflIso` are the identifications
+`Γ_((refl A) α) ≃* Γ_α` of `MulEquiv.cast`. -/
 @[simp]
-theorem relabelReflIso_groupEquiv (α : A) : 𝒜.relabelReflIso.groupEquiv α = MulEquiv.refl _ :=
+theorem relabelReflIso_groupEquiv (α : A) :
+    𝒜.relabelReflIso.groupEquiv α =
+      MulEquiv.cast (M := Γ) (Function.Embedding.refl_apply A α) :=
   (rfl)
 
+/-- The isomorphisms of obstruction spaces of `relabelReflIso` are the identifications
+`E_((refl A) α) ≃ₗ[ℝ] E_α` of `LinearEquiv.cast`. -/
 @[simp]
 theorem relabelReflIso_obstructionEquiv (α : A) :
-    𝒜.relabelReflIso.obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+    𝒜.relabelReflIso.obstructionEquiv α =
+      LinearEquiv.cast (R := ℝ) (M := E) (Function.Embedding.refl_apply A α) :=
   (rfl)
 
 @[simp]
@@ -534,14 +545,20 @@ noncomputable def relabelRelabelIso (hf : ⋃ I : Finset A', 𝒜.footprint (I.m
 variable (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
   (hg : ⋃ I : Finset A'', (𝒜.relabel f hf).footprint (I.map g) = univ)
 
+/-- The isomorphisms of isotropy groups of `relabelRelabelIso` are the identifications
+`Γ_(f (g α)) ≃* Γ_((g.trans f) α)` of `MulEquiv.cast`. -/
 @[simp]
 theorem relabelRelabelIso_groupEquiv (α : A'') :
-    (𝒜.relabelRelabelIso f g hf hg).groupEquiv α = MulEquiv.refl _ :=
+    (𝒜.relabelRelabelIso f g hf hg).groupEquiv α =
+      MulEquiv.cast (M := Γ) (Function.Embedding.trans_apply g f α).symm :=
   (rfl)
 
+/-- The isomorphisms of obstruction spaces of `relabelRelabelIso` are the identifications
+`E_(f (g α)) ≃ₗ[ℝ] E_((g.trans f) α)` of `LinearEquiv.cast`. -/
 @[simp]
 theorem relabelRelabelIso_obstructionEquiv (α : A'') :
-    (𝒜.relabelRelabelIso f g hf hg).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+    (𝒜.relabelRelabelIso f g hf hg).obstructionEquiv α =
+      LinearEquiv.cast (R := ℝ) (M := E) (Function.Embedding.trans_apply g f α).symm :=
   (rfl)
 
 @[simp]
