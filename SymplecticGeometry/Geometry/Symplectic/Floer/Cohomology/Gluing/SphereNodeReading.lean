@@ -30,13 +30,14 @@ the chart, and `Ψ` read through a trivialization of `TM` is `C¹` near the disc
 weak derivative in `Lʳ` of norm at most `C ‖u‖`, and is bounded by `C ‖u‖` on the closed disc
 (`GluingParam.exists_forall_hasWeakFDerivOn_sphereNodeFrameReading`). These are the hypotheses of
 `anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`, which passes from the disc to the end of a
-cylinder. The proof puts together three results: the chart point `φ` is a chart of the disc
-(`GluingParam.exists_isOpen_closedBall_subset_chart_centeredPoint`), so the reading in the chart
+cylinder. The proof puts together three results: the chart point `φ`
+(`GluingParam.sphereNodeChartCoord`) is a chart of the disc, so the reading in the chart
 has the bounds of `TauCeti.SobolevSection.exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball`;
 the change of frame is `C¹` near the disc
 (`GluingParam.exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange`); and the product with a
-`C¹` operator-valued factor keeps these bounds (`exists_hasWeakFDerivOn_clm_apply_eLpNorm_le`).
-The Sobolev norm of `u.2.1 a` is at most `‖u‖`.
+`C¹` operator-valued factor keeps these bounds, for the family of readings of all `u`
+(`exists_forall_hasWeakFDerivOn_clm_apply_eLpNorm_le`), since the Sobolev norm of `u.2.1 a` is
+at most `‖u‖` (`ThickenedTrajectory.SobolevProduct.norm_snd_fst_apply_le`).
 
 Following [Pardon2016], §C.4 and §C.6, the norm of the glued domain near a node is that of a
 function on a disc, read in one frame for both sides of the node; this file gives the sphere side
@@ -206,50 +207,39 @@ theorem exists_forall_hasWeakFDerivOn_sphereNodeFrameReading (y₀ : M) {ρ₀ :
   have : FiniteDimensional ℝ F := (Ψ (TrajectoryDomain.glueIncl hr
     (0 : x.GluingParam).glueBreakParam_nonneg
       ((0 : x.GluingParam).deformDomain.centeredPoint e 0))).symm.toLinearEquiv.finiteDimensional
-  set φ := fun w ↦ (𝒜 ⟨_, he⟩).chart i ((0 : x.GluingParam).deformDomain.centeredPoint e w).2
+  set φ := sphereNodeChartCoord 𝒜 e he i with hφ
   set T := nodeFrameChange 𝒜 hr Ψ e he i
   -- The reading in the chart, along the chart point `φ`, which is a chart of the disc.
-  obtain ⟨W, hWo, hBW, hφ, hdet, hinj, hmaps⟩ :=
-    exists_isOpen_closedBall_subset_chart_centeredPoint 𝒜 e he i hdom
+  have hBW := closedBall_subset_sphereNodeChartDomain 𝒜 e he i hdom
   obtain ⟨C₁, hC₁⟩ := SobolevSection.exists_forall_hasWeakFDerivOn_coord_toSection_comp_ball
     (μ := volume) (p := r) (A := 𝒜 ⟨_, he⟩)
-    (by rw [Complex.finrank_real_complex]; exact_mod_cast (Fact.out : 2 < r)) i hWo hBW
-    (hφ 1) (fun w hw ↦ hdet w (hBW hw)) (hinj.mono (ball_subset_closedBall.trans hBW)) hmaps
+    (by rw [Complex.finrank_real_complex]; exact_mod_cast (Fact.out : 2 < r)) i
+    (isOpen_sphereNodeChartDomain 𝒜 e he i) hBW (contDiffOn_sphereNodeChartCoord 𝒜 e he i 1)
+    (fun w hw ↦ det_fderiv_sphereNodeChartCoord_ne_zero 𝒜 e he i (hBW hw))
+    ((injOn_sphereNodeChartCoord 𝒜 e he i).mono (ball_subset_closedBall.trans hBW))
+    (mapsTo_sphereNodeChartCoord_closedBall 𝒜 e he i hdom)
   -- The change of frame is `C¹` near the disc, and the product with it keeps the bounds.
   obtain ⟨V, hVo, hBV, hT⟩ :=
     exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange 𝒜 hr Ψ e he i y₀ hdom hU hρU hfU hΨ
-  obtain ⟨A₀, B₀, hAB⟩ := exists_hasWeakFDerivOn_clm_apply_eLpNorm_le (μ := volume)
-    (Fact.out : 1 ≤ r) (isCompact_closedBall 0 ρ₀) hVo hBV
-    (Ω := ⟨ball 0 ρ₀, isOpen_ball⟩) ball_subset_closedBall hT
-  refine ⟨A₀ * C₁ + B₀ * C₁, fun (u : SobolevProduct F 𝒜 r) w ↦ (T w).comp
+  obtain ⟨C₂, hC₂⟩ := exists_forall_hasWeakFDerivOn_clm_apply_eLpNorm_le (μ := volume)
+    (Fact.out : 1 ≤ r) (isCompact_closedBall 0 ρ₀) hVo hBV (Ω := ⟨ball 0 ρ₀, isOpen_ball⟩)
+    ball_subset_closedBall hT (C := C₁) (N := fun u : SobolevProduct F 𝒜 r ↦ ‖u‖ₑ)
+    (fun u ↦ (hC₁ (u.2.1 ⟨_, he⟩)).1) (fun u ↦ (hC₁ (u.2.1 ⟨_, he⟩)).2.1)
+    (fun u ↦ (hC₁ (u.2.1 ⟨_, he⟩)).2.2.1)
+    (fun u ↦ (hC₁ (u.2.1 ⟨_, he⟩)).2.2.2.1.trans
+      (mul_le_mul_right (SobolevProduct.enorm_snd_fst_apply_le u _) _))
+    (fun u w hw ↦ (enorm_le_coe_mul_enorm_iff _ _ _).2 (((hC₁ (u.2.1 ⟨_, he⟩)).2.2.2.2 w hw).trans
+      (by gcongr; exact SobolevProduct.norm_snd_fst_apply_le u _)))
+  refine ⟨C₂, fun (u : SobolevProduct F 𝒜 r) w ↦ (T w).comp
       (((𝒜 ⟨_, he⟩).sectionChartData.chartDerivL volume r i (u.2.1 ⟨_, he⟩) (φ w)).comp
         (fderiv ℝ φ w)) + (fderiv ℝ T w).flip
       ((𝒜 ⟨_, he⟩).coord i (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (φ w)), fun u ↦ ?_⟩
-  obtain ⟨hc, hD, hDm, hDn, hb⟩ := hC₁ (u.2.1 ⟨_, he⟩)
-  obtain ⟨hc', hD', hDm', hbound, hpt⟩ := hAB _ _ hc hD hDm
-  -- The Sobolev norm of the sphere component is at most `‖u‖`.
-  have hu : ‖u.2.1 ⟨_, he⟩‖ ≤ ‖u‖ :=
-    (norm_le_pi_norm u.2.1 _).trans ((norm_fst_le u.2).trans (norm_snd_le u))
-  have hue : ‖u.2.1 ⟨_, he⟩‖ₑ ≤ ‖u‖ₑ := eNorm_le_iff_norm_le.2 hu
+  obtain ⟨hc, hD, hDm, hDn, hb⟩ := hC₂ u
   have hv : sphereNodeFrameReading 𝒜 r hr Ψ e he i u =
       fun w ↦ T w ((𝒜 ⟨_, he⟩).coord i (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (φ w)) :=
-    funext fun w ↦ sphereNodeFrameReading_def 𝒜 r hr Ψ e he i u w
+    funext fun w ↦ by rw [hφ, sphereNodeChartCoord_def, sphereNodeFrameReading_def]
   rw [hv]
-  refine ⟨hc', hD', hDm', ?_, fun w hw ↦ ?_⟩
-  · refine (hbound (C₁ * ‖u.2.1 ⟨_, he⟩‖ₑ) fun w hw ↦ ?_).trans ?_
-    · exact (enorm_le_coe_mul_enorm_iff _ _ _).2 (hb w (ball_subset_closedBall hw))
-    · calc (A₀ : ℝ≥0∞) * eLpNorm _ r _ + B₀ * (C₁ * ‖u.2.1 ⟨_, he⟩‖ₑ)
-          ≤ A₀ * (C₁ * ‖u‖ₑ) + B₀ * (C₁ * ‖u‖ₑ) :=
-            add_le_add (mul_le_mul_right (hDn.trans (mul_le_mul_right hue _)) _)
-              (mul_le_mul_right (mul_le_mul_right hue _) _)
-        _ = ((A₀ * C₁ + B₀ * C₁ : ℝ≥0) : ℝ≥0∞) * ‖u‖ₑ := by push_cast; ring
-  · have h₁ := (enorm_le_coe_mul_enorm_iff _ _ _).1 (hpt w hw)
-    have h₂ := hb w hw
-    calc _ ≤ A₀ * ‖(𝒜 ⟨_, he⟩).coord i (SobolevSection.toSection (u.2.1 ⟨_, he⟩)) (φ w)‖ := h₁
-      _ ≤ A₀ * (C₁ * ‖u‖) := by gcongr; exact h₂.trans (by gcongr)
-      _ ≤ ((A₀ * C₁ + B₀ * C₁ : ℝ≥0) : ℝ) * ‖u‖ := by
-        push_cast
-        nlinarith [norm_nonneg u, mul_nonneg B₀.coe_nonneg C₁.coe_nonneg]
+  exact ⟨hc, hD, hDm, hDn, fun w hw ↦ (enorm_le_coe_mul_enorm_iff _ _ _).1 (hb w hw)⟩
 
 end GluingParam
 

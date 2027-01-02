@@ -27,12 +27,12 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Topology.Order.Compact
-import TauCeti.Analysis.Calculus.Morse.NormSq
 import TauCeti.Geometry.Manifold.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.Flow.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.Maps.Proper.Metric
+import TauCeti.Geometry.Manifold.Morse.Examples.Bowl
 import TauCeti.Geometry.Manifold.Morse.Interior
 import TauCeti.Geometry.Symplectic.Manifold.Rescale
 
@@ -140,10 +140,8 @@ generalized Morse and gradient-like by
 
 In the example, the radial field `x / 2` is Liouville for the constant form by
 `TauCeti.SymplecticForm.isLiouvilleVectorField_constSmooth` with `A = 2⁻¹ • id`, which satisfies
-`ω (A u) v + ω u (A v) = ω u v`. The origin is the only critical point of `‖x‖ ^ 2`, and it is
-nondegenerate, by `TauCeti.fderiv_norm_sq_eq_zero_iff` and
-`TauCeti.isNondegenerateCriticalPoint_norm_sq`. The
-field `x / 2` is a quarter of the gradient `2 x` of `‖x‖ ^ 2` for the flat metric
+`ω (A u) v + ω u (A v) = ω u v`. The function `‖x‖ ^ 2` is Morse by `TauCeti.isMorse_norm_sq`.
+The field `x / 2` is a quarter of the gradient `2 x` of `‖x‖ ^ 2` for the flat metric
 `riemannianMetricVectorSpace` (`TauCeti.Manifold.fromTangentSpace_mgradient_norm_sq_model_space`),
 so it is gradient-like by `isGradientLike_mgradient` and `IsGradientLike.smul`.
 
@@ -538,9 +536,7 @@ theorem isWeinsteinStructure_constSmooth_norm_sq (ω : SymplecticForm V) :
   isCompleteVectorField := isCompleteVectorField_dilation _
   isProperMap := by simpa using isProperMap_norm_sq_sub (0 : V)
   bddBelow := ⟨0, by rintro _ ⟨x, rfl⟩; positivity⟩
-  isGeneralizedMorse := IsMorse.isGeneralizedMorse (isMorse_modelSpace_iff.2
-    ⟨contDiff_norm_sq ℝ, hasNondegenerateCriticalPointsOn_iff.2 fun _ _ hx ↦
-      fderiv_norm_sq_eq_zero_iff.1 hx ▸ isNondegenerateCriticalPoint_norm_sq⟩)
+  isGeneralizedMorse := isMorse_norm_sq.isGeneralizedMorse
   isGradientLike := by
     have hg := (isGradientLike_mgradient ((riemannianMetricVectorSpace V).ofLE le_top)
       (fun x : V ↦ ‖x‖ ^ 2)).smul (a := fun _ ↦ (4 : ℝ)⁻¹) continuous_const

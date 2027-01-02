@@ -223,16 +223,9 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app_of_isLocalHomeo
         (TopCat.Sheaf.pullbackPushforwardUnit f' G).app (op Wy') ≫ P.presheaf.map i'.op := by
     -- by `refine`: `rw` does not see through the local definitions above
     refine (Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans ?_)
-    refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker (α.naturality i.op)
-      _).trans (Category.assoc _ _ _)))).trans ?_
-    refine (whisker_eq _ (whisker_eq _
-      (TopCat.Sheaf.pushforwardObjObjIso_hom_naturality U.inclusion' P i.op))).trans ?_
-    refine
-      (TopCat.Sheaf.pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc
-        A (ofHomRestrictPreimage_comp_inclusion' f V) G Wy _).trans (congrArg (_ ≫ ·) ?_)
-    -- two restrictions of `P` with the same source and target agree
-    exact whisker_eq _ ((P.presheaf.map_comp _ _).symm.trans
-      (congrArg P.presheaf.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _))))
+    open TopCat.Sheaf in
+    exact pullbackPushforwardUnit_app_comp_map_comp_pullbackPushforwardBaseChange_app_hom_app
+      A (ofHomRestrictPreimage_comp_inclusion' f V) G i i'
   have hR := TopCat.Sheaf.isIso_pullbackPushforwardUnit_app_comp_map G hO' hW' i'
   -- `hR` and the identifications, which are isomorphisms, make both sides of `key` isomorphisms
   have hLα : IsIso ((((TopCat.Sheaf.pullbackPushforwardUnit f F).app (op Wy) ≫

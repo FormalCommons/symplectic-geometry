@@ -157,4 +157,21 @@ theorem relabelProdIso_orderIso :
     (relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).orderIso = OrderIso.refl (S₁ × S₂) :=
   Iso.ofToIso_orderIso ..
 
+/-- The inverses of the isomorphisms of isotropy groups of `relabelProdIso` send each element to
+one `≍` to it, at every index. -/
+theorem relabelProdIso_toIso_groupEquiv_symm_apply_heq (α : A₁' ⊕ A₂') (x) :
+    ((relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.groupEquiv α).symm x ≍ x := by
+  rcases α with a | b <;>
+    simp only [relabelProdIso_toIso_groupEquiv_inl, relabelProdIso_toIso_groupEquiv_inr] <;>
+    exact HEq.rfl
+
+/-- The inverses of the isomorphisms of obstruction spaces of `relabelProdIso` send each vector to
+one `≍` to it, at every index. -/
+theorem relabelProdIso_toIso_obstructionEquiv_symm_apply_heq (α : A₁' ⊕ A₂') (x) :
+    ((relabelProdIso f₁ f₂ σ₁ σ₂ hf₁ hf₂ h).toIso.obstructionEquiv α).symm x ≍ x := by
+  rcases α with a | b <;>
+    simp only [relabelProdIso_toIso_obstructionEquiv_inl,
+      relabelProdIso_toIso_obstructionEquiv_inr] <;>
+    exact HEq.rfl
+
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
