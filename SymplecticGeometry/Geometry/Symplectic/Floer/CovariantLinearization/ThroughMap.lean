@@ -6,7 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization.AlongMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Family
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom.Basic
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The Floer linearization of a field read through a map
@@ -32,11 +37,22 @@ covariant derivative of `ξ` along `u`. With `g z = (z.2, w z)`, the map `u` is 
 `κ` in the directions `dg_z ∂_s = (0, Dw ∂_s)` and `dg_z ∂_t = (1, Dw ∂_t)`, and the chain rule
 gives `∂_t u = dκ (1, Dw ∂_t)`.
 
+## Regularity
+
+The field `floerLinearizationAlong` is `C^n` jointly in the point and the derivative, for a `C^n`
+connection, a field `p ↦ (κ p, X p)` of class `C^(n+1)` and data of class `C^(n+1)`. Its two
+covariant derivatives along `κ` are those of `CovariantDerivative.contMDiffAt_alongMap_uncurry`
+composed with affine maps of `(p, L)`, the term `dκ_p (1, L (0, 1))` is smooth by Tau Ceti's
+`ContMDiffAt.mfderiv_apply_modelSpace`, and the other terms are treated as in the proof of
+`TauCeti.SmoothTwoForm.contMDiff_floerLinearization_tangentBundle`, at a point.
+
 ## Main results
 
 * `TauCeti.SmoothTwoForm.floerLinearizationAlong`: the expression above, with its `_def` lemma.
 * `TauCeti.SmoothTwoForm.floerLinearization_eq_floerLinearizationAlong`: `D_u ξ` at `z` is its
   value at `((z.2, w z), Dw_z)`.
+* `TauCeti.SmoothTwoForm.contMDiffAt_floerLinearizationAlong`,
+  `TauCeti.SmoothTwoForm.contMDiffOn_floerLinearizationAlong`: it is `C^n` in `(p, L)`.
 
 ## References
 
@@ -147,6 +163,107 @@ theorem floerLinearization_eq_floerLinearizationAlong {w : ℝ × ℝ → W} {z 
     hX.comp z hg
   rw [ω.floerLinearization_eq_alongMap cov hξ, floerLinearizationAlong_def,
     perturbedMFDeriv_apply_stdComplexLineImag, h₁, h₂, h₃]
+
+section Regularity
+
+variable [T2Space M] {n : WithTop ℕ∞} [ENat.LEInfty n] [ContMDiffCovariantDerivative cov n]
+  {J' K's K' κ X}
+
+/-- The space of the points `p` and the derivatives `L` of a reading. -/
+local notation "𝒬" => (ℝ × W) × (ℝ × ℝ →L[ℝ] W)
+
+/-- **Regularity of the Floer linearization along a map, at a point.** Let `∇` be a `C^n`
+connection on `TM`, and let `q ↦ (κ q, X q)` be `C^(n+1)` at `p` as a map into the tangent bundle.
+Let `(t, y) ↦ J' t y` be `C^(n+1)` into the endomorphism bundle, and the Hamiltonian vector fields
+`(t, y) ↦ X_{K's t}(y)` and `(t, y) ↦ X_{K' t}(y)` of `ω` be `C^(n+1)` into the tangent bundle.
+Then for every `L`, the map `q ↦ (κ q.1, floerLinearizationAlong q)` is `C^n` at `(p, L)` as a map
+into the tangent bundle. -/
+theorem contMDiffAt_floerLinearizationAlong {p : ℝ × W}
+    (hJ : ContMDiff (𝓘(ℝ, ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (n + 1)
+      (fun q : ℝ × M ↦ TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) q.2 (J' q.1 q.2)))
+    (hKs : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K's q.1) q.2⟩ : TangentBundle I M)))
+    (hKt : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K' q.1) q.2⟩ : TangentBundle I M)))
+    (hX : ContMDiffAt 𝓘(ℝ, ℝ × W) I.tangent (n + 1) (fun p ↦ TotalSpace.mk' E (κ p) (X p)) p)
+    (L : ℝ × ℝ →L[ℝ] W) :
+    ContMDiffAt 𝓘(ℝ, (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) I.tangent n
+      (fun q ↦ (⟨κ q.1, ω.floerLinearizationAlong cov J' K's K' κ X q⟩ : TangentBundle I M))
+      (p, L) := by
+  have hκ : ContMDiffAt 𝓘(ℝ, ℝ × W) I (n + 1) κ p := (contMDiffAt_proj (TangentSpace I)).comp p hX
+  have hfst : ContMDiffAt 𝓘(ℝ, 𝒬) 𝓘(ℝ, ℝ × W) n Prod.fst (p, L) :=
+    contMDiffAt_iff_contDiffAt.2 contDiffAt_fst
+  -- The map `q ↦ (q.1.1, κ q.1)`, along which the data are read.
+  have hgraph : ContMDiffAt 𝓘(ℝ, 𝒬) (𝓘(ℝ, ℝ).prod I) n (fun q : 𝒬 ↦ (q.1.1, κ q.1)) (p, L) :=
+    (contMDiffAt_iff_contDiffAt.2 (by fun_prop)).prodMk ((hκ.of_le le_self_add).comp (p, L) hfst)
+  -- The map `(q, y) ↦ (q.1.1, y)`, through which the data become families over `𝒬`.
+  have hpar : ContMDiff (𝓘(ℝ, 𝒬).prod I) (𝓘(ℝ, ℝ).prod I) (n + 1)
+      (fun q : 𝒬 × M ↦ (q.1.1.1, q.2)) :=
+    ((contMDiff_iff_contDiff.2 (by fun_prop : ContDiff ℝ (n + 1) fun q : 𝒬 ↦ q.1.1)).comp
+      contMDiff_fst).prodMk contMDiff_snd
+  have hXq : ContMDiffAt 𝓘(ℝ, 𝒬) I.tangent n
+      (fun q : 𝒬 ↦ TotalSpace.mk' E (κ q.1) (X q.1)) (p, L) :=
+    (hX.of_le le_self_add).comp (p, L) hfst
+  -- The two covariant derivatives along `κ`.
+  have hAs : ContMDiffAt 𝓘(ℝ, 𝒬) I.tangent n (fun q : 𝒬 ↦ TotalSpace.mk' E (κ q.1)
+      (cov.alongMap 𝓘(ℝ, ℝ × W) κ X q.1 ((0, q.2 (1, 0)) : ℝ × W))) (p, L) :=
+    (cov.contMDiffAt_alongMap_uncurry hX _).comp (p, L)
+      (contMDiffAt_iff_contDiffAt.2 (by fun_prop) :
+        ContMDiffAt 𝓘(ℝ, 𝒬) 𝓘(ℝ, (ℝ × W) × (ℝ × W)) n
+          (fun q : 𝒬 ↦ (q.1, ((0, q.2 (1, 0)) : ℝ × W))) (p, L))
+  have hAt : ContMDiffAt 𝓘(ℝ, 𝒬) I.tangent n (fun q : 𝒬 ↦ TotalSpace.mk' E (κ q.1)
+      (cov.alongMap 𝓘(ℝ, ℝ × W) κ X q.1 ((1, q.2 (0, 1)) : ℝ × W))) (p, L) :=
+    (cov.contMDiffAt_alongMap_uncurry hX _).comp (p, L)
+      (contMDiffAt_iff_contDiffAt.2 (by fun_prop) :
+        ContMDiffAt 𝓘(ℝ, 𝒬) 𝓘(ℝ, (ℝ × W) × (ℝ × W)) n
+          (fun q : 𝒬 ↦ (q.1, ((1, q.2 (0, 1)) : ℝ × W))) (p, L))
+  -- The term `dκ_p (1, L (0, 1))`.
+  have hvel : ContMDiffAt 𝓘(ℝ, 𝒬) I.tangent n (fun q : 𝒬 ↦ TotalSpace.mk' E (κ q.1)
+      (mfderiv 𝓘(ℝ, ℝ × W) I κ q.1 ((1, q.2 (0, 1)) : ℝ × W))) (p, L) :=
+    hκ.mfderiv_apply_modelSpace (b := Prod.fst) (s := fun q : 𝒬 ↦ ((1, q.2 (0, 1)) : ℝ × W))
+      contDiffAt_fst (by fun_prop) le_rfl
+  -- The terms `∇_X X_K` and `∇_X J'`.
+  have hXs := cov.contMDiffAt_family_apply
+    (X := fun q : 𝒬 ↦ ω.hamiltonianVectorField (K's q.1.1)) ((hKs.comp hpar) _) hXq
+  have hXt := cov.contMDiffAt_family_apply
+    (X := fun q : 𝒬 ↦ ω.hamiltonianVectorField (K' q.1.1)) ((hKt.comp hpar) _) hXq
+  have hDJ := (cov.hom cov).contMDiffAt_family_apply (X := fun q : 𝒬 ↦ J' q.1.1)
+    ((hJ.comp hpar) _) hXq
+  have hJκ : ContMDiffAt 𝓘(ℝ, 𝒬) (I.prod 𝓘(ℝ, E →L[ℝ] E)) n (fun q : 𝒬 ↦
+      TotalSpace.mk' (E →L[ℝ] E) (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) (κ q.1)
+        (J' q.1.1 (κ q.1))) (p, L) :=
+    ((hJ _).of_le le_self_add).comp (p, L) hgraph
+  have hKtκ : ContMDiffAt 𝓘(ℝ, 𝒬) I.tangent n (fun q : 𝒬 ↦
+      (⟨κ q.1, ω.hamiltonianVectorField (K' q.1.1) (κ q.1)⟩ : TangentBundle I M)) (p, L) :=
+    ((hKt _).of_le le_self_add).comp (p, L) hgraph
+  simp only [floerLinearizationAlong_def]
+  exact ((hAs.sub_sectionAlong hXs).add_sectionAlong
+    (hDJ.clm_bundle_apply (hvel.sub_sectionAlong hKtκ))).add_sectionAlong
+    (hJκ.clm_bundle_apply (hAt.sub_sectionAlong hXt))
+
+/-- **Regularity of the Floer linearization along a map.** Let `∇` be a `C^n` connection on `TM`,
+`O ⊆ ℝ × W` an open set, and `p ↦ (κ p, X p)` of class `C^(n+1)` on `O` as a map into the tangent
+bundle. Let `(t, y) ↦ J' t y` be `C^(n+1)` into the endomorphism bundle, and the Hamiltonian
+vector fields `(t, y) ↦ X_{K's t}(y)` and `(t, y) ↦ X_{K' t}(y)` of `ω` be `C^(n+1)` into the
+tangent bundle. Then `q ↦ (κ q.1, floerLinearizationAlong q)` is `C^n` on `O ×ˢ univ` as a map
+into the tangent bundle. -/
+theorem contMDiffOn_floerLinearizationAlong {O : Set (ℝ × W)} (hO : IsOpen O)
+    (hJ : ContMDiff (𝓘(ℝ, ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (n + 1)
+      (fun q : ℝ × M ↦ TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] TangentSpace I y) q.2 (J' q.1 q.2)))
+    (hKs : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K's q.1) q.2⟩ : TangentBundle I M)))
+    (hKt : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent (n + 1)
+      (fun q : ℝ × M ↦ (⟨q.2, ω.hamiltonianVectorField (K' q.1) q.2⟩ : TangentBundle I M)))
+    (hX : ContMDiffOn 𝓘(ℝ, ℝ × W) I.tangent (n + 1) (fun p ↦ TotalSpace.mk' E (κ p) (X p)) O) :
+    ContMDiffOn 𝓘(ℝ, (ℝ × W) × (ℝ × ℝ →L[ℝ] W)) I.tangent n
+      (fun q ↦ (⟨κ q.1, ω.floerLinearizationAlong cov J' K's K' κ X q⟩ : TangentBundle I M))
+      (O ×ˢ Set.univ) := fun q hq ↦
+  (ω.contMDiffAt_floerLinearizationAlong cov hJ hKs hKt
+    (hX.contMDiffAt (hO.mem_nhds hq.1)) q.2).contMDiffWithinAt
+
+end Regularity
 
 end TauCeti.SmoothTwoForm
 
